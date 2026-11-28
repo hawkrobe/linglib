@@ -31,6 +31,8 @@ order-connected set that contains neither `⊥` nor `⊤`.
 
 * `Order.enters_iff_ordConnected`: `γ` enters `R` if and only if `γ ⁻¹' R` is an order-connected
   set that contains `⊤` and not `⊥`.
+* `Order.enters_iff_of_monotone`: a monotone map enters an upper set if and only if its ends lie
+  on opposite sides of it.
 * `Order.Enters.entries_eq`, `Order.Enters.exits_eq`: a relation series that enters `R` has one
   entry into `R` and no exit from it. The other predicates have similar lemmas.
 -/
@@ -109,6 +111,22 @@ theorem leaves_iff_ordConnected :
     Leaves γ R ↔ (γ ⁻¹' R).OrdConnected ∧ γ ⊥ ∈ R ∧ γ ⊤ ∉ R :=
   ⟨fun h ↦ ⟨h.1.ordConnected, h.2⟩, fun ⟨h, h₀, h₁⟩ ↦
     ⟨fun _ _ hab hb ↦ h.out h₀ hb ⟨bot_le, hab⟩, h₀, h₁⟩⟩
+
+/-- A map enters `R` if and only if membership in `R` is monotone along it, false at the first
+position and true at the last. -/
+theorem enters_iff_monotone :
+    Enters γ R ↔ Monotone (fun i ↦ γ i ∈ R) ∧ γ ⊥ ∉ R ∧ γ ⊤ ∈ R :=
+  and_congr_left fun _ ↦ ⟨fun h _ _ hij hi ↦ h hij hi, fun h _ _ hij hi ↦ h hij hi⟩
+
+/-- A monotone map enters an upper set if and only if its ends lie on opposite sides of it. -/
+theorem enters_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsUpperSet R) :
+    Enters γ R ↔ γ ⊥ ∉ R ∧ γ ⊤ ∈ R :=
+  and_iff_right (hR.preimage hγ)
+
+/-- A monotone map leaves a lower set if and only if its ends lie on opposite sides of it. -/
+theorem leaves_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsLowerSet R) :
+    Leaves γ R ↔ γ ⊥ ∈ R ∧ γ ⊤ ∉ R :=
+  and_iff_right (hR.preimage hγ)
 
 /-! ### Entries and exits of a series -/
 

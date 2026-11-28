@@ -3,6 +3,7 @@ module
 public import Linglib.Semantics.ArgumentStructure.Affectedness
 public import Linglib.Semantics.Events.Basic
 public import Studies.KennedyLevin2008
+public import Linglib.Semantics.Aspect.Telicity
 
 /-!
 # Beavers (2011): On Affectedness
@@ -35,8 +36,8 @@ predicate](##ArgumentStructure.exists_affectednessRole_eq).
 
 ## TODO
 
-* Derive the telicity of quantized change, the first row of (63), from the Figure/Path Relation
-  (53), with scales as Krifka's paths (`Krifka1998.isTelic_sourceGoal`).
+* Derive the telicity of quantized change from the Figure/Path Relation (53), with scales as
+  Krifka's paths (`Krifka1998.isTelic_sourceGoal`); here it follows from the run times alone.
 * The remaining diagnostics of (63)–(66) and the result-phrase data of §5.
 
 ## References
@@ -88,6 +89,15 @@ theorem not_quantizedChange_of_snd_ne {s₀ : S} (hθ : ∀ x s e, θ x s e → 
     {e e' : E} (hx : φ x e) (hx' : φ x' e') (hne : m s₀ x (τ e).snd ≠ m s₀ x' (τ e').snd) :
     ¬ ∃ g, QuantizedChange θ (Result τ m b) φ g := fun ⟨_, h⟩ ↦
   hne ((snd_eq_of_quantizedChange hθ h hx).trans (snd_eq_of_quantizedChange hθ h hx').symm)
+
+/-- A change to a fixed goal along a strictly increasing measure is telic, the first row of
+(63). -/
+theorem isTelic_result [PartialOrder E] (hτ : Monotone τ) {x : α} {s : S}
+    (hm : StrictMono (m s x)) (g : D) :
+    Aspect.IsTelic (Event.Precedes τ) {e | Result τ m b x s g e} :=
+  Aspect.isTelic_of_runTime_eq hτ fun _ _ he he' _ ↦
+    NonemptyInterval.ext (Prod.ext (hm.injective (he'.1.trans he.1.symm))
+      (hm.injective (he'.2.2.trans he.2.2.symm)))
 
 end Result
 

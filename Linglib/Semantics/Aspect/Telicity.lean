@@ -12,7 +12,8 @@ Krifka treats telicity as a property of event predicates: a predicate is telic w
 of one of its events that it also applies to is both an initial and a final part of that event.
 [Quantized predicates are telic](##Aspect.isTelic_of_qua) though not conversely, since a
 predicate that fixes the run time, *from three to four*,
-[is telic](##Aspect.isTelic_runTime_eq) without being quantized, and
+[is telic](##Aspect.isTelic_runTime_eq) without being quantized, as is one that [fixes the two ends
+of an injective trajectory](##Aspect.isTelic_of_injective), and
 [cumulative](##Aspect.not_isTelic_of_cum) or [divisive](##Aspect.not_isTelic_of_div) predicates
 that apply to events with successive parts are not. The thematic relations from which telicity
 originates are in `Semantics/Aspect/Incremental.lean`.
@@ -149,19 +150,34 @@ theorem _root_.IsTemporalPrecedence.isTelic_of_qua [SemilatticeSup β] (r : β �
     [IsTemporalPrecedence β r] {s : Set β} (hP : QUA s) : IsTelic r s :=
   Aspect.isTelic_of_qua (IsTemporalPrecedence.noPartPrecedes r) hP
 
-/-- A predicate that fixes the run time is telic: a part of an event runs within it, so it neither
-precedes nor follows a part with the event's run time. -/
-theorem isTelic_runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]
-    {τ : β → NonemptyInterval T} (hτ : Monotone τ) (I : NonemptyInterval T) :
-    IsTelic (Precedes τ) {e | τ e = I} := by
-  refine isTelic_iff.mpr fun e e' he he' _ e'' h'' ↦ ⟨fun hp ↦ ?_, fun hp ↦ ?_⟩ <;>
-    have hτe : τ e' = τ e := he'.trans he.symm
+/-- A predicate is telic if the parts of its events that it also applies to have the run times of
+those events: such a part runs as long as the event, so it neither precedes nor follows a part of
+it. -/
+theorem isTelic_of_runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]
+    {τ : β → NonemptyInterval T} (hτ : Monotone τ) {s : Set β}
+    (h : ∀ ⦃e e'⦄, e ∈ s → e' ∈ s → e' ≤ e → τ e' = τ e) : IsTelic (Precedes τ) s := by
+  refine isTelic_iff.mpr fun e e' he he' hle e'' h'' ↦ ⟨fun hp ↦ ?_, fun hp ↦ ?_⟩ <;>
+    have hτe : τ e' = τ e := h he he' hle
   · change (τ e'').snd < (τ e').fst at hp
     rw [hτe] at hp
     exact hp.not_ge ((NonemptyInterval.le_def.1 (hτ h'')).1.trans (τ e'').fst_le_snd)
   · change (τ e').snd < (τ e'').fst at hp
     rw [hτe] at hp
     exact hp.not_ge ((τ e'').fst_le_snd.trans (NonemptyInterval.le_def.1 (hτ h'')).2)
+
+/-- A predicate that fixes the run time is telic. -/
+theorem isTelic_runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]
+    {τ : β → NonemptyInterval T} (hτ : Monotone τ) (I : NonemptyInterval T) :
+    IsTelic (Precedes τ) {e | τ e = I} :=
+  isTelic_of_runTime_eq hτ fun _ _ he he' _ ↦ he'.trans he.symm
+
+/-- Along an injective trajectory `γ` of times, a predicate that fixes where its events start and
+where they end is telic, as *walk from the university to the capitol* is. -/
+theorem isTelic_of_injective [PartialOrder β] {T G : Type*} [LinearOrder T]
+    {τ : β → NonemptyInterval T} (hτ : Monotone τ) {γ : T → G} (hγ : Function.Injective γ)
+    (u v : G) : IsTelic (Precedes τ) {e | γ (τ e).fst = u ∧ γ (τ e).snd = v} :=
+  isTelic_of_runTime_eq hτ fun _ _ he he' _ ↦
+    NonemptyInterval.ext (Prod.ext (hγ (he'.1.trans he.1.symm)) (hγ (he'.2.trans he.2.symm)))
 
 end Precedence
 
