@@ -1,7 +1,12 @@
 module
 
 public import Linglib.Languages.English.PolarityItems
-public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Polarity.Operator.Attitude
+public import Linglib.Semantics.Polarity.Operator.Clause
+public import Linglib.Semantics.Polarity.Operator.Degree
+public import Linglib.Semantics.Polarity.Operator.Focus
+public import Linglib.Semantics.Polarity.Operator.Modal
+public import Linglib.Semantics.Polarity.Operator.Quantifier
 public import Linglib.Semantics.Presupposition.TwoDimensional
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Data.Examples.Gajewski2007
@@ -35,7 +40,7 @@ are anti-additive modulo presupposition in the same way and do license them, whi
 * The neg-raising predicate of Appendix 2 is the library's `NegRaising.box`, over a modal base
   and the worlds into which the complement's presupposition projects. Its negation over a
   presuppositionless complement is `NegRaising.negation`, the licenser of
-  `LicensingContext.superordinateNegation`.
+  `Operator.superordinateNegation`.
 * An environment is a sentence as a function of the proposition in the NPI's clause, and its
   anti-additivity is the anti-additive strength of the truth set (`Trivalent.posExt`): standard
   entailment, which Appendix 1 argues is the relevant notion. This is how
@@ -316,10 +321,18 @@ structure Stack where
 
 /-- The environments in which the paper places a strict NPI. -/
 inductive Environment
-  /-- A context that the library names: sentential negation (12b), a negated neg-raising predicate
-  as in *doesn't think* (15), *only DP* (123), an adversative (126), a conditional antecedent
-  (127), the relative clause of a superlative (132). -/
-  | named (c : LicensingContext)
+  /-- Sentential negation, (12b). -/
+  | negation
+  /-- A negated neg-raising predicate, as in *doesn't think*, (15). -/
+  | notThink
+  /-- *Only DP*, (123). -/
+  | onlyDP
+  /-- An adversative, (126). -/
+  | adversative
+  /-- The antecedent of a conditional, (127). -/
+  | conditional
+  /-- The relative clause of a superlative, (132). -/
+  | superlative
   /-- No licenser, (12a), (13a). -/
   | positive
   /-- NOT(SOME(_)), as in *not a single*, *not allowed*, *can't* and *not possible*. -/
@@ -339,15 +352,18 @@ inductive Environment
   | notWantThink
   deriving DecidableEq, Repr
 
-open LicensingContext in
 /-- The licenser of an environment. NOT(SOME(_)) is the operator the library gives *nobody* and
-NOT(EVERY(_)) the one it gives *doubt*, over individuals or accessible worlds alike (48). A named
-context that places no operator over the item, a question, has the licenser of no licenser. -/
+NOT(EVERY(_)) the one it gives *doubt*, over individuals or accessible worlds alike (48). -/
 noncomputable def Environment.operator : Environment → Operator
-  | .named c => if h : c.HasOperator then c.operator h else .ofFun (id : Prop → Prop)
+  | .negation => .negation
+  | .notThink => .superordinateNegation
+  | .onlyDP => .onlyFocus
+  | .adversative => .adversative
+  | .conditional => .conditionalAntecedent
+  | .superlative => .superlative
   | .positive => .ofFun (id : Prop → Prop)
-  | .notSome => nobody.operator
-  | .notEvery => doubtVerb.operator
+  | .notSome => .nobody
+  | .notEvery => .doubtVerb
   | .notThinkStressed => .strawson ⟨Operator.Frame, fun p ↦ Set p.W, fun p ↦ p.W,
       fun p ↦ notNRStressed p.R⟩
   | .notKnow => .strawson ⟨Operator.Frame, fun p ↦ Set p.W, fun p ↦ p.W,
@@ -382,24 +398,28 @@ theorem not_admits_notWantThink : ¬ Environment.notWantThink.operator.Admits (.
   Operator.not_admits_npi_strawson
     ⟨⟨Fin 8, desC, belA, belC⟩, not_isAntiAdditive_posExt_notStack⟩
 
-theorem admits_named_iff (c : LicensingContext) :
-    (Environment.named c).operator.Admits (.npi .antiAdditive) ↔ c.Admits (.npi .antiAdditive) := by
-  by_cases h : c.HasOperator
-  · rw [Environment.operator, dif_pos h]
-    exact (LicensingContext.admits_iff h).symm
-  · rw [Environment.operator, dif_neg h]
-    exact iff_of_false
-      (fun hc ↦ (Operator.admits_npi_iff.1 hc).1.2 fun _ ↦ monotone_id)
-      (LicensingContext.not_admits_of_not_hasOperator h)
+theorem admits_of_holds {L : Operator} (h : L.Holds .antiAdditive) (hn : ¬ L.IsStrawsonUE) :
+    L.Admits (.npi .antiAdditive) :=
+  Operator.admits_npi_iff.2 ⟨.of_holds (h.of_le (by decide)) hn, h⟩
 
+theorem not_admits_of_not_holds {L : Operator} (h : ¬ L.Holds .monotoneDecreasing) :
+    ¬ L.Admits (.npi .antiAdditive) :=
+  fun ha ↦ h ((Operator.admits_npi_iff.1 ha).2.of_le (by decide))
+
+open Operator in
 instance (e : Environment) : Decidable (e.operator.Admits (.npi .antiAdditive)) :=
   match e with
-  | .named c => decidable_of_iff _ (admits_named_iff c).symm
+  | .negation => isTrue (admits_of_holds (holds_negation _) not_isStrawsonUE_negation)
+  | .notThink => isTrue (admits_of_holds (holds_superordinateNegation_iff.2 le_rfl)
+      not_isStrawsonUE_superordinateNegation)
+  | .onlyDP => isFalse (not_admits_of_not_holds not_holds_onlyFocus)
+  | .adversative => isFalse (not_admits_of_not_holds not_holds_adversative)
+  | .conditional => isFalse (not_admits_of_not_holds not_holds_conditionalAntecedent)
+  | .superlative => isFalse (not_admits_of_not_holds not_holds_superlative)
   | .positive => isFalse fun h ↦ (Operator.admits_npi_iff.1 h).1.2 fun _ ↦ monotone_id
-  | .notSome => decidable_of_iff (LicensingContext.nobody.Admits (.npi .antiAdditive))
-      (LicensingContext.admits_iff (by decide))
-  | .notEvery => decidable_of_iff (LicensingContext.doubtVerb.Admits (.npi .antiAdditive))
-      (LicensingContext.admits_iff (by decide))
+  | .notSome => isTrue (admits_of_holds (holds_nobody_iff.2 le_rfl) not_isStrawsonUE_nobody)
+  | .notEvery => isFalse fun h ↦
+      absurd (holds_doubtVerb_iff.1 (Operator.admits_npi_iff.1 h).2) (by decide)
   | .notThinkStressed => isFalse not_admits_notThinkStressed
   | .notKnow => isFalse not_admits_notKnow
   | .noOneThinks => isTrue admits_noOneThinks
@@ -422,14 +442,14 @@ open English.PolarityItems in
 /-- The links of the examples. Stress cancels neg-raising in fn. 7 (ii), *claim* and *know* do not
 neg-raise, and in (98)–(99) *should* and *ought* take the place of *want*. -/
 def links : List (Datum × Link) :=
-  [(ex_12a, ⟨until_, .positive⟩), (ex_12b, ⟨until_, .named .negation⟩),
-    (ex_13a, ⟨inYears, .positive⟩), (ex_13b, ⟨inYears, .named .negation⟩),
+  [(ex_12a, ⟨until_, .positive⟩), (ex_12b, ⟨until_, .negation⟩),
+    (ex_13a, ⟨inYears, .positive⟩), (ex_13b, ⟨inYears, .negation⟩),
     (ex_14a, ⟨until_, .notEvery⟩), (ex_14b, ⟨inYears, .notEvery⟩),
-    (ex_15a, ⟨until_, .named .superordinateNegation⟩),
-    (ex_15b, ⟨inYears, .named .superordinateNegation⟩),
+    (ex_15a, ⟨until_, .notThink⟩),
+    (ex_15b, ⟨inYears, .notThink⟩),
     (ex_54a, ⟨inYears, .notSome⟩), (ex_54b, ⟨inYears, .notEvery⟩),
-    (ex_57, ⟨until_, .named .superordinateNegation⟩),
-    (ex_58a, ⟨inYears, .named .superordinateNegation⟩), (ex_58b, ⟨inYears, .notKnow⟩),
+    (ex_57, ⟨until_, .notThink⟩),
+    (ex_58a, ⟨inYears, .notThink⟩), (ex_58b, ⟨inYears, .notKnow⟩),
     (ex_68a, ⟨until_, .notEvery⟩), (ex_68b, ⟨until_, .notSome⟩),
     (ex_69a, ⟨inYears, .notEvery⟩), (ex_69b, ⟨inYears, .notSome⟩),
     (ex_71a, ⟨inYears, .notSome⟩), (ex_71b, ⟨inYears, .notSome⟩),
@@ -439,12 +459,12 @@ def links : List (Datum × Link) :=
     (ex_97a, ⟨until_, .notThinkWant⟩), (ex_97b, ⟨until_, .notWantThink⟩),
     (ex_98a, ⟨until_, .notThinkWant⟩), (ex_98b, ⟨until_, .notWantThink⟩),
     (ex_99a, ⟨until_, .notThinkWant⟩), (ex_99b, ⟨until_, .notWantThink⟩),
-    (ex_123a, ⟨until_, .named .onlyFocus⟩), (ex_123b, ⟨inYears, .named .onlyFocus⟩),
-    (ex_123c, ⟨either, .named .onlyFocus⟩),
-    (ex_126a, ⟨until_, .named .adversative⟩), (ex_126b, ⟨inYears, .named .adversative⟩),
-    (ex_127a, ⟨until_, .named .conditionalAntecedent⟩),
-    (ex_127b, ⟨inYears, .named .conditionalAntecedent⟩),
-    (ex_132a, ⟨inYears, .named .superlative⟩), (ex_132b, ⟨until_, .named .superlative⟩),
+    (ex_123a, ⟨until_, .onlyDP⟩), (ex_123b, ⟨inYears, .onlyDP⟩),
+    (ex_123c, ⟨either, .onlyDP⟩),
+    (ex_126a, ⟨until_, .adversative⟩), (ex_126b, ⟨inYears, .adversative⟩),
+    (ex_127a, ⟨until_, .conditional⟩),
+    (ex_127b, ⟨inYears, .conditional⟩),
+    (ex_132a, ⟨inYears, .superlative⟩), (ex_132b, ⟨until_, .superlative⟩),
     (fn7ii, ⟨inYears, .notThinkStressed⟩)]
 
 -- Every example is linked, and the words of each link's item occur in its example, so a link to
@@ -455,7 +475,7 @@ theorem links_attested :
   decide +kernel
 
 private theorem links_admits :
-    ∀ p ∈ links, p.2.environment ≠ .named .superlative → p.1 ≠ ex_74 →
+    ∀ p ∈ links, p.2.environment ≠ .superlative → p.1 ≠ ex_74 →
       (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits (.npi .antiAdditive)) := by
   decide +kernel
 
@@ -463,17 +483,17 @@ private theorem links_admits :
 anti-additive strength, exactly when the paper judges the example acceptable (55), the
 superlatives of (132) and the finite clause boundary of (74) aside. -/
 theorem judgments_predicted :
-    ∀ p ∈ links, p.2.environment ≠ .named .superlative → p.1 ≠ ex_74 →
+    ∀ p ∈ links, p.2.environment ≠ .superlative → p.1 ≠ ex_74 →
       (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits (.npi .antiAdditive)) :=
   links_admits
 
 /-- Strict NPIs are acceptable in superlative relative clauses, which are Strawson downward
 entailing and not anti-additive, the exception the paper leaves open (132). -/
 theorem superlative_exception :
-    ∀ p ∈ links, p.2.environment = .named .superlative →
-      p.1.judgment = .acceptable ∧ LicensingContext.superlative.operator.IsStrawsonDE ∧
+    ∀ p ∈ links, p.2.environment = .superlative →
+      p.1.judgment = .acceptable ∧ Operator.superlative.IsStrawsonDE ∧
         ¬ p.2.environment.operator.Admits (.npi .antiAdditive) := by
-  have h : ∀ p ∈ links, p.2.environment = .named .superlative →
+  have h : ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧ ¬ p.2.environment.operator.Admits (.npi .antiAdditive) := by
     decide +kernel
   exact fun p hp he ↦ ⟨(h p hp he).1, Operator.isStrawsonDE_superlative, (h p hp he).2⟩
@@ -483,17 +503,16 @@ presupposition and not downward entailing outright. Strict NPIs are out under th
 (123), (126) and (127), so Strawson anti-additivity does not license them, and acceptable in a
 superlative, (132). -/
 theorem strawsonAntiAdditive_rows :
-    (LicensingContext.onlyFocus.operator.IsStrawsonAntiAdditive ∧
-      LicensingContext.adversative.operator.IsStrawsonAntiAdditive ∧
-      LicensingContext.conditionalAntecedent.operator.IsStrawsonAntiAdditive ∧
-      LicensingContext.superlative.operator.IsStrawsonAntiAdditive) ∧
-    (¬ LicensingContext.onlyFocus.operator.Holds .monotoneDecreasing ∧
-      ¬ LicensingContext.adversative.operator.Holds .monotoneDecreasing ∧
-      ¬ LicensingContext.conditionalAntecedent.operator.Holds .monotoneDecreasing ∧
-      ¬ LicensingContext.superlative.operator.Holds .monotoneDecreasing) ∧
-    ∀ p ∈ links, ∀ c ∈ [LicensingContext.onlyFocus, .adversative, .conditionalAntecedent,
-      .superlative], p.2.environment = .named c →
-        (p.1.judgment = .acceptable ↔ c = .superlative) :=
+    (Operator.onlyFocus.IsStrawsonAntiAdditive ∧
+      Operator.adversative.IsStrawsonAntiAdditive ∧
+      Operator.conditionalAntecedent.IsStrawsonAntiAdditive ∧
+      Operator.superlative.IsStrawsonAntiAdditive) ∧
+    (¬ Operator.onlyFocus.Holds .monotoneDecreasing ∧
+      ¬ Operator.adversative.Holds .monotoneDecreasing ∧
+      ¬ Operator.conditionalAntecedent.Holds .monotoneDecreasing ∧
+      ¬ Operator.superlative.Holds .monotoneDecreasing) ∧
+    ∀ p ∈ links, ∀ e ∈ [Environment.onlyDP, .adversative, .conditional, .superlative],
+      p.2.environment = e → (p.1.judgment = .acceptable ↔ e = .superlative) :=
   ⟨⟨Operator.isStrawsonAntiAdditive_onlyFocus,
       Operator.isStrawsonAntiAdditive_adversative,
       Operator.isStrawsonAntiAdditive_conditionalAntecedent,

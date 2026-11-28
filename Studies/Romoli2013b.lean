@@ -258,9 +258,10 @@ negated *be certain* share the operator of a negated universal and differ in the
 
 /-- The environments in which the paper places a strict NPI. -/
 inductive Environment
-  /-- A context that the library names: sentential negation, (118) and (128), and the restrictor
-  of a universal, (117a) and (119). -/
-  | named (c : LicensingContext)
+  /-- Sentential negation, (118) and (128). -/
+  | negation
+  /-- The restrictor of a universal, (117a) and (119). -/
+  | everyRestrictor
   /-- A negated neg-raising predicate, as in *doesn't think* and *doesn't believe*. -/
   | notThink
   /-- A negated universal without neg-raising, *isn't certain* (112b). -/
@@ -269,11 +270,10 @@ inductive Environment
   | noOneThinks
   deriving DecidableEq, Repr
 
-open LicensingContext in
-/-- The licenser of an environment, with its exhaustified meaning as the enrichment. A named
-context that places no operator over the item, a question, has the licenser of no licenser. -/
+/-- The licenser of an environment, with its exhaustified meaning as the enrichment. -/
 noncomputable def Environment.operator : Environment → Operator
-  | .named c => if h : c.HasOperator then c.operator h else .ofFun (id : Prop → Prop)
+  | .negation => .negation
+  | .everyRestrictor => .universalRestrictor
   | .notThink => .scalar
       ⟨⟨Operator.Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
         fun p P ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ⟩
@@ -310,18 +310,17 @@ theorem admits_noOneThinks : Environment.noOneThinks.operator.Admits .strong :=
     (show Environment.noOneThinks.operator.exhaustified.Holds .antiAdditive from
       fun p ↦ Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B).of_le bot_le⟩
 
-theorem admits_named_iff (c : LicensingContext) :
-    (Environment.named c).operator.Admits .strong ↔ c.Admits .strong := by
-  by_cases h : c.HasOperator
-  · rw [Environment.operator, dif_pos h]
-    exact (LicensingContext.admits_iff h).symm
-  · rw [Environment.operator, dif_neg h]
-    exact iff_of_false (fun hc ↦ (Operator.admits_strong_iff.1 hc).1.2 fun _ ↦ monotone_id)
-      (LicensingContext.not_admits_of_not_hasOperator h)
+theorem admits_strong_of_holds {L : Operator} (he : L.exhaustified = L)
+    (h : L.Holds .monotoneDecreasing) (hn : ¬ L.IsStrawsonUE) : L.Admits .strong :=
+  Operator.admits_strong_iff.2 ⟨.of_holds h hn, he.symm ▸ h⟩
 
 instance (e : Environment) : Decidable (e.operator.Admits .strong) :=
   match e with
-  | .named c => decidable_of_iff _ (admits_named_iff c).symm
+  | .negation => isTrue (admits_strong_of_holds rfl (Operator.holds_negation _)
+      Operator.not_isStrawsonUE_negation)
+  | .everyRestrictor => isTrue (admits_strong_of_holds rfl
+      (Operator.holds_universalRestrictor_iff.2 (by decide))
+      Operator.not_isStrawsonUE_universalRestrictor)
   | .notThink => isTrue admits_notThink
   | .notCertain => isFalse not_admits_notCertain
   | .noOneThinks => isTrue admits_noOneThinks
@@ -343,9 +342,9 @@ open English.PolarityItems in
 with *in weeks*, (117b), are not linked. -/
 def links : List (Datum × Link) :=
   [(ex_112a, ⟨until_, .notThink⟩), (ex_112b, ⟨until_, .notCertain⟩),
-    (ex_115, ⟨until_, .notThink⟩), (ex_117a, ⟨until_, .named .universalRestrictor⟩),
-    (ex_118, ⟨until_, .named .negation⟩), (ex_119, ⟨until_, .named .universalRestrictor⟩),
-    (ex_128, ⟨until_, .named .negation⟩), (ex_130, ⟨until_, .notThink⟩),
+    (ex_115, ⟨until_, .notThink⟩), (ex_117a, ⟨until_, .everyRestrictor⟩),
+    (ex_118, ⟨until_, .negation⟩), (ex_119, ⟨until_, .everyRestrictor⟩),
+    (ex_128, ⟨until_, .negation⟩), (ex_130, ⟨until_, .notThink⟩),
     (ex_160, ⟨until_, .noOneThinks⟩)]
 
 -- The words of each link's item occur in its example, so a link to the wrong item fails.
@@ -354,9 +353,9 @@ theorem links_attested :
   decide +kernel
 
 private theorem links_admits :
-    ∀ p ∈ links, (p.2.environment ≠ .named .universalRestrictor →
+    ∀ p ∈ links, (p.2.environment ≠ .everyRestrictor →
         (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits .strong)) ∧
-      (p.2.environment = .named .universalRestrictor →
+      (p.2.environment = .everyRestrictor →
         p.1.judgment = .ungrammatical ∧ p.2.environment.operator.Admits .strong) := by
   decide +kernel
 
@@ -365,13 +364,13 @@ that is still downward entailing once enriched, exactly when the paper judges th
 acceptable, the restrictor of a universal aside: negated *think* is anti-additive once enriched,
 and negated *be certain* is no longer downward entailing ((112), (123)–(127)). -/
 theorem judgments_predicted :
-    ∀ p ∈ links, p.2.environment ≠ .named .universalRestrictor →
+    ∀ p ∈ links, p.2.environment ≠ .everyRestrictor →
       (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits .strong) :=
   fun p hp hr ↦ (links_admits p hp).1 hr
 
 -- (117a), (119)
 theorem restrictor_not_licensed :
-    ∀ p ∈ links, p.2.environment = .named .universalRestrictor →
+    ∀ p ∈ links, p.2.environment = .everyRestrictor →
       p.1.judgment = .ungrammatical ∧ p.2.environment.operator.Admits .strong :=
   fun p hp hr ↦ (links_admits p hp).2 hr
 
