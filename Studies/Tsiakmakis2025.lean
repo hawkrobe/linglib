@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.Necessity
-public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Languages.Greek.StandardModern.Negation
 public import Linglib.Languages.Greek.StandardModern.PolarityItems
 public import Linglib.Data.Examples.Tsiakmakis2025
@@ -19,8 +19,8 @@ the two differ in kind. Expletive *dhen* is *dhen*, its negation masked at the l
 utterance. Expletive *min* keeps the modal component and drops the negation, so that [*dhen* under
 it gives back negative *min*](##Tsiakmakis2025.Negator.expletive_neg2_compl), it [conveys a bias
 for the proposition](##Tsiakmakis2025.Negator.bias_of_expletive_neg2), and, being a
-necessity and no negation, it [licenses no emphatic
-n-word](##Tsiakmakis2025.Negator.licenses_expletive_tipota_iff). The hosts of expletive negation
+necessity and no negation, it licenses no emphatic
+n-word. The hosts of expletive negation
 across languages divide accordingly into apparent hosts and hosts proper, and [each Greek host
 spells out the negator of its class](##Tsiakmakis2025.greek_negators).
 
@@ -36,9 +36,8 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
   French fear-predicate *ne*, and is not fixed.
 * The paper says that canonical negative markers license negative concord items and that
   expletive *min* does not. The licensing condition is the library's: an emphatic n-word needs an
-  anti-additive licenser, the strength that negation and *xoris* 'without' share, and the
-  negators are the licensers of `PolarityItem.LicensingContext`, whose strengths are proved
-  there.
+  anti-additive function over it, the strength that negation and *xoris* 'without' share. It is
+  stated on the denotations of the two negators.
 * The ignorance of a *min*-free question, whose speaker holds both answers equally probable, is
   rendered as the possibility of both.
 * The left-periphery diagnostic and the arguments that negative exclamatives are rhetorical
@@ -121,36 +120,30 @@ end Denotation
 
 /-! ### Negative concord items (section 4)
 
-Each use of a negator places one of the library's licensers over a polarity item: NEG₁ is clausal
-negation, negative NEG₂ is necessity after negation over a serial relation, and expletive NEG₂ is
-necessity, `ModalLogic.box_iff_mem_core`. -/
-
-/-- The licensing context of a negator in its negative use. Necessity after negation is the
-licenser the library files under verbs of denying. -/
-def negativeContext : Negator → LicensingContext
-  | neg1 => .negation
-  | neg2 => .denyVerb
-
-/-- The licensing context of a negator in its expletive use. -/
-def expletiveContext : Negator → LicensingContext
-  | neg1 => .negation
-  | neg2 => .modalNecessity
+An emphatic n-word needs an anti-additive function over it. NEG₁ is clausal negation, negative
+NEG₂ is necessity after negation, and expletive NEG₂ is necessity, `ModalLogic.box_iff_mem_core`. -/
 
 theorem negative_neg2_iff_mem_core {W : Type*} {R : SetRel W W} {p : W → Prop} {w : W} :
     neg2.negative R p w ↔ w ∈ R.core {v | p v}ᶜ := .rfl
 
-open Greek.StandardModern.PolarityItems in
-/-- Of the two expletive negators only NEG₁ licenses an emphatic n-word: *TIPOTA* is out under
+/-- Both negators are anti-additive in their negative use, so each licenses an emphatic n-word. -/
+theorem hasStrength_negative (n : Negator) {W : Type*} (R : SetRel W W) :
+    Negation.HasStrength (n.negative R) .antiAdditive := by
+  cases n
+  · exact fun _ _ ↦ compl_sup
+  · exact fun p q ↦ (congrArg □[R] compl_sup).trans (box_inf R)
+
+/-- Of the two expletive negators only NEG₁ is anti-additive in every model: *TIPOTA* is out under
 expletive *min*, (40), (46), (52). With canonical *dhen* added the clause denotes negative *min*,
 which licenses it as *dhen* does, (41). -/
-theorem licenses_expletive_tipota_iff {n : Negator} :
-    n.expletiveContext.Admits (.npi .antiAdditive) ↔ n = neg1 := by
-  cases n <;> decide
-
-open Greek.StandardModern.PolarityItems in
-theorem licenses_negative_tipota (n : Negator) :
-    n.negativeContext.Admits (.npi .antiAdditive) := by
-  cases n <;> decide
+theorem hasStrength_expletive_iff {n : Negator} :
+    (∀ (W : Type) (R : SetRel W W), Negation.HasStrength (n.expletive R) .antiAdditive) ↔
+      n = neg1 := by
+  cases n
+  · exact iff_of_true (fun _ _ _ _ ↦ compl_sup) rfl
+  · refine iff_of_false (fun h ↦ ?_) (by decide)
+    have ha := (h Unit .univ).of_le (s := .monotoneDecreasing) (by decide)
+    exact ha bot_le () (fun _ _ ↦ trivial) () trivial
 
 /-- NEG₁ is the negator of indicative clauses and NEG₂ that of subjunctive clauses. -/
 def ofMood : Clause.ComplementType → Option Negator
