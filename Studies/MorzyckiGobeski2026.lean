@@ -55,6 +55,7 @@ empty](##MorzyckiGobeski2026.carrier_eq_empty_of_covBy).
 ## References
 
 * [morzycki-gobeski-2026]
+* [gobeski-morzycki-2022]
 * [zwarts-2005]
 * [kracht-2002]
 * [von-fintel-1993]
