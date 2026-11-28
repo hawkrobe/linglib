@@ -293,6 +293,29 @@ def ex41d : Datum :=
 
 def all : List Datum := [ex14a, ex15a, ex14b, ex15b, ex16, ex17, ex18, ex1f, ex7f, ex39a, ex39b, ex39c, ex39d, ex40a, ex40b, ex40c, ex40d, ex41a, ex41b, ex41c, ex41d]
 
+/-- The expression over the item. -/
+inductive Licenser where
+  /-- no: *no* NP -/
+  | no
+  /-- atMostFive: *at most five* NP -/
+  | atMostFive
+  /-- few: *few* NP -/
+  | few
+  /-- some: *some* NP -/
+  | some
+  /-- only: focus *only* -/
+  | only
+  /-- conditional: the antecedent of a conditional -/
+  | conditional
+  /-- sorry: the adversative *sorry* -/
+  | sorry
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `licenser`. -/
+def licenser (e : Datum) : Option Licenser :=
+  e.parse? "licenser" [("no", .no), ("atMostFive", .atMostFive), ("few", .few), ("some", .some), ("only", .only),
+    ("conditional", .conditional), ("sorry", .sorry)]
+
 /-- Weak items are *any* and *ever*, strong ones *in weeks*, *either* and *until*. -/
 inductive Strength where
   /-- weak: weak -/

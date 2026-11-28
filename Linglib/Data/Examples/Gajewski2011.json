@@ -1,6 +1,49 @@
 {
   "features": [
     {
+      "key": "licenser",
+      "lean": "licenser",
+      "type": "Licenser",
+      "doc": "The expression over the item.",
+      "levels": [
+        {
+          "name": "no",
+          "label": "no",
+          "doc": "*no* NP"
+        },
+        {
+          "name": "atMostFive",
+          "label": "atMostFive",
+          "doc": "*at most five* NP"
+        },
+        {
+          "name": "few",
+          "label": "few",
+          "doc": "*few* NP"
+        },
+        {
+          "name": "some",
+          "label": "some",
+          "doc": "*some* NP"
+        },
+        {
+          "name": "only",
+          "label": "only",
+          "doc": "focus *only*"
+        },
+        {
+          "name": "conditional",
+          "label": "conditional",
+          "doc": "the antecedent of a conditional"
+        },
+        {
+          "name": "sorry",
+          "label": "sorry",
+          "doc": "the adversative *sorry*"
+        }
+      ]
+    },
+    {
       "key": "strength",
       "lean": "strength",
       "type": "Strength",
