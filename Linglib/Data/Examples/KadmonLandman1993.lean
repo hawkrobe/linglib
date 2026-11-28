@@ -26,7 +26,7 @@ def kl1993_1 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "1"), ("context", "negation"), ("widening", "cooking potatoes to any potatoes")] }
+    paperFeatures := [("section", "1"), ("widening", "cooking potatoes to any potatoes")] }
 
 def kl1993_2 : Datum :=
   { id := "kl1993_2"
@@ -39,7 +39,7 @@ def kl1993_2 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "1"), ("local_signature", "mono")] }
+    paperFeatures := [("section", "1")] }
 
 def kl1993_10 : Datum :=
   { id := "kl1993_10"
@@ -52,7 +52,7 @@ def kl1993_10 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "1"), ("context", "generic"), ("widening", "healthy owls to any owl")] }
+    paperFeatures := [("section", "1"), ("widening", "healthy owls to any owl")] }
 
 def kl1993_27b : Datum :=
   { id := "kl1993_27b"
@@ -65,7 +65,7 @@ def kl1993_27b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "2.4"), ("context", "universalRestrictor"), ("widening", "dry matches to any matches")] }
+    paperFeatures := [("section", "2.4"), ("widening", "dry matches to any matches")] }
 
 def kl1993_55 : Datum :=
   { id := "kl1993_55"
@@ -78,7 +78,7 @@ def kl1993_55 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "2.4"), ("local_signature", "mult")] }
+    paperFeatures := [("section", "2.4")] }
 
 def kl1993_56 : Datum :=
   { id := "kl1993_56"
@@ -91,7 +91,7 @@ def kl1993_56 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "2.6"), ("local_signature", "mult")] }
+    paperFeatures := [("section", "2.6")] }
 
 def kl1993_72 : Datum :=
   { id := "kl1993_72"
@@ -104,7 +104,7 @@ def kl1993_72 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.3"), ("context", "adversative")] }
+    paperFeatures := [("section", "3.3")] }
 
 def kl1993_73 : Datum :=
   { id := "kl1993_73"
@@ -117,7 +117,7 @@ def kl1993_73 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.3"), ("local_signature", "mono")] }
+    paperFeatures := [("section", "3.3")] }
 
 def kl1993_76B : Datum :=
   { id := "kl1993_76B"
@@ -130,7 +130,7 @@ def kl1993_76B : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.3"), ("local_signature", "mono"), ("settle_for_less", "yes")] }
+    paperFeatures := [("section", "3.3"), ("settle_for_less", "yes")] }
 
 def kl1993_82 : Datum :=
   { id := "kl1993_82"
@@ -143,7 +143,7 @@ def kl1993_82 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.3"), ("context", "adversative"), ("widening", "phonologists who hate me to linguists who hate me")] }
+    paperFeatures := [("section", "3.3"), ("widening", "phonologists who hate me to linguists who hate me")] }
 
 def kl1993_88 : Datum :=
   { id := "kl1993_88"
@@ -156,7 +156,7 @@ def kl1993_88 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.3"), ("local_signature", "mono"), ("settle_for_less", "yes")] }
+    paperFeatures := [("section", "3.3"), ("settle_for_less", "yes")] }
 
 def kl1993_95 : Datum :=
   { id := "kl1993_95"
@@ -169,7 +169,7 @@ def kl1993_95 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.3"), ("local_signature", "mono")] }
+    paperFeatures := [("section", "3.3")] }
 
 def kl1993_105 : Datum :=
   { id := "kl1993_105"
@@ -182,7 +182,7 @@ def kl1993_105 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "all"), ("metalinguistic_denial", "yes")] }
+    paperFeatures := [("section", "3.4"), ("metalinguistic_denial", "yes")] }
 
 def kl1993_106 : Datum :=
   { id := "kl1993_106"
@@ -195,7 +195,7 @@ def kl1993_106 : Datum :=
     judgment := .unacceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "all")] }
+    paperFeatures := [("section", "3.4")] }
 
 def kl1993_109 : Datum :=
   { id := "kl1993_109"
@@ -208,7 +208,7 @@ def kl1993_109 : Datum :=
     judgment := .unacceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "all")] }
+    paperFeatures := [("section", "3.4")] }
 
 def kl1993_122 : Datum :=
   { id := "kl1993_122"
@@ -221,7 +221,7 @@ def kl1993_122 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "anti")] }
+    paperFeatures := [("section", "3.4")] }
 
 def kl1993_123 : Datum :=
   { id := "kl1993_123"
@@ -234,7 +234,7 @@ def kl1993_123 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "anti")] }
+    paperFeatures := [("section", "3.4")] }
 
 def kl1993_125 : Datum :=
   { id := "kl1993_125"
@@ -247,7 +247,7 @@ def kl1993_125 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "all"), ("metalinguistic_denial", "yes")] }
+    paperFeatures := [("section", "3.4"), ("metalinguistic_denial", "yes")] }
 
 def kl1993_132 : Datum :=
   { id := "kl1993_132"
@@ -260,7 +260,7 @@ def kl1993_132 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.4"), ("local_signature", "all")] }
+    paperFeatures := [("section", "3.4")] }
 
 def kl1993_143 : Datum :=
   { id := "kl1993_143"
@@ -273,7 +273,7 @@ def kl1993_143 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "3.5"), ("context", "conditionalAntecedent"), ("widening", "important newspapers to any newspaper")] }
+    paperFeatures := [("section", "3.5"), ("widening", "important newspapers to any newspaper")] }
 
 def kl1993_almost_every : Datum :=
   { id := "kl1993_almost_every"

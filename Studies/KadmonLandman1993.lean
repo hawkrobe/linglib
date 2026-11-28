@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
-public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Polarity.Operator.Basic
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Semantics.Genericity.Normality
 public import Studies.Ladusaw1979
@@ -26,12 +25,21 @@ of GEN.
 
 ## Implementation notes
 
-* The rows record, at the narrowest operator over *any*, a substrate `LicensingContext` where
-  one exists and otherwise the local entailment signature; the settle-for-less and metalinguistic
-  readings are the paper's own annotations, so `rows_agree` checks the paper's classification
-  against its judgments rather than deriving those two readings.
+* The strengthening condition is stated on a context as a function of the proposition in which
+  *any* occurs, and proved of the contexts the paper analyses: the adversatives on a constant
+  perspective and the antecedent of a conditional.
 * The vague-restriction apparatus is `Set`-based; on a finite enumeration of the
   precisifications, supervaluation is `Trivalent.supervaluation` over it.
+
+## TODO
+
+* The examples of Sections 1 to 3 are recorded with their judgments and with the paper's
+  settle-for-less and metalinguistic-denial readings, and are not yet tested against the
+  strengthening condition. That needs, for each example, the narrowest operator over *any* as a
+  function: the restrictor and the scope of *every*, *surprised* and *sure*, *because* and
+  *because of*, and the generic operator.
+* Free choice *any* as a generic indefinite, the paper's Section 4.3, is stated here only through
+  dimensional universality.
 
 ## References
 
@@ -45,7 +53,7 @@ of GEN.
 
 namespace KadmonLandman1993
 
-open NaturalLogic PolarityItem Ladusaw1979
+open PolarityItem Ladusaw1979
 
 /-! ### The strengthening condition
 
@@ -84,11 +92,9 @@ theorem ue_widening_weakens {World Entity : Type*} {C : Set World → Set World}
 
 /-! ### Compatibility with Ladusaw 1979
 
-Whether a context licenses free choice is read off its profile,
-so this file's classification cannot drift from the semantics. K&L's classification refines
-[ladusaw-1979]'s: every Ladusaw-DE context is a strengthening context, but K&L additionally
-explain adversative predicates (DE on a constant perspective) and conditionals with implicit
-restrictions. -/
+K&L's classification refines [ladusaw-1979]'s: every Ladusaw-DE context is a strengthening
+context, but K&L additionally explain adversative predicates (DE on a constant perspective) and
+conditionals with implicit restrictions. -/
 
 /-- Ladusaw-DE contexts are K&L strengthening contexts; Ladusaw describes *where* NPIs occur, and
 K&L explain *why*. -/
@@ -171,33 +177,6 @@ the negation denies *because*'s factive presupposition, and *any* strengthens
 that denial. Merely implying the denial is not enough — the rhetorical
 conditional (132) can imply it but lacks the metalinguistic denial, and *any*
 is out. This is the paper's only genuinely non-DE licensing mechanism. -/
-
-/-! ### FC *any* as generic indefinite
-
-K&L's component (FC): PS *any* is a regular indefinite, FC *any* a generic
-indefinite; the apparent universal force of FC *any* emerges from genericity
-plus widening (§4.3). The episodic/generic split below is projected from the
-profiles of the contexts. K&L themselves analyze only plain
-generics like (10) and tentatively extend to modals; routing
-imperatives and free relatives through the generic mechanism follows the
-substrate, not K&L's text (they explicitly defer directives to later work and
-never discuss free relatives). -/
-
-/-- The indefinite containing *any* is interpreted episodically (PS *any*) or generically
-(FC *any*). -/
-inductive AnyInterpretation where
-  | episodic
-  | generic
-  deriving DecidableEq, Repr
-
-/-- The interpretation of *any* in a licensing context is generic exactly when the
-context licenses free choice. -/
-def interpretationOf (c : LicensingContext) : AnyInterpretation :=
-  if c.LicensesFreeChoice then .generic else .episodic
-
-theorem interpretationOf_eq_generic_iff (c : LicensingContext) :
-    interpretationOf c = .generic ↔ c.LicensesFreeChoice := by
-  revert c; decide
 
 /-! ### Vague restrictions and precisifications
 
@@ -450,56 +429,5 @@ theorem almost_rows :
     ∀ r ∈ almostRows, r.ok = true ↔ (r.universal = true ∧ r.precision = .precise) ∨
       r.dimUniversal = true := by
   decide
-
-/-! ### The licensing data -/
-
-/-- A licensing row records the context at the narrowest operator over *any*, a licensing context
-or a local entailment signature, the settle-for-less and metalinguistic-denial readings, and the
-judgment. -/
-structure Row where
-  context : Option LicensingContext
-  localSignature : ProjectivitySignature
-  settleForLess : Bool
-  metalinguistic : Bool
-  grammatical : Bool
-
-/-- The licensing context a row names. -/
-def contextOf : String → Option LicensingContext
-  | "negation" => some .negation
-  | "generic" => some .generic
-  | "universalRestrictor" => some .universalRestrictor
-  | "adversative" => some .adversative
-  | "conditionalAntecedent" => some .conditionalAntecedent
-  | _ => none
-
-def signatureOf : String → Option ProjectivitySignature
-  | "all" => some .all
-  | "mono" => some .mono
-  | "anti" => some .anti
-  | "mult" => some .mult
-  | _ => none
-
-/-- A row from the paper's features. -/
-def Row.ofDatum (e : Datum) : Option Row :=
-  match (e.feature? "context").bind contextOf, (e.feature? "local_signature").bind signatureOf with
-  | some c, _ => some ⟨some c, .all, e.feature? "settle_for_less" = some "yes",
-      e.feature? "metalinguistic_denial" = some "yes", e.judgment = .acceptable⟩
-  | none, some σ => some ⟨none, σ, e.feature? "settle_for_less" = some "yes",
-      e.feature? "metalinguistic_denial" = some "yes", e.judgment = .acceptable⟩
-  | none, none => none
-
-/-- The licensing data of Sections 1 to 3. -/
-def rows : List Row := Examples.all.filterMap Row.ofDatum
-
-/-- On the paper's own data, *any* is grammatical exactly when its context licenses it, as a
-downward-entailing or a generic context, or the local signature is downward entailing, so widening
-strengthens, or it is read as settling for less under *glad*, or as a metalinguistic denial under a
-negated *because*. -/
-theorem rows_agree :
-    ∀ r ∈ rows, r.grammatical = true ↔
-      (∃ c ∈ r.context, c.Admits (.weak ⊔ .fci)) ∨
-        r.localSignature.negationStrength ≠ ⊥ ∨ r.settleForLess = true ∨
-          r.metalinguistic = true := by
-  decide +kernel
 
 end KadmonLandman1993

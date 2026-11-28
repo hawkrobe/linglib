@@ -20,10 +20,6 @@
         "1"
       ],
       [
-        "context",
-        "negation"
-      ],
-      [
         "widening",
         "cooking potatoes to any potatoes"
       ]
@@ -50,10 +46,6 @@
       [
         "section",
         "1"
-      ],
-      [
-        "local_signature",
-        "mono"
       ]
     ],
     "comment": "",
@@ -78,10 +70,6 @@
       [
         "section",
         "1"
-      ],
-      [
-        "context",
-        "generic"
       ],
       [
         "widening",
@@ -112,10 +100,6 @@
         "2.4"
       ],
       [
-        "context",
-        "universalRestrictor"
-      ],
-      [
         "widening",
         "dry matches to any matches"
       ]
@@ -142,10 +126,6 @@
       [
         "section",
         "2.4"
-      ],
-      [
-        "local_signature",
-        "mult"
       ]
     ],
     "comment": "",
@@ -170,10 +150,6 @@
       [
         "section",
         "2.6"
-      ],
-      [
-        "local_signature",
-        "mult"
       ]
     ],
     "comment": "Locality: the sentence-level context under negation is DE, the local scope of every is not.",
@@ -198,10 +174,6 @@
       [
         "section",
         "3.3"
-      ],
-      [
-        "context",
-        "adversative"
       ]
     ],
     "comment": "",
@@ -226,10 +198,6 @@
       [
         "section",
         "3.3"
-      ],
-      [
-        "local_signature",
-        "mono"
       ]
     ],
     "comment": "",
@@ -254,10 +222,6 @@
       [
         "section",
         "3.3"
-      ],
-      [
-        "local_signature",
-        "mono"
       ],
       [
         "settle_for_less",
@@ -288,10 +252,6 @@
         "3.3"
       ],
       [
-        "context",
-        "adversative"
-      ],
-      [
         "widening",
         "phonologists who hate me to linguists who hate me"
       ]
@@ -320,10 +280,6 @@
         "3.3"
       ],
       [
-        "local_signature",
-        "mono"
-      ],
-      [
         "settle_for_less",
         "yes"
       ]
@@ -350,10 +306,6 @@
       [
         "section",
         "3.3"
-      ],
-      [
-        "local_signature",
-        "mono"
       ]
     ],
     "comment": "sure has no settle-for-less interpretation, (96) to (98).",
@@ -378,10 +330,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "all"
       ],
       [
         "metalinguistic_denial",
@@ -410,10 +358,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "all"
       ]
     ],
     "comment": "The continuation cancels the negative implication, so there is no denial.",
@@ -438,10 +382,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "all"
       ]
     ],
     "comment": "The surrounding text cancels the negative implication.",
@@ -466,10 +406,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "anti"
       ]
     ],
     "comment": "because of NP under negation is downward entailing: any is licensed without a negative implication.",
@@ -494,10 +430,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "anti"
       ]
     ],
     "comment": "The minimal pair with (109): the NP complement restores DE licensing.",
@@ -522,10 +454,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "all"
       ],
       [
         "metalinguistic_denial",
@@ -554,10 +482,6 @@
       [
         "section",
         "3.4"
-      ],
-      [
-        "local_signature",
-        "all"
       ]
     ],
     "comment": "Implies the denial of the presupposition but cannot metalinguistically deny it.",
@@ -582,10 +506,6 @@
       [
         "section",
         "3.5"
-      ],
-      [
-        "context",
-        "conditionalAntecedent"
       ],
       [
         "widening",
