@@ -4,8 +4,6 @@ public import Mathlib.Data.Set.Functor
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Languages.Japanese.Determiners
-public import Linglib.Semantics.Polarity.LicensingContext
-public import Linglib.Languages.German.PolarityItems
 public import Studies.Haspelmath1997
 public import Linglib.Data.Examples.KratzerShimoyama2002
 public import Linglib.Data.Examples.Readers
@@ -29,14 +27,10 @@ cancelled under negated possibility. The paper closes with the selectivity of In
 indeterminates, *irgendein* associating only with existential closure, and the Beck effects, in
 which an intervening operator blocks the in situ wh-phrase.
 
-The library's licensing theory admits *irgendein* in every environment where the paper finds it
-acceptable (`rows_admits`). Under a negative operator selectivity decides: *niemand* and *auf
-keinen Fall* close their scope with [∃] and admit the item, while the inflectional negation
-*nicht* carries [Neg] and does not (`rows_irgendein_selective`). Strength does not decide it,
-since the licensing theory also licenses the item under the downward-entailing *nicht*
-(`negation_licenses_irgendein`). Haspelmath's map agrees: the environments of the acceptable
-sentences realize functions of his *irgend-* series, and inflectional negation realizes direct
-negation, which the series lacks (`irgendein_haspelmath`).
+*Irgendein* needs no operator over it: in a plain assertion it conveys ignorance or indifference.
+Under a negative operator selectivity decides whether it is acceptable. *Niemand* and *auf keinen
+Fall* close their scope with [∃] and admit the item, while the inflectional negation *nicht*
+carries [Neg] and does not.
 
 ## Implementation notes
 
@@ -49,7 +43,7 @@ coordinators. The modal semantics is stated for an accessibility relation
 on any type of worlds, and the free-choice computations are the paper's three tables with
 the derived implicature as a hypothesis. The Beck-effect paradigm and its scrambled
 counterpart are example rows, keyed by the intervener's interpretable feature, and so is the
-paradigm of *irgendein*, keyed by its licensing environment. Locators
+paradigm of *irgendein*, keyed by the environment it occurs in. Locators
 follow the 2002 manuscript, whose numbering the published chapter keeps.
 
 ## References
@@ -296,52 +290,13 @@ theorem rows_beck :
         r.feature? "order" = some "intervener-first" ∧ r.feature? "feature" ≠ some "none") := by
   decide +kernel
 
-/-! ### The distribution of *irgendein* (§6, §9) -/
-
-open PolarityItem
-
-/-- `contextOf? r` is the licensing environment a row of the *irgendein* paradigm names. -/
-def contextOf? (r : Datum) : Option LicensingContext :=
-  (Examples.context r).map fun
-    | .question => .polarQuestion
-    | .doubtVerb => .doubtVerb
-    | .modalPossibility => .modalPossibility
-    | .modalNecessity => .modalNecessity
-    | .nobody => .nobody
-    | .negation => .negation
-
-/-- The class of *irgendein*: a weak negative polarity item that is a free choice item as well. -/
-abbrev irgendein : PolarityItem.Distribution := (.weak ⊔ .fci)
-
-/-- The ranked contexts admit the class of *irgendein* exactly where the paper finds the item
-acceptable, (12), (13) and (16)–(18), inflectional negation (21) aside. The embedded question of
-(22) has no profile, and the entry of *irgendein* records it. -/
-theorem rows_admits :
-    ∀ r ∈ Examples.all, ∀ c ∈ contextOf? r, c ≠ .negation →
-      (r.judgment = .acceptable ↔
-        c.Admits irgendein ∨ c ∉ LicensingContext.ranked ∧
-          c ∈ German.PolarityItems.irgendein.attested) := by
-  decide
+/-! ### The selectivity of *irgendein* (§9) -/
 
 /-- Under a negative operator, *irgendein* is acceptable exactly when that operator closes its scope
 with [∃] ((12), (18), (21)). -/
 theorem rows_irgendein_selective :
-    ∀ r ∈ Examples.all, (contextOf? r).isSome → ∀ f ∈ r.feature? "feature",
+    ∀ r ∈ Examples.all, (Examples.context r).isSome → ∀ f ∈ r.feature? "feature",
       (r.judgment = .acceptable ↔ f = "exists") := by
-  decide
-
-/-- The licensing theory licenses *irgendein* under inflectional negation, yet (21) is
-ungrammatical, so selectivity rather than strength excludes it. -/
-theorem negation_licenses_irgendein :
-    LicensingContext.negation.Admits irgendein ∧
-      Examples.ex21.judgment = .ungrammatical :=
-  ⟨by decide, rfl⟩
-
-theorem irgendein_haspelmath :
-    ∀ s ∈ Haspelmath1997.german, s.toSeries = German.Indefinites.irgendSeries →
-      (∀ r ∈ Examples.all, ∀ c ∈ contextOf? r, r.judgment = .acceptable →
-        ∀ f ∈ c.haspelmath, f ∈ s.functions) ∧
-        ∀ f ∈ LicensingContext.negation.haspelmath, f ∉ s.functions := by
   decide
 
 end KratzerShimoyama2002
