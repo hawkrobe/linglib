@@ -48,7 +48,8 @@ variable {α : Type*} {A B : Set α}
 /-- The restrictor of a universal whose scope is not everything is anti-additive. -/
 theorem holdsFor_antiAdd_every_left (hB : B ≠ Set.univ) : antiAdd.HoldsFor (every · B) :=
   holdsFor_antiAdd_iff.2
-    ⟨leftAntiAdditive_every B, eq_false fun h ↦ hB (Set.univ_subset_iff.1 h)⟩
+    ⟨fun A A' ↦ propext (leftAntiAdditive_every A A' B),
+      eq_false fun h ↦ hB (Set.univ_subset_iff.1 h)⟩
 
 /-- The scope of a universal over a nonempty restrictor is multiplicative. -/
 theorem holdsFor_mult_every (hA : A.Nonempty) : mult.HoldsFor (every A) :=
@@ -91,11 +92,12 @@ theorem holdsFor_additive_some (hA : A.Nonempty) : additive.HoldsFor (Det.some A
 
 /-- The restrictor of a negative universal with a nonempty scope is anti-additive. -/
 theorem holdsFor_antiAdd_no_left (hB : B.Nonempty) : antiAdd.HoldsFor (no · B) :=
-  holdsFor_antiAdd_iff.2 ⟨leftAntiAdditive_no B, eq_false (by simpa using hB.ne_empty)⟩
+  holdsFor_antiAdd_iff.2
+    ⟨fun A A' ↦ propext (leftAntiAdditive_no A A' B), eq_false (by simpa using hB.ne_empty)⟩
 
 /-- The scope of a negative universal over a nonempty restrictor is anti-additive. -/
 theorem holdsFor_antiAdd_no (hA : A.Nonempty) : antiAdd.HoldsFor (no A) :=
-  holdsFor_antiAdd_iff.2 ⟨rightAntiAdditive_no A,
+  holdsFor_antiAdd_iff.2 ⟨fun B B' ↦ propext (rightAntiAdditive_no A B B'),
     eq_false fun h ↦ hA.ne_empty (Set.subset_empty_iff.1 (by simpa [no] using h))⟩
 
 /-! ### Most -/

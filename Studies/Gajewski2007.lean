@@ -17,7 +17,7 @@ presupposes that its subject is settled about the complement, so its negation
 [is the predicate over the negated complement](##NegRaising.posExt_negation). Strict NPIs such as
 punctual *until* and *in years* need an anti-additive environment, as Zwarts proposes, and the
 presupposition makes a negated neg-raising predicate
-[anti-additive](##NegRaising.isAntiAdditive_posExt_negation) where a negated universal is not.
+[anti-additive](##NegRaising.posExt_negation_sup) where a negated universal is not.
 Since the presupposition of a complement projects into the subject's beliefs whatever the
 attitude, the negation lowers through *think* into the complement of *want* [but not through
 *want* into the complement of *think*](##Gajewski2007.not_isAntiAdditive_posExt_notStack), the
@@ -128,7 +128,7 @@ theorem not_isAntiAdditive_compl_core :
 The neg-raising predicate (59) is `NegRaising.box`. Its negation (60) is true exactly where
 the predicate holds of the negated complement (61), `NegRaising.posExt_negation`, which is
 EVERY(NOT(_)), and so it is anti-additive ((62)–(64)),
-`NegRaising.isAntiAdditive_posExt_negation`. -/
+`NegRaising.posExt_negation_sup`. -/
 
 -- (61)
 theorem posExt_negation_eq_every (R H : SetRel W W) (p : Set W) :

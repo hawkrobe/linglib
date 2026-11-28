@@ -449,7 +449,7 @@ theorem holds_withoutClause_iff {s : Negation.Strength} :
 
 theorem holds_beforeClause_iff {s : Negation.Strength} :
     beforeClause.operator.Holds s ↔ s ≤ .antiAdditive := by
-  refine holds_iff_le (fun p ↦ isAntiAdditive_beforeEver p.A) fun s hs h ↦ ?_
+  refine holds_iff_le (fun p ↦ beforeEver_sup p.A) fun s hs h ↦ ?_
   obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
   have := (h ⟨ℕ, ⊥⟩).map_bot
   simp [beforeEver] at this
@@ -491,7 +491,7 @@ theorem holds_denyVerb_iff {s : Negation.Strength} :
 false of every complement where the modal base is empty. -/
 theorem holds_superordinateNegation_iff {s : Negation.Strength} :
     superordinateNegation.operator.Holds s ↔ s ≤ .antiAdditive :=
-  holds_iff_le (fun p ↦ NegRaising.isAntiAdditive_posExt_negation p.R p.H) fun s hs h ↦ by
+  holds_iff_le (fun p ↦ NegRaising.posExt_negation_sup p.R p.H) fun s hs h ↦ by
     obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
     have := (h ⟨Unit, ∅, ∅⟩).map_bot
     simpa [NegRaising.posExt_negation] using congrArg (() ∈ ·) this

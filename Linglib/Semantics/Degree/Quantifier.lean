@@ -8,7 +8,7 @@ public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Invariance
-public import Linglib.Semantics.Negation.Strength.Basic
+public import Mathlib.Order.Concept
 public import Mathlib.Order.Completion
 
 /-!
@@ -466,10 +466,9 @@ variable [Preorder D] (μ : α → D) {Δ : Set D}
 theorem mem_gtOverSet_iff_subset_Iio (y : α) : y ∈ μ ⁻¹' strictUpperBounds Δ ↔ Δ ⊆ Iio (μ y) :=
   Iff.rfl
 
-theorem gtOverSet_isAntiAdditive :
-    Negation.HasStrength (μ ⁻¹' strictUpperBounds ·) .antiAdditive :=
-  (Negation.hasStrength_antiAdditive_upperPolar (· < ·)).map_inf_comp
-    (map_inf (CompleteLatticeHom.setPreimage μ))
+theorem gtOverSet_union (Δ Δ' : Set D) :
+    μ ⁻¹' strictUpperBounds (Δ ∪ Δ') = μ ⁻¹' strictUpperBounds Δ ∩ μ ⁻¹' strictUpperBounds Δ' :=
+  (congrArg (μ ⁻¹' ·) (upperPolar_union (· < ·) Δ Δ')).trans Set.preimage_inter
 
 theorem gtOverSet_eq_singleton_of_isGreatest {m : D} (hm : IsGreatest Δ m) :
     μ ⁻¹' strictUpperBounds Δ = μ ⁻¹' strictUpperBounds {m} := by
