@@ -19,6 +19,83 @@
       ]
     }
   ],
+  "inferences": [
+    {
+      "id": "gajewski2011_inf5",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(5)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No student smokes."
+      ],
+      "hypothesis": "No student smokes Camels.",
+      "label": "entailment",
+      "comment": "Printed with the premise that those who smoke Camels are among those who smoke.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf6",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(6)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Between 5 and 10 students smoke."
+      ],
+      "hypothesis": "Between 5 and 10 students smoke Camels.",
+      "label": "nonEntailment",
+      "comment": "Printed with the premise that those who smoke Camels are among those who smoke; invalid where five students smoke and two smoke Camels.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf12a",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(12)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No student smokes or drinks"
+      ],
+      "hypothesis": "No student smokes and no student drinks",
+      "label": "entailment",
+      "comment": "The left-to-right half of the printed equivalence.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf12b",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(12)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No student smokes and no student drinks"
+      ],
+      "hypothesis": "No student smokes or drinks",
+      "label": "entailment",
+      "comment": "The right-to-left half of the printed equivalence.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf13",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(13)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Few students smoke and few students drink"
+      ],
+      "hypothesis": "Few students smoke or drink",
+      "label": "nonEntailment",
+      "comment": "The paper says the printed equivalence does not hold and argues it for this direction: the smokers and the drinkers together may be more than few.",
+      "verified": "page-image"
+    }
+  ],
   "examples": [
   {
     "id": "gajewski2011_ex14a",

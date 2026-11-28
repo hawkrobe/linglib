@@ -188,6 +188,18 @@ class Site:
         rows = data["examples"] if isinstance(data, dict) else data
         return {row["source"]["paperLabel"]: row for row in rows}
 
+    @functools.lru_cache(None)
+    def inferences(self, key):
+        """The inference judgments recorded for a work, under the label its source prints; an
+        equivalence the source prints is two of them under one label."""
+        study = match_study(key, self.studies)
+        path = ROOT / "Linglib" / "Data" / "Examples" / f"{study}.json"
+        data = json.loads(path.read_text(encoding="utf-8")) if study and path.exists() else {}
+        out = {}
+        for row in data.get("inferences", []) if isinstance(data, dict) else []:
+            out.setdefault(row["source"]["paperLabel"], []).append(row)
+        return out
+
     def title(self, module):
         """A module's first heading, from its text or else its file."""
         docs = [d["doc"] for d in self.texts.get(module, {}).get("docs", ())]
@@ -568,10 +580,39 @@ def head(i):
     return f'<span class="head">{name}</span>{mark}'
 
 
-# A paragraph of a docstring that names a work and the labels of examples of it, as in
-# `Examples [gajewski-2011]: (14a); (15b)`: the text sets each as the source prints it, from the
+# A paragraph of a docstring that names a work and the labels of examples or of inference
+# judgments of it, as in `Examples [gajewski-2011]: (14a); (15b)` and
+# `Inferences [gajewski-2011]: (5); (6)`: the text sets each as the source prints it, from the
 # data.
-DRAWN = re.compile(r"(?m)^Examples \[(" + CITE + r")\]:[ \t]+(\S.*)$")
+DRAWN = re.compile(r"(?m)^(Examples|Inferences) \[(" + CITE + r")\]:[ \t]+(\S.*)$")
+# How an inference judgment is set between its premises and its hypothesis.
+ARROW = {"entailment": "\u21d2", "neutral": "\u21cf", "nonEntailment": "\u21cf",
+         "contradiction": "\u21d2 not:"}
+
+
+def inferred(page, key, labels, count):
+    """Inference judgments of a work drawn from its data, each numbered as an example of the
+    text: the premises, then the hypothesis after the arrow of its label. Two rows under one
+    label that are each other's converse and both entailments are set as one equivalence."""
+    out = []
+    for label in (x.strip() for x in labels.split(";")):
+        rows = page.site.inferences(key).get(label)
+        if not rows:
+            sys.exit(f"wiki: [{key}] has no inference {label}")
+        both = (len(rows) == 2 and all(r["label"] == "entailment" for r in rows)
+                and rows[0]["premises"] == [rows[1]["hypothesis"]]
+                and rows[1]["premises"] == [rows[0]["hypothesis"]])
+        for row in rows[:1] if both else rows:
+            count[0] += 1
+            lines = "".join(f'<p class="ext">{esc(p)}</p>' for p in row["premises"])
+            arrow = "\u21d4" if both else ARROW[row["label"]]
+            out.append(
+                f'<div class="ex own"><span class="exno head">Example '
+                f'<span class="no">{count[0]}.</span></span><div>{lines}'
+                f'<p class="ext">{arrow} {esc(row["hypothesis"])}</p>'
+                f'<p class="exr">{esc(page.site.label(key))}, {esc(label)}</p></div></div>')
+    return out
+
 
 
 def drawn(page, key, labels, count):
@@ -600,11 +641,13 @@ def module_doc(page, doc, opening=False, examples=None, count=None):
     that is only the number of one of `examples`, a source's own, is set as that example."""
     body, tail, section = [], [], None
     count = [0] if count is None else count
-    doc = DRAWN.sub(lambda m: f"EXAMPLESOF {m.group(1)} FROM {m.group(2)}", doc)
+    doc = DRAWN.sub(lambda m: f"{m.group(1).upper()}OF {m.group(2)} FROM {m.group(3)}", doc)
     for kind, content in page.blocks(doc, links=not opening):
-        pull = re.fullmatch(r"<p>EXAMPLESOF (\S+) FROM (.*)</p>", content) if kind == "p" else None
+        pull = (re.fullmatch(r"<p>(EXAMPLES|INFERENCES)OF (\S+) FROM (.*)</p>", content)
+                if kind == "p" else None)
         if pull:
-            body += drawn(page, pull.group(1), html.unescape(pull.group(2)), count)
+            draw = drawn if pull.group(1) == "EXAMPLES" else inferred
+            body += draw(page, pull.group(2), html.unescape(pull.group(3)), count)
             continue
         if kind == "h1":
             continue

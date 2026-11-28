@@ -390,3 +390,24 @@ aimed at. Known gaps:
   columns through `parse?` tables; a column is declared when its study is next audited.
 
 Extensions land when a consuming study demands them.
+
+## Inference judgments
+
+A paper's JSON may hold a top-level `inferences` array beside `examples`: the judgments whose task
+is whether a hypothesis follows from premises. A row has the shape of a FraCaS problem and the
+labels of natural language inference data.
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | `{authoryear}_{label}`, the Lean name after the prefix |
+| `source` | `{bibkey, paperLabel}` | as for an example |
+| `language` | Glottocode | the language of the sentences |
+| `premises` | array of strings | one or more sentences |
+| `hypothesis` | string | the sentence judged against them |
+| `label` | `entailment`, `neutral`, `contradiction` or `nonEntailment` | `nonEntailment` where the source denies that the hypothesis follows and says no more |
+| `comment`, `verified` | optional | the source's record, as for an example |
+
+A row is one direction, so an equivalence a source prints is two rows with one `paperLabel`. The
+generator writes each row as an `InferenceJudgment` (`Inference.lean`) and their list as
+`inferences`. The rows hold no relation between meanings: which relation predicts the label is
+the study's linking function.

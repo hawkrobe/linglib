@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Inference
 public import Linglib.Data.Examples.Readers
 public import Mathlib.Tactic.DeriveFintype
 
@@ -303,5 +304,48 @@ inductive Strength where
 /-- The value a row records under `strength`. -/
 def strength (e : Datum) : Option Strength :=
   e.parse? "strength" [("weak", .weak), ("strong", .strong)]
+
+def inf5 : InferenceJudgment :=
+  { id := "gajewski2011_inf5"
+    source := ⟨"gajewski-2011", "(5)"⟩
+    language := "stan1293"
+    premises := ["No student smokes."]
+    hypothesis := "No student smokes Camels."
+    label := .entailment }
+
+def inf6 : InferenceJudgment :=
+  { id := "gajewski2011_inf6"
+    source := ⟨"gajewski-2011", "(6)"⟩
+    language := "stan1293"
+    premises := ["Between 5 and 10 students smoke."]
+    hypothesis := "Between 5 and 10 students smoke Camels."
+    label := .nonEntailment }
+
+def inf12a : InferenceJudgment :=
+  { id := "gajewski2011_inf12a"
+    source := ⟨"gajewski-2011", "(12)"⟩
+    language := "stan1293"
+    premises := ["No student smokes or drinks"]
+    hypothesis := "No student smokes and no student drinks"
+    label := .entailment }
+
+def inf12b : InferenceJudgment :=
+  { id := "gajewski2011_inf12b"
+    source := ⟨"gajewski-2011", "(12)"⟩
+    language := "stan1293"
+    premises := ["No student smokes and no student drinks"]
+    hypothesis := "No student smokes or drinks"
+    label := .entailment }
+
+def inf13 : InferenceJudgment :=
+  { id := "gajewski2011_inf13"
+    source := ⟨"gajewski-2011", "(13)"⟩
+    language := "stan1293"
+    premises := ["Few students smoke and few students drink"]
+    hypothesis := "Few students smoke or drink"
+    label := .nonEntailment }
+
+/-- The inference judgments of the paper. -/
+def inferences : List InferenceJudgment := [inf5, inf6, inf12a, inf12b, inf13]
 
 end Gajewski2011.Examples
