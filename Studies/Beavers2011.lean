@@ -4,8 +4,7 @@ public import Linglib.Semantics.ArgumentStructure.Affectedness
 public import Linglib.Semantics.Events.Basic
 public import Studies.KennedyLevin2008
 public import Linglib.Semantics.Aspect.Telicity
-public import Linglib.Core.Order.Crossing
-public import Mathlib.Order.LatticeIntervals
+public import Linglib.Semantics.Events.Trajectory
 
 /-!
 # Beavers (2011): On Affectedness
@@ -96,9 +95,8 @@ theorem not_quantizedChange_of_snd_ne {s₀ : S} (hθ : ∀ x s e, θ x s e → 
 -- the run time of the event enter the degrees at or above the goal, from the source to the goal.
 theorem result_iff_enters {x : α} {s : S} {g : D} {e : E} (hm : Monotone (m s x)) :
     Result τ m b x s g e ↔ m s x (τ e).fst = b ∧ m s x (τ e).snd = g ∧
-      Order.Enters (fun i : Icc (τ e).fst (τ e).snd ↦ m s x i) (Ici g) := by
-  rw [Order.enters_iff_of_monotone (γ := fun i : Icc (τ e).fst (τ e).snd ↦ m s x i)
-    (fun _ _ h ↦ hm h) (IsUpperSet.Ici g)]
+      Order.Enters (Event.path τ (m s x) e) (Ici g) := by
+  rw [Event.enters_path_iff_of_monotone hm (IsUpperSet.Ici g)]
   exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₃, not_le.2 (h₁ ▸ h₂), h₃.ge⟩,
     fun ⟨h₁, h₃, h₂, _⟩ ↦ ⟨h₁, h₁ ▸ not_le.1 h₂, h₃⟩⟩
 
