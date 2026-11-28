@@ -62,6 +62,7 @@ trigger.
 ## References
 
 * [lobner-1999]
+* [lobner-1990]
 * [lobner-1989]
 * [lobner-1987]
 * [fong-1997]
