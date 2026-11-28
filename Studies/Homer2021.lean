@@ -234,20 +234,20 @@ theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit :=
 
 theorem licenses_impossibleNot : impossibleNot.Licenses quoiQueCeSoit :=
   ⟨[], by simp,
-    Licenser.admits_weak_iff.2 <|
+    Operator.admits_weak_iff.2 <|
       Environment.licensesWeak_of_sign_eq_neg_one _ (by simp [impossibleNot]; decide)
         (by simp [impossibleNot])⟩
 
 theorem licenses_notImpossibleNot : notImpossibleNot.Licenses quoiQueCeSoit :=
   ⟨[], by simp,
-    Licenser.admits_weak_iff.2 <|
+    Operator.admits_weak_iff.2 <|
       Environment.licensesWeak_of_sign_eq_neg_one _
         (by simp [notImpossibleNot]; decide)
         (by simp [notImpossibleNot])⟩
 
 theorem licenses_ifImpossible : ifImpossible.Licenses quoiQueCeSoit :=
   ⟨[impossible, 1, 1], by simp [ifImpossible],
-    Licenser.admits_weak_iff.2 <|
+    Operator.admits_weak_iff.2 <|
       Environment.licensesWeak_of_sign_eq_neg_one _ (by simp [ifImpossible]; decide)
         (by simp [ifImpossible])⟩
 
@@ -260,25 +260,25 @@ theorem not_licenses_clausemateNot : ¬clausemateNot.Licenses someItem :=
 
 theorem licenses_notClaim : notClaim.Licenses someItem :=
   ⟨[], by simp,
-    Licenser.admits_ppi_iff.2 <|
+    Operator.admits_ppi_iff.2 <|
       Environment.not_holds_of_sign_eq_one _ (by simp [notClaim]; decide)
         (by simp [notClaim]; exact Set.empty_ne_univ)⟩
 
 theorem licenses_impossibleBare : impossibleBare.Licenses someItem :=
   ⟨[], by simp,
-    Licenser.admits_ppi_iff.2 <|
+    Operator.admits_ppi_iff.2 <|
       Environment.not_holds_of_sign_eq_one _ (by simp [impossibleBare]; decide)
         (by simp [impossibleBare]; exact Set.empty_ne_univ)⟩
 
 theorem licenses_notSureNot : notSureNot.Licenses someItem :=
   ⟨[Environment.compl * necessity, 1, 1], by simp [notSureNot],
-    Licenser.admits_ppi_iff.2 <|
+    Operator.admits_ppi_iff.2 <|
       Environment.not_holds_of_sign_eq_one _ (by simp [notSureNot]; decide)
         (by simp [notSureNot]; exact Set.empty_ne_univ)⟩
 
 theorem licenses_impossibleNot_some : impossibleNot.Licenses someItem :=
   ⟨[impossible, 1, 1], by simp [impossibleNot],
-    Licenser.admits_ppi_iff.2 <|
+    Operator.admits_ppi_iff.2 <|
       Environment.not_holds_of_sign_eq_one _ (by simp [impossibleNot]; decide)
         (by simp [impossibleNot]; exact Set.empty_ne_univ)⟩
 
@@ -291,13 +291,13 @@ theorem not_licenses_notImpossibleNot_some : ¬notImpossibleNot.Licenses someIte
 
 theorem licenses_ifNot : ifNot.Licenses someItem :=
   ⟨[conditional consequent, 1], by simp [ifNot],
-    Licenser.admits_ppi_iff.2 <|
+    Operator.admits_ppi_iff.2 <|
       Environment.not_holds_of_sign_eq_one _ (by simp [ifNot, conditional]; decide)
         (by simp [ifNot, conditional, consequent, Set.eq_univ_iff_forall])⟩
 
 theorem licenses_notThatImpossibleNot : notThatImpossibleNot.Licenses someItem :=
   ⟨[impossible, 1, 1], by simp [notThatImpossibleNot],
-    Licenser.admits_ppi_iff.2 <|
+    Operator.admits_ppi_iff.2 <|
       Environment.not_holds_of_sign_eq_one _ (by simp [notThatImpossibleNot]; decide)
         (by simp [notThatImpossibleNot]; exact Set.empty_ne_univ)⟩
 
@@ -393,7 +393,7 @@ noncomputable def notOr : Path (Quantifier (Fin 2)) (Set World) :=
 
 theorem not_holds_notAnd {t : List Layer}
     (ht : t ∈ notAnd.layers.tails) {s : Negation.Strength} :
-    ¬(Licenser.ofOperator (notAnd.environment t)).Holds s := fun hh ↦ by
+    ¬(Operator.ofFun (notAnd.environment t)).Holds s := fun hh ↦ by
   have ha : Antitone _ := Negation.HasStrength.of_le (s := .monotoneDecreasing) (hh ⟨⟩) bot_le
   simp [notAnd] at ht
   rcases ht with rfl | rfl <;> exact not_antitone_notConn_conj (by simpa [notAnd,
@@ -401,7 +401,7 @@ theorem not_holds_notAnd {t : List Layer}
 
 theorem licensesWeak_notOr {t : List Layer}
     (ht : t ∈ notOr.layers.tails) :
-    (Licenser.ofOperator (notOr.environment t)).LicensesWeak := by
+    (Operator.ofFun (notOr.environment t)).LicensesWeak := by
   simp [notOr] at ht
   rcases ht with rfl | rfl <;>
     refine Environment.licensesWeak_of_sign_eq_neg_one _
@@ -411,17 +411,17 @@ theorem licensesWeak_notOr {t : List Layer}
 theorem not_licenses_notAnd : ¬notAnd.Licenses anyItem := by
   rintro ⟨_, ht, ha⟩
   exact not_holds_notAnd (s := .monotoneDecreasing) ht
-    (Licenser.holds_ofOperator_iff.2 ((Licenser.admits_weak_iff.1 ha).1 ⟨⟩))
+    (Operator.holds_ofFun_iff.2 ((Operator.admits_weak_iff.1 ha).1 ⟨⟩))
 
 theorem licenses_notAnd : notAnd.Licenses someItem :=
-  ⟨[], by simp, Licenser.admits_ppi_iff.2 (not_holds_notAnd (by simp))⟩
+  ⟨[], by simp, Operator.admits_ppi_iff.2 (not_holds_notAnd (by simp))⟩
 
 theorem licenses_notOr : notOr.Licenses anyItem :=
-  ⟨[], by simp, Licenser.admits_weak_iff.2 (licensesWeak_notOr (by simp))⟩
+  ⟨[], by simp, Operator.admits_weak_iff.2 (licensesWeak_notOr (by simp))⟩
 
 theorem not_licenses_notOr : ¬notOr.Licenses someItem :=
   notOr.not_licenses_ppi fun _ ht ↦
-    Licenser.holds_ofOperator_iff.2 ((licensesWeak_notOr ht).1 ⟨⟩)
+    Operator.holds_ofFun_iff.2 ((licensesWeak_notOr ht).1 ⟨⟩)
 
 /-- *John didn't drink wine and …* is downward entailing with respect to the indefinite, but not
 once strengthened by its implicature that John drank one of them, so *any* is anti-licensed and
@@ -481,7 +481,7 @@ def env (i : ι) (j : ℕ) (Q : Quantifier (Fin 2)) : Clause :=
   L.meaning j (Function.update (fun _ ↦ someOne) i Q)
 
 /-- The item `i` is acceptable in the constituent `j`. -/
-def Acceptable (i : ι) (j : ℕ) : Prop := (Licenser.ofOperator (L.env i j)).Admits (L.item i)
+def Acceptable (i : ι) (j : ℕ) : Prop := (Operator.ofFun (L.env i j)).Admits (L.item i)
 
 mutual
 
@@ -541,13 +541,13 @@ section Acceptability
 variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] {f : σ → P}
 
 theorem acceptable_any_iff :
-    (Licenser.ofOperator f).Admits anyItem ↔ Antitone f ∧ ¬Monotone f :=
-  Licenser.admits_weak_iff.trans Licenser.licensesWeak_ofOperator_iff
+    (Operator.ofFun f).Admits anyItem ↔ Antitone f ∧ ¬Monotone f :=
+  Operator.admits_weak_iff.trans Operator.licensesWeak_ofFun_iff
 
 -- (43): *some* is acceptable in a constituent exactly when the constituent is not downward
 -- entailing with respect to it
-theorem acceptable_someItem_iff : (Licenser.ofOperator f).Admits someItem ↔ ¬Antitone f :=
-  Licenser.admits_ppi_iff.trans <| not_congr ⟨fun h ↦ h ⟨⟩, fun h _ ↦ h⟩
+theorem acceptable_someItem_iff : (Operator.ofFun f).Admits someItem ↔ ¬Antitone f :=
+  Operator.admits_ppi_iff.trans <| not_congr ⟨fun h ↦ h ⟨⟩, fun h _ ↦ h⟩
 
 theorem not_antitone_of_monotone (h : Monotone f) (hne : f ⊥ ≠ f ⊤) : ¬Antitone f :=
   fun ha ↦ hne (le_antisymm (h bot_le) (ha bot_le))
@@ -556,22 +556,22 @@ theorem not_monotone_of_antitone (h : Antitone f) (hne : f ⊥ ≠ f ⊤) : ¬Mo
   hne (le_antisymm (hm bot_le) (h bot_le))
 
 theorem not_acceptable_any_of_monotone (h : Monotone f) :
-    ¬(Licenser.ofOperator f).Admits anyItem :=
+    ¬(Operator.ofFun f).Admits anyItem :=
   fun ha ↦ (acceptable_any_iff.1 ha).2 h
 
-theorem not_acceptable_someItem (h : Antitone f) : ¬(Licenser.ofOperator f).Admits someItem :=
+theorem not_acceptable_someItem (h : Antitone f) : ¬(Operator.ofFun f).Admits someItem :=
   fun ha ↦ acceptable_someItem_iff.1 ha h
 
 theorem acceptable_someItem_of_monotone (h : Monotone f) (hne : f ⊥ ≠ f ⊤) :
-    (Licenser.ofOperator f).Admits someItem :=
+    (Operator.ofFun f).Admits someItem :=
   acceptable_someItem_iff.2 (not_antitone_of_monotone h hne)
 
 /-- *Some* and *any* are never acceptable in the same constituent, and where the environment is
 not constant, *any* is acceptable exactly where *some* is not. -/
 theorem complementary :
-    ¬((Licenser.ofOperator f).Admits anyItem ∧ (Licenser.ofOperator f).Admits someItem) ∧
+    ¬((Operator.ofFun f).Admits anyItem ∧ (Operator.ofFun f).Admits someItem) ∧
       (f ⊥ ≠ f ⊤ →
-        ((Licenser.ofOperator f).Admits anyItem ↔ ¬(Licenser.ofOperator f).Admits someItem)) := by
+        ((Operator.ofFun f).Admits anyItem ↔ ¬(Operator.ofFun f).Admits someItem)) := by
   simp only [acceptable_any_iff, acceptable_someItem_iff, not_not]
   exact ⟨fun h ↦ h.2 h.1.1, fun hne ↦ ⟨And.left, fun h ↦ ⟨h, not_monotone_of_antitone h hne⟩⟩⟩
 
@@ -910,7 +910,7 @@ theorem licensed_notSureSubjObj_someone :
   have h0 : (notSureSubjObj anyItem someoneItem).Acceptable
       0 3 := acceptable_any_iff.2 (antitone_notSureSubjObj_env_zero 0)
   have h1 : (notSureSubjObj anyItem someoneItem).Acceptable
-      1 3 := Licenser.admits_ppi_iff.2 fun h ↦
+      1 3 := Operator.admits_ppi_iff.2 fun h ↦
     not_isAntiAdditive_notSureSubjObj_env (obj := anyItem)
       (subj := someoneItem)
       (h ⟨⟩)

@@ -8,7 +8,7 @@ module
 public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.PolarityItem.Basic
-public import Linglib.Semantics.PolarityItem.Licenser
+public import Linglib.Semantics.PolarityItem.Operator
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Group.Action.Defs
 
@@ -55,7 +55,7 @@ after that does again.
 * A signature whose class contains an environment can understate the strength of the
   environment. A proof that a domain does not carry a strength therefore requires meanings of the
   item at which the environment fails that strength.
-* The licenser of an environment is the classical licenser of a single operator. Its operators
+* The operator of an environment is the classical operator of a single operator. Its operators
   are between lattices in `Type`, so carrying and licensing are stated at that universe.
 * The layers of a path are maps of one lattice to itself, so every domain of a path has the same
   type of meaning.
@@ -223,24 +223,24 @@ variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P]
 
 /-- An environment of positive sign does not license the weak items. -/
 theorem not_licensesWeak_of_sign_eq_one (h : e.signature.sign = 1) :
-    ¬(Licenser.ofOperator e).LicensesWeak := fun hc ↦
-  (Licenser.licensesWeak_ofOperator_iff.1 hc).2 (e.monotone_of_sign_eq_one h)
+    ¬(Operator.ofFun e).LicensesWeak := fun hc ↦
+  (Operator.licensesWeak_ofFun_iff.1 hc).2 (e.monotone_of_sign_eq_one h)
 
 /-- An environment holds every strength that its signature realizes. -/
 theorem holds_of_le_negationStrength
     (hs : (s : WithBot Negation.Strength) ≤ e.signature.negationStrength) :
-    (Licenser.ofOperator e).Holds s :=
-  Licenser.holds_ofOperator_iff.2 <| .of_toProjectivitySignature <|
+    (Operator.ofFun e).Holds s :=
+  Operator.holds_ofFun_iff.2 <| .of_toProjectivitySignature <|
     e.holdsFor.of_le (ProjectivitySignature.coe_le_negationStrength_iff.1 hs)
 
 /-- A non-constant environment of negative sign licenses the weak items. -/
 theorem licensesWeak_of_sign_eq_neg_one (h : e.signature.sign = -1) (hne : e ⊥ ≠ e ⊤) :
-    (Licenser.ofOperator e).LicensesWeak := by
+    (Operator.ofFun e).LicensesWeak := by
   obtain ⟨s', hs'⟩ :=
     WithBot.ne_bot_iff_exists.1 ((ProjectivitySignature.negationStrength_ne_bot_iff _).2 h)
-  have ha : Antitone e := Licenser.holds_ofOperator_iff.1
+  have ha : Antitone e := Operator.holds_ofFun_iff.1
     ((e.holds_of_le_negationStrength (s := s') hs'.le).of_le bot_le)
-  exact Licenser.licensesWeak_ofOperator_iff.2
+  exact Operator.licensesWeak_ofFun_iff.2
     ⟨ha, fun hm ↦ hne (le_antisymm (hm bot_le) (ha bot_le))⟩
 
 end LicensesWeak
@@ -316,13 +316,13 @@ variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P]
 
 /-- An environment of negative sign holds the monotone decreasing strength outright. -/
 theorem holds_monotoneDecreasing_of_sign_eq_neg_one (h : e.signature.sign = -1) :
-    (Licenser.ofOperator e).Holds .monotoneDecreasing :=
+    (Operator.ofFun e).Holds .monotoneDecreasing :=
   fun _ ↦ e.antitone_of_sign_eq_neg_one h
 
 /-- A non-constant environment of positive sign holds no strength outright. -/
 theorem not_holds_of_sign_eq_one (h : e.signature.sign = 1) (hne : e ⊥ ≠ e ⊤) :
-    ¬ (Licenser.ofOperator e).Holds s :=
-  Licenser.not_holds_of_not_holds_monotoneDecreasing fun ha ↦ hne <| le_antisymm
+    ¬ (Operator.ofFun e).Holds s :=
+  Operator.not_holds_of_not_holds_monotoneDecreasing fun ha ↦ hne <| le_antisymm
     (e.monotone_of_sign_eq_one h bot_le) (ha ⟨⟩ bot_le)
 
 end Environment
@@ -334,27 +334,27 @@ variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] (p : Path σ P)
 
 /-- The licensing condition, which requires that some domain admit the item. -/
 def Licenses (d : Distribution) : Prop :=
-  ∃ t ∈ p.layers.tails, (Licenser.ofOperator (p.environment t)).Admits d
+  ∃ t ∈ p.layers.tails, (Operator.ofFun (p.environment t)).Admits d
 
 /-- A weak negative polarity item is not licensed on a path along which every domain has positive
 sign. -/
 theorem not_licenses_weak
     (h : ∀ t ∈ p.layers.tails, (p.environment t).signature.sign = 1) :
     ¬p.Licenses .weak := fun ⟨t, ht, ha⟩ ↦
-  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Licenser.admits_weak_iff.1 ha)
+  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Operator.admits_weak_iff.1 ha)
 
 /-- A negative polarity item of any strength is not licensed on such a path. -/
 theorem not_licenses_npi
     (h : ∀ t ∈ p.layers.tails, (p.environment t).signature.sign = 1) :
     ¬p.Licenses (.npi s) := fun ⟨t, ht, ha⟩ ↦
-  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Licenser.admits_npi_iff.1 ha).1
+  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Operator.admits_npi_iff.1 ha).1
 
 /-- A positive polarity item is not licensed on a path along which every domain holds the strength
 that blocks it. -/
 theorem not_licenses_ppi
     (h : ∀ t ∈ p.layers.tails,
-      (Licenser.ofOperator (p.environment t)).Holds s) :
-    ¬p.Licenses (.ppi s) := fun ⟨t, ht, ha⟩ ↦ Licenser.admits_ppi_iff.1 ha (h t ht)
+      (Operator.ofFun (p.environment t)).Holds s) :
+    ¬p.Licenses (.ppi s) := fun ⟨t, ht, ha⟩ ↦ Operator.admits_ppi_iff.1 ha (h t ht)
 
 end Path
 

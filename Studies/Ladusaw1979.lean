@@ -56,25 +56,25 @@ concedes.
 
 namespace Ladusaw1979
 
-open PolarityItem NaturalLogic Quantifier Quantifier.Det LicensingContext Licenser
+open PolarityItem NaturalLogic Quantifier Quantifier.Det LicensingContext Operator
 
 /-! ### Downward entailment -/
 
 /-- An environment is downward entailing when every operator it places over the item reverses
 entailment, the inclusion of its arguments. -/
-def IsDownwardEntailing (L : Licenser) : Prop := L.Holds .monotoneDecreasing
+def IsDownwardEntailing (L : Operator) : Prop := L.Holds .monotoneDecreasing
 
 /-- An environment is upward entailing when every operator it places over the item preserves
 entailment. -/
-def IsUpwardEntailing (L : Licenser) : Prop := L.IsStrawsonUE
+def IsUpwardEntailing (L : Operator) : Prop := L.IsStrawsonUE
 
 -- (37), p. 145
-theorem isDownwardEntailing_classical_iff {F : OperatorFamily} :
+theorem isDownwardEntailing_classical_iff {F : ClassicalFamily} :
     IsDownwardEntailing (.classical F) ↔ ∀ p, Antitone (F.op p) :=
   Iff.rfl
 
 -- (39), p. 146
-theorem isUpwardEntailing_classical_iff {F : OperatorFamily} :
+theorem isUpwardEntailing_classical_iff {F : ClassicalFamily} :
     IsUpwardEntailing (.classical F) ↔ ∀ p, Monotone (F.op p) :=
   Iff.rfl
 
@@ -86,11 +86,11 @@ structure OtherClause where
   q : Set W
 
 /-- The antecedent of a material conditional, Ladusaw's reading of conditional antecedents. -/
-def materialAntecedent : Licenser :=
+def materialAntecedent : Operator :=
   .classical ⟨OtherClause, fun p ↦ Set p.W, fun p ↦ Set p.W, fun p P ↦ Pᶜ ∪ p.q⟩
 
 /-- The consequent of a material conditional. -/
-def materialConsequent : Licenser :=
+def materialConsequent : Operator :=
   .classical ⟨OtherClause, fun p ↦ Set p.W, fun p ↦ Set p.W, fun p P ↦ p.qᶜ ∪ P⟩
 
 -- (128), p. 167
@@ -105,10 +105,10 @@ theorem isUpwardEntailing_materialConsequent : IsUpwardEntailing materialConsequ
 *without* (104), the restrictor of *every* (47b), *few* NP (61), *at most n* NP (52a), the
 antecedent of a conditional (128), *before* (123) and *too* ADJ *to* (99), with the comparative,
 which is on the list of triggers on p. 133 but which §4 does not test. -/
-noncomputable def environments : List Licenser :=
-  [negation.licenser, nobody.licenser, withoutClause.licenser, universalRestrictor.licenser,
-    few.licenser, atMost.licenser, materialAntecedent, beforeClause.licenser, tooTo.licenser,
-    clausalComparative.licenser]
+noncomputable def environments : List Operator :=
+  [negation.operator, nobody.operator, withoutClause.operator, universalRestrictor.operator,
+    few.operator, atMost.operator, materialAntecedent, beforeClause.operator, tooTo.operator,
+    clausalComparative.operator]
 
 theorem isDownwardEntailing_of_mem_environments : ∀ c ∈ environments, IsDownwardEntailing c := by
   simp only [environments, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
@@ -123,37 +123,37 @@ theorem isDownwardEntailing_of_mem_environments : ∀ c ∈ environments, IsDown
     (holds_tooTo_iff (s := .monotoneDecreasing)).2 (by decide),
     (holds_clausalComparative_iff (s := .monotoneDecreasing)).2 (by decide)⟩
 
-theorem licenses_of_isDownwardEntailing {L : Licenser}
+theorem licenses_of_isDownwardEntailing {L : Operator}
     (hc : IsDownwardEntailing L) (hn : ¬ L.IsStrawsonUE) : L.Admits .weak :=
-  Licenser.admits_weak_iff.2 ⟨isStrawsonDE_of_holds_monotoneDecreasing hc, hn⟩
+  Operator.admits_weak_iff.2 ⟨isStrawsonDE_of_holds_monotoneDecreasing hc, hn⟩
 
-theorem isDownwardEntailing_of_licenses {F : OperatorFamily}
-    (h : (Licenser.classical F).Admits .weak) :
+theorem isDownwardEntailing_of_licenses {F : ClassicalFamily}
+    (h : (Operator.classical F).Admits .weak) :
     IsDownwardEntailing (.classical F) :=
-  isDownwardEntailing_classical_iff.mpr (Licenser.admits_weak_iff.1 h).1
+  isDownwardEntailing_classical_iff.mpr (Operator.admits_weak_iff.1 h).1
 
 /-- A construction whose operators are functions between lattices, and not all upward entailing,
 licenses the weak negative polarity items exactly when it is downward entailing, (40), p. 147. -/
-theorem licenses_iff_isDownwardEntailing {F : OperatorFamily}
-    (hn : ¬ (Licenser.classical F).IsStrawsonUE) :
-    (Licenser.classical F).Admits .weak ↔
+theorem licenses_iff_isDownwardEntailing {F : ClassicalFamily}
+    (hn : ¬ (Operator.classical F).IsStrawsonUE) :
+    (Operator.classical F).Admits .weak ↔
       IsDownwardEntailing (.classical F) :=
   ⟨isDownwardEntailing_of_licenses, fun h ↦ licenses_of_isDownwardEntailing h hn⟩
 
 -- negation licenses the weak items, being downward and not upward entailing
-example : negation.licenser.Admits .weak :=
+example : negation.operator.Admits .weak :=
   (licenses_iff_isDownwardEntailing not_isStrawsonUE_negation).2
     (holds_negation .monotoneDecreasing)
 
 /-- A constant operator into truth values. -/
-abbrev constFamily : OperatorFamily := ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop, fun _ _ ↦ True⟩
+abbrev constFamily : ClassicalFamily := ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop, fun _ _ ↦ True⟩
 
 -- a constant operator is downward entailing, as Ladusaw's condition counts it, but it licenses
 -- nothing, being upward entailing as well
 example : IsDownwardEntailing (.classical constFamily) ∧
-    ¬ (Licenser.classical constFamily).Admits .weak :=
+    ¬ (Operator.classical constFamily).Admits .weak :=
   ⟨isDownwardEntailing_classical_iff.2 fun _ _ _ _ ↦ le_rfl, fun h ↦
-    (Licenser.admits_weak_iff.1 h).2 fun _ _ _ _ ↦ le_rfl⟩
+    (Operator.admits_weak_iff.1 h).2 fun _ _ _ _ ↦ le_rfl⟩
 
 /-! ### The theorem about modifiers -/
 
@@ -266,26 +266,26 @@ inductive Expression where
 
 /-- The assertion of NP-focus *only*, *no one who is not NP* (113b), for an NP denoting a set of
 sets. -/
-def onlyNP : Licenser :=
+def onlyNP : Operator :=
   .classical ⟨Predicate, fun p ↦ Set (Set p.ι), fun _ ↦ Prop, fun p Q ↦ p.A ⊆ ⋂₀ Q⟩
 
 /-- The assertion of *only* NP in its scope. -/
-def onlyScope : Licenser :=
+def onlyScope : Operator :=
   .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p P ↦ P ⊆ p.A⟩
 
 /-- An expression that the paper's entailment tests find upward entailing and whose meaning it does
 not give, *with*, *after*, *enough*, *in favor of*, *sure*, *suspect*, *manage*, *if S*. -/
-def upwardOperator : Licenser := .classical ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop, fun _ P ↦ P⟩
+def upwardOperator : Operator := .classical ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop, fun _ P ↦ P⟩
 
 /-- The meaning of an expression, the licenser it places over its scope. -/
-noncomputable def Expression.meaning : Expression → Licenser
-  | .not => negation.licenser
+noncomputable def Expression.meaning : Expression → Operator
+  | .not => negation.operator
   | .det d => .classical ⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p R ↦ d.denote R p.A⟩
   | .qnp d => .classical ⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p ↦ d.denote p.A⟩
-  | .without => withoutClause.licenser
-  | .before => beforeClause.licenser
-  | .tooTo => LicensingContext.tooTo.licenser
-  | .doubt => doubtVerb.licenser
+  | .without => withoutClause.operator
+  | .before => beforeClause.operator
+  | .tooTo => LicensingContext.tooTo.operator
+  | .doubt => doubtVerb.operator
   | .antecedent => materialAntecedent
   | .onlyNP => Ladusaw1979.onlyNP
   | .«only» => onlyScope

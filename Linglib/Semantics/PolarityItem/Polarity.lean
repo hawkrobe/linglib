@@ -1,13 +1,13 @@
 module
 
-public import Linglib.Semantics.PolarityItem.Licenser
+public import Linglib.Semantics.PolarityItem.Operator
 public import Linglib.Semantics.Negation.Polarity
 
 /-!
 # Polarity items in a clause of a given polarity
 
 A clause of positive polarity leaves the proposition it contains as it is, and a clause of
-negative polarity takes its complement. As a licenser of the polarity items inside it, the
+negative polarity takes its complement. As an operator of the polarity items inside it, the
 positive clause is upward entailing and licenses nothing, while the negative clause is
 anti-morphic: it licenses every negative polarity item and blocks every positive one. A polarity
 `s` therefore admits an item when the item, if positive, finds `s` positive, and, if negative,
@@ -16,13 +16,13 @@ admits ([ladd-1981]).
 
 ## Main definitions
 
-* `PolarityItem.Licenser.ofPolarity`: the licenser that the clause of a given polarity is.
+* `PolarityItem.Operator.ofPolarity`: the operator that the clause of a given polarity is.
 * `Polarity.Admits`: a positive polarity item needs the positive polarity and a negative one the
   negative polarity.
 
 ## Main results
 
-* `PolarityItem.Licenser.admits_ofPolarity_iff`: the licenser of a polarity admits an item that
+* `PolarityItem.Operator.admits_ofPolarity_iff`: the operator of a polarity admits an item that
   is not a free choice item exactly when the polarity admits it.
 
 ## References
@@ -57,24 +57,24 @@ theorem Polarity.not_admits_positive_iff {d : PolarityItem.Distribution} :
 theorem Polarity.not_admits_negative_iff {d : PolarityItem.Distribution} :
     ¬ Polarity.negative.Admits d ↔ d.IsPPI := .rfl
 
-namespace PolarityItem.Licenser
+namespace PolarityItem.Operator
 
 variable (W : Type) (s : Polarity)
 
-/-- The licenser that a clause of polarity `s` over the worlds `W` is: the identity on
+/-- The operator that a clause of polarity `s` over the worlds `W` is: the identity on
 propositions when `s` is positive and the complement when it is negative. -/
-def ofPolarity : Licenser := .ofOperator fun q : Set W ↦ s • q
+def ofPolarity : Operator := .ofFun fun q : Set W ↦ s • q
 
 variable {W s}
 
-private theorem negativity_eq_mk {L : Licenser} {w : Bool} {a b : WithBot Negation.Strength}
+private theorem negativity_eq_mk {L : Operator} {w : Bool} {a b : WithBot Negation.Strength}
     (hw : L.LicensesWeak ↔ w = true) (hp : L.plain = a) (he : L.enriched = b) :
     L.negativity = ⟨w, a, b⟩ := by
   classical
   subst hp he
-  cases w <;> simp_all [Licenser.negativity]
+  cases w <;> simp_all [Operator.negativity]
 
-/-- The negativity of the licenser of a polarity is the negativity of the polarity. -/
+/-- The negativity of the operator of a polarity is the negativity of the polarity. -/
 theorem negativity_ofPolarity [Nonempty W] : (ofPolarity W s).negativity = s.negativity := by
   have hne : (Set.univ : Set W) ≠ ∅ := Set.univ_nonempty.ne_empty
   cases s
@@ -83,7 +83,7 @@ theorem negativity_ofPolarity [Nonempty W] : (ofPolarity W s).negativity = s.neg
     have hp := plain_eq_bot (L := ofPolarity W .positive) fun _ ↦
       not_holds_of_not_holds_monotoneDecreasing hH
     exact negativity_eq_mk
-      (iff_of_false (fun hw ↦ (licensesWeak_ofOperator_iff.1 hw).2 fun _ _ h ↦ h)
+      (iff_of_false (fun hw ↦ (licensesWeak_ofFun_iff.1 hw).2 fun _ _ h ↦ h)
         Bool.false_ne_true) hp hp
   · have hH (r : Negation.Strength) : (ofPolarity W .negative).Holds r := fun _ ↦
       Negation.HasStrength.of_le (t := .antimorphic)
@@ -91,14 +91,14 @@ theorem negativity_ofPolarity [Nonempty W] : (ofPolarity W s).negativity = s.neg
     have hp := plain_eq_coe (L := ofPolarity W .negative) (s₀ := .antimorphic) fun r ↦
       ⟨fun _ ↦ r.le_antimorphic, fun _ ↦ hH r⟩
     exact negativity_eq_mk
-      (iff_of_true (licensesWeak_ofOperator_iff.2 ⟨hH .monotoneDecreasing ⟨⟩, fun hm ↦
+      (iff_of_true (licensesWeak_ofFun_iff.2 ⟨hH .monotoneDecreasing ⟨⟩, fun hm ↦
         hne (Set.subset_empty_iff.1 (by simpa using hm (Set.empty_subset Set.univ)))⟩) rfl)
       hp hp
 
-/-- The licenser of a polarity admits a distribution exactly when the polarity admits it. -/
+/-- The operator of a polarity admits a distribution exactly when the polarity admits it. -/
 theorem admits_ofPolarity_iff [Nonempty W] {d : Distribution} :
     (ofPolarity W s).Admits d ↔ s.Admits d := by
   have hf : ¬(ofPolarity W s).LicensesFreeChoice := id
   simp [Admits, negativity_ofPolarity, Polarity.Admits, hf]
 
-end PolarityItem.Licenser
+end PolarityItem.Operator

@@ -239,15 +239,15 @@ variable (W : Type) (l : LF)
 
 /-- The licenser of a polarity item in the clause under VERUM is the polarity of that clause,
 VERUM standing between the item and whatever is over it. -/
-def LF.licenser : Licenser := .ofPolarity W l.inner
+def LF.operator : Operator := .ofPolarity W l.inner
 
 variable {W}
 
 /-- The clause under VERUM admits a class of polarity items exactly when its polarity does:
 positive polarity items when it is positive and negative polarity items when it is negative. -/
 theorem LF.admits_iff [Nonempty W] {k : PolarityItem.Distribution} :
-    (l.licenser W).Admits k ↔ l.inner.Admits k :=
-  Licenser.admits_ofPolarity_iff
+    (l.operator W).Admits k ↔ l.inner.Admits k :=
+  Operator.admits_ofPolarity_iff
 
 end Licensing
 
@@ -336,7 +336,7 @@ private theorem LF.felicitous_iff_felicitousIn {W : Type} [Nonempty W] (p : Set 
 items in the clause under VERUM and, in a contradiction or a suggestion context, is felicitous. -/
 theorem acceptable_iff :
     ∀ e ∈ all, candidates e ≠ [] → ∀ (W : Type) [Nonempty W] (p : Set W),
-      e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, (l.licenser W).Admits i) ∧
+      e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, (l.operator W).Admits i) ∧
         ∀ σ ∈ (scenario e).toList, l.Felicitous p σ.toScenario := by
   have h : ∀ e ∈ all, candidates e ≠ [] →
       (e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, l.inner.Admits i) ∧
@@ -352,8 +352,8 @@ example : (all.filter fun e ↦ candidates e ≠ []).length = 22 := by decide
 -- (6), (7), (105), (106): a polarity item settles the reading of preposed negation
 theorem admits_pi_iff_not_admits_ni :
     ∀ e ∈ all, items e ≠ [] → ∀ (W : Type) [Nonempty W],
-      (∀ i ∈ items e, (LF.pi.licenser W).Admits i) ↔
-        ¬∀ i ∈ items e, (LF.ni.licenser W).Admits i := by
+      (∀ i ∈ items e, (LF.pi.operator W).Admits i) ↔
+        ¬∀ i ∈ items e, (LF.ni.operator W).Admits i := by
   have h : ∀ e ∈ all, items e ≠ [] →
       ((∀ i ∈ items e, LF.pi.inner.Admits i) ↔ ¬∀ i ∈ items e, LF.ni.inner.Admits i) := by
     decide

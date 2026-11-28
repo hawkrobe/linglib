@@ -119,8 +119,8 @@ theorem compl_eq_no_iff {d : Det.Family} (hd : d ∈ ⟦Examples.Indefinite.nci.
 
 -- the clause under each operator, as a licenser, admits an indefinite exactly when the reading does
 theorem admits_ofPolarity_cls_iff (W : Type) [Nonempty W] (i : Examples.Indefinite)
-    (n : Polarity) : (Licenser.ofPolarity W n).Admits i.cls ↔ n.Admits i.cls :=
-  Licenser.admits_ofPolarity_iff
+    (n : Polarity) : (Operator.ofPolarity W n).Admits i.cls ↔ n.Admits i.cls :=
+  Operator.admits_ofPolarity_iff
 
 theorem admits_ppi_iff_not_admits_nci (n : Polarity) :
     n.Admits Examples.Indefinite.ppi.cls ↔ ¬ n.Admits Examples.Indefinite.nci.cls := by

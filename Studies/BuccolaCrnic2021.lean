@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Set.Card
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.PolarityItem.Licenser
+public import Linglib.Semantics.PolarityItem.Operator
 public import Linglib.Semantics.PolarityItem.Environment
 public import Studies.Chierchia2004
 public import Linglib.Data.Examples.BuccolaCrnic2021
@@ -567,8 +567,8 @@ theorem strongApply_andNode_wroteTogether :
 
 /-- The environment of (26), *I don't think that the girls and some `n` have blue eyes*, as an
 operator on the restrictor of the item. -/
-def haveBlueEyesEnvironment : PolarityItem.Licenser :=
-  .ofOperator fun n ↦ (sentence26 n).ordinary
+def haveBlueEyesEnvironment : PolarityItem.Operator :=
+  .ofFun fun n ↦ (sentence26 n).ordinary
 
 /-- The environment of (26) meets the substrate's condition on a weak item, downward and not upward
 entailment, which is the first clause of the Revised NPI Licensing Condition without the second,

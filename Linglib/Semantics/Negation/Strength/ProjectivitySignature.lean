@@ -13,11 +13,11 @@ public import Mathlib.Order.WithBot
 # Strengths of negation as projectivity signatures
 
 Each strength of negation is the function class of a natural-logic signature: the antitone, the
-anti-additive and the anti-morphic maps, with Icard's unit conditions. The strength that a
+anti-additive and the antimorphic maps, with Icard's unit conditions. The strength that a
 signature realizes is the greatest strength whose class contains it, so the strengths sit among
 the signatures as a chain in reverse. The class of the anti-additive signature is smaller than
-the anti-additive maps, since it also requires that `⊤` be sent to `⊥`; the classes of the weak and
-the anti-morphic signature are the monotone decreasing and the antimorphic maps.
+the anti-additive maps, since it also requires that `⊤` be sent to `⊥`; the classes of the other
+two signatures are the monotone decreasing and the antimorphic maps.
 
 ## Main definitions
 
@@ -49,7 +49,7 @@ namespace Negation.Strength
 open NaturalLogic
 
 /-- The natural-logic signature whose function class a strength of negation is, an antitone, an
-anti-additive or an anti-morphic map with Icard's unit conditions. -/
+anti-additive or an antimorphic map with Icard's unit conditions. -/
 def toProjectivitySignature : Strength → ProjectivitySignature
   | .monotoneDecreasing => .anti
   | .antiAdditive => .antiAdd
@@ -62,8 +62,8 @@ end Negation.Strength
 namespace NaturalLogic.ProjectivitySignature
 
 /-- `negationStrength φ` is the strength of negation the signature `φ` realizes, `⊥` when `φ` is not
-downward entailing: weak when its class is antitone, anti-additive when it is also anti-additive,
-and anti-morphic when it is also anti-multiplicative. -/
+downward entailing: monotone decreasing when its class is antitone, anti-additive when it is also
+anti-additive, and antimorphic when it is also anti-multiplicative. -/
 def negationStrength (φ : ProjectivitySignature) : WithBot Negation.Strength :=
   if .antitone ∉ φ.properties then ⊥
   else if .antiAdditive ∈ φ.properties then

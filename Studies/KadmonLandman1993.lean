@@ -92,9 +92,9 @@ restrictions. -/
 
 /-- Ladusaw-DE contexts are K&L strengthening contexts; Ladusaw describes *where* NPIs occur, and
 K&L explain *why*. -/
-theorem ladusaw_de_is_kl_strengthening (L : PolarityItem.Licenser)
+theorem ladusaw_de_is_kl_strengthening (L : PolarityItem.Operator)
     (hDE : IsDownwardEntailing L) : L.LicensesByStrengthening :=
-  Licenser.licensesByStrengthening_iff.2 (Licenser.isStrawsonDE_of_holds_monotoneDecreasing hDE)
+  Operator.licensesByStrengthening_iff.2 (Operator.isStrawsonDE_of_holds_monotoneDecreasing hDE)
 
 /-! ### Adversative predicates: *sorry* vs *glad*
 

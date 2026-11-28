@@ -105,7 +105,7 @@ theorem hasStrength_comp_compl_antiAdditive :
 
 theorem hasStrength_compl_comp_monotoneDecreasing :
     HasStrength (compl ∘ g) monotoneDecreasing ↔ Monotone g :=
-  ⟨fun h x y hxy ↦ compl_le_compl_iff_le.1 (h hxy),
+  ⟨fun h _ _ hxy ↦ compl_le_compl_iff_le.1 (h hxy),
     fun h _ _ hxy ↦ compl_le_compl (h hxy)⟩
 
 theorem hasStrength_compl_comp_antiAdditive :
