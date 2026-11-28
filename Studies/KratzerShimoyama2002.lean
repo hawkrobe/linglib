@@ -16,18 +16,18 @@ public import Linglib.Data.Examples.Readers
 This file formalizes the paper's Hamblin semantics for indeterminate pronouns and its
 application to German *irgendein*. Every expression denotes a set of alternatives; an
 indeterminate pronoun denotes the individuals of its ontological category, composition is
-pointwise functional application, and the alternatives expand until an operator, existential, universal, negative,
-or interrogative, closes them. Since closure returns a single proposition, alternatives are
-caught by the nearest operator, which is the paper's locality constraint on association.
-Determiner quantification is the special case in which the alternatives are individuals.
-*Irgendein* widens a domain-restricted indefinite to the whole extension of its noun, and
-modals are sensitive to the propositional alternatives in their scope; their truth conditions
-are weak, and the distribution requirement behind the free-choice effect, that every
-alternative be realised at some accessible world, is not entailed by them but derived as a
-conversational implicature from the reasons a speaker could have for widening, present
-under *kann* and *muss* and cancelled under negated possibility. The paper closes with the
-selectivity of Indo-European indeterminates, *irgendein* associating only with existential
-closure, and the Beck effects, in which an intervening operator blocks the in situ wh-phrase.
+pointwise functional application, and the alternatives expand until an operator, existential,
+universal, negative, or interrogative, closes them. Since closure returns a single proposition,
+alternatives are caught by the nearest operator, which is the paper's locality constraint on
+association. Determiner quantification is the special case in which the alternatives are
+individuals. *Irgendein* widens a domain-restricted indefinite to the whole extension of its noun,
+and modals are sensitive to the propositional alternatives in their scope; their truth conditions
+are weak, and the distribution requirement behind the free-choice effect, that every alternative be
+realised at some accessible world, is not entailed by them but derived as a conversational
+implicature from the reasons a speaker could have for widening, present under *kann* and *muss* and
+cancelled under negated possibility. The paper closes with the selectivity of Indo-European
+indeterminates, *irgendein* associating only with existential closure, and the Beck effects, in
+which an intervening operator blocks the in situ wh-phrase.
 
 The library's licensing theory admits *irgendein* in every environment where the paper finds it
 acceptable (`rows_admits`). Under a negative operator selectivity decides: *niemand* and *auf
@@ -311,7 +311,7 @@ def contextOf? (r : Datum) : Option LicensingContext :=
     | .negation => .negation
 
 /-- The class of *irgendein*: a weak negative polarity item that is a free choice item as well. -/
-abbrev irgendein : PolarityItem.Class := .npi .weak true
+abbrev irgendein : PolarityItem.Distribution := (.weak ⊔ .fci)
 
 /-- The ranked contexts admit the class of *irgendein* exactly where the paper finds the item
 acceptable, (12), (13) and (16)–(18), inflectional negation (21) aside. The embedded question of
@@ -333,7 +333,7 @@ theorem rows_irgendein_selective :
 /-- The licensing theory licenses *irgendein* under inflectional negation, yet (21) is
 ungrammatical, so selectivity rather than strength excludes it. -/
 theorem negation_licenses_irgendein :
-    LicensingContext.negation.Licenses irgendein ∧
+    LicensingContext.negation.Admits irgendein ∧
       Examples.ex21.judgment = .ungrammatical :=
   ⟨by decide, rfl⟩
 

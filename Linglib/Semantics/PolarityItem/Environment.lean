@@ -5,33 +5,60 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Natural.Composition
+public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.PolarityItem.Basic
-public import Linglib.Semantics.PolarityItem.Licenser
+public import Linglib.Semantics.PolarityItem.Operator
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Group.Action.Defs
 
 /-!
 # Environments of a polarity item
 
 A *domain* of a polarity item is a constituent in which its acceptability is evaluated. The
 *environment* of the item in a domain is the meaning of the domain as a function of the meaning of
-the item, together with a signature whose function class contains that function. A layer of
-meaning acts on the environment of the domain below it by composing the maps and multiplying the
-signatures. Along the chain of domains from the item to the sentence, [each environment is the
-environment below it under a layer](##PolarityItem.Path.environment_cons), and its sign is the
-product of the signs below it. An environment of negative sign [carries weak
-strength](##PolarityItem.Environment.carries_weak_of_sign_eq_neg_one), and an environment of
-positive sign [carries no strength](##PolarityItem.Environment.not_carries_of_sign_eq_one). An
-item that is licensed in one domain can therefore be anti-licensed in the next domain and licensed
-again in the domain after that.
+the item, together with a signature whose function class contains that function. Environments
+compose as constituents nest: the environment of a position in a larger constituent is the
+environment of the smaller constituent in the larger one after the environment of the position in
+the smaller one, and the signatures multiply. The environments from a lattice to itself are the
+*layers* of meaning between successive domains. They form a monoid, and they act on the
+environments into that lattice.
+
+Along the chain of domains from the item to the sentence, each environment is the environment
+below it under a layer, and its sign is the product of the signs below it. An environment of
+negative sign that is not constant licenses the weak items, and an environment of positive sign
+does not. A domain can therefore admit an item where the next domain does not and the one
+after that does again.
+
+## Main definitions
+
+* `PolarityItem.Environment`: a map between bounded lattices with a signature that holds of it.
+* `PolarityItem.Environment.comp`, `PolarityItem.Environment.id`: composition and the identity.
+* `PolarityItem.Environment.signatureHom`: the signature of a layer, as a monoid homomorphism.
+* `PolarityItem.Path`: the environment of the minimal domain of an item and the layers above it.
+* `PolarityItem.Path.Licenses`: some domain of the path admits a distribution.
+
+## Main results
+
+* `PolarityItem.Path.environment_cons`: the environment of each domain is the environment of the
+  domain below it under a layer.
+* `PolarityItem.Environment.licensesWeak_of_sign_eq_neg_one`: a non-constant environment of
+  negative sign licenses the weak items.
+* `PolarityItem.Environment.not_licensesWeak_of_sign_eq_one`: an environment of positive sign
+  does not license the weak items.
 
 ## Implementation notes
 
-* The licenser of an environment is the classical licenser of a single operator. Its operators
-  are between lattices in `Type`, so carrying and licensing are stated at that universe.
+* An environment is not determined by its map: a constant map is in every monotone and every
+  antitone class, so a map has no least signature. The signature is therefore a field, two
+  environments with the same map can differ, and there is no `FunLike` instance.
 * A signature whose class contains an environment can understate the strength of the
   environment. A proof that a domain does not carry a strength therefore requires meanings of the
   item at which the environment fails that strength.
+* The operator of an environment is the classical operator of a single operator. Its operators
+  are between lattices in `Type`, so carrying and licensing are stated at that universe.
+* The layers of a path are maps of one lattice to itself, so every domain of a path has the same
+  type of meaning.
 
 ## References
 
@@ -47,51 +74,136 @@ namespace PolarityItem
 
 open NaturalLogic
 
-/-- The environment of a polarity item in a domain. It consists of the meaning of the domain as a
-function of the meaning of the item, together with a signature whose function class contains that
-function. -/
+/-- The environment of a position in a constituent. It consists of the meaning of the constituent
+as a function of the meaning at the position, together with a signature whose function class
+contains that function. -/
 @[ext]
-structure Environment (σ P : Type*) [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P] where
-  /-- The meaning of the domain as a function of the meaning of the item. -/
-  toFun : σ → P
+structure Environment (α β : Type*) [Lattice α] [BoundedOrder α] [Lattice β] [BoundedOrder β] where
+  /-- The meaning of the constituent as a function of the meaning at the position. -/
+  toFun : α → β
   /-- A signature whose function class contains the environment. -/
   signature : ProjectivitySignature
   holdsFor : signature.HoldsFor toFun
 
 namespace Environment
 
-section Action
+section Comp
 
-variable {σ P : Type*} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P]
+variable {α β γ δ : Type*} [Lattice α] [BoundedOrder α] [Lattice β] [BoundedOrder β]
+  [Lattice γ] [BoundedOrder γ] [Lattice δ] [BoundedOrder δ]
 
-instance : CoeFun (Environment σ P) fun _ ↦ σ → P := ⟨toFun⟩
+instance : CoeFun (Environment α β) fun _ ↦ α → β := ⟨toFun⟩
 
 attribute [coe] toFun
 
 @[simp]
-theorem coe_mk (f : σ → P) (φ : ProjectivitySignature) (h : φ.HoldsFor f) :
-    ⇑(⟨f, φ, h⟩ : Environment σ P) = f :=
+theorem coe_mk (f : α → β) (φ : ProjectivitySignature) (h : φ.HoldsFor f) :
+    ⇑(⟨f, φ, h⟩ : Environment α β) = f :=
   rfl
 
-/-- A layer acts on the environment of the domain below it by composing its map with the
-environment and multiplying its signature with the signature of the environment. -/
-instance : MulAction (ProjectivitySignature.classPairs P) (Environment σ P) where
-  smul l e := ⟨l.1.1 ∘ e, l.1.2 * e.signature,
-    (ProjectivitySignature.mem_classPairs.1 l.2).comp e.holdsFor⟩
-  one_smul e := Environment.ext rfl (one_mul e.signature)
-  mul_smul a b e := Environment.ext rfl (mul_assoc a.1.2 b.1.2 e.signature)
+variable (α) in
+/-- The environment of a position in itself. -/
+protected def id : Environment α α :=
+  ⟨id, 1, ProjectivitySignature.holdsFor_addMult_id⟩
+
+/-- The environment of a position in a larger constituent: the environment `g` of a smaller
+constituent in the larger one, after the environment `f` of the position in the smaller one. -/
+def comp (g : Environment β γ) (f : Environment α β) : Environment α γ :=
+  ⟨g ∘ f, g.signature * f.signature, g.holdsFor.comp f.holdsFor⟩
+
+/-- Complementation on a Boolean algebra, the environment of the scope of negation. -/
+protected def compl {P : Type*} [BooleanAlgebra P] : Environment P P :=
+  ⟨compl, .antiAddMult, ProjectivitySignature.holdsFor_antiAddMult_compl⟩
 
 @[simp]
-theorem coe_smul (l : ProjectivitySignature.classPairs P) (e : Environment σ P) :
-    ⇑(l • e) = l.1.1 ∘ e :=
+theorem coe_id : ⇑(Environment.id α) = id :=
   rfl
 
 @[simp]
-theorem signature_smul (l : ProjectivitySignature.classPairs P) (e : Environment σ P) :
-    (l • e).signature = l.1.2 * e.signature :=
+theorem signature_id : (Environment.id α).signature = 1 :=
   rfl
 
-variable (e : Environment σ P)
+@[simp]
+theorem coe_comp (g : Environment β γ) (f : Environment α β) : ⇑(g.comp f) = g ∘ f :=
+  rfl
+
+@[simp]
+theorem signature_comp (g : Environment β γ) (f : Environment α β) :
+    (g.comp f).signature = g.signature * f.signature :=
+  rfl
+
+@[simp]
+theorem coe_compl {P : Type*} [BooleanAlgebra P] : ⇑(Environment.compl : Environment P P) = compl :=
+  rfl
+
+@[simp]
+theorem signature_compl {P : Type*} [BooleanAlgebra P] :
+    (Environment.compl : Environment P P).signature = .antiAddMult :=
+  rfl
+
+theorem comp_assoc (h : Environment γ δ) (g : Environment β γ) (f : Environment α β) :
+    (h.comp g).comp f = h.comp (g.comp f) :=
+  Environment.ext rfl (mul_assoc _ _ _)
+
+@[simp]
+theorem id_comp (f : Environment α β) : (Environment.id β).comp f = f :=
+  Environment.ext rfl (one_mul _)
+
+@[simp]
+theorem comp_id (f : Environment α β) : f.comp (Environment.id α) = f :=
+  Environment.ext rfl (mul_one _)
+
+/-- The layers of meaning on a lattice form a monoid under composition. -/
+instance : Monoid (Environment α α) where
+  mul := comp
+  one := Environment.id α
+  mul_assoc := comp_assoc
+  one_mul := id_comp
+  mul_one := comp_id
+
+@[simp]
+theorem coe_one : ⇑(1 : Environment α α) = id :=
+  rfl
+
+@[simp]
+theorem signature_one : (1 : Environment α α).signature = 1 :=
+  rfl
+
+@[simp]
+theorem coe_mul (g f : Environment α α) : ⇑(g * f) = g ∘ f :=
+  rfl
+
+@[simp]
+theorem signature_mul (g f : Environment α α) : (g * f).signature = g.signature * f.signature :=
+  rfl
+
+variable (α) in
+/-- The signature of a layer, as a monoid homomorphism. -/
+def signatureHom : Environment α α →* ProjectivitySignature where
+  toFun := signature
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+@[simp]
+theorem signatureHom_apply (l : Environment α α) : signatureHom α l = l.signature :=
+  rfl
+
+/-- A layer acts on the environment of the domain below it by composition. -/
+instance : MulAction (Environment β β) (Environment α β) where
+  smul := comp
+  one_smul := id_comp
+  mul_smul := comp_assoc
+
+@[simp]
+theorem coe_smul (l : Environment β β) (e : Environment α β) : ⇑(l • e) = l ∘ e :=
+  rfl
+
+@[simp]
+theorem signature_smul (l : Environment β β) (e : Environment α β) :
+    (l • e).signature = l.signature * e.signature :=
+  rfl
+
+variable (e : Environment α β)
 
 theorem monotone_of_sign_eq_one (h : e.signature.sign = 1) : Monotone e :=
   e.holdsFor.monotone_of_sign_eq_one h
@@ -100,38 +212,38 @@ theorem monotone_of_sign_eq_one (h : e.signature.sign = 1) : Monotone e :=
 theorem antitone_of_sign_eq_neg_one (h : e.signature.sign = -1) : Antitone e :=
   e.holdsFor.antitone_of_sign_eq_neg_one h
 
-end Action
+end Comp
 
 /-! ### Carrying a strength of negation -/
 
-section Carries
+section LicensesWeak
 
-variable {σ P : Type} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P]
+variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P]
   (e : Environment σ P) {s : Negation.Strength}
 
-/-- An environment of positive sign carries no strength of negation. -/
-theorem not_carries_of_sign_eq_one (h : e.signature.sign = 1) :
-    ¬(Licenser.ofOperator e).Carries s := fun hc ↦
-  (Licenser.carries_ofOperator_iff.1 hc).2 (e.monotone_of_sign_eq_one h)
+/-- An environment of positive sign does not license the weak items. -/
+theorem not_licensesWeak_of_sign_eq_one (h : e.signature.sign = 1) :
+    ¬(Operator.ofFun e).LicensesWeak := fun hc ↦
+  (Operator.licensesWeak_ofFun_iff.1 hc).2 (e.monotone_of_sign_eq_one h)
 
-/-- A non-constant environment carries every strength that its signature realizes. -/
-theorem carries_of_le_negationStrength
-    (hs : (s : WithBot Negation.Strength) ≤ e.signature.negationStrength) (hne : e ⊥ ≠ e ⊤) :
-    (Licenser.ofOperator e).Carries s := by
-  have hf := e.holdsFor.of_le (ProjectivitySignature.coe_le_negationStrength_iff.1 hs)
-  refine Licenser.carries_ofOperator_iff.2 ⟨hf, fun hm ↦ hne (le_antisymm (hm bot_le) ?_)⟩
-  exact ProjectivitySignature.holdsFor_anti_iff.1
-    (hf.of_le (Negation.Strength.toProjectivitySignature_antitone bot_le))
-    bot_le
+/-- An environment holds every strength that its signature realizes. -/
+theorem holds_of_le_negationStrength
+    (hs : (s : WithBot Negation.Strength) ≤ e.signature.negationStrength) :
+    (Operator.ofFun e).Holds s :=
+  Operator.holds_ofFun_iff.2 <| .of_toProjectivitySignature <|
+    e.holdsFor.of_le (ProjectivitySignature.coe_le_negationStrength_iff.1 hs)
 
-/-- A non-constant environment of negative sign carries weak strength. -/
-theorem carries_weak_of_sign_eq_neg_one (h : e.signature.sign = -1) (hne : e ⊥ ≠ e ⊤) :
-    (Licenser.ofOperator e).Carries .weak := by
+/-- A non-constant environment of negative sign licenses the weak items. -/
+theorem licensesWeak_of_sign_eq_neg_one (h : e.signature.sign = -1) (hne : e ⊥ ≠ e ⊤) :
+    (Operator.ofFun e).LicensesWeak := by
   obtain ⟨s', hs'⟩ :=
     WithBot.ne_bot_iff_exists.1 ((ProjectivitySignature.negationStrength_ne_bot_iff _).2 h)
-  exact e.carries_of_le_negationStrength (hs' ▸ WithBot.coe_le_coe.2 bot_le) hne
+  have ha : Antitone e := Operator.holds_ofFun_iff.1
+    ((e.holds_of_le_negationStrength (s := s') hs'.le).of_le bot_le)
+  exact Operator.licensesWeak_ofFun_iff.2
+    ⟨ha, fun hm ↦ hne (le_antisymm (hm bot_le) (ha bot_le))⟩
 
-end Carries
+end LicensesWeak
 
 end Environment
 
@@ -142,9 +254,8 @@ environment of the minimal domain and the layers between successive domains, out
 structure Path (σ P : Type*) [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P] where
   /-- The environment of the minimal domain. -/
   minimal : Environment σ P
-  /-- The layers between successive domains, outermost first, each in the function class of its
-  signature. -/
-  layers : List (ProjectivitySignature.classPairs P)
+  /-- The layers between successive domains, outermost first. -/
+  layers : List (Environment P P)
 
 namespace Path
 
@@ -152,7 +263,7 @@ variable {σ P : Type*} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder
 
 /-- The environment of the domain reached through the layers `t`, which act together on the
 minimal environment. -/
-def environment (t : List (ProjectivitySignature.classPairs P)) : Environment σ P :=
+def environment (t : List (Environment P P)) : Environment σ P :=
   t.prod • p.minimal
 
 @[simp]
@@ -161,8 +272,8 @@ theorem environment_nil : p.environment [] = p.minimal :=
 
 /-- The environment of each domain is the environment of the domain below it under a layer. -/
 @[simp]
-theorem environment_cons (l : ProjectivitySignature.classPairs P)
-    (t : List (ProjectivitySignature.classPairs P)) :
+theorem environment_cons (l : Environment P P)
+    (t : List (Environment P P)) :
     p.environment (l :: t) = l • p.environment t := by
   rw [environment, environment, List.prod_cons, mul_smul]
 
@@ -170,13 +281,13 @@ section WithAlternatives
 
 /-- The meaning of the domain reached through the layers `t`, together with its alternatives, when
 `A` gives the alternatives of the minimal domain. The layers apply to each alternative. -/
-def withAlternatives (A : σ → Set P) (t : List (ProjectivitySignature.classPairs P)) (x : σ) :
+def withAlternatives (A : σ → Set P) (t : List (Environment P P)) (x : σ) :
     WithAlternatives P :=
-  (t.prod : Function.End P × ProjectivitySignature).1 <$> ⟨p.minimal x, A x⟩
+  ⇑t.prod <$> ⟨p.minimal x, A x⟩
 
 @[simp]
 theorem ordinary_withAlternatives (A : σ → Set P)
-    (t : List (ProjectivitySignature.classPairs P)) (x : σ) :
+    (t : List (Environment P P)) (x : σ) :
     (p.withAlternatives A t x).ordinary = p.environment t x :=
   rfl
 
@@ -186,10 +297,10 @@ theorem withAlternatives_nil (A : σ → Set P) (x : σ) :
   id_map _
 
 @[simp]
-theorem withAlternatives_cons (A : σ → Set P) (l : ProjectivitySignature.classPairs P)
-    (t : List (ProjectivitySignature.classPairs P)) (x : σ) :
-    p.withAlternatives A (l :: t) x = l.1.1 <$> p.withAlternatives A t x := by
-  simp only [withAlternatives, List.prod_cons, Submonoid.coe_mul, Prod.fst_mul]
+theorem withAlternatives_cons (A : σ → Set P) (l : Environment P P)
+    (t : List (Environment P P)) (x : σ) :
+    p.withAlternatives A (l :: t) x = ⇑l <$> p.withAlternatives A t x := by
+  simp only [withAlternatives, List.prod_cons, Environment.coe_mul]
   exact comp_map _ _ _
 
 end WithAlternatives
@@ -200,46 +311,50 @@ end Path
 
 namespace Environment
 
-variable {σ P : Type} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P]
+variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P]
   (e : Environment σ P) {s : Negation.Strength}
 
-/-- An environment of negative sign holds weak strength outright. -/
-theorem holds_weak_of_sign_eq_neg_one (h : e.signature.sign = -1) :
-    (Licenser.ofOperator e).Holds Negation.Strength.weak.toProjectivitySignature :=
-  fun _ ↦ ProjectivitySignature.holdsFor_anti_iff.2 (e.antitone_of_sign_eq_neg_one h)
+/-- An environment of negative sign holds the monotone decreasing strength outright. -/
+theorem holds_monotoneDecreasing_of_sign_eq_neg_one (h : e.signature.sign = -1) :
+    (Operator.ofFun e).Holds .monotoneDecreasing :=
+  fun _ ↦ e.antitone_of_sign_eq_neg_one h
 
 /-- A non-constant environment of positive sign holds no strength outright. -/
 theorem not_holds_of_sign_eq_one (h : e.signature.sign = 1) (hne : e ⊥ ≠ e ⊤) :
-    ¬ (Licenser.ofOperator e).Holds s.toProjectivitySignature :=
-  Licenser.not_holds_toProjectivitySignature fun ha ↦ hne <| le_antisymm
-    (e.monotone_of_sign_eq_one h bot_le) (ProjectivitySignature.holdsFor_anti_iff.1 (ha ⟨⟩) bot_le)
+    ¬ (Operator.ofFun e).Holds s :=
+  Operator.not_holds_of_not_holds_monotoneDecreasing fun ha ↦ hne <| le_antisymm
+    (e.monotone_of_sign_eq_one h bot_le) (ha ⟨⟩ bot_le)
 
 end Environment
 
 namespace Path
 
-variable {σ P : Type} [Lattice σ] [BoundedOrder σ] [Lattice P] [BoundedOrder P] (p : Path σ P)
-  {s : Negation.Strength} {π : Class}
+variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] (p : Path σ P)
+  {s : Negation.Strength} {d : Distribution}
 
 /-- The licensing condition, which requires that some domain admit the item. -/
-def Licenses (π : Class) : Prop :=
-  ∃ t ∈ p.layers.tails, (Licenser.ofOperator (p.environment t)).Admits π
+def Licenses (d : Distribution) : Prop :=
+  ∃ t ∈ p.layers.tails, (Operator.ofFun (p.environment t)).Admits d
 
-/-- A class of negative polarity items is not licensed on a path along which every domain has
-positive sign. -/
-theorem not_licenses_npi {fc : Bool}
+/-- A weak negative polarity item is not licensed on a path along which every domain has positive
+sign. -/
+theorem not_licenses_weak
     (h : ∀ t ∈ p.layers.tails, (p.environment t).signature.sign = 1) :
-    ¬p.Licenses (.npi s fc) := by
-  rintro ⟨t, ht, ha⟩
-  obtain hc | ⟨⟨⟩, -⟩ := Licenser.licenses_npi_iff.1 ha.1
-  exact (p.environment t).not_carries_of_sign_eq_one (h t ht) hc
+    ¬p.Licenses .weak := fun ⟨t, ht, ha⟩ ↦
+  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Operator.admits_weak_iff.1 ha)
 
-/-- A class of positive polarity items is not licensed on a path along which every domain holds
-the strength that blocks it. -/
+/-- A negative polarity item of any strength is not licensed on such a path. -/
+theorem not_licenses_npi
+    (h : ∀ t ∈ p.layers.tails, (p.environment t).signature.sign = 1) :
+    ¬p.Licenses (.npi s) := fun ⟨t, ht, ha⟩ ↦
+  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Operator.admits_npi_iff.1 ha).1
+
+/-- A positive polarity item is not licensed on a path along which every domain holds the strength
+that blocks it. -/
 theorem not_licenses_ppi
     (h : ∀ t ∈ p.layers.tails,
-      (Licenser.ofOperator (p.environment t)).Holds s.toProjectivitySignature) :
-    ¬p.Licenses (.ppi s) := fun ⟨t, ht, ha⟩ ↦ Licenser.admits_ppi_iff.1 ha (h t ht)
+      (Operator.ofFun (p.environment t)).Holds s) :
+    ¬p.Licenses (.ppi s) := fun ⟨t, ht, ha⟩ ↦ Operator.admits_ppi_iff.1 ha (h t ht)
 
 end Path
 

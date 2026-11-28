@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.AntiAdditive
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Logic.Trivalent.Proposition
 
@@ -20,7 +19,7 @@ share one proposition, the excluded middle: the modal base settles the complemen
 presuppositional account the predicate presupposes it (`NegRaising.box`), so the negation is true
 exactly where the modal base is nonempty and lies outside the complement
 (`NegRaising.posExt_negation`) and is anti-additive in the complement
-(`NegRaising.isAntiAdditive_posExt_negation`). On the scalar account the predicate is the plain
+(`NegRaising.posExt_negation_sup`). On the scalar account the predicate is the plain
 universal `SetRel.core` and the excluded middle is its alternative.
 
 ## Implementation notes
@@ -130,8 +129,9 @@ theorem posExt_negation_univ (R H : SetRel W W) :
   exact Set.eq_empty_of_forall_notMem fun _ ⟨⟨_, hu⟩, h⟩ ↦ h hu
 
 /-- A negated neg-raising predicate is anti-additive in its complement. -/
-theorem isAntiAdditive_posExt_negation (R H : SetRel W W) :
-    IsAntiAdditive fun p ↦ Trivalent.posExt (negation R H p) := fun p q ↦ by
+theorem posExt_negation_sup (R H : SetRel W W) (p q : Set W) :
+    Trivalent.posExt (negation R H (p ⊔ q)) =
+      Trivalent.posExt (negation R H p) ⊓ Trivalent.posExt (negation R H q) := by
   simp only [posExt_negation, Set.compl_union, core_inter]
   exact Set.inter_inter_distrib_left ..
 

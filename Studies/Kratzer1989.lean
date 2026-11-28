@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.PremiseOrdering.Filter
+public import Linglib.Core.Order.OfLowerSets.Filter
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Semantics.Situation.Lumping
 public import Mathlib.Data.Set.Lattice.Bounded

@@ -69,6 +69,45 @@ def ex15b : Datum :=
     readings := []
     paperFeatures := [("licenser", "atMostFive"), ("strength", "strong"), ("npi", "in weeks")] }
 
+def ex16 : Datum :=
+  { id := "gajewski2011_ex16"
+    source := ⟨"gajewski-2011", "(16)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "He was one of the few dogs I'd met in years that I really liked."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("licenser", "few"), ("strength", "strong"), ("npi", "in years")] }
+
+def ex17 : Datum :=
+  { id := "gajewski2011_ex17"
+    source := ⟨"gajewski-2011", "(17)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Few Americans have ever been to Spain. Few Canadians have either."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("licenser", "few"), ("strength", "strong"), ("npi", "either")] }
+
+def ex18 : Datum :=
+  { id := "gajewski2011_ex18"
+    source := ⟨"gajewski-2011", "(18)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "He invited few people until he knew she liked them."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("licenser", "few"), ("strength", "strong"), ("npi", "until")] }
+
 def ex1f : Datum :=
   { id := "gajewski2011_ex1f"
     source := ⟨"gajewski-2011", "(1f)"⟩
@@ -251,7 +290,7 @@ def ex41d : Datum :=
     readings := []
     paperFeatures := [("licenser", "sorry"), ("strength", "strong"), ("npi", "until")] }
 
-def all : List Datum := [ex14a, ex15a, ex14b, ex15b, ex1f, ex7f, ex39a, ex39b, ex39c, ex39d, ex40a, ex40b, ex40c, ex40d, ex41a, ex41b, ex41c, ex41d]
+def all : List Datum := [ex14a, ex15a, ex14b, ex15b, ex16, ex17, ex18, ex1f, ex7f, ex39a, ex39b, ex39c, ex39d, ex40a, ex40b, ex40c, ex40d, ex41a, ex41b, ex41c, ex41d]
 
 /-- Weak items are *any* and *ever*, strong ones *in weeks*, *either* and *until*. -/
 inductive Strength where
