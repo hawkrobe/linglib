@@ -233,14 +233,6 @@ theorem box_comp (p : γ → Prop) : □[R ○ S] p = □[R] (□[S] p) :=
 theorem diamond_comp (p : γ → Prop) : ◇[R ○ S] p = ◇[R] (◇[S] p) := by
   simp only [diamond_eq_preimage, Function.comp_apply, OrderIso.symm_apply_apply, preimage_comp]
 
-/-- A possibility along `A` below a step along `R` is a possibility along `B` above it, for every
-proposition, exactly when the two composites are the same relation. -/
-theorem diamond_diamond_eq_iff {δ : Type*} {R : SetRel α β} {A : SetRel β γ} {B : SetRel α δ}
-    {R' : SetRel δ γ} : (∀ p : γ → Prop, ◇[R] (◇[A] p) = ◇[B] (◇[R'] p)) ↔ R ○ A = B ○ R' := by
-  simp only [← diamond_comp]
-  exact ⟨fun h ↦ subset_antisymm (diamond_le_diamond_iff.1 fun p ↦ (h p).le)
-    (diamond_le_diamond_iff.1 fun p ↦ (h p).ge), fun h p ↦ by rw [h]⟩
-
 end Comp
 
 variable {W : Type*} (R : SetRel W W)

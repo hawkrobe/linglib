@@ -139,7 +139,7 @@ def imperfective (τ : E → NonemptyInterval T) (acc : NonemptyInterval T → S
     NonemptyInterval T → Prop :=
   fun t ↦ □[Index.modal acc]
     (◇[Index.inWorld fun _ ↦ {x : NonemptyInterval T × E | x.1 ≤ τ x.2}]
-      fun i ↦ P i.world i.time) ⟨w, t⟩
+      fun ⟨v, e⟩ ↦ P v e) ⟨w, t⟩
 
 theorem perfective_iff : perfective τ P t ↔ ∃ e, τ e ≤ t ∧ P e := by
   simp [perfective, inclusive, diamond_runTimes_iff]

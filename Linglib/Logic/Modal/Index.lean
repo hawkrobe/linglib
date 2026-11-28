@@ -99,21 +99,6 @@ theorem diamond_temporal : ◇[temporal S] P i ↔ ◇[S] (fun u ↦ P ⟨i.worl
 
 /-! ### Algebra of the lifts -/
 
-/-- A step within a world along a composite is a step along each in turn. -/
-theorem inWorld_comp {U V : Type*} (S : W → SetRel T U) (S' : W → SetRel U V) :
-    inWorld (fun w ↦ S w ○ S' w) = inWorld S ○ inWorld S' := by
-  ext ⟨i, j⟩
-  constructor
-  · rintro ⟨hw, u, h, h'⟩
-    exact ⟨⟨i.world, u⟩, ⟨rfl, h⟩, hw, h'⟩
-  · rintro ⟨⟨v, u⟩, ⟨hv, h⟩, hw, h'⟩
-    obtain rfl : i.world = v := hv
-    exact ⟨hw, u, h, h'⟩
-
-theorem temporal_comp {U V : Type*} (S : SetRel T U) (S' : SetRel U V) :
-    (temporal (S ○ S') : SetRel (Index W T) (Index W V)) = temporal S ○ temporal S' :=
-  inWorld_comp _ _
-
 theorem modal_mono (h : ∀ t, R t ⊆ R' t) : modal R ⊆ modal R' :=
   fun _ hp ↦ ⟨hp.1, h _ hp.2⟩
 
