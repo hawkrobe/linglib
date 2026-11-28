@@ -149,6 +149,102 @@
     "verified": "page-image"
   },
   {
+    "id": "gajewski2011_ex16",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(16)"
+    },
+    "language": "stan1293",
+    "primaryText": "He was one of the few dogs I'd met in years that I really liked.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "in years"
+      ]
+    ],
+    "comment": "From Sue Grafton, A is for Alibi, as reported in Hoeksema 2006.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex17",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(17)"
+    },
+    "language": "stan1293",
+    "primaryText": "Few Americans have ever been to Spain. Few Canadians have either.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "either"
+      ]
+    ],
+    "comment": "From Rullmann 2003.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex18",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(18)"
+    },
+    "language": "stan1293",
+    "primaryText": "He invited few people until he knew she liked them.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "From de Swart 1996; in the paper *few people* and *them* are coindexed.",
+    "verified": "page-image"
+  },
+  {
     "id": "gajewski2011_ex1f",
     "source": {
       "bibkey": "gajewski-2011",

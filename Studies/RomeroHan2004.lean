@@ -88,7 +88,7 @@ one of its logical forms admits its polarity items and is felicitous in its cont
 namespace RomeroHan2004
 
 open scoped ModalLogic SetRel
-open NaturalLogic PolarityItem
+open PolarityItem
 open Inquisitive.Proposition (polar polar_smul)
 
 variable {W : Type*} (epi conv : SetRel W W) (cg : W → Filter W) (p : Set W)
@@ -239,15 +239,15 @@ variable (W : Type) (l : LF)
 
 /-- The licenser of a polarity item in the clause under VERUM is the polarity of that clause,
 VERUM standing between the item and whatever is over it. -/
-def LF.licenser : Licenser := .ofPolarity W l.inner
+def LF.operator : Operator := .ofPolarity W l.inner
 
 variable {W}
 
 /-- The clause under VERUM admits a class of polarity items exactly when its polarity does:
 positive polarity items when it is positive and negative polarity items when it is negative. -/
-theorem LF.admits_iff [Nonempty W] {k : PolarityItem.Class} :
-    (l.licenser W).Admits k ↔ l.inner.Admits k :=
-  Licenser.admits_ofPolarity_iff
+theorem LF.admits_iff [Nonempty W] {k : PolarityItem.Distribution} :
+    (l.operator W).Admits k ↔ l.inner.Admits k :=
+  Operator.admits_ofPolarity_iff
 
 end Licensing
 
@@ -287,14 +287,14 @@ def _root_.RomeroHan2004.Examples.Lexeme.entry : Examples.Lexeme → PolarityIte
 
 /-- The class of a lexeme of the data: *too* and *already* are positive polarity items, and
 *either* and *yet* are negative polarity items. -/
-def _root_.RomeroHan2004.Examples.Lexeme.cls : Examples.Lexeme → PolarityItem.Class
-  | .too => .ppi .antiMorphic
+def _root_.RomeroHan2004.Examples.Lexeme.cls : Examples.Lexeme → PolarityItem.Distribution
+  | .too => .ppi .antimorphic
   | .either => .npi .antiAdditive
   | .already => .ppi .antiAdditive
-  | .yet => .npi .weak
+  | .yet => .weak
 
 /-- The polarity items of a row's question, by the classes of the lexemes its spans name. -/
-def items (e : Datum) : List PolarityItem.Class :=
+def items (e : Datum) : List PolarityItem.Distribution :=
   (e.spans.filterMap Examples.lexeme?).map (·.cls)
 
 /-- The entries of the polarity items of a row's question. -/
@@ -336,7 +336,7 @@ private theorem LF.felicitous_iff_felicitousIn {W : Type} [Nonempty W] (p : Set 
 items in the clause under VERUM and, in a contradiction or a suggestion context, is felicitous. -/
 theorem acceptable_iff :
     ∀ e ∈ all, candidates e ≠ [] → ∀ (W : Type) [Nonempty W] (p : Set W),
-      e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, (l.licenser W).Admits i) ∧
+      e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, (l.operator W).Admits i) ∧
         ∀ σ ∈ (scenario e).toList, l.Felicitous p σ.toScenario := by
   have h : ∀ e ∈ all, candidates e ≠ [] →
       (e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, l.inner.Admits i) ∧
@@ -352,8 +352,8 @@ example : (all.filter fun e ↦ candidates e ≠ []).length = 22 := by decide
 -- (6), (7), (105), (106): a polarity item settles the reading of preposed negation
 theorem admits_pi_iff_not_admits_ni :
     ∀ e ∈ all, items e ≠ [] → ∀ (W : Type) [Nonempty W],
-      (∀ i ∈ items e, (LF.pi.licenser W).Admits i) ↔
-        ¬∀ i ∈ items e, (LF.ni.licenser W).Admits i := by
+      (∀ i ∈ items e, (LF.pi.operator W).Admits i) ↔
+        ¬∀ i ∈ items e, (LF.ni.operator W).Admits i := by
   have h : ∀ e ∈ all, items e ≠ [] →
       ((∀ i ∈ items e, LF.pi.inner.Admits i) ↔ ¬∀ i ∈ items e, LF.ni.inner.Admits i) := by
     decide

@@ -32,9 +32,10 @@ quantifiers aside.
   `Exhaustification.exh` shows in any model.
 * Romoli adopts the proposal of Gajewski and of Chierchia that a strict NPI needs an environment
   that stays downward entailing once implicatures and presuppositions are added. The library's
-  `PolarityItem.Licenser.scalar` pairs an operator with its meaning enriched by its direct
-  implicature, and `Licenser.Carries` reads anti-additivity off the enriched meaning, so the two
-  negated predicates are scalar licensers that share an operator and differ in the enrichment.
+  `PolarityItem.Operator.scalar` pairs an operator with its meaning enriched by its direct
+  implicature, and the distribution of the strong items reads downward entailment off the
+  enriched meaning, so the two negated predicates are scalar licensers that share an operator and
+  differ in the enrichment.
 
 ## TODO
 
@@ -131,7 +132,8 @@ theorem box_eq_undefined_of_notMem_excludedMiddle (H : SetRel W W)
   exact hw (by simpa [Trivalent.posExt] using (box_ne_undefined_iff.1 hd).2)
 
 -- (116)
-theorem isAntiAdditive_exhNot (R : SetRel W W) : IsAntiAdditive (exhNot R) := fun p q ↦ by
+theorem isAntiAdditive_exhNot (R : SetRel W W) :
+    Negation.HasStrength (exhNot R) .antiAdditive := fun p q ↦ by
   simp only [exhNot_eq, dom_inter_core_compl_union]
 
 -- (124)
@@ -270,8 +272,8 @@ inductive Environment
 open LicensingContext in
 /-- The licenser of an environment, with its exhaustified meaning as the enrichment. A named
 context that places no operator over the item, a question, has the licenser of no licenser. -/
-noncomputable def Environment.licenser : Environment → Licenser
-  | .named c => if h : c.HasLicenser then c.licenser h else .ofOperator (id : Prop → Prop)
+noncomputable def Environment.operator : Environment → Operator
+  | .named c => if h : c.HasOperator then c.operator h else .ofFun (id : Prop → Prop)
   | .notThink => .scalar
       ⟨⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
         fun p P ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ⟩
@@ -283,48 +285,46 @@ noncomputable def Environment.licenser : Environment → Licenser
           fun p P ↦ {w | ∀ x ∈ p.O, w ∉ (p.B x).core P}⟩,
         fun p P ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)⟩
 
-theorem carries_notThink : Environment.notThink.licenser.Carries .antiAdditive :=
-  ⟨⟨fun _ _ _ hab hb ha ↦ hb (core_mono hab ha),
+theorem admits_notThink : Environment.notThink.operator.Admits .strong :=
+  Operator.admits_strong_iff.2
+    ⟨⟨fun _ _ _ hab hb ha ↦ hb (core_mono hab ha),
       fun h ↦ h ⟨Unit, .univ, ()⟩ (Set.empty_subset Set.univ)
         (fun hc ↦ hc (Set.mem_univ ((), ()))) fun _ _ ↦ trivial⟩,
-    fun p ↦ ProjectivitySignature.holdsFor_antiAdd_iff.2
-      ⟨fun P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w),
-        eq_false fun ⟨⟨_, hu⟩, h⟩ ↦ h hu trivial⟩⟩
+    (show Environment.notThink.operator.exhaustified.Holds .antiAdditive from
+      fun p P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w)).of_le bot_le⟩
 
-theorem not_carries_notCertain : ¬ Environment.notCertain.licenser.Carries .antiAdditive :=
-  fun h ↦ ((ProjectivitySignature.holdsFor_antiAdd_iff.1 (h.2 ⟨Bool, .univ, true⟩)).1.antitone
+theorem not_admits_notCertain : ¬ Environment.notCertain.operator.Admits .strong :=
+  fun h ↦ (Negation.hasStrength_monotoneDecreasing.1
+    ((Operator.admits_strong_iff.1 h).2 ⟨Bool, .univ, true⟩)
     (Set.empty_subset {true})
     ⟨fun hc ↦ absurd (hc (Set.mem_univ (true, false))) (by simp), true, rfl, trivial⟩).2.elim
       fun _ hb ↦ hb.1
 
-theorem carries_noOneThinks : Environment.noOneThinks.licenser.Carries .antiAdditive :=
-  ⟨⟨fun _ _ _ hab _ hb x hx ha ↦ hb x hx (core_mono hab ha), fun h ↦
+theorem admits_noOneThinks : Environment.noOneThinks.operator.Admits .strong :=
+  Operator.admits_strong_iff.2
+    ⟨⟨fun _ _ _ hab _ hb x hx ha ↦ hb x hx (core_mono hab ha), fun h ↦
       h ⟨Unit, Unit, .univ, fun _ ↦ .univ, ⟨(), trivial⟩⟩ (Set.empty_subset Set.univ)
         (show () ∈ {w | ∀ x ∈ Set.univ, w ∉ SetRel.core (.univ : SetRel Unit Unit) ∅} from
           fun _ _ hc ↦ hc (Set.mem_univ ((), ())))
         () trivial fun _ _ ↦ trivial⟩,
-    fun p ↦ ProjectivitySignature.holdsFor_antiAdd_iff.2
-      ⟨Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B, by
-        obtain ⟨x, hx⟩ := p.nonempty
-        refine Set.eq_empty_of_forall_notMem fun w hw ↦ ?_
-        have hw' : w ∈ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B Set.univ) := hw
-        rw [Gajewski2007.posExt_noOneNR] at hw'
-        simpa using Set.mem_iInter₂.1 hw' x hx⟩⟩
+    (show Environment.noOneThinks.operator.exhaustified.Holds .antiAdditive from
+      fun p ↦ Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B).of_le bot_le⟩
 
-theorem carries_named_iff (c : LicensingContext) :
-    (Environment.named c).licenser.Carries .antiAdditive ↔ c.Licenses (.npi .antiAdditive) := by
-  by_cases h : c.HasLicenser
-  · rw [Environment.licenser, dif_pos h, LicensingContext.licenses_npi_iff h]
-  · rw [Environment.licenser, dif_neg h]
-    exact iff_of_false (fun hc ↦ hc.weak.2 fun _ ↦ monotone_id)
-      (LicensingContext.not_licenses_of_not_hasLicenser h)
+theorem admits_named_iff (c : LicensingContext) :
+    (Environment.named c).operator.Admits .strong ↔ c.Admits .strong := by
+  by_cases h : c.HasOperator
+  · rw [Environment.operator, dif_pos h]
+    exact (LicensingContext.admits_iff h).symm
+  · rw [Environment.operator, dif_neg h]
+    exact iff_of_false (fun hc ↦ (Operator.admits_strong_iff.1 hc).1.2 fun _ ↦ monotone_id)
+      (LicensingContext.not_admits_of_not_hasOperator h)
 
-instance (e : Environment) : Decidable (e.licenser.Carries .antiAdditive) :=
+instance (e : Environment) : Decidable (e.operator.Admits .strong) :=
   match e with
-  | .named c => decidable_of_iff _ (carries_named_iff c).symm
-  | .notThink => isTrue carries_notThink
-  | .notCertain => isFalse not_carries_notCertain
-  | .noOneThinks => isTrue carries_noOneThinks
+  | .named c => decidable_of_iff _ (admits_named_iff c).symm
+  | .notThink => isTrue admits_notThink
+  | .notCertain => isFalse not_admits_notCertain
+  | .noOneThinks => isTrue admits_noOneThinks
 
 /-! ### The paper's judgments -/
 
@@ -353,28 +353,26 @@ theorem links_attested :
     ∀ p ∈ links, ∀ w ∈ Datum.wordsOf p.2.item.form, w ∈ Datum.wordsOf p.1.primaryText := by
   decide +kernel
 
-private theorem links_carries :
+private theorem links_admits :
     ∀ p ∈ links, (p.2.environment ≠ .named .universalRestrictor →
-        (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Carries .antiAdditive)) ∧
+        (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits .strong)) ∧
       (p.2.environment = .named .universalRestrictor →
-        p.1.judgment = .ungrammatical ∧ p.2.environment.licenser.Carries .antiAdditive) := by
+        p.1.judgment = .ungrammatical ∧ p.2.environment.operator.Admits .strong) := by
   decide +kernel
 
-/-- The licenser of each example's environment admits the class of strict NPIs, which require
-anti-additive strength, exactly when the paper judges the example acceptable, the restrictor of a
-universal aside: negated *think* is
-anti-additive once enriched, and negated *be certain* is no longer downward entailing
-((112), (123)–(127)). -/
+/-- The licenser of each example's environment admits the strict NPIs, which need an environment
+that is still downward entailing once enriched, exactly when the paper judges the example
+acceptable, the restrictor of a universal aside: negated *think* is anti-additive once enriched,
+and negated *be certain* is no longer downward entailing ((112), (123)–(127)). -/
 theorem judgments_predicted :
     ∀ p ∈ links, p.2.environment ≠ .named .universalRestrictor →
-      (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Admits (.npi .antiAdditive)) :=
-  fun p hp hr ↦ ((links_carries p hp).1 hr).trans Licenser.admits_npi_iff.symm
+      (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits .strong) :=
+  fun p hp hr ↦ (links_admits p hp).1 hr
 
 -- (117a), (119)
 theorem restrictor_not_licensed :
     ∀ p ∈ links, p.2.environment = .named .universalRestrictor →
-      p.1.judgment = .ungrammatical ∧ p.2.environment.licenser.Admits (.npi .antiAdditive) :=
-  fun p hp hr ↦
-    ⟨((links_carries p hp).2 hr).1, Licenser.admits_npi_iff.2 ((links_carries p hp).2 hr).2⟩
+      p.1.judgment = .ungrammatical ∧ p.2.environment.operator.Admits .strong :=
+  fun p hp hr ↦ (links_admits p hp).2 hr
 
 end Romoli2013b

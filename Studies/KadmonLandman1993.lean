@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Natural.ProjectivitySignature
+public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
 public import Linglib.Semantics.PolarityItem.LicensingContext
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Semantics.Genericity.Normality
@@ -92,9 +92,9 @@ restrictions. -/
 
 /-- Ladusaw-DE contexts are K&L strengthening contexts; Ladusaw describes *where* NPIs occur, and
 K&L explain *why*. -/
-theorem ladusaw_de_is_kl_strengthening (L : PolarityItem.Licenser)
+theorem ladusaw_de_is_kl_strengthening (L : PolarityItem.Operator)
     (hDE : IsDownwardEntailing L) : L.LicensesByStrengthening :=
-  Licenser.licensesByStrengthening_iff.2 (Licenser.isStrawsonDE_of_holds_anti hDE)
+  Operator.licensesByStrengthening_iff.2 (Operator.isStrawsonDE_of_holds_monotoneDecreasing hDE)
 
 /-! ### Adversative predicates: *sorry* vs *glad*
 
@@ -190,13 +190,13 @@ inductive AnyInterpretation where
   | generic
   deriving DecidableEq, Repr
 
-/-- The interpretation of *any* in a licensing context is generic exactly when the profile of the
+/-- The interpretation of *any* in a licensing context is generic exactly when the
 context licenses free choice. -/
 def interpretationOf (c : LicensingContext) : AnyInterpretation :=
-  if ∃ p ∈ c.profile, p.freeChoice = true then .generic else .episodic
+  if c.LicensesFreeChoice then .generic else .episodic
 
 theorem interpretationOf_eq_generic_iff (c : LicensingContext) :
-    interpretationOf c = .generic ↔ ∃ p ∈ c.profile, p.freeChoice = true := by
+    interpretationOf c = .generic ↔ c.LicensesFreeChoice := by
   revert c; decide
 
 /-! ### Vague restrictions and precisifications
@@ -497,7 +497,7 @@ strengthens, or it is read as settling for less under *glad*, or as a metalingui
 negated *because*. -/
 theorem rows_agree :
     ∀ r ∈ rows, r.grammatical = true ↔
-      (∃ c ∈ r.context, c.Licenses (.npi .weak true)) ∨
+      (∃ c ∈ r.context, c.Admits (.weak ⊔ .fci)) ∨
         r.localSignature.negationStrength ≠ ⊥ ∨ r.settleForLess = true ∨
           r.metalinguistic = true := by
   decide +kernel
