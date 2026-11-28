@@ -20,8 +20,8 @@ verbal negation in some positions and not in others.
 ## Implementation notes
 
 An entry lists the contexts in which the grammar prints the word with its positive meaning, and
-the one context from which it excludes a word. `Studies/ButtEtAl2019.lean` checks each listed
-context against an example.
+the one context from which it excludes a word. Its examples are rows of
+`Data/Examples/ButtEtAl2019.json`.
 
 ## References
 

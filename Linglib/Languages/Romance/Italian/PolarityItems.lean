@@ -23,8 +23,8 @@ Nespor), nowadays used only in negative sentences (Maiden and Robustelli).
 
 ## Implementation notes
 
-An entry lists the contexts in which Maiden and Robustelli print the word, and
-`Studies/MaidenRobustelli2007.lean` checks each listed context against an example. *Neanche* is
+An entry lists the contexts in which Maiden and Robustelli print the word; their examples are
+rows of `Data/Examples/MaidenRobustelli2007.json`. *Neanche* is
 attested only with a negation. *Pur con* has no example row, so its entry lists no context.
 
 ## References
