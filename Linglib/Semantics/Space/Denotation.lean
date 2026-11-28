@@ -23,8 +23,8 @@ mode.
 
 ## Implementation notes
 
-`Locative.paths` takes the place function of each configuration as an argument, since the place
-functions of the configurations are not defined yet.
+The paths of a locative take the place function of each configuration as an argument, since the
+place functions of the configurations are not defined yet.
 
 ## TODO
 

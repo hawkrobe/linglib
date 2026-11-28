@@ -37,10 +37,10 @@ of its own.
 ## Implementation notes
 
 * The doxastic relation `D` runs from the indices at which a report is evaluated to the subject's
-  alternatives. A complement that asserts `a` and presupposes `π` is the conditional event
-  `Trivalent.condEvent π a`, and the scenarios are stated for any such complement. *Stop* is
-  `Aspect.Phasal.cessation` at each world and *again* is `Presupposition.again`; both are
-  conditional events.
+  alternatives. A complement that asserts `a` and presupposes `π` is the conditional event of
+  `a` on `π`, and the scenarios are stated for any such complement. *Stop* is the cessation
+  class of phasal verb at each world and *again* is the repetitive adverb; both are conditional
+  events.
 * Local accommodation is the truth operator `fun u ↦ ofProp (φ u = .true)` of Beaver and Krahmer.
 * The dispersion of the judgments, which the paper reads as Strawson's squeamishness, is a
   property of the measurement and is not formalized.
@@ -48,7 +48,7 @@ of its own.
 ## TODO
 
 * The paper's reading of the falsity of *think* as falsity at every alternative needs a nonempty
-  set of alternatives, which `NegRaising.box` makes explicit.
+  set of alternatives, which the necessity of the neg-raising account makes explicit.
 
 ## References
 

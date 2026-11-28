@@ -37,13 +37,13 @@ empty](##MorzyckiGobeski2026.carrier_eq_empty_of_covBy).
   take that order to agree with the order of the scale. A path run against the scale, as in *from
   30 to 10 Main Street*, is a path in the dual order.
 * The paths of the locative literature are maps from an ordered set of positions. A monotone one
-  gives a range path, its range with its two ends (`RangePath.ofMonotone`).
+  gives a range path, its range with its two ends.
 * The stretch a *through* path must include is formalized as the members of the superpath from
   the start of the path to its end, with the superpath and the path in the one order of the
   domain.
 * The exceptive removes its complement from the domain restriction of *through*. The paper notes
-  that this does not make the path omit the complement; von Fintel's restrictive exceptive, in
-  `Quantifier.Exceptive.Restrictive`, does (`notMem_of_restrictive`).
+  that this does not make the path omit the complement; von Fintel's restrictive exceptive
+  does.
 
 ## TODO
 

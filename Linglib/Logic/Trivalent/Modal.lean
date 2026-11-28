@@ -75,20 +75,29 @@ variable {R φ ψ} {w : W'}
 
 /-! ### Strong Kleene -/
 
+/-- The Strong Kleene necessity is true where the proposition is true at every accessible world. -/
 @[simp] theorem boxStrong_eq_true_iff : boxStrong R φ w = .true ↔ □[R] (φ · = .true) w := by
   simp [boxStrong, Box]
 
+/-- The Strong Kleene necessity is false where the proposition is false at some accessible
+world. -/
 @[simp] theorem boxStrong_eq_false_iff : boxStrong R φ w = .false ↔ ◇[R] (φ · = .false) w := by
   simp [boxStrong, Diamond]
 
+/-- The Strong Kleene necessity is undefined where the proposition is false at no accessible world
+and undefined at some. -/
 @[simp] theorem boxStrong_eq_undefined_iff :
     boxStrong R φ w = .undefined ↔ □[R] (φ · ≠ .false) w ∧ ◇[R] (φ · = .undefined) w := by
   simp [boxStrong, Box, Diamond]
 
+/-- The Strong Kleene possibility is true where the proposition is true at some accessible
+world. -/
 @[simp] theorem diamondStrong_eq_true_iff :
     diamondStrong R φ w = .true ↔ ◇[R] (φ · = .true) w := by
   simp [diamondStrong, Diamond]
 
+/-- The Strong Kleene possibility is false where the proposition is false at every accessible
+world. -/
 @[simp] theorem diamondStrong_eq_false_iff :
     diamondStrong R φ w = .false ↔ □[R] (φ · = .false) w := by
   simp [diamondStrong, Box]
@@ -145,6 +154,8 @@ section CondEvent
 variable {π a : W → Prop}
 
 open Classical in
+/-- Under the Strong Kleene necessity a conditional event is true where its condition and its
+assertion hold at every accessible world. -/
 theorem boxStrong_condEvent_eq_true_iff :
     boxStrong R (condEvent π a) w = .true ↔ □[R] (fun u ↦ π u ∧ a u) w := by
   simp [Box]
@@ -157,6 +168,8 @@ theorem boxStrong_condEvent_eq_false_iff :
   simp [Diamond]
 
 open Classical in
+/-- Under the Strong Kleene necessity a conditional event is undefined where its condition fails at
+some accessible world and its assertion holds wherever the condition does. -/
 theorem boxStrong_condEvent_eq_undefined_iff :
     boxStrong R (condEvent π a) w = .undefined ↔
       ◇[R] (fun u ↦ ¬ π u) w ∧ □[R] (fun u ↦ π u → a u) w := by
@@ -168,13 +181,18 @@ end CondEvent
 
 /-! ### Weak Kleene -/
 
+/-- The Weak Kleene necessity is true where the proposition is true at every accessible world. -/
 @[simp] theorem boxWeak_eq_true_iff : boxWeak R φ w = .true ↔ □[R] (φ · = .true) w := by
   simp [boxWeak, Box]
 
+/-- The Weak Kleene necessity is undefined where the proposition is undefined at some accessible
+world. -/
 @[simp] theorem boxWeak_eq_undefined_iff :
     boxWeak R φ w = .undefined ↔ ◇[R] (φ · = .undefined) w := by
   simp [boxWeak, Diamond]
 
+/-- The Weak Kleene necessity is false where the proposition is defined at every accessible world
+and false at some. -/
 @[simp] theorem boxWeak_eq_false_iff :
     boxWeak R φ w = .false ↔ □[R] (φ · ≠ .undefined) w ∧ ◇[R] (φ · = .false) w := by
   simp [boxWeak, Box, Diamond]
@@ -223,6 +241,8 @@ theorem boxWeak_condEvent_eq_undefined_iff :
   simp [Diamond]
 
 open Classical in
+/-- Under the Weak Kleene necessity a conditional event is false where its condition holds at every
+accessible world and its assertion fails at some. -/
 theorem boxWeak_condEvent_eq_false_iff :
     boxWeak R (condEvent π a) w = .false ↔
       □[R] π w ∧ ◇[R] (fun u ↦ π u ∧ ¬ a u) w := by

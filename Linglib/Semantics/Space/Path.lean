@@ -41,13 +41,14 @@ path and of a concatenation.
 
 Pantcheva derives a delimited or a non-transitional path from a transitional one by picking an
 interval of its positions. Here the three goal-oriented shapes are defined by what such an
-interval is. `Order.reaches_iff_enters` and `Order.Enters.reaches_Iic` relate the delimited shape
-to the transitional one, `Order.Enters.forall_notMem_Iic` the non-transitional shape to it, and
-`Order.crosses_iff_exists_enters_leaves` a route path to a goal path followed by a source path.
+interval is. A path that reaches a region is one that enters it and is inside at one position
+only, the part of an entering path up to its first position inside reaches the region, and the
+part before that position is outside throughout. A route path is a goal path followed by a source
+path.
 
 The sources define the approximative shape differently. Pantcheva's path is never at the ground
 and is nearer to it at each later position, which is the definition here. Zwarts asks only that
-the path end nearer than it starts, which follows (`Order.Approaches.apply_top_lt_apply_bot`), and
+the path end nearer than it starts, which follows, and
 Kracht that the distance not increase and not be constant, with no condition on being outside.
 Kracht's cofinal mode likewise asks only that the path end inside the region and not be inside
 throughout, where the cofinal shape here stays inside once in, as Zwarts's and Pantcheva's do.
