@@ -41,8 +41,7 @@ identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and `SetRel.core_
 negation duals, antitonicity in the relation and the order embedding
 are `SetRel.preimage_compl`, `SetRel.core_subset_core_left` and `SetRel.preimage_le_preimage_iff`;
 propositions stated as sets use mathlib's lemmas directly. The axioms of
-modal logic and the frame conditions they define are in `Logic/Modal/Definability.lean`, and the
-operators as bundled morphisms in `Logic/Modal/Hom.lean`.
+modal logic and the frame conditions they define are in `Logic/Modal/Definability.lean`.
 
 ## References
 

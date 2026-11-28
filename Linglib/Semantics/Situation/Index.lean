@@ -51,7 +51,7 @@ def toIndex (c : ClosureOperator S) (τ : S → I) (s : S) : Index S I := ⟨c s
 /-- A situation and a situation it is part of have indices in one world, the time of the first
 within the time of the second. -/
 theorem toIndex_mem_temporal [Preorder I] (hc : IsWorldMap c) (hτ : Monotone τ) (h : s ≤ t) :
-    toIndex c τ s ~[Index.temporal {x : I × I | x.1 ≤ x.2}] toIndex c τ t :=
+    toIndex c τ s ~[Index.temporal {x : I × I | x.fst ≤ x.snd}] toIndex c τ t :=
   ⟨hc.eq_of_le h, hτ h⟩
 
 end Situation
