@@ -18,9 +18,9 @@ under a downward entailing operator, it [does not project](##Romoli2013b.exh_of_
 questions, conditionals or modals as a presupposition would, and in the restrictor of a universal
 exhaustification yields [an inference of its
 own](##Romoli2013b.isGreatest_everyWho). With the enriched meanings as the direct implicatures that
-the licensing of strict NPIs reads, the library's licensing theory [admits the strict NPI of each
-example where Romoli accepts it](##Romoli2013b.judgments_predicted), the restrictors of
-quantifiers aside.
+the licensing of strict NPIs reads, each acceptable strict NPI stands in an environment that is
+still downward entailing once enriched, and negated *be certain*, under which the item is
+starred, is not. The restrictors of quantifiers are set aside.
 
 ## Implementation notes
 
@@ -30,12 +30,10 @@ quantifiers aside.
   is the greatest true one, `IsGreatest`. In an upward entailing
   environment the excluded middle is the weaker alternative, which
   `Exhaustification.exh` shows in any model.
-* Romoli adopts the proposal of Gajewski and of Chierchia that a strict NPI needs an environment
-  that stays downward entailing once implicatures and presuppositions are added. The library's
-  `PolarityItem.Operator.scalar` pairs an operator with its meaning enriched by its direct
-  implicature, and the distribution of the strong items reads downward entailment off the
-  enriched meaning, so the two negated predicates are scalar licensers that share an operator and
-  differ in the enrichment.
+* Romoli adopts the proposal of Gajewski and of Chierchia that downward entailment, for the
+  licensing of a strict NPI, is evaluated on the conjunction of assertion, implicatures and
+  presuppositions. The condition is stated on that conjunction as a function of the complement,
+  as a necessary condition, which is how Gajewski states it.
 
 ## TODO
 
@@ -270,60 +268,43 @@ inductive Environment
   | noOneThinks
   deriving DecidableEq, Repr
 
-/-- The licenser of an environment, with its exhaustified meaning as the enrichment. -/
-noncomputable def Environment.operator : Environment → Operator
-  | .negation => .negation
-  | .everyRestrictor => .universalRestrictor
-  | .notThink => .scalar
-      ⟨⟨Operator.Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
-        fun p P ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ⟩
-  | .notCertain => .scalar
-      ⟨⟨Operator.Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
-        fun p P ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P⟩
-  | .noOneThinks => .scalar
-      ⟨⟨Gajewski2007.People, fun p ↦ Set p.W, fun p ↦ Set p.W,
-          fun p P ↦ {w | ∀ x ∈ p.O, w ∉ (p.B x).core P}⟩,
-        fun p P ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)⟩
+open Operator in
+/-- The environment is downward entailing with respect to the position of the item once what it
+asserts is conjoined with its implicatures and presuppositions, the condition on strict items
+that the paper adopts from Gajewski and from Chierchia. A negated predicate is counted with the
+implicature that exhaustification against its alternative gives it: the excluded middle for
+*think*, the existential dual for *be certain*. -/
+def Environment.EnrichedDE : Environment → Prop
+  | .negation => ∀ α, Antitone (Context.negation α)
+  | .everyRestrictor => ∀ p, Antitone (Context.universalRestrictor p)
+  | .notThink => ∀ p : Accessibility, Antitone fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ
+  | .notCertain => ∀ p : Accessibility,
+      Antitone fun P : Set p.W ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P
+  | .noOneThinks => ∀ p : Gajewski2007.People,
+      Antitone fun P : Set p.W ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)
 
-theorem admits_notThink : Environment.notThink.operator.Admits .strong :=
-  Operator.admits_strong_iff.2
-    ⟨⟨fun _ _ _ hab hb ha ↦ hb (core_mono hab ha),
-      fun h ↦ h ⟨Unit, .univ, ()⟩ (Set.empty_subset Set.univ)
-        (fun hc ↦ hc (Set.mem_univ ((), ()))) fun _ _ ↦ trivial⟩,
-    (show Environment.notThink.operator.exhaustified.Holds .antiAdditive from
-      fun p P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w)).of_le bot_le⟩
+theorem enrichedDE_notThink : Environment.notThink.EnrichedDE := fun p ↦
+  Negation.hasStrength_monotoneDecreasing.1
+    ((show Negation.HasStrength (fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ) .antiAdditive from
+      fun P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w)).of_le bot_le)
 
-theorem not_admits_notCertain : ¬ Environment.notCertain.operator.Admits .strong :=
-  fun h ↦ (Negation.hasStrength_monotoneDecreasing.1
-    ((Operator.admits_strong_iff.1 h).2 ⟨Bool, .univ, true⟩)
-    (Set.empty_subset {true})
+theorem not_enrichedDE_notCertain : ¬ Environment.notCertain.EnrichedDE :=
+  fun h ↦ (h ⟨Bool, .univ, true⟩ (Set.empty_subset {true})
     ⟨fun hc ↦ absurd (hc (Set.mem_univ (true, false))) (by simp), true, rfl, trivial⟩).2.elim
       fun _ hb ↦ hb.1
 
-theorem admits_noOneThinks : Environment.noOneThinks.operator.Admits .strong :=
-  Operator.admits_strong_iff.2
-    ⟨⟨fun _ _ _ hab _ hb x hx ha ↦ hb x hx (core_mono hab ha), fun h ↦
-      h ⟨Unit, Unit, .univ, fun _ ↦ .univ, ⟨(), trivial⟩⟩ (Set.empty_subset Set.univ)
-        (show () ∈ {w | ∀ x ∈ Set.univ, w ∉ SetRel.core (.univ : SetRel Unit Unit) ∅} from
-          fun _ _ hc ↦ hc (Set.mem_univ ((), ())))
-        () trivial fun _ _ ↦ trivial⟩,
-    (show Environment.noOneThinks.operator.exhaustified.Holds .antiAdditive from
-      fun p ↦ Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B).of_le bot_le⟩
+theorem enrichedDE_noOneThinks : Environment.noOneThinks.EnrichedDE := fun p ↦
+  Negation.hasStrength_monotoneDecreasing.1
+    ((Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B).of_le bot_le)
 
-theorem admits_strong_of_holds {L : Operator} (he : L.exhaustified = L)
-    (h : L.Holds .monotoneDecreasing) (hn : ¬ L.IsStrawsonUE) : L.Admits .strong :=
-  Operator.admits_strong_iff.2 ⟨.of_holds h hn, he.symm ▸ h⟩
-
-instance (e : Environment) : Decidable (e.operator.Admits .strong) :=
+instance (e : Environment) : Decidable e.EnrichedDE :=
   match e with
-  | .negation => isTrue (admits_strong_of_holds rfl (Operator.holds_negation _)
-      Operator.not_isStrawsonUE_negation)
-  | .everyRestrictor => isTrue (admits_strong_of_holds rfl
-      (Operator.holds_universalRestrictor_iff.2 (by decide))
-      Operator.not_isStrawsonUE_universalRestrictor)
-  | .notThink => isTrue admits_notThink
-  | .notCertain => isFalse not_admits_notCertain
-  | .noOneThinks => isTrue admits_noOneThinks
+  | .negation => isTrue (Operator.holds_negation .monotoneDecreasing)
+  | .everyRestrictor => isTrue
+      (Operator.holds_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
+  | .notThink => isTrue enrichedDE_notThink
+  | .notCertain => isFalse not_enrichedDE_notCertain
+  | .noOneThinks => isTrue enrichedDE_noOneThinks
 
 /-! ### The paper's judgments -/
 
@@ -352,26 +333,24 @@ theorem links_attested :
     ∀ p ∈ links, ∀ w ∈ Datum.wordsOf p.2.item.form, w ∈ Datum.wordsOf p.1.primaryText := by
   decide +kernel
 
-private theorem links_admits :
-    ∀ p ∈ links, (p.2.environment ≠ .everyRestrictor →
-        (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits .strong)) ∧
-      (p.2.environment = .everyRestrictor →
-        p.1.judgment = .ungrammatical ∧ p.2.environment.operator.Admits .strong) := by
+/-- The condition is necessary: a strict NPI is acceptable only where its environment is still
+downward entailing once enriched, as negated *think* is, (112a), (118), (160). -/
+theorem judgments_predicted :
+    ∀ p ∈ links, p.1.judgment = .acceptable → p.2.environment.EnrichedDE := by
   decide +kernel
 
-/-- The licenser of each example's environment admits the strict NPIs, which need an environment
-that is still downward entailing once enriched, exactly when the paper judges the example
-acceptable, the restrictor of a universal aside: negated *think* is anti-additive once enriched,
-and negated *be certain* is no longer downward entailing ((112), (123)–(127)). -/
-theorem judgments_predicted :
+/-- The condition excludes the strict NPI under negated *be certain*, which is not downward
+entailing once enriched, (112b), (123)–(127). -/
+theorem starred_excluded :
     ∀ p ∈ links, p.2.environment ≠ .everyRestrictor →
-      (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits .strong) :=
-  fun p hp hr ↦ (links_admits p hp).1 hr
+      p.1.judgment = .ungrammatical → ¬ p.2.environment.EnrichedDE := by
+  decide +kernel
 
--- (117a), (119)
+-- (117a), (119): the restrictor of a universal, here without its existential presupposition,
+-- meets the condition, and the examples are starred
 theorem restrictor_not_licensed :
     ∀ p ∈ links, p.2.environment = .everyRestrictor →
-      p.1.judgment = .ungrammatical ∧ p.2.environment.operator.Admits .strong :=
-  fun p hp hr ↦ (links_admits p hp).2 hr
+      p.1.judgment = .ungrammatical ∧ p.2.environment.EnrichedDE := by
+  decide +kernel
 
 end Romoli2013b
