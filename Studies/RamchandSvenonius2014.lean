@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Modal.Index
-public import Linglib.Semantics.Aspect.Progressive
+public import Linglib.Semantics.Aspect.Viewpoint.Basic
 public import Linglib.Semantics.Modality.Basic
 public import Linglib.Semantics.Reference.Context.Basic
 public import Linglib.Syntax.Cartography.Clause
@@ -25,8 +25,8 @@ one that yields a higher sort. The perfect auxiliary, a situation head, is above
 an event head; an epistemic modal, a head of the propositional zone, is above a root modal and
 above the perfect; and an adverb is above every adverb of a lower sort. Heads of one sort are not
 ordered by sort: a root modal and the perfect compose in either order, and so do *once* and
-*probably*, whose two orders differ in meaning unless the worlds accessible at the earlier time
-are accessible at the later.
+*probably*. *Once probably* entails *probably once* when the worlds that are likely at the
+reference time were likely at the earlier time.
 
 A verbal word spells out a stretch of the spine: the heads of its stem, then those of its
 inflection. The dummy *be* has no head of its own, the participle in *-en* is an Asp* over an event
@@ -44,10 +44,10 @@ head above anterior tense.
 * An event description is a predicate of events at worlds, a situation is an index of a world and
   an interval, and the utterance situation is a context. A head is possibility or necessity along
   a relation from the carrier of the sort it yields to the carrier of the sort it takes; the
-  progressive, whose modal base depends on the description, and the adverbs whose content is left
-  open are operators on descriptions. The relations that the denotations leave open, the
-  transitions of the participle, the consequence relation of the perfect auxiliary, the
-  accessibility relations and the content of the adverbs, are the fields of a model. The null
+  adverbs whose content is left open are operators on descriptions. The relations that the
+  denotations leave open, the in-progress state of the progressive, the transitions of the
+  participle, the consequence relation of the perfect auxiliary, the accessibility relations and
+  the content of the adverbs, are the fields of a model. The null
   imperfect Asp* is fully specified: the reference time lies within the run time of the event.
 * The description of the verb phrase is the argument of a spine, not a head: the process and
   result heads are not functions of a description. The passive participle denotes the identity,
@@ -65,9 +65,9 @@ head above anterior tense.
 * The rows with adverbs are paired with spines and not with words, since word order does not fix
   where an adverb before a finite verb is adjoined. *Probably* modifies situations, so the starred
   order *once probably* has a denotation; its star is pragmatic.
-* The library's progressive and modal imperfective yield interval properties. Here the
-  progressive is the null imperfect Asp* at the exact run time over the in-progress description,
-  and the modal imperfective a necessity of the situation zone over the null imperfect Asp*.
+* The progressive relates an in-progress state to an event of the description, so a progressive
+  sentence that holds has an event of its verb phrase. That the progressive depends on the whole
+  description, which the paper notes, is not modelled.
 
 ## References
 
@@ -101,7 +101,8 @@ abbrev Sit (W T : Type*) [LE T] : Type _ := Index W (NonemptyInterval T)
 /-- The utterance situation is a context of utterance. -/
 abbrev Ctx (W T X L : Type*) : Type _ := SpeechAct.Context W X L T
 
-/-- The carrier of a sort: an event at a world, a situation, a context. -/
+/-- The carrier of a sort: an event at a world, a situation, a context. The second coordinate of
+the index of an event at a world is the event. -/
 abbrev Carrier (E W T X L : Type u) [LinearOrder T] : Zone → Type u
   | .event => Index W E
   | .situation => Sit W T
@@ -110,10 +111,6 @@ abbrev Carrier (E W T X L : Type u) [LinearOrder T] : Zone → Type u
 /-- The descriptions of a sort are the predicates of its carrier. -/
 abbrev Desc (E W T X L : Type u) [LinearOrder T] (z : Zone) : Type u :=
   Carrier E W T X L z → Prop
-
-/-- The event description of a predicate of events at each world. The second coordinate of the
-index of an event at a world is the event. -/
-def ofEvents {E W : Type*} (P : W → E → Prop) : Index W E → Prop := fun i ↦ P i.world i.time
 
 /-! ### Heads, §4 and §5 -/
 
@@ -172,8 +169,8 @@ theorem Head.le {a b : Zone} (h : Head a b) : a ≤ b := by
 structure Model (E W T X L : Type u) [LinearOrder T] where
   /-- The caused-process relation of initiation (38). -/
   cause : SetRel E E
-  /-- The in-progress description of an event description (41). -/
-  inProgress : (Index W E → Prop) → Index W E → Prop
+  /-- The in-progress state of an event (41). -/
+  inProgress : SetRel E E
   /-- The relation of an unnamed Asp* between a reference time and an event, at a world. -/
   transition₀ : W → SetRel (NonemptyInterval T) E
   /-- The transition of the perfect participle between a reference time and an event (43). -/
@@ -199,10 +196,10 @@ structure Model (E W T X L : Type u) [LinearOrder T] where
 
 /-- The situations a context is anchored to, by their time (48) or their world (49). -/
 def Anchor.rel {W T X L : Type*} [LinearOrder T] : Anchor → SetRel (Ctx W T X L) (Sit W T)
-  | .present => {p | p.2.time = .pure p.1.time}
-  | .past => {p | p.2.time ≠ .pure p.1.time}
-  | .realis => {p | p.2.world = p.1.world}
-  | .irrealis => {p | p.2.world ≠ p.1.world}
+  | .present => {p | p.snd.time = .pure p.fst.time}
+  | .past => {p | p.snd.time ≠ .pure p.fst.time}
+  | .realis => {p | p.snd.world = p.fst.world}
+  | .irrealis => {p | p.snd.world ≠ p.fst.world}
 
 section Denote
 
@@ -217,8 +214,8 @@ def modalOp {α β : Type*} (f : Modality.QuantificationalForce) (R : SetRel α 
   | .universal => □[R] p
 
 /-- What a head contributes: a force with a relation from the carrier of the sort it yields to
-the carrier of the sort it takes, or, for the progressive and the adverbs whose content is left
-open, an operator on descriptions. The transitions and the heads of the event zone are steps
+the carrier of the sort it takes, or, for the adverbs whose content is left open, an operator on
+descriptions. The transitions and the heads of the event zone are steps
 within a world, and the event adverbs add a property to an event that the described event is
 part of (55). -/
 def Head.sem : {a b : Zone} → Head a b →
@@ -226,17 +223,17 @@ def Head.sem : {a b : Zone} → Head a b →
       (Desc E W T X L a → Desc E W T X L b)
   | _, _, .vInit => .inl (.existential, Index.inWorld fun _ ↦ M.cause)
   | _, _, .vPass => .inl (.existential, SetRel.id)
-  | _, _, .vEvt => .inr M.inProgress
+  | _, _, .vEvt => .inl (.existential, Index.inWorld fun _ ↦ M.inProgress)
   | _, _, .asp => .inl (.existential, Index.inWorld M.transition₀)
   | _, _, .aspEn => .inl (.existential, Index.inWorld M.transition₁)
-  | _, _, .aspImp => .inl (.existential, Index.inWorld fun _ ↦ {p | p.1 ≤ τ p.2})
+  | _, _, .aspImp => .inl (.existential, Index.inWorld fun _ ↦ {p | p.fst ≤ τ p.snd})
   | _, _, .tPerf => .inl (.existential, M.consequence)
   | _, _, .tEn => .inl (.existential, M.transition₂)
   | _, _, .tModal f => .inl (f, M.acc)
   | _, _, .fin a => .inl (.existential, a.rel)
   | _, _, .epistemic f => .inl (f, M.epistemic)
   | .event, _, .adverb a =>
-    .inl (.existential, Index.inWorld fun _ ↦ {p | M.manner a p.1 ∧ p.2 ≤ p.1})
+    .inl (.existential, Index.inWorld fun _ ↦ {p | M.manner a p.fst ∧ p.snd ≤ p.fst})
   | .situation, _, .adverb .once => .inl (.existential, Index.temporal M.once)
   | .situation, _, .adverb .probably => .inl (.universal, Index.modal M.likely)
   | .situation, _, .adverb .already => .inr M.already
@@ -402,41 +399,26 @@ theorem denote_denote_of_sem {a b c : Zone} {h : Head a b} {h' : Head b c}
     (P : Desc E W T X L a) : h'.denote τ M (h.denote τ M P) = ◇[R' ○ R] P := by
   simp only [Head.denote, hs, hs', Sum.elim_inl, modalOp, diamond_comp]
 
-/-! ### The progressive, the imperfective, and *once probably* -/
+/-! ### The null imperfect Asp* and *once probably* -/
 
+-- (44) is the non-strict imperfective
 theorem aspImp_denote_iff (τ : E → NonemptyInterval T) (M : Model E W T X L)
     (P : Index W E → Prop) (s : Sit W T) :
     aspImp.denote τ M P s ↔ unbounded τ (fun e ↦ P ⟨s.world, e⟩) s.time := by
-  change ◇[Index.inWorld fun _ ↦ {p : NonemptyInterval T × E | p.1 ≤ τ p.2}] P s ↔ _
+  change ◇[Index.inWorld fun _ ↦ {p : NonemptyInterval T × E | p.fst ≤ τ p.snd}] P s ↔ _
   rw [Index.diamond_inWorld, unbounded_iff]
   rfl
 
--- the modal imperfective is a necessity of the situation zone over the null imperfect Asp*
-theorem imperfective_iff_box_aspImp (M : Model E W T X L) (acc : NonemptyInterval T → SetRel W W)
-    (P : W → E → Prop) (w : W) (t : NonemptyInterval T) :
-    imperfective τ acc P w t ↔
-      □[Index.modal acc] (aspImp.denote τ M (ofEvents P)) ⟨w, t⟩ :=
-  Iff.rfl
-
-/-- The progressive holds at a time only if the null imperfect Asp* over the in-progress
-description holds there. -/
-theorem aspImp_vEvt_of_progressive (M : Model E W T X L)
-    (circ : E → (W → E → Prop) → Modality.Background W) (ni : E → Modality.Background W)
-    (hM : ∀ P, M.inProgress (ofEvents P) = ofEvents fun w e ↦ InProgress τ circ ni e P w)
-    (P : W → E → Prop) (w : W) (t : NonemptyInterval T) (h : progressive τ circ ni P w t) :
-    aspImp.denote τ M (vEvt.denote τ M (ofEvents P)) ⟨w, t⟩ := by
-  obtain ⟨e, rfl, he⟩ := progressive_iff.1 h
-  exact (aspImp_denote_iff τ M _ _).2
-    (unbounded_iff.2 ⟨e, le_rfl, by simpa [Head.denote, Head.sem, hM, ofEvents] using he⟩)
-
--- (60), (61): possibility at an earlier time entails an earlier time in an accessible world,
--- when the worlds accessible at the earlier time are accessible at the reference time
-theorem once_probably_le {R : NonemptyInterval T → SetRel W W}
-    {S : SetRel (NonemptyInterval T) (NonemptyInterval T)}
-    (h : ∀ ⦃t u⦄, t ~[S] u → R u ⊆ R t) (Q : Sit W T → Prop) :
-    ◇[Index.temporal S] (◇[Index.modal R] Q) ≤ ◇[Index.modal R] (◇[Index.temporal S] Q) := by
-  rw [← diamond_comp, ← diamond_comp]
-  exact diamond_le_diamond_iff.2 (Index.temporal_comp_modal_subset h) Q
+-- (60), (61): *once probably* entails *probably once* when the worlds likely at the reference time
+-- were likely at the earlier time
+theorem once_probably_le (τ : E → NonemptyInterval T) (M : Model E W T X L)
+    (h : ∀ ⦃t u⦄, t ~[M.once] u → M.likely t ⊆ M.likely u) (Q : Sit W T → Prop) :
+    (adverb .once).denote τ M ((adverb .probably).denote τ M Q) ≤
+      (adverb .probably).denote τ M ((adverb .once).denote τ M Q) := by
+  rintro ⟨w, t⟩ hq
+  obtain ⟨u, htu, hu⟩ := Index.diamond_temporal.1 hq
+  exact Index.box_modal.2 fun v hv ↦
+    Index.diamond_temporal.2 ⟨u, htu, Index.box_modal.1 hu v (h htu hv)⟩
 
 end Elaboration
 
