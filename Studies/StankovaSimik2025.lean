@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.Slavic.Czech.Particles
 public import Linglib.Languages.Slavic.Czech.PolarityItems
-public import Linglib.Semantics.Polarity.Operator.Basic
+public import Linglib.Semantics.Polarity.Operator.ClausePolarity
 public import Linglib.Data.Examples.StankovaSimik2025
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Statistics.StankovaSimik2025

@@ -14,8 +14,8 @@ public import Mathlib.Tactic.DeriveFintype
 A *licensing context* is a construction in which a grammar says that a polarity item occurs or
 fails to occur: under clausal negation, in the scope of *nobody* or *few*, in the antecedent of a
 conditional, in a polar question, in a plain positive assertion. The constructions are names. The
-operator that a construction places over the item and the function of Haspelmath's map that it
-realizes are given in `Semantics/Polarity/LicensingContext.lean`.
+operator that a construction places over the item is given in
+`Semantics/Polarity/LicensingContext.lean`.
 
 ## Implementation notes
 
