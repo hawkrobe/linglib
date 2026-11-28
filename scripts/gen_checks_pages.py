@@ -783,8 +783,8 @@ def declaration(site, page, x, count, panel):
 
 
 def load_topics():
-    """The topics of `wiki/`: each a title and its articles in order, an article a title, the
-    question that opens it, and the files or sections of files it draws on, a section written
+    """The topics of `wiki/`: each a title and its articles in order, an article a title
+    and the files or sections of files it draws on, a section written
     `Module#Heading`."""
     topics = []
     for path in sorted((ROOT / "wiki").glob("*.toml")):
@@ -908,8 +908,6 @@ def article_page(site, topic, n, sha):
              for module, lo, hi in spans]
     page.here = {d["name"] for _, decls, _, _ in shown for d in decls}
     body, panel, count = [], {}, [0]
-    if article.get("question"):
-        body.append(f'<div class="prose"><p><em>{page.inline(article["question"])}</em></p></div>')
     for module, decls, docs, lo in shown:
         if lo == 0 and len(shown) > 1:   # a whole file among others, under its own title
             body.append(f'<h2 class="sec">{page.inline(site.titles[module])}</h2>')
@@ -1053,8 +1051,7 @@ def topic_page(site, topic, sha):
     path = f"wiki/{topic['slug']}/"
     page = Page(site, path)
     articles = "\n".join(
-        f'<li><a href="{slug(c["title"])}/">{page.inline(c["title"])}</a>'
-        f'<span class="tally">{page.inline(c.get("question", ""))}</span></li>'
+        f'<li><a href="{slug(c["title"])}/">{page.inline(c["title"])}</a></li>'
         for n, c in enumerate(topic["article"]))
     body = [f'<ol class="articles">\n{articles}\n</ol>']
     docs = {d["name"]: d["doc"] for t in site.texts.values() for d in t["decls"]}
