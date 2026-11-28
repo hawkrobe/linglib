@@ -35,8 +35,8 @@ anti-additivity would be licensed. *Any* is acceptable in a constituent exactly 
 
 ## Implementation notes
 
-* Licensing of a single item is the existence of a domain in which it is acceptable, a
-  biconditional where the condition is stated in the source as a necessary one.
+* The licensing conditions are stated as the source states them, as necessary conditions: an
+  acceptable item or reading meets them, and separately each starred one fails them.
 * An item enters through the monotonicity it requires of a domain, as the source states its
   acceptability. A constant environment is downward entailing, so *any* is acceptable in it and
   *some* is not; none of the domains of the paper's sentences is constant.
@@ -929,29 +929,47 @@ def judgment? (e : Datum) : Option Judgment :=
   | some .some => Examples.reading e .narrowestScope
   | _ => some e.judgment
 
--- an item is judged acceptable exactly when it meets the licensing condition in its path
-theorem rows_licensing : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e, ∀ j ∈ judgment? e,
-    (j = .acceptable ↔ p) := by
+private theorem of_licensed {j : Judgment} {p : Prop} (hj : j.band ≠ .rejected) (hp : p) :
+    (j.band = .accepted → p) ∧ (j.band = .rejected → ¬p) :=
+  ⟨fun _ ↦ hp, fun h ↦ absurd h hj⟩
+
+private theorem of_not_licensed {j : Judgment} {p : Prop} (hj : j.band ≠ .accepted) (hp : ¬p) :
+    (j.band = .accepted → p) ∧ (j.band = .rejected → ¬p) :=
+  ⟨fun h ↦ absurd h hj, fun _ ↦ hp⟩
+
+private theorem rows_licensing : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e, ∀ j ∈ judgment? e,
+    (j.band = .accepted → p) ∧ (j.band = .rejected → ¬p) := by
   simp only [Examples.all, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
     forall_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     rintro p ⟨⟩ j ⟨⟩
-  exacts [iff_of_false (by decide) not_licenses_notImpossible,
-    iff_of_true rfl licenses_impossibleNot,
-    iff_of_true rfl licenses_ifImpossible,
-    iff_of_true rfl licenses_notImpossibleNot,
-    iff_of_false (by decide) not_licenses_clausemateNot,
-    iff_of_true rfl licenses_notClaim,
-    iff_of_true rfl licenses_impossibleBare,
-    iff_of_true rfl licenses_notSureNot,
-    iff_of_true rfl licenses_ifNot,
-    iff_of_true rfl licenses_impossibleNot_some,
-    iff_of_false (by decide) not_licenses_notImpossibleNot_some,
-    iff_of_true rfl licenses_notThatImpossibleNot,
-    iff_of_false (by decide) not_licenses_notAnd,
-    iff_of_true rfl licenses_notOr,
-    iff_of_true rfl licenses_notAnd,
-    iff_of_false (by decide) not_licenses_notOr]
+  exacts [of_not_licensed (by decide) not_licenses_notImpossible,
+    of_licensed (by decide) licenses_impossibleNot,
+    of_licensed (by decide) licenses_ifImpossible,
+    of_licensed (by decide) licenses_notImpossibleNot,
+    of_not_licensed (by decide) not_licenses_clausemateNot,
+    of_licensed (by decide) licenses_notClaim,
+    of_licensed (by decide) licenses_impossibleBare,
+    of_licensed (by decide) licenses_notSureNot,
+    of_licensed (by decide) licenses_ifNot,
+    of_licensed (by decide) licenses_impossibleNot_some,
+    of_not_licensed (by decide) not_licenses_notImpossibleNot_some,
+    of_licensed (by decide) licenses_notThatImpossibleNot,
+    of_not_licensed (by decide) not_licenses_notAnd,
+    of_licensed (by decide) licenses_notOr,
+    of_licensed (by decide) licenses_notAnd,
+    of_not_licensed (by decide) not_licenses_notOr]
+
+-- the licensing condition is necessary, (30) and (43): an item judged acceptable has a domain in
+-- which it is acceptable
+theorem licensed_of_accepted : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e, ∀ j ∈ judgment? e,
+    j.band = .accepted → p :=
+  fun e he p hp j hj ↦ (rows_licensing e he p hp j hj).1
+
+-- and it excludes each item the paper stars: none of its domains is one in which it is acceptable
+theorem not_licensed_of_rejected : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e, ∀ j ∈ judgment? e,
+    j.band = .rejected → ¬p :=
+  fun e he p hp j hj ↦ (rows_licensing e he p hp j hj).2
 
 theorem readCount_licensing : Datum.ReadCount licensing? Examples.all 16 := by
   decide +kernel
@@ -980,18 +998,28 @@ def lf? (e : Datum) (r : Examples.Reading) : Option (LF (Fin 2)) :=
       some (notSureSubjObj (objectClass o) (subjectClass s))
   | _, _, _, _, _ => none
 
--- a reading is judged acceptable exactly when its logical form is licensed
-theorem rows_entanglement : ∀ e ∈ Examples.all, ∀ r, ∀ j ∈ Examples.reading e r,
-    ∀ L ∈ lf? e r, (j = .acceptable ↔ L.Licensed) := by
+private theorem rows_entanglement : ∀ e ∈ Examples.all, ∀ r, ∀ j ∈ Examples.reading e r,
+    ∀ L ∈ lf? e r, (j.band = .accepted → L.Licensed) ∧ (j.band = .rejected → ¬L.Licensed) := by
   simp only [Examples.all, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
     forall_eq]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     rintro (_ | _ | _ | _ | _) j ⟨⟩ L ⟨⟩
-  exacts [iff_of_false (by decide) not_licensed_impossibleSomeoneAnything,
-    iff_of_false (by decide) not_licensed_impossibleNotSomeoneAnything,
-    iff_of_true rfl licensed_impossibleSomeoneNotAnything,
-    iff_of_true rfl licensed_impossibleAnyoneSomething,
-    iff_of_false (by decide) not_licensed_notSureSomeoneAnything]
+  exacts [of_not_licensed (by decide) not_licensed_impossibleSomeoneAnything,
+    of_not_licensed (by decide) not_licensed_impossibleNotSomeoneAnything,
+    of_licensed (by decide) licensed_impossibleSomeoneNotAnything,
+    of_licensed (by decide) licensed_impossibleAnyoneSomething,
+    of_not_licensed (by decide) not_licensed_notSureSomeoneAnything]
+
+-- the final condition is necessary, (118): a reading judged acceptable has every item marked as
+-- licensed in one of its domains
+theorem licensed_of_accepted_reading : ∀ e ∈ Examples.all, ∀ r, ∀ j ∈ Examples.reading e r,
+    ∀ L ∈ lf? e r, j.band = .accepted → L.Licensed :=
+  fun e he r j hj L hL ↦ (rows_entanglement e he r j hj L hL).1
+
+-- and it excludes each reading the paper stars
+theorem not_licensed_of_rejected_reading : ∀ e ∈ Examples.all, ∀ r, ∀ j ∈ Examples.reading e r,
+    ∀ L ∈ lf? e r, j.band = .rejected → ¬L.Licensed :=
+  fun e he r j hj L hL ↦ (rows_entanglement e he r j hj L hL).2
 
 -- the readings that the rows judge and that have a logical form
 theorem readCount_entanglement :
