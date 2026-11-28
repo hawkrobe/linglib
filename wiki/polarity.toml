@@ -5,7 +5,8 @@
 # about it.
 
 title = "Polarity sensitivity"
-about = "Words such as *any* and *ever* occur only in negative contexts. What makes a context negative, and how negative must it be?"
+# The file whose opening sentence says what the topic is.
+lead = "Linglib.Semantics.Polarity.Item"
 
 [[article]]
 title = "Polarity items and their contexts"

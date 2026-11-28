@@ -521,6 +521,7 @@ def seed_modules(prefixes):
             topic = tomllib.load(f)
             for article in topic.get("article", []):
                 out |= {ref.partition("#")[0] for ref in article.get("sections", [])}
+            out.add(topic["lead"])
             for category in topic.get("category", []):
                 out |= set(category["files"])
     return sorted(out)

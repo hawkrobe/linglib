@@ -1005,6 +1005,17 @@ def first_sentence(doc):
     return re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
 
 
+def lead(site, topic):
+    """The sentence that opens a topic: the first of the file its `lead` names, so that what a
+    topic is said to be about is what the library says."""
+    module = topic["lead"]
+    if module not in site.texts:
+        sys.exit(f"wiki: {module}, the lead of {topic['slug']}, has no text")
+    doc = min(site.texts[module]["docs"], key=lambda d: d["line"])["doc"]
+    paragraphs = [p for p in re.split(r"\n\s*\n", doc.strip()) if not p.lstrip().startswith("#")]
+    return first_sentence(paragraphs[0]) if paragraphs else ""
+
+
 def index_page(site, sha, topics=()):
     """The front page: the topics, then the papers, then one link to the list of files."""
     page = Page(site, "wiki/")
@@ -1012,7 +1023,7 @@ def index_page(site, sha, topics=()):
     if topics:
         rows = "\n".join(
             f'<li><a href="{esc(topic["slug"], quote=True)}/"><strong>{esc(topic["title"])}'
-            f'</strong></a><span class="about">{page.inline(topic.get("about", ""))}</span>'
+            f'</strong></a><span class="about">{page.inline(lead(site, topic), links=False)}</span>'
             f'<span class="tally">{len(topic["article"])} articles</span></li>' for topic in topics)
         body.append(f'<h2>Topics</h2>\n<ul class="topics">\n{rows}\n</ul>')
     rows = []
@@ -1054,7 +1065,7 @@ def topic_page(site, topic, sha):
             f'</a></li>' for name in entries(site, category))
         body.append(f'<h2>{esc(category["title"])}</h2>\n<ul class="entries">\n{rows}\n</ul>')
     return simple_page(site, path, topic["title"], f'<a href="{page.href("wiki/")}">Wiki</a>',
-                       page.inline(topic.get("about", "")), body, sha)
+                       page.inline(lead(site, topic), links=False), body, sha)
 
 
 def files_page(site, sha):
