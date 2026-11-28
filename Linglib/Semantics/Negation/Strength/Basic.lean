@@ -23,34 +23,10 @@ Examples [gajewski-2011]: (14a); (14b); (15a); (15b)
 differ in how negative they are. Take a context to be a function `f` from predicates to truth
 values. There are three conditions on it, each stronger than the one before.
 
-A context is *monotone decreasing* if it reverses entailment.
-
-```
-f is monotone decreasing iff  for all A ⊆ B:  f(B) ⇒ f(A)
-```
-
-Inferences [gajewski-2011]: (5); (6)
-
-A context is *anti-additive* if a disjunction in its scope is a conjunction over it. Every
-anti-additive context is monotone decreasing.
-
-```
-f is anti-additive iff  for all A, B:  f(A ∪ B) ⇔ f(A) ∧ f(B)
-```
-
-Inferences [gajewski-2011]: (12); (13)
-
-A context is *antimorphic* if it is anti-additive and commutes with complement, as clausal
-negation does.
-
-```
-f is antimorphic iff  f is anti-additive, and for all A:  f(Aᶜ) ⇔ ¬f(A)
-```
-
 The three classes are nested, so the strengths form a chain, in which a greater strength is a
 smaller class of functions. This is Zwarts's hierarchy, and van der Wouden calls the three
-minimal, regular and classical negation. In the definitions below `f` is a map between Boolean
-algebras, with `≤` for `⊆` and `⊔` for `∪`.
+minimal, regular and classical negation. Below, `f` is a map between Boolean algebras, so that
+entailment is `≤` and disjunction is `⊔`.
 
 ## Main definitions
 
@@ -133,20 +109,30 @@ section HasStrength
 
 variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β] {s t : Strength} {f : α → β}
 
-/-- A map has a strength of negation: it is monotone decreasing, anti-additive, or antimorphic
-([zwarts-1998]'s (91), (107) and (114)). -/
+/-- A map has a strength of negation. The three cases are [zwarts-1998]'s (91), (107) and
+(114), and each is stated on its own below. -/
 def HasStrength (f : α → β) : Strength → Prop
   | monotoneDecreasing => Antitone f
   | antiAdditive => ∀ x y, f (x ⊔ y) = f x ⊓ f y
   | antimorphic => (∀ x y, f (x ⊔ y) = f x ⊓ f y) ∧ ∀ x, f xᶜ = (f x)ᶜ
 
+/-- A map is *monotone decreasing* exactly when it reverses entailment: `x ≤ y` gives
+`f y ≤ f x`. -/
 @[simp] theorem hasStrength_monotoneDecreasing : HasStrength f monotoneDecreasing ↔ Antitone f :=
   Iff.rfl
 
+/-! Inferences [gajewski-2011]: (5); (6) -/
+
+/-- A map is *anti-additive* exactly when a disjunction in its scope is a conjunction over it:
+`f (x ⊔ y) = f x ⊓ f y`. -/
 @[simp] theorem hasStrength_antiAdditive :
     HasStrength f antiAdditive ↔ ∀ x y, f (x ⊔ y) = f x ⊓ f y :=
   Iff.rfl
 
+/-! Inferences [gajewski-2011]: (12); (13) -/
+
+/-- A map is *antimorphic* exactly when it is anti-additive and commutes with complement, as
+clausal negation does. -/
 @[simp] theorem hasStrength_antimorphic :
     HasStrength f antimorphic ↔ (∀ x y, f (x ⊔ y) = f x ⊓ f y) ∧ ∀ x, f xᶜ = (f x)ᶜ :=
   Iff.rfl

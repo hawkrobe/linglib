@@ -28,12 +28,17 @@ A wiki page is at its file's path, as in the API docs: `/wiki/Semantics/Dynamic/
 with a record in `checks/`, at the path of the study that formalizes it
 (`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the
 items of those sources rest on and each file those lead to in turn, so that no page links to a
-file without one. The menu's Browse item opens `/wiki/`, a table of contents: the files
-that have a page under the directory each is in, in an order to read them in, and then the papers.
-A directory is given a page for each of its files, whether or not a record reaches them, by naming
-it after `--texts` in the docs workflow's `checks.py status` step. A file's page is its
-docstrings, so they are written to be read in order as a textbook is: a declaration with no
-docstring is not in the text. The pages carry `noindex`.
+file without one. The menu's Browse item opens `/wiki/`, which lists the topics and
+the papers and links the list of files at `/wiki/files/`. A topic is a file of `wiki/`: its
+articles in an order to read them in, each drawing on files or on sections of files, and its
+categories, each a list of declarations of one type with a page of everything stated about each.
+The generator refuses an order in which an article states something in terms of a later one. A
+directory outside any topic gets pages by naming it after `--texts` in the docs workflow's
+`checks.py status` step. Everything a page shows comes from the Lean and the data: prose is
+docstrings, read in order, so a declaration with no docstring is not in an article; a docstring
+line `Examples [key]: (14a); (15b)` or `Inferences [key]: (5); (6)` sets those rows of the
+work's data, numbered with the definitions and theorems. Only the order and the one-line framing
+of a topic are written by hand. The pages carry `noindex`.
 
 Each page is read as a text, and departs from the rules above to that end:
 

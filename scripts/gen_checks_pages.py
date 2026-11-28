@@ -584,7 +584,7 @@ def head(i):
 # judgments of it, as in `Examples [gajewski-2011]: (14a); (15b)` and
 # `Inferences [gajewski-2011]: (5); (6)`: the text sets each as the source prints it, from the
 # data.
-DRAWN = re.compile(r"(?m)^(Examples|Inferences) \[(" + CITE + r")\]:[ \t]+(\S.*)$")
+DRAWN = re.compile(r"(?m)^[ \t]*(Examples|Inferences) \[(" + CITE + r")\]:[ \t]+(\S.*)$")
 # How an inference judgment is set between its premises and its hypothesis.
 ARROW = {"entailment": "\u21d2", "neutral": "\u21cf", "nonEntailment": "\u21cf",
          "contradiction": "\u21d2 not:"}
@@ -782,19 +782,19 @@ def declaration(site, page, x, count, panel):
     return f'<article class="item" id="{esc(name, quote=True)}" tabindex="0">{doc}</article>'
 
 
-def load_books():
-    """The books of `wiki/`: each a title and its chapters in order, a chapter a title, the
+def load_topics():
+    """The topics of `wiki/`: each a title and its articles in order, an article a title, the
     question that opens it, and the files or sections of files it draws on, a section written
     `Module#Heading`."""
-    books = []
+    topics = []
     for path in sorted((ROOT / "wiki").glob("*.toml")):
         with open(path, "rb") as f:
-            books.append(dict(tomllib.load(f), slug=path.stem))
-    return books
+            topics.append(dict(tomllib.load(f), slug=path.stem))
+    return topics
 
 
 def section(site, ref):
-    """The module of a chapter's section and the lines it spans: the whole file, or from the
+    """The module of an article's section and the lines it spans: the whole file, or from the
     heading it names to the next heading of that level or above."""
     module, _, heading = ref.partition("#")
     if module not in site.shown:
@@ -815,42 +815,51 @@ def section(site, ref):
     return module, start, float("inf")
 
 
-def check_books(site, books):
-    """A chapter states nothing in terms of a later one: no statement of a declaration it
-    draws on mentions a declaration of a chapter after it."""
-    for book in books:
+def check_topics(site, topics):
+    """An article states nothing in terms of a later one: no statement of a declaration it
+    draws on mentions a declaration of an article after it."""
+    for topic in topics:
         at = {}
-        for n, chapter in enumerate(book["chapter"]):
-            for ref in chapter["sections"]:
+        for n, article in enumerate(topic["article"]):
+            for ref in article["sections"]:
                 module, lo, hi = section(site, ref)
                 for d in site.texts[module]["decls"]:
                     if lo <= d["line"] < hi:
                         at.setdefault(d["name"], n)
-        ahead = sorted({f"chapter {n + 1} uses {u}, of chapter {at[u] + 1}, in {d}"
+        titles = [a["title"] for a in topic["article"]]
+        ahead = sorted({f"{titles[n]!r} uses {u}, of the later {titles[at[u]]!r}, in {d}"
                         for d, n in at.items() if d in site.nodes
                         for u in site.nodes[d]["uses"] if at.get(u, -1) > n})
         if ahead:
-            sys.exit(f"wiki/{book['slug']}.toml is out of order:\n" + "\n".join(ahead))
+            sys.exit(f"wiki/{topic['slug']}.toml is out of order:\n" + "\n".join(ahead))
 
 
-def entries(site, catalogue):
-    """The declarations a catalogue lists: those of its files that are of its type."""
-    of = " : " + catalogue["of"].split(".")[-1]
-    return [d["name"] for module in catalogue["files"]
+def slug(title):
+    """A title as a path segment."""
+    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+
+
+def article_path(topic, n):
+    return f"wiki/{topic['slug']}/{slug(topic['article'][n]['title'])}/"
+
+
+def entries(site, category):
+    """The declarations a category lists: those of its files that are of its type."""
+    of = " : " + category["of"].split(".")[-1]
+    return [d["name"] for module in category["files"]
             for d in sorted(site.texts[module]["decls"], key=lambda d: d["line"])
             if d["name"] in site.nodes and site.nodes[d["name"]]["display"].endswith(of)]
 
 
-def entry_path(book, k, name):
-    kind = re.sub(r"[^a-z0-9]+", "-", book["catalogue"][k]["title"].lower()).strip("-")
-    return f"wiki/{book['slug']}/{kind}/{name.split('.')[-1]}/"
+def entry_path(topic, k, name):
+    return f"wiki/{topic['slug']}/{slug(topic['category'][k]['title'])}/{name.split('.')[-1]}/"
 
 
-def entry_page(site, book, k, catalogue, name, sha):
+def entry_page(site, topic, k, category, name, sha):
     """Everything stated about a declaration: its definition, then each declaration whose
     statement mentions it, under the file that states it. One with no docstring is set by its
     name, since here the statements are the text."""
-    page = Page(site, entry_path(book, k, name))
+    page = Page(site, entry_path(topic, k, name))
     short = name.split(".")[-1]
     about = {}
     for other, node in site.nodes.items():
@@ -876,30 +885,31 @@ def entry_page(site, book, k, catalogue, name, sha):
                     f'<article class="item" id="{esc(other, quote=True)}" tabindex="0"><p>'
                     f'<span class="head">{kw} <span class="no">{count}.</span></span> '
                     f'<code>{esc(other.split(".")[-1])}</code></p></article>')
-    names = entries(site, catalogue)
+    names = entries(site, category)
     at = names.index(name)
-    links = [f'<a href="{page.href(entry_path(book, k, names[j]))}">{word}: '
+    links = [f'<a href="{page.href(entry_path(topic, k, names[j]))}">{word}: '
              f'<code>{esc(names[j].split(".")[-1])}</code></a>'
              for j, word in ((at - 1, "Previous"), (at + 1, "Next")) if 0 <= j < len(names)]
     site.titles[page.path] = short
-    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / {esc(book["title"])} / '
-              f'{esc(catalogue["title"])}')
+    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / '
+              f'<a href="{page.href("wiki/" + topic["slug"] + "/")}">{esc(topic["title"])}</a> / '
+              f'{esc(category["title"])}')
     return page.path, page.render(
-        short, crumbs, f"<code>{esc(short)}</code>", esc(catalogue["title"]), body, links,
+        short, crumbs, f"<code>{esc(short)}</code>", esc(category["title"]), body, links,
         page.chart(page.path, short, sorted(page.here)), panel, sha)
 
 
-def chapter_page(site, book, n, sha):
-    chapter, chapters = book["chapter"][n], book["chapter"]
-    page = Page(site, f"wiki/{book['slug']}/{n + 1}/")
-    spans = [section(site, ref) for ref in chapter["sections"]]
+def article_page(site, topic, n, sha):
+    article, articles = topic["article"][n], topic["article"]
+    page = Page(site, article_path(topic, n))
+    spans = [section(site, ref) for ref in article["sections"]]
     shown = [(module, [d for d in site.shown[module] if lo <= d["line"] < hi],
               [d for d in site.texts[module]["docs"] if lo <= d["line"] < hi], lo)
              for module, lo, hi in spans]
     page.here = {d["name"] for _, decls, _, _ in shown for d in decls}
     body, panel, count = [], {}, [0]
-    if chapter.get("question"):
-        body.append(f'<div class="prose"><p><em>{page.inline(chapter["question"])}</em></p></div>')
+    if article.get("question"):
+        body.append(f'<div class="prose"><p><em>{page.inline(article["question"])}</em></p></div>')
     for module, decls, docs, lo in shown:
         if lo == 0 and len(shown) > 1:   # a whole file among others, under its own title
             body.append(f'<h2 class="sec">{page.inline(site.titles[module])}</h2>')
@@ -911,16 +921,19 @@ def chapter_page(site, book, n, sha):
             else:
                 count[0] += 1
                 body.append(declaration(site, page, x, count[0], panel))
-    title = f'{n + 1}. {chapter["title"]}'
+    title = article["title"]
     site.titles[page.path] = title   # the chart names the page it is drawn for
-    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / ' + esc(book["title"]))
-    links = [f'<a href="{page.href(f"wiki/{book["slug"]}/{k + 1}/")}">{word}: '
-             f'{page.inline(chapters[k]["title"])}</a>'
-             for k, word in ((n - 1, "Previous"), (n + 1, "Next")) if 0 <= k < len(chapters)]
+    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / '
+              f'<a href="{page.href("wiki/" + topic["slug"] + "/")}">{esc(topic["title"])}</a>')
+    links = [f'<a href="{page.href(article_path(topic, k))}">{word}: '
+             f'{page.inline(articles[k]["title"])}</a>'
+             for k, word in ((n - 1, "Previous"), (n + 1, "Next")) if 0 <= k < len(articles)]
     files = ", ".join(f'<a href="{page.href(site.text_path(m))}">{page.inline(site.titles[m])}</a>'
                       for m in dict.fromkeys(m for m, _, _, _ in shown))
     return page.path, page.render(
-        title, crumbs, page.inline(title), f"From {files}", body, links,
+        title, crumbs, page.inline(title),
+        f"Article {n + 1} of {len(articles)} on {esc(topic['title'].lower())} · from {files}",
+        body, links,
         page.chart(page.path, title, sorted(page.here)), panel, sha)
 
 
@@ -973,40 +986,35 @@ def module_page(site, module, sha):
         panel, sha, routes)
 
 
-def index_page(site, sha, books=()):
-    # The files, under the directory each is in, in an order to read them in: a file after the
-    # files of its directory that its statements use.
-    areas = {}
-    for module in site.shown:
-        parts = module.split(".")
-        parts = parts[1:] if parts[0] == "Linglib" else parts
-        areas.setdefault(" / ".join(parts[:-1]), []).append(module)
-    contents = []
-    for area, modules in sorted(areas.items()):
-        inside = set(modules)
-        modules.sort(key=lambda m: (len(site.reach(m) & inside), m))
-        links = "\n".join(
-            f'<li><a href="{esc(site.text_path(m).removeprefix("wiki/"), quote=True)}">'
-            f'{Page(site, "wiki/").inline(site.titles[m])}</a></li>' for m in modules)
-        contents.append(f'<h2>{esc(area)}</h2>\n<ul class="contents">\n{links}\n</ul>')
-    # The books go first, a chapter under the question that opens it.
-    front = []
-    for book in books:
-        chapters = "\n".join(
-            f'<li><a href="{esc(book["slug"], quote=True)}/{n + 1}/">'
-            f'{Page(site, "wiki/").inline(c["title"])}</a>'
-            f'<span class="tally">{Page(site, "wiki/").inline(c.get("question", ""))}</span></li>'
-            for n, c in enumerate(book["chapter"]))
-        front.append(f'<h2>{esc(book["title"])}</h2>\n<ol class="chapters">\n{chapters}\n</ol>')
-    for book in books:
-        for k, catalogue in enumerate(book.get("catalogue", [])):
-            links = " · ".join(
-                f'<a href="{esc(entry_path(book, k, name).removeprefix("wiki/"), quote=True)}">'
-                f'<code>{esc(name.split(".")[-1])}</code></a>' for name in entries(site, catalogue))
-            front.append(f'<h3>{esc(catalogue["title"])}</h3>\n<p class="lede">{links}</p>')
-    if front:
-        contents = front + ["<h2>Files</h2>"] + [c.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
-                                                  for c in contents]
+def simple_page(site, path, title, crumbs, lede, body, sha):
+    """A page of lists: the wiki's front page, a topic's contents, the list of files."""
+    page = site_shell.render((PAGE / "index.html").read_text(encoding="utf-8"),
+                             "../" * path.count("/"), None, sha)
+    fill = {"<!--TITLE-->": esc(title), "<!--H1-->": esc(title), "<!--CRUMBS-->": crumbs,
+            "<!--LEDE-->": lede, "<!--BODY-->": "\n".join(body)}
+    for mark, value in fill.items():
+        assert page.count(mark) == 1, f"the index needs exactly one {mark}"
+        page = page.replace(mark, value)
+    return path, page
+
+
+def first_sentence(doc):
+    """The first sentence of a docstring, without a citation in parentheses."""
+    text = " ".join((doc or "").split())
+    text = re.sub(r"\s*\(\[" + CITE + r"\][^)]*\)", "", text)
+    return re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+
+
+def index_page(site, sha, topics=()):
+    """The front page: the topics, then the papers, then one link to the list of files."""
+    page = Page(site, "wiki/")
+    body = []
+    if topics:
+        rows = "\n".join(
+            f'<li><a href="{esc(topic["slug"], quote=True)}/"><strong>{esc(topic["title"])}'
+            f'</strong></a><span class="about">{page.inline(topic.get("about", ""))}</span>'
+            f'<span class="tally">{len(topic["article"])} articles</span></li>' for topic in topics)
+        body.append(f'<h2>Topics</h2>\n<ul class="topics">\n{rows}\n</ul>')
     rows = []
     for key, its in sorted(site.sources.items(), key=lambda kv: gb.surname(
             site.bib[kv[0]][1].get("author") or site.bib[kv[0]][1].get("editor") or kv[0])):
@@ -1020,12 +1028,53 @@ def index_page(site, sha, books=()):
                     f'<strong>{esc(site.label(key))}</strong> '
                     f'{gb.tex_html(f.get("title", ""))}</a>'
                     f'<span class="tally">{tally}</span></li>')
-    template = (PAGE / "index.html").read_text(encoding="utf-8")
-    page = site_shell.render(template, "../", None, sha)
-    for mark in ("<!--CONTENTS-->", "<!--SOURCES-->"):
-        assert page.count(mark) == 1, f"the index needs exactly one {mark}"
-    return (page.replace("<!--CONTENTS-->", "\n".join(contents))
-            .replace("<!--SOURCES-->", "\n".join(rows)))
+    if rows:
+        body.append('<h2>Papers</h2>\n<ul class="sources">\n' + "\n".join(rows) + "\n</ul>")
+    body.append(f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by '
+                'directory.</p>')
+    return simple_page(site, "wiki/", "Wiki", "",
+                       "The library as a text, with the Lean beside it.", body, sha)[1]
+
+
+def topic_page(site, topic, sha):
+    """A topic's contents: its articles under the questions that open them, then its categories,
+    an entry under the sentence that defines it."""
+    path = f"wiki/{topic['slug']}/"
+    page = Page(site, path)
+    articles = "\n".join(
+        f'<li><a href="{slug(c["title"])}/">{page.inline(c["title"])}</a>'
+        f'<span class="tally">{page.inline(c.get("question", ""))}</span></li>'
+        for n, c in enumerate(topic["article"]))
+    body = [f'<ol class="articles">\n{articles}\n</ol>']
+    docs = {d["name"]: d["doc"] for t in site.texts.values() for d in t["decls"]}
+    for k, category in enumerate(topic.get("category", [])):
+        rows = "\n".join(
+            f'<li><a href="{esc(entry_path(topic, k, name).removeprefix(path), quote=True)}">'
+            f'{page.inline(first_sentence(docs.get(name)) or name.split(".")[-1], links=False)}'
+            f'</a></li>' for name in entries(site, category))
+        body.append(f'<h2>{esc(category["title"])}</h2>\n<ul class="entries">\n{rows}\n</ul>')
+    return simple_page(site, path, topic["title"], f'<a href="{page.href("wiki/")}">Wiki</a>',
+                       page.inline(topic.get("about", "")), body, sha)
+
+
+def files_page(site, sha):
+    """Every file with a page, under the directory it is in, in an order to read them in: a
+    file after the files of its directory that its statements use."""
+    page = Page(site, "wiki/files/")
+    areas = {}
+    for module in site.shown:
+        parts = module.split(".")
+        parts = parts[1:] if parts[0] == "Linglib" else parts
+        areas.setdefault(" / ".join(parts[:-1]), []).append(module)
+    body = []
+    for area, modules in sorted(areas.items()):
+        inside = set(modules)
+        modules.sort(key=lambda m: (len(site.reach(m) & inside), m))
+        links = "\n".join(f'<li><a href="{page.href(site.text_path(m))}">'
+                          f'{page.inline(site.titles[m])}</a></li>' for m in modules)
+        body.append(f'<h2>{esc(area)}</h2>\n<ul class="contents">\n{links}\n</ul>')
+    return simple_page(site, "wiki/files/", "Files", f'<a href="{page.href("wiki/")}">Wiki</a>',
+                       "Each file as a text: its docstrings in order.", body, sha)
 
 
 def item_lines(key):
@@ -1053,14 +1102,15 @@ def main():
     if missing:
         sys.exit("not in references.bib: " + ", ".join(missing))
 
-    books = load_books()
-    check_books(site, books)
-    pages = {"wiki/": index_page(site, sha, books)}
-    pages.update(chapter_page(site, book, n, sha)
-                 for book in books for n in range(len(book["chapter"])))
-    pages.update(entry_page(site, book, k, catalogue, name, sha)
-                 for book in books for k, catalogue in enumerate(book.get("catalogue", []))
-                 for name in entries(site, catalogue))
+    topics = load_topics()
+    check_topics(site, topics)
+    pages = {"wiki/": index_page(site, sha, topics)}
+    pages.update([files_page(site, sha)] + [topic_page(site, topic, sha) for topic in topics])
+    pages.update(article_page(site, topic, n, sha)
+                 for topic in topics for n in range(len(topic["article"])))
+    pages.update(entry_page(site, topic, k, category, name, sha)
+                 for topic in topics for k, category in enumerate(topic.get("category", []))
+                 for name in entries(site, category))
     pages.update(source_page(site, key, sha, item_lines(key)) for key in site.sources)
     pages.update(module_page(site, module, sha) for module in site.shown)
     for path, page in pages.items():
