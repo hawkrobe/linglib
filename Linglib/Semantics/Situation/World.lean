@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Modal.Basic
 public import Linglib.Semantics.Situation.Basic
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.Closure
@@ -27,16 +26,9 @@ situations whose world is in `q`, and the proposition that the world of a situat
 true in the worlds of `q` and no others. So a persistent proposition implies `q` exactly when it
 is included in the proposition that the world is in `q`.
 
-Where a situation may be part of several worlds, as a state is in truthmaker semantics, or where
-the worlds are given from outside the order by the situation each one is, a proposition is true
-at a world when some situation in which it is true is part of the world. For a persistent
-proposition this is truth in the situation that the world is.
-
 ## Main definitions
 
 * `Situation.IsWorldMap`: a closure operator whose closed situations are the worlds.
-* `Situation.partOf`: the relation of a situation to the worlds it is part of, for worlds given by
-  the situations they are.
 
 ## Main results
 
@@ -46,10 +38,6 @@ proposition this is truth in the situation that the world is.
   `Situation.IsWorldMap.preimage_inter_worlds`: restriction of a persistent proposition to the
   worlds is left adjoint to pullback along the world map, and restricting a pullback returns the
   set of worlds.
-* `Situation.diamond_inv_partOf_iff_mem`: a persistent proposition is true at a world exactly
-  when it is true in the situation the world is.
-* `Situation.mem_worlds_possible_iff`: the worlds of the possible states of a state space are the
-  maximal possible states.
 
 ## Implementation notes
 
@@ -60,15 +48,13 @@ has at most one. That every situation is part of some world is `IsCofinal (world
 
 * [kratzer-1989]
 * [kratzer-2012]
-* [fine-2017a]
 -/
 
 @[expose] public section
 
 namespace Situation
 
-open Set ModalLogic
-open scoped SetRel
+open Set
 
 variable {S : Type*} [PartialOrder S] {p q : Set S} {s t w : S}
 
@@ -154,38 +140,5 @@ theorem exists_isWorldMap_iff :
   · exact (huniq s (f t) ⟨(hf t).1, hst.trans (hf t).2⟩).ge
   · exact (ClosureOperator.IsClosed.closure_eq hs : f s = s) ▸ (hf s).1
   · exact (ClosureOperator.isClosed_iff _).2 (hfw s hs)
-
-/-! ### Worlds given by the situations they are -/
-
-section PartOf
-
-variable {W : Type*} {state : W → S}
-
-/-- The relation of a situation to the worlds it is part of, where `state w` is the situation
-that the world `w` is. -/
-def partOf (state : W → S) : SetRel S W := {x | x.1 ≤ state x.2}
-
-@[simp] theorem mem_partOf {v : W} : s ~[partOf state] v ↔ s ≤ state v := Iff.rfl
-
-/-- A proposition is true at a world when some situation in which it is true is part of the world:
-the situation that the world is belongs to the persistent closure of the proposition. -/
-theorem diamond_inv_partOf_iff {v : W} :
-    ◇[(partOf state).inv] (· ∈ p) v ↔ state v ∈ upperClosure p :=
-  ⟨fun ⟨s, h, hp⟩ ↦ ⟨s, hp, h⟩, fun ⟨s, hp, h⟩ ↦ ⟨s, h, hp⟩⟩
-
-/-- A persistent proposition is true at a world exactly when it is true in the situation the world
-is. -/
-theorem diamond_inv_partOf_iff_mem (hp : IsUpperSet p) {v : W} :
-    ◇[(partOf state).inv] (· ∈ p) v ↔ state v ∈ p :=
-  diamond_inv_partOf_iff.trans ⟨fun ⟨_, hs, h⟩ ↦ hp h hs, fun h ↦ ⟨_, h, le_rfl⟩⟩
-
-end PartOf
-
-/-! ### Possible states -/
-
-/-- The worlds of the possible states of a state space are the maximal possible states. -/
-theorem mem_worlds_possible_iff (P : LowerSet S) (x : P) :
-    x ∈ worlds P ↔ Maximal (· ∈ P) (x : S) :=
-  ⟨fun h ↦ ⟨x.2, fun y hy hxy ↦ h (b := ⟨y, hy⟩) hxy⟩, fun h y hxy ↦ h.2 y.2 hxy⟩
 
 end Situation
