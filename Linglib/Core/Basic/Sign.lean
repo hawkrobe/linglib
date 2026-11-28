@@ -22,6 +22,8 @@ when the point lies strictly between the two elements, or all three coincide. A 
 * `sign_sub_eq_neg_sign_sub_iff`: `a - c` and `b - c` have opposite signs when `c` lies strictly
   between `a` and `b`, or `a = b = c`.
 * `posSupport_union_negSupport`: together the two supports are `Function.support v`.
+* `le_iff_posSupport_subset_and_negSupport_subset`: sign vectors are ordered pointwise exactly
+  when the positive support grows and the negative support shrinks.
 -/
 
 @[expose] public section
@@ -43,11 +45,14 @@ theorem sign_sub_eq_neg_sign_sub_iff [AddCommGroup α] [LinearOrder α] [IsOrder
   simp only [Set.uIoo, Set.mem_Ioo, inf_lt_iff, lt_sup_iff, sub_neg, sub_pos, sub_eq_zero]
   grind
 
+theorem SignType.le_iff {a b : SignType} : a ≤ b ↔ (a = 1 → b = 1) ∧ (b = -1 → a = -1) := by
+  decide +revert
+
 /-! ### Supports of a sign vector -/
 
 section Support
 
-variable {v : α → SignType} {a : α}
+variable {v w : α → SignType} {a : α}
 
 /-- The positive support of a sign vector is where it is `1`. -/
 def posSupport (v : α → SignType) : Set α := {a | v a = 1}
@@ -89,5 +94,28 @@ theorem negSupport_subset_support (v : α → SignType) : negSupport v ⊆ Funct
 theorem support_inter_compl_posSupport (v : α → SignType) :
     Function.support v ∩ (posSupport v)ᶜ = negSupport v := by
   ext a; cases h : v a <;> simp [h]
+
+/-! ### The pointwise order -/
+
+/-- One sign vector lies below another when the second is positive wherever the first is and the
+first is negative wherever the second is. -/
+theorem le_iff_posSupport_subset_and_negSupport_subset :
+    v ≤ w ↔ posSupport v ⊆ posSupport w ∧ negSupport w ⊆ negSupport v := by
+  simp only [Pi.le_def, SignType.le_iff, forall_and]; rfl
+
+theorem posSupport_mono : Monotone (posSupport : (α → SignType) → Set α) :=
+  fun _ _ h ↦ (le_iff_posSupport_subset_and_negSupport_subset.1 h).1
+
+theorem negSupport_anti : Antitone (negSupport : (α → SignType) → Set α) :=
+  fun _ _ h ↦ (le_iff_posSupport_subset_and_negSupport_subset.1 h).2
+
+/-- A sign vector lies below the negation of another when the positive support of each lies in
+the negative support of the other. -/
+theorem le_neg_iff_posSupport_subset_negSupport :
+    v ≤ -w ↔ posSupport v ⊆ negSupport w ∧ posSupport w ⊆ negSupport v := by
+  rw [le_iff_posSupport_subset_and_negSupport_subset, posSupport_neg, negSupport_neg]
+
+theorem nonneg_iff_negSupport_eq_empty : 0 ≤ v ↔ negSupport v = ∅ := by
+  simp [Pi.le_def, SignType.nonneg_iff_ne_neg_one, Set.eq_empty_iff_forall_notMem]
 
 end Support

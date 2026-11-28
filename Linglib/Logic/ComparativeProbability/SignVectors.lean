@@ -4,23 +4,30 @@ public import Linglib.Logic.ComparativeProbability.Scott
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.Linarith
 
-/-! # Anti-dominating pairs among balanced comparisons on at most four atoms
+/-! # Balanced families of comparisons on at most four atoms
 
-A comparison is a sign vector `v : W → SignType`, with positive side `posSupport v` and negative
-side `negSupport v`. Two comparisons are *mergeable* when no atom carries the same nonzero sign in
-both, and *anti-dominating* when the positive side of each lies in the negative side of the other.
-On at most four atoms, every nonempty multiset of pairwise non-mergeable comparisons with nonempty
-positive sides that sums to zero contains an anti-dominating pair; this is the combinatorial core
-of cancellation on at most four atoms.
+A comparison of two disjoint events is a sign vector `v : W → SignType`, positive on the event
+held at least as likely and negative on the other. Sign vectors carry the pointwise order: when
+`v ≤ w`, the comparison `w` follows from `v` by monotonicity, and `v ≤ -w` says that the positive
+side of each of `v` and `w` lies in the negative side of the other. Two comparisons are
+*mergeable* when no atom carries the same nonzero sign in both, so that their sum as integer
+vectors is again a comparison. This is the condition under which Kraft, Pratt and Seidenberg
+combine two comparisons into one, with their common part cancelled.
 
-## Main declarations
+We prove that on at most four atoms, a nonempty multiset of comparisons that sums to zero, in
+which no two members are mergeable and no member is `≤ 0`, has two members `v ≤ -w`. This is the
+combinatorial step in the proof that cancellation holds on at most four atoms.
 
-* `ComparativeProbability.Mergeable`, `ComparativeProbability.AntiDominating`: the two relations
-  between comparisons.
+## Main definitions
+
+* `ComparativeProbability.Mergeable`: no atom carries the same nonzero sign in both comparisons.
+
+## Main results
+
 * `ComparativeProbability.mergeable_iff`: mergeable comparisons agree only on neutral atoms.
 * `ComparativeProbability.dotProduct_eq_zero_of_comparisonSum_eq_zero`: an integer functional
   that is nonnegative on a multiset of comparisons summing to zero vanishes on it.
-* `ComparativeProbability.exists_antiDominating`: the anti-domination theorem.
+* `ComparativeProbability.exists_le_neg_of_comparisonSum_eq_zero`: the theorem on four atoms.
 
 ## Implementation notes
 
@@ -33,8 +40,12 @@ support; otherwise it has the shape `+1` at `p`, `0` at `ζ`, `-1` elsewhere, th
 `e_p + e_ζ` forces a second member of the same shape, and the next iterate closes a 3-cycle that
 `e_p + e_i + e_ζ - e_j` refutes. Once every member has two positive coordinates, `𝟙` forces each
 to have exactly two of each sign, and a pigeonhole on the three complementary pairs of 2-subsets
-of `Fin 4` yields an anti-dominating pair. Comparisons on fewer atoms are padded with zeros to
-`Fin 4`.
+of `Fin 4` yields two members with disjoint positive sides. Comparisons on fewer atoms are padded
+with zeros to `Fin 4`.
+
+## References
+
+* [kraft-pratt-seidenberg-1959]
 -/
 
 @[expose] public section
@@ -47,7 +58,9 @@ section General
 
 variable {W : Type*}
 
-/-- Two comparisons are mergeable when no atom carries the same nonzero sign in both. -/
+/-- Two comparisons are mergeable when no atom carries the same nonzero sign in both. For
+comparisons of disjoint sets this is the hypothesis of Theorem 1 of [kraft-pratt-seidenberg-1959],
+that a common factor `ε` of `αγ` and `βδ` leaves two sets. -/
 def Mergeable (v w : W → SignType) : Prop :=
   Disjoint (posSupport v) (posSupport w) ∧ Disjoint (negSupport v) (negSupport w)
 
@@ -62,29 +75,25 @@ theorem mergeable_iff {v w : W → SignType} : Mergeable v w ↔ ∀ i, v i = w 
     exacts [(h.2 h0 (hvw ▸ h0)).elim, h0, (h.1 h0 (hvw ▸ h0)).elim]
   all_goals simp_all [h i (h₁.trans h₂.symm)]
 
-/-- Two comparisons are anti-dominating when the positive side of each lies in the negative side
-of the other. -/
-def AntiDominating (v w : W → SignType) : Prop :=
-  posSupport v ⊆ negSupport w ∧ posSupport w ⊆ negSupport v
-
 /-- An integer functional that is nonnegative on a multiset of comparisons summing to zero
 vanishes on each of them. -/
 theorem dotProduct_eq_zero_of_comparisonSum_eq_zero [Fintype W] {M : Multiset (W → SignType)}
     (hM : comparisonSum M = 0) {u : W → ℤ} (hu : ∀ v ∈ M, 0 ≤ u ⬝ᵥ fun i ↦ (v i : ℤ))
     {v : W → SignType} (hv : v ∈ M) : (u ⬝ᵥ fun i ↦ (v i : ℤ)) = 0 := by
-  classical
-  have hsum : ∑ w ∈ M.toFinset, (M.count w : ℤ) * (u ⬝ᵥ fun i ↦ (w i : ℤ)) = 0 := by
-    have h (i : W) : ∑ w ∈ M.toFinset, (M.count w : ℤ) * w i = 0 := by
-      simpa [comparisonSum, Finset.sum_multiset_map_count] using congrFun hM i
-    calc ∑ w ∈ M.toFinset, (M.count w : ℤ) * (u ⬝ᵥ fun i ↦ (w i : ℤ))
-        = ∑ i, u i * ∑ w ∈ M.toFinset, (M.count w : ℤ) * w i := by
-          simp only [dotProduct, mul_sum]
-          rw [sum_comm]
-          exact sum_congr rfl fun i _ ↦ sum_congr rfl fun w _ ↦ by ring
-      _ = 0 := by simp [h]
-  have := (sum_eq_zero_iff_of_nonneg fun w hw ↦ mul_nonneg (Nat.cast_nonneg _)
-    (hu w (Multiset.mem_toFinset.1 hw))).1 hsum v (Multiset.mem_toFinset.2 hv)
-  exact (mul_eq_zero.1 this).resolve_left (Nat.cast_ne_zero.2 (Multiset.count_ne_zero.2 hv))
+  have key (N : Multiset (W → SignType)) :
+      (N.map fun w ↦ u ⬝ᵥ fun i ↦ (w i : ℤ)).sum = u ⬝ᵥ comparisonSum N := by
+    induction N using Multiset.induction_on with
+    | empty => exact (dotProduct_zero u).symm
+    | cons a N ih =>
+      rw [Multiset.map_cons, Multiset.sum_cons, ih, ← dotProduct_add]
+      exact congrArg _ (funext fun i ↦ (comparisonSum_cons a N i).symm)
+  obtain ⟨N, rfl⟩ := Multiset.exists_cons_of_mem hv
+  have h := key (v ::ₘ N)
+  rw [hM, dotProduct_zero, Multiset.map_cons, Multiset.sum_cons] at h
+  have hN : 0 ≤ (N.map fun w ↦ u ⬝ᵥ fun i ↦ (w i : ℤ)).sum :=
+    Multiset.sum_nonneg <| Multiset.forall_mem_map_iff.2 fun w hw ↦
+      hu w (Multiset.mem_cons_of_mem hw)
+  linarith [hu v (Multiset.mem_cons_self v N)]
 
 /-! ### Padding by zeros -/
 
@@ -94,21 +103,21 @@ open Function
 
 variable {V : Type*} {e : W → V}
 
-private lemma posSupport_extend (he : Injective e) (v : W → SignType) :
-    posSupport (extend e v 0) = e '' posSupport v := by
-  ext x
-  by_cases hx : ∃ a, e a = x
-  · obtain ⟨a, rfl⟩ := hx; simp [he.extend_apply, he.mem_set_image]
-  · simp only [mem_posSupport, extend_apply' _ _ _ hx, Pi.zero_apply]
-    exact iff_of_false (by decide) fun ⟨a, _, ha⟩ ↦ hx ⟨a, ha⟩
+variable {v w : W → SignType}
 
-private lemma negSupport_extend (he : Injective e) (v : W → SignType) :
-    negSupport (extend e v 0) = e '' negSupport v := by
-  ext x
+private lemma extend_le_extend (he : Injective e) : extend e v 0 ≤ extend e w 0 ↔ v ≤ w := by
+  refine ⟨fun h a ↦ by simpa [he.extend_apply] using h (e a), fun h x ↦ ?_⟩
   by_cases hx : ∃ a, e a = x
-  · obtain ⟨a, rfl⟩ := hx; simp [he.extend_apply, he.mem_set_image]
-  · simp only [mem_negSupport, extend_apply' _ _ _ hx, Pi.zero_apply]
-    exact iff_of_false (by decide) fun ⟨a, _, ha⟩ ↦ hx ⟨a, ha⟩
+  · obtain ⟨a, rfl⟩ := hx; simpa [he.extend_apply] using h a
+  · simp [extend_apply' _ _ _ hx]
+
+private lemma mergeable_extend (he : Injective e) :
+    Mergeable (extend e v 0) (extend e w 0) ↔ Mergeable v w := by
+  simp only [mergeable_iff]
+  refine ⟨fun h a ↦ by simpa [he.extend_apply] using h (e a), fun h x ↦ ?_⟩
+  by_cases hx : ∃ a, e a = x
+  · obtain ⟨a, rfl⟩ := hx; simpa [he.extend_apply] using h a
+  · simp [extend_apply' _ _ _ hx]
 
 private lemma comparisonSum_map_extend (he : Injective e) {M : Multiset (W → SignType)}
     (hM : comparisonSum M = 0) : comparisonSum (M.map (extend e · 0)) = 0 := by
@@ -307,7 +316,7 @@ private lemma negSupport_eq_pair {x : Fin 4 → SignType} {p ζ i j : Fin 4}
   · exact .inr rfl
 
 private lemma constraints_of_sp3 (hmerge : (S : Set (Fin 4 → SignType)).Pairwise (¬Mergeable · ·))
-    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬AntiDominating · ·))
+    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬· ≤ -·))
     {x w : Fin 4 → SignType} (hxS : x ∈ S) (hwS : w ∈ S) (hxw : x ≠ w)
     {p ζ i j : Fin 4} (hpζ : p ≠ ζ) (hip : i ≠ p) (hiζ : i ≠ ζ)
     (hjp : j ≠ p) (hjζ : j ≠ ζ) (hij : i ≠ j)
@@ -325,7 +334,8 @@ private lemma constraints_of_sp3 (hmerge : (S : Set (Fin 4 → SignType)).Pairwi
   · by_contra hc
     push Not at hc
     obtain ⟨h1, h2⟩ := hc
-    refine hno hxS hwS hxw ⟨by rw [hsx, Set.singleton_subset_iff]; exact h1, fun k hk ↦ ?_⟩
+    refine hno hxS hwS hxw <| le_neg_iff_posSupport_subset_negSupport.2
+      ⟨by rw [hsx, Set.singleton_subset_iff]; exact h1, fun k hk ↦ ?_⟩
     rw [hnx]
     rcases fin4_exhaust p ζ i j k hpζ hip hiζ hjp hjζ hij with rfl | rfl | rfl | rfl
     · simp [mem_posSupport.1 hk] at h1
@@ -349,7 +359,7 @@ private lemma wt3_witness_bound (wp wi wj wz : SignType)
 
 private lemma s_shape_forcing (hS : NoWitness S) (hposne : ∀ v ∈ S, ∃ i, v i = 1)
     (hmerge : (S : Set (Fin 4 → SignType)).Pairwise (¬Mergeable · ·))
-    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬AntiDominating · ·))
+    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬· ≤ -·))
     {x : Fin 4 → SignType} (hxS : x ∈ S) {p ζ : Fin 4} (hpζ : p ≠ ζ)
     (hxp : x p = 1) (hxζ : x ζ = 0) (hxn : ∀ k, k ≠ p → k ≠ ζ → x k = -1) :
     ∃ y ∈ S, ∃ i j : Fin 4, i ≠ p ∧ i ≠ ζ ∧ j ≠ p ∧ j ≠ ζ ∧ i ≠ j ∧
@@ -369,7 +379,8 @@ private lemma s_shape_forcing (hS : NoWitness S) (hposne : ∀ v ∈ S, ∃ i, v
       exfalso
       have hsub : posSupport x ⊆ negSupport y := by
         rw [hsx, Set.singleton_subset_iff]; exact h
-      obtain ⟨m, hmy, hmx⟩ := Set.not_subset.1 fun h' ↦ hno hxS hyS hxy ⟨hsub, h'⟩
+      obtain ⟨m, hmy, hmx⟩ := Set.not_subset.1 fun h' ↦
+        hno hxS hyS hxy (le_neg_iff_posSupport_subset_negSupport.2 ⟨hsub, h'⟩)
       rw [mem_posSupport] at hmy
       rw [mem_negSupport] at hmx
       have hmp : m ≠ p := by rintro rfl; simp [h] at hmy
@@ -402,7 +413,7 @@ private lemma s_shape_forcing (hS : NoWitness S) (hposne : ∀ v ∈ S, ∃ i, v
 
 private lemma sp3_kill (hS : NoWitness S) (hposne : ∀ v ∈ S, ∃ i, v i = 1)
     (hmerge : (S : Set (Fin 4 → SignType)).Pairwise (¬Mergeable · ·))
-    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬AntiDominating · ·))
+    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬· ≤ -·))
     {x : Fin 4 → SignType} (hxS : x ∈ S) {p ζ : Fin 4} (hpζ : p ≠ ζ)
     (hxp : x p = 1) (hxζ : x ζ = 0) (hxn : ∀ k, k ≠ p → k ≠ ζ → x k = -1) : False := by
   obtain ⟨y₁, hy₁S, i, j, hip, hiζ, hjp, hjζ, hij, hy₁p, hy₁ζ, hy₁i, hy₁j⟩ :=
@@ -501,10 +512,9 @@ private lemma pairClass_eq_disjoint : ∀ P Q : Finset (Fin 4),
     #P = 2 → #Q = 2 → P ≠ Q → pairClass P = pairClass Q → P ∩ Q = ∅ := by
   decide
 
-private lemma antiDominating_of_ne_zero {v w : Fin 4 → SignType} (hv : ∀ i, v i ≠ 0)
-    (hw : ∀ i, w i ≠ 0) (hdisj : Disjoint (posSupport v) (posSupport w)) :
-    AntiDominating v w := by
-  refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩
+private lemma le_neg_of_ne_zero {v w : Fin 4 → SignType} (hv : ∀ i, v i ≠ 0)
+    (hw : ∀ i, w i ≠ 0) (hdisj : Disjoint (posSupport v) (posSupport w)) : v ≤ -w := by
+  refine le_neg_iff_posSupport_subset_negSupport.2 ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩
   · rcases (w i).trichotomy with h | h | h
     exacts [h, absurd h (hw i), absurd h (Set.disjoint_left.1 hdisj hi)]
   · rcases (v i).trichotomy with h | h | h
@@ -512,7 +522,7 @@ private lemma antiDominating_of_ne_zero {v w : Fin 4 → SignType} (hv : ∀ i, 
 
 private lemma false_of_four_le_card (hS : NoWitness S) (hposne : ∀ v ∈ S, ∃ i, v i = 1)
     (hmerge : (S : Set (Fin 4 → SignType)).Pairwise (¬Mergeable · ·))
-    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬AntiDominating · ·)) (h4 : 4 ≤ #S) :
+    (hno : (S : Set (Fin 4 → SignType)).Pairwise (¬· ≤ -·)) (h4 : 4 ≤ #S) :
     False := by
   -- every member has at least two positive coordinates
   have hcard2 : ∀ v ∈ S, 2 ≤ #(pos v) := by
@@ -544,7 +554,8 @@ private lemma false_of_four_le_card (hS : NoWitness S) (hposne : ∀ v ∈ S, �
       · -- `pos v = {k} ⊆ neg w`, so some positive coordinate of `w` is positive in `v`
         have hsub : posSupport v ⊆ negSupport w := by
           rw [hk', Set.singleton_subset_iff]; exact h
-        obtain ⟨m, hmw, hmv⟩ := Set.not_subset.1 fun h' ↦ hno hv hw hwv.symm ⟨hsub, h'⟩
+        obtain ⟨m, hmw, hmv⟩ := Set.not_subset.1 fun h' ↦
+          hno hv hw hwv.symm (le_neg_iff_posSupport_subset_negSupport.2 ⟨hsub, h'⟩)
         rw [mem_posSupport] at hmw
         rw [mem_negSupport] at hmv
         have hm1 : v m = 1 := by
@@ -588,20 +599,20 @@ private lemma false_of_four_le_card (hS : NoWitness S) (hposne : ∀ v ∈ S, �
   have hyS : y ∈ S := hTS hyT
   have hdisj := pairClass_eq_disjoint _ _ (hfull x hxS).1 (hfull y hyS).1
     (fun h ↦ hxy (hinj _ hxS _ hyS h)) hpc
-  refine hno hxS hyS hxy (antiDominating_of_ne_zero (hfull x hxS).2 (hfull y hyS).2 ?_)
+  refine hno hxS hyS hxy (le_neg_of_ne_zero (hfull x hxS).2 (hfull y hyS).2 ?_)
   rw [← coe_pos, ← coe_pos, disjoint_coe]
   exact disjoint_iff_inter_eq_empty.2 hdisj
 
-private theorem exists_antiDominating_fin_four {M : Multiset (Fin 4 → SignType)}
-    (hM : comparisonSum M = 0)
-    (hpos : ∀ v ∈ M, (posSupport v).Nonempty)
+private theorem exists_le_neg_fin_four {M : Multiset (Fin 4 → SignType)}
+    (hM : comparisonSum M = 0) (hpos : ∀ v ∈ M, ¬v ≤ 0)
     (hmerge : ∀ v ∈ M, ∀ w ∈ M, v ≠ w → ¬Mergeable v w) (hne : M ≠ 0) :
-    ∃ v ∈ M, ∃ w ∈ M, v ≠ w ∧ AntiDominating v w := by
+    ∃ v ∈ M, ∃ w ∈ M, v ≠ w ∧ v ≤ -w := by
   classical
   have hS : NoWitness M.toFinset := fun u hu v hv ↦
     dotProduct_eq_zero_of_comparisonSum_eq_zero hM
       (fun w hw ↦ hu w (Multiset.mem_toFinset.2 hw)) (Multiset.mem_toFinset.1 hv)
-  have hposne : ∀ v ∈ M.toFinset, ∃ i, v i = 1 := fun v hv ↦ hpos v (Multiset.mem_toFinset.1 hv)
+  have hposne : ∀ v ∈ M.toFinset, ∃ i, v i = 1 := fun v hv ↦ by
+    simpa [Pi.le_def, SignType.nonpos_iff_ne_one] using hpos v (Multiset.mem_toFinset.1 hv)
   have hmerge' : (M.toFinset : Set (Fin 4 → SignType)).Pairwise (¬Mergeable · ·) :=
     fun v hv w hw ↦ hmerge v (by simpa using hv) w (by simpa using hw)
   by_contra! hno
@@ -610,32 +621,26 @@ private theorem exists_antiDominating_fin_four {M : Multiset (Fin 4 → SignType
   · exact false_of_four_le_card hS hposne hmerge'
       (fun v hv w hw ↦ hno v (by simpa using hv) w (by simpa using hw)) h
 
-/-- **Anti-domination from balance.** A nonempty multiset of pairwise non-mergeable comparisons
-on at most four atoms, each with a nonempty positive side, that sums to zero contains an
-anti-dominating pair. Padding the comparisons with zeros reduces it to four atoms. -/
-theorem exists_antiDominating {W : Type*} [Fintype W] (hW : Fintype.card W ≤ 4)
-    {M : Multiset (W → SignType)} (hM : comparisonSum M = 0)
-    (hpos : ∀ v ∈ M, (posSupport v).Nonempty)
+/-- On at most four atoms, a nonempty multiset of comparisons that sums to zero, in which no two
+members are mergeable and no member is `≤ 0`, has two members `v ≤ -w`. -/
+theorem exists_le_neg_of_comparisonSum_eq_zero {W : Type*} [Fintype W] (hW : Fintype.card W ≤ 4)
+    {M : Multiset (W → SignType)} (hM : comparisonSum M = 0) (hpos : ∀ v ∈ M, ¬v ≤ 0)
     (hmerge : ∀ v ∈ M, ∀ w ∈ M, v ≠ w → ¬Mergeable v w) (hne : M ≠ 0) :
-    ∃ v ∈ M, ∃ w ∈ M, v ≠ w ∧ AntiDominating v w := by
+    ∃ v ∈ M, ∃ w ∈ M, v ≠ w ∧ v ≤ -w := by
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (hW.trans_eq (Fintype.card_fin 4).symm)
   have he := e.injective
-  have hpad := Function.extend_injective he (0 : Fin 4 → SignType)
-  obtain ⟨_, hv', _, hw', hvw, had⟩ := exists_antiDominating_fin_four
+  obtain ⟨_, hv', _, hw', hvw, hle⟩ := exists_le_neg_fin_four
     (M := M.map (Function.extend e · 0)) (comparisonSum_map_extend he hM)
-    (Multiset.forall_mem_map_iff.mpr fun v hv ↦ by
-      rw [posSupport_extend he]; exact (hpos v hv).image _)
+    (Multiset.forall_mem_map_iff.mpr fun v hv h ↦
+      hpos v hv ((extend_le_extend he).1 (by rwa [Function.extend_zero])))
     (by
       simp only [Multiset.mem_map]
       rintro _ ⟨v, hv, rfl⟩ _ ⟨w, hw, rfl⟩ hvw hm
-      refine hmerge v hv w hw (fun h ↦ hvw (h ▸ rfl)) ⟨?_, ?_⟩
-      · simpa [posSupport_extend he, Set.disjoint_image_iff he] using hm.1
-      · simpa [negSupport_extend he, Set.disjoint_image_iff he] using hm.2)
+      exact hmerge v hv w hw (fun h ↦ hvw (h ▸ rfl)) ((mergeable_extend he).1 hm))
     (by simpa using hne)
   obtain ⟨v, hv, rfl⟩ := Multiset.mem_map.mp hv'
   obtain ⟨w, hw, rfl⟩ := Multiset.mem_map.mp hw'
-  refine ⟨v, hv, w, hw, fun h ↦ hvw (h ▸ rfl), ?_⟩
-  simpa [AntiDominating, posSupport_extend he, negSupport_extend he,
-    Set.image_subset_image_iff he] using had
+  rw [← Function.extend_neg, neg_zero] at hle
+  exact ⟨v, hv, w, hw, fun h ↦ hvw (h ▸ rfl), (extend_le_extend he).1 hle⟩
 
 end ComparativeProbability
