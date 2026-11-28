@@ -111,6 +111,10 @@ abbrev Carrier (E W T X L : Type u) [LinearOrder T] : Zone → Type u
 abbrev Desc (E W T X L : Type u) [LinearOrder T] (z : Zone) : Type u :=
   Carrier E W T X L z → Prop
 
+/-- The event description of a predicate of events at each world. The second coordinate of the
+index of an event at a world is the event. -/
+def ofEvents {E W : Type*} (P : W → E → Prop) : Index W E → Prop := fun i ↦ P i.world i.time
+
 /-! ### Heads, §4 and §5 -/
 
 /-- The adverbs of the rows, each with the sort of description it modifies. -/
@@ -411,21 +415,21 @@ theorem aspImp_denote_iff (τ : E → NonemptyInterval T) (M : Model E W T X L)
 theorem imperfective_iff_box_aspImp (M : Model E W T X L) (acc : NonemptyInterval T → SetRel W W)
     (P : W → E → Prop) (w : W) (t : NonemptyInterval T) :
     imperfective τ acc P w t ↔
-      □[Index.modal acc] (aspImp.denote τ M fun i ↦ P i.world i.time) ⟨w, t⟩ := by
+      □[Index.modal acc] (aspImp.denote τ M (ofEvents P)) ⟨w, t⟩ := by
   rw [Index.box_modal, imperfective, box_iff, box_iff]
   exact forall₂_congr fun v _ ↦
-    (aspImp_denote_iff τ M (fun i ↦ P i.world i.time) ⟨v, t⟩).symm
+    (aspImp_denote_iff τ M (ofEvents P) ⟨v, t⟩).symm
 
 /-- The progressive holds at a time only if the null imperfect Asp* over the in-progress
 description holds there. -/
 theorem aspImp_vEvt_of_progressive (M : Model E W T X L)
     (circ : E → (W → E → Prop) → Modality.Background W) (ni : E → Modality.Background W)
-    (hM : M.inProgress = fun P i ↦ InProgress τ circ ni i.time (fun w e ↦ P ⟨w, e⟩) i.world)
+    (hM : ∀ P, M.inProgress (ofEvents P) = ofEvents fun w e ↦ InProgress τ circ ni e P w)
     (P : W → E → Prop) (w : W) (t : NonemptyInterval T) (h : progressive τ circ ni P w t) :
-    aspImp.denote τ M (vEvt.denote τ M fun i ↦ P i.world i.time) ⟨w, t⟩ := by
+    aspImp.denote τ M (vEvt.denote τ M (ofEvents P)) ⟨w, t⟩ := by
   obtain ⟨e, rfl, he⟩ := progressive_iff.1 h
   exact (aspImp_denote_iff τ M _ _).2
-    (unbounded_iff.2 ⟨e, le_rfl, by simpa [Head.denote, Head.sem, hM] using he⟩)
+    (unbounded_iff.2 ⟨e, le_rfl, by simpa [Head.denote, Head.sem, hM, ofEvents] using he⟩)
 
 -- (60), (61): possibility at an earlier time entails an earlier time in an accessible world,
 -- when the worlds accessible at the earlier time are accessible at the reference time
