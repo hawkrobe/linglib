@@ -22,6 +22,10 @@ sections = ["Linglib.Semantics.Negation.Strength.Hom",
             "Linglib.Semantics.Negation.Strength.Ideal"]
 
 [[article]]
+title = "Licensing conditions"
+sections = ["Linglib.Semantics.Polarity.Licensing"]
+
+[[article]]
 title = "The classes of items"
 sections = ["Linglib.Semantics.Polarity.Distribution"]
 
