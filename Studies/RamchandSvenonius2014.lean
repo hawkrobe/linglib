@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Logic.Modal.Index
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
 public import Linglib.Semantics.Modality.Basic
@@ -25,8 +26,9 @@ one that yields a higher sort. The perfect auxiliary, a situation head, is above
 an event head; an epistemic modal, a head of the propositional zone, is above a root modal and
 above the perfect; and an adverb is above every adverb of a lower sort. Heads of one sort are not
 ordered by sort: a root modal and the perfect compose in either order, and so do *once* and
-*probably*. *Once probably* entails *probably once* when the worlds that are likely at the
-reference time were likely at the earlier time.
+*probably*. *Once probably* entails *probably once* exactly when the worlds that are likely at
+the reference time were likely at the earlier time, so the two orders differ where what is
+likely has changed.
 
 A verbal word spells out a stretch of the spine: the heads of its stem, then those of its
 inflection. The dummy *be* has no head of its own, the participle in *-en* is an Asp* over an event
@@ -409,16 +411,16 @@ theorem aspImp_denote_iff (τ : E → NonemptyInterval T) (M : Model E W T X L)
   rw [Index.diamond_inWorld, unbounded_iff]
   rfl
 
--- (60), (61): *once probably* entails *probably once* when the worlds likely at the reference time
--- were likely at the earlier time
-theorem once_probably_le (τ : E → NonemptyInterval T) (M : Model E W T X L)
-    (h : ∀ ⦃t u⦄, t ~[M.once] u → M.likely t ⊆ M.likely u) (Q : Sit W T → Prop) :
-    (adverb .once).denote τ M ((adverb .probably).denote τ M Q) ≤
-      (adverb .probably).denote τ M ((adverb .once).denote τ M Q) := by
-  rintro ⟨w, t⟩ hq
-  obtain ⟨u, htu, hu⟩ := Index.diamond_temporal.1 hq
-  exact Index.box_modal.2 fun v hv ↦
-    Index.diamond_temporal.2 ⟨u, htu, Index.box_modal.1 hu v (h htu hv)⟩
+/-- (60), (61): *once probably* entails *probably once* for every description exactly when the
+worlds likely at the reference time were likely at the earlier time. -/
+theorem once_probably_le_iff (τ : E → NonemptyInterval T) (M : Model E W T X L) :
+    (∀ Q : Sit W T → Prop, (adverb .once).denote τ M ((adverb .probably).denote τ M Q) ≤
+        (adverb .probably).denote τ M ((adverb .once).denote τ M Q)) ↔
+      ∀ ⦃t u⦄, t ~[M.once] u → M.likely t ⊆ M.likely u := by
+  change Diamond (Index.temporal M.once) ∘ Box (Index.modal M.likely) ≤
+    Box (Index.modal M.likely) ∘ Diamond (Index.temporal M.once) ↔ _
+  rw [diamond_comp_box_le_iff, Index.inv_temporal, Index.temporal_comp_modal_subset_iff]
+  exact ⟨fun h _ _ htu ↦ h htu, fun h _ _ htu ↦ h htu⟩
 
 end Elaboration
 

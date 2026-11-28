@@ -15,8 +15,8 @@ worlds, which may relate indices with second coordinates of two types, as a time
 Necessity along either is necessity along the underlying relation
 ([modal](##Index.box_modal), [temporal](##Index.box_temporal)). A temporal step followed by a
 modal step
-[is a modal step followed by a temporal step](##Index.temporal_comp_modal_subset) when the
-worlds accessible at the later time are accessible at the earlier one.
+[is a modal step followed by a temporal step](##Index.temporal_comp_modal_subset_iff) exactly when
+the worlds accessible at the later time are accessible at the earlier one.
 
 ## References
 
@@ -131,13 +131,17 @@ theorem mem_modal_comp_temporal :
   obtain rfl : v = j.world := hv
   exact ⟨hw, hS⟩
 
-/-- If `R u ⊆ R t` whenever `t ~[S] u`, then a temporal step followed by a modal step is a modal
-step followed by a temporal step. -/
-theorem temporal_comp_modal_subset (h : ∀ ⦃t u⦄, t ~[S] u → R u ⊆ R t) :
-    temporal S ○ modal R ⊆ modal R ○ temporal S := by
-  rintro ⟨i, j⟩ ⟨⟨v, u⟩, ⟨hv, hS⟩, ht, hw⟩
-  obtain rfl : i.world = v := hv
-  obtain rfl : u = j.time := ht
-  exact mem_modal_comp_temporal.2 ⟨h hS hw, hS⟩
+/-- A temporal step followed by a modal step is a modal step followed by a temporal step exactly
+when `R u ⊆ R t` whenever `t ~[S] u`. -/
+theorem temporal_comp_modal_subset_iff :
+    temporal S ○ modal R ⊆ modal R ○ temporal S ↔ ∀ ⦃t u⦄, t ~[S] u → R u ⊆ R t := by
+  constructor
+  · rintro h t u hS ⟨w, v⟩ hw
+    exact (mem_modal_comp_temporal.1
+      (h (a := (⟨w, t⟩, ⟨v, u⟩)) ⟨⟨w, u⟩, ⟨rfl, hS⟩, rfl, hw⟩)).1
+  · rintro h ⟨i, j⟩ ⟨⟨v, u⟩, ⟨hv, hS⟩, ht, hw⟩
+    obtain rfl : i.world = v := hv
+    obtain rfl : u = j.time := ht
+    exact mem_modal_comp_temporal.2 ⟨h hS hw, hS⟩
 
 end Index
