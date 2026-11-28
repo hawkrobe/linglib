@@ -33,16 +33,12 @@ superintervals and the non-strict imperfective under subintervals.
   order, the topic time first.
 * Only the modal imperfective reads the world; a predicate with a world argument is applied to
   it, `perfective τ (P w)`.
-* Smith's neutral viewpoint includes the initial point of the situation and at least one internal
-  stage where the situation has stages: the topic time contains the start of the situation and,
-  when the situation is not instantaneous, reaches past it.
 * The accessibility relation of the imperfective depends on the reference interval: Ferreira's
   best worlds of a circumstantial base, Deo's inertia histories, or the language-specific modal
   bases of Arregui, Rivero and Salanova.
 
 ## References
 
-* [smith-1997]
 * [klein-1994]
 * [ferreira-2016]
 * [deo-2009]
@@ -61,15 +57,12 @@ open scoped SetRel
 /-! ### The cell of a viewpoint -/
 
 /-- The cell of a viewpoint says how the situation time stands to the topic time: around it,
-within it, before it, after it, and, for the neutral viewpoint, starting within it and, when the
-situation takes time, before its end. -/
+within it, before it or after it. -/
 def ViewpointType.cell : ViewpointType → IntervalAlgebra
   | .imperfective => IntervalAlgebra.lt⁻¹
   | .perfective => IntervalAlgebra.le
   | .perfect => IntervalAlgebra.precedes
   | .prospective => IntervalAlgebra.precedes⁻¹
-  | .neutral =>
-    IntervalAlgebra.startsWithin ⊓ .ofPred fun r ↦ r.firstShape = .lt → r.fstSnd = .lt
 
 section Cell
 
@@ -91,11 +84,6 @@ variable {T : Type*} [LinearOrder T] {tt tsit : NonemptyInterval T}
     relation tsit tt ∈ ViewpointType.prospective.cell ↔ tt.Precedes tsit := by
   simp [cell]
 
-@[simp] theorem ViewpointType.relation_mem_cell_neutral :
-    relation tsit tt ∈ ViewpointType.neutral.cell ↔
-      tsit.fst ∈ tt ∧ (tsit.fst < tsit.snd → tsit.fst < tt.snd) := by
-  simp [cell, Allen.ofEndpoints, compare_lt_iff_lt]
-
 end Cell
 
 open Event (runTimes runTimes_iff runTimes_τ runTimes_mono diamond_runTimes_iff)
@@ -114,10 +102,6 @@ def ViewpointType.denote (v : ViewpointType) (τ : E → NonemptyInterval T) (P 
 theorem ViewpointType.denote_iff {v : ViewpointType} :
     v.denote τ P t ↔ ∃ e, relation (τ e) t ∈ v.cell ∧ P e := by
   simp [denote, diamond_runTimes_iff]
-
-theorem ViewpointType.denote_mono (v : ViewpointType) :
-    Monotone (v.denote τ : (E → Prop) → NonemptyInterval T → Prop) :=
-  (diamond_mono _).comp runTimes_mono
 
 /-- The perfective holds where the run time of an event of the predicate lies within the
 reference time. -/
@@ -173,12 +157,6 @@ theorem denote_imperfective_le_unbounded :
     ViewpointType.imperfective.denote τ P ≤ unbounded τ P :=
   fun _ h ↦ let ⟨e, hlt, hP⟩ := denote_imperfective_iff.1 h; unbounded_iff.2 ⟨e, hlt.le, hP⟩
 
-theorem perfective_mono : Monotone (perfective τ : (E → Prop) → NonemptyInterval T → Prop) :=
-  inclusive_mono.comp runTimes_mono
-
-theorem unbounded_mono : Monotone (unbounded τ : (E → Prop) → NonemptyInterval T → Prop) :=
-  (diamond_mono _).comp runTimes_mono
-
 /-- The perfective is closed under superintervals. -/
 theorem monotone_perfective (P : E → Prop) : Monotone (perfective τ P) := monotone_inclusive _
 
@@ -201,11 +179,6 @@ theorem unbounded_eq_diamond_toSetRel :
     unbounded τ P = ◇[toSetRel (T := T) IntervalAlgebra.le⁻¹] (runTimes τ P) := by
   rw [toSetRel_inv_le, unbounded]
 
-/-- The perfective entails an interval property closed under superintervals exactly when the run
-times do. -/
-theorem perfective_le_iff (hq : Monotone q) : perfective τ P ≤ q ↔ runTimes τ P ≤ q :=
-  ⟨(le_inclusive _).trans, fun h ↦ (inclusive_mono h).trans (inclusive_eq_of_monotone hq).le⟩
-
 /-- Over the world of evaluation alone, the imperfective is the extensional one, the reference
 interval within the run time of an actual event of the predicate. -/
 @[simp] theorem imperfective_id (P : W → E → Prop) (w : W) :
@@ -217,10 +190,6 @@ predicate in progress. -/
 theorem unbounded_of_imperfective {acc : NonemptyInterval T → SetRel W W} {P : W → E → Prop} {w : W}
     (hw : w ~[acc t] w) (h : imperfective τ acc P w t) : unbounded τ (P w) t :=
   imperfective_iff_box_unbounded.1 h w hw
-
-theorem imperfective_anti {acc acc' : NonemptyInterval T → SetRel W W} {P : W → E → Prop} {w : W}
-    (h : acc t ⊆ acc' t) (ht : imperfective τ acc' P w t) : imperfective τ acc P w t :=
-  imperfective_iff.2 fun v hv ↦ imperfective_iff.1 ht v (h hv)
 
 /-- The perfective holds at a moment exactly when the moment is the run time of an event of the
 predicate. -/

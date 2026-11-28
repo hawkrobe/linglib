@@ -39,7 +39,7 @@ has no universal perfect, except where an activity fills the span exactly.
   and neutral participles are unbounded, and in English the progressive realizes [unbounded] on
   nonstatives while statives are nonprogressive under either feature, (42). These enter as the
   aspect operator the theorems take. The neutral is the paper's [unbounded] participle, not
-  Smith's neutral viewpoint `ViewpointType.neutral`, whose definition the paper finds unclear.
+  Smith's neutral viewpoint, whose definition the paper finds unclear.
 
 ## TODO
 

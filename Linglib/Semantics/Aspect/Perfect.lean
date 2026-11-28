@@ -63,9 +63,6 @@ theorem perfect_pure_iff {a : T} : perfect p (.pure a) ↔ ∃ pts, pts.snd = a 
 
 theorem perfect_mono : Monotone (perfect : (NonemptyInterval T → Prop) → _) := diamond_mono _
 
-theorem prospective_mono : Monotone (prospective : (NonemptyInterval T → Prop) → _) :=
-  diamond_mono _
-
 /-- Under an adverbial fixing the left boundary in `D`, the perfect holds at `a` where the span
 from a time of `D` to `a` belongs to the interval property. -/
 theorem perfect_pure_inf_fst_iff {D : T → Prop} {a : T} :
