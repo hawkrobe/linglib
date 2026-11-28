@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Order.Filter.Basic
-public import Linglib.Semantics.Negation.Polarity
+public import Linglib.Semantics.Polarity.Basic
 
 /-!
 # The bias of a body of information

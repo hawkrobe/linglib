@@ -3,8 +3,8 @@ module
 public import Mathlib.Data.Set.Card
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.PolarityItem.Operator
-public import Linglib.Semantics.PolarityItem.Environment
+public import Linglib.Semantics.Polarity.Operator.Basic
+public import Linglib.Semantics.Polarity.Environment
 public import Studies.Chierchia2004
 public import Linglib.Data.Examples.BuccolaCrnic2021
 

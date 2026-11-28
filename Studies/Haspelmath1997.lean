@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Indefinite
 public import Mathlib.Data.Finset.Grade
@@ -288,6 +288,22 @@ not believing the complement, is only downward entailing. -/
 section Licensing
 
 open PolarityItem LicensingContext
+
+/-- The function of [haspelmath-1997]'s implicational map that a construction realizes, if any.
+The necessity modal and the imperative are irrealis non-specific environments. The book finds
+free-choice items unacceptable under necessity, in contrast to possibility, and acceptable in
+imperatives only when the imperative is read as a permission. -/
+def _root_.PolarityItem.LicensingContext.haspelmath :
+    LicensingContext → Option HaspelmathFunction
+  | negation => some .directNeg
+  | withoutClause | doubtVerb | denyVerb | superordinateNegation => some .indirectNeg
+  | clausalComparative => some .comparative
+  | conditionalAntecedent => some .conditional
+  | polarQuestion | constituentQuestion => some .question
+  | modalNecessity | imperative => some .irrealis
+  | modalPossibility | generic | freeRelative => some .freeChoice
+  | positiveAssertion | nobody | few | atMost | universalRestrictor | noRestrictor | beforeClause
+  | tooTo | onlyFocus | adversative | superlative | sinceTemporal => none
 
 theorem carries_antimorphic_iff {c : LicensingContext}
     (hc : ∃ f ∈ c.haspelmath, f ∈ Feature.negation.marked) :

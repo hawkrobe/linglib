@@ -63,7 +63,7 @@ quantifiers aside.
 
 namespace Romoli2013b
 
-open Exhaustification NegRaising PolarityItem NaturalLogic SetRel
+open Exhaustification NegRaising PolarityItem SetRel
 
 variable {W : Type*} {R : SetRel W W} {p q : Set W} {w : W}
 
@@ -275,10 +275,10 @@ context that places no operator over the item, a question, has the licenser of n
 noncomputable def Environment.operator : Environment → Operator
   | .named c => if h : c.HasOperator then c.operator h else .ofFun (id : Prop → Prop)
   | .notThink => .scalar
-      ⟨⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
+      ⟨⟨Operator.Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
         fun p P ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ⟩
   | .notCertain => .scalar
-      ⟨⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
+      ⟨⟨Operator.Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
         fun p P ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P⟩
   | .noOneThinks => .scalar
       ⟨⟨Gajewski2007.People, fun p ↦ Set p.W, fun p ↦ Set p.W,

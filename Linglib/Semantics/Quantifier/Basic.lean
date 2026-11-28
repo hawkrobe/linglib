@@ -297,6 +297,18 @@ theorem not_scopeAntitone_every [Nonempty α] : ¬ (every : Det α).ScopeAntiton
 
 theorem monotone_every (A : Set α) : Monotone (every A) := scopeMonotone_every A
 
+theorem every_inf (A P Q : Set α) : every A (P ⊓ Q) = (every A P ⊓ every A Q) :=
+  propext Set.subset_inter_iff
+
+/-- The scope of a universal over a restrictor with two members does not preserve joins. -/
+theorem not_forall_every_sup {A : Set α} {a b : α} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) :
+    ¬∀ P Q : Set α, every A (P ⊔ Q) = (every A P ⊔ every A Q) := fun h ↦ by
+  have hu : every A ({a} ⊔ {a}ᶜ) := by rw [sup_compl_eq_top]; exact Set.subset_univ A
+  rw [h] at hu
+  rcases hu with h1 | h2
+  · exact hab.symm (h1 hb)
+  · exact h2 ha rfl
+
 theorem monotone_some (A : Set α) : Monotone (Det.some A) := scopeMonotone_some A
 
 theorem antitone_no (A : Set α) : Antitone (no A) := scopeAntitone_no A

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.English.PolarityItems
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Presupposition.TwoDimensional
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Data.Examples.Gajewski2007
@@ -80,7 +80,7 @@ are anti-additive modulo presupposition in the same way and do license them, whi
 
 namespace Gajewski2007
 
-open ModalLogic Presupposition ConventionalImplicature NaturalLogic PolarityItem NegRaising SetRel
+open ModalLogic Presupposition ConventionalImplicature PolarityItem NegRaising SetRel
 
 variable {W : Type*}
 
@@ -348,8 +348,10 @@ noncomputable def Environment.operator : Environment → Operator
   | .positive => .ofFun (id : Prop → Prop)
   | .notSome => nobody.operator
   | .notEvery => doubtVerb.operator
-  | .notThinkStressed => .strawson ⟨Frame, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ notNRStressed p.R⟩
-  | .notKnow => .strawson ⟨Frame, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ Gajewski2007.notKnow p.R⟩
+  | .notThinkStressed => .strawson ⟨Operator.Frame, fun p ↦ Set p.W, fun p ↦ p.W,
+      fun p ↦ notNRStressed p.R⟩
+  | .notKnow => .strawson ⟨Operator.Frame, fun p ↦ Set p.W, fun p ↦ p.W,
+      fun p ↦ Gajewski2007.notKnow p.R⟩
   | .noOneThinks => .strawson ⟨People, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ noOneNR p.O p.B⟩
   | .notThinkWant => .strawson
       ⟨Stack, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ notStack p.upper p.upper p.lower p.beliefs⟩
@@ -474,7 +476,7 @@ theorem superlative_exception :
   have h : ∀ p ∈ links, p.2.environment = .named .superlative →
       p.1.judgment = .acceptable ∧ ¬ p.2.environment.operator.Admits (.npi .antiAdditive) := by
     decide +kernel
-  exact fun p hp he ↦ ⟨(h p hp he).1, LicensingContext.isStrawsonDE_superlative, (h p hp he).2⟩
+  exact fun p hp he ↦ ⟨(h p hp he).1, Operator.isStrawsonDE_superlative, (h p hp he).2⟩
 
 /-- *Only DP*, adversatives, conditional antecedents and superlatives are anti-additive modulo
 presupposition and not downward entailing outright. Strict NPIs are out under the first three,
@@ -492,12 +494,12 @@ theorem strawsonAntiAdditive_rows :
     ∀ p ∈ links, ∀ c ∈ [LicensingContext.onlyFocus, .adversative, .conditionalAntecedent,
       .superlative], p.2.environment = .named c →
         (p.1.judgment = .acceptable ↔ c = .superlative) :=
-  ⟨⟨LicensingContext.isStrawsonAntiAdditive_onlyFocus,
-      LicensingContext.isStrawsonAntiAdditive_adversative,
-      LicensingContext.isStrawsonAntiAdditive_conditionalAntecedent,
-      LicensingContext.isStrawsonAntiAdditive_superlative⟩,
-    ⟨LicensingContext.not_holds_onlyFocus, LicensingContext.not_holds_adversative,
-      LicensingContext.not_holds_conditionalAntecedent, LicensingContext.not_holds_superlative⟩,
+  ⟨⟨Operator.isStrawsonAntiAdditive_onlyFocus,
+      Operator.isStrawsonAntiAdditive_adversative,
+      Operator.isStrawsonAntiAdditive_conditionalAntecedent,
+      Operator.isStrawsonAntiAdditive_superlative⟩,
+    ⟨Operator.not_holds_onlyFocus, Operator.not_holds_adversative,
+      Operator.not_holds_conditionalAntecedent, Operator.not_holds_superlative⟩,
     by decide +kernel⟩
 
 -- (74), (73)

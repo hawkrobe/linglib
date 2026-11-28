@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.Necessity
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Languages.Greek.StandardModern.Negation
 public import Linglib.Languages.Greek.StandardModern.PolarityItems
 public import Linglib.Data.Examples.Tsiakmakis2025

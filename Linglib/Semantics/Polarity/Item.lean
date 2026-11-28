@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.PolarityItem.Context
+public import Linglib.Semantics.Polarity.Context
 public import Mathlib.Data.Finset.Insert
 
 /-!
@@ -17,7 +17,7 @@ attest the item, and the contexts from which they exclude it. A context that no 
 for the item is in neither set, so an entry says nothing of it.
 
 An entry does not classify the item. The distributions that the strengths of negation generate
-are the subject of `Semantics/PolarityItem/Distribution.lean`, and an entry is compatible with a
+are the subject of `Semantics/Polarity/Distribution.lean`, and an entry is compatible with a
 distribution when its contexts agree with it.
 
 ## References

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Finnish.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Finnish polarity-sensitive items

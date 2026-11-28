@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Romance.Italian.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Italian polarity items

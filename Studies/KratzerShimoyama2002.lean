@@ -4,7 +4,7 @@ public import Mathlib.Data.Set.Functor
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Languages.Japanese.Determiners
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Languages.German.PolarityItems
 public import Studies.Haspelmath1997
 public import Linglib.Data.Examples.KratzerShimoyama2002

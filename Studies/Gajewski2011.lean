@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Gajewski2011
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Studies.Zwarts1998
 
 /-!
@@ -130,7 +130,7 @@ theorem admits_strong_truncated_few :
     (truncated (LicensingContext.few.operator (by decide))).Admits .strong :=
   Operator.admits_strong_iff.2
     ⟨⟨Operator.isStrawsonDE_of_holds_monotoneDecreasing
-        (LicensingContext.holds_few_iff.2 le_rfl), LicensingContext.not_isStrawsonUE_few⟩,
-      LicensingContext.holds_few_iff.2 le_rfl⟩
+        (Operator.holds_few_iff.2 le_rfl), Operator.not_isStrawsonUE_few⟩,
+      Operator.holds_few_iff.2 le_rfl⟩
 
 end Gajewski2011

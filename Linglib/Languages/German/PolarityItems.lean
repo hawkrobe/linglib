@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # German polarity-sensitive items
@@ -8,7 +8,7 @@ public import Linglib.Semantics.PolarityItem.Basic
 This file defines the German polarity-sensitive items. These are the indefinite *irgendein*, the
 modal *brauchen* 'need', *ausstehen können* 'can stand', *auch nur irgendetwas* 'anything at all',
 *sonderlich* 'very', and the punctual *erst* 'only then'. The licensing theory of
-`Semantics/PolarityItem/Operator.lean` predicts which environments license each item.
+`Semantics/Polarity/Operator.lean` predicts which environments license each item.
 
 *Irgendein* is an existential indefinite with free-choice effects under modals. Kratzer and
 Shimoyama attest it under possibility and necessity modals, under negative quantifiers such as

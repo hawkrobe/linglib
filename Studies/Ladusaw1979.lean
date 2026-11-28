@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Languages.English.PolarityItems
@@ -56,7 +56,7 @@ concedes.
 
 namespace Ladusaw1979
 
-open PolarityItem NaturalLogic Quantifier Quantifier.Det LicensingContext Operator
+open PolarityItem Quantifier Quantifier.Det LicensingContext Operator
 
 /-! ### Downward entailment -/
 
@@ -428,7 +428,8 @@ abbrev nItem : PolarityItem.Distribution := .weak
 -- (139)–(141), p. 170: the fragment's positive polarity items are blocked by *no one* and not by
 -- *few* or *at most*.
 theorem admits_wItem :
-    ¬ nobody.Admits wItem ∧ few.Admits wItem ∧ atMost.Admits wItem := by
+    ¬ LicensingContext.nobody.Admits wItem ∧ LicensingContext.few.Admits wItem ∧
+      LicensingContext.atMost.Admits wItem := by
   decide
 
 /-! ### The Inherent Scope Convention -/

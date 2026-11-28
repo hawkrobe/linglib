@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Semantics.Genericity.Normality
 public import Studies.Ladusaw1979

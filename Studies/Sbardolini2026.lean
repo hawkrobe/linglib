@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Sbardolini2026
 public import Linglib.Semantics.Embedding.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon
 public import Linglib.Semantics.Focus.Particles
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Reference.Iota
 
@@ -356,9 +356,9 @@ theorem tautology {E : Type} (A : Set E) :
 -- entailing, and is SUM, so von Fintel's condition and the Harmony hypothesis alike exclude *any*
 -- under it.
 theorem necessity {W : Type} (R : SetRel W W) :
-    ¬ (Operator.modal LicensingContext.necessityFamily).LicensesWeak ∧
+    ¬ (Operator.modal Operator.necessityFamily).LicensesWeak ∧
       IsSUM (modal Det.every R) :=
-  ⟨fun h ↦ h.2 LicensingContext.isStrawsonUE_necessityFamily,
+  ⟨fun h ↦ h.2 Operator.isStrawsonUE_necessityFamily,
     isSUM_modal_of_filtrating Det.filtrating_every R⟩
 
 end Rivals

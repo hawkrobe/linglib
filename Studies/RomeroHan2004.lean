@@ -5,7 +5,7 @@ public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Filter.Ker
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Logic.Modal.Definability
-public import Linglib.Semantics.PolarityItem.Polarity
+public import Linglib.Semantics.Polarity.Operator.Basic
 public import Linglib.Discourse.Bias
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Data.Examples.Readers

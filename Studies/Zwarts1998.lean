@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.Dutch.PolarityItems
 public import Linglib.Languages.German.PolarityItems
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Negation.Strength.Basic

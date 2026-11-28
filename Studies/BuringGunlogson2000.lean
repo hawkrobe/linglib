@@ -1,8 +1,8 @@
 module
 
 public import Linglib.Semantics.Questions.Bias
-public import Linglib.Semantics.PolarityItem.LicensingContext
-public import Linglib.Semantics.PolarityItem.Polarity
+public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Polarity.Operator.Basic
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.German.PolarityItems
 public import Mathlib.Data.Fintype.Option

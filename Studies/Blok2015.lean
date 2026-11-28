@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Blok2015
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Dutch.NumeralModifiers
 public import Linglib.Languages.Dutch.PolarityItems
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Quantifier.Counting
 public import Studies.CoppockBrochhagen2013
 public import Mathlib.Order.UpperLower.Basic
@@ -62,7 +62,7 @@ item](##Blok2015.admits_hoeven). [The paper's judgments follow](##Blok2015.judgm
 
 namespace Blok2015
 
-open Set Quantifier PolarityItem NaturalLogic Inquisitive.Unrestricted CoppockBrochhagen2013
+open Set Quantifier PolarityItem Inquisitive.Unrestricted CoppockBrochhagen2013
 
 variable {s n m : ℕ}
 
@@ -152,7 +152,7 @@ theorem forall_interactiveSincerity_atMost_iff :
 /-- The licenser a sentence raising `P` places over its scope, indexed by its finite restrictor:
 the cardinal quantifier of what the sentence asserts. -/
 def scopeOperator (P : Set (Set ℕ)) : Operator :=
-  .classical ⟨LicensingContext.FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop,
+  .classical ⟨Operator.FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop,
     fun p ↦ (NumberTree.cardinal (⋃₀ P)).toDet p.A⟩
 
 section Monotonicity
@@ -189,7 +189,7 @@ theorem admits_scopeOperator_atMost_iff {r : Negation.Strength} :
     (scopeOperator (atMost n)).Admits (.npi r) ↔
       r ≤ if n = 0 then .antiAdditive else .monotoneDecreasing := by
   rw [Operator.admits_npi_iff, scopeOperator]
-  have hue : ¬ (Operator.classical ⟨LicensingContext.FinitePredicate, fun p ↦ Set p.ι,
+  have hue : ¬ (Operator.classical ⟨Operator.FinitePredicate, fun p ↦ Set p.ι,
       fun _ ↦ Prop, fun p ↦ (NumberTree.cardinal (⋃₀ atMost n)).toDet p.A⟩).IsStrawsonUE :=
     fun hm ↦ by
       have := hm ⟨⟨Fin (n + 1), univ⟩⟩ (empty_subset (univ : Set (Fin (n + 1))))

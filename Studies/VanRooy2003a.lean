@@ -3,7 +3,7 @@ module
 public import Linglib.Core.InformationTheory.BinaryEntropy
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Languages.English.PolarityItems
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Questions.Partition.OfProps
 
 /-!

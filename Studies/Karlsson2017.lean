@@ -5,7 +5,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Wordlist.Karlsson2017
 public import Linglib.Languages.Finnish.Morphotactics
 public import Linglib.Morphology.Word.UD
-public import Linglib.Semantics.Negation.Polarity
+public import Linglib.Semantics.Polarity.Basic
 
 /-!
 # Karlsson (2017): Finnish: A Comprehensive Grammar
