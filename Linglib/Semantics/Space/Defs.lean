@@ -23,7 +23,8 @@ goal.
 
 * `Locative.Configuration`: the interior, the surface and the exterior of a ground.
 * `Locative.Direction`: place, goal, source and route.
-* `Locative.Shape`: the eight shapes of a path relative to a region.
+* `Locative.Shape`: the eight shapes of a path relative to a region, a goal or a source path
+  with its transition, or a route path.
 * `Locative.Mode`: the static mode and the directional modes, one for each shape.
 * `Locative.Direction.mode`: the basic mode of a direction.
 * `Locative`: a configuration, if any, and a mode.
@@ -113,7 +114,8 @@ end Direction
 
 /-! ### Shapes -/
 
-/-- How a path relates its run inside the region to its run outside. -/
+/-- How a path relates its run inside the region to its run outside: the head, if any, above the
+transitional path. -/
 inductive Transition where
   /-- The path changes its relation to the region, as *to* does. -/
   | transitional
@@ -123,39 +125,51 @@ inductive Transition where
   | nonTransitional
   deriving DecidableEq, Repr, Fintype
 
-/-- The eight shapes of a path relative to a region. -/
+/-- The shapes of a path relative to a region ([pantcheva-2011]). A goal path is built on the
+region, with one transition into it, and a source path is a goal path reversed; either may be
+delimited or non-transitional. A route path has a second transition and is not delimited. -/
 inductive Shape where
-  /-- A cofinal path runs outside, then inside, as *to* does. -/
-  | cofinal
-  /-- A coinitial path runs inside, then outside, as *from* does. -/
-  | coinitial
+  /-- A goal-oriented path, which ends at the region. -/
+  | goal (t : Transition)
+  /-- A source-oriented path, the reverse of a goal-oriented one. -/
+  | source (t : Transition)
   /-- A transitive path runs outside, inside and outside, as *past* does. -/
   | transitive
-  /-- A terminative path runs outside up to its goal, which is inside, as *up to* does. -/
-  | terminative
-  /-- An egressive path starts inside and runs outside, as *starting from* does. -/
-  | egressive
-  /-- An approximative path runs outside, nearer at each point, as *towards* does. -/
-  | approximative
-  /-- A recessive path runs outside, farther at each point, as *away from* does. -/
-  | recessive
   /-- A prolative path runs inside throughout, as *along* does. -/
   | prolative
   deriving DecidableEq, Repr, Fintype
 
 namespace Shape
 
+/-- A cofinal path runs outside, then inside, as *to* does. -/
+@[match_pattern] abbrev cofinal : Shape := goal .transitional
+
+/-- A coinitial path runs inside, then outside, as *from* does. -/
+@[match_pattern] abbrev coinitial : Shape := source .transitional
+
+/-- A terminative path runs outside up to its goal, which is inside, as *up to* does. -/
+@[match_pattern] abbrev terminative : Shape := goal .delimited
+
+/-- An egressive path starts inside and runs outside, as *starting from* does. -/
+@[match_pattern] abbrev egressive : Shape := source .delimited
+
+/-- An approximative path runs outside, nearer at each point, as *towards* does. -/
+@[match_pattern] abbrev approximative : Shape := goal .nonTransitional
+
+/-- A recessive path runs outside, farther at each point, as *away from* does. -/
+@[match_pattern] abbrev recessive : Shape := source .nonTransitional
+
 /-- The direction of a shape. -/
 def direction : Shape → Direction
-  | cofinal | terminative | approximative => .goal
-  | coinitial | egressive | recessive => .source
+  | goal _ => .goal
+  | source _ => .source
   | transitive | prolative => .route
 
 /-- The transition of a shape. -/
 def transition : Shape → Transition
-  | cofinal | coinitial | transitive => .transitional
-  | terminative | egressive => .delimited
-  | approximative | recessive | prolative => .nonTransitional
+  | goal t | source t => t
+  | transitive => .transitional
+  | prolative => .nonTransitional
 
 theorem direction_transition_injective :
     Function.Injective fun s : Shape ↦ (s.direction, s.transition) := by
@@ -169,14 +183,10 @@ theorem exists_direction_transition_iff (d : Direction) (t : Transition) :
       d ≠ .place ∧ (d = .route → t ≠ .delimited) := by
   cases d <;> cases t <;> decide
 
-/-- The shape of a reversed path. -/
+/-- The shape of a reversed path: reversal exchanges goal and source and keeps a route. -/
 def reverse : Shape → Shape
-  | cofinal => coinitial
-  | coinitial => cofinal
-  | terminative => egressive
-  | egressive => terminative
-  | approximative => recessive
-  | recessive => approximative
+  | goal t => source t
+  | source t => goal t
   | s => s
 
 @[simp] theorem reverse_reverse (s : Shape) : s.reverse.reverse = s := by cases s <;> rfl

@@ -4,6 +4,7 @@ public import Linglib.Core.Order.RelSeries
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Hom.Bounded
 public import Mathlib.Order.Interval.Set.OrdConnected
+public import Mathlib.Order.LatticeIntervals
 public import Mathlib.Order.UpperLower.Basic
 
 /-!
@@ -33,6 +34,12 @@ order-connected set that contains neither `⊥` nor `⊤`.
   set that contains `⊤` and not `⊥`.
 * `Order.enters_iff_of_monotone`: a monotone map enters an upper set if and only if its ends lie
   on opposite sides of it.
+* `Order.enters_comp_ofDual`: a map traversed the other way enters `R` if and only if the map
+  leaves `R`. The other predicates have similar lemmas.
+* `Order.reaches_iff_enters`: a map reaches `R` if and only if it enters `R` and is inside at one
+  position only.
+* `Order.crosses_iff_exists_enters_leaves`: a map crosses `R` if and only if at some position its
+  initial segment enters `R` and its final segment leaves `R`.
 * `Order.Enters.entries_eq`, `Order.Enters.exits_eq`: a relation series that enters `R` has one
   entry into `R` and no exit from it. The other predicates have similar lemmas.
 -/
@@ -127,6 +134,119 @@ theorem enters_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsUpperSe
 theorem leaves_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsLowerSet R) :
     Leaves γ R ↔ γ ⊥ ∈ R ∧ γ ⊤ ∉ R :=
   and_iff_right (hR.preimage hγ)
+
+/-! ### Reversal -/
+
+/-- A map traversed the other way, on the dual order of positions, enters `R` if and only if the
+map leaves `R`. -/
+theorem enters_comp_ofDual : Enters (γ ∘ ofDual) R ↔ Leaves γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  simp only [Enters, Leaves, h, isUpperSet_preimage_ofDual_iff, Function.comp_apply, ofDual_bot,
+    ofDual_top]
+  tauto
+
+theorem leaves_comp_ofDual : Leaves (γ ∘ ofDual) R ↔ Enters γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  simp only [Enters, Leaves, h, isLowerSet_preimage_ofDual_iff, Function.comp_apply, ofDual_bot,
+    ofDual_top]
+  tauto
+
+/-- A map crosses `R` if and only if it does so traversed the other way. -/
+theorem crosses_comp_ofDual : Crosses (γ ∘ ofDual) R ↔ Crosses γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  simp only [Crosses, h, ordConnected_dual, Function.comp_apply, ofDual_bot, ofDual_top,
+    OrderDual.ofDual.surjective.nonempty_preimage]
+  tauto
+
+theorem reaches_comp_ofDual : Reaches (γ ∘ ofDual) R ↔ Departs γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  have hne : ((⊥ : ιᵒᵈ) ≠ ⊤ ↔ (⊥ : ι) ≠ ⊤) := by
+    rw [ne_eq, ne_eq, ← toDual_top, ← toDual_bot, toDual_inj, eq_comm]
+  refine and_congr ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩ hne
+  · ext i
+    have := congrArg (toDual i ∈ ·) h'
+    simpa [h, ← toDual_bot] using this
+  · ext i
+    rw [h, mem_preimage, h', mem_singleton_iff, mem_singleton_iff, ← toDual_bot]
+    exact ⟨fun h'' ↦ by rw [← h'', toDual_ofDual], fun h'' ↦ by rw [h'', ofDual_toDual]⟩
+
+theorem departs_comp_ofDual : Departs (γ ∘ ofDual) R ↔ Reaches γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  have hne : ((⊥ : ιᵒᵈ) ≠ ⊤ ↔ (⊥ : ι) ≠ ⊤) := by
+    rw [ne_eq, ne_eq, ← toDual_top, ← toDual_bot, toDual_inj, eq_comm]
+  refine and_congr ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩ hne
+  · ext i
+    have := congrArg (toDual i ∈ ·) h'
+    simpa [h, ← toDual_top] using this
+  · ext i
+    rw [h, mem_preimage, h', mem_singleton_iff, mem_singleton_iff, ← toDual_top]
+    exact ⟨fun h'' ↦ by rw [← h'', toDual_ofDual], fun h'' ↦ by rw [h'', ofDual_toDual]⟩
+
+omit [LinearOrder ι] [BoundedOrder ι] in
+theorem staysIn_comp_ofDual : StaysIn (γ ∘ ofDual) R ↔ StaysIn γ R := OrderDual.forall
+
+theorem approaches_comp_ofDual [Preorder β] {d : α → β} :
+    Approaches (γ ∘ ofDual) R d ↔ Recedes γ R d := by
+  have hne : ((⊥ : ιᵒᵈ) ≠ ⊤ ↔ (⊥ : ι) ≠ ⊤) := by
+    rw [ne_eq, ne_eq, ← toDual_top, ← toDual_bot, toDual_inj, eq_comm]
+  simp only [Approaches, Recedes, OrderDual.forall, Function.comp_apply, ofDual_toDual,
+    ← Function.comp_assoc, strictAnti_comp_ofDual_iff, hne]
+
+theorem recedes_comp_ofDual [Preorder β] {d : α → β} :
+    Recedes (γ ∘ ofDual) R d ↔ Approaches γ R d := by
+  have hne : ((⊥ : ιᵒᵈ) ≠ ⊤ ↔ (⊥ : ι) ≠ ⊤) := by
+    rw [ne_eq, ne_eq, ← toDual_top, ← toDual_bot, toDual_inj, eq_comm]
+  simp only [Approaches, Recedes, OrderDual.forall, Function.comp_apply, ofDual_toDual,
+    ← Function.comp_assoc, strictMono_comp_ofDual_iff, hne]
+
+/-! ### A single position inside -/
+
+/-- A map reaches `R` if and only if it enters `R` and is inside at one position only. -/
+theorem reaches_iff_enters : Reaches γ R ↔ Enters γ R ∧ (γ ⁻¹' R).Subsingleton :=
+  ⟨fun h ↦ ⟨h.enters, h.1 ▸ subsingleton_singleton⟩, fun ⟨h, hs⟩ ↦
+    ⟨hs.eq_singleton_of_mem h.2.2, fun he ↦ h.2.1 (he ▸ h.2.2)⟩⟩
+
+/-- A map departs from `R` if and only if it leaves `R` and is inside at one position only. -/
+theorem departs_iff_leaves : Departs γ R ↔ Leaves γ R ∧ (γ ⁻¹' R).Subsingleton :=
+  ⟨fun h ↦ ⟨h.leaves, h.1 ▸ subsingleton_singleton⟩, fun ⟨h, hs⟩ ↦
+    ⟨hs.eq_singleton_of_mem h.2.1, fun he ↦ h.2.2 (he ▸ h.2.1)⟩⟩
+
+/-! ### Initial and final segments -/
+
+/-- A map crosses `R` if and only if at some position its initial segment enters `R` and its
+final segment leaves `R`. -/
+theorem crosses_iff_exists_enters_leaves :
+    Crosses γ R ↔
+      ∃ c : ι, Enters (fun i : Set.Iic c ↦ γ (i : ι)) R ∧
+        Leaves (fun i : Set.Ici c ↦ γ (i : ι)) R := by
+  constructor
+  · rintro ⟨hc, ⟨c, hcR⟩, h₀, h₁⟩
+    exact ⟨c, ⟨fun i j hij hi ↦ hc.out hi hcR ⟨hij, j.2⟩, h₀, hcR⟩,
+      ⟨fun i j hji hi ↦ hc.out hcR hi ⟨j.2, hji⟩, hcR, h₁⟩⟩
+  · rintro ⟨c, he, hl⟩
+    have hcR : γ c ∈ R := he.2.2
+    refine ⟨⟨fun i hi k hk j hj ↦ ?_⟩, ⟨c, hcR⟩, he.2.1, hl.2.2⟩
+    rcases le_total j c with hjc | hcj
+    · rcases le_total i c with hic | hci
+      · exact he.1 (show (⟨i, hic⟩ : Set.Iic c) ≤ ⟨j, hjc⟩ from hj.1) hi
+      · exact le_antisymm hjc (hci.trans hj.1) ▸ hcR
+    · rcases le_total c k with hck | hkc
+      · exact hl.1 (show (⟨j, hcj⟩ : Set.Ici c) ≤ ⟨k, hck⟩ from hj.2) hk
+      · exact le_antisymm (hj.2.trans hkc) hcj ▸ hcR
+
+/-- The initial segment of a map that enters `R`, up to the first position inside `R`, reaches
+`R`. -/
+theorem Enters.reaches_Iic (h : Enters γ R) {c : ι} (hc : IsLeast (γ ⁻¹' R) c) :
+    Reaches (fun i : Set.Iic c ↦ γ (i : ι)) R := by
+  refine reaches_iff_enters.2 ⟨⟨fun i j hij hi ↦ ?_, h.2.1, hc.1⟩, fun i hi j hj ↦ ?_⟩
+  · exact h.1 (show (i : ι) ≤ j from hij) hi
+  · exact Subtype.ext (le_antisymm (i.2.trans (hc.2 hj)) (j.2.trans (hc.2 hi)))
+
+/-- The initial segment of a map that enters `R`, up to a position outside `R`, stays outside
+`R`. -/
+theorem Enters.forall_notMem_Iic (h : Enters γ R) {c : ι} (hc : γ c ∉ R) (i : Set.Iic c) :
+    γ (i : ι) ∉ R :=
+  fun hi ↦ hc (h.1 i.2 hi)
 
 /-! ### Entries and exits of a series -/
 

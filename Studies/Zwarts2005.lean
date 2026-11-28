@@ -212,7 +212,7 @@ theorem mem_paths_to_from [Preorder α] (place : Option Locative.Configuration �
     · exact absurd hk (by decide)
   · simp only [English.Adpositions.from_, Finset.mem_singleton] at hf
     subst hf
-    exact Iff.rfl
+    exact Locative.Shape.mem_paths_coinitial
 
 /-! ### Route prepositions (§4.1.2) -/
 

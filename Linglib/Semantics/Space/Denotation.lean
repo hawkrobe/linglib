@@ -12,13 +12,12 @@ mode.
 
 ## Main definitions
 
-* `Locative.Mode.Holds`: a path has a mode relative to a region.
+* `Locative.Mode.paths`: the paths of a mode relative to a region.
 * `Locative.paths`: the paths a locative describes relative to the region of a ground.
 
 ## Main results
 
-* `Locative.Mode.holds_static_iff`: the static mode and the prolative shape hold of the same
-  paths.
+* `Locative.Mode.paths_static`: the static mode and the prolative shape have the same paths.
 * `Locative.paths_static_mono`: for a monotone place function, the paths a static locative
   describes grow with the region of the ground.
 
@@ -45,22 +44,22 @@ open Order
 
 variable {ι P β : Type*} [LinearOrder ι] [BoundedOrder ι] [Preorder β]
 
-/-- A path has a mode relative to a region: it stays in the region if the mode is static, and has
-the shape of the mode otherwise. -/
-def Mode.Holds (R : Set P) (γ : ι → P) (d : P → β) : Mode → Prop
-  | .static => StaysIn γ R
-  | .directional s => HasShape R γ d s
+/-- The paths of a mode relative to a region: the paths that stay in the region if the mode is
+static, and the paths of its shape otherwise. -/
+def Mode.paths (R : Set P) (d : P → β) : Mode → Set (ι → P)
+  | .static => {γ | StaysIn γ R}
+  | .directional s => s.paths R d
 
-/-- The static mode and the prolative shape hold of the same paths. -/
-theorem Mode.holds_static_iff {R : Set P} {γ : ι → P} {d : P → β} :
-    Mode.static.Holds R γ d ↔ HasShape R γ d .prolative :=
-  Iff.rfl
+/-- The static mode and the prolative shape have the same paths. -/
+theorem Mode.paths_static {R : Set P} {d : P → β} :
+    Mode.static.paths (ι := ι) R d = Shape.prolative.paths R d :=
+  rfl
 
 /-- The paths a locative describes relative to the region `G` of a ground, given the place
 function of each configuration. -/
 def paths (place : Option Configuration → Set P → Set P) (d : P → β) (l : Locative)
     (G : Set P) : Set (ι → P) :=
-  {γ | l.mode.Holds (place l.configuration G) γ d}
+  l.mode.paths (place l.configuration G) d
 
 theorem paths_static_mono {place : Option Configuration → Set P → Set P} {d : P → β}
     {c : Option Configuration} (hf : Monotone (place c)) :
