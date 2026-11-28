@@ -4,7 +4,6 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.NormNum
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Polarity.Operator.Basic
 public import Linglib.Semantics.Polarity.Environment
 public import Studies.Chierchia2004
 public import Linglib.Data.Examples.BuccolaCrnic2021
@@ -38,9 +37,8 @@ negates only the alternatives that asymmetrically entail a sentence, so a collec
 stays downward entailing with respect to *any*, while exhaustification against every alternative
 the sentence does not entail
 [destroys that downward entailment](##strongApply_andNode_wroteTogether).
-The condition the substrate places on the environment of a weak item, downward and not upward
-entailment, is the first clause of the revised condition without the second, and
-holds of an environment that the revised condition rejects.
+Downward entailment in the restrictor of the item is the first clause of the revised condition
+without the second, and it holds of an environment that the revised condition rejects.
 
 ## Implementation notes
 
@@ -566,23 +564,12 @@ theorem strongApply_andNode_wroteTogether :
 
 /-! ### Clause (i) without clause (ii) -/
 
-/-- The environment of (26), *I don't think that the girls and some `n` have blue eyes*, as an
-operator on the restrictor of the item. -/
-def haveBlueEyesEnvironment : PolarityItem.Operator :=
-  .ofFun fun n ↦ (sentence26 n).ordinary
-
-/-- The environment of (26) meets the substrate's condition on a weak item, downward and not upward
-entailment, which is the first clause of the Revised NPI Licensing Condition without the second,
-though it fails the revised condition. -/
-theorem licensesWeak_not_licensingCondition :
-    haveBlueEyesEnvironment.LicensesWeak ∧ ¬LicensingCondition sentence26 boys := by
-  refine ⟨⟨fun _ _ _ h ↦ compl_subset_compl.2 (monotone_andSome h), fun h ↦ ?_⟩,
-    not_licensingCondition_sentence26⟩
-  have hm := h PUnit.unit (bot_le : (⊥ : Finset (Fin 4)) ≤ boys)
-  have hu : (Finset.univ : Finset (Fin 4)) ∈ (sentence26 ⊥).ordinary := by
-    simp only [sentence26, conj, WithAlternatives.ordinary_map, andSome, haveBlueEyes,
-      mem_compl_iff, mem_ofPred_eq]; decide
-  exact hm hu (by simp only [conj, andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide)
+/-- The environment of (26), *I don't think that the girls and some `n` have blue eyes*, is downward
+entailing in the restrictor of the item, the first clause of the Revised NPI Licensing Condition,
+and the sentence fails the revised condition, so the second clause is not idle. -/
+theorem antitone_not_licensingCondition :
+    Antitone (fun n ↦ (sentence26 n).ordinary) ∧ ¬LicensingCondition sentence26 boys :=
+  ⟨fun _ _ h ↦ compl_subset_compl.2 (monotone_andSome h), not_licensingCondition_sentence26⟩
 
 /-! ### The judgments -/
 
