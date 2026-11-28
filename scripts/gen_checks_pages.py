@@ -133,6 +133,7 @@ class Site:
         self.routes = {}   # for each source, the pages to read before it, in order
         self.bib = {key: (kind, f)
                     for kind, key, f in gb.parse_bib(gb.BIB.read_text(encoding="utf-8"))}
+        self.studies = studies
         self.sources = {}
         for item in self.items:
             self.sources.setdefault(item["source"], []).append(item)
@@ -175,6 +176,17 @@ class Site:
                     if not generated(u):
                         self.named.setdefault((node["module"], other["module"]),
                                               set()).add(u.split(".")[-1])
+
+    @functools.lru_cache(None)
+    def rows(self, key):
+        """The examples recorded for a work, by the label its source prints."""
+        study = match_study(key, self.studies)
+        path = ROOT / "Linglib" / "Data" / "Examples" / f"{study}.json"
+        if not (study and path.exists()):
+            sys.exit(f"wiki: no example data for [{key}]")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rows = data["examples"] if isinstance(data, dict) else data
+        return {row["source"]["paperLabel"]: row for row in rows}
 
     def title(self, module):
         """A module's first heading, from its text or else its file."""
@@ -556,13 +568,44 @@ def head(i):
     return f'<span class="head">{name}</span>{mark}'
 
 
-def module_doc(page, doc, opening=False, examples=None):
+# A paragraph of a docstring that names a work and the labels of examples of it, as in
+# `Examples [gajewski-2011]: (14a); (15b)`: the text sets each as the source prints it, from the
+# data.
+DRAWN = re.compile(r"(?m)^Examples \[(" + CITE + r")\]:[ \t]+(\S.*)$")
+
+
+def drawn(page, key, labels, count):
+    """Examples of a work drawn from its data, each numbered as an example of the text."""
+    out = []
+    for label in (x.strip() for x in labels.split(";")):
+        row = page.site.rows(key).get(label)
+        if row is None:
+            sys.exit(f"wiki: [{key}] has no example {label}")
+        count[0] += 1
+        under = (f'<p class="exr">\u2018{esc(row["translation"])}\u2019</p>'
+                 if row.get("translation") else "")
+        out.append(
+            f'<div class="ex own"><span class="exno head">Example '
+            f'<span class="no">{count[0]}.</span></span><div><p class="ext">'
+            f'<span class="exj">{esc(MARK.get(row.get("judgment"), ""))}</span>'
+            f'{esc(row["primaryText"])}</p>{under}'
+            f'<p class="exr">{esc(page.site.label(key))}, {esc(label)}</p></div></div>')
+    return out
+
+
+def module_doc(page, doc, opening=False, examples=None, count=None):
     """A module docstring as the parts of a text: what belongs to its body, and the sections that
     close it. The title is left out, and so are the lists of main declarations, which the text
     itself replaces. The paragraphs that open a page are plain prose, with no links. A paragraph
     that is only the number of one of `examples`, a source's own, is set as that example."""
     body, tail, section = [], [], None
+    count = [0] if count is None else count
+    doc = DRAWN.sub(lambda m: f"EXAMPLESOF {m.group(1)} FROM {m.group(2)}", doc)
     for kind, content in page.blocks(doc, links=not opening):
+        pull = re.fullmatch(r"<p>EXAMPLESOF (\S+) FROM (.*)</p>", content) if kind == "p" else None
+        if pull:
+            body += drawn(page, pull.group(1), html.unescape(pull.group(2)), count)
+            continue
         if kind == "h1":
             continue
         if kind[0] == "h":
@@ -755,7 +798,7 @@ def chapter_page(site, book, n, sha):
               [d for d in site.texts[module]["docs"] if lo <= d["line"] < hi], lo)
              for module, lo, hi in spans]
     page.here = {d["name"] for _, decls, _, _ in shown for d in decls}
-    body, panel, count = [], {}, 0
+    body, panel, count = [], {}, [0]
     if chapter.get("question"):
         body.append(f'<div class="prose"><p><em>{page.inline(chapter["question"])}</em></p></div>')
     for module, decls, docs, lo in shown:
@@ -765,10 +808,10 @@ def chapter_page(site, book, n, sha):
                         + [(d["line"], "decl", d) for d in decls], key=lambda t: t[0])
         for _, what, x in stream:
             if what == "doc":
-                body += module_doc(page, x["doc"])[0]
+                body += module_doc(page, x["doc"], count=count)[0]
             else:
-                count += 1
-                body.append(declaration(site, page, x, count, panel))
+                count[0] += 1
+                body.append(declaration(site, page, x, count[0], panel))
     title = f'{n + 1}. {chapter["title"]}'
     site.titles[page.path] = title   # the chart names the page it is drawn for
     crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / ' + esc(book["title"]))
@@ -788,16 +831,16 @@ def module_page(site, module, sha):
     page.here = {d["name"] for d in shown}
     stream = sorted([(d["line"], "doc", d) for d in text["docs"]]
                     + [(d["line"], "decl", d) for d in shown], key=lambda t: t[0])
-    body, tail, panel, count, title = [], [], {}, 0, site.titles[module]
+    body, tail, panel, count, title = [], [], {}, [0], site.titles[module]
     first = min(text["docs"], key=lambda d: d["line"], default=None)
     for _, what, x in stream:
         if what == "doc":
-            more, closing = module_doc(page, x["doc"], opening=x is first)
+            more, closing = module_doc(page, x["doc"], opening=x is first, count=count)
             body += more
             tail += closing
             continue
-        count += 1
-        body.append(declaration(site, page, x, count, panel))
+        count[0] += 1
+        body.append(declaration(site, page, x, count[0], panel))
 
     # Under the file: the sources whose items it states, and the files that use it where no
     # longer path says so.
