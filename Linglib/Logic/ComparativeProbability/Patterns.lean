@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Antisymmetrization
 public import Linglib.Logic.ComparativeProbability.Defs
 
 /-!
@@ -13,6 +14,18 @@ against symmetric fuzzy measures. Each pattern is a predicate on a likelihood re
 Boolean algebra, with the account's modals (V6, V7) and conditional (V8–V10) as parameters; I1
 is `RightUnion`. Each valid pattern is derived once from the axioms in `Defs.lean`, so a model
 discharges it by instance resolution.
+
+A likelihood order defines *probably*: `△a` holds when `a` is strictly more likely than its
+complement, as in the logics of comparative probability that Holliday and Icard compare. Over a
+monotone order the contradiction is never probable and, when the order is non-trivial, the
+tautology always is; over a monotone transitive order *probably* is upward closed.
+
+## Main definitions
+
+* `Probably`: `a` is strictly more likely than its complement.
+* `RightUnion`: Halpern's union property `J`.
+* `DeterminedBySingletons`: comparisons with a single world reduce to comparisons of single
+  worlds, Halpern's second property of Lewis's comparative possibility.
 
 ## Main statements
 
@@ -31,12 +44,46 @@ discharges it by instance resolution.
 
 * [yalcin-2010]
 * [holliday-icard-2013]
+* [halpern-2003]
 * [lassiter-2015]
 -/
 
 @[expose] public section
 
 namespace ComparativeProbability
+
+section Probably
+
+variable {α : Type*} [BooleanAlgebra α] {r : α → α → Prop} {a b : α}
+
+/-! ### *Probably* -/
+
+/-- `Probably r a` ("`△a`") says that `a` is strictly more likely than its complement. -/
+def Probably (r : α → α → Prop) (a : α) : Prop := AsymmRel r a aᶜ
+
+/-- A relation is right-union closed, Halpern's axiom `J`, when `a ≽ b` and `a ≽ c` give
+`a ≽ (b ⊔ c)`. This union property separates the l-lifting from the additive semantics. -/
+def RightUnion {β : Type*} [SemilatticeSup β] (r : β → β → Prop) : Prop :=
+  ∀ a b c, r a b → r a c → r a (b ⊔ c)
+
+/-- A relation on propositions is determined by singletons when `r A {b}` gives some `a ∈ A`
+with `r {a} {b}`. With `RightUnion` it characterizes Lewis's comparative possibility. -/
+def DeterminedBySingletons {β : Type*} (r : Set β → Set β → Prop) : Prop :=
+  ∀ (A : Set β) (b : β), r A {b} → ∃ a ∈ A, r {a} {b}
+
+theorem Probably.mono [IsLikelihoodMono r] [IsTrans α r] (hab : a ≤ b) (ha : Probably r a) :
+    Probably r b :=
+  AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel (IsLikelihoodMono.mono _ _ hab) ha)
+    (IsLikelihoodMono.mono _ _ (compl_le_compl hab))
+
+theorem probably_top [IsLikelihoodMono r] [IsNontrivial r] : Probably r ⊤ := by
+  rw [Probably, compl_top]
+  exact ⟨rel_bot _, IsNontrivial.bot_not_ge_top⟩
+
+theorem not_probably_bot [IsLikelihoodMono r] : ¬ Probably r ⊥ := fun h ↦
+  h.2 (by rw [compl_bot]; exact top_rel _)
+
+end Probably
 
 variable {α : Type*} [BooleanAlgebra α] (r : α → α → Prop)
 
