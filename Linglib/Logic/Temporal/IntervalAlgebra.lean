@@ -92,7 +92,7 @@ variable {T : Type*} [LinearOrder T]
 /-- The relation of an element relates an interval to the intervals that stand to it in one of
 the element's relations. -/
 def toSetRel (C : IntervalAlgebra) : SetRel (NonemptyInterval T) (NonemptyInterval T) :=
-  {p | relation p.2 p.1 ∈ C}
+  {p | relation p.snd p.fst ∈ C}
 
 variable {i j : NonemptyInterval T}
 
@@ -116,11 +116,11 @@ theorem toSetRel_sup (C D : IntervalAlgebra) :
 by their relation. -/
 theorem toSetRel_eq_preimage (C : IntervalAlgebra) :
     (toSetRel C : SetRel (NonemptyInterval T) _) =
-      (fun p : NonemptyInterval T × NonemptyInterval T ↦ relation p.2 p.1) ⁻¹' {r | r ∈ C} :=
+      (fun p : NonemptyInterval T × NonemptyInterval T ↦ relation p.snd p.fst) ⁻¹' {r | r ∈ C} :=
   rfl
 
 @[simp] theorem toSetRel_top : (toSetRel ⊤ : SetRel (NonemptyInterval T) _) = Set.univ :=
-  Set.eq_univ_of_forall fun p ↦ Finset.mem_univ (relation p.2 p.1)
+  Set.eq_univ_of_forall fun p ↦ Finset.mem_univ (relation p.snd p.fst)
 
 theorem toSetRel_inf (C D : IntervalAlgebra) :
     (toSetRel (C ⊓ D) : SetRel (NonemptyInterval T) _) = toSetRel C ∩ toSetRel D := by
@@ -146,7 +146,7 @@ def toSetRelHom :
 
 /-- On an order with four points every relation is that of some two intervals. -/
 theorem surjective_relation (f : Fin 4 ↪o T) :
-    Function.Surjective fun p : NonemptyInterval T × NonemptyInterval T ↦ relation p.2 p.1 :=
+    Function.Surjective fun p : NonemptyInterval T × NonemptyInterval T ↦ relation p.snd p.fst :=
   fun r ↦ let ⟨i, j, h⟩ := exists_relation_eq r
     ⟨(j.map f.toOrderHom, i.map f.toOrderHom), (relation_map f i j).trans h⟩
 
@@ -178,7 +178,7 @@ end LinearOrder
 /-- The partition scheme of the intervals of a linear order: two intervals stand in one of the
 relations of Allen. -/
 def scheme (T : Type*) [LinearOrder T] : PartitionScheme (NonemptyInterval T) Relation where
-  index p := relation p.2 p.1
+  index p := relation p.snd p.fst
   inv := Relation.inv
   index_swap _ := (inv_relation _ _).symm
 
@@ -232,9 +232,9 @@ standing in `D` to a second that stands in `C` to the third, read off the interv
 points. -/
 @[irreducible] protected def mul (C D : IntervalAlgebra) : IntervalAlgebra :=
   ((Finset.univ : Finset (NonemptyInterval (Fin 6) × NonemptyInterval (Fin 6))).filter
-      fun x ↦ relation x.1 x.2 ∈ D).biUnion fun x ↦
-    ((Finset.univ : Finset (NonemptyInterval (Fin 6))).filter fun y ↦ relation x.2 y ∈ C).image
-      (relation x.1)
+      fun x ↦ relation x.fst x.snd ∈ D).biUnion fun x ↦
+    ((Finset.univ : Finset (NonemptyInterval (Fin 6))).filter fun y ↦ relation x.snd y ∈ C).image
+      (relation x.fst)
 
 /-- `C * D` holds of an interval and a third when the third stands to some second in `D` and the
 second to the interval in `C`. -/
@@ -452,12 +452,12 @@ theorem mem_toSetRel_le : (j, i) ∈ toSetRel le ↔ i ≤ j := relation_mem_le
 
 /-- The relation of containment is the order of intervals. -/
 theorem toSetRel_le :
-    (toSetRel le : SetRel (NonemptyInterval T) _) = {x | x.2 ≤ x.1} :=
+    (toSetRel le : SetRel (NonemptyInterval T) _) = {x | x.snd ≤ x.fst} :=
   Set.ext fun _ ↦ mem_toSetRel_le
 
 /-- The relation of the converse of containment is the converse order of intervals. -/
 theorem toSetRel_inv_le :
-    (toSetRel le⁻¹ : SetRel (NonemptyInterval T) _) = {x | x.1 ≤ x.2} := by
+    (toSetRel le⁻¹ : SetRel (NonemptyInterval T) _) = {x | x.fst ≤ x.snd} := by
   rw [toSetRel_inv, toSetRel_le]
   rfl
 

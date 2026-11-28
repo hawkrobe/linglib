@@ -36,6 +36,8 @@ along converse relations.
 * `ModalLogic.box_compl_eq_iff`: Negation Swap defines the graphs of functions.
 * `ModalLogic.id_le_box_comp_diamond_iff`: `p → □[R] ◇[S] p` is valid iff `R.inv ⊆ S`.
 * `ModalLogic.diamond_box_gc_iff`: `◇[S]` is left adjoint to `□[R]` iff `R.inv = S`.
+* `ModalLogic.diamond_comp_box_le_iff`: `◇[A] □[B'] p → □[B] ◇[A] p` is valid iff
+  `A.inv ○ B ⊆ B' ○ A.inv`.
 
 ## Implementation notes
 
@@ -50,6 +52,8 @@ properties to one would run on every search for it.
 * [blackburn-derijke-venema-2001]
 * [prior-1967]
 * [goranko-2023]
+* [gabbay-shehtman-1998]
+* [gabbay-kurucz-wolter-zakharyaschev-2003]
 -/
 
 @[expose] public section
@@ -328,5 +332,24 @@ theorem diamond_box_gc_iff : GaloisConnection (Diamond S) (Box R) ↔ R.inv = S 
     (diamond_le_diamond_iff.1 fun p ↦ (key p).ge)
 
 end Pair
+
+section ChurchRosser
+
+variable {α β : Type*} {A : SetRel α β} {B : SetRel α α} {B' : SetRel β β}
+
+/-- The schema `◇[A] □[B'] p → □[B] ◇[A] p` is valid exactly when a step along `A` and a step
+along `B` from one point are completed by a step along `B'` and a step along `A`. With `B = B'`
+this is the Church–Rosser property of a frame with two relations, which every product of two
+frames has ([gabbay-shehtman-1998], [gabbay-kurucz-wolter-zakharyaschev-2003]). -/
+theorem diamond_comp_box_le_iff :
+    Diamond A ∘ Box B' ≤ Box B ∘ Diamond A ↔ A.inv ○ B ⊆ B' ○ A.inv where
+  mp h := fun ⟨y, z⟩ ⟨x, hxy, hxz⟩ ↦
+    let ⟨w, hzw, hyw⟩ := h (y ~[B'] ·) x ⟨y, hxy, fun _ hw ↦ hw⟩ z hxz
+    ⟨w, hyw, hzw⟩
+  mpr h _ x := fun ⟨y, hxy, hy⟩ z hxz ↦
+    let ⟨w, hyw, hzw⟩ := h (a := (y, z)) ⟨x, hxy, hxz⟩
+    ⟨w, hzw, hy w hyw⟩
+
+end ChurchRosser
 
 end ModalLogic
