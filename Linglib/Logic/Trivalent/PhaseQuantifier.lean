@@ -185,7 +185,7 @@ stretch that ends at `t`, enters the set on which `P` holds. -/
 theorem phaseQuantifier_false_eq_true_iff_enters :
     phaseQuantifier Bool.false P t = .true ↔ ∃ I : NonemptyInterval ι, I.fst < t ∧ I.snd = t ∧
       Order.Enters (fun i : Icc I.fst I.snd ↦ (i : ι)) {j | P j} := by
-  simp only [phaseQuantifier_false_eq_true_iff, Order.enters_iff_monotone]
+  rw [phaseQuantifier_false_eq_true_iff]
   constructor
   · rintro ⟨⟨s, hs, hP, hm⟩, ht⟩
     exact ⟨⟨(s, t), hs.le⟩, hs, rfl, fun a b hab ha ↦ hm a.2 b.2 hab ha, hP, ht⟩

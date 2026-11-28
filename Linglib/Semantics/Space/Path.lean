@@ -41,9 +41,8 @@ path and of a concatenation.
 
 Pantcheva derives a delimited or a non-transitional path from a transitional one by picking an
 interval of its positions. Here the three goal-oriented shapes are defined by what such an
-interval is. A path that reaches a region is one that enters it and is inside at one position
-only, the part of an entering path up to its first position inside reaches the region, and the
-part before that position is outside throughout. A route path is a goal path followed by a source
+interval is: a delimited path enters the region and is inside at one position only, and a
+non-transitional one is outside throughout. A route path is a goal path followed by a source
 path.
 
 The sources define the approximative shape differently. Pantcheva's path is never at the ground
@@ -73,11 +72,12 @@ variable {ι κ α β : Type*} [LinearOrder ι] [BoundedOrder ι] [LinearOrder �
   [Preorder β] (R : Set α) (d : α → β)
 
 /-- The goal-oriented paths with a given transition, relative to `R`: the paths that enter `R`,
-those that reach it, and those that approach it by `d`. -/
+those that enter it and are inside at one position only, and those that are outside throughout
+and nearer by `d` at each later position, of which they have more than one. -/
 def Transition.goalPaths : Transition → Set (ι → α)
   | .transitional => {γ | Enters γ R}
-  | .delimited => {γ | Reaches γ R}
-  | .nonTransitional => {γ | Approaches γ R d}
+  | .delimited => {γ | Enters γ R ∧ (γ ⁻¹' R).Subsingleton}
+  | .nonTransitional => {γ | (∀ i, γ i ∉ R) ∧ StrictAnti (d ∘ γ) ∧ Nontrivial ι}
 
 /-- The paths of a shape relative to the region `R`, `d` measuring distance from it. A source path
 is a goal path traversed the other way. -/
@@ -85,40 +85,54 @@ def Shape.paths : Shape → Set (ι → α)
   | .goal t => t.goalPaths R d
   | .source t => {γ | γ ∘ ofDual ∈ t.goalPaths R d}
   | .transitive => {γ | Crosses γ R}
-  | .prolative => {γ | StaysIn γ R}
+  | .prolative => {γ | ∀ i, γ i ∈ R}
 
 namespace Shape
 
 variable {R d} {γ : ι → α} {s t : Shape}
 
 @[simp] theorem mem_paths_cofinal : γ ∈ cofinal.paths R d ↔ Enters γ R := .rfl
-@[simp] theorem mem_paths_terminative : γ ∈ terminative.paths R d ↔ Reaches γ R := .rfl
-@[simp] theorem mem_paths_approximative : γ ∈ approximative.paths R d ↔ Approaches γ R d := .rfl
+
+@[simp] theorem mem_paths_terminative :
+    γ ∈ terminative.paths R d ↔ Enters γ R ∧ (γ ⁻¹' R).Subsingleton := .rfl
+
+@[simp] theorem mem_paths_approximative :
+    γ ∈ approximative.paths R d ↔ (∀ i, γ i ∉ R) ∧ StrictAnti (d ∘ γ) ∧ Nontrivial ι := .rfl
+
 @[simp] theorem mem_paths_transitive : γ ∈ transitive.paths R d ↔ Crosses γ R := .rfl
-@[simp] theorem mem_paths_prolative : γ ∈ prolative.paths R d ↔ StaysIn γ R := .rfl
+@[simp] theorem mem_paths_prolative : γ ∈ prolative.paths R d ↔ ∀ i, γ i ∈ R := .rfl
+
+omit [LinearOrder ι] [BoundedOrder ι] in
+private theorem subsingleton_preimage_comp_ofDual :
+    ((γ ∘ ofDual) ⁻¹' R).Subsingleton ↔ (γ ⁻¹' R).Subsingleton :=
+  ⟨fun h a ha b hb ↦ toDual.injective (h (x := toDual a) ha (y := toDual b) hb),
+    fun h _ ha _ hb ↦ ofDual.injective (h ha hb)⟩
 
 /-- A coinitial path leaves the region. -/
 @[simp] theorem mem_paths_coinitial : γ ∈ coinitial.paths R d ↔ Leaves γ R :=
   enters_comp_ofDual
 
-/-- An egressive path departs from the region. -/
-@[simp] theorem mem_paths_egressive : γ ∈ egressive.paths R d ↔ Departs γ R :=
-  reaches_comp_ofDual
+/-- An egressive path leaves the region and is inside it at one position only. -/
+@[simp] theorem mem_paths_egressive :
+    γ ∈ egressive.paths R d ↔ Leaves γ R ∧ (γ ⁻¹' R).Subsingleton :=
+  and_congr enters_comp_ofDual subsingleton_preimage_comp_ofDual
 
-/-- A recessive path recedes from the region. -/
-@[simp] theorem mem_paths_recessive : γ ∈ recessive.paths R d ↔ Recedes γ R d :=
-  approaches_comp_ofDual
+/-- A recessive path is outside the region throughout and farther from it at each later
+position. -/
+@[simp] theorem mem_paths_recessive :
+    γ ∈ recessive.paths R d ↔ (∀ i, γ i ∉ R) ∧ StrictMono (d ∘ γ) ∧ Nontrivial ι :=
+  and_congr OrderDual.forall (and_congr (strictAnti_comp_ofDual_iff (f := d ∘ γ)) Iff.rfl)
 
 /-- The condition on a path of each shape, by cases. -/
 private def Holds (R : Set α) (d : α → β) (γ : ι → α) : Shape → Prop
   | .goal .transitional => Enters γ R
-  | .goal .delimited => Reaches γ R
-  | .goal .nonTransitional => Approaches γ R d
+  | .goal .delimited => Enters γ R ∧ (γ ⁻¹' R).Subsingleton
+  | .goal .nonTransitional => (∀ i, γ i ∉ R) ∧ StrictAnti (d ∘ γ) ∧ Nontrivial ι
   | .source .transitional => Leaves γ R
-  | .source .delimited => Departs γ R
-  | .source .nonTransitional => Recedes γ R d
+  | .source .delimited => Leaves γ R ∧ (γ ⁻¹' R).Subsingleton
+  | .source .nonTransitional => (∀ i, γ i ∉ R) ∧ StrictMono (d ∘ γ) ∧ Nontrivial ι
   | .transitive => Crosses γ R
-  | .prolative => StaysIn γ R
+  | .prolative => ∀ i, γ i ∈ R
 
 private theorem mem_paths_iff : γ ∈ s.paths R d ↔ Holds R d γ s := by
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
@@ -129,10 +143,10 @@ theorem ordConnected_of_mem_paths (h : γ ∈ s.paths R d) : (γ ⁻¹' R).OrdCo
   rw [mem_paths_iff] at h
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
   · exact h.1.ordConnected
-  · rw [h.1]; exact ordConnected_singleton
+  · exact h.1.1.ordConnected
   · rw [show γ ⁻¹' R = ∅ from eq_empty_of_forall_notMem h.1]; exact ordConnected_empty
   · exact h.1.ordConnected
-  · rw [h.1]; exact ordConnected_singleton
+  · exact h.1.1.ordConnected
   · rw [show γ ⁻¹' R = ∅ from eq_empty_of_forall_notMem h.1]; exact ordConnected_empty
   · exact h.1
   · rw [show γ ⁻¹' R = univ from eq_univ_of_forall h]; exact ordConnected_univ
@@ -169,10 +183,10 @@ private theorem Holds.ends (h : Holds R d γ s) :
       (γ ⊤ ∈ R ↔ s ∈ [cofinal, terminative, prolative]) := by
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
   · simp [h.2.1, h.2.2]
-  · have h := Reaches.enters h; simp [h.2.1, h.2.2]
+  · simp [h.1.2.1, h.1.2.2]
   · simp [h.1 ⊥, h.1 ⊤]
   · simp [h.2.1, h.2.2]
-  · have h := Departs.leaves h; simp [h.2.1, h.2.2]
+  · simp [h.1.2.1, h.1.2.2]
   · simp [h.1 ⊥, h.1 ⊤]
   · simp [h.2.2.1, h.2.2.2]
   · simp [h ⊥, h ⊤]
@@ -186,39 +200,34 @@ theorem direction_eq_of_mem_paths (hs : γ ∈ s.paths R d) (ht : γ ∈ t.paths
   have h₁ := hs.ends.2.symm.trans ht.ends.2
   have outside (hs : Crosses γ R) (ht : ∀ i, γ i ∉ R) : False :=
     hs.2.1.elim fun i hi ↦ ht i hi
-  have opposite (ha : Approaches γ R d) (hr : Recedes γ R d) : False :=
-    have hlt := lt_of_le_of_ne (bot_le (a := (⊤ : ι))) ha.2.2
-    lt_asymm (ha.2.1 hlt) (hr.2.1 hlt)
+  have opposite (ha : StrictAnti (d ∘ γ) ∧ Nontrivial ι) (hr : StrictMono (d ∘ γ)) : False :=
+    have := ha.2
+    lt_asymm (ha.1 (bot_lt_top (α := ι))) (hr bot_lt_top)
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _ <;>
     rcases t with (_ | _ | _) | (_ | _ | _) | _ | _ <;> first
     | decide
     | (exfalso; revert h₀ h₁; decide)
     | exact (outside hs ht.1).elim
     | exact (outside ht hs.1).elim
-    | exact (opposite hs ht).elim
-    | exact (opposite ht hs).elim
+    | exact (opposite hs.2 ht.2.1).elim
+    | exact (opposite ht.2 hs.2.1).elim
 
 private theorem Holds.comp (h : Holds R d γ s) (e : κ ≃o ι) : Holds R d (γ ∘ e) s := by
   have hpre : (γ ∘ e) ⁻¹' R = e ⁻¹' (γ ⁻¹' R) := rfl
-  have hne : ((⊥ : κ) ≠ ⊤ ↔ (⊥ : ι) ≠ ⊤) := by
-    rw [ne_eq, ne_eq, ← e.injective.eq_iff, map_bot, map_top]
-  have terminal (h : Reaches γ R) : Reaches (γ ∘ e) R := by
-    refine ⟨?_, hne.2 h.2⟩
-    ext k
-    show e k ∈ γ ⁻¹' R ↔ k = ⊤
-    rw [h.1, mem_singleton_iff, ← map_top e, e.injective.eq_iff]
-  have initial (h : Departs γ R) : Departs (γ ∘ e) R := by
-    refine ⟨?_, hne.2 h.2⟩
-    ext k
-    show e k ∈ γ ⁻¹' R ↔ k = ⊥
-    rw [h.1, mem_singleton_iff, ← map_bot e, e.injective.eq_iff]
+  have enters (h : Enters γ R) : Enters (γ ∘ e) R :=
+    ⟨hpre ▸ h.1.preimage e.monotone, by simpa using h.2.1, by simpa using h.2.2⟩
+  have leaves (h : Leaves γ R) : Leaves (γ ∘ e) R :=
+    ⟨hpre ▸ h.1.preimage e.monotone, by simpa using h.2.1, by simpa using h.2.2⟩
+  have single (h : (γ ⁻¹' R).Subsingleton) : ((γ ∘ e) ⁻¹' R).Subsingleton :=
+    fun _ ha _ hb ↦ e.injective (h ha hb)
+  have nontrivial (h : Nontrivial ι) : Nontrivial κ := e.symm.injective.nontrivial
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
-  · exact ⟨hpre ▸ h.1.preimage e.monotone, by simpa using h.2.1, by simpa using h.2.2⟩
-  · exact terminal h
-  · exact ⟨fun k ↦ h.1 (e k), h.2.1.comp_strictMono e.strictMono, hne.2 h.2.2⟩
-  · exact ⟨hpre ▸ h.1.preimage e.monotone, by simpa using h.2.1, by simpa using h.2.2⟩
-  · exact initial h
-  · exact ⟨fun k ↦ h.1 (e k), h.2.1.comp e.strictMono, hne.2 h.2.2⟩
+  · exact enters h
+  · exact ⟨enters h.1, single h.2⟩
+  · exact ⟨fun k ↦ h.1 (e k), h.2.1.comp_strictMono e.strictMono, nontrivial h.2.2⟩
+  · exact leaves h
+  · exact ⟨leaves h.1, single h.2⟩
+  · exact ⟨fun k ↦ h.1 (e k), h.2.1.comp e.strictMono, nontrivial h.2.2⟩
   · obtain ⟨hc, ⟨i, hi⟩, h₀, h₁⟩ := h
     exact ⟨hpre ▸ hc.preimage_mono e.monotone, ⟨e.symm i, by simpa using hi⟩,
       by simpa using h₀, by simpa using h₁⟩
@@ -233,8 +242,11 @@ theorem comp_mem_paths (e : κ ≃o ι) : γ ∘ e ∈ s.paths R d ↔ γ ∈ s.
 theorem comp_ofDual_mem_paths : γ ∘ ofDual ∈ s.paths R d ↔ γ ∈ s.reverse.paths R d := by
   rw [mem_paths_iff, mem_paths_iff]
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
-  exacts [enters_comp_ofDual, reaches_comp_ofDual, approaches_comp_ofDual, leaves_comp_ofDual,
-    departs_comp_ofDual, recedes_comp_ofDual, crosses_comp_ofDual, staysIn_comp_ofDual]
+  exacts [enters_comp_ofDual, and_congr enters_comp_ofDual subsingleton_preimage_comp_ofDual,
+    and_congr OrderDual.forall (and_congr (strictAnti_comp_ofDual_iff (f := d ∘ γ)) Iff.rfl),
+    leaves_comp_ofDual, and_congr leaves_comp_ofDual subsingleton_preimage_comp_ofDual,
+    and_congr OrderDual.forall (and_congr (strictMono_comp_ofDual_iff (f := d ∘ γ)) Iff.rfl),
+    crosses_comp_ofDual, OrderDual.forall]
 
 end Shape
 
@@ -258,22 +270,20 @@ theorem entries_eq_zero_of_head_mem (h : ⇑p ∈ s.paths R d) (h0 : p.head ∈ 
   rw [mem_paths_iff] at h
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
   · exact absurd h0 h.2.1
-  · exact absurd h0 (Reaches.enters h).2.1
+  · exact absurd h0 h.1.2.1
   · exact absurd h0 (h.1 _)
   · exact Leaves.entries_eq h
-  · exact (Departs.leaves h).entries_eq
+  · exact h.1.entries_eq
   · exact absurd h0 (h.1 _)
   · exact absurd h0 h.2.2.1
-  · exact StaysIn.entries_eq h
+  · exact RelSeries.stepCount_eq_zero_iff.2 fun _ hi ↦ hi.1 (h _)
 
 /-- Concatenation keeps a shape without a transition. -/
 theorem smash_mem_paths (hs : ¬ s.IsBounded) (hp : ⇑p ∈ s.paths R d) (hq : ⇑q ∈ s.paths R d)
     (h : p.last = q.head) : ⇑(p.smash q h) ∈ s.paths R d := by
   rw [mem_paths_iff] at hp hq ⊢
-  have hne (hne : (⊥ : Fin (p.length + 1)) ≠ ⊤) : (⊥ : Fin (p.length + q.length + 1)) ≠ ⊤ := by
-    simp only [ne_eq, Fin.ext_iff, bot_eq_zero, Fin.top_eq_last, Fin.val_zero, Fin.val_last]
-      at hne ⊢
-    omega
+  have hne (hne : Nontrivial (Fin (p.length + 1))) : Nontrivial (Fin (p.length + q.length + 1)) :=
+    Fin.nontrivial_iff_two_le.2 (by have := Fin.nontrivial_iff_two_le.1 hne; omega)
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
   · exact absurd (by decide) hs
   · exact absurd (by decide) hs
@@ -298,10 +308,10 @@ theorem smash_notMem_paths (hs : s.IsBounded) (hp : ⇑p ∈ s.paths R d) (hq : 
     hp.2.2 (by rw [RelSeries.apply_top, h, ← RelSeries.apply_bot]; exact hq.2.1)
   rcases s with (_ | _ | _) | (_ | _ | _) | _ | _
   · exact (cofinal hp hq).elim
-  · exact (cofinal (Reaches.enters hp) (Reaches.enters hq)).elim
+  · exact (cofinal hp.1 hq.1).elim
   · exact absurd hs (by decide)
   · exact (coinitial hp hq).elim
-  · exact (coinitial (Departs.leaves hp) (Departs.leaves hq)).elim
+  · exact (coinitial hp.1 hq.1).elim
   · exact absurd hs (by decide)
   · intro hr
     have := Crosses.entries_eq hr

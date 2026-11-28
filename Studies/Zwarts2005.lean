@@ -291,11 +291,13 @@ theorem toPP_not_quantized {x a b : Loc} (ha : a ≠ x) (hb : b ≠ x) :
   have hp : Path.ofPoints a [x] ∈ toPP {x} := by
     have key : ∀ i : Fin 2, Path.ofPoints a [x] i ∈ ({x} : Set Loc) ↔ i = ⊤ := by
       intro i; fin_cases i <;> simp [Path.ofPoints, ha, Fin.top_eq_last]
-    exact Order.Reaches.enters ⟨Set.ext key, (by decide : (⊥ : Fin 2) ≠ ⊤)⟩
+    exact ⟨fun i j hij hi ↦ (key j).2 (top_le_iff.1 ((key i).1 hi ▸ hij)),
+      fun h ↦ absurd ((key ⊥).1 h) (by decide), (key ⊤).2 rfl⟩
   have hq : Path.ofPoints b [a, x] ∈ toPP {x} := by
     have key : ∀ i : Fin 3, Path.ofPoints b [a, x] i ∈ ({x} : Set Loc) ↔ i = ⊤ := by
       intro i; fin_cases i <;> simp [Path.ofPoints, ha, hb, Fin.top_eq_last, Fin.ext_iff]
-    exact Order.Reaches.enters ⟨Set.ext key, (by decide : (⊥ : Fin 3) ≠ ⊤)⟩
+    exact ⟨fun i j hij hi ↦ (key j).2 (top_le_iff.1 ((key i).1 hi ▸ hij)),
+      fun h ↦ absurd ((key ⊥).1 h) (by decide), (key ⊤).2 rfl⟩
   exact h hp hq (fun he ↦ by simpa [Path.ofPoints] using congrArg RelSeries.length he)
     (Path.le_iff_infix.mpr ⟨[b], [], by simp⟩)
 

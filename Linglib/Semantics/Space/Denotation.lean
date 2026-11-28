@@ -47,7 +47,7 @@ variable {ι P β : Type*} [LinearOrder ι] [BoundedOrder ι] [Preorder β]
 /-- The paths of a mode relative to a region: the paths that stay in the region if the mode is
 static, and the paths of its shape otherwise. -/
 def Mode.paths (R : Set P) (d : P → β) : Mode → Set (ι → P)
-  | .static => {γ | StaysIn γ R}
+  | .static => {γ | ∀ i, γ i ∈ R}
   | .directional s => s.paths R d
 
 /-- The static mode and the prolative shape have the same paths. -/
