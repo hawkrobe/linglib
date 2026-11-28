@@ -159,13 +159,20 @@ instance : ∀ ℓ s, Decidable (Predicted ℓ s)
 
 end Cells
 
-/-- Apart from *few*, an example is acceptable exactly when the account predicts its item under
-its licenser: the weak items wherever the licenser is downward entailing modulo presupposition,
-the strong items where it is still downward entailing with presupposition and direct implicature
-counted, (1), (7), (14), (15), (39)–(41). -/
+/-- The conditions are necessary: apart from *few*, an item is acceptable only where its
+licenser meets the condition for its strength, downward entailment modulo presupposition for a
+weak item and downward entailment with presupposition and direct implicature counted for a
+strong one, (14), (15), (39)–(41). -/
 theorem judgments_predicted :
     ∀ x : Example, ∀ ℓ ∈ x.licenser, ℓ ≠ .few → ∀ s ∈ x.strength,
-      x.datum.judgment.band = .ofProp (Predicted ℓ s) := by
+      x.datum.judgment.band = .accepted → Predicted ℓ s := by
+  decide +kernel
+
+-- The conditions exclude each example the paper stars: its licenser fails the condition for the
+-- strength of its item, (1), (7), (15b), (39)–(41).
+theorem starred_excluded :
+    ∀ x : Example, ∀ ℓ ∈ x.licenser, ∀ s ∈ x.strength,
+      x.datum.judgment.band = .rejected → ¬ Predicted ℓ s := by
   decide +kernel
 
 -- Every example names its licenser and the strength of its item, so none is left untested.
@@ -173,7 +180,7 @@ theorem covered : ∀ x : Example, x.licenser.isSome ∧ x.strength.isSome := by
   decide +kernel
 
 /-- Strong items are attested under *few*, (16)–(18), whose enriched meaning is not downward
-entailing. -/
+entailing, so the condition on strong items fails there as it stands. -/
 theorem few_attested :
     ∀ x : Example, x.licenser = some .few →
       x.datum.judgment.band = .accepted ∧ Predicted .few .weak ∧ ¬ Predicted .few .strong := by

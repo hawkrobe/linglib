@@ -18,12 +18,12 @@ most n*, *few*, *no one*, and *none of*, and are *weak*. Dutch *ook maar iets* '
 and *bijster* 'very' and German *auch nur irgendetwas* and *sonderlich* occur only under the last
 two, and are *strong*. English *one bit* and Dutch *mals* 'tender' occur only with the negative
 adverb, and are *superstrong*. His laws identify the three types by the functions that the
-contexts denote: the weak items need a monotone decreasing context, the strong items an
-anti-additive one, and the superstrong items an antimorphic one. Each example names its item and
-its negative expression, and the laws are tested on the expression as a function. Since *at most
-n* and *few* are monotone decreasing but not anti-additive, and *no* is anti-additive but not
-antimorphic, the acceptable examples are exactly those whose expression has the strength that
-the item requires.
+contexts denote, as necessary conditions: a weak item needs a monotone decreasing context, a strong
+item an anti-additive one, and a superstrong item an antimorphic one. Each example names its item
+and its negative expression, and the laws are tested on the expression as a function. *At most n*
+and *few* are monotone decreasing but not anti-additive, and *no* is anti-additive but not
+antimorphic, so each acceptable example has an expression of the strength its item requires, and
+each starred example lacks it.
 
 The functions are classified through the quantifiers they are built from. A quantifier is a set of
 elements of a Boolean algebra. It is a *quasi-ideal* if it contains a join exactly when it contains
@@ -69,11 +69,18 @@ instance : ∀ q s, Decidable (Holds q s)
   | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ => decidable_of_iff _ holds_nobody_iff.symm
   | .not, s => isTrue fun _ ↦ Negation.hasStrength_compl s
 
-/-- An example is acceptable exactly when its negative expression has the strength that the laws
-require of the context of its item, (1)–(4), (21) and (22). -/
+/-- The laws are necessary conditions, (23): an item is acceptable only where the negative
+expression has the strength the item requires, (1)–(4), (21) and (22). -/
 theorem judgments_predicted :
     ∀ x : Example, ∀ q ∈ x.expression, ∀ i ∈ x.item,
-      x.datum.judgment.band = .ofProp (Holds q (required i)) := by
+      x.datum.judgment.band = .accepted → Holds q (required i) := by
+  decide +kernel
+
+-- The laws exclude each example the paper stars: its negative expression lacks the strength its
+-- item requires, (2a), (2c), (4a), (4c), (21a), (21b), (22a), (22b).
+theorem starred_excluded :
+    ∀ x : Example, ∀ q ∈ x.expression, ∀ i ∈ x.item,
+      x.datum.judgment.band = .rejected → ¬ Holds q (required i) := by
   decide +kernel
 
 -- Every example names its negative expression and its item, so none is left untested.
