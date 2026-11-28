@@ -339,8 +339,7 @@ theorem judgments_predicted :
     ∀ p ∈ links, p.1.judgment = .acceptable → p.2.environment.EnrichedDE := by
   decide +kernel
 
-/-- The condition excludes the strict NPI under negated *be certain*, which is not downward
-entailing once enriched, (112b), (123)–(127). -/
+-- (112b), (123), (127)
 theorem starred_excluded :
     ∀ p ∈ links, p.2.environment ≠ .everyRestrictor →
       p.1.judgment = .ungrammatical → ¬ p.2.environment.EnrichedDE := by
