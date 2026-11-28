@@ -28,8 +28,9 @@ and *ever* in `Studies/Chierchia2013.lean` and `Studies/KadmonLandman1993.lean`,
 
 ## Implementation notes
 
-An entry records the contexts in which a cited source attests or excludes the item, and no class.
-The classes named above are those of the sources, and the studies that test them state them.
+An entry records the form of an item and no class. The classes named above are those of the
+sources, and the studies that test them state them. Where a source attests or excludes an item
+is in its examples, the rows of `Data/Examples/`.
 
 ## References
 
@@ -60,8 +61,7 @@ def any : PolarityItem :=
 to China?*, and in a constituent question, *Who has ever been to China?* ([van-rooy-2003a] (9b),
 (8b)). -/
 def ever : PolarityItem :=
-  { form := "ever"
-  , attested := {.polarQuestion, .constituentQuestion} }
+  { form := "ever" }
 
 /-- *yet*, a temporal negative polarity item. -/
 def yet : PolarityItem :=
@@ -94,8 +94,7 @@ negation, *John didn't lift a finger to help Mary*, in a polar question, *Did Jo
 help Mary?*, and in a constituent question, *Who lifted a finger to help Mary?*
 ([van-rooy-2003a] (26a), (12a), (12b)). -/
 def liftAFinger : PolarityItem :=
-  { form := "lift a finger"
-  , attested := {.negation, .polarQuestion, .constituentQuestion} }
+  { form := "lift a finger" }
 
 /-- *budge an inch*, an idiomatic minimizer needing an anti-additive licenser. -/
 def budgeAnInch : PolarityItem :=

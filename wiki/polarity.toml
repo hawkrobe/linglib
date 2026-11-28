@@ -9,8 +9,8 @@ title = "Polarity sensitivity"
 lead = "Linglib.Semantics.Polarity.Item"
 
 [[article]]
-title = "Polarity items and their contexts"
-sections = ["Linglib.Semantics.Polarity.Context", "Linglib.Semantics.Polarity.Item"]
+title = "Polarity items"
+sections = ["Linglib.Semantics.Polarity.Item"]
 
 [[article]]
 title = "The strengths of negation"
@@ -37,8 +37,7 @@ sections = ["Linglib.Semantics.Polarity.Operator.Boolean",
             "Linglib.Semantics.Polarity.Operator.Clause",
             "Linglib.Semantics.Polarity.Operator.Attitude",
             "Linglib.Semantics.Polarity.Operator.Focus",
-            "Linglib.Semantics.Polarity.Operator.Modal",
-            "Linglib.Semantics.Polarity.LicensingContext"]
+            "Linglib.Semantics.Polarity.Operator.Modal"]
 
 [[article]]
 title = "Domains"

@@ -5,20 +5,14 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Context
-public import Mathlib.Data.Finset.Insert
-
 /-!
 # Polarity items
 
-A *polarity item* is a lexical item whose distribution is restricted to certain contexts. Its
-entry holds its form and what its sources say of single contexts: the contexts in which they
-attest the item, and the contexts from which they exclude it. A context that no source mentions
-for the item is in neither set, so an entry says nothing of it.
-
-An entry does not classify the item. The distributions that the strengths of negation generate
-are the subject of `Semantics/Polarity/Distribution.lean`, and an entry is compatible with a
-distribution when its contexts agree with it.
+A *polarity item* is a lexical item whose distribution is restricted to certain contexts. An
+entry holds the form of the item. Where a source attests an item and where it excludes it is
+recorded by the judged sentences of `Data/Examples/`, and an entry does not classify the item:
+the conditions under which a context licenses an item are the subject of
+`Semantics/Polarity/Licensing.lean`.
 
 ## References
 
@@ -28,12 +22,7 @@ distribution when its contexts agree with it.
 
 @[expose] public section
 
-/-- The entry of a polarity-sensitive lexical item: its form, the contexts in which its sources
-attest it, and the contexts from which they exclude it. -/
+/-- The entry of a polarity-sensitive lexical item. -/
 structure PolarityItem where
   /-- The surface form. -/
   form : String
-  /-- The contexts in which a source attests the item. -/
-  attested : Finset PolarityItem.LicensingContext := ∅
-  /-- The contexts from which a source excludes the item. -/
-  excluded : Finset PolarityItem.LicensingContext := ∅

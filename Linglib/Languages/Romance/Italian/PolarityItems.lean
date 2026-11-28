@@ -23,9 +23,9 @@ Nespor), nowadays used only in negative sentences (Maiden and Robustelli).
 
 ## Implementation notes
 
-An entry lists the contexts in which Maiden and Robustelli print the word; their examples are
-rows of `Data/Examples/MaidenRobustelli2007.json`. *Neanche* is
-attested only with a negation. *Pur con* has no example row, so its entry lists no context.
+An entry records the form of a word. The sentences in which Maiden and Robustelli print the words
+are rows of `Data/Examples/MaidenRobustelli2007.json`; *neanche* occurs there only with a
+negation, and *pur con* has no row.
 
 ## References
 
@@ -58,22 +58,19 @@ negation the double negation reading *Nessuno non ha protestato* 'everybody prot
 follows *senza*, *senza incontrare nessuno* 'without meeting anyone', and colloquially means
 'anybody' in a question, *C'è nessuno lì dentro?* 'Is there anybody in there?'. -/
 def nessuno : PolarityItem :=
-  { form := Indefinites.nessuno.form
-  , attested := {.negation, .superordinateNegation, .withoutClause, .polarQuestion} }
+  { form := Indefinites.nessuno.form }
 
 /-- *niente*, or *nulla*, 'nothing', as in *Non ho detto niente a nessuno* 'I haven't said
 anything to anybody', *senza niente che mi aiutasse* 'without anything to help me', and colloquially
 *Hai dimenticato niente?* 'Have you forgotten anything?'. -/
 def niente : PolarityItem :=
-  { form := "niente/nulla"
-  , attested := {.negation, .withoutClause, .polarQuestion} }
+  { form := "niente/nulla" }
 
 /-- *neanche* 'not even' has the variants *nemmeno* and *neppure*, as in *Non si comporta bene
 neanche a scuola* 'He doesn't behave well even at school', *Neanche a scuola si comporta bene*
 'Not even at school does he behave well'. -/
 def neanche : PolarityItem :=
-  { form := "neanche/nemmeno/neppure"
-  , attested := {.negation} }
+  { form := "neanche/nemmeno/neppure" }
 
 /-! ### Weak NPIs -/
 
@@ -83,8 +80,7 @@ arrived on time', *Hai mai letto I promessi sposi?* 'Have you ever read The Betr
 più dolce e più grande che abbia mai incontrato* 'the sweetest and greatest man I have ever
 encountered', *Piove più che mai* 'It rains more than ever'. -/
 def mai : PolarityItem :=
-  { form := "mai"
-  , attested := {.negation, .nobody, .superlative, .clausalComparative, .polarQuestion} }
+  { form := "mai" }
 
 /-- *alcuno* 'any' is a weak NPI of formal and bureaucratic styles without free choice uses, as in
 *Non ho comprato alcun libro* 'I didn't buy any book', *senza aver visto alcuno* 'without having
@@ -93,8 +89,7 @@ book', *Se Gianni avesse comprato alcun libro, ce lo avrebbe detto* 'If Gianni h
 book, he would have told us', against *\*Ho comprato alcun libro*. The plural *alcuni* 'some' is
 a plain indefinite. -/
 def alcuno : PolarityItem :=
-  { form := "alcuno"
-  , attested := {.negation, .withoutClause} }
+  { form := "alcuno" }
 
 /-- *pur con* 'even with', as in *pur con tutta la fantasia del mondo* 'even with all the fantasy
 in the world', which needs the verb of its clause negated, giving *Non puoi immaginarlo, pur con
@@ -108,8 +103,7 @@ def pur : PolarityItem :=
 haven't disappeared at all'; its non-negative use 'quite', *Affatto bello gli sembrò lo
 spettacolo* 'The show seemed quite beautiful to him', is very formal and literary. -/
 def affatto : PolarityItem :=
-  { form := "affatto"
-  , attested := {.negation} }
+  { form := "affatto" }
 
 /-! ### Free choice items -/
 

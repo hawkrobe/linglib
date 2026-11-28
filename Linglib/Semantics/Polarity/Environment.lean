@@ -7,7 +7,6 @@ module
 
 public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
 public import Linglib.Semantics.Alternatives.WithAlternatives
-public import Linglib.Semantics.Polarity.Item
 public import Linglib.Semantics.Polarity.Operator.Basic
 public import Mathlib.Algebra.BigOperators.Group.List.Basic
 public import Mathlib.Algebra.Group.Action.Defs

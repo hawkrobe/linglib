@@ -54,8 +54,7 @@ open PolarityItem
 polar question, *Der Lehrer hat gefragt, ob Hans irgendein Buch gelesen hat* 'The teacher asked
 whether Hans read any book' ([kratzer-shimoyama-2002] (22)). -/
 def irgendein : PolarityItem :=
-  { form := "irgendein"
-  , attested := {.polarQuestion} }
+  { form := "irgendein" }
 
 /-! ### NPI -/
 
@@ -68,27 +67,20 @@ positive question. It is out in a positive assertion, *Sie braucht eine Entschul
 mitzubringen* 'She needs to bring an excuse', and in a positive polar question, *Braucht sie eine
 Entschuldigung mitzubringen?*, and fine under *niemand* ([buring-gunlogson-2000] (15)). -/
 def brauchen : PolarityItem :=
-  { form := "brauchen"
-  , attested := {.nobody, .atMost}
-  , excluded := {.positiveAssertion, .polarQuestion} }
+  { form := "brauchen" }
 
 /-- *Ausstehen können* 'can stand', a weak negative polarity item ([zwarts-1998]). -/
 def ausstehenKoennen : PolarityItem :=
-  { form := "ausstehen können"
-  , attested := {.few, .nobody} }
+  { form := "ausstehen können" }
 
 /-- *Auch nur irgendetwas* 'anything at all', a strong negative polarity item, which requires an
 anti-additive context ([zwarts-1998]). -/
 def auchNurIrgendetwas : PolarityItem :=
-  { form := "auch nur irgendetwas"
-  , attested := {.nobody}
-  , excluded := {.atMost} }
+  { form := "auch nur irgendetwas" }
 
 /-- *Sonderlich* 'very', a strong negative polarity item ([zwarts-1998]). -/
 def sonderlich : PolarityItem :=
-  { form := "sonderlich"
-  , attested := {.nobody}
-  , excluded := {.few} }
+  { form := "sonderlich" }
 
 /-! ### PPI -/
 
