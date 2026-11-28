@@ -176,7 +176,6 @@ theorem scopeMonotone_upTo : ((NumberTree.cardinal (⋃₀ upTo s n)).toDet : De
 
 end Monotonicity
 
-/-- *At most n* reverses entailment in its scope. -/
 theorem antitone_scope_atMost (p : Operator.FinitePredicate) : Antitone (scope (atMost n) p) := by
   show Antitone ((NumberTree.cardinal (⋃₀ atMost n)).toDet p.A)
   rw [toDet_sUnion_atMost]; exact Det.scopeAntitone_atMost n p.A
