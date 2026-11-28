@@ -4,6 +4,8 @@ public import Linglib.Semantics.ArgumentStructure.Affectedness
 public import Linglib.Semantics.Events.Basic
 public import Studies.KennedyLevin2008
 public import Linglib.Semantics.Aspect.Telicity
+public import Linglib.Core.Order.Crossing
+public import Mathlib.Order.LatticeIntervals
 
 /-!
 # Beavers (2011): On Affectedness
@@ -89,6 +91,16 @@ theorem not_quantizedChange_of_snd_ne {s₀ : S} (hθ : ∀ x s e, θ x s e → 
     {e e' : E} (hx : φ x e) (hx' : φ x' e') (hne : m s₀ x (τ e).snd ≠ m s₀ x' (τ e').snd) :
     ¬ ∃ g, QuantizedChange θ (Result τ m b) φ g := fun ⟨_, h⟩ ↦
   hne ((snd_eq_of_quantizedChange hθ h hx).trans (snd_eq_of_quantizedChange hθ h hx').symm)
+
+-- (48): along a nondecreasing measure, the result relation says that the theme's degrees over
+-- the run time of the event enter the degrees at or above the goal, from the source to the goal.
+theorem result_iff_enters {x : α} {s : S} {g : D} {e : E} (hm : Monotone (m s x)) :
+    Result τ m b x s g e ↔ m s x (τ e).fst = b ∧ m s x (τ e).snd = g ∧
+      Order.Enters (fun i : Icc (τ e).fst (τ e).snd ↦ m s x i) (Ici g) := by
+  rw [Order.enters_iff_of_monotone (γ := fun i : Icc (τ e).fst (τ e).snd ↦ m s x i)
+    (fun _ _ h ↦ hm h) (IsUpperSet.Ici g)]
+  exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₃, not_le.2 (h₁ ▸ h₂), h₃.ge⟩,
+    fun ⟨h₁, h₃, h₂, _⟩ ↦ ⟨h₁, h₁ ▸ not_le.1 h₂, h₃⟩⟩
 
 /-- A change to a fixed goal along a strictly increasing measure is telic, the first row of
 (63). -/
