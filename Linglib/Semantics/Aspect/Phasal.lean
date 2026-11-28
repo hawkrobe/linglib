@@ -7,23 +7,26 @@ public import Mathlib.Order.Monotone.Defs
 /-!
 # Phasal verbs
 
-This file defines the meaning of the phasal verbs *stop*, *start* and *continue* as Löbner's phase
+This file defines the meaning of the phasal verbs *stop*, *start* and *continue* by Löbner's phase
 quantification. A state description `P` divides the times into phases, stretches on which it
-holds and stretches on which it fails. A phasal verb presupposes that the time of evaluation
+holds and stretches on which it fails. A phase quantifier presupposes that the time of evaluation
 closes a stretch that begins with a phase of one polarity and has at most one change of polarity,
-an admissible interval, and asserts the polarity of `P` at the time of evaluation. The three
-classes differ only in the polarity of the initial phase and of the state asserted
-(`Phasal.Prior`, `Phasal.Result`): *start* has a negative initial phase and asserts `P`, *stop* a
-positive one and asserts its negation, and *continue* a positive one and asserts `P`. These are
-*already*, *no longer* and *still*, and the fourth combination, *not yet*, is the negation of
-*start*.
+an admissible interval, and asserts the polarity of `P` at the time of evaluation. Its four types
+are *already*, with a negative initial phase and `P` asserted, *still*, with a positive one and
+`P` asserted, and their negations *not yet* and *no longer*.
+
+A phasal verb is read here at a time after the change it describes: *start* is the type of
+*already*, *stop* that of *no longer*, and *continue* that of *still*, the three differing only
+in the polarity of the initial phase and of the state asserted (`Phasal.Prior`, `Phasal.Result`).
+The fourth type, *not yet*, is the negation of *start*.
 
 An inception that is true is Dowty's BECOME (`denote_inception_eq_true_iff`). A cessation is the
 inception of the complementary state (`denote_cessation_eq_inception`) and the negation of a
 continuation (`denote_cessation_eq_compl`): negating the state reverses both polarities, and
 negating the sentence reverses the one asserted. A continuation is true where the state has held
 without interruption over a stretch up to the time of evaluation
-(`denote_continuation_eq_true_iff`), which is what sets *continue* apart from *again*.
+(`denote_continuation_eq_true_iff`), so it is undefined at the first time of a new phase, where
+*again* is true.
 
 ## Main definitions
 
@@ -51,10 +54,16 @@ An admissible interval is taken closed at both ends, from a time before the time
 which the initial polarity holds. The times are any linear order, and a state description that
 depends on a world as well is the description of each world.
 
+Löbner's own account of *begin*, *stop* and *continue* places the time of evaluation at the
+change and looks at the stretch that follows it, the mirror image of the particles. The reading
+here is of the state that results, which is what a phasal verb contributes as a presupposition
+trigger.
+
 ## References
 
 * [lobner-1999]
 * [lobner-1989]
+* [lobner-1987]
 * [fong-1997]
 * [dowty-1979]
 -/
