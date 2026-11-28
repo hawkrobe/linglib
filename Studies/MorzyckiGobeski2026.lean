@@ -17,10 +17,11 @@ other](##MorzyckiGobeski2026.between_eq_Icc).
 In a cardinal or a measure phrase the range raises, and a type shift relates the degree property
 it leaves to paths that contain its greatest degree. Closed existentially, the sentence says that
 the greatest degree [lies from the start to the
-end](##MorzyckiGobeski2026.exists_fromTo_pathShift_iff), the singleton punctual reading. Under a universal quantifier the range takes scope: below the
-quantifier each individual's degree lies in the range, the set punctual reading, and above it the
-degree that all share does. Where a least degree is attained the first reading entails the second,
-and [not conversely](##MorzyckiGobeski2026.highScope_not_lowScope).
+end](##MorzyckiGobeski2026.exists_fromTo_pathShift_iff), the singleton punctual reading. Under a
+universal quantifier the range takes scope: below the quantifier each individual's degree lies in
+the range, the set punctual reading, and above it the degree that all share does. Where a least
+degree is attained the first reading entails the second, and [not
+conversely](##MorzyckiGobeski2026.highScope_not_lowScope).
 
 *Through* relates a path to a contextual superpath: a *through* path [is the whole stretch of the
 superpath between its start and its end](##MorzyckiGobeski2026.carrier_eq_of_mem_through), the
@@ -194,7 +195,7 @@ stretch of the superpath from its start to its end. -/
 theorem carrier_eq_of_mem_through {p p' : RangePath α} {C : Set α} (h : p ∈ through p' C b)
     (hC : p'.carrier ⊆ C) : p.carrier = p'.carrier ∩ Icc p.start p.finish :=
   Subset.antisymm (fun x hx ↦ ⟨h.2.1 hx, p.start_le x hx, p.le_finish x hx⟩)
-    fun x hx ↦ h.2.2 ⟨⟨hx.1, hx.2.1, hx.2.2⟩, hC hx.1⟩
+    fun _ hx ↦ h.2.2 ⟨⟨hx.1, hx.2.1, hx.2.2⟩, hC hx.1⟩
 
 -- (84): the exceptive takes its complement out of the domain restriction, and a restrictive
 -- exceptive in addition makes the path omit it.
