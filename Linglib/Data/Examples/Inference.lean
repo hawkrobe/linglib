@@ -33,6 +33,7 @@ of natural language inference data, so a single-premise row is an item of such a
 
 ## References
 
+* [cooper-etal-1996]
 * [tonhauser-matthewson-2016]
 -/
 

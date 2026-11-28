@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Languages.Dutch.PolarityItems
+public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.German.PolarityItems
 public import Linglib.Semantics.Polarity.Operator.Quantifier
 public import Linglib.Data.Examples.Zwarts1998
@@ -15,12 +16,14 @@ Zwarts sorts negative polarity items by where they occur. Dutch *hoeven* 'need' 
 velen* 'can abide' and German *brauchen* 'need' and *ausstehen können* 'can stand' occur under *at
 most n*, *few*, *no one*, and *none of*, and are *weak*. Dutch *ook maar iets* 'anything at all'
 and *bijster* 'very' and German *auch nur irgendetwas* and *sonderlich* occur only under the last
-two, and are *strong*. His laws identify the two types by the functions that the contexts denote:
-the weak items have the distribution of the monotone decreasing contexts, and the strong items
-that of the anti-additive ones. Each example names its item and its quantified subject, and the
-law is tested on the subject as a function of its scope. Since *at most n* and *few* are monotone
-decreasing but not anti-additive, the acceptable examples are exactly those whose subject has the
-strength that the item requires.
+two, and are *strong*. English *one bit* and Dutch *mals* 'tender' occur only with the negative
+adverb, and are *superstrong*. His laws identify the three types by the functions that the
+contexts denote: the weak items need a monotone decreasing context, the strong items an
+anti-additive one, and the superstrong items an antimorphic one. Each example names its item and
+its negative expression, and the laws are tested on the expression as a function. Since *at most
+n* and *few* are monotone decreasing but not anti-additive, and *no* is anti-additive but not
+antimorphic, the acceptable examples are exactly those whose expression has the strength that
+the item requires.
 
 The functions are classified through the quantifiers they are built from. A quantifier is a set of
 elements of a Boolean algebra. It is a *quasi-ideal* if it contains a join exactly when it contains
@@ -41,34 +44,39 @@ namespace Zwarts1998
 
 open PolarityItem Examples
 
-/-- The strength that Zwarts's laws require of the context of an item: monotone decreasing for a
-weak item, anti-additive for a strong one. The items of (1) and (3) are weak, and those of (2)
-and (4) are strong. -/
+/-- The strength that Zwarts's laws require of the context of an item, (23): monotone decreasing
+for a weak item, anti-additive for a strong one, antimorphic for a superstrong one. The items of
+(1) and (3) are weak, those of (2) and (4) strong, and those of (21) and (22) superstrong. -/
 def required : Item → Negation.Strength
   | .hoeven | .kunnenVelen | .brauchen | .ausstehenKoennen => .monotoneDecreasing
   | .ookMaarIets | .bijster | .auchNurIrgendetwas | .sonderlich => .antiAdditive
+  | .oneBit | .mals => .antimorphic
 
 open Operator Quantifier in
-/-- The quantified subject of an example has a strength of negation, as a function of its scope. -/
-def Holds : Subject → Negation.Strength → Prop
+/-- The negative expression of an example has a strength of negation: a quantified subject as a
+function of its scope, and the negative adverb as complement. -/
+def Holds : Expression → Negation.Strength → Prop
   | .atMost, s => ∀ p : BoundedPredicate, Negation.HasStrength (Det.atMost p.n p.A) s
   | .few, s => ∀ p : FinitePredicate, Negation.HasStrength (Det.few p.A) s
-  | .noOne, s | .noneOf, s => ∀ p : Predicate, Negation.HasStrength (Det.no p.A) s
+  | .noOne, s | .noneOf, s | .no, s | .notOne, s =>
+    ∀ p : Predicate, Negation.HasStrength (Det.no p.A) s
+  | .not, s => ∀ α : Type, Negation.HasStrength (compl : Set α → Set α) s
 
 open Operator in
 instance : ∀ q s, Decidable (Holds q s)
   | .atMost, _ => decidable_of_iff _ holds_atMost_iff.symm
   | .few, _ => decidable_of_iff _ holds_few_iff.symm
-  | .noOne, _ | .noneOf, _ => decidable_of_iff _ holds_nobody_iff.symm
+  | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ => decidable_of_iff _ holds_nobody_iff.symm
+  | .not, s => isTrue fun _ ↦ Negation.hasStrength_compl s
 
-/-- An example is acceptable exactly when its subject has the strength that the laws require of
-the context of its item, (1)–(4). -/
+/-- An example is acceptable exactly when its negative expression has the strength that the laws
+require of the context of its item, (1)–(4), (21) and (22). -/
 theorem judgments_predicted :
-    ∀ e ∈ all, ∀ q ∈ subject e, ∀ i ∈ item e,
+    ∀ e ∈ all, ∀ q ∈ expression e, ∀ i ∈ item e,
       (e.judgment = .acceptable ↔ Holds q (required i)) := by
   decide +kernel
 
-open Dutch.PolarityItems German.PolarityItems in
+open Dutch.PolarityItems German.PolarityItems English.PolarityItems in
 /-- The lexical entry of an item, with its words as printed. -/
 def entry : Item → PolarityItem × List String
   | .hoeven => (hoeven, ["hoeven"])
@@ -79,6 +87,8 @@ def entry : Item → PolarityItem × List String
   | .ausstehenKoennen => (ausstehenKoennen, ["ausstehen", "können"])
   | .auchNurIrgendetwas => (auchNurIrgendetwas, ["auch", "nur", "irgendetwas"])
   | .sonderlich => (sonderlich, ["sonderlich"])
+  | .oneBit => (oneBit, ["one", "bit"])
+  | .mals => (mals, ["mals"])
 
 -- The words of the item of each example occur in the example and in the form of its entry.
 theorem items_attested :

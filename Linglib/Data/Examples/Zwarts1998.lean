@@ -28,7 +28,7 @@ def ex_1a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "atMost"), ("item", "hoeven")] }
+    paperFeatures := [("expression", "atMost"), ("item", "hoeven")] }
 
 def ex_1b : Datum :=
   { id := "zwarts1998_1b"
@@ -41,7 +41,7 @@ def ex_1b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noOne"), ("item", "hoeven")] }
+    paperFeatures := [("expression", "noOne"), ("item", "hoeven")] }
 
 def ex_1c : Datum :=
   { id := "zwarts1998_1c"
@@ -54,7 +54,7 @@ def ex_1c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "few"), ("item", "kunnenVelen")] }
+    paperFeatures := [("expression", "few"), ("item", "kunnenVelen")] }
 
 def ex_1d : Datum :=
   { id := "zwarts1998_1d"
@@ -67,7 +67,7 @@ def ex_1d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noneOf"), ("item", "kunnenVelen")] }
+    paperFeatures := [("expression", "noneOf"), ("item", "kunnenVelen")] }
 
 def ex_2a : Datum :=
   { id := "zwarts1998_2a"
@@ -80,7 +80,7 @@ def ex_2a : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "atMost"), ("item", "ookMaarIets")] }
+    paperFeatures := [("expression", "atMost"), ("item", "ookMaarIets")] }
 
 def ex_2b : Datum :=
   { id := "zwarts1998_2b"
@@ -93,7 +93,7 @@ def ex_2b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noOne"), ("item", "ookMaarIets")] }
+    paperFeatures := [("expression", "noOne"), ("item", "ookMaarIets")] }
 
 def ex_2c : Datum :=
   { id := "zwarts1998_2c"
@@ -106,7 +106,7 @@ def ex_2c : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "few"), ("item", "bijster")] }
+    paperFeatures := [("expression", "few"), ("item", "bijster")] }
 
 def ex_2d : Datum :=
   { id := "zwarts1998_2d"
@@ -119,7 +119,7 @@ def ex_2d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noneOf"), ("item", "bijster")] }
+    paperFeatures := [("expression", "noneOf"), ("item", "bijster")] }
 
 def ex_3a : Datum :=
   { id := "zwarts1998_3a"
@@ -132,7 +132,7 @@ def ex_3a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "atMost"), ("item", "brauchen")] }
+    paperFeatures := [("expression", "atMost"), ("item", "brauchen")] }
 
 def ex_3b : Datum :=
   { id := "zwarts1998_3b"
@@ -145,7 +145,7 @@ def ex_3b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noOne"), ("item", "brauchen")] }
+    paperFeatures := [("expression", "noOne"), ("item", "brauchen")] }
 
 def ex_3c : Datum :=
   { id := "zwarts1998_3c"
@@ -158,7 +158,7 @@ def ex_3c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "few"), ("item", "ausstehenKoennen")] }
+    paperFeatures := [("expression", "few"), ("item", "ausstehenKoennen")] }
 
 def ex_3d : Datum :=
   { id := "zwarts1998_3d"
@@ -171,7 +171,7 @@ def ex_3d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noneOf"), ("item", "ausstehenKoennen")] }
+    paperFeatures := [("expression", "noneOf"), ("item", "ausstehenKoennen")] }
 
 def ex_4a : Datum :=
   { id := "zwarts1998_4a"
@@ -184,7 +184,7 @@ def ex_4a : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "atMost"), ("item", "auchNurIrgendetwas")] }
+    paperFeatures := [("expression", "atMost"), ("item", "auchNurIrgendetwas")] }
 
 def ex_4b : Datum :=
   { id := "zwarts1998_4b"
@@ -197,7 +197,7 @@ def ex_4b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noOne"), ("item", "auchNurIrgendetwas")] }
+    paperFeatures := [("expression", "noOne"), ("item", "auchNurIrgendetwas")] }
 
 def ex_4c : Datum :=
   { id := "zwarts1998_4c"
@@ -210,7 +210,7 @@ def ex_4c : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "few"), ("item", "sonderlich")] }
+    paperFeatures := [("expression", "few"), ("item", "sonderlich")] }
 
 def ex_4d : Datum :=
   { id := "zwarts1998_4d"
@@ -223,12 +223,96 @@ def ex_4d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("subject", "noneOf"), ("item", "sonderlich")] }
+    paperFeatures := [("expression", "noneOf"), ("item", "sonderlich")] }
 
-def all : List Datum := [ex_1a, ex_1b, ex_1c, ex_1d, ex_2a, ex_2b, ex_2c, ex_2d, ex_3a, ex_3b, ex_3c, ex_3d, ex_4a, ex_4b, ex_4c, ex_4d]
+def ex_21a : Datum :=
+  { id := "zwarts1998_21a"
+    source := ⟨"zwarts-1998", "(21a)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Few people were one bit happy about these facts."
+    glossedTokens := []
+    context := ""
+    judgment := .ungrammatical
+    contrasts := []
+    readings := []
+    paperFeatures := [("expression", "few"), ("item", "oneBit")] }
 
-/-- The quantified subject over the item. -/
-inductive Subject where
+def ex_21b : Datum :=
+  { id := "zwarts1998_21b"
+    source := ⟨"zwarts-1998", "(21b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "No linguist was one bit happy about these facts."
+    glossedTokens := []
+    context := ""
+    judgment := .ungrammatical
+    contrasts := []
+    readings := []
+    paperFeatures := [("expression", "no"), ("item", "oneBit")] }
+
+def ex_21c : Datum :=
+  { id := "zwarts1998_21c"
+    source := ⟨"zwarts-1998", "(21c)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "The men weren't one bit happy about these facts."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("expression", "not"), ("item", "oneBit")] }
+
+def ex_22a : Datum :=
+  { id := "zwarts1998_22a"
+    source := ⟨"zwarts-1998", "(22a)"⟩
+    reportedIn := none
+    language := "dutc1256"
+    primaryText := "Weinig van zijn oordelen waren mals."
+    glossedTokens := [("Weinig", "few"), ("van", "of"), ("zijn", "his"), ("oordelen", "opinions"), ("waren", "were"), ("mals", "tender")]
+    glossedWords := [⟨['W', 'e', 'i', 'n', 'i', 'g'], ['f', 'e', 'w'], [⟨['W', 'e', 'i', 'n', 'i', 'g'], ['f', 'e', 'w'], none⟩]⟩, ⟨['v', 'a', 'n'], ['o', 'f'], [⟨['v', 'a', 'n'], ['o', 'f'], none⟩]⟩, ⟨['z', 'i', 'j', 'n'], ['h', 'i', 's'], [⟨['z', 'i', 'j', 'n'], ['h', 'i', 's'], none⟩]⟩, ⟨['o', 'o', 'r', 'd', 'e', 'l', 'e', 'n'], ['o', 'p', 'i', 'n', 'i', 'o', 'n', 's'], [⟨['o', 'o', 'r', 'd', 'e', 'l', 'e', 'n'], ['o', 'p', 'i', 'n', 'i', 'o', 'n', 's'], none⟩]⟩, ⟨['w', 'a', 'r', 'e', 'n'], ['w', 'e', 'r', 'e'], [⟨['w', 'a', 'r', 'e', 'n'], ['w', 'e', 'r', 'e'], none⟩]⟩, ⟨['m', 'a', 'l', 's'], ['t', 'e', 'n', 'd', 'e', 'r'], [⟨['m', 'a', 'l', 's'], ['t', 'e', 'n', 'd', 'e', 'r'], none⟩]⟩]
+    lgrConformance := some .wordAligned
+    context := ""
+    judgment := .ungrammatical
+    contrasts := []
+    readings := []
+    paperFeatures := [("expression", "few"), ("item", "mals")] }
+
+def ex_22b : Datum :=
+  { id := "zwarts1998_22b"
+    source := ⟨"zwarts-1998", "(22b)"⟩
+    reportedIn := none
+    language := "dutc1256"
+    primaryText := "Niet één van zijn oordelen was mals."
+    glossedTokens := [("Niet", "not"), ("één", "one"), ("van", "of"), ("zijn", "his"), ("oordelen", "opinions"), ("was", "was"), ("mals", "tender")]
+    glossedWords := [⟨['N', 'i', 'e', 't'], ['n', 'o', 't'], [⟨['N', 'i', 'e', 't'], ['n', 'o', 't'], none⟩]⟩, ⟨['é', 'é', 'n'], ['o', 'n', 'e'], [⟨['é', 'é', 'n'], ['o', 'n', 'e'], none⟩]⟩, ⟨['v', 'a', 'n'], ['o', 'f'], [⟨['v', 'a', 'n'], ['o', 'f'], none⟩]⟩, ⟨['z', 'i', 'j', 'n'], ['h', 'i', 's'], [⟨['z', 'i', 'j', 'n'], ['h', 'i', 's'], none⟩]⟩, ⟨['o', 'o', 'r', 'd', 'e', 'l', 'e', 'n'], ['o', 'p', 'i', 'n', 'i', 'o', 'n', 's'], [⟨['o', 'o', 'r', 'd', 'e', 'l', 'e', 'n'], ['o', 'p', 'i', 'n', 'i', 'o', 'n', 's'], none⟩]⟩, ⟨['w', 'a', 's'], ['w', 'a', 's'], [⟨['w', 'a', 's'], ['w', 'a', 's'], none⟩]⟩, ⟨['m', 'a', 'l', 's'], ['t', 'e', 'n', 'd', 'e', 'r'], [⟨['m', 'a', 'l', 's'], ['t', 'e', 'n', 'd', 'e', 'r'], none⟩]⟩]
+    lgrConformance := some .wordAligned
+    context := ""
+    judgment := .ungrammatical
+    contrasts := []
+    readings := []
+    paperFeatures := [("expression", "notOne"), ("item", "mals")] }
+
+def ex_22c : Datum :=
+  { id := "zwarts1998_22c"
+    source := ⟨"zwarts-1998", "(22c)"⟩
+    reportedIn := none
+    language := "dutc1256"
+    primaryText := "Zijn oordelen waren vaak niet mals."
+    glossedTokens := [("Zijn", "his"), ("oordelen", "opinions"), ("waren", "were"), ("vaak", "often"), ("niet", "not"), ("mals", "tender")]
+    glossedWords := [⟨['Z', 'i', 'j', 'n'], ['h', 'i', 's'], [⟨['Z', 'i', 'j', 'n'], ['h', 'i', 's'], none⟩]⟩, ⟨['o', 'o', 'r', 'd', 'e', 'l', 'e', 'n'], ['o', 'p', 'i', 'n', 'i', 'o', 'n', 's'], [⟨['o', 'o', 'r', 'd', 'e', 'l', 'e', 'n'], ['o', 'p', 'i', 'n', 'i', 'o', 'n', 's'], none⟩]⟩, ⟨['w', 'a', 'r', 'e', 'n'], ['w', 'e', 'r', 'e'], [⟨['w', 'a', 'r', 'e', 'n'], ['w', 'e', 'r', 'e'], none⟩]⟩, ⟨['v', 'a', 'a', 'k'], ['o', 'f', 't', 'e', 'n'], [⟨['v', 'a', 'a', 'k'], ['o', 'f', 't', 'e', 'n'], none⟩]⟩, ⟨['n', 'i', 'e', 't'], ['n', 'o', 't'], [⟨['n', 'i', 'e', 't'], ['n', 'o', 't'], none⟩]⟩, ⟨['m', 'a', 'l', 's'], ['t', 'e', 'n', 'd', 'e', 'r'], [⟨['m', 'a', 'l', 's'], ['t', 'e', 'n', 'd', 'e', 'r'], none⟩]⟩]
+    lgrConformance := some .wordAligned
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("expression", "not"), ("item", "mals")] }
+
+def all : List Datum := [ex_1a, ex_1b, ex_1c, ex_1d, ex_2a, ex_2b, ex_2c, ex_2d, ex_3a, ex_3b, ex_3c, ex_3d, ex_4a, ex_4b, ex_4c, ex_4d, ex_21a, ex_21b, ex_21c, ex_22a, ex_22b, ex_22c]
+
+/-- The negative expression over the item. -/
+inductive Expression where
   /-- atMost: *hoogstens n*, *höchstens n* 'at most n' -/
   | atMost
   /-- noOne: *niemand*, *keiner* 'no one' -/
@@ -237,11 +321,18 @@ inductive Subject where
   | few
   /-- noneOf: *geen van*, *keine der* 'none of' -/
   | noneOf
+  /-- no: *no* N -/
+  | no
+  /-- notOne: *niet één van* 'not one of' -/
+  | notOne
+  /-- not: the negative adverb *not*, *niet* -/
+  | not
   deriving DecidableEq, Repr, Fintype
 
-/-- The value a row records under `subject`. -/
-def subject (e : Datum) : Option Subject :=
-  e.parse? "subject" [("atMost", .atMost), ("noOne", .noOne), ("few", .few), ("noneOf", .noneOf)]
+/-- The value a row records under `expression`. -/
+def expression (e : Datum) : Option Expression :=
+  e.parse? "expression" [("atMost", .atMost), ("noOne", .noOne), ("few", .few), ("noneOf", .noneOf), ("no", .no),
+    ("notOne", .notOne), ("not", .not)]
 
 /-- The polarity item of the example. -/
 inductive Item where
@@ -261,12 +352,17 @@ inductive Item where
   | auchNurIrgendetwas
   /-- sonderlich: German *sonderlich* 'very' -/
   | sonderlich
+  /-- oneBit: English *one bit* -/
+  | oneBit
+  /-- mals: Dutch *mals* 'tender' -/
+  | mals
   deriving DecidableEq, Repr, Fintype
 
 /-- The value a row records under `item`. -/
 def item (e : Datum) : Option Item :=
   e.parse? "item" [("hoeven", .hoeven), ("kunnenVelen", .kunnenVelen), ("ookMaarIets", .ookMaarIets),
     ("bijster", .bijster), ("brauchen", .brauchen), ("ausstehenKoennen", .ausstehenKoennen),
-    ("auchNurIrgendetwas", .auchNurIrgendetwas), ("sonderlich", .sonderlich)]
+    ("auchNurIrgendetwas", .auchNurIrgendetwas), ("sonderlich", .sonderlich),
+    ("oneBit", .oneBit), ("mals", .mals)]
 
 end Zwarts1998.Examples

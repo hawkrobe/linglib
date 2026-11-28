@@ -60,4 +60,9 @@ def ookMaarIets : PolarityItem :=
 def bijster : PolarityItem :=
   { form := "bijster" }
 
+/-- *Mals* 'tender', which needs clausal negation: *Zijn oordelen waren vaak niet mals* 'His
+opinions often weren't soft' ([zwarts-1998] (22)). -/
+def mals : PolarityItem :=
+  { form := "mals" }
+
 end Dutch.PolarityItems

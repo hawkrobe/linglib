@@ -1,10 +1,10 @@
 {
   "features": [
     {
-      "key": "subject",
-      "lean": "subject",
-      "type": "Subject",
-      "doc": "The quantified subject over the item.",
+      "key": "expression",
+      "lean": "expression",
+      "type": "Expression",
+      "doc": "The negative expression over the item.",
       "levels": [
         {
           "name": "atMost",
@@ -25,6 +25,21 @@
           "name": "noneOf",
           "label": "noneOf",
           "doc": "*geen van*, *keine der* 'none of'"
+        },
+        {
+          "name": "no",
+          "label": "no",
+          "doc": "*no* N"
+        },
+        {
+          "name": "notOne",
+          "label": "notOne",
+          "doc": "*niet één van* 'not one of'"
+        },
+        {
+          "name": "not",
+          "label": "not",
+          "doc": "the negative adverb *not*, *niet*"
         }
       ]
     },
@@ -73,282 +88,463 @@
           "name": "sonderlich",
           "label": "sonderlich",
           "doc": "German *sonderlich* 'very'"
+        },
+        {
+          "name": "oneBit",
+          "label": "oneBit",
+          "doc": "English *one bit*"
+        },
+        {
+          "name": "mals",
+          "label": "mals",
+          "doc": "Dutch *mals* 'tender'"
         }
       ]
     }
   ],
   "examples": [
-  {
-    "id": "zwarts1998_1a",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(1a)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Hoogstens één kind zal zich hoeven te verantwoorden.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "At most one child need justify himself.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "atMost"], ["item", "hoeven"]],
-    "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_1b",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(1b)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Niemand zal zulk een beproeving hoeven te doorstaan.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "No one need go through such an ordeal.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noOne"], ["item", "hoeven"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_1c",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(1c)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Weinig handelsreizigers blijken hem te kunnen velen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "It appears that few salesmen can abide him.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "few"], ["item", "kunnenVelen"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_1d",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(1d)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Geen van de leerlingen schijnt haar te kunnen velen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "It seems that none of the students can abide her.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noneOf"], ["item", "kunnenVelen"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_2a",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(2a)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Hoogstens zes kinderen hebben ook maar iets bemerkt.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "At most six children noticed anything.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "atMost"], ["item", "ookMaarIets"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_2b",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(2b)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Niemand heeft van de regenbui ook maar iets bemerkt.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "No one noticed anything of the rain.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noOne"], ["item", "ookMaarIets"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_2c",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(2c)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Weinig ouders hebben bijster veel brieven ontvangen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Few parents received very many letters.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "few"], ["item", "bijster"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_2d",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(2d)"},
-    "reportedIn": null,
-    "language": "dutc1256",
-    "primaryText": "Geen van de kooplieden toonde zich bijster tevreden.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "None of the merchants showed himself very content.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noneOf"], ["item", "bijster"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_3a",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(3a)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Höchstens eine Frau wird sich zu verantworten brauchen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "At most one woman need justify herself.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "atMost"], ["item", "brauchen"]],
-    "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_3b",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(3b)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Keiner wird solch eine Prüfung durchzustehen brauchen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "No one need go through such an ordeal.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noOne"], ["item", "brauchen"]],
-    "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_3c",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(3c)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Nur wenige Kaufleute scheinen dich ausstehen zu können.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "It seems that only a few merchants can stand you.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "few"], ["item", "ausstehenKoennen"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_3d",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(3d)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Keine der Abgeordneten scheint sie ausstehen zu können.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "It seems that none of the deputies can stand her.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noneOf"], ["item", "ausstehenKoennen"]],
-    "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_4a",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(4a)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Höchstens zehn Kinder haben auch nur irgendetwas bemerkt.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "At most ten children noticed anything.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "atMost"], ["item", "auchNurIrgendetwas"]],
-    "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_4b",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(4b)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Keiner von diesen Leuten hat auch nur irgendetwas bemerkt.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "None of these people noticed anything.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noOne"], ["item", "auchNurIrgendetwas"]],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_4c",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(4c)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Nur wenige Kaufleute sind sonderlich zufrieden gewesen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Only a few merchants have been very content.",
-    "context": "",
-    "judgment": "ungrammatical",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "few"], ["item", "sonderlich"]],
-    "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
-    "verified": "page-image"
-  },
-  {
-    "id": "zwarts1998_4d",
-    "source": {"bibkey": "zwarts-1998", "paperLabel": "(4d)"},
-    "reportedIn": null,
-    "language": "stan1295",
-    "primaryText": "Kein einziger Lehrer ist sonderlich freundlich gewesen.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "Not one teacher has been very friendly.",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [["subject", "noneOf"], ["item", "sonderlich"]],
-    "comment": "",
-    "verified": "page-image"
-  }
-]
+    {
+      "id": "zwarts1998_1a",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(1a)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Hoogstens één kind zal zich hoeven te verantwoorden.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At most one child need justify himself.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "atMost"],
+        ["item", "hoeven"]
+      ],
+      "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_1b",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(1b)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Niemand zal zulk een beproeving hoeven te doorstaan.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "No one need go through such an ordeal.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noOne"],
+        ["item", "hoeven"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_1c",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(1c)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Weinig handelsreizigers blijken hem te kunnen velen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It appears that few salesmen can abide him.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few"],
+        ["item", "kunnenVelen"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_1d",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(1d)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Geen van de leerlingen schijnt haar te kunnen velen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It seems that none of the students can abide her.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noneOf"],
+        ["item", "kunnenVelen"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_2a",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(2a)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Hoogstens zes kinderen hebben ook maar iets bemerkt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At most six children noticed anything.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "atMost"],
+        ["item", "ookMaarIets"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_2b",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(2b)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Niemand heeft van de regenbui ook maar iets bemerkt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "No one noticed anything of the rain.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noOne"],
+        ["item", "ookMaarIets"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_2c",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(2c)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Weinig ouders hebben bijster veel brieven ontvangen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Few parents received very many letters.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few"],
+        ["item", "bijster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_2d",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(2d)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Geen van de kooplieden toonde zich bijster tevreden.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "None of the merchants showed himself very content.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noneOf"],
+        ["item", "bijster"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_3a",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(3a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Höchstens eine Frau wird sich zu verantworten brauchen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At most one woman need justify herself.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "atMost"],
+        ["item", "brauchen"]
+      ],
+      "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_3b",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(3b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Keiner wird solch eine Prüfung durchzustehen brauchen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "No one need go through such an ordeal.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noOne"],
+        ["item", "brauchen"]
+      ],
+      "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_3c",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(3c)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Nur wenige Kaufleute scheinen dich ausstehen zu können.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It seems that only a few merchants can stand you.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few"],
+        ["item", "ausstehenKoennen"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_3d",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(3d)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Keine der Abgeordneten scheint sie ausstehen zu können.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "It seems that none of the deputies can stand her.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noneOf"],
+        ["item", "ausstehenKoennen"]
+      ],
+      "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_4a",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(4a)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Höchstens zehn Kinder haben auch nur irgendetwas bemerkt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "At most ten children noticed anything.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "atMost"],
+        ["item", "auchNurIrgendetwas"]
+      ],
+      "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_4b",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(4b)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Keiner von diesen Leuten hat auch nur irgendetwas bemerkt.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "None of these people noticed anything.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noOne"],
+        ["item", "auchNurIrgendetwas"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_4c",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(4c)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Nur wenige Kaufleute sind sonderlich zufrieden gewesen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Only a few merchants have been very content.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few"],
+        ["item", "sonderlich"]
+      ],
+      "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_4d",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(4d)"},
+      "reportedIn": null,
+      "language": "stan1295",
+      "primaryText": "Kein einziger Lehrer ist sonderlich freundlich gewesen.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "Not one teacher has been very friendly.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "noneOf"],
+        ["item", "sonderlich"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_21a",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(21a)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Few people were one bit happy about these facts.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few"],
+        ["item", "oneBit"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_21b",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(21b)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "No linguist was one bit happy about these facts.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "no"],
+        ["item", "oneBit"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_21c",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(21c)"},
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "The men weren't one bit happy about these facts.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["item", "oneBit"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_22a",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(22a)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Weinig van zijn oordelen waren mals.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Weinig", "few"], ["van", "of"], ["zijn", "his"], ["oordelen", "opinions"],
+        ["waren", "were"], ["mals", "tender"]
+      ],
+      "translation": "Few of his opinions were soft.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "few"],
+        ["item", "mals"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_22b",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(22b)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Niet één van zijn oordelen was mals.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Niet", "not"], ["één", "one"], ["van", "of"], ["zijn", "his"], ["oordelen", "opinions"],
+        ["was", "was"], ["mals", "tender"]
+      ],
+      "translation": "Not one of his opinions was soft.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "notOne"],
+        ["item", "mals"]
+      ],
+      "verified": "page-image"
+    },
+    {
+      "id": "zwarts1998_22c",
+      "source": {"bibkey": "zwarts-1998", "paperLabel": "(22c)"},
+      "reportedIn": null,
+      "language": "dutc1256",
+      "primaryText": "Zijn oordelen waren vaak niet mals.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Zijn", "his"], ["oordelen", "opinions"], ["waren", "were"], ["vaak", "often"],
+        ["niet", "not"], ["mals", "tender"]
+      ],
+      "translation": "His opinions often weren't soft.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["expression", "not"],
+        ["item", "mals"]
+      ],
+      "verified": "page-image"
+    }
+  ]
 }

@@ -113,6 +113,11 @@ def until_ : PolarityItem :=
 def either : PolarityItem :=
   { form := "either" }
 
+/-- *one bit*, which needs clausal negation: *The men weren't one bit happy about these facts*
+([zwarts-1998] (21)). -/
+def oneBit : PolarityItem :=
+  { form := "one bit" }
+
 /-! ### Free choice items -/
 
 /-- *whatever*, a free-relative free choice item. -/
@@ -212,7 +217,7 @@ def forASong : PolarityItem :=
 /-- The polarity items. -/
 def items : List PolarityItem :=
   [any, ever, yet, anymore, atAll, inTheLeast, aSingle, whatsoever, liftAFinger, budgeAnInch,
-    inYears, until_, either, whatever, whoever, whichever, someone, already, too, somewhat,
+    inYears, until_, either, oneBit, whatever, whoever, whichever, someone, already, too, somewhat,
     rather, tonsOf, awfully, wildHorses, allTheTeaInChina, aTenFootPole, inAMillionYears,
     atTheDropOfAHat, inAJiffy, forAPittance, forASong]
 
