@@ -37,8 +37,8 @@ tests](##began_rows) and the [five-language survey](##table1_rows) follow.
 * A non-finite complement is an AspP under the heads of (29), the past tense of the gerund and the
   perfect, each relating the reference time above it to the one below (`Head.cell`), and (30a) and
   (30b) print the two relations alike (`den`). The perfect is Kratzer's,
-  `Kratzer1998.AspectHead.perfect`, strict precedence, not the `ViewpointType.perfect` relation,
-  whose intervals may touch, and under any heads a complement closes to it (`closure_den_cons`).
+  `Kratzer1998.AspectHead.perfect`, strict precedence, and under any heads a complement closes to
+  it (`closure_den_cons`).
   The paper gives no structure for the perfect gerund of (8) and (10), here the gerund's past over
   the perfect. Plain infinitives are simultaneous with the matrix reference time, after Wurmbrand.
 * Pre-existence is `Tense.PreExists` of `Semantics/Tense/Lifespan.lean`, shared with
@@ -54,8 +54,10 @@ tests](##began_rows) and the [five-language survey](##table1_rows) follow.
   entailment of *forgot to*, after Karttunen, which it sets aside (fn. 1).
 * The continuations *but he did not have to* and *but he didn't* of §3.1 deny that the action was
   planned, in the sense of the modal (37) (`Planned`), and that it occurred (`Event.closure`).
-  Over a plain infinitive the modal, which the paper adapts from Copley, is the prospective over
-  the worlds of the plan (`mod_aspP_iff`), built as `Aspect.imperfective` is.
+  Over a plain infinitive the modal, which the paper adapts from Copley, places an event of the
+  infinitive no earlier than the end of the reference time in the worlds of the plan
+  (`mod_aspP_iff`), built as `Aspect.imperfective` is; the prospective viewpoint has the event
+  strictly later.
   The scenarios count days in `ℚ`, Monday `1`, Tuesday `2` and Wednesday `3`, so that a perfect
   gerund has room between the event and the forgetting.
 * The English language file has an implicative *forget* taking an infinitive and a factive one
@@ -213,13 +215,14 @@ theorem preEx_mod_iff :
     PreEx τ (mod plan C) e w ↔ ∃ s, mod plan C w (τ e) s ∧ (τ s).fst < (τ e).fst :=
   Tense.preExists_iff
 
--- (37): over a plain infinitive the plan modal is the prospective over the plan state's modal
+-- (37): over a plain infinitive the plan modal has an event start no earlier than the reference
+-- time ends, over the plan state's modal
 -- domain, as the imperfective is inclusion over its own
 theorem mod_aspP_iff {s : E} : mod plan (aspP τ P) w t s ↔
-    □[{p | p.2 ∈ plan s t p.1}] (fun v ↦ Aspect.ViewpointType.prospective.denote τ (P v) t) w :=
+    □[{p | p.2 ∈ plan s t p.1}] (fun v ↦ ∃ e, t.snd ≤ (τ e).fst ∧ P v e) w :=
   ⟨fun h w' hw ↦ let ⟨_, ht, e, he, hP⟩ := h w' hw
-      Aspect.denote_prospective_iff.2 ⟨e, ht.trans he.1, hP⟩,
-    fun h w' hw ↦ let ⟨e, he, hP⟩ := Aspect.denote_prospective_iff.1 (h w' hw)
+      ⟨e, ht.trans he.1, hP⟩,
+    fun h w' hw ↦ let ⟨e, he, hP⟩ := h w' hw
       ⟨τ e, he, e, le_rfl, hP⟩⟩
 
 /-! ### The modal as a last resort, (15) -/
@@ -326,7 +329,7 @@ theorem not_presupposes_cons_planned :
       exact Kratzer1998.AspectHead.denote_iff.2 ⟨.pure 0,
         Kratzer1998.AspectHead.relation_mem_cell_perfect.2 (show (0 : ℚ) < 1 by norm_num),
         rfl, rfl⟩)
-  obtain ⟨_, -, hf, -⟩ := Aspect.denote_prospective_iff.1 (mod_aspP_iff.1 hs' false rfl)
+  obtain ⟨_, -, hf, -⟩ := mod_aspP_iff.1 hs' false rfl
   exact Bool.false_ne_true hf
 
 -- (2): John was told on day `0` to stop by, forgot on day `1` in the world `false` and stops by on
@@ -337,7 +340,7 @@ theorem not_presupposes_nil_closure :
   obtain ⟨_, hf, -⟩ := H (fun w e ↦ w = true ∧ e = .pure 2) (fun _ _ _ ↦ {true}) (.pure 1) false
     (by
       rw [lf_nil, preEx_mod_iff]
-      exact ⟨.pure 0, mod_aspP_iff.2 fun _ hw ↦ Aspect.denote_prospective_iff.2
+      exact ⟨.pure 0, mod_aspP_iff.2 fun _ hw ↦
         ⟨.pure 2, show (1 : ℚ) ≤ 2 by norm_num, hw, rfl⟩, show (0 : ℚ) < 1 by norm_num⟩)
   exact Bool.false_ne_true hf
 
@@ -384,12 +387,10 @@ theorem preEx_twin_iff {d : ℚ} :
     PreEx id (lf id (twinPlan d) [] fun w e ↦ w = true ∧ e = .pure 4) (.pure 2) false ↔ d < 2 := by
   rw [lf_nil, preEx_mod_iff]
   refine ⟨fun ⟨s, hs, hlt⟩ ↦ ?_, fun hd ↦ ⟨.pure d, mod_aspP_iff.2 fun _ hw ↦
-    Aspect.denote_prospective_iff.2
       ⟨.pure 4, show (2 : ℚ) ≤ 4 by norm_num, hw.2 rfl, rfl⟩, hd⟩⟩
   obtain rfl : s = .pure d := by
     by_contra hne
-    obtain ⟨_, -, hf, -⟩ := Aspect.denote_prospective_iff.1
-      (mod_aspP_iff.1 hs false (by simp [twinPlan, hne]))
+    obtain ⟨_, -, hf, -⟩ := mod_aspP_iff.1 hs false (by simp [twinPlan, hne])
     exact Bool.false_ne_true hf
   exact hlt
 

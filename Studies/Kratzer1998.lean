@@ -29,9 +29,8 @@ so a tense is defined there iff its cell admits coincidence, by the presuppositi
 `Tense.pronoun`. The aspect operators take a reference interval; a tense supplies a point, embedded
 as `NonemptyInterval.pure`. The aspects are possibility along their cells over the run times, as
 `Aspect.ViewpointType.denote` is. The imperfective and the perfective are the library's
-`Aspect.unbounded` and `Aspect.perfective`, and the perfect, with strict precedence, is stronger
-than the perfect viewpoint of `Aspect.ViewpointType`, which admits an event abutting the
-reference time (`perfect_viewpointType`). The zero-pronoun
+`Aspect.unbounded` and `Aspect.perfective`, and the perfect is the perfect viewpoint of
+`Aspect.ViewpointType` (`perfect_viewpointType`). The zero-pronoun
 typology of §2–§3 and the locality argument from switch reference are prose. The French table is not
 entered, since the library has no French tense forms.
 
@@ -148,11 +147,10 @@ def AspectHead.cell : AspectHead → IntervalAlgebra
     Allen.relation s r ∈ AspectHead.perfect.cell ↔ s.Precedes r := by
   simp [cell]
 
-/-- Against the library's viewpoints, the perfect is strictly stronger, excluding an event that
-ends exactly when the reference time begins; the imperfective is strictly weaker, admitting a
-reference time that is the whole event time; and the perfectives coincide. -/
+/-- Against the library's viewpoints, the perfects and the perfectives coincide, and the
+imperfective is strictly weaker, admitting a reference time that is the whole event time. -/
 theorem cell_viewpointType :
-    AspectHead.perfect.cell < ViewpointType.perfect.cell ∧
+    AspectHead.perfect.cell = ViewpointType.perfect.cell ∧
       ViewpointType.imperfective.cell < AspectHead.imperfective.cell ∧
       AspectHead.perfective.cell = ViewpointType.perfective.cell := by
   decide +kernel
@@ -177,9 +175,8 @@ theorem denote_perfective (P : E → Prop) :
   rw [AspectHead.denote, AspectHead.cell, IntervalAlgebra.toSetRel_le]
   rfl
 
-theorem perfect_viewpointType {P : E → Prop} {r : NonemptyInterval T} :
-    AspectHead.perfect.denote τ P r → ViewpointType.perfect.denote τ P r :=
-  diamond_le_diamond_iff.2 (IntervalAlgebra.toSetRel_mono cell_viewpointType.1.le) _ r
+theorem perfect_viewpointType (P : E → Prop) :
+    AspectHead.perfect.denote (T := T) τ P = ViewpointType.perfect.denote τ P := rfl
 
 variable (T) in
 /-- An anterior aspect places the event time before the reference time. -/

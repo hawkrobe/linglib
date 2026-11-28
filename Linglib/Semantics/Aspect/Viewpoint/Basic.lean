@@ -61,13 +61,13 @@ open scoped SetRel
 /-! ### The cell of a viewpoint -/
 
 /-- The cell of a viewpoint says how the situation time stands to the topic time: around it,
-within it, before it or up to its start, after it or from its end, and, for the neutral
-viewpoint, starting within it and, when the situation takes time, before its end. -/
+within it, before it, after it, and, for the neutral viewpoint, starting within it and, when the
+situation takes time, before its end. -/
 def ViewpointType.cell : ViewpointType → IntervalAlgebra
   | .imperfective => IntervalAlgebra.lt⁻¹
   | .perfective => IntervalAlgebra.le
-  | .perfect => IntervalAlgebra.isBefore
-  | .prospective => IntervalAlgebra.isBefore⁻¹
+  | .perfect => IntervalAlgebra.precedes
+  | .prospective => IntervalAlgebra.precedes⁻¹
   | .neutral =>
     IntervalAlgebra.startsWithin ⊓ .ofPred fun r ↦ r.firstShape = .lt → r.fstSnd = .lt
 
@@ -84,11 +84,11 @@ variable {T : Type*} [LinearOrder T] {tt tsit : NonemptyInterval T}
   simp [cell]
 
 @[simp] theorem ViewpointType.relation_mem_cell_perfect :
-    relation tsit tt ∈ ViewpointType.perfect.cell ↔ tsit.snd ≤ tt.fst := by
+    relation tsit tt ∈ ViewpointType.perfect.cell ↔ tsit.Precedes tt := by
   simp [cell]
 
 @[simp] theorem ViewpointType.relation_mem_cell_prospective :
-    relation tsit tt ∈ ViewpointType.prospective.cell ↔ tt.snd ≤ tsit.fst := by
+    relation tsit tt ∈ ViewpointType.prospective.cell ↔ tt.Precedes tsit := by
   simp [cell]
 
 @[simp] theorem ViewpointType.relation_mem_cell_neutral :
@@ -148,7 +148,7 @@ theorem unbounded_iff : unbounded τ P t ↔ ∃ e, t ≤ τ e ∧ P e := by
   simp [unbounded, diamond_runTimes_iff]
 
 theorem denote_prospective_iff :
-    ViewpointType.prospective.denote τ P t ↔ ∃ e, t.snd ≤ (τ e).fst ∧ P e := by
+    ViewpointType.prospective.denote τ P t ↔ ∃ e, t.Precedes (τ e) ∧ P e := by
   simp [ViewpointType.denote_iff]
 
 theorem imperfective_iff {acc : NonemptyInterval T → SetRel W W} {P : W → E → Prop} {w : W} :

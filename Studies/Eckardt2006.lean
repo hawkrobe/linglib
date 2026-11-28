@@ -61,8 +61,8 @@ polarity item. *Pas* gives the subminimal parts of the events of a description
   imperfective, where an event in progress need not be completed: there the planned event follows
   the reference time in every accessible world, and in the world of evaluation only if it is
   accessible.
-* The new entry has strict precedence, the reference time ending before the event starts, where the
-  prospective viewpoint allows the two to meet.
+* The new entry has the strict precedence of the prospective viewpoint, the reference time ending
+  before the event starts.
 * `goTo` is an event predicate and `beGoingTo` an interval property. That the progressive is no
   longer a part of the reanalysed sentence is this difference of type: no viewpoint operator applies
   to the new entry.
@@ -130,7 +130,7 @@ theorem beGoingTo_mono (h : ∀ t e, imm t e → imm' t e) :
 
 theorem beGoingTo_le_prospective :
     beGoingTo τ imm P x w ≤ ViewpointType.prospective.denote τ (P x w) :=
-  fun _ ⟨e, ht, _, hP⟩ ↦ denote_prospective_iff.2 ⟨e, le_of_lt ht, hP⟩
+  fun _ ⟨e, ht, _, hP⟩ ↦ denote_prospective_iff.2 ⟨e, ht, hP⟩
 
 /-! ### From the inference to the literal content -/
 

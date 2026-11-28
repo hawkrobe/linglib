@@ -20,7 +20,8 @@ and a duration argument or a measure phrase [repairs the failure](##Zhao2025.le_
 whatever length it names, a length being measured only off points. *Guò* introduces events whose
 trace surpasses their theme; they license *méi-yǒu* and [place the theme strictly
 before](##Zhao2025.exists_snd_lt_of_surpasses) the point of evaluation, where [*le*
-asserts](##Zhao2025.le_get_some_iff_diamond) the perfect along the trace, on either domain.
+asserts](##Zhao2025.le_get_some_iff_diamond) that an event is over by the start of the evaluation
+interval, on either domain.
 
 ## Implementation notes
 
@@ -30,9 +31,9 @@ analyses do not use. An event quantifier is a `Quantifier` over events, and Atom
 (5.83), is `Aspect.AtomDist`, the traces the quantifier applies at forming a lower set. The
 particles take the measurement of their evaluation argument as an interval, a point for the
 utterance time or a height and a run time for a matrix event. *Le* is commonly called a perfective
-marker; the dissertation strips its temporal content down to precedence, which is the relation
-`Aspect` assigns to the perfect, [not the perfective](##Zhao2025.not_denote_le_pure) under which
-`Languages/Mandarin/Aspect.lean` enters it. A surpassing event is one whose trace has the
+marker; the dissertation strips its temporal content down to an event being over by the evaluation
+interval, which the perfect of `Aspect` [entails](##Zhao2025.le_get_some_of_perfect), [not the
+perfective](##Zhao2025.not_denote_le_pure) under which `Languages/Mandarin/Aspect.lean` enters it. A surpassing event is one whose trace has the
 measurement of its theme `NonemptyInterval.During` it.
 
 The presupposition is formalized as printed, so a quantifier that applies at no trace is
@@ -180,20 +181,19 @@ section LinearOrder
 variable [LinearOrder α] {τ : E → NonemptyInterval α} {A : Set E} {a : NonemptyInterval α}
 
 open ModalLogic in
-/-- Along any trace, *le* on an existential quantifier asserts the perfect of the traces: the
-trace of some event of the quantifier stands in the cell of the perfect to the evaluation
-interval. -/
+/-- Along any trace, *le* on an existential quantifier asserts that the trace of some event of
+the quantifier ends no later than the evaluation interval starts. -/
 theorem le_get_some_iff_diamond (h : (le τ (Det.some A) a).Dom) :
     (le τ (Det.some A) a).get h ↔
-      ◇[IntervalAlgebra.toSetRel ViewpointType.perfect.cell]
+      ◇[IntervalAlgebra.toSetRel IntervalAlgebra.isBefore]
         (◇[(Function.graph τ).inv] (· ∈ A)) a := by
   change (∃ e, e ∈ A ∧ (τ e).snd ≤ a.fst) ↔ _
   constructor
   · rintro ⟨e, he, hle⟩
-    exact ⟨τ e, ViewpointType.relation_mem_cell_perfect.2 hle, e, rfl, he⟩
+    exact ⟨τ e, IntervalAlgebra.relation_mem_isBefore.2 hle, e, rfl, he⟩
   · rintro ⟨s, hle, e, hτ, he⟩
     obtain rfl : τ e = s := hτ
-    exact ⟨e, he, ViewpointType.relation_mem_cell_perfect.1 hle⟩
+    exact ⟨e, he, IntervalAlgebra.relation_mem_isBefore.1 hle⟩
 
 end LinearOrder
 
@@ -208,11 +208,12 @@ theorem not_le_dom_of_hasSubintervalProperty (hP : Aspect.HasSubintervalProperty
     ¬ (le τ (Det.some {e | P w e}) a).Dom :=
   not_not_intro (hasSubintervalProperty_iff_atomDist.1 hP)
 
--- in time this is the perfect operator: the evaluation time is preceded by an event
-theorem le_get_some_iff_perfect (h : (le τ (Det.some {e | P w e}) a).Dom) :
-    (le τ (Det.some {e | P w e}) a).get h ↔
-      Aspect.ViewpointType.perfect.denote τ (P w) a :=
-  le_get_some_iff_diamond h
+-- in time the perfect viewpoint entails it: an event that precedes the evaluation time is over
+-- by its start
+theorem le_get_some_of_perfect (h : (le τ (Det.some {e | P w e}) a).Dom)
+    (hp : Aspect.ViewpointType.perfect.denote τ (P w) a) : (le τ (Det.some {e | P w e}) a).get h :=
+  let ⟨e, hlt, he⟩ := ViewpointType.denote_iff.1 hp
+  ⟨e, he, (ViewpointType.relation_mem_cell_perfect.1 hlt).le⟩
 
 -- the language file's perfective holds at no point of evaluation of a predicate without point
 -- events
