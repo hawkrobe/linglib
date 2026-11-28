@@ -40,27 +40,52 @@ structure BoundedPredicate extends FinitePredicate where
   /-- The bound. -/
   n : ℕ
 
+/-! ### The contexts as functions -/
+
+/-- A negative quantifier, as a function of its scope. -/
+abbrev Context.nobody (p : Predicate) : Set p.ι → Prop := Det.no p.A
+
+/-- *Few*, as a function of its scope. -/
+abbrev Context.few (p : FinitePredicate) : Set p.ι → Prop := Det.few p.A
+
+/-- *At most n*, as a function of its scope. -/
+abbrev Context.atMost (p : BoundedPredicate) : Set p.ι → Prop := Det.atMost p.n p.A
+
+/-- A universal, as a function of its restrictor. -/
+abbrev Context.universalRestrictor (p : Predicate) : Set p.ι → Prop := fun R ↦ Det.every R p.A
+
+/-- A negative quantifier, as a function of its restrictor. -/
+abbrev Context.noRestrictor (p : Predicate) : Set p.ι → Prop := fun R ↦ Det.no R p.A
+
+/-- *Few* strengthened against the stronger *no*, as a function of its scope. -/
+abbrev Context.fewEnriched (p : FinitePredicate) : Set p.ι → Prop :=
+  Det.exhaustified Det.few {Det.no} p.A
+
+/-- *At most n* strengthened against the stronger *at most n − 1*, as a function of its scope. -/
+abbrev Context.atMostEnriched (p : BoundedPredicate) : Set p.ι → Prop :=
+  Det.exhaustified (Det.atMost p.n) {Det.atMost (p.n - 1)} p.A
+
 /-- The scope of a negative quantifier, as in *nobody*. -/
-def nobody : Operator := .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p ↦ Det.no p.A⟩
+def nobody : Operator := .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, Context.nobody⟩
 
 /-- The scope of *few*, with its meaning exhaustified against the stronger *no*. -/
 def few : Operator :=
-  .scalar ⟨⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p ↦ Det.few p.A⟩,
-    fun p ↦ Det.exhaustified Det.few {Det.no} p.A⟩
+  .scalar ⟨⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, Context.few⟩,
+    Context.fewEnriched⟩
 
 /-- The scope of *at most n*, with its meaning exhaustified against the stronger
 *at most n − 1*. -/
 def atMost : Operator :=
-  .scalar ⟨⟨BoundedPredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p ↦ Det.atMost p.n p.A⟩,
-    fun p ↦ Det.exhaustified (Det.atMost p.n) {Det.atMost (p.n - 1)} p.A⟩
+  .scalar ⟨⟨BoundedPredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, Context.atMost⟩,
+    Context.atMostEnriched⟩
 
 /-- The restrictor of a universal. -/
 def universalRestrictor : Operator :=
-  .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p R ↦ Det.every R p.A⟩
+  .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, Context.universalRestrictor⟩
 
 /-- The restrictor of a negative quantifier. -/
 def noRestrictor : Operator :=
-  .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p R ↦ Det.no R p.A⟩
+  .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, Context.noRestrictor⟩
 
 theorem holds_nobody_iff {s : Negation.Strength} :
     nobody.Holds s ↔ s ≤ .antiAdditive :=

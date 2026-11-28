@@ -62,19 +62,32 @@ structure Ago where
 
 attribute [instance] Ago.ord
 
+/-! ### The contexts as functions -/
+
+/-- A *before*-clause, as a function of the clause. -/
+abbrev Context.beforeClause (p : MainClause) : (NonemptyInterval p.T → Prop) → Prop :=
+  beforeEver p.A
+
+/-- A conditional, as a function of its antecedent. -/
+noncomputable abbrev Context.conditionalAntecedent (p : Horizon) : Set p.W → p.I → Trivalent :=
+  fun P ↦ Conditional.horizonCounterfactual p.horizon P p.q
+
+/-- Temporal *since*, as a function of its clause. -/
+noncomputable abbrev Context.sinceTemporal (p : Ago) : Set p.T → p.T → Trivalent := since p.ago
+
 /-- A *before*-clause, on Anscombe's universal reading ([anscombe-1964]). -/
 def beforeClause : Operator :=
   .classical ⟨MainClause, fun p ↦ NonemptyInterval p.T → Prop, fun _ ↦ Prop,
-    fun p ↦ beforeEver p.A⟩
+    Context.beforeClause⟩
 
 /-- The antecedent of a conditional ([von-fintel-1999]). -/
 noncomputable def conditionalAntecedent : Operator :=
   .strawson ⟨Horizon, fun p ↦ Set p.W, fun p ↦ p.I,
-    fun p P ↦ Conditional.horizonCounterfactual p.horizon P p.q⟩
+    Context.conditionalAntecedent⟩
 
 /-- Temporal *since*. -/
 noncomputable def sinceTemporal : Operator :=
-  .strawson ⟨Ago, fun p ↦ Set p.T, fun p ↦ p.T, fun p ↦ since p.ago⟩
+  .strawson ⟨Ago, fun p ↦ Set p.T, fun p ↦ p.T, Context.sinceTemporal⟩
 
 theorem holds_beforeClause_iff {s : Negation.Strength} :
     beforeClause.Holds s ↔ s ≤ .antiAdditive := by

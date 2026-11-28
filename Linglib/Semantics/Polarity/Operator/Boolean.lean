@@ -33,16 +33,27 @@ structure Predicate where
   /-- The predicate. -/
   A : Set ι
 
+/-! ### The contexts as functions -/
+
+/-- Clausal negation, as a function of the predicate it negates. -/
+abbrev Context.negation (α : Type) : (α → Prop) → α → Prop := compl
+
+/-- A positive assertion, the identity on the predicate. -/
+abbrev Context.positiveAssertion (α : Type) : (α → Prop) → α → Prop := id
+
+/-- A *without*-phrase, as a function of the predicate of the phrase. -/
+abbrev Context.withoutClause (p : Predicate) : Set p.ι → Set p.ι := fun V ↦ p.A \ V
+
 /-- Clausal negation: the complement. -/
-def negation : Operator := .classical ⟨Type, fun α ↦ α → Prop, fun α ↦ α → Prop, fun _ ↦ compl⟩
+def negation : Operator := .classical ⟨Type, fun α ↦ α → Prop, fun α ↦ α → Prop, Context.negation⟩
 
 /-- A positive assertion places the identity over the item. -/
 def positiveAssertion : Operator :=
-  .classical ⟨Type, fun α ↦ α → Prop, fun α ↦ α → Prop, fun _ ↦ id⟩
+  .classical ⟨Type, fun α ↦ α → Prop, fun α ↦ α → Prop, Context.positiveAssertion⟩
 
 /-- A *without*-phrase: the matrix predicate holds without the predicate of the phrase. -/
 def withoutClause : Operator :=
-  .classical ⟨Predicate, fun p ↦ Set p.ι, fun p ↦ Set p.ι, fun p V ↦ p.A \ V⟩
+  .classical ⟨Predicate, fun p ↦ Set p.ι, fun p ↦ Set p.ι, Context.withoutClause⟩
 
 theorem holds_negation (s : Negation.Strength) : negation.Holds s :=
   (show negation.Holds .antimorphic from fun _ ↦

@@ -59,22 +59,38 @@ structure Attitude where
   /-- The ordering source. -/
   g : W → Set (Set W)
 
+/-! ### The contexts as functions -/
+
+/-- A verb of doubting, as a function of its complement. -/
+abbrev Context.doubtVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∉ p.R.core P
+
+/-- A verb of denying, as a function of its complement. -/
+abbrev Context.denyVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∈ p.R.core Pᶜ
+
+/-- Negation over a neg-raising attitude, as a function of the complement. -/
+noncomputable abbrev Context.superordinateNegation (p : Bases) : Set p.W → p.W → Trivalent :=
+  NegRaising.negation p.R p.H
+
+/-- An adversative predicate, as a function of its complement. -/
+noncomputable abbrev Context.adversative (p : Attitude) : Set p.W → p.W → Trivalent :=
+  Desire.BestWorlds.regret p.dox p.base p.g
+
 /-- A verb of doubting: the subject does not believe the complement. -/
 def doubtVerb : Operator :=
-  .classical ⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩
+  .classical ⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, Context.doubtVerb⟩
 
 /-- A verb of denying: the subject asserts the negation of the complement. -/
 def denyVerb : Operator :=
-  .classical ⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∈ p.R.core Pᶜ⟩
+  .classical ⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, Context.denyVerb⟩
 
 /-- Negation over a neg-raising attitude in a superordinate clause ([gajewski-2007]). -/
 noncomputable def superordinateNegation : Operator :=
-  .strawson ⟨Bases, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ NegRaising.negation p.R p.H⟩
+  .strawson ⟨Bases, fun p ↦ Set p.W, fun p ↦ p.W, Context.superordinateNegation⟩
 
 /-- An adversative predicate, as in *sorry* and *regret* ([von-fintel-1999]). -/
 noncomputable def adversative : Operator :=
   .strawson ⟨Attitude, fun p ↦ Set p.W, fun p ↦ p.W,
-    fun p ↦ Desire.BestWorlds.regret p.dox p.base p.g⟩
+    Context.adversative⟩
 
 private theorem monotone_mem_core {W : Type} {R : SetRel W W} {w : W} :
     Monotone fun P ↦ w ∈ R.core P :=

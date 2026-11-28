@@ -43,12 +43,11 @@ are anti-additive modulo presupposition in the same way and do license them, whi
   `Operator.superordinateNegation`.
 * An environment is a sentence as a function of the proposition in the NPI's clause, and its
   anti-additivity is the anti-additive strength of the truth set (`Trivalent.posExt`): standard
-  entailment, which Appendix 1 argues is the relevant notion. This is how
-  `PolarityItem.Operator.Holds` reads a presupposing licenser, so each environment is a `Operator`
-  and licensing is the library's `Operator.Admits`.
-* The schematic environments NOT(SOME(_)) and NOT(EVERY(_)) are the operators the library gives
-  *nobody* and *doubt*, and `Environment.operator` cites those. *Only DP*, adversatives,
-  conditional antecedents and superlatives are the library's named contexts.
+  entailment, which Appendix 1 argues is the relevant notion. The licensing principle is stated
+  as the paper states it, as anti-additivity of that function, with no further condition.
+* The schematic environments NOT(SOME(_)) and NOT(EVERY(_)) are the functions the library gives
+  the scope of *nobody* and the complement of *doubt*. *Only DP*, adversatives, conditional
+  antecedents and superlatives are the library's functions for those constructions.
 * The stressed reading without neg-raising cancels the presupposition with Beaver and Krahmer's
   assertion operator, so it negates `fun w ↦ Trivalent.ofProp (p w = .true)`.
 * The model (7) of Appendix 2 lists no belief worlds for the higher subject. The frame here adds
@@ -62,6 +61,9 @@ are anti-additive modulo presupposition in the same way and do license them, whi
 
 ## TODO
 
+* The paper defines the function of an environment from the sentence: replace the item by a
+  variable in a constituent and abstract over it, (56). Here each environment is given its
+  function directly, and the constituent and the abstraction are not represented.
 * The appendix to §2 explains why *it's not true that* fails to license: *true* cancels the
   complement's presupposition, and disjunction projects presuppositions as in
   Karttunen and Peters. Formalizing it needs complements with presuppositions, and the paper
@@ -352,79 +354,71 @@ inductive Environment
   | notWantThink
   deriving DecidableEq, Repr
 
-/-- The licenser of an environment. NOT(SOME(_)) is the operator the library gives *nobody* and
-NOT(EVERY(_)) the one it gives *doubt*, over individuals or accessible worlds alike (48). -/
-noncomputable def Environment.operator : Environment → Operator
-  | .negation => .negation
-  | .notThink => .superordinateNegation
-  | .onlyDP => .onlyFocus
-  | .adversative => .adversative
-  | .conditional => .conditionalAntecedent
-  | .superlative => .superlative
-  | .positive => .ofFun (id : Prop → Prop)
-  | .notSome => .nobody
-  | .notEvery => .doubtVerb
-  | .notThinkStressed => .strawson ⟨Operator.Frame, fun p ↦ Set p.W, fun p ↦ p.W,
-      fun p ↦ notNRStressed p.R⟩
-  | .notKnow => .strawson ⟨Operator.Frame, fun p ↦ Set p.W, fun p ↦ p.W,
-      fun p ↦ Gajewski2007.notKnow p.R⟩
-  | .noOneThinks => .strawson ⟨People, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ noOneNR p.O p.B⟩
-  | .notThinkWant => .strawson
-      ⟨Stack, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ notStack p.upper p.upper p.lower p.beliefs⟩
-  | .notWantThink => .strawson
-      ⟨Stack, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ notStack p.upper p.beliefs p.lower p.lower⟩
+open Operator in
+/-- The environment is anti-additive with respect to the position of the item, (55) and (56): what
+it says, as a function of what stands in that position, is anti-additive in every model, a
+presupposition being counted with what is said. NOT(SOME(_)) is the scope of *nobody* and
+NOT(EVERY(_)) the complement of *doubt*, over individuals or accessible worlds alike (48). -/
+def Environment.AntiAdditive : Environment → Prop
+  | .negation => ∀ α, Negation.HasStrength (Context.negation α) .antiAdditive
+  | .notThink => ∀ p, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (Context.superordinateNegation p x)) .antiAdditive
+  | .onlyDP => ∀ p, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (Context.onlyFocus p x)) .antiAdditive
+  | .adversative => ∀ p, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (Context.adversative p x)) .antiAdditive
+  | .conditional => ∀ p, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (Context.conditionalAntecedent p x)) .antiAdditive
+  | .superlative => ∀ p, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (Context.superlative p x)) .antiAdditive
+  | .positive => Negation.HasStrength (id : Prop → Prop) .antiAdditive
+  | .notSome => ∀ p, Negation.HasStrength (Context.nobody p) .antiAdditive
+  | .notEvery => ∀ p, Negation.HasStrength (Context.doubtVerb p) .antiAdditive
+  | .notThinkStressed => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (notNRStressed R x)) .antiAdditive
+  | .notKnow => ∀ (W : Type) (R : SetRel W W), Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (Gajewski2007.notKnow R x)) .antiAdditive
+  | .noOneThinks => ∀ p : People, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (noOneNR p.O p.B x)) .antiAdditive
+  | .notThinkWant => ∀ p : Stack, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (notStack p.upper p.upper p.lower p.beliefs x)) .antiAdditive
+  | .notWantThink => ∀ p : Stack, Negation.HasStrength
+      (fun x ↦ Trivalent.posExt (notStack p.upper p.beliefs p.lower p.lower x)) .antiAdditive
 
-theorem admits_noOneThinks : Environment.noOneThinks.operator.Admits (.npi .antiAdditive) :=
-  Operator.admits_npi_strawson (fun p ↦ isAntiAdditive_posExt_noOneNR p.O p.B)
-    ⟨⟨Unit, Unit, .univ, fun _ ↦ .univ, ⟨(), trivial⟩⟩,
-      not_isStrawsonUE (w := ()) (Set.empty_subset Set.univ)
-        (by simp [noOneNR, box_eq_false_iff, Box]) (by simp [noOneNR, box, Box])⟩
+theorem antiAdditive_noOneThinks : Environment.noOneThinks.AntiAdditive :=
+  fun p ↦ isAntiAdditive_posExt_noOneNR p.O p.B
 
-theorem admits_notThinkWant : Environment.notThinkWant.operator.Admits (.npi .antiAdditive) :=
-  Operator.admits_npi_strawson
-    (fun p ↦ isAntiAdditive_posExt_notStack_self p.upper p.lower p.beliefs)
-    ⟨⟨Unit, .univ, .univ, .univ⟩, not_isStrawsonUE (w := ()) (Set.empty_subset Set.univ)
-      (by simp [notStack, box, Box]) (by simp [notStack, box, Box])⟩
+theorem antiAdditive_notThinkWant : Environment.notThinkWant.AntiAdditive :=
+  fun p ↦ isAntiAdditive_posExt_notStack_self p.upper p.lower p.beliefs
 
-theorem not_admits_notThinkStressed :
-    ¬ Environment.notThinkStressed.operator.Admits (.npi .antiAdditive) :=
-  Operator.not_admits_npi_strawson ⟨⟨Bool, .univ⟩, by
-    simpa only [posExt_notNRStressed] using not_isAntiAdditive_compl_core⟩
+theorem not_antiAdditive_notThinkStressed : ¬ Environment.notThinkStressed.AntiAdditive :=
+  fun h ↦ absurd (h Bool .univ)
+    (by simpa only [posExt_notNRStressed] using not_isAntiAdditive_compl_core)
 
-theorem not_admits_notKnow : ¬ Environment.notKnow.operator.Admits (.npi .antiAdditive) :=
-  Operator.not_admits_npi_strawson ⟨⟨Fin 3, .univ⟩, not_isAntiAdditive_posExt_notKnow⟩
+theorem not_antiAdditive_notKnow : ¬ Environment.notKnow.AntiAdditive :=
+  fun h ↦ not_isAntiAdditive_posExt_notKnow (h (Fin 3) .univ)
 
-theorem not_admits_notWantThink : ¬ Environment.notWantThink.operator.Admits (.npi .antiAdditive) :=
-  Operator.not_admits_npi_strawson
-    ⟨⟨Fin 8, desC, belA, belC⟩, not_isAntiAdditive_posExt_notStack⟩
-
-theorem admits_of_holds {L : Operator} (h : L.Holds .antiAdditive) (hn : ¬ L.IsStrawsonUE) :
-    L.Admits (.npi .antiAdditive) :=
-  Operator.admits_npi_iff.2 ⟨.of_holds (h.of_le (by decide)) hn, h⟩
-
-theorem not_admits_of_not_holds {L : Operator} (h : ¬ L.Holds .monotoneDecreasing) :
-    ¬ L.Admits (.npi .antiAdditive) :=
-  fun ha ↦ h ((Operator.admits_npi_iff.1 ha).2.of_le (by decide))
+theorem not_antiAdditive_notWantThink : ¬ Environment.notWantThink.AntiAdditive :=
+  fun h ↦ not_isAntiAdditive_posExt_notStack (h ⟨Fin 8, desC, belA, belC⟩)
 
 open Operator in
-instance (e : Environment) : Decidable (e.operator.Admits (.npi .antiAdditive)) :=
+instance (e : Environment) : Decidable e.AntiAdditive :=
   match e with
-  | .negation => isTrue (admits_of_holds (holds_negation _) not_isStrawsonUE_negation)
-  | .notThink => isTrue (admits_of_holds (holds_superordinateNegation_iff.2 le_rfl)
-      not_isStrawsonUE_superordinateNegation)
-  | .onlyDP => isFalse (not_admits_of_not_holds not_holds_onlyFocus)
-  | .adversative => isFalse (not_admits_of_not_holds not_holds_adversative)
-  | .conditional => isFalse (not_admits_of_not_holds not_holds_conditionalAntecedent)
-  | .superlative => isFalse (not_admits_of_not_holds not_holds_superlative)
-  | .positive => isFalse fun h ↦ (Operator.admits_npi_iff.1 h).1.2 fun _ ↦ monotone_id
-  | .notSome => isTrue (admits_of_holds (holds_nobody_iff.2 le_rfl) not_isStrawsonUE_nobody)
-  | .notEvery => isFalse fun h ↦
-      absurd (holds_doubtVerb_iff.1 (Operator.admits_npi_iff.1 h).2) (by decide)
-  | .notThinkStressed => isFalse not_admits_notThinkStressed
-  | .notKnow => isFalse not_admits_notKnow
-  | .noOneThinks => isTrue admits_noOneThinks
-  | .notThinkWant => isTrue admits_notThinkWant
-  | .notWantThink => isFalse not_admits_notWantThink
+  | .negation => isTrue (holds_negation .antiAdditive)
+  | .notThink => isTrue (holds_superordinateNegation_iff.2 le_rfl)
+  | .onlyDP => isFalse fun h ↦ not_holds_onlyFocus fun p ↦ (h p).of_le (by decide)
+  | .adversative => isFalse fun h ↦ not_holds_adversative fun p ↦ (h p).of_le (by decide)
+  | .conditional => isFalse fun h ↦
+      not_holds_conditionalAntecedent fun p ↦ (h p).of_le (by decide)
+  | .superlative => isFalse fun h ↦ not_holds_superlative fun p ↦ (h p).of_le (by decide)
+  | .positive => isFalse fun h ↦ by simpa using h True False
+  | .notSome => isTrue (holds_nobody_iff.2 le_rfl)
+  | .notEvery => isFalse fun h ↦ absurd (holds_doubtVerb_iff.1 h) (by decide)
+  | .notThinkStressed => isFalse not_antiAdditive_notThinkStressed
+  | .notKnow => isFalse not_antiAdditive_notKnow
+  | .noOneThinks => isTrue antiAdditive_noOneThinks
+  | .notThinkWant => isTrue antiAdditive_notThinkWant
+  | .notWantThink => isFalse not_antiAdditive_notWantThink
 
 /-! ### The paper's judgments -/
 
@@ -476,7 +470,7 @@ theorem links_attested :
 
 private theorem links_admits :
     ∀ p ∈ links, p.2.environment ≠ .superlative → p.1 ≠ ex_74 →
-      (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits (.npi .antiAdditive)) := by
+      (p.1.judgment = .acceptable ↔ p.2.environment.AntiAdditive) := by
   decide +kernel
 
 /-- The licenser of each example's environment admits the class of strict NPIs, which require
@@ -484,17 +478,18 @@ anti-additive strength, exactly when the paper judges the example acceptable (55
 superlatives of (132) and the finite clause boundary of (74) aside. -/
 theorem judgments_predicted :
     ∀ p ∈ links, p.2.environment ≠ .superlative → p.1 ≠ ex_74 →
-      (p.1.judgment = .acceptable ↔ p.2.environment.operator.Admits (.npi .antiAdditive)) :=
+      (p.1.judgment = .acceptable ↔ p.2.environment.AntiAdditive) :=
   links_admits
 
 /-- Strict NPIs are acceptable in superlative relative clauses, which are Strawson downward
 entailing and not anti-additive, the exception the paper leaves open (132). -/
 theorem superlative_exception :
     ∀ p ∈ links, p.2.environment = .superlative →
-      p.1.judgment = .acceptable ∧ Operator.superlative.IsStrawsonDE ∧
-        ¬ p.2.environment.operator.Admits (.npi .antiAdditive) := by
+      p.1.judgment = .acceptable ∧
+        (∀ q, Presupposition.IsStrawsonDE (Operator.Context.superlative q)) ∧
+        ¬ p.2.environment.AntiAdditive := by
   have h : ∀ p ∈ links, p.2.environment = .superlative →
-      p.1.judgment = .acceptable ∧ ¬ p.2.environment.operator.Admits (.npi .antiAdditive) := by
+      p.1.judgment = .acceptable ∧ ¬ p.2.environment.AntiAdditive := by
     decide +kernel
   exact fun p hp he ↦ ⟨(h p hp he).1, Operator.isStrawsonDE_superlative, (h p hp he).2⟩
 
@@ -503,14 +498,14 @@ presupposition and not downward entailing outright. Strict NPIs are out under th
 (123), (126) and (127), so Strawson anti-additivity does not license them, and acceptable in a
 superlative, (132). -/
 theorem strawsonAntiAdditive_rows :
-    (Operator.onlyFocus.IsStrawsonAntiAdditive ∧
-      Operator.adversative.IsStrawsonAntiAdditive ∧
-      Operator.conditionalAntecedent.IsStrawsonAntiAdditive ∧
-      Operator.superlative.IsStrawsonAntiAdditive) ∧
-    (¬ Operator.onlyFocus.Holds .monotoneDecreasing ∧
-      ¬ Operator.adversative.Holds .monotoneDecreasing ∧
-      ¬ Operator.conditionalAntecedent.Holds .monotoneDecreasing ∧
-      ¬ Operator.superlative.Holds .monotoneDecreasing) ∧
+    ((∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.onlyFocus q)) ∧
+      (∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.adversative q)) ∧
+      (∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.conditionalAntecedent q)) ∧
+      ∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.superlative q)) ∧
+    ((¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.onlyFocus q x)) ∧
+      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.adversative q x)) ∧
+      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.conditionalAntecedent q x)) ∧
+      ¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.superlative q x)) ∧
     ∀ p ∈ links, ∀ e ∈ [Environment.onlyDP, .adversative, .conditional, .superlative],
       p.2.environment = e → (p.1.judgment = .acceptable ↔ e = .superlative) :=
   ⟨⟨Operator.isStrawsonAntiAdditive_onlyFocus,
@@ -523,7 +518,7 @@ theorem strawsonAntiAdditive_rows :
 
 -- (74), (73)
 theorem finite_boundary :
-    ex_74.judgment = .questionable ∧ Environment.notSome.operator.Admits (.npi .antiAdditive) := by
+    ex_74.judgment = .questionable ∧ Environment.notSome.AntiAdditive := by
   decide +kernel
 
 end Gajewski2007

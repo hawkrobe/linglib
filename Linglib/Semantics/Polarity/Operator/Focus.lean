@@ -33,10 +33,16 @@ structure Focus where
   /-- The focused individual. -/
   x : ι
 
+/-! ### The contexts as functions -/
+
+/-- Focus *only*, as a function of its scope. -/
+noncomputable abbrev Context.onlyFocus (p : Focus) : (p.ι → Set p.W) → p.W → Trivalent :=
+  fun P ↦ Focus.only (· = ·) Set.univ P p.x
+
 /-- The scope of focus *only* ([von-fintel-1999]). -/
 noncomputable def onlyFocus : Operator :=
   .strawson ⟨Focus, fun p ↦ p.ι → Set p.W, fun p ↦ p.W,
-    fun p P ↦ Focus.only (· = ·) Set.univ P p.x⟩
+    Context.onlyFocus⟩
 
 theorem not_isStrawsonUE_onlyFocus : ¬ onlyFocus.IsStrawsonUE :=
   not_forall.2 ⟨⟨Bool, Unit, true⟩, Focus.not_isStrawsonUE_only_eq⟩

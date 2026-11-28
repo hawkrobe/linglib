@@ -61,15 +61,24 @@ structure Superlative where
 
 attribute [instance] Superlative.pre
 
+/-! ### The contexts as functions -/
+
+/-- The compared individual exceeds every degree of a clause, as a function of the degrees. -/
+abbrev Context.exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ strictUpperBounds Δ
+
+/-- A superlative, as a function of its comparison class. -/
+noncomputable abbrev Context.superlative (p : Superlative) : (p.W → Set p.α) → p.W → Trivalent :=
+  fun C ↦ trivalentSuperlative p.μ C p.x
+
 /-- The family of operators stating that the compared individual exceeds every degree of a
 clause, as in a clausal comparative and in *too … to* ([hoeksema-1983], [meier-2003]). -/
 abbrev exceedsFamily : Operator.ClassicalFamily :=
-  ⟨Measured, fun p ↦ Set p.D, fun _ ↦ Prop, fun p Δ ↦ p.μ p.x ∈ strictUpperBounds Δ⟩
+  ⟨Measured, fun p ↦ Set p.D, fun _ ↦ Prop, Context.exceeds⟩
 
 /-- A superlative, in its comparison class ([von-fintel-1999]). -/
 noncomputable def superlative : Operator :=
   .strawson ⟨Superlative, fun p ↦ p.W → Set p.α, fun p ↦ p.W,
-    fun p C ↦ trivalentSuperlative p.μ C p.x⟩
+    Context.superlative⟩
 
 /-- The operator placing the compared individual above the degrees of a clause is the scope of a
 universal over the degrees from the degree of the individual upward, applied after negation. -/

@@ -32,11 +32,19 @@ structure Frame where
   /-- The accessibility relation. -/
   R : SetRel W W
 
+/-! ### The contexts as functions -/
+
 /-- Necessity over a frame. -/
-abbrev necessityFamily : Operator.ModalFamily := ⟨Frame, fun p ↦ p.W, fun p ↦ p.R.core⟩
+abbrev Context.necessity (p : Frame) : Set p.W → Set p.W := p.R.core
+
+/-- Possibility over a frame. -/
+abbrev Context.modalPossibility (p : Frame) : Set p.W → Set p.W := p.R.preimage
+
+/-- Necessity over a frame. -/
+abbrev necessityFamily : Operator.ModalFamily := ⟨Frame, fun p ↦ p.W, Context.necessity⟩
 
 /-- A possibility modal. -/
-def modalPossibility : Operator := .modal ⟨Frame, fun p ↦ p.W, fun p ↦ p.R.preimage⟩
+def modalPossibility : Operator := .modal ⟨Frame, fun p ↦ p.W, Context.modalPossibility⟩
 
 /-- A frame over three worlds in which the first world accesses the other two, and each of the
 other two is the one world at which one of two individuals is a witness. -/
