@@ -45,10 +45,18 @@ interval is. `Order.reaches_iff_enters` and `Order.Enters.reaches_Iic` relate th
 to the transitional one, `Order.Enters.forall_notMem_Iic` the non-transitional shape to it, and
 `Order.crosses_iff_exists_enters_leaves` a route path to a goal path followed by a source path.
 
+The sources define the approximative shape differently. Pantcheva's path is never at the ground
+and is nearer to it at each later position, which is the definition here. Zwarts asks only that
+the path end nearer than it starts, which follows (`Order.Approaches.apply_top_lt_apply_bot`), and
+Kracht that the distance not increase and not be constant, with no condition on being outside.
+Kracht's cofinal mode likewise asks only that the path end inside the region and not be inside
+throughout, where the cofinal shape here stays inside once in, as Zwarts's and Pantcheva's do.
+
 ## References
 
 * [pantcheva-2011]
 * [zwarts-2005]
+* [kracht-2002]
 -/
 
 @[expose] public section

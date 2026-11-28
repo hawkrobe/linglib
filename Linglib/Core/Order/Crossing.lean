@@ -135,6 +135,16 @@ theorem leaves_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsLowerSe
     Leaves γ R ↔ γ ⊥ ∈ R ∧ γ ⊤ ∉ R :=
   and_iff_right (hR.preimage hγ)
 
+/-- A map that approaches `R` ends nearer to it than it starts. -/
+theorem Approaches.apply_top_lt_apply_bot [Preorder β] {d : α → β} (h : Approaches γ R d) :
+    d (γ ⊤) < d (γ ⊥) :=
+  h.2.1 (lt_of_le_of_ne bot_le h.2.2)
+
+/-- A map that recedes from `R` ends farther from it than it starts. -/
+theorem Recedes.apply_bot_lt_apply_top [Preorder β] {d : α → β} (h : Recedes γ R d) :
+    d (γ ⊥) < d (γ ⊤) :=
+  h.2.1 (lt_of_le_of_ne bot_le h.2.2)
+
 /-! ### Reversal -/
 
 /-- A map traversed the other way, on the dual order of positions, enters `R` if and only if the

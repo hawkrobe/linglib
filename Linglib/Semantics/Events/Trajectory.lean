@@ -32,11 +32,15 @@ an event's path enters an upper set exactly when its ends lie on opposite sides 
 
 The trajectory is an argument, as the temporal trace is, and where it depends on a participant or
 on a scale it is the trajectory of that participant on that scale. A path here is fixed by the run
-time, so two events with one run time have one path along a trajectory. Zwarts's trace and Krifka's
-movement relation instead assign a path to each event directly, with no trajectory of times.
+time, so two events with one run time have one path along a trajectory. This is Kracht's semantics
+of locatives, on which the mover of an event has a location at each time and a mode is a
+condition on the times of the event at which that location is in a region. Zwarts's trace and
+Krifka's movement relation instead assign a path to each event directly, with no trajectory of
+times.
 
 ## References
 
+* [kracht-2002]
 * [krifka-1998]
 * [zwarts-2005]
 -/
