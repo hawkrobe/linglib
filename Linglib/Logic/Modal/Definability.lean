@@ -53,6 +53,7 @@ properties to one would run on every search for it.
 * [prior-1967]
 * [goranko-2023]
 * [gabbay-shehtman-1998]
+* [gabbay-kurucz-wolter-zakharyaschev-2003]
 -/
 
 @[expose] public section
@@ -332,14 +333,14 @@ theorem diamond_box_gc_iff : GaloisConnection (Diamond S) (Box R) ↔ R.inv = S 
 
 end Pair
 
-section Confluence
+section ChurchRosser
 
 variable {α β : Type*} {A : SetRel α β} {B : SetRel α α} {B' : SetRel β β}
 
 /-- The schema `◇[A] □[B'] p → □[B] ◇[A] p` is valid exactly when a step along `A` and a step
 along `B` from one point are completed by a step along `B'` and a step along `A`. With `B = B'`
-it is the second of the two commutativity axioms of [gabbay-shehtman-1998], which hold in every
-product of two frames. -/
+this is the Church–Rosser property of a frame with two relations, which every product of two
+frames has ([gabbay-shehtman-1998], [gabbay-kurucz-wolter-zakharyaschev-2003]). -/
 theorem diamond_comp_box_le_iff :
     Diamond A ∘ Box B' ≤ Box B ∘ Diamond A ↔ A.inv ○ B ⊆ B' ○ A.inv where
   mp h := fun ⟨y, z⟩ ⟨x, hxy, hxz⟩ ↦
@@ -349,6 +350,6 @@ theorem diamond_comp_box_le_iff :
     let ⟨w, hyw, hzw⟩ := h (a := (y, z)) ⟨x, hxy, hxz⟩
     ⟨w, hzw, hy w hyw⟩
 
-end Confluence
+end ChurchRosser
 
 end ModalLogic
