@@ -68,6 +68,13 @@ still reverses entailment with the presupposition counted. -/
 def StrawsonLicensesStrong (g : ∀ p, α p → W p → Trivalent) : Prop :=
   StrawsonLicensesWeak g ∧ ∀ p, Antitone fun x ↦ Trivalent.posExt (g p x)
 
+/-- A single context, as a family with one member, licenses the weak items exactly when it
+reverses entailment and is not upward entailing as well. -/
+theorem licensesWeak_const {ι : Type*} [Nonempty ι] {A B : Type*} [BooleanAlgebra A]
+    [BooleanAlgebra B] {f : A → B} :
+    LicensesWeak (fun _ : ι ↦ f) ↔ Antitone f ∧ ¬ Monotone f := by
+  simp [LicensesWeak]
+
 theorem LicensesStrong.licensesWeak {f f' : ∀ p, α p → β p} (h : LicensesStrong f f') :
     LicensesWeak f := h.1
 

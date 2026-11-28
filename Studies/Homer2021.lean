@@ -5,6 +5,8 @@ public import Linglib.Data.Examples.Homer2021
 public import Studies.Chierchia2004
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Algebra.Group.Action.End
 
 /-!
 # Domains of polarity items

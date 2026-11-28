@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic.NormNum
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Polarity.Operator.Basic

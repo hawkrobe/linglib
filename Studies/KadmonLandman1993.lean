@@ -1,9 +1,7 @@
 module
 
-public import Linglib.Semantics.Polarity.Operator.Basic
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Semantics.Genericity.Normality
-public import Studies.Ladusaw1979
 public import Linglib.Data.Examples.KadmonLandman1993
 public import Linglib.Languages.English.PolarityItems
 public import Mathlib.Data.Set.Basic
@@ -56,7 +54,6 @@ of GEN.
 
 namespace KadmonLandman1993
 
-open PolarityItem Ladusaw1979
 
 /-! ### The strengthening condition
 
@@ -92,18 +89,6 @@ theorem ue_widening_weakens {World Entity : Type*} {C : Set World → Set World}
     (hUE : Monotone C) (D D' : Set Entity) (P : Entity → Set World)
     (hD : D ⊆ D') : C (⋃ x ∈ D, P x) ⊆ C (⋃ x ∈ D', P x) :=
   hUE (Set.biUnion_subset_biUnion_left hD)
-
-/-! ### Compatibility with Ladusaw 1979
-
-K&L's classification refines [ladusaw-1979]'s: every Ladusaw-DE context is a strengthening
-context, but K&L additionally explain adversative predicates (DE on a constant perspective) and
-conditionals with implicit restrictions. -/
-
-/-- Ladusaw-DE contexts are K&L strengthening contexts; Ladusaw describes *where* NPIs occur, and
-K&L explain *why*. -/
-theorem ladusaw_de_is_kl_strengthening (L : PolarityItem.Operator)
-    (hDE : IsDownwardEntailing L) : L.LicensesByStrengthening :=
-  Operator.licensesByStrengthening_iff.2 (Operator.isStrawsonDE_of_holds_monotoneDecreasing hDE)
 
 /-! ### Adversative predicates: *sorry* vs *glad*
 
