@@ -27,8 +27,6 @@ given as a second family, the enriched meaning.
 * `PolarityItem.LicensesWeak`, `PolarityItem.StrawsonLicensesWeak`: the conditions on the weak
   items, for a family of maps between Boolean algebras and for a family of maps into trivalent
   propositions.
-* `PolarityItem.LicensesOfStrength`, `PolarityItem.StrawsonLicensesOfStrength`: the conditions on
-  the items of a strength of negation.
 * `PolarityItem.LicensesStrong`, `PolarityItem.StrawsonLicensesStrong`: the conditions on the
   strong items, on a meaning enriched by its implicature.
 
@@ -61,17 +59,6 @@ they are not all upward entailing as well, with the presupposition granted. -/
 def StrawsonLicensesWeak (g : ∀ p, α p → W p → Trivalent) : Prop :=
   (∀ p, Presupposition.IsStrawsonDE (g p)) ∧ ¬ ∀ p, Presupposition.IsStrawsonUE (g p)
 
-/-- A family of contexts licenses the items of a strength of negation if it licenses the weak
-ones and each context has the strength. These are Zwarts's classes, the weak, strong and
-superstrong items, with the condition of the weak items added. -/
-def LicensesOfStrength (f : ∀ p, α p → β p) (s : Negation.Strength) : Prop :=
-  LicensesWeak f ∧ ∀ p, Negation.HasStrength (f p) s
-
-/-- A family of presupposing contexts licenses the items of a strength if it licenses the weak
-ones and each context has the strength with its presupposition counted. -/
-def StrawsonLicensesOfStrength (g : ∀ p, α p → W p → Trivalent) (s : Negation.Strength) : Prop :=
-  StrawsonLicensesWeak g ∧ ∀ p, Negation.HasStrength (fun x ↦ Trivalent.posExt (g p x)) s
-
 /-- A family of contexts with enriched meaning `f'` licenses the strong items if it licenses the
 weak ones and the enriched meaning reverses entailment. -/
 def LicensesStrong (f f' : ∀ p, α p → β p) : Prop := LicensesWeak f ∧ ∀ p, Antitone (f' p)
@@ -87,17 +74,6 @@ theorem licensesWeak_const {ι : Type*} [Nonempty ι] {A B : Type*} [BooleanAlge
     [BooleanAlgebra B] {f : A → B} :
     LicensesWeak (fun _ : ι ↦ f) ↔ Antitone f ∧ ¬ Monotone f := by
   simp [LicensesWeak]
-
-theorem LicensesOfStrength.of_le {f : ∀ p, α p → β p} {s t : Negation.Strength}
-    (h : LicensesOfStrength f t) (hst : s ≤ t) : LicensesOfStrength f s :=
-  ⟨h.1, fun p ↦ (h.2 p).of_le hst⟩
-
-/-- A family each of whose contexts has a strength of negation licenses the items of that
-strength unless the contexts are all upward entailing as well. -/
-theorem licensesOfStrength_iff {f : ∀ p, α p → β p} {s : Negation.Strength}
-    (hn : ¬ ∀ p, Monotone (f p)) :
-    LicensesOfStrength f s ↔ ∀ p, Negation.HasStrength (f p) s :=
-  ⟨fun h ↦ h.2, fun h ↦ ⟨⟨fun p ↦ (h p).of_le (Negation.Strength.monotoneDecreasing_le s), hn⟩, h⟩⟩
 
 theorem LicensesStrong.licensesWeak {f f' : ∀ p, α p → β p} (h : LicensesStrong f f') :
     LicensesWeak f := h.1

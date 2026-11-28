@@ -4,7 +4,6 @@ public import Linglib.Data.Examples.Blok2015
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Dutch.NumeralModifiers
 public import Linglib.Languages.Dutch.PolarityItems
-public import Linglib.Semantics.Polarity.Licensing
 public import Linglib.Semantics.Polarity.Operator.Quantifier
 public import Linglib.Semantics.Quantifier.Counting
 public import Studies.CoppockBrochhagen2013
@@ -57,6 +56,7 @@ item](##Blok2015.admits_hoeven). [The paper's judgments follow](##Blok2015.judgm
   Nouwen 2010* (2012)][schwarz-buccola-hamilton-2012]
 * [T. van der Wouden, *Negative Contexts: Collocation, Polarity and Multiple Negation*
   (1997)][vanderwouden-1997]
+* [ladusaw-1979]
 -/
 
 @[expose] public section
@@ -176,52 +176,27 @@ theorem scopeMonotone_upTo : ((NumberTree.cardinal (⋃₀ upTo s n)).toDet : De
 
 end Monotonicity
 
-theorem not_licensesWeak_scope_upTo : ¬ LicensesWeak (scope (upTo s n)) :=
-  fun h ↦ h.2 fun p ↦ scopeMonotone_upTo p.A
+/-- *At most n* reverses entailment in its scope. -/
+theorem antitone_scope_atMost (p : Operator.FinitePredicate) : Antitone (scope (atMost n) p) := by
+  show Antitone ((NumberTree.cardinal (⋃₀ atMost n)).toDet p.A)
+  rw [toDet_sUnion_atMost]; exact Det.scopeAntitone_atMost n p.A
 
-theorem not_licensesOfStrength_scope_upTo (r : Negation.Strength) :
-    ¬ LicensesOfStrength (scope (upTo s n)) r := fun h ↦ not_licensesWeak_scope_upTo h.1
-
--- *at most 0* is *no*, which is anti-additive; with a positive bound the quantifier is monotone
--- decreasing and no more
-theorem licensesOfStrength_scope_atMost_iff {r : Negation.Strength} :
-    LicensesOfStrength (scope (atMost n)) r ↔
-      r ≤ if n = 0 then .antiAdditive else .monotoneDecreasing := by
-  have hue : ¬ ∀ p : Operator.FinitePredicate, Monotone (scope (atMost n) p) :=
-    fun hm ↦ by
-      have := hm ⟨⟨Fin (n + 1), univ⟩⟩ (empty_subset (univ : Set (Fin (n + 1))))
-        (by simp [scope, toDet_sUnion_atMost, Det.atMost_apply])
-      simp [scope, toDet_sUnion_atMost, Det.atMost_apply] at this
-  rw [licensesOfStrength_iff hue]
-  by_cases hn : n = 0
-  · subst hn
-    rw [if_pos rfl]
-    refine ⟨fun h ↦ ?_, fun hr p ↦ Negation.HasStrength.of_le (t := .antiAdditive)
-      (fun P Q ↦ ?_) hr⟩
-    · by_contra hr
-      obtain rfl : r = .antimorphic := by revert hr; cases r <;> decide
-      have := (h ⟨⟨Unit, ∅⟩⟩).map_top
-      simp [scope, toDet_sUnion_atMost, Det.atMost_apply] at this
-    · simp only [scope, toDet_sUnion_atMost]
-      show ((p.A ∩ (P ∪ Q)).ncard ≤ 0) = ((p.A ∩ P).ncard ≤ 0 ∧ (p.A ∩ Q).ncard ≤ 0)
-      simp only [Nat.le_zero, ncard_eq_zero (toFinite _), inter_union_distrib_left,
-        union_empty_iff]
-  · rw [if_neg hn, Negation.Strength.le_monotoneDecreasing_iff]
-    refine ⟨fun h ↦ ?_, ?_⟩
-    · by_contra hr
-      have := ((h ⟨⟨Fin (n + 1), univ⟩⟩).of_le (s := .antiAdditive)
-        (by revert hr; cases r <;> decide)) {0}ᶜ {0}
-      simp only [scope, toDet_sUnion_atMost, eq_iff_iff] at this
-      have h1 : (({0} : Set (Fin (n + 1)))ᶜ).ncard = n := by
-        have := ncard_add_ncard_compl ({0} : Set (Fin (n + 1)))
-        simp only [ncard_singleton, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-        omega
-      simp only [Det.atMost_apply, univ_inter, sup_eq_union, compl_union_self, ncard_univ,
-        Nat.card_eq_fintype_card, Fintype.card_fin, h1, ncard_singleton, inf_Prop_eq] at this
-      omega
-    · rintro rfl p
-      show Antitone ((NumberTree.cardinal (⋃₀ atMost n)).toDet p.A)
-      rw [toDet_sUnion_atMost]; exact Det.scopeAntitone_atMost n p.A
+-- *up to n* reverses entailment in its scope only where it is trivial: on a scale that starts
+-- at zero, or with a number below the bottom of the scale
+theorem antitone_scope_upTo_iff :
+    (∀ p : Operator.FinitePredicate, Antitone (scope (upTo s n) p)) ↔ s = 0 ∨ n < s := by
+  refine ⟨fun h ↦ ?_, fun h p B B' _ hB' ↦ ?_⟩
+  · by_contra hc
+    rw [not_or, not_lt] at hc
+    have h1 : scope (upTo s n) ⟨⟨Fin s, univ⟩⟩ univ :=
+      mem_sUnion_upTo.2 ⟨by simp [ncard_univ], hc.2⟩
+    have h2 : scope (upTo s n) ⟨⟨Fin s, univ⟩⟩ ∅ :=
+      h ⟨⟨Fin s, univ⟩⟩ (empty_subset univ) h1
+    exact hc.1 (by simpa using (mem_sUnion_upTo.1 h2).1)
+  · have hB := mem_sUnion_upTo.1 hB'
+    rcases h with rfl | h
+    · exact mem_sUnion_upTo.2 ⟨Nat.zero_le _, Nat.zero_le _⟩
+    · exact absurd hB.2 (not_le.2 h)
 
 /-! ### The modifiers -/
 
@@ -256,20 +231,19 @@ theorem mem_upperBounded {l : Glottocode} {w : Numerals.NumeralModifier}
 weak negative polarity item *hoeven*, while *tot n* asserts the upward entailing *at least s* and
 does not admit it (34). -/
 theorem admits_hoeven :
-    LicensesWeak (scope (raised Dutch.NumeralModifiers.maximaal s n)) ∧
-      ¬ LicensesWeak (scope (raised Dutch.NumeralModifiers.tot s n)) :=
-  ⟨(licensesOfStrength_scope_atMost_iff.2 (Negation.Strength.monotoneDecreasing_le _)).1,
-    not_licensesWeak_scope_upTo⟩
+    (∀ p, Antitone (scope (raised Dutch.NumeralModifiers.maximaal s n) p)) ∧
+      ∀ p, Monotone (scope (raised Dutch.NumeralModifiers.tot s n) p) :=
+  ⟨antitone_scope_atMost, fun p ↦ scopeMonotone_upTo p.A⟩
 
 /-! ### The judgments -/
 
 /-- The diagnostics of the paper's examples: a continuation *if any*, a contrast with *no-one*,
 a continuation that cancels or reinforces the upper bound, a bare sentence, a continuation naming
-the precise number `v`, and a negative polarity item in the scope that needs the strength `r`. -/
+the precise number `v`, and a negative polarity item in the scope. -/
 inductive Diagnostic where
   | ifAny | butNone | upperBound | range
   | precise (v : ℕ)
-  | npi (r : Negation.Strength)
+  | npi
   deriving DecidableEq, Repr
 
 /-- What the account predicts felicitous of a sentence raising `P`. *If any* needs asserted
@@ -277,15 +251,15 @@ content compatible with none and the contrast with *no-one* content that exclude
 Cancelling or reinforcing the upper bound needs a bound that is implicated and not asserted: the
 content exhaustified against the question of how many is bounded above, and the asserted content
 is not. A bare sentence needs more than one possibility, a precise continuation sincerity in a
-speaker who knows the number, and a negative polarity item a scope that admits the items of its
-strength. -/
+speaker who knows the number, and a negative polarity item a scope that reverses entailment,
+the condition of [ladusaw-1979], which the paper follows. -/
 def Felicitous (P : Set (Set ℕ)) : Diagnostic → Prop
   | .ifAny => 0 ∈ ⋃₀ P
   | .butNone => 0 ∉ ⋃₀ P
   | .upperBound => ¬ BddAbove (⋃₀ P) ∧ BddAbove (⋃₀ (Exhaustification.exh howMany '' P))
   | .range => P.Nontrivial
   | .precise v => InteractiveSincerity P {v}
-  | .npi r => LicensesOfStrength (scope P) r
+  | .npi => ∀ p : Operator.FinitePredicate, Antitone (scope P p)
 
 theorem bddAbove_sUnion_upTo_iff : BddAbove (⋃₀ upTo s n) ↔ n < s := by
   refine ⟨fun ⟨b, hb⟩ ↦ not_le.1 fun h ↦ ?_,
@@ -302,7 +276,7 @@ instance : ∀ t, Decidable (Felicitous (upTo s n) t)
   | .range => decidable_of_iff (s < n) nontrivial_upTo.symm
   | .precise v => decidable_of_iff (n ≤ s)
       (by rw [Felicitous, interactiveSincerity_singleton_iff, nontrivial_upTo, not_lt])
-  | .npi r => isFalse (not_licensesOfStrength_scope_upTo r)
+  | .npi => decidable_of_iff (s = 0 ∨ n < s) antitone_scope_upTo_iff.symm
 
 instance : ∀ t, Decidable (Felicitous (atMost n) t)
   | .ifAny => isTrue (by simp [Felicitous, sUnion_atMost])
@@ -311,7 +285,7 @@ instance : ∀ t, Decidable (Felicitous (atMost n) t)
   | .range => decidable_of_iff (0 < n) nontrivial_atMost.symm
   | .precise v => decidable_of_iff (n = 0)
       (by rw [Felicitous, interactiveSincerity_singleton_iff, nontrivial_atMost]; omega)
-  | .npi _ => decidable_of_iff _ licensesOfStrength_scope_atMost_iff.symm
+  | .npi => isTrue antitone_scope_atMost
 
 instance (w : Numerals.NumeralModifier) (t : Diagnostic) :
     Decidable (Felicitous (raised w s n) t) :=
@@ -323,7 +297,7 @@ instance (w : Numerals.NumeralModifier) (t : Diagnostic) :
 def modifier? (e : Datum) : Option Numerals.NumeralModifier :=
   (e.feature? "modifier").bind fun f ↦ (upperBounded e.language).find? (·.form = f)
 
-/-- The diagnostic a row names; the negative polarity item *hoeven* needs weak strength. -/
+/-- The diagnostic a row names. -/
 def diagnostic? (e : Datum) : Option Diagnostic :=
   match e.feature? "test" with
   | some "ifAny" => some .ifAny
@@ -331,9 +305,7 @@ def diagnostic? (e : Datum) : Option Diagnostic :=
   | some "evenMore" | some "noMore" => some .upperBound
   | some "range" => some .range
   | some "precise" => (e.nat? "precise").map .precise
-  | some "npi" =>
-      (e.parse? "npi"
-        [(Dutch.PolarityItems.hoeven.form, Negation.Strength.monotoneDecreasing)]).map .npi
+  | some "npi" => some .npi
   | _ => none
 
 /-- Every row is felicitous exactly when the account predicts it, for the modifier it names, read
