@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Blok2015
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Dutch.NumeralModifiers
 public import Linglib.Languages.Dutch.PolarityItems
-public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Polarity.Operator.Quantifier
 public import Linglib.Semantics.Quantifier.Counting
 public import Studies.CoppockBrochhagen2013
 public import Mathlib.Order.UpperLower.Basic
