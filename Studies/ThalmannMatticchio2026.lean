@@ -2,6 +2,7 @@ module
 
 public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Semantics.Aspect.Phasal
+public import Linglib.Semantics.Presupposition.Again
 public import Linglib.Semantics.Embedding.NegRaising.Basic
 
 /-!
@@ -11,10 +12,9 @@ Thalmann and Matticchio take *be certain* to quantify universally over the subje
 alternatives and ask how a presupposition in its complement projects. On the received rule, Heim's,
 the report presupposes that the complement is defined at every alternative, which is the Weak
 Kleene necessity. On their Generalized Strong Kleene hypothesis the report is the Strong Kleene
-necessity, as George and Fox propose for quantifiers over individuals: a report with a phasal
-complement is [false as soon as the subject considers it possible that the prior state held
-without the change](##ThalmannMatticchio2026.boxStrong_denote_eq_false_iff), whatever else she
-considers possible.
+necessity, as George and Fox propose for quantifiers over individuals: a report that Skye stopped
+smoking is [false as soon as the subject considers it possible that Skye used to smoke and still
+does](##ThalmannMatticchio2026.boxStrong_stop_eq_false_iff), whatever else she considers possible.
 
 The two rules agree unless the complement is false at one alternative and undefined at another.
 The experiment's critical scenario is that case: the subject has no idea whether the prior state
@@ -37,9 +37,10 @@ of its own.
 ## Implementation notes
 
 * The doxastic relation `D` runs from the indices at which a report is evaluated to the subject's
-  alternatives, and the relation `E` from an index to the earlier ones is the parameter of the
-  library's phasal verbs. *Stop* is `Aspect.Phasal.cessation` and *again* is
-  `Aspect.Phasal.continuation`, so one statement over a phasal class covers both triggers.
+  alternatives. A complement that asserts `a` and presupposes `π` is the conditional event
+  `Trivalent.condEvent π a`, and the scenarios are stated for any such complement. *Stop* is
+  `Aspect.Phasal.cessation` at each world and *again* is `Presupposition.again`; both are
+  conditional events.
 * Local accommodation is the truth operator `fun u ↦ ofProp (φ u = .true)` of Beaver and Krahmer.
 * The dispersion of the judgments, which the paper reads as Strawson's squeamishness, is a
   property of the measurement and is not formalized.
@@ -58,6 +59,7 @@ of its own.
 * [gajewski-2007]
 * [beaver-krahmer-2001]
 * [strawson-1964]
+* [lobner-1999]
 -/
 
 @[expose] public section
@@ -67,75 +69,65 @@ namespace ThalmannMatticchio2026
 open Trivalent ModalLogic Aspect
 open scoped SetRel
 
-variable {ι ι' : Type*} {D : SetRel ι' ι} {E : SetRel ι ι} {P : ι → Prop} {t : Phasal}
-  {φ : ι → Trivalent} {w : ι'}
+variable {ι ι' : Type*} {D : SetRel ι' ι} {π a : ι → Prop} {φ : ι → Trivalent} {w : ι'}
 
-/-! ### A phasal complement under *be certain* -/
+/-! ### *Stop* under *be certain* -/
 
--- (19a): true if the subject is certain that the prior state held and the change took place.
-theorem boxStrong_denote_eq_true_iff :
-    boxStrong D (t.denote E P) w = .true ↔
-      □[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u ∧ t.Result (P u)) w := by
-  simp [Box, Phasal.denote]
+section Stop
+
+variable {W T : Type*} [LinearOrder T] {D : SetRel ι' (W × T)} {P : W → T → Prop}
+
+-- (19a): true if the subject is certain that the state held and has ceased.
+theorem boxStrong_stop_eq_true_iff :
+    boxStrong D (fun u ↦ Phasal.cessation.denote (P u.1) u.2) w = .true ↔
+      □[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2 ∧ ¬ P u.1 u.2) w := by
+  simp only [boxStrong_eq_true_iff, Phasal.denote_eq_true_iff, Phasal.prior_cessation,
+    Phasal.result_cessation]
 
 /-- Under Strong Kleene the report is false exactly where the subject considers it possible that
-the prior state held and the change did not take place. -/
-theorem boxStrong_denote_eq_false_iff :
-    boxStrong D (t.denote E P) w = .false ↔
-      ◇[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u ∧ ¬ t.Result (P u)) w := by
-  simp only [boxStrong_eq_false_iff, Phasal.denote_eq_false_iff]
+the state held and still holds. -/
+theorem boxStrong_stop_eq_false_iff :
+    boxStrong D (fun u ↦ Phasal.cessation.denote (P u.1) u.2) w = .false ↔
+      ◇[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2 ∧ P u.1 u.2) w := by
+  simp only [boxStrong_eq_false_iff, Phasal.denote_eq_false_iff, Phasal.prior_cessation,
+    Phasal.result_cessation, not_not]
 
--- (19c): undefined if the subject considers it possible that the prior state did not hold, and
--- is certain that the change took place if it did.
-theorem boxStrong_denote_eq_undefined_iff :
-    boxStrong D (t.denote E P) w = .undefined ↔
-      ◇[D] (fun u ↦ ¬ ◇[E] (fun i ↦ t.Prior (P i)) u) w ∧
-        □[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u → t.Result (P u)) w := by
-  rw [boxStrong_eq_undefined_iff, and_comm]
-  refine and_congr (by simp only [Phasal.denote_eq_undefined_iff]) (forall₂_congr fun u _ ↦ ?_)
-  simp only [ne_eq, Phasal.denote_eq_false_iff, not_and, not_not]
-
--- (20b): under universal projection falsity also requires certainty that the prior state held.
-theorem boxWeak_denote_eq_false_iff :
-    boxWeak D (t.denote E P) w = .false ↔
-      □[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u) w ∧
-        ◇[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u ∧ ¬ t.Result (P u)) w := by
+-- (20b): under universal projection falsity also requires certainty that the state held.
+theorem boxWeak_stop_eq_false_iff :
+    boxWeak D (fun u ↦ Phasal.cessation.denote (P u.1) u.2) w = .false ↔
+      □[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2) w ∧
+        ◇[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2 ∧ P u.1 u.2) w := by
   simp only [boxWeak_eq_false_iff, Phasal.denote_eq_false_iff, ne_eq,
-    Phasal.denote_eq_undefined_iff, not_not]
+    Phasal.denote_eq_undefined_iff, Phasal.prior_cessation, Phasal.result_cessation, not_not]
 
--- (20c): under universal projection the possibility that the prior state did not hold suffices
--- for undefinedness.
-theorem boxWeak_denote_eq_undefined_iff :
-    boxWeak D (t.denote E P) w = .undefined ↔
-      ◇[D] (fun u ↦ ¬ ◇[E] (fun i ↦ t.Prior (P i)) u) w := by
-  simp only [boxWeak_eq_undefined_iff, Phasal.denote_eq_undefined_iff]
+end Stop
 
 /-! ### The scenarios -/
 
-/-- In the critical scenario the subject considers it possible that the prior state did not hold,
-and that it held without the change. The negated report is then true under Strong Kleene and
+open Classical in
+/-- In the critical scenario the subject considers it possible that the presupposition fails, and
+that it holds while the assertion fails. The negated report is then true under Strong Kleene and
 undefined under universal projection. -/
-theorem critical (hu : ◇[D] (fun u ↦ ¬ ◇[E] (fun i ↦ t.Prior (P i)) u) w)
-    (hf : ◇[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u ∧ ¬ t.Result (P u)) w) :
-    (boxStrong D (t.denote E P) w)ᶜ = .true ∧ (boxWeak D (t.denote E P) w)ᶜ = .undefined :=
-  ⟨compl_eq_true_iff.2 (boxStrong_denote_eq_false_iff.2 hf),
-    compl_eq_undefined_iff.2 (boxWeak_denote_eq_undefined_iff.2 hu)⟩
+theorem critical (hu : ◇[D] (fun u ↦ ¬ π u) w) (hf : ◇[D] (fun u ↦ π u ∧ ¬ a u) w) :
+    (boxStrong D (condEvent π a) w)ᶜ = .true ∧ (boxWeak D (condEvent π a) w)ᶜ = .undefined :=
+  ⟨compl_eq_true_iff.2 (boxStrong_condEvent_eq_false_iff.2 hf),
+    compl_eq_undefined_iff.2 (boxWeak_condEvent_eq_undefined_iff.2 hu)⟩
 
-/-- In the undefined control the subject considers it possible that the prior state did not hold
-and is certain of the result state. The report is undefined under both rules. -/
-theorem undefined_control (hu : ◇[D] (fun u ↦ ¬ ◇[E] (fun i ↦ t.Prior (P i)) u) w)
-    (hr : □[D] (fun u ↦ t.Result (P u)) w) :
-    boxStrong D (t.denote E P) w = .undefined ∧ boxWeak D (t.denote E P) w = .undefined :=
-  ⟨boxStrong_denote_eq_undefined_iff.2 ⟨hu, fun u hu _ ↦ hr u hu⟩,
-    boxWeak_denote_eq_undefined_iff.2 hu⟩
+open Classical in
+/-- In the undefined control the subject considers it possible that the presupposition fails and
+is certain of the assertion. The report is undefined under both rules. -/
+theorem undefined_control (hu : ◇[D] (fun u ↦ ¬ π u) w) (hr : □[D] a w) :
+    boxStrong D (condEvent π a) w = .undefined ∧ boxWeak D (condEvent π a) w = .undefined :=
+  ⟨boxStrong_condEvent_eq_undefined_iff.2 ⟨hu, fun u hu _ ↦ hr u hu⟩,
+    boxWeak_condEvent_eq_undefined_iff.2 hu⟩
 
--- The true and false controls: where the subject is certain that the prior state held, the two
--- rules agree.
-theorem boxWeak_eq_boxStrong_of_certain_prior
-    (h : □[D] (fun u ↦ ◇[E] (fun i ↦ t.Prior (P i)) u) w) :
-    boxWeak D (t.denote E P) w = boxStrong D (t.denote E P) w :=
+open Classical in
+-- The true and false controls: where the subject is certain of the presupposition, the two rules
+-- agree.
+theorem boxWeak_eq_boxStrong_of_certain (h : □[D] π w) :
+    boxWeak D (condEvent π a) w = boxStrong D (condEvent π a) w :=
   boxWeak_eq_boxStrong fun u hu ↦ by
-    simpa only [ne_eq, Phasal.denote_eq_undefined_iff, not_not] using h u hu
+    simpa only [ne_eq, condEvent_eq_undefined_iff, not_not] using h u hu
 
 /-! ### An item
 
@@ -154,8 +146,8 @@ def noIdea : SetRel Unit ((Bool × Bool) × Bool) := {x | x.2.2 = Bool.true}
 
 -- (30), critical scenario: *Peter is not certain that Jan canoed again*.
 theorem critical_item :
-    (boxStrong noIdea (Phasal.continuation.denote lastTime canoed) ())ᶜ = .true ∧
-      (boxWeak noIdea (Phasal.continuation.denote lastTime canoed) ())ᶜ = .undefined :=
+    (boxStrong noIdea (Presupposition.again lastTime canoed) ())ᶜ = .true ∧
+      (boxWeak noIdea (Presupposition.again lastTime canoed) ())ᶜ = .undefined :=
   critical
     ⟨((Bool.false, Bool.true), Bool.true), by simp [noIdea], by simp [Diamond, lastTime, canoed]⟩
     ⟨((Bool.true, Bool.false), Bool.true), by simp [noIdea],

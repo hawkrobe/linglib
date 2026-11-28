@@ -136,6 +136,36 @@ theorem boxStrong_ofProp_eq_true :
 
 variable {R φ ψ}
 
+/-! ### Conditional events
+
+A complement that asserts `a` and presupposes `π` is the conditional event of `a` on `π`. -/
+
+section CondEvent
+
+variable {π a : W → Prop}
+
+open Classical in
+theorem boxStrong_condEvent_eq_true_iff :
+    boxStrong R (condEvent π a) w = .true ↔ □[R] (fun u ↦ π u ∧ a u) w := by
+  simp [Box]
+
+open Classical in
+/-- Under the Strong Kleene necessity a conditional event is false as soon as its condition holds
+and its assertion fails at some accessible world. -/
+theorem boxStrong_condEvent_eq_false_iff :
+    boxStrong R (condEvent π a) w = .false ↔ ◇[R] (fun u ↦ π u ∧ ¬ a u) w := by
+  simp [Diamond]
+
+open Classical in
+theorem boxStrong_condEvent_eq_undefined_iff :
+    boxStrong R (condEvent π a) w = .undefined ↔
+      ◇[R] (fun u ↦ ¬ π u) w ∧ □[R] (fun u ↦ π u → a u) w := by
+  rw [boxStrong_eq_undefined_iff, and_comm]
+  refine and_congr (by simp [Diamond]) (forall₂_congr fun u _ ↦ ?_)
+  simp only [ne_eq, condEvent_eq_false_iff, not_and, not_not]
+
+end CondEvent
+
 /-! ### Weak Kleene -/
 
 @[simp] theorem boxWeak_eq_true_iff : boxWeak R φ w = .true ↔ □[R] (φ · = .true) w := by
@@ -180,5 +210,24 @@ theorem boxWeak_eq_boxStrong (h : □[R] (φ · ≠ .undefined) w) : boxWeak R �
   of_not_not fun hne ↦
     let ⟨v, hv, hu⟩ := (boxWeak_ne_boxStrong_iff.1 hne).2
     h v hv hu
+
+section CondEvent
+
+variable {π a : W → Prop}
+
+open Classical in
+/-- Under the Weak Kleene necessity a conditional event is undefined as soon as its condition
+fails at some accessible world. -/
+theorem boxWeak_condEvent_eq_undefined_iff :
+    boxWeak R (condEvent π a) w = .undefined ↔ ◇[R] (fun u ↦ ¬ π u) w := by
+  simp [Diamond]
+
+open Classical in
+theorem boxWeak_condEvent_eq_false_iff :
+    boxWeak R (condEvent π a) w = .false ↔
+      □[R] π w ∧ ◇[R] (fun u ↦ π u ∧ ¬ a u) w := by
+  simp [Box, Diamond]
+
+end CondEvent
 
 end Trivalent
