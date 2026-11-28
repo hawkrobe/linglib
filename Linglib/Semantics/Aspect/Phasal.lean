@@ -147,6 +147,10 @@ theorem denote_eq_true_iff :
   simp only [denote, Trivalent.condEvent_eq_true_iff]
   exact ⟨fun ⟨⟨i', hr, hp⟩, hq⟩ ↦ ⟨i', hr, hp, hq⟩, fun ⟨i', hr, hp, hq⟩ ↦ ⟨⟨i', hr, hp⟩, hq⟩⟩
 
+theorem denote_eq_false_iff :
+    t.denote R P i = .false ↔ ◇[R] (fun i ↦ t.Prior (P i)) i ∧ ¬ t.Result (P i) := by
+  simp [denote]
+
 open Classical Bilattice in
 /-- A phasal verb has at most the information of the result state it asserts. -/
 theorem denote_kLE : t.denote R P i ≤ₖ Trivalent.ofProp (t.Result (P i)) :=
