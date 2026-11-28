@@ -30,8 +30,6 @@ sum to zero as integer vectors, each holds reversed.
 * `SignCancellation.representable`: the Farkas direction.
 * `representable_iff`: Scott's theorem.
 * `representable_iff_cancellation`: Scott's theorem for a qualitative probability.
-* `signCancellation_of_null_atom`: a null atom reduces cancellation to representability one atom
-  down.
 
 ## Implementation notes
 
@@ -349,21 +347,5 @@ theorem representable_iff [Fintype W] [MeasurableSpace W] [DiscreteMeasurableSpa
     exact ⟨inferInstance, rel_empty, inferInstance, hc⟩
   · have := h.isQualitativeProbability hnn
     exact h.signCancellation.representable
-
-/-- A null atom and representability one cardinality down yield sign-vector cancellation: the
-    other atoms embed by `Fin.succAbove`, and the null atom drops out (`Representable.of_image`). -/
-theorem signCancellation_of_null_atom {n : ℕ} (r : Set (Fin (n + 2)) → Set (Fin (n + 2)) → Prop)
-    [IsQualitativeProbability r] {j : Fin (n + 2)} (hj : r ∅ {j})
-    (sub : ∀ r' : Set (Fin (n + 1)) → Set (Fin (n + 1)) → Prop,
-      IsQualitativeProbability r' → Representable r') :
-    SignCancellation r := by
-  have hnt : ¬r ∅ (Set.range j.succAbove) := fun h ↦ by
-    obtain ⟨k, hk⟩ := exists_not_rel_empty_singleton r
-    obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq fun hkj : k = j ↦ hk (hkj ▸ hj)
-    exact hk (trans_of r h (mono _ _ (Set.singleton_subset_iff.mpr (Set.mem_range_self i))))
-  refine (Representable.of_image ?_
-    (sub _ (isQualitativeProbability_image Fin.succAbove_right_injective hnt))).cancellation
-    |>.signCancellation
-  rwa [Fin.range_succAbove, compl_compl]
 
 end ComparativeProbability
