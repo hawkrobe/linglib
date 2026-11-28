@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Zwarts1998` — typed example data
@@ -26,7 +28,7 @@ def ex_1a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "atMost"), ("item", "hoeven")] }
 
 def ex_1b : Datum :=
   { id := "zwarts1998_1b"
@@ -39,7 +41,7 @@ def ex_1b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noOne"), ("item", "hoeven")] }
 
 def ex_1c : Datum :=
   { id := "zwarts1998_1c"
@@ -52,7 +54,7 @@ def ex_1c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "few"), ("item", "kunnenVelen")] }
 
 def ex_1d : Datum :=
   { id := "zwarts1998_1d"
@@ -65,7 +67,7 @@ def ex_1d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noneOf"), ("item", "kunnenVelen")] }
 
 def ex_2a : Datum :=
   { id := "zwarts1998_2a"
@@ -78,7 +80,7 @@ def ex_2a : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "atMost"), ("item", "ookMaarIets")] }
 
 def ex_2b : Datum :=
   { id := "zwarts1998_2b"
@@ -91,7 +93,7 @@ def ex_2b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noOne"), ("item", "ookMaarIets")] }
 
 def ex_2c : Datum :=
   { id := "zwarts1998_2c"
@@ -104,7 +106,7 @@ def ex_2c : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "few"), ("item", "bijster")] }
 
 def ex_2d : Datum :=
   { id := "zwarts1998_2d"
@@ -117,7 +119,7 @@ def ex_2d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noneOf"), ("item", "bijster")] }
 
 def ex_3a : Datum :=
   { id := "zwarts1998_3a"
@@ -130,7 +132,7 @@ def ex_3a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "atMost"), ("item", "brauchen")] }
 
 def ex_3b : Datum :=
   { id := "zwarts1998_3b"
@@ -143,7 +145,7 @@ def ex_3b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noOne"), ("item", "brauchen")] }
 
 def ex_3c : Datum :=
   { id := "zwarts1998_3c"
@@ -156,7 +158,7 @@ def ex_3c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "few"), ("item", "ausstehenKoennen")] }
 
 def ex_3d : Datum :=
   { id := "zwarts1998_3d"
@@ -169,7 +171,7 @@ def ex_3d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noneOf"), ("item", "ausstehenKoennen")] }
 
 def ex_4a : Datum :=
   { id := "zwarts1998_4a"
@@ -182,7 +184,7 @@ def ex_4a : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "atMost"), ("item", "auchNurIrgendetwas")] }
 
 def ex_4b : Datum :=
   { id := "zwarts1998_4b"
@@ -195,7 +197,7 @@ def ex_4b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noOne"), ("item", "auchNurIrgendetwas")] }
 
 def ex_4c : Datum :=
   { id := "zwarts1998_4c"
@@ -208,7 +210,7 @@ def ex_4c : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "few"), ("item", "sonderlich")] }
 
 def ex_4d : Datum :=
   { id := "zwarts1998_4d"
@@ -221,8 +223,50 @@ def ex_4d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [] }
+    paperFeatures := [("subject", "noneOf"), ("item", "sonderlich")] }
 
 def all : List Datum := [ex_1a, ex_1b, ex_1c, ex_1d, ex_2a, ex_2b, ex_2c, ex_2d, ex_3a, ex_3b, ex_3c, ex_3d, ex_4a, ex_4b, ex_4c, ex_4d]
+
+/-- The quantified subject over the item. -/
+inductive Subject where
+  /-- atMost: *hoogstens n*, *höchstens n* 'at most n' -/
+  | atMost
+  /-- noOne: *niemand*, *keiner* 'no one' -/
+  | noOne
+  /-- few: *weinig*, *nur wenige* 'few' -/
+  | few
+  /-- noneOf: *geen van*, *keine der* 'none of' -/
+  | noneOf
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `subject`. -/
+def subject (e : Datum) : Option Subject :=
+  e.parse? "subject" [("atMost", .atMost), ("noOne", .noOne), ("few", .few), ("noneOf", .noneOf)]
+
+/-- The polarity item of the example. -/
+inductive Item where
+  /-- hoeven: Dutch *hoeven* 'need' -/
+  | hoeven
+  /-- kunnenVelen: Dutch *kunnen velen* 'can abide' -/
+  | kunnenVelen
+  /-- ookMaarIets: Dutch *ook maar iets* 'anything at all' -/
+  | ookMaarIets
+  /-- bijster: Dutch *bijster* 'very' -/
+  | bijster
+  /-- brauchen: German *brauchen* 'need' -/
+  | brauchen
+  /-- ausstehenKoennen: German *ausstehen können* 'can stand' -/
+  | ausstehenKoennen
+  /-- auchNurIrgendetwas: German *auch nur irgendetwas* 'anything at all' -/
+  | auchNurIrgendetwas
+  /-- sonderlich: German *sonderlich* 'very' -/
+  | sonderlich
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `item`. -/
+def item (e : Datum) : Option Item :=
+  e.parse? "item" [("hoeven", .hoeven), ("kunnenVelen", .kunnenVelen), ("ookMaarIets", .ookMaarIets),
+    ("bijster", .bijster), ("brauchen", .brauchen), ("ausstehenKoennen", .ausstehenKoennen),
+    ("auchNurIrgendetwas", .auchNurIrgendetwas), ("sonderlich", .sonderlich)]
 
 end Zwarts1998.Examples

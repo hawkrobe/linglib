@@ -1,4 +1,83 @@
-[
+{
+  "features": [
+    {
+      "key": "subject",
+      "lean": "subject",
+      "type": "Subject",
+      "doc": "The quantified subject over the item.",
+      "levels": [
+        {
+          "name": "atMost",
+          "label": "atMost",
+          "doc": "*hoogstens n*, *höchstens n* 'at most n'"
+        },
+        {
+          "name": "noOne",
+          "label": "noOne",
+          "doc": "*niemand*, *keiner* 'no one'"
+        },
+        {
+          "name": "few",
+          "label": "few",
+          "doc": "*weinig*, *nur wenige* 'few'"
+        },
+        {
+          "name": "noneOf",
+          "label": "noneOf",
+          "doc": "*geen van*, *keine der* 'none of'"
+        }
+      ]
+    },
+    {
+      "key": "item",
+      "lean": "item",
+      "type": "Item",
+      "doc": "The polarity item of the example.",
+      "levels": [
+        {
+          "name": "hoeven",
+          "label": "hoeven",
+          "doc": "Dutch *hoeven* 'need'"
+        },
+        {
+          "name": "kunnenVelen",
+          "label": "kunnenVelen",
+          "doc": "Dutch *kunnen velen* 'can abide'"
+        },
+        {
+          "name": "ookMaarIets",
+          "label": "ookMaarIets",
+          "doc": "Dutch *ook maar iets* 'anything at all'"
+        },
+        {
+          "name": "bijster",
+          "label": "bijster",
+          "doc": "Dutch *bijster* 'very'"
+        },
+        {
+          "name": "brauchen",
+          "label": "brauchen",
+          "doc": "German *brauchen* 'need'"
+        },
+        {
+          "name": "ausstehenKoennen",
+          "label": "ausstehenKoennen",
+          "doc": "German *ausstehen können* 'can stand'"
+        },
+        {
+          "name": "auchNurIrgendetwas",
+          "label": "auchNurIrgendetwas",
+          "doc": "German *auch nur irgendetwas* 'anything at all'"
+        },
+        {
+          "name": "sonderlich",
+          "label": "sonderlich",
+          "doc": "German *sonderlich* 'very'"
+        }
+      ]
+    }
+  ],
+  "examples": [
   {
     "id": "zwarts1998_1a",
     "source": {"bibkey": "zwarts-1998", "paperLabel": "(1a)"},
@@ -12,7 +91,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "atMost"], ["item", "hoeven"]],
     "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
     "verified": "page-image"
   },
@@ -29,7 +108,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noOne"], ["item", "hoeven"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -46,7 +125,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "few"], ["item", "kunnenVelen"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -63,7 +142,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noneOf"], ["item", "kunnenVelen"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -80,7 +159,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "atMost"], ["item", "ookMaarIets"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -97,7 +176,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noOne"], ["item", "ookMaarIets"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -114,7 +193,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "few"], ["item", "bijster"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -131,7 +210,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noneOf"], ["item", "bijster"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -148,7 +227,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "atMost"], ["item", "brauchen"]],
     "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
     "verified": "page-image"
   },
@@ -165,7 +244,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noOne"], ["item", "brauchen"]],
     "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
     "verified": "page-image"
   },
@@ -182,7 +261,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "few"], ["item", "ausstehenKoennen"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -199,7 +278,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noneOf"], ["item", "ausstehenKoennen"]],
     "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
     "verified": "page-image"
   },
@@ -216,7 +295,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "atMost"], ["item", "auchNurIrgendetwas"]],
     "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
     "verified": "page-image"
   },
@@ -233,7 +312,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noOne"], ["item", "auchNurIrgendetwas"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -250,7 +329,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "few"], ["item", "sonderlich"]],
     "comment": "The printed line interleaves the sentence with its gloss; the word order is the gloss's.",
     "verified": "page-image"
   },
@@ -267,8 +346,9 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["subject", "noneOf"], ["item", "sonderlich"]],
     "comment": "",
     "verified": "page-image"
   }
 ]
+}

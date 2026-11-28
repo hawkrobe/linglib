@@ -2,7 +2,7 @@ module
 
 public import Linglib.Languages.Dutch.PolarityItems
 public import Linglib.Languages.German.PolarityItems
-public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Polarity.Operator.Quantifier
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Negation.Strength.Basic
@@ -17,9 +17,10 @@ most n*, *few*, *no one*, and *none of*, and are *weak*. Dutch *ook maar iets* '
 and *bijster* 'very' and German *auch nur irgendetwas* and *sonderlich* occur only under the last
 two, and are *strong*. His laws identify the two types by the functions that the contexts denote:
 the weak items have the distribution of the monotone decreasing contexts, and the strong items
-that of the anti-additive ones. Each example is linked to the lexical entry of its item and to
-the named context of its quantifier. Since *at most n* and *few* are monotone decreasing but not
-anti-additive, the two distributions contain exactly the contexts of the acceptable examples.
+that of the anti-additive ones. Each example names its item and its quantified subject, and the
+law is tested on the subject as a function of its scope. Since *at most n* and *few* are monotone
+decreasing but not anti-additive, the acceptable examples are exactly those whose subject has the
+strength that the item requires.
 
 The functions are classified through the quantifiers they are built from. A quantifier is a set of
 elements of a Boolean algebra. It is a *quasi-ideal* if it contains a join exactly when it contains
@@ -40,63 +41,49 @@ namespace Zwarts1998
 
 open PolarityItem Examples
 
-/-- The distribution of the *weak* negative polarity items: the monotone decreasing contexts. -/
-abbrev weak : Distribution := .npi .monotoneDecreasing
+/-- The strength that Zwarts's laws require of the context of an item: monotone decreasing for a
+weak item, anti-additive for a strong one. The items of (1) and (3) are weak, and those of (2)
+and (4) are strong. -/
+def required : Item → Negation.Strength
+  | .hoeven | .kunnenVelen | .brauchen | .ausstehenKoennen => .monotoneDecreasing
+  | .ookMaarIets | .bijster | .auchNurIrgendetwas | .sonderlich => .antiAdditive
 
-/-- The distribution of the *strong* negative polarity items: the anti-additive contexts. -/
-abbrev strong : Distribution := .npi .antiAdditive
+open Operator Quantifier in
+/-- The quantified subject of an example has a strength of negation, as a function of its scope. -/
+def Holds : Subject → Negation.Strength → Prop
+  | .atMost, s => ∀ p : BoundedPredicate, Negation.HasStrength (Det.atMost p.n p.A) s
+  | .few, s => ∀ p : FinitePredicate, Negation.HasStrength (Det.few p.A) s
+  | .noOne, s | .noneOf, s => ∀ p : Predicate, Negation.HasStrength (Det.no p.A) s
 
-/-- A link from an example to the lexical entry of its polarity item, to the named context of the
-quantifier above it, and to the words of the item as printed. -/
-structure Link where
-  /-- The polarity item. -/
-  item : PolarityItem
-  /-- The context in which the item stands. -/
-  context : LicensingContext
-  /-- The words of the item as printed. -/
-  words : List String
-  /-- The distribution of the type to which Zwarts assigns the item. -/
-  distribution : Distribution
+open Operator in
+instance : ∀ q s, Decidable (Holds q s)
+  | .atMost, _ => decidable_of_iff _ holds_atMost_iff.symm
+  | .few, _ => decidable_of_iff _ holds_few_iff.symm
+  | .noOne, _ | .noneOf, _ => decidable_of_iff _ holds_nobody_iff.symm
+
+/-- An example is acceptable exactly when its subject has the strength that the laws require of
+the context of its item, (1)–(4). -/
+theorem judgments_predicted :
+    ∀ e ∈ all, ∀ q ∈ subject e, ∀ i ∈ item e,
+      (e.judgment = .acceptable ↔ Holds q (required i)) := by
+  decide +kernel
 
 open Dutch.PolarityItems German.PolarityItems in
-/-- The links of the examples. The items of (1) and (3) are weak, and those of (2) and (4) are
-strong. -/
-def links : List (Datum × Link) :=
-  [(ex_1a, ⟨hoeven, .atMost, ["hoeven"], weak⟩),
-    (ex_1b, ⟨hoeven, .nobody, ["hoeven"], weak⟩),
-    (ex_1c, ⟨kunnenVelen, .few, ["kunnen", "velen"], weak⟩),
-    (ex_1d, ⟨kunnenVelen, .nobody, ["kunnen", "velen"], weak⟩),
-    (ex_2a, ⟨ookMaarIets, .atMost, ["ook", "maar", "iets"], strong⟩),
-    (ex_2b, ⟨ookMaarIets, .nobody, ["ook", "maar", "iets"], strong⟩),
-    (ex_2c, ⟨bijster, .few, ["bijster"], strong⟩),
-    (ex_2d, ⟨bijster, .nobody, ["bijster"], strong⟩),
-    (ex_3a, ⟨brauchen, .atMost, ["brauchen"], weak⟩),
-    (ex_3b, ⟨brauchen, .nobody, ["brauchen"], weak⟩),
-    (ex_3c, ⟨ausstehenKoennen, .few, ["ausstehen", "können"], weak⟩),
-    (ex_3d, ⟨ausstehenKoennen, .nobody, ["ausstehen", "können"], weak⟩),
-    (ex_4a, ⟨auchNurIrgendetwas, .atMost, ["auch", "nur", "irgendetwas"], strong⟩),
-    (ex_4b, ⟨auchNurIrgendetwas, .nobody, ["auch", "nur", "irgendetwas"], strong⟩),
-    (ex_4c, ⟨sonderlich, .few, ["sonderlich"], strong⟩),
-    (ex_4d, ⟨sonderlich, .nobody, ["sonderlich"], strong⟩)]
+/-- The lexical entry of an item, with its words as printed. -/
+def entry : Item → PolarityItem × List String
+  | .hoeven => (hoeven, ["hoeven"])
+  | .kunnenVelen => (kunnenVelen, ["kunnen", "velen"])
+  | .ookMaarIets => (ookMaarIets, ["ook", "maar", "iets"])
+  | .bijster => (bijster, ["bijster"])
+  | .brauchen => (brauchen, ["brauchen"])
+  | .ausstehenKoennen => (ausstehenKoennen, ["ausstehen", "können"])
+  | .auchNurIrgendetwas => (auchNurIrgendetwas, ["auch", "nur", "irgendetwas"])
+  | .sonderlich => (sonderlich, ["sonderlich"])
 
--- The words of each link occur in its example and in the form of its entry, so a link to the
--- wrong entry fails.
-theorem links_attested :
-    ∀ p ∈ links, ∀ w ∈ p.2.words,
-      w.toList ∈ Datum.wordsOf p.1.primaryText ∧ w.toList <:+: p.2.item.form.toList := by
-  decide +kernel
-
-/-- The context of each example lies in the distribution of its item exactly when Zwarts judges the
-example acceptable. -/
-theorem judgments_predicted :
-    ∀ p ∈ links, (p.1.judgment = .acceptable ↔ p.2.context.Admits p.2.distribution) := by
-  decide +kernel
-
--- The entry of each item lists the context of an acceptable example among those in which the item
--- is attested, and the context of a starred example among those from which it is excluded.
-theorem entries_agree :
-    ∀ p ∈ links, (p.1.judgment = .acceptable → p.2.context ∈ p.2.item.attested) ∧
-      (p.1.judgment ≠ .acceptable → p.2.context ∈ p.2.item.excluded) := by
+-- The words of the item of each example occur in the example and in the form of its entry.
+theorem items_attested :
+    ∀ e ∈ all, ∀ i ∈ item e, ∀ w ∈ (entry i).2,
+      w.toList ∈ Datum.wordsOf e.primaryText ∧ w.toList <:+: (entry i).1.form.toList := by
   decide +kernel
 
 /-! ### Quantifiers on a Boolean algebra
