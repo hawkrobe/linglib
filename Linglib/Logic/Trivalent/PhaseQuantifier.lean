@@ -14,8 +14,8 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 A predicate `P` on a scale divides it into phases, stretches on which it holds and stretches on
 which it fails. Löbner's phase quantifier relates a parameter point `t` of the scale to the
 phases around it. It presupposes that `t` lies in a stretch that begins with a phase of a given
-polarity and has at most one change of polarity, an admissible interval, and it has the value
-of `P` at `t`. So a phase quantifier is the predication `P t` restricted to the parameters with
+polarity and has at most one change of polarity up to `t`, an admissible interval, and it has
+the value of `P` at `t`. So a phase quantifier is the predication `P t` restricted to the parameters with
 an admissible interval, and it differs from the predication only in where it is defined
 (`phaseQuantifier_kLE`).
 
@@ -32,7 +32,7 @@ on a chain of subsets of a domain of quantification.
 ## Main definitions
 
 * `Trivalent.admissibleIntervals`: the intervals around a parameter that begin with a phase of
-  not-`P` and have at most one change.
+  not-`P` and have at most one change up to the parameter.
 * `Trivalent.phaseQuantifier`: the phase quantifier of an initial polarity and a predicate.
 
 ## Main results
@@ -50,8 +50,13 @@ The set of admissible intervals enters only through its being nonempty. Löbner 
 with the homogeneous quantifier, which is defined where its instances agree; they agree here
 because the instance `P t` does not depend on the interval.
 
+The scale is a linear order. Löbner's definition allows a partial order and takes the admissible
+intervals among its chains, which is how a domain of quantification is traversed as a chain of
+subsets.
+
 ## References
 
+* [lobner-2011]
 * [lobner-1990]
 * [lobner-1999]
 * [lobner-1987]
@@ -65,11 +70,12 @@ open Set Bilattice
 
 variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {t : ι}
 
-/-- The admissible intervals in terms of `P` and `t`: the intervals that contain `t` but not as
-their least element, have at most one change between not-`P` and `P`, and begin with a phase of
-not-`P`. -/
+/-- The admissible intervals in terms of `P` and `t`: the intervals that contain `t` and a point
+below it, begin with a phase of not-`P`, and have at most one change from not-`P` to `P` up to
+`t`. -/
 def admissibleIntervals (P : ι → Prop) (t : ι) : Set (Set ι) :=
-  {M | M.OrdConnected ∧ t ∈ M ∧ (∃ s ∈ M, s < t) ∧ MonotoneOn P M ∧ ∃ s ∈ M, ¬ P s}
+  {M | M.OrdConnected ∧ t ∈ M ∧ (∃ s ∈ M, s < t) ∧ MonotoneOn P (M ∩ Iic t) ∧
+    ∃ s ∈ M ∩ Iic t, ¬ P s}
 
 /-- There is an admissible interval exactly when `P` fails at some earlier point and, from that
 point to the parameter, does not hold and then fail again. -/
@@ -77,13 +83,14 @@ theorem admissibleIntervals_nonempty_iff :
     (admissibleIntervals P t).Nonempty ↔ ∃ s < t, ¬ P s ∧ MonotoneOn P (Icc s t) := by
   constructor
   · rintro ⟨M, hM, ht, ⟨s₀, hs₀, hlt⟩, hmono, s₁, hs₁, hP⟩
+    have hsub {s} (hs : s ∈ M) : Icc s t ⊆ M ∩ Iic t := fun _ h ↦ ⟨hM.out hs ht h, h.2⟩
     rcases le_total s₀ s₁ with h | h
-    · exact ⟨s₀, hlt, fun h₀ ↦ hP (hmono hs₀ hs₁ h h₀), fun _ ha _ hb ↦ hmono (hM.out hs₀ ht ha) (hM.out hs₀ ht hb)⟩
-    · exact ⟨s₁, h.trans_lt hlt, hP,
-        fun _ ha _ hb ↦ hmono (hM.out hs₁ ht ha) (hM.out hs₁ ht hb)⟩
+    · exact ⟨s₀, hlt, fun h₀ ↦ hP (hmono ⟨hs₀, hlt.le⟩ hs₁ h h₀),
+        fun _ ha _ hb ↦ hmono (hsub hs₀ ha) (hsub hs₀ hb)⟩
+    · exact ⟨s₁, h.trans_lt hlt, hP, fun _ ha _ hb ↦ hmono (hsub hs₁.1 ha) (hsub hs₁.1 hb)⟩
   · rintro ⟨s, hs, hP, hmono⟩
-    exact ⟨Icc s t, ordConnected_Icc, ⟨hs.le, le_rfl⟩, ⟨s, ⟨le_rfl, hs.le⟩, hs⟩, hmono, s,
-      ⟨le_rfl, hs.le⟩, hP⟩
+    exact ⟨Icc s t, ordConnected_Icc, ⟨hs.le, le_rfl⟩, ⟨s, ⟨le_rfl, hs.le⟩, hs⟩,
+      fun _ ha _ hb ↦ hmono ha.1 hb.1, s, ⟨⟨le_rfl, hs.le⟩, hs.le⟩, hP⟩
 
 theorem admissibleIntervals_congr {Q : ι → Prop} (h : ∀ j, P j ↔ Q j) :
     admissibleIntervals P t = admissibleIntervals Q t := by

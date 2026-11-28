@@ -55,6 +55,7 @@ trigger.
 
 ## References
 
+* [lobner-2011]
 * [lobner-1999]
 * [lobner-1990]
 * [lobner-1989]
