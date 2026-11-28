@@ -538,18 +538,6 @@
       [
         "np",
         "every owl"
-      ],
-      [
-        "precision",
-        "precise"
-      ],
-      [
-        "universal",
-        "yes"
-      ],
-      [
-        "dimensionally_universal",
-        "no"
       ]
     ],
     "comment": "",
@@ -578,18 +566,6 @@
       [
         "np",
         "no owl"
-      ],
-      [
-        "precision",
-        "precise"
-      ],
-      [
-        "universal",
-        "yes"
-      ],
-      [
-        "dimensionally_universal",
-        "no"
       ]
     ],
     "comment": "",
@@ -618,18 +594,6 @@
       [
         "np",
         "some owl"
-      ],
-      [
-        "precision",
-        "precise"
-      ],
-      [
-        "universal",
-        "no"
-      ],
-      [
-        "dimensionally_universal",
-        "no"
       ]
     ],
     "comment": "",
@@ -658,18 +622,6 @@
       [
         "np",
         "an owl"
-      ],
-      [
-        "precision",
-        "vague"
-      ],
-      [
-        "universal",
-        "yes"
-      ],
-      [
-        "dimensionally_universal",
-        "no"
       ]
     ],
     "comment": "",
@@ -698,18 +650,6 @@
       [
         "np",
         "any owl"
-      ],
-      [
-        "precision",
-        "vague"
-      ],
-      [
-        "universal",
-        "yes"
-      ],
-      [
-        "dimensionally_universal",
-        "yes"
       ]
     ],
     "comment": "",

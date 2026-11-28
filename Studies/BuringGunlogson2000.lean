@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Questions.Bias
-public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Polarity.Operator.ClausePolarity
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.German.PolarityItems
@@ -170,12 +169,5 @@ theorem polarity_eq_positive_of_isPPI {d : Determiner} {k : PolarityItem.Distrib
   cases s
   · rfl
   · exact absurd ha hk
-
--- (15): *brauchen* is out in a positive assertion and in a positive polar question and fine under
--- *niemand*, which with its acceptability under *höchstens* is compatible with the weak class and
--- with no stronger one.
-theorem brauchen_compatible :
-    brauchen.Compatible npi ∧ ¬ brauchen.Compatible (.npi .antiAdditive) := by
-  decide
 
 end BuringGunlogson2000

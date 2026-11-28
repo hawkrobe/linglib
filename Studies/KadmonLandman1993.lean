@@ -38,6 +38,9 @@ of GEN.
   strengthening condition. That needs, for each example, the narrowest operator over *any* as a
   function: the restrictor and the scope of *every*, *surprised* and *sure*, *because* and
   *because of*, and the generic operator.
+* The *almost* examples of Sections 4.1.1 and 4.3 are recorded with their judgments. That
+  *almost* modifies a domain-precise universal or a dimensionally universal noun phrase is not
+  yet derived for *every owl*, *no owl*, *some owl*, generic *an owl* and *any owl*.
 * Free choice *any* as a generic indefinite, the paper's Section 4.3, is stated here only through
   dimensional universality.
 
@@ -253,9 +256,8 @@ theorem widenAlong_expands_domain {Property Entity : Type*}
 K&L (175)–(177): after widening along a dimension {P, ¬P}, no entity is
 excluded on the basis of that dimension, so the quantifier is universal with
 respect to it. *Any CN* is dimensionally universal; generic *a CN* is not.
-Since *almost* requires a domain-precise universal or a dimensionally
-universal NP, this derives *almost any owl* vs ungrammatical *almost an owl*
-(§4.3). -/
+The paper uses the difference to explain why *almost any owl* is acceptable
+and *almost an owl* is not (§4.3). -/
 
 /-- A restriction is universal with respect to a dimension (K&L (175)) when, after widening along
 the dimension, every entity in the base denotation is in the domain. -/
@@ -386,48 +388,5 @@ theorem genericSubTrue_not_superTrue_iff_indet {Property Entity : Type*}
       Trivalent.supervaluation V (genericTrue apply R scope) = .undefined := by
   rw [Trivalent.supervaluation_eq_undefined_iff]
   simp only [genericSubTrue, genericSuperTrue, ← hV, Finset.mem_coe, not_forall, exists_prop]
-
-/-! ### The *almost* test
-
-K&L: *almost* modifies domain-precise true universal quantifiers (∀ or ¬∃)
-and, after §4.3, dimensionally universal NPs. *Some owl* is domain precise
-(K&L p. 412 group it with *every owl* and *no owl*) but not universal, so
-*almost some owl* is out; generic *an owl* has universal force but a vague
-domain; *any owl* is rescued by dimensional universality. -/
-
-/-- The domain precision of a noun phrase's restriction, Section 4.1.2. -/
-inductive DomainPrecision
-  | precise
-  | vague
-  deriving DecidableEq, Repr
-
-/-- An *almost* row records the noun phrase, its precision, whether it is a true universal and
-whether it is dimensionally universal, and the judgment. -/
-structure AlmostRow where
-  precision : DomainPrecision
-  universal : Bool
-  dimUniversal : Bool
-  ok : Bool
-  deriving DecidableEq
-
-/-- An *almost* row from the paper's features. -/
-def AlmostRow.ofDatum (e : Datum) : Option AlmostRow := do
-  let p ← match e.feature? "precision" with
-    | some "precise" => some DomainPrecision.precise
-    | some "vague" => some DomainPrecision.vague
-    | _ => none
-  let u ← e.feature? "universal"
-  let d ← e.feature? "dimensionally_universal"
-  some ⟨p, u == "yes", d == "yes", e.judgment = .acceptable⟩
-
-/-- The *almost* data of Sections 4.1.1 and 4.3. -/
-def almostRows : List AlmostRow := Examples.all.filterMap AlmostRow.ofDatum
-
-/-- *Almost* modifies a domain-precise true universal or a dimensionally universal noun phrase,
-such as *every owl*, *no owl* and *any owl*, but not *some owl* nor generic *an owl*. -/
-theorem almost_rows :
-    ∀ r ∈ almostRows, r.ok = true ↔ (r.universal = true ∧ r.precision = .precise) ∨
-      r.dimUniversal = true := by
-  decide
 
 end KadmonLandman1993

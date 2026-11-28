@@ -286,7 +286,7 @@ def kl1993_almost_every : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "4.1.1"), ("np", "every owl"), ("precision", "precise"), ("universal", "yes"), ("dimensionally_universal", "no")] }
+    paperFeatures := [("section", "4.1.1"), ("np", "every owl")] }
 
 def kl1993_almost_no : Datum :=
   { id := "kl1993_almost_no"
@@ -299,7 +299,7 @@ def kl1993_almost_no : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "4.1.1"), ("np", "no owl"), ("precision", "precise"), ("universal", "yes"), ("dimensionally_universal", "no")] }
+    paperFeatures := [("section", "4.1.1"), ("np", "no owl")] }
 
 def kl1993_almost_some : Datum :=
   { id := "kl1993_almost_some"
@@ -312,7 +312,7 @@ def kl1993_almost_some : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "4.1.1"), ("np", "some owl"), ("precision", "precise"), ("universal", "no"), ("dimensionally_universal", "no")] }
+    paperFeatures := [("section", "4.1.1"), ("np", "some owl")] }
 
 def kl1993_almost_an : Datum :=
   { id := "kl1993_almost_an"
@@ -325,7 +325,7 @@ def kl1993_almost_an : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("section", "4.1.1"), ("np", "an owl"), ("precision", "vague"), ("universal", "yes"), ("dimensionally_universal", "no")] }
+    paperFeatures := [("section", "4.1.1"), ("np", "an owl")] }
 
 def kl1993_almost_any : Datum :=
   { id := "kl1993_almost_any"
@@ -338,7 +338,7 @@ def kl1993_almost_any : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("section", "4.3"), ("np", "any owl"), ("precision", "vague"), ("universal", "yes"), ("dimensionally_universal", "yes")] }
+    paperFeatures := [("section", "4.3"), ("np", "any owl")] }
 
 def all : List Datum := [kl1993_1, kl1993_2, kl1993_10, kl1993_27b, kl1993_55, kl1993_56, kl1993_72, kl1993_73, kl1993_76B, kl1993_82, kl1993_88, kl1993_95, kl1993_105, kl1993_106, kl1993_109, kl1993_122, kl1993_123, kl1993_125, kl1993_132, kl1993_143, kl1993_almost_every, kl1993_almost_no, kl1993_almost_some, kl1993_almost_an, kl1993_almost_any]
 
