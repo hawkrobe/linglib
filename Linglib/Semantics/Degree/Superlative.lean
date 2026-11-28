@@ -13,7 +13,7 @@ proposition, so that the presupposition rather than the assertion fails when the
 `x`, and at a world it is [true exactly of the absolute
 superlative](##trivalentSuperlative_eq_true_iff_absoluteSuperlative). The assertion is [the
 set-standard comparative over the other members](##trivalentSuperlative_assertion_iff), so [it is
-anti-additive in the class](##isAntiAdditive_trivalentSuperlative_assertion), by Hoeksema's
+anti-additive in the class](##trivalentSuperlative_assertion_sup), by Hoeksema's
 anti-additivity of the set comparative.
 
 ## Implementation notes
@@ -93,15 +93,13 @@ theorem trivalentSuperlative_assertion_iff {s : Set α} :
 
 /-- The assertion is anti-additive in the comparison class, by the anti-additivity of the
 set-standard comparative ([hoeksema-1983]). -/
-theorem isAntiAdditive_trivalentSuperlative_assertion (μ : α → D) (x : α) :
-    Negation.HasStrength (fun (C : W → Set α) (w : W) ↦ ∀ y ∈ C w, y ≠ x → μ y < μ x)
-      .antiAdditive :=
-  fun C C' ↦ funext fun w ↦ propext <| by
+theorem trivalentSuperlative_assertion_sup (μ : α → D) (x : α) (C C' : W → Set α) :
+    (fun w ↦ ∀ y ∈ (C ⊔ C') w, y ≠ x → μ y < μ x) =
+      (fun w ↦ ∀ y ∈ C w, y ≠ x → μ y < μ x) ⊓ fun w ↦ ∀ y ∈ C' w, y ≠ x → μ y < μ x :=
+  funext fun w ↦ propext <| by
     simp only [Pi.inf_apply, inf_Prop_eq, trivalentSuperlative_assertion_iff, Pi.sup_apply,
       union_sdiff_distrib, image_union]
-    have h := gtOverSet_isAntiAdditive μ (μ '' (C w \ {x})) (μ '' (C' w \ {x}))
-    beta_reduce at h
-    rw [show μ '' (C w \ {x}) ∪ μ '' (C' w \ {x}) = _ ⊔ _ from rfl, h]
+    rw [gtOverSet_union μ (μ '' (C w \ {x})) (μ '' (C' w \ {x}))]
     exact Iff.rfl
 
 end Preorder
@@ -121,8 +119,7 @@ open Classical in
 /-- The superlative is Strawson anti-additive in its comparison class. -/
 theorem isStrawsonAntiAdditive_trivalentSuperlative :
     IsStrawsonAntiAdditive (trivalentSuperlative (W := W) μ · x) :=
-  .of_map_sup (Negation.hasStrength_antiAdditive.1
-    (isAntiAdditive_trivalentSuperlative_assertion μ x)) fun _ _ ↦ condEvent_kLE
+  .of_map_sup (trivalentSuperlative_assertion_sup μ x) fun _ _ ↦ condEvent_kLE
 
 theorem isStrawsonDE_trivalentSuperlative : IsStrawsonDE (trivalentSuperlative (W := W) μ · x) :=
   (isStrawsonAntiAdditive_trivalentSuperlative μ x).isStrawsonDE

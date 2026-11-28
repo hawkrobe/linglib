@@ -242,10 +242,10 @@ theorem restrictorMonotone_some : (Det.some : Det α).RestrictorMonotone :=
 theorem restrictorAntitone_no : (no : Det α).RestrictorAntitone := fun _ _ _ hA h ↦ hA.trans h
 
 theorem leftAntiAdditive_every : (every : Det α).LeftAntiAdditive :=
-  fun _ _ _ ↦ propext Set.union_subset_iff
+  fun _ _ _ ↦ Set.union_subset_iff
 
 theorem leftAntiAdditive_no : (no : Det α).LeftAntiAdditive :=
-  fun _ _ _ ↦ propext Set.union_subset_iff
+  fun _ _ _ ↦ Set.union_subset_iff
 
 /-! ### Left monotonicity and smoothness -/
 
@@ -301,8 +301,8 @@ theorem monotone_some (A : Set α) : Monotone (Det.some A) := scopeMonotone_some
 
 theorem antitone_no (A : Set α) : Antitone (no A) := scopeAntitone_no A
 
-theorem rightAntiAdditive_no : (no : Det α).RightAntiAdditive := fun A ↦
-  hasStrength_antiAdditive_iff.2 fun B B' ↦ by rw [no, Set.compl_union, Set.subset_inter_iff]; rfl
+theorem rightAntiAdditive_no : (no : Det α).RightAntiAdditive := fun A B B' ↦ by
+  rw [no, Set.compl_union, Set.subset_inter_iff]; rfl
 
 theorem scopeIntersective_every : (every : Det α).ScopeIntersective :=
   fun _ _ _ ↦ Set.subset_inter
