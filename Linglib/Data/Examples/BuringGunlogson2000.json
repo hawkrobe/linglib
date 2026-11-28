@@ -1,4 +1,21 @@
-[
+{
+  "features": [
+    {"key": "negation", "lean": "negation", "type": "Negation",
+     "doc": "The negative determiner of the question, where it has one.",
+     "levels": [
+       {"name": "no", "label": "no", "doc": "English *no*"},
+       {"name": "notSome", "label": "notSome", "doc": "English *not some*, as *isn't there some*"},
+       {"name": "kein", "label": "kein", "doc": "German *kein*"},
+       {"name": "nichtEin", "label": "nichtEin", "doc": "German *nicht ein*"}]},
+    {"key": "item", "lean": "item", "type": "Item",
+     "doc": "The polarity item of the example.",
+     "levels": [
+       {"name": "either", "label": "either", "doc": "English *either*"},
+       {"name": "too", "label": "too", "doc": "English *too*"},
+       {"name": "brauchen", "label": "brauchen", "doc": "German *brauchen* 'need' with an infinitive"}]}
+  ],
+  "index": {"type": "Example", "doc": "The examples of the paper."},
+  "examples": [
   {
     "id": "buringgunlogson2000_ex13a",
     "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(13a)"},
@@ -11,7 +28,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["item", "either"]],
     "comment": "The negative polarity item forces the inner negation reading; the pair is Ladd's (1981).",
     "verified": "page-image"
   },
@@ -27,7 +44,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["item", "too"]],
     "comment": "The positive polarity item forces the outer negation reading; the pair is Ladd's (1981).",
     "verified": "page-image"
   },
@@ -41,11 +58,25 @@
     "translation": "",
     "context": "",
     "judgment": "acceptable",
-    "contrasts": [
-      {"form": "Is there no vegetarian restaurant too?", "judgment": "ungrammatical"}
-    ],
+    "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["negation", "no"], ["item", "either"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex14a_too",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(14a)"},
+    "language": "stan1293",
+    "primaryText": "Is there no vegetarian restaurant too?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "no"], ["item", "too"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -59,11 +90,25 @@
     "translation": "",
     "context": "",
     "judgment": "acceptable",
-    "contrasts": [
-      {"form": "Isn't there some vegetarian restaurant either?", "judgment": "ungrammatical"}
-    ],
+    "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["negation", "notSome"], ["item", "too"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex14b_either",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(14b)"},
+    "language": "stan1293",
+    "primaryText": "Isn't there some vegetarian restaurant either?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "notSome"], ["item", "either"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -82,7 +127,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["item", "brauchen"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -101,7 +146,7 @@
     "judgment": "acceptable",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["item", "brauchen"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -120,7 +165,7 @@
     "judgment": "ungrammatical",
     "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["item", "brauchen"]],
     "comment": "",
     "verified": "page-image"
   },
@@ -137,12 +182,30 @@
     "translation": "Don't you need to bring an excuse?",
     "context": "",
     "judgment": "acceptable",
-    "contrasts": [
-      {"form": "Brauchst Du nicht eine Entschuldigung mitzubringen?", "judgment": "ungrammatical"}
-    ],
+    "contrasts": [],
     "readings": [],
-    "paperFeatures": [],
+    "paperFeatures": [["negation", "kein"], ["item", "brauchen"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex16_nichtEin",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(16)"},
+    "language": "stan1295",
+    "primaryText": "Brauchst Du nicht eine Entschuldigung mitzubringen?",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Brauchst", "need"], ["Du", "you"], ["nicht", "not"], ["eine", "a"], ["Entschuldigung", "excuse"],
+      ["mitzubringen", "with-to-bring"]
+    ],
+    "translation": "Don't you need to bring an excuse?",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "nichtEin"], ["item", "brauchen"]],
     "comment": "",
     "verified": "page-image"
   }
 ]
+}
