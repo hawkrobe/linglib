@@ -39,6 +39,7 @@ open Examples (Suffix)
 
 open Aspect (Perfectivity)
 open scoped SetRel
+open scoped Denotes
 
 /-! ### Aspect and relative tense -/
 
@@ -47,7 +48,7 @@ time is within a nonfinal subpart of the event time for the imperfective, whose 
 progressive's (35), (41), and around the event time for the perfective (36). -/
 def cell : Perfectivity → IntervalAlgebra
   | .imperfective => IntervalAlgebra.nonfinalSubinterval⁻¹
-  | .perfective => Aspect.ViewpointType.perfective.cell
+  | .perfective => ⟦Aspect.ViewpointType.perfective⟧
 
 /-- The relative tense of a suffix, the reference time of the marked clause first: around its
 evaluation time (38) or before it (46). -/
@@ -74,8 +75,8 @@ variable {T : Type*} [LinearOrder T] {t₁ t s : NonemptyInterval T}
 
 @[simp] theorem relation_mem_cell_perfective :
     Allen.relation s t ∈ cell .perfective ↔ t.fst ≤ s.fst ∧ s.snd ≤ t.snd := by
-  rw [show cell .perfective = Aspect.ViewpointType.perfective.cell from rfl,
-    Aspect.ViewpointType.relation_mem_cell_perfective]
+  rw [show cell .perfective = ⟦Aspect.ViewpointType.perfective⟧ from rfl,
+    Aspect.ViewpointType.relation_mem_perfective]
   exact NonemptyInterval.le_def
 
 @[simp] theorem mem_timing_sim :

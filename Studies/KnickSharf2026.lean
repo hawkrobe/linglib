@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.KnickSharf2026
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.Aspect.Viewpoint.Basic
+public import Linglib.Semantics.Aspect.Perfect
 public import Mathlib.Order.UpperLower.CompleteLattice
 public import Studies.Chierchia2006
 public import Studies.IatridouEtAl2001
@@ -31,7 +31,8 @@ anymore*](##form_predicts).
   time span within $t_r$, and a domain is a set of times; the paper's interval domains are
   `Set.Icc`.
 * The imperfective properly includes the reference interval in the run time of an actual
-  eventuality, `Aspect.ViewpointType.imperfective.denote`, not the modal `Aspect.imperfective`.
+  eventuality, `Aspect.viewpoint` along the relation of `Aspect.ViewpointType.imperfective`, not
+  the modal `Aspect.imperfective`.
   Iatridou, Anagnostopoulou and Izvorski's includes it, so an eventuality running exactly from
   $t_0$ to the speech time [verifies their universal perfect and not this
   one](##exists_iatridou_not_universalPerfect).
@@ -71,6 +72,7 @@ namespace KnickSharf2026
 open Examples (Reading)
 
 open Aspect Temporal Function Set
+open scoped Denotes
 open Chierchia2006 (evenEnrich)
 
 variable {W T E : Type*} [LinearOrder T] {τ : E → NonemptyInterval T}
@@ -80,14 +82,14 @@ variable {W T E : Type*} [LinearOrder T] {τ : E → NonemptyInterval T}
 /-- The simple present (39a), `PRS IMPF`, holds where an eventuality of `V` runs properly through
 the speech time `t`. -/
 def simplePresent (τ : E → NonemptyInterval T) (V : W → E → Prop) (t : T) : Set W :=
-  {w | ViewpointType.imperfective.denote τ (V w) (.pure t)}
+  {w | viewpoint ⟦ViewpointType.imperfective⟧ τ (V w) (.pure t)}
 
 /-- The universal perfect (39b), `PRS PERF IMPF`, holds where a perfect time span ending at the
 speech time `t` and starting in the domain `D` lies properly within the run time of an
 eventuality of `V`. -/
 def universalPerfect (τ : E → NonemptyInterval T) (V : W → E → Prop) (D : Set T) (t : T) :
     Set W :=
-  {w | perfect ((fun pts ↦ pts.fst ∈ D) ⊓ ViewpointType.imperfective.denote τ (V w)) (.pure t)}
+  {w | perfect ((fun pts ↦ pts.fst ∈ D) ⊓ viewpoint ⟦ViewpointType.imperfective⟧ τ (V w)) (.pure t)}
 
 /-- The experiential perfect (29), `PRS PERF PRFV`, holds where such a span contains the run time
 of an eventuality of `V`. -/
@@ -99,12 +101,12 @@ variable {V : W → E → Prop} {D D₁ D₂ : Set T} {t : T} {w : W}
 
 @[simp] theorem mem_simplePresent :
     w ∈ simplePresent τ V t ↔ ∃ e, NonemptyInterval.pure t < τ e ∧ V w e :=
-  denote_imperfective_iff
+  viewpoint_imperfective_iff
 
 @[simp] theorem mem_universalPerfect : w ∈ universalPerfect τ V D t ↔
     ∃ x ∈ D, ∃ h : x ≤ t, ∃ e, (⟨(x, t), h⟩ : NonemptyInterval T) < τ e ∧ V w e :=
   (perfect_pure_inf_fst_iff (D := (· ∈ D))).trans <|
-    exists_congr fun _ ↦ and_congr_right fun _ ↦ exists_congr fun _ ↦ denote_imperfective_iff
+    exists_congr fun _ ↦ and_congr_right fun _ ↦ exists_congr fun _ ↦ viewpoint_imperfective_iff
 
 @[simp] theorem mem_experientialPerfect : w ∈ experientialPerfect τ V D t ↔
     ∃ x ∈ D, ∃ h : x ≤ t, ∃ e, τ e ≤ (⟨(x, t), h⟩ : NonemptyInterval T) ∧ V w e :=
@@ -323,7 +325,7 @@ theorem not_mem_of_evenEnrich [NoMaxOrder T] [Nonempty W] {𝒟 : Set (Set T)} {
 perfective (28) for the experiential (§4.2). -/
 def Examples.Reading.aspect (τ : E → NonemptyInterval T) :
     Reading → (E → Prop) → NonemptyInterval T → Prop
-  | .universal => ViewpointType.imperfective.denote τ
+  | .universal => viewpoint ⟦ViewpointType.imperfective⟧ τ
   | .experiential => perfective τ
 
 /-- The perfect under a reading. -/
@@ -342,7 +344,7 @@ def Examples.Reading.everSince (r : Reading) (τ : E → NonemptyInterval T) (V 
 theorem everSince_universal (V : W → E → Prop) (t₀ t : T) :
     Reading.universal.everSince τ V t₀ t = universalPerfect τ V {t₀} t := by
   simp only [Reading.everSince, Reading.aspect,
-    durative_eq_of_antitone (antitone_denote_imperfective _)]
+    durative_eq_of_antitone (antitone_viewpoint_imperfective _)]
   rfl
 
 -- footnote 2: a bounded eventuality that takes time holds throughout no span

@@ -33,8 +33,9 @@ particles take the measurement of their evaluation argument as an interval, a po
 utterance time or a height and a run time for a matrix event. *Le* is commonly called a perfective
 marker; the dissertation strips its temporal content down to an event being over by the evaluation
 interval, which the perfect of `Aspect` [entails](##Zhao2025.le_get_some_of_perfect), [not the
-perfective](##Zhao2025.not_denote_le_pure) under which `Languages/Mandarin/Aspect.lean` enters it. A surpassing event is one whose trace has the
-measurement of its theme `NonemptyInterval.During` it.
+perfective](##Zhao2025.not_denote_le_pure) under which `Languages/Mandarin/Aspect.lean` enters it.
+A surpassing event is one whose trace has the measurement of its theme `NonemptyInterval.During`
+it.
 
 The presupposition is formalized as printed, so a quantifier that applies at no trace is
 atomically distributive and neither particle is defined of it. The library takes states and
@@ -64,6 +65,7 @@ formalized.
 namespace Zhao2025
 
 open Quantifier Set Aspect
+open scoped Denotes
 
 variable {E X α : Type*}
 
@@ -211,16 +213,17 @@ theorem not_le_dom_of_hasSubintervalProperty (hP : Aspect.HasSubintervalProperty
 -- in time the perfect viewpoint entails it: an event that precedes the evaluation time is over
 -- by its start
 theorem le_get_some_of_perfect (h : (le τ (Det.some {e | P w e}) a).Dom)
-    (hp : Aspect.ViewpointType.perfect.denote τ (P w) a) : (le τ (Det.some {e | P w e}) a).get h :=
-  let ⟨e, hlt, he⟩ := ViewpointType.denote_iff.1 hp
-  ⟨e, he, (ViewpointType.relation_mem_cell_perfect.1 hlt).le⟩
+    (hp : Aspect.viewpoint ⟦ViewpointType.perfect⟧ τ (P w) a) :
+    (le τ (Det.some {e | P w e}) a).get h :=
+  let ⟨e, hlt, he⟩ := viewpoint_iff.1 hp
+  ⟨e, he, (ViewpointType.relation_mem_perfect.1 hlt).le⟩
 
 -- the language file's perfective holds at no point of evaluation of a predicate without point
 -- events
 theorem not_denote_le_pure (hP : ∀ e, P w e → ¬ (τ e).IsPoint) (t : T) :
-    ¬ Mandarin.Aspect.le.viewpoint.denote τ (P w) (.pure t) := fun h ↦
-  let ⟨e, hle, he⟩ := ViewpointType.denote_iff.1 h
-  have hle := NonemptyInterval.le_def.1 (ViewpointType.relation_mem_cell_perfective.1 hle)
+    ¬ viewpoint ⟦Mandarin.Aspect.le.viewpoint⟧ τ (P w) (.pure t) := fun h ↦
+  let ⟨e, hle, he⟩ := viewpoint_iff.1 h
+  have hle := NonemptyInterval.le_def.1 (ViewpointType.relation_mem_perfective.1 hle)
   hP e he <| le_antisymm (τ e).fst_le_snd (hle.2.trans hle.1)
 
 /-- A predicate with the stratified subinterval reference of [champollion-2017] has no event at a

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Aspect.Perfect
 public import Linglib.Semantics.Aspect.SubintervalProperty
 
 /-!

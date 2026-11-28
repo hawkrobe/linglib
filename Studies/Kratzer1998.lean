@@ -28,7 +28,7 @@ An out-of-the-blue context is the temporal assignment sending every variable to 
 so a tense is defined there iff its cell admits coincidence, by the presupposition of
 `Tense.pronoun`. The aspect operators take a reference interval; a tense supplies a point, embedded
 as `NonemptyInterval.pure`. The aspects are possibility along their cells over the run times, as
-`Aspect.ViewpointType.denote` is. The imperfective and the perfective are the library's
+`Aspect.viewpoint` is. The imperfective and the perfective are the library's
 `Aspect.unbounded` and `Aspect.perfective`, and the perfect is the perfect viewpoint of
 `Aspect.ViewpointType` (`perfect_viewpointType`). The zero-pronoun
 typology of §2–§3 and the locality argument from switch reference are prose. The French table is not
@@ -150,9 +150,9 @@ def AspectHead.cell : AspectHead → IntervalAlgebra
 /-- Against the library's viewpoints, the perfects and the perfectives coincide, and the
 imperfective is strictly weaker, admitting a reference time that is the whole event time. -/
 theorem cell_viewpointType :
-    AspectHead.perfect.cell = ViewpointType.perfect.cell ∧
-      ViewpointType.imperfective.cell < AspectHead.imperfective.cell ∧
-      AspectHead.perfective.cell = ViewpointType.perfective.cell := by
+    AspectHead.perfect.cell = ⟦ViewpointType.perfect⟧ ∧
+      ⟦ViewpointType.imperfective⟧ < AspectHead.imperfective.cell ∧
+      AspectHead.perfective.cell = ⟦ViewpointType.perfective⟧ := by
   decide +kernel
 
 /-- An aspect maps a property of events to the property of times to which the time of some such
@@ -167,8 +167,7 @@ theorem AspectHead.denote_iff {a : AspectHead} {P : E → Prop} {r : NonemptyInt
 
 theorem denote_imperfective (P : E → Prop) :
     AspectHead.imperfective.denote (T := T) τ P = unbounded τ P := by
-  rw [AspectHead.denote, AspectHead.cell]
-  exact Aspect.unbounded_eq_diamond_toSetRel.symm
+  exact Aspect.unbounded_eq_viewpoint.symm
 
 theorem denote_perfective (P : E → Prop) :
     AspectHead.perfective.denote (T := T) τ P = Aspect.perfective τ P := by
@@ -176,7 +175,7 @@ theorem denote_perfective (P : E → Prop) :
   rfl
 
 theorem perfect_viewpointType (P : E → Prop) :
-    AspectHead.perfect.denote (T := T) τ P = ViewpointType.perfect.denote τ P := rfl
+    AspectHead.perfect.denote (T := T) τ P = Aspect.viewpoint ⟦ViewpointType.perfect⟧ τ P := rfl
 
 variable (T) in
 /-- An anterior aspect places the event time before the reference time. -/

@@ -129,8 +129,8 @@ theorem beGoingTo_mono (h : ∀ t e, imm t e → imm' t e) :
   fun _ ⟨e, ht, hi, hP⟩ ↦ ⟨e, ht, h _ _ hi, hP⟩
 
 theorem beGoingTo_le_prospective :
-    beGoingTo τ imm P x w ≤ ViewpointType.prospective.denote τ (P x w) :=
-  fun _ ⟨e, ht, _, hP⟩ ↦ denote_prospective_iff.2 ⟨e, ht, hP⟩
+    beGoingTo τ imm P x w ≤ viewpoint ⟦ViewpointType.prospective⟧ τ (P x w) :=
+  fun _ ⟨e, ht, _, hP⟩ ↦ viewpoint_prospective_iff.2 ⟨e, ht, hP⟩
 
 /-! ### From the inference to the literal content -/
 
