@@ -176,23 +176,26 @@ theorem scopeMonotone_upTo : ((NumberTree.cardinal (⋃₀ upTo s n)).toDet : De
 
 end Monotonicity
 
-theorem not_carries_scopeLicenser_upTo (r : Negation.Strength) :
-    ¬ (scopeLicenser (upTo s n)).Carries r := fun h ↦
-  h.monotoneDecreasing.2 fun p ↦ scopeMonotone_upTo p.A
+theorem not_licensesWeak_scopeLicenser_upTo : ¬ (scopeLicenser (upTo s n)).LicensesWeak :=
+  fun h ↦ h.2 fun p ↦ scopeMonotone_upTo p.A
+
+theorem not_admits_scopeLicenser_upTo (r : Negation.Strength) :
+    ¬ (scopeLicenser (upTo s n)).Admits (.npi r) := fun h ↦
+  not_licensesWeak_scopeLicenser_upTo (Licenser.admits_npi_iff.1 h).1
 
 -- *at most 0* is *no*, which is anti-additive; with a positive bound the quantifier is monotone
 -- decreasing and no more
-theorem carries_scopeLicenser_atMost_iff {r : Negation.Strength} :
-    (scopeLicenser (atMost n)).Carries r ↔
+theorem admits_scopeLicenser_atMost_iff {r : Negation.Strength} :
+    (scopeLicenser (atMost n)).Admits (.npi r) ↔
       r ≤ if n = 0 then .antiAdditive else .monotoneDecreasing := by
-  rw [scopeLicenser, Licenser.carries_classical_iff]
+  rw [Licenser.admits_npi_iff, scopeLicenser]
   have hue : ¬ (Licenser.classical ⟨LicensingContext.FinitePredicate, fun p ↦ Set p.ι,
       fun _ ↦ Prop, fun p ↦ (NumberTree.cardinal (⋃₀ atMost n)).toDet p.A⟩).IsStrawsonUE :=
     fun hm ↦ by
       have := hm ⟨⟨Fin (n + 1), univ⟩⟩ (empty_subset (univ : Set (Fin (n + 1))))
         (by simp [toDet_sUnion_atMost, Det.atMost_apply])
       simp [toDet_sUnion_atMost, Det.atMost_apply] at this
-  rw [and_iff_left hue]
+  rw [and_iff_right_of_imp fun h ↦ Licenser.LicensesWeak.of_holds (h.of_le bot_le) hue]
   by_cases hn : n = 0
   · subst hn
     rw [if_pos rfl]
@@ -255,11 +258,11 @@ theorem mem_upperBounded {l : Glottocode} {w : Numerals.NumeralModifier}
 weak negative polarity item *hoeven*, while *tot n* asserts the upward entailing *at least s* and
 does not admit it (34). -/
 theorem admits_hoeven :
-    (scopeLicenser (raised Dutch.NumeralModifiers.maximaal s n)).Admits (.npi .monotoneDecreasing) ∧
-      ¬ (scopeLicenser (raised Dutch.NumeralModifiers.tot s n)).Admits (.npi .monotoneDecreasing) :=
-  ⟨Licenser.admits_npi_iff.2
-      (carries_scopeLicenser_atMost_iff.2 (Negation.Strength.monotoneDecreasing_le _)),
-    fun h ↦ not_carries_scopeLicenser_upTo .monotoneDecreasing (Licenser.admits_npi_iff.1 h)⟩
+    (scopeLicenser (raised Dutch.NumeralModifiers.maximaal s n)).Admits .weak ∧
+      ¬ (scopeLicenser (raised Dutch.NumeralModifiers.tot s n)).Admits .weak :=
+  ⟨Licenser.admits_weak_iff.2 (Licenser.admits_npi_iff.1 (admits_scopeLicenser_atMost_iff.2
+      (Negation.Strength.monotoneDecreasing_le _))).1,
+    fun h ↦ not_licensesWeak_scopeLicenser_upTo (Licenser.admits_weak_iff.1 h)⟩
 
 /-! ### The judgments -/
 
@@ -277,15 +280,15 @@ content compatible with none and the contrast with *no-one* content that exclude
 Cancelling or reinforcing the upper bound needs a bound that is implicated and not asserted: the
 content exhaustified against the question of how many is bounded above, and the asserted content
 is not. A bare sentence needs more than one possibility, a precise continuation sincerity in a
-speaker who knows the number, and a negative polarity item a scope that carries the strength it
-needs. -/
+speaker who knows the number, and a negative polarity item a scope that admits the items of its
+strength. -/
 def Felicitous (P : Set (Set ℕ)) : Diagnostic → Prop
   | .ifAny => 0 ∈ ⋃₀ P
   | .butNone => 0 ∉ ⋃₀ P
   | .upperBound => ¬ BddAbove (⋃₀ P) ∧ BddAbove (⋃₀ (Exhaustification.exh howMany '' P))
   | .range => P.Nontrivial
   | .precise v => InteractiveSincerity P {v}
-  | .npi r => (scopeLicenser P).Carries r
+  | .npi r => (scopeLicenser P).Admits (.npi r)
 
 theorem bddAbove_sUnion_upTo_iff : BddAbove (⋃₀ upTo s n) ↔ n < s := by
   refine ⟨fun ⟨b, hb⟩ ↦ not_le.1 fun h ↦ ?_,
@@ -302,7 +305,7 @@ instance : ∀ t, Decidable (Felicitous (upTo s n) t)
   | .range => decidable_of_iff (s < n) nontrivial_upTo.symm
   | .precise v => decidable_of_iff (n ≤ s)
       (by rw [Felicitous, interactiveSincerity_singleton_iff, nontrivial_upTo, not_lt])
-  | .npi r => isFalse (not_carries_scopeLicenser_upTo r)
+  | .npi r => isFalse (not_admits_scopeLicenser_upTo r)
 
 instance : ∀ t, Decidable (Felicitous (atMost n) t)
   | .ifAny => isTrue (by simp [Felicitous, sUnion_atMost])
@@ -311,7 +314,7 @@ instance : ∀ t, Decidable (Felicitous (atMost n) t)
   | .range => decidable_of_iff (0 < n) nontrivial_atMost.symm
   | .precise v => decidable_of_iff (n = 0)
       (by rw [Felicitous, interactiveSincerity_singleton_iff, nontrivial_atMost]; omega)
-  | .npi _ => decidable_of_iff _ carries_scopeLicenser_atMost_iff.symm
+  | .npi _ => decidable_of_iff _ admits_scopeLicenser_atMost_iff.symm
 
 instance (w : Numerals.NumeralModifier) (t : Diagnostic) :
     Decidable (Felicitous (raised w s n) t) :=

@@ -678,7 +678,7 @@ theorem regionOf_eq_classRegion_union_question :
       (french, French.PolarityItems.personne, false), (french, French.PolarityItems.rien, false),
       (french, French.PolarityItems.jamais, false)],
       regionOf p.1 p.2.1 = some (classRegion
-        (if p.2.2 then .npi .monotoneDecreasing ⊔ .fci else .npi .monotoneDecreasing) ∪
+        (if p.2.2 then .weak ⊔ .fci else .weak) ∪
           {.question}) := by
   decide +kernel
 
@@ -691,7 +691,7 @@ theorem regionOf_eq_classRegion_sdiff_irrealis :
       regionOf p.1 p.2 = some (classRegion .fci \ {.irrealis})) ∧
     .irrealis ∈ classRegion .fci ∧
       regionOf english English.PolarityItems.any =
-        some (classRegion (.npi .monotoneDecreasing ⊔ .fci) \ {.irrealis} ∪ {.question}) := by
+        some (classRegion (.weak ⊔ .fci) \ {.irrealis} ∪ {.question}) := by
   decide +kernel
 
 -- The weak class is possible in every downward-entailing context. The book, however, excludes
@@ -702,23 +702,23 @@ theorem regionOf_eq_classRegion_sdiff_irrealis :
 -- possible in the specific functions, which no named context realizes.
 theorem regionOf_eq_classRegion_sdiff_union :
     regionOf hungarian Hungarian.PolarityItems.akárki =
-        some (classRegion (.npi .monotoneDecreasing ⊔ .fci) \ {.irrealis, .directNeg}) ∧
+        some (classRegion (.weak ⊔ .fci) \ {.irrealis, .directNeg}) ∧
     regionOf hungarian Hungarian.PolarityItems.bárki =
-        some (classRegion (.npi .monotoneDecreasing ⊔ .fci) \ {.irrealis, .directNeg}) ∧
+        some (classRegion (.weak ⊔ .fci) \ {.irrealis, .directNeg}) ∧
     regionOf mandarin Mandarin.PolarityItems.renhe =
-        some (classRegion (.npi .monotoneDecreasing ⊔ .fci) \ {.irrealis, .conditional}) ∧
+        some (classRegion (.weak ⊔ .fci) \ {.irrealis, .conditional}) ∧
     regionOf finnish Finnish.PolarityItems.kukaan =
-        some (classRegion (.npi .monotoneDecreasing) \ {.conditional} ∪ {.question}) ∧
+        some (classRegion .weak \ {.conditional} ∪ {.question}) ∧
     regionOf italian Italian.PolarityItems.nessuno =
-        some (classRegion (.npi .monotoneDecreasing) \ {.conditional, .comparative} ∪ {.question}) ∧
+        some (classRegion .weak \ {.conditional, .comparative} ∪ {.question}) ∧
     regionOf russian Russian.PolarityItems.ktoLibo =
-        some (classRegion (.npi .monotoneDecreasing) \ {.directNeg} ∪ {.irrealis, .question}) ∧
+        some (classRegion .weak \ {.directNeg} ∪ {.irrealis, .question}) ∧
     regionOf mandarin Mandarin.PolarityItems.shei =
-        some (classRegion (.npi .monotoneDecreasing) \ {.comparative} ∪ {.irrealis, .question}) ∧
+        some (classRegion .weak \ {.comparative} ∪ {.irrealis, .question}) ∧
     regionOf mandarin Mandarin.PolarityItems.shenme =
-        some (classRegion (.npi .monotoneDecreasing) \ {.comparative} ∪ {.irrealis, .question}) ∧
+        some (classRegion .weak \ {.comparative} ∪ {.irrealis, .question}) ∧
     regionOf german German.PolarityItems.irgendein =
-        some (classRegion (.npi .monotoneDecreasing ⊔ .fci) \ {.directNeg} ∪
+        some (classRegion (.weak ⊔ .fci) \ {.directNeg} ∪
           {.specificUnknown, .question}) := by
   decide +kernel
 

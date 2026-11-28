@@ -342,21 +342,21 @@ theorem restrictor_most [Nonempty W] :
     isStrawsonDE_ofProp_iff.1 (h B) hFG (Classical.arbitrary W) hG, not_isSUM_restrictor_most⟩
 
 /-- *\*Zero or more students read anything* (12a): a tautology is downward entailing, so
-Ladusaw's condition licenses *any* in it ([ladusaw-1979]), but it carries no strength of negation
+Ladusaw's condition licenses *any* in it ([ladusaw-1979]), but it is upward entailing as well
 and is SUM, so neither von Fintel's condition nor the Harmony hypothesis does. -/
 theorem tautology {E : Type} (A : Set E) :
     Antitone (Det.atLeast 0 A) ∧
-      ¬ (Licenser.ofOperator (Det.atLeast 0 A)).Carries .monotoneDecreasing ∧
+      ¬ (Licenser.ofOperator (Det.atLeast 0 A)).LicensesWeak ∧
       IsSUM (scope (W := W) (Det.atLeast 0) A) :=
   ⟨fun _ _ _ _ ↦ Nat.zero_le _,
-    fun h ↦ (Licenser.carries_ofOperator_iff.1 h).2 fun _ _ _ _ ↦ Nat.zero_le _,
+    fun h ↦ (Licenser.licensesWeak_ofOperator_iff.1 h).2 fun _ _ _ _ ↦ Nat.zero_le _,
     (isSUM_tautology_contradiction A).1⟩
 
--- *\*Mary must drink anything*: necessity carries no strength of negation, being upward
+-- *\*Mary must drink anything*: necessity does not license the weak items, being upward
 -- entailing, and is SUM, so von Fintel's condition and the Harmony hypothesis alike exclude *any*
 -- under it.
 theorem necessity {W : Type} (R : SetRel W W) :
-    ¬ (Licenser.modal LicensingContext.necessityFamily).Carries .monotoneDecreasing ∧
+    ¬ (Licenser.modal LicensingContext.necessityFamily).LicensesWeak ∧
       IsSUM (modal Det.every R) :=
   ⟨fun h ↦ h.2 LicensingContext.isStrawsonUE_necessityFamily,
     isSUM_modal_of_filtrating Det.filtrating_every R⟩

@@ -497,7 +497,7 @@ strengthens, or it is read as settling for less under *glad*, or as a metalingui
 negated *because*. -/
 theorem rows_agree :
     ∀ r ∈ rows, r.grammatical = true ↔
-      (∃ c ∈ r.context, c.Admits (.npi .monotoneDecreasing ⊔ .fci)) ∨
+      (∃ c ∈ r.context, c.Admits (.weak ⊔ .fci)) ∨
         r.localSignature.negationStrength ≠ ⊥ ∨ r.settleForLess = true ∨
           r.metalinguistic = true := by
   decide +kernel

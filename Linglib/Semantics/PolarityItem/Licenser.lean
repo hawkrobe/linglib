@@ -22,13 +22,14 @@ plain meaning below the exhaustivity operator and a second meaning above it. The
 the operator adds the *direct implicature* of the licenser, which is its exhaustification against
 its stronger scale-mates. Only a scalar licenser has a direct implicature.
 
-A licenser has a *negativity*: the greatest strength of negation that it carries and the greatest
-that it holds outright. A licenser *admits* a distribution when the context it makes, its
-negativity together with whether it licenses free choice, lies in the distribution. The negative
-polarity items of a strength are admitted by the licensers that carry it, the positive polarity
-items by those that do not hold it, and the free choice items by those that license free choice.
-A non-trivial classical licenser admits the positive polarity items of a strength exactly where it
-does not admit the negative ones.
+A licenser is judged on three meanings. Modulo presupposition, it *licenses the weak items* when
+it is downward entailing and not upward entailing as well. With its presupposition counted, its
+meaning *holds* a strength of negation outright. With its direct implicature counted as well, its
+enriched meaning holds a strength. Its *negativity* records the first fact and the greatest
+strength of each of the other two. Entailment modulo presupposition is the weaker comparison, so
+a strength held outright is held modulo presupposition. A licenser *admits* a distribution when
+the context it makes, its negativity together with whether it licenses free choice, lies in the
+distribution.
 
 ## Main definitions
 
@@ -39,10 +40,10 @@ does not admit the negative ones.
   `PolarityItem.Licenser.IsStrawsonUE`, `PolarityItem.Licenser.IsStrawsonAntiAdditive`: a strength
   that a licenser holds outright, and downward entailment, upward entailment and
   anti-additivity modulo presupposition.
-* `PolarityItem.Licenser.Carries`: a strength of negation that a licenser carries. Von Fintel
-  requires the plain meaning to be downward entailing modulo presupposition, and Bylinina and
-  Nouwen add that it must not be upward entailing as well. A strength above the monotone decreasing
-  one must in addition hold outright of the exhaustified meaning.
+* `PolarityItem.Licenser.LicensesWeak`: downward entailing and not upward entailing modulo
+  presupposition, von Fintel's condition with the exclusion that Bylinina and Nouwen add.
+* `PolarityItem.Licenser.plain`, `PolarityItem.Licenser.enriched`: the greatest strength the
+  meaning holds outright, and the greatest its enriched meaning holds.
 * `PolarityItem.Licenser.LicensesByStrengthening`, `PolarityItem.Licenser.LicensesFreeChoice`:
   the two routes of licensing. A downward-entailing licenser licenses by strengthening, after
   Kadmon and Landman, and a modal licenser licenses by free choice, after Chierchia.
@@ -56,17 +57,16 @@ does not admit the negative ones.
 
 ## Implementation notes
 
-* Licensing is evaluated on the meaning modulo presupposition and with its direct implicature,
-  following von Fintel and Gajewski. What excludes a positive polarity item is evaluated on the
-  plain meaning, as van der Wouden and Szabolcsi state it. On their account, presuppositional
-  operators such as *only* and *regret* rescue a positive polarity item instead of blocking it.
-* Gajewski requires only that the exhaustified meaning be downward entailing. Zwarts's strengths
-  are retained here, and they agree with Gajewski's condition at the endpoints of the scale.
+* Each account of licensing reads one of the three meanings. The weak items read the first, as
+  von Fintel has it. The items of a strength, and what excludes a positive polarity item, read the
+  second, as Gajewski's appendix on standard entailment and van der Wouden and Szabolcsi state
+  it. On this reading presuppositional operators such as *only* and *regret* do not license the
+  items of any strength and rescue a positive polarity item instead of blocking it. The strong
+  items of Gajewski's later account read the third and ask only for downward entailment there.
 * A constant map is downward entailing, and a constantly true map is anti-additive. The
-  requirement that a licenser of the monotone decreasing strength not be upward entailing as well
-  excludes them, since a map that is monotone in both directions modulo presupposition takes a
-  single value at comparable arguments where it is defined
-  (`Presupposition.isStrawsonUE_and_isStrawsonDE_iff`).
+  requirement that a licenser of the weak items not be upward entailing as well excludes them, since
+  a map that is monotone in both directions modulo presupposition takes a single value at comparable
+  arguments where it is defined (`Presupposition.isStrawsonUE_and_isStrawsonDE_iff`).
 * A question is not a licenser. It is downward entailing only in the domain of a wh-phrase, and
   whether it hosts an item does not follow the strength that the item requires. Van Rooy ties the
   use of an item in a question to the expectations of the questioner, through the entropy of the
@@ -192,14 +192,11 @@ def IsStrawsonUE : Licenser → Prop
   | .strawson F => ∀ p, Presupposition.IsStrawsonUE (F.op p)
   | .modal F => ∀ p, Monotone (F.op p)
 
-/-- A licenser *carries* the monotone decreasing strength when it is downward entailing and not
-upward entailing modulo presupposition. This is the condition that [von-fintel-1999],
-[gajewski-2011]'s Condition 1, and [bylinina-nouwen-2018]'s (53) place on the meaning below the exhaustivity operator. A
-licenser carries a stronger strength when, in addition, its exhaustified meaning holds that
-strength outright. -/
-def Carries (L : Licenser) : Negation.Strength → Prop
-  | .monotoneDecreasing => L.IsStrawsonDE ∧ ¬ L.IsStrawsonUE
-  | s => (L.IsStrawsonDE ∧ ¬ L.IsStrawsonUE) ∧ L.exhaustified.Holds s
+/-- A licenser *licenses the weak items* when it is downward entailing and not upward entailing
+modulo presupposition. Downward entailment modulo presupposition is [von-fintel-1999]'s condition,
+and the exclusion of operators that are upward entailing as well is [bylinina-nouwen-2018]'s
+(53). -/
+def LicensesWeak (L : Licenser) : Prop := L.IsStrawsonDE ∧ ¬ L.IsStrawsonUE
 
 section OfOperator
 
@@ -209,16 +206,15 @@ variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] {f : σ → P} {s 
 def ofOperator (f : σ → P) : Licenser :=
   .classical { Param := PUnit, Dom := fun _ ↦ σ, Cod := fun _ ↦ P, op := fun _ ↦ f }
 
-/-- A single operator carries a strength of negation exactly when it has the strength and is not
-upward entailing. -/
-theorem carries_ofOperator_iff :
-    (ofOperator f).Carries s ↔ Negation.HasStrength f s ∧ ¬Monotone f := by
-  have ha (h : Negation.HasStrength f s) : Antitone f := h.of_le (s := .monotoneDecreasing) bot_le
-  cases s <;>
-    simp only [ofOperator, Carries, IsStrawsonDE, IsStrawsonUE, exhaustified, Holds]
-  · exact ⟨fun h ↦ ⟨h.1 ⟨⟩, fun hm ↦ h.2 fun _ ↦ hm⟩, fun h ↦ ⟨fun _ ↦ h.1, fun hm ↦ h.2 (hm ⟨⟩)⟩⟩
-  all_goals exact ⟨fun h ↦ ⟨h.2 ⟨⟩, fun hm ↦ h.1.2 fun _ ↦ hm⟩,
-    fun h ↦ ⟨⟨fun _ ↦ ha h.1, fun hm ↦ h.2 (hm ⟨⟩)⟩, fun _ ↦ h.1⟩⟩
+/-- A single operator licenses the weak items exactly when it is monotone decreasing and not
+monotone. -/
+theorem licensesWeak_ofOperator_iff : (ofOperator f).LicensesWeak ↔ Antitone f ∧ ¬Monotone f :=
+  ⟨fun h ↦ ⟨h.1 ⟨⟩, fun hm ↦ h.2 fun _ ↦ hm⟩, fun h ↦ ⟨fun _ ↦ h.1, fun hm ↦ h.2 (hm ⟨⟩)⟩⟩
+
+theorem holds_ofOperator_iff : (ofOperator f).Holds s ↔ Negation.HasStrength f s :=
+  ⟨fun h ↦ h ⟨⟩, fun h _ ↦ h⟩
+
+@[simp] theorem exhaustified_ofOperator : (ofOperator f).exhaustified = ofOperator f := rfl
 
 end OfOperator
 
@@ -251,10 +247,11 @@ theorem Holds.of_le (h : L.Holds t) (hst : s ≤ t) : L.Holds s := by
 /-- A Strawson anti-additive licenser is Strawson downward entailing. -/
 theorem IsStrawsonAntiAdditive.isStrawsonDE (h : L.IsStrawsonAntiAdditive) : L.IsStrawsonDE := by
   cases L with
-  | classical F => exact fun p ↦ Negation.HasStrength.of_le (s := .monotoneDecreasing) (h p) (by decide)
-  | scalar F => exact fun p ↦ Negation.HasStrength.of_le (s := .monotoneDecreasing) (h p) (by decide)
+  | classical F | modal F =>
+    exact fun p ↦ Negation.HasStrength.of_le (s := .monotoneDecreasing) (h p) (by decide)
+  | scalar F =>
+    exact fun p ↦ Negation.HasStrength.of_le (s := .monotoneDecreasing) (h p) (by decide)
   | strawson F => exact fun p ↦ (h p).isStrawsonDE
-  | modal F => exact fun p ↦ Negation.HasStrength.of_le (s := .monotoneDecreasing) (h p) (by decide)
 
 theorem isStrawsonDE_of_holds_monotoneDecreasing (h : L.Holds .monotoneDecreasing) :
     L.IsStrawsonDE := by
@@ -273,64 +270,21 @@ theorem licensesByStrengthening_iff : L.LicensesByStrengthening ↔ L.IsStrawson
           simpa [sup_eq_left.2 hab] using h p _ id (Finset.subset_insert b {a}),
         fun h p _ _ _ _ hD ↦ h p (Finset.sup_mono hD)⟩
 
-theorem Carries.monotoneDecreasing (h : L.Carries s) : L.Carries .monotoneDecreasing := by
-  cases s with
-  | monotoneDecreasing => exact h
-  | antiAdditive | antimorphic => exact h.1
+/-- A licenser that holds the anti-additive strength outright is anti-additive modulo
+presupposition: entailment modulo presupposition is the weaker comparison. -/
+theorem IsStrawsonAntiAdditive.of_holds (h : L.Holds .antiAdditive) :
+    L.IsStrawsonAntiAdditive := by
+  cases L with
+  | classical F => exact fun p ↦ h p
+  | scalar F => exact fun p ↦ h p
+  | strawson F => exact fun p ↦ Presupposition.IsStrawsonAntiAdditive.of_posExt (h p)
+  | modal F => exact fun p ↦ h p
 
-theorem Carries.of_le (h : L.Carries s) (hts : t ≤ s) : L.Carries t := by
-  cases t with
-  | monotoneDecreasing => exact h.monotoneDecreasing
-  | antiAdditive | antimorphic =>
-    cases s with
-    | monotoneDecreasing => exact absurd hts (by decide)
-    | antiAdditive | antimorphic => exact ⟨h.1, h.2.of_le hts⟩
-
-theorem carries_iff_of_ne_monotoneDecreasing (hs : s ≠ .monotoneDecreasing) :
-    L.Carries s ↔ L.Carries .monotoneDecreasing ∧ L.exhaustified.Holds s := by
-  cases s with
-  | monotoneDecreasing => exact absurd rfl hs
-  | antiAdditive | antimorphic => exact Iff.rfl
-
-/-- A classical licenser carries a strength exactly when it holds that strength outright and is
-non-trivial. -/
-theorem carries_classical_iff {F : OperatorFamily} :
-    (classical F).Carries s ↔ (classical F).Holds s ∧ ¬ (classical F).IsStrawsonUE := by
-  cases s with
-  | monotoneDecreasing => exact Iff.rfl
-  | antiAdditive | antimorphic =>
-    exact ⟨fun h ↦ ⟨h.2, h.1.2⟩, fun h ↦
-      ⟨⟨isStrawsonDE_of_holds_monotoneDecreasing (h.1.of_le (by decide)), h.2⟩, h.1⟩⟩
-
-/-- A non-trivial classical licenser that holds exactly the strengths up to `s₀` carries exactly
-those strengths. -/
-theorem carries_classical_iff_le {F : OperatorFamily} {s₀ : Negation.Strength}
-    (hn : ¬ (classical F).IsStrawsonUE)
-    (h : ∀ s, (classical F).Holds s ↔ s ≤ s₀) :
-    (classical F).Carries s ↔ s ≤ s₀ := by
-  rw [carries_classical_iff, h, and_iff_left hn]
-
-/-- A non-trivial licenser that is downward entailing modulo presupposition and holds exactly the
-strengths up to `s₀` once exhaustified carries exactly those strengths. -/
-theorem carries_iff_le {s₀ : Negation.Strength} (hde : L.IsStrawsonDE) (hn : ¬ L.IsStrawsonUE)
-    (h : ∀ s, L.exhaustified.Holds s ↔ s ≤ s₀) : L.Carries s ↔ s ≤ s₀ := by
-  cases s with
-  | monotoneDecreasing => exact iff_of_true ⟨hde, hn⟩ (Negation.Strength.monotoneDecreasing_le _)
-  | antiAdditive | antimorphic => exact (and_iff_right ⟨hde, hn⟩).trans (h _)
-
-/-- A presupposing licenser carries anti-additive strength when its truth sets are anti-additive
-and one of its operators is not upward entailing. -/
-theorem carries_strawson_antiAdditive {F : PresupposingFamily}
-    (h : ∀ p, Negation.HasStrength (fun x ↦ Trivalent.posExt (F.op p x)) .antiAdditive)
-    (hn : ∃ p, ¬ Presupposition.IsStrawsonUE (F.op p)) : (strawson F).Carries .antiAdditive :=
-  have hh : (strawson F).Holds .antiAdditive := fun p ↦ h p
-  ⟨⟨isStrawsonDE_of_holds_monotoneDecreasing (hh.of_le (by decide)),
-    fun hu ↦ hn.elim fun p hp ↦ hp (hu p)⟩, hh⟩
-
-theorem not_carries_strawson_antiAdditive {F : PresupposingFamily}
-    (h : ∃ p, ¬ Negation.HasStrength (fun x ↦ Trivalent.posExt (F.op p x)) .antiAdditive) :
-    ¬ (strawson F).Carries .antiAdditive :=
-  fun hc ↦ h.elim fun p hp ↦ hp (hc.2 p)
+/-- A licenser that is downward entailing outright and not upward entailing modulo presupposition
+licenses the weak items. -/
+theorem LicensesWeak.of_holds (h : L.Holds .monotoneDecreasing) (hn : ¬ L.IsStrawsonUE) :
+    L.LicensesWeak :=
+  ⟨isStrawsonDE_of_holds_monotoneDecreasing h, hn⟩
 
 /-- A licenser that holds a strength and none above it holds exactly the strengths up to it. -/
 theorem holds_iff_le {s₀ : Negation.Strength} (h : L.Holds s₀)
@@ -341,54 +295,32 @@ theorem not_holds_of_not_holds_monotoneDecreasing (h : ¬ L.Holds .monotoneDecre
     ¬ L.Holds s :=
   fun hs ↦ h (hs.of_le bot_le)
 
-/-- A non-trivial licenser that is downward entailing modulo presupposition, but not downward
-entailing outright once its direct implicature is added, carries exactly the monotone decreasing
-strength ([gajewski-2011]). -/
-theorem carries_iff_eq_monotoneDecreasing (hde : L.IsStrawsonDE) (hn : ¬ L.IsStrawsonUE)
-    (h : ¬ L.exhaustified.Holds .monotoneDecreasing) : L.Carries s ↔ s = .monotoneDecreasing := by
-  cases s with
-  | monotoneDecreasing => exact iff_of_true ⟨hde, hn⟩ rfl
-  | antiAdditive | antimorphic =>
-    exact iff_of_false (fun hc ↦ not_holds_of_not_holds_monotoneDecreasing h hc.2) (by decide)
+/-! ### The strengths of a licenser
 
-/-! ### The strengths a licenser carries and holds
-
-The strengths that a licenser carries form a lower set of the chain of strengths, and so do the
-strengths that it holds outright. Each set is therefore determined by its greatest element, taken
-in the chain extended by a least element that stands for no strength. -/
+The strengths that a licenser holds form a lower set of the chain of strengths, so the set is
+determined by its greatest element, taken in the chain extended by a least element that stands
+for no strength. The same holds of its enriched meaning. -/
 
 open scoped Classical in
-/-- The greatest strength of negation that a licenser carries, or `⊥` if it carries none. -/
-noncomputable def carried (L : Licenser) : WithBot Negation.Strength :=
-  (Finset.univ.filter L.Carries).sup (↑)
-
-open scoped Classical in
-/-- The greatest strength of negation that a licenser holds outright, or `⊥` if it holds none. -/
-noncomputable def held (L : Licenser) : WithBot Negation.Strength :=
+/-- The greatest strength of negation that a licenser holds outright, its presupposition counted,
+or `⊥` if it holds none. -/
+noncomputable def plain (L : Licenser) : WithBot Negation.Strength :=
   (Finset.univ.filter fun s : Negation.Strength ↦ L.Holds s).sup (↑)
 
-private theorem coe_le_sup_filter_iff {P : Negation.Strength → Prop} [DecidablePred P]
-    (hP : ∀ ⦃s t : Negation.Strength⦄, P s → t ≤ s → P t) :
-    (s : WithBot Negation.Strength) ≤ (Finset.univ.filter P).sup (↑) ↔ P s := by
+/-- The greatest strength of negation that the enriched meaning of a licenser holds, or `⊥` if it
+holds none. -/
+noncomputable def enriched (L : Licenser) : WithBot Negation.Strength := L.exhaustified.plain
+
+theorem coe_le_plain_iff : (s : WithBot Negation.Strength) ≤ L.plain ↔ L.Holds s := by
+  classical
+  unfold plain
   rw [Finset.le_sup_iff (WithBot.bot_lt_coe _)]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, WithBot.coe_le_coe]
-  exact ⟨fun ⟨_, ht, hst⟩ ↦ hP ht hst, fun h ↦ ⟨s, h, le_rfl⟩⟩
+  exact ⟨fun ⟨_, ht, hst⟩ ↦ ht.of_le hst, fun h ↦ ⟨s, h, le_rfl⟩⟩
 
-theorem coe_le_carried_iff : (s : WithBot Negation.Strength) ≤ L.carried ↔ L.Carries s := by
-  classical
-  unfold carried
-  exact coe_le_sup_filter_iff fun _ _ h hts ↦ h.of_le hts
-
-theorem coe_le_held_iff : (s : WithBot Negation.Strength) ≤ L.held ↔ L.Holds s := by
-  classical
-  unfold held
-  exact coe_le_sup_filter_iff fun _ _ h hts ↦ h.of_le hts
-
-/-- A non-trivial classical licenser carries exactly the strengths that it holds. -/
-theorem carried_classical {F : OperatorFamily} (hn : ¬ (classical F).IsStrawsonUE) :
-    (classical F).carried = (classical F).held := by
-  classical
-  simp only [carried, held, carries_classical_iff, and_iff_left hn]
+theorem coe_le_enriched_iff :
+    (s : WithBot Negation.Strength) ≤ L.enriched ↔ L.exhaustified.Holds s :=
+  coe_le_plain_iff
 
 end Licenser
 
@@ -398,38 +330,35 @@ namespace Licenser
 
 variable {L : Licenser} {s s₀ : Negation.Strength}
 
-/-- A licenser that carries exactly the strengths up to `s₀` carries `s₀` as its greatest. -/
-theorem carried_eq_coe (h : ∀ s, L.Carries s ↔ s ≤ s₀) : L.carried = s₀ := by
-  refine le_antisymm ?_ (coe_le_carried_iff.2 ((h s₀).2 le_rfl))
-  cases ht : L.carried with
-  | bot => exact bot_le
-  | coe t => exact WithBot.coe_le_coe.2 ((h t).1 (coe_le_carried_iff.1 ht.ge))
-
-theorem carried_eq_bot (h : ∀ s, ¬ L.Carries s) : L.carried = ⊥ := by
-  cases ht : L.carried with
-  | bot => rfl
-  | coe t => exact absurd (coe_le_carried_iff.1 ht.ge) (h t)
-
 /-- A licenser that holds exactly the strengths up to `s₀` holds `s₀` as its greatest. -/
-theorem held_eq_coe (h : ∀ s, L.Holds s ↔ s ≤ s₀) : L.held = s₀ := by
-  refine le_antisymm ?_ (coe_le_held_iff.2 ((h s₀).2 le_rfl))
-  cases ht : L.held with
+theorem plain_eq_coe (h : ∀ s, L.Holds s ↔ s ≤ s₀) : L.plain = s₀ := by
+  refine le_antisymm ?_ (coe_le_plain_iff.2 ((h s₀).2 le_rfl))
+  cases ht : L.plain with
   | bot => exact bot_le
-  | coe t => exact WithBot.coe_le_coe.2 ((h t).1 (coe_le_held_iff.1 ht.ge))
+  | coe t => exact WithBot.coe_le_coe.2 ((h t).1 (coe_le_plain_iff.1 ht.ge))
 
-theorem held_eq_bot (h : ∀ s : Negation.Strength, ¬ L.Holds s) : L.held = ⊥ := by
-  cases ht : L.held with
+theorem plain_eq_bot (h : ∀ s : Negation.Strength, ¬ L.Holds s) : L.plain = ⊥ := by
+  cases ht : L.plain with
   | bot => rfl
-  | coe t => exact absurd (coe_le_held_iff.1 ht.ge) (h t)
+  | coe t => exact absurd (coe_le_plain_iff.1 ht.ge) (h t)
+
+/-- The enriched meaning of a licenser with no scale-mates is its meaning. -/
+theorem enriched_eq_plain (h : L.exhaustified = L) : L.enriched = L.plain := by
+  rw [enriched, h]
 
 variable (L) (d : Distribution)
 
-/-- The negativity of a licenser: the greatest strength it carries and the greatest it holds. -/
-noncomputable def negativity : Negativity := ⟨L.carried, L.held⟩
+open scoped Classical in
+/-- The negativity of a licenser: whether it licenses the weak items, the greatest strength its
+meaning holds and the greatest strength its enriched meaning holds. -/
+noncomputable def negativity : Negativity := ⟨decide L.LicensesWeak, L.plain, L.enriched⟩
 
-@[simp] theorem negativity_carried : L.negativity.carried = L.carried := rfl
+@[simp] theorem negativity_strawsonDE : L.negativity.strawsonDE = true ↔ L.LicensesWeak := by
+  simp [negativity]
 
-@[simp] theorem negativity_held : L.negativity.held = L.held := rfl
+@[simp] theorem negativity_plain : L.negativity.plain = L.plain := rfl
+
+@[simp] theorem negativity_enriched : L.negativity.enriched = L.enriched := rfl
 
 open scoped Classical in
 /-- A licenser **admits** a distribution when the context it makes lies in the distribution. -/
@@ -445,26 +374,57 @@ theorem Admits.mono (h : L.Admits d) (hd : d ≤ d') : L.Admits d' := IsConcrete
 @[simp] theorem admits_inf : L.Admits (d ⊓ d') ↔ L.Admits d ∧ L.Admits d' := by
   simp [Admits]
 
-/-- The negative polarity items of a strength are admitted exactly by the licensers that carry
-it. -/
-@[simp] theorem admits_npi_iff : L.Admits (.npi s) ↔ L.Carries s := by
-  simp [Admits, coe_le_carried_iff]
+/-- The weak negative polarity items are admitted exactly by the licensers that are downward
+entailing and not upward entailing modulo presupposition. -/
+@[simp] theorem admits_weak_iff : L.Admits .weak ↔ L.LicensesWeak := by
+  simp [Admits]
+
+/-- The negative polarity items of a strength are admitted exactly by the licensers that license
+the weak items and hold the strength outright. -/
+@[simp] theorem admits_npi_iff : L.Admits (.npi s) ↔ L.LicensesWeak ∧ L.Holds s := by
+  simp [Admits, coe_le_plain_iff]
+
+/-- A presupposing licenser admits the items of a strength when its truth sets have the strength
+and one of its operators is not upward entailing. -/
+theorem admits_npi_strawson {F : PresupposingFamily}
+    (h : ∀ p, Negation.HasStrength (fun x ↦ Trivalent.posExt (F.op p x)) s)
+    (hn : ∃ p, ¬ Presupposition.IsStrawsonUE (F.op p)) : (strawson F).Admits (.npi s) :=
+  have hh : (strawson F).Holds s := h
+  admits_npi_iff.2 ⟨.of_holds (hh.of_le bot_le) fun hu ↦ hn.elim fun p hp ↦ hp (hu p), hh⟩
+
+theorem not_admits_npi_strawson {F : PresupposingFamily}
+    (h : ∃ p, ¬ Negation.HasStrength (fun x ↦ Trivalent.posExt (F.op p x)) s) :
+    ¬ (strawson F).Admits (.npi s) :=
+  fun hc ↦ h.elim fun p hp ↦ hp ((admits_npi_iff.1 hc).2 p)
+
+/-- The strong negative polarity items are admitted exactly by the licensers that license the
+weak items and whose enriched meaning is downward entailing outright ([gajewski-2011]). -/
+@[simp] theorem admits_strong_iff :
+    L.Admits .strong ↔ L.LicensesWeak ∧ L.exhaustified.Holds .monotoneDecreasing := by
+  simp [Admits, coe_le_enriched_iff]
 
 /-- The positive polarity items of a strength are admitted exactly by the licensers that do not
 hold it. -/
 @[simp] theorem admits_ppi_iff : L.Admits (.ppi s) ↔ ¬ L.Holds s := by
-  simp [Admits, coe_le_held_iff]
+  simp [Admits, coe_le_plain_iff]
 
 /-- The free choice items are admitted exactly by the licensers that license free choice. -/
 @[simp] theorem admits_fci_iff : L.Admits .fci ↔ L.LicensesFreeChoice := by
   simp [Admits]
 
-/-- A non-trivial classical context admits the positive polarity items of a strength exactly where
+/-- A licenser of the weak items admits the positive polarity items of a strength exactly where
 it does not admit the negative polarity items of that strength. This is the mirror image of
 [vanderwouden-1997]'s table of distributions. -/
-theorem admits_ppi_iff_not_admits_npi (hn : ¬ (classical F).IsStrawsonUE) :
-    (classical F).Admits (.ppi s) ↔ ¬ (classical F).Admits (.npi s) := by
-  simp [carries_classical_iff, hn]
+theorem admits_ppi_iff_not_admits_npi (hw : L.LicensesWeak) :
+    L.Admits (.ppi s) ↔ ¬ L.Admits (.npi s) := by
+  simp [hw]
+
+/-- A licenser with no scale-mates admits the strong items exactly where it admits the items of
+the weakest strength: without a direct implicature, the condition of [gajewski-2011] is downward
+entailment with the presupposition counted. -/
+theorem admits_strong_iff_admits_npi (h : L.exhaustified = L) :
+    L.Admits .strong ↔ L.Admits (.npi .monotoneDecreasing) := by
+  rw [admits_strong_iff, admits_npi_iff, h]
 
 end Licenser
 

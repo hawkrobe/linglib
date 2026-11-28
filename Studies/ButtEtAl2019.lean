@@ -87,15 +87,16 @@ theorem contexts_linked :
 /-- The entries of *nadie*, *nada*, *ninguno*, and *nunca* are compatible with the class of weak
 negative polarity items. -/
 theorem compatible_weak :
-    ∀ e ∈ [nadie, nada, ninguno, nunca], e.Compatible (.npi .monotoneDecreasing) := by
+    ∀ e ∈ [nadie, nada, ninguno, nunca], e.Compatible .weak := by
   decide +kernel
 
 /-- *Jamás* follows a superlative and cannot follow a comparison, so its entry is compatible with
-none of the distributions that the strengths of negation generate: those of the negative polarity
-items, of the positive polarity items, of the items that are both, and of the free choice
-items. -/
+none of the distributions that the strengths of negation generate: those of the weak and the
+strong items, of the negative polarity items of a strength, of the positive polarity items, of the
+items that are both, and of the free choice items. -/
 theorem jamás_comparative :
     tempranoJamas.judgment = .ungrammatical ∧ ¬ jamás.Compatible .fci ∧
+      ¬ jamás.Compatible .weak ∧ ¬ jamás.Compatible .strong ∧ ¬ jamás.Compatible (.weak ⊔ .fci) ∧
       ∀ s t : Negation.Strength, ¬ jamás.Compatible (.npi s) ∧ ¬ jamás.Compatible (.ppi s) ∧
         ¬ jamás.Compatible (.npi s ⊓ .ppi t) ∧ ¬ jamás.Compatible (.npi s ⊔ .fci) := by
   decide +kernel

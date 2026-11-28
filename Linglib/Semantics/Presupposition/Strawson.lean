@@ -142,6 +142,18 @@ theorem IsStrawsonAntiAdditive.of_map_sup {a : α → W → Prop} [∀ p w, Deci
     rw [h p q]
     exact ⟨(hf p w (by simp [h₁.1])).1 h₁.1, (hf q w (by simp [h₁.2])).1 h₁.2⟩
 
+/-- An operator whose truth sets send joins to meets is Strawson anti-additive: anti-additivity
+on standard entailment, the presupposition counted, gives anti-additivity modulo presupposition. -/
+theorem IsStrawsonAntiAdditive.of_posExt
+    (h : ∀ p q, Trivalent.posExt (f (p ⊔ q)) = Trivalent.posExt (f p) ∩ Trivalent.posExt (f q)) :
+    IsStrawsonAntiAdditive f := by
+  refine fun p q ↦ ⟨fun w h₁ _ ↦ ?_, fun w h₁ _ ↦ ?_⟩
+  · have : w ∈ Trivalent.posExt (f p) ∩ Trivalent.posExt (f q) := h p q ▸ h₁
+    simp [Trivalent.mem_posExt.1 this.1, Trivalent.mem_posExt.1 this.2]
+  · simp only [Trivalent.meetWeak_eq_true_iff] at h₁
+    exact (h p q ▸ (⟨h₁.1, h₁.2⟩ : w ∈ Trivalent.posExt (f p) ∩ Trivalent.posExt (f q)) :
+      w ∈ Trivalent.posExt (f (p ⊔ q)))
+
 theorem IsStrawsonAntiAdditive.isStrawsonDE (h : IsStrawsonAntiAdditive f) : IsStrawsonDE f :=
   fun p q hpq w hq hp ↦ by
     rw [← sup_eq_right.2 hpq] at hq

@@ -124,24 +124,24 @@ theorem isDownwardEntailing_of_mem_environments : ∀ c ∈ environments, IsDown
     (holds_clausalComparative_iff (s := .monotoneDecreasing)).2 (by decide)⟩
 
 theorem licenses_of_isDownwardEntailing {L : Licenser}
-    (hc : IsDownwardEntailing L) (hn : ¬ L.IsStrawsonUE) : L.Admits (.npi .monotoneDecreasing) :=
-  admits_npi_iff.2 ⟨isStrawsonDE_of_holds_monotoneDecreasing hc, hn⟩
+    (hc : IsDownwardEntailing L) (hn : ¬ L.IsStrawsonUE) : L.Admits .weak :=
+  Licenser.admits_weak_iff.2 ⟨isStrawsonDE_of_holds_monotoneDecreasing hc, hn⟩
 
 theorem isDownwardEntailing_of_licenses {F : OperatorFamily}
-    (h : (Licenser.classical F).Admits (.npi .monotoneDecreasing)) :
+    (h : (Licenser.classical F).Admits .weak) :
     IsDownwardEntailing (.classical F) :=
-  isDownwardEntailing_classical_iff.mpr (admits_npi_iff.1 h).1
+  isDownwardEntailing_classical_iff.mpr (Licenser.admits_weak_iff.1 h).1
 
 /-- A construction whose operators are functions between lattices, and not all upward entailing,
 licenses the weak negative polarity items exactly when it is downward entailing, (40), p. 147. -/
 theorem licenses_iff_isDownwardEntailing {F : OperatorFamily}
     (hn : ¬ (Licenser.classical F).IsStrawsonUE) :
-    (Licenser.classical F).Admits (.npi .monotoneDecreasing) ↔
+    (Licenser.classical F).Admits .weak ↔
       IsDownwardEntailing (.classical F) :=
   ⟨isDownwardEntailing_of_licenses, fun h ↦ licenses_of_isDownwardEntailing h hn⟩
 
 -- negation licenses the weak items, being downward and not upward entailing
-example : negation.licenser.Admits (.npi .monotoneDecreasing) :=
+example : negation.licenser.Admits .weak :=
   (licenses_iff_isDownwardEntailing not_isStrawsonUE_negation).2
     (holds_negation .monotoneDecreasing)
 
@@ -151,9 +151,9 @@ abbrev constFamily : OperatorFamily := ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop,
 -- a constant operator is downward entailing, as Ladusaw's condition counts it, but it licenses
 -- nothing, being upward entailing as well
 example : IsDownwardEntailing (.classical constFamily) ∧
-    ¬ (Licenser.classical constFamily).Admits (.npi .monotoneDecreasing) :=
+    ¬ (Licenser.classical constFamily).Admits .weak :=
   ⟨isDownwardEntailing_classical_iff.2 fun _ _ _ _ ↦ le_rfl, fun h ↦
-    (admits_npi_iff.1 h).2 fun _ _ _ _ ↦ le_rfl⟩
+    (Licenser.admits_weak_iff.1 h).2 fun _ _ _ _ ↦ le_rfl⟩
 
 /-! ### The theorem about modifiers -/
 
@@ -423,7 +423,7 @@ abbrev wItem : PolarityItem.Distribution := .ppi .antiAdditive
 
 /-- The class of the fragment's negative polarity items, *any*, *ever* and *yet*, which weak
 strength licenses. -/
-abbrev nItem : PolarityItem.Distribution := .npi .monotoneDecreasing
+abbrev nItem : PolarityItem.Distribution := .weak
 
 -- (139)–(141), p. 170: the fragment's positive polarity items are blocked by *no one* and not by
 -- *few* or *at most*.

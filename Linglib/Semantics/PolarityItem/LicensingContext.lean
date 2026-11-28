@@ -26,7 +26,7 @@ public import Mathlib.Basic.Rel
 
 A *licensing context* is a construction that can host a polarity item. It places a licenser over
 the position of the item, and it realizes a function of Haspelmath's implicational map when it
-realizes one. The strength of negation that its licenser carries is a theorem about the operators
+realizes one. The strength of negation that its licenser holds is a theorem about the operators
 that the construction denotes. Clausal negation is anti-morphic. *Nobody*, the restrictors of a
 universal and of *no*, *without*, *deny*, negation over a neg-raising attitude, *before*,
 *too … to*, and the clausal comparative are anti-additive and no stronger, and *doubt* is downward
@@ -48,8 +48,8 @@ lexical entries cite.
   operator that a construction other than a question places over the item, and the function of
   Haspelmath's map that the construction realizes.
 * `Quantifier.Det.exhaustified`: a determiner exhaustified against its scale-mates.
-* `PolarityItem.LicensingContext.negativity`: the strengths that a construction carries and
-  holds, as a table, with `PolarityItem.LicensingContext.negativity_eq` that it is the negativity
+* `PolarityItem.LicensingContext.negativity`: the degrees of negativity of a construction, as a
+  table, with `PolarityItem.LicensingContext.negativity_eq` that it is the negativity
   of the licenser.
 * `PolarityItem.Distribution.region`, `PolarityItem.Compatible`: the named contexts that lie in a
   distribution, and an entry whose contexts agree with it.
@@ -708,16 +708,18 @@ The negativity of a context is a table. It is the negativity of the licenser of 
 claim about which distributions contain a context is decided on the table and rests on the
 theorems above. A question has no negativity. -/
 
-/-- The degrees of negativity of a construction: the greatest strength it carries and the
-greatest strength it holds outright. A question has none. -/
+/-- The degrees of negativity of a construction: whether it is downward entailing and not upward
+entailing modulo presupposition, the greatest strength its meaning holds outright, and the
+greatest strength its enriched meaning holds. A question has none. -/
 def negativity : LicensingContext → Option Negativity
   | negation => some (.ofStrength .antimorphic)
   | nobody | universalRestrictor | noRestrictor | withoutClause | beforeClause
   | clausalComparative | tooTo | denyVerb | superordinateNegation =>
     some (.ofStrength .antiAdditive)
-  | few | atMost | doubtVerb => some (.ofStrength .monotoneDecreasing)
+  | doubtVerb => some (.ofStrength .monotoneDecreasing)
+  | few | atMost => some ⟨true, (Negation.Strength.monotoneDecreasing : Negation.Strength), ⊥⟩
   | onlyFocus | adversative | superlative | conditionalAntecedent | sinceTemporal =>
-    some ⟨(Negation.Strength.monotoneDecreasing : Negation.Strength), ⊥⟩
+    some ⟨true, ⊥, ⊥⟩
   | modalPossibility | modalNecessity | imperative | generic | freeRelative
   | positiveAssertion => some ⊥
   | polarQuestion | constituentQuestion => none
@@ -730,102 +732,90 @@ def LicensesFreeChoice : LicensingContext → Prop
 instance : DecidablePred LicensesFreeChoice := fun c ↦ by
   cases c <;> first | exact isTrue trivial | exact isFalse id
 
-private theorem negativity_eq_of {L : Licenser} {a b : WithBot Negation.Strength}
-    (hc : L.carried = a) (hh : L.held = b) : some (⟨a, b⟩ : Negativity) = some L.negativity := by
-  subst hc hh
-  rfl
+private theorem negativity_eq_of {L : Licenser} {w : Bool} {a b : WithBot Negation.Strength}
+    (hw : L.LicensesWeak ↔ w = true) (hp : L.plain = a) (he : L.enriched = b) :
+    some (⟨w, a, b⟩ : Negativity) = some L.negativity := by
+  classical
+  subst hp he
+  cases w <;> simp_all [Licenser.negativity]
 
-private theorem carried_of_holds_iff {F : Licenser.OperatorFamily} {s₀ : Negation.Strength}
-    (hn : ¬ (classical F).IsStrawsonUE)
-    (h : ∀ {s : Negation.Strength}, (classical F).Holds s ↔ s ≤ s₀) :
-    (classical F).carried = s₀ :=
-  carried_eq_coe fun _ ↦ carries_classical_iff_le hn fun _ ↦ h
+/-- A licenser with no scale-mates that is not upward entailing and holds exactly the strengths
+up to `s₀`. -/
+private theorem negativity_of_holds_iff {L : Licenser} {s₀ : Negation.Strength}
+    (he : L.exhaustified = L) (hn : ¬ L.IsStrawsonUE)
+    (h : ∀ {s : Negation.Strength}, L.Holds s ↔ s ≤ s₀) :
+    some (Negativity.ofStrength s₀) = some L.negativity :=
+  negativity_eq_of (iff_of_true (.of_holds (h.2 bot_le) hn) rfl) (plain_eq_coe fun _ ↦ h)
+    ((enriched_eq_plain he).trans (plain_eq_coe fun _ ↦ h))
 
-private theorem carried_of_eq_monotoneDecreasing {L : Licenser} (hde : L.IsStrawsonDE)
-    (hn : ¬ L.IsStrawsonUE)
-    (h : ¬ L.exhaustified.Holds .monotoneDecreasing) :
-    L.carried = Negation.Strength.monotoneDecreasing :=
-  carried_eq_coe fun _ ↦ (carries_iff_eq_monotoneDecreasing hde hn h).trans
-    Negation.Strength.le_monotoneDecreasing_iff.symm
+/-- A scalar licenser that holds exactly the monotone decreasing strength and loses it once
+enriched. -/
+private theorem negativity_of_not_holds_exhaustified {L : Licenser} (hn : ¬ L.IsStrawsonUE)
+    (h : ∀ {s : Negation.Strength}, L.Holds s ↔ s ≤ .monotoneDecreasing)
+    (he : ¬ L.exhaustified.Holds .monotoneDecreasing) :
+    some (⟨true, (Negation.Strength.monotoneDecreasing : Negation.Strength), ⊥⟩ : Negativity) =
+      some L.negativity :=
+  negativity_eq_of (iff_of_true (.of_holds (h.2 le_rfl) hn) rfl) (plain_eq_coe fun _ ↦ h)
+    (plain_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing he)
 
-private theorem held_strawson_eq_bot {L : Licenser} (h : ¬ L.Holds .monotoneDecreasing) :
-    L.held = ⊥ :=
-  held_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing h
+/-- A presupposing licenser that is downward entailing only modulo presupposition. -/
+private theorem negativity_of_not_holds {L : Licenser} (he : L.exhaustified = L)
+    (hde : L.IsStrawsonDE) (hn : ¬ L.IsStrawsonUE) (h : ¬ L.Holds .monotoneDecreasing) :
+    some (⟨true, ⊥, ⊥⟩ : Negativity) = some L.negativity :=
+  negativity_eq_of (iff_of_true ⟨hde, hn⟩ rfl)
+    (plain_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing h)
+    ((enriched_eq_plain he).trans
+      (plain_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing h))
+
+/-- An upward entailing licenser. -/
+private theorem negativity_of_isStrawsonUE {L : Licenser} (he : L.exhaustified = L)
+    (hu : L.IsStrawsonUE) (h : ¬ L.Holds .monotoneDecreasing) :
+    some (⊥ : Negativity) = some L.negativity :=
+  negativity_eq_of (iff_of_false (fun hw ↦ hw.2 hu) Bool.false_ne_true)
+    (plain_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing h)
+    ((enriched_eq_plain he).trans
+      (plain_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing h))
 
 /-- The negativity of a context is the negativity of its licenser. -/
 theorem negativity_eq :
     ∀ (c : LicensingContext) (h : c.HasLicenser), c.negativity = some (c.licenser h).negativity
-  | negation, _ => negativity_eq_of
-      (carried_eq_coe fun s ↦ ⟨fun _ ↦ s.le_antimorphic, fun _ ↦
-        carries_classical_iff.2 ⟨holds_negation _, not_isStrawsonUE_negation⟩⟩)
-      (held_eq_coe fun s ↦ ⟨fun _ ↦ s.le_antimorphic, fun _ ↦ holds_negation s⟩)
-  | nobody, _ => negativity_eq_of (carried_of_holds_iff not_isStrawsonUE_nobody holds_nobody_iff)
-      (held_eq_coe fun _ ↦ holds_nobody_iff)
-  | universalRestrictor, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_universalRestrictor holds_universalRestrictor_iff)
-      (held_eq_coe fun _ ↦ holds_universalRestrictor_iff)
-  | noRestrictor, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_noRestrictor holds_noRestrictor_iff)
-      (held_eq_coe fun _ ↦ holds_noRestrictor_iff)
-  | withoutClause, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_withoutClause holds_withoutClause_iff)
-      (held_eq_coe fun _ ↦ holds_withoutClause_iff)
-  | beforeClause, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_beforeClause holds_beforeClause_iff)
-      (held_eq_coe fun _ ↦ holds_beforeClause_iff)
-  | clausalComparative, _ | tooTo, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_exceedsFamily holds_exceedsFamily_iff)
-      (held_eq_coe fun _ ↦ holds_exceedsFamily_iff)
-  | denyVerb, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_denyVerb holds_denyVerb_iff)
-      (held_eq_coe fun _ ↦ holds_denyVerb_iff)
-  | superordinateNegation, _ => negativity_eq_of
-      (carried_eq_coe fun _ ↦ carries_iff_le
-        (isStrawsonDE_of_holds_monotoneDecreasing (holds_superordinateNegation_iff.2 bot_le))
-        not_isStrawsonUE_superordinateNegation fun _ ↦ holds_superordinateNegation_iff)
-      (held_eq_coe fun _ ↦ holds_superordinateNegation_iff)
-  | few, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing
-        (isStrawsonDE_of_holds_monotoneDecreasing (holds_few_iff.2 le_rfl))
-        not_isStrawsonUE_few not_holds_exhaustified_few)
-      (held_eq_coe fun _ ↦ holds_few_iff)
-  | atMost, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing
-        (isStrawsonDE_of_holds_monotoneDecreasing (holds_atMost_iff.2 le_rfl))
-        not_isStrawsonUE_atMost not_holds_exhaustified_atMost)
-      (held_eq_coe fun _ ↦ holds_atMost_iff)
-  | doubtVerb, _ => negativity_eq_of
-      (carried_of_holds_iff not_isStrawsonUE_doubtVerb holds_doubtVerb_iff)
-      (held_eq_coe fun _ ↦ holds_doubtVerb_iff)
-  | onlyFocus, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing isStrawsonDE_onlyFocus not_isStrawsonUE_onlyFocus
-        not_holds_onlyFocus)
-      (held_strawson_eq_bot not_holds_onlyFocus)
-  | adversative, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing isStrawsonDE_adversative not_isStrawsonUE_adversative
-        not_holds_adversative)
-      (held_strawson_eq_bot not_holds_adversative)
-  | superlative, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing isStrawsonDE_superlative not_isStrawsonUE_superlative
-        not_holds_superlative)
-      (held_strawson_eq_bot not_holds_superlative)
-  | conditionalAntecedent, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing isStrawsonDE_conditionalAntecedent
-        not_isStrawsonUE_conditionalAntecedent not_holds_conditionalAntecedent)
-      (held_strawson_eq_bot not_holds_conditionalAntecedent)
-  | sinceTemporal, _ => negativity_eq_of
-      (carried_of_eq_monotoneDecreasing isStrawsonDE_sinceTemporal not_isStrawsonUE_sinceTemporal
-        not_holds_sinceTemporal)
-      (held_strawson_eq_bot not_holds_sinceTemporal)
-  | modalPossibility, _ => negativity_eq_of
-      (carried_eq_bot fun _ h ↦ h.monotoneDecreasing.2 isStrawsonUE_modalPossibility)
-      (held_strawson_eq_bot not_holds_anti_modalPossibility)
-  | modalNecessity, _ | imperative, _ | generic, _ | freeRelative, _ => negativity_eq_of
-      (carried_eq_bot fun _ h ↦ h.monotoneDecreasing.2 isStrawsonUE_necessityFamily)
-      (held_strawson_eq_bot not_holds_anti_necessityFamily)
-  | positiveAssertion, _ => negativity_eq_of
-      (carried_eq_bot fun _ h ↦ h.monotoneDecreasing.2 fun _ ↦ monotone_id)
-      (held_strawson_eq_bot not_holds_anti_positiveAssertion)
+  | negation, _ => negativity_of_holds_iff rfl not_isStrawsonUE_negation
+      ⟨fun _ ↦ Negation.Strength.le_antimorphic _, fun _ ↦ holds_negation _⟩
+  | nobody, _ => negativity_of_holds_iff rfl not_isStrawsonUE_nobody holds_nobody_iff
+  | universalRestrictor, _ => negativity_of_holds_iff rfl not_isStrawsonUE_universalRestrictor
+      holds_universalRestrictor_iff
+  | noRestrictor, _ => negativity_of_holds_iff rfl not_isStrawsonUE_noRestrictor
+      holds_noRestrictor_iff
+  | withoutClause, _ => negativity_of_holds_iff rfl not_isStrawsonUE_withoutClause
+      holds_withoutClause_iff
+  | beforeClause, _ => negativity_of_holds_iff rfl not_isStrawsonUE_beforeClause
+      holds_beforeClause_iff
+  | clausalComparative, _ | tooTo, _ => negativity_of_holds_iff rfl not_isStrawsonUE_exceedsFamily
+      holds_exceedsFamily_iff
+  | denyVerb, _ => negativity_of_holds_iff rfl not_isStrawsonUE_denyVerb holds_denyVerb_iff
+  | superordinateNegation, _ => negativity_of_holds_iff rfl
+      not_isStrawsonUE_superordinateNegation holds_superordinateNegation_iff
+  | doubtVerb, _ => negativity_of_holds_iff rfl not_isStrawsonUE_doubtVerb holds_doubtVerb_iff
+  | few, _ => negativity_of_not_holds_exhaustified not_isStrawsonUE_few holds_few_iff
+      not_holds_exhaustified_few
+  | atMost, _ => negativity_of_not_holds_exhaustified not_isStrawsonUE_atMost holds_atMost_iff
+      not_holds_exhaustified_atMost
+  | onlyFocus, _ => negativity_of_not_holds rfl isStrawsonDE_onlyFocus not_isStrawsonUE_onlyFocus
+      not_holds_onlyFocus
+  | adversative, _ => negativity_of_not_holds rfl isStrawsonDE_adversative
+      not_isStrawsonUE_adversative not_holds_adversative
+  | superlative, _ => negativity_of_not_holds rfl isStrawsonDE_superlative
+      not_isStrawsonUE_superlative not_holds_superlative
+  | conditionalAntecedent, _ => negativity_of_not_holds rfl isStrawsonDE_conditionalAntecedent
+      not_isStrawsonUE_conditionalAntecedent not_holds_conditionalAntecedent
+  | sinceTemporal, _ => negativity_of_not_holds rfl isStrawsonDE_sinceTemporal
+      not_isStrawsonUE_sinceTemporal not_holds_sinceTemporal
+  | modalPossibility, _ => negativity_of_isStrawsonUE rfl isStrawsonUE_modalPossibility
+      not_holds_anti_modalPossibility
+  | modalNecessity, _ | imperative, _ | generic, _ | freeRelative, _ =>
+    negativity_of_isStrawsonUE rfl isStrawsonUE_necessityFamily not_holds_anti_necessityFamily
+  | positiveAssertion, _ => negativity_of_isStrawsonUE rfl (fun _ ↦ monotone_id)
+      not_holds_anti_positiveAssertion
 
 /-- A context licenses free choice exactly when its licenser does. -/
 theorem licensesFreeChoice_iff : ∀ (c : LicensingContext) (h : c.HasLicenser),
@@ -855,10 +845,15 @@ theorem admits_iff (h : c.HasLicenser) : c.Admits d ↔ (c.licenser h).Admits d 
     decide_eq_decide.2 (licensesFreeChoice_iff c h)
   simp [Admits, negativity_eq c h, Licenser.Admits, hf]
 
-/-- A context admits the negative polarity items of a strength exactly when its licenser carries
-the strength. -/
+/-- A context admits the weak negative polarity items exactly when its licenser is downward
+entailing and not upward entailing modulo presupposition. -/
+theorem admits_weak_iff (h : c.HasLicenser) : c.Admits .weak ↔ (c.licenser h).LicensesWeak :=
+  (admits_iff h).trans Licenser.admits_weak_iff
+
+/-- A context admits the negative polarity items of a strength exactly when its licenser licenses
+the weak items and holds the strength outright. -/
 theorem admits_npi_iff (h : c.HasLicenser) {s : Negation.Strength} :
-    c.Admits (.npi s) ↔ (c.licenser h).Carries s :=
+    c.Admits (.npi s) ↔ (c.licenser h).LicensesWeak ∧ (c.licenser h).Holds s :=
   (admits_iff h).trans Licenser.admits_npi_iff
 
 /-- A question admits no distribution. -/

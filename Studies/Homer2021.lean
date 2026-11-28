@@ -209,13 +209,13 @@ def notThatImpossibleNot := sentence .negative (some .notThatImpossible)
 /-! ### The items -/
 
 /-- The class of *quoi que ce soit*, licensed by downward entailment. -/
-abbrev quoiQueCeSoit : PolarityItem.Distribution := .npi .monotoneDecreasing
+abbrev quoiQueCeSoit : PolarityItem.Distribution := .weak
 
 /-- The class of *some*, blocked by downward entailment. -/
 abbrev someItem : PolarityItem.Distribution := .ppi .monotoneDecreasing
 
 /-- The class of *any*, licensed by downward entailment. -/
-abbrev anyItem : PolarityItem.Distribution := .npi .monotoneDecreasing
+abbrev anyItem : PolarityItem.Distribution := .weak
 
 /-- The class of *some* on which only anti-additivity blocks it, as in [szabolcsi-2004]. -/
 abbrev someoneItem : PolarityItem.Distribution := .ppi .antiAdditive
@@ -228,27 +228,27 @@ attribute [local simp] path sentence polarity above impossible necessity
   ProjectivitySignature.sign_mul
 
 theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit :=
-  notImpossible.not_licenses_npi fun t ht ↦ by
+  notImpossible.not_licenses_weak fun t ht ↦ by
     simp [notImpossible] at ht
     rcases ht with rfl | rfl | rfl | rfl | rfl <;> simp [notImpossible] <;> decide
 
 theorem licenses_impossibleNot : impossibleNot.Licenses quoiQueCeSoit :=
   ⟨[], by simp,
-    Licenser.admits_npi_iff.2 <|
-      Environment.carries_monotoneDecreasing_of_sign_eq_neg_one _ (by simp [impossibleNot]; decide)
+    Licenser.admits_weak_iff.2 <|
+      Environment.licensesWeak_of_sign_eq_neg_one _ (by simp [impossibleNot]; decide)
         (by simp [impossibleNot])⟩
 
 theorem licenses_notImpossibleNot : notImpossibleNot.Licenses quoiQueCeSoit :=
   ⟨[], by simp,
-    Licenser.admits_npi_iff.2 <|
-      Environment.carries_monotoneDecreasing_of_sign_eq_neg_one _
+    Licenser.admits_weak_iff.2 <|
+      Environment.licensesWeak_of_sign_eq_neg_one _
         (by simp [notImpossibleNot]; decide)
         (by simp [notImpossibleNot])⟩
 
 theorem licenses_ifImpossible : ifImpossible.Licenses quoiQueCeSoit :=
   ⟨[impossible, 1, 1], by simp [ifImpossible],
-    Licenser.admits_npi_iff.2 <|
-      Environment.carries_monotoneDecreasing_of_sign_eq_neg_one _ (by simp [ifImpossible]; decide)
+    Licenser.admits_weak_iff.2 <|
+      Environment.licensesWeak_of_sign_eq_neg_one _ (by simp [ifImpossible]; decide)
         (by simp [ifImpossible])⟩
 
 theorem not_licenses_clausemateNot : ¬clausemateNot.Licenses someItem :=
@@ -399,28 +399,29 @@ theorem not_holds_notAnd {t : List Layer}
   rcases ht with rfl | rfl <;> exact not_antitone_notConn_conj (by simpa [notAnd,
     Function.End.one_def] using ha)
 
-theorem carries_notOr {t : List Layer}
+theorem licensesWeak_notOr {t : List Layer}
     (ht : t ∈ notOr.layers.tails) :
-    (Licenser.ofOperator (notOr.environment t)).Carries .monotoneDecreasing := by
+    (Licenser.ofOperator (notOr.environment t)).LicensesWeak := by
   simp [notOr] at ht
   rcases ht with rfl | rfl <;>
-    refine Environment.carries_monotoneDecreasing_of_sign_eq_neg_one _
+    refine Environment.licensesWeak_of_sign_eq_neg_one _
       (by simp [notOr]; decide) ?_ <;>
     simp [notOr, notConn_disj_strong, wine_ne_univ]
 
 theorem not_licenses_notAnd : ¬notAnd.Licenses anyItem := by
   rintro ⟨_, ht, ha⟩
-  exact not_holds_notAnd ht (Licenser.carries_classical_iff.1 (Licenser.admits_npi_iff.1 ha)).1
+  exact not_holds_notAnd (s := .monotoneDecreasing) ht
+    (Licenser.holds_ofOperator_iff.2 ((Licenser.admits_weak_iff.1 ha).1 ⟨⟩))
 
 theorem licenses_notAnd : notAnd.Licenses someItem :=
   ⟨[], by simp, Licenser.admits_ppi_iff.2 (not_holds_notAnd (by simp))⟩
 
 theorem licenses_notOr : notOr.Licenses anyItem :=
-  ⟨[], by simp, Licenser.admits_npi_iff.2 (carries_notOr (by simp))⟩
+  ⟨[], by simp, Licenser.admits_weak_iff.2 (licensesWeak_notOr (by simp))⟩
 
 theorem not_licenses_notOr : ¬notOr.Licenses someItem :=
   notOr.not_licenses_ppi fun _ ht ↦
-    (Licenser.carries_classical_iff.1 (carries_notOr ht)).1
+    Licenser.holds_ofOperator_iff.2 ((licensesWeak_notOr ht).1 ⟨⟩)
 
 /-- *John didn't drink wine and …* is downward entailing with respect to the indefinite, but not
 once strengthened by its implicature that John drank one of them, so *any* is anti-licensed and
@@ -541,7 +542,7 @@ variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] {f : σ → P}
 
 theorem acceptable_any_iff :
     (Licenser.ofOperator f).Admits anyItem ↔ Antitone f ∧ ¬Monotone f :=
-  Licenser.admits_npi_iff.trans Licenser.carries_ofOperator_iff
+  Licenser.admits_weak_iff.trans Licenser.licensesWeak_ofOperator_iff
 
 -- (43): *some* is acceptable in a constituent exactly when the constituent is not downward
 -- entailing with respect to it

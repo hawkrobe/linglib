@@ -573,8 +573,8 @@ def haveBlueEyesEnvironment : PolarityItem.Licenser :=
 /-- The environment of (26) meets the substrate's condition on a weak item, downward and not upward
 entailment, which is the first clause of the Revised NPI Licensing Condition without the second,
 though it fails the revised condition. -/
-theorem carries_monotoneDecreasing_not_licensingCondition :
-    haveBlueEyesEnvironment.Carries .monotoneDecreasing ∧ ¬LicensingCondition sentence26 boys := by
+theorem licensesWeak_not_licensingCondition :
+    haveBlueEyesEnvironment.LicensesWeak ∧ ¬LicensingCondition sentence26 boys := by
   refine ⟨⟨fun _ _ _ h ↦ compl_subset_compl.2 (monotone_andSome h), fun h ↦ ?_⟩,
     not_licensingCondition_sentence26⟩
   have hm := h PUnit.unit (bot_le : (⊥ : Finset (Fin 4)) ≤ boys)

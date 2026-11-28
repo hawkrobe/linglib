@@ -36,8 +36,8 @@ admits ([ladd-1981]).
 
 open PolarityItem
 
-/-- The negativity of a clause of polarity `s`: a positive clause carries and holds no strength of
-negation, and a negative clause carries and holds every strength. -/
+/-- The negativity of a clause of polarity `s`: a positive clause has no negativity, and a negative
+clause is the context of clausal negation, which holds every strength. -/
 def Polarity.negativity : Polarity → PolarityItem.Negativity
   | .positive => ⊥
   | .negative => .ofStrength .antimorphic
@@ -67,10 +67,12 @@ def ofPolarity : Licenser := .ofOperator fun q : Set W ↦ s • q
 
 variable {W s}
 
-private theorem negativity_eq_mk {L : Licenser} {a b : WithBot Negation.Strength}
-    (hc : L.carried = a) (hh : L.held = b) : L.negativity = ⟨a, b⟩ := by
-  subst hc hh
-  rfl
+private theorem negativity_eq_mk {L : Licenser} {w : Bool} {a b : WithBot Negation.Strength}
+    (hw : L.LicensesWeak ↔ w = true) (hp : L.plain = a) (he : L.enriched = b) :
+    L.negativity = ⟨w, a, b⟩ := by
+  classical
+  subst hp he
+  cases w <;> simp_all [Licenser.negativity]
 
 /-- The negativity of the licenser of a polarity is the negativity of the polarity. -/
 theorem negativity_ofPolarity [Nonempty W] : (ofPolarity W s).negativity = s.negativity := by
@@ -78,17 +80,20 @@ theorem negativity_ofPolarity [Nonempty W] : (ofPolarity W s).negativity = s.neg
   cases s
   · have hH : ¬(ofPolarity W .positive).Holds .monotoneDecreasing := fun h ↦
       hne (Set.subset_empty_iff.1 (h ⟨⟩ (Set.empty_subset Set.univ)))
+    have hp := plain_eq_bot (L := ofPolarity W .positive) fun _ ↦
+      not_holds_of_not_holds_monotoneDecreasing hH
     exact negativity_eq_mk
-      (carried_eq_bot fun _ hr ↦ (carries_ofOperator_iff.1 hr).2 fun _ _ h ↦ h)
-      (held_eq_bot fun _ ↦ not_holds_of_not_holds_monotoneDecreasing hH)
+      (iff_of_false (fun hw ↦ (licensesWeak_ofOperator_iff.1 hw).2 fun _ _ h ↦ h)
+        Bool.false_ne_true) hp hp
   · have hH (r : Negation.Strength) : (ofPolarity W .negative).Holds r := fun _ ↦
       Negation.HasStrength.of_le (t := .antimorphic)
         ⟨fun _ _ ↦ Set.compl_union _ _, fun _ ↦ rfl⟩ le_top
+    have hp := plain_eq_coe (L := ofPolarity W .negative) (s₀ := .antimorphic) fun r ↦
+      ⟨fun _ ↦ r.le_antimorphic, fun _ ↦ hH r⟩
     exact negativity_eq_mk
-      (carried_eq_coe fun r ↦ ⟨fun _ ↦ r.le_antimorphic, fun _ ↦ carries_ofOperator_iff.2
-        ⟨hH r ⟨⟩, fun hm ↦ hne (Set.subset_empty_iff.1
-          (by simpa using hm (Set.empty_subset Set.univ)))⟩⟩)
-      (held_eq_coe fun r ↦ ⟨fun _ ↦ r.le_antimorphic, fun _ ↦ hH r⟩)
+      (iff_of_true (licensesWeak_ofOperator_iff.2 ⟨hH .monotoneDecreasing ⟨⟩, fun hm ↦
+        hne (Set.subset_empty_iff.1 (by simpa using hm (Set.empty_subset Set.univ)))⟩) rfl)
+      hp hp
 
 /-- The licenser of a polarity admits a distribution exactly when the polarity admits it. -/
 theorem admits_ofPolarity_iff [Nonempty W] {d : Distribution} :

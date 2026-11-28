@@ -89,7 +89,7 @@ theorem contexts_linked :
 items. -/
 theorem compatible_weak :
     ∀ e ∈ [nessuno, niente, neanche, mai, alcuno, affatto],
-      e.Compatible (.npi .monotoneDecreasing) := by
+      e.Compatible .weak := by
   decide +kernel
 
 end MaidenRobustelli2007

@@ -116,7 +116,7 @@ theorem outer_is_interrogative_only (d : Determiner) :
   cases d <;> decide
 
 /-- The class of the paper's negative polarity items, English *either* and German *brauchen*. -/
-abbrev npi : PolarityItem.Distribution := .npi .monotoneDecreasing
+abbrev npi : PolarityItem.Distribution := .weak
 
 /-- The class of the paper's positive polarity item, English *too*, which negation blocks. -/
 abbrev ppi : PolarityItem.Distribution := .ppi .antimorphic

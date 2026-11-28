@@ -38,9 +38,9 @@ are anti-additive modulo presupposition in the same way and do license them, whi
   `LicensingContext.superordinateNegation`.
 * An environment is a sentence as a function of the proposition in the NPI's clause, and its
   anti-additivity is the anti-additive strength of the truth set (`Trivalent.posExt`): standard
-  entailment, which Appendix 1 argues is the relevant notion. This is how `PolarityItem.Licenser.Holds` reads a
-  presupposing licenser, so each environment is a `Licenser` and licensing is the library's
-  `Licenser.Admits`.
+  entailment, which Appendix 1 argues is the relevant notion. This is how
+  `PolarityItem.Licenser.Holds` reads a presupposing licenser, so each environment is a `Licenser`
+  and licensing is the library's `Licenser.Admits`.
 * The schematic environments NOT(SOME(_)) and NOT(EVERY(_)) are the operators the library gives
   *nobody* and *doubt*, and `Environment.licenser` cites those. *Only DP*, adversatives,
   conditional antecedents and superlatives are the library's named contexts.
@@ -356,51 +356,53 @@ noncomputable def Environment.licenser : Environment → Licenser
   | .notWantThink => .strawson
       ⟨Stack, fun p ↦ Set p.W, fun p ↦ p.W, fun p ↦ notStack p.upper p.beliefs p.lower p.lower⟩
 
-theorem carries_noOneThinks : Environment.noOneThinks.licenser.Carries .antiAdditive :=
-  Licenser.carries_strawson_antiAdditive (fun p ↦ isAntiAdditive_posExt_noOneNR p.O p.B)
+theorem admits_noOneThinks : Environment.noOneThinks.licenser.Admits (.npi .antiAdditive) :=
+  Licenser.admits_npi_strawson (fun p ↦ isAntiAdditive_posExt_noOneNR p.O p.B)
     ⟨⟨Unit, Unit, .univ, fun _ ↦ .univ, ⟨(), trivial⟩⟩,
       not_isStrawsonUE (w := ()) (Set.empty_subset Set.univ)
         (by simp [noOneNR, box_eq_false_iff, Box]) (by simp [noOneNR, box, Box])⟩
 
-theorem carries_notThinkWant : Environment.notThinkWant.licenser.Carries .antiAdditive :=
-  Licenser.carries_strawson_antiAdditive
+theorem admits_notThinkWant : Environment.notThinkWant.licenser.Admits (.npi .antiAdditive) :=
+  Licenser.admits_npi_strawson
     (fun p ↦ isAntiAdditive_posExt_notStack_self p.upper p.lower p.beliefs)
     ⟨⟨Unit, .univ, .univ, .univ⟩, not_isStrawsonUE (w := ()) (Set.empty_subset Set.univ)
       (by simp [notStack, box, Box]) (by simp [notStack, box, Box])⟩
 
-theorem not_carries_notThinkStressed :
-    ¬ Environment.notThinkStressed.licenser.Carries .antiAdditive :=
-  Licenser.not_carries_strawson_antiAdditive ⟨⟨Bool, .univ⟩, by
+theorem not_admits_notThinkStressed :
+    ¬ Environment.notThinkStressed.licenser.Admits (.npi .antiAdditive) :=
+  Licenser.not_admits_npi_strawson ⟨⟨Bool, .univ⟩, by
     simpa only [posExt_notNRStressed] using not_isAntiAdditive_compl_core⟩
 
-theorem not_carries_notKnow : ¬ Environment.notKnow.licenser.Carries .antiAdditive :=
-  Licenser.not_carries_strawson_antiAdditive ⟨⟨Fin 3, .univ⟩, not_isAntiAdditive_posExt_notKnow⟩
+theorem not_admits_notKnow : ¬ Environment.notKnow.licenser.Admits (.npi .antiAdditive) :=
+  Licenser.not_admits_npi_strawson ⟨⟨Fin 3, .univ⟩, not_isAntiAdditive_posExt_notKnow⟩
 
-theorem not_carries_notWantThink : ¬ Environment.notWantThink.licenser.Carries .antiAdditive :=
-  Licenser.not_carries_strawson_antiAdditive
+theorem not_admits_notWantThink : ¬ Environment.notWantThink.licenser.Admits (.npi .antiAdditive) :=
+  Licenser.not_admits_npi_strawson
     ⟨⟨Fin 8, desC, belA, belC⟩, not_isAntiAdditive_posExt_notStack⟩
 
-theorem carries_named_iff (c : LicensingContext) :
-    (Environment.named c).licenser.Carries .antiAdditive ↔ c.Admits (.npi .antiAdditive) := by
+theorem admits_named_iff (c : LicensingContext) :
+    (Environment.named c).licenser.Admits (.npi .antiAdditive) ↔ c.Admits (.npi .antiAdditive) := by
   by_cases h : c.HasLicenser
-  · rw [Environment.licenser, dif_pos h, LicensingContext.admits_npi_iff h]
+  · rw [Environment.licenser, dif_pos h]
+    exact (LicensingContext.admits_iff h).symm
   · rw [Environment.licenser, dif_neg h]
-    exact iff_of_false (fun hc ↦ hc.monotoneDecreasing.2 fun _ ↦ monotone_id)
+    exact iff_of_false
+      (fun hc ↦ (Licenser.admits_npi_iff.1 hc).1.2 fun _ ↦ monotone_id)
       (LicensingContext.not_admits_of_not_hasLicenser h)
 
-instance (e : Environment) : Decidable (e.licenser.Carries .antiAdditive) :=
+instance (e : Environment) : Decidable (e.licenser.Admits (.npi .antiAdditive)) :=
   match e with
-  | .named c => decidable_of_iff _ (carries_named_iff c).symm
-  | .positive => isFalse fun h ↦ h.monotoneDecreasing.2 fun _ ↦ monotone_id
+  | .named c => decidable_of_iff _ (admits_named_iff c).symm
+  | .positive => isFalse fun h ↦ (Licenser.admits_npi_iff.1 h).1.2 fun _ ↦ monotone_id
   | .notSome => decidable_of_iff (LicensingContext.nobody.Admits (.npi .antiAdditive))
-      (LicensingContext.admits_npi_iff (by decide))
+      (LicensingContext.admits_iff (by decide))
   | .notEvery => decidable_of_iff (LicensingContext.doubtVerb.Admits (.npi .antiAdditive))
-      (LicensingContext.admits_npi_iff (by decide))
-  | .notThinkStressed => isFalse not_carries_notThinkStressed
-  | .notKnow => isFalse not_carries_notKnow
-  | .noOneThinks => isTrue carries_noOneThinks
-  | .notThinkWant => isTrue carries_notThinkWant
-  | .notWantThink => isFalse not_carries_notWantThink
+      (LicensingContext.admits_iff (by decide))
+  | .notThinkStressed => isFalse not_admits_notThinkStressed
+  | .notKnow => isFalse not_admits_notKnow
+  | .noOneThinks => isTrue admits_noOneThinks
+  | .notThinkWant => isTrue admits_notThinkWant
+  | .notWantThink => isFalse not_admits_notWantThink
 
 /-! ### The paper's judgments -/
 
@@ -450,9 +452,9 @@ theorem links_attested :
       w ∈ Datum.wordsOf p.1.primaryText := by
   decide +kernel
 
-private theorem links_carries :
+private theorem links_admits :
     ∀ p ∈ links, p.2.environment ≠ .named .superlative → p.1 ≠ ex_74 →
-      (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Carries .antiAdditive) := by
+      (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Admits (.npi .antiAdditive)) := by
   decide +kernel
 
 /-- The licenser of each example's environment admits the class of strict NPIs, which require
@@ -461,16 +463,16 @@ superlatives of (132) and the finite clause boundary of (74) aside. -/
 theorem judgments_predicted :
     ∀ p ∈ links, p.2.environment ≠ .named .superlative → p.1 ≠ ex_74 →
       (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Admits (.npi .antiAdditive)) :=
-  fun p hp hs h74 ↦ (links_carries p hp hs h74).trans Licenser.admits_npi_iff.symm
+  links_admits
 
 /-- Strict NPIs are acceptable in superlative relative clauses, which are Strawson downward
 entailing and not anti-additive, the exception the paper leaves open (132). -/
 theorem superlative_exception :
     ∀ p ∈ links, p.2.environment = .named .superlative →
       p.1.judgment = .acceptable ∧ LicensingContext.superlative.licenser.IsStrawsonDE ∧
-        ¬ p.2.environment.licenser.Carries .antiAdditive := by
+        ¬ p.2.environment.licenser.Admits (.npi .antiAdditive) := by
   have h : ∀ p ∈ links, p.2.environment = .named .superlative →
-      p.1.judgment = .acceptable ∧ ¬ p.2.environment.licenser.Carries .antiAdditive := by
+      p.1.judgment = .acceptable ∧ ¬ p.2.environment.licenser.Admits (.npi .antiAdditive) := by
     decide +kernel
   exact fun p hp he ↦ ⟨(h p hp he).1, LicensingContext.isStrawsonDE_superlative, (h p hp he).2⟩
 
@@ -500,7 +502,7 @@ theorem strawsonAntiAdditive_rows :
 
 -- (74), (73)
 theorem finite_boundary :
-    ex_74.judgment = .questionable ∧ Environment.notSome.licenser.Carries .antiAdditive := by
+    ex_74.judgment = .questionable ∧ Environment.notSome.licenser.Admits (.npi .antiAdditive) := by
   decide +kernel
 
 end Gajewski2007

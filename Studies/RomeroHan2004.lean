@@ -291,7 +291,7 @@ def _root_.RomeroHan2004.Examples.Lexeme.cls : Examples.Lexeme → PolarityItem.
   | .too => .ppi .antimorphic
   | .either => .npi .antiAdditive
   | .already => .ppi .antiAdditive
-  | .yet => .npi .monotoneDecreasing
+  | .yet => .weak
 
 /-- The polarity items of a row's question, by the classes of the lexemes its spans name. -/
 def items (e : Datum) : List PolarityItem.Distribution :=

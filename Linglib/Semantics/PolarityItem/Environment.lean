@@ -26,8 +26,8 @@ environments into that lattice.
 
 Along the chain of domains from the item to the sentence, each environment is the environment
 below it under a layer, and its sign is the product of the signs below it. An environment of
-negative sign carries the monotone decreasing strength, and an environment of positive sign carries
-no strength. A domain can therefore admit an item where the next domain does not and the one
+negative sign that is not constant licenses the weak items, and an environment of positive sign
+does not. A domain can therefore admit an item where the next domain does not and the one
 after that does again.
 
 ## Main definitions
@@ -42,10 +42,10 @@ after that does again.
 
 * `PolarityItem.Path.environment_cons`: the environment of each domain is the environment of the
   domain below it under a layer.
-* `PolarityItem.Environment.carries_monotoneDecreasing_of_sign_eq_neg_one`: a non-constant
-  environment of negative sign carries the monotone decreasing strength.
-* `PolarityItem.Environment.not_carries_of_sign_eq_one`: an environment of positive sign carries
-  no strength.
+* `PolarityItem.Environment.licensesWeak_of_sign_eq_neg_one`: a non-constant environment of
+  negative sign licenses the weak items.
+* `PolarityItem.Environment.not_licensesWeak_of_sign_eq_one`: an environment of positive sign
+  does not license the weak items.
 
 ## Implementation notes
 
@@ -216,36 +216,34 @@ end Comp
 
 /-! ### Carrying a strength of negation -/
 
-section Carries
+section LicensesWeak
 
 variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P]
   (e : Environment σ P) {s : Negation.Strength}
 
-/-- An environment of positive sign carries no strength of negation. -/
-theorem not_carries_of_sign_eq_one (h : e.signature.sign = 1) :
-    ¬(Licenser.ofOperator e).Carries s := fun hc ↦
-  (Licenser.carries_ofOperator_iff.1 hc).2 (e.monotone_of_sign_eq_one h)
+/-- An environment of positive sign does not license the weak items. -/
+theorem not_licensesWeak_of_sign_eq_one (h : e.signature.sign = 1) :
+    ¬(Licenser.ofOperator e).LicensesWeak := fun hc ↦
+  (Licenser.licensesWeak_ofOperator_iff.1 hc).2 (e.monotone_of_sign_eq_one h)
 
-/-- A non-constant environment carries every strength that its signature realizes. -/
-theorem carries_of_le_negationStrength
-    (hs : (s : WithBot Negation.Strength) ≤ e.signature.negationStrength) (hne : e ⊥ ≠ e ⊤) :
-    (Licenser.ofOperator e).Carries s := by
-  have hf := e.holdsFor.of_le (ProjectivitySignature.coe_le_negationStrength_iff.1 hs)
-  refine Licenser.carries_ofOperator_iff.2
-    ⟨.of_toProjectivitySignature hf, fun hm ↦ hne (le_antisymm (hm bot_le) ?_)⟩
-  exact ProjectivitySignature.holdsFor_anti_iff.1
-    (hf.of_le (Negation.Strength.toProjectivitySignature_antitone bot_le))
-    bot_le
+/-- An environment holds every strength that its signature realizes. -/
+theorem holds_of_le_negationStrength
+    (hs : (s : WithBot Negation.Strength) ≤ e.signature.negationStrength) :
+    (Licenser.ofOperator e).Holds s :=
+  Licenser.holds_ofOperator_iff.2 <| .of_toProjectivitySignature <|
+    e.holdsFor.of_le (ProjectivitySignature.coe_le_negationStrength_iff.1 hs)
 
-/-- A non-constant environment of negative sign carries the monotone decreasing strength. -/
-theorem carries_monotoneDecreasing_of_sign_eq_neg_one (h : e.signature.sign = -1)
-    (hne : e ⊥ ≠ e ⊤) :
-    (Licenser.ofOperator e).Carries .monotoneDecreasing := by
+/-- A non-constant environment of negative sign licenses the weak items. -/
+theorem licensesWeak_of_sign_eq_neg_one (h : e.signature.sign = -1) (hne : e ⊥ ≠ e ⊤) :
+    (Licenser.ofOperator e).LicensesWeak := by
   obtain ⟨s', hs'⟩ :=
     WithBot.ne_bot_iff_exists.1 ((ProjectivitySignature.negationStrength_ne_bot_iff _).2 h)
-  exact e.carries_of_le_negationStrength (hs' ▸ WithBot.coe_le_coe.2 bot_le) hne
+  have ha : Antitone e := Licenser.holds_ofOperator_iff.1
+    ((e.holds_of_le_negationStrength (s := s') hs'.le).of_le bot_le)
+  exact Licenser.licensesWeak_ofOperator_iff.2
+    ⟨ha, fun hm ↦ hne (le_antisymm (hm bot_le) (ha bot_le))⟩
 
-end Carries
+end LicensesWeak
 
 end Environment
 
@@ -338,12 +336,18 @@ variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] (p : Path σ P)
 def Licenses (d : Distribution) : Prop :=
   ∃ t ∈ p.layers.tails, (Licenser.ofOperator (p.environment t)).Admits d
 
-/-- A negative polarity item is not licensed on a path along which every domain has positive
+/-- A weak negative polarity item is not licensed on a path along which every domain has positive
 sign. -/
+theorem not_licenses_weak
+    (h : ∀ t ∈ p.layers.tails, (p.environment t).signature.sign = 1) :
+    ¬p.Licenses .weak := fun ⟨t, ht, ha⟩ ↦
+  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Licenser.admits_weak_iff.1 ha)
+
+/-- A negative polarity item of any strength is not licensed on such a path. -/
 theorem not_licenses_npi
     (h : ∀ t ∈ p.layers.tails, (p.environment t).signature.sign = 1) :
     ¬p.Licenses (.npi s) := fun ⟨t, ht, ha⟩ ↦
-  (p.environment t).not_carries_of_sign_eq_one (h t ht) (Licenser.admits_npi_iff.1 ha)
+  (p.environment t).not_licensesWeak_of_sign_eq_one (h t ht) (Licenser.admits_npi_iff.1 ha).1
 
 /-- A positive polarity item is not licensed on a path along which every domain holds the strength
 that blocks it. -/
