@@ -31,17 +31,16 @@ acceptable or marked as licensed in a smaller constituent. Below *impossible*, *
 something* is licensed, *something* being marked as licensed in its own clause first, and
 *someone … anything* is not. Below *not sure*, which is downward entailing without being
 anti-additive, *someone … anything* is anti-licensed, where a *some* blocked only by
-anti-additivity would be licensed. *Some* and *any* are never acceptable in the same constituent,
-and where the environment is not constant exactly one of them is.
+anti-additivity would be licensed. *Any* is acceptable in a constituent exactly where *some* is not.
 
 ## Implementation notes
 
-* Licensing of a single item is the existence of a domain that admits it, a biconditional where
-  the condition is stated in the source as a necessary one.
-* A negative polarity item is acceptable in an environment that is downward entailing and not
-  upward entailing, so a constant environment admits neither *any* nor *some*.
-* An item enters through its class, the strength of negation that licenses or blocks it. The
-  entries of the language files do not classify items, and the rows are not linked to them.
+* Licensing of a single item is the existence of a domain in which it is acceptable, a
+  biconditional where the condition is stated in the source as a necessary one.
+* An item enters through the monotonicity it requires of a domain, as the source states its
+  acceptability. A constant environment is downward entailing, so *any* is acceptable in it and
+  *some* is not; none of the domains of the paper's sentences is constant.
+* The entries of the language files do not classify items, and the rows are not linked to them.
 * A world records a fact independent of the polarity item and which of two things the subject did.
   The environment of a domain is a function of the meaning of the indefinite, a quantifier over
   things, evaluated at the things the subject did: the abstraction over the position of the item.
@@ -210,17 +209,37 @@ def notThatImpossibleNot := sentence .negative (some .notThatImpossible)
 
 /-! ### The items -/
 
-/-- The class of *quoi que ce soit*, licensed by downward entailment. -/
-abbrev quoiQueCeSoit : PolarityItem.Distribution := .weak
+/-- The monotonicity that a polarity item requires of a domain with respect to its position. -/
+inductive Requirement where
+  /-- Downward entailing, the requirement of *any* and *quoi que ce soit*, (30). -/
+  | de
+  /-- Not downward entailing, the requirement of *some*, (43). -/
+  | nonDE
+  /-- Not anti-additive, the requirement of *some* if only anti-additivity blocks it, as in
+  [szabolcsi-2004]. -/
+  | nonAA
+  deriving DecidableEq
 
-/-- The class of *some*, blocked by downward entailment. -/
-abbrev someItem : PolarityItem.Distribution := .ppi .monotoneDecreasing
+/-- (14): an item is acceptable in a constituent when the constituent has the monotonicity the
+item requires with respect to its position, `f` being the meaning of the constituent as a
+function of the meaning of the item. -/
+def Requirement.Acceptable {σ P : Type*} [BooleanAlgebra σ] [BooleanAlgebra P] :
+    Requirement → (σ → P) → Prop
+  | .de, f => Antitone f
+  | .nonDE, f => ¬Antitone f
+  | .nonAA, f => ¬Negation.HasStrength f .antiAdditive
 
-/-- The class of *any*, licensed by downward entailment. -/
-abbrev anyItem : PolarityItem.Distribution := .weak
+/-- The requirement of *quoi que ce soit*. -/
+abbrev quoiQueCeSoit : Requirement := .de
 
-/-- The class of *some* on which only anti-additivity blocks it, as in [szabolcsi-2004]. -/
-abbrev someoneItem : PolarityItem.Distribution := .ppi .antiAdditive
+/-- The requirement of *some*. -/
+abbrev someItem : Requirement := .nonDE
+
+/-- The requirement of *any*. -/
+abbrev anyItem : Requirement := .de
+
+/-- The requirement of *some* on which only anti-additivity blocks it. -/
+abbrev someoneItem : Requirement := .nonAA
 
 /-! ### Flip-flop -/
 
@@ -229,78 +248,66 @@ section FlipFlop
 attribute [local simp] path sentence polarity above impossible necessity
   ProjectivitySignature.sign_mul
 
-theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit :=
-  notImpossible.not_licenses_weak fun t ht ↦ by
-    simp [notImpossible] at ht
-    rcases ht with rfl | rfl | rfl | rfl | rfl <;> simp [notImpossible] <;> decide
+theorem not_licenses_notImpossible : ¬notImpossible.Licenses quoiQueCeSoit.Acceptable := by
+  rintro ⟨t, ht, ha⟩
+  simp [notImpossible] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;>
+    exact Environment.not_antitone_of_sign_eq_one _ (by simp [notImpossible]; decide)
+      (by simp [notImpossible]; exact Set.empty_ne_univ) ha
 
-theorem licenses_impossibleNot : impossibleNot.Licenses quoiQueCeSoit :=
+theorem licenses_impossibleNot : impossibleNot.Licenses quoiQueCeSoit.Acceptable :=
   ⟨[], by simp,
-    Operator.admits_weak_iff.2 <|
-      Environment.licensesWeak_of_sign_eq_neg_one _ (by simp [impossibleNot]; decide)
-        (by simp [impossibleNot])⟩
+    Environment.antitone_of_sign_eq_neg_one _ (by simp [impossibleNot]; decide)⟩
 
-theorem licenses_notImpossibleNot : notImpossibleNot.Licenses quoiQueCeSoit :=
+theorem licenses_notImpossibleNot : notImpossibleNot.Licenses quoiQueCeSoit.Acceptable :=
   ⟨[], by simp,
-    Operator.admits_weak_iff.2 <|
-      Environment.licensesWeak_of_sign_eq_neg_one _
-        (by simp [notImpossibleNot]; decide)
-        (by simp [notImpossibleNot])⟩
+    Environment.antitone_of_sign_eq_neg_one _ (by simp [notImpossibleNot]; decide)⟩
 
-theorem licenses_ifImpossible : ifImpossible.Licenses quoiQueCeSoit :=
+theorem licenses_ifImpossible : ifImpossible.Licenses quoiQueCeSoit.Acceptable :=
   ⟨[impossible, 1, 1], by simp [ifImpossible],
-    Operator.admits_weak_iff.2 <|
-      Environment.licensesWeak_of_sign_eq_neg_one _ (by simp [ifImpossible]; decide)
-        (by simp [ifImpossible])⟩
+    Environment.antitone_of_sign_eq_neg_one _ (by simp [ifImpossible]; decide)⟩
 
-theorem not_licenses_clausemateNot : ¬clausemateNot.Licenses someItem :=
-  clausemateNot.not_licenses_ppi fun t ht ↦ by
-    simp [clausemateNot] at ht
-    rcases ht with rfl | rfl <;>
-      exact Environment.holds_monotoneDecreasing_of_sign_eq_neg_one _
-        (by simp [clausemateNot]; decide)
+theorem not_licenses_clausemateNot : ¬clausemateNot.Licenses someItem.Acceptable := by
+  rintro ⟨t, ht, ha⟩
+  simp [clausemateNot] at ht
+  rcases ht with rfl | rfl <;>
+    exact ha (Environment.antitone_of_sign_eq_neg_one _ (by simp [clausemateNot]; decide))
 
-theorem licenses_notClaim : notClaim.Licenses someItem :=
+theorem licenses_notClaim : notClaim.Licenses someItem.Acceptable :=
   ⟨[], by simp,
-    Operator.admits_ppi_iff.2 <|
-      Environment.not_holds_of_sign_eq_one _ (by simp [notClaim]; decide)
+    Environment.not_antitone_of_sign_eq_one _ (by simp [notClaim]; decide)
         (by simp [notClaim]; exact Set.empty_ne_univ)⟩
 
-theorem licenses_impossibleBare : impossibleBare.Licenses someItem :=
+theorem licenses_impossibleBare : impossibleBare.Licenses someItem.Acceptable :=
   ⟨[], by simp,
-    Operator.admits_ppi_iff.2 <|
-      Environment.not_holds_of_sign_eq_one _ (by simp [impossibleBare]; decide)
+    Environment.not_antitone_of_sign_eq_one _ (by simp [impossibleBare]; decide)
         (by simp [impossibleBare]; exact Set.empty_ne_univ)⟩
 
-theorem licenses_notSureNot : notSureNot.Licenses someItem :=
+theorem licenses_notSureNot : notSureNot.Licenses someItem.Acceptable :=
   ⟨[Environment.compl * necessity, 1, 1], by simp [notSureNot],
-    Operator.admits_ppi_iff.2 <|
-      Environment.not_holds_of_sign_eq_one _ (by simp [notSureNot]; decide)
+    Environment.not_antitone_of_sign_eq_one _ (by simp [notSureNot]; decide)
         (by simp [notSureNot]; exact Set.empty_ne_univ)⟩
 
-theorem licenses_impossibleNot_some : impossibleNot.Licenses someItem :=
+theorem licenses_impossibleNot_some : impossibleNot.Licenses someItem.Acceptable :=
   ⟨[impossible, 1, 1], by simp [impossibleNot],
-    Operator.admits_ppi_iff.2 <|
-      Environment.not_holds_of_sign_eq_one _ (by simp [impossibleNot]; decide)
+    Environment.not_antitone_of_sign_eq_one _ (by simp [impossibleNot]; decide)
         (by simp [impossibleNot]; exact Set.empty_ne_univ)⟩
 
-theorem not_licenses_notImpossibleNot_some : ¬notImpossibleNot.Licenses someItem :=
-  notImpossibleNot.not_licenses_ppi fun t ht ↦ by
-    simp [notImpossibleNot] at ht
-    rcases ht with rfl | rfl | rfl | rfl | rfl <;>
-      exact Environment.holds_monotoneDecreasing_of_sign_eq_neg_one _
-        (by simp [notImpossibleNot]; decide)
+theorem not_licenses_notImpossibleNot_some :
+    ¬notImpossibleNot.Licenses someItem.Acceptable := by
+  rintro ⟨t, ht, ha⟩
+  simp [notImpossibleNot] at ht
+  rcases ht with rfl | rfl | rfl | rfl | rfl <;>
+    exact ha (Environment.antitone_of_sign_eq_neg_one _ (by simp [notImpossibleNot]; decide))
 
-theorem licenses_ifNot : ifNot.Licenses someItem :=
+theorem licenses_ifNot : ifNot.Licenses someItem.Acceptable :=
   ⟨[conditional consequent, 1], by simp [ifNot],
-    Operator.admits_ppi_iff.2 <|
-      Environment.not_holds_of_sign_eq_one _ (by simp [ifNot, conditional]; decide)
+    Environment.not_antitone_of_sign_eq_one _ (by simp [ifNot, conditional]; decide)
         (by simp [ifNot, conditional, consequent, Set.eq_univ_iff_forall])⟩
 
-theorem licenses_notThatImpossibleNot : notThatImpossibleNot.Licenses someItem :=
+theorem licenses_notThatImpossibleNot : notThatImpossibleNot.Licenses someItem.Acceptable :=
   ⟨[impossible, 1, 1], by simp [notThatImpossibleNot],
-    Operator.admits_ppi_iff.2 <|
-      Environment.not_holds_of_sign_eq_one _ (by simp [notThatImpossibleNot]; decide)
+    Environment.not_antitone_of_sign_eq_one _ (by simp [notThatImpossibleNot]; decide)
         (by simp [notThatImpossibleNot]; exact Set.empty_ne_univ)⟩
 
 theorem antitone_notThatImpossibleNot :
@@ -314,9 +321,10 @@ expressions, and licensed again when its own clause is negated; *some* is anti-l
 clausemate negation, rescued by a superordinate *impossible*, and anti-licensed again under a
 superordinate *not impossible*. -/
 theorem flipFlop :
-    (¬notImpossible.Licenses quoiQueCeSoit ∧ notImpossibleNot.Licenses quoiQueCeSoit) ∧
-      ¬clausemateNot.Licenses someItem ∧ impossibleNot.Licenses someItem ∧
-        ¬notImpossibleNot.Licenses someItem :=
+    (¬notImpossible.Licenses quoiQueCeSoit.Acceptable ∧
+        notImpossibleNot.Licenses quoiQueCeSoit.Acceptable) ∧
+      ¬clausemateNot.Licenses someItem.Acceptable ∧ impossibleNot.Licenses someItem.Acceptable ∧
+        ¬notImpossibleNot.Licenses someItem.Acceptable :=
   ⟨⟨not_licenses_notImpossible, licenses_notImpossibleNot⟩, not_licenses_clausemateNot,
     licenses_impossibleNot_some, not_licenses_notImpossibleNot_some⟩
 
@@ -324,7 +332,7 @@ theorem flipFlop :
 -- sentence is downward entailing with respect to it, since a smaller domain is not
 theorem localist_ppi :
     Antitone (notThatImpossibleNot.environment notThatImpossibleNot.layers) ∧
-      notThatImpossibleNot.Licenses someItem :=
+      notThatImpossibleNot.Licenses someItem.Acceptable :=
   ⟨antitone_notThatImpossibleNot, licenses_notThatImpossibleNot⟩
 
 /-! ### Disruption by scalar implicatures -/
@@ -393,37 +401,29 @@ noncomputable def notOr : Path (Quantifier (Fin 2)) (Set World) :=
     ProjectivitySignature.holdsFor_anti_iff.2 antitone_notConn_disj⟩,
     [1]⟩
 
-theorem not_holds_notAnd {t : List Layer}
-    (ht : t ∈ notAnd.layers.tails) {s : Negation.Strength} :
-    ¬(Operator.ofFun (notAnd.environment t)).Holds s := fun hh ↦ by
-  have ha : Antitone _ := Negation.HasStrength.of_le (s := .monotoneDecreasing) (hh ⟨⟩) bot_le
+theorem not_antitone_notAnd {t : List Layer} (ht : t ∈ notAnd.layers.tails) :
+    ¬Antitone (notAnd.environment t) := fun ha ↦ by
   simp [notAnd] at ht
   rcases ht with rfl | rfl <;> exact not_antitone_notConn_conj (by simpa [notAnd,
     Function.End.one_def] using ha)
 
-theorem licensesWeak_notOr {t : List Layer}
-    (ht : t ∈ notOr.layers.tails) :
-    (Operator.ofFun (notOr.environment t)).LicensesWeak := by
+theorem antitone_notOr {t : List Layer} (ht : t ∈ notOr.layers.tails) :
+    Antitone (notOr.environment t) := by
   simp [notOr] at ht
   rcases ht with rfl | rfl <;>
-    refine Environment.licensesWeak_of_sign_eq_neg_one _
-      (by simp [notOr]; decide) ?_ <;>
-    simp [notOr, notConn_disj_strong, wine_ne_univ]
+    exact Environment.antitone_of_sign_eq_neg_one _ (by simp [notOr]; decide)
 
-theorem not_licenses_notAnd : ¬notAnd.Licenses anyItem := by
-  rintro ⟨_, ht, ha⟩
-  exact not_holds_notAnd (s := .monotoneDecreasing) ht
-    (Operator.holds_ofFun_iff.2 ((Operator.admits_weak_iff.1 ha).1 ⟨⟩))
+theorem not_licenses_notAnd : ¬notAnd.Licenses anyItem.Acceptable :=
+  fun ⟨_, ht, ha⟩ ↦ not_antitone_notAnd ht ha
 
-theorem licenses_notAnd : notAnd.Licenses someItem :=
-  ⟨[], by simp, Operator.admits_ppi_iff.2 (not_holds_notAnd (by simp))⟩
+theorem licenses_notAnd : notAnd.Licenses someItem.Acceptable :=
+  ⟨[], by simp, not_antitone_notAnd (by simp)⟩
 
-theorem licenses_notOr : notOr.Licenses anyItem :=
-  ⟨[], by simp, Operator.admits_weak_iff.2 (licensesWeak_notOr (by simp))⟩
+theorem licenses_notOr : notOr.Licenses anyItem.Acceptable :=
+  ⟨[], by simp, antitone_notOr (by simp)⟩
 
-theorem not_licenses_notOr : ¬notOr.Licenses someItem :=
-  notOr.not_licenses_ppi fun _ ht ↦
-    Operator.holds_ofFun_iff.2 ((licensesWeak_notOr ht).1 ⟨⟩)
+theorem not_licenses_notOr : ¬notOr.Licenses someItem.Acceptable :=
+  fun ⟨_, ht, ha⟩ ↦ ha (antitone_notOr ht)
 
 /-- *John didn't drink wine and …* is downward entailing with respect to the indefinite, but not
 once strengthened by its implicature that John drank one of them, so *any* is anti-licensed and
@@ -431,9 +431,9 @@ once strengthened by its implicature that John drank one of them, so *any* is an
 reverse holds. -/
 theorem disruption :
     (Antitone (fun Q ↦ (notConn conj Q).ordinary) ∧
-      ¬notAnd.Licenses anyItem ∧ notAnd.Licenses someItem) ∧
+      ¬notAnd.Licenses anyItem.Acceptable ∧ notAnd.Licenses someItem.Acceptable) ∧
     ((∀ Q, (notConn disj Q).strong = (notConn disj Q).ordinary) ∧
-      notOr.Licenses anyItem ∧ ¬notOr.Licenses someItem) :=
+      notOr.Licenses anyItem.Acceptable ∧ ¬notOr.Licenses someItem.Acceptable) :=
   ⟨⟨antitone_notConn_conj_ordinary, not_licenses_notAnd, licenses_notAnd⟩,
     notConn_disj_strong_eq_ordinary, licenses_notOr, not_licenses_notOr⟩
 
@@ -468,7 +468,7 @@ occurrences of *some* and *any* are: the item at each index, the constituents in
 acceptability is evaluated, numbered from the bottom, the lowest of them containing each item, and
 the meaning of each constituent as a function of the meanings of the items. -/
 structure LF (ι : Type) [DecidableEq ι] where
-  item : ι → PolarityItem.Distribution
+  item : ι → Requirement
   height : ℕ
   position : ι → ℕ
   meaning : ℕ → (ι → Quantifier (Fin 2)) → Clause
@@ -483,7 +483,7 @@ def env (i : ι) (j : ℕ) (Q : Quantifier (Fin 2)) : Clause :=
   L.meaning j (Function.update (fun _ ↦ someOne) i Q)
 
 /-- The item `i` is acceptable in the constituent `j`. -/
-def Acceptable (i : ι) (j : ℕ) : Prop := (Operator.ofFun (L.env i j)).Admits (L.item i)
+def Acceptable (i : ι) (j : ℕ) : Prop := (L.item i).Acceptable (L.env i j)
 
 mutual
 
@@ -542,40 +542,15 @@ section Acceptability
 
 variable {σ P : Type} [BooleanAlgebra σ] [BooleanAlgebra P] {f : σ → P}
 
-theorem acceptable_any_iff :
-    (Operator.ofFun f).Admits anyItem ↔ Antitone f ∧ ¬Monotone f :=
-  Operator.admits_weak_iff.trans Operator.licensesWeak_ofFun_iff
-
--- (43): *some* is acceptable in a constituent exactly when the constituent is not downward
--- entailing with respect to it
-theorem acceptable_someItem_iff : (Operator.ofFun f).Admits someItem ↔ ¬Antitone f :=
-  Operator.admits_ppi_iff.trans <| not_congr ⟨fun h ↦ h ⟨⟩, fun h _ ↦ h⟩
-
 theorem not_antitone_of_monotone (h : Monotone f) (hne : f ⊥ ≠ f ⊤) : ¬Antitone f :=
   fun ha ↦ hne (le_antisymm (h bot_le) (ha bot_le))
 
-theorem not_monotone_of_antitone (h : Antitone f) (hne : f ⊥ ≠ f ⊤) : ¬Monotone f := fun hm ↦
-  hne (le_antisymm (hm bot_le) (h bot_le))
+theorem not_acceptable_someItem (h : Antitone f) : ¬someItem.Acceptable f :=
+  fun ha ↦ ha h
 
-theorem not_acceptable_any_of_monotone (h : Monotone f) :
-    ¬(Operator.ofFun f).Admits anyItem :=
-  fun ha ↦ (acceptable_any_iff.1 ha).2 h
-
-theorem not_acceptable_someItem (h : Antitone f) : ¬(Operator.ofFun f).Admits someItem :=
-  fun ha ↦ acceptable_someItem_iff.1 ha h
-
-theorem acceptable_someItem_of_monotone (h : Monotone f) (hne : f ⊥ ≠ f ⊤) :
-    (Operator.ofFun f).Admits someItem :=
-  acceptable_someItem_iff.2 (not_antitone_of_monotone h hne)
-
-/-- *Some* and *any* are never acceptable in the same constituent, and where the environment is
-not constant, *any* is acceptable exactly where *some* is not. -/
-theorem complementary :
-    ¬((Operator.ofFun f).Admits anyItem ∧ (Operator.ofFun f).Admits someItem) ∧
-      (f ⊥ ≠ f ⊤ →
-        ((Operator.ofFun f).Admits anyItem ↔ ¬(Operator.ofFun f).Admits someItem)) := by
-  simp only [acceptable_any_iff, acceptable_someItem_iff, not_not]
-  exact ⟨fun h ↦ h.2 h.1.1, fun hne ↦ ⟨And.left, fun h ↦ ⟨h, not_monotone_of_antitone h hne⟩⟩⟩
+/-- *Any* is acceptable in a constituent exactly where *some* is not, (30) and (43). -/
+theorem complementary : anyItem.Acceptable f ↔ ¬someItem.Acceptable f :=
+  not_not.symm
 
 end Acceptability
 
@@ -607,7 +582,7 @@ theorem not_modalBase₂_subset_empty : ¬modalBase₂ ⊆ ∅ := fun h ↦
 
 /-- *It is impossible that `subj` stole `obj`*, the subject above its clause: the polarity phrase,
 TP and CP of the embedded clause, and the polarity phrase and TP of the matrix. -/
-def impossibleSubjObj (obj subj : PolarityItem.Distribution) : LF (Fin 2) where
+def impossibleSubjObj (obj subj : Requirement) : LF (Fin 2) where
   item := ![obj, subj]
   height := 5
   position := ![0, 1]
@@ -646,7 +621,7 @@ def impossibleSomeoneNotAnything : LF (Fin 2) where
     | _, Q => impossible₂ (subject (Q 1) fun x ↦ (did₂ x (Q 0))ᶜ)
 
 /-- *I'm not sure that `subj` understood `obj`*, both items in the embedded polarity phrase. -/
-def notSureSubjObj (obj subj : PolarityItem.Distribution) : LF (Fin 2) where
+def notSureSubjObj (obj subj : Requirement) : LF (Fin 2) where
   item := ![obj, subj]
   height := 5
   position := ![0, 0]
@@ -666,15 +641,6 @@ theorem impossible₂_bot_ne_top {f : Quantifier (Fin 2) → Clause} (h0 : f ⊥
     impossible₂ (f ⊥) ≠ impossible₂ (f ⊤) := fun h ↦ by
   have := congrArg (fun c ↦ (∅ : World₂) ∈ c 0) h
   simp [impossible₂, h0, h1] at this
-
-theorem compl_bot_ne_top {f : Quantifier (Fin 2) → Clause} (h0 : f ⊥ = ⊥) (h1 : f ⊤ = ⊤) :
-    (f ⊥)ᶜ ≠ (f ⊤)ᶜ := by
-  simp [h0, h1]
-
-theorem notSure_bot_ne_top {f : Quantifier (Fin 2) → Clause} (h0 : f ⊥ = ⊥) (h1 : f ⊤ = ⊤) :
-    notSure (f ⊥) ≠ notSure (f ⊤) := fun h ↦ by
-  have := congrArg (fun c ↦ (∅ : World₂) ∈ c 0) h
-  simp [notSure, h0, h1] at this
 
 theorem did₂_fun_bot : (fun x ↦ did₂ x ⊥) = ⊥ :=
   rfl
@@ -703,7 +669,7 @@ theorem subject_someOne_top : subject someOne ⊤ = ⊤ := by
 
 section ImpossibleSubjObj
 
-variable {obj subj : PolarityItem.Distribution}
+variable {obj subj : Requirement}
 
 theorem monotone_impossibleSubjObj_env {i : Fin 2} {j : ℕ} (hj : j ≤ 2) :
     Monotone ((impossibleSubjObj obj subj).env i j) := by
@@ -715,24 +681,33 @@ theorem monotone_impossibleSubjObj_env {i : Fin 2} {j : ℕ} (hj : j ≤ 2) :
     | exact monotone_subject_left fun x ↦ did₂ x someOne
 
 theorem antitone_impossibleSubjObj_env_zero (k : ℕ) :
-    Antitone ((impossibleSubjObj obj subj).env 0 (k + 3)) ∧
-      ¬Monotone ((impossibleSubjObj obj subj).env 0 (k + 3)) := by
-  have ha : Antitone fun Q ↦ impossible₂ (subject someOne fun x ↦ did₂ x Q) :=
-    antitone_impossible₂.comp_monotone (monotone_subject_right.comp monotone_did₂_fun)
-  refine ⟨ha, not_monotone_of_antitone ha (impossible₂_bot_ne_top
-    (f := fun Q ↦ subject someOne fun x ↦ did₂ x Q) ?_ ?_)⟩
-  · show subject someOne (fun x ↦ did₂ x ⊥) = ⊥
-    rw [did₂_fun_bot, subject_someOne_bot]
-  · show subject someOne (fun x ↦ did₂ x ⊤) = ⊤
-    rw [did₂_fun_top, subject_someOne_top]
+    Antitone ((impossibleSubjObj obj subj).env 0 (k + 3)) :=
+  antitone_impossible₂.comp_monotone (monotone_subject_right.comp monotone_did₂_fun)
 
 theorem antitone_impossibleSubjObj_env_one (k : ℕ) :
-    Antitone ((impossibleSubjObj obj subj).env 1 (k + 3)) ∧
-      ¬Monotone ((impossibleSubjObj obj subj).env 1 (k + 3)) := by
+    Antitone ((impossibleSubjObj obj subj).env 1 (k + 3)) := by
   have ha : Antitone fun Q ↦ impossible₂ (subject Q fun x ↦ did₂ x someOne) :=
     antitone_impossible₂.comp_monotone (monotone_subject_left _)
-  exact ⟨ha, not_monotone_of_antitone ha (impossible₂_bot_ne_top
-    (f := fun Q ↦ subject Q fun x ↦ did₂ x someOne) (subject_bot _) (subject_top _))⟩
+  exact ha
+
+-- in the embedded clause the environment of the object is not constant
+theorem not_antitone_impossibleSubjObj_env_zero {j : ℕ} (hj : j ≤ 2) :
+    ¬Antitone ((impossibleSubjObj obj subj).env 0 j) := by
+  interval_cases j
+  · exact not_antitone_of_monotone monotone_did₂_fun (by
+      show (fun x ↦ did₂ x ⊥) ≠ fun x ↦ did₂ x ⊤
+      rw [did₂_fun_bot, did₂_fun_top]; exact bot_ne_top)
+  all_goals exact not_antitone_of_monotone (monotone_subject_right.comp monotone_did₂_fun) (by
+    show subject someOne (fun x ↦ did₂ x ⊥) ≠ subject someOne (fun x ↦ did₂ x ⊤)
+    rw [did₂_fun_bot, did₂_fun_top, subject_someOne_bot, subject_someOne_top]; exact bot_ne_top)
+
+-- nor is that of the subject in the constituents that contain it
+theorem not_antitone_impossibleSubjObj_env_one {j : ℕ} (h1 : 1 ≤ j) (hj : j ≤ 2) :
+    ¬Antitone ((impossibleSubjObj obj subj).env 1 j) := by
+  interval_cases j <;>
+    exact not_antitone_of_monotone (monotone_subject_left fun x ↦ did₂ x someOne) (by
+      show subject ⊥ (fun x ↦ did₂ x someOne) ≠ subject ⊤ fun x ↦ did₂ x someOne
+      rw [subject_bot, subject_top]; exact bot_ne_top)
 
 end ImpossibleSubjObj
 
@@ -742,19 +717,19 @@ theorem not_licensed_impossibleSomeoneAnything : ¬impossibleSomeoneAnything.Lic
   refine LF.not_marked _ (fun j i _ ha ↦ ?_) 0 j hj
   rcases le_or_gt j 2 with hj2 | hj2
   · have h0 : ¬impossibleSomeoneAnything.Acceptable 0 j :=
-      not_acceptable_any_of_monotone (monotone_impossibleSubjObj_env hj2)
+      not_antitone_impossibleSubjObj_env_zero hj2
     fin_cases i
     · exact absurd ha h0
     · exact ⟨0, by decide, Nat.zero_le _, h0⟩
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj2
     have h1 : ¬impossibleSomeoneAnything.Acceptable 1 (k + 3) :=
-      not_acceptable_someItem (antitone_impossibleSubjObj_env_one k).1
+      not_acceptable_someItem (antitone_impossibleSubjObj_env_one k)
     fin_cases i
     · exact ⟨1, by decide, by simp [impossibleSomeoneAnything, impossibleSubjObj], h1⟩
     · exact absurd ha h1
 
 theorem marked_impossibleAnyoneSomething : impossibleAnyoneSomething.Marked 0 0 :=
-  .intro le_rfl (by decide) (acceptable_someItem_of_monotone
+  .intro le_rfl (by decide) (not_antitone_of_monotone
     (monotone_impossibleSubjObj_env (by decide)) (show (fun x ↦ did₂ x ⊥) ≠ fun x ↦ did₂ x ⊤ by
       rw [did₂_fun_bot, did₂_fun_top]; exact bot_ne_top)) fun i' hi' hp ↦ by
     fin_cases i'
@@ -766,7 +741,7 @@ theorem licensed_impossibleAnyoneSomething : impossibleAnyoneSomething.Licensed 
   fin_cases i
   · exact ⟨0, marked_impossibleAnyoneSomething⟩
   · refine ⟨3, .intro (by decide) (by decide)
-      (acceptable_any_iff.2 (antitone_impossibleSubjObj_env_one 0)) fun i' hi' _ ↦ ?_⟩
+      (antitone_impossibleSubjObj_env_one 0) fun i' hi' _ ↦ ?_⟩
     fin_cases i'
     · exact .marked (by decide) marked_impossibleAnyoneSomething
     · exact absurd rfl hi'
@@ -775,9 +750,10 @@ theorem not_licensedSimultaneously_impossibleAnyoneSomething :
     ¬impossibleAnyoneSomething.LicensedSimultaneously := fun h ↦ by
   obtain ⟨j, hp, -, ha, h'⟩ := h 1
   rcases le_or_gt j 2 with hj2 | hj2
-  · exact not_acceptable_any_of_monotone (monotone_impossibleSubjObj_env hj2) ha
+  · exact not_antitone_impossibleSubjObj_env_one
+      (by simpa [impossibleAnyoneSomething, impossibleSubjObj] using hp) hj2 ha
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj2
-    exact not_acceptable_someItem (antitone_impossibleSubjObj_env_zero k).1
+    exact not_acceptable_someItem (antitone_impossibleSubjObj_env_zero k)
       (h' 0 (by decide) (Nat.zero_le _))
 
 /-- With *some* and *any* entangled, *it is impossible that someone stole anything* is
@@ -800,20 +776,24 @@ theorem not_licensed_impossibleNotSomeoneAnything :
   · have h1 : ¬impossibleNotSomeoneAnything.Acceptable 1 j := by
       have ha' : Antitone fun Q ↦ (subject Q fun x ↦ did₂ x someOne)ᶜ :=
         compl_anti.comp_monotone (monotone_subject_left _)
-      have hc : Antitone (impossibleNotSomeoneAnything.env 1 j) ∧
-          ¬Monotone (impossibleNotSomeoneAnything.env 1 j) := by
-        interval_cases j <;> exact ⟨ha', not_monotone_of_antitone ha'
-          (compl_bot_ne_top (f := fun Q ↦ subject Q fun x ↦ did₂ x someOne) (subject_bot _)
-            (subject_top _))⟩
-      exact not_acceptable_someItem hc.1
+      have hc : Antitone (impossibleNotSomeoneAnything.env 1 j) := by
+        interval_cases j <;> exact ha'
+      exact not_acceptable_someItem hc
     fin_cases i
     · exact ⟨1, by decide, Nat.zero_le _, h1⟩
     · exact absurd ha h1
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj2
     have h0 : ¬impossibleNotSomeoneAnything.Acceptable 0 (k + 3) :=
-      not_acceptable_any_of_monotone (f := fun Q ↦ impossible₂
+      not_antitone_of_monotone (f := fun Q ↦ impossible₂
         (subject someOne fun x ↦ did₂ x Q)ᶜ) (antitone_impossible₂.comp
-          (compl_anti.comp_monotone (monotone_subject_right.comp monotone_did₂_fun)))
+          (compl_anti.comp_monotone (monotone_subject_right.comp monotone_did₂_fun))) (by
+        show impossible₂ (subject someOne fun x ↦ did₂ x ⊥)ᶜ ≠
+          impossible₂ (subject someOne fun x ↦ did₂ x ⊤)ᶜ
+        rw [did₂_fun_bot, did₂_fun_top, subject_someOne_bot, subject_someOne_top, compl_bot,
+          compl_top]
+        intro h
+        have := congrArg (fun c ↦ (∅ : World₂) ∈ c 0) h
+        simp [impossible₂] at this)
     fin_cases i
     · exact absurd ha h0
     · exact ⟨0, by decide, Nat.zero_le _, h0⟩
@@ -821,12 +801,10 @@ theorem not_licensed_impossibleNotSomeoneAnything :
 theorem marked_impossibleSomeoneNotAnything : impossibleSomeoneNotAnything.Marked 0 0 := by
   have ha : Antitone fun Q (x : Fin 2) ↦ (did₂ x Q)ᶜ := fun _ _ h x ↦ compl_le_compl
     (monotone_did₂ x h)
-  refine .intro le_rfl (by decide) (acceptable_any_iff.2 ⟨ha, not_monotone_of_antitone ha ?_⟩)
-    fun i' hi' hp ↦ ?_
-  · exact compl_bot_ne_top (f := fun Q x ↦ did₂ x Q) did₂_fun_bot did₂_fun_top
-  · fin_cases i'
-    · exact absurd rfl hi'
-    · exact absurd hp (by decide)
+  refine .intro le_rfl (by decide) ha fun i' hi' hp ↦ ?_
+  fin_cases i'
+  · exact absurd rfl hi'
+  · exact absurd hp (by decide)
 
 -- (98), (102b): *someone* above the negation is marked as licensed in the embedded TP once
 -- *anything* is in the polarity phrase below it
@@ -834,7 +812,7 @@ theorem licensed_impossibleSomeoneNotAnything : impossibleSomeoneNotAnything.Lic
   fun i ↦ by
   fin_cases i
   · exact ⟨0, marked_impossibleSomeoneNotAnything⟩
-  · refine ⟨1, .intro le_rfl (by decide) (acceptable_someItem_of_monotone
+  · refine ⟨1, .intro le_rfl (by decide) (not_antitone_of_monotone
       (f := fun Q ↦ subject Q fun x ↦ (did₂ x someOne)ᶜ) (monotone_subject_left _) (by simp))
       fun i' hi' _ ↦ ?_⟩
     fin_cases i'
@@ -843,7 +821,7 @@ theorem licensed_impossibleSomeoneNotAnything : impossibleSomeoneNotAnything.Lic
 
 section NotSureSubjObj
 
-variable {obj subj : PolarityItem.Distribution}
+variable {obj subj : Requirement}
 
 theorem monotone_notSureSubjObj_env {i : Fin 2} {j : ℕ} (hj : j ≤ 2) :
     Monotone ((notSureSubjObj obj subj).env i j) := by
@@ -853,24 +831,23 @@ theorem monotone_notSureSubjObj_env {i : Fin 2} {j : ℕ} (hj : j ≤ 2) :
     | exact monotone_subject_left fun x ↦ did₂ x someOne
 
 theorem antitone_notSureSubjObj_env_zero (k : ℕ) :
-    Antitone ((notSureSubjObj obj subj).env 0 (k + 3)) ∧
-      ¬Monotone ((notSureSubjObj obj subj).env 0 (k + 3)) := by
-  have ha : Antitone fun Q ↦ notSure (subject someOne fun x ↦ did₂ x Q) :=
-    antitone_notSure.comp_monotone (monotone_subject_right.comp monotone_did₂_fun)
-  refine ⟨ha, not_monotone_of_antitone ha (notSure_bot_ne_top
-    (f := fun Q ↦ subject someOne fun x ↦ did₂ x Q) ?_ ?_)⟩
-  · show subject someOne (fun x ↦ did₂ x ⊥) = ⊥
-    rw [did₂_fun_bot, subject_someOne_bot]
-  · show subject someOne (fun x ↦ did₂ x ⊤) = ⊤
-    rw [did₂_fun_top, subject_someOne_top]
+    Antitone ((notSureSubjObj obj subj).env 0 (k + 3)) :=
+  antitone_notSure.comp_monotone (monotone_subject_right.comp monotone_did₂_fun)
 
 theorem antitone_notSureSubjObj_env_one (k : ℕ) :
-    Antitone ((notSureSubjObj obj subj).env 1 (k + 3)) ∧
-      ¬Monotone ((notSureSubjObj obj subj).env 1 (k + 3)) := by
+    Antitone ((notSureSubjObj obj subj).env 1 (k + 3)) := by
   have ha : Antitone fun Q ↦ notSure (subject Q fun x ↦ did₂ x someOne) :=
     antitone_notSure.comp_monotone (monotone_subject_left _)
-  exact ⟨ha, not_monotone_of_antitone ha (notSure_bot_ne_top
-    (f := fun Q ↦ subject Q fun x ↦ did₂ x someOne) (subject_bot _) (subject_top _))⟩
+  exact ha
+
+-- in the embedded clause the environment of the object is not constant
+theorem not_antitone_notSureSubjObj_env_zero {j : ℕ} (hj : j ≤ 2) :
+    ¬Antitone ((notSureSubjObj obj subj).env 0 j) := by
+  interval_cases j <;>
+    exact not_antitone_of_monotone (monotone_subject_right.comp monotone_did₂_fun) (by
+      show subject someOne (fun x ↦ did₂ x ⊥) ≠ subject someOne (fun x ↦ did₂ x ⊤)
+      rw [did₂_fun_bot, did₂_fun_top, subject_someOne_bot, subject_someOne_top]
+      exact bot_ne_top)
 
 -- below *not sure* the environment of the subject is not anti-additive: in every world of the
 -- modal base the first person or the second did something, but in some the first did nothing and
@@ -894,13 +871,13 @@ theorem not_licensed_notSureSomeoneAnything : ¬notSureSomeoneAnything.Licensed 
   refine LF.not_marked _ (fun j i _ ha ↦ ?_) 0 j hj
   rcases le_or_gt j 2 with hj2 | hj2
   · have h0 : ¬notSureSomeoneAnything.Acceptable 0 j :=
-      not_acceptable_any_of_monotone (monotone_notSureSubjObj_env hj2)
+      not_antitone_notSureSubjObj_env_zero hj2
     fin_cases i
     · exact absurd ha h0
     · exact ⟨0, by decide, Nat.zero_le _, h0⟩
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj2
     have h1 : ¬notSureSomeoneAnything.Acceptable 1 (k + 3) :=
-      not_acceptable_someItem (antitone_notSureSubjObj_env_one k).1
+      not_acceptable_someItem (antitone_notSureSubjObj_env_one k)
     fin_cases i
     · exact ⟨1, by decide, Nat.zero_le _, h1⟩
     · exact absurd ha h1
@@ -910,12 +887,9 @@ theorem not_licensed_notSureSomeoneAnything : ¬notSureSomeoneAnything.Licensed 
 theorem licensed_notSureSubjObj_someone :
     (notSureSubjObj anyItem someoneItem).Licensed := by
   have h0 : (notSureSubjObj anyItem someoneItem).Acceptable
-      0 3 := acceptable_any_iff.2 (antitone_notSureSubjObj_env_zero 0)
+      0 3 := antitone_notSureSubjObj_env_zero 0
   have h1 : (notSureSubjObj anyItem someoneItem).Acceptable
-      1 3 := Operator.admits_ppi_iff.2 fun h ↦
-    not_isAntiAdditive_notSureSubjObj_env (obj := anyItem)
-      (subj := someoneItem)
-      (h ⟨⟩)
+      1 3 := not_isAntiAdditive_notSureSubjObj_env (obj := anyItem) (subj := someoneItem)
   intro i
   refine ⟨3, .intro (by fin_cases i <;> decide) (by decide) (by fin_cases i <;> assumption)
     fun i' hi' _ ↦ .acceptable ?_⟩
@@ -930,8 +904,8 @@ theorem downwardEntailment :
 
 /-! ### The judgments -/
 
-/-- The class of the item of a row. -/
-def itemClass : Examples.Item → PolarityItem.Distribution
+/-- The requirement of the item of a row. -/
+def itemClass : Examples.Item → Requirement
   | .quoiQueCeSoit => quoiQueCeSoit
   | .any => anyItem
   | .some => someItem
@@ -946,7 +920,7 @@ noncomputable def path? (e : Datum) : Option (Path (Quantifier (Fin 2)) (Set Wor
 
 /-- The licensing of a row's item in its path. -/
 noncomputable def licensing? (e : Datum) : Option Prop :=
-  (path? e).bind fun p ↦ (Examples.item e).map fun i ↦ p.Licenses (itemClass i)
+  (path? e).bind fun p ↦ (Examples.item e).map fun i ↦ p.Licenses (itemClass i).Acceptable
 
 /-- The judgment on which a row's item is evaluated: the narrowest scope of *some*, the sentence
 otherwise. -/
@@ -982,13 +956,13 @@ theorem rows_licensing : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e, ∀ j �
 theorem readCount_licensing : Datum.ReadCount licensing? Examples.all 16 := by
   decide +kernel
 
-/-- The class of a subject. -/
-def subjectClass : Examples.Subject → PolarityItem.Distribution
+/-- The requirement of a subject. -/
+def subjectClass : Examples.Subject → Requirement
   | .someone => someItem
   | .anyone => anyItem
 
-/-- The class of an object. -/
-def objectClass : Examples.Object → PolarityItem.Distribution
+/-- The requirement of an object. -/
+def objectClass : Examples.Object → Requirement
   | .anything => anyItem
   | .something => someItem
 
