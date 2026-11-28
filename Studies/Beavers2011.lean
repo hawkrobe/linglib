@@ -37,8 +37,9 @@ predicate](##ArgumentStructure.exists_affectednessRole_eq).
 
 ## TODO
 
-* Derive the telicity of quantized change from the Figure/Path Relation (53), with scales as
-  Krifka's paths (`Krifka1998.isTelic_sourceGoal`); here it follows from the run times alone.
+* Derive the telicity of quantized change, the first row of (63), from the Figure/Path Relation
+  (53), with scales as Krifka's paths (`Krifka1998.isTelic_sourceGoal`). `isTelic_result` assumes
+  instead that the measure increases strictly with time.
 * The remaining diagnostics of (63)–(66) and the result-phrase data of §5.
 
 ## References
@@ -100,8 +101,8 @@ theorem result_iff_enters {x : α} {s : S} {g : D} {e : E} (hm : Monotone (m s x
   exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₃, not_le.2 (h₁ ▸ h₂), h₃.ge⟩,
     fun ⟨h₁, h₃, h₂, _⟩ ↦ ⟨h₁, h₁ ▸ not_le.1 h₂, h₃⟩⟩
 
-/-- A change to a fixed goal along a strictly increasing measure is telic, the first row of
-(63). -/
+/-- A change to a fixed goal along a strictly increasing measure is telic: a part of such an event
+that is such a change has its run time. -/
 theorem isTelic_result [PartialOrder E] (hτ : Monotone τ) {x : α} {s : S}
     (hm : StrictMono (m s x)) (g : D) :
     Aspect.IsTelic (Event.Precedes τ) {e | Result τ m b x s g e} :=

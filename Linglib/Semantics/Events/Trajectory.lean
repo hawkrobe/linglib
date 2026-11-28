@@ -31,7 +31,9 @@ an event's path enters an upper set exactly when its ends lie on opposite sides 
 ## Implementation notes
 
 The trajectory is an argument, as the temporal trace is, and where it depends on a participant or
-on a scale it is the trajectory of that participant on that scale.
+on a scale it is the trajectory of that participant on that scale. A path here is fixed by the run
+time, so two events with one run time have one path along a trajectory. Zwarts's trace and Krifka's
+movement relation instead assign a path to each event directly, with no trajectory of times.
 
 ## References
 

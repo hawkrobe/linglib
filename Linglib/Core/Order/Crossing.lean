@@ -24,6 +24,8 @@ order-connected set that contains neither `⊥` nor `⊤`.
 * `Order.StaysIn`: `γ` sends every position into `R`.
 * `Order.Reaches`, `Order.Departs`: `γ` is in `R` at its last position only, or at its first
   position only.
+* `Order.Approaches`, `Order.Recedes`: `γ` stays outside `R`, and a given function on `α`
+  strictly decreases along `γ`, or strictly increases.
 
 ## Main results
 
@@ -61,6 +63,16 @@ def Departs : Prop := γ ⁻¹' R = {⊥} ∧ (⊥ : ι) ≠ ⊤
 
 /-- `γ` stays in `R`: it is inside `R` throughout. -/
 def StaysIn : Prop := ∀ i, γ i ∈ R
+
+/-- `γ` approaches `R`: it is outside `R` throughout and nearer to it by `d` at each later
+position, of which it has more than one. -/
+def Approaches (d : α → β) [Preorder β] : Prop :=
+  (∀ i, γ i ∉ R) ∧ StrictAnti (d ∘ γ) ∧ (⊥ : ι) ≠ ⊤
+
+/-- `γ` recedes from `R`: it is outside `R` throughout and farther from it by `d` at each later
+position, of which it has more than one. -/
+def Recedes (d : α → β) [Preorder β] : Prop :=
+  (∀ i, γ i ∉ R) ∧ StrictMono (d ∘ γ) ∧ (⊥ : ι) ≠ ⊤
 
 variable {R γ}
 

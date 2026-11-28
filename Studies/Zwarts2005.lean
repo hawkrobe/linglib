@@ -197,14 +197,13 @@ theorem fromPP_bounded (R : Set Loc) : Bounded Concat (fromPP R) :=
 
 -- The spatial functions of English *to* and *from* describe the paths of the strict goal and
 -- source phrases.
-theorem mem_paths_to_from [PartialOrder α] [OrderBot α]
-    (dist : Option Locative.Configuration → Set Loc → Loc → α) (G : Set Loc) (p : Path Loc) :
+theorem mem_paths_to_from [Preorder α] (place : Option Locative.Configuration → Set Loc → Set Loc)
+    (d : Loc → α) (G : Set Loc) (p : Path Loc) :
     (∀ f ∈ English.Adpositions.to_.functions, f.kind = .spatial →
-      (⇑p ∈ Locative.paths dist (.ofFunction f) G ↔
-        p ∈ toPP (dist (some .exterior) G ⁻¹' {⊥}))) ∧
+      (⇑p ∈ Locative.paths place d (.ofFunction f) G ↔ p ∈ toPP (place (some .exterior) G))) ∧
     (∀ f ∈ English.Adpositions.from_.functions, f.kind = .spatial →
-      (⇑p ∈ Locative.paths dist (.ofFunction f) G ↔
-        p ∈ fromPP (dist (some .exterior) G ⁻¹' {⊥}))) := by
+      (⇑p ∈ Locative.paths place d (.ofFunction f) G ↔
+        p ∈ fromPP (place (some .exterior) G))) := by
   refine ⟨fun f hf hk ↦ ?_, fun f hf hk ↦ ?_⟩
   · simp only [English.Adpositions.to_, Finset.mem_insert, Finset.mem_singleton] at hf
     rcases hf with rfl | rfl | rfl

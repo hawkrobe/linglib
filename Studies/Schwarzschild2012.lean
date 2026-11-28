@@ -211,19 +211,15 @@ end Group
 /-- The segment of a *se*-comparative has, relative to the standard, the shape of the case the
 language file gives the standard of the Hindi-Urdu construction, and the type of the construction in
 Stassen's typology is the adverbial type of the direction of that shape. -/
-theorem se_shape {β : Type*} [LinearOrder D] [Preorder β] [OrderBot β] :
+theorem se_shape {β : Type*} [LinearOrder D] [Preorder β] (near : E → β) :
     ∀ k ∈ HindiUrdu.Comparison.se.standard.case?, ∀ s, k.mode? = some (.directional s) →
-      (∀ (σ : Segment E D) (x : E) (near : E → β), (∀ y, near y = ⊥ ↔ y = x) → σ.Rising →
-          σ.start = x → HasShape (near ∘ σ.toPath) s) ∧
+      (∀ (σ : Segment E D) (x : E), σ.Rising → σ.start = x → HasShape {x} σ.toPath near s) ∧
         Stassen1985.typeOf HindiUrdu.Comparison.se =
           (Stassen1985.groundOrder? s.direction).map .adverbial := by
   intro k hk s hs
   obtain rfl : k = .abl := by
     simpa [HindiUrdu.Comparison.se, Comparative.Standard.case?] using hk.symm
   obtain rfl : s = .coinitial := by simpa [Case.mode?, Case.dirOf, Direction.mode] using hs.symm
-  refine ⟨fun σ x near hnear hr hx ↦ ?_, by decide⟩
-  show Leaves σ.toPath (near ⁻¹' {⊥})
-  rw [show near ⁻¹' {⊥} = {x} from Set.ext hnear]
-  exact (leaves_toPath_iff hr.start_ne_finish).mpr hx
+  exact ⟨fun σ x hr hx ↦ (leaves_toPath_iff hr.start_ne_finish).mpr hx, by decide⟩
 
 end Schwarzschild2012
