@@ -126,7 +126,6 @@ NEG₂ is necessity after negation, and expletive NEG₂ is necessity, `ModalLog
 theorem negative_neg2_iff_mem_core {W : Type*} {R : SetRel W W} {p : W → Prop} {w : W} :
     neg2.negative R p w ↔ w ∈ R.core {v | p v}ᶜ := .rfl
 
-/-- Both negators are anti-additive in their negative use, so each licenses an emphatic n-word. -/
 theorem hasStrength_negative (n : Negator) {W : Type*} (R : SetRel W W) :
     Negation.HasStrength (n.negative R) .antiAdditive := by
   cases n
