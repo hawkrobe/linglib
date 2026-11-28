@@ -165,7 +165,8 @@ theorem diamond_goTo_le (tn : Tense) :
 theorem imperfective_goTo_le {acc : NonemptyInterval T → SetRel W W} :
     imperfective τ acc (goTo go prepare P x) w ≤
       fun t ↦ □[acc t] (fun v ↦ beGoingTo τ imm P x v t) w :=
-  fun _ ht v hv ↦ unbounded_goTo_le_beGoingTo hprep himm _ (ht v hv)
+  fun _ ht v hv ↦
+    unbounded_goTo_le_beGoingTo hprep himm _ (imperfective_iff_box_unbounded.1 ht v hv)
 
 end Inference
 

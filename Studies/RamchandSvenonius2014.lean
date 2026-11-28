@@ -415,10 +415,8 @@ theorem aspImp_denote_iff (τ : E → NonemptyInterval T) (M : Model E W T X L)
 theorem imperfective_iff_box_aspImp (M : Model E W T X L) (acc : NonemptyInterval T → SetRel W W)
     (P : W → E → Prop) (w : W) (t : NonemptyInterval T) :
     imperfective τ acc P w t ↔
-      □[Index.modal acc] (aspImp.denote τ M (ofEvents P)) ⟨w, t⟩ := by
-  rw [Index.box_modal, imperfective, box_iff, box_iff]
-  exact forall₂_congr fun v _ ↦
-    (aspImp_denote_iff τ M (ofEvents P) ⟨v, t⟩).symm
+      □[Index.modal acc] (aspImp.denote τ M (ofEvents P)) ⟨w, t⟩ :=
+  Iff.rfl
 
 /-- The progressive holds at a time only if the null imperfect Asp* over the in-progress
 description holds there. -/

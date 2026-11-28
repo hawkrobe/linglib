@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Modal.Index
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
 public import Linglib.Semantics.Aspect.Perfect
 public import Linglib.Semantics.Events.RunTimes
@@ -17,7 +18,8 @@ The run times of an event predicate `P` along a trace `τ` form the interval pro
 `perfective τ P` holds at `t` when some run time lies within `t`, so that
 `perfective τ P = inclusive (runTimes τ P)`, and the non-strict imperfective `unbounded τ P` when
 `t` lies within some run time. The modal imperfective `imperfective τ acc P w`
-holds at `t` when `unbounded τ (P v) t` holds in every world `v` accessible from `w` along `acc t`.
+holds at `t` when `unbounded τ (P v) t` holds in every world `v` accessible from `w` along `acc t`:
+it is necessity along a step in the world over possibility along a step within a world.
 
 Possibility along a relation is left adjoint to necessity along its converse, which gives
 `unbounded_le_iff`: `unbounded τ P ≤ q ↔ runTimes τ P ≤ durative q`. The perfective is closed under
@@ -129,11 +131,15 @@ def unbounded (τ : E → NonemptyInterval T) (P : E → Prop) : NonemptyInterva
 
 /-- The imperfective holds at a reference interval `t` in `w` when, in every world accessible
 from `w` along `acc t`, `t` lies within the run time of an event of the predicate. The event need
-not be actual, so an event in progress need never be completed. -/
+not be actual, so an event in progress need never be completed. It is necessity along the modal
+step of `acc` over possibility along the step, within a world, from a reference interval to the
+events whose run time contains it. -/
 def imperfective (τ : E → NonemptyInterval T) (acc : NonemptyInterval T → SetRel W W)
     (P : W → E → Prop) (w : W) :
     NonemptyInterval T → Prop :=
-  fun t ↦ □[acc t] (fun v ↦ unbounded τ (P v) t) w
+  fun t ↦ □[Index.modal acc]
+    (◇[Index.inWorld fun _ ↦ {x : NonemptyInterval T × E | x.1 ≤ τ x.2}]
+      fun i ↦ P i.world i.time) ⟨w, t⟩
 
 theorem perfective_iff : perfective τ P t ↔ ∃ e, τ e ≤ t ∧ P e := by
   simp [perfective, inclusive, diamond_runTimes_iff]
@@ -147,7 +153,14 @@ theorem denote_prospective_iff :
 
 theorem imperfective_iff {acc : NonemptyInterval T → SetRel W W} {P : W → E → Prop} {w : W} :
     imperfective τ acc P w t ↔ ∀ v, w ~[acc t] v → ∃ e, t ≤ τ e ∧ P v e :=
-  forall₂_congr fun _ _ ↦ unbounded_iff
+  Index.box_modal.trans <| forall₂_congr fun _ _ ↦ Index.diamond_inWorld
+
+/-- The imperfective is necessity, along the accessibility at the reference interval, of the
+non-strict imperfective. -/
+theorem imperfective_iff_box_unbounded {acc : NonemptyInterval T → SetRel W W}
+    {P : W → E → Prop} {w : W} :
+    imperfective τ acc P w t ↔ □[acc t] (fun v ↦ unbounded τ (P v) t) w :=
+  imperfective_iff.trans (forall₂_congr fun _ _ ↦ unbounded_iff.symm)
 
 theorem denote_perfective : ViewpointType.perfective.denote τ P = perfective τ P := by
   ext t; simp [ViewpointType.denote_iff, perfective_iff]
@@ -197,17 +210,17 @@ theorem perfective_le_iff (hq : Monotone q) : perfective τ P ≤ q ↔ runTimes
 interval within the run time of an actual event of the predicate. -/
 @[simp] theorem imperfective_id (P : W → E → Prop) (w : W) :
     imperfective τ (fun _ ↦ SetRel.id) P w = unbounded τ (P w) := by
-  ext t; simp [imperfective, box_id]
+  ext t; simp [imperfective_iff_box_unbounded, box_id]
 
 /-- Where the world of evaluation is accessible, the imperfective requires an actual event of the
 predicate in progress. -/
 theorem unbounded_of_imperfective {acc : NonemptyInterval T → SetRel W W} {P : W → E → Prop} {w : W}
     (hw : w ~[acc t] w) (h : imperfective τ acc P w t) : unbounded τ (P w) t :=
-  h w hw
+  imperfective_iff_box_unbounded.1 h w hw
 
 theorem imperfective_anti {acc acc' : NonemptyInterval T → SetRel W W} {P : W → E → Prop} {w : W}
     (h : acc t ⊆ acc' t) (ht : imperfective τ acc' P w t) : imperfective τ acc P w t :=
-  fun v hv ↦ ht v (h hv)
+  imperfective_iff.2 fun v hv ↦ imperfective_iff.1 ht v (h hv)
 
 /-- The perfective holds at a moment exactly when the moment is the run time of an event of the
 predicate. -/
