@@ -48,3 +48,16 @@ question = "Which constituent is checked?"
 sections = ["Linglib.Semantics.Polarity.Basic",
             "Linglib.Semantics.Polarity.Operator.ClausePolarity",
             "Linglib.Semantics.Polarity.Environment"]
+
+# A catalogue lists the declarations of a type that its files define, each on a page of
+# everything stated about it.
+[[catalogue]]
+title = "Constructions"
+of = "PolarityItem.Operator"
+files = ["Linglib.Semantics.Polarity.Operator.Boolean",
+         "Linglib.Semantics.Polarity.Operator.Quantifier",
+         "Linglib.Semantics.Polarity.Operator.Degree",
+         "Linglib.Semantics.Polarity.Operator.Clause",
+         "Linglib.Semantics.Polarity.Operator.Attitude",
+         "Linglib.Semantics.Polarity.Operator.Focus",
+         "Linglib.Semantics.Polarity.Operator.Modal"]

@@ -833,6 +833,62 @@ def check_books(site, books):
             sys.exit(f"wiki/{book['slug']}.toml is out of order:\n" + "\n".join(ahead))
 
 
+def entries(site, catalogue):
+    """The declarations a catalogue lists: those of its files that are of its type."""
+    of = " : " + catalogue["of"].split(".")[-1]
+    return [d["name"] for module in catalogue["files"]
+            for d in sorted(site.texts[module]["decls"], key=lambda d: d["line"])
+            if d["name"] in site.nodes and site.nodes[d["name"]]["display"].endswith(of)]
+
+
+def entry_path(book, k, name):
+    kind = re.sub(r"[^a-z0-9]+", "-", book["catalogue"][k]["title"].lower()).strip("-")
+    return f"wiki/{book['slug']}/{kind}/{name.split('.')[-1]}/"
+
+
+def entry_page(site, book, k, catalogue, name, sha):
+    """Everything stated about a declaration: its definition, then each declaration whose
+    statement mentions it, under the file that states it. One with no docstring is set by its
+    name, since here the statements are the text."""
+    page = Page(site, entry_path(book, k, name))
+    short = name.split(".")[-1]
+    about = {}
+    for other, node in site.nodes.items():
+        if name in node["uses"] and not generated(other) and not plumbing(node["module"]):
+            about.setdefault(node["module"], []).append(other)
+    docs = {d["name"]: d for t in site.texts.values() for d in t["decls"]}
+    page.here = {name} | {d for ds in about.values() for d in ds}
+    body, panel, count = [], {}, 1
+    body.append(declaration(site, page, docs[name], 1, panel))
+    order = sorted(about, key=lambda m: (len(site.reach(m)), m))
+    for module in order:
+        link = (f'<a href="{page.href(site.unit_path(site.unit(module)))}">'
+                f'{page.inline(site.unit_title(site.unit(module)))}</a>')
+        body.append(f'<h2 class="sec">{link}</h2>')
+        for other in sorted(about[module], key=lambda d: docs[d]["line"] if d in docs else 0):
+            count += 1
+            if other in docs and docs[other]["doc"]:
+                body.append(declaration(site, page, docs[other], count, panel))
+            else:
+                kw = HEAD.get(keyword(site.nodes[other]), "Statement")
+                panel[other] = {"how": "", "decls": [other], "state": ""}
+                body.append(
+                    f'<article class="item" id="{esc(other, quote=True)}" tabindex="0"><p>'
+                    f'<span class="head">{kw} <span class="no">{count}.</span></span> '
+                    f'<code>{esc(other.split(".")[-1])}</code></p></article>')
+    names = entries(site, catalogue)
+    at = names.index(name)
+    links = [f'<a href="{page.href(entry_path(book, k, names[j]))}">{word}: '
+             f'<code>{esc(names[j].split(".")[-1])}</code></a>'
+             for j, word in ((at - 1, "Previous"), (at + 1, "Next")) if 0 <= j < len(names)]
+    site.titles[page.path] = short
+    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / {esc(book["title"])} / '
+              f'{esc(catalogue["title"])}')
+    return page.path, page.render(
+        short, crumbs, f"<code>{esc(short)}</code>", esc(catalogue["title"]), body, links,
+        page.chart(page.path, short, sorted(page.here)), panel, sha)
+
+
 def chapter_page(site, book, n, sha):
     chapter, chapters = book["chapter"][n], book["chapter"]
     page = Page(site, f"wiki/{book['slug']}/{n + 1}/")
@@ -942,6 +998,12 @@ def index_page(site, sha, books=()):
             f'<span class="tally">{Page(site, "wiki/").inline(c.get("question", ""))}</span></li>'
             for n, c in enumerate(book["chapter"]))
         front.append(f'<h2>{esc(book["title"])}</h2>\n<ol class="chapters">\n{chapters}\n</ol>')
+    for book in books:
+        for k, catalogue in enumerate(book.get("catalogue", [])):
+            links = " · ".join(
+                f'<a href="{esc(entry_path(book, k, name).removeprefix("wiki/"), quote=True)}">'
+                f'<code>{esc(name.split(".")[-1])}</code></a>' for name in entries(site, catalogue))
+            front.append(f'<h3>{esc(catalogue["title"])}</h3>\n<p class="lede">{links}</p>')
     if front:
         contents = front + ["<h2>Files</h2>"] + [c.replace("<h2>", "<h3>").replace("</h2>", "</h3>")
                                                   for c in contents]
@@ -996,6 +1058,9 @@ def main():
     pages = {"wiki/": index_page(site, sha, books)}
     pages.update(chapter_page(site, book, n, sha)
                  for book in books for n in range(len(book["chapter"])))
+    pages.update(entry_page(site, book, k, catalogue, name, sha)
+                 for book in books for k, catalogue in enumerate(book.get("catalogue", []))
+                 for name in entries(site, catalogue))
     pages.update(source_page(site, key, sha, item_lines(key)) for key in site.sources)
     pages.update(module_page(site, module, sha) for module in site.shown)
     for path, page in pages.items():

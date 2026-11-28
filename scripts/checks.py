@@ -518,8 +518,11 @@ def seed_modules(prefixes):
     # The files the chapters of a book draw on, which `gen_checks_pages.py` sets as its text.
     for path in sorted((ROOT / "wiki").glob("*.toml")):
         with open(path, "rb") as f:
-            for chapter in tomllib.load(f).get("chapter", []):
+            book = tomllib.load(f)
+            for chapter in book.get("chapter", []):
                 out |= {ref.partition("#")[0] for ref in chapter.get("sections", [])}
+            for catalogue in book.get("catalogue", []):
+                out |= set(catalogue["files"])
     return sorted(out)
 
 
