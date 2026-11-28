@@ -23,7 +23,7 @@ sections = ["Linglib.Semantics.Negation.Strength.Hom",
 [[chapter]]
 title = "The classes of items"
 question = "Which sets of contexts can be the distribution of an item?"
-sections = ["Linglib.Semantics.Polarity.Distribution"]
+sections = ["Linglib.Semantics.Polarity.Distribution", "Linglib.Semantics.Polarity.Basic"]
 
 [[chapter]]
 title = "The operator over an item"
@@ -45,4 +45,4 @@ sections = ["Linglib.Semantics.Polarity.Operator.Boolean",
 [[chapter]]
 title = "Domains"
 question = "Which constituent is checked?"
-sections = ["Linglib.Semantics.Polarity.Basic", "Linglib.Semantics.Polarity.Environment"]
+sections = ["Linglib.Semantics.Polarity.Environment"]

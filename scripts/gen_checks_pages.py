@@ -770,6 +770,7 @@ def chapter_page(site, book, n, sha):
                 count += 1
                 body.append(declaration(site, page, x, count, panel))
     title = f'{n + 1}. {chapter["title"]}'
+    site.titles[page.path] = title   # the chart names the page it is drawn for
     crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / ' + esc(book["title"]))
     links = [f'<a href="{page.href(f"wiki/{book["slug"]}/{k + 1}/")}">{word}: '
              f'{page.inline(chapters[k]["title"])}</a>'
