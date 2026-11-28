@@ -1,19 +1,16 @@
 module
 
-public import Linglib.Logic.Trivalent.Proposition
-public import Mathlib.Order.Interval.Set.Basic
-public import Mathlib.Order.Monotone.Defs
+public import Linglib.Logic.Trivalent.PhaseQuantifier
 
 /-!
 # Phasal verbs
 
-This file defines the meaning of the phasal verbs *stop*, *start* and *continue* by Löbner's phase
-quantification. A state description `P` divides the times into phases, stretches on which it
-holds and stretches on which it fails. A phase quantifier presupposes that the time of evaluation
-closes a stretch that begins with a phase of one polarity and has at most one change of polarity,
-an admissible interval, and asserts the polarity of `P` at the time of evaluation. Its four types
-are *already*, with a negative initial phase and `P` asserted, *still*, with a positive one and
-`P` asserted, and their negations *not yet* and *no longer*.
+This file defines the meaning of the phasal verbs *stop*, *start* and *continue* as Löbner's
+phase quantifiers on the scale of times. A phase quantifier presupposes that the time of
+evaluation lies in a stretch that begins with a phase of one polarity and has at most one change
+of polarity, and asserts the state description at that time. Its four types are *already*, with a
+negative initial phase, *still*, with a positive one, and their negations *not yet* and *no
+longer*.
 
 A phasal verb is read here at a time after the change it describes: *start* is the type of
 *already*, *stop* that of *no longer*, and *continue* that of *still*, the three differing only
@@ -32,10 +29,8 @@ without interruption over a stretch up to the time of evaluation
 
 * `Aspect.Phasal`: the three classes of phasal verb, cessation, inception and continuation.
 * `Aspect.Phasal.Transition`: the truth condition of a class on a prior and a result state.
-* `Aspect.Admissible`: a time closes a stretch that begins with a phase of not-`P` and has at
-  most one change.
 * `Aspect.Phasal.denote`: the trivalent proposition of a class and a state description.
-* `Aspect.Become`: a state holds at a time that closes an admissible stretch.
+* `Aspect.Become`: a state holds at a time after a phase of not holding.
 
 ## Main results
 
@@ -50,9 +45,8 @@ without interruption over a stretch up to the time of evaluation
 
 ## Implementation notes
 
-An admissible interval is taken closed at both ends, from a time before the time of evaluation at
-which the initial polarity holds. The times are any linear order, and a state description that
-depends on a world as well is the description of each world.
+The times are any linear order, and a state description that depends on a world as well is the
+description of each world.
 
 Löbner's own account of *begin*, *stop* and *continue* places the time of evaluation at the
 change and looks at the stretch that follows it, the mirror image of the particles. The reading
@@ -82,18 +76,12 @@ inductive Phasal
   | continuation
   deriving DecidableEq, Repr, Inhabited
 
+open Trivalent (admissibleIntervals phaseQuantifier)
+
 variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {i : ι} {p q : Prop}
 
-/-- `Admissible P i` holds when `i` closes an admissible interval in terms of `P`: at some earlier
-time `P` fails, and from that time to `i` it does not hold and then fail again. -/
-def Admissible (P : ι → Prop) (i : ι) : Prop :=
-  ∃ s < i, ¬ P s ∧ MonotoneOn P (Set.Icc s i)
-
-theorem admissible_congr {Q : ι → Prop} (h : ∀ j, P j ↔ Q j) : Admissible P i ↔ Admissible Q i := by
-  rw [show P = Q from funext fun j ↦ propext (h j)]
-
 /-- `Become P i` holds when `P` holds at `i` after a phase of not holding. -/
-def Become (P : ι → Prop) (i : ι) : Prop := Admissible P i ∧ P i
+def Become (P : ι → Prop) (i : ι) : Prop := (admissibleIntervals P i).Nonempty ∧ P i
 
 namespace Phasal
 
@@ -152,48 +140,57 @@ theorem not_transition_cessation_of_continuation (h : continuation.Transition p 
     ¬ cessation.Transition p q :=
   fun h' ↦ h'.2 h.2
 
-open Classical in
-/-- `t.denote P` asserts the result state of `P` at a time and presupposes that the time closes an
-admissible interval whose initial phase is the prior state of `P`. -/
+/-- `t.initial` is the polarity of the initial phase relative to the result state: a
+continuation begins in the state it asserts, and a change in the opposite one. -/
+def initial : Phasal → Bool
+  | continuation => true
+  | _ => false
+
+/-- `t.denote P` is the phase quantifier of the result state of `P`: it asserts the result state
+at a time and presupposes that the time has an admissible interval whose initial phase is the
+prior state. -/
 noncomputable def denote (t : Phasal) (P : ι → Prop) : ι → Trivalent :=
-  Trivalent.condEvent (Admissible fun j ↦ ¬ t.Prior (P j)) (fun i ↦ t.Result (P i))
+  phaseQuantifier t.initial fun i ↦ t.Result (P i)
 
 variable {t : Phasal}
 
+private theorem admissibleIntervals_initial :
+    admissibleIntervals (fun j ↦ bif t.initial then ¬ t.Result (P j) else t.Result (P j)) i =
+      admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i :=
+  Trivalent.admissibleIntervals_congr fun _ ↦ by cases t <;> simp [initial]
+
 @[simp] theorem denote_eq_undefined_iff :
-    t.denote P i = .undefined ↔ ¬ Admissible (fun j ↦ ¬ t.Prior (P j)) i := by
-  simp [denote]
+    t.denote P i = .undefined ↔ ¬ (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty := by
+  rw [denote, Trivalent.phaseQuantifier_eq_undefined_iff, admissibleIntervals_initial]
 
 theorem denote_eq_true_iff :
-    t.denote P i = .true ↔ Admissible (fun j ↦ ¬ t.Prior (P j)) i ∧ t.Result (P i) := by
-  simp [denote]
+    t.denote P i = .true ↔
+      (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty ∧ t.Result (P i) := by
+  rw [denote, Trivalent.phaseQuantifier_eq_true_iff, admissibleIntervals_initial]
 
 theorem denote_eq_false_iff :
-    t.denote P i = .false ↔ Admissible (fun j ↦ ¬ t.Prior (P j)) i ∧ ¬ t.Result (P i) := by
-  simp [denote]
+    t.denote P i = .false ↔
+      (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty ∧ ¬ t.Result (P i) := by
+  rw [denote, Trivalent.phaseQuantifier_eq_false_iff, admissibleIntervals_initial]
 
 open Classical Bilattice in
 /-- A phasal verb has at most the information of the result state it asserts. -/
-theorem denote_kLE : t.denote P i ≤ₖ Trivalent.ofProp (t.Result (P i)) :=
-  Trivalent.condEvent_kLE
+theorem denote_kLE : t.denote P i ≤ₖ Trivalent.ofProp (t.Result (P i)) := by
+  convert Trivalent.phaseQuantifier_kLE (a := t.initial) (P := fun i ↦ t.Result (P i)) (t := i)
+  rfl
 
-theorem denote_inception_eq_true_iff : inception.denote P i = .true ↔ Become P i := by
-  rw [denote_eq_true_iff, Become]
-  exact and_congr_left fun _ ↦ admissible_congr fun _ ↦ not_not
+theorem denote_inception_eq_true_iff : inception.denote P i = .true ↔ Become P i :=
+  Trivalent.phaseQuantifier_eq_true_iff
 
 /-- A cessation is the negation of a continuation: they presuppose the same initial phase and
 assert opposite states. -/
 theorem denote_cessation_eq_compl : cessation.denote P = (continuation.denote P)ᶜ :=
-  funext fun _ ↦ Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp)
-    (by simp [denote_eq_true_iff, denote_eq_false_iff])
+  Trivalent.phaseQuantifier_not
 
 /-- A cessation is the inception of the complementary state. -/
 theorem denote_cessation_eq_inception :
     cessation.denote P = inception.denote (fun i ↦ ¬ P i) :=
-  funext fun _ ↦ Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff
-    (by simp only [denote_eq_undefined_iff, prior_cessation, prior_inception, not_not])
-    (by simp only [denote_eq_true_iff, prior_cessation, prior_inception, not_not,
-      result_cessation, result_inception])
+  rfl
 
 theorem denote_cessation_eq_true_iff :
     cessation.denote P i = .true ↔ Become (fun i ↦ ¬ P i) i := by
@@ -202,15 +199,8 @@ theorem denote_cessation_eq_true_iff :
 /-- A continuation is true where the state has held throughout a stretch up to the time of
 evaluation. -/
 theorem denote_continuation_eq_true_iff :
-    continuation.denote P i = .true ↔ ∃ s < i, ∀ j ∈ Set.Icc s i, P j := by
-  rw [denote_eq_true_iff]
-  constructor
-  · rintro ⟨⟨s, hs, -, hm⟩, hi⟩
-    exact ⟨s, hs, fun j hj ↦ of_not_not fun hnj ↦
-      hm hj ⟨hs.le, le_rfl⟩ hj.2 hnj hi⟩
-  · rintro ⟨s, hs, h⟩
-    exact ⟨⟨s, hs, not_not.2 (h s ⟨le_rfl, hs.le⟩), fun a ha _ _ _ hna ↦ absurd (h a ha) hna⟩,
-      h i ⟨hs.le, le_rfl⟩⟩
+    continuation.denote P i = .true ↔ ∃ s < i, ∀ j ∈ Set.Icc s i, P j :=
+  Trivalent.phaseQuantifier_true_eq_true_iff
 
 end Phasal
 

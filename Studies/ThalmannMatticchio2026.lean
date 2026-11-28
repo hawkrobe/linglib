@@ -80,7 +80,7 @@ variable {W T : Type*} [LinearOrder T] {D : SetRel ι' (W × T)} {P : W → T �
 -- (19a): true if the subject is certain that the state held and has ceased.
 theorem boxStrong_stop_eq_true_iff :
     boxStrong D (fun u ↦ Phasal.cessation.denote (P u.1) u.2) w = .true ↔
-      □[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2 ∧ ¬ P u.1 u.2) w := by
+      □[D] (fun u ↦ (admissibleIntervals (fun j ↦ ¬ P u.1 j) u.2).Nonempty ∧ ¬ P u.1 u.2) w := by
   simp only [boxStrong_eq_true_iff, Phasal.denote_eq_true_iff, Phasal.prior_cessation,
     Phasal.result_cessation]
 
@@ -88,15 +88,15 @@ theorem boxStrong_stop_eq_true_iff :
 the state held and still holds. -/
 theorem boxStrong_stop_eq_false_iff :
     boxStrong D (fun u ↦ Phasal.cessation.denote (P u.1) u.2) w = .false ↔
-      ◇[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2 ∧ P u.1 u.2) w := by
+      ◇[D] (fun u ↦ (admissibleIntervals (fun j ↦ ¬ P u.1 j) u.2).Nonempty ∧ P u.1 u.2) w := by
   simp only [boxStrong_eq_false_iff, Phasal.denote_eq_false_iff, Phasal.prior_cessation,
     Phasal.result_cessation, not_not]
 
 -- (20b): under universal projection falsity also requires certainty that the state held.
 theorem boxWeak_stop_eq_false_iff :
     boxWeak D (fun u ↦ Phasal.cessation.denote (P u.1) u.2) w = .false ↔
-      □[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2) w ∧
-        ◇[D] (fun u ↦ Admissible (fun j ↦ ¬ P u.1 j) u.2 ∧ P u.1 u.2) w := by
+      □[D] (fun u ↦ (admissibleIntervals (fun j ↦ ¬ P u.1 j) u.2).Nonempty) w ∧
+        ◇[D] (fun u ↦ (admissibleIntervals (fun j ↦ ¬ P u.1 j) u.2).Nonempty ∧ P u.1 u.2) w := by
   simp only [boxWeak_eq_false_iff, Phasal.denote_eq_false_iff, ne_eq,
     Phasal.denote_eq_undefined_iff, Phasal.prior_cessation, Phasal.result_cessation, not_not]
 
