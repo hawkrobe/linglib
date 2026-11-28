@@ -2,7 +2,6 @@ module
 
 public import Linglib.Languages.Slavic.Czech.Particles
 public import Linglib.Languages.Slavic.Czech.PolarityItems
-public import Linglib.Semantics.Polarity.Operator.ClausePolarity
 public import Linglib.Data.Examples.StankovaSimik2025
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Statistics.StankovaSimik2025
@@ -23,7 +22,7 @@ Two sources fix the contextual evidence a negative question is felicitous under.
 operator needs evidence against the prejacent and FALSUM is indifferent to evidence, and
 declarative word order needs evidence for the proposition the question expresses while
 interrogative order needs none. We define the evidence a question admits as that of some
-available reading that admits its indefinite, within what its word order admits. An
+available reading that its indefinite is a proxy for, within what its word order admits. An
 interrogative question with the polarity item then admits every evidence, which is more than
 English high negation admits; one with the concord item admits none; and a declarative question
 admits evidence against the prejacent alone, whichever its indefinite.
@@ -103,11 +102,12 @@ def Examples.Indefinite.word : Examples.Indefinite → QuantificationalDetermine
   | .nci => Czech.Determiners.zadny
   | .ppi => Czech.Determiners.nejaky
 
-/-- The polarity class of each indefinite: *žádný* is a negative concord item, which clausal
-negation licenses, and *nějaký* is a positive polarity item. -/
-def Examples.Indefinite.cls : Examples.Indefinite → PolarityItem.Distribution
-  | .nci => .npi .antimorphic
-  | .ppi => .ppi .antimorphic
+/-- The reading of negation each indefinite is a proxy for: the negative concord item *žádný*,
+which the canonical operator licenses, for inner negation, and the positive polarity item
+*nějaký*, which FALSUM allows, for outer negation. -/
+def Examples.Indefinite.reading : Examples.Indefinite → Polarity
+  | .nci => .negative
+  | .ppi => .positive
 
 /-- Of the readings of *žádný*, exactly the indefinite one yields *no* under the one negation of the
 clause (p. 5). -/
@@ -116,15 +116,6 @@ theorem compl_eq_no_iff {d : Det.Family} (hd : d ∈ ⟦Examples.Indefinite.nci.
   obtain rfl | rfl : d = Det.Family.no ∨ d = Det.Family.some := by
     simpa [Examples.Indefinite.word, Czech.Determiners.zadny, eq_comm] using hd
   all_goals simp [Det.Family.some_ne_no, Det.Family.some_ne_no.symm]
-
--- the clause under each operator, as a licenser, admits an indefinite exactly when the reading does
-theorem admits_ofPolarity_cls_iff (W : Type) [Nonempty W] (i : Examples.Indefinite)
-    (n : Polarity) : (Operator.ofPolarity W n).Admits i.cls ↔ n.Admits i.cls :=
-  Operator.admits_ofPolarity_iff
-
-theorem admits_ppi_iff_not_admits_nci (n : Polarity) :
-    n.Admits Examples.Indefinite.ppi.cls ↔ ¬ n.Admits Examples.Indefinite.nci.cls := by
-  cases n <;> decide
 
 /-! ### Evidence and felicity -/
 
@@ -147,10 +138,10 @@ theorem orderEvidence_eq_image_distribution (wp : VerbPosition) :
   cases wp <;> decide
 
 /-- The contextual evidence under which a negative question with the given verb position and
-indefinite is felicitous: the evidence of some available reading that admits the indefinite,
+indefinite is felicitous: the evidence of some available reading that the indefinite is a proxy for,
 within what the word order admits. -/
 def evidence (wp : VerbPosition) (i : Examples.Indefinite) : BiasValue :=
-  {n ∈ wp.availableReadings | n.Admits i.cls}.biUnion readingEvidence ∩ orderEvidence wp
+  {n ∈ wp.availableReadings | n = i.reading}.biUnion readingEvidence ∩ orderEvidence wp
 
 -- (14): FALSUM on a clause-initial verb is compatible with every evidence
 theorem evidence_v1_ppi : evidence .v1 .ppi = Finset.univ := by decide
@@ -171,10 +162,10 @@ theorem evidential_englishV1_ssubset_evidence_v1_ppi :
 /-! ### The particles -/
 
 /-- A question with *náhodou* is well formed when some reading available at its verb position
-licenses the particle and admits the indefinite, if there is one. -/
+licenses the particle and is the one the indefinite is a proxy for, if there is one. -/
 def NahodouFelicitous (wp : VerbPosition) (pol : Polarity) (i : Option Examples.Indefinite) :
     Prop :=
-  ∃ n ∈ wp.availableReadings, NahodouLicensed pol n ∧ ∀ j ∈ i, n.Admits j.cls
+  ∃ n ∈ wp.availableReadings, NahodouLicensed pol n ∧ ∀ j ∈ i, n = j.reading
 
 instance (wp : VerbPosition) (pol : Polarity) (i : Option Examples.Indefinite) :
     Decidable (NahodouFelicitous wp pol i) :=
@@ -196,7 +187,8 @@ def Examples.QuestionPolarity.toPolarity : Examples.QuestionPolarity → Polarit
   | .negative => .negative
 
 /-- The judged examples with *náhodou*, (16) and (18), are acceptable exactly when some reading
-available at the verb position licenses the particle and admits the indefinite. -/
+available at the verb position licenses the particle and is the one the indefinite is a proxy
+for. -/
 theorem nahodou_example (x : Examples.Example) (hm : x.datum.method = none)
     (hx : x.datum.feature? "particle" = some Czech.Particles.nahodou.form) :
     ∀ o ∈ x.order, ∀ s ∈ x.polarity,
