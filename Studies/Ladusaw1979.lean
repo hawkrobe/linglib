@@ -1,6 +1,9 @@
 module
 
-public import Linglib.Semantics.Polarity.LicensingContext
+public import Linglib.Semantics.Polarity.Operator.Attitude
+public import Linglib.Semantics.Polarity.Operator.Clause
+public import Linglib.Semantics.Polarity.Operator.Degree
+public import Linglib.Semantics.Polarity.Operator.Quantifier
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Languages.English.PolarityItems
@@ -34,9 +37,9 @@ concedes.
   infinitive, its assertion. *Upward* stands for the expressions the paper's entailment tests find
   upward entailing, whose meanings it does not give.
 * *Only* denotes its assertion, as in the paper, with the implicature left out. The library's
-  `LicensingContext.onlyFocus` is von Fintel's, downward entailing modulo that presupposition.
+  `Operator.onlyFocus` is von Fintel's, downward entailing modulo that presupposition.
 * Ladusaw reads a conditional antecedent as the antecedent of a material conditional, which is
-  downward entailing (`materialAntecedent`); the library's `LicensingContext.conditionalAntecedent`
+  downward entailing (`materialAntecedent`); the library's `Operator.conditionalAntecedent`
   is von Fintel's counterfactual, downward entailing only modulo its presupposition.
 * The library's licensing condition asks in addition that the operator not be upward entailing,
   which a constant operator is, though the definition of downward entailment counts it as downward
@@ -56,7 +59,7 @@ concedes.
 
 namespace Ladusaw1979
 
-open PolarityItem Quantifier Quantifier.Det LicensingContext Operator
+open PolarityItem Quantifier Quantifier.Det Operator
 
 /-! ### Downward entailment -/
 
@@ -103,12 +106,13 @@ theorem isUpwardEntailing_materialConsequent : IsUpwardEntailing materialConsequ
 
 /-- The environments of §4 that the library's licensing contexts cover: *not* (38), *no* NP (46a),
 *without* (104), the restrictor of *every* (47b), *few* NP (61), *at most n* NP (52a), the
-antecedent of a conditional (128), *before* (123) and *too* ADJ *to* (99), with the comparative,
-which is on the list of triggers on p. 133 but which §4 does not test. -/
+antecedent of a conditional (128), *before* (123) and *too* ADJ *to* (99), whose meaning the
+library also gives the comparative, which is on the list of triggers on p. 133 but which §4 does
+not test. -/
 noncomputable def environments : List Operator :=
-  [negation.operator, nobody.operator, withoutClause.operator, universalRestrictor.operator,
-    few.operator, atMost.operator, materialAntecedent, beforeClause.operator, tooTo.operator,
-    clausalComparative.operator]
+  [negation, nobody, withoutClause, universalRestrictor,
+    few, atMost, materialAntecedent, beforeClause,
+    .classical exceedsFamily]
 
 theorem isDownwardEntailing_of_mem_environments : ∀ c ∈ environments, IsDownwardEntailing c := by
   simp only [environments, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
@@ -120,8 +124,7 @@ theorem isDownwardEntailing_of_mem_environments : ∀ c ∈ environments, IsDown
     holds_few_iff.2 le_rfl,
     holds_atMost_iff.2 le_rfl, isDownwardEntailing_materialAntecedent,
     (holds_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide),
-    (holds_tooTo_iff (s := .monotoneDecreasing)).2 (by decide),
-    (holds_clausalComparative_iff (s := .monotoneDecreasing)).2 (by decide)⟩
+    (holds_exceedsFamily_iff (s := .monotoneDecreasing)).2 (by decide)⟩
 
 theorem licenses_of_isDownwardEntailing {L : Operator}
     (hc : IsDownwardEntailing L) (hn : ¬ L.IsStrawsonUE) : L.Admits .weak :=
@@ -141,7 +144,7 @@ theorem licenses_iff_isDownwardEntailing {F : ClassicalFamily}
   ⟨isDownwardEntailing_of_licenses, fun h ↦ licenses_of_isDownwardEntailing h hn⟩
 
 -- negation licenses the weak items, being downward and not upward entailing
-example : negation.operator.Admits .weak :=
+example : negation.Admits .weak :=
   (licenses_iff_isDownwardEntailing not_isStrawsonUE_negation).2
     (holds_negation .monotoneDecreasing)
 
@@ -279,13 +282,13 @@ def upwardOperator : Operator := .classical ⟨PUnit, fun _ ↦ Prop, fun _ ↦ 
 
 /-- The meaning of an expression, the licenser it places over its scope. -/
 noncomputable def Expression.meaning : Expression → Operator
-  | .not => negation.operator
+  | .not => negation
   | .det d => .classical ⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p R ↦ d.denote R p.A⟩
   | .qnp d => .classical ⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p ↦ d.denote p.A⟩
-  | .without => withoutClause.operator
-  | .before => beforeClause.operator
-  | .tooTo => LicensingContext.tooTo.operator
-  | .doubt => doubtVerb.operator
+  | .without => withoutClause
+  | .before => beforeClause
+  | .tooTo => (.classical exceedsFamily)
+  | .doubt => doubtVerb
   | .antecedent => materialAntecedent
   | .onlyNP => Ladusaw1979.onlyNP
   | .«only» => onlyScope
@@ -376,7 +379,8 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
     exact iff_of_true ((holds_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | tooTo =>
-    exact iff_of_true ((holds_tooTo_iff (s := .monotoneDecreasing)).2 (by decide)) (by decide)
+    exact iff_of_true ((holds_exceedsFamily_iff (s := .monotoneDecreasing)).2 (by decide))
+      (by decide)
   | doubt =>
     exact iff_of_true ((holds_doubtVerb_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
@@ -428,8 +432,8 @@ abbrev nItem : PolarityItem.Distribution := .weak
 -- (139)–(141), p. 170: the fragment's positive polarity items are blocked by *no one* and not by
 -- *few* or *at most*.
 theorem admits_wItem :
-    ¬ LicensingContext.nobody.Admits wItem ∧ LicensingContext.few.Admits wItem ∧
-      LicensingContext.atMost.Admits wItem := by
+    ¬ nobody.Admits wItem ∧ few.Admits wItem ∧ atMost.Admits wItem := by
+  simp only [wItem, admits_ppi_iff, holds_nobody_iff, holds_few_iff, holds_atMost_iff]
   decide
 
 /-! ### The Inherent Scope Convention -/
