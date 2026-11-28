@@ -19,8 +19,7 @@ the narrow one](##some_any_complementary). The Inherent Scope Convention makes t
 A meaning inherits a mark from a polarity item; a trigger removes the mark of a negative polarity
 item [for good](##not_isN_scope), and no meaning so marked reaches the root; a clause boundary
 removes the mark of a positive polarity item, and no meaning so marked becomes the scope of a
-negation. A trigger is a downward-entailing expression, the condition [the library's licensing
-theory agrees with](##licenses_iff_isDownwardEntailing), whereas [only some triggers block positive
+negation. A trigger is a downward-entailing expression, whereas [only some triggers block positive
 polarity items](##exists_trigger_not_negation), the overt negations. The convention [gives the
 paper's judgments](##rows_predicted), but for *few* in its restrictor, which the paper itself
 concedes.
@@ -32,19 +31,18 @@ concedes.
   expressions over its polarity item, whether a trigger follows the item, and whether a clause
   boundary intervenes. Its readings are the one with the item in scope and, for an NP, the one that
   stores the item above the expressions.
-* Expressions denote the library's licensers. *Never* reads as *no* over times, *rarely*, *seldom*
+* An expression is tested as the function it denotes on its scope, the library's function for
+  the construction where it has one. *Never* reads as *no* over times, *rarely*, *seldom*
   and *hardly* as *few*, which the paper takes them to parallel, and *fail* as negation over an
   infinitive, its assertion. *Upward* stands for the expressions the paper's entailment tests find
   upward entailing, whose meanings it does not give.
 * *Only* denotes its assertion, as in the paper, with the implicature left out. The library's
-  `Operator.onlyFocus` is von Fintel's, downward entailing modulo that presupposition.
+  focus *only* is von Fintel's, downward entailing modulo that presupposition.
 * Ladusaw reads a conditional antecedent as the antecedent of a material conditional, which is
-  downward entailing (`materialAntecedent`); the library's `Operator.conditionalAntecedent`
-  is von Fintel's counterfactual, downward entailing only modulo its presupposition.
-* The library's licensing condition asks in addition that the operator not be upward entailing,
-  which a constant operator is, though the definition of downward entailment counts it as downward
-  entailing; the biconditional is stated for the operators that are not. The anti-additive licensers
-  and the strong polarity items postdate the dissertation.
+  downward entailing; the library's conditional antecedent is von Fintel's counterfactual,
+  downward entailing only modulo its presupposition.
+* The fragment's polarity items are of two kinds, those that give an N-meaning and those that give
+  a W-meaning, and an item is here only its kind.
 * The denial negation of chapter VII and the pragmatics of questions of chapter VIII are not
   formalized, nor are the attitude verbs *surprised* and *amazed*, for which the paper appeals to
   intuitions of likelihood rather than entailment. The rows that are denials are marked, and
@@ -63,100 +61,13 @@ open PolarityItem Quantifier Quantifier.Det Operator
 
 /-! ### Downward entailment -/
 
-/-- An environment is downward entailing when every operator it places over the item reverses
-entailment, the inclusion of its arguments. -/
-def IsDownwardEntailing (L : Operator) : Prop := L.Holds .monotoneDecreasing
-
-/-- An environment is upward entailing when every operator it places over the item preserves
-entailment. -/
-def IsUpwardEntailing (L : Operator) : Prop := L.IsStrawsonUE
-
--- (37), p. 145
-theorem isDownwardEntailing_classical_iff {F : ClassicalFamily} :
-    IsDownwardEntailing (.classical F) ↔ ∀ p, Antitone (F.op p) :=
-  Iff.rfl
-
--- (39), p. 146
-theorem isUpwardEntailing_classical_iff {F : ClassicalFamily} :
-    IsUpwardEntailing (.classical F) ↔ ∀ p, Monotone (F.op p) :=
-  Iff.rfl
-
-/-- The other clause of a conditional, over worlds. -/
-structure OtherClause where
-  /-- The worlds. -/
-  W : Type
-  /-- The clause. -/
-  q : Set W
-
-/-- The antecedent of a material conditional, Ladusaw's reading of conditional antecedents. -/
-def materialAntecedent : Operator :=
-  .classical ⟨OtherClause, fun p ↦ Set p.W, fun p ↦ Set p.W, fun p P ↦ Pᶜ ∪ p.q⟩
-
-/-- The consequent of a material conditional. -/
-def materialConsequent : Operator :=
-  .classical ⟨OtherClause, fun p ↦ Set p.W, fun p ↦ Set p.W, fun p P ↦ p.qᶜ ∪ P⟩
-
 -- (128), p. 167
-theorem isDownwardEntailing_materialAntecedent : IsDownwardEntailing materialAntecedent :=
-  fun _ _ _ h ↦ Set.union_subset_union_left _ (Set.compl_subset_compl.mpr h)
+theorem antitone_materialAntecedent {W : Type*} (q : Set W) : Antitone fun P : Set W ↦ Pᶜ ∪ q :=
+  fun _ _ h ↦ Set.union_subset_union_left _ (Set.compl_subset_compl.mpr h)
 
 -- (129), p. 167
-theorem isUpwardEntailing_materialConsequent : IsUpwardEntailing materialConsequent :=
-  isUpwardEntailing_classical_iff.2 fun _ _ _ h ↦ Set.union_subset_union_right _ h
-
-/-- The environments of §4 that the library's licensing contexts cover: *not* (38), *no* NP (46a),
-*without* (104), the restrictor of *every* (47b), *few* NP (61), *at most n* NP (52a), the
-antecedent of a conditional (128), *before* (123) and *too* ADJ *to* (99), whose meaning the
-library also gives the comparative, which is on the list of triggers on p. 133 but which §4 does
-not test. -/
-noncomputable def environments : List Operator :=
-  [negation, nobody, withoutClause, universalRestrictor,
-    few, atMost, materialAntecedent, beforeClause,
-    .classical exceedsFamily]
-
-theorem isDownwardEntailing_of_mem_environments : ∀ c ∈ environments, IsDownwardEntailing c := by
-  simp only [environments, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    forall_eq]
-  exact ⟨holds_negation .monotoneDecreasing,
-    (holds_nobody_iff (s := .monotoneDecreasing)).2 (by decide),
-    (holds_withoutClause_iff (s := .monotoneDecreasing)).2 (by decide),
-    (holds_universalRestrictor_iff (s := .monotoneDecreasing)).2 (by decide),
-    holds_few_iff.2 le_rfl,
-    holds_atMost_iff.2 le_rfl, isDownwardEntailing_materialAntecedent,
-    (holds_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide),
-    (holds_exceedsFamily_iff (s := .monotoneDecreasing)).2 (by decide)⟩
-
-theorem licenses_of_isDownwardEntailing {L : Operator}
-    (hc : IsDownwardEntailing L) (hn : ¬ L.IsStrawsonUE) : L.Admits .weak :=
-  Operator.admits_weak_iff.2 ⟨isStrawsonDE_of_holds_monotoneDecreasing hc, hn⟩
-
-theorem isDownwardEntailing_of_licenses {F : ClassicalFamily}
-    (h : (Operator.classical F).Admits .weak) :
-    IsDownwardEntailing (.classical F) :=
-  isDownwardEntailing_classical_iff.mpr (Operator.admits_weak_iff.1 h).1
-
-/-- A construction whose operators are functions between lattices, and not all upward entailing,
-licenses the weak negative polarity items exactly when it is downward entailing, (40), p. 147. -/
-theorem licenses_iff_isDownwardEntailing {F : ClassicalFamily}
-    (hn : ¬ (Operator.classical F).IsStrawsonUE) :
-    (Operator.classical F).Admits .weak ↔
-      IsDownwardEntailing (.classical F) :=
-  ⟨isDownwardEntailing_of_licenses, fun h ↦ licenses_of_isDownwardEntailing h hn⟩
-
--- negation licenses the weak items, being downward and not upward entailing
-example : negation.Admits .weak :=
-  (licenses_iff_isDownwardEntailing not_isStrawsonUE_negation).2
-    (holds_negation .monotoneDecreasing)
-
-/-- A constant operator into truth values. -/
-abbrev constFamily : ClassicalFamily := ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop, fun _ _ ↦ True⟩
-
--- a constant operator is downward entailing, as Ladusaw's condition counts it, but it licenses
--- nothing, being upward entailing as well
-example : IsDownwardEntailing (.classical constFamily) ∧
-    ¬ (Operator.classical constFamily).Admits .weak :=
-  ⟨isDownwardEntailing_classical_iff.2 fun _ _ _ _ ↦ le_rfl, fun h ↦
-    (Operator.admits_weak_iff.1 h).2 fun _ _ _ _ ↦ le_rfl⟩
+theorem monotone_materialConsequent {W : Type*} (q : Set W) : Monotone fun P : Set W ↦ qᶜ ∪ P :=
+  fun _ _ h ↦ Set.union_subset_union_right _ h
 
 /-! ### The theorem about modifiers -/
 
@@ -267,41 +178,30 @@ inductive Expression where
   | upward
   deriving DecidableEq
 
-/-- The assertion of NP-focus *only*, *no one who is not NP* (113b), for an NP denoting a set of
-sets. -/
-def onlyNP : Operator :=
-  .classical ⟨Predicate, fun p ↦ Set (Set p.ι), fun _ ↦ Prop, fun p Q ↦ p.A ⊆ ⋂₀ Q⟩
-
-/-- The assertion of *only* NP in its scope. -/
-def onlyScope : Operator :=
-  .classical ⟨Predicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p P ↦ P ⊆ p.A⟩
-
-/-- An expression that the paper's entailment tests find upward entailing and whose meaning it does
-not give, *with*, *after*, *enough*, *in favor of*, *sure*, *suspect*, *manage*, *if S*. -/
-def upwardOperator : Operator := .classical ⟨PUnit, fun _ ↦ Prop, fun _ ↦ Prop, fun _ P ↦ P⟩
-
-/-- The meaning of an expression, the licenser it places over its scope. -/
-noncomputable def Expression.meaning : Expression → Operator
-  | .not => negation
-  | .det d => .classical ⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p R ↦ d.denote R p.A⟩
-  | .qnp d => .classical ⟨FinitePredicate, fun p ↦ Set p.ι, fun _ ↦ Prop, fun p ↦ d.denote p.A⟩
-  | .without => withoutClause
-  | .before => beforeClause
-  | .tooTo => (.classical exceedsFamily)
-  | .doubt => doubtVerb
-  | .antecedent => materialAntecedent
-  | .onlyNP => Ladusaw1979.onlyNP
-  | .«only» => onlyScope
-  | .upward => upwardOperator
+/-- An expression is a trigger when it is downward entailing, (40), p. 147: the function it denotes
+on its scope reverses entailment in every model. A determiner is tested on its restrictor and a
+quantifier NP on its scope; a conditional antecedent is the antecedent of a material conditional,
+(128); NP-focus *only* asserts *no one who is not NP*, (113b), for an NP denoting a set of sets;
+and `upward` stands for *with*, *after*, *enough*, *in favor of*, *sure*, *suspect*, *manage* and
+*if S*, which the entailment tests find upward entailing and whose meanings are not given. -/
+def Expression.IsTrigger : Expression → Prop
+  | .not => ∀ α : Type, Antitone (Context.negation α)
+  | .det d => ∀ p : FinitePredicate, Antitone fun R : Set p.ι ↦ (d.denote R p.A : Prop)
+  | .qnp d => ∀ p : FinitePredicate, Antitone (d.denote p.A)
+  | .without => ∀ p, Antitone (Context.withoutClause p)
+  | .before => ∀ p, Antitone (Context.beforeClause p)
+  | .tooTo => ∀ p, Antitone (Context.exceeds p)
+  | .doubt => ∀ p, Antitone (Context.doubtVerb p)
+  | .antecedent => ∀ (W : Type) (q : Set W), Antitone fun P : Set W ↦ Pᶜ ∪ q
+  | .onlyNP => ∀ p : Predicate, Antitone fun Q : Set (Set p.ι) ↦ p.A ⊆ ⋂₀ Q
+  | .«only» => ∀ p : Predicate, Antitone fun P : Set p.ι ↦ P ⊆ p.A
+  | .upward => Antitone (id : Prop → Prop)
 
 -- For a proper name the assertion of *only* is *no one who is not that individual*, (113b), p. 165.
 theorem subset_sInter_name_iff {ι : Type} (j : ι) (P : Set ι) :
     P ⊆ ⋂₀ {S | j ∈ S} ↔ ∀ x ∈ P, x = j := by
   refine ⟨fun h x hx ↦ ?_, fun h x hx S hS ↦ h x hx ▸ hS⟩
   simpa using h hx {y | y = j} rfl
-
-/-- An expression is a trigger when it is downward entailing, (40), p. 147. -/
-def Expression.IsTrigger (e : Expression) : Prop := IsDownwardEntailing e.meaning
 
 /-- The triggers among the expressions. -/
 def triggers : List Expression :=
@@ -311,14 +211,12 @@ def triggers : List Expression :=
 private theorem isTrigger_det_iff (d : Determiner) :
     (Expression.det d).IsTrigger ↔ ∀ (ι : Type) [Fintype ι] (A : Set ι),
       Antitone fun R ↦ (d.denote R A : Prop) :=
-  isDownwardEntailing_classical_iff.trans
-    ⟨fun h ι _ A ↦ h ⟨⟨ι, A⟩⟩, fun h p ↦ h p.ι p.A⟩
+  ⟨fun h ι _ A ↦ h ⟨⟨ι, A⟩⟩, fun h p ↦ h p.ι p.A⟩
 
 private theorem isTrigger_qnp_iff (d : Determiner) :
     (Expression.qnp d).IsTrigger ↔ ∀ (ι : Type) [Fintype ι] (A : Set ι),
       Antitone (d.denote A) :=
-  isDownwardEntailing_classical_iff.trans
-    ⟨fun h ι _ A ↦ h ⟨⟨ι, A⟩⟩, fun h p ↦ h p.ι p.A⟩
+  ⟨fun h ι _ A ↦ h ⟨⟨ι, A⟩⟩, fun h p ↦ h p.ι p.A⟩
 
 theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
   have hdet (d : Determiner) (h : Expression.det d ∉ triggers)
@@ -384,18 +282,18 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
   | doubt =>
     exact iff_of_true ((holds_doubtVerb_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
-  | antecedent => exact iff_of_true isDownwardEntailing_materialAntecedent (by decide)
+  | antecedent => exact iff_of_true (fun _ q ↦ antitone_materialAntecedent q) (by decide)
   | onlyNP =>
-    have hde : IsDownwardEntailing Ladusaw1979.onlyNP := isDownwardEntailing_classical_iff.2
+    have hde : Expression.onlyNP.IsTrigger :=
       fun _ _ _ h hP ↦ Set.Subset.trans hP (Set.sInter_subset_sInter h)
     exact iff_of_true hde (by decide)
   | «only» =>
-    have hde : IsDownwardEntailing onlyScope := isDownwardEntailing_classical_iff.2
+    have hde : Expression.«only».IsTrigger :=
       fun _ _ _ h hP ↦ Set.Subset.trans h hP
     exact iff_of_true hde (by decide)
   | upward =>
     refine iff_of_false (fun h ↦ ?_) (by decide)
-    exact (isDownwardEntailing_classical_iff.1 h ⟨⟩ (le_top : False ≤ True) : True → False) trivial
+    exact (h (le_top : False ≤ True) : True → False) trivial
 
 instance : DecidablePred Expression.IsTrigger := fun e ↦ decidable_of_iff _ (isTrigger_iff e).symm
 
@@ -421,20 +319,11 @@ block a positive polarity item, (139d), p. 170. -/
 theorem exists_trigger_not_negation : ∃ e : Expression, e.IsTrigger ∧ ¬ e.IsNegation :=
   ⟨.qnp .atMostThree, (isTrigger_iff _).2 (by decide), id⟩
 
-/-- The class of the fragment's positive polarity items, *someone*, *already* and *rather*, which
-anti-additive strength blocks. -/
-abbrev wItem : PolarityItem.Distribution := .ppi .antiAdditive
-
-/-- The class of the fragment's negative polarity items, *any*, *ever* and *yet*, which weak
-strength licenses. -/
-abbrev nItem : PolarityItem.Distribution := .weak
-
--- (139)–(141), p. 170: the fragment's positive polarity items are blocked by *no one* and not by
--- *few* or *at most*.
-theorem admits_wItem :
-    ¬ nobody.Admits wItem ∧ few.Admits wItem ∧ atMost.Admits wItem := by
-  simp only [wItem, admits_ppi_iff, holds_nobody_iff, holds_few_iff, holds_atMost_iff]
-  decide
+/-- The two kinds of polarity item of the fragment: *any*, *ever* and *yet* give an N-meaning, and
+*someone*, *already* and *rather* a W-meaning. -/
+inductive Item where
+  | n | w
+  deriving DecidableEq
 
 /-! ### The Inherent Scope Convention -/
 
@@ -448,7 +337,7 @@ inductive Order where
 expressions and clause boundaries over them. -/
 inductive Interp where
   /-- The meaning of a polarity item, by its class. -/
-  | item (k : PolarityItem.Distribution)
+  | item (k : Item)
   /-- An expression taking a meaning in its scope. -/
   | scope (f : Expression) (o : Order) (s : Interp)
   /-- A meaning forming an S̄. -/
@@ -461,7 +350,7 @@ namespace Interp
 /-- The meaning has an N-mark from a clausemate: inherited, (48A.i), p. 113, and removed by a
 trigger that precedes, (48A.ii). -/
 def NMate : Interp → Prop
-  | .item e => e.IsNPI
+  | .item e => e = .n
   | .scope f o s => s.NMate ∧ ¬ (f.IsTrigger ∧ o = .precedes)
   | .clause _ => False
   | .pair s t => s.NMate ∨ t.NMate
@@ -478,7 +367,7 @@ def IsN (i : Interp) : Prop := i.NMate ∨ i.NLow
 
 /-- The meaning is a W-meaning: inherited, (48A.i), and lost at an S̄, (48A.iii), p. 113. -/
 def IsW : Interp → Prop
-  | .item e => e.IsPPI
+  | .item e => e = .w
   | .scope _ _ s => s.IsW
   | .clause _ => False
   | .pair s t => s.IsW ∨ t.IsW
@@ -495,7 +384,7 @@ is the scope of a negation, (48B.ii). -/
 def Survives (i : Interp) : Prop := ¬ i.IsN ∧ i.Licit
 
 instance decidableNMate : DecidablePred NMate
-  | .item e => inferInstanceAs (Decidable e.IsNPI)
+  | .item e => inferInstanceAs (Decidable (e = .n))
   | .scope _ _ s => @instDecidableAnd _ _ (decidableNMate s) inferInstance
   | .clause _ => inferInstanceAs (Decidable False)
   | .pair s t => @instDecidableOr _ _ (decidableNMate s) (decidableNMate t)
@@ -507,7 +396,7 @@ instance decidableNLow : DecidablePred NLow
   | .pair s t => @instDecidableOr _ _ (decidableNLow s) (decidableNLow t)
 
 instance decidableIsW : DecidablePred IsW
-  | .item e => inferInstanceAs (Decidable e.IsPPI)
+  | .item e => inferInstanceAs (Decidable (e = .w))
   | .scope _ _ s => decidableIsW s
   | .clause _ => inferInstanceAs (Decidable False)
   | .pair s t => @instDecidableOr _ _ (decidableIsW s) (decidableIsW t)
@@ -537,36 +426,26 @@ open Interp English.PolarityItems
 /-- Under negation *some* has only the reading above it and *any* only the reading below it, so
 (4c) and (4d) are unambiguous and not synonymous, p. 91. -/
 theorem some_any_complementary :
-    (¬ (scope .not .precedes (item wItem)).Survives ∧ (item wItem).Survives) ∧
-      ((scope .not .precedes (item nItem)).Survives ∧ ¬ (item nItem).Survives) := by
+    (¬ (scope .not .precedes (item .w)).Survives ∧ (item .w).Survives) ∧
+      ((scope .not .precedes (item .n)).Survives ∧ ¬ (item .n).Survives) := by
   decide
 
 -- (7b), p. 135: two negations make an upward-entailing context, and the convention admits the item
 -- all the same, having discharged its mark at the lower one.
 example {W : Type*} : Monotone fun P : Set W ↦ Pᶜᶜ := fun _ _ h ↦ by simpa using h
 
-theorem survives_iff_licenses (f : Expression) (hc : ∃ F, f.meaning = .classical F)
-    (hn : ¬ f.meaning.IsStrawsonUE) :
-    (scope f .precedes (item nItem)).Survives ↔ f.meaning.Admits nItem := by
-  obtain ⟨F, hF⟩ := hc
-  have hN : nItem.IsNPI := by decide
-  have hP : ¬ nItem.IsPPI := by decide
-  rw [hF] at hn ⊢
-  rw [licenses_iff_isDownwardEntailing hn, ← hF]
-  refine ⟨fun ⟨h, _⟩ ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
-  · by_contra ht
-    exact h (.inl ⟨hN, fun hh ↦ ht hh.1⟩)
-  · rintro (⟨_, hh⟩ | ⟨hh, _⟩)
-    · exact hh ⟨h, rfl⟩
-    · exact hh
-  · exact ⟨trivial, fun _ ↦ hP⟩
+-- A negative polarity item in the scope of a preceding expression survives exactly when the
+-- expression is a trigger.
+theorem survives_scope_item_iff (f : Expression) :
+    (scope f .precedes (item .n)).Survives ↔ f.IsTrigger := by
+  simp [Survives, IsN, NMate, NLow, Licit, IsW]
 
 /-! ### The judgments -/
 
-/-- The polarity items of the rows, by their classes. -/
-def items : List (String × PolarityItem.Distribution) :=
-  [(any.form, nItem), (ever.form, nItem), (yet.form, nItem), (someone.form, wItem),
-    (already.form, wItem), (rather.form, wItem)]
+/-- The polarity items of the rows, by their kinds. -/
+def items : List (String × Item) :=
+  [(any.form, .n), (ever.form, .n), (yet.form, .n), (someone.form, .w),
+    (already.form, .w), (rather.form, .w)]
 
 /-- The expressions of the rows. *Never* and *no* NP are `no`; *rarely*, *seldom*, *hardly* and
 *few* NP are `few`; *fail* is `not`. -/
