@@ -164,15 +164,19 @@ its licenser: the weak items wherever the licenser is downward entailing modulo 
 the strong items where it is still downward entailing with presupposition and direct implicature
 counted, (1), (7), (14), (15), (39)–(41). -/
 theorem judgments_predicted :
-    ∀ e ∈ all, ∀ ℓ ∈ licenser e, ℓ ≠ .few → ∀ s ∈ strength e,
-      (e.judgment = .acceptable ↔ Predicted ℓ s) := by
+    ∀ x : Example, ∀ ℓ ∈ x.licenser, ℓ ≠ .few → ∀ s ∈ x.strength,
+      x.datum.judgment.band = .ofProp (Predicted ℓ s) := by
+  decide +kernel
+
+-- Every example names its licenser and the strength of its item, so none is left untested.
+theorem covered : ∀ x : Example, x.licenser.isSome ∧ x.strength.isSome := by
   decide +kernel
 
 /-- Strong items are attested under *few*, (16)–(18), whose enriched meaning is not downward
 entailing. -/
 theorem few_attested :
-    ∀ e ∈ all, licenser e = some .few →
-      e.judgment = .acceptable ∧ Predicted .few .weak ∧ ¬ Predicted .few .strong := by
+    ∀ x : Example, x.licenser = some .few →
+      x.datum.judgment.band = .accepted ∧ Predicted .few .weak ∧ ¬ Predicted .few .strong := by
   decide +kernel
 
 /-- With *no* left off its scale, (78), *few* has no direct implicature and licenses the strong

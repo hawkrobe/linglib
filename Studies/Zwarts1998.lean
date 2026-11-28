@@ -72,8 +72,12 @@ instance : ∀ q s, Decidable (Holds q s)
 /-- An example is acceptable exactly when its negative expression has the strength that the laws
 require of the context of its item, (1)–(4), (21) and (22). -/
 theorem judgments_predicted :
-    ∀ e ∈ all, ∀ q ∈ expression e, ∀ i ∈ item e,
-      (e.judgment = .acceptable ↔ Holds q (required i)) := by
+    ∀ x : Example, ∀ q ∈ x.expression, ∀ i ∈ x.item,
+      x.datum.judgment.band = .ofProp (Holds q (required i)) := by
+  decide +kernel
+
+-- Every example names its negative expression and its item, so none is left untested.
+theorem covered : ∀ x : Example, x.expression.isSome ∧ x.item.isSome := by
   decide +kernel
 
 open Dutch.PolarityItems German.PolarityItems English.PolarityItems in
@@ -92,8 +96,9 @@ def entry : Item → PolarityItem × List String
 
 -- The words of the item of each example occur in the example and in the form of its entry.
 theorem items_attested :
-    ∀ e ∈ all, ∀ i ∈ item e, ∀ w ∈ (entry i).2,
-      w.toList ∈ Datum.wordsOf e.primaryText ∧ w.toList <:+: (entry i).1.form.toList := by
+    ∀ x : Example, ∀ i ∈ x.item, ∀ w ∈ (entry i).2,
+      w.toList ∈ Datum.wordsOf x.datum.primaryText ∧
+        w.toList <:+: (entry i).1.form.toList := by
   decide +kernel
 
 /-! ### Quantifiers on a Boolean algebra

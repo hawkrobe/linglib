@@ -365,4 +365,121 @@ def item (e : Datum) : Option Item :=
     ("auchNurIrgendetwas", .auchNurIrgendetwas), ("sonderlich", .sonderlich),
     ("oneBit", .oneBit), ("mals", .mals)]
 
+/-- The examples of the paper. -/
+inductive Example where
+  | ex_1a
+  | ex_1b
+  | ex_1c
+  | ex_1d
+  | ex_2a
+  | ex_2b
+  | ex_2c
+  | ex_2d
+  | ex_3a
+  | ex_3b
+  | ex_3c
+  | ex_3d
+  | ex_4a
+  | ex_4b
+  | ex_4c
+  | ex_4d
+  | ex_21a
+  | ex_21b
+  | ex_21c
+  | ex_22a
+  | ex_22b
+  | ex_22c
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_1a, .ex_1b, .ex_1c, .ex_1d, .ex_2a, .ex_2b, .ex_2c, .ex_2d, .ex_3a, .ex_3b, .ex_3c,
+    .ex_3d, .ex_4a, .ex_4b, .ex_4c, .ex_4d, .ex_21a, .ex_21b, .ex_21c, .ex_22a, .ex_22b, .ex_22c]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_1a => _root_.Zwarts1998.Examples.ex_1a
+  | .ex_1b => _root_.Zwarts1998.Examples.ex_1b
+  | .ex_1c => _root_.Zwarts1998.Examples.ex_1c
+  | .ex_1d => _root_.Zwarts1998.Examples.ex_1d
+  | .ex_2a => _root_.Zwarts1998.Examples.ex_2a
+  | .ex_2b => _root_.Zwarts1998.Examples.ex_2b
+  | .ex_2c => _root_.Zwarts1998.Examples.ex_2c
+  | .ex_2d => _root_.Zwarts1998.Examples.ex_2d
+  | .ex_3a => _root_.Zwarts1998.Examples.ex_3a
+  | .ex_3b => _root_.Zwarts1998.Examples.ex_3b
+  | .ex_3c => _root_.Zwarts1998.Examples.ex_3c
+  | .ex_3d => _root_.Zwarts1998.Examples.ex_3d
+  | .ex_4a => _root_.Zwarts1998.Examples.ex_4a
+  | .ex_4b => _root_.Zwarts1998.Examples.ex_4b
+  | .ex_4c => _root_.Zwarts1998.Examples.ex_4c
+  | .ex_4d => _root_.Zwarts1998.Examples.ex_4d
+  | .ex_21a => _root_.Zwarts1998.Examples.ex_21a
+  | .ex_21b => _root_.Zwarts1998.Examples.ex_21b
+  | .ex_21c => _root_.Zwarts1998.Examples.ex_21c
+  | .ex_22a => _root_.Zwarts1998.Examples.ex_22a
+  | .ex_22b => _root_.Zwarts1998.Examples.ex_22b
+  | .ex_22c => _root_.Zwarts1998.Examples.ex_22c
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Zwarts1998.Examples.all := rfl
+
+/-- The value the example records under `expression`. -/
+def Example.expression : Example → Option Expression
+  | .ex_1a => some .atMost
+  | .ex_1b => some .noOne
+  | .ex_1c => some .few
+  | .ex_1d => some .noneOf
+  | .ex_2a => some .atMost
+  | .ex_2b => some .noOne
+  | .ex_2c => some .few
+  | .ex_2d => some .noneOf
+  | .ex_3a => some .atMost
+  | .ex_3b => some .noOne
+  | .ex_3c => some .few
+  | .ex_3d => some .noneOf
+  | .ex_4a => some .atMost
+  | .ex_4b => some .noOne
+  | .ex_4c => some .few
+  | .ex_4d => some .noneOf
+  | .ex_21a => some .few
+  | .ex_21b => some .no
+  | .ex_21c => some .not
+  | .ex_22a => some .few
+  | .ex_22b => some .notOne
+  | .ex_22c => some .not
+
+theorem Example.expression_datum :
+    ∀ x : Example, _root_.Zwarts1998.Examples.expression x.datum = x.expression := by
+  decide +kernel
+
+/-- The value the example records under `item`. -/
+def Example.item : Example → Option Item
+  | .ex_1a => some .hoeven
+  | .ex_1b => some .hoeven
+  | .ex_1c => some .kunnenVelen
+  | .ex_1d => some .kunnenVelen
+  | .ex_2a => some .ookMaarIets
+  | .ex_2b => some .ookMaarIets
+  | .ex_2c => some .bijster
+  | .ex_2d => some .bijster
+  | .ex_3a => some .brauchen
+  | .ex_3b => some .brauchen
+  | .ex_3c => some .ausstehenKoennen
+  | .ex_3d => some .ausstehenKoennen
+  | .ex_4a => some .auchNurIrgendetwas
+  | .ex_4b => some .auchNurIrgendetwas
+  | .ex_4c => some .sonderlich
+  | .ex_4d => some .sonderlich
+  | .ex_21a => some .oneBit
+  | .ex_21b => some .oneBit
+  | .ex_21c => some .oneBit
+  | .ex_22a => some .mals
+  | .ex_22b => some .mals
+  | .ex_22c => some .mals
+
+theorem Example.item_datum :
+    ∀ x : Example, _root_.Zwarts1998.Examples.item x.datum = x.item := by
+  decide +kernel
+
 end Zwarts1998.Examples

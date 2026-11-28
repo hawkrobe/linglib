@@ -62,6 +62,10 @@
       ]
     }
   ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper."
+  },
   "inferences": [
     {
       "id": "gajewski2011_inf5",

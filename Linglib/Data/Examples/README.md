@@ -409,5 +409,7 @@ labels of natural language inference data.
 
 A row is one direction, so an equivalence a source prints is two rows with one `paperLabel`. The
 generator writes each row as an `InferenceJudgment` (`Inference.lean`) and their list as
-`inferences`. The rows hold no relation between meanings: which relation predicts the label is
+`inferences`. In a file that declares an index it also writes their finite type,
+`Examples.Inference`, with `Inference.all` and `Inference.row`, so that a study names an inference
+judgment as it names an example. The rows hold no relation between meanings: which relation predicts the label is
 the study's linking function.

@@ -102,6 +102,10 @@
       ]
     }
   ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper."
+  },
   "examples": [
     {
       "id": "zwarts1998_1a",

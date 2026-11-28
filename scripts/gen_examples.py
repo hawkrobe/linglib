@@ -784,8 +784,11 @@ def emit_readings(rd: dict) -> str:
             f"  e.readings.lookup r.label")
 
 
-def emit_inferences(rows: list, author_year_lower: str, where: str) -> str:
-    """The inference judgments of a paper, each a definition, and their list."""
+def emit_inferences(rows: list, author_year_lower: str, where: str,
+                    author_year: str | None = None) -> str:
+    """The inference judgments of a paper, each a definition, and their list. With `author_year`,
+    which a file that declares an index passes, also the finite type of them, as the index gives
+    for the examples: a study names and compares inference judgments by its constructors."""
     out, names = [], []
     for i, row in enumerate(rows):
         w = f"{where}: inferences[{i}]"
@@ -817,6 +820,18 @@ def emit_inferences(rows: list, author_year_lower: str, where: str) -> str:
     label := .{row["label"]} }}""")
     out.append("/-- The inference judgments of the paper. -/\n"
                f"def inferences : List InferenceJudgment := [{', '.join(names)}]")
+    if author_year is not None:
+        ctors = "\n".join(f"  | {n}" for n in names)
+        arms = "\n".join(f"  | .{n} => _root_.{author_year}.Examples.{n}" for n in names)
+        out.append(
+            "/-- The inference judgments of the paper, by name. -/\n"
+            f"inductive Inference where\n{ctors}\n  deriving DecidableEq, Repr, Fintype\n\n"
+            "/-- Every inference judgment of the file, in its order. -/\n"
+            f"def Inference.all : List Inference :=\n  [{', '.join('.' + n for n in names)}]\n\n"
+            "/-- The row of an inference judgment. -/\n"
+            f"def Inference.row : Inference → InferenceJudgment\n{arms}\n\n"
+            "theorem Inference.map_row_all :\n"
+            f"    Inference.all.map Inference.row = _root_.{author_year}.Examples.inferences := rfl")
     return "\n\n".join(out)
 
 
@@ -856,8 +871,12 @@ def emit_module(author_year: str, examples: list, features: list | None = None,
     typed = (features or readings is not None or spans is not None or boundaries is not None
              or index is not None)
     if inferences:
+        if index is not None and any(ft["type"] == "Inference" for ft in features):
+            raise ValueError("a feature type named `Inference` clashes with the index of the "
+                             "inference judgments")
         feats += "\n\n" + emit_inferences(
-            inferences, ay_lower, f"Linglib/Data/Examples/{author_year}.json")
+            inferences, ay_lower, f"Linglib/Data/Examples/{author_year}.json",
+            author_year if index is not None else None)
     imports = "import Linglib.Data.Examples.Schema" + (
         "\nimport Linglib.Data.Examples.Inference" if inferences else "") + (
         "\nimport Linglib.Data.Examples.Readers" if features else "") + (
