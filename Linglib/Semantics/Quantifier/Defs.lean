@@ -6,7 +6,7 @@ public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Order.Monotone.Defs
-public import Linglib.Semantics.Negation.Strength
+public import Linglib.Semantics.Negation.Strength.Basic
 
 /-!
 # Quantifiers and determiner denotations

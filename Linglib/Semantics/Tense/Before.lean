@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Negation.Strength
+public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Core.Order.StrictBounds
 public import Linglib.Logic.Temporal.IntervalProperty
 

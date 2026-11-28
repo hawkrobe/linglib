@@ -8,6 +8,7 @@ module
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Semantics.PolarityItem.Basic
 public import Linglib.Semantics.PolarityItem.Licenser
+public import Linglib.Semantics.Negation.Strength.Hom
 public import Linglib.Semantics.Embedding.NegRaising.Basic
 public import Linglib.Semantics.Embedding.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon

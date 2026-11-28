@@ -5,7 +5,8 @@ public import Linglib.Languages.German.PolarityItems
 public import Linglib.Semantics.PolarityItem.LicensingContext
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.Negation.Strength
+public import Linglib.Semantics.Negation.Strength.Basic
+public import Linglib.Semantics.Negation.Strength.Ideal
 
 /-!
 # Zwarts (1998): Three types of polarity

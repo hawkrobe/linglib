@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Natural.ProjectivitySignature
-public import Linglib.Semantics.Negation.Strength
+public import Linglib.Semantics.Negation.Strength.Basic
 public import Mathlib.Order.WithBot
 
 /-!

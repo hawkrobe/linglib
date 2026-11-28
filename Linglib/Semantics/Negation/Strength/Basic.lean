@@ -10,9 +10,6 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 public import Mathlib.Order.Concept
 public import Mathlib.Order.Hom.Lattice
 public import Mathlib.Order.Nat
-public import Mathlib.Order.PrimeIdeal
-public import Mathlib.Order.SupClosed
-public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -36,12 +33,6 @@ of form a lower set, and anti-additive when that lower set is also closed under 
 * `Negation.HasStrength.of_le`: a map of a strength has every weaker strength.
 * `Negation.Strength.le_iff_forall_hasStrength`: one strength is below another exactly when every
   map of the second has the first.
-* `Negation.hasStrength_antiAdditive_iff_supClosed`: a truth-valued map is anti-additive exactly
-  when the elements it holds of form a lower set closed under joins.
-* `Negation.hasStrength_antiAdditive_iff_isIdeal`,
-  `Negation.hasStrength_antimorphic_iff_exists_isPrime`: an anti-additive truth-valued map that
-  holds of the least element is membership in an ideal, and the antimorphic maps are membership
-  in the prime ideals.
 
 ## Implementation notes
 
@@ -213,111 +204,5 @@ theorem Strength.le_iff_forall_hasStrength :
   · exact le_rfl
 
 end HasStrength
-
-/-! ### Truth-valued maps -/
-
-section TruthValued
-
-variable {α : Type*} [BooleanAlgebra α] {f : α → Prop}
-
-/-- A truth-valued map is monotone decreasing exactly when the elements it holds of form a lower
-set. -/
-theorem hasStrength_monotoneDecreasing_iff_isLowerSet :
-    HasStrength f monotoneDecreasing ↔ IsLowerSet {x | f x} :=
-  ⟨fun h _ _ hyx hx ↦ h hyx hx, fun h _ _ hxy hy ↦ h hxy hy⟩
-
-/-- A truth-valued map is anti-additive exactly when the elements it holds of form a lower set
-closed under joins, [zwarts-1998]'s quasi-ideal. -/
-theorem hasStrength_antiAdditive_iff_supClosed :
-    HasStrength f antiAdditive ↔ IsLowerSet {x | f x} ∧ SupClosed {x | f x} :=
-  ⟨fun h ↦ ⟨hasStrength_monotoneDecreasing_iff_isLowerSet.1 (HasStrength.of_le h (by decide)),
-      fun x hx y hy ↦ (eq_iff_iff.1 (h x y)).2 ⟨hx, hy⟩⟩,
-    fun ⟨hl, hs⟩ x y ↦ propext
-      ⟨fun hxy ↦ ⟨hl le_sup_left hxy, hl le_sup_right hxy⟩, fun ⟨hx, hy⟩ ↦ hs hx hy⟩⟩
-
-/-- An anti-additive truth-valued map that holds of the least element is membership in an
-ideal. -/
-theorem hasStrength_antiAdditive_iff_isIdeal (h0 : f ⊥) :
-    HasStrength f antiAdditive ↔ Order.IsIdeal {x | f x} := by
-  rw [hasStrength_antiAdditive_iff_supClosed]
-  refine ⟨fun ⟨hl, hs⟩ ↦
-      ⟨hl, ⟨⊥, h0⟩, fun x hx y hy ↦ ⟨x ⊔ y, hs hx hy, le_sup_left, le_sup_right⟩⟩,
-    fun h ↦ ⟨h.IsLowerSet, fun x hx y hy ↦ ?_⟩⟩
-  obtain ⟨z, hz, hxz, hyz⟩ := h.Directed x hx y hy
-  exact h.IsLowerSet (sup_le hxz hyz) hz
-
-/-- A truth-valued map is antimorphic exactly when it is membership in a prime ideal. -/
-theorem hasStrength_antimorphic_iff_exists_isPrime :
-    HasStrength f antimorphic ↔ ∃ I : Order.Ideal α, I.IsPrime ∧ ∀ x, f x ↔ x ∈ I := by
-  constructor
-  · intro h
-    have h0 : f ⊥ := by simpa using h.map_bot
-    have hI := (hasStrength_antiAdditive_iff_isIdeal h0).1 (h.of_le (by decide))
-    have : hI.toIdeal.IsProper := Order.Ideal.isProper_of_notMem (p := ⊤) <| by
-      show ¬f ⊤
-      simpa using h.map_top
-    refine ⟨hI.toIdeal, Order.Ideal.isPrime_of_mem_or_compl_mem fun {x} ↦ ?_, fun x ↦ Iff.rfl⟩
-    show f x ∨ f xᶜ
-    rw [h.2 x]
-    exact em _
-  · rintro ⟨I, hI, hf⟩
-    obtain rfl : f = (· ∈ I) := funext fun x ↦ propext (hf x)
-    exact ⟨fun x y ↦ propext Order.Ideal.sup_mem_iff, fun x ↦ propext
-      ⟨fun hc ↦ hI.toIsProper.notMem_of_compl_mem hc, fun hx ↦ hI.mem_or_compl_mem.resolve_left hx⟩⟩
-
-end TruthValued
-
-/-! ### Composites with negation
-
-A map that preserves meets, applied after complement, is anti-additive, and it is antimorphic
-only if it also commutes with complement. Complement applied after a monotone map is monotone
-decreasing, and it is anti-additive only if the map preserves joins. -/
-
-section Composite
-
-variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β] {f g : α → β}
-
-private theorem map_sup_of_map_inf_of_map_compl (hg : ∀ x y, g (x ⊓ y) = g x ⊓ g y)
-    (hc : ∀ x, g xᶜ = (g x)ᶜ) (x y : α) : g (x ⊔ y) = g x ⊔ g y := by
-  rw [← compl_compl (x ⊔ y), hc, compl_sup, hg, hc, hc, ← compl_sup, compl_compl]
-
-variable {ι : Type*} {α β : ι → Type*} [∀ i, BooleanAlgebra (α i)] [∀ i, BooleanAlgebra (β i)]
-  {s : Strength} {f g : ∀ i, α i → β i}
-
-/-- Maps that preserve meets, applied after complement, not all of them commuting with complement,
-have exactly the strengths up to anti-additive. -/
-theorem forall_hasStrength_iff_le_antiAdditive (hfg : ∀ i, f i = g i ∘ compl)
-    (hg : ∀ i x y, g i (x ⊓ y) = g i x ⊓ g i y) (hn : ∃ i, ¬∀ x, f i xᶜ = (f i x)ᶜ) :
-    (∀ i, HasStrength (f i) s) ↔ s ≤ antiAdditive := by
-  have haa : ∀ i x y, f i (x ⊔ y) = f i x ⊓ f i y := fun i x y ↦ by
-    simp only [hfg, Function.comp_apply, compl_sup, hg]
-  cases s
-  · exact iff_of_true (fun i ↦ HasStrength.of_le (t := antiAdditive) (haa i) (by decide))
-      (by decide)
-  · exact iff_of_true haa le_rfl
-  · exact iff_of_false (fun h ↦ hn.elim fun i hi ↦ hi (h i).2) (by decide)
-
-/-- Maps that preserve meets and not all of them joins, applied after complement, have exactly the
-strengths up to anti-additive. -/
-theorem forall_hasStrength_iff_le_antiAdditive_of_not_map_sup (hfg : ∀ i, f i = g i ∘ compl)
-    (hg : ∀ i x y, g i (x ⊓ y) = g i x ⊓ g i y)
-    (hn : ∃ i, ¬∀ x y, g i (x ⊔ y) = g i x ⊔ g i y) :
-    (∀ i, HasStrength (f i) s) ↔ s ≤ antiAdditive :=
-  forall_hasStrength_iff_le_antiAdditive hfg hg <| hn.imp fun i hi hc ↦
-    hi (map_sup_of_map_inf_of_map_compl (hg i) fun x ↦ by simpa [hfg] using hc xᶜ)
-
-/-- Complement applied after monotone maps, not all of them preserving joins, is monotone
-decreasing and no stronger. -/
-theorem forall_hasStrength_iff_le_monotoneDecreasing (hfg : ∀ i, f i = compl ∘ g i)
-    (hg : ∀ i, Monotone (g i)) (hn : ∃ i, ¬∀ x y, g i (x ⊔ y) = g i x ⊔ g i y) :
-    (∀ i, HasStrength (f i) s) ↔ s ≤ monotoneDecreasing := by
-  have key : ∀ i, (∀ x y, f i (x ⊔ y) = f i x ⊓ f i y) → ∀ x y, g i (x ⊔ y) = g i x ⊔ g i y :=
-    fun i h x y ↦ compl_injective (by simpa [hfg] using h x y)
-  cases s
-  · exact iff_of_true (fun i ↦ hfg i ▸ fun _ _ hab ↦ compl_le_compl (hg i hab)) le_rfl
-  · exact iff_of_false (fun h ↦ hn.elim fun i hi ↦ hi (key i (h i))) (by decide)
-  · exact iff_of_false (fun h ↦ hn.elim fun i hi ↦ hi (key i (h i).1)) (by decide)
-
-end Composite
 
 end Negation
