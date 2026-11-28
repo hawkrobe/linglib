@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.LicensingContext
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Indefinite
 public import Mathlib.Data.Finset.Grade
@@ -31,18 +30,6 @@ public import Linglib.Languages.Turkish.Indefinites
 public import Linglib.Languages.Yakut.Indefinites
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Languages
-public import Linglib.Languages.English.PolarityItems
-public import Linglib.Languages.Finnish.PolarityItems
-public import Linglib.Languages.German.PolarityItems
-public import Linglib.Languages.HindiUrdu.PolarityItems
-public import Linglib.Languages.Hungarian.PolarityItems
-public import Linglib.Languages.Japanese.PolarityItems
-public import Linglib.Languages.Korean.PolarityItems
-public import Linglib.Languages.Mandarin.PolarityItems
-public import Linglib.Languages.Quechua.PolarityItems
-public import Linglib.Languages.Romance.French.PolarityItems
-public import Linglib.Languages.Romance.Italian.PolarityItems
-public import Linglib.Languages.Slavic.Russian.PolarityItems
 
 /-!
 # Haspelmath (1997): Indefinite Pronouns
@@ -65,9 +52,7 @@ specificity and the scope of negation: the functions sharing a value of a featur
 area (`contiguous`), the features tell every function apart but question, conditional and
 comparative (`features_eq_iff`), and an original free-choice indefinite extended toward the specific
 end loses one feature at each step (`substance_chain`), the steps that order the specificity
-functions (`strictMono_features_toFunction`). The negation feature is anti-morphic in exactly the
-licensing contexts realizing direct negation, but anti-additive in all of them only if *doubt* is
-set aside (`carries_antiAdditive_iff`).
+functions (`strictMono_features_toFunction`).
 
 The paradigms verify the adjacency requirement (`sample_connected`), the overlap of series that the
 book holds against contrast-based accounts of grammatical meaning (`sample_overlap`), and the
@@ -97,12 +82,6 @@ only question, and question and conditional are adjacent and differ in nothing. 
 adjacent functions differ in at most one feature classifying both (`card_distinguishes_le_one`);
 the converse fails, question and comparative differing in nothing without being adjacent.
 
-§5.6 counts both negation functions anti-additive, after van der Wouden, who holds that no verb
-with negative properties is only monotone decreasing. The *doubt* context of
-`PolarityItem.LicensingContext`, which realizes indirect negation, models *doubt* by his own sketch
-of it as not believing the complement and is only downward entailing (`carries_antiAdditive_iff`,
-`VanDerWouden1997.verb_strengths`), so the claim fails for *doubt* on that analysis.
-
 A `Series` is an indefinite series with the region its Appendix A figure encloses, named as the book
 names it. The region is the book's analysis of the series and not a lexical property of its members:
 a figure records where a series is possible and not where it is preferred (Russian *-to* is drawn
@@ -110,6 +89,15 @@ over the functions of *-nibud'*, which is preferred there), and it fills cells t
 for on the strength of the map (Yakut *da* and Mandarin bare interrogatives under indirect negation,
 the Swahili comparative). For those cells `sample_connected` restates the map; it tests the
 adjacency requirement on the others. Every language's series are those of its Fragment.
+
+## TODO
+
+* §5.6 subdivides the negation feature by two properties of the negating context: both negation
+  functions are anti-additive, after van der Wouden, and only direct negation is antimorphic.
+  That is not stated here. It needs the functions of the constructions that realize the two
+  negation functions.
+* The region of a series is not compared with the distribution of the polarity items among its
+  members.
 
 ## References
 
@@ -276,48 +264,6 @@ theorem substance_chain :
 theorem strictMono_features_toFunction :
     StrictMono fun u : SpecificityFunction ↦ features u.toFunction := by
   decide
-
-/-! ### Negation and the licensing contexts
-
-Haspelmath subdivides the negation feature by two Boolean properties of the negating context: both
-negation functions are anti-additive and only direct negation is anti-morphic. Among the licensing
-contexts of `PolarityItem.LicensingContext` that realize a negation function, the anti-morphic ones
-are exactly those realizing direct negation, but anti-additivity fails for *doubt*, whose licenser,
-not believing the complement, is only downward entailing. -/
-
-section Licensing
-
-open PolarityItem LicensingContext
-
-/-- The function of [haspelmath-1997]'s implicational map that a construction realizes, if any.
-The necessity modal and the imperative are irrealis non-specific environments. The book finds
-free-choice items unacceptable under necessity, in contrast to possibility, and acceptable in
-imperatives only when the imperative is read as a permission. -/
-def _root_.PolarityItem.LicensingContext.haspelmath :
-    LicensingContext → Option HaspelmathFunction
-  | negation => some .directNeg
-  | withoutClause | doubtVerb | denyVerb | superordinateNegation => some .indirectNeg
-  | clausalComparative => some .comparative
-  | conditionalAntecedent => some .conditional
-  | polarQuestion | constituentQuestion => some .question
-  | modalNecessity | imperative => some .irrealis
-  | modalPossibility | generic | freeRelative => some .freeChoice
-  | positiveAssertion | nobody | few | atMost | universalRestrictor | noRestrictor | beforeClause
-  | tooTo | onlyFocus | adversative | superlative | sinceTemporal => none
-
-theorem carries_antimorphic_iff {c : LicensingContext}
-    (hc : ∃ f ∈ c.haspelmath, f ∈ Feature.negation.marked) :
-    c.Admits (.npi .antimorphic) ↔ c.haspelmath = some .directNeg := by
-  revert c; decide
-
-/-- Among the licensing contexts realizing a negation function, anti-additivity holds of every
-licenser but *doubt*'s, not believing the complement, which is only downward entailing. -/
-theorem carries_antiAdditive_iff {c : LicensingContext}
-    (hc : ∃ f ∈ c.haspelmath, f ∈ Feature.negation.marked) :
-    c.Admits (.npi .antiAdditive) ↔ c ≠ .doubtVerb := by
-  revert c; decide
-
-end Licensing
 
 /-! ### Table 4.1 and the principles of §4.5 -/
 
@@ -653,107 +599,5 @@ theorem ungrammatical_excludes :
     ∀ e ∈ Examples.all, e.judgment = .ungrammatical → e.context = "" →
       ∀ l ∈ e.features "series", Excludes e l := by
   decide +kernel
-
-/-! ### The regions against the strength classes
-
-A figure records the functions in which a series is possible. A class of polarity items is
-possible in the functions that some named context realizes whose profile admits the class. Each
-series is compared with the region of the class to which its member belongs. An item belongs to
-the series whose members include its form. -/
-
-section LicensingTheory
-
-open PolarityItem
-
-/-- The functions in which a class of items is possible, namely those functions that some
-context in the region of the class realizes. -/
-def classRegion (k : PolarityItem.Distribution) : Finset HaspelmathFunction :=
-  Finset.univ.filter fun f ↦ ∃ c ∈ Distribution.region k, c.haspelmath = some f
-
-/-- The region of the series of a paradigm whose members include the form of an item. -/
-def regionOf (ss : List Series) (e : PolarityItem) : Option (Finset HaspelmathFunction) :=
-  (ss.find? fun s ↦ ∃ p ∈ s.members, p.form = e.form).map (·.functions)
-
--- The regions of the negative concord series are that of the anti-morphic class, and the region
--- of Korean *-to* is that of the anti-additive class.
-theorem regionOf_eq_classRegion :
-    ∀ p ∈ [(hungarian, Hungarian.PolarityItems.senki, Negation.Strength.antimorphic),
-      (mandarin, Mandarin.PolarityItems.sheiDou, .antimorphic),
-      (russian, Russian.PolarityItems.nikto, .antimorphic),
-      (korean, Korean.PolarityItems.nwukwuTo, .antiAdditive)],
-      regionOf p.1 p.2.1 = some (classRegion (.npi p.2.2)) := by
-  decide +kernel
-
--- A question places no operator over an item, so no class is possible in the question function.
--- The general series of Quechua and Hindi and the French negative series have the region of the
--- weak class, with free choice for the first two, together with the question function.
-theorem regionOf_eq_classRegion_union_question :
-    ∀ p ∈ [(quechua, Quechua.PolarityItems.piPis, true),
-      (hindi, HindiUrdu.PolarityItems.koiiBhii, true),
-      (hindi, HindiUrdu.PolarityItems.kuchBhii, true),
-      (french, French.PolarityItems.personne, false), (french, French.PolarityItems.rien, false),
-      (french, French.PolarityItems.jamais, false)],
-      regionOf p.1 p.2.1 = some (classRegion
-        (if p.2.2 then .weak ⊔ .fci else .weak) ∪
-          {.question}) := by
-  decide +kernel
-
--- A free-choice class is possible under necessity, which realizes the irrealis function, where
--- the book finds free-choice series unacceptable. For these items this is the only difference
--- between the two regions, the question function of *any* aside.
-theorem regionOf_eq_classRegion_sdiff_irrealis :
-    (∀ p ∈ [(japanese, Japanese.PolarityItems.dareDemo), (korean, Korean.PolarityItems.nwukwuNa),
-      (russian, Russian.PolarityItems.ktoUgodno)],
-      regionOf p.1 p.2 = some (classRegion .fci \ {.irrealis})) ∧
-    .irrealis ∈ classRegion .fci ∧
-      regionOf english English.PolarityItems.any =
-        some (classRegion (.weak ⊔ .fci) \ {.irrealis} ∪ {.question}) := by
-  decide +kernel
-
--- The weak class is possible in every downward-entailing context. The book, however, excludes
--- some of these series from direct negation, which the negative series take (Hungarian *sem-*,
--- Russian *ni-*, and German *kein*), and others from conditionals or comparatives. The weak class
--- is not possible in the question function, where six of these series occur, nor in the irrealis
--- function, where Russian *-libo* and the Mandarin bare interrogatives occur, and no class is
--- possible in the specific functions, which no named context realizes.
-theorem regionOf_eq_classRegion_sdiff_union :
-    regionOf hungarian Hungarian.PolarityItems.akárki =
-        some (classRegion (.weak ⊔ .fci) \ {.irrealis, .directNeg}) ∧
-    regionOf hungarian Hungarian.PolarityItems.bárki =
-        some (classRegion (.weak ⊔ .fci) \ {.irrealis, .directNeg}) ∧
-    regionOf mandarin Mandarin.PolarityItems.renhe =
-        some (classRegion (.weak ⊔ .fci) \ {.irrealis, .conditional}) ∧
-    regionOf finnish Finnish.PolarityItems.kukaan =
-        some (classRegion .weak \ {.conditional} ∪ {.question}) ∧
-    regionOf italian Italian.PolarityItems.nessuno =
-        some (classRegion .weak \ {.conditional, .comparative} ∪ {.question}) ∧
-    regionOf russian Russian.PolarityItems.ktoLibo =
-        some (classRegion .weak \ {.directNeg} ∪ {.irrealis, .question}) ∧
-    regionOf mandarin Mandarin.PolarityItems.shei =
-        some (classRegion .weak \ {.comparative} ∪ {.irrealis, .question}) ∧
-    regionOf mandarin Mandarin.PolarityItems.shenme =
-        some (classRegion .weak \ {.comparative} ∪ {.irrealis, .question}) ∧
-    regionOf german German.PolarityItems.irgendein =
-        some (classRegion (.weak ⊔ .fci) \ {.directNeg} ∪
-          {.specificUnknown, .question}) := by
-  decide +kernel
-
--- In the sources of the language file, Japanese *dare-mo* is a strict negative concord item
--- licensed by clausemate negation. The book, however, also draws *-mo* over indirect negation and
--- the comparative, with *omow-ana-i* 'not think' (A286).
-theorem dareMo_region :
-    regionOf japanese Japanese.PolarityItems.dareMo =
-      some (classRegion (.npi .antimorphic) ∪ {.indirectNeg, .comparative}) := by
-  decide +kernel
-
--- A free-choice class is possible under necessity, where the book has no free-choice series for
--- Finnish *hyvänsä*. It is not possible in conditionals, where the book has *hyvänsä* as the
--- emphatic alternative to *joku* (A209), nor in the standard of an equative comparison (A214).
-theorem kukaHyvänsä_region :
-    regionOf finnish Finnish.PolarityItems.kukaHyvänsä =
-      some (classRegion .fci \ {.irrealis} ∪ {.conditional, .comparative}) := by
-  decide +kernel
-
-end LicensingTheory
 
 end Haspelmath1997
