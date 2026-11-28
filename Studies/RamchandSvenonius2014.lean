@@ -4,7 +4,7 @@ public import Linglib.Logic.Modal.Index
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
 public import Linglib.Semantics.Modality.Basic
 public import Linglib.Semantics.Reference.Context.Basic
-public import Linglib.Syntax.Cartography.Clause
+public import Linglib.Syntax.Spine.Basic
 public import Linglib.Data.Examples.RamchandSvenonius2014
 public import Mathlib.Data.Part
 
@@ -35,9 +35,9 @@ form of an event stem includes a null Asp*. A finite form includes Fin*, so no f
 the perfect auxiliary; English modals, which have only finite forms, are therefore above the
 perfect, while a Norwegian root modal has a participle and composes below it.
 
-With *intentionally* a modifier of events and *already* a modifier of situations, an assignment of
-sorts to the heads of Cinque's hierarchy is not monotone, since the hierarchy has the volitional
-head above anterior tense.
+*Twice* and *intentionally* compose in either order under the passive auxiliary, and only as
+modifiers of events, so the two positions of *twice* that Cinque separates by a volitional head
+are both in the event zone and need no heads of their own.
 
 ## Implementation notes
 
@@ -574,17 +574,11 @@ theorem composes_once_probably :
       ⟨_, _, fin .past⟩]⟩ := by
   decide
 
--- (54): adverbs under passive *been* modify events
+-- (52), (54): two adverbs under passive *been* compose, in either order, exactly when both
+-- modify events
 theorem composes_54a_iff {z z' : Zone} (a : Adverb z) (b : Adverb z') :
     Composes ⟨[⟨_, _, vPass⟩, ⟨_, _, adverb a⟩, ⟨_, _, adverb b⟩, ⟨_, _, aspEn⟩,
       ⟨_, _, tPerf⟩, ⟨_, _, fin .present⟩]⟩ ↔ z = .event ∧ z' = .event := by
   cases a <;> cases b <;> decide
-
-/-! ### Cinque's hierarchy, §5 -/
-
-theorem not_monotone_of_modVolitional {z : Cartography.Head → Zone}
-    (hv : z .modVolitional = .event) (ha : z .tAnterior = .situation) : ¬ Monotone z :=
-  fun hz ↦ absurd (hz (show Cartography.Head.tAnterior ≤ .modVolitional by decide))
-    (by rw [hv, ha]; decide)
 
 end RamchandSvenonius2014
