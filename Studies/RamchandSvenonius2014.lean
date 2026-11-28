@@ -2,7 +2,6 @@ module
 
 public import Linglib.Logic.Modal.Index
 public import Linglib.Semantics.Aspect.Progressive
-public import Linglib.Semantics.Events.Closure
 public import Linglib.Semantics.Modality.Basic
 public import Linglib.Semantics.Reference.Context.Basic
 public import Linglib.Syntax.Cartography.Clause
@@ -42,11 +41,14 @@ head above anterior tense.
 
 ## Implementation notes
 
-* A situation is an index of a world and an interval, and the utterance situation a context. The
-  relations that the denotations leave open, the transitions of the participle, the consequence
-  relation of the perfect auxiliary, the accessibility relations and the content of the adverbs,
-  are the fields of a model. The null imperfect Asp* is fully specified: the reference time lies
-  within the run time of the event.
+* An event description is a predicate of events at worlds, a situation is an index of a world and
+  an interval, and the utterance situation is a context. A head is possibility or necessity along
+  a relation from the carrier of the sort it yields to the carrier of the sort it takes; the
+  progressive, whose modal base depends on the description, and the adverbs whose content is left
+  open are operators on descriptions. The relations that the denotations leave open, the
+  transitions of the participle, the consequence relation of the perfect auxiliary, the
+  accessibility relations and the content of the adverbs, are the fields of a model. The null
+  imperfect Asp* is fully specified: the reference time lies within the run time of the event.
 * The description of the verb phrase is the argument of a spine, not a head: the process and
   result heads are not functions of a description. The passive participle denotes the identity,
   without its presupposition of an external argument, and the holders that the progressive and the
@@ -99,11 +101,15 @@ abbrev Sit (W T : Type*) [LE T] : Type _ := Index W (NonemptyInterval T)
 /-- The utterance situation is a context of utterance. -/
 abbrev Ctx (W T X L : Type*) : Type _ := SpeechAct.Context W X L T
 
-/-- The descriptions of a sort: predicates of events at a world, of situations, and of contexts. -/
-abbrev Desc (E W T X L : Type u) [LinearOrder T] : Zone → Type u
-  | .event => W → E → Prop
-  | .situation => Sit W T → Prop
-  | .proposition => Ctx W T X L → Prop
+/-- The carrier of a sort: an event at a world, a situation, a context. -/
+abbrev Carrier (E W T X L : Type u) [LinearOrder T] : Zone → Type u
+  | .event => Index W E
+  | .situation => Sit W T
+  | .proposition => Ctx W T X L
+
+/-- The descriptions of a sort are the predicates of its carrier. -/
+abbrev Desc (E W T X L : Type u) [LinearOrder T] (z : Zone) : Type u :=
+  Carrier E W T X L z → Prop
 
 /-! ### Heads, §4 and §5 -/
 
@@ -163,7 +169,7 @@ structure Model (E W T X L : Type u) [LinearOrder T] where
   /-- The caused-process relation of initiation (38). -/
   cause : SetRel E E
   /-- The in-progress description of an event description (41). -/
-  inProgress : (W → E → Prop) → W → E → Prop
+  inProgress : (Index W E → Prop) → Index W E → Prop
   /-- The relation of an unnamed Asp* between a reference time and an event, at a world. -/
   transition₀ : W → SetRel (NonemptyInterval T) E
   /-- The transition of the perfect participle between a reference time and an event (43). -/
@@ -187,40 +193,55 @@ structure Model (E W T X L : Type u) [LinearOrder T] where
   /-- The content of *fortunately*. -/
   fortunately : (Ctx W T X L → Prop) → Ctx W T X L → Prop
 
+/-- The situations a context is anchored to, by their time (48) or their world (49). -/
+def Anchor.rel {W T X L : Type*} [LinearOrder T] : Anchor → SetRel (Ctx W T X L) (Sit W T)
+  | .present => {p | p.2.time = .pure p.1.time}
+  | .past => {p | p.2.time ≠ .pure p.1.time}
+  | .realis => {p | p.2.world = p.1.world}
+  | .irrealis => {p | p.2.world ≠ p.1.world}
+
 section Denote
 
 variable {E W T X L : Type u} [LinearOrder T] (τ : E → NonemptyInterval T) [PartialOrder E]
   (M : Model E W T X L)
 
 /-- Possibility or necessity along a relation, by the force. -/
-def modalOp {α : Type*} (f : Modality.QuantificationalForce) (R : SetRel α α) (p : α → Prop) :
+def modalOp {α β : Type*} (f : Modality.QuantificationalForce) (R : SetRel α β) (p : β → Prop) :
     α → Prop :=
   match f with
   | .existential => ◇[R] p
   | .universal => □[R] p
 
+/-- What a head contributes: a force with a relation from the carrier of the sort it yields to
+the carrier of the sort it takes, or, for the progressive and the adverbs whose content is left
+open, an operator on descriptions. The transitions and the heads of the event zone are steps
+within a world, and the event adverbs add a property to an event that the described event is
+part of (55). -/
+def Head.sem : {a b : Zone} → Head a b →
+    (Modality.QuantificationalForce × SetRel (Carrier E W T X L b) (Carrier E W T X L a)) ⊕
+      (Desc E W T X L a → Desc E W T X L b)
+  | _, _, .vInit => .inl (.existential, Index.inWorld fun _ ↦ M.cause)
+  | _, _, .vPass => .inl (.existential, SetRel.id)
+  | _, _, .vEvt => .inr M.inProgress
+  | _, _, .asp => .inl (.existential, Index.inWorld M.transition₀)
+  | _, _, .aspEn => .inl (.existential, Index.inWorld M.transition₁)
+  | _, _, .aspImp => .inl (.existential, Index.inWorld fun _ ↦ {p | p.1 ≤ τ p.2})
+  | _, _, .tPerf => .inl (.existential, M.consequence)
+  | _, _, .tEn => .inl (.existential, M.transition₂)
+  | _, _, .tModal f => .inl (f, M.acc)
+  | _, _, .fin a => .inl (.existential, a.rel)
+  | _, _, .epistemic f => .inl (f, M.epistemic)
+  | .event, _, .adverb a =>
+    .inl (.existential, Index.inWorld fun _ ↦ {p | M.manner a p.1 ∧ p.2 ≤ p.1})
+  | .situation, _, .adverb .once => .inl (.existential, Index.temporal M.once)
+  | .situation, _, .adverb .probably => .inl (.universal, Index.modal M.likely)
+  | .situation, _, .adverb .already => .inr M.already
+  | .proposition, _, .adverb .fortunately => .inr M.fortunately
+
 /-- The denotation of a head, a map from descriptions of the sort it takes to descriptions of the
-sort it yields. -/
-def Head.denote : {a b : Zone} → Head a b → Desc E W T X L a → Desc E W T X L b
-  | _, _, .vInit, P => fun w e' ↦ ◇[M.cause] (P w) e'
-  | _, _, .vPass, P => P
-  | _, _, .vEvt, P => M.inProgress P
-  | _, _, .asp, P => fun s ↦ ◇[M.transition₀ s.world] (P s.world) s.time
-  | _, _, .aspEn, P => fun s ↦ ◇[M.transition₁ s.world] (P s.world) s.time
-  | _, _, .aspImp, P => fun s ↦ unbounded τ (P s.world) s.time
-  | _, _, .tPerf, Q => ◇[M.consequence] Q
-  | _, _, .tEn, Q => ◇[M.transition₂] Q
-  | _, _, .tModal f, Q => modalOp f M.acc Q
-  | _, _, .fin .present, R => fun c ↦ ∃ s, R s ∧ s.time = .pure c.time
-  | _, _, .fin .past, R => fun c ↦ ∃ s, R s ∧ s.time ≠ .pure c.time
-  | _, _, .fin .realis, R => fun c ↦ ∃ s, R s ∧ s.world = c.world
-  | _, _, .fin .irrealis, R => fun c ↦ ∃ s, R s ∧ s.world ≠ c.world
-  | _, _, .epistemic f, p => modalOp f M.epistemic p
-  | .event, _, .adverb a, P => fun w e' ↦ M.manner a e' ∧ ∃ e ≤ e', P w e
-  | .situation, _, .adverb .once, Q => ◇[Index.temporal M.once] Q
-  | .situation, _, .adverb .probably, Q => □[Index.modal M.likely] Q
-  | .situation, _, .adverb .already, Q => M.already Q
-  | .proposition, _, .adverb .fortunately, p => M.fortunately p
+sort it yields: possibility or necessity along its relation, or its operator. -/
+def Head.denote {a b : Zone} (h : Head a b) (P : Desc E W T X L a) : Desc E W T X L b :=
+  (h.sem τ M).elim (fun fr ↦ modalOp fr.1 fr.2 P) fun op ↦ op P
 
 /-! ### Spines -/
 
@@ -241,7 +262,7 @@ def denoteFrom :
   | ⟨a, b, h⟩ :: l, z, P => Part.assert (a = z) fun e ↦ denoteFrom l b (h.denote τ M (e ▸ P))
 
 /-- The denotation of a spine over the event description of its verb phrase. -/
-def denote (s : Spine AnyHead) (P : W → E → Prop) : Part ((z : Zone) × Desc E W T X L z) :=
+def denote (s : Spine AnyHead) (P : Desc E W T X L .event) : Part ((z : Zone) × Desc E W T X L z) :=
   denoteFrom τ M s.heads .event P
 
 /-- A list of heads composes over a sort when each head takes the sort yielded below it. -/
@@ -269,7 +290,7 @@ theorem dom_denoteFrom_iff (l : List AnyHead) (z : Zone) (P : Desc E W T X L z) 
     exact ⟨fun ⟨e, hd⟩ ↦ ⟨e, (ih _ _).1 hd⟩, fun ⟨e, hc⟩ ↦ ⟨e, (ih _ _).2 hc⟩⟩
 
 /-- A spine has a denotation exactly when it composes. -/
-theorem dom_denote_iff (s : Spine AnyHead) (P : W → E → Prop) :
+theorem dom_denote_iff (s : Spine AnyHead) (P : Desc E W T X L .event) :
     (denote τ M s P).Dom ↔ Composes s :=
   dom_denoteFrom_iff τ M _ _ _
 
@@ -325,50 +346,34 @@ variable {E W T X L : Type u} [LinearOrder T] (τ : E → NonemptyInterval T) [P
   (M : Model E W T X L)
 
 /-- A description is realized when it holds of something. -/
-def Realized : {z : Zone} → Desc E W T X L z → Prop
-  | .event, P => ∃ w, Event.closure P w
-  | .situation, Q => ∃ s, Q s
-  | .proposition, p => ∃ c, p c
+def Realized {z : Zone} (P : Desc E W T X L z) : Prop := ∃ x, P x
 
-/-- A model is coherent when its in-progress descriptions, its necessities and its adverbs are
-realized only over realized descriptions. -/
+/-- A model is coherent when the relation of every necessity head is serial and the heads that are
+not possibility or necessity along a relation are realized only over realized descriptions. -/
 structure Model.Coherent : Prop where
-  inProgress : ∀ P w e, M.inProgress P w e → ∃ w', Event.closure P w'
-  acc : ∀ s, ∃ s', s ~[M.acc] s'
-  epistemic : ∀ c, ∃ c', c ~[M.epistemic] c'
-  likely : ∀ t w, ∃ v, w ~[M.likely t] v
-  already : ∀ Q s, M.already Q s → ∃ s', Q s'
-  fortunately : ∀ p c, M.fortunately p c → ∃ c', p c'
+  serial : ∀ {a b : Zone} (h : Head a b) (R : SetRel (Carrier E W T X L b) (Carrier E W T X L a)),
+    h.sem τ M = .inl (.universal, R) → ∀ x, ∃ y, x ~[R] y
+  other : ∀ {a b : Zone} (h : Head a b) (op : Desc E W T X L a → Desc E W T X L b),
+    h.sem τ M = .inr op → ∀ P, Realized (op P) → Realized P
 
 variable {τ M}
 
-theorem Head.realized (hM : M.Coherent) : ∀ {a b : Zone} (h : Head a b) {P : Desc E W T X L a},
-    Realized (h.denote τ M P) → Realized P
-  | _, _, .vInit, _, ⟨w, _, e, _, he⟩ => ⟨w, e, he⟩
-  | _, _, .vPass, _, h => h
-  | _, _, .vEvt, _, ⟨w, e, he⟩ => hM.inProgress _ w e he
-  | _, _, .asp, _, ⟨s, e, _, he⟩ => ⟨s.world, e, he⟩
-  | _, _, .aspEn, _, ⟨s, e, _, he⟩ => ⟨s.world, e, he⟩
-  | _, _, .aspImp, _, ⟨s, hs⟩ => let ⟨e, _, he⟩ := unbounded_iff.1 hs; ⟨s.world, e, he⟩
-  | _, _, .tPerf, _, ⟨_, s, _, hs⟩ => ⟨s, hs⟩
-  | _, _, .tEn, _, ⟨_, s, _, hs⟩ => ⟨s, hs⟩
-  | _, _, .tModal .existential, _, ⟨_, s, _, hs⟩ => ⟨s, hs⟩
-  | _, _, .tModal .universal, _, ⟨s, hs⟩ => let ⟨s', h⟩ := hM.acc s; ⟨s', hs s' h⟩
-  | _, _, .fin .present, _, ⟨_, s, hs, _⟩ => ⟨s, hs⟩
-  | _, _, .fin .past, _, ⟨_, s, hs, _⟩ => ⟨s, hs⟩
-  | _, _, .fin .realis, _, ⟨_, s, hs, _⟩ => ⟨s, hs⟩
-  | _, _, .fin .irrealis, _, ⟨_, s, hs, _⟩ => ⟨s, hs⟩
-  | _, _, .epistemic .existential, _, ⟨_, c, _, hc⟩ => ⟨c, hc⟩
-  | _, _, .epistemic .universal, _, ⟨c, hc⟩ => let ⟨c', h⟩ := hM.epistemic c; ⟨c', hc c' h⟩
-  | .event, _, .adverb a, _, h => by
-    cases a <;> (obtain ⟨w, _, _, e, _, he⟩ := h; exact ⟨w, e, he⟩)
-  | .situation, _, .adverb .once, _, ⟨_, s, _, hs⟩ => ⟨s, hs⟩
-  | .situation, _, .adverb .probably, _, ⟨s, hs⟩ =>
-    let ⟨v, h⟩ := hM.likely s.time s.world; ⟨⟨v, s.time⟩, hs ⟨v, s.time⟩ ⟨rfl, h⟩⟩
-  | .situation, _, .adverb .already, _, ⟨s, hs⟩ => hM.already _ s hs
-  | .proposition, _, .adverb .fortunately, _, ⟨c, hc⟩ => hM.fortunately _ c hc
+theorem Head.realized (hM : M.Coherent τ) {a b : Zone} (h : Head a b) {P : Desc E W T X L a}
+    (hr : Realized (h.denote τ M P)) : Realized P := by
+  unfold Head.denote at hr
+  cases hs : h.sem τ M with
+  | inl fr =>
+    obtain ⟨f, R⟩ := fr
+    rw [hs] at hr
+    obtain ⟨x, hx⟩ := hr
+    cases f with
+    | existential => exact let ⟨y, _, hy⟩ := hx; ⟨y, hy⟩
+    | universal => exact let ⟨y, hy⟩ := hM.serial h R hs x; ⟨y, hx y hy⟩
+  | inr op =>
+    rw [hs] at hr
+    exact hM.other h op hs P hr
 
-theorem realized_of_mem_denoteFrom (hM : M.Coherent) : ∀ (l : List AnyHead) (z : Zone)
+theorem realized_of_mem_denoteFrom (hM : M.Coherent τ) : ∀ (l : List AnyHead) (z : Zone)
     (P : Desc E W T X L z) {d : (z : Zone) × Desc E W T X L z}, d ∈ denoteFrom τ M l z P →
     Realized d.2 → Realized P
   | [], _, _, _, hd, hr => by
@@ -380,28 +385,47 @@ theorem realized_of_mem_denoteFrom (hM : M.Coherent) : ∀ (l : List AnyHead) (z
 
 /-- In a coherent model, a description of any sort that a spine yields is realized only if the
 event description of its verb phrase holds of some event. -/
-theorem closure_of_mem_denote (hM : M.Coherent) {s : Spine AnyHead} {P : W → E → Prop}
+theorem closure_of_mem_denote (hM : M.Coherent τ) {s : Spine AnyHead} {P : Desc E W T X L .event}
     {d : (z : Zone) × Desc E W T X L z} (hd : d ∈ denote τ M s P) (hr : Realized d.2) :
-    ∃ w, Event.closure P w :=
+    ∃ i, P i :=
   realized_of_mem_denoteFrom hM _ _ _ hd hr
 
+-- two possibility heads in sequence are possibility along the composite of their relations
+theorem denote_denote_of_sem {a b c : Zone} {h : Head a b} {h' : Head b c}
+    {R : SetRel (Carrier E W T X L b) (Carrier E W T X L a)}
+    {R' : SetRel (Carrier E W T X L c) (Carrier E W T X L b)}
+    (hs : h.sem τ M = .inl (.existential, R)) (hs' : h'.sem τ M = .inl (.existential, R'))
+    (P : Desc E W T X L a) : h'.denote τ M (h.denote τ M P) = ◇[R' ○ R] P := by
+  simp only [Head.denote, hs, hs', Sum.elim_inl, modalOp, diamond_comp]
+
 /-! ### The progressive, the imperfective, and *once probably* -/
+
+theorem aspImp_denote_iff (τ : E → NonemptyInterval T) (M : Model E W T X L)
+    (P : Index W E → Prop) (s : Sit W T) :
+    aspImp.denote τ M P s ↔ unbounded τ (fun e ↦ P ⟨s.world, e⟩) s.time := by
+  change ◇[Index.inWorld fun _ ↦ {p : NonemptyInterval T × E | p.1 ≤ τ p.2}] P s ↔ _
+  rw [Index.diamond_inWorld, unbounded_iff]
+  rfl
 
 -- the modal imperfective is a necessity of the situation zone over the null imperfect Asp*
 theorem imperfective_iff_box_aspImp (M : Model E W T X L) (acc : NonemptyInterval T → SetRel W W)
     (P : W → E → Prop) (w : W) (t : NonemptyInterval T) :
-    imperfective τ acc P w t ↔ □[Index.modal acc] (aspImp.denote τ M P) ⟨w, t⟩ :=
-  (Index.box_modal (R := acc) (P := aspImp.denote τ M P) (i := ⟨w, t⟩)).symm
+    imperfective τ acc P w t ↔
+      □[Index.modal acc] (aspImp.denote τ M fun i ↦ P i.world i.time) ⟨w, t⟩ := by
+  rw [Index.box_modal, imperfective, box_iff, box_iff]
+  exact forall₂_congr fun v _ ↦
+    (aspImp_denote_iff τ M (fun i ↦ P i.world i.time) ⟨v, t⟩).symm
 
 /-- The progressive holds at a time only if the null imperfect Asp* over the in-progress
 description holds there. -/
 theorem aspImp_vEvt_of_progressive (M : Model E W T X L)
     (circ : E → (W → E → Prop) → Modality.Background W) (ni : E → Modality.Background W)
-    (hM : M.inProgress = fun P w e ↦ InProgress τ circ ni e P w) (P : W → E → Prop) (w : W)
-    (t : NonemptyInterval T) (h : progressive τ circ ni P w t) :
-    aspImp.denote τ M (vEvt.denote τ M P) ⟨w, t⟩ := by
+    (hM : M.inProgress = fun P i ↦ InProgress τ circ ni i.time (fun w e ↦ P ⟨w, e⟩) i.world)
+    (P : W → E → Prop) (w : W) (t : NonemptyInterval T) (h : progressive τ circ ni P w t) :
+    aspImp.denote τ M (vEvt.denote τ M fun i ↦ P i.world i.time) ⟨w, t⟩ := by
   obtain ⟨e, rfl, he⟩ := progressive_iff.1 h
-  exact unbounded_iff.2 ⟨e, le_rfl, by simpa [Head.denote, hM] using he⟩
+  exact (aspImp_denote_iff τ M _ _).2
+    (unbounded_iff.2 ⟨e, le_rfl, by simpa [Head.denote, Head.sem, hM] using he⟩)
 
 -- (60), (61): possibility at an earlier time entails an earlier time in an accessible world,
 -- when the worlds accessible at the earlier time are accessible at the reference time

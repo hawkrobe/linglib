@@ -13,8 +13,8 @@ times, and the temporal relation `Index.temporal S` of a relation `S` between ti
 relation `Index.inWorld S` of a family `S` of relations between second coordinates indexed by
 worlds, which may relate indices with second coordinates of two types, as a time and an event.
 Necessity along either is necessity along the underlying relation
-([modal](##Index.box_modal), [temporal](##Index.box_temporal)). A temporal step followed by a modal
-step
+([modal](##Index.box_modal), [temporal](##Index.box_temporal)). A temporal step followed by a
+modal step
 [is a modal step followed by a temporal step](##Index.temporal_comp_modal_subset) when the
 worlds accessible at the later time are accessible at the earlier one.
 
