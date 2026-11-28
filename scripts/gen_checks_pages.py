@@ -1046,7 +1046,7 @@ def index_page(site, sha, topics=()):
 
 
 def topic_page(site, topic, sha):
-    """A topic's contents: its articles under the questions that open them, then its categories,
+    """A topic's contents: its articles in order, then its categories,
     an entry under the sentence that defines it."""
     path = f"wiki/{topic['slug']}/"
     page = Page(site, path)
