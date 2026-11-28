@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "scripts" / "site.css"
 REPO = "https://github.com/linglib-community/linglib"
 # Label and address of each menu item, relative to the site's root unless absolute.
-MENU = [("Docs", "docs/"), ("Bibliography", "bibliography/"), ("Random", "docs/random.html"),
+MENU = [("Docs", "docs/"), ("Bibliography", "bibliography/"), ("Browse", "wiki/"),
         ("GitHub", REPO)]
 
 TOGGLE = """<button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">

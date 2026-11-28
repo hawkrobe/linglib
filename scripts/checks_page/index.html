@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wiki | Linglib</title>
-<meta name="description" content="Sources whose statements a person has read against the Lean that states them.">
+<meta name="description" content="The files of the library as a text to read, with the Lean beside it.">
 <meta name="robots" content="noindex">
 <!--SITE_HEAD-->
 <style>
@@ -14,6 +14,10 @@
 :root[data-theme="dark"] { --open: #4a4b4e; }
 .lede { margin: 0 0 28px; color: var(--secondary); }
 ul.sources { list-style: none; margin: 0; padding: 0; }
+ol.chapters { margin: 0 0 28px; padding-left: 1.4em; }
+ol.chapters li { margin: 0 0 .7em; line-height: 1.5; }
+ul.contents { list-style: none; margin: 0 0 28px; padding: 0; line-height: 1.7; }
+ul.contents a:hover { text-decoration: underline; text-decoration-color: var(--tertiary); text-underline-offset: 3px; }
 .source { margin: 0 0 1.2em; padding-left: 12px; border-left: 3px solid var(--open); line-height: 1.5; }
 .source.all { border-left-color: var(--checked); }
 .source.some { border-left: 3px dashed var(--checked); }
@@ -26,7 +30,9 @@ ul.sources { list-style: none; margin: 0; padding: 0; }
 <!--SITE_HEADER-->
 <main class="main">
   <h1>Wiki</h1>
-  <p class="lede">Lean checks a proof against its statement. A person checks the statement against the paper.</p>
+  <p class="lede">The library as a text: what each file says, with the Lean beside it.</p>
+<!--CONTENTS-->
+  <h2>Papers</h2>
   <ul class="sources">
 <!--SOURCES-->
   </ul>

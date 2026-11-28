@@ -26,9 +26,14 @@ wide, in light and dark mode, before opening a PR.
 A wiki page is at its file's path, as in the API docs: `/wiki/Semantics/Dynamic/State/` beside
 `/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` writes one for each source
 with a record in `checks/`, at the path of the study that formalizes it
-(`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the items of those sources rest on
-and each file those lead to in turn, so that no page links to a file without one. No menu item and no other page links to them, and they carry `noindex`, so they are reached
-by address only.
+(`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the
+items of those sources rest on and each file those lead to in turn, so that no page links to a
+file without one. The menu's Browse item opens `/wiki/`, a table of contents: the files
+that have a page under the directory each is in, in an order to read them in, and then the papers.
+A directory is given a page for each of its files, whether or not a record reaches them, by naming
+it after `--texts` in the docs workflow's `checks.py status` step. A file's page is its
+docstrings, so they are written to be read in order as a textbook is: a declaration with no
+docstring is not in the text. The pages carry `noindex`.
 
 Each page is read as a text, and departs from the rules above to that end:
 
@@ -112,7 +117,7 @@ doc-gen4 links from the site's root, is resolved to the file if there is one and
 not; a page's links to mathlib and its dependencies, which the site does not carry, go to mathlib's
 docs.
 
-`/docs/random.html`, in the menu as Random, opens a study page at a theorem, a paper first so that
+`/docs/random.html`, reached by address, opens a study page at a theorem, a paper first so that
 long files do not dominate. The page shows that theorem's sentence under the citation, labelled as
 one result from the paper, with a link to the Lean statement. Don't call a sentence proved: Lean
 checks the statement, not that the sentence says the same thing.

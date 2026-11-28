@@ -1,0 +1,48 @@
+# A book of the wiki: chapters in the order a reader meets them. A chapter draws on files, or on
+# a section of a file written `Module#Heading`. `scripts/gen_checks_pages.py` sets each chapter
+# as a page and refuses an order in which a chapter states something in terms of a later one.
+
+title = "Polarity sensitivity"
+
+[[chapter]]
+title = "Polarity items and their contexts"
+question = "Which expressions are restricted, and where do they occur?"
+sections = ["Linglib.Semantics.Polarity.Context", "Linglib.Semantics.Polarity.Item"]
+
+[[chapter]]
+title = "The strengths of negation"
+question = "What do the contexts that host *any* share, and why is *few* not enough for *in weeks*?"
+sections = ["Linglib.Semantics.Negation.Strength.Basic"]
+
+[[chapter]]
+title = "Strength as order theory"
+question = "What kind of map is a negative function?"
+sections = ["Linglib.Semantics.Negation.Strength.Hom",
+            "Linglib.Semantics.Negation.Strength.Ideal"]
+
+[[chapter]]
+title = "The classes of items"
+question = "Which sets of contexts can be the distribution of an item?"
+sections = ["Linglib.Semantics.Polarity.Distribution"]
+
+[[chapter]]
+title = "The operator over an item"
+question = "Why does *only* license, when it does not reverse entailment, and why do strict items fail under *few*?"
+sections = ["Linglib.Semantics.Polarity.Operator.Basic"]
+
+[[chapter]]
+title = "The strength of each construction"
+question = "What does each construction hold?"
+sections = ["Linglib.Semantics.Polarity.Operator.Boolean",
+            "Linglib.Semantics.Polarity.Operator.Quantifier",
+            "Linglib.Semantics.Polarity.Operator.Degree",
+            "Linglib.Semantics.Polarity.Operator.Clause",
+            "Linglib.Semantics.Polarity.Operator.Attitude",
+            "Linglib.Semantics.Polarity.Operator.Focus",
+            "Linglib.Semantics.Polarity.Operator.Modal",
+            "Linglib.Semantics.Polarity.LicensingContext"]
+
+[[chapter]]
+title = "Domains"
+question = "Which constituent is checked?"
+sections = ["Linglib.Semantics.Polarity.Basic", "Linglib.Semantics.Polarity.Environment"]
