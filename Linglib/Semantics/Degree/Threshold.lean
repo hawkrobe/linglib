@@ -17,6 +17,8 @@ On a scale with a top the universal form is the maximum standard, and on a linea
 bottom the existential form is the minimum standard. Where there is no greatest degree the
 universal form holds of nothing, and where there is no least degree the existential form holds
 of everything, so neither gives the standard of an adjective whose scale lacks the endpoint.
+Over a set of degrees with a greatest member the universal form is the threshold standard of that
+member, which is how a standard that is a range of degrees enters the positive form.
 
 ## Main results
 
@@ -27,18 +29,23 @@ of everything, so neither gives the standard of an adjective whose scale lacks t
   standards.
 * `PositiveStandard.not_every_univ_Iic`, `PositiveStandard.some_univ_Iio`: without the endpoint
   they are constant.
+* `PositiveStandard.exists_mem_standards_contextual`: the universal form over a set of degrees
+  with a greatest member is a threshold standard.
 
 ## Implementation notes
 
 [kennedy-2007] states the two standards with the maximum and the minimum of the range of the
 measure function, and [sassoon-2013] with a universal and an existential quantifier over
-degrees, noting that the two formulations are equivalent. The standard of a relative adjective
-is not obtained by either: in both sources it is a degree the context supplies.
+degrees, noting that the two formulations are equivalent. In both, the standard of a relative
+adjective is a degree the context supplies. [solt-2011] gives the positive form of a relative
+adjective as a universal quantifier over a range of degrees around the median of a comparison
+class; the range and the statistics that fix it are not formalized here.
 
 ## References
 
 * [kennedy-2007]
 * [sassoon-2013]
+* [solt-2011]
 -/
 
 @[expose] public section
@@ -62,6 +69,19 @@ theorem every_range_Iic_iff :
 /-- Every degree of the scale is at most `a` exactly when `a` is a greatest degree. -/
 theorem every_univ_Iic_iff : Det.every univ (Iic a) ↔ IsTop a :=
   ⟨fun h d ↦ h (mem_univ d), fun h d _ ↦ h d⟩
+
+/-- A degree is at least every degree of a set exactly when it is an upper bound of the set. -/
+theorem every_Iic_iff {T : Set D} : Det.every T (Iic a) ↔ a ∈ upperBounds T :=
+  ⟨fun h _ hd ↦ h hd, fun h _ hd ↦ h hd⟩
+
+/-- Being at least every degree of a set with a greatest member is a threshold standard, that of
+the greatest member. -/
+theorem exists_mem_standards_contextual {T : Set D} {θ : D} (hθ : IsGreatest T θ) :
+    ∃ U ∈ contextual.standards D, (U : Set D) = {a | Det.every T (Iic a)} :=
+  ⟨.Ici θ, ⟨θ, .inr rfl⟩, by
+    ext a
+    show θ ≤ a ↔ Det.every T (Iic a)
+    rw [every_Iic_iff, hθ.upperBounds_eq, mem_Ici]⟩
 
 /-- On a scale with no greatest degree, no degree is at least every degree. -/
 theorem not_every_univ_Iic [NoMaxOrder D] : ¬ Det.every univ (Iic a) :=
