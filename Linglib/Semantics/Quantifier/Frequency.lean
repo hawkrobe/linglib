@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Quantifier.Generic
+public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Core.Probability.ConditionalProbability
 
 /-!
@@ -12,13 +12,8 @@ puts a requirement `c` on the prevalence, `freq μ c R S ↔ c (μ[S | R])`. The
 `· = 0`, `0 < ·` and `· = 1` give *never*, *sometimes* and *always*, and `θ < ·` gives the
 generic operator with a threshold `θ` on prevalence.
 
-A frequency determiner and the GEN of a selection are determiners on the same cases. When every
-case has positive measure, the GEN of a selection is the frequency determiner *never* applied to
-the normal cases of the restrictor and the complement of the matrix: no normal case is an
-exception. A threshold on prevalence tolerates exceptions among all the cases of the restrictor
-instead. Over disjoint restrictors a threshold determiner holds of the union when it holds of
-both, and holds of one of the two when it holds of the union, as the GEN of a rational selection
-does over any two restrictors.
+Over disjoint restrictors a threshold determiner holds of the union when it holds of both, and
+holds of one of the two when it holds of the union.
 
 ## Main definitions
 
@@ -26,8 +21,6 @@ does over any two restrictors.
 
 ## Main results
 
-* `Quantifier.gen_iff_freq`: the GEN of a selection is *never an exception* among the
-  normal cases.
 * `Quantifier.freq_lt_union`, `Quantifier.freq_lt_or_of_union`: a threshold on prevalence over
   the union of two disjoint restrictors.
 * `Quantifier.freq_lt_singleton_iff`: a threshold below one on a single case of positive measure
@@ -36,7 +29,7 @@ does over any two restrictors.
 ## Implementation notes
 
 The conditional probability on a null restrictor is `0`, so a threshold determiner is false
-there, where the GEN of a selection is true of a restrictor with no normal case.
+there.
 
 ## References
 
@@ -48,7 +41,7 @@ there, where the GEN of a selection is true of a restrictor with no normal case.
 
 namespace Quantifier
 
-open Nonmonotonic MeasureTheory ProbabilityTheory Set
+open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
 variable {X : Type*} [MeasurableSpace X] (μ : Measure X)
@@ -85,15 +78,6 @@ theorem freq_eq_one_iff (hR : MeasurableSet R) (hS : MeasurableSet S) (h : μ R 
   cond_apply_eq_one_iff hR hS h
 
 variable [DiscreteMeasurableSpace X]
-
-/-- When every case has positive measure, the GEN of a selection says that the exceptions to the
-matrix have prevalence zero among the normal cases of the restrictor. -/
-theorem gen_iff_freq (N : Selection X) (hμ : ∀ x, μ {x} ≠ 0) :
-    N.gen R S ↔ freq μ (· = 0) (N.select R) Sᶜ := by
-  rw [freq_eq_zero_iff .of_discrete, compl_compl, ae_subset]
-  refine ⟨fun h ↦ by rw [sdiff_eq_empty.2 h, measure_empty], fun h x hx ↦ by_contra fun hxS ↦ ?_⟩
-  have hx' : {x} ⊆ N.select R \ S := singleton_subset_iff.2 ⟨hx, hxS⟩
-  exact hμ x (measure_mono_null hx' h)
 
 private theorem freq_lt_union_iff (h : Disjoint R R') :
     freq μ (θ < ·) (R ∪ R') S ↔ θ * μ R + θ * μ R' < μ (R ∩ S) + μ (R' ∩ S) := by

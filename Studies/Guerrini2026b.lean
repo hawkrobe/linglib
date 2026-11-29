@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Frequency
+public import Linglib.Semantics.Quantifier.Generic
 public import Linglib.Semantics.Quantifier.Predicative
 public import Linglib.Semantics.Exhaustification.Cover
 public import Linglib.Logic.Trivalent.Connectives

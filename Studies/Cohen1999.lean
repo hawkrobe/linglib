@@ -47,7 +47,7 @@ the final truth conditions ask for the threshold in the cells of salient partiti
 
 namespace Cohen1999
 
-open Nonmonotonic Quantifier Quantifier.Det MeasureTheory ProbabilityTheory Set Function
+open Quantifier Quantifier.Det MeasureTheory ProbabilityTheory Set Function
 open scoped ENNReal Finset
 
 variable {α ι : Type*} [MeasurableSpace α] (μ : Measure α)

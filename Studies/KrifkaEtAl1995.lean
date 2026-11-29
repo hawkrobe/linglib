@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Quantifier.Generic
-public import Linglib.Semantics.Conditionals.Basic
 
 /-!
 # Krifka et al. (1995): the semantics of the generic operator
@@ -48,7 +47,7 @@ matrices are not closed under intersection (`exists_modalGen_not_inter`).
 
 namespace KrifkaEtAl1995
 
-open Nonmonotonic Conditional Set
+open Nonmonotonic Set
 
 variable {X : Type*} {N : Selection X} {B R R' S S' : Set X} {p : Preorder X}
 

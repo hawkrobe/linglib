@@ -7,12 +7,11 @@ public import Mathlib.Order.BoundedOrder.Basic
 /-!
 # Selections
 
-A *selection* on a type `X` of cases is a function `select : Set X → Set X` with
-`select R ⊆ R`: from each set `R` of cases it selects some of them. Its consequence relation
-holds between `R` and `S` when `N.select R ⊆ S`, when `S` holds of every selected case of `R`. This is the one
-law shared by the selection functions of conditional logic, the choice functions of social
-choice and the normality operators of the semantics of generic sentences, and nothing more is
-assumed here.
+A *selection* on a type `X` of cases is a function `select : Set X → Set X` with `select R ⊆ R`:
+from each set `R` of cases it selects some of them. Its consequence relation holds between `R` and
+`S` when `N.select R ⊆ S`, when `S` holds of every selected case of `R`. This is the one law shared
+by the selection functions of conditional logic, the choice functions of social choice and the
+normality operators of the semantics of generic sentences, and nothing more is assumed here.
 
 Selections are ordered pointwise and compose, forming a monoid whose unit is the identity. Two
 families generate the ones in use. The selection of a fixed set keeps the cases in it, and such
@@ -144,8 +143,6 @@ instance : Monoid (Selection X) where
 
 theorem mul_def (N M : Selection X) : N * M = N.comp M := rfl
 
-theorem one_def : (1 : Selection X) = ⊤ := rfl
-
 
 /-! ### Normal cases in a fixed set -/
 
@@ -194,8 +191,8 @@ theorem minimals_comp_minimals (p : Preorder X) : (minimals p).comp (minimals p)
 theorem isIdempotentElem_minimals (p : Preorder X) : IsIdempotentElem (minimals p) :=
   minimals_comp_minimals p
 
-/-- A selection selects the minimal cases of a well-founded total preorder exactly when its consequence relation is
-rational and no nonempty restrictor has the empty matrix. -/
+/-- A selection selects the minimal cases of a well-founded total preorder exactly when its
+consequence relation is rational and no nonempty set has the empty set as a consequence. -/
 theorem exists_eq_minimals_iff :
     (∃ p : Preorder X, Std.Total p.le ∧ WellFounded p.lt ∧ N = minimals p) ↔
       IsRational (fun R S ↦ N.select R ⊆ S) ∧ ∀ R, N.select R ⊆ ∅ → R = ∅ := by

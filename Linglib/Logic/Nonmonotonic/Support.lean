@@ -24,6 +24,8 @@ the selected cases of a set are its minimal ones.
   set.
 * `Nonmonotonic.Selection.exists_ofMeasures_eq_minimals`: a coherent family selects the minimal
   cases of a ranking.
+* `Nonmonotonic.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
+  is having exceptions of probability zero among them.
 
 ## Implementation notes
 
@@ -85,5 +87,15 @@ theorem exists_ofMeasures_eq_minimals [Countable X] (κ : Set X → Measure X)
       exact (mul_ne_zero_iff.1 h).2
     · rw [inter_eq_right.2 (singleton_subset_iff.2 hyB)]
       exact mul_ne_zero (ENNReal.inv_ne_zero.2 (measure_ne_top _ _)) h
+
+/-- When every case has positive measure, a set holds of every selected case exactly when its
+complement has conditional probability zero among them. -/
+theorem select_subset_iff_cond_compl_eq_zero (N : Selection X) {μ : Measure X}
+    [IsFiniteMeasure μ] (hμ : ∀ x, μ {x} ≠ 0) {R S : Set X} :
+    N.select R ⊆ S ↔ μ[Sᶜ | N.select R] = 0 := by
+  rw [cond_apply_eq_zero_iff .of_discrete, compl_compl, ae_subset]
+  refine ⟨fun h ↦ by rw [sdiff_eq_empty.2 h, measure_empty], fun h x hx ↦ by_contra fun hxS ↦ ?_⟩
+  have hx' : {x} ⊆ N.select R \ S := singleton_subset_iff.2 ⟨hx, hxS⟩
+  exact hμ x (measure_mono_null hx' h)
 
 end Nonmonotonic.Selection
