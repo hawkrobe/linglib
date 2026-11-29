@@ -12,8 +12,8 @@ the order of the source, each headed by its kind and a number. On either, choosi
 beside it the Lean: the statements of the declarations, what they use, opening in place, and for
 a source's item how the Lean departs from it and the sign-off. Until an item is chosen the side
 holds a chart of what the page rests on: files linked where a statement of one mentions a
-declaration of the other, mathlib at the top, the page at the bottom, and under a file what
-rests on it. The index lists the sources that have a record.
+declaration of the other, mathlib and `Core/` at the top, the page at the bottom, and under a
+file what rests on it. The index lists the sources that have a record.
 
 Everything comes from `checks.py status --json`, the bibliography, the check files, which give
 each item's line for the link to its record, and the first heading of a file that has no text.
@@ -95,6 +95,13 @@ def plumbing(module):
     return module.startswith("Linglib.Data.")
 
 
+def ground(module):
+    """Whether a module is of `Core/`, the mathematics under the theories. Like mathlib it is
+    what a chart stands on and not a mark in it, and it is read in the API docs, where a link to
+    it lands."""
+    return module.startswith("Linglib.Core.")
+
+
 def display(node, name):
     """A definition as its file writes it; a theorem's statement, and what Lean generated, as Lean
     prints it, without the universe list after a name and with the last component of its own
@@ -171,7 +178,8 @@ class Site:
                     self.example_of[name] = row
         # A file's text has its documented declarations that a statement closure describes.
         self.shown = {m: [d for d in t["decls"] if d["doc"] and d["name"] in self.nodes]
-                      for m, t in self.texts.items() if m not in self.source and not plumbing(m)}
+                      for m, t in self.texts.items()
+                      if m not in self.source and not plumbing(m) and not ground(m)}
         self.home = {d["name"]: m for m, ds in self.shown.items() for d in ds}
         # Its declarations without a docstring are not in the text; they are listed under it.
         self.bare = {m: [d["name"] for d in self.texts[m]["decls"]
@@ -419,7 +427,8 @@ class Page:
                 reached.add(d)
                 todo += [u for u in nodes[d]["uses"] if u in nodes]
         site = self.site
-        reached = {d for d in reached if not plumbing(nodes[d]["module"])}
+        reached = {d for d in reached
+                   if not plumbing(nodes[d]["module"]) and not ground(nodes[d]["module"])}
         unit = {d: site.unit(nodes[d]["module"]) for d in reached}
         uses, named = {u: set() for u in unit.values()}, {}
         for d in reached:
@@ -496,7 +505,7 @@ class Page:
                              f'<title>{esc(why)}</title>{mark}</a>')
         lines = [f'<line class="gbase" x1="16" y1="{top}" x2="{width - 16}" y2="{top}"/>'
                  f'<text class="gl base" x="{width / 2:.0f}" y="{top - 9}" text-anchor="middle">'
-                 'mathlib</text>']
+                 'mathlib and Core</text>']
         lines += [f'<path class="ge" d="M{x[m]:.0f},{top} L{x[m]:.0f},{y[m] - 7:.0f}"/>'
                   for m in rows.get(0, ())]
         lines += [curve(x[b], foot[b], x[a], y[a]) for a, b in links]

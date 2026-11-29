@@ -30,7 +30,8 @@ the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for eac
 of those sources rest on and each file those lead to in turn. The texts grow a cone at a time: a
 topic, a record or a name after `--texts` brings in every file its statements reach, so that
 nothing a text links to is without one, and its docstrings are written to be read as a text
-before it is named. What no cone reaches is not listed. `/docs/` lists the topics and the
+before it is named. What no cone reaches is not listed. `Core/` is left out: like mathlib it is
+the bar a chart stands on, and a link to one of its declarations lands in the API docs. `/docs/` lists the topics and the
 papers and links the list of files at `/docs/files/`; a topic's pages are under
 `/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
 text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `wiki/`: its
@@ -69,7 +70,7 @@ Each page is read as a text, and departs from the rules above to that end:
   under the item.
 - Until an item is chosen the side holds a chart of what the page rests on, drawn from what its
   statements reach and not from imports: files as squares under their titles, a source as a
-  circle, mathlib as the bar at the top, the page at the bottom, and under a file what rests on
+  circle, mathlib and `Core/` as the bar at the top, the page at the bottom, and under a file what rests on
   it. A link is drawn where a statement of the lower file mentions a declaration of the upper and
   no longer path says so. Top to bottom is an order to read in. Under a source's chart the same
   pages are listed in that order, the route to the source; a page opened from that list says
