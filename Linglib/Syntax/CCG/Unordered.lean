@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Algebra.FreeCommMagma
 public import Linglib.Syntax.CCG.TreeModel
+public import Linglib.Syntax.CCG.TypeDriven
 
 /-!
 # The bracketing of a derivation, and the object it leaves when order is forgotten
@@ -22,12 +23,19 @@ two derivations by application with the same unordered object are the same deriv
 unordered objects have no section that respects the product, yet a categorial lexicon orders
 each object it derives.
 
+The derivations by application are in bijection with the unordered objects that are well typed,
+by application that takes no account of the side a slash names. Type-driven application over the
+categories derives every well-typed object. It derives no others when the lexicon is first-order
+and its atomic categories have distinct types that are not types of functions; in general it
+pairs words whose categories have one type and differ in a slash.
+
 ## Main definitions
 
 * `CCG.Derivation.bracketing`: the bracketing of a derivation.
 * `CCG.Derivation.unordered`: its bracketing with the order of each pair forgotten.
 * `CCG.WellTyped`: an unordered object is well typed at a category, by application that takes no
   account of order.
+* `CCG.unorderedOfTerm`: the unordered object of a derivation by type-driven application.
 
 ## Main results
 
@@ -38,14 +46,24 @@ each object it derives.
 * `CCG.Derivation.leaves_eq_of_unordered_eq`: so is the order of its words.
 * `CCG.Derivation.equivWellTyped`: the derivations by application of a category are the
   unordered objects well typed at it.
+* `CCG.WellTyped.exists_typeDriven`, `CCG.wellTyped_unorderedOfTerm`: the well-typed objects
+  are those of type-driven application, the second over a first-order lexicon.
+
+## TODO
+
+* A lexicon with an argument that is a function, and an object type-driven application derives
+  from it that is not well typed.
 
 ## References
 
 * [marcolli-chomsky-berwick-2025]
 * [steedman-2000]
+* [heim-kratzer-1998]
 -/
 
 @[expose] public section
+
+open ManySorted ManySorted.Language Interpreter
 
 namespace CCG
 
@@ -182,6 +200,25 @@ theorem wellTyped_of_iff {c c' : Cat α} {w : W c} :
   | of c₂ w₂ => exact (Sigma.mk.inj_iff.1 (FreeCommMagma.of_injective ho)).1
   | mul _ _ => exact absurd ho (FreeCommMagma.of_ne_mul _ _ _)
 
+/-- A pair of words is well typed at a category exactly when one of them looks, on either side,
+for the category of the other to give it: the categories must be the same, not only their
+types. -/
+theorem wellTyped_of_mul_of_iff {c₁ c₂ c : Cat α} {w₁ : W c₁} {w₂ : W c₂} :
+    WellTyped (.of ⟨c₁, w₁⟩ * .of ⟨c₂, w₂⟩) c ↔
+      (∃ side m, c₁ = .slash side c m c₂) ∨ ∃ side m, c₂ = .slash side c m c₁ := by
+  constructor
+  · intro h
+    generalize ho : FreeCommMagma.of (⟨c₁, w₁⟩ : Σ c, W c) * .of ⟨c₂, w₂⟩ = o at h
+    cases h with
+    | of c₃ w₃ => exact absurd ho.symm (FreeCommMagma.of_ne_mul _ _ _)
+    | @mul s t side x y m hs ht =>
+      rcases FreeCommMagma.mul_eq_mul_iff.1 ho with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact .inl ⟨side, m, wellTyped_of_iff.1 hs ▸ wellTyped_of_iff.1 ht ▸ rfl⟩
+      · exact .inr ⟨side, m, wellTyped_of_iff.1 hs ▸ wellTyped_of_iff.1 ht ▸ rfl⟩
+  · rintro (⟨side, m, rfl⟩ | ⟨side, m, rfl⟩)
+    · exact .mul (.of _ w₁) (.of _ w₂)
+    · exact mul_comm (FreeCommMagma.of (⟨c₁, w₁⟩ : Σ c, W c)) _ ▸ .mul (.of _ w₂) (.of _ w₁)
+
 namespace Derivation
 
 /-- The unordered object of a derivation by application is well typed. -/
@@ -224,5 +261,97 @@ noncomputable def Derivation.equivWellTyped (c : Cat α) :
 @[simp] theorem Derivation.coe_equivWellTyped {c : Cat α}
     (d : Derivation W RuleSystem.application c) :
     (equivWellTyped c d : FreeCommMagma (Σ c, W c)) = d.unordered := rfl
+
+/-! ### Type-driven application -/
+
+section TypeDriven
+
+variable {B : Type} (τ : α → Ty B)
+
+/-- The unordered objects of the terms of type-driven application over the categories. -/
+def unorderedOfTerm : {σ : Signature (Cat α)} →
+    ((application (B := B)).comap (Cat.toTy τ)).Term W σ →
+    σ.Interpret fun _ ↦ FreeCommMagma (Σ c, W c)
+  | _, .var w => .of ⟨_, w⟩
+  | _, .func (σ := .prod (.of _) (.of _)) _ t => (unorderedOfTerm t).1 * (unorderedOfTerm t).2
+  | _, .func (σ := .nil) f _ => nomatch f
+  | _, .func (σ := .of _) f _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
+  | _, .prod a b => (unorderedOfTerm a, unorderedOfTerm b)
+  | _, .nil => ⟨⟩
+
+variable {τ}
+
+/-- A well-typed unordered object is the object of a derivation by type-driven application: the
+function of each pair is put first, whichever side its slash names. -/
+theorem WellTyped.exists_typeDriven {o : FreeCommMagma (Σ c, W c)} {c : Cat α}
+    (h : WellTyped o c) :
+    ∃ t : ((application (B := B)).comap (Cat.toTy τ)).Deriv W c, unorderedOfTerm τ t = o := by
+  induction h with
+  | of c w => exact ⟨.var w, rfl⟩
+  | @mul s t side x y m _ _ ih₁ ih₂ =>
+    obtain ⟨t₁, rfl⟩ := ih₁
+    obtain ⟨t₂, rfl⟩ := ih₂
+    exact ⟨.func (σ := .prod (.of (.slash side x m y)) (.of y)) Application.fa (.prod t₁ t₂), rfl⟩
+
+private theorem Application.eq_or {a b u : Ty B} (f : Application a b u) :
+    a = (b ⇒ u) ∨ b = (a ⇒ u) := by
+  cases f <;> simp
+
+private theorem exists_slash (hτ : ∀ a x y, τ a ≠ (x ⇒ y)) (hinj : Function.Injective τ) :
+    ∀ {l r : Cat α} {u : Ty B}, l.FirstOrder → r.FirstOrder →
+      l.toTy τ = (r.toTy τ ⇒ u) →
+      ∃ side x m, l = .slash side x m r ∧ x.FirstOrder ∧ x.toTy τ = u
+  | .atom a, _, _, _, _, h => absurd h (hτ a _ _)
+  | .slash side x m (.atom a), .atom b, _, hl, _, h => by
+    obtain ⟨h₁, h₂⟩ := Ty.fn.inj h
+    exact ⟨side, x, m, by rw [hinj h₁], hl, h₂⟩
+  | .slash _ _ _ (.atom a), .slash _ _ _ _, _, _, _, h => absurd (Ty.fn.inj h).1 (hτ a _ _)
+
+/-- The unordered objects of the terms of a shape are well typed, each at a first-order category
+of the type of its own. -/
+private def Good (τ : α → Ty B) : (σ : Signature (Cat α)) →
+    (σ.Interpret fun _ ↦ FreeCommMagma (Σ c, W c)) → Prop
+  | .nil, _ => True
+  | .of c, o => ∃ c' : Cat α, c'.FirstOrder ∧ c'.toTy τ = c.toTy τ ∧ WellTyped o c'
+  | .prod σ₁ σ₂, p => Good τ σ₁ p.1 ∧ Good τ σ₂ p.2
+
+private theorem good (hW : ∀ c, W c → c.FirstOrder) (hτ : ∀ a x y, τ a ≠ (x ⇒ y))
+    (hinj : Function.Injective τ) : ∀ {σ : Signature (Cat α)}
+      (t : ((application (B := B)).comap (Cat.toTy τ)).Term W σ), Good τ σ (unorderedOfTerm τ t)
+  | _, .var w => ⟨_, hW _ w, rfl, .of _ w⟩
+  | _, .func (σ := .prod (.of l) (.of r)) (t := c) f t => by
+    obtain ⟨⟨l', fl, hl, wl⟩, r', fr, hr, wr⟩ := good hW hτ hinj t
+    rcases Application.eq_or (f : Application (l.toTy τ) (r.toTy τ) (c.toTy τ)) with h | h
+    · obtain ⟨side, x, m, rfl, fx, hx⟩ := exists_slash hτ hinj fl fr (hl.trans (hr ▸ h))
+      exact ⟨x, fx, hx, .mul wl wr⟩
+    · obtain ⟨side, x, m, rfl, fx, hx⟩ := exists_slash hτ hinj fr fl (hr.trans (hl ▸ h))
+      refine ⟨x, fx, hx, ?_⟩
+      show WellTyped (_ * _) x
+      rw [mul_comm]
+      exact .mul wr wl
+  | _, .func (σ := .nil) f _ => nomatch f
+  | _, .func (σ := .of _) f _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
+  | _, .prod a b => ⟨good hW hτ hinj a, good hW hτ hinj b⟩
+  | _, .nil => trivial
+
+/-- Over a first-order lexicon whose atomic categories have distinct types, none of them a type
+of functions, the object of a derivation by type-driven application is well typed, at a category
+of the type derived: matching types and matching categories pair the same words. -/
+theorem wellTyped_unorderedOfTerm (hW : ∀ c, W c → c.FirstOrder)
+    (hτ : ∀ a x y, τ a ≠ (x ⇒ y)) (hinj : Function.Injective τ) {c : Cat α}
+    (t : ((application (B := B)).comap (Cat.toTy τ)).Deriv W c) :
+    ∃ c' : Cat α, c'.toTy τ = c.toTy τ ∧ WellTyped (unorderedOfTerm τ t) c' :=
+  let ⟨c', _, h, w⟩ := good hW hτ hinj t
+  ⟨c', h, w⟩
+
+end TypeDriven
 
 end CCG
