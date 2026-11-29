@@ -9,12 +9,23 @@ public import Mathlib.Order.LatticeIntervals
 
 Two alternatives are symmetric for an assertion when they partition it: negating either one
 asserts the other, so no theory that strengthens an assertion by negating alternatives can
-negate one of them without the other. This is the configuration of [kroch-1972]'s symmetry
-problem for scalar implicature, and [fox-katzir-2011]'s definition of it. The file defines
-`IsSymmetric`, shows that the second symmetric alternative is the assertion without the first,
-that symmetric alternatives are complements below the assertion (`isSymmetric_iff_isCompl`), and
-that a set of propositions closed under negation and conjunction, a `BooleanSubalgebra`, contains
-both or neither.
+negate one of them without the other. This is the configuration of the symmetry problem for
+scalar implicature. The second symmetric alternative is the assertion without the first, and a
+set of propositions closed under negation and conjunction that contains the assertion contains
+both symmetric alternatives or neither.
+
+## Main definitions
+
+* `Exhaustification.IsSymmetric`: two alternatives partition the assertion.
+
+## Main results
+
+* `Exhaustification.isSymmetric_iff_isCompl`: two alternatives below the assertion are symmetric
+  exactly when they are complements below it.
+* `Exhaustification.IsSymmetric.sdiff_eq`: the second alternative is the assertion without the
+  first.
+* `Exhaustification.IsSymmetric.mem_of_mem`: a Boolean subalgebra containing the assertion and
+  one symmetric alternative contains the other.
 
 ## References
 

@@ -5,16 +5,26 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 /-!
 # Innocent inclusion
 
-This file defines Bar-Lev and Fox's innocent inclusion, which runs after innocent exclusion. A set
-of alternatives is a consistent inclusion when its members can all be true together with the
-exhaustified prejacent; an alternative is innocently includable when it belongs to every maximal
-consistent inclusion. `exhII` asserts the prejacent, denies the innocently excludable
-alternatives and asserts the innocently includable ones. The `cell` of the prejacent asserts it,
-denies the excludable alternatives and asserts all the others; when the cell is consistent,
-`exhII` is the cell, and when it is not, as for simple disjunction, innocent inclusion adds
-nothing to innocent exclusion.
+Innocent inclusion runs after innocent exclusion. A set of alternatives is a consistent inclusion
+when its members can all be true together with the exhaustified prejacent, and an alternative is
+innocently includable when it belongs to every maximal consistent inclusion. Exhaustification
+with innocent inclusion asserts the prejacent, denies the innocently excludable alternatives and
+asserts the innocently includable ones. The cell of the prejacent asserts it, denies the
+excludable alternatives and asserts all the others; when the cell is consistent the
+exhaustification is the cell, and when it is not, as for simple disjunction, innocent inclusion
+adds nothing to innocent exclusion.
 
-## Main statements
+## Main definitions
+
+* `Exhaustification.IsConsistentInclusion`: a set of alternatives that can all be true together
+  with the exhaustified prejacent.
+* `Exhaustification.II`: the innocently includable alternatives.
+* `Exhaustification.exhII`: the prejacent with the innocently excludable alternatives denied and
+  the innocently includable ones asserted, written `exhᴵᴱ⁺ᴵᴵ`.
+* `Exhaustification.cell`: the prejacent with the innocently excludable alternatives denied and
+  every other alternative asserted.
+
+## Main results
 
 * `Exhaustification.mem_II_iff_of_cell_nonempty`: when the cell is consistent, the
   innocently includable alternatives are exactly those not innocently excludable.
