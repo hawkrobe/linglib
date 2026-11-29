@@ -8,7 +8,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Computability.Definite
-public import Linglib.Core.Computability.Variety.Basic
+public import Linglib.Core.Computability.Variety.Semigroup
 
 /-!
 # The varieties of definite languages

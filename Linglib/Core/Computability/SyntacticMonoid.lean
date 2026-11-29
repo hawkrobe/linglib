@@ -153,10 +153,6 @@ variable {M : Type*} [Monoid M] {φ : FreeMonoid α →* M}
 theorem recognizes_iff_ker_le : Recognizes φ L ↔ Con.ker φ ≤ syntacticCon L :=
   Con.ker_le_syntactic_iff.symm
 
-theorem ker_le_syntacticCon_of_recognizes (hrec : Recognizes φ L) :
-    Con.ker φ ≤ syntacticCon L :=
-  recognizes_iff_ker_le.1 hrec
-
 theorem Recognizes.comap {β : Type*} (hrec : Recognizes φ L) (ψ : FreeMonoid β →* FreeMonoid α) :
     Recognizes (φ.comp ψ) (stringComap ψ L) :=
   let ⟨S, hS⟩ := hrec
@@ -165,7 +161,7 @@ theorem Recognizes.comap {β : Type*} (hrec : Recognizes φ L) (ψ : FreeMonoid 
 theorem Recognizes.syntacticMonoid_isSubquotient (hrec : Recognizes φ L) :
     Monoid.IsSubquotient L.SyntacticMonoid M :=
   ((Monoid.IsSubquotient.of_surjective _ <| Con.lift_surjective_of_surjective
-      ((ker_le_syntacticCon_of_recognizes hrec).trans L.ker_toSyntacticMonoid.ge)
+      ((recognizes_iff_ker_le.1 hrec).trans L.ker_toSyntacticMonoid.ge)
       L.syntacticCon.mk'_surjective).trans (Con.quotientKerEquivRange φ).isSubquotient).trans
     (Submonoid.isSubquotient _)
 

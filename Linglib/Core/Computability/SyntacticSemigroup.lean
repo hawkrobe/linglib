@@ -20,10 +20,8 @@ That congruence is [the restriction](##Language.syntacticSemigroupCon_eq_comap) 
 congruence of the free monoid, so the syntactic semigroup
 [embeds in the syntactic monoid](##Language.syntacticSemigroupToMonoid_injective), which adds to it
 at most the class of the empty word, and is finite
-[exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticSemigroup). A homomorphism
-recognizes `L` exactly when
-[its kernel refines the syntactic congruence](##Language.recognizesSemigroup_iff_ker_le), and
-[adjoining the empty word](##Language.syntacticSemigroupCon_insert_nil) to `L` changes nothing.
+[exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticSemigroup).
+[Adjoining the empty word](##Language.syntacticSemigroupCon_insert_nil) to `L` changes nothing.
 
 The definite, reverse definite and locally trivial pseudovarieties consist of semigroups, since a
 monoid satisfying any of the three conditions is trivial, so their languages are read off the
@@ -172,42 +170,5 @@ sees only nonempty words. -/
 theorem syntacticSemigroupCon_insert_nil :
     (insert [] L).syntacticSemigroupCon = L.syntacticSemigroupCon :=
   congrArg Con.syntactic nonemptyWords_insert_nil
-
-/-! ### Recognition by a semigroup -/
-
-section
-
-variable {T : Type*} [Semigroup T] {η : FreeSemigroup α →ₙ* T}
-
-/-- `η` *recognizes* `L` when the nonempty words of `L` are the preimage of a set under `η`. -/
-def RecognizesSemigroup (η : FreeSemigroup α →ₙ* T) (L : Language α) : Prop :=
-  ∃ P : Set T, L.nonemptyWords = η ⁻¹' P
-
-theorem recognizesSemigroup_iff :
-    L.RecognizesSemigroup η ↔
-      ∃ P : Set T, ∀ w : FreeSemigroup α, w.toFreeMonoid.toList ∈ L ↔ η w ∈ P :=
-  exists_congr fun _ ↦ Set.ext_iff
-
-/-- A language whose nonempty words are the inverse image of those of `L` under `ψ` is recognized
-by the composite with `ψ`. -/
-theorem RecognizesSemigroup.comap {β : Type*} {L' : Language β} (hrec : L.RecognizesSemigroup η)
-    (ψ : FreeSemigroup β →ₙ* FreeSemigroup α) (h : L'.nonemptyWords = ψ ⁻¹' L.nonemptyWords) :
-    L'.RecognizesSemigroup (η.comp ψ) :=
-  let ⟨P, hP⟩ := hrec
-  ⟨P, h.trans (congrArg (ψ ⁻¹' ·) hP)⟩
-
-theorem recognizesSemigroup_iff_ker_le :
-    L.RecognizesSemigroup η ↔ Con.ker η ≤ L.syntacticSemigroupCon :=
-  Con.ker_le_syntactic_iff.symm
-
-theorem ker_le_syntacticSemigroupCon_of_recognizes (hrec : L.RecognizesSemigroup η) :
-    Con.ker η ≤ L.syntacticSemigroupCon :=
-  recognizesSemigroup_iff_ker_le.1 hrec
-
-end
-
-theorem recognizesSemigroup_toSyntacticSemigroup (L : Language α) :
-    L.RecognizesSemigroup L.toSyntacticSemigroup :=
-  recognizesSemigroup_iff_ker_le.2 L.ker_toSyntacticSemigroup.le
 
 end Language
