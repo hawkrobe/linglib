@@ -177,8 +177,8 @@ open RotsteinWinter2004
 
 variable {D : Type*} [LinearOrder D] [OrderBot D] {pmax : D}
 
-/-- The complement of the minimum standard is the total adjective of [rotstein-winter-2004]
-whose scale is the least degree alone. -/
+-- the complement of the minimum standard is the total adjective of [rotstein-winter-2004] whose
+-- scale is the least degree alone
 theorem totalExt_bot_eq_compl_Ioi : totalExt (⊥ : D) ⊥ = (Set.Ioi ⊥)ᶜ := by
   ext x
   simp [totalExt]
