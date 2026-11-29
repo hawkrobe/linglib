@@ -13,7 +13,9 @@ without a lexical presupposition. A world settles whether Cole believes the comp
 whether it is true, *know* is factive and *think* is not, and the two questions of the
 experiments ask whether Cole believes the complement and whether it is true. A literal listener
 interprets the utterance within the speaker's private assumptions, a set of worlds, and answers
-the question (`L0`). The speaker is truthful, informative about the answer, and pays a cost that
+the question (`L0`). She depends on the assumptions and the utterance only through the worlds they
+leave together, so *know* with nothing assumed and *think* with the complement assumed are the
+same to her. The speaker is truthful, informative about the answer, and pays a cost that
 doubles for the complex utterances (`S1`). The pragmatic listener, who hears the utterance and
 the question, inverts the speaker jointly over worlds and assumptions (`L1`), as in the model of
 Qing, Goodman and Lassiter.
@@ -167,15 +169,24 @@ theorem L0_apply (A : Finset World) (q : Question) (u : Utt) (w : World) :
     Measure.count_apply_finset, l0]
   simp only [Finset.mem_coe, Finset.filter_mem_eq_inter]
 
-theorem L0_knowNeg_eq_thinkNeg {A : Finset World} (hA : A ⊆ sem .cPos) (q : Question) :
-    L0 A q .knowNeg = L0 A q .thinkNeg := by
-  have h : A ∩ sem .knowNeg = A ∩ sem .thinkNeg := by
-    ext w
-    rw [Finset.mem_inter, Finset.mem_inter, mem_sem, mem_sem]
-    exact and_congr_right fun hw ↦ not_congr (World.knows_iff_thinks (mem_sem.1 (hA hw)))
+-- the literal listener sees an assumption set and an utterance only through the worlds they leave
+theorem L0_congr {A A' : Finset World} {u u' : Utt} (h : A ∩ sem u = A' ∩ sem u')
+    (q : Question) : L0 A q u = L0 A' q u' := by
   refine Measure.ext_of_singleton fun b ↦ ?_
   obtain ⟨w, rfl⟩ : ∃ w, q.answer w = b := by cases q <;> exact ⟨⟨b, b⟩, rfl⟩
   rw [L0_apply, L0_apply, l0, l0, h]
+
+theorem L0_knowNeg_eq_thinkNeg {A : Finset World} (hA : A ⊆ sem .cPos) (q : Question) :
+    L0 A q .knowNeg = L0 A q .thinkNeg :=
+  L0_congr (by
+    ext w
+    rw [Finset.mem_inter, Finset.mem_inter, mem_sem, mem_sem]
+    exact and_congr_right fun hw ↦ not_congr (World.knows_iff_thinks (mem_sem.1 (hA hw)))) q
+
+-- *know* with no assumptions and *think* with the complement assumed
+theorem L0_univ_knowPos_eq_L0_cPos_thinkPos (q : Question) :
+    L0 Finset.univ q .knowPos = L0 (sem .cPos) q .thinkPos :=
+  L0_congr (by decide) q
 
 /-- Under the belief question, a speaker who assumes the complement answers fully with negated
 *know* at a world in which Cole does not believe the complement. -/
