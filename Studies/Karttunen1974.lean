@@ -2,13 +2,10 @@ module
 
 public import Linglib.Semantics.Tense.Before
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.PolarityItem.Polarity
+public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Languages.English.TemporalConnectives
-public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.Finnish.TemporalConnectives
-public import Linglib.Languages.Finnish.PolarityItems
 public import Linglib.Languages.German.TemporalConnectives
-public import Linglib.Languages.German.PolarityItems
 public import Linglib.Data.Examples.Karttunen1974
 
 /-!
@@ -30,8 +27,8 @@ things. On the one-*until* analysis, where negation is a durative predicate, *A 
 durative *until* of the negated clause, and that holds of an event that never happens.
 
 A sentence of the paper with a time expression is generated when the expression finds a reading:
-the durative one over a durative clause, the punctual one where the clause's polarity admits the
-expression's polarity item, or *before*. This gives the stars of the paper's sentences but for
+the durative one over a durative clause, the punctual one in a clause of the polarity the
+expression needs, or *before*. This gives the stars of the paper's sentences but for
 three acceptable ones, *as long as* and *for* over a negated nondurative clause and German *bis*
 with a clause. The one-*until* analysis, on which negation makes a clause durative, generates
 those and eight starred sentences.
@@ -231,10 +228,11 @@ def Adverbial.connective : Adverbial → Option Tense.Connective
   | .ennenKuin => some Finnish.TemporalConnectives.ennenKuin
   | .to | .howLong | .forPhrase | .erst | .vasta => none
 
-/-- The polarity item a time expression is or doubles as. -/
-def Adverbial.polarityItem : Adverbial → Option PolarityItem.Distribution
-  | .until => some (.npi .antiAdditive)
-  | .erst | .vasta => some (.ppi .antimorphic)
+/-- The polarity of the clause that the punctual reading of a time expression needs: punctual
+*until* is a negative polarity item, and *erst* and *vasta* are positive polarity words. -/
+def Adverbial.punctual : Adverbial → Option Polarity
+  | .until => some .negative
+  | .erst | .vasta => some .positive
   | _ => none
 
 /-- A time expression is durative when it measures the interval of a durative clause: a
@@ -257,12 +255,12 @@ def Example.polarity (x : Example) : Polarity :=
 
 /-- A sentence is generated when its time expression finds a reading and the clause of an
 *until*-phrase is not exclusively durative. The durative reading needs a durative clause, the
-punctual reading a polarity item that the polarity of the clause admits, with no qualification of
-an interval's end, and a *before* needs neither. -/
+punctual reading a clause of the polarity the expression needs, with no qualification of an
+interval's end, and a *before* needs neither. -/
 def Example.Generated (x : Example) : Prop :=
   x.complement ≠ some .durative ∧ ∃ a ∈ x.adverbial,
     (a.Durative ∧ x.host = some .durative) ∨
-      (∃ i ∈ a.polarityItem, x.polarity.Admits i ∧ x.modifier = none) ∨ a.Before
+      (a.punctual = some x.polarity ∧ x.modifier = none) ∨ a.Before
 
 instance : DecidablePred Example.Generated := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 

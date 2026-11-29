@@ -1,10 +1,7 @@
 module
 
-public import Linglib.Semantics.Negation.Strength.ProjectivitySignature
-public import Linglib.Semantics.PolarityItem.LicensingContext
 public import Linglib.Logic.Trivalent.Connectives
 public import Linglib.Semantics.Genericity.Normality
-public import Studies.Ladusaw1979
 public import Linglib.Data.Examples.KadmonLandman1993
 public import Linglib.Languages.English.PolarityItems
 public import Mathlib.Data.Set.Basic
@@ -26,12 +23,24 @@ of GEN.
 
 ## Implementation notes
 
-* The rows record, at the narrowest operator over *any*, a substrate `LicensingContext` where
-  one exists and otherwise the local entailment signature; the settle-for-less and metalinguistic
-  readings are the paper's own annotations, so `rows_agree` checks the paper's classification
-  against its judgments rather than deriving those two readings.
+* The strengthening condition is stated on a context as a function of the proposition in which
+  *any* occurs, and proved of the contexts the paper analyses: the adversatives on a constant
+  perspective and the antecedent of a conditional.
 * The vague-restriction apparatus is `Set`-based; on a finite enumeration of the
   precisifications, supervaluation is `Trivalent.supervaluation` over it.
+
+## TODO
+
+* The examples of Sections 1 to 3 are recorded with their judgments and with the paper's
+  settle-for-less and metalinguistic-denial readings, and are not yet tested against the
+  strengthening condition. That needs, for each example, the narrowest operator over *any* as a
+  function: the restrictor and the scope of *every*, *surprised* and *sure*, *because* and
+  *because of*, and the generic operator.
+* The *almost* examples of Sections 4.1.1 and 4.3 are recorded with their judgments. That
+  *almost* modifies a domain-precise universal or a dimensionally universal noun phrase is not
+  yet derived for *every owl*, *no owl*, *some owl*, generic *an owl* and *any owl*.
+* Free choice *any* as a generic indefinite, the paper's Section 4.3, is stated here only through
+  dimensional universality.
 
 ## References
 
@@ -45,7 +54,6 @@ of GEN.
 
 namespace KadmonLandman1993
 
-open NaturalLogic PolarityItem Ladusaw1979
 
 /-! ### The strengthening condition
 
@@ -81,20 +89,6 @@ theorem ue_widening_weakens {World Entity : Type*} {C : Set World → Set World}
     (hUE : Monotone C) (D D' : Set Entity) (P : Entity → Set World)
     (hD : D ⊆ D') : C (⋃ x ∈ D, P x) ⊆ C (⋃ x ∈ D', P x) :=
   hUE (Set.biUnion_subset_biUnion_left hD)
-
-/-! ### Compatibility with Ladusaw 1979
-
-Whether a context licenses free choice is read off its profile,
-so this file's classification cannot drift from the semantics. K&L's classification refines
-[ladusaw-1979]'s: every Ladusaw-DE context is a strengthening context, but K&L additionally
-explain adversative predicates (DE on a constant perspective) and conditionals with implicit
-restrictions. -/
-
-/-- Ladusaw-DE contexts are K&L strengthening contexts; Ladusaw describes *where* NPIs occur, and
-K&L explain *why*. -/
-theorem ladusaw_de_is_kl_strengthening (L : PolarityItem.Operator)
-    (hDE : IsDownwardEntailing L) : L.LicensesByStrengthening :=
-  Operator.licensesByStrengthening_iff.2 (Operator.isStrawsonDE_of_holds_monotoneDecreasing hDE)
 
 /-! ### Adversative predicates: *sorry* vs *glad*
 
@@ -172,33 +166,6 @@ that denial. Merely implying the denial is not enough — the rhetorical
 conditional (132) can imply it but lacks the metalinguistic denial, and *any*
 is out. This is the paper's only genuinely non-DE licensing mechanism. -/
 
-/-! ### FC *any* as generic indefinite
-
-K&L's component (FC): PS *any* is a regular indefinite, FC *any* a generic
-indefinite; the apparent universal force of FC *any* emerges from genericity
-plus widening (§4.3). The episodic/generic split below is projected from the
-profiles of the contexts. K&L themselves analyze only plain
-generics like (10) and tentatively extend to modals; routing
-imperatives and free relatives through the generic mechanism follows the
-substrate, not K&L's text (they explicitly defer directives to later work and
-never discuss free relatives). -/
-
-/-- The indefinite containing *any* is interpreted episodically (PS *any*) or generically
-(FC *any*). -/
-inductive AnyInterpretation where
-  | episodic
-  | generic
-  deriving DecidableEq, Repr
-
-/-- The interpretation of *any* in a licensing context is generic exactly when the
-context licenses free choice. -/
-def interpretationOf (c : LicensingContext) : AnyInterpretation :=
-  if c.LicensesFreeChoice then .generic else .episodic
-
-theorem interpretationOf_eq_generic_iff (c : LicensingContext) :
-    interpretationOf c = .generic ↔ c.LicensesFreeChoice := by
-  revert c; decide
-
 /-! ### Vague restrictions and precisifications
 
 K&L §4.1: *every owl* is **domain precise** — context determines a unique
@@ -274,9 +241,8 @@ theorem widenAlong_expands_domain {Property Entity : Type*}
 K&L (175)–(177): after widening along a dimension {P, ¬P}, no entity is
 excluded on the basis of that dimension, so the quantifier is universal with
 respect to it. *Any CN* is dimensionally universal; generic *a CN* is not.
-Since *almost* requires a domain-precise universal or a dimensionally
-universal NP, this derives *almost any owl* vs ungrammatical *almost an owl*
-(§4.3). -/
+The paper uses the difference to explain why *almost any owl* is acceptable
+and *almost an owl* is not (§4.3). -/
 
 /-- A restriction is universal with respect to a dimension (K&L (175)) when, after widening along
 the dimension, every entity in the base denotation is in the domain. -/
@@ -407,99 +373,5 @@ theorem genericSubTrue_not_superTrue_iff_indet {Property Entity : Type*}
       Trivalent.supervaluation V (genericTrue apply R scope) = .undefined := by
   rw [Trivalent.supervaluation_eq_undefined_iff]
   simp only [genericSubTrue, genericSuperTrue, ← hV, Finset.mem_coe, not_forall, exists_prop]
-
-/-! ### The *almost* test
-
-K&L: *almost* modifies domain-precise true universal quantifiers (∀ or ¬∃)
-and, after §4.3, dimensionally universal NPs. *Some owl* is domain precise
-(K&L p. 412 group it with *every owl* and *no owl*) but not universal, so
-*almost some owl* is out; generic *an owl* has universal force but a vague
-domain; *any owl* is rescued by dimensional universality. -/
-
-/-- The domain precision of a noun phrase's restriction, Section 4.1.2. -/
-inductive DomainPrecision
-  | precise
-  | vague
-  deriving DecidableEq, Repr
-
-/-- An *almost* row records the noun phrase, its precision, whether it is a true universal and
-whether it is dimensionally universal, and the judgment. -/
-structure AlmostRow where
-  precision : DomainPrecision
-  universal : Bool
-  dimUniversal : Bool
-  ok : Bool
-  deriving DecidableEq
-
-/-- An *almost* row from the paper's features. -/
-def AlmostRow.ofDatum (e : Datum) : Option AlmostRow := do
-  let p ← match e.feature? "precision" with
-    | some "precise" => some DomainPrecision.precise
-    | some "vague" => some DomainPrecision.vague
-    | _ => none
-  let u ← e.feature? "universal"
-  let d ← e.feature? "dimensionally_universal"
-  some ⟨p, u == "yes", d == "yes", e.judgment = .acceptable⟩
-
-/-- The *almost* data of Sections 4.1.1 and 4.3. -/
-def almostRows : List AlmostRow := Examples.all.filterMap AlmostRow.ofDatum
-
-/-- *Almost* modifies a domain-precise true universal or a dimensionally universal noun phrase,
-such as *every owl*, *no owl* and *any owl*, but not *some owl* nor generic *an owl*. -/
-theorem almost_rows :
-    ∀ r ∈ almostRows, r.ok = true ↔ (r.universal = true ∧ r.precision = .precise) ∨
-      r.dimUniversal = true := by
-  decide
-
-/-! ### The licensing data -/
-
-/-- A licensing row records the context at the narrowest operator over *any*, a licensing context
-or a local entailment signature, the settle-for-less and metalinguistic-denial readings, and the
-judgment. -/
-structure Row where
-  context : Option LicensingContext
-  localSignature : ProjectivitySignature
-  settleForLess : Bool
-  metalinguistic : Bool
-  grammatical : Bool
-
-/-- The licensing context a row names. -/
-def contextOf : String → Option LicensingContext
-  | "negation" => some .negation
-  | "generic" => some .generic
-  | "universalRestrictor" => some .universalRestrictor
-  | "adversative" => some .adversative
-  | "conditionalAntecedent" => some .conditionalAntecedent
-  | _ => none
-
-def signatureOf : String → Option ProjectivitySignature
-  | "all" => some .all
-  | "mono" => some .mono
-  | "anti" => some .anti
-  | "mult" => some .mult
-  | _ => none
-
-/-- A row from the paper's features. -/
-def Row.ofDatum (e : Datum) : Option Row :=
-  match (e.feature? "context").bind contextOf, (e.feature? "local_signature").bind signatureOf with
-  | some c, _ => some ⟨some c, .all, e.feature? "settle_for_less" = some "yes",
-      e.feature? "metalinguistic_denial" = some "yes", e.judgment = .acceptable⟩
-  | none, some σ => some ⟨none, σ, e.feature? "settle_for_less" = some "yes",
-      e.feature? "metalinguistic_denial" = some "yes", e.judgment = .acceptable⟩
-  | none, none => none
-
-/-- The licensing data of Sections 1 to 3. -/
-def rows : List Row := Examples.all.filterMap Row.ofDatum
-
-/-- On the paper's own data, *any* is grammatical exactly when its context licenses it, as a
-downward-entailing or a generic context, or the local signature is downward entailing, so widening
-strengthens, or it is read as settling for less under *glad*, or as a metalinguistic denial under a
-negated *because*. -/
-theorem rows_agree :
-    ∀ r ∈ rows, r.grammatical = true ↔
-      (∃ c ∈ r.context, c.Admits (.weak ⊔ .fci)) ∨
-        r.localSignature.negationStrength ≠ ⊥ ∨ r.settleForLess = true ∨
-          r.metalinguistic = true := by
-  decide +kernel
 
 end KadmonLandman1993

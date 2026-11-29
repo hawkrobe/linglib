@@ -2,8 +2,6 @@ module
 
 public import Linglib.Core.InformationTheory.BinaryEntropy
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Languages.English.PolarityItems
-public import Linglib.Semantics.PolarityItem.LicensingContext
 public import Linglib.Semantics.Questions.Partition.OfProps
 
 /-!
@@ -32,10 +30,6 @@ A minimizer such as *lift a finger* presupposes, as *even* does, that the questi
 each salient alternative, while the question itself must be open. Since each alternative entails
 the minimal value, [every alternative is settled
 negatively](##VanRooy2003a.measure_alternative_eq_zero), which is the rhetorical reading.
-
-A question is not downward entailing in the position of the item, so the strengths of negation do
-not say which items stand in one: [no class is predicted to be possible in a
-question](##VanRooy2003a.question_notMem_region), where *ever* and *lift a finger* both stand.
 
 ## Main definitions
 
@@ -225,23 +219,5 @@ example : entropy (uniformOn Set.univ) (Setoid.polar ({0, 1, 2} : Set (Fin 4))) 
   norm_num
 
 end Example
-
-/-! ### Questions and the strengths of negation
-
-A question is downward entailing only in the domain of its wh-phrase, so the strengths of negation
-give it no profile, and no class is predicted to be possible in one. -/
-
--- §3.1
-theorem question_notMem_region (k : PolarityItem.Distribution) :
-    PolarityItem.LicensingContext.polarQuestion ∉ PolarityItem.Distribution.region k ∧
-      PolarityItem.LicensingContext.constituentQuestion ∉ PolarityItem.Distribution.region k := by
-  simp [PolarityItem.Distribution.region, PolarityItem.LicensingContext.Admits,
-    PolarityItem.LicensingContext.negativity]
-
--- (8b), (9b), (12)
-theorem mem_attested :
-    PolarityItem.LicensingContext.polarQuestion ∈ English.PolarityItems.ever.attested ∧
-      PolarityItem.LicensingContext.polarQuestion ∈ English.PolarityItems.liftAFinger.attested := by
-  decide
 
 end VanRooy2003a

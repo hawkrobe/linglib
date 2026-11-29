@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # English polarity items
@@ -28,8 +28,9 @@ and *ever* in `Studies/Chierchia2013.lean` and `Studies/KadmonLandman1993.lean`,
 
 ## Implementation notes
 
-An entry records the contexts in which a cited source attests or excludes the item, and no class.
-The classes named above are those of the sources, and the studies that test them state them.
+An entry records the form of an item and no class. The classes named above are those of the
+sources, and the studies that test them state them. Where a source attests or excludes an item
+is in its examples, the rows of `Data/Examples/`.
 
 ## References
 
@@ -60,8 +61,7 @@ def any : PolarityItem :=
 to China?*, and in a constituent question, *Who has ever been to China?* ([van-rooy-2003a] (9b),
 (8b)). -/
 def ever : PolarityItem :=
-  { form := "ever"
-  , attested := {.polarQuestion, .constituentQuestion} }
+  { form := "ever" }
 
 /-- *yet*, a temporal negative polarity item. -/
 def yet : PolarityItem :=
@@ -94,8 +94,7 @@ negation, *John didn't lift a finger to help Mary*, in a polar question, *Did Jo
 help Mary?*, and in a constituent question, *Who lifted a finger to help Mary?*
 ([van-rooy-2003a] (26a), (12a), (12b)). -/
 def liftAFinger : PolarityItem :=
-  { form := "lift a finger"
-  , attested := {.negation, .polarQuestion, .constituentQuestion} }
+  { form := "lift a finger" }
 
 /-- *budge an inch*, an idiomatic minimizer needing an anti-additive licenser. -/
 def budgeAnInch : PolarityItem :=
@@ -113,6 +112,11 @@ def until_ : PolarityItem :=
 *only*: *\*Only John likes pancakes, either* ([gajewski-2011] p. 120). -/
 def either : PolarityItem :=
   { form := "either" }
+
+/-- *one bit*, which needs clausal negation: *The men weren't one bit happy about these facts*
+([zwarts-1998] (21)). -/
+def oneBit : PolarityItem :=
+  { form := "one bit" }
 
 /-! ### Free choice items -/
 
@@ -213,7 +217,7 @@ def forASong : PolarityItem :=
 /-- The polarity items. -/
 def items : List PolarityItem :=
   [any, ever, yet, anymore, atAll, inTheLeast, aSingle, whatsoever, liftAFinger, budgeAnInch,
-    inYears, until_, either, whatever, whoever, whichever, someone, already, too, somewhat,
+    inYears, until_, either, oneBit, whatever, whoever, whichever, someone, already, too, somewhat,
     rather, tonsOf, awfully, wildHorses, allTheTeaInChina, aTenFootPole, inAMillionYears,
     atTheDropOfAHat, inAJiffy, forAPittance, forASong]
 

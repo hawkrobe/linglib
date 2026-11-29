@@ -562,20 +562,20 @@ def NahodouLicensed (pol r : Polarity) : Prop :=
 instance (pol r : Polarity) : Decidable (NahodouLicensed pol r) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-/-- The class of the indefinite of an example: *nějaký* is a positive polarity item, and *žádný*
-is a negative concord item, which clausal negation licenses. -/
-def Examples.Indefinite.cls : Examples.Indefinite → PolarityItem.Distribution
-  | .ppi => .ppi .antimorphic
-  | .nci => .npi .antimorphic
+/-- The reading of the negation that the indefinite of an example diagnoses: the positive polarity
+item *nějaký* outer negation, which leaves the prejacent positive, and the negative concord item
+*žádný* inner negation. -/
+def Examples.Indefinite.diagnoses : Examples.Indefinite → Polarity
+  | .ppi => .positive
+  | .nci => .negative
 
 -- (43d), (43e): a question with *náhodou* is acceptable exactly when some reading of its negation
--- licenses the particle and suits the indefinite, a positive polarity item escaping the negation
--- and a negative one falling under it
+-- licenses the particle and is the one its indefinite diagnoses
 theorem nahodou_example (x : Examples.Example)
     (hx : x.datum.feature? "particle" = some Czech.Particles.nahodou.form) :
     ∀ s ∈ x.polarity, ∀ i ∈ x.indefinite,
       (x.datum.judgment = .acceptable ↔
-        ∃ r, NahodouLicensed s.toPolarity r ∧ r.Admits i.cls) := by
+        ∃ r, NahodouLicensed s.toPolarity r ∧ r = i.diagnoses) := by
   revert hx; cases x <;> decide
 
 -- `nahodou_example` reads the three rows of (43d) and (43e)

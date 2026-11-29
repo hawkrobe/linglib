@@ -15,13 +15,18 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Strengths of negation
 
-This file defines the strengths of negation a context can carry, Zwarts's hierarchy of monotone
-decreasing, anti-additive and antimorphic contexts, which are van der Wouden's minimal, regular and
-classical negation. A map between Boolean algebras is *monotone decreasing* if it reverses the
-order, *anti-additive* if `f (x ⊔ y) = f x ⊓ f y`, and *antimorphic* if it is anti-additive and
-`f xᶜ = (f x)ᶜ`, as clausal negation is. Each class contains the next, and the order on the three
-strengths is that inclusion. A truth-valued map is monotone decreasing when the elements it holds
-of form a lower set, and anti-additive when that lower set is also closed under joins.
+Negative polarity items need a negative context, but they do not all need the same one.
+
+Examples [gajewski-2011]: (14a); (14b); (15a); (15b)
+
+*Anyone* is acceptable under both subjects, and *in weeks* only under *no doctor*. So contexts
+differ in how negative they are. Take a context to be a function `f` from predicates to truth
+values. There are three conditions on it, each stronger than the one before.
+
+The three classes are nested, so the strengths form a chain, in which a greater strength is a
+smaller class of functions. This is Zwarts's hierarchy, and van der Wouden calls the three
+minimal, regular and classical negation. Below, `f` is a map between Boolean algebras, so that
+entailment is `≤` and disjunction is `⊔`.
 
 ## Main definitions
 
@@ -45,6 +50,7 @@ also commute with complement.
 * [zwarts-1998]
 * [vanderwouden-1997]
 * [ladusaw-1979]
+* [gajewski-2011]
 -/
 
 @[expose] public section
@@ -62,7 +68,7 @@ inductive Strength where
 
 namespace Strength
 
-/-- Rank in the chain `monotoneDecreasing < antiAdditive < antimorphic`. -/
+-- The rank in the chain, along which the order is lifted.
 def toNat : Strength → ℕ
   | .monotoneDecreasing => 0
   | .antiAdditive => 1
@@ -70,7 +76,8 @@ def toNat : Strength → ℕ
 
 theorem toNat_injective : Function.Injective toNat := by decide
 
-/-- The Zwarts hierarchy as the linear order `monotoneDecreasing < antiAdditive < antimorphic`. -/
+/-- The strengths form a chain, `monotoneDecreasing < antiAdditive < antimorphic`: a greater
+strength is a smaller class of maps. -/
 instance : LinearOrder Strength :=
   LinearOrder.lift' toNat toNat_injective
 
@@ -102,20 +109,30 @@ section HasStrength
 
 variable {α β : Type*} [BooleanAlgebra α] [BooleanAlgebra β] {s t : Strength} {f : α → β}
 
-/-- A map has a strength of negation: it is monotone decreasing, anti-additive, or antimorphic
-([zwarts-1998]'s (91), (107) and (114)). -/
+/-- A map has a strength of negation. The three cases are [zwarts-1998]'s (91), (107) and
+(114), and each is stated on its own below. -/
 def HasStrength (f : α → β) : Strength → Prop
   | monotoneDecreasing => Antitone f
   | antiAdditive => ∀ x y, f (x ⊔ y) = f x ⊓ f y
   | antimorphic => (∀ x y, f (x ⊔ y) = f x ⊓ f y) ∧ ∀ x, f xᶜ = (f x)ᶜ
 
+/-- A map is *monotone decreasing* exactly when it reverses entailment: `x ≤ y` gives
+`f y ≤ f x`. -/
 @[simp] theorem hasStrength_monotoneDecreasing : HasStrength f monotoneDecreasing ↔ Antitone f :=
   Iff.rfl
 
+/-! Inferences [gajewski-2011]: (5); (6) -/
+
+/-- A map is *anti-additive* exactly when a disjunction in its scope is a conjunction over it:
+`f (x ⊔ y) = f x ⊓ f y`. -/
 @[simp] theorem hasStrength_antiAdditive :
     HasStrength f antiAdditive ↔ ∀ x y, f (x ⊔ y) = f x ⊓ f y :=
   Iff.rfl
 
+/-! Inferences [gajewski-2011]: (12); (13) -/
+
+/-- A map is *antimorphic* exactly when it is anti-additive and commutes with complement, as
+clausal negation does. -/
 @[simp] theorem hasStrength_antimorphic :
     HasStrength f antimorphic ↔ (∀ x y, f (x ⊔ y) = f x ⊓ f y) ∧ ∀ x, f xᶜ = (f x)ᶜ :=
   Iff.rfl
@@ -136,18 +153,18 @@ theorem HasStrength.of_le (h : HasStrength f t) (hst : s ≤ t) : HasStrength f 
   · exact absurd hst (by decide)
   · exact h
 
-/-- Complement has every strength. -/
+/-- Complement has every strength, so clausal negation is antimorphic. -/
 theorem hasStrength_compl (s : Strength) : HasStrength (compl : α → α) s :=
   HasStrength.of_le (t := antimorphic) ⟨fun _ _ ↦ compl_sup, fun _ ↦ rfl⟩ le_top
 
-/-- A meet-preserving map after an anti-additive map is anti-additive. -/
+-- A meet-preserving map after an anti-additive map is anti-additive.
 theorem HasStrength.map_inf_comp {γ : Type*} [BooleanAlgebra γ] {g : β → γ}
     (hf : HasStrength f antiAdditive) (hg : ∀ a b, g (a ⊓ b) = g a ⊓ g b) :
     HasStrength (g ∘ f) antiAdditive :=
   fun p q ↦ (congrArg g (hf p q)).trans (hg _ _)
 
-/-- Anti-additive maps are closed under pointwise infima, generalizing the binary case of
-[icard-2012] Lemma 1.12. -/
+-- Anti-additive maps are closed under pointwise infima, as in the binary case of Icard's
+-- Lemma 1.12.
 theorem hasStrength_antiAdditive_iInf {ι : Sort*} {β : Type*} [CompleteBooleanAlgebra β]
     {f : ι → α → β} (h : ∀ i, HasStrength (f i) antiAdditive) :
     HasStrength (fun a ↦ ⨅ i, f i a) antiAdditive :=
@@ -157,21 +174,21 @@ theorem hasStrength_antiAdditive_iff_mem {γ δ : Type*} {f : Set γ → Set δ}
     HasStrength f antiAdditive ↔ ∀ p q x, x ∈ f (p ∪ q) ↔ x ∈ f p ∧ x ∈ f q := by
   simp only [hasStrength_antiAdditive, Set.ext_iff, Set.mem_inter_iff]
 
-/-- The polar of a relation is anti-additive: what is related to everything in a union is
-related to everything in each part. -/
+-- The polar of a relation is anti-additive: what is related to everything in a union is
+-- related to everything in each part.
 theorem hasStrength_antiAdditive_upperPolar {γ δ : Type*} (r : γ → δ → Prop) :
     HasStrength (upperPolar r) antiAdditive :=
   upperPolar_union r
 
-/-- An antimorphic map sends `⊤` to `⊥`. -/
+-- An antimorphic map exchanges `⊤` and `⊥`.
 theorem HasStrength.map_top (h : HasStrength f antimorphic) : f ⊤ = ⊥ := by
   rw [← sup_compl_eq_top (x := ⊥), h.1, h.2, inf_compl_self]
 
-/-- An antimorphic map sends `⊥` to `⊤`. -/
 theorem HasStrength.map_bot (h : HasStrength f antimorphic) : f ⊥ = ⊤ := by
   rw [← compl_top, h.2, h.map_top, compl_bot]
 
-/-- One strength is below another exactly when every map of the second has the first. -/
+/-- One strength is below another exactly when every map of the second has the first, so the
+three classes of maps are distinct. -/
 theorem Strength.le_iff_forall_hasStrength :
     s ≤ t ↔ ∀ f : Set Bool → Prop, HasStrength f t → HasStrength f s := by
   refine ⟨fun h f hf ↦ hf.of_le h, fun h ↦ ?_⟩

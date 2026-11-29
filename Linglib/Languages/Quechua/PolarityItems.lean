@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Quechua.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Quechua (Ancash) Polarity-Sensitive Items

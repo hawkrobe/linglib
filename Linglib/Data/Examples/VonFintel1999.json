@@ -1,4 +1,70 @@
-[
+{
+  "inferences": [
+    {
+      "id": "vonfintel1999_inf11",
+      "source": {
+        "bibkey": "von-fintel-1999",
+        "paperLabel": "(11)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Only John ate vegetables for breakfast."
+      ],
+      "hypothesis": "Only John ate kale for breakfast.",
+      "label": "nonEntailment",
+      "comment": "*Only John* is not downward entailing: John may have eaten spinach.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vonfintel1999_inf18",
+      "source": {
+        "bibkey": "von-fintel-1999",
+        "paperLabel": "(18)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Kale is a vegetable.",
+        "John ate kale for breakfast.",
+        "Only John ate vegetables for breakfast."
+      ],
+      "hypothesis": "Only John ate kale for breakfast.",
+      "label": "entailment",
+      "comment": "The inference of (11) with the presupposition of its conclusion added as a premise.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vonfintel1999_inf20",
+      "source": {
+        "bibkey": "von-fintel-1999",
+        "paperLabel": "(20)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "It's been five years since I saw a bird of prey in this area."
+      ],
+      "hypothesis": "It's been five years since I saw an eagle in this area.",
+      "label": "nonEntailment",
+      "comment": "The construction is not downward entailing.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vonfintel1999_inf22",
+      "source": {
+        "bibkey": "von-fintel-1999",
+        "paperLabel": "(22)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "It's been five years since I saw a bird of prey in this area.",
+        "Five years ago I saw an eagle in this area."
+      ],
+      "hypothesis": "It's been five years since I saw an eagle in this area.",
+      "label": "entailment",
+      "comment": "The inference of (20) with the presupposition of its conclusion added as a premise.",
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
   {
     "id": "vonfintel1999_ex10",
     "source": {"bibkey": "von-fintel-1999", "paperLabel": "ex. 10, p. 101"},
@@ -121,3 +187,4 @@
     "verified": "page-image"
   }
 ]
+}

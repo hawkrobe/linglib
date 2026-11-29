@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Dutch polarity items
@@ -45,25 +45,24 @@ in questions, in conditionals, and in the restrictors of *alle* 'all' and *geen*
 ([vanderwouden-1997]'s table (235)). It is also acceptable under a negated *geloven* 'believe',
 his (234c). -/
 def hoeven : PolarityItem :=
-  { form := "hoeven"
-  , attested := {.atMost, .nobody} }
+  { form := "hoeven" }
 
 /-- *kunnen velen* 'can abide', a weak negative polarity item ([zwarts-1998]). -/
 def kunnenVelen : PolarityItem :=
-  { form := "kunnen velen"
-  , attested := {.few, .nobody} }
+  { form := "kunnen velen" }
 
 /-- *ook maar iets* 'anything at all', a strong negative polarity item, which requires an
 anti-additive context ([zwarts-1998]). -/
 def ookMaarIets : PolarityItem :=
-  { form := "ook maar iets"
-  , attested := {.nobody}
-  , excluded := {.atMost} }
+  { form := "ook maar iets" }
 
 /-- *bijster* 'very', a strong negative polarity item ([zwarts-1998]). -/
 def bijster : PolarityItem :=
-  { form := "bijster"
-  , attested := {.nobody}
-  , excluded := {.few} }
+  { form := "bijster" }
+
+/-- *Mals* 'tender', which needs clausal negation: *Zijn oordelen waren vaak niet mals* 'His
+opinions often weren't soft' ([zwarts-1998] (22)). -/
+def mals : PolarityItem :=
+  { form := "mals" }
 
 end Dutch.PolarityItems

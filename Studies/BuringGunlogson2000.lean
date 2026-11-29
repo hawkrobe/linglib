@@ -1,10 +1,7 @@
 module
 
 public import Linglib.Semantics.Questions.Bias
-public import Linglib.Semantics.PolarityItem.LicensingContext
-public import Linglib.Semantics.PolarityItem.Polarity
-public import Linglib.Languages.English.PolarityItems
-public import Linglib.Languages.German.PolarityItems
+public import Linglib.Data.Examples.BuringGunlogson2000
 public import Mathlib.Data.Fintype.Option
 
 /-!
@@ -16,9 +13,11 @@ the same denotation, yet the three types are felicitous in different contexts: a
 is barred by compelling contextual evidence against its proposition, an inner-negation question
 requires such evidence, and an outer-negation question is barred by evidence for it. The paper's
 appendix derives all three from one proto-condition applied to the question's proposition, to its
-negation, or negated in turn, and Ladd's morphosyntactic probes — *kein* vs *nicht
-ein*, *no* vs *not some*, and the polarity items they admit — classify a question independently of
-those judgements.
+negation, or negated in turn. Two morphosyntactic probes classify a question independently of those
+judgements: the negative determiner, *kein* and *no* showing inner negation and *nicht ein* and
+*not some* outer negation, and, following Ladd, the polarity item, a negative one forcing the
+inner reading and a positive one the outer. Where an example has both, it is acceptable only if
+they agree, and each starred example has them disagree.
 
 The three question types are readings, `Option Polarity`: `none` is the paper's PPQ, and a
 negative question is an inner-negation NPQ, `some .negative`, when the negation sits inside the
@@ -29,8 +28,16 @@ evidence supports.
 ## Main definitions
 
 * `E`, `evidential` — the proto-condition and the evidence each question type admits
-* `Determiner`, `Question` — the morphosyntactic probes and a probed question; the polarity items
-  are the language files' `either`, `too` and `brauchen`
+* `polarity`, `forces` — the reading a negative determiner shows and the reading a polarity item
+  forces
+
+## Implementation notes
+
+* The reading an item forces is recorded as the paper states it, as a fact about the item, and is
+  not derived from a theory of licensing: the paper offers only that outer negation is outside
+  the questioned proposition and so unable to license.
+* Examples with a polarity item and no negative determiner test neither probe against the other
+  and are not covered.
 
 ## References
 
@@ -44,8 +51,7 @@ evidence supports.
 namespace BuringGunlogson2000
 
 open Question
-open English.PolarityItems (either too)
-open German.PolarityItems (brauchen)
+open Examples (Example)
 
 /-! ### The evidence conditions -/
 
@@ -88,94 +94,45 @@ theorem evidential_injective : Function.Injective evidential := by decide
 
 /-! ### The morphosyntactic probes -/
 
-/-- The negative determiners that probe the distinction are German *kein* and *nicht ein* and
-English *no* and *not some*. -/
-inductive Determiner | kein | nichtEin | no | notSome
-  deriving DecidableEq
-
-/-- The polarity of the proposition a question with the determiner double-checks: *nicht ein* and
-*not some* leave the negation outside it, so it is positive; *kein* and *no* place it inside. -/
-def Determiner.polarity : Determiner → Polarity
+/-- The polarity of the proposition a question with the determiner double-checks, (12): *nicht ein*
+and *not some* leave the negation outside it, so it is positive; *kein* and *no* place it inside. -/
+def polarity : Examples.Negation → Polarity
   | .kein | .no => .negative
   | .nichtEin | .notSome => .positive
 
 /-- Whether the determiner also occurs in a declarative. The non-amalgamated forms do not, even
 under rising intonation. -/
-def Determiner.declarativeOK : Determiner → Prop
+def DeclarativeOK : Examples.Negation → Prop
   | .kein | .no => True
   | .nichtEin | .notSome => False
 
-instance : ∀ d : Determiner, Decidable d.declarativeOK
+instance : ∀ d : Examples.Negation, Decidable (DeclarativeOK d)
   | .kein | .no => inferInstanceAs (Decidable True)
   | .nichtEin | .notSome => inferInstanceAs (Decidable False)
 
 /-- An outer-negation construal is confined to the syntactic category of interrogative: exactly the
 determiners that fail in declaratives are the outer-negation ones. -/
-theorem outer_is_interrogative_only (d : Determiner) :
-    d.polarity = .positive ↔ ¬ d.declarativeOK := by
+theorem outer_is_interrogative_only (d : Examples.Negation) :
+    polarity d = .positive ↔ ¬ DeclarativeOK d := by
   cases d <;> decide
 
-/-- The class of the paper's negative polarity items, English *either* and German *brauchen*. -/
-abbrev npi : PolarityItem.Distribution := .weak
+/-- The reading a polarity item forces, (13): the negative polarity items *either* and *brauchen*
+the inner-negation reading, and the positive polarity item *too* the outer-negation one. -/
+def forces : Examples.Item → Polarity
+  | .either | .brauchen => .negative
+  | .too => .positive
 
-/-- The class of the paper's positive polarity item, English *too*, which negation blocks. -/
-abbrev ppi : PolarityItem.Distribution := .ppi .antimorphic
+/-- The probes agree, (14) and (16): a question with a negative determiner and a polarity item is
+acceptable only if the reading the determiner shows is the one the item forces. -/
+theorem probes_agree :
+    ∀ x : Example, ∀ d ∈ x.negation, ∀ i ∈ x.item,
+      x.datum.judgment.band = .accepted → polarity d = forces i := by
+  decide +kernel
 
-/-- A polar question as its two probes, a negative determiner and, optionally, the class of a
-polarity item. -/
-structure Question where
-  determiner : Determiner
-  item : Option PolarityItem.Distribution
-
-/-- The probes agree on where the negation sits, since a negative polarity item must sit under it,
-so it requires the inner construal, and a positive polarity item must escape it, so it requires
-the outer one. -/
-def Question.WellFormed (q : Question) : Prop :=
-  ∀ k ∈ q.item, q.determiner.polarity.Admits k
-
-instance (q : Question) : Decidable q.WellFormed :=
-  inferInstanceAs (Decidable (∀ k ∈ q.item, _))
-
--- (14a): *either* and *too*
-theorem no_takes_either_not_too :
-    (Question.mk .no (some npi)).WellFormed ∧
-      ¬ (Question.mk .no (some ppi)).WellFormed := by decide
-
--- (14b)
-theorem notSome_takes_too_not_either :
-    (Question.mk .notSome (some ppi)).WellFormed ∧
-      ¬ (Question.mk .notSome (some npi)).WellFormed := by decide
-
--- (16): *brauchen*
-theorem brauchen_takes_kein_not_nichtEin :
-    (Question.mk .kein (some npi)).WellFormed ∧
-      ¬ (Question.mk .nichtEin (some npi)).WellFormed := by decide
-
-/-- A negative polarity item forces the inner-negation reading (13a). -/
-theorem polarity_eq_negative_of_isNPI {d : Determiner} {k : PolarityItem.Distribution}
-    (hk : k.IsNPI)
-    (h : (Question.mk d (some k)).WellFormed) : d.polarity = .negative := by
-  have ha : d.polarity.Admits k := h k rfl
-  generalize d.polarity = s at ha ⊢
-  cases s
-  · exact absurd ha hk
-  · rfl
-
-/-- A positive polarity item forces the outer-negation reading (13b). -/
-theorem polarity_eq_positive_of_isPPI {d : Determiner} {k : PolarityItem.Distribution}
-    (hk : k.IsPPI)
-    (h : (Question.mk d (some k)).WellFormed) : d.polarity = .positive := by
-  have ha : d.polarity.Admits k := h k rfl
-  generalize d.polarity = s at ha ⊢
-  cases s
-  · rfl
-  · exact absurd ha hk
-
--- (15): *brauchen* is out in a positive assertion and in a positive polar question and fine under
--- *niemand*, which with its acceptability under *höchstens* is compatible with the weak class and
--- with no stronger one.
-theorem brauchen_compatible :
-    brauchen.Compatible npi ∧ ¬ brauchen.Compatible (.npi .antiAdditive) := by
-  decide
+-- each starred combination of a determiner and an item has the probes disagree, (14), (16)
+theorem starred_disagree :
+    ∀ x : Example, ∀ d ∈ x.negation, ∀ i ∈ x.item,
+      x.datum.judgment.band = .rejected → polarity d ≠ forces i := by
+  decide +kernel
 
 end BuringGunlogson2000

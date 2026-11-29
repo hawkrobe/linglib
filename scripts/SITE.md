@@ -26,9 +26,19 @@ wide, in light and dark mode, before opening a PR.
 A wiki page is at its file's path, as in the API docs: `/wiki/Semantics/Dynamic/State/` beside
 `/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` writes one for each source
 with a record in `checks/`, at the path of the study that formalizes it
-(`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the items of those sources rest on
-and each file those lead to in turn, so that no page links to a file without one. No menu item and no other page links to them, and they carry `noindex`, so they are reached
-by address only.
+(`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the
+items of those sources rest on and each file those lead to in turn, so that no page links to a
+file without one. The menu's Browse item opens `/wiki/`, which lists the topics and
+the papers and links the list of files at `/wiki/files/`. A topic is a file of `wiki/`: its
+articles in an order to read them in, each drawing on files or on sections of files, and its
+categories, each a list of declarations of one type with a page of everything stated about each.
+The generator refuses an order in which an article states something in terms of a later one. A
+directory outside any topic gets pages by naming it after `--texts` in the docs workflow's
+`checks.py status` step. Everything a page shows comes from the Lean and the data: prose is
+docstrings, read in order, so a declaration with no docstring is not in an article; a docstring
+line `Examples [key]: (14a); (15b)` or `Inferences [key]: (5); (6)` sets those rows of the
+work's data, numbered with the definitions and theorems. Only the order and the one-line framing
+of a topic are written by hand. The pages carry `noindex`.
 
 Each page is read as a text, and departs from the rules above to that end:
 
@@ -112,7 +122,7 @@ doc-gen4 links from the site's root, is resolved to the file if there is one and
 not; a page's links to mathlib and its dependencies, which the site does not carry, go to mathlib's
 docs.
 
-`/docs/random.html`, in the menu as Random, opens a study page at a theorem, a paper first so that
+`/docs/random.html`, reached by address, opens a study page at a theorem, a paper first so that
 long files do not dominate. The page shows that theorem's sentence under the citation, labelled as
 one result from the paper, with a link to the Lean statement. Don't call a sentence proved: Lean
 checks the statement, not that the sentence says the same thing.

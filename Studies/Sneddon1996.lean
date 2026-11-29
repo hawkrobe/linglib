@@ -112,14 +112,9 @@ theorem junctureRetained_eq_iff :
 
 /-! ### The forms -/
 
-/-- The phoneme written with a glyph of PHOIBLE's Standard Indonesian inventory, or with that of
-the palatal glide, which the inventory lacks. -/
-def segment? (g : String) : Option Segment :=
-  if g = "j" then some y else Data.PHOIBLE.Inventories.Indonesian.ind.segment? g
-
 /-- The segments of a form, each read through its glyph. -/
 def segmentsOf (w : Form Cell) : Option (List Segment) :=
-  w.segments.mapM segment?
+  w.segments.mapM ofGlyph?
 
 -- every form is read, as phonemes of the language file
 theorem segmentsOf_all :

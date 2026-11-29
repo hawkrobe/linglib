@@ -1,0 +1,195 @@
+{
+  "inferences": [
+    {
+      "id": "vanrooy2003a_inf4",
+      "source": {
+        "bibkey": "van-rooy-2003a",
+        "paperLabel": "(4)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Are John and Mary sick?"
+      ],
+      "hypothesis": "Is John sick?",
+      "label": "nonEntailment",
+      "comment": "Entailment between questions: the negative answer to the first is compatible with both answers to the second.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_inf6",
+      "source": {
+        "bibkey": "van-rooy-2003a",
+        "paperLabel": "(6)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Who are sick and went to a doctor?"
+      ],
+      "hypothesis": "Who are sick?",
+      "label": "nonEntailment",
+      "comment": "Entailment between questions: a full answer to the first need not be a full answer to the second.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_inf7",
+      "source": {
+        "bibkey": "van-rooy-2003a",
+        "paperLabel": "(7)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Who of John, Mary and Sue are sick?"
+      ],
+      "hypothesis": "Who of John and Mary are sick?",
+      "label": "entailment",
+      "comment": "Entailment between questions: every full answer to the first entails a full answer to the second.",
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
+    {
+      "id": "vanrooy2003a_ex8a",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(8a)"},
+      "language": "stan1293",
+      "primaryText": "Who, of those who has ever been to China, climbed the Chinese Wall?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The item is in the restriction of the wh-phrase.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex8b",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(8b)"},
+      "language": "stan1293",
+      "primaryText": "Who has ever been to China?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The item is in the predicate position of a constituent question.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex9a",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(9a)"},
+      "language": "stan1293",
+      "primaryText": "Did someone here who has ever been to China climb the Chinese Wall?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex9b",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(9b)"},
+      "language": "stan1293",
+      "primaryText": "Have you ever been to China?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The item is in a polar question.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex12a",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(12a)"},
+      "language": "stan1293",
+      "primaryText": "Did John lift a finger to help Mary?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Requires stress and gives the question a rhetorical reading.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex12b",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(12b)"},
+      "language": "stan1293",
+      "primaryText": "Who lifted a finger to help Mary?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Requires stress and gives the question a rhetorical reading.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex12c",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(12c)"},
+      "language": "stan1293",
+      "primaryText": "Did John bat an eye when the boss came around?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Requires stress and gives the question a rhetorical reading.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex12d",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(12d)"},
+      "language": "stan1293",
+      "primaryText": "Who bats an eye when the boss comes around?",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "Requires stress and gives the question a rhetorical reading.",
+      "verified": "page-image"
+    },
+    {
+      "id": "vanrooy2003a_ex26a",
+      "source": {"bibkey": "van-rooy-2003a", "paperLabel": "(26a)"},
+      "language": "stan1293",
+      "primaryText": "John didn't lift a finger to help Mary.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

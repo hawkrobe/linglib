@@ -53,8 +53,10 @@ code {
 }
 .logo, .menu { display: flex; align-items: center; margin: 0 var(--gap); }
 .logo a { font-size: 24px; font-weight: 700; color: var(--primary); }
-#theme-toggle { display: inline-flex; margin-left: 10px; color: var(--primary); padding: 4px; }
-#theme-toggle svg { width: 22px; height: 18px; }
+.logo a { display: inline-flex; align-items: center; }
+.logo .mark { height: 20px; width: auto; margin-left: 10px; }
+#theme-toggle { display: inline-flex; margin-left: 10px; color: var(--secondary); padding: 4px; vertical-align: middle; }
+#theme-toggle svg { width: 16px; height: 14px; }
 #sun { display: none; }
 :root[data-theme="dark"] #moon { display: none; }
 :root[data-theme="dark"] #sun { display: block; }

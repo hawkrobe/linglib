@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Korean.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Korean polarity items
