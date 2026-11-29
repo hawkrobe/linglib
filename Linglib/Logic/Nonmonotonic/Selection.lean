@@ -9,7 +9,7 @@ public import Mathlib.Order.BoundedOrder.Basic
 
 A *selection* on a type `X` of cases is a function `select : Set X → Set X` with
 `select R ⊆ R`: from each set `R` of cases it selects some of them. Its consequence relation
-`N.gen R S ↔ N.select R ⊆ S` says that `S` holds of every selected case of `R`. This is the one
+holds between `R` and `S` when `N.select R ⊆ S`, when `S` holds of every selected case of `R`. This is the one
 law shared by the selection functions of conditional logic, the choice functions of social
 choice and the normality operators of the semantics of generic sentences, and nothing more is
 assumed here.
@@ -29,7 +29,6 @@ consequence relation has the first and a rational one both.
 ## Main definitions
 
 * `Nonmonotonic.Selection`: a function selecting, from each set of cases, some of its cases.
-* `Nonmonotonic.Selection.gen`: the consequence relation of a selection.
 * `Nonmonotonic.Selection.restrict`, `Nonmonotonic.Selection.minimals`: the selection of a fixed
   set and of a preorder.
 * `Nonmonotonic.Selection.Unions`, `Nonmonotonic.Selection.DisjunctivelyRational`: the selected
@@ -47,7 +46,7 @@ consequence relation has the first and a rational one both.
 ## Implementation notes
 
 * A selection carries no index. A family `N : I → Selection X` over worlds, times or contexts
-  expresses the proposition `{i | (N i).gen R S}`.
+  expresses the proposition `{i | (N i).select R ⊆ S}`.
 * A selection is the selection function of [asher-morreau-1995] and [pelletier-asher-1997] at a
   world under Facticity, the one constraint [asher-morreau-1995] place on every frame.
   [pelletier-asher-1997] also require the selected cases of a union to lie among those of its
@@ -96,33 +95,9 @@ namespace Selection
 
 variable {X : Type*} (N : Selection X) {N₁ N₂ : Selection X} {B R R' S S' : Set X}
 
-/-- `S` is a consequence of `R` under a selection when every selected case of `R` is a case of
-`S`. -/
-def gen (R S : Set X) : Prop := N.select R ⊆ S
-
-@[simp]
-theorem gen_iff : N.gen R S ↔ N.select R ⊆ S := Iff.rfl
-
-/-- What holds of every case of a set is a consequence of it. -/
-theorem gen_of_subset (h : R ⊆ S) : N.gen R S :=
-  (N.select_subset R).trans h
-
-theorem disjoint_select_of_disjoint (hS : N.gen R S) (hS' : N.gen R' S') (h : Disjoint S S') :
-    Disjoint (N.select R) (N.select R') :=
-  h.mono hS hS'
-
-/-- Two consequences of one set that are disjoint on it leave it no selected case. -/
-theorem select_eq_empty_of_disjoint (hS : N.gen R S) (hS' : N.gen R S')
-    (h : Disjoint (R ∩ S) S') : N.select R = ∅ :=
-  disjoint_self.1 (h.mono (subset_inter (N.select_subset R) hS) hS')
-
 /-- A single case that has a selected case is its own selected case. -/
 theorem select_singleton {a : X} (h : (N.select {a}).Nonempty) : N.select {a} = {a} :=
   (subset_singleton_iff_eq.1 (N.select_subset {a})).resolve_left h.ne_empty
-
-/-- GEN restricted to a single case with a selected case says that the matrix holds of it. -/
-theorem gen_singleton_iff {a : X} (h : (N.select {a}).Nonempty) : N.gen {a} S ↔ a ∈ S := by
-  rw [gen_iff, N.select_singleton h, singleton_subset_iff]
 
 /-! ### The order on selections -/
 
@@ -139,10 +114,6 @@ instance : OrderTop (Selection X) where
 @[simp]
 theorem select_top : (⊤ : Selection X).select R = R := rfl
 
-
-/-- A selection with fewer selected cases has more consequences. -/
-theorem gen_anti (h : N₁ ≤ N₂) (hS : N₂.gen R S) : N₁.gen R S :=
-  (h R).trans hS
 
 /-! ### Composition -/
 
@@ -163,9 +134,6 @@ theorem comp_assoc (N M L : Selection X) : (N.comp M).comp L = N.comp (M.comp L)
 theorem comp_le_right (N M : Selection X) : N.comp M ≤ M :=
   fun R ↦ N.select_subset (M.select R)
 
-/-- GEN over the selected cases of the restrictor is GEN of the selection composed with itself. -/
-theorem gen_select : N.gen (N.select R) S ↔ (N.comp N).gen R S := Iff.rfl
-
 /-- Selections form a monoid under composition, with the greatest selection as the unit. -/
 instance : Monoid (Selection X) where
   mul := comp
@@ -177,11 +145,6 @@ instance : Monoid (Selection X) where
 theorem mul_def (N M : Selection X) : N * M = N.comp M := rfl
 
 theorem one_def : (1 : Selection X) = ⊤ := rfl
-
-/-- Under an idempotent selection, GEN restricted to the selected cases of a restrictor is GEN
-restricted to it. -/
-theorem gen_select_iff (h : IsIdempotentElem N) : N.gen (N.select R) S ↔ N.gen R S := by
-  rw [gen_select, ← mul_def, h.eq]
 
 
 /-! ### Normal cases in a fixed set -/
@@ -231,11 +194,11 @@ theorem minimals_comp_minimals (p : Preorder X) : (minimals p).comp (minimals p)
 theorem isIdempotentElem_minimals (p : Preorder X) : IsIdempotentElem (minimals p) :=
   minimals_comp_minimals p
 
-/-- A selection selects the minimal cases of a well-founded total preorder exactly when its GEN is
+/-- A selection selects the minimal cases of a well-founded total preorder exactly when its consequence relation is
 rational and no nonempty restrictor has the empty matrix. -/
 theorem exists_eq_minimals_iff :
     (∃ p : Preorder X, Std.Total p.le ∧ WellFounded p.lt ∧ N = minimals p) ↔
-      Nonmonotonic.IsRational N.gen ∧ ∀ R, N.gen R ∅ → R = ∅ := by
+      IsRational (fun R S ↦ N.select R ⊆ S) ∧ ∀ R, N.select R ⊆ ∅ → R = ∅ := by
   refine Iff.trans ?_ (Nonmonotonic.exists_minimals_eq_iff (C := N.select))
   exact exists_congr fun p ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
     ⟨fun h ↦ h ▸ rfl, fun h ↦ Selection.ext h.symm⟩
@@ -281,26 +244,21 @@ section Unions
 
 variable {N}
 
-theorem unions_iff : N.Unions ↔ ∀ R R' S, N.gen R S → N.gen R' S → N.gen (R ∪ R') S :=
+theorem unions_iff :
+    N.Unions ↔ ∀ R R' S, N.select R ⊆ S → N.select R' ⊆ S → N.select (R ∪ R') ⊆ S :=
   ⟨fun h _ _ _ hS hS' ↦ (h _ _).trans (union_subset hS hS'),
     fun h R R' ↦ h R R' _ subset_union_left subset_union_right⟩
 
-theorem Unions.gen_union (h : N.Unions) (hS : N.gen R S) (hS' : N.gen R' S) :
-    N.gen (R ∪ R') S :=
-  unions_iff.1 h R R' S hS hS'
-
 theorem disjunctivelyRational_iff :
-    N.DisjunctivelyRational ↔ ∀ R R' S, N.gen (R ∪ R') S → N.gen R S ∨ N.gen R' S :=
+    N.DisjunctivelyRational ↔
+      ∀ R R' S, N.select (R ∪ R') ⊆ S → N.select R ⊆ S ∨ N.select R' ⊆ S :=
   ⟨fun h R R' _ hS ↦ (h R R').imp (·.trans hS) (·.trans hS), fun h R R' ↦ h R R' _ subset_rfl⟩
 
-theorem DisjunctivelyRational.gen_or (h : N.DisjunctivelyRational) (hS : N.gen (R ∪ R') S) :
-    N.gen R S ∨ N.gen R' S :=
-  disjunctivelyRational_iff.1 h R R' S hS
-
-theorem unions_of_isPreferential (h : IsPreferential N.gen) : N.Unions :=
+theorem unions_of_isPreferential (h : IsPreferential fun R S ↦ N.select R ⊆ S) : N.Unions :=
   unions_iff.2 fun _ _ _ ↦ h.or
 
-theorem disjunctivelyRational_of_isRational (h : IsRational N.gen) : N.DisjunctivelyRational :=
+theorem disjunctivelyRational_of_isRational (h : IsRational fun R S ↦ N.select R ⊆ S) :
+    N.DisjunctivelyRational :=
   disjunctivelyRational_iff.2 fun _ _ _ ↦ h.disjunctiveRationality
 
 theorem unions_minimals (p : Preorder X) : (minimals p).Unions :=

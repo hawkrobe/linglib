@@ -513,21 +513,21 @@ section Selection
 
 open Nonmonotonic Set
 
-/-- The strict conditional is the consequence relation of the selection of the accessible
+/-- The strict conditional quantifies over the selection of the accessible worlds. -/
+theorem strictImp_eq_ofDomain (access : I → Set W) :
+    strictImp access = ofDomain fun i ↦ (Selection.restrict (access i)).select := rfl
+
+/-- The conditional of the closest antecedent-worlds quantifies over the selection of the minimal
 worlds. -/
-theorem strictImp_eq_gen (access : I → Set W) :
-    strictImp access p q = {i | (Selection.restrict (access i)).gen p q} := rfl
+theorem closestImp_eq_ofDomain (ord : W → Preorder W) :
+    closestImp ord = ofDomain fun w ↦ (Selection.minimals (ord w)).select := rfl
 
-/-- The conditional of the closest antecedent-worlds is the consequence relation of the selection
-of the minimal worlds. -/
-theorem closestImp_eq_gen (ord : W → Preorder W) :
-    closestImp ord p q = {w | (Selection.minimals (ord w)).gen p q} := rfl
-
-/-- The conditional over the best accessible antecedent-worlds is the consequence relation of
+/-- The conditional over the best accessible antecedent-worlds quantifies over the selection of
 the minimal worlds within the accessible ones. -/
-theorem orderingImp_eq_gen (access : I → Set W) (ord : I → Preorder W) :
-    orderingImp access ord p q =
-      {i | ((Selection.minimals (ord i)).comp (Selection.restrict (access i))).gen p q} := rfl
+theorem orderingImp_eq_ofDomain (access : I → Set W) (ord : I → Preorder W) :
+    orderingImp access ord =
+      ofDomain fun i ↦ ((Selection.minimals (ord i)).comp (Selection.restrict (access i))).select :=
+  rfl
 
 private theorem notMem_variablyStrictImp_empty :
     () ∉ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ (inferInstance : Preorder ℤ)) univ ∅ :=
@@ -545,9 +545,9 @@ private theorem mem_variablyStrictImp_Iic (n : ℤ) :
 /-- Without the Limit Assumption the variably strict conditional is the consequence relation of no selection: on the
 integers it holds of every down-ray under the trivial restrictor and not of the empty matrix, so
 the selected cases would lie in every down-ray and be none. -/
-theorem not_exists_gen_iff_variablyStrictImp :
+theorem not_exists_select_subset_iff_variablyStrictImp :
     ¬ ∃ N : Selection ℤ, ∀ R S,
-      N.gen R S ↔ () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ inferInstance) R S := by
+      N.select R ⊆ S ↔ () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ inferInstance) R S := by
   rintro ⟨N, hN⟩
   refine notMem_variablyStrictImp_empty ((hN _ _).1 fun x hx ↦ ?_)
   exact absurd (mem_Iic.1 ((hN _ _).2 (mem_variablyStrictImp_Iic (x - 1)) hx)) (by omega)
