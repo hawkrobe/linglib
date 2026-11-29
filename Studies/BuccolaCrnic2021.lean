@@ -11,55 +11,52 @@ public import Linglib.Data.Examples.BuccolaCrnic2021
 /-!
 # Buccola and Crnič (2021): NPIs, intervention, and collectivity
 
-This file models the Revised NPI Licensing Condition (`LicensingCondition`): a negative polarity
-item is acceptable only in a sentence that is downward entailing with respect to it and that none
-of its scalar alternatives entails, so that the sentence is a strongest of its alternatives. The
-condition is stated over a constituent with its alternatives (`WithAlternatives`), not over the
-operators above the item, and [some constituent containing the item must meet it](##Licensed).
-In the models the clause below negation is upward entailing with respect to the item, so [the
-condition falls on the negated sentence](##licensed_negated_iff). Under negation it asks that the
-positive sentence be a weakest of its alternatives
-([`licensingCondition_compl_iff`](##licensingCondition_compl_iff)), the sentence-level
-counterpart of a scalar term at the bottom of its scale.
+The *Revised NPI Licensing Condition* says that a negative polarity item is acceptable only in a
+sentence that is downward entailing with respect to the item and that none of its scalar
+alternatives entails. This file states the condition for a sentence given as a function of the
+restrictor of the item together with its scalar alternatives, and evaluates it for an item
+conjoined with a plurality, below a numeral, and below a universal quantifier.
 
-With *and* between *any NP* and another plurality, the *or*-alternative entails the sentence
-whenever the predicate holds of the parts of any plurality it holds of, so [conjoined *any*
-requires a predicate that is not divisive](##not_div_of_licensingCondition), while
-[a collective predicate meets the condition](##licensingCondition_sentence29). A numeral above
-*one* [intervenes with a divisive predicate](##not_licensingCondition_numeral) for the same
-reason, and a universal quantifier over a nonempty domain
-[intervenes with any predicate of individuals](##not_licensingCondition_every), since it entails
-its existential alternative.
+Under negation the condition asks that the positive sentence be monotone in the restrictor and a
+weakest of its alternatives. With *and* between the item and another plurality, the
+*or*-alternative entails the negated sentence whenever the predicate holds of the parts of every
+plurality it holds of. The condition therefore fails with a divisive predicate and can hold with a
+collective one. A numeral above *one* fails it with a divisive predicate for the same reason, and a
+universal quantifier over a nonempty domain fails it because it entails its existential
+alternative.
 
-Under *doubt*, the sentence is a strongest of its alternatives exactly when Chierchia's Strong
-Application [gives it no implicature](##minimal_iff_strongApply_doubt). Strong Application
-negates only the alternatives that asymmetrically entail a sentence, so a collective conjunction
-stays downward entailing with respect to *any*, while exhaustification against every alternative
-the sentence does not entail
-[destroys that downward entailment](##strongApply_andNode_wroteTogether).
-Downward entailment in the restrictor of the item is the first clause of the revised condition
-without the second, and it holds of an environment that the revised condition rejects.
+## Main definitions
+
+* `BuccolaCrnic2021.LicensingCondition`: the Revised NPI Licensing Condition at a restrictor of the
+  item.
+* `BuccolaCrnic2021.Licensed`: some domain of the item meets the condition.
+* `BuccolaCrnic2021.conj`, `BuccolaCrnic2021.numeral`, `BuccolaCrnic2021.every`: a conjunction, a
+  numeral sentence and a universal sentence over the restrictor of the item, each with its scalar
+  alternatives.
+* `BuccolaCrnic2021.licensing?`, `BuccolaCrnic2021.entailment?`: the condition for the model of an
+  example, and the entailment in the models for an inference judgment.
 
 ## Implementation notes
 
 * Pluralities form a join semilattice with a bottom, conjunction is the join, and the indefinite
   ranges over the nonzero parts of its restrictor; the models take the finite sets of individuals.
-  A predicate of pluralities is divisive at a world when it holds of the parts of what it holds of
-  (`Mereology.DIV`), which is antitonicity (`antitone_iff_forall_div`).
+  A predicate of pluralities is divisive at a world when it holds of the parts of what it holds
+  of, which is antitonicity.
 * Downward entailment with respect to the item is checked under strengthening of its restrictor.
   The scalar alternatives come with the sentence, so restricting them to local ones is the
   caller's choice, and an alternative equivalent to the sentence does not entail it in the sense
   of the condition.
-* The constituents containing the item are the domains of a path (`PolarityItem.Path`), whose
-  layers apply to the alternatives of the clause. Each model's clause is upward entailing in the
-  restrictor and empty at its bottom, so no clause without the negation meets the condition.
+* The constituents containing the item are the domains of a path, whose layers apply to the
+  alternatives of the clause. Each model's clause is upward entailing in the restrictor and empty
+  at its bottom, so no clause without the negation meets the condition.
 * The condition is necessary for acceptability; the paper also reasons from its satisfaction to
-  acceptability, and `rows_licensing` pairs it with the judgments in both directions.
+  acceptability, and the models are paired with the judgments in both directions.
 * Negation is complementation. A numeral sentence asserts a plurality of exactly that many, and a
   numeral's alternatives are the numerals from *one* up. The universal and existential
   determiners are the substrate's.
-* The models instantiate the conjunctions of plural DPs; a judged row is read only when its
-  sentence is one the models instantiate.
+* The models instantiate the conjunctions of plural DPs; a judged example is read only when its
+  sentence is one the models instantiate. In the inference judgments the tall boys are boy `2`
+  and the long papers are paper `0`.
 
 ## TODO
 
@@ -331,11 +328,16 @@ theorem licensingCondition_disj_haveBlueEyes :
   licensingCondition_disj_iff.2 fun h ↦ absurd (h (Or.inl (subset_refl girls))) (by
     simp only [andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide)
 
+theorem univ_mem_andSome_wroteTogether : .univ ∈ andSome wroteTogether girls boys := by
+  simp only [andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide
+
+theorem univ_notMem_orSome_wroteTogether : .univ ∉ orSome wroteTogether girls boys := by
+  simp only [orSome, wroteTogether, girls, boys, mem_union, mem_ofPred_eq]; decide
+
 -- (29)–(31)
 theorem licensingCondition_sentence29 : LicensingCondition sentence29 boys :=
-  licensingCondition_conj_iff.2 fun h ↦ absurd (h (a := .univ) (by
-    simp only [andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide)) (by
-    simp only [orSome, wroteTogether, girls, boys, mem_union, mem_ofPred_eq]; decide)
+  licensingCondition_conj_iff.2 fun h ↦
+    absurd (h univ_mem_andSome_wroteTogether) univ_notMem_orSome_wroteTogether
 
 /-- *`X` read paper `y`*, at a world recording who read which paper. -/
 def readPaper (X : Finset (Fin 4)) (y : Fin 2) : Set (Finset (Fin 4 × Fin 2)) :=
@@ -507,10 +509,7 @@ theorem exh_conj [SemilatticeSup α] [OrderBot α] {VP : α → Set W} {g n : α
     (h : ¬orSome VP g n ⊆ andSome VP g n) :
     Exhaustification.exh {(orSome VP g n)ᶜ} (andSome VP g n)ᶜ =
       (andSome VP g n)ᶜ ∩ orSome VP g n := by
-  ext v
-  simp only [Exhaustification.mem_exh, mem_singleton_iff, forall_eq, mem_inter_iff]
-  exact and_congr_right fun _ ↦ ⟨fun h' ↦ by_contra fun hv ↦ h (compl_subset_compl.1 (h' hv)),
-    fun hv h' ↦ (h' hv).elim⟩
+  rw [Exhaustification.exh_singleton_of_not_subset (mt compl_subset_compl.1 h), sdiff_compl]
 
 theorem strongApply_andNode_wroteTogether_eq {n : Finset (Fin 4)}
     (h : LicensingCondition (compl <$> conj wroteTogether girls ·) n)
@@ -562,42 +561,32 @@ theorem strongApply_andNode_wroteTogether :
       simp only [andSome, orSome, wroteTogether, girls, mem_inter_iff, mem_compl_iff, mem_union,
         mem_ofPred_eq]; decide)
 
-/-! ### Clause (i) without clause (ii) -/
-
-/-- The environment of (26), *I don't think that the girls and some `n` have blue eyes*, is downward
-entailing in the restrictor of the item, the first clause of the Revised NPI Licensing Condition,
-and the sentence fails the revised condition, so the second clause is not idle. -/
-theorem antitone_not_licensingCondition :
-    Antitone (fun n ↦ (sentence26 n).ordinary) ∧ ¬LicensingCondition sentence26 boys :=
-  ⟨fun _ _ h ↦ compl_subset_compl.2 (monotone_andSome h), not_licensingCondition_sentence26⟩
-
 /-! ### The judgments -/
 
-/-- The Revised NPI Licensing Condition for the model of a row, read from its intervener, the number
-of its conjoined DPs and the class of its predicate, for the sentences the models instantiate. -/
-def licensing? (e : Datum) : Option Prop :=
-  match e.feature? "coordination", e.feature? "number", e.feature? "numeral",
-    e.feature? "quantifier", e.feature? "predicate" with
-  | some "and", some "plural", none, none, some "distributive" =>
+/-- The Revised NPI Licensing Condition for the model of an example, read from its intervener, the
+number of its conjoined DPs and the class of its predicate, for the sentences the models
+instantiate. -/
+def licensing? (x : Examples.Example) : Option Prop :=
+  match x.coordination, x.number, x.numeral, x.quantifier, x.predicate with
+  | some .and, some .plural, none, none, some .distributive =>
       some (Licensed path26 (alternatives ∘ conj haveBlueEyes girls) boys)
-  | some "and", some "plural", none, none, some "collective" =>
+  | some .and, some .plural, none, none, some .collective =>
       some (Licensed path29 (alternatives ∘ conj wroteTogether girls) boys)
-  | none, none, some "one", none, some "distributive" =>
+  | none, none, some .one, none, some .distributive =>
       some (Licensed path32a (alternatives ∘ numeral readPaper 1) univ)
-  | none, none, some "four", none, some "distributive" =>
+  | none, none, some .four, none, some .distributive =>
       some (Licensed path32b (alternatives ∘ numeral readPaper 4) univ)
-  | none, none, some "four", none, some "collective" =>
+  | none, none, some .four, none, some .collective =>
       some (Licensed path32c (alternatives ∘ numeral wrotePaperTogether 4) univ)
-  | none, none, none, some "all", none =>
+  | none, none, none, some .all, none =>
       some (Licensed path37a (alternatives ∘ every didHomework univ) univ)
   | _, _, _, _, _ => none
 
-theorem rows_licensing : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e,
-    (e.judgment.band = .accepted ↔ p) := by
-  simp only [Examples.all, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    forall_eq]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    rintro p ⟨⟩ <;>
+/-- An example whose sentence the models instantiate is acceptable exactly when some domain of its
+item meets the Revised NPI Licensing Condition. -/
+theorem rows_licensing (x : Examples.Example) : ∀ p ∈ licensing? x,
+    (x.datum.judgment.band = .accepted ↔ p) := by
+  cases x <;> rintro p ⟨⟩ <;>
     first
       | exact iff_of_false (by decide) (licensed_path26_iff.not.2 not_licensingCondition_sentence26)
       | exact iff_of_true rfl (licensed_path29_iff.2 licensingCondition_sentence29)
@@ -608,7 +597,50 @@ theorem rows_licensing : ∀ e ∈ Examples.all, ∀ p ∈ licensing? e,
       | exact iff_of_false (by decide)
           (licensed_path37a_iff.not.2 not_licensingCondition_sentence37a)
 
-theorem readCount_licensing : Datum.ReadCount licensing? Examples.all 6 := by
-  decide +kernel
+theorem filter_isSome_licensing? :
+    Examples.Example.all.filter (fun x ↦ (licensing? x).isSome) =
+      [.ex26, .ex29, .ex32a, .ex32b, .ex32c, .ex37a] := by
+  decide
+
+/-- The entailment from the premise to the hypothesis of an inference judgment in the models, for
+the sentences the models instantiate. -/
+def entailment? : Examples.Inference → Option Prop
+  | .inf23 => some ((haveBlueEyes girls ∪ haveBlueEyes boys)ᶜ ⊆ (haveBlueEyes (girls ∪ boys))ᶜ)
+  | .inf24 => some ((wroteTogether girls ∪ wroteTogether boys)ᶜ ⊆ (wroteTogether (girls ∪ boys))ᶜ)
+  | .inf27 => some ((sentence26 boys).ordinary ⊆ (sentence26 {2}).ordinary)
+  | .inf28 =>
+      some ((orSome haveBlueEyes girls boys)ᶜ ⊆ (andSome haveBlueEyes girls boys)ᶜ)
+  | .inf30 => some ((sentence29 boys).ordinary ⊆ (sentence29 {2}).ordinary)
+  | .inf31 =>
+      some ((orSome wroteTogether girls boys)ᶜ ⊆ (andSome wroteTogether girls boys)ᶜ)
+  | .inf33 => some ((sentence32b univ).ordinary ⊆ (sentence32b {0}).ordinary)
+  | .inf34 => some ((someN readPaper 3 univ)ᶜ ⊆ (someN readPaper 4 univ)ᶜ)
+  | .inf35 => some ((sentence32c univ).ordinary ⊆ (sentence32c {0}).ordinary)
+  | .inf36 =>
+      some ((someN wrotePaperTogether 3 univ)ᶜ ⊆ (someN wrotePaperTogether 4 univ)ᶜ)
+  | .inf38met | .inf38collaborated => none
+
+theorem inferences_entailment (i : Examples.Inference) : ∀ p ∈ entailment? i,
+    (i.row.label = .entailment ↔ p) := by
+  have h2 : ({2} : Finset (Fin 4)) ≤ boys := by decide
+  cases i <;> rintro p ⟨⟩
+  · exact iff_of_true rfl (compl_subset_compl.2 fun _ hw ↦
+      Or.inl (antitone_haveBlueEyes Finset.subset_union_left hw))
+  · refine iff_of_false (by decide) fun h ↦ h (a := girls ∪ boys) ?_ rfl
+    simp only [wroteTogether, girls, boys, mem_compl_iff, mem_union, mem_ofPred_eq]; decide
+  · exact iff_of_true rfl (compl_subset_compl.2 (monotone_andSome h2))
+  · exact iff_of_true rfl (compl_subset_compl.2 (andSome_subset_orSome antitone_haveBlueEyes))
+  · exact iff_of_true rfl (compl_subset_compl.2 (monotone_andSome h2))
+  · exact iff_of_false (by decide) fun h ↦
+      h univ_notMem_orSome_wroteTogether univ_mem_andSome_wroteTogether
+  · exact iff_of_true rfl (compl_subset_compl.2 (monotone_someN 4 (subset_univ _)))
+  · exact iff_of_true rfl (compl_subset_compl.2
+      (someN_subset (fun y ↦ antitone_iff_forall_div.2 (div_readPaper y)) (by norm_num)))
+  · exact iff_of_true rfl (compl_subset_compl.2 (monotone_someN 4 (subset_univ _)))
+  · refine iff_of_false (by decide) fun h ↦
+      h (a := (.univ, 0)) ?_ ⟨.univ, by simp, 0, trivial, rfl⟩
+    rintro ⟨X, hX, y, -, hw⟩
+    obtain ⟨rfl, -⟩ := Prod.mk.inj (hw : ((.univ : Finset (Fin 4)), (0 : Fin 2)) = (X, y))
+    simp at hX
 
 end BuccolaCrnic2021
