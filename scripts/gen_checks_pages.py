@@ -1060,10 +1060,83 @@ def lead(site, topic):
     return first_sentence(paragraphs[0]) if paragraphs else ""
 
 
+def area_of(module):
+    """The directory of a file, as the list of files heads it."""
+    parts = module.split(".")
+    return " / ".join((parts[1:] if parts[0] == "Linglib" else parts)[:-1])
+
+
+def area_map(site, page):
+    """A map of the files with a text: a mark for each directory, below the directories whose
+    statements its own use, and a mark for each source below the directories its study rests
+    on. A directory's mark opens its files and a source's its page."""
+    areas = {}
+    for module in site.shown:
+        areas.setdefault(area_of(module), []).append(module)
+    uses = {a: set() for a in areas}
+    for a, modules in areas.items():
+        for m in modules:
+            uses[a] |= {area_of(u) for u in site.uses[m] if u in site.shown} - {a}
+    for key, module in site.study.items():
+        uses[key] = {area_of(u) for u in site.uses.get(module, ()) if u in site.shown}
+
+    @functools.lru_cache(None)
+    def reach(a):
+        return frozenset(uses[a]).union(*(reach(b) for b in uses[a]))
+
+    @functools.lru_cache(None)
+    def depth(a):
+        return 1 + max((depth(b) for b in uses[a]), default=-1)
+
+    links = [(a, b) for a in uses for b in uses[a]
+             if not any(b in reach(c) for c in uses[a] if c != b)]
+    rows = {}
+    for a in uses:
+        rows.setdefault(depth(a), []).append(a)
+    width, row, top = max(560, 118 * max(len(r) for r in rows.values())), 96, 30
+    x, y, foot, marks = {}, {}, {}, []
+    for lv in sorted(rows):
+        def over(a):
+            up = [x[b] for b in uses[a]]
+            return sum(up) / len(up) if up else 0
+        rows[lv].sort(key=lambda a: (over(a), a))
+        for k, a in enumerate(rows[lv]):
+            x[a], y[a] = width * (k + 1) / (len(rows[lv]) + 1), top + 28 + lv * row
+    for a in uses:
+        source = a in site.sources
+        words = (site.label(a) if source else a).replace(" / ", " /\n").split("\n")
+        text = "".join(f'<text class="gl" x="{x[a]:.0f}" y="{y[a] + 19 + 14 * k:.0f}" '
+                       f'text-anchor="middle">{esc(w)}</text>' for k, w in enumerate(words))
+        foot[a] = y[a] + 12 + 14 * len(words)
+        if source:
+            mark = f'<circle class="gn study" cx="{x[a]:.0f}" cy="{y[a]:.0f}" r="5.5"/>'
+            href, why = page.href(site.unit_path(a)), gb.tex_text(site.bib[a][1].get("title", ""))
+        else:
+            mark = (f'<rect class="gn theory" x="{x[a] - 5:.0f}" y="{y[a] - 5:.0f}" width="10" '
+                    'height="10" rx="1.5"/>')
+            href = "files/#" + slug(a)
+            why = ", ".join(sorted(site.titles[m] for m in areas[a]))
+        marks.append(f'<a href="{esc(href, quote=True)}"><title>{esc(why)}</title>{mark}{text}</a>')
+    lines = [f'<line class="gbase" x1="16" y1="{top}" x2="{width - 16}" y2="{top}"/>'
+             f'<text class="gl base" x="{width / 2:.0f}" y="{top - 9}" text-anchor="middle">'
+             'mathlib and Core</text>']
+    lines += [f'<path class="ge" d="M{x[a]:.0f},{top} L{x[a]:.0f},{y[a] - 7:.0f}"/>'
+              for a in rows.get(0, ())]
+    for a, b in links:
+        mid = (foot[b] + y[a]) / 2
+        lines.append(f'<path class="ge" d="M{x[b]:.0f},{foot[b]:.0f} C{x[b]:.0f},{mid:.0f} '
+                     f'{x[a]:.0f},{mid:.0f} {x[a]:.0f},{y[a] - 7:.0f}"/>')
+    height = max(foot.values()) + 14
+    return (f'<svg class="chart" viewBox="0 0 {width} {height:.0f}" role="img" '
+            'aria-label="The files with a text, each directory below the directories it rests on">'
+            + "".join(lines + marks) + "</svg>")
+
+
 def index_page(site, sha, topics=()):
-    """The front page: the topics, then the papers, then one link to the list of files."""
+    """The front page: a map of the files with a text, then the topics and the papers."""
     page = Page(site, "docs/")
-    body = []
+    body = [area_map(site, page),
+            f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by directory.</p>']
     if topics:
         rows = "\n".join(
             f'<li><a href="topics/{esc(topic["slug"], quote=True)}/"><strong>{esc(topic["title"])}'
@@ -1085,8 +1158,6 @@ def index_page(site, sha, topics=()):
                     f'<span class="tally">{tally}</span></li>')
     if rows:
         body.append('<h2>Papers</h2>\n<ul class="sources">\n' + "\n".join(rows) + "\n</ul>")
-    body.append(f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by '
-                'directory.</p>')
     return simple_page(site, "docs/", "Docs", "", "", body, sha)[1]
 
 
@@ -1116,16 +1187,15 @@ def files_page(site, sha):
     page = Page(site, "docs/files/")
     areas = {}
     for module in site.shown:
-        parts = module.split(".")
-        parts = parts[1:] if parts[0] == "Linglib" else parts
-        areas.setdefault(" / ".join(parts[:-1]), []).append(module)
+        areas.setdefault(area_of(module), []).append(module)
     body = []
     for area, modules in sorted(areas.items()):
         inside = set(modules)
         modules.sort(key=lambda m: (len(site.reach(m) & inside), m))
         links = "\n".join(f'<li><a href="{page.href(site.text_path(m))}">'
                           f'{page.inline(site.titles[m])}</a></li>' for m in modules)
-        body.append(f'<h2>{esc(area)}</h2>\n<ul class="contents">\n{links}\n</ul>')
+        body.append(f'<h2 id="{slug(area)}">{esc(area)}</h2>\n<ul class="contents">\n{links}\n'
+                    '</ul>')
     return simple_page(site, "docs/files/", "Files", f'<a href="{page.href("docs/")}">Docs</a>',
                        "Each file as a text: its docstrings in order.", body, sha)
 
