@@ -165,6 +165,21 @@ def antiExh (F : Finset E → Set W) (D : Finset E) : Set W :=
 
 theorem antiExh_subset : antiExh F D ⊆ F D := Set.inter_subset_left
 
+-- (57d), (58), footnote 27: the statement with each strengthened alternative denied
+theorem antiExh_eq_inter_forall_notMem_exh
+    (hne : ∀ S ⊆ D, ∀ T ⊆ D, S.Nonempty → T.Nonempty → Disjoint S T → ¬ F S ⊆ F T) :
+    antiExh F D = F D ∩ {w | ∀ S ⊆ D, ∀ T ⊆ D, S.Nonempty → T.Nonempty → Disjoint S T →
+      w ∉ exh {F T} (F S)} := by
+  ext w
+  refine and_congr_right fun _ ↦ forall₂_congr fun S hS ↦ forall₂_congr fun T hT ↦
+    forall₃_congr fun hS' hT' hST ↦ ?_
+  rw [exh_singleton_of_not_subset (hne S hS T hT hS' hT' hST), Set.mem_sdiff, not_and, not_not]
+
+theorem mem_sdiff_of_mem_antiExh [DecidableEq E] (h : w ∈ antiExh F D) (hS : S ⊂ D)
+    (hS' : S.Nonempty) (hw : w ∈ F S) : w ∈ F (D \ S) :=
+  h.2 S hS.subset _ Finset.sdiff_subset hS' (Finset.sdiff_nonempty.2 hS.not_subset)
+    Finset.disjoint_sdiff hw
+
 theorem mem_iff_mem_of_mem_antiExh (h : w ∈ antiExh F D) {i j : E} (hi : i ∈ D) (hj : j ∈ D) :
     w ∈ F {i} ↔ w ∈ F {j} := by
   obtain rfl | hij := eq_or_ne i j
@@ -458,6 +473,33 @@ theorem antiExh_core_biUnion [DecidableEq E] (P : E → Set W) {D : Finset E} {R
     obtain ⟨v, ⟨-, hnot⟩, hv⟩ := Set.mem_iInter₂.1 h a ha
     obtain ⟨x, hx, hPx⟩ := Set.mem_iUnion₂.1 (hSw hv)
     exact hnot (Set.mem_biUnion (Finset.mem_erase.2 ⟨fun e ↦ haS (e ▸ hx), hS.subset hx⟩) hPx)
+
+-- footnote 28: under necessity too the implicature is that each subdomain gives the rest
+theorem mem_antiExh_core_biUnion_iff [DecidableEq E] (P : E → Set W) {D : Finset E}
+    {R : SetRel W W} {w : W} (hD : 1 < D.card) :
+    w ∈ antiExh (fun S ↦ R.core (⋃ a ∈ S, P a)) D ↔ w ∈ R.core (⋃ a ∈ D, P a) ∧
+      ∀ S ⊂ D, S.Nonempty → w ∈ R.core (⋃ a ∈ S, P a) → w ∈ R.core (⋃ a ∈ D \ S, P a) := by
+  refine ⟨fun h ↦ ⟨h.1, fun S hS hS' ↦ mem_sdiff_of_mem_antiExh h hS hS'⟩, fun ⟨hDw, h⟩ ↦ ?_⟩
+  rw [antiExh_core_biUnion P hD]
+  have key (a : E) (ha : a ∈ D) (hS : w ∈ R.core (⋃ b ∈ D.erase a, P b)) : w ∈ R.core (P a) := by
+    have := h _ (Finset.erase_ssubset ha)
+      (Finset.card_pos.1 (by rw [Finset.card_erase_of_mem ha]; omega)) hS
+    simpa [Finset.sdiff_erase_self ha] using this
+  refine ⟨hDw, ?_⟩
+  by_cases hx : ∃ x ∈ D, w ∈ R.core (P x)
+  · obtain ⟨x, hx, hPx⟩ := hx
+    refine .inl (Set.mem_iInter₂.2 fun a ha ↦ ?_)
+    obtain rfl | hax := eq_or_ne a x
+    · exact hPx
+    · exact key a ha fun v hv ↦ Set.mem_biUnion (Finset.mem_erase.2 ⟨hax.symm, hx⟩) (hPx hv)
+  · refine .inr (Set.mem_iInter₂.2 fun a ha ↦ ?_)
+    have hn : w ∉ R.core (⋃ b ∈ D.erase a, P b) := fun hS ↦ hx ⟨a, ha, key a ha hS⟩
+    simp only [SetRel.mem_core, not_forall] at hn
+    obtain ⟨v, hv, hn⟩ := hn
+    obtain ⟨y, hy, hPy⟩ := Set.mem_iUnion₂.1 (hDw hv)
+    have hya : y = a := by_contra fun hya ↦
+      hn (Set.mem_biUnion (Finset.mem_erase.2 ⟨hya, hy⟩) hPy)
+    exact ⟨v, ⟨hya ▸ hPy, hn⟩, hv⟩
 
 /-- Doughnut `d` is tasted in world `1`, and doughnut `1` in world `2` as well. -/
 def tasted (d : Fin 2) : Set (Fin 3) := {w | w = 1 ∨ d = 1 ∧ w = 2}
