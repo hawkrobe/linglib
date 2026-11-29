@@ -92,6 +92,9 @@ theorem subseqSet_flatten_replicate_succ (k : ℕ) (w : List α) :
   Set.ext fun _ ↦ ⟨fun h ↦ ⟨sublist_flatten_replicate_of_length_le h.2 h.1, h.2⟩,
     fun h ↦ ⟨h.1.trans (by simp [replicate_succ]), h.2⟩⟩
 
+theorem finite_subseqSet (k : ℕ) (w : List α) : (subseqSet k w).Finite :=
+  (List.finite_toSet w.sublists).subset fun _ hs ↦ List.mem_sublists.mpr hs.1
+
 theorem finite_range_subseqSet [Finite α] (k : ℕ) :
     (Set.range (subseqSet (α := α) k)).Finite :=
   ((List.finite_length_le α k).finite_subsets).subset

@@ -17,14 +17,29 @@ public import Mathlib.Order.Filter.Finite
 A learner sees the strings of an unknown language one at a time, in any order, with repetitions
 and pauses, and after each presentation conjectures a language. It identifies the language in the
 limit if on every such presentation its conjectures are eventually the language itself. A class of
-languages over a countable set of strings is identifiable
-[exactly when it is countable and its languages have
-telltales](##InductiveInference.identifiable_iff), a telltale of a language being a finite subset
-that no member of the class properly inside the language contains. Hence
-[no class containing an infinite language and all its finite subsets is
-identifiable](##InductiveInference.not_identifiable_of_finite_subsets), nor
-[any class containing a strictly increasing chain of languages and its
-union](##InductiveInference.not_identifiable_of_strictMono_iUnion).
+languages over a countable set of strings is identifiable exactly when it is countable and its
+languages have telltales, a telltale of a language being a finite subset that no member of the
+class properly inside the language contains.
+
+## Main definitions
+
+* `InductiveInference.Text`: a presentation of strings, with pauses.
+* `InductiveInference.Learner`: a function from finite sequences of presentations to languages.
+* `InductiveInference.Identifies`: a learner identifies a language in the limit.
+* `InductiveInference.Identifiable`: one learner identifies every language of a class.
+* `InductiveInference.IsTelltale`: a finite subset of a language that no smaller language of the
+  class contains.
+
+## Main results
+
+* `InductiveInference.identifiable_iff`: a class is identifiable exactly when it is countable and
+  each of its languages has a telltale.
+* `InductiveInference.not_identifiable_of_finite_subsets`: no class containing an infinite language
+  and all its finite subsets is identifiable.
+* `InductiveInference.not_identifiable_of_strictMono_iUnion`: no class containing a strictly
+  increasing chain of languages and its union is identifiable.
+* `InductiveInference.identifiable_range_setOf_subset_iff`: the languages given by sets of
+  permitted features are identifiable exactly when finitely many features occur.
 
 ## Implementation notes
 
@@ -333,5 +348,39 @@ theorem not_identifiable_of_strictMono_iUnion [Countable α] {𝓛 : Set (Set α
     filter_upwards [eventually_ge_atTop m] with n hn using hA.monotone hn hm
   obtain ⟨n, hn⟩ := hev.exists
   exact hno _ (hmem n) hn ((hA (Nat.lt_succ_self n)).trans_subset (subset_iUnion A _))
+
+/-- No class of languages over an alphabet that contains the words of length at most `n`, for
+each `n`, and all words is identifiable. -/
+theorem not_identifiable_of_length_le_mem {σ : Type*} [Countable σ] [Nonempty σ]
+    {𝓛 : Set (Set (List σ))} (hmem : ∀ n, {w : List σ | w.length ≤ n} ∈ 𝓛) (huniv : univ ∈ 𝓛) :
+    ¬Identifiable 𝓛 := by
+  refine not_identifiable_of_strictMono_iUnion (A := fun n ↦ {w : List σ | w.length ≤ n})
+    (strictMono_nat_of_lt_succ fun n ↦ ⟨fun _ h ↦ Nat.le_succ_of_le h, fun hsub ↦ ?_⟩) hmem ?_
+  · have := hsub (show List.replicate (n + 1) (Classical.arbitrary σ) ∈
+      {w : List σ | w.length ≤ n + 1} by simp)
+    simp only [mem_ofPred_eq, List.length_replicate] at this
+    omega
+  · rwa [eq_univ_of_forall fun w ↦ mem_iUnion.mpr ⟨w.length, le_refl w.length⟩]
+
+/-- When each string has a finite set of features and a grammar is a set of permitted features,
+the languages of all grammars are identifiable exactly when finitely many features occur. -/
+theorem identifiable_range_setOf_subset_iff [Countable α] {X : Type*} (F : α → Set X)
+    (hF : ∀ w, (F w).Finite) :
+    Identifiable (range fun G : Set X ↦ {w | F w ⊆ G}) ↔ (⋃ w, F w).Finite := by
+  refine ⟨fun h ↦ ?_, fun h ↦ identifiable_of_finite ?_⟩
+  · obtain ⟨T, hT, -, hno⟩ := (identifiable_iff.mp h).2 univ
+      ⟨univ, eq_univ_of_forall fun _ ↦ subset_univ _⟩
+    by_contra hinf
+    have hG : (⋃ w ∈ T, F w).Finite := hT.biUnion fun w _ ↦ hF w
+    obtain ⟨x, hx, hxG⟩ := (Set.not_subset.mp fun hsub ↦ hinf (hG.subset hsub) :
+      ∃ x ∈ ⋃ w, F w, x ∉ ⋃ w ∈ T, F w)
+    obtain ⟨w₀, hw₀⟩ := mem_iUnion.mp hx
+    refine hno {w | F w ⊆ ⋃ w ∈ T, F w} ⟨_, rfl⟩ (fun w hw ↦ subset_biUnion_of_mem hw) ?_
+    exact (subset_univ _).ssubset_of_ne fun e ↦ hxG
+      ((show w₀ ∈ {w | F w ⊆ ⋃ w ∈ T, F w} from e ▸ mem_univ w₀) hw₀)
+  · refine (h.finite_subsets.image fun G ↦ {w | F w ⊆ G}).subset ?_
+    rintro _ ⟨G, rfl⟩
+    refine ⟨G ∩ ⋃ w, F w, inter_subset_right, Set.ext fun w ↦ ?_⟩
+    exact ⟨fun hw x hx ↦ (hw hx).1, fun hw x hx ↦ ⟨hw hx, mem_iUnion.mpr ⟨w, hx⟩⟩⟩
 
 end InductiveInference
