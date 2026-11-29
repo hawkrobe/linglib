@@ -38,9 +38,9 @@ makes *like a lawyer* entail *like a British lawyer*, so the non-monotonicity of
 construction excludes the GEN of a monotone normality, and *like a typical lawyer* is *like a
 lawyer* under an idempotent one. A disjunctive complement restricts `G` by a union. The
 disjunctive statement then entails that one of the two single statements holds and is entailed
-by both together, for the GEN of a rational normality and, when the two complements are
-disjoint, for a threshold on prevalence, and exhaustifying it against the two yields their
-conjunction.
+by both together, for a GEN with the unions condition and disjunctive rationality, as that of
+a ranked normality, and, when the two complements are disjoint, for a threshold on prevalence.
+Exhaustifying it against the two then yields their conjunction.
 
 ## Implementation notes
 
@@ -329,17 +329,18 @@ variable (N : W → Selection (E × T))
 set_option quotPrecheck false in
 local notation "𝓛" => fun Q : Quantifier E ↦ {w | like (N w).gen (F w) C d (P w) Q}
 
-variable {F C d P N} (hN : ∀ w, Nonmonotonic.IsRational (N w).gen)
-include hN
+variable {F C d P N} (hU : ∀ w, (N w).Unions) (hD : ∀ w, (N w).DisjunctivelyRational)
+include hU hD
 
-/-- (110): under a rational GEN, a disjunctive *like* statement that entails neither of the two
-single statements strengthens, exhaustified against them, to their conjunction. -/
+/-- (110): under a GEN with the unions condition and disjunctive rationality, a disjunctive
+*like* statement that entails neither of the two single statements strengthens, exhaustified
+against them, to their conjunction. -/
 theorem exhII_like_sup_gen (h₁ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₁) (h₂ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₂)
     (h : (𝓛 Q₁ ∩ 𝓛 Q₂).Nonempty) :
     exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂} (𝓛 (Q₁ ⊔ Q₂)) = 𝓛 Q₁ ∩ 𝓛 Q₂ :=
   exhII_eq_inter_of_inter_subset
-    (fun w hw ↦ (hN w).disjunctiveRationality (like_sup.1 hw))
-    (fun w hw ↦ like_sup.2 ((hN w).or hw.1 hw.2)) h₁ h₂ h
+    (fun w hw ↦ (hD w).gen_or (like_sup.1 hw))
+    (fun w hw ↦ like_sup.2 ((hU w).gen_union hw.1 hw.2)) h₁ h₂ h
 
 -- fn. 29: the conjunctive alternative restricts GEN by an intersection and is denied
 theorem exhII_like_sup_inf_gen (h₁ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q₁, w ∉ 𝓛 Q₂ ∪ 𝓛 (Q₁ ⊓ Q₂))
@@ -347,9 +348,9 @@ theorem exhII_like_sup_inf_gen (h₁ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q
     (h : ∃ w ∈ 𝓛 Q₁ ∩ 𝓛 Q₂, w ∉ 𝓛 (Q₁ ⊓ Q₂)) :
     exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂, 𝓛 (Q₁ ⊓ Q₂)} (𝓛 (Q₁ ⊔ Q₂)) =
       (𝓛 Q₁ ∩ 𝓛 Q₂) \ 𝓛 (Q₁ ⊓ Q₂) := by
-  have hsub : 𝓛 Q₁ ∩ 𝓛 Q₂ ⊆ 𝓛 (Q₁ ⊔ Q₂) := fun w hw ↦ like_sup.2 ((hN w).or hw.1 hw.2)
+  have hsub : 𝓛 Q₁ ∩ 𝓛 Q₂ ⊆ 𝓛 (Q₁ ⊔ Q₂) := fun w hw ↦ like_sup.2 ((hU w).gen_union hw.1 hw.2)
   obtain ⟨w, hw, hwc⟩ := h
-  rw [exhII_pair (fun w hw ↦ (hN w).disjunctiveRationality (like_sup.1 hw)) h₁ h₂
+  rw [exhII_pair (fun w hw ↦ (hD w).gen_or (like_sup.1 hw)) h₁ h₂
     ⟨w, ⟨⟨hsub hw, hw.1⟩, hw.2⟩, hwc⟩, Set.inter_assoc, Set.inter_eq_right.2 hsub]
 
 end Normality

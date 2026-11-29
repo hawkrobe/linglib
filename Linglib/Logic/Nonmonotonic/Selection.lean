@@ -20,12 +20,20 @@ selections are the monotone ones that satisfy the contraction condition. The sel
 preorder keeps the minimal cases, and for a well-founded total preorder these are the selections
 whose consequence relation is rational and preserves consistency. Both families are idempotent.
 
+Between the bare law and a ranking lie two conditions on unions. Under the unions condition the
+selected cases of a union lie among those of its two parts, so a common consequence of the parts
+follows from the union. Under disjunctive rationality the selected cases of one part lie among
+those of the union, so a consequence of the union follows from one of the parts. A preferential
+consequence relation has the first and a rational one both.
+
 ## Main definitions
 
 * `Nonmonotonic.Selection`: a function selecting, from each set of cases, some of its cases.
 * `Nonmonotonic.Selection.gen`: the consequence relation of a selection.
 * `Nonmonotonic.Selection.restrict`, `Nonmonotonic.Selection.minimals`: the selection of a fixed
   set and of a preorder.
+* `Nonmonotonic.Selection.Unions`, `Nonmonotonic.Selection.DisjunctivelyRational`: the selected
+  cases of a union lie among those of its parts, and include those of one of them.
 
 ## Main results
 
@@ -33,8 +41,8 @@ whose consequence relation is rational and preserves consistency. Both families 
 * `Nonmonotonic.Selection.exists_eq_minimals_iff`,
   `Nonmonotonic.Selection.exists_eq_minimals_iff_forall_inter`: the selections of well-founded
   total preorders.
-* `Nonmonotonic.Selection.gen_union`: when the selected cases of a union lie among those of its
-  parts, a common consequence of the parts follows from the union.
+* `Nonmonotonic.Selection.unions_iff`, `Nonmonotonic.Selection.disjunctivelyRational_iff`: the
+  two conditions on unions as rules of the consequence relation.
 
 ## Implementation notes
 
@@ -115,12 +123,6 @@ theorem select_singleton {a : X} (h : (N.select {a}).Nonempty) : N.select {a} = 
 /-- GEN restricted to a single case with a selected case says that the matrix holds of it. -/
 theorem gen_singleton_iff {a : X} (h : (N.select {a}).Nonempty) : N.gen {a} S ↔ a ∈ S := by
   rw [gen_iff, N.select_singleton h, singleton_subset_iff]
-
-/-- When the selected cases of a union lie among those of its two parts, a consequence of both
-parts is a consequence of the union. -/
-theorem gen_union (h : N.select (R ∪ R') ⊆ N.select R ∪ N.select R') (hS : N.gen R S)
-    (hS' : N.gen R' S) : N.gen (R ∪ R') S :=
-  h.trans (union_subset hS hS')
 
 /-! ### The order on selections -/
 
@@ -263,6 +265,48 @@ theorem exists_eq_minimals_iff_forall_inter :
   · intro φ ψ χ h h'
     obtain ⟨x, hx, hxψ⟩ := not_subset.1 h'
     exact (hi φ ψ ⟨x, hx, not_not.1 hxψ⟩).subset.trans (inter_subset_left.trans h)
+
+/-! ### Unions -/
+
+/-- A selection satisfies the unions condition when the selected cases of a union lie among the
+selected cases of its two parts. -/
+def Unions : Prop := ∀ R R', N.select (R ∪ R') ⊆ N.select R ∪ N.select R'
+
+/-- A selection is disjunctively rational when the selected cases of one of any two sets lie
+among the selected cases of their union. -/
+def DisjunctivelyRational : Prop :=
+  ∀ R R', N.select R ⊆ N.select (R ∪ R') ∨ N.select R' ⊆ N.select (R ∪ R')
+
+section Unions
+
+variable {N}
+
+theorem unions_iff : N.Unions ↔ ∀ R R' S, N.gen R S → N.gen R' S → N.gen (R ∪ R') S :=
+  ⟨fun h _ _ _ hS hS' ↦ (h _ _).trans (union_subset hS hS'),
+    fun h R R' ↦ h R R' _ subset_union_left subset_union_right⟩
+
+theorem Unions.gen_union (h : N.Unions) (hS : N.gen R S) (hS' : N.gen R' S) :
+    N.gen (R ∪ R') S :=
+  unions_iff.1 h R R' S hS hS'
+
+theorem disjunctivelyRational_iff :
+    N.DisjunctivelyRational ↔ ∀ R R' S, N.gen (R ∪ R') S → N.gen R S ∨ N.gen R' S :=
+  ⟨fun h R R' _ hS ↦ (h R R').imp (·.trans hS) (·.trans hS), fun h R R' ↦ h R R' _ subset_rfl⟩
+
+theorem DisjunctivelyRational.gen_or (h : N.DisjunctivelyRational) (hS : N.gen (R ∪ R') S) :
+    N.gen R S ∨ N.gen R' S :=
+  disjunctivelyRational_iff.1 h R R' S hS
+
+theorem unions_of_isPreferential (h : IsPreferential N.gen) : N.Unions :=
+  unions_iff.2 fun _ _ _ ↦ h.or
+
+theorem disjunctivelyRational_of_isRational (h : IsRational N.gen) : N.DisjunctivelyRational :=
+  disjunctivelyRational_iff.2 fun _ _ _ ↦ h.disjunctiveRationality
+
+theorem unions_minimals (p : Preorder X) : (minimals p).Unions :=
+  fun _ _ ↦ p.minimals_union_subset
+
+end Unions
 
 end Selection
 
