@@ -8,15 +8,19 @@ public import Linglib.Discourse.Centering.GrammaticalRole
 /-!
 # Gordon, Grosz, and Gilliom (1993): Pronouns, Names, and the Centering of Attention in Discourse
 
-This file treats the repeated-name penalty, the slower reading of an utterance that realizes its
-backward-looking center by a repeated name, as a marker of that center. Where a passage uses no
-pronoun, [only the unconditional form of Rule 1 predicts it](##rule1_nameName). Grosz, Joshi, and
-Weinstein's center, the highest-ranked forward-looking center of the previous utterance that the
-current one realizes, [mispredicts three of the twelve tested
-entities](##cbPenalty_mispredictions); the paper's revision, the current utterance's subject,
-[mispredicts one](##subjectPenalty_mispredictions), and that subject when it was surface-initial
-or the subject before [none](##penalty_iff_observed). [Grammatical roles alone cannot separate
-Experiments 4 and 5](##not_roleFactored).
+The repeated-name penalty is the slower reading of an utterance that realizes an entity by a
+repeated name than of the same utterance realizing it by a pronoun. Five self-paced reading
+experiments test twelve entities for it, and this file compares three accounts of which entity
+bears it with the tests.
+
+Rule 1 holds of every condition of Experiment 1, so it does not predict the penalty of the
+condition without pronouns; its unconditional form fails in exactly that condition. The
+backward-looking center of Grosz, Joshi, and Weinstein, the highest-ranked forward-looking center
+of the previous utterance that the current one realizes, differs from the observed penalty on
+three of the twelve entities. The subject of the current utterance, where the previous utterance
+realizes it, differs on one. That subject, where the previous utterance realized it first or as
+its subject, agrees on all twelve. The entities on which Experiments 4 and 5 differ have the same
+grammatical roles in both sentences.
 
 ## Implementation notes
 
