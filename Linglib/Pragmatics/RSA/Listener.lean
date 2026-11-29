@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Pragmatics.RSA.Denotation
 public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Linglib.Core.Probability.Kernel.Basic
 public import Linglib.Core.Probability.Kernel.OfDensity
@@ -43,42 +44,6 @@ open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
 namespace RSA
-
-section Truthful
-
-variable {W U : Type*} [MeasurableSpace U]
-
-/-- The channel of a speaker who is only required to be truthful. The denotation `sem` gives each
-utterance the set of states it is true at, and the channel puts mass one on each utterance true at
-the state. For utterances that denote sets of states, `sem` is `fun u ↦ ⟦u⟧`, and its value at a
-lexicon, a threshold or a context when the denotation depends on one. -/
-noncomputable def truthful (sem : U → Set W) (w : W) : Measure U :=
-  Measure.count.restrict {u | w ∈ sem u}
-
-instance [Finite U] (sem : U → Set W) (w : W) : IsFiniteMeasure (truthful sem w) :=
-  inferInstanceAs (IsFiniteMeasure (Measure.count.restrict _))
-
-theorem truthful_apply_singleton [MeasurableSingletonClass U] (sem : U → Set W) (w : W) (u : U) :
-    truthful sem w {u} = (sem u).indicator 1 w := by
-  rw [truthful, Measure.restrict_apply (.singleton u)]
-  by_cases h : w ∈ sem u
-  · rw [Set.indicator_of_mem h, Set.inter_eq_left.2 (by simpa using h), Measure.count_singleton,
-      Pi.one_apply]
-  · rw [Set.indicator_of_notMem h, Set.singleton_inter_eq_empty.2 (by simpa using h),
-      measure_empty]
-
-/-- Relabelling the states by `e` and the utterances by `π` relabels the truthful channel. -/
-theorem truthful_relabel {W' U' : Type*} [MeasurableSpace U'] [Countable U']
-    [MeasurableSingletonClass U'] [Countable U] [MeasurableSingletonClass U] (e : W ≃ W')
-    (π : U ≃ U') (sem : U → Set W) (w : W) :
-    (truthful sem w).map π = truthful (fun u' ↦ e '' sem (π.symm u')) (e w) := by
-  refine Measure.ext_of_singleton fun u' ↦ ?_
-  rw [Measure.map_apply .of_discrete (.singleton u'),
-    show π ⁻¹' {u'} = {π.symm u'} by ext; simp [Equiv.eq_symm_apply], truthful_apply_singleton,
-    truthful_apply_singleton, Set.indicator_image e.injective]
-  rfl
-
-end Truthful
 
 section Pipeline
 

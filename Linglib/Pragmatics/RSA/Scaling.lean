@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Recursion
+public import Linglib.Pragmatics.RSA.Recursion
 
 /-!
 # The recursion as a diagonal scaling
