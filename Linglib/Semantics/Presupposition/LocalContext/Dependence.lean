@@ -15,7 +15,7 @@ which the truth value at `w` depends under some continuation.
 
 The local context is computed world by world. For a relation `R` that relates each world to the
 members of its own local context, the local context of a context `C` is the image `R.image C`, the
-indices related to some world of `C`, and a presupposition `P` is satisfied in `C` iff
+indices related to some world of `C`. A presupposition `P` is then satisfied in `C` iff
 `C ⊆ R.core P`, where `R.core P` is the set of worlds all of whose related indices are in `P`. The
 core of `P` is thus the weakest context that satisfies it, the presupposition that projects from
 the gap. Where each truth value depends on finitely many indices, `R` is the dependence relation.

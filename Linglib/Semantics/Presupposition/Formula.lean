@@ -11,16 +11,14 @@ Kalomoiros's System 1 (Definition 3.4.1). A formula is built from atoms and trig
 the binary connectives of `Connective`; a trigger `trigger p p'` presupposes `p` and asserts `p'`,
 and its classical meaning is the conjunction of the two (`Formula.truth`, C.2).
 
-Each binary connective is interpreted classically (`Connective.eval`), by the truth table of any
-trivalent connectives (`Connective.table`), and by Heim's context change potentials, with Beaver's
-disjunction (`Connective.ccp`). The fold `Formula.eval` evaluates a formula into a trivalent
-proposition `W → Trivalent` under given connectives, the Strong Kleene ones for
-`Formula.strongKleene` and Peters' filtering ones for `Formula.middleKleene`, and `Formula.ccp`
-evaluates it into `CCP.Partial`, sending an atom or a trigger to the update of its trivalent
-meaning. Where the filtering evaluation is defined it is the classical meaning
-(`Formula.middleKleene_eq_ofProp`). The context change potential admits a context iff the filtering
-evaluation is defined throughout it, and it updates the context to its worlds at which the formula
-is classically true (`Formula.admits_ccp_iff`, `Formula.ccp_get`).
+Each binary connective is interpreted classically, by the truth table of any trivalent connectives,
+and by Heim's context change potentials, with Beaver's disjunction. The fold `Formula.eval`
+evaluates a formula into a trivalent proposition `W → Trivalent` under given connectives, the Strong
+Kleene ones for `Formula.strongKleene` and Peters' filtering ones for `Formula.middleKleene`, and
+`Formula.ccp` evaluates it into `CCP.Partial`, sending an atom or a trigger to the update of its
+trivalent meaning. Where the filtering evaluation is defined it is the classical meaning. The
+context change potential admits a context iff the filtering evaluation is defined throughout it, and
+it updates the context to its worlds at which the formula is classically true.
 
 ## Main definitions
 
@@ -37,8 +35,8 @@ is classically true (`Formula.admits_ccp_iff`, `Formula.ccp_get`).
 The interpretation of the atoms is a function to `Set W`, and a trigger's trivalent meaning is the
 conditional event of its assertion on its presupposition. Schlenker's Expressivity (C.3), that every
 proposition is denoted by an atom, is not built in: the theories that need it quantify over
-propositions where the paper quantifies over expressions. The conditional is material, as in the
-paper, and its Strong Kleene clause is by interdefinability from negation and disjunction.
+propositions where Schlenker quantifies over expressions. The conditional is material, as his
+is, and its Strong Kleene clause is by interdefinability from negation and disjunction.
 
 ## References
 

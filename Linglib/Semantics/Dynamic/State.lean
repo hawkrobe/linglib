@@ -20,8 +20,8 @@ individuals the discourse referents stand for, so a state is a set of pairs of a
 assignment. This is Heim's **file**. The assignments are partial, since a referent that has not been
 introduced has no value.
 
-Take two worlds, *w*ₐ where only *a* is P and *w*₀ where nothing is, and the state {(*w*ₐ, [x ↦ a]),
-(*w*ₐ, [x ↦ b]), (*w*₀, [ ])}, an example of Elliott's. It leaves open whether anything is P. Where
+An example of Elliott's has two worlds, *w*ₐ where only *a* is P and *w*₀ where nothing is, and the
+state {(*w*ₐ, [x ↦ a]), (*w*ₐ, [x ↦ b]), (*w*₀, [ ])}. It leaves open whether anything is P. Where
 something is, x stands for *a* or for *b*; where nothing is, x has no value.
 
 ## Implementation notes

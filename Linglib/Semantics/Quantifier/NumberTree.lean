@@ -64,7 +64,7 @@ Sizes are `Set.ncard`, which is `0` on an infinite set, so the theorems that rel
 determiner denotation assume a finite universe.
 
 `Variety` asks only that the quantifier hold somewhere and fail somewhere. Van Benthem's VAR is
-stronger in both of its versions, so results assuming `Variety` apply under VAR. The paper asks
+stronger in both of its versions, so results assuming `Variety` apply under VAR. His paper asks
 for a presence and an absence among the points `(0, 0)`, `(1, 0)` and `(0, 1)`, and the book's
 chapter on quantifiers, which restates the tree and the postulates, asks for both in every row
 below the top.

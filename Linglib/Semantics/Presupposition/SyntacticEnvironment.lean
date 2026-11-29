@@ -8,11 +8,10 @@ public import Linglib.Semantics.Presupposition.Occurrence
 # Syntactic environments
 
 A syntactic environment `a _ b` is a formula with a gap, in Schlenker's sense. It is represented by
-the steps from the gap to the root, innermost first (`SyntacticEnvironment`): the argument of a
-negation, or the first or the second argument of a binary connective whose other argument is given.
-Filling the gap gives a formula (`SyntacticEnvironment.fill`), and the environment's meaning is the
-function from the gap's truth set to the formula's (`SyntacticEnvironment.truth`). The triggers of a
-formula are listed with their environments by `Formula.triggers`.
+the steps from the gap to the root, innermost first: the argument of a negation, or the first or the
+second argument of a binary connective whose other argument is given. Filling the gap gives a
+formula, and the environment's meaning is the function from the gap's truth set to the formula's.
+The triggers of a formula are listed with their environments by `Formula.triggers`.
 
 The incremental theories of projection consult every good final of the initial string up to a
 trigger: `SameInitialString K K'` holds when `K'` keeps the material of `K` before the gap and
@@ -23,20 +22,16 @@ antecedent.
 Kalomoiros checks the constraint at every parsing point after a trigger: `AgreeUpTo n K K'` holds
 when `K'` keeps the material before the gap and the first `n` items after it, counting the
 connective after a first argument and the second argument as one item each. At the first point it
-admits every good final (`SyntacticEnvironment.agreeUpTo_zero_iff`), and from the last point on only
-the environment itself (`SyntacticEnvironment.agreeUpTo_iff_eq`). The continuations at a parsing
-point `n : ℕ∞` are the truth functions of these finals, the sentence's own at `⊤`
-(`SyntacticEnvironment.continuations`); a later parsing point consults fewer of them
-(`SyntacticEnvironment.antitone_continuations`). With them the triggers of a formula are occurrences
-in the sense of `Presupposition.Occurrence` (`Formula.occurrences`).
+admits every good final, and from the last point on only the environment itself. The continuations
+at a parsing point `n : ℕ∞` are the truth functions of these finals, the sentence's own at `⊤`; a
+later parsing point consults fewer of them. With them the triggers of a formula are occurrences in
+the sense of `Presupposition.Occurrence`.
 
-Karttunen's local context of a gap (`SyntacticEnvironment.localContext`) is recovered from the
-good finals: some good final makes the formula's truth value at a world depend on the gap iff the
-world is in the local context (`SyntacticEnvironment.exists_dependsAt_iff`), and the filtering
-evaluation is defined at a world iff every trigger's presupposition holds there whenever the world
-is in the trigger's local context (`Formula.middleKleene_ne_undefined_iff`). The Weak Kleene
-evaluation is defined at a world iff every trigger's presupposition holds there, wherever the
-trigger is (`Formula.weakKleene_ne_undefined_iff`).
+Karttunen's local context of a gap is recovered from the good finals: some good final makes the
+formula's truth value at a world depend on the gap iff the world is in the local context. The
+filtering evaluation is defined at a world iff every trigger's presupposition holds there whenever
+the world is in the trigger's local context. The Weak Kleene evaluation is defined at a world iff
+every trigger's presupposition holds there, wherever the trigger is.
 
 ## Main definitions
 
@@ -94,7 +89,7 @@ namespace SyntacticEnvironment
 
 namespace Step
 
-/-- Fill the gap of a step. -/
+/-- The formula that fills the gap of a step with a formula. -/
 def fill : Step Atom → Formula Atom → Formula Atom
   | not, X => .not X
   | left c G, X => .bin c X G
@@ -125,7 +120,7 @@ theorem localContext_eq_inter (I : Atom → Set W) (s : Step Atom) (C : Set W) :
 
 end Step
 
-/-- Fill the gap of an environment. -/
+/-- The formula that fills the gap of an environment with a formula. -/
 def fill : SyntacticEnvironment Atom → Formula Atom → Formula Atom
   | [], X => X
   | s :: K, X => fill K (s.fill X)
@@ -420,7 +415,7 @@ theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula At
     simp only [eval, triggers, List.forall_mem_append, List.forall_mem_map, ← ihF, ← ihG]
     cases c <;> simp [Trivalent.joinWeak_eq_undefined_iff, not_or]
 
-/-- Local accommodation of every trigger leaves no undefinedness, so it is all-or-nothing. -/
+/-- With every trigger locally accommodated, the filtering evaluation is defined everywhere. -/
 theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Formula Atom) :
     Trivalent.IsBivalent (F.accommodate.middleKleene I) :=
   (Trivalent.isBivalent_iff_forall_ne_undefined _).2 fun w ↦

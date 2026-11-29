@@ -20,7 +20,7 @@ Negative polarity items need a negative context, but they do not all need the sa
 Examples [gajewski-2011]: (14a); (14b); (15a); (15b)
 
 *Anyone* is acceptable under both subjects, and *in weeks* only under *no doctor*. So contexts
-differ in how negative they are. Take a context to be a function `f` from predicates to truth
+differ in how negative they are. Let a context be a function `f` from predicates to truth
 values. There are three conditions on it, each stronger than the one before.
 
 The three classes are nested, so the strengths form a chain, in which a greater strength is a

@@ -10,9 +10,9 @@ public import Linglib.Logic.Trivalent.Basic
 /-!
 # Three-valued connectives
 
-How should *and* treat an operand that has no truth value? The three-valued logics of the literature
-answer differently, and the answer decides when a compound sentence inherits the presupposition
-failure of a part. Wherever they are defined the conjunctions agree: a conjunction is false if a
+The three-valued logics of the literature differ in how *and* treats an operand that has no truth
+value, and the difference decides when a compound sentence inherits the presupposition failure of a
+part. Wherever they are defined the conjunctions agree: a conjunction is false if a
 conjunct is false and true if neither is. They differ in when they are defined. Strong Kleene
 conjunction is undefined only when nothing settles its value, and Weak Kleene conjunction whenever a
 conjunct is undefined. Middle Kleene conjunction reads from left to right, and Belnap's skips an

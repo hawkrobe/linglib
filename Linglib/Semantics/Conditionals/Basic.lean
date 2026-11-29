@@ -89,17 +89,16 @@ theorem contraposition : materialImp p q ⊆ materialImp qᶜ pᶜ :=
 
 /-! ### Conditionals over a domain
 
-A theory of the conditional picks out, for an evaluation point `i` and an antecedent `p`, a
-domain of `p`-worlds, and *if p, q* is true at `i` iff `q` holds throughout it (`ofDomain`): the
-accessible `p`-worlds for the strict conditional, the closest ones for [lewis-1973b] under the
-Limit Assumption (`closestImp`), the selected one for [stalnaker-1968] (`selectionConditional`),
-the best worlds of the modal base restricted by the antecedent for the restrictor analysis
-([lewis-1975], [kratzer-1986]). Principles about a single antecedent are properties of its
-domain: consequent monotonicity and agglomeration always hold, Conditional Excluded Middle and
-distribution over a disjunctive consequent when the domain has at most one world, and modus
-ponens when an antecedent-world lies in its own domain. Principles relating antecedents, such as
-antecedent strengthening or reasoning by cases, depend on how the domain varies with the
-antecedent. -/
+A theory of the conditional picks out, for an evaluation point `i` and an antecedent `p`, a domain
+of `p`-worlds, and *if p, q* is true at `i` iff `q` holds throughout it: the accessible `p`-worlds
+for the strict conditional, the closest ones for [lewis-1973b] under the Limit Assumption, the
+selected one for [stalnaker-1968], the best worlds of the modal base restricted by the antecedent
+for the restrictor analysis ([lewis-1975], [kratzer-1986]). Principles about a single antecedent are
+properties of its domain: consequent monotonicity and agglomeration always hold, Conditional
+Excluded Middle and distribution over a disjunctive consequent when the domain has at most one
+world, and modus ponens when an antecedent-world lies in its own domain. Principles relating
+antecedents, such as antecedent strengthening or reasoning by cases, depend on how the domain varies
+with the antecedent. -/
 
 section Domain
 
@@ -209,13 +208,12 @@ theorem strict_implies_material {R : W → Set W} (h_refl : w ∈ R w)
 /-! ### Closest worlds
 
 Lewis requires comparative similarity to be a total preorder of the worlds for each center, each
-world closer to itself than any other is (`IsCentered`). Under the Limit Assumption, that closest
-antecedent-worlds exist whenever antecedent-worlds do, his clause simplifies to the consequent
-holding at every closest antecedent-world (`closestImp`, [lewis-1973b] §1.4). The operators take
-any family `ord : W → Preorder W` of preorders indexed by the evaluation world, the closest
-antecedent-worlds being the minimal ones (`Preorder.minimals`); `closestImp` is also meaningful on
-preorders that are not total. `might` is §1.5's *might* counterfactual, the dual of a *would*
-conditional. -/
+world closer to itself than any other is. Under the Limit Assumption, that closest antecedent-worlds
+exist whenever antecedent-worlds do, his clause simplifies to the consequent holding at every
+closest antecedent-world (`closestImp`, [lewis-1973b] §1.4). The operators take any family `ord : W
+→ Preorder W` of preorders indexed by the evaluation world, the closest antecedent-worlds being the
+minimal ones; `closestImp` is also meaningful on preorders that are not total. `might` is §1.5's
+*might* counterfactual, the dual of a *would* conditional. -/
 
 /-- The *might* counterfactual of a *would* conditional `op`, *not (if p, would not q)*
 ([lewis-1973b] §1.5). -/
@@ -317,16 +315,14 @@ end Closest
 
 [lewis-1973b] interprets the counterfactual over an assignment to each world of a set of accessible
 worlds and a total preorder of comparative similarity (§2.3), and a modal base and an ordering
-source ([kratzer-1981]) give each evaluation point the same two items. *If p, q* is true at `i`
-when `q` holds toward the bottom of `ord i` on the accessible `p`-worlds: every accessible
-`p`-world has one at least as close all of whose accessible `p`-worlds at least as close are
-`q`-worlds (`variablyStrictImp`). The clause needs neither the Limit Assumption nor a total
-preorder, and on a total preorder it is §2.3's
-(`mem_variablyStrictImp_iff_exists`). Under the Limit Assumption it is truth at the best
-accessible antecedent-worlds (`orderingImp`), the restrictor analysis of [lewis-1975] and
-[kratzer-1986]. The strict conditional is the case of the
-preorder relating every two worlds (`strictImp_eq_orderingImp`), and the conditional of the
-closest worlds the case in which every world is accessible (`closestImp_eq_orderingImp`). -/
+source ([kratzer-1981]) give each evaluation point the same two items. *If p, q* is true at `i` when
+`q` holds toward the bottom of `ord i` on the accessible `p`-worlds: every accessible `p`-world has
+one at least as close all of whose accessible `p`-worlds at least as close are `q`-worlds. The
+clause needs neither the Limit Assumption nor a total preorder, and on a total preorder it is
+§2.3's. Under the Limit Assumption it is truth at the best accessible antecedent-worlds, the
+restrictor analysis of [lewis-1975] and [kratzer-1986]. The strict conditional is the case of the
+preorder relating every two worlds, and the conditional of the closest worlds the case in which
+every world is accessible. -/
 
 section Ordering
 
@@ -459,9 +455,8 @@ accessible worlds, so it satisfies the rules of system P ([kraus-lehmann-magidor
 preorder, with no Limit Assumption ([burgess-1981]), and rational monotonicity
 ([lehmann-magidor-1992]) on every total one, as [lewis-1973b] requires. The conditional of the
 closest worlds is the relation of the minimal worlds, which has these rules when the preorder is
-well-founded but not in general (`Nonmonotonic.exists_not_isPreferential_minimals`). On a preorder
-that is not total, such as an ordering source can induce, rational monotonicity can fail
-(`exists_not_isRational_closestImp`). -/
+well-founded but not in general. On a preorder that is not total, such as an ordering source can
+induce, rational monotonicity can fail. -/
 
 section Logic
 
