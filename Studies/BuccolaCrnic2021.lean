@@ -661,19 +661,9 @@ def derivationsOf (lexicon : Word → List (Sigma (DLeaf Item))) (ws : List Word
     | ⟨.atom .s, d⟩ => some (CCG.toApplication atomTy d)
     | _ => none
 
-/-- The words of a text: at each point the first form that is a prefix of what is left. -/
-def segment (forms : List (List String × Word)) : ℕ → List String → Option (List Word)
-  | _, [] => some []
-  | 0, _ => none
-  | fuel + 1, ws =>
-    match forms.find? fun p ↦ p.1.isPrefixOf ws with
-    | some p => (segment forms fuel (ws.drop p.1.length)).map (p.2 :: ·)
-    | none => none
-
 /-- The words of an example, by their written forms. -/
 def wordsOf (forms : List (List String × Word)) (x : Examples.Example) : Option (List Word) :=
-  let ws := (Datum.wordsOf x.datum.primaryText).map String.ofList
-  segment forms ws.length ws
+  x.datum.segmented forms
 
 end Generic
 

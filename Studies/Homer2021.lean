@@ -399,19 +399,9 @@ def forms : List (List String × Wd) :=
     (["je", "lui", "présenterai", "mes", "excuses"], .consequent),
     (["he", "has", "no", "notion", "of", "french", "at", "all"], .consequent)]
 
-/-- The words of a text: at each point the first form that is a prefix of what is left. -/
-def segment : ℕ → List String → Option (List Wd)
-  | _, [] => some []
-  | 0, _ => none
-  | fuel + 1, ws =>
-    match forms.find? fun p ↦ p.1.isPrefixOf ws with
-    | some p => (segment fuel (ws.drop p.1.length)).map (p.2 :: ·)
-    | none => none
-
 /-- The words of a row, by their written forms. -/
 def wordsOf (e : Datum) : Option (List Wd) :=
-  let ws := (Datum.wordsOf e.primaryText).map String.ofList
-  segment ws.length ws
+  e.segmented forms
 
 /-- The derivations of a clause over a string of words. -/
 def derivations (ws : List Wd) : List (G.Term CLeaf (.of (.atom .s))) :=
