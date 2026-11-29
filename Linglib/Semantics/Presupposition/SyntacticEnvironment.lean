@@ -55,6 +55,8 @@ trigger is (`Formula.weakKleene_ne_undefined_iff`).
 
 * `Presupposition.SyntacticEnvironment.isLocalContext_localContext`: Karttunen's local context is
   the least transparent restriction of the gap for the good finals of the initial string.
+* `Presupposition.SyntacticEnvironment.satisfied_continuations_zero_iff`: the presupposition that
+  projects from the gap is conditional on its local context.
 
 ## References
 
@@ -64,6 +66,8 @@ trigger is (`Formula.weakKleene_ne_undefined_iff`).
 * [peters-1979]
 * [langendoen-savin-1971]
 * [karttunen-1973]
+* [geurts-1996]
+* [mayr-romoli-2016a]
 -/
 
 @[expose] public section
@@ -554,6 +558,16 @@ theorem isLocalContext_localContext [Nonempty Atom] (K : SyntacticEnvironment At
   ext w
   rw [← exists_dependsAt_iff]
   simp
+
+/-- The presupposition that projects from the gap is conditional on its local context: `P` is
+satisfied in `C` iff `C` entails that `P` holds wherever the gap's local context does. For the
+second argument of a conjunction or a conditional this is the conditional presupposition of the
+satisfaction theory, whose weakness is the proviso problem of [geurts-1996]. -/
+theorem satisfied_continuations_zero_iff [Nonempty Atom] (K : SyntacticEnvironment Atom)
+    (C P : Set W) :
+    Satisfied C (K.continuations I 0) P ↔ C ⊆ K.localContext I Set.univ ⇨ P := by
+  rw [(isLocalContext_localContext I K C).satisfied_iff, localContext_eq_inter]
+  exact le_himp_iff.symm
 
 end SyntacticEnvironment
 
