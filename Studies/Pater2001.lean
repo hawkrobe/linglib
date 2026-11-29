@@ -6,6 +6,7 @@ public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 public import Linglib.Phonology.OptimalityTheory.Evaluation
 public import Linglib.Data.PHOIBLE.Inventories.Muna
 public import Linglib.Data.Wordlist.Pater2001
+public import Linglib.Data.Examples.Languages
 public import Linglib.Morphology.Morph
 public import Mathlib.Data.Fintype.Perm
 
@@ -284,12 +285,22 @@ end Muna
 
 /-! ### The forms -/
 
-/-- The segments of a form, each read through its glyph in the PHOIBLE inventory `I`. -/
-def segmentsOf (I : Data.PHOIBLE.Inventory) (w : CLDF.Wordlist.Form Wordlist.Cell) :
+/-- The segments of a form, each glyph read by `g`. -/
+def segmentsOf (g : String → Option Segment) (w : CLDF.Wordlist.Form Wordlist.Cell) :
     Option (List Segment) :=
-  w.segments.mapM I.segment?
+  w.segments.mapM g
 
 open Data.PHOIBLE.Inventories
+
+-- every form of the table is read, so no prediction below holds for want of a reading
+theorem forms_read : ∀ w ∈ Wordlist.all,
+    (w.languageId = .standardIndonesian → (segmentsOf ofGlyph? w).isSome) ∧
+      (w.languageId = .muna → (segmentsOf Muna.mnb.segment? w).isSome) := by
+  decide +kernel
+
+theorem language_covered : ∀ w ∈ Wordlist.all,
+    w.languageId = .standardIndonesian ∨ w.languageId = .muna := by
+  decide +kernel
 
 /-! ### The *NC̥ analysis -/
 
@@ -315,8 +326,8 @@ theorem optimal_ncRanking_root :
 /-- UNIFORMITY of roots keeps *NC̥ from fusing inside a root but not between two prefixes, so
 *meN-* before *per-* fuses, contrary to *məmpərbesar*. -/
 theorem ncRanking_mispredicts_per :
-    (segmentsOf Indonesian.ind Wordlist.besar).bind (meNper ncRanking ncCands) ≠
-      segmentsOf Indonesian.ind Wordlist.memperbesar := by
+    (segmentsOf ofGlyph? Wordlist.besar).bind (meNper ncRanking ncCands) ≠
+      segmentsOf ofGlyph? Wordlist.memperbesar := by
   decide +kernel
 
 /-! ### Muna -/
@@ -324,20 +335,21 @@ theorem ncRanking_mispredicts_per :
 /-- *-um-* creates no nasal before a voiceless obstruent, so *NC̥ rates every Muna candidate
 alike and cannot be what makes voiceless consonants fuse. -/
 theorem nc_muna : ∀ r ∈ Wordlist.relations, r.relation = "-um-" →
-    ∀ root ∈ segmentsOf Muna.mnb r.form, ∀ c ∈ Muna.cands root, nc c = 0 := by
+    ∀ root ∈ segmentsOf Muna.mnb.segment? r.form, ∀ c ∈ Muna.cands root, nc c = 0 := by
   decide +kernel
 
 /-- Under *PL/LAB², IDENT[PHAREXP] ≫ MAX ≫ UNIFORMITY, *-um-* fuses with a root-initial
 voiceless labial and is deleted before a voiced or implosive one. Every form of the table
 follows but *wanu*, which Pater leaves to a lexically specific faithfulness constraint. -/
 theorem muna_predicts : ∀ r ∈ Wordlist.relations, r.relation = "-um-" →
-    ((segmentsOf Muna.mnb r.form).bind (Muna.um Muna.ranking) = segmentsOf Muna.mnb r.target ↔
+    ((segmentsOf Muna.mnb.segment? r.form).bind (Muna.um Muna.ranking) =
+        segmentsOf Muna.mnb.segment? r.target ↔
       r.target ≠ Wordlist.wanu_irr) := by
   decide +kernel
 
 -- MAX of infixation, deletion and fusion before *baru*
 theorem max_baru :
-    (segmentsOf Muna.mnb Wordlist.baru).map (fun root ↦ (Muna.cands root).map maxIO) =
+    (segmentsOf Muna.mnb.segment? Wordlist.baru).map (fun root ↦ (Muna.cands root).map maxIO) =
       some [0, 2, 1] := by
   decide +kernel
 
@@ -347,8 +359,8 @@ theorem max_baru :
 form of the table follows: the prefix nasal fuses with a voiceless obstruent at the left edge of
 a root, and assimilates to a voiced one and to the *p* of *per-*. -/
 theorem indonesian_predicts : ∀ r ∈ Wordlist.relations, r.relation ≠ "-um-" →
-    (segmentsOf Indonesian.ind r.form).bind (predict ranking .univ r.relation) =
-      segmentsOf Indonesian.ind r.target := by
+    (segmentsOf ofGlyph? r.form).bind (predict ranking .univ r.relation) =
+      segmentsOf ofGlyph? r.target := by
   decide +kernel
 
 -- (4) inside a root under the reanalysis: assimilation and the faithful cluster are one output
