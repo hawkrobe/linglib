@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Pragmatics.BidirectionalOT.Basic
-public import Linglib.Pragmatics.SignalingGame.Equilibrium
+public import Linglib.Pragmatics.BidirectionalOT.Game
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Tactic.DeriveFintype
 
@@ -23,8 +22,8 @@ has one equilibrium and its update two, the pronoun being paired with the disjoi
 
 ## Implementation notes
 
-* A profile is a pair, which `profileEquiv` identifies with the combination of strategies of
-  `SignalingGame.IsEquilibrium`. The players' preferences are `BidirectionalOT.Preferences`, a
+* The interpretation game and its equilibria under a harmony, the paper's Observations 1 and 2,
+  are `BidirectionalOT.isEquilibrium_payoff_iff` and `BidirectionalOT.exists_isEquilibrium`. The players' preferences are `BidirectionalOT.Preferences`, a
   strict relation on profiles for each, since the updated preferences come from no payoff, and a
   Nash equilibrium of preferences is a strongly optimal pair of the full generator.
 * A linear order on harmonies is assumed where equilibrium is stated with payoffs, so that not
@@ -52,74 +51,6 @@ open BidirectionalOT BidirectionalOT.Preferences SignalingGame Set OrderDual
 universe u
 
 variable {F M : Type u} {α : Type*}
-
-/-! ### Interpretation games -/
-
-/-- The two players of an interpretation game. -/
-inductive Player where
-  | speaker
-  | hearer
-  deriving DecidableEq, Fintype
-
-/-- The other player. -/
-def Player.other : Player → Player
-  | .speaker => .hearer
-  | .hearer => .speaker
-
-/-- The speaker chooses a representation and the hearer a meaning. -/
-abbrev Action (F M : Type u) : Player → Type u
-  | .speaker => F
-  | .hearer => M
-
-/-- A profile of an interpretation game is a representation-meaning pair. -/
-def profileEquiv : (∀ i, Action F M i) ≃ F × M where
-  toFun a := (a .speaker, a .hearer)
-  invFun p
-    | .speaker => p.1
-    | .hearer => p.2
-  left_inv a := by funext i; cases i <;> rfl
-  right_inv _ := rfl
-
-@[simp] theorem profileEquiv_update_speaker (a : ∀ i, Action F M i) (r : F) :
-    profileEquiv (Function.update a .speaker r) = (r, a .hearer) := rfl
-
-@[simp] theorem profileEquiv_update_hearer (a : ∀ i, Action F M i) (m : M) :
-    profileEquiv (Function.update a .hearer m) = (a .speaker, m) := rfl
-
-/-- Both players are paid the harmony of the pair, a more harmonic pair paying more. -/
-def payoff (f : F × M → α) (_ : Player) (a : ∀ i, Action F M i) : αᵒᵈ :=
-  toDual (f (profileEquiv a))
-
-section Strong
-
-variable [LinearOrder α] {f : F × M → α} {a : ∀ i, Action F M i}
-
-/-- Observation 1: a profile is strongly optimal if and only if it is a Nash equilibrium. -/
-theorem isEquilibrium_payoff_iff :
-    IsEquilibrium (payoff f) a ↔ profileEquiv a ∈ strongOptimalSet univ (ofHarmony f) := by
-  rw [mem_strongOptimalSet]
-  constructor
-  · intro h
-    refine ⟨trivial, fun ⟨r, m⟩ _ ⟨hc, hlt⟩ ↦ ?_, fun ⟨r, m⟩ _ ⟨hc, hlt⟩ ↦ ?_⟩
-    · obtain rfl : m = a .hearer := hc
-      exact hlt.not_ge (h .speaker r)
-    · obtain rfl : r = a .speaker := hc
-      exact hlt.not_ge (h .hearer m)
-  · rintro ⟨-, hs, hh⟩ i x
-    cases i
-    · exact not_lt.1 fun hlt ↦ hs (x, a .hearer) trivial ⟨rfl, hlt⟩
-    · exact not_lt.1 fun hlt ↦ hh (a .speaker, x) trivial ⟨rfl, hlt⟩
-
-/-- Observation 2: an interpretation game with well-founded harmonies has a Nash equilibrium. -/
-theorem exists_isEquilibrium [Nonempty F] [Nonempty M] (hf : (f '' univ).IsWF) :
-    ∃ a : ∀ i, Action F M i, IsEquilibrium (payoff f) a := by
-  obtain ⟨p, -, hp⟩ := hf.exists_forall_not_lt univ_nonempty
-  refine ⟨profileEquiv.symm p, isEquilibrium_payoff_iff.2 ?_⟩
-  rw [Equiv.apply_symm_apply]
-  exact mem_strongOptimalSet.2
-    ⟨trivial, fun q _ h ↦ hp q trivial h.2, fun q _ h ↦ hp q trivial h.2⟩
-
-end Strong
 
 /-! ### Preferences and their update -/
 

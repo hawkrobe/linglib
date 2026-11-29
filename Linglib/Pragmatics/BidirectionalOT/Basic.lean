@@ -15,6 +15,8 @@ no surviving pair blocks.
 The rest of the theory is in the files beside this one: the mutual recursion of the speaker's and
 the hearer's side in `Recursion`, the cumulative construction from a harmony in `Stages`, the
 division of pragmatic labour in `DivisionOfLabour`, and the two sets as `Finset`s in `Computable`.
+`Ranking` relates the two sides to the evaluation of optimality theory, and `Game` strong
+bidirection to equilibrium.
 
 ## Main definitions
 
@@ -51,8 +53,6 @@ division of pragmatic labour in `DivisionOfLabour`, and the two sets as `Finset`
   not keep the products of the super-optimal ones.
 * Merging two forms of one extension is not a pullback of the preferences of a harmony, and
   changes the super-optimal pairs, where the listener of `RSA.recurse` reads the two forms alike.
-* The speaker's and the hearer's side of the preferences of a ranking are the optimal candidates
-  of `OptimalityTheory.Ranking.Enumeration.optimal` on the pairs of one meaning and of one form.
 
 ## References
 

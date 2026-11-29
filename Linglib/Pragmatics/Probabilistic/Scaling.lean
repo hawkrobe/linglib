@@ -31,10 +31,8 @@ the two factors and nothing else.
 
 * Against the literal listener the speaker's utility is, up to sign, a cost of the utterance plus
   a cost of the state: the utterance's cost plus the log prior mass of its extension, and the
-  negative log prior of the state. The preferences of this harmony in
-  `BidirectionalOT.Preferences` are then those of the two costs, and its strongly optimal pairs
-  should be the pairs of an utterance the speaker finds most probable at the state and a state
-  the literal listener finds most probable at the utterance.
+  negative log prior of the state. The preferences of `RSA.harmony` are then those of the two
+  costs.
 * A scaling with finite nonzero factors ranks the states of an extension by one order, whatever
   the utterance.
 * A mixture of scalings over several lexica need not be a scaling, which is where lexical
