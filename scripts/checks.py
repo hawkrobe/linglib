@@ -504,12 +504,36 @@ def source_text(node):
     return statement(text) if node["kind"] == "theorem" else text
 
 
-def status_json(sources, status, info, data):
+def seed_modules(prefixes):
+    """The modules at or under each dotted prefix, as the files on disk have them."""
+    out = set()
+    for prefix in prefixes:
+        base = ROOT / prefix.replace(".", "/")
+        paths = list(base.rglob("*.lean")) if base.is_dir() else []
+        if base.with_suffix(".lean").exists():
+            paths.append(base.with_suffix(".lean"))
+        if not paths:
+            sys.exit(f"no module at or under {prefix}")
+        out |= {".".join(p.relative_to(ROOT).with_suffix("").parts) for p in paths}
+    # The files the articles of a topic draw on, which `gen_checks_pages.py` sets as its text.
+    for path in sorted((ROOT / "wiki").glob("*.toml")):
+        with open(path, "rb") as f:
+            topic = tomllib.load(f)
+            for article in topic.get("article", []):
+                out |= {ref.partition("#")[0] for ref in article.get("sections", [])}
+            out.add(topic["lead"])
+            for category in topic.get("category", []):
+                out |= set(category["files"])
+    return sorted(out)
+
+
+def status_json(sources, status, info, data, seeds=()):
     """Every item with its status and newest sign-off, as `gen_docs_pages.py --checks` reads it,
     and what `gen_checks_pages.py` shows of it besides: its claim, the items covering a definition
     its statement uses (`relies`), and each declaration of a closure as a reader sees it, with the
     declarations its statement mentions directly (`nodes`), and the modules those statements
-    reach as texts, their docstrings in the order of the source (`texts`). Each item,
+    reach as texts, their docstrings in the order of the source (`texts`), together with the
+    modules of `seeds`, which are texts whether or not a record reaches them. Each item,
     declaration, file and record comes with who wrote its lines, as git has it (`credit`)."""
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, check=True,
                             capture_output=True, text=True).stdout.strip()
@@ -537,7 +561,7 @@ def status_json(sources, status, info, data):
     # in turn, until the texts lead to nothing that is not one of them.
     every, texts, renames = dict(data["nodes"]), {}, load_renames()
     while True:
-        modules = sorted({n["module"] for n in every.values()})
+        modules = sorted({n["module"] for n in every.values()} | set(seeds))
         new = [m for m in modules if m not in texts]
         if not new:
             break
@@ -566,7 +590,8 @@ def cmd_status(args):
         if problems:
             sys.exit("invalid check files:\n" + "\n".join(problems))
         status, info, data = evaluate(sources)
-        print(json.dumps(status_json(sources, status, info, data), indent=2, ensure_ascii=False))
+        print(json.dumps(status_json(sources, status, info, data, seed_modules(args.texts)),
+                         indent=2, ensure_ascii=False))
         return 0
     for p in problems:
         print(f"invalid: {p}")
@@ -1214,6 +1239,8 @@ def main():
     p = sub.add_parser("status", help="the status of every item")
     p.add_argument("sources", nargs="*")
     p.add_argument("--json", action="store_true", help="as data, for the docs pages")
+    p.add_argument("--texts", nargs="*", default=[], metavar="MODULE",
+                   help="with --json: modules, or directories of them, to show as texts")
     p.add_argument("--ci", action="store_true",
                    help="annotate stale and broken items as warnings")
     p.set_defaults(func=cmd_status)

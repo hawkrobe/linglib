@@ -5,7 +5,7 @@ public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Filter.Ker
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Logic.Modal.Definability
-public import Linglib.Semantics.PolarityItem.Polarity
+public import Linglib.Semantics.Polarity.Basic
 public import Linglib.Discourse.Bias
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Data.Examples.Readers
@@ -40,9 +40,10 @@ speaker exactly when the speaker believed `l.implicature • p`
 `Must` of none of its answers, so some evidence answers a question over one of those answers
 exactly when it pronounces doubt (`LF.felicitous_suggestion_iff`).
 
-A polarity item in the clause under VERUM is licensed by the polarity of that clause alone, the
-classical licenser of `(l.inner • ·)`, which admits positive items when the clause is positive and
-negative items when it is negative (`LF.admits_iff`).
+A polarity item in the clause under VERUM is one that requires a positive clause, as *too* and
+*already* do, or a negative clause, as *either* and *yet* do. VERUM stands between the item and
+whatever is over it, so the item is acceptable when the clause under VERUM has the polarity it
+requires.
 
 ## Implementation notes
 
@@ -231,26 +232,6 @@ theorem implicature_of_outer_mul_inner (h : l.outer * l.inner = .negative) :
 
 end LF
 
-/-! ### Polarity items -/
-
-section Licensing
-
-variable (W : Type) (l : LF)
-
-/-- The licenser of a polarity item in the clause under VERUM is the polarity of that clause,
-VERUM standing between the item and whatever is over it. -/
-def LF.operator : Operator := .ofPolarity W l.inner
-
-variable {W}
-
-/-- The clause under VERUM admits a class of polarity items exactly when its polarity does:
-positive polarity items when it is positive and negative polarity items when it is negative. -/
-theorem LF.admits_iff [Nonempty W] {k : PolarityItem.Distribution} :
-    (l.operator W).Admits k ↔ l.inner.Admits k :=
-  Operator.admits_ofPolarity_iff
-
-end Licensing
-
 /-! ### The paper's examples -/
 
 open Examples (all emphasis scenario bias negation)
@@ -285,17 +266,16 @@ def _root_.RomeroHan2004.Examples.Lexeme.entry : Examples.Lexeme → PolarityIte
   | .already => English.PolarityItems.already
   | .yet => English.PolarityItems.yet
 
-/-- The class of a lexeme of the data: *too* and *already* are positive polarity items, and
-*either* and *yet* are negative polarity items. -/
-def _root_.RomeroHan2004.Examples.Lexeme.cls : Examples.Lexeme → PolarityItem.Distribution
-  | .too => .ppi .antimorphic
-  | .either => .npi .antiAdditive
-  | .already => .ppi .antiAdditive
-  | .yet => .weak
+/-- The polarity of the clause that a lexeme of the data requires: *too* and *already* a positive
+clause, and *either* and *yet* a negative one. -/
+def _root_.RomeroHan2004.Examples.Lexeme.requires : Examples.Lexeme → Polarity
+  | .too | .already => .positive
+  | .either | .yet => .negative
 
-/-- The polarity items of a row's question, by the classes of the lexemes its spans name. -/
-def items (e : Datum) : List PolarityItem.Distribution :=
-  (e.spans.filterMap Examples.lexeme?).map (·.cls)
+/-- The polarities that the polarity items of a row's question require, by the lexemes its spans
+name. -/
+def items (e : Datum) : List Polarity :=
+  (e.spans.filterMap Examples.lexeme?).map (·.requires)
 
 /-- The entries of the polarity items of a row's question. -/
 def entries (e : Datum) : List PolarityItem :=
@@ -332,35 +312,29 @@ private theorem LF.felicitous_iff_felicitousIn {W : Type} [Nonempty W] (p : Set 
   | contradiction s => exact l.felicitous_contradiction_iff p s
   | suggestion a => exact l.felicitous_suggestion_iff p a
 
-/-- A question over VERUM is acceptable exactly where one of its logical forms admits its polarity
-items in the clause under VERUM and, in a contradiction or a suggestion context, is felicitous. -/
+/-- A question over VERUM is acceptable exactly where one of its logical forms gives the clause
+under VERUM the polarity its polarity items require and, in a contradiction or a suggestion
+context, is felicitous. -/
 theorem acceptable_iff :
     ∀ e ∈ all, candidates e ≠ [] → ∀ (W : Type) [Nonempty W] (p : Set W),
-      e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, (l.operator W).Admits i) ∧
+      e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, l.inner = i) ∧
         ∀ σ ∈ (scenario e).toList, l.Felicitous p σ.toScenario := by
   have h : ∀ e ∈ all, candidates e ≠ [] →
-      (e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, l.inner.Admits i) ∧
+      (e.judgment = .acceptable ↔ ∃ l ∈ candidates e, (∀ i ∈ items e, l.inner = i) ∧
           ∀ σ ∈ (scenario e).toList, l.FelicitousIn σ.toScenario) := by decide
   intro e he hc W _ p
   rw [h e he hc]
   refine exists_congr fun l ↦ and_congr_right fun _ ↦
-    and_congr (forall₂_congr fun i _ ↦ (LF.admits_iff _).symm)
-      (forall₂_congr fun σ _ ↦ (LF.felicitous_iff_felicitousIn p _ _).symm)
+    and_congr_right fun _ ↦
+      forall₂_congr fun σ _ ↦ (LF.felicitous_iff_felicitousIn p _ _).symm
 
 example : (all.filter fun e ↦ candidates e ≠ []).length = 22 := by decide
 
 -- (6), (7), (105), (106): a polarity item settles the reading of preposed negation
-theorem admits_pi_iff_not_admits_ni :
-    ∀ e ∈ all, items e ≠ [] → ∀ (W : Type) [Nonempty W],
-      (∀ i ∈ items e, (LF.pi.operator W).Admits i) ↔
-        ¬∀ i ∈ items e, (LF.ni.operator W).Admits i := by
-  have h : ∀ e ∈ all, items e ≠ [] →
-      ((∀ i ∈ items e, LF.pi.inner.Admits i) ↔ ¬∀ i ∈ items e, LF.ni.inner.Admits i) := by
-    decide
-  intro e he hi W _
-  rw [forall₂_congr fun i _ ↦ LF.admits_iff (W := W) LF.pi,
-    forall₂_congr fun i _ ↦ LF.admits_iff (W := W) LF.ni]
-  exact h e he hi
+theorem pi_iff_not_ni :
+    ∀ e ∈ all, items e ≠ [] →
+      ((∀ i ∈ items e, LF.pi.inner = i) ↔ ¬∀ i ∈ items e, LF.ni.inner = i) := by
+  decide
 
 -- (1), (5), (14)–(18), (37), (110), (117): the implicature the paper reports is that of every
 -- logical form of the question, so preposed negation implicates the proposition on either reading

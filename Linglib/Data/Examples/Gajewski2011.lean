@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Inference
 public import Linglib.Data.Examples.Readers
 public import Mathlib.Tactic.DeriveFintype
 
@@ -292,6 +293,29 @@ def ex41d : Datum :=
 
 def all : List Datum := [ex14a, ex15a, ex14b, ex15b, ex16, ex17, ex18, ex1f, ex7f, ex39a, ex39b, ex39c, ex39d, ex40a, ex40b, ex40c, ex40d, ex41a, ex41b, ex41c, ex41d]
 
+/-- The expression over the item. -/
+inductive Licenser where
+  /-- no: *no* NP -/
+  | no
+  /-- atMostFive: *at most five* NP -/
+  | atMostFive
+  /-- few: *few* NP -/
+  | few
+  /-- some: *some* NP -/
+  | some
+  /-- only: focus *only* -/
+  | only
+  /-- conditional: the antecedent of a conditional -/
+  | conditional
+  /-- sorry: the adversative *sorry* -/
+  | sorry
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `licenser`. -/
+def licenser (e : Datum) : Option Licenser :=
+  e.parse? "licenser" [("no", .no), ("atMostFive", .atMostFive), ("few", .few), ("some", .some), ("only", .only),
+    ("conditional", .conditional), ("sorry", .sorry)]
+
 /-- Weak items are *any* and *ever*, strong ones *in weeks*, *either* and *until*. -/
 inductive Strength where
   /-- weak: weak -/
@@ -303,5 +327,185 @@ inductive Strength where
 /-- The value a row records under `strength`. -/
 def strength (e : Datum) : Option Strength :=
   e.parse? "strength" [("weak", .weak), ("strong", .strong)]
+
+/-- The examples of the paper. -/
+inductive Example where
+  | ex14a
+  | ex15a
+  | ex14b
+  | ex15b
+  | ex16
+  | ex17
+  | ex18
+  | ex1f
+  | ex7f
+  | ex39a
+  | ex39b
+  | ex39c
+  | ex39d
+  | ex40a
+  | ex40b
+  | ex40c
+  | ex40d
+  | ex41a
+  | ex41b
+  | ex41c
+  | ex41d
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex14a, .ex15a, .ex14b, .ex15b, .ex16, .ex17, .ex18, .ex1f, .ex7f, .ex39a, .ex39b, .ex39c,
+    .ex39d, .ex40a, .ex40b, .ex40c, .ex40d, .ex41a, .ex41b, .ex41c, .ex41d]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex14a => _root_.Gajewski2011.Examples.ex14a
+  | .ex15a => _root_.Gajewski2011.Examples.ex15a
+  | .ex14b => _root_.Gajewski2011.Examples.ex14b
+  | .ex15b => _root_.Gajewski2011.Examples.ex15b
+  | .ex16 => _root_.Gajewski2011.Examples.ex16
+  | .ex17 => _root_.Gajewski2011.Examples.ex17
+  | .ex18 => _root_.Gajewski2011.Examples.ex18
+  | .ex1f => _root_.Gajewski2011.Examples.ex1f
+  | .ex7f => _root_.Gajewski2011.Examples.ex7f
+  | .ex39a => _root_.Gajewski2011.Examples.ex39a
+  | .ex39b => _root_.Gajewski2011.Examples.ex39b
+  | .ex39c => _root_.Gajewski2011.Examples.ex39c
+  | .ex39d => _root_.Gajewski2011.Examples.ex39d
+  | .ex40a => _root_.Gajewski2011.Examples.ex40a
+  | .ex40b => _root_.Gajewski2011.Examples.ex40b
+  | .ex40c => _root_.Gajewski2011.Examples.ex40c
+  | .ex40d => _root_.Gajewski2011.Examples.ex40d
+  | .ex41a => _root_.Gajewski2011.Examples.ex41a
+  | .ex41b => _root_.Gajewski2011.Examples.ex41b
+  | .ex41c => _root_.Gajewski2011.Examples.ex41c
+  | .ex41d => _root_.Gajewski2011.Examples.ex41d
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Gajewski2011.Examples.all := rfl
+
+/-- The value the example records under `licenser`. -/
+def Example.licenser : Example → Option Licenser
+  | .ex14a => some .no
+  | .ex15a => some .no
+  | .ex14b => some .atMostFive
+  | .ex15b => some .atMostFive
+  | .ex16 => some .few
+  | .ex17 => some .few
+  | .ex18 => some .few
+  | .ex1f => some .some
+  | .ex7f => some .some
+  | .ex39a => some .only
+  | .ex39b => some .only
+  | .ex39c => some .only
+  | .ex39d => some .only
+  | .ex40a => some .conditional
+  | .ex40b => some .conditional
+  | .ex40c => some .conditional
+  | .ex40d => some .conditional
+  | .ex41a => some .sorry
+  | .ex41b => some .sorry
+  | .ex41c => some .sorry
+  | .ex41d => some .sorry
+
+theorem Example.licenser_datum :
+    ∀ x : Example, _root_.Gajewski2011.Examples.licenser x.datum = x.licenser := by
+  decide +kernel
+
+/-- The value the example records under `strength`. -/
+def Example.strength : Example → Option Strength
+  | .ex14a => some .weak
+  | .ex15a => some .strong
+  | .ex14b => some .weak
+  | .ex15b => some .strong
+  | .ex16 => some .strong
+  | .ex17 => some .strong
+  | .ex18 => some .strong
+  | .ex1f => some .weak
+  | .ex7f => some .strong
+  | .ex39a => some .weak
+  | .ex39b => some .strong
+  | .ex39c => some .strong
+  | .ex39d => some .strong
+  | .ex40a => some .weak
+  | .ex40b => some .strong
+  | .ex40c => some .strong
+  | .ex40d => some .strong
+  | .ex41a => some .weak
+  | .ex41b => some .strong
+  | .ex41c => some .strong
+  | .ex41d => some .strong
+
+theorem Example.strength_datum :
+    ∀ x : Example, _root_.Gajewski2011.Examples.strength x.datum = x.strength := by
+  decide +kernel
+
+def inf5 : InferenceJudgment :=
+  { id := "gajewski2011_inf5"
+    source := ⟨"gajewski-2011", "(5)"⟩
+    language := "stan1293"
+    premises := ["No student smokes."]
+    hypothesis := "No student smokes Camels."
+    label := .entailment }
+
+def inf6 : InferenceJudgment :=
+  { id := "gajewski2011_inf6"
+    source := ⟨"gajewski-2011", "(6)"⟩
+    language := "stan1293"
+    premises := ["Between 5 and 10 students smoke."]
+    hypothesis := "Between 5 and 10 students smoke Camels."
+    label := .nonEntailment }
+
+def inf12a : InferenceJudgment :=
+  { id := "gajewski2011_inf12a"
+    source := ⟨"gajewski-2011", "(12)"⟩
+    language := "stan1293"
+    premises := ["No student smokes or drinks"]
+    hypothesis := "No student smokes and no student drinks"
+    label := .entailment }
+
+def inf12b : InferenceJudgment :=
+  { id := "gajewski2011_inf12b"
+    source := ⟨"gajewski-2011", "(12)"⟩
+    language := "stan1293"
+    premises := ["No student smokes and no student drinks"]
+    hypothesis := "No student smokes or drinks"
+    label := .entailment }
+
+def inf13 : InferenceJudgment :=
+  { id := "gajewski2011_inf13"
+    source := ⟨"gajewski-2011", "(13)"⟩
+    language := "stan1293"
+    premises := ["Few students smoke and few students drink"]
+    hypothesis := "Few students smoke or drink"
+    label := .nonEntailment }
+
+/-- The inference judgments of the paper. -/
+def inferences : List InferenceJudgment := [inf5, inf6, inf12a, inf12b, inf13]
+
+/-- The inference judgments of the paper, by name. -/
+inductive Inference where
+  | inf5
+  | inf6
+  | inf12a
+  | inf12b
+  | inf13
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every inference judgment of the file, in its order. -/
+def Inference.all : List Inference :=
+  [.inf5, .inf6, .inf12a, .inf12b, .inf13]
+
+/-- The row of an inference judgment. -/
+def Inference.row : Inference → InferenceJudgment
+  | .inf5 => _root_.Gajewski2011.Examples.inf5
+  | .inf6 => _root_.Gajewski2011.Examples.inf6
+  | .inf12a => _root_.Gajewski2011.Examples.inf12a
+  | .inf12b => _root_.Gajewski2011.Examples.inf12b
+  | .inf13 => _root_.Gajewski2011.Examples.inf13
+
+theorem Inference.map_row_all :
+    Inference.all.map Inference.row = _root_.Gajewski2011.Examples.inferences := rfl
 
 end Gajewski2011.Examples

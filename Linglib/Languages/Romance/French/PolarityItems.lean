@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Romance.French.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # French polarity items

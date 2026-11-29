@@ -83,7 +83,7 @@ polarity item. *Pas* gives the subminimal parts of the events of a description
 
 * The manner adverbs that the new entry excludes, *carefully going to travel*, are not treated.
 * The contexts of the positive uses (`positiveUses`) are not yet mapped to the licensing contexts
-  of `Semantics/PolarityItem`, and the entries of *goutte*, *personne* and temporal *mie* are not
+  of `Semantics/Polarity`, and the entries of *goutte*, *personne* and temporal *mie* are not
   given.
 * The scalar implicature that confines *pas* to non-veridical contexts is stated only through its
   premise, `IsSubminimal.nonempty_iff`.

@@ -8,7 +8,7 @@ public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Order.LatticeIntervals
 public import Mathlib.Order.WithBot
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Semantics.Negation.Polarity
+public import Linglib.Semantics.Polarity.Basic
 
 /-!
 # Scale boundedness

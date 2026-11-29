@@ -129,6 +129,13 @@ private theorem map_sup_of_map_inf_of_map_compl (hg : ∀ x y, g (x ⊓ y) = g x
 variable {ι : Type*} {α β : ι → Type*} [∀ i, BooleanAlgebra (α i)] [∀ i, BooleanAlgebra (β i)]
   {s : Strength} {f g : ∀ i, α i → β i}
 
+/-- Maps that all have a strength, and not all any strength above it, have exactly the strengths
+up to it. -/
+theorem forall_hasStrength_iff_le {f : ∀ i, α i → β i} {s s₀ : Strength}
+    (h : ∀ i, HasStrength (f i) s₀) (hn : ∀ s, s₀ < s → ¬∀ i, HasStrength (f i) s) :
+    (∀ i, HasStrength (f i) s) ↔ s ≤ s₀ :=
+  ⟨fun hs ↦ not_lt.mp fun hlt ↦ hn s hlt hs, fun hs i ↦ (h i).of_le hs⟩
+
 /-- Maps that preserve meets, applied after complement, not all of them commuting with complement,
 have exactly the strengths up to anti-additive. -/
 theorem forall_hasStrength_iff_le_antiAdditive (hfg : ∀ i, f i = g i ∘ compl)

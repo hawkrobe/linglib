@@ -317,6 +317,24 @@
       "verified": "page-image"
     },
     {
+      "id": "kratzershimoyama2002_ex6",
+      "source": {"bibkey": "kratzer-shimoyama-2002", "paperLabel": "(6)"},
+      "language": "stan1295",
+      "primaryText": "Irgendjemand hat angerufen.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Irgendjemand", "irgend-one"], ["hat", "has"], ["angerufen", "called"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "A plain assertion, with no operator over the item; it conveys ignorance or indifference, and the follow-up question *Wer war es?* is marked inappropriate. The paper credits the example to Haspelmath (1997).",
+      "verified": "page-image"
+    },
+    {
       "id": "kratzershimoyama2002_ex12",
       "source": {"bibkey": "kratzer-shimoyama-2002", "paperLabel": "(12)"},
       "language": "stan1295",

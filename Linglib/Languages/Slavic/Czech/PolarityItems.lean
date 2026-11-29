@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Slavic.Czech.Determiners
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Czech polarity items

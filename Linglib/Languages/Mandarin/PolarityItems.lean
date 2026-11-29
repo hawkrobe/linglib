@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Mandarin.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Mandarin polarity-sensitive items

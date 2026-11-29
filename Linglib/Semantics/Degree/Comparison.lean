@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modification.Image
-public import Linglib.Semantics.Negation.Polarity
+public import Linglib.Semantics.Polarity.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.UpperLower.Closure
 

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.HindiUrdu.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Hindi-Urdu polarity items
