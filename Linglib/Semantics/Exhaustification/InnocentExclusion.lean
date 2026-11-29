@@ -27,8 +27,8 @@ they coincide when the first is consistent.
 
 ## Main results
 
-* `Exhaustification.maximal_sdiff_satisfied_iff`: the alternatives false at a prejacent world are
-  a maximal consistent exclusion iff the world is minimal.
+* `Exhaustification.maximal_sdiff_sep_iff`: the alternatives false at a prejacent
+  world are a maximal consistent exclusion iff the world is minimal.
 * `Exhaustification.mem_IE_iff_exhMW_subset_compl`: an alternative is innocently
   excludable iff it fails at every minimal world.
 * `Exhaustification.exhMW_subset_exhIE`: innocent exclusion keeps the minimal worlds.
@@ -132,63 +132,65 @@ theorem exhIE_subset_compl_exhIE_of_mem_IE {a : Set World}
 
 /-! ### Maximal consistent exclusions and minimal worlds -/
 
-theorem mem_sdiff_satisfied {u : World} {b : Set World} :
-    b ∈ ALT \ satisfied ALT u ↔ b ∈ ALT ∧ u ∉ b := by
+theorem mem_sdiff_sep {u : World} {b : Set World} :
+    b ∈ ALT \ {a ∈ ALT | u ∈ a} ↔ b ∈ ALT ∧ u ∉ b := by
   simp only [Set.mem_sdiff, Set.mem_ofPred_eq, not_and]
   exact and_congr_right fun hb ↦ ⟨fun h ↦ h hb, fun h _ ↦ h⟩
 
-theorem isConsistentExclusion_sdiff_satisfied {u : World} (hu : u ∈ φ) :
-    IsConsistentExclusion ALT φ (ALT \ satisfied ALT u) :=
-  ⟨Set.sdiff_subset, u, hu, fun ⟨_, hb, hub⟩ ↦ (mem_sdiff_satisfied.1 hb).2 hub⟩
+theorem isConsistentExclusion_sdiff_sep {u : World} (hu : u ∈ φ) :
+    IsConsistentExclusion ALT φ (ALT \ {a ∈ ALT | u ∈ a}) :=
+  ⟨Set.sdiff_subset, u, hu, fun ⟨_, hb, hub⟩ ↦ (mem_sdiff_sep.1 hb).2 hub⟩
 
-theorem IsConsistentExclusion.subset_sdiff_satisfied {X : Set (Set World)}
+theorem IsConsistentExclusion.subset_sdiff_sep {X : Set (Set World)}
     (hX : IsConsistentExclusion ALT φ X) {u : World} (hu : u ∉ ⋃₀ X) :
-    X ⊆ ALT \ satisfied ALT u :=
-  fun b hb ↦ mem_sdiff_satisfied.2 ⟨hX.1 hb, fun hub ↦ hu ⟨b, hb, hub⟩⟩
+    X ⊆ ALT \ {a ∈ ALT | u ∈ a} :=
+  fun b hb ↦ mem_sdiff_sep.2 ⟨hX.1 hb, fun hub ↦ hu ⟨b, hb, hub⟩⟩
 
-private theorem sdiff_satisfied_subset_iff {u v : World} :
-    ALT \ satisfied ALT u ⊆ ALT \ satisfied ALT v ↔
-      satisfied ALT v ⊆ satisfied ALT u := by
-  simp only [Set.subset_def, mem_sdiff_satisfied, Set.mem_ofPred_eq]
+private theorem sdiff_altLE_iff {u v : World} :
+    ALT \ {a ∈ ALT | u ∈ a} ⊆ ALT \ {a ∈ ALT | v ∈ a} ↔
+      (v ≤ₐ[ALT] u) := by
+  simp only [Set.subset_def, mem_sdiff_sep, Set.mem_ofPred_eq]
   exact ⟨fun h b ⟨hb, hvb⟩ ↦ ⟨hb, not_not.1 fun hub ↦ (h b ⟨hb, hub⟩).2 hvb⟩,
     fun h b ⟨hb, hub⟩ ↦ ⟨hb, fun hvb ↦ hub (h b ⟨hb, hvb⟩).2⟩⟩
 
 /-- The alternatives false at a prejacent world form a maximal consistent exclusion iff the world
 is minimal. -/
-theorem maximal_sdiff_satisfied_iff {u : World} (hu : u ∈ φ) :
-    Maximal (IsConsistentExclusion ALT φ) (ALT \ satisfied ALT u) ↔
+theorem maximal_sdiff_sep_iff {u : World} (hu : u ∈ φ) :
+    Maximal (IsConsistentExclusion ALT φ) (ALT \ {a ∈ ALT | u ∈ a}) ↔
       u ∈ exhᵐʷ ALT φ := by
-  refine ⟨fun hmax ↦ ⟨hu, fun v hv hvu ↦ sdiff_satisfied_subset_iff.1
-    (hmax.2 (isConsistentExclusion_sdiff_satisfied hv) (sdiff_satisfied_subset_iff.2 hvu))⟩,
-    fun hmin ↦ ⟨isConsistentExclusion_sdiff_satisfied hu, fun Y hY hXY ↦ ?_⟩⟩
+  refine ⟨fun hmax ↦ ⟨hu, fun v hv hvu ↦ sdiff_altLE_iff.1
+    (hmax.2 (isConsistentExclusion_sdiff_sep hv)
+      (sdiff_altLE_iff.2 hvu))⟩,
+    fun hmin ↦ ⟨isConsistentExclusion_sdiff_sep hu, fun Y hY hXY ↦ ?_⟩⟩
   obtain ⟨v, hv, hvY⟩ := hY.2
-  have hYv := hY.subset_sdiff_satisfied hvY
-  exact hYv.trans (sdiff_satisfied_subset_iff.2
-    (hmin.2 hv (sdiff_satisfied_subset_iff.1 (hXY.trans hYv))))
+  have hYv := hY.subset_sdiff_sep hvY
+  exact hYv.trans (sdiff_altLE_iff.2
+    (hmin.2 hv (sdiff_altLE_iff.1 (hXY.trans hYv))))
 
 /-- Every maximal consistent exclusion is the set of alternatives false at a minimal world. -/
-theorem Maximal.exists_eq_sdiff_satisfied {X : Set (Set World)}
+theorem Maximal.exists_eq_sdiff_sep {X : Set (Set World)}
     (hX : Maximal (IsConsistentExclusion ALT φ) X) :
-    ∃ u, u ∈ exhᵐʷ ALT φ ∧ X = ALT \ satisfied ALT u := by
+    ∃ u, u ∈ exhᵐʷ ALT φ ∧ X = ALT \ {a ∈ ALT | u ∈ a} := by
   obtain ⟨u, hu, huX⟩ := hX.1.2
-  have hXu := hX.1.subset_sdiff_satisfied huX
-  have heq := hXu.antisymm (hX.2 (isConsistentExclusion_sdiff_satisfied hu) hXu)
-  exact ⟨u, (maximal_sdiff_satisfied_iff hu).1 (heq ▸ hX), heq⟩
+  have hXu := hX.1.subset_sdiff_sep huX
+  have heq := hXu.antisymm (hX.2 (isConsistentExclusion_sdiff_sep hu) hXu)
+  exact ⟨u, (maximal_sdiff_sep_iff hu).1 (heq ▸ hX), heq⟩
 
 variable (ALT φ)
 
 /-- An alternative is innocently excludable iff it fails at every minimal world. -/
 theorem mem_IE_iff_exhMW_subset_compl (a : Set World) (ha : a ∈ ALT) :
     a ∈ IE ALT φ ↔ exhᵐʷ ALT φ ⊆ aᶜ := by
-  refine ⟨fun h u hu ↦ (mem_sdiff_satisfied.1 (h.2 _ ((maximal_sdiff_satisfied_iff hu.1).2 hu))).2,
+  refine ⟨fun h u hu ↦
+      (mem_sdiff_sep.1 (h.2 _ ((maximal_sdiff_sep_iff hu.1).2 hu))).2,
     fun h ↦ ⟨ha, fun X hX ↦ ?_⟩⟩
-  obtain ⟨u, hu, rfl⟩ := Maximal.exists_eq_sdiff_satisfied hX
-  exact mem_sdiff_satisfied.2 ⟨ha, h hu⟩
+  obtain ⟨u, hu, rfl⟩ := Maximal.exists_eq_sdiff_sep hX
+  exact mem_sdiff_sep.2 ⟨ha, h hu⟩
 
 theorem exists_maximal_isConsistentExclusion (hfin : ALT.Finite) (hsat : φ.Nonempty) :
     ∃ X, Maximal (IsConsistentExclusion ALT φ) X :=
   let ⟨_, hu⟩ := exhMW_nonempty hfin hsat
-  ⟨_, (maximal_sdiff_satisfied_iff hu.1).2 hu⟩
+  ⟨_, (maximal_sdiff_sep_iff hu.1).2 hu⟩
 
 theorem notMem_IE_of_phi_subset {ALT : Set (Set World)} {φ : Set World}
     (hfin : ALT.Finite) (hsat : φ.Nonempty) {a : Set World} (h : φ ⊆ a) :
@@ -309,7 +311,8 @@ theorem notMem_IE_of_subset_union (hfin : ALT.Finite) {p q : Set World}
   obtain ⟨w, hw, hwq⟩ := hne
   obtain ⟨u, hu, huw⟩ := exists_mem_exhMW_le hfin hw
   rw [mem_IE_iff_exhMW_subset_compl ALT φ p hp]
-  exact fun h ↦ h hu ((hcov hu.1).resolve_right fun huq ↦ hwq (huw q hq huq))
+  exact fun h ↦ h hu ((hcov hu.1).resolve_right fun huq ↦
+    hwq (altLE_iff.1 huw q hq huq))
 
 variable {φ} in
 /-- Alternatives whose union covers the prejacent leave innocent exclusion vacuous, whether or not
@@ -335,7 +338,7 @@ theorem exhIE_notMem_lowerClosure (hfin : ALT.Finite) :
   rintro ⟨q, ⟨hq, hqφ⟩, hsq⟩
   obtain ⟨w, hwφ, hwq⟩ := not_subset.1 hqφ.2
   obtain ⟨u, hu, huw⟩ := exists_mem_exhMW_le hfin hwφ
-  exact hwq (huw q hq (hsq (exhMW_subset_exhIE ALT φ hu)))
+  exact hwq (altLE_iff.1 huw q hq (hsq (exhMW_subset_exhIE ALT φ hu)))
 
 theorem exhIE_eq_setOf_exhMW_subset_compl :
     exhᴵᴱ ALT φ = {u | u ∈ φ ∧ ∀ a ∈ ALT, exhᵐʷ ALT φ ⊆ aᶜ → u ∉ a} :=
@@ -374,8 +377,8 @@ world. -/
 theorem exhIE_insert_of_subset {a : Set World} (ha : φ ⊆ a) (hne : (exhᵐʷ ALT φ).Nonempty) :
     exhᴵᴱ (insert a ALT) φ = exhᴵᴱ ALT φ := by
   have hsat {u v : World} (hv : v ∈ φ) :
-      satisfied (insert a ALT) u ⊆ satisfied (insert a ALT) v ↔
-        satisfied ALT u ⊆ satisfied ALT v :=
+      (u ≤ₐ[insert a ALT] v) ↔
+        (u ≤ₐ[ALT] v) :=
     ⟨fun h c ⟨hc, huc⟩ ↦ ⟨hc, (h ⟨Or.inr hc, huc⟩).2⟩, fun h c ⟨hc, huc⟩ ↦
       ⟨hc, hc.elim (fun hca ↦ hca ▸ ha hv) fun hc ↦ (h ⟨hc, huc⟩).2⟩⟩
   have hMW : exhᵐʷ (insert a ALT) φ = exhᵐʷ ALT φ := by
@@ -420,14 +423,14 @@ variable {ALT φ} {w : World}
 /-- Exhaustification is consistent iff the sets of alternatives the prejacent worlds verify have a
 least element. -/
 theorem exh_nonempty_iff :
-    (exh ALT φ).Nonempty ↔ ∃ P, IsLeast (satisfied ALT '' φ) P := by
+    (exh ALT φ).Nonempty ↔ ∃ P, IsLeast ((fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P := by
   refine ⟨fun ⟨w, hw⟩ ↦ ⟨_, (mem_exh_iff_isLeast_image.1 hw).2⟩, ?_⟩
   rintro ⟨P, ⟨w, hw, rfl⟩, hP⟩
   exact ⟨w, mem_exh_iff_isLeast_image.2 ⟨hw, ⟨w, hw, rfl⟩, hP⟩⟩
 
 theorem mem_IE_iff_forall_minimal {a : Set World} (ha : a ∈ ALT) :
     a ∈ IE ALT φ ↔
-      ∀ P, Minimal (· ∈ (satisfied ALT) '' φ) P → a ∉ P := by
+      ∀ P, Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P → a ∉ P := by
   rw [mem_IE_iff_exhMW_subset_compl _ _ _ ha]
   refine ⟨?_, fun h u hu hua ↦ h _ (mem_exhMW_iff_minimal.1 hu).2 ⟨ha, hua⟩⟩
   rintro h _ ⟨⟨u, hu, rfl⟩, hmin⟩ ⟨-, hua⟩
@@ -436,8 +439,8 @@ theorem mem_IE_iff_forall_minimal {a : Set World} (ha : a ∈ ALT) :
 /-- Innocent exclusion keeps the prejacent worlds verifying only alternatives that some minimal
 verified set contains. -/
 theorem mem_exhIE_iff_subset_sUnion :
-    w ∈ exhᴵᴱ ALT φ ↔ w ∈ φ ∧ satisfied ALT w ⊆
-      ⋃₀ {P | Minimal (· ∈ (satisfied ALT) '' φ) P} := by
+    w ∈ exhᴵᴱ ALT φ ↔ w ∈ φ ∧ {a ∈ ALT | w ∈ a} ⊆
+      ⋃₀ {P | Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P} := by
   rw [mem_exhIE_iff]
   refine and_congr_right fun _ ↦ ⟨fun h a ⟨ha, hwa⟩ ↦ ?_, fun h a ha hwa ↦ ?_⟩
   · by_contra hn

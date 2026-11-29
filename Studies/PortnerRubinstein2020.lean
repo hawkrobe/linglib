@@ -268,9 +268,9 @@ theorem want_alice_and_want_sue (w : World) :
       φ (· ∈ marriesAlice) w ∧ φ (· ∈ marriesSue) w :=
   ⟨fun p w ↦ doxPlus.goodPossibility bul w {v | p v}, rfl,
     ⟨(true, false), by simp [doxPlus, marriesAlice, marriesSue],
-      fun _ _ hv ↦ hv marriesAlice (by simp [bul]) rfl⟩,
+      fun _ _ hv ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hv marriesAlice (by simp [bul]) rfl⟩,
     ⟨(false, true), by simp [doxPlus, marriesAlice, marriesSue],
-      fun _ _ hv ↦ hv marriesSue (by simp [bul]) rfl⟩⟩
+      fun _ _ hv ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hv marriesSue (by simp [bul]) rfl⟩⟩
 
 -- (14), (16): on von Fintel's best-worlds *want* it is false that the speaker wants to marry
 -- Alice, since marrying Sue is a best outcome
@@ -289,9 +289,9 @@ theorem hope_alice_and_hope_sue (w : World) :
       dox.goodPossibility bul w marriesAlice ∧ dox.goodPossibility bul w marriesSue :=
   ⟨⟨(true, true), by simp [bul, marriesAlice, marriesSue]⟩,
     ⟨(true, false), by simp [dox, marriesAlice, marriesSue],
-      fun _ _ hv ↦ hv marriesAlice (by simp [bul]) rfl⟩,
+      fun _ _ hv ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hv marriesAlice (by simp [bul]) rfl⟩,
     ⟨(false, true), by simp [dox, marriesAlice, marriesSue],
-      fun _ _ hv ↦ hv marriesSue (by simp [bul]) rfl⟩⟩
+      fun _ _ hv ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hv marriesSue (by simp [bul]) rfl⟩⟩
 
 /-! ### The best sets of Appendix B -/
 

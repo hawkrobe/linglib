@@ -269,8 +269,8 @@ theorem strongAnswer_supClosure_range_eq {T : Finset ι} {w : W} (hw : atoms w =
   rw [strongAnswer_eq_cell, ofProps_supClosure_range, Setoid.mem_cell, Setoid.ker_def, hw,
     mem_atomCell]
 
-theorem satisfied_infClosure_range_subset_iff {u v : W} :
-    satisfied (infClosure (range a)) u ⊆ satisfied (infClosure (range a)) v ↔
+theorem sep_infClosure_range_subset_iff {u v : W} :
+    (u ≤ₐ[infClosure (range a)] v) ↔
       atoms u ⊆ atoms v := by
   constructor
   · intro h i hi
@@ -281,8 +281,8 @@ theorem satisfied_infClosure_range_subset_iff {u v : W} :
     obtain ⟨S, -, rfl⟩ := mem_infClosure_range.1 hq
     exact mem_biInter_iff_subset.2 ((mem_biInter_iff_subset.1 hu).trans h)
 
-theorem satisfied_supClosure_range_subset_iff {u v : W} :
-    satisfied (supClosure (range a)) u ⊆ satisfied (supClosure (range a)) v ↔
+theorem sep_supClosure_range_subset_iff {u v : W} :
+    (u ≤ₐ[supClosure (range a)] v) ↔
       atoms u ⊆ atoms v := by
   constructor
   · intro h i hi
@@ -354,23 +354,23 @@ theorem mem_exhMW_supClosure_range_iff {T : Finset ι} {u : W} :
   · rintro ⟨hu, hmin⟩
     obtain ⟨i, hi, hui⟩ := mem_iUnion₂.1 hu
     obtain ⟨v, hv⟩ := hrich ({i} : Finset ι)
-    have hvu := (satisfied_supClosure_range_subset_iff (u := v) (v := u)).2 (by
+    have hvu := (sep_supClosure_range_subset_iff (u := v) (v := u)).2 (by
       rw [hv, Finset.coe_singleton]
       exact singleton_subset_iff.2 (mem_satisfied_iff.2 hui))
     have huv := hmin (mem_biUnion hi (hsing hv)) hvu
     refine ⟨i, hi, subset_antisymm ?_ ?_⟩
     · rw [← hv]
-      exact satisfied_supClosure_range_subset_iff.1 huv
+      exact sep_supClosure_range_subset_iff.1 huv
     · rw [Finset.coe_singleton]
       exact singleton_subset_iff.2 (mem_satisfied_iff.2 hui)
   · rintro ⟨i, hi, hu⟩
     refine ⟨mem_biUnion hi (hsing hu), fun v hv hvu ↦ ?_⟩
     obtain ⟨j, -, hvj⟩ := mem_iUnion₂.1 hv
     have hj : j ∈ atoms v := mem_satisfied_iff.2 hvj
-    have hji : j ∈ atoms u := satisfied_supClosure_range_subset_iff.1 hvu hj
+    have hji : j ∈ atoms u := sep_supClosure_range_subset_iff.1 hvu hj
     rw [hu, Finset.coe_singleton, mem_singleton_iff] at hji
     subst hji
-    refine satisfied_supClosure_range_subset_iff.2 ?_
+    refine sep_supClosure_range_subset_iff.2 ?_
     rw [hu, Finset.coe_singleton]
     exact singleton_subset_iff.2 hj
 

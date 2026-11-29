@@ -19,7 +19,7 @@ worlds](##Implicature.isOptimalAssertion_exhMW), `Exhaustification.exhMW`. When 
 include the assertion and are closed under intersection and nonempty unions that state is the most
 informed one: every consistent state in which the assertion is optimal [contains a world making
 the same alternatives true as each minimal
-world](##Implicature.IsOptimalAssertion.exists_satisfied_eq).
+world](##Implicature.IsOptimalAssertion.exists_sep_eq).
 
 ## References
 
@@ -55,7 +55,7 @@ open Exhaustification
 /-- Where every world of the assertion lies above a minimal one, as over finitely many
 alternatives, the assertion is optimal in the state of its minimal worlds. -/
 theorem isOptimalAssertion_exhMW (h : ∀ w ∈ φ, ∃ u ∈ exhᵐʷ alts φ,
-    {a ∈ alts | u ∈ a} ⊆ {a ∈ alts | w ∈ a}) :
+    (u ≤ₐ[alts] w)) :
     IsOptimalAssertion alts φ (exhᵐʷ alts φ) :=
   ⟨exhMW_subset, fun _ hψ hsub hψφ ↦ hψφ.2 fun w hw ↦
     let ⟨_, hu, huw⟩ := h w hw
@@ -68,12 +68,12 @@ include hinf hsup hφ hne hs
 /-- When the alternatives include the assertion and are closed under intersection and nonempty
 unions, a consistent state in which the assertion is optimal contains, for each minimal world of
 the assertion, a world making the same alternatives true. -/
-theorem IsOptimalAssertion.exists_satisfied_eq {u : W} (hu : u ∈ exhᵐʷ alts φ) :
+theorem IsOptimalAssertion.exists_sep_eq {u : W} (hu : u ∈ exhᵐʷ alts φ) :
     ∃ w ∈ s, {a ∈ alts | w ∈ a} = {a ∈ alts | u ∈ a} := by
   by_contra hcon
   have hA : ∀ w ∈ s, ∃ a ∈ alts, w ∈ a ∧ u ∉ a := fun w hw ↦ by
     by_contra h
-    have hle : {a ∈ alts | w ∈ a} ⊆ {a ∈ alts | u ∈ a} :=
+    have hle : (w ≤ₐ[alts] u) :=
       fun a ha ↦ ⟨ha.1, by_contra fun hua ↦ h ⟨a, ha.1, ha.2, hua⟩⟩
     exact hcon ⟨w, hw, hle.antisymm (hu.2 (hs.admissible hw) hle)⟩
   obtain ⟨w₀, hw₀⟩ := hne
@@ -90,13 +90,13 @@ theorem IsOptimalAssertion.exists_satisfied_eq {u : W} (hu : u ∈ exhᵐʷ alts
 assertion is optimal: they entail every alternative that a consistent such state entails. -/
 theorem IsOptimalAssertion.exhMW_subset (hψ : ψ ∈ alts) (hsψ : s ⊆ ψ) :
     exhᵐʷ alts φ ⊆ ψ := fun _ hu ↦
-  let ⟨_, hw, h⟩ := hs.exists_satisfied_eq hinf hsup hφ hne hu
+  let ⟨_, hw, h⟩ := hs.exists_sep_eq hinf hsup hφ hne hu
   (h.subset ⟨hψ, hsψ hw⟩).2
 
 /-- And they exclude every alternative that such a state excludes. -/
 theorem IsOptimalAssertion.exhMW_subset_compl (hψ : ψ ∈ alts) (hsψ : s ⊆ ψᶜ) :
     exhᵐʷ alts φ ⊆ ψᶜ := fun _ hu huψ ↦
-  let ⟨_, hw, h⟩ := hs.exists_satisfied_eq hinf hsup hφ hne hu
+  let ⟨_, hw, h⟩ := hs.exists_sep_eq hinf hsup hφ hne hu
   hsψ hw (h.superset ⟨hψ, huψ⟩).2
 
 end MinimalWorlds

@@ -169,8 +169,10 @@ end Kratzer
 
 theorem kratzer_refutes_V11 : ¬PositiveFormTransfer (likelihood (∅ : Set (Set (Fin 2)))) := by
   intro h
-  exact (h Set.univ {0} (fun _ _ ↦ ⟨0, rfl, (fun _ h ↦ h.elim)⟩) probably_top).2
-    fun _ _ ↦ ⟨1, by simp, (fun _ h ↦ h.elim)⟩
+  have hbot (a b : Fin 2) : a ≤[(∅ : Set (Set (Fin 2)))] b :=
+    (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ h ↦ h.elim
+  exact (h Set.univ {0} (fun _ _ ↦ ⟨0, rfl, hbot _ _⟩) probably_top).2
+    fun _ _ ↦ ⟨1, by simp, hbot _ _⟩
 
 theorem kratzer_refutes_E1 :
     ¬Conjunctivitis (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4)))) := by

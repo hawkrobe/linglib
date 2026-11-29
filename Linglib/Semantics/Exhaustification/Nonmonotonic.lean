@@ -26,8 +26,9 @@ the property, and the second when more do.
 
 * `Exhaustification.exhMW_eq_minimals`: the minimal worlds are the best worlds of the prejacent
   under the premise set of the negated alternatives.
-* `Exhaustification.atBotOn_satisfied_iff`: what holds toward the bottom of the prejacent is what
-  holds at its minimal worlds exactly when every world of the prejacent lies above a minimal one.
+* `Exhaustification.atBotOn_sep_iff`: what holds toward the bottom of the prejacent
+  is what holds at its minimal worlds exactly when every world of the prejacent lies above a
+  minimal one.
 * `Exhaustification.isPreferential_exhMW_iff`: minimal-world exhaustification is a preferential
   consequence relation exactly when the order of the alternatives is well-founded.
 * `Exhaustification.isPreferential_exhMW`: over finitely many alternatives it is.
@@ -59,8 +60,8 @@ variable (ALT φ) in
 /-- Minimal worlds are Kratzer's best worlds of the prejacent, with the negated alternatives as
 the premises. -/
 theorem exhMW_eq_minimals : exhᵐʷ ALT φ = (≤[compl '' ALT]).minimals φ := by
-  have key (u v : W) : (≤[compl '' ALT]).le u v ↔ satisfied ALT u ⊆ satisfied ALT v :=
-    (Preorder.ofLowerSets_image_compl_le_iff ALT u v).trans satisfied_subset_satisfied.symm
+  have key (u v : W) : (≤[compl '' ALT]).le u v ↔ (u ≤ₐ[ALT] v) :=
+    (Preorder.ofLowerSets_image_compl_le_iff ALT u v).trans Iff.rfl
   ext u
   simp only [mem_exhMW, MinimalFor, Preorder.mem_minimals_iff, key]
 
@@ -69,17 +70,16 @@ theorem exhMW_eq_minimals : exhᵐʷ ALT φ = (≤[compl '' ALT]).minimals φ :=
 /-- What holds toward the bottom of the prejacent, ranked by the alternatives true at a world, is
 what holds at its minimal worlds exactly when every world of the prejacent lies above a minimal
 one. -/
-theorem atBotOn_satisfied_iff :
-    Filter.atBotOn (satisfied ALT) φ = Filter.principal (exhᵐʷ ALT φ) ↔
+theorem atBotOn_sep_iff :
+    Filter.atBotOn (fun w ↦ {a ∈ ALT | w ∈ a}) φ = Filter.principal (exhᵐʷ ALT φ) ↔
       ∀ u ∈ φ, ∃ v ∈ exhᵐʷ ALT φ, v ≤ₐ[ALT] u :=
-  Filter.atBotOn_eq_principal_iff.trans <| forall₂_congr fun _ _ ↦ exists_congr fun _ ↦
-    and_congr_right fun _ ↦ satisfied_subset_satisfied
+  Filter.atBotOn_eq_principal_iff
 
 /-- Over finitely many alternatives, what holds toward the bottom of the prejacent is what holds
 at its minimal worlds. -/
-theorem atBotOn_satisfied (hfin : ALT.Finite) (φ : Set W) :
-    Filter.atBotOn (satisfied ALT) φ = Filter.principal (exhᵐʷ ALT φ) :=
-  atBotOn_satisfied_iff.2 fun _ hu ↦ exists_mem_exhMW_le hfin hu
+theorem atBotOn_sep (hfin : ALT.Finite) (φ : Set W) :
+    Filter.atBotOn (fun w ↦ {a ∈ ALT | w ∈ a}) φ = Filter.principal (exhᵐʷ ALT φ) :=
+  atBotOn_sep_iff.2 fun _ hu ↦ exists_mem_exhMW_le hfin hu
 
 variable (ALT) in
 /-- Minimal-world exhaustification, read as the relation between a prejacent and what its
@@ -96,8 +96,8 @@ theorem isPreferential_exhMW_iff :
 a prejacent and what its exhaustification entails, is a preferential consequence relation. -/
 theorem isPreferential_exhMW (hfin : ALT.Finite) :
     Nonmonotonic.IsPreferential fun φ ψ ↦ exhᵐʷ ALT φ ⊆ ψ := by
-  have h := Nonmonotonic.isPreferential_atBotOn (satisfied ALT)
-  simp only [atBotOn_satisfied hfin, Filter.mem_principal] at h
+  have h := Nonmonotonic.isPreferential_atBotOn (fun w ↦ {a ∈ ALT | w ∈ a})
+  simp only [atBotOn_sep hfin, Filter.mem_principal] at h
   exact h
 
 /-! ### The orderings of a property

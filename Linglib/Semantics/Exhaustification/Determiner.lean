@@ -17,7 +17,15 @@ scale-mate that holds is one the determiner entails.
 
 ## Main definitions
 
-* `Quantifier.Det.exhaustified`
+* `Quantifier.Det.exhaustified`: a determiner with its scale-mates denied where it does not entail
+  them.
+
+## Main results
+
+* `Quantifier.Det.exhaustified_iff`: the exhaustified determiner holds where the determiner holds
+  and entails every scale-mate that holds.
+* `Quantifier.Det.exhaustified_eq_of_forall_le`: a determiner that entails each scale-mate
+  wherever one holds is unchanged.
 
 ## References
 

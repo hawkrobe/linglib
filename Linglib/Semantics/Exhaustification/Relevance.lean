@@ -14,17 +14,29 @@ with relevance closed under the Boolean operations. A sentence is exhaustively r
 restriction when its *only*-meaning lies in the Boolean closure of the restriction, and a
 restriction is allowable when it keeps the assertion and prunes nothing exhaustively relevant. A
 set in the Boolean closure of a family does not separate worlds that every member of the family
-treats alike (`mem_iff_of_mem_closure`), so an alternative whose *only*-meaning separates two such
-worlds is not exhaustively relevant (`not_exhaustivelyRelevant_of_separates`). For a finite
-family the Boolean closure is exactly the propositions that the question raised by the family
-determines (`mem_closure_iff_determines`), so exhaustive relevance is the *only*-meaning being
-about that question (`exhaustivelyRelevant_iff_determines`). Relevance relative
-to a context set is the same notion over the subtype of the context, each proposition restricted
-to it by preimage.
+treats alike, so an alternative whose *only*-meaning separates two such worlds is not
+exhaustively relevant. For a finite family the Boolean closure is exactly the propositions that
+the question raised by the family determines, so exhaustive relevance is the *only*-meaning being
+about that question. Relevance relative to a context set is the same notion over the subtype of
+the context, each proposition restricted to it by preimage.
 
 ## Main definitions
 
-* `Exhaustification.ExhaustivelyRelevant`, `Exhaustification.IsAllowableRestriction`
+* `Exhaustification.ExhaustivelyRelevant`: the *only*-meaning of a sentence lies in the Boolean
+  closure of the restriction.
+* `Exhaustification.IsAllowableRestriction`: a restriction that keeps the assertion and prunes
+  nothing exhaustively relevant.
+
+## Main results
+
+* `Exhaustification.mem_closure_iff_determines`: for a finite family, the Boolean closure is the
+  propositions that the question raised by the family determines.
+* `Exhaustification.exhaustivelyRelevant_iff_determines`: exhaustive relevance is the
+  *only*-meaning being determined by that question.
+* `Exhaustification.not_exhaustivelyRelevant_of_separates`: an alternative whose *only*-meaning
+  separates two worlds the family treats alike is not exhaustively relevant.
+* `Exhaustification.exhIE_mem_closure`: over a finite set of alternatives, the *only*-meaning of
+  an alternative lies in their Boolean closure.
 
 ## References
 

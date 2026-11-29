@@ -11,10 +11,10 @@ public import Studies.McKayVanInwagen1977
 For a sentence with prejacent `S : Set W` and alternatives `ALT : Set (Set W)`, a subset `σ` of
 `ALT` is stable when some world of `S` verifies every member of `σ` and falsifies every other
 alternative, that is, when `(S ∩ ⋂₀ σ) \ ⋃₀ (ALT \ σ)` is nonempty. The stable sets are the sets
-`(satisfied ALT) w` of alternatives true at a world `w ∈ S`
-(`stable_iff_exists_eq_satisfied`), so the minimal stable sets are those of the minimal worlds
-`Exhaustification.exhMW ALT S` (`minimalStable_iff_exists_mem_exhMW`), and their complements in
-`ALT` are the maximal consistent exclusions of innocent exclusion
+`{a ∈ ALT | w ∈ a}` of alternatives true at a world `w ∈ S`
+(`stable_iff_exists_eq_sep`), so the minimal stable sets are those of the minimal
+worlds `Exhaustification.exhMW ALT S` (`minimalStable_iff_exists_mem_exhMW`), and their
+complements in `ALT` are the maximal consistent exclusions of innocent exclusion
 (`minimalStable_iff_maximal_isConsistentExclusion`).
 
 A truthmaker of `S` is the intersection `⋂₀ σ` of a minimal stable set that is included in `S`,
@@ -95,8 +95,8 @@ def truthmakers : Set (Set W) := {p | (∃ σ, MinimalStable ALT S σ ∧ ⋂₀
 
 variable {ALT S} {σ : Set (Set W)} {M : Set W} {p A B : Set W} {u v : W}
 
-theorem stable_iff_exists_eq_satisfied :
-    Stable ALT S σ ↔ ∃ w ∈ S, σ = satisfied ALT w := by
+theorem stable_iff_exists_eq_sep :
+    Stable ALT S σ ↔ ∃ w ∈ S, σ = {a ∈ ALT | w ∈ a} := by
   refine ⟨fun ⟨hσ, w, ⟨hwS, hw⟩, hnw⟩ ↦ ⟨w, hwS, Subset.antisymm (fun A hA ↦ ⟨hσ hA, hw A hA⟩)
     fun A hA ↦ not_not.mp fun h ↦ hnw ⟨A, ⟨hA.left, h⟩, hA.right⟩⟩, ?_⟩
   rintro ⟨w, hw, rfl⟩
@@ -107,24 +107,24 @@ theorem Stable.nonempty_sInter (h : Stable ALT S σ) : (⋂₀ σ).Nonempty :=
 
 theorem Stable.mem_of_subset (h : Stable ALT S σ) (hA : A ∈ σ) (hB : B ∈ ALT) (hAB : A ⊆ B) :
     B ∈ σ := by
-  obtain ⟨w, -, rfl⟩ := stable_iff_exists_eq_satisfied.mp h
+  obtain ⟨w, -, rfl⟩ := stable_iff_exists_eq_sep.mp h
   exact ⟨hB, hAB hA.right⟩
 
-theorem minimalStable_satisfied_iff (hu : u ∈ S) :
-    MinimalStable ALT S (satisfied ALT u) ↔ u ∈ exhᵐʷ ALT S := by
+theorem minimalStable_sep_iff (hu : u ∈ S) :
+    MinimalStable ALT S {a ∈ ALT | u ∈ a} ↔ u ∈ exhᵐʷ ALT S := by
   refine ⟨fun h ↦ ⟨hu, fun v hv hvu ↦
-      h.le_of_le (stable_iff_exists_eq_satisfied.mpr ⟨v, hv, rfl⟩) hvu⟩,
-    fun h ↦ ⟨stable_iff_exists_eq_satisfied.mpr ⟨u, hu, rfl⟩, fun τ hτ hτu ↦ ?_⟩⟩
-  obtain ⟨v, hv, rfl⟩ := stable_iff_exists_eq_satisfied.mp hτ
+      h.le_of_le (stable_iff_exists_eq_sep.mpr ⟨v, hv, rfl⟩) hvu⟩,
+    fun h ↦ ⟨stable_iff_exists_eq_sep.mpr ⟨u, hu, rfl⟩, fun τ hτ hτu ↦ ?_⟩⟩
+  obtain ⟨v, hv, rfl⟩ := stable_iff_exists_eq_sep.mp hτ
   exact (mem_exhMW.mp h).le_of_le hv hτu
 
 theorem minimalStable_iff_exists_mem_exhMW :
-    MinimalStable ALT S σ ↔ ∃ u ∈ exhᵐʷ ALT S, σ = satisfied ALT u := by
+    MinimalStable ALT S σ ↔ ∃ u ∈ exhᵐʷ ALT S, σ = {a ∈ ALT | u ∈ a} := by
   refine ⟨fun h ↦ ?_, ?_⟩
-  · obtain ⟨u, hu, rfl⟩ := stable_iff_exists_eq_satisfied.mp h.prop
-    exact ⟨u, (minimalStable_satisfied_iff hu).mp h, rfl⟩
+  · obtain ⟨u, hu, rfl⟩ := stable_iff_exists_eq_sep.mp h.prop
+    exact ⟨u, (minimalStable_sep_iff hu).mp h, rfl⟩
   · rintro ⟨u, hu, rfl⟩
-    exact (minimalStable_satisfied_iff (exhMW_subset hu)).mpr hu
+    exact (minimalStable_sep_iff (exhMW_subset hu)).mpr hu
 
 /-- The minimal stable sets of alternatives are the complements of the maximal consistent
 exclusions of [fox-2007]. -/
@@ -132,22 +132,22 @@ theorem minimalStable_iff_maximal_isConsistentExclusion :
     MinimalStable ALT S σ ↔ σ ⊆ ALT ∧ Maximal (IsConsistentExclusion ALT S) (ALT \ σ) := by
   refine ⟨fun h ↦ ?_, fun ⟨hσ, h⟩ ↦ ?_⟩
   · obtain ⟨u, hu, rfl⟩ := minimalStable_iff_exists_mem_exhMW.mp h
-    exact ⟨fun _ h ↦ h.left, (maximal_sdiff_satisfied_iff (exhMW_subset hu)).mpr hu⟩
-  · obtain ⟨u, hu, heq⟩ := Exhaustification.Maximal.exists_eq_sdiff_satisfied h
-    have hu' : ALT ⊓ satisfied ALT u = satisfied ALT u :=
+    exact ⟨fun _ h ↦ h.left, (maximal_sdiff_sep_iff (exhMW_subset hu)).mpr hu⟩
+  · obtain ⟨u, hu, heq⟩ := Exhaustification.Maximal.exists_eq_sdiff_sep h
+    have hu' : ALT ⊓ {a ∈ ALT | u ∈ a} = {a ∈ ALT | u ∈ a} :=
       inf_eq_right.mpr fun _ h ↦ h.left
     rw [sdiff_eq_sdiff_iff_inf_eq_inf, inf_eq_right.mpr hσ, hu'] at heq
     exact minimalStable_iff_exists_mem_exhMW.mpr ⟨u, hu, heq⟩
 
 /-! ### Truthmakers -/
 
-theorem mem_sInter_satisfied :
-    v ∈ ⋂₀ (satisfied ALT u) ↔ satisfied ALT u ⊆ satisfied ALT v :=
+theorem mem_sInter_sep :
+    v ∈ ⋂₀ {a ∈ ALT | u ∈ a} ↔ (u ≤ₐ[ALT] v) :=
   ⟨fun h A hA ↦ ⟨hA.left, h A hA⟩, fun h _ hA ↦ (h hA).right⟩
 
 theorem mem_truthmakers_iff :
     p ∈ truthmakers ALT S ↔
-      (∃ u ∈ exhᵐʷ ALT S, ⋂₀ (satisfied ALT u) = p) ∧ p ⊆ S := by
+      (∃ u ∈ exhᵐʷ ALT S, ⋂₀ {a ∈ ALT | u ∈ a} = p) ∧ p ⊆ S := by
   refine and_congr_left fun _ ↦ ⟨?_, fun ⟨u, hu, h⟩ ↦
     ⟨_, minimalStable_iff_exists_mem_exhMW.mpr ⟨u, hu, rfl⟩, h⟩⟩
   rintro ⟨σ, hσ, rfl⟩
@@ -155,14 +155,14 @@ theorem mem_truthmakers_iff :
   exact ⟨u, hu, rfl⟩
 
 theorem truthmakers_eq_image (hS : S ∈ ALT) :
-    truthmakers ALT S = (fun u ↦ ⋂₀ (satisfied ALT u)) '' exhᵐʷ ALT S := by
+    truthmakers ALT S = (fun u ↦ ⋂₀ {a ∈ ALT | u ∈ a}) '' exhᵐʷ ALT S := by
   ext p
   rw [mem_truthmakers_iff]
   exact ⟨fun h ↦ h.left,
     fun ⟨u, hu, e⟩ ↦ ⟨⟨u, hu, e⟩, e ▸ sInter_subset_of_mem ⟨hS, exhMW_subset hu⟩⟩⟩
 
 theorem truthmakers_eq_image_of_isMinimalCover (hM : IsMinimalCover ALT S M) (hS : S ∈ ALT) :
-    truthmakers ALT S = (fun u ↦ ⋂₀ (satisfied ALT u)) '' M := by
+    truthmakers ALT S = (fun u ↦ ⋂₀ {a ∈ ALT | u ∈ a}) '' M := by
   rw [truthmakers_eq_image hS, hM.exhMW_eq]
   ext p
   constructor
@@ -176,8 +176,8 @@ theorem isAntichain_truthmakers : IsAntichain (· ⊆ ·) (truthmakers ALT S) :=
   rintro p hp q hq hne hpq
   obtain ⟨⟨u, hu, rfl⟩, -⟩ := mem_truthmakers_iff.mp hp
   obtain ⟨⟨v, hv, rfl⟩, -⟩ := mem_truthmakers_iff.mp hq
-  have hvu : satisfied ALT v ⊆ satisfied ALT u :=
-    mem_sInter_satisfied.mp (hpq (mem_sInter_satisfied.mpr subset_rfl))
+  have hvu : (v ≤ₐ[ALT] u) :=
+    mem_sInter_sep.mp (hpq (mem_sInter_sep.mpr subset_rfl))
   exact hne (congrArg sInter (((mem_exhMW.mp hu).le_of_le (exhMW_subset hv) hvu).antisymm hvu))
 
 theorem sUnion_truthmakers_subset : ⋃₀ truthmakers ALT S ⊆ S :=
@@ -187,19 +187,18 @@ theorem sUnion_truthmakers (hfin : ALT.Finite) (hS : S ∈ ALT) : ⋃₀ truthma
   refine sUnion_truthmakers_subset.antisymm fun w hw ↦ ?_
   obtain ⟨u, hu, huw⟩ := exists_mem_exhMW_le hfin hw
   exact ⟨_, truthmakers_eq_image hS ▸ mem_image_of_mem _ hu,
-    mem_sInter_satisfied.mpr ((satisfied_subset_satisfied (u := u) (v := w)).2 huw)⟩
+    mem_sInter_sep.mpr huw⟩
 
 theorem truthmakers_singleton (hS : S.Nonempty) : truthmakers {S} S = {S} := by
   obtain ⟨s, hs⟩ := hS
   have le (u v : W) : {a ∈ ({S} : Set (Set W)) | u ∈ a} ⊆ {a ∈ ({S} : Set (Set W)) | v ∈ a} ↔
       (u ∈ S → v ∈ S) := by
-    rw [satisfied_subset_satisfied, AltLE, forall_mem_singleton]
+    rw [altLE_iff, forall_mem_singleton]
   have hM : IsMinimalCover {S} S {s} :=
-    ⟨fun _ hv ↦ hv ▸ hs, fun w hw ↦ ⟨s, rfl,
-        (satisfied_subset_satisfied (u := s) (v := w)).1 ((le s w).mpr fun _ ↦ hw)⟩,
+    ⟨fun _ hv ↦ hv ▸ hs, fun w hw ↦ ⟨s, rfl, (le s w).mpr fun _ ↦ hw⟩,
       by rintro v rfl u rfl h; exact h⟩
   have hs' : ⋂₀ {a ∈ ({S} : Set (Set W)) | s ∈ a} = S :=
-    Set.ext fun v ↦ mem_sInter_satisfied.trans ((le s v).trans ⟨fun h ↦ h hs, fun h _ ↦ h⟩)
+    Set.ext fun v ↦ mem_sInter_sep.trans ((le s v).trans ⟨fun h ↦ h hs, fun h _ ↦ h⟩)
   rw [truthmakers_eq_image_of_isMinimalCover hM rfl, image_singleton, hs']
 
 /-- The truthmakers of a disjunction of two propositions, neither of which includes the other,
@@ -210,7 +209,7 @@ theorem truthmakers_disjunction (hA : ¬ A ⊆ B) (hB : ¬ B ⊆ A) :
   obtain ⟨b, hbB, hbA⟩ := not_subset.mp hB
   have le (u v : W) : {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | u ∈ a} ⊆
       {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | v ∈ a} ↔ (u ∈ A → v ∈ A) ∧ (u ∈ B → v ∈ B) := by
-    rw [satisfied_subset_satisfied]
+    rw [altLE_iff]
     simp only [forall_mem_insert, forall_mem_singleton, mem_union, mem_inter_iff]
     tauto
   have hM : IsMinimalCover {A ∪ B, A, B, A ∩ B} (A ∪ B) {a, b} := by
@@ -218,19 +217,16 @@ theorem truthmakers_disjunction (hA : ¬ A ⊆ B) (hB : ¬ B ⊆ A) :
     · rintro v (rfl | rfl)
       exacts [.inl haA, .inr hbB]
     · rintro w (hw | hw)
-      exacts [⟨a, .inl rfl, (satisfied_subset_satisfied (u := a) (v := w)).1
-          ((le a w).mpr ⟨fun _ ↦ hw, fun h ↦ (haB h).elim⟩)⟩,
-        ⟨b, .inr rfl, (satisfied_subset_satisfied (u := b) (v := w)).1
-          ((le b w).mpr ⟨fun h ↦ (hbA h).elim, fun _ ↦ hw⟩)⟩]
+      exacts [⟨a, .inl rfl, (le a w).mpr ⟨fun _ ↦ hw, fun h ↦ (haB h).elim⟩⟩,
+        ⟨b, .inr rfl, (le b w).mpr ⟨fun h ↦ (hbA h).elim, fun _ ↦ hw⟩⟩]
     · rintro v (rfl | rfl) u (rfl | rfl) h
       exacts [h,
-        (haB (((le _ _).mp ((satisfied_subset_satisfied (u := _) (v := _)).2 h)).right hbB)).elim,
-        (hbA (((le _ _).mp ((satisfied_subset_satisfied (u := _) (v := _)).2 h)).left haA)).elim, h]
+        (haB (((le _ _).mp h).right hbB)).elim, (hbA (((le _ _).mp h).left haA)).elim, h]
   have ha : ⋂₀ {b ∈ {A ∪ B, A, B, A ∩ B} | a ∈ b} = A :=
-    Set.ext fun v ↦ mem_sInter_satisfied.trans ((le a v).trans
+    Set.ext fun v ↦ mem_sInter_sep.trans ((le a v).trans
       ⟨fun h ↦ h.left haA, fun h ↦ ⟨fun _ ↦ h, fun h' ↦ (haB h').elim⟩⟩)
   have hb : ⋂₀ {a ∈ ({A ∪ B, A, B, A ∩ B} : Set (Set W)) | b ∈ a} = B :=
-    Set.ext fun v ↦ mem_sInter_satisfied.trans ((le b v).trans
+    Set.ext fun v ↦ mem_sInter_sep.trans ((le b v).trans
       ⟨fun h ↦ h.right hbB, fun h ↦ ⟨fun h' ↦ (hbA h').elim, fun _ ↦ h⟩⟩)
   rw [truthmakers_eq_image_of_isMinimalCover hM (mem_insert ..), image_pair, ha, hb]
 
@@ -328,23 +324,24 @@ theorem karenina_truthmakers :
     truthmakers readingAlts (alt .every .either) =
       {alt .every .ak, alt .every .wp,
         alt .every .either ∩ alt .some .ak ∩ alt .some .wp} := by
-  have le (u v : World) : satisfied readingAlts u ⊆ satisfied readingAlts v ↔
+  have le (u v : World) : (u ≤ₐ[readingAlts] v) ↔
       ∀ q P, u ∈ alt q P → v ∈ alt q P := by
-    rw [satisfied_subset_satisfied, AltLE, readingAlts, forall_mem_range, Prod.forall]
+    refine altLE_iff.trans ?_
+    rw [readingAlts, forall_mem_range, Prod.forall]
     rfl
   have hM : IsMinimalCover readingAlts (alt .every .either)
       {⟨.ak, .ak⟩, ⟨.wp, .wp⟩, ⟨.ak, .wp⟩} :=
     by
-    refine ⟨by decide, by simp only [← satisfied_subset_satisfied, le]; decide, ?_⟩
+    refine ⟨by decide, by simp only [le]; decide, ?_⟩
     rintro v (rfl | rfl | rfl) u (rfl | rfl | rfl) <;>
-      simp only [← satisfied_subset_satisfied, le] <;> decide
+      simp only [le] <;> decide
   have h₁ : ⋂₀ {a ∈ readingAlts | ⟨.ak, .ak⟩ ∈ a} = alt .every .ak := by
-    ext v; rw [mem_sInter_satisfied, le]; revert v; decide
+    ext v; rw [mem_sInter_sep, le]; revert v; decide
   have h₂ : ⋂₀ {a ∈ readingAlts | ⟨.wp, .wp⟩ ∈ a} = alt .every .wp := by
-    ext v; rw [mem_sInter_satisfied, le]; revert v; decide
+    ext v; rw [mem_sInter_sep, le]; revert v; decide
   have h₃ : ⋂₀ {a ∈ readingAlts | ⟨.ak, .wp⟩ ∈ a} =
       alt .every .either ∩ alt .some .ak ∩ alt .some .wp := by
-    ext v; rw [mem_sInter_satisfied, le]; revert v; decide
+    ext v; rw [mem_sInter_sep, le]; revert v; decide
   rw [truthmakers_eq_image_of_isMinimalCover hM ⟨(.every, .either), rfl⟩, image_insert_eq,
     image_pair, h₁, h₂, h₃]
 

@@ -214,7 +214,7 @@ theorem IsPositive.empty_notMem {P : Proposition Atom} (hP : IsPositive P) : ∅
   hP.ne_univ (Set.eq_univ_of_forall fun V ↦ hP.mem_of_subset h (Finset.empty_subset V))
 
 -- A valuation makes at most the positive propositions of another true when it is included in it.
-theorem satisfied_positives_subset_iff {V V' : Valuation Atom} :
+theorem sep_positives_subset_iff {V V' : Valuation Atom} :
     {a ∈ positives (Atom := Atom) | V ∈ a} ⊆
       {a ∈ positives | V' ∈ a} ↔ V ⊆ V' := by
   refine ⟨fun h ↦ ?_, fun h P hP ↦ ⟨hP.1, IsPositive.mem_of_subset hP.1 hP.2 h⟩⟩
@@ -230,10 +230,10 @@ theorem satisfied_positives_subset_iff {V V' : Valuation Atom} :
 valuations. -/
 theorem exhMW_positives (P : Proposition Atom) :
     Exhaustification.exhMW positives P = {V | Minimal (· ∈ P) V} :=
-  Set.ext fun _ ↦ ⟨fun h ↦ ⟨h.1, fun _ hb hbV ↦ satisfied_positives_subset_iff.1
-      (h.2 hb (satisfied_positives_subset_iff.2 hbV))⟩,
-    fun h ↦ ⟨h.1, fun _ hb hbV ↦ satisfied_positives_subset_iff.2
-      (h.2 hb (satisfied_positives_subset_iff.1 hbV))⟩⟩
+  Set.ext fun _ ↦ ⟨fun h ↦ ⟨h.1, fun _ hb hbV ↦ sep_positives_subset_iff.1
+      (h.2 hb (sep_positives_subset_iff.2 hbV))⟩,
+    fun h ↦ ⟨h.1, fun _ hb hbV ↦ sep_positives_subset_iff.2
+      (h.2 hb (sep_positives_subset_iff.1 hbV))⟩⟩
 
 theorem infClosed_positives : InfClosed (positives (Atom := Atom)) := fun A hA B hB ↦ by
   obtain ⟨VA, hVA⟩ := IsPositive.nonempty hA
@@ -282,12 +282,12 @@ theorem maximalStates_eq {P : Proposition Atom} (hP : IsPositive P) :
     ⟨exists_minimal_of_wellFoundedLT _ hP.nonempty, isOptimal_bot_iff.2 <|
       exhMW_positives P ▸ Implicature.isOptimalAssertion_exhMW fun w hw ↦
         let ⟨m, hmw, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ P) w hw
-        ⟨m, exhMW_positives P ▸ hm, satisfied_positives_subset_iff.2 hmw⟩⟩
+        ⟨m, exhMW_positives P ▸ hm, sep_positives_subset_iff.2 hmw⟩⟩
   have hent : ∀ i ∈ optimalStates ⊥ positives P, {V | Minimal (· ∈ P) V} ⊆ i := fun i hi V hV ↦ by
-    obtain ⟨w, hw, h⟩ := (isOptimal_bot_iff.1 hi.2).exists_satisfied_eq infClosed_positives
+    obtain ⟨w, hw, h⟩ := (isOptimal_bot_iff.1 hi.2).exists_sep_eq infClosed_positives
       (fun _ ↦ sUnion_mem_positives) hP hi.1 (exhMW_positives P ▸ hV)
-    exact (satisfied_positives_subset_iff.1 h.le).antisymm
-      (satisfied_positives_subset_iff.1 h.ge) ▸ hw
+    exact (sep_positives_subset_iff.1 h.le).antisymm
+      (sep_positives_subset_iff.1 h.ge) ▸ hw
   ext i
   simp only [maximalStates, Set.mem_ofPred_eq, Set.mem_singleton_iff, Setoid.saturation_bot]
   constructor

@@ -5,16 +5,26 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 /-!
 # Innocent inclusion
 
-This file defines Bar-Lev and Fox's innocent inclusion, which runs after innocent exclusion. A set
-of alternatives is a consistent inclusion when its members can all be true together with the
-exhaustified prejacent; an alternative is innocently includable when it belongs to every maximal
-consistent inclusion. `exhII` asserts the prejacent, denies the innocently excludable
-alternatives and asserts the innocently includable ones. The `cell` of the prejacent asserts it,
-denies the excludable alternatives and asserts all the others; when the cell is consistent,
-`exhII` is the cell, and when it is not, as for simple disjunction, innocent inclusion adds
-nothing to innocent exclusion.
+Innocent inclusion runs after innocent exclusion. A set of alternatives is a consistent inclusion
+when its members can all be true together with the exhaustified prejacent, and an alternative is
+innocently includable when it belongs to every maximal consistent inclusion. Exhaustification
+with innocent inclusion asserts the prejacent, denies the innocently excludable alternatives and
+asserts the innocently includable ones. The cell of the prejacent asserts it, denies the
+excludable alternatives and asserts all the others; when the cell is consistent the
+exhaustification is the cell, and when it is not, as for simple disjunction, innocent inclusion
+adds nothing to innocent exclusion.
 
-## Main statements
+## Main definitions
+
+* `Exhaustification.IsConsistentInclusion`: a set of alternatives that can all be true together
+  with the exhaustified prejacent.
+* `Exhaustification.II`: the innocently includable alternatives.
+* `Exhaustification.exhII`: the prejacent with the innocently excludable alternatives denied and
+  the innocently includable ones asserted, written `exhᴵᴱ⁺ᴵᴵ`.
+* `Exhaustification.cell`: the prejacent with the innocently excludable alternatives denied and
+  every other alternative asserted.
+
+## Main results
 
 * `Exhaustification.mem_II_iff_of_cell_nonempty`: when the cell is consistent, the
   innocently includable alternatives are exactly those not innocently excludable.
@@ -154,7 +164,8 @@ variable {ALT φ} {M : Set World}
 
 theorem IsMinimalCover.singleton {w₀ : World} (hw₀ : w₀ ∈ φ) (h : ∀ q ∈ ALT, w₀ ∈ q → φ ⊆ q) :
     IsMinimalCover ALT φ {w₀} :=
-  ⟨fun _ hv ↦ hv ▸ hw₀, fun _ hw ↦ ⟨w₀, rfl, fun q hq hq₀ ↦ h q hq hq₀ hw⟩,
+  ⟨fun _ hv ↦ hv ▸ hw₀, fun _ hw ↦ ⟨w₀, rfl,
+      altLE_iff.2 fun q hq hq₀ ↦ h q hq hq₀ hw⟩,
     by rintro _ rfl _ rfl h; exact h⟩
 
 theorem IsMinimalCover.cell_eq (hM : IsMinimalCover ALT φ M) :
@@ -226,8 +237,8 @@ variable {ALT φ} {w : World}
 
 /-- The cell of the prejacent consists of the prejacent worlds verifying exactly the alternatives
 of the minimal verified sets. -/
-theorem mem_cell_iff : w ∈ cell ALT φ ↔ w ∈ φ ∧ satisfied ALT w =
-    ⋃₀ {P | Minimal (· ∈ (satisfied ALT) '' φ) P} := by
+theorem mem_cell_iff : w ∈ cell ALT φ ↔ w ∈ φ ∧ {a ∈ ALT | w ∈ a} =
+    ⋃₀ {P | Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P} := by
   rw [mem_cell]
   refine and_congr_right fun _ ↦
     ⟨fun ⟨hIE, hnon⟩ ↦ ?_, fun h ↦ ⟨fun q hq hwq ↦ ?_, fun r hr hnr ↦ ?_⟩⟩
@@ -238,18 +249,18 @@ theorem mem_cell_iff : w ∈ cell ALT φ ↔ w ∈ φ ∧ satisfied ALT w =
     obtain ⟨⟨u, hu, rfl⟩, -⟩ := hP'
     exact ⟨haP.1, hnon a haP.1 fun hIEa ↦
       (mem_IE_iff_forall_minimal haP.1).1 hIEa _ hP haP⟩
-  · obtain ⟨P, hP, hqP⟩ := (h ▸ (⟨hq.1, hwq⟩ : q ∈ satisfied ALT w) :
-      q ∈ ⋃₀ {P | Minimal (· ∈ (satisfied ALT) '' φ) P})
+  · obtain ⟨P, hP, hqP⟩ := (h ▸ (⟨hq.1, hwq⟩ : q ∈ {a ∈ ALT | w ∈ a}) :
+      q ∈ ⋃₀ {P | Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P})
     exact (mem_IE_iff_forall_minimal hq.1).1 hq P hP hqP
-  · have : r ∈ ⋃₀ {P | Minimal (· ∈ (satisfied ALT) '' φ) P} := by
+  · have : r ∈ ⋃₀ {P | Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P} := by
       by_contra hn
       exact hnr ((mem_IE_iff_forall_minimal hr).2 fun P hP hrP ↦
         hn ⟨P, hP, hrP⟩)
-    exact (h ▸ this : r ∈ satisfied ALT w).2
+    exact (h ▸ this : r ∈ {a ∈ ALT | w ∈ a}).2
 
 theorem cell_nonempty_iff : (cell ALT φ).Nonempty ↔
-    ⋃₀ {P | Minimal (· ∈ (satisfied ALT) '' φ) P} ∈
-      (satisfied ALT) '' φ :=
+    ⋃₀ {P | Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) P} ∈
+      (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ :=
   ⟨fun ⟨w, hw⟩ ↦ ⟨w, (mem_cell_iff.1 hw).1, (mem_cell_iff.1 hw).2⟩,
     fun ⟨w, hw, h⟩ ↦ ⟨w, mem_cell_iff.2 ⟨hw, h⟩⟩⟩
 

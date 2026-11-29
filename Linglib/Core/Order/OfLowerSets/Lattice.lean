@@ -63,7 +63,7 @@ theorem le_iff_forall_le_ofCriterion : p.le a b ↔ ∀ P, p ≤ ofCriterion P �
     fun h ↦ h (p.le · b) (fun _ _ hac hcb ↦ p.le_trans _ _ _ hac hcb) (p.le_refl b)⟩
 
 theorem ofLowerSets_singleton (s : Set α) : ≤[{s}] = ofCriterion (· ∈ s) :=
-  Preorder.ext fun _ _ ↦ forall_eq
+  Preorder.ext fun a b ↦ (ofLowerSets_le_iff {s} a b).trans forall_eq
 
 end ofCriterion
 
@@ -78,7 +78,8 @@ def lowerSets (p : Preorder α) : Set (Set α) := {s | @IsLowerSet α p.toLE s}
 /-- A preorder refines the ordering of `A` just in case every member of `A` is one of its lower
 sets. -/
 theorem le_ofLowerSets_iff {p : Preorder α} : p ≤ ≤[A] ↔ A ⊆ p.lowerSets :=
-  ⟨fun h _ hs _ _ hba ha ↦ h hba _ hs ha, fun h _ _ hab _ hs hb ↦ h hs hab hb⟩
+  ⟨fun h _ hs _ _ hba ha ↦ (ofLowerSets_le_iff A _ _).1 (h hba) _ hs ha,
+    fun h a b hab ↦ (ofLowerSets_le_iff A a b).2 fun _ hs hb ↦ h hs hab hb⟩
 
 /-- Every member of a family is a lower set of the ordering it induces. -/
 theorem subset_lowerSets_ofLowerSets (A : Set (Set α)) : A ⊆ (≤[A]).lowerSets :=
@@ -89,7 +90,7 @@ itself, with `{a | r a b}` a member, the ordering of `A` is `r`. No transitivity
 theorem ofLowerSets_le_iff_of_mem {r : α → α → Prop}
     (hlow : ∀ s ∈ A, ∀ ⦃a b⦄, r a b → b ∈ s → a ∈ s) (hr : r b b) (hb : {a | r a b} ∈ A) :
     (a ≤[A] b) ↔ r a b :=
-  ⟨fun h ↦ h _ hb hr, fun h s hs ↦ hlow s hs h⟩
+  (ofLowerSets_le_iff A a b).trans ⟨fun h ↦ h _ hb hr, fun h s hs ↦ hlow s hs h⟩
 
 /-- A family of lower sets of a preorder that contains every principal lower set induces that
 preorder. -/

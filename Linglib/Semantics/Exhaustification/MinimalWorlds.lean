@@ -8,10 +8,10 @@ public import Mathlib.Data.Set.Finite.Powerset
 /-!
 # Minimal-world exhaustification
 
-A set `ALT` of alternatives orders the worlds: `u ≤ₐ[ALT] v` when every alternative true at `u`
-is true at `v`, that is, when `satisfied ALT u ⊆ satisfied ALT v`. Exhaustification `exh ALT φ`
-keeps the least worlds of the prejacent `φ` in this order, those verifying only alternatives every
-world of `φ` verifies. The minimal-world exhaustifier `exhMW ALT φ` keeps the minimal ones. A
+A set `ALT` of alternatives orders the worlds: `u ≤ₐ[ALT] v` when the alternatives true at `u` are
+among those true at `v`, `{a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a}`. Exhaustification
+`exh ALT φ` keeps the least worlds of the prejacent `φ` in this order, those verifying only
+alternatives every world of `φ` verifies. The minimal-world exhaustifier `exhMW ALT φ` keeps the minimal ones. A
 least world is minimal, and where there is one the minimal worlds are the least. Over finitely
 many alternatives every world of the prejacent lies above a minimal one, so a satisfiable
 prejacent has minimal worlds. A minimal cover is a set of worlds of the prejacent
@@ -44,9 +44,10 @@ innocent exclusion and innocent inclusion are computed from one.
 
 namespace Exhaustification
 
-/-- The order of the alternatives: `u` lies below `v` when every alternative true at `u` is true
-at `v`. -/
-abbrev AltLE {W : Type*} (ALT : Set (Set W)) (u v : W) : Prop := ∀ a ∈ ALT, u ∈ a → v ∈ a
+/-- The order of the alternatives: `u` lies below `v` when the alternatives true at `u` are among
+those true at `v`. -/
+abbrev AltLE {W : Type*} (ALT : Set (Set W)) (u v : W) : Prop :=
+  {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a}
 
 @[inherit_doc] scoped notation:50 u " ≤ₐ[" ALT "] " v => AltLE ALT u v
 
@@ -54,35 +55,32 @@ variable {W : Type*} (ALT : Set (Set W)) (φ : Set W)
 
 /-- The minimal-world exhaustifier keeps the prejacent worlds whose set of true alternatives is
 minimal among the prejacent's worlds. -/
-def exhMW : Set W := {u | MinimalFor (· ∈ φ) (satisfied ALT) u}
+def exhMW : Set W := {u | MinimalFor (· ∈ φ) (fun w ↦ {a ∈ ALT | w ∈ a}) u}
 
 @[inherit_doc] scoped notation "exhᵐʷ" => exhMW
 
 variable {ALT φ} {u w : W}
 
-theorem mem_exhMW : u ∈ exhᵐʷ ALT φ ↔ MinimalFor (· ∈ φ) (satisfied ALT) u :=
+theorem mem_exhMW : u ∈ exhᵐʷ ALT φ ↔ MinimalFor (· ∈ φ) (fun w ↦ {a ∈ ALT | w ∈ a}) u :=
   Iff.rfl
 
 theorem exhMW_subset : exhᵐʷ ALT φ ⊆ φ := fun _ h ↦ h.1
 
-/-- The order of the alternatives is the pullback of inclusion along `satisfied`. -/
-theorem satisfied_subset_satisfied {u v : W} : satisfied ALT u ⊆ satisfied ALT v ↔ u ≤ₐ[ALT] v :=
+theorem altLE_iff {u v : W} :
+    {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a} ↔ ∀ a ∈ ALT, u ∈ a → v ∈ a :=
   ⟨fun h _ ha hu ↦ (h ⟨ha, hu⟩).2, fun h a ha ↦ ⟨ha.1, h a ha.1 ha.2⟩⟩
 
 /-- Exhaustification keeps the least worlds of the prejacent: those verifying only alternatives
 that every world of the prejacent verifies. -/
 theorem mem_exh_iff_forall_le : u ∈ exh ALT φ ↔ u ∈ φ ∧ ∀ v ∈ φ, u ≤ₐ[ALT] v :=
-  ⟨fun h ↦ ⟨h.1, fun _ hv q hq huq ↦ h.2 q hq huq hv⟩,
-    fun h ↦ ⟨h.1, fun q hq huq _ hv ↦ h.2 _ hv q hq huq⟩⟩
+  ⟨fun h ↦ ⟨h.1, fun _ hv ↦ altLE_iff.2 fun q hq huq ↦ h.2 q hq huq hv⟩,
+    fun h ↦ ⟨h.1, fun q hq huq _ hv ↦ altLE_iff.1 (h.2 _ hv) q hq huq⟩⟩
 
 /-- The minimal-world exhaustifier keeps the minimal worlds of the prejacent: those below every
 world of the prejacent that lies below them. -/
 theorem mem_exhMW_iff_forall_le :
     u ∈ exhᵐʷ ALT φ ↔ u ∈ φ ∧ ∀ v ∈ φ, (v ≤ₐ[ALT] u) → (u ≤ₐ[ALT] v) :=
-  ⟨fun ⟨hu, h⟩ ↦ ⟨hu, fun v hv huv ↦ (satisfied_subset_satisfied (u := u) (v := v)).1
-      (h hv ((satisfied_subset_satisfied (u := v) (v := u)).2 huv))⟩,
-    fun ⟨hu, h⟩ ↦ ⟨hu, fun v hv hvu ↦ (satisfied_subset_satisfied (u := u) (v := v)).2
-      (h v hv ((satisfied_subset_satisfied (u := v) (v := u)).1 hvu))⟩⟩
+  ⟨fun ⟨hu, h⟩ ↦ ⟨hu, fun _ hv ↦ h hv⟩, fun ⟨hu, h⟩ ↦ ⟨hu, fun v hv ↦ h v hv⟩⟩
 
 variable (ALT φ) in
 /-- A least world of the prejacent is minimal. -/
@@ -98,10 +96,10 @@ theorem exhMW_eq_exh_of_nonempty (h : (exh ALT φ).Nonempty) : exhᵐʷ ALT φ =
   obtain ⟨huφ, hmax⟩ := mem_exhMW_iff_forall_le.1 hu
   obtain ⟨hwφ, hgreatest⟩ := mem_exh_iff_forall_le.1 hw
   have hwu : u ≤ₐ[ALT] w := hmax w hwφ (hgreatest u huφ)
-  exact mem_exh_iff_forall_le.2 ⟨huφ, fun v hv a ha hua ↦ hgreatest v hv a ha (hwu a ha hua)⟩
+  exact mem_exh_iff_forall_le.2 ⟨huφ, fun v hv ↦ hwu.trans (hgreatest v hv)⟩
 
 theorem mem_exhMW_iff_minimal : u ∈ exhᵐʷ ALT φ ↔ u ∈ φ ∧
-    Minimal (· ∈ (satisfied ALT) '' φ) (satisfied ALT u) := by
+    Minimal (· ∈ (fun w ↦ {a ∈ ALT | w ∈ a}) '' φ) {a ∈ ALT | u ∈ a} := by
   refine ⟨fun h ↦ ⟨h.1, ⟨u, h.1, rfl⟩, ?_⟩, fun ⟨hu, h⟩ ↦ ⟨hu, fun v hv hvu ↦ h.2 ⟨v, hv, rfl⟩ hvu⟩⟩
   rintro _ ⟨v, hv, rfl⟩ hvu
   exact h.2 hv hvu
@@ -109,10 +107,10 @@ theorem mem_exhMW_iff_minimal : u ∈ exhᵐʷ ALT φ ↔ u ∈ φ ∧
 /-- Over finitely many alternatives, every world of the prejacent lies above a minimal world,
 one verifying only alternatives that it verifies. -/
 theorem exists_mem_exhMW_le (hfin : ALT.Finite) (hw : w ∈ φ) : ∃ u ∈ exhᵐʷ ALT φ, u ≤ₐ[ALT] w := by
-  obtain ⟨u, ⟨hu, huw⟩, hmin⟩ := Set.Finite.exists_minimalFor' (satisfied ALT)
-    {v | v ∈ φ ∧ satisfied ALT v ⊆ satisfied ALT w}
+  obtain ⟨u, ⟨hu, huw⟩, hmin⟩ := Set.Finite.exists_minimalFor' (fun w ↦ {a ∈ ALT | w ∈ a})
+    {v | v ∈ φ ∧ (v ≤ₐ[ALT] w)}
     (hfin.finite_subsets.subset (Set.image_subset_iff.2 fun _ _ _ h ↦ h.1)) ⟨w, hw, le_rfl⟩
-  exact ⟨u, ⟨hu, fun v hv hvu ↦ hmin ⟨hv, hvu.trans huw⟩ hvu⟩, fun a ha hua ↦ (huw ⟨ha, hua⟩).2⟩
+  exact ⟨u, ⟨hu, fun v hv hvu ↦ hmin ⟨hv, hvu.trans huw⟩ hvu⟩, huw⟩
 
 theorem exhMW_nonempty (hfin : ALT.Finite) (hφ : φ.Nonempty) : (exhᵐʷ ALT φ).Nonempty :=
   let ⟨_, hw⟩ := hφ
@@ -158,17 +156,13 @@ structure IsMinimalCover (M : Set W) : Prop where
 variable {M : Set W}
 
 theorem IsMinimalCover.exhMW_eq (hM : IsMinimalCover ALT φ M) :
-    exhᵐʷ ALT φ = {u | u ∈ φ ∧ ∃ v ∈ M, satisfied ALT v =
-      satisfied ALT u} := by
+    exhᵐʷ ALT φ = {u | u ∈ φ ∧ ∃ v ∈ M, {a ∈ ALT | v ∈ a} =
+      {a ∈ ALT | u ∈ a}} := by
   ext u
   refine ⟨fun ⟨hu, hmin⟩ ↦ ⟨hu, ?_⟩, fun ⟨hu, v, hv, hvu⟩ ↦ ⟨hu, fun x hx hxu ↦ ?_⟩⟩
   · obtain ⟨v, hv, hvu⟩ := hM.le u hu
-    have hvu := (satisfied_subset_satisfied (u := v) (v := u)).2 hvu
     exact ⟨v, hv, hvu.antisymm (hmin (hM.mem v hv) hvu)⟩
   · obtain ⟨v', hv', hv'x⟩ := hM.le x hx
-    have hv'x := (satisfied_subset_satisfied (u := v') (v := x)).2 hv'x
-    exact hvu.ge.trans (((satisfied_subset_satisfied (u := v) (v := v')).2 (hM.antisymm v hv v' hv'
-      ((satisfied_subset_satisfied (u := v') (v := v)).1 (hv'x.trans (hxu.trans hvu.ge))))).trans
-        hv'x)
+    exact hvu.ge.trans ((hM.antisymm v hv v' hv' (hv'x.trans (hxu.trans hvu.ge))).trans hv'x)
 
 end Exhaustification

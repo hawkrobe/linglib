@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Disjunctive
 public import Linglib.Semantics.Exhaustification.Cover
 public import Linglib.Semantics.Conditionals.SelectionFunction
 public import Linglib.Logic.Trivalent.Proposition

@@ -1,12 +1,12 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Disjunctive
-public import Linglib.Semantics.Exhaustification.Antiexhaustive
+public import Linglib.Semantics.Exhaustification.Basic
+public import Linglib.Core.Order.SupClosed
+public import Mathlib.Basic.Rel
 public import Studies.Haspelmath1997
 public import Linglib.Data.Examples.Chierchia2006
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Tactic.FinCases
-public import Linglib.Data.Examples.Readers
 
 /-!
 # Chierchia (2006): Broaden your views
@@ -16,7 +16,7 @@ Kadmon and Landman's domain widening, enriched by an operation that factors the 
 meaning and frozen by an operator σ. Large alternatives trigger the even-like `evenEnrich`, which
 [contradicts a positive existential](##evenEnrich_disj_eq_empty) and so confines the pure
 negative-polarity items to negative contexts. Alternatives of every size trigger the antiexhaustive
-`Exhaustification.antiExh`. Those items differ in whether σ presupposes proper strengthening and in
+`antiExh`. Those items differ in whether σ presupposes proper strengthening and in
 a uniqueness implicature from indefinite morphology, after Kratzer and Shimoyama, which [clashes
 with free choice](##antiExh_exactlyOne_eq_empty) in an episodic sentence but under a necessity
 modal [makes every member an option](##antiExh_core_exactlyOne_inter_dom). Over the paper's
@@ -35,6 +35,10 @@ sentence judged as a whole](##judgedSentences_predicted).
   among the environment's operators. The future and the imperative are treated as necessity modals
   and the generic as a positive context without an actuality condition, since the paper computes
   none of them in detail. Subtrigging enters as a domain anchored to the actual individuals.
+* Under a necessity modal the enrichment of a universal item is computed exactly: besides a
+  witness at every accessible world it requires either that every member be a witness at every
+  accessible world or that each member be the only witness at some accessible world, where the
+  paper's paraphrase (93d) has each member a witness at some accessible world.
 * A reading the paper marks `??` or worse is predicted excluded and one marked at most `?`
   available, so its milder dispreferences are not derived. Rows rescued by a covert modal or
   explained by intervention carry a `device` feature and are set aside.
@@ -59,7 +63,7 @@ sentence judged as a whole](##judgedSentences_predicted).
 
 namespace Chierchia2006
 
-open Exhaustification Indefinite
+open Exhaustification Indefinite Examples
 
 /-! ### The lexicon of polarity-sensitive items, (94) -/
 
@@ -126,8 +130,7 @@ theorem evenEnrich_eq_empty_of_not_subset {C : Set (Set W)} {p q : Set W} (hq : 
     (h : ¬ p ⊆ q) : evenEnrich C p = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ hw ↦ h (hw.2 q hq)
 
-/-- Even-like enrichment of a pure negative-polarity item's existential is a contradiction
-(47)–(48). -/
+-- (47), (48)
 theorem evenEnrich_disj_eq_empty {D S : Finset E} {P : E → Set W} {C : Set (Set W)}
     (hS : (⋃ x ∈ S, P x) ∈ C) {a : E} {w : W} (ha : a ∈ D) (hPa : w ∈ P a)
     (hSw : ∀ x ∈ S, w ∉ P x) : evenEnrich C (⋃ x ∈ D, P x) = ∅ :=
@@ -147,6 +150,131 @@ theorem eq_empty_of_evenEnrich_ssubset {C : Set (Set W)} {p : Set W}
   (evenEnrich_eq_or_eq_empty C p).resolve_left fun heq ↦ ssubset_irrefl p (by rwa [heq] at h)
 
 end Even
+
+/-! ### Antiexhaustive enrichment, §5 and (108c) -/
+
+section Antiexhaustive
+
+variable {F : Finset E → Set W} {D S T : Finset E} {w : W}
+
+/-- The antiexhaustive enrichment `O⁻` of the domain-dependent proposition `F` over the domain
+`D`, (108c), holds where `F D` holds and `F` holds of no nonempty subdomain without holding of
+every nonempty subdomain disjoint from it. -/
+def antiExh (F : Finset E → Set W) (D : Finset E) : Set W :=
+  F D ∩ {w | ∀ S ⊆ D, ∀ T ⊆ D, S.Nonempty → T.Nonempty → Disjoint S T → w ∈ F S → w ∈ F T}
+
+theorem antiExh_subset : antiExh F D ⊆ F D := Set.inter_subset_left
+
+-- (57d), (58), footnote 27: the statement with each strengthened alternative denied
+theorem antiExh_eq_inter_forall_notMem_exh
+    (hne : ∀ S ⊆ D, ∀ T ⊆ D, S.Nonempty → T.Nonempty → Disjoint S T → ¬ F S ⊆ F T) :
+    antiExh F D = F D ∩ {w | ∀ S ⊆ D, ∀ T ⊆ D, S.Nonempty → T.Nonempty → Disjoint S T →
+      w ∉ exh {F T} (F S)} := by
+  ext w
+  refine and_congr_right fun _ ↦ forall₂_congr fun S hS ↦ forall₂_congr fun T hT ↦
+    forall₃_congr fun hS' hT' hST ↦ ?_
+  rw [exh_singleton_of_not_subset (hne S hS T hT hS' hT' hST), Set.mem_sdiff, not_and, not_not]
+
+theorem mem_sdiff_of_mem_antiExh [DecidableEq E] (h : w ∈ antiExh F D) (hS : S ⊂ D)
+    (hS' : S.Nonempty) (hw : w ∈ F S) : w ∈ F (D \ S) :=
+  h.2 S hS.subset _ Finset.sdiff_subset hS' (Finset.sdiff_nonempty.2 hS.not_subset)
+    Finset.disjoint_sdiff hw
+
+theorem mem_iff_mem_of_mem_antiExh (h : w ∈ antiExh F D) {i j : E} (hi : i ∈ D) (hj : j ∈ D) :
+    w ∈ F {i} ↔ w ∈ F {j} := by
+  obtain rfl | hij := eq_or_ne i j
+  · rfl
+  exact ⟨h.2 {i} (by simpa) {j} (by simpa) (by simp) (by simp) (Finset.disjoint_singleton.2 hij),
+    h.2 {j} (by simpa) {i} (by simpa) (by simp) (by simp) (Finset.disjoint_singleton.2 hij.symm)⟩
+
+theorem notMem_antiExh_of_singleton {i j : E} (hi : i ∈ D) (hj : j ∈ D) (hwi : w ∈ F {i})
+    (hwj : w ∉ F {j}) : w ∉ antiExh F D :=
+  fun h ↦ hwj ((mem_iff_mem_of_mem_antiExh h hi hj).1 hwi)
+
+private theorem ssubset_of_disjoint (hS : S ⊆ D) (hS' : S.Nonempty) (hT : T ⊆ D)
+    (hST : Disjoint S T) : T ⊂ D :=
+  hT.ssubset_of_not_subset fun h ↦
+    let ⟨_, hx⟩ := hS'; Finset.disjoint_left.1 hST hx (h (hS hx))
+
+theorem mem_antiExh_iff : w ∈ antiExh F D ↔ w ∈ F D ∧
+    ((∀ S ⊂ D, S.Nonempty → w ∈ F S) ∨ ∀ S ⊂ D, S.Nonempty → w ∉ F S) := by
+  refine ⟨fun h ↦ ⟨h.1, or_iff_not_imp_right.2 fun hn T hT hT' ↦ ?_⟩, ?_⟩
+  · obtain ⟨S, hS, hS', hwS⟩ : ∃ S ⊂ D, S.Nonempty ∧ w ∈ F S := by simpa using hn
+    obtain ⟨b, hb, hbS⟩ := Finset.exists_of_ssubset hS
+    obtain ⟨c, hc, hcT⟩ := Finset.exists_of_ssubset hT
+    refine h.2 {c} (by simpa) T hT.subset (by simp) hT' (Finset.disjoint_singleton_left.2 hcT)
+      ((mem_iff_mem_of_mem_antiExh h hb hc).1 ?_)
+    exact h.2 S hS.subset {b} (by simpa) hS' (by simp) (Finset.disjoint_singleton_right.2 hbS) hwS
+  · rintro ⟨hD, h | h⟩
+    · exact ⟨hD, fun S hS T hT hS' hT' hST _ ↦ h T (ssubset_of_disjoint hS hS' hT hST) hT'⟩
+    · exact ⟨hD, fun S hS T hT hS' hT' hST hwS ↦
+        absurd hwS (h S (ssubset_of_disjoint hT hT' hS hST.symm) hS')⟩
+
+-- (66)
+theorem antiExh_eq_self (h : ∀ T ⊆ D, T.Nonempty → F D ⊆ F T) : antiExh F D = F D :=
+  Set.inter_eq_left.2 fun _ hw _ _ T hT _ hT' _ _ ↦ h T hT hT' hw
+
+variable (P : E → Set W)
+
+/-- Antiexhaustive enrichment gives an existential universal force over its domain, (63c)–(63d),
+which negation over σ denies, (64). -/
+theorem antiExh_biUnion (hD : D.Nonempty) :
+    antiExh (fun S ↦ ⋃ a ∈ S, P a) D = ⋂ a ∈ D, P a := by
+  refine Set.Subset.antisymm (fun w h ↦ Set.mem_iInter₂.2 fun a ha ↦ ?_) fun w hw ↦ ?_
+  · obtain ⟨x, hx, hPx⟩ := Set.mem_iUnion₂.1 h.1
+    simpa using (mem_iff_mem_of_mem_antiExh h hx ha).1 (by simpa)
+  · obtain ⟨a, ha⟩ := hD
+    have h := Set.mem_iInter₂.1 hw
+    exact ⟨Set.mem_biUnion ha (h a ha), fun _ _ T hT _ ⟨b, hb⟩ _ _ ↦
+      Set.mem_biUnion hb (h b (hT hb))⟩
+
+-- footnote 29
+theorem mem_antiExh_biUnion_iff [DecidableEq E] {w : W} :
+    w ∈ antiExh (fun S ↦ ⋃ a ∈ S, P a) D ↔ w ∈ ⋃ a ∈ D, P a ∧
+      ∀ S ⊂ D, S.Nonempty → w ∈ ⋃ a ∈ S, P a → w ∈ ⋃ a ∈ D \ S, P a := by
+  refine ⟨fun h ↦ ⟨h.1, fun S hS hS' ↦ h.2 S hS.subset _ Finset.sdiff_subset hS'
+    (Finset.sdiff_nonempty.2 hS.not_subset) Finset.disjoint_sdiff⟩, fun ⟨hw, h⟩ ↦ ?_⟩
+  obtain ⟨x, hx, hPx⟩ := Set.mem_iUnion₂.1 hw
+  rw [antiExh_biUnion P ⟨x, hx⟩]
+  refine Set.mem_iInter₂.2 fun a ha ↦ ?_
+  obtain rfl | hxa := eq_or_ne x a
+  · exact hPx
+  have hxS : x ∈ D.erase a := Finset.mem_erase.2 ⟨hxa, hx⟩
+  simpa [Finset.sdiff_erase_self ha] using
+    h _ (Finset.erase_ssubset ha) ⟨x, hxS⟩ (Set.mem_biUnion hxS hPx)
+
+-- (63c)
+theorem antiExh_biUnion_eq_inter_sInter (hD : D.Nonempty) :
+    antiExh (fun S ↦ ⋃ a ∈ S, P a) D = (⋃ a ∈ D, P a) ∩ ⋂₀ supClosure (P '' D) := by
+  obtain ⟨a, ha⟩ := hD
+  rw [antiExh_biUnion P ⟨a, ha⟩, Set.sInter_supClosure, Set.sInter_image]
+  simp only [Finset.mem_coe]
+  exact (Set.inter_eq_right.2 fun w hw ↦ Set.mem_biUnion ha (Set.mem_iInter₂.1 hw a ha)).symm
+
+-- (65), (66)
+theorem antiExh_eq_of_antitone {C : Set W → Set W} (hC : Antitone C) :
+    antiExh (fun S ↦ C (⋃ a ∈ S, P a)) D = C (⋃ a ∈ D, P a) :=
+  antiExh_eq_self fun _ hT _ ↦ hC (Set.biUnion_subset_biUnion_left (Finset.coe_subset.2 hT))
+
+-- (72), (70)
+theorem not_antiExh_ssubset_of_antitone {C : Set W → Set W} (hC : Antitone C) :
+    ¬ antiExh (fun S ↦ C (⋃ a ∈ S, P a)) D ⊂ C (⋃ a ∈ D, P a) := by
+  rw [antiExh_eq_of_antitone P hC]
+  exact ssubset_irrefl _
+
+-- (71)
+theorem antiExh_ssubset {a b : E} {w : W} (ha : a ∈ D) (hb : b ∈ D) (hPa : w ∈ P a)
+    (hPb : w ∉ P b) : antiExh (fun S ↦ ⋃ a ∈ S, P a) D ⊂ ⋃ a ∈ D, P a :=
+  (Set.ssubset_iff_of_subset antiExh_subset).2 ⟨w, Set.mem_biUnion ha hPa, fun h ↦
+    hPb (Set.mem_iInter₂.1 (antiExh_biUnion P ⟨a, ha⟩ ▸ h) b hb)⟩
+
+-- (83), (85)
+theorem antiExh_preimage_biUnion (R : SetRel W W) (hD : D.Nonempty) :
+    antiExh (fun S ↦ R.preimage (⋃ a ∈ S, P a)) D = ⋂ a ∈ D, R.preimage (P a) := by
+  simp only [SetRel.preimage_iUnion]
+  exact antiExh_biUnion _ hD
+
+end Antiexhaustive
 
 /-! ### Existential free-choice items, §6 and appendix A4 -/
 
@@ -205,9 +333,7 @@ theorem notMem_core_exactlyOne (hw : w ∈ R.dom)
   obtain ⟨hyD, hyS⟩ := Finset.mem_sdiff.1 hy
   exact hyS ((hz x ⟨hS.subset hx, hPx⟩).trans (hz y ⟨hyD, hPy⟩).symm ▸ hx)
 
-/-- Under a necessity modal, an existential free-choice item over a domain of two or more says that
-in every accessible world exactly one member is a witness and that every member is a witness in
-some accessible world, (116b) and (117d). -/
+-- (116b), (117d)
 theorem antiExh_core_exactlyOne_inter_dom (hD : 1 < D.card) :
     antiExh (fun S ↦ R.core (exactlyOne P S)) D ∩ R.dom =
       R.core (exactlyOne P D) ∩ (⋂ a ∈ D, R.preimage (P a)) ∩ R.dom := by
@@ -243,6 +369,25 @@ theorem card_le_one_of_forall_mem_core_exactlyOne (hw : w ∈ R.dom)
   exact (hz x ⟨ha, hPa⟩).trans (hz y ⟨hb, hPb⟩).symm
 
 end Necessity
+
+-- (84b)
+theorem antiExh_preimage_exactlyOne {R : SetRel W W} (hD : 1 < D.card) :
+    antiExh (fun S ↦ R.preimage (exactlyOne P S)) D =
+      {w | ∀ S ⊆ D, S.Nonempty → w ∈ R.preimage (exactlyOne P S)} := by
+  ext w
+  rw [mem_antiExh_iff]
+  refine ⟨fun ⟨hDw, h⟩ S hS hS' ↦ ?_, fun h ↦ ⟨h D le_rfl (Finset.card_pos.1 (by omega)),
+    .inl fun S hS hS' ↦ h S hS.subset hS'⟩⟩
+  obtain rfl | hne := eq_or_ne S D
+  · exact hDw
+  refine h.elim (fun h ↦ h S (hS.ssubset_of_ne hne) hS') fun h ↦ ?_
+  obtain ⟨v, ⟨x, ⟨hx, hPx⟩, -⟩, hv⟩ := hDw
+  refine absurd
+    ⟨v, ⟨x, ⟨Finset.mem_singleton_self x, hPx⟩, fun y hy ↦ Finset.mem_singleton.1 hy.1⟩, hv⟩
+    (h {x} ?_ (Finset.singleton_nonempty x))
+  refine (Finset.singleton_subset_iff.2 hx).ssubset_of_ne fun e ↦ ?_
+  rw [← e, Finset.card_singleton] at hD
+  exact lt_irrefl _ hD
 
 /-- In the model of (85) the evaluation world `0` accesses the two other worlds. -/
 def accessible : SetRel (Fin 3) (Fin 3) := {p | p.1 = 0 ∧ p.2 ≠ 0}
@@ -297,6 +442,64 @@ theorem antiExh_biUnion_eq_empty_of_isActualistic {actual : W → Set E}
 end Subtrigging
 
 /-! ### Universal free-choice items under a necessity modal, (93) -/
+
+/-- Under a necessity modal, a universal free-choice item over a domain of two or more says that
+every accessible world has a witness and that either every member is a witness at every
+accessible world or each member is the only witness at some accessible world, (93c). -/
+theorem antiExh_core_biUnion [DecidableEq E] (P : E → Set W) {D : Finset E} {R : SetRel W W}
+    (hD : 1 < D.card) :
+    antiExh (fun S ↦ R.core (⋃ a ∈ S, P a)) D =
+      R.core (⋃ a ∈ D, P a) ∩ ((⋂ a ∈ D, R.core (P a)) ∪
+        ⋂ a ∈ D, R.preimage (P a \ ⋃ b ∈ D.erase a, P b)) := by
+  ext w
+  rw [mem_antiExh_iff]
+  refine and_congr_right fun hDw ↦ or_congr ⟨fun h ↦ Set.mem_iInter₂.2 fun a ha ↦ ?_,
+    fun h S hS ⟨a, ha⟩ v hv ↦
+      Set.mem_biUnion ha (Set.mem_iInter₂.1 h a (hS.subset ha) hv)⟩
+    ⟨fun h ↦ Set.mem_iInter₂.2 fun a ha ↦ ?_, fun h S hS hS' hSw ↦ ?_⟩
+  · have := h {a} ((Finset.singleton_subset_iff.2 ha).ssubset_of_ne fun e ↦ by
+      rw [← e, Finset.card_singleton] at hD; exact lt_irrefl _ hD) (Finset.singleton_nonempty a)
+    simpa using this
+  · have hne : (D.erase a).Nonempty :=
+      Finset.card_pos.1 (by rw [Finset.card_erase_of_mem ha]; omega)
+    have hn := h _ (Finset.erase_ssubset ha) hne
+    simp only [SetRel.mem_core, not_forall] at hn
+    obtain ⟨v, hv, hn⟩ := hn
+    obtain ⟨x, hx, hPx⟩ := Set.mem_iUnion₂.1 (hDw hv)
+    have hxa : x = a := by_contra fun hxa ↦
+      hn (Set.mem_biUnion (Finset.mem_erase.2 ⟨hxa, hx⟩) hPx)
+    exact ⟨v, ⟨hxa ▸ hPx, hn⟩, hv⟩
+  · obtain ⟨a, ha, haS⟩ := Finset.exists_of_ssubset hS
+    obtain ⟨v, ⟨-, hnot⟩, hv⟩ := Set.mem_iInter₂.1 h a ha
+    obtain ⟨x, hx, hPx⟩ := Set.mem_iUnion₂.1 (hSw hv)
+    exact hnot (Set.mem_biUnion (Finset.mem_erase.2 ⟨fun e ↦ haS (e ▸ hx), hS.subset hx⟩) hPx)
+
+-- footnote 28: under necessity too the implicature is that each subdomain gives the rest
+theorem mem_antiExh_core_biUnion_iff [DecidableEq E] (P : E → Set W) {D : Finset E}
+    {R : SetRel W W} {w : W} (hD : 1 < D.card) :
+    w ∈ antiExh (fun S ↦ R.core (⋃ a ∈ S, P a)) D ↔ w ∈ R.core (⋃ a ∈ D, P a) ∧
+      ∀ S ⊂ D, S.Nonempty → w ∈ R.core (⋃ a ∈ S, P a) → w ∈ R.core (⋃ a ∈ D \ S, P a) := by
+  refine ⟨fun h ↦ ⟨h.1, fun S hS hS' ↦ mem_sdiff_of_mem_antiExh h hS hS'⟩, fun ⟨hDw, h⟩ ↦ ?_⟩
+  rw [antiExh_core_biUnion P hD]
+  have key (a : E) (ha : a ∈ D) (hS : w ∈ R.core (⋃ b ∈ D.erase a, P b)) : w ∈ R.core (P a) := by
+    have := h _ (Finset.erase_ssubset ha)
+      (Finset.card_pos.1 (by rw [Finset.card_erase_of_mem ha]; omega)) hS
+    simpa [Finset.sdiff_erase_self ha] using this
+  refine ⟨hDw, ?_⟩
+  by_cases hx : ∃ x ∈ D, w ∈ R.core (P x)
+  · obtain ⟨x, hx, hPx⟩ := hx
+    refine .inl (Set.mem_iInter₂.2 fun a ha ↦ ?_)
+    obtain rfl | hax := eq_or_ne a x
+    · exact hPx
+    · exact key a ha fun v hv ↦ Set.mem_biUnion (Finset.mem_erase.2 ⟨hax.symm, hx⟩) (hPx hv)
+  · refine .inr (Set.mem_iInter₂.2 fun a ha ↦ ?_)
+    have hn : w ∉ R.core (⋃ b ∈ D.erase a, P b) := fun hS ↦ hx ⟨a, ha, key a ha hS⟩
+    simp only [SetRel.mem_core, not_forall] at hn
+    obtain ⟨v, hv, hn⟩ := hn
+    obtain ⟨y, hy, hPy⟩ := Set.mem_iUnion₂.1 (hDw hv)
+    have hya : y = a := by_contra fun hya ↦
+      hn (Set.mem_biUnion (Finset.mem_erase.2 ⟨hya, hy⟩) hPy)
+    exact ⟨v, ⟨hya ▸ hPy, hn⟩, hv⟩
 
 /-- Doughnut `d` is tasted in world `1`, and doughnut `1` in world `2` as well. -/
 def tasted (d : Fin 2) : Set (Fin 3) := {w | w = 1 ∨ d = 1 ∧ w = 2}
@@ -442,36 +645,14 @@ structure Model (W E : Type*) where
   D : Finset E
   actual : W → Set E
 
-/-- The paper distinguishes universal and existential readings, (10) and (93), and the rhetorical
-and negative-polarity construals under negation, (64)–(65). -/
-inductive Reading where
-  | universal
-  | existential
-  | rhetorical
-  | negativePolarity
-  deriving DecidableEq, Repr
-
-/-- An environment is the context an item occurs in in one of the paper's examples. -/
-inductive Environment where
-  | episodic
-  | episodicSubtrigged
-  | negation
-  | negationSubtrigged
-  | future
-  | imperative
-  | possibility
-  | necessity
-  | generic
-  | negationNecessity
-  deriving DecidableEq, Repr
-
 /-- `env.lfs m r` lists the logical forms that yield the reading `r`. Negation over σ is the
 rhetorical reading, (64b),
 (69b), (91a), and σ over negation the negative-polarity one, (65a), (70a), (91c), as is σ over
 an item scoped out of negation, (75b). A modal over σ gives the universal reading, (93a), and σ
 over the modal the existential one, (84a), (93c). In a positive context σ gives the universal,
 (63) and (71). -/
-def Environment.lfs (m : Model W E) : Environment → Reading → List (LF W)
+def _root_.Chierchia2006.Examples.Environment.lfs (m : Model W E) :
+    Environment → Reading → List (LF W)
   | .episodic, .universal | .episodicSubtrigged, .universal | .generic, .universal =>
     [.freeze id id]
   | .negation, .rhetorical | .negationSubtrigged, .rhetorical => [.freeze (·ᶜ) id]
@@ -491,7 +672,7 @@ def Environment.lfs (m : Model W E) : Environment → Reading → List (LF W)
 possible witnesses, (82); a serial accessibility relation under a modal; and in an episodic
 sentence an actualist scope over a domain widened beyond the actual individuals, (67b), unless
 subtrigging anchors it to them, (68c). -/
-def Environment.Admissible (m : Model W E) : Environment → Prop
+def _root_.Chierchia2006.Examples.Environment.Admissible (m : Model W E) : Environment → Prop
   | .episodic | .negation =>
     1 < m.D.card ∧ IsActualistic m.actual m.P ∧ ∀ w, ∃ a ∈ m.D, a ∉ m.actual w
   | .episodicSubtrigged | .negationSubtrigged =>
@@ -791,35 +972,12 @@ end Witnesses
 
 /-! ### The rows -/
 
-/-- `Profile.ofKey s` is the profile that the row key `s` names. -/
-def Profile.ofKey : String → Option Profile
-  | "npiFci" => some npiFci
-  | "pureFci" => some pureFci
-  | "existentialNpiFci" => some existentialNpiFci
-  | "existentialPureFci" => some existentialPureFci
-  | _ => none
-
-/-- `Environment.ofKey s` is the environment that the row key `s` names. -/
-def Environment.ofKey : String → Option Environment
-  | "episodic" => some .episodic
-  | "episodicSubtrigged" => some .episodicSubtrigged
-  | "negation" => some .negation
-  | "negationSubtrigged" => some .negationSubtrigged
-  | "future" => some .future
-  | "imperative" => some .imperative
-  | "possibility" => some .possibility
-  | "necessity" => some .necessity
-  | "generic" => some .generic
-  | "negationNecessity" => some .negationNecessity
-  | _ => none
-
-/-- `Reading.ofKey s` is the reading that the row key `s` names. -/
-def Reading.ofKey : String → Option Reading
-  | "universal" => some .universal
-  | "existential" => some .existential
-  | "rhetorical" => some .rhetorical
-  | "negativePolarity" => some .negativePolarity
-  | _ => none
+/-- The profile of an item of the chart (94). -/
+def _root_.Chierchia2006.Examples.Item.profile : Item → Profile
+  | .npiFci => npiFci
+  | .pureFci => pureFci
+  | .existentialNpiFci => existentialNpiFci
+  | .existentialPureFci => existentialPureFci
 
 /-- The paper accepts a reading or a sentence it leaves unmarked or marks `?`. -/
 def Accepted (j : Judgment) : Prop := j = .acceptable ∨ j = .marginal
@@ -831,24 +989,22 @@ def Rejected (j : Judgment) : Prop := j = .questionable ∨ j = .unacceptable �
 
 instance (j : Judgment) : Decidable (Rejected j) := inferInstanceAs (Decidable (_ ∨ _))
 
-/-- `judgedReadings` parses each judged reading of a row that needs no covert device into the
-item's profile, the environment, the reading and its judgment. -/
+/-- `judgedReadings` lists, for each judged reading of an example that needs no covert device,
+the item's profile, the environment, the reading and its judgment. -/
 def judgedReadings : List (Profile × Environment × Reading × Judgment) :=
-  Examples.all.flatMap fun e ↦
-    if e.feature? "device" = none then
-      ((e.feature? "item").bind Profile.ofKey).toList.flatMap fun p ↦
-        ((e.feature? "environment").bind Environment.ofKey).toList.flatMap fun env ↦
-          e.readings.filterMap fun rj ↦ (Reading.ofKey rj.1).map fun r ↦ (p, env, r, rj.2)
+  Example.all.flatMap fun x ↦
+    if x.device = none then
+      x.item.toList.flatMap fun i ↦
+        x.environment.toList.flatMap fun env ↦ x.readings.map fun rj ↦ (i.profile, env, rj.1, rj.2)
     else []
 
-/-- `judgedSentences` parses each row that needs no covert device and judges the sentence as a
-whole. -/
+/-- `judgedSentences` lists the profile, the environment and the judgment of each example that
+needs no covert device and is judged as a whole. -/
 def judgedSentences : List (Profile × Environment × Judgment) :=
-  Examples.all.flatMap fun e ↦
-    if e.feature? "device" = none ∧ e.readings = [] then
-      ((e.feature? "item").bind Profile.ofKey).toList.flatMap fun p ↦
-        ((e.feature? "environment").bind Environment.ofKey).toList.map fun env ↦
-          (p, env, e.judgment)
+  Example.all.flatMap fun x ↦
+    if x.device = none ∧ x.readings = [] then
+      x.item.toList.flatMap fun i ↦
+        x.environment.toList.map fun env ↦ (i.profile, env, x.datum.judgment)
     else []
 
 /-- Proves that a reading is available from the lemmas above. -/
@@ -901,17 +1057,10 @@ theorem judgedSentences_predicted : ∀ x ∈ judgedSentences,
     | exact ⟨fun h ↦ absurd h (by decide), fun _ ↦ ⟨.rhetorical, by available⟩⟩
     | exact ⟨fun _ r ↦ by excluded, fun h ↦ absurd h (by decide)⟩
 
-theorem Profile.alternatives_of_ofKey {s : String} {p : Profile} (h : p ∈ Profile.ofKey s) :
-    p.alternatives = .min := by
-  unfold Profile.ofKey at h
-  split at h <;> simp_all <;> subst h <;> rfl
-
 -- (4), (8a), (89)
-theorem covertModal_available : ∀ e ∈ Examples.all, e.feature? "device" = some "covertModal" →
-    ∀ p ∈ (e.feature? "item").bind Profile.ofKey, Available p .necessity .existential :=
-  fun _ _ _ _ hp ↦
-    let ⟨_, _, h⟩ := Option.mem_bind_iff.1 hp
-    available_necessity_existential (Profile.alternatives_of_ofKey h)
+theorem covertModal_available (x : Example) (_ : x.device = some .covertModal) :
+    ∀ i ∈ x.item, Available i.profile .necessity .existential :=
+  fun i _ ↦ available_necessity_existential (by cases i <;> rfl)
 
 /-! ### Double duty on the implicational map -/
 

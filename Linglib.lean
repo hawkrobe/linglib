@@ -283,7 +283,6 @@ import Linglib.Semantics.Dynamic.State
 import Linglib.Semantics.Dynamic.Update
 import Linglib.Semantics.Events.Basic
 import Linglib.Semantics.Exhaustification.Disjunctive
-import Linglib.Semantics.Exhaustification.DomainAlternatives
 import Linglib.Semantics.Exhaustification.InnocentExclusion
 import Linglib.Semantics.Exhaustification.InnocentInclusion
 import Linglib.Semantics.Exhaustification.Presuppositional

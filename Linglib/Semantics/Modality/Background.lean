@@ -115,14 +115,15 @@ variable {g : Background W} {w b v : W}
 
 /-- A world verifying every premise of an ordering source is at least as good as every world. -/
 theorem le_of_mem_accessibleWorlds (hb : b ∈ g.accessibleWorlds w) (v : W) : b ≤[g w] v :=
-  fun _ hr _ ↦ Background.mem_accessibleWorlds.1 hb _ hr
+  (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ hr _ ↦ Background.mem_accessibleWorlds.1 hb _ hr
 
 /-- The worlds verifying every premise of an ordering source are those at least as good as one of
 them. -/
 theorem mem_accessibleWorlds_iff_le (hb : b ∈ g.accessibleWorlds w) :
     v ∈ g.accessibleWorlds w ↔ (v ≤[g w] b) :=
   ⟨fun hv ↦ le_of_mem_accessibleWorlds hv b, fun hvb ↦ Background.mem_accessibleWorlds.2
-    fun _ hr ↦ hvb _ hr (Background.mem_accessibleWorlds.1 hb _ hr)⟩
+    fun _ hr ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hvb _ hr
+      (Background.mem_accessibleWorlds.1 hb _ hr)⟩
 
 end Accessible
 
@@ -159,11 +160,14 @@ theorem Background.mem_bestWorlds_insert {f g : Background W} {p q : Set W} {w u
     (hq : q ∈ g w) (hpq : ∀ v ∈ q, v ∉ p) (hu : u ∈ f.bestWorlds g w) (huq : u ∈ q) :
     u ∈ f.bestWorlds (fun v ↦ insert p (g v)) w := by
   refine ⟨hu.1, fun v hv hvu ↦ ?_⟩
+  rw [Preorder.ofLowerSets_le_iff] at hvu ⊢
   have hvq : v ∈ q := hvu q (Set.mem_insert_of_mem p hq) huq
   intro r hr
   rcases hr with rfl | hr
   · exact fun hrv ↦ absurd hrv (hpq v hvq)
-  · exact hu.2 hv (fun r' hr' ↦ hvu r' (Set.mem_insert_of_mem p hr')) r hr
+  · exact (Preorder.ofLowerSets_le_iff _ _ _).1 (hu.2 hv
+      ((Preorder.ofLowerSets_le_iff _ _ _).2 fun r' hr' ↦ hvu r' (Set.mem_insert_of_mem p hr')))
+      r hr
 
 theorem Background.mem_bestWorlds_of_subset {f f' g : Background W} {w u : W}
     (h : f'.accessibleWorlds w ⊆ f.accessibleWorlds w) (hu : u ∈ f.bestWorlds g w)

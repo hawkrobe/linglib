@@ -89,7 +89,7 @@ theorem indistinguishable_iff : indistinguishable L w z ↔ ∀ P ∈ L, w ∈ P
 -- (10): with `L` closed under complement, indistinguishability is the ordering `L` generates
 theorem le_iff_indistinguishable (hc : ∀ P ∈ L, Pᶜ ∈ L) :
     (w ≤[L] z) ↔ indistinguishable L w z :=
-  ⟨fun h ↦ indistinguishable_iff.2 fun P hP ↦
+  (Preorder.ofLowerSets_le_iff L w z).trans ⟨fun h ↦ indistinguishable_iff.2 fun P hP ↦
       ⟨fun hx ↦ by_contra fun hy ↦ h Pᶜ (hc P hP) hy hx, h P hP⟩,
     fun h P hP hy ↦ (indistinguishable_iff.1 h P hP).2 hy⟩
 
@@ -104,7 +104,8 @@ theorem mem_iff_forall_indistinguishable (hc : ∀ P ∈ L, Pᶜ ∈ L) (hI : �
     ext w
     refine ⟨fun hx ↦ ?_, fun hx ↦ by_contra fun hxP ↦ hx _ ⟨w, hxP, rfl⟩ fun _ hQ ↦ hQ.2⟩
     rintro _ ⟨z, hy, rfl⟩ hxy
-    exact hy (h w z ((le_iff_indistinguishable hc).1 fun Q hQ hyQ ↦ hxy Q ⟨hQ, hyQ⟩) hx)
+    exact hy (h w z ((le_iff_indistinguishable hc).1
+      ((Preorder.ofLowerSets_le_iff _ _ _).2 fun Q hQ hyQ ↦ hxy Q ⟨hQ, hyQ⟩)) hx)
   rw [hP]
   exact hI _ fun _ ⟨z, _, hR⟩ ↦ hR ▸ hc _ (hcls z)
 
@@ -145,7 +146,7 @@ theorem ofLowerSets_eq_of_forall_exists_sInter {O O' : Set (Set W)} (h₁ : O �
     (h₂ : ∀ P ∈ O', ∃ H ⊆ O, P = ⋂₀ H) : ≤[O'] = ≤[O] :=
   Preorder.ofLowerSets_eq_of_subset h₁ fun P hP ↦ by
     obtain ⟨H, hH, rfl⟩ := h₂ P hP
-    exact fun _ _ h hb Q hQ ↦ h Q (hH hQ) (hb Q hQ)
+    exact fun _ _ h hb Q hQ ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 h Q (hH hQ) (hb Q hQ)
 
 /-! ### Compliance (§3) -/
 

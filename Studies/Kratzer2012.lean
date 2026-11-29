@@ -130,7 +130,9 @@ open Filter
 def atLeast : Background ℕ := fun _ ↦ Set.range Set.Ici
 
 private theorem le_atLeast_iff (w a b : ℕ) : (a ≤[atLeast w] b) ↔ b ≤ a :=
-  ⟨fun h ↦ h (Set.Ici b) ⟨b, rfl⟩ Set.self_mem_Ici, by rintro h _ ⟨n, rfl⟩ hn; exact le_trans hn h⟩
+  (Preorder.ofLowerSets_le_iff _ a b).trans
+    ⟨fun h ↦ h (Set.Ici b) ⟨b, rfl⟩ Set.self_mem_Ici,
+      by rintro h _ ⟨n, rfl⟩ hn; exact le_trans hn h⟩
 
 theorem bestWorlds_atLeast (w : ℕ) : Background.bestWorlds ⊥ atLeast w = ∅ := by
   ext u
