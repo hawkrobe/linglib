@@ -448,9 +448,6 @@ def all : List (Form Cell) := [f_8_kikopo, f_8_kisiki, f_8_kitabo, f_8_mutunda, 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_8_kikopo.analysis, f_8_kisiki.analysis, f_8_kitabo.analysis,
   f_8_mutunda.analysis, f_8_mutema.analysis, f_9a.analysis, f_9b.analysis, f_10b.analysis,

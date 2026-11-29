@@ -403,7 +403,4 @@ def all : List (Form Cell) := [dal, dal_long, dul, dul_long, ryby, ryby_long, su
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end Short1993.Wordlist

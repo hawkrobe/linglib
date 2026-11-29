@@ -198,6 +198,22 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `same_affix`. -/
+  | same_affix
+  /-- The relation the source names `second_order_schema`. -/
+  | second_order_schema
+  /-- The relation the source names `same_stem`. -/
+  | same_stem
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .same_affix => "same_affix"
+  | .second_order_schema => "second_order_schema"
+  | .same_stem => "same_stem"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.like_a_boy, Lexemes.like_a_fool,
   Lexemes.like_a_child, Lexemes.like_trump, Lexemes.careful, Lexemes.careless, Lexemes.clueless,
@@ -210,31 +226,38 @@ def all : List (Form Cell) := [boyish, foolish, childish, trumpish, careful, car
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "audring2019_boyish_foolish", form := boyish, target := foolish, relation := "same_affix",
-    source := [
-      ⟨"audring-2019", "(8)"⟩
-    ] },
-  { id := "audring2019_boyish_childish", form := boyish, target := childish,
-    relation := "same_affix", source := [
-      ⟨"audring-2019", "(8)"⟩
-    ] },
-  { id := "audring2019_foolish_childish", form := foolish, target := childish,
-    relation := "same_affix", source := [
-      ⟨"audring-2019", "(8)"⟩
-    ] },
-  { id := "audring2019_careful_careless", form := careful, target := careless,
-    relation := "second_order_schema", source := [
-      ⟨"audring-2019", "5"⟩
-    ] },
-  { id := "audring2019_childish_childless", form := childish, target := childless,
-    relation := "same_stem", source := [
-      ⟨"audring-2019", "(10)"⟩
-    ] },
-  { id := "audring2019_helpful_helpless", form := helpful, target := helpless,
-    relation := "second_order_schema", source := [
-      ⟨"audring-2019", "(12)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .same_affix => [
+    { id := "audring2019_boyish_foolish", form := Wordlist.boyish, target := Wordlist.foolish,
+      relation := .same_affix, source := [
+        ⟨"audring-2019", "(8)"⟩
+      ] },
+    { id := "audring2019_boyish_childish", form := Wordlist.boyish, target := Wordlist.childish,
+      relation := .same_affix, source := [
+        ⟨"audring-2019", "(8)"⟩
+      ] },
+    { id := "audring2019_foolish_childish", form := Wordlist.foolish, target := Wordlist.childish,
+      relation := .same_affix, source := [
+        ⟨"audring-2019", "(8)"⟩
+      ] }]
+  | .second_order_schema => [
+    { id := "audring2019_careful_careless", form := Wordlist.careful, target := Wordlist.careless,
+      relation := .second_order_schema, source := [
+        ⟨"audring-2019", "5"⟩
+      ] },
+    { id := "audring2019_helpful_helpless", form := Wordlist.helpful, target := Wordlist.helpless,
+      relation := .second_order_schema, source := [
+        ⟨"audring-2019", "(12)"⟩
+      ] }]
+  | .same_stem => [
+    { id := "audring2019_childish_childless", form := Wordlist.childish, target := Wordlist.childless,
+      relation := .same_stem, source := [
+        ⟨"audring-2019", "(10)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.same_affix, .second_order_schema, .same_stem].flatMap Relation.rows
 
 end Audring2019.Wordlist

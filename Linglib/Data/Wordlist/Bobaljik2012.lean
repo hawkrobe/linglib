@@ -5298,9 +5298,6 @@ def all : List (Form Cell) := [eng_good_positive, eng_good_comparative, eng_good
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := [krl_many_superlative_questionnaire]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every root-class judgment of the data. -/
 def rootClasses : List (RootClasses Cell) := [eng_good.roots, swe_good.roots, got_good.roots,
   cim_good.roots, ces_good.roots, hbs_good.roots, sorb_good.roots, ukr_good_dobr.roots,

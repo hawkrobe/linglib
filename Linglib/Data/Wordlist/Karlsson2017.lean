@@ -2474,7 +2474,4 @@ def all : List (Form Cell) := [auto, auton, hanet, kenet, meidat, teidat, heidat
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end Karlsson2017.Wordlist

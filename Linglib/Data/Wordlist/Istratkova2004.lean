@@ -2304,6 +2304,19 @@ def Lexeme.marked : Lexeme → Cell → List (Form Cell)
     | .prs_1sg => [Wordlist.t2_na_pre_raz_dam]
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `imperfective`. -/
+  | imperfective
+  /-- The relation the source names `prefixation`. -/
+  | prefixation
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .imperfective => "imperfective"
+  | .prefixation => "prefixation"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -3026,339 +3039,351 @@ def marked : List (Form Cell) := [f_6a_alt, f_6b_alt, f_6c_alt, f_6d_alt, f_6e_a
   f_18d, f_18e, f_18f, f_20e, f_20f, f_24a, f_25b_alt, f_25f, f_27b, f_28a, f_28b, f_29_alt, f_30b,
   t3_na_po_pro_dam, t3_raz_po_pro_dam, t2_pre_na_raz_dam, t2_po_pre_na_raz_dam, t2_na_pre_raz_dam]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "istratkova2004_r_1a_ipf_imperfective", form := f_1a, target := f_1a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1a)"⟩
-    ] },
-  { id := "istratkova2004_r_1b_ipf_imperfective", form := f_1b, target := f_1b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1b)"⟩
-    ] },
-  { id := "istratkova2004_r_1c_ipf_imperfective", form := f_1c, target := f_1c_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1c)"⟩
-    ] },
-  { id := "istratkova2004_r_1d_ipf_imperfective", form := f_1d, target := f_1d_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1d)"⟩
-    ] },
-  { id := "istratkova2004_r_1e_ipf_imperfective", form := f_1e, target := f_1e_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1e)"⟩
-    ] },
-  { id := "istratkova2004_r_1f_ipf_imperfective", form := f_1f, target := f_1f_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1f)"⟩
-    ] },
-  { id := "istratkova2004_r_1g_ipf_imperfective", form := f_1g, target := f_1g_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1g)"⟩
-    ] },
-  { id := "istratkova2004_r_1h_ipf_imperfective", form := f_1h, target := f_1h_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1h)"⟩
-    ] },
-  { id := "istratkova2004_r_1i_ipf_imperfective", form := f_1i, target := f_1i_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1i)"⟩
-    ] },
-  { id := "istratkova2004_r_1j_ipf_imperfective", form := f_1j, target := f_1j_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1j)"⟩
-    ] },
-  { id := "istratkova2004_r_1k_ipf_imperfective", form := f_1k, target := f_1k_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1k)"⟩
-    ] },
-  { id := "istratkova2004_r_3a_ipf_imperfective", form := f_3a, target := f_3a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3a)"⟩
-    ] },
-  { id := "istratkova2004_r_3b_ipf_imperfective", form := f_3b, target := f_3b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3b)"⟩
-    ] },
-  { id := "istratkova2004_r_3c_ipf_imperfective", form := f_3c, target := f_3c_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3c)"⟩
-    ] },
-  { id := "istratkova2004_r_3d_ipf_imperfective", form := f_3d, target := f_3d_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3d)"⟩
-    ] },
-  { id := "istratkova2004_r_3e_ipf_imperfective", form := f_3e, target := f_3e_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3e)"⟩
-    ] },
-  { id := "istratkova2004_r_3f_ipf_imperfective", form := f_3f, target := f_3f_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3f)"⟩
-    ] },
-  { id := "istratkova2004_r_3h_ipf_imperfective", form := f_3h, target := f_3h_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3h)"⟩
-    ] },
-  { id := "istratkova2004_r_3i_ipf_imperfective", form := f_3i, target := f_3i_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3i)"⟩
-    ] },
-  { id := "istratkova2004_r_4a_ipf_imperfective", form := f_4a, target := f_4a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4a)"⟩
-    ] },
-  { id := "istratkova2004_r_4b_ipf_imperfective", form := f_4b, target := f_4b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4b)"⟩
-    ] },
-  { id := "istratkova2004_r_5a_ipf_imperfective", form := f_5a, target := f_5a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5a)"⟩
-    ] },
-  { id := "istratkova2004_r_5b_ipf_imperfective", form := f_5b, target := f_5b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5b)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_alt_imperfective", form := f_6a, target := f_6a_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_prefixation", form := f_6a_base, target := f_6a,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_alt_imperfective", form := f_6b, target := f_6b_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_prefixation", form := f_6b_base, target := f_6b,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_alt_imperfective", form := f_6c, target := f_6c_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_prefixation", form := f_6c_base, target := f_6c,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_alt_imperfective", form := f_6d, target := f_6d_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_prefixation", form := f_6d_base, target := f_6d,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_alt_imperfective", form := f_6e, target := f_6e_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_prefixation", form := f_6e_base, target := f_6e,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_alt_imperfective", form := f_6f, target := f_6f_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_prefixation", form := f_6e_base, target := f_6f,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_7_ipf_imperfective", form := f_7, target := f_7_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(7)"⟩
-    ] },
-  { id := "istratkova2004_r_24a_alt_imperfective", form := f_24a, target := f_24a_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24a)"⟩
-    ] },
-  { id := "istratkova2004_r_24b_ipf_imperfective", form := f_24b, target := f_24b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24b)"⟩
-    ] },
-  { id := "istratkova2004_r_25g_ipf_imperfective", form := f_25g, target := f_25g_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(25g)"⟩
-    ] },
-  { id := "istratkova2004_r_26a_ipf_imperfective", form := f_26a, target := f_26a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26a)"⟩
-    ] },
-  { id := "istratkova2004_r_26b_ipf_imperfective", form := f_26b, target := f_26b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26b)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .imperfective => [
+    { id := "istratkova2004_r_1a_ipf_imperfective", form := Wordlist.f_1a,
+      target := Wordlist.f_1a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1a)"⟩
+      ] },
+    { id := "istratkova2004_r_1b_ipf_imperfective", form := Wordlist.f_1b,
+      target := Wordlist.f_1b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1b)"⟩
+      ] },
+    { id := "istratkova2004_r_1c_ipf_imperfective", form := Wordlist.f_1c,
+      target := Wordlist.f_1c_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1c)"⟩
+      ] },
+    { id := "istratkova2004_r_1d_ipf_imperfective", form := Wordlist.f_1d,
+      target := Wordlist.f_1d_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1d)"⟩
+      ] },
+    { id := "istratkova2004_r_1e_ipf_imperfective", form := Wordlist.f_1e,
+      target := Wordlist.f_1e_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1e)"⟩
+      ] },
+    { id := "istratkova2004_r_1f_ipf_imperfective", form := Wordlist.f_1f,
+      target := Wordlist.f_1f_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1f)"⟩
+      ] },
+    { id := "istratkova2004_r_1g_ipf_imperfective", form := Wordlist.f_1g,
+      target := Wordlist.f_1g_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1g)"⟩
+      ] },
+    { id := "istratkova2004_r_1h_ipf_imperfective", form := Wordlist.f_1h,
+      target := Wordlist.f_1h_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1h)"⟩
+      ] },
+    { id := "istratkova2004_r_1i_ipf_imperfective", form := Wordlist.f_1i,
+      target := Wordlist.f_1i_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1i)"⟩
+      ] },
+    { id := "istratkova2004_r_1j_ipf_imperfective", form := Wordlist.f_1j,
+      target := Wordlist.f_1j_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1j)"⟩
+      ] },
+    { id := "istratkova2004_r_1k_ipf_imperfective", form := Wordlist.f_1k,
+      target := Wordlist.f_1k_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1k)"⟩
+      ] },
+    { id := "istratkova2004_r_3a_ipf_imperfective", form := Wordlist.f_3a,
+      target := Wordlist.f_3a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3a)"⟩
+      ] },
+    { id := "istratkova2004_r_3b_ipf_imperfective", form := Wordlist.f_3b,
+      target := Wordlist.f_3b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3b)"⟩
+      ] },
+    { id := "istratkova2004_r_3c_ipf_imperfective", form := Wordlist.f_3c,
+      target := Wordlist.f_3c_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3c)"⟩
+      ] },
+    { id := "istratkova2004_r_3d_ipf_imperfective", form := Wordlist.f_3d,
+      target := Wordlist.f_3d_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3d)"⟩
+      ] },
+    { id := "istratkova2004_r_3e_ipf_imperfective", form := Wordlist.f_3e,
+      target := Wordlist.f_3e_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3e)"⟩
+      ] },
+    { id := "istratkova2004_r_3f_ipf_imperfective", form := Wordlist.f_3f,
+      target := Wordlist.f_3f_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3f)"⟩
+      ] },
+    { id := "istratkova2004_r_3h_ipf_imperfective", form := Wordlist.f_3h,
+      target := Wordlist.f_3h_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3h)"⟩
+      ] },
+    { id := "istratkova2004_r_3i_ipf_imperfective", form := Wordlist.f_3i,
+      target := Wordlist.f_3i_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3i)"⟩
+      ] },
+    { id := "istratkova2004_r_4a_ipf_imperfective", form := Wordlist.f_4a,
+      target := Wordlist.f_4a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4a)"⟩
+      ] },
+    { id := "istratkova2004_r_4b_ipf_imperfective", form := Wordlist.f_4b,
+      target := Wordlist.f_4b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4b)"⟩
+      ] },
+    { id := "istratkova2004_r_5a_ipf_imperfective", form := Wordlist.f_5a,
+      target := Wordlist.f_5a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5a)"⟩
+      ] },
+    { id := "istratkova2004_r_5b_ipf_imperfective", form := Wordlist.f_5b,
+      target := Wordlist.f_5b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5b)"⟩
+      ] },
+    { id := "istratkova2004_r_6a_alt_imperfective", form := Wordlist.f_6a,
+      target := Wordlist.f_6a_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_alt_imperfective", form := Wordlist.f_6b,
+      target := Wordlist.f_6b_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_alt_imperfective", form := Wordlist.f_6c,
+      target := Wordlist.f_6c_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_alt_imperfective", form := Wordlist.f_6d,
+      target := Wordlist.f_6d_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_alt_imperfective", form := Wordlist.f_6e,
+      target := Wordlist.f_6e_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_alt_imperfective", form := Wordlist.f_6f,
+      target := Wordlist.f_6f_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] },
+    { id := "istratkova2004_r_7_ipf_imperfective", form := Wordlist.f_7, target := Wordlist.f_7_ipf,
+      relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(7)"⟩
+      ] },
+    { id := "istratkova2004_r_24a_alt_imperfective", form := Wordlist.f_24a,
+      target := Wordlist.f_24a_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24a)"⟩
+      ] },
+    { id := "istratkova2004_r_24b_ipf_imperfective", form := Wordlist.f_24b,
+      target := Wordlist.f_24b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24b)"⟩
+      ] },
+    { id := "istratkova2004_r_25g_ipf_imperfective", form := Wordlist.f_25g,
+      target := Wordlist.f_25g_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(25g)"⟩
+      ] },
+    { id := "istratkova2004_r_26a_ipf_imperfective", form := Wordlist.f_26a,
+      target := Wordlist.f_26a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26a)"⟩
+      ] },
+    { id := "istratkova2004_r_26b_ipf_imperfective", form := Wordlist.f_26b,
+      target := Wordlist.f_26b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26b)"⟩
+      ] }]
+  | .prefixation => [
+    { id := "istratkova2004_r_6a_prefixation", form := Wordlist.f_6a_base, target := Wordlist.f_6a,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_prefixation", form := Wordlist.f_6b_base, target := Wordlist.f_6b,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_prefixation", form := Wordlist.f_6c_base, target := Wordlist.f_6c,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_prefixation", form := Wordlist.f_6d_base, target := Wordlist.f_6d,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_prefixation", form := Wordlist.f_6e_base, target := Wordlist.f_6e,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_prefixation", form := Wordlist.f_6e_base, target := Wordlist.f_6f,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.imperfective, .prefixation].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .imperfective => [
+    { id := "istratkova2004_r_1a_ipf_imperfective", form := Wordlist.f_1a.analysis,
+      target := Wordlist.f_1a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1a)"⟩
+      ] },
+    { id := "istratkova2004_r_1b_ipf_imperfective", form := Wordlist.f_1b.analysis,
+      target := Wordlist.f_1b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1b)"⟩
+      ] },
+    { id := "istratkova2004_r_1c_ipf_imperfective", form := Wordlist.f_1c.analysis,
+      target := Wordlist.f_1c_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1c)"⟩
+      ] },
+    { id := "istratkova2004_r_1d_ipf_imperfective", form := Wordlist.f_1d.analysis,
+      target := Wordlist.f_1d_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1d)"⟩
+      ] },
+    { id := "istratkova2004_r_1e_ipf_imperfective", form := Wordlist.f_1e.analysis,
+      target := Wordlist.f_1e_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1e)"⟩
+      ] },
+    { id := "istratkova2004_r_1f_ipf_imperfective", form := Wordlist.f_1f.analysis,
+      target := Wordlist.f_1f_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1f)"⟩
+      ] },
+    { id := "istratkova2004_r_1g_ipf_imperfective", form := Wordlist.f_1g.analysis,
+      target := Wordlist.f_1g_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1g)"⟩
+      ] },
+    { id := "istratkova2004_r_1h_ipf_imperfective", form := Wordlist.f_1h.analysis,
+      target := Wordlist.f_1h_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1h)"⟩
+      ] },
+    { id := "istratkova2004_r_1i_ipf_imperfective", form := Wordlist.f_1i.analysis,
+      target := Wordlist.f_1i_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1i)"⟩
+      ] },
+    { id := "istratkova2004_r_1j_ipf_imperfective", form := Wordlist.f_1j.analysis,
+      target := Wordlist.f_1j_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1j)"⟩
+      ] },
+    { id := "istratkova2004_r_1k_ipf_imperfective", form := Wordlist.f_1k.analysis,
+      target := Wordlist.f_1k_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1k)"⟩
+      ] },
+    { id := "istratkova2004_r_3a_ipf_imperfective", form := Wordlist.f_3a.analysis,
+      target := Wordlist.f_3a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3a)"⟩
+      ] },
+    { id := "istratkova2004_r_3b_ipf_imperfective", form := Wordlist.f_3b.analysis,
+      target := Wordlist.f_3b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3b)"⟩
+      ] },
+    { id := "istratkova2004_r_3c_ipf_imperfective", form := Wordlist.f_3c.analysis,
+      target := Wordlist.f_3c_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3c)"⟩
+      ] },
+    { id := "istratkova2004_r_3d_ipf_imperfective", form := Wordlist.f_3d.analysis,
+      target := Wordlist.f_3d_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3d)"⟩
+      ] },
+    { id := "istratkova2004_r_3e_ipf_imperfective", form := Wordlist.f_3e.analysis,
+      target := Wordlist.f_3e_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3e)"⟩
+      ] },
+    { id := "istratkova2004_r_3f_ipf_imperfective", form := Wordlist.f_3f.analysis,
+      target := Wordlist.f_3f_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3f)"⟩
+      ] },
+    { id := "istratkova2004_r_3h_ipf_imperfective", form := Wordlist.f_3h.analysis,
+      target := Wordlist.f_3h_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3h)"⟩
+      ] },
+    { id := "istratkova2004_r_3i_ipf_imperfective", form := Wordlist.f_3i.analysis,
+      target := Wordlist.f_3i_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3i)"⟩
+      ] },
+    { id := "istratkova2004_r_4a_ipf_imperfective", form := Wordlist.f_4a.analysis,
+      target := Wordlist.f_4a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4a)"⟩
+      ] },
+    { id := "istratkova2004_r_4b_ipf_imperfective", form := Wordlist.f_4b.analysis,
+      target := Wordlist.f_4b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4b)"⟩
+      ] },
+    { id := "istratkova2004_r_5a_ipf_imperfective", form := Wordlist.f_5a.analysis,
+      target := Wordlist.f_5a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5a)"⟩
+      ] },
+    { id := "istratkova2004_r_5b_ipf_imperfective", form := Wordlist.f_5b.analysis,
+      target := Wordlist.f_5b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5b)"⟩
+      ] },
+    { id := "istratkova2004_r_6a_alt_imperfective", form := Wordlist.f_6a.analysis,
+      target := Wordlist.f_6a_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_alt_imperfective", form := Wordlist.f_6b.analysis,
+      target := Wordlist.f_6b_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_alt_imperfective", form := Wordlist.f_6c.analysis,
+      target := Wordlist.f_6c_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_alt_imperfective", form := Wordlist.f_6d.analysis,
+      target := Wordlist.f_6d_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_alt_imperfective", form := Wordlist.f_6e.analysis,
+      target := Wordlist.f_6e_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_alt_imperfective", form := Wordlist.f_6f.analysis,
+      target := Wordlist.f_6f_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] },
+    { id := "istratkova2004_r_7_ipf_imperfective", form := Wordlist.f_7.analysis,
+      target := Wordlist.f_7_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(7)"⟩
+      ] },
+    { id := "istratkova2004_r_24a_alt_imperfective", form := Wordlist.f_24a.analysis,
+      target := Wordlist.f_24a_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24a)"⟩
+      ] },
+    { id := "istratkova2004_r_24b_ipf_imperfective", form := Wordlist.f_24b.analysis,
+      target := Wordlist.f_24b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24b)"⟩
+      ] },
+    { id := "istratkova2004_r_25g_ipf_imperfective", form := Wordlist.f_25g.analysis,
+      target := Wordlist.f_25g_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(25g)"⟩
+      ] },
+    { id := "istratkova2004_r_26a_ipf_imperfective", form := Wordlist.f_26a.analysis,
+      target := Wordlist.f_26a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26a)"⟩
+      ] },
+    { id := "istratkova2004_r_26b_ipf_imperfective", form := Wordlist.f_26b.analysis,
+      target := Wordlist.f_26b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26b)"⟩
+      ] }]
+  | .prefixation => [
+    { id := "istratkova2004_r_6a_prefixation", form := Wordlist.f_6a_base.analysis,
+      target := Wordlist.f_6a.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_prefixation", form := Wordlist.f_6b_base.analysis,
+      target := Wordlist.f_6b.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_prefixation", form := Wordlist.f_6c_base.analysis,
+      target := Wordlist.f_6c.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_prefixation", form := Wordlist.f_6d_base.analysis,
+      target := Wordlist.f_6d.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_prefixation", form := Wordlist.f_6e_base.analysis,
+      target := Wordlist.f_6e.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_prefixation", form := Wordlist.f_6e_base.analysis,
+      target := Wordlist.f_6f.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "istratkova2004_r_1a_ipf_imperfective", form := f_1a.analysis,
-    target := f_1a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1a)"⟩
-    ] },
-  { id := "istratkova2004_r_1b_ipf_imperfective", form := f_1b.analysis,
-    target := f_1b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1b)"⟩
-    ] },
-  { id := "istratkova2004_r_1c_ipf_imperfective", form := f_1c.analysis,
-    target := f_1c_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1c)"⟩
-    ] },
-  { id := "istratkova2004_r_1d_ipf_imperfective", form := f_1d.analysis,
-    target := f_1d_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1d)"⟩
-    ] },
-  { id := "istratkova2004_r_1e_ipf_imperfective", form := f_1e.analysis,
-    target := f_1e_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1e)"⟩
-    ] },
-  { id := "istratkova2004_r_1f_ipf_imperfective", form := f_1f.analysis,
-    target := f_1f_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1f)"⟩
-    ] },
-  { id := "istratkova2004_r_1g_ipf_imperfective", form := f_1g.analysis,
-    target := f_1g_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1g)"⟩
-    ] },
-  { id := "istratkova2004_r_1h_ipf_imperfective", form := f_1h.analysis,
-    target := f_1h_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1h)"⟩
-    ] },
-  { id := "istratkova2004_r_1i_ipf_imperfective", form := f_1i.analysis,
-    target := f_1i_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1i)"⟩
-    ] },
-  { id := "istratkova2004_r_1j_ipf_imperfective", form := f_1j.analysis,
-    target := f_1j_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1j)"⟩
-    ] },
-  { id := "istratkova2004_r_1k_ipf_imperfective", form := f_1k.analysis,
-    target := f_1k_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1k)"⟩
-    ] },
-  { id := "istratkova2004_r_3a_ipf_imperfective", form := f_3a.analysis,
-    target := f_3a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3a)"⟩
-    ] },
-  { id := "istratkova2004_r_3b_ipf_imperfective", form := f_3b.analysis,
-    target := f_3b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3b)"⟩
-    ] },
-  { id := "istratkova2004_r_3c_ipf_imperfective", form := f_3c.analysis,
-    target := f_3c_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3c)"⟩
-    ] },
-  { id := "istratkova2004_r_3d_ipf_imperfective", form := f_3d.analysis,
-    target := f_3d_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3d)"⟩
-    ] },
-  { id := "istratkova2004_r_3e_ipf_imperfective", form := f_3e.analysis,
-    target := f_3e_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3e)"⟩
-    ] },
-  { id := "istratkova2004_r_3f_ipf_imperfective", form := f_3f.analysis,
-    target := f_3f_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3f)"⟩
-    ] },
-  { id := "istratkova2004_r_3h_ipf_imperfective", form := f_3h.analysis,
-    target := f_3h_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3h)"⟩
-    ] },
-  { id := "istratkova2004_r_3i_ipf_imperfective", form := f_3i.analysis,
-    target := f_3i_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3i)"⟩
-    ] },
-  { id := "istratkova2004_r_4a_ipf_imperfective", form := f_4a.analysis,
-    target := f_4a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4a)"⟩
-    ] },
-  { id := "istratkova2004_r_4b_ipf_imperfective", form := f_4b.analysis,
-    target := f_4b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4b)"⟩
-    ] },
-  { id := "istratkova2004_r_5a_ipf_imperfective", form := f_5a.analysis,
-    target := f_5a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5a)"⟩
-    ] },
-  { id := "istratkova2004_r_5b_ipf_imperfective", form := f_5b.analysis,
-    target := f_5b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5b)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_alt_imperfective", form := f_6a.analysis,
-    target := f_6a_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_prefixation", form := f_6a_base.analysis, target := f_6a.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_alt_imperfective", form := f_6b.analysis,
-    target := f_6b_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_prefixation", form := f_6b_base.analysis, target := f_6b.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_alt_imperfective", form := f_6c.analysis,
-    target := f_6c_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_prefixation", form := f_6c_base.analysis, target := f_6c.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_alt_imperfective", form := f_6d.analysis,
-    target := f_6d_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_prefixation", form := f_6d_base.analysis, target := f_6d.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_alt_imperfective", form := f_6e.analysis,
-    target := f_6e_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_prefixation", form := f_6e_base.analysis, target := f_6e.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_alt_imperfective", form := f_6f.analysis,
-    target := f_6f_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_prefixation", form := f_6e_base.analysis, target := f_6f.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_7_ipf_imperfective", form := f_7.analysis, target := f_7_ipf.analysis,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(7)"⟩
-    ] },
-  { id := "istratkova2004_r_24a_alt_imperfective", form := f_24a.analysis,
-    target := f_24a_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24a)"⟩
-    ] },
-  { id := "istratkova2004_r_24b_ipf_imperfective", form := f_24b.analysis,
-    target := f_24b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24b)"⟩
-    ] },
-  { id := "istratkova2004_r_25g_ipf_imperfective", form := f_25g.analysis,
-    target := f_25g_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(25g)"⟩
-    ] },
-  { id := "istratkova2004_r_26a_ipf_imperfective", form := f_26a.analysis,
-    target := f_26a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26a)"⟩
-    ] },
-  { id := "istratkova2004_r_26b_ipf_imperfective", form := f_26b.analysis,
-    target := f_26b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26b)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.imperfective, .prefixation].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_2a.analysis, f_2b.analysis, f_2c.analysis, f_2d.analysis,

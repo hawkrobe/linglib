@@ -809,9 +809,6 @@ def all : List (Form Cell) := [pumicestone, generalPublic, division, branches, t
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [pumicestone.analysis, generalPublic.analysis, division.analysis,
   branches.analysis, twentySevenDa.analysis, piousMenDa.analysis, airDa.analysis,

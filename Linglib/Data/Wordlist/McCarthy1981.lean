@@ -1567,7 +1567,4 @@ def all : List (Form Cell) := [ktb_I_perf_act, ktb_I_perf_pas, ktb_I_impe_act, k
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end McCarthy1981.Wordlist

@@ -285,6 +285,16 @@ def Lexeme.marked : Lexeme → Cell → List (Form Cell)
     | _ => []
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `imperfective`. -/
+  | imperfective
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .imperfective => "imperfective"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.zabrosil_throw_into, Lexemes.zabrosil_give_up,
   Lexemes.zabrosal_begin_to_throw, Lexemes.povybrasyvatj, Lexemes.powchodzili, Lexemes.ponarazkaza,
@@ -296,15 +306,20 @@ def all : List (Form Cell) := [f_1a, f_1b, f_1c, f_4a, f_4c, f_3a, f_3e, f_58za,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := [f_4b, f_4d, f_58za_alt]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "svenonius2004_r_58za_alt_imperfective", form := f_58za, target := f_58za_alt,
-    relation := "imperfective", source := [
-      ⟨"svenonius-2004", "§4.1 (58) discussion"⟩
-    ] },
-  { id := "svenonius2004_r_58po_alt_imperfective", form := f_58po, target := f_58po_alt,
-    relation := "imperfective", source := [
-      ⟨"svenonius-2004", "§4.1 (58) discussion"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .imperfective => [
+    { id := "svenonius2004_r_58za_alt_imperfective", form := Wordlist.f_58za,
+      target := Wordlist.f_58za_alt, relation := .imperfective, source := [
+        ⟨"svenonius-2004", "§4.1 (58) discussion"⟩
+      ] },
+    { id := "svenonius2004_r_58po_alt_imperfective", form := Wordlist.f_58po,
+      target := Wordlist.f_58po_alt, relation := .imperfective, source := [
+        ⟨"svenonius-2004", "§4.1 (58) discussion"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.imperfective].flatMap Relation.rows
 
 end Svenonius2004.Wordlist

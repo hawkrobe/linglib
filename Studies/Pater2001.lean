@@ -214,10 +214,10 @@ def meNper (cs : List Morph.Kind → List (Constraint Cand)) (cands : Finset Out
 
 /-- What an Indonesian relation of the table predicts for its base. -/
 def predict (cs : List Morph.Kind → List (Constraint Cand)) (cands : Finset Outcome) :
-    String → List Segment → Option (List Segment)
-  | "meN-", w => meN cs cands w
-  | "meN- per-", w => meNper cs cands w
-  | _, _ => none
+    Wordlist.Relation → List Segment → Option (List Segment)
+  | .meN, w => meN cs cands w
+  | .meNPer, w => meNper cs cands w
+  | .um, _ => none
 
 /-! ### Muna -/
 
@@ -323,14 +323,14 @@ theorem ncRanking_mispredicts_per :
 
 /-- *-um-* creates no nasal before a voiceless obstruent, so *NC̥ rates every Muna candidate
 alike and cannot be what makes voiceless consonants fuse. -/
-theorem nc_muna : ∀ r ∈ Wordlist.relations, r.relation = "-um-" →
+theorem nc_muna : ∀ r ∈ Wordlist.Relation.rows .um,
     ∀ root ∈ segmentsOf Muna.mnb r.form, ∀ c ∈ Muna.cands root, nc c = 0 := by
   decide +kernel
 
 /-- Under *PL/LAB², IDENT[PHAREXP] ≫ MAX ≫ UNIFORMITY, *-um-* fuses with a root-initial
 voiceless labial and is deleted before a voiced or implosive one. Every form of the table
 follows but *wanu*, which Pater leaves to a lexically specific faithfulness constraint. -/
-theorem muna_predicts : ∀ r ∈ Wordlist.relations, r.relation = "-um-" →
+theorem muna_predicts : ∀ r ∈ Wordlist.Relation.rows .um,
     ((segmentsOf Muna.mnb r.form).bind (Muna.um Muna.ranking) = segmentsOf Muna.mnb r.target ↔
       r.target ≠ Wordlist.wanu_irr) := by
   decide +kernel
@@ -346,7 +346,7 @@ theorem max_baru :
 /-- Under NASASSIM, IDENT[PHAREXP] ≫ CRISPEDGE[PRWD] ≫ UNIFORMITY ≫ IDENT[PLACE], every Indonesian
 form of the table follows: the prefix nasal fuses with a voiceless obstruent at the left edge of
 a root, and assimilates to a voiced one and to the *p* of *per-*. -/
-theorem indonesian_predicts : ∀ r ∈ Wordlist.relations, r.relation ≠ "-um-" →
+theorem indonesian_predicts : ∀ r ∈ Wordlist.relations, r.relation ≠ .um →
     (segmentsOf Indonesian.ind r.form).bind (predict ranking .univ r.relation) =
       segmentsOf Indonesian.ind r.target := by
   decide +kernel

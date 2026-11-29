@@ -3264,9 +3264,6 @@ def all : List (Form Cell) := [bu, chang, dai, duo, fan, fang, fen, ge, guo, hu,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [bu.analysis, chang.analysis, dai.analysis, duo.analysis,
   fan.analysis, fang.analysis, fen.analysis, ge.analysis, guo.analysis, hu.analysis, jie.analysis,

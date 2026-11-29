@@ -2017,6 +2017,16 @@ def Lexeme.marked : Lexeme → Cell → List (Form Cell)
     | _ => []
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `imperfective`. -/
+  | imperfective
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .imperfective => "imperfective"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -2805,171 +2815,181 @@ def marked : List (Form Cell) := [f_24b, f_32a, f_32b, f_42a, f_42b, f_42c, f_45
   f_48, f_56a, f_56c, f_58a, f_58b, f_58c, f_59a, f_61a, f_61b, f_63b, f_67a_si, f_67b_si, f_67c_si,
   f_69a_si, f_69b_si, f_69c_si, f_73a, f_74, f_76_a, f_76_b, f_78, f_79b, f_81f]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "jablonska2004_r_31a_imperfective", form := f_30, target := f_31a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(31a)"⟩
-    ] },
-  { id := "jablonska2004_r_59a_imperfective", form := f_3a, target := f_59a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(59a)"⟩
-    ] },
-  { id := "jablonska2004_r_62b_imperfective", form := f_62a, target := f_62b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(62b)"⟩
-    ] },
-  { id := "jablonska2004_r_67a_si_imperfective", form := f_67a_pf, target := f_67a_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67a)"⟩
-    ] },
-  { id := "jablonska2004_r_67b_si_imperfective", form := f_67b_pf, target := f_67b_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67b)"⟩
-    ] },
-  { id := "jablonska2004_r_67c_si_imperfective", form := f_67c_pf, target := f_67c_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67c)"⟩
-    ] },
-  { id := "jablonska2004_r_69a_si_imperfective", form := f_69a_pf, target := f_69a_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69a)"⟩
-    ] },
-  { id := "jablonska2004_r_69b_si_imperfective", form := f_69b_pf, target := f_69b_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69b)"⟩
-    ] },
-  { id := "jablonska2004_r_69c_si_imperfective", form := f_69c_pf, target := f_69c_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69c)"⟩
-    ] },
-  { id := "jablonska2004_r_74_imperfective", form := f_3a, target := f_74,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(74)"⟩
-    ] },
-  { id := "jablonska2004_r_76_a_imperfective", form := f_75a, target := f_76_a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_76_b_imperfective", form := f_75a, target := f_76_b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_77_imperfective", form := f_75a, target := f_77,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(77)"⟩
-    ] },
-  { id := "jablonska2004_r_78_imperfective", form := f_75b, target := f_78,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(78)"⟩
-    ] },
-  { id := "jablonska2004_r_79b_imperfective", form := f_79a, target := f_79b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79b)"⟩
-    ] },
-  { id := "jablonska2004_r_79d_imperfective", form := f_79a, target := f_79d,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79d)"⟩
-    ] },
-  { id := "jablonska2004_r_82a_imperfective", form := f_81a, target := f_82a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82a)"⟩
-    ] },
-  { id := "jablonska2004_r_82b_imperfective", form := f_81b, target := f_82b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82b)"⟩
-    ] },
-  { id := "jablonska2004_r_82c_imperfective", form := f_81c, target := f_82c,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82c)"⟩
-    ] },
-  { id := "jablonska2004_r_82d_imperfective", form := f_81d, target := f_82d,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82d)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .imperfective => [
+    { id := "jablonska2004_r_31a_imperfective", form := Wordlist.f_30, target := Wordlist.f_31a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(31a)"⟩
+      ] },
+    { id := "jablonska2004_r_59a_imperfective", form := Wordlist.f_3a, target := Wordlist.f_59a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(59a)"⟩
+      ] },
+    { id := "jablonska2004_r_62b_imperfective", form := Wordlist.f_62a, target := Wordlist.f_62b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(62b)"⟩
+      ] },
+    { id := "jablonska2004_r_67a_si_imperfective", form := Wordlist.f_67a_pf,
+      target := Wordlist.f_67a_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67a)"⟩
+      ] },
+    { id := "jablonska2004_r_67b_si_imperfective", form := Wordlist.f_67b_pf,
+      target := Wordlist.f_67b_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67b)"⟩
+      ] },
+    { id := "jablonska2004_r_67c_si_imperfective", form := Wordlist.f_67c_pf,
+      target := Wordlist.f_67c_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67c)"⟩
+      ] },
+    { id := "jablonska2004_r_69a_si_imperfective", form := Wordlist.f_69a_pf,
+      target := Wordlist.f_69a_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69a)"⟩
+      ] },
+    { id := "jablonska2004_r_69b_si_imperfective", form := Wordlist.f_69b_pf,
+      target := Wordlist.f_69b_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69b)"⟩
+      ] },
+    { id := "jablonska2004_r_69c_si_imperfective", form := Wordlist.f_69c_pf,
+      target := Wordlist.f_69c_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69c)"⟩
+      ] },
+    { id := "jablonska2004_r_74_imperfective", form := Wordlist.f_3a, target := Wordlist.f_74,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(74)"⟩
+      ] },
+    { id := "jablonska2004_r_76_a_imperfective", form := Wordlist.f_75a, target := Wordlist.f_76_a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_76_b_imperfective", form := Wordlist.f_75a, target := Wordlist.f_76_b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_77_imperfective", form := Wordlist.f_75a, target := Wordlist.f_77,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(77)"⟩
+      ] },
+    { id := "jablonska2004_r_78_imperfective", form := Wordlist.f_75b, target := Wordlist.f_78,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(78)"⟩
+      ] },
+    { id := "jablonska2004_r_79b_imperfective", form := Wordlist.f_79a, target := Wordlist.f_79b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79b)"⟩
+      ] },
+    { id := "jablonska2004_r_79d_imperfective", form := Wordlist.f_79a, target := Wordlist.f_79d,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79d)"⟩
+      ] },
+    { id := "jablonska2004_r_82a_imperfective", form := Wordlist.f_81a, target := Wordlist.f_82a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82a)"⟩
+      ] },
+    { id := "jablonska2004_r_82b_imperfective", form := Wordlist.f_81b, target := Wordlist.f_82b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82b)"⟩
+      ] },
+    { id := "jablonska2004_r_82c_imperfective", form := Wordlist.f_81c, target := Wordlist.f_82c,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82c)"⟩
+      ] },
+    { id := "jablonska2004_r_82d_imperfective", form := Wordlist.f_81d, target := Wordlist.f_82d,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82d)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.imperfective].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .imperfective => [
+    { id := "jablonska2004_r_31a_imperfective", form := Wordlist.f_30.analysis,
+      target := Wordlist.f_31a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(31a)"⟩
+      ] },
+    { id := "jablonska2004_r_59a_imperfective", form := Wordlist.f_3a.analysis,
+      target := Wordlist.f_59a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(59a)"⟩
+      ] },
+    { id := "jablonska2004_r_62b_imperfective", form := Wordlist.f_62a.analysis,
+      target := Wordlist.f_62b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(62b)"⟩
+      ] },
+    { id := "jablonska2004_r_67a_si_imperfective", form := Wordlist.f_67a_pf.analysis,
+      target := Wordlist.f_67a_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67a)"⟩
+      ] },
+    { id := "jablonska2004_r_67b_si_imperfective", form := Wordlist.f_67b_pf.analysis,
+      target := Wordlist.f_67b_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67b)"⟩
+      ] },
+    { id := "jablonska2004_r_67c_si_imperfective", form := Wordlist.f_67c_pf.analysis,
+      target := Wordlist.f_67c_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67c)"⟩
+      ] },
+    { id := "jablonska2004_r_69a_si_imperfective", form := Wordlist.f_69a_pf.analysis,
+      target := Wordlist.f_69a_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69a)"⟩
+      ] },
+    { id := "jablonska2004_r_69b_si_imperfective", form := Wordlist.f_69b_pf.analysis,
+      target := Wordlist.f_69b_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69b)"⟩
+      ] },
+    { id := "jablonska2004_r_69c_si_imperfective", form := Wordlist.f_69c_pf.analysis,
+      target := Wordlist.f_69c_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69c)"⟩
+      ] },
+    { id := "jablonska2004_r_74_imperfective", form := Wordlist.f_3a.analysis,
+      target := Wordlist.f_74.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(74)"⟩
+      ] },
+    { id := "jablonska2004_r_76_a_imperfective", form := Wordlist.f_75a.analysis,
+      target := Wordlist.f_76_a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_76_b_imperfective", form := Wordlist.f_75a.analysis,
+      target := Wordlist.f_76_b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_77_imperfective", form := Wordlist.f_75a.analysis,
+      target := Wordlist.f_77.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(77)"⟩
+      ] },
+    { id := "jablonska2004_r_78_imperfective", form := Wordlist.f_75b.analysis,
+      target := Wordlist.f_78.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(78)"⟩
+      ] },
+    { id := "jablonska2004_r_79b_imperfective", form := Wordlist.f_79a.analysis,
+      target := Wordlist.f_79b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79b)"⟩
+      ] },
+    { id := "jablonska2004_r_79d_imperfective", form := Wordlist.f_79a.analysis,
+      target := Wordlist.f_79d.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79d)"⟩
+      ] },
+    { id := "jablonska2004_r_82a_imperfective", form := Wordlist.f_81a.analysis,
+      target := Wordlist.f_82a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82a)"⟩
+      ] },
+    { id := "jablonska2004_r_82b_imperfective", form := Wordlist.f_81b.analysis,
+      target := Wordlist.f_82b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82b)"⟩
+      ] },
+    { id := "jablonska2004_r_82c_imperfective", form := Wordlist.f_81c.analysis,
+      target := Wordlist.f_82c.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82c)"⟩
+      ] },
+    { id := "jablonska2004_r_82d_imperfective", form := Wordlist.f_81d.analysis,
+      target := Wordlist.f_82d.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82d)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "jablonska2004_r_31a_imperfective", form := f_30.analysis, target := f_31a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(31a)"⟩
-    ] },
-  { id := "jablonska2004_r_59a_imperfective", form := f_3a.analysis, target := f_59a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(59a)"⟩
-    ] },
-  { id := "jablonska2004_r_62b_imperfective", form := f_62a.analysis, target := f_62b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(62b)"⟩
-    ] },
-  { id := "jablonska2004_r_67a_si_imperfective", form := f_67a_pf.analysis,
-    target := f_67a_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67a)"⟩
-    ] },
-  { id := "jablonska2004_r_67b_si_imperfective", form := f_67b_pf.analysis,
-    target := f_67b_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67b)"⟩
-    ] },
-  { id := "jablonska2004_r_67c_si_imperfective", form := f_67c_pf.analysis,
-    target := f_67c_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67c)"⟩
-    ] },
-  { id := "jablonska2004_r_69a_si_imperfective", form := f_69a_pf.analysis,
-    target := f_69a_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69a)"⟩
-    ] },
-  { id := "jablonska2004_r_69b_si_imperfective", form := f_69b_pf.analysis,
-    target := f_69b_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69b)"⟩
-    ] },
-  { id := "jablonska2004_r_69c_si_imperfective", form := f_69c_pf.analysis,
-    target := f_69c_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69c)"⟩
-    ] },
-  { id := "jablonska2004_r_74_imperfective", form := f_3a.analysis, target := f_74.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(74)"⟩
-    ] },
-  { id := "jablonska2004_r_76_a_imperfective", form := f_75a.analysis, target := f_76_a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_76_b_imperfective", form := f_75a.analysis, target := f_76_b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_77_imperfective", form := f_75a.analysis, target := f_77.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(77)"⟩
-    ] },
-  { id := "jablonska2004_r_78_imperfective", form := f_75b.analysis, target := f_78.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(78)"⟩
-    ] },
-  { id := "jablonska2004_r_79b_imperfective", form := f_79a.analysis, target := f_79b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79b)"⟩
-    ] },
-  { id := "jablonska2004_r_79d_imperfective", form := f_79a.analysis, target := f_79d.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79d)"⟩
-    ] },
-  { id := "jablonska2004_r_82a_imperfective", form := f_81a.analysis, target := f_82a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82a)"⟩
-    ] },
-  { id := "jablonska2004_r_82b_imperfective", form := f_81b.analysis, target := f_82b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82b)"⟩
-    ] },
-  { id := "jablonska2004_r_82c_imperfective", form := f_81c.analysis, target := f_82c.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82c)"⟩
-    ] },
-  { id := "jablonska2004_r_82d_imperfective", form := f_81d.analysis, target := f_82d.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82d)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.imperfective].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_3a.analysis, f_3b.analysis, f_3c.analysis, f_3d.analysis,

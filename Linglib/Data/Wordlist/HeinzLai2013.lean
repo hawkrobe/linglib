@@ -147,9 +147,6 @@ def all : List (Form Cell) := [ipin, elin, sonun, pulun]
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [ipin.analysis, elin.analysis, sonun.analysis, pulun.analysis]
 

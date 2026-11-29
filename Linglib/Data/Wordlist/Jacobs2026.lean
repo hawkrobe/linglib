@@ -1022,9 +1022,6 @@ def all : List (Form Cell) := [navalis, natalis, criminalis, solaris, militaris,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [navalis.analysis, natalis.analysis, criminalis.analysis,
   solaris.analysis, militaris.analysis, lunaris.analysis, floralis.analysis, lateralis.analysis,

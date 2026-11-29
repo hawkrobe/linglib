@@ -219,6 +219,16 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `top-down suppletion`. -/
+  | topDownSuppletion
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .topDownSuppletion => "top-down suppletion"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.this_in_hand, Lexemes.this, Lexemes.that,
   Lexemes.neg, Lexemes.what, Lexemes.which, Lexemes.who]
@@ -231,35 +241,40 @@ def all : List (Form Cell) := [this_in_hand_short, this_in_hand_long, this_short
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "brodkin2026_this_in_hand", form := this_in_hand_short, target := this_in_hand_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] },
-  { id := "brodkin2026_this", form := this_short, target := this_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] },
-  { id := "brodkin2026_that", form := that_short, target := that_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] },
-  { id := "brodkin2026_neg", form := neg_short, target := neg_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] },
-  { id := "brodkin2026_what", form := what_short, target := what_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] },
-  { id := "brodkin2026_which", form := which_short, target := which_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] },
-  { id := "brodkin2026_who", form := who_short, target := who_long,
-    relation := "top-down suppletion", source := [
-      ⟨"brodkin-2026", "(44)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .topDownSuppletion => [
+    { id := "brodkin2026_this_in_hand", form := Wordlist.this_in_hand_short,
+      target := Wordlist.this_in_hand_long, relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] },
+    { id := "brodkin2026_this", form := Wordlist.this_short, target := Wordlist.this_long,
+      relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] },
+    { id := "brodkin2026_that", form := Wordlist.that_short, target := Wordlist.that_long,
+      relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] },
+    { id := "brodkin2026_neg", form := Wordlist.neg_short, target := Wordlist.neg_long,
+      relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] },
+    { id := "brodkin2026_what", form := Wordlist.what_short, target := Wordlist.what_long,
+      relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] },
+    { id := "brodkin2026_which", form := Wordlist.which_short, target := Wordlist.which_long,
+      relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] },
+    { id := "brodkin2026_who", form := Wordlist.who_short, target := Wordlist.who_long,
+      relation := .topDownSuppletion, source := [
+        ⟨"brodkin-2026", "(44)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.topDownSuppletion].flatMap Relation.rows
 
 end Brodkin2026.Wordlist

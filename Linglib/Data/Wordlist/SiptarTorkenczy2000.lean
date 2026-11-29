@@ -966,6 +966,28 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `1pl`. -/
+  | «1pl»
+  /-- The relation the source names `ablative`. -/
+  | ablative
+  /-- The relation the source names `dative`. -/
+  | dative
+  /-- The relation the source names `allative`. -/
+  | allative
+  /-- The relation the source names `inessive`. -/
+  | inessive
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .«1pl» => "1pl"
+  | .ablative => "ablative"
+  | .dative => "dative"
+  | .allative => "allative"
+  | .inessive => "inessive"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -1246,379 +1268,407 @@ def all : List (Form Cell) := [haz, hazunk, haztol, haznak, hazhoz, tuz, tuzunk,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazunk", form := haz, target := hazunk,
-    relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(13a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haztol", form := haz, target := haztol,
-    relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(13b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haznak", form := haz, target := haznak,
-    relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(13c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazhoz", form := haz, target := hazhoz,
-    relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(13d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzunk", form := tuz, target := tuzunk,
-    relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(14a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuztol", form := tuz, target := tuztol,
-    relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(14b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuznek", form := tuz, target := tuznek,
-    relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(14c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzhoz", form := tuz, target := tuzhoz,
-    relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(14d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizunk", form := viz, target := vizunk,
-    relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(15a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viztol", form := viz, target := viztol,
-    relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(15b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viznek", form := viz, target := viznek,
-    relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(15c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizhez", form := viz, target := vizhez,
-    relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(15d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosunk", form := piros,
-    target := pirosunk, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(16a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirostol", form := piros,
-    target := pirostol, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(16b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosnak", form := piros,
-    target := pirosnak, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(16c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_piroshoz", form := piros,
-    target := piroshoz, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(16d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszunk", form := nuansz,
-    target := nuanszunk, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(17a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansztol", form := nuansz,
-    target := nuansztol, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(17b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansznak", form := nuansz,
-    target := nuansznak, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(17c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszhoz", form := nuansz,
-    target := nuanszhoz, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(17d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregunk", form := oreg, target := oregunk,
-    relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(18a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregtol", form := oreg, target := oregtol,
-    relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(18b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregnek", form := oreg, target := oregnek,
-    relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(18c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oreghez", form := oreg, target := oreghez,
-    relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(18d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsunk", form := szemolcs,
-    target := szemolcsunk, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(19a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcstol", form := szemolcs,
-    target := szemolcstol, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(19b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsnek", form := szemolcs,
-    target := szemolcsnek, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(19c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcshoz", form := szemolcs,
-    target := szemolcshoz, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(19d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforunk", form := sofor,
-    target := soforunk, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(20a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofortol", form := sofor,
-    target := sofortol, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(20b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofornek", form := sofor,
-    target := sofornek, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(20c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforhoz", form := sofor,
-    target := soforhoz, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(20d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirunk", form := papir,
-    target := papirunk, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(21a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirtol", form := papir,
-    target := papirtol, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(21b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirnak", form := papir,
-    target := papirnak, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(21c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirhoz", form := papir,
-    target := papirhoz, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(21d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidunk", form := hid, target := hidunk,
-    relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(22a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidtol", form := hid, target := hidtol,
-    relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(22b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidnak", form := hid, target := hidnak,
-    relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(22c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidhoz", form := hid, target := hidhoz,
-    relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(22d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexunk", form := kodex,
-    target := kodexunk, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(23a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodextol", form := kodex,
-    target := kodextol, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(23b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexnek", form := kodex,
-    target := kodexnek, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(23c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexhez", form := kodex,
-    target := kodexhez, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(23d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelban", form := dzsungel,
-    target := dzsungelban, relation := "inessive", source := [
-      ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
-    ] },
-  { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelben", form := dzsungel,
-    target := dzsungelben, relation := "inessive", source := [
-      ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .«1pl» => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazunk", form := Wordlist.haz,
+      target := Wordlist.hazunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(13a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzunk", form := Wordlist.tuz,
+      target := Wordlist.tuzunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(14a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizunk", form := Wordlist.viz,
+      target := Wordlist.vizunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(15a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosunk", form := Wordlist.piros,
+      target := Wordlist.pirosunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(16a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszunk", form := Wordlist.nuansz,
+      target := Wordlist.nuanszunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(17a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregunk", form := Wordlist.oreg,
+      target := Wordlist.oregunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(18a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsunk", form := Wordlist.szemolcs,
+      target := Wordlist.szemolcsunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(19a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforunk", form := Wordlist.sofor,
+      target := Wordlist.soforunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(20a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirunk", form := Wordlist.papir,
+      target := Wordlist.papirunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(21a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidunk", form := Wordlist.hid,
+      target := Wordlist.hidunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(22a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexunk", form := Wordlist.kodex,
+      target := Wordlist.kodexunk, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(23a)"⟩
+      ] }]
+  | .ablative => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haztol", form := Wordlist.haz,
+      target := Wordlist.haztol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(13b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuztol", form := Wordlist.tuz,
+      target := Wordlist.tuztol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(14b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viztol", form := Wordlist.viz,
+      target := Wordlist.viztol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(15b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirostol", form := Wordlist.piros,
+      target := Wordlist.pirostol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(16b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansztol", form := Wordlist.nuansz,
+      target := Wordlist.nuansztol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(17b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregtol", form := Wordlist.oreg,
+      target := Wordlist.oregtol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(18b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcstol", form := Wordlist.szemolcs,
+      target := Wordlist.szemolcstol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(19b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofortol", form := Wordlist.sofor,
+      target := Wordlist.sofortol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(20b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirtol", form := Wordlist.papir,
+      target := Wordlist.papirtol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(21b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidtol", form := Wordlist.hid,
+      target := Wordlist.hidtol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(22b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodextol", form := Wordlist.kodex,
+      target := Wordlist.kodextol, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(23b)"⟩
+      ] }]
+  | .dative => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haznak", form := Wordlist.haz,
+      target := Wordlist.haznak, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(13c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuznek", form := Wordlist.tuz,
+      target := Wordlist.tuznek, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(14c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viznek", form := Wordlist.viz,
+      target := Wordlist.viznek, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(15c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosnak", form := Wordlist.piros,
+      target := Wordlist.pirosnak, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(16c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansznak", form := Wordlist.nuansz,
+      target := Wordlist.nuansznak, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(17c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregnek", form := Wordlist.oreg,
+      target := Wordlist.oregnek, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(18c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsnek", form := Wordlist.szemolcs,
+      target := Wordlist.szemolcsnek, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(19c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofornek", form := Wordlist.sofor,
+      target := Wordlist.sofornek, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(20c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirnak", form := Wordlist.papir,
+      target := Wordlist.papirnak, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(21c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidnak", form := Wordlist.hid,
+      target := Wordlist.hidnak, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(22c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexnek", form := Wordlist.kodex,
+      target := Wordlist.kodexnek, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(23c)"⟩
+      ] }]
+  | .allative => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazhoz", form := Wordlist.haz,
+      target := Wordlist.hazhoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(13d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzhoz", form := Wordlist.tuz,
+      target := Wordlist.tuzhoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(14d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizhez", form := Wordlist.viz,
+      target := Wordlist.vizhez, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(15d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_piroshoz", form := Wordlist.piros,
+      target := Wordlist.piroshoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(16d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszhoz", form := Wordlist.nuansz,
+      target := Wordlist.nuanszhoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(17d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oreghez", form := Wordlist.oreg,
+      target := Wordlist.oreghez, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(18d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcshoz", form := Wordlist.szemolcs,
+      target := Wordlist.szemolcshoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(19d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforhoz", form := Wordlist.sofor,
+      target := Wordlist.soforhoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(20d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirhoz", form := Wordlist.papir,
+      target := Wordlist.papirhoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(21d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidhoz", form := Wordlist.hid,
+      target := Wordlist.hidhoz, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(22d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexhez", form := Wordlist.kodex,
+      target := Wordlist.kodexhez, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(23d)"⟩
+      ] }]
+  | .inessive => [
+    { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelban", form := Wordlist.dzsungel,
+      target := Wordlist.dzsungelban, relation := .inessive, source := [
+        ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
+      ] },
+    { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelben", form := Wordlist.dzsungel,
+      target := Wordlist.dzsungelben, relation := .inessive, source := [
+        ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.«1pl», .ablative, .dative, .allative, .inessive].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .«1pl» => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazunk", form := Wordlist.haz.analysis,
+      target := Wordlist.hazunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(13a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzunk", form := Wordlist.tuz.analysis,
+      target := Wordlist.tuzunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(14a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizunk", form := Wordlist.viz.analysis,
+      target := Wordlist.vizunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(15a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosunk", form := Wordlist.piros.analysis,
+      target := Wordlist.pirosunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(16a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszunk",
+      form := Wordlist.nuansz.analysis, target := Wordlist.nuanszunk.analysis, relation := .«1pl»,
+      source := [
+        ⟨"siptar-torkenczy-2000", "(17a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregunk", form := Wordlist.oreg.analysis,
+      target := Wordlist.oregunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(18a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsunk",
+      form := Wordlist.szemolcs.analysis, target := Wordlist.szemolcsunk.analysis, relation := .«1pl»,
+      source := [
+        ⟨"siptar-torkenczy-2000", "(19a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforunk", form := Wordlist.sofor.analysis,
+      target := Wordlist.soforunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(20a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirunk", form := Wordlist.papir.analysis,
+      target := Wordlist.papirunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(21a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidunk", form := Wordlist.hid.analysis,
+      target := Wordlist.hidunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(22a)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexunk", form := Wordlist.kodex.analysis,
+      target := Wordlist.kodexunk.analysis, relation := .«1pl», source := [
+        ⟨"siptar-torkenczy-2000", "(23a)"⟩
+      ] }]
+  | .ablative => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haztol", form := Wordlist.haz.analysis,
+      target := Wordlist.haztol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(13b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuztol", form := Wordlist.tuz.analysis,
+      target := Wordlist.tuztol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(14b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viztol", form := Wordlist.viz.analysis,
+      target := Wordlist.viztol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(15b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirostol", form := Wordlist.piros.analysis,
+      target := Wordlist.pirostol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(16b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansztol",
+      form := Wordlist.nuansz.analysis, target := Wordlist.nuansztol.analysis, relation := .ablative,
+      source := [
+        ⟨"siptar-torkenczy-2000", "(17b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregtol", form := Wordlist.oreg.analysis,
+      target := Wordlist.oregtol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(18b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcstol",
+      form := Wordlist.szemolcs.analysis, target := Wordlist.szemolcstol.analysis,
+      relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(19b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofortol", form := Wordlist.sofor.analysis,
+      target := Wordlist.sofortol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(20b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirtol", form := Wordlist.papir.analysis,
+      target := Wordlist.papirtol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(21b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidtol", form := Wordlist.hid.analysis,
+      target := Wordlist.hidtol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(22b)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodextol", form := Wordlist.kodex.analysis,
+      target := Wordlist.kodextol.analysis, relation := .ablative, source := [
+        ⟨"siptar-torkenczy-2000", "(23b)"⟩
+      ] }]
+  | .dative => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haznak", form := Wordlist.haz.analysis,
+      target := Wordlist.haznak.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(13c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuznek", form := Wordlist.tuz.analysis,
+      target := Wordlist.tuznek.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(14c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viznek", form := Wordlist.viz.analysis,
+      target := Wordlist.viznek.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(15c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosnak", form := Wordlist.piros.analysis,
+      target := Wordlist.pirosnak.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(16c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansznak",
+      form := Wordlist.nuansz.analysis, target := Wordlist.nuansznak.analysis, relation := .dative,
+      source := [
+        ⟨"siptar-torkenczy-2000", "(17c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregnek", form := Wordlist.oreg.analysis,
+      target := Wordlist.oregnek.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(18c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsnek",
+      form := Wordlist.szemolcs.analysis, target := Wordlist.szemolcsnek.analysis,
+      relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(19c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofornek", form := Wordlist.sofor.analysis,
+      target := Wordlist.sofornek.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(20c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirnak", form := Wordlist.papir.analysis,
+      target := Wordlist.papirnak.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(21c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidnak", form := Wordlist.hid.analysis,
+      target := Wordlist.hidnak.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(22c)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexnek", form := Wordlist.kodex.analysis,
+      target := Wordlist.kodexnek.analysis, relation := .dative, source := [
+        ⟨"siptar-torkenczy-2000", "(23c)"⟩
+      ] }]
+  | .allative => [
+    { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazhoz", form := Wordlist.haz.analysis,
+      target := Wordlist.hazhoz.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(13d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzhoz", form := Wordlist.tuz.analysis,
+      target := Wordlist.tuzhoz.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(14d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizhez", form := Wordlist.viz.analysis,
+      target := Wordlist.vizhez.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(15d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_piros_siptartorkenczy2000_piroshoz", form := Wordlist.piros.analysis,
+      target := Wordlist.piroshoz.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(16d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszhoz",
+      form := Wordlist.nuansz.analysis, target := Wordlist.nuanszhoz.analysis, relation := .allative,
+      source := [
+        ⟨"siptar-torkenczy-2000", "(17d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oreghez", form := Wordlist.oreg.analysis,
+      target := Wordlist.oreghez.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(18d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcshoz",
+      form := Wordlist.szemolcs.analysis, target := Wordlist.szemolcshoz.analysis,
+      relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(19d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforhoz", form := Wordlist.sofor.analysis,
+      target := Wordlist.soforhoz.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(20d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirhoz", form := Wordlist.papir.analysis,
+      target := Wordlist.papirhoz.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(21d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidhoz", form := Wordlist.hid.analysis,
+      target := Wordlist.hidhoz.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(22d)"⟩
+      ] },
+    { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexhez", form := Wordlist.kodex.analysis,
+      target := Wordlist.kodexhez.analysis, relation := .allative, source := [
+        ⟨"siptar-torkenczy-2000", "(23d)"⟩
+      ] }]
+  | .inessive => [
+    { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelban",
+      form := Wordlist.dzsungel.analysis, target := Wordlist.dzsungelban.analysis,
+      relation := .inessive, source := [
+        ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
+      ] },
+    { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelben",
+      form := Wordlist.dzsungel.analysis, target := Wordlist.dzsungelben.analysis,
+      relation := .inessive, source := [
+        ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazunk", form := haz.analysis,
-    target := hazunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(13a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haztol", form := haz.analysis,
-    target := haztol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(13b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_haznak", form := haz.analysis,
-    target := haznak.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(13c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_haz_siptartorkenczy2000_hazhoz", form := haz.analysis,
-    target := hazhoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(13d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzunk", form := tuz.analysis,
-    target := tuzunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(14a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuztol", form := tuz.analysis,
-    target := tuztol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(14b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuznek", form := tuz.analysis,
-    target := tuznek.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(14c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_tuz_siptartorkenczy2000_tuzhoz", form := tuz.analysis,
-    target := tuzhoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(14d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizunk", form := viz.analysis,
-    target := vizunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(15a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viztol", form := viz.analysis,
-    target := viztol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(15b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_viznek", form := viz.analysis,
-    target := viznek.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(15c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_viz_siptartorkenczy2000_vizhez", form := viz.analysis,
-    target := vizhez.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(15d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosunk", form := piros.analysis,
-    target := pirosunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(16a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirostol", form := piros.analysis,
-    target := pirostol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(16b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_pirosnak", form := piros.analysis,
-    target := pirosnak.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(16c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_piros_siptartorkenczy2000_piroshoz", form := piros.analysis,
-    target := piroshoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(16d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszunk", form := nuansz.analysis,
-    target := nuanszunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(17a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansztol", form := nuansz.analysis,
-    target := nuansztol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(17b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuansznak", form := nuansz.analysis,
-    target := nuansznak.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(17c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_nuansz_siptartorkenczy2000_nuanszhoz", form := nuansz.analysis,
-    target := nuanszhoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(17d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregunk", form := oreg.analysis,
-    target := oregunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(18a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregtol", form := oreg.analysis,
-    target := oregtol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(18b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oregnek", form := oreg.analysis,
-    target := oregnek.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(18c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_oreg_siptartorkenczy2000_oreghez", form := oreg.analysis,
-    target := oreghez.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(18d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsunk", form := szemolcs.analysis,
-    target := szemolcsunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(19a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcstol", form := szemolcs.analysis,
-    target := szemolcstol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(19b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcsnek", form := szemolcs.analysis,
-    target := szemolcsnek.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(19c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_szemolcs_siptartorkenczy2000_szemolcshoz", form := szemolcs.analysis,
-    target := szemolcshoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(19d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforunk", form := sofor.analysis,
-    target := soforunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(20a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofortol", form := sofor.analysis,
-    target := sofortol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(20b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_sofornek", form := sofor.analysis,
-    target := sofornek.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(20c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_sofor_siptartorkenczy2000_soforhoz", form := sofor.analysis,
-    target := soforhoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(20d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirunk", form := papir.analysis,
-    target := papirunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(21a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirtol", form := papir.analysis,
-    target := papirtol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(21b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirnak", form := papir.analysis,
-    target := papirnak.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(21c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_papir_siptartorkenczy2000_papirhoz", form := papir.analysis,
-    target := papirhoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(21d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidunk", form := hid.analysis,
-    target := hidunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(22a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidtol", form := hid.analysis,
-    target := hidtol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(22b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidnak", form := hid.analysis,
-    target := hidnak.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(22c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_hid_siptartorkenczy2000_hidhoz", form := hid.analysis,
-    target := hidhoz.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(22d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexunk", form := kodex.analysis,
-    target := kodexunk.analysis, relation := "1pl", source := [
-      ⟨"siptar-torkenczy-2000", "(23a)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodextol", form := kodex.analysis,
-    target := kodextol.analysis, relation := "ablative", source := [
-      ⟨"siptar-torkenczy-2000", "(23b)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexnek", form := kodex.analysis,
-    target := kodexnek.analysis, relation := "dative", source := [
-      ⟨"siptar-torkenczy-2000", "(23c)"⟩
-    ] },
-  { id := "siptartorkenczy2000_kodex_siptartorkenczy2000_kodexhez", form := kodex.analysis,
-    target := kodexhez.analysis, relation := "allative", source := [
-      ⟨"siptar-torkenczy-2000", "(23d)"⟩
-    ] },
-  { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelban", form := dzsungel.analysis,
-    target := dzsungelban.analysis, relation := "inessive", source := [
-      ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
-    ] },
-  { id := "siptartorkenczy2000_dzsungel_siptartorkenczy2000_dzsungelben", form := dzsungel.analysis,
-    target := dzsungelben.analysis, relation := "inessive", source := [
-      ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.«1pl», .ablative, .dative, .allative, .inessive].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [haz.analysis, tuz.analysis, viz.analysis, piros.analysis,

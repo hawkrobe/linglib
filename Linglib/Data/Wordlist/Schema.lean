@@ -55,6 +55,8 @@ inflected forms, which shares its column names. It is the morphological counterp
   The generator resolves every reference to an analysis, as it resolves every reference to a
   form: each form `x` has its analysis `x.analysis`, and a dataset with relations and analyses
   has its relations over the analyses too, so no study joins rows by identifier.
+* The relations a source names are a finite type `Relation` of the generated module, with the
+  source's name as `Relation.label` and the rows of each relation as `Relation.rows`.
 * Comments, the `ParameterTable` and the cognates a source lists are its record: the generator
   validates them and does not emit them.
 
@@ -140,18 +142,18 @@ def morphSlots (f : Form C) (i : Fin f.morphs.length) : Flat String := ↑f.morp
 
 end Form
 
-/-- A `FormRelation α` is a row of the `FormRelationTable`, a relation that a source asserts from
-one form to another, named by its term for it, with each form given as an `α`: the form itself,
-or its analysis. -/
-structure FormRelation (α : Type*) where
+/-- A `FormRelation ρ α` is a row of the `FormRelationTable`, a relation of the source's
+relations `ρ` that it asserts from one form to another, with each form given as an `α`: the form
+itself, or its analysis. -/
+structure FormRelation (ρ α : Type*) where
   /-- The `ID` column holds the relation's identifier. -/
   id : String
   /-- The form that the `Form_ID` column names. -/
   form : α
   /-- The form that the `Target_ID` column names. -/
   target : α
-  /-- The `Relation` column holds the source's name for the relation. -/
-  relation : String
+  /-- The relation that the `Relation` column names. -/
+  relation : ρ
   /-- The `Source` column holds the references, each a bibkey with a locator. -/
   source : List SourceRef := []
   deriving DecidableEq, Repr

@@ -894,9 +894,6 @@ def all : List (Form Cell) := [ip, ip_i, ip_in, ip_ler, kiiz, kiiz_ii, kiiz_iin,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := [pul_lar_un_star, yuez_ler_uen_star]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every paradigm of the data. -/
 def paradigms : List (Paradigm Cell) := [padgett2002_rope.paradigm, padgett2002_girl.paradigm,
   padgett2002_face.paradigm, padgett2002_stamp.paradigm, padgett2002_hand.paradigm,

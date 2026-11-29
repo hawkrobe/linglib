@@ -631,6 +631,19 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `applicative`. -/
+  | applicative
+  /-- The relation the source names `causative`. -/
+  | causative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .applicative => "applicative"
+  | .causative => "causative"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -864,83 +877,95 @@ def all : List (Form Cell) := [meyah, baaxal, haan, balak, peek, tsiirin, nikich
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "bohnemeyer2004_r_meyah_t", form := meyah, target := meyah_t, relation := "applicative",
-    source := [
-      ⟨"bohnemeyer-2004", "(4b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_baax_t", form := baaxal, target := baax_t, relation := "applicative",
-    source := [
-      ⟨"bohnemeyer-2004", "(5b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_kim_s", form := kim, target := kim_s, relation := "causative",
-    source := [
-      ⟨"bohnemeyer-2004", "(6b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_luub_s", form := luub, target := luub_s, relation := "causative",
-    source := [
-      ⟨"bohnemeyer-2004", "(7b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_peek_s", form := peek, target := peek_s, relation := "causative",
-    source := [
-      ⟨"bohnemeyer-2004", "(8b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_haan_t", form := haan, target := haan_t, relation := "applicative",
-    source := [
-      ⟨"bohnemeyer-2004", "(9b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_balak_t", form := balak, target := balak_t, relation := "applicative",
-    source := [
-      ⟨"bohnemeyer-2004", "(10b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_tsiirin_t", form := tsiirin, target := tsiirin_t,
-    relation := "applicative", source := [
-      ⟨"bohnemeyer-2004", "(11b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_wal_kunt", form := waltal, target := wal_kunt, relation := "causative",
-    source := [
-      ⟨"bohnemeyer-2004", "(25)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .applicative => [
+    { id := "bohnemeyer2004_r_meyah_t", form := Wordlist.meyah, target := Wordlist.meyah_t,
+      relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(4b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_baax_t", form := Wordlist.baaxal, target := Wordlist.baax_t,
+      relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(5b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_haan_t", form := Wordlist.haan, target := Wordlist.haan_t,
+      relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(9b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_balak_t", form := Wordlist.balak, target := Wordlist.balak_t,
+      relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(10b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_tsiirin_t", form := Wordlist.tsiirin, target := Wordlist.tsiirin_t,
+      relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(11b)"⟩
+      ] }]
+  | .causative => [
+    { id := "bohnemeyer2004_r_kim_s", form := Wordlist.kim, target := Wordlist.kim_s,
+      relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(6b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_luub_s", form := Wordlist.luub, target := Wordlist.luub_s,
+      relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(7b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_peek_s", form := Wordlist.peek, target := Wordlist.peek_s,
+      relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(8b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_wal_kunt", form := Wordlist.waltal, target := Wordlist.wal_kunt,
+      relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(25)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.applicative, .causative].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .applicative => [
+    { id := "bohnemeyer2004_r_meyah_t", form := Wordlist.meyah.analysis,
+      target := Wordlist.meyah_t.analysis, relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(4b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_baax_t", form := Wordlist.baaxal.analysis,
+      target := Wordlist.baax_t.analysis, relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(5b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_haan_t", form := Wordlist.haan.analysis,
+      target := Wordlist.haan_t.analysis, relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(9b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_balak_t", form := Wordlist.balak.analysis,
+      target := Wordlist.balak_t.analysis, relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(10b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_tsiirin_t", form := Wordlist.tsiirin.analysis,
+      target := Wordlist.tsiirin_t.analysis, relation := .applicative, source := [
+        ⟨"bohnemeyer-2004", "(11b)"⟩
+      ] }]
+  | .causative => [
+    { id := "bohnemeyer2004_r_kim_s", form := Wordlist.kim.analysis,
+      target := Wordlist.kim_s.analysis, relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(6b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_luub_s", form := Wordlist.luub.analysis,
+      target := Wordlist.luub_s.analysis, relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(7b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_peek_s", form := Wordlist.peek.analysis,
+      target := Wordlist.peek_s.analysis, relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(8b)"⟩
+      ] },
+    { id := "bohnemeyer2004_r_wal_kunt", form := Wordlist.waltal.analysis,
+      target := Wordlist.wal_kunt.analysis, relation := .causative, source := [
+        ⟨"bohnemeyer-2004", "(25)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "bohnemeyer2004_r_meyah_t", form := meyah.analysis, target := meyah_t.analysis,
-    relation := "applicative", source := [
-      ⟨"bohnemeyer-2004", "(4b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_baax_t", form := baaxal.analysis, target := baax_t.analysis,
-    relation := "applicative", source := [
-      ⟨"bohnemeyer-2004", "(5b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_kim_s", form := kim.analysis, target := kim_s.analysis,
-    relation := "causative", source := [
-      ⟨"bohnemeyer-2004", "(6b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_luub_s", form := luub.analysis, target := luub_s.analysis,
-    relation := "causative", source := [
-      ⟨"bohnemeyer-2004", "(7b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_peek_s", form := peek.analysis, target := peek_s.analysis,
-    relation := "causative", source := [
-      ⟨"bohnemeyer-2004", "(8b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_haan_t", form := haan.analysis, target := haan_t.analysis,
-    relation := "applicative", source := [
-      ⟨"bohnemeyer-2004", "(9b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_balak_t", form := balak.analysis, target := balak_t.analysis,
-    relation := "applicative", source := [
-      ⟨"bohnemeyer-2004", "(10b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_tsiirin_t", form := tsiirin.analysis, target := tsiirin_t.analysis,
-    relation := "applicative", source := [
-      ⟨"bohnemeyer-2004", "(11b)"⟩
-    ] },
-  { id := "bohnemeyer2004_r_wal_kunt", form := waltal.analysis, target := wal_kunt.analysis,
-    relation := "causative", source := [
-      ⟨"bohnemeyer-2004", "(25)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.applicative, .causative].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [meyah.analysis, baaxal.analysis, haan.analysis, balak.analysis,

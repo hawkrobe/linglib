@@ -809,9 +809,6 @@ def all : List (Form Cell) := [tall, taller, tallest, bad, worse, partsrahasag_p
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every paradigm of the data. -/
 def paradigms : List (Paradigm Cell) := [tall.paradigm, bad.paradigm, partsrahasag.paradigm,
   inteligentni.paradigm, chytry.paradigm, chleba.paradigm, jazyk.paradigm, kipaw.paradigm,

@@ -1689,6 +1689,16 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `denominal`. -/
+  | denominal
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .denominal => "denominal"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -2293,201 +2303,211 @@ def all : List (Form Cell) := [lamad, nilmad, siper, supar, hiqlit, huqlat, hitp
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "arad2005_tiqcev_from_taqciv", form := taqciv, target := tiqcev, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 1 (12a)"⟩
-    ] },
-  { id := "arad2005_tilfen_from_telefon", form := telefon, target := tilfen,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (29a)"⟩
-    ] },
-  { id := "arad2005_hitmastel_from_mastul", form := mastul, target := hitmastel,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (29b)"⟩
-    ] },
-  { id := "arad2005_xarap_from_xrop", form := xrop, target := xarap, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 2 (29c)"⟩
-    ] },
-  { id := "arad2005_mixshev_from_maxshev", form := maxshev, target := mixshev,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12b)"⟩,
-      ⟨"arad-2005", "Ch. 2 (29d)"⟩
-    ] },
-  { id := "arad2005_tixzeq_from_taxzuqa", form := taxzuqa, target := tixzeq,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (32a)"⟩
-    ] },
-  { id := "arad2005_misger_from_misgeret", form := misgeret, target := misger,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (32b)"⟩,
-      ⟨"arad-2005", "Ch. 7 (6b)"⟩,
-      ⟨"arad-2005", "Ch. 7 (7b)"⟩
-    ] },
-  { id := "arad2005_musgar_from_misgeret", form := misgeret, target := musgar,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 fn. 2"⟩
-    ] },
-  { id := "arad2005_cinzer_from_cenzura", form := cenzura, target := cinzer,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (32c)"⟩
-    ] },
-  { id := "arad2005_qivqev_from_qav", form := qav, target := qivqev, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 2 (33a)"⟩
-    ] },
-  { id := "arad2005_xiyev_from_xov", form := xov, target := xiyev, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 2 (33b)"⟩
-    ] },
-  { id := "arad2005_fikses_from_faks", form := faks, target := fikses, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 2 (33c)"⟩,
-      ⟨"arad-2005", "Ch. 7 (41d)"⟩
-    ] },
-  { id := "arad2005_trinsfer_from_transfer", form := transfer, target := trinsfer,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12d)"⟩,
-      ⟨"arad-2005", "Ch. 7 (39a)"⟩
-    ] },
-  { id := "arad2005_striptez_from_streptiz", form := streptiz, target := striptez,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12e)"⟩,
-      ⟨"arad-2005", "Ch. 7 (39b)"⟩
-    ] },
-  { id := "arad2005_sinxren_from_sinxroni", form := sinxroni, target := sinxren,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (39c)"⟩
-    ] },
-  { id := "arad2005_hiqliq_from_qliq", form := qliq, target := hiqliq, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 1 (12c)"⟩,
-      ⟨"arad-2005", "Ch. 7 (40a)"⟩
-    ] },
-  { id := "arad2005_hifliq_from_fliq", form := fliq, target := hifliq, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 7 (40b)"⟩
-    ] },
-  { id := "arad2005_hishpritz_from_shpritz", form := shpritz, target := hishpritz,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (40c)"⟩
-    ] },
-  { id := "arad2005_xoqeq_from_xoq", form := xoq, target := xoqeq, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 7 (41a)"⟩
-    ] },
-  { id := "arad2005_qoded_from_qod", form := qod, target := qoded, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 7 (41b)"⟩
-    ] },
-  { id := "arad2005_dimem_from_dam", form := dam, target := dimem, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 7 (41c)"⟩
-    ] },
-  { id := "arad2005_chitet_from_chat", form := chat, target := chitet, relation := "denominal",
-    source := [
-      ⟨"arad-2005", "Ch. 7 (41e)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .denominal => [
+    { id := "arad2005_tiqcev_from_taqciv", form := Wordlist.taqciv, target := Wordlist.tiqcev,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12a)"⟩
+      ] },
+    { id := "arad2005_tilfen_from_telefon", form := Wordlist.telefon, target := Wordlist.tilfen,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (29a)"⟩
+      ] },
+    { id := "arad2005_hitmastel_from_mastul", form := Wordlist.mastul, target := Wordlist.hitmastel,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (29b)"⟩
+      ] },
+    { id := "arad2005_xarap_from_xrop", form := Wordlist.xrop, target := Wordlist.xarap,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (29c)"⟩
+      ] },
+    { id := "arad2005_mixshev_from_maxshev", form := Wordlist.maxshev, target := Wordlist.mixshev,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12b)"⟩,
+        ⟨"arad-2005", "Ch. 2 (29d)"⟩
+      ] },
+    { id := "arad2005_tixzeq_from_taxzuqa", form := Wordlist.taxzuqa, target := Wordlist.tixzeq,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (32a)"⟩
+      ] },
+    { id := "arad2005_misger_from_misgeret", form := Wordlist.misgeret, target := Wordlist.misger,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (32b)"⟩,
+        ⟨"arad-2005", "Ch. 7 (6b)"⟩,
+        ⟨"arad-2005", "Ch. 7 (7b)"⟩
+      ] },
+    { id := "arad2005_musgar_from_misgeret", form := Wordlist.misgeret, target := Wordlist.musgar,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 fn. 2"⟩
+      ] },
+    { id := "arad2005_cinzer_from_cenzura", form := Wordlist.cenzura, target := Wordlist.cinzer,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (32c)"⟩
+      ] },
+    { id := "arad2005_qivqev_from_qav", form := Wordlist.qav, target := Wordlist.qivqev,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (33a)"⟩
+      ] },
+    { id := "arad2005_xiyev_from_xov", form := Wordlist.xov, target := Wordlist.xiyev,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (33b)"⟩
+      ] },
+    { id := "arad2005_fikses_from_faks", form := Wordlist.faks, target := Wordlist.fikses,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (33c)"⟩,
+        ⟨"arad-2005", "Ch. 7 (41d)"⟩
+      ] },
+    { id := "arad2005_trinsfer_from_transfer", form := Wordlist.transfer, target := Wordlist.trinsfer,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12d)"⟩,
+        ⟨"arad-2005", "Ch. 7 (39a)"⟩
+      ] },
+    { id := "arad2005_striptez_from_streptiz", form := Wordlist.streptiz, target := Wordlist.striptez,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12e)"⟩,
+        ⟨"arad-2005", "Ch. 7 (39b)"⟩
+      ] },
+    { id := "arad2005_sinxren_from_sinxroni", form := Wordlist.sinxroni, target := Wordlist.sinxren,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (39c)"⟩
+      ] },
+    { id := "arad2005_hiqliq_from_qliq", form := Wordlist.qliq, target := Wordlist.hiqliq,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12c)"⟩,
+        ⟨"arad-2005", "Ch. 7 (40a)"⟩
+      ] },
+    { id := "arad2005_hifliq_from_fliq", form := Wordlist.fliq, target := Wordlist.hifliq,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (40b)"⟩
+      ] },
+    { id := "arad2005_hishpritz_from_shpritz", form := Wordlist.shpritz, target := Wordlist.hishpritz,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (40c)"⟩
+      ] },
+    { id := "arad2005_xoqeq_from_xoq", form := Wordlist.xoq, target := Wordlist.xoqeq,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41a)"⟩
+      ] },
+    { id := "arad2005_qoded_from_qod", form := Wordlist.qod, target := Wordlist.qoded,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41b)"⟩
+      ] },
+    { id := "arad2005_dimem_from_dam", form := Wordlist.dam, target := Wordlist.dimem,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41c)"⟩
+      ] },
+    { id := "arad2005_chitet_from_chat", form := Wordlist.chat, target := Wordlist.chitet,
+      relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41e)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.denominal].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .denominal => [
+    { id := "arad2005_tiqcev_from_taqciv", form := Wordlist.taqciv.analysis,
+      target := Wordlist.tiqcev.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12a)"⟩
+      ] },
+    { id := "arad2005_tilfen_from_telefon", form := Wordlist.telefon.analysis,
+      target := Wordlist.tilfen.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (29a)"⟩
+      ] },
+    { id := "arad2005_hitmastel_from_mastul", form := Wordlist.mastul.analysis,
+      target := Wordlist.hitmastel.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (29b)"⟩
+      ] },
+    { id := "arad2005_xarap_from_xrop", form := Wordlist.xrop.analysis,
+      target := Wordlist.xarap.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (29c)"⟩
+      ] },
+    { id := "arad2005_mixshev_from_maxshev", form := Wordlist.maxshev.analysis,
+      target := Wordlist.mixshev.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12b)"⟩,
+        ⟨"arad-2005", "Ch. 2 (29d)"⟩
+      ] },
+    { id := "arad2005_tixzeq_from_taxzuqa", form := Wordlist.taxzuqa.analysis,
+      target := Wordlist.tixzeq.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (32a)"⟩
+      ] },
+    { id := "arad2005_misger_from_misgeret", form := Wordlist.misgeret.analysis,
+      target := Wordlist.misger.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (32b)"⟩,
+        ⟨"arad-2005", "Ch. 7 (6b)"⟩,
+        ⟨"arad-2005", "Ch. 7 (7b)"⟩
+      ] },
+    { id := "arad2005_musgar_from_misgeret", form := Wordlist.misgeret.analysis,
+      target := Wordlist.musgar.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 fn. 2"⟩
+      ] },
+    { id := "arad2005_cinzer_from_cenzura", form := Wordlist.cenzura.analysis,
+      target := Wordlist.cinzer.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (32c)"⟩
+      ] },
+    { id := "arad2005_qivqev_from_qav", form := Wordlist.qav.analysis,
+      target := Wordlist.qivqev.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (33a)"⟩
+      ] },
+    { id := "arad2005_xiyev_from_xov", form := Wordlist.xov.analysis,
+      target := Wordlist.xiyev.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (33b)"⟩
+      ] },
+    { id := "arad2005_fikses_from_faks", form := Wordlist.faks.analysis,
+      target := Wordlist.fikses.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 2 (33c)"⟩,
+        ⟨"arad-2005", "Ch. 7 (41d)"⟩
+      ] },
+    { id := "arad2005_trinsfer_from_transfer", form := Wordlist.transfer.analysis,
+      target := Wordlist.trinsfer.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12d)"⟩,
+        ⟨"arad-2005", "Ch. 7 (39a)"⟩
+      ] },
+    { id := "arad2005_striptez_from_streptiz", form := Wordlist.streptiz.analysis,
+      target := Wordlist.striptez.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12e)"⟩,
+        ⟨"arad-2005", "Ch. 7 (39b)"⟩
+      ] },
+    { id := "arad2005_sinxren_from_sinxroni", form := Wordlist.sinxroni.analysis,
+      target := Wordlist.sinxren.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (39c)"⟩
+      ] },
+    { id := "arad2005_hiqliq_from_qliq", form := Wordlist.qliq.analysis,
+      target := Wordlist.hiqliq.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 1 (12c)"⟩,
+        ⟨"arad-2005", "Ch. 7 (40a)"⟩
+      ] },
+    { id := "arad2005_hifliq_from_fliq", form := Wordlist.fliq.analysis,
+      target := Wordlist.hifliq.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (40b)"⟩
+      ] },
+    { id := "arad2005_hishpritz_from_shpritz", form := Wordlist.shpritz.analysis,
+      target := Wordlist.hishpritz.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (40c)"⟩
+      ] },
+    { id := "arad2005_xoqeq_from_xoq", form := Wordlist.xoq.analysis,
+      target := Wordlist.xoqeq.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41a)"⟩
+      ] },
+    { id := "arad2005_qoded_from_qod", form := Wordlist.qod.analysis,
+      target := Wordlist.qoded.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41b)"⟩
+      ] },
+    { id := "arad2005_dimem_from_dam", form := Wordlist.dam.analysis,
+      target := Wordlist.dimem.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41c)"⟩
+      ] },
+    { id := "arad2005_chitet_from_chat", form := Wordlist.chat.analysis,
+      target := Wordlist.chitet.analysis, relation := .denominal, source := [
+        ⟨"arad-2005", "Ch. 7 (41e)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "arad2005_tiqcev_from_taqciv", form := taqciv.analysis, target := tiqcev.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12a)"⟩
-    ] },
-  { id := "arad2005_tilfen_from_telefon", form := telefon.analysis, target := tilfen.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (29a)"⟩
-    ] },
-  { id := "arad2005_hitmastel_from_mastul", form := mastul.analysis, target := hitmastel.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (29b)"⟩
-    ] },
-  { id := "arad2005_xarap_from_xrop", form := xrop.analysis, target := xarap.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (29c)"⟩
-    ] },
-  { id := "arad2005_mixshev_from_maxshev", form := maxshev.analysis, target := mixshev.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12b)"⟩,
-      ⟨"arad-2005", "Ch. 2 (29d)"⟩
-    ] },
-  { id := "arad2005_tixzeq_from_taxzuqa", form := taxzuqa.analysis, target := tixzeq.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (32a)"⟩
-    ] },
-  { id := "arad2005_misger_from_misgeret", form := misgeret.analysis, target := misger.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (32b)"⟩,
-      ⟨"arad-2005", "Ch. 7 (6b)"⟩,
-      ⟨"arad-2005", "Ch. 7 (7b)"⟩
-    ] },
-  { id := "arad2005_musgar_from_misgeret", form := misgeret.analysis, target := musgar.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 fn. 2"⟩
-    ] },
-  { id := "arad2005_cinzer_from_cenzura", form := cenzura.analysis, target := cinzer.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (32c)"⟩
-    ] },
-  { id := "arad2005_qivqev_from_qav", form := qav.analysis, target := qivqev.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (33a)"⟩
-    ] },
-  { id := "arad2005_xiyev_from_xov", form := xov.analysis, target := xiyev.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (33b)"⟩
-    ] },
-  { id := "arad2005_fikses_from_faks", form := faks.analysis, target := fikses.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 2 (33c)"⟩,
-      ⟨"arad-2005", "Ch. 7 (41d)"⟩
-    ] },
-  { id := "arad2005_trinsfer_from_transfer", form := transfer.analysis, target := trinsfer.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12d)"⟩,
-      ⟨"arad-2005", "Ch. 7 (39a)"⟩
-    ] },
-  { id := "arad2005_striptez_from_streptiz", form := streptiz.analysis, target := striptez.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12e)"⟩,
-      ⟨"arad-2005", "Ch. 7 (39b)"⟩
-    ] },
-  { id := "arad2005_sinxren_from_sinxroni", form := sinxroni.analysis, target := sinxren.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (39c)"⟩
-    ] },
-  { id := "arad2005_hiqliq_from_qliq", form := qliq.analysis, target := hiqliq.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 1 (12c)"⟩,
-      ⟨"arad-2005", "Ch. 7 (40a)"⟩
-    ] },
-  { id := "arad2005_hifliq_from_fliq", form := fliq.analysis, target := hifliq.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (40b)"⟩
-    ] },
-  { id := "arad2005_hishpritz_from_shpritz", form := shpritz.analysis, target := hishpritz.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (40c)"⟩
-    ] },
-  { id := "arad2005_xoqeq_from_xoq", form := xoq.analysis, target := xoqeq.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (41a)"⟩
-    ] },
-  { id := "arad2005_qoded_from_qod", form := qod.analysis, target := qoded.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (41b)"⟩
-    ] },
-  { id := "arad2005_dimem_from_dam", form := dam.analysis, target := dimem.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (41c)"⟩
-    ] },
-  { id := "arad2005_chitet_from_chat", form := chat.analysis, target := chitet.analysis,
-    relation := "denominal", source := [
-      ⟨"arad-2005", "Ch. 7 (41e)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.denominal].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [lamad.analysis, nilmad.analysis, siper.analysis, supar.analysis,

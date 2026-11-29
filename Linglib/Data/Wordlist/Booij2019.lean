@@ -263,6 +263,19 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `reduplication`. -/
+  | reduplication
+  /-- The relation the source names `comparative`. -/
+  | comparative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .reduplication => "reduplication"
+  | .comparative => "comparative"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.baker, Lexemes.servant, Lexemes.doorkeeper,
   Lexemes.fish_seller, Lexemes.guest, Lexemes.to_visit, Lexemes.rain, Lexemes.to_play_in_the_rain,
@@ -276,27 +289,33 @@ def all : List (Form Cell) := [xabbaaz, xaddaam, bawwaab, sammaak, tamu, tetamu,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "booij2019_tamu_tetamu", form := tamu, target := tetamu, relation := "reduplication",
-    source := [
-      ⟨"booij-2019", "(12)"⟩
-    ] },
-  { id := "booij2019_jawah_jejawah", form := jawah, target := jejawah, relation := "reduplication",
-    source := [
-      ⟨"booij-2019", "(12)"⟩
-    ] },
-  { id := "booij2019_geni_gegeni", form := geni, target := gegeni, relation := "reduplication",
-    source := [
-      ⟨"booij-2019", "(12)"⟩
-    ] },
-  { id := "booij2019_kibiir_akbar", form := kibiir, target := akbar, relation := "comparative",
-    source := [
-      ⟨"booij-2019", "(15)"⟩
-    ] },
-  { id := "booij2019_tixiin_atxan", form := tixiin, target := atxan, relation := "comparative",
-    source := [
-      ⟨"booij-2019", "(15)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .reduplication => [
+    { id := "booij2019_tamu_tetamu", form := Wordlist.tamu, target := Wordlist.tetamu,
+      relation := .reduplication, source := [
+        ⟨"booij-2019", "(12)"⟩
+      ] },
+    { id := "booij2019_jawah_jejawah", form := Wordlist.jawah, target := Wordlist.jejawah,
+      relation := .reduplication, source := [
+        ⟨"booij-2019", "(12)"⟩
+      ] },
+    { id := "booij2019_geni_gegeni", form := Wordlist.geni, target := Wordlist.gegeni,
+      relation := .reduplication, source := [
+        ⟨"booij-2019", "(12)"⟩
+      ] }]
+  | .comparative => [
+    { id := "booij2019_kibiir_akbar", form := Wordlist.kibiir, target := Wordlist.akbar,
+      relation := .comparative, source := [
+        ⟨"booij-2019", "(15)"⟩
+      ] },
+    { id := "booij2019_tixiin_atxan", form := Wordlist.tixiin, target := Wordlist.atxan,
+      relation := .comparative, source := [
+        ⟨"booij-2019", "(15)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.reduplication, .comparative].flatMap Relation.rows
 
 end Booij2019.Wordlist

@@ -750,6 +750,25 @@ def Lexeme.forms : Lexeme → (Option Cell) → List (Form (Option Cell))
 def Lexeme.marked : Lexeme → (Option Cell) → List (Form (Option Cell))
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `plural`. -/
+  | plural
+  /-- The relation the source names `masculine`. -/
+  | masculine
+  /-- The relation the source names `feminine`. -/
+  | feminine
+  /-- The relation the source names `comparative`. -/
+  | comparative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .plural => "plural"
+  | .masculine => "masculine"
+  | .feminine => "feminine"
+  | .comparative => "comparative"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -1063,171 +1082,187 @@ def all : List (Form (Option Cell)) := [arm_sg, arm_pl, walking_stick_sg, walkin
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form (Option Cell)) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form (Option Cell))) := [
-  { id := "alderete2001_r_arm_pl", form := arm_sg, target := arm_pl, relation := "plural",
-    source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_walking_stick_pl", form := walking_stick_sg, target := walking_stick_pl,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_bone_pl", form := bone_sg, target := bone_pl, relation := "plural",
-    source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_brother_pl", form := brother_sg, target := brother_pl,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_wise_masc", form := wise, target := wise_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_fem", form := wise, target := wise_fem, relation := "feminine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_cmp", form := wise, target := wise_cmp, relation := "comparative",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_masc", form := stiff, target := stiff_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_fem", form := stiff, target := stiff_fem, relation := "feminine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_cmp", form := stiff, target := stiff_cmp, relation := "comparative",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_masc", form := bald, target := bald_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_fem", form := bald, target := bald_fem, relation := "feminine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_cmp", form := bald, target := bald_cmp, relation := "comparative",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_masc", form := paralysed, target := paralysed_masc,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_fem", form := paralysed, target := paralysed_fem,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_cmp", form := paralysed, target := paralysed_cmp,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_masc", form := refined, target := refined_masc,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_fem", form := refined, target := refined_fem,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_cmp", form := refined, target := refined_cmp,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_tough_masc", form := tough, target := tough_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(48b)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form (Option Cell)))
+  | .plural => [
+    { id := "alderete2001_r_arm_pl", form := Wordlist.arm_sg, target := Wordlist.arm_pl,
+      relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_walking_stick_pl", form := Wordlist.walking_stick_sg,
+      target := Wordlist.walking_stick_pl, relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_bone_pl", form := Wordlist.bone_sg, target := Wordlist.bone_pl,
+      relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] },
+    { id := "alderete2001_r_brother_pl", form := Wordlist.brother_sg, target := Wordlist.brother_pl,
+      relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] }]
+  | .masculine => [
+    { id := "alderete2001_r_wise_masc", form := Wordlist.wise, target := Wordlist.wise_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_masc", form := Wordlist.stiff, target := Wordlist.stiff_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_masc", form := Wordlist.bald, target := Wordlist.bald_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_masc", form := Wordlist.paralysed,
+      target := Wordlist.paralysed_masc, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_masc", form := Wordlist.refined, target := Wordlist.refined_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_tough_masc", form := Wordlist.tough, target := Wordlist.tough_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(48b)"⟩
+      ] }]
+  | .feminine => [
+    { id := "alderete2001_r_wise_fem", form := Wordlist.wise, target := Wordlist.wise_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_fem", form := Wordlist.stiff, target := Wordlist.stiff_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_fem", form := Wordlist.bald, target := Wordlist.bald_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_fem", form := Wordlist.paralysed,
+      target := Wordlist.paralysed_fem, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_fem", form := Wordlist.refined, target := Wordlist.refined_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
+  | .comparative => [
+    { id := "alderete2001_r_wise_cmp", form := Wordlist.wise, target := Wordlist.wise_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_cmp", form := Wordlist.stiff, target := Wordlist.stiff_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_cmp", form := Wordlist.bald, target := Wordlist.bald_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_cmp", form := Wordlist.paralysed,
+      target := Wordlist.paralysed_cmp, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_cmp", form := Wordlist.refined, target := Wordlist.refined_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form (Option Cell))) :=
+  [.plural, .masculine, .feminine, .comparative].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .plural => [
+    { id := "alderete2001_r_arm_pl", form := Wordlist.arm_sg.analysis,
+      target := Wordlist.arm_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_walking_stick_pl", form := Wordlist.walking_stick_sg.analysis,
+      target := Wordlist.walking_stick_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_bone_pl", form := Wordlist.bone_sg.analysis,
+      target := Wordlist.bone_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] },
+    { id := "alderete2001_r_brother_pl", form := Wordlist.brother_sg.analysis,
+      target := Wordlist.brother_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] }]
+  | .masculine => [
+    { id := "alderete2001_r_wise_masc", form := Wordlist.wise.analysis,
+      target := Wordlist.wise_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_masc", form := Wordlist.stiff.analysis,
+      target := Wordlist.stiff_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_masc", form := Wordlist.bald.analysis,
+      target := Wordlist.bald_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_masc", form := Wordlist.paralysed.analysis,
+      target := Wordlist.paralysed_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_masc", form := Wordlist.refined.analysis,
+      target := Wordlist.refined_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_tough_masc", form := Wordlist.tough.analysis,
+      target := Wordlist.tough_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(48b)"⟩
+      ] }]
+  | .feminine => [
+    { id := "alderete2001_r_wise_fem", form := Wordlist.wise.analysis,
+      target := Wordlist.wise_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_fem", form := Wordlist.stiff.analysis,
+      target := Wordlist.stiff_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_fem", form := Wordlist.bald.analysis,
+      target := Wordlist.bald_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_fem", form := Wordlist.paralysed.analysis,
+      target := Wordlist.paralysed_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_fem", form := Wordlist.refined.analysis,
+      target := Wordlist.refined_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
+  | .comparative => [
+    { id := "alderete2001_r_wise_cmp", form := Wordlist.wise.analysis,
+      target := Wordlist.wise_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_cmp", form := Wordlist.stiff.analysis,
+      target := Wordlist.stiff_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_cmp", form := Wordlist.bald.analysis,
+      target := Wordlist.bald_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_cmp", form := Wordlist.paralysed.analysis,
+      target := Wordlist.paralysed_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_cmp", form := Wordlist.refined.analysis,
+      target := Wordlist.refined_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "alderete2001_r_arm_pl", form := arm_sg.analysis, target := arm_pl.analysis,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_walking_stick_pl", form := walking_stick_sg.analysis,
-    target := walking_stick_pl.analysis, relation := "plural", source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_bone_pl", form := bone_sg.analysis, target := bone_pl.analysis,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_brother_pl", form := brother_sg.analysis, target := brother_pl.analysis,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_wise_masc", form := wise.analysis, target := wise_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_fem", form := wise.analysis, target := wise_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_cmp", form := wise.analysis, target := wise_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_masc", form := stiff.analysis, target := stiff_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_fem", form := stiff.analysis, target := stiff_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_cmp", form := stiff.analysis, target := stiff_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_masc", form := bald.analysis, target := bald_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_fem", form := bald.analysis, target := bald_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_cmp", form := bald.analysis, target := bald_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_masc", form := paralysed.analysis,
-    target := paralysed_masc.analysis, relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_fem", form := paralysed.analysis,
-    target := paralysed_fem.analysis, relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_cmp", form := paralysed.analysis,
-    target := paralysed_cmp.analysis, relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_masc", form := refined.analysis, target := refined_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_fem", form := refined.analysis, target := refined_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_cmp", form := refined.analysis, target := refined_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_tough_masc", form := tough.analysis, target := tough_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(48b)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.plural, .masculine, .feminine, .comparative].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [arm_pl.analysis, walking_stick_pl.analysis, bone_pl.analysis,

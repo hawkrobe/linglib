@@ -865,7 +865,4 @@ def all : List (Form Cell) := [begin_perf_s1, begin_perf_s2, begin_perf_s3, begi
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end Stump2012.Wordlist

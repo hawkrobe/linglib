@@ -845,9 +845,6 @@ def all : List (Form Cell) := [xik, chonh, jax, chel, tek, mak_hit, il, chak, bo
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [xik.analysis, chonh.analysis, jax.analysis, chel.analysis,
   tek.analysis, mak_hit.analysis, il.analysis, chak.analysis, bo.analysis, man.analysis,

@@ -208,9 +208,6 @@ def all : List (Form Cell) := [f_19_cl1, f_19_cl9, f_19_cl7, f_19_cl11, doesnt, 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_19_cl1.analysis, f_19_cl9.analysis, f_19_cl7.analysis,
   f_19_cl11.analysis, doesnt.analysis, hadnt.analysis]

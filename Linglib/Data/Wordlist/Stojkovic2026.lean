@@ -1606,9 +1606,6 @@ def all : List (Form Cell) := [belarusian_plain_lform, belarusian_plain_prs,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [belarusian_plain_lform.analysis, belarusian_plain_prs.analysis,
   bos_cro_mon_ser_plain_lform.analysis, bos_cro_mon_ser_plain_prs.analysis,

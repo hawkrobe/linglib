@@ -254,7 +254,4 @@ def all : List (Form Cell) := [pull_out_imp, pull_out_imp_intens, work_imp, work
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end AfkirZellou2025.Wordlist

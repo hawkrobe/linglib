@@ -406,7 +406,4 @@ def all : List (Form Cell) := [mundari_ni, mundari_in, mundari_hin, mundari_ne, 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end Terenghi2023.Wordlist

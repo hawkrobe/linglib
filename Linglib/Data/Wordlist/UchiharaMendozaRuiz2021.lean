@@ -198,6 +198,16 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `perfective`. -/
+  | perfective
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .perfective => "perfective"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.white, Lexemes.animal, Lexemes.water,
   Lexemes.hammock, Lexemes.school, Lexemes.buzzard, Lexemes.police, Lexemes.hug, Lexemes.hugged,
@@ -210,11 +220,16 @@ def all : List (Form Cell) := [ja3a3, ki3ti4, ti1kwi14i2, ma4ka2, skwe4la2, pe3l
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "uchiharamendozaruiz2021_nu3mi3_nu2mi3", form := nu3mi3, target := nu2mi3,
-    relation := "perfective", source := [
-      ⟨"uchihara-mendozaruiz-2021", "(64)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .perfective => [
+    { id := "uchiharamendozaruiz2021_nu3mi3_nu2mi3", form := Wordlist.nu3mi3,
+      target := Wordlist.nu2mi3, relation := .perfective, source := [
+        ⟨"uchihara-mendozaruiz-2021", "(64)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.perfective].flatMap Relation.rows
 
 end UchiharaMendozaRuiz2021.Wordlist

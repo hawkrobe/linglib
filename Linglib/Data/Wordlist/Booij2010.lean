@@ -194,7 +194,4 @@ def all : List (Form Cell) := [carlessness, baldness, bigness, blackness, britis
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end Booij2010.Wordlist

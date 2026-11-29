@@ -4306,9 +4306,6 @@ def all : List (Form Cell) := [room_nom_sg, room_gen_sg, room_dat_sg, room_acc_s
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [westerly_masc_nom_sg.analysis, westerly_masc_voc_sg.analysis,
   westerly_masc_acc_sg.analysis, westerly_masc_ins_sg.analysis, westerly_masc_dat_sg.analysis,

@@ -2026,6 +2026,28 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `locDatFSg`. -/
+  | locDatFSg
+  /-- The relation the source names `passPtcp`. -/
+  | passPtcp
+  /-- The relation the source names `possessive`. -/
+  | possessive
+  /-- The relation the source names `comparative`. -/
+  | comparative
+  /-- The relation the source names `causative`. -/
+  | causative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .locDatFSg => "locDatFSg"
+  | .passPtcp => "passPtcp"
+  | .possessive => "possessive"
+  | .comparative => "comparative"
+  | .causative => "causative"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.meadow, Lexemes.meadow_locdat, Lexemes.league,
   Lexemes.league_locdat, Lexemes.roof, Lexemes.roof_locdat, Lexemes.book, Lexemes.book_locdat,
@@ -2069,259 +2091,268 @@ def all : List (Form Cell) := [louka, louce, liga, lize, strecha, strese, kniha,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "caviranivandenwyngaerd2026_louka_louce", form := louka, target := louce,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_liga_lize", form := liga, target := lize,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_strecha_strese", form := strecha, target := strese,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_kniha_knize", form := kniha, target := knize,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_mata_mate", form := mata, target := mate,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vlada_vlade", form := vlada, target := vlade,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_bystrica_bystrice", form := bystrica, target := bystrice,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_misa_mise", form := misa, target := mise,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_koza_koze", form := koza, target := koze,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vina_vine", form := vina, target := vine,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_sestra_sestre", form := sestra, target := sestre,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vila_vile", form := vila, target := vile,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_stoupa_stoupe", form := stoupa, target := stoupe,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_ryba_rybe", form := ryba, target := rybe,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_karafa_karafe", form := karafa, target := karafe,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hlava_hlave", form := hlava, target := hlave,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zima_zime", form := zima, target := zime,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zatknout_zatcen", form := zatknout, target := zatcen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_olga_olzin", form := olga, target := olzin,
-    relation := "possessive", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_nadchnout_nadsen", form := nadchnout, target := nadsen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_tahnout_tazen", form := tahnout, target := tazen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_nutit_nucen", form := nutit, target := nucen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_uklidit_uklizen", form := uklidit, target := uklizen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_peci_pecen", form := peci, target := pecen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hlasit_hlasen", form := hlasit, target := hlasen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_ohrozit_ohrozen", form := ohrozit, target := ohrozen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_ranit_ranen", form := ranit, target := ranen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vera_verin", form := vera, target := verin,
-    relation := "possessive", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zvolit_zvolen", form := zvolit, target := zvolen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zatopit_zatopen", form := zatopit, target := zatopen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_rozzlobit_rozzloben", form := rozzlobit, target := rozzloben,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_trefit_trefen", form := trefit, target := trefen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_obarvit_obarven", form := obarvit, target := obarven,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zlomit_zlomen", form := zlomit, target := zlomen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_divoky_divocejsi", form := divoky, target := divocejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_plachy_plasejsi", form := plachy, target := plasejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_strohy_strozejsi", form := strohy, target := strozejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_kulaty_kulatejsi", form := kulaty, target := kulatejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hrdy_hrdejsi", form := hrdy, target := hrdejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_domaci_domacejsi", form := domaci, target := domacejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_lysy_lysejsi", form := lysy, target := lysejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_drzy_drzejsi", form := drzy, target := drzejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_levny_levnejsi", form := levny, target := levnejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_bujary_bujarejsi", form := bujary, target := bujarejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_rychly_rychlejsi", form := rychly, target := rychlejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hloupy_hloupejsi", form := hloupy, target := hloupejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_blby_blbejsi", form := blby, target := blbejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hravy_hravejsi", form := hravy, target := hravejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_lakomy_lakomejsi", form := lakomy, target := lakomejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_trpky_ztrpcil", form := trpky, target := ztrpcil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_tichy_tisil", form := tichy, target := tisil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_drahy_zdrazil", form := drahy, target := zdrazil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_nejisty_znejistil", form := nejisty, target := znejistil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hnedy_zahnedil", form := hnedy, target := zahnedil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_kosy_zkosil", form := kosy, target := zkosil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_mraz_zmrazil", form := mraz, target := zmrazil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_levny_zlevnil", form := levny, target := zlevnil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_moudry_zmoudril", form := moudry, target := zmoudril,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_rychly_zrychlil", form := rychly, target := zrychlil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_tupy_tupil", form := tupy, target := tupil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_chaby_ochabil", form := chaby, target := ochabil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_osklivy_zosklivil", form := osklivy, target := zosklivil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_chromy_ochromil", form := chromy, target := ochromil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .locDatFSg => [
+    { id := "caviranivandenwyngaerd2026_louka_louce", form := Wordlist.louka,
+      target := Wordlist.louce, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_liga_lize", form := Wordlist.liga, target := Wordlist.lize,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_strecha_strese", form := Wordlist.strecha,
+      target := Wordlist.strese, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_kniha_knize", form := Wordlist.kniha,
+      target := Wordlist.knize, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_mata_mate", form := Wordlist.mata, target := Wordlist.mate,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vlada_vlade", form := Wordlist.vlada,
+      target := Wordlist.vlade, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_bystrica_bystrice", form := Wordlist.bystrica,
+      target := Wordlist.bystrice, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_misa_mise", form := Wordlist.misa, target := Wordlist.mise,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_koza_koze", form := Wordlist.koza, target := Wordlist.koze,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vina_vine", form := Wordlist.vina, target := Wordlist.vine,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_sestra_sestre", form := Wordlist.sestra,
+      target := Wordlist.sestre, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vila_vile", form := Wordlist.vila, target := Wordlist.vile,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_stoupa_stoupe", form := Wordlist.stoupa,
+      target := Wordlist.stoupe, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_ryba_rybe", form := Wordlist.ryba, target := Wordlist.rybe,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_karafa_karafe", form := Wordlist.karafa,
+      target := Wordlist.karafe, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hlava_hlave", form := Wordlist.hlava,
+      target := Wordlist.hlave, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zima_zime", form := Wordlist.zima, target := Wordlist.zime,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] }]
+  | .passPtcp => [
+    { id := "caviranivandenwyngaerd2026_zatknout_zatcen", form := Wordlist.zatknout,
+      target := Wordlist.zatcen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_nadchnout_nadsen", form := Wordlist.nadchnout,
+      target := Wordlist.nadsen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_tahnout_tazen", form := Wordlist.tahnout,
+      target := Wordlist.tazen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_nutit_nucen", form := Wordlist.nutit,
+      target := Wordlist.nucen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_uklidit_uklizen", form := Wordlist.uklidit,
+      target := Wordlist.uklizen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_peci_pecen", form := Wordlist.peci, target := Wordlist.pecen,
+      relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hlasit_hlasen", form := Wordlist.hlasit,
+      target := Wordlist.hlasen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_ohrozit_ohrozen", form := Wordlist.ohrozit,
+      target := Wordlist.ohrozen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_ranit_ranen", form := Wordlist.ranit,
+      target := Wordlist.ranen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zvolit_zvolen", form := Wordlist.zvolit,
+      target := Wordlist.zvolen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zatopit_zatopen", form := Wordlist.zatopit,
+      target := Wordlist.zatopen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_rozzlobit_rozzloben", form := Wordlist.rozzlobit,
+      target := Wordlist.rozzloben, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_trefit_trefen", form := Wordlist.trefit,
+      target := Wordlist.trefen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_obarvit_obarven", form := Wordlist.obarvit,
+      target := Wordlist.obarven, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zlomit_zlomen", form := Wordlist.zlomit,
+      target := Wordlist.zlomen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] }]
+  | .possessive => [
+    { id := "caviranivandenwyngaerd2026_olga_olzin", form := Wordlist.olga, target := Wordlist.olzin,
+      relation := .possessive, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vera_verin", form := Wordlist.vera, target := Wordlist.verin,
+      relation := .possessive, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] }]
+  | .comparative => [
+    { id := "caviranivandenwyngaerd2026_divoky_divocejsi", form := Wordlist.divoky,
+      target := Wordlist.divocejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_plachy_plasejsi", form := Wordlist.plachy,
+      target := Wordlist.plasejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_strohy_strozejsi", form := Wordlist.strohy,
+      target := Wordlist.strozejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_kulaty_kulatejsi", form := Wordlist.kulaty,
+      target := Wordlist.kulatejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hrdy_hrdejsi", form := Wordlist.hrdy,
+      target := Wordlist.hrdejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_domaci_domacejsi", form := Wordlist.domaci,
+      target := Wordlist.domacejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_lysy_lysejsi", form := Wordlist.lysy,
+      target := Wordlist.lysejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_drzy_drzejsi", form := Wordlist.drzy,
+      target := Wordlist.drzejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_levny_levnejsi", form := Wordlist.levny,
+      target := Wordlist.levnejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_bujary_bujarejsi", form := Wordlist.bujary,
+      target := Wordlist.bujarejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_rychly_rychlejsi", form := Wordlist.rychly,
+      target := Wordlist.rychlejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hloupy_hloupejsi", form := Wordlist.hloupy,
+      target := Wordlist.hloupejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_blby_blbejsi", form := Wordlist.blby,
+      target := Wordlist.blbejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hravy_hravejsi", form := Wordlist.hravy,
+      target := Wordlist.hravejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_lakomy_lakomejsi", form := Wordlist.lakomy,
+      target := Wordlist.lakomejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] }]
+  | .causative => [
+    { id := "caviranivandenwyngaerd2026_trpky_ztrpcil", form := Wordlist.trpky,
+      target := Wordlist.ztrpcil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_tichy_tisil", form := Wordlist.tichy,
+      target := Wordlist.tisil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_drahy_zdrazil", form := Wordlist.drahy,
+      target := Wordlist.zdrazil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_nejisty_znejistil", form := Wordlist.nejisty,
+      target := Wordlist.znejistil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hnedy_zahnedil", form := Wordlist.hnedy,
+      target := Wordlist.zahnedil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_kosy_zkosil", form := Wordlist.kosy,
+      target := Wordlist.zkosil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_mraz_zmrazil", form := Wordlist.mraz,
+      target := Wordlist.zmrazil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_levny_zlevnil", form := Wordlist.levny,
+      target := Wordlist.zlevnil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_moudry_zmoudril", form := Wordlist.moudry,
+      target := Wordlist.zmoudril, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_rychly_zrychlil", form := Wordlist.rychly,
+      target := Wordlist.zrychlil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_tupy_tupil", form := Wordlist.tupy, target := Wordlist.tupil,
+      relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_chaby_ochabil", form := Wordlist.chaby,
+      target := Wordlist.ochabil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_osklivy_zosklivil", form := Wordlist.osklivy,
+      target := Wordlist.zosklivil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_chromy_ochromil", form := Wordlist.chromy,
+      target := Wordlist.ochromil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.locDatFSg, .passPtcp, .possessive, .comparative, .causative].flatMap Relation.rows
 
 end CaviraniVandenWyngaerd2026.Wordlist

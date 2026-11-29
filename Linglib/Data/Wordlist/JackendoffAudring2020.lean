@@ -348,6 +348,19 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `past`. -/
+  | past
+  /-- The relation the source names `present_2_3_sg_stem`. -/
+  | present_2_3_sg_stem
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .past => "past"
+  | .present_2_3_sg_stem => "present_2_3_sg_stem"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.sing, Lexemes.sing_past, Lexemes.string,
   Lexemes.string_past, Lexemes.speak_stem, Lexemes.speak_stem_present_2_3_sg, Lexemes.like_a_pig,
@@ -362,19 +375,25 @@ def all : List (Form Cell) := [sing, sang, string, strung, sprech, sprich, piggi
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "jackendoffaudring2020_sing_sang", form := sing, target := sang, relation := "past",
-    source := [
-      ⟨"jackendoff-audring-2020", "(24)"⟩
-    ] },
-  { id := "jackendoffaudring2020_string_strung", form := string, target := strung,
-    relation := "past", source := [
-      ⟨"jackendoff-audring-2020", "(26)"⟩
-    ] },
-  { id := "jackendoffaudring2020_sprech_sprich", form := sprech, target := sprich,
-    relation := "present_2_3_sg_stem", source := [
-      ⟨"jackendoff-audring-2020", "(45)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .past => [
+    { id := "jackendoffaudring2020_sing_sang", form := Wordlist.sing, target := Wordlist.sang,
+      relation := .past, source := [
+        ⟨"jackendoff-audring-2020", "(24)"⟩
+      ] },
+    { id := "jackendoffaudring2020_string_strung", form := Wordlist.string, target := Wordlist.strung,
+      relation := .past, source := [
+        ⟨"jackendoff-audring-2020", "(26)"⟩
+      ] }]
+  | .present_2_3_sg_stem => [
+    { id := "jackendoffaudring2020_sprech_sprich", form := Wordlist.sprech, target := Wordlist.sprich,
+      relation := .present_2_3_sg_stem, source := [
+        ⟨"jackendoff-audring-2020", "(45)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.past, .present_2_3_sg_stem].flatMap Relation.rows
 
 end JackendoffAudring2020.Wordlist

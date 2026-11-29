@@ -8364,9 +8364,6 @@ def all : List (Form Cell) := [srp_sin_sg_nom, srp_sin_sg_acc, srp_sin_sg_gen, s
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every paradigm of the data. -/
 def paradigms : List (Paradigm Cell) := [srp_sin_sg.paradigm, srp_grad_sg.paradigm,
   srp_muz_sg.paradigm, srp_selo_sg.paradigm, srp_srce_sg.paradigm, srp_ovca_sg.paradigm,

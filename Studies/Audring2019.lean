@@ -72,28 +72,28 @@ def ishFamily : Set (Fin 2 → Flat String) :=
 
 /-- The sisters of the *-ish* family are the same at the affix and fill the base differently, so
 a sister link coindexes their affixes and cannot coindex their bases. -/
-theorem same_affix_contrast : ∀ r ∈ Wordlist.relations, r.relation = "same_affix" →
+theorem same_affix_contrast : ∀ r ∈ Wordlist.Relation.rows .same_affix,
     Contrast (slots r.form) (slots r.target) {0} := by
   decide
 
 -- (10), (11): *childish* and *childless* are sisters at the base
-theorem same_stem_contrast : ∀ r ∈ Wordlist.relations, r.relation = "same_stem" →
+theorem same_stem_contrast : ∀ r ∈ Wordlist.Relation.rows .same_stem,
     Contrast (slots r.form) (slots r.target) {1} := by
   decide
 
 -- (8): the meet of any two sisters is already the mother
-theorem inf_eq_ishSchema_body : ∀ r ∈ Wordlist.relations, r.relation = "same_affix" →
+theorem inf_eq_ishSchema_body : ∀ r ∈ Wordlist.Relation.rows .same_affix,
     slots r.form ⊓ slots r.target = ishSchema.body := by
   decide
 
 -- (8): the variable of the mother stands where the sisters differ, and each base fills it
-theorem ishSchema_instantiation {r : FormRelation (Form Wordlist.Cell)}
-    (hr : r ∈ Wordlist.relations) (h : r.relation = "same_affix") :
+theorem ishSchema_instantiation {r : FormRelation Wordlist.Relation (Form Wordlist.Cell)}
+    (hr : r ∈ Wordlist.Relation.rows .same_affix) :
     Instantiation ishSchema.body (slots r.form) {0} ∧
       Instantiation ishSchema.body (slots r.target) {0} :=
-  ⟨inf_eq_ishSchema_body r hr h ▸ (same_affix_contrast r hr h).instantiation_inf,
-    (inf_comm _ _).trans (inf_eq_ishSchema_body r hr h) ▸
-      (same_affix_contrast r hr h).symm.instantiation_inf⟩
+  ⟨inf_eq_ishSchema_body r hr ▸ (same_affix_contrast r hr).instantiation_inf,
+    (inf_comm _ _).trans (inf_eq_ishSchema_body r hr) ▸
+      (same_affix_contrast r hr).symm.instantiation_inf⟩
 
 /-- The mother is the greatest description that every stored sister instantiates, so it states
 what the family shares and nothing more. -/
@@ -137,7 +137,7 @@ theorem fulLess_pairs_iff {p q : Fin 2 → String} :
     fin_cases i <;> rfl
 
 -- (12), §5: *helpful* with *helpless* and *careful* with *careless*
-theorem second_order_pairs : ∀ r ∈ Wordlist.relations, r.relation = "second_order_schema" →
+theorem second_order_pairs : ∀ r ∈ Wordlist.Relation.rows .second_order_schema,
     fulLess ≤ ofItem (Sum.elim (slots r.form) (slots r.target)) := by
   decide
 

@@ -1086,9 +1086,6 @@ def all : List (Form Cell) := [f_1a, f_1b, f_1c, f_1d, f_2a_man, f_2a_dog, f_2b_
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_1a.analysis, f_1b.analysis, f_1c.analysis, f_1d.analysis,
   f_2a_man.analysis, f_2a_dog.analysis, f_2b_copper.analysis, f_2b_vulture.analysis,

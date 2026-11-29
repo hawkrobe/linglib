@@ -185,7 +185,7 @@ instance (b a : Analysis) (base : List Segment) : Decidable (MayRetain b a base)
 
 /-- A relation is derived when its target is the form the rules give for its base, or the form
 that keeps the initial of a base that may keep it. -/
-def Derived (r : FormRelation Analysis) : Prop :=
+def Derived (r : FormRelation Relation Analysis) : Prop :=
   ∃ base ∈ segmentsOf r.form.form, ∃ w ∈ segmentsOf r.target.form,
     regular r.target base = some w ∨
       MayRetain r.form r.target base ∧ retained r.target base = some w

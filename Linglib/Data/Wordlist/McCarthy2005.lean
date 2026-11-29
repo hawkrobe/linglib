@@ -267,7 +267,4 @@ def all : List (Form Cell) := [dog_sg, wind_sg, sin_sg, sun_sg, game_sg, brain_s
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end McCarthy2005.Wordlist

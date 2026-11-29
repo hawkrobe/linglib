@@ -285,6 +285,16 @@ def Lexeme.marked : Lexeme → (Option Cell) → List (Form (Option Cell))
     | _ => []
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `able`. -/
+  | able
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .able => "able"
+
 def vain_listed.paradigm : Paradigm (Option Cell) :=
   { id := "vain_listed", lexeme := Lexemes.vain,
     forms := [vain_masc, vain_fem],
@@ -328,15 +338,22 @@ def all : List (Form (Option Cell)) := [vain_masc, vain_fem, vain_espoir, vain_e
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form (Option Cell)) := [jolit_enfant, parodiable]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form (Option Cell))) := [
-  { id := "remedy_remediable", form := remedy, target := remediable, relation := "able", source := [
-      ⟨"steriade-1997", "(14)"⟩
-    ] },
-  { id := "parody_parodiable", form := parody, target := parodiable, relation := "able", source := [
-      ⟨"steriade-1997", "(14)"⟩,
-      ⟨"steriade-1997", "(16b)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form (Option Cell)))
+  | .able => [
+    { id := "remedy_remediable", form := Wordlist.remedy, target := Wordlist.remediable,
+      relation := .able, source := [
+        ⟨"steriade-1997", "(14)"⟩
+      ] },
+    { id := "parody_parodiable", form := Wordlist.parody, target := Wordlist.parodiable,
+      relation := .able, source := [
+        ⟨"steriade-1997", "(14)"⟩,
+        ⟨"steriade-1997", "(16b)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form (Option Cell))) :=
+  [.able].flatMap Relation.rows
 
 /-- Every paradigm of the data. -/
 def paradigms : List (Paradigm (Option Cell)) := [vain_listed.paradigm, joli_listed.paradigm,

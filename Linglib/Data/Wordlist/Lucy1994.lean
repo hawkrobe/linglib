@@ -1034,6 +1034,25 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `affective`. -/
+  | affective
+  /-- The relation the source names `root`. -/
+  | root
+  /-- The relation the source names `causative`. -/
+  | causative
+  /-- The relation the source names `positional`. -/
+  | positional
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .affective => "affective"
+  | .root => "root"
+  | .causative => "causative"
+  | .positional => "positional"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.afct, Lexemes.root, Lexemes.caus, Lexemes.pos,
   Lexemes.jump, Lexemes.jump_over, Lexemes.write, Lexemes.sweep, Lexemes.smile, Lexemes.weed,
@@ -1058,109 +1077,151 @@ def all : List (Form Cell) := [AFCT, ROOT, CAUS, POS, siit, siit_t, tziib, miis,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "lucy1994_siit_t", form := siit, target := siit_t, relation := "affective", source := [
-      ⟨"lucy-1994", "(1a)"⟩
-    ] },
-  { id := "lucy1994_tziib_t", form := tziib, target := AFCT, relation := "affective", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_miis_t", form := miis, target := AFCT, relation := "affective", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_cheh_t", form := cheh, target := AFCT, relation := "affective", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_paak_t", form := paak, target := AFCT, relation := "affective", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_kuc_0", form := kuc, target := kuc_0, relation := "root", source := [
-      ⟨"lucy-1994", "(1b)"⟩
-    ] },
-  { id := "lucy1994_kos_0", form := kos, target := ROOT, relation := "root", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_pis_0", form := pis, target := ROOT, relation := "root", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_hats_0", form := hats, target := ROOT, relation := "root", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_los_0", form := los, target := ROOT, relation := "root", source := [
-      ⟨"lucy-1994", "p. 629"⟩
-    ] },
-  { id := "lucy1994_ah_s", form := ah, target := ah_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_wen_s", form := wen, target := wen_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_siih_s", form := siih, target := siih_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_kiim_s", form := kiim, target := kiim_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_tuub_s", form := tuub, target := tuub_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_kaah_s", form := kaah, target := kaah_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_chuun_s", form := chuun, target := chuun_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_chen_s", form := chen, target := chen_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_hoop_s", form := hoop, target := hoop_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_haaw_s", form := haaw, target := haaw_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_heel_s", form := heel, target := heel_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_paat_s", form := paat, target := paat_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(2)"⟩
-    ] },
-  { id := "lucy1994_maan_s", form := maan, target := maan_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_peek_s", form := peek, target := peek_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_bin_s", form := bin, target := bin_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_taal_s", form := taal, target := taal_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_uul_s", form := uul, target := uul_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_ok_s", form := ok, target := ok_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_luub_s", form := luub, target := luub_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_liik_s", form := liik, target := liik_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_naak_s", form := naak, target := naak_s, relation := "causative", source := [
-      ⟨"lucy-1994", "(4)"⟩
-    ] },
-  { id := "lucy1994_cin_0", form := cin, target := cin_0, relation := "root", source := [
-      ⟨"lucy-1994", "(6)"⟩
-    ] },
-  { id := "lucy1994_cin_lah", form := cin, target := cin_lah, relation := "positional", source := [
-      ⟨"lucy-1994", "(5c)"⟩
-    ] },
-  { id := "lucy1994_cil_lah", form := cil, target := POS, relation := "positional", source := [
-      ⟨"lucy-1994", "(7)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .affective => [
+    { id := "lucy1994_siit_t", form := Wordlist.siit, target := Wordlist.siit_t,
+      relation := .affective, source := [
+        ⟨"lucy-1994", "(1a)"⟩
+      ] },
+    { id := "lucy1994_tziib_t", form := Wordlist.tziib, target := Wordlist.AFCT,
+      relation := .affective, source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_miis_t", form := Wordlist.miis, target := Wordlist.AFCT, relation := .affective,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_cheh_t", form := Wordlist.cheh, target := Wordlist.AFCT, relation := .affective,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_paak_t", form := Wordlist.paak, target := Wordlist.AFCT, relation := .affective,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] }]
+  | .root => [
+    { id := "lucy1994_kuc_0", form := Wordlist.kuc, target := Wordlist.kuc_0, relation := .root,
+      source := [
+        ⟨"lucy-1994", "(1b)"⟩
+      ] },
+    { id := "lucy1994_kos_0", form := Wordlist.kos, target := Wordlist.ROOT, relation := .root,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_pis_0", form := Wordlist.pis, target := Wordlist.ROOT, relation := .root,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_hats_0", form := Wordlist.hats, target := Wordlist.ROOT, relation := .root,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_los_0", form := Wordlist.los, target := Wordlist.ROOT, relation := .root,
+      source := [
+        ⟨"lucy-1994", "p. 629"⟩
+      ] },
+    { id := "lucy1994_cin_0", form := Wordlist.cin, target := Wordlist.cin_0, relation := .root,
+      source := [
+        ⟨"lucy-1994", "(6)"⟩
+      ] }]
+  | .causative => [
+    { id := "lucy1994_ah_s", form := Wordlist.ah, target := Wordlist.ah_s, relation := .causative,
+      source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_wen_s", form := Wordlist.wen, target := Wordlist.wen_s, relation := .causative,
+      source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_siih_s", form := Wordlist.siih, target := Wordlist.siih_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_kiim_s", form := Wordlist.kiim, target := Wordlist.kiim_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_tuub_s", form := Wordlist.tuub, target := Wordlist.tuub_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_kaah_s", form := Wordlist.kaah, target := Wordlist.kaah_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_chuun_s", form := Wordlist.chuun, target := Wordlist.chuun_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_chen_s", form := Wordlist.chen, target := Wordlist.chen_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_hoop_s", form := Wordlist.hoop, target := Wordlist.hoop_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_haaw_s", form := Wordlist.haaw, target := Wordlist.haaw_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_heel_s", form := Wordlist.heel, target := Wordlist.heel_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_paat_s", form := Wordlist.paat, target := Wordlist.paat_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(2)"⟩
+      ] },
+    { id := "lucy1994_maan_s", form := Wordlist.maan, target := Wordlist.maan_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_peek_s", form := Wordlist.peek, target := Wordlist.peek_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_bin_s", form := Wordlist.bin, target := Wordlist.bin_s, relation := .causative,
+      source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_taal_s", form := Wordlist.taal, target := Wordlist.taal_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_uul_s", form := Wordlist.uul, target := Wordlist.uul_s, relation := .causative,
+      source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_ok_s", form := Wordlist.ok, target := Wordlist.ok_s, relation := .causative,
+      source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_luub_s", form := Wordlist.luub, target := Wordlist.luub_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_liik_s", form := Wordlist.liik, target := Wordlist.liik_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] },
+    { id := "lucy1994_naak_s", form := Wordlist.naak, target := Wordlist.naak_s,
+      relation := .causative, source := [
+        ⟨"lucy-1994", "(4)"⟩
+      ] }]
+  | .positional => [
+    { id := "lucy1994_cin_lah", form := Wordlist.cin, target := Wordlist.cin_lah,
+      relation := .positional, source := [
+        ⟨"lucy-1994", "(5c)"⟩
+      ] },
+    { id := "lucy1994_cil_lah", form := Wordlist.cil, target := Wordlist.POS, relation := .positional,
+      source := [
+        ⟨"lucy-1994", "(7)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.affective, .root, .causative, .positional].flatMap Relation.rows
 
 end Lucy1994.Wordlist

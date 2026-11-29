@@ -407,6 +407,22 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `meN-`. -/
+  | meN
+  /-- The relation the source names `meN- per-`. -/
+  | meNPer
+  /-- The relation the source names `-um-`. -/
+  | um
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .meN => "meN-"
+  | .meNPer => "meN- per-"
+  | .um => "-um-"
+
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.paksa, Lexemes.memaksa, Lexemes.buat,
   Lexemes.membuat, Lexemes.empat, Lexemes.pilih, Lexemes.memilih, Lexemes.beli, Lexemes.membeli,
@@ -422,46 +438,58 @@ def all : List (Form Cell) := [paksa, memaksa, buat, membuat, empat, pilih, memi
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "pater2001_paksa_memaksa", form := paksa, target := memaksa, relation := "meN-",
-    source := [
-      ⟨"pater-2001", "(3)"⟩
-    ] },
-  { id := "pater2001_buat_membuat", form := buat, target := membuat, relation := "meN-", source := [
-      ⟨"pater-2001", "(3)"⟩
-    ] },
-  { id := "pater2001_pilih_memilih", form := pilih, target := memilih, relation := "meN-",
-    source := [
-      ⟨"pater-2001", "(38)"⟩
-    ] },
-  { id := "pater2001_beli_membeli", form := beli, target := membeli, relation := "meN-", source := [
-      ⟨"pater-2001", "(37)"⟩
-    ] },
-  { id := "pater2001_besar_memperbesar", form := besar, target := memperbesar,
-    relation := "meN- per-", source := [
-      ⟨"pater-2001", "(25a)"⟩
-    ] },
-  { id := "pater2001_baru_baru_irr", form := baru, target := baru_irr, relation := "-um-",
-    source := [
-      ⟨"pater-2001", "(11a)"⟩
-    ] },
-  { id := "pater2001_bala_bala_irr", form := bala, target := bala_irr, relation := "-um-",
-    source := [
-      ⟨"pater-2001", "(11b)"⟩
-    ] },
-  { id := "pater2001_pili_mili", form := pili, target := mili, relation := "-um-", source := [
-      ⟨"pater-2001", "(11c)"⟩
-    ] },
-  { id := "pater2001_futaa_mutaa", form := futaa, target := mutaa, relation := "-um-", source := [
-      ⟨"pater-2001", "(11d)"⟩
-    ] },
-  { id := "pater2001_waa_maa", form := waa, target := maa, relation := "-um-", source := [
-      ⟨"pater-2001", "(11e)"⟩
-    ] },
-  { id := "pater2001_wanu_wanu_irr", form := wanu, target := wanu_irr, relation := "-um-",
-    source := [
-      ⟨"pater-2001", "(11f)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .meN => [
+    { id := "pater2001_paksa_memaksa", form := Wordlist.paksa, target := Wordlist.memaksa,
+      relation := .meN, source := [
+        ⟨"pater-2001", "(3)"⟩
+      ] },
+    { id := "pater2001_buat_membuat", form := Wordlist.buat, target := Wordlist.membuat,
+      relation := .meN, source := [
+        ⟨"pater-2001", "(3)"⟩
+      ] },
+    { id := "pater2001_pilih_memilih", form := Wordlist.pilih, target := Wordlist.memilih,
+      relation := .meN, source := [
+        ⟨"pater-2001", "(38)"⟩
+      ] },
+    { id := "pater2001_beli_membeli", form := Wordlist.beli, target := Wordlist.membeli,
+      relation := .meN, source := [
+        ⟨"pater-2001", "(37)"⟩
+      ] }]
+  | .meNPer => [
+    { id := "pater2001_besar_memperbesar", form := Wordlist.besar, target := Wordlist.memperbesar,
+      relation := .meNPer, source := [
+        ⟨"pater-2001", "(25a)"⟩
+      ] }]
+  | .um => [
+    { id := "pater2001_baru_baru_irr", form := Wordlist.baru, target := Wordlist.baru_irr,
+      relation := .um, source := [
+        ⟨"pater-2001", "(11a)"⟩
+      ] },
+    { id := "pater2001_bala_bala_irr", form := Wordlist.bala, target := Wordlist.bala_irr,
+      relation := .um, source := [
+        ⟨"pater-2001", "(11b)"⟩
+      ] },
+    { id := "pater2001_pili_mili", form := Wordlist.pili, target := Wordlist.mili, relation := .um,
+      source := [
+        ⟨"pater-2001", "(11c)"⟩
+      ] },
+    { id := "pater2001_futaa_mutaa", form := Wordlist.futaa, target := Wordlist.mutaa,
+      relation := .um, source := [
+        ⟨"pater-2001", "(11d)"⟩
+      ] },
+    { id := "pater2001_waa_maa", form := Wordlist.waa, target := Wordlist.maa, relation := .um,
+      source := [
+        ⟨"pater-2001", "(11e)"⟩
+      ] },
+    { id := "pater2001_wanu_wanu_irr", form := Wordlist.wanu, target := Wordlist.wanu_irr,
+      relation := .um, source := [
+        ⟨"pater-2001", "(11f)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.meN, .meNPer, .um].flatMap Relation.rows
 
 end Pater2001.Wordlist

@@ -74,7 +74,10 @@ source's analyses of them). A source with no table of
 cells has `Cell := Unit`: a list of forms is a paradigm with one column. A
 study states its prediction for every lexeme and cell and compares it with
 `Lexeme.forms`; it links its own lexical entries and cells to the data's by
-constructor or by the cell's features, never by an identifier string.
+constructor or by the cell's features, never by an identifier string. The
+relations a source names between forms are a finite type `Relation` too,
+with `Relation.rows` the pairs of forms each relates, so a study states what
+its rules predict of a relation for every row of that relation.
 
 - **Schema**: `Linglib/Data/Wordlist/Schema.lean`
 - **Generator**: `scripts/gen_wordlist.py` (`--check` verifies sync, `--fmt` canonical JSON)

@@ -2314,6 +2314,52 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
 def Lexeme.marked : Lexeme → Cell → List (Form Cell)
   | _ => fun _ => []
 
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `ber-`. -/
+  | ber
+  /-- The relation the source names `per-`. -/
+  | per
+  /-- The relation the source names `ter-`. -/
+  | ter
+  /-- The relation the source names `ber- -an`. -/
+  | berAn
+  /-- The relation the source names `per- -an`. -/
+  | perAn
+  /-- The relation the source names `meN-`. -/
+  | meN
+  /-- The relation the source names `meN- -kan`. -/
+  | meNKan
+  /-- The relation the source names `meN- -i`. -/
+  | meNI
+  /-- The relation the source names `peN-`. -/
+  | peN
+  /-- The relation the source names `peN- -an`. -/
+  | peNAn
+  /-- The relation the source names `meN- per-`. -/
+  | meNPer
+  /-- The relation the source names `peN- per-`. -/
+  | peNPer
+  /-- The relation the source names `peN- per- -an`. -/
+  | peNPerAn
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .ber => "ber-"
+  | .per => "per-"
+  | .ter => "ter-"
+  | .berAn => "ber- -an"
+  | .perAn => "per- -an"
+  | .meN => "meN-"
+  | .meNKan => "meN- -kan"
+  | .meNI => "meN- -i"
+  | .peN => "peN-"
+  | .peNAn => "peN- -an"
+  | .meNPer => "meN- per-"
+  | .peNPer => "peN- per-"
+  | .peNPerAn => "peN- per- -an"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
@@ -3060,657 +3106,695 @@ def all : List (Form Cell) := [renang, berenang, rusak, perusak, rasa, terasa, s
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "sneddon1996_renang_berenang", form := renang, target := berenang, relation := "ber-",
-    source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_rusak_perusak", form := rusak, target := perusak, relation := "per-",
-    source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_rasa_terasa", form := rasa, target := terasa, relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_serta_beserta", form := serta, target := beserta, relation := "ber-",
-    source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_terbang_beterbangan", form := terbang, target := beterbangan,
-    relation := "ber- -an", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_kerja_pekerjaan", form := kerja, target := pekerjaan, relation := "per- -an",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_pergok_tepergok", form := pergok, target := tepergok, relation := "ter-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_percaya_tepercaya", form := percaya, target := tepercaya, relation := "ter-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_percaya_terpercaya", form := percaya, target := terpercaya,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lanjur_telanjur", form := lanjur, target := telanjur, relation := "ter-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lanjur_terlanjur", form := lanjur, target := terlanjur, relation := "ter-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lantar_telantar", form := lantar, target := telantar, relation := "ter-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lantar_terlantar", form := lantar, target := terlantar, relation := "ter-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ajar_belajar", form := ajar, target := belajar, relation := "ber-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ajar_pelajaran", form := ajar, target := pelajaran, relation := "per- -an",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ajar_mengajar", form := ajar, target := mengajar, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ekspor_mengekspor", form := ekspor, target := mengekspor, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_erang_mengerang", form := erang, target := mengerang, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_olah_mengolah", form := olah, target := mengolah, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_urus_mengurus", form := urus, target := mengurus, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_beli_membeli", form := beli, target := membeli, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_pakai_memakai", form := pakai, target := memakai, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_fitnah_memfitnah", form := fitnah, target := memfitnah, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_dengar_mendengar", form := dengar, target := mendengar, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_tulis_menulis", form := tulis, target := menulis, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_cari_mencari", form := cari, target := mencari, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_jual_menjual", form := jual, target := menjual, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_syarat_mensyaratkan", form := syarat, target := mensyaratkan,
-    relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_ziarah_menziarahi", form := ziarah, target := menziarahi,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_sewa_menyewa", form := sewa, target := menyewa, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_ganggu_mengganggu", form := ganggu, target := mengganggu, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_kirim_mengirim", form := kirim, target := mengirim, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_hilang_menghilang", form := hilang, target := menghilang, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_khawatir_mengkhawatirkan", form := khawatir, target := mengkhawatirkan,
-    relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_lihat_melihat", form := lihat, target := melihat, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_rasa_merasa", form := rasa, target := merasa, relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_masak_memasak", form := masak, target := memasak, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_nanti_menanti", form := nanti, target := menanti, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_nyanyi_menyanyi", form := nyanyi, target := menyanyi, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_nganga_menganga", form := nganga, target := menganga, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_wakil_mewakili", form := wakil, target := mewakili, relation := "meN- -i",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_yakin_meyakini", form := yakin, target := meyakini, relation := "meN- -i",
-    source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_karang_mengarang_karang", form := karang, target := mengarang_karang,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_arang_mengarang_arang", form := arang, target := mengarang_arang,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_tulis_penulis", form := tulis, target := penulis, relation := "peN-",
-    source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_tulis_penulisan", form := tulis, target := penulisan, relation := "peN- -an",
-    source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_lebar_memperlebar", form := lebar, target := memperlebar,
-    relation := "meN- per-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_oleh_memperoleh", form := oleh, target := memperoleh,
-    relation := "meN- per-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_percaya_mempercayai", form := percaya, target := mempercayai,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_pergok_mempergoki", form := pergok, target := mempergoki,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_pergok_memergoki", form := pergok, target := memergoki,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_percik_memerciki", form := percik, target := memerciki,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_satu_pemersatu", form := satu, target := pemersatu, relation := "peN- per-",
-    source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_oleh_pemerolehan", form := oleh, target := pemerolehan,
-    relation := "peN- per- -an", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_perkosa_pemerkosa", form := perkosa, target := pemerkosa, relation := "peN-",
-    source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_proklamasi_memproklamasikan", form := proklamasi, target := memproklamasikan,
-    relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_traktir_mentraktir", form := traktir, target := mentraktir,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_swadaya_menswadayakan", form := swadaya, target := menswadayakan,
-    relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_klasifikasi_mengklasifikasikan", form := klasifikasi,
-    target := mengklasifikasikan, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_protes_memprotes", form := protes, target := memprotes, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_protes_memrotes", form := protes, target := memrotes, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_taat_mentaati", form := taat, target := mentaati, relation := "meN- -i",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_taat_menaati", form := taat, target := menaati, relation := "meN- -i",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_sukses_mensukseskan", form := sukses, target := mensukseskan,
-    relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_sukses_menyukseskan", form := sukses, target := menyukseskan,
-    relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kritik_mengkritik", form := kritik, target := mengkritik, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kritik_mengritik", form := kritik, target := mengritik, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_pengaruh_mempengaruhi", form := pengaruh, target := mempengaruhi,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_punya_mempunyai", form := punya, target := mempunyai, relation := "meN- -i",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_mengaji", form := kaji, target := mengaji, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_mengkaji", form := kaji, target := mengkaji, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_pengajian", form := kaji, target := pengajian, relation := "peN- -an",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_pengkajian", form := kaji, target := pengkajian, relation := "peN- -an",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_lihat_penglihatan", form := lihat, target := penglihatan,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_rajin_pengrajin", form := rajin, target := pengrajin, relation := "peN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_rajin_perajin", form := rajin, target := perajin, relation := "peN-",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_lepas_penglepasan", form := lepas, target := penglepasan,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_lepas_pelepasan", form := lepas, target := pelepasan, relation := "peN- -an",
-    source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_syair_menyair", form := syair, target := menyair, relation := "meN-",
-    source := [
-      ⟨"sneddon-1996", "p. 13"⟩
-    ] },
-  { id := "sneddon1996_syair_penyair", form := syair, target := penyair, relation := "peN-",
-    source := [
-      ⟨"sneddon-1996", "p. 13"⟩
-    ] },
-  { id := "sneddon1996_besar_memperbesar", form := besar, target := memperbesar,
-    relation := "meN- per-", source := [
-      ⟨"sneddon-1996", "p. 26"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .ber => [
+    { id := "sneddon1996_renang_berenang", form := Wordlist.renang, target := Wordlist.berenang,
+      relation := .ber, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] },
+    { id := "sneddon1996_serta_beserta", form := Wordlist.serta, target := Wordlist.beserta,
+      relation := .ber, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] },
+    { id := "sneddon1996_ajar_belajar", form := Wordlist.ajar, target := Wordlist.belajar,
+      relation := .ber, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] }]
+  | .per => [
+    { id := "sneddon1996_rusak_perusak", form := Wordlist.rusak, target := Wordlist.perusak,
+      relation := .per, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] }]
+  | .ter => [
+    { id := "sneddon1996_rasa_terasa", form := Wordlist.rasa, target := Wordlist.terasa,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] },
+    { id := "sneddon1996_pergok_tepergok", form := Wordlist.pergok, target := Wordlist.tepergok,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_percaya_tepercaya", form := Wordlist.percaya, target := Wordlist.tepercaya,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_percaya_terpercaya", form := Wordlist.percaya, target := Wordlist.terpercaya,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lanjur_telanjur", form := Wordlist.lanjur, target := Wordlist.telanjur,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lanjur_terlanjur", form := Wordlist.lanjur, target := Wordlist.terlanjur,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lantar_telantar", form := Wordlist.lantar, target := Wordlist.telantar,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lantar_terlantar", form := Wordlist.lantar, target := Wordlist.terlantar,
+      relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] }]
+  | .berAn => [
+    { id := "sneddon1996_terbang_beterbangan", form := Wordlist.terbang,
+      target := Wordlist.beterbangan, relation := .berAn, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] }]
+  | .perAn => [
+    { id := "sneddon1996_kerja_pekerjaan", form := Wordlist.kerja, target := Wordlist.pekerjaan,
+      relation := .perAn, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_ajar_pelajaran", form := Wordlist.ajar, target := Wordlist.pelajaran,
+      relation := .perAn, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] }]
+  | .meN => [
+    { id := "sneddon1996_ajar_mengajar", form := Wordlist.ajar, target := Wordlist.mengajar,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_ekspor_mengekspor", form := Wordlist.ekspor, target := Wordlist.mengekspor,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_erang_mengerang", form := Wordlist.erang, target := Wordlist.mengerang,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_olah_mengolah", form := Wordlist.olah, target := Wordlist.mengolah,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_urus_mengurus", form := Wordlist.urus, target := Wordlist.mengurus,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_beli_membeli", form := Wordlist.beli, target := Wordlist.membeli,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_pakai_memakai", form := Wordlist.pakai, target := Wordlist.memakai,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_fitnah_memfitnah", form := Wordlist.fitnah, target := Wordlist.memfitnah,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_dengar_mendengar", form := Wordlist.dengar, target := Wordlist.mendengar,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_tulis_menulis", form := Wordlist.tulis, target := Wordlist.menulis,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_cari_mencari", form := Wordlist.cari, target := Wordlist.mencari,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_jual_menjual", form := Wordlist.jual, target := Wordlist.menjual,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_sewa_menyewa", form := Wordlist.sewa, target := Wordlist.menyewa,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_ganggu_mengganggu", form := Wordlist.ganggu, target := Wordlist.mengganggu,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_kirim_mengirim", form := Wordlist.kirim, target := Wordlist.mengirim,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_hilang_menghilang", form := Wordlist.hilang, target := Wordlist.menghilang,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_lihat_melihat", form := Wordlist.lihat, target := Wordlist.melihat,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_rasa_merasa", form := Wordlist.rasa, target := Wordlist.merasa,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_masak_memasak", form := Wordlist.masak, target := Wordlist.memasak,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_nanti_menanti", form := Wordlist.nanti, target := Wordlist.menanti,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_nyanyi_menyanyi", form := Wordlist.nyanyi, target := Wordlist.menyanyi,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_nganga_menganga", form := Wordlist.nganga, target := Wordlist.menganga,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_karang_mengarang_karang", form := Wordlist.karang,
+      target := Wordlist.mengarang_karang, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_arang_mengarang_arang", form := Wordlist.arang,
+      target := Wordlist.mengarang_arang, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_traktir_mentraktir", form := Wordlist.traktir, target := Wordlist.mentraktir,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_protes_memprotes", form := Wordlist.protes, target := Wordlist.memprotes,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_protes_memrotes", form := Wordlist.protes, target := Wordlist.memrotes,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kritik_mengkritik", form := Wordlist.kritik, target := Wordlist.mengkritik,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kritik_mengritik", form := Wordlist.kritik, target := Wordlist.mengritik,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kaji_mengaji", form := Wordlist.kaji, target := Wordlist.mengaji,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kaji_mengkaji", form := Wordlist.kaji, target := Wordlist.mengkaji,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_syair_menyair", form := Wordlist.syair, target := Wordlist.menyair,
+      relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 13"⟩
+      ] }]
+  | .meNKan => [
+    { id := "sneddon1996_syarat_mensyaratkan", form := Wordlist.syarat,
+      target := Wordlist.mensyaratkan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_khawatir_mengkhawatirkan", form := Wordlist.khawatir,
+      target := Wordlist.mengkhawatirkan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_proklamasi_memproklamasikan", form := Wordlist.proklamasi,
+      target := Wordlist.memproklamasikan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_swadaya_menswadayakan", form := Wordlist.swadaya,
+      target := Wordlist.menswadayakan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_klasifikasi_mengklasifikasikan", form := Wordlist.klasifikasi,
+      target := Wordlist.mengklasifikasikan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_sukses_mensukseskan", form := Wordlist.sukses,
+      target := Wordlist.mensukseskan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_sukses_menyukseskan", form := Wordlist.sukses,
+      target := Wordlist.menyukseskan, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] }]
+  | .meNI => [
+    { id := "sneddon1996_ziarah_menziarahi", form := Wordlist.ziarah, target := Wordlist.menziarahi,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_wakil_mewakili", form := Wordlist.wakil, target := Wordlist.mewakili,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_yakin_meyakini", form := Wordlist.yakin, target := Wordlist.meyakini,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_percaya_mempercayai", form := Wordlist.percaya,
+      target := Wordlist.mempercayai, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_pergok_mempergoki", form := Wordlist.pergok, target := Wordlist.mempergoki,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_pergok_memergoki", form := Wordlist.pergok, target := Wordlist.memergoki,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_percik_memerciki", form := Wordlist.percik, target := Wordlist.memerciki,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_taat_mentaati", form := Wordlist.taat, target := Wordlist.mentaati,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_taat_menaati", form := Wordlist.taat, target := Wordlist.menaati,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_pengaruh_mempengaruhi", form := Wordlist.pengaruh,
+      target := Wordlist.mempengaruhi, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_punya_mempunyai", form := Wordlist.punya, target := Wordlist.mempunyai,
+      relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] }]
+  | .peN => [
+    { id := "sneddon1996_tulis_penulis", form := Wordlist.tulis, target := Wordlist.penulis,
+      relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_perkosa_pemerkosa", form := Wordlist.perkosa, target := Wordlist.pemerkosa,
+      relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_rajin_pengrajin", form := Wordlist.rajin, target := Wordlist.pengrajin,
+      relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_rajin_perajin", form := Wordlist.rajin, target := Wordlist.perajin,
+      relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_syair_penyair", form := Wordlist.syair, target := Wordlist.penyair,
+      relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 13"⟩
+      ] }]
+  | .peNAn => [
+    { id := "sneddon1996_tulis_penulisan", form := Wordlist.tulis, target := Wordlist.penulisan,
+      relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_kaji_pengajian", form := Wordlist.kaji, target := Wordlist.pengajian,
+      relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kaji_pengkajian", form := Wordlist.kaji, target := Wordlist.pengkajian,
+      relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_lihat_penglihatan", form := Wordlist.lihat, target := Wordlist.penglihatan,
+      relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_lepas_penglepasan", form := Wordlist.lepas, target := Wordlist.penglepasan,
+      relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_lepas_pelepasan", form := Wordlist.lepas, target := Wordlist.pelepasan,
+      relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] }]
+  | .meNPer => [
+    { id := "sneddon1996_lebar_memperlebar", form := Wordlist.lebar, target := Wordlist.memperlebar,
+      relation := .meNPer, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_oleh_memperoleh", form := Wordlist.oleh, target := Wordlist.memperoleh,
+      relation := .meNPer, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_besar_memperbesar", form := Wordlist.besar, target := Wordlist.memperbesar,
+      relation := .meNPer, source := [
+        ⟨"sneddon-1996", "p. 26"⟩
+      ] }]
+  | .peNPer => [
+    { id := "sneddon1996_satu_pemersatu", form := Wordlist.satu, target := Wordlist.pemersatu,
+      relation := .peNPer, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] }]
+  | .peNPerAn => [
+    { id := "sneddon1996_oleh_pemerolehan", form := Wordlist.oleh, target := Wordlist.pemerolehan,
+      relation := .peNPerAn, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.ber, .per, .ter, .berAn, .perAn, .meN, .meNKan, .meNI, .peN, .peNAn, .meNPer, .peNPer,
+    .peNPerAn].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .ber => [
+    { id := "sneddon1996_renang_berenang", form := Wordlist.renang.analysis,
+      target := Wordlist.berenang.analysis, relation := .ber, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] },
+    { id := "sneddon1996_serta_beserta", form := Wordlist.serta.analysis,
+      target := Wordlist.beserta.analysis, relation := .ber, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] },
+    { id := "sneddon1996_ajar_belajar", form := Wordlist.ajar.analysis,
+      target := Wordlist.belajar.analysis, relation := .ber, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] }]
+  | .per => [
+    { id := "sneddon1996_rusak_perusak", form := Wordlist.rusak.analysis,
+      target := Wordlist.perusak.analysis, relation := .per, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] }]
+  | .ter => [
+    { id := "sneddon1996_rasa_terasa", form := Wordlist.rasa.analysis,
+      target := Wordlist.terasa.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] },
+    { id := "sneddon1996_pergok_tepergok", form := Wordlist.pergok.analysis,
+      target := Wordlist.tepergok.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_percaya_tepercaya", form := Wordlist.percaya.analysis,
+      target := Wordlist.tepercaya.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_percaya_terpercaya", form := Wordlist.percaya.analysis,
+      target := Wordlist.terpercaya.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lanjur_telanjur", form := Wordlist.lanjur.analysis,
+      target := Wordlist.telanjur.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lanjur_terlanjur", form := Wordlist.lanjur.analysis,
+      target := Wordlist.terlanjur.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lantar_telantar", form := Wordlist.lantar.analysis,
+      target := Wordlist.telantar.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_lantar_terlantar", form := Wordlist.lantar.analysis,
+      target := Wordlist.terlantar.analysis, relation := .ter, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] }]
+  | .berAn => [
+    { id := "sneddon1996_terbang_beterbangan", form := Wordlist.terbang.analysis,
+      target := Wordlist.beterbangan.analysis, relation := .berAn, source := [
+        ⟨"sneddon-1996", "p. 8"⟩
+      ] }]
+  | .perAn => [
+    { id := "sneddon1996_kerja_pekerjaan", form := Wordlist.kerja.analysis,
+      target := Wordlist.pekerjaan.analysis, relation := .perAn, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_ajar_pelajaran", form := Wordlist.ajar.analysis,
+      target := Wordlist.pelajaran.analysis, relation := .perAn, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] }]
+  | .meN => [
+    { id := "sneddon1996_ajar_mengajar", form := Wordlist.ajar.analysis,
+      target := Wordlist.mengajar.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_ekspor_mengekspor", form := Wordlist.ekspor.analysis,
+      target := Wordlist.mengekspor.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_erang_mengerang", form := Wordlist.erang.analysis,
+      target := Wordlist.mengerang.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_olah_mengolah", form := Wordlist.olah.analysis,
+      target := Wordlist.mengolah.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_urus_mengurus", form := Wordlist.urus.analysis,
+      target := Wordlist.mengurus.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_beli_membeli", form := Wordlist.beli.analysis,
+      target := Wordlist.membeli.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_pakai_memakai", form := Wordlist.pakai.analysis,
+      target := Wordlist.memakai.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 9"⟩
+      ] },
+    { id := "sneddon1996_fitnah_memfitnah", form := Wordlist.fitnah.analysis,
+      target := Wordlist.memfitnah.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_dengar_mendengar", form := Wordlist.dengar.analysis,
+      target := Wordlist.mendengar.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_tulis_menulis", form := Wordlist.tulis.analysis,
+      target := Wordlist.menulis.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_cari_mencari", form := Wordlist.cari.analysis,
+      target := Wordlist.mencari.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_jual_menjual", form := Wordlist.jual.analysis,
+      target := Wordlist.menjual.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_sewa_menyewa", form := Wordlist.sewa.analysis,
+      target := Wordlist.menyewa.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_ganggu_mengganggu", form := Wordlist.ganggu.analysis,
+      target := Wordlist.mengganggu.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_kirim_mengirim", form := Wordlist.kirim.analysis,
+      target := Wordlist.mengirim.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_hilang_menghilang", form := Wordlist.hilang.analysis,
+      target := Wordlist.menghilang.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_lihat_melihat", form := Wordlist.lihat.analysis,
+      target := Wordlist.melihat.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_rasa_merasa", form := Wordlist.rasa.analysis,
+      target := Wordlist.merasa.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_masak_memasak", form := Wordlist.masak.analysis,
+      target := Wordlist.memasak.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_nanti_menanti", form := Wordlist.nanti.analysis,
+      target := Wordlist.menanti.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_nyanyi_menyanyi", form := Wordlist.nyanyi.analysis,
+      target := Wordlist.menyanyi.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_nganga_menganga", form := Wordlist.nganga.analysis,
+      target := Wordlist.menganga.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_karang_mengarang_karang", form := Wordlist.karang.analysis,
+      target := Wordlist.mengarang_karang.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_arang_mengarang_arang", form := Wordlist.arang.analysis,
+      target := Wordlist.mengarang_arang.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_traktir_mentraktir", form := Wordlist.traktir.analysis,
+      target := Wordlist.mentraktir.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_protes_memprotes", form := Wordlist.protes.analysis,
+      target := Wordlist.memprotes.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_protes_memrotes", form := Wordlist.protes.analysis,
+      target := Wordlist.memrotes.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kritik_mengkritik", form := Wordlist.kritik.analysis,
+      target := Wordlist.mengkritik.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kritik_mengritik", form := Wordlist.kritik.analysis,
+      target := Wordlist.mengritik.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kaji_mengaji", form := Wordlist.kaji.analysis,
+      target := Wordlist.mengaji.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kaji_mengkaji", form := Wordlist.kaji.analysis,
+      target := Wordlist.mengkaji.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_syair_menyair", form := Wordlist.syair.analysis,
+      target := Wordlist.menyair.analysis, relation := .meN, source := [
+        ⟨"sneddon-1996", "p. 13"⟩
+      ] }]
+  | .meNKan => [
+    { id := "sneddon1996_syarat_mensyaratkan", form := Wordlist.syarat.analysis,
+      target := Wordlist.mensyaratkan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_khawatir_mengkhawatirkan", form := Wordlist.khawatir.analysis,
+      target := Wordlist.mengkhawatirkan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_proklamasi_memproklamasikan", form := Wordlist.proklamasi.analysis,
+      target := Wordlist.memproklamasikan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_swadaya_menswadayakan", form := Wordlist.swadaya.analysis,
+      target := Wordlist.menswadayakan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_klasifikasi_mengklasifikasikan", form := Wordlist.klasifikasi.analysis,
+      target := Wordlist.mengklasifikasikan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_sukses_mensukseskan", form := Wordlist.sukses.analysis,
+      target := Wordlist.mensukseskan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_sukses_menyukseskan", form := Wordlist.sukses.analysis,
+      target := Wordlist.menyukseskan.analysis, relation := .meNKan, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] }]
+  | .meNI => [
+    { id := "sneddon1996_ziarah_menziarahi", form := Wordlist.ziarah.analysis,
+      target := Wordlist.menziarahi.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_wakil_mewakili", form := Wordlist.wakil.analysis,
+      target := Wordlist.mewakili.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_yakin_meyakini", form := Wordlist.yakin.analysis,
+      target := Wordlist.meyakini.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 10"⟩
+      ] },
+    { id := "sneddon1996_percaya_mempercayai", form := Wordlist.percaya.analysis,
+      target := Wordlist.mempercayai.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_pergok_mempergoki", form := Wordlist.pergok.analysis,
+      target := Wordlist.mempergoki.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_pergok_memergoki", form := Wordlist.pergok.analysis,
+      target := Wordlist.memergoki.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_percik_memerciki", form := Wordlist.percik.analysis,
+      target := Wordlist.memerciki.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_taat_mentaati", form := Wordlist.taat.analysis,
+      target := Wordlist.mentaati.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_taat_menaati", form := Wordlist.taat.analysis,
+      target := Wordlist.menaati.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_pengaruh_mempengaruhi", form := Wordlist.pengaruh.analysis,
+      target := Wordlist.mempengaruhi.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_punya_mempunyai", form := Wordlist.punya.analysis,
+      target := Wordlist.mempunyai.analysis, relation := .meNI, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] }]
+  | .peN => [
+    { id := "sneddon1996_tulis_penulis", form := Wordlist.tulis.analysis,
+      target := Wordlist.penulis.analysis, relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_perkosa_pemerkosa", form := Wordlist.perkosa.analysis,
+      target := Wordlist.pemerkosa.analysis, relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_rajin_pengrajin", form := Wordlist.rajin.analysis,
+      target := Wordlist.pengrajin.analysis, relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_rajin_perajin", form := Wordlist.rajin.analysis,
+      target := Wordlist.perajin.analysis, relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_syair_penyair", form := Wordlist.syair.analysis,
+      target := Wordlist.penyair.analysis, relation := .peN, source := [
+        ⟨"sneddon-1996", "p. 13"⟩
+      ] }]
+  | .peNAn => [
+    { id := "sneddon1996_tulis_penulisan", form := Wordlist.tulis.analysis,
+      target := Wordlist.penulisan.analysis, relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_kaji_pengajian", form := Wordlist.kaji.analysis,
+      target := Wordlist.pengajian.analysis, relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_kaji_pengkajian", form := Wordlist.kaji.analysis,
+      target := Wordlist.pengkajian.analysis, relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_lihat_penglihatan", form := Wordlist.lihat.analysis,
+      target := Wordlist.penglihatan.analysis, relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_lepas_penglepasan", form := Wordlist.lepas.analysis,
+      target := Wordlist.penglepasan.analysis, relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] },
+    { id := "sneddon1996_lepas_pelepasan", form := Wordlist.lepas.analysis,
+      target := Wordlist.pelepasan.analysis, relation := .peNAn, source := [
+        ⟨"sneddon-1996", "p. 12"⟩
+      ] }]
+  | .meNPer => [
+    { id := "sneddon1996_lebar_memperlebar", form := Wordlist.lebar.analysis,
+      target := Wordlist.memperlebar.analysis, relation := .meNPer, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_oleh_memperoleh", form := Wordlist.oleh.analysis,
+      target := Wordlist.memperoleh.analysis, relation := .meNPer, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] },
+    { id := "sneddon1996_besar_memperbesar", form := Wordlist.besar.analysis,
+      target := Wordlist.memperbesar.analysis, relation := .meNPer, source := [
+        ⟨"sneddon-1996", "p. 26"⟩
+      ] }]
+  | .peNPer => [
+    { id := "sneddon1996_satu_pemersatu", form := Wordlist.satu.analysis,
+      target := Wordlist.pemersatu.analysis, relation := .peNPer, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] }]
+  | .peNPerAn => [
+    { id := "sneddon1996_oleh_pemerolehan", form := Wordlist.oleh.analysis,
+      target := Wordlist.pemerolehan.analysis, relation := .peNPerAn, source := [
+        ⟨"sneddon-1996", "p. 11"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "sneddon1996_renang_berenang", form := renang.analysis, target := berenang.analysis,
-    relation := "ber-", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_rusak_perusak", form := rusak.analysis, target := perusak.analysis,
-    relation := "per-", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_rasa_terasa", form := rasa.analysis, target := terasa.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_serta_beserta", form := serta.analysis, target := beserta.analysis,
-    relation := "ber-", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_terbang_beterbangan", form := terbang.analysis,
-    target := beterbangan.analysis, relation := "ber- -an", source := [
-      ⟨"sneddon-1996", "p. 8"⟩
-    ] },
-  { id := "sneddon1996_kerja_pekerjaan", form := kerja.analysis, target := pekerjaan.analysis,
-    relation := "per- -an", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_pergok_tepergok", form := pergok.analysis, target := tepergok.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_percaya_tepercaya", form := percaya.analysis, target := tepercaya.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_percaya_terpercaya", form := percaya.analysis, target := terpercaya.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lanjur_telanjur", form := lanjur.analysis, target := telanjur.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lanjur_terlanjur", form := lanjur.analysis, target := terlanjur.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lantar_telantar", form := lantar.analysis, target := telantar.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_lantar_terlantar", form := lantar.analysis, target := terlantar.analysis,
-    relation := "ter-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ajar_belajar", form := ajar.analysis, target := belajar.analysis,
-    relation := "ber-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ajar_pelajaran", form := ajar.analysis, target := pelajaran.analysis,
-    relation := "per- -an", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ajar_mengajar", form := ajar.analysis, target := mengajar.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_ekspor_mengekspor", form := ekspor.analysis, target := mengekspor.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_erang_mengerang", form := erang.analysis, target := mengerang.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_olah_mengolah", form := olah.analysis, target := mengolah.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_urus_mengurus", form := urus.analysis, target := mengurus.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_beli_membeli", form := beli.analysis, target := membeli.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_pakai_memakai", form := pakai.analysis, target := memakai.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 9"⟩
-    ] },
-  { id := "sneddon1996_fitnah_memfitnah", form := fitnah.analysis, target := memfitnah.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_dengar_mendengar", form := dengar.analysis, target := mendengar.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_tulis_menulis", form := tulis.analysis, target := menulis.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_cari_mencari", form := cari.analysis, target := mencari.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_jual_menjual", form := jual.analysis, target := menjual.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_syarat_mensyaratkan", form := syarat.analysis,
-    target := mensyaratkan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_ziarah_menziarahi", form := ziarah.analysis, target := menziarahi.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_sewa_menyewa", form := sewa.analysis, target := menyewa.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_ganggu_mengganggu", form := ganggu.analysis, target := mengganggu.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_kirim_mengirim", form := kirim.analysis, target := mengirim.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_hilang_menghilang", form := hilang.analysis, target := menghilang.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_khawatir_mengkhawatirkan", form := khawatir.analysis,
-    target := mengkhawatirkan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_lihat_melihat", form := lihat.analysis, target := melihat.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_rasa_merasa", form := rasa.analysis, target := merasa.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_masak_memasak", form := masak.analysis, target := memasak.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_nanti_menanti", form := nanti.analysis, target := menanti.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_nyanyi_menyanyi", form := nyanyi.analysis, target := menyanyi.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_nganga_menganga", form := nganga.analysis, target := menganga.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_wakil_mewakili", form := wakil.analysis, target := mewakili.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_yakin_meyakini", form := yakin.analysis, target := meyakini.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 10"⟩
-    ] },
-  { id := "sneddon1996_karang_mengarang_karang", form := karang.analysis,
-    target := mengarang_karang.analysis, relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_arang_mengarang_arang", form := arang.analysis,
-    target := mengarang_arang.analysis, relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_tulis_penulis", form := tulis.analysis, target := penulis.analysis,
-    relation := "peN-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_tulis_penulisan", form := tulis.analysis, target := penulisan.analysis,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_lebar_memperlebar", form := lebar.analysis, target := memperlebar.analysis,
-    relation := "meN- per-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_oleh_memperoleh", form := oleh.analysis, target := memperoleh.analysis,
-    relation := "meN- per-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_percaya_mempercayai", form := percaya.analysis,
-    target := mempercayai.analysis, relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_pergok_mempergoki", form := pergok.analysis, target := mempergoki.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_pergok_memergoki", form := pergok.analysis, target := memergoki.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_percik_memerciki", form := percik.analysis, target := memerciki.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_satu_pemersatu", form := satu.analysis, target := pemersatu.analysis,
-    relation := "peN- per-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_oleh_pemerolehan", form := oleh.analysis, target := pemerolehan.analysis,
-    relation := "peN- per- -an", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_perkosa_pemerkosa", form := perkosa.analysis, target := pemerkosa.analysis,
-    relation := "peN-", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_proklamasi_memproklamasikan", form := proklamasi.analysis,
-    target := memproklamasikan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 11"⟩
-    ] },
-  { id := "sneddon1996_traktir_mentraktir", form := traktir.analysis, target := mentraktir.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_swadaya_menswadayakan", form := swadaya.analysis,
-    target := menswadayakan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_klasifikasi_mengklasifikasikan", form := klasifikasi.analysis,
-    target := mengklasifikasikan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_protes_memprotes", form := protes.analysis, target := memprotes.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_protes_memrotes", form := protes.analysis, target := memrotes.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_taat_mentaati", form := taat.analysis, target := mentaati.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_taat_menaati", form := taat.analysis, target := menaati.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_sukses_mensukseskan", form := sukses.analysis,
-    target := mensukseskan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_sukses_menyukseskan", form := sukses.analysis,
-    target := menyukseskan.analysis, relation := "meN- -kan", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kritik_mengkritik", form := kritik.analysis, target := mengkritik.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kritik_mengritik", form := kritik.analysis, target := mengritik.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_pengaruh_mempengaruhi", form := pengaruh.analysis,
-    target := mempengaruhi.analysis, relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_punya_mempunyai", form := punya.analysis, target := mempunyai.analysis,
-    relation := "meN- -i", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_mengaji", form := kaji.analysis, target := mengaji.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_mengkaji", form := kaji.analysis, target := mengkaji.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_pengajian", form := kaji.analysis, target := pengajian.analysis,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_kaji_pengkajian", form := kaji.analysis, target := pengkajian.analysis,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_lihat_penglihatan", form := lihat.analysis, target := penglihatan.analysis,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_rajin_pengrajin", form := rajin.analysis, target := pengrajin.analysis,
-    relation := "peN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_rajin_perajin", form := rajin.analysis, target := perajin.analysis,
-    relation := "peN-", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_lepas_penglepasan", form := lepas.analysis, target := penglepasan.analysis,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_lepas_pelepasan", form := lepas.analysis, target := pelepasan.analysis,
-    relation := "peN- -an", source := [
-      ⟨"sneddon-1996", "p. 12"⟩
-    ] },
-  { id := "sneddon1996_syair_menyair", form := syair.analysis, target := menyair.analysis,
-    relation := "meN-", source := [
-      ⟨"sneddon-1996", "p. 13"⟩
-    ] },
-  { id := "sneddon1996_syair_penyair", form := syair.analysis, target := penyair.analysis,
-    relation := "peN-", source := [
-      ⟨"sneddon-1996", "p. 13"⟩
-    ] },
-  { id := "sneddon1996_besar_memperbesar", form := besar.analysis, target := memperbesar.analysis,
-    relation := "meN- per-", source := [
-      ⟨"sneddon-1996", "p. 26"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.ber, .per, .ter, .berAn, .perAn, .meN, .meNKan, .meNI, .peN, .peNAn, .meNPer, .peNPer,
+    .peNPerAn].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [berenang.analysis, perusak.analysis, terasa.analysis,

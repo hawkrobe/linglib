@@ -928,7 +928,4 @@ def marked : List (Form Cell) := [f_3a_ill, f_3b_ill, f_3c_ill, f_3d_ill, f_5c_i
   f_9a_ill, f_9b_ill, f_9c_ill, f_9d_ill, f_9e_ill, f_9f_ill, f_14a_ill, f_14b_ill, f_14c_ill,
   f_14d_ill, f_14e_ill, f_14f_ill, f_14g_ill, f_14h_ill, f_18e_ill1, f_18e_ill2]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 end AksenovaEtAl2024.Wordlist

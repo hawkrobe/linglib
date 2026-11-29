@@ -321,9 +321,6 @@ def all : List (Form Cell) := [hordonk, erdesz, eszperantoul, tanulnunk, hoznank
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [hordonk.analysis, erdesz.analysis, eszperantoul.analysis,
   tanulnunk.analysis, hoznank.analysis, kapujan.analysis, kapuink.analysis, nyomozonk.analysis]
