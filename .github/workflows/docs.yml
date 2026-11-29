@@ -190,7 +190,7 @@ jobs:
         run: python3 scripts/check_examples.py
 
       - name: Export human checks
-        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity > .lake/build/checks.json
+        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity Linglib.Semantics.Presupposition.LocalContext > .lake/build/checks.json
 
       - name: Compose site
         run: |

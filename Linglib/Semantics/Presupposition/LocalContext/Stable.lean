@@ -5,12 +5,10 @@ public import Linglib.Semantics.Presupposition.LocalContext.Dependence
 /-!
 # Stable transparency
 
-A sentence heard up to some point may go on in several ways, and its continuations may disagree
-about its truth value. A restriction of the gap is *stably transparent* in a context if, at each
-world of the context, whenever every continuation makes the sentence true with the restricted
-gap, every continuation makes it true with the gap itself, and likewise for falsity. It looks only
-at the truth values the continuations share, where transparency looks at each continuation, so it
-is the weaker condition, and the two agree for a single continuation. Stable transparency is the
+A restriction of the gap is *stably transparent* in a context if, at each world of the context,
+whenever every continuation makes the sentence true with the restricted gap, every continuation
+makes it true with the gap itself, and likewise for falsity. A transparent restriction is stably
+transparent, and the two conditions agree for a single continuation. Stable transparency is the
 condition of Limited Symmetry at each parsing point after a trigger.
 
 ## Main definitions

@@ -48,7 +48,7 @@ inspects the state as a whole, as *might* does, need not be among them.
 * `Update.strictLift_subset_cumul`, `Update.singleton_mem_strictLift_iff`: a strict lift is a
   cumulative one, and takes a one-row state to a one-row state.
 * `CCP.isClassical_iff_up_down_eq`, `CCP.exists_eq_image_test_iff`: the classical transformers are
-  exactly the static ones — `up` of their own content, the
+  exactly the static ones, `up` of their own content and the
   images of tests; `CCP.might_not_isDistributive` separates.
 
 ## Implementation notes

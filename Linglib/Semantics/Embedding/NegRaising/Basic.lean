@@ -13,14 +13,12 @@ public import Linglib.Logic.Trivalent.Proposition
 
 A neg-raising predicate such as *think* or *want* quantifies universally over a modal base, and its
 negation is understood as the predicate applied to the negated complement. The accounts of this
-share one proposition, the excluded middle: the modal base settles the complement
-(`NegRaising.excludedMiddle`). Together with the negated universal it yields the lowered reading
-(`NegRaising.compl_core_inter_excludedMiddle`). The accounts differ on its status. On the
-presuppositional account the predicate presupposes it (`NegRaising.box`), so the negation is true
-exactly where the modal base is nonempty and lies outside the complement
-(`NegRaising.posExt_negation`) and is anti-additive in the complement
-(`NegRaising.posExt_negation_sup`). On the scalar account the predicate is the plain
-universal `SetRel.core` and the excluded middle is its alternative.
+share one proposition, the excluded middle: the modal base settles the complement. Together with the
+negated universal it yields the lowered reading. The accounts differ on its status. On the
+presuppositional account the predicate presupposes it, so the negation is true exactly where the
+modal base is nonempty and lies outside the complement and is anti-additive in the complement. On
+the scalar account the predicate is the plain universal `SetRel.core` and the excluded middle is its
+alternative.
 
 ## Implementation notes
 

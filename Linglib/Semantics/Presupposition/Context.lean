@@ -7,22 +7,21 @@ public import Mathlib.Data.Set.Lattice.Bounded
 # Presuppositions in context
 
 A context set admits a sentence with a presupposition when it entails the presupposition, in the
-tradition of Stalnaker, Karttunen and Heim: for a trivalent proposition `p`, when
-`C ⊆ (Trivalent.gapExt p)ᶜ`. An embedded clause is checked in its local context. Karttunen's table
-gives the local contexts of the connectives (`Connective.localContext`): a first argument and the
-argument of negation are evaluated in the context itself, the second argument of a conjunction or
-a conditional in the context updated with the first argument, and a second disjunct in the context
-updated with the first disjunct's negation. The complement of an attitude verb is evaluated in the
-image of the context under the subject's doxastic accessibility, which admits a sentence iff the
-context entails the core of its presupposition along the relation, so
-the report presupposes that the subject believes what the complement presupposes.
+tradition of Stalnaker, Karttunen and Heim: for a trivalent proposition `p`, when `C ⊆
+(Trivalent.gapExt p)ᶜ`. An embedded clause is checked in its local context. Karttunen's table gives
+the local contexts of the connectives. A first argument and the argument of negation are evaluated
+in the context itself. The second argument of a conjunction or a conditional is evaluated in the
+context updated with the first argument, and a second disjunct in the context updated with the first
+disjunct's negation. The complement of an attitude verb is evaluated in the image of the context
+under the subject's doxastic accessibility, which admits a sentence iff the context entails the core
+of its presupposition along the relation, so the report presupposes that the subject believes what
+the complement presupposes.
 
-Theories of projection agree on the table and differ in why it holds. Karttunen's filtering
-connectives, Peters' Middle Kleene connectives, are admittance in it
-(`subset_compl_gapExt_meetMiddle_iff`), Heim's context change potentials evaluate their second
-argument in it (`Semantics/Dynamic/Partial.lean`), and Schlenker derives it from transparency. They
-part at disjunction, where the table is asymmetric and symmetric filtering is
-`TwoDim.orFilter`.
+Several accounts of projection agree on the table and differ in why it holds. Karttunen's filtering
+connectives, Peters' Middle Kleene connectives, are admittance in it, Heim's context change
+potentials evaluate their second argument in it, and Schlenker
+derives it from transparency. They part at disjunction, where the table is asymmetric and symmetric
+filtering is `TwoDim.orFilter`.
 
 Accommodating a presupposition restricts the context to where the sentence is defined, and
 Doron and Wehbe require that the sentence then still be informative, which holds exactly when it
@@ -77,8 +76,8 @@ open Connective
 
 variable {C : Set W} {p q : W → Trivalent}
 
-/-- A context admits Karttunen's filtering conjunction when it admits the first conjunct and the
-second conjunct's local context admits the second. -/
+/-- A context admits Karttunen's filtering conjunction exactly when it admits the first conjunct and
+the second conjunct's local context admits the second. -/
 theorem subset_compl_gapExt_meetMiddle_iff :
     C ⊆ (Trivalent.gapExt (fun w ↦ (p w).meetMiddle (q w)))ᶜ ↔
       C ⊆ (Trivalent.gapExt p)ᶜ ∧
@@ -89,7 +88,7 @@ theorem subset_compl_gapExt_meetMiddle_iff :
   exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw ↦ (h w hw).2⟩,
     fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩
 
-/-- A context admits Karttunen's filtering conditional when it admits the antecedent and the
+/-- A context admits Karttunen's filtering conditional exactly when it admits the antecedent and the
 consequent's local context admits the consequent. -/
 theorem subset_compl_gapExt_compl_joinMiddle_iff :
     C ⊆ (Trivalent.gapExt (fun w ↦ ((p w)ᶜ).joinMiddle (q w)))ᶜ ↔
@@ -102,8 +101,8 @@ theorem subset_compl_gapExt_compl_joinMiddle_iff :
   exact ⟨fun h ↦ ⟨fun w hw ↦ (h w hw).1, fun w hw ↦ (h w hw).2⟩,
     fun h w hw ↦ ⟨h.1 w hw, h.2 w hw⟩⟩
 
-/-- A context admits Karttunen's filtering disjunction when it admits the first disjunct and the
-second disjunct's local context admits the second. -/
+/-- A context admits Karttunen's filtering disjunction exactly when it admits the first disjunct and
+the second disjunct's local context admits the second. -/
 theorem subset_compl_gapExt_joinMiddle_iff :
     C ⊆ (Trivalent.gapExt (fun w ↦ (p w).joinMiddle (q w)))ᶜ ↔
       C ⊆ (Trivalent.gapExt p)ᶜ ∧

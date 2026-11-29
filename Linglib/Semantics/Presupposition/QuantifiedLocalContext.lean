@@ -7,23 +7,26 @@ public import Linglib.Logic.Trivalent.Deployment
 /-!
 # Local contexts in quantified sentences
 
+A trigger may stand in the scope of a quantifier or in its restrictor, as *its king* and *his king*
+do below.
+
+Examples [heim-1983]: (7); (23)
+
 A quantifier on van Benthem's tree of numbers holds of a restrictor and a scope according to how
 many individuals of the restrictor are outside and inside the scope. A predicate in its scope or
 restrictor denotes a set of world–individual pairs, so the local context of that position is a set
-of such pairs (`scopeTruth`, `restrictorTruth`), and by `isLocalContext_of_dependsOn` it is the set
-of pairs on which the sentence's truth value depends. At a world, a quantifier depends on whether an
-individual is in its scope iff the individual is in the restrictor and the quantifier is not
-constant on the row of the restrictor's size
-(`Quantifier.NumberTree.dependsOn_toDet_compl_singleton_iff`). So the local context of the nuclear
-scope is the restrictor's individuals at the worlds of the context where that row is not constant
-(`isLocalContext_scopeTruth`): a presupposition triggered in the scope projects universally over the
-restrictor, except at worlds where the sentence's truth value does not depend on its scope at all
-(`transparent_scopeTruth_iff`). A trigger in the scope is transparent at its own assertion iff the
-quantifier gives one value to every scope that resolves the trigger, at each world of the context
-(`transparentAt_scopeTruth_iff`). With every scope as a continuation, as the incremental theory has
-it, the local context of the restrictor is every individual unless the quantifier is constant on the
-whole triangle below the size of the universe, and a presupposition triggered in the restrictor
-projects universally over the domain (`transparent_restrictorTruth_iff`).
+of such pairs, and by `isLocalContext_of_dependsOn` it is the set of pairs on which the sentence's
+truth value depends. At a world, a quantifier depends on whether an individual is in its scope iff
+the individual is in the restrictor and the quantifier is not constant on the row of the
+restrictor's size. So the local context of the nuclear scope is the restrictor's individuals at the
+worlds of the context where that row is not constant. A presupposition triggered in the scope
+projects universally over the restrictor, except at worlds where the sentence's truth value does not
+depend on its scope at all. A trigger in the scope is transparent at its own assertion iff the
+quantifier gives one value to every scope that resolves the trigger, at each world of the context.
+With every scope as a continuation, as the incremental theory has it, the local context of the
+restrictor is every individual unless the quantifier is constant on the whole triangle below the
+size of the universe, and a presupposition triggered in the restrictor projects universally over the
+domain.
 
 These are Schlenker's derivations of universal projection, in Anti-Dynamics and in Local Contexts,
 stated world by world. The conditions under which those papers prove them, that the restrictor and
@@ -49,6 +52,7 @@ truth value depends on (`Set.DependsOn`).
 ## References
 
 * [van-benthem-1984]
+* [heim-1983]
 * [schlenker-2007]
 * [schlenker-2009]
 -/

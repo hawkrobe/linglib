@@ -6,19 +6,29 @@ public import Linglib.Logic.Trivalent.Part
 /-!
 # Presupposition in trivalent semantics
 
+A *presupposition* of a sentence is a proposition that the sentence takes for granted. The
+*projection problem* is to determine the presuppositions of a compound sentence from those of its
+parts. The conditional below inherits the presupposition that there is a king, which both of its
+parts carry, and not the presupposition that the king has a son, which its consequent carries.
+
+Examples [heim-1983]: (1); (2); (3)
+
+Negation preserves a presupposition.
+
+Examples [beaver-2001]: E168; E169
+
 A sentence with a presupposition denotes a trivalent proposition `W → Trivalent`, true or false
 where its presupposition holds and undefined where it fails. A trigger presupposing `A` and
-asserting `B` is the conditional event `Trivalent.condEvent A B`, its
-presupposition is where it is defined, `(Trivalent.gapExt p)ᶜ`, and it holds at `w` when
-`p w = .true`. Theories of projection differ in their
-connectives: the classical connectives are Weak Kleene (`Trivalent.meetWeak`), Karttunen's filtering
-connectives are Peters' Middle Kleene (`Trivalent.meetMiddle`, `Trivalent.joinMiddle`), Bochvar's
-truth operator is `fun w ↦ ofProp (p w = .true)`, and the rival Strong Kleene and Belnap connectives
-are `⊓`, `⊔`, `Trivalent.meetBelnap` and `Trivalent.joinBelnap`. Each projection rule is a
-characterization of its connective (`Trivalent.meetMiddle_eq_undefined_iff` for Karttunen's
-filtering conjunction), and quantified presuppositions project by the trivalent quantifiers of
-`Logic/Trivalent/Quantifier.lean`. Two-dimensional accounts, which read an assertion where its
-presupposition fails, use `TwoDim` (`Semantics/Presupposition/TwoDimensional.lean`).
+asserting `B` is the conditional event `Trivalent.condEvent A B`, its presupposition is where it is
+defined, `(Trivalent.gapExt p)ᶜ`, and it holds at `w` when `p w = .true`.
+
+Theories of projection differ in their connectives. Under the Weak Kleene connectives every
+presupposition of a part is one of the whole. Karttunen's filtering connectives are Peters' Middle
+Kleene, Bochvar's truth operator is `fun w ↦ ofProp (p w = .true)`, and the Strong Kleene and Belnap
+connectives are `⊓`, `⊔`, `Trivalent.meetBelnap` and `Trivalent.joinBelnap`. Each projection rule is
+a characterization of its connective, quantified presuppositions project by the trivalent
+quantifiers, and two-dimensional accounts, which read an assertion where its presupposition fails,
+use `TwoDim`.
 
 ## Main definitions
 
@@ -36,6 +46,7 @@ presupposition fails, use `TwoDim` (`Semantics/Presupposition/TwoDimensional.lea
 ## References
 
 * [heim-1983]
+* [beaver-2001]
 * [karttunen-1973]
 * [peters-1979]
 * [bochvar-1938]
@@ -70,7 +81,7 @@ theorem strawsonEntails_iff_disjoint {p q : W → Trivalent} :
     cases hw : q w <;> simp_all
 
 /-- Strawson entailment is not transitive, since an undefined middle term discharges both premises
-vacuously, the well-known failure of [von-fintel-1999]'s notion; so it supports no `Preorder`. -/
+vacuously, so it supports no `Preorder`. -/
 theorem strawsonEntails_not_trans :
     ¬ ∀ p q r : Unit → Trivalent,
       strawsonEntails p q → strawsonEntails q r → strawsonEntails p r := by
@@ -83,7 +94,7 @@ theorem strawsonEntails_not_trans :
 
 /-- The definite-description combinator, for a partial `referent` at each world and a `scope`
 asserted of it, is the scope's value at the referent where there is one and undefined elsewhere.
-Every definite denotation instantiates the referent, with the Russellian iota `iota` over a
+Every definite denotation instantiates the referent, with the iota operator `iota` over a
 restrictor, over the restrictor conjoined with identity to an antecedent, or with Donnellan's
 attributive use. -/
 noncomputable def presupOfReferent {E : Type*} (referent : W → Part E) (scope : E → W → Prop) :
@@ -109,7 +120,7 @@ variable {E : Type*} {referent : W → Part E} {scope : E → W → Prop} {w : W
   exact ⟨fun ⟨_, ⟨e, he, h⟩, ha⟩ ↦ ⟨e, he, fun hs ↦ ha (h.1 hs)⟩,
     fun ⟨e, he, h⟩ ↦ ⟨_, ⟨e, he, .rfl⟩, h⟩⟩
 
-/-- Negation is a hole for the presupposition of a definite. -/
+/-- Negating the scope of a definite negates the sentence and leaves its presupposition. -/
 theorem presupOfReferent_not :
     presupOfReferent referent (fun e w ↦ ¬ scope e w) w = (presupOfReferent referent scope w)ᶜ :=
   Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp)

@@ -7,18 +7,17 @@ public import Linglib.Semantics.Presupposition.Context
 /-!
 # Partial updates
 
-A partial update `PartialUpdate α := α →. α` is a partial function on states, and a state admits
-the update when the update is defined there. Heim's context change potentials are the partial
-updates of sets of worlds (`CCP.Partial`), whose domain condition is the presupposition, so that
-Karttunen's satisfaction law for conjunction is the domain condition of composition and holds by
-construction. A trivalent proposition gives the update defined on the contexts where it is
-defined throughout, and under this update the filtering connectives, Peters' Middle Kleene
-connectives, are the admittance conditions of the dynamic connectives. More strongly, the update
-map is an isomorphism from trivalent propositions to the updates it reaches, carrying the constant
-truth, Peters' conjunction and the Weak Kleene difference, disjunction and conjunction to the null
-update, sequencing, difference, union and intersection ([george-2014] §2). Every update built
-from these operations out of trivalentisable ones is therefore trivalentisable, and Heim's
-connectives are Peters'.
+A partial update `PartialUpdate α := α →. α` is a partial function on states, and a state admits the
+update when the update is defined there. Heim's context change potentials are the partial updates of
+sets of worlds, whose domain condition is the presupposition, so that Karttunen's satisfaction law
+for conjunction is the domain condition of composition and holds by construction. A trivalent
+proposition gives the update defined on the contexts where it is defined throughout, and under this
+update the filtering connectives, Peters' Middle Kleene connectives, are the admittance conditions
+of the dynamic connectives. More strongly, the update map is an isomorphism from trivalent
+propositions to the updates it reaches, carrying the constant truth, Peters' conjunction and the
+Weak Kleene difference, disjunction and conjunction to the null update, sequencing, difference,
+union and intersection ([george-2014] §2). Every update built from these operations out of
+trivalentisable ones is therefore trivalentisable, and Heim's connectives are Peters'.
 
 ## Main definitions
 
@@ -354,9 +353,9 @@ theorem admits_disj (φ ψ : CCP.Partial P) (s : Set P) :
 
 /-! ### Local contexts
 
-The connectives evaluate their second argument in [karttunen-1974-presupposition]'s local
-context (`Presupposition.Connective.localContext`): conjunction and the conditional in the
-context updated with the first argument, disjunction in the context updated with its negation. -/
+The connectives evaluate their second argument in [karttunen-1974-presupposition]'s local context:
+conjunction and the conditional in the context updated with the first argument, disjunction in the
+context updated with its negation. -/
 
 open Presupposition (Connective)
 
@@ -380,7 +379,7 @@ theorem admits_disj_ofTrivalent_iff (p : W → Trivalent) (ψ : CCP.Partial W) (
   · rw [← e]; exact hψ
   · change ψ.Admits (s \ {w ∈ s | p w = .true}); rw [e]; exact hψ
 
-/-! ### Filtering connectives, derived
+/-! ### Filtering connectives
 
 Under `ofTrivalent`, the admittance conditions of the dynamic connectives are exactly the
 definedness conditions of the filtering connectives, Peters' Middle Kleene connectives: both are

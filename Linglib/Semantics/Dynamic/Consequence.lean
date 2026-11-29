@@ -13,9 +13,8 @@ public import Mathlib.Tactic.TFAE
 This file defines the three notions of validity of Veltman's update semantics. A sentence is an
 update of information states, a state accepts a sentence when it is a fixed point of the update, and
 a text updates a state sentence by sentence. An argument is valid₁ (`EntailsFrom ⊤`) when updating
-the minimal state with the premises yields a state that accepts the conclusion, valid₂ (`Entails`)
-when updating any state does, and valid₃ (`PreservesAcceptance`) when every state that accepts the
-premises accepts the conclusion.
+the minimal state with the premises yields a state that accepts the conclusion, valid₂ when updating
+any state does, and valid₃ when every state that accepts the premises accepts the conclusion.
 
 Validity₂ [implies validity₃](##Entails.preservesAcceptance) in every update system, and each
 converse needs only part of Veltman's four constraints. Together the constraints say [that an

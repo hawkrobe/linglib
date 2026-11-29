@@ -62,7 +62,7 @@ CLOSING = {"Implementation notes": "Notes on the formalization", "References": "
 MARK = {"acceptable": "", "marginal": "?", "questionable": "??", "unacceptable": "#",
         "nearlyUngrammatical": "?*", "ungrammatical": "*", "variable": "%"}
 LISTS = re.compile(r"Main (definitions|results|statements|theorems|declarations)\b")
-CITE = r"[a-z0-9][a-z0-9-]*-\d{4}[a-z]?"
+CITE = r"[a-z0-9][a-z0-9-]*-\d{4}[a-z]?(?:-[a-z][a-z0-9-]*)?"
 INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\((##)?([^)\s]+)\)|\[(" + CITE + r")\]"
                     r"|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*")
 
@@ -203,24 +203,29 @@ class Site:
                         self.named.setdefault((node["module"], other["module"]),
                                               set()).add(u.split(".")[-1])
 
+    def data_path(self, key):
+        """The example data of a work, which it has whether or not a study formalizes it."""
+        folder = ROOT / "Linglib" / "Data" / "Examples"
+        name = match_study(key, {p.stem for p in folder.glob("*.json")})
+        return folder / f"{name}.json" if name else None
+
     @functools.lru_cache(None)
     def rows(self, key):
         """The examples recorded for a work, by the label its source prints."""
-        study = match_study(key, self.studies)
-        path = ROOT / "Linglib" / "Data" / "Examples" / f"{study}.json"
-        if not (study and path.exists()):
+        path = self.data_path(key)
+        if path is None:
             sys.exit(f"wiki: no example data for [{key}]")
         data = json.loads(path.read_text(encoding="utf-8"))
         rows = data["examples"] if isinstance(data, dict) else data
-        return {row["source"]["paperLabel"]: row for row in rows}
+        return {row["source"]["paperLabel"]: row for row in rows
+                if row["source"]["bibkey"] == key}
 
     @functools.lru_cache(None)
     def inferences(self, key):
         """The inference judgments recorded for a work, under the label its source prints; an
         equivalence the source prints is two of them under one label."""
-        study = match_study(key, self.studies)
-        path = ROOT / "Linglib" / "Data" / "Examples" / f"{study}.json"
-        data = json.loads(path.read_text(encoding="utf-8")) if study and path.exists() else {}
+        path = self.data_path(key)
+        data = json.loads(path.read_text(encoding="utf-8")) if path else {}
         out = {}
         for row in data.get("inferences", []) if isinstance(data, dict) else []:
             out.setdefault(row["source"]["paperLabel"], []).append(row)
@@ -1093,16 +1098,31 @@ def area_map(site, page, topics=()):
     for key, module in site.study.items():
         uses[key] = {area_of(u) for u in site.uses.get(module, ()) if u in site.shown}
 
-    @functools.lru_cache(None)
-    def reach(a):
-        return frozenset(uses[a]).union(*(reach(b) for b in uses[a]))
+    # Directories may use each other, so the levels are those of the groups of directories that
+    # reach one another: a group is below the groups it uses, and its members share a level.
+    def closure(a):
+        seen, todo = set(), list(uses[a])
+        while todo:
+            b = todo.pop()
+            if b not in seen:
+                seen.add(b)
+                todo += uses[b]
+        return frozenset(seen)
+
+    reach = {a: closure(a) for a in uses}
+    group = {a: frozenset({a} | {b for b in reach[a] if a in reach[b]}) for a in uses}
 
     @functools.lru_cache(None)
+    def level(g):
+        return 1 + max((level(group[b]) for a in g for b in uses[a] if b not in g), default=-1)
+
     def depth(a):
-        return 1 + max((depth(b) for b in uses[a]), default=-1)
+        return level(group[a])
 
+    # A link is drawn unless a longer way round says the same; within a group every use is.
     links = [(a, b) for a in uses for b in uses[a]
-             if not any(b in reach(c) for c in uses[a] if c != b)]
+             if b in group[a] or not any(b in reach[c] for c in uses[a]
+                                         if c != b and c not in group[a] and c not in group[b])]
     rested = {a: sum(1 for b in uses if a in uses[b]) for a in uses}
     leads = {area_of(t["lead"]) for t in topics}
     landmark = {a for a in uses if a in site.sources or a in leads
@@ -1115,18 +1135,28 @@ def area_map(site, page, topics=()):
     x, y, marks = {}, {}, []
     for lv in sorted(rows):
         def over(a):
-            up = [x[b] for b in uses[a]]
+            up = [x[b] for g in [group[a]] for c in g for b in uses[c] if b in x]
             return sum(up) / len(up) if up else 0
-        rows[lv].sort(key=lambda a: (over(a), a))
+        rows[lv].sort(key=lambda a: (over(a), min(group[a]), a))
         for k, a in enumerate(rows[lv]):
             x[a], y[a] = width * (k + 1) / (len(rows[lv]) + 1), top + 30 + lv * row
     half = {a: 5.5 if a in site.sources else 3 + min(len(areas[a]), 6) for a in uses}
+    name = {a: site.label(a) if a in site.sources else " / ".join(a.split(" / ")[1:]) or a
+            for a in uses}
+    # A landmark's label drops a line where it would run into the one before it in its row.
+    drop = {}
+    for lv in rows:
+        edge = None
+        for a in sorted((a for a in rows[lv] if a in landmark), key=lambda a: x[a]):
+            wide = 4.2 * len(name[a]) + 6
+            drop[a] = 16 if edge is not None and x[a] - wide < edge and not drop.get(edge_of) else 0
+            edge, edge_of = x[a] + wide, a
     for a in uses:
         source = a in site.sources
-        name = site.label(a) if source else " / ".join(a.split(" / ")[1:]) or a
         cls = "gl mark" if a in landmark else "gl quiet"
-        text = (f'<text class="{cls}" x="{x[a]:.0f}" y="{y[a] + half[a] + 17:.0f}" '
-                f'text-anchor="middle">{esc(name)}</text>')
+        ty = y[a] + half[a] + 17 + drop.get(a, 0)
+        text = (f'<text class="{cls}" x="{x[a]:.0f}" y="{ty:.0f}" text-anchor="middle">'
+                f'{esc(name[a])}</text>')
         if source:
             mark = f'<circle class="gn study" cx="{x[a]:.0f}" cy="{y[a]:.0f}" r="5.5"/>'
             href, why = page.href(site.unit_path(a)), gb.tex_text(site.bib[a][1].get("title", ""))
@@ -1146,6 +1176,12 @@ def area_map(site, page, topics=()):
     lines += [f'<path class="ge" d="M{x[a]:.0f},{top} L{x[a]:.0f},{y[a] - half[a] - 2:.0f}"/>'
               for a in rows.get(0, ())]
     for a, b in links:
+        if y[a] == y[b]:    # two directories of a group, side by side
+            lift = y[a] - 16 - abs(x[a] - x[b]) / 12
+            ya, yb = y[a] - half[a] - 2, y[b] - half[b] - 2
+            lines.append(f'<path class="ge" d="M{x[b]:.0f},{yb:.0f} '
+                         f'Q{(x[a] + x[b]) / 2:.0f},{lift:.0f} {x[a]:.0f},{ya:.0f}"/>')
+            continue
         y1, y2 = y[b] + half[b] + 2, y[a] - half[a] - 2
         mid = (y1 + y2) / 2
         lines.append(f'<path class="ge" d="M{x[b]:.0f},{y1:.0f} C{x[b]:.0f},{mid:.0f} '

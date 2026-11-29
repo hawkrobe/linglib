@@ -9,17 +9,15 @@ public import Mathlib.Data.ENat.Basic
 The theories of presupposition projection read three things off an occurrence of a trigger: its
 presupposition and its assertion, as denotations of the gap the trigger fills, and at each parsing
 point after it the continuations they consult, the functions from the gap's denotation to the
-sentence's truth set (`Presupposition.Occurrence`). The parsing points run from the first, which
-consults every good final of the string up to the trigger, to the last, `⊤`, which consults the
-sentence itself, and a later parsing point consults fewer continuations.
+sentence's truth set. The parsing points run from the first, which consults every good final of the
+string up to the trigger, to the last, `⊤`, which consults the sentence itself, and a later parsing
+point consults fewer continuations.
 
-A theory checks the presupposition at a parsing point: transparency (`Occurrence.Transparent`),
-satisfaction in the local context (`Occurrence.Satisfied`), or stable transparency
-(`Occurrence.StablyTransparent`). Since the continuations shrink along the parsing points,
-transparency at a parsing point holds at every later one (`Occurrence.Transparent.mono`) and
-implies stable transparency there (`Occurrence.Transparent.stablyTransparent`), and at the last
-parsing point, where only the sentence itself is consulted, stable transparency is transparency
-(`Occurrence.stablyTransparent_top_iff`).
+A theory checks the presupposition at a parsing point: transparency, satisfaction in the local
+context, or stable transparency. Since the continuations shrink along the parsing points,
+transparency at a parsing point holds at every later one and implies stable transparency there, and
+at the last parsing point, where only the sentence itself is consulted, stable transparency is
+transparency.
 
 Each sentence type lists the occurrences of its triggers: `Formula.occurrences` for the
 propositional fragment and `QuantifiedClause.occurrences` for quantified clauses.
