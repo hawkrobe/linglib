@@ -18,7 +18,9 @@ For a quantity of individuals, the pluralities whose number lies in a set of num
 conditions are conditions on that set and on how many individuals there are. A bare plural on its
 inclusive reading is unbounded as soon as there are two individuals. The pluralities of at least
 `k`, for `k` at least two, are bounded however many there are. *Few*, the pluralities of at most
-`k`, is bounded except where there are between two and `k` individuals.
+`k`, is bounded except where there are between two and `k` individuals. In general a quantity is
+unbounded exactly when it holds of one individual and of all of them and not of none, and there
+are two individuals, whatever numbers lie in between.
 
 The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek* and *own* from
 the verbs' readings and the boundedness of the objects' denotations. It gives a partitive plural
@@ -216,43 +218,58 @@ theorem qua_card_preimage_iff :
   · exact Finset.eq_of_subset_of_card_le hle
       (h _ hy _ hx (Finset.card_le_univ y) (Finset.card_le_univ x)).le
 
-/-- A bare plural on its inclusive reading, any plurality with atoms included, is unbounded
-whenever there are two individuals. -/
-theorem isUnbounded_card_preimage_Ici_one_iff :
-    IsUnbounded (Finset.card ⁻¹' Set.Ici 1 : Set (Finset ι)) ↔ 2 ≤ Fintype.card ι := by
+/-- A quantity is unbounded exactly when it holds of a single individual and of all the
+individuals together and not of none, and there are two individuals: the numbers in between do
+not matter. -/
+theorem isUnbounded_card_preimage_iff :
+    IsUnbounded (Finset.card ⁻¹' S : Set (Finset ι)) ↔
+      0 ∉ S ∧ 1 ∈ S ∧ Fintype.card ι ∈ S ∧ 2 ≤ Fintype.card ι := by
   rw [isUnbounded_iff, isDivisive_card_preimage_iff, isCumulative_card_preimage_iff,
     qua_card_preimage_iff]
-  refine ⟨fun ⟨_, _, h⟩ ↦ ?_, fun h ↦ ⟨.inr ⟨by simp, by simp⟩, .inl (by simp; omega),
-    fun hq ↦ absurd (hq 1 (by simp) 2 (by simp) (by omega) h) (by omega)⟩⟩
-  by_contra hn
-  exact h fun k hk m hm hkn hmn ↦ by simp only [Set.mem_Ici] at hk hm; omega
+  refine ⟨fun ⟨hd, hc, hq⟩ ↦ ?_, fun ⟨h0, h1, hn, h2⟩ ↦ ⟨.inr ⟨h0, h1⟩, .inl hn,
+    fun hq ↦ absurd (hq 1 h1 _ hn (by omega) le_rfl) (by omega)⟩⟩
+  obtain ⟨k, hk, hkn⟩ : ∃ k ∈ S, k ≤ Fintype.card ι := by
+    by_contra hne
+    push Not at hne
+    exact hq fun k hk m _ hkn _ ↦ absurd hkn (hne k hk).not_ge
+  rcases hd with hd | ⟨h0, h1⟩
+  · exact absurd (hd k hk) (by omega)
+  refine ⟨h0, h1, hc.resolve_right fun h ↦ h0 (h k hk hkn ▸ hk), ?_⟩
+  by_contra h2
+  refine hq fun a ha b hb han hbn ↦ ?_
+  have ha0 : a ≠ 0 := fun h ↦ h0 (h ▸ ha)
+  have hb0 : b ≠ 0 := fun h ↦ h0 (h ▸ hb)
+  omega
+
+theorem isUnbounded_card_preimage_Ici_one_iff :
+    IsUnbounded (Finset.card ⁻¹' Set.Ici 1 : Set (Finset ι)) ↔ 2 ≤ Fintype.card ι := by
+  rw [isUnbounded_card_preimage_iff]
+  simp only [Set.mem_Ici]
+  omega
 
 /-- The pluralities of at least `k` individuals, for `k` at least two, are bounded however many
 individuals there are: a bare plural on its exclusive reading, *many*, a quantity above a
 standard. -/
 theorem not_isUnbounded_card_preimage_Ici {k : ℕ} (hk : 2 ≤ k) :
     ¬ IsUnbounded (Finset.card ⁻¹' Set.Ici k : Set (Finset ι)) := by
-  rw [isUnbounded_iff, isDivisive_card_preimage_iff, qua_card_preimage_iff]
-  rintro ⟨hd | ⟨-, h1⟩, -, hq⟩
-  · exact hq fun a ha b hb han hbn ↦ absurd (hd a ha) (by omega)
-  · simp only [Set.mem_Ici] at h1; omega
+  rw [isUnbounded_card_preimage_iff]
+  simp only [Set.mem_Ici]
+  omega
 
--- *Few*, the pluralities of at most `k`, is divisive, and cumulative only where there are no
--- more than `k` individuals, so it is bounded where there are more.
+-- *Few*, the pluralities of at most `k`, is bounded except where there are between two and `k`
+-- individuals.
 theorem isUnbounded_card_preimage_Icc_one_iff {k : ℕ} :
     IsUnbounded (Finset.card ⁻¹' Set.Icc 1 k : Set (Finset ι)) ↔
       2 ≤ Fintype.card ι ∧ Fintype.card ι ≤ k := by
-  rw [isUnbounded_iff, isDivisive_card_preimage_iff, isCumulative_card_preimage_iff,
-    qua_card_preimage_iff]
+  rw [isUnbounded_card_preimage_iff]
   simp only [Set.mem_Icc]
-  refine ⟨fun ⟨_, hc, hq⟩ ↦ ?_, fun ⟨h2, hk⟩ ↦ ⟨.inr ⟨by omega, by omega⟩, .inl (by omega),
-    fun hq ↦ absurd (hq 1 (by omega) 2 (by omega) (by omega) h2) (by omega)⟩⟩
-  have h2 : 2 ≤ Fintype.card ι ∧ 2 ≤ k := by
-    by_contra hn
-    exact hq fun a ha b hb han hbn ↦ by omega
-  rcases hc with hc | hc
-  · exact ⟨h2.1, hc.2⟩
-  · exact absurd (hc 1 (by omega) (by omega)) (by omega)
+  omega
+
+-- A quantity of one individual or all of them is unbounded, though it is not closed under
+-- parts: unboundedness reads only the two ends.
+theorem isUnbounded_card_preimage_pair (h : 2 ≤ Fintype.card ι) :
+    IsUnbounded (Finset.card ⁻¹' {1, Fintype.card ι} : Set (Finset ι)) :=
+  isUnbounded_card_preimage_iff.2 ⟨by simp; omega, by simp, by simp, h⟩
 
 end Card
 
