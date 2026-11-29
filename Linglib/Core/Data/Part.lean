@@ -15,7 +15,8 @@ Supplements to `Mathlib/Data/Part.lean`. The domain and value of `Part.restrict`
 are `simp` lemmas, so `simp` rewrites under a restriction. Partial values form a forest
 (`Part.isForestOrder`): below a defined value lie only itself and `⊥`, so compatible values are
 comparable; a partial function `α → Part β` extends another iff the two agree on its domain
-(`PFun.le_iff_eqOn_dom`). Equality and order are decidable where domains are
+(`PFun.le_iff_eqOn_dom`). Two partial values have a meet, defined where both are and they agree,
+so partial values form a meet-semilattice with no hypothesis on `α`. Equality and order are decidable where domains are
 (`Part.decidableEqOfDom`, `Part.decidableLEOfDom`); a type-level `DecidableEq (Part α)` cannot be
 computable, since it would decide every `p` through `⟨p, fun _ ↦ ()⟩ = Part.some ()`. [UPSTREAM]
 -/
@@ -90,6 +91,28 @@ theorem bddAbove_pair_iff : BddAbove ({o, o'} : Set (Part α)) ↔ ∀ a ∈ o, 
 instance isForestOrder : IsForestOrder (Part α) :=
   ⟨fun _ _ c ↦ le_total_of_le_of_le c⟩
 
+/-- The meet of two partial values is defined where both are and they agree, and is then their
+common value. -/
+instance : SemilatticeInf (Part α) where
+  inf o o' := ⟨∃ h : o.Dom, ∃ h' : o'.Dom, o.get h = o'.get h', fun h ↦ o.get h.1⟩
+  inf_le_left _ _ := fun _ ⟨h, ha⟩ ↦ ⟨h.1, ha⟩
+  inf_le_right _ _ := fun _ ⟨h, ha⟩ ↦ ⟨h.2.1, h.2.2 ▸ ha⟩
+  le_inf _ _ _ hp hq := fun a ha ↦ by
+    obtain ⟨h₁, e₁⟩ := hp a ha
+    obtain ⟨h₂, e₂⟩ := hq a ha
+    exact ⟨⟨h₁, h₂, e₁.trans e₂.symm⟩, e₁⟩
+
+theorem inf_dom : (o ⊓ o').Dom ↔ ∃ h : o.Dom, ∃ h' : o'.Dom, o.get h = o'.get h' := Iff.rfl
+
+theorem mem_inf : a ∈ o ⊓ o' ↔ a ∈ o ∧ a ∈ o' :=
+  ⟨fun ⟨h, ha⟩ ↦ ⟨⟨h.1, ha⟩, ⟨h.2.1, h.2.2 ▸ ha⟩⟩,
+    fun ⟨⟨h, ha⟩, ⟨h', ha'⟩⟩ ↦ ⟨⟨h, h', ha.trans ha'.symm⟩, ha⟩⟩
+
+@[simp] theorem some_inf_some_self : some a ⊓ some a = some a := inf_idem _
+
+theorem some_inf_some_of_ne (h : a ≠ b) : some a ⊓ some b = ⊥ :=
+  eq_bot_iff_not_dom.2 fun ⟨_, _, e⟩ ↦ h e
+
 end Order
 
 /-! ### Deciding equality and order -/
@@ -122,6 +145,19 @@ instance decidableLEOfDom [DecidableEq α] (o o' : Part α) [Decidable o.Dom] [D
 
 instance botDecidable : Decidable (⊥ : Part α).Dom :=
   noneDecidable
+
+instance infDecidable [DecidableEq α] (o o' : Part α) [Decidable o.Dom] [Decidable o'.Dom] :
+    Decidable (o ⊓ o').Dom :=
+  inferInstanceAs (Decidable (∃ h : o.Dom, ∃ h' : o'.Dom, o.get h = o'.get h'))
+
+theorem bddAbove_pair_iff_get :
+    BddAbove ({o, o'} : Set (Part α)) ↔ ∀ h : o.Dom, ∀ h' : o'.Dom, o.get h = o'.get h' :=
+  bddAbove_pair_iff.trans ⟨fun h ho ho' ↦ h _ (get_mem ho) _ (get_mem ho'),
+    fun h _ ⟨ho, ha⟩ _ ⟨ho', hb⟩ ↦ ha ▸ hb ▸ h ho ho'⟩
+
+instance decidableBddAbovePair [DecidableEq α] (o o' : Part α) [Decidable o.Dom]
+    [Decidable o'.Dom] : Decidable (BddAbove ({o, o'} : Set (Part α))) :=
+  decidable_of_iff _ bddAbove_pair_iff_get.symm
 
 end Decidable
 
