@@ -308,6 +308,13 @@ theorem mkExact_inf (x y : L) : mkExact (x ⊓ y) = mkExact x ⊓ mkExact y :=
 theorem mkExact_sup (x y : L) : mkExact (x ⊔ y) = mkExact x ⊔ mkExact y :=
   ext rfl compl_sup
 
+/-- The exact pair of an element as a homomorphism of lattices into the truth order. -/
+def mkExactLatticeHom : LatticeHom L (L ⊙ L) :=
+  ⟨⟨mkExact, mkExact_sup⟩, mkExact_inf⟩
+
+@[simp] theorem coe_mkExactLatticeHom : ⇑(mkExactLatticeHom : LatticeHom L (L ⊙ L)) = mkExact :=
+  rfl
+
 end MkExact
 
 /-!
