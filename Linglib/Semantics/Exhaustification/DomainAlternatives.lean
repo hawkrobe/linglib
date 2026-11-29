@@ -259,10 +259,10 @@ theorem mem_exhIE_biUnion_subdomain_iff (h : Separating D p)
   have hP : ∀ {S}, S ∈ P → S ⊆ D := fun h ↦ (mem_subdomainAlternatives_proper.1 h).1
   have hS₀D := hP hS₀
   have hAsing : ∀ {y v}, y ∈ D → v ∈ p y →
-      A {y} ∈ satisfied (A '' P) v := fun {y} {_} hy hyv ↦
+      A {y} ∈ trueAlternatives (A '' P) v := fun {y} {_} hy hyv ↦
     ⟨⟨{y}, singleton_mem_subdomainAlternatives_proper hS₀ hy, rfl⟩,
       Set.mem_iUnion₂.2 ⟨_, Finset.mem_singleton_self _, hyv⟩⟩
-  have key : ∀ S ∈ P, A S ∈ ⋃₀ {M | Minimal (· ∈ (satisfied (A '' P)) '' A S₀) M} ↔
+  have key : ∀ S ∈ P, A S ∈ ⋃₀ {M | Minimal (· ∈ (trueAlternatives (A '' P)) '' A S₀) M} ↔
       ∃ x ∈ S, x ∈ S₀ := by
     intro S hS
     constructor
@@ -318,7 +318,7 @@ theorem exh_biUnion_subdomain_eq_empty (h : Separating D p)
   obtain ⟨_, ⟨v, hvφ, rfl⟩, hleast⟩ := exh_nonempty_iff.1 hne
   obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.1 h2
   obtain ⟨z, hzS₀, hzv⟩ := Set.mem_iUnion₂.1 hvφ
-  have hz : A {z} ∈ satisfied (A '' ↑(subdomainAlternatives .proper D)) v :=
+  have hz : A {z} ∈ trueAlternatives (A '' ↑(subdomainAlternatives .proper D)) v :=
     ⟨⟨{z}, singleton_mem_subdomainAlternatives_proper hS₀ (hS₀D hzS₀), rfl⟩,
       Set.mem_iUnion₂.2 ⟨z, Finset.mem_singleton_self z, hzv⟩⟩
   have only : ∀ t ∈ S₀, z = t := fun t ht ↦ by
