@@ -14,23 +14,25 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Lambert (2023): Relativized adjacency
 
-Lambert characterizes the tier-based strictly local languages by two closure conditions on a
-tier: the symbols off it are freely insertable and deletable, and suffixes cross over middles
-with one projection. A refutation finds symbols that are not freely insertable and words over
-them that violate the crossover, so [the constraint against `a … b … a` is not tier-based
-strictly local](##Lambert2023.abaFree_not_isTierStrictlyLocal) though it is strictly piecewise.
-On a canonical automaton the freely insertable symbols are those that loop on every state, in
-Figure 3 [only `d`](##Lambert2023.fig3_syntacticClass_eq_one_iff). The figure's stringset [is
-tier-based strictly local](##Lambert2023.fig3_isTierStrictlyLocal) but [not strictly
-local](##Lambert2023.fig3_not_isStrictlyLocal), and [its salient symbols are its least
-tier](##Lambert2023.fig3_least_tier).
+A stringset is tier-based strictly local when some tier $T$ has two closure properties: the
+symbols off $T$ are freely insertable and deletable, and suffixes cross over middles with one
+projection to $T$. A stringset is refuted by finding symbols that are not freely insertable and
+words over them that violate the crossover. We do this for the constraint against `a … b … a`,
+which is strictly piecewise and is not tier-based strictly local at any width.
+
+On a canonical automaton the freely insertable symbols are those on which every state loops,
+$∁T = ⋂_q \{σ : δ_σ(q) = q\}$. We check that the automaton of Figure 3 is canonical and read off
+that `d` is its one freely insertable symbol. Its stringset is tier-based strictly 2-local on the
+tier `{a, b, c}`, which is the least tier of any grammar for it, and it is not strictly local.
 
 ## Implementation notes
 
-Figure 3 draws the canonical automaton, which leaves out the nonaccepting sink; `fig3DFA`
-restores it so that its transition function is total. The figure's stringset is shown tier-based
-strictly local through the closure conditions rather than by a grammar, the route Lambert
-describes for reading a tier off an automaton.
+A canonical automaton is minimal with its nonaccepting sink removed. `fig3DFA` restores the sink
+so that its transition function is total; the sink loops on every symbol, so the symbols that
+loop on every state are the same with and without it. Minimality is stated as its two halves,
+that every state is reached by some word and that distinct states accept distinct stringsets.
+The figure's stringset is shown tier-based strictly local through the closure properties and not
+by a grammar.
 
 ## References
 
@@ -62,10 +64,10 @@ instance : DecidablePred (· ∈ abaFree) := fun _ ↦ decidable_of_iff _ mem_ab
 theorem abaFree_isStrictlyPiecewise : abaFree.IsStrictlyPiecewise 3 :=
   isStrictlyPiecewise_compl_shuffleIdeal le_rfl
 
-/-- **A precedence constraint that is not tier-based strictly local** (p. 715). Since `b` is not
-freely insertable it lies on every tier, so suffix substitution across a middle of `b`s carries
-`a b⋯b b` and `b b⋯b a` to `a b⋯b a`. Lambert's middle has `k - 1` symbols; it has `k + 1` here
-so that the argument covers every width. -/
+/-- The constraint against `a … b … a` is not tier-based strictly local at any width: `b` is not
+freely insertable, so it lies on every tier, and suffix substitution across a middle of `b`s
+carries `a b⋯b b` and `b b⋯b a` to `a b⋯b a`. -/
+-- The middle has `k + 1` symbols where the paper's has `k - 1`, to cover widths 0 and 1.
 theorem abaFree_not_isTierStrictlyLocal (k : ℕ) : ¬ abaFree.IsTierStrictlyLocal k := fun h ↦ by
   obtain ⟨T, _, hinv, hL⟩ := h.exists_tier
   have hb : T .b := by_contra fun hb ↦
@@ -107,22 +109,30 @@ theorem mem_fig3 {w : List Sym} : w ∈ fig3 ↔ fig3DFA.eval w ≠ .sink := Iff
 
 instance : DecidablePred (· ∈ fig3) := fun _ ↦ decidable_of_iff _ mem_fig3.symm
 
--- Lambert's `∁T = {d}`: the symbols on which every state loops.
+-- Every state of Figure 3 is reached from the start.
+theorem fig3DFA_eval_surjective : Function.Surjective fig3DFA.eval
+  | .one => ⟨[.a], rfl⟩
+  | .two => ⟨[], rfl⟩
+  | .three => ⟨[.b], rfl⟩
+  | .sink => ⟨[.a, .b], rfl⟩
+
+-- Distinct states of Figure 3 are told apart by the empty word, `a` or `b`.
+theorem fig3DFA_acceptsFrom_injective : Function.Injective fig3DFA.acceptsFrom := fun s t h ↦ by
+  by_contra hst
+  have key : ∀ s t, s ≠ t → ∃ w ∈ [[], [Sym.a], [.b]],
+      ¬ (fig3DFA.evalFrom s w ≠ .sink ↔ fig3DFA.evalFrom t w ≠ .sink) := by decide
+  obtain ⟨w, -, hw⟩ := key s t hst
+  exact hw (Set.ext_iff.1 h w)
+
+-- §4.1, `∁T = {d}`: the symbols on which every state loops.
 theorem fig3_step_eq_self_iff {x : Sym} : (∀ q, fig3DFA.step q x = q) ↔ x = .d := by
   cases x <;> decide
 
-/-- **Only `d` is freely insertable and deletable** (§4.1): the syntactic class of a symbol is
-the identity exactly when every state of Figure 3 loops on it. -/
-theorem fig3_syntacticClass_eq_one_iff {x : Sym} : fig3.syntacticClass [x] = 1 ↔ x = .d := by
-  refine ⟨fun h ↦ ?_, fun h ↦ syntacticClass_eq_one_iff.2 fun u v ↦ ?_⟩
-  · have h := syntacticClass_eq_one_iff.1 h
-    cases x
-    · exact absurd (h [] [.b]) (by decide)
-    · exact absurd (h [.a] []) (by decide)
-    · exact absurd (h [.a] [.b]) (by decide)
-    · rfl
-  · simp only [mem_fig3, DFA.eval, DFA.evalFrom_of_append, DFA.evalFrom_singleton,
-      fig3_step_eq_self_iff.2 h]
+/-- §4.1: `d` is the one freely insertable and deletable symbol of Figure 3, since the automaton
+is canonical and `d` is the one symbol on which every state loops. -/
+theorem fig3_syntacticClass_eq_one_iff {x : Sym} : fig3.syntacticClass [x] = 1 ↔ x = .d :=
+  (syntacticClass_accepts_eq_one_iff fig3DFA_eval_surjective fig3DFA_acceptsFrom_injective).trans
+    fig3_step_eq_self_iff
 
 private theorem evalFrom_sink (v : List Sym) : fig3DFA.evalFrom .sink v = .sink := by
   induction v with
@@ -167,18 +177,17 @@ theorem fig3_preprojectiveSuffixSubstitutionClosed :
   rw [hmem, hstate u₁ x₁ v₁ ht h₁, ← hstate u₂ x₂ v₂ (hx ▸ ht) h₂]
   exact (hmem u₂ x₂ v₂).1 h₂
 
-/-- **Figure 3's stringset is tier-based strictly 2-local** (§4.1), by Lambert's
-characterization: off the tier `{a, b, c}` only `d` remains, which is freely insertable, and
-the state after a middle with a tier symbol depends only on its last one, so suffixes cross over
-such middles. -/
+/-- The stringset of Figure 3 is tier-based strictly 2-local: off the tier `{a, b, c}` only `d`
+remains, which is freely insertable, and the state after a middle with a tier symbol depends
+only on its last one, so suffixes cross over such middles. -/
 theorem fig3_isTierStrictlyLocal : fig3.IsTierStrictlyLocal 2 :=
   (isTierStrictlyLocal_iff_exists_tier le_rfl).2
     ⟨(· ≠ .d), inferInstance, fun x hx ↦ fig3_syntacticClass_eq_one_iff.2 (by simpa using hx),
       fig3_preprojectiveSuffixSubstitutionClosed⟩
 
-/-- **The salient symbols are the least tier** (§4.1). Figure 3's stringset is generated at
-width 2 on the tier `{a, b, c}`, and every grammar that generates it, at any width, has `a`,
-`b` and `c` on its tier. -/
+/-- The salient symbols of Figure 3 are its least tier: its stringset is generated at width 2 on
+the tier `{a, b, c}`, and every grammar that generates it, at any width, has `a`, `b` and `c` on
+its tier. -/
 theorem fig3_least_tier :
     (∃ G : TierStrictlyLocalGrammar Sym, G.language 2 = fig3 ∧ ∀ x, G.tier x ↔ x ≠ .d) ∧
       ∀ k (G : TierStrictlyLocalGrammar Sym), G.language k = fig3 → ∀ x ≠ .d, G.tier x := by
@@ -187,9 +196,8 @@ theorem fig3_least_tier :
   obtain ⟨G, hG, htier⟩ := fig3_isTierStrictlyLocal.exists_salient_tier
   exact ⟨G, hG, fun x ↦ (htier x).trans fig3_syntacticClass_eq_one_iff.not⟩
 
-/-- **Figure 3's stringset is not strictly local** (Figure 4). A run of `d`s of any length
-separates `a` from `b`, so suffix substitution carries `a d⋯d a` and `b d⋯d b` to `a d⋯d b`;
-Lambert reads the same fact off a cycle of the powerset graph. -/
+/-- The stringset of Figure 3 is not strictly local at any width: a run of `d`s of any length
+separates `a` from `b`, so suffix substitution carries `a d⋯d a` and `b d⋯d b` to `a d⋯d b`. -/
 theorem fig3_not_isStrictlyLocal (k : ℕ) : ¬ fig3.IsStrictlyLocal k := fun h ↦ by
   have hd (q : State) (n : ℕ) : fig3DFA.evalFrom q (List.replicate n .d) = q := by
     induction n with
