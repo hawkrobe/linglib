@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Data.Set.Sups
 public import Linglib.Logic.Team.Inquisitive
+public import Linglib.Logic.Truthmaker.Containment
 public import Linglib.Logic.Truthmaker.Formula
 public import Mathlib.Data.Fintype.Order
 
@@ -761,7 +762,7 @@ theorem denote_tr {S : Type*} [SemilatticeSup S] (V : Atom × Bool → Set S)
   induction φ with
   | atom p => exact ⟨rfl, rfl⟩
   | neg φ ih => exact ⟨ih.2, ih.1⟩
-  | conj φ ψ ih₁ ih₂ | disj φ ψ ih₁ ih₂ =>
-    simp [trPos, trNeg, ih₁.1, ih₁.2, ih₂.1, ih₂.2]
+  | bin b φ ψ ih₁ ih₂ =>
+    cases b <;> simp [trPos, trNeg, ih₁.1, ih₁.2, ih₂.1, ih₂.2]
 
 end AloniEtAl2026

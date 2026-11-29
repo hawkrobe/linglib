@@ -286,6 +286,30 @@ theorem isAnticonsistent_iff (x : L ⊙ L) : IsAnticonsistent x ↔ x.proᶜ ≤
 
 end Conflation
 
+/-! ### Exact pairs of a Boolean algebra -/
+
+section MkExact
+
+variable [BooleanAlgebra L]
+
+/-- The exact pair with evidence `x` for and `xᶜ` against. -/
+def mkExact (x : L) : L ⊙ L :=
+  mk x xᶜ
+
+@[simp] theorem pro_mkExact (x : L) : (mkExact x).pro = x := rfl
+@[simp] theorem con_mkExact (x : L) : (mkExact x).con = xᶜ := rfl
+
+theorem mkExact_compl (x : L) : mkExact xᶜ = (mkExact x)ᶜ :=
+  ext rfl (compl_compl x)
+
+theorem mkExact_inf (x y : L) : mkExact (x ⊓ y) = mkExact x ⊓ mkExact y :=
+  ext rfl compl_inf
+
+theorem mkExact_sup (x y : L) : mkExact (x ⊔ y) = mkExact x ⊔ mkExact y :=
+  ext rfl compl_sup
+
+end MkExact
+
 /-!
 ### Disjoint coordinates
 

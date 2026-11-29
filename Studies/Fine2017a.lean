@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Truthmaker.Exclusion
+public import Linglib.Logic.Truthmaker.Canonical
 public import Linglib.Logic.Truthmaker.Formula
 
 /-!
@@ -159,7 +159,7 @@ theorem mem_upperClosure_exclusiveNeg {x : S} :
     exact mem_upperClosure.2 ⟨_, sSup_image_mem_exclusiveNeg hf, hle⟩
 
 theorem coe_upperClosure_exclusiveNeg (hU : UpwardExclusion excl) (P : Set S) :
-    (upperClosure (exclusiveNeg excl P) : Set S) = upperPolar (flip (Conflict excl)) P := by
+    (upperClosure (exclusiveNeg excl P) : Set S) = lowerPolar (Conflict excl) P := by
   ext x
   rw [SetLike.mem_coe, mem_upperClosure_exclusiveNeg]
   exact forall₂_congr fun _ _ ↦ hU.conflict_iff.symm
@@ -167,7 +167,7 @@ theorem coe_upperClosure_exclusiveNeg (hU : UpwardExclusion excl) (P : Set S) :
 /-- Under Upward Exclusion, the states containing a verifier of the exclusionary negation of `P` are
 those that conflict with every verifier of `P`. -/
 theorem coe_upperClosure_exclusionaryNeg (hU : UpwardExclusion excl) (P : Set S) :
-    (upperClosure (exclusionaryNeg excl P) : Set S) = upperPolar (flip (Conflict excl)) P := by
+    (upperClosure (exclusionaryNeg excl P) : Set S) = lowerPolar (Conflict excl) P := by
   rw [exclusionaryNeg, upperClosure_regularClosure, coe_upperClosure_exclusiveNeg hU]
 
 theorem sSup_exclusiveNeg (h : ∀ p ∈ P, ∃ r, excl r p) :
@@ -353,8 +353,8 @@ structure ClassicalExclusion (P : LowerSet S) : Prop where
 variable {P : LowerSet S}
 
 theorem ClassicalExclusion.exclusive (h : ClassicalExclusion excl P) (p : S) :
-    Exclusive P (.mk {p} (exclusionaryNeg excl {p})) := by
-  intro s hs t ht hpt
+    Exclusive (Incompatible P) (.mk {p} (exclusionaryNeg excl {p})) := by
+  intro t ht s hs hpt
   rw [Set.mem_singleton_iff.1 hs] at hpt
   replace ht : t ∈ exclusionaryNeg excl {p} := ht
   rw [exclusionaryNeg_singleton] at ht
@@ -382,7 +382,8 @@ theorem ClassicalExclusion.mem_upperClosure_pro_denote_iff {A : Type*}
     (φ : Formula A) :
     w ∈ upperClosure (φ.denote fun a ↦ .mk {p a} (exclusionaryNeg excl {p a})).pro ↔
       φ.Realize fun a ↦ w ∈ upperClosure {p a} :=
-  Formula.mem_upperClosure_pro_denote_iff (fun _ ↦ h.exclusive _) (fun _ ↦ h.exhaustive _) hw φ
+  Formula.mem_upperClosure_pro_denote_iff
+    (fun _ ↦ mem_upperClosure_con_iff (h.exclusive _) (h.exhaustive _) hw) φ
 
 end CompleteLattice
 

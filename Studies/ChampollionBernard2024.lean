@@ -127,6 +127,12 @@ theorem conflict_of_not_le_of_maximalCompat [Std.Symm excl] {w e : E}
     (h : MaximalCompat excl w) (he : ¬ e ≤ w) : Conflict excl w e :=
   by_contra fun hc ↦ he (h fun h' ↦ hc h'.symm)
 
+-- under Rashōmon, Harmony says that every world is maximal with respect to compatibility
+theorem harmony_iff_forall_maximalCompat [Std.Symm excl] (hR : PossibleFusion excl) :
+    Harmony excl ↔ ∀ ⦃w : E⦄, Maximal (· ∈ possible excl) w → MaximalCompat excl w :=
+  ⟨fun hH _ hw _ hu ↦ by_contra fun hle ↦ hu (conflict_of_not_le hH hR hw hle).symm,
+    fun h _ _ hw hc ↦ mem_possible_of_maximalCompat hw.prop (h hw) hc⟩
+
 /-! ### Negation -/
 
 variable (excl) in
@@ -151,7 +157,7 @@ theorem mem_upperClosure_neg {φ : Set E} {x : E} :
 /-- The events containing a verifier of the negation of `φ` are those that conflict with every
 verifier of `φ`. -/
 theorem coe_upperClosure_neg (φ : Set E) :
-    (upperClosure (neg excl φ) : Set E) = upperPolar (flip (Conflict excl)) φ :=
+    (upperClosure (neg excl φ) : Set E) = lowerPolar (Conflict excl) φ :=
   Set.ext fun _ ↦ mem_upperClosure_neg
 
 theorem upperClosure_neg_eq (hU : UpwardExclusion excl) (φ : Set E) :
@@ -179,7 +185,8 @@ theorem mem_upperClosure_neg_iff (hH : Harmony excl) (hR : PossibleFusion excl) 
   ⟨fun hn hφ ↦ not_mem_upperClosure_neg hw.prop hφ hn,
     (mem_upperClosure_or_neg hH hR hw φ).resolve_left⟩
 
-theorem exclusive_mk_neg (φ : Set E) : Exclusive (possible excl) (.mk φ (neg excl φ)) :=
+theorem exclusive_mk_neg (φ : Set E) :
+    Exclusive (Incompatible (possible excl)) (.mk φ (neg excl φ)) :=
   exclusive_iff.2 fun _ hs hφ ↦ not_mem_upperClosure_neg hs hφ
 
 theorem exhaustive_mk_neg (hC : Cosmopolitan excl) (hH : Harmony excl) (hR : PossibleFusion excl)
@@ -224,24 +231,18 @@ theorem neg_union
 variable (excl) in
 /-- (26), (27), (29): The proposition a formula expresses when `I` assigns verifiers to the
 atoms. -/
-def denote (I : A → Set E) : Formula A → Set E
-  | .atom a => I a
-  | .neg φ => neg excl (denote I φ)
-  | .conj φ ψ => denote I φ ⊻ denote I ψ
-  | .disj φ ψ => denote I φ ∪ denote I ψ
+def denote (I : A → Set E) (φ : Formula A) : Set E :=
+  φ.lift (neg excl) (fun | .conj => (· ⊻ ·) | .disj => (· ∪ ·)) I
 
 /-- Under Harmony and Rashōmon, a formula is true at a world exactly when it is realized by the
 valuation making an atom true when the world contains one of its verifiers. -/
 theorem mem_upperClosure_denote_iff (hH : Harmony excl) (hR : PossibleFusion excl) {w : E}
     (hw : Maximal (· ∈ possible excl) w) (I : A → Set E) (φ : Formula A) :
-    w ∈ upperClosure (denote excl I φ) ↔ φ.Realize fun a ↦ w ∈ upperClosure (I a) := by
-  induction φ with
-  | atom a => rfl
-  | neg φ ih => exact (mem_upperClosure_neg_iff hH hR hw).trans ih.not
-  | conj φ ψ ihφ ihψ =>
-    simp only [denote, Formula.Realize, upperClosure_sups, UpperSet.mem_sup_iff, ihφ, ihψ]
-  | disj φ ψ ihφ ihψ =>
-    simp only [denote, Formula.Realize, upperClosure_union, UpperSet.mem_inf_iff, ihφ, ihψ]
+    w ∈ upperClosure (denote excl I φ) ↔ φ.Realize fun a ↦ w ∈ upperClosure (I a) :=
+  iff_of_eq (Propositional.Formula.map_lift (w ∈ upperClosure ·) (neg' := (·ᶜ))
+    (bin' := Propositional.Junction.lattice)
+    (fun _ ↦ propext (mem_upperClosure_neg_iff hH hR hw))
+    (fun b _ _ ↦ by cases b <;> simp [Propositional.Junction.lattice, upperClosure_sups]) I φ)
 
 /-! ### Emergent exclusion and de Morgan's law -/
 
@@ -430,7 +431,7 @@ theorem mk_neg_pro_atom (a : α) :
   rw [neg_pro_atom, Bilattice.Product.mk_pro_con]
 
 /- Fine's classicality of the canonical atoms follows from the exclusion axioms. -/
-example (a : α) : Exclusive Canonical.possible (atom a) :=
+example (a : α) : Exclusive (Incompatible Canonical.possible) (atom a) :=
   possible_excl ▸ mk_neg_pro_atom a ▸ exclusive_mk_neg _
 
 example (a : α) : Exhaustive Canonical.possible (atom a) :=
