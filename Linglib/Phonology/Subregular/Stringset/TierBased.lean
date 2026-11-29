@@ -12,19 +12,19 @@ public import Mathlib.Order.Hom.BoundedLattice
 /-!
 # Tier-based extensions of classes of languages
 
-A tier is a set of salient symbols, and a language holds *on a tier* of a word when it contains
+A tier is a set of symbols, and a language holds *on a tier* of a word when it contains
 the word's projection, what is left after erasing the symbols off the tier. Reading a language on
 a tier is a homomorphism `Language.onTier T` of Boolean algebras, and the *tier-based extension*
 `Language.tierBased 𝒞` of a class `𝒞` of languages collects the members of `𝒞` read on some tier.
 Heinz, Rawal and Tanner introduce the construction for the strictly local languages and Lambert
 extends it to every class.
 
-A symbol is *neutral* for a language when inserting or deleting it never changes membership, which
-is to say that its syntactic class is the identity. The symbols off the tier are neutral for a
-language read on it, and [a language is its own reading on a tier exactly when the symbols off the
-tier are neutral](##Language.onTier_eq_self_iff). So a language read on a tier is the same base
-language [read on the symbols that are not neutral](##Language.onTier_salient), which lie on every
-tier it can be read on: every tier-based language has a least tier.
+A symbol is *salient* for a language when inserting or deleting it can change membership, which
+is to say that its syntactic class is not the identity. The salient symbols of a language read on
+a tier are on the tier, and [a language is its own reading on a tier exactly when its salient
+symbols are on the tier](##Language.onTier_eq_self_iff). So a language read on a tier is the same
+base language [read on its salient symbols](##Language.onTier_isSalient), which lie on every tier
+it can be read on: every tier-based language has a least tier.
 
 ## Implementation notes
 
@@ -93,53 +93,58 @@ theorem tierBased_mono (h : 𝒞 ⊆ 𝒟) : tierBased 𝒞 ⊆ tierBased 𝒟 :
   rintro _ ⟨T, _, L, hL, rfl⟩
   exact onTier_mem_tierBased T (h hL)
 
-/-! ### Neutral symbols and the least tier -/
+/-! ### Salient symbols and the least tier -/
 
-section Neutral
+/-- A symbol is *salient* for a language when inserting or deleting it can change membership,
+which is to say that its syntactic class is not the identity. -/
+def IsSalient (L : Language α) (a : α) : Prop := L.syntacticClass [a] ≠ 1
+
+theorem not_isSalient_iff {a : α} : ¬ L.IsSalient a ↔ L.syntacticClass [a] = 1 := not_not
+
+theorem isSalient_iff {a : α} :
+    L.IsSalient a ↔ ∃ x y : List α, ¬ (x ++ [a] ++ y ∈ L ↔ x ++ y ∈ L) := by
+  simp [IsSalient, syntacticClass_eq_one_iff]
+
+section Salient
 
 variable {T : α → Prop} [DecidablePred T]
 
-/-- A symbol off the tier is neutral for a language read on the tier: its syntactic class is the
-identity. -/
-theorem syntacticClass_onTier_eq_one {a : α} (ha : ¬ T a) :
-    (onTier T L).syntacticClass [a] = 1 :=
-  syntacticClass_eq_one_iff.2 fun u v ↦ by simp [List.filter_append, ha]
+/-- Erasing the symbols off a tier that holds the salient symbols keeps the syntactic class. -/
+theorem syntacticClass_filter_of_isSalient (h : ∀ a, L.IsSalient a → T a) (w : List α) :
+    L.syntacticClass (w.filter T) = L.syntacticClass w :=
+  syntacticClass_filter (fun a ha ↦ not_isSalient_iff.1 (mt (h a) ha)) w
 
-/-- A symbol that is not neutral for a language read on a tier is on the tier. -/
-theorem of_syntacticClass_onTier_ne_one {a : α} (h : (onTier T L).syntacticClass [a] ≠ 1) :
-    T a :=
-  Decidable.by_contra fun ha ↦ h (syntacticClass_onTier_eq_one ha)
+/-- A symbol that is salient for a language read on a tier is on the tier. -/
+theorem IsSalient.of_onTier {a : α} (h : (onTier T L).IsSalient a) : T a :=
+  Decidable.by_contra fun ha ↦
+    h (syntacticClass_eq_one_iff.2 fun u v ↦ by simp [List.filter_append, ha])
 
-/-- A language is its own reading on a tier exactly when the symbols off the tier are neutral. -/
-theorem onTier_eq_self_iff : onTier T L = L ↔ ∀ a, ¬ T a → L.syntacticClass [a] = 1 :=
-  ⟨fun h _ ha ↦ h ▸ syntacticClass_onTier_eq_one ha,
-    fun h ↦ Language.ext fun w ↦ mem_iff_of_syntacticClass_eq (syntacticClass_filter h w)⟩
+/-- A language is its own reading on a tier exactly when its salient symbols are on the tier. -/
+theorem onTier_eq_self_iff : onTier T L = L ↔ ∀ a, L.IsSalient a → T a :=
+  ⟨fun h _ ha ↦ IsSalient.of_onTier (by rwa [h]), fun h ↦ Language.ext fun w ↦
+    mem_iff_of_syntacticClass_eq (syntacticClass_filter_of_isSalient h w)⟩
 
-/-- A language read on a tier is the same base language read on the symbols that are not
-neutral for it. These lie on the tier by `of_syntacticClass_onTier_ne_one`, so they form the least
-tier the language can be read on. -/
-theorem onTier_salient [DecidablePred fun a ↦ L.syntacticClass [a] ≠ 1] (h : onTier T L' = L) :
-    onTier (fun a ↦ L.syntacticClass [a] ≠ 1) L' = L := by
-  have hS : onTier (fun a ↦ L.syntacticClass [a] ≠ 1) L = L :=
-    onTier_eq_self_iff.2 fun _ ha ↦ not_not.1 ha
+/-- A language read on a tier is the same base language read on its salient symbols. These lie
+on the tier by `Language.IsSalient.of_onTier`, so they form the least tier the language can be
+read on. -/
+theorem onTier_isSalient [DecidablePred L.IsSalient] (h : onTier T L' = L) :
+    onTier L.IsSalient L' = L := by
+  have hS : onTier L.IsSalient L = L := onTier_eq_self_iff.2 fun _ ↦ id
   ext w
-  have hT : (w.filter fun a ↦ L.syntacticClass [a] ≠ 1).filter T =
-      w.filter fun a ↦ L.syntacticClass [a] ≠ 1 :=
-    List.filter_eq_self.2 fun a ha ↦ decide_eq_true <| of_syntacticClass_onTier_ne_one <| by
+  have hT : (w.filter L.IsSalient).filter T = w.filter L.IsSalient :=
+    List.filter_eq_self.2 fun a ha ↦ decide_eq_true <| IsSalient.of_onTier <| by
       rw [h]
       exact of_decide_eq_true (List.mem_filter.1 ha).2
-  have h₁ := Set.ext_iff.1 h (w.filter fun a ↦ L.syntacticClass [a] ≠ 1)
+  have h₁ := Set.ext_iff.1 h (w.filter L.IsSalient)
   rw [mem_onTier, hT] at h₁
   exact h₁.trans (Set.ext_iff.1 hS w)
 
-/-- Every tier-based language is a member of the base class read on its symbols that are not
-neutral. -/
-theorem exists_onTier_salient_eq_of_mem_tierBased
-    [DecidablePred fun a ↦ L.syntacticClass [a] ≠ 1] (h : L ∈ tierBased 𝒞) :
-    ∃ L' ∈ 𝒞, onTier (fun a ↦ L.syntacticClass [a] ≠ 1) L' = L := by
+/-- Every tier-based language is a member of the base class read on its salient symbols. -/
+theorem exists_onTier_isSalient_eq_of_mem_tierBased [DecidablePred L.IsSalient]
+    (h : L ∈ tierBased 𝒞) : ∃ L' ∈ 𝒞, onTier L.IsSalient L' = L := by
   obtain ⟨T, _, L', hL', h⟩ := h
-  exact ⟨L', hL', onTier_salient h⟩
+  exact ⟨L', hL', onTier_isSalient h⟩
 
-end Neutral
+end Salient
 
 end Language
