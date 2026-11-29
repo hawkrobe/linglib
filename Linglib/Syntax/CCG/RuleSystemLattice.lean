@@ -27,8 +27,8 @@ a kind of rule, and that is all the freedom it has.
 * `CCG.Rule.equivPermitted`: the rules of a rule system are the rules of the schema it permits.
 * `CCG.derivEquivTop`: the derivations of a rule system are the derivations of the schema it
   admits.
-* `CCG.Modality.Harmonic`, `CCG.Modality.Crossing`: the two licences a slash may carry, whose
-  inclusion is the order on the modalities.
+* `CCG.Modality.Associative`, `CCG.Modality.Permutative`: the two properties a modality may
+  have, whose inclusion is the order on the modalities.
 
 ## Main results
 
@@ -36,8 +36,8 @@ a kind of rule, and that is all the freedom it has.
   permits.
 * `CCG.admits_of_le`: a derivation a rule system admits is admitted by every one that permits
   what it does.
-* `CCG.Modality.le_iff_licences`: one modality is below another exactly when it carries each
-  licence the other does.
+* `CCG.Modality.le_iff_licences`: one modality is below another exactly when it has each of the
+  two properties the other has.
 
 ## Implementation notes
 
@@ -54,6 +54,7 @@ a kind of rule, and that is all the freedom it has.
 
 * [steedman-2000]
 * [baldridge-2002]
+* [baldridge-kruijff-2003]
 * [kuhlmann-koller-satta-2015]
 -/
 
@@ -201,26 +202,26 @@ theorem admits_of_le (h : R ≤ R') {σ : Signature (Cat α)}
 
 namespace Modality
 
-/-- A slash licenses harmonic composition, the rebracketing of what it combines with. -/
-def Harmonic (m : Modality) : Prop := m ≤ diamond
+/-- A modality is associative: its slash is input to harmonic composition, which rebrackets. -/
+def Associative (m : Modality) : Prop := m ≤ diamond
 
-/-- A slash licenses crossing composition, the reordering of what it combines with. -/
-def Crossing (m : Modality) : Prop := m ≤ cross
+/-- A modality is permutative: its slash is input to crossed composition, which reorders. -/
+def Permutative (m : Modality) : Prop := m ≤ cross
 
-instance (m : Modality) : Decidable m.Harmonic := inferInstanceAs (Decidable (m ≤ diamond))
+instance (m : Modality) : Decidable m.Associative := inferInstanceAs (Decidable (m ≤ diamond))
 
-instance (m : Modality) : Decidable m.Crossing := inferInstanceAs (Decidable (m ≤ cross))
+instance (m : Modality) : Decidable m.Permutative := inferInstanceAs (Decidable (m ≤ cross))
 
-/-- The order on the modalities is inclusion of the two licences, reversed: one slash is below
-another exactly when it licenses each kind of composition the other does. -/
+/-- One modality is below another exactly when it has each of the two properties the other
+has. -/
 theorem le_iff_licences {m m' : Modality} :
-    m ≤ m' ↔ (m'.Harmonic → m.Harmonic) ∧ (m'.Crossing → m.Crossing) := by
+    m ≤ m' ↔ (m'.Associative → m.Associative) ∧ (m'.Permutative → m.Permutative) := by
   cases m <;> cases m' <;> decide
 
-/-- The licences determine the modality: the four modalities are the four choices of whether to
-license rebracketing and whether to license reordering. -/
+/-- The two properties determine the modality: the four modalities are the four choices of
+associative or not and permutative or not. -/
 theorem eq_iff_licences {m m' : Modality} :
-    m = m' ↔ (m.Harmonic ↔ m'.Harmonic) ∧ (m.Crossing ↔ m'.Crossing) := by
+    m = m' ↔ (m.Associative ↔ m'.Associative) ∧ (m.Permutative ↔ m'.Permutative) := by
   cases m <;> cases m' <;> decide
 
 end Modality
