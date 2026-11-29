@@ -28,6 +28,8 @@ holds of the value of the derivation.
 * `Interpreter.Marking`: free of the trace or dependent on it, with classes.
 * `Interpreter.marking`: the marking of a derivation by functional application.
 * `Interpreter.Signed`: a value is in the listed classes in its successive arguments.
+* `Interpreter.constituents`: the constituents of a derivation that contain a trace, innermost
+  first.
 
 ## Implementation notes
 
@@ -259,5 +261,81 @@ theorem marking_sound (hτ : (Γ n).Conjoinable)
   | nil => trivial
 
 end Main
+
+/-! ### The constituents that contain a trace -/
+
+section Constituents
+
+variable {B : Type} {W : Ty B → Type} {Γ : ℕ → Ty B}
+
+/-- The constituents of a derivation that contain the trace `n`, innermost first: the trace, and
+each larger constituent that a rule builds over one that contains it. -/
+def constituents {L : Language (Ty B)} (n : ℕ) :
+    {σ : Signature (Ty B)} → L.Term (Leaf W Γ) σ → List (Σ a, L.Deriv (Leaf W Γ) a)
+  | _, .var (.word _) => []
+  | _, .var (.trace m) => if m = n then [⟨Γ m, .var (.trace m)⟩] else []
+  | _, .func f r =>
+    match constituents n r with
+    | [] => []
+    | c :: cs => (c :: cs) ++ [⟨_, .func f r⟩]
+  | _, .prod a b => constituents n a ++ constituents n b
+  | _, .nil => []
+
+/-- Some component of the markings of a shape depends on the trace. -/
+def Markings.Depends : (σ : Signature (Ty B)) → Markings σ → Prop
+  | .nil, _ => False
+  | .of _, m => ∃ φ, m = Marking.marked φ
+  | .prod σ τ, m => Markings.Depends σ m.1 ∨ Markings.Depends τ m.2
+
+theorem Marking.app_marked_left (a : Ty B) (φ : ProjectivitySignature) (m : Marking) :
+    ∃ ψ, Marking.app a (.marked φ) m = .marked ψ := by
+  cases m <;> exact ⟨_, rfl⟩
+
+theorem Marking.app_marked_right (a : Ty B) (m : Marking) (φ : ProjectivitySignature) :
+    ∃ ψ, Marking.app a m (.marked φ) = .marked ψ := by
+  rcases m with (_ | ⟨σ, σs⟩) | ψ <;> exact ⟨_, rfl⟩
+
+variable (sigs : ∀ {a : Ty B}, W a → List ProjectivitySignature) (n : ℕ)
+
+/-- A derivation with a constituent that contains the trace is marked as depending on it. -/
+theorem depends_marking : ∀ {σ : Signature (Ty B)} (t : (application (B := B)).Term (Leaf W Γ) σ),
+    constituents n t ≠ [] → Markings.Depends σ (marking sigs n t)
+  | _, .var (.word _), h => absurd rfl h
+  | _, .var (.trace m), h => by
+    by_cases hm : m = n
+    · exact ⟨1, by simp [marking, Marking.ofLeaf, hm]⟩
+    · exact absurd (by simp [constituents, hm]) h
+  | _, .func (σ := .prod (.of l) (.of r')) f r, h => by
+    have hr : constituents n r ≠ [] := fun hr ↦ h (by simp [constituents, hr])
+    have ih := depends_marking r hr
+    change Application l r' _ at f
+    cases r with
+    | prod a b =>
+      cases f
+      · show ∃ ψ, Marking.app _ (marking sigs n a) (marking sigs n b) = .marked ψ
+        rcases ih with ⟨φ, hφ⟩ | ⟨φ, hφ⟩
+        · rw [show marking sigs n a = .marked φ from hφ]
+          exact Marking.app_marked_left _ _ _
+        · rw [show marking sigs n b = .marked φ from hφ]
+          exact Marking.app_marked_right _ _ _
+      · show ∃ ψ, Marking.app _ (marking sigs n b) (marking sigs n a) = .marked ψ
+        rcases ih with ⟨φ, hφ⟩ | ⟨φ, hφ⟩
+        · rw [show marking sigs n a = .marked φ from hφ]
+          exact Marking.app_marked_right _ _ _
+        · rw [show marking sigs n b = .marked φ from hφ]
+          exact Marking.app_marked_left _ _ _
+  | _, .func (σ := .nil) f _, _ => nomatch f
+  | _, .func (σ := .of _) f _, _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _, _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _, _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _, _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _, _ => nomatch f
+  | _, .prod a b, h => by
+    by_cases ha : constituents n a = []
+    · exact .inr (depends_marking b fun hb ↦ h (by simp [constituents, ha, hb]))
+    · exact .inl (depends_marking a ha)
+  | _, .nil, h => absurd rfl h
+
+end Constituents
 
 end Interpreter
