@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Arad2005`: word forms
@@ -15,353 +16,558 @@ namespace Arad2005.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.learn : Lexeme :=
+def Lexemes.learn : CLDF.Wordlist.Lexeme :=
   { id := "learn", languageId := "hebr1245", parameterId := "learn", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.learn_passive : Lexeme :=
+def Lexemes.learn_passive : CLDF.Wordlist.Lexeme :=
   { id := "learn_passive", languageId := "hebr1245", parameterId := "learn_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.tell : Lexeme :=
+def Lexemes.tell : CLDF.Wordlist.Lexeme :=
   { id := "tell", languageId := "hebr1245", parameterId := "tell", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.tell_passive : Lexeme :=
+def Lexemes.tell_passive : CLDF.Wordlist.Lexeme :=
   { id := "tell_passive", languageId := "hebr1245", parameterId := "tell_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.record : Lexeme :=
+def Lexemes.record : CLDF.Wordlist.Lexeme :=
   { id := "record", languageId := "hebr1245", parameterId := "record", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.record_passive : Lexeme :=
+def Lexemes.record_passive : CLDF.Wordlist.Lexeme :=
   { id := "record_passive", languageId := "hebr1245", parameterId := "record_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pray : Lexeme :=
+def Lexemes.pray : CLDF.Wordlist.Lexeme :=
   { id := "pray", languageId := "hebr1245", parameterId := "pray", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.shatter : Lexeme :=
+def Lexemes.shatter : CLDF.Wordlist.Lexeme :=
   { id := "shatter", languageId := "hebr1245", parameterId := "shatter", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.shatter_passive : Lexeme :=
+def Lexemes.shatter_passive : CLDF.Wordlist.Lexeme :=
   { id := "shatter_passive", languageId := "hebr1245", parameterId := "shatter_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.divide : Lexeme :=
+def Lexemes.divide : CLDF.Wordlist.Lexeme :=
   { id := "divide", languageId := "hebr1245", parameterId := "divide", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.divide_passive : Lexeme :=
+def Lexemes.divide_passive : CLDF.Wordlist.Lexeme :=
   { id := "divide_passive", languageId := "hebr1245", parameterId := "divide_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.hide : Lexeme :=
+def Lexemes.hide : CLDF.Wordlist.Lexeme :=
   { id := "hide", languageId := "hebr1245", parameterId := "hide", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.hide_passive : Lexeme :=
+def Lexemes.hide_passive : CLDF.Wordlist.Lexeme :=
   { id := "hide_passive", languageId := "hebr1245", parameterId := "hide_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.deposit : Lexeme :=
+def Lexemes.deposit : CLDF.Wordlist.Lexeme :=
   { id := "deposit", languageId := "hebr1245", parameterId := "deposit", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.deposit_passive : Lexeme :=
+def Lexemes.deposit_passive : CLDF.Wordlist.Lexeme :=
   { id := "deposit_passive", languageId := "hebr1245", parameterId := "deposit_passive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.guard : Lexeme :=
+def Lexemes.guard : CLDF.Wordlist.Lexeme :=
   { id := "guard", languageId := "hebr1245", parameterId := "guard", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.translate : Lexeme :=
+def Lexemes.translate : CLDF.Wordlist.Lexeme :=
   { id := "translate", languageId := "hebr1245", parameterId := "translate", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.receive : Lexeme :=
+def Lexemes.receive : CLDF.Wordlist.Lexeme :=
   { id := "receive", languageId := "hebr1245", parameterId := "receive", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.become_soft : Lexeme :=
+def Lexemes.become_soft : CLDF.Wordlist.Lexeme :=
   { id := "become_soft", languageId := "hebr1245", parameterId := "become_soft",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.oil_grease : Lexeme :=
+def Lexemes.oil_grease : CLDF.Wordlist.Lexeme :=
   { id := "oil_grease", languageId := "hebr1245", parameterId := "oil_grease",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.cream : Lexeme :=
+def Lexemes.cream : CLDF.Wordlist.Lexeme :=
   { id := "cream", languageId := "hebr1245", parameterId := "cream", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.fat : Lexeme :=
+def Lexemes.fat : CLDF.Wordlist.Lexeme :=
   { id := "fat", languageId := "hebr1245", parameterId := "fat", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.fat_adj : Lexeme :=
+def Lexemes.fat_adj : CLDF.Wordlist.Lexeme :=
   { id := "fat_adj", languageId := "hebr1245", parameterId := "fat_adj", pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.grow_fat_fatten : Lexeme :=
+def Lexemes.grow_fat_fatten : CLDF.Wordlist.Lexeme :=
   { id := "grow_fat_fatten", languageId := "hebr1245", parameterId := "grow_fat_fatten",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.grease : Lexeme :=
+def Lexemes.grease : CLDF.Wordlist.Lexeme :=
   { id := "grease", languageId := "hebr1245", parameterId := "grease", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.to_think : Lexeme :=
+def Lexemes.to_think : CLDF.Wordlist.Lexeme :=
   { id := "to_think", languageId := "hebr1245", parameterId := "to_think", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.to_calculate : Lexeme :=
+def Lexemes.to_calculate : CLDF.Wordlist.Lexeme :=
   { id := "to_calculate", languageId := "hebr1245", parameterId := "to_calculate",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.to_consider : Lexeme :=
+def Lexemes.to_consider : CLDF.Wordlist.Lexeme :=
   { id := "to_consider", languageId := "hebr1245", parameterId := "to_consider",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.to_be_considerate : Lexeme :=
+def Lexemes.to_be_considerate : CLDF.Wordlist.Lexeme :=
   { id := "to_be_considerate", languageId := "hebr1245", parameterId := "to_be_considerate",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.computer : Lexeme :=
+def Lexemes.computer : CLDF.Wordlist.Lexeme :=
   { id := "computer", languageId := "hebr1245", parameterId := "computer", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.a_thought : Lexeme :=
+def Lexemes.a_thought : CLDF.Wordlist.Lexeme :=
   { id := "a_thought", languageId := "hebr1245", parameterId := "a_thought", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.importance : Lexeme :=
+def Lexemes.importance : CLDF.Wordlist.Lexeme :=
   { id := "importance", languageId := "hebr1245", parameterId := "importance",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.arithmetic_bill : Lexeme :=
+def Lexemes.arithmetic_bill : CLDF.Wordlist.Lexeme :=
   { id := "arithmetic_bill", languageId := "hebr1245", parameterId := "arithmetic_bill",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.calculus : Lexeme :=
+def Lexemes.calculus : CLDF.Wordlist.Lexeme :=
   { id := "calculus", languageId := "hebr1245", parameterId := "calculus", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_absorb_receive : Lexeme :=
+def Lexemes.to_absorb_receive : CLDF.Wordlist.Lexeme :=
   { id := "to_absorb_receive", languageId := "hebr1245", parameterId := "to_absorb_receive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.a_shelter : Lexeme :=
+def Lexemes.a_shelter : CLDF.Wordlist.Lexeme :=
   { id := "a_shelter", languageId := "hebr1245", parameterId := "a_shelter", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.a_receiver : Lexeme :=
+def Lexemes.a_receiver : CLDF.Wordlist.Lexeme :=
   { id := "a_receiver", languageId := "hebr1245", parameterId := "a_receiver",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.a_record : Lexeme :=
+def Lexemes.a_record : CLDF.Wordlist.Lexeme :=
   { id := "a_record", languageId := "hebr1245", parameterId := "a_record", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.a_cassette : Lexeme :=
+def Lexemes.a_cassette : CLDF.Wordlist.Lexeme :=
   { id := "a_cassette", languageId := "hebr1245", parameterId := "a_cassette",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.input : Lexeme :=
+def Lexemes.input : CLDF.Wordlist.Lexeme :=
   { id := "input", languageId := "hebr1245", parameterId := "input", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.close : Lexeme :=
+def Lexemes.close : CLDF.Wordlist.Lexeme :=
   { id := "close", languageId := "hebr1245", parameterId := "close", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.extradite : Lexeme :=
+def Lexemes.extradite : CLDF.Wordlist.Lexeme :=
   { id := "extradite", languageId := "hebr1245", parameterId := "extradite", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.cocoon_oneself : Lexeme :=
+def Lexemes.cocoon_oneself : CLDF.Wordlist.Lexeme :=
   { id := "cocoon_oneself", languageId := "hebr1245", parameterId := "cocoon_oneself",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.closure : Lexeme :=
+def Lexemes.closure : CLDF.Wordlist.Lexeme :=
   { id := "closure", languageId := "hebr1245", parameterId := "closure", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.parentheses : Lexeme :=
+def Lexemes.parentheses : CLDF.Wordlist.Lexeme :=
   { id := "parentheses", languageId := "hebr1245", parameterId := "parentheses",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.frame : Lexeme :=
+def Lexemes.frame : CLDF.Wordlist.Lexeme :=
   { id := "frame", languageId := "hebr1245", parameterId := "frame", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.open_causative : Lexeme :=
+def Lexemes.open_causative : CLDF.Wordlist.Lexeme :=
   { id := "open_causative", languageId := "hebr1245", parameterId := "open_causative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.open_inchoative : Lexeme :=
+def Lexemes.open_inchoative : CLDF.Wordlist.Lexeme :=
   { id := "open_inchoative", languageId := "hebr1245", parameterId := "open_inchoative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.freeze_inchoative : Lexeme :=
+def Lexemes.freeze_inchoative : CLDF.Wordlist.Lexeme :=
   { id := "freeze_inchoative", languageId := "hebr1245", parameterId := "freeze_inchoative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.freeze_causative : Lexeme :=
+def Lexemes.freeze_causative : CLDF.Wordlist.Lexeme :=
   { id := "freeze_causative", languageId := "hebr1245", parameterId := "freeze_causative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.melt_inchoative : Lexeme :=
+def Lexemes.melt_inchoative : CLDF.Wordlist.Lexeme :=
   { id := "melt_inchoative", languageId := "hebr1245", parameterId := "melt_inchoative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.melt_causative : Lexeme :=
+def Lexemes.melt_causative : CLDF.Wordlist.Lexeme :=
   { id := "melt_causative", languageId := "hebr1245", parameterId := "melt_causative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.heat_inchoative : Lexeme :=
+def Lexemes.heat_inchoative : CLDF.Wordlist.Lexeme :=
   { id := "heat_inchoative", languageId := "hebr1245", parameterId := "heat_inchoative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.heat_causative : Lexeme :=
+def Lexemes.heat_causative : CLDF.Wordlist.Lexeme :=
   { id := "heat_causative", languageId := "hebr1245", parameterId := "heat_causative",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.become_clear : Lexeme :=
+def Lexemes.become_clear : CLDF.Wordlist.Lexeme :=
   { id := "become_clear", languageId := "hebr1245", parameterId := "become_clear",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.make_clear : Lexeme :=
+def Lexemes.make_clear : CLDF.Wordlist.Lexeme :=
   { id := "make_clear", languageId := "hebr1245", parameterId := "make_clear",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.be_red : Lexeme :=
+def Lexemes.be_red : CLDF.Wordlist.Lexeme :=
   { id := "be_red", languageId := "hebr1245", parameterId := "be_red", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.redden : Lexeme :=
+def Lexemes.redden : CLDF.Wordlist.Lexeme :=
   { id := "redden", languageId := "hebr1245", parameterId := "redden", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.budget : Lexeme :=
+def Lexemes.budget : CLDF.Wordlist.Lexeme :=
   { id := "budget", languageId := "hebr1245", parameterId := "budget", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_budget : Lexeme :=
+def Lexemes.to_budget : CLDF.Wordlist.Lexeme :=
   { id := "to_budget", languageId := "hebr1245", parameterId := "to_budget", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.telephone : Lexeme :=
+def Lexemes.telephone : CLDF.Wordlist.Lexeme :=
   { id := "telephone", languageId := "hebr1245", parameterId := "telephone", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_telephone : Lexeme :=
+def Lexemes.to_telephone : CLDF.Wordlist.Lexeme :=
   { id := "to_telephone", languageId := "hebr1245", parameterId := "to_telephone",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.drunk : Lexeme :=
+def Lexemes.drunk : CLDF.Wordlist.Lexeme :=
   { id := "drunk", languageId := "hebr1245", parameterId := "drunk", pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.to_get_drunk : Lexeme :=
+def Lexemes.to_get_drunk : CLDF.Wordlist.Lexeme :=
   { id := "to_get_drunk", languageId := "hebr1245", parameterId := "to_get_drunk",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.a_snooze : Lexeme :=
+def Lexemes.a_snooze : CLDF.Wordlist.Lexeme :=
   { id := "a_snooze", languageId := "hebr1245", parameterId := "a_snooze", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_snooze : Lexeme :=
+def Lexemes.to_snooze : CLDF.Wordlist.Lexeme :=
   { id := "to_snooze", languageId := "hebr1245", parameterId := "to_snooze", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.to_computerize : Lexeme :=
+def Lexemes.to_computerize : CLDF.Wordlist.Lexeme :=
   { id := "to_computerize", languageId := "hebr1245", parameterId := "to_computerize",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.maintenance : Lexeme :=
+def Lexemes.maintenance : CLDF.Wordlist.Lexeme :=
   { id := "maintenance", languageId := "hebr1245", parameterId := "maintenance",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_maintain : Lexeme :=
+def Lexemes.to_maintain : CLDF.Wordlist.Lexeme :=
   { id := "to_maintain", languageId := "hebr1245", parameterId := "to_maintain",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.to_frame : Lexeme :=
+def Lexemes.to_frame : CLDF.Wordlist.Lexeme :=
   { id := "to_frame", languageId := "hebr1245", parameterId := "to_frame", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.was_framed : Lexeme :=
+def Lexemes.was_framed : CLDF.Wordlist.Lexeme :=
   { id := "was_framed", languageId := "hebr1245", parameterId := "was_framed",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.censorship : Lexeme :=
+def Lexemes.censorship : CLDF.Wordlist.Lexeme :=
   { id := "censorship", languageId := "hebr1245", parameterId := "censorship",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_censor : Lexeme :=
+def Lexemes.to_censor : CLDF.Wordlist.Lexeme :=
   { id := "to_censor", languageId := "hebr1245", parameterId := "to_censor", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.line : Lexeme :=
+def Lexemes.line : CLDF.Wordlist.Lexeme :=
   { id := "line", languageId := "hebr1245", parameterId := "line", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_draw_a_dotted_line : Lexeme :=
+def Lexemes.to_draw_a_dotted_line : CLDF.Wordlist.Lexeme :=
   { id := "to_draw_a_dotted_line", languageId := "hebr1245", parameterId := "to_draw_a_dotted_line",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.debt : Lexeme :=
+def Lexemes.debt : CLDF.Wordlist.Lexeme :=
   { id := "debt", languageId := "hebr1245", parameterId := "debt", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_debit_oblige : Lexeme :=
+def Lexemes.to_debit_oblige : CLDF.Wordlist.Lexeme :=
   { id := "to_debit_oblige", languageId := "hebr1245", parameterId := "to_debit_oblige",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.fax : Lexeme :=
+def Lexemes.fax : CLDF.Wordlist.Lexeme :=
   { id := "fax", languageId := "hebr1245", parameterId := "fax", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_fax : Lexeme :=
+def Lexemes.to_fax : CLDF.Wordlist.Lexeme :=
   { id := "to_fax", languageId := "hebr1245", parameterId := "to_fax", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.transfer : Lexeme :=
+def Lexemes.transfer : CLDF.Wordlist.Lexeme :=
   { id := "transfer", languageId := "hebr1245", parameterId := "transfer", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_transfer : Lexeme :=
+def Lexemes.to_transfer : CLDF.Wordlist.Lexeme :=
   { id := "to_transfer", languageId := "hebr1245", parameterId := "to_transfer",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.striptease : Lexeme :=
+def Lexemes.striptease : CLDF.Wordlist.Lexeme :=
   { id := "striptease", languageId := "hebr1245", parameterId := "striptease",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_perform_a_striptease : Lexeme :=
+def Lexemes.to_perform_a_striptease : CLDF.Wordlist.Lexeme :=
   { id := "to_perform_a_striptease", languageId := "hebr1245",
     parameterId := "to_perform_a_striptease", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.synchronic : Lexeme :=
+def Lexemes.synchronic : CLDF.Wordlist.Lexeme :=
   { id := "synchronic", languageId := "hebr1245", parameterId := "synchronic", pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.synchronize : Lexeme :=
+def Lexemes.synchronize : CLDF.Wordlist.Lexeme :=
   { id := "synchronize", languageId := "hebr1245", parameterId := "synchronize",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.a_click : Lexeme :=
+def Lexemes.a_click : CLDF.Wordlist.Lexeme :=
   { id := "a_click", languageId := "hebr1245", parameterId := "a_click", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_click : Lexeme :=
+def Lexemes.to_click : CLDF.Wordlist.Lexeme :=
   { id := "to_click", languageId := "hebr1245", parameterId := "to_click", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.a_slap : Lexeme :=
+def Lexemes.a_slap : CLDF.Wordlist.Lexeme :=
   { id := "a_slap", languageId := "hebr1245", parameterId := "a_slap", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_slap : Lexeme :=
+def Lexemes.to_slap : CLDF.Wordlist.Lexeme :=
   { id := "to_slap", languageId := "hebr1245", parameterId := "to_slap", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.a_splash : Lexeme :=
+def Lexemes.a_splash : CLDF.Wordlist.Lexeme :=
   { id := "a_splash", languageId := "hebr1245", parameterId := "a_splash", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_splash : Lexeme :=
+def Lexemes.to_splash : CLDF.Wordlist.Lexeme :=
   { id := "to_splash", languageId := "hebr1245", parameterId := "to_splash", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.law : Lexeme :=
+def Lexemes.law : CLDF.Wordlist.Lexeme :=
   { id := "law", languageId := "hebr1245", parameterId := "law", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.legislate : Lexeme :=
+def Lexemes.legislate : CLDF.Wordlist.Lexeme :=
   { id := "legislate", languageId := "hebr1245", parameterId := "legislate", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.code : Lexeme :=
+def Lexemes.code : CLDF.Wordlist.Lexeme :=
   { id := "code", languageId := "hebr1245", parameterId := "code", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.codify : Lexeme :=
+def Lexemes.codify : CLDF.Wordlist.Lexeme :=
   { id := "codify", languageId := "hebr1245", parameterId := "codify", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.blood : Lexeme :=
+def Lexemes.blood : CLDF.Wordlist.Lexeme :=
   { id := "blood", languageId := "hebr1245", parameterId := "blood", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.bleed : Lexeme :=
+def Lexemes.bleed : CLDF.Wordlist.Lexeme :=
   { id := "bleed", languageId := "hebr1245", parameterId := "bleed", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.chat : Lexeme :=
+def Lexemes.chat : CLDF.Wordlist.Lexeme :=
   { id := "chat", languageId := "hebr1245", parameterId := "chat", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.to_chat : Lexeme :=
+def Lexemes.to_chat : CLDF.Wordlist.Lexeme :=
   { id := "to_chat", languageId := "hebr1245", parameterId := "to_chat", pos := ↑UD.UPOS.VERB }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | learn
+  | learn_passive
+  | tell
+  | tell_passive
+  | record
+  | record_passive
+  | pray
+  | shatter
+  | shatter_passive
+  | divide
+  | divide_passive
+  | hide
+  | hide_passive
+  | deposit
+  | deposit_passive
+  | guard
+  | translate
+  | receive
+  | become_soft
+  | oil_grease
+  | cream
+  | fat
+  | fat_adj
+  | grow_fat_fatten
+  | grease
+  | to_think
+  | to_calculate
+  | to_consider
+  | to_be_considerate
+  | computer
+  | a_thought
+  | importance
+  | arithmetic_bill
+  | calculus
+  | to_absorb_receive
+  | a_shelter
+  | a_receiver
+  | a_record
+  | a_cassette
+  | input
+  | close
+  | extradite
+  | cocoon_oneself
+  | closure
+  | parentheses
+  | frame
+  | open_causative
+  | open_inchoative
+  | freeze_inchoative
+  | freeze_causative
+  | melt_inchoative
+  | melt_causative
+  | heat_inchoative
+  | heat_causative
+  | become_clear
+  | make_clear
+  | be_red
+  | redden
+  | budget
+  | to_budget
+  | telephone
+  | to_telephone
+  | drunk
+  | to_get_drunk
+  | a_snooze
+  | to_snooze
+  | to_computerize
+  | maintenance
+  | to_maintain
+  | to_frame
+  | was_framed
+  | censorship
+  | to_censor
+  | line
+  | to_draw_a_dotted_line
+  | debt
+  | to_debit_oblige
+  | fax
+  | to_fax
+  | transfer
+  | to_transfer
+  | striptease
+  | to_perform_a_striptease
+  | synchronic
+  | synchronize
+  | a_click
+  | to_click
+  | a_slap
+  | to_slap
+  | a_splash
+  | to_splash
+  | law
+  | legislate
+  | code
+  | codify
+  | blood
+  | bleed
+  | chat
+  | to_chat
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .learn => Lexemes.learn
+  | .learn_passive => Lexemes.learn_passive
+  | .tell => Lexemes.tell
+  | .tell_passive => Lexemes.tell_passive
+  | .record => Lexemes.record
+  | .record_passive => Lexemes.record_passive
+  | .pray => Lexemes.pray
+  | .shatter => Lexemes.shatter
+  | .shatter_passive => Lexemes.shatter_passive
+  | .divide => Lexemes.divide
+  | .divide_passive => Lexemes.divide_passive
+  | .hide => Lexemes.hide
+  | .hide_passive => Lexemes.hide_passive
+  | .deposit => Lexemes.deposit
+  | .deposit_passive => Lexemes.deposit_passive
+  | .guard => Lexemes.guard
+  | .translate => Lexemes.translate
+  | .receive => Lexemes.receive
+  | .become_soft => Lexemes.become_soft
+  | .oil_grease => Lexemes.oil_grease
+  | .cream => Lexemes.cream
+  | .fat => Lexemes.fat
+  | .fat_adj => Lexemes.fat_adj
+  | .grow_fat_fatten => Lexemes.grow_fat_fatten
+  | .grease => Lexemes.grease
+  | .to_think => Lexemes.to_think
+  | .to_calculate => Lexemes.to_calculate
+  | .to_consider => Lexemes.to_consider
+  | .to_be_considerate => Lexemes.to_be_considerate
+  | .computer => Lexemes.computer
+  | .a_thought => Lexemes.a_thought
+  | .importance => Lexemes.importance
+  | .arithmetic_bill => Lexemes.arithmetic_bill
+  | .calculus => Lexemes.calculus
+  | .to_absorb_receive => Lexemes.to_absorb_receive
+  | .a_shelter => Lexemes.a_shelter
+  | .a_receiver => Lexemes.a_receiver
+  | .a_record => Lexemes.a_record
+  | .a_cassette => Lexemes.a_cassette
+  | .input => Lexemes.input
+  | .close => Lexemes.close
+  | .extradite => Lexemes.extradite
+  | .cocoon_oneself => Lexemes.cocoon_oneself
+  | .closure => Lexemes.closure
+  | .parentheses => Lexemes.parentheses
+  | .frame => Lexemes.frame
+  | .open_causative => Lexemes.open_causative
+  | .open_inchoative => Lexemes.open_inchoative
+  | .freeze_inchoative => Lexemes.freeze_inchoative
+  | .freeze_causative => Lexemes.freeze_causative
+  | .melt_inchoative => Lexemes.melt_inchoative
+  | .melt_causative => Lexemes.melt_causative
+  | .heat_inchoative => Lexemes.heat_inchoative
+  | .heat_causative => Lexemes.heat_causative
+  | .become_clear => Lexemes.become_clear
+  | .make_clear => Lexemes.make_clear
+  | .be_red => Lexemes.be_red
+  | .redden => Lexemes.redden
+  | .budget => Lexemes.budget
+  | .to_budget => Lexemes.to_budget
+  | .telephone => Lexemes.telephone
+  | .to_telephone => Lexemes.to_telephone
+  | .drunk => Lexemes.drunk
+  | .to_get_drunk => Lexemes.to_get_drunk
+  | .a_snooze => Lexemes.a_snooze
+  | .to_snooze => Lexemes.to_snooze
+  | .to_computerize => Lexemes.to_computerize
+  | .maintenance => Lexemes.maintenance
+  | .to_maintain => Lexemes.to_maintain
+  | .to_frame => Lexemes.to_frame
+  | .was_framed => Lexemes.was_framed
+  | .censorship => Lexemes.censorship
+  | .to_censor => Lexemes.to_censor
+  | .line => Lexemes.line
+  | .to_draw_a_dotted_line => Lexemes.to_draw_a_dotted_line
+  | .debt => Lexemes.debt
+  | .to_debit_oblige => Lexemes.to_debit_oblige
+  | .fax => Lexemes.fax
+  | .to_fax => Lexemes.to_fax
+  | .transfer => Lexemes.transfer
+  | .to_transfer => Lexemes.to_transfer
+  | .striptease => Lexemes.striptease
+  | .to_perform_a_striptease => Lexemes.to_perform_a_striptease
+  | .synchronic => Lexemes.synchronic
+  | .synchronize => Lexemes.synchronize
+  | .a_click => Lexemes.a_click
+  | .to_click => Lexemes.to_click
+  | .a_slap => Lexemes.a_slap
+  | .to_slap => Lexemes.to_slap
+  | .a_splash => Lexemes.a_splash
+  | .to_splash => Lexemes.to_splash
+  | .law => Lexemes.law
+  | .legislate => Lexemes.legislate
+  | .code => Lexemes.code
+  | .codify => Lexemes.codify
+  | .blood => Lexemes.blood
+  | .bleed => Lexemes.bleed
+  | .chat => Lexemes.chat
+  | .to_chat => Lexemes.to_chat
 
 def lamad : Form Cell :=
   { id := "arad2005_lamad"
     lexeme := Lexemes.learn
-    cell := {}
+    cell := ()
     form := "lamad"
     segments := ["l", "a", "m", "a", "d"]
     source := [
@@ -371,7 +577,7 @@ def lamad : Form Cell :=
 def nilmad : Form Cell :=
   { id := "arad2005_nilmad"
     lexeme := Lexemes.learn_passive
-    cell := {}
+    cell := ()
     form := "nilmad"
     segments := ["n", "i", "l", "m", "a", "d"]
     source := [
@@ -381,7 +587,7 @@ def nilmad : Form Cell :=
 def siper : Form Cell :=
   { id := "arad2005_siper"
     lexeme := Lexemes.tell
-    cell := {}
+    cell := ()
     form := "siper"
     segments := ["s", "i", "p", "e", "r"]
     source := [
@@ -391,7 +597,7 @@ def siper : Form Cell :=
 def supar : Form Cell :=
   { id := "arad2005_supar"
     lexeme := Lexemes.tell_passive
-    cell := {}
+    cell := ()
     form := "supar"
     segments := ["s", "u", "p", "a", "r"]
     source := [
@@ -401,7 +607,7 @@ def supar : Form Cell :=
 def hiqlit : Form Cell :=
   { id := "arad2005_hiqlit"
     lexeme := Lexemes.record
-    cell := {}
+    cell := ()
     form := "hiqlit"
     segments := ["h", "i", "q", "l", "i", "t"]
     source := [
@@ -412,7 +618,7 @@ def hiqlit : Form Cell :=
 def huqlat : Form Cell :=
   { id := "arad2005_huqlat"
     lexeme := Lexemes.record_passive
-    cell := {}
+    cell := ()
     form := "huqlat"
     segments := ["h", "u", "q", "l", "a", "t"]
     source := [
@@ -422,7 +628,7 @@ def huqlat : Form Cell :=
 def hitpalel : Form Cell :=
   { id := "arad2005_hitpalel"
     lexeme := Lexemes.pray
-    cell := {}
+    cell := ()
     form := "hitpalel"
     segments := ["h", "i", "t", "p", "a", "l", "e", "l"]
     source := [
@@ -432,7 +638,7 @@ def hitpalel : Form Cell :=
 def nipec : Form Cell :=
   { id := "arad2005_nipec"
     lexeme := Lexemes.shatter
-    cell := {}
+    cell := ()
     form := "nipec"
     segments := ["n", "i", "p", "e", "c"]
     source := [
@@ -442,7 +648,7 @@ def nipec : Form Cell :=
 def nupac : Form Cell :=
   { id := "arad2005_nupac"
     lexeme := Lexemes.shatter_passive
-    cell := {}
+    cell := ()
     form := "nupac"
     segments := ["n", "u", "p", "a", "c"]
     source := [
@@ -452,7 +658,7 @@ def nupac : Form Cell :=
 def xileq : Form Cell :=
   { id := "arad2005_xileq"
     lexeme := Lexemes.divide
-    cell := {}
+    cell := ()
     form := "xileq"
     segments := ["x", "i", "l", "e", "q"]
     source := [
@@ -462,7 +668,7 @@ def xileq : Form Cell :=
 def xulaq : Form Cell :=
   { id := "arad2005_xulaq"
     lexeme := Lexemes.divide_passive
-    cell := {}
+    cell := ()
     form := "xulaq"
     segments := ["x", "u", "l", "a", "q"]
     source := [
@@ -472,7 +678,7 @@ def xulaq : Form Cell :=
 def histir : Form Cell :=
   { id := "arad2005_histir"
     lexeme := Lexemes.hide
-    cell := {}
+    cell := ()
     form := "histir"
     segments := ["h", "i", "s", "t", "i", "r"]
     source := [
@@ -482,7 +688,7 @@ def histir : Form Cell :=
 def hustar : Form Cell :=
   { id := "arad2005_hustar"
     lexeme := Lexemes.hide_passive
-    cell := {}
+    cell := ()
     form := "hustar"
     segments := ["h", "u", "s", "t", "a", "r"]
     source := [
@@ -492,7 +698,7 @@ def hustar : Form Cell :=
 def hifqid : Form Cell :=
   { id := "arad2005_hifqid"
     lexeme := Lexemes.deposit
-    cell := {}
+    cell := ()
     form := "hifqid"
     segments := ["h", "i", "f", "q", "i", "d"]
     source := [
@@ -502,7 +708,7 @@ def hifqid : Form Cell :=
 def hufqad : Form Cell :=
   { id := "arad2005_hufqad"
     lexeme := Lexemes.deposit_passive
-    cell := {}
+    cell := ()
     form := "hufqad"
     segments := ["h", "u", "f", "q", "a", "d"]
     source := [
@@ -512,7 +718,7 @@ def hufqad : Form Cell :=
 def shamar : Form Cell :=
   { id := "arad2005_shamar"
     lexeme := Lexemes.guard
-    cell := {}
+    cell := ()
     form := "šamar"
     segments := ["š", "a", "m", "a", "r"]
     source := [
@@ -522,7 +728,7 @@ def shamar : Form Cell :=
 def tirgem : Form Cell :=
   { id := "arad2005_tirgem"
     lexeme := Lexemes.translate
-    cell := {}
+    cell := ()
     form := "tirgem"
     segments := ["t", "i", "r", "g", "e", "m"]
     source := [
@@ -532,7 +738,7 @@ def tirgem : Form Cell :=
 def qibel : Form Cell :=
   { id := "arad2005_qibel"
     lexeme := Lexemes.receive
-    cell := {}
+    cell := ()
     form := "qibel"
     segments := ["q", "i", "b", "e", "l"]
     source := [
@@ -542,7 +748,7 @@ def qibel : Form Cell :=
 def hitrakex : Form Cell :=
   { id := "arad2005_hitrakex"
     lexeme := Lexemes.become_soft
-    cell := {}
+    cell := ()
     form := "hitrakex"
     segments := ["h", "i", "t", "r", "a", "k", "e", "x"]
     source := [
@@ -552,7 +758,7 @@ def hitrakex : Form Cell :=
 def shemen : Form Cell :=
   { id := "arad2005_shemen"
     lexeme := Lexemes.oil_grease
-    cell := {}
+    cell := ()
     form := "šemen"
     segments := ["š", "e", "m", "e", "n"]
     source := [
@@ -562,7 +768,7 @@ def shemen : Form Cell :=
 def shamenet : Form Cell :=
   { id := "arad2005_shamenet"
     lexeme := Lexemes.cream
-    cell := {}
+    cell := ()
     form := "šamenet"
     segments := ["š", "a", "m", "e", "n", "e", "t"]
     source := [
@@ -572,7 +778,7 @@ def shamenet : Form Cell :=
 def shuman : Form Cell :=
   { id := "arad2005_shuman"
     lexeme := Lexemes.fat
-    cell := {}
+    cell := ()
     form := "šuman"
     segments := ["š", "u", "m", "a", "n"]
     source := [
@@ -582,7 +788,7 @@ def shuman : Form Cell :=
 def shamen : Form Cell :=
   { id := "arad2005_shamen"
     lexeme := Lexemes.fat_adj
-    cell := {}
+    cell := ()
     form := "šamen"
     segments := ["š", "a", "m", "e", "n"]
     source := [
@@ -592,7 +798,7 @@ def shamen : Form Cell :=
 def hishmin : Form Cell :=
   { id := "arad2005_hishmin"
     lexeme := Lexemes.grow_fat_fatten
-    cell := {}
+    cell := ()
     form := "hišmin"
     segments := ["h", "i", "š", "m", "i", "n"]
     source := [
@@ -602,7 +808,7 @@ def hishmin : Form Cell :=
 def shimen : Form Cell :=
   { id := "arad2005_shimen"
     lexeme := Lexemes.grease
-    cell := {}
+    cell := ()
     form := "šimen"
     segments := ["š", "i", "m", "e", "n"]
     source := [
@@ -612,7 +818,7 @@ def shimen : Form Cell :=
 def xashav : Form Cell :=
   { id := "arad2005_xashav"
     lexeme := Lexemes.to_think
-    cell := {}
+    cell := ()
     form := "xašav"
     segments := ["x", "a", "š", "a", "v"]
     source := [
@@ -622,7 +828,7 @@ def xashav : Form Cell :=
 def xishev : Form Cell :=
   { id := "arad2005_xishev"
     lexeme := Lexemes.to_calculate
-    cell := {}
+    cell := ()
     form := "xišev"
     segments := ["x", "i", "š", "e", "v"]
     source := [
@@ -632,7 +838,7 @@ def xishev : Form Cell :=
 def hexshiv : Form Cell :=
   { id := "arad2005_hexshiv"
     lexeme := Lexemes.to_consider
-    cell := {}
+    cell := ()
     form := "hexšiv"
     segments := ["h", "e", "x", "š", "i", "v"]
     source := [
@@ -642,7 +848,7 @@ def hexshiv : Form Cell :=
 def hitxashev : Form Cell :=
   { id := "arad2005_hitxashev"
     lexeme := Lexemes.to_be_considerate
-    cell := {}
+    cell := ()
     form := "hitxašev"
     segments := ["h", "i", "t", "x", "a", "š", "e", "v"]
     source := [
@@ -652,7 +858,7 @@ def hitxashev : Form Cell :=
 def maxshev : Form Cell :=
   { id := "arad2005_maxshev"
     lexeme := Lexemes.computer
-    cell := {}
+    cell := ()
     form := "maxšev"
     segments := ["m", "a", "x", "š", "e", "v"]
     source := [
@@ -663,7 +869,7 @@ def maxshev : Form Cell :=
 def maxshava : Form Cell :=
   { id := "arad2005_maxshava"
     lexeme := Lexemes.a_thought
-    cell := {}
+    cell := ()
     form := "maxšava"
     segments := ["m", "a", "x", "š", "a", "v", "a"]
     source := [
@@ -673,7 +879,7 @@ def maxshava : Form Cell :=
 def xashivut : Form Cell :=
   { id := "arad2005_xashivut"
     lexeme := Lexemes.importance
-    cell := {}
+    cell := ()
     form := "xašivut"
     segments := ["x", "a", "š", "i", "v", "u", "t"]
     source := [
@@ -683,7 +889,7 @@ def xashivut : Form Cell :=
 def xeshbon : Form Cell :=
   { id := "arad2005_xeshbon"
     lexeme := Lexemes.arithmetic_bill
-    cell := {}
+    cell := ()
     form := "xešbon"
     segments := ["x", "e", "š", "b", "o", "n"]
     source := [
@@ -693,7 +899,7 @@ def xeshbon : Form Cell :=
 def taxshiv : Form Cell :=
   { id := "arad2005_taxshiv"
     lexeme := Lexemes.calculus
-    cell := {}
+    cell := ()
     form := "taxšiv"
     segments := ["t", "a", "x", "š", "i", "v"]
     source := [
@@ -703,7 +909,7 @@ def taxshiv : Form Cell :=
 def qalat : Form Cell :=
   { id := "arad2005_qalat"
     lexeme := Lexemes.to_absorb_receive
-    cell := {}
+    cell := ()
     form := "qalat"
     segments := ["q", "a", "l", "a", "t"]
     source := [
@@ -713,7 +919,7 @@ def qalat : Form Cell :=
 def miqlat : Form Cell :=
   { id := "arad2005_miqlat"
     lexeme := Lexemes.a_shelter
-    cell := {}
+    cell := ()
     form := "miqlat"
     segments := ["m", "i", "q", "l", "a", "t"]
     source := [
@@ -723,7 +929,7 @@ def miqlat : Form Cell :=
 def maqlet : Form Cell :=
   { id := "arad2005_maqlet"
     lexeme := Lexemes.a_receiver
-    cell := {}
+    cell := ()
     form := "maqlet"
     segments := ["m", "a", "q", "l", "e", "t"]
     source := [
@@ -733,7 +939,7 @@ def maqlet : Form Cell :=
 def taqlit : Form Cell :=
   { id := "arad2005_taqlit"
     lexeme := Lexemes.a_record
-    cell := {}
+    cell := ()
     form := "taqlit"
     segments := ["t", "a", "q", "l", "i", "t"]
     source := [
@@ -743,7 +949,7 @@ def taqlit : Form Cell :=
 def qaletet : Form Cell :=
   { id := "arad2005_qaletet"
     lexeme := Lexemes.a_cassette
-    cell := {}
+    cell := ()
     form := "qaletet"
     segments := ["q", "a", "l", "e", "t", "e", "t"]
     source := [
@@ -753,7 +959,7 @@ def qaletet : Form Cell :=
 def qelet : Form Cell :=
   { id := "arad2005_qelet"
     lexeme := Lexemes.input
-    cell := {}
+    cell := ()
     form := "qelet"
     segments := ["q", "e", "l", "e", "t"]
     source := [
@@ -763,7 +969,7 @@ def qelet : Form Cell :=
 def sagar : Form Cell :=
   { id := "arad2005_sagar"
     lexeme := Lexemes.close
-    cell := {}
+    cell := ()
     form := "sagar"
     segments := ["s", "a", "g", "a", "r"]
     source := [
@@ -773,7 +979,7 @@ def sagar : Form Cell :=
 def hisgir : Form Cell :=
   { id := "arad2005_hisgir"
     lexeme := Lexemes.extradite
-    cell := {}
+    cell := ()
     form := "hisgir"
     segments := ["h", "i", "s", "g", "i", "r"]
     source := [
@@ -783,7 +989,7 @@ def hisgir : Form Cell :=
 def histager : Form Cell :=
   { id := "arad2005_histager"
     lexeme := Lexemes.cocoon_oneself
-    cell := {}
+    cell := ()
     form := "histager"
     segments := ["h", "i", "s", "t", "a", "g", "e", "r"]
     source := [
@@ -793,7 +999,7 @@ def histager : Form Cell :=
 def seger : Form Cell :=
   { id := "arad2005_seger"
     lexeme := Lexemes.closure
-    cell := {}
+    cell := ()
     form := "seger"
     segments := ["s", "e", "g", "e", "r"]
     source := [
@@ -803,7 +1009,7 @@ def seger : Form Cell :=
 def sograyim : Form Cell :=
   { id := "arad2005_sograyim"
     lexeme := Lexemes.parentheses
-    cell := {}
+    cell := ()
     form := "sograyim"
     segments := ["s", "o", "g", "r", "a", "y", "i", "m"]
     source := [
@@ -813,7 +1019,7 @@ def sograyim : Form Cell :=
 def misgeret : Form Cell :=
   { id := "arad2005_misgeret"
     lexeme := Lexemes.frame
-    cell := {}
+    cell := ()
     form := "misgeret"
     segments := ["m", "i", "s", "g", "e", "r", "+", "e", "t"]
     source := [
@@ -825,7 +1031,7 @@ def misgeret : Form Cell :=
 def patax : Form Cell :=
   { id := "arad2005_patax"
     lexeme := Lexemes.open_causative
-    cell := {}
+    cell := ()
     form := "patax"
     segments := ["p", "a", "t", "a", "x"]
     source := [
@@ -835,7 +1041,7 @@ def patax : Form Cell :=
 def niftax : Form Cell :=
   { id := "arad2005_niftax"
     lexeme := Lexemes.open_inchoative
-    cell := {}
+    cell := ()
     form := "niftax"
     segments := ["n", "i", "f", "t", "a", "x"]
     source := [
@@ -845,7 +1051,7 @@ def niftax : Form Cell :=
 def qafa : Form Cell :=
   { id := "arad2005_qafa"
     lexeme := Lexemes.freeze_inchoative
-    cell := {}
+    cell := ()
     form := "qafaʔ"
     segments := ["q", "a", "f", "a", "ʔ"]
     source := [
@@ -855,7 +1061,7 @@ def qafa : Form Cell :=
 def hiqpi : Form Cell :=
   { id := "arad2005_hiqpi"
     lexeme := Lexemes.freeze_causative
-    cell := {}
+    cell := ()
     form := "hiqpiʔ"
     segments := ["h", "i", "q", "p", "i", "ʔ"]
     source := [
@@ -865,7 +1071,7 @@ def hiqpi : Form Cell :=
 def namas : Form Cell :=
   { id := "arad2005_namas"
     lexeme := Lexemes.melt_inchoative
-    cell := {}
+    cell := ()
     form := "namas"
     segments := ["n", "a", "m", "a", "s"]
     source := [
@@ -875,7 +1081,7 @@ def namas : Form Cell :=
 def hemes : Form Cell :=
   { id := "arad2005_hemes"
     lexeme := Lexemes.melt_causative
-    cell := {}
+    cell := ()
     form := "hemes"
     segments := ["h", "e", "m", "e", "s"]
     source := [
@@ -885,7 +1091,7 @@ def hemes : Form Cell :=
 def hitxamem : Form Cell :=
   { id := "arad2005_hitxamem"
     lexeme := Lexemes.heat_inchoative
-    cell := {}
+    cell := ()
     form := "hitxamem"
     segments := ["h", "i", "t", "x", "a", "m", "e", "m"]
     source := [
@@ -895,7 +1101,7 @@ def hitxamem : Form Cell :=
 def ximem : Form Cell :=
   { id := "arad2005_ximem"
     lexeme := Lexemes.heat_causative
-    cell := {}
+    cell := ()
     form := "ximem"
     segments := ["x", "i", "m", "e", "m"]
     source := [
@@ -905,7 +1111,7 @@ def ximem : Form Cell :=
 def hitbaher : Form Cell :=
   { id := "arad2005_hitbaher"
     lexeme := Lexemes.become_clear
-    cell := {}
+    cell := ()
     form := "hitbaher"
     segments := ["h", "i", "t", "b", "a", "h", "e", "r"]
     source := [
@@ -915,7 +1121,7 @@ def hitbaher : Form Cell :=
 def hivhir : Form Cell :=
   { id := "arad2005_hivhir"
     lexeme := Lexemes.make_clear
-    cell := {}
+    cell := ()
     form := "hivhir"
     segments := ["h", "i", "v", "h", "i", "r"]
     source := [
@@ -925,7 +1131,7 @@ def hivhir : Form Cell :=
 def heedim_inchoative : Form Cell :=
   { id := "arad2005_heedim_inchoative"
     lexeme := Lexemes.be_red
-    cell := {}
+    cell := ()
     form := "heʔedim"
     segments := ["h", "e", "ʔ", "e", "d", "i", "m"]
     source := [
@@ -935,7 +1141,7 @@ def heedim_inchoative : Form Cell :=
 def heedim_causative : Form Cell :=
   { id := "arad2005_heedim_causative"
     lexeme := Lexemes.redden
-    cell := {}
+    cell := ()
     form := "heʔedim"
     segments := ["h", "e", "ʔ", "e", "d", "i", "m"]
     source := [
@@ -945,7 +1151,7 @@ def heedim_causative : Form Cell :=
 def taqciv : Form Cell :=
   { id := "arad2005_taqciv"
     lexeme := Lexemes.budget
-    cell := {}
+    cell := ()
     form := "taqciv"
     segments := ["t", "a", "q", "c", "i", "v"]
     source := [
@@ -955,7 +1161,7 @@ def taqciv : Form Cell :=
 def tiqcev : Form Cell :=
   { id := "arad2005_tiqcev"
     lexeme := Lexemes.to_budget
-    cell := {}
+    cell := ()
     form := "tiqcev"
     segments := ["t", "i", "q", "c", "e", "v"]
     source := [
@@ -965,7 +1171,7 @@ def tiqcev : Form Cell :=
 def telefon : Form Cell :=
   { id := "arad2005_telefon"
     lexeme := Lexemes.telephone
-    cell := {}
+    cell := ()
     form := "telefon"
     segments := ["t", "e", "l", "e", "f", "o", "n"]
     source := [
@@ -975,7 +1181,7 @@ def telefon : Form Cell :=
 def tilfen : Form Cell :=
   { id := "arad2005_tilfen"
     lexeme := Lexemes.to_telephone
-    cell := {}
+    cell := ()
     form := "tilfen"
     segments := ["t", "i", "l", "f", "e", "n"]
     source := [
@@ -985,7 +1191,7 @@ def tilfen : Form Cell :=
 def mastul : Form Cell :=
   { id := "arad2005_mastul"
     lexeme := Lexemes.drunk
-    cell := {}
+    cell := ()
     form := "mastul"
     segments := ["m", "a", "s", "t", "u", "l"]
     source := [
@@ -995,7 +1201,7 @@ def mastul : Form Cell :=
 def hitmastel : Form Cell :=
   { id := "arad2005_hitmastel"
     lexeme := Lexemes.to_get_drunk
-    cell := {}
+    cell := ()
     form := "hitmastel"
     segments := ["h", "i", "t", "m", "a", "s", "t", "e", "l"]
     source := [
@@ -1005,7 +1211,7 @@ def hitmastel : Form Cell :=
 def xrop : Form Cell :=
   { id := "arad2005_xrop"
     lexeme := Lexemes.a_snooze
-    cell := {}
+    cell := ()
     form := "xrop"
     segments := ["x", "r", "o", "p"]
     source := [
@@ -1015,7 +1221,7 @@ def xrop : Form Cell :=
 def xarap : Form Cell :=
   { id := "arad2005_xarap"
     lexeme := Lexemes.to_snooze
-    cell := {}
+    cell := ()
     form := "xarap"
     segments := ["x", "a", "r", "a", "p"]
     source := [
@@ -1025,7 +1231,7 @@ def xarap : Form Cell :=
 def mixshev : Form Cell :=
   { id := "arad2005_mixshev"
     lexeme := Lexemes.to_computerize
-    cell := {}
+    cell := ()
     form := "mixšev"
     segments := ["m", "i", "x", "š", "e", "v"]
     source := [
@@ -1036,7 +1242,7 @@ def mixshev : Form Cell :=
 def taxzuqa : Form Cell :=
   { id := "arad2005_taxzuqa"
     lexeme := Lexemes.maintenance
-    cell := {}
+    cell := ()
     form := "taxzuqa"
     segments := ["t", "a", "x", "z", "u", "q", "+", "a"]
     source := [
@@ -1046,7 +1252,7 @@ def taxzuqa : Form Cell :=
 def tixzeq : Form Cell :=
   { id := "arad2005_tixzeq"
     lexeme := Lexemes.to_maintain
-    cell := {}
+    cell := ()
     form := "tixzeq"
     segments := ["t", "i", "x", "z", "e", "q"]
     source := [
@@ -1056,7 +1262,7 @@ def tixzeq : Form Cell :=
 def misger : Form Cell :=
   { id := "arad2005_misger"
     lexeme := Lexemes.to_frame
-    cell := {}
+    cell := ()
     form := "misger"
     segments := ["m", "i", "s", "g", "e", "r"]
     source := [
@@ -1067,7 +1273,7 @@ def misger : Form Cell :=
 def musgar : Form Cell :=
   { id := "arad2005_musgar"
     lexeme := Lexemes.was_framed
-    cell := {}
+    cell := ()
     form := "musgar"
     segments := ["m", "u", "s", "g", "a", "r"]
     source := [
@@ -1077,7 +1283,7 @@ def musgar : Form Cell :=
 def cenzura : Form Cell :=
   { id := "arad2005_cenzura"
     lexeme := Lexemes.censorship
-    cell := {}
+    cell := ()
     form := "cenzura"
     segments := ["c", "e", "n", "z", "u", "r", "a"]
     source := [
@@ -1087,7 +1293,7 @@ def cenzura : Form Cell :=
 def cinzer : Form Cell :=
   { id := "arad2005_cinzer"
     lexeme := Lexemes.to_censor
-    cell := {}
+    cell := ()
     form := "cinzer"
     segments := ["c", "i", "n", "z", "e", "r"]
     source := [
@@ -1097,7 +1303,7 @@ def cinzer : Form Cell :=
 def qav : Form Cell :=
   { id := "arad2005_qav"
     lexeme := Lexemes.line
-    cell := {}
+    cell := ()
     form := "qav"
     segments := ["q", "a", "v"]
     source := [
@@ -1107,7 +1313,7 @@ def qav : Form Cell :=
 def qivqev : Form Cell :=
   { id := "arad2005_qivqev"
     lexeme := Lexemes.to_draw_a_dotted_line
-    cell := {}
+    cell := ()
     form := "qivqev"
     segments := ["q", "i", "v", "q", "e", "v"]
     source := [
@@ -1117,7 +1323,7 @@ def qivqev : Form Cell :=
 def xov : Form Cell :=
   { id := "arad2005_xov"
     lexeme := Lexemes.debt
-    cell := {}
+    cell := ()
     form := "xov"
     segments := ["x", "o", "v"]
     source := [
@@ -1127,7 +1333,7 @@ def xov : Form Cell :=
 def xiyev : Form Cell :=
   { id := "arad2005_xiyev"
     lexeme := Lexemes.to_debit_oblige
-    cell := {}
+    cell := ()
     form := "xiyev"
     segments := ["x", "i", "y", "e", "v"]
     source := [
@@ -1137,7 +1343,7 @@ def xiyev : Form Cell :=
 def faks : Form Cell :=
   { id := "arad2005_faks"
     lexeme := Lexemes.fax
-    cell := {}
+    cell := ()
     form := "faks"
     segments := ["f", "a", "k", "s"]
     source := [
@@ -1148,7 +1354,7 @@ def faks : Form Cell :=
 def fikses : Form Cell :=
   { id := "arad2005_fikses"
     lexeme := Lexemes.to_fax
-    cell := {}
+    cell := ()
     form := "fikses"
     segments := ["f", "i", "k", "s", "e", "s"]
     source := [
@@ -1159,7 +1365,7 @@ def fikses : Form Cell :=
 def transfer : Form Cell :=
   { id := "arad2005_transfer"
     lexeme := Lexemes.transfer
-    cell := {}
+    cell := ()
     form := "transfer"
     segments := ["t", "r", "a", "n", "s", "f", "e", "r"]
     source := [
@@ -1170,7 +1376,7 @@ def transfer : Form Cell :=
 def trinsfer : Form Cell :=
   { id := "arad2005_trinsfer"
     lexeme := Lexemes.to_transfer
-    cell := {}
+    cell := ()
     form := "trinsfer"
     segments := ["t", "r", "i", "n", "s", "f", "e", "r"]
     source := [
@@ -1181,7 +1387,7 @@ def trinsfer : Form Cell :=
 def streptiz : Form Cell :=
   { id := "arad2005_streptiz"
     lexeme := Lexemes.striptease
-    cell := {}
+    cell := ()
     form := "streptiz"
     segments := ["s", "t", "r", "e", "p", "t", "i", "z"]
     source := [
@@ -1191,7 +1397,7 @@ def streptiz : Form Cell :=
 def striptez : Form Cell :=
   { id := "arad2005_striptez"
     lexeme := Lexemes.to_perform_a_striptease
-    cell := {}
+    cell := ()
     form := "striptez"
     segments := ["s", "t", "r", "i", "p", "t", "e", "z"]
     source := [
@@ -1202,7 +1408,7 @@ def striptez : Form Cell :=
 def sinxroni : Form Cell :=
   { id := "arad2005_sinxroni"
     lexeme := Lexemes.synchronic
-    cell := {}
+    cell := ()
     form := "sinxroni"
     segments := ["s", "i", "n", "x", "r", "o", "n", "i"]
     source := [
@@ -1212,7 +1418,7 @@ def sinxroni : Form Cell :=
 def sinxren : Form Cell :=
   { id := "arad2005_sinxren"
     lexeme := Lexemes.synchronize
-    cell := {}
+    cell := ()
     form := "sinxren"
     segments := ["s", "i", "n", "x", "r", "e", "n"]
     source := [
@@ -1222,7 +1428,7 @@ def sinxren : Form Cell :=
 def qliq : Form Cell :=
   { id := "arad2005_qliq"
     lexeme := Lexemes.a_click
-    cell := {}
+    cell := ()
     form := "qliq"
     segments := ["q", "l", "i", "q"]
     source := [
@@ -1233,7 +1439,7 @@ def qliq : Form Cell :=
 def hiqliq : Form Cell :=
   { id := "arad2005_hiqliq"
     lexeme := Lexemes.to_click
-    cell := {}
+    cell := ()
     form := "hiqliq"
     segments := ["h", "i", "q", "l", "i", "q"]
     source := [
@@ -1244,7 +1450,7 @@ def hiqliq : Form Cell :=
 def fliq : Form Cell :=
   { id := "arad2005_fliq"
     lexeme := Lexemes.a_slap
-    cell := {}
+    cell := ()
     form := "fliq"
     segments := ["f", "l", "i", "q"]
     source := [
@@ -1254,7 +1460,7 @@ def fliq : Form Cell :=
 def hifliq : Form Cell :=
   { id := "arad2005_hifliq"
     lexeme := Lexemes.to_slap
-    cell := {}
+    cell := ()
     form := "hifliq"
     segments := ["h", "i", "f", "l", "i", "q"]
     source := [
@@ -1264,7 +1470,7 @@ def hifliq : Form Cell :=
 def shpritz : Form Cell :=
   { id := "arad2005_shpritz"
     lexeme := Lexemes.a_splash
-    cell := {}
+    cell := ()
     form := "špritz"
     segments := ["š", "p", "r", "i", "t", "z"]
     source := [
@@ -1274,7 +1480,7 @@ def shpritz : Form Cell :=
 def hishpritz : Form Cell :=
   { id := "arad2005_hishpritz"
     lexeme := Lexemes.to_splash
-    cell := {}
+    cell := ()
     form := "hišpritz"
     segments := ["h", "i", "š", "p", "r", "i", "t", "z"]
     source := [
@@ -1284,7 +1490,7 @@ def hishpritz : Form Cell :=
 def xoq : Form Cell :=
   { id := "arad2005_xoq"
     lexeme := Lexemes.law
-    cell := {}
+    cell := ()
     form := "xoq"
     segments := ["x", "o", "q"]
     source := [
@@ -1294,7 +1500,7 @@ def xoq : Form Cell :=
 def xoqeq : Form Cell :=
   { id := "arad2005_xoqeq"
     lexeme := Lexemes.legislate
-    cell := {}
+    cell := ()
     form := "xoqeq"
     segments := ["x", "o", "q", "e", "q"]
     source := [
@@ -1304,7 +1510,7 @@ def xoqeq : Form Cell :=
 def qod : Form Cell :=
   { id := "arad2005_qod"
     lexeme := Lexemes.code
-    cell := {}
+    cell := ()
     form := "qod"
     segments := ["q", "o", "d"]
     source := [
@@ -1314,7 +1520,7 @@ def qod : Form Cell :=
 def qoded : Form Cell :=
   { id := "arad2005_qoded"
     lexeme := Lexemes.codify
-    cell := {}
+    cell := ()
     form := "qoded"
     segments := ["q", "o", "d", "e", "d"]
     source := [
@@ -1324,7 +1530,7 @@ def qoded : Form Cell :=
 def dam : Form Cell :=
   { id := "arad2005_dam"
     lexeme := Lexemes.blood
-    cell := {}
+    cell := ()
     form := "dam"
     segments := ["d", "a", "m"]
     source := [
@@ -1334,7 +1540,7 @@ def dam : Form Cell :=
 def dimem : Form Cell :=
   { id := "arad2005_dimem"
     lexeme := Lexemes.bleed
-    cell := {}
+    cell := ()
     form := "dimem"
     segments := ["d", "i", "m", "e", "m"]
     source := [
@@ -1344,7 +1550,7 @@ def dimem : Form Cell :=
 def chat : Form Cell :=
   { id := "arad2005_chat"
     lexeme := Lexemes.chat
-    cell := {}
+    cell := ()
     form := "čat"
     segments := ["č", "a", "t"]
     source := [
@@ -1354,12 +1560,118 @@ def chat : Form Cell :=
 def chitet : Form Cell :=
   { id := "arad2005_chitet"
     lexeme := Lexemes.to_chat
-    cell := {}
+    cell := ()
     form := "čitet"
     segments := ["č", "i", "t", "e", "t"]
     source := [
       ⟨"arad-2005", "Ch. 7 (41e)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .learn => fun _ => [Wordlist.lamad]
+  | .learn_passive => fun _ => [Wordlist.nilmad]
+  | .tell => fun _ => [Wordlist.siper]
+  | .tell_passive => fun _ => [Wordlist.supar]
+  | .record => fun _ => [Wordlist.hiqlit]
+  | .record_passive => fun _ => [Wordlist.huqlat]
+  | .pray => fun _ => [Wordlist.hitpalel]
+  | .shatter => fun _ => [Wordlist.nipec]
+  | .shatter_passive => fun _ => [Wordlist.nupac]
+  | .divide => fun _ => [Wordlist.xileq]
+  | .divide_passive => fun _ => [Wordlist.xulaq]
+  | .hide => fun _ => [Wordlist.histir]
+  | .hide_passive => fun _ => [Wordlist.hustar]
+  | .deposit => fun _ => [Wordlist.hifqid]
+  | .deposit_passive => fun _ => [Wordlist.hufqad]
+  | .guard => fun _ => [Wordlist.shamar]
+  | .translate => fun _ => [Wordlist.tirgem]
+  | .receive => fun _ => [Wordlist.qibel]
+  | .become_soft => fun _ => [Wordlist.hitrakex]
+  | .oil_grease => fun _ => [Wordlist.shemen]
+  | .cream => fun _ => [Wordlist.shamenet]
+  | .fat => fun _ => [Wordlist.shuman]
+  | .fat_adj => fun _ => [Wordlist.shamen]
+  | .grow_fat_fatten => fun _ => [Wordlist.hishmin]
+  | .grease => fun _ => [Wordlist.shimen]
+  | .to_think => fun _ => [Wordlist.xashav]
+  | .to_calculate => fun _ => [Wordlist.xishev]
+  | .to_consider => fun _ => [Wordlist.hexshiv]
+  | .to_be_considerate => fun _ => [Wordlist.hitxashev]
+  | .computer => fun _ => [Wordlist.maxshev]
+  | .a_thought => fun _ => [Wordlist.maxshava]
+  | .importance => fun _ => [Wordlist.xashivut]
+  | .arithmetic_bill => fun _ => [Wordlist.xeshbon]
+  | .calculus => fun _ => [Wordlist.taxshiv]
+  | .to_absorb_receive => fun _ => [Wordlist.qalat]
+  | .a_shelter => fun _ => [Wordlist.miqlat]
+  | .a_receiver => fun _ => [Wordlist.maqlet]
+  | .a_record => fun _ => [Wordlist.taqlit]
+  | .a_cassette => fun _ => [Wordlist.qaletet]
+  | .input => fun _ => [Wordlist.qelet]
+  | .close => fun _ => [Wordlist.sagar]
+  | .extradite => fun _ => [Wordlist.hisgir]
+  | .cocoon_oneself => fun _ => [Wordlist.histager]
+  | .closure => fun _ => [Wordlist.seger]
+  | .parentheses => fun _ => [Wordlist.sograyim]
+  | .frame => fun _ => [Wordlist.misgeret]
+  | .open_causative => fun _ => [Wordlist.patax]
+  | .open_inchoative => fun _ => [Wordlist.niftax]
+  | .freeze_inchoative => fun _ => [Wordlist.qafa]
+  | .freeze_causative => fun _ => [Wordlist.hiqpi]
+  | .melt_inchoative => fun _ => [Wordlist.namas]
+  | .melt_causative => fun _ => [Wordlist.hemes]
+  | .heat_inchoative => fun _ => [Wordlist.hitxamem]
+  | .heat_causative => fun _ => [Wordlist.ximem]
+  | .become_clear => fun _ => [Wordlist.hitbaher]
+  | .make_clear => fun _ => [Wordlist.hivhir]
+  | .be_red => fun _ => [Wordlist.heedim_inchoative]
+  | .redden => fun _ => [Wordlist.heedim_causative]
+  | .budget => fun _ => [Wordlist.taqciv]
+  | .to_budget => fun _ => [Wordlist.tiqcev]
+  | .telephone => fun _ => [Wordlist.telefon]
+  | .to_telephone => fun _ => [Wordlist.tilfen]
+  | .drunk => fun _ => [Wordlist.mastul]
+  | .to_get_drunk => fun _ => [Wordlist.hitmastel]
+  | .a_snooze => fun _ => [Wordlist.xrop]
+  | .to_snooze => fun _ => [Wordlist.xarap]
+  | .to_computerize => fun _ => [Wordlist.mixshev]
+  | .maintenance => fun _ => [Wordlist.taxzuqa]
+  | .to_maintain => fun _ => [Wordlist.tixzeq]
+  | .to_frame => fun _ => [Wordlist.misger]
+  | .was_framed => fun _ => [Wordlist.musgar]
+  | .censorship => fun _ => [Wordlist.cenzura]
+  | .to_censor => fun _ => [Wordlist.cinzer]
+  | .line => fun _ => [Wordlist.qav]
+  | .to_draw_a_dotted_line => fun _ => [Wordlist.qivqev]
+  | .debt => fun _ => [Wordlist.xov]
+  | .to_debit_oblige => fun _ => [Wordlist.xiyev]
+  | .fax => fun _ => [Wordlist.faks]
+  | .to_fax => fun _ => [Wordlist.fikses]
+  | .transfer => fun _ => [Wordlist.transfer]
+  | .to_transfer => fun _ => [Wordlist.trinsfer]
+  | .striptease => fun _ => [Wordlist.streptiz]
+  | .to_perform_a_striptease => fun _ => [Wordlist.striptez]
+  | .synchronic => fun _ => [Wordlist.sinxroni]
+  | .synchronize => fun _ => [Wordlist.sinxren]
+  | .a_click => fun _ => [Wordlist.qliq]
+  | .to_click => fun _ => [Wordlist.hiqliq]
+  | .a_slap => fun _ => [Wordlist.fliq]
+  | .to_slap => fun _ => [Wordlist.hifliq]
+  | .a_splash => fun _ => [Wordlist.shpritz]
+  | .to_splash => fun _ => [Wordlist.hishpritz]
+  | .law => fun _ => [Wordlist.xoq]
+  | .legislate => fun _ => [Wordlist.xoqeq]
+  | .code => fun _ => [Wordlist.qod]
+  | .codify => fun _ => [Wordlist.qoded]
+  | .blood => fun _ => [Wordlist.dam]
+  | .bleed => fun _ => [Wordlist.dimem]
+  | .chat => fun _ => [Wordlist.chat]
+  | .to_chat => fun _ => [Wordlist.chitet]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -1825,7 +2137,7 @@ def chitet.analysis : Analysis :=
   { form := chitet }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.learn, Lexemes.learn_passive, Lexemes.tell,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.learn, Lexemes.learn_passive, Lexemes.tell,
   Lexemes.tell_passive, Lexemes.record, Lexemes.record_passive, Lexemes.pray, Lexemes.shatter,
   Lexemes.shatter_passive, Lexemes.divide, Lexemes.divide_passive, Lexemes.hide,
   Lexemes.hide_passive, Lexemes.deposit, Lexemes.deposit_passive, Lexemes.guard, Lexemes.translate,

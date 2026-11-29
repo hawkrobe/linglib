@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `DeClercqEtAl2025`: word forms
@@ -16,94 +17,132 @@ namespace DeClercqEtAl2025.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The positive cell, `Degree=Pos`. -/
-def pos : Cell := { degree := ↑UD.Degree.Pos }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The positive cell, `Degree=Pos`. -/
+  | pos
+  /-- The comparative cell, `Degree=Cmp`. -/
+  | cmp
+  /-- The superlative cell, `Degree=Sup`. -/
+  | sup
+  /-- The nominative singular cell, `Case=Nom|Number=Sing`. -/
+  | nom
+  /-- The accusative singular cell, `Case=Acc|Number=Sing`. -/
+  | acc
+  /-- The genitive singular cell, `Case=Gen|Number=Sing`. -/
+  | gen
+  /-- The singular cell, `Number=Sing`. -/
+  | sg
+  /-- The plural cell, `Number=Plur`. -/
+  | pl
+  /-- The first person singular present cell, `Person=1|Number=Sing|Tense=Pres`. -/
+  | p1
+  /-- The second person singular present cell, `Person=2|Number=Sing|Tense=Pres`. -/
+  | p2
+  /-- The third person singular present cell, `Person=3|Number=Sing|Tense=Pres`. -/
+  | p3
+  deriving DecidableEq, Repr, Fintype
 
-/-- The comparative cell, `Degree=Cmp`. -/
-def cmp : Cell := { degree := ↑UD.Degree.Cmp }
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .pos => { degree := ↑UD.Degree.Pos }
+  | .cmp => { degree := ↑UD.Degree.Cmp }
+  | .sup => { degree := ↑UD.Degree.Sup }
+  | .nom => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing }
+  | .acc => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing }
+  | .gen => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing }
+  | .sg => { number := ↑UD.Number.Sing }
+  | .pl => { number := ↑UD.Number.Plur }
+  | .p1 => { person := ↑UD.Person.first, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
+  | .p2 => { person := ↑UD.Person.second, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
+  | .p3 => { person := ↑UD.Person.third, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
 
-/-- The superlative cell, `Degree=Sup`. -/
-def sup : Cell := { degree := ↑UD.Degree.Sup }
-
-/-- The nominative singular cell, `Case=Nom|Number=Sing`. -/
-def nom : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing }
-
-/-- The accusative singular cell, `Case=Acc|Number=Sing`. -/
-def acc : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing }
-
-/-- The genitive singular cell, `Case=Gen|Number=Sing`. -/
-def gen : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing }
-
-/-- The singular cell, `Number=Sing`. -/
-def sg : Cell := { number := ↑UD.Number.Sing }
-
-/-- The plural cell, `Number=Plur`. -/
-def pl : Cell := { number := ↑UD.Number.Plur }
-
-/-- The first person singular present cell, `Person=1|Number=Sing|Tense=Pres`. -/
-def p1 : Cell := { person := ↑UD.Person.first, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
-
-/-- The second person singular present cell, `Person=2|Number=Sing|Tense=Pres`. -/
-def p2 : Cell := { person := ↑UD.Person.second, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
-
-/-- The third person singular present cell, `Person=3|Number=Sing|Tense=Pres`. -/
-def p3 : Cell := { person := ↑UD.Person.third, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
-
-def Lexemes.tall : Lexeme :=
+def Lexemes.tall : CLDF.Wordlist.Lexeme :=
   { id := "tall", languageId := "stan1293", parameterId := "tall", label := "tall",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.bad : Lexeme :=
+def Lexemes.bad : CLDF.Wordlist.Lexeme :=
   { id := "bad", languageId := "stan1293", parameterId := "bad", label := "bad",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.partsrahasag : Lexeme :=
+def Lexemes.partsrahasag : CLDF.Wordlist.Lexeme :=
   { id := "partsrahasag", languageId := "nucl1235", parameterId := "partsrahasag",
     label := "partsrahasag", pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.inteligentni : Lexeme :=
+def Lexemes.inteligentni : CLDF.Wordlist.Lexeme :=
   { id := "inteligentni", languageId := "czec1258", parameterId := "inteligentni",
     label := "inteligentní", pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.chytry : Lexeme :=
+def Lexemes.chytry : CLDF.Wordlist.Lexeme :=
   { id := "chytry", languageId := "czec1258", parameterId := "chytry", label := "chytrý",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.chleba : Lexeme :=
+def Lexemes.chleba : CLDF.Wordlist.Lexeme :=
   { id := "chleba", languageId := "czec1258", parameterId := "chleba", label := "chleba",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.jazyk : Lexeme :=
+def Lexemes.jazyk : CLDF.Wordlist.Lexeme :=
   { id := "jazyk", languageId := "czec1258", parameterId := "jazyk", label := "jazyk",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.kipaw : Lexeme :=
+def Lexemes.kipaw : CLDF.Wordlist.Lexeme :=
   { id := "kipaw", languageId := "endo1242", parameterId := "kipaw", label := "kipaw",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.peel : Lexeme :=
+def Lexemes.peel : CLDF.Wordlist.Lexeme :=
   { id := "peel", languageId := "endo1242", parameterId := "peel", label := "peel",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.pata : Lexeme :=
+def Lexemes.pata : CLDF.Wordlist.Lexeme :=
   { id := "pata", languageId := "endo1242", parameterId := "pata", label := "pata",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.bati : Lexeme :=
+def Lexemes.bati : CLDF.Wordlist.Lexeme :=
   { id := "bati", languageId := "friu1240", variety := "Tualis", parameterId := "bati",
     label := "bati", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.fini : Lexeme :=
+def Lexemes.fini : CLDF.Wordlist.Lexeme :=
   { id := "fini", languageId := "friu1240", variety := "Tualis", parameterId := "fini",
     label := "finî", pos := ↑UD.UPOS.VERB }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | tall
+  | bad
+  | partsrahasag
+  | inteligentni
+  | chytry
+  | chleba
+  | jazyk
+  | kipaw
+  | peel
+  | pata
+  | bati
+  | fini
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .tall => Lexemes.tall
+  | .bad => Lexemes.bad
+  | .partsrahasag => Lexemes.partsrahasag
+  | .inteligentni => Lexemes.inteligentni
+  | .chytry => Lexemes.chytry
+  | .chleba => Lexemes.chleba
+  | .jazyk => Lexemes.jazyk
+  | .kipaw => Lexemes.kipaw
+  | .peel => Lexemes.peel
+  | .pata => Lexemes.pata
+  | .bati => Lexemes.bati
+  | .fini => Lexemes.fini
 
 def tall : Form Cell :=
   { id := "declercqetal2025_tall"
     lexeme := Lexemes.tall
-    cell := pos
+    cell := .pos
     form := "tall"
     morphs := ["tall"]
     source := [
@@ -113,7 +152,7 @@ def tall : Form Cell :=
 def taller : Form Cell :=
   { id := "declercqetal2025_taller"
     lexeme := Lexemes.tall
-    cell := cmp
+    cell := .cmp
     form := "taller"
     morphs := ["tall", "er"]
     source := [
@@ -123,7 +162,7 @@ def taller : Form Cell :=
 def tallest : Form Cell :=
   { id := "declercqetal2025_tallest"
     lexeme := Lexemes.tall
-    cell := sup
+    cell := .sup
     form := "tallest"
     morphs := ["tall", "est"]
     source := [
@@ -133,7 +172,7 @@ def tallest : Form Cell :=
 def bad : Form Cell :=
   { id := "declercqetal2025_bad"
     lexeme := Lexemes.bad
-    cell := pos
+    cell := .pos
     form := "bad"
     morphs := ["bad"]
     source := [
@@ -143,7 +182,7 @@ def bad : Form Cell :=
 def worse : Form Cell :=
   { id := "declercqetal2025_worse"
     lexeme := Lexemes.bad
-    cell := cmp
+    cell := .cmp
     form := "worse"
     morphs := ["worse"]
     source := [
@@ -153,7 +192,7 @@ def worse : Form Cell :=
 def partsrahasag_pos : Form Cell :=
   { id := "declercqetal2025_partsrahasag_pos"
     lexeme := Lexemes.partsrahasag
-    cell := pos
+    cell := .pos
     form := "partsrahasag"
     morphs := ["partsrahasag"]
     source := [
@@ -163,7 +202,7 @@ def partsrahasag_pos : Form Cell :=
 def partsrahasag_cmp : Form Cell :=
   { id := "declercqetal2025_partsrahasag_cmp"
     lexeme := Lexemes.partsrahasag
-    cell := cmp
+    cell := .cmp
     form := "partsrahasag"
     morphs := ["partsrahasag"]
     source := [
@@ -173,7 +212,7 @@ def partsrahasag_cmp : Form Cell :=
 def partsrahasag_sup : Form Cell :=
   { id := "declercqetal2025_partsrahasag_sup"
     lexeme := Lexemes.partsrahasag
-    cell := sup
+    cell := .sup
     form := "partsrahasag"
     morphs := ["partsrahasag"]
     source := [
@@ -183,7 +222,7 @@ def partsrahasag_sup : Form Cell :=
 def inteligentni : Form Cell :=
   { id := "declercqetal2025_inteligentni"
     lexeme := Lexemes.inteligentni
-    cell := pos
+    cell := .pos
     form := "inteligentní"
     morphs := ["inteligent", "n", "í"]
     source := [
@@ -193,7 +232,7 @@ def inteligentni : Form Cell :=
 def inteligentnejsi : Form Cell :=
   { id := "declercqetal2025_inteligentnejsi"
     lexeme := Lexemes.inteligentni
-    cell := cmp
+    cell := .cmp
     form := "inteligentnější"
     morphs := ["inteligent", "n", "ějš", "í"]
     source := [
@@ -203,7 +242,7 @@ def inteligentnejsi : Form Cell :=
 def nejinteligentnejsi : Form Cell :=
   { id := "declercqetal2025_nejinteligentnejsi"
     lexeme := Lexemes.inteligentni
-    cell := sup
+    cell := .sup
     form := "nejinteligentnější"
     morphs := ["nej", "inteligent", "n", "ějš", "í"]
     source := [
@@ -213,7 +252,7 @@ def nejinteligentnejsi : Form Cell :=
 def chytry : Form Cell :=
   { id := "declercqetal2025_chytry"
     lexeme := Lexemes.chytry
-    cell := pos
+    cell := .pos
     form := "chytrý"
     morphs := ["chytr", "ý"]
     source := [
@@ -223,7 +262,7 @@ def chytry : Form Cell :=
 def chytrejsi : Form Cell :=
   { id := "declercqetal2025_chytrejsi"
     lexeme := Lexemes.chytry
-    cell := cmp
+    cell := .cmp
     form := "chytřejší"
     morphs := ["chytř", "ejš", "í"]
     source := [
@@ -233,7 +272,7 @@ def chytrejsi : Form Cell :=
 def chleba_nom : Form Cell :=
   { id := "declercqetal2025_chleba_nom"
     lexeme := Lexemes.chleba
-    cell := nom
+    cell := .nom
     form := "chleba"
     morphs := ["chleb", "a"]
     source := [
@@ -243,7 +282,7 @@ def chleba_nom : Form Cell :=
 def chleba_acc : Form Cell :=
   { id := "declercqetal2025_chleba_acc"
     lexeme := Lexemes.chleba
-    cell := acc
+    cell := .acc
     form := "chleba"
     morphs := ["chleb", "a"]
     source := [
@@ -253,7 +292,7 @@ def chleba_acc : Form Cell :=
 def chleba_gen : Form Cell :=
   { id := "declercqetal2025_chleba_gen"
     lexeme := Lexemes.chleba
-    cell := gen
+    cell := .gen
     form := "chleba"
     morphs := ["chleb", "a"]
     source := [
@@ -263,7 +302,7 @@ def chleba_gen : Form Cell :=
 def jazyk_nom : Form Cell :=
   { id := "declercqetal2025_jazyk_nom"
     lexeme := Lexemes.jazyk
-    cell := nom
+    cell := .nom
     form := "jazyk"
     morphs := ["jazyk"]
     source := [
@@ -273,7 +312,7 @@ def jazyk_nom : Form Cell :=
 def jazyk_acc : Form Cell :=
   { id := "declercqetal2025_jazyk_acc"
     lexeme := Lexemes.jazyk
-    cell := acc
+    cell := .acc
     form := "jazyk"
     morphs := ["jazyk"]
     source := [
@@ -283,7 +322,7 @@ def jazyk_acc : Form Cell :=
 def jazyka_gen : Form Cell :=
   { id := "declercqetal2025_jazyka_gen"
     lexeme := Lexemes.jazyk
-    cell := gen
+    cell := .gen
     form := "jazyka"
     morphs := ["jazyk", "a"]
     source := [
@@ -293,7 +332,7 @@ def jazyka_gen : Form Cell :=
 def kipaw_sg : Form Cell :=
   { id := "declercqetal2025_kipaw_sg"
     lexeme := Lexemes.kipaw
-    cell := sg
+    cell := .sg
     form := "kipaw"
     morphs := ["kipaw"]
     source := [
@@ -303,7 +342,7 @@ def kipaw_sg : Form Cell :=
 def kipawtiin_pl : Form Cell :=
   { id := "declercqetal2025_kipawtiin_pl"
     lexeme := Lexemes.kipaw
-    cell := pl
+    cell := .pl
     form := "kipawtiin"
     morphs := ["kipaw", "tiin"]
     source := [
@@ -313,7 +352,7 @@ def kipawtiin_pl : Form Cell :=
 def peelyaan_sg : Form Cell :=
   { id := "declercqetal2025_peelyaan_sg"
     lexeme := Lexemes.peel
-    cell := sg
+    cell := .sg
     form := "peelyaan"
     morphs := ["peel", "yaan"]
     source := [
@@ -323,7 +362,7 @@ def peelyaan_sg : Form Cell :=
 def peel_pl : Form Cell :=
   { id := "declercqetal2025_peel_pl"
     lexeme := Lexemes.peel
-    cell := pl
+    cell := .pl
     form := "peel"
     morphs := ["peel"]
     source := [
@@ -333,7 +372,7 @@ def peel_pl : Form Cell :=
 def patayaan_sg : Form Cell :=
   { id := "declercqetal2025_patayaan_sg"
     lexeme := Lexemes.pata
-    cell := sg
+    cell := .sg
     form := "patayaan"
     morphs := ["pata", "yaan"]
     source := [
@@ -343,7 +382,7 @@ def patayaan_sg : Form Cell :=
 def pateen_pl : Form Cell :=
   { id := "declercqetal2025_pateen_pl"
     lexeme := Lexemes.pata
-    cell := pl
+    cell := .pl
     form := "pateen"
     morphs := ["pat", "een"]
     source := [
@@ -353,7 +392,7 @@ def pateen_pl : Form Cell :=
 def bat_1 : Form Cell :=
   { id := "declercqetal2025_bat_1"
     lexeme := Lexemes.bati
-    cell := p1
+    cell := .p1
     form := "bat"
     morphs := ["bat"]
     source := [
@@ -363,7 +402,7 @@ def bat_1 : Form Cell :=
 def bats_2 : Form Cell :=
   { id := "declercqetal2025_bats_2"
     lexeme := Lexemes.bati
-    cell := p2
+    cell := .p2
     form := "bats"
     morphs := ["bat", "s"]
     source := [
@@ -373,7 +412,7 @@ def bats_2 : Form Cell :=
 def bat_3 : Form Cell :=
   { id := "declercqetal2025_bat_3"
     lexeme := Lexemes.bati
-    cell := p3
+    cell := .p3
     form := "bat"
     morphs := ["bat"]
     source := [
@@ -383,7 +422,7 @@ def bat_3 : Form Cell :=
 def finis_1 : Form Cell :=
   { id := "declercqetal2025_finis_1"
     lexeme := Lexemes.fini
-    cell := p1
+    cell := .p1
     form := "finiʃ"
     morphs := ["fin", "iʃ"]
     source := [
@@ -393,7 +432,7 @@ def finis_1 : Form Cell :=
 def finiss_2 : Form Cell :=
   { id := "declercqetal2025_finiss_2"
     lexeme := Lexemes.fini
-    cell := p2
+    cell := .p2
     form := "finiʃs"
     morphs := ["fin", "iʃ", "s"]
     source := [
@@ -403,12 +442,74 @@ def finiss_2 : Form Cell :=
 def finis_3 : Form Cell :=
   { id := "declercqetal2025_finis_3"
     lexeme := Lexemes.fini
-    cell := p3
+    cell := .p3
     form := "finiʃ"
     morphs := ["fin", "iʃ"]
     source := [
       ⟨"declercq-et-al-2025", "Table 1.9"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .tall => fun
+    | .pos => [Wordlist.tall]
+    | .cmp => [Wordlist.taller]
+    | .sup => [Wordlist.tallest]
+    | _ => []
+  | .bad => fun
+    | .pos => [Wordlist.bad]
+    | .cmp => [Wordlist.worse]
+    | _ => []
+  | .partsrahasag => fun
+    | .pos => [Wordlist.partsrahasag_pos]
+    | .cmp => [Wordlist.partsrahasag_cmp]
+    | .sup => [Wordlist.partsrahasag_sup]
+    | _ => []
+  | .inteligentni => fun
+    | .pos => [Wordlist.inteligentni]
+    | .cmp => [Wordlist.inteligentnejsi]
+    | .sup => [Wordlist.nejinteligentnejsi]
+    | _ => []
+  | .chytry => fun
+    | .pos => [Wordlist.chytry]
+    | .cmp => [Wordlist.chytrejsi]
+    | _ => []
+  | .chleba => fun
+    | .nom => [Wordlist.chleba_nom]
+    | .acc => [Wordlist.chleba_acc]
+    | .gen => [Wordlist.chleba_gen]
+    | _ => []
+  | .jazyk => fun
+    | .nom => [Wordlist.jazyk_nom]
+    | .acc => [Wordlist.jazyk_acc]
+    | .gen => [Wordlist.jazyka_gen]
+    | _ => []
+  | .kipaw => fun
+    | .sg => [Wordlist.kipaw_sg]
+    | .pl => [Wordlist.kipawtiin_pl]
+    | _ => []
+  | .peel => fun
+    | .sg => [Wordlist.peelyaan_sg]
+    | .pl => [Wordlist.peel_pl]
+    | _ => []
+  | .pata => fun
+    | .sg => [Wordlist.patayaan_sg]
+    | .pl => [Wordlist.pateen_pl]
+    | _ => []
+  | .bati => fun
+    | .p1 => [Wordlist.bat_1]
+    | .p2 => [Wordlist.bats_2]
+    | .p3 => [Wordlist.bat_3]
+    | _ => []
+  | .fini => fun
+    | .p1 => [Wordlist.finis_1]
+    | .p2 => [Wordlist.finiss_2]
+    | .p3 => [Wordlist.finis_3]
+    | _ => []
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 def tall.paradigm : Paradigm Cell :=
   { id := "tall", lexeme := Lexemes.tall,
@@ -628,9 +729,9 @@ def finis_3.analysis : Analysis :=
     exponents := ["fin", "iʃ"] }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.tall, Lexemes.bad, Lexemes.partsrahasag, Lexemes.inteligentni,
-  Lexemes.chytry, Lexemes.chleba, Lexemes.jazyk, Lexemes.kipaw, Lexemes.peel, Lexemes.pata,
-  Lexemes.bati, Lexemes.fini]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.tall, Lexemes.bad, Lexemes.partsrahasag,
+  Lexemes.inteligentni, Lexemes.chytry, Lexemes.chleba, Lexemes.jazyk, Lexemes.kipaw, Lexemes.peel,
+  Lexemes.pata, Lexemes.bati, Lexemes.fini]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [tall, taller, tallest, bad, worse, partsrahasag_pos,

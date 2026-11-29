@@ -35,12 +35,15 @@ inflected forms, which shares its column names. It is the morphological counterp
 ## Implementation notes
 
 * Per-paper data lives in `Linglib/Data/Wordlist/{AuthorYear}.json` and is compiled by
-  `scripts/gen_wordlist.py` into `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.Forms`: a
-  `Cell` type, the lexemes, forms, relations, paradigms and root classes, the lists `all` of the
-  forms the sources accept and `marked` of the others, and an `Analysis` table.
-* A cell is a bundle of features. Universal Dependencies features are typed by
+  `scripts/gen_wordlist.py` into `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.Wordlist`:
+  the finite types `Cell` and `Lexeme` of the rows of the cell and lexeme tables, the forms, the
+  table as a function `Lexeme.forms` from a lexeme and a cell to its forms, relations, paradigms
+  and root classes, the lists `all` of the forms the sources accept and `marked` of the others,
+  and an `Analysis` table.
+* A cell has a bundle of features. Universal Dependencies features are typed by
   `UD.MorphFeatures`; a dataset whose cells need features UD lacks extends it with generated
-  enumerations, so `Form` is parametric in its cell type and `Form.map` changes it.
+  enumerations. A source with no table of cells has the one-element cell type, so `Form` is
+  parametric in its cell type and `Form.map` changes it.
 * A form carries the source's judgment of it in its cell, CLDF's `grammaticalityJudgement`: a
   form a source rejects is a row of its own, so disagreeing sources sit side by side.
 * `segments` is the source's tokenization of the form into sound segments, at the source's

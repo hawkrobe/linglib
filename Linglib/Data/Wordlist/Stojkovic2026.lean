@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Stojkovic2026`: word forms
@@ -24,164 +25,251 @@ inductive Root where
   | palatal
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The l-form.f.sg cell, `VerbForm=Part|Tense=Past|Gender=Fem|Number=Sing`. -/
-def l_form_f_sg : Cell :=
-  { verbForm := ↑UD.VerbForm.Part, tense := ↑UD.Tense.Past, gender := ↑UD.Gender.Fem,
-    number := ↑UD.Number.Sing }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The l-form.f.sg cell, `VerbForm=Part|Tense=Past|Gender=Fem|Number=Sing`. -/
+  | l_form_f_sg
+  /-- The 2sg.prs cell, `Person=2|Number=Sing|Tense=Pres`. -/
+  | prs_2sg
+  deriving DecidableEq, Repr, Fintype
 
-/-- The 2sg.prs cell, `Person=2|Number=Sing|Tense=Pres`. -/
-def prs_2sg : Cell :=
-  { person := ↑UD.Person.second, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .l_form_f_sg =>
+    { verbForm := ↑UD.VerbForm.Part, tense := ↑UD.Tense.Past, gender := ↑UD.Gender.Fem,
+      number := ↑UD.Number.Sing }
+  | .prs_2sg => { person := ↑UD.Person.second, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
 
-def Lexemes.abolish_belarusian : Lexeme :=
+def Lexemes.abolish_belarusian : CLDF.Wordlist.Lexeme :=
   { id := "abolish_belarusian", languageId := "bela1254", variety := "Belarusian",
     parameterId := "abolish" }
 
-def Lexemes.care_for_bos_cro_mon_ser : Lexeme :=
+def Lexemes.care_for_bos_cro_mon_ser : CLDF.Wordlist.Lexeme :=
   { id := "care_for_bos_cro_mon_ser", languageId := "sout1528", variety := "Bos/Cro/Mon/Ser",
     parameterId := "care_for" }
 
-def Lexemes.kiss_bulgarian : Lexeme :=
+def Lexemes.kiss_bulgarian : CLDF.Wordlist.Lexeme :=
   { id := "kiss_bulgarian", languageId := "bulg1262", variety := "Bulgarian",
     parameterId := "kiss" }
 
-def Lexemes.swear_at_god_bunyev_ac : Lexeme :=
+def Lexemes.swear_at_god_bunyev_ac : CLDF.Wordlist.Lexeme :=
   { id := "swear_at_god_bunyev_ac", languageId := "sout1528", variety := "Bunyev(ac)",
     parameterId := "swear_at_god" }
 
-def Lexemes.talk_carpathian_rusyn : Lexeme :=
+def Lexemes.talk_carpathian_rusyn : CLDF.Wordlist.Lexeme :=
   { id := "talk_carpathian_rusyn", languageId := "rusy1239", variety := "Carpathian Rusyn",
     parameterId := "talk" }
 
-def Lexemes.buy_czech : Lexeme :=
+def Lexemes.buy_czech : CLDF.Wordlist.Lexeme :=
   { id := "buy_czech", languageId := "czec1258", variety := "Czech", parameterId := "buy" }
 
-def Lexemes.get_engaged_kashubian : Lexeme :=
+def Lexemes.get_engaged_kashubian : CLDF.Wordlist.Lexeme :=
   { id := "get_engaged_kashubian", languageId := "kash1274", variety := "Kashubian",
     parameterId := "get_engaged" }
 
-def Lexemes.draw_lemko_rusyn : Lexeme :=
+def Lexemes.draw_lemko_rusyn : CLDF.Wordlist.Lexeme :=
   { id := "draw_lemko_rusyn", languageId := "rusy1239", variety := "Lemko Rusyn",
     parameterId := "draw" }
 
-def Lexemes.paint_lower_sorbian : Lexeme :=
+def Lexemes.paint_lower_sorbian : CLDF.Wordlist.Lexeme :=
   { id := "paint_lower_sorbian", languageId := "lowe1385", variety := "Lower Sorbian",
     parameterId := "paint" }
 
-def Lexemes.believe_macedonian : Lexeme :=
+def Lexemes.believe_macedonian : CLDF.Wordlist.Lexeme :=
   { id := "believe_macedonian", languageId := "mace1250", variety := "Macedonian",
     parameterId := "believe" }
 
-def Lexemes.serve_pannonian_rusyn : Lexeme :=
+def Lexemes.serve_pannonian_rusyn : CLDF.Wordlist.Lexeme :=
   { id := "serve_pannonian_rusyn", languageId := "pann1240", variety := "Pannonian Rusyn",
     parameterId := "serve" }
 
-def Lexemes.aim_podlachian : Lexeme :=
+def Lexemes.aim_podlachian : CLDF.Wordlist.Lexeme :=
   { id := "aim_podlachian", languageId := "east1426", variety := "Podlachian",
     parameterId := "aim" }
 
-def Lexemes.work_polish : Lexeme :=
+def Lexemes.work_polish : CLDF.Wordlist.Lexeme :=
   { id := "work_polish", languageId := "poli1260", variety := "Polish", parameterId := "work" }
 
-def Lexemes.complain_russian : Lexeme :=
+def Lexemes.complain_russian : CLDF.Wordlist.Lexeme :=
   { id := "complain_russian", languageId := "russ1263", variety := "Russian",
     parameterId := "complain" }
 
-def Lexemes.darn_silesian : Lexeme :=
+def Lexemes.darn_silesian : CLDF.Wordlist.Lexeme :=
   { id := "darn_silesian", languageId := "sile1253", variety := "Silesian", parameterId := "darn" }
 
-def Lexemes.battle_slovak : Lexeme :=
+def Lexemes.battle_slovak : CLDF.Wordlist.Lexeme :=
   { id := "battle_slovak", languageId := "slov1269", variety := "Slovak", parameterId := "battle" }
 
-def Lexemes.travel_slovenian : Lexeme :=
+def Lexemes.travel_slovenian : CLDF.Wordlist.Lexeme :=
   { id := "travel_slovenian", languageId := "slov1268", variety := "Slovenian",
     parameterId := "travel" }
 
-def Lexemes.squeeze_ukrainian : Lexeme :=
+def Lexemes.squeeze_ukrainian : CLDF.Wordlist.Lexeme :=
   { id := "squeeze_ukrainian", languageId := "ukra1253", variety := "Ukrainian",
     parameterId := "squeeze" }
 
-def Lexemes.buy_upper_sorbian : Lexeme :=
+def Lexemes.buy_upper_sorbian : CLDF.Wordlist.Lexeme :=
   { id := "buy_upper_sorbian", languageId := "uppe1395", variety := "Upper Sorbian",
     parameterId := "buy" }
 
-def Lexemes.battle_belarusian : Lexeme :=
+def Lexemes.battle_belarusian : CLDF.Wordlist.Lexeme :=
   { id := "battle_belarusian", languageId := "bela1254", variety := "Belarusian",
     parameterId := "battle" }
 
-def Lexemes.prune_bunyev_ac : Lexeme :=
+def Lexemes.prune_bunyev_ac : CLDF.Wordlist.Lexeme :=
   { id := "prune_bunyev_ac", languageId := "sout1528", variety := "Bunyev(ac)",
     parameterId := "prune" }
 
-def Lexemes.whip_czech : Lexeme :=
+def Lexemes.whip_czech : CLDF.Wordlist.Lexeme :=
   { id := "whip_czech", languageId := "czec1258", variety := "Czech", parameterId := "whip" }
 
-def Lexemes.date_kashubian : Lexeme :=
+def Lexemes.date_kashubian : CLDF.Wordlist.Lexeme :=
   { id := "date_kashubian", languageId := "kash1274", variety := "Kashubian",
     parameterId := "date" }
 
-def Lexemes.wander_lower_sorbian : Lexeme :=
+def Lexemes.wander_lower_sorbian : CLDF.Wordlist.Lexeme :=
   { id := "wander_lower_sorbian", languageId := "lowe1385", variety := "Lower Sorbian",
     parameterId := "wander" }
 
-def Lexemes.reign_pannonian_rusyn : Lexeme :=
+def Lexemes.reign_pannonian_rusyn : CLDF.Wordlist.Lexeme :=
   { id := "reign_pannonian_rusyn", languageId := "pann1240", variety := "Pannonian Rusyn",
     parameterId := "reign" }
 
-def Lexemes.grub_podlachian : Lexeme :=
+def Lexemes.grub_podlachian : CLDF.Wordlist.Lexeme :=
   { id := "grub_podlachian", languageId := "east1426", variety := "Podlachian",
     parameterId := "grub" }
 
-def Lexemes.accommodate_polish : Lexeme :=
+def Lexemes.accommodate_polish : CLDF.Wordlist.Lexeme :=
   { id := "accommodate_polish", languageId := "poli1260", variety := "Polish",
     parameterId := "accommodate" }
 
-def Lexemes.whip_silesian : Lexeme :=
+def Lexemes.whip_silesian : CLDF.Wordlist.Lexeme :=
   { id := "whip_silesian", languageId := "sile1253", variety := "Silesian", parameterId := "whip" }
 
-def Lexemes.translate_upper_sorbian : Lexeme :=
+def Lexemes.translate_upper_sorbian : CLDF.Wordlist.Lexeme :=
   { id := "translate_upper_sorbian", languageId := "uppe1395", variety := "Upper Sorbian",
     parameterId := "translate" }
 
-def Lexemes.be_teacher_bos_cro_mon_ser : Lexeme :=
+def Lexemes.be_teacher_bos_cro_mon_ser : CLDF.Wordlist.Lexeme :=
   { id := "be_teacher_bos_cro_mon_ser", languageId := "sout1528", variety := "Bos/Cro/Mon/Ser",
     parameterId := "be_teacher" }
 
-def Lexemes.compare_carpathian_rusyn : Lexeme :=
+def Lexemes.compare_carpathian_rusyn : CLDF.Wordlist.Lexeme :=
   { id := "compare_carpathian_rusyn", languageId := "rusy1239", variety := "Carpathian Rusyn",
     parameterId := "compare" }
 
-def Lexemes.swindle_russian : Lexeme :=
+def Lexemes.swindle_russian : CLDF.Wordlist.Lexeme :=
   { id := "swindle_russian", languageId := "russ1263", variety := "Russian",
     parameterId := "swindle" }
 
-def Lexemes.rain_slovenian : Lexeme :=
+def Lexemes.rain_slovenian : CLDF.Wordlist.Lexeme :=
   { id := "rain_slovenian", languageId := "slov1268", variety := "Slovenian",
     parameterId := "rain" }
 
-def Lexemes.jitter_bulgarian : Lexeme :=
+def Lexemes.jitter_bulgarian : CLDF.Wordlist.Lexeme :=
   { id := "jitter_bulgarian", languageId := "bulg1262", variety := "Bulgarian",
     parameterId := "jitter" }
 
-def Lexemes.adore_lemko_rusyn : Lexeme :=
+def Lexemes.adore_lemko_rusyn : CLDF.Wordlist.Lexeme :=
   { id := "adore_lemko_rusyn", languageId := "rusy1239", variety := "Lemko Rusyn",
     parameterId := "adore" }
 
-def Lexemes.spend_night_macedonian : Lexeme :=
+def Lexemes.spend_night_macedonian : CLDF.Wordlist.Lexeme :=
   { id := "spend_night_macedonian", languageId := "mace1250", variety := "Macedonian",
     parameterId := "spend_night" }
 
-def Lexemes.be_late_ukrainian : Lexeme :=
+def Lexemes.be_late_ukrainian : CLDF.Wordlist.Lexeme :=
   { id := "be_late_ukrainian", languageId := "ukra1253", variety := "Ukrainian",
     parameterId := "be_late" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | abolish_belarusian
+  | care_for_bos_cro_mon_ser
+  | kiss_bulgarian
+  | swear_at_god_bunyev_ac
+  | talk_carpathian_rusyn
+  | buy_czech
+  | get_engaged_kashubian
+  | draw_lemko_rusyn
+  | paint_lower_sorbian
+  | believe_macedonian
+  | serve_pannonian_rusyn
+  | aim_podlachian
+  | work_polish
+  | complain_russian
+  | darn_silesian
+  | battle_slovak
+  | travel_slovenian
+  | squeeze_ukrainian
+  | buy_upper_sorbian
+  | battle_belarusian
+  | prune_bunyev_ac
+  | whip_czech
+  | date_kashubian
+  | wander_lower_sorbian
+  | reign_pannonian_rusyn
+  | grub_podlachian
+  | accommodate_polish
+  | whip_silesian
+  | translate_upper_sorbian
+  | be_teacher_bos_cro_mon_ser
+  | compare_carpathian_rusyn
+  | swindle_russian
+  | rain_slovenian
+  | jitter_bulgarian
+  | adore_lemko_rusyn
+  | spend_night_macedonian
+  | be_late_ukrainian
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .abolish_belarusian => Lexemes.abolish_belarusian
+  | .care_for_bos_cro_mon_ser => Lexemes.care_for_bos_cro_mon_ser
+  | .kiss_bulgarian => Lexemes.kiss_bulgarian
+  | .swear_at_god_bunyev_ac => Lexemes.swear_at_god_bunyev_ac
+  | .talk_carpathian_rusyn => Lexemes.talk_carpathian_rusyn
+  | .buy_czech => Lexemes.buy_czech
+  | .get_engaged_kashubian => Lexemes.get_engaged_kashubian
+  | .draw_lemko_rusyn => Lexemes.draw_lemko_rusyn
+  | .paint_lower_sorbian => Lexemes.paint_lower_sorbian
+  | .believe_macedonian => Lexemes.believe_macedonian
+  | .serve_pannonian_rusyn => Lexemes.serve_pannonian_rusyn
+  | .aim_podlachian => Lexemes.aim_podlachian
+  | .work_polish => Lexemes.work_polish
+  | .complain_russian => Lexemes.complain_russian
+  | .darn_silesian => Lexemes.darn_silesian
+  | .battle_slovak => Lexemes.battle_slovak
+  | .travel_slovenian => Lexemes.travel_slovenian
+  | .squeeze_ukrainian => Lexemes.squeeze_ukrainian
+  | .buy_upper_sorbian => Lexemes.buy_upper_sorbian
+  | .battle_belarusian => Lexemes.battle_belarusian
+  | .prune_bunyev_ac => Lexemes.prune_bunyev_ac
+  | .whip_czech => Lexemes.whip_czech
+  | .date_kashubian => Lexemes.date_kashubian
+  | .wander_lower_sorbian => Lexemes.wander_lower_sorbian
+  | .reign_pannonian_rusyn => Lexemes.reign_pannonian_rusyn
+  | .grub_podlachian => Lexemes.grub_podlachian
+  | .accommodate_polish => Lexemes.accommodate_polish
+  | .whip_silesian => Lexemes.whip_silesian
+  | .translate_upper_sorbian => Lexemes.translate_upper_sorbian
+  | .be_teacher_bos_cro_mon_ser => Lexemes.be_teacher_bos_cro_mon_ser
+  | .compare_carpathian_rusyn => Lexemes.compare_carpathian_rusyn
+  | .swindle_russian => Lexemes.swindle_russian
+  | .rain_slovenian => Lexemes.rain_slovenian
+  | .jitter_bulgarian => Lexemes.jitter_bulgarian
+  | .adore_lemko_rusyn => Lexemes.adore_lemko_rusyn
+  | .spend_night_macedonian => Lexemes.spend_night_macedonian
+  | .be_late_ukrainian => Lexemes.be_late_ukrainian
 
 def belarusian_plain_lform : Form Cell :=
   { id := "stojkovic2026_belarusian_plain_lform"
     lexeme := Lexemes.abolish_belarusian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "kasavala"
     morphs := ["kas", "av", "a", "l", "a"]
     source := [
@@ -191,7 +279,7 @@ def belarusian_plain_lform : Form Cell :=
 def belarusian_plain_prs : Form Cell :=
   { id := "stojkovic2026_belarusian_plain_prs"
     lexeme := Lexemes.abolish_belarusian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "kasujeʃ"
     morphs := ["kas", "u", "je", "ʃ"]
     source := [
@@ -201,7 +289,7 @@ def belarusian_plain_prs : Form Cell :=
 def bos_cro_mon_ser_plain_lform : Form Cell :=
   { id := "stojkovic2026_bos_cro_mon_ser_plain_lform"
     lexeme := Lexemes.care_for_bos_cro_mon_ser
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "ɲegovala"
     morphs := ["ɲeg", "ov", "a", "l", "a"]
     source := [
@@ -211,7 +299,7 @@ def bos_cro_mon_ser_plain_lform : Form Cell :=
 def bos_cro_mon_ser_plain_prs : Form Cell :=
   { id := "stojkovic2026_bos_cro_mon_ser_plain_prs"
     lexeme := Lexemes.care_for_bos_cro_mon_ser
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "ɲegujeʃ"
     morphs := ["ɲeg", "u", "je", "ʃ"]
     source := [
@@ -221,7 +309,7 @@ def bos_cro_mon_ser_plain_prs : Form Cell :=
 def bulgarian_plain_lform : Form Cell :=
   { id := "stojkovic2026_bulgarian_plain_lform"
     lexeme := Lexemes.kiss_bulgarian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "tseluvala"
     morphs := ["tsel", "uv", "a", "l", "a"]
     source := [
@@ -231,7 +319,7 @@ def bulgarian_plain_lform : Form Cell :=
 def bulgarian_plain_prs : Form Cell :=
   { id := "stojkovic2026_bulgarian_plain_prs"
     lexeme := Lexemes.kiss_bulgarian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "tseluvaʃ"
     morphs := ["tsel", "uv", "a", "ʃ"]
     source := [
@@ -241,7 +329,7 @@ def bulgarian_plain_prs : Form Cell :=
 def bunyev_ac_plain_lform : Form Cell :=
   { id := "stojkovic2026_bunyev_ac_plain_lform"
     lexeme := Lexemes.swear_at_god_bunyev_ac
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "bogovala"
     morphs := ["bog", "ov", "a", "l", "a"]
     source := [
@@ -251,7 +339,7 @@ def bunyev_ac_plain_lform : Form Cell :=
 def bunyev_ac_plain_prs : Form Cell :=
   { id := "stojkovic2026_bunyev_ac_plain_prs"
     lexeme := Lexemes.swear_at_god_bunyev_ac
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "bogujeʃ"
     morphs := ["bog", "u", "je", "ʃ"]
     source := [
@@ -261,7 +349,7 @@ def bunyev_ac_plain_prs : Form Cell :=
 def carpathian_rusyn_plain_lform : Form Cell :=
   { id := "stojkovic2026_carpathian_rusyn_plain_lform"
     lexeme := Lexemes.talk_carpathian_rusyn
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "bisidovala"
     morphs := ["bisid", "ov", "a", "l", "a"]
     source := [
@@ -271,7 +359,7 @@ def carpathian_rusyn_plain_lform : Form Cell :=
 def carpathian_rusyn_plain_prs : Form Cell :=
   { id := "stojkovic2026_carpathian_rusyn_plain_prs"
     lexeme := Lexemes.talk_carpathian_rusyn
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "bisidujeʃ"
     morphs := ["bisid", "u", "je", "ʃ"]
     source := [
@@ -281,7 +369,7 @@ def carpathian_rusyn_plain_prs : Form Cell :=
 def czech_plain_lform : Form Cell :=
   { id := "stojkovic2026_czech_plain_lform"
     lexeme := Lexemes.buy_czech
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "kupovala"
     morphs := ["kup", "ov", "a", "l", "a"]
     source := [
@@ -291,7 +379,7 @@ def czech_plain_lform : Form Cell :=
 def czech_plain_prs : Form Cell :=
   { id := "stojkovic2026_czech_plain_prs"
     lexeme := Lexemes.buy_czech
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "kupujeʃ"
     morphs := ["kup", "u", "je", "ʃ"]
     source := [
@@ -301,7 +389,7 @@ def czech_plain_prs : Form Cell :=
 def kashubian_plain_lform : Form Cell :=
   { id := "stojkovic2026_kashubian_plain_lform"
     lexeme := Lexemes.get_engaged_kashubian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "brutkovawa"
     morphs := ["brutk", "ov", "a", "w", "a"]
     source := [
@@ -311,7 +399,7 @@ def kashubian_plain_lform : Form Cell :=
 def kashubian_plain_prs : Form Cell :=
   { id := "stojkovic2026_kashubian_plain_prs"
     lexeme := Lexemes.get_engaged_kashubian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "brutkujeʃ"
     morphs := ["brutk", "u", "je", "ʃ"]
     source := [
@@ -321,7 +409,7 @@ def kashubian_plain_prs : Form Cell :=
 def lemko_rusyn_plain_lform : Form Cell :=
   { id := "stojkovic2026_lemko_rusyn_plain_lform"
     lexeme := Lexemes.draw_lemko_rusyn
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "rɨsuvala"
     morphs := ["rɨs", "uv", "a", "l", "a"]
     source := [
@@ -331,7 +419,7 @@ def lemko_rusyn_plain_lform : Form Cell :=
 def lemko_rusyn_plain_prs : Form Cell :=
   { id := "stojkovic2026_lemko_rusyn_plain_prs"
     lexeme := Lexemes.draw_lemko_rusyn
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "rɨsujeʃ"
     morphs := ["rɨs", "u", "je", "ʃ"]
     source := [
@@ -341,7 +429,7 @@ def lemko_rusyn_plain_prs : Form Cell :=
 def lower_sorbian_plain_lform : Form Cell :=
   { id := "stojkovic2026_lower_sorbian_plain_lform"
     lexeme := Lexemes.paint_lower_sorbian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "molovawa"
     morphs := ["mol", "ov", "a", "w", "a"]
     source := [
@@ -351,7 +439,7 @@ def lower_sorbian_plain_lform : Form Cell :=
 def lower_sorbian_plain_prs : Form Cell :=
   { id := "stojkovic2026_lower_sorbian_plain_prs"
     lexeme := Lexemes.paint_lower_sorbian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "molujeʃ"
     morphs := ["mol", "u", "je", "ʃ"]
     source := [
@@ -361,7 +449,7 @@ def lower_sorbian_plain_prs : Form Cell :=
 def macedonian_plain_lform : Form Cell :=
   { id := "stojkovic2026_macedonian_plain_lform"
     lexeme := Lexemes.believe_macedonian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "veruvala"
     morphs := ["ver", "uv", "a", "l", "a"]
     source := [
@@ -371,7 +459,7 @@ def macedonian_plain_lform : Form Cell :=
 def macedonian_plain_prs : Form Cell :=
   { id := "stojkovic2026_macedonian_plain_prs"
     lexeme := Lexemes.believe_macedonian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "veruvaʃ"
     morphs := ["ver", "uv", "a", "ʃ"]
     source := [
@@ -381,7 +469,7 @@ def macedonian_plain_prs : Form Cell :=
 def pannonian_rusyn_plain_lform : Form Cell :=
   { id := "stojkovic2026_pannonian_rusyn_plain_lform"
     lexeme := Lexemes.serve_pannonian_rusyn
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "rabovala"
     morphs := ["rab", "ov", "a", "l", "a"]
     source := [
@@ -391,7 +479,7 @@ def pannonian_rusyn_plain_lform : Form Cell :=
 def pannonian_rusyn_plain_prs : Form Cell :=
   { id := "stojkovic2026_pannonian_rusyn_plain_prs"
     lexeme := Lexemes.serve_pannonian_rusyn
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "rabujeʃ"
     morphs := ["rab", "u", "je", "ʃ"]
     source := [
@@ -401,7 +489,7 @@ def pannonian_rusyn_plain_prs : Form Cell :=
 def podlachian_plain_lform : Form Cell :=
   { id := "stojkovic2026_podlachian_plain_lform"
     lexeme := Lexemes.aim_podlachian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "tsilovawa"
     morphs := ["tsil", "ov", "a", "w", "a"]
     source := [
@@ -411,7 +499,7 @@ def podlachian_plain_lform : Form Cell :=
 def podlachian_plain_prs : Form Cell :=
   { id := "stojkovic2026_podlachian_plain_prs"
     lexeme := Lexemes.aim_podlachian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "tsilujeʃ"
     morphs := ["tsil", "u", "je", "ʃ"]
     source := [
@@ -421,7 +509,7 @@ def podlachian_plain_prs : Form Cell :=
 def polish_plain_lform : Form Cell :=
   { id := "stojkovic2026_polish_plain_lform"
     lexeme := Lexemes.work_polish
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "pratsovawa"
     morphs := ["prats", "ov", "a", "w", "a"]
     source := [
@@ -431,7 +519,7 @@ def polish_plain_lform : Form Cell :=
 def polish_plain_prs : Form Cell :=
   { id := "stojkovic2026_polish_plain_prs"
     lexeme := Lexemes.work_polish
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "pratsujeʃ"
     morphs := ["prats", "u", "je", "ʃ"]
     source := [
@@ -441,7 +529,7 @@ def polish_plain_prs : Form Cell :=
 def russian_plain_lform : Form Cell :=
   { id := "stojkovic2026_russian_plain_lform"
     lexeme := Lexemes.complain_russian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "ʒalovalasʲ"
     morphs := ["ʒal", "ov", "a", "l", "a", "sʲ"]
     source := [
@@ -451,7 +539,7 @@ def russian_plain_lform : Form Cell :=
 def russian_plain_prs : Form Cell :=
   { id := "stojkovic2026_russian_plain_prs"
     lexeme := Lexemes.complain_russian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "ʒalujeʃsʲ"
     morphs := ["ʒal", "u", "je", "ʃ", "sʲ"]
     source := [
@@ -461,7 +549,7 @@ def russian_plain_prs : Form Cell :=
 def silesian_plain_lform : Form Cell :=
   { id := "stojkovic2026_silesian_plain_lform"
     lexeme := Lexemes.darn_silesian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "ɕtopovawa"
     morphs := ["ɕtop", "ov", "a", "w", "a"]
     source := [
@@ -471,7 +559,7 @@ def silesian_plain_lform : Form Cell :=
 def silesian_plain_prs : Form Cell :=
   { id := "stojkovic2026_silesian_plain_prs"
     lexeme := Lexemes.darn_silesian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "ɕtopujeʃ"
     morphs := ["ɕtop", "u", "je", "ʃ"]
     source := [
@@ -481,7 +569,7 @@ def silesian_plain_prs : Form Cell :=
 def slovenian_plain_lform : Form Cell :=
   { id := "stojkovic2026_slovenian_plain_lform"
     lexeme := Lexemes.travel_slovenian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "potovala"
     morphs := ["pot", "ov", "a", "l", "a"]
     source := [
@@ -491,7 +579,7 @@ def slovenian_plain_lform : Form Cell :=
 def slovenian_plain_prs : Form Cell :=
   { id := "stojkovic2026_slovenian_plain_prs"
     lexeme := Lexemes.travel_slovenian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "potujeʃ"
     morphs := ["pot", "u", "je", "ʃ"]
     source := [
@@ -501,7 +589,7 @@ def slovenian_plain_prs : Form Cell :=
 def ukrainian_plain_lform : Form Cell :=
   { id := "stojkovic2026_ukrainian_plain_lform"
     lexeme := Lexemes.squeeze_ukrainian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "stisuvala"
     morphs := ["stis", "uv", "a", "l", "a"]
     source := [
@@ -511,7 +599,7 @@ def ukrainian_plain_lform : Form Cell :=
 def ukrainian_plain_prs : Form Cell :=
   { id := "stojkovic2026_ukrainian_plain_prs"
     lexeme := Lexemes.squeeze_ukrainian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "stisujeʃ"
     morphs := ["stis", "u", "jeʃ"]
     source := [
@@ -521,7 +609,7 @@ def ukrainian_plain_prs : Form Cell :=
 def upper_sorbian_plain_lform : Form Cell :=
   { id := "stojkovic2026_upper_sorbian_plain_lform"
     lexeme := Lexemes.buy_upper_sorbian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "kupovawa"
     morphs := ["kup", "ov", "a", "w", "a"]
     source := [
@@ -531,7 +619,7 @@ def upper_sorbian_plain_lform : Form Cell :=
 def upper_sorbian_plain_prs : Form Cell :=
   { id := "stojkovic2026_upper_sorbian_plain_prs"
     lexeme := Lexemes.buy_upper_sorbian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "kupujeʃ"
     morphs := ["kup", "u", "je", "ʃ"]
     source := [
@@ -541,7 +629,7 @@ def upper_sorbian_plain_prs : Form Cell :=
 def belarusian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_belarusian_palatal_lform"
     lexeme := Lexemes.battle_belarusian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "vajavala"
     morphs := ["vaj", "av", "a", "l", "a"]
     source := [
@@ -551,7 +639,7 @@ def belarusian_palatal_lform : Form Cell :=
 def belarusian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_belarusian_palatal_prs"
     lexeme := Lexemes.battle_belarusian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "vajujeʃ"
     morphs := ["vaj", "u", "je", "ʃ"]
     source := [
@@ -561,7 +649,7 @@ def belarusian_palatal_prs : Form Cell :=
 def bunyev_ac_palatal_lform : Form Cell :=
   { id := "stojkovic2026_bunyev_ac_palatal_lform"
     lexeme := Lexemes.prune_bunyev_ac
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "katʃovala"
     morphs := ["katʃ", "ov", "a", "l", "a"]
     source := [
@@ -571,7 +659,7 @@ def bunyev_ac_palatal_lform : Form Cell :=
 def bunyev_ac_palatal_prs : Form Cell :=
   { id := "stojkovic2026_bunyev_ac_palatal_prs"
     lexeme := Lexemes.prune_bunyev_ac
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "katʃujeʃ"
     morphs := ["katʃ", "u", "je", "ʃ"]
     source := [
@@ -581,7 +669,7 @@ def bunyev_ac_palatal_prs : Form Cell :=
 def czech_palatal_lform : Form Cell :=
   { id := "stojkovic2026_czech_palatal_lform"
     lexeme := Lexemes.whip_czech
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "bitʃovala"
     morphs := ["bitʃ", "ov", "a", "l", "a"]
     source := [
@@ -591,7 +679,7 @@ def czech_palatal_lform : Form Cell :=
 def czech_palatal_prs : Form Cell :=
   { id := "stojkovic2026_czech_palatal_prs"
     lexeme := Lexemes.whip_czech
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "bitʃujeʃ"
     morphs := ["bitʃ", "u", "je", "ʃ"]
     source := [
@@ -601,7 +689,7 @@ def czech_palatal_prs : Form Cell :=
 def kashubian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_kashubian_palatal_lform"
     lexeme := Lexemes.date_kashubian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "vrəjovawa"
     morphs := ["vrəj", "ov", "a", "w", "a"]
     source := [
@@ -611,7 +699,7 @@ def kashubian_palatal_lform : Form Cell :=
 def kashubian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_kashubian_palatal_prs"
     lexeme := Lexemes.date_kashubian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "vrəjujeʃ"
     morphs := ["vrəj", "u", "je", "ʃ"]
     source := [
@@ -621,7 +709,7 @@ def kashubian_palatal_prs : Form Cell :=
 def lower_sorbian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_lower_sorbian_palatal_lform"
     lexeme := Lexemes.wander_lower_sorbian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "puɕovawa"
     morphs := ["puɕ", "ov", "a", "w", "a"]
     source := [
@@ -631,7 +719,7 @@ def lower_sorbian_palatal_lform : Form Cell :=
 def lower_sorbian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_lower_sorbian_palatal_prs"
     lexeme := Lexemes.wander_lower_sorbian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "puɕujeʃ"
     morphs := ["puɕ", "u", "je", "ʃ"]
     source := [
@@ -641,7 +729,7 @@ def lower_sorbian_palatal_prs : Form Cell :=
 def pannonian_rusyn_palatal_lform : Form Cell :=
   { id := "stojkovic2026_pannonian_rusyn_palatal_lform"
     lexeme := Lexemes.reign_pannonian_rusyn
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "kraʎovala"
     morphs := ["kraʎ", "ov", "a", "l", "a"]
     source := [
@@ -651,7 +739,7 @@ def pannonian_rusyn_palatal_lform : Form Cell :=
 def pannonian_rusyn_palatal_prs : Form Cell :=
   { id := "stojkovic2026_pannonian_rusyn_palatal_prs"
     lexeme := Lexemes.reign_pannonian_rusyn
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "kraʎujeʃ"
     morphs := ["kraʎ", "u", "je", "ʃ"]
     source := [
@@ -661,7 +749,7 @@ def pannonian_rusyn_palatal_prs : Form Cell :=
 def podlachian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_podlachian_palatal_lform"
     lexeme := Lexemes.grub_podlachian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "kartʃovawa"
     morphs := ["kartʃ", "ov", "a", "w", "a"]
     source := [
@@ -671,7 +759,7 @@ def podlachian_palatal_lform : Form Cell :=
 def podlachian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_podlachian_palatal_prs"
     lexeme := Lexemes.grub_podlachian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "kartʃujeʃ"
     morphs := ["kartʃ", "u", "je", "ʃ"]
     source := [
@@ -681,7 +769,7 @@ def podlachian_palatal_prs : Form Cell :=
 def polish_palatal_lform : Form Cell :=
   { id := "stojkovic2026_polish_palatal_lform"
     lexeme := Lexemes.accommodate_polish
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "hotel'ovawa"
     morphs := ["hotel'", "ov", "a", "w", "a"]
     source := [
@@ -691,7 +779,7 @@ def polish_palatal_lform : Form Cell :=
 def polish_palatal_prs : Form Cell :=
   { id := "stojkovic2026_polish_palatal_prs"
     lexeme := Lexemes.accommodate_polish
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "hotel'ujeʃ"
     morphs := ["hotel'", "u", "je", "ʃ"]
     source := [
@@ -701,7 +789,7 @@ def polish_palatal_prs : Form Cell :=
 def slovak_palatal_lform : Form Cell :=
   { id := "stojkovic2026_slovak_palatal_lform"
     lexeme := Lexemes.battle_slovak
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "bojovala"
     morphs := ["boj", "ov", "a", "l", "a"]
     source := [
@@ -712,7 +800,7 @@ def slovak_palatal_lform : Form Cell :=
 def slovak_palatal_prs : Form Cell :=
   { id := "stojkovic2026_slovak_palatal_prs"
     lexeme := Lexemes.battle_slovak
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "bojujeʃ"
     morphs := ["boj", "u", "je", "ʃ"]
     source := [
@@ -723,7 +811,7 @@ def slovak_palatal_prs : Form Cell :=
 def silesian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_silesian_palatal_lform"
     lexeme := Lexemes.whip_silesian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "pajtɕovawa"
     morphs := ["pajtɕ", "ov", "a", "w", "a"]
     source := [
@@ -733,7 +821,7 @@ def silesian_palatal_lform : Form Cell :=
 def silesian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_silesian_palatal_prs"
     lexeme := Lexemes.whip_silesian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "pajtɕujeʃ"
     morphs := ["pajtɕ", "u", "je", "ʃ"]
     source := [
@@ -743,7 +831,7 @@ def silesian_palatal_prs : Form Cell :=
 def upper_sorbian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_upper_sorbian_palatal_lform"
     lexeme := Lexemes.translate_upper_sorbian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "preloʒovawa"
     morphs := ["preloʒ", "ov", "a", "w", "a"]
     source := [
@@ -753,7 +841,7 @@ def upper_sorbian_palatal_lform : Form Cell :=
 def upper_sorbian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_upper_sorbian_palatal_prs"
     lexeme := Lexemes.translate_upper_sorbian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "preloʒujeʃ"
     morphs := ["preloʒ", "u", "je", "ʃ"]
     source := [
@@ -763,7 +851,7 @@ def upper_sorbian_palatal_prs : Form Cell :=
 def bos_cro_mon_ser_palatal_lform : Form Cell :=
   { id := "stojkovic2026_bos_cro_mon_ser_palatal_lform"
     lexeme := Lexemes.be_teacher_bos_cro_mon_ser
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "utʃiteʎevala"
     morphs := ["utʃiteʎ", "ev", "a", "l", "a"]
     source := [
@@ -773,7 +861,7 @@ def bos_cro_mon_ser_palatal_lform : Form Cell :=
 def bos_cro_mon_ser_palatal_prs : Form Cell :=
   { id := "stojkovic2026_bos_cro_mon_ser_palatal_prs"
     lexeme := Lexemes.be_teacher_bos_cro_mon_ser
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "utʃiteʎujeʃ"
     morphs := ["utʃiteʎ", "u", "je", "ʃ"]
     source := [
@@ -783,7 +871,7 @@ def bos_cro_mon_ser_palatal_prs : Form Cell :=
 def carpathian_rusyn_palatal_lform : Form Cell :=
   { id := "stojkovic2026_carpathian_rusyn_palatal_lform"
     lexeme := Lexemes.compare_carpathian_rusyn
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "stupɲevala"
     morphs := ["stupɲ", "ev", "a", "l", "a"]
     source := [
@@ -793,7 +881,7 @@ def carpathian_rusyn_palatal_lform : Form Cell :=
 def carpathian_rusyn_palatal_prs : Form Cell :=
   { id := "stojkovic2026_carpathian_rusyn_palatal_prs"
     lexeme := Lexemes.compare_carpathian_rusyn
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "stupɲujeʃ"
     morphs := ["stupɲ", "u", "je", "ʃ"]
     source := [
@@ -803,7 +891,7 @@ def carpathian_rusyn_palatal_prs : Form Cell :=
 def russian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_russian_palatal_lform"
     lexeme := Lexemes.swindle_russian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "muxlʲevala"
     morphs := ["muxlʲ", "ev", "a", "l", "a"]
     source := [
@@ -813,7 +901,7 @@ def russian_palatal_lform : Form Cell :=
 def russian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_russian_palatal_prs"
     lexeme := Lexemes.swindle_russian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "muxlʲujeʃ"
     morphs := ["muxlʲ", "u", "je", "ʃ"]
     source := [
@@ -823,7 +911,7 @@ def russian_palatal_prs : Form Cell :=
 def slovenian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_slovenian_palatal_lform"
     lexeme := Lexemes.rain_slovenian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "deʒevala"
     morphs := ["deʒ", "ev", "a", "l", "a"]
     source := [
@@ -833,7 +921,7 @@ def slovenian_palatal_lform : Form Cell :=
 def slovenian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_slovenian_palatal_prs"
     lexeme := Lexemes.rain_slovenian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "deʒujeʃ"
     morphs := ["deʒ", "u", "je", "ʃ"]
     source := [
@@ -843,7 +931,7 @@ def slovenian_palatal_prs : Form Cell :=
 def bulgarian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_bulgarian_palatal_lform"
     lexeme := Lexemes.jitter_bulgarian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "najeʒuvala"
     morphs := ["najeʒ", "uv", "a", "l", "a"]
     source := [
@@ -853,7 +941,7 @@ def bulgarian_palatal_lform : Form Cell :=
 def bulgarian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_bulgarian_palatal_prs"
     lexeme := Lexemes.jitter_bulgarian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "najeʒuvaʃ"
     morphs := ["najeʒ", "uv", "a", "ʃ"]
     source := [
@@ -863,7 +951,7 @@ def bulgarian_palatal_prs : Form Cell :=
 def lemko_rusyn_palatal_lform : Form Cell :=
   { id := "stojkovic2026_lemko_rusyn_palatal_lform"
     lexeme := Lexemes.adore_lemko_rusyn
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "oboʒuvala"
     morphs := ["oboʒ", "uv", "a", "l", "a"]
     source := [
@@ -873,7 +961,7 @@ def lemko_rusyn_palatal_lform : Form Cell :=
 def lemko_rusyn_palatal_prs : Form Cell :=
   { id := "stojkovic2026_lemko_rusyn_palatal_prs"
     lexeme := Lexemes.adore_lemko_rusyn
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "oboʒujeʃ"
     morphs := ["oboʒ", "u", "je", "ʃ"]
     source := [
@@ -883,7 +971,7 @@ def lemko_rusyn_palatal_prs : Form Cell :=
 def macedonian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_macedonian_palatal_lform"
     lexeme := Lexemes.spend_night_macedonian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "nocuvala"
     morphs := ["noc", "uv", "a", "l", "a"]
     source := [
@@ -893,7 +981,7 @@ def macedonian_palatal_lform : Form Cell :=
 def macedonian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_macedonian_palatal_prs"
     lexeme := Lexemes.spend_night_macedonian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "nocuvaʃ"
     morphs := ["noc", "uv", "a", "ʃ"]
     source := [
@@ -903,7 +991,7 @@ def macedonian_palatal_prs : Form Cell :=
 def ukrainian_palatal_lform : Form Cell :=
   { id := "stojkovic2026_ukrainian_palatal_lform"
     lexeme := Lexemes.be_late_ukrainian
-    cell := l_form_f_sg
+    cell := .l_form_f_sg
     form := "zapizɲuvala"
     morphs := ["zapizɲ", "uv", "a", "l", "a"]
     source := [
@@ -913,12 +1001,130 @@ def ukrainian_palatal_lform : Form Cell :=
 def ukrainian_palatal_prs : Form Cell :=
   { id := "stojkovic2026_ukrainian_palatal_prs"
     lexeme := Lexemes.be_late_ukrainian
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "zapizɲujeʃ"
     morphs := ["zapizɲ", "u", "je", "ʃ"]
     source := [
       ⟨"stojkovic-2026", "Table 2"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .abolish_belarusian => fun
+    | .l_form_f_sg => [Wordlist.belarusian_plain_lform]
+    | .prs_2sg => [Wordlist.belarusian_plain_prs]
+  | .care_for_bos_cro_mon_ser => fun
+    | .l_form_f_sg => [Wordlist.bos_cro_mon_ser_plain_lform]
+    | .prs_2sg => [Wordlist.bos_cro_mon_ser_plain_prs]
+  | .kiss_bulgarian => fun
+    | .l_form_f_sg => [Wordlist.bulgarian_plain_lform]
+    | .prs_2sg => [Wordlist.bulgarian_plain_prs]
+  | .swear_at_god_bunyev_ac => fun
+    | .l_form_f_sg => [Wordlist.bunyev_ac_plain_lform]
+    | .prs_2sg => [Wordlist.bunyev_ac_plain_prs]
+  | .talk_carpathian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.carpathian_rusyn_plain_lform]
+    | .prs_2sg => [Wordlist.carpathian_rusyn_plain_prs]
+  | .buy_czech => fun
+    | .l_form_f_sg => [Wordlist.czech_plain_lform]
+    | .prs_2sg => [Wordlist.czech_plain_prs]
+  | .get_engaged_kashubian => fun
+    | .l_form_f_sg => [Wordlist.kashubian_plain_lform]
+    | .prs_2sg => [Wordlist.kashubian_plain_prs]
+  | .draw_lemko_rusyn => fun
+    | .l_form_f_sg => [Wordlist.lemko_rusyn_plain_lform]
+    | .prs_2sg => [Wordlist.lemko_rusyn_plain_prs]
+  | .paint_lower_sorbian => fun
+    | .l_form_f_sg => [Wordlist.lower_sorbian_plain_lform]
+    | .prs_2sg => [Wordlist.lower_sorbian_plain_prs]
+  | .believe_macedonian => fun
+    | .l_form_f_sg => [Wordlist.macedonian_plain_lform]
+    | .prs_2sg => [Wordlist.macedonian_plain_prs]
+  | .serve_pannonian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.pannonian_rusyn_plain_lform]
+    | .prs_2sg => [Wordlist.pannonian_rusyn_plain_prs]
+  | .aim_podlachian => fun
+    | .l_form_f_sg => [Wordlist.podlachian_plain_lform]
+    | .prs_2sg => [Wordlist.podlachian_plain_prs]
+  | .work_polish => fun
+    | .l_form_f_sg => [Wordlist.polish_plain_lform]
+    | .prs_2sg => [Wordlist.polish_plain_prs]
+  | .complain_russian => fun
+    | .l_form_f_sg => [Wordlist.russian_plain_lform]
+    | .prs_2sg => [Wordlist.russian_plain_prs]
+  | .darn_silesian => fun
+    | .l_form_f_sg => [Wordlist.silesian_plain_lform]
+    | .prs_2sg => [Wordlist.silesian_plain_prs]
+  | .battle_slovak => fun
+    | .l_form_f_sg => [Wordlist.slovak_palatal_lform]
+    | .prs_2sg => [Wordlist.slovak_palatal_prs]
+  | .travel_slovenian => fun
+    | .l_form_f_sg => [Wordlist.slovenian_plain_lform]
+    | .prs_2sg => [Wordlist.slovenian_plain_prs]
+  | .squeeze_ukrainian => fun
+    | .l_form_f_sg => [Wordlist.ukrainian_plain_lform]
+    | .prs_2sg => [Wordlist.ukrainian_plain_prs]
+  | .buy_upper_sorbian => fun
+    | .l_form_f_sg => [Wordlist.upper_sorbian_plain_lform]
+    | .prs_2sg => [Wordlist.upper_sorbian_plain_prs]
+  | .battle_belarusian => fun
+    | .l_form_f_sg => [Wordlist.belarusian_palatal_lform]
+    | .prs_2sg => [Wordlist.belarusian_palatal_prs]
+  | .prune_bunyev_ac => fun
+    | .l_form_f_sg => [Wordlist.bunyev_ac_palatal_lform]
+    | .prs_2sg => [Wordlist.bunyev_ac_palatal_prs]
+  | .whip_czech => fun
+    | .l_form_f_sg => [Wordlist.czech_palatal_lform]
+    | .prs_2sg => [Wordlist.czech_palatal_prs]
+  | .date_kashubian => fun
+    | .l_form_f_sg => [Wordlist.kashubian_palatal_lform]
+    | .prs_2sg => [Wordlist.kashubian_palatal_prs]
+  | .wander_lower_sorbian => fun
+    | .l_form_f_sg => [Wordlist.lower_sorbian_palatal_lform]
+    | .prs_2sg => [Wordlist.lower_sorbian_palatal_prs]
+  | .reign_pannonian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.pannonian_rusyn_palatal_lform]
+    | .prs_2sg => [Wordlist.pannonian_rusyn_palatal_prs]
+  | .grub_podlachian => fun
+    | .l_form_f_sg => [Wordlist.podlachian_palatal_lform]
+    | .prs_2sg => [Wordlist.podlachian_palatal_prs]
+  | .accommodate_polish => fun
+    | .l_form_f_sg => [Wordlist.polish_palatal_lform]
+    | .prs_2sg => [Wordlist.polish_palatal_prs]
+  | .whip_silesian => fun
+    | .l_form_f_sg => [Wordlist.silesian_palatal_lform]
+    | .prs_2sg => [Wordlist.silesian_palatal_prs]
+  | .translate_upper_sorbian => fun
+    | .l_form_f_sg => [Wordlist.upper_sorbian_palatal_lform]
+    | .prs_2sg => [Wordlist.upper_sorbian_palatal_prs]
+  | .be_teacher_bos_cro_mon_ser => fun
+    | .l_form_f_sg => [Wordlist.bos_cro_mon_ser_palatal_lform]
+    | .prs_2sg => [Wordlist.bos_cro_mon_ser_palatal_prs]
+  | .compare_carpathian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.carpathian_rusyn_palatal_lform]
+    | .prs_2sg => [Wordlist.carpathian_rusyn_palatal_prs]
+  | .swindle_russian => fun
+    | .l_form_f_sg => [Wordlist.russian_palatal_lform]
+    | .prs_2sg => [Wordlist.russian_palatal_prs]
+  | .rain_slovenian => fun
+    | .l_form_f_sg => [Wordlist.slovenian_palatal_lform]
+    | .prs_2sg => [Wordlist.slovenian_palatal_prs]
+  | .jitter_bulgarian => fun
+    | .l_form_f_sg => [Wordlist.bulgarian_palatal_lform]
+    | .prs_2sg => [Wordlist.bulgarian_palatal_prs]
+  | .adore_lemko_rusyn => fun
+    | .l_form_f_sg => [Wordlist.lemko_rusyn_palatal_lform]
+    | .prs_2sg => [Wordlist.lemko_rusyn_palatal_prs]
+  | .spend_night_macedonian => fun
+    | .l_form_f_sg => [Wordlist.macedonian_palatal_lform]
+    | .prs_2sg => [Wordlist.macedonian_palatal_prs]
+  | .be_late_ukrainian => fun
+    | .l_form_f_sg => [Wordlist.ukrainian_palatal_lform]
+    | .prs_2sg => [Wordlist.ukrainian_palatal_prs]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -1230,16 +1436,16 @@ def ukrainian_palatal_prs.analysis : Analysis :=
     root := Root.palatal }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.abolish_belarusian, Lexemes.care_for_bos_cro_mon_ser,
-  Lexemes.kiss_bulgarian, Lexemes.swear_at_god_bunyev_ac, Lexemes.talk_carpathian_rusyn,
-  Lexemes.buy_czech, Lexemes.get_engaged_kashubian, Lexemes.draw_lemko_rusyn,
-  Lexemes.paint_lower_sorbian, Lexemes.believe_macedonian, Lexemes.serve_pannonian_rusyn,
-  Lexemes.aim_podlachian, Lexemes.work_polish, Lexemes.complain_russian, Lexemes.darn_silesian,
-  Lexemes.battle_slovak, Lexemes.travel_slovenian, Lexemes.squeeze_ukrainian,
-  Lexemes.buy_upper_sorbian, Lexemes.battle_belarusian, Lexemes.prune_bunyev_ac, Lexemes.whip_czech,
-  Lexemes.date_kashubian, Lexemes.wander_lower_sorbian, Lexemes.reign_pannonian_rusyn,
-  Lexemes.grub_podlachian, Lexemes.accommodate_polish, Lexemes.whip_silesian,
-  Lexemes.translate_upper_sorbian, Lexemes.be_teacher_bos_cro_mon_ser,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.abolish_belarusian,
+  Lexemes.care_for_bos_cro_mon_ser, Lexemes.kiss_bulgarian, Lexemes.swear_at_god_bunyev_ac,
+  Lexemes.talk_carpathian_rusyn, Lexemes.buy_czech, Lexemes.get_engaged_kashubian,
+  Lexemes.draw_lemko_rusyn, Lexemes.paint_lower_sorbian, Lexemes.believe_macedonian,
+  Lexemes.serve_pannonian_rusyn, Lexemes.aim_podlachian, Lexemes.work_polish,
+  Lexemes.complain_russian, Lexemes.darn_silesian, Lexemes.battle_slovak, Lexemes.travel_slovenian,
+  Lexemes.squeeze_ukrainian, Lexemes.buy_upper_sorbian, Lexemes.battle_belarusian,
+  Lexemes.prune_bunyev_ac, Lexemes.whip_czech, Lexemes.date_kashubian, Lexemes.wander_lower_sorbian,
+  Lexemes.reign_pannonian_rusyn, Lexemes.grub_podlachian, Lexemes.accommodate_polish,
+  Lexemes.whip_silesian, Lexemes.translate_upper_sorbian, Lexemes.be_teacher_bos_cro_mon_ser,
   Lexemes.compare_carpathian_rusyn, Lexemes.swindle_russian, Lexemes.rain_slovenian,
   Lexemes.jitter_bulgarian, Lexemes.adore_lemko_rusyn, Lexemes.spend_night_macedonian,
   Lexemes.be_late_ukrainian]

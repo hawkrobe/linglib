@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `ArregiPietraszko2021`: word forms
@@ -24,31 +25,50 @@ inductive Verb where
   | auxiliary
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.rel_cl1 : Lexeme :=
+def Lexemes.rel_cl1 : CLDF.Wordlist.Lexeme :=
   { id := "rel_cl1", languageId := "nort2795", parameterId := "rel_cl1" }
 
-def Lexemes.rel_cl9 : Lexeme :=
+def Lexemes.rel_cl9 : CLDF.Wordlist.Lexeme :=
   { id := "rel_cl9", languageId := "nort2795", parameterId := "rel_cl9" }
 
-def Lexemes.rel_cl7 : Lexeme :=
+def Lexemes.rel_cl7 : CLDF.Wordlist.Lexeme :=
   { id := "rel_cl7", languageId := "nort2795", parameterId := "rel_cl7" }
 
-def Lexemes.rel_cl11 : Lexeme :=
+def Lexemes.rel_cl11 : CLDF.Wordlist.Lexeme :=
   { id := "rel_cl11", languageId := "nort2795", parameterId := "rel_cl11" }
 
-def Lexemes.do_3sg_neg : Lexeme :=
+def Lexemes.do_3sg_neg : CLDF.Wordlist.Lexeme :=
   { id := "do_3sg_neg", languageId := "stan1293", parameterId := "do_3sg_neg" }
 
-def Lexemes.have_pst_neg : Lexeme :=
+def Lexemes.have_pst_neg : CLDF.Wordlist.Lexeme :=
   { id := "have_pst_neg", languageId := "stan1293", parameterId := "have_pst_neg" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | rel_cl1
+  | rel_cl9
+  | rel_cl7
+  | rel_cl11
+  | do_3sg_neg
+  | have_pst_neg
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .rel_cl1 => Lexemes.rel_cl1
+  | .rel_cl9 => Lexemes.rel_cl9
+  | .rel_cl7 => Lexemes.rel_cl7
+  | .rel_cl11 => Lexemes.rel_cl11
+  | .do_3sg_neg => Lexemes.do_3sg_neg
+  | .have_pst_neg => Lexemes.have_pst_neg
 
 def f_19_cl1 : Form Cell :=
   { id := "arregipietraszko2021_19_cl1"
     lexeme := Lexemes.rel_cl1
-    cell := {}
+    cell := ()
     form := "o"
     segments := ["o"]
     source := [
@@ -58,7 +78,7 @@ def f_19_cl1 : Form Cell :=
 def f_19_cl9 : Form Cell :=
   { id := "arregipietraszko2021_19_cl9"
     lexeme := Lexemes.rel_cl9
-    cell := {}
+    cell := ()
     form := "e"
     segments := ["e"]
     source := [
@@ -68,7 +88,7 @@ def f_19_cl9 : Form Cell :=
 def f_19_cl7 : Form Cell :=
   { id := "arregipietraszko2021_19_cl7"
     lexeme := Lexemes.rel_cl7
-    cell := {}
+    cell := ()
     form := "esi"
     segments := ["e", "s", "i"]
     source := [
@@ -78,7 +98,7 @@ def f_19_cl7 : Form Cell :=
 def f_19_cl11 : Form Cell :=
   { id := "arregipietraszko2021_19_cl11"
     lexeme := Lexemes.rel_cl11
-    cell := {}
+    cell := ()
     form := "olu"
     segments := ["o", "l", "u"]
     source := [
@@ -88,7 +108,7 @@ def f_19_cl11 : Form Cell :=
 def doesnt : Form Cell :=
   { id := "arregipietraszko2021_doesnt"
     lexeme := Lexemes.do_3sg_neg
-    cell := {}
+    cell := ()
     form := "doesn't"
     segments := ["doe", "s", "n't"]
     source := [
@@ -98,12 +118,25 @@ def doesnt : Form Cell :=
 def hadnt : Form Cell :=
   { id := "arregipietraszko2021_hadnt"
     lexeme := Lexemes.have_pst_neg
-    cell := {}
+    cell := ()
     form := "hadn't"
     segments := ["ha", "d", "n't"]
     source := [
       ⟨"arregi-pietraszko-2021", "p. 264"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .rel_cl1 => fun _ => [Wordlist.f_19_cl1]
+  | .rel_cl9 => fun _ => [Wordlist.f_19_cl9]
+  | .rel_cl7 => fun _ => [Wordlist.f_19_cl7]
+  | .rel_cl11 => fun _ => [Wordlist.f_19_cl11]
+  | .do_3sg_neg => fun _ => [Wordlist.doesnt]
+  | .have_pst_neg => fun _ => [Wordlist.hadnt]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -152,8 +185,8 @@ def hadnt.analysis : Analysis :=
     verb := some Verb.auxiliary }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.rel_cl1, Lexemes.rel_cl9, Lexemes.rel_cl7, Lexemes.rel_cl11,
-  Lexemes.do_3sg_neg, Lexemes.have_pst_neg]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.rel_cl1, Lexemes.rel_cl9, Lexemes.rel_cl7,
+  Lexemes.rel_cl11, Lexemes.do_3sg_neg, Lexemes.have_pst_neg]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [f_19_cl1, f_19_cl9, f_19_cl7, f_19_cl11, doesnt, hadnt]

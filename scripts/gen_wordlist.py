@@ -37,8 +37,16 @@ Paralex's lexemes and cells and four linglib extensions:
 
 A cell's `Features` are Universal Dependencies features in the CoNLL-U syntax, checked against
 `Linglib/Data/UD/Features.lean`, and features named by a key of `Types`; a dataset with the latter
-gets a `Cell` structure extending `UD.MorphFeatures`. A form without `Cell` has the empty cell. A
-form's `Judgment` is the name of a mark of `Judgment` other than `variable`, `acceptable` when
+gets a `Features` structure extending `UD.MorphFeatures`.
+
+The table is emitted as a function. `Cell` is the finite type of the rows of the `CellTable`, one
+constructor per row under the row's `ID`, with `Cell.features`; `Lexeme` is the finite type of
+the rows of the `LexemeTable`, with `Lexeme.row`; and `Lexeme.forms` and `Lexeme.marked` give the
+forms of a lexeme in a cell that the sources accept and that they mark, by cases, in the order
+of the data. A dataset with no `CellTable` has `Cell := Unit`, each lexeme's forms standing in
+one unnamed cell, and one in which only some forms name a cell has its forms in `Option Cell`.
+A study quantifies over `Lexeme` and `Cell` and reads the table through these functions; it
+does not filter the lists of forms by identifier. A form's `Judgment` is the name of a mark of `Judgment` other than `variable`, `acceptable` when
 absent; the
 accepted forms are emitted in `all`, the others in `marked`. An analysis column's `Type` is
 `String`, `List String` or a key of `Types`; its field is an `Option` unless every form's analysis
@@ -111,6 +119,11 @@ TABLES = {
 TOP = ["description", "Types", "CellTable", "ParameterTable", "LexemeTable", "FormTable",
        "FormRelationTable", "ParadigmTable", "RootClassTable", "AnalysisColumns", "AnalysisTable"]
 TYPE_KEYS = ["Value", "Lean", "Description"]
+
+
+def ctor_name(name: str) -> str:
+    """`name` as a constructor, quoted where it is a word Lean reserves."""
+    return f"«{name}»" if name in KEYWORDS else name
 
 
 def fail(msg: str):
@@ -341,23 +354,43 @@ class Module:
         if extended:
             extra = "\n".join(f"  /-- The `{t}` feature. -/\n  {lower_first(t)} : Flat {t} := ⊥"
                               for t in extended)
-            self.out.append("/-- A cell of the source's tables, by its Universal Dependencies "
-                            "features and the features UD\nlacks. -/\n"
-                            f"structure Cell extends UD.MorphFeatures where\n{extra}\n"
+            self.out.append("/-- The features of a cell: its Universal Dependencies features "
+                            "and the features UD lacks. -/\n"
+                            f"structure Features extends UD.MorphFeatures where\n{extra}\n"
                             "  deriving DecidableEq, Repr")
-        else:
-            self.out.append("/-- A cell of the source's tables, by its Universal Dependencies "
-                            "features. -/\nabbrev Cell := UD.MorphFeatures")
-        self.names.add("Cell")
-        for cid, (label, feats, fields) in parsed.items():
-            head = f"def {self.name(cid, f'cell {cid!r}')} : Cell :="
-            items = [f"{f} := {v}" for f, v in fields]
-            body = head + (" { " + ", ".join(items) + " }" if items else " {}")
-            if len(body) > WIDTH:
-                body = fill(head + "\n  { ", items, " }", "    ")
-            label = doc(label, cid)
-            self.out.append(docstring(f"The {label} cell, `{feats or '∅'}`.") + "\n" + body)
+        elif parsed:
+            self.out.append("/-- The features of a cell, its Universal Dependencies features. -/\n"
+                            "abbrev Features := UD.MorphFeatures")
+        self.names.update({"Cell", "Features"})
         self.cell_ids = set(parsed)
+        forms = self.data.get("FormTable") or []
+        celled = [isinstance(r, dict) and r.get("Cell") is not None for r in forms]
+        if not parsed:
+            # a source with no table of cells gives each lexeme its forms in one unnamed cell
+            self.cellty, self.cell_of = "Cell", lambda c: "()"
+            self.out.append("/-- The source's tables have no cells: a lexeme's forms stand in one "
+                            "unnamed cell. -/\nabbrev Cell := Unit")
+            return
+        if all(celled):
+            self.cellty, self.cell_of = "Cell", lambda c: f".{ctor_name(c)}"
+        else:
+            self.cellty = "(Option Cell)"
+            self.cell_of = lambda c: f"some .{ctor_name(c)}" if c else "none"
+        ctors, arms = [], []
+        for cid, (label, feats, fields) in parsed.items():
+            where = f"cell {cid!r}"
+            self.name("Cell." + cid, where)
+            ctors.append(docstring(f"The {doc(label, cid)} cell, `{feats or '∅'}`.", "  ")
+                         + f"\n  | {ctor_name(cid)}")
+            items = [f"{f} := {v}" for f, v in fields]
+            arm = f"  | .{ctor_name(cid)} =>" + (" { " + ", ".join(items) + " }" if items else " {}")
+            if len(arm) > WIDTH:
+                arm = fill(f"  | .{ctor_name(cid)} =>\n    {{ ", items, " }", "      ")
+            arms.append(arm)
+        self.out.append("/-- The cells of the source's tables. -/\ninductive Cell where\n"
+                        + "\n".join(ctors) + "\n  deriving DecidableEq, Repr, Fintype")
+        self.out.append("/-- The features of each cell. -/\n"
+                        "def Cell.features : Cell → Features\n" + "\n".join(arms))
 
     def lexemes(self):
         params = set()
@@ -389,14 +422,23 @@ class Module:
                 if r["POS"] not in self.upos:
                     fail(f"{where}: POS {r['POS']!r} is not a UD.UPOS constructor")
                 fields.append(f"pos := ↑UD.UPOS.{r['POS']}")
-            self.out.append(fill(f"def {self.name('Lexemes.' + lid, where)} : Lexeme :=\n  {{ ",
-                                 fields, " }", "    "))
+            self.out.append(fill(f"def {self.name('Lexemes.' + lid, where)} : "
+                                 "CLDF.Wordlist.Lexeme :=\n  { ", fields, " }", "    "))
             self.lexeme_ids.append(lid)
+        if self.lexeme_ids:
+            self.names.add("Lexeme")
+            self.out.append("/-- The lexemes of the data. -/\ninductive Lexeme where\n"
+                            + "\n".join(f"  | {ctor_name(l)}" for l in self.lexeme_ids)
+                            + "\n  deriving DecidableEq, Repr, Fintype")
+            self.out.append("/-- The row of each lexeme. -/\n"
+                            "def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme\n"
+                            + "\n".join(f"  | .{ctor_name(l)} => Lexemes.{l}" for l in self.lexeme_ids))
 
     def forms(self):
         self.form_rows = {}
         self.local_of = {}
         self.accepted, self.marked = [], []
+        self.table = {}
         for r in self.data.get("FormTable") or []:
             check_keys(r, "FormTable", "FormTable row")
             rid = req_id(r, "ID", "FormTable row")
@@ -415,7 +457,7 @@ class Module:
                 fail(f"{where}: Judgment {j!r} is not one of {sorted(JUDGMENTS - {'acceptable'})}")
             local = self.name(lean_identifier(rid, self.prefix), where)
             lines = [f"{{ id := {lean_string(rid)}", f"lexeme := Lexemes.{lx}",
-                     f"cell := {cell if cell else '{}'}",
+                     f"cell := {self.cell_of(cell)}",
                      f"form := {lean_string(req(r, 'Form', where))}"]
             for col, field in (("Segments", "segments"), ("Morphs", "morphs")):
                 if col in r:
@@ -424,10 +466,34 @@ class Module:
             if j != "acceptable":
                 lines.append(f"judgment := .{j}")
             lines.append(f"source := {emit_sources(r.get('Source'), self.keys, where, '    ')} }}")
-            self.out.append(f"def {local} : Form Cell :=\n  " + "\n    ".join(lines))
+            self.out.append(f"def {local} : Form {self.cellty} :=\n  " + "\n    ".join(lines))
             self.form_rows[rid] = r
             self.local_of[rid] = local
             (self.accepted if j == "acceptable" else self.marked).append(local)
+            self.table.setdefault((j == "acceptable", lx, cell), []).append(local)
+
+    def table_fun(self, name: str, text: str, accepted: bool) -> str:
+        """The forms of each lexeme in each cell, by cases on the lexeme and then on the cell."""
+        # a form may share its name with a lexeme, whose constructor the definition would see first
+        q = lambda fs: [f"Wordlist.{f}" for f in fs]
+        arms = []
+        for lx in self.lexeme_ids:
+            mine = {c: fs for (a, l, c), fs in self.table.items() if a == accepted and l == lx}
+            if not mine:
+                continue
+            if self.cell_ids:
+                ncells = len(self.cell_ids) + (self.cellty != "Cell")
+                inner = [fill(f"    | {self.cell_of(c)} => [", q(fs), "]", "      ")
+                         for c, fs in mine.items()]
+                if len(mine) < ncells:
+                    inner.append("    | _ => []")
+                arms.append(f"  | .{ctor_name(lx)} => fun\n" + "\n".join(inner))
+            else:
+                arms.append(fill(f"  | .{ctor_name(lx)} => fun _ => [", q(mine[None]), "]", "    "))
+        if len(arms) < len(self.lexeme_ids):
+            arms.append("  | _ => fun _ => []")
+        return (docstring(text) + f"\ndef Lexeme.{name} : Lexeme → {self.cellty} → "
+                f"List (Form {self.cellty})\n" + "\n".join(arms))
 
     def form_list(self, r: dict, lx: str, where: str) -> list[str]:
         fs = r.get("Form_IDs")
@@ -467,7 +533,7 @@ class Module:
             n = self.name(f"{pid}.paradigm", where)
             self.paradigm_names.append(n)
             src = emit_sources(r.get('Source'), self.keys, where, '    ')
-            self.out.append(f"def {n} : Paradigm Cell :=\n{self.members(pid, lx, fs)}\n"
+            self.out.append(f"def {n} : Paradigm {self.cellty} :=\n{self.members(pid, lx, fs)}\n"
                             f"    source := {src} }}")
 
     def members(self, rid: str, lx: str, fs: list[str]) -> str:
@@ -492,14 +558,14 @@ class Module:
                     fail(f"{where}: cell {c!r} not in CellTable")
                 if not (isinstance(letter, str) and re.fullmatch(r"[A-Z]", letter)):
                     fail(f"{where}: class of {c!r} must be one capital letter")
-                pairs.append(f"({c}, {ord(letter) - ord('A')})")
+                pairs.append(f"({self.cell_of(c)}, {ord(letter) - ord('A')})")
             for f in fs:
                 if self.form_rows[f].get("Cell") not in cls:
                     fail(f"{where}: form {f!r} is in a cell with no class")
             n = self.name(f"{cid}.roots", where)
             self.roots_names.append(n)
             src = emit_sources(r.get('Source'), self.keys, where, '    ')
-            self.out.append(f"def {n} : RootClasses Cell :=\n{self.members(cid, lx, fs)}\n"
+            self.out.append(f"def {n} : RootClasses {self.cellty} :=\n{self.members(cid, lx, fs)}\n"
                             + fill("    classes := [", pairs, "],", "      ") + "\n"
                             f"    source := {src} }}")
 
@@ -541,7 +607,7 @@ class Module:
                           + f"\n  {lean} : " + (lty if total[n] else f"Option {lty} := none"))
         self.out.append("/-- The source's analysis of a form, its parse rather than data. -/\n"
                         "structure Analysis where\n  /-- The form analysed. -/\n"
-                        "  form : Form Cell\n" + "\n".join(fields)
+                        f"  form : Form {self.cellty}\n" + "\n".join(fields)
                         + "\n  deriving DecidableEq, Repr")
         self.names.add("Analysis")
         by_form = {r["Form_ID"]: r for r in rows}
@@ -591,30 +657,37 @@ class Module:
         self.cells()
         self.lexemes()
         self.forms()
+        if self.lexeme_ids:
+            self.names.update({"Lexeme.forms", "Lexeme.marked"})
+            self.out.append(self.table_fun(
+                "forms", "The forms the sources accept of a lexeme in a cell, in the order of the "
+                "data.", True))
+            self.out.append(self.table_fun(
+                "marked", "The forms of a lexeme in a cell that a source marks.", False))
         self.relations()
         self.paradigms()
         self.root_classes()
         self.analyses()
         lists = [
-            self.def_list("Every lexeme of the data.", "def lexemes : List Lexeme :=",
+            self.def_list("Every lexeme of the data.", "def lexemes : List CLDF.Wordlist.Lexeme :=",
                           ["Lexemes." + l for l in self.lexeme_ids]),
-            self.def_list("Every form the sources accept.", "def all : List (Form Cell) :=",
+            self.def_list("Every form the sources accept.", f"def all : List (Form {self.cellty}) :=",
                           self.accepted),
             self.def_list("Every form a source marks, as marginal, questionable, unacceptable or "
-                          "ungrammatical.", "def marked : List (Form Cell) :=", self.marked),
+                          "ungrammatical.", f"def marked : List (Form {self.cellty}) :=", self.marked),
             "/-- Every relation the sources assert between forms. -/\n"
-            "def relations : List (FormRelation (Form Cell)) :=" + self.rel_list("")]
+            f"def relations : List (FormRelation (Form {self.cellty})) :=" + self.rel_list("")]
         if self.rel_rows and self.has_analyses:
             lists.append("/-- Every relation the sources assert, between the forms' analyses. -/\n"
                          "def analysisRelations : List (FormRelation Analysis) :="
                          + self.rel_list(".analysis"))
         if self.paradigm_names:
             lists.append(self.def_list("Every paradigm of the data.",
-                                       "def paradigms : List (Paradigm Cell) :=",
+                                       f"def paradigms : List (Paradigm {self.cellty}) :=",
                                        self.paradigm_names))
         if self.roots_names:
             lists.append(self.def_list("Every root-class judgment of the data.",
-                                       "def rootClasses : List (RootClasses Cell) :=",
+                                       f"def rootClasses : List (RootClasses {self.cellty}) :=",
                                        self.roots_names))
         if self.analysis_names:
             lists.append(self.def_list("Every analysis of the data.",
@@ -626,6 +699,7 @@ class Module:
             "Do not edit by hand; edit the JSON and re-run the generator. Declarations live in "
             f"`namespace {self.paper}.Wordlist`.", WIDTH, break_on_hyphens=False)
         return f"""import Linglib.Data.Wordlist.Schema
+import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `{self.paper}`: word forms

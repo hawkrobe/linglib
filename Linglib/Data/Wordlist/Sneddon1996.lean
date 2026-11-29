@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Sneddon1996`: word forms
@@ -52,430 +53,715 @@ inductive Origin where
   | borrowed
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.renang : Lexeme :=
+def Lexemes.renang : CLDF.Wordlist.Lexeme :=
   { id := "renang", languageId := "indo1316", parameterId := "renang" }
 
-def Lexemes.berenang : Lexeme :=
+def Lexemes.berenang : CLDF.Wordlist.Lexeme :=
   { id := "berenang", languageId := "indo1316", parameterId := "berenang" }
 
-def Lexemes.rusak : Lexeme :=
+def Lexemes.rusak : CLDF.Wordlist.Lexeme :=
   { id := "rusak", languageId := "indo1316", parameterId := "rusak" }
 
-def Lexemes.perusak : Lexeme :=
+def Lexemes.perusak : CLDF.Wordlist.Lexeme :=
   { id := "perusak", languageId := "indo1316", parameterId := "perusak" }
 
-def Lexemes.rasa : Lexeme :=
+def Lexemes.rasa : CLDF.Wordlist.Lexeme :=
   { id := "rasa", languageId := "indo1316", parameterId := "rasa" }
 
-def Lexemes.terasa : Lexeme :=
+def Lexemes.terasa : CLDF.Wordlist.Lexeme :=
   { id := "terasa", languageId := "indo1316", parameterId := "terasa" }
 
-def Lexemes.serta : Lexeme :=
+def Lexemes.serta : CLDF.Wordlist.Lexeme :=
   { id := "serta", languageId := "indo1316", parameterId := "serta" }
 
-def Lexemes.beserta : Lexeme :=
+def Lexemes.beserta : CLDF.Wordlist.Lexeme :=
   { id := "beserta", languageId := "indo1316", parameterId := "beserta" }
 
-def Lexemes.terbang : Lexeme :=
+def Lexemes.terbang : CLDF.Wordlist.Lexeme :=
   { id := "terbang", languageId := "indo1316", parameterId := "terbang" }
 
-def Lexemes.beterbangan : Lexeme :=
+def Lexemes.beterbangan : CLDF.Wordlist.Lexeme :=
   { id := "beterbangan", languageId := "indo1316", parameterId := "beterbangan" }
 
-def Lexemes.kerja : Lexeme :=
+def Lexemes.kerja : CLDF.Wordlist.Lexeme :=
   { id := "kerja", languageId := "indo1316", parameterId := "kerja" }
 
-def Lexemes.pekerjaan : Lexeme :=
+def Lexemes.pekerjaan : CLDF.Wordlist.Lexeme :=
   { id := "pekerjaan", languageId := "indo1316", parameterId := "pekerjaan" }
 
-def Lexemes.pergok : Lexeme :=
+def Lexemes.pergok : CLDF.Wordlist.Lexeme :=
   { id := "pergok", languageId := "indo1316", parameterId := "pergok" }
 
-def Lexemes.tepergok : Lexeme :=
+def Lexemes.tepergok : CLDF.Wordlist.Lexeme :=
   { id := "tepergok", languageId := "indo1316", parameterId := "tepergok" }
 
-def Lexemes.percaya : Lexeme :=
+def Lexemes.percaya : CLDF.Wordlist.Lexeme :=
   { id := "percaya", languageId := "indo1316", parameterId := "percaya" }
 
-def Lexemes.tepercaya : Lexeme :=
+def Lexemes.tepercaya : CLDF.Wordlist.Lexeme :=
   { id := "tepercaya", languageId := "indo1316", parameterId := "tepercaya" }
 
-def Lexemes.terpercaya : Lexeme :=
+def Lexemes.terpercaya : CLDF.Wordlist.Lexeme :=
   { id := "terpercaya", languageId := "indo1316", parameterId := "terpercaya" }
 
-def Lexemes.lanjur : Lexeme :=
+def Lexemes.lanjur : CLDF.Wordlist.Lexeme :=
   { id := "lanjur", languageId := "indo1316", parameterId := "lanjur" }
 
-def Lexemes.telanjur : Lexeme :=
+def Lexemes.telanjur : CLDF.Wordlist.Lexeme :=
   { id := "telanjur", languageId := "indo1316", parameterId := "telanjur" }
 
-def Lexemes.terlanjur : Lexeme :=
+def Lexemes.terlanjur : CLDF.Wordlist.Lexeme :=
   { id := "terlanjur", languageId := "indo1316", parameterId := "terlanjur" }
 
-def Lexemes.lantar : Lexeme :=
+def Lexemes.lantar : CLDF.Wordlist.Lexeme :=
   { id := "lantar", languageId := "indo1316", parameterId := "lantar" }
 
-def Lexemes.telantar : Lexeme :=
+def Lexemes.telantar : CLDF.Wordlist.Lexeme :=
   { id := "telantar", languageId := "indo1316", parameterId := "telantar" }
 
-def Lexemes.terlantar : Lexeme :=
+def Lexemes.terlantar : CLDF.Wordlist.Lexeme :=
   { id := "terlantar", languageId := "indo1316", parameterId := "terlantar" }
 
-def Lexemes.ajar : Lexeme :=
+def Lexemes.ajar : CLDF.Wordlist.Lexeme :=
   { id := "ajar", languageId := "indo1316", parameterId := "ajar" }
 
-def Lexemes.belajar : Lexeme :=
+def Lexemes.belajar : CLDF.Wordlist.Lexeme :=
   { id := "belajar", languageId := "indo1316", parameterId := "belajar" }
 
-def Lexemes.pelajaran : Lexeme :=
+def Lexemes.pelajaran : CLDF.Wordlist.Lexeme :=
   { id := "pelajaran", languageId := "indo1316", parameterId := "pelajaran" }
 
-def Lexemes.mengajar : Lexeme :=
+def Lexemes.mengajar : CLDF.Wordlist.Lexeme :=
   { id := "mengajar", languageId := "indo1316", parameterId := "mengajar" }
 
-def Lexemes.ekspor : Lexeme :=
+def Lexemes.ekspor : CLDF.Wordlist.Lexeme :=
   { id := "ekspor", languageId := "indo1316", parameterId := "ekspor" }
 
-def Lexemes.mengekspor : Lexeme :=
+def Lexemes.mengekspor : CLDF.Wordlist.Lexeme :=
   { id := "mengekspor", languageId := "indo1316", parameterId := "mengekspor" }
 
-def Lexemes.erang : Lexeme :=
+def Lexemes.erang : CLDF.Wordlist.Lexeme :=
   { id := "erang", languageId := "indo1316", parameterId := "erang" }
 
-def Lexemes.mengerang : Lexeme :=
+def Lexemes.mengerang : CLDF.Wordlist.Lexeme :=
   { id := "mengerang", languageId := "indo1316", parameterId := "mengerang" }
 
-def Lexemes.olah : Lexeme :=
+def Lexemes.olah : CLDF.Wordlist.Lexeme :=
   { id := "olah", languageId := "indo1316", parameterId := "olah" }
 
-def Lexemes.mengolah : Lexeme :=
+def Lexemes.mengolah : CLDF.Wordlist.Lexeme :=
   { id := "mengolah", languageId := "indo1316", parameterId := "mengolah" }
 
-def Lexemes.urus : Lexeme :=
+def Lexemes.urus : CLDF.Wordlist.Lexeme :=
   { id := "urus", languageId := "indo1316", parameterId := "urus" }
 
-def Lexemes.mengurus : Lexeme :=
+def Lexemes.mengurus : CLDF.Wordlist.Lexeme :=
   { id := "mengurus", languageId := "indo1316", parameterId := "mengurus" }
 
-def Lexemes.beli : Lexeme :=
+def Lexemes.beli : CLDF.Wordlist.Lexeme :=
   { id := "beli", languageId := "indo1316", parameterId := "beli" }
 
-def Lexemes.membeli : Lexeme :=
+def Lexemes.membeli : CLDF.Wordlist.Lexeme :=
   { id := "membeli", languageId := "indo1316", parameterId := "membeli" }
 
-def Lexemes.pakai : Lexeme :=
+def Lexemes.pakai : CLDF.Wordlist.Lexeme :=
   { id := "pakai", languageId := "indo1316", parameterId := "pakai" }
 
-def Lexemes.memakai : Lexeme :=
+def Lexemes.memakai : CLDF.Wordlist.Lexeme :=
   { id := "memakai", languageId := "indo1316", parameterId := "memakai" }
 
-def Lexemes.fitnah : Lexeme :=
+def Lexemes.fitnah : CLDF.Wordlist.Lexeme :=
   { id := "fitnah", languageId := "indo1316", parameterId := "fitnah" }
 
-def Lexemes.memfitnah : Lexeme :=
+def Lexemes.memfitnah : CLDF.Wordlist.Lexeme :=
   { id := "memfitnah", languageId := "indo1316", parameterId := "memfitnah" }
 
-def Lexemes.dengar : Lexeme :=
+def Lexemes.dengar : CLDF.Wordlist.Lexeme :=
   { id := "dengar", languageId := "indo1316", parameterId := "dengar" }
 
-def Lexemes.mendengar : Lexeme :=
+def Lexemes.mendengar : CLDF.Wordlist.Lexeme :=
   { id := "mendengar", languageId := "indo1316", parameterId := "mendengar" }
 
-def Lexemes.tulis : Lexeme :=
+def Lexemes.tulis : CLDF.Wordlist.Lexeme :=
   { id := "tulis", languageId := "indo1316", parameterId := "tulis" }
 
-def Lexemes.menulis : Lexeme :=
+def Lexemes.menulis : CLDF.Wordlist.Lexeme :=
   { id := "menulis", languageId := "indo1316", parameterId := "menulis" }
 
-def Lexemes.cari : Lexeme :=
+def Lexemes.cari : CLDF.Wordlist.Lexeme :=
   { id := "cari", languageId := "indo1316", parameterId := "cari" }
 
-def Lexemes.mencari : Lexeme :=
+def Lexemes.mencari : CLDF.Wordlist.Lexeme :=
   { id := "mencari", languageId := "indo1316", parameterId := "mencari" }
 
-def Lexemes.jual : Lexeme :=
+def Lexemes.jual : CLDF.Wordlist.Lexeme :=
   { id := "jual", languageId := "indo1316", parameterId := "jual" }
 
-def Lexemes.menjual : Lexeme :=
+def Lexemes.menjual : CLDF.Wordlist.Lexeme :=
   { id := "menjual", languageId := "indo1316", parameterId := "menjual" }
 
-def Lexemes.syarat : Lexeme :=
+def Lexemes.syarat : CLDF.Wordlist.Lexeme :=
   { id := "syarat", languageId := "indo1316", parameterId := "syarat" }
 
-def Lexemes.mensyaratkan : Lexeme :=
+def Lexemes.mensyaratkan : CLDF.Wordlist.Lexeme :=
   { id := "mensyaratkan", languageId := "indo1316", parameterId := "mensyaratkan" }
 
-def Lexemes.ziarah : Lexeme :=
+def Lexemes.ziarah : CLDF.Wordlist.Lexeme :=
   { id := "ziarah", languageId := "indo1316", parameterId := "ziarah" }
 
-def Lexemes.menziarahi : Lexeme :=
+def Lexemes.menziarahi : CLDF.Wordlist.Lexeme :=
   { id := "menziarahi", languageId := "indo1316", parameterId := "menziarahi" }
 
-def Lexemes.sewa : Lexeme :=
+def Lexemes.sewa : CLDF.Wordlist.Lexeme :=
   { id := "sewa", languageId := "indo1316", parameterId := "sewa" }
 
-def Lexemes.menyewa : Lexeme :=
+def Lexemes.menyewa : CLDF.Wordlist.Lexeme :=
   { id := "menyewa", languageId := "indo1316", parameterId := "menyewa" }
 
-def Lexemes.ganggu : Lexeme :=
+def Lexemes.ganggu : CLDF.Wordlist.Lexeme :=
   { id := "ganggu", languageId := "indo1316", parameterId := "ganggu" }
 
-def Lexemes.mengganggu : Lexeme :=
+def Lexemes.mengganggu : CLDF.Wordlist.Lexeme :=
   { id := "mengganggu", languageId := "indo1316", parameterId := "mengganggu" }
 
-def Lexemes.kirim : Lexeme :=
+def Lexemes.kirim : CLDF.Wordlist.Lexeme :=
   { id := "kirim", languageId := "indo1316", parameterId := "kirim" }
 
-def Lexemes.mengirim : Lexeme :=
+def Lexemes.mengirim : CLDF.Wordlist.Lexeme :=
   { id := "mengirim", languageId := "indo1316", parameterId := "mengirim" }
 
-def Lexemes.hilang : Lexeme :=
+def Lexemes.hilang : CLDF.Wordlist.Lexeme :=
   { id := "hilang", languageId := "indo1316", parameterId := "hilang" }
 
-def Lexemes.menghilang : Lexeme :=
+def Lexemes.menghilang : CLDF.Wordlist.Lexeme :=
   { id := "menghilang", languageId := "indo1316", parameterId := "menghilang" }
 
-def Lexemes.khawatir : Lexeme :=
+def Lexemes.khawatir : CLDF.Wordlist.Lexeme :=
   { id := "khawatir", languageId := "indo1316", parameterId := "khawatir" }
 
-def Lexemes.mengkhawatirkan : Lexeme :=
+def Lexemes.mengkhawatirkan : CLDF.Wordlist.Lexeme :=
   { id := "mengkhawatirkan", languageId := "indo1316", parameterId := "mengkhawatirkan" }
 
-def Lexemes.lihat : Lexeme :=
+def Lexemes.lihat : CLDF.Wordlist.Lexeme :=
   { id := "lihat", languageId := "indo1316", parameterId := "lihat" }
 
-def Lexemes.melihat : Lexeme :=
+def Lexemes.melihat : CLDF.Wordlist.Lexeme :=
   { id := "melihat", languageId := "indo1316", parameterId := "melihat" }
 
-def Lexemes.merasa : Lexeme :=
+def Lexemes.merasa : CLDF.Wordlist.Lexeme :=
   { id := "merasa", languageId := "indo1316", parameterId := "merasa" }
 
-def Lexemes.masak : Lexeme :=
+def Lexemes.masak : CLDF.Wordlist.Lexeme :=
   { id := "masak", languageId := "indo1316", parameterId := "masak" }
 
-def Lexemes.memasak : Lexeme :=
+def Lexemes.memasak : CLDF.Wordlist.Lexeme :=
   { id := "memasak", languageId := "indo1316", parameterId := "memasak" }
 
-def Lexemes.nanti : Lexeme :=
+def Lexemes.nanti : CLDF.Wordlist.Lexeme :=
   { id := "nanti", languageId := "indo1316", parameterId := "nanti" }
 
-def Lexemes.menanti : Lexeme :=
+def Lexemes.menanti : CLDF.Wordlist.Lexeme :=
   { id := "menanti", languageId := "indo1316", parameterId := "menanti" }
 
-def Lexemes.nyanyi : Lexeme :=
+def Lexemes.nyanyi : CLDF.Wordlist.Lexeme :=
   { id := "nyanyi", languageId := "indo1316", parameterId := "nyanyi" }
 
-def Lexemes.menyanyi : Lexeme :=
+def Lexemes.menyanyi : CLDF.Wordlist.Lexeme :=
   { id := "menyanyi", languageId := "indo1316", parameterId := "menyanyi" }
 
-def Lexemes.nganga : Lexeme :=
+def Lexemes.nganga : CLDF.Wordlist.Lexeme :=
   { id := "nganga", languageId := "indo1316", parameterId := "nganga" }
 
-def Lexemes.menganga : Lexeme :=
+def Lexemes.menganga : CLDF.Wordlist.Lexeme :=
   { id := "menganga", languageId := "indo1316", parameterId := "menganga" }
 
-def Lexemes.wakil : Lexeme :=
+def Lexemes.wakil : CLDF.Wordlist.Lexeme :=
   { id := "wakil", languageId := "indo1316", parameterId := "wakil" }
 
-def Lexemes.mewakili : Lexeme :=
+def Lexemes.mewakili : CLDF.Wordlist.Lexeme :=
   { id := "mewakili", languageId := "indo1316", parameterId := "mewakili" }
 
-def Lexemes.yakin : Lexeme :=
+def Lexemes.yakin : CLDF.Wordlist.Lexeme :=
   { id := "yakin", languageId := "indo1316", parameterId := "yakin" }
 
-def Lexemes.meyakini : Lexeme :=
+def Lexemes.meyakini : CLDF.Wordlist.Lexeme :=
   { id := "meyakini", languageId := "indo1316", parameterId := "meyakini" }
 
-def Lexemes.karang : Lexeme :=
+def Lexemes.karang : CLDF.Wordlist.Lexeme :=
   { id := "karang", languageId := "indo1316", parameterId := "karang" }
 
-def Lexemes.mengarang_karang : Lexeme :=
+def Lexemes.mengarang_karang : CLDF.Wordlist.Lexeme :=
   { id := "mengarang_karang", languageId := "indo1316", parameterId := "mengarang_karang" }
 
-def Lexemes.arang : Lexeme :=
+def Lexemes.arang : CLDF.Wordlist.Lexeme :=
   { id := "arang", languageId := "indo1316", parameterId := "arang" }
 
-def Lexemes.mengarang_arang : Lexeme :=
+def Lexemes.mengarang_arang : CLDF.Wordlist.Lexeme :=
   { id := "mengarang_arang", languageId := "indo1316", parameterId := "mengarang_arang" }
 
-def Lexemes.penulis : Lexeme :=
+def Lexemes.penulis : CLDF.Wordlist.Lexeme :=
   { id := "penulis", languageId := "indo1316", parameterId := "penulis" }
 
-def Lexemes.penulisan : Lexeme :=
+def Lexemes.penulisan : CLDF.Wordlist.Lexeme :=
   { id := "penulisan", languageId := "indo1316", parameterId := "penulisan" }
 
-def Lexemes.lebar : Lexeme :=
+def Lexemes.lebar : CLDF.Wordlist.Lexeme :=
   { id := "lebar", languageId := "indo1316", parameterId := "lebar" }
 
-def Lexemes.memperlebar : Lexeme :=
+def Lexemes.memperlebar : CLDF.Wordlist.Lexeme :=
   { id := "memperlebar", languageId := "indo1316", parameterId := "memperlebar" }
 
-def Lexemes.oleh : Lexeme :=
+def Lexemes.oleh : CLDF.Wordlist.Lexeme :=
   { id := "oleh", languageId := "indo1316", parameterId := "oleh" }
 
-def Lexemes.memperoleh : Lexeme :=
+def Lexemes.memperoleh : CLDF.Wordlist.Lexeme :=
   { id := "memperoleh", languageId := "indo1316", parameterId := "memperoleh" }
 
-def Lexemes.mempercayai : Lexeme :=
+def Lexemes.mempercayai : CLDF.Wordlist.Lexeme :=
   { id := "mempercayai", languageId := "indo1316", parameterId := "mempercayai" }
 
-def Lexemes.mempergoki : Lexeme :=
+def Lexemes.mempergoki : CLDF.Wordlist.Lexeme :=
   { id := "mempergoki", languageId := "indo1316", parameterId := "mempergoki" }
 
-def Lexemes.memergoki : Lexeme :=
+def Lexemes.memergoki : CLDF.Wordlist.Lexeme :=
   { id := "memergoki", languageId := "indo1316", parameterId := "memergoki" }
 
-def Lexemes.percik : Lexeme :=
+def Lexemes.percik : CLDF.Wordlist.Lexeme :=
   { id := "percik", languageId := "indo1316", parameterId := "percik" }
 
-def Lexemes.memerciki : Lexeme :=
+def Lexemes.memerciki : CLDF.Wordlist.Lexeme :=
   { id := "memerciki", languageId := "indo1316", parameterId := "memerciki" }
 
-def Lexemes.satu : Lexeme :=
+def Lexemes.satu : CLDF.Wordlist.Lexeme :=
   { id := "satu", languageId := "indo1316", parameterId := "satu" }
 
-def Lexemes.pemersatu : Lexeme :=
+def Lexemes.pemersatu : CLDF.Wordlist.Lexeme :=
   { id := "pemersatu", languageId := "indo1316", parameterId := "pemersatu" }
 
-def Lexemes.pemerolehan : Lexeme :=
+def Lexemes.pemerolehan : CLDF.Wordlist.Lexeme :=
   { id := "pemerolehan", languageId := "indo1316", parameterId := "pemerolehan" }
 
-def Lexemes.perkosa : Lexeme :=
+def Lexemes.perkosa : CLDF.Wordlist.Lexeme :=
   { id := "perkosa", languageId := "indo1316", parameterId := "perkosa" }
 
-def Lexemes.pemerkosa : Lexeme :=
+def Lexemes.pemerkosa : CLDF.Wordlist.Lexeme :=
   { id := "pemerkosa", languageId := "indo1316", parameterId := "pemerkosa" }
 
-def Lexemes.proklamasi : Lexeme :=
+def Lexemes.proklamasi : CLDF.Wordlist.Lexeme :=
   { id := "proklamasi", languageId := "indo1316", parameterId := "proklamasi" }
 
-def Lexemes.memproklamasikan : Lexeme :=
+def Lexemes.memproklamasikan : CLDF.Wordlist.Lexeme :=
   { id := "memproklamasikan", languageId := "indo1316", parameterId := "memproklamasikan" }
 
-def Lexemes.traktir : Lexeme :=
+def Lexemes.traktir : CLDF.Wordlist.Lexeme :=
   { id := "traktir", languageId := "indo1316", parameterId := "traktir" }
 
-def Lexemes.mentraktir : Lexeme :=
+def Lexemes.mentraktir : CLDF.Wordlist.Lexeme :=
   { id := "mentraktir", languageId := "indo1316", parameterId := "mentraktir" }
 
-def Lexemes.swadaya : Lexeme :=
+def Lexemes.swadaya : CLDF.Wordlist.Lexeme :=
   { id := "swadaya", languageId := "indo1316", parameterId := "swadaya" }
 
-def Lexemes.menswadayakan : Lexeme :=
+def Lexemes.menswadayakan : CLDF.Wordlist.Lexeme :=
   { id := "menswadayakan", languageId := "indo1316", parameterId := "menswadayakan" }
 
-def Lexemes.klasifikasi : Lexeme :=
+def Lexemes.klasifikasi : CLDF.Wordlist.Lexeme :=
   { id := "klasifikasi", languageId := "indo1316", parameterId := "klasifikasi" }
 
-def Lexemes.mengklasifikasikan : Lexeme :=
+def Lexemes.mengklasifikasikan : CLDF.Wordlist.Lexeme :=
   { id := "mengklasifikasikan", languageId := "indo1316", parameterId := "mengklasifikasikan" }
 
-def Lexemes.protes : Lexeme :=
+def Lexemes.protes : CLDF.Wordlist.Lexeme :=
   { id := "protes", languageId := "indo1316", parameterId := "protes" }
 
-def Lexemes.memprotes : Lexeme :=
+def Lexemes.memprotes : CLDF.Wordlist.Lexeme :=
   { id := "memprotes", languageId := "indo1316", parameterId := "memprotes" }
 
-def Lexemes.memrotes : Lexeme :=
+def Lexemes.memrotes : CLDF.Wordlist.Lexeme :=
   { id := "memrotes", languageId := "indo1316", parameterId := "memrotes" }
 
-def Lexemes.taat : Lexeme :=
+def Lexemes.taat : CLDF.Wordlist.Lexeme :=
   { id := "taat", languageId := "indo1316", parameterId := "taat" }
 
-def Lexemes.mentaati : Lexeme :=
+def Lexemes.mentaati : CLDF.Wordlist.Lexeme :=
   { id := "mentaati", languageId := "indo1316", parameterId := "mentaati" }
 
-def Lexemes.menaati : Lexeme :=
+def Lexemes.menaati : CLDF.Wordlist.Lexeme :=
   { id := "menaati", languageId := "indo1316", parameterId := "menaati" }
 
-def Lexemes.sukses : Lexeme :=
+def Lexemes.sukses : CLDF.Wordlist.Lexeme :=
   { id := "sukses", languageId := "indo1316", parameterId := "sukses" }
 
-def Lexemes.mensukseskan : Lexeme :=
+def Lexemes.mensukseskan : CLDF.Wordlist.Lexeme :=
   { id := "mensukseskan", languageId := "indo1316", parameterId := "mensukseskan" }
 
-def Lexemes.menyukseskan : Lexeme :=
+def Lexemes.menyukseskan : CLDF.Wordlist.Lexeme :=
   { id := "menyukseskan", languageId := "indo1316", parameterId := "menyukseskan" }
 
-def Lexemes.kritik : Lexeme :=
+def Lexemes.kritik : CLDF.Wordlist.Lexeme :=
   { id := "kritik", languageId := "indo1316", parameterId := "kritik" }
 
-def Lexemes.mengkritik : Lexeme :=
+def Lexemes.mengkritik : CLDF.Wordlist.Lexeme :=
   { id := "mengkritik", languageId := "indo1316", parameterId := "mengkritik" }
 
-def Lexemes.mengritik : Lexeme :=
+def Lexemes.mengritik : CLDF.Wordlist.Lexeme :=
   { id := "mengritik", languageId := "indo1316", parameterId := "mengritik" }
 
-def Lexemes.pengaruh : Lexeme :=
+def Lexemes.pengaruh : CLDF.Wordlist.Lexeme :=
   { id := "pengaruh", languageId := "indo1316", parameterId := "pengaruh" }
 
-def Lexemes.mempengaruhi : Lexeme :=
+def Lexemes.mempengaruhi : CLDF.Wordlist.Lexeme :=
   { id := "mempengaruhi", languageId := "indo1316", parameterId := "mempengaruhi" }
 
-def Lexemes.punya : Lexeme :=
+def Lexemes.punya : CLDF.Wordlist.Lexeme :=
   { id := "punya", languageId := "indo1316", parameterId := "punya" }
 
-def Lexemes.mempunyai : Lexeme :=
+def Lexemes.mempunyai : CLDF.Wordlist.Lexeme :=
   { id := "mempunyai", languageId := "indo1316", parameterId := "mempunyai" }
 
-def Lexemes.kaji : Lexeme :=
+def Lexemes.kaji : CLDF.Wordlist.Lexeme :=
   { id := "kaji", languageId := "indo1316", parameterId := "kaji" }
 
-def Lexemes.mengaji : Lexeme :=
+def Lexemes.mengaji : CLDF.Wordlist.Lexeme :=
   { id := "mengaji", languageId := "indo1316", parameterId := "mengaji" }
 
-def Lexemes.mengkaji : Lexeme :=
+def Lexemes.mengkaji : CLDF.Wordlist.Lexeme :=
   { id := "mengkaji", languageId := "indo1316", parameterId := "mengkaji" }
 
-def Lexemes.pengajian : Lexeme :=
+def Lexemes.pengajian : CLDF.Wordlist.Lexeme :=
   { id := "pengajian", languageId := "indo1316", parameterId := "pengajian" }
 
-def Lexemes.pengkajian : Lexeme :=
+def Lexemes.pengkajian : CLDF.Wordlist.Lexeme :=
   { id := "pengkajian", languageId := "indo1316", parameterId := "pengkajian" }
 
-def Lexemes.penglihatan : Lexeme :=
+def Lexemes.penglihatan : CLDF.Wordlist.Lexeme :=
   { id := "penglihatan", languageId := "indo1316", parameterId := "penglihatan" }
 
-def Lexemes.rajin : Lexeme :=
+def Lexemes.rajin : CLDF.Wordlist.Lexeme :=
   { id := "rajin", languageId := "indo1316", parameterId := "rajin" }
 
-def Lexemes.pengrajin : Lexeme :=
+def Lexemes.pengrajin : CLDF.Wordlist.Lexeme :=
   { id := "pengrajin", languageId := "indo1316", parameterId := "pengrajin" }
 
-def Lexemes.perajin : Lexeme :=
+def Lexemes.perajin : CLDF.Wordlist.Lexeme :=
   { id := "perajin", languageId := "indo1316", parameterId := "perajin" }
 
-def Lexemes.lepas : Lexeme :=
+def Lexemes.lepas : CLDF.Wordlist.Lexeme :=
   { id := "lepas", languageId := "indo1316", parameterId := "lepas" }
 
-def Lexemes.penglepasan : Lexeme :=
+def Lexemes.penglepasan : CLDF.Wordlist.Lexeme :=
   { id := "penglepasan", languageId := "indo1316", parameterId := "penglepasan" }
 
-def Lexemes.pelepasan : Lexeme :=
+def Lexemes.pelepasan : CLDF.Wordlist.Lexeme :=
   { id := "pelepasan", languageId := "indo1316", parameterId := "pelepasan" }
 
-def Lexemes.syair : Lexeme :=
+def Lexemes.syair : CLDF.Wordlist.Lexeme :=
   { id := "syair", languageId := "indo1316", parameterId := "syair" }
 
-def Lexemes.menyair : Lexeme :=
+def Lexemes.menyair : CLDF.Wordlist.Lexeme :=
   { id := "menyair", languageId := "indo1316", parameterId := "menyair" }
 
-def Lexemes.penyair : Lexeme :=
+def Lexemes.penyair : CLDF.Wordlist.Lexeme :=
   { id := "penyair", languageId := "indo1316", parameterId := "penyair" }
 
-def Lexemes.besar : Lexeme :=
+def Lexemes.besar : CLDF.Wordlist.Lexeme :=
   { id := "besar", languageId := "indo1316", parameterId := "besar" }
 
-def Lexemes.memperbesar : Lexeme :=
+def Lexemes.memperbesar : CLDF.Wordlist.Lexeme :=
   { id := "memperbesar", languageId := "indo1316", parameterId := "memperbesar" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | renang
+  | berenang
+  | rusak
+  | perusak
+  | rasa
+  | terasa
+  | serta
+  | beserta
+  | terbang
+  | beterbangan
+  | kerja
+  | pekerjaan
+  | pergok
+  | tepergok
+  | percaya
+  | tepercaya
+  | terpercaya
+  | lanjur
+  | telanjur
+  | terlanjur
+  | lantar
+  | telantar
+  | terlantar
+  | ajar
+  | belajar
+  | pelajaran
+  | mengajar
+  | ekspor
+  | mengekspor
+  | erang
+  | mengerang
+  | olah
+  | mengolah
+  | urus
+  | mengurus
+  | beli
+  | membeli
+  | pakai
+  | memakai
+  | fitnah
+  | memfitnah
+  | dengar
+  | mendengar
+  | tulis
+  | menulis
+  | cari
+  | mencari
+  | jual
+  | menjual
+  | syarat
+  | mensyaratkan
+  | ziarah
+  | menziarahi
+  | sewa
+  | menyewa
+  | ganggu
+  | mengganggu
+  | kirim
+  | mengirim
+  | hilang
+  | menghilang
+  | khawatir
+  | mengkhawatirkan
+  | lihat
+  | melihat
+  | merasa
+  | masak
+  | memasak
+  | nanti
+  | menanti
+  | nyanyi
+  | menyanyi
+  | nganga
+  | menganga
+  | wakil
+  | mewakili
+  | yakin
+  | meyakini
+  | karang
+  | mengarang_karang
+  | arang
+  | mengarang_arang
+  | penulis
+  | penulisan
+  | lebar
+  | memperlebar
+  | oleh
+  | memperoleh
+  | mempercayai
+  | mempergoki
+  | memergoki
+  | percik
+  | memerciki
+  | satu
+  | pemersatu
+  | pemerolehan
+  | perkosa
+  | pemerkosa
+  | proklamasi
+  | memproklamasikan
+  | traktir
+  | mentraktir
+  | swadaya
+  | menswadayakan
+  | klasifikasi
+  | mengklasifikasikan
+  | protes
+  | memprotes
+  | memrotes
+  | taat
+  | mentaati
+  | menaati
+  | sukses
+  | mensukseskan
+  | menyukseskan
+  | kritik
+  | mengkritik
+  | mengritik
+  | pengaruh
+  | mempengaruhi
+  | punya
+  | mempunyai
+  | kaji
+  | mengaji
+  | mengkaji
+  | pengajian
+  | pengkajian
+  | penglihatan
+  | rajin
+  | pengrajin
+  | perajin
+  | lepas
+  | penglepasan
+  | pelepasan
+  | syair
+  | menyair
+  | penyair
+  | besar
+  | memperbesar
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .renang => Lexemes.renang
+  | .berenang => Lexemes.berenang
+  | .rusak => Lexemes.rusak
+  | .perusak => Lexemes.perusak
+  | .rasa => Lexemes.rasa
+  | .terasa => Lexemes.terasa
+  | .serta => Lexemes.serta
+  | .beserta => Lexemes.beserta
+  | .terbang => Lexemes.terbang
+  | .beterbangan => Lexemes.beterbangan
+  | .kerja => Lexemes.kerja
+  | .pekerjaan => Lexemes.pekerjaan
+  | .pergok => Lexemes.pergok
+  | .tepergok => Lexemes.tepergok
+  | .percaya => Lexemes.percaya
+  | .tepercaya => Lexemes.tepercaya
+  | .terpercaya => Lexemes.terpercaya
+  | .lanjur => Lexemes.lanjur
+  | .telanjur => Lexemes.telanjur
+  | .terlanjur => Lexemes.terlanjur
+  | .lantar => Lexemes.lantar
+  | .telantar => Lexemes.telantar
+  | .terlantar => Lexemes.terlantar
+  | .ajar => Lexemes.ajar
+  | .belajar => Lexemes.belajar
+  | .pelajaran => Lexemes.pelajaran
+  | .mengajar => Lexemes.mengajar
+  | .ekspor => Lexemes.ekspor
+  | .mengekspor => Lexemes.mengekspor
+  | .erang => Lexemes.erang
+  | .mengerang => Lexemes.mengerang
+  | .olah => Lexemes.olah
+  | .mengolah => Lexemes.mengolah
+  | .urus => Lexemes.urus
+  | .mengurus => Lexemes.mengurus
+  | .beli => Lexemes.beli
+  | .membeli => Lexemes.membeli
+  | .pakai => Lexemes.pakai
+  | .memakai => Lexemes.memakai
+  | .fitnah => Lexemes.fitnah
+  | .memfitnah => Lexemes.memfitnah
+  | .dengar => Lexemes.dengar
+  | .mendengar => Lexemes.mendengar
+  | .tulis => Lexemes.tulis
+  | .menulis => Lexemes.menulis
+  | .cari => Lexemes.cari
+  | .mencari => Lexemes.mencari
+  | .jual => Lexemes.jual
+  | .menjual => Lexemes.menjual
+  | .syarat => Lexemes.syarat
+  | .mensyaratkan => Lexemes.mensyaratkan
+  | .ziarah => Lexemes.ziarah
+  | .menziarahi => Lexemes.menziarahi
+  | .sewa => Lexemes.sewa
+  | .menyewa => Lexemes.menyewa
+  | .ganggu => Lexemes.ganggu
+  | .mengganggu => Lexemes.mengganggu
+  | .kirim => Lexemes.kirim
+  | .mengirim => Lexemes.mengirim
+  | .hilang => Lexemes.hilang
+  | .menghilang => Lexemes.menghilang
+  | .khawatir => Lexemes.khawatir
+  | .mengkhawatirkan => Lexemes.mengkhawatirkan
+  | .lihat => Lexemes.lihat
+  | .melihat => Lexemes.melihat
+  | .merasa => Lexemes.merasa
+  | .masak => Lexemes.masak
+  | .memasak => Lexemes.memasak
+  | .nanti => Lexemes.nanti
+  | .menanti => Lexemes.menanti
+  | .nyanyi => Lexemes.nyanyi
+  | .menyanyi => Lexemes.menyanyi
+  | .nganga => Lexemes.nganga
+  | .menganga => Lexemes.menganga
+  | .wakil => Lexemes.wakil
+  | .mewakili => Lexemes.mewakili
+  | .yakin => Lexemes.yakin
+  | .meyakini => Lexemes.meyakini
+  | .karang => Lexemes.karang
+  | .mengarang_karang => Lexemes.mengarang_karang
+  | .arang => Lexemes.arang
+  | .mengarang_arang => Lexemes.mengarang_arang
+  | .penulis => Lexemes.penulis
+  | .penulisan => Lexemes.penulisan
+  | .lebar => Lexemes.lebar
+  | .memperlebar => Lexemes.memperlebar
+  | .oleh => Lexemes.oleh
+  | .memperoleh => Lexemes.memperoleh
+  | .mempercayai => Lexemes.mempercayai
+  | .mempergoki => Lexemes.mempergoki
+  | .memergoki => Lexemes.memergoki
+  | .percik => Lexemes.percik
+  | .memerciki => Lexemes.memerciki
+  | .satu => Lexemes.satu
+  | .pemersatu => Lexemes.pemersatu
+  | .pemerolehan => Lexemes.pemerolehan
+  | .perkosa => Lexemes.perkosa
+  | .pemerkosa => Lexemes.pemerkosa
+  | .proklamasi => Lexemes.proklamasi
+  | .memproklamasikan => Lexemes.memproklamasikan
+  | .traktir => Lexemes.traktir
+  | .mentraktir => Lexemes.mentraktir
+  | .swadaya => Lexemes.swadaya
+  | .menswadayakan => Lexemes.menswadayakan
+  | .klasifikasi => Lexemes.klasifikasi
+  | .mengklasifikasikan => Lexemes.mengklasifikasikan
+  | .protes => Lexemes.protes
+  | .memprotes => Lexemes.memprotes
+  | .memrotes => Lexemes.memrotes
+  | .taat => Lexemes.taat
+  | .mentaati => Lexemes.mentaati
+  | .menaati => Lexemes.menaati
+  | .sukses => Lexemes.sukses
+  | .mensukseskan => Lexemes.mensukseskan
+  | .menyukseskan => Lexemes.menyukseskan
+  | .kritik => Lexemes.kritik
+  | .mengkritik => Lexemes.mengkritik
+  | .mengritik => Lexemes.mengritik
+  | .pengaruh => Lexemes.pengaruh
+  | .mempengaruhi => Lexemes.mempengaruhi
+  | .punya => Lexemes.punya
+  | .mempunyai => Lexemes.mempunyai
+  | .kaji => Lexemes.kaji
+  | .mengaji => Lexemes.mengaji
+  | .mengkaji => Lexemes.mengkaji
+  | .pengajian => Lexemes.pengajian
+  | .pengkajian => Lexemes.pengkajian
+  | .penglihatan => Lexemes.penglihatan
+  | .rajin => Lexemes.rajin
+  | .pengrajin => Lexemes.pengrajin
+  | .perajin => Lexemes.perajin
+  | .lepas => Lexemes.lepas
+  | .penglepasan => Lexemes.penglepasan
+  | .pelepasan => Lexemes.pelepasan
+  | .syair => Lexemes.syair
+  | .menyair => Lexemes.menyair
+  | .penyair => Lexemes.penyair
+  | .besar => Lexemes.besar
+  | .memperbesar => Lexemes.memperbesar
 
 def renang : Form Cell :=
   { id := "sneddon1996_renang"
     lexeme := Lexemes.renang
-    cell := {}
+    cell := ()
     form := "renang"
     segments := ["r", "ə", "n", "a", "ŋ"]
     source := [
@@ -485,7 +771,7 @@ def renang : Form Cell :=
 def berenang : Form Cell :=
   { id := "sneddon1996_berenang"
     lexeme := Lexemes.berenang
-    cell := {}
+    cell := ()
     form := "berenang"
     segments := ["b", "ə", "r", "ə", "n", "a", "ŋ"]
     source := [
@@ -495,7 +781,7 @@ def berenang : Form Cell :=
 def rusak : Form Cell :=
   { id := "sneddon1996_rusak"
     lexeme := Lexemes.rusak
-    cell := {}
+    cell := ()
     form := "rusak"
     segments := ["r", "u", "s", "a", "k"]
     source := [
@@ -505,7 +791,7 @@ def rusak : Form Cell :=
 def perusak : Form Cell :=
   { id := "sneddon1996_perusak"
     lexeme := Lexemes.perusak
-    cell := {}
+    cell := ()
     form := "perusak"
     segments := ["p", "ə", "r", "u", "s", "a", "k"]
     source := [
@@ -515,7 +801,7 @@ def perusak : Form Cell :=
 def rasa : Form Cell :=
   { id := "sneddon1996_rasa"
     lexeme := Lexemes.rasa
-    cell := {}
+    cell := ()
     form := "rasa"
     segments := ["r", "a", "s", "a"]
     source := [
@@ -525,7 +811,7 @@ def rasa : Form Cell :=
 def terasa : Form Cell :=
   { id := "sneddon1996_terasa"
     lexeme := Lexemes.terasa
-    cell := {}
+    cell := ()
     form := "terasa"
     segments := ["t", "ə", "r", "a", "s", "a"]
     source := [
@@ -535,7 +821,7 @@ def terasa : Form Cell :=
 def serta : Form Cell :=
   { id := "sneddon1996_serta"
     lexeme := Lexemes.serta
-    cell := {}
+    cell := ()
     form := "serta"
     segments := ["s", "ə", "r", "t", "a"]
     source := [
@@ -545,7 +831,7 @@ def serta : Form Cell :=
 def beserta : Form Cell :=
   { id := "sneddon1996_beserta"
     lexeme := Lexemes.beserta
-    cell := {}
+    cell := ()
     form := "beserta"
     segments := ["b", "ə", "s", "ə", "r", "t", "a"]
     source := [
@@ -555,7 +841,7 @@ def beserta : Form Cell :=
 def terbang : Form Cell :=
   { id := "sneddon1996_terbang"
     lexeme := Lexemes.terbang
-    cell := {}
+    cell := ()
     form := "terbang"
     segments := ["t", "ə", "r", "b", "a", "ŋ"]
     source := [
@@ -565,7 +851,7 @@ def terbang : Form Cell :=
 def beterbangan : Form Cell :=
   { id := "sneddon1996_beterbangan"
     lexeme := Lexemes.beterbangan
-    cell := {}
+    cell := ()
     form := "beterbangan"
     segments := ["b", "ə", "t", "ə", "r", "b", "a", "ŋ", "a", "n"]
     source := [
@@ -575,7 +861,7 @@ def beterbangan : Form Cell :=
 def kerja : Form Cell :=
   { id := "sneddon1996_kerja"
     lexeme := Lexemes.kerja
-    cell := {}
+    cell := ()
     form := "kerja"
     segments := ["k", "ə", "r", "d̠ʒ", "a"]
     source := [
@@ -585,7 +871,7 @@ def kerja : Form Cell :=
 def pekerjaan : Form Cell :=
   { id := "sneddon1996_pekerjaan"
     lexeme := Lexemes.pekerjaan
-    cell := {}
+    cell := ()
     form := "pekerjaan"
     segments := ["p", "ə", "k", "ə", "r", "d̠ʒ", "a", "a", "n"]
     source := [
@@ -595,7 +881,7 @@ def pekerjaan : Form Cell :=
 def pergok : Form Cell :=
   { id := "sneddon1996_pergok"
     lexeme := Lexemes.pergok
-    cell := {}
+    cell := ()
     form := "pergok"
     segments := ["p", "ə", "r", "ɡ", "o", "k"]
     source := [
@@ -605,7 +891,7 @@ def pergok : Form Cell :=
 def tepergok : Form Cell :=
   { id := "sneddon1996_tepergok"
     lexeme := Lexemes.tepergok
-    cell := {}
+    cell := ()
     form := "tepergok"
     segments := ["t", "ə", "p", "ə", "r", "ɡ", "o", "k"]
     source := [
@@ -615,7 +901,7 @@ def tepergok : Form Cell :=
 def percaya : Form Cell :=
   { id := "sneddon1996_percaya"
     lexeme := Lexemes.percaya
-    cell := {}
+    cell := ()
     form := "percaya"
     segments := ["p", "ə", "r", "t̠ʃ", "a", "j", "a"]
     source := [
@@ -625,7 +911,7 @@ def percaya : Form Cell :=
 def tepercaya : Form Cell :=
   { id := "sneddon1996_tepercaya"
     lexeme := Lexemes.tepercaya
-    cell := {}
+    cell := ()
     form := "tepercaya"
     segments := ["t", "ə", "p", "ə", "r", "t̠ʃ", "a", "j", "a"]
     source := [
@@ -635,7 +921,7 @@ def tepercaya : Form Cell :=
 def terpercaya : Form Cell :=
   { id := "sneddon1996_terpercaya"
     lexeme := Lexemes.terpercaya
-    cell := {}
+    cell := ()
     form := "terpercaya"
     segments := ["t", "ə", "r", "p", "ə", "r", "t̠ʃ", "a", "j", "a"]
     source := [
@@ -645,7 +931,7 @@ def terpercaya : Form Cell :=
 def lanjur : Form Cell :=
   { id := "sneddon1996_lanjur"
     lexeme := Lexemes.lanjur
-    cell := {}
+    cell := ()
     form := "lanjur"
     segments := ["l", "a", "n", "d̠ʒ", "u", "r"]
     source := [
@@ -655,7 +941,7 @@ def lanjur : Form Cell :=
 def telanjur : Form Cell :=
   { id := "sneddon1996_telanjur"
     lexeme := Lexemes.telanjur
-    cell := {}
+    cell := ()
     form := "telanjur"
     segments := ["t", "ə", "l", "a", "n", "d̠ʒ", "u", "r"]
     source := [
@@ -665,7 +951,7 @@ def telanjur : Form Cell :=
 def terlanjur : Form Cell :=
   { id := "sneddon1996_terlanjur"
     lexeme := Lexemes.terlanjur
-    cell := {}
+    cell := ()
     form := "terlanjur"
     segments := ["t", "ə", "r", "l", "a", "n", "d̠ʒ", "u", "r"]
     source := [
@@ -675,7 +961,7 @@ def terlanjur : Form Cell :=
 def lantar : Form Cell :=
   { id := "sneddon1996_lantar"
     lexeme := Lexemes.lantar
-    cell := {}
+    cell := ()
     form := "lantar"
     segments := ["l", "a", "n", "t", "a", "r"]
     source := [
@@ -685,7 +971,7 @@ def lantar : Form Cell :=
 def telantar : Form Cell :=
   { id := "sneddon1996_telantar"
     lexeme := Lexemes.telantar
-    cell := {}
+    cell := ()
     form := "telantar"
     segments := ["t", "ə", "l", "a", "n", "t", "a", "r"]
     source := [
@@ -695,7 +981,7 @@ def telantar : Form Cell :=
 def terlantar : Form Cell :=
   { id := "sneddon1996_terlantar"
     lexeme := Lexemes.terlantar
-    cell := {}
+    cell := ()
     form := "terlantar"
     segments := ["t", "ə", "r", "l", "a", "n", "t", "a", "r"]
     source := [
@@ -705,7 +991,7 @@ def terlantar : Form Cell :=
 def ajar : Form Cell :=
   { id := "sneddon1996_ajar"
     lexeme := Lexemes.ajar
-    cell := {}
+    cell := ()
     form := "ajar"
     segments := ["a", "d̠ʒ", "a", "r"]
     source := [
@@ -715,7 +1001,7 @@ def ajar : Form Cell :=
 def belajar : Form Cell :=
   { id := "sneddon1996_belajar"
     lexeme := Lexemes.belajar
-    cell := {}
+    cell := ()
     form := "belajar"
     segments := ["b", "ə", "l", "a", "d̠ʒ", "a", "r"]
     source := [
@@ -725,7 +1011,7 @@ def belajar : Form Cell :=
 def pelajaran : Form Cell :=
   { id := "sneddon1996_pelajaran"
     lexeme := Lexemes.pelajaran
-    cell := {}
+    cell := ()
     form := "pelajaran"
     segments := ["p", "ə", "l", "a", "d̠ʒ", "a", "r", "a", "n"]
     source := [
@@ -735,7 +1021,7 @@ def pelajaran : Form Cell :=
 def mengajar : Form Cell :=
   { id := "sneddon1996_mengajar"
     lexeme := Lexemes.mengajar
-    cell := {}
+    cell := ()
     form := "mengajar"
     segments := ["m", "ə", "ŋ", "a", "d̠ʒ", "a", "r"]
     source := [
@@ -745,7 +1031,7 @@ def mengajar : Form Cell :=
 def ekspor : Form Cell :=
   { id := "sneddon1996_ekspor"
     lexeme := Lexemes.ekspor
-    cell := {}
+    cell := ()
     form := "ekspor"
     segments := ["e", "k", "s", "p", "o", "r"]
     source := [
@@ -755,7 +1041,7 @@ def ekspor : Form Cell :=
 def mengekspor : Form Cell :=
   { id := "sneddon1996_mengekspor"
     lexeme := Lexemes.mengekspor
-    cell := {}
+    cell := ()
     form := "mengekspor"
     segments := ["m", "ə", "ŋ", "e", "k", "s", "p", "o", "r"]
     source := [
@@ -765,7 +1051,7 @@ def mengekspor : Form Cell :=
 def erang : Form Cell :=
   { id := "sneddon1996_erang"
     lexeme := Lexemes.erang
-    cell := {}
+    cell := ()
     form := "erang"
     segments := ["ə", "r", "a", "ŋ"]
     source := [
@@ -775,7 +1061,7 @@ def erang : Form Cell :=
 def mengerang : Form Cell :=
   { id := "sneddon1996_mengerang"
     lexeme := Lexemes.mengerang
-    cell := {}
+    cell := ()
     form := "mengerang"
     segments := ["m", "ə", "ŋ", "ə", "r", "a", "ŋ"]
     source := [
@@ -785,7 +1071,7 @@ def mengerang : Form Cell :=
 def olah : Form Cell :=
   { id := "sneddon1996_olah"
     lexeme := Lexemes.olah
-    cell := {}
+    cell := ()
     form := "olah"
     segments := ["o", "l", "a", "h"]
     source := [
@@ -795,7 +1081,7 @@ def olah : Form Cell :=
 def mengolah : Form Cell :=
   { id := "sneddon1996_mengolah"
     lexeme := Lexemes.mengolah
-    cell := {}
+    cell := ()
     form := "mengolah"
     segments := ["m", "ə", "ŋ", "o", "l", "a", "h"]
     source := [
@@ -805,7 +1091,7 @@ def mengolah : Form Cell :=
 def urus : Form Cell :=
   { id := "sneddon1996_urus"
     lexeme := Lexemes.urus
-    cell := {}
+    cell := ()
     form := "urus"
     segments := ["u", "r", "u", "s"]
     source := [
@@ -815,7 +1101,7 @@ def urus : Form Cell :=
 def mengurus : Form Cell :=
   { id := "sneddon1996_mengurus"
     lexeme := Lexemes.mengurus
-    cell := {}
+    cell := ()
     form := "mengurus"
     segments := ["m", "ə", "ŋ", "u", "r", "u", "s"]
     source := [
@@ -825,7 +1111,7 @@ def mengurus : Form Cell :=
 def beli : Form Cell :=
   { id := "sneddon1996_beli"
     lexeme := Lexemes.beli
-    cell := {}
+    cell := ()
     form := "beli"
     segments := ["b", "ə", "l", "i"]
     source := [
@@ -835,7 +1121,7 @@ def beli : Form Cell :=
 def membeli : Form Cell :=
   { id := "sneddon1996_membeli"
     lexeme := Lexemes.membeli
-    cell := {}
+    cell := ()
     form := "membeli"
     segments := ["m", "ə", "m", "b", "ə", "l", "i"]
     source := [
@@ -845,7 +1131,7 @@ def membeli : Form Cell :=
 def pakai : Form Cell :=
   { id := "sneddon1996_pakai"
     lexeme := Lexemes.pakai
-    cell := {}
+    cell := ()
     form := "pakai"
     segments := ["p", "a", "k", "a", "i"]
     source := [
@@ -855,7 +1141,7 @@ def pakai : Form Cell :=
 def memakai : Form Cell :=
   { id := "sneddon1996_memakai"
     lexeme := Lexemes.memakai
-    cell := {}
+    cell := ()
     form := "memakai"
     segments := ["m", "ə", "m", "a", "k", "a", "i"]
     source := [
@@ -865,7 +1151,7 @@ def memakai : Form Cell :=
 def fitnah : Form Cell :=
   { id := "sneddon1996_fitnah"
     lexeme := Lexemes.fitnah
-    cell := {}
+    cell := ()
     form := "fitnah"
     segments := ["f", "i", "t", "n", "a", "h"]
     source := [
@@ -875,7 +1161,7 @@ def fitnah : Form Cell :=
 def memfitnah : Form Cell :=
   { id := "sneddon1996_memfitnah"
     lexeme := Lexemes.memfitnah
-    cell := {}
+    cell := ()
     form := "memfitnah"
     segments := ["m", "ə", "m", "f", "i", "t", "n", "a", "h"]
     source := [
@@ -885,7 +1171,7 @@ def memfitnah : Form Cell :=
 def dengar : Form Cell :=
   { id := "sneddon1996_dengar"
     lexeme := Lexemes.dengar
-    cell := {}
+    cell := ()
     form := "dengar"
     segments := ["d", "ə", "ŋ", "a", "r"]
     source := [
@@ -895,7 +1181,7 @@ def dengar : Form Cell :=
 def mendengar : Form Cell :=
   { id := "sneddon1996_mendengar"
     lexeme := Lexemes.mendengar
-    cell := {}
+    cell := ()
     form := "mendengar"
     segments := ["m", "ə", "n", "d", "ə", "ŋ", "a", "r"]
     source := [
@@ -905,7 +1191,7 @@ def mendengar : Form Cell :=
 def tulis : Form Cell :=
   { id := "sneddon1996_tulis"
     lexeme := Lexemes.tulis
-    cell := {}
+    cell := ()
     form := "tulis"
     segments := ["t", "u", "l", "i", "s"]
     source := [
@@ -915,7 +1201,7 @@ def tulis : Form Cell :=
 def menulis : Form Cell :=
   { id := "sneddon1996_menulis"
     lexeme := Lexemes.menulis
-    cell := {}
+    cell := ()
     form := "menulis"
     segments := ["m", "ə", "n", "u", "l", "i", "s"]
     source := [
@@ -925,7 +1211,7 @@ def menulis : Form Cell :=
 def cari : Form Cell :=
   { id := "sneddon1996_cari"
     lexeme := Lexemes.cari
-    cell := {}
+    cell := ()
     form := "cari"
     segments := ["t̠ʃ", "a", "r", "i"]
     source := [
@@ -935,7 +1221,7 @@ def cari : Form Cell :=
 def mencari : Form Cell :=
   { id := "sneddon1996_mencari"
     lexeme := Lexemes.mencari
-    cell := {}
+    cell := ()
     form := "mencari"
     segments := ["m", "ə", "n", "t̠ʃ", "a", "r", "i"]
     source := [
@@ -945,7 +1231,7 @@ def mencari : Form Cell :=
 def jual : Form Cell :=
   { id := "sneddon1996_jual"
     lexeme := Lexemes.jual
-    cell := {}
+    cell := ()
     form := "jual"
     segments := ["d̠ʒ", "u", "a", "l"]
     source := [
@@ -955,7 +1241,7 @@ def jual : Form Cell :=
 def menjual : Form Cell :=
   { id := "sneddon1996_menjual"
     lexeme := Lexemes.menjual
-    cell := {}
+    cell := ()
     form := "menjual"
     segments := ["m", "ə", "n", "d̠ʒ", "u", "a", "l"]
     source := [
@@ -965,7 +1251,7 @@ def menjual : Form Cell :=
 def syarat : Form Cell :=
   { id := "sneddon1996_syarat"
     lexeme := Lexemes.syarat
-    cell := {}
+    cell := ()
     form := "syarat"
     segments := ["ʃ", "a", "r", "a", "t"]
     source := [
@@ -975,7 +1261,7 @@ def syarat : Form Cell :=
 def mensyaratkan : Form Cell :=
   { id := "sneddon1996_mensyaratkan"
     lexeme := Lexemes.mensyaratkan
-    cell := {}
+    cell := ()
     form := "mensyaratkan"
     segments := ["m", "ə", "n", "ʃ", "a", "r", "a", "t", "k", "a", "n"]
     source := [
@@ -985,7 +1271,7 @@ def mensyaratkan : Form Cell :=
 def ziarah : Form Cell :=
   { id := "sneddon1996_ziarah"
     lexeme := Lexemes.ziarah
-    cell := {}
+    cell := ()
     form := "ziarah"
     segments := ["z", "i", "a", "r", "a", "h"]
     source := [
@@ -995,7 +1281,7 @@ def ziarah : Form Cell :=
 def menziarahi : Form Cell :=
   { id := "sneddon1996_menziarahi"
     lexeme := Lexemes.menziarahi
-    cell := {}
+    cell := ()
     form := "menziarahi"
     segments := ["m", "ə", "n", "z", "i", "a", "r", "a", "h", "i"]
     source := [
@@ -1005,7 +1291,7 @@ def menziarahi : Form Cell :=
 def sewa : Form Cell :=
   { id := "sneddon1996_sewa"
     lexeme := Lexemes.sewa
-    cell := {}
+    cell := ()
     form := "sewa"
     segments := ["s", "e", "w", "a"]
     source := [
@@ -1015,7 +1301,7 @@ def sewa : Form Cell :=
 def menyewa : Form Cell :=
   { id := "sneddon1996_menyewa"
     lexeme := Lexemes.menyewa
-    cell := {}
+    cell := ()
     form := "menyewa"
     segments := ["m", "ə", "ɲ", "e", "w", "a"]
     source := [
@@ -1025,7 +1311,7 @@ def menyewa : Form Cell :=
 def ganggu : Form Cell :=
   { id := "sneddon1996_ganggu"
     lexeme := Lexemes.ganggu
-    cell := {}
+    cell := ()
     form := "ganggu"
     segments := ["ɡ", "a", "ŋ", "ɡ", "u"]
     source := [
@@ -1035,7 +1321,7 @@ def ganggu : Form Cell :=
 def mengganggu : Form Cell :=
   { id := "sneddon1996_mengganggu"
     lexeme := Lexemes.mengganggu
-    cell := {}
+    cell := ()
     form := "mengganggu"
     segments := ["m", "ə", "ŋ", "ɡ", "a", "ŋ", "ɡ", "u"]
     source := [
@@ -1045,7 +1331,7 @@ def mengganggu : Form Cell :=
 def kirim : Form Cell :=
   { id := "sneddon1996_kirim"
     lexeme := Lexemes.kirim
-    cell := {}
+    cell := ()
     form := "kirim"
     segments := ["k", "i", "r", "i", "m"]
     source := [
@@ -1055,7 +1341,7 @@ def kirim : Form Cell :=
 def mengirim : Form Cell :=
   { id := "sneddon1996_mengirim"
     lexeme := Lexemes.mengirim
-    cell := {}
+    cell := ()
     form := "mengirim"
     segments := ["m", "ə", "ŋ", "i", "r", "i", "m"]
     source := [
@@ -1065,7 +1351,7 @@ def mengirim : Form Cell :=
 def hilang : Form Cell :=
   { id := "sneddon1996_hilang"
     lexeme := Lexemes.hilang
-    cell := {}
+    cell := ()
     form := "hilang"
     segments := ["h", "i", "l", "a", "ŋ"]
     source := [
@@ -1075,7 +1361,7 @@ def hilang : Form Cell :=
 def menghilang : Form Cell :=
   { id := "sneddon1996_menghilang"
     lexeme := Lexemes.menghilang
-    cell := {}
+    cell := ()
     form := "menghilang"
     segments := ["m", "ə", "ŋ", "h", "i", "l", "a", "ŋ"]
     source := [
@@ -1085,7 +1371,7 @@ def menghilang : Form Cell :=
 def khawatir : Form Cell :=
   { id := "sneddon1996_khawatir"
     lexeme := Lexemes.khawatir
-    cell := {}
+    cell := ()
     form := "khawatir"
     segments := ["x", "a", "w", "a", "t", "i", "r"]
     source := [
@@ -1095,7 +1381,7 @@ def khawatir : Form Cell :=
 def mengkhawatirkan : Form Cell :=
   { id := "sneddon1996_mengkhawatirkan"
     lexeme := Lexemes.mengkhawatirkan
-    cell := {}
+    cell := ()
     form := "mengkhawatirkan"
     segments := ["m", "ə", "ŋ", "x", "a", "w", "a", "t", "i", "r", "k", "a", "n"]
     source := [
@@ -1105,7 +1391,7 @@ def mengkhawatirkan : Form Cell :=
 def lihat : Form Cell :=
   { id := "sneddon1996_lihat"
     lexeme := Lexemes.lihat
-    cell := {}
+    cell := ()
     form := "lihat"
     segments := ["l", "i", "h", "a", "t"]
     source := [
@@ -1115,7 +1401,7 @@ def lihat : Form Cell :=
 def melihat : Form Cell :=
   { id := "sneddon1996_melihat"
     lexeme := Lexemes.melihat
-    cell := {}
+    cell := ()
     form := "melihat"
     segments := ["m", "ə", "l", "i", "h", "a", "t"]
     source := [
@@ -1125,7 +1411,7 @@ def melihat : Form Cell :=
 def merasa : Form Cell :=
   { id := "sneddon1996_merasa"
     lexeme := Lexemes.merasa
-    cell := {}
+    cell := ()
     form := "merasa"
     segments := ["m", "ə", "r", "a", "s", "a"]
     source := [
@@ -1135,7 +1421,7 @@ def merasa : Form Cell :=
 def masak : Form Cell :=
   { id := "sneddon1996_masak"
     lexeme := Lexemes.masak
-    cell := {}
+    cell := ()
     form := "masak"
     segments := ["m", "a", "s", "a", "k"]
     source := [
@@ -1145,7 +1431,7 @@ def masak : Form Cell :=
 def memasak : Form Cell :=
   { id := "sneddon1996_memasak"
     lexeme := Lexemes.memasak
-    cell := {}
+    cell := ()
     form := "memasak"
     segments := ["m", "ə", "m", "a", "s", "a", "k"]
     source := [
@@ -1155,7 +1441,7 @@ def memasak : Form Cell :=
 def nanti : Form Cell :=
   { id := "sneddon1996_nanti"
     lexeme := Lexemes.nanti
-    cell := {}
+    cell := ()
     form := "nanti"
     segments := ["n", "a", "n", "t", "i"]
     source := [
@@ -1165,7 +1451,7 @@ def nanti : Form Cell :=
 def menanti : Form Cell :=
   { id := "sneddon1996_menanti"
     lexeme := Lexemes.menanti
-    cell := {}
+    cell := ()
     form := "menanti"
     segments := ["m", "ə", "n", "a", "n", "t", "i"]
     source := [
@@ -1175,7 +1461,7 @@ def menanti : Form Cell :=
 def nyanyi : Form Cell :=
   { id := "sneddon1996_nyanyi"
     lexeme := Lexemes.nyanyi
-    cell := {}
+    cell := ()
     form := "nyanyi"
     segments := ["ɲ", "a", "ɲ", "i"]
     source := [
@@ -1185,7 +1471,7 @@ def nyanyi : Form Cell :=
 def menyanyi : Form Cell :=
   { id := "sneddon1996_menyanyi"
     lexeme := Lexemes.menyanyi
-    cell := {}
+    cell := ()
     form := "menyanyi"
     segments := ["m", "ə", "ɲ", "a", "ɲ", "i"]
     source := [
@@ -1195,7 +1481,7 @@ def menyanyi : Form Cell :=
 def nganga : Form Cell :=
   { id := "sneddon1996_nganga"
     lexeme := Lexemes.nganga
-    cell := {}
+    cell := ()
     form := "nganga"
     segments := ["ŋ", "a", "ŋ", "a"]
     source := [
@@ -1205,7 +1491,7 @@ def nganga : Form Cell :=
 def menganga : Form Cell :=
   { id := "sneddon1996_menganga"
     lexeme := Lexemes.menganga
-    cell := {}
+    cell := ()
     form := "menganga"
     segments := ["m", "ə", "ŋ", "a", "ŋ", "a"]
     source := [
@@ -1215,7 +1501,7 @@ def menganga : Form Cell :=
 def wakil : Form Cell :=
   { id := "sneddon1996_wakil"
     lexeme := Lexemes.wakil
-    cell := {}
+    cell := ()
     form := "wakil"
     segments := ["w", "a", "k", "i", "l"]
     source := [
@@ -1225,7 +1511,7 @@ def wakil : Form Cell :=
 def mewakili : Form Cell :=
   { id := "sneddon1996_mewakili"
     lexeme := Lexemes.mewakili
-    cell := {}
+    cell := ()
     form := "mewakili"
     segments := ["m", "ə", "w", "a", "k", "i", "l", "i"]
     source := [
@@ -1235,7 +1521,7 @@ def mewakili : Form Cell :=
 def yakin : Form Cell :=
   { id := "sneddon1996_yakin"
     lexeme := Lexemes.yakin
-    cell := {}
+    cell := ()
     form := "yakin"
     segments := ["j", "a", "k", "i", "n"]
     source := [
@@ -1245,7 +1531,7 @@ def yakin : Form Cell :=
 def meyakini : Form Cell :=
   { id := "sneddon1996_meyakini"
     lexeme := Lexemes.meyakini
-    cell := {}
+    cell := ()
     form := "meyakini"
     segments := ["m", "ə", "j", "a", "k", "i", "n", "i"]
     source := [
@@ -1255,7 +1541,7 @@ def meyakini : Form Cell :=
 def karang : Form Cell :=
   { id := "sneddon1996_karang"
     lexeme := Lexemes.karang
-    cell := {}
+    cell := ()
     form := "karang"
     segments := ["k", "a", "r", "a", "ŋ"]
     source := [
@@ -1265,7 +1551,7 @@ def karang : Form Cell :=
 def mengarang_karang : Form Cell :=
   { id := "sneddon1996_mengarang_karang"
     lexeme := Lexemes.mengarang_karang
-    cell := {}
+    cell := ()
     form := "mengarang"
     segments := ["m", "ə", "ŋ", "a", "r", "a", "ŋ"]
     source := [
@@ -1275,7 +1561,7 @@ def mengarang_karang : Form Cell :=
 def arang : Form Cell :=
   { id := "sneddon1996_arang"
     lexeme := Lexemes.arang
-    cell := {}
+    cell := ()
     form := "arang"
     segments := ["a", "r", "a", "ŋ"]
     source := [
@@ -1285,7 +1571,7 @@ def arang : Form Cell :=
 def mengarang_arang : Form Cell :=
   { id := "sneddon1996_mengarang_arang"
     lexeme := Lexemes.mengarang_arang
-    cell := {}
+    cell := ()
     form := "mengarang"
     segments := ["m", "ə", "ŋ", "a", "r", "a", "ŋ"]
     source := [
@@ -1295,7 +1581,7 @@ def mengarang_arang : Form Cell :=
 def penulis : Form Cell :=
   { id := "sneddon1996_penulis"
     lexeme := Lexemes.penulis
-    cell := {}
+    cell := ()
     form := "penulis"
     segments := ["p", "ə", "n", "u", "l", "i", "s"]
     source := [
@@ -1305,7 +1591,7 @@ def penulis : Form Cell :=
 def penulisan : Form Cell :=
   { id := "sneddon1996_penulisan"
     lexeme := Lexemes.penulisan
-    cell := {}
+    cell := ()
     form := "penulisan"
     segments := ["p", "ə", "n", "u", "l", "i", "s", "a", "n"]
     source := [
@@ -1315,7 +1601,7 @@ def penulisan : Form Cell :=
 def lebar : Form Cell :=
   { id := "sneddon1996_lebar"
     lexeme := Lexemes.lebar
-    cell := {}
+    cell := ()
     form := "lebar"
     segments := ["l", "e", "b", "a", "r"]
     source := [
@@ -1325,7 +1611,7 @@ def lebar : Form Cell :=
 def memperlebar : Form Cell :=
   { id := "sneddon1996_memperlebar"
     lexeme := Lexemes.memperlebar
-    cell := {}
+    cell := ()
     form := "memperlebar"
     segments := ["m", "ə", "m", "p", "ə", "r", "l", "e", "b", "a", "r"]
     source := [
@@ -1335,7 +1621,7 @@ def memperlebar : Form Cell :=
 def oleh : Form Cell :=
   { id := "sneddon1996_oleh"
     lexeme := Lexemes.oleh
-    cell := {}
+    cell := ()
     form := "oleh"
     segments := ["o", "l", "e", "h"]
     source := [
@@ -1345,7 +1631,7 @@ def oleh : Form Cell :=
 def memperoleh : Form Cell :=
   { id := "sneddon1996_memperoleh"
     lexeme := Lexemes.memperoleh
-    cell := {}
+    cell := ()
     form := "memperoleh"
     segments := ["m", "ə", "m", "p", "ə", "r", "o", "l", "e", "h"]
     source := [
@@ -1355,7 +1641,7 @@ def memperoleh : Form Cell :=
 def mempercayai : Form Cell :=
   { id := "sneddon1996_mempercayai"
     lexeme := Lexemes.mempercayai
-    cell := {}
+    cell := ()
     form := "mempercayai"
     segments := ["m", "ə", "m", "p", "ə", "r", "t̠ʃ", "a", "j", "a", "i"]
     source := [
@@ -1365,7 +1651,7 @@ def mempercayai : Form Cell :=
 def mempergoki : Form Cell :=
   { id := "sneddon1996_mempergoki"
     lexeme := Lexemes.mempergoki
-    cell := {}
+    cell := ()
     form := "mempergoki"
     segments := ["m", "ə", "m", "p", "ə", "r", "ɡ", "o", "k", "i"]
     source := [
@@ -1375,7 +1661,7 @@ def mempergoki : Form Cell :=
 def memergoki : Form Cell :=
   { id := "sneddon1996_memergoki"
     lexeme := Lexemes.memergoki
-    cell := {}
+    cell := ()
     form := "memergoki"
     segments := ["m", "ə", "m", "ə", "r", "ɡ", "o", "k", "i"]
     source := [
@@ -1385,7 +1671,7 @@ def memergoki : Form Cell :=
 def percik : Form Cell :=
   { id := "sneddon1996_percik"
     lexeme := Lexemes.percik
-    cell := {}
+    cell := ()
     form := "percik"
     segments := ["p", "ə", "r", "t̠ʃ", "i", "k"]
     source := [
@@ -1395,7 +1681,7 @@ def percik : Form Cell :=
 def memerciki : Form Cell :=
   { id := "sneddon1996_memerciki"
     lexeme := Lexemes.memerciki
-    cell := {}
+    cell := ()
     form := "memerciki"
     segments := ["m", "ə", "m", "ə", "r", "t̠ʃ", "i", "k", "i"]
     source := [
@@ -1405,7 +1691,7 @@ def memerciki : Form Cell :=
 def satu : Form Cell :=
   { id := "sneddon1996_satu"
     lexeme := Lexemes.satu
-    cell := {}
+    cell := ()
     form := "satu"
     segments := ["s", "a", "t", "u"]
     source := [
@@ -1415,7 +1701,7 @@ def satu : Form Cell :=
 def pemersatu : Form Cell :=
   { id := "sneddon1996_pemersatu"
     lexeme := Lexemes.pemersatu
-    cell := {}
+    cell := ()
     form := "pemersatu"
     segments := ["p", "ə", "m", "ə", "r", "s", "a", "t", "u"]
     source := [
@@ -1425,7 +1711,7 @@ def pemersatu : Form Cell :=
 def pemerolehan : Form Cell :=
   { id := "sneddon1996_pemerolehan"
     lexeme := Lexemes.pemerolehan
-    cell := {}
+    cell := ()
     form := "pemerolehan"
     segments := ["p", "ə", "m", "ə", "r", "o", "l", "e", "h", "a", "n"]
     source := [
@@ -1435,7 +1721,7 @@ def pemerolehan : Form Cell :=
 def perkosa : Form Cell :=
   { id := "sneddon1996_perkosa"
     lexeme := Lexemes.perkosa
-    cell := {}
+    cell := ()
     form := "perkosa"
     segments := ["p", "ə", "r", "k", "o", "s", "a"]
     source := [
@@ -1445,7 +1731,7 @@ def perkosa : Form Cell :=
 def pemerkosa : Form Cell :=
   { id := "sneddon1996_pemerkosa"
     lexeme := Lexemes.pemerkosa
-    cell := {}
+    cell := ()
     form := "pemerkosa"
     segments := ["p", "ə", "m", "ə", "r", "k", "o", "s", "a"]
     source := [
@@ -1455,7 +1741,7 @@ def pemerkosa : Form Cell :=
 def proklamasi : Form Cell :=
   { id := "sneddon1996_proklamasi"
     lexeme := Lexemes.proklamasi
-    cell := {}
+    cell := ()
     form := "proklamasi"
     segments := ["p", "r", "o", "k", "l", "a", "m", "a", "s", "i"]
     source := [
@@ -1465,7 +1751,7 @@ def proklamasi : Form Cell :=
 def memproklamasikan : Form Cell :=
   { id := "sneddon1996_memproklamasikan"
     lexeme := Lexemes.memproklamasikan
-    cell := {}
+    cell := ()
     form := "memproklamasikan"
     segments := ["m", "ə", "m", "p", "r", "o", "k", "l", "a", "m", "a", "s", "i", "k", "a", "n"]
     source := [
@@ -1475,7 +1761,7 @@ def memproklamasikan : Form Cell :=
 def traktir : Form Cell :=
   { id := "sneddon1996_traktir"
     lexeme := Lexemes.traktir
-    cell := {}
+    cell := ()
     form := "traktir"
     segments := ["t", "r", "a", "k", "t", "i", "r"]
     source := [
@@ -1485,7 +1771,7 @@ def traktir : Form Cell :=
 def mentraktir : Form Cell :=
   { id := "sneddon1996_mentraktir"
     lexeme := Lexemes.mentraktir
-    cell := {}
+    cell := ()
     form := "mentraktir"
     segments := ["m", "ə", "n", "t", "r", "a", "k", "t", "i", "r"]
     source := [
@@ -1495,7 +1781,7 @@ def mentraktir : Form Cell :=
 def swadaya : Form Cell :=
   { id := "sneddon1996_swadaya"
     lexeme := Lexemes.swadaya
-    cell := {}
+    cell := ()
     form := "swadaya"
     segments := ["s", "w", "a", "d", "a", "j", "a"]
     source := [
@@ -1505,7 +1791,7 @@ def swadaya : Form Cell :=
 def menswadayakan : Form Cell :=
   { id := "sneddon1996_menswadayakan"
     lexeme := Lexemes.menswadayakan
-    cell := {}
+    cell := ()
     form := "menswadayakan"
     segments := ["m", "ə", "n", "s", "w", "a", "d", "a", "j", "a", "k", "a", "n"]
     source := [
@@ -1515,7 +1801,7 @@ def menswadayakan : Form Cell :=
 def klasifikasi : Form Cell :=
   { id := "sneddon1996_klasifikasi"
     lexeme := Lexemes.klasifikasi
-    cell := {}
+    cell := ()
     form := "klasifikasi"
     segments := ["k", "l", "a", "s", "i", "f", "i", "k", "a", "s", "i"]
     source := [
@@ -1525,7 +1811,7 @@ def klasifikasi : Form Cell :=
 def mengklasifikasikan : Form Cell :=
   { id := "sneddon1996_mengklasifikasikan"
     lexeme := Lexemes.mengklasifikasikan
-    cell := {}
+    cell := ()
     form := "mengklasifikasikan"
     segments := ["m", "ə", "ŋ", "k", "l", "a", "s", "i", "f", "i", "k", "a", "s", "i", "k", "a",
       "n"]
@@ -1536,7 +1822,7 @@ def mengklasifikasikan : Form Cell :=
 def protes : Form Cell :=
   { id := "sneddon1996_protes"
     lexeme := Lexemes.protes
-    cell := {}
+    cell := ()
     form := "protes"
     segments := ["p", "r", "o", "t", "e", "s"]
     source := [
@@ -1546,7 +1832,7 @@ def protes : Form Cell :=
 def memprotes : Form Cell :=
   { id := "sneddon1996_memprotes"
     lexeme := Lexemes.memprotes
-    cell := {}
+    cell := ()
     form := "memprotes"
     segments := ["m", "ə", "m", "p", "r", "o", "t", "e", "s"]
     source := [
@@ -1556,7 +1842,7 @@ def memprotes : Form Cell :=
 def memrotes : Form Cell :=
   { id := "sneddon1996_memrotes"
     lexeme := Lexemes.memrotes
-    cell := {}
+    cell := ()
     form := "memrotes"
     segments := ["m", "ə", "m", "r", "o", "t", "e", "s"]
     source := [
@@ -1566,7 +1852,7 @@ def memrotes : Form Cell :=
 def taat : Form Cell :=
   { id := "sneddon1996_taat"
     lexeme := Lexemes.taat
-    cell := {}
+    cell := ()
     form := "taat"
     segments := ["t", "a", "a", "t"]
     source := [
@@ -1576,7 +1862,7 @@ def taat : Form Cell :=
 def mentaati : Form Cell :=
   { id := "sneddon1996_mentaati"
     lexeme := Lexemes.mentaati
-    cell := {}
+    cell := ()
     form := "mentaati"
     segments := ["m", "ə", "n", "t", "a", "a", "t", "i"]
     source := [
@@ -1586,7 +1872,7 @@ def mentaati : Form Cell :=
 def menaati : Form Cell :=
   { id := "sneddon1996_menaati"
     lexeme := Lexemes.menaati
-    cell := {}
+    cell := ()
     form := "menaati"
     segments := ["m", "ə", "n", "a", "a", "t", "i"]
     source := [
@@ -1596,7 +1882,7 @@ def menaati : Form Cell :=
 def sukses : Form Cell :=
   { id := "sneddon1996_sukses"
     lexeme := Lexemes.sukses
-    cell := {}
+    cell := ()
     form := "sukses"
     segments := ["s", "u", "k", "s", "e", "s"]
     source := [
@@ -1606,7 +1892,7 @@ def sukses : Form Cell :=
 def mensukseskan : Form Cell :=
   { id := "sneddon1996_mensukseskan"
     lexeme := Lexemes.mensukseskan
-    cell := {}
+    cell := ()
     form := "mensukseskan"
     segments := ["m", "ə", "n", "s", "u", "k", "s", "e", "s", "k", "a", "n"]
     source := [
@@ -1616,7 +1902,7 @@ def mensukseskan : Form Cell :=
 def menyukseskan : Form Cell :=
   { id := "sneddon1996_menyukseskan"
     lexeme := Lexemes.menyukseskan
-    cell := {}
+    cell := ()
     form := "menyukseskan"
     segments := ["m", "ə", "ɲ", "u", "k", "s", "e", "s", "k", "a", "n"]
     source := [
@@ -1626,7 +1912,7 @@ def menyukseskan : Form Cell :=
 def kritik : Form Cell :=
   { id := "sneddon1996_kritik"
     lexeme := Lexemes.kritik
-    cell := {}
+    cell := ()
     form := "kritik"
     segments := ["k", "r", "i", "t", "i", "k"]
     source := [
@@ -1636,7 +1922,7 @@ def kritik : Form Cell :=
 def mengkritik : Form Cell :=
   { id := "sneddon1996_mengkritik"
     lexeme := Lexemes.mengkritik
-    cell := {}
+    cell := ()
     form := "mengkritik"
     segments := ["m", "ə", "ŋ", "k", "r", "i", "t", "i", "k"]
     source := [
@@ -1646,7 +1932,7 @@ def mengkritik : Form Cell :=
 def mengritik : Form Cell :=
   { id := "sneddon1996_mengritik"
     lexeme := Lexemes.mengritik
-    cell := {}
+    cell := ()
     form := "mengritik"
     segments := ["m", "ə", "ŋ", "r", "i", "t", "i", "k"]
     source := [
@@ -1656,7 +1942,7 @@ def mengritik : Form Cell :=
 def pengaruh : Form Cell :=
   { id := "sneddon1996_pengaruh"
     lexeme := Lexemes.pengaruh
-    cell := {}
+    cell := ()
     form := "pengaruh"
     segments := ["p", "ə", "ŋ", "a", "r", "u", "h"]
     source := [
@@ -1666,7 +1952,7 @@ def pengaruh : Form Cell :=
 def mempengaruhi : Form Cell :=
   { id := "sneddon1996_mempengaruhi"
     lexeme := Lexemes.mempengaruhi
-    cell := {}
+    cell := ()
     form := "mempengaruhi"
     segments := ["m", "ə", "m", "p", "ə", "ŋ", "a", "r", "u", "h", "i"]
     source := [
@@ -1676,7 +1962,7 @@ def mempengaruhi : Form Cell :=
 def punya : Form Cell :=
   { id := "sneddon1996_punya"
     lexeme := Lexemes.punya
-    cell := {}
+    cell := ()
     form := "punya"
     segments := ["p", "u", "ɲ", "a"]
     source := [
@@ -1686,7 +1972,7 @@ def punya : Form Cell :=
 def mempunyai : Form Cell :=
   { id := "sneddon1996_mempunyai"
     lexeme := Lexemes.mempunyai
-    cell := {}
+    cell := ()
     form := "mempunyai"
     segments := ["m", "ə", "m", "p", "u", "ɲ", "a", "i"]
     source := [
@@ -1696,7 +1982,7 @@ def mempunyai : Form Cell :=
 def kaji : Form Cell :=
   { id := "sneddon1996_kaji"
     lexeme := Lexemes.kaji
-    cell := {}
+    cell := ()
     form := "kaji"
     segments := ["k", "a", "d̠ʒ", "i"]
     source := [
@@ -1706,7 +1992,7 @@ def kaji : Form Cell :=
 def mengaji : Form Cell :=
   { id := "sneddon1996_mengaji"
     lexeme := Lexemes.mengaji
-    cell := {}
+    cell := ()
     form := "mengaji"
     segments := ["m", "ə", "ŋ", "a", "d̠ʒ", "i"]
     source := [
@@ -1716,7 +2002,7 @@ def mengaji : Form Cell :=
 def mengkaji : Form Cell :=
   { id := "sneddon1996_mengkaji"
     lexeme := Lexemes.mengkaji
-    cell := {}
+    cell := ()
     form := "mengkaji"
     segments := ["m", "ə", "ŋ", "k", "a", "d̠ʒ", "i"]
     source := [
@@ -1726,7 +2012,7 @@ def mengkaji : Form Cell :=
 def pengajian : Form Cell :=
   { id := "sneddon1996_pengajian"
     lexeme := Lexemes.pengajian
-    cell := {}
+    cell := ()
     form := "pengajian"
     segments := ["p", "ə", "ŋ", "a", "d̠ʒ", "i", "a", "n"]
     source := [
@@ -1736,7 +2022,7 @@ def pengajian : Form Cell :=
 def pengkajian : Form Cell :=
   { id := "sneddon1996_pengkajian"
     lexeme := Lexemes.pengkajian
-    cell := {}
+    cell := ()
     form := "pengkajian"
     segments := ["p", "ə", "ŋ", "k", "a", "d̠ʒ", "i", "a", "n"]
     source := [
@@ -1746,7 +2032,7 @@ def pengkajian : Form Cell :=
 def penglihatan : Form Cell :=
   { id := "sneddon1996_penglihatan"
     lexeme := Lexemes.penglihatan
-    cell := {}
+    cell := ()
     form := "penglihatan"
     segments := ["p", "ə", "ŋ", "l", "i", "h", "a", "t", "a", "n"]
     source := [
@@ -1756,7 +2042,7 @@ def penglihatan : Form Cell :=
 def rajin : Form Cell :=
   { id := "sneddon1996_rajin"
     lexeme := Lexemes.rajin
-    cell := {}
+    cell := ()
     form := "rajin"
     segments := ["r", "a", "d̠ʒ", "i", "n"]
     source := [
@@ -1766,7 +2052,7 @@ def rajin : Form Cell :=
 def pengrajin : Form Cell :=
   { id := "sneddon1996_pengrajin"
     lexeme := Lexemes.pengrajin
-    cell := {}
+    cell := ()
     form := "pengrajin"
     segments := ["p", "ə", "ŋ", "r", "a", "d̠ʒ", "i", "n"]
     source := [
@@ -1776,7 +2062,7 @@ def pengrajin : Form Cell :=
 def perajin : Form Cell :=
   { id := "sneddon1996_perajin"
     lexeme := Lexemes.perajin
-    cell := {}
+    cell := ()
     form := "perajin"
     segments := ["p", "ə", "r", "a", "d̠ʒ", "i", "n"]
     source := [
@@ -1786,7 +2072,7 @@ def perajin : Form Cell :=
 def lepas : Form Cell :=
   { id := "sneddon1996_lepas"
     lexeme := Lexemes.lepas
-    cell := {}
+    cell := ()
     form := "lepas"
     segments := ["l", "ə", "p", "a", "s"]
     source := [
@@ -1796,7 +2082,7 @@ def lepas : Form Cell :=
 def penglepasan : Form Cell :=
   { id := "sneddon1996_penglepasan"
     lexeme := Lexemes.penglepasan
-    cell := {}
+    cell := ()
     form := "penglepasan"
     segments := ["p", "ə", "ŋ", "l", "ə", "p", "a", "s", "a", "n"]
     source := [
@@ -1806,7 +2092,7 @@ def penglepasan : Form Cell :=
 def pelepasan : Form Cell :=
   { id := "sneddon1996_pelepasan"
     lexeme := Lexemes.pelepasan
-    cell := {}
+    cell := ()
     form := "pelepasan"
     segments := ["p", "ə", "l", "ə", "p", "a", "s", "a", "n"]
     source := [
@@ -1816,7 +2102,7 @@ def pelepasan : Form Cell :=
 def syair : Form Cell :=
   { id := "sneddon1996_syair"
     lexeme := Lexemes.syair
-    cell := {}
+    cell := ()
     form := "syair"
     segments := ["ʃ", "a", "i", "r"]
     source := [
@@ -1826,7 +2112,7 @@ def syair : Form Cell :=
 def menyair : Form Cell :=
   { id := "sneddon1996_menyair"
     lexeme := Lexemes.menyair
-    cell := {}
+    cell := ()
     form := "menyair"
     segments := ["m", "ə", "ɲ", "a", "i", "r"]
     source := [
@@ -1836,7 +2122,7 @@ def menyair : Form Cell :=
 def penyair : Form Cell :=
   { id := "sneddon1996_penyair"
     lexeme := Lexemes.penyair
-    cell := {}
+    cell := ()
     form := "penyair"
     segments := ["p", "ə", "ɲ", "a", "i", "r"]
     source := [
@@ -1846,7 +2132,7 @@ def penyair : Form Cell :=
 def besar : Form Cell :=
   { id := "sneddon1996_besar"
     lexeme := Lexemes.besar
-    cell := {}
+    cell := ()
     form := "besar"
     segments := ["b", "ə", "s", "a", "r"]
     source := [
@@ -1856,12 +2142,158 @@ def besar : Form Cell :=
 def memperbesar : Form Cell :=
   { id := "sneddon1996_memperbesar"
     lexeme := Lexemes.memperbesar
-    cell := {}
+    cell := ()
     form := "memperbesar"
     segments := ["m", "ə", "m", "p", "ə", "r", "b", "ə", "s", "a", "r"]
     source := [
       ⟨"sneddon-1996", "p. 26"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .renang => fun _ => [Wordlist.renang]
+  | .berenang => fun _ => [Wordlist.berenang]
+  | .rusak => fun _ => [Wordlist.rusak]
+  | .perusak => fun _ => [Wordlist.perusak]
+  | .rasa => fun _ => [Wordlist.rasa]
+  | .terasa => fun _ => [Wordlist.terasa]
+  | .serta => fun _ => [Wordlist.serta]
+  | .beserta => fun _ => [Wordlist.beserta]
+  | .terbang => fun _ => [Wordlist.terbang]
+  | .beterbangan => fun _ => [Wordlist.beterbangan]
+  | .kerja => fun _ => [Wordlist.kerja]
+  | .pekerjaan => fun _ => [Wordlist.pekerjaan]
+  | .pergok => fun _ => [Wordlist.pergok]
+  | .tepergok => fun _ => [Wordlist.tepergok]
+  | .percaya => fun _ => [Wordlist.percaya]
+  | .tepercaya => fun _ => [Wordlist.tepercaya]
+  | .terpercaya => fun _ => [Wordlist.terpercaya]
+  | .lanjur => fun _ => [Wordlist.lanjur]
+  | .telanjur => fun _ => [Wordlist.telanjur]
+  | .terlanjur => fun _ => [Wordlist.terlanjur]
+  | .lantar => fun _ => [Wordlist.lantar]
+  | .telantar => fun _ => [Wordlist.telantar]
+  | .terlantar => fun _ => [Wordlist.terlantar]
+  | .ajar => fun _ => [Wordlist.ajar]
+  | .belajar => fun _ => [Wordlist.belajar]
+  | .pelajaran => fun _ => [Wordlist.pelajaran]
+  | .mengajar => fun _ => [Wordlist.mengajar]
+  | .ekspor => fun _ => [Wordlist.ekspor]
+  | .mengekspor => fun _ => [Wordlist.mengekspor]
+  | .erang => fun _ => [Wordlist.erang]
+  | .mengerang => fun _ => [Wordlist.mengerang]
+  | .olah => fun _ => [Wordlist.olah]
+  | .mengolah => fun _ => [Wordlist.mengolah]
+  | .urus => fun _ => [Wordlist.urus]
+  | .mengurus => fun _ => [Wordlist.mengurus]
+  | .beli => fun _ => [Wordlist.beli]
+  | .membeli => fun _ => [Wordlist.membeli]
+  | .pakai => fun _ => [Wordlist.pakai]
+  | .memakai => fun _ => [Wordlist.memakai]
+  | .fitnah => fun _ => [Wordlist.fitnah]
+  | .memfitnah => fun _ => [Wordlist.memfitnah]
+  | .dengar => fun _ => [Wordlist.dengar]
+  | .mendengar => fun _ => [Wordlist.mendengar]
+  | .tulis => fun _ => [Wordlist.tulis]
+  | .menulis => fun _ => [Wordlist.menulis]
+  | .cari => fun _ => [Wordlist.cari]
+  | .mencari => fun _ => [Wordlist.mencari]
+  | .jual => fun _ => [Wordlist.jual]
+  | .menjual => fun _ => [Wordlist.menjual]
+  | .syarat => fun _ => [Wordlist.syarat]
+  | .mensyaratkan => fun _ => [Wordlist.mensyaratkan]
+  | .ziarah => fun _ => [Wordlist.ziarah]
+  | .menziarahi => fun _ => [Wordlist.menziarahi]
+  | .sewa => fun _ => [Wordlist.sewa]
+  | .menyewa => fun _ => [Wordlist.menyewa]
+  | .ganggu => fun _ => [Wordlist.ganggu]
+  | .mengganggu => fun _ => [Wordlist.mengganggu]
+  | .kirim => fun _ => [Wordlist.kirim]
+  | .mengirim => fun _ => [Wordlist.mengirim]
+  | .hilang => fun _ => [Wordlist.hilang]
+  | .menghilang => fun _ => [Wordlist.menghilang]
+  | .khawatir => fun _ => [Wordlist.khawatir]
+  | .mengkhawatirkan => fun _ => [Wordlist.mengkhawatirkan]
+  | .lihat => fun _ => [Wordlist.lihat]
+  | .melihat => fun _ => [Wordlist.melihat]
+  | .merasa => fun _ => [Wordlist.merasa]
+  | .masak => fun _ => [Wordlist.masak]
+  | .memasak => fun _ => [Wordlist.memasak]
+  | .nanti => fun _ => [Wordlist.nanti]
+  | .menanti => fun _ => [Wordlist.menanti]
+  | .nyanyi => fun _ => [Wordlist.nyanyi]
+  | .menyanyi => fun _ => [Wordlist.menyanyi]
+  | .nganga => fun _ => [Wordlist.nganga]
+  | .menganga => fun _ => [Wordlist.menganga]
+  | .wakil => fun _ => [Wordlist.wakil]
+  | .mewakili => fun _ => [Wordlist.mewakili]
+  | .yakin => fun _ => [Wordlist.yakin]
+  | .meyakini => fun _ => [Wordlist.meyakini]
+  | .karang => fun _ => [Wordlist.karang]
+  | .mengarang_karang => fun _ => [Wordlist.mengarang_karang]
+  | .arang => fun _ => [Wordlist.arang]
+  | .mengarang_arang => fun _ => [Wordlist.mengarang_arang]
+  | .penulis => fun _ => [Wordlist.penulis]
+  | .penulisan => fun _ => [Wordlist.penulisan]
+  | .lebar => fun _ => [Wordlist.lebar]
+  | .memperlebar => fun _ => [Wordlist.memperlebar]
+  | .oleh => fun _ => [Wordlist.oleh]
+  | .memperoleh => fun _ => [Wordlist.memperoleh]
+  | .mempercayai => fun _ => [Wordlist.mempercayai]
+  | .mempergoki => fun _ => [Wordlist.mempergoki]
+  | .memergoki => fun _ => [Wordlist.memergoki]
+  | .percik => fun _ => [Wordlist.percik]
+  | .memerciki => fun _ => [Wordlist.memerciki]
+  | .satu => fun _ => [Wordlist.satu]
+  | .pemersatu => fun _ => [Wordlist.pemersatu]
+  | .pemerolehan => fun _ => [Wordlist.pemerolehan]
+  | .perkosa => fun _ => [Wordlist.perkosa]
+  | .pemerkosa => fun _ => [Wordlist.pemerkosa]
+  | .proklamasi => fun _ => [Wordlist.proklamasi]
+  | .memproklamasikan => fun _ => [Wordlist.memproklamasikan]
+  | .traktir => fun _ => [Wordlist.traktir]
+  | .mentraktir => fun _ => [Wordlist.mentraktir]
+  | .swadaya => fun _ => [Wordlist.swadaya]
+  | .menswadayakan => fun _ => [Wordlist.menswadayakan]
+  | .klasifikasi => fun _ => [Wordlist.klasifikasi]
+  | .mengklasifikasikan => fun _ => [Wordlist.mengklasifikasikan]
+  | .protes => fun _ => [Wordlist.protes]
+  | .memprotes => fun _ => [Wordlist.memprotes]
+  | .memrotes => fun _ => [Wordlist.memrotes]
+  | .taat => fun _ => [Wordlist.taat]
+  | .mentaati => fun _ => [Wordlist.mentaati]
+  | .menaati => fun _ => [Wordlist.menaati]
+  | .sukses => fun _ => [Wordlist.sukses]
+  | .mensukseskan => fun _ => [Wordlist.mensukseskan]
+  | .menyukseskan => fun _ => [Wordlist.menyukseskan]
+  | .kritik => fun _ => [Wordlist.kritik]
+  | .mengkritik => fun _ => [Wordlist.mengkritik]
+  | .mengritik => fun _ => [Wordlist.mengritik]
+  | .pengaruh => fun _ => [Wordlist.pengaruh]
+  | .mempengaruhi => fun _ => [Wordlist.mempengaruhi]
+  | .punya => fun _ => [Wordlist.punya]
+  | .mempunyai => fun _ => [Wordlist.mempunyai]
+  | .kaji => fun _ => [Wordlist.kaji]
+  | .mengaji => fun _ => [Wordlist.mengaji]
+  | .mengkaji => fun _ => [Wordlist.mengkaji]
+  | .pengajian => fun _ => [Wordlist.pengajian]
+  | .pengkajian => fun _ => [Wordlist.pengkajian]
+  | .penglihatan => fun _ => [Wordlist.penglihatan]
+  | .rajin => fun _ => [Wordlist.rajin]
+  | .pengrajin => fun _ => [Wordlist.pengrajin]
+  | .perajin => fun _ => [Wordlist.perajin]
+  | .lepas => fun _ => [Wordlist.lepas]
+  | .penglepasan => fun _ => [Wordlist.penglepasan]
+  | .pelepasan => fun _ => [Wordlist.pelepasan]
+  | .syair => fun _ => [Wordlist.syair]
+  | .menyair => fun _ => [Wordlist.menyair]
+  | .penyair => fun _ => [Wordlist.penyair]
+  | .besar => fun _ => [Wordlist.besar]
+  | .memperbesar => fun _ => [Wordlist.memperbesar]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -2417,8 +2849,8 @@ def memperbesar.analysis : Analysis :=
     inner := some Inner.per }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.renang, Lexemes.berenang, Lexemes.rusak, Lexemes.perusak,
-  Lexemes.rasa, Lexemes.terasa, Lexemes.serta, Lexemes.beserta, Lexemes.terbang,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.renang, Lexemes.berenang, Lexemes.rusak,
+  Lexemes.perusak, Lexemes.rasa, Lexemes.terasa, Lexemes.serta, Lexemes.beserta, Lexemes.terbang,
   Lexemes.beterbangan, Lexemes.kerja, Lexemes.pekerjaan, Lexemes.pergok, Lexemes.tepergok,
   Lexemes.percaya, Lexemes.tepercaya, Lexemes.terpercaya, Lexemes.lanjur, Lexemes.telanjur,
   Lexemes.terlanjur, Lexemes.lantar, Lexemes.telantar, Lexemes.terlantar, Lexemes.ajar,

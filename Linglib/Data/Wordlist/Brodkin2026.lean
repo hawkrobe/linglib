@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Brodkin2026`: word forms
@@ -16,34 +17,55 @@ namespace Brodkin2026.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.this_in_hand : Lexeme :=
+def Lexemes.this_in_hand : CLDF.Wordlist.Lexeme :=
   { id := "this_in_hand", languageId := "mand1442", parameterId := "this_in_hand" }
 
-def Lexemes.this : Lexeme :=
+def Lexemes.this : CLDF.Wordlist.Lexeme :=
   { id := "this", languageId := "mand1442", parameterId := "this" }
 
-def Lexemes.that : Lexeme :=
+def Lexemes.that : CLDF.Wordlist.Lexeme :=
   { id := "that", languageId := "mand1442", parameterId := "that" }
 
-def Lexemes.neg : Lexeme :=
+def Lexemes.neg : CLDF.Wordlist.Lexeme :=
   { id := "neg", languageId := "mand1442", parameterId := "neg" }
 
-def Lexemes.what : Lexeme :=
+def Lexemes.what : CLDF.Wordlist.Lexeme :=
   { id := "what", languageId := "mand1442", parameterId := "what" }
 
-def Lexemes.which : Lexeme :=
+def Lexemes.which : CLDF.Wordlist.Lexeme :=
   { id := "which", languageId := "mand1442", parameterId := "which" }
 
-def Lexemes.who : Lexeme :=
+def Lexemes.who : CLDF.Wordlist.Lexeme :=
   { id := "who", languageId := "mand1442", parameterId := "who" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | this_in_hand
+  | this
+  | that
+  | neg
+  | what
+  | which
+  | who
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .this_in_hand => Lexemes.this_in_hand
+  | .this => Lexemes.this
+  | .that => Lexemes.that
+  | .neg => Lexemes.neg
+  | .what => Lexemes.what
+  | .which => Lexemes.which
+  | .who => Lexemes.who
 
 def this_in_hand_short : Form Cell :=
   { id := "brodkin2026_this_in_hand_short"
     lexeme := Lexemes.this_in_hand
-    cell := {}
+    cell := ()
     form := "ndi"
     segments := ["n", "d", "i"]
     source := [
@@ -53,7 +75,7 @@ def this_in_hand_short : Form Cell :=
 def this_in_hand_long : Form Cell :=
   { id := "brodkin2026_this_in_hand_long"
     lexeme := Lexemes.this_in_hand
-    cell := {}
+    cell := ()
     form := "indi"
     segments := ["i", "n", "d", "i"]
     source := [
@@ -63,7 +85,7 @@ def this_in_hand_long : Form Cell :=
 def this_short : Form Cell :=
   { id := "brodkin2026_this_short"
     lexeme := Lexemes.this
-    cell := {}
+    cell := ()
     form := "de"
     segments := ["d", "e"]
     source := [
@@ -73,7 +95,7 @@ def this_short : Form Cell :=
 def this_long : Form Cell :=
   { id := "brodkin2026_this_long"
     lexeme := Lexemes.this
-    cell := {}
+    cell := ()
     form := "diʔe"
     segments := ["d", "i", "ʔ", "e"]
     source := [
@@ -83,7 +105,7 @@ def this_long : Form Cell :=
 def that_short : Form Cell :=
   { id := "brodkin2026_that_short"
     lexeme := Lexemes.that
-    cell := {}
+    cell := ()
     form := "do"
     segments := ["d", "o"]
     source := [
@@ -93,7 +115,7 @@ def that_short : Form Cell :=
 def that_long : Form Cell :=
   { id := "brodkin2026_that_long"
     lexeme := Lexemes.that
-    cell := {}
+    cell := ()
     form := "diʔo"
     segments := ["d", "i", "ʔ", "o"]
     source := [
@@ -103,7 +125,7 @@ def that_long : Form Cell :=
 def neg_short : Form Cell :=
   { id := "brodkin2026_neg_short"
     lexeme := Lexemes.neg
-    cell := {}
+    cell := ()
     form := "ndaŋ"
     segments := ["n", "d", "a", "ŋ"]
     source := [
@@ -113,7 +135,7 @@ def neg_short : Form Cell :=
 def neg_long : Form Cell :=
   { id := "brodkin2026_neg_long"
     lexeme := Lexemes.neg
-    cell := {}
+    cell := ()
     form := "andiaŋ"
     segments := ["a", "n", "d", "i", "a", "ŋ"]
     source := [
@@ -123,7 +145,7 @@ def neg_long : Form Cell :=
 def what_short : Form Cell :=
   { id := "brodkin2026_what_short"
     lexeme := Lexemes.what
-    cell := {}
+    cell := ()
     form := "a"
     segments := ["a"]
     source := [
@@ -133,7 +155,7 @@ def what_short : Form Cell :=
 def what_long : Form Cell :=
   { id := "brodkin2026_what_long"
     lexeme := Lexemes.what
-    cell := {}
+    cell := ()
     form := "apa"
     segments := ["a", "p", "a"]
     source := [
@@ -143,7 +165,7 @@ def what_long : Form Cell :=
 def which_short : Form Cell :=
   { id := "brodkin2026_which_short"
     lexeme := Lexemes.which
-    cell := {}
+    cell := ()
     form := "na"
     segments := ["n", "a"]
     source := [
@@ -153,7 +175,7 @@ def which_short : Form Cell :=
 def which_long : Form Cell :=
   { id := "brodkin2026_which_long"
     lexeme := Lexemes.which
-    cell := {}
+    cell := ()
     form := "inna"
     segments := ["i", "n", "n", "a"]
     source := [
@@ -163,7 +185,7 @@ def which_long : Form Cell :=
 def who_short : Form Cell :=
   { id := "brodkin2026_who_short"
     lexeme := Lexemes.who
-    cell := {}
+    cell := ()
     form := "ne"
     segments := ["n", "e"]
     source := [
@@ -173,16 +195,30 @@ def who_short : Form Cell :=
 def who_long : Form Cell :=
   { id := "brodkin2026_who_long"
     lexeme := Lexemes.who
-    cell := {}
+    cell := ()
     form := "inne"
     segments := ["i", "n", "n", "e"]
     source := [
       ⟨"brodkin-2026", "(42b)"⟩
     ] }
 
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .this_in_hand => fun _ => [Wordlist.this_in_hand_short, Wordlist.this_in_hand_long]
+  | .this => fun _ => [Wordlist.this_short, Wordlist.this_long]
+  | .that => fun _ => [Wordlist.that_short, Wordlist.that_long]
+  | .neg => fun _ => [Wordlist.neg_short, Wordlist.neg_long]
+  | .what => fun _ => [Wordlist.what_short, Wordlist.what_long]
+  | .which => fun _ => [Wordlist.which_short, Wordlist.which_long]
+  | .who => fun _ => [Wordlist.who_short, Wordlist.who_long]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.this_in_hand, Lexemes.this, Lexemes.that, Lexemes.neg,
-  Lexemes.what, Lexemes.which, Lexemes.who]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.this_in_hand, Lexemes.this, Lexemes.that,
+  Lexemes.neg, Lexemes.what, Lexemes.which, Lexemes.who]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [this_in_hand_short, this_in_hand_long, this_short, this_long,

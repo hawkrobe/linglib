@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Jardine2016a`: word forms
@@ -16,66 +17,105 @@ namespace Jardine2016a.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.cup : Lexeme :=
+def Lexemes.cup : CLDF.Wordlist.Lexeme :=
   { id := "cup", languageId := "gand1255", parameterId := "cup" }
 
-def Lexemes.log : Lexeme :=
+def Lexemes.log : CLDF.Wordlist.Lexeme :=
   { id := "log", languageId := "gand1255", parameterId := "log" }
 
-def Lexemes.book : Lexeme :=
+def Lexemes.book : CLDF.Wordlist.Lexeme :=
   { id := "book", languageId := "gand1255", parameterId := "book" }
 
-def Lexemes.seller : Lexeme :=
+def Lexemes.seller : CLDF.Wordlist.Lexeme :=
   { id := "seller", languageId := "gand1255", parameterId := "seller" }
 
-def Lexemes.chopper : Lexeme :=
+def Lexemes.chopper : CLDF.Wordlist.Lexeme :=
   { id := "chopper", languageId := "gand1255", parameterId := "chopper" }
 
-def Lexemes.cup_seller : Lexeme :=
+def Lexemes.cup_seller : CLDF.Wordlist.Lexeme :=
   { id := "cup_seller", languageId := "gand1255", parameterId := "cup_seller" }
 
-def Lexemes.log_chopper : Lexeme :=
+def Lexemes.log_chopper : CLDF.Wordlist.Lexeme :=
   { id := "log_chopper", languageId := "gand1255", parameterId := "log_chopper" }
 
-def Lexemes.we_were_seen_by_walusimbi : Lexeme :=
+def Lexemes.we_were_seen_by_walusimbi : CLDF.Wordlist.Lexeme :=
   { id := "we_were_seen_by_walusimbi", languageId := "gand1255",
     parameterId := "we_were_seen_by_walusimbi" }
 
-def Lexemes.we_saw_those_of_walusimbi : Lexeme :=
+def Lexemes.we_saw_those_of_walusimbi : CLDF.Wordlist.Lexeme :=
   { id := "we_saw_those_of_walusimbi", languageId := "gand1255",
     parameterId := "we_saw_those_of_walusimbi" }
 
-def Lexemes.we_went_with_those_of_walusimbi : Lexeme :=
+def Lexemes.we_went_with_those_of_walusimbi : CLDF.Wordlist.Lexeme :=
   { id := "we_went_with_those_of_walusimbi", languageId := "gand1255",
     parameterId := "we_went_with_those_of_walusimbi" }
 
-def Lexemes.no_gloss_18b : Lexeme :=
+def Lexemes.no_gloss_18b : CLDF.Wordlist.Lexeme :=
   { id := "no_gloss_18b", languageId := "zulu1248", parameterId := "no_gloss_18b" }
 
-def Lexemes.the_handsome_person : Lexeme :=
+def Lexemes.the_handsome_person : CLDF.Wordlist.Lexeme :=
   { id := "the_handsome_person", languageId := "sara1340", parameterId := "the_handsome_person" }
 
-def Lexemes.the_handsome_man : Lexeme :=
+def Lexemes.the_handsome_man : CLDF.Wordlist.Lexeme :=
   { id := "the_handsome_man", languageId := "sara1340", parameterId := "the_handsome_man" }
 
-def Lexemes.the_handsome_woman : Lexeme :=
+def Lexemes.the_handsome_woman : CLDF.Wordlist.Lexeme :=
   { id := "the_handsome_woman", languageId := "sara1340", parameterId := "the_handsome_woman" }
 
-def Lexemes.the_iguana_there_has_eggs : Lexeme :=
+def Lexemes.the_iguana_there_has_eggs : CLDF.Wordlist.Lexeme :=
   { id := "the_iguana_there_has_eggs", languageId := "sara1340",
     parameterId := "the_iguana_there_has_eggs" }
 
-def Lexemes.the_strong_american_man : Lexeme :=
+def Lexemes.the_strong_american_man : CLDF.Wordlist.Lexeme :=
   { id := "the_strong_american_man", languageId := "sara1340",
     parameterId := "the_strong_american_man" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | cup
+  | log
+  | book
+  | seller
+  | chopper
+  | cup_seller
+  | log_chopper
+  | we_were_seen_by_walusimbi
+  | we_saw_those_of_walusimbi
+  | we_went_with_those_of_walusimbi
+  | no_gloss_18b
+  | the_handsome_person
+  | the_handsome_man
+  | the_handsome_woman
+  | the_iguana_there_has_eggs
+  | the_strong_american_man
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .cup => Lexemes.cup
+  | .log => Lexemes.log
+  | .book => Lexemes.book
+  | .seller => Lexemes.seller
+  | .chopper => Lexemes.chopper
+  | .cup_seller => Lexemes.cup_seller
+  | .log_chopper => Lexemes.log_chopper
+  | .we_were_seen_by_walusimbi => Lexemes.we_were_seen_by_walusimbi
+  | .we_saw_those_of_walusimbi => Lexemes.we_saw_those_of_walusimbi
+  | .we_went_with_those_of_walusimbi => Lexemes.we_went_with_those_of_walusimbi
+  | .no_gloss_18b => Lexemes.no_gloss_18b
+  | .the_handsome_person => Lexemes.the_handsome_person
+  | .the_handsome_man => Lexemes.the_handsome_man
+  | .the_handsome_woman => Lexemes.the_handsome_woman
+  | .the_iguana_there_has_eggs => Lexemes.the_iguana_there_has_eggs
+  | .the_strong_american_man => Lexemes.the_strong_american_man
 
 def f_8_kikopo : Form Cell :=
   { id := "jardine2016a_8_kikopo"
     lexeme := Lexemes.cup
-    cell := {}
+    cell := ()
     form := "kikópo"
     segments := ["k", "i", "k", "ó", "p", "o"]
     source := [
@@ -85,7 +125,7 @@ def f_8_kikopo : Form Cell :=
 def f_8_kisiki : Form Cell :=
   { id := "jardine2016a_8_kisiki"
     lexeme := Lexemes.log
-    cell := {}
+    cell := ()
     form := "kisikî"
     segments := ["k", "i", "s", "i", "k", "î"]
     source := [
@@ -95,7 +135,7 @@ def f_8_kisiki : Form Cell :=
 def f_8_kitabo : Form Cell :=
   { id := "jardine2016a_8_kitabo"
     lexeme := Lexemes.book
-    cell := {}
+    cell := ()
     form := "kitabo"
     segments := ["k", "i", "t", "a", "b", "o"]
     source := [
@@ -105,7 +145,7 @@ def f_8_kitabo : Form Cell :=
 def f_8_mutunda : Form Cell :=
   { id := "jardine2016a_8_mutunda"
     lexeme := Lexemes.seller
-    cell := {}
+    cell := ()
     form := "mutunda"
     segments := ["m", "u", "t", "u", "n", "d", "a"]
     source := [
@@ -115,7 +155,7 @@ def f_8_mutunda : Form Cell :=
 def f_8_mutema : Form Cell :=
   { id := "jardine2016a_8_mutema"
     lexeme := Lexemes.chopper
-    cell := {}
+    cell := ()
     form := "mutéma"
     segments := ["m", "u", "t", "é", "m", "a"]
     source := [
@@ -125,7 +165,7 @@ def f_8_mutema : Form Cell :=
 def f_9a : Form Cell :=
   { id := "jardine2016a_9a"
     lexeme := Lexemes.cup_seller
-    cell := {}
+    cell := ()
     form := "mutunda-bikópo"
     segments := ["m", "u", "t", "u", "n", "d", "a", "+", "b", "i", "k", "ó", "p", "o"]
     source := [
@@ -135,7 +175,7 @@ def f_9a : Form Cell :=
 def f_9b : Form Cell :=
   { id := "jardine2016a_9b"
     lexeme := Lexemes.log_chopper
-    cell := {}
+    cell := ()
     form := "mutémá-bísíkî"
     segments := ["m", "u", "t", "é", "m", "á", "+", "b", "í", "s", "í", "k", "î"]
     source := [
@@ -145,7 +185,7 @@ def f_9b : Form Cell :=
 def f_10b : Form Cell :=
   { id := "jardine2016a_10b"
     lexeme := Lexemes.we_were_seen_by_walusimbi
-    cell := {}
+    cell := ()
     form := "tw-áá-láb-wá wálúsimbi"
     segments := ["t", "w", "+", "á", "á", "+", "l", "á", "b", "+", "w", "á", "_", "w", "á", "l",
       "ú", "s", "i", "m", "b", "i"]
@@ -156,7 +196,7 @@ def f_10b : Form Cell :=
 def f_12a : Form Cell :=
   { id := "jardine2016a_12a"
     lexeme := Lexemes.we_saw_those_of_walusimbi
-    cell := {}
+    cell := ()
     form := "tw-áá-láb-á byáá-wálúsimbi"
     segments := ["t", "w", "+", "á", "á", "+", "l", "á", "b", "+", "á", "_", "b", "y", "á", "á",
       "+", "w", "á", "l", "ú", "s", "i", "m", "b", "i"]
@@ -167,7 +207,7 @@ def f_12a : Form Cell :=
 def f_12b : Form Cell :=
   { id := "jardine2016a_12b"
     lexeme := Lexemes.we_went_with_those_of_walusimbi
-    cell := {}
+    cell := ()
     form := "tw-áá-génd-á ná=byáá=bá=wálúsimbi"
     segments := ["t", "w", "+", "á", "á", "+", "g", "é", "n", "d", "+", "á", "_", "n", "á", "+",
       "b", "y", "á", "á", "+", "b", "á", "+", "w", "á", "l", "ú", "s", "i", "m", "b", "i"]
@@ -178,7 +218,7 @@ def f_12b : Form Cell :=
 def f_18b : Form Cell :=
   { id := "jardine2016a_18b"
     lexeme := Lexemes.no_gloss_18b
-    cell := {}
+    cell := ()
     form := "ámákhósꜜánà"
     segments := ["á", "m", "á", "k", "h", "ó", "s", "ꜜ", "á", "n", "à"]
     source := [
@@ -188,7 +228,7 @@ def f_18b : Form Cell :=
 def f_21a : Form Cell :=
   { id := "jardine2016a_21a"
     lexeme := Lexemes.the_handsome_person
-    cell := {}
+    cell := ()
     form := "dí hánsò sëmbë"
     segments := ["d", "í", "_", "h", "á", "n", "s", "ò", "_", "s", "ë", "m", "b", "ë"]
     source := [
@@ -198,7 +238,7 @@ def f_21a : Form Cell :=
 def f_21b : Form Cell :=
   { id := "jardine2016a_21b"
     lexeme := Lexemes.the_handsome_man
-    cell := {}
+    cell := ()
     form := "dí hánsó wómì"
     segments := ["d", "í", "_", "h", "á", "n", "s", "ó", "_", "w", "ó", "m", "ì"]
     source := [
@@ -208,7 +248,7 @@ def f_21b : Form Cell :=
 def f_21c : Form Cell :=
   { id := "jardine2016a_21c"
     lexeme := Lexemes.the_handsome_woman
-    cell := {}
+    cell := ()
     form := "dí hánsó mújêë"
     segments := ["d", "í", "_", "h", "á", "n", "s", "ó", "_", "m", "ú", "j", "ê", "ë"]
     source := [
@@ -218,7 +258,7 @@ def f_21c : Form Cell :=
 def f_21d : Form Cell :=
   { id := "jardine2016a_21d"
     lexeme := Lexemes.the_iguana_there_has_eggs
-    cell := {}
+    cell := ()
     form := "dí wájámáká=dé á óbo"
     segments := ["d", "í", "_", "w", "á", "j", "á", "m", "á", "k", "á", "+", "d", "é", "_", "á",
       "_", "ó", "b", "o"]
@@ -229,13 +269,36 @@ def f_21d : Form Cell :=
 def f_21e : Form Cell :=
   { id := "jardine2016a_21e"
     lexeme := Lexemes.the_strong_american_man
-    cell := {}
+    cell := ()
     form := "tàángá ámêêká wómì"
     segments := ["t", "à", "á", "n", "g", "á", "_", "á", "m", "ê", "ê", "k", "á", "_", "w", "ó",
       "m", "ì"]
     source := [
       ⟨"jardine-2016a", "(21e)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .cup => fun _ => [Wordlist.f_8_kikopo]
+  | .log => fun _ => [Wordlist.f_8_kisiki]
+  | .book => fun _ => [Wordlist.f_8_kitabo]
+  | .seller => fun _ => [Wordlist.f_8_mutunda]
+  | .chopper => fun _ => [Wordlist.f_8_mutema]
+  | .cup_seller => fun _ => [Wordlist.f_9a]
+  | .log_chopper => fun _ => [Wordlist.f_9b]
+  | .we_were_seen_by_walusimbi => fun _ => [Wordlist.f_10b]
+  | .we_saw_those_of_walusimbi => fun _ => [Wordlist.f_12a]
+  | .we_went_with_those_of_walusimbi => fun _ => [Wordlist.f_12b]
+  | .no_gloss_18b => fun _ => [Wordlist.f_18b]
+  | .the_handsome_person => fun _ => [Wordlist.f_21a]
+  | .the_handsome_man => fun _ => [Wordlist.f_21b]
+  | .the_handsome_woman => fun _ => [Wordlist.f_21c]
+  | .the_iguana_there_has_eggs => fun _ => [Wordlist.f_21d]
+  | .the_strong_american_man => fun _ => [Wordlist.f_21e]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -346,7 +409,7 @@ def f_21e.analysis : Analysis :=
     surfaceTones := "OHHHHHHHO" }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.cup, Lexemes.log, Lexemes.book, Lexemes.seller,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.cup, Lexemes.log, Lexemes.book, Lexemes.seller,
   Lexemes.chopper, Lexemes.cup_seller, Lexemes.log_chopper, Lexemes.we_were_seen_by_walusimbi,
   Lexemes.we_saw_those_of_walusimbi, Lexemes.we_went_with_those_of_walusimbi, Lexemes.no_gloss_18b,
   Lexemes.the_handsome_person, Lexemes.the_handsome_man, Lexemes.the_handsome_woman,

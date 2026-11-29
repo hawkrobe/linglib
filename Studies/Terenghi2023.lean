@@ -201,7 +201,7 @@ def Wordlist.Subdivision.distance : Subdivision → Option DistanceClass
 def analysis (c : Cell) : Option DeicticTerm :=
   Flat.recBotCoe (C := fun _ ↦ Option DeicticTerm) none
     (fun t ↦ some (Flat.recBotCoe (C := fun _ ↦ DeicticTerm) ⟨t.anchors, none⟩
-      (fun s ↦ ⟨s.anchors t, s.distance⟩) c.subdivision)) c.term
+      (fun s ↦ ⟨s.anchors t, s.distance⟩) c.features.subdivision)) c.features.term
 
 /-- The terms of a language. -/
 def terms (l : Glottocode) : List DeicticTerm :=

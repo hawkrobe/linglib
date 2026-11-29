@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Walker2000`: word forms
@@ -29,104 +30,169 @@ inductive Language where
   | ijo
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.toWet : Lexeme :=
+def Lexemes.toWet : CLDF.Wordlist.Lexeme :=
   { id := "toWet", languageId := "sund1252", parameterId := "toWet" }
 
-def Lexemes.how : Lexeme :=
+def Lexemes.how : CLDF.Wordlist.Lexeme :=
   { id := "how", languageId := "sund1252", parameterId := "how" }
 
-def Lexemes.toBeRich : Lexeme :=
+def Lexemes.toBeRich : CLDF.Wordlist.Lexeme :=
   { id := "toBeRich", languageId := "sund1252", parameterId := "toBeRich" }
 
-def Lexemes.toLove : Lexeme :=
+def Lexemes.toLove : CLDF.Wordlist.Lexeme :=
   { id := "toLove", languageId := "sund1252", parameterId := "toLove" }
 
-def Lexemes.toSift : Lexeme :=
+def Lexemes.toSift : CLDF.Wordlist.Lexeme :=
   { id := "toSift", languageId := "sund1252", parameterId := "toSift" }
 
-def Lexemes.toSpread : Lexeme :=
+def Lexemes.toSpread : CLDF.Wordlist.Lexeme :=
   { id := "toSpread", languageId := "sund1252", parameterId := "toSpread" }
 
-def Lexemes.toStare : Lexeme :=
+def Lexemes.toStare : CLDF.Wordlist.Lexeme :=
   { id := "toStare", languageId := "sund1252", parameterId := "toStare" }
 
-def Lexemes.toHalve : Lexeme :=
+def Lexemes.toHalve : CLDF.Wordlist.Lexeme :=
   { id := "toHalve", languageId := "sund1252", parameterId := "toHalve" }
 
-def Lexemes.toPursue : Lexeme :=
+def Lexemes.toPursue : CLDF.Wordlist.Lexeme :=
   { id := "toPursue", languageId := "sund1252", parameterId := "toPursue" }
 
-def Lexemes.toArrange : Lexeme :=
+def Lexemes.toArrange : CLDF.Wordlist.Lexeme :=
   { id := "toArrange", languageId := "sund1252", parameterId := "toArrange" }
 
-def Lexemes.toDrink : Lexeme :=
+def Lexemes.toDrink : CLDF.Wordlist.Lexeme :=
   { id := "toDrink", languageId := "stan1306", variety := "Johore", parameterId := "toDrink" }
 
-def Lexemes.toRise : Lexeme :=
+def Lexemes.toRise : CLDF.Wordlist.Lexeme :=
   { id := "toRise", languageId := "stan1306", variety := "Johore", parameterId := "toRise" }
 
-def Lexemes.pardon : Lexeme :=
+def Lexemes.pardon : CLDF.Wordlist.Lexeme :=
   { id := "pardon", languageId := "stan1306", variety := "Johore", parameterId := "pardon" }
 
-def Lexemes.centralFocus : Lexeme :=
+def Lexemes.centralFocus : CLDF.Wordlist.Lexeme :=
   { id := "centralFocus", languageId := "stan1306", variety := "Johore",
     parameterId := "centralFocus" }
 
-def Lexemes.stalk : Lexeme :=
+def Lexemes.stalk : CLDF.Wordlist.Lexeme :=
   { id := "stalk", languageId := "stan1306", variety := "Johore", parameterId := "stalk" }
 
-def Lexemes.toCapture : Lexeme :=
+def Lexemes.toCapture : CLDF.Wordlist.Lexeme :=
   { id := "toCapture", languageId := "stan1306", variety := "Johore", parameterId := "toCapture" }
 
-def Lexemes.toCauseToCry : Lexeme :=
+def Lexemes.toCauseToCry : CLDF.Wordlist.Lexeme :=
   { id := "toCauseToCry", languageId := "stan1306", variety := "Johore",
     parameterId := "toCauseToCry" }
 
-def Lexemes.supervision : Lexeme :=
+def Lexemes.supervision : CLDF.Wordlist.Lexeme :=
   { id := "supervision", languageId := "stan1306", variety := "Johore",
     parameterId := "supervision" }
 
-def Lexemes.toEat : Lexeme :=
+def Lexemes.toEat : CLDF.Wordlist.Lexeme :=
   { id := "toEat", languageId := "stan1306", variety := "Johore", parameterId := "toEat" }
 
-def Lexemes.breath : Lexeme :=
+def Lexemes.breath : CLDF.Wordlist.Lexeme :=
   { id := "breath", languageId := "izon1238", variety := "Kolokuma", parameterId := "breath" }
 
-def Lexemes.wrestle : Lexeme :=
+def Lexemes.wrestle : CLDF.Wordlist.Lexeme :=
   { id := "wrestle", languageId := "izon1238", variety := "Kolokuma", parameterId := "wrestle" }
 
-def Lexemes.prepareSugarcane : Lexeme :=
+def Lexemes.prepareSugarcane : CLDF.Wordlist.Lexeme :=
   { id := "prepareSugarcane", languageId := "izon1238", variety := "Kolokuma",
     parameterId := "prepareSugarcane" }
 
-def Lexemes.shake : Lexeme :=
+def Lexemes.shake : CLDF.Wordlist.Lexeme :=
   { id := "shake", languageId := "izon1238", variety := "Kolokuma", parameterId := "shake" }
 
-def Lexemes.five : Lexeme :=
+def Lexemes.five : CLDF.Wordlist.Lexeme :=
   { id := "five", languageId := "izon1238", variety := "Kolokuma", parameterId := "five" }
 
-def Lexemes.gills : Lexeme :=
+def Lexemes.gills : CLDF.Wordlist.Lexeme :=
   { id := "gills", languageId := "izon1238", variety := "Kolokuma", parameterId := "gills" }
 
-def Lexemes.jug : Lexeme :=
+def Lexemes.jug : CLDF.Wordlist.Lexeme :=
   { id := "jug", languageId := "izon1238", variety := "Kolokuma", parameterId := "jug" }
 
-def Lexemes.loft : Lexeme :=
+def Lexemes.loft : CLDF.Wordlist.Lexeme :=
   { id := "loft", languageId := "izon1238", variety := "Kolokuma", parameterId := "loft" }
 
-def Lexemes.mosquito : Lexeme :=
+def Lexemes.mosquito : CLDF.Wordlist.Lexeme :=
   { id := "mosquito", languageId := "izon1238", variety := "Kolokuma", parameterId := "mosquito" }
 
-def Lexemes.light : Lexeme :=
+def Lexemes.light : CLDF.Wordlist.Lexeme :=
   { id := "light", languageId := "izon1238", variety := "Kolokuma", parameterId := "light" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | toWet
+  | how
+  | toBeRich
+  | toLove
+  | toSift
+  | toSpread
+  | toStare
+  | toHalve
+  | toPursue
+  | toArrange
+  | toDrink
+  | toRise
+  | pardon
+  | centralFocus
+  | stalk
+  | toCapture
+  | toCauseToCry
+  | supervision
+  | toEat
+  | breath
+  | wrestle
+  | prepareSugarcane
+  | shake
+  | five
+  | gills
+  | jug
+  | loft
+  | mosquito
+  | light
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .toWet => Lexemes.toWet
+  | .how => Lexemes.how
+  | .toBeRich => Lexemes.toBeRich
+  | .toLove => Lexemes.toLove
+  | .toSift => Lexemes.toSift
+  | .toSpread => Lexemes.toSpread
+  | .toStare => Lexemes.toStare
+  | .toHalve => Lexemes.toHalve
+  | .toPursue => Lexemes.toPursue
+  | .toArrange => Lexemes.toArrange
+  | .toDrink => Lexemes.toDrink
+  | .toRise => Lexemes.toRise
+  | .pardon => Lexemes.pardon
+  | .centralFocus => Lexemes.centralFocus
+  | .stalk => Lexemes.stalk
+  | .toCapture => Lexemes.toCapture
+  | .toCauseToCry => Lexemes.toCauseToCry
+  | .supervision => Lexemes.supervision
+  | .toEat => Lexemes.toEat
+  | .breath => Lexemes.breath
+  | .wrestle => Lexemes.wrestle
+  | .prepareSugarcane => Lexemes.prepareSugarcane
+  | .shake => Lexemes.shake
+  | .five => Lexemes.five
+  | .gills => Lexemes.gills
+  | .jug => Lexemes.jug
+  | .loft => Lexemes.loft
+  | .mosquito => Lexemes.mosquito
+  | .light => Lexemes.light
 
 def toWet : Form Cell :=
   { id := "walker2000_toWet"
     lexeme := Lexemes.toWet
-    cell := {}
+    cell := ()
     form := "ɲãĩãn"
     segments := ["ɲ", "ã", "ĩ", "ã", "n"]
     source := [
@@ -136,7 +202,7 @@ def toWet : Form Cell :=
 def how : Form Cell :=
   { id := "walker2000_how"
     lexeme := Lexemes.how
-    cell := {}
+    cell := ()
     form := "kumãh̃ã"
     segments := ["k", "u", "m", "ã", "h̃", "ã"]
     source := [
@@ -146,7 +212,7 @@ def how : Form Cell :=
 def toBeRich : Form Cell :=
   { id := "walker2000_toBeRich"
     lexeme := Lexemes.toBeRich
-    cell := {}
+    cell := ()
     form := "bɤŋh̃ãr"
     segments := ["b", "ɤ", "ŋ", "h̃", "ã", "r"]
     source := [
@@ -156,7 +222,7 @@ def toBeRich : Form Cell :=
 def toLove : Form Cell :=
   { id := "walker2000_toLove"
     lexeme := Lexemes.toLove
-    cell := {}
+    cell := ()
     form := "mĩʔ̃ãsih"
     segments := ["m", "ĩ", "ʔ̃", "ã", "s", "i", "h"]
     source := [
@@ -166,7 +232,7 @@ def toLove : Form Cell :=
 def toSift : Form Cell :=
   { id := "walker2000_toSift"
     lexeme := Lexemes.toSift
-    cell := {}
+    cell := ()
     form := "ŋãjak"
     segments := ["ŋ", "ã", "j", "a", "k"]
     source := [
@@ -176,7 +242,7 @@ def toSift : Form Cell :=
 def toSpread : Form Cell :=
   { id := "walker2000_toSpread"
     lexeme := Lexemes.toSpread
-    cell := {}
+    cell := ()
     form := "mãwur"
     segments := ["m", "ã", "w", "u", "r"]
     source := [
@@ -186,7 +252,7 @@ def toSpread : Form Cell :=
 def toStare : Form Cell :=
   { id := "walker2000_toStare"
     lexeme := Lexemes.toStare
-    cell := {}
+    cell := ()
     form := "mõlohok"
     segments := ["m", "õ", "l", "o", "h", "o", "k"]
     source := [
@@ -196,7 +262,7 @@ def toStare : Form Cell :=
 def toHalve : Form Cell :=
   { id := "walker2000_toHalve"
     lexeme := Lexemes.toHalve
-    cell := {}
+    cell := ()
     form := "mãro"
     segments := ["m", "ã", "r", "o"]
     source := [
@@ -206,7 +272,7 @@ def toHalve : Form Cell :=
 def toPursue : Form Cell :=
   { id := "walker2000_toPursue"
     lexeme := Lexemes.toPursue
-    cell := {}
+    cell := ()
     form := "ŋũdag"
     segments := ["ŋ", "ũ", "d", "a", "g"]
     source := [
@@ -216,7 +282,7 @@ def toPursue : Form Cell :=
 def toArrange : Form Cell :=
   { id := "walker2000_toArrange"
     lexeme := Lexemes.toArrange
-    cell := {}
+    cell := ()
     form := "ŋãtur"
     segments := ["ŋ", "ã", "t", "u", "r"]
     source := [
@@ -226,7 +292,7 @@ def toArrange : Form Cell :=
 def toDrink : Form Cell :=
   { id := "walker2000_toDrink"
     lexeme := Lexemes.toDrink
-    cell := {}
+    cell := ()
     form := "mĩnõm"
     segments := ["m", "ĩ", "n", "õ", "m"]
     source := [
@@ -236,7 +302,7 @@ def toDrink : Form Cell :=
 def toRise : Form Cell :=
   { id := "walker2000_toRise"
     lexeme := Lexemes.toRise
-    cell := {}
+    cell := ()
     form := "baŋõn"
     segments := ["b", "a", "ŋ", "õ", "n"]
     source := [
@@ -246,7 +312,7 @@ def toRise : Form Cell :=
 def pardon : Form Cell :=
   { id := "walker2000_pardon"
     lexeme := Lexemes.pardon
-    cell := {}
+    cell := ()
     form := "mãʔ̃ãp"
     segments := ["m", "ã", "ʔ̃", "ã", "p"]
     source := [
@@ -256,7 +322,7 @@ def pardon : Form Cell :=
 def centralFocus : Form Cell :=
   { id := "walker2000_centralFocus"
     lexeme := Lexemes.centralFocus
-    cell := {}
+    cell := ()
     form := "pənə̃ŋãh̃ãn"
     segments := ["p", "ə", "n", "ə̃", "ŋ", "ã", "h̃", "ã", "n"]
     source := [
@@ -266,7 +332,7 @@ def centralFocus : Form Cell :=
 def stalk : Form Cell :=
   { id := "walker2000_stalk"
     lexeme := Lexemes.stalk
-    cell := {}
+    cell := ()
     form := "mãj̃ãŋ"
     segments := ["m", "ã", "j̃", "ã", "ŋ"]
     source := [
@@ -276,7 +342,7 @@ def stalk : Form Cell :=
 def toCapture : Form Cell :=
   { id := "walker2000_toCapture"
     lexeme := Lexemes.toCapture
-    cell := {}
+    cell := ()
     form := "mə̃nãw̃ãn"
     segments := ["m", "ə̃", "n", "ã", "w̃", "ã", "n"]
     source := [
@@ -286,7 +352,7 @@ def toCapture : Form Cell :=
 def toCauseToCry : Form Cell :=
   { id := "walker2000_toCauseToCry"
     lexeme := Lexemes.toCauseToCry
-    cell := {}
+    cell := ()
     form := "mə̃ratappi"
     segments := ["m", "ə̃", "r", "a", "t", "a", "p", "p", "i"]
     source := [
@@ -296,7 +362,7 @@ def toCauseToCry : Form Cell :=
 def supervision : Form Cell :=
   { id := "walker2000_supervision"
     lexeme := Lexemes.supervision
-    cell := {}
+    cell := ()
     form := "pəŋãw̃ãsan"
     segments := ["p", "ə", "ŋ", "ã", "w̃", "ã", "s", "a", "n"]
     source := [
@@ -306,7 +372,7 @@ def supervision : Form Cell :=
 def toEat : Form Cell :=
   { id := "walker2000_toEat"
     lexeme := Lexemes.toEat
-    cell := {}
+    cell := ()
     form := "mãkan"
     segments := ["m", "ã", "k", "a", "n"]
     source := [
@@ -316,7 +382,7 @@ def toEat : Form Cell :=
 def breath : Form Cell :=
   { id := "walker2000_breath"
     lexeme := Lexemes.breath
-    cell := {}
+    cell := ()
     form := "ʊ̃mba"
     segments := ["ʊ̃", "m", "b", "a"]
     source := [
@@ -326,7 +392,7 @@ def breath : Form Cell :=
 def wrestle : Form Cell :=
   { id := "walker2000_wrestle"
     lexeme := Lexemes.wrestle
-    cell := {}
+    cell := ()
     form := "ãnda"
     segments := ["ã", "n", "d", "a"]
     source := [
@@ -336,7 +402,7 @@ def wrestle : Form Cell :=
 def prepareSugarcane : Form Cell :=
   { id := "walker2000_prepareSugarcane"
     lexeme := Lexemes.prepareSugarcane
-    cell := {}
+    cell := ()
     form := "w̃ãĩ"
     segments := ["w̃", "ã", "ĩ"]
     source := [
@@ -346,7 +412,7 @@ def prepareSugarcane : Form Cell :=
 def shake : Form Cell :=
   { id := "walker2000_shake"
     lexeme := Lexemes.shake
-    cell := {}
+    cell := ()
     form := "j̃ãɾ̃ĩ"
     segments := ["j̃", "ã", "ɾ̃", "ĩ"]
     source := [
@@ -356,7 +422,7 @@ def shake : Form Cell :=
 def five : Form Cell :=
   { id := "walker2000_five"
     lexeme := Lexemes.five
-    cell := {}
+    cell := ()
     form := "sɔ̃ɾ̃ɔ̃"
     segments := ["s", "ɔ̃", "ɾ̃", "ɔ̃"]
     source := [
@@ -366,7 +432,7 @@ def five : Form Cell :=
 def gills : Form Cell :=
   { id := "walker2000_gills"
     lexeme := Lexemes.gills
-    cell := {}
+    cell := ()
     form := "sãnlo"
     segments := ["s", "ã", "n", "l", "o"]
     source := [
@@ -376,7 +442,7 @@ def gills : Form Cell :=
 def jug : Form Cell :=
   { id := "walker2000_jug"
     lexeme := Lexemes.jug
-    cell := {}
+    cell := ()
     form := "izõŋgo"
     segments := ["i", "z", "õ", "ŋ", "g", "o"]
     source := [
@@ -386,7 +452,7 @@ def jug : Form Cell :=
 def loft : Form Cell :=
   { id := "walker2000_loft"
     lexeme := Lexemes.loft
-    cell := {}
+    cell := ()
     form := "abãmu"
     segments := ["a", "b", "ã", "m", "u"]
     source := [
@@ -396,7 +462,7 @@ def loft : Form Cell :=
 def mosquito : Form Cell :=
   { id := "walker2000_mosquito"
     lexeme := Lexemes.mosquito
-    cell := {}
+    cell := ()
     form := "otõŋgbolo"
     segments := ["o", "t", "õ", "ŋ", "gb", "o", "l", "o"]
     source := [
@@ -406,12 +472,48 @@ def mosquito : Form Cell :=
 def light : Form Cell :=
   { id := "walker2000_light"
     lexeme := Lexemes.light
-    cell := {}
+    cell := ()
     form := "tɔ̃nĩ"
     segments := ["t", "ɔ̃", "n", "ĩ"]
     source := [
       ⟨"walker-2000", "(5j)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .toWet => fun _ => [Wordlist.toWet]
+  | .how => fun _ => [Wordlist.how]
+  | .toBeRich => fun _ => [Wordlist.toBeRich]
+  | .toLove => fun _ => [Wordlist.toLove]
+  | .toSift => fun _ => [Wordlist.toSift]
+  | .toSpread => fun _ => [Wordlist.toSpread]
+  | .toStare => fun _ => [Wordlist.toStare]
+  | .toHalve => fun _ => [Wordlist.toHalve]
+  | .toPursue => fun _ => [Wordlist.toPursue]
+  | .toArrange => fun _ => [Wordlist.toArrange]
+  | .toDrink => fun _ => [Wordlist.toDrink]
+  | .toRise => fun _ => [Wordlist.toRise]
+  | .pardon => fun _ => [Wordlist.pardon]
+  | .centralFocus => fun _ => [Wordlist.centralFocus]
+  | .stalk => fun _ => [Wordlist.stalk]
+  | .toCapture => fun _ => [Wordlist.toCapture]
+  | .toCauseToCry => fun _ => [Wordlist.toCauseToCry]
+  | .supervision => fun _ => [Wordlist.supervision]
+  | .toEat => fun _ => [Wordlist.toEat]
+  | .breath => fun _ => [Wordlist.breath]
+  | .wrestle => fun _ => [Wordlist.wrestle]
+  | .prepareSugarcane => fun _ => [Wordlist.prepareSugarcane]
+  | .shake => fun _ => [Wordlist.shake]
+  | .five => fun _ => [Wordlist.five]
+  | .gills => fun _ => [Wordlist.gills]
+  | .jug => fun _ => [Wordlist.jug]
+  | .loft => fun _ => [Wordlist.loft]
+  | .mosquito => fun _ => [Wordlist.mosquito]
+  | .light => fun _ => [Wordlist.light]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -538,12 +640,12 @@ def light.analysis : Analysis :=
     language := Language.ijo }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.toWet, Lexemes.how, Lexemes.toBeRich, Lexemes.toLove,
-  Lexemes.toSift, Lexemes.toSpread, Lexemes.toStare, Lexemes.toHalve, Lexemes.toPursue,
-  Lexemes.toArrange, Lexemes.toDrink, Lexemes.toRise, Lexemes.pardon, Lexemes.centralFocus,
-  Lexemes.stalk, Lexemes.toCapture, Lexemes.toCauseToCry, Lexemes.supervision, Lexemes.toEat,
-  Lexemes.breath, Lexemes.wrestle, Lexemes.prepareSugarcane, Lexemes.shake, Lexemes.five,
-  Lexemes.gills, Lexemes.jug, Lexemes.loft, Lexemes.mosquito, Lexemes.light]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.toWet, Lexemes.how, Lexemes.toBeRich,
+  Lexemes.toLove, Lexemes.toSift, Lexemes.toSpread, Lexemes.toStare, Lexemes.toHalve,
+  Lexemes.toPursue, Lexemes.toArrange, Lexemes.toDrink, Lexemes.toRise, Lexemes.pardon,
+  Lexemes.centralFocus, Lexemes.stalk, Lexemes.toCapture, Lexemes.toCauseToCry, Lexemes.supervision,
+  Lexemes.toEat, Lexemes.breath, Lexemes.wrestle, Lexemes.prepareSugarcane, Lexemes.shake,
+  Lexemes.five, Lexemes.gills, Lexemes.jug, Lexemes.loft, Lexemes.mosquito, Lexemes.light]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [toWet, how, toBeRich, toLove, toSift, toSpread, toStare, toHalve,

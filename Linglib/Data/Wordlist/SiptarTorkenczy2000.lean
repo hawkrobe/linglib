@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `SiptarTorkenczy2000`: word forms
@@ -16,184 +17,305 @@ namespace SiptarTorkenczy2000.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.house : Lexeme :=
+def Lexemes.house : CLDF.Wordlist.Lexeme :=
   { id := "house", languageId := "hung1274", parameterId := "house" }
 
-def Lexemes.house_1pl : Lexeme :=
+def Lexemes.house_1pl : CLDF.Wordlist.Lexeme :=
   { id := "house_1pl", languageId := "hung1274", parameterId := "house_1pl" }
 
-def Lexemes.house_abl : Lexeme :=
+def Lexemes.house_abl : CLDF.Wordlist.Lexeme :=
   { id := "house_abl", languageId := "hung1274", parameterId := "house_abl" }
 
-def Lexemes.house_dat : Lexeme :=
+def Lexemes.house_dat : CLDF.Wordlist.Lexeme :=
   { id := "house_dat", languageId := "hung1274", parameterId := "house_dat" }
 
-def Lexemes.house_all : Lexeme :=
+def Lexemes.house_all : CLDF.Wordlist.Lexeme :=
   { id := "house_all", languageId := "hung1274", parameterId := "house_all" }
 
-def Lexemes.fire : Lexeme :=
+def Lexemes.fire : CLDF.Wordlist.Lexeme :=
   { id := "fire", languageId := "hung1274", parameterId := "fire" }
 
-def Lexemes.fire_1pl : Lexeme :=
+def Lexemes.fire_1pl : CLDF.Wordlist.Lexeme :=
   { id := "fire_1pl", languageId := "hung1274", parameterId := "fire_1pl" }
 
-def Lexemes.fire_abl : Lexeme :=
+def Lexemes.fire_abl : CLDF.Wordlist.Lexeme :=
   { id := "fire_abl", languageId := "hung1274", parameterId := "fire_abl" }
 
-def Lexemes.fire_dat : Lexeme :=
+def Lexemes.fire_dat : CLDF.Wordlist.Lexeme :=
   { id := "fire_dat", languageId := "hung1274", parameterId := "fire_dat" }
 
-def Lexemes.fire_all : Lexeme :=
+def Lexemes.fire_all : CLDF.Wordlist.Lexeme :=
   { id := "fire_all", languageId := "hung1274", parameterId := "fire_all" }
 
-def Lexemes.water : Lexeme :=
+def Lexemes.water : CLDF.Wordlist.Lexeme :=
   { id := "water", languageId := "hung1274", parameterId := "water" }
 
-def Lexemes.water_1pl : Lexeme :=
+def Lexemes.water_1pl : CLDF.Wordlist.Lexeme :=
   { id := "water_1pl", languageId := "hung1274", parameterId := "water_1pl" }
 
-def Lexemes.water_abl : Lexeme :=
+def Lexemes.water_abl : CLDF.Wordlist.Lexeme :=
   { id := "water_abl", languageId := "hung1274", parameterId := "water_abl" }
 
-def Lexemes.water_dat : Lexeme :=
+def Lexemes.water_dat : CLDF.Wordlist.Lexeme :=
   { id := "water_dat", languageId := "hung1274", parameterId := "water_dat" }
 
-def Lexemes.water_all : Lexeme :=
+def Lexemes.water_all : CLDF.Wordlist.Lexeme :=
   { id := "water_all", languageId := "hung1274", parameterId := "water_all" }
 
-def Lexemes.red : Lexeme :=
+def Lexemes.red : CLDF.Wordlist.Lexeme :=
   { id := "red", languageId := "hung1274", parameterId := "red" }
 
-def Lexemes.red_1pl : Lexeme :=
+def Lexemes.red_1pl : CLDF.Wordlist.Lexeme :=
   { id := "red_1pl", languageId := "hung1274", parameterId := "red_1pl" }
 
-def Lexemes.red_abl : Lexeme :=
+def Lexemes.red_abl : CLDF.Wordlist.Lexeme :=
   { id := "red_abl", languageId := "hung1274", parameterId := "red_abl" }
 
-def Lexemes.red_dat : Lexeme :=
+def Lexemes.red_dat : CLDF.Wordlist.Lexeme :=
   { id := "red_dat", languageId := "hung1274", parameterId := "red_dat" }
 
-def Lexemes.red_all : Lexeme :=
+def Lexemes.red_all : CLDF.Wordlist.Lexeme :=
   { id := "red_all", languageId := "hung1274", parameterId := "red_all" }
 
-def Lexemes.nuance : Lexeme :=
+def Lexemes.nuance : CLDF.Wordlist.Lexeme :=
   { id := "nuance", languageId := "hung1274", parameterId := "nuance" }
 
-def Lexemes.nuance_1pl : Lexeme :=
+def Lexemes.nuance_1pl : CLDF.Wordlist.Lexeme :=
   { id := "nuance_1pl", languageId := "hung1274", parameterId := "nuance_1pl" }
 
-def Lexemes.nuance_abl : Lexeme :=
+def Lexemes.nuance_abl : CLDF.Wordlist.Lexeme :=
   { id := "nuance_abl", languageId := "hung1274", parameterId := "nuance_abl" }
 
-def Lexemes.nuance_dat : Lexeme :=
+def Lexemes.nuance_dat : CLDF.Wordlist.Lexeme :=
   { id := "nuance_dat", languageId := "hung1274", parameterId := "nuance_dat" }
 
-def Lexemes.nuance_all : Lexeme :=
+def Lexemes.nuance_all : CLDF.Wordlist.Lexeme :=
   { id := "nuance_all", languageId := "hung1274", parameterId := "nuance_all" }
 
-def Lexemes.old : Lexeme :=
+def Lexemes.old : CLDF.Wordlist.Lexeme :=
   { id := "old", languageId := "hung1274", parameterId := "old" }
 
-def Lexemes.old_1pl : Lexeme :=
+def Lexemes.old_1pl : CLDF.Wordlist.Lexeme :=
   { id := "old_1pl", languageId := "hung1274", parameterId := "old_1pl" }
 
-def Lexemes.old_abl : Lexeme :=
+def Lexemes.old_abl : CLDF.Wordlist.Lexeme :=
   { id := "old_abl", languageId := "hung1274", parameterId := "old_abl" }
 
-def Lexemes.old_dat : Lexeme :=
+def Lexemes.old_dat : CLDF.Wordlist.Lexeme :=
   { id := "old_dat", languageId := "hung1274", parameterId := "old_dat" }
 
-def Lexemes.old_all : Lexeme :=
+def Lexemes.old_all : CLDF.Wordlist.Lexeme :=
   { id := "old_all", languageId := "hung1274", parameterId := "old_all" }
 
-def Lexemes.wart : Lexeme :=
+def Lexemes.wart : CLDF.Wordlist.Lexeme :=
   { id := "wart", languageId := "hung1274", parameterId := "wart" }
 
-def Lexemes.wart_1pl : Lexeme :=
+def Lexemes.wart_1pl : CLDF.Wordlist.Lexeme :=
   { id := "wart_1pl", languageId := "hung1274", parameterId := "wart_1pl" }
 
-def Lexemes.wart_abl : Lexeme :=
+def Lexemes.wart_abl : CLDF.Wordlist.Lexeme :=
   { id := "wart_abl", languageId := "hung1274", parameterId := "wart_abl" }
 
-def Lexemes.wart_dat : Lexeme :=
+def Lexemes.wart_dat : CLDF.Wordlist.Lexeme :=
   { id := "wart_dat", languageId := "hung1274", parameterId := "wart_dat" }
 
-def Lexemes.wart_all : Lexeme :=
+def Lexemes.wart_all : CLDF.Wordlist.Lexeme :=
   { id := "wart_all", languageId := "hung1274", parameterId := "wart_all" }
 
-def Lexemes.driver : Lexeme :=
+def Lexemes.driver : CLDF.Wordlist.Lexeme :=
   { id := "driver", languageId := "hung1274", parameterId := "driver" }
 
-def Lexemes.driver_1pl : Lexeme :=
+def Lexemes.driver_1pl : CLDF.Wordlist.Lexeme :=
   { id := "driver_1pl", languageId := "hung1274", parameterId := "driver_1pl" }
 
-def Lexemes.driver_abl : Lexeme :=
+def Lexemes.driver_abl : CLDF.Wordlist.Lexeme :=
   { id := "driver_abl", languageId := "hung1274", parameterId := "driver_abl" }
 
-def Lexemes.driver_dat : Lexeme :=
+def Lexemes.driver_dat : CLDF.Wordlist.Lexeme :=
   { id := "driver_dat", languageId := "hung1274", parameterId := "driver_dat" }
 
-def Lexemes.driver_all : Lexeme :=
+def Lexemes.driver_all : CLDF.Wordlist.Lexeme :=
   { id := "driver_all", languageId := "hung1274", parameterId := "driver_all" }
 
-def Lexemes.paper : Lexeme :=
+def Lexemes.paper : CLDF.Wordlist.Lexeme :=
   { id := "paper", languageId := "hung1274", parameterId := "paper" }
 
-def Lexemes.paper_1pl : Lexeme :=
+def Lexemes.paper_1pl : CLDF.Wordlist.Lexeme :=
   { id := "paper_1pl", languageId := "hung1274", parameterId := "paper_1pl" }
 
-def Lexemes.paper_abl : Lexeme :=
+def Lexemes.paper_abl : CLDF.Wordlist.Lexeme :=
   { id := "paper_abl", languageId := "hung1274", parameterId := "paper_abl" }
 
-def Lexemes.paper_dat : Lexeme :=
+def Lexemes.paper_dat : CLDF.Wordlist.Lexeme :=
   { id := "paper_dat", languageId := "hung1274", parameterId := "paper_dat" }
 
-def Lexemes.paper_all : Lexeme :=
+def Lexemes.paper_all : CLDF.Wordlist.Lexeme :=
   { id := "paper_all", languageId := "hung1274", parameterId := "paper_all" }
 
-def Lexemes.bridge : Lexeme :=
+def Lexemes.bridge : CLDF.Wordlist.Lexeme :=
   { id := "bridge", languageId := "hung1274", parameterId := "bridge" }
 
-def Lexemes.bridge_1pl : Lexeme :=
+def Lexemes.bridge_1pl : CLDF.Wordlist.Lexeme :=
   { id := "bridge_1pl", languageId := "hung1274", parameterId := "bridge_1pl" }
 
-def Lexemes.bridge_abl : Lexeme :=
+def Lexemes.bridge_abl : CLDF.Wordlist.Lexeme :=
   { id := "bridge_abl", languageId := "hung1274", parameterId := "bridge_abl" }
 
-def Lexemes.bridge_dat : Lexeme :=
+def Lexemes.bridge_dat : CLDF.Wordlist.Lexeme :=
   { id := "bridge_dat", languageId := "hung1274", parameterId := "bridge_dat" }
 
-def Lexemes.bridge_all : Lexeme :=
+def Lexemes.bridge_all : CLDF.Wordlist.Lexeme :=
   { id := "bridge_all", languageId := "hung1274", parameterId := "bridge_all" }
 
-def Lexemes.codex : Lexeme :=
+def Lexemes.codex : CLDF.Wordlist.Lexeme :=
   { id := "codex", languageId := "hung1274", parameterId := "codex" }
 
-def Lexemes.codex_1pl : Lexeme :=
+def Lexemes.codex_1pl : CLDF.Wordlist.Lexeme :=
   { id := "codex_1pl", languageId := "hung1274", parameterId := "codex_1pl" }
 
-def Lexemes.codex_abl : Lexeme :=
+def Lexemes.codex_abl : CLDF.Wordlist.Lexeme :=
   { id := "codex_abl", languageId := "hung1274", parameterId := "codex_abl" }
 
-def Lexemes.codex_dat : Lexeme :=
+def Lexemes.codex_dat : CLDF.Wordlist.Lexeme :=
   { id := "codex_dat", languageId := "hung1274", parameterId := "codex_dat" }
 
-def Lexemes.codex_all : Lexeme :=
+def Lexemes.codex_all : CLDF.Wordlist.Lexeme :=
   { id := "codex_all", languageId := "hung1274", parameterId := "codex_all" }
 
-def Lexemes.jungle : Lexeme :=
+def Lexemes.jungle : CLDF.Wordlist.Lexeme :=
   { id := "jungle", languageId := "hung1274", parameterId := "jungle" }
 
-def Lexemes.jungle_iness : Lexeme :=
+def Lexemes.jungle_iness : CLDF.Wordlist.Lexeme :=
   { id := "jungle_iness", languageId := "hung1274", parameterId := "jungle_iness" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | house
+  | house_1pl
+  | house_abl
+  | house_dat
+  | house_all
+  | fire
+  | fire_1pl
+  | fire_abl
+  | fire_dat
+  | fire_all
+  | water
+  | water_1pl
+  | water_abl
+  | water_dat
+  | water_all
+  | red
+  | red_1pl
+  | red_abl
+  | red_dat
+  | red_all
+  | nuance
+  | nuance_1pl
+  | nuance_abl
+  | nuance_dat
+  | nuance_all
+  | old
+  | old_1pl
+  | old_abl
+  | old_dat
+  | old_all
+  | wart
+  | wart_1pl
+  | wart_abl
+  | wart_dat
+  | wart_all
+  | driver
+  | driver_1pl
+  | driver_abl
+  | driver_dat
+  | driver_all
+  | paper
+  | paper_1pl
+  | paper_abl
+  | paper_dat
+  | paper_all
+  | bridge
+  | bridge_1pl
+  | bridge_abl
+  | bridge_dat
+  | bridge_all
+  | codex
+  | codex_1pl
+  | codex_abl
+  | codex_dat
+  | codex_all
+  | jungle
+  | jungle_iness
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .house => Lexemes.house
+  | .house_1pl => Lexemes.house_1pl
+  | .house_abl => Lexemes.house_abl
+  | .house_dat => Lexemes.house_dat
+  | .house_all => Lexemes.house_all
+  | .fire => Lexemes.fire
+  | .fire_1pl => Lexemes.fire_1pl
+  | .fire_abl => Lexemes.fire_abl
+  | .fire_dat => Lexemes.fire_dat
+  | .fire_all => Lexemes.fire_all
+  | .water => Lexemes.water
+  | .water_1pl => Lexemes.water_1pl
+  | .water_abl => Lexemes.water_abl
+  | .water_dat => Lexemes.water_dat
+  | .water_all => Lexemes.water_all
+  | .red => Lexemes.red
+  | .red_1pl => Lexemes.red_1pl
+  | .red_abl => Lexemes.red_abl
+  | .red_dat => Lexemes.red_dat
+  | .red_all => Lexemes.red_all
+  | .nuance => Lexemes.nuance
+  | .nuance_1pl => Lexemes.nuance_1pl
+  | .nuance_abl => Lexemes.nuance_abl
+  | .nuance_dat => Lexemes.nuance_dat
+  | .nuance_all => Lexemes.nuance_all
+  | .old => Lexemes.old
+  | .old_1pl => Lexemes.old_1pl
+  | .old_abl => Lexemes.old_abl
+  | .old_dat => Lexemes.old_dat
+  | .old_all => Lexemes.old_all
+  | .wart => Lexemes.wart
+  | .wart_1pl => Lexemes.wart_1pl
+  | .wart_abl => Lexemes.wart_abl
+  | .wart_dat => Lexemes.wart_dat
+  | .wart_all => Lexemes.wart_all
+  | .driver => Lexemes.driver
+  | .driver_1pl => Lexemes.driver_1pl
+  | .driver_abl => Lexemes.driver_abl
+  | .driver_dat => Lexemes.driver_dat
+  | .driver_all => Lexemes.driver_all
+  | .paper => Lexemes.paper
+  | .paper_1pl => Lexemes.paper_1pl
+  | .paper_abl => Lexemes.paper_abl
+  | .paper_dat => Lexemes.paper_dat
+  | .paper_all => Lexemes.paper_all
+  | .bridge => Lexemes.bridge
+  | .bridge_1pl => Lexemes.bridge_1pl
+  | .bridge_abl => Lexemes.bridge_abl
+  | .bridge_dat => Lexemes.bridge_dat
+  | .bridge_all => Lexemes.bridge_all
+  | .codex => Lexemes.codex
+  | .codex_1pl => Lexemes.codex_1pl
+  | .codex_abl => Lexemes.codex_abl
+  | .codex_dat => Lexemes.codex_dat
+  | .codex_all => Lexemes.codex_all
+  | .jungle => Lexemes.jungle
+  | .jungle_iness => Lexemes.jungle_iness
 
 def haz : Form Cell :=
   { id := "siptartorkenczy2000_haz"
     lexeme := Lexemes.house
-    cell := {}
+    cell := ()
     form := "ház"
     segments := ["h", "á", "z"]
     source := [
@@ -203,7 +325,7 @@ def haz : Form Cell :=
 def hazunk : Form Cell :=
   { id := "siptartorkenczy2000_hazunk"
     lexeme := Lexemes.house_1pl
-    cell := {}
+    cell := ()
     form := "házunk"
     segments := ["h", "á", "z", "u", "n", "k"]
     source := [
@@ -213,7 +335,7 @@ def hazunk : Form Cell :=
 def haztol : Form Cell :=
   { id := "siptartorkenczy2000_haztol"
     lexeme := Lexemes.house_abl
-    cell := {}
+    cell := ()
     form := "háztól"
     segments := ["h", "á", "z", "t", "ó", "l"]
     source := [
@@ -223,7 +345,7 @@ def haztol : Form Cell :=
 def haznak : Form Cell :=
   { id := "siptartorkenczy2000_haznak"
     lexeme := Lexemes.house_dat
-    cell := {}
+    cell := ()
     form := "háznak"
     segments := ["h", "á", "z", "n", "a", "k"]
     source := [
@@ -233,7 +355,7 @@ def haznak : Form Cell :=
 def hazhoz : Form Cell :=
   { id := "siptartorkenczy2000_hazhoz"
     lexeme := Lexemes.house_all
-    cell := {}
+    cell := ()
     form := "házhoz"
     segments := ["h", "á", "z", "h", "o", "z"]
     source := [
@@ -243,7 +365,7 @@ def hazhoz : Form Cell :=
 def tuz : Form Cell :=
   { id := "siptartorkenczy2000_tuz"
     lexeme := Lexemes.fire
-    cell := {}
+    cell := ()
     form := "tűz"
     segments := ["t", "ű", "z"]
     source := [
@@ -253,7 +375,7 @@ def tuz : Form Cell :=
 def tuzunk : Form Cell :=
   { id := "siptartorkenczy2000_tuzunk"
     lexeme := Lexemes.fire_1pl
-    cell := {}
+    cell := ()
     form := "tüzünk"
     segments := ["t", "ü", "z", "ü", "n", "k"]
     source := [
@@ -263,7 +385,7 @@ def tuzunk : Form Cell :=
 def tuztol : Form Cell :=
   { id := "siptartorkenczy2000_tuztol"
     lexeme := Lexemes.fire_abl
-    cell := {}
+    cell := ()
     form := "tűztől"
     segments := ["t", "ű", "z", "t", "ő", "l"]
     source := [
@@ -273,7 +395,7 @@ def tuztol : Form Cell :=
 def tuznek : Form Cell :=
   { id := "siptartorkenczy2000_tuznek"
     lexeme := Lexemes.fire_dat
-    cell := {}
+    cell := ()
     form := "tűznek"
     segments := ["t", "ű", "z", "n", "e", "k"]
     source := [
@@ -283,7 +405,7 @@ def tuznek : Form Cell :=
 def tuzhoz : Form Cell :=
   { id := "siptartorkenczy2000_tuzhoz"
     lexeme := Lexemes.fire_all
-    cell := {}
+    cell := ()
     form := "tűzhöz"
     segments := ["t", "ű", "z", "h", "ö", "z"]
     source := [
@@ -293,7 +415,7 @@ def tuzhoz : Form Cell :=
 def viz : Form Cell :=
   { id := "siptartorkenczy2000_viz"
     lexeme := Lexemes.water
-    cell := {}
+    cell := ()
     form := "víz"
     segments := ["v", "í", "z"]
     source := [
@@ -303,7 +425,7 @@ def viz : Form Cell :=
 def vizunk : Form Cell :=
   { id := "siptartorkenczy2000_vizunk"
     lexeme := Lexemes.water_1pl
-    cell := {}
+    cell := ()
     form := "vizünk"
     segments := ["v", "i", "z", "ü", "n", "k"]
     source := [
@@ -313,7 +435,7 @@ def vizunk : Form Cell :=
 def viztol : Form Cell :=
   { id := "siptartorkenczy2000_viztol"
     lexeme := Lexemes.water_abl
-    cell := {}
+    cell := ()
     form := "víztől"
     segments := ["v", "í", "z", "t", "ő", "l"]
     source := [
@@ -323,7 +445,7 @@ def viztol : Form Cell :=
 def viznek : Form Cell :=
   { id := "siptartorkenczy2000_viznek"
     lexeme := Lexemes.water_dat
-    cell := {}
+    cell := ()
     form := "víznek"
     segments := ["v", "í", "z", "n", "e", "k"]
     source := [
@@ -333,7 +455,7 @@ def viznek : Form Cell :=
 def vizhez : Form Cell :=
   { id := "siptartorkenczy2000_vizhez"
     lexeme := Lexemes.water_all
-    cell := {}
+    cell := ()
     form := "vízhez"
     segments := ["v", "í", "z", "h", "e", "z"]
     source := [
@@ -343,7 +465,7 @@ def vizhez : Form Cell :=
 def piros : Form Cell :=
   { id := "siptartorkenczy2000_piros"
     lexeme := Lexemes.red
-    cell := {}
+    cell := ()
     form := "piros"
     segments := ["p", "i", "r", "o", "s"]
     source := [
@@ -353,7 +475,7 @@ def piros : Form Cell :=
 def pirosunk : Form Cell :=
   { id := "siptartorkenczy2000_pirosunk"
     lexeme := Lexemes.red_1pl
-    cell := {}
+    cell := ()
     form := "pirosunk"
     segments := ["p", "i", "r", "o", "s", "u", "n", "k"]
     source := [
@@ -363,7 +485,7 @@ def pirosunk : Form Cell :=
 def pirostol : Form Cell :=
   { id := "siptartorkenczy2000_pirostol"
     lexeme := Lexemes.red_abl
-    cell := {}
+    cell := ()
     form := "pirostól"
     segments := ["p", "i", "r", "o", "s", "t", "ó", "l"]
     source := [
@@ -373,7 +495,7 @@ def pirostol : Form Cell :=
 def pirosnak : Form Cell :=
   { id := "siptartorkenczy2000_pirosnak"
     lexeme := Lexemes.red_dat
-    cell := {}
+    cell := ()
     form := "pirosnak"
     segments := ["p", "i", "r", "o", "s", "n", "a", "k"]
     source := [
@@ -383,7 +505,7 @@ def pirosnak : Form Cell :=
 def piroshoz : Form Cell :=
   { id := "siptartorkenczy2000_piroshoz"
     lexeme := Lexemes.red_all
-    cell := {}
+    cell := ()
     form := "piroshoz"
     segments := ["p", "i", "r", "o", "s", "h", "o", "z"]
     source := [
@@ -393,7 +515,7 @@ def piroshoz : Form Cell :=
 def nuansz : Form Cell :=
   { id := "siptartorkenczy2000_nuansz"
     lexeme := Lexemes.nuance
-    cell := {}
+    cell := ()
     form := "nüansz"
     segments := ["n", "ü", "a", "n", "sz"]
     source := [
@@ -403,7 +525,7 @@ def nuansz : Form Cell :=
 def nuanszunk : Form Cell :=
   { id := "siptartorkenczy2000_nuanszunk"
     lexeme := Lexemes.nuance_1pl
-    cell := {}
+    cell := ()
     form := "nüanszunk"
     segments := ["n", "ü", "a", "n", "sz", "u", "n", "k"]
     source := [
@@ -413,7 +535,7 @@ def nuanszunk : Form Cell :=
 def nuansztol : Form Cell :=
   { id := "siptartorkenczy2000_nuansztol"
     lexeme := Lexemes.nuance_abl
-    cell := {}
+    cell := ()
     form := "nüansztól"
     segments := ["n", "ü", "a", "n", "sz", "t", "ó", "l"]
     source := [
@@ -423,7 +545,7 @@ def nuansztol : Form Cell :=
 def nuansznak : Form Cell :=
   { id := "siptartorkenczy2000_nuansznak"
     lexeme := Lexemes.nuance_dat
-    cell := {}
+    cell := ()
     form := "nüansznak"
     segments := ["n", "ü", "a", "n", "sz", "n", "a", "k"]
     source := [
@@ -433,7 +555,7 @@ def nuansznak : Form Cell :=
 def nuanszhoz : Form Cell :=
   { id := "siptartorkenczy2000_nuanszhoz"
     lexeme := Lexemes.nuance_all
-    cell := {}
+    cell := ()
     form := "nüanszhoz"
     segments := ["n", "ü", "a", "n", "sz", "h", "o", "z"]
     source := [
@@ -443,7 +565,7 @@ def nuanszhoz : Form Cell :=
 def oreg : Form Cell :=
   { id := "siptartorkenczy2000_oreg"
     lexeme := Lexemes.old
-    cell := {}
+    cell := ()
     form := "öreg"
     segments := ["ö", "r", "e", "g"]
     source := [
@@ -453,7 +575,7 @@ def oreg : Form Cell :=
 def oregunk : Form Cell :=
   { id := "siptartorkenczy2000_oregunk"
     lexeme := Lexemes.old_1pl
-    cell := {}
+    cell := ()
     form := "öregünk"
     segments := ["ö", "r", "e", "g", "ü", "n", "k"]
     source := [
@@ -463,7 +585,7 @@ def oregunk : Form Cell :=
 def oregtol : Form Cell :=
   { id := "siptartorkenczy2000_oregtol"
     lexeme := Lexemes.old_abl
-    cell := {}
+    cell := ()
     form := "öregtől"
     segments := ["ö", "r", "e", "g", "t", "ő", "l"]
     source := [
@@ -473,7 +595,7 @@ def oregtol : Form Cell :=
 def oregnek : Form Cell :=
   { id := "siptartorkenczy2000_oregnek"
     lexeme := Lexemes.old_dat
-    cell := {}
+    cell := ()
     form := "öregnek"
     segments := ["ö", "r", "e", "g", "n", "e", "k"]
     source := [
@@ -483,7 +605,7 @@ def oregnek : Form Cell :=
 def oreghez : Form Cell :=
   { id := "siptartorkenczy2000_oreghez"
     lexeme := Lexemes.old_all
-    cell := {}
+    cell := ()
     form := "öreghez"
     segments := ["ö", "r", "e", "g", "h", "e", "z"]
     source := [
@@ -493,7 +615,7 @@ def oreghez : Form Cell :=
 def szemolcs : Form Cell :=
   { id := "siptartorkenczy2000_szemolcs"
     lexeme := Lexemes.wart
-    cell := {}
+    cell := ()
     form := "szemölcs"
     segments := ["sz", "e", "m", "ö", "l", "cs"]
     source := [
@@ -503,7 +625,7 @@ def szemolcs : Form Cell :=
 def szemolcsunk : Form Cell :=
   { id := "siptartorkenczy2000_szemolcsunk"
     lexeme := Lexemes.wart_1pl
-    cell := {}
+    cell := ()
     form := "szemölcsünk"
     segments := ["sz", "e", "m", "ö", "l", "cs", "ü", "n", "k"]
     source := [
@@ -513,7 +635,7 @@ def szemolcsunk : Form Cell :=
 def szemolcstol : Form Cell :=
   { id := "siptartorkenczy2000_szemolcstol"
     lexeme := Lexemes.wart_abl
-    cell := {}
+    cell := ()
     form := "szemölcstől"
     segments := ["sz", "e", "m", "ö", "l", "cs", "t", "ő", "l"]
     source := [
@@ -523,7 +645,7 @@ def szemolcstol : Form Cell :=
 def szemolcsnek : Form Cell :=
   { id := "siptartorkenczy2000_szemolcsnek"
     lexeme := Lexemes.wart_dat
-    cell := {}
+    cell := ()
     form := "szemölcsnek"
     segments := ["sz", "e", "m", "ö", "l", "cs", "n", "e", "k"]
     source := [
@@ -533,7 +655,7 @@ def szemolcsnek : Form Cell :=
 def szemolcshoz : Form Cell :=
   { id := "siptartorkenczy2000_szemolcshoz"
     lexeme := Lexemes.wart_all
-    cell := {}
+    cell := ()
     form := "szemölcshöz"
     segments := ["sz", "e", "m", "ö", "l", "cs", "h", "ö", "z"]
     source := [
@@ -543,7 +665,7 @@ def szemolcshoz : Form Cell :=
 def sofor : Form Cell :=
   { id := "siptartorkenczy2000_sofor"
     lexeme := Lexemes.driver
-    cell := {}
+    cell := ()
     form := "sofőr"
     segments := ["s", "o", "f", "ő", "r"]
     source := [
@@ -553,7 +675,7 @@ def sofor : Form Cell :=
 def soforunk : Form Cell :=
   { id := "siptartorkenczy2000_soforunk"
     lexeme := Lexemes.driver_1pl
-    cell := {}
+    cell := ()
     form := "sofőrünk"
     segments := ["s", "o", "f", "ő", "r", "ü", "n", "k"]
     source := [
@@ -563,7 +685,7 @@ def soforunk : Form Cell :=
 def sofortol : Form Cell :=
   { id := "siptartorkenczy2000_sofortol"
     lexeme := Lexemes.driver_abl
-    cell := {}
+    cell := ()
     form := "sofőrtől"
     segments := ["s", "o", "f", "ő", "r", "t", "ő", "l"]
     source := [
@@ -573,7 +695,7 @@ def sofortol : Form Cell :=
 def sofornek : Form Cell :=
   { id := "siptartorkenczy2000_sofornek"
     lexeme := Lexemes.driver_dat
-    cell := {}
+    cell := ()
     form := "sofőrnek"
     segments := ["s", "o", "f", "ő", "r", "n", "e", "k"]
     source := [
@@ -583,7 +705,7 @@ def sofornek : Form Cell :=
 def soforhoz : Form Cell :=
   { id := "siptartorkenczy2000_soforhoz"
     lexeme := Lexemes.driver_all
-    cell := {}
+    cell := ()
     form := "sofőrhöz"
     segments := ["s", "o", "f", "ő", "r", "h", "ö", "z"]
     source := [
@@ -593,7 +715,7 @@ def soforhoz : Form Cell :=
 def papir : Form Cell :=
   { id := "siptartorkenczy2000_papir"
     lexeme := Lexemes.paper
-    cell := {}
+    cell := ()
     form := "papír"
     segments := ["p", "a", "p", "í", "r"]
     source := [
@@ -603,7 +725,7 @@ def papir : Form Cell :=
 def papirunk : Form Cell :=
   { id := "siptartorkenczy2000_papirunk"
     lexeme := Lexemes.paper_1pl
-    cell := {}
+    cell := ()
     form := "papírunk"
     segments := ["p", "a", "p", "í", "r", "u", "n", "k"]
     source := [
@@ -613,7 +735,7 @@ def papirunk : Form Cell :=
 def papirtol : Form Cell :=
   { id := "siptartorkenczy2000_papirtol"
     lexeme := Lexemes.paper_abl
-    cell := {}
+    cell := ()
     form := "papírtól"
     segments := ["p", "a", "p", "í", "r", "t", "ó", "l"]
     source := [
@@ -623,7 +745,7 @@ def papirtol : Form Cell :=
 def papirnak : Form Cell :=
   { id := "siptartorkenczy2000_papirnak"
     lexeme := Lexemes.paper_dat
-    cell := {}
+    cell := ()
     form := "papírnak"
     segments := ["p", "a", "p", "í", "r", "n", "a", "k"]
     source := [
@@ -633,7 +755,7 @@ def papirnak : Form Cell :=
 def papirhoz : Form Cell :=
   { id := "siptartorkenczy2000_papirhoz"
     lexeme := Lexemes.paper_all
-    cell := {}
+    cell := ()
     form := "papírhoz"
     segments := ["p", "a", "p", "í", "r", "h", "o", "z"]
     source := [
@@ -643,7 +765,7 @@ def papirhoz : Form Cell :=
 def hid : Form Cell :=
   { id := "siptartorkenczy2000_hid"
     lexeme := Lexemes.bridge
-    cell := {}
+    cell := ()
     form := "híd"
     segments := ["h", "í", "d"]
     source := [
@@ -653,7 +775,7 @@ def hid : Form Cell :=
 def hidunk : Form Cell :=
   { id := "siptartorkenczy2000_hidunk"
     lexeme := Lexemes.bridge_1pl
-    cell := {}
+    cell := ()
     form := "hidunk"
     segments := ["h", "i", "d", "u", "n", "k"]
     source := [
@@ -663,7 +785,7 @@ def hidunk : Form Cell :=
 def hidtol : Form Cell :=
   { id := "siptartorkenczy2000_hidtol"
     lexeme := Lexemes.bridge_abl
-    cell := {}
+    cell := ()
     form := "hídtól"
     segments := ["h", "í", "d", "t", "ó", "l"]
     source := [
@@ -673,7 +795,7 @@ def hidtol : Form Cell :=
 def hidnak : Form Cell :=
   { id := "siptartorkenczy2000_hidnak"
     lexeme := Lexemes.bridge_dat
-    cell := {}
+    cell := ()
     form := "hídnak"
     segments := ["h", "í", "d", "n", "a", "k"]
     source := [
@@ -683,7 +805,7 @@ def hidnak : Form Cell :=
 def hidhoz : Form Cell :=
   { id := "siptartorkenczy2000_hidhoz"
     lexeme := Lexemes.bridge_all
-    cell := {}
+    cell := ()
     form := "hídhoz"
     segments := ["h", "í", "d", "h", "o", "z"]
     source := [
@@ -693,7 +815,7 @@ def hidhoz : Form Cell :=
 def kodex : Form Cell :=
   { id := "siptartorkenczy2000_kodex"
     lexeme := Lexemes.codex
-    cell := {}
+    cell := ()
     form := "kódex"
     segments := ["k", "ó", "d", "e", "x"]
     source := [
@@ -703,7 +825,7 @@ def kodex : Form Cell :=
 def kodexunk : Form Cell :=
   { id := "siptartorkenczy2000_kodexunk"
     lexeme := Lexemes.codex_1pl
-    cell := {}
+    cell := ()
     form := "kódexünk"
     segments := ["k", "ó", "d", "e", "x", "ü", "n", "k"]
     source := [
@@ -713,7 +835,7 @@ def kodexunk : Form Cell :=
 def kodextol : Form Cell :=
   { id := "siptartorkenczy2000_kodextol"
     lexeme := Lexemes.codex_abl
-    cell := {}
+    cell := ()
     form := "kódextől"
     segments := ["k", "ó", "d", "e", "x", "t", "ő", "l"]
     source := [
@@ -723,7 +845,7 @@ def kodextol : Form Cell :=
 def kodexnek : Form Cell :=
   { id := "siptartorkenczy2000_kodexnek"
     lexeme := Lexemes.codex_dat
-    cell := {}
+    cell := ()
     form := "kódexnek"
     segments := ["k", "ó", "d", "e", "x", "n", "e", "k"]
     source := [
@@ -733,7 +855,7 @@ def kodexnek : Form Cell :=
 def kodexhez : Form Cell :=
   { id := "siptartorkenczy2000_kodexhez"
     lexeme := Lexemes.codex_all
-    cell := {}
+    cell := ()
     form := "kódexhez"
     segments := ["k", "ó", "d", "e", "x", "h", "e", "z"]
     source := [
@@ -743,7 +865,7 @@ def kodexhez : Form Cell :=
 def dzsungel : Form Cell :=
   { id := "siptartorkenczy2000_dzsungel"
     lexeme := Lexemes.jungle
-    cell := {}
+    cell := ()
     form := "dzsungel"
     segments := ["dzs", "u", "n", "g", "e", "l"]
     source := [
@@ -753,7 +875,7 @@ def dzsungel : Form Cell :=
 def dzsungelban : Form Cell :=
   { id := "siptartorkenczy2000_dzsungelban"
     lexeme := Lexemes.jungle_iness
-    cell := {}
+    cell := ()
     form := "dzsungelban"
     segments := ["dzs", "u", "n", "g", "e", "l", "b", "a", "n"]
     source := [
@@ -763,12 +885,76 @@ def dzsungelban : Form Cell :=
 def dzsungelben : Form Cell :=
   { id := "siptartorkenczy2000_dzsungelben"
     lexeme := Lexemes.jungle_iness
-    cell := {}
+    cell := ()
     form := "dzsungelben"
     segments := ["dzs", "u", "n", "g", "e", "l", "b", "e", "n"]
     source := [
       ⟨"siptar-torkenczy-2000", "section 3.2.3.1"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .house => fun _ => [Wordlist.haz]
+  | .house_1pl => fun _ => [Wordlist.hazunk]
+  | .house_abl => fun _ => [Wordlist.haztol]
+  | .house_dat => fun _ => [Wordlist.haznak]
+  | .house_all => fun _ => [Wordlist.hazhoz]
+  | .fire => fun _ => [Wordlist.tuz]
+  | .fire_1pl => fun _ => [Wordlist.tuzunk]
+  | .fire_abl => fun _ => [Wordlist.tuztol]
+  | .fire_dat => fun _ => [Wordlist.tuznek]
+  | .fire_all => fun _ => [Wordlist.tuzhoz]
+  | .water => fun _ => [Wordlist.viz]
+  | .water_1pl => fun _ => [Wordlist.vizunk]
+  | .water_abl => fun _ => [Wordlist.viztol]
+  | .water_dat => fun _ => [Wordlist.viznek]
+  | .water_all => fun _ => [Wordlist.vizhez]
+  | .red => fun _ => [Wordlist.piros]
+  | .red_1pl => fun _ => [Wordlist.pirosunk]
+  | .red_abl => fun _ => [Wordlist.pirostol]
+  | .red_dat => fun _ => [Wordlist.pirosnak]
+  | .red_all => fun _ => [Wordlist.piroshoz]
+  | .nuance => fun _ => [Wordlist.nuansz]
+  | .nuance_1pl => fun _ => [Wordlist.nuanszunk]
+  | .nuance_abl => fun _ => [Wordlist.nuansztol]
+  | .nuance_dat => fun _ => [Wordlist.nuansznak]
+  | .nuance_all => fun _ => [Wordlist.nuanszhoz]
+  | .old => fun _ => [Wordlist.oreg]
+  | .old_1pl => fun _ => [Wordlist.oregunk]
+  | .old_abl => fun _ => [Wordlist.oregtol]
+  | .old_dat => fun _ => [Wordlist.oregnek]
+  | .old_all => fun _ => [Wordlist.oreghez]
+  | .wart => fun _ => [Wordlist.szemolcs]
+  | .wart_1pl => fun _ => [Wordlist.szemolcsunk]
+  | .wart_abl => fun _ => [Wordlist.szemolcstol]
+  | .wart_dat => fun _ => [Wordlist.szemolcsnek]
+  | .wart_all => fun _ => [Wordlist.szemolcshoz]
+  | .driver => fun _ => [Wordlist.sofor]
+  | .driver_1pl => fun _ => [Wordlist.soforunk]
+  | .driver_abl => fun _ => [Wordlist.sofortol]
+  | .driver_dat => fun _ => [Wordlist.sofornek]
+  | .driver_all => fun _ => [Wordlist.soforhoz]
+  | .paper => fun _ => [Wordlist.papir]
+  | .paper_1pl => fun _ => [Wordlist.papirunk]
+  | .paper_abl => fun _ => [Wordlist.papirtol]
+  | .paper_dat => fun _ => [Wordlist.papirnak]
+  | .paper_all => fun _ => [Wordlist.papirhoz]
+  | .bridge => fun _ => [Wordlist.hid]
+  | .bridge_1pl => fun _ => [Wordlist.hidunk]
+  | .bridge_abl => fun _ => [Wordlist.hidtol]
+  | .bridge_dat => fun _ => [Wordlist.hidnak]
+  | .bridge_all => fun _ => [Wordlist.hidhoz]
+  | .codex => fun _ => [Wordlist.kodex]
+  | .codex_1pl => fun _ => [Wordlist.kodexunk]
+  | .codex_abl => fun _ => [Wordlist.kodextol]
+  | .codex_dat => fun _ => [Wordlist.kodexnek]
+  | .codex_all => fun _ => [Wordlist.kodexhez]
+  | .jungle => fun _ => [Wordlist.dzsungel]
+  | .jungle_iness => fun _ => [Wordlist.dzsungelban, Wordlist.dzsungelben]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -965,7 +1151,7 @@ def dzsungelben.analysis : Analysis :=
   { form := dzsungelben }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.house, Lexemes.house_1pl, Lexemes.house_abl,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.house, Lexemes.house_1pl, Lexemes.house_abl,
   Lexemes.house_dat, Lexemes.house_all, Lexemes.fire, Lexemes.fire_1pl, Lexemes.fire_abl,
   Lexemes.fire_dat, Lexemes.fire_all, Lexemes.water, Lexemes.water_1pl, Lexemes.water_abl,
   Lexemes.water_dat, Lexemes.water_all, Lexemes.red, Lexemes.red_1pl, Lexemes.red_abl,

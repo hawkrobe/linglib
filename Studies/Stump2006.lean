@@ -113,16 +113,22 @@ open Morphology CLDF.Wordlist Finset
 Czech inventory with a number, gender being constant within a paradigm. -/
 abbrev CzCell : Type := Czech.Declension.Cell
 
-/-- The case of a form's cell. -/
-def caseOfForm (f : Form Wordlist.Cell) : Option Case :=
-  (f.cell.case : Option UD.Case).bind Case.fromUD
+/-- The case of a cell of the tables. -/
+def caseOf (c : Wordlist.Cell) : Option Case :=
+  (c.features.case : Option UD.Case).bind Case.fromUD
 
-/-- The number of a form's cell. -/
-def numberOfForm (f : Form Wordlist.Cell) : Option Number :=
-  (f.cell.number : Option UD.Number).bind Number.fromUD
+/-- The number of a cell of the tables. -/
+def numberOf (c : Wordlist.Cell) : Option Number :=
+  (c.features.number : Option UD.Number).bind Number.fromUD
 
-/-- `czForms` are the Czech rows of the forms data, those of Tables 1, 6 and 8. -/
-def czForms : List (Form Wordlist.Cell) := Wordlist.all.filter (·.languageId == .czech)
+/-- The cells of the tables that a Czech content cell is: those with its case and number and no
+gender, the Sanskrit tables giving each cell a gender. -/
+def cellsOf (σ : CzCell) : Finset Wordlist.Cell :=
+  univ.filter fun c ↦ caseOf c = some σ.case.label ∧ numberOf c = some σ.number ∧
+    c.features.gender = ⊥
+
+-- each content cell is one column of the tables
+theorem card_cellsOf : ∀ σ : CzCell, (cellsOf σ).card = 1 := by decide +kernel
 
 /-- The Czech nouns of Tables 1, 6 and 8 are POKOJ 'room', PRAMEN 'spring', MOST 'bridge',
 ŽENA 'woman', PŘEDSEDA 'president', FILOSOF 'philosopher', SLUHA 'servant', FILOLOG
@@ -139,18 +145,16 @@ inductive CzNoun
   | muz
   deriving DecidableEq, Fintype, Repr
 
-/-- `l.paramId` is the concept that the forms of `l` express in the forms data. -/
-def CzNoun.paramId : CzNoun → String
-  | .pokoj => "room" | .pramen => "spring" | .most => "bridge" | .zena => "woman"
-  | .predseda => "president" | .filosof => "philosopher" | .sluha => "servant"
-  | .filolog => "philologist" | .muz => "man"
+/-- The lexeme of the forms data that a noun is. -/
+def CzNoun.lexeme : CzNoun → Wordlist.Lexeme
+  | .pokoj => .room | .pramen => .spring | .most => .bridge | .zena => .woman
+  | .predseda => .president | .filosof => .philosopher | .sluha => .servant
+  | .filolog => .philologist | .muz => .man
 
-/-- The attested forms of a cell are the segments of every row of the forms data for the noun
-whose case code decodes to the comparative value of the cell's case and whose number code to its
-number, so a cell with two alternants has two. -/
+/-- The attested forms of a cell are the segments of the forms that the tables give the noun's
+lexeme in the cell, so a cell with two alternants has two. -/
 def attested (l : CzNoun) (σ : CzCell) : Finset (List String) :=
-  ((czForms.filter fun f ↦ f.parameterId == l.paramId && caseOfForm f == some σ.case.label &&
-      numberOfForm f == some σ.number).map (·.segments)).toFinset
+  (cellsOf σ).biUnion fun c ↦ ((l.lexeme.forms c).map (·.segments)).toFinset
 
 theorem attested_nonempty : ∀ l σ, (attested l σ).Nonempty := by decide +kernel
 
@@ -1116,8 +1120,8 @@ def weak (g : SktGender) : Finset SktCell := {σ | strength g σ = .weak}
 
 /-- A Sanskrit row expresses the concept `pid` in the gender `g` at the cell `σ`. -/
 def SktRow (pid : String) (g : SktGender) (σ : SktCell) (f : Form Wordlist.Cell) : Bool :=
-  f.languageId == .sanskrit && f.parameterId == pid && f.cell.gender = ↑g.ud &&
-    caseOfForm f == some σ.1.1 && numberOfForm f == some σ.2.1
+  f.languageId == .sanskrit && f.parameterId == pid && f.cell.features.gender = ↑g.ud &&
+    caseOf f.cell == some σ.1.1 && numberOf f.cell == some σ.2.1
 
 /-- `sktRows pid g σ` are the Sanskrit rows expressing the concept `pid` in the gender `g` at the
 cell `σ`, those of Tables 9 and 10. -/

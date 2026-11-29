@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `ParamoreBennett2026`: word forms
@@ -31,91 +32,150 @@ inductive Condition where
   | nasalCV
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.pumicestone : Lexeme :=
+def Lexemes.pumicestone : CLDF.Wordlist.Lexeme :=
   { id := "pumicestone", languageId := "west2386", parameterId := "pumicestone" }
 
-def Lexemes.generalPublic : Lexeme :=
+def Lexemes.generalPublic : CLDF.Wordlist.Lexeme :=
   { id := "generalPublic", languageId := "west2386", parameterId := "generalPublic" }
 
-def Lexemes.division : Lexeme :=
+def Lexemes.division : CLDF.Wordlist.Lexeme :=
   { id := "division", languageId := "west2386", parameterId := "division" }
 
-def Lexemes.branch : Lexeme :=
+def Lexemes.branch : CLDF.Wordlist.Lexeme :=
   { id := "branch", languageId := "west2386", parameterId := "branch" }
 
-def Lexemes.twentySeven : Lexeme :=
+def Lexemes.twentySeven : CLDF.Wordlist.Lexeme :=
   { id := "twentySeven", languageId := "west2386", parameterId := "twentySeven" }
 
-def Lexemes.piousMen : Lexeme :=
+def Lexemes.piousMen : CLDF.Wordlist.Lexeme :=
   { id := "piousMen", languageId := "west2386", parameterId := "piousMen" }
 
-def Lexemes.air : Lexeme :=
+def Lexemes.air : CLDF.Wordlist.Lexeme :=
   { id := "air", languageId := "west2386", parameterId := "air" }
 
-def Lexemes.twentyFour : Lexeme :=
+def Lexemes.twentyFour : CLDF.Wordlist.Lexeme :=
   { id := "twentyFour", languageId := "west2386", parameterId := "twentyFour" }
 
-def Lexemes.cotLeg : Lexeme :=
+def Lexemes.cotLeg : CLDF.Wordlist.Lexeme :=
   { id := "cotLeg", languageId := "west2386", parameterId := "cotLeg" }
 
-def Lexemes.widow : Lexeme :=
+def Lexemes.widow : CLDF.Wordlist.Lexeme :=
   { id := "widow", languageId := "west2386", parameterId := "widow" }
 
-def Lexemes.medicine : Lexeme :=
+def Lexemes.medicine : CLDF.Wordlist.Lexeme :=
   { id := "medicine", languageId := "west2386", parameterId := "medicine" }
 
-def Lexemes.uncle : Lexeme :=
+def Lexemes.uncle : CLDF.Wordlist.Lexeme :=
   { id := "uncle", languageId := "west2386", parameterId := "uncle" }
 
-def Lexemes.boasting : Lexeme :=
+def Lexemes.boasting : CLDF.Wordlist.Lexeme :=
   { id := "boasting", languageId := "west2386", parameterId := "boasting" }
 
-def Lexemes.chief : Lexeme :=
+def Lexemes.chief : CLDF.Wordlist.Lexeme :=
   { id := "chief", languageId := "west2386", parameterId := "chief" }
 
-def Lexemes.youth : Lexeme :=
+def Lexemes.youth : CLDF.Wordlist.Lexeme :=
   { id := "youth", languageId := "west2386", parameterId := "youth" }
 
-def Lexemes.omumSeed : Lexeme :=
+def Lexemes.omumSeed : CLDF.Wordlist.Lexeme :=
   { id := "omumSeed", languageId := "west2386", parameterId := "omumSeed" }
 
-def Lexemes.recognition : Lexeme :=
+def Lexemes.recognition : CLDF.Wordlist.Lexeme :=
   { id := "recognition", languageId := "west2386", parameterId := "recognition" }
 
-def Lexemes.attention : Lexeme :=
+def Lexemes.attention : CLDF.Wordlist.Lexeme :=
   { id := "attention", languageId := "west2386", parameterId := "attention" }
 
-def Lexemes.taking : Lexeme :=
+def Lexemes.taking : CLDF.Wordlist.Lexeme :=
   { id := "taking", languageId := "west2386", parameterId := "taking" }
 
-def Lexemes.inThatWay : Lexeme :=
+def Lexemes.inThatWay : CLDF.Wordlist.Lexeme :=
   { id := "inThatWay", languageId := "west2386", parameterId := "inThatWay" }
 
-def Lexemes.bothSides : Lexeme :=
+def Lexemes.bothSides : CLDF.Wordlist.Lexeme :=
   { id := "bothSides", languageId := "west2386", parameterId := "bothSides" }
 
-def Lexemes.somehow : Lexeme :=
+def Lexemes.somehow : CLDF.Wordlist.Lexeme :=
   { id := "somehow", languageId := "west2386", parameterId := "somehow" }
 
-def Lexemes.inVain : Lexeme :=
+def Lexemes.inVain : CLDF.Wordlist.Lexeme :=
   { id := "inVain", languageId := "west2386", parameterId := "inVain" }
 
-def Lexemes.fish : Lexeme :=
+def Lexemes.fish : CLDF.Wordlist.Lexeme :=
   { id := "fish", languageId := "west2386", parameterId := "fish" }
 
-def Lexemes.woman : Lexeme :=
+def Lexemes.woman : CLDF.Wordlist.Lexeme :=
   { id := "woman", languageId := "west2386", parameterId := "woman" }
 
-def Lexemes.breaths : Lexeme :=
+def Lexemes.breaths : CLDF.Wordlist.Lexeme :=
   { id := "breaths", languageId := "west2386", parameterId := "breaths" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | pumicestone
+  | generalPublic
+  | division
+  | branch
+  | twentySeven
+  | piousMen
+  | air
+  | twentyFour
+  | cotLeg
+  | widow
+  | medicine
+  | uncle
+  | boasting
+  | chief
+  | youth
+  | omumSeed
+  | recognition
+  | attention
+  | taking
+  | inThatWay
+  | bothSides
+  | somehow
+  | inVain
+  | fish
+  | woman
+  | breaths
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .pumicestone => Lexemes.pumicestone
+  | .generalPublic => Lexemes.generalPublic
+  | .division => Lexemes.division
+  | .branch => Lexemes.branch
+  | .twentySeven => Lexemes.twentySeven
+  | .piousMen => Lexemes.piousMen
+  | .air => Lexemes.air
+  | .twentyFour => Lexemes.twentyFour
+  | .cotLeg => Lexemes.cotLeg
+  | .widow => Lexemes.widow
+  | .medicine => Lexemes.medicine
+  | .uncle => Lexemes.uncle
+  | .boasting => Lexemes.boasting
+  | .chief => Lexemes.chief
+  | .youth => Lexemes.youth
+  | .omumSeed => Lexemes.omumSeed
+  | .recognition => Lexemes.recognition
+  | .attention => Lexemes.attention
+  | .taking => Lexemes.taking
+  | .inThatWay => Lexemes.inThatWay
+  | .bothSides => Lexemes.bothSides
+  | .somehow => Lexemes.somehow
+  | .inVain => Lexemes.inVain
+  | .fish => Lexemes.fish
+  | .woman => Lexemes.woman
+  | .breaths => Lexemes.breaths
 
 def pumicestone : Form Cell :=
   { id := "paramorebennett2026_pumicestone"
     lexeme := Lexemes.pumicestone
-    cell := {}
+    cell := ()
     form := "tʃɑ̃ɑ̃ʋ̃ẽẽ"
     segments := ["tʃ", "ɑ̃ɑ̃", "ʋ̃", "ẽẽ"]
     source := [
@@ -125,7 +185,7 @@ def pumicestone : Form Cell :=
 def generalPublic : Form Cell :=
   { id := "paramorebennett2026_generalPublic"
     lexeme := Lexemes.generalPublic
-    cell := {}
+    cell := ()
     form := "ɑɑʋɑ̃ɑ̃m"
     segments := ["ɑɑ", "ʋ", "ɑ̃ɑ̃", "m"]
     source := [
@@ -135,7 +195,7 @@ def generalPublic : Form Cell :=
 def division : Form Cell :=
   { id := "paramorebennett2026_division"
     lexeme := Lexemes.division
-    cell := {}
+    cell := ()
     form := "və̃ɳɖɪ̃ʋ̃ɑ̃ɑ̃"
     segments := ["ʋ", "ə̃", "ɳ", "ɖ", "ɪ̃", "ʋ̃", "ɑ̃ɑ̃"]
     source := [
@@ -145,7 +205,7 @@ def division : Form Cell :=
 def branches : Form Cell :=
   { id := "paramorebennett2026_branches"
     lexeme := Lexemes.branch
-    cell := {}
+    cell := ()
     form := "ʃɑɑxɑ̃ɑ̃"
     segments := ["ʃ", "ɑɑ", "x", "ɑ̃ɑ̃"]
     source := [
@@ -155,7 +215,7 @@ def branches : Form Cell :=
 def twentySevenDa : Form Cell :=
   { id := "paramorebennett2026_twentySevenDa"
     lexeme := Lexemes.twentySeven
-    cell := {}
+    cell := ()
     form := "sət-ɑɑjii də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -164,7 +224,7 @@ def twentySevenDa : Form Cell :=
 def piousMenDa : Form Cell :=
   { id := "paramorebennett2026_piousMenDa"
     lexeme := Lexemes.piousMen
-    cell := {}
+    cell := ()
     form := "ɔɔlii-jɑɑ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -173,7 +233,7 @@ def piousMenDa : Form Cell :=
 def airDa : Form Cell :=
   { id := "paramorebennett2026_airDa"
     lexeme := Lexemes.air
-    cell := {}
+    cell := ()
     form := "həʋɑɑ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -182,7 +242,7 @@ def airDa : Form Cell :=
 def twentyFourDa : Form Cell :=
   { id := "paramorebennett2026_twentyFourDa"
     lexeme := Lexemes.twentyFour
-    cell := {}
+    cell := ()
     form := "tʃoo-ʋii də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -191,7 +251,7 @@ def twentyFourDa : Form Cell :=
 def cotLegDa : Form Cell :=
   { id := "paramorebennett2026_cotLegDa"
     lexeme := Lexemes.cotLeg
-    cell := {}
+    cell := ()
     form := "pɑɑʋee də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -200,7 +260,7 @@ def cotLegDa : Form Cell :=
 def widowDa : Form Cell :=
   { id := "paramorebennett2026_widowDa"
     lexeme := Lexemes.widow
-    cell := {}
+    cell := ()
     form := "beeʋɑɑ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -209,7 +269,7 @@ def widowDa : Form Cell :=
 def medicineDa : Form Cell :=
   { id := "paramorebennett2026_medicineDa"
     lexeme := Lexemes.medicine
-    cell := {}
+    cell := ()
     form := "dəʋɑɑ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -218,7 +278,7 @@ def medicineDa : Form Cell :=
 def uncleDa : Form Cell :=
   { id := "paramorebennett2026_uncleDa"
     lexeme := Lexemes.uncle
-    cell := {}
+    cell := ()
     form := "tɑɑʋuu də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -227,7 +287,7 @@ def uncleDa : Form Cell :=
 def boastingDa : Form Cell :=
   { id := "paramorebennett2026_boastingDa"
     lexeme := Lexemes.boasting
-    cell := {}
+    cell := ()
     form := "ʋəkʰɑɑʋee də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -236,7 +296,7 @@ def boastingDa : Form Cell :=
 def chiefDa : Form Cell :=
   { id := "paramorebennett2026_chiefDa"
     lexeme := Lexemes.chief
-    cell := {}
+    cell := ()
     form := "mʊkʰiijɑɑ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -245,7 +305,7 @@ def chiefDa : Form Cell :=
 def youthDa : Form Cell :=
   { id := "paramorebennett2026_youthDa"
     lexeme := Lexemes.youth
-    cell := {}
+    cell := ()
     form := "dʒəʋɑɑɳ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -254,7 +314,7 @@ def youthDa : Form Cell :=
 def omumSeedDa : Form Cell :=
   { id := "paramorebennett2026_omumSeedDa"
     lexeme := Lexemes.omumSeed
-    cell := {}
+    cell := ()
     form := "ədʒəʋɛɛɳ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -263,7 +323,7 @@ def omumSeedDa : Form Cell :=
 def recognitionDa : Form Cell :=
   { id := "paramorebennett2026_recognitionDa"
     lexeme := Lexemes.recognition
-    cell := {}
+    cell := ()
     form := "siijɑɑɳ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -272,7 +332,7 @@ def recognitionDa : Form Cell :=
 def attentionDa : Form Cell :=
   { id := "paramorebennett2026_attentionDa"
     lexeme := Lexemes.attention
-    cell := {}
+    cell := ()
     form := "teejɑɑɳ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -281,7 +341,7 @@ def attentionDa : Form Cell :=
 def takingDe : Form Cell :=
   { id := "paramorebennett2026_takingDe"
     lexeme := Lexemes.taking
-    cell := {}
+    cell := ()
     form := "lɛɛ-jɑɑɳ de"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -290,7 +350,7 @@ def takingDe : Form Cell :=
 def generalPublicDa : Form Cell :=
   { id := "paramorebennett2026_generalPublicDa"
     lexeme := Lexemes.generalPublic
-    cell := {}
+    cell := ()
     form := "ɑɑʋɑɑm də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -299,7 +359,7 @@ def generalPublicDa : Form Cell :=
 def pumicestoneNu : Form Cell :=
   { id := "paramorebennett2026_pumicestoneNu"
     lexeme := Lexemes.pumicestone
-    cell := {}
+    cell := ()
     form := "tʃɑɑʋẽẽ nʊ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -308,7 +368,7 @@ def pumicestoneNu : Form Cell :=
 def inThatWayNu : Form Cell :=
   { id := "paramorebennett2026_inThatWayNu"
     lexeme := Lexemes.inThatWay
-    cell := {}
+    cell := ()
     form := "uu-ʋẽẽ nʊ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -317,7 +377,7 @@ def inThatWayNu : Form Cell :=
 def bothSidesNu : Form Cell :=
   { id := "paramorebennett2026_bothSidesNu"
     lexeme := Lexemes.bothSides
-    cell := {}
+    cell := ()
     form := "doo-ʋɑ̃ɑ̃ nʊ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -326,7 +386,7 @@ def bothSidesNu : Form Cell :=
 def somehowNu : Form Cell :=
   { id := "paramorebennett2026_somehowNu"
     lexeme := Lexemes.somehow
-    cell := {}
+    cell := ()
     form := "kii-ʋẽẽ nʊ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -335,7 +395,7 @@ def somehowNu : Form Cell :=
 def inVainNu : Form Cell :=
   { id := "paramorebennett2026_inVainNu"
     lexeme := Lexemes.inVain
-    cell := {}
+    cell := ()
     form := "ɛɛ-ʋẽẽ nʊ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -344,7 +404,7 @@ def inVainNu : Form Cell :=
 def fishNi : Form Cell :=
   { id := "paramorebennett2026_fishNi"
     lexeme := Lexemes.fish
-    cell := {}
+    cell := ()
     form := "matʃii-jɑ̃ɑ̃ nɪ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -353,7 +413,7 @@ def fishNi : Form Cell :=
 def womanNi : Form Cell :=
   { id := "paramorebennett2026_womanNi"
     lexeme := Lexemes.woman
-    cell := {}
+    cell := ()
     form := "tiiʋĩĩ nɪ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -362,7 +422,7 @@ def womanNi : Form Cell :=
 def breathsNi : Form Cell :=
   { id := "paramorebennett2026_breathsNi"
     lexeme := Lexemes.breaths
-    cell := {}
+    cell := ()
     form := "sɑɑ-ʋɑ̃ɑ̃ nɪ"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -371,7 +431,7 @@ def breathsNi : Form Cell :=
 def pumicestoneDa : Form Cell :=
   { id := "paramorebennett2026_pumicestoneDa"
     lexeme := Lexemes.pumicestone
-    cell := {}
+    cell := ()
     form := "tʃɑɑʋẽẽ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -380,7 +440,7 @@ def pumicestoneDa : Form Cell :=
 def inThatWayDa : Form Cell :=
   { id := "paramorebennett2026_inThatWayDa"
     lexeme := Lexemes.inThatWay
-    cell := {}
+    cell := ()
     form := "uu-ʋẽẽ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -389,7 +449,7 @@ def inThatWayDa : Form Cell :=
 def bothSidesPaase : Form Cell :=
   { id := "paramorebennett2026_bothSidesPaase"
     lexeme := Lexemes.bothSides
-    cell := {}
+    cell := ()
     form := "doo-ʋɑ̃ɑ̃ pɑɑse"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -398,7 +458,7 @@ def bothSidesPaase : Form Cell :=
 def somehowDa : Form Cell :=
   { id := "paramorebennett2026_somehowDa"
     lexeme := Lexemes.somehow
-    cell := {}
+    cell := ()
     form := "kii-ʋẽẽ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -407,7 +467,7 @@ def somehowDa : Form Cell :=
 def inVainDa : Form Cell :=
   { id := "paramorebennett2026_inVainDa"
     lexeme := Lexemes.inVain
-    cell := {}
+    cell := ()
     form := "ɛɛ-ʋẽẽ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -416,7 +476,7 @@ def inVainDa : Form Cell :=
 def fishDa : Form Cell :=
   { id := "paramorebennett2026_fishDa"
     lexeme := Lexemes.fish
-    cell := {}
+    cell := ()
     form := "matʃii-jɑ̃ɑ̃ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -425,7 +485,7 @@ def fishDa : Form Cell :=
 def womanDa : Form Cell :=
   { id := "paramorebennett2026_womanDa"
     lexeme := Lexemes.woman
-    cell := {}
+    cell := ()
     form := "tiiʋĩĩ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
@@ -434,11 +494,44 @@ def womanDa : Form Cell :=
 def breathsDa : Form Cell :=
   { id := "paramorebennett2026_breathsDa"
     lexeme := Lexemes.breaths
-    cell := {}
+    cell := ()
     form := "sɑɑ-ʋɑ̃ɑ̃ də"
     source := [
       ⟨"paramore-bennett-2026", "Table 3"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .pumicestone => fun _ => [Wordlist.pumicestone, Wordlist.pumicestoneNu, Wordlist.pumicestoneDa]
+  | .generalPublic => fun _ => [Wordlist.generalPublic, Wordlist.generalPublicDa]
+  | .division => fun _ => [Wordlist.division]
+  | .branch => fun _ => [Wordlist.branches]
+  | .twentySeven => fun _ => [Wordlist.twentySevenDa]
+  | .piousMen => fun _ => [Wordlist.piousMenDa]
+  | .air => fun _ => [Wordlist.airDa]
+  | .twentyFour => fun _ => [Wordlist.twentyFourDa]
+  | .cotLeg => fun _ => [Wordlist.cotLegDa]
+  | .widow => fun _ => [Wordlist.widowDa]
+  | .medicine => fun _ => [Wordlist.medicineDa]
+  | .uncle => fun _ => [Wordlist.uncleDa]
+  | .boasting => fun _ => [Wordlist.boastingDa]
+  | .chief => fun _ => [Wordlist.chiefDa]
+  | .youth => fun _ => [Wordlist.youthDa]
+  | .omumSeed => fun _ => [Wordlist.omumSeedDa]
+  | .recognition => fun _ => [Wordlist.recognitionDa]
+  | .attention => fun _ => [Wordlist.attentionDa]
+  | .taking => fun _ => [Wordlist.takingDe]
+  | .inThatWay => fun _ => [Wordlist.inThatWayNu, Wordlist.inThatWayDa]
+  | .bothSides => fun _ => [Wordlist.bothSidesNu, Wordlist.bothSidesPaase]
+  | .somehow => fun _ => [Wordlist.somehowNu, Wordlist.somehowDa]
+  | .inVain => fun _ => [Wordlist.inVainNu, Wordlist.inVainDa]
+  | .fish => fun _ => [Wordlist.fishNi, Wordlist.fishDa]
+  | .woman => fun _ => [Wordlist.womanNi, Wordlist.womanDa]
+  | .breaths => fun _ => [Wordlist.breathsNi, Wordlist.breathsDa]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -662,12 +755,12 @@ def breathsDa.analysis : Analysis :=
     condition := some Condition.nasalCV }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.pumicestone, Lexemes.generalPublic, Lexemes.division,
-  Lexemes.branch, Lexemes.twentySeven, Lexemes.piousMen, Lexemes.air, Lexemes.twentyFour,
-  Lexemes.cotLeg, Lexemes.widow, Lexemes.medicine, Lexemes.uncle, Lexemes.boasting, Lexemes.chief,
-  Lexemes.youth, Lexemes.omumSeed, Lexemes.recognition, Lexemes.attention, Lexemes.taking,
-  Lexemes.inThatWay, Lexemes.bothSides, Lexemes.somehow, Lexemes.inVain, Lexemes.fish,
-  Lexemes.woman, Lexemes.breaths]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.pumicestone, Lexemes.generalPublic,
+  Lexemes.division, Lexemes.branch, Lexemes.twentySeven, Lexemes.piousMen, Lexemes.air,
+  Lexemes.twentyFour, Lexemes.cotLeg, Lexemes.widow, Lexemes.medicine, Lexemes.uncle,
+  Lexemes.boasting, Lexemes.chief, Lexemes.youth, Lexemes.omumSeed, Lexemes.recognition,
+  Lexemes.attention, Lexemes.taking, Lexemes.inThatWay, Lexemes.bothSides, Lexemes.somehow,
+  Lexemes.inVain, Lexemes.fish, Lexemes.woman, Lexemes.breaths]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [pumicestone, generalPublic, division, branches, twentySevenDa,
