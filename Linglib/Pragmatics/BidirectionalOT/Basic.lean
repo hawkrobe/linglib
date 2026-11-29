@@ -127,18 +127,8 @@ theorem unblockedSet_superoptimalSet :
 
 theorem lfp_eq_superoptimalSet (h : pairs.WellFoundedOn P.any) :
     (unblockedSq pairs P).lfp = superoptimalSet pairs P := by
-  set G := superoptimalSet pairs P
-  set L := (unblockedSq pairs P).lfp
-  have hGL : unblockedSet P.any pairs G = L := unblockedSet_superoptimalSet pairs P
-  have hLG : unblockedSet P.any pairs L = G := by
-    rw [← hGL]; exact (unblockedSq pairs P).map_gfp
-  refine le_antisymm (lfp_le_gfp _) (not_not.1 fun hne ↦ ?_)
-  obtain ⟨p, ⟨hpG, hpL⟩, hmin⟩ := h.exists_forall_not (s := G \ L)
-    (fun x hx ↦ superoptimalSet_subset pairs P hx.1) (Set.not_subset.1 hne)
-  have hp : p ∈ unblockedSet P.any pairs L := hLG.symm ▸ hpG
-  obtain ⟨q, hqG, hqp⟩ : Blocks P.any G p :=
-    not_not.1 fun hb ↦ hpL (hGL ▸ (⟨hp.1, hb⟩ : p ∈ unblockedSet P.any pairs G))
-  exact hmin q ⟨hqG, fun hqL ↦ hp.2 ⟨q, hqL, hqp⟩⟩ hqp
+  have hGL := unblockedSet_superoptimalSet pairs P
+  exact eq_of_unblockedSet_eq h (hGL ▸ (unblockedSq pairs P).map_gfp) hGL
 
 theorem isFixedPt_superoptimalSet (h : pairs.WellFoundedOn P.any) :
     IsFixedPt (unblockedSet P.any pairs) (superoptimalSet pairs P) := by

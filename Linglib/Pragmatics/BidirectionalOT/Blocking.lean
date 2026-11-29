@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Order.Hom.Basic
+public import Mathlib.Order.WellFoundedSet
 
 /-!
 # The blocking step
@@ -10,11 +11,21 @@ For a relation `r` of preference on a type, a set `S` blocks an element `p` when
 `S` is preferred to `p`. The blocking step sends `S` to the members of a given set `G` that `S`
 does not block. It is antitone in `S`.
 
+Whether an element of `G` is unblocked by a set depends only on the elements preferred to it.
+When the relation is well-founded on `G` this settles membership from the bottom up, so the step
+cannot exchange two different sets. Every uniqueness statement about the pairs that survive
+blocking is an instance.
+
 ## Main definitions
 
 * `BidirectionalOT.Blocks`: a member of a set is preferred to the given element.
 * `BidirectionalOT.unblockedSet`: the members of `G` that a set does not block.
 * `BidirectionalOT.unblockedHom`: the step as a monotone map into the dual order.
+
+## Main results
+
+* `BidirectionalOT.eq_of_unblockedSet_eq`: on a generator where the relation is well-founded, two
+  sets each of which is the set the other leaves unblocked are equal.
 
 ## References
 
@@ -74,6 +85,28 @@ def unblockedHom : Set X →o (Set X)ᵒᵈ :=
 
 @[simp] theorem unblockedHom_apply (S : Set X) :
     unblockedHom r G S = toDual (unblockedSet r G S) := rfl
+
+variable {r G} in
+/-- On a generator where the relation is well-founded, two sets each of which is the set the
+other leaves unblocked are equal. Whether an element is unblocked is settled by the elements
+below it, so the blocking step has at most one fixed point, and its square has exactly one. -/
+theorem eq_of_unblockedSet_eq (h : G.WellFoundedOn r) (hST : unblockedSet r G S = T)
+    (hTS : unblockedSet r G T = S) : S = T := by
+  have hS : S ⊆ G := hTS ▸ unblockedSet_subset r G
+  have hT : T ⊆ G := hST ▸ unblockedSet_subset r G
+  have key : ∀ p ∈ G, (p ∈ S ↔ p ∈ T) := fun p hp ↦ by
+    refine h.induction (P := fun p ↦ p ∈ S ↔ p ∈ T) hp fun p hp ih ↦ ?_
+    have h1 : p ∈ S ↔ ¬ Blocks r T p := by rw [← hTS]; exact and_iff_right hp
+    have h2 : p ∈ T ↔ ¬ Blocks r S p := by rw [← hST]; exact and_iff_right hp
+    rw [h1, h2, not_iff_not]
+    refine blocks_congr fun q hq ↦ ?_
+    by_cases hqG : q ∈ G
+    · exact (ih q hqG hq).symm
+    · exact ⟨fun hq ↦ absurd (hT hq) hqG, fun hq ↦ absurd (hS hq) hqG⟩
+  ext p
+  by_cases hp : p ∈ G
+  · exact key p hp
+  · exact ⟨fun h ↦ absurd (hS h) hp, fun h ↦ absurd (hT h) hp⟩
 
 end Blocks
 
