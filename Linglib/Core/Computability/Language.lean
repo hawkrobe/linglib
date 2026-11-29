@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Set.Semiring
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Computability.Language
+public import Mathlib.Order.Hom.BoundedLattice
 
 /-!
 # Languages as sets of words, and string homomorphisms
@@ -17,7 +18,8 @@ monoid on `α`, added by union and multiplied by concatenation, so [`Language α
 `SetSemiring (FreeMonoid α)`](##Language.equivSetSemiring). A string homomorphism
 `φ : FreeMonoid α →* FreeMonoid β` then [acts on languages](##Language.stringMap) by
 `SetSemiring.imageHom φ` read through that identification. It inherits the functor laws of
-`imageHom`, and on a map of letters it is `Language.map`. [UPSTREAM]
+`imageHom`, and on a map of letters it is `Language.map`. The inverse image of a language under `φ`
+is [a homomorphism of Boolean algebras](##Language.stringComap) in the other direction. [UPSTREAM]
 
 ## References
 
@@ -67,5 +69,18 @@ theorem stringMap_comp (ψ : FreeMonoid β →* FreeMonoid γ) (φ : FreeMonoid 
 /-- On a map of letters, `stringMap` is `Language.map`. -/
 @[simp] theorem stringMap_map (f : α → β) : stringMap (FreeMonoid.map f) = map f :=
   RingHom.ext fun _ ↦ Language.ext fun _ ↦ mem_stringMap
+
+/-- The inverse image of a language under a string homomorphism `φ`, as a homomorphism of Boolean
+algebras. -/
+def stringComap (φ : FreeMonoid α →* FreeMonoid β) :
+    BoundedLatticeHom (Language β) (Language α) where
+  toFun L := {w | (φ (.ofList w)).toList ∈ L}
+  map_sup' _ _ := rfl
+  map_inf' _ _ := rfl
+  map_top' := rfl
+  map_bot' := rfl
+
+@[simp] theorem mem_stringComap {φ : FreeMonoid α →* FreeMonoid β} {L : Language β}
+    {w : List α} : w ∈ stringComap φ L ↔ (φ (.ofList w)).toList ∈ L := Iff.rfl
 
 end Language

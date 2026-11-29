@@ -16,6 +16,7 @@ public import Linglib.Core.Computability.TransitionMonoid
 public import Linglib.Core.GroupTheory.Congruence.Syntactic
 public import Linglib.Core.Algebra.Group.Subquotient
 public import Linglib.Core.Algebra.FreeMonoid.Basic
+public import Linglib.Core.Computability.Language
 public import Linglib.Core.Computability.MyhillNerode
 
 /-!
@@ -141,32 +142,26 @@ noncomputable def syntacticMonoidReverseEquiv (L : Language α) :
 
 /-! ### Universal property -/
 
-/-- `φ` *recognizes* `L` when `L` is the `FreeMonoid.ofList`-pullback of a union of
-`φ`-fibres. -/
+/-- `φ` *recognizes* `L` when `L` is the inverse image of a set under `φ`. -/
 def Recognizes {M : Type*} [Monoid M] (φ : FreeMonoid α →* M) (L : Language α) : Prop :=
-  ∃ S : Set M, L = FreeMonoid.ofList ⁻¹' (φ ⁻¹' S)
+  ∃ S : Set M, FreeMonoid.toList ⁻¹' L = φ ⁻¹' S
 
 section
 
 variable {M : Type*} [Monoid M] {φ : FreeMonoid α →* M}
 
 theorem recognizes_iff_ker_le : Recognizes φ L ↔ Con.ker φ ≤ syntacticCon L :=
-  (exists_congr fun S ↦ ⟨by rintro rfl; rfl, fun h ↦ by rw [← h]; rfl⟩).trans
-    (Con.ker_le_syntactic_iff (S := FreeMonoid.toList ⁻¹' L)).symm
-
-theorem ker_le_syntacticCon_of_recognizes (hrec : Recognizes φ L) :
-    Con.ker φ ≤ syntacticCon L :=
-  recognizes_iff_ker_le.1 hrec
+  Con.ker_le_syntactic_iff.symm
 
 theorem Recognizes.comap {β : Type*} (hrec : Recognizes φ L) (ψ : FreeMonoid β →* FreeMonoid α) :
-    Recognizes (φ.comp ψ) {w : List β | (ψ (FreeMonoid.ofList w)).toList ∈ L} := by
-  obtain ⟨S, rfl⟩ := hrec
-  exact ⟨S, rfl⟩
+    Recognizes (φ.comp ψ) (stringComap ψ L) :=
+  let ⟨S, hS⟩ := hrec
+  ⟨S, congrArg (ψ ⁻¹' ·) hS⟩
 
 theorem Recognizes.syntacticMonoid_isSubquotient (hrec : Recognizes φ L) :
     Monoid.IsSubquotient L.SyntacticMonoid M :=
   ((Monoid.IsSubquotient.of_surjective _ <| Con.lift_surjective_of_surjective
-      ((ker_le_syntacticCon_of_recognizes hrec).trans L.ker_toSyntacticMonoid.ge)
+      ((recognizes_iff_ker_le.1 hrec).trans L.ker_toSyntacticMonoid.ge)
       L.syntacticCon.mk'_surjective).trans (Con.quotientKerEquivRange φ).isSubquotient).trans
     (Submonoid.isSubquotient _)
 
