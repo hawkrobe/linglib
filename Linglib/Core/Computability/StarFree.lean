@@ -63,16 +63,16 @@ theorem IsStarFree.syntacticClass_eq_one_iff (h : L.IsStarFree) {w : List α} :
     simp
 
 /-- Star-free languages are closed under complement. -/
-theorem IsStarFree.compl (h : L.IsStarFree) : Lᶜ.IsStarFree :=
+protected theorem IsStarFree.compl (h : L.IsStarFree) : Lᶜ.IsStarFree :=
   (Monoid.aperiodicVariety.languages α).compl_mem h
 
 /-- Star-free languages are closed under intersection. -/
-theorem IsStarFree.inter {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
+theorem IsStarFree.inf {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
     (L ⊓ M).IsStarFree :=
   (Monoid.aperiodicVariety.languages α).inf_mem hL hM
 
 /-- Star-free languages are closed under union. -/
-theorem IsStarFree.union {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
+theorem IsStarFree.sup {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFree) :
     (L ⊔ M).IsStarFree :=
   (Monoid.aperiodicVariety.languages α).sup_mem hL hM
 
@@ -87,13 +87,13 @@ theorem IsStarFree.of_recognizes {M : Type*} [Monoid M] [Finite M]
 /-- A language is star-free when membership factors through a map `g` with finite range that
 respects concatenation and takes the same value on `n + 1` copies of a word as on `n`. -/
 theorem IsStarFree.of_factorsThrough {β : Type*} {g : List α → β} {n : ℕ}
-    (hL : Function.FactorsThrough (· ∈ L) g)
+    (hL : ∀ ⦃u v⦄, g u = g v → (u ∈ L ↔ v ∈ L))
     (hg : ∀ ⦃u u' v v'⦄, g u = g u' → g v = g v' → g (u ++ v) = g (u' ++ v'))
     (hfin : (Set.range g).Finite)
     (hpow : ∀ w, g (List.replicate (n + 1) w).flatten = g (List.replicate n w).flatten) :
     L.IsStarFree := by
   have hcls : Function.FactorsThrough L.syntacticClass g := fun _ _ e ↦
-    syntacticClass_eq_iff.mpr fun _ _ ↦ iff_of_eq (hL (hg (hg rfl e) rfl))
+    syntacticClass_eq_iff.mpr fun _ _ ↦ hL (hg (hg rfl e) rfl)
   refine ⟨Set.finite_univ_iff.mp ?_, n, fun x ↦ ?_⟩
   · refine (hfin.image (Function.extend g L.syntacticClass fun _ ↦ 1)).subset fun x _ ↦ ?_
     obtain ⟨w, rfl⟩ := L.syntacticClass_surjective x

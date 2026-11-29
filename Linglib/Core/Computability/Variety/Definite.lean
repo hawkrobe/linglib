@@ -16,7 +16,9 @@ public import Linglib.Core.Computability.Variety.Semigroup
 Over a finite alphabet, a language is definite for some window exactly when its syntactic semigroup
 is finite and definite, so the definite languages are the languages of the pseudovariety of definite
 semigroups. In the same way the reverse definite languages are those of the reverse definite
-semigroups, and the generalized definite languages those of the locally trivial semigroups.
+semigroups, and the generalized definite languages those of the locally trivial semigroups. The
+languages of the semigroups that are both definite and reverse definite, the nilpotent ones, are
+the finite and the cofinite languages.
 
 In one direction, a product of at least `k` letters in the syntactic semigroup of a `k`-definite
 language is a right zero, since a word of length `k` or more hides everything to its left from the
@@ -55,7 +57,7 @@ theorem IsDefinite.syntacticSemigroup (h : L.IsDefinite k) :
   .of_isRightZero_map (k := k) L.toSyntacticSemigroup_surjective fun w hw s ↦ by
     obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff, syntacticCon_iff]
-    refine fun x y ↦ iff_of_eq (h ?_)
+    refine fun x y ↦ h ?_
     have hk : k ≤ (w.toFreeMonoid.toList ++ y).length := by
       rw [List.length_append, length_toList_toFreeMonoid]; omega
     simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_right, List.append_assoc]
@@ -85,7 +87,7 @@ theorem IsReverseDefinite.syntacticSemigroup (h : L.IsReverseDefinite k) :
   .of_isLeftZero_map (k := k) L.toSyntacticSemigroup_surjective fun w hw s ↦ by
     obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff, syntacticCon_iff]
-    refine fun x y ↦ iff_of_eq (h ?_)
+    refine fun x y ↦ h ?_
     have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
       rw [List.length_append, length_toList_toFreeMonoid]; omega
     simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_left, List.append_assoc]
@@ -95,12 +97,9 @@ theorem IsReverseDefinite.syntacticSemigroup (h : L.IsReverseDefinite k) :
 theorem isReverseDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
     (h : Semigroup.IsReverseDefinite L.SyntacticSemigroup) :
     L.IsReverseDefinite (Nat.card L.SyntacticSemigroup + 1) := by
-  intro a b hab
-  suffices H : ∀ w : List α, w ∈ L ↔ w.take (Nat.card L.SyntacticSemigroup + 1) ∈ L from
-    propext ((H a).trans ((iff_of_eq (congrArg (· ∈ L) hab)).trans (H b).symm))
-  intro w
+  refine isReverseDefinite_iff_mem_takeAt.2 fun w ↦ ?_
   rcases le_or_gt w.length (Nat.card L.SyntacticSemigroup + 1) with hw | hw
-  · rw [List.take_of_length_le hw]
+  · rw [Edge.takeAt_of_length_le _ hw]
   · obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq
       (w := w.take (Nat.card L.SyntacticSemigroup + 1)) (by simp; omega)
     obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq
@@ -119,7 +118,7 @@ theorem IsGeneralizedDefinite.syntacticSemigroup (h : L.IsGeneralizedDefinite k)
     obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, ← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff,
       syntacticCon_iff]
-    refine fun x y ↦ isGeneralizedDefinite_iff_edges.1 h ?_ ?_
+    refine fun x y ↦ h ?_ ?_
     · have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
         rw [List.length_append, length_toList_toFreeMonoid]; omega
       simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_left, List.append_assoc]
@@ -163,7 +162,7 @@ private theorem mem_iff_take_append_rtake [Finite L.SyntacticSemigroup]
 theorem isGeneralizedDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
     (h : Semigroup.IsLocallyTrivial L.SyntacticSemigroup) :
     L.IsGeneralizedDefinite (2 * (Nat.card L.SyntacticSemigroup + 1)) := by
-  refine isGeneralizedDefinite_iff_edges.2 fun a b hl hr ↦ ?_
+  intro a b hl hr
   by_cases hab : 2 * (Nat.card L.SyntacticSemigroup + 1) ≤ a.length ∧
       2 * (Nat.card L.SyntacticSemigroup + 1) ≤ b.length
   · rw [mem_iff_take_append_rtake h hab.1, mem_iff_take_append_rtake h hab.2]
@@ -176,7 +175,7 @@ theorem isGeneralizedDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup
 
 end Language
 
-/-! ### The three varieties -/
+/-! ### The varieties -/
 
 namespace Semigroup
 
@@ -204,5 +203,15 @@ theorem mem_languages_locallyTrivialVariety :
     L ∈ locallyTrivialVariety.languages α ↔ ∃ k, L.IsGeneralizedDefinite k :=
   ⟨fun h ↦ have := h.1; ⟨_, isGeneralizedDefinite_of_syntacticSemigroup h.2⟩,
     fun ⟨_, h⟩ ↦ ⟨h.isRegular.finite_syntacticSemigroup, h.syntacticSemigroup⟩⟩
+
+/-- Over a finite alphabet the languages of both the definite and the reverse definite semigroups,
+which together are the nilpotent ones, are the finite and the cofinite languages. -/
+theorem mem_languages_definiteVariety_and_reverseDefiniteVariety :
+    L ∈ definiteVariety.languages α ∧ L ∈ reverseDefiniteVariety.languages α ↔
+      L.IsFiniteOrCofinite := by
+  rw [mem_languages_definiteVariety, mem_languages_reverseDefiniteVariety,
+    isFiniteOrCofinite_iff_exists_isDefinite_and_isReverseDefinite]
+  exact ⟨fun ⟨⟨k, hD⟩, k', hR⟩ ↦ ⟨max k k', hD.mono (le_max_left _ _), hR.mono (le_max_right _ _)⟩,
+    fun ⟨k, hD, hR⟩ ↦ ⟨⟨k, hD⟩, k, hR⟩⟩
 
 end Semigroup

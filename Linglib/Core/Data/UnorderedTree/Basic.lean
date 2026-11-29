@@ -91,14 +91,6 @@ def numLeaves : UnorderedTree α → Nat :=
 @[simp] theorem numLeaves_leaf (a : α) : (leaf a : UnorderedTree α).numLeaves = 1 := by
   simp
 
-/-- The number of children of the root. -/
-def arity : UnorderedTree α → Nat :=
-  Quotient.lift RoseTree.arity (fun _ _ ↦ RoseTree.arity_perm)
-
-@[simp] theorem arity_mk (t : RoseTree α) : (mk t).arity = t.arity := rfl
-
-@[simp] theorem arity_leaf (a : α) : (leaf a : UnorderedTree α).arity = 0 := rfl
-
 /-- The number of vertices on a longest root-to-leaf path. -/
 def height : UnorderedTree α → Nat :=
   Quotient.lift RoseTree.height (fun _ _ ↦ RoseTree.height_perm)
@@ -284,48 +276,6 @@ theorem numNodes_pos (t : UnorderedTree α) : 0 < t.numNodes :=
       Multiset.sum_coe, List.map_map]
     rfl
 
-/-! ### Edges
-
-Every vertex except the root has exactly one parent edge, so the edge count is
-[one less than the vertex count](##UnorderedTree.numEdges_add_one). A child of a node
-contributes its own edges and the edge that attaches it, and summed over a forest the count is
-[Euler's relation](##UnorderedTree.sum_map_numNodes): the vertices are the components plus the
-edges. -/
-
-/-- The number of edges of a rooted tree, `numNodes - 1`: every vertex except the root
-    has exactly one parent edge. -/
-def numEdges (t : UnorderedTree α) : ℕ := t.numNodes - 1
-
-@[simp] theorem numEdges_leaf (a : α) : (leaf a : UnorderedTree α).numEdges = 0 := rfl
-
-theorem numEdges_add_one (t : UnorderedTree α) : t.numEdges + 1 = t.numNodes :=
-  Nat.succ_pred_eq_of_pos t.numNodes_pos
-
-/-- A number is below the vertex count exactly when it is at most the edge count. -/
-theorem lt_numNodes_iff {t : UnorderedTree α} {n : ℕ} : n < t.numNodes ↔ n ≤ t.numEdges := by
-  rw [← numEdges_add_one, Nat.lt_succ_iff]
-
-/-- Euler's relation for forests: the vertices are the components, counted by `Multiset.card`,
-    plus the edges. -/
-theorem sum_map_numNodes (F : Multiset (UnorderedTree α)) :
-    (F.map numNodes).sum = Multiset.card F + (F.map numEdges).sum := by
-  induction F using Multiset.induction with
-  | empty => rfl
-  | cons T F ih =>
-    simp only [Multiset.map_cons, Multiset.sum_cons, Multiset.card_cons, ih, ← numEdges_add_one T]
-    omega
-
-/-- Each child contributes its own edges and the edge that attaches it to the root. -/
-theorem numEdges_node (a : α) (F : Multiset (UnorderedTree α)) :
-    (node a F).numEdges = Multiset.card F + (F.map numEdges).sum := by
-  rw [numEdges, numNodes_node, Nat.add_sub_cancel, sum_map_numNodes]
-
-theorem numEdges_node_pair (a : α) (l r : UnorderedTree α) :
-    (node a {l, r}).numEdges = l.numEdges + r.numEdges + 2 := by
-  rw [numEdges_node, Multiset.insert_eq_cons, Multiset.card_cons, Multiset.card_singleton,
-    Multiset.map_cons, Multiset.sum_cons, Multiset.map_singleton, Multiset.sum_singleton]
-  omega
-
 /-! ### Height of a `node` -/
 
 theorem height_lt_of_mem (T : UnorderedTree α) (F : Multiset (UnorderedTree α))
@@ -384,15 +334,8 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Inj
     (map f t).numNodes = t.numNodes :=
   Quotient.inductionOn t (RoseTree.numNodes_map f)
 
-@[simp] theorem numEdges_map (f : α → β) (t : UnorderedTree α) :
-    (map f t).numEdges = t.numEdges :=
-  congrArg (· - 1) (numNodes_map f t)
-
 @[simp] theorem height_map (f : α → β) (t : UnorderedTree α) : (map f t).height = t.height :=
   Quotient.inductionOn t (RoseTree.height_map f)
-
-@[simp] theorem arity_map (f : α → β) (t : UnorderedTree α) : (map f t).arity = t.arity :=
-  Quotient.inductionOn t (RoseTree.arity_map f)
 
 @[simp] theorem numLeaves_map (f : α → β) (t : UnorderedTree α) :
     (map f t).numLeaves = t.numLeaves :=

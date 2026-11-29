@@ -26,8 +26,8 @@ as its yield, so the language of a grammar is the set of yields of its derivatio
 * `RoseTree.yield`: the terminal frontier.
 * `ContextFreeGrammar.Licenses g`: the local trees the grammar `g` licenses.
 * `ContextFreeGrammar.derivationTrees`: the licensed trees with the start symbol at the root.
-* `RoseTree.rule?`, `RoseTree.rules`, `RoseTree.ruleAt?`: the rule applied at the root, the rules
-  applied in a tree, and the rule applied at a Gorn address.
+* `RoseTree.rule?`, `RoseTree.rules`: the rule applied at the root and the rules applied in a
+  tree.
 
 ## Main results
 
@@ -266,19 +266,6 @@ theorem Licensed.mem_of_mem_rules {g : ContextFreeGrammar T} {t : RoseTree (Symb
   obtain ⟨hv, hc⟩ := rule?_eq_some_iff.mp hr
   have h := ht s hs
   rwa [hv, hc] at h
-
-/-- The rule applied at a Gorn address is the nonterminal there with the symbols of its children,
-and `none` off the tree or at a terminal. -/
-def ruleAt? (t : RoseTree (Symbol T N)) (p : List ℕ) : Option (ContextFreeRule T N) :=
-  t[p]?.bind rule?
-
-@[simp] theorem ruleAt?_nil (t : RoseTree (Symbol T N)) : ruleAt? t [] = t.rule? := by
-  simp [ruleAt?]
-
-theorem ruleAt?_eq_some {t : RoseTree (Symbol T N)} {p : List ℕ} {A : N}
-    {cs : List (RoseTree (Symbol T N))} (h : t[p]? = some (node (.nonterminal A) cs)) :
-    ruleAt? t p = some ⟨A, cs.map value⟩ := by
-  simp [ruleAt?, h]
 
 end Rules
 

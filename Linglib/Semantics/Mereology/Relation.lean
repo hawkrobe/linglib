@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.Order.Hom.SupPMap
+public import Linglib.Core.Order.SetRel
 public import Linglib.Semantics.Mereology.Basic
 public import Mathlib.Order.UpperLower.Fibration
 

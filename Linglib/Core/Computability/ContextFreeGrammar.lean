@@ -22,9 +22,6 @@ trees, the closure properties and the weighted grammars share. `[UPSTREAM]` cand
 * `Symbol.elim`, `Symbol.terminal?`, `Symbol.IsNonterminal`, `Symbol.mapNonterminal`: definition
   by cases on a symbol, the terminal at a symbol, the nonterminal predicate, and relabelling of
   nonterminals.
-* `ContextFreeRule.NonterminalPos`: the positions of a right-hand side holding a nonterminal.
-* `ContextFreeGrammar.inputs`, `ContextFreeGrammar.rulesWithInput`: the nonterminals a grammar has
-  a rule for, and its rules at a nonterminal.
 
 ## Main results
 
@@ -170,11 +167,6 @@ protected theorem Rewrites.mapNonterminal (f : N → N') {r : ContextFreeRule T 
   simpa using rewrites_of_exists_parts (r.mapNonterminal f) (p.map (Symbol.mapNonterminal f))
     (q.map (Symbol.mapNonterminal f))
 
-/-- The positions on the right-hand side of `r` that hold a nonterminal: the slots at which a
-derivation from `r` branches. -/
-abbrev NonterminalPos (r : ContextFreeRule T N) : Type :=
-  {i : Fin r.output.length // r.output[i].IsNonterminal}
-
 /-- A rewrite of a concatenation `u₁ ++ u₂` happens entirely in `u₁` or entirely in `u₂`. -/
 theorem Rewrites.append_split {r : ContextFreeRule T N} :
     ∀ {u₁ u₂ v : List (Symbol T N)}, r.Rewrites (u₁ ++ u₂) v →
@@ -223,41 +215,6 @@ variable {T : Type*} {g : ContextFreeGrammar T}
 section RulesWithInput
 
 variable [DecidableEq g.NT] {a : g.NT} {r : ContextFreeRule T g.NT}
-
-/-- The nonterminals `g` has a rule for, the inputs of its rules. -/
-def inputs (g : ContextFreeGrammar T) [DecidableEq g.NT] : Finset g.NT :=
-  g.rules.image (·.input)
-
-/-- The rules of `g` with input `a`. -/
-def rulesWithInput (g : ContextFreeGrammar T) [DecidableEq g.NT] (a : g.NT) :
-    Finset (ContextFreeRule T g.NT) :=
-  g.rules.filter (·.input = a)
-
-theorem mem_inputs : a ∈ g.inputs ↔ ∃ r ∈ g.rules, r.input = a :=
-  Finset.mem_image
-
-@[simp]
-theorem mem_rulesWithInput : r ∈ g.rulesWithInput a ↔ r ∈ g.rules ∧ r.input = a :=
-  Finset.mem_filter
-
-theorem coe_rulesWithInput :
-    (g.rulesWithInput a : Set (ContextFreeRule T g.NT)) = {r | r ∈ g.rules ∧ r.input = a} :=
-  Set.ext fun _ ↦ mem_rulesWithInput
-
-theorem input_mem_inputs (hr : r ∈ g.rules) : r.input ∈ g.inputs :=
-  Finset.mem_image_of_mem _ hr
-
-theorem mem_rulesWithInput_input (hr : r ∈ g.rules) : r ∈ g.rulesWithInput r.input :=
-  mem_rulesWithInput.mpr ⟨hr, rfl⟩
-
-theorem rulesWithInput_nonempty_iff : (g.rulesWithInput a).Nonempty ↔ a ∈ g.inputs := by
-  simp [Finset.Nonempty, mem_inputs]
-
-instance (a : g.inputs) : Nonempty (g.rulesWithInput a) :=
-  (rulesWithInput_nonempty_iff.mpr a.2).to_subtype
-
-theorem rulesWithInput_eq_empty_iff : g.rulesWithInput a = ∅ ↔ a ∉ g.inputs := by
-  rw [← rulesWithInput_nonempty_iff, Finset.not_nonempty_iff_eq_empty]
 
 end RulesWithInput
 

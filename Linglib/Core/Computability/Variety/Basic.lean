@@ -88,7 +88,7 @@ theorem comap_mem_languages {d : Con (FreeMonoid β)} {L : Language β} (h : L �
 /-- A language saturated by a congruence of finite index is regular. -/
 theorem isRegular_of_mem_languages [Finite c.Quotient] (h : L ∈ c.languages) : L.IsRegular :=
   .of_factorsThrough (g := fun w ↦ c.mk' (FreeMonoid.ofList w))
-    (fun _ _ e ↦ propext (mem_languages_iff_forall.1 h ((Con.eq c).1 e)))
+    (fun _ _ e ↦ mem_languages_iff_forall.1 h ((Con.eq c).1 e))
     (fun _ _ x e ↦ by
       simp only [FreeMonoid.ofList_append, map_mul]
       rw [e])

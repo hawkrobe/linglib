@@ -19,8 +19,6 @@ their sum, whose structure expands both.
 * `ManySorted.Language.LHom`: a map of symbols that preserves argument shape and result sort.
 * `ManySorted.Language.LHom.onTerm`: the term of the second language that a term of the first
   is.
-* `ManySorted.Language.LHom.reduct`: the structure for the first language that a structure for
-  the second restricts to.
 * `ManySorted.Language.LHom.IsExpansionOn`: a structure for the second language interprets the
   image of each symbol as a structure for the first interprets the symbol.
 
@@ -55,10 +53,6 @@ variable {L L'}
 namespace LHom
 
 variable (φ : L →ᴸ L')
-
-/-- Pulls a structure back along a language map. -/
-@[instance_reducible] def reduct (M' : L'.Structure D) : L.Structure D where
-  funMap f x := M'.funMap (φ.onFunction f) x
 
 /-- The identity language homomorphism. -/
 @[simps] protected def id (L : Language.{u, v} S) : L →ᴸ L := ⟨fun _ _ ↦ id⟩
@@ -177,10 +171,6 @@ theorem sumInl_isExpansionOn (M : L.Structure D) (M' : L'.Structure D) :
 
 theorem sumInr_isExpansionOn (M : L.Structure D) (M' : L'.Structure D) :
     (LHom.sumInr : L' →ᴸ L.sum L').IsExpansionOn M' (M.sum M') :=
-  ⟨fun _ _ _ _ ↦ rfl⟩
-
-theorem isExpansionOn_reduct (φ : L →ᴸ L') (M' : L'.Structure D) :
-    φ.IsExpansionOn (φ.reduct M') M' :=
   ⟨fun _ _ _ _ ↦ rfl⟩
 
 /-- An expansion is one of the structures on values that depend on a parameter. -/

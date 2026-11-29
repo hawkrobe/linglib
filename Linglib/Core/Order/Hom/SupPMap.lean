@@ -1,6 +1,8 @@
 module
 
-public import Linglib.Core.Order.SetRel
+public import Mathlib.Basic.Rel
+public import Mathlib.Order.Hom.Lattice
+public import Mathlib.Order.SupClosed
 
 /-!
 # Partially defined join homomorphisms

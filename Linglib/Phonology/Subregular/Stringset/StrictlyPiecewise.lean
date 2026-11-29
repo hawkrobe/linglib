@@ -202,7 +202,7 @@ depends only on `subseqSet k`, so `SP_k ⊆ PT_k`. -/
 theorem IsStrictlyPiecewise.toIsPiecewiseTestable (h : L.IsStrictlyPiecewise k) :
     L.IsPiecewiseTestable k := by
   obtain ⟨G, rfl⟩ := h
-  refine fun w₁ w₂ heq ↦ propext ⟨fun hw s hlen hs ↦ ?_, fun hw s hlen hs ↦ ?_⟩
+  refine fun w₁ w₂ heq ↦ ⟨fun hw s hlen hs ↦ ?_, fun hw s hlen hs ↦ ?_⟩
   · exact hw s hlen ((subseqSet_eq_iff heq hlen).mpr hs)
   · exact hw s hlen ((subseqSet_eq_iff heq hlen).mp hs)
 

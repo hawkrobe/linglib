@@ -22,9 +22,7 @@ intervals overlap exactly when
 Containment, the subinterval order and point intervals are mathlib's own (`t ∈ i`, `i₁ ≤ i₂`,
 `pure t`), and strict containment [unfolds](##NonemptyInterval.lt_def) to the endpoints. On
 `Interval α`, where `≤` is inclusion and `⊓` intersection, [precedence](##Interval.Precedes) is
-stated pointwise, a left endpoint is `IsLeast` of the coerced set, a bounded interval
-[embeds](##NonemptyInterval.withTop) into `WithTop α`, and [`Interval.Ici a`](##Interval.Ici) is
-the ray `[a, ⊤]`.
+stated pointwise, and a left endpoint is `IsLeast` of the coerced set.
 
 ## Implementation notes
 
@@ -261,29 +259,6 @@ theorem position_eq_or_eq_eq_of_le {i₁' : NonemptyInterval α} (hle : i₁ ≤
 
 end LinearOrder
 
-/-! ### Embedding into `WithTop` -/
-
-section WithTop
-
-variable {α : Type*} [Preorder α]
-
-/-- An interval of `α` as an interval of `WithTop α`. -/
-def withTop (i : NonemptyInterval α) : NonemptyInterval (WithTop α) :=
-  i.map WithTop.coeOrderHom.toOrderHom
-
-@[simp] theorem fst_withTop (i : NonemptyInterval α) : i.withTop.fst = ↑i.fst := rfl
-
-@[simp] theorem snd_withTop (i : NonemptyInterval α) : i.withTop.snd = ↑i.snd := rfl
-
-@[simp] theorem mem_withTop {i : NonemptyInterval α} {x : WithTop α} :
-    x ∈ i.withTop ↔ ↑i.fst ≤ x ∧ x ≤ ↑i.snd :=
-  Iff.rfl
-
-@[simp] theorem withTop_le_withTop {i j : NonemptyInterval α} : i.withTop ≤ j.withTop ↔ i ≤ j := by
-  simp [le_def]
-
-end WithTop
-
 end NonemptyInterval
 
 /-! ### Intervals with a null element -/
@@ -351,59 +326,5 @@ variable [DecidableLE α]
   simp [← SetLike.mem_coe]
 
 end Lattice
-
-/-! ### Rays -/
-
-section OrderTop
-
-variable {α : Type*} [PartialOrder α] [OrderTop α] {a b x : α}
-
-/-- The ray `[a, ⊤]`. -/
-def Ici (a : α) : Interval α := ↑(⟨(a, ⊤), le_top⟩ : NonemptyInterval α)
-
-@[simp] theorem mem_Ici : x ∈ Ici a ↔ a ≤ x := by
-  simp [Ici, NonemptyInterval.mem_def]
-
-@[simp] theorem Ici_le_Ici : Ici a ≤ Ici b ↔ b ≤ a := by
-  simp [Ici, NonemptyInterval.le_def]
-
-theorem antitone_Ici : Antitone (Ici : α → Interval α) := fun _ _ h ↦ Ici_le_Ici.2 h
-
-@[simp] theorem pure_le_Ici : pure b ≤ Ici a ↔ a ≤ b := by
-  simp
-
-theorem le_Ici_iff {s : Interval α} : s ≤ Ici a ↔ ∀ x ∈ s, a ≤ x := by
-  simp [← coe_subset_coe, Set.subset_def]
-
-end OrderTop
-
-section WithTop
-
-variable {α : Type*} [PartialOrder α] {i : NonemptyInterval α} {a : α}
-
-theorem withTop_le_Ici : (↑i.withTop : Interval (WithTop α)) ≤ Ici ↑a ↔ a ≤ i.fst := by
-  simp only [coe_le_iff, NonemptyInterval.fst_withTop, NonemptyInterval.snd_withTop, mem_Ici,
-    WithTop.coe_le_coe]
-  exact ⟨And.left, fun h ↦ ⟨h, h.trans i.fst_le_snd⟩⟩
-
-theorem precedes_withTop_Ici :
-    (↑i.withTop : Interval (WithTop α)).Precedes (Ici ↑a) ↔ i.snd < a := by
-  rw [Ici, precedes_coe_coe]; simp [NonemptyInterval.Precedes]
-
-theorem precedes_withTop_pure :
-    (↑i.withTop : Interval (WithTop α)).Precedes (pure ↑a) ↔ i.snd < a := by
-  rw [pure, precedes_coe_coe]; simp [NonemptyInterval.Precedes]
-
-end WithTop
-
-section WithTopLattice
-
-variable {α : Type*} [Lattice α] {i : NonemptyInterval α} {a : α}
-
-theorem not_disjoint_withTop_Ici :
-    ¬ Disjoint (↑i.withTop : Interval (WithTop α)) (Ici ↑a) ↔ a ≤ i.snd := by
-  rw [Ici, not_disjoint_coe_coe]; simp [NonemptyInterval.Overlaps]
-
-end WithTopLattice
 
 end Interval

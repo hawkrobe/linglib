@@ -63,7 +63,7 @@ def shuffleIdeal (w : List α) : Language α := {v | w <+ v}
 /-- Containing a pattern that fits in the window is piecewise testable. -/
 theorem isPiecewiseTestable_shuffleIdeal (hw : w.length ≤ k) :
     (shuffleIdeal w).IsPiecewiseTestable k :=
-  fun _ _ e ↦ propext (subseqSet_eq_iff e hw)
+  fun _ _ e ↦ subseqSet_eq_iff e hw
 
 theorem isPiecewiseTestable_compl_shuffleIdeal (hw : w.length ≤ k) :
     (shuffleIdeal w)ᶜ.IsPiecewiseTestable k :=

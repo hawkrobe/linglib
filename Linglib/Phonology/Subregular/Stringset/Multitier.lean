@@ -120,11 +120,11 @@ finitely valued invariant `f` consists of the languages deciding membership by t
 at the tier projections. -/
 theorem mem_multitier_factorsThrough_iff [Finite α] {κ : Type*} {f : List α → κ}
     (hf : (Set.range f).Finite) :
-    L ∈ multitier {L' | Function.FactorsThrough (· ∈ L') f} ↔
+    L ∈ multitier {L' | ∀ ⦃u v⦄, f u = f v → (u ∈ L' ↔ v ∈ L')} ↔
       ∀ w w' : List α,
         (∀ (T : α → Prop) [DecidablePred T], f (w.filter T) = f (w'.filter T)) →
           (w ∈ L ↔ w' ∈ L) := by
-  refine ⟨fun hL w w' h ↦ mem_iff_of_mem_multitier hL fun T _ L' hL' ↦ iff_of_eq (hL' (h T)),
+  refine ⟨fun hL w w' h ↦ mem_iff_of_mem_multitier hL fun T _ L' hL' ↦ hL' (h T),
     fun h ↦ ?_⟩
   let Φ : List α → (α → Bool) → κ := fun w T ↦ f (w.filter T)
   have : Finite (Φ '' L) := Set.Finite.to_subtype <|
@@ -140,7 +140,7 @@ theorem mem_multitier_factorsThrough_iff [Finite α] {κ : Type*} {f : List α �
     exact (h w w' fun T _ ↦ Set.mem_iInter.1 hT fun a ↦ decide (T a)).2 hw'
   rw [e]
   exact iSup_mem fun p ↦ iInf_mem fun T ↦
-    onTier_mem_multitier _ fun _ _ hab ↦ congrArg (· = _) hab
+    onTier_mem_multitier _ fun _ _ hab ↦ (congrArg (· = _) hab).to_iff
 
 /-! ### Varieties of languages -/
 
@@ -261,13 +261,13 @@ theorem onTier_ofPrefix_mem_multitierReverseDefinite (hk : xs.length ≤ k) :
 
 theorem onTier_singleton_mem_multitierDefinite (hk : xs.length < k) :
     onTier T {xs} ∈ multitierDefinite k :=
-  onTier_mem_multitier T ((isDefinite_succ_of_forall_length_le
-    fun _ hw ↦ le_of_eq (congrArg List.length hw)).mono hk)
+  onTier_mem_multitier T
+    (isDefinite_of_forall_length_lt fun _ hw ↦ (congrArg List.length hw).trans_lt hk)
 
 theorem onTier_singleton_mem_multitierReverseDefinite (hk : xs.length < k) :
     onTier T {xs} ∈ multitierReverseDefinite k :=
-  onTier_mem_multitier T ((isReverseDefinite_succ_of_forall_length_le
-    fun _ hw ↦ le_of_eq (congrArg List.length hw)).mono hk)
+  onTier_mem_multitier T
+    (isReverseDefinite_of_forall_length_lt fun _ hw ↦ (congrArg List.length hw).trans_lt hk)
 
 theorem onTier_singleton_mem_multitierFiniteOrCofinite :
     onTier T {xs} ∈ multitierFiniteOrCofinite :=
@@ -288,8 +288,7 @@ theorem mem_iff_of_mem_multitierGeneralizedDefinite (hL : L ∈ multitierGeneral
       Edge.left.takeAt k (w₁.filter T) = Edge.left.takeAt k (w₂.filter T) ∧
       Edge.right.takeAt k (w₁.filter T) = Edge.right.takeAt k (w₂.filter T)) :
     w₁ ∈ L ↔ w₂ ∈ L :=
-  mem_iff_of_mem_multitier hL fun T _ _ hL' ↦
-    isGeneralizedDefinite_iff_edges.1 hL' (h T).1 (h T).2
+  mem_iff_of_mem_multitier hL fun T _ _ hL' ↦ hL' (h T).1 (h T).2
 
 section Finite
 
@@ -302,7 +301,7 @@ theorem mem_multitierDefinite_iff :
       (∀ (T : α → Prop) [DecidablePred T],
         Edge.right.takeAt k (w.filter T) = Edge.right.takeAt k (w'.filter T)) →
           (w ∈ L ↔ w' ∈ L) :=
-  mem_multitier_factorsThrough_iff (Edge.finite_range_takeAt _ _)
+  mem_multitier_factorsThrough_iff (f := Edge.right.takeAt k) (Edge.finite_range_takeAt _ _)
 
 /-- Over a finite alphabet, a language is multitier reverse definite with window `k` exactly when
 the prefixes of length `k` of the tier projections of a word decide its membership. -/
@@ -311,7 +310,7 @@ theorem mem_multitierReverseDefinite_iff :
       (∀ (T : α → Prop) [DecidablePred T],
         Edge.left.takeAt k (w.filter T) = Edge.left.takeAt k (w'.filter T)) →
           (w ∈ L ↔ w' ∈ L) :=
-  mem_multitier_factorsThrough_iff (Edge.finite_range_takeAt _ _)
+  mem_multitier_factorsThrough_iff (f := Edge.left.takeAt k) (Edge.finite_range_takeAt _ _)
 
 /-- Over a finite alphabet, a language is multitier generalized definite with window `k` exactly
 when the prefixes and suffixes of length `k` of the tier projections of a word decide its
@@ -327,7 +326,7 @@ theorem mem_multitierGeneralizedDefinite_iff :
     (((Edge.finite_range_takeAt .left k).prod (Edge.finite_range_takeAt .right k)).subset <| by
       rintro _ ⟨w, rfl⟩
       exact ⟨⟨w, rfl⟩, ⟨w, rfl⟩⟩)
-  simp only [Prod.mk.injEq] at h
+  simp only [Prod.mk.injEq, and_imp] at h
   exact h
 
 end Finite
@@ -361,8 +360,8 @@ theorem isPiecewiseTestable_onTier_singleton (T : α → Prop) [DecidablePred T]
         omega
       exact (h₁.eq_of_length_le h₂).symm
   intro a b e
-  show (a.filter T = u) = (b.filter T = u)
-  rw [eq_iff_iff, key, key, e]
+  show a.filter T = u ↔ b.filter T = u
+  rw [key, key, e]
 
 /-- A finite or cofinite language read on a tier is piecewise testable. -/
 theorem exists_isPiecewiseTestable_onTier (T : α → Prop) [DecidablePred T]
@@ -371,8 +370,8 @@ theorem exists_isPiecewiseTestable_onTier (T : α → Prop) [DecidablePred T]
       ∃ k, (onTier T (s : Language α)).IsPiecewiseTestable k :=
     fun s hs ↦ Set.Finite.induction_on
       (motive := fun s _ ↦ ∃ k, (onTier T (s : Language α)).IsPiecewiseTestable k) s hs
-      ⟨0, fun _ _ _ ↦ rfl⟩ fun {u} _ _ _ ⟨k, hk⟩ ↦ ⟨max (u.length + 1) k,
-        ((isPiecewiseTestable_onTier_singleton T u).mono (le_max_left _ _)).union
+      ⟨0, fun _ _ _ ↦ .rfl⟩ fun {u} _ _ _ ⟨k, hk⟩ ↦ ⟨max (u.length + 1) k,
+        ((isPiecewiseTestable_onTier_singleton T u).mono (le_max_left _ _)).sup
           (hk.mono (le_max_right _ _))⟩
   rcases h with h | h
   · exact fin L h
@@ -387,11 +386,11 @@ theorem exists_isPiecewiseTestable_of_mem_multitierFiniteOrCofinite
   | mem _ hL =>
     obtain ⟨T, _, L', hL', rfl⟩ := hL
     exact exists_isPiecewiseTestable_onTier T hL'
-  | bot => exact ⟨0, fun _ _ _ ↦ rfl⟩
+  | bot => exact ⟨0, fun _ _ _ ↦ .rfl⟩
   | sup _ _ _ _ ih₁ ih₂ =>
     obtain ⟨k, hk⟩ := ih₁
     obtain ⟨k', hk'⟩ := ih₂
-    exact ⟨max k k', (hk.mono (le_max_left _ _)).union (hk'.mono (le_max_right _ _))⟩
+    exact ⟨max k k', (hk.mono (le_max_left _ _)).sup (hk'.mono (le_max_right _ _))⟩
   | compl _ _ ih => exact ih.imp fun _ ↦ IsPiecewiseTestable.compl
 
 end Language
