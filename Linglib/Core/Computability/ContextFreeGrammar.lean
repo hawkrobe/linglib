@@ -22,7 +22,6 @@ trees, the closure properties and the weighted grammars share. `[UPSTREAM]` cand
 * `Symbol.elim`, `Symbol.terminal?`, `Symbol.IsNonterminal`, `Symbol.mapNonterminal`: definition
   by cases on a symbol, the terminal at a symbol, the nonterminal predicate, and relabelling of
   nonterminals.
-* `ContextFreeRule.NonterminalPos`: the positions of a right-hand side holding a nonterminal.
 
 ## Main results
 
@@ -167,11 +166,6 @@ protected theorem Rewrites.mapNonterminal (f : N → N') {r : ContextFreeRule T 
   obtain ⟨p, q, rfl, rfl⟩ := h.exists_parts
   simpa using rewrites_of_exists_parts (r.mapNonterminal f) (p.map (Symbol.mapNonterminal f))
     (q.map (Symbol.mapNonterminal f))
-
-/-- The positions on the right-hand side of `r` that hold a nonterminal: the slots at which a
-derivation from `r` branches. -/
-abbrev NonterminalPos (r : ContextFreeRule T N) : Type :=
-  {i : Fin r.output.length // r.output[i].IsNonterminal}
 
 /-- A rewrite of a concatenation `u₁ ++ u₂` happens entirely in `u₁` or entirely in `u₂`. -/
 theorem Rewrites.append_split {r : ContextFreeRule T N} :
