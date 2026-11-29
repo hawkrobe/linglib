@@ -11,7 +11,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Composition.Parse
 public import Linglib.Semantics.Composition.Polarity
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Semantics.Composition.Directional
+public import Linglib.Syntax.CCG.Application
 
 /-!
 # Buccola and Crnič (2021): NPIs, intervention, and collectivity
@@ -657,8 +657,8 @@ abbrev DLeaf (Item : Ty Base → Type) (c : CCG.Cat Atom) : Type := Leaf Item Γ
 /-- The derivations of a sentence over a string of words. -/
 def derivationsOf (lexicon : Word → List (Sigma (DLeaf Item))) (ws : List Word) :
     List (Der Item) :=
-  (parses (L := directional Atom) lexicon ws).filterMap fun
-    | ⟨.atom .s, d⟩ => some (toApplication atomTy d)
+  (parses (L := CCG.applicationGrammar Atom) lexicon ws).filterMap fun
+    | ⟨.atom .s, d⟩ => some (CCG.toApplication atomTy d)
     | _ => none
 
 /-- The words of a text: at each point the first form that is a prefix of what is left. -/
