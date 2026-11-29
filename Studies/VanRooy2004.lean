@@ -1,6 +1,7 @@
 module
 
 public import Studies.DekkerVanRooy2000
+public import Linglib.Pragmatics.BidirectionalOT.Computable
 public import Linglib.Pragmatics.SignalingGame.SignalingSystem
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith

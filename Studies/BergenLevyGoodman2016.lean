@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Pragmatics.Probabilistic.Recursion
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue

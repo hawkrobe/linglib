@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.Basic
 public import Linglib.Pragmatics.SignalingGame.Equilibrium
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Tactic.DeriveFintype

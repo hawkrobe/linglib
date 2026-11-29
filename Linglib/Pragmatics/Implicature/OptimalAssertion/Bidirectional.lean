@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.Recursion
 public import Linglib.Pragmatics.Implicature.OptimalAssertion
 
 /-!

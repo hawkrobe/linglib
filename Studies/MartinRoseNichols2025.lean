@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Postulates
 public import Linglib.Syntax.Category.Verb.Basic

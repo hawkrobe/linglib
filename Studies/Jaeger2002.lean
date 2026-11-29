@@ -1,7 +1,10 @@
 module
 
 public import Linglib.Phonology.OptimalityTheory.ViolationProfile
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.Computable
+public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
+public import Linglib.Pragmatics.BidirectionalOT.Recursion
+public import Linglib.Pragmatics.BidirectionalOT.Stages
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.DFinsupp.WellFounded
 public import Mathlib.Tactic.DeriveFintype

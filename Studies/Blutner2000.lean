@@ -1,7 +1,9 @@
 module
 
 public import Linglib.Phonology.OptimalityTheory.ViolationProfile
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.Computable
+public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
+public import Linglib.Pragmatics.BidirectionalOT.Recursion
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.Prod.Lex.Basic
@@ -11,7 +13,7 @@ public import Mathlib.Tactic.DeriveFintype
 # Blutner (2000): Some aspects of optimality in natural language interpretation
 
 Blutner evaluates form-meaning pairs from the speaker's and the hearer's side at once
-(`Pragmatics/Bidirectional.lean`). His schematic tableaux pit an unmarked against a marked form
+(`Pragmatics/BidirectionalOT/`). His schematic tableaux pit an unmarked against a marked form
 and a stereotypical against a marked situation, under a constraint F against marked forms and a
 constraint C against marked situations. The results below hold for every harmony strictly
 monotone in the two markedness orders, so for either ranking of F and C, which the paper leaves

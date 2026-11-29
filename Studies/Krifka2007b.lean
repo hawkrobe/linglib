@@ -2,6 +2,7 @@ module
 
 public import Studies.Blutner2000
 public import Linglib.Semantics.Negation.Antonym
+public import Mathlib.Order.UpperLower.Basic
 
 /-!
 # Krifka (2007): Negated Antonyms: Creating and Filling the Gap
