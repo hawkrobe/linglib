@@ -35,6 +35,9 @@ restriction, and a presupposition is *satisfied* when the local context entails 
   transparency for each continuation alone; stable transparency is weaker.
 * `Presupposition.transparent_image_compl_iff`: transparency, unlike stable transparency, is
   invariant under negating the gap.
+* `Presupposition.isLocalContext_core`, `Presupposition.isLocalContext_preimage`: the local
+  context of the gap of a necessity or a possibility operator is the image of the context under
+  the operator's accessibility relation.
 
 ## Implementation notes
 
@@ -42,6 +45,11 @@ The paper states transparency for strings, quantifying over the expressions that
 gap; here the gap's denotation ranges over the whole type, which is the paper's Expressivity
 assumption and the reading that its existence proofs require. The local context is restricted to
 the context set, so a world outside it constrains nothing.
+
+Under a modal operator the gap is restricted by a set of worlds. The paper lets the restriction of
+the complement of a belief report depend on the world of evaluation, which gives the accessibility
+relation restricted to the context; a presupposition that does not depend on that world is
+entailed by the one exactly when it is entailed by the other.
 
 ## References
 
@@ -307,5 +315,41 @@ theorem stablyTransparent_iff (henv : ∀ f ∈ env, IsTruthFunctional f) :
       fun h' f hf hm ↦ h' f hf ((e hf).2 ((e' hf).1 hm))⟩
 
 end TruthFunctional
+
+/-! ### Modal environments -/
+
+section Modal
+
+variable {C x : Set W} {R : SetRel W W}
+
+theorem transparent_core_iff : Transparent C {R.core} x ↔ R.image C ⊆ x := by
+  simp only [Transparent, Set.mem_singleton_iff, forall_eq]
+  refine ⟨fun h v ⟨w, hw, hwv⟩ ↦ ?_, fun h d w hw ↦ ?_⟩
+  · exact ((h Set.univ w hw).2 (fun _ _ ↦ trivial) hwv).1
+  · exact ⟨fun hd v hv ↦ (hd hv).2, fun hd v hv ↦ ⟨h ⟨w, hw, hv⟩, hd hv⟩⟩
+
+theorem transparent_preimage_iff : Transparent C {R.preimage} x ↔ R.image C ⊆ x := by
+  simp only [Transparent, Set.mem_singleton_iff, forall_eq]
+  refine ⟨fun h v ⟨w, hw, hwv⟩ ↦ ?_, fun h d w hw ↦ ?_⟩
+  · obtain ⟨_, ⟨hx, rfl⟩, _⟩ := (h {v} w hw).2 ⟨v, rfl, hwv⟩
+    exact hx
+  · exact ⟨fun ⟨v, hv, hwv⟩ ↦ ⟨v, hv.2, hwv⟩, fun ⟨v, hv, hwv⟩ ↦ ⟨v, ⟨h ⟨w, hw, hwv⟩, hv⟩, hwv⟩⟩
+
+/-- The local context of the gap of a necessity operator is the image of the context under its
+accessibility relation, the worlds accessible from some world of the context. -/
+theorem isLocalContext_core : IsLocalContext C {R.core} (R.image C) :=
+  ⟨transparent_core_iff.2 subset_rfl, fun _ h ↦ transparent_core_iff.1 h⟩
+
+/-- The local context of the gap of a possibility operator is the image of the context under its
+accessibility relation. -/
+theorem isLocalContext_preimage : IsLocalContext C {R.preimage} (R.image C) :=
+  ⟨transparent_preimage_iff.2 subset_rfl, fun _ h ↦ transparent_preimage_iff.1 h⟩
+
+/-- A presupposition of the gap of a necessity operator is satisfied iff the context entails that
+it is necessary. -/
+theorem satisfied_core_iff {P : Set W} : Satisfied C {R.core} P ↔ C ⊆ R.core P :=
+  (satisfied_iff isLocalContext_core P).trans SetRel.image_subset_iff
+
+end Modal
 
 end Presupposition

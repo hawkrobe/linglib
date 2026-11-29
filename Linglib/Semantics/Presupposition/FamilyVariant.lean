@@ -1,23 +1,26 @@
 module
 
 public import Linglib.Core.Relation.SetRel
-public import Linglib.Data.Examples.Schema
-public import Linglib.Syntax.Feature.Person.Defs
-public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # The family of sentences
 
-The family of sentences of a trigger is the sentence unembedded and under each of the
-entailment-cancelling operators, negation, a polar question, the antecedent of a conditional and an
-epistemic possibility modal, in the terms of Chierchia and McConnell-Ginet and of Tonhauser, Beaver,
-Roberts and Simons; a content projects when the embedded members still carry it. A member of the
-family is named by the position of its sentence (`FamilyVariant`). Each member evaluates its
-sentence along a relation, the identity except under the modal (`FamilyVariant.rel`), and these
-relations are reflexive when the modal's is, so that a requirement on the local context of the
-sentence is a requirement on the context of the member. Example rows record a sentence's
-environment, whether the content projected, and the person of the matrix subject, and the readers
-here type those features.
+The family of sentences of an atomic sentence is the sentence itself, its negative and
+interrogative variants, the sentence as the complement of an epistemic possibility modal and as
+the antecedent of a conditional. A content of the sentence projects when the embedded members
+still carry it.
+
+Each member evaluates its sentence along a relation on worlds: the accessibility relation of the
+modal for the modal member, and the identity for the others. The image of a context under that
+relation is the context in which the member evaluates the sentence. When the modal's relation is
+reflexive every member's is, so that the context of a member is included in the context of its
+sentence, and what is required of the latter is required of the former.
+
+## Main definitions
+
+* `Presupposition.FamilyVariant`: the members of the family of sentences.
+* `Presupposition.FamilyVariant.rel`: the relation along which a member evaluates its sentence.
 
 ## References
 
@@ -41,44 +44,23 @@ inductive FamilyVariant where
 
 namespace FamilyVariant
 
+variable {W : Type*}
+
 /-- The relation along which a member of the family evaluates its sentence, where `M` is the
 accessibility of the possibility modal. The other members evaluate the sentence at the member's own
 world. -/
-def rel {W : Type*} (M : SetRel W W) : FamilyVariant → SetRel W W
+def rel (M : SetRel W W) : FamilyVariant → SetRel W W
   | epistemicModal => M
   | _ => .id
 
-instance {W : Type*} (M : SetRel W W) [M.IsRefl] (e : FamilyVariant) : (e.rel M).IsRefl := by
+instance (M : SetRel W W) [M.IsRefl] (e : FamilyVariant) : (e.rel M).IsRefl := by
   cases e
   case epistemicModal => exact ‹M.IsRefl›
   all_goals exact SetRel.isRefl_id
 
-@[simp] theorem rel_id {W : Type*} (e : FamilyVariant) : e.rel (SetRel.id : SetRel W W) = .id := by
+@[simp] theorem rel_id (e : FamilyVariant) : e.rel (SetRel.id : SetRel W W) = .id := by
   cases e <;> rfl
-
-/-- The members of the family as example rows record them, by the environment of the sentence. -/
-def table : List (String × FamilyVariant) :=
-  [("atomic", unembedded), ("negation", negation), ("question", question),
-    ("conditional antecedent", conditionalAntecedent), ("epistemic modal", epistemicModal)]
 
 end FamilyVariant
 
 end Presupposition
-
-namespace Datum
-
-open Presupposition
-
-/-- The member of the family a row's sentence is, by its recorded environment. -/
-def environment? (e : Datum) : Option FamilyVariant :=
-  e.parse? "environment" FamilyVariant.table
-
-/-- Whether the row's content projected, as the row records it. -/
-def projective? (e : Datum) : Option Bool :=
-  e.parse? "projective" [("yes", true), ("no", false)]
-
-/-- The person of the row's matrix subject. -/
-def person? (e : Datum) : Option Person :=
-  e.parse? "person" [("1", .first), ("2", .second), ("3", .third)]
-
-end Datum

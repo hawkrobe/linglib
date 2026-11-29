@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.Context
+public import Linglib.Semantics.Presupposition.LocalContext
 public import Linglib.Semantics.Presupposition.FamilyVariant
 public import Linglib.Data.Examples.TonhauserEtAl2013
 public import Linglib.Data.Examples.Readers
@@ -28,6 +28,10 @@ applied to Paraguayan Guaraní and English find contents in all four.
   context projects (`StrongContextualFelicity.of_image`). Projection of the other contents is
   diagnosed by implication judgments, which are not modelled; the rows of (1) record such
   judgments.
+* The local context of the complement of a belief report is the least restriction of the
+  complement that is transparent in the context, which is the image of the context under the
+  holder's doxastic accessibility, so obligatory local effect is satisfaction of the content in
+  that local context.
 * A stance to the negation of a content requires a consistent state, since the diagnostics need
   a belief predicate that enforces consistency.
 
@@ -46,6 +50,7 @@ applied to Paraguayan Guaraní and English find contents in all four.
 namespace TonhauserEtAl2013
 
 open Presupposition
+open Examples (ProjectiveClass)
 
 variable {W : Type*}
 
@@ -98,6 +103,11 @@ theorem obligatoryLocalEffect_iff :
     ObligatoryLocalEffect R m Acc ↔ ∀ c, Acc c → R.image c ⊆ m :=
   forall₂_congr fun _ _ ↦ SetRel.image_subset_iff.symm
 
+-- the local context of the complement is the holder's epistemic state [schlenker-2009]
+theorem obligatoryLocalEffect_iff_satisfied :
+    ObligatoryLocalEffect R m Acc ↔ ∀ c, Acc c → Satisfied c {R.core} m :=
+  forall₂_congr fun _ _ ↦ satisfied_core_iff.symm
+
 -- (24)
 theorem StrongContextualFelicity.of_image [R.IsRefl] (h : StrongContextualFelicity m Acc)
     (hloc : ∀ c, Acc' c → Acc (R.image c)) : StrongContextualFelicity m Acc' :=
@@ -112,21 +122,13 @@ end
 
 /-! ### The four classes -/
 
-/-- The classes of projective content, Table 1. -/
-inductive ProjectiveClass
-  | A
-  | B
-  | C
-  | D
-  deriving DecidableEq, Repr, Fintype
+namespace Examples.ProjectiveClass
 
-namespace ProjectiveClass
+/-- The triggers of the class impose the strong contextual felicity constraint, Table 1. -/
+def StrongContextualFelicity (k : ProjectiveClass) : Prop := k = a ∨ k = d
 
-/-- The triggers of the class impose the strong contextual felicity constraint. -/
-def StrongContextualFelicity (k : ProjectiveClass) : Prop := k = A ∨ k = D
-
-/-- The contents of the class have obligatory local effect. -/
-def ObligatoryLocalEffect (k : ProjectiveClass) : Prop := k = A ∨ k = C
+/-- The contents of the class have obligatory local effect, Table 1. -/
+def ObligatoryLocalEffect (k : ProjectiveClass) : Prop := k = a ∨ k = c
 
 instance : DecidablePred StrongContextualFelicity := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
@@ -137,7 +139,7 @@ theorem eq_of_iff {k k' : ProjectiveClass}
     (ho : k.ObligatoryLocalEffect ↔ k'.ObligatoryLocalEffect) : k = k' := by
   revert hs ho; cases k <;> cases k' <;> decide
 
-end ProjectiveClass
+end Examples.ProjectiveClass
 
 /-! ### The diagnostics -/
 
@@ -214,7 +216,7 @@ theorem eq_of_excludes_iff {k' : ProjectiveClass} (hs : s ≠ .positive)
 
 /-! ### Local satisfaction -/
 
-theorem Excludes.not_accepted_admits {W : Type} {t : Test} (h : Excludes .A t)
+theorem Excludes.not_accepted_admits {W : Type} {t : Test} (h : Excludes .a t)
     (p : W → Trivalent) (M R : SetRel W W) [M.IsRefl] :
     ¬ t.Accepted ((Trivalent.gapExt p)ᶜ) R (fun e c ↦ (e.rel M).image c ⊆ (Trivalent.gapExt p)ᶜ)
       (fun c ↦ R.image c ⊆ (Trivalent.gapExt p)ᶜ) :=
@@ -223,31 +225,43 @@ theorem Excludes.not_accepted_admits {W : Type} {t : Test} (h : Excludes .A t)
 
 /-! ### The rows -/
 
-/-- The names of the stances as example rows record them. -/
-def Stance.table : List (String × Stance) :=
-  [("m-positive", .positive), ("m-neutral", .neutral), ("m-negative", .negative)]
+/-- The member of the family of sentences at a recorded position. -/
+def Examples.Environment.variant : Examples.Environment → FamilyVariant
+  | atomic => .unembedded
+  | negation => .negation
+  | question => .question
+  | conditionalAntecedent => .conditionalAntecedent
+  | epistemicModal => .epistemicModal
 
-/-- The class that Table 2 assigns to the content of a row. -/
-def class? (r : Datum) : Option ProjectiveClass :=
-  r.parse? "class" [("A", .A), ("B", .B), ("C", .C), ("D", .D)]
+/-- The stance of a recorded utterance context. -/
+def Examples.Context.stance : Examples.Context → Stance
+  | positive => .positive
+  | neutral => .neutral
+
+/-- The stance of a recorded epistemic state. -/
+def Examples.Holder.stance : Examples.Holder → Stance
+  | positive => .positive
+  | neutral => .neutral
+  | negative => .negative
 
 /-- The diagnostic configuration of a row, a belief report when the row records the stance of
 the holder's epistemic state and otherwise a family member in its utterance context. -/
 def test? (r : Datum) : Option Test :=
-  (r.parse? "holder" Stance.table).map .belief <|>
-    r.environment?.bind fun e ↦ (r.parse? "context" Stance.table).map (.matrix e)
+  (Examples.holder r).map (.belief ·.stance) <|>
+    (Examples.environment r).bind fun e ↦ (Examples.context r).map (.matrix e.variant ·.stance)
 
 /-- Each example of a content in Table 2 is unacceptable exactly when the class of the content
 excludes its configuration. -/
 theorem judgment_rows :
-    ∀ r ∈ Examples.all, ∀ k ∈ class? r, ∃ t ∈ test? r,
+    ∀ r ∈ Examples.all, ∀ k ∈ Examples.projectiveClass r, ∃ t ∈ test? r,
       (r.judgment = .unacceptable ↔ Excludes k t) := by
   decide
 
 theorem exists_rows_of_class :
     ∀ k : ProjectiveClass,
-      (∃ r ∈ Examples.all, class? r = some k ∧ ∃ e, test? r = some (.matrix e .neutral)) ∧
-        ∃ r ∈ Examples.all, class? r = some k ∧ ∃ s ≠ Stance.positive,
+      (∃ r ∈ Examples.all, Examples.projectiveClass r = some k ∧
+          ∃ e, test? r = some (.matrix e .neutral)) ∧
+        ∃ r ∈ Examples.all, Examples.projectiveClass r = some k ∧ ∃ s ≠ Stance.positive,
           test? r = some (.belief s) := by
   decide
 
@@ -255,8 +269,8 @@ theorem exists_rows_of_class :
 so a theory of projection on which every projective content must be satisfied in its local
 context does not extend to it (section 8). -/
 theorem acceptable_rows_of_ne_A :
-    ∀ k ≠ ProjectiveClass.A, ∃ r ∈ Examples.all, class? r = some k ∧ r.judgment = .acceptable ∧
-      ∃ t ∈ test? r, Excludes .A t := by
+    ∀ k ≠ ProjectiveClass.a, ∃ r ∈ Examples.all, Examples.projectiveClass r = some k ∧
+      r.judgment = .acceptable ∧ ∃ t ∈ test? r, Excludes .a t := by
   decide
 
 end TonhauserEtAl2013
