@@ -205,6 +205,28 @@ theorem exists_eval_strongKleene_eq_joinWeak (a b : Atom) :
       simp only [eval_disj, eval_conj, eval_compl, eval_atom, Connectives.strongKleene_conj,
         Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
 
+/-! ### The filtering connectives as Strong Kleene terms -/
+
+/-- The Middle Kleene connectives as terms in the Strong Kleene ones: `a` and then `b` is
+`(a ∧ b) ∨ (a ∧ ¬a)`, and dually. -/
+def _root_.Propositional.Connective.middleTerm : Connective → Formula Connective Bool :=
+  let a : Formula Connective Bool := atom Bool.false
+  let b : Formula Connective Bool := atom Bool.true
+  fun
+    | .conj => (a.conj b).disj (a.conj a.neg)
+    | .disj => (a.disj b).conj (a.disj a.neg)
+    | .cond => (a.neg.disj b).conj (a.neg.disj a.neg.neg)
+
+/-- The Middle Kleene interpretation is derived from the Strong Kleene one. -/
+theorem _root_.Propositional.Interpretation.middleKleene_eq_derive :
+    Interpretation.middleKleene = Interpretation.strongKleene.derive Connective.middleTerm :=
+  Interpretation.ext rfl (by funext b x y; cases b <;> cases x <;> cases y <;> decide)
+
+/-- The Middle Kleene value of a formula is the Strong Kleene value of its translation. -/
+theorem eval_middleKleene (M : Model Atom) (φ : Formula Connective Atom) :
+    eval .middleKleene M φ = eval .strongKleene M (φ.translate Connective.middleTerm) := by
+  rw [eval_translate, ← Interpretation.middleKleene_eq_derive]
+
 /-- A formula is realized at a designation standard when its value under the connectives clears
 the threshold, so with the strong Kleene connectives `Realize .strongKleene M .k3` is strong Kleene
 satisfaction and `Realize .strongKleene M .lp` is Priest's LP. -/

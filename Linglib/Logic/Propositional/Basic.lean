@@ -31,6 +31,8 @@ interpretations in `Prop` and in `Bool`.
 * `Propositional.Interpretation.IsHom`: a map that commutes with the operations of two
   interpretations.
 * `Propositional.Interpretation.pi`: the pointwise interpretation in functions to the carrier.
+* `Propositional.Interpretation.derive`, `Propositional.Formula.translate`: the interpretation
+  whose connectives are terms of another, and the translation of formulas by those terms.
 * `Propositional.Interpretation.lattice`, `Propositional.Interpretation.classical`,
   `Propositional.Interpretation.bool`: the interpretations by `ᶜ`, `⊓` and `⊔`, and the classical
   ones.
@@ -39,6 +41,8 @@ interpretations in `Prop` and in `Bool`.
 
 * `Propositional.Interpretation.IsHom.map_eval`: a homomorphism of interpretations commutes with
   the value of a formula.
+* `Propositional.Formula.eval_translate`: the value of a translated formula is the value of the
+  formula under the derived interpretation.
 
 ## Implementation notes
 
@@ -64,13 +68,14 @@ inductive Formula (B A : Type*) where
 
 /-- An interpretation of the connectives `B` in `β` is a negation on `β` and a binary operation
 on `β` for each connective. -/
+@[ext]
 structure Interpretation (B β : Type*) where
   /-- The interpretation of negation. -/
   neg : β → β
   /-- The interpretation of a binary connective. -/
   bin : B → β → β → β
 
-variable {B A β γ : Type*}
+variable {B B' A β γ : Type*}
 
 namespace Formula
 
@@ -138,7 +143,45 @@ theorem eval_pi_apply (I : Interpretation B β) {ι : Type*} (v : A → ι → �
     (i : ι) : φ.eval (I.pi ι) v i = φ.eval I fun a ↦ v a i :=
   (I.isHom_apply i).map_eval v φ
 
+/-! ### Derived connectives -/
+
+/-- The interpretation of the connectives in formulas by the connectives themselves. -/
+def free (B A : Type*) : Interpretation B (Formula B A) :=
+  ⟨.neg, .bin⟩
+
+/-- The value of a formula is a homomorphism from the formulas. -/
+theorem isHom_eval (I : Interpretation B β) (v : A → β) : IsHom (free B A) I (Formula.eval I v) :=
+  ⟨fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
+/-- The interpretation of the connectives `B` derived from an interpretation of `B'` by a term
+`t b` in two letters for each connective `b`, the letter `false` standing for the first argument
+and `true` for the second. -/
+def derive (I : Interpretation B' β) (t : B → Formula B' Bool) : Interpretation B β where
+  neg := I.neg
+  bin b x y := (t b).eval I fun i ↦ bif i then y else x
+
+/-- A homomorphism is a homomorphism of the derived interpretations. -/
+theorem IsHom.derive {I : Interpretation B' β} {J : Interpretation B' γ} {h : β → γ}
+    (hh : IsHom I J h) (t : B → Formula B' Bool) : IsHom (I.derive t) (J.derive t) h :=
+  ⟨hh.map_neg, fun b x y ↦ (hh.map_eval _ (t b)).trans
+    (congrArg (fun v ↦ (t b).eval J v) (funext fun i ↦ by cases i <;> rfl))⟩
+
 end Interpretation
+
+namespace Formula
+
+/-- The translation of a formula over `B` into one over `B'` that replaces each connective by its
+term. -/
+def translate (t : B → Formula B' Bool) : Formula B A → Formula B' A :=
+  eval ((Interpretation.free B' A).derive t) atom
+
+/-- The value of a translated formula is the value of the formula under the derived
+interpretation. -/
+theorem eval_translate (I : Interpretation B' β) (t : B → Formula B' Bool) (v : A → β)
+    (φ : Formula B A) : (φ.translate t).eval I v = φ.eval (I.derive t) v :=
+  ((I.isHom_eval v).derive t).map_eval atom φ
+
+end Formula
 
 /-! ### Conjunction and disjunction -/
 
