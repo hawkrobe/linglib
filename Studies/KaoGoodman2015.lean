@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Pragmatics.Probabilistic.QUD
+public import Linglib.Pragmatics.RSA.QUD
 
 /-!
 # Kao and Goodman (2015): Let's Talk (Ironically) About the Weather

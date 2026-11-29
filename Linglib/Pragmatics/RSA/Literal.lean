@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Listener
-public import Linglib.Pragmatics.Probabilistic.Speaker
+public import Linglib.Pragmatics.RSA.Listener
+public import Linglib.Pragmatics.RSA.Speaker
 
 /-!
 # The speaker against the literal listener

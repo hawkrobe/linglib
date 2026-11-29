@@ -1,8 +1,8 @@
 module
 
 public import Linglib.Processing.LanguageModel.Tight
-public import Linglib.Pragmatics.Probabilistic.Incremental
-public import Linglib.Pragmatics.Probabilistic.Uniform
+public import Linglib.Pragmatics.RSA.Incremental
+public import Linglib.Pragmatics.RSA.Uniform
 
 /-!
 # Cohn-Gordon, Goodman and Potts (2019): An Incremental Iterated Response Model of Pragmatics

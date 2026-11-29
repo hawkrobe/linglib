@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Preferences
-public import Linglib.Pragmatics.Probabilistic.Recursion
+public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Semantics.Composition.Basic
 
 /-!

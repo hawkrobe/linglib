@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Pragmatics.Implicature.OptimalAssertion.Prior
-public import Linglib.Pragmatics.Probabilistic.Literal
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Optimal assertions and the rational speaker

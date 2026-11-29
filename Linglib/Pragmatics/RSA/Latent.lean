@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Linglib.Core.Probability.Kernel.Composition.Lemmas
-public import Linglib.Pragmatics.Probabilistic.Listener
+public import Linglib.Pragmatics.RSA.Listener
 
 /-!
 # Latent variables
@@ -51,7 +51,7 @@ A latent the speaker also knows, a lexicon or a threshold or a question, is a co
 state: the speaker at a pair is `fun p ↦ speaker α C (L p.2) Measure.dirac p.1`, addressing that
 latent's listener, and her listener holds a prior over pairs. Its marginals pool the
 prior-weighted production probabilities over the other coordinate. When the prior over pairs is a
-product, this is lexical uncertainty (`Linglib.Pragmatics.Probabilistic.Latent`). -/
+product, this is lexical uncertainty (`Linglib.Pragmatics.RSA.Latent`). -/
 
 section Prod
 

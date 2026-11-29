@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Pragmatics.BidirectionalOT.Basic
-public import Linglib.Pragmatics.Probabilistic.Literal
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # The preferences of the rational speaker and her listener
@@ -17,7 +17,6 @@ most probable one for the listener.
 
 ## Main definitions
 
-* `RSA.generator`: the pairs of an utterance and a state where it is true.
 * `RSA.harmony`: the speaker's weight for an utterance at a state.
 * `RSA.formCost`, `RSA.stateCost`: the cost of an utterance and of a state against the literal
   listener.
@@ -48,11 +47,6 @@ open scoped ENNReal
 namespace RSA
 
 variable {W U : Type*} {sem : U → Set W} {α : ℝ} {C : U → ℝ} {u u' : U} {w w' : W}
-
-/-- The generator of a denotation: the pairs of an utterance and a state where it is true. -/
-def generator (sem : U → Set W) : Set (U × W) := {p | p.2 ∈ sem p.1}
-
-@[simp] theorem mem_generator : (u, w) ∈ generator sem ↔ w ∈ sem u := .rfl
 
 variable [MeasurableSpace W] [MeasurableSpace U] {L : Kernel U W}
 

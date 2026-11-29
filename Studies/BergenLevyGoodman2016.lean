@@ -1,10 +1,12 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Recursion
+public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Linglib.Pragmatics.RSA.Latent
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Bergen, Levy and Goodman (2016): Pragmatic reasoning through semantic inference

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Latent
+public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.SignalingGame.Dynamics.Replicator
 
 /-!
