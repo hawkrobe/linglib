@@ -68,9 +68,11 @@ def toFinset : Trivalent → Finset Bool
 
 @[simp] theorem toFinset_undefined : toFinset .undefined = {Bool.true, Bool.false} := rfl
 
+/-- Every value leaves some classical value open. -/
 theorem toFinset_nonempty (a : Trivalent) : (toFinset a).Nonempty := by
   cases a <;> decide
 
+/-- A value is determined by the classical values it leaves open. -/
 theorem toFinset_injective : Function.Injective toFinset := by
   intro a b; cases a <;> cases b <;> decide
 
@@ -82,9 +84,11 @@ leaves open, to `undefined`. -/
 def ofFinset (s : Finset Bool) : Trivalent :=
   if s = {Bool.true} then .true else if s = {Bool.false} then .false else .undefined
 
+/-- A value is the value leaving open the classical values it leaves open. -/
 theorem ofFinset_toFinset (a : Trivalent) : ofFinset (toFinset a) = a := by
   cases a <;> decide
 
+/-- The classical values left open by the value of a nonempty set are the members of the set. -/
 theorem toFinset_ofFinset {s : Finset Bool} (hs : s.Nonempty) : toFinset (ofFinset s) = s := by
   revert s; decide
 

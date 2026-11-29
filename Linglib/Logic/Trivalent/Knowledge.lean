@@ -74,29 +74,39 @@ instance : DecidableRel Trivalent.KLE := fun a b => by
 
 instance : Fintype (Know Trivalent) := inferInstanceAs (Fintype Trivalent)
 
+/-- The truth values carry the knowledge order, written `≤ₖ`: undefined is below true and below
+false, which are not comparable. -/
 instance : LE (Know Trivalent) := ⟨fun a b ↦ Trivalent.KLE (ofKnow a) (ofKnow b)⟩
 
+/-- The knowledge order is decidable. -/
 instance : DecidableLE (Know Trivalent) := fun a b ↦
   inferInstanceAs (Decidable (Trivalent.KLE (ofKnow a) (ofKnow b)))
 
+/-- The knowledge order is a partial order. -/
 instance : PartialOrder (Know Trivalent) where
   le_refl _ := KLE.refl _
   le_trans := by decide
   le_antisymm := by decide
 
+/-- Undefined is the least value in the knowledge order. -/
 instance : OrderBot (Know Trivalent) where
   bot := toKnow .undefined
   bot_le _ := KLE.undefined _
 
+/-- Two values have a meet in the knowledge order: the value itself if they agree, and undefined if
+they differ. -/
 instance : SemilatticeInf (Know Trivalent) where
   inf a b := if a = b then a else ⊥
   inf_le_left := by decide
   inf_le_right := by decide
   le_inf := by decide
 
+/-- One value carries at most the information of another exactly when it is undefined or the two are
+the same. -/
 theorem kLE_iff {a b : Trivalent} : a ≤ₖ b ↔ a = .undefined ∨ a = b := by
   cases a <;> cases b <;> decide
 
+/-- Undefined carries at most the information of any value. -/
 @[simp] theorem undefined_kLE (a : Trivalent) : .undefined ≤ₖ a := KLE.undefined a
 
 /-- One value carries at most the information of another exactly when the second is true if the

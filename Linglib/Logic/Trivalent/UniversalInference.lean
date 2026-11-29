@@ -133,37 +133,50 @@ the scope must be defined throughout it. -/
 noncomputable def Det.universalProjection (D : Det α) (B A : α → Trivalent) : Trivalent :=
   (D (posExt B)).universalProjection (posExt B) A
 
+/-- The universal projection of a quantifier is undefined exactly when the predicate is undefined at
+a member of the restrictor. -/
 @[simp]
 theorem universalProjection_eq_undefined_iff :
     Q.universalProjection R A = .undefined ↔ ¬ ∀ u ∈ R, A u ≠ .undefined := by
   simp [universalProjection]
 
+/-- The universal projection of a quantifier is true exactly when the predicate is defined
+throughout the restrictor and the quantifier holds of its positive extension. -/
 @[simp]
 theorem universalProjection_eq_true_iff :
     Q.universalProjection R A = .true ↔ (∀ u ∈ R, A u ≠ .undefined) ∧ Q (posExt A) := by
   simp [universalProjection]
 
+/-- The universal projection of a quantifier is false exactly when the predicate is defined
+throughout the restrictor and the quantifier fails of its positive extension. -/
 @[simp]
 theorem universalProjection_eq_false_iff :
     Q.universalProjection R A = .false ↔ (∀ u ∈ R, A u ≠ .undefined) ∧ ¬ Q (posExt A) := by
   simp [universalProjection]
 
+/-- The universal projection of a determiner is undefined exactly when the scope is undefined at an
+individual of which the restrictor is true. -/
 @[simp]
 theorem Det.universalProjection_eq_undefined_iff {D : Det α} {B : α → Trivalent} :
     D.universalProjection B A = .undefined ↔ ¬ ∀ u, B u = .true → A u ≠ .undefined :=
   Quantifier.universalProjection_eq_undefined_iff
 
+/-- The universal projection of a determiner is true exactly when the scope is defined wherever the
+restrictor is true and the determiner holds of the two positive extensions. -/
 @[simp]
 theorem Det.universalProjection_eq_true_iff {D : Det α} {B : α → Trivalent} :
     D.universalProjection B A = .true ↔
       (∀ u, B u = .true → A u ≠ .undefined) ∧ D (posExt B) (posExt A) :=
   Quantifier.universalProjection_eq_true_iff
 
+/-- The universal projection of a quantifier presupposes that the predicate is defined throughout
+the restrictor. -/
 theorem universalPresupposition_universalProjection (Q : Quantifier α) (R : Set α) :
     UniversalPresupposition R (Q.universalProjection R) :=
   ⟨fun _ h ↦ (universalProjection_eq_true_iff.1 h).1,
     fun _ h ↦ (universalProjection_eq_false_iff.1 h).1⟩
 
+/-- The universal projection of a quantifier agrees with the quantifier on two-valued predicates. -/
 theorem isExtensionOf_universalProjection (Q : Quantifier α) (R : Set α) :
     IsExtensionOf Q (Q.universalProjection R) := fun S ↦ by
   classical
