@@ -2,25 +2,19 @@ module
 
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Order.Hom.Basic
-public import Mathlib.Order.RelIso.Basic
 
 /-!
 # The blocking step
 
 For a relation `r` of preference on a type, a set `S` blocks an element `p` when some member of
 `S` is preferred to `p`. The blocking step sends `S` to the members of a given set `G` that `S`
-does not block. It is antitone in `S`, and it commutes with the image under any map, for the
-relation pulled back along the map.
+does not block. It is antitone in `S`.
 
 ## Main definitions
 
 * `BidirectionalOT.Blocks`: a member of a set is preferred to the given element.
 * `BidirectionalOT.unblockedSet`: the members of `G` that a set does not block.
 * `BidirectionalOT.unblockedHom`: the step as a monotone map into the dual order.
-
-## Main results
-
-* `BidirectionalOT.image_unblockedSet`: the step commutes with images.
 
 ## References
 
@@ -80,24 +74,6 @@ def unblockedHom : Set X →o (Set X)ᵒᵈ :=
 
 @[simp] theorem unblockedHom_apply (S : Set X) :
     unblockedHom r G S = toDual (unblockedSet r G S) := rfl
-
-/-- The blocking step commutes with the image under a map, for the relation pulled back along
-it. -/
-theorem image_unblockedSet {Y : Type*} (g : X → Y) (r : Y → Y → Prop) (G S : Set X) :
-    g '' unblockedSet (g ⁻¹'o r) G S = unblockedSet r (g '' G) (g '' S) := by
-  ext p'
-  constructor
-  · rintro ⟨p, ⟨hp, hb⟩, rfl⟩
-    exact ⟨⟨p, hp, rfl⟩, fun ⟨_, ⟨q, hq, rfl⟩, hr⟩ ↦ hb ⟨q, hq, hr⟩⟩
-  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
-    exact ⟨p, ⟨hp, fun ⟨q, hq, hr⟩ ↦ hb ⟨g q, ⟨q, hq, rfl⟩, hr⟩⟩, rfl⟩
-
-/-- The blocking step depends on the relation only between the members of the set that blocks
-and the members of `G`. -/
-theorem unblockedSet_congr {r₁ r₂ : X → X → Prop} (h : ∀ q ∈ S, ∀ p ∈ G, r₁ q p ↔ r₂ q p) :
-    unblockedSet r₁ G S = unblockedSet r₂ G S :=
-  Set.ext fun p ↦ and_congr_right fun hp ↦ not_congr <| exists_congr fun q ↦
-    and_congr_right fun hq ↦ h q hq p hp
 
 end Blocks
 

@@ -21,13 +21,9 @@ preferences among those states without making any of them impossible.
 
 The directory follows the model from its objects to its arrows. `Listener` and `Speaker` have the
 two maps, Bayes' rule from a prior and a speaker to a listener, and the softmax from a listener and
-a cost to a speaker;
-`Literal` has the speaker against the literal listener, and this file their alternation. Three
-files say what the recursion is: `Scaling`, that every level rescales the truth table;
-`Selection`, that the listener's update is a replicator step on her prior; and `Preferences`, that
-the speaker's weight is a harmony. `Latent`, `QUD`, `Parse`, `Maximin`, `Decision` and
-`Incremental` each change one ingredient, and `Derivation` takes the utterances to be derivations
-of a grammar.
+a cost to a speaker; `Literal` has the speaker against the literal listener, and this file their
+alternation. `Latent`, `QUD`, `Parse`, `Maximin`, `Decision` and `Incremental` each change one
+ingredient.
 
 ## References
 

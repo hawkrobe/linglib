@@ -22,16 +22,11 @@ two orders gives the speaker the order on the forms and the hearer the order on 
 * `BidirectionalOT.Preferences.ofHarmony`: the preferences a harmony gives.
 * `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on
   the meanings give.
-* `BidirectionalOT.Preferences.ofCosts`: the preferences a cost of the forms and a cost of the
-  meanings give.
-* `BidirectionalOT.Preferences.comap`: the preferences pulled back along a map of pairs.
 
 ## Main results
 
 * `BidirectionalOT.Preferences.ofHarmony_eq_ofOrders`: a harmony strictly monotone in the two
   orders gives the preferences of the orders.
-* `BidirectionalOT.Preferences.comap_ofHarmony`: an injective relabelling of forms and meanings
-  pulls the preferences of a harmony back to those of the relabelled harmony.
 
 ## Implementation notes
 
@@ -100,14 +95,6 @@ def ofOrders [LT F] [LT M] : Preferences F M where
   speaker q p := SameMeaning q p ∧ q.1 < p.1
   hearer q p := SameForm q p ∧ q.2 < p.2
 
-/-- The preferences a cost of the forms and a cost of the meanings give: the speaker prefers the
-form of lesser cost for a meaning and the hearer the meaning of lesser cost for a form. -/
-def ofCosts {β : Type*} [LT α] [LT β] (c : F → α) (d : M → β) : Preferences F M where
-  speaker q p := SameMeaning q p ∧ c q.1 < c p.1
-  hearer q p := SameForm q p ∧ d q.2 < d p.2
-
-theorem ofCosts_id [LT F] [LT M] : ofCosts (id : F → F) (id : M → M) = ofOrders := rfl
-
 section Harmony
 
 variable [LT α] {f : F × M → α} {p q : F × M}
@@ -136,14 +123,6 @@ theorem wellFoundedOn_ofHarmony {pairs : Set (F × M)} (h : (f '' pairs).IsWF) :
 
 end Harmony
 
-instance [DecidableEq F] [DecidableEq M] [LT F] [LT M] [DecidableLT F] [DecidableLT M] :
-    DecidableRel (ofOrders : Preferences F M).speaker :=
-  fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
-
-instance [DecidableEq F] [DecidableEq M] [LT F] [LT M] [DecidableLT F] [DecidableLT M] :
-    DecidableRel (ofOrders : Preferences F M).hearer :=
-  fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
-
 /-- A harmony strictly monotone in an order on the forms and an order on the meanings gives the
 speaker the order on the forms and the hearer the order on the meanings. -/
 theorem ofHarmony_eq_ofOrders [Preorder α] [LinearOrder F] [LinearOrder M] {f : F × M → α}
@@ -166,36 +145,6 @@ theorem wellFoundedOn_ofOrders [Preorder F] [Preorder M] {pairs : Set (F × M)} 
   Set.WellFoundedOn.mono h (fun _ _ h ↦ h.elim
     (fun h ↦ Prod.lt_iff.2 (.inl ⟨h.2, h.1.le⟩)) fun h ↦ Prod.lt_iff.2 (.inr ⟨h.1.le, h.2⟩))
     subset_rfl
-
-/-! #### Pulling preferences back along a map of pairs -/
-
-section Comap
-
-variable {F' : Type*} {M' : Type*} {F'' : Type*} {M'' : Type*}
-
-/-- The preferences among pairs that a map `g` of pairs induces from preferences among their
-images: `q` is preferred to `p` when `g q` is preferred to `g p`. -/
-def comap (g : F × M → F' × M') (P : Preferences F' M') : Preferences F M where
-  speaker := g ⁻¹'o P.speaker
-  hearer := g ⁻¹'o P.hearer
-
-@[simp] theorem comap_id (P : Preferences F M) : P.comap id = P := rfl
-
-theorem comap_comap (g : F × M → F' × M') (g' : F' × M' → F'' × M'') (P : Preferences F'' M'') :
-    (P.comap g').comap g = P.comap (g' ∘ g) := rfl
-
-@[simp] theorem any_comap (g : F × M → F' × M') (P : Preferences F' M') :
-    (P.comap g).any = g ⁻¹'o P.any := rfl
-
-/-- Relabelling forms and meanings injectively pulls the preferences of a harmony back to those
-of the relabelled harmony. -/
-theorem comap_ofHarmony [LT α] (f : F' × M' → α) {φ : F → F'} {ψ : M → M'} (hφ : Injective φ)
-    (hψ : Injective ψ) : (ofHarmony f).comap (Prod.map φ ψ) = ofHarmony (f ∘ Prod.map φ ψ) := by
-  ext q p
-  · exact and_congr_left fun _ ↦ hψ.eq_iff
-  · exact and_congr_left fun _ ↦ hφ.eq_iff
-
-end Comap
 
 end Preferences
 
