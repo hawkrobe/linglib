@@ -53,6 +53,15 @@ theorem IsStarFree.isRegular (h : L.IsStarFree) : L.IsRegular := .of_finite_synt
 theorem IsStarFree.isAperiodic (h : L.IsStarFree) :
     Monoid.IsAperiodic L.SyntacticMonoid := h.2
 
+/-- A word is neutral for a star-free language exactly when each of its symbols is. -/
+theorem IsStarFree.syntacticClass_eq_one_iff (h : L.IsStarFree) {w : List α} :
+    L.syntacticClass w = 1 ↔ ∀ a ∈ w, L.syntacticClass [a] = 1 := by
+  induction w with
+  | nil => simp
+  | cons a w ih =>
+    rw [← List.singleton_append, syntacticClass_append, h.isAperiodic.mul_eq_one_iff, ih]
+    simp
+
 /-- Star-free languages are closed under complement. -/
 theorem IsStarFree.compl (h : L.IsStarFree) : Lᶜ.IsStarFree :=
   (Monoid.aperiodicVariety.languages α).compl_mem h

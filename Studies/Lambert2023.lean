@@ -25,6 +25,10 @@ $∁T = ⋂_q \{σ : δ_σ(q) = q\}$. We check that the automaton of Figure 3 is
 that `d` is its one freely insertable symbol. Its stringset is tier-based strictly 2-local on the
 tier `{a, b, c}`, which is the least tier of any grammar for it, and it is not strictly local.
 
+In the syntactic monoid of a star-free stringset a product is the identity only when both
+factors are, so the classes of the nonempty words over the salient symbols are exactly the
+elements other than the identity.
+
 ## Implementation notes
 
 A canonical automaton is minimal with its nonaccepting sink removed. `fig3DFA` restores the sink
@@ -177,9 +181,8 @@ theorem fig3_preprojectiveSuffixSubstitutionClosed :
   rw [hmem, hstate u₁ x₁ v₁ ht h₁, ← hstate u₂ x₂ v₂ (hx ▸ ht) h₂]
   exact (hmem u₂ x₂ v₂).1 h₂
 
-/-- The stringset of Figure 3 is tier-based strictly 2-local: off the tier `{a, b, c}` only `d`
-remains, which is freely insertable, and the state after a middle with a tier symbol depends
-only on its last one, so suffixes cross over such middles. -/
+-- Off the tier `{a, b, c}` only `d` remains, and the state after a middle with a tier symbol
+-- depends only on its last one, so suffixes cross over such middles.
 theorem fig3_isTierStrictlyLocal : fig3.IsTierStrictlyLocal 2 :=
   (isTierStrictlyLocal_iff_exists_tier le_rfl).2
     ⟨(· ≠ .d), inferInstance, fun x hx ↦ fig3_syntacticClass_eq_one_iff.2 (by simpa using hx),
@@ -210,5 +213,31 @@ theorem fig3_not_isStrictlyLocal (k : ℕ) : ¬ fig3.IsStrictlyLocal k := fun h 
     rfl
   exact (hmem .a .b).1 (h.suffixSubstitutionClosed [.a] [.a] [.b] [.b] _ (by simp)
     ((hmem _ _).2 (by decide)) ((hmem _ _).2 (by decide))) rfl
+
+/-! ## The projected subsemigroup -/
+
+/-- Theorem 4: the projected subsemigroup of a star-free stringset, the classes of the nonempty
+words over its salient symbols, is its syntactic monoid without the identity. -/
+theorem setOf_syntacticClass_salient {α : Type*} {L : Language α} (h : L.IsStarFree) :
+    {s | ∃ w ≠ [], (∀ a ∈ w, L.syntacticClass [a] ≠ 1) ∧ L.syntacticClass w = s} =
+      {s | s ≠ 1} := by
+  classical
+  refine Set.ext fun s ↦ ⟨?_, fun hs ↦ ?_⟩
+  · rintro ⟨_ | ⟨a, w⟩, hw, hT, rfl⟩ h1
+    exacts [hw rfl, hT a (by simp) (h.syntacticClass_eq_one_iff.1 h1 a (by simp))]
+  · obtain ⟨w, rfl⟩ := L.syntacticClass_surjective s
+    have hw := syntacticClass_filter (p := fun a ↦ L.syntacticClass [a] ≠ 1)
+      (fun _ ↦ not_not.1) w
+    refine ⟨_, ?_, fun a ha ↦ of_decide_eq_true (List.mem_filter.1 ha).2, hw⟩
+    rintro he
+    exact hs (by rw [← hw, he, syntacticClass_nil])
+
+-- Figure 9: the projected subsemigroup of Figure 3, the classes of the nonempty words without `d`.
+theorem fig3_setOf_syntacticClass :
+    {s | ∃ w ≠ [], .d ∉ w ∧ fig3.syntacticClass w = s} = {s | s ≠ 1} := by
+  rw [← setOf_syntacticClass_salient fig3_isTierStrictlyLocal.isStarFree]
+  simp only [ne_eq, fig3_syntacticClass_eq_one_iff]
+  exact Set.ext fun s ↦ exists_congr fun w ↦ and_congr_right fun _ ↦
+    and_congr_left fun _ ↦ ⟨fun h x hx e ↦ h (e ▸ hx), fun h hd ↦ h _ hd rfl⟩
 
 end Lambert2023
