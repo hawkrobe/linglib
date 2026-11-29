@@ -141,6 +141,30 @@ inductive Cell where
   | ins_pl_m
   /-- The instrumental plural neut cell, `Case=Ins|Number=Plur|Gender=Neut`. -/
   | ins_pl_n
+  /-- The nominative cell, `Case=Nom`. -/
+  | nom
+  /-- The accusative cell, `Case=Acc`. -/
+  | acc
+  /-- The genitive cell, `Case=Gen`. -/
+  | gen
+  /-- The prepositional cell, `Case=Loc`. -/
+  | prep
+  /-- The dative cell, `Case=Dat`. -/
+  | dat
+  /-- The instrumental cell, `Case=Ins`. -/
+  | ins
+  /-- The nominative masc cell, `Case=Nom|Gender=Masc`. -/
+  | nom_m
+  /-- The accusative masc cell, `Case=Acc|Gender=Masc`. -/
+  | acc_m
+  /-- The genitive masc cell, `Case=Gen|Gender=Masc`. -/
+  | gen_m
+  /-- The prepositional masc cell, `Case=Loc|Gender=Masc`. -/
+  | prep_m
+  /-- The dative masc cell, `Case=Dat|Gender=Masc`. -/
+  | dat_m
+  /-- The instrumental masc cell, `Case=Ins|Gender=Masc`. -/
+  | ins_m
   deriving DecidableEq, Repr, Fintype
 
 /-- The features of each cell. -/
@@ -205,6 +229,18 @@ def Cell.features : Cell → Features
   | .ins_pl_f => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
   | .ins_pl_m => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
   | .ins_pl_n => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .nom => { case := ↑UD.Case.Nom }
+  | .acc => { case := ↑UD.Case.Acc }
+  | .gen => { case := ↑UD.Case.Gen }
+  | .prep => { case := ↑UD.Case.Loc }
+  | .dat => { case := ↑UD.Case.Dat }
+  | .ins => { case := ↑UD.Case.Ins }
+  | .nom_m => { case := ↑UD.Case.Nom, gender := ↑UD.Gender.Masc }
+  | .acc_m => { case := ↑UD.Case.Acc, gender := ↑UD.Gender.Masc }
+  | .gen_m => { case := ↑UD.Case.Gen, gender := ↑UD.Gender.Masc }
+  | .prep_m => { case := ↑UD.Case.Loc, gender := ↑UD.Gender.Masc }
+  | .dat_m => { case := ↑UD.Case.Dat, gender := ↑UD.Gender.Masc }
+  | .ins_m => { case := ↑UD.Case.Ins, gender := ↑UD.Gender.Masc }
 
 /-- The cells, in the order of the data. -/
 def Cell.all : List Cell := [.nom_sg, .nom_sg_f, .nom_sg_m, .nom_sg_n, .acc_sg, .acc_sg_f,
@@ -213,7 +249,8 @@ def Cell.all : List Cell := [.nom_sg, .nom_sg_f, .nom_sg_m, .nom_sg_n, .acc_sg, 
   .nom_du, .nom_du_m, .acc_du, .acc_du_m, .gen_du, .gen_du_m, .prep_du, .prep_du_m, .dat_du,
   .dat_du_m, .ins_du, .ins_du_m, .nom_pl, .nom_pl_f, .nom_pl_m, .nom_pl_n, .acc_pl, .acc_pl_f,
   .acc_pl_m, .acc_pl_n, .gen_pl, .gen_pl_f, .gen_pl_m, .gen_pl_n, .prep_pl, .prep_pl_f, .prep_pl_m,
-  .prep_pl_n, .dat_pl, .dat_pl_f, .dat_pl_m, .dat_pl_n, .ins_pl, .ins_pl_f, .ins_pl_m, .ins_pl_n]
+  .prep_pl_n, .dat_pl, .dat_pl_f, .dat_pl_m, .dat_pl_n, .ins_pl, .ins_pl_f, .ins_pl_m, .ins_pl_n,
+  .nom, .acc, .gen, .prep, .dat, .ins, .nom_m, .acc_m, .gen_m, .prep_m, .dat_m, .ins_m]
 
 def Lexemes.srp_sin : CLDF.Wordlist.Lexeme :=
   { id := "srp_sin", languageId := "sout1528", parameterId := "son", label := "sîn" }
@@ -3478,7 +3515,7 @@ def ces_vetsi_msg_ins : Form Cell :=
 def ces_oba_nom : Form Cell :=
   { id := "ces_oba_nom"
     lexeme := Lexemes.ces_oba
-    cell := .nom_du
+    cell := .nom
     form := "oba"
     morphs := ["ob", "a"]
     source := [
@@ -3488,7 +3525,7 @@ def ces_oba_nom : Form Cell :=
 def ces_oba_acc : Form Cell :=
   { id := "ces_oba_acc"
     lexeme := Lexemes.ces_oba
-    cell := .acc_du
+    cell := .acc
     form := "oba"
     morphs := ["ob", "a"]
     source := [
@@ -3498,7 +3535,7 @@ def ces_oba_acc : Form Cell :=
 def ces_oba_gen : Form Cell :=
   { id := "ces_oba_gen"
     lexeme := Lexemes.ces_oba
-    cell := .gen_du
+    cell := .gen
     form := "obou"
     morphs := ["ob", "ou"]
     source := [
@@ -3508,7 +3545,7 @@ def ces_oba_gen : Form Cell :=
 def ces_oba_prep : Form Cell :=
   { id := "ces_oba_prep"
     lexeme := Lexemes.ces_oba
-    cell := .prep_du
+    cell := .prep
     form := "obou"
     morphs := ["ob", "ou"]
     source := [
@@ -3518,7 +3555,7 @@ def ces_oba_prep : Form Cell :=
 def ces_oba_dat : Form Cell :=
   { id := "ces_oba_dat"
     lexeme := Lexemes.ces_oba
-    cell := .dat_du
+    cell := .dat
     form := "oběma"
     morphs := ["ob", "ěma"]
     source := [
@@ -3528,7 +3565,7 @@ def ces_oba_dat : Form Cell :=
 def ces_oba_ins : Form Cell :=
   { id := "ces_oba_ins"
     lexeme := Lexemes.ces_oba
-    cell := .ins_du
+    cell := .ins
     form := "oběma"
     morphs := ["ob", "ěma"]
     source := [
@@ -5458,7 +5495,7 @@ def ces_ta_ins : Form Cell :=
 def ces_dva_nom : Form Cell :=
   { id := "ces_dva_nom"
     lexeme := Lexemes.ces_dva
-    cell := .nom_du_m
+    cell := .nom_m
     form := "dva"
     morphs := ["dv", "a"]
     source := [
@@ -5468,7 +5505,7 @@ def ces_dva_nom : Form Cell :=
 def ces_dva_acc : Form Cell :=
   { id := "ces_dva_acc"
     lexeme := Lexemes.ces_dva
-    cell := .acc_du_m
+    cell := .acc_m
     form := "dva"
     morphs := ["dv", "a"]
     source := [
@@ -5478,7 +5515,7 @@ def ces_dva_acc : Form Cell :=
 def ces_dva_gen : Form Cell :=
   { id := "ces_dva_gen"
     lexeme := Lexemes.ces_dva
-    cell := .gen_du_m
+    cell := .gen_m
     form := "dvou"
     morphs := ["dv", "ou"]
     source := [
@@ -5488,7 +5525,7 @@ def ces_dva_gen : Form Cell :=
 def ces_dva_prep : Form Cell :=
   { id := "ces_dva_prep"
     lexeme := Lexemes.ces_dva
-    cell := .prep_du_m
+    cell := .prep_m
     form := "dvou"
     morphs := ["dv", "ou"]
     source := [
@@ -5498,7 +5535,7 @@ def ces_dva_prep : Form Cell :=
 def ces_dva_dat : Form Cell :=
   { id := "ces_dva_dat"
     lexeme := Lexemes.ces_dva
-    cell := .dat_du_m
+    cell := .dat_m
     form := "dvěma"
     morphs := ["dv", "ěma"]
     source := [
@@ -5508,7 +5545,7 @@ def ces_dva_dat : Form Cell :=
 def ces_dva_ins : Form Cell :=
   { id := "ces_dva_ins"
     lexeme := Lexemes.ces_dva
-    cell := .ins_du_m
+    cell := .ins_m
     form := "dvěma"
     morphs := ["dv", "ěma"]
     source := [
@@ -5518,7 +5555,7 @@ def ces_dva_ins : Form Cell :=
 def ces_pet_nom : Form Cell :=
   { id := "ces_pet_nom"
     lexeme := Lexemes.ces_pet
-    cell := .nom_pl
+    cell := .nom
     form := "pět"
     morphs := ["pět"]
     source := [
@@ -5528,7 +5565,7 @@ def ces_pet_nom : Form Cell :=
 def ces_pet_acc : Form Cell :=
   { id := "ces_pet_acc"
     lexeme := Lexemes.ces_pet
-    cell := .acc_pl
+    cell := .acc
     form := "pět"
     morphs := ["pět"]
     source := [
@@ -5538,7 +5575,7 @@ def ces_pet_acc : Form Cell :=
 def ces_pet_gen : Form Cell :=
   { id := "ces_pet_gen"
     lexeme := Lexemes.ces_pet
-    cell := .gen_pl
+    cell := .gen
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5548,7 +5585,7 @@ def ces_pet_gen : Form Cell :=
 def ces_pet_prep : Form Cell :=
   { id := "ces_pet_prep"
     lexeme := Lexemes.ces_pet
-    cell := .prep_pl
+    cell := .prep
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5558,7 +5595,7 @@ def ces_pet_prep : Form Cell :=
 def ces_pet_dat : Form Cell :=
   { id := "ces_pet_dat"
     lexeme := Lexemes.ces_pet
-    cell := .dat_pl
+    cell := .dat
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5568,7 +5605,7 @@ def ces_pet_dat : Form Cell :=
 def ces_pet_ins : Form Cell :=
   { id := "ces_pet_ins"
     lexeme := Lexemes.ces_pet
-    cell := .ins_pl
+    cell := .ins
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -7096,12 +7133,12 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
     | .ins_pl_n => [Wordlist.ces_vetsi_npl_ins]
     | _ => []
   | .ces_oba => fun
-    | .nom_du => [Wordlist.ces_oba_nom]
-    | .acc_du => [Wordlist.ces_oba_acc]
-    | .gen_du => [Wordlist.ces_oba_gen]
-    | .prep_du => [Wordlist.ces_oba_prep]
-    | .dat_du => [Wordlist.ces_oba_dat]
-    | .ins_du => [Wordlist.ces_oba_ins]
+    | .nom => [Wordlist.ces_oba_nom]
+    | .acc => [Wordlist.ces_oba_acc]
+    | .gen => [Wordlist.ces_oba_gen]
+    | .prep => [Wordlist.ces_oba_prep]
+    | .dat => [Wordlist.ces_oba_dat]
+    | .ins => [Wordlist.ces_oba_ins]
     | _ => []
   | .ces_stroj => fun
     | .nom_sg => [Wordlist.ces_stroj_sg_nom]
@@ -7292,20 +7329,20 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
     | .ins_pl => [Wordlist.ces_ona_npl_ins]
     | _ => []
   | .ces_dva => fun
-    | .nom_du_m => [Wordlist.ces_dva_nom]
-    | .acc_du_m => [Wordlist.ces_dva_acc]
-    | .gen_du_m => [Wordlist.ces_dva_gen]
-    | .prep_du_m => [Wordlist.ces_dva_prep]
-    | .dat_du_m => [Wordlist.ces_dva_dat]
-    | .ins_du_m => [Wordlist.ces_dva_ins]
+    | .nom_m => [Wordlist.ces_dva_nom]
+    | .acc_m => [Wordlist.ces_dva_acc]
+    | .gen_m => [Wordlist.ces_dva_gen]
+    | .prep_m => [Wordlist.ces_dva_prep]
+    | .dat_m => [Wordlist.ces_dva_dat]
+    | .ins_m => [Wordlist.ces_dva_ins]
     | _ => []
   | .ces_pet => fun
-    | .nom_pl => [Wordlist.ces_pet_nom]
-    | .acc_pl => [Wordlist.ces_pet_acc]
-    | .gen_pl => [Wordlist.ces_pet_gen]
-    | .prep_pl => [Wordlist.ces_pet_prep]
-    | .dat_pl => [Wordlist.ces_pet_dat]
-    | .ins_pl => [Wordlist.ces_pet_ins]
+    | .nom => [Wordlist.ces_pet_nom]
+    | .acc => [Wordlist.ces_pet_acc]
+    | .gen => [Wordlist.ces_pet_gen]
+    | .prep => [Wordlist.ces_pet_prep]
+    | .dat => [Wordlist.ces_pet_dat]
+    | .ins => [Wordlist.ces_pet_ins]
     | _ => []
   | .slk_ona => fun
     | .nom_sg => [Wordlist.slk_ona_nom]
