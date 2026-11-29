@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Presupposition.Context
 public import Linglib.Core.Logic.Function.DependsOn
+public import Mathlib.Order.Hom.CompleteLattice
 
 /-!
 # Transparency and local contexts
@@ -27,6 +28,10 @@ operator's accessibility.
 * `Presupposition.IsLocalContext`: the least transparent restriction.
 * `Presupposition.Satisfied`: satisfaction of a presupposition in the local context.
 * `Presupposition.dependence`: the relation of a world to the indices its truth value depends on.
+* `Presupposition.dependenceHom`: the dependence relation as a map preserving unions of
+  environments.
+* `Presupposition.transparentFilter`: the filter of transparent restrictions of a gap that denotes
+  a set of indices.
 * `Presupposition.TransparentAt`: transparency for the resolutions of a trigger.
 * `Presupposition.StablyTransparent`: transparency for the truth values all continuations share.
 
@@ -48,7 +53,11 @@ operator's accessibility.
 * `Presupposition.isLocalContext_image`: the local context of a context is the image of the
   context under the relation of each world to its local context.
 * `Presupposition.satisfied_iff_subset_core`: a presupposition is satisfied in the contexts
-  included in its core along that relation.
+  included in its core along that relation, by the Galois connection `SetRel.image_core_gc`.
+* `Presupposition.isLocalContext_iff_transparentFilter_eq`: the local context exists iff the
+  filter of transparent restrictions is principal, and then generates it.
+* `Presupposition.transparentFilter_eq_iSup`: the filter in a context is the supremum of the
+  filters at its worlds.
 * `Presupposition.dependence_core`, `Presupposition.dependence_preimage`: the dependence relation
   of a necessity or a possibility operator is its accessibility relation.
 * `Presupposition.isLocalContext_core`, `Presupposition.isLocalContext_preimage`: the local
@@ -191,6 +200,25 @@ value at the world depends under some continuation. -/
 def dependence (env : Set (Set ι → Set W)) : SetRel W ι :=
   {(w, i) | ∃ f ∈ env, ¬ Set.DependsOn (fun d ↦ w ∈ f d) {i}ᶜ}
 
+@[gcongr]
+theorem dependence_mono {env' : Set (Set ι → Set W)} (h : env ⊆ env') :
+    dependence env ⊆ dependence env' :=
+  fun _ ⟨f, hf, hi⟩ ↦ ⟨f, h hf, hi⟩
+
+theorem dependence_sUnion (S : Set (Set (Set ι → Set W))) :
+    dependence (⋃₀ S) = ⋃ env ∈ S, dependence env := by
+  ext ⟨w, i⟩
+  simp only [dependence, Set.mem_sUnion, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
+  exact ⟨fun ⟨f, ⟨e, he, hf⟩, h⟩ ↦ ⟨e, he, f, hf, h⟩, fun ⟨e, he, f, hf, h⟩ ↦ ⟨f, ⟨e, he, hf⟩, h⟩⟩
+
+/-- The dependence relation as a map that preserves unions of environments. -/
+def dependenceHom : sSupHom (Set (Set ι → Set W)) (SetRel W ι) where
+  toFun := dependence
+  map_sSup' S := by rw [Set.sSup_eq_sUnion, dependence_sUnion, sSup_image]; rfl
+
+@[simp] theorem coe_dependenceHom :
+    ⇑(dependenceHom : sSupHom (Set (Set ι → Set W)) (SetRel W ι)) = dependence := rfl
+
 theorem mem_image_dependence {i : ι} : i ∈ (dependence env).image C ↔
     ∃ f ∈ env, ∃ w ∈ C, ¬ Set.DependsOn (fun d ↦ w ∈ f d) {i}ᶜ :=
   ⟨fun ⟨w, hw, f, hf, h⟩ ↦ ⟨f, hf, w, hw, h⟩, fun ⟨f, hf, w, hw, h⟩ ↦ ⟨w, hw, f, hf, h⟩⟩
@@ -207,6 +235,35 @@ theorem isLocalContext_of_dependsOn
       (Set.subset_compl_singleton_iff.2 hiy))
 
 end Dependence
+
+/-! ### The filter of transparent restrictions -/
+
+section Filter
+
+variable {ι : Type*} {C : Set W} {env : Set (Set ι → Set W)} {x : Set ι}
+
+/-- The transparent restrictions of a gap that denotes a set of indices form a filter, which is
+principal exactly when the local context exists. -/
+def transparentFilter (C : Set W) (env : Set (Set ι → Set W)) : Filter ι where
+  sets := {x | Transparent C env x}
+  univ_sets := by simp [Transparent]
+  sets_of_superset := fun hx hxy ↦ hx.mono hxy
+  inter_sets := fun hx hy ↦ hx.inf hy
+
+@[simp] theorem mem_transparentFilter : x ∈ transparentFilter C env ↔ Transparent C env x := .rfl
+
+theorem isLocalContext_iff_transparentFilter_eq :
+    IsLocalContext C env x ↔ transparentFilter C env = Filter.principal x :=
+  ⟨fun h ↦ Filter.ext fun _ ↦ ⟨fun hy ↦ h.2 hy, fun hy ↦ h.1.mono hy⟩,
+    fun h ↦ ⟨mem_transparentFilter.1 (h ▸ Filter.mem_principal_self x),
+      fun _ hy ↦ Filter.mem_principal.1 (h ▸ mem_transparentFilter.2 hy)⟩⟩
+
+/-- The transparent restrictions in a context are those transparent at each of its worlds. -/
+theorem transparentFilter_eq_iSup :
+    transparentFilter C env = ⨆ w ∈ C, transparentFilter {w} env :=
+  Filter.ext fun _ ↦ by simpa [Filter.mem_iSup] using transparent_iff_forall_singleton
+
+end Filter
 
 /-! ### Negating the gap -/
 
@@ -367,7 +424,7 @@ theorem isLocalContext_image (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {
 presupposition along the relation of each world to its local context. -/
 theorem satisfied_iff_subset_core (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {w}))
     (P : Set ι) : Satisfied C env P ↔ C ⊆ R.core P :=
-  (satisfied_iff (isLocalContext_image h) P).trans SetRel.image_subset_iff
+  (satisfied_iff (isLocalContext_image h) P).trans (SetRel.image_core_gc C P)
 
 end Image
 
