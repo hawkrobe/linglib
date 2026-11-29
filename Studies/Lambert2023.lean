@@ -131,8 +131,9 @@ theorem noFactor_sup_not_isTierStrictlyLocal (k : ℕ) :
   have hx : (List.replicate (k + 1) Sym.b).filter T = List.replicate (k + 1) .b := by simp [hb]
   have hmem {x y : Sym} (hxy : ¬ (Sym.b = x ∧ Sym.b = y)) (u v : List Sym) :=
     mem_noFactor_append_replicate (z := .b) (.inr rfl) hxy u v k
-  rcases (mem_add _ _ _).1 <| hL [.a, .b] (List.replicate (k + 1) .b) [] [] (List.replicate (k + 1) .b) [.b, .a] rfl
-    (by rw [hx, List.length_replicate]; omega) (.inr ((hmem (by decide) _ _).2 (by decide)))
+  rcases (mem_add _ _ _).1 <| hL [.a, .b] (List.replicate (k + 1) .b) [] []
+    (List.replicate (k + 1) .b) [.b, .a] rfl (by rw [hx, List.length_replicate]; omega)
+    (.inr ((hmem (by decide) _ _).2 (by decide)))
     (.inl ((hmem (by decide) _ _).2 (by decide)) : _ ∈ noFactor .a .b + noFactor .b .a) with h | h
   exacts [(hmem (by decide) _ _).not.2 (by decide) h, (hmem (by decide) _ _).not.2 (by decide) h]
 
