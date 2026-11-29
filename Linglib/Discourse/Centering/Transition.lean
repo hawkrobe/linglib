@@ -22,6 +22,8 @@ Rule 2 of centering theory prefers them in that order.
 
 ## Main results
 
+* `Centering.Transition.ofCenters_eq_retaining_iff`: a transition is a retaining exactly when the
+  backward-looking center is kept and is not the preferred center.
 * `Centering.Transition.ofCenters_self`: an utterance whose backward-looking center is its
   preferred center is never a retaining.
 
@@ -97,6 +99,22 @@ def ofCenters (prevCb : Option E) : Option E → Option E → Transition
 theorem ofCenters_some (prevCb cp : Option E) (c : E) : ofCenters prevCb (some c) cp =
     if ∀ p ∈ prevCb, p = c then if cp = some c then continuation else retaining
     else shifting := rfl
+
+theorem ofCenters_eq_continuation_iff {prevCb cb cp : Option E} :
+    ofCenters prevCb cb cp = continuation ↔
+      ∃ c, cb = some c ∧ (∀ p ∈ prevCb, p = c) ∧ cp = some c := by
+  cases cb
+  · simp
+  · rw [ofCenters_some]; split_ifs <;> simp_all
+
+/-- A transition is a retaining exactly when the backward-looking center is kept and is not the
+preferred center. -/
+theorem ofCenters_eq_retaining_iff {prevCb cb cp : Option E} :
+    ofCenters prevCb cb cp = retaining ↔
+      ∃ c, cb = some c ∧ (∀ p ∈ prevCb, p = c) ∧ cp ≠ some c := by
+  cases cb
+  · simp
+  · rw [ofCenters_some]; split_ifs <;> simp_all
 
 /-- An utterance whose backward-looking center is its preferred center continues or shifts. -/
 theorem ofCenters_self (prevCb c : Option E) : ofCenters prevCb c c ≠ retaining := by

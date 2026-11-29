@@ -23,6 +23,11 @@ realizes it, differs on one. That subject, where the previous utterance realized
 its subject, agrees on all twelve. The entities on which Experiments 4 and 5 differ have the same
 grammatical roles in both sentences.
 
+Where the earlier center is defined, the revised center is the same entity exactly when that
+entity is the preferred center of the current utterance, the second test of a transition. The two
+centers differ only in the critical sentences of Experiment 2, where the revised one is undefined,
+so no tested sentence has both centers on different entities.
+
 Experiments 4 and 5 compare a continuation with a shifting, and with these centers their critical
 sentences are those transitions. The sentence before the critical one in Experiment 5 continues
 the center when its preferred center is ranked by grammatical role and retains it when ranked by
@@ -268,10 +273,22 @@ def Cell.SubjectPenalty (c : Cell) : Prop := subjectCb c.prev c.cur = some c.ent
 
 instance : DecidablePred Cell.SubjectPenalty := fun _ ↦ inferInstanceAs (Decidable (_ = _))
 
-/-- Taking the center to be the subject mispredicts the penalty only for Debbie, the subject of
-the shift in Experiment 4. -/
+-- Taking the center to be the subject mispredicts the penalty only for Debbie, the subject of
+-- the shift in Experiment 4.
 theorem subjectPenalty_mispredictions :
     ({c | ¬ (c.SubjectPenalty ↔ c.Observed)} : Finset Cell) = {.debbie} := by
+  decide +kernel
+
+theorem subjectCb_eq_cb_iff {prev cur : Utt} {e : Entity} (h : cb prev cur.cf = some e) :
+    subjectCb prev cur = some e ↔ cur.cp = some e := by
+  simp [subjectCb, Option.filter_eq_some_iff, cb_mem_left h]
+
+/-- The two centers differ only for the critical sentences of Experiment 2, and there the revised
+center is undefined: no tested sentence has both centers on different entities. -/
+theorem cb_ne_subjectCb :
+    ({c | cb c.prev c.cur.cf ≠ subjectCb c.prev c.cur} : Finset Cell) =
+        {.lisa, .joe, .elizabeth, .tom} ∧
+      ∀ c : Cell, cb c.prev c.cur.cf = subjectCb c.prev c.cur ∨ subjectCb c.prev c.cur = none := by
   decide +kernel
 
 /-! ### Prominence in the previous sentence -/
