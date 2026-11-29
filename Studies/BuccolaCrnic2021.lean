@@ -30,13 +30,13 @@ collective one. A numeral above *one* fails it with a divisive predicate for the
 universal quantifier over a nonempty domain fails it because it entails its existential
 alternative.
 
-The two judged conjunctions of plural noun phrases are also read from their text. The words of
-an example are found by their written forms, each word has a directional category and an item of
-the semantic type of that category, and the derivations over the words are listed by the rules
-of application. Each example has one derivation of a sentence. Its value as a function of the
-noun of the item is downward entailing because of the classes of its words, and with the
-alternatives got by replacing a word with a scale-mate it is the negated conjunction with its
-*or*-alternative.
+The judged examples with plural conjunctions, with numerals and with a universal quantifier are
+read from their text. The words of an example are found by their written forms, each word has a
+directional category and an item of the semantic type of that category, and the derivations over
+the words are listed by the rules of application. Each of these examples has one derivation of a
+sentence. Its value as a function of the noun of the item is downward entailing because of the
+classes of its words, and with the alternatives got by replacing a word with a scale-mate it is
+the model of the sentence given below with its scalar alternatives.
 
 ## Main definitions
 
@@ -46,11 +46,12 @@ alternatives got by replacing a word with a scale-mate it is the negated conjunc
 * `BuccolaCrnic2021.conj`, `BuccolaCrnic2021.numeral`, `BuccolaCrnic2021.every`: a conjunction, a
   numeral sentence and a universal sentence over the restrictor of the item, each with its scalar
   alternatives.
-* `BuccolaCrnic2021.derivations`: the derivations of a sentence over the text of an example.
+* `BuccolaCrnic2021.derivationsOf`: the derivations of a sentence over a string of words.
 * `BuccolaCrnic2021.withAlternativesOf`: the sentence of a derivation with the alternatives the
   derivation has.
-* `BuccolaCrnic2021.licensing?`, `BuccolaCrnic2021.entailment?`: the condition for the model of an
-  example, and the entailment in the models for an inference judgment.
+* `BuccolaCrnic2021.Predicted`: some derivation over the text of an example gives a sentence
+  that meets the condition.
+* `BuccolaCrnic2021.entailment?`: the entailment in the models for an inference judgment.
 
 ## Implementation notes
 
@@ -63,29 +64,28 @@ alternatives got by replacing a word with a scale-mate it is the negated conjunc
   caller's choice, and an alternative equivalent to the sentence does not entail it in the sense
   of the condition.
 * The constituents containing the item are the domains of a path, whose layers apply to the
-  alternatives of the clause. Each model's clause is upward entailing in the restrictor and empty
-  at its bottom, so no clause without the negation meets the condition.
+  alternatives of the clause. A clause that is upward entailing in the restrictor and not
+  constant does not meet the condition, so under negation it falls on the negated sentence. The
+  condition is evaluated of that sentence for the derived examples.
 * The condition is necessary for acceptability; the paper also reasons from its satisfaction to
   acceptability, and the models are paired with the judgments in both directions.
 * Negation is complementation. A numeral sentence asserts a plurality of exactly that many, and a
-  numeral's alternatives are the numerals from *one* up. The universal and existential
-  determiners are the substrate's.
-* The models instantiate the conjunctions of plural DPs; a judged example is read only when its
-  sentence is one the models instantiate. In the inference judgments the tall boys are boy `2`
-  and the long papers are paper `0`.
-
+  numeral's alternatives are the numerals of a scale, in the models *one* to *four*, the number
+  of individuals. The universal and existential determiners are the substrate's.
+* The models instantiate the conjunctions of plural DPs. In the inference judgments the tall
+  boys are boy `2` and the long papers are paper `0`.
 * In the derivations a trace stands for the noun of the item, so that a value is a function of
   the noun, and the world is a parameter of the values of the words. The categories are those of
   a categorial grammar with application alone, as sorts of a language of rules whose semantic
   types forget the direction. The written forms, the categories, the values of the words with
-  their classes and the scale-mates are given by hand.
+  their classes and the scale-mates are given by hand. An example is read when one of the two
+  lexica has a form for each stretch of its text. The numeral and universal sentences have
+  worlds with two components, and a derived sentence is its model at one of them.
 
 ## TODO
 
-* The examples with numerals and with a universal quantifier are not read from their text: their
-  models are still chosen from the recorded intervener and class of predicate. With them derived,
-  that choice and the paths of domains given by hand can go.
-
+* The domains of a derived example are not computed from its derivation, so the condition is
+  evaluated of the whole sentence and not of each constituent that contains the item.
 * The operator-based Revised Additional Restriction and its undergeneration and overgeneration
   under boolean, non-boolean and ambiguous conjunction; conjunctions of singular and mass DPs, whose
   *or*-alternative may be ill-formed; collective universal quantification; *always*; mixed
@@ -138,6 +138,19 @@ theorem licensingCondition_compl_iff [Preorder α] {T : α → WithAlternatives 
         Maximal (· ∈ (T n).alternatives) (T n).ordinary := by
   refine ⟨fun ⟨hde, hmin⟩ ↦ ⟨fun _ h ↦ compl_subset_compl.1 (hde h), minimal_compl_iff.1 hmin⟩,
     fun ⟨hmono, hmax⟩ ↦ ⟨fun _ h ↦ compl_subset_compl.2 (hmono h), minimal_compl_iff.2 hmax⟩⟩
+
+-- a sentence and its alternatives pulled back along a surjection meet the condition together
+theorem licensingCondition_preimage {W' : Type u} [Preorder α] {π : W' → W}
+    (hπ : Function.Surjective π) {S : α → WithAlternatives (Set W)} {n : α} :
+    LicensingCondition (fun x ↦ (π ⁻¹' ·) <$> S x) n ↔ LicensingCondition S n := by
+  have hmin : Minimal (· ∈ ((π ⁻¹' ·) <$> S n).alternatives) ((π ⁻¹' ·) <$> S n).ordinary ↔
+      Minimal (· ∈ (S n).alternatives) (S n).ordinary := by
+    have ha : ((π ⁻¹' ·) <$> S n).alternatives = (π ⁻¹' ·) '' (S n).alternatives := by
+      ext; simp
+    simp only [ha, WithAlternatives.ordinary_map, Minimal, hπ.preimage_injective.mem_set_image,
+      forall_mem_image, hπ.preimage_subset_preimage_iff]
+  exact ⟨fun ⟨hde, hm⟩ ↦ ⟨fun _ h ↦ hπ.preimage_subset_preimage_iff.1 (hde h), hmin.1 hm⟩,
+    fun ⟨hde, hm⟩ ↦ ⟨fun _ h ↦ preimage_mono (hde h), hmin.2 hm⟩⟩
 
 theorem maximal_pair_iff {p q : Set W} :
     Maximal (· ∈ ({p, q} : Set (Set W))) p ↔ (p ⊆ q → q ⊆ p) := by
@@ -266,9 +279,10 @@ of `N`. -/
 def someN (R : Finset E → P → Set W) (n : ℕ) (N : Set P) : Set W :=
   {w | ∃ X : Finset E, X.card = n ∧ ∃ y ∈ N, w ∈ R X y}
 
-/-- *`n` individuals `R` some `N`* with the other numerals from *one* up as alternatives. -/
-def numeral (R : Finset E → P → Set W) (n : ℕ) (N : Set P) : WithAlternatives (Set W) :=
-  ⟨someN R n N, (someN R · N) '' Ici 1⟩
+/-- *`n` individuals `R` some `N`* with the numerals of the scale `K` as alternatives. -/
+def numeral (K : Set ℕ) (R : Finset E → P → Set W) (n : ℕ) (N : Set P) :
+    WithAlternatives (Set W) :=
+  ⟨someN R n N, (someN R · N) '' K⟩
 
 theorem monotone_someN (n : ℕ) : Monotone (someN R n) := fun _ _ h _ ⟨X, hX, y, hy, hR⟩ ↦
   ⟨X, hX, y, h hy, hR⟩
@@ -284,9 +298,10 @@ theorem someN_subset (hR : ∀ y, Antitone (R · y)) (hmn : m ≤ n) : someN R n
 /-- Under negation, a numeral above *one* fails the Revised NPI Licensing Condition with a
 predicate divisive in its plural argument, unless the sentence with *one* entails the sentence:
 the alternative with *one* entails it ((32b), (33)–(34)). -/
-theorem not_licensingCondition_numeral (hR : ∀ y w, Mereology.DIV {x | w ∈ R x y}) (hn : 1 ≤ n)
-    (hne : ¬someN R 1 N ⊆ someN R n N) : ¬LicensingCondition (compl <$> numeral R n ·) N :=
-  fun h ↦ hne ((licensingCondition_compl_iff.1 h).2.2 ⟨1, mem_Ici.2 le_rfl, rfl⟩
+theorem not_licensingCondition_numeral {K : Set ℕ} (h1 : 1 ∈ K)
+    (hR : ∀ y w, Mereology.DIV {x | w ∈ R x y}) (hn : 1 ≤ n)
+    (hne : ¬someN R 1 N ⊆ someN R n N) : ¬LicensingCondition (compl <$> numeral K R n ·) N :=
+  fun h ↦ hne ((licensingCondition_compl_iff.1 h).2.2 ⟨1, h1, rfl⟩
     (someN_subset (fun y ↦ antitone_iff_forall_div.2 (hR y)) hn))
 
 end Numerals
@@ -379,15 +394,15 @@ def didHomework (x : Fin 4) (y : Fin 2) : Set (Finset (Fin 4 × Fin 2)) := {w | 
 
 /-- (32a) *I don't have one colleague who has read any paper of mine*. -/
 def sentence32a (N : Set (Fin 2)) : WithAlternatives (Set (Finset (Fin 4 × Fin 2))) :=
-  compl <$> numeral readPaper 1 N
+  compl <$> numeral {1, 2, 3, 4} readPaper 1 N
 
 /-- (32b) *I don't have four colleagues who have read any paper of mine*. -/
 def sentence32b (N : Set (Fin 2)) : WithAlternatives (Set (Finset (Fin 4 × Fin 2))) :=
-  compl <$> numeral readPaper 4 N
+  compl <$> numeral {1, 2, 3, 4} readPaper 4 N
 
 /-- (32c) *I don't have four colleagues who have written any paper together*. -/
 def sentence32c (N : Set (Fin 2)) : WithAlternatives (Set (Finset (Fin 4) × Fin 2)) :=
-  compl <$> numeral wrotePaperTogether 4 N
+  compl <$> numeral {1, 2, 3, 4} wrotePaperTogether 4 N
 
 /-- (37a) *Not all students did any homework*. -/
 def sentence37a (N : Set (Fin 2)) : WithAlternatives (Set (Finset (Fin 4 × Fin 2))) :=
@@ -399,7 +414,7 @@ theorem div_readPaper (y : Fin 2) (w : Finset (Fin 4 × Fin 2)) :
 
 -- (32b), (33)–(34)
 theorem not_licensingCondition_sentence32b : ¬LicensingCondition sentence32b univ :=
-  not_licensingCondition_numeral div_readPaper (by norm_num) fun h ↦ by
+  not_licensingCondition_numeral (by simp) div_readPaper (by norm_num) fun h ↦ by
     obtain ⟨X, hX, y, -, hw⟩ := h (a := {(0, 0)}) ⟨{0}, rfl, 0, trivial, by simp [readPaper]⟩
     have hX0 : X ⊆ {0} := fun x hx ↦
       Finset.mem_singleton.2 (Prod.ext_iff.1 (Finset.mem_singleton.1 (hw x hx))).1
@@ -409,9 +424,11 @@ theorem not_licensingCondition_sentence32b : ¬LicensingCondition sentence32b un
 -- (32a)
 theorem licensingCondition_sentence32a : LicensingCondition sentence32a univ := by
   refine licensingCondition_compl_iff.2
-    ⟨fun _ h ↦ monotone_someN 1 h, ⟨⟨1, mem_Ici.2 le_rfl, rfl⟩, ?_⟩⟩
+    ⟨fun _ h ↦ monotone_someN 1 h, ⟨⟨1, by simp, rfl⟩, ?_⟩⟩
   rintro _ ⟨k, hk, rfl⟩ -
-  exact someN_subset (fun y ↦ antitone_iff_forall_div.2 (div_readPaper y)) hk
+  refine someN_subset (fun y ↦ antitone_iff_forall_div.2 (div_readPaper y)) ?_
+  simp only [mem_insert_iff, mem_singleton_iff] at hk
+  omega
 
 -- (32c), (35)–(36)
 theorem licensingCondition_sentence32c : LicensingCondition sentence32c univ := by
@@ -428,71 +445,6 @@ theorem not_licensingCondition_sentence37a : ¬LicensingCondition sentence37a un
   not_licensingCondition_every ⟨0, trivial⟩ fun h ↦ by
     have := h (a := {(0, 0)}) ⟨0, trivial, 0, trivial, by simp [didHomework]⟩
     simpa [Quantifier.Det.every, didHomework] using this (mem_univ 1)
-
-/-! ### The domains of the models -/
-
-/-- The domains of *any boys* in (26): the clause and the clause under negation. -/
-def path26 : PolarityItem.Path (Finset (Fin 4)) (Set (Finset (Fin 4))) :=
-  negated (conj haveBlueEyes girls) monotone_andSome
-
-/-- The domains of *any boys* in (29). -/
-def path29 : PolarityItem.Path (Finset (Fin 4)) (Set (Finset (Fin 4))) :=
-  negated (conj wroteTogether girls) monotone_andSome
-
-/-- The domains of *any paper* in (32a). -/
-def path32a : PolarityItem.Path (Set (Fin 2)) (Set (Finset (Fin 4 × Fin 2))) :=
-  negated (numeral readPaper 1) (monotone_someN 1)
-
-/-- The domains of *any paper* in (32b). -/
-def path32b : PolarityItem.Path (Set (Fin 2)) (Set (Finset (Fin 4 × Fin 2))) :=
-  negated (numeral readPaper 4) (monotone_someN 4)
-
-/-- The domains of *any paper* in (32c). -/
-def path32c : PolarityItem.Path (Set (Fin 2)) (Set (Finset (Fin 4) × Fin 2)) :=
-  negated (numeral wrotePaperTogether 4) (monotone_someN 4)
-
-/-- The domains of *any homework* in (37a). -/
-def path37a : PolarityItem.Path (Set (Fin 2)) (Set (Finset (Fin 4 × Fin 2))) :=
-  negated (every didHomework univ) (monotone_every _ _)
-
-open WithAlternatives (alternatives)
-
-theorem licensed_path26_iff :
-    Licensed path26 (alternatives ∘ conj haveBlueEyes girls) boys ↔
-      LicensingCondition sentence26 boys :=
-  licensed_negated_iff_of_eq_empty (andSome_bot _ _) ⟨.univ, by
-    simp only [conj, andSome, haveBlueEyes, girls, boys, mem_ofPred_eq]; decide⟩
-
-theorem licensed_path29_iff :
-    Licensed path29 (alternatives ∘ conj wroteTogether girls) boys ↔
-      LicensingCondition sentence29 boys :=
-  licensed_negated_iff_of_eq_empty (andSome_bot _ _) ⟨girls ∪ {2}, by
-    simp only [conj, andSome, wroteTogether, girls, boys, mem_ofPred_eq]; decide⟩
-
-theorem licensed_path32a_iff :
-    Licensed path32a (alternatives ∘ numeral readPaper 1) univ ↔
-      LicensingCondition sentence32a univ :=
-  licensed_negated_iff_of_eq_empty (someN_empty _ _)
-    ⟨{(0, 0)}, {0}, rfl, 0, trivial, by simp [readPaper]⟩
-
-theorem licensed_path32b_iff :
-    Licensed path32b (alternatives ∘ numeral readPaper 4) univ ↔
-      LicensingCondition sentence32b univ :=
-  licensed_negated_iff_of_eq_empty (someN_empty _ _)
-    ⟨.univ, .univ, by simp, 0, trivial, by simp [readPaper]⟩
-
-theorem licensed_path32c_iff :
-    Licensed path32c (alternatives ∘ numeral wrotePaperTogether 4) univ ↔
-      LicensingCondition sentence32c univ :=
-  licensed_negated_iff_of_eq_empty (someN_empty _ _)
-    ⟨(.univ, 0), .univ, by simp, 0, trivial, rfl⟩
-
-theorem licensed_path37a_iff :
-    Licensed path37a (alternatives ∘ every didHomework univ) univ ↔
-      LicensingCondition sentence37a univ :=
-  licensed_negated_iff_of_eq_empty
-    (eq_empty_of_forall_notMem fun _ hw ↦ by simpa using hw (mem_univ 0))
-    ⟨.univ, fun x _ ↦ ⟨0, trivial, by simp [didHomework]⟩⟩
 
 /-! ### Chierchia's Strong Application and exhaustification -/
 
@@ -591,9 +543,9 @@ section Derivation
 
 open ManySorted ManySorted.Language Interpreter NaturalLogic
 
-/-- The atomic syntactic categories: sentences, noun phrases and nouns. -/
+/-- The atomic syntactic categories: sentences, noun phrases, nouns and quantified objects. -/
 inductive Atom
-  | s | np | n
+  | s | np | n | q
   deriving DecidableEq, Repr
 
 /-- The semantic type of a category: a slash of either direction is a function type. -/
@@ -601,6 +553,7 @@ def catTy : CCG.Cat Atom → Ty Base
   | .atom .s => .t
   | .atom .np => .e
   | .atom .n => .et
+  | .atom .q => .ett
   | .slash _ x _ y => catTy y ⇒ catTy x
 
 /-- Application of a category to the category it looks for, on the side it looks to. -/
@@ -611,7 +564,8 @@ inductive DApp : CCG.Cat Atom → CCG.Cat Atom → CCG.Cat Atom → Type
   | ba (x y : CCG.Cat Atom) (m : CCG.Modality) : DApp y (.slash .left x m y) x
 
 /-- Directional application, as a language of rules over the categories. -/
-@[reducible] def dapplication : ManySorted.Language (CCG.Cat Atom) := .mk₂ (fun _ _ ↦ PEmpty) DApp
+@[reducible] def dapplication : ManySorted.Language (CCG.Cat Atom) :=
+  .mk₂ (fun _ _ ↦ PEmpty) DApp
 
 /-- The rules that apply to two categories. -/
 def DApp.rules (l r : CCG.Cat Atom) : List (Σ c, DApp l r c) :=
@@ -631,6 +585,107 @@ theorem DApp.mem_rules {l r c : CCG.Cat Atom} (f : DApp l r c) : ⟨c, f⟩ ∈ 
 
 instance : dapplication.LocallyFinite :=
   .mk₂ (fun _ ↦ []) DApp.rules nofun DApp.mem_rules
+
+/-- The index of the trace that stands for the noun of the item is of the type of nouns. -/
+abbrev Γ : ℕ → Ty Base := fun _ ↦ .et
+
+/-- The category of a verb phrase. -/
+abbrev vpCat : CCG.Cat Atom := .slash .left (.atom .s) .dot (.atom .np)
+
+/-- The category of a quantified subject. -/
+abbrev subjCat : CCG.Cat Atom := .slash .right (.atom .s) .dot vpCat
+
+section Generic
+
+variable {Item : Ty Base → Type} {Ent W Word : Type}
+
+/-- A derivation of a sentence by application, over items and the trace. -/
+abbrev Der (Item : Ty Base → Type) : Type :=
+  Deriv (application (B := Base)) (Leaf Item Γ) .t
+
+/-- The value of a derivation, as a function of the noun of the item, the world a parameter of
+the values of the items. -/
+def valueOf (val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit)) (d : Der Item)
+    (N : Ent → Prop) : Set W :=
+  {w | d.realize inferInstance fun {_} l ↦
+    Leaf.val (D := Base.Dom Ent Unit) (fun x _ ↦ val w x) l
+      (Function.update (fun _ _ ↦ False) 1 N)}
+
+-- a derivation whose marking is antitone is downward entailing in the noun of the item
+theorem antitone_valueOf {val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit)}
+    {sigs : ∀ {a : Ty Base}, Item a → List ProjectivitySignature}
+    (hs : ∀ (w : W) {a : Ty Base} (x : Item a), Signed (Base.Dom Ent Unit) (sigs x) a (val w x))
+    (d : Der Item) (h : @Eq Marking (marking sigs 1 d) (.marked .anti)) :
+    Antitone (valueOf val d) := fun N N' hN w ↦ by
+  have hm := marking_sound (D := Base.Dom Ent Unit) (sigs := sigs) (n := 1) (Γ := Γ)
+    (ρ := fun x _ ↦ val w x) (fun _ _ ↦ False) trivial (fun x _ ↦ hs w x) (fun _ _ ↦ rfl) d
+  rw [h] at hm
+  exact ProjectivitySignature.holdsFor_anti_iff.1 (hm trivial) hN
+
+/-- The derivations obtained by replacing words with scale-mates. -/
+def alternativesOf (scale : ∀ {a : Ty Base}, Item a → List (Item a))
+    {L : ManySorted.Language (Ty Base)} :
+    {σ : Signature (Ty Base)} → L.Term (Leaf Item Γ) σ → List (L.Term (Leaf Item Γ) σ)
+  | _, .var (.word x) => (scale x).map fun y ↦ .var (.word y)
+  | _, .var (.trace n) => [.var (.trace n)]
+  | _, .func f r => (alternativesOf scale r).map (.func f)
+  | _, .prod a b =>
+    (alternativesOf scale a).flatMap fun a' ↦ (alternativesOf scale b).map (.prod a')
+  | _, .nil => [.nil]
+
+/-- The sentence of a derivation with the alternatives the derivation has, as a function of the
+noun of the item. -/
+def withAlternativesOf (val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit))
+    (scale : ∀ {a : Ty Base}, Item a → List (Item a)) (d : Der Item) (N : Ent → Prop) :
+    WithAlternatives (Set W) :=
+  ⟨valueOf val d N, {p | ∃ d' ∈ alternativesOf scale d, valueOf val d' N = p}⟩
+
+/-- A leaf at a category: an item or a trace of the type of the category. -/
+abbrev DLeaf (Item : Ty Base → Type) (c : CCG.Cat Atom) : Type := Leaf Item Γ (catTy c)
+
+/-- The derivation by application that a directional derivation is. -/
+def toApplication : {σ : Signature (CCG.Cat Atom)} → dapplication.Term (DLeaf Item) σ →
+    (application (B := Base)).Term (Leaf Item Γ) (Signature.map catTy σ)
+  | _, .var x => .var x
+  | _, .func (σ := .prod (.of _) (.of _)) f r =>
+    match f with
+    | .fa _ _ _ => .func Application.fa (toApplication r)
+    | .ba _ _ _ => .func Application.ba (toApplication r)
+  | _, .func (σ := .nil) f _ => nomatch f
+  | _, .func (σ := .of _) f _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
+  | _, .prod a b => .prod (toApplication a) (toApplication b)
+  | _, .nil => .nil
+
+/-- The derivations of a sentence over a string of words. -/
+def derivationsOf (lexicon : Word → List (Sigma (DLeaf Item))) (ws : List Word) :
+    List (Der Item) :=
+  (parses (L := dapplication) lexicon ws).filterMap fun
+    | ⟨.atom .s, d⟩ => some (toApplication d)
+    | _ => none
+
+/-- The words of a text: at each point the first form that is a prefix of what is left. -/
+def segment (forms : List (List String × Word)) : ℕ → List String → Option (List Word)
+  | _, [] => some []
+  | 0, _ => none
+  | fuel + 1, ws =>
+    match forms.find? fun p ↦ p.1.isPrefixOf ws with
+    | some p => (segment forms fuel (ws.drop p.1.length)).map (p.2 :: ·)
+    | none => none
+
+/-- The words of an example, by their written forms. -/
+def wordsOf (forms : List (List String × Word)) (x : Examples.Example) : Option (List Word) :=
+  let ws := (Datum.wordsOf x.datum.primaryText).map String.ofList
+  segment forms ws.length ws
+
+end Generic
+
+/-! #### Conjunctions -/
+
+namespace Coord
 
 /-- The type of a coordinator of a noun phrase with a quantifier. -/
 abbrev coordTy : Ty Base := .e ⇒ .ett ⇒ .ett
@@ -652,9 +707,6 @@ def Item.signatures : {a : Ty Base} → Item a → List ProjectivitySignature
   | _, .or => [⊤, .mono]
   | _, .not => [.anti]
   | _, _ => []
-
-/-- The index of the trace that stands for the noun of the item is of the type of nouns. -/
-abbrev Γ : ℕ → Ty Base := fun _ ↦ .et
 
 /-- The domains: pluralities of the four individuals. -/
 abbrev Dom : Base → Type := Base.Dom (Finset (Fin 4)) Unit
@@ -683,58 +735,24 @@ theorem Item.signed (w : Finset (Fin 4)) :
   | _, .or => ⟨fun ha ↦ ha.elim, fun _ ↦ ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
         fun _ _ h P hq ↦ hq.imp_right (h P), fun _ ↦ trivial⟩⟩
 
-/-- A derivation of a sentence by application, over the items and the trace. -/
-abbrev Der : Type := Deriv (application (B := Base)) (Leaf Item Γ) .t
-
-/-- `[not [[[girls c] [some t₁]] vp]]`: the sentence of a coordinator and a predicate, with a
-trace for the noun of the item. -/
-def negCoord (c : Item coordTy) (vp : Item .et) : Der :=
-  .binary .fa (.leaf (.word .not))
-    (.binary .fa
-      (.binary .fa (.binary .ba (.leaf (.word .girls)) (.leaf (.word c)))
-        (.binary .fa (.leaf (.word .some)) (.leaf (.trace 1))))
-      (.leaf (.word vp)))
-
-/-- The value of a derivation, as a function of the noun of the item. -/
-def valueOf (d : Der) (N : Finset (Fin 4) → Prop) : Set (Finset (Fin 4)) :=
-  {w | d.realize inferInstance fun {_} l ↦
-    Leaf.val (D := Dom) (fun x _ ↦ x.val w) l (Function.update (fun _ _ ↦ False) 1 N)}
-
-theorem antitone_valueOf (d : Der)
-    (h : @Eq Marking (marking Item.signatures 1 d) (.marked .anti)) : Antitone (valueOf d) :=
-  fun N N' hN w ↦ by
-    have hs := marking_sound (D := Dom) (sigs := Item.signatures) (n := 1) (Γ := Γ)
-      (ρ := fun x _ ↦ x.val w) (fun _ _ ↦ False) trivial (fun x _ ↦ Item.signed w x)
-      (fun _ _ ↦ rfl) d
-    rw [h] at hs
-    exact ProjectivitySignature.holdsFor_anti_iff.1 (hs trivial) hN
-
-theorem marking_negCoord (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
-    @Eq Marking (marking Item.signatures 1 (negCoord c vp)) (.marked .anti) := by
-  rcases hc with rfl | rfl <;> rfl
-
-/-! The alternatives of a derivation: scale-mates at its leaves. -/
-
 /-- The scale-mates of an item, itself first. -/
 def Item.scale : {a : Ty Base} → Item a → List (Item a)
   | _, .and => [.and, .or]
   | _, .or => [.or, .and]
   | _, x => [x]
 
-/-- The derivations obtained by replacing words with scale-mates. -/
-def alternativesOf {L : ManySorted.Language (Ty Base)} :
-    {σ : Signature (Ty Base)} → L.Term (Leaf Item Γ) σ → List (L.Term (Leaf Item Γ) σ)
-  | _, .var (.word x) => x.scale.map fun y ↦ .var (.word y)
-  | _, .var (.trace n) => [.var (.trace n)]
-  | _, .func f r => (alternativesOf r).map (.func f)
-  | _, .prod a b => (alternativesOf a).flatMap fun a' ↦ (alternativesOf b).map (.prod a')
-  | _, .nil => [.nil]
+/-- `[not [[[girls c] [some t₁]] vp]]`: the sentence of a coordinator and a predicate, with a
+trace for the noun of the item. -/
+def negCoord (c : Item coordTy) (vp : Item .et) : Der Item :=
+  .binary .fa (.leaf (.word .not))
+    (.binary .fa
+      (.binary .fa (.binary .ba (.leaf (.word .girls)) (.leaf (.word c)))
+        (.binary .fa (.leaf (.word .some)) (.leaf (.trace 1))))
+      (.leaf (.word vp)))
 
-/-- The sentence of a derivation with the alternatives the derivation has, as a function of the
-noun of the item. -/
-def withAlternativesOf (d : Der) (N : Finset (Fin 4) → Prop) :
-    WithAlternatives (Set (Finset (Fin 4))) :=
-  ⟨valueOf d N, {p | ∃ d' ∈ alternativesOf d, valueOf d' N = p}⟩
+theorem marking_negCoord (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
+    @Eq Marking (marking Item.signatures 1 (negCoord c vp)) (.marked .anti) := by
+  rcases hc with rfl | rfl <;> rfl
 
 /-- The noun *boys* restricted to a plurality: its nonempty parts. -/
 def nounOf (n : Finset (Fin 4)) : Finset (Fin 4) → Prop := fun y ↦ y ≤ n ∧ y ≠ ⊥
@@ -745,7 +763,7 @@ def Item.pred : Item .et → Finset (Fin 4) → Set (Finset (Fin 4))
   | .wrote => wroteTogether
 
 theorem valueOf_negCoord_and (vp : Item .et) (n : Finset (Fin 4)) :
-    valueOf (negCoord .and vp) (nounOf n) = (andSome vp.pred girls n)ᶜ := by
+    valueOf Item.val (negCoord .and vp) (nounOf n) = (andSome vp.pred girls n)ᶜ := by
   ext w
   rw [mem_compl_iff]
   cases vp
@@ -757,7 +775,7 @@ theorem valueOf_negCoord_and (vp : Item .et) (n : Finset (Fin 4)) :
       fun ⟨y, hy, hne, h⟩ ↦ ⟨y, ⟨hy, hne⟩, h⟩⟩
 
 theorem valueOf_negCoord_or (vp : Item .et) (n : Finset (Fin 4)) :
-    valueOf (negCoord .or vp) (nounOf n) = (orSome vp.pred girls n)ᶜ := by
+    valueOf Item.val (negCoord .or vp) (nounOf n) = (orSome vp.pred girls n)ᶜ := by
   ext w
   rw [mem_compl_iff]
   cases vp
@@ -768,18 +786,22 @@ theorem valueOf_negCoord_or (vp : Item .et) (n : Finset (Fin 4)) :
     exact not_congr (or_congr Iff.rfl ⟨fun ⟨y, ⟨hy, hne⟩, h⟩ ↦ ⟨y, hy, hne, h⟩,
       fun ⟨y, hy, hne, h⟩ ↦ ⟨y, ⟨hy, hne⟩, h⟩⟩)
 
+-- the sentence a derivation gives is the negated conjunction with its *or*-alternative
 theorem withAlternativesOf_negCoord_and (vp : Item .et) (n : Finset (Fin 4)) :
-    withAlternativesOf (negCoord .and vp) (nounOf n) = compl <$> conj vp.pred girls n := by
+    withAlternativesOf Item.val Item.scale (negCoord .and vp) (nounOf n) =
+      compl <$> conj vp.pred girls n := by
   refine WithAlternatives.ext (valueOf_negCoord_and vp n) ?_
   rw [alternatives_compl]
   ext p
   cases vp <;>
-  · show (∃ d' ∈ [negCoord .and _, negCoord .or _], valueOf d' (nounOf n) = p) ↔ _
+  · show (∃ d' ∈ [negCoord .and _, negCoord .or _], valueOf Item.val d' (nounOf n) = p) ↔ _
     simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
       valueOf_negCoord_and, valueOf_negCoord_or, conj, mem_image, mem_insert_iff,
       mem_singleton_iff, Item.pred]
 
-/-! The derivations over the text of a row. -/
+theorem antitone_valueOf_negCoord (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
+    Antitone (valueOf Item.val (negCoord c vp)) :=
+  antitone_valueOf Item.signed _ (marking_negCoord c vp hc)
 
 /-- The words of the conjunction sentences. `hole` is the noun of the item. -/
 inductive Word
@@ -792,151 +814,435 @@ def forms : List (List String × Word) :=
     (["or"], .or), (["any"], .any), (["boys"], .hole), (["have", "blue", "eyes"], .blue),
     (["have", "ever", "written", "a", "paper", "together"], .wrote)]
 
-/-- The words of a text: at each point the first form that is a prefix of what is left. -/
-def segment : ℕ → List String → Option (List Word)
-  | _, [] => some []
-  | 0, _ => none
-  | fuel + 1, ws =>
-    match forms.find? fun p ↦ p.1.isPrefixOf ws with
-    | some p => (segment fuel (ws.drop p.1.length)).map (p.2 :: ·)
-    | none => none
-
-/-- The words of an example. -/
-def words (x : Examples.Example) : Option (List Word) :=
-  let ws := (Datum.wordsOf x.datum.primaryText).map String.ofList
-  segment ws.length ws
-
-/-- A leaf at a category: an item or a trace of the type of the category. -/
-abbrev DLeaf (c : CCG.Cat Atom) : Type := Leaf Item Γ (catTy c)
-
-/-- The verb phrase category. -/
-abbrev vpCat : CCG.Cat Atom := .slash .left (.atom .s) .dot (.atom .np)
-
-/-- The category of a quantified subject. -/
-abbrev qCat : CCG.Cat Atom := .slash .right (.atom .s) .dot vpCat
-
 /-- The lexicon: the category and the item of each word, the noun of the item a trace. -/
-def lexicon : Word → List (Sigma DLeaf)
+def lexicon : Word → List (Sigma (DLeaf Item))
   | .not => [⟨.slash .right (.atom .s) .dot (.atom .s), .word .not⟩]
   | .girls => [⟨.atom .np, .word .girls⟩]
-  | .and => [⟨.slash .left (.slash .right qCat .dot qCat) .dot (.atom .np), .word .and⟩]
-  | .or => [⟨.slash .left (.slash .right qCat .dot qCat) .dot (.atom .np), .word .or⟩]
-  | .any => [⟨.slash .right qCat .dot (.atom .n), .word .some⟩]
+  | .and => [⟨.slash .left (.slash .right subjCat .dot subjCat) .dot (.atom .np), .word .and⟩]
+  | .or => [⟨.slash .left (.slash .right subjCat .dot subjCat) .dot (.atom .np), .word .or⟩]
+  | .any => [⟨.slash .right subjCat .dot (.atom .n), .word .some⟩]
   | .hole => [⟨.atom .n, .trace 1⟩]
   | .blue => [⟨vpCat, .word .blue⟩]
   | .wrote => [⟨vpCat, .word .wrote⟩]
 
-/-- The derivation by application that a directional derivation is. -/
-def toApplication : {σ : Signature (CCG.Cat Atom)} → dapplication.Term DLeaf σ →
-    (application (B := Base)).Term (Leaf Item Γ) (Signature.map catTy σ)
-  | _, .var x => .var x
-  | _, .func (σ := .prod (.of _) (.of _)) f r =>
-    match f with
-    | .fa _ _ _ => .func Application.fa (toApplication r)
-    | .ba _ _ _ => .func Application.ba (toApplication r)
-  | _, .func (σ := .nil) f _ => nomatch f
-  | _, .func (σ := .of _) f _ => nomatch f
-  | _, .func (σ := .prod .nil _) f _ => nomatch f
-  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
-  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
-  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
-  | _, .prod a b => .prod (toApplication a) (toApplication b)
-  | _, .nil => .nil
-
-/-- The derivations of a sentence over a string of words. -/
-def derivationsOf (ws : List Word) : List Der :=
-  (parses (L := dapplication) lexicon ws).filterMap fun
-    | ⟨.atom .s, d⟩ => some (toApplication d)
-    | _ => none
-
 /-- The derivations of a sentence over the text of an example. -/
-def derivations (x : Examples.Example) : List Der :=
-  (words x).toList.flatMap derivationsOf
+def derivations (x : Examples.Example) : List (Der Item) :=
+  (wordsOf forms x).toList.flatMap (derivationsOf lexicon)
 
-theorem words_ex26 : words .ex26 = some [.not, .girls, .and, .any, .hole, .blue] := by
+theorem wordsOf_ex26 :
+    wordsOf forms .ex26 = some [.not, .girls, .and, .any, .hole, .blue] := by
   decide +kernel
 
-theorem words_ex29 : words .ex29 = some [.not, .girls, .and, .any, .hole, .wrote] := by
+theorem wordsOf_ex29 :
+    wordsOf forms .ex29 = some [.not, .girls, .and, .any, .hole, .wrote] := by
   decide +kernel
-
-theorem derivationsOf_and_blue :
-    derivationsOf [.not, .girls, .and, .any, .hole, .blue] = [negCoord .and .blue] := by
-  rfl
-
-theorem derivationsOf_and_wrote :
-    derivationsOf [.not, .girls, .and, .any, .hole, .wrote] = [negCoord .and .wrote] := by
-  rfl
 
 theorem derivations_ex26 : derivations .ex26 = [negCoord .and .blue] := by
-  rw [derivations, words_ex26]
-  exact (List.flatMap_singleton ..).trans derivationsOf_and_blue
+  rw [derivations, wordsOf_ex26]
+  exact (List.flatMap_singleton ..).trans (by rfl)
 
 theorem derivations_ex29 : derivations .ex29 = [negCoord .and .wrote] := by
-  rw [derivations, words_ex29]
-  exact (List.flatMap_singleton ..).trans derivationsOf_and_wrote
+  rw [derivations, wordsOf_ex29]
+  exact (List.flatMap_singleton ..).trans (by rfl)
 
-/-- (26) and (29), from their text: each has one derivation of a sentence, it is downward entailing
-in the noun of the item, and the example is acceptable exactly when the sentence the derivation
-gives, with the alternatives the derivation has, meets the Revised NPI Licensing Condition. -/
-theorem derivations_licensing :
-    (∀ d ∈ derivations .ex26, Antitone (valueOf d) ∧
-      ((Examples.Example.ex26).datum.judgment.band = .accepted ↔
-        LicensingCondition (fun n ↦ withAlternativesOf d (nounOf n)) boys)) ∧
-    ∀ d ∈ derivations .ex29, Antitone (valueOf d) ∧
-      ((Examples.Example.ex29).datum.judgment.band = .accepted ↔
-        LicensingCondition (fun n ↦ withAlternativesOf d (nounOf n)) boys) := by
-  refine ⟨fun d hd ↦ ?_, fun d hd ↦ ?_⟩
-  · rw [derivations_ex26, List.mem_singleton] at hd
-    subst hd
-    refine ⟨antitone_valueOf _ (marking_negCoord _ _ (.inl rfl)), iff_of_false (by decide) ?_⟩
-    rw [funext (withAlternativesOf_negCoord_and .blue)]
-    exact not_licensingCondition_sentence26
-  · rw [derivations_ex29, List.mem_singleton] at hd
-    subst hd
-    refine ⟨antitone_valueOf _ (marking_negCoord _ _ (.inl rfl)), iff_of_true (by decide) ?_⟩
-    rw [funext (withAlternativesOf_negCoord_and .wrote)]
-    exact licensingCondition_sentence29
+/-- A conjunction is predicted acceptable when some derivation of its text gives a sentence that
+meets the Revised NPI Licensing Condition at the noun *boys*. -/
+def Predicted (x : Examples.Example) : Prop :=
+  ∃ d ∈ derivations x,
+    LicensingCondition (fun n ↦ withAlternativesOf Item.val Item.scale d (nounOf n)) boys
+
+end Coord
+
+/-! #### Numerals and the universal quantifier -/
+
+namespace Quant
+
+/-- Entities: pluralities of the four individuals, and two papers or pieces of homework. -/
+abbrev Ent : Type := Finset (Fin 4) ⊕ Fin 2
+
+/-- A world: who read or did what, and the plurality that wrote a paper together with the
+paper. -/
+abbrev World : Type := Finset (Fin 4 × Fin 2) × (Finset (Fin 4) × Fin 2)
+
+/-- The domains. -/
+abbrev Dom : Base → Type := Base.Dom Ent Unit
+
+/-- The type of a verb that takes a quantified object. -/
+abbrev verbTy : Ty Base := .ett ⇒ .et
+
+/-- The lexical items of the numeral sentences and the universal sentence. -/
+inductive Item : Ty Base → Type
+  | not : Item (.t ⇒ .t)
+  | num (k : ℕ) : Item .det
+  | every : Item .det
+  | someQ : Item .det
+  | colleagues : Item .et
+  | students : Item .et
+  | read : Item verbTy
+  | wrote : Item verbTy
+  | did : Item verbTy
+  | together : Item (.et ⇒ .et)
+  | any : Item .det
+
+/-- The classes an item is in, in its successive arguments. -/
+def Item.signatures : {a : Ty Base} → Item a → List ProjectivitySignature
+  | _, .not => [.anti]
+  | _, .num _ => [.mono, .mono]
+  | _, .every => [.anti, .mono]
+  | _, .someQ => [.mono, .mono]
+  | _, .any => [.mono, .mono]
+  | _, .read => [.mono]
+  | _, .wrote => [.mono]
+  | _, .did => [.mono]
+  | _, .together => [.mono]
+  | _, .colleagues => []
+  | _, .students => []
+
+/-- The value of an item at a world. -/
+def Item.val (w : World) : {a : Ty Base} → Item a → a.Dom Dom
+  | _, .not => Not
+  | _, .num k => fun N P ↦ ∃ X : Finset (Fin 4), X.card = k ∧ N (.inl X) ∧ P (.inl X)
+  | _, .every => fun R P ↦ ∀ e, R e → P e
+  | _, .someQ => fun R P ↦ ∃ e, R e ∧ P e
+  | _, .colleagues => fun _ ↦ True
+  | _, .students => fun e ↦ ∃ x : Fin 4, e = .inl {x}
+  | _, .read => fun Q e ↦ Q fun y ↦ ∃ X p, e = .inl X ∧ y = .inr p ∧ w.1 ∈ readPaper X p
+  | _, .wrote => fun Q e ↦ Q fun y ↦
+      ∃ X p, e = .inl X ∧ y = .inr p ∧ w.2 ∈ wrotePaperTogether X p
+  | _, .did => fun Q e ↦ Q fun y ↦ ∃ x p, e = .inl {x} ∧ y = .inr p ∧ w.1 ∈ didHomework x p
+  | _, .together => id
+  | _, .any => fun N P ↦ ∃ y, N y ∧ P y
+
+theorem Item.signed (w : World) :
+    ∀ {a : Ty Base} (x : Item a), Signed Dom x.signatures a (x.val w)
+  | _, .colleagues | _, .students => trivial
+  | _, .not => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_anti_iff.2 fun _ _ h hb ha ↦ hb (h ha),
+      fun _ ↦ trivial⟩
+  | _, .any => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h _ ⟨y, hy, hp⟩ ↦ ⟨y, h y hy, hp⟩,
+      fun _ ↦ ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h ⟨y, hy, hp⟩ ↦ ⟨y, hy, h y hp⟩, fun _ ↦ trivial⟩⟩
+  | _, .someQ => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h _ ⟨y, hy, hp⟩ ↦ ⟨y, h y hy, hp⟩,
+      fun _ ↦ ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h ⟨y, hy, hp⟩ ↦ ⟨y, hy, h y hp⟩, fun _ ↦ trivial⟩⟩
+  | _, .num _ => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h _ ⟨X, hX, hN, hP⟩ ↦ ⟨X, hX, h _ hN, hP⟩,
+      fun _ ↦ ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h ⟨X, hX, hN, hP⟩ ↦ ⟨X, hX, hN, h _ hP⟩, fun _ ↦ trivial⟩⟩
+  | _, .every => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_anti_iff.2
+        fun _ _ h _ hall e hr ↦ hall e (h e hr),
+      fun _ ↦ ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2
+        fun _ _ h hall e hr ↦ h e (hall e hr), fun _ ↦ trivial⟩⟩
+  | _, .read => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2 fun _ _ h _ hq ↦ h _ hq,
+      fun _ ↦ trivial⟩
+  | _, .wrote => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2 fun _ _ h _ hq ↦ h _ hq,
+      fun _ ↦ trivial⟩
+  | _, .did => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2 fun _ _ h _ hq ↦ h _ hq,
+      fun _ ↦ trivial⟩
+  | _, .together => ⟨fun _ _ ↦ ProjectivitySignature.holdsFor_mono_iff.2 fun _ _ h ↦ h,
+      fun _ ↦ trivial⟩
+
+/-- The scale-mates of an item: a numeral competes with the numerals from one to four, and
+*every* with the existential determiner. -/
+def Item.scale : {a : Ty Base} → Item a → List (Item a)
+  | _, .num _ => [.num 1, .num 2, .num 3, .num 4]
+  | _, .every => [.every, .someQ]
+  | _, .someQ => [.someQ, .every]
+  | _, x => [x]
+
+/-- `[not [[q n] [v [any t₁]]]]`: a determiner with its noun, a verb, and the item as its
+object, with a trace for the noun of the item. -/
+def negSubj (q : Item .det) (n : Item .et) (v : Item verbTy) : Der Item :=
+  .binary .fa (.leaf (.word .not))
+    (.binary .fa (.binary .fa (.leaf (.word q)) (.leaf (.word n)))
+      (.binary .fa (.leaf (.word v)) (.binary .fa (.leaf (.word .any)) (.leaf (.trace 1)))))
+
+/-- `[not [[q n] [[v [any t₁]] together]]]`. -/
+def negSubjTogether (q : Item .det) (n : Item .et) (v : Item verbTy) : Der Item :=
+  .binary .fa (.leaf (.word .not))
+    (.binary .fa (.binary .fa (.leaf (.word q)) (.leaf (.word n)))
+      (.binary .ba
+        (.binary .fa (.leaf (.word v)) (.binary .fa (.leaf (.word .any)) (.leaf (.trace 1))))
+        (.leaf (.word .together))))
+
+/-- The noun of the item restricted to a set of papers or pieces of homework. -/
+def nounOf (S : Set (Fin 2)) : Ent → Prop := fun e ↦ ∃ p ∈ S, e = .inr p
+
+theorem valueOf_read (k : ℕ) (S : Set (Fin 2)) :
+    valueOf Item.val (negSubj (.num k) .colleagues .read) (nounOf S) =
+      Prod.fst ⁻¹' (someN readPaper k S)ᶜ := by
+  ext w
+  show (¬∃ X : Finset (Fin 4), X.card = k ∧ True ∧ ∃ y, nounOf S y ∧ ∃ X' p,
+    (Sum.inl X : Ent) = Sum.inl X' ∧ y = Sum.inr p ∧ w.1 ∈ readPaper X' p) ↔
+      w.1 ∈ (someN readPaper k S)ᶜ
+  rw [mem_compl_iff]
+  refine not_congr ⟨?_, ?_⟩
+  · rintro ⟨X, hX, -, _, ⟨q, hq, rfl⟩, X', p, hXX', hp, h⟩
+    obtain rfl := Sum.inl.inj hXX'
+    obtain rfl := Sum.inr.inj hp
+    exact ⟨X, hX, q, hq, h⟩
+  · rintro ⟨X, hX, p, hp, h⟩
+    exact ⟨X, hX, trivial, .inr p, ⟨p, hp, rfl⟩, X, p, rfl, rfl, h⟩
+
+theorem valueOf_wrote (k : ℕ) (S : Set (Fin 2)) :
+    valueOf Item.val (negSubjTogether (.num k) .colleagues .wrote) (nounOf S) =
+      Prod.snd ⁻¹' (someN wrotePaperTogether k S)ᶜ := by
+  ext w
+  show (¬∃ X : Finset (Fin 4), X.card = k ∧ True ∧ ∃ y, nounOf S y ∧ ∃ X' p,
+    (Sum.inl X : Ent) = Sum.inl X' ∧ y = Sum.inr p ∧ w.2 ∈ wrotePaperTogether X' p) ↔
+      w.2 ∈ (someN wrotePaperTogether k S)ᶜ
+  rw [mem_compl_iff]
+  refine not_congr ⟨?_, ?_⟩
+  · rintro ⟨X, hX, -, _, ⟨q, hq, rfl⟩, X', p, hXX', hp, h⟩
+    obtain rfl := Sum.inl.inj hXX'
+    obtain rfl := Sum.inr.inj hp
+    exact ⟨X, hX, q, hq, h⟩
+  · rintro ⟨X, hX, p, hp, h⟩
+    exact ⟨X, hX, trivial, .inr p, ⟨p, hp, rfl⟩, X, p, rfl, rfl, h⟩
+
+open Quantifier in
+theorem valueOf_every (S : Set (Fin 2)) :
+    valueOf Item.val (negSubj .every .students .did) (nounOf S) =
+      Prod.fst ⁻¹' {w | Det.every univ {x | ∃ y ∈ S, w ∈ didHomework x y}}ᶜ := by
+  ext w
+  show (¬∀ e : Ent, (∃ x : Fin 4, e = .inl {x}) → ∃ y, nounOf S y ∧ ∃ x p,
+    e = Sum.inl {x} ∧ y = Sum.inr p ∧ w.1 ∈ didHomework x p) ↔ _
+  rw [mem_preimage, mem_compl_iff]
+  refine not_congr ⟨fun h x _ ↦ ?_, fun h e ⟨x, hx⟩ ↦ ?_⟩
+  · obtain ⟨_, ⟨q, hq, rfl⟩, x', p, hx', hp, hw⟩ := h (.inl {x}) ⟨x, rfl⟩
+    obtain rfl := Finset.singleton_injective (Sum.inl.inj hx')
+    obtain rfl := Sum.inr.inj hp
+    exact ⟨q, hq, hw⟩
+  · obtain ⟨y, hy, hw⟩ := h (mem_univ x)
+    exact ⟨.inr y, ⟨y, hy, rfl⟩, x, y, hx, rfl, hw⟩
+
+open Quantifier in
+theorem valueOf_someQ (S : Set (Fin 2)) :
+    valueOf Item.val (negSubj .someQ .students .did) (nounOf S) =
+      Prod.fst ⁻¹' {w | Det.some univ {x | ∃ y ∈ S, w ∈ didHomework x y}}ᶜ := by
+  ext w
+  show (¬∃ e : Ent, (∃ x : Fin 4, e = .inl {x}) ∧ ∃ y, nounOf S y ∧ ∃ x p,
+    e = Sum.inl {x} ∧ y = Sum.inr p ∧ w.1 ∈ didHomework x p) ↔ _
+  rw [mem_preimage, mem_compl_iff]
+  refine not_congr ⟨?_, ?_⟩
+  · rintro ⟨_, ⟨x, rfl⟩, _, ⟨q, hq, rfl⟩, x', p, hx', hp, hw⟩
+    obtain rfl := Finset.singleton_injective (Sum.inl.inj hx')
+    obtain rfl := Sum.inr.inj hp
+    exact ⟨x, mem_univ x, q, hq, hw⟩
+  · rintro ⟨x, -, y, hy, hw⟩
+    exact ⟨.inl {x}, ⟨x, rfl⟩, .inr y, ⟨y, hy, rfl⟩, x, y, rfl, rfl, hw⟩
+
+theorem marking_negSubj (k : ℕ) :
+    @Eq Marking (marking Item.signatures 1 (negSubj (.num k) .colleagues .read)) (.marked .anti) ∧
+    @Eq Marking (marking Item.signatures 1 (negSubjTogether (.num k) .colleagues .wrote))
+      (.marked .anti) ∧
+    @Eq Marking (marking Item.signatures 1 (negSubj .every .students .did)) (.marked .anti) :=
+  ⟨rfl, rfl, rfl⟩
+
+theorem antitone_valueOf_negSubj (k : ℕ) :
+    Antitone (valueOf Item.val (negSubj (.num k) .colleagues .read)) ∧
+    Antitone (valueOf Item.val (negSubjTogether (.num k) .colleagues .wrote)) ∧
+    Antitone (valueOf Item.val (negSubj .every .students .did)) :=
+  ⟨antitone_valueOf Item.signed _ (marking_negSubj k).1,
+    antitone_valueOf Item.signed _ (marking_negSubj k).2.1,
+    antitone_valueOf Item.signed _ (marking_negSubj k).2.2⟩
+
+-- the sentences the derivations give are the models above, at the first or the second
+-- component of a world
+theorem withAlternativesOf_read (k : ℕ) (S : Set (Fin 2)) :
+    withAlternativesOf Item.val Item.scale (negSubj (.num k) .colleagues .read) (nounOf S) =
+      (Prod.fst ⁻¹' ·) <$> (compl <$> numeral {1, 2, 3, 4} readPaper k S) := by
+  refine WithAlternatives.ext (valueOf_read k S) ?_
+  ext p
+  show (∃ d' ∈ [negSubj (.num 1) .colleagues .read, negSubj (.num 2) .colleagues .read,
+    negSubj (.num 3) .colleagues .read, negSubj (.num 4) .colleagues .read],
+      valueOf Item.val d' (nounOf S) = p) ↔ _
+  simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
+    valueOf_read, WithAlternatives.mem_alternatives_map, numeral, mem_image, mem_insert_iff,
+    mem_singleton_iff, exists_exists_and_eq_and]
+  exact ⟨by rintro (rfl | rfl | rfl | rfl) <;> exact ⟨_, by simp, rfl⟩,
+    by rintro ⟨a, (rfl | rfl | rfl | rfl), rfl⟩ <;> simp⟩
+
+theorem withAlternativesOf_wrote (k : ℕ) (S : Set (Fin 2)) :
+    withAlternativesOf Item.val Item.scale (negSubjTogether (.num k) .colleagues .wrote)
+        (nounOf S) =
+      (Prod.snd ⁻¹' ·) <$> (compl <$> numeral {1, 2, 3, 4} wrotePaperTogether k S) := by
+  refine WithAlternatives.ext (valueOf_wrote k S) ?_
+  ext p
+  show (∃ d' ∈ [negSubjTogether (.num 1) .colleagues .wrote,
+    negSubjTogether (.num 2) .colleagues .wrote, negSubjTogether (.num 3) .colleagues .wrote,
+    negSubjTogether (.num 4) .colleagues .wrote], valueOf Item.val d' (nounOf S) = p) ↔ _
+  simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
+    valueOf_wrote, WithAlternatives.mem_alternatives_map, numeral, mem_image, mem_insert_iff,
+    mem_singleton_iff, exists_exists_and_eq_and]
+  exact ⟨by rintro (rfl | rfl | rfl | rfl) <;> exact ⟨_, by simp, rfl⟩,
+    by rintro ⟨a, (rfl | rfl | rfl | rfl), rfl⟩ <;> simp⟩
+
+theorem withAlternativesOf_every (S : Set (Fin 2)) :
+    withAlternativesOf Item.val Item.scale (negSubj .every .students .did) (nounOf S) =
+      (Prod.fst ⁻¹' ·) <$> (compl <$> every didHomework univ S) := by
+  refine WithAlternatives.ext (valueOf_every S) ?_
+  ext p
+  show (∃ d' ∈ [negSubj .every .students .did, negSubj .someQ .students .did],
+    valueOf Item.val d' (nounOf S) = p) ↔ _
+  simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left,
+    valueOf_every, valueOf_someQ, WithAlternatives.mem_alternatives_map, every, mem_insert_iff,
+    mem_singleton_iff, exists_eq_or_imp, exists_eq_left]
+  exact ⟨by rintro (rfl | rfl) <;> exact ⟨_, by simp, rfl⟩,
+    by rintro ⟨a, (rfl | rfl), rfl⟩ <;> simp⟩
+
+/-- The words of the numeral sentences and the universal sentence. `hole` is the noun of the
+item. -/
+inductive Word
+  | not | num (k : ℕ) | all | colleagues | students | read | wrote | did | together | any | hole
+  deriving DecidableEq, Repr
+
+/-- The words by their written forms. -/
+def forms : List (List String × Word) :=
+  [(["i", "don't", "have"], .not), (["not"], .not), (["one"], .num 1), (["four"], .num 4),
+    (["all"], .all), (["colleague", "who", "has"], .colleagues),
+    (["colleagues", "who", "have"], .colleagues), (["students"], .students), (["read"], .read),
+    (["written"], .wrote), (["did"], .did), (["together"], .together), (["any"], .any),
+    (["paper", "of", "mine"], .hole), (["paper"], .hole), (["homework"], .hole)]
+
+/-- The lexicon: the category and the item of each word, the noun of the item a trace. -/
+def lexicon : Word → List (Sigma (DLeaf Item))
+  | .not => [⟨.slash .right (.atom .s) .dot (.atom .s), .word .not⟩]
+  | .num k => [⟨.slash .right subjCat .dot (.atom .n), .word (.num k)⟩]
+  | .all => [⟨.slash .right subjCat .dot (.atom .n), .word .every⟩]
+  | .colleagues => [⟨.atom .n, .word .colleagues⟩]
+  | .students => [⟨.atom .n, .word .students⟩]
+  | .read => [⟨.slash .right vpCat .dot (.atom .q), .word .read⟩]
+  | .wrote => [⟨.slash .right vpCat .dot (.atom .q), .word .wrote⟩]
+  | .did => [⟨.slash .right vpCat .dot (.atom .q), .word .did⟩]
+  | .together => [⟨.slash .left vpCat .dot vpCat, .word .together⟩]
+  | .any => [⟨.slash .right (.atom .q) .dot (.atom .n), .word .any⟩]
+  | .hole => [⟨.atom .n, .trace 1⟩]
+
+/-- The derivations of a sentence over the text of an example. -/
+def derivations (x : Examples.Example) : List (Der Item) :=
+  (wordsOf forms x).toList.flatMap (derivationsOf lexicon)
+
+theorem wordsOf_ex32a :
+    wordsOf forms .ex32a = some [.not, .num 1, .colleagues, .read, .any, .hole] := by
+  decide +kernel
+
+theorem wordsOf_ex32b :
+    wordsOf forms .ex32b = some [.not, .num 4, .colleagues, .read, .any, .hole] := by
+  decide +kernel
+
+theorem wordsOf_ex32c :
+    wordsOf forms .ex32c =
+      some [.not, .num 4, .colleagues, .wrote, .any, .hole, .together] := by
+  decide +kernel
+
+theorem wordsOf_ex37a :
+    wordsOf forms .ex37a = some [.not, .all, .students, .did, .any, .hole] := by
+  decide +kernel
+
+theorem derivations_ex32a : derivations .ex32a = [negSubj (.num 1) .colleagues .read] := by
+  rw [derivations, wordsOf_ex32a]
+  exact (List.flatMap_singleton ..).trans (by rfl)
+
+theorem derivations_ex32b : derivations .ex32b = [negSubj (.num 4) .colleagues .read] := by
+  rw [derivations, wordsOf_ex32b]
+  exact (List.flatMap_singleton ..).trans (by rfl)
+
+theorem derivations_ex32c :
+    derivations .ex32c = [negSubjTogether (.num 4) .colleagues .wrote] := by
+  rw [derivations, wordsOf_ex32c]
+  exact (List.flatMap_singleton ..).trans (by rfl)
+
+theorem derivations_ex37a : derivations .ex37a = [negSubj .every .students .did] := by
+  rw [derivations, wordsOf_ex37a]
+  exact (List.flatMap_singleton ..).trans (by rfl)
+
+/-- A numeral or universal sentence is predicted acceptable when some derivation of its text
+gives a sentence that meets the Revised NPI Licensing Condition at the unrestricted noun. -/
+def Predicted (x : Examples.Example) : Prop :=
+  ∃ d ∈ derivations x,
+    LicensingCondition (fun S ↦ withAlternativesOf Item.val Item.scale d (nounOf S)) univ
+
+end Quant
 
 end Derivation
 
+
+
 /-! ### The judgments -/
 
-/-- The Revised NPI Licensing Condition for the model of an example, read from its intervener, the
-number of its conjoined DPs and the class of its predicate, for the sentences the models
-instantiate. -/
-def licensing? (x : Examples.Example) : Option Prop :=
-  match x.coordination, x.number, x.numeral, x.quantifier, x.predicate with
-  | some .and, some .plural, none, none, some .distributive =>
-      some (Licensed path26 (alternatives ∘ conj haveBlueEyes girls) boys)
-  | some .and, some .plural, none, none, some .collective =>
-      some (Licensed path29 (alternatives ∘ conj wroteTogether girls) boys)
-  | none, none, some .one, none, some .distributive =>
-      some (Licensed path32a (alternatives ∘ numeral readPaper 1) univ)
-  | none, none, some .four, none, some .distributive =>
-      some (Licensed path32b (alternatives ∘ numeral readPaper 4) univ)
-  | none, none, some .four, none, some .collective =>
-      some (Licensed path32c (alternatives ∘ numeral wrotePaperTogether 4) univ)
-  | none, none, none, some .all, none =>
-      some (Licensed path37a (alternatives ∘ every didHomework univ) univ)
-  | _, _, _, _, _ => none
+/-- An example is predicted acceptable when some derivation of its text gives a sentence that
+meets the Revised NPI Licensing Condition. -/
+def Predicted (x : Examples.Example) : Prop := Coord.Predicted x ∨ Quant.Predicted x
 
-theorem rows_licensing (x : Examples.Example) : ∀ p ∈ licensing? x,
-    (x.datum.judgment.band = .accepted ↔ p) := by
-  cases x <;> rintro p ⟨⟩ <;>
-    first
-      | exact iff_of_false (by decide) (licensed_path26_iff.not.2 not_licensingCondition_sentence26)
-      | exact iff_of_true rfl (licensed_path29_iff.2 licensingCondition_sentence29)
-      | exact iff_of_true rfl (licensed_path32a_iff.2 licensingCondition_sentence32a)
-      | exact iff_of_false (by decide)
-          (licensed_path32b_iff.not.2 not_licensingCondition_sentence32b)
-      | exact iff_of_true rfl (licensed_path32c_iff.2 licensingCondition_sentence32c)
-      | exact iff_of_false (by decide)
-          (licensed_path37a_iff.not.2 not_licensingCondition_sentence37a)
+/-- The examples whose text one of the two lexica reads. -/
+def covered (x : Examples.Example) : Bool :=
+  (wordsOf Coord.forms x).isSome || (wordsOf Quant.forms x).isSome
 
-theorem filter_isSome_licensing? :
-    Examples.Example.all.filter (fun x ↦ (licensing? x).isSome) =
-      [.ex26, .ex29, .ex32a, .ex32b, .ex32c, .ex37a] := by
-  decide
+theorem filter_covered :
+    Examples.Example.all.filter covered = [.ex26, .ex29, .ex32a, .ex32b, .ex32c, .ex37a] := by
+  decide +kernel
+
+theorem Coord.not_predicted_ex26 : ¬Coord.Predicted .ex26 := fun ⟨d, hd, h⟩ ↦ by
+  rw [Coord.derivations_ex26, List.mem_singleton] at hd
+  subst hd
+  rw [funext (Coord.withAlternativesOf_negCoord_and .blue)] at h
+  exact not_licensingCondition_sentence26 h
+
+theorem Coord.predicted_ex29 : Coord.Predicted .ex29 :=
+  ⟨_, by rw [Coord.derivations_ex29]; exact List.mem_singleton_self _, by
+    rw [funext (Coord.withAlternativesOf_negCoord_and .wrote)]
+    exact licensingCondition_sentence29⟩
+
+theorem Quant.predicted_ex32a : Quant.Predicted .ex32a :=
+  ⟨_, by rw [Quant.derivations_ex32a]; exact List.mem_singleton_self _, by
+    rw [funext (Quant.withAlternativesOf_read 1)]
+    exact (licensingCondition_preimage Prod.fst_surjective).2 licensingCondition_sentence32a⟩
+
+theorem Quant.not_predicted_ex32b : ¬Quant.Predicted .ex32b := fun ⟨d, hd, h⟩ ↦ by
+  rw [Quant.derivations_ex32b, List.mem_singleton] at hd
+  subst hd
+  rw [funext (Quant.withAlternativesOf_read 4)] at h
+  exact not_licensingCondition_sentence32b
+    ((licensingCondition_preimage Prod.fst_surjective).1 h)
+
+theorem Quant.predicted_ex32c : Quant.Predicted .ex32c :=
+  ⟨_, by rw [Quant.derivations_ex32c]; exact List.mem_singleton_self _, by
+    rw [funext (Quant.withAlternativesOf_wrote 4)]
+    exact (licensingCondition_preimage Prod.snd_surjective).2 licensingCondition_sentence32c⟩
+
+theorem Quant.not_predicted_ex37a : ¬Quant.Predicted .ex37a := fun ⟨d, hd, h⟩ ↦ by
+  rw [Quant.derivations_ex37a, List.mem_singleton] at hd
+  subst hd
+  rw [funext Quant.withAlternativesOf_every] at h
+  exact not_licensingCondition_sentence37a
+    ((licensingCondition_preimage Prod.fst_surjective).1 h)
+
+/-- An example whose text the lexica read is acceptable exactly when some derivation over its
+text gives a sentence that meets the Revised NPI Licensing Condition: the conjunctions (26) and
+(29), the numerals (32a), (32b) and (32c), and the universal (37a). -/
+theorem derivations_licensing (x : Examples.Example) (h : covered x = true) :
+    x.datum.judgment.band = .accepted ↔ Predicted x := by
+  have hq26 : Quant.derivations .ex26 = [] := by
+    rw [Quant.derivations, show wordsOf Quant.forms .ex26 = none by decide +kernel]; rfl
+  have hc32b : Coord.derivations .ex32b = [] := by
+    rw [Coord.derivations, show wordsOf Coord.forms .ex32b = none by decide +kernel]; rfl
+  have hc37a : Coord.derivations .ex37a = [] := by
+    rw [Coord.derivations, show wordsOf Coord.forms .ex37a = none by decide +kernel]; rfl
+  cases x <;> try exact absurd h (by decide +kernel)
+  · exact iff_of_false (by decide) fun hp ↦ hp.elim Coord.not_predicted_ex26
+      fun ⟨_, hd, _⟩ ↦ by rw [hq26] at hd; exact List.not_mem_nil hd
+  · exact iff_of_true (by decide) (.inl Coord.predicted_ex29)
+  · exact iff_of_true (by decide) (.inr Quant.predicted_ex32a)
+  · exact iff_of_false (by decide) fun hp ↦ hp.elim
+      (fun ⟨_, hd, _⟩ ↦ by rw [hc32b] at hd; exact List.not_mem_nil hd)
+      Quant.not_predicted_ex32b
+  · exact iff_of_true (by decide) (.inr Quant.predicted_ex32c)
+  · exact iff_of_false (by decide) fun hp ↦ hp.elim
+      (fun ⟨_, hd, _⟩ ↦ by rw [hc37a] at hd; exact List.not_mem_nil hd)
+      Quant.not_predicted_ex37a
+
 
 /-- The entailment from the premise to the hypothesis of an inference judgment in the models, for
 the sentences the models instantiate. -/
