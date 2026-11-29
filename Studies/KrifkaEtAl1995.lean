@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Generic
-public import Linglib.Semantics.Conditionals.Generic
+public import Linglib.Semantics.Conditionals.Basic
 
 /-!
 # Krifka et al. (1995): the semantics of the generic operator
