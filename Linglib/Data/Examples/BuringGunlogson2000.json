@@ -1,0 +1,211 @@
+{
+  "features": [
+    {"key": "negation", "lean": "negation", "type": "Negation",
+     "doc": "The negative determiner of the question, where it has one.",
+     "levels": [
+       {"name": "no", "label": "no", "doc": "English *no*"},
+       {"name": "notSome", "label": "notSome", "doc": "English *not some*, as *isn't there some*"},
+       {"name": "kein", "label": "kein", "doc": "German *kein*"},
+       {"name": "nichtEin", "label": "nichtEin", "doc": "German *nicht ein*"}]},
+    {"key": "item", "lean": "item", "type": "Item",
+     "doc": "The polarity item of the example.",
+     "levels": [
+       {"name": "either", "label": "either", "doc": "English *either*"},
+       {"name": "too", "label": "too", "doc": "English *too*"},
+       {"name": "brauchen", "label": "brauchen", "doc": "German *brauchen* 'need' with an infinitive"}]}
+  ],
+  "index": {"type": "Example", "doc": "The examples of the paper."},
+  "examples": [
+  {
+    "id": "buringgunlogson2000_ex13a",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(13a)"},
+    "language": "stan1293",
+    "primaryText": "Isn't Jane coming either?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["item", "either"]],
+    "comment": "The negative polarity item forces the inner negation reading; the pair is Ladd's (1981).",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex13b",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(13b)"},
+    "language": "stan1293",
+    "primaryText": "Isn't Jane coming too?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["item", "too"]],
+    "comment": "The positive polarity item forces the outer negation reading; the pair is Ladd's (1981).",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex14a",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(14a)"},
+    "language": "stan1293",
+    "primaryText": "Is there no vegetarian restaurant either?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "no"], ["item", "either"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex14a_too",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(14a)"},
+    "language": "stan1293",
+    "primaryText": "Is there no vegetarian restaurant too?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "no"], ["item", "too"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex14b",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(14b)"},
+    "language": "stan1293",
+    "primaryText": "Isn't there some vegetarian restaurant too?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "notSome"], ["item", "too"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex14b_either",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(14b)"},
+    "language": "stan1293",
+    "primaryText": "Isn't there some vegetarian restaurant either?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "notSome"], ["item", "either"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex15a",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(15a)"},
+    "language": "stan1295",
+    "primaryText": "Sie braucht eine Entschuldigung mitzubringen.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Sie", "she"], ["braucht", "needs"], ["eine", "an"], ["Entschuldigung", "excuse"],
+      ["mitzubringen", "with-to-bring"]
+    ],
+    "translation": "She needs to bring an excuse.",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["item", "brauchen"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex15b",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(15b)"},
+    "language": "stan1295",
+    "primaryText": "Niemand braucht eine Entschuldigung mitzubringen.",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Niemand", "nobody"], ["braucht", "needs"], ["eine", "an"], ["Entschuldigung", "excuse"],
+      ["mitzubringen", "with-to-bring"]
+    ],
+    "translation": "Nobody needs to bring an excuse.",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["item", "brauchen"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex15c",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(15c)"},
+    "language": "stan1295",
+    "primaryText": "Braucht sie eine Entschuldigung mitzubringen?",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Braucht", "needs"], ["sie", "she"], ["eine", "an"], ["Entschuldigung", "excuse"],
+      ["mitzubringen", "with-to-bring"]
+    ],
+    "translation": "Does she need to bring an excuse?",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["item", "brauchen"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex16",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(16)"},
+    "language": "stan1295",
+    "primaryText": "Brauchst Du keine Entschuldigung mitzubringen?",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Brauchst", "need"], ["Du", "you"], ["keine", "no"], ["Entschuldigung", "excuse"],
+      ["mitzubringen", "with-to-bring"]
+    ],
+    "translation": "Don't you need to bring an excuse?",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "kein"], ["item", "brauchen"]],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "buringgunlogson2000_ex16_nichtEin",
+    "source": {"bibkey": "buring-gunlogson-2000", "paperLabel": "(16)"},
+    "language": "stan1295",
+    "primaryText": "Brauchst Du nicht eine Entschuldigung mitzubringen?",
+    "discourseSegments": [],
+    "glossedTokens": [
+      ["Brauchst", "need"], ["Du", "you"], ["nicht", "not"], ["eine", "a"], ["Entschuldigung", "excuse"],
+      ["mitzubringen", "with-to-bring"]
+    ],
+    "translation": "Don't you need to bring an excuse?",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [["negation", "nichtEin"], ["item", "brauchen"]],
+    "comment": "",
+    "verified": "page-image"
+  }
+]
+}

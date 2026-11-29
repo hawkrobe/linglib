@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `KratzerShimoyama2002` — typed example data
@@ -195,6 +197,21 @@ def ex24e : Datum :=
     readings := []
     paperFeatures := [("intervener", "(irgend)jemand"), ("feature", "exists"), ("order", "wh-first")] }
 
+def ex6 : Datum :=
+  { id := "kratzershimoyama2002_ex6"
+    source := ⟨"kratzer-shimoyama-2002", "(6)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Irgendjemand hat angerufen."
+    glossedTokens := [("Irgendjemand", "irgend-one"), ("hat", "has"), ("angerufen", "called")]
+    glossedWords := [⟨['I', 'r', 'g', 'e', 'n', 'd', 'j', 'e', 'm', 'a', 'n', 'd'], ['i', 'r', 'g', 'e', 'n', 'd', '-', 'o', 'n', 'e'], []⟩, ⟨['h', 'a', 't'], ['h', 'a', 's'], [⟨['h', 'a', 't'], ['h', 'a', 's'], none⟩]⟩, ⟨['a', 'n', 'g', 'e', 'r', 'u', 'f', 'e', 'n'], ['c', 'a', 'l', 'l', 'e', 'd'], [⟨['a', 'n', 'g', 'e', 'r', 'u', 'f', 'e', 'n'], ['c', 'a', 'l', 'l', 'e', 'd'], none⟩]⟩]
+    lgrConformance := some .wordAligned
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [] }
+
 def ex12 : Datum :=
   { id := "kratzershimoyama2002_ex12"
     source := ⟨"kratzer-shimoyama-2002", "(12)"⟩
@@ -300,6 +317,27 @@ def ex22 : Datum :=
     readings := []
     paperFeatures := [("context", "question")] }
 
-def all : List Datum := [ex23a, ex23b, ex23c, ex23d, ex23e, ex23f, ex23g, ex24a, ex24b, ex24c, ex24d, ex24e, ex12, ex13, ex16, ex17, ex18, ex21, ex22]
+def all : List Datum := [ex23a, ex23b, ex23c, ex23d, ex23e, ex23f, ex23g, ex24a, ex24b, ex24c, ex24d, ex24e, ex6, ex12, ex13, ex16, ex17, ex18, ex21, ex22]
+
+/-- The environment in which *irgendein* occurs. -/
+inductive Context where
+  /-- question: an embedded question -/
+  | question
+  /-- doubtVerb: the complement of *bezweifeln* 'doubt' -/
+  | doubtVerb
+  /-- modalPossibility: under a possibility modal -/
+  | modalPossibility
+  /-- modalNecessity: under a necessity modal -/
+  | modalNecessity
+  /-- nobody: under *niemand* 'nobody' -/
+  | nobody
+  /-- negation: under inflectional negation *nicht* -/
+  | negation
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `context`. -/
+def context (e : Datum) : Option Context :=
+  e.parse? "context" [("question", .question), ("doubtVerb", .doubtVerb), ("modalPossibility", .modalPossibility),
+    ("modalNecessity", .modalNecessity), ("nobody", .nobody), ("negation", .negation)]
 
 end KratzerShimoyama2002.Examples

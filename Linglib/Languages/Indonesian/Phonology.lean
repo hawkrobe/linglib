@@ -142,6 +142,13 @@ inventory. -/
 theorem subset_ind : (consonants ∪ vowels).erase y ⊆ Inventories.Indonesian.ind.segments :=
   Inventory.subset_segments_iff.2 (by decide)
 
+/-! ### Spelling -/
+
+/-- `ofGlyph? g` is the phoneme that the symbol `g` writes: the segment of a glyph of PHOIBLE's
+Standard Indonesian inventory, or the palatal glide for `j`, which the inventory lacks. -/
+def ofGlyph? (g : String) : Option Segment :=
+  if g = "j" then some y else Inventories.Indonesian.ind.segment? g
+
 /-! ### Natural classes -/
 
 /-- The segments that a preceding nasal assimilates to, which are the obstruents. The glottal

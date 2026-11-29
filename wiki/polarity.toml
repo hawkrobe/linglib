@@ -1,0 +1,40 @@
+# A topic of the wiki: its articles in an order to read them in. An article draws on files, or on
+# a section of a file written `Module#Heading`; `scripts/gen_checks_pages.py` sets each as a page
+# and refuses an order in which an article states something in terms of a later one. A category
+# lists the declarations of a type that its files define, each on a page of everything stated
+# about it.
+
+title = "Polarity sensitivity"
+# The file whose opening sentence says what the topic is.
+lead = "Linglib.Semantics.Polarity.Item"
+
+[[article]]
+title = "Polarity items"
+sections = ["Linglib.Semantics.Polarity.Item"]
+
+[[article]]
+title = "The strengths of negation"
+sections = ["Linglib.Semantics.Negation.Strength.Basic"]
+
+[[article]]
+title = "Strength as order theory"
+sections = ["Linglib.Semantics.Negation.Strength.Hom",
+            "Linglib.Semantics.Negation.Strength.Ideal"]
+
+[[article]]
+title = "Licensing conditions"
+sections = ["Linglib.Semantics.Polarity.Licensing"]
+
+[[article]]
+title = "The strength of each construction"
+sections = ["Linglib.Semantics.Polarity.Context.Boolean",
+            "Linglib.Semantics.Polarity.Context.Quantifier",
+            "Linglib.Semantics.Polarity.Context.Degree",
+            "Linglib.Semantics.Polarity.Context.Clause",
+            "Linglib.Semantics.Polarity.Context.Attitude",
+            "Linglib.Semantics.Polarity.Context.Focus"]
+
+[[article]]
+title = "Domains"
+sections = ["Linglib.Semantics.Polarity.Basic",
+            "Linglib.Semantics.Polarity.Environment"]

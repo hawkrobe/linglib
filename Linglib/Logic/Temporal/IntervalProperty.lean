@@ -13,17 +13,17 @@ of a kind, or of the spans an adverbial names. The property `(· = i)` holds of 
 `i`, and `(· ≤ i)` of `i` and its subintervals, as a state that lasts throughout `i` does.
 
 Operators on interval properties are possibility and necessity, `◇[R]` and `□[R]`, along
-relations between intervals. Along inclusion, `{x | x.2 ≤ x.1}`, `inclusive p` holds at `t` when
+relations between intervals. Along inclusion, `{x | x.snd ≤ x.fst}`, `inclusive p` holds at `t` when
 `p` holds at some
 subinterval of `t`, and `durative p` when `p` holds at every subinterval of `t`. A monotone
 interval property is one closed under superintervals, and an antitone one is closed under
 subintervals: `inclusive p` is monotone and equals `p` when `p` is monotone, and `durative p` is
 antitone and equals `p` when `p` is antitone. Possibility over superintervals,
-`◇[{x | x.1 ≤ x.2}] p`, is left adjoint to `durative`, and what it yields is antitone.
+`◇[{x | x.fst ≤ x.snd}] p`, is left adjoint to `durative`, and what it yields is antitone.
 
 The time trace `timeTrace p` of an interval property is the set of moments its intervals cover,
 which are the moments `a` at which `p` is possible along containment,
-`◇[{x | x.1 ≤ x.2}] p (.pure a)`. The trace of `(· = i)` and of `(· ≤ i)` is `i`.
+`◇[{x | x.fst ≤ x.snd}] p (.pure a)`. The trace of `(· = i)` and of `(· ≤ i)` is `i`.
 
 ## Main definitions
 
@@ -61,12 +61,12 @@ variable {T : Type*} [Preorder T] {p q : NonemptyInterval T → Prop} {s t : Non
 /-- `inclusive p` holds at an interval when `p` holds at some subinterval of it, the inclusive
 reading of an interval adverbial, *in*. -/
 def inclusive (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
-  ◇[{x : NonemptyInterval T × NonemptyInterval T | x.2 ≤ x.1}] p
+  ◇[{x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst}] p
 
 /-- `durative p` holds at an interval when `p` holds at every subinterval of it, the durative
 reading of an interval adverbial, *throughout*. -/
 def durative (p : NonemptyInterval T → Prop) : NonemptyInterval T → Prop :=
-  □[{x : NonemptyInterval T × NonemptyInterval T | x.2 ≤ x.1}] p
+  □[{x : NonemptyInterval T × NonemptyInterval T | x.snd ≤ x.fst}] p
 
 theorem inclusive_iff : inclusive p t ↔ ∃ s ≤ t, p s := by
   simp [inclusive, diamond_iff]
@@ -122,25 +122,25 @@ theorem durative_iff_of_monotone (hp : Monotone p) : durative p t ↔ ∀ a ∈ 
 
 /-! ### Superintervals
 
-Possibility along containment, `◇[{x | x.1 ≤ x.2}] p`, holds at an interval when `p` holds at
+Possibility along containment, `◇[{x | x.fst ≤ x.snd}] p`, holds at an interval when `p` holds at
 some interval that contains it. -/
 
 /-- Possibility over superintervals is left adjoint to necessity over subintervals. -/
 theorem gc_diamond_le_durative :
     GaloisConnection
       (fun p : NonemptyInterval T → Prop ↦
-        ◇[{x : NonemptyInterval T × NonemptyInterval T | x.1 ≤ x.2}] p)
+        ◇[{x : NonemptyInterval T × NonemptyInterval T | x.fst ≤ x.snd}] p)
       durative :=
   diamond_box_gc _
 
 /-- A property that holds at some superinterval is closed under subintervals. -/
 theorem antitone_diamond_le (p : NonemptyInterval T → Prop) :
-    Antitone (◇[{x : NonemptyInterval T × NonemptyInterval T | x.1 ≤ x.2}] p) :=
+    Antitone (◇[{x : NonemptyInterval T × NonemptyInterval T | x.fst ≤ x.snd}] p) :=
   fun _ _ hst ⟨u, hu, hp⟩ ↦ ⟨u, le_trans hst hu, hp⟩
 
 theorem durative_diamond_le (p : NonemptyInterval T → Prop) :
-    durative (◇[{x : NonemptyInterval T × NonemptyInterval T | x.1 ≤ x.2}] p) =
-      ◇[{x : NonemptyInterval T × NonemptyInterval T | x.1 ≤ x.2}] p :=
+    durative (◇[{x : NonemptyInterval T × NonemptyInterval T | x.fst ≤ x.snd}] p) =
+      ◇[{x : NonemptyInterval T × NonemptyInterval T | x.fst ≤ x.snd}] p :=
   durative_eq_of_antitone (antitone_diamond_le p)
 
 /-! ### The time trace -/
@@ -229,7 +229,8 @@ open ModalLogic in
 /-- The time trace holds the moments at which the property is possible along containment. -/
 theorem mem_timeTrace_iff_diamond {T : Type*} [PartialOrder T] {p : NonemptyInterval T → Prop}
     {a : T} :
-    a ∈ timeTrace p ↔ ◇[{x : NonemptyInterval T × NonemptyInterval T | x.1 ≤ x.2}] p (.pure a) := by
+    a ∈ timeTrace p ↔
+      ◇[{x : NonemptyInterval T × NonemptyInterval T | x.fst ≤ x.snd}] p (.pure a) := by
   simp only [mem_timeTrace, diamond_iff]
   exact exists_congr fun i ↦ and_comm.trans (and_congr_left fun _ ↦
     NonemptyInterval.pure_le_iff.symm)

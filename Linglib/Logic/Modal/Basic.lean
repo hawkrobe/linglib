@@ -41,8 +41,7 @@ identity lemmas are `SetRel.core_comp`, `SetRel.preimage_comp` and `SetRel.core_
 negation duals, antitonicity in the relation and the order embedding
 are `SetRel.preimage_compl`, `SetRel.core_subset_core_left` and `SetRel.preimage_le_preimage_iff`;
 propositions stated as sets use mathlib's lemmas directly. The axioms of
-modal logic and the frame conditions they define are in `Logic/Modal/Definability.lean`, and the
-operators as bundled morphisms in `Logic/Modal/Hom.lean`.
+modal logic and the frame conditions they define are in `Logic/Modal/Definability.lean`.
 
 ## References
 
@@ -223,13 +222,19 @@ end Galois
 
 /-! ### Composition and iteration -/
 
-variable {W : Type*} (R : SetRel W W)
+section Comp
 
-theorem box_comp (S : SetRel W W) (p : W → Prop) : □[R ○ S] p = □[R] (□[S] p) :=
+variable {α β γ : Type*} (R : SetRel α β) (S : SetRel β γ)
+
+theorem box_comp (p : γ → Prop) : □[R ○ S] p = □[R] (□[S] p) :=
   congrArg Set.memOrderIso (core_comp R S _)
 
-theorem diamond_comp (S : SetRel W W) (p : W → Prop) : ◇[R ○ S] p = ◇[R] (◇[S] p) := by
+theorem diamond_comp (p : γ → Prop) : ◇[R ○ S] p = ◇[R] (◇[S] p) := by
   simp only [diamond_eq_preimage, Function.comp_apply, OrderIso.symm_apply_apply, preimage_comp]
+
+end Comp
+
+variable {W : Type*} (R : SetRel W W)
 
 /-- Iterated necessity is the iterated core. -/
 theorem setOf_box_iterate (n : ℕ) (p : W → Prop) :

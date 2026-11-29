@@ -109,6 +109,14 @@ theorem language_preimage_map {β : Type*} (k : ℕ) (G : StrictlyPiecewiseGramm
   refine ⟨fun h t ht ⟨s, hs, e⟩ ↦ e ▸ h s (by simpa [e] using ht) hs,
     fun h s hs hsw ↦ h _ (by simpa using hs) ⟨s, hsw, rfl⟩⟩
 
+theorem language_preimage_filter (k : ℕ) (G : StrictlyPiecewiseGrammar α) (p : α → Prop)
+    [DecidablePred p] :
+    language k {s | s.filter p ∈ G} = {w | w.filter p ∈ G.language k} := by
+  refine Set.ext fun w ↦ ⟨fun h s hs hsw ↦ ?_,
+    fun h s hs hsw ↦ h _ ((List.length_filter_le _ _).trans hs) (hsw.filter _)⟩
+  have : s.filter p ∈ G := h s hs (hsw.trans List.filter_sublist)
+  rwa [List.filter_eq_self.2 fun a ha ↦ (List.mem_filter.1 (hsw.subset ha)).2] at this
+
 theorem mem_language_iff_forall_mem_sublistsLen (k : ℕ) (G : StrictlyPiecewiseGrammar α)
     (w : List α) :
     w ∈ G.language k ↔ ∀ j ≤ k, ∀ s ∈ w.sublistsLen j, s ∈ G := by
@@ -159,6 +167,13 @@ theorem IsStrictlyPiecewise.preimage_map {β : Type*} (h : L.IsStrictlyPiecewise
     IsStrictlyPiecewise (List.map f ⁻¹' L) k := by
   obtain ⟨G, rfl⟩ := h
   exact ⟨_, StrictlyPiecewiseGrammar.language_preimage_map k G f⟩
+
+/-- Strictly piecewise languages are closed under preimage by erasure, since a subsequence of
+what is left of a word is a subsequence of the word. -/
+theorem IsStrictlyPiecewise.preimage_filter (h : L.IsStrictlyPiecewise k) (p : α → Prop)
+    [DecidablePred p] : IsStrictlyPiecewise {w | w.filter p ∈ L} k := by
+  obtain ⟨G, rfl⟩ := h
+  exact ⟨_, StrictlyPiecewiseGrammar.language_preimage_filter k G p⟩
 
 /-- SP languages are sublist-closed. -/
 theorem IsStrictlyPiecewise.isSublistClosed (h : L.IsStrictlyPiecewise k) : L.IsSublistClosed := by

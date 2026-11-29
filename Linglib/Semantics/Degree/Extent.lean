@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.UpperLower.Linear
-public import Linglib.Semantics.Negation.Polarity
+public import Linglib.Semantics.Polarity.Basic
 public import Mathlib.Order.Interval.Set.LinearOrder
 public import Mathlib.Order.Interval.Set.OrdConnected
 

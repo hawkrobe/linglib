@@ -16,6 +16,7 @@ public import Linglib.Core.Computability.TransitionMonoid
 public import Linglib.Core.GroupTheory.Congruence.Syntactic
 public import Linglib.Core.Algebra.Group.Subquotient
 public import Linglib.Core.Algebra.FreeMonoid.Basic
+public import Linglib.Core.Computability.Language
 public import Linglib.Core.Computability.MyhillNerode
 
 /-!
@@ -141,32 +142,26 @@ noncomputable def syntacticMonoidReverseEquiv (L : Language α) :
 
 /-! ### Universal property -/
 
-/-- `φ` *recognizes* `L` when `L` is the `FreeMonoid.ofList`-pullback of a union of
-`φ`-fibres. -/
+/-- `φ` *recognizes* `L` when `L` is the inverse image of a set under `φ`. -/
 def Recognizes {M : Type*} [Monoid M] (φ : FreeMonoid α →* M) (L : Language α) : Prop :=
-  ∃ S : Set M, L = FreeMonoid.ofList ⁻¹' (φ ⁻¹' S)
+  ∃ S : Set M, FreeMonoid.toList ⁻¹' L = φ ⁻¹' S
 
 section
 
 variable {M : Type*} [Monoid M] {φ : FreeMonoid α →* M}
 
 theorem recognizes_iff_ker_le : Recognizes φ L ↔ Con.ker φ ≤ syntacticCon L :=
-  (exists_congr fun S ↦ ⟨by rintro rfl; rfl, fun h ↦ by rw [← h]; rfl⟩).trans
-    (Con.ker_le_syntactic_iff (S := FreeMonoid.toList ⁻¹' L)).symm
-
-theorem ker_le_syntacticCon_of_recognizes (hrec : Recognizes φ L) :
-    Con.ker φ ≤ syntacticCon L :=
-  recognizes_iff_ker_le.1 hrec
+  Con.ker_le_syntactic_iff.symm
 
 theorem Recognizes.comap {β : Type*} (hrec : Recognizes φ L) (ψ : FreeMonoid β →* FreeMonoid α) :
-    Recognizes (φ.comp ψ) {w : List β | (ψ (FreeMonoid.ofList w)).toList ∈ L} := by
-  obtain ⟨S, rfl⟩ := hrec
-  exact ⟨S, rfl⟩
+    Recognizes (φ.comp ψ) (stringComap ψ L) :=
+  let ⟨S, hS⟩ := hrec
+  ⟨S, congrArg (ψ ⁻¹' ·) hS⟩
 
 theorem Recognizes.syntacticMonoid_isSubquotient (hrec : Recognizes φ L) :
     Monoid.IsSubquotient L.SyntacticMonoid M :=
   ((Monoid.IsSubquotient.of_surjective _ <| Con.lift_surjective_of_surjective
-      ((ker_le_syntacticCon_of_recognizes hrec).trans L.ker_toSyntacticMonoid.ge)
+      ((recognizes_iff_ker_le.1 hrec).trans L.ker_toSyntacticMonoid.ge)
       L.syntacticCon.mk'_surjective).trans (Con.quotientKerEquivRange φ).isSubquotient).trans
     (Submonoid.isSubquotient _)
 
@@ -177,21 +172,47 @@ theorem recognizes_toSyntacticMonoid (L : Language α) : Recognizes L.toSyntacti
 
 /-! ### Connection to the minimal DFA -/
 
-theorem recognizes_transitionHom {σ : Type*} (M : DFA α σ) :
-    Recognizes M.transitionHom M.accepts :=
+section DFA
+
+variable {σ : Type*} {M : DFA α σ}
+
+theorem recognizes_transitionHom (M : DFA α σ) : Recognizes M.transitionHom M.accepts :=
   ⟨{t | t.unop M.start ∈ M.accept}, rfl⟩
+
+/-- In a DFA whose states are all reachable and pairwise distinguishable, two words are
+syntactically congruent exactly when they induce the same transformation of the states. -/
+theorem syntacticCon_accepts_eq_ker_transitionHom (hacc : Function.Surjective M.eval)
+    (hred : Function.Injective M.acceptsFrom) :
+    M.accepts.syntacticCon = Con.ker M.transitionHom :=
+  Con.ext fun u v ↦ by
+    simp only [syntacticCon_iff_leftQuotient, leftQuotient_accepts_apply, hred.eq_iff, DFA.eval,
+      DFA.evalFrom_of_append, Con.ker_rel, DFA.transitionHom_eq_iff]
+    exact ⟨fun h s ↦ by obtain ⟨x, rfl⟩ := hacc s; exact h x, fun h x ↦ h _⟩
+
+theorem syntacticClass_accepts_eq_one_iff (hacc : Function.Surjective M.eval)
+    (hred : Function.Injective M.acceptsFrom) {w : List α} :
+    M.accepts.syntacticClass w = 1 ↔ ∀ s, M.evalFrom s w = s := by
+  rw [← syntacticClass_nil, syntacticClass, syntacticClass, toSyntacticMonoid_eq_iff,
+    syntacticCon_accepts_eq_ker_transitionHom hacc hred, Con.ker_rel, DFA.transitionHom_eq_iff]
+  rfl
+
+end DFA
 
 @[simp] theorem evalFrom_toDFA (s : Set.range L.leftQuotient) (w : List α) :
     (L.toDFA.evalFrom s w).val = s.val.leftQuotient w := by
   induction w using List.reverseRecOn <;> simp_all [leftQuotient_append]
 
-theorem ker_transitionHom_toDFA_iff {u v : FreeMonoid α} :
-    Con.ker L.toDFA.transitionHom u v ↔
-      ∀ x, L.leftQuotient (x ++ u.toList) = L.leftQuotient (x ++ v.toList) := by
-  simp [DFA.transitionHom_eq_iff, Subtype.ext_iff, ← leftQuotient_append]
+theorem eval_toDFA_surjective (L : Language α) : Function.Surjective L.toDFA.eval := by
+  rintro ⟨_, x, rfl⟩
+  exact ⟨x, Subtype.ext (by simp [DFA.eval])⟩
 
-theorem syntacticCon_eq_ker_transitionHom : L.syntacticCon = Con.ker L.toDFA.transitionHom :=
-  Con.ext fun _ _ ↦ syntacticCon_iff_leftQuotient.trans ker_transitionHom_toDFA_iff.symm
+theorem acceptsFrom_toDFA (s : Set.range L.leftQuotient) : L.toDFA.acceptsFrom s = s.val := by
+  ext w
+  simp [DFA.mem_acceptsFrom, mem_leftQuotient]
+
+theorem syntacticCon_eq_ker_transitionHom : L.syntacticCon = Con.ker L.toDFA.transitionHom := by
+  simpa using syntacticCon_accepts_eq_ker_transitionHom L.eval_toDFA_surjective
+    fun s t h ↦ Subtype.ext (by simpa only [acceptsFrom_toDFA] using h)
 
 /-- The syntactic monoid of `L` is the transition monoid of its minimal DFA. -/
 noncomputable def syntacticMonoidEquivTransitionMonoid (L : Language α) :

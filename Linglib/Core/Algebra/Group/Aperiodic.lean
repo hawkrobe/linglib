@@ -103,4 +103,18 @@ theorem IsAperiodic.of_mulEquiv {N : Type*} [Monoid N] (e : M ≃* N) (hM : IsAp
     IsAperiodic N :=
   hM.of_surjective (f := e.toMonoidHom) e.surjective
 
+/-- In an aperiodic monoid a product is `1` only when both factors are. -/
+@[to_additive]
+theorem IsAperiodic.mul_eq_one_iff (h : IsAperiodic M) {a b : M} :
+    a * b = 1 ↔ a = 1 ∧ b = 1 := by
+  refine ⟨fun hab ↦ ?_, by rintro ⟨rfl, rfl⟩; exact one_mul 1⟩
+  obtain ⟨n, hn⟩ := h
+  have key (k : ℕ) : a ^ k * b ^ k = 1 := by
+    induction k with
+    | zero => simp
+    | succ k ih => rw [pow_succ, pow_succ', mul_assoc, ← mul_assoc a, hab, one_mul, ih]
+  constructor
+  · rw [← mul_one a, ← key n, ← mul_assoc, ← pow_succ', hn]
+  · rw [← one_mul b, ← key n, mul_assoc, ← pow_succ, hn]
+
 end Monoid

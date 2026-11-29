@@ -18,8 +18,9 @@ constituent it modifies, repetitive on a change-of-state predicate and restituti
 state inside it, and a predicate that entails another gives the stronger presupposition, which
 is why the repetitive reading entails the restitutive one. It is monotone in the relation
 (`ModalLogic.diamond_le_diamond_iff`), and where the eventualities are times and `R` relates a
-time to the earlier times it is the past of tense logic (`Tense.diamond_toSetRel_past`). The phasal
-verbs *stop*, *start* and *continue* presuppose the same possibility of a prior state
+time to the earlier times it is the past of tense logic (`Tense.diamond_toSetRel_past`). The
+earlier eventuality may be separated from the one asserted, where the phasal verbs *stop*,
+*start* and *continue* presuppose an unbroken stretch up to the time of evaluation
 (`Semantics/Aspect/Phasal.lean`).
 
 ## Main definitions

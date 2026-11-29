@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Spanish polarity items
@@ -17,6 +17,11 @@ questions expecting the answer 'no', and after *antes de*, *antes que* and *sin*
 (§27.5.6). The series is Haspelmath's type of negative indefinites that co-occur with
 verbal negation in some positions and not in others.
 
+## Implementation notes
+
+An entry records the form of a word. The sentences in which the grammar prints the words with
+their positive meaning, and the one it stars, are rows of `Data/Examples/ButtEtAl2019.json`.
+
 ## References
 
 * [butt-benjamin-2019]
@@ -32,32 +37,36 @@ open PolarityItem
 /-- *nadie* 'nobody', 'anybody', as in *es dudoso que nadie pueda pasar por nativo* 'it's doubtful
 whether anyone can pass as a native', *la mayor tontería que haya dicho nadie* 'the most stupid
 thing anyone has said', *él tenía la culpa por llegar antes que nadie* 'it was his fault for
-arriving before anyone else'. -/
+arriving before anyone else'. It stands in a constituent question, *¿quién ha visto a nadie que
+trabaje más que él?* 'who has ever seen anyone who works more than he does?'. -/
 def nadie : PolarityItem :=
-  { form := "nadie", licensor := some .weak }
+  { form := "nadie" }
 
 /-- *nada* 'nothing', 'anything', as in *más que nada, es taimado* 'more than anything, he's
 cunning', *pocos libros dirían nada semejante* 'few books would say anything similar', *he venido
-sin nada* 'I've come without anything'. -/
+sin nada* 'I've come without anything'. It stands in a constituent question, *¿a usted cuándo le
+han preguntado nada?* 'when did anyone ask you anything?'. -/
 def nada : PolarityItem :=
-  { form := "nada", licensor := some .weak }
+  { form := "nada" }
 
 /-- *ninguno* 'none', 'any', as in *es más lista que ninguno de los otros* 'she's cleverer than any
 of the others', literary *si he sido insincero con ninguno de vosotros* 'if I have been insincere
 with any of you'. -/
 def ninguno : PolarityItem :=
-  { form := "ninguno", licensor := some .weak }
+  { form := "ninguno" }
 
 /-- *nunca* 'never', 'ever', as in *salió más temprano que nunca* 'she went out earlier than ever
 before', *¿quién hubiera pensado nunca que se casaría con Julia?* 'who would ever have thought
 he'd have married Julia?'. -/
 def nunca : PolarityItem :=
-  { form := "nunca", licensor := some .weak }
+  { form := "nunca" }
 
 /-- *jamás* 'never', 'ever' is stronger and less common than *nunca*, as in *el mejor que jamás
-hubiera* 'the best that ever was', and is never used after a comparative. -/
+hubiera* 'the best that ever was', and is never used after a comparative. It stands in a
+constituent question, as *nunca* does, and in a polar question, *¿se vio jamás tal cosa?* 'was
+such a thing ever seen?'. -/
 def jamás : PolarityItem :=
-  { form := "jamás", licensor := some .weak }
+  { form := "jamás" }
 
 /-- The polarity items. -/
 def items : List PolarityItem := [nadie, nada, ninguno, nunca, jamás]

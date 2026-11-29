@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Logic.Temporal.IntervalAlgebra
-public import Linglib.Logic.Temporal.IntervalProperty
+public import Linglib.Semantics.Aspect.Viewpoint.Basic
 
 /-!
 # The perfect and the prospective
@@ -14,7 +13,21 @@ at a point `a` when `a` is the right boundary of one. The prospective `prospecti
 
 The perfect of a property closed under subintervals is the property itself, and the perfect of a
 property closed under superintervals holds where some interval of the property is over by the end
-of the reference interval.
+of the reference interval. The two operators apply above a viewpoint: the perfect of the
+perfective holds where an event is over by the end of the reference interval, and the prospective
+of the perfective is the prospective viewpoint.
+
+## Main definitions
+
+* `Aspect.perfect`: possibility along being a final subinterval of the perfect time span.
+* `Aspect.prospective`: possibility along preceding.
+
+## Main results
+
+* `Aspect.perfect_eq_of_antitone`, `Aspect.perfect_eq_of_monotone`: the perfect of a property
+  closed under subintervals or under superintervals.
+* `Aspect.perfect_perfective_iff`, `Aspect.prospective_perfective`: the perfect and the
+  prospective of the perfective.
 
 ## Implementation notes
 
@@ -25,6 +38,7 @@ of the reference interval.
 ## References
 
 * [iatridou-anagnostopoulou-izvorski-2001]
+* [pancheva-2003]
 * [dowty-1979]
 * [mittwoch-1988]
 * [vlach-1993]
@@ -35,7 +49,7 @@ of the reference interval.
 namespace Aspect
 
 open ModalLogic IntervalAlgebra Allen Temporal
-open scoped SetRel
+open scoped SetRel Denotes
 
 variable {T : Type*} [LinearOrder T] {p q : NonemptyInterval T → Prop} {s t : NonemptyInterval T}
 
@@ -62,9 +76,6 @@ theorem perfect_pure_iff {a : T} : perfect p (.pure a) ↔ ∃ pts, pts.snd = a 
   exact ⟨fun h ↦ h.2.symm, fun h ↦ ⟨h ▸ pts.fst_le_snd, h.symm⟩⟩
 
 theorem perfect_mono : Monotone (perfect : (NonemptyInterval T → Prop) → _) := diamond_mono _
-
-theorem prospective_mono : Monotone (prospective : (NonemptyInterval T → Prop) → _) :=
-  diamond_mono _
 
 /-- Under an adverbial fixing the left boundary in `D`, the perfect holds at `a` where the span
 from a time of `D` to `a` belongs to the interval property. -/
@@ -107,5 +118,31 @@ theorem perfect_eq_of_antitone (hp : Antitone p) : perfect p = p := by
 theorem antitone_prospective (p : NonemptyInterval T → Prop) : Antitone (prospective p) :=
   fun _ _ hle h ↦ let ⟨j, hj, hp⟩ := prospective_iff.1 h
     prospective_iff.2 ⟨j, (NonemptyInterval.le_def.1 hle).2.trans_lt hj, hp⟩
+
+/-! ### Over the perfective -/
+
+variable {E : Type*} {τ : E → NonemptyInterval T} {P : E → Prop}
+
+/-- The perfect of the perfective holds where an event of the predicate is over by the end of the
+reference interval. -/
+theorem perfect_perfective_iff : perfect (perfective τ P) t ↔ ∃ e, (τ e).snd ≤ t.snd ∧ P e := by
+  rw [perfect_iff_of_monotone (monotone_perfective P)]
+  exact ⟨fun ⟨_, h, hp⟩ ↦ let ⟨e, hle, hP⟩ := perfective_iff.1 hp
+      ⟨e, (NonemptyInterval.le_def.1 hle).2.trans h, hP⟩,
+    fun ⟨e, h, hP⟩ ↦ ⟨τ e, h, perfective_iff.2 ⟨e, le_rfl, hP⟩⟩⟩
+
+/-- The prospective of the perfective holds where the reference interval precedes an event of the
+predicate, Klein's prospective with the reference interval ending before the event starts. -/
+theorem prospective_perfective_iff :
+    prospective (perfective τ P) t ↔ ∃ e, t.Precedes (τ e) ∧ P e := by
+  rw [prospective_iff]
+  exact ⟨fun ⟨_, hj, hp⟩ ↦ let ⟨e, hle, hP⟩ := perfective_iff.1 hp
+      ⟨e, hj.trans_le (NonemptyInterval.le_def.1 hle).1, hP⟩,
+    fun ⟨e, hlt, hP⟩ ↦ ⟨τ e, hlt, perfective_iff.2 ⟨e, le_rfl, hP⟩⟩⟩
+
+/-- The prospective of the perfective is the prospective viewpoint. -/
+theorem prospective_perfective :
+    prospective (perfective τ P) = viewpoint ⟦ViewpointType.prospective⟧ τ P := by
+  ext t; rw [prospective_perfective_iff, viewpoint_prospective_iff]
 
 end Aspect

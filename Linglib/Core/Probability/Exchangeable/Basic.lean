@@ -5,49 +5,50 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
-public import Mathlib.MeasureTheory.Measure.Dirac.Basic
-public import Mathlib.MeasureTheory.Group.Action
-public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Linglib.Core.GroupTheory.Perm.Finite
+public import Linglib.Core.MeasureTheory.Group.Action
+public import Linglib.Core.Probability.ProductMeasure
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
+public import Mathlib.MeasureTheory.Constructions.Projective
+public import Mathlib.Probability.IdentDistribIndep
+public import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Exchangeable laws
+# Exchangeable families of random variables
 
-A family of random variables indexed by `ι` with values in `α` is *exchangeable* when its law, a
-measure on `ι → α`, is unchanged by permuting the indices. The permutations act on `ι → α` by
-precomposition, as the domain action `(Equiv.Perm ι)ᵈᵐᵃ` (`(DomMulAct.mk σ • x) i = x (σ i)`),
-and `Exchangeable μ` is invariance under that action, `SMulInvariantMeasure`. Random partitions
-are exchangeable in the same sense, for the action of the permutations on partitions. On a
-countable space with measurable singletons, invariance is invariance of the point masses.
-Independent and identically distributed values are exchangeable, and under an exchangeable law of
-finitely many nonnegative quantities each takes in expectation the same share of their total.
+A family of random variables `X : ι → Ω → E` is *exchangeable* if its joint law is unchanged by
+permuting the indices: for every permutation `σ` of `ι`, the families `fun i ↦ X (σ i)` and `X`
+have the same law on `ι → E`. Equivalently, the joint law is invariant under the action of the
+permutations of `ι` on `ι → E` by precomposition.
 
 ## Main definitions
 
-* `ProbabilityTheory.Exchangeable μ`: every permutation of the indices leaves `μ` unchanged.
+* `ProbabilityTheory.Exchangeable X μ`: the family `X` is exchangeable under `μ`.
 
-## Main results
+## Main statements
 
-* `ProbabilityTheory.smulInvariantMeasure_of_measure_singleton`: on a countable space with
-  measurable singletons, a measure is invariant under a group action when moving a point never
-  changes its mass.
-* `ProbabilityTheory.exchangeable_of_measure_singleton`: the same for exchangeability.
-* `ProbabilityTheory.exchangeable_iff_map_comp_perm`: a law is exchangeable exactly when
-  precomposing with each permutation maps it to itself.
-* `ProbabilityTheory.exchangeable_pi`: a product of copies of one measure is exchangeable.
-* `ProbabilityTheory.Exchangeable.integral_sum_div_sum`: the members of `A` take together the
-  expected share `#A / card ι` of the probability that the total is nonzero.
+* `ProbabilityTheory.exchangeable_iff_smulInvariantMeasure_map`: a family is exchangeable if and
+  only if its joint law is invariant under permuting the coordinates.
+* `ProbabilityTheory.Exchangeable.of_finite_support`: under a finite measure, it is enough to
+  check the permutations that move finitely many indices.
+* `ProbabilityTheory.Exchangeable.map_precomp_eq`: the joint law is unchanged by reindexing along
+  an injective map.
+* `ProbabilityTheory.Exchangeable.identDistrib`: the members of an exchangeable family are
+  identically distributed.
+* `ProbabilityTheory.iIndepFun.exchangeable`: independent and identically distributed random
+  variables are exchangeable.
+* `ProbabilityTheory.exchangeable_of_map_eq_iid_comp`: a mixture of laws of independent and
+  identically distributed families is exchangeable.
 
 ## Implementation notes
 
-For infinite `ι` the usual definition asks for invariance only under the permutations that move
-finitely many indices; `Exchangeable` asks for all of them, which de Finetti's theorem shows
-equivalent on standard Borel spaces but which is not proved here. `[UPSTREAM]` candidate:
-mathlib has no notion of exchangeability.
+The definition asks for invariance under all permutations of `ι`, which is the statement that
+the joint law is an invariant measure. For infinite `ι` the usual definition asks only for the
+permutations that move finitely many indices; under a finite measure the two agree.
 
-## References
+## Tags
 
-* [pitman-2006]
+exchangeable, exchangeability
 -/
 
 @[expose] public section
@@ -56,117 +57,159 @@ open MeasureTheory
 
 namespace ProbabilityTheory
 
-/-- On a countable space with measurable singletons, a measure is invariant under a group action
-as soon as moving a point never changes its mass. -/
-theorem smulInvariantMeasure_of_measure_singleton {G X : Type*} [Group G] [MulAction G X]
-    [MeasurableSpace X] [Countable X] [MeasurableSingletonClass X] {ν : Measure X}
-    (h : ∀ (g : G) (x : X), ν {g • x} = ν {x}) : SMulInvariantMeasure G X ν := by
-  refine ⟨fun g S hS ↦ ?_⟩
-  have hmap : ν.map (g • ·) = ν := Measure.ext_of_singleton fun x ↦ by
-    rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton x),
-      show (g • ·) ⁻¹' {x} = {g⁻¹ • x} from Set.ext fun y ↦ by
-        simp [eq_inv_smul_iff], h]
-  rw [← Measure.map_apply (measurable_of_countable _) hS, hmap]
+section Exchangeable
 
-variable {ι α : Type*} [MeasurableSpace α] {μ : Measure (ι → α)}
+variable {Ω ι ι' E F : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace E] [MeasurableSpace F]
+  {μ : Measure Ω} {X Y : ι → Ω → E}
 
-/-- The law `μ` of an `ι`-indexed family is *exchangeable* when every permutation of the indices,
-acting by precomposition, leaves it unchanged. -/
-abbrev Exchangeable (μ : Measure (ι → α)) : Prop :=
-  SMulInvariantMeasure (Equiv.Perm ι)ᵈᵐᵃ (ι → α) μ
+/-- A family of random variables `X : ι → Ω → E` is *exchangeable* if its joint law is unchanged
+by permuting the indices. -/
+structure Exchangeable (X : ι → Ω → E) (μ : Measure Ω := by volume_tac) : Prop where
+  /-- The family is jointly almost everywhere measurable, so that its joint law is defined. -/
+  protected aemeasurable : AEMeasurable (fun ω i ↦ X i ω) μ
+  /-- Reindexing the family by a permutation does not change its joint law. -/
+  protected map_eq (σ : Equiv.Perm ι) : μ.map (fun ω i ↦ X (σ i) ω) = μ.map fun ω i ↦ X i ω
 
-/-- On a countable space with measurable singletons, a law is exchangeable as soon as permuting a
-point never changes its mass. -/
-theorem exchangeable_of_measure_singleton [Countable (ι → α)] [MeasurableSingletonClass (ι → α)]
-    (h : ∀ (x : ι → α) (σ : Equiv.Perm ι), μ {x ∘ σ} = μ {x}) : Exchangeable μ :=
-  smulInvariantMeasure_of_measure_singleton fun c x ↦ h x (DomMulAct.mk.symm c)
+theorem aemeasurable_comp_index (hX : AEMeasurable (fun ω i ↦ X i ω) μ) {f : ι' → ι} :
+    AEMeasurable (fun ω k ↦ X (f k) ω) μ :=
+  (Measurable.of_eval fun k ↦ measurable_pi_apply (f k)).comp_aemeasurable hX
 
-/-- Permuting the indices preserves an exchangeable law. -/
-theorem Exchangeable.map_comp_perm (hμ : Exchangeable μ) (σ : Equiv.Perm ι) :
-    μ.map (· ∘ σ) = μ := by
-  have hT : Measurable fun x : ι → α ↦ x ∘ σ := Measurable.of_eval fun i ↦ measurable_pi_apply _
-  refine Measure.ext fun s hs ↦ ?_
-  rw [Measure.map_apply hT hs]
-  exact SMulInvariantMeasure.measure_preimage_smul (DomMulAct.mk σ) hs
+/-- Under a finite measure, reindexing along `f` preserves the joint law as soon as on each
+finite set of indices `f` agrees with a reindexing that does. -/
+private theorem map_comp_eq_of_forall_finset [IsFiniteMeasure μ]
+    (hX : AEMeasurable (fun ω i ↦ X i ω) μ) {f : ι → ι}
+    (h : ∀ I : Finset ι, ∃ g : ι → ι, Set.EqOn g f I ∧
+      μ.map (fun ω i ↦ X (g i) ω) = μ.map fun ω i ↦ X i ω) :
+    μ.map (fun ω i ↦ X (f i) ω) = μ.map fun ω i ↦ X i ω := by
+  have hr (I : Finset ι) : Measurable (I.restrict (π := fun _ ↦ E)) :=
+    .of_eval fun _ ↦ measurable_pi_apply _
+  refine IsProjectiveLimit.unique
+    (P := fun I : Finset ι ↦ (μ.map fun ω i ↦ X i ω).map I.restrict) (fun I ↦ ?_) (fun I ↦ rfl)
+  obtain ⟨g, hgf, hg⟩ := h I
+  beta_reduce
+  rw [← hg, AEMeasurable.map_map_of_aemeasurable (hr I).aemeasurable (aemeasurable_comp_index hX),
+    AEMeasurable.map_map_of_aemeasurable (hr I).aemeasurable (aemeasurable_comp_index hX)]
+  congr 1
+  ext ω i
+  simp [hgf (Finset.mem_coe.2 i.2)]
 
-theorem exchangeable_of_map_comp_perm (h : ∀ σ : Equiv.Perm ι, μ.map (· ∘ σ) = μ) :
-    Exchangeable μ := by
-  refine ⟨fun c s hs ↦ ?_⟩
-  set σ : Equiv.Perm ι := DomMulAct.mk.symm c
-  have hT : Measurable fun x : ι → α ↦ x ∘ σ := Measurable.of_eval fun k ↦ measurable_pi_apply (σ k)
-  have hc : (fun x : ι → α ↦ c • x) = (· ∘ σ) :=
-    funext fun x ↦ funext fun k ↦ DomMulAct.smul_apply c x k
-  rw [hc, ← Measure.map_apply hT hs, h]
+namespace Exchangeable
 
-theorem exchangeable_iff_map_comp_perm : Exchangeable μ ↔ ∀ σ : Equiv.Perm ι, μ.map (· ∘ σ) = μ :=
-  ⟨fun h ↦ h.map_comp_perm, exchangeable_of_map_comp_perm⟩
+/-- A family indexed by a type with at most one element is exchangeable. -/
+theorem of_subsingleton [Subsingleton ι] (hX : AEMeasurable (fun ω i ↦ X i ω) μ) :
+    Exchangeable X μ :=
+  ⟨hX, fun σ ↦ by rw [Subsingleton.elim σ 1]; rfl⟩
 
-/-- Independent and identically distributed values are exchangeable. -/
-theorem exchangeable_pi [Fintype ι] (ν : Measure α) [SigmaFinite ν] :
-    Exchangeable (Measure.pi fun _ : ι ↦ ν) := by
-  refine exchangeable_of_map_comp_perm fun σ ↦ (Measure.pi_eq fun s hs ↦ ?_).symm
-  have hT : Measurable fun x : ι → α ↦ x ∘ σ := Measurable.of_eval fun k ↦ measurable_pi_apply (σ k)
-  rw [Measure.map_apply hT (MeasurableSet.univ_pi hs)]
-  have : (· ∘ σ) ⁻¹' Set.univ.pi s = Set.univ.pi fun i ↦ s (σ.symm i) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_univ_pi, Function.comp_apply]
-    exact ⟨fun h i ↦ by simpa using h (σ.symm i), fun h i ↦ by simpa using h (σ i)⟩
-  rw [this, Measure.pi_pi]
-  exact Equiv.prod_comp σ.symm fun i ↦ ν (s i)
+/-- Under a finite measure, a family is exchangeable as soon as its joint law is unchanged by the
+permutations that move finitely many indices. -/
+theorem of_finite_support [IsFiniteMeasure μ] (hX : AEMeasurable (fun ω i ↦ X i ω) μ)
+    (h : ∀ τ : Equiv.Perm ι, {i | τ i ≠ i}.Finite →
+      μ.map (fun ω i ↦ X (τ i) ω) = μ.map fun ω i ↦ X i ω) : Exchangeable X μ where
+  aemeasurable := hX
+  map_eq σ := map_comp_eq_of_forall_finset hX fun I ↦
+    let ⟨τ, hτ, hτI⟩ := σ.exists_finite_setOf_ne_and_eqOn I
+    ⟨τ, hτI, h τ hτ⟩
 
-section Share
+/-- A family almost everywhere equal to an exchangeable family is exchangeable. -/
+theorem congr (h : Exchangeable X μ) (hXY : ∀ᵐ ω ∂μ, ∀ i, X i ω = Y i ω) : Exchangeable Y μ where
+  aemeasurable := h.aemeasurable.congr (hXY.mono fun ω hω ↦ funext hω)
+  map_eq σ := by
+    rw [← Measure.map_congr (hXY.mono fun ω hω ↦ funext hω),
+      ← Measure.map_congr (f := fun ω i ↦ X (σ i) ω) (hXY.mono fun ω hω ↦ funext fun i ↦ hω (σ i))]
+    exact h.map_eq σ
 
-open scoped Finset
+/-- An exchangeable family has the same joint law as each of its reindexings by a permutation. -/
+theorem identDistrib_perm (h : Exchangeable X μ) (σ : Equiv.Perm ι) :
+    IdentDistrib (fun ω i ↦ X (σ i) ω) (fun ω i ↦ X i ω) μ μ :=
+  ⟨aemeasurable_comp_index h.aemeasurable, h.aemeasurable, h.map_eq σ⟩
 
-variable [Fintype ι] {f : α → ℝ}
-
-/-- Under an exchangeable law of finitely many nonnegative quantities, each one's share of their
-total has the same expectation, so the members of `A` take together the fraction `#A / card ι` of
-the probability that the total is nonzero. Where the total is zero, the share is `0 / 0 = 0`, so
-the event on which the total vanishes contributes nothing. -/
-theorem Exchangeable.integral_sum_div_sum [IsFiniteMeasure μ] (hμ : Exchangeable μ)
-    (hf : Measurable f) (hf0 : ∀ a, 0 ≤ f a) (A : Finset ι) :
-    ∫ x, (∑ i ∈ A, f (x i)) / ∑ i, f (x i) ∂μ =
-      #A / Fintype.card ι * μ.real {x | ∑ i, f (x i) ≠ 0} := by
+/-- The members of an exchangeable family are identically distributed. -/
+theorem identDistrib (h : Exchangeable X μ) (i j : ι) : IdentDistrib (X i) (X j) μ μ := by
   classical
-  set F : ι → (ι → α) → ℝ := fun i x ↦ f (x i) / ∑ j, f (x j)
-  have hFm i : Measurable (F i) :=
-    ((hf.comp (measurable_pi_apply i)).div (Finset.measurable_sum _ fun j _ ↦
-      hf.comp (measurable_pi_apply j)))
-  have hFi i : Integrable (F i) μ := by
-    refine Integrable.of_bound (hFm i).aestronglyMeasurable 1 (.of_forall fun x ↦ ?_)
-    rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (hf0 _),
-      abs_of_nonneg (Finset.sum_nonneg fun j _ ↦ hf0 _)]
-    exact div_le_one_of_le₀ (Finset.single_le_sum (fun j _ ↦ hf0 (x j)) (Finset.mem_univ i))
-      (Finset.sum_nonneg fun j _ ↦ hf0 _)
-  have hswap i j : ∫ x, F i x ∂μ = ∫ x, F j x ∂μ := by
-    have hT : Measurable fun x : ι → α ↦ x ∘ Equiv.swap i j :=
-      Measurable.of_eval fun k ↦ measurable_pi_apply _
-    conv_lhs => rw [← hμ.map_comp_perm (Equiv.swap i j)]
-    rw [integral_map hT.aemeasurable (hFm i).aestronglyMeasurable]
-    refine integral_congr_ae (.of_forall fun x ↦ ?_)
-    simp only [F, Function.comp_apply, Equiv.swap_apply_left]
-    rw [Equiv.sum_comp (Equiv.swap i j) fun k ↦ f (x k)]
-  have hSm : Measurable fun x : ι → α ↦ ∑ i, f (x i) :=
-    Finset.measurable_sum _ fun j _ ↦ hf.comp (measurable_pi_apply j)
-  have htot : ∑ i, ∫ x, F i x ∂μ = μ.real {x | ∑ i, f (x i) ≠ 0} := by
-    rw [← integral_finsetSum _ fun i _ ↦ hFi i]
-    calc ∫ x, ∑ i, F i x ∂μ = ∫ x, {x | ∑ i, f (x i) ≠ 0}.indicator 1 x ∂μ :=
-          integral_congr_ae (.of_forall fun x ↦ ?_)
-      _ = _ := integral_indicator_one (hSm (measurableSet_singleton 0).compl)
-    simp only [F, ← Finset.sum_div]
-    by_cases h : ∑ i, f (x i) = 0 <;> simp [Set.indicator, h]
-  rw [show (fun x ↦ (∑ i ∈ A, f (x i)) / ∑ i, f (x i)) = fun x ↦ ∑ i ∈ A, F i x from
-    funext fun x ↦ Finset.sum_div .., integral_finsetSum _ fun i _ ↦ hFi i]
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · simp [Finset.eq_empty_of_isEmpty A]
-  have i₀ : ι := hι.some
-  have hc : ∀ i, ∫ x, F i x ∂μ = ∫ x, F i₀ x ∂μ := fun i ↦ hswap i i₀
-  have hcard : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (Fintype.card_ne_zero (α := ι))
-  simp only [hc, Finset.sum_const, nsmul_eq_mul, Finset.card_univ] at htot ⊢
-  rw [← htot]
-  field_simp
+  simpa [Function.comp_def] using
+    (h.identDistrib_perm (Equiv.swap i j)).comp (measurable_pi_apply j)
 
-end Share
+/-- Applying one measurable function to every member of an exchangeable family gives an
+exchangeable family. -/
+theorem comp (h : Exchangeable X μ) {g : E → F} (hg : Measurable g) :
+    Exchangeable (fun i ↦ g ∘ X i) μ :=
+  have hG : Measurable fun (x : ι → E) i ↦ g (x i) := by fun_prop
+  ⟨hG.comp_aemeasurable h.aemeasurable, fun σ ↦ ((h.identDistrib_perm σ).comp hG).map_eq⟩
+
+/-- A subfamily of an exchangeable family is exchangeable. -/
+theorem precomp {f : ι' → ι} (hf : f.Injective) (h : Exchangeable X μ) :
+    Exchangeable (fun k ↦ X (f k)) μ where
+  aemeasurable := aemeasurable_comp_index h.aemeasurable
+  map_eq τ := by
+    have := ((h.identDistrib_perm (τ.viaEmbedding ⟨f, hf⟩)).comp (u := fun x k ↦ x (f k))
+      (Measurable.of_eval fun k ↦ measurable_pi_apply (f k))).map_eq
+    have hv (k : ι') : τ.viaEmbedding ⟨f, hf⟩ (f k) = f (τ k) := τ.viaEmbedding_apply ⟨f, hf⟩ k
+    simpa [Function.comp_def, hv] using this
+
+/-- Under a finite measure, reindexing an exchangeable family along an injective map of the index
+type into itself does not change its joint law. -/
+theorem map_precomp_eq [IsFiniteMeasure μ] (h : Exchangeable X μ) {f : ι → ι}
+    (hf : f.Injective) : μ.map (fun ω i ↦ X (f i) ω) = μ.map fun ω i ↦ X i ω :=
+  map_comp_eq_of_forall_finset h.aemeasurable fun I ↦
+    let ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (fun i : I ↦ (i : ι)) (fun i : I ↦ f i)
+      Subtype.val_injective (hf.comp Subtype.val_injective)
+    ⟨σ, fun i hi ↦ hσ ⟨i, hi⟩, h.map_eq σ⟩
+
+end Exchangeable
+
+/-- A family is exchangeable if and only if its joint law is invariant under permuting the
+coordinates. -/
+theorem exchangeable_iff_smulInvariantMeasure_map (hX : AEMeasurable (fun ω i ↦ X i ω) μ) :
+    Exchangeable X μ ↔
+      SMulInvariantMeasure (Equiv.Perm ι)ᵈᵐᵃ (ι → E) (μ.map fun ω i ↦ X i ω) := by
+  have key (σ : Equiv.Perm ι) : μ.map (fun ω i ↦ X (σ i) ω) =
+      (μ.map fun ω i ↦ X i ω).map (DomMulAct.mk σ • ·) :=
+    (AEMeasurable.map_map_of_aemeasurable
+      (measurable_const_smul (DomMulAct.mk σ)).aemeasurable hX).symm
+  refine ⟨fun h ↦ ?_, fun h ↦ ⟨hX, fun σ ↦ (key σ).trans (MeasureTheory.map_smul _ _)⟩⟩
+  exact ((smulInvariantMeasure_tfae (Equiv.Perm ι)ᵈᵐᵃ _).out 1 6).2 fun c ↦
+    (key (DomMulAct.mk.symm c)).symm.trans (h.map_eq _)
+
+/-- The coordinates on `ι → E` are exchangeable under a measure if and only if the measure is
+invariant under permuting the coordinates. -/
+theorem exchangeable_eval_iff {μ : Measure (ι → E)} :
+    Exchangeable (fun i (x : ι → E) ↦ x i) μ ↔
+      SMulInvariantMeasure (Equiv.Perm ι)ᵈᵐᵃ (ι → E) μ := by
+  simpa using exchangeable_iff_smulInvariantMeasure_map (X := fun i (x : ι → E) ↦ x i)
+    (μ := μ) aemeasurable_id
+
+/-- A family is exchangeable if and only if the coordinates are exchangeable under its joint
+law. -/
+theorem exchangeable_iff_exchangeable_eval_map (hX : AEMeasurable (fun ω i ↦ X i ω) μ) :
+    Exchangeable X μ ↔ Exchangeable (fun i (x : ι → E) ↦ x i) (μ.map fun ω i ↦ X i ω) := by
+  rw [exchangeable_eval_iff, exchangeable_iff_smulInvariantMeasure_map hX]
+
+/-- Independent and identically distributed random variables are exchangeable. -/
+theorem iIndepFun.exchangeable_of_aemeasurable (hX : iIndepFun X μ)
+    (hm : AEMeasurable (fun ω i ↦ X i ω) μ) (hid : ∀ i j, IdentDistrib (X i) (X j) μ μ) :
+    Exchangeable X μ where
+  aemeasurable := hm
+  map_eq σ := by
+    rw [(hX.precomp σ.injective).map_fun_eq_infinitePi_map₀ (aemeasurable_comp_index hm),
+      hX.map_fun_eq_infinitePi_map₀ hm]
+    congr 1
+    ext1 i
+    exact (hid _ _).map_eq
+
+/-- Countably many independent and identically distributed random variables are exchangeable. -/
+theorem iIndepFun.exchangeable [Countable ι] (hX : iIndepFun X μ)
+    (hid : ∀ i j, IdentDistrib (X i) (X j) μ μ) : Exchangeable X μ :=
+  hX.exchangeable_of_aemeasurable (.of_eval fun i ↦ (hid i i).aemeasurable_fst) hid
+
+/-- A family whose joint law is a mixture of laws of independent and identically distributed
+families is exchangeable. -/
+theorem exchangeable_of_map_eq_iid_comp (hX : AEMeasurable (fun ω i ↦ X i ω) μ)
+    {Λ : Measure (ProbabilityMeasure E)} (h : μ.map (fun ω i ↦ X i ω) = Kernel.iid ι E ∘ₘ Λ) :
+    Exchangeable X μ := by
+  rw [exchangeable_iff_smulInvariantMeasure_map hX, h]
+  exact smulInvariantMeasure_bind (measurable_infinitePi_const ι).aemeasurable
+    (ae_of_all _ fun m ↦ Measure.infinitePi.smulInvariantMeasure_domMulAct (m : Measure E))
+
+end Exchangeable
 
 end ProbabilityTheory

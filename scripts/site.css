@@ -1,5 +1,6 @@
 /* The chrome the pages of linglib.io share outside the API docs, after Hugo's PaperMod theme:
-   colors, type, header with theme toggle, main column and wide band, footer, back-to-top.
+   colors, type, header, main column and wide band, footer, back-to-top. Light or dark follows the
+   reader's system setting.
    Filled into each page by scripts/site_shell.py; scripts/SITE.md says what a page may add. */
 :root {
   --gap: 24px;
@@ -14,16 +15,11 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --theme: #1d1e20; --entry: #2e2e33; --primary: #dadadb; --secondary: #9b9c9d; --tertiary: #414244;
     --content: #c4c4c5; --border: #333333; --code-bg: #37383e;
     color-scheme: dark;
   }
-}
-:root[data-theme="dark"] {
-  --theme: #1d1e20; --entry: #2e2e33; --primary: #dadadb; --secondary: #9b9c9d; --tertiary: #414244;
-  --content: #c4c4c5; --border: #333333; --code-bg: #37383e;
-  color-scheme: dark;
 }
 
 *, ::before, ::after { box-sizing: border-box; }
@@ -53,15 +49,8 @@ code {
 }
 .logo, .menu { display: flex; align-items: center; margin: 0 var(--gap); }
 .logo a { font-size: 24px; font-weight: 700; color: var(--primary); }
-#theme-toggle { display: inline-flex; margin-left: 10px; color: var(--primary); padding: 4px; }
-#theme-toggle svg { width: 22px; height: 18px; }
-#sun { display: none; }
-:root[data-theme="dark"] #moon { display: none; }
-:root[data-theme="dark"] #sun { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #moon { display: none; }
-  :root:not([data-theme="light"]) #sun { display: block; }
-}
+.logo a { display: inline-flex; align-items: center; }
+.logo .mark { height: 20px; width: auto; margin-left: 10px; }
 .menu { list-style: none; padding: 0; gap: var(--gap); }
 .menu a { font-size: 16px; color: var(--primary); padding-block: 4px; }
 .menu a[aria-current="page"] { font-weight: 500; border-bottom: 2px solid; }

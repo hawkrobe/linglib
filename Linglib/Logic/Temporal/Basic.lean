@@ -42,7 +42,7 @@ instance (t : T) : (F.alt t).IsTrans := ⟨fun _ _ _ ↦ (F.sim t).trans'⟩
 historical alternative followed by a step into the future. -/
 theorem future_comp_historical_subset :
     Index.future ○ F.historical ⊆ F.historical ○ Index.future :=
-  Index.temporal_comp_modal_subset fun _ _ h _ hp ↦
+  Index.temporal_comp_modal_subset_iff.2 fun _ _ h _ hp ↦
     F.antitone_sim (le_of_lt h) hp
 
 /-! ### Satisfaction -/

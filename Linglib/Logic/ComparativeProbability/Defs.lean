@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.Antisymmetrization
 public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Order.Defs.Unbundled
 
@@ -15,20 +14,11 @@ on, as the class `IsQualitativeProbability`: `⊥` is not at least as likely as 
 event is at least as likely as `⊥`, and the relation is total, transitive and qualitatively
 additive (`a ≿ b ↔ a \ b ≿ b \ a`). Monotonicity follows from these axioms.
 
-A likelihood order also defines *probably*: `△a` holds when `a` is strictly more likely than
-its complement, as in the logics of comparative probability that Holliday and Icard compare.
-Over a monotone order the contradiction is never probable and, when the order is non-trivial,
-the tautology always is; over a monotone transitive order *probably* is upward closed.
-`RightUnion` is Halpern's union property `J`, and `DeterminedBySingletons` his property that
-comparisons with a single world reduce to comparisons of single worlds.
-
 ## Main definitions
 
 * `IsLikelihoodMono`, `IsQualitativeAdditive`, `IsNontrivial`, `IsComplementReversing`: the
-  axiom mixins on a relation. Its asymmetric part `a ≻ b` is Core's `AsymmRel r`.
+  axiom mixins on a relation.
 * `IsQualitativeProbability`: de Finetti's axioms on a relation.
-* `Probably`, `RightUnion`, `DeterminedBySingletons`: *probably* and Halpern's two properties of
-  Lewis's comparative possibility.
 
 ## Main statements
 
@@ -40,8 +30,6 @@ comparisons with a single world reduce to comparisons of single worlds.
 
 * [kraft-pratt-seidenberg-1959]
 * [scott-1964]
-* [holliday-icard-2013]
-* [halpern-2003]
 -/
 
 @[expose] public section
@@ -107,37 +95,10 @@ instance (priority := 100) IsQualitativeProbability.isLikelihoodMono {r : α →
 instance (priority := 100) IsQualitativeProbability.isPreorder {r : α → α → Prop}
     [IsQualitativeProbability r] : IsPreorder α r where
 
-/-! ### *Probably* -/
-
-/-- `Probably r a` ("`△a`") says that `a` is strictly more likely than its complement. -/
-def Probably (r : α → α → Prop) (a : α) : Prop := AsymmRel r a aᶜ
-
-/-- A relation is right-union closed, Halpern's axiom `J`, when `a ≽ b` and `a ≽ c` give
-`a ≽ (b ⊔ c)`. This union property separates the l-lifting from the additive semantics. -/
-def RightUnion {β : Type*} [SemilatticeSup β] (r : β → β → Prop) : Prop :=
-  ∀ a b c, r a b → r a c → r a (b ⊔ c)
-
-/-- A relation on propositions is determined by singletons when `r A {b}` gives some `a ∈ A`
-with `r {a} {b}`. With `RightUnion` it characterizes Lewis's comparative possibility. -/
-def DeterminedBySingletons {β : Type*} (r : Set β → Set β → Prop) : Prop :=
-  ∀ (A : Set β) (b : β), r A {b} → ∃ a ∈ A, r {a} {b}
-
-variable {r : α → α → Prop} {a b : α}
+variable {r : α → α → Prop}
 
 theorem rel_bot [IsLikelihoodMono r] (a : α) : r a ⊥ := mono _ _ bot_le
 
 theorem top_rel [IsLikelihoodMono r] (a : α) : r ⊤ a := mono _ _ le_top
-
-theorem Probably.mono [IsLikelihoodMono r] [IsTrans α r] (hab : a ≤ b) (ha : Probably r a) :
-    Probably r b :=
-  AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel (IsLikelihoodMono.mono _ _ hab) ha)
-    (IsLikelihoodMono.mono _ _ (compl_le_compl hab))
-
-theorem probably_top [IsLikelihoodMono r] [IsNontrivial r] : Probably r ⊤ := by
-  rw [Probably, compl_top]
-  exact ⟨rel_bot _, IsNontrivial.bot_not_ge_top⟩
-
-theorem not_probably_bot [IsLikelihoodMono r] : ¬ Probably r ⊥ := fun h ↦
-  h.2 (by rw [compl_bot]; exact top_rel _)
 
 end ComparativeProbability

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Antisymmetrization
 public import Linglib.Logic.ComparativeProbability.Defs
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability

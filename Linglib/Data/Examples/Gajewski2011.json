@@ -1,6 +1,49 @@
 {
   "features": [
     {
+      "key": "licenser",
+      "lean": "licenser",
+      "type": "Licenser",
+      "doc": "The expression over the item.",
+      "levels": [
+        {
+          "name": "no",
+          "label": "no",
+          "doc": "*no* NP"
+        },
+        {
+          "name": "atMostFive",
+          "label": "atMostFive",
+          "doc": "*at most five* NP"
+        },
+        {
+          "name": "few",
+          "label": "few",
+          "doc": "*few* NP"
+        },
+        {
+          "name": "some",
+          "label": "some",
+          "doc": "*some* NP"
+        },
+        {
+          "name": "only",
+          "label": "only",
+          "doc": "focus *only*"
+        },
+        {
+          "name": "conditional",
+          "label": "conditional",
+          "doc": "the antecedent of a conditional"
+        },
+        {
+          "name": "sorry",
+          "label": "sorry",
+          "doc": "the adversative *sorry*"
+        }
+      ]
+    },
+    {
       "key": "strength",
       "lean": "strength",
       "type": "Strength",
@@ -17,6 +60,87 @@
           "doc": "strong"
         }
       ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper."
+  },
+  "inferences": [
+    {
+      "id": "gajewski2011_inf5",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(5)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No student smokes."
+      ],
+      "hypothesis": "No student smokes Camels.",
+      "label": "entailment",
+      "comment": "Printed with the premise that those who smoke Camels are among those who smoke.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf6",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(6)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Between 5 and 10 students smoke."
+      ],
+      "hypothesis": "Between 5 and 10 students smoke Camels.",
+      "label": "nonEntailment",
+      "comment": "Printed with the premise that those who smoke Camels are among those who smoke; invalid where five students smoke and two smoke Camels.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf12a",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(12)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No student smokes or drinks"
+      ],
+      "hypothesis": "No student smokes and no student drinks",
+      "label": "entailment",
+      "comment": "The left-to-right half of the printed equivalence.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf12b",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(12)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No student smokes and no student drinks"
+      ],
+      "hypothesis": "No student smokes or drinks",
+      "label": "entailment",
+      "comment": "The right-to-left half of the printed equivalence.",
+      "verified": "page-image"
+    },
+    {
+      "id": "gajewski2011_inf13",
+      "source": {
+        "bibkey": "gajewski-2011",
+        "paperLabel": "(13)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "Few students smoke and few students drink"
+      ],
+      "hypothesis": "Few students smoke or drink",
+      "label": "nonEntailment",
+      "comment": "The paper says the printed equivalence does not hold and argues it for this direction: the smokers and the drinkers together may be more than few.",
+      "verified": "page-image"
     }
   ],
   "examples": [
@@ -146,6 +270,102 @@
       ]
     ],
     "comment": "Excluding the stronger alternative at most four leaves exactly five, which is not downward entailing.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex16",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(16)"
+    },
+    "language": "stan1293",
+    "primaryText": "He was one of the few dogs I'd met in years that I really liked.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "in years"
+      ]
+    ],
+    "comment": "From Sue Grafton, A is for Alibi, as reported in Hoeksema 2006.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex17",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(17)"
+    },
+    "language": "stan1293",
+    "primaryText": "Few Americans have ever been to Spain. Few Canadians have either.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "either"
+      ]
+    ],
+    "comment": "From Rullmann 2003.",
+    "verified": "page-image"
+  },
+  {
+    "id": "gajewski2011_ex18",
+    "source": {
+      "bibkey": "gajewski-2011",
+      "paperLabel": "(18)"
+    },
+    "language": "stan1293",
+    "primaryText": "He invited few people until he knew she liked them.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "licenser",
+        "few"
+      ],
+      [
+        "strength",
+        "strong"
+      ],
+      [
+        "npi",
+        "until"
+      ]
+    ],
+    "comment": "From de Swart 1996; in the paper *few people* and *them* are coindexed.",
     "verified": "page-image"
   },
   {

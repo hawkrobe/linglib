@@ -401,7 +401,7 @@ follow in their own section. A triple counts once however many languages share i
 
 /-- The root pattern of a triple over the positive, the comparative and the superlative. -/
 def rootPattern (r : CLDF.Wordlist.RootClasses Wordlist.Cell) : Paradigm 3 ℕ := fun g ↦
-  (r.classOf (![Wordlist.positive, Wordlist.comparative, Wordlist.superlative] g)).getD 0
+  (r.classOf (![Wordlist.Cell.positive, .comparative, .superlative] g)).getD 0
 
 /-- A triple of quantifiers, which the book treats apart from adjectives since they may not be
 adjectives in every language (p. 105). -/
@@ -850,8 +850,7 @@ def latinBonusNS : RuleSet (SupersetRule 3 String) := [⟨"bon", 0⟩, ⟨"mel",
 theorem latin_ns_spellout : spellout latinBonusNS = ![some "bon", some "mel", some "opt"] := by
   decide
 
-/-- The two frameworks realize Latin cell for cell — the concrete face of
-`SupersetRule.generable_iff_spanRule_generable`. -/
+/-- The two frameworks realize Latin cell for cell. -/
 theorem latin_ns_eq_dm : spellout latinBonusNS = realize latinBonus :=
   latin_ns_spellout.trans latin_bonus_realize.symm
 

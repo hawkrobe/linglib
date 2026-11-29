@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Stump2006`: word forms
@@ -26,286 +27,293 @@ inductive Grade where
   | weakest
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The nom sg cell, `Case=Nom|Number=Sing`. -/
-def nom_sg : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The nom sg cell, `Case=Nom|Number=Sing`. -/
+  | nom_sg
+  /-- The gen sg cell, `Case=Gen|Number=Sing`. -/
+  | gen_sg
+  /-- The dat sg cell, `Case=Dat|Number=Sing`. -/
+  | dat_sg
+  /-- The acc sg cell, `Case=Acc|Number=Sing`. -/
+  | acc_sg
+  /-- The voc sg cell, `Case=Voc|Number=Sing`. -/
+  | voc_sg
+  /-- The loc sg cell, `Case=Loc|Number=Sing`. -/
+  | loc_sg
+  /-- The ins sg cell, `Case=Ins|Number=Sing`. -/
+  | ins_sg
+  /-- The nom pl cell, `Case=Nom|Number=Plur`. -/
+  | nom_pl
+  /-- The gen pl cell, `Case=Gen|Number=Plur`. -/
+  | gen_pl
+  /-- The dat pl cell, `Case=Dat|Number=Plur`. -/
+  | dat_pl
+  /-- The acc pl cell, `Case=Acc|Number=Plur`. -/
+  | acc_pl
+  /-- The voc pl cell, `Case=Voc|Number=Plur`. -/
+  | voc_pl
+  /-- The loc pl cell, `Case=Loc|Number=Plur`. -/
+  | loc_pl
+  /-- The ins pl cell, `Case=Ins|Number=Plur`. -/
+  | ins_pl
+  /-- The nom sg masc cell, `Case=Nom|Number=Sing|Gender=Masc`. -/
+  | nom_sg_masc
+  /-- The voc sg masc cell, `Case=Voc|Number=Sing|Gender=Masc`. -/
+  | voc_sg_masc
+  /-- The acc sg masc cell, `Case=Acc|Number=Sing|Gender=Masc`. -/
+  | acc_sg_masc
+  /-- The ins sg masc cell, `Case=Ins|Number=Sing|Gender=Masc`. -/
+  | ins_sg_masc
+  /-- The dat sg masc cell, `Case=Dat|Number=Sing|Gender=Masc`. -/
+  | dat_sg_masc
+  /-- The abl sg masc cell, `Case=Abl|Number=Sing|Gender=Masc`. -/
+  | abl_sg_masc
+  /-- The gen sg masc cell, `Case=Gen|Number=Sing|Gender=Masc`. -/
+  | gen_sg_masc
+  /-- The loc sg masc cell, `Case=Loc|Number=Sing|Gender=Masc`. -/
+  | loc_sg_masc
+  /-- The nom du masc cell, `Case=Nom|Number=Dual|Gender=Masc`. -/
+  | nom_du_masc
+  /-- The voc du masc cell, `Case=Voc|Number=Dual|Gender=Masc`. -/
+  | voc_du_masc
+  /-- The acc du masc cell, `Case=Acc|Number=Dual|Gender=Masc`. -/
+  | acc_du_masc
+  /-- The ins du masc cell, `Case=Ins|Number=Dual|Gender=Masc`. -/
+  | ins_du_masc
+  /-- The dat du masc cell, `Case=Dat|Number=Dual|Gender=Masc`. -/
+  | dat_du_masc
+  /-- The abl du masc cell, `Case=Abl|Number=Dual|Gender=Masc`. -/
+  | abl_du_masc
+  /-- The gen du masc cell, `Case=Gen|Number=Dual|Gender=Masc`. -/
+  | gen_du_masc
+  /-- The loc du masc cell, `Case=Loc|Number=Dual|Gender=Masc`. -/
+  | loc_du_masc
+  /-- The nom pl masc cell, `Case=Nom|Number=Plur|Gender=Masc`. -/
+  | nom_pl_masc
+  /-- The voc pl masc cell, `Case=Voc|Number=Plur|Gender=Masc`. -/
+  | voc_pl_masc
+  /-- The acc pl masc cell, `Case=Acc|Number=Plur|Gender=Masc`. -/
+  | acc_pl_masc
+  /-- The ins pl masc cell, `Case=Ins|Number=Plur|Gender=Masc`. -/
+  | ins_pl_masc
+  /-- The dat pl masc cell, `Case=Dat|Number=Plur|Gender=Masc`. -/
+  | dat_pl_masc
+  /-- The abl pl masc cell, `Case=Abl|Number=Plur|Gender=Masc`. -/
+  | abl_pl_masc
+  /-- The gen pl masc cell, `Case=Gen|Number=Plur|Gender=Masc`. -/
+  | gen_pl_masc
+  /-- The loc pl masc cell, `Case=Loc|Number=Plur|Gender=Masc`. -/
+  | loc_pl_masc
+  /-- The nom sg neut cell, `Case=Nom|Number=Sing|Gender=Neut`. -/
+  | nom_sg_neut
+  /-- The voc sg neut cell, `Case=Voc|Number=Sing|Gender=Neut`. -/
+  | voc_sg_neut
+  /-- The acc sg neut cell, `Case=Acc|Number=Sing|Gender=Neut`. -/
+  | acc_sg_neut
+  /-- The ins sg neut cell, `Case=Ins|Number=Sing|Gender=Neut`. -/
+  | ins_sg_neut
+  /-- The dat sg neut cell, `Case=Dat|Number=Sing|Gender=Neut`. -/
+  | dat_sg_neut
+  /-- The abl sg neut cell, `Case=Abl|Number=Sing|Gender=Neut`. -/
+  | abl_sg_neut
+  /-- The gen sg neut cell, `Case=Gen|Number=Sing|Gender=Neut`. -/
+  | gen_sg_neut
+  /-- The loc sg neut cell, `Case=Loc|Number=Sing|Gender=Neut`. -/
+  | loc_sg_neut
+  /-- The nom du neut cell, `Case=Nom|Number=Dual|Gender=Neut`. -/
+  | nom_du_neut
+  /-- The voc du neut cell, `Case=Voc|Number=Dual|Gender=Neut`. -/
+  | voc_du_neut
+  /-- The acc du neut cell, `Case=Acc|Number=Dual|Gender=Neut`. -/
+  | acc_du_neut
+  /-- The ins du neut cell, `Case=Ins|Number=Dual|Gender=Neut`. -/
+  | ins_du_neut
+  /-- The dat du neut cell, `Case=Dat|Number=Dual|Gender=Neut`. -/
+  | dat_du_neut
+  /-- The abl du neut cell, `Case=Abl|Number=Dual|Gender=Neut`. -/
+  | abl_du_neut
+  /-- The gen du neut cell, `Case=Gen|Number=Dual|Gender=Neut`. -/
+  | gen_du_neut
+  /-- The loc du neut cell, `Case=Loc|Number=Dual|Gender=Neut`. -/
+  | loc_du_neut
+  /-- The nom pl neut cell, `Case=Nom|Number=Plur|Gender=Neut`. -/
+  | nom_pl_neut
+  /-- The voc pl neut cell, `Case=Voc|Number=Plur|Gender=Neut`. -/
+  | voc_pl_neut
+  /-- The acc pl neut cell, `Case=Acc|Number=Plur|Gender=Neut`. -/
+  | acc_pl_neut
+  /-- The ins pl neut cell, `Case=Ins|Number=Plur|Gender=Neut`. -/
+  | ins_pl_neut
+  /-- The dat pl neut cell, `Case=Dat|Number=Plur|Gender=Neut`. -/
+  | dat_pl_neut
+  /-- The abl pl neut cell, `Case=Abl|Number=Plur|Gender=Neut`. -/
+  | abl_pl_neut
+  /-- The gen pl neut cell, `Case=Gen|Number=Plur|Gender=Neut`. -/
+  | gen_pl_neut
+  /-- The loc pl neut cell, `Case=Loc|Number=Plur|Gender=Neut`. -/
+  | loc_pl_neut
+  deriving DecidableEq, Repr, Fintype
 
-/-- The gen sg cell, `Case=Gen|Number=Sing`. -/
-def gen_sg : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing }
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .nom_sg => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing }
+  | .gen_sg => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing }
+  | .dat_sg => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing }
+  | .acc_sg => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing }
+  | .voc_sg => { case := ↑UD.Case.Voc, number := ↑UD.Number.Sing }
+  | .loc_sg => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing }
+  | .ins_sg => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing }
+  | .nom_pl => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur }
+  | .gen_pl => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur }
+  | .dat_pl => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur }
+  | .acc_pl => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur }
+  | .voc_pl => { case := ↑UD.Case.Voc, number := ↑UD.Number.Plur }
+  | .loc_pl => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur }
+  | .ins_pl => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur }
+  | .nom_sg_masc => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .voc_sg_masc => { case := ↑UD.Case.Voc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .acc_sg_masc => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .ins_sg_masc => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .dat_sg_masc => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .abl_sg_masc => { case := ↑UD.Case.Abl, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .gen_sg_masc => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .loc_sg_masc => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .nom_du_masc => { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .voc_du_masc => { case := ↑UD.Case.Voc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .acc_du_masc => { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .ins_du_masc => { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .dat_du_masc => { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .abl_du_masc => { case := ↑UD.Case.Abl, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .gen_du_masc => { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .loc_du_masc => { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
+  | .nom_pl_masc => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .voc_pl_masc => { case := ↑UD.Case.Voc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .acc_pl_masc => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .ins_pl_masc => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .dat_pl_masc => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .abl_pl_masc => { case := ↑UD.Case.Abl, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .gen_pl_masc => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .loc_pl_masc => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .nom_sg_neut => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .voc_sg_neut => { case := ↑UD.Case.Voc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .acc_sg_neut => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .ins_sg_neut => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .dat_sg_neut => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .abl_sg_neut => { case := ↑UD.Case.Abl, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .gen_sg_neut => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .loc_sg_neut => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .nom_du_neut => { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .voc_du_neut => { case := ↑UD.Case.Voc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .acc_du_neut => { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .ins_du_neut => { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .dat_du_neut => { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .abl_du_neut => { case := ↑UD.Case.Abl, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .gen_du_neut => { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .loc_du_neut => { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
+  | .nom_pl_neut => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .voc_pl_neut => { case := ↑UD.Case.Voc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .acc_pl_neut => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .ins_pl_neut => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .dat_pl_neut => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .abl_pl_neut => { case := ↑UD.Case.Abl, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .gen_pl_neut => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .loc_pl_neut => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
 
-/-- The dat sg cell, `Case=Dat|Number=Sing`. -/
-def dat_sg : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing }
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.nom_sg, .gen_sg, .dat_sg, .acc_sg, .voc_sg, .loc_sg, .ins_sg, .nom_pl,
+  .gen_pl, .dat_pl, .acc_pl, .voc_pl, .loc_pl, .ins_pl, .nom_sg_masc, .voc_sg_masc, .acc_sg_masc,
+  .ins_sg_masc, .dat_sg_masc, .abl_sg_masc, .gen_sg_masc, .loc_sg_masc, .nom_du_masc, .voc_du_masc,
+  .acc_du_masc, .ins_du_masc, .dat_du_masc, .abl_du_masc, .gen_du_masc, .loc_du_masc, .nom_pl_masc,
+  .voc_pl_masc, .acc_pl_masc, .ins_pl_masc, .dat_pl_masc, .abl_pl_masc, .gen_pl_masc, .loc_pl_masc,
+  .nom_sg_neut, .voc_sg_neut, .acc_sg_neut, .ins_sg_neut, .dat_sg_neut, .abl_sg_neut, .gen_sg_neut,
+  .loc_sg_neut, .nom_du_neut, .voc_du_neut, .acc_du_neut, .ins_du_neut, .dat_du_neut, .abl_du_neut,
+  .gen_du_neut, .loc_du_neut, .nom_pl_neut, .voc_pl_neut, .acc_pl_neut, .ins_pl_neut, .dat_pl_neut,
+  .abl_pl_neut, .gen_pl_neut, .loc_pl_neut]
 
-/-- The acc sg cell, `Case=Acc|Number=Sing`. -/
-def acc_sg : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing }
-
-/-- The voc sg cell, `Case=Voc|Number=Sing`. -/
-def voc_sg : Cell := { case := ↑UD.Case.Voc, number := ↑UD.Number.Sing }
-
-/-- The loc sg cell, `Case=Loc|Number=Sing`. -/
-def loc_sg : Cell := { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing }
-
-/-- The ins sg cell, `Case=Ins|Number=Sing`. -/
-def ins_sg : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing }
-
-/-- The nom pl cell, `Case=Nom|Number=Plur`. -/
-def nom_pl : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur }
-
-/-- The gen pl cell, `Case=Gen|Number=Plur`. -/
-def gen_pl : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur }
-
-/-- The dat pl cell, `Case=Dat|Number=Plur`. -/
-def dat_pl : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur }
-
-/-- The acc pl cell, `Case=Acc|Number=Plur`. -/
-def acc_pl : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur }
-
-/-- The voc pl cell, `Case=Voc|Number=Plur`. -/
-def voc_pl : Cell := { case := ↑UD.Case.Voc, number := ↑UD.Number.Plur }
-
-/-- The loc pl cell, `Case=Loc|Number=Plur`. -/
-def loc_pl : Cell := { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur }
-
-/-- The ins pl cell, `Case=Ins|Number=Plur`. -/
-def ins_pl : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur }
-
-/-- The nom sg masc cell, `Case=Nom|Number=Sing|Gender=Masc`. -/
-def nom_sg_masc : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The voc sg masc cell, `Case=Voc|Number=Sing|Gender=Masc`. -/
-def voc_sg_masc : Cell :=
-  { case := ↑UD.Case.Voc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The acc sg masc cell, `Case=Acc|Number=Sing|Gender=Masc`. -/
-def acc_sg_masc : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The ins sg masc cell, `Case=Ins|Number=Sing|Gender=Masc`. -/
-def ins_sg_masc : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The dat sg masc cell, `Case=Dat|Number=Sing|Gender=Masc`. -/
-def dat_sg_masc : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The abl sg masc cell, `Case=Abl|Number=Sing|Gender=Masc`. -/
-def abl_sg_masc : Cell :=
-  { case := ↑UD.Case.Abl, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The gen sg masc cell, `Case=Gen|Number=Sing|Gender=Masc`. -/
-def gen_sg_masc : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The loc sg masc cell, `Case=Loc|Number=Sing|Gender=Masc`. -/
-def loc_sg_masc : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The nom du masc cell, `Case=Nom|Number=Dual|Gender=Masc`. -/
-def nom_du_masc : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The voc du masc cell, `Case=Voc|Number=Dual|Gender=Masc`. -/
-def voc_du_masc : Cell :=
-  { case := ↑UD.Case.Voc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The acc du masc cell, `Case=Acc|Number=Dual|Gender=Masc`. -/
-def acc_du_masc : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The ins du masc cell, `Case=Ins|Number=Dual|Gender=Masc`. -/
-def ins_du_masc : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The dat du masc cell, `Case=Dat|Number=Dual|Gender=Masc`. -/
-def dat_du_masc : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The abl du masc cell, `Case=Abl|Number=Dual|Gender=Masc`. -/
-def abl_du_masc : Cell :=
-  { case := ↑UD.Case.Abl, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The gen du masc cell, `Case=Gen|Number=Dual|Gender=Masc`. -/
-def gen_du_masc : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The loc du masc cell, `Case=Loc|Number=Dual|Gender=Masc`. -/
-def loc_du_masc : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The nom pl masc cell, `Case=Nom|Number=Plur|Gender=Masc`. -/
-def nom_pl_masc : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The voc pl masc cell, `Case=Voc|Number=Plur|Gender=Masc`. -/
-def voc_pl_masc : Cell :=
-  { case := ↑UD.Case.Voc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The acc pl masc cell, `Case=Acc|Number=Plur|Gender=Masc`. -/
-def acc_pl_masc : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The ins pl masc cell, `Case=Ins|Number=Plur|Gender=Masc`. -/
-def ins_pl_masc : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The dat pl masc cell, `Case=Dat|Number=Plur|Gender=Masc`. -/
-def dat_pl_masc : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The abl pl masc cell, `Case=Abl|Number=Plur|Gender=Masc`. -/
-def abl_pl_masc : Cell :=
-  { case := ↑UD.Case.Abl, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The gen pl masc cell, `Case=Gen|Number=Plur|Gender=Masc`. -/
-def gen_pl_masc : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The loc pl masc cell, `Case=Loc|Number=Plur|Gender=Masc`. -/
-def loc_pl_masc : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The nom sg neut cell, `Case=Nom|Number=Sing|Gender=Neut`. -/
-def nom_sg_neut : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The voc sg neut cell, `Case=Voc|Number=Sing|Gender=Neut`. -/
-def voc_sg_neut : Cell :=
-  { case := ↑UD.Case.Voc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The acc sg neut cell, `Case=Acc|Number=Sing|Gender=Neut`. -/
-def acc_sg_neut : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The ins sg neut cell, `Case=Ins|Number=Sing|Gender=Neut`. -/
-def ins_sg_neut : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The dat sg neut cell, `Case=Dat|Number=Sing|Gender=Neut`. -/
-def dat_sg_neut : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The abl sg neut cell, `Case=Abl|Number=Sing|Gender=Neut`. -/
-def abl_sg_neut : Cell :=
-  { case := ↑UD.Case.Abl, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The gen sg neut cell, `Case=Gen|Number=Sing|Gender=Neut`. -/
-def gen_sg_neut : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The loc sg neut cell, `Case=Loc|Number=Sing|Gender=Neut`. -/
-def loc_sg_neut : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The nom du neut cell, `Case=Nom|Number=Dual|Gender=Neut`. -/
-def nom_du_neut : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The voc du neut cell, `Case=Voc|Number=Dual|Gender=Neut`. -/
-def voc_du_neut : Cell :=
-  { case := ↑UD.Case.Voc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The acc du neut cell, `Case=Acc|Number=Dual|Gender=Neut`. -/
-def acc_du_neut : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The ins du neut cell, `Case=Ins|Number=Dual|Gender=Neut`. -/
-def ins_du_neut : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The dat du neut cell, `Case=Dat|Number=Dual|Gender=Neut`. -/
-def dat_du_neut : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The abl du neut cell, `Case=Abl|Number=Dual|Gender=Neut`. -/
-def abl_du_neut : Cell :=
-  { case := ↑UD.Case.Abl, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The gen du neut cell, `Case=Gen|Number=Dual|Gender=Neut`. -/
-def gen_du_neut : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The loc du neut cell, `Case=Loc|Number=Dual|Gender=Neut`. -/
-def loc_du_neut : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Neut }
-
-/-- The nom pl neut cell, `Case=Nom|Number=Plur|Gender=Neut`. -/
-def nom_pl_neut : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The voc pl neut cell, `Case=Voc|Number=Plur|Gender=Neut`. -/
-def voc_pl_neut : Cell :=
-  { case := ↑UD.Case.Voc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The acc pl neut cell, `Case=Acc|Number=Plur|Gender=Neut`. -/
-def acc_pl_neut : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The ins pl neut cell, `Case=Ins|Number=Plur|Gender=Neut`. -/
-def ins_pl_neut : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The dat pl neut cell, `Case=Dat|Number=Plur|Gender=Neut`. -/
-def dat_pl_neut : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The abl pl neut cell, `Case=Abl|Number=Plur|Gender=Neut`. -/
-def abl_pl_neut : Cell :=
-  { case := ↑UD.Case.Abl, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The gen pl neut cell, `Case=Gen|Number=Plur|Gender=Neut`. -/
-def gen_pl_neut : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The loc pl neut cell, `Case=Loc|Number=Plur|Gender=Neut`. -/
-def loc_pl_neut : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-def Lexemes.room : Lexeme :=
+def Lexemes.room : CLDF.Wordlist.Lexeme :=
   { id := "room", languageId := "czec1258", parameterId := "room" }
 
-def Lexemes.spring : Lexeme :=
+def Lexemes.spring : CLDF.Wordlist.Lexeme :=
   { id := "spring", languageId := "czec1258", parameterId := "spring" }
 
-def Lexemes.bridge : Lexeme :=
+def Lexemes.bridge : CLDF.Wordlist.Lexeme :=
   { id := "bridge", languageId := "czec1258", parameterId := "bridge" }
 
-def Lexemes.woman : Lexeme :=
+def Lexemes.woman : CLDF.Wordlist.Lexeme :=
   { id := "woman", languageId := "czec1258", parameterId := "woman" }
 
-def Lexemes.president : Lexeme :=
+def Lexemes.president : CLDF.Wordlist.Lexeme :=
   { id := "president", languageId := "czec1258", parameterId := "president" }
 
-def Lexemes.philosopher : Lexeme :=
+def Lexemes.philosopher : CLDF.Wordlist.Lexeme :=
   { id := "philosopher", languageId := "czec1258", parameterId := "philosopher" }
 
-def Lexemes.servant : Lexeme :=
+def Lexemes.servant : CLDF.Wordlist.Lexeme :=
   { id := "servant", languageId := "czec1258", parameterId := "servant" }
 
-def Lexemes.philologist : Lexeme :=
+def Lexemes.philologist : CLDF.Wordlist.Lexeme :=
   { id := "philologist", languageId := "czec1258", parameterId := "philologist" }
 
-def Lexemes.man : Lexeme :=
+def Lexemes.man : CLDF.Wordlist.Lexeme :=
   { id := "man", languageId := "czec1258", parameterId := "man" }
 
-def Lexemes.westerly : Lexeme :=
+def Lexemes.westerly : CLDF.Wordlist.Lexeme :=
   { id := "westerly", languageId := "sans1269", parameterId := "westerly" }
 
-def Lexemes.name : Lexeme :=
+def Lexemes.name : CLDF.Wordlist.Lexeme :=
   { id := "name", languageId := "sans1269", parameterId := "name" }
 
-def Lexemes.day : Lexeme :=
+def Lexemes.day : CLDF.Wordlist.Lexeme :=
   { id := "day", languageId := "sans1269", parameterId := "day" }
 
-def Lexemes.mind : Lexeme :=
+def Lexemes.mind : CLDF.Wordlist.Lexeme :=
   { id := "mind", languageId := "sans1269", parameterId := "mind" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | room
+  | spring
+  | bridge
+  | woman
+  | president
+  | philosopher
+  | servant
+  | philologist
+  | man
+  | westerly
+  | name
+  | day
+  | mind
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .room => Lexemes.room
+  | .spring => Lexemes.spring
+  | .bridge => Lexemes.bridge
+  | .woman => Lexemes.woman
+  | .president => Lexemes.president
+  | .philosopher => Lexemes.philosopher
+  | .servant => Lexemes.servant
+  | .philologist => Lexemes.philologist
+  | .man => Lexemes.man
+  | .westerly => Lexemes.westerly
+  | .name => Lexemes.name
+  | .day => Lexemes.day
+  | .mind => Lexemes.mind
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.room, .spring, .bridge, .woman, .president, .philosopher,
+  .servant, .philologist, .man, .westerly, .name, .day, .mind]
 
 def room_nom_sg : Form Cell :=
   { id := "stump2006_room_nom_sg"
     lexeme := Lexemes.room
-    cell := nom_sg
+    cell := .nom_sg
     form := "pokoj"
     segments := ["p", "o", "k", "o", "j"]
     source := [
@@ -315,7 +323,7 @@ def room_nom_sg : Form Cell :=
 def room_gen_sg : Form Cell :=
   { id := "stump2006_room_gen_sg"
     lexeme := Lexemes.room
-    cell := gen_sg
+    cell := .gen_sg
     form := "pokoje"
     segments := ["p", "o", "k", "o", "j", "e"]
     source := [
@@ -325,7 +333,7 @@ def room_gen_sg : Form Cell :=
 def room_dat_sg : Form Cell :=
   { id := "stump2006_room_dat_sg"
     lexeme := Lexemes.room
-    cell := dat_sg
+    cell := .dat_sg
     form := "pokoji"
     segments := ["p", "o", "k", "o", "j", "i"]
     source := [
@@ -335,7 +343,7 @@ def room_dat_sg : Form Cell :=
 def room_acc_sg : Form Cell :=
   { id := "stump2006_room_acc_sg"
     lexeme := Lexemes.room
-    cell := acc_sg
+    cell := .acc_sg
     form := "pokoj"
     segments := ["p", "o", "k", "o", "j"]
     source := [
@@ -345,7 +353,7 @@ def room_acc_sg : Form Cell :=
 def room_voc_sg : Form Cell :=
   { id := "stump2006_room_voc_sg"
     lexeme := Lexemes.room
-    cell := voc_sg
+    cell := .voc_sg
     form := "pokoji"
     segments := ["p", "o", "k", "o", "j", "i"]
     source := [
@@ -355,7 +363,7 @@ def room_voc_sg : Form Cell :=
 def room_loc_sg : Form Cell :=
   { id := "stump2006_room_loc_sg"
     lexeme := Lexemes.room
-    cell := loc_sg
+    cell := .loc_sg
     form := "pokoji"
     segments := ["p", "o", "k", "o", "j", "i"]
     source := [
@@ -365,7 +373,7 @@ def room_loc_sg : Form Cell :=
 def room_ins_sg : Form Cell :=
   { id := "stump2006_room_ins_sg"
     lexeme := Lexemes.room
-    cell := ins_sg
+    cell := .ins_sg
     form := "pokojem"
     segments := ["p", "o", "k", "o", "j", "e", "m"]
     source := [
@@ -375,7 +383,7 @@ def room_ins_sg : Form Cell :=
 def room_nom_pl : Form Cell :=
   { id := "stump2006_room_nom_pl"
     lexeme := Lexemes.room
-    cell := nom_pl
+    cell := .nom_pl
     form := "pokoje"
     segments := ["p", "o", "k", "o", "j", "e"]
     source := [
@@ -385,7 +393,7 @@ def room_nom_pl : Form Cell :=
 def room_gen_pl : Form Cell :=
   { id := "stump2006_room_gen_pl"
     lexeme := Lexemes.room
-    cell := gen_pl
+    cell := .gen_pl
     form := "pokojů"
     segments := ["p", "o", "k", "o", "j", "ů"]
     source := [
@@ -395,7 +403,7 @@ def room_gen_pl : Form Cell :=
 def room_dat_pl : Form Cell :=
   { id := "stump2006_room_dat_pl"
     lexeme := Lexemes.room
-    cell := dat_pl
+    cell := .dat_pl
     form := "pokojům"
     segments := ["p", "o", "k", "o", "j", "ů", "m"]
     source := [
@@ -405,7 +413,7 @@ def room_dat_pl : Form Cell :=
 def room_acc_pl : Form Cell :=
   { id := "stump2006_room_acc_pl"
     lexeme := Lexemes.room
-    cell := acc_pl
+    cell := .acc_pl
     form := "pokoje"
     segments := ["p", "o", "k", "o", "j", "e"]
     source := [
@@ -415,7 +423,7 @@ def room_acc_pl : Form Cell :=
 def room_voc_pl : Form Cell :=
   { id := "stump2006_room_voc_pl"
     lexeme := Lexemes.room
-    cell := voc_pl
+    cell := .voc_pl
     form := "pokoje"
     segments := ["p", "o", "k", "o", "j", "e"]
     source := [
@@ -425,7 +433,7 @@ def room_voc_pl : Form Cell :=
 def room_loc_pl : Form Cell :=
   { id := "stump2006_room_loc_pl"
     lexeme := Lexemes.room
-    cell := loc_pl
+    cell := .loc_pl
     form := "pokojích"
     segments := ["p", "o", "k", "o", "j", "í", "ch"]
     source := [
@@ -435,7 +443,7 @@ def room_loc_pl : Form Cell :=
 def room_ins_pl : Form Cell :=
   { id := "stump2006_room_ins_pl"
     lexeme := Lexemes.room
-    cell := ins_pl
+    cell := .ins_pl
     form := "pokoji"
     segments := ["p", "o", "k", "o", "j", "i"]
     source := [
@@ -445,7 +453,7 @@ def room_ins_pl : Form Cell :=
 def spring_nom_sg : Form Cell :=
   { id := "stump2006_spring_nom_sg"
     lexeme := Lexemes.spring
-    cell := nom_sg
+    cell := .nom_sg
     form := "pramen"
     segments := ["p", "r", "a", "m", "e", "n"]
     source := [
@@ -455,7 +463,7 @@ def spring_nom_sg : Form Cell :=
 def spring_gen_sg : Form Cell :=
   { id := "stump2006_spring_gen_sg"
     lexeme := Lexemes.spring
-    cell := gen_sg
+    cell := .gen_sg
     form := "pramene"
     segments := ["p", "r", "a", "m", "e", "n", "e"]
     source := [
@@ -465,7 +473,7 @@ def spring_gen_sg : Form Cell :=
 def spring_dat_sg : Form Cell :=
   { id := "stump2006_spring_dat_sg"
     lexeme := Lexemes.spring
-    cell := dat_sg
+    cell := .dat_sg
     form := "prameni"
     segments := ["p", "r", "a", "m", "e", "n", "i"]
     source := [
@@ -475,7 +483,7 @@ def spring_dat_sg : Form Cell :=
 def spring_acc_sg : Form Cell :=
   { id := "stump2006_spring_acc_sg"
     lexeme := Lexemes.spring
-    cell := acc_sg
+    cell := .acc_sg
     form := "pramen"
     segments := ["p", "r", "a", "m", "e", "n"]
     source := [
@@ -485,7 +493,7 @@ def spring_acc_sg : Form Cell :=
 def spring_voc_sg : Form Cell :=
   { id := "stump2006_spring_voc_sg"
     lexeme := Lexemes.spring
-    cell := voc_sg
+    cell := .voc_sg
     form := "prameni"
     segments := ["p", "r", "a", "m", "e", "n", "i"]
     source := [
@@ -495,7 +503,7 @@ def spring_voc_sg : Form Cell :=
 def spring_loc_sg : Form Cell :=
   { id := "stump2006_spring_loc_sg"
     lexeme := Lexemes.spring
-    cell := loc_sg
+    cell := .loc_sg
     form := "prameni"
     segments := ["p", "r", "a", "m", "e", "n", "i"]
     source := [
@@ -505,7 +513,7 @@ def spring_loc_sg : Form Cell :=
 def spring_ins_sg : Form Cell :=
   { id := "stump2006_spring_ins_sg"
     lexeme := Lexemes.spring
-    cell := ins_sg
+    cell := .ins_sg
     form := "pramenem"
     segments := ["p", "r", "a", "m", "e", "n", "e", "m"]
     source := [
@@ -515,7 +523,7 @@ def spring_ins_sg : Form Cell :=
 def spring_nom_pl : Form Cell :=
   { id := "stump2006_spring_nom_pl"
     lexeme := Lexemes.spring
-    cell := nom_pl
+    cell := .nom_pl
     form := "prameny"
     segments := ["p", "r", "a", "m", "e", "n", "y"]
     source := [
@@ -525,7 +533,7 @@ def spring_nom_pl : Form Cell :=
 def spring_gen_pl : Form Cell :=
   { id := "stump2006_spring_gen_pl"
     lexeme := Lexemes.spring
-    cell := gen_pl
+    cell := .gen_pl
     form := "pramenů"
     segments := ["p", "r", "a", "m", "e", "n", "ů"]
     source := [
@@ -535,7 +543,7 @@ def spring_gen_pl : Form Cell :=
 def spring_dat_pl : Form Cell :=
   { id := "stump2006_spring_dat_pl"
     lexeme := Lexemes.spring
-    cell := dat_pl
+    cell := .dat_pl
     form := "pramenům"
     segments := ["p", "r", "a", "m", "e", "n", "ů", "m"]
     source := [
@@ -545,7 +553,7 @@ def spring_dat_pl : Form Cell :=
 def spring_acc_pl : Form Cell :=
   { id := "stump2006_spring_acc_pl"
     lexeme := Lexemes.spring
-    cell := acc_pl
+    cell := .acc_pl
     form := "prameny"
     segments := ["p", "r", "a", "m", "e", "n", "y"]
     source := [
@@ -555,7 +563,7 @@ def spring_acc_pl : Form Cell :=
 def spring_voc_pl : Form Cell :=
   { id := "stump2006_spring_voc_pl"
     lexeme := Lexemes.spring
-    cell := voc_pl
+    cell := .voc_pl
     form := "prameny"
     segments := ["p", "r", "a", "m", "e", "n", "y"]
     source := [
@@ -565,7 +573,7 @@ def spring_voc_pl : Form Cell :=
 def spring_loc_pl : Form Cell :=
   { id := "stump2006_spring_loc_pl"
     lexeme := Lexemes.spring
-    cell := loc_pl
+    cell := .loc_pl
     form := "pramenech"
     segments := ["p", "r", "a", "m", "e", "n", "e", "ch"]
     source := [
@@ -575,7 +583,7 @@ def spring_loc_pl : Form Cell :=
 def spring_ins_pl : Form Cell :=
   { id := "stump2006_spring_ins_pl"
     lexeme := Lexemes.spring
-    cell := ins_pl
+    cell := .ins_pl
     form := "prameny"
     segments := ["p", "r", "a", "m", "e", "n", "y"]
     source := [
@@ -585,7 +593,7 @@ def spring_ins_pl : Form Cell :=
 def bridge_nom_sg : Form Cell :=
   { id := "stump2006_bridge_nom_sg"
     lexeme := Lexemes.bridge
-    cell := nom_sg
+    cell := .nom_sg
     form := "most"
     segments := ["m", "o", "s", "t"]
     source := [
@@ -595,7 +603,7 @@ def bridge_nom_sg : Form Cell :=
 def bridge_gen_sg : Form Cell :=
   { id := "stump2006_bridge_gen_sg"
     lexeme := Lexemes.bridge
-    cell := gen_sg
+    cell := .gen_sg
     form := "mostu"
     segments := ["m", "o", "s", "t", "u"]
     source := [
@@ -605,7 +613,7 @@ def bridge_gen_sg : Form Cell :=
 def bridge_dat_sg : Form Cell :=
   { id := "stump2006_bridge_dat_sg"
     lexeme := Lexemes.bridge
-    cell := dat_sg
+    cell := .dat_sg
     form := "mostu"
     segments := ["m", "o", "s", "t", "u"]
     source := [
@@ -615,7 +623,7 @@ def bridge_dat_sg : Form Cell :=
 def bridge_acc_sg : Form Cell :=
   { id := "stump2006_bridge_acc_sg"
     lexeme := Lexemes.bridge
-    cell := acc_sg
+    cell := .acc_sg
     form := "most"
     segments := ["m", "o", "s", "t"]
     source := [
@@ -625,7 +633,7 @@ def bridge_acc_sg : Form Cell :=
 def bridge_voc_sg : Form Cell :=
   { id := "stump2006_bridge_voc_sg"
     lexeme := Lexemes.bridge
-    cell := voc_sg
+    cell := .voc_sg
     form := "moste"
     segments := ["m", "o", "s", "t", "e"]
     source := [
@@ -635,7 +643,7 @@ def bridge_voc_sg : Form Cell :=
 def bridge_loc_sg : Form Cell :=
   { id := "stump2006_bridge_loc_sg"
     lexeme := Lexemes.bridge
-    cell := loc_sg
+    cell := .loc_sg
     form := "mostě"
     segments := ["m", "o", "s", "t", "ě"]
     source := [
@@ -645,7 +653,7 @@ def bridge_loc_sg : Form Cell :=
 def bridge_ins_sg : Form Cell :=
   { id := "stump2006_bridge_ins_sg"
     lexeme := Lexemes.bridge
-    cell := ins_sg
+    cell := .ins_sg
     form := "mostem"
     segments := ["m", "o", "s", "t", "e", "m"]
     source := [
@@ -655,7 +663,7 @@ def bridge_ins_sg : Form Cell :=
 def bridge_nom_pl : Form Cell :=
   { id := "stump2006_bridge_nom_pl"
     lexeme := Lexemes.bridge
-    cell := nom_pl
+    cell := .nom_pl
     form := "mosty"
     segments := ["m", "o", "s", "t", "y"]
     source := [
@@ -665,7 +673,7 @@ def bridge_nom_pl : Form Cell :=
 def bridge_gen_pl : Form Cell :=
   { id := "stump2006_bridge_gen_pl"
     lexeme := Lexemes.bridge
-    cell := gen_pl
+    cell := .gen_pl
     form := "mostů"
     segments := ["m", "o", "s", "t", "ů"]
     source := [
@@ -675,7 +683,7 @@ def bridge_gen_pl : Form Cell :=
 def bridge_dat_pl : Form Cell :=
   { id := "stump2006_bridge_dat_pl"
     lexeme := Lexemes.bridge
-    cell := dat_pl
+    cell := .dat_pl
     form := "mostům"
     segments := ["m", "o", "s", "t", "ů", "m"]
     source := [
@@ -685,7 +693,7 @@ def bridge_dat_pl : Form Cell :=
 def bridge_acc_pl : Form Cell :=
   { id := "stump2006_bridge_acc_pl"
     lexeme := Lexemes.bridge
-    cell := acc_pl
+    cell := .acc_pl
     form := "mosty"
     segments := ["m", "o", "s", "t", "y"]
     source := [
@@ -695,7 +703,7 @@ def bridge_acc_pl : Form Cell :=
 def bridge_voc_pl : Form Cell :=
   { id := "stump2006_bridge_voc_pl"
     lexeme := Lexemes.bridge
-    cell := voc_pl
+    cell := .voc_pl
     form := "mosty"
     segments := ["m", "o", "s", "t", "y"]
     source := [
@@ -705,7 +713,7 @@ def bridge_voc_pl : Form Cell :=
 def bridge_loc_pl : Form Cell :=
   { id := "stump2006_bridge_loc_pl"
     lexeme := Lexemes.bridge
-    cell := loc_pl
+    cell := .loc_pl
     form := "mostech"
     segments := ["m", "o", "s", "t", "e", "ch"]
     source := [
@@ -715,7 +723,7 @@ def bridge_loc_pl : Form Cell :=
 def bridge_ins_pl : Form Cell :=
   { id := "stump2006_bridge_ins_pl"
     lexeme := Lexemes.bridge
-    cell := ins_pl
+    cell := .ins_pl
     form := "mosty"
     segments := ["m", "o", "s", "t", "y"]
     source := [
@@ -725,7 +733,7 @@ def bridge_ins_pl : Form Cell :=
 def woman_nom_sg : Form Cell :=
   { id := "stump2006_woman_nom_sg"
     lexeme := Lexemes.woman
-    cell := nom_sg
+    cell := .nom_sg
     form := "žena"
     segments := ["ž", "e", "n", "a"]
     source := [
@@ -735,7 +743,7 @@ def woman_nom_sg : Form Cell :=
 def woman_gen_sg : Form Cell :=
   { id := "stump2006_woman_gen_sg"
     lexeme := Lexemes.woman
-    cell := gen_sg
+    cell := .gen_sg
     form := "ženy"
     segments := ["ž", "e", "n", "y"]
     source := [
@@ -745,7 +753,7 @@ def woman_gen_sg : Form Cell :=
 def woman_dat_sg : Form Cell :=
   { id := "stump2006_woman_dat_sg"
     lexeme := Lexemes.woman
-    cell := dat_sg
+    cell := .dat_sg
     form := "ženě"
     segments := ["ž", "e", "n", "ě"]
     source := [
@@ -755,7 +763,7 @@ def woman_dat_sg : Form Cell :=
 def woman_acc_sg : Form Cell :=
   { id := "stump2006_woman_acc_sg"
     lexeme := Lexemes.woman
-    cell := acc_sg
+    cell := .acc_sg
     form := "ženu"
     segments := ["ž", "e", "n", "u"]
     source := [
@@ -765,7 +773,7 @@ def woman_acc_sg : Form Cell :=
 def woman_voc_sg : Form Cell :=
   { id := "stump2006_woman_voc_sg"
     lexeme := Lexemes.woman
-    cell := voc_sg
+    cell := .voc_sg
     form := "ženo"
     segments := ["ž", "e", "n", "o"]
     source := [
@@ -775,7 +783,7 @@ def woman_voc_sg : Form Cell :=
 def woman_loc_sg : Form Cell :=
   { id := "stump2006_woman_loc_sg"
     lexeme := Lexemes.woman
-    cell := loc_sg
+    cell := .loc_sg
     form := "ženě"
     segments := ["ž", "e", "n", "ě"]
     source := [
@@ -785,7 +793,7 @@ def woman_loc_sg : Form Cell :=
 def woman_ins_sg : Form Cell :=
   { id := "stump2006_woman_ins_sg"
     lexeme := Lexemes.woman
-    cell := ins_sg
+    cell := .ins_sg
     form := "ženou"
     segments := ["ž", "e", "n", "o", "u"]
     source := [
@@ -795,7 +803,7 @@ def woman_ins_sg : Form Cell :=
 def woman_nom_pl : Form Cell :=
   { id := "stump2006_woman_nom_pl"
     lexeme := Lexemes.woman
-    cell := nom_pl
+    cell := .nom_pl
     form := "ženy"
     segments := ["ž", "e", "n", "y"]
     source := [
@@ -805,7 +813,7 @@ def woman_nom_pl : Form Cell :=
 def woman_gen_pl : Form Cell :=
   { id := "stump2006_woman_gen_pl"
     lexeme := Lexemes.woman
-    cell := gen_pl
+    cell := .gen_pl
     form := "žen"
     segments := ["ž", "e", "n"]
     source := [
@@ -815,7 +823,7 @@ def woman_gen_pl : Form Cell :=
 def woman_dat_pl : Form Cell :=
   { id := "stump2006_woman_dat_pl"
     lexeme := Lexemes.woman
-    cell := dat_pl
+    cell := .dat_pl
     form := "ženám"
     segments := ["ž", "e", "n", "á", "m"]
     source := [
@@ -825,7 +833,7 @@ def woman_dat_pl : Form Cell :=
 def woman_acc_pl : Form Cell :=
   { id := "stump2006_woman_acc_pl"
     lexeme := Lexemes.woman
-    cell := acc_pl
+    cell := .acc_pl
     form := "ženy"
     segments := ["ž", "e", "n", "y"]
     source := [
@@ -835,7 +843,7 @@ def woman_acc_pl : Form Cell :=
 def woman_voc_pl : Form Cell :=
   { id := "stump2006_woman_voc_pl"
     lexeme := Lexemes.woman
-    cell := voc_pl
+    cell := .voc_pl
     form := "ženy"
     segments := ["ž", "e", "n", "y"]
     source := [
@@ -845,7 +853,7 @@ def woman_voc_pl : Form Cell :=
 def woman_loc_pl : Form Cell :=
   { id := "stump2006_woman_loc_pl"
     lexeme := Lexemes.woman
-    cell := loc_pl
+    cell := .loc_pl
     form := "ženách"
     segments := ["ž", "e", "n", "á", "ch"]
     source := [
@@ -855,7 +863,7 @@ def woman_loc_pl : Form Cell :=
 def woman_ins_pl : Form Cell :=
   { id := "stump2006_woman_ins_pl"
     lexeme := Lexemes.woman
-    cell := ins_pl
+    cell := .ins_pl
     form := "ženami"
     segments := ["ž", "e", "n", "a", "m", "i"]
     source := [
@@ -865,7 +873,7 @@ def woman_ins_pl : Form Cell :=
 def president_nom_sg : Form Cell :=
   { id := "stump2006_president_nom_sg"
     lexeme := Lexemes.president
-    cell := nom_sg
+    cell := .nom_sg
     form := "předseda"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "a"]
     source := [
@@ -875,7 +883,7 @@ def president_nom_sg : Form Cell :=
 def president_gen_sg : Form Cell :=
   { id := "stump2006_president_gen_sg"
     lexeme := Lexemes.president
-    cell := gen_sg
+    cell := .gen_sg
     form := "předsedy"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "y"]
     source := [
@@ -885,7 +893,7 @@ def president_gen_sg : Form Cell :=
 def president_dat_sg : Form Cell :=
   { id := "stump2006_president_dat_sg"
     lexeme := Lexemes.president
-    cell := dat_sg
+    cell := .dat_sg
     form := "předsedovi"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "o", "v", "i"]
     source := [
@@ -895,7 +903,7 @@ def president_dat_sg : Form Cell :=
 def president_acc_sg : Form Cell :=
   { id := "stump2006_president_acc_sg"
     lexeme := Lexemes.president
-    cell := acc_sg
+    cell := .acc_sg
     form := "předsedu"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "u"]
     source := [
@@ -905,7 +913,7 @@ def president_acc_sg : Form Cell :=
 def president_voc_sg : Form Cell :=
   { id := "stump2006_president_voc_sg"
     lexeme := Lexemes.president
-    cell := voc_sg
+    cell := .voc_sg
     form := "předsedo"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "o"]
     source := [
@@ -915,7 +923,7 @@ def president_voc_sg : Form Cell :=
 def president_loc_sg : Form Cell :=
   { id := "stump2006_president_loc_sg"
     lexeme := Lexemes.president
-    cell := loc_sg
+    cell := .loc_sg
     form := "předsedovi"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "o", "v", "i"]
     source := [
@@ -925,7 +933,7 @@ def president_loc_sg : Form Cell :=
 def president_ins_sg : Form Cell :=
   { id := "stump2006_president_ins_sg"
     lexeme := Lexemes.president
-    cell := ins_sg
+    cell := .ins_sg
     form := "předsedou"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "o", "u"]
     source := [
@@ -935,7 +943,7 @@ def president_ins_sg : Form Cell :=
 def president_nom_pl : Form Cell :=
   { id := "stump2006_president_nom_pl"
     lexeme := Lexemes.president
-    cell := nom_pl
+    cell := .nom_pl
     form := "předsedové"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "o", "v", "é"]
     source := [
@@ -945,7 +953,7 @@ def president_nom_pl : Form Cell :=
 def president_gen_pl : Form Cell :=
   { id := "stump2006_president_gen_pl"
     lexeme := Lexemes.president
-    cell := gen_pl
+    cell := .gen_pl
     form := "předsedů"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "ů"]
     source := [
@@ -955,7 +963,7 @@ def president_gen_pl : Form Cell :=
 def president_dat_pl : Form Cell :=
   { id := "stump2006_president_dat_pl"
     lexeme := Lexemes.president
-    cell := dat_pl
+    cell := .dat_pl
     form := "předsedům"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "ů", "m"]
     source := [
@@ -965,7 +973,7 @@ def president_dat_pl : Form Cell :=
 def president_acc_pl : Form Cell :=
   { id := "stump2006_president_acc_pl"
     lexeme := Lexemes.president
-    cell := acc_pl
+    cell := .acc_pl
     form := "předsedy"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "y"]
     source := [
@@ -975,7 +983,7 @@ def president_acc_pl : Form Cell :=
 def president_voc_pl : Form Cell :=
   { id := "stump2006_president_voc_pl"
     lexeme := Lexemes.president
-    cell := voc_pl
+    cell := .voc_pl
     form := "předsedové"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "o", "v", "é"]
     source := [
@@ -985,7 +993,7 @@ def president_voc_pl : Form Cell :=
 def president_loc_pl : Form Cell :=
   { id := "stump2006_president_loc_pl"
     lexeme := Lexemes.president
-    cell := loc_pl
+    cell := .loc_pl
     form := "předsedech"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "e", "ch"]
     source := [
@@ -995,7 +1003,7 @@ def president_loc_pl : Form Cell :=
 def president_ins_pl : Form Cell :=
   { id := "stump2006_president_ins_pl"
     lexeme := Lexemes.president
-    cell := ins_pl
+    cell := .ins_pl
     form := "předsedy"
     segments := ["p", "ř", "e", "d", "s", "e", "d", "y"]
     source := [
@@ -1005,7 +1013,7 @@ def president_ins_pl : Form Cell :=
 def philosopher_nom_sg : Form Cell :=
   { id := "stump2006_philosopher_nom_sg"
     lexeme := Lexemes.philosopher
-    cell := nom_sg
+    cell := .nom_sg
     form := "filosof"
     segments := ["f", "i", "l", "o", "s", "o", "f"]
     source := [
@@ -1015,7 +1023,7 @@ def philosopher_nom_sg : Form Cell :=
 def philosopher_gen_sg : Form Cell :=
   { id := "stump2006_philosopher_gen_sg"
     lexeme := Lexemes.philosopher
-    cell := gen_sg
+    cell := .gen_sg
     form := "filosofa"
     segments := ["f", "i", "l", "o", "s", "o", "f", "a"]
     source := [
@@ -1025,7 +1033,7 @@ def philosopher_gen_sg : Form Cell :=
 def philosopher_dat_sg : Form Cell :=
   { id := "stump2006_philosopher_dat_sg"
     lexeme := Lexemes.philosopher
-    cell := dat_sg
+    cell := .dat_sg
     form := "filosofovi"
     segments := ["f", "i", "l", "o", "s", "o", "f", "o", "v", "i"]
     source := [
@@ -1035,7 +1043,7 @@ def philosopher_dat_sg : Form Cell :=
 def philosopher_dat_sg_u : Form Cell :=
   { id := "stump2006_philosopher_dat_sg_u"
     lexeme := Lexemes.philosopher
-    cell := dat_sg
+    cell := .dat_sg
     form := "filosofu"
     segments := ["f", "i", "l", "o", "s", "o", "f", "u"]
     source := [
@@ -1045,7 +1053,7 @@ def philosopher_dat_sg_u : Form Cell :=
 def philosopher_acc_sg : Form Cell :=
   { id := "stump2006_philosopher_acc_sg"
     lexeme := Lexemes.philosopher
-    cell := acc_sg
+    cell := .acc_sg
     form := "filosofa"
     segments := ["f", "i", "l", "o", "s", "o", "f", "a"]
     source := [
@@ -1055,7 +1063,7 @@ def philosopher_acc_sg : Form Cell :=
 def philosopher_voc_sg : Form Cell :=
   { id := "stump2006_philosopher_voc_sg"
     lexeme := Lexemes.philosopher
-    cell := voc_sg
+    cell := .voc_sg
     form := "filosofe"
     segments := ["f", "i", "l", "o", "s", "o", "f", "e"]
     source := [
@@ -1065,7 +1073,7 @@ def philosopher_voc_sg : Form Cell :=
 def philosopher_loc_sg : Form Cell :=
   { id := "stump2006_philosopher_loc_sg"
     lexeme := Lexemes.philosopher
-    cell := loc_sg
+    cell := .loc_sg
     form := "filosofovi"
     segments := ["f", "i", "l", "o", "s", "o", "f", "o", "v", "i"]
     source := [
@@ -1075,7 +1083,7 @@ def philosopher_loc_sg : Form Cell :=
 def philosopher_loc_sg_u : Form Cell :=
   { id := "stump2006_philosopher_loc_sg_u"
     lexeme := Lexemes.philosopher
-    cell := loc_sg
+    cell := .loc_sg
     form := "filosofu"
     segments := ["f", "i", "l", "o", "s", "o", "f", "u"]
     source := [
@@ -1085,7 +1093,7 @@ def philosopher_loc_sg_u : Form Cell :=
 def philosopher_ins_sg : Form Cell :=
   { id := "stump2006_philosopher_ins_sg"
     lexeme := Lexemes.philosopher
-    cell := ins_sg
+    cell := .ins_sg
     form := "filosofem"
     segments := ["f", "i", "l", "o", "s", "o", "f", "e", "m"]
     source := [
@@ -1095,7 +1103,7 @@ def philosopher_ins_sg : Form Cell :=
 def philosopher_nom_pl : Form Cell :=
   { id := "stump2006_philosopher_nom_pl"
     lexeme := Lexemes.philosopher
-    cell := nom_pl
+    cell := .nom_pl
     form := "filosofové"
     segments := ["f", "i", "l", "o", "s", "o", "f", "o", "v", "é"]
     source := [
@@ -1105,7 +1113,7 @@ def philosopher_nom_pl : Form Cell :=
 def philosopher_gen_pl : Form Cell :=
   { id := "stump2006_philosopher_gen_pl"
     lexeme := Lexemes.philosopher
-    cell := gen_pl
+    cell := .gen_pl
     form := "filosofů"
     segments := ["f", "i", "l", "o", "s", "o", "f", "ů"]
     source := [
@@ -1115,7 +1123,7 @@ def philosopher_gen_pl : Form Cell :=
 def philosopher_dat_pl : Form Cell :=
   { id := "stump2006_philosopher_dat_pl"
     lexeme := Lexemes.philosopher
-    cell := dat_pl
+    cell := .dat_pl
     form := "filosofům"
     segments := ["f", "i", "l", "o", "s", "o", "f", "ů", "m"]
     source := [
@@ -1125,7 +1133,7 @@ def philosopher_dat_pl : Form Cell :=
 def philosopher_acc_pl : Form Cell :=
   { id := "stump2006_philosopher_acc_pl"
     lexeme := Lexemes.philosopher
-    cell := acc_pl
+    cell := .acc_pl
     form := "filosofy"
     segments := ["f", "i", "l", "o", "s", "o", "f", "y"]
     source := [
@@ -1135,7 +1143,7 @@ def philosopher_acc_pl : Form Cell :=
 def philosopher_voc_pl : Form Cell :=
   { id := "stump2006_philosopher_voc_pl"
     lexeme := Lexemes.philosopher
-    cell := voc_pl
+    cell := .voc_pl
     form := "filosofové"
     segments := ["f", "i", "l", "o", "s", "o", "f", "o", "v", "é"]
     source := [
@@ -1145,7 +1153,7 @@ def philosopher_voc_pl : Form Cell :=
 def philosopher_loc_pl : Form Cell :=
   { id := "stump2006_philosopher_loc_pl"
     lexeme := Lexemes.philosopher
-    cell := loc_pl
+    cell := .loc_pl
     form := "filosofech"
     segments := ["f", "i", "l", "o", "s", "o", "f", "e", "ch"]
     source := [
@@ -1155,7 +1163,7 @@ def philosopher_loc_pl : Form Cell :=
 def philosopher_ins_pl : Form Cell :=
   { id := "stump2006_philosopher_ins_pl"
     lexeme := Lexemes.philosopher
-    cell := ins_pl
+    cell := .ins_pl
     form := "filosofy"
     segments := ["f", "i", "l", "o", "s", "o", "f", "y"]
     source := [
@@ -1165,7 +1173,7 @@ def philosopher_ins_pl : Form Cell :=
 def servant_nom_sg : Form Cell :=
   { id := "stump2006_servant_nom_sg"
     lexeme := Lexemes.servant
-    cell := nom_sg
+    cell := .nom_sg
     form := "sluha"
     segments := ["s", "l", "u", "h", "a"]
     source := [
@@ -1175,7 +1183,7 @@ def servant_nom_sg : Form Cell :=
 def servant_gen_sg : Form Cell :=
   { id := "stump2006_servant_gen_sg"
     lexeme := Lexemes.servant
-    cell := gen_sg
+    cell := .gen_sg
     form := "sluhy"
     segments := ["s", "l", "u", "h", "y"]
     source := [
@@ -1185,7 +1193,7 @@ def servant_gen_sg : Form Cell :=
 def servant_dat_sg : Form Cell :=
   { id := "stump2006_servant_dat_sg"
     lexeme := Lexemes.servant
-    cell := dat_sg
+    cell := .dat_sg
     form := "sluhovi"
     segments := ["s", "l", "u", "h", "o", "v", "i"]
     source := [
@@ -1195,7 +1203,7 @@ def servant_dat_sg : Form Cell :=
 def servant_acc_sg : Form Cell :=
   { id := "stump2006_servant_acc_sg"
     lexeme := Lexemes.servant
-    cell := acc_sg
+    cell := .acc_sg
     form := "sluhu"
     segments := ["s", "l", "u", "h", "u"]
     source := [
@@ -1205,7 +1213,7 @@ def servant_acc_sg : Form Cell :=
 def servant_voc_sg : Form Cell :=
   { id := "stump2006_servant_voc_sg"
     lexeme := Lexemes.servant
-    cell := voc_sg
+    cell := .voc_sg
     form := "sluho"
     segments := ["s", "l", "u", "h", "o"]
     source := [
@@ -1215,7 +1223,7 @@ def servant_voc_sg : Form Cell :=
 def servant_loc_sg : Form Cell :=
   { id := "stump2006_servant_loc_sg"
     lexeme := Lexemes.servant
-    cell := loc_sg
+    cell := .loc_sg
     form := "sluhovi"
     segments := ["s", "l", "u", "h", "o", "v", "i"]
     source := [
@@ -1225,7 +1233,7 @@ def servant_loc_sg : Form Cell :=
 def servant_ins_sg : Form Cell :=
   { id := "stump2006_servant_ins_sg"
     lexeme := Lexemes.servant
-    cell := ins_sg
+    cell := .ins_sg
     form := "sluhou"
     segments := ["s", "l", "u", "h", "o", "u"]
     source := [
@@ -1235,7 +1243,7 @@ def servant_ins_sg : Form Cell :=
 def servant_nom_pl : Form Cell :=
   { id := "stump2006_servant_nom_pl"
     lexeme := Lexemes.servant
-    cell := nom_pl
+    cell := .nom_pl
     form := "sluhové"
     segments := ["s", "l", "u", "h", "o", "v", "é"]
     source := [
@@ -1245,7 +1253,7 @@ def servant_nom_pl : Form Cell :=
 def servant_gen_pl : Form Cell :=
   { id := "stump2006_servant_gen_pl"
     lexeme := Lexemes.servant
-    cell := gen_pl
+    cell := .gen_pl
     form := "sluhů"
     segments := ["s", "l", "u", "h", "ů"]
     source := [
@@ -1255,7 +1263,7 @@ def servant_gen_pl : Form Cell :=
 def servant_dat_pl : Form Cell :=
   { id := "stump2006_servant_dat_pl"
     lexeme := Lexemes.servant
-    cell := dat_pl
+    cell := .dat_pl
     form := "sluhům"
     segments := ["s", "l", "u", "h", "ů", "m"]
     source := [
@@ -1265,7 +1273,7 @@ def servant_dat_pl : Form Cell :=
 def servant_acc_pl : Form Cell :=
   { id := "stump2006_servant_acc_pl"
     lexeme := Lexemes.servant
-    cell := acc_pl
+    cell := .acc_pl
     form := "sluhy"
     segments := ["s", "l", "u", "h", "y"]
     source := [
@@ -1275,7 +1283,7 @@ def servant_acc_pl : Form Cell :=
 def servant_voc_pl : Form Cell :=
   { id := "stump2006_servant_voc_pl"
     lexeme := Lexemes.servant
-    cell := voc_pl
+    cell := .voc_pl
     form := "sluhové"
     segments := ["s", "l", "u", "h", "o", "v", "é"]
     source := [
@@ -1285,7 +1293,7 @@ def servant_voc_pl : Form Cell :=
 def servant_loc_pl : Form Cell :=
   { id := "stump2006_servant_loc_pl"
     lexeme := Lexemes.servant
-    cell := loc_pl
+    cell := .loc_pl
     form := "sluzích"
     segments := ["s", "l", "u", "z", "í", "ch"]
     source := [
@@ -1295,7 +1303,7 @@ def servant_loc_pl : Form Cell :=
 def servant_ins_pl : Form Cell :=
   { id := "stump2006_servant_ins_pl"
     lexeme := Lexemes.servant
-    cell := ins_pl
+    cell := .ins_pl
     form := "sluhy"
     segments := ["s", "l", "u", "h", "y"]
     source := [
@@ -1305,7 +1313,7 @@ def servant_ins_pl : Form Cell :=
 def philologist_nom_sg : Form Cell :=
   { id := "stump2006_philologist_nom_sg"
     lexeme := Lexemes.philologist
-    cell := nom_sg
+    cell := .nom_sg
     form := "filolog"
     segments := ["f", "i", "l", "o", "l", "o", "g"]
     source := [
@@ -1315,7 +1323,7 @@ def philologist_nom_sg : Form Cell :=
 def philologist_gen_sg : Form Cell :=
   { id := "stump2006_philologist_gen_sg"
     lexeme := Lexemes.philologist
-    cell := gen_sg
+    cell := .gen_sg
     form := "filologa"
     segments := ["f", "i", "l", "o", "l", "o", "g", "a"]
     source := [
@@ -1325,7 +1333,7 @@ def philologist_gen_sg : Form Cell :=
 def philologist_dat_sg : Form Cell :=
   { id := "stump2006_philologist_dat_sg"
     lexeme := Lexemes.philologist
-    cell := dat_sg
+    cell := .dat_sg
     form := "filologovi"
     segments := ["f", "i", "l", "o", "l", "o", "g", "o", "v", "i"]
     source := [
@@ -1335,7 +1343,7 @@ def philologist_dat_sg : Form Cell :=
 def philologist_dat_sg_u : Form Cell :=
   { id := "stump2006_philologist_dat_sg_u"
     lexeme := Lexemes.philologist
-    cell := dat_sg
+    cell := .dat_sg
     form := "filologu"
     segments := ["f", "i", "l", "o", "l", "o", "g", "u"]
     source := [
@@ -1345,7 +1353,7 @@ def philologist_dat_sg_u : Form Cell :=
 def philologist_acc_sg : Form Cell :=
   { id := "stump2006_philologist_acc_sg"
     lexeme := Lexemes.philologist
-    cell := acc_sg
+    cell := .acc_sg
     form := "filologa"
     segments := ["f", "i", "l", "o", "l", "o", "g", "a"]
     source := [
@@ -1355,7 +1363,7 @@ def philologist_acc_sg : Form Cell :=
 def philologist_voc_sg : Form Cell :=
   { id := "stump2006_philologist_voc_sg"
     lexeme := Lexemes.philologist
-    cell := voc_sg
+    cell := .voc_sg
     form := "filologu"
     segments := ["f", "i", "l", "o", "l", "o", "g", "u"]
     source := [
@@ -1365,7 +1373,7 @@ def philologist_voc_sg : Form Cell :=
 def philologist_loc_sg : Form Cell :=
   { id := "stump2006_philologist_loc_sg"
     lexeme := Lexemes.philologist
-    cell := loc_sg
+    cell := .loc_sg
     form := "filologovi"
     segments := ["f", "i", "l", "o", "l", "o", "g", "o", "v", "i"]
     source := [
@@ -1375,7 +1383,7 @@ def philologist_loc_sg : Form Cell :=
 def philologist_loc_sg_u : Form Cell :=
   { id := "stump2006_philologist_loc_sg_u"
     lexeme := Lexemes.philologist
-    cell := loc_sg
+    cell := .loc_sg
     form := "filologu"
     segments := ["f", "i", "l", "o", "l", "o", "g", "u"]
     source := [
@@ -1385,7 +1393,7 @@ def philologist_loc_sg_u : Form Cell :=
 def philologist_ins_sg : Form Cell :=
   { id := "stump2006_philologist_ins_sg"
     lexeme := Lexemes.philologist
-    cell := ins_sg
+    cell := .ins_sg
     form := "filologem"
     segments := ["f", "i", "l", "o", "l", "o", "g", "e", "m"]
     source := [
@@ -1395,7 +1403,7 @@ def philologist_ins_sg : Form Cell :=
 def philologist_nom_pl : Form Cell :=
   { id := "stump2006_philologist_nom_pl"
     lexeme := Lexemes.philologist
-    cell := nom_pl
+    cell := .nom_pl
     form := "filologové"
     segments := ["f", "i", "l", "o", "l", "o", "g", "o", "v", "é"]
     source := [
@@ -1405,7 +1413,7 @@ def philologist_nom_pl : Form Cell :=
 def philologist_gen_pl : Form Cell :=
   { id := "stump2006_philologist_gen_pl"
     lexeme := Lexemes.philologist
-    cell := gen_pl
+    cell := .gen_pl
     form := "filologů"
     segments := ["f", "i", "l", "o", "l", "o", "g", "ů"]
     source := [
@@ -1415,7 +1423,7 @@ def philologist_gen_pl : Form Cell :=
 def philologist_dat_pl : Form Cell :=
   { id := "stump2006_philologist_dat_pl"
     lexeme := Lexemes.philologist
-    cell := dat_pl
+    cell := .dat_pl
     form := "filologům"
     segments := ["f", "i", "l", "o", "l", "o", "g", "ů", "m"]
     source := [
@@ -1425,7 +1433,7 @@ def philologist_dat_pl : Form Cell :=
 def philologist_acc_pl : Form Cell :=
   { id := "stump2006_philologist_acc_pl"
     lexeme := Lexemes.philologist
-    cell := acc_pl
+    cell := .acc_pl
     form := "filology"
     segments := ["f", "i", "l", "o", "l", "o", "g", "y"]
     source := [
@@ -1435,7 +1443,7 @@ def philologist_acc_pl : Form Cell :=
 def philologist_voc_pl : Form Cell :=
   { id := "stump2006_philologist_voc_pl"
     lexeme := Lexemes.philologist
-    cell := voc_pl
+    cell := .voc_pl
     form := "filologové"
     segments := ["f", "i", "l", "o", "l", "o", "g", "o", "v", "é"]
     source := [
@@ -1445,7 +1453,7 @@ def philologist_voc_pl : Form Cell :=
 def philologist_loc_pl : Form Cell :=
   { id := "stump2006_philologist_loc_pl"
     lexeme := Lexemes.philologist
-    cell := loc_pl
+    cell := .loc_pl
     form := "filolozích"
     segments := ["f", "i", "l", "o", "l", "o", "z", "í", "ch"]
     source := [
@@ -1455,7 +1463,7 @@ def philologist_loc_pl : Form Cell :=
 def philologist_ins_pl : Form Cell :=
   { id := "stump2006_philologist_ins_pl"
     lexeme := Lexemes.philologist
-    cell := ins_pl
+    cell := .ins_pl
     form := "filology"
     segments := ["f", "i", "l", "o", "l", "o", "g", "y"]
     source := [
@@ -1465,7 +1473,7 @@ def philologist_ins_pl : Form Cell :=
 def man_nom_sg : Form Cell :=
   { id := "stump2006_man_nom_sg"
     lexeme := Lexemes.man
-    cell := nom_sg
+    cell := .nom_sg
     form := "muž"
     segments := ["m", "u", "ž"]
     source := [
@@ -1475,7 +1483,7 @@ def man_nom_sg : Form Cell :=
 def man_gen_sg : Form Cell :=
   { id := "stump2006_man_gen_sg"
     lexeme := Lexemes.man
-    cell := gen_sg
+    cell := .gen_sg
     form := "muže"
     segments := ["m", "u", "ž", "e"]
     source := [
@@ -1485,7 +1493,7 @@ def man_gen_sg : Form Cell :=
 def man_dat_sg : Form Cell :=
   { id := "stump2006_man_dat_sg"
     lexeme := Lexemes.man
-    cell := dat_sg
+    cell := .dat_sg
     form := "mužovi"
     segments := ["m", "u", "ž", "o", "v", "i"]
     source := [
@@ -1495,7 +1503,7 @@ def man_dat_sg : Form Cell :=
 def man_dat_sg_i : Form Cell :=
   { id := "stump2006_man_dat_sg_i"
     lexeme := Lexemes.man
-    cell := dat_sg
+    cell := .dat_sg
     form := "muži"
     segments := ["m", "u", "ž", "i"]
     source := [
@@ -1505,7 +1513,7 @@ def man_dat_sg_i : Form Cell :=
 def man_acc_sg : Form Cell :=
   { id := "stump2006_man_acc_sg"
     lexeme := Lexemes.man
-    cell := acc_sg
+    cell := .acc_sg
     form := "muže"
     segments := ["m", "u", "ž", "e"]
     source := [
@@ -1515,7 +1523,7 @@ def man_acc_sg : Form Cell :=
 def man_voc_sg : Form Cell :=
   { id := "stump2006_man_voc_sg"
     lexeme := Lexemes.man
-    cell := voc_sg
+    cell := .voc_sg
     form := "muži"
     segments := ["m", "u", "ž", "i"]
     source := [
@@ -1525,7 +1533,7 @@ def man_voc_sg : Form Cell :=
 def man_loc_sg : Form Cell :=
   { id := "stump2006_man_loc_sg"
     lexeme := Lexemes.man
-    cell := loc_sg
+    cell := .loc_sg
     form := "mužovi"
     segments := ["m", "u", "ž", "o", "v", "i"]
     source := [
@@ -1535,7 +1543,7 @@ def man_loc_sg : Form Cell :=
 def man_loc_sg_i : Form Cell :=
   { id := "stump2006_man_loc_sg_i"
     lexeme := Lexemes.man
-    cell := loc_sg
+    cell := .loc_sg
     form := "muži"
     segments := ["m", "u", "ž", "i"]
     source := [
@@ -1545,7 +1553,7 @@ def man_loc_sg_i : Form Cell :=
 def man_ins_sg : Form Cell :=
   { id := "stump2006_man_ins_sg"
     lexeme := Lexemes.man
-    cell := ins_sg
+    cell := .ins_sg
     form := "mužem"
     segments := ["m", "u", "ž", "e", "m"]
     source := [
@@ -1555,7 +1563,7 @@ def man_ins_sg : Form Cell :=
 def man_nom_pl : Form Cell :=
   { id := "stump2006_man_nom_pl"
     lexeme := Lexemes.man
-    cell := nom_pl
+    cell := .nom_pl
     form := "muži"
     segments := ["m", "u", "ž", "i"]
     source := [
@@ -1565,7 +1573,7 @@ def man_nom_pl : Form Cell :=
 def man_nom_pl_ove : Form Cell :=
   { id := "stump2006_man_nom_pl_ove"
     lexeme := Lexemes.man
-    cell := nom_pl
+    cell := .nom_pl
     form := "mužové"
     segments := ["m", "u", "ž", "o", "v", "é"]
     source := [
@@ -1575,7 +1583,7 @@ def man_nom_pl_ove : Form Cell :=
 def man_gen_pl : Form Cell :=
   { id := "stump2006_man_gen_pl"
     lexeme := Lexemes.man
-    cell := gen_pl
+    cell := .gen_pl
     form := "mužů"
     segments := ["m", "u", "ž", "ů"]
     source := [
@@ -1585,7 +1593,7 @@ def man_gen_pl : Form Cell :=
 def man_dat_pl : Form Cell :=
   { id := "stump2006_man_dat_pl"
     lexeme := Lexemes.man
-    cell := dat_pl
+    cell := .dat_pl
     form := "mužům"
     segments := ["m", "u", "ž", "ů", "m"]
     source := [
@@ -1595,7 +1603,7 @@ def man_dat_pl : Form Cell :=
 def man_acc_pl : Form Cell :=
   { id := "stump2006_man_acc_pl"
     lexeme := Lexemes.man
-    cell := acc_pl
+    cell := .acc_pl
     form := "muže"
     segments := ["m", "u", "ž", "e"]
     source := [
@@ -1605,7 +1613,7 @@ def man_acc_pl : Form Cell :=
 def man_voc_pl : Form Cell :=
   { id := "stump2006_man_voc_pl"
     lexeme := Lexemes.man
-    cell := voc_pl
+    cell := .voc_pl
     form := "muži"
     segments := ["m", "u", "ž", "i"]
     source := [
@@ -1615,7 +1623,7 @@ def man_voc_pl : Form Cell :=
 def man_voc_pl_ove : Form Cell :=
   { id := "stump2006_man_voc_pl_ove"
     lexeme := Lexemes.man
-    cell := voc_pl
+    cell := .voc_pl
     form := "mužové"
     segments := ["m", "u", "ž", "o", "v", "é"]
     source := [
@@ -1625,7 +1633,7 @@ def man_voc_pl_ove : Form Cell :=
 def man_loc_pl : Form Cell :=
   { id := "stump2006_man_loc_pl"
     lexeme := Lexemes.man
-    cell := loc_pl
+    cell := .loc_pl
     form := "mužích"
     segments := ["m", "u", "ž", "í", "ch"]
     source := [
@@ -1635,7 +1643,7 @@ def man_loc_pl : Form Cell :=
 def man_ins_pl : Form Cell :=
   { id := "stump2006_man_ins_pl"
     lexeme := Lexemes.man
-    cell := ins_pl
+    cell := .ins_pl
     form := "muži"
     segments := ["m", "u", "ž", "i"]
     source := [
@@ -1645,7 +1653,7 @@ def man_ins_pl : Form Cell :=
 def westerly_masc_nom_sg : Form Cell :=
   { id := "stump2006_westerly_masc_nom_sg"
     lexeme := Lexemes.westerly
-    cell := nom_sg_masc
+    cell := .nom_sg_masc
     form := "pratyaṅ"
     segments := ["pratyaṅ"]
     source := [
@@ -1655,7 +1663,7 @@ def westerly_masc_nom_sg : Form Cell :=
 def westerly_masc_voc_sg : Form Cell :=
   { id := "stump2006_westerly_masc_voc_sg"
     lexeme := Lexemes.westerly
-    cell := voc_sg_masc
+    cell := .voc_sg_masc
     form := "pratyaṅ"
     segments := ["pratyaṅ"]
     source := [
@@ -1665,7 +1673,7 @@ def westerly_masc_voc_sg : Form Cell :=
 def westerly_masc_acc_sg : Form Cell :=
   { id := "stump2006_westerly_masc_acc_sg"
     lexeme := Lexemes.westerly
-    cell := acc_sg_masc
+    cell := .acc_sg_masc
     form := "pratyañcam"
     segments := ["pratyañc", "am"]
     source := [
@@ -1675,7 +1683,7 @@ def westerly_masc_acc_sg : Form Cell :=
 def westerly_masc_ins_sg : Form Cell :=
   { id := "stump2006_westerly_masc_ins_sg"
     lexeme := Lexemes.westerly
-    cell := ins_sg_masc
+    cell := .ins_sg_masc
     form := "pratīcā"
     segments := ["pratīc", "ā"]
     source := [
@@ -1685,7 +1693,7 @@ def westerly_masc_ins_sg : Form Cell :=
 def westerly_masc_dat_sg : Form Cell :=
   { id := "stump2006_westerly_masc_dat_sg"
     lexeme := Lexemes.westerly
-    cell := dat_sg_masc
+    cell := .dat_sg_masc
     form := "pratīce"
     segments := ["pratīc", "e"]
     source := [
@@ -1695,7 +1703,7 @@ def westerly_masc_dat_sg : Form Cell :=
 def westerly_masc_abl_sg : Form Cell :=
   { id := "stump2006_westerly_masc_abl_sg"
     lexeme := Lexemes.westerly
-    cell := abl_sg_masc
+    cell := .abl_sg_masc
     form := "pratīcas"
     segments := ["pratīc", "as"]
     source := [
@@ -1705,7 +1713,7 @@ def westerly_masc_abl_sg : Form Cell :=
 def westerly_masc_gen_sg : Form Cell :=
   { id := "stump2006_westerly_masc_gen_sg"
     lexeme := Lexemes.westerly
-    cell := gen_sg_masc
+    cell := .gen_sg_masc
     form := "pratīcas"
     segments := ["pratīc", "as"]
     source := [
@@ -1715,7 +1723,7 @@ def westerly_masc_gen_sg : Form Cell :=
 def westerly_masc_loc_sg : Form Cell :=
   { id := "stump2006_westerly_masc_loc_sg"
     lexeme := Lexemes.westerly
-    cell := loc_sg_masc
+    cell := .loc_sg_masc
     form := "pratīci"
     segments := ["pratīc", "i"]
     source := [
@@ -1725,7 +1733,7 @@ def westerly_masc_loc_sg : Form Cell :=
 def westerly_masc_nom_du : Form Cell :=
   { id := "stump2006_westerly_masc_nom_du"
     lexeme := Lexemes.westerly
-    cell := nom_du_masc
+    cell := .nom_du_masc
     form := "pratyañcau"
     segments := ["pratyañc", "au"]
     source := [
@@ -1735,7 +1743,7 @@ def westerly_masc_nom_du : Form Cell :=
 def westerly_masc_voc_du : Form Cell :=
   { id := "stump2006_westerly_masc_voc_du"
     lexeme := Lexemes.westerly
-    cell := voc_du_masc
+    cell := .voc_du_masc
     form := "pratyañcau"
     segments := ["pratyañc", "au"]
     source := [
@@ -1745,7 +1753,7 @@ def westerly_masc_voc_du : Form Cell :=
 def westerly_masc_acc_du : Form Cell :=
   { id := "stump2006_westerly_masc_acc_du"
     lexeme := Lexemes.westerly
-    cell := acc_du_masc
+    cell := .acc_du_masc
     form := "pratyañcau"
     segments := ["pratyañc", "au"]
     source := [
@@ -1755,7 +1763,7 @@ def westerly_masc_acc_du : Form Cell :=
 def westerly_masc_ins_du : Form Cell :=
   { id := "stump2006_westerly_masc_ins_du"
     lexeme := Lexemes.westerly
-    cell := ins_du_masc
+    cell := .ins_du_masc
     form := "pratyagbhyām"
     segments := ["pratyag", "bhyām"]
     source := [
@@ -1765,7 +1773,7 @@ def westerly_masc_ins_du : Form Cell :=
 def westerly_masc_dat_du : Form Cell :=
   { id := "stump2006_westerly_masc_dat_du"
     lexeme := Lexemes.westerly
-    cell := dat_du_masc
+    cell := .dat_du_masc
     form := "pratyagbhyām"
     segments := ["pratyag", "bhyām"]
     source := [
@@ -1775,7 +1783,7 @@ def westerly_masc_dat_du : Form Cell :=
 def westerly_masc_abl_du : Form Cell :=
   { id := "stump2006_westerly_masc_abl_du"
     lexeme := Lexemes.westerly
-    cell := abl_du_masc
+    cell := .abl_du_masc
     form := "pratyagbhyām"
     segments := ["pratyag", "bhyām"]
     source := [
@@ -1785,7 +1793,7 @@ def westerly_masc_abl_du : Form Cell :=
 def westerly_masc_gen_du : Form Cell :=
   { id := "stump2006_westerly_masc_gen_du"
     lexeme := Lexemes.westerly
-    cell := gen_du_masc
+    cell := .gen_du_masc
     form := "pratīcos"
     segments := ["pratīc", "os"]
     source := [
@@ -1795,7 +1803,7 @@ def westerly_masc_gen_du : Form Cell :=
 def westerly_masc_loc_du : Form Cell :=
   { id := "stump2006_westerly_masc_loc_du"
     lexeme := Lexemes.westerly
-    cell := loc_du_masc
+    cell := .loc_du_masc
     form := "pratīcos"
     segments := ["pratīc", "os"]
     source := [
@@ -1805,7 +1813,7 @@ def westerly_masc_loc_du : Form Cell :=
 def westerly_masc_nom_pl : Form Cell :=
   { id := "stump2006_westerly_masc_nom_pl"
     lexeme := Lexemes.westerly
-    cell := nom_pl_masc
+    cell := .nom_pl_masc
     form := "pratyañcas"
     segments := ["pratyañc", "as"]
     source := [
@@ -1815,7 +1823,7 @@ def westerly_masc_nom_pl : Form Cell :=
 def westerly_masc_voc_pl : Form Cell :=
   { id := "stump2006_westerly_masc_voc_pl"
     lexeme := Lexemes.westerly
-    cell := voc_pl_masc
+    cell := .voc_pl_masc
     form := "pratyañcas"
     segments := ["pratyañc", "as"]
     source := [
@@ -1825,7 +1833,7 @@ def westerly_masc_voc_pl : Form Cell :=
 def westerly_masc_acc_pl : Form Cell :=
   { id := "stump2006_westerly_masc_acc_pl"
     lexeme := Lexemes.westerly
-    cell := acc_pl_masc
+    cell := .acc_pl_masc
     form := "pratīcas"
     segments := ["pratīc", "as"]
     source := [
@@ -1835,7 +1843,7 @@ def westerly_masc_acc_pl : Form Cell :=
 def westerly_masc_ins_pl : Form Cell :=
   { id := "stump2006_westerly_masc_ins_pl"
     lexeme := Lexemes.westerly
-    cell := ins_pl_masc
+    cell := .ins_pl_masc
     form := "pratyagbhis"
     segments := ["pratyag", "bhis"]
     source := [
@@ -1845,7 +1853,7 @@ def westerly_masc_ins_pl : Form Cell :=
 def westerly_masc_dat_pl : Form Cell :=
   { id := "stump2006_westerly_masc_dat_pl"
     lexeme := Lexemes.westerly
-    cell := dat_pl_masc
+    cell := .dat_pl_masc
     form := "pratyagbhyas"
     segments := ["pratyag", "bhyas"]
     source := [
@@ -1855,7 +1863,7 @@ def westerly_masc_dat_pl : Form Cell :=
 def westerly_masc_abl_pl : Form Cell :=
   { id := "stump2006_westerly_masc_abl_pl"
     lexeme := Lexemes.westerly
-    cell := abl_pl_masc
+    cell := .abl_pl_masc
     form := "pratyagbhyas"
     segments := ["pratyag", "bhyas"]
     source := [
@@ -1865,7 +1873,7 @@ def westerly_masc_abl_pl : Form Cell :=
 def westerly_masc_gen_pl : Form Cell :=
   { id := "stump2006_westerly_masc_gen_pl"
     lexeme := Lexemes.westerly
-    cell := gen_pl_masc
+    cell := .gen_pl_masc
     form := "pratīcām"
     segments := ["pratīc", "ām"]
     source := [
@@ -1875,7 +1883,7 @@ def westerly_masc_gen_pl : Form Cell :=
 def westerly_masc_loc_pl : Form Cell :=
   { id := "stump2006_westerly_masc_loc_pl"
     lexeme := Lexemes.westerly
-    cell := loc_pl_masc
+    cell := .loc_pl_masc
     form := "pratyakṣu"
     segments := ["pratyak", "ṣu"]
     source := [
@@ -1885,7 +1893,7 @@ def westerly_masc_loc_pl : Form Cell :=
 def westerly_neut_nom_sg : Form Cell :=
   { id := "stump2006_westerly_neut_nom_sg"
     lexeme := Lexemes.westerly
-    cell := nom_sg_neut
+    cell := .nom_sg_neut
     form := "pratyak"
     segments := ["pratyak"]
     source := [
@@ -1895,7 +1903,7 @@ def westerly_neut_nom_sg : Form Cell :=
 def westerly_neut_voc_sg : Form Cell :=
   { id := "stump2006_westerly_neut_voc_sg"
     lexeme := Lexemes.westerly
-    cell := voc_sg_neut
+    cell := .voc_sg_neut
     form := "pratyak"
     segments := ["pratyak"]
     source := [
@@ -1905,7 +1913,7 @@ def westerly_neut_voc_sg : Form Cell :=
 def westerly_neut_acc_sg : Form Cell :=
   { id := "stump2006_westerly_neut_acc_sg"
     lexeme := Lexemes.westerly
-    cell := acc_sg_neut
+    cell := .acc_sg_neut
     form := "pratyak"
     segments := ["pratyak"]
     source := [
@@ -1915,7 +1923,7 @@ def westerly_neut_acc_sg : Form Cell :=
 def westerly_neut_ins_sg : Form Cell :=
   { id := "stump2006_westerly_neut_ins_sg"
     lexeme := Lexemes.westerly
-    cell := ins_sg_neut
+    cell := .ins_sg_neut
     form := "pratīcā"
     segments := ["pratīc", "ā"]
     source := [
@@ -1925,7 +1933,7 @@ def westerly_neut_ins_sg : Form Cell :=
 def westerly_neut_dat_sg : Form Cell :=
   { id := "stump2006_westerly_neut_dat_sg"
     lexeme := Lexemes.westerly
-    cell := dat_sg_neut
+    cell := .dat_sg_neut
     form := "pratīce"
     segments := ["pratīc", "e"]
     source := [
@@ -1935,7 +1943,7 @@ def westerly_neut_dat_sg : Form Cell :=
 def westerly_neut_abl_sg : Form Cell :=
   { id := "stump2006_westerly_neut_abl_sg"
     lexeme := Lexemes.westerly
-    cell := abl_sg_neut
+    cell := .abl_sg_neut
     form := "pratīcas"
     segments := ["pratīc", "as"]
     source := [
@@ -1945,7 +1953,7 @@ def westerly_neut_abl_sg : Form Cell :=
 def westerly_neut_gen_sg : Form Cell :=
   { id := "stump2006_westerly_neut_gen_sg"
     lexeme := Lexemes.westerly
-    cell := gen_sg_neut
+    cell := .gen_sg_neut
     form := "pratīcas"
     segments := ["pratīc", "as"]
     source := [
@@ -1955,7 +1963,7 @@ def westerly_neut_gen_sg : Form Cell :=
 def westerly_neut_loc_sg : Form Cell :=
   { id := "stump2006_westerly_neut_loc_sg"
     lexeme := Lexemes.westerly
-    cell := loc_sg_neut
+    cell := .loc_sg_neut
     form := "pratīci"
     segments := ["pratīc", "i"]
     source := [
@@ -1965,7 +1973,7 @@ def westerly_neut_loc_sg : Form Cell :=
 def westerly_neut_nom_du : Form Cell :=
   { id := "stump2006_westerly_neut_nom_du"
     lexeme := Lexemes.westerly
-    cell := nom_du_neut
+    cell := .nom_du_neut
     form := "pratīcī"
     segments := ["pratīc", "ī"]
     source := [
@@ -1975,7 +1983,7 @@ def westerly_neut_nom_du : Form Cell :=
 def westerly_neut_voc_du : Form Cell :=
   { id := "stump2006_westerly_neut_voc_du"
     lexeme := Lexemes.westerly
-    cell := voc_du_neut
+    cell := .voc_du_neut
     form := "pratīcī"
     segments := ["pratīc", "ī"]
     source := [
@@ -1985,7 +1993,7 @@ def westerly_neut_voc_du : Form Cell :=
 def westerly_neut_acc_du : Form Cell :=
   { id := "stump2006_westerly_neut_acc_du"
     lexeme := Lexemes.westerly
-    cell := acc_du_neut
+    cell := .acc_du_neut
     form := "pratīcī"
     segments := ["pratīc", "ī"]
     source := [
@@ -1995,7 +2003,7 @@ def westerly_neut_acc_du : Form Cell :=
 def westerly_neut_ins_du : Form Cell :=
   { id := "stump2006_westerly_neut_ins_du"
     lexeme := Lexemes.westerly
-    cell := ins_du_neut
+    cell := .ins_du_neut
     form := "pratyagbhyām"
     segments := ["pratyag", "bhyām"]
     source := [
@@ -2005,7 +2013,7 @@ def westerly_neut_ins_du : Form Cell :=
 def westerly_neut_dat_du : Form Cell :=
   { id := "stump2006_westerly_neut_dat_du"
     lexeme := Lexemes.westerly
-    cell := dat_du_neut
+    cell := .dat_du_neut
     form := "pratyagbhyām"
     segments := ["pratyag", "bhyām"]
     source := [
@@ -2015,7 +2023,7 @@ def westerly_neut_dat_du : Form Cell :=
 def westerly_neut_abl_du : Form Cell :=
   { id := "stump2006_westerly_neut_abl_du"
     lexeme := Lexemes.westerly
-    cell := abl_du_neut
+    cell := .abl_du_neut
     form := "pratyagbhyām"
     segments := ["pratyag", "bhyām"]
     source := [
@@ -2025,7 +2033,7 @@ def westerly_neut_abl_du : Form Cell :=
 def westerly_neut_gen_du : Form Cell :=
   { id := "stump2006_westerly_neut_gen_du"
     lexeme := Lexemes.westerly
-    cell := gen_du_neut
+    cell := .gen_du_neut
     form := "pratīcos"
     segments := ["pratīc", "os"]
     source := [
@@ -2035,7 +2043,7 @@ def westerly_neut_gen_du : Form Cell :=
 def westerly_neut_loc_du : Form Cell :=
   { id := "stump2006_westerly_neut_loc_du"
     lexeme := Lexemes.westerly
-    cell := loc_du_neut
+    cell := .loc_du_neut
     form := "pratīcos"
     segments := ["pratīc", "os"]
     source := [
@@ -2045,7 +2053,7 @@ def westerly_neut_loc_du : Form Cell :=
 def westerly_neut_nom_pl : Form Cell :=
   { id := "stump2006_westerly_neut_nom_pl"
     lexeme := Lexemes.westerly
-    cell := nom_pl_neut
+    cell := .nom_pl_neut
     form := "pratyañci"
     segments := ["pratyañc", "i"]
     source := [
@@ -2055,7 +2063,7 @@ def westerly_neut_nom_pl : Form Cell :=
 def westerly_neut_voc_pl : Form Cell :=
   { id := "stump2006_westerly_neut_voc_pl"
     lexeme := Lexemes.westerly
-    cell := voc_pl_neut
+    cell := .voc_pl_neut
     form := "pratyañci"
     segments := ["pratyañc", "i"]
     source := [
@@ -2065,7 +2073,7 @@ def westerly_neut_voc_pl : Form Cell :=
 def westerly_neut_acc_pl : Form Cell :=
   { id := "stump2006_westerly_neut_acc_pl"
     lexeme := Lexemes.westerly
-    cell := acc_pl_neut
+    cell := .acc_pl_neut
     form := "pratyañci"
     segments := ["pratyañc", "i"]
     source := [
@@ -2075,7 +2083,7 @@ def westerly_neut_acc_pl : Form Cell :=
 def westerly_neut_ins_pl : Form Cell :=
   { id := "stump2006_westerly_neut_ins_pl"
     lexeme := Lexemes.westerly
-    cell := ins_pl_neut
+    cell := .ins_pl_neut
     form := "pratyagbhis"
     segments := ["pratyag", "bhis"]
     source := [
@@ -2085,7 +2093,7 @@ def westerly_neut_ins_pl : Form Cell :=
 def westerly_neut_dat_pl : Form Cell :=
   { id := "stump2006_westerly_neut_dat_pl"
     lexeme := Lexemes.westerly
-    cell := dat_pl_neut
+    cell := .dat_pl_neut
     form := "pratyagbhyas"
     segments := ["pratyag", "bhyas"]
     source := [
@@ -2095,7 +2103,7 @@ def westerly_neut_dat_pl : Form Cell :=
 def westerly_neut_abl_pl : Form Cell :=
   { id := "stump2006_westerly_neut_abl_pl"
     lexeme := Lexemes.westerly
-    cell := abl_pl_neut
+    cell := .abl_pl_neut
     form := "pratyagbhyas"
     segments := ["pratyag", "bhyas"]
     source := [
@@ -2105,7 +2113,7 @@ def westerly_neut_abl_pl : Form Cell :=
 def westerly_neut_gen_pl : Form Cell :=
   { id := "stump2006_westerly_neut_gen_pl"
     lexeme := Lexemes.westerly
-    cell := gen_pl_neut
+    cell := .gen_pl_neut
     form := "pratīcām"
     segments := ["pratīc", "ām"]
     source := [
@@ -2115,7 +2123,7 @@ def westerly_neut_gen_pl : Form Cell :=
 def westerly_neut_loc_pl : Form Cell :=
   { id := "stump2006_westerly_neut_loc_pl"
     lexeme := Lexemes.westerly
-    cell := loc_pl_neut
+    cell := .loc_pl_neut
     form := "pratyakṣu"
     segments := ["pratyak", "ṣu"]
     source := [
@@ -2125,7 +2133,7 @@ def westerly_neut_loc_pl : Form Cell :=
 def name_nom_sg : Form Cell :=
   { id := "stump2006_name_nom_sg"
     lexeme := Lexemes.name
-    cell := nom_sg_neut
+    cell := .nom_sg_neut
     form := "nāma"
     segments := ["nāma"]
     source := [
@@ -2135,7 +2143,7 @@ def name_nom_sg : Form Cell :=
 def name_voc_sg : Form Cell :=
   { id := "stump2006_name_voc_sg"
     lexeme := Lexemes.name
-    cell := voc_sg_neut
+    cell := .voc_sg_neut
     form := "nāma"
     segments := ["nāma"]
     source := [
@@ -2145,7 +2153,7 @@ def name_voc_sg : Form Cell :=
 def name_acc_sg : Form Cell :=
   { id := "stump2006_name_acc_sg"
     lexeme := Lexemes.name
-    cell := acc_sg_neut
+    cell := .acc_sg_neut
     form := "nāma"
     segments := ["nāma"]
     source := [
@@ -2155,7 +2163,7 @@ def name_acc_sg : Form Cell :=
 def name_ins_sg : Form Cell :=
   { id := "stump2006_name_ins_sg"
     lexeme := Lexemes.name
-    cell := ins_sg_neut
+    cell := .ins_sg_neut
     form := "nāmnā"
     segments := ["nāmn", "ā"]
     source := [
@@ -2165,7 +2173,7 @@ def name_ins_sg : Form Cell :=
 def name_dat_sg : Form Cell :=
   { id := "stump2006_name_dat_sg"
     lexeme := Lexemes.name
-    cell := dat_sg_neut
+    cell := .dat_sg_neut
     form := "nāmne"
     segments := ["nāmn", "e"]
     source := [
@@ -2175,7 +2183,7 @@ def name_dat_sg : Form Cell :=
 def name_abl_sg : Form Cell :=
   { id := "stump2006_name_abl_sg"
     lexeme := Lexemes.name
-    cell := abl_sg_neut
+    cell := .abl_sg_neut
     form := "nāmnas"
     segments := ["nāmn", "as"]
     source := [
@@ -2185,7 +2193,7 @@ def name_abl_sg : Form Cell :=
 def name_gen_sg : Form Cell :=
   { id := "stump2006_name_gen_sg"
     lexeme := Lexemes.name
-    cell := gen_sg_neut
+    cell := .gen_sg_neut
     form := "nāmnas"
     segments := ["nāmn", "as"]
     source := [
@@ -2195,7 +2203,7 @@ def name_gen_sg : Form Cell :=
 def name_loc_sg : Form Cell :=
   { id := "stump2006_name_loc_sg"
     lexeme := Lexemes.name
-    cell := loc_sg_neut
+    cell := .loc_sg_neut
     form := "nāmni"
     segments := ["nāmn", "i"]
     source := [
@@ -2205,7 +2213,7 @@ def name_loc_sg : Form Cell :=
 def name_nom_du : Form Cell :=
   { id := "stump2006_name_nom_du"
     lexeme := Lexemes.name
-    cell := nom_du_neut
+    cell := .nom_du_neut
     form := "nāmnī"
     segments := ["nāmn", "ī"]
     source := [
@@ -2215,7 +2223,7 @@ def name_nom_du : Form Cell :=
 def name_voc_du : Form Cell :=
   { id := "stump2006_name_voc_du"
     lexeme := Lexemes.name
-    cell := voc_du_neut
+    cell := .voc_du_neut
     form := "nāmnī"
     segments := ["nāmn", "ī"]
     source := [
@@ -2225,7 +2233,7 @@ def name_voc_du : Form Cell :=
 def name_acc_du : Form Cell :=
   { id := "stump2006_name_acc_du"
     lexeme := Lexemes.name
-    cell := acc_du_neut
+    cell := .acc_du_neut
     form := "nāmnī"
     segments := ["nāmn", "ī"]
     source := [
@@ -2235,7 +2243,7 @@ def name_acc_du : Form Cell :=
 def name_ins_du : Form Cell :=
   { id := "stump2006_name_ins_du"
     lexeme := Lexemes.name
-    cell := ins_du_neut
+    cell := .ins_du_neut
     form := "nāmabhyām"
     segments := ["nāma", "bhyām"]
     source := [
@@ -2245,7 +2253,7 @@ def name_ins_du : Form Cell :=
 def name_dat_du : Form Cell :=
   { id := "stump2006_name_dat_du"
     lexeme := Lexemes.name
-    cell := dat_du_neut
+    cell := .dat_du_neut
     form := "nāmabhyām"
     segments := ["nāma", "bhyām"]
     source := [
@@ -2255,7 +2263,7 @@ def name_dat_du : Form Cell :=
 def name_abl_du : Form Cell :=
   { id := "stump2006_name_abl_du"
     lexeme := Lexemes.name
-    cell := abl_du_neut
+    cell := .abl_du_neut
     form := "nāmabhyām"
     segments := ["nāma", "bhyām"]
     source := [
@@ -2265,7 +2273,7 @@ def name_abl_du : Form Cell :=
 def name_gen_du : Form Cell :=
   { id := "stump2006_name_gen_du"
     lexeme := Lexemes.name
-    cell := gen_du_neut
+    cell := .gen_du_neut
     form := "nāmnos"
     segments := ["nāmn", "os"]
     source := [
@@ -2275,7 +2283,7 @@ def name_gen_du : Form Cell :=
 def name_loc_du : Form Cell :=
   { id := "stump2006_name_loc_du"
     lexeme := Lexemes.name
-    cell := loc_du_neut
+    cell := .loc_du_neut
     form := "nāmnos"
     segments := ["nāmn", "os"]
     source := [
@@ -2285,7 +2293,7 @@ def name_loc_du : Form Cell :=
 def name_nom_pl : Form Cell :=
   { id := "stump2006_name_nom_pl"
     lexeme := Lexemes.name
-    cell := nom_pl_neut
+    cell := .nom_pl_neut
     form := "nāmāni"
     segments := ["nāmān", "i"]
     source := [
@@ -2295,7 +2303,7 @@ def name_nom_pl : Form Cell :=
 def name_voc_pl : Form Cell :=
   { id := "stump2006_name_voc_pl"
     lexeme := Lexemes.name
-    cell := voc_pl_neut
+    cell := .voc_pl_neut
     form := "nāmāni"
     segments := ["nāmān", "i"]
     source := [
@@ -2305,7 +2313,7 @@ def name_voc_pl : Form Cell :=
 def name_acc_pl : Form Cell :=
   { id := "stump2006_name_acc_pl"
     lexeme := Lexemes.name
-    cell := acc_pl_neut
+    cell := .acc_pl_neut
     form := "nāmāni"
     segments := ["nāmān", "i"]
     source := [
@@ -2315,7 +2323,7 @@ def name_acc_pl : Form Cell :=
 def name_ins_pl : Form Cell :=
   { id := "stump2006_name_ins_pl"
     lexeme := Lexemes.name
-    cell := ins_pl_neut
+    cell := .ins_pl_neut
     form := "nāmabhis"
     segments := ["nāma", "bhis"]
     source := [
@@ -2325,7 +2333,7 @@ def name_ins_pl : Form Cell :=
 def name_dat_pl : Form Cell :=
   { id := "stump2006_name_dat_pl"
     lexeme := Lexemes.name
-    cell := dat_pl_neut
+    cell := .dat_pl_neut
     form := "nāmabhyas"
     segments := ["nāma", "bhyas"]
     source := [
@@ -2335,7 +2343,7 @@ def name_dat_pl : Form Cell :=
 def name_abl_pl : Form Cell :=
   { id := "stump2006_name_abl_pl"
     lexeme := Lexemes.name
-    cell := abl_pl_neut
+    cell := .abl_pl_neut
     form := "nāmabhyas"
     segments := ["nāma", "bhyas"]
     source := [
@@ -2345,7 +2353,7 @@ def name_abl_pl : Form Cell :=
 def name_gen_pl : Form Cell :=
   { id := "stump2006_name_gen_pl"
     lexeme := Lexemes.name
-    cell := gen_pl_neut
+    cell := .gen_pl_neut
     form := "nāmnām"
     segments := ["nāmn", "ām"]
     source := [
@@ -2355,7 +2363,7 @@ def name_gen_pl : Form Cell :=
 def name_loc_pl : Form Cell :=
   { id := "stump2006_name_loc_pl"
     lexeme := Lexemes.name
-    cell := loc_pl_neut
+    cell := .loc_pl_neut
     form := "nāmasu"
     segments := ["nāma", "su"]
     source := [
@@ -2365,7 +2373,7 @@ def name_loc_pl : Form Cell :=
 def day_nom_sg : Form Cell :=
   { id := "stump2006_day_nom_sg"
     lexeme := Lexemes.day
-    cell := nom_sg_neut
+    cell := .nom_sg_neut
     form := "ahas"
     segments := ["ahas"]
     source := [
@@ -2375,7 +2383,7 @@ def day_nom_sg : Form Cell :=
 def day_voc_sg : Form Cell :=
   { id := "stump2006_day_voc_sg"
     lexeme := Lexemes.day
-    cell := voc_sg_neut
+    cell := .voc_sg_neut
     form := "ahas"
     segments := ["ahas"]
     source := [
@@ -2385,7 +2393,7 @@ def day_voc_sg : Form Cell :=
 def day_acc_sg : Form Cell :=
   { id := "stump2006_day_acc_sg"
     lexeme := Lexemes.day
-    cell := acc_sg_neut
+    cell := .acc_sg_neut
     form := "ahas"
     segments := ["ahas"]
     source := [
@@ -2395,7 +2403,7 @@ def day_acc_sg : Form Cell :=
 def day_ins_sg : Form Cell :=
   { id := "stump2006_day_ins_sg"
     lexeme := Lexemes.day
-    cell := ins_sg_neut
+    cell := .ins_sg_neut
     form := "ahnā"
     segments := ["ahn", "ā"]
     source := [
@@ -2405,7 +2413,7 @@ def day_ins_sg : Form Cell :=
 def day_dat_sg : Form Cell :=
   { id := "stump2006_day_dat_sg"
     lexeme := Lexemes.day
-    cell := dat_sg_neut
+    cell := .dat_sg_neut
     form := "ahne"
     segments := ["ahn", "e"]
     source := [
@@ -2415,7 +2423,7 @@ def day_dat_sg : Form Cell :=
 def day_abl_sg : Form Cell :=
   { id := "stump2006_day_abl_sg"
     lexeme := Lexemes.day
-    cell := abl_sg_neut
+    cell := .abl_sg_neut
     form := "ahnas"
     segments := ["ahn", "as"]
     source := [
@@ -2425,7 +2433,7 @@ def day_abl_sg : Form Cell :=
 def day_gen_sg : Form Cell :=
   { id := "stump2006_day_gen_sg"
     lexeme := Lexemes.day
-    cell := gen_sg_neut
+    cell := .gen_sg_neut
     form := "ahnas"
     segments := ["ahn", "as"]
     source := [
@@ -2435,7 +2443,7 @@ def day_gen_sg : Form Cell :=
 def day_loc_sg : Form Cell :=
   { id := "stump2006_day_loc_sg"
     lexeme := Lexemes.day
-    cell := loc_sg_neut
+    cell := .loc_sg_neut
     form := "ahni"
     segments := ["ahn", "i"]
     source := [
@@ -2445,7 +2453,7 @@ def day_loc_sg : Form Cell :=
 def day_nom_du : Form Cell :=
   { id := "stump2006_day_nom_du"
     lexeme := Lexemes.day
-    cell := nom_du_neut
+    cell := .nom_du_neut
     form := "ahnī"
     segments := ["ahn", "ī"]
     source := [
@@ -2455,7 +2463,7 @@ def day_nom_du : Form Cell :=
 def day_voc_du : Form Cell :=
   { id := "stump2006_day_voc_du"
     lexeme := Lexemes.day
-    cell := voc_du_neut
+    cell := .voc_du_neut
     form := "ahnī"
     segments := ["ahn", "ī"]
     source := [
@@ -2465,7 +2473,7 @@ def day_voc_du : Form Cell :=
 def day_acc_du : Form Cell :=
   { id := "stump2006_day_acc_du"
     lexeme := Lexemes.day
-    cell := acc_du_neut
+    cell := .acc_du_neut
     form := "ahnī"
     segments := ["ahn", "ī"]
     source := [
@@ -2475,7 +2483,7 @@ def day_acc_du : Form Cell :=
 def day_ins_du : Form Cell :=
   { id := "stump2006_day_ins_du"
     lexeme := Lexemes.day
-    cell := ins_du_neut
+    cell := .ins_du_neut
     form := "ahobhyām"
     segments := ["aho", "bhyām"]
     source := [
@@ -2485,7 +2493,7 @@ def day_ins_du : Form Cell :=
 def day_dat_du : Form Cell :=
   { id := "stump2006_day_dat_du"
     lexeme := Lexemes.day
-    cell := dat_du_neut
+    cell := .dat_du_neut
     form := "ahobhyām"
     segments := ["aho", "bhyām"]
     source := [
@@ -2495,7 +2503,7 @@ def day_dat_du : Form Cell :=
 def day_abl_du : Form Cell :=
   { id := "stump2006_day_abl_du"
     lexeme := Lexemes.day
-    cell := abl_du_neut
+    cell := .abl_du_neut
     form := "ahobhyām"
     segments := ["aho", "bhyām"]
     source := [
@@ -2505,7 +2513,7 @@ def day_abl_du : Form Cell :=
 def day_gen_du : Form Cell :=
   { id := "stump2006_day_gen_du"
     lexeme := Lexemes.day
-    cell := gen_du_neut
+    cell := .gen_du_neut
     form := "ahnos"
     segments := ["ahn", "os"]
     source := [
@@ -2515,7 +2523,7 @@ def day_gen_du : Form Cell :=
 def day_loc_du : Form Cell :=
   { id := "stump2006_day_loc_du"
     lexeme := Lexemes.day
-    cell := loc_du_neut
+    cell := .loc_du_neut
     form := "ahnos"
     segments := ["ahn", "os"]
     source := [
@@ -2525,7 +2533,7 @@ def day_loc_du : Form Cell :=
 def day_nom_pl : Form Cell :=
   { id := "stump2006_day_nom_pl"
     lexeme := Lexemes.day
-    cell := nom_pl_neut
+    cell := .nom_pl_neut
     form := "ahāni"
     segments := ["ahān", "i"]
     source := [
@@ -2535,7 +2543,7 @@ def day_nom_pl : Form Cell :=
 def day_voc_pl : Form Cell :=
   { id := "stump2006_day_voc_pl"
     lexeme := Lexemes.day
-    cell := voc_pl_neut
+    cell := .voc_pl_neut
     form := "ahāni"
     segments := ["ahān", "i"]
     source := [
@@ -2545,7 +2553,7 @@ def day_voc_pl : Form Cell :=
 def day_acc_pl : Form Cell :=
   { id := "stump2006_day_acc_pl"
     lexeme := Lexemes.day
-    cell := acc_pl_neut
+    cell := .acc_pl_neut
     form := "ahāni"
     segments := ["ahān", "i"]
     source := [
@@ -2555,7 +2563,7 @@ def day_acc_pl : Form Cell :=
 def day_ins_pl : Form Cell :=
   { id := "stump2006_day_ins_pl"
     lexeme := Lexemes.day
-    cell := ins_pl_neut
+    cell := .ins_pl_neut
     form := "ahobhis"
     segments := ["aho", "bhis"]
     source := [
@@ -2565,7 +2573,7 @@ def day_ins_pl : Form Cell :=
 def day_dat_pl : Form Cell :=
   { id := "stump2006_day_dat_pl"
     lexeme := Lexemes.day
-    cell := dat_pl_neut
+    cell := .dat_pl_neut
     form := "ahobhyas"
     segments := ["aho", "bhyas"]
     source := [
@@ -2575,7 +2583,7 @@ def day_dat_pl : Form Cell :=
 def day_abl_pl : Form Cell :=
   { id := "stump2006_day_abl_pl"
     lexeme := Lexemes.day
-    cell := abl_pl_neut
+    cell := .abl_pl_neut
     form := "ahobhyas"
     segments := ["aho", "bhyas"]
     source := [
@@ -2585,7 +2593,7 @@ def day_abl_pl : Form Cell :=
 def day_gen_pl : Form Cell :=
   { id := "stump2006_day_gen_pl"
     lexeme := Lexemes.day
-    cell := gen_pl_neut
+    cell := .gen_pl_neut
     form := "ahnām"
     segments := ["ahn", "ām"]
     source := [
@@ -2595,7 +2603,7 @@ def day_gen_pl : Form Cell :=
 def day_loc_pl : Form Cell :=
   { id := "stump2006_day_loc_pl"
     lexeme := Lexemes.day
-    cell := loc_pl_neut
+    cell := .loc_pl_neut
     form := "ahaḥsu"
     segments := ["ahaḥ", "su"]
     source := [
@@ -2605,7 +2613,7 @@ def day_loc_pl : Form Cell :=
 def mind_nom_sg : Form Cell :=
   { id := "stump2006_mind_nom_sg"
     lexeme := Lexemes.mind
-    cell := nom_sg_neut
+    cell := .nom_sg_neut
     form := "manas"
     segments := ["manas"]
     source := [
@@ -2615,7 +2623,7 @@ def mind_nom_sg : Form Cell :=
 def mind_voc_sg : Form Cell :=
   { id := "stump2006_mind_voc_sg"
     lexeme := Lexemes.mind
-    cell := voc_sg_neut
+    cell := .voc_sg_neut
     form := "manas"
     segments := ["manas"]
     source := [
@@ -2625,7 +2633,7 @@ def mind_voc_sg : Form Cell :=
 def mind_acc_sg : Form Cell :=
   { id := "stump2006_mind_acc_sg"
     lexeme := Lexemes.mind
-    cell := acc_sg_neut
+    cell := .acc_sg_neut
     form := "manas"
     segments := ["manas"]
     source := [
@@ -2635,7 +2643,7 @@ def mind_acc_sg : Form Cell :=
 def mind_ins_sg : Form Cell :=
   { id := "stump2006_mind_ins_sg"
     lexeme := Lexemes.mind
-    cell := ins_sg_neut
+    cell := .ins_sg_neut
     form := "manasā"
     segments := ["manas", "ā"]
     source := [
@@ -2645,7 +2653,7 @@ def mind_ins_sg : Form Cell :=
 def mind_dat_sg : Form Cell :=
   { id := "stump2006_mind_dat_sg"
     lexeme := Lexemes.mind
-    cell := dat_sg_neut
+    cell := .dat_sg_neut
     form := "manase"
     segments := ["manas", "e"]
     source := [
@@ -2655,7 +2663,7 @@ def mind_dat_sg : Form Cell :=
 def mind_abl_sg : Form Cell :=
   { id := "stump2006_mind_abl_sg"
     lexeme := Lexemes.mind
-    cell := abl_sg_neut
+    cell := .abl_sg_neut
     form := "manasas"
     segments := ["manas", "as"]
     source := [
@@ -2665,7 +2673,7 @@ def mind_abl_sg : Form Cell :=
 def mind_gen_sg : Form Cell :=
   { id := "stump2006_mind_gen_sg"
     lexeme := Lexemes.mind
-    cell := gen_sg_neut
+    cell := .gen_sg_neut
     form := "manasas"
     segments := ["manas", "as"]
     source := [
@@ -2675,7 +2683,7 @@ def mind_gen_sg : Form Cell :=
 def mind_loc_sg : Form Cell :=
   { id := "stump2006_mind_loc_sg"
     lexeme := Lexemes.mind
-    cell := loc_sg_neut
+    cell := .loc_sg_neut
     form := "manasi"
     segments := ["manas", "i"]
     source := [
@@ -2685,7 +2693,7 @@ def mind_loc_sg : Form Cell :=
 def mind_nom_du : Form Cell :=
   { id := "stump2006_mind_nom_du"
     lexeme := Lexemes.mind
-    cell := nom_du_neut
+    cell := .nom_du_neut
     form := "manasī"
     segments := ["manas", "ī"]
     source := [
@@ -2695,7 +2703,7 @@ def mind_nom_du : Form Cell :=
 def mind_voc_du : Form Cell :=
   { id := "stump2006_mind_voc_du"
     lexeme := Lexemes.mind
-    cell := voc_du_neut
+    cell := .voc_du_neut
     form := "manasī"
     segments := ["manas", "ī"]
     source := [
@@ -2705,7 +2713,7 @@ def mind_voc_du : Form Cell :=
 def mind_acc_du : Form Cell :=
   { id := "stump2006_mind_acc_du"
     lexeme := Lexemes.mind
-    cell := acc_du_neut
+    cell := .acc_du_neut
     form := "manasī"
     segments := ["manas", "ī"]
     source := [
@@ -2715,7 +2723,7 @@ def mind_acc_du : Form Cell :=
 def mind_ins_du : Form Cell :=
   { id := "stump2006_mind_ins_du"
     lexeme := Lexemes.mind
-    cell := ins_du_neut
+    cell := .ins_du_neut
     form := "manobhyām"
     segments := ["mano", "bhyām"]
     source := [
@@ -2725,7 +2733,7 @@ def mind_ins_du : Form Cell :=
 def mind_dat_du : Form Cell :=
   { id := "stump2006_mind_dat_du"
     lexeme := Lexemes.mind
-    cell := dat_du_neut
+    cell := .dat_du_neut
     form := "manobhyām"
     segments := ["mano", "bhyām"]
     source := [
@@ -2735,7 +2743,7 @@ def mind_dat_du : Form Cell :=
 def mind_abl_du : Form Cell :=
   { id := "stump2006_mind_abl_du"
     lexeme := Lexemes.mind
-    cell := abl_du_neut
+    cell := .abl_du_neut
     form := "manobhyām"
     segments := ["mano", "bhyām"]
     source := [
@@ -2745,7 +2753,7 @@ def mind_abl_du : Form Cell :=
 def mind_gen_du : Form Cell :=
   { id := "stump2006_mind_gen_du"
     lexeme := Lexemes.mind
-    cell := gen_du_neut
+    cell := .gen_du_neut
     form := "manasos"
     segments := ["manas", "os"]
     source := [
@@ -2755,7 +2763,7 @@ def mind_gen_du : Form Cell :=
 def mind_loc_du : Form Cell :=
   { id := "stump2006_mind_loc_du"
     lexeme := Lexemes.mind
-    cell := loc_du_neut
+    cell := .loc_du_neut
     form := "manasos"
     segments := ["manas", "os"]
     source := [
@@ -2765,7 +2773,7 @@ def mind_loc_du : Form Cell :=
 def mind_nom_pl : Form Cell :=
   { id := "stump2006_mind_nom_pl"
     lexeme := Lexemes.mind
-    cell := nom_pl_neut
+    cell := .nom_pl_neut
     form := "manāṃsi"
     segments := ["manāṃs", "i"]
     source := [
@@ -2775,7 +2783,7 @@ def mind_nom_pl : Form Cell :=
 def mind_voc_pl : Form Cell :=
   { id := "stump2006_mind_voc_pl"
     lexeme := Lexemes.mind
-    cell := voc_pl_neut
+    cell := .voc_pl_neut
     form := "manāṃsi"
     segments := ["manāṃs", "i"]
     source := [
@@ -2785,7 +2793,7 @@ def mind_voc_pl : Form Cell :=
 def mind_acc_pl : Form Cell :=
   { id := "stump2006_mind_acc_pl"
     lexeme := Lexemes.mind
-    cell := acc_pl_neut
+    cell := .acc_pl_neut
     form := "manāṃsi"
     segments := ["manāṃs", "i"]
     source := [
@@ -2795,7 +2803,7 @@ def mind_acc_pl : Form Cell :=
 def mind_ins_pl : Form Cell :=
   { id := "stump2006_mind_ins_pl"
     lexeme := Lexemes.mind
-    cell := ins_pl_neut
+    cell := .ins_pl_neut
     form := "manobhis"
     segments := ["mano", "bhis"]
     source := [
@@ -2805,7 +2813,7 @@ def mind_ins_pl : Form Cell :=
 def mind_dat_pl : Form Cell :=
   { id := "stump2006_mind_dat_pl"
     lexeme := Lexemes.mind
-    cell := dat_pl_neut
+    cell := .dat_pl_neut
     form := "manobhyas"
     segments := ["mano", "bhyas"]
     source := [
@@ -2815,7 +2823,7 @@ def mind_dat_pl : Form Cell :=
 def mind_abl_pl : Form Cell :=
   { id := "stump2006_mind_abl_pl"
     lexeme := Lexemes.mind
-    cell := abl_pl_neut
+    cell := .abl_pl_neut
     form := "manobhyas"
     segments := ["mano", "bhyas"]
     source := [
@@ -2825,7 +2833,7 @@ def mind_abl_pl : Form Cell :=
 def mind_gen_pl : Form Cell :=
   { id := "stump2006_mind_gen_pl"
     lexeme := Lexemes.mind
-    cell := gen_pl_neut
+    cell := .gen_pl_neut
     form := "manasām"
     segments := ["manas", "ām"]
     source := [
@@ -2835,12 +2843,291 @@ def mind_gen_pl : Form Cell :=
 def mind_loc_pl : Form Cell :=
   { id := "stump2006_mind_loc_pl"
     lexeme := Lexemes.mind
-    cell := loc_pl_neut
+    cell := .loc_pl_neut
     form := "manaḥsu"
     segments := ["manaḥ", "su"]
     source := [
       ⟨"stump-2006", "Table 10"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .room => fun
+    | .nom_sg => [Wordlist.room_nom_sg]
+    | .gen_sg => [Wordlist.room_gen_sg]
+    | .dat_sg => [Wordlist.room_dat_sg]
+    | .acc_sg => [Wordlist.room_acc_sg]
+    | .voc_sg => [Wordlist.room_voc_sg]
+    | .loc_sg => [Wordlist.room_loc_sg]
+    | .ins_sg => [Wordlist.room_ins_sg]
+    | .nom_pl => [Wordlist.room_nom_pl]
+    | .gen_pl => [Wordlist.room_gen_pl]
+    | .dat_pl => [Wordlist.room_dat_pl]
+    | .acc_pl => [Wordlist.room_acc_pl]
+    | .voc_pl => [Wordlist.room_voc_pl]
+    | .loc_pl => [Wordlist.room_loc_pl]
+    | .ins_pl => [Wordlist.room_ins_pl]
+    | _ => []
+  | .spring => fun
+    | .nom_sg => [Wordlist.spring_nom_sg]
+    | .gen_sg => [Wordlist.spring_gen_sg]
+    | .dat_sg => [Wordlist.spring_dat_sg]
+    | .acc_sg => [Wordlist.spring_acc_sg]
+    | .voc_sg => [Wordlist.spring_voc_sg]
+    | .loc_sg => [Wordlist.spring_loc_sg]
+    | .ins_sg => [Wordlist.spring_ins_sg]
+    | .nom_pl => [Wordlist.spring_nom_pl]
+    | .gen_pl => [Wordlist.spring_gen_pl]
+    | .dat_pl => [Wordlist.spring_dat_pl]
+    | .acc_pl => [Wordlist.spring_acc_pl]
+    | .voc_pl => [Wordlist.spring_voc_pl]
+    | .loc_pl => [Wordlist.spring_loc_pl]
+    | .ins_pl => [Wordlist.spring_ins_pl]
+    | _ => []
+  | .bridge => fun
+    | .nom_sg => [Wordlist.bridge_nom_sg]
+    | .gen_sg => [Wordlist.bridge_gen_sg]
+    | .dat_sg => [Wordlist.bridge_dat_sg]
+    | .acc_sg => [Wordlist.bridge_acc_sg]
+    | .voc_sg => [Wordlist.bridge_voc_sg]
+    | .loc_sg => [Wordlist.bridge_loc_sg]
+    | .ins_sg => [Wordlist.bridge_ins_sg]
+    | .nom_pl => [Wordlist.bridge_nom_pl]
+    | .gen_pl => [Wordlist.bridge_gen_pl]
+    | .dat_pl => [Wordlist.bridge_dat_pl]
+    | .acc_pl => [Wordlist.bridge_acc_pl]
+    | .voc_pl => [Wordlist.bridge_voc_pl]
+    | .loc_pl => [Wordlist.bridge_loc_pl]
+    | .ins_pl => [Wordlist.bridge_ins_pl]
+    | _ => []
+  | .woman => fun
+    | .nom_sg => [Wordlist.woman_nom_sg]
+    | .gen_sg => [Wordlist.woman_gen_sg]
+    | .dat_sg => [Wordlist.woman_dat_sg]
+    | .acc_sg => [Wordlist.woman_acc_sg]
+    | .voc_sg => [Wordlist.woman_voc_sg]
+    | .loc_sg => [Wordlist.woman_loc_sg]
+    | .ins_sg => [Wordlist.woman_ins_sg]
+    | .nom_pl => [Wordlist.woman_nom_pl]
+    | .gen_pl => [Wordlist.woman_gen_pl]
+    | .dat_pl => [Wordlist.woman_dat_pl]
+    | .acc_pl => [Wordlist.woman_acc_pl]
+    | .voc_pl => [Wordlist.woman_voc_pl]
+    | .loc_pl => [Wordlist.woman_loc_pl]
+    | .ins_pl => [Wordlist.woman_ins_pl]
+    | _ => []
+  | .president => fun
+    | .nom_sg => [Wordlist.president_nom_sg]
+    | .gen_sg => [Wordlist.president_gen_sg]
+    | .dat_sg => [Wordlist.president_dat_sg]
+    | .acc_sg => [Wordlist.president_acc_sg]
+    | .voc_sg => [Wordlist.president_voc_sg]
+    | .loc_sg => [Wordlist.president_loc_sg]
+    | .ins_sg => [Wordlist.president_ins_sg]
+    | .nom_pl => [Wordlist.president_nom_pl]
+    | .gen_pl => [Wordlist.president_gen_pl]
+    | .dat_pl => [Wordlist.president_dat_pl]
+    | .acc_pl => [Wordlist.president_acc_pl]
+    | .voc_pl => [Wordlist.president_voc_pl]
+    | .loc_pl => [Wordlist.president_loc_pl]
+    | .ins_pl => [Wordlist.president_ins_pl]
+    | _ => []
+  | .philosopher => fun
+    | .nom_sg => [Wordlist.philosopher_nom_sg]
+    | .gen_sg => [Wordlist.philosopher_gen_sg]
+    | .dat_sg => [Wordlist.philosopher_dat_sg, Wordlist.philosopher_dat_sg_u]
+    | .acc_sg => [Wordlist.philosopher_acc_sg]
+    | .voc_sg => [Wordlist.philosopher_voc_sg]
+    | .loc_sg => [Wordlist.philosopher_loc_sg, Wordlist.philosopher_loc_sg_u]
+    | .ins_sg => [Wordlist.philosopher_ins_sg]
+    | .nom_pl => [Wordlist.philosopher_nom_pl]
+    | .gen_pl => [Wordlist.philosopher_gen_pl]
+    | .dat_pl => [Wordlist.philosopher_dat_pl]
+    | .acc_pl => [Wordlist.philosopher_acc_pl]
+    | .voc_pl => [Wordlist.philosopher_voc_pl]
+    | .loc_pl => [Wordlist.philosopher_loc_pl]
+    | .ins_pl => [Wordlist.philosopher_ins_pl]
+    | _ => []
+  | .servant => fun
+    | .nom_sg => [Wordlist.servant_nom_sg]
+    | .gen_sg => [Wordlist.servant_gen_sg]
+    | .dat_sg => [Wordlist.servant_dat_sg]
+    | .acc_sg => [Wordlist.servant_acc_sg]
+    | .voc_sg => [Wordlist.servant_voc_sg]
+    | .loc_sg => [Wordlist.servant_loc_sg]
+    | .ins_sg => [Wordlist.servant_ins_sg]
+    | .nom_pl => [Wordlist.servant_nom_pl]
+    | .gen_pl => [Wordlist.servant_gen_pl]
+    | .dat_pl => [Wordlist.servant_dat_pl]
+    | .acc_pl => [Wordlist.servant_acc_pl]
+    | .voc_pl => [Wordlist.servant_voc_pl]
+    | .loc_pl => [Wordlist.servant_loc_pl]
+    | .ins_pl => [Wordlist.servant_ins_pl]
+    | _ => []
+  | .philologist => fun
+    | .nom_sg => [Wordlist.philologist_nom_sg]
+    | .gen_sg => [Wordlist.philologist_gen_sg]
+    | .dat_sg => [Wordlist.philologist_dat_sg, Wordlist.philologist_dat_sg_u]
+    | .acc_sg => [Wordlist.philologist_acc_sg]
+    | .voc_sg => [Wordlist.philologist_voc_sg]
+    | .loc_sg => [Wordlist.philologist_loc_sg, Wordlist.philologist_loc_sg_u]
+    | .ins_sg => [Wordlist.philologist_ins_sg]
+    | .nom_pl => [Wordlist.philologist_nom_pl]
+    | .gen_pl => [Wordlist.philologist_gen_pl]
+    | .dat_pl => [Wordlist.philologist_dat_pl]
+    | .acc_pl => [Wordlist.philologist_acc_pl]
+    | .voc_pl => [Wordlist.philologist_voc_pl]
+    | .loc_pl => [Wordlist.philologist_loc_pl]
+    | .ins_pl => [Wordlist.philologist_ins_pl]
+    | _ => []
+  | .man => fun
+    | .nom_sg => [Wordlist.man_nom_sg]
+    | .gen_sg => [Wordlist.man_gen_sg]
+    | .dat_sg => [Wordlist.man_dat_sg, Wordlist.man_dat_sg_i]
+    | .acc_sg => [Wordlist.man_acc_sg]
+    | .voc_sg => [Wordlist.man_voc_sg]
+    | .loc_sg => [Wordlist.man_loc_sg, Wordlist.man_loc_sg_i]
+    | .ins_sg => [Wordlist.man_ins_sg]
+    | .nom_pl => [Wordlist.man_nom_pl, Wordlist.man_nom_pl_ove]
+    | .gen_pl => [Wordlist.man_gen_pl]
+    | .dat_pl => [Wordlist.man_dat_pl]
+    | .acc_pl => [Wordlist.man_acc_pl]
+    | .voc_pl => [Wordlist.man_voc_pl, Wordlist.man_voc_pl_ove]
+    | .loc_pl => [Wordlist.man_loc_pl]
+    | .ins_pl => [Wordlist.man_ins_pl]
+    | _ => []
+  | .westerly => fun
+    | .nom_sg_masc => [Wordlist.westerly_masc_nom_sg]
+    | .voc_sg_masc => [Wordlist.westerly_masc_voc_sg]
+    | .acc_sg_masc => [Wordlist.westerly_masc_acc_sg]
+    | .ins_sg_masc => [Wordlist.westerly_masc_ins_sg]
+    | .dat_sg_masc => [Wordlist.westerly_masc_dat_sg]
+    | .abl_sg_masc => [Wordlist.westerly_masc_abl_sg]
+    | .gen_sg_masc => [Wordlist.westerly_masc_gen_sg]
+    | .loc_sg_masc => [Wordlist.westerly_masc_loc_sg]
+    | .nom_du_masc => [Wordlist.westerly_masc_nom_du]
+    | .voc_du_masc => [Wordlist.westerly_masc_voc_du]
+    | .acc_du_masc => [Wordlist.westerly_masc_acc_du]
+    | .ins_du_masc => [Wordlist.westerly_masc_ins_du]
+    | .dat_du_masc => [Wordlist.westerly_masc_dat_du]
+    | .abl_du_masc => [Wordlist.westerly_masc_abl_du]
+    | .gen_du_masc => [Wordlist.westerly_masc_gen_du]
+    | .loc_du_masc => [Wordlist.westerly_masc_loc_du]
+    | .nom_pl_masc => [Wordlist.westerly_masc_nom_pl]
+    | .voc_pl_masc => [Wordlist.westerly_masc_voc_pl]
+    | .acc_pl_masc => [Wordlist.westerly_masc_acc_pl]
+    | .ins_pl_masc => [Wordlist.westerly_masc_ins_pl]
+    | .dat_pl_masc => [Wordlist.westerly_masc_dat_pl]
+    | .abl_pl_masc => [Wordlist.westerly_masc_abl_pl]
+    | .gen_pl_masc => [Wordlist.westerly_masc_gen_pl]
+    | .loc_pl_masc => [Wordlist.westerly_masc_loc_pl]
+    | .nom_sg_neut => [Wordlist.westerly_neut_nom_sg]
+    | .voc_sg_neut => [Wordlist.westerly_neut_voc_sg]
+    | .acc_sg_neut => [Wordlist.westerly_neut_acc_sg]
+    | .ins_sg_neut => [Wordlist.westerly_neut_ins_sg]
+    | .dat_sg_neut => [Wordlist.westerly_neut_dat_sg]
+    | .abl_sg_neut => [Wordlist.westerly_neut_abl_sg]
+    | .gen_sg_neut => [Wordlist.westerly_neut_gen_sg]
+    | .loc_sg_neut => [Wordlist.westerly_neut_loc_sg]
+    | .nom_du_neut => [Wordlist.westerly_neut_nom_du]
+    | .voc_du_neut => [Wordlist.westerly_neut_voc_du]
+    | .acc_du_neut => [Wordlist.westerly_neut_acc_du]
+    | .ins_du_neut => [Wordlist.westerly_neut_ins_du]
+    | .dat_du_neut => [Wordlist.westerly_neut_dat_du]
+    | .abl_du_neut => [Wordlist.westerly_neut_abl_du]
+    | .gen_du_neut => [Wordlist.westerly_neut_gen_du]
+    | .loc_du_neut => [Wordlist.westerly_neut_loc_du]
+    | .nom_pl_neut => [Wordlist.westerly_neut_nom_pl]
+    | .voc_pl_neut => [Wordlist.westerly_neut_voc_pl]
+    | .acc_pl_neut => [Wordlist.westerly_neut_acc_pl]
+    | .ins_pl_neut => [Wordlist.westerly_neut_ins_pl]
+    | .dat_pl_neut => [Wordlist.westerly_neut_dat_pl]
+    | .abl_pl_neut => [Wordlist.westerly_neut_abl_pl]
+    | .gen_pl_neut => [Wordlist.westerly_neut_gen_pl]
+    | .loc_pl_neut => [Wordlist.westerly_neut_loc_pl]
+    | _ => []
+  | .name => fun
+    | .nom_sg_neut => [Wordlist.name_nom_sg]
+    | .voc_sg_neut => [Wordlist.name_voc_sg]
+    | .acc_sg_neut => [Wordlist.name_acc_sg]
+    | .ins_sg_neut => [Wordlist.name_ins_sg]
+    | .dat_sg_neut => [Wordlist.name_dat_sg]
+    | .abl_sg_neut => [Wordlist.name_abl_sg]
+    | .gen_sg_neut => [Wordlist.name_gen_sg]
+    | .loc_sg_neut => [Wordlist.name_loc_sg]
+    | .nom_du_neut => [Wordlist.name_nom_du]
+    | .voc_du_neut => [Wordlist.name_voc_du]
+    | .acc_du_neut => [Wordlist.name_acc_du]
+    | .ins_du_neut => [Wordlist.name_ins_du]
+    | .dat_du_neut => [Wordlist.name_dat_du]
+    | .abl_du_neut => [Wordlist.name_abl_du]
+    | .gen_du_neut => [Wordlist.name_gen_du]
+    | .loc_du_neut => [Wordlist.name_loc_du]
+    | .nom_pl_neut => [Wordlist.name_nom_pl]
+    | .voc_pl_neut => [Wordlist.name_voc_pl]
+    | .acc_pl_neut => [Wordlist.name_acc_pl]
+    | .ins_pl_neut => [Wordlist.name_ins_pl]
+    | .dat_pl_neut => [Wordlist.name_dat_pl]
+    | .abl_pl_neut => [Wordlist.name_abl_pl]
+    | .gen_pl_neut => [Wordlist.name_gen_pl]
+    | .loc_pl_neut => [Wordlist.name_loc_pl]
+    | _ => []
+  | .day => fun
+    | .nom_sg_neut => [Wordlist.day_nom_sg]
+    | .voc_sg_neut => [Wordlist.day_voc_sg]
+    | .acc_sg_neut => [Wordlist.day_acc_sg]
+    | .ins_sg_neut => [Wordlist.day_ins_sg]
+    | .dat_sg_neut => [Wordlist.day_dat_sg]
+    | .abl_sg_neut => [Wordlist.day_abl_sg]
+    | .gen_sg_neut => [Wordlist.day_gen_sg]
+    | .loc_sg_neut => [Wordlist.day_loc_sg]
+    | .nom_du_neut => [Wordlist.day_nom_du]
+    | .voc_du_neut => [Wordlist.day_voc_du]
+    | .acc_du_neut => [Wordlist.day_acc_du]
+    | .ins_du_neut => [Wordlist.day_ins_du]
+    | .dat_du_neut => [Wordlist.day_dat_du]
+    | .abl_du_neut => [Wordlist.day_abl_du]
+    | .gen_du_neut => [Wordlist.day_gen_du]
+    | .loc_du_neut => [Wordlist.day_loc_du]
+    | .nom_pl_neut => [Wordlist.day_nom_pl]
+    | .voc_pl_neut => [Wordlist.day_voc_pl]
+    | .acc_pl_neut => [Wordlist.day_acc_pl]
+    | .ins_pl_neut => [Wordlist.day_ins_pl]
+    | .dat_pl_neut => [Wordlist.day_dat_pl]
+    | .abl_pl_neut => [Wordlist.day_abl_pl]
+    | .gen_pl_neut => [Wordlist.day_gen_pl]
+    | .loc_pl_neut => [Wordlist.day_loc_pl]
+    | _ => []
+  | .mind => fun
+    | .nom_sg_neut => [Wordlist.mind_nom_sg]
+    | .voc_sg_neut => [Wordlist.mind_voc_sg]
+    | .acc_sg_neut => [Wordlist.mind_acc_sg]
+    | .ins_sg_neut => [Wordlist.mind_ins_sg]
+    | .dat_sg_neut => [Wordlist.mind_dat_sg]
+    | .abl_sg_neut => [Wordlist.mind_abl_sg]
+    | .gen_sg_neut => [Wordlist.mind_gen_sg]
+    | .loc_sg_neut => [Wordlist.mind_loc_sg]
+    | .nom_du_neut => [Wordlist.mind_nom_du]
+    | .voc_du_neut => [Wordlist.mind_voc_du]
+    | .acc_du_neut => [Wordlist.mind_acc_du]
+    | .ins_du_neut => [Wordlist.mind_ins_du]
+    | .dat_du_neut => [Wordlist.mind_dat_du]
+    | .abl_du_neut => [Wordlist.mind_abl_du]
+    | .gen_du_neut => [Wordlist.mind_gen_du]
+    | .loc_du_neut => [Wordlist.mind_loc_du]
+    | .nom_pl_neut => [Wordlist.mind_nom_pl]
+    | .voc_pl_neut => [Wordlist.mind_voc_pl]
+    | .acc_pl_neut => [Wordlist.mind_acc_pl]
+    | .ins_pl_neut => [Wordlist.mind_ins_pl]
+    | .dat_pl_neut => [Wordlist.mind_dat_pl]
+    | .abl_pl_neut => [Wordlist.mind_abl_pl]
+    | .gen_pl_neut => [Wordlist.mind_gen_pl]
+    | .loc_pl_neut => [Wordlist.mind_loc_pl]
+    | _ => []
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -3686,10 +3973,286 @@ def mind_gen_pl.analysis : Analysis :=
 def mind_loc_pl.analysis : Analysis :=
   { form := mind_loc_pl }
 
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .room => fun
+    | .nom_sg => [Wordlist.room_nom_sg.analysis]
+    | .gen_sg => [Wordlist.room_gen_sg.analysis]
+    | .dat_sg => [Wordlist.room_dat_sg.analysis]
+    | .acc_sg => [Wordlist.room_acc_sg.analysis]
+    | .voc_sg => [Wordlist.room_voc_sg.analysis]
+    | .loc_sg => [Wordlist.room_loc_sg.analysis]
+    | .ins_sg => [Wordlist.room_ins_sg.analysis]
+    | .nom_pl => [Wordlist.room_nom_pl.analysis]
+    | .gen_pl => [Wordlist.room_gen_pl.analysis]
+    | .dat_pl => [Wordlist.room_dat_pl.analysis]
+    | .acc_pl => [Wordlist.room_acc_pl.analysis]
+    | .voc_pl => [Wordlist.room_voc_pl.analysis]
+    | .loc_pl => [Wordlist.room_loc_pl.analysis]
+    | .ins_pl => [Wordlist.room_ins_pl.analysis]
+    | _ => []
+  | .spring => fun
+    | .nom_sg => [Wordlist.spring_nom_sg.analysis]
+    | .gen_sg => [Wordlist.spring_gen_sg.analysis]
+    | .dat_sg => [Wordlist.spring_dat_sg.analysis]
+    | .acc_sg => [Wordlist.spring_acc_sg.analysis]
+    | .voc_sg => [Wordlist.spring_voc_sg.analysis]
+    | .loc_sg => [Wordlist.spring_loc_sg.analysis]
+    | .ins_sg => [Wordlist.spring_ins_sg.analysis]
+    | .nom_pl => [Wordlist.spring_nom_pl.analysis]
+    | .gen_pl => [Wordlist.spring_gen_pl.analysis]
+    | .dat_pl => [Wordlist.spring_dat_pl.analysis]
+    | .acc_pl => [Wordlist.spring_acc_pl.analysis]
+    | .voc_pl => [Wordlist.spring_voc_pl.analysis]
+    | .loc_pl => [Wordlist.spring_loc_pl.analysis]
+    | .ins_pl => [Wordlist.spring_ins_pl.analysis]
+    | _ => []
+  | .bridge => fun
+    | .nom_sg => [Wordlist.bridge_nom_sg.analysis]
+    | .gen_sg => [Wordlist.bridge_gen_sg.analysis]
+    | .dat_sg => [Wordlist.bridge_dat_sg.analysis]
+    | .acc_sg => [Wordlist.bridge_acc_sg.analysis]
+    | .voc_sg => [Wordlist.bridge_voc_sg.analysis]
+    | .loc_sg => [Wordlist.bridge_loc_sg.analysis]
+    | .ins_sg => [Wordlist.bridge_ins_sg.analysis]
+    | .nom_pl => [Wordlist.bridge_nom_pl.analysis]
+    | .gen_pl => [Wordlist.bridge_gen_pl.analysis]
+    | .dat_pl => [Wordlist.bridge_dat_pl.analysis]
+    | .acc_pl => [Wordlist.bridge_acc_pl.analysis]
+    | .voc_pl => [Wordlist.bridge_voc_pl.analysis]
+    | .loc_pl => [Wordlist.bridge_loc_pl.analysis]
+    | .ins_pl => [Wordlist.bridge_ins_pl.analysis]
+    | _ => []
+  | .woman => fun
+    | .nom_sg => [Wordlist.woman_nom_sg.analysis]
+    | .gen_sg => [Wordlist.woman_gen_sg.analysis]
+    | .dat_sg => [Wordlist.woman_dat_sg.analysis]
+    | .acc_sg => [Wordlist.woman_acc_sg.analysis]
+    | .voc_sg => [Wordlist.woman_voc_sg.analysis]
+    | .loc_sg => [Wordlist.woman_loc_sg.analysis]
+    | .ins_sg => [Wordlist.woman_ins_sg.analysis]
+    | .nom_pl => [Wordlist.woman_nom_pl.analysis]
+    | .gen_pl => [Wordlist.woman_gen_pl.analysis]
+    | .dat_pl => [Wordlist.woman_dat_pl.analysis]
+    | .acc_pl => [Wordlist.woman_acc_pl.analysis]
+    | .voc_pl => [Wordlist.woman_voc_pl.analysis]
+    | .loc_pl => [Wordlist.woman_loc_pl.analysis]
+    | .ins_pl => [Wordlist.woman_ins_pl.analysis]
+    | _ => []
+  | .president => fun
+    | .nom_sg => [Wordlist.president_nom_sg.analysis]
+    | .gen_sg => [Wordlist.president_gen_sg.analysis]
+    | .dat_sg => [Wordlist.president_dat_sg.analysis]
+    | .acc_sg => [Wordlist.president_acc_sg.analysis]
+    | .voc_sg => [Wordlist.president_voc_sg.analysis]
+    | .loc_sg => [Wordlist.president_loc_sg.analysis]
+    | .ins_sg => [Wordlist.president_ins_sg.analysis]
+    | .nom_pl => [Wordlist.president_nom_pl.analysis]
+    | .gen_pl => [Wordlist.president_gen_pl.analysis]
+    | .dat_pl => [Wordlist.president_dat_pl.analysis]
+    | .acc_pl => [Wordlist.president_acc_pl.analysis]
+    | .voc_pl => [Wordlist.president_voc_pl.analysis]
+    | .loc_pl => [Wordlist.president_loc_pl.analysis]
+    | .ins_pl => [Wordlist.president_ins_pl.analysis]
+    | _ => []
+  | .philosopher => fun
+    | .nom_sg => [Wordlist.philosopher_nom_sg.analysis]
+    | .gen_sg => [Wordlist.philosopher_gen_sg.analysis]
+    | .dat_sg => [Wordlist.philosopher_dat_sg.analysis, Wordlist.philosopher_dat_sg_u.analysis]
+    | .acc_sg => [Wordlist.philosopher_acc_sg.analysis]
+    | .voc_sg => [Wordlist.philosopher_voc_sg.analysis]
+    | .loc_sg => [Wordlist.philosopher_loc_sg.analysis, Wordlist.philosopher_loc_sg_u.analysis]
+    | .ins_sg => [Wordlist.philosopher_ins_sg.analysis]
+    | .nom_pl => [Wordlist.philosopher_nom_pl.analysis]
+    | .gen_pl => [Wordlist.philosopher_gen_pl.analysis]
+    | .dat_pl => [Wordlist.philosopher_dat_pl.analysis]
+    | .acc_pl => [Wordlist.philosopher_acc_pl.analysis]
+    | .voc_pl => [Wordlist.philosopher_voc_pl.analysis]
+    | .loc_pl => [Wordlist.philosopher_loc_pl.analysis]
+    | .ins_pl => [Wordlist.philosopher_ins_pl.analysis]
+    | _ => []
+  | .servant => fun
+    | .nom_sg => [Wordlist.servant_nom_sg.analysis]
+    | .gen_sg => [Wordlist.servant_gen_sg.analysis]
+    | .dat_sg => [Wordlist.servant_dat_sg.analysis]
+    | .acc_sg => [Wordlist.servant_acc_sg.analysis]
+    | .voc_sg => [Wordlist.servant_voc_sg.analysis]
+    | .loc_sg => [Wordlist.servant_loc_sg.analysis]
+    | .ins_sg => [Wordlist.servant_ins_sg.analysis]
+    | .nom_pl => [Wordlist.servant_nom_pl.analysis]
+    | .gen_pl => [Wordlist.servant_gen_pl.analysis]
+    | .dat_pl => [Wordlist.servant_dat_pl.analysis]
+    | .acc_pl => [Wordlist.servant_acc_pl.analysis]
+    | .voc_pl => [Wordlist.servant_voc_pl.analysis]
+    | .loc_pl => [Wordlist.servant_loc_pl.analysis]
+    | .ins_pl => [Wordlist.servant_ins_pl.analysis]
+    | _ => []
+  | .philologist => fun
+    | .nom_sg => [Wordlist.philologist_nom_sg.analysis]
+    | .gen_sg => [Wordlist.philologist_gen_sg.analysis]
+    | .dat_sg => [Wordlist.philologist_dat_sg.analysis, Wordlist.philologist_dat_sg_u.analysis]
+    | .acc_sg => [Wordlist.philologist_acc_sg.analysis]
+    | .voc_sg => [Wordlist.philologist_voc_sg.analysis]
+    | .loc_sg => [Wordlist.philologist_loc_sg.analysis, Wordlist.philologist_loc_sg_u.analysis]
+    | .ins_sg => [Wordlist.philologist_ins_sg.analysis]
+    | .nom_pl => [Wordlist.philologist_nom_pl.analysis]
+    | .gen_pl => [Wordlist.philologist_gen_pl.analysis]
+    | .dat_pl => [Wordlist.philologist_dat_pl.analysis]
+    | .acc_pl => [Wordlist.philologist_acc_pl.analysis]
+    | .voc_pl => [Wordlist.philologist_voc_pl.analysis]
+    | .loc_pl => [Wordlist.philologist_loc_pl.analysis]
+    | .ins_pl => [Wordlist.philologist_ins_pl.analysis]
+    | _ => []
+  | .man => fun
+    | .nom_sg => [Wordlist.man_nom_sg.analysis]
+    | .gen_sg => [Wordlist.man_gen_sg.analysis]
+    | .dat_sg => [Wordlist.man_dat_sg.analysis, Wordlist.man_dat_sg_i.analysis]
+    | .acc_sg => [Wordlist.man_acc_sg.analysis]
+    | .voc_sg => [Wordlist.man_voc_sg.analysis]
+    | .loc_sg => [Wordlist.man_loc_sg.analysis, Wordlist.man_loc_sg_i.analysis]
+    | .ins_sg => [Wordlist.man_ins_sg.analysis]
+    | .nom_pl => [Wordlist.man_nom_pl.analysis, Wordlist.man_nom_pl_ove.analysis]
+    | .gen_pl => [Wordlist.man_gen_pl.analysis]
+    | .dat_pl => [Wordlist.man_dat_pl.analysis]
+    | .acc_pl => [Wordlist.man_acc_pl.analysis]
+    | .voc_pl => [Wordlist.man_voc_pl.analysis, Wordlist.man_voc_pl_ove.analysis]
+    | .loc_pl => [Wordlist.man_loc_pl.analysis]
+    | .ins_pl => [Wordlist.man_ins_pl.analysis]
+    | _ => []
+  | .westerly => fun
+    | .nom_sg_masc => [Wordlist.westerly_masc_nom_sg.analysis]
+    | .voc_sg_masc => [Wordlist.westerly_masc_voc_sg.analysis]
+    | .acc_sg_masc => [Wordlist.westerly_masc_acc_sg.analysis]
+    | .ins_sg_masc => [Wordlist.westerly_masc_ins_sg.analysis]
+    | .dat_sg_masc => [Wordlist.westerly_masc_dat_sg.analysis]
+    | .abl_sg_masc => [Wordlist.westerly_masc_abl_sg.analysis]
+    | .gen_sg_masc => [Wordlist.westerly_masc_gen_sg.analysis]
+    | .loc_sg_masc => [Wordlist.westerly_masc_loc_sg.analysis]
+    | .nom_du_masc => [Wordlist.westerly_masc_nom_du.analysis]
+    | .voc_du_masc => [Wordlist.westerly_masc_voc_du.analysis]
+    | .acc_du_masc => [Wordlist.westerly_masc_acc_du.analysis]
+    | .ins_du_masc => [Wordlist.westerly_masc_ins_du.analysis]
+    | .dat_du_masc => [Wordlist.westerly_masc_dat_du.analysis]
+    | .abl_du_masc => [Wordlist.westerly_masc_abl_du.analysis]
+    | .gen_du_masc => [Wordlist.westerly_masc_gen_du.analysis]
+    | .loc_du_masc => [Wordlist.westerly_masc_loc_du.analysis]
+    | .nom_pl_masc => [Wordlist.westerly_masc_nom_pl.analysis]
+    | .voc_pl_masc => [Wordlist.westerly_masc_voc_pl.analysis]
+    | .acc_pl_masc => [Wordlist.westerly_masc_acc_pl.analysis]
+    | .ins_pl_masc => [Wordlist.westerly_masc_ins_pl.analysis]
+    | .dat_pl_masc => [Wordlist.westerly_masc_dat_pl.analysis]
+    | .abl_pl_masc => [Wordlist.westerly_masc_abl_pl.analysis]
+    | .gen_pl_masc => [Wordlist.westerly_masc_gen_pl.analysis]
+    | .loc_pl_masc => [Wordlist.westerly_masc_loc_pl.analysis]
+    | .nom_sg_neut => [Wordlist.westerly_neut_nom_sg.analysis]
+    | .voc_sg_neut => [Wordlist.westerly_neut_voc_sg.analysis]
+    | .acc_sg_neut => [Wordlist.westerly_neut_acc_sg.analysis]
+    | .ins_sg_neut => [Wordlist.westerly_neut_ins_sg.analysis]
+    | .dat_sg_neut => [Wordlist.westerly_neut_dat_sg.analysis]
+    | .abl_sg_neut => [Wordlist.westerly_neut_abl_sg.analysis]
+    | .gen_sg_neut => [Wordlist.westerly_neut_gen_sg.analysis]
+    | .loc_sg_neut => [Wordlist.westerly_neut_loc_sg.analysis]
+    | .nom_du_neut => [Wordlist.westerly_neut_nom_du.analysis]
+    | .voc_du_neut => [Wordlist.westerly_neut_voc_du.analysis]
+    | .acc_du_neut => [Wordlist.westerly_neut_acc_du.analysis]
+    | .ins_du_neut => [Wordlist.westerly_neut_ins_du.analysis]
+    | .dat_du_neut => [Wordlist.westerly_neut_dat_du.analysis]
+    | .abl_du_neut => [Wordlist.westerly_neut_abl_du.analysis]
+    | .gen_du_neut => [Wordlist.westerly_neut_gen_du.analysis]
+    | .loc_du_neut => [Wordlist.westerly_neut_loc_du.analysis]
+    | .nom_pl_neut => [Wordlist.westerly_neut_nom_pl.analysis]
+    | .voc_pl_neut => [Wordlist.westerly_neut_voc_pl.analysis]
+    | .acc_pl_neut => [Wordlist.westerly_neut_acc_pl.analysis]
+    | .ins_pl_neut => [Wordlist.westerly_neut_ins_pl.analysis]
+    | .dat_pl_neut => [Wordlist.westerly_neut_dat_pl.analysis]
+    | .abl_pl_neut => [Wordlist.westerly_neut_abl_pl.analysis]
+    | .gen_pl_neut => [Wordlist.westerly_neut_gen_pl.analysis]
+    | .loc_pl_neut => [Wordlist.westerly_neut_loc_pl.analysis]
+    | _ => []
+  | .name => fun
+    | .nom_sg_neut => [Wordlist.name_nom_sg.analysis]
+    | .voc_sg_neut => [Wordlist.name_voc_sg.analysis]
+    | .acc_sg_neut => [Wordlist.name_acc_sg.analysis]
+    | .ins_sg_neut => [Wordlist.name_ins_sg.analysis]
+    | .dat_sg_neut => [Wordlist.name_dat_sg.analysis]
+    | .abl_sg_neut => [Wordlist.name_abl_sg.analysis]
+    | .gen_sg_neut => [Wordlist.name_gen_sg.analysis]
+    | .loc_sg_neut => [Wordlist.name_loc_sg.analysis]
+    | .nom_du_neut => [Wordlist.name_nom_du.analysis]
+    | .voc_du_neut => [Wordlist.name_voc_du.analysis]
+    | .acc_du_neut => [Wordlist.name_acc_du.analysis]
+    | .ins_du_neut => [Wordlist.name_ins_du.analysis]
+    | .dat_du_neut => [Wordlist.name_dat_du.analysis]
+    | .abl_du_neut => [Wordlist.name_abl_du.analysis]
+    | .gen_du_neut => [Wordlist.name_gen_du.analysis]
+    | .loc_du_neut => [Wordlist.name_loc_du.analysis]
+    | .nom_pl_neut => [Wordlist.name_nom_pl.analysis]
+    | .voc_pl_neut => [Wordlist.name_voc_pl.analysis]
+    | .acc_pl_neut => [Wordlist.name_acc_pl.analysis]
+    | .ins_pl_neut => [Wordlist.name_ins_pl.analysis]
+    | .dat_pl_neut => [Wordlist.name_dat_pl.analysis]
+    | .abl_pl_neut => [Wordlist.name_abl_pl.analysis]
+    | .gen_pl_neut => [Wordlist.name_gen_pl.analysis]
+    | .loc_pl_neut => [Wordlist.name_loc_pl.analysis]
+    | _ => []
+  | .day => fun
+    | .nom_sg_neut => [Wordlist.day_nom_sg.analysis]
+    | .voc_sg_neut => [Wordlist.day_voc_sg.analysis]
+    | .acc_sg_neut => [Wordlist.day_acc_sg.analysis]
+    | .ins_sg_neut => [Wordlist.day_ins_sg.analysis]
+    | .dat_sg_neut => [Wordlist.day_dat_sg.analysis]
+    | .abl_sg_neut => [Wordlist.day_abl_sg.analysis]
+    | .gen_sg_neut => [Wordlist.day_gen_sg.analysis]
+    | .loc_sg_neut => [Wordlist.day_loc_sg.analysis]
+    | .nom_du_neut => [Wordlist.day_nom_du.analysis]
+    | .voc_du_neut => [Wordlist.day_voc_du.analysis]
+    | .acc_du_neut => [Wordlist.day_acc_du.analysis]
+    | .ins_du_neut => [Wordlist.day_ins_du.analysis]
+    | .dat_du_neut => [Wordlist.day_dat_du.analysis]
+    | .abl_du_neut => [Wordlist.day_abl_du.analysis]
+    | .gen_du_neut => [Wordlist.day_gen_du.analysis]
+    | .loc_du_neut => [Wordlist.day_loc_du.analysis]
+    | .nom_pl_neut => [Wordlist.day_nom_pl.analysis]
+    | .voc_pl_neut => [Wordlist.day_voc_pl.analysis]
+    | .acc_pl_neut => [Wordlist.day_acc_pl.analysis]
+    | .ins_pl_neut => [Wordlist.day_ins_pl.analysis]
+    | .dat_pl_neut => [Wordlist.day_dat_pl.analysis]
+    | .abl_pl_neut => [Wordlist.day_abl_pl.analysis]
+    | .gen_pl_neut => [Wordlist.day_gen_pl.analysis]
+    | .loc_pl_neut => [Wordlist.day_loc_pl.analysis]
+    | _ => []
+  | .mind => fun
+    | .nom_sg_neut => [Wordlist.mind_nom_sg.analysis]
+    | .voc_sg_neut => [Wordlist.mind_voc_sg.analysis]
+    | .acc_sg_neut => [Wordlist.mind_acc_sg.analysis]
+    | .ins_sg_neut => [Wordlist.mind_ins_sg.analysis]
+    | .dat_sg_neut => [Wordlist.mind_dat_sg.analysis]
+    | .abl_sg_neut => [Wordlist.mind_abl_sg.analysis]
+    | .gen_sg_neut => [Wordlist.mind_gen_sg.analysis]
+    | .loc_sg_neut => [Wordlist.mind_loc_sg.analysis]
+    | .nom_du_neut => [Wordlist.mind_nom_du.analysis]
+    | .voc_du_neut => [Wordlist.mind_voc_du.analysis]
+    | .acc_du_neut => [Wordlist.mind_acc_du.analysis]
+    | .ins_du_neut => [Wordlist.mind_ins_du.analysis]
+    | .dat_du_neut => [Wordlist.mind_dat_du.analysis]
+    | .abl_du_neut => [Wordlist.mind_abl_du.analysis]
+    | .gen_du_neut => [Wordlist.mind_gen_du.analysis]
+    | .loc_du_neut => [Wordlist.mind_loc_du.analysis]
+    | .nom_pl_neut => [Wordlist.mind_nom_pl.analysis]
+    | .voc_pl_neut => [Wordlist.mind_voc_pl.analysis]
+    | .acc_pl_neut => [Wordlist.mind_acc_pl.analysis]
+    | .ins_pl_neut => [Wordlist.mind_ins_pl.analysis]
+    | .dat_pl_neut => [Wordlist.mind_dat_pl.analysis]
+    | .abl_pl_neut => [Wordlist.mind_abl_pl.analysis]
+    | .gen_pl_neut => [Wordlist.mind_gen_pl.analysis]
+    | .loc_pl_neut => [Wordlist.mind_loc_pl.analysis]
+    | _ => []
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.room, Lexemes.spring, Lexemes.bridge, Lexemes.woman,
-  Lexemes.president, Lexemes.philosopher, Lexemes.servant, Lexemes.philologist, Lexemes.man,
-  Lexemes.westerly, Lexemes.name, Lexemes.day, Lexemes.mind]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.room, Lexemes.spring, Lexemes.bridge,
+  Lexemes.woman, Lexemes.president, Lexemes.philosopher, Lexemes.servant, Lexemes.philologist,
+  Lexemes.man, Lexemes.westerly, Lexemes.name, Lexemes.day, Lexemes.mind]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [room_nom_sg, room_gen_sg, room_dat_sg, room_acc_sg, room_voc_sg,
@@ -3742,9 +4305,6 @@ def all : List (Form Cell) := [room_nom_sg, room_gen_sg, room_dat_sg, room_acc_s
 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
-
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [westerly_masc_nom_sg.analysis, westerly_masc_voc_sg.analysis,

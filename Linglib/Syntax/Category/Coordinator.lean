@@ -6,9 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Morphology.Morph
-public import Linglib.Morphology.Word.Basic
 public import Linglib.Syntax.Feature.Case.Function
-public import Linglib.Syntax.Category.Particle.Additive
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -16,30 +14,29 @@ public import Mathlib.Data.Fin.VecNotation
 
 A coordinator is a word or clitic that links the coordinands of a coordinate construction, such
 as *and*, *or*, *but* and *nor*. This file defines its lexical record, the morph, which says
-whether the coordinator is a free word or a bound clitic or affix, the gloss and the semantic
-type, and the relations that give the other uses its form has. What a coordinator denotes, an
+whether the coordinator is a free word or a bound clitic or affix, and the semantic type, and
+the relation of its form to a comitative marker of the language. What a coordinator denotes, an
 operation on the set of coordinands that its semantic type fixes, is `Coordinator.denote` in
 `Semantics/Coordinator.lean`.
 
 ## Main definitions
 
 * `Coordinator.Role`: the semantic type of a coordinator.
-* `Coordinator`: the morph, gloss and semantic type of a coordinator.
+* `Coordinator`: the morph and semantic type of a coordinator.
 * `Coordinator.Pattern`: the sides of each coordinand on which the coordinators of a binary
   coordination stand.
 * `Coordinator.Correlative`: a pair of correlative coordinators with the single coordinator
   of the plain construction.
 * `Coordinator.IsAlsoComitative`: the coordinator's form is a form of a comitative marker, 'and'
   is 'with'.
-* `Coordinator.IsAlsoAdditive`: the coordinator's form is that of an additive particle, 'and' is
-  'too'.
 
 ## Implementation notes
 
 * The other uses of a coordinator's form are relations to entries of other categories, not fields:
   a comitative use to a comitative marker of the language, an adposition or a case with its
-  exponents, an additive use to an `AdditiveParticle`, and a quantifier use to an
-  `IndeterminateQuantifier` of the language whose particle is the coordinator.
+  exponents, and an additive or a quantifier use to an additive particle or an indeterminate
+  quantifier of the language whose morph is the coordinator's. Whether the coordinator and the
+  particle are one item is for the accounts to say.
 * Analyses that divide the conjunctive coordinators further, such as the two conjunction heads
   of Mitrović and Sauerland, classify the entries in their own studies.
 
@@ -75,8 +72,6 @@ end Coordinator
 structure Coordinator where
   /-- The form, a free word or a clitic or affix bound on one side of its host. -/
   morph : Morphology.Morph
-  /-- The gloss. -/
-  gloss : String
   /-- The semantic type. -/
   role : Coordinator.Role
   deriving DecidableEq, Repr
@@ -104,10 +99,6 @@ namespace Coordinator
 
 variable (c : Coordinator)
 
-/-- `c.toWord` is the coordinator as a word, of UD category `CCONJ`, its form in boundary
-notation. -/
-def toWord : Morphology.Word := { form := toString c.morph, cat := .CCONJ }
-
 /-- A coordinator is also comitative when its morph is one of the forms `ms` of a marker whose
 functions `fs` include the comitative, so that 'and' is 'with', [stassen-2000]'s lexical
 identity of the coordinator with the comitative marker. The marker is an adposition, with its
@@ -118,14 +109,6 @@ def IsAlsoComitative (ms : List Morphology.Morph) (fs : Finset Case.Function) : 
 instance (ms : List Morphology.Morph) (fs : Finset Case.Function) :
     Decidable (c.IsAlsoComitative ms fs) :=
   inferInstanceAs (Decidable (_ ∧ _))
-
-/-- A coordinator is also additive when its morph is that of an additive particle `a`, so that
-'and' is 'too', the identity of the two that [haspelmath-1997] notes and on which
-[mitrovic-sauerland-2016] build. -/
-def IsAlsoAdditive (a : AdditiveParticle) : Prop := c.morph = a.morph
-
-instance (a : AdditiveParticle) : Decidable (c.IsAlsoAdditive a) :=
-  inferInstanceAs (Decidable (_ = _))
 
 /-! ### Patterns -/
 

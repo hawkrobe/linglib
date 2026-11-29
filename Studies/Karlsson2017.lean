@@ -5,7 +5,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Wordlist.Karlsson2017
 public import Linglib.Languages.Finnish.Morphotactics
 public import Linglib.Morphology.Word.UD
-public import Linglib.Semantics.Negation.Polarity
+public import Linglib.Semantics.Polarity.Basic
 
 /-!
 # Karlsson (2017): Finnish: A Comprehensive Grammar
@@ -161,15 +161,24 @@ def object? (e : Datum) : Option GlossedWord :=
 /-- A row read through the grammar's terms, failing on a term it does not use. -/
 def Row.ofDatum (e : Datum) : Option Row := do
   let p ← e.parse? "negated" [("yes", Polarity.negative), ("no", .positive)]
-  let t ← e.parse? "aspect" [("resultative", Resultativity.resultative),
-    ("irresultative", .irresultative)]
-  let q ← e.parse? "quantity" [("definite", Quantity.definite), ("indefinite", .indefinite)]
-  let n ← e.parse? "nominal" [("personalPronoun", Nominal.personalPronoun),
-    ("numeral", .numeral), ("other", .other)]
+  let t ← (Examples.aspect e).map fun
+    | .resultative => Resultativity.resultative
+    | .irresultative => .irresultative
+  let q ← (Examples.quantity e).map fun
+    | .definite => Quantity.definite
+    | .indefinite => .indefinite
+  let n ← (Examples.nominal e).map fun
+    | .personalPronoun => Nominal.personalPronoun
+    | .numeral => .numeral
+    | .other => .other
   let num ← e.parse? "number" [("singular", ⟨.singular, by decide⟩),
     ("plural", ⟨.plural, by decide⟩)]
-  let cl ← e.parse? "clause" [("finite", Clause.finite), ("imperative", .imperative),
-    ("passive", .passive), ("obligation", .obligation), ("infinitival", .infinitival)]
+  let cl ← (Examples.clauseType e).map fun
+    | .finite => Clause.finite
+    | .imperative => .imperative
+    | .passive => .passive
+    | .obligation => .obligation
+    | .infinitival => .infinitival
   let w ← object? e
   some ⟨⟨p, t, q, n, num, cl⟩,
     ← spell ((w.glossedMorphemes.takeWhile
@@ -231,7 +240,7 @@ def cliticOf : Wordlist.Clitic → Clitic
 
 /-- The number of a cell, the singular unless the cell is plural. -/
 def numberOf (c : Wordlist.Cell) : Nominal.numberSystem :=
-  if (c.number : Option UD.Number) = some .Plur then ⟨.plural, by decide⟩
+  if (c.features.number : Option UD.Number) = some .Plur then ⟨.plural, by decide⟩
   else ⟨.singular, by decide⟩
 
 /-- The word of a form of the tables in the case `c`: the stem the grammar segments off, then
@@ -239,9 +248,9 @@ the function ending of its infinitive, the endings of its number and of `c`, its
 ending and its clitic. -/
 def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
   let stem ← f.morphs.head?.bind (spell ·.toList)
-  let inf := (f.cell.infinitive : Option Wordlist.Infinitive).map infinitiveOf
-  let p := (f.cell.possessor : Option Wordlist.Possessor).map possessorOf
-  let k := (f.cell.clitic : Option Wordlist.Clitic).map cliticOf
+  let inf := (f.cell.features.infinitive : Option Wordlist.Infinitive).map infinitiveOf
+  let p := (f.cell.features.possessor : Option Wordlist.Possessor).map possessorOf
+  let k := (f.cell.features.clitic : Option Wordlist.Clitic).map cliticOf
   some ⟨stem, (inf.map (⟨_, .infinitive ·⟩)).toList ++ Nominal.endings (numberOf f.cell) c ++
     (p.map (⟨_, .possessive ·⟩)).toList ++ (k.map (⟨_, .clitic ·⟩)).toList⟩
 
@@ -249,7 +258,7 @@ def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
 case, the endings of its cell make a word, and the stem with those endings has the form among
 its surface forms. -/
 theorem forms_derived : ∀ f ∈ Wordlist.all, ∃ c : Finnish.Case,
-    (f.cell.case : Option UD.Case) = some c.label.toUD ∧ ∃ w ∈ Word.ofForm f c,
+    (f.cell.features.case : Option UD.Case) = some c.label.toUD ∧ ∃ w ∈ Word.ofForm f c,
       Nominal.WellFormed w.endings ∧
         ∃ x ∈ spell f.form.toList, x ∈ Nominal.realize w.stem w.endings := by
   decide +kernel

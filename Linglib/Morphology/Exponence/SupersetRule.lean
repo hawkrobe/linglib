@@ -8,11 +8,8 @@ public import Linglib.Morphology.Exponence.SpanRule
 A `SupersetRule` is a nanosyntax lexical entry over an `n`-grade containment hierarchy, storing
 an initial span. By the Superset Principle it spells out every grade its span contains, and
 spellout (`SupersetRule.spellout`) selects the matching entry storing the least structure.
-Elsewhere insertion is spellout [over the reversed hierarchy](##SpanRule.realize_eq_spellout_rev),
-so the two engines generate
-[the same fully realized patterns](##SupersetRule.generable_iff_spanRule_generable), the
-contiguous ones. On partial patterns they part: spellout gaps propagate upward, Elsewhere gaps
-downward.
+Over an antihomophonous lexicon it realizes contiguous patterns. Spellout gaps propagate upward,
+where the gaps of Elsewhere insertion propagate downward.
 
 ## References
 
@@ -68,10 +65,6 @@ abbrev spellout (v : RuleSet (SupersetRule n F)) : Paradigm n (Option F) :=
 
 variable {v : RuleSet (SupersetRule n F)}
 
-theorem spellout_realizes (h : spellout v g = some φ) : v.Realizes applySet g φ :=
-  RuleSet.realize_realizes (f := fun e : SupersetRule n F ↦ OrderDual.toDual e.spans)
-    (fun _ _ _ _ h ↦ OrderDual.toDual_lt_toDual.2 (applySet_ssubset_iff.1 h)) h
-
 /-- Spellout gaps propagate upward, since an entry matching a higher grade matches the lower one
 too, [dekier-2021]'s paradigm-gap monotonicity for indefinites. -/
 theorem spellout_eq_none_of_le (h : spellout v g = none) (hg : g ≤ g') : spellout v g' = none :=
@@ -98,49 +91,68 @@ theorem spellout_eq_some_of_filter_of_le (hv : v.Antihomophonous) {p : SupersetR
 theorem isContiguous_spellout (hv : v.Antihomophonous) : IsContiguous (spellout v) :=
   RuleSet.isContiguous_realize_of_antitone hv fun _ _ _ _ hg hs ↦ le_trans hg hs
 
-end SupersetRule
+/-! ### Generative capacity -/
 
-/-! ### Duality -/
+section OfPattern
 
-/-- A rule of exponence as the lexical entry that matches the reversed grades it applies at. -/
-def SpanRule.toSupersetRule (it : SpanRule n F) : SupersetRule n F :=
-  ⟨it.exponent, it.threshold.rev⟩
+variable [DecidableEq F] {p : Paradigm n F}
 
-/-- Elsewhere insertion is Superset spellout over the reversed hierarchy: a rule applying from
-its threshold up is an entry storing up to the reversed threshold, and the greatest threshold is
-the least stored span. -/
-theorem SpanRule.realize_eq_spellout_rev (v : RuleSet (SpanRule n F)) (g : Fin n) :
-    SpanRule.realize v g = SupersetRule.spellout (v.map SpanRule.toSupersetRule) g.rev := by
-  unfold SpanRule.realize SupersetRule.spellout RuleSet.realize
-  rw [RuleSet.selectBy_map (c := g) (c' := g.rev) (f := SpanRule.threshold)
-    (f' := fun e : SupersetRule n F ↦ OrderDual.toDual e.spans) (fun _ _ ↦ Fin.rev_le_rev)
-    fun _ _ _ _ ↦ OrderDual.toDual_le_toDual.trans Fin.rev_le_rev, Option.map_map]
+variable (p) in
+/-- The canonical lexicon of a pattern has one entry per form, storing the constituent up to the
+greatest grade of the form. -/
+def ofPattern : RuleSet (SupersetRule n F) :=
+  ((List.finRange n).filter fun s ↦ ∀ j, s < j → p j ≠ p s).map fun s ↦ ⟨p s, s⟩
+
+theorem mem_ofPattern :
+    e ∈ ofPattern p ↔ ∃ s, (∀ j, s < j → p j ≠ p s) ∧ e = ⟨p s, s⟩ := by
+  simp [ofPattern, eq_comm]
+
+variable (p) in
+theorem antihomophonous_ofPattern : RuleSet.Antihomophonous (ofPattern p) := by
+  intro e he e' he' hexp
+  obtain ⟨s, hs, rfl⟩ := mem_ofPattern.mp he
+  obtain ⟨t, ht, rfl⟩ := mem_ofPattern.mp he'
+  replace hexp : p s = p t := hexp
+  obtain rfl : s = t := le_antisymm (not_lt.1 fun h ↦ ht s h hexp)
+    (not_lt.1 fun h ↦ hs t h hexp.symm)
   rfl
 
-namespace SupersetRule
+/-- The canonical lexicon of a contiguous pattern spells the pattern out. -/
+theorem spellout_ofPattern (hp : IsContiguous p) (g : Fin n) :
+    spellout (ofPattern p) g = some (p g) := by
+  obtain ⟨s, hgs, hs⟩ := exists_maximal_ge_of_wellFoundedGT (p · = p g) g rfl
+  have hsg : p s = p g := hs.prop
+  have hmax : ∀ j, s < j → p j ≠ p s := fun j hj hjs ↦
+    hj.not_ge (hs.le_of_ge (hjs.trans hsg) hj.le)
+  rw [← hsg]
+  refine RuleSet.realize_eq_of_forall_le (r := (⟨p s, s⟩ : SupersetRule n F))
+    (f := fun e : SupersetRule n F ↦ OrderDual.toDual e.spans)
+    (mem_ofPattern.mpr ⟨s, hmax, rfl⟩) hgs (fun e' he' hg' ↦ ?_) fun e' he' _ hτ ↦ ?_
+  · obtain ⟨t, ht, rfl⟩ := mem_ofPattern.mp he'
+    have hst : s ≤ t := not_lt.1 fun hts ↦
+      ht s hts (hsg.trans (hp hg' hts.le hsg.symm))
+    exact OrderDual.toDual_le_toDual.2 hst
+  · obtain ⟨t, -, rfl⟩ := mem_ofPattern.mp he'
+    obtain rfl : t = s := hτ
+    rfl
 
-/-- A pattern is **generable** when some antihomophonous lexicon spells it out in full. -/
+end OfPattern
+
+/-- A pattern is *generable* when some lexicon without homophonous entries spells it out in
+full. -/
 def Generable (p : Paradigm n F) : Prop :=
   ∃ v : RuleSet (SupersetRule n F), v.Antihomophonous ∧ ∀ g, spellout v g = some (p g)
 
-/-- A fully realized pattern arises from Superset spellout over an antihomophonous lexicon iff it
-is contiguous, [caha-2009]'s Universal Contiguity sharpened to exact generative capacity. -/
+/-- A fully realized pattern is spelled out by a lexicon without homophonous entries exactly when
+it is contiguous. -/
 theorem isContiguous_iff_generable (p : Paradigm n F) : IsContiguous p ↔ Generable p := by
-  refine ⟨fun hp ↦ ?_, fun ⟨_, hv, hreal⟩ ↦ (isContiguous_comp_iff (Option.some_injective F)).1 <|
-    (funext hreal : _ = some ∘ p) ▸ isContiguous_spellout hv⟩
-  obtain ⟨v, -, hv, hreal⟩ :=
-    (SpanRule.isContiguous_iff_generable _).1 (hp.comp_antitone Fin.rev_anti)
-  refine ⟨v.map SpanRule.toSupersetRule, hv.map fun _ ↦ rfl, fun g ↦ ?_⟩
-  rw [← Fin.rev_rev g, ← SpanRule.realize_eq_spellout_rev, hreal, Function.comp_apply]
+  classical
+  exact ⟨fun hp ↦ ⟨ofPattern p, antihomophonous_ofPattern p, spellout_ofPattern hp⟩,
+    fun ⟨_, hv, hreal⟩ ↦ (isContiguous_comp_iff (Option.some_injective F)).1 <|
+      (funext hreal : _ = some ∘ p) ▸ isContiguous_spellout hv⟩
 
 instance [DecidableEq F] : DecidablePred (Generable : Paradigm n F → Prop) :=
   fun p ↦ decidable_of_iff _ (isContiguous_iff_generable p)
-
-/-- Superset spellout and Elsewhere insertion from terminal rule sets generate the same fully
-realized patterns, the contiguous ones. -/
-theorem generable_iff_spanRule_generable (p : Paradigm n F) :
-    Generable p ↔ SpanRule.Generable p :=
-  (isContiguous_iff_generable p).symm.trans (SpanRule.isContiguous_iff_generable p)
 
 end SupersetRule
 

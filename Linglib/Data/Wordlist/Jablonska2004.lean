@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Jablonska2004`: word forms
@@ -16,365 +17,570 @@ namespace Jablonska2004.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The infinitive cell, `VerbForm=Inf`. -/
-def inf : Cell := { verbForm := ↑UD.VerbForm.Inf }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The infinitive cell, `VerbForm=Inf`. -/
+  | inf
+  /-- The pst.pl.vir cell, `Tense=Past|Number=Plur`. -/
+  | pst_pl_vir
+  /-- The pst.m.sg.1 cell, `Tense=Past|Gender=Masc|Number=Sing|Person=1`. -/
+  | pst_m_sg_1
+  /-- The pst.f.sg cell, `Tense=Past|Gender=Fem|Number=Sing`. -/
+  | pst_f_sg
+  /-- The pst.vir.1pl cell, `Tense=Past|Number=Plur|Person=1`. -/
+  | pst_vir_1pl
+  /-- The prs.2sg cell, `Tense=Pres|Number=Sing|Person=2`. -/
+  | prs_2sg
+  /-- The prs.3sg cell, `Tense=Pres|Number=Sing|Person=3`. -/
+  | prs_3sg
+  deriving DecidableEq, Repr, Fintype
 
-/-- The pst.pl.vir cell, `Tense=Past|Number=Plur`. -/
-def pst_pl_vir : Cell := { tense := ↑UD.Tense.Past, number := ↑UD.Number.Plur }
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .inf => { verbForm := ↑UD.VerbForm.Inf }
+  | .pst_pl_vir => { tense := ↑UD.Tense.Past, number := ↑UD.Number.Plur }
+  | .pst_m_sg_1 =>
+    { tense := ↑UD.Tense.Past, gender := ↑UD.Gender.Masc, number := ↑UD.Number.Sing,
+      person := ↑UD.Person.first }
+  | .pst_f_sg => { tense := ↑UD.Tense.Past, gender := ↑UD.Gender.Fem, number := ↑UD.Number.Sing }
+  | .pst_vir_1pl =>
+    { tense := ↑UD.Tense.Past, number := ↑UD.Number.Plur, person := ↑UD.Person.first }
+  | .prs_2sg => { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.second }
+  | .prs_3sg => { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.third }
 
-/-- The pst.m.sg.1 cell, `Tense=Past|Gender=Masc|Number=Sing|Person=1`. -/
-def pst_m_sg_1 : Cell :=
-  { tense := ↑UD.Tense.Past, gender := ↑UD.Gender.Masc, number := ↑UD.Number.Sing,
-    person := ↑UD.Person.first }
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.inf, .pst_pl_vir, .pst_m_sg_1, .pst_f_sg, .pst_vir_1pl, .prs_2sg,
+  .prs_3sg]
 
-/-- The pst.f.sg cell, `Tense=Past|Gender=Fem|Number=Sing`. -/
-def pst_f_sg : Cell :=
-  { tense := ↑UD.Tense.Past, gender := ↑UD.Gender.Fem, number := ↑UD.Number.Sing }
-
-/-- The pst.vir.1pl cell, `Tense=Past|Number=Plur|Person=1`. -/
-def pst_vir_1pl : Cell :=
-  { tense := ↑UD.Tense.Past, number := ↑UD.Number.Plur, person := ↑UD.Person.first }
-
-/-- The prs.2sg cell, `Tense=Pres|Number=Sing|Person=2`. -/
-def prs_2sg : Cell :=
-  { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.second }
-
-/-- The prs.3sg cell, `Tense=Pres|Number=Sing|Person=3`. -/
-def prs_3sg : Cell :=
-  { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.third }
-
-def Lexemes.posiwiec : Lexeme :=
+def Lexemes.posiwiec : CLDF.Wordlist.Lexeme :=
   { id := "posiwiec", languageId := "poli1260", parameterId := "turn_grey", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pojasniec : Lexeme :=
+def Lexemes.pojasniec : CLDF.Wordlist.Lexeme :=
   { id := "pojasniec", languageId := "poli1260", parameterId := "get_bright", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poczerwieniec : Lexeme :=
+def Lexemes.poczerwieniec : CLDF.Wordlist.Lexeme :=
   { id := "poczerwieniec", languageId := "poli1260", parameterId := "get_red",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.posmutniec : Lexeme :=
+def Lexemes.posmutniec : CLDF.Wordlist.Lexeme :=
   { id := "posmutniec", languageId := "poli1260", parameterId := "get_sad", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.drozec : Lexeme :=
+def Lexemes.drozec : CLDF.Wordlist.Lexeme :=
   { id := "drozec", languageId := "poli1260", parameterId := "get_expensive", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zieleniec : Lexeme :=
+def Lexemes.zieleniec : CLDF.Wordlist.Lexeme :=
   { id := "zieleniec", languageId := "poli1260", parameterId := "get_green", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pociemniec : Lexeme :=
+def Lexemes.pociemniec : CLDF.Wordlist.Lexeme :=
   { id := "pociemniec", languageId := "poli1260", parameterId := "get_dark", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zciemniec : Lexeme :=
+def Lexemes.zciemniec : CLDF.Wordlist.Lexeme :=
   { id := "zciemniec", languageId := "poli1260", parameterId := "get_dark", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podrozec : Lexeme :=
+def Lexemes.podrozec : CLDF.Wordlist.Lexeme :=
   { id := "podrozec", languageId := "poli1260", parameterId := "get_expensive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zdrozec : Lexeme :=
+def Lexemes.zdrozec : CLDF.Wordlist.Lexeme :=
   { id := "zdrozec", languageId := "poli1260", parameterId := "get_expensive",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.postarzec_sie : Lexeme :=
+def Lexemes.postarzec_sie : CLDF.Wordlist.Lexeme :=
   { id := "postarzec_sie", languageId := "poli1260", parameterId := "get_old",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zestarzec_sie : Lexeme :=
+def Lexemes.zestarzec_sie : CLDF.Wordlist.Lexeme :=
   { id := "zestarzec_sie", languageId := "poli1260", parameterId := "get_old",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pobabieli : Lexeme :=
+def Lexemes.pobabieli : CLDF.Wordlist.Lexeme :=
   { id := "pobabieli", languageId := "poli1260", parameterId := "become_effeminate",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprzeczytywalem : Lexeme :=
+def Lexemes.poprzeczytywalem : CLDF.Wordlist.Lexeme :=
   { id := "poprzeczytywalem", languageId := "poli1260",
     parameterId := "read_through_distributively", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprzeczytalem : Lexeme :=
+def Lexemes.poprzeczytalem : CLDF.Wordlist.Lexeme :=
   { id := "poprzeczytalem", languageId := "poli1260", parameterId := "read_through_distributively",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poczytac : Lexeme :=
+def Lexemes.poczytac : CLDF.Wordlist.Lexeme :=
   { id := "poczytac", languageId := "poli1260", parameterId := "read_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pograc : Lexeme :=
+def Lexemes.pograc : CLDF.Wordlist.Lexeme :=
   { id := "pograc", languageId := "poli1260", parameterId := "play_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pochodzic : Lexeme :=
+def Lexemes.pochodzic : CLDF.Wordlist.Lexeme :=
   { id := "pochodzic", languageId := "poli1260", parameterId := "walk_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.popalic : Lexeme :=
+def Lexemes.popalic : CLDF.Wordlist.Lexeme :=
   { id := "popalic", languageId := "poli1260", parameterId := "smoke_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pochowala : Lexeme :=
+def Lexemes.pochowala : CLDF.Wordlist.Lexeme :=
   { id := "pochowala", languageId := "poli1260",
     parameterId := "hide_distributively_or_for_a_while", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprzepisywala : Lexeme :=
+def Lexemes.poprzepisywala : CLDF.Wordlist.Lexeme :=
   { id := "poprzepisywala", languageId := "poli1260",
     parameterId := "rewrite_distributively_or_for_a_while", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pospiewali : Lexeme :=
+def Lexemes.pospiewali : CLDF.Wordlist.Lexeme :=
   { id := "pospiewali", languageId := "poli1260", parameterId := "sing_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.powchodzili : Lexeme :=
+def Lexemes.powchodzili : CLDF.Wordlist.Lexeme :=
   { id := "powchodzili", languageId := "poli1260", parameterId := "enter_distributively",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.przepisac : Lexeme :=
+def Lexemes.przepisac : CLDF.Wordlist.Lexeme :=
   { id := "przepisac", languageId := "poli1260", parameterId := "rewrite", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.robiac : Lexeme :=
+def Lexemes.robiac : CLDF.Wordlist.Lexeme :=
   { id := "robiac", languageId := "poli1260", parameterId := "make_v_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.gwizdywac : Lexeme :=
+def Lexemes.gwizdywac : CLDF.Wordlist.Lexeme :=
   { id := "gwizdywac", languageId := "poli1260", parameterId := "whistle_v_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprzepisywac : Lexeme :=
+def Lexemes.poprzepisywac : CLDF.Wordlist.Lexeme :=
   { id := "poprzepisywac", languageId := "poli1260", parameterId := "rewrite_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pomarznac : Lexeme :=
+def Lexemes.pomarznac : CLDF.Wordlist.Lexeme :=
   { id := "pomarznac", languageId := "poli1260", parameterId := "freeze_distributively",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pogluchnac : Lexeme :=
+def Lexemes.pogluchnac : CLDF.Wordlist.Lexeme :=
   { id := "pogluchnac", languageId := "poli1260", parameterId := "go_deaf_distributively",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.powiednac : Lexeme :=
+def Lexemes.powiednac : CLDF.Wordlist.Lexeme :=
   { id := "powiednac", languageId := "poli1260", parameterId := "wither_distributively",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poslepnac : Lexeme :=
+def Lexemes.poslepnac : CLDF.Wordlist.Lexeme :=
   { id := "poslepnac", languageId := "poli1260", parameterId := "go_blind_distributively",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.postracic : Lexeme :=
+def Lexemes.postracic : CLDF.Wordlist.Lexeme :=
   { id := "postracic", languageId := "poli1260", parameterId := "po_pref_lose",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poobkopac : Lexeme :=
+def Lexemes.poobkopac : CLDF.Wordlist.Lexeme :=
   { id := "poobkopac", languageId := "poli1260", parameterId := "po_around_dig",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.powyrzucic : Lexeme :=
+def Lexemes.powyrzucic : CLDF.Wordlist.Lexeme :=
   { id := "powyrzucic", languageId := "poli1260", parameterId := "po_out_throw",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poobkopywac : Lexeme :=
+def Lexemes.poobkopywac : CLDF.Wordlist.Lexeme :=
   { id := "poobkopywac", languageId := "poli1260",
     parameterId := "dig_around_distributively_for_a_while", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.powyrzucac : Lexeme :=
+def Lexemes.powyrzucac : CLDF.Wordlist.Lexeme :=
   { id := "powyrzucac", languageId := "poli1260",
     parameterId := "throw_out_distributively_for_a_while", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.powarknac : Lexeme :=
+def Lexemes.powarknac : CLDF.Wordlist.Lexeme :=
   { id := "powarknac", languageId := "poli1260", parameterId := "po_snarl_sem_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pokopnac : Lexeme :=
+def Lexemes.pokopnac : CLDF.Wordlist.Lexeme :=
   { id := "pokopnac", languageId := "poli1260", parameterId := "po_kick_sem_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pomachnac : Lexeme :=
+def Lexemes.pomachnac : CLDF.Wordlist.Lexeme :=
   { id := "pomachnac", languageId := "poli1260", parameterId := "po_wave_sem_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.machniesz : Lexeme :=
+def Lexemes.machniesz : CLDF.Wordlist.Lexeme :=
   { id := "machniesz", languageId := "poli1260", parameterId := "wave_once", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.powarknywac : Lexeme :=
+def Lexemes.powarknywac : CLDF.Wordlist.Lexeme :=
   { id := "powarknywac", languageId := "poli1260", parameterId := "po_snarl_sem_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pojsc : Lexeme :=
+def Lexemes.pojsc : CLDF.Wordlist.Lexeme :=
   { id := "pojsc", languageId := "poli1260", parameterId := "go_away", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pobiec : Lexeme :=
+def Lexemes.pobiec : CLDF.Wordlist.Lexeme :=
   { id := "pobiec", languageId := "poli1260", parameterId := "run_away", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poleciec : Lexeme :=
+def Lexemes.poleciec : CLDF.Wordlist.Lexeme :=
   { id := "poleciec", languageId := "poli1260", parameterId := "fly_away", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pociagnac : Lexeme :=
+def Lexemes.pociagnac : CLDF.Wordlist.Lexeme :=
   { id := "pociagnac", languageId := "poli1260", parameterId := "drag_a_bit", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pobiegac : Lexeme :=
+def Lexemes.pobiegac : CLDF.Wordlist.Lexeme :=
   { id := "pobiegac", languageId := "poli1260", parameterId := "run_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.polatac : Lexeme :=
+def Lexemes.polatac : CLDF.Wordlist.Lexeme :=
   { id := "polatac", languageId := "poli1260", parameterId := "fly_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pociagac : Lexeme :=
+def Lexemes.pociagac : CLDF.Wordlist.Lexeme :=
   { id := "pociagac", languageId := "poli1260", parameterId := "drag_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zajasniec : Lexeme :=
+def Lexemes.zajasniec : CLDF.Wordlist.Lexeme :=
   { id := "zajasniec", languageId := "poli1260", parameterId := "to_start_being_bright",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pokochac : Lexeme :=
+def Lexemes.pokochac : CLDF.Wordlist.Lexeme :=
   { id := "pokochac", languageId := "poli1260", parameterId := "start_loving",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.polubic : Lexeme :=
+def Lexemes.polubic : CLDF.Wordlist.Lexeme :=
   { id := "polubic", languageId := "poli1260", parameterId := "start_liking", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.posiedziec : Lexeme :=
+def Lexemes.posiedziec : CLDF.Wordlist.Lexeme :=
   { id := "posiedziec", languageId := "poli1260", parameterId := "sit_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poczytywac : Lexeme :=
+def Lexemes.poczytywac : CLDF.Wordlist.Lexeme :=
   { id := "poczytywac", languageId := "poli1260",
     parameterId := "from_time_to_time_read_for_a_while", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pogrywac : Lexeme :=
+def Lexemes.pogrywac : CLDF.Wordlist.Lexeme :=
   { id := "pogrywac", languageId := "poli1260", parameterId := "from_time_to_time_play_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pochadzac : Lexeme :=
+def Lexemes.pochadzac : CLDF.Wordlist.Lexeme :=
   { id := "pochadzac", languageId := "poli1260",
     parameterId := "from_time_to_time_walk_for_a_while", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.popalac : Lexeme :=
+def Lexemes.popalac : CLDF.Wordlist.Lexeme :=
   { id := "popalac", languageId := "poli1260", parameterId := "from_time_to_time_smoke_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poplakiwac : Lexeme :=
+def Lexemes.poplakiwac : CLDF.Wordlist.Lexeme :=
   { id := "poplakiwac", languageId := "poli1260", parameterId := "cry_a_bit_from_time_to_time",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pokaslywac : Lexeme :=
+def Lexemes.pokaslywac : CLDF.Wordlist.Lexeme :=
   { id := "pokaslywac", languageId := "poli1260", parameterId := "cough_a_bit_from_time_to_time",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pomiaukiwac : Lexeme :=
+def Lexemes.pomiaukiwac : CLDF.Wordlist.Lexeme :=
   { id := "pomiaukiwac", languageId := "poli1260", parameterId := "meow_a_bit_from_time_to_time",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pogwizdywac : Lexeme :=
+def Lexemes.pogwizdywac : CLDF.Wordlist.Lexeme :=
   { id := "pogwizdywac", languageId := "poli1260", parameterId := "whistle_a_bit_from_time_to_time",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pokroczac : Lexeme :=
+def Lexemes.pokroczac : CLDF.Wordlist.Lexeme :=
   { id := "pokroczac", languageId := "poli1260", parameterId := "po_step_v_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.potanczac : Lexeme :=
+def Lexemes.potanczac : CLDF.Wordlist.Lexeme :=
   { id := "potanczac", languageId := "poli1260", parameterId := "po_dance_v_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pokochiwac : Lexeme :=
+def Lexemes.pokochiwac : CLDF.Wordlist.Lexeme :=
   { id := "pokochiwac", languageId := "poli1260", parameterId := "po_love_v_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.grywac : Lexeme :=
+def Lexemes.grywac : CLDF.Wordlist.Lexeme :=
   { id := "grywac", languageId := "poli1260", parameterId := "play_regularly_as_a_habit",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.popogrywac : Lexeme :=
+def Lexemes.popogrywac : CLDF.Wordlist.Lexeme :=
   { id := "popogrywac", languageId := "poli1260",
     parameterId := "for_some_time_play_irregularly_from_time_to_time", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.popopalac : Lexeme :=
+def Lexemes.popopalac : CLDF.Wordlist.Lexeme :=
   { id := "popopalac", languageId := "poli1260",
     parameterId := "for_some_time_smoke_from_time_to_time", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podjesc : Lexeme :=
+def Lexemes.podjesc : CLDF.Wordlist.Lexeme :=
   { id := "podjesc", languageId := "poli1260", parameterId := "eat_at_low_intensity",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pomiauknac : Lexeme :=
+def Lexemes.pomiauknac : CLDF.Wordlist.Lexeme :=
   { id := "pomiauknac", languageId := "poli1260", parameterId := "meow_once_at_low_intensity",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podmuchiwala : Lexeme :=
+def Lexemes.podmuchiwala : CLDF.Wordlist.Lexeme :=
   { id := "podmuchiwala", languageId := "poli1260", parameterId := "blow_a_bit_from_time_to_time",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.stracic : Lexeme :=
+def Lexemes.stracic : CLDF.Wordlist.Lexeme :=
   { id := "stracic", languageId := "poli1260", parameterId := "lose", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zrobic : Lexeme :=
+def Lexemes.zrobic : CLDF.Wordlist.Lexeme :=
   { id := "zrobic", languageId := "poli1260", parameterId := "make", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.schowac : Lexeme :=
+def Lexemes.schowac : CLDF.Wordlist.Lexeme :=
   { id := "schowac", languageId := "poli1260", parameterId := "hide", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pobrudzic : Lexeme :=
+def Lexemes.pobrudzic : CLDF.Wordlist.Lexeme :=
   { id := "pobrudzic", languageId := "poli1260", parameterId := "dirty", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pobic : Lexeme :=
+def Lexemes.pobic : CLDF.Wordlist.Lexeme :=
   { id := "pobic", languageId := "poli1260", parameterId := "beat_up", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pochwalic : Lexeme :=
+def Lexemes.pochwalic : CLDF.Wordlist.Lexeme :=
   { id := "pochwalic", languageId := "poli1260", parameterId := "praise", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zdziczac : Lexeme :=
+def Lexemes.zdziczac : CLDF.Wordlist.Lexeme :=
   { id := "zdziczac", languageId := "poli1260", parameterId := "perf_wild_v_impf_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.wygasnac : Lexeme :=
+def Lexemes.wygasnac : CLDF.Wordlist.Lexeme :=
   { id := "wygasnac", languageId := "poli1260", parameterId := "expire", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zgasnac : Lexeme :=
+def Lexemes.zgasnac : CLDF.Wordlist.Lexeme :=
   { id := "zgasnac", languageId := "poli1260", parameterId := "go_out", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podszepnac : Lexeme :=
+def Lexemes.podszepnac : CLDF.Wordlist.Lexeme :=
   { id := "podszepnac", languageId := "poli1260", parameterId := "make_a_quiet_suggestion",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.szeptac : Lexeme :=
+def Lexemes.szeptac : CLDF.Wordlist.Lexeme :=
   { id := "szeptac", languageId := "poli1260", parameterId := "whisper", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.doplywa : Lexeme :=
+def Lexemes.doplywa : CLDF.Wordlist.Lexeme :=
   { id := "doplywa", languageId := "poli1260", parameterId := "reach_by_swimming",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.ponizyc : Lexeme :=
+def Lexemes.ponizyc : CLDF.Wordlist.Lexeme :=
   { id := "ponizyc", languageId := "poli1260", parameterId := "humiliate", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pocieszyc : Lexeme :=
+def Lexemes.pocieszyc : CLDF.Wordlist.Lexeme :=
   { id := "pocieszyc", languageId := "poli1260", parameterId := "console", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.porownac : Lexeme :=
+def Lexemes.porownac : CLDF.Wordlist.Lexeme :=
   { id := "porownac", languageId := "poli1260", parameterId := "compare", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pozwac : Lexeme :=
+def Lexemes.pozwac : CLDF.Wordlist.Lexeme :=
   { id := "pozwac", languageId := "poli1260", parameterId := "sue", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.polec : Lexeme :=
+def Lexemes.polec : CLDF.Wordlist.Lexeme :=
   { id := "polec", languageId := "poli1260", parameterId := "die_in_a_battle",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pogrzybiec : Lexeme :=
+def Lexemes.pogrzybiec : CLDF.Wordlist.Lexeme :=
   { id := "pogrzybiec", languageId := "poli1260", parameterId := "po_mushroom_v_inf",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poporownywalismy : Lexeme :=
+def Lexemes.poporownywalismy : CLDF.Wordlist.Lexeme :=
   { id := "poporownywalismy", languageId := "poli1260", parameterId := "compare_distributively",
     pos := ↑UD.UPOS.VERB }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | posiwiec
+  | pojasniec
+  | poczerwieniec
+  | posmutniec
+  | drozec
+  | zieleniec
+  | pociemniec
+  | zciemniec
+  | podrozec
+  | zdrozec
+  | postarzec_sie
+  | zestarzec_sie
+  | pobabieli
+  | poprzeczytywalem
+  | poprzeczytalem
+  | poczytac
+  | pograc
+  | pochodzic
+  | popalic
+  | pochowala
+  | poprzepisywala
+  | pospiewali
+  | powchodzili
+  | przepisac
+  | robiac
+  | gwizdywac
+  | poprzepisywac
+  | pomarznac
+  | pogluchnac
+  | powiednac
+  | poslepnac
+  | postracic
+  | poobkopac
+  | powyrzucic
+  | poobkopywac
+  | powyrzucac
+  | powarknac
+  | pokopnac
+  | pomachnac
+  | machniesz
+  | powarknywac
+  | pojsc
+  | pobiec
+  | poleciec
+  | pociagnac
+  | pobiegac
+  | polatac
+  | pociagac
+  | zajasniec
+  | pokochac
+  | polubic
+  | posiedziec
+  | poczytywac
+  | pogrywac
+  | pochadzac
+  | popalac
+  | poplakiwac
+  | pokaslywac
+  | pomiaukiwac
+  | pogwizdywac
+  | pokroczac
+  | potanczac
+  | pokochiwac
+  | grywac
+  | popogrywac
+  | popopalac
+  | podjesc
+  | pomiauknac
+  | podmuchiwala
+  | stracic
+  | zrobic
+  | schowac
+  | pobrudzic
+  | pobic
+  | pochwalic
+  | zdziczac
+  | wygasnac
+  | zgasnac
+  | podszepnac
+  | szeptac
+  | doplywa
+  | ponizyc
+  | pocieszyc
+  | porownac
+  | pozwac
+  | polec
+  | pogrzybiec
+  | poporownywalismy
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .posiwiec => Lexemes.posiwiec
+  | .pojasniec => Lexemes.pojasniec
+  | .poczerwieniec => Lexemes.poczerwieniec
+  | .posmutniec => Lexemes.posmutniec
+  | .drozec => Lexemes.drozec
+  | .zieleniec => Lexemes.zieleniec
+  | .pociemniec => Lexemes.pociemniec
+  | .zciemniec => Lexemes.zciemniec
+  | .podrozec => Lexemes.podrozec
+  | .zdrozec => Lexemes.zdrozec
+  | .postarzec_sie => Lexemes.postarzec_sie
+  | .zestarzec_sie => Lexemes.zestarzec_sie
+  | .pobabieli => Lexemes.pobabieli
+  | .poprzeczytywalem => Lexemes.poprzeczytywalem
+  | .poprzeczytalem => Lexemes.poprzeczytalem
+  | .poczytac => Lexemes.poczytac
+  | .pograc => Lexemes.pograc
+  | .pochodzic => Lexemes.pochodzic
+  | .popalic => Lexemes.popalic
+  | .pochowala => Lexemes.pochowala
+  | .poprzepisywala => Lexemes.poprzepisywala
+  | .pospiewali => Lexemes.pospiewali
+  | .powchodzili => Lexemes.powchodzili
+  | .przepisac => Lexemes.przepisac
+  | .robiac => Lexemes.robiac
+  | .gwizdywac => Lexemes.gwizdywac
+  | .poprzepisywac => Lexemes.poprzepisywac
+  | .pomarznac => Lexemes.pomarznac
+  | .pogluchnac => Lexemes.pogluchnac
+  | .powiednac => Lexemes.powiednac
+  | .poslepnac => Lexemes.poslepnac
+  | .postracic => Lexemes.postracic
+  | .poobkopac => Lexemes.poobkopac
+  | .powyrzucic => Lexemes.powyrzucic
+  | .poobkopywac => Lexemes.poobkopywac
+  | .powyrzucac => Lexemes.powyrzucac
+  | .powarknac => Lexemes.powarknac
+  | .pokopnac => Lexemes.pokopnac
+  | .pomachnac => Lexemes.pomachnac
+  | .machniesz => Lexemes.machniesz
+  | .powarknywac => Lexemes.powarknywac
+  | .pojsc => Lexemes.pojsc
+  | .pobiec => Lexemes.pobiec
+  | .poleciec => Lexemes.poleciec
+  | .pociagnac => Lexemes.pociagnac
+  | .pobiegac => Lexemes.pobiegac
+  | .polatac => Lexemes.polatac
+  | .pociagac => Lexemes.pociagac
+  | .zajasniec => Lexemes.zajasniec
+  | .pokochac => Lexemes.pokochac
+  | .polubic => Lexemes.polubic
+  | .posiedziec => Lexemes.posiedziec
+  | .poczytywac => Lexemes.poczytywac
+  | .pogrywac => Lexemes.pogrywac
+  | .pochadzac => Lexemes.pochadzac
+  | .popalac => Lexemes.popalac
+  | .poplakiwac => Lexemes.poplakiwac
+  | .pokaslywac => Lexemes.pokaslywac
+  | .pomiaukiwac => Lexemes.pomiaukiwac
+  | .pogwizdywac => Lexemes.pogwizdywac
+  | .pokroczac => Lexemes.pokroczac
+  | .potanczac => Lexemes.potanczac
+  | .pokochiwac => Lexemes.pokochiwac
+  | .grywac => Lexemes.grywac
+  | .popogrywac => Lexemes.popogrywac
+  | .popopalac => Lexemes.popopalac
+  | .podjesc => Lexemes.podjesc
+  | .pomiauknac => Lexemes.pomiauknac
+  | .podmuchiwala => Lexemes.podmuchiwala
+  | .stracic => Lexemes.stracic
+  | .zrobic => Lexemes.zrobic
+  | .schowac => Lexemes.schowac
+  | .pobrudzic => Lexemes.pobrudzic
+  | .pobic => Lexemes.pobic
+  | .pochwalic => Lexemes.pochwalic
+  | .zdziczac => Lexemes.zdziczac
+  | .wygasnac => Lexemes.wygasnac
+  | .zgasnac => Lexemes.zgasnac
+  | .podszepnac => Lexemes.podszepnac
+  | .szeptac => Lexemes.szeptac
+  | .doplywa => Lexemes.doplywa
+  | .ponizyc => Lexemes.ponizyc
+  | .pocieszyc => Lexemes.pocieszyc
+  | .porownac => Lexemes.porownac
+  | .pozwac => Lexemes.pozwac
+  | .polec => Lexemes.polec
+  | .pogrzybiec => Lexemes.pogrzybiec
+  | .poporownywalismy => Lexemes.poporownywalismy
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.posiwiec, .pojasniec, .poczerwieniec, .posmutniec, .drozec,
+  .zieleniec, .pociemniec, .zciemniec, .podrozec, .zdrozec, .postarzec_sie, .zestarzec_sie,
+  .pobabieli, .poprzeczytywalem, .poprzeczytalem, .poczytac, .pograc, .pochodzic, .popalic,
+  .pochowala, .poprzepisywala, .pospiewali, .powchodzili, .przepisac, .robiac, .gwizdywac,
+  .poprzepisywac, .pomarznac, .pogluchnac, .powiednac, .poslepnac, .postracic, .poobkopac,
+  .powyrzucic, .poobkopywac, .powyrzucac, .powarknac, .pokopnac, .pomachnac, .machniesz,
+  .powarknywac, .pojsc, .pobiec, .poleciec, .pociagnac, .pobiegac, .polatac, .pociagac, .zajasniec,
+  .pokochac, .polubic, .posiedziec, .poczytywac, .pogrywac, .pochadzac, .popalac, .poplakiwac,
+  .pokaslywac, .pomiaukiwac, .pogwizdywac, .pokroczac, .potanczac, .pokochiwac, .grywac,
+  .popogrywac, .popopalac, .podjesc, .pomiauknac, .podmuchiwala, .stracic, .zrobic, .schowac,
+  .pobrudzic, .pobic, .pochwalic, .zdziczac, .wygasnac, .zgasnac, .podszepnac, .szeptac, .doplywa,
+  .ponizyc, .pocieszyc, .porownac, .pozwac, .polec, .pogrzybiec, .poporownywalismy]
 
 def f_3a : Form Cell :=
   { id := "jablonska2004_3a"
     lexeme := Lexemes.posiwiec
-    cell := inf
+    cell := .inf
     form := "posiwieć"
     morphs := ["po", "siwi", "e", "ć"]
     source := [
@@ -384,7 +590,7 @@ def f_3a : Form Cell :=
 def f_3b : Form Cell :=
   { id := "jablonska2004_3b"
     lexeme := Lexemes.pojasniec
-    cell := inf
+    cell := .inf
     form := "pojaśnieć"
     morphs := ["po", "jaśni", "e", "ć"]
     source := [
@@ -394,7 +600,7 @@ def f_3b : Form Cell :=
 def f_3c : Form Cell :=
   { id := "jablonska2004_3c"
     lexeme := Lexemes.poczerwieniec
-    cell := inf
+    cell := .inf
     form := "poczerwienieć"
     morphs := ["po", "czerwieni", "e", "ć"]
     source := [
@@ -404,7 +610,7 @@ def f_3c : Form Cell :=
 def f_3d : Form Cell :=
   { id := "jablonska2004_3d"
     lexeme := Lexemes.posmutniec
-    cell := inf
+    cell := .inf
     form := "posmutnieć"
     morphs := ["po", "smutni", "e", "ć"]
     source := [
@@ -414,7 +620,7 @@ def f_3d : Form Cell :=
 def f_8a : Form Cell :=
   { id := "jablonska2004_8a"
     lexeme := Lexemes.drozec
-    cell := inf
+    cell := .inf
     form := "drożeć"
     morphs := ["drożeć"]
     source := [
@@ -424,7 +630,7 @@ def f_8a : Form Cell :=
 def f_9a : Form Cell :=
   { id := "jablonska2004_9a"
     lexeme := Lexemes.zieleniec
-    cell := inf
+    cell := .inf
     form := "zielenieć"
     morphs := ["zielenieć"]
     source := [
@@ -434,7 +640,7 @@ def f_9a : Form Cell :=
 def f_10a_po : Form Cell :=
   { id := "jablonska2004_10a_po"
     lexeme := Lexemes.pociemniec
-    cell := inf
+    cell := .inf
     form := "pociemnieć"
     morphs := ["po", "ciem", "ni", "e", "ć"]
     source := [
@@ -444,7 +650,7 @@ def f_10a_po : Form Cell :=
 def f_10a_z : Form Cell :=
   { id := "jablonska2004_10a_z"
     lexeme := Lexemes.zciemniec
-    cell := inf
+    cell := .inf
     form := "zciemnieć"
     morphs := ["z", "ciem", "ni", "e", "ć"]
     source := [
@@ -454,7 +660,7 @@ def f_10a_z : Form Cell :=
 def f_10b_po : Form Cell :=
   { id := "jablonska2004_10b_po"
     lexeme := Lexemes.podrozec
-    cell := inf
+    cell := .inf
     form := "podrożeć"
     morphs := ["po", "droż", "e", "ć"]
     source := [
@@ -464,7 +670,7 @@ def f_10b_po : Form Cell :=
 def f_10b_z : Form Cell :=
   { id := "jablonska2004_10b_z"
     lexeme := Lexemes.zdrozec
-    cell := inf
+    cell := .inf
     form := "zdrożeć"
     morphs := ["z", "droż", "e", "ć"]
     source := [
@@ -474,7 +680,7 @@ def f_10b_z : Form Cell :=
 def f_10c_po : Form Cell :=
   { id := "jablonska2004_10c_po"
     lexeme := Lexemes.postarzec_sie
-    cell := inf
+    cell := .inf
     form := "postarzeć się"
     morphs := ["po", "starz", "e", "ć", "się"]
     source := [
@@ -484,7 +690,7 @@ def f_10c_po : Form Cell :=
 def f_10c_z : Form Cell :=
   { id := "jablonska2004_10c_z"
     lexeme := Lexemes.zestarzec_sie
-    cell := inf
+    cell := .inf
     form := "zestarzeć się"
     morphs := ["ze", "starz", "e", "ć", "się"]
     source := [
@@ -494,7 +700,7 @@ def f_10c_z : Form Cell :=
 def f_23a : Form Cell :=
   { id := "jablonska2004_23a"
     lexeme := Lexemes.pobabieli
-    cell := pst_pl_vir
+    cell := .pst_pl_vir
     form := "pobabieli"
     morphs := ["po", "babi", "e", "li"]
     source := [
@@ -504,7 +710,7 @@ def f_23a : Form Cell :=
 def f_24a : Form Cell :=
   { id := "jablonska2004_24a"
     lexeme := Lexemes.poprzeczytywalem
-    cell := pst_m_sg_1
+    cell := .pst_m_sg_1
     form := "poprzeczytywałem"
     morphs := ["po", "prze", "czyt", "ø", "ywa", "łem"]
     source := [
@@ -514,7 +720,7 @@ def f_24a : Form Cell :=
 def f_24b : Form Cell :=
   { id := "jablonska2004_24b"
     lexeme := Lexemes.poprzeczytalem
-    cell := pst_m_sg_1
+    cell := .pst_m_sg_1
     form := "poprzeczytałem"
     morphs := ["po", "prze", "czyt", "a", "łem"]
     judgment := .ungrammatical
@@ -525,7 +731,7 @@ def f_24b : Form Cell :=
 def f_27a : Form Cell :=
   { id := "jablonska2004_27a"
     lexeme := Lexemes.poczytac
-    cell := inf
+    cell := .inf
     form := "poczytać"
     morphs := ["po", "czyt", "a", "ć"]
     source := [
@@ -535,7 +741,7 @@ def f_27a : Form Cell :=
 def f_27b : Form Cell :=
   { id := "jablonska2004_27b"
     lexeme := Lexemes.pograc
-    cell := inf
+    cell := .inf
     form := "pograć"
     morphs := ["po", "gr", "a", "ć"]
     source := [
@@ -545,7 +751,7 @@ def f_27b : Form Cell :=
 def f_27c : Form Cell :=
   { id := "jablonska2004_27c"
     lexeme := Lexemes.pochodzic
-    cell := inf
+    cell := .inf
     form := "pochodzić"
     morphs := ["po", "chodz", "i", "ć"]
     source := [
@@ -556,7 +762,7 @@ def f_27c : Form Cell :=
 def f_27d : Form Cell :=
   { id := "jablonska2004_27d"
     lexeme := Lexemes.popalic
-    cell := inf
+    cell := .inf
     form := "popalić"
     morphs := ["po", "pal", "i", "ć"]
     source := [
@@ -566,7 +772,7 @@ def f_27d : Form Cell :=
 def f_28a : Form Cell :=
   { id := "jablonska2004_28a"
     lexeme := Lexemes.pochowala
-    cell := pst_f_sg
+    cell := .pst_f_sg
     form := "pochowała"
     morphs := ["po", "chowa", "ła"]
     source := [
@@ -576,7 +782,7 @@ def f_28a : Form Cell :=
 def f_28b : Form Cell :=
   { id := "jablonska2004_28b"
     lexeme := Lexemes.poprzepisywala
-    cell := pst_f_sg
+    cell := .pst_f_sg
     form := "poprzepisywała"
     morphs := ["po", "prze", "pis", "ywa", "ła"]
     source := [
@@ -586,7 +792,7 @@ def f_28b : Form Cell :=
 def f_28c : Form Cell :=
   { id := "jablonska2004_28c"
     lexeme := Lexemes.pospiewali
-    cell := pst_pl_vir
+    cell := .pst_pl_vir
     form := "pośpiewali"
     morphs := ["po", "śpiewa", "li"]
     source := [
@@ -596,7 +802,7 @@ def f_28c : Form Cell :=
 def f_28d : Form Cell :=
   { id := "jablonska2004_28d"
     lexeme := Lexemes.powchodzili
-    cell := pst_pl_vir
+    cell := .pst_pl_vir
     form := "powchodzili"
     morphs := ["po", "w", "chodzi", "li"]
     source := [
@@ -606,7 +812,7 @@ def f_28d : Form Cell :=
 def f_30 : Form Cell :=
   { id := "jablonska2004_30"
     lexeme := Lexemes.przepisac
-    cell := inf
+    cell := .inf
     form := "przepisać"
     morphs := ["prze", "pisać"]
     source := [
@@ -616,7 +822,7 @@ def f_30 : Form Cell :=
 def f_31a : Form Cell :=
   { id := "jablonska2004_31a"
     lexeme := Lexemes.przepisac
-    cell := inf
+    cell := .inf
     form := "przepisywać"
     morphs := ["prze", "pis", "ywa", "ć"]
     source := [
@@ -626,7 +832,7 @@ def f_31a : Form Cell :=
 def f_32a : Form Cell :=
   { id := "jablonska2004_32a"
     lexeme := Lexemes.robiac
-    cell := inf
+    cell := .inf
     form := "robiać"
     morphs := ["rob", "i", "a", "ć"]
     judgment := .ungrammatical
@@ -637,7 +843,7 @@ def f_32a : Form Cell :=
 def f_32b : Form Cell :=
   { id := "jablonska2004_32b"
     lexeme := Lexemes.gwizdywac
-    cell := inf
+    cell := .inf
     form := "gwizdywać"
     morphs := ["gwizd", "ø", "ywa", "ć"]
     judgment := .ungrammatical
@@ -648,7 +854,7 @@ def f_32b : Form Cell :=
 def f_33b : Form Cell :=
   { id := "jablonska2004_33b"
     lexeme := Lexemes.poprzepisywac
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "poprzepisujesz"
     morphs := ["po", "prze", "pis", "uj", "e", "sz"]
     source := [
@@ -658,7 +864,7 @@ def f_33b : Form Cell :=
 def f_34a : Form Cell :=
   { id := "jablonska2004_34a"
     lexeme := Lexemes.poprzepisywac
-    cell := inf
+    cell := .inf
     form := "poprzepisywać"
     morphs := ["po", "prze", "pis", "ywa", "ć"]
     source := [
@@ -670,7 +876,7 @@ def f_34a : Form Cell :=
 def f_39a : Form Cell :=
   { id := "jablonska2004_39a"
     lexeme := Lexemes.pomarznac
-    cell := inf
+    cell := .inf
     form := "pomarznąć"
     morphs := ["po", "marz", "ną", "ć"]
     source := [
@@ -680,7 +886,7 @@ def f_39a : Form Cell :=
 def f_39b : Form Cell :=
   { id := "jablonska2004_39b"
     lexeme := Lexemes.pogluchnac
-    cell := inf
+    cell := .inf
     form := "pogłuchnąć"
     morphs := ["po", "głuch", "n", "ą", "ć"]
     source := [
@@ -690,7 +896,7 @@ def f_39b : Form Cell :=
 def f_39c : Form Cell :=
   { id := "jablonska2004_39c"
     lexeme := Lexemes.powiednac
-    cell := inf
+    cell := .inf
     form := "powiędnąć"
     morphs := ["po", "więd", "ną", "ć"]
     source := [
@@ -700,7 +906,7 @@ def f_39c : Form Cell :=
 def f_39d : Form Cell :=
   { id := "jablonska2004_39d"
     lexeme := Lexemes.poslepnac
-    cell := inf
+    cell := .inf
     form := "poślepnąć"
     morphs := ["po", "ślep", "ną", "ć"]
     source := [
@@ -710,7 +916,7 @@ def f_39d : Form Cell :=
 def f_42a : Form Cell :=
   { id := "jablonska2004_42a"
     lexeme := Lexemes.postracic
-    cell := inf
+    cell := .inf
     form := "postracić"
     morphs := ["po", "s", "tracić"]
     judgment := .ungrammatical
@@ -721,7 +927,7 @@ def f_42a : Form Cell :=
 def f_42b : Form Cell :=
   { id := "jablonska2004_42b"
     lexeme := Lexemes.poobkopac
-    cell := inf
+    cell := .inf
     form := "poobkopać"
     morphs := ["po", "ob", "kopać"]
     judgment := .ungrammatical
@@ -732,7 +938,7 @@ def f_42b : Form Cell :=
 def f_42c : Form Cell :=
   { id := "jablonska2004_42c"
     lexeme := Lexemes.powyrzucic
-    cell := inf
+    cell := .inf
     form := "powyrzucić"
     morphs := ["po", "wy", "rzucić"]
     judgment := .ungrammatical
@@ -743,7 +949,7 @@ def f_42c : Form Cell :=
 def f_43a : Form Cell :=
   { id := "jablonska2004_43a"
     lexeme := Lexemes.poobkopywac
-    cell := inf
+    cell := .inf
     form := "poobkopywać"
     morphs := ["po", "ob", "kop", "ywa", "ć"]
     source := [
@@ -753,7 +959,7 @@ def f_43a : Form Cell :=
 def f_43b : Form Cell :=
   { id := "jablonska2004_43b"
     lexeme := Lexemes.powyrzucac
-    cell := inf
+    cell := .inf
     form := "powyrzucać"
     morphs := ["po", "wy", "rzuc", "a", "ć"]
     source := [
@@ -763,7 +969,7 @@ def f_43b : Form Cell :=
 def f_45a : Form Cell :=
   { id := "jablonska2004_45a"
     lexeme := Lexemes.powarknac
-    cell := inf
+    cell := .inf
     form := "powarknąć"
     morphs := ["po", "wark", "ną", "ć"]
     judgment := .ungrammatical
@@ -774,7 +980,7 @@ def f_45a : Form Cell :=
 def f_45b : Form Cell :=
   { id := "jablonska2004_45b"
     lexeme := Lexemes.pokopnac
-    cell := inf
+    cell := .inf
     form := "pokopnąć"
     morphs := ["po", "kop", "ną", "ć"]
     judgment := .ungrammatical
@@ -785,7 +991,7 @@ def f_45b : Form Cell :=
 def f_45c : Form Cell :=
   { id := "jablonska2004_45c"
     lexeme := Lexemes.pomachnac
-    cell := inf
+    cell := .inf
     form := "pomachnąć"
     morphs := ["po", "mach", "ną", "ć"]
     judgment := .ungrammatical
@@ -796,7 +1002,7 @@ def f_45c : Form Cell :=
 def f_46a : Form Cell :=
   { id := "jablonska2004_46a"
     lexeme := Lexemes.machniesz
-    cell := inf
+    cell := .inf
     form := "machnąć"
     morphs := ["mach", "ną", "ć"]
     source := [
@@ -806,7 +1012,7 @@ def f_46a : Form Cell :=
 def f_46b : Form Cell :=
   { id := "jablonska2004_46b"
     lexeme := Lexemes.machniesz
-    cell := prs_2sg
+    cell := .prs_2sg
     form := "machniesz"
     morphs := ["mach", "ni", "e", "sz"]
     source := [
@@ -816,7 +1022,7 @@ def f_46b : Form Cell :=
 def f_48 : Form Cell :=
   { id := "jablonska2004_48"
     lexeme := Lexemes.powarknywac
-    cell := inf
+    cell := .inf
     form := "powarknywać"
     morphs := ["po", "wark", "n", "ywa", "ć"]
     judgment := .ungrammatical
@@ -827,7 +1033,7 @@ def f_48 : Form Cell :=
 def f_50a : Form Cell :=
   { id := "jablonska2004_50a"
     lexeme := Lexemes.pojsc
-    cell := inf
+    cell := .inf
     form := "pójść"
     morphs := ["pó", "jść"]
     source := [
@@ -837,7 +1043,7 @@ def f_50a : Form Cell :=
 def f_50b : Form Cell :=
   { id := "jablonska2004_50b"
     lexeme := Lexemes.pobiec
-    cell := inf
+    cell := .inf
     form := "pobiec"
     morphs := ["po", "biec"]
     source := [
@@ -847,7 +1053,7 @@ def f_50b : Form Cell :=
 def f_50c : Form Cell :=
   { id := "jablonska2004_50c"
     lexeme := Lexemes.poleciec
-    cell := inf
+    cell := .inf
     form := "polecieć"
     morphs := ["po", "lecieć"]
     source := [
@@ -857,7 +1063,7 @@ def f_50c : Form Cell :=
 def f_50d : Form Cell :=
   { id := "jablonska2004_50d"
     lexeme := Lexemes.pociagnac
-    cell := inf
+    cell := .inf
     form := "pociągnąć"
     morphs := ["po", "ciągnąć"]
     source := [
@@ -867,7 +1073,7 @@ def f_50d : Form Cell :=
 def f_51b : Form Cell :=
   { id := "jablonska2004_51b"
     lexeme := Lexemes.pobiegac
-    cell := inf
+    cell := .inf
     form := "pobiegać"
     morphs := ["po", "biegać"]
     source := [
@@ -877,7 +1083,7 @@ def f_51b : Form Cell :=
 def f_51c : Form Cell :=
   { id := "jablonska2004_51c"
     lexeme := Lexemes.polatac
-    cell := inf
+    cell := .inf
     form := "polatać"
     morphs := ["po", "latać"]
     source := [
@@ -887,7 +1093,7 @@ def f_51c : Form Cell :=
 def f_51d : Form Cell :=
   { id := "jablonska2004_51d"
     lexeme := Lexemes.pociagac
-    cell := inf
+    cell := .inf
     form := "pociągać"
     morphs := ["po", "ciągać"]
     source := [
@@ -897,7 +1103,7 @@ def f_51d : Form Cell :=
 def f_53 : Form Cell :=
   { id := "jablonska2004_53"
     lexeme := Lexemes.zajasniec
-    cell := inf
+    cell := .inf
     form := "zajaśnieć"
     morphs := ["za", "jaś", "ni", "e", "ć"]
     source := [
@@ -907,7 +1113,7 @@ def f_53 : Form Cell :=
 def f_54a : Form Cell :=
   { id := "jablonska2004_54a"
     lexeme := Lexemes.pokochac
-    cell := inf
+    cell := .inf
     form := "pokochać"
     morphs := ["po", "kochać"]
     source := [
@@ -917,7 +1123,7 @@ def f_54a : Form Cell :=
 def f_54b : Form Cell :=
   { id := "jablonska2004_54b"
     lexeme := Lexemes.polubic
-    cell := inf
+    cell := .inf
     form := "polubić"
     morphs := ["po", "lubić"]
     source := [
@@ -927,7 +1133,7 @@ def f_54b : Form Cell :=
 def fn21 : Form Cell :=
   { id := "jablonska2004_fn21"
     lexeme := Lexemes.posiedziec
-    cell := inf
+    cell := .inf
     form := "posiedzieć"
     morphs := ["po", "siedzieć"]
     source := [
@@ -937,7 +1143,7 @@ def fn21 : Form Cell :=
 def f_56a : Form Cell :=
   { id := "jablonska2004_56a"
     lexeme := Lexemes.poczytywac
-    cell := inf
+    cell := .inf
     form := "poczytywać"
     morphs := ["po", "czyt", "ø", "ywa", "ć"]
     judgment := .marginal
@@ -948,7 +1154,7 @@ def f_56a : Form Cell :=
 def f_56b : Form Cell :=
   { id := "jablonska2004_56b"
     lexeme := Lexemes.pogrywac
-    cell := inf
+    cell := .inf
     form := "pogrywać"
     morphs := ["po", "gr", "ø", "ywa", "ć"]
     source := [
@@ -959,7 +1165,7 @@ def f_56b : Form Cell :=
 def f_56c : Form Cell :=
   { id := "jablonska2004_56c"
     lexeme := Lexemes.pochadzac
-    cell := inf
+    cell := .inf
     form := "pochadzać"
     morphs := ["po", "chadz", "a", "ć"]
     judgment := .ungrammatical
@@ -970,7 +1176,7 @@ def f_56c : Form Cell :=
 def f_56d : Form Cell :=
   { id := "jablonska2004_56d"
     lexeme := Lexemes.popalac
-    cell := inf
+    cell := .inf
     form := "popalać"
     morphs := ["po", "pal", "ø", "a", "ć"]
     source := [
@@ -980,7 +1186,7 @@ def f_56d : Form Cell :=
 def f_57a : Form Cell :=
   { id := "jablonska2004_57a"
     lexeme := Lexemes.poplakiwac
-    cell := inf
+    cell := .inf
     form := "popłakiwać"
     morphs := ["po", "płak", "ø", "iwa", "ć"]
     source := [
@@ -990,7 +1196,7 @@ def f_57a : Form Cell :=
 def f_57b : Form Cell :=
   { id := "jablonska2004_57b"
     lexeme := Lexemes.pokaslywac
-    cell := inf
+    cell := .inf
     form := "pokasływać"
     morphs := ["po", "kasł", "ø", "ywa", "ć"]
     source := [
@@ -1000,7 +1206,7 @@ def f_57b : Form Cell :=
 def f_57c : Form Cell :=
   { id := "jablonska2004_57c"
     lexeme := Lexemes.pomiaukiwac
-    cell := inf
+    cell := .inf
     form := "pomiaukiwać"
     morphs := ["po", "miauk", "ø", "iwa", "ć"]
     source := [
@@ -1010,7 +1216,7 @@ def f_57c : Form Cell :=
 def f_57d : Form Cell :=
   { id := "jablonska2004_57d"
     lexeme := Lexemes.pogwizdywac
-    cell := inf
+    cell := .inf
     form := "pogwizdywać"
     morphs := ["po", "gwizd", "ø", "ywać"]
     source := [
@@ -1020,7 +1226,7 @@ def f_57d : Form Cell :=
 def f_58a : Form Cell :=
   { id := "jablonska2004_58a"
     lexeme := Lexemes.pokroczac
-    cell := inf
+    cell := .inf
     form := "pokroczać"
     morphs := ["po", "krocz", "ø", "a", "ć"]
     judgment := .ungrammatical
@@ -1031,7 +1237,7 @@ def f_58a : Form Cell :=
 def f_58b : Form Cell :=
   { id := "jablonska2004_58b"
     lexeme := Lexemes.potanczac
-    cell := inf
+    cell := .inf
     form := "potańczać"
     morphs := ["po", "tańcz", "ø", "a", "ć"]
     judgment := .ungrammatical
@@ -1042,7 +1248,7 @@ def f_58b : Form Cell :=
 def f_58c : Form Cell :=
   { id := "jablonska2004_58c"
     lexeme := Lexemes.pokochiwac
-    cell := inf
+    cell := .inf
     form := "pokochiwać"
     morphs := ["po", "koch", "ø", "iwa", "ć"]
     judgment := .ungrammatical
@@ -1053,7 +1259,7 @@ def f_58c : Form Cell :=
 def f_59a : Form Cell :=
   { id := "jablonska2004_59a"
     lexeme := Lexemes.posiwiec
-    cell := inf
+    cell := .inf
     form := "posiwiać"
     morphs := ["po", "siwi", "a", "ć"]
     judgment := .ungrammatical
@@ -1064,7 +1270,7 @@ def f_59a : Form Cell :=
 def f_60_bare : Form Cell :=
   { id := "jablonska2004_60_bare"
     lexeme := Lexemes.grywac
-    cell := inf
+    cell := .inf
     form := "grywać"
     morphs := ["gr", "ywa", "ć"]
     source := [
@@ -1074,7 +1280,7 @@ def f_60_bare : Form Cell :=
 def f_61a : Form Cell :=
   { id := "jablonska2004_61a"
     lexeme := Lexemes.popogrywac
-    cell := inf
+    cell := .inf
     form := "popogrywać"
     morphs := ["po", "po", "gr", "ywa", "ć"]
     judgment := .ungrammatical
@@ -1085,7 +1291,7 @@ def f_61a : Form Cell :=
 def f_61b : Form Cell :=
   { id := "jablonska2004_61b"
     lexeme := Lexemes.popopalac
-    cell := inf
+    cell := .inf
     form := "popopalać"
     morphs := ["po", "po", "pal", "a", "ć"]
     judgment := .ungrammatical
@@ -1096,7 +1302,7 @@ def f_61b : Form Cell :=
 def f_62a : Form Cell :=
   { id := "jablonska2004_62a"
     lexeme := Lexemes.podjesc
-    cell := inf
+    cell := .inf
     form := "podjeść"
     morphs := ["pod", "jeść"]
     source := [
@@ -1106,7 +1312,7 @@ def f_62a : Form Cell :=
 def f_62b : Form Cell :=
   { id := "jablonska2004_62b"
     lexeme := Lexemes.podjesc
-    cell := inf
+    cell := .inf
     form := "podjadać"
     morphs := ["pod", "jad", "a", "ć"]
     source := [
@@ -1116,7 +1322,7 @@ def f_62b : Form Cell :=
 def f_63b : Form Cell :=
   { id := "jablonska2004_63b"
     lexeme := Lexemes.pomiauknac
-    cell := inf
+    cell := .inf
     form := "pomiauknąć"
     morphs := ["po", "miauk", "ną", "ć"]
     judgment := .ungrammatical
@@ -1127,7 +1333,7 @@ def f_63b : Form Cell :=
 def f_65a : Form Cell :=
   { id := "jablonska2004_65a"
     lexeme := Lexemes.podmuchiwala
-    cell := pst_f_sg
+    cell := .pst_f_sg
     form := "podmuchiwała"
     morphs := ["po", "dmuch", "iwa", "ła"]
     source := [
@@ -1137,7 +1343,7 @@ def f_65a : Form Cell :=
 def f_67a_pf : Form Cell :=
   { id := "jablonska2004_67a_pf"
     lexeme := Lexemes.stracic
-    cell := inf
+    cell := .inf
     form := "stracić"
     morphs := ["s", "trac", "i", "ć"]
     source := [
@@ -1147,7 +1353,7 @@ def f_67a_pf : Form Cell :=
 def f_67a_si : Form Cell :=
   { id := "jablonska2004_67a_si"
     lexeme := Lexemes.stracic
-    cell := inf
+    cell := .inf
     form := "stracać"
     morphs := ["s", "trac", "a", "ć"]
     judgment := .ungrammatical
@@ -1158,7 +1364,7 @@ def f_67a_si : Form Cell :=
 def f_67b_pf : Form Cell :=
   { id := "jablonska2004_67b_pf"
     lexeme := Lexemes.zrobic
-    cell := inf
+    cell := .inf
     form := "zrobić"
     morphs := ["z", "rob", "i", "ć"]
     source := [
@@ -1168,7 +1374,7 @@ def f_67b_pf : Form Cell :=
 def f_67b_si : Form Cell :=
   { id := "jablonska2004_67b_si"
     lexeme := Lexemes.zrobic
-    cell := inf
+    cell := .inf
     form := "zrabiać"
     morphs := ["z", "rab", "i", "a", "ć"]
     judgment := .ungrammatical
@@ -1179,7 +1385,7 @@ def f_67b_si : Form Cell :=
 def f_67c_pf : Form Cell :=
   { id := "jablonska2004_67c_pf"
     lexeme := Lexemes.schowac
-    cell := inf
+    cell := .inf
     form := "schować"
     morphs := ["s", "chow", "a", "ć"]
     source := [
@@ -1189,7 +1395,7 @@ def f_67c_pf : Form Cell :=
 def f_67c_si : Form Cell :=
   { id := "jablonska2004_67c_si"
     lexeme := Lexemes.schowac
-    cell := inf
+    cell := .inf
     form := "schowywać"
     morphs := ["s", "chow", "ywa", "ć"]
     judgment := .ungrammatical
@@ -1200,7 +1406,7 @@ def f_67c_si : Form Cell :=
 def f_69a_pf : Form Cell :=
   { id := "jablonska2004_69a_pf"
     lexeme := Lexemes.pobrudzic
-    cell := inf
+    cell := .inf
     form := "pobrudzić"
     morphs := ["po", "brudzić"]
     source := [
@@ -1210,7 +1416,7 @@ def f_69a_pf : Form Cell :=
 def f_69a_si : Form Cell :=
   { id := "jablonska2004_69a_si"
     lexeme := Lexemes.pobrudzic
-    cell := inf
+    cell := .inf
     form := "pobrudzać"
     morphs := ["po", "brudz", "ø", "a", "ć"]
     judgment := .ungrammatical
@@ -1221,7 +1427,7 @@ def f_69a_si : Form Cell :=
 def f_69b_pf : Form Cell :=
   { id := "jablonska2004_69b_pf"
     lexeme := Lexemes.pobic
-    cell := inf
+    cell := .inf
     form := "pobić"
     morphs := ["po", "bić"]
     source := [
@@ -1231,7 +1437,7 @@ def f_69b_pf : Form Cell :=
 def f_69b_si : Form Cell :=
   { id := "jablonska2004_69b_si"
     lexeme := Lexemes.pobic
-    cell := inf
+    cell := .inf
     form := "pobijać"
     morphs := ["po", "bij", "a", "ć"]
     judgment := .ungrammatical
@@ -1242,7 +1448,7 @@ def f_69b_si : Form Cell :=
 def f_69c_pf : Form Cell :=
   { id := "jablonska2004_69c_pf"
     lexeme := Lexemes.pochwalic
-    cell := inf
+    cell := .inf
     form := "pochwalić"
     morphs := ["po", "chwalić"]
     source := [
@@ -1252,7 +1458,7 @@ def f_69c_pf : Form Cell :=
 def f_69c_si : Form Cell :=
   { id := "jablonska2004_69c_si"
     lexeme := Lexemes.pochwalic
-    cell := inf
+    cell := .inf
     form := "pochwalać"
     morphs := ["po", "chwal", "ø", "a", "ć"]
     judgment := .ungrammatical
@@ -1263,7 +1469,7 @@ def f_69c_si : Form Cell :=
 def f_73a : Form Cell :=
   { id := "jablonska2004_73a"
     lexeme := Lexemes.zdziczac
-    cell := inf
+    cell := .inf
     form := "zdziczać"
     morphs := ["z", "dzicz", "ø", "a", "ć"]
     judgment := .ungrammatical
@@ -1274,7 +1480,7 @@ def f_73a : Form Cell :=
 def f_74 : Form Cell :=
   { id := "jablonska2004_74"
     lexeme := Lexemes.posiwiec
-    cell := inf
+    cell := .inf
     form := "posiwać"
     morphs := ["po", "siw", "ø", "a", "ć"]
     judgment := .ungrammatical
@@ -1285,7 +1491,7 @@ def f_74 : Form Cell :=
 def f_75a : Form Cell :=
   { id := "jablonska2004_75a"
     lexeme := Lexemes.wygasnac
-    cell := inf
+    cell := .inf
     form := "wygasnąć"
     morphs := ["wy", "gas", "ną", "ć"]
     source := [
@@ -1295,7 +1501,7 @@ def f_75a : Form Cell :=
 def f_75b : Form Cell :=
   { id := "jablonska2004_75b"
     lexeme := Lexemes.zgasnac
-    cell := inf
+    cell := .inf
     form := "zgasnąć"
     morphs := ["z", "gas", "ną", "ć"]
     source := [
@@ -1305,7 +1511,7 @@ def f_75b : Form Cell :=
 def f_76_a : Form Cell :=
   { id := "jablonska2004_76_a"
     lexeme := Lexemes.wygasnac
-    cell := inf
+    cell := .inf
     form := "wygasnać"
     morphs := ["wy", "gas", "n", "a", "ć"]
     judgment := .ungrammatical
@@ -1316,7 +1522,7 @@ def f_76_a : Form Cell :=
 def f_76_b : Form Cell :=
   { id := "jablonska2004_76_b"
     lexeme := Lexemes.wygasnac
-    cell := inf
+    cell := .inf
     form := "wygasnywać"
     morphs := ["wy", "gas", "n", "ywa", "ć"]
     judgment := .ungrammatical
@@ -1327,7 +1533,7 @@ def f_76_b : Form Cell :=
 def f_77 : Form Cell :=
   { id := "jablonska2004_77"
     lexeme := Lexemes.wygasnac
-    cell := inf
+    cell := .inf
     form := "wygasać"
     morphs := ["wy", "gas", "a", "ć"]
     source := [
@@ -1337,7 +1543,7 @@ def f_77 : Form Cell :=
 def f_78 : Form Cell :=
   { id := "jablonska2004_78"
     lexeme := Lexemes.zgasnac
-    cell := inf
+    cell := .inf
     form := "zgasać"
     morphs := ["z", "gas", "a", "ć"]
     judgment := .ungrammatical
@@ -1348,7 +1554,7 @@ def f_78 : Form Cell :=
 def f_79a : Form Cell :=
   { id := "jablonska2004_79a"
     lexeme := Lexemes.podszepnac
-    cell := inf
+    cell := .inf
     form := "podszepnąć"
     morphs := ["pod", "szep", "ną", "ć"]
     source := [
@@ -1358,7 +1564,7 @@ def f_79a : Form Cell :=
 def f_79b : Form Cell :=
   { id := "jablonska2004_79b"
     lexeme := Lexemes.podszepnac
-    cell := inf
+    cell := .inf
     form := "podszepnywać"
     morphs := ["pod", "szep", "n", "ywa", "ć"]
     judgment := .ungrammatical
@@ -1369,7 +1575,7 @@ def f_79b : Form Cell :=
 def f_79c : Form Cell :=
   { id := "jablonska2004_79c"
     lexeme := Lexemes.szeptac
-    cell := inf
+    cell := .inf
     form := "szeptać"
     morphs := ["szept", "a", "ć"]
     source := [
@@ -1379,7 +1585,7 @@ def f_79c : Form Cell :=
 def f_79d : Form Cell :=
   { id := "jablonska2004_79d"
     lexeme := Lexemes.podszepnac
-    cell := inf
+    cell := .inf
     form := "podszeptywać"
     morphs := ["pod", "szept", "ø", "ywa", "ć"]
     source := [
@@ -1389,7 +1595,7 @@ def f_79d : Form Cell :=
 def f_80b : Form Cell :=
   { id := "jablonska2004_80b"
     lexeme := Lexemes.doplywa
-    cell := prs_3sg
+    cell := .prs_3sg
     form := "dopływa"
     morphs := ["do", "pływa"]
     source := [
@@ -1399,7 +1605,7 @@ def f_80b : Form Cell :=
 def f_81a : Form Cell :=
   { id := "jablonska2004_81a"
     lexeme := Lexemes.ponizyc
-    cell := inf
+    cell := .inf
     form := "poniżyć"
     morphs := ["po", "niż", "y", "ć"]
     source := [
@@ -1409,7 +1615,7 @@ def f_81a : Form Cell :=
 def f_81b : Form Cell :=
   { id := "jablonska2004_81b"
     lexeme := Lexemes.pocieszyc
-    cell := inf
+    cell := .inf
     form := "pocieszyć"
     morphs := ["po", "ciesz", "y", "ć"]
     source := [
@@ -1419,7 +1625,7 @@ def f_81b : Form Cell :=
 def f_81c : Form Cell :=
   { id := "jablonska2004_81c"
     lexeme := Lexemes.porownac
-    cell := inf
+    cell := .inf
     form := "porównać"
     morphs := ["po", "równ", "a", "ć"]
     source := [
@@ -1429,7 +1635,7 @@ def f_81c : Form Cell :=
 def f_81d : Form Cell :=
   { id := "jablonska2004_81d"
     lexeme := Lexemes.pozwac
-    cell := inf
+    cell := .inf
     form := "pozwać"
     morphs := ["po", "zw", "ać"]
     source := [
@@ -1439,7 +1645,7 @@ def f_81d : Form Cell :=
 def f_81e : Form Cell :=
   { id := "jablonska2004_81e"
     lexeme := Lexemes.polec
-    cell := inf
+    cell := .inf
     form := "polec"
     morphs := ["po", "le", "c"]
     source := [
@@ -1449,7 +1655,7 @@ def f_81e : Form Cell :=
 def f_81f : Form Cell :=
   { id := "jablonska2004_81f"
     lexeme := Lexemes.pogrzybiec
-    cell := inf
+    cell := .inf
     form := "pogrzybieć"
     morphs := ["po", "grzybi", "e", "ć"]
     judgment := .ungrammatical
@@ -1460,7 +1666,7 @@ def f_81f : Form Cell :=
 def f_82a : Form Cell :=
   { id := "jablonska2004_82a"
     lexeme := Lexemes.ponizyc
-    cell := inf
+    cell := .inf
     form := "poniżać"
     morphs := ["po", "niż", "ø", "a", "ć"]
     source := [
@@ -1470,7 +1676,7 @@ def f_82a : Form Cell :=
 def f_82b : Form Cell :=
   { id := "jablonska2004_82b"
     lexeme := Lexemes.pocieszyc
-    cell := inf
+    cell := .inf
     form := "pocieszać"
     morphs := ["po", "ciesz", "ø", "a", "ć"]
     source := [
@@ -1480,7 +1686,7 @@ def f_82b : Form Cell :=
 def f_82c : Form Cell :=
   { id := "jablonska2004_82c"
     lexeme := Lexemes.porownac
-    cell := inf
+    cell := .inf
     form := "porównywać"
     morphs := ["po", "równ", "ø", "ywa", "ć"]
     source := [
@@ -1490,7 +1696,7 @@ def f_82c : Form Cell :=
 def f_82d : Form Cell :=
   { id := "jablonska2004_82d"
     lexeme := Lexemes.pozwac
-    cell := inf
+    cell := .inf
     form := "pozywać"
     morphs := ["po", "zyw", "a", "ć"]
     source := [
@@ -1500,12 +1706,326 @@ def f_82d : Form Cell :=
 def f_83a : Form Cell :=
   { id := "jablonska2004_83a"
     lexeme := Lexemes.poporownywalismy
-    cell := pst_vir_1pl
+    cell := .pst_vir_1pl
     form := "poporównywaliśmy"
     morphs := ["po", "po", "równ", "ywa", "li", "śmy"]
     source := [
       ⟨"jablonska-2004", "(83a)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .posiwiec => fun
+    | .inf => [Wordlist.f_3a]
+    | _ => []
+  | .pojasniec => fun
+    | .inf => [Wordlist.f_3b]
+    | _ => []
+  | .poczerwieniec => fun
+    | .inf => [Wordlist.f_3c]
+    | _ => []
+  | .posmutniec => fun
+    | .inf => [Wordlist.f_3d]
+    | _ => []
+  | .drozec => fun
+    | .inf => [Wordlist.f_8a]
+    | _ => []
+  | .zieleniec => fun
+    | .inf => [Wordlist.f_9a]
+    | _ => []
+  | .pociemniec => fun
+    | .inf => [Wordlist.f_10a_po]
+    | _ => []
+  | .zciemniec => fun
+    | .inf => [Wordlist.f_10a_z]
+    | _ => []
+  | .podrozec => fun
+    | .inf => [Wordlist.f_10b_po]
+    | _ => []
+  | .zdrozec => fun
+    | .inf => [Wordlist.f_10b_z]
+    | _ => []
+  | .postarzec_sie => fun
+    | .inf => [Wordlist.f_10c_po]
+    | _ => []
+  | .zestarzec_sie => fun
+    | .inf => [Wordlist.f_10c_z]
+    | _ => []
+  | .pobabieli => fun
+    | .pst_pl_vir => [Wordlist.f_23a]
+    | _ => []
+  | .poprzeczytywalem => fun
+    | .pst_m_sg_1 => [Wordlist.f_24a]
+    | _ => []
+  | .poczytac => fun
+    | .inf => [Wordlist.f_27a]
+    | _ => []
+  | .pograc => fun
+    | .inf => [Wordlist.f_27b]
+    | _ => []
+  | .pochodzic => fun
+    | .inf => [Wordlist.f_27c]
+    | _ => []
+  | .popalic => fun
+    | .inf => [Wordlist.f_27d]
+    | _ => []
+  | .pochowala => fun
+    | .pst_f_sg => [Wordlist.f_28a]
+    | _ => []
+  | .poprzepisywala => fun
+    | .pst_f_sg => [Wordlist.f_28b]
+    | _ => []
+  | .pospiewali => fun
+    | .pst_pl_vir => [Wordlist.f_28c]
+    | _ => []
+  | .powchodzili => fun
+    | .pst_pl_vir => [Wordlist.f_28d]
+    | _ => []
+  | .przepisac => fun
+    | .inf => [Wordlist.f_30, Wordlist.f_31a]
+    | _ => []
+  | .poprzepisywac => fun
+    | .prs_2sg => [Wordlist.f_33b]
+    | .inf => [Wordlist.f_34a]
+    | _ => []
+  | .pomarznac => fun
+    | .inf => [Wordlist.f_39a]
+    | _ => []
+  | .pogluchnac => fun
+    | .inf => [Wordlist.f_39b]
+    | _ => []
+  | .powiednac => fun
+    | .inf => [Wordlist.f_39c]
+    | _ => []
+  | .poslepnac => fun
+    | .inf => [Wordlist.f_39d]
+    | _ => []
+  | .poobkopywac => fun
+    | .inf => [Wordlist.f_43a]
+    | _ => []
+  | .powyrzucac => fun
+    | .inf => [Wordlist.f_43b]
+    | _ => []
+  | .machniesz => fun
+    | .inf => [Wordlist.f_46a]
+    | .prs_2sg => [Wordlist.f_46b]
+    | _ => []
+  | .pojsc => fun
+    | .inf => [Wordlist.f_50a]
+    | _ => []
+  | .pobiec => fun
+    | .inf => [Wordlist.f_50b]
+    | _ => []
+  | .poleciec => fun
+    | .inf => [Wordlist.f_50c]
+    | _ => []
+  | .pociagnac => fun
+    | .inf => [Wordlist.f_50d]
+    | _ => []
+  | .pobiegac => fun
+    | .inf => [Wordlist.f_51b]
+    | _ => []
+  | .polatac => fun
+    | .inf => [Wordlist.f_51c]
+    | _ => []
+  | .pociagac => fun
+    | .inf => [Wordlist.f_51d]
+    | _ => []
+  | .zajasniec => fun
+    | .inf => [Wordlist.f_53]
+    | _ => []
+  | .pokochac => fun
+    | .inf => [Wordlist.f_54a]
+    | _ => []
+  | .polubic => fun
+    | .inf => [Wordlist.f_54b]
+    | _ => []
+  | .posiedziec => fun
+    | .inf => [Wordlist.fn21]
+    | _ => []
+  | .pogrywac => fun
+    | .inf => [Wordlist.f_56b]
+    | _ => []
+  | .popalac => fun
+    | .inf => [Wordlist.f_56d]
+    | _ => []
+  | .poplakiwac => fun
+    | .inf => [Wordlist.f_57a]
+    | _ => []
+  | .pokaslywac => fun
+    | .inf => [Wordlist.f_57b]
+    | _ => []
+  | .pomiaukiwac => fun
+    | .inf => [Wordlist.f_57c]
+    | _ => []
+  | .pogwizdywac => fun
+    | .inf => [Wordlist.f_57d]
+    | _ => []
+  | .grywac => fun
+    | .inf => [Wordlist.f_60_bare]
+    | _ => []
+  | .podjesc => fun
+    | .inf => [Wordlist.f_62a, Wordlist.f_62b]
+    | _ => []
+  | .podmuchiwala => fun
+    | .pst_f_sg => [Wordlist.f_65a]
+    | _ => []
+  | .stracic => fun
+    | .inf => [Wordlist.f_67a_pf]
+    | _ => []
+  | .zrobic => fun
+    | .inf => [Wordlist.f_67b_pf]
+    | _ => []
+  | .schowac => fun
+    | .inf => [Wordlist.f_67c_pf]
+    | _ => []
+  | .pobrudzic => fun
+    | .inf => [Wordlist.f_69a_pf]
+    | _ => []
+  | .pobic => fun
+    | .inf => [Wordlist.f_69b_pf]
+    | _ => []
+  | .pochwalic => fun
+    | .inf => [Wordlist.f_69c_pf]
+    | _ => []
+  | .wygasnac => fun
+    | .inf => [Wordlist.f_75a, Wordlist.f_77]
+    | _ => []
+  | .zgasnac => fun
+    | .inf => [Wordlist.f_75b]
+    | _ => []
+  | .podszepnac => fun
+    | .inf => [Wordlist.f_79a, Wordlist.f_79d]
+    | _ => []
+  | .szeptac => fun
+    | .inf => [Wordlist.f_79c]
+    | _ => []
+  | .doplywa => fun
+    | .prs_3sg => [Wordlist.f_80b]
+    | _ => []
+  | .ponizyc => fun
+    | .inf => [Wordlist.f_81a, Wordlist.f_82a]
+    | _ => []
+  | .pocieszyc => fun
+    | .inf => [Wordlist.f_81b, Wordlist.f_82b]
+    | _ => []
+  | .porownac => fun
+    | .inf => [Wordlist.f_81c, Wordlist.f_82c]
+    | _ => []
+  | .pozwac => fun
+    | .inf => [Wordlist.f_81d, Wordlist.f_82d]
+    | _ => []
+  | .polec => fun
+    | .inf => [Wordlist.f_81e]
+    | _ => []
+  | .poporownywalismy => fun
+    | .pst_vir_1pl => [Wordlist.f_83a]
+    | _ => []
+  | _ => fun _ => []
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | .posiwiec => fun
+    | .inf => [Wordlist.f_59a, Wordlist.f_74]
+    | _ => []
+  | .poprzeczytalem => fun
+    | .pst_m_sg_1 => [Wordlist.f_24b]
+    | _ => []
+  | .robiac => fun
+    | .inf => [Wordlist.f_32a]
+    | _ => []
+  | .gwizdywac => fun
+    | .inf => [Wordlist.f_32b]
+    | _ => []
+  | .postracic => fun
+    | .inf => [Wordlist.f_42a]
+    | _ => []
+  | .poobkopac => fun
+    | .inf => [Wordlist.f_42b]
+    | _ => []
+  | .powyrzucic => fun
+    | .inf => [Wordlist.f_42c]
+    | _ => []
+  | .powarknac => fun
+    | .inf => [Wordlist.f_45a]
+    | _ => []
+  | .pokopnac => fun
+    | .inf => [Wordlist.f_45b]
+    | _ => []
+  | .pomachnac => fun
+    | .inf => [Wordlist.f_45c]
+    | _ => []
+  | .powarknywac => fun
+    | .inf => [Wordlist.f_48]
+    | _ => []
+  | .poczytywac => fun
+    | .inf => [Wordlist.f_56a]
+    | _ => []
+  | .pochadzac => fun
+    | .inf => [Wordlist.f_56c]
+    | _ => []
+  | .pokroczac => fun
+    | .inf => [Wordlist.f_58a]
+    | _ => []
+  | .potanczac => fun
+    | .inf => [Wordlist.f_58b]
+    | _ => []
+  | .pokochiwac => fun
+    | .inf => [Wordlist.f_58c]
+    | _ => []
+  | .popogrywac => fun
+    | .inf => [Wordlist.f_61a]
+    | _ => []
+  | .popopalac => fun
+    | .inf => [Wordlist.f_61b]
+    | _ => []
+  | .pomiauknac => fun
+    | .inf => [Wordlist.f_63b]
+    | _ => []
+  | .stracic => fun
+    | .inf => [Wordlist.f_67a_si]
+    | _ => []
+  | .zrobic => fun
+    | .inf => [Wordlist.f_67b_si]
+    | _ => []
+  | .schowac => fun
+    | .inf => [Wordlist.f_67c_si]
+    | _ => []
+  | .pobrudzic => fun
+    | .inf => [Wordlist.f_69a_si]
+    | _ => []
+  | .pobic => fun
+    | .inf => [Wordlist.f_69b_si]
+    | _ => []
+  | .pochwalic => fun
+    | .inf => [Wordlist.f_69c_si]
+    | _ => []
+  | .zdziczac => fun
+    | .inf => [Wordlist.f_73a]
+    | _ => []
+  | .wygasnac => fun
+    | .inf => [Wordlist.f_76_a, Wordlist.f_76_b]
+    | _ => []
+  | .zgasnac => fun
+    | .inf => [Wordlist.f_78]
+    | _ => []
+  | .podszepnac => fun
+    | .inf => [Wordlist.f_79b]
+    | _ => []
+  | .pogrzybiec => fun
+    | .inf => [Wordlist.f_81f]
+    | _ => []
+  | _ => fun _ => []
+
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `imperfective`. -/
+  | imperfective
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .imperfective => "imperfective"
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -2049,26 +2569,237 @@ def f_83a.analysis : Analysis :=
     layers := some "lexical po-, Secondary Imperfective, po- in Asp3",
     reading := some "distributive" }
 
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .posiwiec => fun
+    | .inf => [Wordlist.f_3a.analysis]
+    | _ => []
+  | .pojasniec => fun
+    | .inf => [Wordlist.f_3b.analysis]
+    | _ => []
+  | .poczerwieniec => fun
+    | .inf => [Wordlist.f_3c.analysis]
+    | _ => []
+  | .posmutniec => fun
+    | .inf => [Wordlist.f_3d.analysis]
+    | _ => []
+  | .drozec => fun
+    | .inf => [Wordlist.f_8a.analysis]
+    | _ => []
+  | .zieleniec => fun
+    | .inf => [Wordlist.f_9a.analysis]
+    | _ => []
+  | .pociemniec => fun
+    | .inf => [Wordlist.f_10a_po.analysis]
+    | _ => []
+  | .zciemniec => fun
+    | .inf => [Wordlist.f_10a_z.analysis]
+    | _ => []
+  | .podrozec => fun
+    | .inf => [Wordlist.f_10b_po.analysis]
+    | _ => []
+  | .zdrozec => fun
+    | .inf => [Wordlist.f_10b_z.analysis]
+    | _ => []
+  | .postarzec_sie => fun
+    | .inf => [Wordlist.f_10c_po.analysis]
+    | _ => []
+  | .zestarzec_sie => fun
+    | .inf => [Wordlist.f_10c_z.analysis]
+    | _ => []
+  | .pobabieli => fun
+    | .pst_pl_vir => [Wordlist.f_23a.analysis]
+    | _ => []
+  | .poprzeczytywalem => fun
+    | .pst_m_sg_1 => [Wordlist.f_24a.analysis]
+    | _ => []
+  | .poczytac => fun
+    | .inf => [Wordlist.f_27a.analysis]
+    | _ => []
+  | .pograc => fun
+    | .inf => [Wordlist.f_27b.analysis]
+    | _ => []
+  | .pochodzic => fun
+    | .inf => [Wordlist.f_27c.analysis]
+    | _ => []
+  | .popalic => fun
+    | .inf => [Wordlist.f_27d.analysis]
+    | _ => []
+  | .pochowala => fun
+    | .pst_f_sg => [Wordlist.f_28a.analysis]
+    | _ => []
+  | .poprzepisywala => fun
+    | .pst_f_sg => [Wordlist.f_28b.analysis]
+    | _ => []
+  | .pospiewali => fun
+    | .pst_pl_vir => [Wordlist.f_28c.analysis]
+    | _ => []
+  | .powchodzili => fun
+    | .pst_pl_vir => [Wordlist.f_28d.analysis]
+    | _ => []
+  | .przepisac => fun
+    | .inf => [Wordlist.f_30.analysis, Wordlist.f_31a.analysis]
+    | _ => []
+  | .poprzepisywac => fun
+    | .prs_2sg => [Wordlist.f_33b.analysis]
+    | .inf => [Wordlist.f_34a.analysis]
+    | _ => []
+  | .pomarznac => fun
+    | .inf => [Wordlist.f_39a.analysis]
+    | _ => []
+  | .pogluchnac => fun
+    | .inf => [Wordlist.f_39b.analysis]
+    | _ => []
+  | .powiednac => fun
+    | .inf => [Wordlist.f_39c.analysis]
+    | _ => []
+  | .poslepnac => fun
+    | .inf => [Wordlist.f_39d.analysis]
+    | _ => []
+  | .poobkopywac => fun
+    | .inf => [Wordlist.f_43a.analysis]
+    | _ => []
+  | .powyrzucac => fun
+    | .inf => [Wordlist.f_43b.analysis]
+    | _ => []
+  | .machniesz => fun
+    | .inf => [Wordlist.f_46a.analysis]
+    | .prs_2sg => [Wordlist.f_46b.analysis]
+    | _ => []
+  | .pojsc => fun
+    | .inf => [Wordlist.f_50a.analysis]
+    | _ => []
+  | .pobiec => fun
+    | .inf => [Wordlist.f_50b.analysis]
+    | _ => []
+  | .poleciec => fun
+    | .inf => [Wordlist.f_50c.analysis]
+    | _ => []
+  | .pociagnac => fun
+    | .inf => [Wordlist.f_50d.analysis]
+    | _ => []
+  | .pobiegac => fun
+    | .inf => [Wordlist.f_51b.analysis]
+    | _ => []
+  | .polatac => fun
+    | .inf => [Wordlist.f_51c.analysis]
+    | _ => []
+  | .pociagac => fun
+    | .inf => [Wordlist.f_51d.analysis]
+    | _ => []
+  | .zajasniec => fun
+    | .inf => [Wordlist.f_53.analysis]
+    | _ => []
+  | .pokochac => fun
+    | .inf => [Wordlist.f_54a.analysis]
+    | _ => []
+  | .polubic => fun
+    | .inf => [Wordlist.f_54b.analysis]
+    | _ => []
+  | .posiedziec => fun
+    | .inf => [Wordlist.fn21.analysis]
+    | _ => []
+  | .pogrywac => fun
+    | .inf => [Wordlist.f_56b.analysis]
+    | _ => []
+  | .popalac => fun
+    | .inf => [Wordlist.f_56d.analysis]
+    | _ => []
+  | .poplakiwac => fun
+    | .inf => [Wordlist.f_57a.analysis]
+    | _ => []
+  | .pokaslywac => fun
+    | .inf => [Wordlist.f_57b.analysis]
+    | _ => []
+  | .pomiaukiwac => fun
+    | .inf => [Wordlist.f_57c.analysis]
+    | _ => []
+  | .pogwizdywac => fun
+    | .inf => [Wordlist.f_57d.analysis]
+    | _ => []
+  | .grywac => fun
+    | .inf => [Wordlist.f_60_bare.analysis]
+    | _ => []
+  | .podjesc => fun
+    | .inf => [Wordlist.f_62a.analysis, Wordlist.f_62b.analysis]
+    | _ => []
+  | .podmuchiwala => fun
+    | .pst_f_sg => [Wordlist.f_65a.analysis]
+    | _ => []
+  | .stracic => fun
+    | .inf => [Wordlist.f_67a_pf.analysis]
+    | _ => []
+  | .zrobic => fun
+    | .inf => [Wordlist.f_67b_pf.analysis]
+    | _ => []
+  | .schowac => fun
+    | .inf => [Wordlist.f_67c_pf.analysis]
+    | _ => []
+  | .pobrudzic => fun
+    | .inf => [Wordlist.f_69a_pf.analysis]
+    | _ => []
+  | .pobic => fun
+    | .inf => [Wordlist.f_69b_pf.analysis]
+    | _ => []
+  | .pochwalic => fun
+    | .inf => [Wordlist.f_69c_pf.analysis]
+    | _ => []
+  | .wygasnac => fun
+    | .inf => [Wordlist.f_75a.analysis, Wordlist.f_77.analysis]
+    | _ => []
+  | .zgasnac => fun
+    | .inf => [Wordlist.f_75b.analysis]
+    | _ => []
+  | .podszepnac => fun
+    | .inf => [Wordlist.f_79a.analysis, Wordlist.f_79d.analysis]
+    | _ => []
+  | .szeptac => fun
+    | .inf => [Wordlist.f_79c.analysis]
+    | _ => []
+  | .doplywa => fun
+    | .prs_3sg => [Wordlist.f_80b.analysis]
+    | _ => []
+  | .ponizyc => fun
+    | .inf => [Wordlist.f_81a.analysis, Wordlist.f_82a.analysis]
+    | _ => []
+  | .pocieszyc => fun
+    | .inf => [Wordlist.f_81b.analysis, Wordlist.f_82b.analysis]
+    | _ => []
+  | .porownac => fun
+    | .inf => [Wordlist.f_81c.analysis, Wordlist.f_82c.analysis]
+    | _ => []
+  | .pozwac => fun
+    | .inf => [Wordlist.f_81d.analysis, Wordlist.f_82d.analysis]
+    | _ => []
+  | .polec => fun
+    | .inf => [Wordlist.f_81e.analysis]
+    | _ => []
+  | .poporownywalismy => fun
+    | .pst_vir_1pl => [Wordlist.f_83a.analysis]
+    | _ => []
+  | _ => fun _ => []
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.posiwiec, Lexemes.pojasniec, Lexemes.poczerwieniec,
-  Lexemes.posmutniec, Lexemes.drozec, Lexemes.zieleniec, Lexemes.pociemniec, Lexemes.zciemniec,
-  Lexemes.podrozec, Lexemes.zdrozec, Lexemes.postarzec_sie, Lexemes.zestarzec_sie,
-  Lexemes.pobabieli, Lexemes.poprzeczytywalem, Lexemes.poprzeczytalem, Lexemes.poczytac,
-  Lexemes.pograc, Lexemes.pochodzic, Lexemes.popalic, Lexemes.pochowala, Lexemes.poprzepisywala,
-  Lexemes.pospiewali, Lexemes.powchodzili, Lexemes.przepisac, Lexemes.robiac, Lexemes.gwizdywac,
-  Lexemes.poprzepisywac, Lexemes.pomarznac, Lexemes.pogluchnac, Lexemes.powiednac,
-  Lexemes.poslepnac, Lexemes.postracic, Lexemes.poobkopac, Lexemes.powyrzucic, Lexemes.poobkopywac,
-  Lexemes.powyrzucac, Lexemes.powarknac, Lexemes.pokopnac, Lexemes.pomachnac, Lexemes.machniesz,
-  Lexemes.powarknywac, Lexemes.pojsc, Lexemes.pobiec, Lexemes.poleciec, Lexemes.pociagnac,
-  Lexemes.pobiegac, Lexemes.polatac, Lexemes.pociagac, Lexemes.zajasniec, Lexemes.pokochac,
-  Lexemes.polubic, Lexemes.posiedziec, Lexemes.poczytywac, Lexemes.pogrywac, Lexemes.pochadzac,
-  Lexemes.popalac, Lexemes.poplakiwac, Lexemes.pokaslywac, Lexemes.pomiaukiwac, Lexemes.pogwizdywac,
-  Lexemes.pokroczac, Lexemes.potanczac, Lexemes.pokochiwac, Lexemes.grywac, Lexemes.popogrywac,
-  Lexemes.popopalac, Lexemes.podjesc, Lexemes.pomiauknac, Lexemes.podmuchiwala, Lexemes.stracic,
-  Lexemes.zrobic, Lexemes.schowac, Lexemes.pobrudzic, Lexemes.pobic, Lexemes.pochwalic,
-  Lexemes.zdziczac, Lexemes.wygasnac, Lexemes.zgasnac, Lexemes.podszepnac, Lexemes.szeptac,
-  Lexemes.doplywa, Lexemes.ponizyc, Lexemes.pocieszyc, Lexemes.porownac, Lexemes.pozwac,
-  Lexemes.polec, Lexemes.pogrzybiec, Lexemes.poporownywalismy]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.posiwiec, Lexemes.pojasniec,
+  Lexemes.poczerwieniec, Lexemes.posmutniec, Lexemes.drozec, Lexemes.zieleniec, Lexemes.pociemniec,
+  Lexemes.zciemniec, Lexemes.podrozec, Lexemes.zdrozec, Lexemes.postarzec_sie,
+  Lexemes.zestarzec_sie, Lexemes.pobabieli, Lexemes.poprzeczytywalem, Lexemes.poprzeczytalem,
+  Lexemes.poczytac, Lexemes.pograc, Lexemes.pochodzic, Lexemes.popalic, Lexemes.pochowala,
+  Lexemes.poprzepisywala, Lexemes.pospiewali, Lexemes.powchodzili, Lexemes.przepisac,
+  Lexemes.robiac, Lexemes.gwizdywac, Lexemes.poprzepisywac, Lexemes.pomarznac, Lexemes.pogluchnac,
+  Lexemes.powiednac, Lexemes.poslepnac, Lexemes.postracic, Lexemes.poobkopac, Lexemes.powyrzucic,
+  Lexemes.poobkopywac, Lexemes.powyrzucac, Lexemes.powarknac, Lexemes.pokopnac, Lexemes.pomachnac,
+  Lexemes.machniesz, Lexemes.powarknywac, Lexemes.pojsc, Lexemes.pobiec, Lexemes.poleciec,
+  Lexemes.pociagnac, Lexemes.pobiegac, Lexemes.polatac, Lexemes.pociagac, Lexemes.zajasniec,
+  Lexemes.pokochac, Lexemes.polubic, Lexemes.posiedziec, Lexemes.poczytywac, Lexemes.pogrywac,
+  Lexemes.pochadzac, Lexemes.popalac, Lexemes.poplakiwac, Lexemes.pokaslywac, Lexemes.pomiaukiwac,
+  Lexemes.pogwizdywac, Lexemes.pokroczac, Lexemes.potanczac, Lexemes.pokochiwac, Lexemes.grywac,
+  Lexemes.popogrywac, Lexemes.popopalac, Lexemes.podjesc, Lexemes.pomiauknac, Lexemes.podmuchiwala,
+  Lexemes.stracic, Lexemes.zrobic, Lexemes.schowac, Lexemes.pobrudzic, Lexemes.pobic,
+  Lexemes.pochwalic, Lexemes.zdziczac, Lexemes.wygasnac, Lexemes.zgasnac, Lexemes.podszepnac,
+  Lexemes.szeptac, Lexemes.doplywa, Lexemes.ponizyc, Lexemes.pocieszyc, Lexemes.porownac,
+  Lexemes.pozwac, Lexemes.polec, Lexemes.pogrzybiec, Lexemes.poporownywalismy]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [f_3a, f_3b, f_3c, f_3d, f_8a, f_9a, f_10a_po, f_10a_z, f_10b_po,
@@ -2084,171 +2815,181 @@ def marked : List (Form Cell) := [f_24b, f_32a, f_32b, f_42a, f_42b, f_42c, f_45
   f_48, f_56a, f_56c, f_58a, f_58b, f_58c, f_59a, f_61a, f_61b, f_63b, f_67a_si, f_67b_si, f_67c_si,
   f_69a_si, f_69b_si, f_69c_si, f_73a, f_74, f_76_a, f_76_b, f_78, f_79b, f_81f]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "jablonska2004_r_31a_imperfective", form := f_30, target := f_31a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(31a)"⟩
-    ] },
-  { id := "jablonska2004_r_59a_imperfective", form := f_3a, target := f_59a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(59a)"⟩
-    ] },
-  { id := "jablonska2004_r_62b_imperfective", form := f_62a, target := f_62b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(62b)"⟩
-    ] },
-  { id := "jablonska2004_r_67a_si_imperfective", form := f_67a_pf, target := f_67a_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67a)"⟩
-    ] },
-  { id := "jablonska2004_r_67b_si_imperfective", form := f_67b_pf, target := f_67b_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67b)"⟩
-    ] },
-  { id := "jablonska2004_r_67c_si_imperfective", form := f_67c_pf, target := f_67c_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67c)"⟩
-    ] },
-  { id := "jablonska2004_r_69a_si_imperfective", form := f_69a_pf, target := f_69a_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69a)"⟩
-    ] },
-  { id := "jablonska2004_r_69b_si_imperfective", form := f_69b_pf, target := f_69b_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69b)"⟩
-    ] },
-  { id := "jablonska2004_r_69c_si_imperfective", form := f_69c_pf, target := f_69c_si,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69c)"⟩
-    ] },
-  { id := "jablonska2004_r_74_imperfective", form := f_3a, target := f_74,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(74)"⟩
-    ] },
-  { id := "jablonska2004_r_76_a_imperfective", form := f_75a, target := f_76_a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_76_b_imperfective", form := f_75a, target := f_76_b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_77_imperfective", form := f_75a, target := f_77,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(77)"⟩
-    ] },
-  { id := "jablonska2004_r_78_imperfective", form := f_75b, target := f_78,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(78)"⟩
-    ] },
-  { id := "jablonska2004_r_79b_imperfective", form := f_79a, target := f_79b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79b)"⟩
-    ] },
-  { id := "jablonska2004_r_79d_imperfective", form := f_79a, target := f_79d,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79d)"⟩
-    ] },
-  { id := "jablonska2004_r_82a_imperfective", form := f_81a, target := f_82a,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82a)"⟩
-    ] },
-  { id := "jablonska2004_r_82b_imperfective", form := f_81b, target := f_82b,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82b)"⟩
-    ] },
-  { id := "jablonska2004_r_82c_imperfective", form := f_81c, target := f_82c,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82c)"⟩
-    ] },
-  { id := "jablonska2004_r_82d_imperfective", form := f_81d, target := f_82d,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82d)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .imperfective => [
+    { id := "jablonska2004_r_31a_imperfective", form := Wordlist.f_30, target := Wordlist.f_31a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(31a)"⟩
+      ] },
+    { id := "jablonska2004_r_59a_imperfective", form := Wordlist.f_3a, target := Wordlist.f_59a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(59a)"⟩
+      ] },
+    { id := "jablonska2004_r_62b_imperfective", form := Wordlist.f_62a, target := Wordlist.f_62b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(62b)"⟩
+      ] },
+    { id := "jablonska2004_r_67a_si_imperfective", form := Wordlist.f_67a_pf,
+      target := Wordlist.f_67a_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67a)"⟩
+      ] },
+    { id := "jablonska2004_r_67b_si_imperfective", form := Wordlist.f_67b_pf,
+      target := Wordlist.f_67b_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67b)"⟩
+      ] },
+    { id := "jablonska2004_r_67c_si_imperfective", form := Wordlist.f_67c_pf,
+      target := Wordlist.f_67c_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67c)"⟩
+      ] },
+    { id := "jablonska2004_r_69a_si_imperfective", form := Wordlist.f_69a_pf,
+      target := Wordlist.f_69a_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69a)"⟩
+      ] },
+    { id := "jablonska2004_r_69b_si_imperfective", form := Wordlist.f_69b_pf,
+      target := Wordlist.f_69b_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69b)"⟩
+      ] },
+    { id := "jablonska2004_r_69c_si_imperfective", form := Wordlist.f_69c_pf,
+      target := Wordlist.f_69c_si, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69c)"⟩
+      ] },
+    { id := "jablonska2004_r_74_imperfective", form := Wordlist.f_3a, target := Wordlist.f_74,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(74)"⟩
+      ] },
+    { id := "jablonska2004_r_76_a_imperfective", form := Wordlist.f_75a, target := Wordlist.f_76_a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_76_b_imperfective", form := Wordlist.f_75a, target := Wordlist.f_76_b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_77_imperfective", form := Wordlist.f_75a, target := Wordlist.f_77,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(77)"⟩
+      ] },
+    { id := "jablonska2004_r_78_imperfective", form := Wordlist.f_75b, target := Wordlist.f_78,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(78)"⟩
+      ] },
+    { id := "jablonska2004_r_79b_imperfective", form := Wordlist.f_79a, target := Wordlist.f_79b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79b)"⟩
+      ] },
+    { id := "jablonska2004_r_79d_imperfective", form := Wordlist.f_79a, target := Wordlist.f_79d,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79d)"⟩
+      ] },
+    { id := "jablonska2004_r_82a_imperfective", form := Wordlist.f_81a, target := Wordlist.f_82a,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82a)"⟩
+      ] },
+    { id := "jablonska2004_r_82b_imperfective", form := Wordlist.f_81b, target := Wordlist.f_82b,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82b)"⟩
+      ] },
+    { id := "jablonska2004_r_82c_imperfective", form := Wordlist.f_81c, target := Wordlist.f_82c,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82c)"⟩
+      ] },
+    { id := "jablonska2004_r_82d_imperfective", form := Wordlist.f_81d, target := Wordlist.f_82d,
+      relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82d)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.imperfective].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .imperfective => [
+    { id := "jablonska2004_r_31a_imperfective", form := Wordlist.f_30.analysis,
+      target := Wordlist.f_31a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(31a)"⟩
+      ] },
+    { id := "jablonska2004_r_59a_imperfective", form := Wordlist.f_3a.analysis,
+      target := Wordlist.f_59a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(59a)"⟩
+      ] },
+    { id := "jablonska2004_r_62b_imperfective", form := Wordlist.f_62a.analysis,
+      target := Wordlist.f_62b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(62b)"⟩
+      ] },
+    { id := "jablonska2004_r_67a_si_imperfective", form := Wordlist.f_67a_pf.analysis,
+      target := Wordlist.f_67a_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67a)"⟩
+      ] },
+    { id := "jablonska2004_r_67b_si_imperfective", form := Wordlist.f_67b_pf.analysis,
+      target := Wordlist.f_67b_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67b)"⟩
+      ] },
+    { id := "jablonska2004_r_67c_si_imperfective", form := Wordlist.f_67c_pf.analysis,
+      target := Wordlist.f_67c_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(67c)"⟩
+      ] },
+    { id := "jablonska2004_r_69a_si_imperfective", form := Wordlist.f_69a_pf.analysis,
+      target := Wordlist.f_69a_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69a)"⟩
+      ] },
+    { id := "jablonska2004_r_69b_si_imperfective", form := Wordlist.f_69b_pf.analysis,
+      target := Wordlist.f_69b_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69b)"⟩
+      ] },
+    { id := "jablonska2004_r_69c_si_imperfective", form := Wordlist.f_69c_pf.analysis,
+      target := Wordlist.f_69c_si.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(69c)"⟩
+      ] },
+    { id := "jablonska2004_r_74_imperfective", form := Wordlist.f_3a.analysis,
+      target := Wordlist.f_74.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(74)"⟩
+      ] },
+    { id := "jablonska2004_r_76_a_imperfective", form := Wordlist.f_75a.analysis,
+      target := Wordlist.f_76_a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_76_b_imperfective", form := Wordlist.f_75a.analysis,
+      target := Wordlist.f_76_b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(76)"⟩
+      ] },
+    { id := "jablonska2004_r_77_imperfective", form := Wordlist.f_75a.analysis,
+      target := Wordlist.f_77.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(77)"⟩
+      ] },
+    { id := "jablonska2004_r_78_imperfective", form := Wordlist.f_75b.analysis,
+      target := Wordlist.f_78.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(78)"⟩
+      ] },
+    { id := "jablonska2004_r_79b_imperfective", form := Wordlist.f_79a.analysis,
+      target := Wordlist.f_79b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79b)"⟩
+      ] },
+    { id := "jablonska2004_r_79d_imperfective", form := Wordlist.f_79a.analysis,
+      target := Wordlist.f_79d.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(79d)"⟩
+      ] },
+    { id := "jablonska2004_r_82a_imperfective", form := Wordlist.f_81a.analysis,
+      target := Wordlist.f_82a.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82a)"⟩
+      ] },
+    { id := "jablonska2004_r_82b_imperfective", form := Wordlist.f_81b.analysis,
+      target := Wordlist.f_82b.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82b)"⟩
+      ] },
+    { id := "jablonska2004_r_82c_imperfective", form := Wordlist.f_81c.analysis,
+      target := Wordlist.f_82c.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82c)"⟩
+      ] },
+    { id := "jablonska2004_r_82d_imperfective", form := Wordlist.f_81d.analysis,
+      target := Wordlist.f_82d.analysis, relation := .imperfective, source := [
+        ⟨"jablonska-2004", "(82d)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "jablonska2004_r_31a_imperfective", form := f_30.analysis, target := f_31a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(31a)"⟩
-    ] },
-  { id := "jablonska2004_r_59a_imperfective", form := f_3a.analysis, target := f_59a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(59a)"⟩
-    ] },
-  { id := "jablonska2004_r_62b_imperfective", form := f_62a.analysis, target := f_62b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(62b)"⟩
-    ] },
-  { id := "jablonska2004_r_67a_si_imperfective", form := f_67a_pf.analysis,
-    target := f_67a_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67a)"⟩
-    ] },
-  { id := "jablonska2004_r_67b_si_imperfective", form := f_67b_pf.analysis,
-    target := f_67b_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67b)"⟩
-    ] },
-  { id := "jablonska2004_r_67c_si_imperfective", form := f_67c_pf.analysis,
-    target := f_67c_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(67c)"⟩
-    ] },
-  { id := "jablonska2004_r_69a_si_imperfective", form := f_69a_pf.analysis,
-    target := f_69a_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69a)"⟩
-    ] },
-  { id := "jablonska2004_r_69b_si_imperfective", form := f_69b_pf.analysis,
-    target := f_69b_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69b)"⟩
-    ] },
-  { id := "jablonska2004_r_69c_si_imperfective", form := f_69c_pf.analysis,
-    target := f_69c_si.analysis, relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(69c)"⟩
-    ] },
-  { id := "jablonska2004_r_74_imperfective", form := f_3a.analysis, target := f_74.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(74)"⟩
-    ] },
-  { id := "jablonska2004_r_76_a_imperfective", form := f_75a.analysis, target := f_76_a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_76_b_imperfective", form := f_75a.analysis, target := f_76_b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(76)"⟩
-    ] },
-  { id := "jablonska2004_r_77_imperfective", form := f_75a.analysis, target := f_77.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(77)"⟩
-    ] },
-  { id := "jablonska2004_r_78_imperfective", form := f_75b.analysis, target := f_78.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(78)"⟩
-    ] },
-  { id := "jablonska2004_r_79b_imperfective", form := f_79a.analysis, target := f_79b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79b)"⟩
-    ] },
-  { id := "jablonska2004_r_79d_imperfective", form := f_79a.analysis, target := f_79d.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(79d)"⟩
-    ] },
-  { id := "jablonska2004_r_82a_imperfective", form := f_81a.analysis, target := f_82a.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82a)"⟩
-    ] },
-  { id := "jablonska2004_r_82b_imperfective", form := f_81b.analysis, target := f_82b.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82b)"⟩
-    ] },
-  { id := "jablonska2004_r_82c_imperfective", form := f_81c.analysis, target := f_82c.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82c)"⟩
-    ] },
-  { id := "jablonska2004_r_82d_imperfective", form := f_81d.analysis, target := f_82d.analysis,
-    relation := "imperfective", source := [
-      ⟨"jablonska-2004", "(82d)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.imperfective].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_3a.analysis, f_3b.analysis, f_3c.analysis, f_3d.analysis,

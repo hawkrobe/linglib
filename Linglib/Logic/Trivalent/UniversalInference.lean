@@ -40,18 +40,18 @@ namespace Trivalent
 
 variable {α : Type*}
 
-/-- `T` has a universal entailment over `R` when it is true of a predicate only if the predicate is
-defined throughout `R`. -/
+/-- A trivalent quantifier has a **universal entailment** over a domain when it is true of a
+predicate only if the predicate is defined throughout the domain. -/
 def UniversalEntailment (R : Set α) (T : (α → Trivalent) → Trivalent) : Prop :=
   ∀ A, T A = .true → ∀ a ∈ R, A a ≠ .undefined
 
-/-- `T` has a universal anti-entailment over `R` when it is false of a predicate only if the
-predicate is defined throughout `R`. -/
+/-- A trivalent quantifier has a **universal anti-entailment** over a domain when it is false of a
+predicate only if the predicate is defined throughout the domain. -/
 def UniversalAntiEntailment (R : Set α) (T : (α → Trivalent) → Trivalent) : Prop :=
   ∀ A, T A = .false → ∀ a ∈ R, A a ≠ .undefined
 
-/-- `T` has a universal presupposition over `R` when it has a universal entailment and a universal
-anti-entailment there. -/
+/-- A trivalent quantifier has a **universal presupposition** over a domain when it has a universal
+entailment and a universal anti-entailment there. -/
 def UniversalPresupposition (R : Set α) (T : (α → Trivalent) → Trivalent) : Prop :=
   UniversalEntailment R T ∧ UniversalAntiEntailment R T
 
@@ -122,14 +122,15 @@ open Trivalent Bilattice
 variable {α : Type*} {R : Set α} {Q : Quantifier α} {A : α → Trivalent}
 
 open Classical in
-/-- Universal projection of a quantifier over `R`: its classical value at the positive extension
-of its argument, defined only where the argument is defined throughout `R`. -/
+/-- The **universal projection** of a quantifier over a domain has the quantifier's value at the
+positive extension of its argument where the argument is defined throughout the domain, and is
+undefined elsewhere. -/
 noncomputable def universalProjection (Q : Quantifier α) (R : Set α) (A : α → Trivalent) :
     Trivalent :=
   transplication (ofProp (∀ u ∈ R, A u ≠ .undefined)) (ofProp (Q (posExt A)))
 
-/-- Universal projection of a determiner: the restrictor is read at its positive extension, and
-the scope must be defined throughout it. -/
+/-- The **universal projection** of a determiner reads the restrictor at its positive extension
+and is defined where the scope is defined throughout it. -/
 noncomputable def Det.universalProjection (D : Det α) (B A : α → Trivalent) : Trivalent :=
   (D (posExt B)).universalProjection (posExt B) A
 
@@ -159,11 +160,14 @@ theorem Det.universalProjection_eq_true_iff {D : Det α} {B : α → Trivalent} 
       (∀ u, B u = .true → A u ≠ .undefined) ∧ D (posExt B) (posExt A) :=
   Quantifier.universalProjection_eq_true_iff
 
+/-- The universal projection of a quantifier presupposes that the predicate is defined throughout
+the domain. -/
 theorem universalPresupposition_universalProjection (Q : Quantifier α) (R : Set α) :
     UniversalPresupposition R (Q.universalProjection R) :=
   ⟨fun _ h ↦ (universalProjection_eq_true_iff.1 h).1,
     fun _ h ↦ (universalProjection_eq_false_iff.1 h).1⟩
 
+/-- The universal projection of a quantifier agrees with the quantifier on two-valued predicates. -/
 theorem isExtensionOf_universalProjection (Q : Quantifier α) (R : Set α) :
     IsExtensionOf Q (Q.universalProjection R) := fun S ↦ by
   classical

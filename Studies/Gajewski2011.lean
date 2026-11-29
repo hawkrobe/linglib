@@ -1,270 +1,195 @@
 module
 
-public import Linglib.Semantics.Presupposition.Strawson
-public import Linglib.Semantics.Attitudes.Preference.BestWorlds
-public import Linglib.Semantics.Conditionals.Horizon
-public import Linglib.Semantics.Degree.Superlative
-public import Linglib.Semantics.Focus.Particles
-public import Linglib.Semantics.Tense.Since
-public import Linglib.Semantics.Exhaustification.Basic
-public import Linglib.Semantics.Quantifier.Counting
-public import Linglib.Semantics.PolarityItem.LicensingContext
-public import Linglib.Languages.English.PolarityItems
 public import Linglib.Data.Examples.Gajewski2011
-public import Linglib.Data.Examples.Readers
+public import Linglib.Semantics.Polarity.Licensing
+public import Linglib.Semantics.Polarity.Context.Attitude
+public import Linglib.Semantics.Polarity.Context.Clause
+public import Linglib.Semantics.Polarity.Context.Focus
+public import Linglib.Semantics.Polarity.Context.Quantifier
+public import Studies.Zwarts1998
 
 /-!
 # Gajewski (2011): Licensing strong NPIs
 
-Gajewski explains why weak negative polarity items (*any*, *ever*) and strong ones (*in weeks*,
-*either*, *until*) part ways under *only*, conditional antecedents and *sorry*. These operators
-are Strawson anti-additive, the Strawson form of the anti-additivity Zwarts held strong items to
-need, yet they license only weak items. The two classes inspect different meanings: a weak item
-needs the plain meaning Strawson downward entailing, while a strong item needs the meaning
-enriched by Chierchia's exhaustivity operator, presuppositions included, downward entailing
-outright. A determiner at the bottom of its Horn scale, *no*, is its own enriched meaning and
-licenses both; one above the bottom exhaustifies to a meaning with an upward-entailing conjunct;
-and a presupposition trigger's full meaning fails plain downward entailment.
+Weak negative polarity items such as *any* and *ever* occur under every downward entailing
+operator, and under *only*, conditionals and adversatives, which are downward entailing only
+modulo presupposition. Strong items such as *in weeks*, *either* and punctual *until* occur under
+*no* and not under *at most five*, *only*, a conditional or an adversative. Zwarts's condition on
+the strong items is anti-additivity. Gajewski's is downward entailment alone, checked on a richer
+meaning: a weak item ignores the presupposition and the direct implicature of the operator over
+it, and a strong item counts both. *At most five* is then excluded by its implicature and *only*
+by its presupposition, and no property beyond downward entailment is used.
+
+The two conditions come apart at *few*, which is downward entailing, not anti-additive, and
+attested with strong items. On Gajewski's account *few* fails only through its implicature, and an
+operator close enough to the end of its scale can be read with its stronger scale-mate left off,
+in which case it has none. Close enough means *Intolerant*: false of each argument or of its
+complement. Every anti-additive function that is not constant is Intolerant, and Intolerance is
+Zwarts's consistency.
 
 ## Implementation notes
 
-* Entailment between scale-mates holds the restrictor fixed and quantifies over scopes, so *no*
-  entails *not every* whenever the restrictor is nonempty, which is what makes *no* the bottom
-  of its scale; letting the restrictor vary would break the entailment at an empty restrictor.
-  The scale is the pair of ends the paper's computation of exhaustified *not every* uses.
-* The presupposition triggers have no scale-mates, so their enriched meaning is their full
-  meaning, presupposition included, and the strong principle asks for its plain downward
-  entailment. The operators are von Fintel's, with their owners, and their Strawson properties
-  are in `Semantics/Presupposition/Strawson.lean`.
-* *At most five* against *at most four*, and the cardinal *fewer than four* of the
-  scale-truncation discussion, are checked on a six-element domain.
+* The conditions of the paper are stated on constituents of a logical form and also cover
+  intervention by an operator between the licenser and the item. Here they are read on the
+  meaning of the licenser as a function of the position of the item, which is the case of a
+  single licenser with nothing between.
+* The licensers are the levels of the `licenser` column of the example data, and a prediction is
+  stated for each on the function the library gives it.
+
+## TODO
+
+* The proportional reading of *few* is Intolerant and the cardinal reading is not, which the paper
+  uses to exclude strong items from existential sentences. The library has one *few*.
+* Strong items are reported bad in the restrictors of *every* and *no*, which the paper attributes
+  to an existence presupposition. The library's *every* and *no* carry no presupposition in
+  their restrictors and would license the strong items there.
+* The paper leaves *fewer than one*, *exactly zero* and *fewer than a third* unexplained.
 
 ## References
 
 * [gajewski-2011]
-* [von-fintel-1999]
 * [zwarts-1998]
-* [chierchia-2006]
-* [horn-1989]
+* [von-fintel-1999]
+* [chierchia-2004]
 -/
 
 @[expose] public section
 
 namespace Gajewski2011
 
-open Examples (Strength)
-
-open NaturalLogic Presupposition Quantifier Quantifier.Det Desire.BestWorlds
-
-variable {α : Type*}
-
-/-! ### Enriched meanings -/
-
-theorem exhaustified_notEvery {A : Set α} {x y : α} (hx : x ∈ A) (hy : y ∈ A) (hxy : x ≠ y) :
-    exhaustified (everyᶜ) {no} A = fun P ↦ Det.some A P ∧ everyᶜ A P := by
-  funext P
-  refine propext (exhaustified_iff.trans
-    ⟨fun ⟨hne, h⟩ ↦ ⟨?_, hne⟩, fun ⟨⟨z, hz, hPz⟩, hne⟩ ↦ ⟨hne, fun Q' hQ' hno ↦ ?_⟩⟩)
-  · by_contra hsome
-    exact h no (Set.mem_singleton _) (fun z hz hPz ↦ hsome ⟨z, hz, hPz⟩) {x}
-      (fun hall ↦ hxy.symm (hall hy)) hx (Set.mem_singleton x)
-  · exact ((Set.mem_singleton_iff.mp hQ' ▸ hno) hz hPz).elim
-
-theorem not_scopeAntitone_exhaustified {Q : Det α} {C : Set (Det α)} {A P : Set α}
-    (hP : exhaustified Q C A P) (h : ¬ exhaustified Q C A ∅) :
-    ¬ ScopeAntitone (exhaustified Q C) :=
-  fun hde ↦ h (hde A (Set.empty_subset P) hP)
-
-/-! ### The licensing principles -/
-
-theorem no_strong : ScopeAntitone (exhaustified (no : Det α) {everyᶜ}) := by
-  rw [exhaustified_no]; exact scopeAntitone_no
-
-theorem notEvery_not_strong [Nontrivial α] :
-    ¬ ScopeAntitone (exhaustified (everyᶜ : Det α) {no}) := by
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
-  refine not_scopeAntitone_exhaustified (A := Set.univ) (P := {x})
-    (exhaustified_iff.2 ⟨fun h ↦ hxy.symm (h (Set.mem_univ y)), fun Q' hQ' hno ↦
-      ((Set.mem_singleton_iff.mp hQ' ▸ hno) (Set.mem_univ x) (Set.mem_singleton x)).elim⟩)
-    (not_exhaustified_of_not_le (Set.mem_singleton _) (fun _ _ hf ↦ hf) fun hle ↦
-      hle {x} (fun h ↦ hxy.symm (h (Set.mem_univ y))) (Set.mem_univ x) (Set.mem_singleton x))
-
-theorem some_not_strong [Nontrivial α] :
-    ¬ ScopeAntitone (exhaustified (Det.some : Det α) {every}) := by
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne α
-  exact not_scopeAntitone_exhaustified (A := Set.univ) (P := {x})
-    (exhaustified_iff.2 ⟨⟨x, Set.mem_univ x, Set.mem_singleton x⟩, fun Q' hQ' hev ↦
-      (hxy.symm ((Set.mem_singleton_iff.mp hQ' ▸ hev) (Set.mem_univ y))).elim⟩)
-    fun h ↦ (exhaustified_iff.1 h).1.elim fun _ h ↦ h.2
-
-theorem atMostFive_not_strong :
-    ¬ ScopeAntitone (exhaustified (atMost 5 : Det (Fin 6)) {atMost 4}) := by
-  have h4 : ¬ atMost 4 (Set.univ : Set (Fin 6)) {x | x ≠ 0} := by
-    decide
-  refine not_scopeAntitone_exhaustified (A := Set.univ) (P := {x | x ≠ 0})
-    (exhaustified_iff.2 ⟨by decide,
-      fun Q' hQ' h ↦ (h4 (Set.mem_singleton_iff.mp hQ' ▸ h)).elim⟩)
-    (not_exhaustified_of_not_le (Set.mem_singleton _) (by decide)
-      fun hle ↦ h4 (hle {x | x ≠ 0} (by decide)))
-
-/-- The paper's licensers. -/
-inductive Licenser
-  | no | atMostFive | some | only | conditional | sorryThat
-  deriving DecidableEq, Repr
-
-/-- The two licensing principles applied to a licenser's analysis, on which a weak item needs
-the plain meaning Strawson downward entailing and a strong item needs the enriched meaning
-downward entailing, which for a presupposition trigger without scale-mates is its full
-meaning. -/
-def Licensed : Licenser → Strength → Prop
-  | .no, .weak => ∀ {α : Type}, ScopeAntitone (no : Det α)
-  | .no, .strong => ∀ {α : Type}, ScopeAntitone (exhaustified (no : Det α) {everyᶜ})
-  | .atMostFive, .weak => ∀ {α : Type} [Fintype α], ScopeAntitone (atMost (α := α) 5)
-  | .atMostFive, .strong =>
-      ∀ {α : Type} [Fintype α], ScopeAntitone (exhaustified (atMost (α := α) 5) {atMost 4})
-  | .some, .weak => ∀ {α : Type}, ScopeAntitone (Det.some : Det α)
-  | .some, .strong => ∀ {α : Type}, ScopeAntitone (exhaustified (Det.some : Det α) {every})
-  | .only, .weak => ∀ {ι W : Type} (x : ι),
-      IsStrawsonDE fun P : ι → Set W ↦ Focus.only (· = ·) Set.univ P x
-  | .only, .strong => ∀ {ι W : Type} (x : ι),
-      Antitone fun P : ι → Set W ↦ Trivalent.posExt (Focus.only (· = ·) Set.univ P x)
-  | .conditional, .weak => ∀ {W : Type} (horizon : W → Set W) (q : Set W),
-      IsStrawsonDE (Conditional.horizonCounterfactual horizon · q)
-  | .conditional, .strong => ∀ {W : Type} (horizon : W → Set W) (q : Set W),
-      Antitone fun p ↦ Trivalent.posExt (Conditional.horizonCounterfactual horizon p q)
-  | .sorryThat, .weak => ∀ {W : Type} (dox base : W → Set W) (g : W → Set (Set W)),
-      IsStrawsonDE (regret dox base g)
-  | .sorryThat, .strong => ∀ {W : Type} (dox base : W → Set W) (g : W → Set (Set W)),
-      Antitone fun p ↦ Trivalent.posExt (regret dox base g p)
-
-/-- The puzzle is that *only*, *would* and *sorry* are Strawson anti-additive, the Strawson form
-of what strong items were held to need, yet none licenses them. -/
-theorem strawsonAA_not_sufficient :
-    (∀ {ι W : Type} (x : ι),
-        IsStrawsonAntiAdditive fun P : ι → Set W ↦ Focus.only (· = ·) Set.univ P x) ∧
-      (∀ {W : Type} (horizon : W → Set W) (q : Set W),
-        IsStrawsonAntiAdditive (Conditional.horizonCounterfactual horizon · q)) ∧
-      (∀ {W : Type} (dox base : W → Set W) (g : W → Set (Set W)),
-        IsStrawsonAntiAdditive (regret dox base g)) ∧
-      ¬ Licensed .only .strong ∧ ¬ Licensed .conditional .strong ∧
-        ¬ Licensed .sorryThat .strong :=
-  ⟨Focus.isStrawsonAntiAdditive_only_eq, Conditional.isStrawsonAntiAdditive_horizonCounterfactual,
-    isStrawsonAntiAdditive_regret, fun h ↦ Focus.not_antitone_posExt_only_eq (h _),
-    fun h ↦ Conditional.not_antitone_posExt_horizonCounterfactual (h _ _),
-    fun h ↦ not_antitone_posExt_regret (h _ _ _)⟩
-
-theorem licensed_strong_iff (L : Licenser) : Licensed L .strong ↔ L = .no := by
-  cases L with
-  | no => exact iff_of_true (fun {_} ↦ no_strong) rfl
-  | atMostFive => exact iff_of_false (fun h ↦ atMostFive_not_strong h) nofun
-  | some => exact iff_of_false (fun h ↦ some_not_strong (α := Bool) h) nofun
-  | only => exact iff_of_false strawsonAA_not_sufficient.2.2.2.1 nofun
-  | conditional => exact iff_of_false strawsonAA_not_sufficient.2.2.2.2.1 nofun
-  | sorryThat => exact iff_of_false strawsonAA_not_sufficient.2.2.2.2.2 nofun
-
-theorem licensed_weak_iff (L : Licenser) : Licensed L .weak ↔ L ≠ .some := by
-  cases L with
-  | no => exact iff_of_true (fun {_} ↦ scopeAntitone_no) nofun
-  | atMostFive => exact iff_of_true (fun {_} ↦ scopeAntitone_atMost 5) nofun
-  | some =>
-    refine iff_of_false (fun h ↦ ?_) (· rfl)
-    exact (h (α := Bool) Set.univ (Set.empty_subset Set.univ) ⟨true, trivial, trivial⟩).elim
-      fun _ h ↦ h.2
-  | only => exact iff_of_true Focus.isStrawsonDE_only_eq nofun
-  | conditional => exact iff_of_true Conditional.isStrawsonDE_horizonCounterfactual nofun
-  | sorryThat => exact iff_of_true isStrawsonDE_regret nofun
-
-/-- *no* is the only licenser of strong items and *some* the only non-licenser of weak ones, and
-`rows_predicted` checks this against the paper's judgments. -/
-theorem licensed_iff (L : Licenser) (s : Strength) :
-    Licensed L s ↔ (s = .weak ∧ L ≠ .some) ∨ (s = .strong ∧ L = .no) := by
-  cases s <;> simp [licensed_weak_iff, licensed_strong_iff]
-
-/-! ### The library's licensing
-
-The library keeps Zwarts's strengths and asks for them of the meaning with the licenser's direct
-implicature factored in, where the principles ask only for downward entailment of that meaning; on
-the paper's licensers the two agree, as the paper's conjecture (48) has it for scale endpoints. -/
-
-/-- The library's context for each licenser that has one. *Some* NP licenses nothing and has
-none. -/
-def Licenser.context : Licenser → Option PolarityItem.LicensingContext
-  | .no => Option.some .nobody
-  | .atMostFive => Option.some .atMost
-  | .some => Option.none
-  | .only => Option.some .onlyFocus
-  | .conditional => Option.some .conditionalAntecedent
-  | .sorryThat => Option.some .adversative
-
-/-- An English item of each strength, *ever* and *in years*. -/
-def Examples.Strength.item : Strength → PolarityItem
-  | .weak => English.PolarityItems.ever
-  | .strong => English.PolarityItems.inYears
-
-theorem licensed_iff_licenses (L : Licenser) (s : Strength) {c : PolarityItem.LicensingContext}
-    (hc : L.context = some c) : Licensed L s ↔ c.licenser.Licenses s.item := by
-  rw [licensed_iff]
-  cases L <;> cases s <;> simp only [Licenser.context, Option.some.injEq, reduceCtorEq] at hc <;>
-    subst hc <;> decide
+open PolarityItem Examples Negation Negation.Strength Quantifier
 
 /-! ### Intolerance -/
 
-/-- A function of properties is trivial when it is constantly true or constantly false. -/
-def IsTrivial (f : Set α → Prop) : Prop := (∀ x, f x) ∨ ∀ x, ¬ f x
+section Intolerant
 
-/-- A nontrivial function of properties is Intolerant when it never accepts both a property and
-its complement, as the items above the midpoint of their scale do ([horn-1989]). -/
-def IsIntolerant (f : Set α → Prop) : Prop := ¬ IsTrivial f → ∀ x, ¬ f x ∨ ¬ f xᶜ
+variable {B : Type*} [BooleanAlgebra B] {f : B → Prop}
 
-/-- Anti-additivity implies Intolerance, since accepting `x` and `xᶜ` means accepting everything. -/
-theorem isIntolerant_of_isAntiAdditive {f : Set α → Prop} (h : IsAntiAdditive f) :
-    IsIntolerant f := fun hnt x ↦ by
+/-- (81): a function is trivial when it is constant. -/
+def Trivial (f : B → Prop) : Prop := (∀ x, f x) ∨ ∀ x, ¬f x
+
+/-- (80): a function is Intolerant when, unless it is trivial, it is false of each element or of
+its complement. -/
+def Intolerant (f : B → Prop) : Prop := ¬Trivial f → ∀ x, ¬f x ∨ ¬f xᶜ
+
+/-- An anti-additive function is Intolerant, Appendix 2. -/
+theorem intolerant_of_antiAdditive (h : HasStrength f antiAdditive) : Intolerant f := by
+  intro hn x
   by_contra hx
   rw [not_or, not_not, not_not] at hx
-  have huniv := (Quantifier.isAntiAdditive_iff.1 h x xᶜ).2 hx
-  rw [Set.union_compl_self] at huniv
-  exact hnt (Or.inl fun y ↦ h.antitone (Set.subset_univ y) huniv)
+  have htop : f ⊤ := by
+    have := (eq_iff_iff.1 (h x xᶜ)).2 hx
+    rwa [sup_compl_eq_top] at this
+  exact hn (.inl fun y ↦ (HasStrength.of_le (s := monotoneDecreasing) h (by decide)) le_top htop)
 
-/-- Proportional *few* is Intolerant, since fewer than half in and fewer than half out is
-impossible. -/
-theorem few_isIntolerant (A : Set α) : IsIntolerant (few A) := fun _ x ↦ by
-  by_contra hx
-  rw [not_or, not_not, not_not, few_apply, few_apply, ← Set.sdiff_eq, Set.sdiff_compl] at hx
-  exact lt_asymm hx.1 hx.2
+/-- Intolerance of a function that is not trivial is the consistency of [zwarts-1998]. -/
+theorem intolerant_iff_consistent (hn : ¬Trivial f) :
+    Intolerant f ↔ Zwarts1998.Consistent {x | f x} :=
+  ⟨fun h x hc hx ↦ (h hn x).elim (· hx) (· hc), fun h _ x ↦ by
+    by_contra hx
+    rw [not_or, not_not, not_not] at hx
+    exact h x hx.2 hx.1⟩
 
-/-- Cardinal *fewer than four* is not Intolerant, since with six elements three are in and three
-out. -/
-theorem atMostThree_not_isIntolerant :
-    ¬ IsIntolerant (atMost 3 (Set.univ : Set (Fin 6))) := fun h ↦
-  (h (fun ht ↦ ht.elim (fun h ↦ absurd (h Set.univ) (by decide)) fun h ↦ h ∅ (by decide))
-    {x | x < 3}).elim (· (by decide)) (· (by decide))
+end Intolerant
 
-theorem few_not_rightAntiAdditive : ¬ RightAntiAdditive (few : Det (Fin 4)) := fun h ↦
-  absurd ((Quantifier.isAntiAdditive_iff.1 (h Set.univ) {0} {1}).mpr ⟨by decide, by decide⟩)
-    (by decide)
+/-! ### The judgments -/
 
-/-! ### The paper's sentences -/
+open Context in
+/-- What the account predicts of an item of a strength under a licenser, stated on the meaning of
+the licenser as a function of the position of the item. A strong item counts the implicature of
+a scalar licenser, its exhaustification against the next stronger scale-mate, and the
+presupposition of a presupposing one. -/
+def Predicted : Licenser → Examples.Strength → Prop
+  | .no, .weak => LicensesWeak fun p : Predicate ↦ Det.no p.A
+  | .no, .strong => LicensesStrong (fun p : Predicate ↦ Det.no p.A) fun p ↦ Det.no p.A
+  | .atMostFive, .weak => LicensesWeak fun p : BoundedPredicate ↦ Det.atMost p.n p.A
+  | .atMostFive, .strong => LicensesStrong (fun p : BoundedPredicate ↦ Det.atMost p.n p.A)
+      fun p ↦ Det.exhaustified (Det.atMost p.n) {Det.atMost (p.n - 1)} p.A
+  | .few, .weak => LicensesWeak fun p : FinitePredicate ↦ Det.few p.A
+  | .few, .strong => LicensesStrong (fun p : FinitePredicate ↦ Det.few p.A)
+      fun p ↦ Det.exhaustified Det.few {Det.no} p.A
+  | .some, .weak => LicensesWeak fun p : Predicate ↦ Det.some p.A
+  | .some, .strong => LicensesStrong (fun p : Predicate ↦ Det.some p.A) fun p ↦ Det.some p.A
+  | .only, .weak => StrawsonLicensesWeak fun (p : Focus) (Q : p.ι → Set p.W) ↦
+      Focus.only (· = ·) Set.univ Q p.x
+  | .only, .strong => StrawsonLicensesStrong fun (p : Focus) (Q : p.ι → Set p.W) ↦
+      Focus.only (· = ·) Set.univ Q p.x
+  | .conditional, .weak => StrawsonLicensesWeak fun (p : Horizon) (A : Set p.W) ↦
+      Conditional.horizonCounterfactual p.horizon A p.q
+  | .conditional, .strong => StrawsonLicensesStrong fun (p : Horizon) (A : Set p.W) ↦
+      Conditional.horizonCounterfactual p.horizon A p.q
+  | .sorry, .weak => StrawsonLicensesWeak fun p : Attitude ↦
+      Desire.BestWorlds.regret p.dox p.base p.g
+  | .sorry, .strong => StrawsonLicensesStrong fun p : Attitude ↦
+      Desire.BestWorlds.regret p.dox p.base p.g
 
-/-- A sentence of the paper records its licenser, the strength of its polarity item, and the
-judgment. -/
-structure Row where
-  licenser : Licenser
-  strength : Strength
-  judgment : Judgment
-  deriving DecidableEq, Repr
+section Cells
 
-def Row.ofDatum (ex : Datum) : Option Row := do
-  let licenser ← ex.parse? "licenser" [("no", Licenser.no), ("atMostFive", .atMostFive),
-    ("some", .some), ("only", .only), ("conditional", .conditional), ("sorry", .sorryThat)]
-  let strength ← (Examples.strength ex)
-  pure ⟨licenser, strength, ex.judgment⟩
+open Context
 
-def rows : List Row := Examples.all.filterMap Row.ofDatum
+theorem weak_no : Predicted .no .weak :=
+  ⟨(hasStrength_nobody_iff (s := .monotoneDecreasing)).2 (by decide), not_monotone_nobody⟩
 
-/-- Every judgment in the paper follows from the two licensing principles. -/
-theorem rows_predicted :
-    ∀ r ∈ rows, (r.judgment = .acceptable ↔ Licensed r.licenser r.strength) := by
-  simp only [licensed_iff]
-  decide
+theorem weak_atMost : Predicted .atMostFive .weak :=
+  ⟨(hasStrength_atMost_iff (s := .monotoneDecreasing)).2 le_rfl, not_monotone_atMost⟩
+
+theorem weak_few : Predicted .few .weak :=
+  ⟨(hasStrength_few_iff (s := .monotoneDecreasing)).2 le_rfl, not_monotone_few⟩
+
+theorem not_weak_some : ¬ Predicted .some .weak := fun h ↦ by
+  obtain ⟨x, -, hx⟩ := h.1 ⟨Bool, Set.univ⟩ (Set.empty_subset Set.univ) ⟨true, trivial, trivial⟩
+  exact hx
+
+instance : ∀ ℓ s, Decidable (Predicted ℓ s)
+  | .no, .weak => isTrue weak_no
+  | .no, .strong => isTrue ⟨weak_no, weak_no.1⟩
+  | .atMostFive, .weak => isTrue weak_atMost
+  | .atMostFive, .strong => isFalse fun h ↦ not_hasStrength_atMostEnriched h.2
+  | .few, .weak => isTrue weak_few
+  | .few, .strong => isFalse fun h ↦ not_hasStrength_fewEnriched h.2
+  | .some, .weak => isFalse not_weak_some
+  | .some, .strong => isFalse fun h ↦ not_weak_some h.1
+  | .only, .weak => isTrue ⟨isStrawsonDE_onlyFocus, not_isStrawsonUE_onlyFocus⟩
+  | .only, .strong => isFalse fun h ↦ not_hasStrength_onlyFocus h.2
+  | .conditional, .weak =>
+    isTrue ⟨isStrawsonDE_conditionalAntecedent, not_isStrawsonUE_conditionalAntecedent⟩
+  | .conditional, .strong => isFalse fun h ↦ not_hasStrength_conditionalAntecedent h.2
+  | .sorry, .weak => isTrue ⟨isStrawsonDE_adversative, not_isStrawsonUE_adversative⟩
+  | .sorry, .strong => isFalse fun h ↦ not_hasStrength_adversative h.2
+
+end Cells
+
+/-- The conditions are necessary: apart from *few*, an item is acceptable only where its
+licenser meets the condition for its strength, downward entailment modulo presupposition for a
+weak item and downward entailment with presupposition and direct implicature counted for a
+strong one, (14), (15), (39)–(41). -/
+theorem judgments_predicted :
+    ∀ x : Example, ∀ ℓ ∈ x.licenser, ℓ ≠ .few → ∀ s ∈ x.strength,
+      x.datum.judgment.band = .accepted → Predicted ℓ s := by
+  decide +kernel
+
+-- The conditions exclude each example the paper stars: its licenser fails the condition for the
+-- strength of its item, (1), (7), (15b), (39)–(41).
+theorem starred_excluded :
+    ∀ x : Example, ∀ ℓ ∈ x.licenser, ∀ s ∈ x.strength,
+      x.datum.judgment.band = .rejected → ¬ Predicted ℓ s := by
+  decide +kernel
+
+-- Every example names its licenser and the strength of its item, so none is left untested.
+theorem covered : ∀ x : Example, x.licenser.isSome ∧ x.strength.isSome := by
+  decide +kernel
+
+/-- Strong items are attested under *few*, (16)–(18), whose enriched meaning is not downward
+entailing, so the condition on strong items fails there as it stands. -/
+theorem few_attested :
+    ∀ x : Example, x.licenser = some .few →
+      x.datum.judgment.band = .accepted ∧ Predicted .few .weak ∧ ¬ Predicted .few .strong := by
+  decide +kernel
+
+/-- With *no* left off its scale, (78), *few* has no direct implicature and licenses the strong
+items. -/
+theorem licensesStrong_few_truncated :
+    LicensesStrong (fun p : Context.FinitePredicate ↦ Det.few p.A) fun p ↦ Det.few p.A :=
+  licensesStrong_self_iff.2 weak_few
 
 end Gajewski2011
