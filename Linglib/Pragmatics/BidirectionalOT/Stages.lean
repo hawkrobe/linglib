@@ -32,7 +32,7 @@ do not compete, so it needs the harmony and not only the preferences it gives.
 
 namespace BidirectionalOT
 
-open Function OrderDual
+open Function OrderDual Relation
 open OrderHom hiding id
 
 universe u v

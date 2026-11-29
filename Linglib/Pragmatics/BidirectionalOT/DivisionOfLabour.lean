@@ -28,7 +28,7 @@ and the marked form with the marked one, the division of pragmatic labour of [ho
 
 namespace BidirectionalOT
 
-open Function OrderDual
+open Function OrderDual Relation
 open OrderHom hiding id
 
 universe u v
@@ -50,9 +50,9 @@ between them, the super-optimal pairs are exactly that graph. This is the divisi
 labour. -/
 theorem superoptimalSet_ofOrders_eq_graphOn (e : F ≃o M) (h : pairs.IsWF)
     (he : univ.graphOn e ⊆ pairs) : superoptimalSet pairs ofOrders = univ.graphOn e := by
-  refine (eq_superoptimalSet_of_isFixedPt pairs _ (wellFoundedOn_ofOrders h) ?_).symm
+  refine (eq_superoptimalSet_of_isStableSet pairs _ (wellFoundedOn_ofOrders h) ?_).symm
   ext ⟨a, b⟩
-  change (a, b) ∈ pairs ∧ ¬ Blocks ofOrders.any (univ.graphOn e) (a, b) ↔ (a, b) ∈ univ.graphOn e
+  change (a, b) ∈ pairs ∧ ¬ Dominates ofOrders.any (univ.graphOn e) (a, b) ↔ (a, b) ∈ univ.graphOn e
   refine ⟨fun ⟨_, hb⟩ ↦ mem_graphOn.2 ⟨trivial, ?_⟩, fun hab ↦ ⟨he hab, ?_⟩⟩
   · refine not_not.1 fun hne ↦ (lt_or_gt_of_ne hne).elim (fun hlt ↦ ?_) fun hlt ↦ ?_
     · exact hb ⟨(a, e a), ⟨a, trivial, rfl⟩, .inr ⟨rfl, hlt⟩⟩

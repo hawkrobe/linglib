@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.WellFoundedSet
-public import Linglib.Pragmatics.BidirectionalOT.Blocking
+public import Linglib.Core.Order.StableSet
 public import Mathlib.Order.Prod.Lex.Basic
 
 /-!

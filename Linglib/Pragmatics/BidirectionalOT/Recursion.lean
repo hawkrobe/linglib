@@ -33,7 +33,7 @@ that `Q` does not block for the hearer, the I-principle.
 
 namespace BidirectionalOT
 
-open Function OrderDual
+open Function OrderDual Relation
 open OrderHom hiding id
 
 universe u v
@@ -51,25 +51,25 @@ variable (pairs : Set (F × M)) (P : Preferences F M)
 /-- In the weak version of bidirection `Q` collects the pairs that `I` does not block for the
 speaker and `I` the pairs that `Q` does not block for the hearer. -/
 def IsWeakSolution (Q I : Set (F × M)) : Prop :=
-  unblockedSet P.speaker pairs I = Q ∧ unblockedSet P.hearer pairs Q = I
+  undominated P.speaker pairs I = Q ∧ undominated P.hearer pairs Q = I
 
 theorem exists_isWeakSolution : ∃ Q I, IsWeakSolution pairs P Q I :=
   let Φ : Set (F × M) →o Set (F × M) :=
-    ⟨unblockedSet P.speaker pairs ∘ unblockedSet P.hearer pairs,
-      (unblockedSet_antitone _ pairs).comp (unblockedSet_antitone _ pairs)⟩
-  ⟨Φ.gfp, unblockedSet P.hearer pairs Φ.gfp, Φ.map_gfp, rfl⟩
+    ⟨undominated P.speaker pairs ∘ undominated P.hearer pairs,
+      (undominated_antitone _ pairs).comp (undominated_antitone _ pairs)⟩
+  ⟨Φ.gfp, undominated P.hearer pairs Φ.gfp, Φ.map_gfp, rfl⟩
 
 namespace IsWeakSolution
 
 variable {pairs P} {Q I Q' I' : Set (F × M)} {p : F × M}
 
 theorem mem_left (h : IsWeakSolution pairs P Q I) :
-    p ∈ Q ↔ p ∈ pairs ∧ ¬ Blocks P.speaker I p := by
-  rw [← h.1, mem_unblockedSet]
+    p ∈ Q ↔ p ∈ pairs ∧ ¬ Dominates P.speaker I p := by
+  rw [← h.1, mem_undominated]
 
 theorem mem_right (h : IsWeakSolution pairs P Q I) :
-    p ∈ I ↔ p ∈ pairs ∧ ¬ Blocks P.hearer Q p := by
-  rw [← h.2, mem_unblockedSet]
+    p ∈ I ↔ p ∈ pairs ∧ ¬ Dominates P.hearer Q p := by
+  rw [← h.2, mem_undominated]
 
 theorem left_subset (h : IsWeakSolution pairs P Q I) : Q ⊆ pairs := fun _ hx ↦ (h.mem_left.1 hx).1
 
@@ -77,8 +77,8 @@ theorem right_subset (h : IsWeakSolution pairs P Q I) : I ⊆ pairs := fun _ hx 
 
 theorem strongOptimalSet_subset_inter (h : IsWeakSolution pairs P Q I) :
     strongOptimalSet pairs P ⊆ Q ∩ I := fun _ hp ↦
-  ⟨h.mem_left.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_any_iff ..).2 (.inl (hb.mono h.right_subset)))⟩,
-    h.mem_right.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_any_iff ..).2 (.inr (hb.mono h.left_subset)))⟩⟩
+  ⟨h.mem_left.2 ⟨hp.1, fun hb ↦ hp.2 ((dominates_any_iff ..).2 (.inl (hb.mono h.right_subset)))⟩,
+    h.mem_right.2 ⟨hp.1, fun hb ↦ hp.2 ((dominates_any_iff ..).2 (.inr (hb.mono h.left_subset)))⟩⟩
 
 /-- When the hearer has no preferences, the hearer's side keeps the whole generator and the
 speaker's side the strongly optimal pairs. -/
@@ -90,8 +90,8 @@ theorem eq_of_forall_not_hearer (hh : ∀ q p, ¬ P.hearer q p) (h : IsWeakSolut
   refine ⟨hI, ?_⟩
   rw [← h.1, hI]
   exact Set.ext fun p ↦ and_congr_right fun _ ↦ not_congr
-    ⟨fun hb ↦ (blocks_any_iff ..).2 (.inl hb),
-      fun hb ↦ ((blocks_any_iff ..).1 hb).resolve_right fun ⟨q, _, hq⟩ ↦ hh q p hq⟩
+    ⟨fun hb ↦ (dominates_any_iff ..).2 (.inl hb),
+      fun hb ↦ ((dominates_any_iff ..).1 hb).resolve_right fun ⟨q, _, hq⟩ ↦ hh q p hq⟩
 
 /-- With a well-founded preference, the mutual recursion has at most one solution: a
 disagreement with no disagreement preferred to it is decided by the agreement below it. -/
@@ -107,14 +107,14 @@ theorem unique (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I
   obtain ⟨p, hp, hmin⟩ := hwf.exists_forall_not hDp hD
   have hbelow : ∀ q, P.any q p → (q ∈ Q ↔ q ∈ Q') ∧ (q ∈ I ↔ q ∈ I') :=
     fun q hq ↦ not_not.1 fun hn ↦ hmin q hn hq
-  exact hp ⟨by rw [h.mem_left, h'.mem_left, blocks_congr fun q hq ↦ (hbelow q (.inl hq)).2],
-    by rw [h.mem_right, h'.mem_right, blocks_congr fun q hq ↦ (hbelow q (.inr hq)).1]⟩
+  exact hp ⟨by rw [h.mem_left, h'.mem_left, dominates_congr fun q hq ↦ (hbelow q (.inl hq)).2],
+    by rw [h.mem_right, h'.mem_right, dominates_congr fun q hq ↦ (hbelow q (.inr hq)).1]⟩
 
 /-- Along a transitive relation, `B` and `A ∩ B` block the same pairs, where `A` is what `B` leaves
 unblocked: a blocker in `B` with no blocker in `B` preferred to it is itself unblocked by `B`. -/
-private theorem blocks_inter_iff {r : F × M → F × M → Prop} [IsTrans (F × M) r]
-    (hwf : pairs.WellFoundedOn r) {A B : Set (F × M)} (hA : unblockedSet r pairs B = A)
-    (hB : B ⊆ pairs) : Blocks r (A ∩ B) p ↔ Blocks r B p := by
+private theorem dominates_inter_iff {r : F × M → F × M → Prop} [IsTrans (F × M) r]
+    (hwf : pairs.WellFoundedOn r) {A B : Set (F × M)} (hA : undominated r pairs B = A)
+    (hB : B ⊆ pairs) : Dominates r (A ∩ B) p ↔ Dominates r B p := by
   refine ⟨.mono Set.inter_subset_right, fun hb ↦ ?_⟩
   obtain ⟨q, ⟨hqB, hqp⟩, hmin⟩ := hwf.exists_forall_not (s := {q ∈ B | r q p})
     ((Set.sep_subset _ _).trans hB) hb
@@ -124,14 +124,14 @@ variable [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hearer]
 
 /-- The pairs satisfying both principles are a fixed point of the blocking step. -/
 theorem isFixedPt_inter (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I) :
-    IsFixedPt (unblockedSet P.any pairs) (Q ∩ I) := by
+    IsFixedPt (undominated P.any pairs) (Q ∩ I) := by
   ext p
-  have hq := blocks_inter_iff (r := P.speaker) (p := p)
+  have hq := dominates_inter_iff (r := P.speaker) (p := p)
     (hwf.mono (fun _ _ ↦ Or.inl) subset_rfl) h.1 h.right_subset
-  have hi := blocks_inter_iff (r := P.hearer) (p := p)
+  have hi := dominates_inter_iff (r := P.hearer) (p := p)
     (hwf.mono (fun _ _ ↦ Or.inr) subset_rfl) h.2 h.left_subset
   rw [Set.inter_comm] at hi
-  simp only [mem_unblockedSet, Set.mem_inter_iff, h.mem_left, h.mem_right, blocks_any_iff,
+  simp only [mem_undominated, Set.mem_inter_iff, h.mem_left, h.mem_right, dominates_any_iff,
     not_or, hq, hi]
   tauto
 
@@ -140,7 +140,7 @@ generator, the pairs satisfying both principles of the mutual recursion are exac
 super-optimal pairs. -/
 theorem inter_eq_superoptimalSet (hwf : pairs.WellFoundedOn P.any)
     (h : IsWeakSolution pairs P Q I) : Q ∩ I = superoptimalSet pairs P :=
-  eq_superoptimalSet_of_isFixedPt pairs P hwf (h.isFixedPt_inter hwf)
+  eq_superoptimalSet_of_isStableSet pairs P hwf (h.isFixedPt_inter hwf)
 
 end IsWeakSolution
 
