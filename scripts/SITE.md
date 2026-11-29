@@ -27,7 +27,10 @@ A file that has a text is read at its address in the API docs, in place of the p
 `/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` runs after
 `gen_docs_pages.py` and writes one for each source with a record in `checks/`, at the address of
 the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for each file the items
-of those sources rest on and each file those lead to in turn. `/docs/` lists the topics and the
+of those sources rest on and each file those lead to in turn. The texts grow a cone at a time: a
+topic, a record or a name after `--texts` brings in every file its statements reach, so that
+nothing a text links to is without one, and its docstrings are written to be read as a text
+before it is named. What no cone reaches is not listed. `/docs/` lists the topics and the
 papers and links the list of files at `/docs/files/`; a topic's pages are under
 `/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
 text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `wiki/`: its
