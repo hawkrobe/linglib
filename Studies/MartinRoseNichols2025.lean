@@ -127,7 +127,7 @@ and the verbs found with an omission or quality subject are the thin verbs other
 
 namespace MartinRoseNichols2025
 
-open BidirectionalOT Set ModalLogic ArgumentStructure.EventStructure
+open BidirectionalOT BidirectionalOT.Preferences Set ModalLogic ArgumentStructure.EventStructure
 open scoped SetRel
 
 /-! ### Two concepts of causation -/
@@ -259,14 +259,15 @@ specificity, weak bidirection pairs the lexical causative with production and *c
 dependence. -/
 theorem superoptimalSet_eq_graphOn_specialization {α : Type*} [Preorder α]
     {f : Form × Reading → α} (hf : StrictMono f) :
-    superoptimalSet univ f = univ.graphOn specialization :=
+    superoptimalSet univ (ofHarmony f) = univ.graphOn specialization :=
   superoptimalSet_eq_graphOn _ specialization hf finite_univ.isWF (subset_univ _)
 
 /-- A statement allows a reading of CAUSE unless production is promoted and the competition of
 its transitive form with the other one removes the reading. A statement with no transitive form,
 the anticausative with a *from* phrase, does not compete. -/
 def Allows (promoted : Prop) (a : Option Form) (r : Reading) : Prop :=
-  promoted → ∀ b ∈ a, (b, r) ∈ superoptimalSet univ (id : Form × Reading → Form × Reading)
+  promoted → ∀ b ∈ a,
+    (b, r) ∈ superoptimalSet univ (ofHarmony (id : Form × Reading → Form × Reading))
 
 variable {promoted abstract : Prop} {a : Option Form} {b : Form} {r : Reading}
 

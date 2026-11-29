@@ -40,7 +40,7 @@ like the rational ones [contains them](##ClosureConditions.superoptimalSet_mem).
 
 namespace Jaeger2002
 
-open BidirectionalOT OptimalityTheory Set
+open BidirectionalOT BidirectionalOT.Preferences OptimalityTheory Set
 open scoped SetRel
 
 /-! ### Well-foundedness and transitivity -/
@@ -77,14 +77,14 @@ instance : WellFoundedLT Meaning :=
     (InvImage.wf Meaning.rank wellFounded_lt)).apply⟩
 
 theorem superoptimalSet_meaning :
-    superoptimalSet univ Meaning.harmony = {((), .first), ((), .third)} := by
-  have : superoptimal Finset.univ Meaning.harmony =
+    superoptimalSet univ (ofHarmony Meaning.harmony) = {((), .first), ((), .third)} := by
+  have : superoptimal Finset.univ (ofHarmony Meaning.harmony) =
       {((), .first), ((), .third)} := by decide
-  simpa using (coe_superoptimal Finset.univ Meaning.harmony).symm.trans
+  simpa using (coe_superoptimal Finset.univ (ofHarmony Meaning.harmony)).symm.trans
     (congrArg _ this)
 
 theorem isWeakSolution_meaning :
-    IsWeakSolution univ Meaning.harmony univ {((), .first)} := by
+    IsWeakSolution univ (ofHarmony Meaning.harmony) univ {((), .first)} := by
   refine ⟨Set.eq_univ_of_forall fun p ↦ ⟨trivial, ?_⟩, ?_⟩
   · rintro ⟨q, -, hq, hlt⟩
     have hlt : q.2.rank + 1 = p.2.rank := hlt
@@ -100,8 +100,8 @@ theorem isWeakSolution_meaning :
 not z-optimal. -/
 theorem exists_isWeakSolution_inter_ne_superoptimalSet :
     ¬ IsTrans Meaning (· < ·) ∧ (Meaning.harmony '' univ).IsWF ∧
-      ∃ Q I, IsWeakSolution univ Meaning.harmony Q I ∧
-        Q ∩ I ≠ superoptimalSet univ Meaning.harmony := by
+      ∃ Q I, IsWeakSolution univ (ofHarmony Meaning.harmony) Q I ∧
+        Q ∩ I ≠ superoptimalSet univ (ofHarmony Meaning.harmony) := by
   refine ⟨fun h ↦ absurd (h.trans .first .second .third rfl rfl) (by decide),
     IsWF.of_wellFoundedLT _, _, _, isWeakSolution_meaning, fun h ↦ ?_⟩
   have : ((), Meaning.third) ∈ univ ∩ ({((), Meaning.first)} : Set (Unit × Meaning)) := by
@@ -179,7 +179,7 @@ theorem stage_beSmall (hv : Function.Injective v) (hlow : IsLowerSet (range v)) 
 /-- The worked example: bidirectional optimality predicts iconicity, pairing cheap inputs with cheap
 outputs and expensive with expensive. -/
 theorem superoptimalSet_beSmall [LinearOrder T] [WellFoundedLT T] (hv : StrictMono v) :
-    superoptimalSet univ (beSmall v) = diagonal T := by
+    superoptimalSet univ (ofHarmony (beSmall v)) = diagonal T := by
   rw [superoptimalSet_eq_graphOn _ (OrderIso.refl T) (strictMono_beSmall hv)
     (IsWF.of_wellFoundedLT _) (subset_univ _)]
   ext ⟨a, b⟩
@@ -188,7 +188,7 @@ theorem superoptimalSet_beSmall [LinearOrder T] [WellFoundedLT T] (hv : StrictMo
 -- pp. 441-442: three stages exhaust `{1, 2, 3} × {1, 2, 3}`
 theorem stage_three_beSmall :
     stage univ (beSmall (Fin.val : Fin 3 → ℕ)) 3 =
-      superoptimalSet univ (beSmall (Fin.val : Fin 3 → ℕ)) := by
+      superoptimalSet univ (ofHarmony (beSmall (Fin.val : Fin 3 → ℕ))) := by
   rw [stage_beSmall Fin.val_injective (by simp [Fin.range_val, IsLowerSet.Iio]),
     superoptimalSet_beSmall Fin.val_strictMono]
   ext ⟨a, b⟩
@@ -196,7 +196,8 @@ theorem stage_three_beSmall :
 
 -- p. 450: with counting constraints no finite stage suffices
 theorem stage_ne_superoptimalSet_beSmall (n : ℕ) :
-    stage univ (beSmall (id : ℕ → ℕ)) n ≠ superoptimalSet univ (beSmall (id : ℕ → ℕ)) := by
+    stage univ (beSmall (id : ℕ → ℕ)) n ≠
+      superoptimalSet univ (ofHarmony (beSmall (id : ℕ → ℕ))) := by
   rw [superoptimalSet_beSmall strictMono_id,
     stage_beSmall Function.injective_id (by simp [isLowerSet_univ])]
   intro h
@@ -295,7 +296,7 @@ theorem mem_foldl_biInter_iff {ε : σ} (C : List (BinaryMarkedness σ)) (R : Se
 theorem stage_two_pow {F M : Type*} {G : Set (F × M)} {ranking : List (Constraint (F × M))}
     (hbin : ∀ c ∈ ranking, ∀ p ∈ G, c p ≤ 1) :
     stage G (ViolationProfile.ofList ranking) (2 ^ ranking.length : ℕ) =
-      superoptimalSet G (ViolationProfile.ofList ranking) := by
+      superoptimalSet G (ofHarmony (ViolationProfile.ofList ranking)) := by
   refine stage_eq_superoptimalSet_of_encard_le (encard_le_coe_iff_finite_ncard_le.2 ?_)
   have hsub : ViolationProfile.ofList ranking '' G ⊆
       range fun b : Fin ranking.length → Fin 2 ↦ toLex fun i ↦ (b i : ℕ) := by
@@ -316,10 +317,10 @@ stage `2 ^ (p - 1)`, the first, holds only the pair the constraint prefers. -/
 theorem stage_two_pow_pred_ne :
     stage (twoPairs : Set _) (ViolationProfile.ofList [oneConstraint])
         (2 ^ ([oneConstraint].length - 1) : ℕ) ≠
-      superoptimalSet (twoPairs : Set _) (ViolationProfile.ofList [oneConstraint]) := by
+      superoptimalSet (twoPairs : Set _) (ofHarmony (ViolationProfile.ofList [oneConstraint])) := by
   intro heq
   have hX : ((1, 1) : Fin 2 × Fin 2) ∈
-      superoptimalSet (twoPairs : Set _) (ViolationProfile.ofList [oneConstraint]) := by
+      superoptimalSet (twoPairs : Set _) (ofHarmony (ViolationProfile.ofList [oneConstraint])) := by
     rw [← coe_superoptimal]
     exact Finset.mem_coe.2 (by decide)
   rw [← heq, show (2 ^ ([oneConstraint].length - 1) : ℕ) = Order.succ ⊥ from rfl, stage_succ,
@@ -398,7 +399,8 @@ markedness constraints belong to a class with the closure properties of Figure 4
 of x-optimal pairs. -/
 theorem superoptimalSet_mem {G : SetRel σ σ} (hG : G ∈ 𝓡) {C : List (BinaryMarkedness σ)}
     (hC : ∀ c ∈ C, c.language ∈ 𝓛) :
-    superoptimalSet G (ViolationProfile.ofList (C.map BinaryMarkedness.violations)) ∈ 𝓡 := by
+    superoptimalSet G
+      (ofHarmony (ViolationProfile.ofList (C.map BinaryMarkedness.violations))) ∈ 𝓡 := by
   set f := ViolationProfile.ofList (C.map BinaryMarkedness.violations)
   have hstage : ∀ n : ℕ, stage G f n ∈ 𝓡 := fun n ↦ by
     induction n with

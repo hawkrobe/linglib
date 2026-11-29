@@ -58,7 +58,7 @@ pair](##superoptimal_quadruplet_iff).
 
 namespace Krifka2007b
 
-open BidirectionalOT Aristotelian
+open BidirectionalOT BidirectionalOT.Preferences Aristotelian
 
 variable {D : Type*} {Θ : Set (Set D)} {U U₁ U₂ : Set D} {d d₁ d₂ : D} {f : AntonymForm}
   {stereotype : Polarity → Set D}
@@ -207,7 +207,7 @@ theorem mem_degrees_plateau_of_mem_of_notMem (h₁ : U₁ ∈ Θ) (h₂ : U₂ �
 -- (13)–(15)
 theorem superoptimal_mccawley :
     superoptimalSet Set.univ
-        (Prod.map Blutner2000.Form.markedness Blutner2000.Situation.markedness) =
+        (ofHarmony (Prod.map Blutner2000.Form.markedness Blutner2000.Situation.markedness)) =
       {(.unmarked, .stereotypical), (.marked, .marked)} :=
   Blutner2000.superoptimalSet_eq_iconic <|
     StrictMono.prodMap (fun _ _ h ↦ h) fun _ _ h ↦ h
@@ -275,12 +275,13 @@ region ((19), (20)) exactly when each negated form costs more than the simple fo
 pole: *not unhappy* than *happy*, which the paper takes to be clear, and *not happy* than
 *unhappy*, for which it argues that syntactic complexity outweighs morphological. -/
 theorem superoptimal_quadruplet_iff (c : AntonymForm → ℕ) :
-    superoptimal quadrupletPairs (Prod.map c Region.markedness) = krifkaQuadruplet ↔
+    superoptimal quadrupletPairs (ofHarmony (Prod.map c Region.markedness)) = krifkaQuadruplet ↔
       c .positive < c .notNegative ∧ c .negative < c .notPositive := by
   refine ⟨fun h ↦ ?_, fun ⟨hp, hn⟩ ↦ ?_⟩
   · have key : ∀ p ∈ quadrupletPairs, p ∉ krifkaQuadruplet →
-        Blocks Competes (Prod.map c Region.markedness) ↑quadrupletPairs p := fun p hp hk ↦
-      not_not.1 fun hb ↦
+        ∃ q ∈ (↑quadrupletPairs : Set (AntonymForm × Region)), Competes q p ∧
+          Prod.map c Region.markedness q < Prod.map c Region.markedness p := fun p hp hk ↦
+      blocks_any_ofHarmony_iff.1 <| not_not.1 fun hb ↦
         hk (h ▸ strongOptimal_subset_superoptimal _ _ (mem_strongOptimal.2 ⟨hp, hb⟩))
     refine ⟨?_, ?_⟩
     · obtain ⟨⟨a, r⟩, hq, hc, hlt⟩ := key (.notNegative, .positive) (by decide) (by decide)
@@ -305,7 +306,9 @@ theorem superoptimal_quadruplet_iff (c : AntonymForm → ℕ) :
       (strictMono_form (g := c ∘ form .negative) hn).prodMap
         (strictMono_situation (g := Region.markedness ∘ region .negative) (by decide))
     rw [← Finset.coe_inj, coe_superoptimal, coe_quadrupletPairs,
-      superoptimalSet_union (Set.toFinite _).isWF hsep,
+      superoptimalSet_union (wellFoundedOn_ofHarmony (Set.toFinite _).isWF) fun p hp q hq ↦
+        ⟨fun h ↦ hsep p hp q hq (any_ofHarmony_iff.1 h).1,
+          fun h ↦ hsep p hp q hq (competes_comm.1 (any_ofHarmony_iff.1 h).1)⟩,
       superoptimalSet_image (form_injective _) (region_injective _) _ (Set.toFinite _).isWF,
       superoptimalSet_image (form_injective _) (region_injective _) _ (Set.toFinite _).isWF,
       Blutner2000.superoptimalSet_eq_iconic hpos, Blutner2000.superoptimalSet_eq_iconic hneg]

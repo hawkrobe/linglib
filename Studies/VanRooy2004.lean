@@ -54,7 +54,7 @@ Horn and the anti-Horn strategy are, and evolutionary stability does not choose 
 
 namespace VanRooy2004
 
-open SignalingGame BidirectionalOT DekkerVanRooy2000
+open SignalingGame BidirectionalOT BidirectionalOT.Preferences DekkerVanRooy2000
 
 /-! ### The game -/
 
@@ -220,13 +220,14 @@ def harmony : Form × State → ℕ
 
 /-- The form-meaning pairs of the Horn strategy are the super-optimal pairs. -/
 theorem superoptimalSet_generator :
-    superoptimalSet ↑generator harmony = Set.range fun x ↦ (Sender.S1.form x, x) := by
-  have h : superoptimal generator harmony = Finset.univ.image fun x ↦ (Sender.S1.form x, x) := by
-    decide
+    superoptimalSet ↑generator (ofHarmony harmony) = Set.range fun x ↦ (Sender.S1.form x, x) := by
+  have h : superoptimal generator (ofHarmony harmony) =
+      Finset.univ.image fun x ↦ (Sender.S1.form x, x) := by decide
   rw [← coe_superoptimal, h, Finset.coe_image, Finset.coe_univ, Set.image_univ]
 
 -- only the light form with the frequent state is strongly optimal
-theorem strongOptimal_generator : strongOptimal generator harmony = {(.f, .t)} := by
+theorem strongOptimal_generator :
+    strongOptimal generator (ofHarmony harmony) = {(.f, .t)} := by
   decide
 
 -- every sender strategy but the pooling one belongs to a signaling system

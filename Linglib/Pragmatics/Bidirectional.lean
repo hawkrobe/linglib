@@ -10,49 +10,75 @@ public import Linglib.Core.Order.WellFoundedSet
 # Bidirectional optimality theory
 
 Bidirectional optimality theory evaluates the form-meaning pairs of a generator from the speaker's
-and the hearer's side at once. A harmony `f` sends each pair to an ordered type, a smaller value
-being more harmonic. A pair `q` of a set `S` blocks a pair `p` when `f q < f p` and `q` shares the
-meaning of `p` (the Q-principle), its form (the I-principle), or either. Strong bidirection keeps
-the pairs of the generator that no pair of the generator blocks. Weak bidirection keeps those that
-no surviving pair blocks, a set `S` of pairs with `S = {p ∈ pairs | S does not block p}`.
+and the hearer's side at once. Each of the two has preferences among the pairs: the speaker
+prefers one form to another for a meaning, and the hearer one meaning to another for a form. A set
+of pairs blocks a pair when one of its members is preferred to it. The speaker's side of the
+evaluation keeps the pairs that the speaker's preferences leave unblocked, the Q-principle, and
+the hearer's side those that the hearer's leave unblocked, the I-principle.
+
+Strong bidirection keeps the pairs of the generator that the generator does not block for either
+of the two, so that neither prefers another pair of the generator. Weak bidirection lets the two
+sides answer each other: the speaker's side is evaluated against the pairs the hearer's side
+keeps, and the hearer's against those the speaker's keeps. Equivalently, it keeps a set `S` of
+pairs with `S = {p ∈ pairs | S does not block p}`.
+
+Preferences come from a harmony, a function `f` on the pairs with `f q < f p` when `q` is more
+harmonic than `p`, compared between pairs of one meaning by the speaker and between pairs of one
+form by the hearer. A harmony strictly monotone in an order on the forms and an order on the
+meanings gives the speaker the order on the forms and the hearer the order on the meanings.
 
 ## Main definitions
 
-* `BidirectionalOT.Blocks`: a more harmonic pair of a set is related to the given pair.
+* `BidirectionalOT.Preferences`: the speaker's and the hearer's preferences among the pairs.
+* `BidirectionalOT.Preferences.ofHarmony`: the preferences a harmony gives.
+* `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on the
+  meanings give.
+* `BidirectionalOT.Blocks`: a member of a set is preferred to the given pair.
 * `BidirectionalOT.unblockedSet`: the blocking step, sending a set of pairs to the pairs of the
   generator that it does not block.
 * `BidirectionalOT.strongOptimalSet`: the pairs that the generator does not block.
 * `BidirectionalOT.superoptimalSet`: the super-optimal pairs, the greatest fixed point of the
   squared blocking step.
 * `BidirectionalOT.IsWeakSolution`: the mutual recursion of the Q- and the I-principle.
-* `BidirectionalOT.stage`: the cumulative construction of the super-optimal pairs.
+* `BidirectionalOT.stage`: the cumulative construction of the super-optimal pairs of a harmony.
 * `BidirectionalOT.strongOptimal`, `BidirectionalOT.superoptimal`: the two sets as `Finset`s.
 
 ## Main results
 
-* `BidirectionalOT.eq_superoptimalSet_of_isFixedPt`: when the harmonies of the generator are
-  well-founded, the super-optimal pairs are the only fixed point of the blocking step.
-* `BidirectionalOT.IsWeakSolution.unique`: under the same hypothesis the mutual recursion has at
+* `BidirectionalOT.eq_superoptimalSet_of_isFixedPt`: when preference is well-founded on the
+  generator, the super-optimal pairs are the only fixed point of the blocking step.
+* `BidirectionalOT.superoptimalSet_eq_strongOptimalSet`: when preference is transitive as well,
+  weak bidirection keeps the strongly optimal pairs only.
+* `BidirectionalOT.IsWeakSolution.eq_of_forall_not_hearer`: when the hearer has no preferences,
+  the mutual recursion is one step of the speaker's side.
+* `BidirectionalOT.IsWeakSolution.unique`: a well-founded preference gives the mutual recursion at
   most one solution.
-* `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: for a transitive order, the pairs
-  satisfying both principles of the recursion are the super-optimal pairs.
-* `BidirectionalOT.iUnion_stage`: the stages exhaust the super-optimal pairs.
+* `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when each of the two has transitive
+  preferences, the pairs satisfying both principles of the recursion are the super-optimal pairs.
+* `BidirectionalOT.Preferences.ofHarmony_eq_ofOrders`: a harmony strictly monotone in the two
+  orders gives the preferences of the orders.
+* `BidirectionalOT.superoptimalSet_ofOrders_eq_graphOn`: on a generator containing the graph of an
+  isomorphism of the two orders, the super-optimal pairs are that graph, the division of
+  pragmatic labour.
+* `BidirectionalOT.iUnion_stage`: the stages exhaust the super-optimal pairs of a harmony.
 * `BidirectionalOT.stage_eq_superoptimalSet_of_encard_le`: a generator with at most `n` harmonies
   is exhausted at stage `n`.
-* `BidirectionalOT.superoptimalSet_eq_graphOn`: on a generator containing the graph of an
-  isomorphism of markedness orders, the super-optimal pairs are that graph, the division of
-  pragmatic labour.
 * `BidirectionalOT.coe_superoptimal`: the `Finset` computation yields the super-optimal pairs.
 
 ## Implementation notes
 
-* Harmony is any `LT` reached through `f`, with transitivity and totality assumed only where a
-  theorem uses them. An OT system's harmony is `OptimalityTheory.ViolationProfile.ofList`, whose
-  order is well-founded on any generator. The principles' "other pair" clause is dropped when
-  `f q < f p` forces `q ≠ p`.
+* The preferences of the speaker and of the hearer are two relations, and a harmony is one way
+  to give them. Blocking, the two sides, the two versions and the mutual recursion are stated
+  for the relations, with well-foundedness and transitivity assumed where a theorem uses them.
+  A harmony is needed only where pairs that share neither form nor meaning are compared, in the
+  stages. An OT system's harmony is `OptimalityTheory.ViolationProfile.ofList`, whose order is
+  well-founded on any generator.
+* The union of the two preferences is not transitive when each of them is, since a pair the
+  speaker prefers to a pair the hearer prefers to a third need not compete with the third. This
+  is where weak bidirection parts from strong.
 * The super-optimal pairs are defined as a greatest fixed point of the squared step, which exists
-  for every generator, and not as a fixed point of the step, which need not exist when the
-  harmonies are not well-founded.
+  for every generator, and not as a fixed point of the step, which need not exist when preference
+  is not well-founded.
 * The `Finset` form iterates the squared step from `pairs` with `pairs.card` as fuel and an early
   exit, so it needs no convergence hypothesis and `decide` stays shallow.
 
@@ -60,6 +86,7 @@ no surviving pair blocks, a set `S` of pairs with `S = {p ∈ pairs | S does not
 
 * [blutner-2000]
 * [jaeger-2002]
+* [dekker-van-rooy-2000]
 * [horn-1984]
 * [atlas-levinson-1981]
 -/
@@ -73,160 +100,286 @@ open OrderHom hiding id
 
 universe u v
 
-variable {F : Type u} {M : Type v} {α : Type*}
+variable {X : Type*} {F : Type u} {M : Type v} {α : Type*}
 
 /-! ### Blocking -/
 
 section Blocks
 
-variable [LT α] (e : F × M → F × M → Prop) (f : F × M → α) (S : Set (F × M)) (p : F × M)
+variable (r : X → X → Prop) (G : Set X) {S T : Set X} {p : X}
 
-/-- Two pairs with the same form, the competitors of the I-principle. -/
+/-- `Blocks r S p` holds when some member of `S` is preferred to `p`. -/
+def Blocks (S : Set X) (p : X) : Prop := ∃ q ∈ S, r q p
+
+variable {r} in
+theorem Blocks.mono (hST : S ⊆ T) : Blocks r S p → Blocks r T p :=
+  fun ⟨q, hq, h⟩ ↦ ⟨q, hST hq, h⟩
+
+variable {r} in
+/-- Whether `S` blocks `p` depends only on the pairs preferred to `p`. -/
+theorem blocks_congr (h : ∀ q, r q p → (q ∈ S ↔ q ∈ T)) : Blocks r S p ↔ Blocks r T p :=
+  exists_congr fun q ↦ ⟨fun ⟨a, b⟩ ↦ ⟨(h q b).1 a, b⟩, fun ⟨a, b⟩ ↦ ⟨(h q b).2 a, b⟩⟩
+
+variable {r} in
+theorem blocks_union : Blocks r (S ∪ T) p ↔ Blocks r S p ∨ Blocks r T p := by
+  simp only [Blocks, Set.mem_union, or_and_right, exists_or]
+
+instance [DecidableRel r] (S : Finset X) : Decidable (Blocks r ↑S p) :=
+  decidable_of_iff (∃ q ∈ S, r q p) Iff.rfl
+
+/-- The members of `G` that `S` does not block. Antitone in `S`. -/
+def unblockedSet (S : Set X) : Set X := {p ∈ G | ¬ Blocks r S p}
+
+@[simp] theorem mem_unblockedSet : p ∈ unblockedSet r G S ↔ p ∈ G ∧ ¬ Blocks r S p := Iff.rfl
+
+theorem unblockedSet_subset : unblockedSet r G S ⊆ G := fun _ hp ↦ hp.1
+
+theorem unblockedSet_antitone : Antitone (unblockedSet r G) :=
+  fun _ _ hST _ hp ↦ ⟨hp.1, fun hb ↦ hp.2 (hb.mono hST)⟩
+
+/-- The blocking step as a monotone map into the dual order. -/
+def unblockedHom : Set X →o (Set X)ᵒᵈ :=
+  ⟨toDual ∘ unblockedSet r G, fun _ _ h ↦ unblockedSet_antitone r G h⟩
+
+@[simp] theorem unblockedHom_apply (S : Set X) :
+    unblockedHom r G S = toDual (unblockedSet r G S) := rfl
+
+end Blocks
+
+/-! ### Preferences -/
+
+/-- Two pairs with the same form, which the hearer compares. -/
 abbrev SameForm (q p : F × M) : Prop := q.1 = p.1
 
-/-- Two pairs with the same meaning, the competitors of the Q-principle. -/
+/-- Two pairs with the same meaning, which the speaker compares. -/
 abbrev SameMeaning (q p : F × M) : Prop := q.2 = p.2
 
 /-- Two pairs compete when they share a form or a meaning. -/
 abbrev Competes (q p : F × M) : Prop := SameForm q p ∨ SameMeaning q p
 
-/-- `Blocks e f S p` holds when a more harmonic pair of `S` is related to `p` by `e`: `SameMeaning`
-for the Q-principle, `SameForm` for the I-principle, `Competes` for both. -/
-def Blocks : Prop := ∃ q ∈ S, e q p ∧ f q < f p
+theorem competes_comm {p q : F × M} : Competes p q ↔ Competes q p := or_congr eq_comm eq_comm
 
-theorem blocks_competes_iff :
-    Blocks Competes f S p ↔ Blocks SameForm f S p ∨ Blocks SameMeaning f S p := by
-  simp only [Blocks, Competes, or_and_right, exists_or, and_or_left]
+/-- The preferences of the speaker and of the hearer among form-meaning pairs: `P.speaker q p`
+when the speaker prefers `q` to `p`. -/
+@[ext] structure Preferences (F : Type u) (M : Type v) where
+  /-- The speaker's preference, the Q-principle's. -/
+  speaker : F × M → F × M → Prop
+  /-- The hearer's preference, the I-principle's. -/
+  hearer : F × M → F × M → Prop
 
-variable {e f S p} {T : Set (F × M)}
+namespace Preferences
 
-theorem Blocks.mono (hST : S ⊆ T) : Blocks e f S p → Blocks e f T p :=
-  fun ⟨q, hq, h⟩ ↦ ⟨q, hST hq, h⟩
+/-- One of the two prefers `q` to `p`. -/
+def any (P : Preferences F M) (q p : F × M) : Prop := P.speaker q p ∨ P.hearer q p
 
-/-- Whether `S` blocks `p` depends only on the pairs more harmonic than `p`. -/
-theorem blocks_congr (h : ∀ q, f q < f p → (q ∈ S ↔ q ∈ T)) : Blocks e f S p ↔ Blocks e f T p :=
-  exists_congr fun q ↦
-    ⟨fun ⟨a, b, c⟩ ↦ ⟨(h q c).1 a, b, c⟩, fun ⟨a, b, c⟩ ↦ ⟨(h q c).2 a, b, c⟩⟩
+instance (P : Preferences F M) [DecidableRel P.speaker] [DecidableRel P.hearer] :
+    DecidableRel P.any :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
-instance [DecidableLT α] [DecidableRel e] (S : Finset (F × M)) : Decidable (Blocks e f ↑S p) :=
-  decidable_of_iff (∃ q ∈ S, e q p ∧ f q < f p) Iff.rfl
+/-- The preferences a harmony gives: the speaker compares the pairs of a meaning and the hearer
+the pairs of a form. -/
+def ofHarmony [LT α] (f : F × M → α) : Preferences F M where
+  speaker q p := SameMeaning q p ∧ f q < f p
+  hearer q p := SameForm q p ∧ f q < f p
 
-end Blocks
+/-- The preferences an order on the forms and an order on the meanings give: the speaker prefers
+the lesser form for a meaning and the hearer the lesser meaning for a form. -/
+def ofOrders [LT F] [LT M] : Preferences F M where
+  speaker q p := SameMeaning q p ∧ q.1 < p.1
+  hearer q p := SameForm q p ∧ q.2 < p.2
 
-/-! ### The blocking step and its fixed points -/
+section Harmony
+
+variable [LT α] {f : F × M → α} {p q : F × M}
+
+theorem any_ofHarmony_iff : (ofHarmony f).any q p ↔ Competes q p ∧ f q < f p := by
+  simp only [any, ofHarmony, Competes, or_and_right, or_comm]
+
+instance [DecidableEq F] [DecidableEq M] [DecidableLT α] (f : F × M → α) :
+    DecidableRel (ofHarmony f).speaker :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+instance [DecidableEq F] [DecidableEq M] [DecidableLT α] (f : F × M → α) :
+    DecidableRel (ofHarmony f).hearer :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+instance [IsTrans α (· < ·)] (f : F × M → α) : IsTrans (F × M) (ofHarmony f).speaker :=
+  ⟨fun _ _ _ h h' ↦ ⟨h.1.trans h'.1, _root_.trans h.2 h'.2⟩⟩
+
+instance [IsTrans α (· < ·)] (f : F × M → α) : IsTrans (F × M) (ofHarmony f).hearer :=
+  ⟨fun _ _ _ h h' ↦ ⟨h.1.trans h'.1, _root_.trans h.2 h'.2⟩⟩
+
+/-- Preference is well-founded on a generator whose harmonies are. -/
+theorem wellFoundedOn_ofHarmony {pairs : Set (F × M)} (h : (f '' pairs).IsWF) :
+    pairs.WellFoundedOn (ofHarmony f).any :=
+  (Set.wellFoundedOn_image.1 h).mono (fun _ _ h ↦ h.elim (·.2) (·.2)) subset_rfl
+
+end Harmony
+
+instance [DecidableEq F] [DecidableEq M] [LT F] [LT M] [DecidableLT F] [DecidableLT M] :
+    DecidableRel (ofOrders : Preferences F M).speaker :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+instance [DecidableEq F] [DecidableEq M] [LT F] [LT M] [DecidableLT F] [DecidableLT M] :
+    DecidableRel (ofOrders : Preferences F M).hearer :=
+  fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
+
+/-- A harmony strictly monotone in an order on the forms and an order on the meanings gives the
+speaker the order on the forms and the hearer the order on the meanings. -/
+theorem ofHarmony_eq_ofOrders [Preorder α] [LinearOrder F] [LinearOrder M] {f : F × M → α}
+    (hf : StrictMono f) : ofHarmony f = ofOrders := by
+  ext ⟨a, b⟩ ⟨c, d⟩
+  · refine and_congr_right fun (h : b = d) ↦ ?_
+    subst h
+    exact ⟨fun hlt ↦ lt_of_not_ge fun hle ↦
+        hlt.not_ge (hf.monotone (Prod.mk_le_mk.2 ⟨hle, le_rfl⟩)),
+      fun h ↦ hf (Prod.mk_lt_mk_iff_left.2 h)⟩
+  · refine and_congr_right fun (h : a = c) ↦ ?_
+    subst h
+    exact ⟨fun hlt ↦ lt_of_not_ge fun hle ↦
+        hlt.not_ge (hf.monotone (Prod.mk_le_mk.2 ⟨le_rfl, hle⟩)),
+      fun h ↦ hf (Prod.mk_lt_mk_iff_right.2 h)⟩
+
+/-- Preference by the two orders is well-founded on a generator well-founded in their product. -/
+theorem wellFoundedOn_ofOrders [Preorder F] [Preorder M] {pairs : Set (F × M)} (h : pairs.IsWF) :
+    pairs.WellFoundedOn (ofOrders : Preferences F M).any :=
+  Set.WellFoundedOn.mono h (fun _ _ h ↦ h.elim
+    (fun h ↦ Prod.lt_iff.2 (.inl ⟨h.2, h.1.le⟩)) fun h ↦ Prod.lt_iff.2 (.inr ⟨h.1.le, h.2⟩))
+    subset_rfl
+
+end Preferences
+
+open Preferences
+
+/-! ### The two versions -/
 
 section Step
 
-variable [LT α] (e : F × M → F × M → Prop) (pairs : Set (F × M)) (f : F × M → α) {S : Set (F × M)}
-  {p : F × M}
+variable (pairs : Set (F × M)) (P : Preferences F M) {S : Set (F × M)} {p : F × M}
 
-/-- The pairs of `pairs` that `S` does not block along `e`. Antitone in `S`. Unidirectional
-optimality compares the outputs of one input, `unblockedSet SameForm pairs f pairs`. -/
-def unblockedSet (S : Set (F × M)) : Set (F × M) := {p ∈ pairs | ¬ Blocks e f S p}
+theorem blocks_any_iff :
+    Blocks P.any S p ↔ Blocks P.speaker S p ∨ Blocks P.hearer S p := by
+  simp only [Blocks, Preferences.any, and_or_left, exists_or]
 
-@[simp] theorem mem_unblockedSet : p ∈ unblockedSet e pairs f S ↔ p ∈ pairs ∧ ¬ Blocks e f S p :=
-  Iff.rfl
-
-theorem unblockedSet_subset : unblockedSet e pairs f S ⊆ pairs := fun _ hp ↦ hp.1
-
-theorem unblockedSet_antitone : Antitone (unblockedSet e pairs f) :=
-  fun _ _ hST _ hp ↦ ⟨hp.1, fun hb ↦ hp.2 (hb.mono hST)⟩
-
-/-- The blocking step as a monotone map into the dual order. -/
-def unblockedHom : Set (F × M) →o (Set (F × M))ᵒᵈ :=
-  ⟨toDual ∘ unblockedSet e pairs f, fun _ _ h ↦ unblockedSet_antitone e pairs f h⟩
-
-@[simp] theorem unblockedHom_apply (S : Set (F × M)) :
-    unblockedHom e pairs f S = toDual (unblockedSet e pairs f S) := rfl
+theorem blocks_any_ofHarmony_iff [LT α] {f : F × M → α} :
+    Blocks (ofHarmony f).any S p ↔ ∃ q ∈ S, Competes q p ∧ f q < f p :=
+  exists_congr fun _ ↦ and_congr_right fun _ ↦ any_ofHarmony_iff
 
 /-- Strong bidirection keeps the pairs that no pair of `pairs` blocks. -/
-def strongOptimalSet : Set (F × M) := unblockedSet Competes pairs f pairs
+def strongOptimalSet : Set (F × M) := unblockedSet P.any pairs pairs
+
+variable {pairs P} in
+/-- A pair is strongly optimal when neither the speaker nor the hearer prefers another pair of
+the generator, the Nash equilibria of the game of the two. -/
+theorem mem_strongOptimalSet : p ∈ strongOptimalSet pairs P ↔
+    p ∈ pairs ∧ (∀ q ∈ pairs, ¬ P.speaker q p) ∧ ∀ q ∈ pairs, ¬ P.hearer q p := by
+  exact ⟨fun h ↦ ⟨h.1, fun q hq hs ↦ h.2 ⟨q, hq, .inl hs⟩, fun q hq hh ↦ h.2 ⟨q, hq, .inr hh⟩⟩,
+    fun h ↦ ⟨h.1, fun ⟨q, hq, hc⟩ ↦ hc.elim (h.2.1 q hq) (h.2.2 q hq)⟩⟩
+
+theorem strongOptimalSet_eq_inter : strongOptimalSet pairs P =
+    unblockedSet P.speaker pairs pairs ∩ unblockedSet P.hearer pairs pairs := by
+  ext p
+  simp only [strongOptimalSet, mem_unblockedSet, blocks_any_iff, not_or, Set.mem_inter_iff]
+  tauto
 
 /-- The square of the blocking step, monotone as the composite of two antitone maps. -/
 def unblockedSq : Set (F × M) →o Set (F × M) :=
-  ⟨unblockedSet Competes pairs f ∘ unblockedSet Competes pairs f,
-    (unblockedSet_antitone Competes pairs f).comp (unblockedSet_antitone Competes pairs f)⟩
+  ⟨unblockedSet P.any pairs ∘ unblockedSet P.any pairs,
+    (unblockedSet_antitone P.any pairs).comp (unblockedSet_antitone P.any pairs)⟩
 
 @[simp] theorem unblockedSq_apply (S : Set (F × M)) :
-    unblockedSq pairs f S = unblockedSet Competes pairs f (unblockedSet Competes pairs f S) := rfl
+    unblockedSq pairs P S = unblockedSet P.any pairs (unblockedSet P.any pairs S) := rfl
 
-/-- The super-optimal pairs, the greatest fixed point of the squared blocking step. When the
-harmonies of the generator are well-founded it is the unique fixed point of the step itself, the
+/-- The super-optimal pairs, the greatest fixed point of the squared blocking step. When
+preference is well-founded on the generator it is the unique fixed point of the step itself, the
 x-optimal pairs of [jaeger-2002]. -/
-noncomputable def superoptimalSet : Set (F × M) := (unblockedSq pairs f).gfp
+noncomputable def superoptimalSet : Set (F × M) := (unblockedSq pairs P).gfp
 
-theorem superoptimalSet_subset : superoptimalSet pairs f ⊆ pairs := by
-  rw [superoptimalSet, ← (unblockedSq pairs f).map_gfp]
-  exact unblockedSet_subset _ _ _
+theorem superoptimalSet_subset : superoptimalSet pairs P ⊆ pairs := by
+  rw [superoptimalSet, ← (unblockedSq pairs P).map_gfp]
+  exact unblockedSet_subset _ _
 
 /-- Optimal pairs are super-optimal. -/
 theorem strongOptimalSet_subset_superoptimalSet :
-    strongOptimalSet pairs f ⊆ superoptimalSet pairs f :=
-  le_gfp _ (unblockedSet_antitone Competes pairs f (unblockedSet_subset Competes pairs f))
+    strongOptimalSet pairs P ⊆ superoptimalSet pairs P :=
+  le_gfp _ (unblockedSet_antitone P.any pairs (unblockedSet_subset P.any pairs))
 
 /-- The blocking step sends the greatest fixed point of its square to the least. -/
 theorem unblockedSet_superoptimalSet :
-    unblockedSet Competes pairs f (superoptimalSet pairs f) = (unblockedSq pairs f).lfp :=
-  map_lfp_comp (β := (Set (F × M))ᵒᵈ) ⟨unblockedSet Competes pairs f ∘ ofDual,
-    fun _ _ h ↦ unblockedSet_antitone Competes pairs f h⟩ (unblockedHom Competes pairs f)
+    unblockedSet P.any pairs (superoptimalSet pairs P) = (unblockedSq pairs P).lfp :=
+  map_lfp_comp (β := (Set (F × M))ᵒᵈ) ⟨unblockedSet P.any pairs ∘ ofDual,
+    fun _ _ h ↦ unblockedSet_antitone P.any pairs h⟩ (unblockedHom P.any pairs)
 
-theorem lfp_eq_superoptimalSet (h : (f '' pairs).IsWF) :
-    (unblockedSq pairs f).lfp = superoptimalSet pairs f := by
-  set G := superoptimalSet pairs f
-  set L := (unblockedSq pairs f).lfp
-  have hGL : unblockedSet Competes pairs f G = L := unblockedSet_superoptimalSet pairs f
-  have hLG : unblockedSet Competes pairs f L = G := by
-    rw [← hGL]; exact (unblockedSq pairs f).map_gfp
+theorem lfp_eq_superoptimalSet (h : pairs.WellFoundedOn P.any) :
+    (unblockedSq pairs P).lfp = superoptimalSet pairs P := by
+  set G := superoptimalSet pairs P
+  set L := (unblockedSq pairs P).lfp
+  have hGL : unblockedSet P.any pairs G = L := unblockedSet_superoptimalSet pairs P
+  have hLG : unblockedSet P.any pairs L = G := by
+    rw [← hGL]; exact (unblockedSq pairs P).map_gfp
   refine le_antisymm (lfp_le_gfp _) (not_not.1 fun hne ↦ ?_)
-  obtain ⟨p, ⟨hpG, hpL⟩, hmin⟩ := (h.mono (Set.image_mono (s := G \ L) fun x hx ↦
-    superoptimalSet_subset pairs f hx.1)).exists_forall_not_lt (s := G \ L)
-      (Set.not_subset.1 hne)
-  have hp : p ∈ unblockedSet Competes pairs f L := hLG.symm ▸ hpG
-  obtain ⟨q, hqG, hadj, hlt⟩ : Blocks Competes f G p :=
-    not_not.1 fun hb ↦ hpL (hGL ▸ (⟨hp.1, hb⟩ : p ∈ unblockedSet Competes pairs f G))
-  exact hmin q ⟨hqG, fun hqL ↦ hp.2 ⟨q, hqL, hadj, hlt⟩⟩ hlt
+  obtain ⟨p, ⟨hpG, hpL⟩, hmin⟩ := h.exists_forall_not (s := G \ L)
+    (fun x hx ↦ superoptimalSet_subset pairs P hx.1) (Set.not_subset.1 hne)
+  have hp : p ∈ unblockedSet P.any pairs L := hLG.symm ▸ hpG
+  obtain ⟨q, hqG, hqp⟩ : Blocks P.any G p :=
+    not_not.1 fun hb ↦ hpL (hGL ▸ (⟨hp.1, hb⟩ : p ∈ unblockedSet P.any pairs G))
+  exact hmin q ⟨hqG, fun hqL ↦ hp.2 ⟨q, hqL, hqp⟩⟩ hqp
 
-theorem isFixedPt_superoptimalSet (h : (f '' pairs).IsWF) :
-    IsFixedPt (unblockedSet Competes pairs f) (superoptimalSet pairs f) := by
-  rw [IsFixedPt, unblockedSet_superoptimalSet, lfp_eq_superoptimalSet pairs f h]
+theorem isFixedPt_superoptimalSet (h : pairs.WellFoundedOn P.any) :
+    IsFixedPt (unblockedSet P.any pairs) (superoptimalSet pairs P) := by
+  rw [IsFixedPt, unblockedSet_superoptimalSet, lfp_eq_superoptimalSet pairs P h]
 
 /-- A pair is super-optimal iff it lies in the generator and no super-optimal pair blocks it. -/
-theorem mem_superoptimalSet (h : (f '' pairs).IsWF) :
-    p ∈ superoptimalSet pairs f ↔ p ∈ pairs ∧ ¬ Blocks Competes f (superoptimalSet pairs f) p := by
-  conv_lhs => rw [← (isFixedPt_superoptimalSet pairs f h).eq]
+theorem mem_superoptimalSet (h : pairs.WellFoundedOn P.any) :
+    p ∈ superoptimalSet pairs P ↔ p ∈ pairs ∧ ¬ Blocks P.any (superoptimalSet pairs P) p := by
+  conv_lhs => rw [← (isFixedPt_superoptimalSet pairs P h).eq]
   exact Iff.rfl
 
-theorem eq_superoptimalSet_of_isFixedPt (h : (f '' pairs).IsWF)
-    (hS : IsFixedPt (unblockedSet Competes pairs f) S) : S = superoptimalSet pairs f := by
-  have hsq : unblockedSq pairs f S = S := by
-    change unblockedSet Competes pairs f (unblockedSet Competes pairs f S) = S
+theorem eq_superoptimalSet_of_isFixedPt (h : pairs.WellFoundedOn P.any)
+    (hS : IsFixedPt (unblockedSet P.any pairs) S) : S = superoptimalSet pairs P := by
+  have hsq : unblockedSq pairs P S = S := by
+    change unblockedSet P.any pairs (unblockedSet P.any pairs S) = S
     rw [hS.eq, hS.eq]
   exact le_antisymm (le_gfp _ hsq.ge)
-    ((lfp_eq_superoptimalSet pairs f h).symm.trans_le (lfp_le_fixed _ hsq))
+    ((lfp_eq_superoptimalSet pairs P h).symm.trans_le (lfp_le_fixed _ hsq))
 
-/-! ### Locality of competition -/
+variable {pairs P}
 
-variable {e pairs f} {T : Set (F × M)}
-
-theorem competes_comm {p q : F × M} : Competes p q ↔ Competes q p := or_congr eq_comm eq_comm
-
-theorem blocks_union : Blocks e f (S ∪ T) p ↔ Blocks e f S p ∨ Blocks e f T p := by
-  simp only [Blocks, Set.mem_union, or_and_right, exists_or]
-
-/-- Generators that share no form and no meaning are evaluated separately. -/
-theorem superoptimalSet_union {A B : Set (F × M)} (hf : (f '' (A ∪ B)).IsWF)
-    (h : ∀ p ∈ A, ∀ q ∈ B, ¬ Competes p q) :
-    superoptimalSet (A ∪ B) f = superoptimalSet A f ∪ superoptimalSet B f := by
-  have hA := hf.mono (Set.image_mono Set.subset_union_left)
-  have hB := hf.mono (Set.image_mono Set.subset_union_right)
-  have hAB : ∀ {p}, p ∈ A → ¬ Blocks Competes f (superoptimalSet B f) p :=
-    fun hp ⟨q, hq, hc, _⟩ ↦ h _ hp q (superoptimalSet_subset B f hq) (competes_comm.1 hc)
-  have hBA : ∀ {p}, p ∈ B → ¬ Blocks Competes f (superoptimalSet A f) p :=
-    fun hp ⟨q, hq, hc, _⟩ ↦ h q (superoptimalSet_subset A f hq) _ hp hc
-  refine (eq_superoptimalSet_of_isFixedPt _ f hf ?_).symm
+/-- When preference is transitive and well-founded on the generator, weak bidirection keeps the
+strongly optimal pairs only: a blocker with no pair preferred to it is strongly optimal. -/
+theorem superoptimalSet_eq_strongOptimalSet (htrans : ∀ a b c, P.any a b → P.any b c → P.any a c)
+    (h : pairs.WellFoundedOn P.any) : superoptimalSet pairs P = strongOptimalSet pairs P := by
+  refine (eq_superoptimalSet_of_isFixedPt pairs P h ?_).symm
   ext p
-  simp only [mem_unblockedSet, Set.mem_union, mem_superoptimalSet A f hA,
-    mem_superoptimalSet B f hB, blocks_union, not_or]
+  rw [mem_unblockedSet]
+  refine ⟨fun ⟨hp, hb⟩ ↦ ⟨hp, fun hG ↦ ?_⟩,
+    fun hp ↦ ⟨hp.1, fun hb ↦ hp.2 (hb.mono (unblockedSet_subset ..))⟩⟩
+  obtain ⟨q, ⟨hq, hqp⟩, hmin⟩ := h.exists_forall_not (s := {q ∈ pairs | P.any q p})
+    (Set.sep_subset _ _) hG
+  exact hb ⟨q, ⟨hq, fun ⟨r, hr, hrq⟩ ↦ hmin r ⟨hr, htrans r q p hrq hqp⟩ hrq⟩, hqp⟩
+
+theorem mem_superoptimalSet_ofHarmony [LT α] {f : F × M → α} (h : (f '' pairs).IsWF) :
+    p ∈ superoptimalSet pairs (ofHarmony f) ↔
+      p ∈ pairs ∧ ¬ ∃ q ∈ superoptimalSet pairs (ofHarmony f), Competes q p ∧ f q < f p := by
+  rw [mem_superoptimalSet pairs _ (wellFoundedOn_ofHarmony h), blocks_any_ofHarmony_iff]
+
+/-! ### Locality -/
+
+/-- Generators between which neither the speaker nor the hearer has a preference are evaluated
+separately. -/
+theorem superoptimalSet_union {A B : Set (F × M)} (hwf : (A ∪ B).WellFoundedOn P.any)
+    (h : ∀ p ∈ A, ∀ q ∈ B, ¬ P.any p q ∧ ¬ P.any q p) :
+    superoptimalSet (A ∪ B) P = superoptimalSet A P ∪ superoptimalSet B P := by
+  have hA := hwf.subset Set.subset_union_left
+  have hB := hwf.subset Set.subset_union_right
+  have hAB : ∀ {p}, p ∈ A → ¬ Blocks P.any (superoptimalSet B P) p :=
+    fun hp ⟨q, hq, hc⟩ ↦ (h _ hp q (superoptimalSet_subset B P hq)).2 hc
+  have hBA : ∀ {p}, p ∈ B → ¬ Blocks P.any (superoptimalSet A P) p :=
+    fun hp ⟨q, hq, hc⟩ ↦ (h q (superoptimalSet_subset A P hq) _ hp).1 hc
+  refine (eq_superoptimalSet_of_isFixedPt _ P hwf ?_).symm
+  ext p
+  simp only [mem_unblockedSet, Set.mem_union, mem_superoptimalSet A P hA,
+    mem_superoptimalSet B P hB, blocks_union, not_or]
   constructor
   · rintro ⟨hp | hp, hbA, hbB⟩
     · exact .inl ⟨hp, hbA⟩
@@ -235,22 +388,22 @@ theorem superoptimalSet_union {A B : Set (F × M)} (hf : (f '' (A ∪ B)).IsWF)
     · exact ⟨.inl hp, hb, hAB hp⟩
     · exact ⟨.inr hp, hBA hp, hb⟩
 
-/-- Relabelling forms and meanings injectively relabels the super-optimal pairs. -/
-theorem superoptimalSet_image {F' : Type*} {M' : Type*} {φ : F' → F} {ψ : M' → M}
-    (hφ : Injective φ) (hψ : Injective ψ) (pairs : Set (F' × M'))
+/-- Relabelling forms and meanings injectively relabels the super-optimal pairs of a harmony. -/
+theorem superoptimalSet_image [LT α] {f : F × M → α} {F' : Type*} {M' : Type*} {φ : F' → F}
+    {ψ : M' → M} (hφ : Injective φ) (hψ : Injective ψ) (pairs : Set (F' × M'))
     (hf : (f '' (Prod.map φ ψ '' pairs)).IsWF) :
-    superoptimalSet (Prod.map φ ψ '' pairs) f =
-      Prod.map φ ψ '' superoptimalSet pairs (f ∘ Prod.map φ ψ) := by
+    superoptimalSet (Prod.map φ ψ '' pairs) (ofHarmony f) =
+      Prod.map φ ψ '' superoptimalSet pairs (ofHarmony (f ∘ Prod.map φ ψ)) := by
   have hf' : ((f ∘ Prod.map φ ψ) '' pairs).IsWF := by rwa [Set.image_comp]
-  refine (eq_superoptimalSet_of_isFixedPt _ f hf ?_).symm
+  refine (eq_superoptimalSet_of_isFixedPt _ _ (wellFoundedOn_ofHarmony hf) ?_).symm
   ext p
-  simp only [mem_unblockedSet, Set.mem_image]
+  simp only [mem_unblockedSet, Set.mem_image, blocks_any_ofHarmony_iff]
   constructor
   · rintro ⟨⟨p, hp, rfl⟩, hb⟩
-    exact ⟨p, (mem_superoptimalSet _ _ hf').2 ⟨hp, fun ⟨q, hq, hc, hlt⟩ ↦
+    exact ⟨p, (mem_superoptimalSet_ofHarmony hf').2 ⟨hp, fun ⟨q, hq, hc, hlt⟩ ↦
       hb ⟨_, ⟨q, hq, rfl⟩, hc.imp (congrArg φ) (congrArg ψ), hlt⟩⟩, rfl⟩
   · rintro ⟨p, hp, rfl⟩
-    obtain ⟨hp, hb⟩ := (mem_superoptimalSet _ _ hf').1 hp
+    obtain ⟨hp, hb⟩ := (mem_superoptimalSet_ofHarmony hf').1 hp
     exact ⟨⟨p, hp, rfl⟩, fun ⟨_, ⟨q, hq, rfl⟩, hc, hlt⟩ ↦
       hb ⟨q, hq, hc.imp (@hφ _ _) (@hψ _ _), hlt⟩⟩
 
@@ -260,45 +413,57 @@ end Step
 
 section Weak
 
-variable [LT α] (pairs : Set (F × M)) (f : F × M → α)
+variable (pairs : Set (F × M)) (P : Preferences F M)
 
-/-- In the weak version of bidirection `Q` collects the pairs no pair of `I` Q-blocks and `I` the
-pairs no pair of `Q` I-blocks. A pair of both is super-optimal when the order is transitive and the
-generator's harmonies are well-founded (`inter_eq_superoptimalSet`). -/
+/-- In the weak version of bidirection `Q` collects the pairs that `I` does not block for the
+speaker and `I` the pairs that `Q` does not block for the hearer. -/
 def IsWeakSolution (Q I : Set (F × M)) : Prop :=
-  unblockedSet SameMeaning pairs f I = Q ∧ unblockedSet SameForm pairs f Q = I
+  unblockedSet P.speaker pairs I = Q ∧ unblockedSet P.hearer pairs Q = I
 
-theorem exists_isWeakSolution : ∃ Q I, IsWeakSolution pairs f Q I :=
+theorem exists_isWeakSolution : ∃ Q I, IsWeakSolution pairs P Q I :=
   let Φ : Set (F × M) →o Set (F × M) :=
-    ⟨unblockedSet SameMeaning pairs f ∘ unblockedSet SameForm pairs f,
-      (unblockedSet_antitone _ pairs f).comp (unblockedSet_antitone _ pairs f)⟩
-  ⟨Φ.gfp, unblockedSet SameForm pairs f Φ.gfp, Φ.map_gfp, rfl⟩
+    ⟨unblockedSet P.speaker pairs ∘ unblockedSet P.hearer pairs,
+      (unblockedSet_antitone _ pairs).comp (unblockedSet_antitone _ pairs)⟩
+  ⟨Φ.gfp, unblockedSet P.hearer pairs Φ.gfp, Φ.map_gfp, rfl⟩
 
 namespace IsWeakSolution
 
-variable {pairs f} {Q I Q' I' : Set (F × M)} {p : F × M}
+variable {pairs P} {Q I Q' I' : Set (F × M)} {p : F × M}
 
-theorem mem_left (h : IsWeakSolution pairs f Q I) :
-    p ∈ Q ↔ p ∈ pairs ∧ ¬ Blocks SameMeaning f I p := by
+theorem mem_left (h : IsWeakSolution pairs P Q I) :
+    p ∈ Q ↔ p ∈ pairs ∧ ¬ Blocks P.speaker I p := by
   rw [← h.1, mem_unblockedSet]
 
-theorem mem_right (h : IsWeakSolution pairs f Q I) :
-    p ∈ I ↔ p ∈ pairs ∧ ¬ Blocks SameForm f Q p := by
+theorem mem_right (h : IsWeakSolution pairs P Q I) :
+    p ∈ I ↔ p ∈ pairs ∧ ¬ Blocks P.hearer Q p := by
   rw [← h.2, mem_unblockedSet]
 
-theorem left_subset (h : IsWeakSolution pairs f Q I) : Q ⊆ pairs := fun _ hx ↦ (h.mem_left.1 hx).1
+theorem left_subset (h : IsWeakSolution pairs P Q I) : Q ⊆ pairs := fun _ hx ↦ (h.mem_left.1 hx).1
 
-theorem right_subset (h : IsWeakSolution pairs f Q I) : I ⊆ pairs := fun _ hx ↦ (h.mem_right.1 hx).1
+theorem right_subset (h : IsWeakSolution pairs P Q I) : I ⊆ pairs := fun _ hx ↦ (h.mem_right.1 hx).1
 
-theorem strongOptimalSet_subset_inter (h : IsWeakSolution pairs f Q I) :
-    strongOptimalSet pairs f ⊆ Q ∩ I := fun _ hp ↦
-  ⟨h.mem_left.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_competes_iff ..).2 (.inr (hb.mono h.right_subset)))⟩,
-    h.mem_right.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_competes_iff ..).2 (.inl (hb.mono h.left_subset)))⟩⟩
+theorem strongOptimalSet_subset_inter (h : IsWeakSolution pairs P Q I) :
+    strongOptimalSet pairs P ⊆ Q ∩ I := fun _ hp ↦
+  ⟨h.mem_left.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_any_iff ..).2 (.inl (hb.mono h.right_subset)))⟩,
+    h.mem_right.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_any_iff ..).2 (.inr (hb.mono h.left_subset)))⟩⟩
 
-/-- With well-founded generator harmonies, the mutual recursion has at most one solution: a
-disagreement minimal in harmony is decided by the agreement below it. -/
-theorem unique (hf : (f '' pairs).IsWF) (h : IsWeakSolution pairs f Q I)
-    (h' : IsWeakSolution pairs f Q' I') : Q = Q' ∧ I = I' := by
+/-- When the hearer has no preferences, the hearer's side keeps the whole generator and the
+speaker's side the strongly optimal pairs. -/
+theorem eq_of_forall_not_hearer (hh : ∀ q p, ¬ P.hearer q p) (h : IsWeakSolution pairs P Q I) :
+    I = pairs ∧ Q = strongOptimalSet pairs P := by
+  have hI : I = pairs := by
+    rw [← h.2]
+    exact Set.ext fun p ↦ and_iff_left fun ⟨q, _, hq⟩ ↦ hh q p hq
+  refine ⟨hI, ?_⟩
+  rw [← h.1, hI]
+  exact Set.ext fun p ↦ and_congr_right fun _ ↦ not_congr
+    ⟨fun hb ↦ (blocks_any_iff ..).2 (.inl hb),
+      fun hb ↦ ((blocks_any_iff ..).1 hb).resolve_right fun ⟨q, _, hq⟩ ↦ hh q p hq⟩
+
+/-- With a well-founded preference, the mutual recursion has at most one solution: a
+disagreement with no disagreement preferred to it is decided by the agreement below it. -/
+theorem unique (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I)
+    (h' : IsWeakSolution pairs P Q' I') : Q = Q' ∧ I = I' := by
   suffices hall : ∀ p, (p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I') from
     ⟨Set.ext fun p ↦ (hall p).1, Set.ext fun p ↦ (hall p).2⟩
   by_contra hne
@@ -306,43 +471,43 @@ theorem unique (hf : (f '' pairs).IsWF) (h : IsWeakSolution pairs f Q I)
   have hDp : {p | ¬ ((p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I'))} ⊆ pairs := fun p hp ↦
     by_contra fun hpG ↦ hp ⟨by simp [h.mem_left, h'.mem_left, hpG],
       by simp [h.mem_right, h'.mem_right, hpG]⟩
-  obtain ⟨p, hp, hmin⟩ := (hf.mono (Set.image_mono hDp)).exists_forall_not_lt hD
-  have hbelow : ∀ q, f q < f p → (q ∈ Q ↔ q ∈ Q') ∧ (q ∈ I ↔ q ∈ I') :=
+  obtain ⟨p, hp, hmin⟩ := hwf.exists_forall_not hDp hD
+  have hbelow : ∀ q, P.any q p → (q ∈ Q ↔ q ∈ Q') ∧ (q ∈ I ↔ q ∈ I') :=
     fun q hq ↦ not_not.1 fun hn ↦ hmin q hn hq
-  exact hp ⟨by rw [h.mem_left, h'.mem_left, blocks_congr fun q hq ↦ (hbelow q hq).2],
-    by rw [h.mem_right, h'.mem_right, blocks_congr fun q hq ↦ (hbelow q hq).1]⟩
-
-variable [IsTrans α (· < ·)]
+  exact hp ⟨by rw [h.mem_left, h'.mem_left, blocks_congr fun q hq ↦ (hbelow q (.inl hq)).2],
+    by rw [h.mem_right, h'.mem_right, blocks_congr fun q hq ↦ (hbelow q (.inr hq)).1]⟩
 
 /-- Along a transitive relation, `B` and `A ∩ B` block the same pairs, where `A` is what `B` leaves
-unblocked: a blocker in `B` minimal in harmony cannot itself be blocked by `B`, since a blocker of a
-blocker is, by transitivity, a blocker. -/
-private theorem blocks_inter_iff {e : F × M → F × M → Prop} (he : ∀ {r q p}, e r q → e q p → e r p)
-    (hf : (f '' pairs).IsWF) {A B : Set (F × M)} (hA : unblockedSet e pairs f B = A)
-    (hB : B ⊆ pairs) : Blocks e f (A ∩ B) p ↔ Blocks e f B p := by
+unblocked: a blocker in `B` with no blocker in `B` preferred to it is itself unblocked by `B`. -/
+private theorem blocks_inter_iff {r : F × M → F × M → Prop} [IsTrans (F × M) r]
+    (hwf : pairs.WellFoundedOn r) {A B : Set (F × M)} (hA : unblockedSet r pairs B = A)
+    (hB : B ⊆ pairs) : Blocks r (A ∩ B) p ↔ Blocks r B p := by
   refine ⟨.mono Set.inter_subset_right, fun hb ↦ ?_⟩
-  obtain ⟨q, ⟨hqB, hq, hqp⟩, hmin⟩ := (hf.mono (Set.image_mono
-    ((Set.sep_subset _ _).trans hB))).exists_forall_not_lt (s := {q ∈ B | e q p ∧ f q < f p}) hb
-  refine ⟨q, ⟨hA ▸ ⟨hB hqB, ?_⟩, hqB⟩, hq, hqp⟩
-  rintro ⟨r, hrB, hr, hrq⟩
-  exact hmin r ⟨hrB, he hr hq, _root_.trans hrq hqp⟩ hrq
+  obtain ⟨q, ⟨hqB, hqp⟩, hmin⟩ := hwf.exists_forall_not (s := {q ∈ B | r q p})
+    ((Set.sep_subset _ _).trans hB) hb
+  exact ⟨q, ⟨hA ▸ ⟨hB hqB, fun ⟨s, hsB, hsq⟩ ↦ hmin s ⟨hsB, _root_.trans hsq hqp⟩ hsq⟩, hqB⟩, hqp⟩
+
+variable [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hearer]
 
 /-- The pairs satisfying both principles are a fixed point of the blocking step. -/
-theorem isFixedPt_inter (hf : (f '' pairs).IsWF) (h : IsWeakSolution pairs f Q I) :
-    IsFixedPt (unblockedSet Competes pairs f) (Q ∩ I) := by
+theorem isFixedPt_inter (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I) :
+    IsFixedPt (unblockedSet P.any pairs) (Q ∩ I) := by
   ext p
-  have hq := blocks_inter_iff (e := SameMeaning) (p := p) Eq.trans hf h.1 h.right_subset
-  have hi := blocks_inter_iff (e := SameForm) (p := p) Eq.trans hf h.2 h.left_subset
+  have hq := blocks_inter_iff (r := P.speaker) (p := p)
+    (hwf.mono (fun _ _ ↦ Or.inl) subset_rfl) h.1 h.right_subset
+  have hi := blocks_inter_iff (r := P.hearer) (p := p)
+    (hwf.mono (fun _ _ ↦ Or.inr) subset_rfl) h.2 h.left_subset
   rw [Set.inter_comm] at hi
-  simp only [mem_unblockedSet, Set.mem_inter_iff, h.mem_left, h.mem_right, blocks_competes_iff,
+  simp only [mem_unblockedSet, Set.mem_inter_iff, h.mem_left, h.mem_right, blocks_any_iff,
     not_or, hq, hi]
   tauto
 
-/-- For a transitive order with well-founded generator harmonies, the pairs satisfying both
-principles of the mutual recursion are exactly the super-optimal pairs. -/
-theorem inter_eq_superoptimalSet (hf : (f '' pairs).IsWF) (h : IsWeakSolution pairs f Q I) :
-    Q ∩ I = superoptimalSet pairs f :=
-  eq_superoptimalSet_of_isFixedPt pairs f hf (h.isFixedPt_inter hf)
+/-- When each of the two has transitive preferences and preference is well-founded on the
+generator, the pairs satisfying both principles of the mutual recursion are exactly the
+super-optimal pairs. -/
+theorem inter_eq_superoptimalSet (hwf : pairs.WellFoundedOn P.any)
+    (h : IsWeakSolution pairs P Q I) : Q ∩ I = superoptimalSet pairs P :=
+  eq_superoptimalSet_of_isFixedPt pairs P hwf (h.isFixedPt_inter hwf)
 
 end IsWeakSolution
 
@@ -405,12 +570,14 @@ variable [LinearOrder α] {pairs : Set (F × M)} {f : F × M → α}
 
 /-- The two invariants of the stages against the super-optimal pairs, preserved by one stage. -/
 private theorem stageStep_invariant (hf : (f '' pairs).IsWF) {X : Set (F × M)}
-    (hX : X ⊆ superoptimalSet pairs f)
-    (hr : superoptimalSet pairs f \ X ⊆ remaining pairs X) :
-    stageStep pairs f X ⊆ superoptimalSet pairs f ∧
-      superoptimalSet pairs f \ stageStep pairs f X ⊆ remaining pairs (stageStep pairs f X) := by
-  have hmin : ∀ p, MinimalFor (· ∈ remaining pairs X) f p → p ∈ superoptimalSet pairs f :=
-    fun p hp ↦ (mem_superoptimalSet pairs f hf).2 ⟨hp.1.1, fun ⟨e, he, hadj, hlt⟩ ↦ by
+    (hX : X ⊆ superoptimalSet pairs (ofHarmony f))
+    (hr : superoptimalSet pairs (ofHarmony f) \ X ⊆ remaining pairs X) :
+    stageStep pairs f X ⊆ superoptimalSet pairs (ofHarmony f) ∧
+      superoptimalSet pairs (ofHarmony f) \ stageStep pairs f X ⊆
+        remaining pairs (stageStep pairs f X) := by
+  have hmin : ∀ p, MinimalFor (· ∈ remaining pairs X) f p →
+      p ∈ superoptimalSet pairs (ofHarmony f) :=
+    fun p hp ↦ (mem_superoptimalSet_ofHarmony hf).2 ⟨hp.1.1, fun ⟨e, he, hadj, hlt⟩ ↦ by
       by_cases heX : e ∈ X
       · exact hp.1.2 e heX hadj
       · exact hp.not_prop_of_lt hlt (hr ⟨he, heX⟩)⟩
@@ -422,8 +589,8 @@ private theorem stageStep_invariant (hf : (f '' pairs).IsWF) {X : Set (F × M)}
   · intro hadj
     have hqO := hmin q hq
     have h1 : ¬ f q < f p := fun hlt ↦
-      ((mem_superoptimalSet pairs f hf).1 hpO).2 ⟨q, hqO, hadj, hlt⟩
-    have h2 : ¬ f p < f q := fun hlt ↦ ((mem_superoptimalSet pairs f hf).1 hqO).2
+      ((mem_superoptimalSet_ofHarmony hf).1 hpO).2 ⟨q, hqO, hadj, hlt⟩
+    have h2 : ¬ f p < f q := fun hlt ↦ ((mem_superoptimalSet_ofHarmony hf).1 hqO).2
       ⟨p, hpO, hadj.imp Eq.symm Eq.symm, hlt⟩
     have heq : f p = f q := (not_lt.1 h1).antisymm (not_lt.1 h2)
     exact hpS (.inr (minimalFor_iff_forall_lt.2 ⟨hp0, fun j hj ↦ hq.not_prop_of_lt (heq ▸ hj)⟩))
@@ -433,35 +600,38 @@ section Index
 variable {J : Type*} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J] [NoMaxOrder J]
 
 private theorem stage_invariant (hf : (f '' pairs).IsWF) (a : J) :
-    stage pairs f a ⊆ superoptimalSet pairs f ∧
-      superoptimalSet pairs f \ stage pairs f a ⊆ remaining pairs (stage pairs f a) := by
+    stage pairs f a ⊆ superoptimalSet pairs (ofHarmony f) ∧
+      superoptimalSet pairs (ofHarmony f) \ stage pairs f a ⊆
+        remaining pairs (stage pairs f a) := by
   induction a using SuccOrder.limitRecOn with
   | isMin a ha =>
     rw [ha.eq_bot, stage_bot]
-    exact ⟨Set.empty_subset _, fun p hp ↦ ⟨superoptimalSet_subset pairs f hp.1, by simp⟩⟩
+    exact ⟨Set.empty_subset _,
+      fun p hp ↦ ⟨superoptimalSet_subset pairs (ofHarmony f) hp.1, by simp⟩⟩
   | succ a _ ih =>
     rw [stage_succ]
     exact stageStep_invariant hf ih.1 ih.2
   | isSuccLimit a ha ih =>
     rw [stage_of_isSuccLimit pairs f ha]
     refine ⟨Set.iUnion₂_subset fun b hb ↦ (ih b hb).1, fun p ⟨hpO, hpS⟩ ↦
-      ⟨superoptimalSet_subset pairs f hpO, fun q hq ↦ ?_⟩⟩
+      ⟨superoptimalSet_subset pairs (ofHarmony f) hpO, fun q hq ↦ ?_⟩⟩
     obtain ⟨b, hb, hq⟩ := Set.mem_iUnion₂.1 hq
     exact ((ih b hb).2 ⟨hpO, fun hp ↦ hpS (Set.mem_iUnion₂.2 ⟨b, hb, hp⟩)⟩).2 q hq
 
 /-- Every stage consists of super-optimal pairs. -/
 theorem stage_subset_superoptimalSet (hf : (f '' pairs).IsWF) (a : J) :
-    stage pairs f a ⊆ superoptimalSet pairs f :=
+    stage pairs f a ⊆ superoptimalSet pairs (ofHarmony f) :=
   (stage_invariant hf a).1
 
 /-- A super-optimal pair outside a stage shares no component with it. -/
 theorem superoptimalSet_diff_stage_subset_remaining (hf : (f '' pairs).IsWF) (a : J) :
-    superoptimalSet pairs f \ stage pairs f a ⊆ remaining pairs (stage pairs f a) :=
+    superoptimalSet pairs (ofHarmony f) \ stage pairs f a ⊆ remaining pairs (stage pairs f a) :=
   (stage_invariant hf a).2
 
 /-- A stage leaving no pair remaining is the set of super-optimal pairs. -/
 theorem stage_eq_of_remaining_eq_empty (hf : (f '' pairs).IsWF) {a : J}
-    (ha : remaining pairs (stage pairs f a) = ∅) : stage pairs f a = superoptimalSet pairs f :=
+    (ha : remaining pairs (stage pairs f a) = ∅) :
+    stage pairs f a = superoptimalSet pairs (ofHarmony f) :=
   (stage_subset_superoptimalSet hf a).antisymm fun p hp ↦ by_contra fun hpS ↦
     Set.notMem_empty p (ha ▸ superoptimalSet_diff_stage_subset_remaining hf a ⟨hp, hpS⟩)
 
@@ -482,7 +652,7 @@ theorem exists_remaining_stage_eq_empty (hf : (f '' pairs).IsWF) :
 
 /-- The stages exhaust the super-optimal pairs. -/
 theorem iUnion_stage (hf : (f '' pairs).IsWF) :
-    ⋃ a : Ordinal.{max u v}, stage pairs f a = superoptimalSet pairs f := by
+    ⋃ a : Ordinal.{max u v}, stage pairs f a = superoptimalSet pairs (ofHarmony f) := by
   obtain ⟨a, ha⟩ := exists_remaining_stage_eq_empty hf
   exact (Set.iUnion_subset fun b ↦ stage_subset_superoptimalSet hf b).antisymm
     ((stage_eq_of_remaining_eq_empty hf ha).symm.subset.trans (Set.subset_iUnion _ a))
@@ -510,7 +680,7 @@ private theorem le_ncard_lt (hV : (f '' pairs).Finite) (n : ℕ) {p : F × M}
 
 /-- When the generator has at most `n` harmonies, stage `n` is the set of super-optimal pairs. -/
 theorem stage_eq_superoptimalSet_of_encard_le {n : ℕ} (hn : (f '' pairs).encard ≤ n) :
-    stage pairs f n = superoptimalSet pairs f := by
+    stage pairs f n = superoptimalSet pairs (ofHarmony f) := by
   obtain ⟨hV, hn⟩ := Set.encard_le_coe_iff_finite_ncard_le.1 hn
   refine stage_eq_of_remaining_eq_empty hV.isWF (Set.eq_empty_of_forall_notMem fun p hp ↦ ?_)
   have hlt : {v ∈ f '' pairs | v < f p}.ncard < (f '' pairs).ncard := Set.ncard_lt_ncard
@@ -526,53 +696,32 @@ section Markedness
 
 open Set (univ mem_graphOn)
 
-variable [Preorder α] [LinearOrder F] [LinearOrder M] (pairs : Set (F × M)) {f : F × M → α}
-  {S : Set (F × M)} {p : F × M}
+variable [LinearOrder F] [LinearOrder M] (pairs : Set (F × M))
 
-theorem blocks_iff_of_strictMono (hf : StrictMono f) :
-    Blocks Competes f S p ↔ Blocks Competes id S p := by
-  refine exists_congr fun q ↦ and_congr_right fun _ ↦ and_congr_right fun hqp ↦
-    ⟨fun hlt ↦ ?_, @hf _ _⟩
-  have hcomp : q ≤ p ∨ p ≤ q := by
-    obtain ⟨a, b⟩ := q; obtain ⟨c, d⟩ := p
-    rcases hqp with rfl | rfl
-    · exact (le_total b d).imp Prod.mk_le_mk_iff_right.2 Prod.mk_le_mk_iff_right.2
-    · exact (le_total a c).imp Prod.mk_le_mk_iff_left.2 Prod.mk_le_mk_iff_left.2
-  exact hcomp.elim (fun h ↦ h.lt_of_ne (by rintro rfl; exact lt_irrefl _ hlt))
-    fun h ↦ absurd (hf.monotone h) hlt.not_ge
-
-theorem unblockedSet_eq_of_strictMono (hf : StrictMono f) :
-    unblockedSet Competes pairs f = unblockedSet Competes pairs id := by
-  ext S p
-  simp only [mem_unblockedSet, blocks_iff_of_strictMono hf]
-
-theorem superoptimalSet_eq_of_strictMono (hf : StrictMono f) :
-    superoptimalSet pairs f = superoptimalSet pairs id := by
-  have : unblockedSq pairs f = unblockedSq pairs id := OrderHom.ext _ _ <| funext fun S ↦ by
-    simp only [unblockedSq_apply, unblockedSet_eq_of_strictMono pairs hf]
-  rw [superoptimalSet, superoptimalSet, this]
-
-/-- On a generator well-founded in markedness and containing the graph of an isomorphism `e`
-between the markedness orders of forms and of meanings, the super-optimal pairs are exactly that
-graph, under every harmony strictly monotone in markedness. This is the division of pragmatic
+/-- On a generator well-founded in the two orders and containing the graph of an isomorphism `e`
+between them, the super-optimal pairs are exactly that graph. This is the division of pragmatic
 labour. -/
-theorem superoptimalSet_eq_graphOn (e : F ≃o M) (hf : StrictMono f) (h : pairs.IsWF)
-    (he : univ.graphOn e ⊆ pairs) : superoptimalSet pairs f = univ.graphOn e := by
-  rw [superoptimalSet_eq_of_strictMono pairs hf]
-  refine (eq_superoptimalSet_of_isFixedPt pairs id (by rwa [Set.image_id]) ?_).symm
+theorem superoptimalSet_ofOrders_eq_graphOn (e : F ≃o M) (h : pairs.IsWF)
+    (he : univ.graphOn e ⊆ pairs) : superoptimalSet pairs ofOrders = univ.graphOn e := by
+  refine (eq_superoptimalSet_of_isFixedPt pairs _ (wellFoundedOn_ofOrders h) ?_).symm
   ext ⟨a, b⟩
-  change (a, b) ∈ pairs ∧ ¬ Blocks Competes id (univ.graphOn e) (a, b) ↔ (a, b) ∈ univ.graphOn e
+  change (a, b) ∈ pairs ∧ ¬ Blocks ofOrders.any (univ.graphOn e) (a, b) ↔ (a, b) ∈ univ.graphOn e
   refine ⟨fun ⟨_, hb⟩ ↦ mem_graphOn.2 ⟨trivial, ?_⟩, fun hab ↦ ⟨he hab, ?_⟩⟩
   · refine not_not.1 fun hne ↦ (lt_or_gt_of_ne hne).elim (fun hlt ↦ ?_) fun hlt ↦ ?_
-    · exact hb ⟨(a, e a), ⟨a, trivial, rfl⟩, .inl rfl, Prod.mk_lt_mk_iff_right.2 hlt⟩
-    · exact hb ⟨(e.symm b, b), ⟨e.symm b, trivial, by simp⟩, .inr rfl,
-        Prod.mk_lt_mk_iff_left.2 (e.symm_apply_lt.2 hlt)⟩
+    · exact hb ⟨(a, e a), ⟨a, trivial, rfl⟩, .inr ⟨rfl, hlt⟩⟩
+    · exact hb ⟨(e.symm b, b), ⟨e.symm b, trivial, by simp⟩, .inl ⟨rfl, e.symm_apply_lt.2 hlt⟩⟩
   · obtain ⟨-, rfl⟩ : a ∈ univ ∧ e a = b := mem_graphOn.1 hab
-    rintro ⟨_, ⟨c, -, rfl⟩, hc | hc, hlt⟩
-    · obtain rfl : c = a := hc
-      exact lt_irrefl _ hlt
+    rintro ⟨_, ⟨c, -, rfl⟩, ⟨hc, hlt⟩ | ⟨hc, hlt⟩⟩
     · obtain rfl : c = a := e.injective hc
       exact lt_irrefl _ hlt
+    · obtain rfl : c = a := hc
+      exact lt_irrefl _ hlt
+
+/-- The division of pragmatic labour under every harmony strictly monotone in the two orders. -/
+theorem superoptimalSet_eq_graphOn [Preorder α] {f : F × M → α} (e : F ≃o M) (hf : StrictMono f)
+    (h : pairs.IsWF) (he : univ.graphOn e ⊆ pairs) :
+    superoptimalSet pairs (ofHarmony f) = univ.graphOn e := by
+  rw [ofHarmony_eq_ofOrders hf, superoptimalSet_ofOrders_eq_graphOn pairs e h he]
 
 end Markedness
 
@@ -580,56 +729,58 @@ end Markedness
 
 section Finset
 
-variable [LT α] [DecidableEq F] [DecidableEq M] [DecidableLT α] (pairs : Finset (F × M))
-  (f : F × M → α) {S : Finset (F × M)} {p : F × M}
+variable (pairs : Finset (F × M)) (P : Preferences F M)
+  [DecidableRel P.speaker] [DecidableRel P.hearer] {S : Finset (F × M)} {p : F × M}
 
 /-- The pairs of `pairs` that `S` does not block. -/
-def unblocked (S : Finset (F × M)) : Finset (F × M) := pairs.filter fun p ↦ ¬ Blocks Competes f ↑S p
+def unblocked (S : Finset (F × M)) : Finset (F × M) := pairs.filter fun p ↦ ¬ Blocks P.any ↑S p
 
-variable {pairs f} in
-@[simp] theorem mem_unblocked : p ∈ unblocked pairs f S ↔ p ∈ pairs ∧ ¬ Blocks Competes f ↑S p :=
+variable {pairs P} in
+@[simp] theorem mem_unblocked : p ∈ unblocked pairs P S ↔ p ∈ pairs ∧ ¬ Blocks P.any ↑S p :=
   Finset.mem_filter
 
 @[simp] theorem coe_unblocked :
-    (↑(unblocked pairs f S) : Set (F × M)) = unblockedSet Competes ↑pairs f ↑S :=
+    (↑(unblocked pairs P S) : Set (F × M)) = unblockedSet P.any ↑pairs ↑S :=
   Finset.coe_filter _ _
 
-theorem unblocked_subset : unblocked pairs f S ⊆ pairs := Finset.filter_subset _ _
+theorem unblocked_subset : unblocked pairs P S ⊆ pairs := Finset.filter_subset _ _
 
-theorem unblocked_antitone : Antitone (unblocked pairs f) := fun _ _ hST _ hp ↦
+theorem unblocked_antitone : Antitone (unblocked pairs P) := fun _ _ hST _ hp ↦
   mem_unblocked.2 ⟨(mem_unblocked.1 hp).1,
     fun hb ↦ (mem_unblocked.1 hp).2 (hb.mono (Finset.coe_subset.2 hST))⟩
 
 /-- Strong bidirection, computably. -/
-def strongOptimal : Finset (F × M) := unblocked pairs f pairs
+def strongOptimal : Finset (F × M) := unblocked pairs P pairs
 
-variable {pairs f} in
+variable {pairs P} in
 @[simp] theorem mem_strongOptimal :
-    p ∈ strongOptimal pairs f ↔ p ∈ pairs ∧ ¬ Blocks Competes f ↑pairs p :=
+    p ∈ strongOptimal pairs P ↔ p ∈ pairs ∧ ¬ Blocks P.any ↑pairs p :=
   mem_unblocked
 
-theorem coe_strongOptimal : (↑(strongOptimal pairs f) : Set (F × M)) = strongOptimalSet ↑pairs f :=
-  coe_unblocked pairs f
+theorem coe_strongOptimal : (↑(strongOptimal pairs P) : Set (F × M)) = strongOptimalSet ↑pairs P :=
+  coe_unblocked pairs P
+
+variable [DecidableEq F] [DecidableEq M]
 
 /-- The squared blocking step iterated from `S` until it is fixed, at most `n` times; the
 computation behind `superoptimal`. -/
 def superoptimalAux (S : Finset (F × M)) : ℕ → Finset (F × M)
   | 0 => S
   | n + 1 =>
-    if unblocked pairs f (unblocked pairs f S) = S then S
-    else superoptimalAux (unblocked pairs f (unblocked pairs f S)) n
+    if unblocked pairs P (unblocked pairs P S) = S then S
+    else superoptimalAux (unblocked pairs P (unblocked pairs P S)) n
 
 private theorem superoptimalAux_spec (S : Finset (F × M)) (n : ℕ) :
-    ∃ k ≤ n, superoptimalAux pairs f S n = (unblocked pairs f ∘ unblocked pairs f)^[k] S ∧
-      (IsFixedPt (unblocked pairs f ∘ unblocked pairs f) (superoptimalAux pairs f S n) ∨
+    ∃ k ≤ n, superoptimalAux pairs P S n = (unblocked pairs P ∘ unblocked pairs P)^[k] S ∧
+      (IsFixedPt (unblocked pairs P ∘ unblocked pairs P) (superoptimalAux pairs P S n) ∨
         k = n) := by
   induction n generalizing S with
   | zero => exact ⟨0, le_rfl, rfl, .inr rfl⟩
   | succ n ih =>
-    by_cases h : unblocked pairs f (unblocked pairs f S) = S
+    by_cases h : unblocked pairs P (unblocked pairs P S) = S
     · exact ⟨0, Nat.zero_le _, by simp [superoptimalAux, h],
         .inl (by simp [superoptimalAux, h, IsFixedPt])⟩
-    · obtain ⟨k, hk, hT, hfix⟩ := ih (unblocked pairs f (unblocked pairs f S))
+    · obtain ⟨k, hk, hT, hfix⟩ := ih (unblocked pairs P (unblocked pairs P S))
       refine ⟨k + 1, by omega, ?_, ?_⟩
       · rw [iterate_succ_apply, comp_apply, ← hT]; simp [superoptimalAux, h]
       · simpa [superoptimalAux, h] using hfix.imp_right fun hk ↦ by omega
@@ -637,7 +788,7 @@ private theorem superoptimalAux_spec (S : Finset (F × M)) (n : ℕ) :
 /-- The super-optimal pairs, computably: the squared blocking step iterated from `pairs` until
 fixed, which happens within `pairs.card` steps. Equality with a literal `Finset` is closed by
 `decide`. -/
-def superoptimal : Finset (F × M) := superoptimalAux pairs f pairs pairs.card
+def superoptimal : Finset (F × M) := superoptimalAux pairs P pairs pairs.card
 
 private theorem isFixedPt_iterate_card {β : Type*} {g : Finset β → Finset β} (hg : Monotone g)
     {s : Finset β} (hs : g s ⊆ s) : IsFixedPt g (g^[s.card] s) := by
@@ -666,46 +817,48 @@ private theorem isFixedPt_iterate_card {β : Type*} {g : Finset β → Finset β
     rw [hempty]
     exact Finset.subset_empty.1 hsub
 
-theorem coe_superoptimal : (↑(superoptimal pairs f) : Set (F × M)) = superoptimalSet ↑pairs f := by
-  have hcoe : ∀ n, (↑((unblocked pairs f ∘ unblocked pairs f)^[n] pairs) : Set (F × M)) =
-      (unblockedSq ↑pairs f)^[n] ↑pairs := fun n ↦ by
+theorem coe_superoptimal : (↑(superoptimal pairs P) : Set (F × M)) = superoptimalSet ↑pairs P := by
+  have hcoe : ∀ n, (↑((unblocked pairs P ∘ unblocked pairs P)^[n] pairs) : Set (F × M)) =
+      (unblockedSq ↑pairs P)^[n] ↑pairs := fun n ↦ by
     induction n with
     | zero => rfl
     | succ n ih => rw [iterate_succ_apply', iterate_succ_apply', ← ih]; simp
-  have hle : ∀ n, (unblockedSq ↑pairs f).gfp ≤ (unblockedSq ↑pairs f)^[n] ↑pairs := fun n ↦ by
+  have hle : ∀ n, (unblockedSq ↑pairs P).gfp ≤ (unblockedSq ↑pairs P)^[n] ↑pairs := fun n ↦ by
     induction n with
     | zero => exact superoptimalSet_subset _ _
     | succ n ih =>
       rw [iterate_succ_apply']
-      exact (unblockedSq ↑pairs f).map_gfp.symm.le.trans ((unblockedSq ↑pairs f).monotone ih)
-  obtain ⟨k, -, hT, hfix⟩ := superoptimalAux_spec pairs f pairs pairs.card
-  have hfix : IsFixedPt (unblocked pairs f ∘ unblocked pairs f) (superoptimal pairs f) :=
+      exact (unblockedSq ↑pairs P).map_gfp.symm.le.trans ((unblockedSq ↑pairs P).monotone ih)
+  obtain ⟨k, -, hT, hfix⟩ := superoptimalAux_spec pairs P pairs pairs.card
+  have hfix : IsFixedPt (unblocked pairs P ∘ unblocked pairs P) (superoptimal pairs P) :=
     hfix.elim id fun hk ↦ by
       rw [superoptimal, hT, hk]
-      exact isFixedPt_iterate_card ((unblocked_antitone pairs f).comp (unblocked_antitone pairs f))
-        (unblocked_subset pairs f (S := unblocked pairs f pairs))
-  have hΦ : unblockedSq ↑pairs f ↑(superoptimal pairs f) = ↑(superoptimal pairs f) := by
+      exact isFixedPt_iterate_card ((unblocked_antitone pairs P).comp (unblocked_antitone pairs P))
+        (unblocked_subset pairs P (S := unblocked pairs P pairs))
+  have hΦ : unblockedSq ↑pairs P ↑(superoptimal pairs P) = ↑(superoptimal pairs P) := by
     simpa using congrArg (fun s : Finset (F × M) ↦ (↑s : Set (F × M))) hfix.eq
   refine le_antisymm (le_gfp _ hΦ.ge) ?_
   rw [superoptimal, hT, hcoe]
   exact hle k
 
-theorem superoptimal_subset : superoptimal pairs f ⊆ pairs := by
+theorem superoptimal_subset : superoptimal pairs P ⊆ pairs := by
   rw [← Finset.coe_subset, coe_superoptimal]
   exact superoptimalSet_subset _ _
 
-theorem strongOptimal_subset_superoptimal : strongOptimal pairs f ⊆ superoptimal pairs f := by
+theorem strongOptimal_subset_superoptimal : strongOptimal pairs P ⊆ superoptimal pairs P := by
   rw [← Finset.coe_subset, coe_strongOptimal, coe_superoptimal]
   exact strongOptimalSet_subset_superoptimalSet _ _
 
 end Finset
 
-/-- The fixed-point equation, computably. A finite set of harmonies is well-founded once the order
-is a preorder. -/
+/-- The fixed-point equation of a harmony, computably. A finite set of harmonies is well-founded
+once the order is a preorder. -/
 theorem mem_superoptimal [Preorder α] [DecidableEq F] [DecidableEq M] [DecidableLT α]
     (pairs : Finset (F × M)) (f : F × M → α) {p : F × M} :
-    p ∈ superoptimal pairs f ↔ p ∈ pairs ∧ ¬ Blocks Competes f ↑(superoptimal pairs f) p := by
+    p ∈ superoptimal pairs (ofHarmony f) ↔
+      p ∈ pairs ∧ ¬ Blocks (ofHarmony f).any ↑(superoptimal pairs (ofHarmony f)) p := by
   rw [← Finset.mem_coe, coe_superoptimal,
-    mem_superoptimalSet _ _ (pairs.finite_toSet.image f).isWF, Finset.mem_coe]
+    mem_superoptimalSet _ _ (wellFoundedOn_ofHarmony (pairs.finite_toSet.image f).isWF),
+    Finset.mem_coe]
 
 end BidirectionalOT

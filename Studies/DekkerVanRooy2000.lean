@@ -24,10 +24,9 @@ has one equilibrium and its update two, the pronoun being paired with the disjoi
 ## Implementation notes
 
 * A profile is a pair, which `profileEquiv` identifies with the combination of strategies of
-  `SignalingGame.IsEquilibrium`. Preferences are a strict relation on profiles for each player,
-  since the updated preferences come from no payoff.
-* The preferences of a harmony hold between profiles that differ in the player's own choice only,
-  the comparisons an equilibrium depends on.
+  `SignalingGame.IsEquilibrium`. The players' preferences are `BidirectionalOT.Preferences`, a
+  strict relation on profiles for each, since the updated preferences come from no payoff, and a
+  Nash equilibrium of preferences is a strongly optimal pair of the full generator.
 * A linear order on harmonies is assumed where equilibrium is stated with payoffs, so that not
   being less harmonic is being at least as harmonic.
 
@@ -48,7 +47,7 @@ has one equilibrium and its update two, the pronoun being paired with the disjoi
 
 namespace DekkerVanRooy2000
 
-open BidirectionalOT SignalingGame Set OrderDual
+open BidirectionalOT BidirectionalOT.Preferences SignalingGame Set OrderDual
 
 universe u
 
@@ -97,18 +96,19 @@ variable [LinearOrder α] {f : F × M → α} {a : ∀ i, Action F M i}
 
 /-- Observation 1: a profile is strongly optimal if and only if it is a Nash equilibrium. -/
 theorem isEquilibrium_payoff_iff :
-    IsEquilibrium (payoff f) a ↔ profileEquiv a ∈ strongOptimalSet univ f := by
-  simp only [IsEquilibrium, payoff, toDual_le_toDual, strongOptimalSet, mem_unblockedSet,
-    mem_univ, true_and, Blocks, not_exists, not_and, not_lt]
-  refine ⟨fun h ⟨r, m⟩ hc ↦ ?_, fun h i x ↦ ?_⟩
-  · obtain hc | hc := hc
-    · obtain rfl : r = a .speaker := hc
-      exact h .hearer m
+    IsEquilibrium (payoff f) a ↔ profileEquiv a ∈ strongOptimalSet univ (ofHarmony f) := by
+  rw [mem_strongOptimalSet]
+  constructor
+  · intro h
+    refine ⟨trivial, fun ⟨r, m⟩ _ ⟨hc, hlt⟩ ↦ ?_, fun ⟨r, m⟩ _ ⟨hc, hlt⟩ ↦ ?_⟩
     · obtain rfl : m = a .hearer := hc
-      exact h .speaker r
-  · cases i
-    · exact h _ (.inr rfl)
-    · exact h _ (.inl rfl)
+      exact hlt.not_ge (h .speaker r)
+    · obtain rfl : r = a .speaker := hc
+      exact hlt.not_ge (h .hearer m)
+  · rintro ⟨-, hs, hh⟩ i x
+    cases i
+    · exact not_lt.1 fun hlt ↦ hs (x, a .hearer) trivial ⟨rfl, hlt⟩
+    · exact not_lt.1 fun hlt ↦ hh (a .speaker, x) trivial ⟨rfl, hlt⟩
 
 /-- Observation 2: an interpretation game with well-founded harmonies has a Nash equilibrium. -/
 theorem exists_isEquilibrium [Nonempty F] [Nonempty M] (hf : (f '' univ).IsWF) :
@@ -116,95 +116,97 @@ theorem exists_isEquilibrium [Nonempty F] [Nonempty M] (hf : (f '' univ).IsWF) :
   obtain ⟨p, -, hp⟩ := hf.exists_forall_not_lt univ_nonempty
   refine ⟨profileEquiv.symm p, isEquilibrium_payoff_iff.2 ?_⟩
   rw [Equiv.apply_symm_apply]
-  exact ⟨trivial, fun ⟨q, _, _, hlt⟩ ↦ hp q trivial hlt⟩
+  exact mem_strongOptimalSet.2
+    ⟨trivial, fun q _ h ↦ hp q trivial h.2, fun q _ h ↦ hp q trivial h.2⟩
 
 end Strong
 
 /-! ### Preferences and their update -/
 
-/-- The strict preferences of the two players: `P i q p` when player `i` prefers `q` to `p`. -/
-abbrev Preferences (F M : Type*) := Player → F × M → F × M → Prop
+/-- The preference of a player. -/
+def _root_.BidirectionalOT.Preferences.of (P : Preferences F M) :
+    Player → F × M → F × M → Prop
+  | .speaker => P.speaker
+  | .hearer => P.hearer
 
-/-- The preferences a harmony gives: the speaker compares the representations of a meaning and
-the hearer the meanings of a representation. -/
-def ofHarmony [LT α] (f : F × M → α) : Preferences F M
-  | .speaker => fun q p ↦ SameMeaning q p ∧ f q < f p
-  | .hearer => fun q p ↦ SameForm q p ∧ f q < f p
-
-/-- The Nash equilibria, the profiles to which no player prefers another. -/
-def nash (P : Preferences F M) : Set (F × M) := {p | ∀ i q, ¬ P i q p}
+/-- The Nash equilibria of preferences, the profiles to which no player prefers another: the
+strongly optimal pairs of the full generator. -/
+abbrev nash (P : Preferences F M) : Set (F × M) := strongOptimalSet univ P
 
 /-- (25): the updated preferences drop what a player prefers to a profile that the other player
 leaves for a Nash equilibrium. -/
-def updatePrefs (P : Preferences F M) : Preferences F M :=
-  fun i y z ↦ P i y z ∧ ∀ x ∈ nash P, ¬ P i.other x y
-
-instance [LT α] [DecidableLT α] [DecidableEq F] [DecidableEq M] (f : F × M → α) (i : Player) :
-    DecidableRel (ofHarmony f i) := by
-  cases i <;> exact fun _ _ ↦ inferInstanceAs (Decidable (_ ∧ _))
-
-instance [Fintype F] [Fintype M] (P : Preferences F M) [∀ i, DecidableRel (P i)] :
-    DecidablePred (· ∈ nash P) :=
-  fun p ↦ inferInstanceAs (Decidable (∀ i q, ¬ P i q p))
-
-instance [Fintype F] [Fintype M] (P : Preferences F M) [∀ i, DecidableRel (P i)] (i : Player) :
-    DecidableRel (updatePrefs P i) :=
-  fun y z ↦ inferInstanceAs (Decidable (P i y z ∧ ∀ x ∈ nash P, ¬ P i.other x y))
-
-section Harmony
-
-variable [LT α] {f : F × M → α} {p q : F × M}
-
-theorem exists_ofHarmony_iff : (∃ i, ofHarmony f i q p) ↔ Competes q p ∧ f q < f p :=
-  ⟨fun ⟨i, h⟩ ↦ by cases i <;> [exact ⟨.inr h.1, h.2⟩; exact ⟨.inl h.1, h.2⟩],
-    fun ⟨hc, hlt⟩ ↦ hc.elim (fun h ↦ ⟨.hearer, h, hlt⟩) fun h ↦ ⟨.speaker, h, hlt⟩⟩
-
-theorem nash_ofHarmony : nash (ofHarmony f) = strongOptimalSet univ f := by
-  ext p
-  exact ⟨fun h ↦ ⟨trivial, fun ⟨q, _, hq⟩ ↦
-      (exists_ofHarmony_iff.2 hq).elim fun i hi ↦ h i q hi⟩,
-    fun h i q hq ↦ h.2 ⟨q, trivial, exists_ofHarmony_iff.1 ⟨i, hq⟩⟩⟩
-
-end Harmony
+def updatePrefs (P : Preferences F M) : Preferences F M where
+  speaker y z := P.speaker y z ∧ ∀ x ∈ nash P, ¬ P.hearer x y
+  hearer y z := P.hearer y z ∧ ∀ x ∈ nash P, ¬ P.speaker x y
 
 section Update
 
-variable {P Q : Preferences F M} {i : Player} {x y : F × M} {j k : ℕ}
+variable {P Q : Preferences F M} {i : Player} {p q x y z : F × M} {j k : ℕ}
 
-theorem nash_anti (h : ∀ i q p, Q i q p → P i q p) : nash P ⊆ nash Q :=
-  fun _ hp i q hq ↦ hp i q (h i q _ hq)
+theorem mem_nash : p ∈ nash P ↔ ∀ i q, ¬ P.of i q p :=
+  mem_strongOptimalSet.trans
+    ⟨fun h i q ↦ by cases i <;> [exact h.2.1 q trivial; exact h.2.2 q trivial],
+      fun h ↦ ⟨trivial, fun q _ ↦ h .speaker q, fun q _ ↦ h .hearer q⟩⟩
 
-theorem iterate_updatePrefs_le (h : j ≤ k) (hk : updatePrefs^[k] P i x y) :
-    updatePrefs^[j] P i x y := by
+theorem any_iff_exists_of : P.any q p ↔ ∃ i, P.of i q p :=
+  ⟨fun h ↦ h.elim (fun h ↦ ⟨.speaker, h⟩) fun h ↦ ⟨.hearer, h⟩,
+    fun ⟨i, h⟩ ↦ by cases i <;> [exact .inl h; exact .inr h]⟩
+
+theorem of_updatePrefs :
+    (updatePrefs P).of i y z ↔ P.of i y z ∧ ∀ x ∈ nash P, ¬ P.of i.other x y := by
+  cases i <;> rfl
+
+instance [DecidableRel P.speaker] [DecidableRel P.hearer] (i : Player) : DecidableRel (P.of i) := by
+  cases i <;> assumption
+
+instance [Fintype F] [Fintype M] [DecidableRel P.speaker] [DecidableRel P.hearer] :
+    DecidablePred (· ∈ nash P) :=
+  fun _ ↦ decidable_of_iff _ mem_nash.symm
+
+instance [Fintype F] [Fintype M] [DecidableRel P.speaker] [DecidableRel P.hearer] :
+    DecidableRel (updatePrefs P).speaker :=
+  fun y z ↦ inferInstanceAs (Decidable (P.speaker y z ∧ ∀ x ∈ nash P, ¬ P.hearer x y))
+
+instance [Fintype F] [Fintype M] [DecidableRel P.speaker] [DecidableRel P.hearer] :
+    DecidableRel (updatePrefs P).hearer :=
+  fun y z ↦ inferInstanceAs (Decidable (P.hearer y z ∧ ∀ x ∈ nash P, ¬ P.speaker x y))
+
+theorem nash_anti (h : ∀ i q p, Q.of i q p → P.of i q p) : nash P ⊆ nash Q :=
+  fun _ hp ↦ mem_nash.2 fun i q hq ↦ mem_nash.1 hp i q (h i q _ hq)
+
+theorem iterate_updatePrefs_le (h : j ≤ k) (hk : (updatePrefs^[k] P).of i x y) :
+    (updatePrefs^[j] P).of i x y := by
   induction k, h using Nat.le_induction with
   | base => exact hk
   | succ k _ ih =>
     rw [Function.iterate_succ_apply'] at hk
-    exact ih hk.1
+    exact ih (of_updatePrefs.1 hk).1
 
 theorem nash_iterate_updatePrefs_mono (h : j ≤ k) :
     nash (updatePrefs^[j] P) ⊆ nash (updatePrefs^[k] P) :=
   nash_anti fun _ _ _ ↦ iterate_updatePrefs_le h
 
 theorem iterate_updatePrefs_of_mem_nash (hx : x ∈ nash (updatePrefs^[j] P))
-    (hxy : updatePrefs^[j] P i x y) (h : j ≤ k) : updatePrefs^[k] P i x y := by
+    (hxy : (updatePrefs^[j] P).of i x y) (h : j ≤ k) : (updatePrefs^[k] P).of i x y := by
   induction k, h using Nat.le_induction with
   | base => exact hxy
   | succ k hjk ih =>
     rw [Function.iterate_succ_apply']
-    exact ⟨ih, fun w _ hw ↦ nash_iterate_updatePrefs_mono hjk hx i.other w hw⟩
+    exact of_updatePrefs.2
+      ⟨ih, fun w _ hw ↦ mem_nash.1 (nash_iterate_updatePrefs_mono hjk hx) i.other w hw⟩
 
-theorem exists_mem_nash_of_not_iterate_updatePrefs (hxy : P i x y)
-    (hk : ¬ updatePrefs^[k] P i x y) :
-    ∃ j < k, ∃ w ∈ nash (updatePrefs^[j] P), updatePrefs^[j] P i.other w x := by
+theorem exists_mem_nash_of_not_iterate_updatePrefs (hxy : P.of i x y)
+    (hk : ¬ (updatePrefs^[k] P).of i x y) :
+    ∃ j < k, ∃ w ∈ nash (updatePrefs^[j] P), (updatePrefs^[j] P).of i.other w x := by
   induction k with
   | zero => exact absurd hxy hk
   | succ k ih =>
-    by_cases h : updatePrefs^[k] P i x y
+    by_cases h : (updatePrefs^[k] P).of i x y
     · rw [Function.iterate_succ_apply'] at hk
-      obtain ⟨w, hw, hwx⟩ : ∃ w ∈ nash (updatePrefs^[k] P), updatePrefs^[k] P i.other w x := by
+      obtain ⟨w, hw, hwx⟩ :
+          ∃ w ∈ nash (updatePrefs^[k] P), (updatePrefs^[k] P).of i.other w x := by
         by_contra! hne
-        exact hk ⟨h, hne⟩
+        exact hk (of_updatePrefs.2 ⟨h, hne⟩)
       exact ⟨k, k.lt_succ_self, w, hw, hwx⟩
     · obtain ⟨j, hj, hw⟩ := ih h
       exact ⟨j, hj.trans k.lt_succ_self, hw⟩
@@ -216,33 +218,34 @@ equilibria are the super-optimal pairs. -/
 theorem nash_iterate_updatePrefs_eq_superoptimalSet [LT α] [IsTrans α (· < ·)] {f : F × M → α}
     (hf : (f '' univ).IsWF) {n : ℕ}
     (hn : updatePrefs^[n + 1] (ofHarmony f) = updatePrefs^[n] (ofHarmony f)) :
-    nash (updatePrefs^[n] (ofHarmony f)) = superoptimalSet univ f := by
+    nash (updatePrefs^[n] (ofHarmony f)) = superoptimalSet univ (ofHarmony f) := by
   set P := ofHarmony f
-  have hfix : ∀ i y z, updatePrefs^[n] P i y z →
-      ∀ x ∈ nash (updatePrefs^[n] P), ¬ updatePrefs^[n] P i.other x y := fun i y z h ↦ by
+  have hfix : ∀ i y z, (updatePrefs^[n] P).of i y z →
+      ∀ x ∈ nash (updatePrefs^[n] P), ¬ (updatePrefs^[n] P).of i.other x y := fun i y z h ↦ by
     rw [← hn, Function.iterate_succ_apply'] at h
-    exact h.2
-  have htrans : ∀ i x y z, P i x y → P i y z → P i x z := fun i x y z hxy hyz ↦ by
-    cases i <;> exact ⟨hxy.1.trans hyz.1, _root_.trans hxy.2 hyz.2⟩
-  have hlt : ∀ i q p, P i q p → f q < f p := fun i q p h ↦ by cases i <;> exact h.2
-  have hle : ∀ i q p, updatePrefs^[n] P i q p → P i q p := fun i q p ↦
+    exact (of_updatePrefs.1 h).2
+  have htrans : ∀ i x y z, P.of i x y → P.of i y z → P.of i x z := fun i x y z hxy hyz ↦ by
+    cases i <;> exact (⟨hxy.1.trans hyz.1, _root_.trans hxy.2 hyz.2⟩ : _ ∧ _)
+  have hlt : ∀ i q p, P.of i q p → f q < f p := fun i q p h ↦ by cases i <;> exact h.2
+  have hle : ∀ i q p, (updatePrefs^[n] P).of i q p → P.of i q p := fun i q p ↦
     iterate_updatePrefs_le (j := 0) n.zero_le
-  have hsurv : ∀ i q p, q ∈ nash (updatePrefs^[n] P) → P i q p → updatePrefs^[n] P i q p :=
-    fun i q p hq h ↦ by
+  have hsurv : ∀ i q p, q ∈ nash (updatePrefs^[n] P) → P.of i q p →
+      (updatePrefs^[n] P).of i q p := fun i q p hq h ↦ by
     by_contra hne
     obtain ⟨j, hj, w, hw, hwq⟩ := exists_mem_nash_of_not_iterate_updatePrefs h hne
-    exact hq i.other w (iterate_updatePrefs_of_mem_nash hw hwq hj.le)
+    exact mem_nash.1 hq i.other w (iterate_updatePrefs_of_mem_nash hw hwq hj.le)
   have hblocked : ∀ p ∉ nash (updatePrefs^[n] P),
-      ∃ x ∈ nash (updatePrefs^[n] P), ∃ i, updatePrefs^[n] P i x p := by
+      ∃ x ∈ nash (updatePrefs^[n] P), ∃ i, (updatePrefs^[n] P).of i x p := by
     by_contra! hne
     obtain ⟨p, ⟨hp, hpx⟩, hmin⟩ := (hf.mono (image_mono (subset_univ
-      {p | p ∉ nash (updatePrefs^[n] P) ∧
-        ∀ x ∈ nash (updatePrefs^[n] P), ∀ i, ¬ updatePrefs^[n] P i x p}))).exists_forall_not_lt hne
-    obtain ⟨j, y, hy⟩ : ∃ j y, updatePrefs^[n] P j y p := by
+      {p | p ∉ nash (updatePrefs^[n] P) ∧ ∀ x ∈ nash (updatePrefs^[n] P),
+        ∀ i, ¬ (updatePrefs^[n] P).of i x p}))).exists_forall_not_lt hne
+    obtain ⟨j, y, hy⟩ : ∃ j y, (updatePrefs^[n] P).of j y p := by
       by_contra! h
-      exact hp h
+      exact hp (mem_nash.2 h)
     have hyN : y ∉ nash (updatePrefs^[n] P) := fun h ↦ hpx y h j hy
-    obtain ⟨x, hx, i, hxy⟩ : ∃ x ∈ nash (updatePrefs^[n] P), ∃ i, updatePrefs^[n] P i x y := by
+    obtain ⟨x, hx, i, hxy⟩ :
+        ∃ x ∈ nash (updatePrefs^[n] P), ∃ i, (updatePrefs^[n] P).of i x y := by
       by_contra! h
       exact hmin y ⟨hyN, h⟩ (hlt j y p (hle j y p hy))
     by_cases hij : i = j
@@ -250,13 +253,14 @@ theorem nash_iterate_updatePrefs_eq_superoptimalSet [LT α] [IsTrans α (· < ·
       exact hpx x hx i (hsurv i x p hx (htrans i x y p (hle i x y hxy) (hle i y p hy)))
     · obtain rfl : i = j.other := by cases i <;> cases j <;> first | rfl | exact absurd rfl hij
       exact hfix j y p hy x hx hxy
-  refine eq_superoptimalSet_of_isFixedPt univ f hf (Set.ext fun p ↦ ⟨fun hb ↦ ?_, fun hp ↦ ?_⟩)
+  refine eq_superoptimalSet_of_isFixedPt univ P (wellFoundedOn_ofHarmony hf)
+    (Set.ext fun p ↦ ⟨fun hb ↦ ?_, fun hp ↦ ?_⟩)
   · by_contra hp
     obtain ⟨x, hx, i, hi⟩ := hblocked p hp
-    exact hb.2 ⟨x, hx, exists_ofHarmony_iff.1 ⟨i, hle i x p hi⟩⟩
+    exact hb.2 ⟨x, hx, any_iff_exists_of.2 ⟨i, hle i x p hi⟩⟩
   · refine ⟨trivial, fun ⟨q, hq, hc⟩ ↦ ?_⟩
-    obtain ⟨i, hi⟩ := exists_ofHarmony_iff.2 hc
-    exact hp i q (hsurv i q p hq hi)
+    obtain ⟨i, hi⟩ := any_iff_exists_of.1 hc
+    exact mem_nash.1 hp i q (hsurv i q p hq hi)
 
 /-! ### *Bill loves himself* and *Bill loves him* (23), (24) -/
 

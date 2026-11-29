@@ -54,7 +54,7 @@ expresses the same outcome.
 
 namespace Blutner2000
 
-open BidirectionalOT Set
+open BidirectionalOT BidirectionalOT.Preferences Set
 open OptimalityTheory (ViolationProfile)
 
 /-! ### Total blocking and the division of pragmatic labour
@@ -117,38 +117,36 @@ variable {α : Type*} [Preorder α] {f : Form × Situation → α} {G : Set (For
 keeps only the unmarked stereotypical pair, as for (7) and (9). -/
 theorem strong_total_blocking (hf : StrictMono f) (hu : (.unmarked, .stereotypical) ∈ G)
     (hm : (.marked, .stereotypical) ∈ G) :
-    strongOptimalSet G f = {(.unmarked, .stereotypical)} := by
+    strongOptimalSet G (ofHarmony f) = {(.unmarked, .stereotypical)} := by
   ext ⟨a, b⟩
-  rw [strongOptimalSet, mem_unblockedSet, blocks_iff_of_strictMono hf, mem_singleton_iff]
+  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, mem_unblockedSet, mem_singleton_iff]
   refine ⟨fun ⟨_, hb⟩ ↦ ?_, ?_⟩
   · cases a <;> cases b
     · rfl
-    · exact (hb ⟨_, hu, .inl rfl, Prod.mk_lt_mk_iff_right.2 (by decide)⟩).elim
-    · exact (hb ⟨_, hu, .inr rfl, Prod.mk_lt_mk_iff_left.2 (by decide)⟩).elim
-    · exact (hb ⟨_, hm, .inl rfl, Prod.mk_lt_mk_iff_right.2 (by decide)⟩).elim
+    · exact (hb ⟨_, hu, .inr ⟨rfl, by decide⟩⟩).elim
+    · exact (hb ⟨_, hu, .inl ⟨rfl, by decide⟩⟩).elim
+    · exact (hb ⟨_, hm, .inr ⟨rfl, by decide⟩⟩).elim
   · rintro ⟨⟩
-    refine ⟨hu, fun ⟨⟨c, d⟩, _, _, hlt⟩ ↦ ?_⟩
-    rcases Prod.lt_iff.1 hlt with ⟨h, -⟩ | ⟨-, h⟩
-    · exact Nat.not_lt_zero _ h
-    · exact Nat.not_lt_zero _ h
+    refine ⟨hu, fun ⟨⟨c, d⟩, _, h⟩ ↦ ?_⟩
+    rcases h with ⟨-, h⟩ | ⟨-, h⟩ <;> exact Nat.not_lt_zero _ h
 
 /-- Strong bidirection pairs the marked form with the marked situation iff the generator excludes
 both mixed pairs, as stipulated in (10). -/
 theorem marked_marked_mem_strongOptimalSet_iff (hf : StrictMono f) :
-    (.marked, .marked) ∈ strongOptimalSet G f ↔
+    (.marked, .marked) ∈ strongOptimalSet G (ofHarmony f) ↔
       (.marked, .marked) ∈ G ∧ (.marked, .stereotypical) ∉ G ∧ (.unmarked, .marked) ∉ G := by
-  rw [strongOptimalSet, mem_unblockedSet, blocks_iff_of_strictMono hf]
-  refine ⟨fun ⟨hG, hb⟩ ↦ ⟨hG, fun h ↦ hb ⟨_, h, .inl rfl, Prod.mk_lt_mk_iff_right.2 (by decide)⟩,
-    fun h ↦ hb ⟨_, h, .inr rfl, Prod.mk_lt_mk_iff_left.2 (by decide)⟩⟩, fun ⟨hG, hs, hu⟩ ↦
-      ⟨hG, fun ⟨⟨c, d⟩, hq, hshare, hlt⟩ ↦ ?_⟩⟩
+  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, mem_unblockedSet]
+  refine ⟨fun ⟨hG, hb⟩ ↦ ⟨hG, fun h ↦ hb ⟨_, h, .inr ⟨rfl, by decide⟩⟩,
+    fun h ↦ hb ⟨_, h, .inl ⟨rfl, by decide⟩⟩⟩, fun ⟨hG, hs, hu⟩ ↦
+      ⟨hG, fun ⟨⟨c, d⟩, hq, hpref⟩ ↦ ?_⟩⟩
   cases c <;> cases d
-  · rcases hshare with h | h <;> cases h
+  · rcases hpref with ⟨h, -⟩ | ⟨h, -⟩ <;> cases h
   · exact hu hq
   · exact hs hq
-  · exact lt_irrefl _ hlt
+  · rcases hpref with ⟨-, h⟩ | ⟨-, h⟩ <;> exact lt_irrefl _ h
 
 theorem superoptimalSet_eq_iconic (hf : StrictMono f) :
-    superoptimalSet univ f = {(.unmarked, .stereotypical), (.marked, .marked)} := by
+    superoptimalSet univ (ofHarmony f) = {(.unmarked, .stereotypical), (.marked, .marked)} := by
   rw [superoptimalSet_eq_graphOn _ iconicity hf finite_univ.isWF (subset_univ _)]
   ext ⟨a, b⟩
   simp only [mem_graphOn, mem_univ, true_and, mem_insert_iff, mem_singleton_iff, Prod.mk.injEq]
@@ -158,12 +156,13 @@ theorem superoptimalSet_eq_iconic (hf : StrictMono f) :
 /-- Weak bidirection derives the division of pragmatic labour (12), pairing unmarked with
 stereotypical and marked with marked. -/
 theorem weak_division_of_labour (hf : StrictMono f) {Q I : Set (Form × Situation)}
-    (h : IsWeakSolution univ f Q I) :
+    (h : IsWeakSolution univ (ofHarmony f) Q I) :
     Q ∩ I = {(.unmarked, .stereotypical), (.marked, .marked)} := by
-  rw [h.inter_eq_superoptimalSet (finite_univ.image f).isWF, superoptimalSet_eq_iconic hf]
+  rw [h.inter_eq_superoptimalSet (wellFoundedOn_ofHarmony (finite_univ.image f).isWF),
+    superoptimalSet_eq_iconic hf]
 
 theorem strongOptimalSet_ssubset_inter (hf : StrictMono f) {Q I : Set (Form × Situation)}
-    (h : IsWeakSolution univ f Q I) : strongOptimalSet univ f ⊂ Q ∩ I := by
+    (h : IsWeakSolution univ (ofHarmony f) Q I) : strongOptimalSet univ (ofHarmony f) ⊂ Q ∩ I := by
   rw [strong_total_blocking hf (mem_univ _) (mem_univ _), weak_division_of_labour hf h, pair_comm]
   exact ssubset_insert (by simp)
 
@@ -222,7 +221,7 @@ theorem dog_outcome_ssubset :
   decide
 
 theorem dog_global_accommodation :
-    superoptimal .univ (harmony (fun _ ↦ 1) .univ) = {((), .global)} := by
+    superoptimal .univ (ofHarmony (harmony (fun _ ↦ 1) .univ)) = {((), .global)} := by
   decide
 
 /-! #### "If Peter has a cat, then his cat is gray" (16), (18)
@@ -244,7 +243,7 @@ theorem cat_outcome :
   decide
 
 theorem cat_intermediate_binding :
-    superoptimal .univ (harmony catAvoidA catWorlds) = {((), .intermediate)} := by
+    superoptimal .univ (ofHarmony (harmony catAvoidA catWorlds)) = {((), .intermediate)} := by
   decide
 
 /-! #### "Every team member will come to the match in her car" (19), (20)
@@ -266,8 +265,8 @@ def ProjectionSite.depth : ProjectionSite → ℕ
 /-- Without global accommodation, BeStrong selects the local reading where the higher-site
 preference selects the intermediate one. -/
 theorem strength_local_height_intermediate :
-    superoptimal boundSites (harmony (fun _ ↦ 1) .univ) = {((), .local)} ∧
-      superoptimal boundSites (ViolationProfile.ofList [fun _ ↦ 1, (·.2.depth)]) =
+    superoptimal boundSites (ofHarmony (harmony (fun _ ↦ 1) .univ)) = {((), .local)} ∧
+      superoptimal boundSites (ofHarmony (ViolationProfile.ofList [fun _ ↦ 1, (·.2.depth)])) =
         {((), .intermediate)} := by
   decide
 
@@ -284,12 +283,12 @@ def accidentAvoidA : Bool × Unit → ℕ
   | (false, _) => 0
 
 theorem accommodation_blocked :
-    superoptimal (Finset.univ : Finset (Bool × Unit)) accidentAvoidA =
+    superoptimal (Finset.univ : Finset (Bool × Unit)) (ofHarmony accidentAvoidA) =
       {(false, ())} := by
   decide
 
 theorem accommodation_blocked_is_Q :
-    Blocks SameMeaning accidentAvoidA ↑(Finset.univ : Finset (Bool × Unit))
+    Blocks (ofHarmony accidentAvoidA).speaker ↑(Finset.univ : Finset (Bool × Unit))
       (true, ()) := by
   decide
 
