@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Semantics.Composition.Parse
 public import Linglib.Syntax.CCG.Application
 
 /-!
@@ -33,6 +34,8 @@ keeps it, composition because applying a composite to an argument is applying tw
 
 * `CCG.exists_application_equivalent`: over first-order categories, a derivation of an atomic
   category with harmonic composition is equivalent to one by application alone.
+* `CCG.meanings_harmonic_eq_application`: so the two grammars give every string the same
+  meanings at an atomic category.
 
 ## Implementation notes
 
@@ -228,5 +231,75 @@ theorem exists_application_equivalent (hW : ∀ c, W c → c.FirstOrder) {a : α
     ∃ e : Derivation W RuleSystem.application (.atom a),
       (e.mapRules RuleSystem.application_le_harmonic).Equivalent d :=
   (sat hW d).2
+
+/-! ### The meanings of a string -/
+
+namespace Derivation
+
+@[simp]
+theorem leaves_toDeriv : ∀ {c : Cat α} (d : Derivation W R c), d.toDeriv.leaves = d.leaves
+  | _, .lex _ _ => rfl
+  | _, .node ru d₁ d₂ => by
+    show (Deriv.binary ru d₁.toDeriv d₂.toDeriv).leaves = d₁.leaves ++ d₂.leaves
+    rw [Term.leaves_binary, leaves_toDeriv d₁, leaves_toDeriv d₂]
+
+/-- The derivations that the terms of a shape are. -/
+def ofTerm : {σ : Signature (Cat α)} → (grammar R).Term W σ →
+    σ.Interpret (Derivation W R)
+  | _, .var w => .lex _ w
+  | _, .func (σ := .prod (.of _) (.of _)) f t => .node f (ofTerm t).1 (ofTerm t).2
+  | _, .func (σ := .nil) f _ => nomatch f
+  | _, .func (σ := .of _) f _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
+  | _, .prod a b => (ofTerm a, ofTerm b)
+  | _, .nil => ⟨⟩
+
+theorem ofArgs_map_toDeriv_ofTerm : ∀ {σ : Signature (Cat α)} (t : (grammar R).Term W σ),
+    Term.ofArgs σ (Signature.Interpret.map (fun _ d ↦ d.toDeriv) σ (ofTerm t)) = t
+  | _, .var _ => rfl
+  | _, .func (σ := .prod (.of _) (.of _)) f t =>
+    congrArg (Term.func f) (ofArgs_map_toDeriv_ofTerm t)
+  | _, .func (σ := .nil) f _ => nomatch f
+  | _, .func (σ := .of _) f _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
+  | _, .prod a b => congrArg₂ Term.prod (ofArgs_map_toDeriv_ofTerm a) (ofArgs_map_toDeriv_ofTerm b)
+  | _, .nil => rfl
+
+/-- A derivation of the grammar of a rule system is the image of a derivation. -/
+theorem toDeriv_ofTerm {c : Cat α} (d : (grammar R).Deriv W c) : (ofTerm d).toDeriv = d :=
+  ofArgs_map_toDeriv_ofTerm d
+
+end Derivation
+
+/-- Over first-order categories, harmonic composition gives a string no meaning at an atomic
+category that application does not give it: the two grammars relate the same strings to the same
+meanings. -/
+theorem meanings_harmonic_eq_application (hW : ∀ c, W c → c.FirstOrder) {Lx : Type}
+    (lex : Lx → List (Sigma W)) {B : Type} (τ : α → Ty B) (D : B → Type)
+    (ρ : ∀ {c : Cat α}, W c → (c.toTy τ).Dom D) (ws : List Lx) (a : α) :
+    meanings lex (inferInstance : (grammar (RuleSystem.harmonic (α := α))).Structure
+        fun c ↦ (c.toTy τ).Dom D) ρ ws (.atom a) =
+      meanings lex (inferInstance : (grammar (RuleSystem.application (α := α))).Structure
+        fun c ↦ (c.toTy τ).Dom D) ρ ws (.atom a) := by
+  refine Set.Subset.antisymm ?_
+    (meanings_subset_of_isExpansionOn
+      (grammarMap_isExpansionOn τ D RuleSystem.application_le_harmonic) ws _)
+  rintro _ ⟨d, hd, rfl⟩
+  obtain ⟨e, he⟩ := exists_application_equivalent hW (Derivation.ofTerm d)
+  refine ⟨e.toDeriv, ?_, ?_⟩
+  · have := he.1
+    rw [Derivation.leaves_mapRules, ← Derivation.leaves_toDeriv,
+      ← Derivation.leaves_toDeriv (Derivation.ofTerm d), Derivation.toDeriv_ofTerm] at this
+    rwa [this]
+  · have := he.2 τ D fun c w ↦ ρ w
+    rw [Derivation.realize_mapRules] at this
+    exact this.trans (congrArg (fun t : (grammar _).Deriv W _ ↦ t.realize _ _)
+      (Derivation.toDeriv_ofTerm d))
 
 end CCG
