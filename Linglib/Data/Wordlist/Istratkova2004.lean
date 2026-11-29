@@ -30,6 +30,9 @@ inductive Cell where
 def Cell.features : Cell → Features
   | .prs_1sg => { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.first }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.prs_1sg]
+
 def Lexemes.zapisa : CLDF.Wordlist.Lexeme :=
   { id := "zapisa", languageId := "bulg1262", parameterId := "put_down_in_writing",
     pos := ↑UD.UPOS.VERB }
@@ -620,6 +623,22 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .naprerazdam => Lexemes.naprerazdam
   | .ponarazkaza => Lexemes.ponarazkaza
   | .izponaprerazkaza => Lexemes.izponaprerazkaza
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.zapisa, .napisa, .prepisa, .podpisa, .doveda, .zaveda, .izveda,
+  .vida, .zavida, .obuja, .preobuja, .misla, .obicam, .znam, .blesta, .spa, .pisa, .ziveja, .ceta,
+  .izmisla, .zaobicam, .poznam, .zablesta, .blesna, .zaspa, .doziveja, .proceta, .kupa, .dam,
+  .izkupa, .prodam, .zavisa, .visa, .podleza, .leza, .predcuvstvam, .cuvstvam, .predsestvam,
+  .sestvam, .predstoja, .stoja, .otstoja, .otstoja_2, .izponarazprodam, .izkaza, .razkaza, .izdam,
+  .razdam, .izrazkaza, .izrazdam, .nadam, .nakaza, .izponakaza, .razpreprodam, .popreprodam,
+  .napreprodam, .naprerazkaza, .izpreprodam, .izprerazkaza, .porazpreprodam, .izrazpreprodam,
+  .napreprodam_2, .naprodam, .ponaprodam, .narazprodam, .iznaprodam, .izponaprodam, .izporazprodam,
+  .izpopreprodam, .porazprodam, .poizprodam, .poprodam, .poprodavam, .zaizponareda, .zapeja,
+  .doprodam, .dopreprodam, .dorazpreprodam, .doprerazprodam, .doizporazpreprodam, .podoizrazprodam,
+  .zadoizponarazpreprodam, .dopeja, .popeja, .poigraja, .izprodam, .izpoprodam, .iznarazkaza,
+  .izporazkaza, .izponarazkaza, .zaizponarazkaza, .prerazprodam, .izpoproceta, .pozapeja,
+  .izponareza, .napoprodam, .razpoprodam, .prenarazdam, .poprenarazdam, .naprerazdam, .ponarazkaza,
+  .izponaprerazkaza]
 
 def f_1a : Form Cell :=
   { id := "istratkova2004_1a"
@@ -2785,6 +2804,185 @@ def t1_po_na_raz_kazha.analysis : Analysis :=
 def t1_iz_po_na_pre_raz_kazha.analysis : Analysis :=
   { form := t1_iz_po_na_pre_raz_kazha,
     stack := some "completive iz-, distributive po-, cumulative na-, repetitive pre-, lexical raz-" }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .zapisa => fun
+    | .prs_1sg => [Wordlist.f_1a.analysis, Wordlist.f_1a_ipf.analysis]
+  | .napisa => fun
+    | .prs_1sg => [Wordlist.f_1b.analysis, Wordlist.f_1b_ipf.analysis]
+  | .prepisa => fun
+    | .prs_1sg => [Wordlist.f_1c.analysis, Wordlist.f_1c_ipf.analysis]
+  | .podpisa => fun
+    | .prs_1sg => [Wordlist.f_1d.analysis, Wordlist.f_1d_ipf.analysis]
+  | .doveda => fun
+    | .prs_1sg => [Wordlist.f_1e.analysis, Wordlist.f_1e_ipf.analysis]
+  | .zaveda => fun
+    | .prs_1sg => [Wordlist.f_1f.analysis, Wordlist.f_1f_ipf.analysis]
+  | .izveda => fun
+    | .prs_1sg => [Wordlist.f_1g.analysis, Wordlist.f_1g_ipf.analysis]
+  | .vida => fun
+    | .prs_1sg => [Wordlist.f_1h.analysis, Wordlist.f_1h_ipf.analysis]
+  | .zavida => fun
+    | .prs_1sg => [Wordlist.f_1i.analysis, Wordlist.f_1i_ipf.analysis]
+  | .obuja => fun
+    | .prs_1sg => [Wordlist.f_1j.analysis, Wordlist.f_1j_ipf.analysis]
+  | .preobuja => fun
+    | .prs_1sg => [Wordlist.f_1k.analysis, Wordlist.f_1k_ipf.analysis]
+  | .misla => fun
+    | .prs_1sg => [Wordlist.f_2a.analysis]
+  | .obicam => fun
+    | .prs_1sg => [Wordlist.f_2b.analysis]
+  | .znam => fun
+    | .prs_1sg => [Wordlist.f_2c.analysis]
+  | .blesta => fun
+    | .prs_1sg => [Wordlist.f_2d.analysis]
+  | .spa => fun
+    | .prs_1sg => [Wordlist.f_2e.analysis]
+  | .pisa => fun
+    | .prs_1sg => [Wordlist.f_2f.analysis]
+  | .ziveja => fun
+    | .prs_1sg => [Wordlist.f_2g.analysis]
+  | .ceta => fun
+    | .prs_1sg => [Wordlist.f_2h.analysis]
+  | .izmisla => fun
+    | .prs_1sg => [Wordlist.f_3a.analysis, Wordlist.f_3a_ipf.analysis]
+  | .zaobicam => fun
+    | .prs_1sg => [Wordlist.f_3b.analysis, Wordlist.f_3b_ipf.analysis]
+  | .poznam => fun
+    | .prs_1sg => [Wordlist.f_3c.analysis, Wordlist.f_3c_ipf.analysis]
+  | .zablesta => fun
+    | .prs_1sg => [Wordlist.f_3d.analysis, Wordlist.f_3d_ipf.analysis]
+  | .blesna => fun
+    | .prs_1sg => [Wordlist.f_3e.analysis, Wordlist.f_3e_ipf.analysis]
+  | .zaspa => fun
+    | .prs_1sg => [Wordlist.f_3f.analysis, Wordlist.f_3f_ipf.analysis]
+  | .doziveja => fun
+    | .prs_1sg => [Wordlist.f_3h.analysis, Wordlist.f_3h_ipf.analysis]
+  | .proceta => fun
+    | .prs_1sg => [Wordlist.f_3i.analysis, Wordlist.f_3i_ipf.analysis]
+  | .kupa => fun
+    | .prs_1sg => [Wordlist.f_4a.analysis, Wordlist.f_4a_ipf.analysis]
+  | .dam => fun
+    | .prs_1sg => [Wordlist.f_4b.analysis, Wordlist.f_4b_ipf.analysis]
+  | .izkupa => fun
+    | .prs_1sg => [Wordlist.f_5a.analysis, Wordlist.f_5a_ipf.analysis]
+  | .prodam => fun
+    | .prs_1sg => [Wordlist.f_5b.analysis, Wordlist.f_5b_ipf.analysis]
+  | .zavisa => fun
+    | .prs_1sg => [Wordlist.f_6a.analysis]
+  | .visa => fun
+    | .prs_1sg => [Wordlist.f_6a_base.analysis]
+  | .podleza => fun
+    | .prs_1sg => [Wordlist.f_6b.analysis]
+  | .leza => fun
+    | .prs_1sg => [Wordlist.f_6b_base.analysis]
+  | .predcuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c.analysis]
+  | .cuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c_base.analysis]
+  | .predsestvam => fun
+    | .prs_1sg => [Wordlist.f_6d.analysis]
+  | .sestvam => fun
+    | .prs_1sg => [Wordlist.f_6d_base.analysis]
+  | .predstoja => fun
+    | .prs_1sg => [Wordlist.f_6e.analysis]
+  | .stoja => fun
+    | .prs_1sg => [Wordlist.f_6e_base.analysis]
+  | .otstoja => fun
+    | .prs_1sg => [Wordlist.f_6f.analysis]
+  | .otstoja_2 => fun
+    | .prs_1sg => [Wordlist.f_7.analysis, Wordlist.f_7_ipf.analysis]
+  | .izponarazprodam => fun
+    | .prs_1sg => [Wordlist.f_11.analysis]
+  | .izkaza => fun
+    | .prs_1sg => [Wordlist.f_12a.analysis]
+  | .razkaza => fun
+    | .prs_1sg => [Wordlist.f_12b.analysis]
+  | .izdam => fun
+    | .prs_1sg => [Wordlist.f_12c.analysis]
+  | .razdam => fun
+    | .prs_1sg => [Wordlist.f_12d.analysis]
+  | .izrazkaza => fun
+    | .prs_1sg => [Wordlist.f_13a.analysis]
+  | .izrazdam => fun
+    | .prs_1sg => [Wordlist.f_13b.analysis]
+  | .nadam => fun
+    | .prs_1sg => [Wordlist.f_14a.analysis]
+  | .nakaza => fun
+    | .prs_1sg => [Wordlist.f_14b.analysis]
+  | .izponakaza => fun
+    | .prs_1sg => [Wordlist.f_15.analysis]
+  | .razpreprodam => fun
+    | .prs_1sg => [Wordlist.f_18a.analysis]
+  | .popreprodam => fun
+    | .prs_1sg => [Wordlist.f_18b.analysis]
+  | .porazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_19a.analysis]
+  | .izrazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_19b.analysis]
+  | .napreprodam_2 => fun
+    | .prs_1sg => [Wordlist.f_20b.analysis]
+  | .naprodam => fun
+    | .prs_1sg => [Wordlist.f_20c.analysis]
+  | .ponaprodam => fun
+    | .prs_1sg => [Wordlist.f_20d.analysis]
+  | .izponaprodam => fun
+    | .prs_1sg => [Wordlist.f_21a.analysis]
+  | .izporazprodam => fun
+    | .prs_1sg => [Wordlist.f_21b.analysis]
+  | .izpopreprodam => fun
+    | .prs_1sg => [Wordlist.f_21c.analysis]
+  | .porazprodam => fun
+    | .prs_1sg => [Wordlist.f_23b.analysis]
+  | .poizprodam => fun
+    | .prs_1sg => [Wordlist.f_23d.analysis]
+  | .poprodam => fun
+    | .prs_1sg => [Wordlist.f_23e.analysis]
+  | .poprodavam => fun
+    | .prs_1sg => [Wordlist.f_23f.analysis]
+  | .zaizponareda => fun
+    | .prs_1sg => [Wordlist.f_24a_alt.analysis]
+  | .zapeja => fun
+    | .prs_1sg => [Wordlist.f_24b.analysis, Wordlist.f_24b_ipf.analysis]
+  | .doprodam => fun
+    | .prs_1sg => [Wordlist.f_25a.analysis]
+  | .dopreprodam => fun
+    | .prs_1sg => [Wordlist.f_25b.analysis]
+  | .dorazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25c1.analysis]
+  | .doprerazprodam => fun
+    | .prs_1sg => [Wordlist.f_25c2.analysis]
+  | .doizporazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25d.analysis]
+  | .podoizrazprodam => fun
+    | .prs_1sg => [Wordlist.f_25e.analysis]
+  | .dopeja => fun
+    | .prs_1sg => [Wordlist.f_25g.analysis, Wordlist.f_25g_ipf.analysis]
+  | .popeja => fun
+    | .prs_1sg => [Wordlist.f_26a.analysis, Wordlist.f_26a_ipf.analysis]
+  | .poigraja => fun
+    | .prs_1sg => [Wordlist.f_26b.analysis, Wordlist.f_26b_ipf.analysis]
+  | .izpoprodam => fun
+    | .prs_1sg => [Wordlist.f_27c.analysis]
+  | .izporazkaza => fun
+    | .prs_1sg => [Wordlist.f_28c.analysis]
+  | .izponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_28d.analysis]
+  | .zaizponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_29.analysis]
+  | .izpoproceta => fun
+    | .prs_1sg => [Wordlist.f_33a.analysis]
+  | .pozapeja => fun
+    | .prs_1sg => [Wordlist.f_34a.analysis]
+  | .izponareza => fun
+    | .prs_1sg => [Wordlist.f_35a.analysis]
+  | .ponarazkaza => fun
+    | .prs_1sg => [Wordlist.t1_po_na_raz_kazha.analysis]
+  | .izponaprerazkaza => fun
+    | .prs_1sg => [Wordlist.t1_iz_po_na_pre_raz_kazha.analysis]
+  | _ => fun _ => []
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.zapisa, Lexemes.napisa, Lexemes.prepisa,

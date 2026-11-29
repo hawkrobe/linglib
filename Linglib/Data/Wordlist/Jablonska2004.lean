@@ -51,6 +51,10 @@ def Cell.features : Cell → Features
   | .prs_2sg => { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.second }
   | .prs_3sg => { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.third }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.inf, .pst_pl_vir, .pst_m_sg_1, .pst_f_sg, .pst_vir_1pl, .prs_2sg,
+  .prs_3sg]
+
 def Lexemes.posiwiec : CLDF.Wordlist.Lexeme :=
   { id := "posiwiec", languageId := "poli1260", parameterId := "turn_grey", pos := ↑UD.UPOS.VERB }
 
@@ -558,6 +562,20 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .polec => Lexemes.polec
   | .pogrzybiec => Lexemes.pogrzybiec
   | .poporownywalismy => Lexemes.poporownywalismy
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.posiwiec, .pojasniec, .poczerwieniec, .posmutniec, .drozec,
+  .zieleniec, .pociemniec, .zciemniec, .podrozec, .zdrozec, .postarzec_sie, .zestarzec_sie,
+  .pobabieli, .poprzeczytywalem, .poprzeczytalem, .poczytac, .pograc, .pochodzic, .popalic,
+  .pochowala, .poprzepisywala, .pospiewali, .powchodzili, .przepisac, .robiac, .gwizdywac,
+  .poprzepisywac, .pomarznac, .pogluchnac, .powiednac, .poslepnac, .postracic, .poobkopac,
+  .powyrzucic, .poobkopywac, .powyrzucac, .powarknac, .pokopnac, .pomachnac, .machniesz,
+  .powarknywac, .pojsc, .pobiec, .poleciec, .pociagnac, .pobiegac, .polatac, .pociagac, .zajasniec,
+  .pokochac, .polubic, .posiedziec, .poczytywac, .pogrywac, .pochadzac, .popalac, .poplakiwac,
+  .pokaslywac, .pomiaukiwac, .pogwizdywac, .pokroczac, .potanczac, .pokochiwac, .grywac,
+  .popogrywac, .popopalac, .podjesc, .pomiauknac, .podmuchiwala, .stracic, .zrobic, .schowac,
+  .pobrudzic, .pobic, .pochwalic, .zdziczac, .wygasnac, .zgasnac, .podszepnac, .szeptac, .doplywa,
+  .ponizyc, .pocieszyc, .porownac, .pozwac, .polec, .pogrzybiec, .poporownywalismy]
 
 def f_3a : Form Cell :=
   { id := "jablonska2004_3a"
@@ -2540,6 +2558,217 @@ def f_83a.analysis : Analysis :=
   { form := f_83a,
     layers := some "lexical po-, Secondary Imperfective, po- in Asp3",
     reading := some "distributive" }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .posiwiec => fun
+    | .inf => [Wordlist.f_3a.analysis]
+    | _ => []
+  | .pojasniec => fun
+    | .inf => [Wordlist.f_3b.analysis]
+    | _ => []
+  | .poczerwieniec => fun
+    | .inf => [Wordlist.f_3c.analysis]
+    | _ => []
+  | .posmutniec => fun
+    | .inf => [Wordlist.f_3d.analysis]
+    | _ => []
+  | .drozec => fun
+    | .inf => [Wordlist.f_8a.analysis]
+    | _ => []
+  | .zieleniec => fun
+    | .inf => [Wordlist.f_9a.analysis]
+    | _ => []
+  | .pociemniec => fun
+    | .inf => [Wordlist.f_10a_po.analysis]
+    | _ => []
+  | .zciemniec => fun
+    | .inf => [Wordlist.f_10a_z.analysis]
+    | _ => []
+  | .podrozec => fun
+    | .inf => [Wordlist.f_10b_po.analysis]
+    | _ => []
+  | .zdrozec => fun
+    | .inf => [Wordlist.f_10b_z.analysis]
+    | _ => []
+  | .postarzec_sie => fun
+    | .inf => [Wordlist.f_10c_po.analysis]
+    | _ => []
+  | .zestarzec_sie => fun
+    | .inf => [Wordlist.f_10c_z.analysis]
+    | _ => []
+  | .pobabieli => fun
+    | .pst_pl_vir => [Wordlist.f_23a.analysis]
+    | _ => []
+  | .poprzeczytywalem => fun
+    | .pst_m_sg_1 => [Wordlist.f_24a.analysis]
+    | _ => []
+  | .poczytac => fun
+    | .inf => [Wordlist.f_27a.analysis]
+    | _ => []
+  | .pograc => fun
+    | .inf => [Wordlist.f_27b.analysis]
+    | _ => []
+  | .pochodzic => fun
+    | .inf => [Wordlist.f_27c.analysis]
+    | _ => []
+  | .popalic => fun
+    | .inf => [Wordlist.f_27d.analysis]
+    | _ => []
+  | .pochowala => fun
+    | .pst_f_sg => [Wordlist.f_28a.analysis]
+    | _ => []
+  | .poprzepisywala => fun
+    | .pst_f_sg => [Wordlist.f_28b.analysis]
+    | _ => []
+  | .pospiewali => fun
+    | .pst_pl_vir => [Wordlist.f_28c.analysis]
+    | _ => []
+  | .powchodzili => fun
+    | .pst_pl_vir => [Wordlist.f_28d.analysis]
+    | _ => []
+  | .przepisac => fun
+    | .inf => [Wordlist.f_30.analysis, Wordlist.f_31a.analysis]
+    | _ => []
+  | .poprzepisywac => fun
+    | .prs_2sg => [Wordlist.f_33b.analysis]
+    | .inf => [Wordlist.f_34a.analysis]
+    | _ => []
+  | .pomarznac => fun
+    | .inf => [Wordlist.f_39a.analysis]
+    | _ => []
+  | .pogluchnac => fun
+    | .inf => [Wordlist.f_39b.analysis]
+    | _ => []
+  | .powiednac => fun
+    | .inf => [Wordlist.f_39c.analysis]
+    | _ => []
+  | .poslepnac => fun
+    | .inf => [Wordlist.f_39d.analysis]
+    | _ => []
+  | .poobkopywac => fun
+    | .inf => [Wordlist.f_43a.analysis]
+    | _ => []
+  | .powyrzucac => fun
+    | .inf => [Wordlist.f_43b.analysis]
+    | _ => []
+  | .machniesz => fun
+    | .inf => [Wordlist.f_46a.analysis]
+    | .prs_2sg => [Wordlist.f_46b.analysis]
+    | _ => []
+  | .pojsc => fun
+    | .inf => [Wordlist.f_50a.analysis]
+    | _ => []
+  | .pobiec => fun
+    | .inf => [Wordlist.f_50b.analysis]
+    | _ => []
+  | .poleciec => fun
+    | .inf => [Wordlist.f_50c.analysis]
+    | _ => []
+  | .pociagnac => fun
+    | .inf => [Wordlist.f_50d.analysis]
+    | _ => []
+  | .pobiegac => fun
+    | .inf => [Wordlist.f_51b.analysis]
+    | _ => []
+  | .polatac => fun
+    | .inf => [Wordlist.f_51c.analysis]
+    | _ => []
+  | .pociagac => fun
+    | .inf => [Wordlist.f_51d.analysis]
+    | _ => []
+  | .zajasniec => fun
+    | .inf => [Wordlist.f_53.analysis]
+    | _ => []
+  | .pokochac => fun
+    | .inf => [Wordlist.f_54a.analysis]
+    | _ => []
+  | .polubic => fun
+    | .inf => [Wordlist.f_54b.analysis]
+    | _ => []
+  | .posiedziec => fun
+    | .inf => [Wordlist.fn21.analysis]
+    | _ => []
+  | .pogrywac => fun
+    | .inf => [Wordlist.f_56b.analysis]
+    | _ => []
+  | .popalac => fun
+    | .inf => [Wordlist.f_56d.analysis]
+    | _ => []
+  | .poplakiwac => fun
+    | .inf => [Wordlist.f_57a.analysis]
+    | _ => []
+  | .pokaslywac => fun
+    | .inf => [Wordlist.f_57b.analysis]
+    | _ => []
+  | .pomiaukiwac => fun
+    | .inf => [Wordlist.f_57c.analysis]
+    | _ => []
+  | .pogwizdywac => fun
+    | .inf => [Wordlist.f_57d.analysis]
+    | _ => []
+  | .grywac => fun
+    | .inf => [Wordlist.f_60_bare.analysis]
+    | _ => []
+  | .podjesc => fun
+    | .inf => [Wordlist.f_62a.analysis, Wordlist.f_62b.analysis]
+    | _ => []
+  | .podmuchiwala => fun
+    | .pst_f_sg => [Wordlist.f_65a.analysis]
+    | _ => []
+  | .stracic => fun
+    | .inf => [Wordlist.f_67a_pf.analysis]
+    | _ => []
+  | .zrobic => fun
+    | .inf => [Wordlist.f_67b_pf.analysis]
+    | _ => []
+  | .schowac => fun
+    | .inf => [Wordlist.f_67c_pf.analysis]
+    | _ => []
+  | .pobrudzic => fun
+    | .inf => [Wordlist.f_69a_pf.analysis]
+    | _ => []
+  | .pobic => fun
+    | .inf => [Wordlist.f_69b_pf.analysis]
+    | _ => []
+  | .pochwalic => fun
+    | .inf => [Wordlist.f_69c_pf.analysis]
+    | _ => []
+  | .wygasnac => fun
+    | .inf => [Wordlist.f_75a.analysis, Wordlist.f_77.analysis]
+    | _ => []
+  | .zgasnac => fun
+    | .inf => [Wordlist.f_75b.analysis]
+    | _ => []
+  | .podszepnac => fun
+    | .inf => [Wordlist.f_79a.analysis, Wordlist.f_79d.analysis]
+    | _ => []
+  | .szeptac => fun
+    | .inf => [Wordlist.f_79c.analysis]
+    | _ => []
+  | .doplywa => fun
+    | .prs_3sg => [Wordlist.f_80b.analysis]
+    | _ => []
+  | .ponizyc => fun
+    | .inf => [Wordlist.f_81a.analysis, Wordlist.f_82a.analysis]
+    | _ => []
+  | .pocieszyc => fun
+    | .inf => [Wordlist.f_81b.analysis, Wordlist.f_82b.analysis]
+    | _ => []
+  | .porownac => fun
+    | .inf => [Wordlist.f_81c.analysis, Wordlist.f_82c.analysis]
+    | _ => []
+  | .pozwac => fun
+    | .inf => [Wordlist.f_81d.analysis, Wordlist.f_82d.analysis]
+    | _ => []
+  | .polec => fun
+    | .inf => [Wordlist.f_81e.analysis]
+    | _ => []
+  | .poporownywalismy => fun
+    | .pst_vir_1pl => [Wordlist.f_83a.analysis]
+    | _ => []
+  | _ => fun _ => []
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.posiwiec, Lexemes.pojasniec,

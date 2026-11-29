@@ -228,6 +228,14 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .root_tzib => Lexemes.root_tzib
   | .root_patan => Lexemes.root_patan
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.root_xik, .root_chonh, .root_jax, .root_chel, .root_tek,
+  .root_mak_hit, .root_il, .root_chak, .root_bo, .root_man, .root_kal, .root_tzil, .root_yam,
+  .root_mak, .root_bat, .root_way, .root_key, .root_jaw, .root_ok, .root_bey, .root_ul, .root_el,
+  .root_chot, .root_jenh, .root_chek, .root_lich, .root_bul, .root_kot, .root_tel, .root_chet,
+  .root_pat, .root_katzitz, .root_ixim, .root_winak, .root_chanhal, .root_atis, .root_tzib,
+  .root_patan]
+
 def xik : Form Cell :=
   { id := "coon2019_xik"
     lexeme := Lexemes.root_xik
@@ -775,6 +783,48 @@ def tzib.analysis : Analysis :=
 def patan.analysis : Analysis :=
   { form := patan,
     rootClass := RootClass.nom }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .root_xik => fun _ => [Wordlist.xik.analysis]
+  | .root_chonh => fun _ => [Wordlist.chonh.analysis]
+  | .root_jax => fun _ => [Wordlist.jax.analysis]
+  | .root_chel => fun _ => [Wordlist.chel.analysis]
+  | .root_tek => fun _ => [Wordlist.tek.analysis]
+  | .root_mak_hit => fun _ => [Wordlist.mak_hit.analysis]
+  | .root_il => fun _ => [Wordlist.il.analysis]
+  | .root_chak => fun _ => [Wordlist.chak.analysis]
+  | .root_bo => fun _ => [Wordlist.bo.analysis]
+  | .root_man => fun _ => [Wordlist.man.analysis]
+  | .root_kal => fun _ => [Wordlist.kal.analysis]
+  | .root_tzil => fun _ => [Wordlist.tzil.analysis]
+  | .root_yam => fun _ => [Wordlist.yam.analysis]
+  | .root_mak => fun _ => [Wordlist.mak.analysis]
+  | .root_bat => fun _ => [Wordlist.bat.analysis]
+  | .root_way => fun _ => [Wordlist.way.analysis]
+  | .root_key => fun _ => [Wordlist.key.analysis]
+  | .root_jaw => fun _ => [Wordlist.jaw.analysis]
+  | .root_ok => fun _ => [Wordlist.ok.analysis]
+  | .root_bey => fun _ => [Wordlist.bey.analysis]
+  | .root_ul => fun _ => [Wordlist.ul.analysis]
+  | .root_el => fun _ => [Wordlist.el.analysis]
+  | .root_chot => fun _ => [Wordlist.chot.analysis]
+  | .root_jenh => fun _ => [Wordlist.jenh.analysis]
+  | .root_chek => fun _ => [Wordlist.chek.analysis]
+  | .root_lich => fun _ => [Wordlist.lich.analysis]
+  | .root_bul => fun _ => [Wordlist.bul.analysis]
+  | .root_kot => fun _ => [Wordlist.kot.analysis]
+  | .root_tel => fun _ => [Wordlist.tel.analysis]
+  | .root_chet => fun _ => [Wordlist.chet.analysis]
+  | .root_pat => fun _ => [Wordlist.pat.analysis]
+  | .root_katzitz => fun _ => [Wordlist.katzitz.analysis]
+  | .root_ixim => fun _ => [Wordlist.ixim.analysis]
+  | .root_winak => fun _ => [Wordlist.winak.analysis]
+  | .root_chanhal => fun _ => [Wordlist.chanhal.analysis]
+  | .root_atis => fun _ => [Wordlist.atis.analysis]
+  | .root_tzib => fun _ => [Wordlist.tzib.analysis]
+  | .root_patan => fun _ => [Wordlist.patan.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.root_xik, Lexemes.root_chonh, Lexemes.root_jax,

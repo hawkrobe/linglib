@@ -72,6 +72,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .workable => Lexemes.workable
   | .unsuppressable => Lexemes.unsuppressable
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.carlessness, .baldness, .bigness, .blackness, .britishness,
+  .awareness, .readable, .workable, .unsuppressable]
+
 def carlessness : Form Cell :=
   { id := "booij2010_carlessness"
     lexeme := Lexemes.carlessness

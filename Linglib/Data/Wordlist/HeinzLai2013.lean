@@ -47,6 +47,9 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .end_gen => Lexemes.end_gen
   | .stamp_gen => Lexemes.stamp_gen
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.rope_gen, .hand_gen, .end_gen, .stamp_gen]
+
 def ipin : Form Cell :=
   { id := "heinzlai2013_ipin"
     lexeme := Lexemes.rope_gen
@@ -125,6 +128,14 @@ def sonun.analysis : Analysis :=
 def pulun.analysis : Analysis :=
   { form := pulun,
     underlying := "/pul-un/" }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .rope_gen => fun _ => [Wordlist.ipin.analysis]
+  | .hand_gen => fun _ => [Wordlist.elin.analysis]
+  | .end_gen => fun _ => [Wordlist.sonun.analysis]
+  | .stamp_gen => fun _ => [Wordlist.pulun.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.rope_gen, Lexemes.hand_gen, Lexemes.end_gen,

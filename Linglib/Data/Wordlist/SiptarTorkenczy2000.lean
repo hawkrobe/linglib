@@ -312,6 +312,16 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .jungle => Lexemes.jungle
   | .jungle_iness => Lexemes.jungle_iness
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.house, .house_1pl, .house_abl, .house_dat, .house_all, .fire,
+  .fire_1pl, .fire_abl, .fire_dat, .fire_all, .water, .water_1pl, .water_abl, .water_dat,
+  .water_all, .red, .red_1pl, .red_abl, .red_dat, .red_all, .nuance, .nuance_1pl, .nuance_abl,
+  .nuance_dat, .nuance_all, .old, .old_1pl, .old_abl, .old_dat, .old_all, .wart, .wart_1pl,
+  .wart_abl, .wart_dat, .wart_all, .driver, .driver_1pl, .driver_abl, .driver_dat, .driver_all,
+  .paper, .paper_1pl, .paper_abl, .paper_dat, .paper_all, .bridge, .bridge_1pl, .bridge_abl,
+  .bridge_dat, .bridge_all, .codex, .codex_1pl, .codex_abl, .codex_dat, .codex_all, .jungle,
+  .jungle_iness]
+
 def haz : Form Cell :=
   { id := "siptartorkenczy2000_haz"
     lexeme := Lexemes.house
@@ -1149,6 +1159,67 @@ def dzsungelban.analysis : Analysis :=
 
 def dzsungelben.analysis : Analysis :=
   { form := dzsungelben }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .house => fun _ => [Wordlist.haz.analysis]
+  | .house_1pl => fun _ => [Wordlist.hazunk.analysis]
+  | .house_abl => fun _ => [Wordlist.haztol.analysis]
+  | .house_dat => fun _ => [Wordlist.haznak.analysis]
+  | .house_all => fun _ => [Wordlist.hazhoz.analysis]
+  | .fire => fun _ => [Wordlist.tuz.analysis]
+  | .fire_1pl => fun _ => [Wordlist.tuzunk.analysis]
+  | .fire_abl => fun _ => [Wordlist.tuztol.analysis]
+  | .fire_dat => fun _ => [Wordlist.tuznek.analysis]
+  | .fire_all => fun _ => [Wordlist.tuzhoz.analysis]
+  | .water => fun _ => [Wordlist.viz.analysis]
+  | .water_1pl => fun _ => [Wordlist.vizunk.analysis]
+  | .water_abl => fun _ => [Wordlist.viztol.analysis]
+  | .water_dat => fun _ => [Wordlist.viznek.analysis]
+  | .water_all => fun _ => [Wordlist.vizhez.analysis]
+  | .red => fun _ => [Wordlist.piros.analysis]
+  | .red_1pl => fun _ => [Wordlist.pirosunk.analysis]
+  | .red_abl => fun _ => [Wordlist.pirostol.analysis]
+  | .red_dat => fun _ => [Wordlist.pirosnak.analysis]
+  | .red_all => fun _ => [Wordlist.piroshoz.analysis]
+  | .nuance => fun _ => [Wordlist.nuansz.analysis]
+  | .nuance_1pl => fun _ => [Wordlist.nuanszunk.analysis]
+  | .nuance_abl => fun _ => [Wordlist.nuansztol.analysis]
+  | .nuance_dat => fun _ => [Wordlist.nuansznak.analysis]
+  | .nuance_all => fun _ => [Wordlist.nuanszhoz.analysis]
+  | .old => fun _ => [Wordlist.oreg.analysis]
+  | .old_1pl => fun _ => [Wordlist.oregunk.analysis]
+  | .old_abl => fun _ => [Wordlist.oregtol.analysis]
+  | .old_dat => fun _ => [Wordlist.oregnek.analysis]
+  | .old_all => fun _ => [Wordlist.oreghez.analysis]
+  | .wart => fun _ => [Wordlist.szemolcs.analysis]
+  | .wart_1pl => fun _ => [Wordlist.szemolcsunk.analysis]
+  | .wart_abl => fun _ => [Wordlist.szemolcstol.analysis]
+  | .wart_dat => fun _ => [Wordlist.szemolcsnek.analysis]
+  | .wart_all => fun _ => [Wordlist.szemolcshoz.analysis]
+  | .driver => fun _ => [Wordlist.sofor.analysis]
+  | .driver_1pl => fun _ => [Wordlist.soforunk.analysis]
+  | .driver_abl => fun _ => [Wordlist.sofortol.analysis]
+  | .driver_dat => fun _ => [Wordlist.sofornek.analysis]
+  | .driver_all => fun _ => [Wordlist.soforhoz.analysis]
+  | .paper => fun _ => [Wordlist.papir.analysis]
+  | .paper_1pl => fun _ => [Wordlist.papirunk.analysis]
+  | .paper_abl => fun _ => [Wordlist.papirtol.analysis]
+  | .paper_dat => fun _ => [Wordlist.papirnak.analysis]
+  | .paper_all => fun _ => [Wordlist.papirhoz.analysis]
+  | .bridge => fun _ => [Wordlist.hid.analysis]
+  | .bridge_1pl => fun _ => [Wordlist.hidunk.analysis]
+  | .bridge_abl => fun _ => [Wordlist.hidtol.analysis]
+  | .bridge_dat => fun _ => [Wordlist.hidnak.analysis]
+  | .bridge_all => fun _ => [Wordlist.hidhoz.analysis]
+  | .codex => fun _ => [Wordlist.kodex.analysis]
+  | .codex_1pl => fun _ => [Wordlist.kodexunk.analysis]
+  | .codex_abl => fun _ => [Wordlist.kodextol.analysis]
+  | .codex_dat => fun _ => [Wordlist.kodexnek.analysis]
+  | .codex_all => fun _ => [Wordlist.kodexhez.analysis]
+  | .jungle => fun _ => [Wordlist.dzsungel.analysis]
+  | .jungle_iness => fun _ => [Wordlist.dzsungelban.analysis, Wordlist.dzsungelben.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.house, Lexemes.house_1pl, Lexemes.house_abl,

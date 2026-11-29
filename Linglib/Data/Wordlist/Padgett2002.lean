@@ -42,6 +42,9 @@ def Cell.features : Cell → Features
   | .nom_pl => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur }
   | .gen_pl => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.nom_sg, .acc_sg, .gen_sg, .nom_pl, .gen_pl]
+
 def Lexemes.rope : CLDF.Wordlist.Lexeme :=
   { id := "rope", languageId := "nucl1301", parameterId := "rope", label := "ip",
     pos := ↑UD.UPOS.NOUN }
@@ -132,6 +135,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .school => Lexemes.school
   | .police_station => Lexemes.police_station
   | .fork => Lexemes.fork
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.rope, .girl, .face, .stamp, .hand, .stalk, .village, .«end»,
+  .system, .petrol, .question, .school, .police_station, .fork]
 
 def ip : Form Cell :=
   { id := "padgett2002_ip"

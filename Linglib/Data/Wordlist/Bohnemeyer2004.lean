@@ -259,6 +259,12 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .cause_to_buzz => Lexemes.cause_to_buzz
   | .erect => Lexemes.erect
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.work, .play, .eat, .roll, .move, .buzz, .squeak, .shake, .slide,
+  .stir, .whirl, .flick, .turn, .die, .fall, .get_tired, .deteriorate, .ascend, .last, .rot,
+  .blacken, .shrink, .stand_up, .sit_down, .lie_down, .kneel, .make, .play_with, .kill, .fell,
+  .cause_to_move, .eat_something, .cause_to_roll, .cause_to_buzz, .erect]
+
 def meyah : Form Cell :=
   { id := "bohnemeyer2004_meyah"
     lexeme := Lexemes.work
@@ -800,6 +806,45 @@ def tsiirin_t.analysis : Analysis :=
 def wal_kunt.analysis : Analysis :=
   { form := wal_kunt,
     stemClass := StemClass.transitive }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .work => fun _ => [Wordlist.meyah.analysis]
+  | .play => fun _ => [Wordlist.baaxal.analysis]
+  | .eat => fun _ => [Wordlist.haan.analysis]
+  | .roll => fun _ => [Wordlist.balak.analysis]
+  | .move => fun _ => [Wordlist.peek.analysis]
+  | .buzz => fun _ => [Wordlist.tsiirin.analysis]
+  | .squeak => fun _ => [Wordlist.nikich.analysis]
+  | .shake => fun _ => [Wordlist.chiik.analysis]
+  | .slide => fun _ => [Wordlist.haarax.analysis]
+  | .stir => fun _ => [Wordlist.huuy.analysis]
+  | .whirl => fun _ => [Wordlist.mosoon.analysis]
+  | .flick => fun _ => [Wordlist.pirix.analysis]
+  | .turn => fun _ => [Wordlist.walak.analysis]
+  | .die => fun _ => [Wordlist.kim.analysis]
+  | .fall => fun _ => [Wordlist.luub.analysis]
+  | .get_tired => fun _ => [Wordlist.kan.analysis]
+  | .deteriorate => fun _ => [Wordlist.lab.analysis]
+  | .ascend => fun _ => [Wordlist.nak.analysis]
+  | .last => fun _ => [Wordlist.tiil.analysis]
+  | .rot => fun _ => [Wordlist.tsuk.analysis]
+  | .blacken => fun _ => [Wordlist.booxtal.analysis]
+  | .shrink => fun _ => [Wordlist.chichantal.analysis]
+  | .stand_up => fun _ => [Wordlist.waltal.analysis]
+  | .sit_down => fun _ => [Wordlist.kultal.analysis]
+  | .lie_down => fun _ => [Wordlist.chiltal.analysis]
+  | .kneel => fun _ => [Wordlist.xoltal.analysis]
+  | .make => fun _ => [Wordlist.meyah_t.analysis]
+  | .play_with => fun _ => [Wordlist.baax_t.analysis]
+  | .kill => fun _ => [Wordlist.kim_s.analysis]
+  | .fell => fun _ => [Wordlist.luub_s.analysis]
+  | .cause_to_move => fun _ => [Wordlist.peek_s.analysis]
+  | .eat_something => fun _ => [Wordlist.haan_t.analysis]
+  | .cause_to_roll => fun _ => [Wordlist.balak_t.analysis]
+  | .cause_to_buzz => fun _ => [Wordlist.tsiirin_t.analysis]
+  | .erect => fun _ => [Wordlist.wal_kunt.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.work, Lexemes.play, Lexemes.eat, Lexemes.roll,

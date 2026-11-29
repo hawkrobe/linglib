@@ -637,6 +637,24 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .lame => Lexemes.lame
   | .lame_caus => Lexemes.lame_caus
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.meadow, .meadow_locdat, .league, .league_locdat, .roof,
+  .roof_locdat, .book, .book_locdat, .mint, .mint_locdat, .government, .government_locdat,
+  .bystrica, .bystrica_locdat, .bowl, .bowl_locdat, .goat, .goat_locdat, .guilt, .guilt_locdat,
+  .sister, .sister_locdat, .fairy, .fairy_locdat, .rise, .rise_locdat, .fish, .fish_locdat,
+  .decanter, .decanter_locdat, .head, .head_locdat, .winter, .winter_locdat, .arrested_base,
+  .arrested, .olga, .olga_poss, .excited_base, .excited, .pulled_base, .pulled, .forced_base,
+  .forced, .cleaned_up_base, .cleaned_up, .baked_base, .baked, .reported_base, .reported,
+  .endangered_base, .endangered, .wounded_base, .wounded, .vera, .vera_poss, .elected_base,
+  .elected, .flooded_base, .flooded, .angered_base, .angered, .hit_base, .hit, .dyed_base, .dyed,
+  .broken_base, .broken, .wild, .wild_cmpr, .timid, .timid_cmpr, .austere, .austere_cmpr, .round,
+  .round_cmpr, .proud, .proud_cmpr, .homemade, .homemade_cmpr, .bald, .bald_cmpr, .cheeky,
+  .cheeky_cmpr, .cheap, .cheap_cmpr, .merry, .merry_cmpr, .fast, .fast_cmpr, .stupid, .stupid_cmpr,
+  .playful, .playful_cmpr, .stingy, .stingy_cmpr, .bitter, .bitter_caus, .silent, .silent_caus,
+  .expensive, .expensive_caus, .unsure, .unsure_caus, .brown, .brown_caus, .slanting,
+  .slanting_caus, .frost, .frost_caus, .cheap_caus, .wise, .wise_caus, .fast_caus, .blunt,
+  .blunt_caus, .weak, .weak_caus, .ugly, .ugly_caus, .lame, .lame_caus]
+
 def louka : Form Cell :=
   { id := "caviranivandenwyngaerd2026_louka"
     lexeme := Lexemes.meadow

@@ -60,6 +60,9 @@ def Cell.features : Cell → Features
   | .p2 => { person := ↑UD.Person.second, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
   | .p3 => { person := ↑UD.Person.third, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.pos, .cmp, .sup, .nom, .acc, .gen, .sg, .pl, .p1, .p2, .p3]
+
 def Lexemes.tall : CLDF.Wordlist.Lexeme :=
   { id := "tall", languageId := "stan1293", parameterId := "tall", label := "tall",
     pos := ↑UD.UPOS.ADJ }
@@ -138,6 +141,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .pata => Lexemes.pata
   | .bati => Lexemes.bati
   | .fini => Lexemes.fini
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.tall, .bad, .partsrahasag, .inteligentni, .chytry, .chleba,
+  .jazyk, .kipaw, .peel, .pata, .bati, .fini]
 
 def tall : Form Cell :=
   { id := "declercqetal2025_tall"
@@ -727,6 +734,65 @@ def finiss_2.analysis : Analysis :=
 def finis_3.analysis : Analysis :=
   { form := finis_3,
     exponents := ["fin", "iʃ"] }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .tall => fun
+    | .pos => [Wordlist.tall.analysis]
+    | .cmp => [Wordlist.taller.analysis]
+    | .sup => [Wordlist.tallest.analysis]
+    | _ => []
+  | .bad => fun
+    | .pos => [Wordlist.bad.analysis]
+    | .cmp => [Wordlist.worse.analysis]
+    | _ => []
+  | .partsrahasag => fun
+    | .pos => [Wordlist.partsrahasag_pos.analysis]
+    | .cmp => [Wordlist.partsrahasag_cmp.analysis]
+    | .sup => [Wordlist.partsrahasag_sup.analysis]
+    | _ => []
+  | .inteligentni => fun
+    | .pos => [Wordlist.inteligentni.analysis]
+    | .cmp => [Wordlist.inteligentnejsi.analysis]
+    | .sup => [Wordlist.nejinteligentnejsi.analysis]
+    | _ => []
+  | .chytry => fun
+    | .pos => [Wordlist.chytry.analysis]
+    | .cmp => [Wordlist.chytrejsi.analysis]
+    | _ => []
+  | .chleba => fun
+    | .nom => [Wordlist.chleba_nom.analysis]
+    | .acc => [Wordlist.chleba_acc.analysis]
+    | .gen => [Wordlist.chleba_gen.analysis]
+    | _ => []
+  | .jazyk => fun
+    | .nom => [Wordlist.jazyk_nom.analysis]
+    | .acc => [Wordlist.jazyk_acc.analysis]
+    | .gen => [Wordlist.jazyka_gen.analysis]
+    | _ => []
+  | .kipaw => fun
+    | .sg => [Wordlist.kipaw_sg.analysis]
+    | .pl => [Wordlist.kipawtiin_pl.analysis]
+    | _ => []
+  | .peel => fun
+    | .sg => [Wordlist.peelyaan_sg.analysis]
+    | .pl => [Wordlist.peel_pl.analysis]
+    | _ => []
+  | .pata => fun
+    | .sg => [Wordlist.patayaan_sg.analysis]
+    | .pl => [Wordlist.pateen_pl.analysis]
+    | _ => []
+  | .bati => fun
+    | .p1 => [Wordlist.bat_1.analysis]
+    | .p2 => [Wordlist.bats_2.analysis]
+    | .p3 => [Wordlist.bat_3.analysis]
+    | _ => []
+  | .fini => fun
+    | .p1 => [Wordlist.finis_1.analysis]
+    | .p2 => [Wordlist.finiss_2.analysis]
+    | .p3 => [Wordlist.finis_3.analysis]
+    | _ => []
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.tall, Lexemes.bad, Lexemes.partsrahasag,

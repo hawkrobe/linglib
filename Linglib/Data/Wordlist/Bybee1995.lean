@@ -82,6 +82,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .drag_past => Lexemes.drag_past
   | .string => Lexemes.string
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.string_past, .sting_past, .fling_past, .hang_past, .strike,
+  .strike_past, .sneak, .sneak_past, .drag, .drag_past, .string]
+
 def strung : Form Cell :=
   { id := "bybee1995_strung"
     lexeme := Lexemes.string_past

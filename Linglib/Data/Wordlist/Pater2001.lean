@@ -142,6 +142,11 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .wanu => Lexemes.wanu
   | .wanu_irr => Lexemes.wanu_irr
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.paksa, .memaksa, .buat, .membuat, .empat, .pilih, .memilih, .beli,
+  .membeli, .besar, .memperbesar, .baru, .baru_irr, .bala, .bala_irr, .pili, .mili, .futaa, .mutaa,
+  .waa, .maa, .wanu, .wanu_irr]
+
 def paksa : Form Cell :=
   { id := "pater2001_paksa"
     lexeme := Lexemes.paksa

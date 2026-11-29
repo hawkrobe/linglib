@@ -69,7 +69,8 @@ The generated module presents the table as a function. `Cell` and `Lexeme`
 are finite types, one constructor per row of the `CellTable` and of the
 `LexemeTable`, with `Cell.features` and `Lexeme.row`, and
 `Lexeme.forms : Lexeme → Cell → List (Form Cell)` gives the accepted forms of
-a lexeme in a cell (`Lexeme.marked` the others). A source with no table of
+a lexeme in a cell (`Lexeme.marked` the others, `Lexeme.analyses` the
+source's analyses of them). A source with no table of
 cells has `Cell := Unit`: a list of forms is a paradigm with one column. A
 study states its prediction for every lexeme and cell and compares it with
 `Lexeme.forms`; it links its own lexical entries and cells to the data's by

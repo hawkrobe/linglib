@@ -112,6 +112,12 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .the_iguana_there_has_eggs => Lexemes.the_iguana_there_has_eggs
   | .the_strong_american_man => Lexemes.the_strong_american_man
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.cup, .log, .book, .seller, .chopper, .cup_seller, .log_chopper,
+  .we_were_seen_by_walusimbi, .we_saw_those_of_walusimbi, .we_went_with_those_of_walusimbi,
+  .no_gloss_18b, .the_handsome_person, .the_handsome_man, .the_handsome_woman,
+  .the_iguana_there_has_eggs, .the_strong_american_man]
+
 def f_8_kikopo : Form Cell :=
   { id := "jardine2016a_8_kikopo"
     lexeme := Lexemes.cup
@@ -407,6 +413,26 @@ def f_21e.analysis : Analysis :=
     underlying := "/taánga amEEká wómi/",
     underlyingTones := "OHOOOOHHO",
     surfaceTones := "OHHHHHHHO" }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .cup => fun _ => [Wordlist.f_8_kikopo.analysis]
+  | .log => fun _ => [Wordlist.f_8_kisiki.analysis]
+  | .book => fun _ => [Wordlist.f_8_kitabo.analysis]
+  | .seller => fun _ => [Wordlist.f_8_mutunda.analysis]
+  | .chopper => fun _ => [Wordlist.f_8_mutema.analysis]
+  | .cup_seller => fun _ => [Wordlist.f_9a.analysis]
+  | .log_chopper => fun _ => [Wordlist.f_9b.analysis]
+  | .we_were_seen_by_walusimbi => fun _ => [Wordlist.f_10b.analysis]
+  | .we_saw_those_of_walusimbi => fun _ => [Wordlist.f_12a.analysis]
+  | .we_went_with_those_of_walusimbi => fun _ => [Wordlist.f_12b.analysis]
+  | .no_gloss_18b => fun _ => [Wordlist.f_18b.analysis]
+  | .the_handsome_person => fun _ => [Wordlist.f_21a.analysis]
+  | .the_handsome_man => fun _ => [Wordlist.f_21b.analysis]
+  | .the_handsome_woman => fun _ => [Wordlist.f_21c.analysis]
+  | .the_iguana_there_has_eggs => fun _ => [Wordlist.f_21d.analysis]
+  | .the_strong_american_man => fun _ => [Wordlist.f_21e.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.cup, Lexemes.log, Lexemes.book, Lexemes.seller,

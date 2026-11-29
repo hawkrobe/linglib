@@ -266,6 +266,18 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .x_3sg_neg_pfv_prog_vent_vent_climb => Lexemes.x_3sg_neg_pfv_prog_vent_vent_climb
   | .x_3sg_fut_climb => Lexemes.x_3sg_fut_climb
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.x_3sg_neg_fut_come, .x_3sg_neg_fut_grow, .x_1sg_neg_fut_come,
+  .x_1sg_neg_fut_grow, .cl1_man, .cl1_dog, .cl3_copper, .cl3_vulture, .cl4_copper, .cl4_vulture,
+  .cl8_axe, .cl8_war, .x_1sg_neg_come, .x_1pl_neg_come, .cl5_neg_come, .x_1sg_neg_grow,
+  .x_1pl_neg_grow, .cl5_neg_grow, .x_3sg_fut_come, .cl7_fut_come, .x_2sg_fut_come, .x_3sg_fut_grow,
+  .cl7_fut_grow, .x_2sg_fut_grow, .cl7_neg_fut_come, .x_2sg_neg_fut_come, .cl7_neg_fut_grow,
+  .x_2sg_neg_fut_grow, .x_1sg_fut_come, .x_1pl_fut_come, .cl5_fut_come, .x_1sg_fut_grow,
+  .x_1pl_fut_grow, .cl5_fut_grow, .x_1sg_itv_cook, .x_1sg_itv_climb, .x_1sg_fut_itv_climb,
+  .x_1pl_fut_itv_climb, .x_3sg_neg_climb, .x_1sg_neg_climb, .x_1sg_fut_climb, .x_1sg_neg_pfv_climb,
+  .x_1sg_neg_pfv_prog_climb, .x_1sg_neg_pfv_prog_vent_climb, .x_1sg_neg_pfv_prog_vent_vent_climb,
+  .x_3sg_neg_pfv_prog_vent_vent_climb, .x_3sg_fut_climb]
+
 def f_1a : Form Cell :=
   { id := "mccollumetal2020_1a"
     lexeme := Lexemes.x_3sg_neg_fut_come
@@ -996,6 +1008,57 @@ def f_8h.analysis : Analysis :=
 def f_27a.analysis : Analysis :=
   { form := f_27a,
     underlying := "/a-ba-wu/" }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .x_3sg_neg_fut_come => fun _ => [Wordlist.f_1a.analysis]
+  | .x_3sg_neg_fut_grow => fun _ => [Wordlist.f_1b.analysis]
+  | .x_1sg_neg_fut_come => fun _ => [Wordlist.f_1c.analysis]
+  | .x_1sg_neg_fut_grow => fun _ => [Wordlist.f_1d.analysis]
+  | .cl1_man => fun _ => [Wordlist.f_2a_man.analysis]
+  | .cl1_dog => fun _ => [Wordlist.f_2a_dog.analysis]
+  | .cl3_copper => fun _ => [Wordlist.f_2b_copper.analysis]
+  | .cl3_vulture => fun _ => [Wordlist.f_2b_vulture.analysis]
+  | .cl4_copper => fun _ => [Wordlist.f_2c_copper.analysis]
+  | .cl4_vulture => fun _ => [Wordlist.f_2c_vulture.analysis]
+  | .cl8_axe => fun _ => [Wordlist.f_2d_axe.analysis]
+  | .cl8_war => fun _ => [Wordlist.f_2d_war.analysis]
+  | .x_1sg_neg_come => fun _ => [Wordlist.f_3a.analysis]
+  | .x_1pl_neg_come => fun _ => [Wordlist.f_3b.analysis]
+  | .cl5_neg_come => fun _ => [Wordlist.f_3c.analysis]
+  | .x_1sg_neg_grow => fun _ => [Wordlist.f_3d.analysis]
+  | .x_1pl_neg_grow => fun _ => [Wordlist.f_3e.analysis]
+  | .cl5_neg_grow => fun _ => [Wordlist.f_3f.analysis]
+  | .x_3sg_fut_come => fun _ => [Wordlist.f_4a.analysis]
+  | .cl7_fut_come => fun _ => [Wordlist.f_4b.analysis]
+  | .x_2sg_fut_come => fun _ => [Wordlist.f_4c.analysis]
+  | .x_3sg_fut_grow => fun _ => [Wordlist.f_4d.analysis]
+  | .cl7_fut_grow => fun _ => [Wordlist.f_4e.analysis]
+  | .x_2sg_fut_grow => fun _ => [Wordlist.f_4f.analysis]
+  | .cl7_neg_fut_come => fun _ => [Wordlist.f_5b.analysis]
+  | .x_2sg_neg_fut_come => fun _ => [Wordlist.f_5c.analysis]
+  | .cl7_neg_fut_grow => fun _ => [Wordlist.f_5e.analysis]
+  | .x_2sg_neg_fut_grow => fun _ => [Wordlist.f_5f.analysis]
+  | .x_1sg_fut_come => fun _ => [Wordlist.f_6a.analysis]
+  | .x_1pl_fut_come => fun _ => [Wordlist.f_6b.analysis]
+  | .cl5_fut_come => fun _ => [Wordlist.f_6c.analysis]
+  | .x_1sg_fut_grow => fun _ => [Wordlist.f_6d.analysis]
+  | .x_1pl_fut_grow => fun _ => [Wordlist.f_6e.analysis]
+  | .cl5_fut_grow => fun _ => [Wordlist.f_6f.analysis]
+  | .x_1sg_itv_cook => fun _ => [Wordlist.f_7a.analysis]
+  | .x_1sg_itv_climb => fun _ => [Wordlist.f_7b.analysis]
+  | .x_1sg_fut_itv_climb => fun _ => [Wordlist.f_7c.analysis]
+  | .x_1pl_fut_itv_climb => fun _ => [Wordlist.f_7d.analysis]
+  | .x_3sg_neg_climb => fun _ => [Wordlist.f_8a.analysis]
+  | .x_1sg_neg_climb => fun _ => [Wordlist.f_8b.analysis]
+  | .x_1sg_fut_climb => fun _ => [Wordlist.f_8c.analysis]
+  | .x_1sg_neg_pfv_climb => fun _ => [Wordlist.f_8d.analysis]
+  | .x_1sg_neg_pfv_prog_climb => fun _ => [Wordlist.f_8e.analysis]
+  | .x_1sg_neg_pfv_prog_vent_climb => fun _ => [Wordlist.f_8f.analysis]
+  | .x_1sg_neg_pfv_prog_vent_vent_climb => fun _ => [Wordlist.f_8g.analysis]
+  | .x_3sg_neg_pfv_prog_vent_vent_climb => fun _ => [Wordlist.f_8h.analysis]
+  | .x_3sg_fut_climb => fun _ => [Wordlist.f_27a.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.x_3sg_neg_fut_come, Lexemes.x_3sg_neg_fut_grow,

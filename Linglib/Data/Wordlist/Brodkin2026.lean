@@ -62,6 +62,9 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .which => Lexemes.which
   | .who => Lexemes.who
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.this_in_hand, .this, .that, .neg, .what, .which, .who]
+
 def this_in_hand_short : Form Cell :=
   { id := "brodkin2026_this_in_hand_short"
     lexeme := Lexemes.this_in_hand

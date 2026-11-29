@@ -189,6 +189,12 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .mosquito => Lexemes.mosquito
   | .light => Lexemes.light
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.toWet, .how, .toBeRich, .toLove, .toSift, .toSpread, .toStare,
+  .toHalve, .toPursue, .toArrange, .toDrink, .toRise, .pardon, .centralFocus, .stalk, .toCapture,
+  .toCauseToCry, .supervision, .toEat, .breath, .wrestle, .prepareSugarcane, .shake, .five, .gills,
+  .jug, .loft, .mosquito, .light]
+
 def toWet : Form Cell :=
   { id := "walker2000_toWet"
     lexeme := Lexemes.toWet
@@ -638,6 +644,39 @@ def mosquito.analysis : Analysis :=
 def light.analysis : Analysis :=
   { form := light,
     language := Language.ijo }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .toWet => fun _ => [Wordlist.toWet.analysis]
+  | .how => fun _ => [Wordlist.how.analysis]
+  | .toBeRich => fun _ => [Wordlist.toBeRich.analysis]
+  | .toLove => fun _ => [Wordlist.toLove.analysis]
+  | .toSift => fun _ => [Wordlist.toSift.analysis]
+  | .toSpread => fun _ => [Wordlist.toSpread.analysis]
+  | .toStare => fun _ => [Wordlist.toStare.analysis]
+  | .toHalve => fun _ => [Wordlist.toHalve.analysis]
+  | .toPursue => fun _ => [Wordlist.toPursue.analysis]
+  | .toArrange => fun _ => [Wordlist.toArrange.analysis]
+  | .toDrink => fun _ => [Wordlist.toDrink.analysis]
+  | .toRise => fun _ => [Wordlist.toRise.analysis]
+  | .pardon => fun _ => [Wordlist.pardon.analysis]
+  | .centralFocus => fun _ => [Wordlist.centralFocus.analysis]
+  | .stalk => fun _ => [Wordlist.stalk.analysis]
+  | .toCapture => fun _ => [Wordlist.toCapture.analysis]
+  | .toCauseToCry => fun _ => [Wordlist.toCauseToCry.analysis]
+  | .supervision => fun _ => [Wordlist.supervision.analysis]
+  | .toEat => fun _ => [Wordlist.toEat.analysis]
+  | .breath => fun _ => [Wordlist.breath.analysis]
+  | .wrestle => fun _ => [Wordlist.wrestle.analysis]
+  | .prepareSugarcane => fun _ => [Wordlist.prepareSugarcane.analysis]
+  | .shake => fun _ => [Wordlist.shake.analysis]
+  | .five => fun _ => [Wordlist.five.analysis]
+  | .gills => fun _ => [Wordlist.gills.analysis]
+  | .jug => fun _ => [Wordlist.jug.analysis]
+  | .loft => fun _ => [Wordlist.loft.analysis]
+  | .mosquito => fun _ => [Wordlist.mosquito.analysis]
+  | .light => fun _ => [Wordlist.light.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.toWet, Lexemes.how, Lexemes.toBeRich,

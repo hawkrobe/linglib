@@ -164,6 +164,13 @@ def Cell.features : Cell → Features
   | .past_s2 => { number := ↑UD.Number.Sing, person := ↑UD.Person.second, tense := ↑UD.Tense.Past }
   | .past_s3 => { number := ↑UD.Number.Sing, person := ↑UD.Person.third, tense := ↑UD.Tense.Past }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.perf_system_s1, .perf_system_s2, .perf_system_s3, .perf_system_p1,
+  .perf_system_p2, .perf_system_p3, .acc_sg, .gen_sg, .dat_sg, .acc_pl, .gen_pl, .dat_pl, .act_s1,
+  .act_s2, .act_s3, .act_p1, .act_p2, .act_p3, .pass_s1, .pass_s2, .pass_s3, .pass_p1, .pass_p2,
+  .pass_p3, .pres_system_s1, .pres_system_s2, .pres_system_s3, .pres_system_p1, .pres_system_p2,
+  .pres_system_p3, .p1sg, .p2sg, .pres_s1, .pres_s2, .pres_s3, .past_s1, .past_s2, .past_s3]
+
 def Lexemes.begin_coepisse : CLDF.Wordlist.Lexeme :=
   { id := "begin_coepisse", languageId := "lati1261", parameterId := "begin", label := "COEPISSE" }
 
@@ -215,6 +222,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .benn_benn => Lexemes.benn_benn
   | .rajt_rajt => Lexemes.rajt_rajt
   | .need_urfa => Lexemes.need_urfa
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.begin_coepisse, .war_bellum, .praise_laudare, .urge_hortari,
+  .carry_ferre, .nek_nek, .benn_benn, .rajt_rajt, .need_urfa]
 
 def begin_perf_s1 : Form Cell :=
   { id := "stump2012_begin_perf_s1"

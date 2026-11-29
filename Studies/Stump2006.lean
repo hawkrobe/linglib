@@ -151,6 +151,12 @@ def CzNoun.lexeme : CzNoun → Wordlist.Lexeme
   | .predseda => .president | .filosof => .philosopher | .sluha => .servant
   | .filolog => .philologist | .muz => .man
 
+-- the nouns are the Czech lexemes of the forms data, each once
+theorem lexeme_injective : Function.Injective CzNoun.lexeme := by decide
+
+theorem exists_lexeme_eq_iff : ∀ x : Wordlist.Lexeme,
+    (∃ l : CzNoun, l.lexeme = x) ↔ x.row.languageId = .czech := by decide
+
 /-- The attested forms of a cell are the segments of the forms that the tables give the noun's
 lexeme in the cell, so a cell with two alternants has two. -/
 def attested (l : CzNoun) (σ : CzCell) : Finset (List String) :=
@@ -1118,27 +1124,31 @@ def strength (g : SktGender) (σ : SktCell) : Strength :=
 /-- `weak g` is the set of weak property sets of a lexeme of gender `g`. -/
 def weak (g : SktGender) : Finset SktCell := {σ | strength g σ = .weak}
 
-/-- A Sanskrit row expresses the concept `pid` in the gender `g` at the cell `σ`. -/
-def SktRow (pid : String) (g : SktGender) (σ : SktCell) (f : Form Wordlist.Cell) : Bool :=
-  f.languageId == .sanskrit && f.parameterId == pid && f.cell.features.gender = ↑g.ud &&
-    caseOf f.cell == some σ.1.1 && numberOf f.cell == some σ.2.1
+/-- The cells of the tables that a Sanskrit cell is in the gender `g`, in the order of the
+data. -/
+def sktCells (g : SktGender) (σ : SktCell) : List Wordlist.Cell :=
+  Wordlist.Cell.all.filter fun c ↦ c.features.gender = ↑g.ud && caseOf c == some σ.1.1 &&
+    numberOf c == some σ.2.1
 
-/-- `sktRows pid g σ` are the Sanskrit rows expressing the concept `pid` in the gender `g` at the
-cell `σ`, those of Tables 9 and 10. -/
-def sktRows (pid : String) (g : SktGender) (σ : SktCell) : List (Form Wordlist.Cell) :=
-  Wordlist.all.filter (SktRow pid g σ)
+-- each Sanskrit cell is one column of the tables in each gender
+theorem length_sktCells : ∀ g σ, (sktCells g σ).length = 1 := by decide +kernel
+
+/-- `sktRows x g σ` are the forms that Tables 9 and 10 give the lexeme `x` in the gender `g` at
+the cell `σ`. -/
+def sktRows (x : Wordlist.Lexeme) (g : SktGender) (σ : SktCell) : List (Form Wordlist.Cell) :=
+  (sktCells g σ).flatMap x.forms
 
 /-- The ending of a row is what follows its stem alternant, nothing for a bare stem. -/
 def endingOf (f : Form Wordlist.Cell) : List String := f.segments.drop 1
 
-/-- `d.exemplar` is the concept whose rows exemplify the declension `d`, PRATYAÑC 'westerly' for
+/-- `d.exemplar` is the lexeme whose rows exemplify the declension `d`, PRATYAÑC 'westerly' for
 the general consonant-stem declension and, for the neuter an-stem and as-stem declensions, NĀMAN
 'name' and MANAS 'mind', which Table 10 sets beside AHAN. The tables print no a-stem paradigm. -/
-def SktDecl.exemplar : SktDecl → Option String
+def SktDecl.exemplar : SktDecl → Option Wordlist.Lexeme
   | .aStem => none
-  | .consStem => some "westerly"
-  | .anStem => some "name"
-  | .asStem => some "mind"
+  | .consStem => some .westerly
+  | .anStem => some .name
+  | .asStem => some .mind
 
 /-- The row realizing a form case is that of the case itself, or of the nominative for the join
 [nominative ∨ accusative], the accusative row agreeing with it (`sktEndings_nomAcc`). -/
@@ -1150,7 +1160,7 @@ def SktFormCase.rowCase : SktFormCase → SktCase
 set `τ`, those of its exemplar's row. -/
 def sktEndings (d : SktDecl) (g : SktGender) (τ : SktForm) : List (List String) :=
   match d.exemplar with
-  | some pid => (sktRows pid g (τ.1.rowCase, τ.2)).map endingOf
+  | some x => (sktRows x g (τ.1.rowCase, τ.2)).map endingOf
   | none => []
 
 theorem sktEndings_nomAcc : ∀ d (n : SktNumber),
@@ -1259,15 +1269,16 @@ def sktClass (l : SktLex) (σ : SktCell) : SktDecl := (sktStem l σ).decl
 
 /-! ### The rules against Tables 9 and 10 -/
 
-/-- `l.paramId` is the concept that the forms of `l` express in the forms data. -/
-def SktLex.paramId : SktLex → String
-  | .pratyancM | .pratyancN => "westerly"
-  | .ahan => "day"
+/-- The lexeme of the forms data that a lexeme of the paper is, the masculine and the neuter of
+PRATYAÑC being one. -/
+def SktLex.lexeme : SktLex → Wordlist.Lexeme
+  | .pratyancM | .pratyancN => .westerly
+  | .ahan => .day
 
-/-- `l.analyses σ` are the paper's analyses of the rows of the forms data for the cell `σ` of
-`l`. -/
+/-- `l.analyses σ` are the paper's analyses of the forms that the tables give `l` in the cell
+`σ`. -/
 def SktLex.analyses (l : SktLex) (σ : SktCell) : List Wordlist.Analysis :=
-  Wordlist.analyses.filter (SktRow l.paramId (sktEntry l).gender σ ·.form)
+  (sktCells (sktEntry l).gender σ).flatMap l.lexeme.analyses
 
 -- (20a)
 theorem sktEndings_length : ∀ l σ, ∀ z ∈ (sktEntry l).weakest,

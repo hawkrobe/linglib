@@ -43,6 +43,9 @@ def Cell.features : Cell → Features
       number := ↑UD.Number.Sing }
   | .prs_2sg => { person := ↑UD.Person.second, number := ↑UD.Number.Sing, tense := ↑UD.Tense.Pres }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.l_form_f_sg, .prs_2sg]
+
 def Lexemes.abolish_belarusian : CLDF.Wordlist.Lexeme :=
   { id := "abolish_belarusian", languageId := "bela1254", variety := "Belarusian",
     parameterId := "abolish" }
@@ -265,6 +268,17 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .adore_lemko_rusyn => Lexemes.adore_lemko_rusyn
   | .spend_night_macedonian => Lexemes.spend_night_macedonian
   | .be_late_ukrainian => Lexemes.be_late_ukrainian
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.abolish_belarusian, .care_for_bos_cro_mon_ser, .kiss_bulgarian,
+  .swear_at_god_bunyev_ac, .talk_carpathian_rusyn, .buy_czech, .get_engaged_kashubian,
+  .draw_lemko_rusyn, .paint_lower_sorbian, .believe_macedonian, .serve_pannonian_rusyn,
+  .aim_podlachian, .work_polish, .complain_russian, .darn_silesian, .battle_slovak,
+  .travel_slovenian, .squeeze_ukrainian, .buy_upper_sorbian, .battle_belarusian, .prune_bunyev_ac,
+  .whip_czech, .date_kashubian, .wander_lower_sorbian, .reign_pannonian_rusyn, .grub_podlachian,
+  .accommodate_polish, .whip_silesian, .translate_upper_sorbian, .be_teacher_bos_cro_mon_ser,
+  .compare_carpathian_rusyn, .swindle_russian, .rain_slovenian, .jitter_bulgarian,
+  .adore_lemko_rusyn, .spend_night_macedonian, .be_late_ukrainian]
 
 def belarusian_plain_lform : Form Cell :=
   { id := "stojkovic2026_belarusian_plain_lform"
@@ -1434,6 +1448,121 @@ def ukrainian_palatal_lform.analysis : Analysis :=
 def ukrainian_palatal_prs.analysis : Analysis :=
   { form := ukrainian_palatal_prs,
     root := Root.palatal }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .abolish_belarusian => fun
+    | .l_form_f_sg => [Wordlist.belarusian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.belarusian_plain_prs.analysis]
+  | .care_for_bos_cro_mon_ser => fun
+    | .l_form_f_sg => [Wordlist.bos_cro_mon_ser_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.bos_cro_mon_ser_plain_prs.analysis]
+  | .kiss_bulgarian => fun
+    | .l_form_f_sg => [Wordlist.bulgarian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.bulgarian_plain_prs.analysis]
+  | .swear_at_god_bunyev_ac => fun
+    | .l_form_f_sg => [Wordlist.bunyev_ac_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.bunyev_ac_plain_prs.analysis]
+  | .talk_carpathian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.carpathian_rusyn_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.carpathian_rusyn_plain_prs.analysis]
+  | .buy_czech => fun
+    | .l_form_f_sg => [Wordlist.czech_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.czech_plain_prs.analysis]
+  | .get_engaged_kashubian => fun
+    | .l_form_f_sg => [Wordlist.kashubian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.kashubian_plain_prs.analysis]
+  | .draw_lemko_rusyn => fun
+    | .l_form_f_sg => [Wordlist.lemko_rusyn_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.lemko_rusyn_plain_prs.analysis]
+  | .paint_lower_sorbian => fun
+    | .l_form_f_sg => [Wordlist.lower_sorbian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.lower_sorbian_plain_prs.analysis]
+  | .believe_macedonian => fun
+    | .l_form_f_sg => [Wordlist.macedonian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.macedonian_plain_prs.analysis]
+  | .serve_pannonian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.pannonian_rusyn_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.pannonian_rusyn_plain_prs.analysis]
+  | .aim_podlachian => fun
+    | .l_form_f_sg => [Wordlist.podlachian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.podlachian_plain_prs.analysis]
+  | .work_polish => fun
+    | .l_form_f_sg => [Wordlist.polish_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.polish_plain_prs.analysis]
+  | .complain_russian => fun
+    | .l_form_f_sg => [Wordlist.russian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.russian_plain_prs.analysis]
+  | .darn_silesian => fun
+    | .l_form_f_sg => [Wordlist.silesian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.silesian_plain_prs.analysis]
+  | .battle_slovak => fun
+    | .l_form_f_sg => [Wordlist.slovak_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.slovak_palatal_prs.analysis]
+  | .travel_slovenian => fun
+    | .l_form_f_sg => [Wordlist.slovenian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.slovenian_plain_prs.analysis]
+  | .squeeze_ukrainian => fun
+    | .l_form_f_sg => [Wordlist.ukrainian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.ukrainian_plain_prs.analysis]
+  | .buy_upper_sorbian => fun
+    | .l_form_f_sg => [Wordlist.upper_sorbian_plain_lform.analysis]
+    | .prs_2sg => [Wordlist.upper_sorbian_plain_prs.analysis]
+  | .battle_belarusian => fun
+    | .l_form_f_sg => [Wordlist.belarusian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.belarusian_palatal_prs.analysis]
+  | .prune_bunyev_ac => fun
+    | .l_form_f_sg => [Wordlist.bunyev_ac_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.bunyev_ac_palatal_prs.analysis]
+  | .whip_czech => fun
+    | .l_form_f_sg => [Wordlist.czech_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.czech_palatal_prs.analysis]
+  | .date_kashubian => fun
+    | .l_form_f_sg => [Wordlist.kashubian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.kashubian_palatal_prs.analysis]
+  | .wander_lower_sorbian => fun
+    | .l_form_f_sg => [Wordlist.lower_sorbian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.lower_sorbian_palatal_prs.analysis]
+  | .reign_pannonian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.pannonian_rusyn_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.pannonian_rusyn_palatal_prs.analysis]
+  | .grub_podlachian => fun
+    | .l_form_f_sg => [Wordlist.podlachian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.podlachian_palatal_prs.analysis]
+  | .accommodate_polish => fun
+    | .l_form_f_sg => [Wordlist.polish_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.polish_palatal_prs.analysis]
+  | .whip_silesian => fun
+    | .l_form_f_sg => [Wordlist.silesian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.silesian_palatal_prs.analysis]
+  | .translate_upper_sorbian => fun
+    | .l_form_f_sg => [Wordlist.upper_sorbian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.upper_sorbian_palatal_prs.analysis]
+  | .be_teacher_bos_cro_mon_ser => fun
+    | .l_form_f_sg => [Wordlist.bos_cro_mon_ser_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.bos_cro_mon_ser_palatal_prs.analysis]
+  | .compare_carpathian_rusyn => fun
+    | .l_form_f_sg => [Wordlist.carpathian_rusyn_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.carpathian_rusyn_palatal_prs.analysis]
+  | .swindle_russian => fun
+    | .l_form_f_sg => [Wordlist.russian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.russian_palatal_prs.analysis]
+  | .rain_slovenian => fun
+    | .l_form_f_sg => [Wordlist.slovenian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.slovenian_palatal_prs.analysis]
+  | .jitter_bulgarian => fun
+    | .l_form_f_sg => [Wordlist.bulgarian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.bulgarian_palatal_prs.analysis]
+  | .adore_lemko_rusyn => fun
+    | .l_form_f_sg => [Wordlist.lemko_rusyn_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.lemko_rusyn_palatal_prs.analysis]
+  | .spend_night_macedonian => fun
+    | .l_form_f_sg => [Wordlist.macedonian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.macedonian_palatal_prs.analysis]
+  | .be_late_ukrainian => fun
+    | .l_form_f_sg => [Wordlist.ukrainian_palatal_lform.analysis]
+    | .prs_2sg => [Wordlist.ukrainian_palatal_prs.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.abolish_belarusian,

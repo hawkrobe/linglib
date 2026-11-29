@@ -376,6 +376,20 @@ def Cell.features : Cell → Features
   | .gen_pl_px3sg =>
     { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, possessor := ↑Possessor.sg3 }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.nom, .gen, .acc, .acc_pl, .part, .ine, .ela, .ill, .ade, .abl, .allat,
+  .ess, .transl, .com_px1sg, .abess, .inst, .nom_px1sg, .nom_px2sg, .nom_px3sg, .ela_px1sg,
+  .allat_px2sg, .ine_px1sg, .ill_px2sg, .nom_infa, .transl_infa_px1pl, .ine_infe_px1sg,
+  .ine_infe_px1pl, .inst_infe, .ade_infma, .abess_infma, .ill_infma, .transl_infa_px2sg, .ade_px1sg,
+  .ela_px2sg, .ill_px1sg, .nom_px1pl, .nom_px2pl, .nom_px3pl, .part_px3sg, .ess_px3pl,
+  .transl_infa_px3sg, .ine_px3pl, .ade_px3sg, .allat_px3pl, .abl_px3sg, .ill_px3pl,
+  .transl_infa_px1sg, .transl_infa_px2pl, .ine_infma, .ela_infma, .inst_infma, .nom_pl, .nom_kin,
+  .ela_pl, .ine_han, .nom_pl_kin, .ine_px2sg_ko, .ine_pl_px1pl, .ela_pl_kaan, .ine_pl_px2pl_kin,
+  .abl_ko, .nom_pl_ko, .gen_han, .nom_px3sg_ko, .ade_pl_px1pl, .ine_pl_px1pl_han, .ill_infma_ko,
+  .ade_infma_kin, .abess_infma_kaan, .transl_infa_px3sg_han, .part_px1pl, .nom_px2pl_kin,
+  .abl_px1sg_han, .allat_px2sg_ko, .ill_px1pl, .part_pl_px3sg, .ill_px3sg, .ill_pl_px3sg, .ine_pl,
+  .ill_pl, .ess_pl, .allat_pl, .transl_pl, .part_pl, .gen_pl, .gen_pl_px3sg]
+
 def Lexemes.car : CLDF.Wordlist.Lexeme :=
   { id := "car", languageId := "finn1318", parameterId := "car" }
 
@@ -647,6 +661,13 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .road => Lexemes.road
   | .obstacle => Lexemes.obstacle
   | .state => Lexemes.state
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.car, .him_her, .whom, .us, .you_pl, .them, .milk, .water, .family,
+  .country, .porvoo, .table, .teacher, .wife, .passport, .foot, .book, .bottle, .shelf, .house,
+  .hand, .say, .eat, .run, .speak, .bag, .guest, .get, .father, .mother, .live, .meet, .drink, .be,
+  .rest, .pull, .mention, .«do», .come, .learn, .son, .ring, .head, .fish, .girl, .cross, .stone,
+  .child, .boy, .day, .road, .obstacle, .state]
 
 def auto : Form Cell :=
   { id := "karlsson2017_auto"

@@ -83,6 +83,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .like_a_fool => Lexemes.like_a_fool
   | .toponym => Lexemes.toponym
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.sing, .sing_past, .string, .string_past, .speak_stem,
+  .speak_stem_present_2_3_sg, .like_a_pig, .like_a_child, .like_a_slug, .like_a_fool, .toponym]
+
 def sing : Form Cell :=
   { id := "jackendoffaudring2020_sing"
     lexeme := Lexemes.sing

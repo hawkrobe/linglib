@@ -98,6 +98,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .fat => Lexemes.fat
   | .fatter => Lexemes.fatter
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.baker, .servant, .doorkeeper, .fish_seller, .guest, .to_visit,
+  .rain, .to_play_in_the_rain, .fire, .to_warm_oneself_by_the_fire, .big, .bigger, .fat, .fatter]
+
 def xabbaaz : Form Cell :=
   { id := "booij2019_xabbaaz"
     lexeme := Lexemes.baker

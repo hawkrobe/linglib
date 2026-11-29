@@ -172,6 +172,12 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .woman => Lexemes.woman
   | .breaths => Lexemes.breaths
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.pumicestone, .generalPublic, .division, .branch, .twentySeven,
+  .piousMen, .air, .twentyFour, .cotLeg, .widow, .medicine, .uncle, .boasting, .chief, .youth,
+  .omumSeed, .recognition, .attention, .taking, .inThatWay, .bothSides, .somehow, .inVain, .fish,
+  .woman, .breaths]
+
 def pumicestone : Form Cell :=
   { id := "paramorebennett2026_pumicestone"
     lexeme := Lexemes.pumicestone
@@ -753,6 +759,37 @@ def breathsDa.analysis : Analysis :=
     underlying := ["s", "ɑɑ", "ʋ", "ɑ̃ɑ̃"],
     clitic := some ["d", "ə"],
     condition := some Condition.nasalCV }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .pumicestone => fun _ => [Wordlist.pumicestone.analysis, Wordlist.pumicestoneNu.analysis,
+    Wordlist.pumicestoneDa.analysis]
+  | .generalPublic => fun _ => [Wordlist.generalPublic.analysis, Wordlist.generalPublicDa.analysis]
+  | .division => fun _ => [Wordlist.division.analysis]
+  | .branch => fun _ => [Wordlist.branches.analysis]
+  | .twentySeven => fun _ => [Wordlist.twentySevenDa.analysis]
+  | .piousMen => fun _ => [Wordlist.piousMenDa.analysis]
+  | .air => fun _ => [Wordlist.airDa.analysis]
+  | .twentyFour => fun _ => [Wordlist.twentyFourDa.analysis]
+  | .cotLeg => fun _ => [Wordlist.cotLegDa.analysis]
+  | .widow => fun _ => [Wordlist.widowDa.analysis]
+  | .medicine => fun _ => [Wordlist.medicineDa.analysis]
+  | .uncle => fun _ => [Wordlist.uncleDa.analysis]
+  | .boasting => fun _ => [Wordlist.boastingDa.analysis]
+  | .chief => fun _ => [Wordlist.chiefDa.analysis]
+  | .youth => fun _ => [Wordlist.youthDa.analysis]
+  | .omumSeed => fun _ => [Wordlist.omumSeedDa.analysis]
+  | .recognition => fun _ => [Wordlist.recognitionDa.analysis]
+  | .attention => fun _ => [Wordlist.attentionDa.analysis]
+  | .taking => fun _ => [Wordlist.takingDe.analysis]
+  | .inThatWay => fun _ => [Wordlist.inThatWayNu.analysis, Wordlist.inThatWayDa.analysis]
+  | .bothSides => fun _ => [Wordlist.bothSidesNu.analysis, Wordlist.bothSidesPaase.analysis]
+  | .somehow => fun _ => [Wordlist.somehowNu.analysis, Wordlist.somehowDa.analysis]
+  | .inVain => fun _ => [Wordlist.inVainNu.analysis, Wordlist.inVainDa.analysis]
+  | .fish => fun _ => [Wordlist.fishNi.analysis, Wordlist.fishDa.analysis]
+  | .woman => fun _ => [Wordlist.womanNi.analysis, Wordlist.womanDa.analysis]
+  | .breaths => fun _ => [Wordlist.breathsNi.analysis, Wordlist.breathsDa.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.pumicestone, Lexemes.generalPublic,

@@ -30,6 +30,9 @@ inductive Cell where
 def Cell.features : Cell → Features
   | .sg => { number := ↑UD.Number.Sing }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.sg]
+
 def Lexemes.dog : CLDF.Wordlist.Lexeme :=
   { id := "dog", languageId := "moro1292", parameterId := "dog", pos := ↑UD.UPOS.NOUN }
 
@@ -96,6 +99,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .mule => Lexemes.mule
   | .peg => Lexemes.peg
   | .shroud => Lexemes.shroud
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.dog, .wind, .sin, .sun, .game, .brain, .leg, .shoulder, .rope,
+  .mule, .peg, .shroud]
 
 def dog_sg : Form Cell :=
   { id := "mccarthy2005_dog_sg"

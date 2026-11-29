@@ -77,6 +77,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .hugged => Lexemes.hugged
   | .sold => Lexemes.sold
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.white, .animal, .water, .hammock, .school, .buzzard, .police,
+  .hug, .hugged, .sold]
+
 def ja3a3 : Form Cell :=
   { id := "uchiharamendozaruiz2021_ja3a3"
     lexeme := Lexemes.white

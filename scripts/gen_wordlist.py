@@ -43,7 +43,8 @@ The table is emitted as a function. `Cell` is the finite type of the rows of the
 constructor per row under the row's `ID`, with `Cell.features`; `Lexeme` is the finite type of
 the rows of the `LexemeTable`, with `Lexeme.row`; and `Lexeme.forms` and `Lexeme.marked` give the
 forms of a lexeme in a cell that the sources accept and that they mark, by cases, in the order
-of the data. A dataset with no `CellTable` has `Cell := Unit`, each lexeme's forms standing in
+of the data, with `Lexeme.analyses` the analyses of the accepted ones where the dataset has
+analyses. `Cell.all` and `Lexeme.all` list the two types in the order of the data. A dataset with no `CellTable` has `Cell := Unit`, each lexeme's forms standing in
 one unnamed cell, and one in which only some forms name a cell has its forms in `Option Cell`.
 A study quantifies over `Lexeme` and `Cell` and reads the table through these functions; it
 does not filter the lists of forms by identifier. A form's `Judgment` is the name of a mark of `Judgment` other than `variable`, `acceptable` when
@@ -391,6 +392,10 @@ class Module:
                         + "\n".join(ctors) + "\n  deriving DecidableEq, Repr, Fintype")
         self.out.append("/-- The features of each cell. -/\n"
                         "def Cell.features : Cell → Features\n" + "\n".join(arms))
+        self.names.add("Cell.all")
+        self.out.append(self.def_list("The cells, in the order of the data.",
+                                      "def Cell.all : List Cell :=",
+                                      [f".{ctor_name(c)}" for c in parsed]))
 
     def lexemes(self):
         params = set()
@@ -433,6 +438,10 @@ class Module:
             self.out.append("/-- The row of each lexeme. -/\n"
                             "def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme\n"
                             + "\n".join(f"  | .{ctor_name(l)} => Lexemes.{l}" for l in self.lexeme_ids))
+            self.names.add("Lexeme.all")
+            self.out.append(self.def_list("The lexemes, in the order of the data.",
+                                          "def Lexeme.all : List Lexeme :=",
+                                          [f".{ctor_name(l)}" for l in self.lexeme_ids]))
 
     def forms(self):
         self.form_rows = {}
@@ -472,10 +481,13 @@ class Module:
             (self.accepted if j == "acceptable" else self.marked).append(local)
             self.table.setdefault((j == "acceptable", lx, cell), []).append(local)
 
-    def table_fun(self, name: str, text: str, accepted: bool) -> str:
-        """The forms of each lexeme in each cell, by cases on the lexeme and then on the cell."""
+    def table_fun(self, name: str, text: str, accepted: bool, suffix: str = "",
+                  ty: str = "") -> str:
+        """The forms of each lexeme in each cell, by cases on the lexeme and then on the cell;
+        with `suffix`, what each form's name with that suffix declares, of type `ty`."""
         # a form may share its name with a lexeme, whose constructor the definition would see first
-        q = lambda fs: [f"Wordlist.{f}" for f in fs]
+        q = lambda fs: [f"Wordlist.{f}{suffix}" for f in fs]
+        ty = ty or f"Form {self.cellty}"
         arms = []
         for lx in self.lexeme_ids:
             mine = {c: fs for (a, l, c), fs in self.table.items() if a == accepted and l == lx}
@@ -493,7 +505,7 @@ class Module:
         if len(arms) < len(self.lexeme_ids):
             arms.append("  | _ => fun _ => []")
         return (docstring(text) + f"\ndef Lexeme.{name} : Lexeme → {self.cellty} → "
-                f"List (Form {self.cellty})\n" + "\n".join(arms))
+                f"List {'(' + ty + ')' if ' ' in ty else ty}\n" + "\n".join(arms))
 
     def form_list(self, r: dict, lx: str, where: str) -> list[str]:
         fs = r.get("Form_IDs")
@@ -668,6 +680,11 @@ class Module:
         self.paradigms()
         self.root_classes()
         self.analyses()
+        if self.has_analyses and self.lexeme_ids:
+            self.names.add("Lexeme.analyses")
+            self.out.append(self.table_fun(
+                "analyses", "The source's analyses of the forms it accepts of a lexeme in a cell, "
+                "in the order of `Lexeme.forms`.", True, ".analysis", "Analysis"))
         lists = [
             self.def_list("Every lexeme of the data.", "def lexemes : List CLDF.Wordlist.Lexeme :=",
                           ["Lexemes." + l for l in self.lexeme_ids]),

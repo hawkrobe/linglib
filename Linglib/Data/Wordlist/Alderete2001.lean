@@ -55,6 +55,9 @@ def Cell.features : Cell → Features
   | .fem => { gender := ↑UD.Gender.Fem }
   | .cmp => { degree := ↑UD.Degree.Cmp }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.sg, .pl, .cnd, .masc, .fem, .cmp]
+
 def Lexemes.arm : CLDF.Wordlist.Lexeme :=
   { id := "arm", languageId := "luok1236", parameterId := "arm", pos := ↑UD.UPOS.NOUN }
 
@@ -208,6 +211,12 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .paralysed => Lexemes.paralysed
   | .refined => Lexemes.refined
   | .tough => Lexemes.tough
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.arm, .walking_stick, .bone, .brother, .read, .call, .oily,
+  .sniffily, .childish, .coquettish, .zealous, .affected, .native_of_tokyo, .native_of_nigata,
+  .native_of_osaka, .native_of_kobe, .native_of_nagoya, .native_of_new_york, .edge, .wise, .stiff,
+  .bald, .paralysed, .refined, .tough]
 
 def arm_sg : Form (Option Cell) :=
   { id := "alderete2001_arm_sg"
@@ -935,6 +944,105 @@ def tough.analysis : Analysis :=
 def tough_masc.analysis : Analysis :=
   { form := tough_masc,
     relation := some OORelation.dominant }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → (Option Cell) → List Analysis
+  | .arm => fun
+    | some .sg => [Wordlist.arm_sg.analysis]
+    | some .pl => [Wordlist.arm_pl.analysis]
+    | _ => []
+  | .walking_stick => fun
+    | some .sg => [Wordlist.walking_stick_sg.analysis]
+    | some .pl => [Wordlist.walking_stick_pl.analysis]
+    | _ => []
+  | .bone => fun
+    | some .sg => [Wordlist.bone_sg.analysis]
+    | some .pl => [Wordlist.bone_pl.analysis]
+    | _ => []
+  | .brother => fun
+    | some .sg => [Wordlist.brother_sg.analysis]
+    | some .pl => [Wordlist.brother_pl.analysis]
+    | _ => []
+  | .read => fun
+    | some .cnd => [Wordlist.yondara.analysis]
+    | _ => []
+  | .call => fun
+    | some .cnd => [Wordlist.yondara_call.analysis]
+    | _ => []
+  | .oily => fun
+    | none => [Wordlist.aburappoi.analysis]
+    | _ => []
+  | .sniffily => fun
+    | none => [Wordlist.kazeppoi.analysis]
+    | _ => []
+  | .childish => fun
+    | none => [Wordlist.kodomoppoi.analysis]
+    | _ => []
+  | .coquettish => fun
+    | none => [Wordlist.adappoi.analysis]
+    | _ => []
+  | .zealous => fun
+    | none => [Wordlist.netuppoi.analysis]
+    | _ => []
+  | .affected => fun
+    | none => [Wordlist.kizappoi.analysis]
+    | _ => []
+  | .native_of_tokyo => fun
+    | none => [Wordlist.edokko.analysis]
+    | _ => []
+  | .native_of_nigata => fun
+    | none => [Wordlist.niigatakko.analysis]
+    | _ => []
+  | .native_of_osaka => fun
+    | none => [Wordlist.oosakakko.analysis]
+    | _ => []
+  | .native_of_kobe => fun
+    | none => [Wordlist.koobekko.analysis]
+    | _ => []
+  | .native_of_nagoya => fun
+    | none => [Wordlist.nagoyakko.analysis]
+    | _ => []
+  | .native_of_new_york => fun
+    | none => [Wordlist.nyuuyookukko.analysis]
+    | _ => []
+  | .edge => fun
+    | none => [Wordlist.hasi.analysis]
+    | _ => []
+  | .wise => fun
+    | none => [Wordlist.wise.analysis]
+    | some .masc => [Wordlist.wise_masc.analysis]
+    | some .fem => [Wordlist.wise_fem.analysis]
+    | some .cmp => [Wordlist.wise_cmp.analysis]
+    | _ => []
+  | .stiff => fun
+    | none => [Wordlist.stiff.analysis]
+    | some .masc => [Wordlist.stiff_masc.analysis]
+    | some .fem => [Wordlist.stiff_fem.analysis]
+    | some .cmp => [Wordlist.stiff_cmp.analysis]
+    | _ => []
+  | .bald => fun
+    | none => [Wordlist.bald.analysis]
+    | some .masc => [Wordlist.bald_masc.analysis]
+    | some .fem => [Wordlist.bald_fem.analysis]
+    | some .cmp => [Wordlist.bald_cmp.analysis]
+    | _ => []
+  | .paralysed => fun
+    | none => [Wordlist.paralysed.analysis]
+    | some .masc => [Wordlist.paralysed_masc.analysis]
+    | some .fem => [Wordlist.paralysed_fem.analysis]
+    | some .cmp => [Wordlist.paralysed_cmp.analysis]
+    | _ => []
+  | .refined => fun
+    | none => [Wordlist.refined.analysis]
+    | some .masc => [Wordlist.refined_masc.analysis]
+    | some .fem => [Wordlist.refined_fem.analysis]
+    | some .cmp => [Wordlist.refined_cmp.analysis]
+    | _ => []
+  | .tough => fun
+    | none => [Wordlist.tough.analysis]
+    | some .masc => [Wordlist.tough_masc.analysis]
+    | _ => []
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.arm, Lexemes.walking_stick, Lexemes.bone,

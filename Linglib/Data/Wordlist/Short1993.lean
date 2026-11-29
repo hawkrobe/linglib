@@ -142,6 +142,11 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .plny => Lexemes.plny
   | .plne => Lexemes.plne
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.dal, .dal_long, .dul, .dul_long, .ryby, .ryby_long, .sud, .soud,
+  .pena, .veno, .harfe, .mesto, .obed, .dabel, .tuhyk, .mlady, .mladi, .mlade, .kruty, .kruti,
+  .krute, .plny, .plne]
+
 def dal : Form Cell :=
   { id := "short1993_dal"
     lexeme := Lexemes.dal

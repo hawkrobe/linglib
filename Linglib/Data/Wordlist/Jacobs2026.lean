@@ -235,6 +235,14 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .vulgaris => Lexemes.vulgaris
   | .letalis => Lexemes.letalis
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.navalis, .natalis, .criminalis, .solaris, .militaris, .lunaris,
+  .floralis, .lateralis, .ridicularis, .tricliniaris, .umbilicalis, .cloacalis, .vulcanalis,
+  .intellectualis, .glacialis, .localis, .legalis, .lectualis, .pluvialis, .fluvialis, .flavialis,
+  .lupanaris, .lapidaris, .lupinaris, .limitaris, .luminaris, .palmaris, .elementaris, .caelibaris,
+  .fulminaris, .glebalis, .latiaris, .palearis, .proeliaris, .linearis, .caligaris, .vulgaris,
+  .letalis]
+
 def navalis : Form Cell :=
   { id := "jacobs2026_navalis"
     lexeme := Lexemes.navalis
@@ -949,6 +957,48 @@ def fulminalis.analysis : Analysis :=
   { form := fulminalis,
     underlying := "/fulmin-alis/",
     status := Status.unexplained }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .navalis => fun _ => [Wordlist.navalis.analysis]
+  | .natalis => fun _ => [Wordlist.natalis.analysis]
+  | .criminalis => fun _ => [Wordlist.criminalis.analysis]
+  | .solaris => fun _ => [Wordlist.solaris.analysis]
+  | .militaris => fun _ => [Wordlist.militaris.analysis]
+  | .lunaris => fun _ => [Wordlist.lunaris.analysis]
+  | .floralis => fun _ => [Wordlist.floralis.analysis]
+  | .lateralis => fun _ => [Wordlist.lateralis.analysis]
+  | .ridicularis => fun _ => [Wordlist.ridicularis.analysis]
+  | .tricliniaris => fun _ => [Wordlist.tricliniaris.analysis]
+  | .umbilicalis => fun _ => [Wordlist.umbilicalis.analysis]
+  | .cloacalis => fun _ => [Wordlist.cloacalis.analysis]
+  | .vulcanalis => fun _ => [Wordlist.vulcanalis.analysis]
+  | .intellectualis => fun _ => [Wordlist.intellectualis.analysis]
+  | .glacialis => fun _ => [Wordlist.glacialis.analysis]
+  | .localis => fun _ => [Wordlist.localis.analysis]
+  | .legalis => fun _ => [Wordlist.legalis.analysis]
+  | .lectualis => fun _ => [Wordlist.lectualis.analysis]
+  | .pluvialis => fun _ => [Wordlist.pluvialis.analysis]
+  | .fluvialis => fun _ => [Wordlist.fluvialis.analysis]
+  | .flavialis => fun _ => [Wordlist.flavialis.analysis]
+  | .lupanaris => fun _ => [Wordlist.lupanaris.analysis]
+  | .lapidaris => fun _ => [Wordlist.lapidaris.analysis]
+  | .lupinaris => fun _ => [Wordlist.lupinaris.analysis]
+  | .limitaris => fun _ => [Wordlist.limitaris.analysis]
+  | .luminaris => fun _ => [Wordlist.luminaris.analysis]
+  | .palmaris => fun _ => [Wordlist.palmaris.analysis]
+  | .elementaris => fun _ => [Wordlist.elementaris.analysis]
+  | .caelibaris => fun _ => [Wordlist.caelibaris.analysis, Wordlist.caelibalis.analysis]
+  | .fulminaris => fun _ => [Wordlist.fulminaris.analysis, Wordlist.fulminalis.analysis]
+  | .glebalis => fun _ => [Wordlist.glebalis.analysis]
+  | .latiaris => fun _ => [Wordlist.latiaris.analysis, Wordlist.latialis.analysis]
+  | .palearis => fun _ => [Wordlist.palearis.analysis, Wordlist.palealis.analysis]
+  | .proeliaris => fun _ => [Wordlist.proeliaris.analysis, Wordlist.proelialis.analysis]
+  | .linearis => fun _ => [Wordlist.linearis.analysis, Wordlist.linealis.analysis]
+  | .caligaris => fun _ => [Wordlist.caligaris.analysis]
+  | .vulgaris => fun _ => [Wordlist.vulgaris.analysis]
+  | .letalis => fun _ => [Wordlist.letalis.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.navalis, Lexemes.natalis, Lexemes.criminalis,

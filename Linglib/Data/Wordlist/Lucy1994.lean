@@ -336,6 +336,15 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .become_bent => Lexemes.become_bent
   | .lie_down => Lexemes.lie_down
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.afct, .root, .caus, .pos, .jump, .jump_over, .write, .sweep,
+  .smile, .weed, .carry, .carry_tr, .cut, .measure, .whip, .punch, .awaken, .wake_someone,
+  .fall_asleep, .put_to_sleep, .be_born, .give_birth, .die, .kill, .forget, .distract, .remember,
+  .remind, .begin_activity, .cause_to_begin, .stop, .cause_to_stop, .begin, .cause_to_start, .cease,
+  .revoke, .rest, .rest_tr, .remain, .abandon, .pass_by, .transport, .move, .cause_to_move, .go,
+  .take, .come, .bring, .arrive_here, .bring_here, .enter, .move_in, .fall, .fell, .rise, .raise,
+  .ascend, .raise_2, .bend, .bend_tr, .become_bent, .lie_down]
+
 def AFCT : Form Cell :=
   { id := "lucy1994_AFCT"
     lexeme := Lexemes.afct

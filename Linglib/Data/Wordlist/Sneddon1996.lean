@@ -758,6 +758,25 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .besar => Lexemes.besar
   | .memperbesar => Lexemes.memperbesar
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.renang, .berenang, .rusak, .perusak, .rasa, .terasa, .serta,
+  .beserta, .terbang, .beterbangan, .kerja, .pekerjaan, .pergok, .tepergok, .percaya, .tepercaya,
+  .terpercaya, .lanjur, .telanjur, .terlanjur, .lantar, .telantar, .terlantar, .ajar, .belajar,
+  .pelajaran, .mengajar, .ekspor, .mengekspor, .erang, .mengerang, .olah, .mengolah, .urus,
+  .mengurus, .beli, .membeli, .pakai, .memakai, .fitnah, .memfitnah, .dengar, .mendengar, .tulis,
+  .menulis, .cari, .mencari, .jual, .menjual, .syarat, .mensyaratkan, .ziarah, .menziarahi, .sewa,
+  .menyewa, .ganggu, .mengganggu, .kirim, .mengirim, .hilang, .menghilang, .khawatir,
+  .mengkhawatirkan, .lihat, .melihat, .merasa, .masak, .memasak, .nanti, .menanti, .nyanyi,
+  .menyanyi, .nganga, .menganga, .wakil, .mewakili, .yakin, .meyakini, .karang, .mengarang_karang,
+  .arang, .mengarang_arang, .penulis, .penulisan, .lebar, .memperlebar, .oleh, .memperoleh,
+  .mempercayai, .mempergoki, .memergoki, .percik, .memerciki, .satu, .pemersatu, .pemerolehan,
+  .perkosa, .pemerkosa, .proklamasi, .memproklamasikan, .traktir, .mentraktir, .swadaya,
+  .menswadayakan, .klasifikasi, .mengklasifikasikan, .protes, .memprotes, .memrotes, .taat,
+  .mentaati, .menaati, .sukses, .mensukseskan, .menyukseskan, .kritik, .mengkritik, .mengritik,
+  .pengaruh, .mempengaruhi, .punya, .mempunyai, .kaji, .mengaji, .mengkaji, .pengajian, .pengkajian,
+  .penglihatan, .rajin, .pengrajin, .perajin, .lepas, .penglepasan, .pelepasan, .syair, .menyair,
+  .penyair, .besar, .memperbesar]
+
 def renang : Form Cell :=
   { id := "sneddon1996_renang"
     lexeme := Lexemes.renang
@@ -2847,6 +2866,149 @@ def memperbesar.analysis : Analysis :=
   { form := memperbesar,
     pre := some Prefix.meN,
     inner := some Inner.per }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .renang => fun _ => [Wordlist.renang.analysis]
+  | .berenang => fun _ => [Wordlist.berenang.analysis]
+  | .rusak => fun _ => [Wordlist.rusak.analysis]
+  | .perusak => fun _ => [Wordlist.perusak.analysis]
+  | .rasa => fun _ => [Wordlist.rasa.analysis]
+  | .terasa => fun _ => [Wordlist.terasa.analysis]
+  | .serta => fun _ => [Wordlist.serta.analysis]
+  | .beserta => fun _ => [Wordlist.beserta.analysis]
+  | .terbang => fun _ => [Wordlist.terbang.analysis]
+  | .beterbangan => fun _ => [Wordlist.beterbangan.analysis]
+  | .kerja => fun _ => [Wordlist.kerja.analysis]
+  | .pekerjaan => fun _ => [Wordlist.pekerjaan.analysis]
+  | .pergok => fun _ => [Wordlist.pergok.analysis]
+  | .tepergok => fun _ => [Wordlist.tepergok.analysis]
+  | .percaya => fun _ => [Wordlist.percaya.analysis]
+  | .tepercaya => fun _ => [Wordlist.tepercaya.analysis]
+  | .terpercaya => fun _ => [Wordlist.terpercaya.analysis]
+  | .lanjur => fun _ => [Wordlist.lanjur.analysis]
+  | .telanjur => fun _ => [Wordlist.telanjur.analysis]
+  | .terlanjur => fun _ => [Wordlist.terlanjur.analysis]
+  | .lantar => fun _ => [Wordlist.lantar.analysis]
+  | .telantar => fun _ => [Wordlist.telantar.analysis]
+  | .terlantar => fun _ => [Wordlist.terlantar.analysis]
+  | .ajar => fun _ => [Wordlist.ajar.analysis]
+  | .belajar => fun _ => [Wordlist.belajar.analysis]
+  | .pelajaran => fun _ => [Wordlist.pelajaran.analysis]
+  | .mengajar => fun _ => [Wordlist.mengajar.analysis]
+  | .ekspor => fun _ => [Wordlist.ekspor.analysis]
+  | .mengekspor => fun _ => [Wordlist.mengekspor.analysis]
+  | .erang => fun _ => [Wordlist.erang.analysis]
+  | .mengerang => fun _ => [Wordlist.mengerang.analysis]
+  | .olah => fun _ => [Wordlist.olah.analysis]
+  | .mengolah => fun _ => [Wordlist.mengolah.analysis]
+  | .urus => fun _ => [Wordlist.urus.analysis]
+  | .mengurus => fun _ => [Wordlist.mengurus.analysis]
+  | .beli => fun _ => [Wordlist.beli.analysis]
+  | .membeli => fun _ => [Wordlist.membeli.analysis]
+  | .pakai => fun _ => [Wordlist.pakai.analysis]
+  | .memakai => fun _ => [Wordlist.memakai.analysis]
+  | .fitnah => fun _ => [Wordlist.fitnah.analysis]
+  | .memfitnah => fun _ => [Wordlist.memfitnah.analysis]
+  | .dengar => fun _ => [Wordlist.dengar.analysis]
+  | .mendengar => fun _ => [Wordlist.mendengar.analysis]
+  | .tulis => fun _ => [Wordlist.tulis.analysis]
+  | .menulis => fun _ => [Wordlist.menulis.analysis]
+  | .cari => fun _ => [Wordlist.cari.analysis]
+  | .mencari => fun _ => [Wordlist.mencari.analysis]
+  | .jual => fun _ => [Wordlist.jual.analysis]
+  | .menjual => fun _ => [Wordlist.menjual.analysis]
+  | .syarat => fun _ => [Wordlist.syarat.analysis]
+  | .mensyaratkan => fun _ => [Wordlist.mensyaratkan.analysis]
+  | .ziarah => fun _ => [Wordlist.ziarah.analysis]
+  | .menziarahi => fun _ => [Wordlist.menziarahi.analysis]
+  | .sewa => fun _ => [Wordlist.sewa.analysis]
+  | .menyewa => fun _ => [Wordlist.menyewa.analysis]
+  | .ganggu => fun _ => [Wordlist.ganggu.analysis]
+  | .mengganggu => fun _ => [Wordlist.mengganggu.analysis]
+  | .kirim => fun _ => [Wordlist.kirim.analysis]
+  | .mengirim => fun _ => [Wordlist.mengirim.analysis]
+  | .hilang => fun _ => [Wordlist.hilang.analysis]
+  | .menghilang => fun _ => [Wordlist.menghilang.analysis]
+  | .khawatir => fun _ => [Wordlist.khawatir.analysis]
+  | .mengkhawatirkan => fun _ => [Wordlist.mengkhawatirkan.analysis]
+  | .lihat => fun _ => [Wordlist.lihat.analysis]
+  | .melihat => fun _ => [Wordlist.melihat.analysis]
+  | .merasa => fun _ => [Wordlist.merasa.analysis]
+  | .masak => fun _ => [Wordlist.masak.analysis]
+  | .memasak => fun _ => [Wordlist.memasak.analysis]
+  | .nanti => fun _ => [Wordlist.nanti.analysis]
+  | .menanti => fun _ => [Wordlist.menanti.analysis]
+  | .nyanyi => fun _ => [Wordlist.nyanyi.analysis]
+  | .menyanyi => fun _ => [Wordlist.menyanyi.analysis]
+  | .nganga => fun _ => [Wordlist.nganga.analysis]
+  | .menganga => fun _ => [Wordlist.menganga.analysis]
+  | .wakil => fun _ => [Wordlist.wakil.analysis]
+  | .mewakili => fun _ => [Wordlist.mewakili.analysis]
+  | .yakin => fun _ => [Wordlist.yakin.analysis]
+  | .meyakini => fun _ => [Wordlist.meyakini.analysis]
+  | .karang => fun _ => [Wordlist.karang.analysis]
+  | .mengarang_karang => fun _ => [Wordlist.mengarang_karang.analysis]
+  | .arang => fun _ => [Wordlist.arang.analysis]
+  | .mengarang_arang => fun _ => [Wordlist.mengarang_arang.analysis]
+  | .penulis => fun _ => [Wordlist.penulis.analysis]
+  | .penulisan => fun _ => [Wordlist.penulisan.analysis]
+  | .lebar => fun _ => [Wordlist.lebar.analysis]
+  | .memperlebar => fun _ => [Wordlist.memperlebar.analysis]
+  | .oleh => fun _ => [Wordlist.oleh.analysis]
+  | .memperoleh => fun _ => [Wordlist.memperoleh.analysis]
+  | .mempercayai => fun _ => [Wordlist.mempercayai.analysis]
+  | .mempergoki => fun _ => [Wordlist.mempergoki.analysis]
+  | .memergoki => fun _ => [Wordlist.memergoki.analysis]
+  | .percik => fun _ => [Wordlist.percik.analysis]
+  | .memerciki => fun _ => [Wordlist.memerciki.analysis]
+  | .satu => fun _ => [Wordlist.satu.analysis]
+  | .pemersatu => fun _ => [Wordlist.pemersatu.analysis]
+  | .pemerolehan => fun _ => [Wordlist.pemerolehan.analysis]
+  | .perkosa => fun _ => [Wordlist.perkosa.analysis]
+  | .pemerkosa => fun _ => [Wordlist.pemerkosa.analysis]
+  | .proklamasi => fun _ => [Wordlist.proklamasi.analysis]
+  | .memproklamasikan => fun _ => [Wordlist.memproklamasikan.analysis]
+  | .traktir => fun _ => [Wordlist.traktir.analysis]
+  | .mentraktir => fun _ => [Wordlist.mentraktir.analysis]
+  | .swadaya => fun _ => [Wordlist.swadaya.analysis]
+  | .menswadayakan => fun _ => [Wordlist.menswadayakan.analysis]
+  | .klasifikasi => fun _ => [Wordlist.klasifikasi.analysis]
+  | .mengklasifikasikan => fun _ => [Wordlist.mengklasifikasikan.analysis]
+  | .protes => fun _ => [Wordlist.protes.analysis]
+  | .memprotes => fun _ => [Wordlist.memprotes.analysis]
+  | .memrotes => fun _ => [Wordlist.memrotes.analysis]
+  | .taat => fun _ => [Wordlist.taat.analysis]
+  | .mentaati => fun _ => [Wordlist.mentaati.analysis]
+  | .menaati => fun _ => [Wordlist.menaati.analysis]
+  | .sukses => fun _ => [Wordlist.sukses.analysis]
+  | .mensukseskan => fun _ => [Wordlist.mensukseskan.analysis]
+  | .menyukseskan => fun _ => [Wordlist.menyukseskan.analysis]
+  | .kritik => fun _ => [Wordlist.kritik.analysis]
+  | .mengkritik => fun _ => [Wordlist.mengkritik.analysis]
+  | .mengritik => fun _ => [Wordlist.mengritik.analysis]
+  | .pengaruh => fun _ => [Wordlist.pengaruh.analysis]
+  | .mempengaruhi => fun _ => [Wordlist.mempengaruhi.analysis]
+  | .punya => fun _ => [Wordlist.punya.analysis]
+  | .mempunyai => fun _ => [Wordlist.mempunyai.analysis]
+  | .kaji => fun _ => [Wordlist.kaji.analysis]
+  | .mengaji => fun _ => [Wordlist.mengaji.analysis]
+  | .mengkaji => fun _ => [Wordlist.mengkaji.analysis]
+  | .pengajian => fun _ => [Wordlist.pengajian.analysis]
+  | .pengkajian => fun _ => [Wordlist.pengkajian.analysis]
+  | .penglihatan => fun _ => [Wordlist.penglihatan.analysis]
+  | .rajin => fun _ => [Wordlist.rajin.analysis]
+  | .pengrajin => fun _ => [Wordlist.pengrajin.analysis]
+  | .perajin => fun _ => [Wordlist.perajin.analysis]
+  | .lepas => fun _ => [Wordlist.lepas.analysis]
+  | .penglepasan => fun _ => [Wordlist.penglepasan.analysis]
+  | .pelepasan => fun _ => [Wordlist.pelepasan.analysis]
+  | .syair => fun _ => [Wordlist.syair.analysis]
+  | .menyair => fun _ => [Wordlist.menyair.analysis]
+  | .penyair => fun _ => [Wordlist.penyair.analysis]
+  | .besar => fun _ => [Wordlist.besar.analysis]
+  | .memperbesar => fun _ => [Wordlist.memperbesar.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.renang, Lexemes.berenang, Lexemes.rusak,

@@ -206,6 +206,15 @@ def Cell.features : Cell → Features
   | .ins_pl_m => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
   | .ins_pl_n => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.nom_sg, .nom_sg_f, .nom_sg_m, .nom_sg_n, .acc_sg, .acc_sg_f,
+  .acc_sg_m, .acc_sg_n, .gen_sg, .gen_sg_f, .gen_sg_m, .gen_sg_n, .prep_sg, .prep_sg_f, .prep_sg_m,
+  .prep_sg_n, .dat_sg, .dat_sg_f, .dat_sg_m, .dat_sg_n, .ins_sg, .ins_sg_f, .ins_sg_m, .ins_sg_n,
+  .nom_du, .nom_du_m, .acc_du, .acc_du_m, .gen_du, .gen_du_m, .prep_du, .prep_du_m, .dat_du,
+  .dat_du_m, .ins_du, .ins_du_m, .nom_pl, .nom_pl_f, .nom_pl_m, .nom_pl_n, .acc_pl, .acc_pl_f,
+  .acc_pl_m, .acc_pl_n, .gen_pl, .gen_pl_f, .gen_pl_m, .gen_pl_n, .prep_pl, .prep_pl_f, .prep_pl_m,
+  .prep_pl_n, .dat_pl, .dat_pl_f, .dat_pl_m, .dat_pl_n, .ins_pl, .ins_pl_f, .ins_pl_m, .ins_pl_n]
+
 def Lexemes.srp_sin : CLDF.Wordlist.Lexeme :=
   { id := "srp_sin", languageId := "sout1528", parameterId := "son", label := "sîn" }
 
@@ -574,6 +583,17 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .ukr_ja => Lexemes.ukr_ja
   | .ukr_sto => Lexemes.ukr_sto
   | .ukr_bezkrajij => Lexemes.ukr_bezkrajij
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.srp_sin, .srp_grad, .srp_muz, .srp_selo, .srp_srce, .srp_ovca,
+  .srp_smrt, .srp_ja, .srp_ti, .srp_on, .srp_ona, .srp_mi, .srp_vi, .srp_oni, .slv_miza,
+  .slv_breskev, .slv_jabolko, .slv_kmet, .slv_jaz, .slv_moj, .slv_dva, .slv_mi, .slv_midva,
+  .slv_nit, .slv_gospa, .slv_dan, .slv_racunovodja, .slv_ta, .slv_potnik, .slv_tisti, .slv_vas,
+  .ces_okno, .ces_ulice, .ces_muz, .ces_dobry, .ces_vetsi, .ces_oba, .ces_stroj, .ces_kost,
+  .ces_ten, .ces_vila, .ces_misa, .ces_vul, .ces_hoch, .ces_pan, .ces_my, .ces_ona, .ces_nase,
+  .ces_zatez, .ces_zena, .ces_kluk, .ces_pisen, .ces_hrad, .ces_mesto, .ces_ono, .ces_oni, .ces_dva,
+  .ces_pet, .slk_ona, .slk_nase, .slk_ulica, .slk_tlac, .ukr_kraj, .ukr_velykyj, .ukr_znannja,
+  .ukr_my, .ukr_kasyr, .ukr_maty, .ukr_ruka, .ukr_ja, .ukr_sto, .ukr_bezkrajij]
 
 def srp_sin_sg_nom : Form Cell :=
   { id := "srp_sin_sg_nom"

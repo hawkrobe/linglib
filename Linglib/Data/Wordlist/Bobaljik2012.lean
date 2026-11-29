@@ -36,6 +36,9 @@ def Cell.features : Cell → Features
   | .comparative => { degree := ↑UD.Degree.Cmp }
   | .superlative => { degree := ↑UD.Degree.Sup }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.positive, .comparative, .superlative]
+
 def Lexemes.eng_good : CLDF.Wordlist.Lexeme :=
   { id := "eng_good", languageId := "stan1293", parameterId := "good", label := "good" }
 
@@ -549,6 +552,21 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .lat_few => Lexemes.lat_few
   | .grc_few => Lexemes.grc_few
   | .krl_many_onego => Lexemes.krl_many_onego
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.eng_good, .swe_good, .got_good, .cim_good, .ces_good, .hbs_good,
+  .sorb_good, .ukr_good_dobr, .ukr_good_harn, .rus_good, .lat_good, .cym_good, .sga_good, .bre_good,
+  .grc_good, .san_good, .kho_good, .pal_good, .fas_good, .eus_good, .fin_good, .sjd_good, .kat_good,
+  .sva_good, .chr_good, .eng_bad, .goh_bad, .non_bad_vandr, .non_bad_illr, .dan_bad, .fao_bad,
+  .swe_bad, .yid_bad, .pol_bad, .ces_bad, .ukr_bad, .bel_bad_drenn, .bel_bad_blah, .hbs_bad,
+  .rus_bad, .lat_bad, .sga_bad, .cym_bad, .bre_bad, .grc_bad, .got_big, .ces_big, .ukr_big,
+  .pol_big, .cym_big, .pal_big, .sva_big, .got_small, .ang_small, .dan_small, .hbs_small,
+  .lat_small, .cym_small, .grc_small, .pal_small, .non_old, .cym_near, .cym_strong, .eng_many,
+  .eng_much, .eng_lot, .deu_many, .fao_many, .afr_many_party, .afr_many_baie, .yid_many, .dan_many,
+  .ces_many, .rus_many, .bul_many, .pol_many, .hbs_many, .ukr_many_bahato, .ukr_many_duze,
+  .lav_many, .lat_many, .bre_many, .cym_many, .grc_many, .hye_many, .fas_many_xele, .fas_many_ziad,
+  .eus_many, .fin_many_monet, .fin_many_paljon, .krl_many, .hun_many, .kat_many, .kbd_many,
+  .eng_few, .afr_few, .fry_few, .ukr_few, .lat_few, .grc_few, .krl_many_onego]
 
 def eng_good_positive : Form Cell :=
   { id := "eng_good_positive"

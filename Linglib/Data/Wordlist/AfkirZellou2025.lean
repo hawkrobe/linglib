@@ -44,6 +44,9 @@ def Cell.features : Cell → Features
   | .imp => { mood := ↑UD.Mood.Imp, stem := ↑Stem.simple }
   | .imp_intens => { mood := ↑UD.Mood.Imp, stem := ↑Stem.intensive }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.imp, .imp_intens]
+
 def Lexemes.pull_out : CLDF.Wordlist.Lexeme :=
   { id := "pull_out", languageId := "tari1263", parameterId := "pull_out", pos := ↑UD.UPOS.VERB }
 
@@ -86,6 +89,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .understand => Lexemes.understand
   | .move_back => Lexemes.move_back
   | .bend_down => Lexemes.bend_down
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.pull_out, .work, .suck_up, .pick, .understand, .move_back,
+  .bend_down]
 
 def pull_out_imp : Form Cell :=
   { id := "afkirzellou2025_pull_out_imp"

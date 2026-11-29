@@ -375,6 +375,24 @@ def Cell.features : Cell → Features
   | .QIV_part_pas =>
     { verbForm := ↑UD.VerbForm.Part, voice := ↑UD.Voice.Pass, binyan := ↑Binyan.qiv }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.I_perf_act, .I_perf_pas, .I_impe_act, .I_impe_pas, .I_part_act,
+  .I_part_pas, .II_perf_act, .II_perf_pas, .II_impe_act, .II_impe_pas, .II_part_act, .II_part_pas,
+  .III_perf_act, .III_perf_pas, .III_impe_act, .III_impe_pas, .III_part_act, .III_part_pas,
+  .IV_perf_act, .IV_perf_pas, .IV_impe_act, .IV_impe_pas, .IV_part_act, .IV_part_pas, .V_perf_act,
+  .V_perf_pas, .V_impe_act, .V_impe_pas, .V_part_act, .V_part_pas, .VI_perf_act, .VI_perf_pas,
+  .VI_impe_act, .VI_impe_pas, .VI_part_act, .VI_part_pas, .VII_perf_act, .VII_perf_pas,
+  .VII_impe_act, .VII_impe_pas, .VII_part_act, .VII_part_pas, .VIII_perf_act, .VIII_perf_pas,
+  .VIII_impe_act, .VIII_impe_pas, .VIII_part_act, .VIII_part_pas, .IX_perf_act, .IX_impe_act,
+  .IX_part_act, .X_perf_act, .X_perf_pas, .X_impe_act, .X_impe_pas, .X_part_act, .X_part_pas,
+  .XI_perf_act, .XI_impe_act, .XI_part_act, .XII_perf_act, .XII_impe_act, .XII_part_act,
+  .XIII_perf_act, .XIII_impe_act, .XIII_part_act, .XIV_perf_act, .XIV_impe_act, .XIV_part_act,
+  .XV_perf_act, .XV_impe_act, .XV_part_act, .QI_perf_act, .QI_perf_pas, .QI_impe_act, .QI_impe_pas,
+  .QI_part_act, .QI_part_pas, .QII_perf_act, .QII_perf_pas, .QII_impe_act, .QII_impe_pas,
+  .QII_part_act, .QII_part_pas, .QIII_perf_act, .QIII_perf_pas, .QIII_impe_act, .QIII_impe_pas,
+  .QIII_part_act, .QIII_part_pas, .QIV_perf_act, .QIV_perf_pas, .QIV_impe_act, .QIV_impe_pas,
+  .QIV_part_act, .QIV_part_pas]
+
 def Lexemes.write : CLDF.Wordlist.Lexeme :=
   { id := "write", languageId := "clas1259", parameterId := "write" }
 
@@ -401,6 +419,9 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .roll => Lexemes.roll
   | .poison => Lexemes.poison
   | .magnetize => Lexemes.magnetize
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.write, .roll, .poison, .magnetize]
 
 def ktb_I_perf_act : Form Cell :=
   { id := "mccarthy1981_ktb_I_perf_act"

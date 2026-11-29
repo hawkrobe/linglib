@@ -54,6 +54,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .they_will_introduce_them => Lexemes.they_will_introduce_them
   | .to_pierce => Lexemes.to_pierce
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.they_will_arrive, .they_will_introduce_him_her, .they_will_hate,
+  .they_will_introduce_them, .to_pierce]
+
 def f_2_11a_1 : Form Cell :=
   { id := "yolyan2025_2_11a_1"
     lexeme := Lexemes.they_will_arrive
@@ -145,6 +149,15 @@ def f_2_11b_2.analysis : Analysis :=
 def f_2_11c.analysis : Analysis :=
   { form := f_2_11c,
     underlying := "/u-ku-tul-a/" }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .they_will_arrive => fun _ => [Wordlist.f_2_11a_1.analysis]
+  | .they_will_introduce_him_her => fun _ => [Wordlist.f_2_11a_2.analysis]
+  | .they_will_hate => fun _ => [Wordlist.f_2_11b_1.analysis]
+  | .they_will_introduce_them => fun _ => [Wordlist.f_2_11b_2.analysis]
+  | .to_pierce => fun _ => [Wordlist.f_2_11c.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.they_will_arrive,

@@ -94,6 +94,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .our_gates => Lexemes.our_gates
   | .our_detective => Lexemes.our_detective
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.our_barrel, .forester, .in_esperanto, .we_have_to_study,
+  .we_would_bring, .on_his_gate, .our_gates, .our_detective]
+
 def hordonk : Form Cell :=
   { id := "vago2017_hordonk"
     lexeme := Lexemes.our_barrel
@@ -292,6 +296,18 @@ def nyomozonk.analysis : Analysis :=
     beforeKind := some Kind.root,
     deleted := Deleted.second,
     hierarchy := Hierarchy.regular }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .our_barrel => fun _ => [Wordlist.hordonk.analysis]
+  | .forester => fun _ => [Wordlist.erdesz.analysis]
+  | .in_esperanto => fun _ => [Wordlist.eszperantoul.analysis]
+  | .we_have_to_study => fun _ => [Wordlist.tanulnunk.analysis]
+  | .we_would_bring => fun _ => [Wordlist.hoznank.analysis]
+  | .on_his_gate => fun _ => [Wordlist.kapujan.analysis]
+  | .our_gates => fun _ => [Wordlist.kapuink.analysis]
+  | .our_detective => fun _ => [Wordlist.nyomozonk.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.our_barrel, Lexemes.forester,

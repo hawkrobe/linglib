@@ -62,6 +62,9 @@ def Cell.features : Cell → Features
   | .verb => { category := ↑Category.verb }
   | .adj => { category := ↑Category.adjective }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.masc, .fem, .masc_liaison, .verb, .adj]
+
 def Lexemes.vain : CLDF.Wordlist.Lexeme :=
   { id := "vain", languageId := "stan1290", parameterId := "vain", label := "vain",
     pos := ↑UD.UPOS.ADJ }
@@ -104,6 +107,9 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .parody => Lexemes.parody
   | .remediable => Lexemes.remediable
   | .parodiable => Lexemes.parodiable
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.vain, .joli, .remedy, .parody, .remediable, .parodiable]
 
 def vain_masc : Form (Option Cell) :=
   { id := "steriade1997_vain_masc"

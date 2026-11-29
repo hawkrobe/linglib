@@ -564,6 +564,22 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .chat => Lexemes.chat
   | .to_chat => Lexemes.to_chat
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.learn, .learn_passive, .tell, .tell_passive, .record,
+  .record_passive, .pray, .shatter, .shatter_passive, .divide, .divide_passive, .hide,
+  .hide_passive, .deposit, .deposit_passive, .guard, .translate, .receive, .become_soft,
+  .oil_grease, .cream, .fat, .fat_adj, .grow_fat_fatten, .grease, .to_think, .to_calculate,
+  .to_consider, .to_be_considerate, .computer, .a_thought, .importance, .arithmetic_bill, .calculus,
+  .to_absorb_receive, .a_shelter, .a_receiver, .a_record, .a_cassette, .input, .close, .extradite,
+  .cocoon_oneself, .closure, .parentheses, .frame, .open_causative, .open_inchoative,
+  .freeze_inchoative, .freeze_causative, .melt_inchoative, .melt_causative, .heat_inchoative,
+  .heat_causative, .become_clear, .make_clear, .be_red, .redden, .budget, .to_budget, .telephone,
+  .to_telephone, .drunk, .to_get_drunk, .a_snooze, .to_snooze, .to_computerize, .maintenance,
+  .to_maintain, .to_frame, .was_framed, .censorship, .to_censor, .line, .to_draw_a_dotted_line,
+  .debt, .to_debit_oblige, .fax, .to_fax, .transfer, .to_transfer, .striptease,
+  .to_perform_a_striptease, .synchronic, .synchronize, .a_click, .to_click, .a_slap, .to_slap,
+  .a_splash, .to_splash, .law, .legislate, .code, .codify, .blood, .bleed, .chat, .to_chat]
+
 def lamad : Form Cell :=
   { id := "arad2005_lamad"
     lexeme := Lexemes.learn
@@ -2135,6 +2151,109 @@ def chat.analysis : Analysis :=
 
 def chitet.analysis : Analysis :=
   { form := chitet }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .learn => fun _ => [Wordlist.lamad.analysis]
+  | .learn_passive => fun _ => [Wordlist.nilmad.analysis]
+  | .tell => fun _ => [Wordlist.siper.analysis]
+  | .tell_passive => fun _ => [Wordlist.supar.analysis]
+  | .record => fun _ => [Wordlist.hiqlit.analysis]
+  | .record_passive => fun _ => [Wordlist.huqlat.analysis]
+  | .pray => fun _ => [Wordlist.hitpalel.analysis]
+  | .shatter => fun _ => [Wordlist.nipec.analysis]
+  | .shatter_passive => fun _ => [Wordlist.nupac.analysis]
+  | .divide => fun _ => [Wordlist.xileq.analysis]
+  | .divide_passive => fun _ => [Wordlist.xulaq.analysis]
+  | .hide => fun _ => [Wordlist.histir.analysis]
+  | .hide_passive => fun _ => [Wordlist.hustar.analysis]
+  | .deposit => fun _ => [Wordlist.hifqid.analysis]
+  | .deposit_passive => fun _ => [Wordlist.hufqad.analysis]
+  | .guard => fun _ => [Wordlist.shamar.analysis]
+  | .translate => fun _ => [Wordlist.tirgem.analysis]
+  | .receive => fun _ => [Wordlist.qibel.analysis]
+  | .become_soft => fun _ => [Wordlist.hitrakex.analysis]
+  | .oil_grease => fun _ => [Wordlist.shemen.analysis]
+  | .cream => fun _ => [Wordlist.shamenet.analysis]
+  | .fat => fun _ => [Wordlist.shuman.analysis]
+  | .fat_adj => fun _ => [Wordlist.shamen.analysis]
+  | .grow_fat_fatten => fun _ => [Wordlist.hishmin.analysis]
+  | .grease => fun _ => [Wordlist.shimen.analysis]
+  | .to_think => fun _ => [Wordlist.xashav.analysis]
+  | .to_calculate => fun _ => [Wordlist.xishev.analysis]
+  | .to_consider => fun _ => [Wordlist.hexshiv.analysis]
+  | .to_be_considerate => fun _ => [Wordlist.hitxashev.analysis]
+  | .computer => fun _ => [Wordlist.maxshev.analysis]
+  | .a_thought => fun _ => [Wordlist.maxshava.analysis]
+  | .importance => fun _ => [Wordlist.xashivut.analysis]
+  | .arithmetic_bill => fun _ => [Wordlist.xeshbon.analysis]
+  | .calculus => fun _ => [Wordlist.taxshiv.analysis]
+  | .to_absorb_receive => fun _ => [Wordlist.qalat.analysis]
+  | .a_shelter => fun _ => [Wordlist.miqlat.analysis]
+  | .a_receiver => fun _ => [Wordlist.maqlet.analysis]
+  | .a_record => fun _ => [Wordlist.taqlit.analysis]
+  | .a_cassette => fun _ => [Wordlist.qaletet.analysis]
+  | .input => fun _ => [Wordlist.qelet.analysis]
+  | .close => fun _ => [Wordlist.sagar.analysis]
+  | .extradite => fun _ => [Wordlist.hisgir.analysis]
+  | .cocoon_oneself => fun _ => [Wordlist.histager.analysis]
+  | .closure => fun _ => [Wordlist.seger.analysis]
+  | .parentheses => fun _ => [Wordlist.sograyim.analysis]
+  | .frame => fun _ => [Wordlist.misgeret.analysis]
+  | .open_causative => fun _ => [Wordlist.patax.analysis]
+  | .open_inchoative => fun _ => [Wordlist.niftax.analysis]
+  | .freeze_inchoative => fun _ => [Wordlist.qafa.analysis]
+  | .freeze_causative => fun _ => [Wordlist.hiqpi.analysis]
+  | .melt_inchoative => fun _ => [Wordlist.namas.analysis]
+  | .melt_causative => fun _ => [Wordlist.hemes.analysis]
+  | .heat_inchoative => fun _ => [Wordlist.hitxamem.analysis]
+  | .heat_causative => fun _ => [Wordlist.ximem.analysis]
+  | .become_clear => fun _ => [Wordlist.hitbaher.analysis]
+  | .make_clear => fun _ => [Wordlist.hivhir.analysis]
+  | .be_red => fun _ => [Wordlist.heedim_inchoative.analysis]
+  | .redden => fun _ => [Wordlist.heedim_causative.analysis]
+  | .budget => fun _ => [Wordlist.taqciv.analysis]
+  | .to_budget => fun _ => [Wordlist.tiqcev.analysis]
+  | .telephone => fun _ => [Wordlist.telefon.analysis]
+  | .to_telephone => fun _ => [Wordlist.tilfen.analysis]
+  | .drunk => fun _ => [Wordlist.mastul.analysis]
+  | .to_get_drunk => fun _ => [Wordlist.hitmastel.analysis]
+  | .a_snooze => fun _ => [Wordlist.xrop.analysis]
+  | .to_snooze => fun _ => [Wordlist.xarap.analysis]
+  | .to_computerize => fun _ => [Wordlist.mixshev.analysis]
+  | .maintenance => fun _ => [Wordlist.taxzuqa.analysis]
+  | .to_maintain => fun _ => [Wordlist.tixzeq.analysis]
+  | .to_frame => fun _ => [Wordlist.misger.analysis]
+  | .was_framed => fun _ => [Wordlist.musgar.analysis]
+  | .censorship => fun _ => [Wordlist.cenzura.analysis]
+  | .to_censor => fun _ => [Wordlist.cinzer.analysis]
+  | .line => fun _ => [Wordlist.qav.analysis]
+  | .to_draw_a_dotted_line => fun _ => [Wordlist.qivqev.analysis]
+  | .debt => fun _ => [Wordlist.xov.analysis]
+  | .to_debit_oblige => fun _ => [Wordlist.xiyev.analysis]
+  | .fax => fun _ => [Wordlist.faks.analysis]
+  | .to_fax => fun _ => [Wordlist.fikses.analysis]
+  | .transfer => fun _ => [Wordlist.transfer.analysis]
+  | .to_transfer => fun _ => [Wordlist.trinsfer.analysis]
+  | .striptease => fun _ => [Wordlist.streptiz.analysis]
+  | .to_perform_a_striptease => fun _ => [Wordlist.striptez.analysis]
+  | .synchronic => fun _ => [Wordlist.sinxroni.analysis]
+  | .synchronize => fun _ => [Wordlist.sinxren.analysis]
+  | .a_click => fun _ => [Wordlist.qliq.analysis]
+  | .to_click => fun _ => [Wordlist.hiqliq.analysis]
+  | .a_slap => fun _ => [Wordlist.fliq.analysis]
+  | .to_slap => fun _ => [Wordlist.hifliq.analysis]
+  | .a_splash => fun _ => [Wordlist.shpritz.analysis]
+  | .to_splash => fun _ => [Wordlist.hishpritz.analysis]
+  | .law => fun _ => [Wordlist.xoq.analysis]
+  | .legislate => fun _ => [Wordlist.xoqeq.analysis]
+  | .code => fun _ => [Wordlist.qod.analysis]
+  | .codify => fun _ => [Wordlist.qoded.analysis]
+  | .blood => fun _ => [Wordlist.dam.analysis]
+  | .bleed => fun _ => [Wordlist.dimem.analysis]
+  | .chat => fun _ => [Wordlist.chat.analysis]
+  | .to_chat => fun _ => [Wordlist.chitet.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.learn, Lexemes.learn_passive, Lexemes.tell,

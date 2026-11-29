@@ -217,6 +217,14 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .ground_perf_pass => Lexemes.ground_perf_pass
   | .hate_perf_pass => Lexemes.hate_perf_pass
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.smoke, .housefly, .matriclan, .kind_of_plant, .fire_loc, .who_loc,
+  .house_loc, .fire_gen, .who_gen, .house_gen, .enter_perf, .enter_caus_perf, .wander_perf,
+  .wander_caus_perf, .horse_poss, .group_poss, .child_pl, .wolf_pl, .child_acc, .wolf_acc,
+  .nose_acc, .window_acc, .shaman_pl, .window_pl, .attach_appl, .languish_appl, .support_appl,
+  .surpass_appl, .do_trans, .broom_trans, .move_trans, .bribe_trans, .wash_perf_act,
+  .ground_perf_act, .hate_perf_act, .wash_perf_pass, .ground_perf_pass, .hate_perf_pass]
+
 def f_3a : Form Cell :=
   { id := "aksenovaetal2024_3a"
     lexeme := Lexemes.smoke

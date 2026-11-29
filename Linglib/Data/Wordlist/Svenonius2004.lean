@@ -39,6 +39,9 @@ def Cell.features : Cell → Features
   | .pst => { tense := ↑UD.Tense.Past }
   | .pst_pl => { tense := ↑UD.Tense.Past, number := ↑UD.Number.Plur }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.inf, .prs_1sg, .pst, .pst_pl]
+
 def Lexemes.zabrosil_throw_into : CLDF.Wordlist.Lexeme :=
   { id := "zabrosil_throw_into", languageId := "russ1263", parameterId := "throw_into",
     pos := ↑UD.UPOS.VERB }
@@ -99,6 +102,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .izponaprerazkaza => Lexemes.izponaprerazkaza
   | .zakuritj => Lexemes.zakuritj
   | .pocitatj => Lexemes.pocitatj
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.zabrosil_throw_into, .zabrosil_give_up, .zabrosal_begin_to_throw,
+  .povybrasyvatj, .powchodzili, .ponarazkaza, .izponaprerazkaza, .zakuritj, .pocitatj]
 
 def f_1a : Form Cell :=
   { id := "svenonius2004_1a"

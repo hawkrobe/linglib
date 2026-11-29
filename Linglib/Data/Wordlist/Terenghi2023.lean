@@ -147,6 +147,12 @@ def Cell.features : Cell → Features
   | .dem2 => { pronType := ↑UD.PronType.Dem, term := ↑Term.dem2 }
   | .dem3 => { pronType := ↑UD.PronType.Dem, term := ↑Term.dem3 }
 
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.dem1_nearest, .dem2_nearest, .dem3_nearest, .dem1_nearer,
+  .dem2_nearer, .dem3_nearer, .dem1_near, .dem2_near, .dem3_near, .local_unmarked,
+  .local_speakerCentred, .local_addresseeCentred, .nonLocal_unmarked, .nonLocal_proximal,
+  .nonLocal_distal, .dem1_contact, .dem1, .dem2_contact, .dem2, .dem3]
+
 def Lexemes.dem_mundari : CLDF.Wordlist.Lexeme :=
   { id := "dem_mundari", languageId := "mund1320", parameterId := "demonstrative", label := "ni" }
 
@@ -170,6 +176,9 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .dem_mundari => Lexemes.dem_mundari
   | .dem_portuguese => Lexemes.dem_portuguese
   | .dem_satawal => Lexemes.dem_satawal
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.dem_mundari, .dem_portuguese, .dem_satawal]
 
 def mundari_ni : Form Cell :=
   { id := "terenghi2023_mundari_ni"

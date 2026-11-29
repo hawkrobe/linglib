@@ -185,6 +185,13 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .x_3m_pl => Lexemes.x_3m_pl
   | .x_3m_dl => Lexemes.x_3m_dl
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.x_3sg_abs, .x_3sg_erg, .x_3sg_dat, .x_2sg_abs, .x_2sg_erg,
+  .x_2sg_dat, .x_2sg_abs_arch1244, .x_2sg_erg_arch1244, .x_2sg_dat_arch1244, .x_1sg_nom, .x_1sg_acc,
+  .x_1sg_dat, .x_1sg_nom_russ1263, .x_1sg_acc_russ1263, .x_1sg_dat_russ1263, .x_1sg_abs, .x_1sg_erg,
+  .x_1sg_dat_lezg1247, .x_1_sg, .x_1_pl, .x_1_dl, .x_2_sg, .x_2_pl, .x_2_dl, .x_1incl_sg,
+  .x_1incl_pl, .x_1incl_dl, .x_3m_sg, .x_3m_pl, .x_3m_dl]
+
 def wardaman_3sg_abs : Form Cell :=
   { id := "smithmoskaletal2019_wardaman_3sg_abs"
     lexeme := Lexemes.x_3sg_abs
@@ -649,6 +656,40 @@ def dehu_3m_pl.analysis : Analysis :=
 def dehu_3m_dl.analysis : Analysis :=
   { form := dehu_3m_dl,
     base := Base.b }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .x_3sg_abs => fun _ => [Wordlist.wardaman_3sg_abs.analysis]
+  | .x_3sg_erg => fun _ => [Wordlist.wardaman_3sg_erg.analysis]
+  | .x_3sg_dat => fun _ => [Wordlist.wardaman_3sg_dat.analysis]
+  | .x_2sg_abs => fun _ => [Wordlist.khinalugh_2sg_abs.analysis]
+  | .x_2sg_erg => fun _ => [Wordlist.khinalugh_2sg_erg.analysis]
+  | .x_2sg_dat => fun _ => [Wordlist.khinalugh_2sg_dat.analysis]
+  | .x_2sg_abs_arch1244 => fun _ => [Wordlist.archi_2sg_abs.analysis]
+  | .x_2sg_erg_arch1244 => fun _ => [Wordlist.archi_2sg_erg.analysis]
+  | .x_2sg_dat_arch1244 => fun _ => [Wordlist.archi_2sg_dat.analysis]
+  | .x_1sg_nom => fun _ => [Wordlist.icelandic_1sg_nom.analysis]
+  | .x_1sg_acc => fun _ => [Wordlist.icelandic_1sg_acc.analysis]
+  | .x_1sg_dat => fun _ => [Wordlist.icelandic_1sg_dat.analysis]
+  | .x_1sg_nom_russ1263 => fun _ => [Wordlist.russian_1sg_nom.analysis]
+  | .x_1sg_acc_russ1263 => fun _ => [Wordlist.russian_1sg_acc.analysis]
+  | .x_1sg_dat_russ1263 => fun _ => [Wordlist.russian_1sg_dat.analysis]
+  | .x_1sg_abs => fun _ => [Wordlist.lezgian_1sg_abs.analysis]
+  | .x_1sg_erg => fun _ => [Wordlist.lezgian_1sg_erg.analysis]
+  | .x_1sg_dat_lezg1247 => fun _ => [Wordlist.lezgian_1sg_dat.analysis]
+  | .x_1_sg => fun _ => [Wordlist.awtuw_1_sg.analysis]
+  | .x_1_pl => fun _ => [Wordlist.awtuw_1_pl.analysis]
+  | .x_1_dl => fun _ => [Wordlist.awtuw_1_dl.analysis]
+  | .x_2_sg => fun _ => [Wordlist.yagua_2_sg.analysis]
+  | .x_2_pl => fun _ => [Wordlist.yagua_2_pl.analysis]
+  | .x_2_dl => fun _ => [Wordlist.yagua_2_dl.analysis]
+  | .x_1incl_sg => fun _ => [Wordlist.wambaya_1incl_sg.analysis]
+  | .x_1incl_pl => fun _ => [Wordlist.wambaya_1incl_pl.analysis]
+  | .x_1incl_dl => fun _ => [Wordlist.wambaya_1incl_dl.analysis]
+  | .x_3m_sg => fun _ => [Wordlist.dehu_3m_sg.analysis]
+  | .x_3m_pl => fun _ => [Wordlist.dehu_3m_pl.analysis]
+  | .x_3m_dl => fun _ => [Wordlist.dehu_3m_dl.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.x_3sg_abs, Lexemes.x_3sg_erg, Lexemes.x_3sg_dat,

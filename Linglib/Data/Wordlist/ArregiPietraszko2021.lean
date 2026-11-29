@@ -65,6 +65,10 @@ def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
   | .do_3sg_neg => Lexemes.do_3sg_neg
   | .have_pst_neg => Lexemes.have_pst_neg
 
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.rel_cl1, .rel_cl9, .rel_cl7, .rel_cl11, .do_3sg_neg,
+  .have_pst_neg]
+
 def f_19_cl1 : Form Cell :=
   { id := "arregipietraszko2021_19_cl1"
     lexeme := Lexemes.rel_cl1
@@ -183,6 +187,16 @@ def doesnt.analysis : Analysis :=
 def hadnt.analysis : Analysis :=
   { form := hadnt,
     verb := some Verb.auxiliary }
+
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .rel_cl1 => fun _ => [Wordlist.f_19_cl1.analysis]
+  | .rel_cl9 => fun _ => [Wordlist.f_19_cl9.analysis]
+  | .rel_cl7 => fun _ => [Wordlist.f_19_cl7.analysis]
+  | .rel_cl11 => fun _ => [Wordlist.f_19_cl11.analysis]
+  | .do_3sg_neg => fun _ => [Wordlist.doesnt.analysis]
+  | .have_pst_neg => fun _ => [Wordlist.hadnt.analysis]
 
 /-- Every lexeme of the data. -/
 def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.rel_cl1, Lexemes.rel_cl9, Lexemes.rel_cl7,
