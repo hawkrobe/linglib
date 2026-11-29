@@ -41,7 +41,9 @@ whose consequence relation is rational and preserves consistency. Both families 
 * A selection carries no index. A family `N : I → Selection X` over worlds, times or contexts
   expresses the proposition `{i | (N i).gen R S}`.
 * A selection is the selection function of [asher-morreau-1995] and [pelletier-asher-1997] at a
-  world under Facticity, the one constraint they place on every frame. It is also the typicality
+  world under Facticity, the one constraint [asher-morreau-1995] place on every frame.
+  [pelletier-asher-1997] also require the selected cases of a union to lie among those of its
+  parts, which [asher-morreau-1995] treat as an optional addition. It is also the typicality
   operator of the prototype analysis in [krifka-etal-1995], applied to the restrictor. No
   further law is assumed, and a selection is in general not monotone: the selected cases of a
   set need not be selected cases of a larger one. [pelletier-asher-1997] state cut, cautious
