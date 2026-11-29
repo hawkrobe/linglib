@@ -32,13 +32,19 @@ ul.contents a:hover { text-decoration: underline; text-decoration-color: var(--t
 .tally { display: block; font-size: 14px; color: var(--secondary); }
 /* The map of the files with a text */
 .chart { display: block; width: 100%; height: auto; margin: 0 0 8px; }
-.chart .ge { fill: none; stroke: var(--secondary); stroke-opacity: 0.4; stroke-width: 1.2; }
+.chart .ge { fill: none; stroke: var(--secondary); stroke-opacity: 0.28; stroke-width: 1; }
 .chart .gbase { stroke: var(--secondary); stroke-opacity: 0.5; stroke-width: 3; stroke-linecap: round; }
-.chart .gn.theory { fill: #4f6bd8; }
+.chart .gn.t0 { fill: #c9833f; }
+.chart .gn.t1 { fill: #4f6bd8; }
+.chart .gn.t2 { fill: #8a63c9; }
+.chart .gn.t3 { fill: #3f9a8c; }
 .chart .gn.study { fill: var(--checked); }
-.chart .gl { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: var(--secondary); }
-.chart .gl.base { font-size: 11px; }
-.chart a:hover .gl { fill: var(--primary); text-decoration: underline; }
+.chart .gl { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: var(--secondary); }
+.chart .gl.mark { font-size: 14px; font-weight: 600; fill: var(--primary); paint-order: stroke; stroke: var(--theme); stroke-width: 4px; stroke-linejoin: round; }
+.chart .gl.quiet { opacity: 0; paint-order: stroke; stroke: var(--theme); stroke-width: 4px; stroke-linejoin: round; }
+.chart a:hover .gl.quiet, .chart a:focus .gl.quiet { opacity: 1; fill: var(--primary); }
+.chart a:hover .gl.mark { text-decoration: underline; }
+.chart .gl.base { font-size: 12px; }
 p.more { margin: 0 0 40px; font-size: 15px; }
 h2[id] { scroll-margin-top: 24px; }
 </style>

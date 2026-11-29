@@ -1066,10 +1066,13 @@ def area_of(module):
     return " / ".join((parts[1:] if parts[0] == "Linglib" else parts)[:-1])
 
 
-def area_map(site, page):
-    """A map of the files with a text: a mark for each directory, below the directories whose
-    statements its own use, and a mark for each source below the directories its study rests
-    on. A directory's mark opens its files and a source's its page."""
+def area_map(site, page, topics=()):
+    """A map of the files with a text: a mark for each directory, sized by its files, below the
+    directories whose statements its own use, and a mark for each source below the directories
+    its study rests on. A directory's mark opens its files and a source's its page. Only the
+    landmarks are labelled: the sources, the directories that open a topic, and the directories
+    with several files or that several others rest on. The rest show their name when pointed
+    at. The colour of a mark is its top directory, named in the key."""
     areas = {}
     for module in site.shown:
         areas.setdefault(area_of(module), []).append(module)
@@ -1090,52 +1093,63 @@ def area_map(site, page):
 
     links = [(a, b) for a in uses for b in uses[a]
              if not any(b in reach(c) for c in uses[a] if c != b)]
+    rested = {a: sum(1 for b in uses if a in uses[b]) for a in uses}
+    leads = {area_of(t["lead"]) for t in topics}
+    landmark = {a for a in uses if a in site.sources or a in leads
+                or len(areas[a]) >= 3 or rested[a] >= 3}
+    tops = sorted({a.split(" / ")[0] for a in areas})
     rows = {}
     for a in uses:
         rows.setdefault(depth(a), []).append(a)
-    width, row, top = max(560, 118 * max(len(r) for r in rows.values())), 96, 30
-    x, y, foot, marks = {}, {}, {}, []
+    width, row, top = 720, 84, 46
+    x, y, marks = {}, {}, []
     for lv in sorted(rows):
         def over(a):
             up = [x[b] for b in uses[a]]
             return sum(up) / len(up) if up else 0
         rows[lv].sort(key=lambda a: (over(a), a))
         for k, a in enumerate(rows[lv]):
-            x[a], y[a] = width * (k + 1) / (len(rows[lv]) + 1), top + 28 + lv * row
+            x[a], y[a] = width * (k + 1) / (len(rows[lv]) + 1), top + 30 + lv * row
+    half = {a: 5.5 if a in site.sources else 3 + min(len(areas[a]), 6) for a in uses}
     for a in uses:
         source = a in site.sources
-        words = (site.label(a) if source else a).replace(" / ", " /\n").split("\n")
-        text = "".join(f'<text class="gl" x="{x[a]:.0f}" y="{y[a] + 19 + 14 * k:.0f}" '
-                       f'text-anchor="middle">{esc(w)}</text>' for k, w in enumerate(words))
-        foot[a] = y[a] + 12 + 14 * len(words)
+        name = site.label(a) if source else " / ".join(a.split(" / ")[1:]) or a
+        cls = "gl mark" if a in landmark else "gl quiet"
+        text = (f'<text class="{cls}" x="{x[a]:.0f}" y="{y[a] + half[a] + 17:.0f}" '
+                f'text-anchor="middle">{esc(name)}</text>')
         if source:
             mark = f'<circle class="gn study" cx="{x[a]:.0f}" cy="{y[a]:.0f}" r="5.5"/>'
             href, why = page.href(site.unit_path(a)), gb.tex_text(site.bib[a][1].get("title", ""))
         else:
-            mark = (f'<rect class="gn theory" x="{x[a] - 5:.0f}" y="{y[a] - 5:.0f}" width="10" '
-                    'height="10" rx="1.5"/>')
+            h = half[a]
+            mark = (f'<rect class="gn t{tops.index(a.split(" / ")[0])}" x="{x[a] - h:.1f}" '
+                    f'y="{y[a] - h:.1f}" width="{2 * h:.0f}" height="{2 * h:.0f}" rx="2"/>')
             href = "files/#" + slug(a)
-            why = ", ".join(sorted(site.titles[m] for m in areas[a]))
+            why = a + ": " + ", ".join(sorted(site.titles[m] for m in areas[a]))
         marks.append(f'<a href="{esc(href, quote=True)}"><title>{esc(why)}</title>{mark}{text}</a>')
+    key = "".join(
+        f'<rect class="gn t{k}" x="{16 + 110 * k}" y="6" width="10" height="10" rx="2"/>'
+        f'<text class="gl" x="{32 + 110 * k}" y="15">{esc(t)}</text>' for k, t in enumerate(tops))
     lines = [f'<line class="gbase" x1="16" y1="{top}" x2="{width - 16}" y2="{top}"/>'
-             f'<text class="gl base" x="{width / 2:.0f}" y="{top - 9}" text-anchor="middle">'
+             f'<text class="gl base" x="{width - 16}" y="{top - 9}" text-anchor="end">'
              'mathlib and Core</text>']
-    lines += [f'<path class="ge" d="M{x[a]:.0f},{top} L{x[a]:.0f},{y[a] - 7:.0f}"/>'
+    lines += [f'<path class="ge" d="M{x[a]:.0f},{top} L{x[a]:.0f},{y[a] - half[a] - 2:.0f}"/>'
               for a in rows.get(0, ())]
     for a, b in links:
-        mid = (foot[b] + y[a]) / 2
-        lines.append(f'<path class="ge" d="M{x[b]:.0f},{foot[b]:.0f} C{x[b]:.0f},{mid:.0f} '
-                     f'{x[a]:.0f},{mid:.0f} {x[a]:.0f},{y[a] - 7:.0f}"/>')
-    height = max(foot.values()) + 14
+        y1, y2 = y[b] + half[b] + 2, y[a] - half[a] - 2
+        mid = (y1 + y2) / 2
+        lines.append(f'<path class="ge" d="M{x[b]:.0f},{y1:.0f} C{x[b]:.0f},{mid:.0f} '
+                     f'{x[a]:.0f},{mid:.0f} {x[a]:.0f},{y2:.0f}"/>')
+    height = max(y.values()) + 40
     return (f'<svg class="chart" viewBox="0 0 {width} {height:.0f}" role="img" '
             'aria-label="The files with a text, each directory below the directories it rests on">'
-            + "".join(lines + marks) + "</svg>")
+            + key + "".join(lines + marks) + "</svg>")
 
 
 def index_page(site, sha, topics=()):
     """The front page: a map of the files with a text, then the topics and the papers."""
     page = Page(site, "docs/")
-    body = [area_map(site, page),
+    body = [area_map(site, page, topics),
             f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by directory.</p>']
     if topics:
         rows = "\n".join(
