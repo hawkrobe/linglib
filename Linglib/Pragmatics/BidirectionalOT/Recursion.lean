@@ -29,6 +29,8 @@ each other; it is then a stable matching of forms with meanings, and need not be
 * `BidirectionalOT.IsWeakSolution.isStableSet_inter`: when each of the two has a transitive and
   well-founded preference, the pairs satisfying both principles are a stable set.
 * `BidirectionalOT.exists_isStableSet`: a stable set then exists.
+* `BidirectionalOT.isStableSet_iff_exists_isWeakSolution`: the stable sets are then exactly the
+  sets in which the two sides of a solution meet.
 * `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when the preference of either is
   well-founded as well, the pairs satisfying both principles are the super-optimal pairs.
 
@@ -166,6 +168,51 @@ theorem exists_isStableSet [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hear
     ∃ V, IsStableSet P.any pairs V :=
   let ⟨_, _, h⟩ := exists_isWeakSolution pairs P
   ⟨_, h.isStableSet_inter hs hh⟩
+
+variable {pairs P} in
+/-- When each of the two has a transitive preference, every stable set of the generator is where
+the two sides of a solution of the mutual recursion meet: the hearer's side is what the stable
+set leaves unblocked for the hearer. -/
+theorem exists_isWeakSolution_inter_eq [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hearer]
+    {V : Set (F × M)} (hV : IsStableSet P.any pairs V) :
+    ∃ Q I, IsWeakSolution pairs P Q I ∧ Q ∩ I = V := by
+  obtain ⟨hVG, hint, hext⟩ := isStableSet_iff.1 hV
+  have hVI : V ⊆ undominated P.hearer pairs V := fun p hp ↦
+    ⟨hVG hp, fun hd ↦ hint p hp ((dominates_any_iff P).2 (.inr hd))⟩
+  have hinter : undominated P.speaker pairs (undominated P.hearer pairs V) ∩
+      undominated P.hearer pairs V = V := by
+    ext p
+    refine ⟨fun ⟨hpQ, hpI⟩ ↦ not_not.1 fun hpV ↦ ?_, fun hp ↦ ⟨⟨hVG hp, ?_⟩, hVI hp⟩⟩
+    · rcases (dominates_any_iff P).1 (hext p hpI.1 hpV) with hd | hd
+      · exact hpQ.2 (hd.mono hVI)
+      · exact hpI.2 hd
+    · rintro ⟨q, hqI, hqp⟩
+      refine hint p hp ((dominates_any_iff P).2 (.inl ?_))
+      by_cases hqV : q ∈ V
+      · exact ⟨q, hqV, hqp⟩
+      · rcases (dominates_any_iff P).1 (hext q hqI.1 hqV) with ⟨v, hv, hvq⟩ | hd
+        · exact ⟨v, hv, _root_.trans hvq hqp⟩
+        · exact absurd hd hqI.2
+  have hmem : ∀ {x}, x ∈ V ↔ x ∈ undominated P.speaker pairs (undominated P.hearer pairs V) ∧
+      x ∈ undominated P.hearer pairs V := fun {x} ↦ by rw [← Set.mem_inter_iff, hinter]
+  refine ⟨_, _, ⟨rfl, ?_⟩, hinter⟩
+  ext p
+  refine ⟨fun hp ↦ ⟨hp.1, fun ⟨v, hv, hvp⟩ ↦ hp.2 ⟨v, ?_, hvp⟩⟩, fun hp ↦ ⟨hp.1, ?_⟩⟩
+  · exact (hmem.1 hv).1
+  · rintro ⟨q, hqQ, hqp⟩
+    have hqI : q ∈ undominated P.hearer pairs V :=
+      ⟨hqQ.1, fun ⟨v, hv, hvq⟩ ↦ hp.2 ⟨v, hv, _root_.trans hvq hqp⟩⟩
+    exact hp.2 ⟨q, hmem.2 ⟨hqQ, hqI⟩, hqp⟩
+
+variable {pairs P} in
+/-- When each of the two has a transitive preference well-founded on the generator, the stable
+sets of the generator are exactly the sets in which the two sides of a solution of the mutual
+recursion meet. -/
+theorem isStableSet_iff_exists_isWeakSolution [IsTrans (F × M) P.speaker]
+    [IsTrans (F × M) P.hearer] (hs : pairs.WellFoundedOn P.speaker)
+    (hh : pairs.WellFoundedOn P.hearer) {V : Set (F × M)} :
+    IsStableSet P.any pairs V ↔ ∃ Q I, IsWeakSolution pairs P Q I ∧ Q ∩ I = V :=
+  ⟨exists_isWeakSolution_inter_eq, fun ⟨_, _, h, hV⟩ ↦ hV ▸ h.isStableSet_inter hs hh⟩
 
 /-- A finite generator has a stable set under any two strict rankings, by the speaker and by the
 hearer. -/
