@@ -1034,7 +1034,8 @@ def simple_page(site, path, title, crumbs, lede, body, sha):
     page = site_shell.render((PAGE / "index.html").read_text(encoding="utf-8"),
                              "../" * path.count("/"), "Docs", sha)
     fill = {"<!--TITLE-->": esc(title), "<!--H1-->": esc(title), "<!--CRUMBS-->": crumbs,
-            "<!--LEDE-->": lede, "<!--BODY-->": "\n".join(body)}
+            "<!--LEDE-->": f'<p class="lede">{lede}</p>' if lede else "",
+            "<!--BODY-->": "\n".join(body)}
     for mark, value in fill.items():
         assert page.count(mark) == 1, f"the index needs exactly one {mark}"
         page = page.replace(mark, value)
@@ -1086,8 +1087,7 @@ def index_page(site, sha, topics=()):
         body.append('<h2>Papers</h2>\n<ul class="sources">\n' + "\n".join(rows) + "\n</ul>")
     body.append(f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by '
                 'directory.</p>')
-    return simple_page(site, "docs/", "Docs", "",
-                       "The library as a text, with the Lean beside it.", body, sha)[1]
+    return simple_page(site, "docs/", "Docs", "", "", body, sha)[1]
 
 
 def topic_page(site, topic, sha):
