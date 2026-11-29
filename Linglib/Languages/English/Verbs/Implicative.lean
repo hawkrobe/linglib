@@ -155,7 +155,7 @@ def hesitate : Verb where
   morphs := [.root "hesitate"]
   levin := some Levin1993.Index.hesitate
   valency := .ofFrame toInfinitive (controller := some 0)
-  implicative := ⟨⊥, .some .positive⟩
+  implicative := ⟨none, .some .positive⟩
 
 /-- *venture* is a positive implicative among [karttunen-1971]'s implicative predicates, so
     venturing to speak entails speaking. -/
