@@ -31,9 +31,8 @@ lattice class. The intersections of an arbitrary language of one class with an a
 of the other form a larger class, which need not be identifiable, and which coincides with the
 first when no node has an infinite ascending chain below it.
 
-The paper's subregular classes are instances, on finite grammars. Strictly local languages with
-arbitrary grammars are identifiable exactly when the alphabet is finite, and the width has to be
-given in advance, since those strictly local at some width are not identifiable.
+The paper's subregular classes, the strictly local, strictly piecewise, locally testable and
+piecewise testable languages of a given width, are instances, the first two on finite grammars.
 
 ## Implementation notes
 
@@ -626,60 +625,46 @@ theorem not_exists_isLUB_subseqSet :
 
 end SubsequenceSets
 
-/-! ### Grammars as sets of features
+/-! ### Grammars as finite sets of features
 
-A word is mapped to a finite set of features and a grammar permits a set of them, the shape of all
-the paper's subregular examples. With finite grammars this is a lattice class, and with arbitrary
-grammars it is learnable exactly when finitely many features occur at all. -/
+A word has a finite set of features and a grammar permits finitely many, the shape of the paper's
+subregular examples. -/
 
 section Features
 
 variable {X : Type*}
 
-theorem isLatticeClass_finite_grammars [DecidableEq X] (F : W → Finset X) :
-    IsLatticeClass {L | ∃ G : Finset X, L = {w | F w ⊆ G}} := by
+-- Definition 2.5, n. 3
+theorem isLatticeClass_finite_grammars (F : W → Set X) (hF : ∀ w, (F w).Finite) :
+    IsLatticeClass {L | ∃ G : Finset X, L = {w | F w ⊆ ↑G}} := by
+  classical
   have : ∀ v : Finset X, WellFoundedGT (Iic v) := fun v ↦
     have : Finite (Iic v) := (Finset.finite_toSet v.powerset).subset fun u hu ↦ by simpa using hu
     Finite.to_wellFoundedGT
-  have heq : {L | ∃ G : Finset X, L = {w | F w ⊆ G}} = range (language F) :=
-    Set.ext fun L ↦ ⟨fun ⟨G, hG⟩ ↦ ⟨G, hG.symm⟩, fun ⟨G, hG⟩ ↦ ⟨G, hG.symm⟩⟩
+  have key (G : Finset X) : language (fun w ↦ (hF w).toFinset) G = {w | F w ⊆ ↑G} :=
+    Set.ext fun _ ↦ Set.Finite.toFinset_subset
+  have heq : {L | ∃ G : Finset X, L = {w | F w ⊆ ↑G}} =
+      range (language fun w ↦ (hF w).toFinset) :=
+    Set.ext fun L ↦ ⟨fun ⟨G, hG⟩ ↦ ⟨G, (key G).trans hG.symm⟩,
+      fun ⟨G, hG⟩ ↦ ⟨G, hG.symm.trans (key G)⟩⟩
   rw [heq]
-  exact isLatticeClass_range_language F
+  exact isLatticeClass_range_language _
 
 theorem isLatticeClass_factorsThrough (vec : W → X) (hvec : (range vec).Finite) :
     IsLatticeClass {L : Set W | Function.FactorsThrough (· ∈ L) vec} := by
-  classical
   have heq : {L : Set W | Function.FactorsThrough (· ∈ L) vec} =
-      {L | ∃ G : Finset X, L = {w | ({vec w} : Finset X) ⊆ G}} := by
+      {L | ∃ G : Finset X, L = {w | ({vec w} : Set X) ⊆ ↑G}} := by
     ext L
     constructor
     · intro hL
       refine ⟨(hvec.subset (image_subset_range vec L)).toFinset, Set.ext fun w ↦ ?_⟩
-      simp only [Finset.singleton_subset_iff, Finite.mem_toFinset, mem_image]
+      simp only [mem_ofPred_eq, singleton_subset_iff, Finset.mem_coe, Finite.mem_toFinset,
+        mem_image]
       exact ⟨fun hw ↦ ⟨w, hw, rfl⟩, fun ⟨v, hv, e⟩ ↦ (hL e).mp hv⟩
     · rintro ⟨G, rfl⟩ u v e
       simp [e]
   rw [heq]
-  exact isLatticeClass_finite_grammars _
-
--- Definition 2.5, n. 3
-theorem identifiable_range_iff [Countable W] (F : W → Set X) (hF : ∀ w, (F w).Finite) :
-    Identifiable (range fun G : Set X ↦ {w | F w ⊆ G}) ↔ (⋃ w, F w).Finite := by
-  refine ⟨fun h ↦ ?_, fun h ↦ identifiable_of_finite ?_⟩
-  · obtain ⟨T, hT, -, hno⟩ := (identifiable_iff.mp h).2 univ
-      ⟨univ, eq_univ_of_forall fun _ ↦ subset_univ _⟩
-    by_contra hinf
-    have hG : (⋃ w ∈ T, F w).Finite := hT.biUnion fun w _ ↦ hF w
-    obtain ⟨x, hx, hxG⟩ := (Set.not_subset.mp fun hsub ↦ hinf (hG.subset hsub) :
-      ∃ x ∈ ⋃ w, F w, x ∉ ⋃ w ∈ T, F w)
-    obtain ⟨w₀, hw₀⟩ := mem_iUnion.mp hx
-    refine hno {w | F w ⊆ ⋃ w ∈ T, F w} ⟨_, rfl⟩ (fun w hw ↦ subset_biUnion_of_mem hw) ?_
-    exact (subset_univ _).ssubset_of_ne fun e ↦ hxG
-      ((show w₀ ∈ {w | F w ⊆ ⋃ w ∈ T, F w} from e ▸ mem_univ w₀) hw₀)
-  · refine (h.finite_subsets.image fun G ↦ {w | F w ⊆ G}).subset ?_
-    rintro _ ⟨G, rfl⟩
-    refine ⟨G ∩ ⋃ w, F w, inter_subset_right, Set.ext fun w ↦ ?_⟩
-    exact ⟨fun hw x hx ↦ (hw hx).1, fun hw x hx ↦ ⟨hw hx, mem_iUnion.mpr ⟨w, hx⟩⟩⟩
+  exact isLatticeClass_finite_grammars _ fun _ ↦ finite_singleton _
 
 end Features
 
@@ -692,32 +677,14 @@ variable {α : Type u}
 theorem isLatticeClass_strictlyLocal (k : ℕ) :
     IsLatticeClass {L : Set (List α) | ∃ G : Finset (Augmented α),
       L = StrictlyLocalGrammar.language k (G : Set (Augmented α))} := by
-  classical
-  have heq : {L : Set (List α) | ∃ G : Finset (Augmented α),
-      L = StrictlyLocalGrammar.language k (G : Set (Augmented α))} =
-      {L | ∃ G : Finset (Augmented α), L = {w | fac k (boundary k w) ⊆ G}} :=
-    Set.ext fun L ↦ exists_congr fun G ↦ by
-      refine iff_of_eq (congrArg _ (Set.ext fun w ↦ ?_))
-      simp only [Finset.subset_iff, mem_fac]
-      exact ⟨fun h f hf ↦ h f hf.2 hf.1, fun h f hl hf ↦ h ⟨hf, hl⟩⟩
-  rw [heq]
-  exact isLatticeClass_finite_grammars _
+  simp only [StrictlyLocalGrammar.language_eq_core]
+  exact isLatticeClass_finite_grammars _ (StrictlyLocalGrammar.finite_setOf_infix_boundary k)
 
 theorem isLatticeClass_strictlyPiecewise (k : ℕ) :
     IsLatticeClass {L : Set (List α) | ∃ G : Finset (List α),
       L = StrictlyPiecewiseGrammar.language k (G : Set (List α))} := by
-  classical
-  have heq : {L : Set (List α) | ∃ G : Finset (List α),
-      L = StrictlyPiecewiseGrammar.language k (G : Set (List α))} =
-      {L | ∃ G : Finset (List α),
-        L = {w | (w.sublists.filter fun s ↦ s.length ≤ k).toFinset ⊆ G}} :=
-    Set.ext fun L ↦ exists_congr fun G ↦ by
-      refine iff_of_eq (congrArg _ (Set.ext fun w ↦ ?_))
-      simp only [Finset.subset_iff, List.mem_toFinset, List.mem_filter, List.mem_sublists,
-        decide_eq_true_eq]
-      exact ⟨fun h s hs ↦ h s hs.2 hs.1, fun h s hl hs ↦ h ⟨hs, hl⟩⟩
-  rw [heq]
-  exact isLatticeClass_finite_grammars _
+  simp only [StrictlyPiecewiseGrammar.language_eq_core]
+  exact isLatticeClass_finite_grammars _ (finite_subseqSet k)
 
 theorem isLatticeClass_isLocallyTestable [Finite α] (k : ℕ) :
     IsLatticeClass {L : Set (List α) | Language.IsLocallyTestable L k} :=
@@ -726,100 +693,6 @@ theorem isLatticeClass_isLocallyTestable [Finite α] (k : ℕ) :
 theorem isLatticeClass_isPiecewiseTestable [Finite α] (k : ℕ) :
     IsLatticeClass {L : Set (List α) | Language.IsPiecewiseTestable L k} :=
   isLatticeClass_factorsThrough (subseqSet k) (finite_range_subseqSet k)
-
-/-- At a fixed width the strictly local languages, whose grammars may be infinite, are identifiable
-exactly when the alphabet is finite. -/
-theorem identifiable_isStrictlyLocal_iff [Countable α] {k : ℕ} (hk : 1 ≤ k) :
-    Identifiable {L : Set (List α) | Language.IsStrictlyLocal L k} ↔ Finite α := by
-  let F : List α → Set (Augmented α) := fun w ↦ {f | f <:+: boundary k w ∧ f.length = k}
-  have hclass : {L : Set (List α) | Language.IsStrictlyLocal L k} =
-      range fun G : Set (Augmented α) ↦ {w | F w ⊆ G} :=
-    Set.ext fun L ↦ exists_congr fun G ↦ by rw [StrictlyLocalGrammar.language_eq_core]; rfl
-  have hfin (w : List α) : (F w).Finite :=
-    (List.finite_toSet (boundary k w).sublists).subset fun _ hf ↦ List.mem_sublists.mpr hf.1.sublist
-  rw [hclass, identifiable_range_iff F hfin]
-  constructor
-  · intro hfin
-    by_contra hinf
-    have : Infinite α := not_finite_iff_infinite.mp hinf
-    refine infinite_of_injective_forall_mem (f := fun a : α ↦
-      List.replicate (k - 1) none ++ [some a]) (fun a b hab ↦ by simpa using hab) (fun a ↦ ?_) hfin
-    refine mem_iUnion.mpr ⟨[a], ⟨[], List.replicate (k - 1) none, ?_⟩, ?_⟩
-    · simp [boundary]
-    · simp only [List.length_append, List.length_replicate, List.length_singleton]; omega
-  · intro _
-    refine (List.finite_length_eq (Option α) k).subset fun f hf ↦ ?_
-    obtain ⟨w, hw⟩ := mem_iUnion.mp hf
-    exact hw.2
-
-theorem identifiable_isStrictlyPiecewise_iff [Countable α] {k : ℕ} (hk : 1 ≤ k) :
-    Identifiable {L : Set (List α) | Language.IsStrictlyPiecewise L k} ↔ Finite α := by
-  have hlang : ∀ G : Set (List α), StrictlyPiecewiseGrammar.language k G =
-      {w | subseqSet k w ⊆ G} := fun G ↦
-    Set.ext fun w ↦ ⟨fun h s hs ↦ h s hs.2 hs.1, fun h s hl hs ↦ h ⟨hs, hl⟩⟩
-  have hclass : {L : Set (List α) | Language.IsStrictlyPiecewise L k} =
-      range fun G : Set (List α) ↦ {w | subseqSet k w ⊆ G} :=
-    Set.ext fun L ↦ exists_congr fun G ↦ by rw [hlang]
-  have hfin : ∀ w : List α, (subseqSet k w).Finite := fun w ↦
-    (List.finite_toSet w.sublists).subset fun s hs ↦ List.mem_sublists.mpr hs.1
-  rw [hclass, identifiable_range_iff _ hfin]
-  constructor
-  · intro hf
-    by_contra hinf
-    have : Infinite α := not_finite_iff_infinite.mp hinf
-    refine infinite_of_injective_forall_mem (f := fun a : α ↦ [a])
-      (fun a b hab ↦ by simpa using hab) (fun a ↦ ?_) hf
-    exact mem_iUnion.mpr ⟨[a], List.Sublist.refl _, by simpa using hk⟩
-  · intro _
-    refine (List.finite_length_le α k).subset fun s hs ↦ ?_
-    obtain ⟨w, hw⟩ := mem_iUnion.mp hs
-    exact hw.2
-
-private theorem strictMono_length_le [Nonempty α] :
-    StrictMono fun n : ℕ ↦ {w : List α | w.length ≤ n} := by
-  refine strictMono_nat_of_lt_succ fun n ↦ ⟨fun _ h ↦ Nat.le_succ_of_le h, fun hsub ↦ ?_⟩
-  have := hsub (show List.replicate (n + 1) (Classical.arbitrary α) ∈
-    {w : List α | w.length ≤ n + 1} by simp)
-  simp at this
-
-private theorem iUnion_length_le : ⋃ n : ℕ, {w : List α | w.length ≤ n} = univ :=
-  eq_univ_of_forall fun w ↦ mem_iUnion.mpr ⟨w.length, show w.length ≤ w.length from le_rfl⟩
-
-theorem not_identifiable_exists_isStrictlyLocal [Countable α] [Nonempty α] :
-    ¬Identifiable {L : Set (List α) | ∃ k, Language.IsStrictlyLocal L k} := by
-  refine not_identifiable_of_strictMono_iUnion strictMono_length_le (fun n ↦ ?_) ?_
-  · refine ⟨n + 1, {f | none ∈ f}, Set.ext fun w ↦ ?_⟩
-    rw [StrictlyLocalGrammar.mem_language_iff_window (by omega)]
-    constructor
-    · intro h
-      by_contra hlen
-      have hlen' : n < w.length := not_le.mp hlen
-      have := h 0 (by omega) (by omega)
-      obtain ⟨j, hj⟩ := (List.mem_ofFn' _ _).mp this
-      have hnone := List.getElem?_int_eq_none_iff.mp hj
-      have := j.2
-      omega
-    · intro h i hi₁ _
-      have hw : (w.length : ℤ) ≤ n := by exact_mod_cast (show w.length ≤ n from h)
-      refine (List.mem_ofFn' _ _).mpr ?_
-      rcases lt_or_ge i 0 with hi | hi
-      · exact ⟨⟨0, by omega⟩, List.getElem?_int_eq_none_iff.mpr (by push_cast; omega)⟩
-      · exact ⟨⟨n, by omega⟩, List.getElem?_int_eq_none_iff.mpr (by push_cast; omega)⟩
-  · rw [iUnion_length_le]
-    exact ⟨1, univ, eq_univ_of_forall fun _ _ _ _ ↦ mem_univ _⟩
-
-theorem not_identifiable_exists_isStrictlyPiecewise [Countable α] [Nonempty α] :
-    ¬Identifiable {L : Set (List α) | ∃ k, Language.IsStrictlyPiecewise L k} := by
-  refine not_identifiable_of_strictMono_iUnion strictMono_length_le (fun n ↦ ?_) ?_
-  · refine ⟨n + 1, {s | s.length ≤ n}, Set.ext fun w ↦ ⟨fun h ↦ ?_, fun h s _ hs ↦ ?_⟩⟩
-    · by_contra hlen
-      have hlen' : n + 1 ≤ w.length := Nat.lt_of_not_le hlen
-      have := h (w.take (n + 1)) (by simp) (List.take_sublist _ _)
-      simp only [mem_ofPred_eq, List.length_take, min_eq_left hlen'] at this
-      omega
-    · exact hs.length_le.trans h
-  · rw [iUnion_length_le]
-    exact ⟨0, univ, eq_univ_of_forall fun _ _ _ _ ↦ mem_univ _⟩
 
 end Subregular
 

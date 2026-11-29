@@ -59,8 +59,7 @@ members regenerate it (`Language.isStrictlyLocal_iff_language_image`).
 Grammars are arbitrary sets over an arbitrary alphabet rather than finite sets over a finite one.
 Only star-freeness assumes a finite alphabet (`Language.IsStrictlyLocal.isStarFree`). Learning from
 positive data needs finite grammars: at a fixed width the languages of arbitrary grammars are
-identifiable in the limit only over a finite alphabet
-(`HeinzKasprzikKotzing2012.identifiable_isStrictlyLocal_iff`).
+identifiable in the limit only over a finite alphabet.
 
 ## References
 
@@ -118,6 +117,10 @@ theorem language_eq_core (k : ℕ) (G : StrictlyLocalGrammar α) :
     G.language k =
       (SetRel.cgraph fun w : List α ↦ {f | f <:+: boundary k w ∧ f.length = k}).core G :=
   Set.ext fun _ ↦ ⟨fun h _ hf ↦ h _ hf.2 hf.1, fun h _ hl hf ↦ h ⟨hf, hl⟩⟩
+
+theorem finite_setOf_infix_boundary (k : ℕ) (w : List α) :
+    {f | f <:+: boundary k w ∧ f.length = k}.Finite :=
+  (List.finite_toSet (boundary k w).sublists).subset fun _ hf ↦ List.mem_sublists.mpr hf.1.sublist
 
 theorem language_inter (k : ℕ) (G₁ G₂ : StrictlyLocalGrammar α) :
     (G₁ ∩ G₂).language k = G₁.language k ⊓ G₂.language k := by
