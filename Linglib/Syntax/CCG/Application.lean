@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.ModelTheory.ManySorted.Comap
 public import Linglib.Semantics.Composition.Frame
-public import Linglib.Syntax.CCG.RuleSystemMap
+public import Linglib.Syntax.CCG.RuleSystemLattice
 
 /-!
 # The grammar of application

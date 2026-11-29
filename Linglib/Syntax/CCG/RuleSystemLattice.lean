@@ -5,11 +5,17 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.ModelTheory.ManySorted.Comap
 public import Linglib.Core.ModelTheory.ManySorted.Sublanguage
-public import Linglib.Syntax.CCG.RuleSystemMap
+public import Linglib.Syntax.CCG.Semantics
 
 /-!
 # The lattice of rule systems
+
+The rule systems are ordered by what they permit, and the grammar is monotone in the rule
+system: where one permits what another does, the rules of the first are rules of the second,
+with the same meanings, so a derivation of the smaller grammar is a derivation of the larger
+with the same value.
 
 The rule system that permits everything gives the grammar of the whole composition schema. A
 rule system permits some of the rules of that grammar, and the rule systems are its
@@ -21,6 +27,8 @@ a kind of rule, and that is all the freedom it has.
 
 ## Main definitions
 
+* `CCG.Rule.map`, `CCG.grammarMap`: a rule of a rule system as a rule of one that permits it,
+  and the map of grammars along an inclusion of rule systems.
 * `CCG.Rule.Permitted`: a rule system permits a rule of the schema.
 * `CCG.RuleSystem.toSublanguage`, `CCG.RuleSystem.sublanguageIso`: the rules a rule system
   permits, and the isomorphism of the rule systems with the sublanguages of the schema.
@@ -30,6 +38,7 @@ a kind of rule, and that is all the freedom it has.
 
 ## Main results
 
+* `CCG.realize_grammarMap`: a derivation has the same value in the larger grammar.
 * `CCG.range_grammarMap_top`: the rules of a rule system, as rules of the schema, are those it
   permits.
 * `CCG.admits_of_le`: a derivation a rule system admits is admitted by every one that permits
@@ -55,11 +64,49 @@ a kind of rule, and that is all the freedom it has.
 
 @[expose] public section
 
-open ManySorted ManySorted.Language
+open ManySorted ManySorted.Language Interpreter
 
 namespace CCG
 
 variable {α : Type*} {R R' : RuleSystem α}
+
+/-! ### The grammar as a function of the rule system -/
+
+section Map
+
+variable {B : Type}
+
+/-- A rule of a rule system, as a rule of a rule system that permits what the first does. -/
+def Rule.map (h : R ≤ R') : {l r c : Cat α} → Rule R l r c → Rule R' l r c
+  | _, _, _, .forward β hβ => .forward β (h _ _ _ hβ)
+  | _, _, _, .backward β hβ => .backward β (h _ _ _ hβ)
+
+/-- The map of grammars along an inclusion of rule systems. -/
+def grammarMap (h : R ≤ R') : grammar R →ᴸ grammar R' :=
+  LHom.ofMk₂ nofun (Rule.map h)
+
+variable (τ : α → Ty B) (D : B → Type)
+
+/-- The map of grammars keeps the meanings of the rules. -/
+theorem grammarMap_isExpansionOn (h : R ≤ R') :
+    (grammarMap h).IsExpansionOn
+      (inferInstance : (grammar R).Structure fun c ↦ (c.toTy τ).Dom D)
+      (inferInstance : (grammar R').Structure fun c ↦ (c.toTy τ).Dom D) :=
+  LHom.ofMk₂_isExpansionOn nofun fun g _ _ ↦ by cases g <;> rfl
+
+variable {τ D} {W : Cat α → Type*}
+
+/-- A derivation has the same value in the grammar of a rule system that permits more. -/
+theorem realize_grammarMap (h : R ≤ R') (ρ : ∀ {c : Cat α}, W c → (c.toTy τ).Dom D)
+    {σ : Signature (Cat α)} (t : (grammar R).Term W σ) :
+    ((grammarMap h).onTerm t).realize
+        (inferInstance : (grammar R').Structure fun c ↦ (c.toTy τ).Dom D) ρ =
+      t.realize (inferInstance : (grammar R).Structure fun c ↦ (c.toTy τ).Dom D) ρ :=
+  LHom.realize_onTerm (grammarMap_isExpansionOn τ D h) ρ t
+
+end Map
+
+/-! ### Rule systems as sublanguages of the schema -/
 
 /-- A rule system permits a rule of the schema. -/
 def Rule.Permitted (R : RuleSystem α) : {l r c : Cat α} → Rule (⊤ : RuleSystem α) l r c → Prop
