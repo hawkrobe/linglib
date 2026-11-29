@@ -80,6 +80,22 @@ def disj (A B : Set S ⊙ Set S) : Set S ⊙ Set S :=
 
 @[simp] theorem compl_disj (A B : Set S ⊙ Set S) : (disj A B)ᶜ = conj Aᶜ Bᶜ := rfl
 
+/-- The value of a proposition at a state records whether the state contains a verifier and whether
+it contains a falsifier. -/
+def valueAt (w : S) (A : Set S ⊙ Set S) : Prop ⊙ Prop :=
+  mk (w ∈ upperClosure A.pro) (w ∈ upperClosure A.con)
+
+theorem valueAt_compl (w : S) (A : Set S ⊙ Set S) : valueAt w Aᶜ = (valueAt w A)ᶜ :=
+  rfl
+
+theorem valueAt_conj (w : S) (A B : Set S ⊙ Set S) :
+    valueAt w (conj A B) = valueAt w A ⊓ valueAt w B := by
+  ext <;> simp [valueAt, upperClosure_sups, upperClosure_union]
+
+theorem valueAt_disj (w : S) (A B : Set S ⊙ Set S) :
+    valueAt w (disj A B) = valueAt w A ⊔ valueAt w B := by
+  ext <;> simp [valueAt, upperClosure_sups, upperClosure_union]
+
 /-- Two states are incompatible over the possible states `P` if their fusion is not possible. -/
 def Incompatible (P : LowerSet S) (s t : S) : Prop :=
   s ⊔ t ∉ P

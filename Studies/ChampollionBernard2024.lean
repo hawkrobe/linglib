@@ -231,24 +231,17 @@ theorem neg_union
 variable (excl) in
 /-- (26), (27), (29): The proposition a formula expresses when `I` assigns verifiers to the
 atoms. -/
-def denote (I : A → Set E) : Formula A → Set E
-  | .atom a => I a
-  | .neg φ => neg excl (denote I φ)
-  | .conj φ ψ => denote I φ ⊻ denote I ψ
-  | .disj φ ψ => denote I φ ∪ denote I ψ
+def denote (I : A → Set E) (φ : Formula A) : Set E :=
+  φ.lift I (neg excl) (· ⊻ ·) (· ∪ ·)
 
 /-- Under Harmony and Rashōmon, a formula is true at a world exactly when it is realized by the
 valuation making an atom true when the world contains one of its verifiers. -/
 theorem mem_upperClosure_denote_iff (hH : Harmony excl) (hR : PossibleFusion excl) {w : E}
     (hw : Maximal (· ∈ possible excl) w) (I : A → Set E) (φ : Formula A) :
-    w ∈ upperClosure (denote excl I φ) ↔ φ.Realize fun a ↦ w ∈ upperClosure (I a) := by
-  induction φ with
-  | atom a => rfl
-  | neg φ ih => exact (mem_upperClosure_neg_iff hH hR hw).trans ih.not
-  | conj φ ψ ihφ ihψ =>
-    simp only [denote, Formula.Realize, upperClosure_sups, UpperSet.mem_sup_iff, ihφ, ihψ]
-  | disj φ ψ ihφ ihψ =>
-    simp only [denote, Formula.Realize, upperClosure_union, UpperSet.mem_inf_iff, ihφ, ihψ]
+    w ∈ upperClosure (denote excl I φ) ↔ φ.Realize fun a ↦ w ∈ upperClosure (I a) :=
+  iff_of_eq (Formula.map_lift (w ∈ upperClosure ·) (neg' := Not) (conj' := And) (disj' := Or)
+    (fun _ ↦ propext (mem_upperClosure_neg_iff hH hR hw))
+    (fun _ _ ↦ by simp [upperClosure_sups]) (fun _ _ ↦ by simp [upperClosure_union]) φ)
 
 /-! ### Emergent exclusion and de Morgan's law -/
 
