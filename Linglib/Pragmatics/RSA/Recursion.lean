@@ -22,8 +22,8 @@ preferences among those states without making any of them impossible.
 The directory follows the model from its objects to its arrows. `Listener` and `Speaker` have the
 two maps, Bayes' rule from a prior and a speaker to a listener, and the softmax from a listener and
 a cost to a speaker; `Literal` has the speaker against the literal listener, and this file their
-alternation. `Latent`, `QUD`, `Parse`, `Maximin`, `Decision` and `Incremental` each change one
-ingredient.
+alternation, and `Tradeoff` the quantity that each of the two maps maximizes. `Latent`, `QUD`,
+`Parse`, `Maximin`, `Decision` and `Incremental` each change one ingredient.
 
 ## References
 
@@ -46,6 +46,13 @@ rationality `α` and cost `C`; the listener holds the prior `μ`. -/
 noncomputable def recurse (μ : Measure W) (κ : Kernel W O) (b : O → Measure W) (α : ℝ) (C : U → ℝ)
     (L : Kernel U W) : Kernel U W :=
   listener μ (speaker α C L b ∘ₖ κ)
+
+/-- When the speaker observes the state itself, a level of recursion is the listener of the
+speaker. -/
+theorem recurse_id [MeasurableSingletonClass W] (μ : Measure W) (b : W → Measure W) (α : ℝ)
+    (C : U → ℝ) (L : Kernel U W) :
+    recurse μ Kernel.id b α C L = listener μ (speaker α C L b) := by
+  rw [recurse, Kernel.comp_id]
 
 variable {μ : Measure W} {κ : Kernel W O} {b : O → Measure W} {α : ℝ} {C : U → ℝ} {L : Kernel U W}
   {u u' : U} {w : W}
