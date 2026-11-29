@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Data.Set.Sups
 public import Linglib.Logic.Team.Inquisitive
+public import Linglib.Logic.Truthmaker.Containment
 public import Linglib.Logic.Truthmaker.Formula
 public import Mathlib.Data.Fintype.Order
 

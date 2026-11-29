@@ -1,47 +1,54 @@
 module
 
-public import Linglib.Core.Data.Set.Sups
-public import Linglib.Logic.Truthmaker.Basic
-public import Linglib.Logic.Bilattice.Product
+public import Linglib.Logic.Truthmaker.Formula
 public import Mathlib.Order.Concept
 
 /-!
-# Bilateral truthmaker propositions
+# Possible states and worlds
 
-This file develops Kit Fine's bilateral propositions. A bilateral proposition pairs a set of
-verifiers with a set of falsifiers, an element of the product bilattice `Set S ⊙ Set S` with the
-verifiers as its `pro` and the falsifiers as its `con` coordinate. Negation is the bilattice's
-swap `ᶜ`, conjunction fuses verifiers and pools falsifiers, and disjunction pools verifiers and
-fuses falsifiers.
+A modalized state space distinguishes the possible states among the states. They form a lower set
+`P`, since every part of a possible state is possible. Two states are compatible over `P` when
+their fusion is possible and incompatible otherwise, and a world is a maximal possible state,
+`Maximal (· ∈ P) w`.
 
-The possible states form a lower set `P`, and two states are compatible when their fusion is
-possible. A proposition is exclusive under an incompatibility relation when every verifier is
-incompatible with every falsifier, exclusive over `P` when the relation is that of `P`, and
-exhaustive when every possible state is compatible with a verifier or a falsifier. The maximal
-possible states are the worlds, and a proposition is true at a world containing one of its
-verifiers. When the states form a complete lattice, the subject-matter of a proposition is the
-fusion of all its verifiers and falsifiers.
+A bilateral proposition is exclusive under an incompatibility relation `r` when every verifier is
+incompatible with every falsifier, `A.con ⊆ upperPolar r A.pro`, and exhaustive over `P` when
+every possible state is compatible with a verifier or with a falsifier. A proposition that is
+exclusive and exhaustive over `P` is true or false, and not both, at every world. By the results
+of `Formula`, a formula over such letters is then true at a world exactly when the classical truth
+tables make it true.
 
-Conjunction, negation and disjunction preserve exclusivity and exhaustivity
-(`Truthmaker.Exclusive.conj`, `Truthmaker.Exhaustive.conj`). A proposition is exclusive exactly
-when no possible state makes it both true and false (`Truthmaker.exclusive_iff`), and, when every
-possible state is part of a world, exhaustive exactly when it is true or false at every world
-(`Truthmaker.exhaustive_iff`). Negation keeps the subject-matter and conjunction fuses
-subject-matters (`Truthmaker.subjectMatter_compl`, `Truthmaker.subjectMatter_conj`).
+## Main definitions
+
+* `Truthmaker.Incompatible`: two states are incompatible over `P` when their fusion is not possible.
+* `Truthmaker.Exclusive`: every verifier is incompatible with every falsifier.
+* `Truthmaker.Exhaustive`: every possible state is compatible with a verifier or a falsifier.
+
+## Main results
+
+* `Truthmaker.Exclusive.conj`, `Truthmaker.Exhaustive.conj`: the connectives preserve exclusivity
+  and exhaustivity.
+* `Truthmaker.Formula.exclusive_denote`, `Truthmaker.Formula.exhaustive_denote`: formulas over
+  exclusive letters are exclusive, and formulas over exhaustive letters are exhaustive.
+* `Truthmaker.exclusive_iff`: a proposition is exclusive over `P` exactly when no possible state
+  makes it both true and false.
+* `Truthmaker.exhaustive_iff`: when every possible state is part of a world, a proposition is
+  exhaustive exactly when it is true or false at every world.
+* `Truthmaker.mem_upperClosure_con_iff`: a world makes an exclusive and exhaustive proposition
+  false exactly when it does not make it true.
 
 ## Implementation notes
 
-Fine defines conjunction only between propositions with a verifier and disjunction only between
-propositions with a falsifier. Here both are total, and the subject-matter lemmas carry the
-nonemptiness hypotheses instead.
+Exclusivity takes an incompatibility relation, and not the possible states, as its parameter, so
+that it can be stated for the incompatibility of `P` and for the conflict relation of `Exclusion`
+alike. The closure results need the relation to be symmetric and monotone, which makes the state
+space a perp frame in Dunn's sense.
 
 ## References
 
 * [K. Fine, *A Theory of Truthmaker Content I: Conjunction, Disjunction and Negation*
   (2017)][fine-2017a]
-* [K. Fine, *A Theory of Truthmaker Content II: Subject-matter, Common Content, Remainder and
-  Ground* (2017)][fine-2017b]
-* [K. Fine, *Truthmaker Semantics* (2017)][fine-2017]
+* [J. M. Dunn, *Star and Perp: Two Treatments of Negation* (1993)][dunn-1993]
 -/
 
 @[expose] public section
@@ -52,49 +59,9 @@ open Bilattice.Product (mk)
 
 namespace Truthmaker
 
-variable {S : Type*}
+variable {S : Type*} [SemilatticeSup S] {P : LowerSet S} {A B : Set S ⊙ Set S}
 
-section SemilatticeSup
-
-variable [SemilatticeSup S] {P : LowerSet S} {A B : Set S ⊙ Set S}
-
-/-- The conjunction of `A` and `B` is verified by the fusion of a verifier of each and falsified
-by a falsifier of either. -/
-def conj (A B : Set S ⊙ Set S) : Set S ⊙ Set S :=
-  mk (A.pro ⊻ B.pro) (A.con ∪ B.con)
-
-/-- The disjunction of `A` and `B`, the De Morgan dual `¬(¬A ∧ ¬B)` of conjunction, is verified
-by a verifier of either and falsified by the fusion of a falsifier of each. -/
-def disj (A B : Set S ⊙ Set S) : Set S ⊙ Set S :=
-  (conj Aᶜ Bᶜ)ᶜ
-
-@[simp] theorem pro_conj (A B : Set S ⊙ Set S) : (conj A B).pro = A.pro ⊻ B.pro := rfl
-
-@[simp] theorem con_conj (A B : Set S ⊙ Set S) : (conj A B).con = A.con ∪ B.con := rfl
-
-@[simp] theorem pro_disj (A B : Set S ⊙ Set S) : (disj A B).pro = A.pro ∪ B.pro := rfl
-
-@[simp] theorem con_disj (A B : Set S ⊙ Set S) : (disj A B).con = A.con ⊻ B.con := rfl
-
-@[simp] theorem compl_conj (A B : Set S ⊙ Set S) : (conj A B)ᶜ = disj Aᶜ Bᶜ := rfl
-
-@[simp] theorem compl_disj (A B : Set S ⊙ Set S) : (disj A B)ᶜ = conj Aᶜ Bᶜ := rfl
-
-/-- The value of a proposition at a state records whether the state contains a verifier and whether
-it contains a falsifier. -/
-def valueAt (w : S) (A : Set S ⊙ Set S) : Prop ⊙ Prop :=
-  mk (w ∈ upperClosure A.pro) (w ∈ upperClosure A.con)
-
-theorem valueAt_compl (w : S) (A : Set S ⊙ Set S) : valueAt w Aᶜ = (valueAt w A)ᶜ :=
-  rfl
-
-theorem valueAt_conj (w : S) (A B : Set S ⊙ Set S) :
-    valueAt w (conj A B) = valueAt w A ⊓ valueAt w B := by
-  ext <;> simp [valueAt, upperClosure_sups, upperClosure_union]
-
-theorem valueAt_disj (w : S) (A B : Set S ⊙ Set S) :
-    valueAt w (disj A B) = valueAt w A ⊔ valueAt w B := by
-  ext <;> simp [valueAt, upperClosure_sups, upperClosure_union]
+/-! ### Incompatibility, exclusivity and exhaustivity -/
 
 /-- Two states are incompatible over the possible states `P` if their fusion is not possible. -/
 def Incompatible (P : LowerSet S) (s t : S) : Prop :=
@@ -209,36 +176,28 @@ theorem Exhaustive.mem_upperClosure_disj_compl (h : Exhaustive P A) {w : S}
     (hw : Maximal (· ∈ P) w) : w ∈ upperClosure (Truthmaker.disj A Aᶜ).pro := by
   simpa [upperClosure_union] using h.mem_upperClosure hw
 
-end SemilatticeSup
+/-! ### Formulas -/
 
-section CompleteLattice
+namespace Formula
 
-variable [CompleteLattice S] {A B : Set S ⊙ Set S}
+variable {L : Type*} {V : L → Set S ⊙ Set S}
 
-/-- The subject-matter of a bilateral proposition is the fusion of all its verifiers and all its
-falsifiers. -/
-def subjectMatter (A : Set S ⊙ Set S) : S :=
-  sSup A.pro ⊔ sSup A.con
+theorem exclusive_denote {r : S → S → Prop} [Std.Symm r] (hr : Monotone r)
+    (hV : ∀ a, Exclusive r (V a)) (φ : Formula L) : Exclusive r (φ.denote V) := by
+  induction φ with
+  | atom a => exact hV a
+  | neg φ ih => exact ih.compl
+  | conj φ ψ ihφ ihψ => exact ihφ.conj hr ihψ
+  | disj φ ψ ihφ ihψ => exact ihφ.disj hr ihψ
 
-@[simp] theorem subjectMatter_compl (A : Set S ⊙ Set S) : subjectMatter Aᶜ = subjectMatter A :=
-  sup_comm _ _
+theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula L) :
+    Exhaustive P (φ.denote V) := by
+  induction φ with
+  | atom a => exact hV a
+  | neg φ ih => exact ih.compl
+  | conj φ ψ ihφ ihψ => exact ihφ.conj ihψ
+  | disj φ ψ ihφ ihψ => exact ihφ.disj ihψ
 
-/-- The subject-matter of a conjunction of propositions with verifiers fuses their
-subject-matters. -/
-theorem subjectMatter_conj (hA : A.pro.Nonempty) (hB : B.pro.Nonempty) :
-    subjectMatter (conj A B) = subjectMatter A ⊔ subjectMatter B := by
-  simp only [subjectMatter, pro_conj, con_conj, Set.sSup_sups hA hB, sSup_union]
-  exact sup_sup_sup_comm _ _ _ _
-
-theorem subjectMatter_disj (hA : A.con.Nonempty) (hB : B.con.Nonempty) :
-    subjectMatter (disj A B) = subjectMatter A ⊔ subjectMatter B := by
-  simp only [subjectMatter, pro_disj, con_disj, Set.sSup_sups hA hB, sSup_union]
-  exact sup_sup_sup_comm _ _ _ _
-
-theorem subjectMatter_disj_compl (hv : A.pro.Nonempty) (hf : A.con.Nonempty) :
-    subjectMatter (disj A Aᶜ) = subjectMatter A := by
-  rw [subjectMatter_disj (B := Aᶜ) hf hv, subjectMatter_compl, sup_idem]
-
-end CompleteLattice
+end Formula
 
 end Truthmaker

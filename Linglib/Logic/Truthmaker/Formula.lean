@@ -1,16 +1,22 @@
 module
 
-public import Linglib.Logic.Truthmaker.Bilateral
+public import Linglib.Logic.Truthmaker.Basic
 
 /-!
 # Formulas of propositional truthmaker semantics
 
-Formulas are built from sentence letters by negation, conjunction and disjunction. A valuation `V`
-assigns each letter a bilateral proposition, and `φ.denote V` extends it to formulas by the
-propositional operations: negation swaps verifiers and falsifiers, a conjunction is verified by the
-fusions of verifiers of its conjuncts and falsified by the falsifiers of either, and dually for a
-disjunction. A formula is true at a state that contains one of its verifiers and false at a state
-that contains one of its falsifiers.
+Formulas are built from sentence letters by negation, conjunction and disjunction. The value of a
+formula in a type `β` with a negation, a conjunction and a disjunction is computed from the values
+of its letters by recursion, `φ.lift atom neg conj disj`. Two instances are the truth of a formula
+under a classical valuation, with `β = Prop`, and the bilateral proposition it expresses under a
+valuation `V` of the letters, with `β = Set S ⊙ Set S`: negation swaps verifiers and falsifiers, a
+conjunction is verified by the fusions of verifiers of its conjuncts and falsified by the
+falsifiers of either, and dually for a disjunction.
+
+A map between two such types that commutes with the three operations commutes with the value of
+every formula. The value of a proposition at a state is such a map into the four truth values, so
+the value of a formula at a state is computed from the values of its letters there. At a state
+where each letter is false exactly when it is not true, that computation is the classical one.
 
 ## Main definitions
 
@@ -23,9 +29,6 @@ that contains one of its falsifiers.
 * `Truthmaker.Formula.map_lift`: a map that commutes with the operations commutes with `lift`.
 * `Truthmaker.Formula.valueAt_denote`: the value of a formula at a state is computed from the
   values of its letters by complement, meet and join in the four truth values.
-* `Truthmaker.Formula.exclusive_denote`: formulas over letters exclusive under a symmetric
-  monotone incompatibility relation are exclusive under it.
-* `Truthmaker.Formula.exhaustive_denote`: formulas over exhaustive letters are exhaustive.
 * `Truthmaker.Formula.mem_upperClosure_con_denote_iff`: a state at which each letter is false
   exactly when it is not true makes each formula false exactly when it does not make it true.
 * `Truthmaker.Formula.mem_upperClosure_pro_denote_iff`: such a state makes a formula true exactly
@@ -35,6 +38,7 @@ that contains one of its falsifiers.
 
 * [K. Fine, *A Theory of Truthmaker Content I: Conjunction, Disjunction and Negation*
   (2017)][fine-2017a]
+* [N. D. Belnap, *A useful four-valued logic* (1977)][belnap-1977]
 -/
 
 @[expose] public section
@@ -90,7 +94,7 @@ def Realize (v : A → Prop) (φ : Formula A) : Prop :=
 @[simp] theorem realize_disj (v : A → Prop) (φ ψ : Formula A) :
     (disj φ ψ).Realize v ↔ φ.Realize v ∨ ψ.Realize v := Iff.rfl
 
-variable [SemilatticeSup S] {V : A → Set S ⊙ Set S} {P : LowerSet S}
+variable [SemilatticeSup S] {V : A → Set S ⊙ Set S}
 
 /-- The bilateral proposition a formula expresses when `V` assigns one to each sentence letter. -/
 def denote (V : A → Set S ⊙ Set S) (φ : Formula A) : Set S ⊙ Set S :=
@@ -106,22 +110,6 @@ def denote (V : A → Set S ⊙ Set S) (φ : Formula A) : Set S ⊙ Set S :=
 
 @[simp] theorem denote_disj (V : A → Set S ⊙ Set S) (φ ψ : Formula A) :
     (disj φ ψ).denote V = Truthmaker.disj (φ.denote V) (ψ.denote V) := rfl
-
-theorem exclusive_denote {r : S → S → Prop} [Std.Symm r] (hr : Monotone r)
-    (hV : ∀ a, Exclusive r (V a)) (φ : Formula A) : Exclusive r (φ.denote V) := by
-  induction φ with
-  | atom a => exact hV a
-  | neg φ ih => exact ih.compl
-  | conj φ ψ ihφ ihψ => exact ihφ.conj hr ihψ
-  | disj φ ψ ihφ ihψ => exact ihφ.disj hr ihψ
-
-theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula A) :
-    Exhaustive P (φ.denote V) := by
-  induction φ with
-  | atom a => exact hV a
-  | neg φ ih => exact ih.compl
-  | conj φ ψ ihφ ihψ => exact ihφ.conj ihψ
-  | disj φ ψ ihφ ihψ => exact ihφ.disj ihψ
 
 /-- The value of a formula at a state is computed from the values of its letters there by the
 operations of the truth order. -/

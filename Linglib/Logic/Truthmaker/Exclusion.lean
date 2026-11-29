@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Truthmaker.Bilateral
+public import Linglib.Logic.Truthmaker.Possibility
 public import Mathlib.Data.Set.Lattice.Order
 public import Mathlib.Order.Concept
 

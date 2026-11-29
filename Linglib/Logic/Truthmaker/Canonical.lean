@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Truthmaker.Containment
 public import Linglib.Logic.Truthmaker.Exclusion
 
 /-!
