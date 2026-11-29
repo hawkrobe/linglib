@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Statistics.GordonGroszGilliom1993
 public import Linglib.Discourse.Accessibility
 public import Linglib.Discourse.Centering.Pronominalization
+public import Linglib.Discourse.Centering.Transition
 public import Linglib.Discourse.Centering.GrammaticalRole
 
 /-!
@@ -22,12 +23,20 @@ realizes it, differs on one. That subject, where the previous utterance realized
 its subject, agrees on all twelve. The entities on which Experiments 4 and 5 differ have the same
 grammatical roles in both sentences.
 
+Experiments 4 and 5 compare a continuation with a shifting, and with these centers their critical
+sentences are those transitions. The sentence before the critical one in Experiment 5 continues
+the center when its preferred center is ranked by grammatical role and retains it when ranked by
+surface order.
+
 ## Implementation notes
 
 * An utterance lists, in surface order, the named entities and the new subjects of the critical
   sentences. A possessor and the object of a preposition are other roles, and Tommy is an object
   in sentences 2 to 4 of Experiment 1, as the paper describes him. Realization is direct: the
   painting that Experiment 2A's *painted* implies is not among the forward-looking centers.
+* The subject of an utterance is its preferred center under the ranking by grammatical role, and
+  every critical sentence has one. The entity an utterance realizes first is its preferred center
+  under the ranking with one role, `u.mapRole fun _ ↦ ()`.
 * A tested entity is a cell: the critical sentence in a condition that names it, after the
   sentence before it. Sentences 3 and 4 of Experiment 1 share an analysis.
 * A test finds its effect when its by-subjects and by-passages p-values are below .05, and a
@@ -113,8 +122,10 @@ end Exp3
 
 namespace Exp4
 
-/-- (2) *He was surprised at her hysterical reaction*, after (1) *George jumped out from behind
-a tree and frightened Debbie*. -/
+/-- (1) *George jumped out from behind a tree and frightened Debbie.* -/
+def s1 : Utt := ⟨[⟨.george, .subject, .name⟩, ⟨.debbie, .object, .name⟩]⟩
+
+/-- (2) *He was surprised at her hysterical reaction.* -/
 def s2 : Utt := ⟨[⟨.george, .subject, .pronoun⟩, ⟨.debbie, .other, .pronoun⟩]⟩
 
 /-- (3) *He/George never thinks about how others might feel*, the continue condition. -/
@@ -248,11 +259,9 @@ theorem cbPenalty_mispredictions :
     ({c | ¬ (c.CbPenalty ↔ c.Observed)} : Finset Cell) = {.lisa, .elizabeth, .debbie} := by
   decide +kernel
 
-/-- The subject of `cur`, if `prev` realizes it: the backward-looking center on the paper's
-revision, the grammatical subject if possible (p. 342). -/
-def subjectCb (prev cur : Utt) : Option Entity :=
-  (cur.realizations.find? (·.role = .subject)).bind fun r ↦
-    if r.entity ∈ prev then some r.entity else none
+/-- The preferred center of `cur`, its subject, if `prev` realizes it: the backward-looking center
+on the paper's revision, the grammatical subject if possible (p. 342). -/
+def subjectCb (prev cur : Utt) : Option Entity := cur.cp.filter (· ∈ prev)
 
 /-- The penalty falls on the subject of the critical sentence, if the previous one realizes it. -/
 def Cell.SubjectPenalty (c : Cell) : Prop := subjectCb c.prev c.cur = some c.entity
@@ -267,11 +276,11 @@ theorem subjectPenalty_mispredictions :
 
 /-! ### Prominence in the previous sentence -/
 
-/-- `e` is prominent among the forward-looking centers of `u` when `u` realizes it first or as its
-subject (pp. 343-344). -/
+/-- `e` is prominent among the forward-looking centers of `u` when it is the preferred center of
+`u` by grammatical role, its subject, or by surface order, the entity realized first
+(pp. 343-344). -/
 def Prominent (u : Utt) (e : Entity) : Prop :=
-  u.realizations.head?.map (·.entity) = some e ∨
-    ∃ r ∈ u.realizations, r.entity = e ∧ r.role = .subject
+  u.cp = some e ∨ (u.mapRole fun _ ↦ ()).cp = some e
 
 instance (u : Utt) : DecidablePred (Prominent u) := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
@@ -286,9 +295,8 @@ was observed. -/
 theorem penalty_iff_observed (c : Cell) : c.Penalty ↔ c.Observed := by
   revert c; decide +kernel
 
-/-- Debbie in Experiment 4 and Fred in Experiment 5 have the same roles in both sentences, a
-possessor in the earlier and the subject of the critical one, but only Fred bears the penalty, so
-no account that reads only an entity's grammatical roles in the two sentences fits both. -/
+-- Debbie in Experiment 4 and Fred in Experiment 5 have the same roles in both sentences, a
+-- possessor in the earlier and the subject of the critical one, but only Fred bears the penalty.
 theorem not_roleFactored :
     ¬ ∃ f : WithBot GrammaticalRole → WithBot GrammaticalRole → Prop,
       ∀ c ∈ [Cell.debbie, .fred5],
@@ -303,5 +311,31 @@ theorem not_roleFactored :
   have hobs : ¬ Cell.debbie.Observed ∧ Cell.fred5.Observed := by decide +kernel
   rw [hprev, hcur] at hd
   exact hobs.1 (hd.mp (hr.mpr hobs.2))
+
+/-! ### Transitions -/
+
+-- p. 333: the critical sentence of Experiment 4 continues or shifts the center.
+theorem exp4_transitions (f : Head) :
+    Transition.ofCenters (subjectCb Exp4.s1 Exp4.s2) (subjectCb Exp4.s2 (Exp4.s3 f))
+        (Exp4.s3 f).cp = .continuation ∧
+      Transition.ofCenters (subjectCb Exp4.s1 Exp4.s2) (subjectCb Exp4.s2 (Exp4.s3' f))
+        (Exp4.s3' f).cp = .shifting := by
+  cases f <;> decide +kernel
+
+-- pp. 337-338: so does that of Experiment 5.
+theorem exp5_transitions (f : Head) :
+    Transition.ofCenters (subjectCb Exp3.s1 Exp5.s2) (subjectCb Exp5.s2 (Exp5.s3 f))
+        (Exp5.s3 f).cp = .continuation ∧
+      Transition.ofCenters (subjectCb Exp3.s1 Exp5.s2) (subjectCb Exp5.s2 (Exp5.s3' f))
+        (Exp5.s3' f).cp = .shifting := by
+  cases f <;> decide +kernel
+
+/-- The second sentence of Experiment 5 continues the center when its preferred center is its
+subject, and retains it when its preferred center is the entity it realizes first (p. 337). -/
+theorem exp5_s2_retaining :
+    Transition.ofCenters none (subjectCb Exp3.s1 Exp5.s2) Exp5.s2.cp = .continuation ∧
+      Transition.ofCenters none (subjectCb Exp3.s1 Exp5.s2)
+        (Exp5.s2.mapRole fun _ ↦ ()).cp = .retaining := by
+  decide +kernel
 
 end GordonGroszGilliom1993
