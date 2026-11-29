@@ -29,6 +29,8 @@ the reader reads, so that the fit cannot go silently vacuous.
 * `Datum.digits?`, `Datum.nat?`, `Datum.int?`, `Datum.decimal?`: numerals.
 * `Datum.wordsOf`: the words of a text, the target of a link from a row to the lexical entries it
   prints.
+* `Datum.segment`, `Datum.segmented`: the text of a row read as a sequence of items given with
+  their written forms.
 * `Datum.bool?`: a truth value written `true` or `false`.
 * `Datum.Span.words`, `Datum.spansIn`: the glossed words a span of a row covers, and the spans
   that lie within a span.
@@ -123,7 +125,24 @@ where
         if w = [] then go cs [] else w.reverse :: go cs []
       else go cs (c.toLower :: w)
 
+/-- `segment forms fuel ws` reads the words `ws` as a sequence of the items of `forms`, each given
+with its written form, a list of words: at each point the first form that is a prefix of what is
+left. It is `none` when no form fits, and `fuel` bounds the number of items. -/
+def segment {α : Type*} (forms : List (List String × α)) : ℕ → List String → Option (List α)
+  | _, [] => some []
+  | 0, _ => none
+  | fuel + 1, ws =>
+    match forms.find? fun p ↦ p.1.isPrefixOf ws with
+    | some p => (segment forms fuel (ws.drop p.1.length)).map (p.2 :: ·)
+    | none => none
+
 variable (e : Datum) (key : String)
+
+/-- `e.segmented forms` reads the text of `e` as a sequence of the items of `forms`, by their
+written forms. -/
+def segmented {α : Type*} (forms : List (List String × α)) : Option (List α) :=
+  let ws := (wordsOf e.primaryText).map String.ofList
+  segment forms ws.length ws
 
 /-- `e.surfaceTokens` is the `Analyzed_Word` column, the words of `e.glossedTokens`. -/
 def surfaceTokens : List String := e.glossedTokens.map Prod.fst

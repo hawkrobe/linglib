@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.CCG.Semantics
+public import Linglib.Syntax.CCG.OrderPreserving
 
 /-!
 # Eisner (1996): Efficient Normal-Form Parsing for Combinatory Categorial Grammar
@@ -10,8 +10,8 @@ meaning, its *spurious ambiguity*. [eisner-1996] picks one derivation from each 
 condition on the shape of the tree alone. A derivation is in *normal form* when the output of
 forward composition is never the left input of a forward rule, and the output of backward
 composition never the right input of a backward rule. Two derivations are *equivalent* when
-they have the same meaning whatever the words mean. In the grammar with every instance of the
-rule schema, each derivation is equivalent to [one in normal
+they have the same words in the same order and the same meaning whatever the words mean. In the
+grammar with every instance of the rule schema, each derivation is equivalent to [one in normal
 form](##Eisner1996.exists_isNormal_equivalent), so a parser that builds only normal forms loses
 no reading. The paper also states that two equivalent derivations in normal form are the same,
 so that such a parser finds each reading exactly once.
@@ -38,9 +38,9 @@ so that such a parser finds each reading exactly once.
 
 namespace Eisner1996
 
-open CCG Interpreter
+open CCG CCG.Derivation Interpreter
 
-variable {α : Type*} {W : Cat α → Type*} {R : RuleSystem α} {c : Cat α}
+variable {α : Type} {W : Cat α → Type} {R : RuleSystem α} {c : Cat α}
 
 /-! ### Normal form -/
 
@@ -94,19 +94,6 @@ instance IsNormal.decidable {c : Cat α} : ∀ d : Derivation W R c, Decidable (
   | .node _ d₁ d₂ =>
       @instDecidableAnd _ _ (decidable d₁) (@instDecidableAnd _ _ (decidable d₂) inferInstance)
 
-/-! ### Equivalence -/
-
-/-- The leaves of a derivation with their categories, from left to right. -/
-def leaves {c : Cat α} : Derivation W R c → List (Σ c, W c)
-  | .lex c w => [⟨c, w⟩]
-  | .node _ d₁ d₂ => leaves d₁ ++ leaves d₂
-
-/-- Two derivations are equivalent when they have the same meaning whatever their leaves mean,
-at every typing of the atoms and over every domain (§4.1). -/
-def Equivalent {c : Cat α} (d d' : Derivation W R c) : Prop :=
-  ∀ {B : Type} (τ : α → Ty B) (D : B → Type) (ρ : ∀ c, W c → (c.toTy τ).Dom D),
-    d.realize τ ρ = d'.realize τ ρ
-
 /-! ### *John likes Mary* -/
 
 /-- The atoms of (8). -/
@@ -138,7 +125,7 @@ def likesComposed : Derivation (fun _ ↦ String) (pure (α := Atom)) S :=
 meaning, the one that applies is in normal form and the one that composes is not. -/
 theorem likes_normal :
     IsNormal likesApplied ∧ ¬ IsNormal likesComposed ∧
-      leaves likesApplied = leaves likesComposed ∧ Equivalent likesApplied likesComposed :=
+      likesApplied.Equivalent likesComposed :=
   ⟨by decide, by decide, rfl, fun _ _ _ ↦ rfl⟩
 
 /-! ### The rotation
@@ -264,20 +251,22 @@ private theorem exists_backward {c₂ : Cat α} (d₂ : Derivation W (pure (α :
 leaves. -/
 theorem exists_isNormal_equivalent (d : Derivation W (pure (α := α)) c) :
     ∃ d' : Derivation W (pure (α := α)) c,
-      IsNormal d' ∧ leaves d' = leaves d ∧ Equivalent d d' := by
+      IsNormal d' ∧ d.Equivalent d' := by
   induction d with
-  | lex c w => exact ⟨.lex c w, trivial, rfl, fun _ _ _ ↦ rfl⟩
+  | lex c w => exact ⟨.lex c w, trivial, .refl _⟩
   | node ru d₁ d₂ ih₁ ih₂ =>
     obtain ⟨e₁, hn₁, hl₁, he₁⟩ := ih₁
     obtain ⟨e₂, hn₂, hl₂, he₂⟩ := ih₂
+    have hl₀ : (Derivation.node ru d₁ d₂).leaves = e₁.leaves ++ e₂.leaves := by
+      rw [leaves, hl₁, hl₂]
     cases ru with
     | forward γ _ =>
       obtain ⟨d', hn, hl, hs⟩ := exists_forward e₁ hn₁ rfl γ e₂ hn₂
-      exact ⟨d', hn, by rw [hl, hl₁, hl₂]; rfl, fun τ D ρ ↦ by
+      exact ⟨d', hn, hl₀.trans hl.symm, fun τ D ρ ↦ by
         rw [hs, Derivation.realize_node, he₁ τ D ρ, he₂ τ D ρ]; rfl⟩
     | backward γ _ =>
       obtain ⟨d', hn, hl, hs⟩ := exists_backward e₂ hn₂ rfl γ e₁ hn₁
-      exact ⟨d', hn, by rw [hl, hl₁, hl₂]; rfl, fun τ D ρ ↦ by
+      exact ⟨d', hn, hl₀.trans hl.symm, fun τ D ρ ↦ by
         rw [hs, Derivation.realize_node, he₁ τ D ρ, he₂ τ D ρ]; rfl⟩
 
 end Eisner1996
