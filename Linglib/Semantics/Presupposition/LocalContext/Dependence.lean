@@ -8,40 +8,41 @@ public import Mathlib.Order.Hom.CompleteLattice
 /-!
 # Local contexts as images of a relation
 
-Where the gap denotes a set of indices, a restriction is transparent iff each truth value depends
-only on the part of the gap's denotation inside it. The *dependence relation* of an environment
-relates a world to the indices on which the truth value at the world depends under some
-continuation.
+When the gap denotes a set of indices, worlds or pairs of a world and an individual, a restriction
+is transparent exactly when the sentence's truth value never depends on what the gap contains
+outside it. The **dependence relation** of an environment relates a world `w` to each index on
+which the truth value at `w` depends under some continuation.
 
-The local context of a context is the union of the local contexts of its worlds. For a relation
-`R` that relates each world `w` to the members of the local context of `{w}`, the local context of
-`C` is the image `R.image C`, and a presupposition `P` is satisfied in `C` iff `C ⊆ R.core P`. The
-core of the presupposition is thus the weakest context that satisfies it, the presupposition
-that projects from the gap. Where each truth value depends on finitely many indices, `R` is the
-dependence relation. A truth-functional environment depends at a world on the gap's truth value
-there alone, and its local context is the set of worlds of the context where it does.
+The local context is computed world by world. For a relation `R` that relates each world to the
+members of its own local context, the local context of a context `C` is the image `R.image C`, the
+indices related to some world of `C`, and a presupposition `P` is satisfied in `C` iff
+`C ⊆ R.core P`, where `R.core P` is the set of worlds all of whose related indices are in `P`. The
+core of `P` is thus the weakest context that satisfies it, the presupposition that projects from
+the gap. Where each truth value depends on finitely many indices, `R` is the dependence relation.
+
+For the second conjunct of `A and _`, the truth value at a world `w` depends on the gap at `w`
+alone, and only when `w ∈ A`. The local context in `C` is `C ∩ A`, the context together with the
+first conjunct.
 
 ## Main definitions
 
-* `Presupposition.dependence`: the relation of a world to the indices its truth value depends on.
-* `Presupposition.dependenceHom`: the dependence relation as a map preserving unions of
-  environments.
-* `Presupposition.IsTruthFunctional`: a continuation whose truth value at a world depends only on
-  the gap's truth value there.
+* `dependence env`: the relation of a world `w` to the indices `i` such that, for some `f ∈ env`,
+  whether `w ∈ f d` depends on whether `i ∈ d`.
+* `dependenceHom`: `dependence` as a map that preserves unions of environments.
+* `IsTruthFunctional f`: whether `w ∈ f d` depends only on whether `w ∈ d`.
 
 ## Main results
 
-* `Presupposition.transparent_iff_dependsOn`: transparency is dependence.
-* `Presupposition.isLocalContext_of_dependsOn`: under finite dependence, the local context is the
-  image of the context under the dependence relation.
-* `Presupposition.satisfied_iff_subset_core_dependence`: under finite dependence, a
-  presupposition is satisfied in the contexts included in its core along the dependence relation.
-* `Presupposition.isLocalContext_image`: the local context of a context is the image of the
-  context under the relation of each world to its local context.
-* `Presupposition.satisfied_iff_subset_core`: a presupposition is satisfied in the contexts
-  included in its core along that relation, by the Galois connection `SetRel.image_core_gc`.
-* `Presupposition.isLocalContext_of_isTruthFunctional`: the local context in the propositional
-  case, where every environment is truth-functional.
+* `transparent_iff_dependsOn`: a restriction is transparent iff each truth value depends only on
+  the gap's denotation within it.
+* `isLocalContext_image`: the local context of a context is the image of the context under the
+  relation of each world to its local context.
+* `satisfied_iff_subset_core`: a presupposition is satisfied in the contexts included in its core
+  along that relation, by the Galois connection `SetRel.image_core_gc`.
+* `isLocalContext_of_dependsOn`: under finite dependence, the local context is the image of the
+  context under the dependence relation.
+* `isLocalContext_of_isTruthFunctional`: the local context of truth-functional continuations is
+  the set of worlds of the context where the truth value depends on the gap.
 
 ## References
 
@@ -54,22 +55,24 @@ namespace Presupposition
 
 variable {W : Type*}
 
-/-! ### Transparency is dependence -/
+/-! ### Transparency is dependence
+
+The gap denotes a set of indices of a type `ι`. Restricting the gap to `x` is idle exactly when no
+truth value depends on the indices outside `x`. -/
 
 section Dependence
 
 variable {ι : Type*} {C : Set W} {env : Set (Set ι → Set W)} {x : Set ι}
 
-/-- For a gap denoting a set of indices, a restriction is transparent iff, at each world of the
-context and under each continuation, the truth value depends only on the gap's denotation within
-the restriction. -/
+/-- A restriction is transparent iff, at each world of the context and under each continuation,
+the truth value depends only on the part of the gap's denotation inside the restriction. -/
 theorem transparent_iff_dependsOn :
     Transparent C env x ↔ ∀ f ∈ env, ∀ w ∈ C, Set.DependsOn (fun d ↦ w ∈ f d) x :=
   forall₂_congr fun _ _ ↦
     ⟨fun h w hw d ↦ propext (h d w hw), fun h d w hw ↦ Iff.of_eq (h w hw d)⟩
 
-/-- The dependence relation of an environment relates a world to the indices on which the truth
-value at the world depends under some continuation. -/
+/-- The **dependence relation** of an environment relates a world `w` to an index `i` when, under
+some continuation, the truth value at `w` depends on whether `i` is in the gap's denotation. -/
 def dependence (env : Set (Set ι → Set W)) : SetRel W ι :=
   {(w, i) | ∃ f ∈ env, ¬ Set.DependsOn (fun d ↦ w ∈ f d) {i}ᶜ}
 
@@ -84,7 +87,8 @@ theorem dependence_sUnion (S : Set (Set (Set ι → Set W))) :
   simp only [dependence, Set.mem_sUnion, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
   exact ⟨fun ⟨f, ⟨e, he, hf⟩, h⟩ ↦ ⟨e, he, f, hf, h⟩, fun ⟨e, he, f, hf, h⟩ ↦ ⟨f, ⟨e, he, hf⟩, h⟩⟩
 
-/-- The dependence relation as a map that preserves unions of environments. -/
+/-- The dependence relation as a map from environments to relations that preserves unions: the
+relation of a union of sets of continuations is the union of their relations. -/
 def dependenceHom : sSupHom (Set (Set ι → Set W)) (SetRel W ι) where
   toFun := dependence
   map_sSup' S := by rw [Set.sSup_eq_sUnion, dependence_sUnion, sSup_image]; rfl
@@ -117,14 +121,17 @@ theorem satisfied_iff_subset_core_dependence
 
 end Dependence
 
-/-! ### Local contexts as images -/
+/-! ### Local contexts as images
+
+Transparency in a context is transparency at each of its worlds, so the local context of a context
+is assembled from the local contexts of its worlds. -/
 
 section Image
 
 variable {ι : Type*} {C : Set W} {env : Set (Set ι → Set W)} {R : SetRel W ι}
 
 /-- The local context of a context is the union of the local contexts of its worlds: where `R`
-relates each world of `C` to the members of its local context, the local context of `C` is the
+relates each world of `C` to the members of its own local context, the local context of `C` is the
 image of `C` under `R`. -/
 theorem isLocalContext_image (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {w})) :
     IsLocalContext C env (R.image C) := by
@@ -134,21 +141,26 @@ theorem isLocalContext_image (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {
     exact (h w hw).2 (transparent_iff_forall_singleton.1 hy w hw) ⟨w, rfl, hwv⟩
 
 /-- A presupposition is satisfied in a context iff the context is included in the core of the
-presupposition along the relation of each world to its local context. -/
+presupposition along the relation of each world to its local context. The core is the
+presupposition that projects from the gap. -/
 theorem satisfied_iff_subset_core (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {w}))
     (P : Set ι) : Satisfied C env P ↔ C ⊆ R.core P :=
   (IsLocalContext.satisfied_iff (isLocalContext_image h) P).trans (SetRel.image_core_gc C P)
 
 end Image
 
-/-! ### Truth-functional environments -/
+/-! ### Truth-functional environments
 
-/-- A continuation is truth-functional when the sentence's truth value at a world depends only on
-the gap's truth value there. -/
+Under the connectives the gap denotes a proposition and the truth value at a world depends on the
+gap at that world alone, so the dependence relation relates a world to itself or to nothing. -/
+
+/-- A continuation is **truth-functional** when the sentence's truth value at a world depends
+only on the gap's truth value at that world, as it does under the connectives. -/
 def IsTruthFunctional (f : Set W → Set W) : Prop :=
   ∀ w d d', (w ∈ d ↔ w ∈ d') → (w ∈ f d ↔ w ∈ f d')
 
-/-- The sentence's truth value at `w` depends on the gap of a continuation. -/
+/-- The truth value at `w` **depends on the gap** of the continuation `f` when a gap that is true
+everywhere and a gap that is false everywhere give the sentence different truth values at `w`. -/
 def DependsAt (f : Set W → Set W) (w : W) : Prop := ¬ (w ∈ f Set.univ ↔ w ∈ f ∅)
 
 section TruthFunctional

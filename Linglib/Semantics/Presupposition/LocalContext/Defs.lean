@@ -7,37 +7,50 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # Transparency and local contexts
 
-A syntactic environment is represented by a set of functions, one for each continuation of the
-string, from a denotation of the gap to the set of worlds where the sentence is true. A restriction
-of the gap is *transparent* in a context set if conjoining it to any denotation of the gap changes
-the truth value at no world of the context. The *local context* is the least transparent
-restriction, and a presupposition is *satisfied* when the local context entails it.
+A presupposition trigger occupies a position in a sentence, the **gap**, and the rest of the
+sentence is its environment. An environment is represented by its **continuations** `env`, one
+function for each way the sentence may go on, from a denotation `d` of the gap to the set of worlds
+where the sentence is true. The **context** `C` is the set of worlds compatible with the common
+ground.
 
-The denotations of the gap form a meet-semilattice. Transparent restrictions are closed upwards
-and under meets, transparency in a context is transparency at each of its worlds, and where the
-gap's denotations form a Boolean algebra transparency is invariant under negating the gap.
+A restriction `x` of the gap is *transparent* in `C` when evaluating the gap within `x` is idle:
+replacing `d` by `x ⊓ d` changes the truth value at no world of `C`, for every continuation and
+every `d`. The *local context* of the gap is its least transparent restriction, the most that may
+be taken for granted at the gap, and a presupposition of the expression at the gap is *satisfied*
+when the local context entails it.
+
+For example, the second conjunct of `A and _` has the one continuation `d ↦ A ∩ d`. Restricting
+the gap to `A` changes nothing, since the sentence conjoins `A` anyway, so `A` is transparent; so
+is `C ∩ A`, and no smaller restriction is.
+
+The denotations of the gap form a meet-semilattice, so that the gap may denote a proposition, a
+property, or a relation between worlds.
 
 ## Main definitions
 
-* `Presupposition.Transparent`: a transparent restriction of the gap.
-* `Presupposition.IsLocalContext`: the least transparent restriction.
-* `Presupposition.Satisfied`: satisfaction of a presupposition in the local context.
-* `Presupposition.TransparentAt`: transparency for the resolutions of a trigger.
+* `Transparent C env x`: for every `f ∈ env`, every `d` and every `w ∈ C`,
+  `w ∈ f (x ⊓ d) ↔ w ∈ f d`.
+* `IsLocalContext C env x`: `x` is the least transparent restriction.
+* `Satisfied C env P`: the local context exists and is below `P`.
+* `TransparentAt C env x a`: `x` is transparent for the denotations that agree with `a` within `x`.
 
 ## Main results
 
-* `Presupposition.IsLocalContext.satisfied_iff_transparent`: where the local context exists,
-  satisfaction is transparency.
-* `Presupposition.transparent_iff_forall_transparentAt`, `Presupposition.transparentAt_iff`:
-  transparency is definedness by supervaluation at every assertion.
-* `Presupposition.transparent_image_compl_iff`: transparency is invariant under negating the gap.
+* `transparent_iff_forall_singleton`: transparency in a context is transparency at each of its
+  worlds.
+* `Transparent.inf`: transparent restrictions are closed under conjunction.
+* `IsLocalContext.satisfied_iff_transparent`: where the local context exists, a presupposition is
+  satisfied iff it is transparent.
+* `transparent_iff_forall_transparentAt`: a restriction is transparent iff it is transparent at
+  every assertion.
+* `transparent_image_compl_iff`: transparency is invariant under negating the gap.
 
 ## Implementation notes
 
-The paper states transparency for strings, quantifying over the expressions that may fill the
-gap; here the gap's denotation ranges over the whole type, which is the paper's Expressivity
-assumption and the reading that its existence proofs require. The local context is restricted to
-the context set, so a world outside it constrains nothing.
+Transparency is stated in the source for strings, with the expressions that may fill the gap; here
+the gap's denotation ranges over the whole type, which is the source's Expressivity assumption and
+the reading its existence proofs require. The local context is restricted to the context, so a
+world outside it constrains nothing.
 
 ## References
 
@@ -50,13 +63,14 @@ namespace Presupposition
 
 variable {W α : Type*} [SemilatticeInf α]
 
-/-- A restriction `x` of the gap is transparent in the context `C` if, for every continuation in
-`env` and every denotation `d` of the gap, replacing `d` by `x ⊓ d` changes the truth value at no
-world of `C`. -/
+/-- A restriction `x` of the gap is **transparent** in the context `C` when evaluating the gap
+within `x` is idle: for every continuation in `env` and every denotation `d` of the gap, replacing
+`d` by `x ⊓ d` changes the truth value at no world of `C`. -/
 def Transparent (C : Set W) (env : Set (α → Set W)) (x : α) : Prop :=
   ∀ f ∈ env, ∀ d : α, ∀ w ∈ C, w ∈ f (x ⊓ d) ↔ w ∈ f d
 
-/-- The local context of the gap in `C` is its least transparent restriction. -/
+/-- The **local context** of the gap in `C` is its least transparent restriction, the most that
+may be taken for granted at the gap. -/
 def IsLocalContext (C : Set W) (env : Set (α → Set W)) (x : α) : Prop :=
   IsLeast {x | Transparent C env x} x
 
@@ -64,6 +78,7 @@ theorem Transparent.anti {C : Set W} {env env' : Set (α → Set W)} {x : α} (h
     (hx : Transparent C env x) : Transparent C env' x :=
   fun f hf ↦ hx f (h hf)
 
+/-- Transparency in a context is transparency at each of its worlds. -/
 theorem transparent_iff_forall_singleton {C : Set W} {env : Set (α → Set W)} {x : α} :
     Transparent C env x ↔ ∀ w ∈ C, Transparent {w} env x :=
   ⟨fun h w hw f hf d _ hv ↦ hv ▸ h f hf d w hw, fun h f hf d w hw ↦ h w hw f hf d w rfl⟩
@@ -72,8 +87,8 @@ theorem IsLocalContext.unique {C : Set W} {env : Set (α → Set W)} {x y : α}
     (hx : IsLocalContext C env x) (hy : IsLocalContext C env y) : x = y :=
   IsLeast.unique hx hy
 
-/-- A presupposition `P` on the gap of `env` is satisfied in `C` when the local context exists
-and entails it. -/
+/-- A presupposition `P` of the expression at the gap is **satisfied** in `C` when the local
+context of the gap exists and entails `P`. -/
 def Satisfied (C : Set W) (env : Set (α → Set W)) (P : α) : Prop :=
   ∃ x, IsLocalContext C env x ∧ x ≤ P
 
@@ -92,6 +107,7 @@ theorem transparent_iff_factorsThrough : Transparent C env x ↔
     exact propext ((h f hf d w hw).symm.trans (by rw [hd]; exact h f hf d' w hw))
   · exact (inf_assoc x x d).symm.trans (congrArg (· ⊓ d) (inf_idem x))
 
+/-- A restriction weaker than a transparent one is transparent. -/
 theorem Transparent.mono (hx : Transparent C env x) (hxy : x ≤ y) : Transparent C env y :=
   fun f hf d w hw ↦ by
     rw [← hx f hf (y ⊓ d) w hw, ← inf_assoc, inf_eq_left.2 hxy]
@@ -117,11 +133,10 @@ end Lattice
 
 /-! ### Transparency at an assertion -/
 
-/-- A restriction `x` is transparent in `C` at the assertion `a` if it is transparent for the
-denotations of the gap that agree with `a` on `x`. These are the resolutions of a trigger that
-presupposes `x` and asserts `a`, so transparency at `a` is definedness by supervaluation, that is,
-every resolution gives the sentence the same truth value at each world of `C` (`transparentAt_iff`).
--/
+/-- A restriction `x` is **transparent at the assertion** `a` in `C` when it is transparent for
+the denotations of the gap that agree with `a` within `x`. These are the resolutions of a trigger
+that presupposes `x` and asserts `a`, so transparency at `a` says that every resolution gives the
+sentence the same truth value at each world of `C`. -/
 def TransparentAt (C : Set W) (env : Set (α → Set W)) (x a : α) : Prop :=
   ∀ f ∈ env, ∀ d, x ⊓ d = x ⊓ a → ∀ w ∈ C, w ∈ f (x ⊓ d) ↔ w ∈ f d
 
@@ -132,9 +147,12 @@ variable {C : Set W} {env : Set (α → Set W)} {x a : α}
 theorem Transparent.transparentAt (h : Transparent C env x) (a : α) : TransparentAt C env x a :=
   fun f hf d _ ↦ h f hf d
 
+/-- A restriction is transparent iff it is transparent at every assertion. -/
 theorem transparent_iff_forall_transparentAt : Transparent C env x ↔ ∀ a, TransparentAt C env x a :=
   ⟨Transparent.transparentAt, fun h f hf d ↦ h d f hf d rfl⟩
 
+/-- A restriction is transparent at `a` iff any two denotations of the gap that agree with `a`
+within it give the sentence the same truth value at each world of the context. -/
 theorem transparentAt_iff : TransparentAt C env x a ↔
     ∀ f ∈ env, ∀ d d', x ⊓ d = x ⊓ a → x ⊓ d' = x ⊓ a → ∀ w ∈ C, (w ∈ f d ↔ w ∈ f d') := by
   refine ⟨fun h f hf d d' hd hd' w hw ↦ ?_, fun h f hf d hd w hw ↦ h f hf _ _ ?_ hd w hw⟩

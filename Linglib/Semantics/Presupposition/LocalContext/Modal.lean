@@ -5,29 +5,38 @@ public import Linglib.Semantics.Presupposition.LocalContext.Dependence
 /-!
 # Local contexts under modal operators
 
-The gap of a necessity operator with accessibility relation `R` has the continuation `R.core`, and
-that of a possibility operator `R.preimage`. In both cases the dependence relation is `R`, the
-local context of a context `C` is the image `R.image C`, the worlds accessible from some world of
-`C`, and a presupposition `P` is satisfied iff `C ⊆ R.core P`.
+The gap of a necessity operator with accessibility relation `R` has the continuation `R.core`,
+true at the worlds all of whose accessible worlds are in the gap, and that of a possibility
+operator has `R.preimage`, true at the worlds with an accessible world in the gap. In both cases
+the truth value at a world depends on the gap at the accessible worlds, so the dependence relation
+is `R`, the local context of a context `C` is the image `R.image C`, the worlds accessible from
+some world of `C`, and a presupposition `P` is satisfied iff `C ⊆ R.core P`.
+
+For *Mary believes that _*, `R` relates a world to the worlds compatible with what Mary believes
+there. The local context of the complement is the set of worlds compatible with her beliefs at
+some world of the context, and a presupposition of the complement is satisfied iff the context
+entails that she believes it.
 
 ## Main results
 
-* `Presupposition.dependence_core`, `Presupposition.dependence_preimage`: the dependence relation
-  of a necessity or a possibility operator is its accessibility relation.
-* `Presupposition.isLocalContext_core`, `Presupposition.isLocalContext_preimage`: the local
-  context of the gap is the image of the context under the accessibility relation.
-* `Presupposition.isLocalContext_forall_rel`, `Presupposition.satisfied_forall_rel_iff`: with a
-  restriction that depends on the world of evaluation, the local context of the gap of a necessity
-  operator is its accessibility relation restricted to the context, which satisfies the same
-  presuppositions.
+* `dependence_core`, `dependence_preimage`: the dependence relation of a necessity or a
+  possibility operator is its accessibility relation.
+* `isLocalContext_core`, `isLocalContext_preimage`: the local context of the gap is the image of
+  the context under the accessibility relation.
+* `satisfied_core_iff`: a presupposition of the gap of a necessity operator is satisfied iff the
+  context entails that it is necessary.
+* `isLocalContext_forall_rel`: with a restriction that may depend on the world of evaluation, the
+  local context of the gap of a necessity operator is its accessibility relation restricted to
+  the context.
+* `satisfied_forall_rel_iff`: that local context satisfies the same presuppositions.
 
 ## Implementation notes
 
-The paper lets the restriction of the complement of a belief report depend on the world of
-evaluation, which gives the accessibility relation restricted to the context. With a restriction
-that is a set of worlds the local context is the image of the context, and a presupposition that
-does not depend on the world of evaluation is entailed by the one exactly when it is entailed by
-the other.
+A restriction of the complement of a belief report may be taken to depend on the world of
+evaluation, which gives the accessibility relation restricted to the context as the local
+context. With a restriction that is a set of worlds the local context is the image of the context,
+and a presupposition that does not depend on the world of evaluation is entailed by the one
+exactly when it is entailed by the other.
 
 ## References
 
@@ -90,13 +99,16 @@ it is necessary. -/
 theorem satisfied_core_iff {P : Set W} : Satisfied C {R.core} P ↔ C ⊆ R.core P :=
   satisfied_iff_subset_core (fun _ _ ↦ isLocalContext_core) P
 
-/-- A presupposition of the gap of a possibility operator is satisfied iff the context entails that
-it is necessary. -/
+/-- A presupposition of the gap of a possibility operator is satisfied iff the context entails
+that it is necessary, as under the necessity operator. -/
 theorem satisfied_preimage_iff {P : Set W} : Satisfied C {R.preimage} P ↔ C ⊆ R.core P :=
   satisfied_iff_subset_core (fun _ _ ↦ isLocalContext_preimage) P
 
-/-! A restriction that depends on the world of evaluation is a set of pairs of that world and an
-accessible one. -/
+/-! ### Restrictions that depend on the world of evaluation
+
+What a subject believes differs from world to world of the context. A restriction of the gap that
+may depend on the world of evaluation is a set of pairs of that world and a world accessible from
+it, and the gap denotes such a set. -/
 
 theorem transparent_forall_rel_iff {y : SetRel W W} :
     Transparent C {fun d : SetRel W W ↦ {w | ∀ v, (w, v) ∈ R → (w, v) ∈ d}} y ↔

@@ -5,21 +5,25 @@ public import Linglib.Semantics.Presupposition.LocalContext.Dependence
 /-!
 # Stable transparency
 
-A restriction of the gap is *stably transparent* in a context if, at each world of the context,
-whenever every continuation makes the sentence true with the restricted gap, every continuation
-makes it true with the gap itself, and likewise for falsity. This is the condition of Limited
-Symmetry at each parsing point after a trigger. Transparency is stable transparency for each
-continuation alone, so stable transparency is the weaker condition.
+A sentence heard up to some point may go on in several ways, and its continuations may disagree
+about its truth value. A restriction of the gap is *stably transparent* in a context if, at each
+world of the context, whenever every continuation makes the sentence true with the restricted
+gap, every continuation makes it true with the gap itself, and likewise for falsity. It looks only
+at the truth values the continuations share, where transparency looks at each continuation, so it
+is the weaker condition, and the two agree for a single continuation. Stable transparency is the
+condition of Limited Symmetry at each parsing point after a trigger.
 
 ## Main definitions
 
-* `Presupposition.StablyTransparent`: transparency for the truth values all continuations share.
+* `StablyTransparent C env x`: at each `w ∈ C` and for each `d`, if `w ∈ f (x ⊓ d)` for every
+  `f ∈ env` then `w ∈ f d` for every `f ∈ env`, and likewise with `∉`.
 
 ## Main results
 
-* `Presupposition.transparent_iff_forall_stablyTransparent_singleton`: transparency is stable
-  transparency for each continuation alone.
-* `Presupposition.stablyTransparent_iff`: stable transparency for truth-functional continuations.
+* `Transparent.stablyTransparent`: a transparent restriction is stably transparent.
+* `transparent_iff_forall_stablyTransparent_singleton`: transparency is stable transparency for
+  each continuation alone.
+* `stablyTransparent_iff`: stable transparency for truth-functional continuations.
 
 ## References
 
@@ -33,10 +37,10 @@ namespace Presupposition
 
 variable {W α : Type*} [SemilatticeInf α]
 
-/-- A restriction `x` is stably transparent in `C` if, at each world of `C`, whenever every
+/-- A restriction `x` is **stably transparent** in `C` if, at each world of `C`, whenever every
 continuation in `env` makes the sentence true (false) with `x ⊓ d`, every continuation makes it
-true (false) with `d`. This is the condition of Kalomoiros's Limited Symmetry at each parsing point
-after a trigger. -/
+true (false) with `d`. This is the condition of Limited Symmetry at each parsing point after a
+trigger. -/
 def StablyTransparent (C : Set W) (env : Set (α → Set W)) (x : α) : Prop :=
   ∀ d, ∀ w ∈ C, ((∀ f ∈ env, w ∈ f (x ⊓ d)) → ∀ f ∈ env, w ∈ f d) ∧
     ((∀ f ∈ env, w ∉ f (x ⊓ d)) → ∀ f ∈ env, w ∉ f d)
@@ -45,6 +49,7 @@ section Stable
 
 variable {C : Set W} {env : Set (α → Set W)} {x : α}
 
+/-- A transparent restriction is stably transparent. -/
 theorem Transparent.stablyTransparent (h : Transparent C env x) : StablyTransparent C env x :=
   fun d w hw ↦ ⟨fun ht f hf ↦ (h f hf d w hw).1 (ht f hf),
     fun hn f hf hd ↦ hn f hf ((h f hf d w hw).2 hd)⟩
@@ -57,6 +62,7 @@ theorem stablyTransparent_singleton_iff {f : α → Set W} :
   simp only [Set.mem_singleton_iff, forall_eq] at h'
   exact ⟨h'.1, fun hd ↦ by_contra fun hn ↦ h'.2 hn hd⟩
 
+/-- A restriction is transparent iff it is stably transparent for each continuation taken alone. -/
 theorem transparent_iff_forall_stablyTransparent_singleton :
     Transparent C env x ↔ ∀ f ∈ env, StablyTransparent C {f} x := by
   simp only [stablyTransparent_singleton_iff, Transparent, Set.mem_singleton_iff, forall_eq]
