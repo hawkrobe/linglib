@@ -110,7 +110,7 @@ structure Test where
 /-- The 17 rows of pp. 319, 326-327, 331-332, 334-335, 338, in the paper's order; from an
 experiment; checked against the page images. -/
 def tests : List Test :=
-  [⟨.exp1,  -- p. 319: F1(1, 11), F2(1, 11); 24 passages give the by-passages test 23 error degrees of freedom, as in F2(2, 46) for the effect of condition
+  [⟨.exp1,  -- p. 319: F1(1, 11), F2(1, 11)
      .passage,
      .nameNameVsOthers,
      .fTest,

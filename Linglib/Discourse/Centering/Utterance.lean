@@ -25,8 +25,6 @@ the highest role in which it is realized.
   position.
 * `Centering.Utterance.mapRole`: the utterance with its roles mapped into another
   ranking.
-* `Centering.Utterance.withImplicit`: the utterance with further entities realized but
-  not directly realized.
 
 ## Main results
 
@@ -45,8 +43,6 @@ one.
 The realizations of an utterance are all the entities it realizes, each with a role and a form.
 An entity that an utterance realizes without directly realizing it, as a house is realized by
 *the door*, is a realization like any other, so that it is a forward-looking center with a rank.
-`Utterance.withImplicit` adds such realizations, giving them the form `none` and the directly
-realized ones a form `some f`.
 
 ## References
 
@@ -138,16 +134,6 @@ theorem indexed_mapRole : u.indexed.mapRole (fun p ↦ (ofLex p).1) = u := by
     rw [List.map_map]
     exact List.zipIdx_map_fst 0 l
   exact congrArg Utterance.mk h
-
-/-- The utterance `u` with the entities `es` realized but not directly realized, in the role `r`:
-a realization of `u` keeps its form as `some f`, and an added one has the form `none`. -/
-def withImplicit (es : List E) (r : R) : Utterance E R (Option F) :=
-  ⟨u.realizations.map (fun x ↦ ⟨x.entity, x.role, some x.form⟩) ++ es.map (⟨·, r, none⟩)⟩
-
-@[simp] theorem cf_withImplicit (es : List E) (r : R) :
-    (u.withImplicit es r).cf = u.cf ∪ es.toFinset := by
-  ext e
-  simp [cf, withImplicit, Function.comp_def]
 
 variable (P : Set F) [DecidablePred (· ∈ P)]
 
