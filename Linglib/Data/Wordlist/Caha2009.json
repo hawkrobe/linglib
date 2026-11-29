@@ -127,19 +127,9 @@
       "Features": "Case=Nom|Number=Dual"
     },
     {
-      "ID": "nom_du_m",
-      "Name": "nominative dual masc",
-      "Features": "Case=Nom|Number=Dual|Gender=Masc"
-    },
-    {
       "ID": "acc_du",
       "Name": "accusative dual",
       "Features": "Case=Acc|Number=Dual"
-    },
-    {
-      "ID": "acc_du_m",
-      "Name": "accusative dual masc",
-      "Features": "Case=Acc|Number=Dual|Gender=Masc"
     },
     {
       "ID": "gen_du",
@@ -147,19 +137,9 @@
       "Features": "Case=Gen|Number=Dual"
     },
     {
-      "ID": "gen_du_m",
-      "Name": "genitive dual masc",
-      "Features": "Case=Gen|Number=Dual|Gender=Masc"
-    },
-    {
       "ID": "prep_du",
       "Name": "prepositional dual",
       "Features": "Case=Loc|Number=Dual"
-    },
-    {
-      "ID": "prep_du_m",
-      "Name": "prepositional dual masc",
-      "Features": "Case=Loc|Number=Dual|Gender=Masc"
     },
     {
       "ID": "dat_du",
@@ -167,19 +147,9 @@
       "Features": "Case=Dat|Number=Dual"
     },
     {
-      "ID": "dat_du_m",
-      "Name": "dative dual masc",
-      "Features": "Case=Dat|Number=Dual|Gender=Masc"
-    },
-    {
       "ID": "ins_du",
       "Name": "instrumental dual",
       "Features": "Case=Ins|Number=Dual"
-    },
-    {
-      "ID": "ins_du_m",
-      "Name": "instrumental dual masc",
-      "Features": "Case=Ins|Number=Dual|Gender=Masc"
     },
     {
       "ID": "nom_pl",
@@ -2322,7 +2292,7 @@
     {
       "ID": "slv_jaz_nom",
       "Lexeme_ID": "slv_jaz",
-      "Cell": "nom_sg",
+      "Cell": "nom",
       "Form": "jàz",
       "Morphs": ["jàz"],
       "Source": ["caha-2009[(14)]"]
@@ -2330,7 +2300,7 @@
     {
       "ID": "slv_jaz_acc",
       "Lexeme_ID": "slv_jaz",
-      "Cell": "acc_sg",
+      "Cell": "acc",
       "Form": "mȩ́ne",
       "Morphs": ["mȩ́n", "e"],
       "Source": ["caha-2009[(14)]"]
@@ -2338,7 +2308,7 @@
     {
       "ID": "slv_jaz_gen",
       "Lexeme_ID": "slv_jaz",
-      "Cell": "gen_sg",
+      "Cell": "gen",
       "Form": "mȩ́ne",
       "Morphs": ["mȩ́n", "e"],
       "Source": ["caha-2009[(14)]"]
@@ -2346,7 +2316,7 @@
     {
       "ID": "slv_jaz_prep",
       "Lexeme_ID": "slv_jaz",
-      "Cell": "prep_sg",
+      "Cell": "prep",
       "Form": "mȩ́ni",
       "Morphs": ["mȩ́n", "i"],
       "Source": ["caha-2009[(14)]"]
@@ -2354,7 +2324,7 @@
     {
       "ID": "slv_jaz_dat",
       "Lexeme_ID": "slv_jaz",
-      "Cell": "dat_sg",
+      "Cell": "dat",
       "Form": "mȩ́ni",
       "Morphs": ["mȩ́n", "i"],
       "Source": ["caha-2009[(14)]"]
@@ -2362,7 +2332,7 @@
     {
       "ID": "slv_jaz_ins",
       "Lexeme_ID": "slv_jaz",
-      "Cell": "ins_sg",
+      "Cell": "ins",
       "Form": "menój",
       "Morphs": ["men", "ój"],
       "Source": ["caha-2009[(14)]"]
@@ -2418,7 +2388,7 @@
     {
       "ID": "slv_dva_nom",
       "Lexeme_ID": "slv_dva",
-      "Cell": "nom_du",
+      "Cell": "nom",
       "Form": "dvâ",
       "Morphs": ["dv", "â"],
       "Source": ["caha-2009[(16)]"]
@@ -2426,7 +2396,7 @@
     {
       "ID": "slv_dva_acc",
       "Lexeme_ID": "slv_dva",
-      "Cell": "acc_du",
+      "Cell": "acc",
       "Form": "dvâ",
       "Morphs": ["dv", "â"],
       "Source": ["caha-2009[(16)]"]
@@ -2434,7 +2404,7 @@
     {
       "ID": "slv_dva_gen",
       "Lexeme_ID": "slv_dva",
-      "Cell": "gen_du",
+      "Cell": "gen",
       "Form": "dvēh",
       "Morphs": ["dv", "ēh"],
       "Source": ["caha-2009[(16)]"]
@@ -2442,7 +2412,7 @@
     {
       "ID": "slv_dva_prep",
       "Lexeme_ID": "slv_dva",
-      "Cell": "prep_du",
+      "Cell": "prep",
       "Form": "dvēh",
       "Morphs": ["dv", "ēh"],
       "Source": ["caha-2009[(16)]"]
@@ -2450,7 +2420,7 @@
     {
       "ID": "slv_dva_dat",
       "Lexeme_ID": "slv_dva",
-      "Cell": "dat_du",
+      "Cell": "dat",
       "Form": "dvēma",
       "Morphs": ["dv", "ēma"],
       "Source": ["caha-2009[(16)]"]
@@ -2458,7 +2428,7 @@
     {
       "ID": "slv_dva_ins",
       "Lexeme_ID": "slv_dva",
-      "Cell": "ins_du",
+      "Cell": "ins",
       "Form": "dvēma",
       "Morphs": ["dv", "ēma"],
       "Source": ["caha-2009[(16)]"]
@@ -2466,7 +2436,7 @@
     {
       "ID": "slv_mi_nom",
       "Lexeme_ID": "slv_mi",
-      "Cell": "nom_pl",
+      "Cell": "nom",
       "Form": "mî",
       "Morphs": ["mî"],
       "Source": ["caha-2009[(16)]"]
@@ -2474,7 +2444,7 @@
     {
       "ID": "slv_mi_acc",
       "Lexeme_ID": "slv_mi",
-      "Cell": "acc_pl",
+      "Cell": "acc",
       "Form": "nàs",
       "Morphs": ["nà", "s"],
       "Source": ["caha-2009[(16)]"]
@@ -2482,7 +2452,7 @@
     {
       "ID": "slv_mi_gen",
       "Lexeme_ID": "slv_mi",
-      "Cell": "gen_pl",
+      "Cell": "gen",
       "Form": "nàs",
       "Morphs": ["nà", "s"],
       "Source": ["caha-2009[(16)]"]
@@ -2490,7 +2460,7 @@
     {
       "ID": "slv_mi_prep",
       "Lexeme_ID": "slv_mi",
-      "Cell": "prep_pl",
+      "Cell": "prep",
       "Form": "nàs",
       "Morphs": ["nà", "s"],
       "Source": ["caha-2009[(16)]"]
@@ -2498,7 +2468,7 @@
     {
       "ID": "slv_mi_dat",
       "Lexeme_ID": "slv_mi",
-      "Cell": "dat_pl",
+      "Cell": "dat",
       "Form": "nàm",
       "Morphs": ["nàm"],
       "Source": ["caha-2009[(16)]"]
@@ -2506,7 +2476,7 @@
     {
       "ID": "slv_mi_ins",
       "Lexeme_ID": "slv_mi",
-      "Cell": "ins_pl",
+      "Cell": "ins",
       "Form": "na̧mi",
       "Morphs": ["na̧mi"],
       "Source": ["caha-2009[(16)]"]
@@ -2514,7 +2484,7 @@
     {
       "ID": "slv_midva_nom",
       "Lexeme_ID": "slv_midva",
-      "Cell": "nom_du",
+      "Cell": "nom",
       "Form": "mîdva",
       "Morphs": ["mîdva"],
       "Source": ["caha-2009[(16)]"]
@@ -2522,7 +2492,7 @@
     {
       "ID": "slv_midva_acc",
       "Lexeme_ID": "slv_midva",
-      "Cell": "acc_du",
+      "Cell": "acc",
       "Form": "náju",
       "Morphs": ["ná", "ju"],
       "Source": ["caha-2009[(16)]"]
@@ -2530,7 +2500,7 @@
     {
       "ID": "slv_midva_gen",
       "Lexeme_ID": "slv_midva",
-      "Cell": "gen_du",
+      "Cell": "gen",
       "Form": "náju",
       "Morphs": ["ná", "ju"],
       "Source": ["caha-2009[(16)]"]
@@ -2538,7 +2508,7 @@
     {
       "ID": "slv_midva_prep",
       "Lexeme_ID": "slv_midva",
-      "Cell": "prep_du",
+      "Cell": "prep",
       "Form": "náju",
       "Morphs": ["ná", "ju"],
       "Source": ["caha-2009[(16)]"]
@@ -2546,7 +2516,7 @@
     {
       "ID": "slv_midva_dat",
       "Lexeme_ID": "slv_midva",
-      "Cell": "dat_du",
+      "Cell": "dat",
       "Form": "náma",
       "Morphs": ["ná", "ma"],
       "Source": ["caha-2009[(16)]"]
@@ -2554,7 +2524,7 @@
     {
       "ID": "slv_midva_ins",
       "Lexeme_ID": "slv_midva",
-      "Cell": "ins_du",
+      "Cell": "ins",
       "Form": "náma",
       "Morphs": ["ná", "ma"],
       "Source": ["caha-2009[(16)]"]
@@ -3858,7 +3828,7 @@
     {
       "ID": "ces_ten_nom",
       "Lexeme_ID": "ces_ten",
-      "Cell": "nom_sg_m",
+      "Cell": "nom_m",
       "Form": "ten",
       "Morphs": ["t", "en"],
       "Source": ["caha-2009[(39)]"]
@@ -3866,7 +3836,7 @@
     {
       "ID": "ces_ten_acc",
       "Lexeme_ID": "ces_ten",
-      "Cell": "acc_sg_m",
+      "Cell": "acc_m",
       "Form": "toho",
       "Morphs": ["t", "oho"],
       "Source": ["caha-2009[(39)]"]
@@ -3874,7 +3844,7 @@
     {
       "ID": "ces_ten_gen",
       "Lexeme_ID": "ces_ten",
-      "Cell": "gen_sg_m",
+      "Cell": "gen_m",
       "Form": "toho",
       "Morphs": ["t", "oho"],
       "Source": ["caha-2009[(39)]"]
@@ -3882,7 +3852,7 @@
     {
       "ID": "ces_ten_prep",
       "Lexeme_ID": "ces_ten",
-      "Cell": "prep_sg_m",
+      "Cell": "prep_m",
       "Form": "tom",
       "Morphs": ["t", "om"],
       "Source": ["caha-2009[(39)]"]
@@ -3890,7 +3860,7 @@
     {
       "ID": "ces_ten_dat",
       "Lexeme_ID": "ces_ten",
-      "Cell": "dat_sg_m",
+      "Cell": "dat_m",
       "Form": "tomu",
       "Morphs": ["t", "omu"],
       "Source": ["caha-2009[(39)]"]
@@ -3898,7 +3868,7 @@
     {
       "ID": "ces_ten_ins",
       "Lexeme_ID": "ces_ten",
-      "Cell": "ins_sg_m",
+      "Cell": "ins_m",
       "Form": "tím",
       "Morphs": ["t", "ím"],
       "Source": ["caha-2009[(39)]"]
@@ -3906,7 +3876,7 @@
     {
       "ID": "ces_my_2_nom",
       "Lexeme_ID": "ces_my",
-      "Cell": "nom_pl",
+      "Cell": "nom",
       "Form": "my",
       "Morphs": ["my"],
       "Source": ["caha-2009[(39)]"]
@@ -3914,7 +3884,7 @@
     {
       "ID": "ces_my_2_acc",
       "Lexeme_ID": "ces_my",
-      "Cell": "acc_pl",
+      "Cell": "acc",
       "Form": "nás",
       "Morphs": ["ná", "s"],
       "Source": ["caha-2009[(39)]"]
@@ -3922,7 +3892,7 @@
     {
       "ID": "ces_my_2_gen",
       "Lexeme_ID": "ces_my",
-      "Cell": "gen_pl",
+      "Cell": "gen",
       "Form": "nás",
       "Morphs": ["ná", "s"],
       "Source": ["caha-2009[(39)]"]
@@ -3930,7 +3900,7 @@
     {
       "ID": "ces_my_2_prep",
       "Lexeme_ID": "ces_my",
-      "Cell": "prep_pl",
+      "Cell": "prep",
       "Form": "nás",
       "Morphs": ["ná", "s"],
       "Source": ["caha-2009[(39)]"]
@@ -3938,7 +3908,7 @@
     {
       "ID": "ces_my_2_dat",
       "Lexeme_ID": "ces_my",
-      "Cell": "dat_pl",
+      "Cell": "dat",
       "Form": "nám",
       "Morphs": ["ná", "m"],
       "Source": ["caha-2009[(39)]"]
@@ -3946,7 +3916,7 @@
     {
       "ID": "ces_my_2_ins",
       "Lexeme_ID": "ces_my",
-      "Cell": "ins_pl",
+      "Cell": "ins",
       "Form": "náma",
       "Morphs": ["ná", "ma"],
       "Source": ["caha-2009[(39)]"]
@@ -3954,7 +3924,7 @@
     {
       "ID": "ces_ona_nom",
       "Lexeme_ID": "ces_ona",
-      "Cell": "nom_sg",
+      "Cell": "nom",
       "Form": "ona",
       "Morphs": ["ona"],
       "Source": ["caha-2009[(41)]"]
@@ -3962,7 +3932,7 @@
     {
       "ID": "ces_ona_acc",
       "Lexeme_ID": "ces_ona",
-      "Cell": "acc_sg",
+      "Cell": "acc",
       "Form": "ji",
       "Morphs": ["j", "i"],
       "Source": ["caha-2009[(41)]"]
@@ -3970,7 +3940,7 @@
     {
       "ID": "ces_ona_gen",
       "Lexeme_ID": "ces_ona",
-      "Cell": "gen_sg",
+      "Cell": "gen",
       "Form": "jí",
       "Morphs": ["j", "í"],
       "Source": ["caha-2009[(41)]"]
@@ -3978,7 +3948,7 @@
     {
       "ID": "ces_ona_prep",
       "Lexeme_ID": "ces_ona",
-      "Cell": "prep_sg",
+      "Cell": "prep",
       "Form": "jí",
       "Morphs": ["j", "í"],
       "Source": ["caha-2009[(41)]"]
@@ -3986,7 +3956,7 @@
     {
       "ID": "ces_ona_dat",
       "Lexeme_ID": "ces_ona",
-      "Cell": "dat_sg",
+      "Cell": "dat",
       "Form": "jí",
       "Morphs": ["j", "í"],
       "Source": ["caha-2009[(41)]"]
@@ -3994,7 +3964,7 @@
     {
       "ID": "ces_ona_ins",
       "Lexeme_ID": "ces_ona",
-      "Cell": "ins_sg",
+      "Cell": "ins",
       "Form": "jí",
       "Morphs": ["j", "í"],
       "Source": ["caha-2009[(41)]"]
@@ -4530,7 +4500,7 @@
     {
       "ID": "ces_my_nom",
       "Lexeme_ID": "ces_my",
-      "Cell": "nom_pl",
+      "Cell": "nom",
       "Form": "my",
       "Morphs": ["my"],
       "Source": ["caha-2009[(55)]"]
@@ -4538,7 +4508,7 @@
     {
       "ID": "ces_my_acc",
       "Lexeme_ID": "ces_my",
-      "Cell": "acc_pl",
+      "Cell": "acc",
       "Form": "nás",
       "Morphs": ["ná", "s"],
       "Source": ["caha-2009[(55)]"]
@@ -4546,7 +4516,7 @@
     {
       "ID": "ces_my_gen",
       "Lexeme_ID": "ces_my",
-      "Cell": "gen_pl",
+      "Cell": "gen",
       "Form": "nás",
       "Morphs": ["ná", "s"],
       "Source": ["caha-2009[(55)]"]
@@ -4554,7 +4524,7 @@
     {
       "ID": "ces_my_prep",
       "Lexeme_ID": "ces_my",
-      "Cell": "prep_pl",
+      "Cell": "prep",
       "Form": "nás",
       "Morphs": ["ná", "s"],
       "Source": ["caha-2009[(55)]"]
@@ -4562,7 +4532,7 @@
     {
       "ID": "ces_my_dat",
       "Lexeme_ID": "ces_my",
-      "Cell": "dat_pl",
+      "Cell": "dat",
       "Form": "nám",
       "Morphs": ["ná", "m"],
       "Source": ["caha-2009[(55)]"]
@@ -4570,7 +4540,7 @@
     {
       "ID": "ces_my_ins",
       "Lexeme_ID": "ces_my",
-      "Cell": "ins_pl",
+      "Cell": "ins",
       "Form": "námi",
       "Morphs": ["ná", "mi"],
       "Source": ["caha-2009[(55)]"]
@@ -4674,7 +4644,7 @@
     {
       "ID": "ces_ono_nom",
       "Lexeme_ID": "ces_ono",
-      "Cell": "nom_sg",
+      "Cell": "nom",
       "Form": "ono",
       "Morphs": ["ono"],
       "Source": ["caha-2009[(58)]"]
@@ -4682,7 +4652,7 @@
     {
       "ID": "ces_ono_acc",
       "Lexeme_ID": "ces_ono",
-      "Cell": "acc_sg",
+      "Cell": "acc",
       "Form": "je",
       "Morphs": ["j", "e"],
       "Source": ["caha-2009[(58)]"]
@@ -4690,7 +4660,7 @@
     {
       "ID": "ces_ono_gen",
       "Lexeme_ID": "ces_ono",
-      "Cell": "gen_sg",
+      "Cell": "gen",
       "Form": "jeho",
       "Morphs": ["j", "eho"],
       "Source": ["caha-2009[(58)]"]
@@ -4698,7 +4668,7 @@
     {
       "ID": "ces_ono_prep",
       "Lexeme_ID": "ces_ono",
-      "Cell": "prep_sg",
+      "Cell": "prep",
       "Form": "jem",
       "Morphs": ["j", "em"],
       "Source": ["caha-2009[(58)]"]
@@ -4706,7 +4676,7 @@
     {
       "ID": "ces_ono_dat",
       "Lexeme_ID": "ces_ono",
-      "Cell": "dat_sg",
+      "Cell": "dat",
       "Form": "jemu",
       "Morphs": ["j", "emu"],
       "Source": ["caha-2009[(58)]"]
@@ -4714,7 +4684,7 @@
     {
       "ID": "ces_ono_ins",
       "Lexeme_ID": "ces_ono",
-      "Cell": "ins_sg",
+      "Cell": "ins",
       "Form": "jím",
       "Morphs": ["j", "ím"],
       "Source": ["caha-2009[(58)]"]
@@ -5058,7 +5028,7 @@
     {
       "ID": "slk_ona_nom",
       "Lexeme_ID": "slk_ona",
-      "Cell": "nom_sg",
+      "Cell": "nom",
       "Form": "ona",
       "Morphs": ["ona"],
       "Source": ["caha-2009[(42)]"]
@@ -5066,7 +5036,7 @@
     {
       "ID": "slk_ona_acc",
       "Lexeme_ID": "slk_ona",
-      "Cell": "acc_sg",
+      "Cell": "acc",
       "Form": "ju",
       "Morphs": ["j", "u"],
       "Source": ["caha-2009[(42)]"]
@@ -5074,7 +5044,7 @@
     {
       "ID": "slk_ona_gen",
       "Lexeme_ID": "slk_ona",
-      "Cell": "gen_sg",
+      "Cell": "gen",
       "Form": "jej",
       "Morphs": ["j", "ej"],
       "Source": ["caha-2009[(42)]"]
@@ -5082,7 +5052,7 @@
     {
       "ID": "slk_ona_prep",
       "Lexeme_ID": "slk_ona",
-      "Cell": "prep_sg",
+      "Cell": "prep",
       "Form": "jej",
       "Morphs": ["j", "ej"],
       "Source": ["caha-2009[(42)]"]
@@ -5090,7 +5060,7 @@
     {
       "ID": "slk_ona_dat",
       "Lexeme_ID": "slk_ona",
-      "Cell": "dat_sg",
+      "Cell": "dat",
       "Form": "njej",
       "Morphs": ["nj", "ej"],
       "Source": ["caha-2009[(42)]"]
@@ -5098,7 +5068,7 @@
     {
       "ID": "slk_ona_ins",
       "Lexeme_ID": "slk_ona",
-      "Cell": "ins_sg",
+      "Cell": "ins",
       "Form": "njou",
       "Morphs": ["nj", "ou"],
       "Source": ["caha-2009[(42)]"]
@@ -5394,7 +5364,7 @@
     {
       "ID": "ukr_my_nom",
       "Lexeme_ID": "ukr_my",
-      "Cell": "nom_pl",
+      "Cell": "nom",
       "Form": "mı",
       "Morphs": ["mı"],
       "Source": ["caha-2009[(68)]"]
@@ -5402,7 +5372,7 @@
     {
       "ID": "ukr_my_acc",
       "Lexeme_ID": "ukr_my",
-      "Cell": "acc_pl",
+      "Cell": "acc",
       "Form": "nas",
       "Morphs": ["nas"],
       "Source": ["caha-2009[(68)]"]
@@ -5410,7 +5380,7 @@
     {
       "ID": "ukr_my_gen",
       "Lexeme_ID": "ukr_my",
-      "Cell": "gen_pl",
+      "Cell": "gen",
       "Form": "nas",
       "Morphs": ["nas"],
       "Source": ["caha-2009[(68)]"]
@@ -5418,7 +5388,7 @@
     {
       "ID": "ukr_my_prep",
       "Lexeme_ID": "ukr_my",
-      "Cell": "prep_pl",
+      "Cell": "prep",
       "Form": "nas",
       "Morphs": ["nas"],
       "Source": ["caha-2009[(68)]"]
@@ -5426,7 +5396,7 @@
     {
       "ID": "ukr_my_dat",
       "Lexeme_ID": "ukr_my",
-      "Cell": "dat_pl",
+      "Cell": "dat",
       "Form": "nam",
       "Morphs": ["nam"],
       "Source": ["caha-2009[(68)]"]
@@ -5434,7 +5404,7 @@
     {
       "ID": "ukr_my_ins",
       "Lexeme_ID": "ukr_my",
-      "Cell": "ins_pl",
+      "Cell": "ins",
       "Form": "námı",
       "Morphs": ["námı"],
       "Source": ["caha-2009[(68)]"]
@@ -5634,7 +5604,7 @@
     {
       "ID": "ukr_ja_nom",
       "Lexeme_ID": "ukr_ja",
-      "Cell": "nom_sg",
+      "Cell": "nom",
       "Form": "ja",
       "Morphs": ["ja"],
       "Source": ["caha-2009[(69)]"]
@@ -5642,7 +5612,7 @@
     {
       "ID": "ukr_ja_acc",
       "Lexeme_ID": "ukr_ja",
-      "Cell": "acc_sg",
+      "Cell": "acc",
       "Form": "mené",
       "Morphs": ["mené"],
       "Source": ["caha-2009[(69)]"]
@@ -5650,7 +5620,7 @@
     {
       "ID": "ukr_ja_gen",
       "Lexeme_ID": "ukr_ja",
-      "Cell": "gen_sg",
+      "Cell": "gen",
       "Form": "mené",
       "Morphs": ["mené"],
       "Source": ["caha-2009[(69)]"]
@@ -5658,7 +5628,7 @@
     {
       "ID": "ukr_ja_prep",
       "Lexeme_ID": "ukr_ja",
-      "Cell": "prep_sg",
+      "Cell": "prep",
       "Form": "meni̇́",
       "Morphs": ["meni̇́"],
       "Source": ["caha-2009[(69)]"]
@@ -5666,7 +5636,7 @@
     {
       "ID": "ukr_ja_dat",
       "Lexeme_ID": "ukr_ja",
-      "Cell": "dat_sg",
+      "Cell": "dat",
       "Form": "meni̇́",
       "Morphs": ["meni̇́"],
       "Source": ["caha-2009[(69)]"]
@@ -5674,7 +5644,7 @@
     {
       "ID": "ukr_ja_ins",
       "Lexeme_ID": "ukr_ja",
-      "Cell": "ins_sg",
+      "Cell": "ins",
       "Form": "mnóju",
       "Morphs": ["mnóju"],
       "Source": ["caha-2009[(69)]"]
@@ -5730,7 +5700,7 @@
     {
       "ID": "ukr_sto_nom",
       "Lexeme_ID": "ukr_sto",
-      "Cell": "nom_sg",
+      "Cell": "nom",
       "Form": "sto",
       "Morphs": ["st", "o"],
       "Source": ["caha-2009[(69)]"]
@@ -5738,7 +5708,7 @@
     {
       "ID": "ukr_sto_acc",
       "Lexeme_ID": "ukr_sto",
-      "Cell": "acc_sg",
+      "Cell": "acc",
       "Form": "sto",
       "Morphs": ["st", "o"],
       "Source": ["caha-2009[(69)]"]
@@ -5746,7 +5716,7 @@
     {
       "ID": "ukr_sto_gen",
       "Lexeme_ID": "ukr_sto",
-      "Cell": "gen_sg",
+      "Cell": "gen",
       "Form": "sta",
       "Morphs": ["st", "a"],
       "Source": ["caha-2009[(69)]"]
@@ -5754,7 +5724,7 @@
     {
       "ID": "ukr_sto_prep",
       "Lexeme_ID": "ukr_sto",
-      "Cell": "prep_sg",
+      "Cell": "prep",
       "Form": "sta",
       "Morphs": ["st", "a"],
       "Source": ["caha-2009[(69)]"]
@@ -5762,7 +5732,7 @@
     {
       "ID": "ukr_sto_dat",
       "Lexeme_ID": "ukr_sto",
-      "Cell": "dat_sg",
+      "Cell": "dat",
       "Form": "sta",
       "Morphs": ["st", "a"],
       "Source": ["caha-2009[(69)]"]
@@ -5770,7 +5740,7 @@
     {
       "ID": "ukr_sto_ins",
       "Lexeme_ID": "ukr_sto",
-      "Cell": "ins_sg",
+      "Cell": "ins",
       "Form": "sta",
       "Morphs": ["st", "a"],
       "Source": ["caha-2009[(69)]"]

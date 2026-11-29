@@ -35,7 +35,10 @@ Paralex's lexemes and cells and four linglib extensions:
     "AnalysisTable": [{"Form_ID": ..., "Underlying": "/ip-un/"}]
   }
 
-A cell's `Features` are Universal Dependencies features in the CoNLL-U syntax, checked against
+A cell is a place in the source's tables. Its `Features` say what the table's headings state of
+the column and the row: a noun paradigm headed "pl." has plural cells, and a pronoun's paradigm
+headed "we" has cells of case alone, its number being the pronoun's and not the table's. They are
+Universal Dependencies features in the CoNLL-U syntax, checked against
 `Linglib/Data/UD/Features.lean`, and features named by a key of `Types`; a dataset with the latter
 gets a `Features` structure extending `UD.MorphFeatures`.
 
@@ -61,8 +64,8 @@ gives it. Every form has an analysis, empty where the source gives none. `Source
 CLDF reference syntax `bibkey[label]`.
 
 `description`, `Comment`, `Cognates` and the `ParameterTable` are validated and not emitted. The
-generator rejects malformed input, unknown keys, dangling references, duplicate Lean names and
-unknown bibkeys; it is idempotent, `--check` exits 1 on drift, and `--fmt` rewrites the JSON
+generator rejects malformed input, unknown keys, dangling references, duplicate Lean names, a
+cell or a lexeme with no form, and unknown bibkeys; it is idempotent, `--check` exits 1 on drift, and `--fmt` rewrites the JSON
 canonically and refuses to write if the data would change. Each run audits its own output: it
 reads the emitted text back and fails unless every form, analysis and relation row of the tables
 is emitted once where it belongs, so a table function that drops or misplaces a row is caught by
@@ -490,6 +493,19 @@ class Module:
             (self.accepted if j == "acceptable" else self.marked).append(local)
             self.table.setdefault((j == "acceptable", lx, cell), []).append(local)
 
+    def check_used(self):
+        """Every cell and every lexeme the dataset declares has a form, or a root class."""
+        rows = self.form_rows.values()
+        cells = {r.get("Cell") for r in rows} | {
+            c for r in self.data.get("RootClassTable") or [] if isinstance(r.get("Classes"), dict)
+            for c in r["Classes"]}
+        for cid in self.cell_ids - cells:
+            fail(f"cell {cid!r}: no form stands in it")
+        lexemes = {r["Lexeme_ID"] for r in rows}
+        for lid in self.lexeme_ids:
+            if lid not in lexemes:
+                fail(f"lexeme {lid!r}: it has no form")
+
     def table_fun(self, name: str, text: str, accepted: bool, suffix: str = "",
                   ty: str = "") -> str:
         """The forms of each lexeme in each cell, by cases on the lexeme and then on the cell;
@@ -752,6 +768,7 @@ class Module:
         self.cells()
         self.lexemes()
         self.forms()
+        self.check_used()
         if self.lexeme_ids:
             self.names.update({"Lexeme.forms", "Lexeme.marked"})
             self.out.append(self.table_fun(

@@ -65,6 +65,13 @@ analyses, so no study joins rows by identifier. Comments, cognate lists and
 the `ParameterTable` are validated but not emitted. The morphological
 counterpart of `Examples/`, whose datum is a sentence and its gloss.
 
+A cell is a place in the source's table, and it records what the table's
+headings state: a column headed "man, pl." has plural cells, and a column
+headed "we" or "five" has cells of case alone. What an item is in itself,
+the number of a pronoun or a numeral, is a fact about the lexeme and is not
+recorded on its cells. A theorem about "the plural paradigms" then ranges
+over the columns the source presents as plural.
+
 The generated module presents the table as a function. `Cell` and `Lexeme`
 are finite types, one constructor per row of the `CellTable` and of the
 `LexemeTable`, with `Cell.features` and `Lexeme.row`, and
