@@ -36,6 +36,8 @@ bidirection to equilibrium.
   versions commute with the image under any map of pairs, for the preferences pulled back along
   it, and `BidirectionalOT.superoptimalSet_union` with the union of generators between which
   there are no preferences.
+* `BidirectionalOT.image_superoptimalSet_eq_self`: a symmetry of the generator and of the
+  preferences is a symmetry of the super-optimal pairs.
 
 ## Implementation notes
 
@@ -229,6 +231,14 @@ theorem image_superoptimalSet {F' : Type*} {M' : Type*} (g : F' × M' → F × M
   refine eq_superoptimalSet_of_isFixedPt _ P hwf ?_
   rw [IsFixedPt, ← image_unblockedSet]
   exact congrArg _ (isFixedPt_superoptimalSet pairs (P.comap g) hwf')
+
+/-- A symmetry of the generator and of the preferences is a symmetry of the super-optimal pairs:
+weak bidirection singles out no pair that the generator and the preferences do not. -/
+theorem image_superoptimalSet_eq_self (g : F × M → F × M) (hpairs : g '' pairs = pairs)
+    (hP : P.comap g = P) (hwf : pairs.WellFoundedOn P.any) :
+    g '' superoptimalSet pairs P = superoptimalSet pairs P := by
+  have h := image_superoptimalSet g pairs P (hpairs.symm ▸ hwf)
+  rwa [hP, hpairs] at h
 
 /-- Relabelling forms and meanings injectively relabels the super-optimal pairs of a harmony. -/
 theorem superoptimalSet_image [LT α] {f : F × M → α} {F' : Type*} {M' : Type*} {φ : F' → F}
