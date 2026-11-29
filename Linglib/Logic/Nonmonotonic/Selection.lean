@@ -60,6 +60,9 @@ consequence relation has the first and a rational one both.
   (C3), and the intersection condition his (C4), from which he derives the ordering on finite
   sets. [eckardt-2000] takes a normality on properties, sets of pairs of a world and an
   individual, with the same two conditions as axioms.
+* A selection with a selected case in every nonempty set and the intersection condition is a
+  simple conditional function in the sense of [spohn-1988], who proves that each is the selection
+  of exactly one well-ordered partition.
 * A consequence relation that depends on the consequent as well as the premise is a family of
   selections: [nickel-2009] quantifies existentially over the ways of being normal in the
   respect the matrix fixes.
@@ -69,6 +72,7 @@ consequence relation has the first and a rational one both.
 * [kraus-lehmann-magidor-1990]
 * [lehmann-magidor-1992]
 * [arrow-1959]
+* [spohn-1988]
 * [asher-morreau-1995]
 * [pelletier-asher-1997]
 * [eckardt-2000]
