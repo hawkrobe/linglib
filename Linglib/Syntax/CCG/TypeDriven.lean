@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.ModelTheory.ManySorted.LanguageMapRange
+public import Linglib.Core.ModelTheory.ManySorted.Sublanguage
 public import Linglib.Syntax.CCG.Application
 
 /-!
@@ -28,12 +28,13 @@ nothing to its meanings.
 * `CCG.Cat.Applies`: the functor of two categories stands on the side its slash names.
 * `CCG.toTypeDriven`: the map from the grammar of application to type-driven application over
   the categories.
-* `CCG.Directed`: every rule of a derivation by type-driven application meets the condition.
+* `CCG.directed`: the applications that meet the condition, a sublanguage of type-driven
+  application.
 * `CCG.derivEquiv`: the bijection.
 
 ## Main results
 
-* `CCG.mem_range_toTypeDriven`: the image of the map on rules is the condition.
+* `CCG.range_toTypeDriven`: the image of the map is the directed applications.
 * `CCG.realize_derivEquiv`: corresponding derivations have the same value.
 
 ## References
@@ -138,36 +139,33 @@ theorem mem_range_toTypeDriven {l r c : Cat α}
 
 variable {W : Cat α → Type}
 
-/-- Every rule of a derivation by type-driven application over the categories has its functor on
-the side its slash names. -/
-def Directed {σ : Signature (Cat α)}
-    (t : ((application (B := B)).comap (Cat.toTy τ)).Term W σ) : Prop :=
-  t.Forall fun σ c _ ↦
-    match σ, c with
-    | .prod (.of l) (.of r), c => Cat.Applies l r c
-    | _, _ => False
+/-- The applications over the categories in which the functor stands on the side its slash
+names, as a sublanguage of type-driven application. -/
+def directed : Sublanguage ((application (B := B)).comap (Cat.toTy τ))
+  | .prod (.of l) (.of r), c => {_g | Cat.Applies l r c}
+  | _, _ => ∅
 
-theorem directed_iff {σ : Signature (Cat α)}
-    (t : ((application (B := B)).comap (Cat.toTy τ)).Term W σ) :
-    Directed τ t ↔
-      t.Forall fun σ c f ↦ f ∈ Set.range ((toTypeDriven τ).onFunction (σ := σ) (t := c)) :=
-  Term.forall_congr (fun σ _ f ↦
-    match σ, f with
-    | .prod (.of _) (.of _), f => (mem_range_toTypeDriven τ f).symm
-    | .of _, f => nomatch f
-    | .nil, f => nomatch f
-    | .prod .nil _, f => nomatch f
-    | .prod (.prod _ _) _, f => nomatch f
-    | .prod (.of _) .nil, f => nomatch f
-    | .prod (.of _) (.prod _ _), f => nomatch f) t
+/-- The image of the grammar of application in type-driven application is the directed
+applications. -/
+theorem range_toTypeDriven : (toTypeDriven τ).range = directed τ := by
+  funext σ c
+  match σ with
+  | .prod (.of l) (.of r) => exact Set.ext fun g ↦ mem_range_toTypeDriven τ g
+  | .of _ => exact Set.ext fun f ↦ nomatch f
+  | .nil => exact Set.ext fun f ↦ nomatch f
+  | .prod .nil _ => exact Set.ext fun f ↦ nomatch f
+  | .prod (.prod _ _) _ => exact Set.ext fun f ↦ nomatch f
+  | .prod (.of _) .nil => exact Set.ext fun f ↦ nomatch f
+  | .prod (.of _) (.prod _ _) => exact Set.ext fun f ↦ nomatch f
 
 /-- The derivations of the grammar of application are the derivations by type-driven application
-over the categories every rule of which has its functor on the side its slash names. -/
+over the categories that the directed applications admit: every rule has its functor on the
+side its slash names. -/
 noncomputable def derivEquiv (σ : Signature (Cat α)) :
     (applicationGrammar α).Term W σ ≃
-      {t : ((application (B := B)).comap (Cat.toTy τ)).Term W σ // Directed τ t} :=
-  ((toTypeDriven τ).termEquiv (toTypeDriven_injective τ) σ).trans
-    (Equiv.subtypeEquivRight fun t ↦ (directed_iff τ t).symm)
+      {t : ((application (B := B)).comap (Cat.toTy τ)).Term W σ // (directed τ).Admits t} :=
+  ((toTypeDriven τ).termEquivRange (toTypeDriven_injective τ) σ).trans
+    (Equiv.subtypeEquivRight fun t ↦ by rw [range_toTypeDriven])
 
 variable (D : B → Type)
 
