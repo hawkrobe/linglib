@@ -7,8 +7,8 @@ module
 
 public import Linglib.Core.ModelTheory.ManySorted.Context
 public import Linglib.Logic.Natural.ProjectivitySignature
+public import Linglib.Semantics.Composition.Frame
 public import Linglib.Semantics.Composition.Interpret
-public import Linglib.Semantics.Composition.Rules
 
 /-!
 # The class of a context
@@ -321,38 +321,6 @@ theorem contextClass_sound (hρ : ∀ {a : Ty B} (x : W a), Signed D (sigs x) a 
 section Frames
 
 variable {a b : Ty B}
-
-/-- The frame of a function on the left applied to the hole. -/
-def fnLeft (f : (application (B := B)).Term (Leaf W Γ) (.of (a ⇒ b))) :
-    Frame (application (B := B)) (Leaf W Γ) a b where
-  σ := .prod (.of (a ⇒ b)) (.of a)
-  func := Application.fa
-  place := .right .here
-  others := (f, ⟨⟩)
-
-/-- The frame of the hole applied to an argument on its right. -/
-def argRight (x : (application (B := B)).Term (Leaf W Γ) (.of a)) :
-    Frame (application (B := B)) (Leaf W Γ) (a ⇒ b) b where
-  σ := .prod (.of (a ⇒ b)) (.of a)
-  func := Application.fa
-  place := .left .here
-  others := (⟨⟩, x)
-
-/-- The frame of a function on the right applied to the hole. -/
-def fnRight (f : (application (B := B)).Term (Leaf W Γ) (.of (a ⇒ b))) :
-    Frame (application (B := B)) (Leaf W Γ) a b where
-  σ := .prod (.of a) (.of (a ⇒ b))
-  func := Application.ba
-  place := .left .here
-  others := (⟨⟩, f)
-
-/-- The frame of the hole applied to an argument on its left. -/
-def argLeft (x : (application (B := B)).Term (Leaf W Γ) (.of a)) :
-    Frame (application (B := B)) (Leaf W Γ) (a ⇒ b) b where
-  σ := .prod (.of a) (.of (a ⇒ b))
-  func := Application.ba
-  place := .right .here
-  others := (x, ⟨⟩)
 
 variable (sigs : ∀ {a : Ty B}, W a → List ProjectivitySignature)
 

@@ -11,7 +11,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Composition.Parse
 public import Linglib.Semantics.Composition.Polarity
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Syntax.CCG.Cat
+public import Linglib.Semantics.Composition.Directional
 
 /-!
 # Buccola and Crnič (2021): NPIs, intervention, and collectivity
@@ -549,43 +549,15 @@ inductive Atom
   | s | np | n | q
   deriving DecidableEq, Repr
 
+/-- The semantic type of an atomic category. -/
+def atomTy : Atom → Ty Base
+  | .s => .t
+  | .np => .e
+  | .n => .et
+  | .q => .ett
+
 /-- The semantic type of a category: a slash of either direction is a function type. -/
-def catTy : CCG.Cat Atom → Ty Base
-  | .atom .s => .t
-  | .atom .np => .e
-  | .atom .n => .et
-  | .atom .q => .ett
-  | .slash _ x _ y => catTy y ⇒ catTy x
-
-/-- Application of a category to the category it looks for, on the side it looks to. -/
-inductive DApp : CCG.Cat Atom → CCG.Cat Atom → CCG.Cat Atom → Type
-  /-- Forward application. -/
-  | fa (x y : CCG.Cat Atom) (m : CCG.Modality) : DApp (.slash .right x m y) y x
-  /-- Backward application. -/
-  | ba (x y : CCG.Cat Atom) (m : CCG.Modality) : DApp y (.slash .left x m y) x
-
-/-- Directional application, as a language of rules over the categories. -/
-@[reducible] def dapplication : ManySorted.Language (CCG.Cat Atom) :=
-  .mk₂ (fun _ _ ↦ PEmpty) DApp
-
-/-- The rules that apply to two categories. -/
-def DApp.rules (l r : CCG.Cat Atom) : List (Σ c, DApp l r c) :=
-  (match l with
-    | .slash .right x m y => if h : y = r then
-        [Eq.rec (motive := fun z _ ↦ Σ c, DApp (.slash .right x m y) z c) ⟨x, .fa x y m⟩ h]
-      else []
-    | _ => []) ++
-  (match r with
-    | .slash .left x m y => if h : y = l then
-        [Eq.rec (motive := fun z _ ↦ Σ c, DApp z (.slash .left x m y) c) ⟨x, .ba x y m⟩ h]
-      else []
-    | _ => [])
-
-theorem DApp.mem_rules {l r c : CCG.Cat Atom} (f : DApp l r c) : ⟨c, f⟩ ∈ DApp.rules l r := by
-  cases f <;> simp [DApp.rules]
-
-instance : dapplication.LocallyFinite :=
-  .mk₂ (fun _ ↦ []) DApp.rules nofun DApp.mem_rules
+abbrev catTy : CCG.Cat Atom → Ty Base := CCG.Cat.toTy atomTy
 
 /-- The index of the trace that stands for the noun of the item is of the type of nouns. -/
 abbrev Γ : ℕ → Ty Base := fun _ ↦ .et
@@ -682,28 +654,11 @@ def withAlternativesOf (val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Do
 /-- A leaf at a category: an item or a trace of the type of the category. -/
 abbrev DLeaf (Item : Ty Base → Type) (c : CCG.Cat Atom) : Type := Leaf Item Γ (catTy c)
 
-/-- The derivation by application that a directional derivation is. -/
-def toApplication : {σ : Signature (CCG.Cat Atom)} → dapplication.Term (DLeaf Item) σ →
-    (application (B := Base)).Term (Leaf Item Γ) (Signature.map catTy σ)
-  | _, .var x => .var x
-  | _, .func (σ := .prod (.of _) (.of _)) f r =>
-    match f with
-    | .fa _ _ _ => .func Application.fa (toApplication r)
-    | .ba _ _ _ => .func Application.ba (toApplication r)
-  | _, .func (σ := .nil) f _ => nomatch f
-  | _, .func (σ := .of _) f _ => nomatch f
-  | _, .func (σ := .prod .nil _) f _ => nomatch f
-  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
-  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
-  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
-  | _, .prod a b => .prod (toApplication a) (toApplication b)
-  | _, .nil => .nil
-
 /-- The derivations of a sentence over a string of words. -/
 def derivationsOf (lexicon : Word → List (Sigma (DLeaf Item))) (ws : List Word) :
     List (Der Item) :=
-  (parses (L := dapplication) lexicon ws).filterMap fun
-    | ⟨.atom .s, d⟩ => some (toApplication d)
+  (parses (L := directional Atom) lexicon ws).filterMap fun
+    | ⟨.atom .s, d⟩ => some (toApplication atomTy d)
     | _ => none
 
 /-- The words of a text: at each point the first form that is a prefix of what is left. -/
