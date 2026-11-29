@@ -12,11 +12,21 @@ of the gap is *transparent* in a context set if conjoining it to any denotation 
 the truth value at no world of the context. The *local context* is the least transparent
 restriction, and a presupposition is *satisfied* when the local context entails it.
 
+Transparency in a context is transparency at each of its worlds, so the local context of a context
+is the union of the local contexts of its worlds. For a relation `R` that relates each world `w`
+to the members of the local context of `{w}`, the local context of `C` is the image `R.image C`,
+and a presupposition `P` is satisfied in `C` iff `C ⊆ R.core P`. The core of the presupposition
+is thus the weakest context that satisfies it, what the sentence inherits from the gap. Where each
+truth value depends on finitely many indices the relation is the *dependence relation*, of a world
+to the indices on which the truth value at the world depends, and under a modal operator it is the
+operator's accessibility.
+
 ## Main definitions
 
 * `Presupposition.Transparent`: a transparent restriction of the gap.
 * `Presupposition.IsLocalContext`: the least transparent restriction.
 * `Presupposition.Satisfied`: satisfaction of a presupposition in the local context.
+* `Presupposition.dependence`: the relation of a world to the indices its truth value depends on.
 * `Presupposition.TransparentAt`: transparency for the resolutions of a trigger.
 * `Presupposition.StablyTransparent`: transparency for the truth values all continuations share.
 
@@ -26,7 +36,7 @@ restriction, and a presupposition is *satisfied* when the local context entails 
   transparency is definedness by supervaluation at every assertion.
 * `Presupposition.transparent_iff_dependsOn`: transparency is dependence.
 * `Presupposition.isLocalContext_of_dependsOn`: under finite dependence, the local context is the
-  set of indices the truth value depends on.
+  image of the context under the dependence relation.
 * `Presupposition.isLocalContext_of_isTruthFunctional`: the local context in the propositional
   case, where every environment is truth-functional.
 * `Presupposition.IsLocalContext.satisfied_iff_transparent`: where the local context exists,
@@ -35,6 +45,12 @@ restriction, and a presupposition is *satisfied* when the local context entails 
   transparency for each continuation alone; stable transparency is weaker.
 * `Presupposition.transparent_image_compl_iff`: transparency, unlike stable transparency, is
   invariant under negating the gap.
+* `Presupposition.isLocalContext_image`: the local context of a context is the image of the
+  context under the relation of each world to its local context.
+* `Presupposition.satisfied_iff_subset_core`: a presupposition is satisfied in the contexts
+  included in its core along that relation.
+* `Presupposition.dependence_core`, `Presupposition.dependence_preimage`: the dependence relation
+  of a necessity or a possibility operator is its accessibility relation.
 * `Presupposition.isLocalContext_core`, `Presupposition.isLocalContext_preimage`: the local
   context of the gap of a necessity or a possibility operator is the image of the context under
   the operator's accessibility relation.
@@ -170,15 +186,23 @@ theorem transparent_iff_dependsOn :
   forall₂_congr fun _ _ ↦
     ⟨fun h w hw d ↦ propext (h d w hw), fun h d w hw ↦ Iff.of_eq (h w hw d)⟩
 
+/-- The dependence relation of an environment relates a world to the indices on which the truth
+value at the world depends under some continuation. -/
+def dependence (env : Set (Set ι → Set W)) : SetRel W ι :=
+  {(w, i) | ∃ f ∈ env, ¬ Set.DependsOn (fun d ↦ w ∈ f d) {i}ᶜ}
+
+theorem mem_image_dependence {i : ι} : i ∈ (dependence env).image C ↔
+    ∃ f ∈ env, ∃ w ∈ C, ¬ Set.DependsOn (fun d ↦ w ∈ f d) {i}ᶜ :=
+  ⟨fun ⟨w, hw, f, hf, h⟩ ↦ ⟨f, hf, w, hw, h⟩, fun ⟨f, hf, w, hw, h⟩ ↦ ⟨w, hw, f, hf, h⟩⟩
+
 /-- If each truth value at a world of the context depends on finitely many indices, the local
-context is the set of indices on which some such truth value depends. -/
+context is the image of the context under the dependence relation. -/
 theorem isLocalContext_of_dependsOn
     (h : ∀ f ∈ env, ∀ w ∈ C, ∃ s : Set ι, s.Finite ∧ Set.DependsOn (fun d ↦ w ∈ f d) s) :
-    IsLocalContext C env
-      {i | ∃ f ∈ env, ∃ w ∈ C, ¬ Set.DependsOn (fun d ↦ w ∈ f d) {i}ᶜ} := by
-  refine ⟨transparent_iff_dependsOn.2 fun f hf w hw ↦ ?_, fun y hy i ⟨f, hf, w, hw, hi⟩ ↦ ?_⟩
+    IsLocalContext C env ((dependence env).image C) := by
+  refine ⟨transparent_iff_dependsOn.2 fun f hf w hw ↦ ?_, fun y hy i ⟨w, hw, f, hf, hi⟩ ↦ ?_⟩
   · obtain ⟨s, hs, hd⟩ := h f hf w hw
-    exact (Set.isLeast_dependsOn hs hd).1.mono fun i hi ↦ ⟨f, hf, w, hw, hi⟩
+    exact (Set.isLeast_dependsOn hs hd).1.mono fun i hi ↦ ⟨w, hw, f, hf, hi⟩
   · exact by_contra fun hiy ↦ hi ((transparent_iff_dependsOn.1 hy f hf w hw).mono
       (Set.subset_compl_singleton_iff.2 hiy))
 
@@ -323,6 +347,30 @@ theorem stablyTransparent_iff (henv : ∀ f ∈ env, IsTruthFunctional f) :
 
 end TruthFunctional
 
+/-! ### Local contexts as images -/
+
+section Image
+
+variable {ι : Type*} {C : Set W} {env : Set (Set ι → Set W)} {R : SetRel W ι}
+
+/-- The local context of a context is the union of the local contexts of its worlds: where `R`
+relates each world of `C` to the members of its local context, the local context of `C` is the
+image of `C` under `R`. -/
+theorem isLocalContext_image (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {w})) :
+    IsLocalContext C env (R.image C) := by
+  refine ⟨transparent_iff_forall_singleton.2 fun w hw ↦ (h w hw).1.mono ?_, fun y hy ↦ ?_⟩
+  · exact fun v ⟨u, hu, huv⟩ ↦ ⟨w, hw, hu ▸ huv⟩
+  · rintro v ⟨w, hw, hwv⟩
+    exact (h w hw).2 (transparent_iff_forall_singleton.1 hy w hw) ⟨w, rfl, hwv⟩
+
+/-- A presupposition is satisfied in a context iff the context is included in the core of the
+presupposition along the relation of each world to its local context. -/
+theorem satisfied_iff_subset_core (h : ∀ w ∈ C, IsLocalContext {w} env (R.image {w}))
+    (P : Set ι) : Satisfied C env P ↔ C ⊆ R.core P :=
+  (satisfied_iff (isLocalContext_image h) P).trans SetRel.image_subset_iff
+
+end Image
+
 /-! ### Modal environments -/
 
 section Modal
@@ -342,6 +390,24 @@ theorem transparent_preimage_iff : Transparent C {R.preimage} x ↔ R.image C �
     exact hx
   · exact ⟨fun ⟨v, hv, hwv⟩ ↦ ⟨v, hv.2, hwv⟩, fun ⟨v, hv, hwv⟩ ↦ ⟨v, ⟨h ⟨w, hw, hwv⟩, hv⟩, hwv⟩⟩
 
+/-- The dependence relation of a necessity operator is its accessibility relation. -/
+theorem dependence_core : dependence {R.core} = R := by
+  ext ⟨w, v⟩
+  simp only [dependence, Set.mem_singleton_iff, exists_eq_left, Set.dependsOn_compl_singleton_iff]
+  refine ⟨fun h ↦ by_contra fun hR ↦ h fun X ↦ propext ⟨fun hX u hu ↦ (hX hu).1, fun hX u hu ↦
+    ⟨hX hu, fun huv ↦ hR (by obtain rfl : u = v := huv; exact hu)⟩⟩, fun hR h ↦ ?_⟩
+  exact (((h Set.univ).symm ▸ fun _ _ ↦ trivial : w ∈ R.core (Set.univ \ {v})) hR).2 rfl
+
+/-- The dependence relation of a possibility operator is its accessibility relation. -/
+theorem dependence_preimage : dependence {R.preimage} = R := by
+  ext ⟨w, v⟩
+  simp only [dependence, Set.mem_singleton_iff, exists_eq_left, Set.dependsOn_compl_singleton_iff]
+  refine ⟨fun h ↦ by_contra fun hR ↦ h fun X ↦ propext ⟨fun ⟨u, hu, hwu⟩ ↦ ⟨u, hu.1, hwu⟩,
+    fun ⟨u, hu, hwu⟩ ↦ ⟨u, ⟨hu, fun huv ↦ hR (by obtain rfl : u = v := huv; exact hwu)⟩, hwu⟩⟩,
+    fun hR h ↦ ?_⟩
+  obtain ⟨u, hu, _⟩ := ((h {v}).symm ▸ ⟨v, rfl, hR⟩ : w ∈ R.preimage ({v} \ {v}))
+  exact hu.2 hu.1
+
 /-- The local context of the gap of a necessity operator is the image of the context under its
 accessibility relation, the worlds accessible from some world of the context. -/
 theorem isLocalContext_core : IsLocalContext C {R.core} (R.image C) :=
@@ -355,7 +421,12 @@ theorem isLocalContext_preimage : IsLocalContext C {R.preimage} (R.image C) :=
 /-- A presupposition of the gap of a necessity operator is satisfied iff the context entails that
 it is necessary. -/
 theorem satisfied_core_iff {P : Set W} : Satisfied C {R.core} P ↔ C ⊆ R.core P :=
-  (satisfied_iff isLocalContext_core P).trans SetRel.image_subset_iff
+  satisfied_iff_subset_core (fun _ _ ↦ isLocalContext_core) P
+
+/-- A presupposition of the gap of a possibility operator is satisfied iff the context entails that
+it is necessary. -/
+theorem satisfied_preimage_iff {P : Set W} : Satisfied C {R.preimage} P ↔ C ⊆ R.core P :=
+  satisfied_iff_subset_core (fun _ _ ↦ isLocalContext_preimage) P
 
 end Modal
 
