@@ -29,8 +29,9 @@ The *preferred center* of an utterance is the highest-ranked of its own forward-
   are realized in the same role.
 * `Centering.backwardCenters_subset_mapRole`: a monotone map of roles keeps every
   backward-looking center, so a coarser ranking has at least the centers of a finer one.
-* `Centering.backwardCenters_mapRole`, `Centering.cb_mapRole`: a strictly
-  monotone map of roles changes neither the backward-looking centers nor `cb`.
+* `Centering.backwardCenters_mapRole`, `Centering.cb_mapRole`,
+  `Centering.Utterance.cp_mapRole`: a strictly monotone map of roles changes neither the
+  backward-looking centers, nor `cb`, nor the preferred center.
 * `Centering.backwardCenters_indexed`: after an utterance ranked by role and then by
   surface position, `cb` is the only backward-looking center.
 * `Centering.cb_cf_self`: the preferred center of an utterance is the
@@ -116,10 +117,7 @@ theorem mem_backwardCenters : e ∈ backwardCenters prev s ↔
 theorem backwardCenters_subset : backwardCenters prev s ⊆ prev.cf ∩ s := Finset.argmax_subset
 
 theorem backwardCenters_eq_empty_iff : backwardCenters prev s = ∅ ↔ Disjoint prev.cf s := by
-  rw [Finset.disjoint_iff_inter_eq_empty]
-  refine ⟨fun h ↦ ?_, fun h ↦ by rw [backwardCenters, h, Finset.argmax_empty]⟩
-  by_contra hne
-  exact (Finset.argmax_nonempty (f := prev.rank) (Finset.nonempty_iff_ne_empty.mpr hne)).ne_empty h
+  rw [backwardCenters, Finset.argmax_eq_empty, Finset.disjoint_iff_inter_eq_empty]
 
 @[simp] theorem cb_mk_nil (s : Finset E) : cb (⟨[]⟩ : Utterance E R F) s = none := rfl
 
@@ -185,20 +183,16 @@ theorem card_backwardCenters_le_one (s : Finset E)
 among the centers under any coarser one. -/
 theorem backwardCenters_subset_mapRole {R' : Type*} [LinearOrder R'] {f : R → R'}
     (hf : Monotone f) : backwardCenters prev s ⊆ backwardCenters (prev.mapRole f) s := by
-  intro e he
-  obtain ⟨h₁, h₂, h₃⟩ := mem_backwardCenters.1 he
-  have hmem : ∀ {x : E}, x ∈ prev.mapRole f ↔ x ∈ prev := fun {x} ↦ by
-    rw [← Utterance.mem_cf, Utterance.cf_mapRole, Utterance.mem_cf]
-  refine mem_backwardCenters.2 ⟨hmem.2 h₁, h₂, fun e' he' hs ↦ ?_⟩
-  rw [prev.rank_mapRole hf, prev.rank_mapRole hf]
-  exact WithBot.monotone_map_iff.2 hf (h₃ e' (hmem.1 he') hs)
+  rw [backwardCenters, backwardCenters, Utterance.cf_mapRole,
+    show (prev.mapRole f).rank = WithBot.map f ∘ prev.rank from funext (prev.rank_mapRole hf)]
+  exact Finset.argmax_subset_argmax_comp (WithBot.monotone_map_iff.2 hf)
 
 /-- A strictly monotone map of roles leaves the backward-looking centers unchanged. -/
 theorem backwardCenters_mapRole {R' : Type*} [LinearOrder R'] {f : R → R'} (hf : StrictMono f) :
     backwardCenters (prev.mapRole f) s = backwardCenters prev s := by
-  ext e
-  simp only [mem_backwardCenters, ← Utterance.mem_cf, Utterance.cf_mapRole,
-    prev.rank_mapRole hf.monotone, (WithBot.strictMono_map_iff.2 hf).le_iff_le]
+  rw [backwardCenters, backwardCenters, Utterance.cf_mapRole, show (prev.mapRole f).rank =
+    WithBot.map f ∘ prev.rank from funext (prev.rank_mapRole hf.monotone)]
+  exact Finset.argmax_comp_strictMono (WithBot.strictMono_map_iff.2 hf)
 
 /-- A strictly monotone map of roles leaves the backward-looking center unchanged. -/
 theorem cb_mapRole {R' : Type*} [LinearOrder R'] {f : R → R'} (hf : StrictMono f) :

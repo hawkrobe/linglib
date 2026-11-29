@@ -30,6 +30,7 @@ Option α`; the set-valued form is the natural companion of `Finset.max'` and
 * `StrictAntiOn.argmin_eq_singleton` — a strictly antitone score is minimized at the greatest
   element.
 * `argmax_nonempty` — nonempty on nonempty input, in a total preorder.
+* `argmax_subset_argmax_comp` — a monotone rescaling keeps every maximizer.
 * `argmax_comp_strictMono` — invariance under strictly monotone rescaling.
 * `argmin_argmin` — minimizing `g` over the minimizers of `f` minimizes `(f, g)`
   lexicographically.
@@ -80,6 +81,12 @@ theorem argmax_eq_self_of_forall_le (h : ∀ a ∈ s, ∀ b ∈ s, f b ≤ f a) 
 theorem argmax_const (c : β) : s.argmax (fun _ ↦ c) = s :=
   argmax_eq_self_of_forall_le fun _ _ _ _ ↦ le_rfl
 
+/-- A monotone rescaling of the score keeps every maximizer. -/
+@[to_dual /-- A monotone rescaling of the score keeps every minimizer. -/]
+theorem argmax_subset_argmax_comp [Preorder γ] [DecidableLE γ] {g : β → γ} (hg : Monotone g) :
+    s.argmax f ⊆ s.argmax (g ∘ f) := fun _ ha ↦
+  mem_argmax.2 ⟨(mem_argmax.1 ha).1, fun b hb ↦ hg ((mem_argmax.1 ha).2 b hb)⟩
+
 theorem argmin_eq_argmax_of_le_iff [Preorder γ] [DecidableLE γ] {f' : α → γ}
     (h : ∀ a ∈ s, ∀ b ∈ s, f a ≤ f b ↔ f' b ≤ f' a) : s.argmin f = s.argmax f' := by
   ext a; simp only [mem_argmin, mem_argmax]
@@ -119,6 +126,11 @@ variable [Std.Total (α := β) (· ≤ ·)]
 theorem argmax_nonempty (hs : s.Nonempty) : (s.argmax f).Nonempty := by
   obtain ⟨a, ha, h⟩ := s.exists_maximalFor f hs
   exact ⟨a, mem_argmax.2 ⟨ha, fun b hb ↦ (total_of (· ≤ ·) (f b) (f a)).elim id (h hb)⟩⟩
+
+@[to_dual]
+theorem argmax_eq_empty : s.argmax f = ∅ ↔ s = ∅ :=
+  ⟨fun h ↦ by_contra fun hs ↦
+    (argmax_nonempty (f := f) (nonempty_iff_ne_empty.2 hs)).ne_empty h, fun h ↦ h ▸ argmax_empty⟩
 
 /-- In a total preorder, the argmax is the set of maximal elements. -/
 @[to_dual /-- In a total preorder, the argmin is the set of minimal elements. -/]
