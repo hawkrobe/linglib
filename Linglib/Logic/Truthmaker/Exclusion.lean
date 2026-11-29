@@ -9,26 +9,43 @@ public import Mathlib.Order.Concept
 
 An exclusion relation `excl` on a state space relates a state to the states it rules out, each
 wholly relevant to the other. Two states conflict when a part of one excludes a part of the
-other, `Conflict excl s t ↔ ∃ s' ≤ s, ∃ t' ≤ t, excl s' t'`, and a state is possible when it does
-not conflict with itself. The possible states form a lower set, `possible excl`. Possible Fusion
-holds when two possible states that do not conflict have a possible fusion.
+other, `Conflict excl s t ↔ ∃ s' ≤ s, ∃ t' ≤ t, excl s' t'`, so that conflict is isotone in both
+positions. A state is possible when it does not conflict with itself.
 
-In a complete lattice, a state contains a fusion of one `r`-related state for each member of a
-set `P` exactly when it contains an `r`-related state for each member of `P`
-(`Truthmaker.mem_upperClosure_setOf_sSup_image`). Negations defined by fusing excluders therefore
-have the states that conflict with every verifier as their inexact verifiers.
+The states that every member of a set `P` conflicts with are `upperPolar (Conflict excl) P`, and
+those that conflict with every member of `P` are `lowerPolar (Conflict excl) P`; the two agree
+when exclusion is symmetric. These are the states at which a proposition with verifiers `P` is
+inexactly false.
 
-In the canonical space a literal excludes its mirror image, and the possible states are the
-consistent sets of literals (`Truthmaker.Canonical.possible_excl`).
+## Main definitions
+
+* `Truthmaker.Conflict`: two states conflict when a part of one excludes a part of the other.
+* `Truthmaker.possible`: the lower set of states that do not conflict with themselves.
+* `Truthmaker.MaximalCompat`: every state that does not conflict with the state is part of it.
+* `Truthmaker.PossibleFusion`: two possible states that do not conflict have a possible fusion.
+
+## Main results
+
+* `Truthmaker.isGreatest_setOf_not_conflict_iff`: a possible state is maximal with respect to
+  compatibility exactly when it is the greatest state that does not conflict with it.
+* `Truthmaker.mem_upperClosure_upperPolar_conflict_iff`: such a state contains a state that every
+  member of `P` conflicts with exactly when it contains no member of `P`.
+* `Truthmaker.conflict_le_incompatible`: two states that conflict have an impossible fusion.
+* `Truthmaker.mem_upperClosure_setOf_sSup_image`: in a complete lattice, a state contains a fusion
+  of one `r`-related state for each member of `P` exactly when it contains an `r`-related state
+  for each member of `P`.
 
 ## Implementation notes
 
 Fine takes the possible states as given and constrains exclusion against them. Plebani, Rosella and
 Saitta, and Champollion and Bernard, derive them from exclusion, which is what `possible` does.
-Fine's conditions on exclusion and his negations are in `Studies/Fine2017a.lean`.
+Fine's conditions on exclusion and his negations are in `Studies/Fine2017a.lean`. A state space
+with `Conflict excl` is a perp frame in Dunn's sense, the polars are his two Galois connected
+negations, and a possible state maximal with respect to compatibility is one that is its own star.
 
 ## References
 
+* [J. M. Dunn, *Star and Perp: Two Treatments of Negation* (1993)][dunn-1993]
 * [K. Fine, *A Theory of Truthmaker Content I: Conjunction, Disjunction and Negation*
   (2017)][fine-2017a]
 * [M. Plebani, G. Rosella and V. Saitta, *Truthmakers, Incompatibility, and Modality*
@@ -90,6 +107,26 @@ theorem mem_possible : s ∈ possible excl ↔ ¬ Conflict excl s s :=
 theorem mem_possible_iff_forall : s ∈ possible excl ↔ ∀ t ≤ s, ∀ u ≤ s, ¬ Conflict excl t u :=
   ⟨fun hs _ ht _ hu hc ↦ hs (hc.mono ht hu), fun h ↦ h s le_rfl s le_rfl⟩
 
+variable (excl) in
+/-- A state is maximal with respect to compatibility when every state that does not conflict with
+it is part of it. -/
+def MaximalCompat (s : S) : Prop :=
+  ∀ ⦃u⦄, ¬ Conflict excl u s → u ≤ s
+
+/-- A possible state is maximal with respect to compatibility exactly when it is the greatest
+state that does not conflict with it. -/
+theorem isGreatest_setOf_not_conflict_iff :
+    IsGreatest {u | ¬ Conflict excl u s} s ↔ s ∈ possible excl ∧ MaximalCompat excl s :=
+  Iff.rfl
+
+/-- A possible state that is maximal with respect to compatibility contains a state that every
+member of `P` conflicts with exactly when it contains no member of `P`. -/
+theorem mem_upperClosure_upperPolar_conflict_iff (hs : s ∈ possible excl)
+    (h : MaximalCompat excl s) {P : Set S} :
+    s ∈ upperClosure (upperPolar (Conflict excl) P) ↔ s ∉ upperClosure P :=
+  ⟨fun ⟨_, hu, hus⟩ ⟨_, ht, hts⟩ ↦ hs ((hu ht).mono hts hus),
+    fun hP ↦ subset_upperClosure fun t ht ↦ by_contra fun hc ↦ hP ⟨t, ht, h hc⟩⟩
+
 end Preorder
 
 section SemilatticeSup
@@ -137,43 +174,5 @@ theorem mem_upperClosure_setOf_sSup_image :
     exact mem_upperClosure.2 ⟨_, ⟨h, hh, rfl⟩, sSup_le (Set.forall_mem_image.2 hhx)⟩
 
 end CompleteLattice
-
-/-! ### The canonical space -/
-
-namespace Canonical
-
-variable {α : Type*}
-
-/-- In the canonical space a literal excludes its mirror image and nothing else holds. -/
-def excl (s t : Set (α × Bool)) : Prop :=
-  ∃ x, s = {x} ∧ t = {mirror x}
-
-instance : Std.Symm (excl (α := α)) :=
-  ⟨fun _ _ ⟨x, hs, ht⟩ ↦ ⟨mirror x, ht, by rw [hs, mirror_mirror]⟩⟩
-
-theorem conflict_excl_iff {s t : Set (α × Bool)} :
-    Conflict excl s t ↔ ∃ x ∈ s, mirror x ∈ t := by
-  constructor
-  · rintro ⟨_, h₁, _, h₂, x, rfl, rfl⟩
-    exact ⟨x, h₁ rfl, h₂ rfl⟩
-  · rintro ⟨x, hx₁, hx₂⟩
-    exact ⟨{x}, Set.singleton_subset_iff.2 hx₁, _, Set.singleton_subset_iff.2 hx₂, x, rfl, rfl⟩
-
-/-- The states possible under canonical exclusion are the consistent sets of literals. -/
-theorem possible_excl : Truthmaker.possible (excl (α := α)) = possible :=
-  SetLike.ext fun _ ↦ by
-    simp [Truthmaker.mem_possible, conflict_excl_iff, Canonical.mem_possible]
-
-theorem possibleFusion_excl : PossibleFusion (excl (α := α)) := by
-  intro s hs t ht hc
-  rw [possible_excl] at hs ht ⊢
-  rw [conflict_excl_iff] at hc
-  rintro x (hx | hx) (hx' | hx')
-  · exact hs x hx hx'
-  · exact hc ⟨x, hx, hx'⟩
-  · exact hc ⟨mirror x, hx', by rwa [mirror_mirror]⟩
-  · exact ht x hx hx'
-
-end Canonical
 
 end Truthmaker

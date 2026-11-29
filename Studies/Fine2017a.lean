@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Truthmaker.Exclusion
+public import Linglib.Logic.Truthmaker.Canonical
 public import Linglib.Logic.Truthmaker.Formula
 
 /-!
@@ -159,7 +159,7 @@ theorem mem_upperClosure_exclusiveNeg {x : S} :
     exact mem_upperClosure.2 ⟨_, sSup_image_mem_exclusiveNeg hf, hle⟩
 
 theorem coe_upperClosure_exclusiveNeg (hU : UpwardExclusion excl) (P : Set S) :
-    (upperClosure (exclusiveNeg excl P) : Set S) = upperPolar (flip (Conflict excl)) P := by
+    (upperClosure (exclusiveNeg excl P) : Set S) = lowerPolar (Conflict excl) P := by
   ext x
   rw [SetLike.mem_coe, mem_upperClosure_exclusiveNeg]
   exact forall₂_congr fun _ _ ↦ hU.conflict_iff.symm
@@ -167,7 +167,7 @@ theorem coe_upperClosure_exclusiveNeg (hU : UpwardExclusion excl) (P : Set S) :
 /-- Under Upward Exclusion, the states containing a verifier of the exclusionary negation of `P` are
 those that conflict with every verifier of `P`. -/
 theorem coe_upperClosure_exclusionaryNeg (hU : UpwardExclusion excl) (P : Set S) :
-    (upperClosure (exclusionaryNeg excl P) : Set S) = upperPolar (flip (Conflict excl)) P := by
+    (upperClosure (exclusionaryNeg excl P) : Set S) = lowerPolar (Conflict excl) P := by
   rw [exclusionaryNeg, upperClosure_regularClosure, coe_upperClosure_exclusiveNeg hU]
 
 theorem sSup_exclusiveNeg (h : ∀ p ∈ P, ∃ r, excl r p) :

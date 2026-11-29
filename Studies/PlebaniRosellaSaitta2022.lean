@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Truthmaker.Exclusion
+public import Linglib.Logic.Truthmaker.Canonical
 public import Linglib.Logic.Truthmaker.Formula
 public import Mathlib.Tactic.FinCases
 
@@ -35,14 +35,15 @@ In the canonical model the maximal consistent sets of literals are such worlds.
 
 ## Implementation notes
 
-States form a complete lattice. Maximality with respect to parthood is mathlib's `Maximal` among
-the possible states, which is the paper's definition for possible states, the only ones its claims
-about it concern. The falsifiers of a letter are `upperPolar r` of its verifiers, the states that
-every verifier bears `r` to; the paper writes the relation, which it takes to be symmetric, with
-the falsifier first. Truth and falsity at a state are containment of a verifier and of a falsifier
-under the valuation by inexact incompatibility, which satisfy the paper's recursive clauses for
-inexact verification and falsification. The applications to first-degree entailment, analytic
-containment, the Routley star and Kripke frames are not formalized.
+States form a join-semilattice, since no result here uses a fusion of more than two states.
+Maximality with respect to parthood is mathlib's `Maximal` among the possible states, which is the
+paper's definition for possible states, the only ones its claims about it concern. The falsifiers
+of a letter are `upperPolar r` of its verifiers, the states that every verifier bears `r` to; the
+paper writes the relation, which it takes to be symmetric, with the falsifier first. Truth and
+falsity at a state are containment of a verifier and of a falsifier under the valuation by inexact
+incompatibility, which satisfy the paper's recursive clauses for inexact verification and
+falsification. The applications to first-degree entailment, analytic containment, the Routley star
+and Kripke frames are not formalized.
 
 ## References
 
@@ -59,21 +60,25 @@ open scoped Bilattice
 
 namespace PlebaniRosellaSaitta2022
 
-variable {S A : Type*} [CompleteLattice S] {excl : S → S → Prop} {s t : S}
+variable {S A : Type*}
 
 /-! ### Possible worlds -/
 
-variable (excl) in
-/-- A state is maximal with respect to compatibility when every state compatible with it is part
-of it (def. 10). -/
-def MaximalCompat (s : S) : Prop :=
-  ∀ ⦃u⦄, ¬ Conflict excl u s → u ≤ s
+section Preorder
+
+variable [Preorder S] {excl : S → S → Prop} {s : S}
 
 /-- A possible state that is maximal with respect to compatibility is maximal with respect to
 parthood. -/
 theorem maximal_of_maximalCompat (hs : s ∈ possible excl) (h : MaximalCompat excl s) :
     Maximal (· ∈ possible excl) s :=
   ⟨hs, fun _ hu hsu ↦ h fun hc ↦ hu (hc.mono le_rfl hsu)⟩
+
+end Preorder
+
+section SemilatticeSup
+
+variable [SemilatticeSup S] {excl : S → S → Prop} {s t : S}
 
 -- Claim 4: under Fine's condition, maximality with respect to parthood implies maximality with
 -- respect to compatibility
@@ -82,7 +87,7 @@ theorem maximalCompat_of_maximal
     (hs : Maximal (· ∈ possible excl) s) : MaximalCompat excl s :=
   fun _ hu ↦ le_sup_left.trans (hs.le_of_ge (hF hu) le_sup_right)
 
-theorem conflict_bot_of_not_mem_possible
+theorem conflict_bot_of_not_mem_possible [OrderBot S]
     (hF : ∀ ⦃s t : S⦄, ¬ Conflict excl s t → s ⊔ t ∈ possible excl) (ht : t ∉ possible excl) :
     Conflict excl ⊥ t :=
   by_contra fun hc ↦ ht (by simpa using hF hc)
@@ -93,6 +98,8 @@ theorem maximal_iff_forall_le (hR : PossibleFusion excl) (hs : s ∈ possible ex
     Maximal (· ∈ possible excl) s ↔ ∀ u ∈ possible excl, ¬ Conflict excl u s → u ≤ s :=
   ⟨fun h _ hu hc ↦ le_sup_left.trans (h.le_of_ge (hR hu hs hc) le_sup_right),
     fun h ↦ ⟨hs, fun u hu hsu ↦ h u hu fun hc ↦ hu (hc.mono le_rfl hsu)⟩⟩
+
+end SemilatticeSup
 
 /-! ### Maximality with respect to parthood without compatibility -/
 
@@ -125,6 +132,10 @@ theorem not_maximalCompat_counterExcl : ¬ MaximalCompat counterExcl {0} := fun 
 
 /-! ### Formulas -/
 
+section SemilatticeSup
+
+variable [SemilatticeSup S] {excl : S → S → Prop} {s : S}
+
 /-- (def. 8): The bilateral proposition of a letter with verifiers `V a` is falsified by the states
 that every verifier bears the incompatibility relation `r` to. -/
 def valuation (r : S → S → Prop) (V : A → Set S) (a : A) : Set S ⊙ Set S :=
@@ -144,12 +155,6 @@ theorem exclusive_incompatible_denote [Std.Symm excl] (V : A → Set S) (φ : Fo
 
 /-! ### Inexact verification -/
 
-theorem mem_upperClosure_upperPolar_conflict_iff (hs : s ∈ possible excl)
-    (h : MaximalCompat excl s) {P : Set S} :
-    s ∈ upperClosure (upperPolar (Conflict excl) P) ↔ s ∉ upperClosure P :=
-  ⟨fun ⟨_, hu, hus⟩ ⟨_, ht, hts⟩ ↦ hs ((hu ht).mono hts hus),
-    fun hP ↦ subset_upperClosure fun t ht ↦ by_contra fun hc ↦ hP ⟨t, ht, h hc⟩⟩
-
 -- Propositions 4 and 5: a world makes a formula false exactly when it does not make it true
 theorem mem_upperClosure_con_denote_iff (hs : s ∈ possible excl) (h : MaximalCompat excl s)
     (V : A → Set S) (φ : Formula A) :
@@ -167,6 +172,8 @@ theorem mem_upperClosure_pro_denote_iff (hs : s ∈ possible excl) (h : MaximalC
       φ.Realize fun a ↦ s ∈ upperClosure (V a) :=
   Formula.mem_upperClosure_pro_denote_iff (V := valuation (Conflict excl) V)
     (fun _ ↦ mem_upperClosure_upperPolar_conflict_iff hs h) φ
+
+end SemilatticeSup
 
 -- the worlds of the canonical model are the maximal consistent sets of literals
 theorem maximalCompat_excl {α : Type*} {w : Set (α × Bool)}

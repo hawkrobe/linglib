@@ -157,7 +157,7 @@ theorem mem_upperClosure_neg {φ : Set E} {x : E} :
 /-- The events containing a verifier of the negation of `φ` are those that conflict with every
 verifier of `φ`. -/
 theorem coe_upperClosure_neg (φ : Set E) :
-    (upperClosure (neg excl φ) : Set E) = upperPolar (flip (Conflict excl)) φ :=
+    (upperClosure (neg excl φ) : Set E) = lowerPolar (Conflict excl) φ :=
   Set.ext fun _ ↦ mem_upperClosure_neg
 
 theorem upperClosure_neg_eq (hU : UpwardExclusion excl) (φ : Set E) :
