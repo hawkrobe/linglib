@@ -29,12 +29,28 @@ the selected cases of a set are its minimal ones.
 
 ## Implementation notes
 
-The cases are countable and every set is measurable, so that a set of positive mass has a case of
-positive mass. The coherence condition is the product rule of conditional probability, and on
-selections it is the intersection condition of [arrow-1959].
+* A coherent family that gives each nonempty set positive mass is, up to normalization, a
+  conditional probability space in the sense of [renyi-1956] in which every nonempty set is a
+  condition, a Popper space in the terminology of [van-fraassen-1976], and on a finite set a
+  conditional probability system of [myerson-1986]. The coherence condition is their product
+  rule, and applied to a set and itself it makes each measure a probability measure on its set.
+* The selection of such a family satisfies the intersection condition of [arrow-1959], and a
+  selection with that condition and a selected case in every nonempty set is, by [spohn-1988],
+  the selection of a well-ordered partition. The measure-level counterparts are the
+  representations of a conditional probability space by an ordered family of measures in
+  [renyi-1956] and [van-fraassen-1976].
+* The cases are countable and every set is measurable, so that a set of positive mass has a case
+  of positive mass. The ranking is well-founded because every set of cases is a condition; the
+  ordered family of [renyi-1956] is not well-founded in general.
+* The ordering that [arrow-1959] derives ranks the chosen cases greatest, where the selected
+  cases here are the minimal ones.
 
 ## References
 
+* [renyi-1956]
+* [van-fraassen-1976]
+* [myerson-1986]
+* [spohn-1988]
 * [arrow-1959]
 * [kraus-lehmann-magidor-1990]
 -/
