@@ -69,14 +69,14 @@ theorem typeCount_eq_iff [L.IsMonadic] : typeCount M = typeCount N ↔ Nonempty 
 
 /-- Any number of elements of each unary type makes up a structure. -/
 theorem typeCount_surjective :
-    Function.Surjective (typeCount.{0, v, max v w} (L := Language.monadic ι)) := fun c => by
+    Function.Surjective (typeCount.{0, v, max v w} (L := Language.monadic ι)) := fun c ↦ by
   let : (Language.monadic ι).Structure (Σ S, (c S).out) :=
-    monadic.structure fun i a => a.1 (.pred i)
+    monadic.structure fun i a ↦ a.1 (.pred i)
   have hu (a : Σ S, (c S).out) : (Language.monadic ι).unaryType a = a.1 :=
     funext fun | .pred _ => rfl
-  refine ⟨⟨_, this⟩, funext fun S => ?_⟩
+  refine ⟨⟨_, this⟩, funext fun S ↦ ?_⟩
   conv_rhs => rw [← mk_out (c S)]
-  exact mk_congr ((_root_.Equiv.subtypeEquivRight fun a => by
+  exact mk_congr ((_root_.Equiv.subtypeEquivRight fun a ↦ by
     rw [Set.mem_preimage, hu, Set.mem_singleton_iff]).trans (_root_.Equiv.sigmaSubtype S))
 
 /-- The isomorphism types of structures for a monadic language are the functions from unary types
@@ -87,9 +87,9 @@ several predicates the relation is the `R_Q` of [lindstrom-1966] §3, and
 noncomputable def typeCountEquiv :
     Quotient (equivSetoid.{0, v, max v w} (L := Language.monadic ι)) ≃
       (((Language.monadic ι).Relations 1 → Prop) → Cardinal.{max v w}) :=
-  .ofBijective (Quotient.lift typeCount fun _ _ h => typeCount_eq_iff.2 h)
-    ⟨Quotient.ind₂ fun _ _ h => Quotient.sound (typeCount_eq_iff.1 h),
-      fun c => let ⟨M, hM⟩ := typeCount_surjective c; ⟨⟦M⟧, hM⟩⟩
+  .ofBijective (Quotient.lift typeCount fun _ _ h ↦ typeCount_eq_iff.2 h)
+    ⟨Quotient.ind₂ fun _ _ h ↦ Quotient.sound (typeCount_eq_iff.1 h),
+      fun c ↦ let ⟨M, hM⟩ := typeCount_surjective c; ⟨⟦M⟧, hM⟩⟩
 
 end Monadic
 

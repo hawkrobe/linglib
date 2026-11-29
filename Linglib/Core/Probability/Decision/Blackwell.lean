@@ -102,7 +102,7 @@ theorem bayesRisk_le_of_isGarblingOf {𝓨 : Type u} [MeasurableSpace 𝓨]
 /-- A garbling of `P` is Blackwell-dominated by `P`. -/
 theorem blackwellDominates_of_isGarblingOf {P : Kernel Θ 𝓧} {P' : Kernel Θ 𝓧'}
     (h : P'.IsGarblingOf P) : P.BlackwellDominates P' :=
-  fun ℓ π => bayesRisk_le_of_isGarblingOf ℓ h π
+  fun ℓ π ↦ bayesRisk_le_of_isGarblingOf ℓ h π
 
 /-! ### The garbling polytope (finite case)
 
@@ -123,18 +123,18 @@ set_option linter.unusedSectionVars false
 /-- `encode Q` is the real vector `(θ, x') ↦ (Q θ {x'}).toReal` of the singleton masses of the
 experiment `Q`. -/
 private noncomputable def encode (Q : Kernel Θ 𝓧') : Θ → 𝓧' → ℝ :=
-  fun θ x' => (Q θ {x'}).toReal
+  fun θ x' ↦ (Q θ {x'}).toReal
 
 /-- A stochastic matrix `𝓧 → 𝓧' → ℝ` has a probability vector in each row; these matrices
 encode the Markov kernels `𝓧 → 𝓧'`. -/
 private def stochasticMatrices : Set (𝓧 → 𝓧' → ℝ) :=
-  Set.univ.pi fun _ => Set.range fun w : StdSimplex ℝ 𝓧' => ⇑w.weights
+  Set.univ.pi fun _ ↦ Set.range fun w : StdSimplex ℝ 𝓧' ↦ ⇑w.weights
 
 /-- `garblingMap P` is the linear map sending a matrix `M` to
 `(θ, x') ↦ ∑ₓ M x x' · (P θ {x}).toReal`, post-composition of `P` with `M`. -/
 private noncomputable def garblingMap (P : Kernel Θ 𝓧) :
     (𝓧 → 𝓧' → ℝ) →ₗ[ℝ] (Θ → 𝓧' → ℝ) where
-  toFun M := fun θ x' => ∑ x, M x x' * (P θ {x}).toReal
+  toFun M := fun θ x' ↦ ∑ x, M x x' * (P θ {x}).toReal
   map_add' M N := by ext θ x'; simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
   map_smul' c M := by
     ext θ x'
@@ -147,13 +147,13 @@ private noncomputable def garblingSet (P : Kernel Θ 𝓧) : Set (Θ → 𝓧' �
 
 private theorem convex_garblingSet (P : Kernel Θ 𝓧) :
     Convex ℝ (garblingSet (𝓧' := 𝓧') P) :=
-  (convex_pi fun _ _ => ConvexSpace.AffineMap.convex_range
+  (convex_pi fun _ _ ↦ ConvexSpace.AffineMap.convex_range
     ⟨_, (IsAffineMap.linearMap Finsupp.lcoeFun).comp (StdSimplex.isAffineMap_weights ℝ 𝓧')⟩)
     |>.linear_image _
 
 private theorem isCompact_garblingSet (P : Kernel Θ 𝓧) :
     IsCompact (garblingSet (𝓧' := 𝓧') P) :=
-  (isCompact_univ_pi fun _ =>
+  (isCompact_univ_pi fun _ ↦
     isCompact_range (StdSimplex.isEmbedding_toFun_comp_weights ℝ 𝓧').continuous).image
     (garblingMap P).continuous_of_finiteDimensional
 
@@ -163,22 +163,22 @@ private theorem isClosed_garblingSet (P : Kernel Θ 𝓧) :
 
 /-- `encodeMatrix η` is the matrix `(x, x') ↦ (η x {x'}).toReal` of a kernel `η`. -/
 private noncomputable def encodeMatrix (η : Kernel 𝓧 𝓧') : 𝓧 → 𝓧' → ℝ :=
-  fun x x' => (η x {x'}).toReal
+  fun x x' ↦ (η x {x'}).toReal
 
 private theorem encode_comp (P : Kernel Θ 𝓧) [IsMarkovKernel P]
     (η : Kernel 𝓧 𝓧') [IsMarkovKernel η] :
     encode (η ∘ₖ P) = garblingMap P (encodeMatrix η) := by
   ext θ x'
   show ((η ∘ₖ P) θ {x'}).toReal = ∑ x, (η x {x'}).toReal * (P θ {x}).toReal
-  have hne : ∀ x ∈ Finset.univ, η x {x'} * P θ {x} ≠ ∞ := fun x _ =>
+  have hne : ∀ x ∈ Finset.univ, η x {x'} * P θ {x} ≠ ∞ := fun x _ ↦
     ENNReal.mul_ne_top (measure_ne_top (η x) _) (measure_ne_top (P θ) _)
   rw [Kernel.comp_apply' η P θ (measurableSet_singleton x'), lintegral_fintype,
     ENNReal.toReal_sum hne]
-  exact Finset.sum_congr rfl fun x _ => ENNReal.toReal_mul
+  exact Finset.sum_congr rfl fun x _ ↦ ENNReal.toReal_mul
 
 private theorem encode_injective {Q Q' : Kernel Θ 𝓧'}
     [IsFiniteKernel Q] [IsFiniteKernel Q'] (hQ : encode Q = encode Q') : Q = Q' := by
-  refine Kernel.ext fun θ => Measure.ext_of_singleton fun x' => ?_
+  refine Kernel.ext fun θ ↦ Measure.ext_of_singleton fun x' ↦ ?_
   have hx := congrFun (congrFun hQ θ) x'
   simp only [encode] at hx
   rwa [ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _)] at hx
@@ -186,7 +186,7 @@ private theorem encode_injective {Q Q' : Kernel Θ 𝓧'}
 /-- `buildKernel M` is the kernel whose row at `x` has mass `ENNReal.ofReal (M x x')` at each
 `x'`. -/
 private noncomputable def buildKernel (M : 𝓧 → 𝓧' → ℝ) : Kernel 𝓧 𝓧' :=
-  Kernel.ofFunOfCountable fun x => ∑ x' : 𝓧', ENNReal.ofReal (M x x') • Measure.dirac x'
+  Kernel.ofFunOfCountable fun x ↦ ∑ x' : 𝓧', ENNReal.ofReal (M x x') • Measure.dirac x'
 
 private lemma buildKernel_apply (M : 𝓧 → 𝓧' → ℝ) (x : 𝓧) (y : 𝓧') :
     buildKernel M x {y} = ENNReal.ofReal (M x y) := by
@@ -195,23 +195,23 @@ private lemma buildKernel_apply (M : 𝓧 → 𝓧' → ℝ) (x : 𝓧) (y : �
   rw [sum_apply]
   simp only [smul_apply, Measure.dirac_apply, smul_eq_mul, Set.indicator_apply,
     Set.mem_singleton_iff, Pi.one_apply, mul_ite, mul_one, mul_zero]
-  rw [Finset.sum_ite_eq' Finset.univ y fun x' => ENNReal.ofReal (M x x')]
+  rw [Finset.sum_ite_eq' Finset.univ y fun x' ↦ ENNReal.ofReal (M x x')]
   simp
 
 private theorem stochasticMatrices_row {M : 𝓧 → 𝓧' → ℝ} (hM : M ∈ stochasticMatrices)
     (x : 𝓧) : (∀ x', 0 ≤ M x x') ∧ ∑ x', M x x' = 1 := by
   have hx := Set.mem_univ_pi.mp hM x
   rw [StdSimplex.range_toFun_comp_weights] at hx
-  exact ⟨fun x' => Set.mem_iInter.mp hx.1 x', hx.2⟩
+  exact ⟨fun x' ↦ Set.mem_iInter.mp hx.1 x', hx.2⟩
 
 private theorem isMarkovKernel_buildKernel {M : 𝓧 → 𝓧' → ℝ}
     (hM : M ∈ stochasticMatrices) : IsMarkovKernel (buildKernel M) := by
-  refine ⟨fun x => ⟨?_⟩⟩
+  refine ⟨fun x ↦ ⟨?_⟩⟩
   have hx := stochasticMatrices_row hM x
   show (∑ x' : 𝓧', ENNReal.ofReal (M x x') • Measure.dirac x') Set.univ = 1
   rw [sum_apply]
   simp only [smul_apply, measure_univ, smul_eq_mul, mul_one]
-  rw [← ENNReal.ofReal_sum_of_nonneg fun x' _ => hx.1 x', hx.2, ENNReal.ofReal_one]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun x' _ ↦ hx.1 x', hx.2, ENNReal.ofReal_one]
 
 private theorem encodeMatrix_buildKernel {M : 𝓧 → 𝓧' → ℝ}
     (hM : M ∈ stochasticMatrices) : encodeMatrix (buildKernel M) = M := by
@@ -232,19 +232,19 @@ private theorem encode_nonneg (Q : Kernel Θ 𝓧') (θ : Θ) (x' : 𝓧') : 0 �
 
 private theorem sum_encode_eq [Fintype Θ] (Q : Kernel Θ 𝓧') [IsMarkovKernel Q] :
     ∑ θ, ∑ x', encode Q θ x' = (Fintype.card Θ : ℝ) := by
-  have hrow : ∀ θ, ∑ x', encode Q θ x' = 1 := fun θ => by
+  have hrow : ∀ θ, ∑ x', encode Q θ x' = 1 := fun θ ↦ by
     simp only [encode]
-    rw [← ENNReal.toReal_sum fun x' _ => measure_ne_top _ _, sum_measure_singleton,
+    rw [← ENNReal.toReal_sum fun x' _ ↦ measure_ne_top _ _, sum_measure_singleton,
       Finset.coe_univ, measure_univ, ENNReal.toReal_one]
-  rw [Finset.sum_congr rfl fun θ _ => hrow θ, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+  rw [Finset.sum_congr rfl fun θ _ ↦ hrow θ, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     mul_one]
 
 private theorem encodeMatrix_mem (η : Kernel 𝓧 𝓧') [IsMarkovKernel η] :
     encodeMatrix η ∈ stochasticMatrices := by
   simp only [stochasticMatrices, Set.mem_univ_pi, StdSimplex.range_toFun_comp_weights,
     Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq, encodeMatrix]
-  refine fun x => ⟨fun x' => ENNReal.toReal_nonneg, ?_⟩
-  rw [← ENNReal.toReal_sum fun x' _ => measure_ne_top _ _, sum_measure_singleton,
+  refine fun x ↦ ⟨fun x' ↦ ENNReal.toReal_nonneg, ?_⟩
+  rw [← ENNReal.toReal_sum fun x' _ ↦ measure_ne_top _ _, sum_measure_singleton,
     Finset.coe_univ, measure_univ, ENNReal.toReal_one]
 
 private theorem clm_apply_eq_sum_single [Fintype Θ] [DecidableEq Θ] [DecidableEq 𝓧']
@@ -259,35 +259,35 @@ private theorem clm_apply_eq_sum_single [Fintype Θ] [DecidableEq Θ] [Decidable
       = f (∑ θ, ∑ x', v θ x' • (Pi.single θ (Pi.single x' (1 : ℝ)) : Θ → 𝓧' → ℝ)) := by rw [hv]
     _ = ∑ θ, ∑ x', v θ x' * f (Pi.single θ (Pi.single x' (1 : ℝ))) := by
         rw [map_sum]
-        refine Finset.sum_congr rfl fun θ _ => ?_
+        refine Finset.sum_congr rfl fun θ _ ↦ ?_
         rw [map_sum]
-        exact Finset.sum_congr rfl fun x' _ => by rw [map_smul, smul_eq_mul]
+        exact Finset.sum_congr rfl fun x' _ ↦ by rw [map_smul, smul_eq_mul]
 
 private theorem avgRisk_id_uniform_eq [Fintype Θ] [Nonempty Θ] [MeasurableSingletonClass Θ]
     (a : Θ → 𝓧' → ℝ) {C : ℝ}
     (hC : ∀ θ x', 0 ≤ a θ x' + C) (Q : Kernel Θ 𝓧') [IsMarkovKernel Q] :
-    avgRisk (fun θ x' => ENNReal.ofReal (a θ x' + C)) Q Kernel.id
+    avgRisk (fun θ x' ↦ ENNReal.ofReal (a θ x' + C)) Q Kernel.id
         ((Fintype.card Θ : ℝ≥0∞)⁻¹ • Measure.count)
       = ENNReal.ofReal (∑ θ, (∑ x', (a θ x' + C) * encode Q θ x') * (Fintype.card Θ : ℝ)⁻¹) := by
   have hcard : (0 : ℝ) < (Fintype.card Θ : ℝ) := by exact_mod_cast Fintype.card_pos
-  have hmass : ∀ θ x', Q θ {x'} = ENNReal.ofReal (encode Q θ x') := fun θ x' => by
+  have hmass : ∀ θ x', Q θ {x'} = ENNReal.ofReal (encode Q θ x') := fun θ x' ↦ by
     simp only [encode]; exact (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
   have hπ : ∀ θ : Θ, ((Fintype.card Θ : ℝ≥0∞)⁻¹ • (Measure.count : Measure Θ)) {θ}
-      = ENNReal.ofReal (Fintype.card Θ : ℝ)⁻¹ := fun θ => by
+      = ENNReal.ofReal (Fintype.card Θ : ℝ)⁻¹ := fun θ ↦ by
     simp only [smul_apply, Measure.count_singleton, smul_eq_mul, mul_one]
     rw [ENNReal.ofReal_inv_of_pos hcard, ENNReal.ofReal_natCast]
   have ht : ∀ θ x', 0 ≤ (a θ x' + C) * encode Q θ x' :=
-    fun θ x' => mul_nonneg (hC θ x') (encode_nonneg Q θ x')
+    fun θ x' ↦ mul_nonneg (hC θ x') (encode_nonneg Q θ x')
   have hr : ∀ θ, 0 ≤ ∑ x', (a θ x' + C) * encode Q θ x' :=
-    fun θ => Finset.sum_nonneg fun x' _ => ht θ x'
+    fun θ ↦ Finset.sum_nonneg fun x' _ ↦ ht θ x'
   rw [avgRisk_fintype]
   simp only [Kernel.id_comp, lintegral_fintype]
-  rw [ENNReal.ofReal_sum_of_nonneg fun θ _ => mul_nonneg (hr θ) (inv_nonneg.mpr hcard.le)]
-  refine Finset.sum_congr rfl fun θ _ => ?_
+  rw [ENNReal.ofReal_sum_of_nonneg fun θ _ ↦ mul_nonneg (hr θ) (inv_nonneg.mpr hcard.le)]
+  refine Finset.sum_congr rfl fun θ _ ↦ ?_
   rw [hπ θ, ENNReal.ofReal_mul (hr θ)]
   congr 1
-  rw [ENNReal.ofReal_sum_of_nonneg fun x' _ => ht θ x']
-  exact Finset.sum_congr rfl fun x' _ => by rw [hmass θ x', ← ENNReal.ofReal_mul (hC θ x')]
+  rw [ENNReal.ofReal_sum_of_nonneg fun x' _ ↦ ht θ x']
+  exact Finset.sum_congr rfl fun x' _ ↦ by rw [hmass θ x', ← ENNReal.ofReal_mul (hC θ x')]
 
 end GarblingPolytope
 
@@ -315,25 +315,25 @@ theorem isGarblingOf_of_bayesRisk_uniform_le
     obtain ⟨f, u, hf_lt, hf_gt⟩ :=
       geometric_hahn_banach_point_closed (convex_garblingSet P) (isClosed_garblingSet P) hmem
     -- Coordinate matrix of the separating functional `f`, and the nonnegative shift `C`.
-    set a : Θ → 𝓧' → ℝ := fun θ x' => f (Pi.single θ (Pi.single x' (1 : ℝ))) with ha_def
+    set a : Θ → 𝓧' → ℝ := fun θ x' ↦ f (Pi.single θ (Pi.single x' (1 : ℝ))) with ha_def
     set C : ℝ := ∑ θ, ∑ x', |a θ x'|
     have ha_nonneg : ∀ θ x', 0 ≤ a θ x' + C := by
       intro θ x'
       have hle : |a θ x'| ≤ C :=
-        (Finset.single_le_sum (fun i _ => abs_nonneg _) (Finset.mem_univ x')).trans
-          (Finset.single_le_sum (f := fun θ => ∑ x', |a θ x'|)
-            (fun i _ => Finset.sum_nonneg fun _ _ => abs_nonneg _) (Finset.mem_univ θ))
+        (Finset.single_le_sum (fun i _ ↦ abs_nonneg _) (Finset.mem_univ x')).trans
+          (Finset.single_le_sum (f := fun θ ↦ ∑ x', |a θ x'|)
+            (fun i _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ θ))
       linarith [neg_abs_le (a θ x')]
     have hN_pos : (0 : ℝ) < (Fintype.card Θ : ℝ) := by exact_mod_cast Fintype.card_pos
     -- The shifted loss and the uniform prior.
-    set ℓ : Θ → 𝓧' → ℝ≥0∞ := fun θ x' => ENNReal.ofReal (a θ x' + C) with hℓ_def
-    have hℓ_ne_top : ∀ θ x', ℓ θ x' ≠ ⊤ := fun _ _ => ENNReal.ofReal_ne_top
+    set ℓ : Θ → 𝓧' → ℝ≥0∞ := fun θ x' ↦ ENNReal.ofReal (a θ x' + C) with hℓ_def
+    have hℓ_ne_top : ∀ θ x', ℓ θ x' ≠ ⊤ := fun _ _ ↦ ENNReal.ofReal_ne_top
     set π : Measure Θ := (Fintype.card Θ : ℝ≥0∞)⁻¹ • Measure.count with hπ_def
     -- The real risk value of a Markov `Q`: a nonnegative double sum that linearizes against `f`.
     have hnn : ∀ Q : Kernel Θ 𝓧',
-        0 ≤ ∑ θ, (∑ x', (a θ x' + C) * encode Q θ x') * (Fintype.card Θ : ℝ)⁻¹ := fun Q =>
-      Finset.sum_nonneg fun θ _ => mul_nonneg
-        (Finset.sum_nonneg fun x' _ => mul_nonneg (ha_nonneg θ x') (encode_nonneg Q θ x'))
+        0 ≤ ∑ θ, (∑ x', (a θ x' + C) * encode Q θ x') * (Fintype.card Θ : ℝ)⁻¹ := fun Q ↦
+      Finset.sum_nonneg fun θ _ ↦ mul_nonneg
+        (Finset.sum_nonneg fun x' _ ↦ mul_nonneg (ha_nonneg θ x') (encode_nonneg Q θ x'))
         (inv_nonneg.mpr hN_pos.le)
     have hlin : ∀ (Q : Kernel Θ 𝓧') [IsMarkovKernel Q],
         (∑ θ, (∑ x', (a θ x' + C) * encode Q θ x') * (Fintype.card Θ : ℝ)⁻¹)
@@ -342,11 +342,11 @@ theorem isGarblingOf_of_bayesRisk_uniform_le
       have hcoord : (∑ θ, ∑ x', a θ x' * encode Q θ x') = f (encode Q) := by
         rw [clm_apply_eq_sum_single f (encode Q)]
         simp only [ha_def]
-        exact Finset.sum_congr rfl fun θ _ => Finset.sum_congr rfl fun x' _ => mul_comm _ _
+        exact Finset.sum_congr rfl fun θ _ ↦ Finset.sum_congr rfl fun x' _ ↦ mul_comm _ _
       have hrow : ∀ θ, ∑ x', (a θ x' + C) * encode Q θ x'
-          = (∑ x', a θ x' * encode Q θ x') + C * ∑ x', encode Q θ x' := fun θ => by
+          = (∑ x', a θ x' * encode Q θ x') + C * ∑ x', encode Q θ x' := fun θ ↦ by
         simp_rw [add_mul, Finset.sum_add_distrib, Finset.mul_sum]
-      rw [← Finset.sum_mul, Finset.sum_congr rfl fun θ _ => hrow θ, Finset.sum_add_distrib,
+      rw [← Finset.sum_mul, Finset.sum_congr rfl fun θ _ ↦ hrow θ, Finset.sum_add_distrib,
         ← Finset.mul_sum, sum_encode_eq Q, hcoord]
       field_simp [hN_pos.ne']
     -- The Bayes risk of `Q` at the identity estimator is `ofReal ((card Θ)⁻¹ · f (encode Q) + C)`.
@@ -362,7 +362,7 @@ theorem isGarblingOf_of_bayesRisk_uniform_le
     -- Lower bound for `P`: every estimator's garbling sits above `u`.
     have hP_ge : ENNReal.ofReal ((Fintype.card Θ : ℝ)⁻¹ * u + C) ≤ bayesRisk ℓ P π := by
       rw [bayesRisk]
-      refine le_iInf fun κ => le_iInf fun hκ => ?_
+      refine le_iInf fun κ ↦ le_iInf fun hκ ↦ ?_
       have := hκ
       have hcomp : avgRisk ℓ P κ π = avgRisk ℓ (κ ∘ₖ P) Kernel.id π := by
         simp only [avgRisk, Kernel.id_comp]
@@ -395,7 +395,7 @@ theorem isGarblingOf_of_blackwellDominates
     {P : Kernel Θ 𝓧} {P' : Kernel Θ 𝓧'} [IsMarkovKernel P] [IsMarkovKernel P']
     (h : P.BlackwellDominates P') :
     P'.IsGarblingOf P :=
-  isGarblingOf_of_bayesRisk_uniform_le fun ℓ _ => h ℓ _
+  isGarblingOf_of_bayesRisk_uniform_le fun ℓ _ ↦ h ℓ _
 
 /-- On finite spaces with `Θ` nonempty and Markov `P` and `P'`, `P'` is a garbling of `P`
 exactly when `P` Blackwell-dominates `P'`. -/

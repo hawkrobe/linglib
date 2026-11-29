@@ -49,20 +49,20 @@ inductive monadicRel (ι : Type v) : ℕ → Type v
   | pred (i : ι) : monadicRel ι 1
 
 /-- The monadic language with one unary relation symbol for each `i : ι` and no other symbols. -/
-protected def monadic (ι : Type v) : Language.{0, v} := ⟨fun _ => Empty, monadicRel ι⟩
+protected def monadic (ι : Type v) : Language.{0, v} := ⟨fun _ ↦ Empty, monadicRel ι⟩
 
 variable {ι : Type v}
 
 instance : (Language.monadic ι).IsMonadic where
   isEmpty_functions _ := inferInstanceAs (IsEmpty Empty)
-  isEmpty_relations _ hl := ⟨fun r => by cases r; exact hl rfl⟩
+  isEmpty_relations _ hl := ⟨fun r ↦ by cases r; exact hl rfl⟩
 
 variable {M : Type w} {N : Type w'}
 
 /-- The structure on `M` interpreting each symbol `pred i` as the predicate `P i`. -/
 @[instance_reducible]
 def monadic.structure (P : ι → M → Prop) : (Language.monadic ι).Structure M where
-  RelMap | .pred i => fun x => P i (x 0)
+  RelMap | .pred i => fun x ↦ P i (x 0)
 
 variable {P : ι → M → Prop} {Q : ι → N → Prop}
 
@@ -79,15 +79,15 @@ structures. -/
 def monadic.structureEquiv (e : M ≃ N) (h : ∀ i x, Q i (e x) ↔ P i x) :
     @Language.Equiv (Language.monadic ι) M N (monadic.structure P) (monadic.structure Q) :=
   @Language.Equiv.mk _ M N (monadic.structure P) (monadic.structure Q) e
-    (fun f => isEmptyElim f) (fun | .pred i => fun x => h i (x 0))
+    (fun f ↦ isEmptyElim f) (fun | .pred i => fun x ↦ h i (x 0))
 
 /-- Every structure for the monadic language interprets each symbol as some predicate. -/
 theorem monadic.eq_structure (S : (Language.monadic ι).Structure M) :
-    S = monadic.structure fun i a => S.RelMap (.pred i) ![a] := by
+    S = monadic.structure fun i a ↦ S.RelMap (.pred i) ![a] := by
   ext n R x
   · exact isEmptyElim R
   · obtain ⟨i⟩ := R
-    exact iff_of_eq (congrArg _ (funext fun j => by rw [Subsingleton.elim j 0]; rfl))
+    exact iff_of_eq (congrArg _ (funext fun j ↦ by rw [Subsingleton.elim j 0]; rfl))
 
 /-! ### Unary types -/
 
@@ -95,22 +95,22 @@ section UnaryType
 
 /-- The unary type of `a` is the set of unary relation symbols that hold of it. -/
 def unaryType (L : Language.{u, v}) {M : Type w} [L.Structure M] (a : M) :
-    L.Relations 1 → Prop := fun R => RelMap R ![a]
+    L.Relations 1 → Prop := fun R ↦ RelMap R ![a]
 
 theorem unaryType_monadic_structure_eq_iff {P : ι → M → Prop} (a : M)
     (S : (Language.monadic ι).Relations 1 → Prop) :
     @unaryType _ M (monadic.structure P) a = S ↔ ∀ i, P i a ↔ S (.pred i) :=
-  ⟨fun h i => Iff.of_eq (congrFun h (.pred i)),
-    fun h => funext fun | .pred i => propext (h i)⟩
+  ⟨fun h i ↦ Iff.of_eq (congrFun h (.pred i)),
+    fun h ↦ funext fun | .pred i => propext (h i)⟩
 
 variable {L : Language.{u, v}}
 
 private theorem comp_vec_one (f : M → N) (a : M) : f ∘ ![a] = ![f a] :=
-  funext fun i => by rw [Subsingleton.elim i 0]; rfl
+  funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl
 
 theorem Equiv.unaryType_apply [L.Structure M] [L.Structure N] (e : M ≃[L] N) (a : M) :
     L.unaryType (e a) = L.unaryType a :=
-  funext fun R => propext <| by
+  funext fun R ↦ propext <| by
     rw [unaryType, unaryType, ← comp_vec_one]
     exact StrongHomClass.map_rel e R ![a]
 
@@ -121,13 +121,13 @@ the sizes of the four regions of its two predicates ([lindstrom-1966] §3). -/
 theorem nonempty_equiv_iff_mk_eq [L.IsMonadic] {M N : Type w} [L.Structure M] [L.Structure N] :
     Nonempty (M ≃[L] N) ↔
       ∀ S, #(L.unaryType ⁻¹' {S} : Set M) = #(L.unaryType ⁻¹' {S} : Set N) := by
-  refine ⟨fun ⟨e⟩ S => mk_congr (e.toEquiv.subtypeEquiv fun a => ?_), fun h => ?_⟩
+  refine ⟨fun ⟨e⟩ S ↦ mk_congr (e.toEquiv.subtypeEquiv fun a ↦ ?_), fun h ↦ ?_⟩
   · exact (congrArg (· = S) (e.unaryType_apply a)).to_iff.symm
-  · let e : M ≃ N := _root_.Equiv.ofFiberEquiv fun S => (Cardinal.eq.1 (h S)).some
+  · let e : M ≃ N := _root_.Equiv.ofFiberEquiv fun S ↦ (Cardinal.eq.1 (h S)).some
     have he (a : M) : L.unaryType (e a) = L.unaryType a := _root_.Equiv.ofFiberEquiv_map _ a
-    refine ⟨⟨e, fun f => isEmptyElim f, fun {n} R x => ?_⟩⟩
-    obtain rfl : n = 1 := by_contra fun hn => (IsMonadic.isEmpty_relations n hn).elim R
-    obtain ⟨a, rfl⟩ : ∃ a, x = ![a] := ⟨x 0, funext fun i => by rw [Subsingleton.elim i 0]; rfl⟩
+    refine ⟨⟨e, fun f ↦ isEmptyElim f, fun {n} R x ↦ ?_⟩⟩
+    obtain rfl : n = 1 := by_contra fun hn ↦ (IsMonadic.isEmpty_relations n hn).elim R
+    obtain ⟨a, rfl⟩ : ∃ a, x = ![a] := ⟨x 0, funext fun i ↦ by rw [Subsingleton.elim i 0]; rfl⟩
     rw [show e.toFun ∘ ![a] = ![e a] from comp_vec_one e a]
     exact Iff.of_eq (congrFun (he a) R)
 

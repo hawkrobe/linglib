@@ -109,7 +109,7 @@ variable [StandardBorelSpace Ω] [Nonempty Ω]
 rule. -/
 theorem posterior_apply_singleton {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (ω : Ω) :
     (κ†μ) x {ω} = μ {ω} * κ ω {x} / (κ ∘ₘ μ) {x} := by
-  have hrect := congrArg (fun m => m ({x} ×ˢ {ω}))
+  have hrect := congrArg (fun m ↦ m ({x} ×ˢ {ω}))
     (compProd_posterior_eq_map_swap (κ := κ) (μ := μ))
   beta_reduce at hrect
   rw [Measure.compProd_apply_prod (.singleton x) (.singleton ω),
@@ -133,7 +133,7 @@ theorem posterior_deterministic_eq_cond [Countable Ω] {f : Ω → 𝓧} (hf : M
     (hx : μ (f ⁻¹' {x}) ≠ 0) : ((Kernel.deterministic f hf)†μ) x = μ[|f ⁻¹' {x}] := by
   have hx' : (Kernel.deterministic f hf ∘ₘ μ) {x} ≠ 0 := by
     rwa [Measure.deterministic_comp_eq_map, Measure.map_apply hf (measurableSet_singleton x)]
-  refine Measure.ext_of_singleton fun ω => ?_
+  refine Measure.ext_of_singleton fun ω ↦ ?_
   rw [posterior_apply_singleton _ _ hx', cond_apply (hf (measurableSet_singleton x)),
     Measure.deterministic_comp_eq_map, Measure.map_apply hf (measurableSet_singleton x),
     Kernel.deterministic_apply' hf ω (measurableSet_singleton x)]
