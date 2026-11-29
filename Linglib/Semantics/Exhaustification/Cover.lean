@@ -317,4 +317,12 @@ theorem exhII_eq_inter_of_subset_union {φ p q : Set World} (hcov : φ ⊆ p ∪
     tauto
   rw [exhII_eq_cell_of_cell_nonempty _ _ (hcell ▸ hpq), hcell]
 
+/-- A prejacent that entails the disjunction of two alternatives, is entailed by their
+conjunction and entails neither strengthens to their conjunction. -/
+theorem exhII_eq_inter_of_inter_subset {φ p q : Set World} (hcov : φ ⊆ p ∪ q) (hsub : p ∩ q ⊆ φ)
+    (hp : ¬ φ ⊆ p) (hq : ¬ φ ⊆ q) (hpq : (p ∩ q).Nonempty) : exhᴵᴱ⁺ᴵᴵ {φ, p, q} φ = p ∩ q := by
+  rw [exhII_eq_inter_of_subset_union hcov (Set.sdiff_nonempty.2 hp) (Set.sdiff_nonempty.2 hq)
+    (by rwa [Set.inter_assoc, Set.inter_eq_right.2 hsub]), Set.inter_assoc,
+    Set.inter_eq_right.2 hsub]
+
 end Exhaustification

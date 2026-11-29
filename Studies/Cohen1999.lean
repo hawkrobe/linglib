@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Probability.ConditionalProbability
+public import Linglib.Semantics.Quantifier.Frequency
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Quantifier.Counting
 
@@ -10,7 +10,7 @@ public import Linglib.Semantics.Quantifier.Counting
 Cohen's inductivist semantics makes a generic sentence a probability judgment within the
 alternatives to its scope: on the absolute reading the probability of the scope given the
 restrictor exceeds one half, on the relative reading it exceeds the probability of the scope. The
-absolute reading is [conservative](##Cohen1999.conservative_freq) and, on a uniform measure,
+absolute reading is [conservative](##Quantifier.conservative_freq) and, on a uniform measure,
 [is *most*](##Cohen1999.gen_uniformOn_univ); the relative one is
 [positive correlation](##Cohen1999.genRelative_iff_mul_lt), hence symmetric and not conservative.
 Unrestricted homogeneity [admits only the exceptionless cases](##Cohen1999.homogeneous_iff), so
@@ -52,10 +52,6 @@ open scoped ENNReal Finset
 
 variable {α ι : Type*} [MeasurableSpace α] (μ : Measure α)
 
-/-- A frequency adverb puts its lexical requirement `R` on the conditional probability of the
-scope `φ` given the restrictor `ψ` (definition 10, p. 138). -/
-def freq (R : ℝ≥0∞ → Prop) : Det α := fun ψ φ ↦ R (μ[φ | ψ])
-
 /-- The generic quantifier on its absolute reading (definition 1, p. 39) holds when the
 conditional probability of the scope given the restrictor exceeds one half. -/
 def gen : Det α := freq μ (2⁻¹ < ·)
@@ -78,20 +74,8 @@ variable {μ} {A ψ φ ω : Set α} {cells : ι → Set α} {R : ℝ≥0∞ → 
 
 /-! ### The absolute reading -/
 
-theorem scopeMonotone_freq (hR : Monotone R) : (freq μ R).ScopeMonotone :=
-  fun _ _ _ h ↦ hR (measure_mono h)
-
 theorem scopeMonotone_gen : (gen μ).ScopeMonotone :=
   scopeMonotone_freq fun _ _ h h' ↦ h'.trans_le h
-
-theorem freq_inter_left (hψ : MeasurableSet ψ) : freq μ R ψ (ψ ∩ φ) ↔ freq μ R ψ φ := by
-  rw [freq, freq, cond_inter_self hψ]
-
-/-- Whatever its requirement, a frequency adverb on the absolute reading is conservative: the
-scope matters only within the restrictor (§3.4.2, p. 57; §6.2.2, p. 139). -/
-theorem conservative_freq [DiscreteMeasurableSpace α] (R : ℝ≥0∞ → Prop) :
-    (freq μ R).Conservative :=
-  fun _ _ ↦ (freq_inter_left .of_discrete).symm
 
 theorem conservative_gen [DiscreteMeasurableSpace α] : (gen μ).Conservative :=
   conservative_freq _
@@ -199,16 +183,6 @@ theorem gen_of_salient [Countable ι] (hd : Pairwise (Disjoint on cells))
 
 *Never* and *always* (p. 137) ask that almost all of the restrictor lie outside the scope and
 inside it, and *sometimes* denies the first. -/
-
-theorem freq_eq_zero_iff (hψ : MeasurableSet ψ) : freq μ (· = 0) ψ φ ↔ ψ ≤ᵐ[μ] φᶜ :=
-  cond_apply_eq_zero_iff hψ
-
-theorem freq_pos_iff (hψ : MeasurableSet ψ) : freq μ (0 < ·) ψ φ ↔ ¬ ψ ≤ᵐ[μ] φᶜ :=
-  pos_iff_ne_zero.trans (cond_apply_eq_zero_iff hψ).not
-
-theorem freq_eq_one_iff (hψ : MeasurableSet ψ) (hφ : MeasurableSet φ) (hc : μ ψ ≠ 0) :
-    freq μ (· = 1) ψ φ ↔ ψ ≤ᵐ[μ] φ :=
-  cond_apply_eq_one_iff hψ hφ hc
 
 end IsFiniteMeasure
 

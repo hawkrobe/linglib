@@ -1,10 +1,10 @@
 module
 
-public import Linglib.Semantics.Genericity.Normality
+public import Linglib.Semantics.Quantifier.Frequency
+public import Linglib.Semantics.Quantifier.Generic
 public import Linglib.Semantics.Quantifier.Predicative
-public import Linglib.Semantics.Homogeneity.Usable
 public import Linglib.Semantics.Exhaustification.Cover
-public import Linglib.Semantics.Degree.Boundedness
+public import Linglib.Logic.Trivalent.Connectives
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Finset.Union
@@ -14,49 +14,53 @@ import Mathlib.Tactic.NormNum.Inv
 # Guerrini (2026): Genericity in similarity
 
 [guerrini-2026b] analyses *like* in two layers. The first is a gradable relation between
-individuals. Given a set `A` of relevant properties, the degree to which `x` is like `y` is the
-number of properties of `A` that both have, divided by the larger of the numbers each has,
-`sim P Q A = |P ∩ Q ∩ A| / max |P ∩ A| |Q ∩ A|` for their property sets `P` and `Q`. The degree
-lies between `0` and `1`, a closed scale, which licenses both *completely* and *a bit*. It is `1`
-when the two have the same properties of `A` and `0` when they share none, and the positive form
-is true in the first case, false in the second and undefined in between. This trivalent positive
-form is the supervaluation of "both have it" over the relevant properties that either has, so the
-homogeneity of *like* is homogeneity in the sense of Križ with properties as the specification
-points: *exactly* removes the gap, a non-maximal use is a use at a gap, and an exception to it
-cannot be mentioned. A *with respect to* phrase quantifies over respects, each a set of
-properties, where a scalar modifier bears on their union. At the two ends of the scale the two
-agree, since the degree over a union of respects is `0` or `1` exactly when it is in every
-respect, and in between they come apart.
+individuals. Two items with sets `P` and `Q` of relevant properties are alike to the degree
+`sim P Q = |P ∩ Q| / max |P| |Q|`, the number of properties they share divided by the larger of
+the numbers each has. The degree lies between `0` and `1`. It is `1` when the two have the same
+properties, and the positive form is true there, false where they share none, and undefined in
+between. That is the degree meeting every threshold up to `1`, or none above `0`, and it is the
+supervaluation of "both have it" over the properties either has, so the homogeneity of *like* is
+homogeneity in the sense of Križ with properties as the specification points. A *with respect
+to* phrase quantifies over respects, each a set of properties, where a scalar modifier bears on
+their union; the two agree at the top of the scale and come apart below it.
 
-The second layer is the generic operator, which *like* carries in its lexical entry. The
-complement is a quantifier `Q`, and `x` is like `Q` to degree `d` when GEN, restricted to the
-predicative content of `Q`, holds of the individuals that `x` resembles to degree `d`. For
-*a lawyer* this says that `x` resembles the normal lawyers. For a proper name it reduces to the
-first layer exactly when the bearer is a normal case of itself. For *every lawyer* it holds
-trivially once there are two lawyers, which leaves only the wide-scope reading. A normality that
-selects the cases in a fixed set makes *like a lawyer* entail *like a British lawyer*, so the
-non-monotonicity of the construction needs a normality that is not monotone, and *like a typical
-lawyer* is equivalent to *like a lawyer* when the normality is idempotent. A disjunctive
-complement restricts GEN by a union. Under a rational GEN the disjunctive statement entails that
-one of the two single statements holds and is entailed by both together, so exhaustifying it
-against the two yields their conjunction.
+The second layer is the generic operator, which *like* carries in its lexical entry. The paper
+leaves the operator open, and the entry here takes any determiner `G` on cases, pairs of an
+individual and an index. The complement is a quantifier `Q`, and an item with properties `P` is
+like `Q` to degree `d` when `G`, restricted to the cases of the predicative content of `Q` at
+the relevant indices, holds of the cases that the item resembles to degree `d`. The subject
+enters by its properties and the complement by its cases, so the entry is not symmetric although
+the degree is. For *a lawyer* the restrictor is the lawyers. For a proper name at a single index
+the entry is the degree of the first layer whenever `G` on a single case says that the matrix
+holds of it, as the GEN of a normality does when the case is normal and a threshold on prevalence
+does when the case has positive measure. For *every lawyer* with two lawyers the restrictor is
+empty, which leaves only the wide-scope reading. A determiner that weakens with its restrictor
+makes *like a lawyer* entail *like a British lawyer*, so the non-monotonicity of the
+construction excludes the GEN of a monotone normality, and *like a typical lawyer* is *like a
+lawyer* under an idempotent one. A disjunctive complement restricts `G` by a union. The
+disjunctive statement then entails that one of the two single statements holds and is entailed
+by both together, for a GEN with the unions condition and disjunctive rationality, as that of
+a ranked normality, and, when the two complements are disjoint, for a threshold on prevalence.
+Exhaustifying it against the two then yields their conjunction.
 
 ## Implementation notes
 
-* Properties are indexed by a type `ι`, and an individual enters through its finite set of
+* Properties are indexed by a type `ι`, and an item enters through its finite set of relevant
   properties, so that phrasal *like*, which compares two individuals, and clausal *like*, which
-  compares two sets of properties, are one function.
+  compares two sets of properties, are one function. Restriction to a set `A` of relevant
+  properties is intersection with `A`.
 * A degree modifier applies the degree predicate at its degree, so the positive and modified
-  forms are written `d ≤ sim P Q A`. Degrees are rational, being ratios of cardinalities.
-* The degree is `0` when neither item has a relevant property, where the paper leaves it
-  undefined.
-* GEN is that of an arbitrary normality. The propositions of the disjunction result are indexed
-  by worlds, each with its own normality and its own assignment of properties.
-* The alternatives of the disjunctive statement are the two single statements, with or without
-  the conjunctive alternative, whose restrictor is the intersection of the two.
+  forms are written `d ≤ sim P Q`. Degrees are rational, being ratios of cardinalities.
+* The degree is `1` when neither item has a relevant property, where the paper leaves it
+  undefined, so that having the same properties is degree `1` without exception.
+* The paper prints the entry with GEN over individuals, and over pairs of an individual and a
+  world or an event in its extensions. Cases here are pairs of an individual and an index
+  throughout; the entry over individuals is the case of a single index.
+* The propositions of the disjunction results are indexed by worlds, each with its own
+  determiner, assignment of properties and subject.
 * The rigid topic and comment structure that keeps quantificational adverbs from binding the
-  complement, GEN over times, the embedding under appearance verbs and the adverbial use over
-  events are not formalized.
+  complement, the embedding under appearance verbs and the adverbial use over events are not
+  formalized.
 
 ## References
 
@@ -64,7 +68,7 @@ against the two yields their conjunction.
 * [partee-1987]
 * [kriz-2016]
 * [krifka-etal-1995]
-* [kennedy-mcnally-2005]
+* [cohen-1999a]
 * [fox-2007]
 * [kraus-lehmann-magidor-1990]
 -/
@@ -73,265 +77,305 @@ against the two yields their conjunction.
 
 namespace Guerrini2026b
 
-open Finset Genericity Quantifier Homogeneity Exhaustification
+open Finset Nonmonotonic Quantifier Exhaustification MeasureTheory
+open scoped ENNReal
 
-variable {ι E W : Type*} [DecidableEq ι] {P Q A : Finset ι}
+variable {ι E T W : Type*} [DecidableEq ι] {P Q : Finset ι}
 
 /-! ### The degree of similarity -/
 
-/-- (23), (68): the degree to which two items with properties `P` and `Q` are alike in the
-relevant properties `A` is the number of properties of `A` they share, divided by the larger of
-the numbers each has. -/
-def sim (P Q A : Finset ι) : ℚ := #(P ∩ Q ∩ A) / (max #(P ∩ A) #(Q ∩ A) : ℕ)
+/-- (23), (68): the degree to which two items with relevant properties `P` and `Q` are alike is
+the number of properties they share, divided by the larger of the numbers each has. -/
+def sim (P Q : Finset ι) : ℚ := if P ∪ Q = ∅ then 1 else #(P ∩ Q) / (max #P #Q : ℕ)
 
 -- (33)
-theorem sim_comm (P Q A : Finset ι) : sim P Q A = sim Q P A := by
-  rw [sim, sim, inter_comm P Q, max_comm]
+theorem sim_comm (P Q : Finset ι) : sim P Q = sim Q P := by
+  rw [sim, sim, union_comm, inter_comm, max_comm]
 
-theorem sim_nonneg (P Q A : Finset ι) : 0 ≤ sim P Q A :=
-  div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+theorem sim_nonneg (P Q : Finset ι) : 0 ≤ sim P Q := by
+  unfold sim
+  split_ifs
+  exacts [zero_le_one, div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
 
-theorem sim_le_one (P Q A : Finset ι) : sim P Q A ≤ 1 :=
-  div_le_one_of_le₀ (Nat.cast_le.2 <|
-    (card_le_card (inter_subset_inter_right inter_subset_left)).trans (le_max_left _ _))
-    (Nat.cast_nonneg _)
+theorem sim_le_one (P Q : Finset ι) : sim P Q ≤ 1 := by
+  unfold sim
+  split_ifs
+  · exact le_rfl
+  · exact div_le_one_of_le₀ (Nat.cast_le.2 <|
+      (card_le_card inter_subset_left).trans (le_max_left _ _)) (Nat.cast_nonneg _)
 
--- (8), (9): the scale is closed, so it licenses maximizers and minimizers
-theorem licenses_endpointModifier (m : EndpointModifier) :
-    (Boundedness.ofOrder (Set.Icc (0 : ℚ) 1)).Licenses m := by
-  rw [Boundedness.ofOrder_Icc zero_le_one]; cases m <;> trivial
+private theorem sim_eq_div {n m : ℕ} (h : P ∪ Q ≠ ∅) (hn : #(P ∩ Q) = n) (hm : max #P #Q = m) :
+    sim P Q = n / m := by
+  simp only [sim, h, ↓reduceIte, hn, hm]
 
-private theorem sim_eq_div {n m : ℕ} (hn : #(P ∩ Q ∩ A) = n)
-    (hm : max #(P ∩ A) #(Q ∩ A) = m) : sim P Q A = n / m := by
-  rw [sim, hn, hm]
-
-theorem sim_eq_zero_iff : sim P Q A = 0 ↔ P ∩ Q ∩ A = ∅ := by
-  rw [sim, div_eq_zero_iff, Nat.cast_eq_zero, Nat.cast_eq_zero, card_eq_zero]
-  refine or_iff_left_of_imp fun h ↦ subset_empty.1 ?_
-  have h₀ : #(P ∩ A) = 0 := Nat.le_zero.1 (h ▸ le_max_left _ _)
-  exact (inter_subset_inter_right inter_subset_left).trans (card_eq_zero.1 h₀).subset
-
-theorem sim_eq_one_iff : sim P Q A = 1 ↔ P ∩ A = Q ∩ A ∧ (P ∩ A).Nonempty := by
-  have hP : P ∩ Q ∩ A ⊆ P ∩ A := inter_subset_inter_right inter_subset_left
-  have hQ : P ∩ Q ∩ A ⊆ Q ∩ A := inter_subset_inter_right inter_subset_right
+theorem sim_eq_one_iff : sim P Q = 1 ↔ P = Q := by
   constructor
   · intro h
-    have hm : max #(P ∩ A) #(Q ∩ A) ≠ 0 := fun h0 ↦ by simp [sim, h0] at h
-    have hn : #(P ∩ Q ∩ A) = max #(P ∩ A) #(Q ∩ A) :=
-      Nat.cast_injective (R := ℚ) ((div_eq_one_iff_eq (Nat.cast_ne_zero.2 hm)).1 h)
-    have h₁ := eq_of_subset_of_card_le hP ((le_max_left _ _).trans_eq hn.symm)
-    have h₂ := eq_of_subset_of_card_le hQ ((le_max_right _ _).trans_eq hn.symm)
-    exact ⟨h₁.symm.trans h₂, card_pos.1 (by rw [← h₁, hn]; exact Nat.pos_of_ne_zero hm)⟩
-  · rintro ⟨h, hne⟩
-    have hPQ : P ∩ Q ∩ A = P ∩ A := by
-      ext i
-      have := Finset.ext_iff.1 h i
-      simp only [mem_inter] at this ⊢
-      tauto
-    rw [sim, hPQ, ← h, max_self, div_self (Nat.cast_ne_zero.2 hne.card_pos.ne')]
+    by_cases hPQ : P ∪ Q = ∅
+    · rw [(union_eq_empty.1 hPQ).1, (union_eq_empty.1 hPQ).2]
+    · simp only [sim, hPQ, ↓reduceIte] at h
+      have hm : max #P #Q ≠ 0 := fun h0 ↦ by simp [h0] at h
+      have hn : #(P ∩ Q) = max #P #Q :=
+        Nat.cast_injective (R := ℚ) ((div_eq_one_iff_eq (Nat.cast_ne_zero.2 hm)).1 h)
+      have h₁ := eq_of_subset_of_card_le inter_subset_left ((le_max_left _ _).trans_eq hn.symm)
+      have h₂ := eq_of_subset_of_card_le inter_subset_right ((le_max_right _ _).trans_eq hn.symm)
+      exact h₁.symm.trans h₂
+  · rintro rfl
+    by_cases hP : P ∪ P = ∅
+    · simp only [sim, hP, ↓reduceIte]
+    · have hne : #P ≠ 0 := card_ne_zero.2 (nonempty_iff_ne_empty.2 (by simpa using hP))
+      simp only [sim, hP, ↓reduceIte, inter_self, max_self]
+      exact div_self (Nat.cast_ne_zero.2 hne)
 
-/-! ### Respects -/
-
-section Respects
-
-variable {D : Finset (Finset ι)}
-
-theorem sim_biUnion_eq_zero_iff : sim P Q (D.biUnion id) = 0 ↔ ∀ A ∈ D, sim P Q A = 0 := by
-  simp only [sim_eq_zero_iff, eq_empty_iff_forall_notMem, mem_inter, mem_biUnion, id]
-  grind
+theorem sim_eq_zero_iff : sim P Q = 0 ↔ P ∩ Q = ∅ ∧ (P ∪ Q).Nonempty := by
+  by_cases h : P ∪ Q = ∅
+  · simp [sim, h]
+  · have hm : max #P #Q ≠ 0 := fun h0 ↦ h <| union_eq_empty.2
+      ⟨card_eq_zero.1 (Nat.le_zero.1 (h0 ▸ le_max_left _ _)),
+        card_eq_zero.1 (Nat.le_zero.1 (h0 ▸ le_max_right _ _))⟩
+    simp only [sim, h, ↓reduceIte]
+    rw [div_eq_zero_iff, Nat.cast_eq_zero, Nat.cast_eq_zero, card_eq_zero, or_iff_left hm,
+      and_iff_left (nonempty_iff_ne_empty.2 h)]
 
 -- (40): *exactly like* over the respects together is *exactly like in every respect*
-theorem sim_biUnion_eq_one_iff (hD : D.Nonempty) (h : ∀ A ∈ D, (P ∩ A).Nonempty) :
-    sim P Q (D.biUnion id) = 1 ↔ ∀ A ∈ D, sim P Q A = 1 := by
-  obtain ⟨A₀, hA₀⟩ := hD
+theorem sim_biUnion_eq_one_iff {D : Finset (Finset ι)} :
+    sim (P ∩ D.biUnion id) (Q ∩ D.biUnion id) = 1 ↔ ∀ A ∈ D, sim (P ∩ A) (Q ∩ A) = 1 := by
   simp only [sim_eq_one_iff, Finset.ext_iff, mem_inter, mem_biUnion, id]
-  refine ⟨fun ⟨hi, _⟩ A hA ↦ ⟨fun i ↦ ?_, h A hA⟩, fun hi ↦ ⟨fun i ↦ ?_, ?_⟩⟩
-  · have := hi i
+  refine ⟨fun h A hA i ↦ ?_, fun h i ↦ ?_⟩
+  · have := h i
     grind
-  · have := fun A hA ↦ (hi A hA).1 i
-    grind
-  · exact (h A₀ hA₀).mono (inter_subset_inter_left (subset_biUnion_of_mem id hA₀))
-
-end Respects
+  · constructor <;> rintro ⟨hi, A, hA, hiA⟩
+    exacts [⟨((h A hA i).1 ⟨hi, hiA⟩).1, A, hA, hiA⟩, ⟨((h A hA i).2 ⟨hi, hiA⟩).1, A, hA, hiA⟩]
 
 /-! ### Homogeneity over properties -/
 
-/-- (52): the positive form of *like* is true when the two items share every relevant property
-either has, false when they share none, and undefined otherwise. -/
-def posLike (P Q A : Finset ι) : Trivalent :=
-  if sim P Q A = 1 then .true else if sim P Q A = 0 then .false else .undefined
+/-- (52): the positive form of *like* is true when the two items have the same relevant
+properties, false when they share none, and undefined otherwise. -/
+def posLike (P Q : Finset ι) : Trivalent :=
+  if sim P Q = 1 then .true else if sim P Q = 0 then .false else .undefined
 
-theorem posLike_eq_true_iff : posLike P Q A = .true ↔ sim P Q A = 1 := by
+theorem posLike_eq_true_iff : posLike P Q = .true ↔ sim P Q = 1 := by
   unfold posLike; split_ifs <;> simp_all
 
--- (45b)
-theorem posLike_eq_false_iff : posLike P Q A = .false ↔ P ∩ Q ∩ A = ∅ := by
-  rw [← sim_eq_zero_iff]
-  unfold posLike
-  split_ifs with h₁ h₀ <;> simp_all
+theorem posLike_eq_false_iff : posLike P Q = .false ↔ sim P Q = 0 := by
+  unfold posLike; split_ifs <;> simp_all
+
+-- (103): strict truth is meeting every threshold
+theorem posLike_eq_true_iff_forall : posLike P Q = .true ↔ ∀ θ ≤ 1, θ ≤ sim P Q :=
+  posLike_eq_true_iff.trans
+    ⟨fun h _ hθ ↦ h ▸ hθ, fun h ↦ (sim_le_one P Q).antisymm (h 1 le_rfl)⟩
+
+-- (103): strict falsity is meeting no positive threshold
+theorem posLike_eq_false_iff_forall : posLike P Q = .false ↔ ∀ θ, 0 < θ → ¬ θ ≤ sim P Q :=
+  posLike_eq_false_iff.trans
+    ⟨fun h _ hθ ↦ h ▸ hθ.not_ge, fun h ↦ by_contra fun h0 ↦
+      h _ ((sim_nonneg P Q).lt_of_ne' h0) le_rfl⟩
 
 /-- The positive form of *like* is the supervaluation, over the relevant properties that either
 item has, of the statement that both have the property. -/
-theorem posLike_eq_supervaluation (h : ((P ∪ Q) ∩ A).Nonempty) :
-    posLike P Q A = Trivalent.supervaluation ((P ∪ Q) ∩ A) (· ∈ P ∩ Q) := by
-  rcases hs : Trivalent.supervaluation ((P ∪ Q) ∩ A) (· ∈ P ∩ Q) with _ | _ | _
+theorem posLike_eq_supervaluation :
+    posLike P Q = Trivalent.supervaluation (P ∪ Q) (· ∈ P ∩ Q) := by
+  rcases hs : Trivalent.supervaluation (P ∪ Q) (· ∈ P ∩ Q) with _ | _ | _
   · rw [Trivalent.supervaluation_eq_false_iff] at hs
-    refine posLike_eq_false_iff.2 (eq_empty_of_forall_notMem fun i hi ↦ ?_)
-    have := hs.2 i
-    grind
+    exact posLike_eq_false_iff.2 (sim_eq_zero_iff.2 ⟨eq_empty_of_forall_notMem fun i hi ↦
+      hs.2 i (mem_union_left _ (mem_inter.1 hi).1) hi, hs.1⟩)
   · rw [Trivalent.supervaluation_eq_undefined_iff] at hs
-    obtain ⟨⟨i, hi, hiPQ⟩, j, hj, hjPQ⟩ := hs
-    have h₁ : posLike P Q A ≠ .true := fun ht ↦ by
-      have := (sim_eq_one_iff.1 (posLike_eq_true_iff.1 ht)).1
-      rw [Finset.ext_iff] at this
-      have := this j
-      grind
-    have h₀ : posLike P Q A ≠ .false := fun hf ↦ by
-      have := posLike_eq_false_iff.1 hf
-      rw [Finset.ext_iff] at this
-      have := this i
-      grind
+    obtain ⟨⟨i, -, hi⟩, j, hj, hjPQ⟩ := hs
+    have h₁ : posLike P Q ≠ .true := fun ht ↦ by
+      obtain rfl := sim_eq_one_iff.1 (posLike_eq_true_iff.1 ht)
+      simp at hj hjPQ
+      exact hjPQ hj
+    have h₀ : posLike P Q ≠ .false := fun hf ↦ by
+      have := (sim_eq_zero_iff.1 (posLike_eq_false_iff.1 hf)).1
+      exact notMem_empty i (this ▸ hi)
     exact ((Trivalent.trichotomy _).resolve_left h₀).resolve_right h₁
   · rw [Trivalent.supervaluation_eq_true_iff] at hs
-    obtain ⟨k, hk⟩ := h
-    have hk' := hs k hk
-    refine posLike_eq_true_iff.2 (sim_eq_one_iff.2 ⟨Finset.ext fun i ↦ ?_, k, ?_⟩)
-    · have := hs i
-      grind
-    · grind
-
-section Usable
-
-variable (F : W → E → Finset ι) (q : Setoid W) (x y : E) (A : Finset ι) {w : W}
-
--- (51): *exactly like* has no non-maximal use
-theorem sim_eq_one_of_usable_exactly
-    (h : usable q (fun v ↦ .ofProp (posLike (F v x) (F v y) A = .true)) w) :
-    sim (F w x) (F w y) A = 1 :=
-  posLike_eq_true_iff.1 <| Trivalent.ofProp_eq_true_iff.1 <|
-    metaAssert_prevents_nonmax q (fun v ↦ posLike (F v x) (F v y) A) w h
-
--- (50): where *like* is used non-maximally, *a bit unlike* cannot address the issue
-theorem not_addressesIssue_lt_one (h : usable q (fun v ↦ posLike (F v x) (F v y) A) w)
-    (hw : sim (F w x) (F w y) A < 1) :
-    ¬ addressesIssue q fun v ↦ .ofProp (sim (F v x) (F v y) A < 1) :=
-  exception_unaddressable q _ _ w h (Trivalent.ofProp_eq_true_iff.2 hw) fun _ hv ↦
-    Trivalent.ofProp_eq_false_iff.2 (posLike_eq_true_iff.1 hv).not_lt
-
-end Usable
+    exact posLike_eq_true_iff.2 (sim_eq_one_iff.2 (Finset.ext fun i ↦
+      ⟨fun hi ↦ (mem_inter.1 (hs i (mem_union_left _ hi))).2,
+        fun hi ↦ (mem_inter.1 (hs i (mem_union_right _ hi))).1⟩))
 
 /-! ### Lexical genericity -/
 
 section Like
 
-variable (N : Normality E) (F : E → Finset ι) {Q₁ Q₂ : Quantifier E} {L L' : Set E}
-  (A : Finset ι) (d : ℚ) (x : E)
+variable (G : Det (E × T)) (F : E × T → Finset ι) (C : Set T) (d : ℚ) (P : Finset ι)
+  {Q₁ Q₂ : Quantifier E} {L L' : Set E} {j : E} {t : T}
 
-/-- (101): `x` is like the quantifier `Q` to degree `d` when GEN, restricted to the predicative
-content of `Q`, holds of the individuals that `x` resembles to degree `d`. -/
-def like (Q : Quantifier E) : Prop := N.gen (BE Q) {y | d ≤ sim (F x) (F y) A}
+/-- (101): an item with properties `P` is like the quantifier `Q` to degree `d` when the generic
+determiner `G`, restricted to the cases of the predicative content of `Q` at the indices `C`,
+holds of the cases that the item resembles to degree `d`. -/
+def like (Q : Quantifier E) : Prop := G (BE Q ×ˢ C) {c | d ≤ sim P (F c)}
 
-variable {N F A d x}
+variable {G F C d P}
 
 -- (104): the general reading
-theorem like_some : like N F A d x (Det.some L) ↔ ∀ y ∈ N.normal L, d ≤ sim (F x) (F y) A := by
-  rw [like, BE_some]; rfl
+theorem like_some : like G F C d P (Det.some L) ↔ G (L ×ˢ C) {c | d ≤ sim P (F c)} := by
+  rw [like, BE_some]
 
-/-- *Like John* is the similarity of the first layer exactly when John is a normal case of
-himself. -/
-theorem like_individual {j : E} (h : (N.normal {j}).Nonempty) :
-    like N F A d x (individual j) ↔ d ≤ sim (F x) (F j) A := by
-  rw [like, BE_individual, N.gen_singleton_iff h]; rfl
+/-- (120): *like John* at a single index is the similarity of the first layer when the generic
+determiner on a single case says that the matrix holds of it. -/
+theorem like_individual (hG : ∀ S, G {(j, t)} S ↔ (j, t) ∈ S) :
+    like G F {t} d P (individual j) ↔ d ≤ sim P (F (j, t)) := by
+  rw [like, BE_individual, Set.singleton_prod_singleton]
+  exact hG _
 
--- (106): the specific reading
-theorem some_like_individual (h : ∀ z, (N.normal {z}).Nonempty) :
-    Det.some L {z | like N F A d x (individual z)} ↔ ∃ z ∈ L, d ≤ sim (F x) (F z) A :=
-  exists_congr fun z ↦ and_congr_right fun _ ↦ like_individual (h z)
+theorem like_individual_gen {N : Selection (E × T)} (h : (N.select {(j, t)}).Nonempty) :
+    like N.gen F {t} d P (individual j) ↔ d ≤ sim P (F (j, t)) :=
+  like_individual fun _ ↦ N.gen_singleton_iff h
 
--- (83): *like a typical lawyer*
-theorem like_some_normal (h : N.comp N = N) :
-    like N F A d x (Det.some (N.normal L)) ↔ like N F A d x (Det.some L) := by
-  rw [like, like, BE_some, BE_some, Normality.gen_normal, h]
+theorem like_individual_freq [MeasurableSpace (E × T)] [DiscreteMeasurableSpace (E × T)]
+    {μ : Measure (E × T)} [IsFiniteMeasure μ] {θ : ℝ≥0∞} (h : μ {(j, t)} ≠ 0) (hθ : θ < 1) :
+    like (freq μ (θ < ·)) F {t} d P (individual j) ↔ d ≤ sim P (F (j, t)) :=
+  like_individual fun _ ↦ freq_lt_singleton_iff h hθ
 
-/-- Under a monotone normality, as when GEN quantifies over the cases in a fixed set, *like a
-lawyer* entails *like a British lawyer*. -/
-theorem like_some_anti (hN : Monotone N.normal) (h : L' ⊆ L)
-    (hL : like N F A d x (Det.some L)) : like N F A d x (Det.some L') :=
-  like_some.2 fun y hy ↦ like_some.1 hL y (hN h hy)
-
--- (72), (73): with the normal lawyers the non-British ones, neither statement entails the other
-theorem exists_like_some_not_like_some :
-    ∃ (N : Normality Bool) (F : Bool → Finset Bool) (x x' : Bool),
-      (like N F univ 1 x (Det.some .univ) ∧ ¬ like N F univ 1 x (Det.some {true})) ∧
-        ¬ like N F univ 1 x' (Det.some .univ) ∧ like N F univ 1 x' (Det.some {true}) := by
-  refine ⟨⟨fun R ↦ {y | y ∈ R ∧ (false ∈ R → y = false)}, fun _ _ h ↦ h.1⟩, fun b ↦ {b},
-    false, true, ?_⟩
-  simp only [like_some]
-  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
-  · rintro y ⟨-, hy⟩
-    rw [hy (Set.mem_univ _)]
-    decide +kernel
-  · exact fun h ↦ absurd (h true ⟨rfl, fun h ↦ (Bool.false_ne_true h).elim⟩) (by decide +kernel)
-  · exact fun h ↦ absurd (h false ⟨Set.mem_univ _, fun _ ↦ rfl⟩) (by decide +kernel)
-  · rintro y ⟨rfl, -⟩
-    decide +kernel
-
-/-- (115a): with two lawyers nobody is every lawyer, so being like *every lawyer* holds
-trivially in the scope of GEN. -/
-theorem like_every (hL : L.Nontrivial) : like N F A d x (Det.every L) := by
+/-- (115a): with two lawyers nobody is every lawyer, so being like *every lawyer* in the scope
+of the generic determiner is its verdict on the empty restrictor. -/
+theorem like_every (hL : L.Nontrivial) :
+    like G F C d P (Det.every L) ↔ G ∅ {c | d ≤ sim P (F c)} := by
   have : BE (Det.every L) = ∅ := Set.eq_empty_of_forall_notMem fun z hz ↦
     hL.not_subset_singleton hz
-  rw [like, this]
-  exact (N.normal_subset ∅).trans (Set.empty_subset _)
+  rw [like, this, Set.empty_prod]
 
--- (109): a disjunctive complement restricts GEN by a union
+/-- (72), (73): under a generic determiner that weakens with its restrictor, *like a lawyer*
+entails *like a British lawyer*. -/
+theorem like_some_anti (hG : G.RestrictorAntitone) (h : L' ⊆ L)
+    (hL : like G F C d P (Det.some L)) : like G F C d P (Det.some L') :=
+  like_some.2 (hG _ (Set.prod_mono h subset_rfl) (like_some.1 hL))
+
+-- (83): *like a typical lawyer*
+theorem like_some_iff_gen_normal {N : Selection (E × T)} (h : IsIdempotentElem N) :
+    like N.gen F C d P (Det.some L) ↔ N.gen (N.select (L ×ˢ C)) {c | d ≤ sim P (F c)} :=
+  like_some.trans (N.gen_select_iff h).symm
+
+-- (109): a disjunctive complement restricts the generic determiner by a union
 theorem like_sup :
-    like N F A d x (Q₁ ⊔ Q₂) ↔ N.gen (BE Q₁ ∪ BE Q₂) {y | d ≤ sim (F x) (F y) A} := by
-  rw [like, map_sup]
+    like G F C d P (Q₁ ⊔ Q₂) ↔ G (BE Q₁ ×ˢ C ∪ BE Q₂ ×ˢ C) {c | d ≤ sim P (F c)} := by
+  rw [like, map_sup, Set.union_prod]
 
 end Like
+
+/-! ### Two models -/
+
+private theorem mem_minimals_univ {c : Bool × Unit} :
+    c ∈ (inferInstance : Preorder (Bool × Unit)).minimals (.univ ×ˢ .univ) ↔ c.1 = false := by
+  obtain ⟨b, u⟩ := c
+  refine ⟨fun hc ↦ ?_, ?_⟩
+  · have := hc.2 (y := (false, ())) (by simp) (Prod.mk_le_mk.2 ⟨Bool.false_le _, le_rfl⟩)
+    cases b
+    · rfl
+    · exact absurd (show true ≤ false from this.1) (by decide)
+  · rintro rfl
+    exact ⟨by simp, fun _ _ h ↦ Prod.mk_le_mk.2 ⟨Bool.false_le _, le_rfl⟩⟩
+
+private theorem mem_minimals_true {c : Bool × Unit} :
+    c ∈ (inferInstance : Preorder (Bool × Unit)).minimals ({true} ×ˢ .univ) ↔ c.1 = true := by
+  obtain ⟨b, u⟩ := c
+  refine ⟨fun hc ↦ by simpa using hc.1, ?_⟩
+  rintro rfl
+  exact ⟨by simp, fun y hy _ ↦ Prod.mk_le_mk.2 ⟨by simp_all, le_rfl⟩⟩
+
+-- (72), (73): with the non-British lawyers the more normal, neither statement entails the other
+theorem exists_like_some_not_like_some :
+    ∃ (N : Selection (Bool × Unit)) (F : Bool × Unit → Finset Bool) (P P' : Finset Bool),
+      (like N.gen F .univ 1 P (Det.some .univ) ∧ ¬ like N.gen F .univ 1 P (Det.some {true})) ∧
+        ¬ like N.gen F .univ 1 P' (Det.some .univ) ∧ like N.gen F .univ 1 P' (Det.some {true}) := by
+  have h₀ : ¬ (1 : ℚ) ≤ 0 := by norm_num
+  have h01 : sim ({false} : Finset Bool) {true} = 0 := sim_eq_zero_iff.2 ⟨by decide, by decide⟩
+  have h10 : sim ({true} : Finset Bool) {false} = 0 := sim_eq_zero_iff.2 ⟨by decide, by decide⟩
+  refine ⟨.minimals inferInstance, fun c ↦ {c.1}, {false}, {true}, ⟨?_, ?_⟩, ?_, ?_⟩
+  · exact like_some.2 fun c hc ↦ (sim_eq_one_iff.2 (by rw [mem_minimals_univ.1 hc])).ge
+  · intro h
+    have h1 := like_some.1 h ((mem_minimals_true (c := (true, ()))).2 rfl)
+    exact h₀ (h1.trans_eq h01)
+  · intro h
+    have h1 := like_some.1 h ((mem_minimals_univ (c := (false, ()))).2 rfl)
+    exact h₀ (h1.trans_eq h10)
+  · exact like_some.2 fun c hc ↦ (sim_eq_one_iff.2 (by rw [mem_minimals_true.1 hc])).ge
+
+/-- The properties of John (`false`) and Bob (`true`) now (`false`) and usually (`true`). -/
+private def gait : Bool × Bool → Finset (Fin 3)
+  | (false, false) => {0}
+  | (false, true) => {1}
+  | (true, true) => {0}
+  | (true, false) => {2}
+
+-- (132): John now is like Bob, who is usually as John is now, and Bob now is not like John
+theorem exists_like_not_symm :
+    ∃ (N : Selection (Bool × Bool)) (F : Bool × Bool → Finset (Fin 3)),
+      like N.gen F .univ 1 (F (false, false)) (individual true) ∧
+        ¬ like N.gen F .univ 1 (F (true, false)) (individual false) := by
+  refine ⟨.restrict {c | c.2 = true}, gait, ?_, fun h ↦ ?_⟩
+  · rw [like, BE_individual]
+    rintro ⟨e, t⟩ ⟨ht, he⟩
+    obtain rfl : t = true := ht
+    obtain rfl : e = true := by simpa using he
+    exact (sim_eq_one_iff.2 rfl).ge
+  · rw [like, BE_individual] at h
+    have h1 : (1 : ℚ) ≤ sim (gait (true, false)) (gait (false, true)) :=
+      h ⟨rfl, by simp⟩
+    rw [sim_eq_zero_iff.2 ⟨by decide, by decide⟩] at h1
+    exact absurd h1 (by norm_num)
 
 /-! ### Disjunction -/
 
 section Disjunction
 
-variable (N : W → Normality E) (F : W → E → Finset ι) (A : Finset ι) (d : ℚ) (x : E)
+variable (F : W → E × T → Finset ι) (C : Set T) (d : ℚ) (P : W → Finset ι)
   {Q₁ Q₂ : Quantifier E}
 
-/-- The proposition that `x` is like `Q` to degree `d`. -/
-def likeProp (Q : Quantifier E) : Set W := {w | like (N w) (F w) A d x Q}
+section Normality
 
-local notation "𝓛" => likeProp N F A d x
+variable (N : W → Selection (E × T))
 
-variable {N F A d x} (hN : ∀ w, Nonmonotonic.IsRational (N w).gen)
-include hN
+set_option quotPrecheck false in
+local notation "𝓛" => fun Q : Quantifier E ↦ {w | like (N w).gen (F w) C d (P w) Q}
 
-theorem likeProp_sup_subset_union : 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₁ ∪ 𝓛 Q₂ :=
-  fun w hw ↦ (hN w).disjunctiveRationality (like_sup.1 hw)
+variable {F C d P N} (hU : ∀ w, (N w).Unions) (hD : ∀ w, (N w).DisjunctivelyRational)
+include hU hD
 
-theorem likeProp_inter_subset_sup : 𝓛 Q₁ ∩ 𝓛 Q₂ ⊆ 𝓛 (Q₁ ⊔ Q₂) :=
-  fun w hw ↦ like_sup.2 ((hN w).or hw.1 hw.2)
-
-/-- (110): under a rational GEN, a disjunctive *like* statement that entails neither of the two
-single statements strengthens, exhaustified against them, to their conjunction. -/
-theorem exhII_likeProp_sup (h₁ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₁) (h₂ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₂)
+/-- (110): under a GEN with the unions condition and disjunctive rationality, a disjunctive
+*like* statement that entails neither of the two single statements strengthens, exhaustified
+against them, to their conjunction. -/
+theorem exhII_like_sup_gen (h₁ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₁) (h₂ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₂)
     (h : (𝓛 Q₁ ∩ 𝓛 Q₂).Nonempty) :
-    exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂} (𝓛 (Q₁ ⊔ Q₂)) = 𝓛 Q₁ ∩ 𝓛 Q₂ := by
-  have hsub : 𝓛 Q₁ ∩ 𝓛 Q₂ ⊆ 𝓛 (Q₁ ⊔ Q₂) := likeProp_inter_subset_sup hN
-  rw [exhII_eq_inter_of_subset_union (likeProp_sup_subset_union hN) (Set.sdiff_nonempty.2 h₁)
-    (Set.sdiff_nonempty.2 h₂) (by rwa [Set.inter_assoc, Set.inter_eq_right.2 hsub]),
-    Set.inter_assoc, Set.inter_eq_right.2 hsub]
+    exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂} (𝓛 (Q₁ ⊔ Q₂)) = 𝓛 Q₁ ∩ 𝓛 Q₂ :=
+  exhII_eq_inter_of_inter_subset
+    (fun w hw ↦ (hD w).gen_or (like_sup.1 hw))
+    (fun w hw ↦ like_sup.2 ((hU w).gen_union hw.1 hw.2)) h₁ h₂ h
 
 -- fn. 29: the conjunctive alternative restricts GEN by an intersection and is denied
-theorem exhII_likeProp_sup_inf (h₁ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q₁, w ∉ 𝓛 Q₂ ∪ 𝓛 (Q₁ ⊓ Q₂))
+theorem exhII_like_sup_inf_gen (h₁ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q₁, w ∉ 𝓛 Q₂ ∪ 𝓛 (Q₁ ⊓ Q₂))
     (h₂ : ∃ w ∈ 𝓛 (Q₁ ⊔ Q₂) ∩ 𝓛 Q₂, w ∉ 𝓛 Q₁ ∪ 𝓛 (Q₁ ⊓ Q₂))
     (h : ∃ w ∈ 𝓛 Q₁ ∩ 𝓛 Q₂, w ∉ 𝓛 (Q₁ ⊓ Q₂)) :
     exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂, 𝓛 (Q₁ ⊓ Q₂)} (𝓛 (Q₁ ⊔ Q₂)) =
       (𝓛 Q₁ ∩ 𝓛 Q₂) \ 𝓛 (Q₁ ⊓ Q₂) := by
-  have hsub : 𝓛 Q₁ ∩ 𝓛 Q₂ ⊆ 𝓛 (Q₁ ⊔ Q₂) := likeProp_inter_subset_sup hN
+  have hsub : 𝓛 Q₁ ∩ 𝓛 Q₂ ⊆ 𝓛 (Q₁ ⊔ Q₂) := fun w hw ↦ like_sup.2 ((hU w).gen_union hw.1 hw.2)
   obtain ⟨w, hw, hwc⟩ := h
-  rw [exhII_pair (likeProp_sup_subset_union hN) h₁ h₂ ⟨w, ⟨⟨hsub hw, hw.1⟩, hw.2⟩, hwc⟩,
-    Set.inter_assoc, Set.inter_eq_right.2 hsub]
+  rw [exhII_pair (fun w hw ↦ (hD w).gen_or (like_sup.1 hw)) h₁ h₂
+    ⟨w, ⟨⟨hsub hw, hw.1⟩, hw.2⟩, hwc⟩, Set.inter_assoc, Set.inter_eq_right.2 hsub]
+
+end Normality
+
+section Frequency
+
+variable [MeasurableSpace (E × T)] [DiscreteMeasurableSpace (E × T)]
+  (μ : W → Measure (E × T)) [∀ w, IsFiniteMeasure (μ w)] (θ : ℝ≥0∞)
+
+set_option quotPrecheck false in
+local notation "𝓛" => fun Q : Quantifier E ↦ {w | like (freq (μ w) (θ < ·)) (F w) C d (P w) Q}
+
+variable {F C d P μ θ}
+
+-- (110): under a threshold on prevalence, for complements with disjoint predicative contents
+theorem exhII_like_sup_freq (hd : Disjoint (BE Q₁) (BE Q₂)) (h₁ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₁)
+    (h₂ : ¬ 𝓛 (Q₁ ⊔ Q₂) ⊆ 𝓛 Q₂) (h : (𝓛 Q₁ ∩ 𝓛 Q₂).Nonempty) :
+    exhᴵᴱ⁺ᴵᴵ {𝓛 (Q₁ ⊔ Q₂), 𝓛 Q₁, 𝓛 Q₂} (𝓛 (Q₁ ⊔ Q₂)) = 𝓛 Q₁ ∩ 𝓛 Q₂ :=
+  have hd' : Disjoint (BE Q₁ ×ˢ C) (BE Q₂ ×ˢ C) := Set.disjoint_prod.2 (.inl hd)
+  exhII_eq_inter_of_inter_subset
+    (fun _ hw ↦ freq_lt_or_of_union hd' (like_sup.1 hw))
+    (fun _ hw ↦ like_sup.2 (freq_lt_union hd' hw.1 hw.2)) h₁ h₂ h
+
+end Frequency
 
 end Disjunction
 
@@ -370,19 +414,25 @@ def p2 : Finset Substance := {xenon, methane, silicateRock, carbonateRock, water
 
 -- (16), (17): alike to the same degree overall, but only P2 to a higher degree in some respect
 theorem sim_respects :
-    sim p1 earth (respects.biUnion id) = 1 / 3 ∧ sim p2 earth (respects.biUnion id) = 1 / 3 ∧
-      (∀ A ∈ respects, sim p1 earth A = 1 / 3) ∧ sim p2 earth surface = 1 := by
+    sim (p1 ∩ respects.biUnion id) (earth ∩ respects.biUnion id) = 1 / 3 ∧
+      sim (p2 ∩ respects.biUnion id) (earth ∩ respects.biUnion id) = 1 / 3 ∧
+      (∀ A ∈ respects, sim (p1 ∩ A) (earth ∩ A) = 1 / 3) ∧
+      sim (p2 ∩ surface) (earth ∩ surface) = 1 := by
   simp only [respects, mem_insert, mem_singleton, forall_eq_or_imp, forall_eq]
   refine ⟨?_, ?_, ⟨?_, ?_, ?_⟩, sim_eq_one_iff.2 (by decide)⟩
-  · exact (sim_eq_div (n := 3) (m := 9) (by decide) (by decide)).trans (by norm_num)
-  · exact (sim_eq_div (n := 3) (m := 9) (by decide) (by decide)).trans (by norm_num)
-  all_goals exact (sim_eq_div (n := 1) (m := 3) (by decide) (by decide)).trans (by norm_num)
+  · exact (sim_eq_div (n := 3) (m := 9) (by decide) (by decide) (by decide)).trans (by norm_num)
+  · exact (sim_eq_div (n := 3) (m := 9) (by decide) (by decide) (by decide)).trans (by norm_num)
+  all_goals
+    exact (sim_eq_div (n := 1) (m := 3) (by decide) (by decide) (by decide)).trans (by norm_num)
 
 -- (42)–(44), over one respect
 theorem posLike_respects :
-    posLike p2 earth surface = .true ∧ posLike p1 earth atmosphere = .undefined ∧
-      posLike p2 earth atmosphere = .false := by
-  decide +kernel
+    posLike (p2 ∩ surface) (earth ∩ surface) = .true ∧
+      posLike (p1 ∩ atmosphere) (earth ∩ atmosphere) = .undefined ∧
+      posLike (p2 ∩ atmosphere) (earth ∩ atmosphere) = .false :=
+  ⟨posLike_eq_true_iff.2 (sim_eq_one_iff.2 (by decide)),
+    by rw [posLike_eq_supervaluation]; decide,
+    posLike_eq_false_iff.2 (sim_eq_zero_iff.2 ⟨by decide, by decide⟩)⟩
 
 end Substance
 

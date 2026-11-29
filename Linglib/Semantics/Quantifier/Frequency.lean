@@ -1,0 +1,113 @@
+module
+
+public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Core.Probability.ConditionalProbability
+
+/-!
+# Frequency determiners
+
+A measure `μ` on a type `X` of cases gives each restrictor `R` and matrix `S` a prevalence, the
+conditional probability `μ[S | R]` of the matrix given the restrictor. A frequency determiner
+puts a requirement `c` on the prevalence, `freq μ c R S ↔ c (μ[S | R])`. The requirements
+`· = 0`, `0 < ·` and `· = 1` give *never*, *sometimes* and *always*, and `θ < ·` gives the
+generic operator with a threshold `θ` on prevalence.
+
+Over disjoint restrictors a threshold determiner holds of the union when it holds of both, and
+holds of one of the two when it holds of the union.
+
+## Main definitions
+
+* `Quantifier.freq`: the determiner that puts a requirement on the prevalence.
+
+## Main results
+
+* `Quantifier.freq_lt_union`, `Quantifier.freq_lt_or_of_union`: a threshold on prevalence over
+  the union of two disjoint restrictors.
+* `Quantifier.freq_lt_singleton_iff`: a threshold below one on a single case of positive measure
+  says that the matrix holds of it.
+
+## Implementation notes
+
+The conditional probability on a null restrictor is `0`, so a threshold determiner is false
+there.
+
+## References
+
+* [cohen-1999a]
+* [krifka-etal-1995]
+-/
+
+@[expose] public section
+
+namespace Quantifier
+
+open MeasureTheory ProbabilityTheory Set
+open scoped ENNReal
+
+variable {X : Type*} [MeasurableSpace X] (μ : Measure X)
+
+/-- The frequency determiner of a requirement `c` holds of a restrictor and a matrix when the
+conditional probability of the matrix given the restrictor meets `c`. -/
+def freq (c : ℝ≥0∞ → Prop) : Det X := fun R S ↦ c (μ[S | R])
+
+variable {μ} {R R' S : Set X} {c : ℝ≥0∞ → Prop} {θ : ℝ≥0∞}
+
+theorem scopeMonotone_freq (hc : Monotone c) : (freq μ c).ScopeMonotone :=
+  fun _ _ _ h ↦ hc (measure_mono h)
+
+theorem freq_inter_left (hR : MeasurableSet R) : freq μ c R (R ∩ S) ↔ freq μ c R S := by
+  rw [freq, freq, cond_inter_self hR]
+
+/-- A frequency determiner is conservative. -/
+theorem conservative_freq [DiscreteMeasurableSpace X] (c : ℝ≥0∞ → Prop) :
+    (freq μ c).Conservative :=
+  fun _ _ ↦ (freq_inter_left .of_discrete).symm
+
+section IsFiniteMeasure
+
+variable [IsFiniteMeasure μ]
+
+theorem freq_eq_zero_iff (hR : MeasurableSet R) : freq μ (· = 0) R S ↔ R ≤ᵐ[μ] Sᶜ :=
+  cond_apply_eq_zero_iff hR
+
+theorem freq_pos_iff (hR : MeasurableSet R) : freq μ (0 < ·) R S ↔ ¬ R ≤ᵐ[μ] Sᶜ :=
+  pos_iff_ne_zero.trans (cond_apply_eq_zero_iff hR).not
+
+theorem freq_eq_one_iff (hR : MeasurableSet R) (hS : MeasurableSet S) (h : μ R ≠ 0) :
+    freq μ (· = 1) R S ↔ R ≤ᵐ[μ] S :=
+  cond_apply_eq_one_iff hR hS h
+
+variable [DiscreteMeasurableSpace X]
+
+private theorem freq_lt_union_iff (h : Disjoint R R') :
+    freq μ (θ < ·) (R ∪ R') S ↔ θ * μ R + θ * μ R' < μ (R ∩ S) + μ (R' ∩ S) := by
+  rw [freq, lt_cond_iff_mul_lt .of_discrete, measure_union h .of_discrete, mul_add,
+    union_inter_distrib_right,
+    measure_union (h.mono inter_subset_left inter_subset_left) .of_discrete]
+
+/-- A threshold on prevalence that holds of two disjoint restrictors holds of their union. -/
+theorem freq_lt_union (h : Disjoint R R') (h₁ : freq μ (θ < ·) R S) (h₂ : freq μ (θ < ·) R' S) :
+    freq μ (θ < ·) (R ∪ R') S := by
+  rw [freq, lt_cond_iff_mul_lt .of_discrete] at h₁ h₂
+  exact (freq_lt_union_iff h).2 (ENNReal.add_lt_add h₁ h₂)
+
+/-- A threshold on prevalence that holds of the union of two disjoint restrictors holds of one
+of them. -/
+theorem freq_lt_or_of_union (h : Disjoint R R') (hS : freq μ (θ < ·) (R ∪ R') S) :
+    freq μ (θ < ·) R S ∨ freq μ (θ < ·) R' S := by
+  simp only [freq, lt_cond_iff_mul_lt (μ := μ) (MeasurableSet.of_discrete (s := R)),
+    lt_cond_iff_mul_lt (μ := μ) (MeasurableSet.of_discrete (s := R'))]
+  by_contra hne
+  rw [not_or, not_lt, not_lt] at hne
+  exact absurd ((freq_lt_union_iff h).1 hS) (not_lt.2 (add_le_add hne.1 hne.2))
+
+/-- A threshold below one on a single case of positive measure says that the matrix holds of
+it. -/
+theorem freq_lt_singleton_iff {a : X} (h : μ {a} ≠ 0) (hθ : θ < 1) :
+    freq μ (θ < ·) {a} S ↔ a ∈ S := by
+  rw [freq, cond_singleton μ h (measure_ne_top _ _), Measure.dirac_apply' _ .of_discrete]
+  by_cases ha : a ∈ S <;> simp [ha, hθ]
+
+end IsFiniteMeasure
+
+end Quantifier
