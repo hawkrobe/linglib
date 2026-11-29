@@ -134,7 +134,7 @@ theorem mustInView_of_forall_exists_le (hφ : φ ∈ f i) (h : ∀ u, ∃ v, (v 
     MustInView f φ i :=
   mustInView_iff_mem_necessity.2 fun u _ ↦
     let ⟨v, hvu, hv⟩ := h u
-    ⟨v, by simp, hvu, fun _ _ hzv ↦ hzv φ hφ hv⟩
+    ⟨v, by simp, hvu, fun _ _ hzv ↦ (Preorder.ofLowerSets_le_iff _ _ _).1 hzv φ hφ hv⟩
 
 -- A best world where `φ` fails refutes *must φ*
 theorem not_mustInView_of_mem_bestWorlds {u : W} (hu : u ∈ Background.bestWorlds ⊥ f i)
@@ -192,7 +192,8 @@ example : ¬ ∀ B ∈ consistentSubsets judgments, ⋂₀ B ⊆ p := by
 other judgment as it was. -/
 theorem must_p (w : World) : MustInView (Function.const World judgments) p w :=
   mustInView_of_forall_exists_le (by simp [judgments]) fun u ↦
-    ⟨(true, u.2), fun x hx _ ↦ by rcases hx with rfl | rfl | rfl <;> simp_all [p, q], rfl⟩
+    ⟨(true, u.2), (Preorder.ofLowerSets_le_iff _ _ _).2 fun x hx _ ↦ by
+      rcases hx with rfl | rfl | rfl <;> simp_all [p, q], rfl⟩
 
 -- (7) is false under Definition 7: no consistent superset of `{p, q}` implies `pᶜ` (p. 351)
 theorem not_must_compl_p (w : World) : ¬ MustInView (Function.const World judgments) pᶜ w :=
@@ -229,7 +230,9 @@ def recommendations' : Set (Set World) := {p, q, pᶜ}
 theorem not_must_q (w : World) : ¬ MustInView (Function.const World recommendations) q w := by
   refine not_mustInView_of_mem_bestWorlds (u := (false, false)) ⟨by simp, fun v _ hv ↦ ?_⟩
     (by simp [q])
-  have hpv : v ∉ p := hv pᶜ (by simp [recommendations]) (by simp [p])
+  have hpv : v ∉ p :=
+    (Preorder.ofLowerSets_le_iff _ _ _).1 hv pᶜ (by simp [recommendations]) (by simp [p])
+  refine (Preorder.ofLowerSets_le_iff _ _ _).2 ?_
   rintro x (rfl | rfl) hxv
   · exact absurd hxv.1 hpv
   · simp [p]
@@ -238,6 +241,7 @@ theorem not_must_q (w : World) : ¬ MustInView (Function.const World recommendat
 recommendation of its own, and practising it leaves every other recommendation as it was. -/
 theorem must_q (w : World) : MustInView (Function.const World recommendations') q w :=
   mustInView_of_forall_exists_le (by simp [recommendations']) fun u ↦
-    ⟨(u.1, true), fun x hx _ ↦ by rcases hx with rfl | rfl | rfl <;> simp_all [p, q], rfl⟩
+    ⟨(u.1, true), (Preorder.ofLowerSets_le_iff _ _ _).2 fun x hx _ ↦ by
+      rcases hx with rfl | rfl | rfl <;> simp_all [p, q], rfl⟩
 
 end Kratzer1977

@@ -176,7 +176,8 @@ theorem Background.LimitAssumption.of_finite [Finite W] (f g : Background W) (w 
 
 /-- An empty ordering source satisfies the Limit Assumption, every accessible world being best. -/
 theorem Background.LimitAssumption.bot (f : Background W) (w : W) : f.LimitAssumption ⊥ w :=
-  fun u hu ↦ ⟨u, (Background.bestWorlds_bot f w).symm ▸ hu, fun _ _ ↦ id⟩
+  fun u hu ↦ ⟨u, (Background.bestWorlds_bot f w).symm ▸ hu,
+    (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ _ ↦ id⟩
 
 /-- Under the Limit Assumption the necessities are the propositions true at every best
 world. -/
@@ -252,7 +253,8 @@ theorem Background.isRealistic_iff_pure_le_simpleNecessity :
 
 theorem Background.goodPossibility_bot_iff :
     f.goodPossibility ⊥ w s ↔ (f.accessibleWorlds w).Nonempty ∧ s ∈ f.simpleNecessity w :=
-  ⟨fun ⟨u, hu, h⟩ ↦ ⟨⟨u, hu⟩, fun v hv ↦ h v hv fun _ h ↦ h.elim⟩,
+  ⟨fun ⟨u, hu, h⟩ ↦ ⟨⟨u, hu⟩, fun v hv ↦
+      h v hv ((Preorder.ofLowerSets_le_iff _ _ _).2 fun _ h ↦ h.elim)⟩,
     fun ⟨⟨u, hu⟩, h⟩ ↦ ⟨u, hu, fun _ hv _ ↦ h hv⟩⟩
 
 /-- Every simple necessity is a necessity. -/
@@ -275,7 +277,7 @@ theorem Background.IsTotallyRealistic.bestWorlds_eq_singleton (hf : f.IsTotallyR
   refine ⟨And.left, fun hv ↦ ⟨hv, fun u hu _ ↦ ?_⟩⟩
   rw [Set.mem_singleton_iff] at hu hv
   subst hu hv
-  exact fun _ _ ↦ id
+  exact (Preorder.ofLowerSets_le_iff _ _ _).2 fun _ _ ↦ id
 
 /-! ### Unified backgrounds
 

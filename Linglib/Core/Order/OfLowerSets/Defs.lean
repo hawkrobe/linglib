@@ -23,15 +23,13 @@ in the same members, and the complements of the members induce the reverse order
   member the other lies in.
 * `Preorder.ofLowerSets_image_compl_le_iff`: the complements of a family induce the reverse
   ordering.
-* `Preorder.ofLowerSets_eq_lift`: the ordering is the pullback of `⊇` along the map sending a
-  point to the members of `A` containing it.
 
 ## Implementation notes
 
-`Preorder.ofLowerSets` is defined by its unfolded condition `∀ s ∈ A, b ∈ s → a ∈ s` and not as
-`Preorder.lift` along the map `fun a ↦ {s ∈ A | a ∈ s}`, so that the order of an inserted set
-unfolds to a conjunction and membership in `A` is not repeated on both sides. The two agree by
-`Preorder.ofLowerSets_eq_lift`.
+`Preorder.ofLowerSets` is `Preorder.lift` along the map `fun a ↦ {s ∈ A | a ∈ s}` into the order
+dual of the sets of members. Its unfolded condition `∀ s ∈ A, b ∈ s → a ∈ s` is
+`Preorder.ofLowerSets_le_iff`. The same relation is mathlib's specialization in the topology
+`A` generates; the order-theoretic form is used so that no topology is imported.
 
 ## References
 
@@ -47,10 +45,8 @@ variable {α : Type*}
 
 /-- The ordering a family `A` of sets induces ranks `a` below `b` when every member of `A`
 containing `b` contains `a`. -/
-@[reducible] def ofLowerSets (A : Set (Set α)) : Preorder α where
-  le a b := ∀ s ∈ A, b ∈ s → a ∈ s
-  le_refl _ _ _ h := h
-  le_trans _ _ _ hab hbc s hs h := hab s hs (hbc s hs h)
+@[reducible] def ofLowerSets (A : Set (Set α)) : Preorder α :=
+  Preorder.lift fun a ↦ OrderDual.toDual {s ∈ A | a ∈ s}
 
 end Preorder
 
@@ -75,31 +71,25 @@ variable {α : Type*} {A B : Set (Set α)} {a b : α}
 
 theorem ofLowerSets_le_iff (A : Set (Set α)) (a b : α) :
     (a ≤[A] b) ↔ ∀ s ∈ A, b ∈ s → a ∈ s :=
-  Iff.rfl
+  ⟨fun h _ hs hb ↦ (h ⟨hs, hb⟩).2, fun h _ hs ↦ ⟨hs.1, h _ hs.1 hs.2⟩⟩
 
 theorem ofLowerSets_lt_iff (A : Set (Set α)) (a b : α) :
     (a <[A] b) ↔ (a ≤[A] b) ∧ ¬ (b ≤[A] a) :=
-  Iff.rfl
+  @lt_iff_le_not_ge _ (≤[A]) a b
 
 theorem ofLowerSets_le_iff_subset (A : Set (Set α)) (a b : α) :
     (a ≤[A] b) ↔ {s ∈ A | b ∈ s} ⊆ {s ∈ A | a ∈ s} :=
-  ⟨fun h _ hs ↦ ⟨hs.1, h _ hs.1 hs.2⟩, fun h _ hs hb ↦ (h ⟨hs, hb⟩).2⟩
+  Iff.rfl
 
 /-- A family indexed by another type induces the ordering of its image. -/
 theorem ofLowerSets_image_le_iff {ι : Type*} (f : ι → Set α) (I : Set ι) (a b : α) :
     (a ≤[f '' I] b) ↔ ∀ i ∈ I, b ∈ f i → a ∈ f i :=
-  Set.forall_mem_image
+  (ofLowerSets_le_iff _ a b).trans Set.forall_mem_image
 
 /-- The complements of a family induce the reverse ordering. -/
 theorem ofLowerSets_image_compl_le_iff (A : Set (Set α)) (a b : α) :
     (a ≤[compl '' A] b) ↔ (b ≤[A] a) := by
   simp only [ofLowerSets_le_iff, Set.forall_mem_image, Set.mem_compl_iff, not_imp_not]
-
-/-- The ordering is the pullback of `⊇` along the map sending a point to the members of `A`
-containing it. -/
-theorem ofLowerSets_eq_lift (A : Set (Set α)) :
-    ≤[A] = Preorder.lift fun a ↦ OrderDual.toDual {s ∈ A | a ∈ s} :=
-  Preorder.ext fun a b ↦ ofLowerSets_le_iff_subset A a b
 
 /-- Two points are equivalent exactly when they lie in the same members of `A`. -/
 theorem antisymmRel_ofLowerSets_iff :

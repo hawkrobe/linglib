@@ -54,14 +54,15 @@ variable {W : Type*} {ALT : Set (Set W)} {φ : Set W} {u v w : W}
 /-! ### The two orderings -/
 
 /-- The order of the alternatives is the ordering they induce as a family of sets, reversed. -/
-theorem le_iff_ofLowerSets_le : (u ≤ₐ[ALT] v) ↔ (v ≤[ALT] u) := Iff.rfl
+theorem le_iff_ofLowerSets_le : (u ≤ₐ[ALT] v) ↔ (v ≤[ALT] u) :=
+  (Preorder.ofLowerSets_le_iff ALT v u).symm
 
 variable (ALT φ) in
 /-- Minimal worlds are Kratzer's best worlds of the prejacent, with the negated alternatives as
 the premises. -/
 theorem exhMW_eq_minimals : exhᵐʷ ALT φ = (≤[compl '' ALT]).minimals φ := by
   have key (u v : W) : (≤[compl '' ALT]).le u v ↔ trueAlternatives ALT u ⊆ trueAlternatives ALT v :=
-    (Preorder.ofLowerSets_image_compl_le_iff ALT u v).trans trueAlternatives_subset_iff.symm
+    (Preorder.ofLowerSets_image_compl_le_iff ALT u v).trans Iff.rfl
   ext u
   simp only [mem_exhMW, MinimalFor, Preorder.mem_minimals_iff, key]
 

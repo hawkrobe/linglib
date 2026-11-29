@@ -301,7 +301,8 @@ theorem commensurate_mightOrdUpdate [Finite W] (p : Set W) :
   refine ⟨m, ?_, (Preorder.minimals_subset _ _ hm).2⟩
   rw [Preorder.mem_minimals_iff] at hm
   exact (Preorder.mem_minimals_iff (p := ≤[_])).2
-    ⟨hm.1.1, fun v hv hvm ↦ hm.2 ⟨hv, hvm p (Set.mem_insert _ _) hm.1.2⟩ hvm⟩
+    ⟨hm.1.1, fun v hv hvm ↦
+      hm.2 ⟨hv, (Preorder.ofLowerSets_le_iff _ _ _).1 hvm p (Set.mem_insert _ _) hm.1.2⟩ hvm⟩
 
 /-! ### *must* under the ordering semantics -/
 

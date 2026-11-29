@@ -40,8 +40,9 @@ theorem minimals_ofLowerSets_eq (hex : ∃ a ∈ s, ∀ t ∈ A, a ∈ t) :
     (≤[A]).minimals s = {a ∈ s | ∀ t ∈ A, a ∈ t} :=
   let ⟨_, hb, hsat⟩ := hex
   Set.ext fun _ ↦
-    ⟨fun ⟨ha, hmin⟩ ↦ ⟨ha, fun c hc ↦ hmin hb (fun c' hc' _ ↦ hsat c' hc') c hc (hsat c hc)⟩,
-      fun ⟨ha, hall⟩ ↦ ⟨ha, fun _ _ _ c hc _ ↦ hall c hc⟩⟩
+    ⟨fun ⟨ha, hmin⟩ ↦ ⟨ha, fun c hc ↦ (ofLowerSets_le_iff A _ _).1
+        (hmin hb ((ofLowerSets_le_iff A _ _).2 fun c' hc' _ ↦ hsat c' hc')) c hc (hsat c hc)⟩,
+      fun ⟨ha, hall⟩ ↦ ⟨ha, fun _ _ _ ↦ (ofLowerSets_le_iff A _ _).2 fun c hc _ ↦ hall c hc⟩⟩
 
 /-- Under the preorder of a predicate, when some element of the set satisfies the predicate, the
 minimal elements are exactly those that do. -/

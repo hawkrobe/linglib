@@ -170,7 +170,8 @@ theorem not_prog_ordinary (w : Army) :
     cases v
     · exact absurd rfl hv'
     · exact (≤[_]).le_refl _
-    · exact absurd rfl (hle {.killedEarly}ᶜ (by simp [defeatsSoldiers]) (by simp))
+    · exact absurd rfl ((Preorder.ofLowerSets_le_iff _ _ _).1 hle {.killedEarly}ᶜ
+        (by simp [defeatsSoldiers]) (by simp))
   obtain ⟨_, -, h1, -⟩ := h _ hbest
   exact absurd h1 (by decide)
 
