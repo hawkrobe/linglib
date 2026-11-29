@@ -19,17 +19,17 @@ the tier, so a constraint binds tier-adjacent symbols across any material off it
 alphabet as tier the grammar is strictly local, so [the class contains the strictly local
 languages](##Language.IsStrictlyLocal.toIsTierStrictlyLocal), and star-freeness survives
 preimages under erasure, so [the class is star-free](##Language.IsTierStrictlyLocal.isStarFree).
-For `2 ≤ k` a language is tier-based strictly `k`-local [exactly when the symbols off some tier
-are freely insertable and deletable and the language is closed under suffix substitution across
-middles with one projection](##Language.isTierStrictlyLocal_iff_exists_tier), and [the symbols that
-are not freely insertable form the least tier](##Language.IsTierStrictlyLocal.exists_salient_tier).
+For `2 ≤ k` a language is tier-based strictly `k`-local [exactly when some tier holds its salient
+symbols and the language is closed under suffix substitution across middles with one
+projection](##Language.isTierStrictlyLocal_iff_exists_tier), and [the salient symbols form
+the least tier](##Language.IsTierStrictlyLocal.exists_salient_tier).
 
 ## Implementation notes
 
 A tier is a decidable predicate, as in `Language.tierBased`, and Lambert's characterization
-quantifies over tiers as that does. A symbol is freely insertable and deletable when its
-syntactic class is the identity, the algebraic form of Lambert's self-loops on every state of the
-canonical automaton. The projection is padded with `k - 1` boundaries on each side, as in
+quantifies over tiers as that does. A symbol is freely insertable and deletable when it is not
+salient, its syntactic class being the identity, the algebraic form of Lambert's self-loops on
+every state of the canonical automaton. The projection is padded with `k - 1` boundaries on each side, as in
 Lambert's anchored models. Under Heinz, Rawal and Tanner's single boundary, a word whose
 projection has fewer than `k - 2` symbols has no `k`-factors and so lies in every language of
 width `k`.
@@ -70,16 +70,9 @@ def language (k : ℕ) (G : TierStrictlyLocalGrammar α) : Language α :=
 @[simp] lemma mem_language : w ∈ G.language k ↔ w.filter (G.tier ·) ∈ G.permitted.language k :=
   Iff.rfl
 
-/-- A symbol off the tier is freely insertable and deletable: its syntactic class is the
-identity. -/
-theorem syntacticClass_eq_one_of_not_tier {a : α} (ha : ¬ G.tier a) :
-    (G.language k).syntacticClass [a] = 1 :=
-  Language.syntacticClass_onTier_eq_one ha
-
-/-- A symbol whose syntactic class is not the identity is on the tier. -/
-theorem tier_of_syntacticClass_ne_one {a : α} (h : (G.language k).syntacticClass [a] ≠ 1) :
-    G.tier a :=
-  Language.of_syntacticClass_onTier_ne_one h
+/-- A symbol that is salient for the language of a grammar is on its tier. -/
+theorem tier_of_isSalient {a : α} (h : (G.language k).IsSalient a) : G.tier a :=
+  h.of_onTier
 
 end TierStrictlyLocalGrammar
 
@@ -112,14 +105,14 @@ theorem IsStrictlyLocal.toIsTierStrictlyLocal (h : L.IsStrictlyLocal k) :
   obtain ⟨G, rfl⟩ := h
   exact ⟨⟨fun _ ↦ True, G⟩, by ext w; simp⟩
 
-/-- A tier-based strictly local language in which no symbol is freely insertable and deletable is
-strictly local, since its tier is then the whole alphabet. -/
+/-- A tier-based strictly local language in which every symbol is salient is strictly local,
+since its tier is then the whole alphabet. -/
 theorem IsTierStrictlyLocal.isStrictlyLocal (h : L.IsTierStrictlyLocal k)
-    (hvis : ∀ a, L.syntacticClass [a] ≠ 1) : L.IsStrictlyLocal k := by
+    (hvis : ∀ a, L.IsSalient a) : L.IsStrictlyLocal k := by
   obtain ⟨G, rfl⟩ := h
   refine ⟨G.permitted, Set.ext fun w ↦ ?_⟩
   rw [TierStrictlyLocalGrammar.mem_language,
-    List.filter_eq_self.2 fun a _ ↦ decide_eq_true (G.tier_of_syntacticClass_ne_one (hvis a))]
+    List.filter_eq_self.2 fun a _ ↦ decide_eq_true (G.tier_of_isSalient (hvis a))]
 
 /-! ## Lambert's characterization -/
 
@@ -132,10 +125,10 @@ def PreprojectiveSuffixSubstitutionClosed (L : Language α) (T : α → Prop) [D
     u₁ ++ x₁ ++ v₁ ∈ L → u₂ ++ x₂ ++ v₂ ∈ L → u₁ ++ x₁ ++ v₂ ∈ L
 
 theorem IsTierStrictlyLocal.exists_tier (h : L.IsTierStrictlyLocal k) :
-    ∃ (T : α → Prop) (_ : DecidablePred T), (∀ a, ¬ T a → L.syntacticClass [a] = 1) ∧
+    ∃ (T : α → Prop) (_ : DecidablePred T), (∀ a, L.IsSalient a → T a) ∧
       L.PreprojectiveSuffixSubstitutionClosed T k := by
   obtain ⟨G, rfl⟩ := h
-  refine ⟨G.tier, inferInstance, fun a ha ↦ G.syntacticClass_eq_one_of_not_tier ha,
+  refine ⟨G.tier, inferInstance, fun _ ↦ G.tier_of_isSalient,
     fun u₁ x₁ v₁ u₂ x₂ v₂ hx hlen h₁ h₂ ↦ ?_⟩
   have hSSC := (show (G.permitted.language k).IsStrictlyLocal k from ⟨_, rfl⟩)
     |>.suffixSubstitutionClosed
@@ -153,15 +146,15 @@ theorem IsTierStrictlyLocal.exists_tier (h : L.IsTierStrictlyLocal k) :
 
 /-- **Lambert's characterization of the tier-based strictly local languages**
 ([lambert-2023], Theorem 1). For `2 ≤ k`, a language is tier-based strictly `k`-local exactly
-when some tier has freely insertable and deletable off-tier symbols, their syntactic class being
-the identity, and closes the language under preprojective suffix substitution. -/
+when some tier holds its salient symbols, so that the symbols off the tier are freely insertable
+and deletable, and closes the language under preprojective suffix substitution. -/
 theorem isTierStrictlyLocal_iff_exists_tier (hk : 2 ≤ k) :
     L.IsTierStrictlyLocal k ↔
-      ∃ (T : α → Prop) (_ : DecidablePred T), (∀ a, ¬ T a → L.syntacticClass [a] = 1) ∧
+      ∃ (T : α → Prop) (_ : DecidablePred T), (∀ a, L.IsSalient a → T a) ∧
         L.PreprojectiveSuffixSubstitutionClosed T k := by
   refine ⟨IsTierStrictlyLocal.exists_tier, fun ⟨T, _, hinv, hL⟩ ↦ ?_⟩
   have hfilter (w : List α) : w.filter T ∈ L ↔ w ∈ L :=
-    mem_iff_of_syntacticClass_eq (syntacticClass_filter hinv w)
+    mem_iff_of_syntacticClass_eq (syntacticClass_filter_of_isSalient hinv w)
   let S : Language α := {v | v ∈ L ∧ ∀ a ∈ v, T a}
   have hS : S.IsStrictlyLocal k := by
     refine (isStrictlyLocal_iff_suffixSubstitutionClosed hk).2
@@ -178,17 +171,14 @@ theorem isTierStrictlyLocal_iff_exists_tier (hk : 2 ≤ k) :
     fun h ↦ ⟨(hfilter w).2 h, fun a ha ↦ of_decide_eq_true (List.mem_filter.1 ha).2⟩⟩
 
 /-- **Lambert's least tier** ([lambert-2023], §4.1). A tier-based strictly `k`-local language is
-generated at width `k` on its salient symbols, those whose syntactic class is not the identity.
-They lie on the tier of every grammar for it by
-`TierStrictlyLocalGrammar.tier_of_syntacticClass_ne_one`, so this tier is the least. It is the
-strictly local instance of `Language.onTier_salient`. -/
+generated at width `k` on its salient symbols. They lie on the tier of every grammar for it by
+`TierStrictlyLocalGrammar.tier_of_isSalient`, so this tier is the least. It is the strictly local
+instance of `Language.onTier_isSalient`. -/
 theorem IsTierStrictlyLocal.exists_salient_tier (h : L.IsTierStrictlyLocal k) :
-    ∃ G : TierStrictlyLocalGrammar α, G.language k = L ∧
-      ∀ a, G.tier a ↔ L.syntacticClass [a] ≠ 1 := by
+    ∃ G : TierStrictlyLocalGrammar α, G.language k = L ∧ ∀ a, G.tier a ↔ L.IsSalient a := by
   classical
   obtain ⟨G, rfl⟩ := h
-  exact ⟨⟨fun a ↦ (G.language k).syntacticClass [a] ≠ 1, G.permitted⟩, onTier_salient rfl,
-    fun _ ↦ Iff.rfl⟩
+  exact ⟨⟨(G.language k).IsSalient, G.permitted⟩, onTier_isSalient rfl, fun _ ↦ Iff.rfl⟩
 
 /-- **Tier-based strictly local languages are star-free** ([heinz-rawal-tanner-2011],
 Theorem 6). Over a finite alphabet a tier-based strictly local language is the preimage of a
