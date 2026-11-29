@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Order.Cover
+public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
 
 /-!
@@ -18,10 +19,10 @@ partial (`Flat.unify`). Linguistically it is one atomic feature slot, ordered by
 and [carpenter-1992]'s subsumption; `Flat Bool` is the knowledge order of Kleene three-valued logic.
 Feature bundles are functions into slots, with `Compat` as consistency.
 
-The order skeleton follows the `WithBot` mold (`Mathlib/Order/TypeTags.lean`,
-`Mathlib/Order/WithBot.lean`) and is an `[UPSTREAM]` candidate for
-`Mathlib/Order/Flat.lean`, coexisting with the namespaced `Module.Flat` and
-`ConvexCone.Flat`. Unification and `compat_iff` stay here.
+The order is that of mathlib's partial values: `Flat.toPartEmbedding` embeds `Flat α` in `Part α`
+as an order, and the embedding preserves meets (`Flat.toPart_inf`). `Flat` is the computable
+carrier of that order, for the slots of a feature structure, which are stored in definitions and
+compared by `decide`.
 
 ## Main declarations
 
@@ -29,6 +30,8 @@ The order skeleton follows the `WithBot` mold (`Mathlib/Order/TypeTags.lean`,
   `PartialOrder`, `OrderBot` and `SemilatticeInf` instances, and the flat lattice
   `SemilatticeSup (WithTop (Flat α))`
 * `Flat.coe_le_coe`, `Flat.not_coe_le_bot` — the order, characterized
+* `Flat.toPartEmbedding`, `Flat.toPart_inf` — the order embedding into `Part α`, which preserves
+  meets
 * `Flat.covBy_iff` — the covers, from `⊥` to a committed value: the order has height one
 * `Flat.coe_inf_coe`, `Flat.disjoint_coe_coe`, `Flat.compat_coe_coe` — the meet,
   disjointness and compatibility of committed slots
@@ -266,6 +269,36 @@ theorem inf_def [DecidableEq α] (x y : Flat α) : x ⊓ y = if x = y then x els
 
 instance [DecidableEq α] : Decidable (Disjoint x y) :=
   decidable_of_iff _ _root_.disjoint_iff.symm
+
+/-! ### Partial values -/
+
+/-- A slot as a partial value. -/
+def toPart (x : Flat α) : Part α := Part.ofOption x
+
+@[simp] theorem toPart_bot : toPart (⊥ : Flat α) = ⊥ := rfl
+
+@[simp] theorem toPart_coe (a : α) : toPart (a : Flat α) = Part.some a := rfl
+
+@[simp] theorem toPart_le_toPart : x.toPart ≤ y.toPart ↔ x ≤ y := by
+  cases x <;> cases y <;> simp [Part.some_le_iff, eq_comm]
+
+/-- The flat order is the order of partial values. -/
+def toPartEmbedding : Flat α ↪o Part α :=
+  ⟨⟨toPart, Part.ofOption_injective⟩, toPart_le_toPart⟩
+
+@[simp] theorem coe_toPartEmbedding : ⇑(toPartEmbedding (α := α)) = toPart := rfl
+
+theorem toPart_inf [DecidableEq α] (x y : Flat α) : (x ⊓ y).toPart = x.toPart ⊓ y.toPart := by
+  cases x with
+  | bot => simp
+  | coe a =>
+    cases y with
+    | bot => simp
+    | coe b =>
+      rw [coe_inf_coe]
+      split_ifs with h
+      · subst h; simp
+      · simp [Part.some_inf_some_of_ne h]
 
 /-! ### Unification -/
 

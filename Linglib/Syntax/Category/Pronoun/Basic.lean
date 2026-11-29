@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Option.NAry
 public import Mathlib.Order.Nat
-public import Linglib.Core.Order.Flat.Finset
+public import Linglib.Syntax.Feature.Flat.Finset
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Morphology.Inflection.Paradigm.Morphome

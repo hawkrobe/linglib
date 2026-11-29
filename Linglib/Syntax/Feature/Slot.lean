@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Flat
+public import Linglib.Syntax.Feature.Flat
 public import Mathlib.Order.GaloisConnection.Basic
 
 /-!
@@ -18,7 +18,7 @@ dimension, `absent`, and `↑x` is the slot of an item that bears the dimension 
 `unvalued` when `x = ⊥`. A probe bears an unvalued slot, and a nominal whose case has not been
 assigned bears an unvalued case slot.
 
-Over a flat slot (`Core/Order/Flat.lean`), a slot is `absent`, `unvalued`, or `valued v`, with
+Over a flat slot (`Syntax/Feature/Flat.lean`), a slot is `absent`, `unvalued`, or `valued v`, with
 `absent < unvalued < valued v` and distinct values incomparable. Over an order with more
 structure, such as that of the person slot, a person with a clusivity, a slot that holds some
 information can come to hold more.
