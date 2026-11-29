@@ -114,7 +114,8 @@ theorem readings_pexIE_lp : readings (fun σ ↦ pexᴵᴱ (ALT σ) (lit σ) (AL
 its bivalent variants is true, the variant reading each item at its own standard, by its parse with
 the operator at K3 (`readings_pexIE_k3`) and without it at LP (`readings_pexIE_lp`) (§5) ((21),
 (24)). -/
-theorem eval_strongKleene_pexIE_eq_true_iff [DecidableEq U] (φ : Propositional.Formula U) :
+theorem eval_strongKleene_pexIE_eq_true_iff [DecidableEq U]
+    (φ : Propositional.Formula Propositional.Connective U) :
     Propositional.Formula.eval .strongKleene (fun σ ↦ pexᴵᴱ (ALT σ) (lit σ) (ALT σ) w) φ = .true ↔
       ∀ ψ ∈ φ.bivalentVariants, Propositional.Formula.evalBool (fun x ↦
         decide (w ∈ readings (fun σ ↦ pexᴵᴱ (ALT σ) (lit σ) (ALT σ)) x.2 x.1)) ψ = true := by

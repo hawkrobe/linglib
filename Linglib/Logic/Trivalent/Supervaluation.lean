@@ -347,22 +347,20 @@ variable {Atom : Type*} [DecidableEq Atom]
 
 /-- The bivalent variants of a formula ([spector-2025]) read each occurrence of an atom at a
 standard, independently of its other occurrences. -/
-def bivalentVariants : Formula Atom → Finset (Formula (Atom × Designation))
+def bivalentVariants : Formula Connective Atom → Finset (Formula Connective (Atom × Designation))
   | atom a => Finset.univ.image fun d ↦ atom (a, d)
   | neg φ => φ.bivalentVariants.image neg
-  | conj φ ψ => Finset.image₂ conj φ.bivalentVariants ψ.bivalentVariants
-  | disj φ ψ => Finset.image₂ disj φ.bivalentVariants ψ.bivalentVariants
-  | cond φ ψ => Finset.image₂ cond φ.bivalentVariants ψ.bivalentVariants
+  | bin b φ ψ => Finset.image₂ (bin b) φ.bivalentVariants ψ.bivalentVariants
 
-theorem bivalentVariants_nonempty (φ : Formula Atom) : φ.bivalentVariants.Nonempty := by
+theorem bivalentVariants_nonempty (φ : Formula Connective Atom) : φ.bivalentVariants.Nonempty := by
   induction φ with
   | atom => exact Finset.univ_nonempty.image _
   | neg _ ih => exact ih.image _
-  | conj _ _ ihφ ihψ | disj _ _ ihφ ihψ | cond _ _ ihφ ihψ => exact ihφ.image₂ ihψ
+  | bin _ _ _ ihφ ihψ => exact ihφ.image₂ ihψ
 
 /-- The Strong Kleene value of a formula is the supervaluation of its bivalent variants, each
 occurrence of an atom designated at its standard ([spector-2025], §5). -/
-theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Atom) :
+theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Connective Atom) :
     eval .strongKleene M φ = supervaluation φ.bivalentVariants
       fun ψ ↦ evalBool (fun x ↦ decide (x.2.threshold ≤ M x.1)) ψ = Bool.true := by
   induction φ with
@@ -373,21 +371,20 @@ theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Atom)
     rw [eval_neg, ih, ← supervaluation_not _ φ.bivalentVariants_nonempty]
     simp only [bivalentVariants, supervaluation_image]
     exact supervaluation_congr fun _ _ ↦ by simp
-  | conj φ ψ ihφ ihψ =>
-    simp only [eval_conj, Connectives.strongKleene_conj, ihφ, ihψ]
-    rw [← supervaluation_product_and _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
-    simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-    exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
-  | disj φ ψ ihφ ihψ =>
-    simp only [eval_disj, Connectives.strongKleene_disj, ihφ, ihψ]
-    rw [← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
-    simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-    exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
-  | cond φ ψ ihφ ihψ =>
-    simp only [eval_cond, Connectives.strongKleene_cond, ihφ, ihψ]
-    rw [← supervaluation_not _ φ.bivalentVariants_nonempty,
-      ← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
-    simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-    exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+  | bin b φ ψ ihφ ihψ =>
+    cases b
+    · simp only [eval_conj, Connectives.strongKleene_conj, ihφ, ihψ]
+      rw [← supervaluation_product_and _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
+      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+    · simp only [eval_disj, Connectives.strongKleene_disj, ihφ, ihψ]
+      rw [← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
+      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+    · simp only [eval_cond, Connectives.strongKleene_cond, ihφ, ihψ]
+      rw [← supervaluation_not _ φ.bivalentVariants_nonempty,
+        ← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
+      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
 
 end Propositional.Formula
