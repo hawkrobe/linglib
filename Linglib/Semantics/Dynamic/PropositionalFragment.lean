@@ -15,10 +15,15 @@ worlds at which the formula is classically true.
 
 ## Main definitions
 
+* `Propositional.Interpretation.ccp`: the interpretation of the connectives in partial updates.
 * `Formula.ccp I F`: the context change potential of `F`, where `I` interprets the atoms.
 
 ## Main results
 
+* `isHom_ofTrivalent`: the update of a trivalent proposition is a homomorphism from the pointwise
+  Middle Kleene interpretation to the dynamic one.
+* `Formula.ccp_eq_ofTrivalent`: the context change potential of a formula is the update of its
+  filtering evaluation.
 * `Formula.admits_ccp_iff`: `(F.ccp I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ`.
 * `Formula.ccp_get`: where it is admitted, `F.ccp I C` is `C ∩ F.truth I`.
 
@@ -46,82 +51,52 @@ noncomputable def _root_.Propositional.Connective.ccp :
   | .cond => PartialUpdate.cond
   | .disj => CCP.Partial.disj
 
+/-- The interpretation of the connectives in partial updates by Heim's negation and the dynamic
+connectives. -/
+noncomputable def _root_.Propositional.Interpretation.ccp :
+    Propositional.Interpretation Connective (CCP.Partial W) :=
+  ⟨PartialUpdate.neg, Connective.ccp⟩
+
+/-- The update of a trivalent proposition is a homomorphism from the pointwise Middle Kleene
+interpretation to the dynamic one: Heim's connectives are Peters'. -/
+theorem isHom_ofTrivalent :
+    (Propositional.Interpretation.middleKleene.pi W).IsHom .ccp CCP.Partial.ofTrivalent :=
+  ⟨CCP.Partial.ofTrivalent_neg, fun c p q ↦ by
+    cases c <;> [exact CCP.Partial.ofTrivalent_meetMiddle p q;
+      exact CCP.Partial.ofTrivalent_joinMiddle p q; exact CCP.Partial.ofTrivalent_cond p q]⟩
+
 namespace Formula
 
 open Classical
 
 variable (I : Atom → Set W)
 
-/-- The context change potential of a formula updates an atom or a trigger by its trivalent
-meaning, so a trigger is defined in a context that entails its presupposition. -/
-noncomputable def ccp : Formula Atom → CCP.Partial W
-  | atom p => CCP.Partial.ofTrivalent ((atom p).middleKleene I)
-  | trigger p p' => CCP.Partial.ofTrivalent ((trigger p p').middleKleene I)
-  | not F => PartialUpdate.neg (ccp F)
-  | bin c F G => c.ccp (ccp F) (ccp G)
+/-- The context change potential of a formula is its value in partial updates, an atom or a
+trigger updating by its trivalent meaning, so that a trigger is defined in a context that entails
+its presupposition. -/
+noncomputable def ccp (F : Formula Atom) : CCP.Partial W :=
+  Propositional.Formula.eval .ccp (fun a ↦ CCP.Partial.ofTrivalent fun w ↦ model I w a) F
 
-private theorem mem_ofTrivalent_middleKleene {F : Formula Atom} {C : Set W}
-    (h : C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ) :
-    C ∩ F.truth I ∈ CCP.Partial.ofTrivalent (F.middleKleene I) C :=
-  (CCP.Partial.mem_ofTrivalent _ _ _).2 ⟨h, Set.ext fun w ↦ and_congr_right fun hw ↦ by
-    rw [middleKleene_eq_ofProp I (h hw), Trivalent.ofProp_eq_true_iff]⟩
-
-private theorem ccp_spec (F : Formula Atom) : ∀ C : Set W,
-    ((F.ccp I).Admits C → C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ) ∧
-      (C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ → C ∩ F.truth I ∈ F.ccp I C) := by
-  induction F using Formula.induction with
-  | atom p => exact fun C ↦ ⟨id, mem_ofTrivalent_middleKleene I⟩
-  | trigger p p' => exact fun C ↦ ⟨id, mem_ofTrivalent_middleKleene I⟩
-  | not F ih =>
-    refine fun C ↦ ⟨fun h ↦ ?_, fun h ↦ (Part.mem_map_iff _).2 ⟨_, (ih C).2 ?_, ?_⟩⟩
-    · simpa [middleKleene, eval_not, Set.subset_def] using (ih C).1 h
-    · simpa [middleKleene, eval_not, Set.subset_def] using h
-    · rw [Set.sdiff_self_inter, Set.sdiff_eq]; rfl
-  | bin c F G ihF ihG =>
-    intro C
-    rw [subset_compl_gapExt_middleKleene_bin_iff I]
-    cases c
-    · refine ⟨fun ⟨hφ, hψ⟩ ↦ ?_, fun ⟨hF, hG⟩ ↦ ?_⟩
-      · have hF := (ihF C).1 hφ
-        beta_reduce at hψ
-        rw [Part.get_eq_of_mem ((ihF C).2 hF) hφ] at hψ
-        exact ⟨hF, (ihG _).1 hψ⟩
-      · have hm := (ihG _).2 hG
-        rw [Connective.localContext, Set.inter_assoc] at hm
-        exact Part.mem_bind_iff.2 ⟨_, (ihF C).2 hF, hm⟩
-    · have e : C \ (C ∩ F.truth I) = Connective.disj.localContext C (F.truth I) := by
-        rw [Set.sdiff_self_inter, Set.sdiff_eq]; rfl
-      refine ⟨fun ⟨hφ, hψ⟩ ↦ ?_, fun ⟨hF, hG⟩ ↦ ?_⟩
-      · have hF := (ihF C).1 hφ
-        beta_reduce at hψ
-        rw [Part.get_eq_of_mem ((ihF C).2 hF) hφ, e] at hψ
-        exact ⟨hF, (ihG _).1 hψ⟩
-      · refine Part.mem_bind_iff.2 ⟨_, (ihF C).2 hF, (Part.mem_map_iff _).2
-          ⟨Connective.disj.localContext C (F.truth I) ∩ G.truth I,
-            by rw [e]; exact (ihG _).2 hG, ?_⟩⟩
-        ext w
-        simp only [Connective.localContext, Set.mem_union, Set.mem_inter_iff, Set.mem_compl_iff,
-          truth, Connective.eval, Set.mem_ofPred_eq]
-        tauto
-    · refine ⟨fun ⟨hφ, hψ⟩ ↦ ?_, fun ⟨hF, hG⟩ ↦ ?_⟩
-      · have hF := (ihF C).1 hφ
-        beta_reduce at hψ
-        rw [Part.get_eq_of_mem ((ihF C).2 hF) hφ] at hψ
-        exact ⟨hF, (ihG _).1 hψ⟩
-      · refine Part.mem_bind_iff.2 ⟨_, (ihF C).2 hF, (Part.mem_map_iff _).2 ⟨_, (ihG _).2 hG, ?_⟩⟩
-        ext w
-        simp only [Set.mem_sdiff, Set.mem_inter_iff, truth, Connective.eval, Set.mem_ofPred_eq]
-        tauto
+/-- The context change potential of a formula is the update of its filtering evaluation. -/
+theorem ccp_eq_ofTrivalent (F : Formula Atom) :
+    F.ccp I = CCP.Partial.ofTrivalent (F.middleKleene I) := by
+  rw [ccp, ← isHom_ofTrivalent.map_eval (fun a w ↦ model I w a) F]
+  exact congrArg _ (funext fun w ↦ Propositional.Interpretation.eval_pi_apply _ _ F w)
 
 /-- The context change potential of a formula admits a context iff the filtering evaluation is
 defined throughout the context. -/
 theorem admits_ccp_iff {F : Formula Atom} {C : Set W} :
-    (F.ccp I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ :=
-  ⟨(ccp_spec I F C).1, fun h ↦ Part.dom_iff_mem.2 ⟨_, (ccp_spec I F C).2 h⟩⟩
+    (F.ccp I).Admits C ↔ C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ := by
+  rw [ccp_eq_ofTrivalent]
+  rfl
 
 theorem ccp_get {F : Formula Atom} {C : Set W} (h : (F.ccp I).Admits C) :
-    (F.ccp I C).get h = C ∩ F.truth I :=
-  Part.get_eq_of_mem ((ccp_spec I F C).2 ((admits_ccp_iff I).1 h)) h
+    (F.ccp I C).get h = C ∩ F.truth I := by
+  refine Part.get_eq_of_mem ?_ h
+  rw [ccp_eq_ofTrivalent]
+  exact (CCP.Partial.mem_ofTrivalent _ _ _).2 ⟨(admits_ccp_iff I).1 h,
+    Set.ext fun w ↦ and_congr_right fun hw ↦ by
+      rw [middleKleene_eq_ofProp I ((admits_ccp_iff I).1 h hw), Trivalent.ofProp_eq_true_iff]⟩
 
 end Formula
 

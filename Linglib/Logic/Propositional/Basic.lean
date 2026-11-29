@@ -30,6 +30,7 @@ interpretations in `Prop` and in `Bool`.
 * `Propositional.Formula.eval`: the value of a formula under an interpretation.
 * `Propositional.Interpretation.IsHom`: a map that commutes with the operations of two
   interpretations.
+* `Propositional.Interpretation.pi`: the pointwise interpretation in functions to the carrier.
 * `Propositional.Interpretation.lattice`, `Propositional.Interpretation.classical`,
   `Propositional.Interpretation.bool`: the interpretations by `ᶜ`, `⊓` and `⊔`, and the classical
   ones.
@@ -123,6 +124,19 @@ theorem IsHom.map_eval {I : Interpretation B β} {J : Interpretation B γ} {h : 
   | atom a => rfl
   | neg φ ih => rw [Formula.eval_neg, hh.map_neg, ih, Formula.eval_neg]
   | bin b φ ψ ihφ ihψ => rw [Formula.eval_bin, hh.map_bin, ihφ, ihψ, Formula.eval_bin]
+
+/-- The pointwise interpretation in the functions to the carrier. -/
+def pi (ι : Type*) (I : Interpretation B β) : Interpretation B (ι → β) where
+  neg f i := I.neg (f i)
+  bin b f g i := I.bin b (f i) (g i)
+
+/-- Evaluation at a point is a homomorphism from the pointwise interpretation. -/
+theorem isHom_apply (I : Interpretation B β) {ι : Type*} (i : ι) : IsHom (I.pi ι) I (· i) :=
+  ⟨fun _ ↦ rfl, fun _ _ _ ↦ rfl⟩
+
+theorem eval_pi_apply (I : Interpretation B β) {ι : Type*} (v : A → ι → β) (φ : Formula B A)
+    (i : ι) : φ.eval (I.pi ι) v i = φ.eval I fun a ↦ v a i :=
+  (I.isHom_apply i).map_eval v φ
 
 end Interpretation
 
