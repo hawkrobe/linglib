@@ -73,6 +73,7 @@ noncomputable abbrev conditionalAntecedent (p : Horizon) : Set p.W → p.I → T
 /-- Temporal *since*, as a function of its clause. -/
 noncomputable abbrev sinceTemporal (p : Ago) : Set p.T → p.T → Trivalent := since p.ago
 
+/-- A *before*-clause is anti-additive and no stronger. -/
 theorem hasStrength_beforeClause_iff {s : Negation.Strength} :
     (∀ p, HasStrength (beforeClause p) s) ↔ s ≤ .antiAdditive := by
   refine forall_hasStrength_iff_le (fun p ↦ beforeEver_sup p.A) fun s hs h ↦ ?_
@@ -93,6 +94,7 @@ theorem not_isStrawsonUE_conditionalAntecedent : ¬ ∀ p, IsStrawsonUE (conditi
 theorem not_isStrawsonUE_sinceTemporal : ¬ ∀ p, IsStrawsonUE (sinceTemporal p) :=
   not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_isStrawsonUE_since⟩
 
+/-- The antecedent of a conditional is anti-additive with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_conditionalAntecedent :
     ∀ p, IsStrawsonAntiAdditive (conditionalAntecedent p) :=
   fun p ↦ Conditional.isStrawsonAntiAdditive_horizonCounterfactual p.horizon p.q
@@ -100,18 +102,21 @@ theorem isStrawsonAntiAdditive_conditionalAntecedent :
 theorem isStrawsonDE_conditionalAntecedent : ∀ p, IsStrawsonDE (conditionalAntecedent p) :=
   fun p ↦ (isStrawsonAntiAdditive_conditionalAntecedent p).isStrawsonDE
 
+/-- With its presupposition counted, the antecedent of a conditional is not monotone decreasing. -/
 theorem not_hasStrength_conditionalAntecedent :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (conditionalAntecedent p x))
       .monotoneDecreasing := fun h ↦
   Conditional.not_antitone_posExt_horizonCounterfactual
     ((h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩))
 
+/-- Temporal *since* is anti-additive with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_sinceTemporal : ∀ p, IsStrawsonAntiAdditive (sinceTemporal p) :=
   fun p ↦ isStrawsonAntiAdditive_since p.ago
 
 theorem isStrawsonDE_sinceTemporal : ∀ p, IsStrawsonDE (sinceTemporal p) :=
   fun p ↦ (isStrawsonAntiAdditive_sinceTemporal p).isStrawsonDE
 
+/-- With its presupposition counted, temporal *since* is not monotone decreasing. -/
 theorem not_hasStrength_sinceTemporal :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (sinceTemporal p x)) .monotoneDecreasing := fun h ↦
   not_antitone_posExt_since ((h ⟨ℤ, (· - 5)⟩))

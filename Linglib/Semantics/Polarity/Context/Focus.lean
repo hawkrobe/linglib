@@ -41,12 +41,14 @@ noncomputable abbrev onlyFocus (p : Focus) : (p.ι → Set p.W) → p.W → Triv
 theorem not_isStrawsonUE_onlyFocus : ¬ ∀ p, IsStrawsonUE (onlyFocus p) :=
   not_forall.2 ⟨⟨Bool, Unit, true⟩, Focus.not_isStrawsonUE_only_eq⟩
 
+/-- Focus *only* is anti-additive in its scope with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_onlyFocus : ∀ p, IsStrawsonAntiAdditive (onlyFocus p) := fun p ↦
   Focus.isStrawsonAntiAdditive_only_eq p.x
 
 theorem isStrawsonDE_onlyFocus : ∀ p, IsStrawsonDE (onlyFocus p) :=
   fun p ↦ (isStrawsonAntiAdditive_onlyFocus p).isStrawsonDE
 
+/-- With its presupposition counted, focus *only* is not monotone decreasing in its scope. -/
 theorem not_hasStrength_onlyFocus :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (onlyFocus p x)) .monotoneDecreasing := fun h ↦
   Focus.not_antitone_posExt_only_eq

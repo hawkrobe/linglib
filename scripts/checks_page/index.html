@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><!--TITLE--> | Linglib</title>
-<meta name="description" content="The files of the library as a text to read, with the Lean beside it.">
+<meta name="description" content="Linglib: topics, papers and files.">
 <!--SITE_HEAD-->
 <style>
 /* Sources with a record */
@@ -19,7 +19,6 @@ ul.topics li { margin: 0 0 1.2em; line-height: 1.5; }
 ul.topics a strong { font-weight: 600; font-size: 1.1em; }
 ul.entries { list-style: none; margin: 0 0 28px; padding: 0; line-height: 1.6; }
 ul.entries li { margin: 0 0 .35em; }
-p.more { margin: 36px 0 0; font-size: 15px; }
 ul.sources { list-style: none; margin: 0; padding: 0; }
 ol.articles { margin: 0 0 28px; padding-left: 1.4em; }
 ol.articles li { margin: 0 0 .7em; line-height: 1.5; }
@@ -31,6 +30,23 @@ ul.contents a:hover { text-decoration: underline; text-decoration-color: var(--t
 .source a strong { font-weight: 600; }
 .source a:hover { text-decoration: underline; text-decoration-color: var(--tertiary); text-underline-offset: 3px; }
 .tally { display: block; font-size: 14px; color: var(--secondary); }
+/* The map of the files with a text */
+.chart { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+.chart .ge { fill: none; stroke: var(--secondary); stroke-opacity: 0.28; stroke-width: 1; }
+.chart .gbase { stroke: var(--secondary); stroke-opacity: 0.5; stroke-width: 3; stroke-linecap: round; }
+.chart .gn.t0 { fill: #c9833f; }
+.chart .gn.t1 { fill: #4f6bd8; }
+.chart .gn.t2 { fill: #8a63c9; }
+.chart .gn.t3 { fill: #3f9a8c; }
+.chart .gn.study { fill: var(--checked); }
+.chart .gl { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: var(--secondary); }
+.chart .gl.mark { font-size: 14px; font-weight: 600; fill: var(--primary); paint-order: stroke; stroke: var(--theme); stroke-width: 4px; stroke-linejoin: round; }
+.chart .gl.quiet { opacity: 0; paint-order: stroke; stroke: var(--theme); stroke-width: 4px; stroke-linejoin: round; }
+.chart a:hover .gl.quiet, .chart a:focus .gl.quiet { opacity: 1; fill: var(--primary); }
+.chart a:hover .gl.mark { text-decoration: underline; }
+.chart .gl.base { font-size: 12px; }
+p.more { margin: 0 0 40px; font-size: 15px; }
+h2[id] { scroll-margin-top: 24px; }
 </style>
 </head>
 <body id="top">
@@ -38,7 +54,7 @@ ul.contents a:hover { text-decoration: underline; text-decoration-color: var(--t
 <main class="main">
   <p class="crumbs"><!--CRUMBS--></p>
   <h1><!--H1--></h1>
-  <p class="lede"><!--LEDE--></p>
+  <!--LEDE-->
 <!--BODY-->
 </main>
 <!--SITE_FOOTER-->

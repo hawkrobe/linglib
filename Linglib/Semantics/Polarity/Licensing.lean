@@ -16,6 +16,10 @@ meaning of the sentence as a function of what stands in the position of the item
 leaves things open, such as the model and the restrictor of a quantifier, so it gives a family of
 such functions.
 
+Negative polarity items differ in the contexts they accept. A *weak* item, like *anyone*, is
+acceptable in every context that reverses entailment, and a *strong* item, like *in weeks*, only
+in some of them.
+
 A context *licenses the weak items* if it reverses entailment and is not upward entailing as
 well. A presupposing context is judged with its presupposition granted, on Strawson entailment.
 A context *licenses the strong items* if it licenses the weak ones and its meaning still reverses

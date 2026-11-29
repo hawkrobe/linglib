@@ -36,5 +36,5 @@ sections = ["Linglib.Semantics.Polarity.Context.Boolean",
 
 [[article]]
 title = "Domains"
-sections = ["Linglib.Semantics.Polarity.Basic",
-            "Linglib.Semantics.Polarity.Environment"]
+sections = ["Linglib.Semantics.Polarity.Environment",
+            "Linglib.Semantics.Polarity.Basic"]

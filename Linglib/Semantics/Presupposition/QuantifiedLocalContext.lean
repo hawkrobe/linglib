@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.LocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Dependence
 public import Linglib.Semantics.Quantifier.NumberTree
 public import Linglib.Logic.Trivalent.Deployment
 
@@ -173,7 +173,7 @@ theorem isLocalContext_scopeTruth (A : W → Set E) (C : Set W) :
   convert isLocalContext_of_dependsOn (C := C) (env := {scopeTruth q A}) fun f hf w _ ↦
     (Set.mem_singleton_iff.1 hf) ▸ dependsOn_slice w (q.toDet (A w)) using 1
   ext ⟨v, e⟩
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, exists_eq_left]
+  simp only [mem_image_dependence, Set.mem_ofPred_eq, Set.mem_singleton_iff, exists_eq_left]
   change _ ↔ ∃ w ∈ C, ¬ Set.DependsOn (fun d : Set (W × E) ↦ q.toDet (A w) (Prod.mk w ⁻¹' d)) _
   simp only [dependsOn_slice_iff, NumberTree.dependsOn_toDet_compl_singleton_iff, not_imp]
   exact ⟨fun ⟨hv, ha, hc⟩ ↦ ⟨v, hv, rfl, ha, hc⟩, fun ⟨_, hw, rfl, ha, hc⟩ ↦ ⟨hw, ha, hc⟩⟩
@@ -185,7 +185,7 @@ theorem transparent_scopeTruth_iff {A : W → Set E} {P : Set (W × E)} :
     Transparent C {scopeTruth q A} P ↔
       ∀ w ∈ C, ¬ q.ConstantOnRow (A w).ncard → ∀ e ∈ A w, (w, e) ∈ P := by
   rw [← (isLocalContext_scopeTruth q A C).satisfied_iff_transparent,
-    satisfied_iff (isLocalContext_scopeTruth q A C)]
+    IsLocalContext.satisfied_iff (isLocalContext_scopeTruth q A C)]
   exact ⟨fun h w hw hc e he ↦ h ⟨hw, he, hc⟩, fun h ⟨w, e⟩ ⟨hw, he, hc⟩ ↦ h w hw hc e he⟩
 
 /-! ### The restrictor -/
@@ -200,7 +200,7 @@ theorem isLocalContext_restrictorTruth (C : Set W) :
       obtain ⟨B, rfl⟩ := hf
       exact dependsOn_slice (E := E) w (q.toDet · (B w))) using 1
   ext ⟨v, e⟩
-  simp only [Set.mem_ofPred_eq, Set.exists_range_iff]
+  simp only [mem_image_dependence, Set.mem_ofPred_eq, Set.exists_range_iff]
   refine ⟨fun ⟨hv, hc⟩ ↦ ?_, fun ⟨B, w, hw, hB⟩ ↦ ?_⟩
   · obtain ⟨B, hB⟩ := (NumberTree.exists_not_dependsOn_toDet_restrictor_iff e).2 hc
     exact ⟨fun _ ↦ B, v, hv, fun h ↦ hB ((dependsOn_slice_iff (g := (q.toDet · B))).1 h rfl)⟩
@@ -216,7 +216,7 @@ theorem transparent_restrictorTruth_iff {P : Set (W × E)} :
     Transparent C (Set.range (restrictorTruth q)) P ↔
       (¬ q.ConstantBelow (Nat.card E) → ∀ w ∈ C, ∀ e, (w, e) ∈ P) := by
   rw [← (isLocalContext_restrictorTruth q C).satisfied_iff_transparent,
-    satisfied_iff (isLocalContext_restrictorTruth q C)]
+    IsLocalContext.satisfied_iff (isLocalContext_restrictorTruth q C)]
   exact ⟨fun h hc w hw e ↦ h ⟨hw, hc⟩, fun h ⟨w, e⟩ ⟨hw, hc⟩ ↦ h hc w hw e⟩
 
 end Finite

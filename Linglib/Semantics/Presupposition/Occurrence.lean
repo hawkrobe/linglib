@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.LocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Stable
 public import Mathlib.Data.ENat.Basic
 
 /-!

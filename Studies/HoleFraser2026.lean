@@ -144,15 +144,16 @@ theorem denial_rows : ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀
 
 /-- The diagnostic a row answers: an unembedded sentence in a context neutral about the content,
 or a belief report whose holder's state denies it. -/
-def testOf (d : Datum) : Option Test :=
-  (d.parse? "diagnostic" [("nur so", .matrix .unembedded .neutral)]).orElse
-    fun _ ↦ d.parse? "holder" [("negative", .belief .negative)]
+def testOf (d : Datum) :
+    Option (Option TonhauserEtAl2013.Examples.Context × Option TonhauserEtAl2013.Examples.Holder) :=
+  (d.parse? "diagnostic" [("nur so", (some .neutral, none))]).orElse
+    fun _ ↦ d.parse? "holder" [("negative", (none, some .negative))]
 
 /-- Of the classes of projective content, the judgments of the non-base rows fit exactly the one
 with obligatory local effect and no strong contextual felicity constraint. -/
-theorem nonBase_class_eq_C (k : ProjectiveClass) :
+theorem nonBase_class_eq_C (k : TonhauserEtAl2013.Examples.ProjectiveClass) :
     (∀ d ∈ Examples.all, Examples.alternant d = some .nonBase → ∀ t ∈ testOf d,
-      (d.judgment = .acceptable ↔ ¬ Excludes k t)) ↔ k = .C := by
+      (d.judgment = .acceptable ↔ ¬ k.Excludes t.1 t.2)) ↔ k = .c := by
   revert k
   decide +kernel
 

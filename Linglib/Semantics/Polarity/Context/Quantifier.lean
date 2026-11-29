@@ -63,6 +63,7 @@ abbrev fewEnriched (p : FinitePredicate) : Set p.ι → Prop :=
 abbrev atMostEnriched (p : BoundedPredicate) : Set p.ι → Prop :=
   Det.exhaustified (Det.atMost p.n) {Det.atMost (p.n - 1)} p.A
 
+/-- The scope of a negative quantifier is anti-additive and no stronger. -/
 theorem hasStrength_nobody_iff {s : Negation.Strength} :
     (∀ p, HasStrength (nobody p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
@@ -70,6 +71,7 @@ theorem hasStrength_nobody_iff {s : Negation.Strength} :
     ⟨⟨Bool, .univ⟩,
       Det.not_forall_every_sup (a := true) (b := false) trivial trivial (by decide)⟩
 
+/-- The scope of *few* is monotone decreasing and no stronger. -/
 theorem hasStrength_few_iff {s : Negation.Strength} :
     (∀ p, HasStrength (few p) s) ↔ s ≤ .monotoneDecreasing := by
   refine forall_hasStrength_iff_le (fun p ↦ Det.scopeAntitone_few p.A) fun s hs h ↦ ?_
@@ -80,6 +82,7 @@ theorem hasStrength_few_iff {s : Negation.Strength} :
   rw [eq_iff_iff]
   decide
 
+/-- The scope of *at most n* is monotone decreasing and no stronger. -/
 theorem hasStrength_atMost_iff {s : Negation.Strength} :
     (∀ p, HasStrength (atMost p) s) ↔ s ≤ .monotoneDecreasing := by
   refine forall_hasStrength_iff_le (fun p ↦ Det.scopeAntitone_atMost p.n p.A) fun s hs h ↦ ?_
@@ -90,8 +93,8 @@ theorem hasStrength_atMost_iff {s : Negation.Strength} :
   rw [eq_iff_iff]
   decide
 
-/-- The restrictor of a universal is the scope of a universal over the complement of its scope,
-applied after negation. -/
+/-- The restrictor of a universal is anti-additive and no stronger. It is the scope of a universal
+over the complement of its scope, applied after negation. -/
 theorem hasStrength_universalRestrictor_iff {s : Negation.Strength} :
     (∀ p, HasStrength (universalRestrictor p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
@@ -100,8 +103,8 @@ theorem hasStrength_universalRestrictor_iff {s : Negation.Strength} :
     ⟨⟨Bool, ∅⟩, Det.not_forall_every_sup (a := true) (b := false)
       (Set.notMem_empty _) (Set.notMem_empty _) (by decide)⟩
 
-/-- Since *no* is symmetric, the restrictor of *no* is the scope of a universal over the scope,
-applied after negation. -/
+/-- The restrictor of *no* is anti-additive and no stronger. Since *no* is symmetric, it is the
+scope of a universal over the scope, applied after negation. -/
 theorem hasStrength_noRestrictor_iff {s : Negation.Strength} :
     (∀ p, HasStrength (noRestrictor p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
@@ -130,6 +133,7 @@ theorem not_monotone_noRestrictor : ¬ ∀ p, Monotone (noRestrictor p) :=
   not_forall.2 ⟨⟨Unit, Set.univ⟩,
     fun h ↦ h (bot_le (a := ⊤)) (Set.empty_subset _) (Set.mem_univ ()) (Set.mem_univ ())⟩
 
+/-- *Few* strengthened against the stronger *no* is not monotone decreasing in its scope. -/
 theorem not_hasStrength_fewEnriched :
     ¬ ∀ p, HasStrength (fewEnriched p) .monotoneDecreasing := fun h ↦ by
   have hA : ¬ Det.few (Set.univ : Set (Fin 3)) ≤ Det.no Set.univ := fun hle ↦
@@ -141,6 +145,8 @@ theorem not_hasStrength_fewEnriched :
   rintro _ rfl hno
   exact absurd hno (by decide)
 
+/-- *At most n* strengthened against the stronger *at most n − 1* is not monotone decreasing in its
+scope. -/
 theorem not_hasStrength_atMostEnriched :
     ¬ ∀ p, HasStrength (atMostEnriched p) .monotoneDecreasing := fun h ↦ by
   have hA : ¬ Det.atMost 1 (Set.univ : Set Bool) ≤ Det.atMost 0 Set.univ := fun hle ↦

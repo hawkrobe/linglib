@@ -97,11 +97,11 @@ theorem exists_excludes_compl_and_not_excludes :
 
 /-! ### At-issueness -/
 
-variable {R : SetRel W W} {Acc : Set W → Prop}
+variable {R : SetRel W W} {Acc : Set (Set W)}
 
 /-- (32): the content `m` is at-issue relative to the question under discussion `Q` in the
 context `c`. -/
-structure AtIssue (R : SetRel W W) (Acc : Set W → Prop) (c m : Set W) (Q : Proposition (Set W)) :
+structure AtIssue (R : SetRel W W) (Acc : Set (Set W)) (c m : Set W) (Q : Proposition (Set W)) :
     Prop where
   /-- The content contributes to the ordinary semantics of its clause. -/
   localEffect : ObligatoryLocalEffect R m Acc

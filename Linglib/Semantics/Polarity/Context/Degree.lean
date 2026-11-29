@@ -68,8 +68,9 @@ abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ stri
 noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.α) → p.W → Trivalent :=
   fun C ↦ trivalentSuperlative p.μ C p.x
 
-/-- The function placing the compared individual above the degrees of a clause is the scope of a
-universal over the degrees from the degree of the individual upward, applied after negation. -/
+/-- The clausal comparative is anti-additive and no stronger. The function placing the compared
+individual above the degrees of a clause is the scope of a universal over the degrees from the
+degree of the individual upward, applied after negation. -/
 theorem hasStrength_exceeds_iff {s : Negation.Strength} :
     (∀ p, HasStrength (exceeds p) s) ↔ s ≤ .antiAdditive :=
   have hfg (p : Measured) : (fun Δ : Set p.D ↦ p.μ p.x ∈ strictUpperBounds Δ) =
@@ -89,12 +90,14 @@ theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
 theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) :=
   not_forall.2 ⟨⟨Bool, Unit, ℕ, fun _ ↦ 0, true⟩, not_isStrawsonUE_trivalentSuperlative⟩
 
+/-- A superlative is anti-additive in its comparison class with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_superlative : ∀ p, IsStrawsonAntiAdditive (superlative p) :=
   fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative p.μ p.x
 
 theorem isStrawsonDE_superlative : ∀ p, IsStrawsonDE (superlative p) :=
   fun p ↦ (isStrawsonAntiAdditive_superlative p).isStrawsonDE
 
+/-- With its presupposition counted, a superlative is not monotone decreasing. -/
 theorem not_hasStrength_superlative :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (superlative p x)) .monotoneDecreasing := fun h ↦
   not_antitone_posExt_trivalentSuperlative ((h ⟨Unit, Unit, ℕ, fun _ ↦ 0, ()⟩))

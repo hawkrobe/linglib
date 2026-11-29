@@ -128,6 +128,9 @@ jobs:
       - name: Check the human checks (broken items and stale sign-offs are warnings)
         run: python3 scripts/checks.py status --ci
 
+      - name: Check that the files shown as texts document every definition
+        run: python3 scripts/check_texts.py
+
       - name: Check for sorries (informational)
         run: |
           echo "=== Files with sorry ==="

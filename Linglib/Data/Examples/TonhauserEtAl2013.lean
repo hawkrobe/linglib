@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `TonhauserEtAl2013` — typed example data
@@ -717,5 +719,66 @@ def ex_54c : Datum :=
     paperFeatures := [("trigger", "that N"), ("content", "speaker indicates suitable entity"), ("class", "D"), ("diagnostic", "obligatory local effect"), ("context", "m-positive"), ("holder", "m-neutral")] }
 
 def all : List Datum := [ex_1a, ex_1b, ex_1c, ex_1d, ex_13, ex_14a, ex_14b, ex_15a, ex_15b, ex_16a, ex_16b, ex_17a, ex_17b, ex_18a, ex_18b, ex_19a, ex_19b, ex_20a, ex_20b, ex_20c, ex_22a, ex_22b, ex_30a, ex_30b, ex_30c, ex_30d, ex_31_30a, ex_31_30b, ex_31_30c, ex_31_30d, ex_38a, ex_38b, ex_39a, ex_39b, ex_46a, ex_46b, ex_47a, ex_47b, ex_48, ex_49, ex_50a, ex_51, ex_52_property, ex_52_indication, ex_53, ex_54a, ex_54b, ex_54c]
+
+/-- The position of the trigger's sentence in the family of sentences. -/
+inductive Environment where
+  /-- atomic: the atomic sentence, unembedded -/
+  | atomic
+  /-- negation: the negative variant -/
+  | negation
+  /-- question: the interrogative variant -/
+  | question
+  /-- conditional antecedent: the antecedent of a conditional -/
+  | conditionalAntecedent
+  /-- epistemic modal: the complement of an epistemic possibility modal -/
+  | epistemicModal
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `environment`. -/
+def environment (e : Datum) : Option Environment :=
+  e.parse? "environment" [("atomic", .atomic), ("negation", .negation), ("question", .question),
+    ("conditional antecedent", .conditionalAntecedent), ("epistemic modal", .epistemicModal)]
+
+/-- The class of projective content that the paper assigns to the content of the row. -/
+inductive ProjectiveClass where
+  /-- A: strong contextual felicity constraint and obligatory local effect -/
+  | a
+  /-- B: neither property -/
+  | b
+  /-- C: obligatory local effect only -/
+  | c
+  /-- D: strong contextual felicity constraint only -/
+  | d
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `class`. -/
+def projectiveClass (e : Datum) : Option ProjectiveClass :=
+  e.parse? "class" [("A", .a), ("B", .b), ("C", .c), ("D", .d)]
+
+/-- The utterance context of the row, by whether it entails the content m. -/
+inductive Context where
+  /-- m-positive: the context entails m -/
+  | positive
+  /-- m-neutral: the context entails neither m nor its negation -/
+  | neutral
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `context`. -/
+def context (e : Datum) : Option Context :=
+  e.parse? "context" [("m-positive", .positive), ("m-neutral", .neutral)]
+
+/-- The epistemic state of the holder of the belief report, by its relation to the content m. -/
+inductive Holder where
+  /-- m-positive: the state entails m -/
+  | positive
+  /-- m-neutral: the state entails neither m nor its negation -/
+  | neutral
+  /-- m-negative: the state entails the negation of m; the label is not the paper's, which speaks of a sentence that implies ¬m -/
+  | negative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `holder`. -/
+def holder (e : Datum) : Option Holder :=
+  e.parse? "holder" [("m-positive", .positive), ("m-neutral", .neutral), ("m-negative", .negative)]
 
 end TonhauserEtAl2013.Examples

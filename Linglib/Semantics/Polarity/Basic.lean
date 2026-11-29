@@ -14,7 +14,7 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Polarity
 
-This file defines the polarity of an expression, positive or negative. The two polarities form a
+The *polarity* of an expression is positive or negative. The two polarities form a
 group of order two with the positive polarity as its identity, so a homomorphism out of them is
 given by an element whose square is one. In this way the polarities act on the sets of a type by
 complement and on signs by negation. The orbit of a proposition is the pair of its polarity

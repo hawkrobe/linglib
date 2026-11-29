@@ -1,10 +1,7 @@
 module
 
 public import Linglib.Semantics.Presupposition.Basic
-public import Mathlib.Basic.Rel
-public import Linglib.Logic.Modal.Definability
 public import Mathlib.Data.Set.Lattice.Bounded
-public import Mathlib.Order.Filter.Ker
 
 /-!
 # Presuppositions in context
@@ -17,7 +14,7 @@ argument of negation are evaluated in the context itself, the second argument of
 a conditional in the context updated with the first argument, and a second disjunct in the context
 updated with the first disjunct's negation. The complement of an attitude verb is evaluated in the
 image of the context under the subject's doxastic accessibility, which admits a sentence iff the
-context entails the core of its presupposition along the relation (`SetRel.image_subset_iff`), so
+context entails the core of its presupposition along the relation, so
 the report presupposes that the subject believes what the complement presupposes.
 
 Theories of projection agree on the table and differ in why it holds. Karttunen's filtering
