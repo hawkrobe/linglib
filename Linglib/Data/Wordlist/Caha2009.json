@@ -3760,6 +3760,54 @@
       "Source": ["caha-2009[(35)]"]
     },
     {
+      "ID": "ces_hoch_pl_2_nom",
+      "Lexeme_ID": "ces_hoch",
+      "Cell": "nom_pl",
+      "Form": "hoši",
+      "Morphs": ["hoš", "i"],
+      "Source": ["caha-2009[(52)]"]
+    },
+    {
+      "ID": "ces_hoch_pl_2_acc",
+      "Lexeme_ID": "ces_hoch",
+      "Cell": "acc_pl",
+      "Form": "hochy",
+      "Morphs": ["hoch", "y"],
+      "Source": ["caha-2009[(52)]"]
+    },
+    {
+      "ID": "ces_hoch_pl_2_gen",
+      "Lexeme_ID": "ces_hoch",
+      "Cell": "gen_pl",
+      "Form": "hochů",
+      "Morphs": ["hoch", "ů"],
+      "Source": ["caha-2009[(52)]"]
+    },
+    {
+      "ID": "ces_hoch_pl_2_prep",
+      "Lexeme_ID": "ces_hoch",
+      "Cell": "prep_pl",
+      "Form": "hoších",
+      "Morphs": ["hoš", "í", "ch"],
+      "Source": ["caha-2009[(52)]"]
+    },
+    {
+      "ID": "ces_hoch_pl_2_dat",
+      "Lexeme_ID": "ces_hoch",
+      "Cell": "dat_pl",
+      "Form": "hochům",
+      "Morphs": ["hoch", "ů", "m"],
+      "Source": ["caha-2009[(52)]"]
+    },
+    {
+      "ID": "ces_hoch_pl_2_ins",
+      "Lexeme_ID": "ces_hoch",
+      "Cell": "ins_pl",
+      "Form": "hochy",
+      "Morphs": ["hoch", "y", "ø"],
+      "Source": ["caha-2009[(52)]"]
+    },
+    {
       "ID": "ces_pan_sg_nom",
       "Lexeme_ID": "ces_pan",
       "Cell": "nom_sg",
@@ -6266,6 +6314,12 @@
       "Lexeme_ID": "ces_hoch",
       "Form_IDs": ["ces_hoch_pl_nom", "ces_hoch_pl_acc", "ces_hoch_pl_gen", "ces_hoch_pl_prep", "ces_hoch_pl_dat", "ces_hoch_pl_ins"],
       "Source": ["caha-2009[(35)]"]
+    },
+    {
+      "ID": "ces_hoch_pl_2",
+      "Lexeme_ID": "ces_hoch",
+      "Form_IDs": ["ces_hoch_pl_2_nom", "ces_hoch_pl_2_acc", "ces_hoch_pl_2_gen", "ces_hoch_pl_2_prep", "ces_hoch_pl_2_dat", "ces_hoch_pl_2_ins"],
+      "Source": ["caha-2009[(52)]"]
     },
     {
       "ID": "ces_pan_sg",

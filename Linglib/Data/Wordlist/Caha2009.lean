@@ -4052,6 +4052,66 @@ def ces_hoch_pl_ins : Form Cell :=
       ⟨"caha-2009", "(35)"⟩
     ] }
 
+def ces_hoch_pl_2_nom : Form Cell :=
+  { id := "ces_hoch_pl_2_nom"
+    lexeme := Lexemes.ces_hoch
+    cell := .nom_pl
+    form := "hoši"
+    morphs := ["hoš", "i"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_acc : Form Cell :=
+  { id := "ces_hoch_pl_2_acc"
+    lexeme := Lexemes.ces_hoch
+    cell := .acc_pl
+    form := "hochy"
+    morphs := ["hoch", "y"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_gen : Form Cell :=
+  { id := "ces_hoch_pl_2_gen"
+    lexeme := Lexemes.ces_hoch
+    cell := .gen_pl
+    form := "hochů"
+    morphs := ["hoch", "ů"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_prep : Form Cell :=
+  { id := "ces_hoch_pl_2_prep"
+    lexeme := Lexemes.ces_hoch
+    cell := .prep_pl
+    form := "hoších"
+    morphs := ["hoš", "í", "ch"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_dat : Form Cell :=
+  { id := "ces_hoch_pl_2_dat"
+    lexeme := Lexemes.ces_hoch
+    cell := .dat_pl
+    form := "hochům"
+    morphs := ["hoch", "ů", "m"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_ins : Form Cell :=
+  { id := "ces_hoch_pl_2_ins"
+    lexeme := Lexemes.ces_hoch
+    cell := .ins_pl
+    form := "hochy"
+    morphs := ["hoch", "y", "ø"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
 def ces_pan_sg_nom : Form Cell :=
   { id := "ces_pan_sg_nom"
     lexeme := Lexemes.ces_pan
@@ -7213,12 +7273,12 @@ def Lexeme.forms : Lexeme → Cell → List (Form Cell)
     | .ins_pl => [Wordlist.ces_vul_pl_ins]
     | _ => []
   | .ces_hoch => fun
-    | .nom_pl => [Wordlist.ces_hoch_pl_nom]
-    | .acc_pl => [Wordlist.ces_hoch_pl_acc]
-    | .gen_pl => [Wordlist.ces_hoch_pl_gen]
-    | .prep_pl => [Wordlist.ces_hoch_pl_prep]
-    | .dat_pl => [Wordlist.ces_hoch_pl_dat]
-    | .ins_pl => [Wordlist.ces_hoch_pl_ins]
+    | .nom_pl => [Wordlist.ces_hoch_pl_nom, Wordlist.ces_hoch_pl_2_nom]
+    | .acc_pl => [Wordlist.ces_hoch_pl_acc, Wordlist.ces_hoch_pl_2_acc]
+    | .gen_pl => [Wordlist.ces_hoch_pl_gen, Wordlist.ces_hoch_pl_2_gen]
+    | .prep_pl => [Wordlist.ces_hoch_pl_prep, Wordlist.ces_hoch_pl_2_prep]
+    | .dat_pl => [Wordlist.ces_hoch_pl_dat, Wordlist.ces_hoch_pl_2_dat]
+    | .ins_pl => [Wordlist.ces_hoch_pl_ins, Wordlist.ces_hoch_pl_2_ins]
     | _ => []
   | .ces_pan => fun
     | .nom_sg => [Wordlist.ces_pan_sg_nom]
@@ -7915,6 +7975,14 @@ def ces_hoch_pl.paradigm : Paradigm Cell :=
       ⟨"caha-2009", "(35)"⟩
     ] }
 
+def ces_hoch_pl_2.paradigm : Paradigm Cell :=
+  { id := "ces_hoch_pl_2", lexeme := Lexemes.ces_hoch,
+    forms := [ces_hoch_pl_2_nom, ces_hoch_pl_2_acc, ces_hoch_pl_2_gen, ces_hoch_pl_2_prep,
+      ces_hoch_pl_2_dat, ces_hoch_pl_2_ins],
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
 def ces_pan_sg.paradigm : Paradigm Cell :=
   { id := "ces_pan_sg", lexeme := Lexemes.ces_pan,
     forms := [ces_pan_sg_nom, ces_pan_sg_acc, ces_pan_sg_gen, ces_pan_sg_prep, ces_pan_sg_dat,
@@ -8343,29 +8411,30 @@ def all : List (Form Cell) := [srp_sin_sg_nom, srp_sin_sg_acc, srp_sin_sg_gen, s
   ces_misa_sg_acc, ces_misa_sg_gen, ces_misa_sg_prep, ces_misa_sg_dat, ces_misa_sg_ins,
   ces_vul_pl_nom, ces_vul_pl_acc, ces_vul_pl_gen, ces_vul_pl_prep, ces_vul_pl_dat, ces_vul_pl_ins,
   ces_hoch_pl_nom, ces_hoch_pl_acc, ces_hoch_pl_gen, ces_hoch_pl_prep, ces_hoch_pl_dat,
-  ces_hoch_pl_ins, ces_pan_sg_nom, ces_pan_sg_acc, ces_pan_sg_gen, ces_pan_sg_prep, ces_pan_sg_dat,
-  ces_pan_sg_ins, ces_ten_nom, ces_ten_acc, ces_ten_gen, ces_ten_prep, ces_ten_dat, ces_ten_ins,
-  ces_my_2_nom, ces_my_2_acc, ces_my_2_gen, ces_my_2_prep, ces_my_2_dat, ces_my_2_ins, ces_ona_nom,
-  ces_ona_acc, ces_ona_gen, ces_ona_prep, ces_ona_dat, ces_ona_ins, ces_nase_fsg_nom,
-  ces_nase_fsg_acc, ces_nase_fsg_gen, ces_nase_fsg_prep, ces_nase_fsg_dat, ces_nase_fsg_ins,
-  ces_zatez_sg_nom, ces_zatez_sg_acc, ces_zatez_sg_gen, ces_zatez_sg_prep, ces_zatez_sg_dat,
-  ces_zatez_sg_ins, ces_zena_sg_nom, ces_zena_sg_acc, ces_zena_sg_gen, ces_zena_sg_prep,
-  ces_zena_sg_dat, ces_zena_sg_ins, ces_kluk_pl_nom, ces_kluk_pl_acc, ces_kluk_pl_gen,
-  ces_kluk_pl_prep, ces_kluk_pl_dat, ces_kluk_pl_ins, ces_kluk_pl_colloquial_nom,
-  ces_kluk_pl_colloquial_acc, ces_kluk_pl_colloquial_gen, ces_kluk_pl_colloquial_prep,
-  ces_kluk_pl_colloquial_dat, ces_kluk_pl_colloquial_ins, ces_muz_pl_colloquial_nom,
-  ces_muz_pl_colloquial_acc, ces_muz_pl_colloquial_gen, ces_muz_pl_colloquial_prep,
-  ces_muz_pl_colloquial_dat, ces_muz_pl_colloquial_ins, ces_zena_pl_nom, ces_zena_pl_acc,
-  ces_zena_pl_gen, ces_zena_pl_prep, ces_zena_pl_dat, ces_zena_pl_ins, ces_pisen_pl_nom,
-  ces_pisen_pl_acc, ces_pisen_pl_gen, ces_pisen_pl_prep, ces_pisen_pl_dat, ces_pisen_pl_ins,
-  ces_dobry_mpl_nom, ces_dobry_mpl_acc, ces_dobry_mpl_gen, ces_dobry_mpl_prep, ces_dobry_mpl_dat,
-  ces_dobry_mpl_ins, ces_kost_sg_nom, ces_kost_sg_acc, ces_kost_sg_gen, ces_kost_sg_prep,
-  ces_kost_sg_dat, ces_kost_sg_ins, ces_hrad_sg_nom, ces_hrad_sg_acc, ces_hrad_sg_gen,
-  ces_hrad_sg_prep, ces_hrad_sg_dat, ces_hrad_sg_ins, ces_my_nom, ces_my_acc, ces_my_gen,
-  ces_my_prep, ces_my_dat, ces_my_ins, ces_mesto_sg_nom, ces_mesto_sg_acc, ces_mesto_sg_gen,
-  ces_mesto_sg_prep, ces_mesto_sg_dat, ces_mesto_sg_ins, ces_vetsi_nsg_nom, ces_vetsi_nsg_acc,
-  ces_vetsi_nsg_gen, ces_vetsi_nsg_prep, ces_vetsi_nsg_dat, ces_vetsi_nsg_ins, ces_ono_nom,
-  ces_ono_acc, ces_ono_gen, ces_ono_prep, ces_ono_dat, ces_ono_ins, ces_nase_nsg_nom,
+  ces_hoch_pl_ins, ces_hoch_pl_2_nom, ces_hoch_pl_2_acc, ces_hoch_pl_2_gen, ces_hoch_pl_2_prep,
+  ces_hoch_pl_2_dat, ces_hoch_pl_2_ins, ces_pan_sg_nom, ces_pan_sg_acc, ces_pan_sg_gen,
+  ces_pan_sg_prep, ces_pan_sg_dat, ces_pan_sg_ins, ces_ten_nom, ces_ten_acc, ces_ten_gen,
+  ces_ten_prep, ces_ten_dat, ces_ten_ins, ces_my_2_nom, ces_my_2_acc, ces_my_2_gen, ces_my_2_prep,
+  ces_my_2_dat, ces_my_2_ins, ces_ona_nom, ces_ona_acc, ces_ona_gen, ces_ona_prep, ces_ona_dat,
+  ces_ona_ins, ces_nase_fsg_nom, ces_nase_fsg_acc, ces_nase_fsg_gen, ces_nase_fsg_prep,
+  ces_nase_fsg_dat, ces_nase_fsg_ins, ces_zatez_sg_nom, ces_zatez_sg_acc, ces_zatez_sg_gen,
+  ces_zatez_sg_prep, ces_zatez_sg_dat, ces_zatez_sg_ins, ces_zena_sg_nom, ces_zena_sg_acc,
+  ces_zena_sg_gen, ces_zena_sg_prep, ces_zena_sg_dat, ces_zena_sg_ins, ces_kluk_pl_nom,
+  ces_kluk_pl_acc, ces_kluk_pl_gen, ces_kluk_pl_prep, ces_kluk_pl_dat, ces_kluk_pl_ins,
+  ces_kluk_pl_colloquial_nom, ces_kluk_pl_colloquial_acc, ces_kluk_pl_colloquial_gen,
+  ces_kluk_pl_colloquial_prep, ces_kluk_pl_colloquial_dat, ces_kluk_pl_colloquial_ins,
+  ces_muz_pl_colloquial_nom, ces_muz_pl_colloquial_acc, ces_muz_pl_colloquial_gen,
+  ces_muz_pl_colloquial_prep, ces_muz_pl_colloquial_dat, ces_muz_pl_colloquial_ins, ces_zena_pl_nom,
+  ces_zena_pl_acc, ces_zena_pl_gen, ces_zena_pl_prep, ces_zena_pl_dat, ces_zena_pl_ins,
+  ces_pisen_pl_nom, ces_pisen_pl_acc, ces_pisen_pl_gen, ces_pisen_pl_prep, ces_pisen_pl_dat,
+  ces_pisen_pl_ins, ces_dobry_mpl_nom, ces_dobry_mpl_acc, ces_dobry_mpl_gen, ces_dobry_mpl_prep,
+  ces_dobry_mpl_dat, ces_dobry_mpl_ins, ces_kost_sg_nom, ces_kost_sg_acc, ces_kost_sg_gen,
+  ces_kost_sg_prep, ces_kost_sg_dat, ces_kost_sg_ins, ces_hrad_sg_nom, ces_hrad_sg_acc,
+  ces_hrad_sg_gen, ces_hrad_sg_prep, ces_hrad_sg_dat, ces_hrad_sg_ins, ces_my_nom, ces_my_acc,
+  ces_my_gen, ces_my_prep, ces_my_dat, ces_my_ins, ces_mesto_sg_nom, ces_mesto_sg_acc,
+  ces_mesto_sg_gen, ces_mesto_sg_prep, ces_mesto_sg_dat, ces_mesto_sg_ins, ces_vetsi_nsg_nom,
+  ces_vetsi_nsg_acc, ces_vetsi_nsg_gen, ces_vetsi_nsg_prep, ces_vetsi_nsg_dat, ces_vetsi_nsg_ins,
+  ces_ono_nom, ces_ono_acc, ces_ono_gen, ces_ono_prep, ces_ono_dat, ces_ono_ins, ces_nase_nsg_nom,
   ces_nase_nsg_acc, ces_nase_nsg_gen, ces_nase_nsg_prep, ces_nase_nsg_dat, ces_nase_nsg_ins,
   ces_vetsi_fsg_nom, ces_vetsi_fsg_acc, ces_vetsi_fsg_gen, ces_vetsi_fsg_prep, ces_vetsi_fsg_dat,
   ces_vetsi_fsg_ins, ces_vetsi_npl_nom, ces_vetsi_npl_acc, ces_vetsi_npl_gen, ces_vetsi_npl_prep,
@@ -8416,13 +8485,14 @@ def paradigms : List (Paradigm Cell) := [srp_sin_sg.paradigm, srp_grad_sg.paradi
   ces_muz_sg.paradigm, ces_dobry_fsg.paradigm, ces_dobry_mpl_2.paradigm, ces_vetsi_msg.paradigm,
   ces_oba.paradigm, ces_stroj_sg.paradigm, ces_stroj_pl.paradigm, ces_kost_pl.paradigm,
   ces_ty.paradigm, ces_vila_sg.paradigm, ces_misa_sg.paradigm, ces_vul_pl.paradigm,
-  ces_hoch_pl.paradigm, ces_pan_sg.paradigm, ces_ten.paradigm, ces_my_2.paradigm, ces_ona.paradigm,
-  ces_nase_fsg.paradigm, ces_zatez_sg.paradigm, ces_zena_sg.paradigm, ces_kluk_pl.paradigm,
-  ces_kluk_pl_colloquial.paradigm, ces_muz_pl_colloquial.paradigm, ces_zena_pl.paradigm,
-  ces_pisen_pl.paradigm, ces_dobry_mpl.paradigm, ces_kost_sg.paradigm, ces_hrad_sg.paradigm,
-  ces_my.paradigm, ces_mesto_sg.paradigm, ces_vetsi_nsg.paradigm, ces_ono.paradigm,
-  ces_nase_nsg.paradigm, ces_vetsi_fsg.paradigm, ces_vetsi_npl.paradigm, ces_ona_npl.paradigm,
-  ces_ta.paradigm, ces_dva.paradigm, ces_pet.paradigm, slk_ona.paradigm, slk_nase_fsg.paradigm,
+  ces_hoch_pl.paradigm, ces_hoch_pl_2.paradigm, ces_pan_sg.paradigm, ces_ten.paradigm,
+  ces_my_2.paradigm, ces_ona.paradigm, ces_nase_fsg.paradigm, ces_zatez_sg.paradigm,
+  ces_zena_sg.paradigm, ces_kluk_pl.paradigm, ces_kluk_pl_colloquial.paradigm,
+  ces_muz_pl_colloquial.paradigm, ces_zena_pl.paradigm, ces_pisen_pl.paradigm,
+  ces_dobry_mpl.paradigm, ces_kost_sg.paradigm, ces_hrad_sg.paradigm, ces_my.paradigm,
+  ces_mesto_sg.paradigm, ces_vetsi_nsg.paradigm, ces_ono.paradigm, ces_nase_nsg.paradigm,
+  ces_vetsi_fsg.paradigm, ces_vetsi_npl.paradigm, ces_ona_npl.paradigm, ces_ta.paradigm,
+  ces_dva.paradigm, ces_pet.paradigm, slk_ona.paradigm, slk_nase_fsg.paradigm,
   slk_ulica_sg.paradigm, slk_tlac_sg.paradigm, ukr_kraj_sg.paradigm, ukr_velykyj_pl.paradigm,
   ukr_znannja_sg.paradigm, ukr_my.paradigm, ukr_kasyr_sg.paradigm, ukr_kasyr_pl.paradigm,
   ukr_maty_sg.paradigm, ukr_ruka_sg.paradigm, ukr_ja.paradigm, ukr_velykyj_msg.paradigm,

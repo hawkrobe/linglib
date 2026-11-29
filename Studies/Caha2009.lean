@@ -23,7 +23,7 @@ it is contiguous.
 
 The evidence formalized here is the Slavic declensions of chapter 8, each a column of one of the
 tables, read along the Slavic sequence, which has the prepositional between the genitive and the
-dative. Of the 102 columns, 88 are contiguous, and so generated. Fourteen are not. Twelve of
+dative. Of the 103 columns, 88 are contiguous, and so generated. Fifteen are not. Thirteen of
 them have a syncretism that the dissertation accounts for as a phonological conflation of
 distinct underlying endings or as an accidental homophony of distinct entries. One is a variant
 of a Ukrainian paradigm whose status it leaves open, and one is the Slovene 'lady', whose
@@ -64,9 +64,9 @@ Czech language file gives its nouns.
 
 ## TODO
 
-* The other conflations are recorded by their underlying endings and not derived: the silent
-  marker of the Czech instrumental plural, the Slovene instrumental under tone, and the Ukrainian
-  vowel after a soft consonant. Each wants the rule stated as the two Czech ones are.
+* Two conflations are recorded by their underlying endings and not derived: the Slovene
+  instrumental under tone and the Ukrainian vowel after a soft consonant. Each wants the rule
+  stated as the Czech ones are.
 * The accusative–instrumental syncretism of feminine singulars is accounted for as an accidental
   homophony on the paradigm of 'this'; whether the account is meant to cover 'lady' as well is
   not settled by the text, and the paradigm is listed without an account.
@@ -153,7 +153,8 @@ def accounts : List (Paradigm Wordlist.Cell × Account) :=
     (ces_ulice_sg.paradigm, .accidental), (ces_muz_pl.paradigm, .conflation),
     (ces_dobry_fsg.paradigm, .conflation), (ces_vetsi_msg.paradigm, .conflation),
     (ces_vetsi_nsg.paradigm, .conflation), (ces_vul_pl.paradigm, .conflation),
-    (ces_hoch_pl.paradigm, .conflation), (ces_kluk_pl.paradigm, .conflation)]
+    (ces_hoch_pl.paradigm, .conflation), (ces_hoch_pl_2.paradigm, .conflation),
+    (ces_kluk_pl.paradigm, .conflation)]
 
 /-- `offenders` lists the paradigms with an account, the Ukrainian variant of 'region' whose
 status is left open (70), and the Slovene 'lady' of (16), whose accusative and instrumental are
@@ -180,12 +181,11 @@ theorem not_generable_form {p : Paradigm Wordlist.Cell} (hp : p ∈ Wordlist.par
     ((Morphology.SupersetRule.isContiguous_iff_generable _).2 hg)
 
 /-- `analyses` pairs a paradigm with the underlying ending or lexical index given for each cell,
-or `""`: the indexed endings of 'street' (40), the underlying endings of (19) and (52), and
+or `""`: the indexed endings of 'street' (40), the underlying ending of (19), and
 those of the Ukrainian soft adjective, set against the hard one of (72). The adjectival
 paradigms are derived below and not listed. -/
 def analyses : List (Paradigm Wordlist.Cell × Morphology.Paradigm 6 String) :=
   [(ces_ulice_sg.paradigm, !["e1", "i1", "e2", "i2", "i2", "í"]),
-    (ces_hoch_pl.paradigm, !["", "", "", "", "", "yø"]),
     (slv_ta_n.paradigm, !["", "", "", "", "", "îm"]),
     (ukr_bezkrajij_msg_2.paradigm, !["", "", "", "im", "", "ım"])]
 
@@ -306,6 +306,33 @@ theorem nom_i_not_isSoft :
     ending ces_vul_pl.paradigm 0 = ["i"] ∧ ¬ IsSoft (stem ces_vul_pl.paradigm 0) := by
   decide +kernel
 
+/-! ### The silent marker of the instrumental plural
+
+The Czech plural marks the prepositional, the dative and the instrumental analytically, with a
+marker after a vowel, (51). The instrumental plural in *-y* is analysed the same way, as the
+accusative *-y* and a silent marker, (52). Pronunciation drops the silent marker, so the two
+cells sound alike while their endings differ. -/
+
+/-- The pronunciation of an ending leaves out its silent morphs. -/
+def pronounce (e : List String) : List String := e.filter (· ≠ "ø")
+
+/-- In the analysed paradigm of *hoch* the instrumental ending is the accusative ending and the
+silent marker, the two are pronounced alike, the paradigm of endings is contiguous, and its
+forms are those of the paradigm as (35) prints it. -/
+theorem ending_hoch :
+    ending ces_hoch_pl_2.paradigm 5 = ending ces_hoch_pl_2.paradigm 1 ++ ["ø"] ∧
+      pronounce (ending ces_hoch_pl_2.paradigm 5) = pronounce (ending ces_hoch_pl_2.paradigm 1) ∧
+      IsContiguous (ending ces_hoch_pl_2.paradigm) ∧
+      form ces_hoch_pl_2.paradigm = form ces_hoch_pl.paradigm := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, funext fun i ↦ ?_⟩
+  revert i; decide +kernel
+
+-- (51), (52): the instrumental of each analysed plural paradigm has a marker after its vowel
+theorem length_ending_ins :
+    ∀ p ∈ [ces_zena_pl.paradigm, ces_pisen_pl.paradigm, ces_dobry_mpl.paradigm,
+      ces_hoch_pl_2.paradigm], (ending p 5).length = 2 := by
+  decide +kernel
+
 /-! ### The Czech syncretisms -/
 
 /-- `czechCase i` is the Czech case at the place `i` of the Slavic sequence. -/
@@ -325,7 +352,7 @@ def table67 : List (_root_.Czech.Case × _root_.Czech.Case × Option Account) :=
     (.acc, .gen, none), (.acc, .loc, some .accidental), (.acc, .inst, some .conflation),
     (.gen, .loc, none), (.loc, .dat, none), (.loc, .inst, some .conflation), (.dat, .inst, none)]
 
-/-- The syncretisms (67) calls non-accidental are the ones of adjacent cases. -/
+-- (67)
 theorem isNone_iff_adjacent : ∀ r ∈ table67, r.2.2 = none ↔ Adjacent r.1 r.2.1 := by
   decide
 
