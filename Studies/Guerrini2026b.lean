@@ -84,7 +84,7 @@ Exhaustifying it against the two then yields their conjunction.
 
 namespace Guerrini2026b
 
-open Finset Nonmonotonic Quantifier Exhaustification MeasureTheory
+open Finset Quantifier Exhaustification MeasureTheory
 open scoped ENNReal
 
 variable {ι E T W : Type*} [DecidableEq ι] {P Q : Finset ι}

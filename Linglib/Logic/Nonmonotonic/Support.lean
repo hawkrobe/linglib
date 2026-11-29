@@ -16,17 +16,17 @@ the selected cases of a set are its minimal ones.
 
 ## Main definitions
 
-* `Nonmonotonic.Selection.ofMeasures`: the cases of positive mass under a family of measures.
+* `Quantifier.Selection.ofMeasures`: the cases of positive mass under a family of measures.
 
 ## Main results
 
-* `Nonmonotonic.Selection.ofMeasures_cond`: one conditioned measure selects the cases in a fixed
+* `Quantifier.Selection.ofMeasures_cond`: one conditioned measure selects the cases in a fixed
   set.
-* `Nonmonotonic.Selection.exists_ofMeasures_eq_minimals`: a coherent family selects the minimal
+* `Quantifier.Selection.exists_ofMeasures_eq_minimals`: a coherent family selects the minimal
   cases of a ranking.
-* `Nonmonotonic.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
+* `Quantifier.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
   is having exceptions of probability zero among them.
-* `Nonmonotonic.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of a
+* `Quantifier.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of a
   family's measure on a set is the principal filter of the selected cases.
 
 ## Implementation notes
@@ -66,7 +66,7 @@ the selected cases of a set are its minimal ones.
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
-namespace Nonmonotonic.Selection
+namespace Quantifier.Selection
 
 variable {X : Type*} [MeasurableSpace X]
 
@@ -132,4 +132,4 @@ theorem ae_eq_principal_select_ofMeasures [Countable X] (κ : Set X → Measure 
       (singleton_subset_iff.2 hxR) (hκ R)), hne⟩)
   rwa [biUnion_of_singleton] at h0
 
-end Nonmonotonic.Selection
+end Quantifier.Selection

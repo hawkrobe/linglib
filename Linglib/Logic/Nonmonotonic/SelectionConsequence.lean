@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Nonmonotonic.Preferential
-public import Linglib.Logic.Nonmonotonic.Selection
+public import Linglib.Semantics.Quantifier.Selection
 public import Linglib.Semantics.Quantifier.Defs
 
 /-!
@@ -18,11 +18,11 @@ nonempty set that satisfy the intersection condition.
 
 * `Nonmonotonic.IsPreferential.conservative`, `Nonmonotonic.IsPreferential.filtrating`: a
   preferential consequence relation as a determiner denotation.
-* `Nonmonotonic.Selection.exists_eq_minimals_iff`,
-  `Nonmonotonic.Selection.exists_eq_minimals_iff_forall_inter`: the selections of well-founded
+* `Quantifier.Selection.exists_eq_minimals_iff`,
+  `Quantifier.Selection.exists_eq_minimals_iff_forall_inter`: the selections of well-founded
   total preorders.
-* `Nonmonotonic.Selection.unions_of_isPreferential`,
-  `Nonmonotonic.Selection.disjunctivelyRational_of_isRational`: the conditions on unions that a
+* `Quantifier.Selection.unions_of_isPreferential`,
+  `Quantifier.Selection.disjunctivelyRational_of_isRational`: the conditions on unions that a
   preferential and a rational consequence relation give.
 
 ## Implementation notes
@@ -41,11 +41,9 @@ exactly one well-ordered partition. The intersection condition is (C4) of [arrow
 
 @[expose] public section
 
-namespace Nonmonotonic
-
 open Set
 
-namespace IsPreferential
+namespace Nonmonotonic.IsPreferential
 
 variable {X : Type*} {d : Quantifier.Det X}
 
@@ -57,9 +55,11 @@ theorem conservative (h : IsPreferential d) : d.Conservative :=
 theorem filtrating (h : IsPreferential d) : d.Filtrating :=
   ⟨fun _ _ _ hBC hB ↦ h.rightWeakening hB hBC, fun _ _ _ ↦ h.and⟩
 
-end IsPreferential
+end Nonmonotonic.IsPreferential
 
-namespace Selection
+namespace Quantifier.Selection
+
+open Nonmonotonic
 
 variable {X : Type*} (N : Selection X)
 
@@ -107,6 +107,4 @@ theorem disjunctivelyRational_of_isRational (h : IsRational fun R S ↦ N.select
     N.DisjunctivelyRational :=
   disjunctivelyRational_iff.2 fun _ _ _ ↦ h.disjunctiveRationality
 
-end Selection
-
-end Nonmonotonic
+end Quantifier.Selection

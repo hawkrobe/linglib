@@ -26,16 +26,16 @@ of a preorder has the first.
 
 ## Main definitions
 
-* `Nonmonotonic.Selection`: a function selecting, from each set of cases, some of its cases.
-* `Nonmonotonic.Selection.restrict`, `Nonmonotonic.Selection.minimals`: the selection of a fixed
+* `Quantifier.Selection`: a function selecting, from each set of cases, some of its cases.
+* `Quantifier.Selection.restrict`, `Quantifier.Selection.minimals`: the selection of a fixed
   set and of a preorder.
-* `Nonmonotonic.Selection.Unions`, `Nonmonotonic.Selection.DisjunctivelyRational`: the selected
+* `Quantifier.Selection.Unions`, `Quantifier.Selection.DisjunctivelyRational`: the selected
   cases of a union lie among those of its parts, and include those of one of them.
 
 ## Main results
 
-* `Nonmonotonic.Selection.exists_eq_restrict_iff`: the selections of fixed sets.
-* `Nonmonotonic.Selection.unions_iff`, `Nonmonotonic.Selection.disjunctivelyRational_iff`: the
+* `Quantifier.Selection.exists_eq_restrict_iff`: the selections of fixed sets.
+* `Quantifier.Selection.unions_iff`, `Quantifier.Selection.disjunctivelyRational_iff`: the
   two conditions on unions as rules of the consequence relation.
 
 ## Implementation notes
@@ -72,7 +72,7 @@ of a preorder has the first.
 
 @[expose] public section
 
-namespace Nonmonotonic
+namespace Quantifier
 
 open Set
 
@@ -217,4 +217,4 @@ end Unions
 
 end Selection
 
-end Nonmonotonic
+end Quantifier
