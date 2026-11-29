@@ -1,12 +1,11 @@
 module
 
 public import Linglib.Languages.English.PolarityItems
-public import Linglib.Semantics.Polarity.Operator.Attitude
-public import Linglib.Semantics.Polarity.Operator.Clause
-public import Linglib.Semantics.Polarity.Operator.Degree
-public import Linglib.Semantics.Polarity.Operator.Focus
-public import Linglib.Semantics.Polarity.Operator.Modal
-public import Linglib.Semantics.Polarity.Operator.Quantifier
+public import Linglib.Semantics.Polarity.Context.Attitude
+public import Linglib.Semantics.Polarity.Context.Clause
+public import Linglib.Semantics.Polarity.Context.Degree
+public import Linglib.Semantics.Polarity.Context.Focus
+public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Presupposition.TwoDimensional
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Data.Examples.Gajewski2007
@@ -40,7 +39,7 @@ are anti-additive modulo presupposition in the same way and do license them, whi
 * The neg-raising predicate of Appendix 2 is the library's `NegRaising.box`, over a modal base
   and the worlds into which the complement's presupposition projects. Its negation over a
   presuppositionless complement is `NegRaising.negation`, the licenser of
-  `Operator.superordinateNegation`.
+  `Context.superordinateNegation`.
 * An environment is a sentence as a function of the proposition in the NPI's clause, and its
   anti-additivity is the anti-additive strength of the truth set (`Trivalent.posExt`): standard
   entailment, which Appendix 1 argues is the relevant notion. The licensing principle is stated
@@ -354,7 +353,7 @@ inductive Environment
   | notWantThink
   deriving DecidableEq, Repr
 
-open Operator in
+open Context in
 /-- The environment is anti-additive with respect to the position of the item, (55) and (56): what
 it says, as a function of what stands in that position, is anti-additive in every model, a
 presupposition being counted with what is said. NOT(SOME(_)) is the scope of *nobody* and
@@ -401,19 +400,19 @@ theorem not_antiAdditive_notKnow : ¬ Environment.notKnow.AntiAdditive :=
 theorem not_antiAdditive_notWantThink : ¬ Environment.notWantThink.AntiAdditive :=
   fun h ↦ not_isAntiAdditive_posExt_notStack (h ⟨Fin 8, desC, belA, belC⟩)
 
-open Operator in
+open Context in
 instance (e : Environment) : Decidable e.AntiAdditive :=
   match e with
-  | .negation => isTrue (holds_negation .antiAdditive)
-  | .notThink => isTrue (holds_superordinateNegation_iff.2 le_rfl)
-  | .onlyDP => isFalse fun h ↦ not_holds_onlyFocus fun p ↦ (h p).of_le (by decide)
-  | .adversative => isFalse fun h ↦ not_holds_adversative fun p ↦ (h p).of_le (by decide)
+  | .negation => isTrue (hasStrength_negation .antiAdditive)
+  | .notThink => isTrue (hasStrength_superordinateNegation_iff.2 le_rfl)
+  | .onlyDP => isFalse fun h ↦ not_hasStrength_onlyFocus fun p ↦ (h p).of_le (by decide)
+  | .adversative => isFalse fun h ↦ not_hasStrength_adversative fun p ↦ (h p).of_le (by decide)
   | .conditional => isFalse fun h ↦
-      not_holds_conditionalAntecedent fun p ↦ (h p).of_le (by decide)
-  | .superlative => isFalse fun h ↦ not_holds_superlative fun p ↦ (h p).of_le (by decide)
+      not_hasStrength_conditionalAntecedent fun p ↦ (h p).of_le (by decide)
+  | .superlative => isFalse fun h ↦ not_hasStrength_superlative fun p ↦ (h p).of_le (by decide)
   | .positive => isFalse fun h ↦ by simpa using h True False
-  | .notSome => isTrue (holds_nobody_iff.2 le_rfl)
-  | .notEvery => isFalse fun h ↦ absurd (holds_doubtVerb_iff.1 h) (by decide)
+  | .notSome => isTrue (hasStrength_nobody_iff.2 le_rfl)
+  | .notEvery => isFalse fun h ↦ absurd (hasStrength_doubtVerb_iff.1 h) (by decide)
   | .notThinkStressed => isFalse not_antiAdditive_notThinkStressed
   | .notKnow => isFalse not_antiAdditive_notKnow
   | .noOneThinks => isTrue antiAdditive_noOneThinks
@@ -486,34 +485,34 @@ entailing and not anti-additive, the exception the paper leaves open (132). -/
 theorem superlative_exception :
     ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧
-        (∀ q, Presupposition.IsStrawsonDE (Operator.Context.superlative q)) ∧
+        (∀ q, Presupposition.IsStrawsonDE (Context.superlative q)) ∧
         ¬ p.2.environment.AntiAdditive := by
   have h : ∀ p ∈ links, p.2.environment = .superlative →
       p.1.judgment = .acceptable ∧ ¬ p.2.environment.AntiAdditive := by
     decide +kernel
-  exact fun p hp he ↦ ⟨(h p hp he).1, Operator.isStrawsonDE_superlative, (h p hp he).2⟩
+  exact fun p hp he ↦ ⟨(h p hp he).1, Context.isStrawsonDE_superlative, (h p hp he).2⟩
 
 /-- *Only DP*, adversatives, conditional antecedents and superlatives are anti-additive modulo
 presupposition and not downward entailing outright. Strict NPIs are out under the first three,
 (123), (126) and (127), so Strawson anti-additivity does not license them, and acceptable in a
 superlative, (132). -/
 theorem strawsonAntiAdditive_rows :
-    ((∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.onlyFocus q)) ∧
-      (∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.adversative q)) ∧
-      (∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.conditionalAntecedent q)) ∧
-      ∀ q, Presupposition.IsStrawsonAntiAdditive (Operator.Context.superlative q)) ∧
-    ((¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.onlyFocus q x)) ∧
-      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.adversative q x)) ∧
-      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.conditionalAntecedent q x)) ∧
-      ¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Operator.Context.superlative q x)) ∧
+    ((∀ q, Presupposition.IsStrawsonAntiAdditive (Context.onlyFocus q)) ∧
+      (∀ q, Presupposition.IsStrawsonAntiAdditive (Context.adversative q)) ∧
+      (∀ q, Presupposition.IsStrawsonAntiAdditive (Context.conditionalAntecedent q)) ∧
+      ∀ q, Presupposition.IsStrawsonAntiAdditive (Context.superlative q)) ∧
+    ((¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.onlyFocus q x)) ∧
+      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.adversative q x)) ∧
+      (¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.conditionalAntecedent q x)) ∧
+      ¬ ∀ q, Antitone fun x ↦ Trivalent.posExt (Context.superlative q x)) ∧
     ∀ p ∈ links, ∀ e ∈ [Environment.onlyDP, .adversative, .conditional, .superlative],
       p.2.environment = e → (p.1.judgment = .acceptable ↔ e = .superlative) :=
-  ⟨⟨Operator.isStrawsonAntiAdditive_onlyFocus,
-      Operator.isStrawsonAntiAdditive_adversative,
-      Operator.isStrawsonAntiAdditive_conditionalAntecedent,
-      Operator.isStrawsonAntiAdditive_superlative⟩,
-    ⟨Operator.not_holds_onlyFocus, Operator.not_holds_adversative,
-      Operator.not_holds_conditionalAntecedent, Operator.not_holds_superlative⟩,
+  ⟨⟨Context.isStrawsonAntiAdditive_onlyFocus,
+      Context.isStrawsonAntiAdditive_adversative,
+      Context.isStrawsonAntiAdditive_conditionalAntecedent,
+      Context.isStrawsonAntiAdditive_superlative⟩,
+    ⟨Context.not_hasStrength_onlyFocus, Context.not_hasStrength_adversative,
+      Context.not_hasStrength_conditionalAntecedent, Context.not_hasStrength_superlative⟩,
     by decide +kernel⟩
 
 -- (74), (73)

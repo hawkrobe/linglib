@@ -268,7 +268,7 @@ inductive Environment
   | noOneThinks
   deriving DecidableEq, Repr
 
-open Operator in
+open Context in
 /-- The environment is downward entailing with respect to the position of the item once what it
 asserts is conjoined with its implicatures and presuppositions, the condition on strict items
 that the paper adopts from Gajewski and from Chierchia. A negated predicate is counted with the
@@ -299,9 +299,9 @@ theorem enrichedDE_noOneThinks : Environment.noOneThinks.EnrichedDE := fun p ↦
 
 instance (e : Environment) : Decidable e.EnrichedDE :=
   match e with
-  | .negation => isTrue (Operator.holds_negation .monotoneDecreasing)
+  | .negation => isTrue (Context.hasStrength_negation .monotoneDecreasing)
   | .everyRestrictor => isTrue
-      (Operator.holds_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
+      (Context.hasStrength_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
   | .notThink => isTrue enrichedDE_notThink
   | .notCertain => isFalse not_enrichedDE_notCertain
   | .noOneThinks => isTrue enrichedDE_noOneThinks

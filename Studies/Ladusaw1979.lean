@@ -1,9 +1,9 @@
 module
 
-public import Linglib.Semantics.Polarity.Operator.Attitude
-public import Linglib.Semantics.Polarity.Operator.Clause
-public import Linglib.Semantics.Polarity.Operator.Degree
-public import Linglib.Semantics.Polarity.Operator.Quantifier
+public import Linglib.Semantics.Polarity.Context.Attitude
+public import Linglib.Semantics.Polarity.Context.Clause
+public import Linglib.Semantics.Polarity.Context.Degree
+public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Languages.English.PolarityItems
@@ -57,7 +57,7 @@ concedes.
 
 namespace Ladusaw1979
 
-open PolarityItem Quantifier Quantifier.Det Operator
+open PolarityItem Quantifier Quantifier.Det Context
 
 /-! ### Downward entailment -/
 
@@ -228,7 +228,7 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
       (Expression.qnp d).IsTrigger ↔ Expression.qnp d ∈ triggers :=
     iff_of_false (fun ht ↦ hd ((isTrigger_qnp_iff d).1 ht)) h
   cases e with
-  | not => exact iff_of_true (holds_negation .monotoneDecreasing) (by decide)
+  | not => exact iff_of_true (hasStrength_negation .monotoneDecreasing) (by decide)
   | det d =>
     cases d with
     | someDet =>
@@ -271,16 +271,16 @@ theorem isTrigger_iff (e : Expression) : e.IsTrigger ↔ e ∈ triggers := by
     | fewDet =>
       exact iff_of_true ((isTrigger_qnp_iff _).2 fun _ _ A ↦ scopeAntitone_few A) (by decide)
   | without =>
-    exact iff_of_true ((holds_withoutClause_iff (s := .monotoneDecreasing)).2 (by decide))
+    exact iff_of_true ((hasStrength_withoutClause_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | before =>
-    exact iff_of_true ((holds_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide))
+    exact iff_of_true ((hasStrength_beforeClause_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | tooTo =>
-    exact iff_of_true ((holds_exceedsFamily_iff (s := .monotoneDecreasing)).2 (by decide))
+    exact iff_of_true ((hasStrength_exceeds_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | doubt =>
-    exact iff_of_true ((holds_doubtVerb_iff (s := .monotoneDecreasing)).2 (by decide))
+    exact iff_of_true ((hasStrength_doubtVerb_iff (s := .monotoneDecreasing)).2 (by decide))
       (by decide)
   | antecedent => exact iff_of_true (fun _ q ↦ antitone_materialAntecedent q) (by decide)
   | onlyNP =>

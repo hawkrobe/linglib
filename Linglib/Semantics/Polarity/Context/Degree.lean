@@ -5,12 +5,12 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Operator.Basic
+public import Linglib.Semantics.Presupposition.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
 public import Linglib.Semantics.Degree.Superlative
 
 /-!
-# Operators from degree constructions
+# Contexts from degree constructions
 
 The clausal comparative and *too … to* place an individual above every degree of a clause, which
 is anti-additive and no stronger. A superlative is anti-additive in its comparison class only
@@ -25,7 +25,7 @@ modulo its presupposition.
 
 @[expose] public section
 
-namespace PolarityItem.Operator
+namespace PolarityItem.Context
 
 open Negation Presupposition Quantifier
 
@@ -61,29 +61,17 @@ structure Superlative where
 
 attribute [instance] Superlative.pre
 
-/-! ### The contexts as functions -/
-
 /-- The compared individual exceeds every degree of a clause, as a function of the degrees. -/
-abbrev Context.exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ strictUpperBounds Δ
+abbrev exceeds (p : Measured) : Set p.D → Prop := fun Δ ↦ p.μ p.x ∈ strictUpperBounds Δ
 
 /-- A superlative, as a function of its comparison class. -/
-noncomputable abbrev Context.superlative (p : Superlative) : (p.W → Set p.α) → p.W → Trivalent :=
+noncomputable abbrev superlative (p : Superlative) : (p.W → Set p.α) → p.W → Trivalent :=
   fun C ↦ trivalentSuperlative p.μ C p.x
 
-/-- The family of operators stating that the compared individual exceeds every degree of a
-clause, as in a clausal comparative and in *too … to* ([hoeksema-1983], [meier-2003]). -/
-abbrev exceedsFamily : Operator.ClassicalFamily :=
-  ⟨Measured, fun p ↦ Set p.D, fun _ ↦ Prop, Context.exceeds⟩
-
-/-- A superlative, in its comparison class ([von-fintel-1999]). -/
-noncomputable def superlative : Operator :=
-  .strawson ⟨Superlative, fun p ↦ p.W → Set p.α, fun p ↦ p.W,
-    Context.superlative⟩
-
-/-- The operator placing the compared individual above the degrees of a clause is the scope of a
+/-- The function placing the compared individual above the degrees of a clause is the scope of a
 universal over the degrees from the degree of the individual upward, applied after negation. -/
-theorem holds_exceedsFamily_iff {s : Negation.Strength} :
-    (classical exceedsFamily).Holds s ↔ s ≤ .antiAdditive :=
+theorem hasStrength_exceeds_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (exceeds p) s) ↔ s ≤ .antiAdditive :=
   have hfg (p : Measured) : (fun Δ : Set p.D ↦ p.μ p.x ∈ strictUpperBounds Δ) =
       Det.every (Set.Ici (p.μ p.x)) ∘ compl :=
     funext fun _ ↦ propext ⟨fun h _ hd hd' ↦ (h hd').not_ge hd,
@@ -94,20 +82,21 @@ theorem holds_exceedsFamily_iff {s : Negation.Strength} :
     ⟨⟨ℕ, ℕ, id, 0⟩, Det.not_forall_every_sup (a := 0) (b := 1) (Set.mem_Ici.2 le_rfl)
       (Set.mem_Ici.2 zero_le_one) zero_ne_one⟩
 
-theorem not_isStrawsonUE_exceedsFamily : ¬ (Operator.classical exceedsFamily).IsStrawsonUE :=
+theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
   not_forall.2 ⟨⟨ℕ, ℕ, id, 1⟩, fun h ↦
     lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) (Set.mem_univ 1))⟩
 
-theorem not_isStrawsonUE_superlative : ¬ superlative.IsStrawsonUE :=
+theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) :=
   not_forall.2 ⟨⟨Bool, Unit, ℕ, fun _ ↦ 0, true⟩, not_isStrawsonUE_trivalentSuperlative⟩
 
-theorem isStrawsonAntiAdditive_superlative : superlative.IsStrawsonAntiAdditive :=
+theorem isStrawsonAntiAdditive_superlative : ∀ p, IsStrawsonAntiAdditive (superlative p) :=
   fun p ↦ isStrawsonAntiAdditive_trivalentSuperlative p.μ p.x
 
-theorem isStrawsonDE_superlative : superlative.IsStrawsonDE :=
-  isStrawsonAntiAdditive_superlative.isStrawsonDE
+theorem isStrawsonDE_superlative : ∀ p, IsStrawsonDE (superlative p) :=
+  fun p ↦ (isStrawsonAntiAdditive_superlative p).isStrawsonDE
 
-theorem not_holds_superlative : ¬ superlative.Holds .monotoneDecreasing := fun h ↦
+theorem not_hasStrength_superlative :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (superlative p x)) .monotoneDecreasing := fun h ↦
   not_antitone_posExt_trivalentSuperlative ((h ⟨Unit, Unit, ℕ, fun _ ↦ 0, ()⟩))
 
-end PolarityItem.Operator
+end PolarityItem.Context

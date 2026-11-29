@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Blok2015
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Dutch.NumeralModifiers
 public import Linglib.Languages.Dutch.PolarityItems
-public import Linglib.Semantics.Polarity.Operator.Quantifier
+public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Quantifier.Counting
 public import Studies.CoppockBrochhagen2013
 public import Mathlib.Order.UpperLower.Basic
@@ -152,7 +152,7 @@ theorem forall_interactiveSincerity_atMost_iff :
 
 /-- What a sentence raising `P` says of its scope, for each finite restrictor: the cardinal
 quantifier of what the sentence asserts. -/
-def scope (P : Set (Set ℕ)) (p : Operator.FinitePredicate) : Set p.ι → Prop :=
+def scope (P : Set (Set ℕ)) (p : Context.FinitePredicate) : Set p.ι → Prop :=
   (NumberTree.cardinal (⋃₀ P)).toDet p.A
 
 section Monotonicity
@@ -176,14 +176,14 @@ theorem scopeMonotone_upTo : ((NumberTree.cardinal (⋃₀ upTo s n)).toDet : De
 
 end Monotonicity
 
-theorem antitone_scope_atMost (p : Operator.FinitePredicate) : Antitone (scope (atMost n) p) := by
+theorem antitone_scope_atMost (p : Context.FinitePredicate) : Antitone (scope (atMost n) p) := by
   show Antitone ((NumberTree.cardinal (⋃₀ atMost n)).toDet p.A)
   rw [toDet_sUnion_atMost]; exact Det.scopeAntitone_atMost n p.A
 
 -- *up to n* reverses entailment in its scope only where it is trivial: on a scale that starts
 -- at zero, or with a number below the bottom of the scale
 theorem antitone_scope_upTo_iff :
-    (∀ p : Operator.FinitePredicate, Antitone (scope (upTo s n) p)) ↔ s = 0 ∨ n < s := by
+    (∀ p : Context.FinitePredicate, Antitone (scope (upTo s n) p)) ↔ s = 0 ∨ n < s := by
   refine ⟨fun h ↦ ?_, fun h p B B' _ hB' ↦ ?_⟩
   · by_contra hc
     rw [not_or, not_lt] at hc
@@ -258,7 +258,7 @@ def Felicitous (P : Set (Set ℕ)) : Diagnostic → Prop
   | .upperBound => ¬ BddAbove (⋃₀ P) ∧ BddAbove (⋃₀ (Exhaustification.exh howMany '' P))
   | .range => P.Nontrivial
   | .precise v => InteractiveSincerity P {v}
-  | .npi => ∀ p : Operator.FinitePredicate, Antitone (scope P p)
+  | .npi => ∀ p : Context.FinitePredicate, Antitone (scope P p)
 
 theorem bddAbove_sUnion_upTo_iff : BddAbove (⋃₀ upTo s n) ↔ n < s := by
   refine ⟨fun ⟨b, hb⟩ ↦ not_le.1 fun h ↦ ?_,

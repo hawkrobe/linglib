@@ -5,14 +5,14 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Operator.Basic
+public import Linglib.Semantics.Presupposition.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
 public import Linglib.Semantics.Tense.Before
 public import Linglib.Semantics.Tense.Since
 public import Linglib.Semantics.Conditionals.Horizon
 
 /-!
-# Operators from subordinate clauses
+# Contexts from subordinate clauses
 
 A *before*-clause is anti-additive and no stronger. The antecedent of a conditional and temporal
 *since* are anti-additive only modulo their presuppositions.
@@ -25,7 +25,7 @@ A *before*-clause is anti-additive and no stronger. The antecedent of a conditio
 
 @[expose] public section
 
-namespace PolarityItem.Operator
+namespace PolarityItem.Context
 
 open Negation Presupposition Tense
 
@@ -62,72 +62,58 @@ structure Ago where
 
 attribute [instance] Ago.ord
 
-/-! ### The contexts as functions -/
-
 /-- A *before*-clause, as a function of the clause. -/
-abbrev Context.beforeClause (p : MainClause) : (NonemptyInterval p.T → Prop) → Prop :=
+abbrev beforeClause (p : MainClause) : (NonemptyInterval p.T → Prop) → Prop :=
   beforeEver p.A
 
 /-- A conditional, as a function of its antecedent. -/
-noncomputable abbrev Context.conditionalAntecedent (p : Horizon) : Set p.W → p.I → Trivalent :=
+noncomputable abbrev conditionalAntecedent (p : Horizon) : Set p.W → p.I → Trivalent :=
   fun P ↦ Conditional.horizonCounterfactual p.horizon P p.q
 
 /-- Temporal *since*, as a function of its clause. -/
-noncomputable abbrev Context.sinceTemporal (p : Ago) : Set p.T → p.T → Trivalent := since p.ago
+noncomputable abbrev sinceTemporal (p : Ago) : Set p.T → p.T → Trivalent := since p.ago
 
-/-- A *before*-clause, on Anscombe's universal reading ([anscombe-1964]). -/
-def beforeClause : Operator :=
-  .classical ⟨MainClause, fun p ↦ NonemptyInterval p.T → Prop, fun _ ↦ Prop,
-    Context.beforeClause⟩
-
-/-- The antecedent of a conditional ([von-fintel-1999]). -/
-noncomputable def conditionalAntecedent : Operator :=
-  .strawson ⟨Horizon, fun p ↦ Set p.W, fun p ↦ p.I,
-    Context.conditionalAntecedent⟩
-
-/-- Temporal *since*. -/
-noncomputable def sinceTemporal : Operator :=
-  .strawson ⟨Ago, fun p ↦ Set p.T, fun p ↦ p.T, Context.sinceTemporal⟩
-
-theorem holds_beforeClause_iff {s : Negation.Strength} :
-    beforeClause.Holds s ↔ s ≤ .antiAdditive := by
-  refine holds_iff_le (fun p ↦ beforeEver_sup p.A) fun s hs h ↦ ?_
+theorem hasStrength_beforeClause_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (beforeClause p) s) ↔ s ≤ .antiAdditive := by
+  refine forall_hasStrength_iff_le (fun p ↦ beforeEver_sup p.A) fun s hs h ↦ ?_
   obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
   have := (h ⟨ℕ, ⊥⟩).map_bot
   simp [beforeEver] at this
 
-theorem not_isStrawsonUE_beforeClause : ¬ beforeClause.IsStrawsonUE :=
+theorem not_monotone_beforeClause : ¬ ∀ p, Monotone (beforeClause p) :=
   not_forall.2 ⟨⟨ℕ, (· = NonemptyInterval.pure 0)⟩, fun h ↦
     let ⟨t, _, ht⟩ := h (bot_le (a := ⊤))
       ⟨0, ⟨_, rfl, by simp⟩, fun _ ⟨_, hi, _⟩ ↦ hi.elim⟩
     lt_irrefl t (ht t ⟨NonemptyInterval.pure t, trivial, by simp⟩)⟩
 
-theorem not_isStrawsonUE_conditionalAntecedent : ¬ conditionalAntecedent.IsStrawsonUE :=
+theorem not_isStrawsonUE_conditionalAntecedent : ¬ ∀ p, IsStrawsonUE (conditionalAntecedent p) :=
   not_forall.2 ⟨⟨Unit, Bool, fun _ ↦ .univ, {true}⟩,
     Conditional.not_isStrawsonUE_horizonCounterfactual⟩
 
-theorem not_isStrawsonUE_sinceTemporal : ¬ sinceTemporal.IsStrawsonUE :=
+theorem not_isStrawsonUE_sinceTemporal : ¬ ∀ p, IsStrawsonUE (sinceTemporal p) :=
   not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_isStrawsonUE_since⟩
 
 theorem isStrawsonAntiAdditive_conditionalAntecedent :
-    conditionalAntecedent.IsStrawsonAntiAdditive :=
+    ∀ p, IsStrawsonAntiAdditive (conditionalAntecedent p) :=
   fun p ↦ Conditional.isStrawsonAntiAdditive_horizonCounterfactual p.horizon p.q
 
-theorem isStrawsonDE_conditionalAntecedent : conditionalAntecedent.IsStrawsonDE :=
-  isStrawsonAntiAdditive_conditionalAntecedent.isStrawsonDE
+theorem isStrawsonDE_conditionalAntecedent : ∀ p, IsStrawsonDE (conditionalAntecedent p) :=
+  fun p ↦ (isStrawsonAntiAdditive_conditionalAntecedent p).isStrawsonDE
 
-theorem not_holds_conditionalAntecedent :
-    ¬ conditionalAntecedent.Holds .monotoneDecreasing := fun h ↦
+theorem not_hasStrength_conditionalAntecedent :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (conditionalAntecedent p x))
+      .monotoneDecreasing := fun h ↦
   Conditional.not_antitone_posExt_horizonCounterfactual
     ((h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩))
 
-theorem isStrawsonAntiAdditive_sinceTemporal : sinceTemporal.IsStrawsonAntiAdditive :=
+theorem isStrawsonAntiAdditive_sinceTemporal : ∀ p, IsStrawsonAntiAdditive (sinceTemporal p) :=
   fun p ↦ isStrawsonAntiAdditive_since p.ago
 
-theorem isStrawsonDE_sinceTemporal : sinceTemporal.IsStrawsonDE :=
-  isStrawsonAntiAdditive_sinceTemporal.isStrawsonDE
+theorem isStrawsonDE_sinceTemporal : ∀ p, IsStrawsonDE (sinceTemporal p) :=
+  fun p ↦ (isStrawsonAntiAdditive_sinceTemporal p).isStrawsonDE
 
-theorem not_holds_sinceTemporal : ¬ sinceTemporal.Holds .monotoneDecreasing := fun h ↦
+theorem not_hasStrength_sinceTemporal :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (sinceTemporal p x)) .monotoneDecreasing := fun h ↦
   not_antitone_posExt_since ((h ⟨ℤ, (· - 5)⟩))
 
-end PolarityItem.Operator
+end PolarityItem.Context

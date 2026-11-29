@@ -5,13 +5,13 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Operator.Basic
+public import Linglib.Semantics.Presupposition.Strawson
 public import Linglib.Semantics.Negation.Strength.Hom
 public import Linglib.Semantics.Embedding.NegRaising.Basic
 public import Linglib.Semantics.Embedding.Preference.BestWorlds
 
 /-!
-# Operators from attitude predicates
+# Contexts from attitude predicates
 
 *Doubt* is monotone decreasing and no stronger, and *deny* and negation over a neg-raising
 attitude are anti-additive and no stronger. An adversative is anti-additive only modulo its
@@ -25,7 +25,7 @@ presupposition.
 
 @[expose] public section
 
-namespace PolarityItem.Operator
+namespace PolarityItem.Context
 
 open Negation Presupposition
 
@@ -59,38 +59,19 @@ structure Attitude where
   /-- The ordering source. -/
   g : W → Set (Set W)
 
-/-! ### The contexts as functions -/
-
 /-- A verb of doubting, as a function of its complement. -/
-abbrev Context.doubtVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∉ p.R.core P
+abbrev doubtVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∉ p.R.core P
 
 /-- A verb of denying, as a function of its complement. -/
-abbrev Context.denyVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∈ p.R.core Pᶜ
+abbrev denyVerb (p : Accessibility) : Set p.W → Prop := fun P ↦ p.w ∈ p.R.core Pᶜ
 
 /-- Negation over a neg-raising attitude, as a function of the complement. -/
-noncomputable abbrev Context.superordinateNegation (p : Bases) : Set p.W → p.W → Trivalent :=
+noncomputable abbrev superordinateNegation (p : Bases) : Set p.W → p.W → Trivalent :=
   NegRaising.negation p.R p.H
 
 /-- An adversative predicate, as a function of its complement. -/
-noncomputable abbrev Context.adversative (p : Attitude) : Set p.W → p.W → Trivalent :=
+noncomputable abbrev adversative (p : Attitude) : Set p.W → p.W → Trivalent :=
   Desire.BestWorlds.regret p.dox p.base p.g
-
-/-- A verb of doubting: the subject does not believe the complement. -/
-def doubtVerb : Operator :=
-  .classical ⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, Context.doubtVerb⟩
-
-/-- A verb of denying: the subject asserts the negation of the complement. -/
-def denyVerb : Operator :=
-  .classical ⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, Context.denyVerb⟩
-
-/-- Negation over a neg-raising attitude in a superordinate clause ([gajewski-2007]). -/
-noncomputable def superordinateNegation : Operator :=
-  .strawson ⟨Bases, fun p ↦ Set p.W, fun p ↦ p.W, Context.superordinateNegation⟩
-
-/-- An adversative predicate, as in *sorry* and *regret* ([von-fintel-1999]). -/
-noncomputable def adversative : Operator :=
-  .strawson ⟨Attitude, fun p ↦ Set p.W, fun p ↦ p.W,
-    Context.adversative⟩
 
 private theorem monotone_mem_core {W : Type} {R : SetRel W W} {w : W} :
     Monotone fun P ↦ w ∈ R.core P :=
@@ -111,55 +92,57 @@ private theorem not_map_sup_mem_core :
     (fun h ↦ absurd (h (b := false) trivial) (by decide))
     fun h ↦ absurd (h (b := true) trivial) (by decide)
 
-theorem holds_doubtVerb_iff {s : Negation.Strength} :
-    doubtVerb.Holds s ↔ s ≤ .monotoneDecreasing :=
+theorem hasStrength_doubtVerb_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (doubtVerb p) s) ↔ s ≤ .monotoneDecreasing :=
   forall_hasStrength_iff_le_monotoneDecreasing
     (g := fun p : Accessibility ↦ fun P ↦ p.w ∈ p.R.core P) (fun _ ↦ rfl)
     (fun _ ↦ monotone_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
 
-theorem holds_denyVerb_iff {s : Negation.Strength} :
-    denyVerb.Holds s ↔ s ≤ .antiAdditive :=
+theorem hasStrength_denyVerb_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (denyVerb p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
     (g := fun p : Accessibility ↦ fun P ↦ p.w ∈ p.R.core P) (fun _ ↦ rfl)
     (fun _ ↦ map_inf_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
 
 /-- Negation over a neg-raising attitude is anti-additive. It is not antimorphic, since it is
 false of every complement where the modal base is empty. -/
-theorem holds_superordinateNegation_iff {s : Negation.Strength} :
-    superordinateNegation.Holds s ↔ s ≤ .antiAdditive :=
-  holds_iff_le (fun p ↦ NegRaising.posExt_negation_sup p.R p.H) fun s hs h ↦ by
+theorem hasStrength_superordinateNegation_iff {s : Negation.Strength} :
+    (∀ p, HasStrength (fun x ↦ Trivalent.posExt (superordinateNegation p x)) s)
+      ↔ s ≤ .antiAdditive :=
+  forall_hasStrength_iff_le (fun p ↦ NegRaising.posExt_negation_sup p.R p.H) fun s hs h ↦ by
     obtain rfl : s = .antimorphic := by revert hs; cases s <;> decide
     have := (h ⟨Unit, ∅, ∅⟩).map_bot
     simpa [NegRaising.posExt_negation] using congrArg (() ∈ ·) this
 
-theorem not_isStrawsonUE_doubtVerb : ¬ doubtVerb.IsStrawsonUE :=
+theorem not_monotone_doubtVerb : ¬ ∀ p, Monotone (doubtVerb p) :=
   not_forall.2 ⟨⟨Bool, .univ, true⟩, fun h ↦ h (bot_le (a := ⊤))
     (fun hc ↦ Set.notMem_empty _ (hc (Set.mem_univ (true, true)))) fun _ _ ↦ trivial⟩
 
-theorem not_isStrawsonUE_denyVerb : ¬ denyVerb.IsStrawsonUE :=
+theorem not_monotone_denyVerb : ¬ ∀ p, Monotone (denyVerb p) :=
   not_forall.2 ⟨⟨Bool, .univ, true⟩, fun h ↦
     h (bot_le (a := ⊤)) (fun _ _ ↦ Set.notMem_empty _) (Set.mem_univ (true, true))
       (Set.mem_univ true)⟩
 
 theorem not_isStrawsonUE_superordinateNegation :
-    ¬ superordinateNegation.IsStrawsonUE :=
+    ¬ ∀ p, IsStrawsonUE (superordinateNegation p) :=
   not_forall.2 ⟨⟨Unit, .univ, .univ⟩, Presupposition.not_isStrawsonUE (w := ())
     (Set.empty_subset Set.univ)
     (by simp [NegRaising.negation, NegRaising.box_eq_false_iff, ModalLogic.Box])
     (by simp [NegRaising.negation, NegRaising.box, ModalLogic.Box])⟩
 
-theorem not_isStrawsonUE_adversative : ¬ adversative.IsStrawsonUE :=
+theorem not_isStrawsonUE_adversative : ¬ ∀ p, IsStrawsonUE (adversative p) :=
   not_forall.2 ⟨⟨Fin 3, fun _ ↦ {0}, fun _ ↦ .univ, fun _ ↦ {{1}}⟩,
     Desire.BestWorlds.not_isStrawsonUE_regret⟩
 
-theorem isStrawsonAntiAdditive_adversative : adversative.IsStrawsonAntiAdditive :=
+theorem isStrawsonAntiAdditive_adversative : ∀ p, IsStrawsonAntiAdditive (adversative p) :=
   fun p ↦ Desire.BestWorlds.isStrawsonAntiAdditive_regret p.dox p.base p.g
 
-theorem isStrawsonDE_adversative : adversative.IsStrawsonDE :=
-  isStrawsonAntiAdditive_adversative.isStrawsonDE
+theorem isStrawsonDE_adversative : ∀ p, IsStrawsonDE (adversative p) :=
+  fun p ↦ (isStrawsonAntiAdditive_adversative p).isStrawsonDE
 
-theorem not_holds_adversative : ¬ adversative.Holds .monotoneDecreasing := fun h ↦
-  Desire.BestWorlds.not_antitone_posExt_regret fun _ _ hab ↦
-    h ⟨Bool, fun _ ↦ {true}, fun _ ↦ .univ, fun _ ↦ {{false}}⟩ hab
+theorem not_hasStrength_adversative :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (adversative p x)) .monotoneDecreasing := fun h ↦
+  have h' := h ⟨Bool, fun _ ↦ {true}, fun _ ↦ .univ, fun _ ↦ {({false} : Set Bool)}⟩
+  Desire.BestWorlds.not_antitone_posExt_regret h'
 
-end PolarityItem.Operator
+end PolarityItem.Context

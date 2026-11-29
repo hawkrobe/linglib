@@ -5,11 +5,12 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Polarity.Operator.Basic
+public import Linglib.Semantics.Presupposition.Strawson
+public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Semantics.Focus.Particles
 
 /-!
-# Operators from focus particles
+# Contexts from focus particles
 
 Focus *only* is anti-additive in its scope only modulo its presupposition.
 
@@ -20,7 +21,7 @@ Focus *only* is anti-additive in its scope only modulo its presupposition.
 
 @[expose] public section
 
-namespace PolarityItem.Operator
+namespace PolarityItem.Context
 
 open Negation Presupposition
 
@@ -33,28 +34,22 @@ structure Focus where
   /-- The focused individual. -/
   x : ι
 
-/-! ### The contexts as functions -/
-
 /-- Focus *only*, as a function of its scope. -/
-noncomputable abbrev Context.onlyFocus (p : Focus) : (p.ι → Set p.W) → p.W → Trivalent :=
+noncomputable abbrev onlyFocus (p : Focus) : (p.ι → Set p.W) → p.W → Trivalent :=
   fun P ↦ Focus.only (· = ·) Set.univ P p.x
 
-/-- The scope of focus *only* ([von-fintel-1999]). -/
-noncomputable def onlyFocus : Operator :=
-  .strawson ⟨Focus, fun p ↦ p.ι → Set p.W, fun p ↦ p.W,
-    Context.onlyFocus⟩
-
-theorem not_isStrawsonUE_onlyFocus : ¬ onlyFocus.IsStrawsonUE :=
+theorem not_isStrawsonUE_onlyFocus : ¬ ∀ p, IsStrawsonUE (onlyFocus p) :=
   not_forall.2 ⟨⟨Bool, Unit, true⟩, Focus.not_isStrawsonUE_only_eq⟩
 
-theorem isStrawsonAntiAdditive_onlyFocus : onlyFocus.IsStrawsonAntiAdditive := fun p ↦
+theorem isStrawsonAntiAdditive_onlyFocus : ∀ p, IsStrawsonAntiAdditive (onlyFocus p) := fun p ↦
   Focus.isStrawsonAntiAdditive_only_eq p.x
 
-theorem isStrawsonDE_onlyFocus : onlyFocus.IsStrawsonDE :=
-  isStrawsonAntiAdditive_onlyFocus.isStrawsonDE
+theorem isStrawsonDE_onlyFocus : ∀ p, IsStrawsonDE (onlyFocus p) :=
+  fun p ↦ (isStrawsonAntiAdditive_onlyFocus p).isStrawsonDE
 
-theorem not_holds_onlyFocus : ¬ onlyFocus.Holds .monotoneDecreasing := fun h ↦
+theorem not_hasStrength_onlyFocus :
+    ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (onlyFocus p x)) .monotoneDecreasing := fun h ↦
   Focus.not_antitone_posExt_only_eq
     ((h ⟨Bool, Unit, true⟩))
 
-end PolarityItem.Operator
+end PolarityItem.Context

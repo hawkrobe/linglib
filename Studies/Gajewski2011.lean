@@ -2,10 +2,10 @@ module
 
 public import Linglib.Data.Examples.Gajewski2011
 public import Linglib.Semantics.Polarity.Licensing
-public import Linglib.Semantics.Polarity.Operator.Attitude
-public import Linglib.Semantics.Polarity.Operator.Clause
-public import Linglib.Semantics.Polarity.Operator.Focus
-public import Linglib.Semantics.Polarity.Operator.Quantifier
+public import Linglib.Semantics.Polarity.Context.Attitude
+public import Linglib.Semantics.Polarity.Context.Clause
+public import Linglib.Semantics.Polarity.Context.Focus
+public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Studies.Zwarts1998
 
 /-!
@@ -94,7 +94,7 @@ end Intolerant
 
 /-! ### The judgments -/
 
-open Operator in
+open Context in
 /-- What the account predicts of an item of a strength under a licenser, stated on the meaning of
 the licenser as a function of the position of the item. A strong item counts the implicature of
 a scalar licenser, its exhaustification against the next stronger scale-mate, and the
@@ -125,16 +125,16 @@ def Predicted : Licenser → Examples.Strength → Prop
 
 section Cells
 
-open Operator
+open Context
 
 theorem weak_no : Predicted .no .weak :=
-  LicensesWeak.of_holds (L := nobody) (holds_nobody_iff.2 (by decide)) not_isStrawsonUE_nobody
+  ⟨(hasStrength_nobody_iff (s := .monotoneDecreasing)).2 (by decide), not_monotone_nobody⟩
 
 theorem weak_atMost : Predicted .atMostFive .weak :=
-  LicensesWeak.of_holds (L := atMost) (holds_atMost_iff.2 le_rfl) not_isStrawsonUE_atMost
+  ⟨(hasStrength_atMost_iff (s := .monotoneDecreasing)).2 le_rfl, not_monotone_atMost⟩
 
 theorem weak_few : Predicted .few .weak :=
-  LicensesWeak.of_holds (L := few) (holds_few_iff.2 le_rfl) not_isStrawsonUE_few
+  ⟨(hasStrength_few_iff (s := .monotoneDecreasing)).2 le_rfl, not_monotone_few⟩
 
 theorem not_weak_some : ¬ Predicted .some .weak := fun h ↦ by
   obtain ⟨x, -, hx⟩ := h.1 ⟨Bool, Set.univ⟩ (Set.empty_subset Set.univ) ⟨true, trivial, trivial⟩
@@ -144,18 +144,18 @@ instance : ∀ ℓ s, Decidable (Predicted ℓ s)
   | .no, .weak => isTrue weak_no
   | .no, .strong => isTrue ⟨weak_no, weak_no.1⟩
   | .atMostFive, .weak => isTrue weak_atMost
-  | .atMostFive, .strong => isFalse fun h ↦ not_holds_exhaustified_atMost h.2
+  | .atMostFive, .strong => isFalse fun h ↦ not_hasStrength_atMostEnriched h.2
   | .few, .weak => isTrue weak_few
-  | .few, .strong => isFalse fun h ↦ not_holds_exhaustified_few h.2
+  | .few, .strong => isFalse fun h ↦ not_hasStrength_fewEnriched h.2
   | .some, .weak => isFalse not_weak_some
   | .some, .strong => isFalse fun h ↦ not_weak_some h.1
   | .only, .weak => isTrue ⟨isStrawsonDE_onlyFocus, not_isStrawsonUE_onlyFocus⟩
-  | .only, .strong => isFalse fun h ↦ not_holds_onlyFocus h.2
+  | .only, .strong => isFalse fun h ↦ not_hasStrength_onlyFocus h.2
   | .conditional, .weak =>
     isTrue ⟨isStrawsonDE_conditionalAntecedent, not_isStrawsonUE_conditionalAntecedent⟩
-  | .conditional, .strong => isFalse fun h ↦ not_holds_conditionalAntecedent h.2
+  | .conditional, .strong => isFalse fun h ↦ not_hasStrength_conditionalAntecedent h.2
   | .sorry, .weak => isTrue ⟨isStrawsonDE_adversative, not_isStrawsonUE_adversative⟩
-  | .sorry, .strong => isFalse fun h ↦ not_holds_adversative h.2
+  | .sorry, .strong => isFalse fun h ↦ not_hasStrength_adversative h.2
 
 end Cells
 
@@ -189,7 +189,7 @@ theorem few_attested :
 /-- With *no* left off its scale, (78), *few* has no direct implicature and licenses the strong
 items. -/
 theorem licensesStrong_few_truncated :
-    LicensesStrong (fun p : Operator.FinitePredicate ↦ Det.few p.A) fun p ↦ Det.few p.A :=
+    LicensesStrong (fun p : Context.FinitePredicate ↦ Det.few p.A) fun p ↦ Det.few p.A :=
   licensesStrong_self_iff.2 weak_few
 
 end Gajewski2011

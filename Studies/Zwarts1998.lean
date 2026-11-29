@@ -3,7 +3,7 @@ module
 public import Linglib.Languages.Dutch.PolarityItems
 public import Linglib.Languages.English.PolarityItems
 public import Linglib.Languages.German.PolarityItems
-public import Linglib.Semantics.Polarity.Operator.Quantifier
+public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Negation.Strength.Basic
@@ -52,7 +52,7 @@ def required : Item → Negation.Strength
   | .ookMaarIets | .bijster | .auchNurIrgendetwas | .sonderlich => .antiAdditive
   | .oneBit | .mals => .antimorphic
 
-open Operator Quantifier in
+open Context Quantifier in
 /-- The negative expression of an example has a strength of negation: a quantified subject as a
 function of its scope, and the negative adverb as complement. -/
 def Holds : Expression → Negation.Strength → Prop
@@ -62,11 +62,11 @@ def Holds : Expression → Negation.Strength → Prop
     ∀ p : Predicate, Negation.HasStrength (Det.no p.A) s
   | .not, s => ∀ α : Type, Negation.HasStrength (compl : Set α → Set α) s
 
-open Operator in
+open Context in
 instance : ∀ q s, Decidable (Holds q s)
-  | .atMost, _ => decidable_of_iff _ holds_atMost_iff.symm
-  | .few, _ => decidable_of_iff _ holds_few_iff.symm
-  | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ => decidable_of_iff _ holds_nobody_iff.symm
+  | .atMost, _ => decidable_of_iff _ hasStrength_atMost_iff.symm
+  | .few, _ => decidable_of_iff _ hasStrength_few_iff.symm
+  | .noOne, _ | .noneOf, _ | .no, _ | .notOne, _ => decidable_of_iff _ hasStrength_nobody_iff.symm
   | .not, s => isTrue fun _ ↦ Negation.hasStrength_compl s
 
 /-- The laws are necessary conditions, (23): an item is acceptable only where the negative
