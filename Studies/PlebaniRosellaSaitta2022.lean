@@ -9,35 +9,40 @@ public import Mathlib.Tactic.FinCases
 
 Plebani, Rosella and Saitta build truthmaker semantics on a primitive, symmetric relation of exact
 incompatibility between states in place of Fine's primitive set of possible states. Two states are
-inexactly incompatible when a part of one is exactly incompatible with a part of the other
-(`Truthmaker.Conflict`) and compatible otherwise, and a state is possible when it is compatible
-with itself (`Truthmaker.possible`). Compatibility passes to parts (Claim 1,
-`Truthmaker.Conflict.mono`), and a state is possible exactly when its parts are pairwise
-compatible (Claim 2, `Truthmaker.mem_possible_iff_forall`). In the canonical model a literal is
-exactly incompatible with its mirror image, and the possible states are the consistent sets of
-literals (`Truthmaker.Canonical.possible_excl`).
+inexactly incompatible when a part of one is exactly incompatible with a part of the other, and
+compatible otherwise. A state is possible when it is compatible with itself.
 
-A state is maximal with respect to compatibility when it contains every state compatible with it
-(`MaximalCompat`), and maximal with respect to parthood when no possible state properly contains
-it. The first implies the second (`maximal_of_maximalCompat`, Claim 3) but not conversely
-(`maximal_counterExcl`, `not_maximalCompat_counterExcl`). Fine's condition that compatible states
-have a possible fusion restores the converse (`maximalCompat_of_maximal`, Claim 4), but it makes
-the null state incompatible with every impossible state (`conflict_bot_of_not_mem_possible`).
-Possible Fusion instead equates maximality with respect to parthood with a weaker maximality with
-respect to compatibility (`maximal_iff_weakMaximalCompat`, Claim 5).
+A state is maximal with respect to compatibility when every state compatible with it is part of
+it, and maximal with respect to parthood when no possible state properly contains it. The first
+implies the second, and the subsets of a two-element set under an incompatibility that relates one
+singleton to itself show that the converse fails. The converse holds when any two compatible
+states have a possible fusion, a condition under which the null state is incompatible with every
+impossible state. When only possible compatible states are required to have a possible fusion, a
+possible state is maximal with respect to parthood exactly when every possible state compatible
+with it is part of it.
 
-The falsifiers of an atomic formula are the states exactly incompatible with all its verifiers,
-and the connectives follow Fine's bilateral clauses (`valuation`, `Truthmaker.Formula.denote`).
-Every verifier of a formula is then inexactly incompatible with every falsifier
-(`conflict_of_mem_pro_of_mem_con`, Theorem 1), so
-no possible state verifies a contradiction (`not_mem_possible_of_mem_pro_conj_neg`, Corollary 1).
+The falsifiers of a sentence letter are the states incompatible with all its verifiers, and the
+connectives follow Fine's bilateral clauses. Under exact incompatibility every verifier of a
+formula is inexactly incompatible with every falsifier of it, so every formula is exclusive over
+the possible states: the fusion of a verifier and a falsifier, which is a verifier of the
+conjunction of the formula with its negation, is impossible.
+
+Under inexact incompatibility a letter is false at the states inexactly incompatible with all its
+verifiers. A possible state is then never both true and false of a formula, a state maximal with
+respect to compatibility is always one or the other, and at a world, a possible state maximal with
+respect to compatibility, a formula is true exactly when the classical truth tables make it true.
+In the canonical model the maximal consistent sets of literals are such worlds.
 
 ## Implementation notes
 
 States form a complete lattice. Maximality with respect to parthood is mathlib's `Maximal` among
 the possible states, which is the paper's definition for possible states, the only ones its claims
-about it concern. The applications to first-degree entailment, the Routley star and Kripke frames
-(§§4–5) are not formalized.
+about it concern. The falsifiers of a letter are `upperPolar r` of its verifiers, the states that
+every verifier bears `r` to; the paper writes the relation, which it takes to be symmetric, with
+the falsifier first. Truth and falsity at a state are containment of a verifier and of a falsifier
+under the valuation by inexact incompatibility, which satisfy the paper's recursive clauses for
+inexact verification and falsification. The applications to first-degree entailment, analytic
+containment, the Routley star and Kripke frames are not formalized.
 
 ## References
 
@@ -64,20 +69,14 @@ of it (def. 10). -/
 def MaximalCompat (s : S) : Prop :=
   ∀ ⦃u⦄, ¬ Conflict excl u s → u ≤ s
 
-variable (excl) in
-/-- A state is weakly maximal with respect to compatibility when every possible state compatible
-with it is part of it (def. 13). -/
-def WeakMaximalCompat (s : S) : Prop :=
-  ∀ ⦃u⦄, u ∈ possible excl → ¬ Conflict excl u s → u ≤ s
-
 /-- A possible state that is maximal with respect to compatibility is maximal with respect to
-parthood (Claim 3). -/
+parthood. -/
 theorem maximal_of_maximalCompat (hs : s ∈ possible excl) (h : MaximalCompat excl s) :
     Maximal (· ∈ possible excl) s :=
   ⟨hs, fun _ hu hsu ↦ h fun hc ↦ hu (hc.mono le_rfl hsu)⟩
 
-/-- If compatible states have a possible fusion, a state that is maximal with respect to parthood
-is maximal with respect to compatibility (Claim 4). -/
+-- Claim 4: under Fine's condition, maximality with respect to parthood implies maximality with
+-- respect to compatibility
 theorem maximalCompat_of_maximal
     (hF : ∀ ⦃s t : S⦄, ¬ Conflict excl s t → s ⊔ t ∈ possible excl)
     (hs : Maximal (· ∈ possible excl) s) : MaximalCompat excl s :=
@@ -88,12 +87,12 @@ theorem conflict_bot_of_not_mem_possible
     Conflict excl ⊥ t :=
   by_contra fun hc ↦ ht (by simpa using hF hc)
 
-/-- Under Possible Fusion, a possible state is maximal with respect to parthood exactly when it is
-weakly maximal with respect to compatibility (Claim 5). -/
-theorem maximal_iff_weakMaximalCompat (hR : PossibleFusion excl) (hs : s ∈ possible excl) :
-    Maximal (· ∈ possible excl) s ↔ WeakMaximalCompat excl s :=
+/-- Under Possible Fusion, a possible state is maximal with respect to parthood exactly when
+every possible state compatible with it is part of it. -/
+theorem maximal_iff_forall_le (hR : PossibleFusion excl) (hs : s ∈ possible excl) :
+    Maximal (· ∈ possible excl) s ↔ ∀ u ∈ possible excl, ¬ Conflict excl u s → u ≤ s :=
   ⟨fun h _ hu hc ↦ le_sup_left.trans (h.le_of_ge (hR hu hs hc) le_sup_right),
-    fun h ↦ ⟨hs, fun _ hu hsu ↦ h hu fun hc ↦ hu (hc.mono le_rfl hsu)⟩⟩
+    fun h ↦ ⟨hs, fun u hu hsu ↦ h u hu fun hc ↦ hu (hc.mono le_rfl hsu)⟩⟩
 
 /-! ### Maximality with respect to parthood without compatibility -/
 
@@ -126,19 +125,17 @@ theorem not_maximalCompat_counterExcl : ¬ MaximalCompat counterExcl {0} := fun 
 
 /-! ### Formulas -/
 
-variable (excl) in
-/-- (def. 8): The bilateral proposition of an atom with verifiers `V a` is falsified by the states
-exactly incompatible with all of them. -/
-def valuation (V : A → Set S) (a : A) : Set S ⊙ Set S :=
-  .mk (V a) {s | ∀ t ∈ V a, excl s t}
+/-- (def. 8): The bilateral proposition of a letter with verifiers `V a` is falsified by the states
+that every verifier bears the incompatibility relation `r` to. -/
+def valuation (r : S → S → Prop) (V : A → Set S) (a : A) : Set S ⊙ Set S :=
+  .mk (V a) (upperPolar r (V a))
 
-/-- Every verifier of a formula is inexactly incompatible with every falsifier of it
-(Theorem 1). -/
+/-- Every verifier of a formula is inexactly incompatible with every falsifier of it. -/
 theorem conflict_of_mem_pro_of_mem_con [Std.Symm excl] (V : A → Set S) (φ : Formula A)
     (hs : s ∈ (φ.denote (valuation excl V)).pro) (ht : t ∈ (φ.denote (valuation excl V)).con) :
     Conflict excl s t := by
   induction φ generalizing s t with
-  | atom a => exact (Conflict.of_excl (ht s hs)).symm
+  | atom a => exact .of_excl (ht hs)
   | neg φ ih => exact (ih ht hs).symm
   | conj φ ψ ihφ ihψ =>
     obtain ⟨a, ha, b, hb, rfl⟩ := hs
@@ -151,10 +148,42 @@ theorem conflict_of_mem_pro_of_mem_con [Std.Symm excl] (V : A → Set S) (φ : F
     · exact (ihφ hs ha).mono le_rfl le_sup_left
     · exact (ihψ hs hb).mono le_rfl le_sup_right
 
-/-- No possible state verifies a contradiction (Corollary 1). -/
-theorem not_mem_possible_of_mem_pro_conj_neg [Std.Symm excl] (V : A → Set S) (φ : Formula A)
-    (hs : s ∈ ((φ.conj φ.neg).denote (valuation excl V)).pro) : s ∉ possible excl := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := hs
-  exact fun hp ↦ hp ((conflict_of_mem_pro_of_mem_con V φ ha hb).mono le_sup_left le_sup_right)
+/-- Every formula is exclusive over the possible states, so no possible state verifies the
+conjunction of a formula with its negation. -/
+theorem exclusive_denote_valuation [Std.Symm excl] (V : A → Set S) (φ : Formula A) :
+    Exclusive (possible excl) (φ.denote (valuation excl V)) :=
+  fun _ hs _ ht hp ↦ not_conflict_of_sup_mem_possible hp (conflict_of_mem_pro_of_mem_con V φ hs ht)
+
+/-! ### Inexact verification -/
+
+theorem mem_upperClosure_upperPolar_conflict_iff (hs : s ∈ possible excl)
+    (h : MaximalCompat excl s) {P : Set S} :
+    s ∈ upperClosure (upperPolar (Conflict excl) P) ↔ s ∉ upperClosure P :=
+  ⟨fun ⟨_, hu, hus⟩ ⟨_, ht, hts⟩ ↦ hs ((hu ht).mono hts hus),
+    fun hP ↦ subset_upperClosure fun t ht ↦ by_contra fun hc ↦ hP ⟨t, ht, h hc⟩⟩
+
+-- Propositions 4 and 5: a world makes a formula false exactly when it does not make it true
+theorem mem_upperClosure_con_denote_iff (hs : s ∈ possible excl) (h : MaximalCompat excl s)
+    (V : A → Set S) (φ : Formula A) :
+    s ∈ upperClosure (φ.denote (valuation (Conflict excl) V)).con ↔
+      s ∉ upperClosure (φ.denote (valuation (Conflict excl) V)).pro :=
+  Formula.mem_upperClosure_con_denote_iff (V := valuation (Conflict excl) V)
+    (fun _ ↦ mem_upperClosure_upperPolar_conflict_iff hs h) φ
+
+/-- A possible state that is maximal with respect to compatibility makes a formula true exactly
+when the formula is realized by the valuation making a letter true when the state contains one of
+its verifiers. -/
+theorem mem_upperClosure_pro_denote_iff (hs : s ∈ possible excl) (h : MaximalCompat excl s)
+    (V : A → Set S) (φ : Formula A) :
+    s ∈ upperClosure (φ.denote (valuation (Conflict excl) V)).pro ↔
+      φ.Realize fun a ↦ s ∈ upperClosure (V a) :=
+  Formula.mem_upperClosure_pro_denote_iff (V := valuation (Conflict excl) V)
+    (fun _ ↦ mem_upperClosure_upperPolar_conflict_iff hs h) φ
+
+-- the worlds of the canonical model are the maximal consistent sets of literals
+theorem maximalCompat_excl {α : Type*} {w : Set (α × Bool)}
+    (hw : Maximal (· ∈ Canonical.possible) w) : MaximalCompat Canonical.excl w :=
+  fun _ hu x hx ↦ (Canonical.mem_or_mirror_mem_of_maximal hw x).resolve_right fun hm ↦
+    hu (Canonical.conflict_excl_iff.2 ⟨x, hx, hm⟩)
 
 end PlebaniRosellaSaitta2022

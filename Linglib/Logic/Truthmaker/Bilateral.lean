@@ -150,6 +150,12 @@ theorem Exhaustive.mem_upperClosure (h : Exhaustive P A) {w : S} (hw : Maximal (
   · exact .inl ⟨t, ht, le_sup_right.trans (hw.le_of_ge hwt le_sup_left)⟩
   · exact .inr ⟨t, ht, le_sup_right.trans (hw.le_of_ge hwt le_sup_left)⟩
 
+/-- A world contains a falsifier of an exclusive and exhaustive proposition exactly when it
+contains no verifier of it. -/
+theorem mem_upperClosure_con_iff (hx : Exclusive P A) (he : Exhaustive P A) {w : S}
+    (hw : Maximal (· ∈ P) w) : w ∈ upperClosure A.con ↔ w ∉ upperClosure A.pro :=
+  ⟨fun hc hp ↦ exclusive_iff.1 hx w hw.prop hp hc, (he.mem_upperClosure hw).resolve_left⟩
+
 /-- When every possible state is part of a world, a proposition is exhaustive exactly when it is
 true or false at every world. -/
 theorem exhaustive_iff (hP : ∀ s ∈ P, ∃ w, s ≤ w ∧ Maximal (· ∈ P) w) :

@@ -382,7 +382,8 @@ theorem ClassicalExclusion.mem_upperClosure_pro_denote_iff {A : Type*}
     (φ : Formula A) :
     w ∈ upperClosure (φ.denote fun a ↦ .mk {p a} (exclusionaryNeg excl {p a})).pro ↔
       φ.Realize fun a ↦ w ∈ upperClosure {p a} :=
-  Formula.mem_upperClosure_pro_denote_iff (fun _ ↦ h.exclusive _) (fun _ ↦ h.exhaustive _) hw φ
+  Formula.mem_upperClosure_pro_denote_iff
+    (fun _ ↦ mem_upperClosure_con_iff (h.exclusive _) (h.exhaustive _) hw) φ
 
 end CompleteLattice
 

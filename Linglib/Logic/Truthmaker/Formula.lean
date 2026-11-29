@@ -9,13 +9,22 @@ Formulas are built from sentence letters by negation, conjunction and disjunctio
 assigns each letter a bilateral proposition, and `φ.denote V` extends it to formulas by the
 propositional operations: negation swaps verifiers and falsifiers, a conjunction is verified by the
 fusions of verifiers of its conjuncts and falsified by the falsifiers of either, and dually for a
-disjunction. `φ.Realize v` is truth under a classical valuation `v`.
+disjunction. A formula is true at a state that contains one of its verifiers and false at a state
+that contains one of its falsifiers.
 
-If the letters denote propositions that are exclusive and exhaustive over the possible states,
-so does every formula (`Truthmaker.Formula.exclusive_denote`,
-`Truthmaker.Formula.exhaustive_denote`), and a formula is true at a world exactly when it is
-realized by the valuation making a letter true when the world contains one of its verifiers
-(`Truthmaker.Formula.mem_upperClosure_pro_denote_iff`).
+## Main definitions
+
+* `Truthmaker.Formula.Realize`: truth under a classical valuation.
+* `Truthmaker.Formula.denote`: the bilateral proposition a formula expresses.
+
+## Main results
+
+* `Truthmaker.Formula.exclusive_denote`, `Truthmaker.Formula.exhaustive_denote`: formulas over
+  exclusive letters are exclusive, and formulas over exhaustive letters are exhaustive.
+* `Truthmaker.Formula.mem_upperClosure_con_denote_iff`: a state at which each letter is false
+  exactly when it is not true makes each formula false exactly when it does not make it true.
+* `Truthmaker.Formula.mem_upperClosure_pro_denote_iff`: such a state makes a formula true exactly
+  when the formula is realized by the valuation of the letters true at it.
 
 ## References
 
@@ -95,23 +104,31 @@ theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula A) :
   | conj φ ψ ihφ ihψ => exact ihφ.conj ihψ
   | disj φ ψ ihφ ihψ => exact ihφ.disj ihψ
 
-/-- A world contains a falsifier of a formula over exclusive and exhaustive letters exactly when it
-contains no verifier of it. -/
-theorem mem_upperClosure_con_denote_iff (hV : ∀ a, Exclusive P (V a))
-    (hV' : ∀ a, Exhaustive P (V a)) {w : S} (hw : Maximal (· ∈ P) w) (φ : Formula A) :
-    w ∈ upperClosure (φ.denote V).con ↔ w ∉ upperClosure (φ.denote V).pro :=
-  ⟨fun hc hp ↦ exclusive_iff.1 (exclusive_denote hV φ) w hw.prop hp hc,
-    ((exhaustive_denote hV' φ).mem_upperClosure hw).resolve_left⟩
+/-- A state that contains a falsifier of each letter exactly when it contains no verifier of it
+contains a falsifier of a formula exactly when it contains no verifier of it. -/
+theorem mem_upperClosure_con_denote_iff {w : S}
+    (h : ∀ a, w ∈ upperClosure (V a).con ↔ w ∉ upperClosure (V a).pro) (φ : Formula A) :
+    w ∈ upperClosure (φ.denote V).con ↔ w ∉ upperClosure (φ.denote V).pro := by
+  induction φ with
+  | atom a => exact h a
+  | neg φ ih => exact iff_not_comm.1 ih
+  | conj φ ψ ihφ ihψ =>
+    rw [denote_conj, con_conj, pro_conj, upperClosure_union, upperClosure_sups,
+      UpperSet.mem_inf_iff, UpperSet.mem_sup_iff, ihφ, ihψ, not_and_or]
+  | disj φ ψ ihφ ihψ =>
+    rw [denote_disj, con_disj, pro_disj, upperClosure_union, upperClosure_sups,
+      UpperSet.mem_inf_iff, UpperSet.mem_sup_iff, ihφ, ihψ, not_or]
 
-/-- A formula over exclusive and exhaustive letters is true at a world exactly when it is realized
-by the valuation making a letter true when the world contains one of its verifiers. -/
-theorem mem_upperClosure_pro_denote_iff (hV : ∀ a, Exclusive P (V a))
-    (hV' : ∀ a, Exhaustive P (V a)) {w : S} (hw : Maximal (· ∈ P) w) (φ : Formula A) :
+/-- A state that contains a falsifier of each letter exactly when it contains no verifier of it
+contains a verifier of a formula exactly when the formula is realized by the valuation making a
+letter true when the state contains one of its verifiers. -/
+theorem mem_upperClosure_pro_denote_iff {w : S}
+    (h : ∀ a, w ∈ upperClosure (V a).con ↔ w ∉ upperClosure (V a).pro) (φ : Formula A) :
     w ∈ upperClosure (φ.denote V).pro ↔ φ.Realize fun a ↦ w ∈ upperClosure (V a).pro := by
   induction φ with
   | atom a => rfl
   | neg φ ih =>
-    rw [denote_neg, Bilattice.Product.pro_compl, mem_upperClosure_con_denote_iff hV hV' hw, ih,
+    rw [denote_neg, Bilattice.Product.pro_compl, mem_upperClosure_con_denote_iff h, ih,
       realize_neg]
   | conj φ ψ ihφ ihψ =>
     rw [denote_conj, pro_conj, upperClosure_sups, UpperSet.mem_sup_iff, ihφ, ihψ, realize_conj]
