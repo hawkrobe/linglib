@@ -1,32 +1,121 @@
-[
-  {
-    "id": "chierchia2004_ex128a",
-    "source": {"bibkey": "chierchia-2004", "paperLabel": "(128a)"},
-    "language": "stan1293",
-    "primaryText": "I doubt that John ate the cake and drank any coffee",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["connective", "and"]
-    ],
-    "comment": "",
-    "verified": "page-image"
+{
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the file."
   },
-  {
-    "id": "chierchia2004_ex130a",
-    "source": {"bibkey": "chierchia-2004", "paperLabel": "(130a)"},
-    "language": "stan1293",
-    "primaryText": "I doubt that John ate the cake or drank any coffee",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["connective", "or"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  }
-]
+  "features": [
+    {
+      "key": "connective",
+      "lean": "connective",
+      "type": "Connective",
+      "doc": "The connective under *doubt* that joins the clause of *any* with another clause.",
+      "levels": [
+        {
+          "name": "and",
+          "label": "and",
+          "doc": "conjunction"
+        },
+        {
+          "name": "or",
+          "label": "or",
+          "doc": "disjunction"
+        }
+      ]
+    },
+    {
+      "key": "position",
+      "lean": "position",
+      "type": "Position",
+      "doc": "The clause of the coordination that holds *any*.",
+      "levels": [
+        {
+          "name": "first",
+          "label": "first",
+          "doc": "the first clause"
+        },
+        {
+          "name": "second",
+          "label": "second",
+          "doc": "the second clause"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "id": "chierchia2004_ex128a",
+      "source": {
+        "bibkey": "chierchia-2004",
+        "paperLabel": "(128a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I doubt that John ate the cake and drank any coffee",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "connective",
+          "and"
+        ],
+        [
+          "position",
+          "second"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia2004_ex130a",
+      "source": {
+        "bibkey": "chierchia-2004",
+        "paperLabel": "(130a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I doubt that John ate the cake or drank any coffee",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "connective",
+          "or"
+        ],
+        [
+          "position",
+          "second"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia2004_ex130b",
+      "source": {
+        "bibkey": "chierchia-2004",
+        "paperLabel": "(130b)"
+      },
+      "language": "stan1293",
+      "primaryText": "I doubt that John ate any cake or drank some coffee",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "connective",
+          "or"
+        ],
+        [
+          "position",
+          "first"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

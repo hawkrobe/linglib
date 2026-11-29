@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.FinCases
-public import Linglib.Semantics.Alternatives.WithAlternatives
-public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Semantics.Alternatives.WithStrong
 public import Studies.KadmonLandman1993
 public import Linglib.Data.Examples.Chierchia2004
@@ -11,81 +9,58 @@ public import Linglib.Data.Examples.Chierchia2004
 /-!
 # Chierchia (2004): Scalar implicatures, polarity phenomena, and the syntax/pragmatics interface
 
-This file models scalar implicatures computed in parallel with plain meanings. A node's meaning
-(`WithStrong`) is a meaning of alternative semantics, a plain value with its scalar alternatives,
-together with a strong value. An application's alternatives are the function's alternatives
-applied to the argument when the function is a scalar term, and otherwise the function applied to
-the argument's alternatives, which is Hamblin application
-[whenever one daughter is not scalar](##WithStrong.appAlternatives_eq_seq). At a scope site
-Krifka's rule conjoins the strong value with the exclusion of the alternatives that asymmetrically
-entail the plain value, which on a scale is
-[exhaustification](##WithStrong.lexical_strengthen_strong_eq_exh). Strong Application
-passes strong values through a function that is not downward entailing and recalibrates through
-one that is: the argument's implicatures are removed and the images of its alternatives compete
-again, so that [doubting a conjunction implicates the disjunction](##WithStrong.doubt_conj_strong).
+Scalar implicatures are computed in parallel with plain meanings: each constituent has a plain
+value, scalar alternatives and a strong value, Krifka's rule adds an implicature at a scope site,
+and Strong Application rebuilds the strong value under a downward-entailing function. This file
+works the paper's examples in that system. An implicature of *some* inside a disjunct is computed
+at the disjunct, where a computation at the root alone would deny the other disjunct. Passing an
+implicature through *doubt* would give a strong value weaker than the plain one, which the
+*Strength Condition* excludes, while under a quantifier that is not monotone the two values are
+independent. A context may select part of a lexical scale, so that *I don't have many matches
+left* implicates that I have some on the scale of *some*, *many* and *every*, and nothing on the
+scale of *many* and *every*.
 
-Computed this way, *Mary is either working at her paper or seeing some of her students* denies
-*all* inside its second disjunct, where
-[a computation at the root alone denies the first](##working_or_seeingSome). The Strength
-Condition bars a strong value strictly weaker than the plain one:
-[passing an implicature through a strictly antitone function violates
-it](##WithStrong.not_strengthCondition_applyRegular), while a non-monotone quantifier
-keeps a strong value [independent of the plain one](##exactlyTwoSmokeOrDrink_independent). Since a
-context [may truncate a scale](##isScaleSelection_truncated), *I don't have many matches left*
-implicates that I have some [on the scale *some, many, all*](##notMany_strong) but
-[not on *many, all*](##notMany_truncated_strong).
+*Any* is an indefinite whose domain is universally closed over the expansions of a contextual
+domain. The closure is defined only if it entails the sentence with the plain indefinite, as it
+does under a downward-entailing function and does not in a positive sentence. On the revised
+condition it must entail the strong value of that sentence. Under *doubt* a conjunction gives the
+sentence with the plain indefinite an implicature that the closure does not entail, and a
+disjunction gives it none.
 
-*Any* is an indefinite whose domain is [universally closed](##universalClosure) over expansions
-of a contextual domain. The closure is defined when it entails the competitor with the plain
-indefinite, as it does [in every downward-entailing context](##universalClosure_subset_of_antitone)
-but not [in a positive one under a proper widening](##not_universalClosure_id_subset); over a single
-expansion this is [Kadmon and Landman's condition](##universalClosure_singleton_subset_iff) that
-widening strengthen. The revised condition compares the closure with the competitor's strong value
-instead. Under *doubt*, a conjunction gives that competitor an indirect implicature, so
-[*any* meets the first condition and fails the second](##doubtAnd_any), while under *doubt … or*
-[it meets both](##doubtOr_any), [as the paper's judgments of the two sentences
-require](##rows_any).
+## Main definitions
+
+* `Chierchia2004.IsScaleSelection`: an admissible choice of scale in a context.
+* `Chierchia2004.universalClosure`: the universal closure of a sentence with *any* over the
+  expansions of its domain.
+* `Chierchia2004.doubtAny?`: the context of *any* and its competitor, for a judged example.
 
 ## Implementation notes
 
-* Numbered items follow the circulated manuscript (Bicocca, May 2001, revised May 2002); the
-  published chapter may renumber.
-* The paper's scalar assertion picks the weakest alternative that asymmetrically entails the
-  plain value, and the contradiction when there is none; it is undefined only when those
-  alternatives have no weakest member. `WithStrong.strengthen` negates every such alternative, a
-  total operation that
-  [agrees with negating that member](##WithStrong.strengthen_strong_eq_of_isGreatest)
-  wherever it exists.
-* The appendix assigns a node the set of its admissible strong values, Krifka's rule being
-  optional; `WithStrong.strong` is the strongest of them, the value the paper's computations follow.
-* The Strength Condition is stated in the text, not in the appendix's Strong Application. Nodes
-  built from monotone and downward-entailing functions have strong values that
-  [entail](##WithStrong.applyRegular_strong_subset) their plain values
-  ([recalibration](##WithStrong.recalibrate_strong_subset) included), which the
-  condition does not require.
-* A function is a scalar term when its alternatives are more than its own value
-  (`WithAlternatives.Given`). Downward entailing is `Antitone`, so a constant function counts as
-  downward entailing.
-* *Doubt* is complementation, the paper's *not believe* with belief taken as the identity.
-* The computation at the root alone is that of the global view the paper argues against: the
-  alternatives of *some* projected to the root through a disjunction whose own scale is ignored.
+* The Strength Condition is stated in the text of the paper and is not part of the appendix's
+  Strong Application. The examples check it of the values they compute.
+* The computation at the root alone is that of the view the paper argues against: the
+  alternatives of *some* reach the root through a disjunction whose own scale is left out.
 * An open sentence with a trace is a set of pairs of a value for the trace and a world. The
-  quantifier *exactly two* and the indefinite *some coffee* are not given their own scales.
-* The closure ranges over the expanded domains rather than over the expansion functions. The
-  examples take the single widening to every coffee.
+  quantifier *exactly two* and the indefinite *some coffee* are not given scales of their own.
+* The closure ranges over the expanded domains, where the paper quantifies over the functions
+  that expand a domain. The examples take the single expansion to every coffee.
+* The models have *any* in the second clause of the coordination. An example with *any* in the
+  first clause is recorded and not read.
 
 ## TODO
 
-* The double-negation contrast between strong values, because-clauses as covert conjunctions,
-  the positive implicature of *few*, intervention by numerals through scale truncation, and the
-  appendix's *nobody that smokes and drinks* example.
+* The sentences are built by applying Krifka's rule and Strong Application by hand. Read as
+  derivations with scope sites, their values are functions of a world, where the values here are
+  sets of worlds.
+* The contrast between strong values under double negation, because-clauses as covert
+  conjunctions, the positive implicature of *few*, intervention by numerals through the selection
+  of a scale, and the appendix's example with *nobody that smokes and drinks*.
 
 ## References
 
 * [chierchia-2004]
 * [krifka-1995a]
 * [kadmon-landman-1993]
-* [rooth-1992]
 -/
 
 @[expose] public section
@@ -93,13 +68,10 @@ require](##rows_any).
 namespace Chierchia2004
 
 open Set
-open Exhaustification (excludes exh mem_excludes mem_exh)
 open KadmonLandman1993 (Strengthening de_satisfies_strengthening)
 open WithStrong
 
-universe u
-
-variable {α β : Type*} {W W' : Type*}
+variable {W : Type*}
 
 /-! ### Scale selection -/
 
@@ -441,28 +413,26 @@ theorem doubtOr_any : universalClosure doubtOr {univ} drank ⊆ doubtOrSome.stro
   rw [universalClosure_singleton, doubtOrSome_strong]
   exact antitone_doubtOr (biUnion_subset_biUnion_left (subset_univ _))
 
-/-- The model of a row of *I doubt that John ate the cake … drank any coffee*, read from its
-connective: the context of *any* and the competitor with *some*. -/
-noncomputable def doubtAny? (e : Datum) :
+/-- The model of an example of *I doubt that John ate the cake … drank any coffee*, read from
+its connective: the context of *any* and the competitor with *some*. -/
+noncomputable def doubtAny? (x : Examples.Example) :
     Option ((Set (Bool × (Bool → Bool)) → Set (Bool × (Bool → Bool))) ×
       WithStrong (Set (Bool × (Bool → Bool)))) :=
-  match e.feature? "connective" with
-  | some "and" => some (doubtAnd, doubtAndSome)
-  | some "or" => some (doubtOr, doubtOrSome)
-  | _ => none
+  match x.connective, x.position with
+  | some .and, some .second => some (doubtAnd, doubtAndSome)
+  | some .or, some .second => some (doubtOr, doubtOrSome)
+  | _, _ => none
 
--- (128a), (130a)
-theorem rows_any : ∀ e ∈ Examples.all, ∀ p ∈ doubtAny? e,
-    (e.judgment.band = .accepted ↔ universalClosure p.1 {univ} drank ⊆ p.2.strong) := by
-  simp only [Examples.all, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-    forall_eq]
-  refine ⟨fun p hp ↦ ?_, fun p hp ↦ ?_⟩
-  · obtain rfl : (doubtAnd, doubtAndSome) = p := Option.some_injective _ hp
-    exact iff_of_false (by decide) doubtAnd_any.2
-  · obtain rfl : (doubtOr, doubtOrSome) = p := Option.some_injective _ hp
-    exact iff_of_true rfl doubtOr_any
+/-- An example the models cover is acceptable exactly when the closure of *any* entails the strong
+value of its competitor ((128a), (130a)). -/
+theorem rows_any (x : Examples.Example) : ∀ p ∈ doubtAny? x,
+    (x.datum.judgment.band = .accepted ↔ universalClosure p.1 {univ} drank ⊆ p.2.strong) := by
+  cases x <;> rintro p ⟨⟩
+  · exact iff_of_false (by decide) doubtAnd_any.2
+  · exact iff_of_true rfl doubtOr_any
 
-theorem readCount_doubtAny : Datum.ReadCount doubtAny? Examples.all 2 := by
+theorem filter_isSome_doubtAny? :
+    Examples.Example.all.filter (fun x ↦ (doubtAny? x).isSome) = [.ex128a, .ex130a] := by
   decide
 
 end Chierchia2004
