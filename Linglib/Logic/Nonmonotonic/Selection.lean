@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Core.Order.Minimals
 public import Mathlib.Algebra.Group.Idempotent
 public import Mathlib.Order.BoundedOrder.Basic
 
@@ -16,14 +16,13 @@ normality operators of the semantics of generic sentences, and nothing more is a
 Selections are ordered pointwise and compose, forming a monoid whose unit is the identity. Two
 families generate the ones in use. The selection of a fixed set keeps the cases in it, and such
 selections are the monotone ones that satisfy the contraction condition. The selection of a
-preorder keeps the minimal cases, and for a well-founded total preorder these are the selections
-whose consequence relation is rational and preserves consistency. Both families are idempotent.
+preorder keeps the minimal cases. Both families are idempotent.
 
 Between the bare law and a ranking lie two conditions on unions. Under the unions condition the
 selected cases of a union lie among those of its two parts, so a common consequence of the parts
 follows from the union. Under disjunctive rationality the selected cases of one part lie among
-those of the union, so a consequence of the union follows from one of the parts. A preferential
-consequence relation has the first and a rational one both.
+those of the union, so a consequence of the union follows from one of the parts. The selection
+of a preorder has the first.
 
 ## Main definitions
 
@@ -36,9 +35,6 @@ consequence relation has the first and a rational one both.
 ## Main results
 
 * `Nonmonotonic.Selection.exists_eq_restrict_iff`: the selections of fixed sets.
-* `Nonmonotonic.Selection.exists_eq_minimals_iff`,
-  `Nonmonotonic.Selection.exists_eq_minimals_iff_forall_inter`: the selections of well-founded
-  total preorders.
 * `Nonmonotonic.Selection.unions_iff`, `Nonmonotonic.Selection.disjunctivelyRational_iff`: the
   two conditions on unions as rules of the consequence relation.
 
@@ -60,19 +56,13 @@ consequence relation has the first and a rational one both.
   (C3), and the intersection condition his (C4), from which he derives the ordering on finite
   sets. [eckardt-2000] takes a normality on properties, sets of pairs of a world and an
   individual, with the same two conditions as axioms.
-* A selection with a selected case in every nonempty set and the intersection condition is a
-  simple conditional function in the sense of [spohn-1988], who proves that each is the selection
-  of exactly one well-ordered partition.
 * A consequence relation that depends on the consequent as well as the premise is a family of
   selections: [nickel-2009] quantifies existentially over the ways of being normal in the
   respect the matrix fixes.
 
 ## References
 
-* [kraus-lehmann-magidor-1990]
-* [lehmann-magidor-1992]
 * [arrow-1959]
-* [spohn-1988]
 * [asher-morreau-1995]
 * [pelletier-asher-1997]
 * [eckardt-2000]
@@ -195,41 +185,6 @@ theorem minimals_comp_minimals (p : Preorder X) : (minimals p).comp (minimals p)
 theorem isIdempotentElem_minimals (p : Preorder X) : IsIdempotentElem (minimals p) :=
   minimals_comp_minimals p
 
-/-- A selection selects the minimal cases of a well-founded total preorder exactly when its
-consequence relation is rational and no nonempty set has the empty set as a consequence. -/
-theorem exists_eq_minimals_iff :
-    (∃ p : Preorder X, Std.Total p.le ∧ WellFounded p.lt ∧ N = minimals p) ↔
-      IsRational (fun R S ↦ N.select R ⊆ S) ∧ ∀ R, N.select R ⊆ ∅ → R = ∅ := by
-  refine Iff.trans ?_ (Nonmonotonic.exists_minimals_eq_iff (C := N.select))
-  exact exists_congr fun p ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-    ⟨fun h ↦ h ▸ rfl, fun h ↦ Selection.ext h.symm⟩
-
-/-- A selection selects the minimal cases of a well-founded total preorder exactly when every
-nonempty set has a selected case and the selected cases of `R` in `B`, where there are any, are the
-selected cases of `R ∩ B`. -/
-theorem exists_eq_minimals_iff_forall_inter :
-    (∃ p : Preorder X, Std.Total p.le ∧ WellFounded p.lt ∧ N = minimals p) ↔
-      (∀ R : Set X, R.Nonempty → (N.select R).Nonempty) ∧
-        ∀ R B : Set X, (N.select R ∩ B).Nonempty → N.select (R ∩ B) = N.select R ∩ B := by
-  rw [exists_eq_minimals_iff]
-  refine ⟨fun ⟨h, hc⟩ ↦ ⟨fun R hR ↦ nonempty_iff_ne_empty.2 fun he ↦ hR.ne_empty (hc R he.subset),
-    fun _ _ ↦ h.inter_eq⟩, fun ⟨hne, hi⟩ ↦ ⟨?_, fun R hR ↦ not_nonempty_iff_eq_empty.1 fun hR' ↦
-      (hne R hR').ne_empty (subset_empty_iff.1 hR)⟩⟩
-  refine ⟨⟨N.select_subset, fun h h' ↦ h.trans h', fun h h' ↦ subset_inter h h', ?_, ?_⟩, ?_⟩
-  · intro φ ψ χ h h' x hx
-    rcases N.select_subset _ hx with hφ | hψ
-    · exact h (union_inter_cancel_left (s := φ) (t := ψ) ▸ (hi _ φ ⟨x, hx, hφ⟩).symm ▸ ⟨hx, hφ⟩)
-    · exact h' (union_inter_cancel_right (s := φ) (t := ψ) ▸ (hi _ ψ ⟨x, hx, hψ⟩).symm ▸ ⟨hx, hψ⟩)
-  · intro φ ψ χ h h'
-    rcases (N.select φ ∩ ψ).eq_empty_or_nonempty with he | hn
-    · have hφ : φ = ∅ := not_nonempty_iff_eq_empty.1 fun hφ ↦
-        (hne φ hφ).ne_empty ((inter_eq_left.2 h).symm.trans he)
-      exact fun x hx ↦ absurd (N.select_subset _ hx).1 (hφ ▸ notMem_empty x)
-    · exact (hi φ ψ hn).subset.trans (inter_subset_left.trans h')
-  · intro φ ψ χ h h'
-    obtain ⟨x, hx, hxψ⟩ := not_subset.1 h'
-    exact (hi φ ψ ⟨x, hx, not_not.1 hxψ⟩).subset.trans (inter_subset_left.trans h)
-
 /-! ### Unions -/
 
 /-- A selection satisfies the unions condition when the selected cases of a union lie among the
@@ -254,13 +209,6 @@ theorem disjunctivelyRational_iff :
     N.DisjunctivelyRational ↔
       ∀ R R' S, N.select (R ∪ R') ⊆ S → N.select R ⊆ S ∨ N.select R' ⊆ S :=
   ⟨fun h R R' _ hS ↦ (h R R').imp (·.trans hS) (·.trans hS), fun h R R' ↦ h R R' _ subset_rfl⟩
-
-theorem unions_of_isPreferential (h : IsPreferential fun R S ↦ N.select R ⊆ S) : N.Unions :=
-  unions_iff.2 fun _ _ _ ↦ h.or
-
-theorem disjunctivelyRational_of_isRational (h : IsRational fun R S ↦ N.select R ⊆ S) :
-    N.DisjunctivelyRational :=
-  disjunctivelyRational_iff.2 fun _ _ _ ↦ h.disjunctiveRationality
 
 theorem unions_minimals (p : Preorder X) : (minimals p).Unions :=
   fun _ _ ↦ p.minimals_union_subset

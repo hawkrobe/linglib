@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Selection
+public import Linglib.Logic.Nonmonotonic.SelectionConsequence
 public import Linglib.Core.Probability.ConditionalProbability
 
 /-!
