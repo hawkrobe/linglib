@@ -12,29 +12,40 @@ public import Linglib.Logic.Trivalent.Basic
 
 How should *and* treat an operand that has no truth value? The three-valued logics of the literature
 answer differently, and the answer decides when a compound sentence inherits the presupposition
-failure of a part. The conjunctions agree about truth: a conjunction is false when a conjunct is,
-and true otherwise. They differ in when it is undefined. Strong Kleene conjunction is undefined only
-when nothing settles its value, and Weak Kleene conjunction whenever a conjunct is undefined. Middle
-Kleene conjunction reads from left to right, and Belnap's skips an undefined conjunct. Blamey's
-**transplication** is the binary presupposition operator, *φ* presupposing *π*. **Conditional
-assertion** asserts its consequent where its antecedent holds, and a **supervaluation** gives the
-verdict of a family of classical valuations.
+failure of a part. Wherever they are defined the conjunctions agree: a conjunction is false if a
+conjunct is false and true if neither is. They differ in when they are defined. Strong Kleene
+conjunction is undefined only when nothing settles its value, and Weak Kleene conjunction whenever a
+conjunct is undefined. Middle Kleene conjunction reads from left to right, and Belnap's skips an
+undefined conjunct. Blamey's **transplication** is the binary presupposition operator, *φ*
+presupposing *π*. **Conditional assertion** asserts its consequent where its antecedent holds, and a
+**supervaluation** gives the verdict of a family of classical valuations.
+
+## Main definitions
+
+* `Trivalent.meetWith`, `Trivalent.joinWith`: the conjunction and the disjunction with a given
+  definedness condition.
+* `Trivalent.meetWeak`, `Trivalent.joinWeak`: the Weak Kleene connectives.
+* `Trivalent.meetMiddle`, `Trivalent.joinMiddle`: the Middle Kleene connectives.
+* `Trivalent.meetBelnap`, `Trivalent.joinBelnap`: Belnap's connectives.
+* `Trivalent.transplication`: Blamey's binary presupposition operator.
+* `Trivalent.condAssert`: conditional assertion at a designation standard.
+* `Trivalent.supervaluation`: the supervaluation of a property over a finite family.
+* `Trivalent.Connectives`: an interpretation of the binary connectives by truth tables.
+
+## Main results
+
+* `Trivalent.meetWeak_eq_meetWith`, `Trivalent.meetMiddle_eq_meetWith`,
+  `Trivalent.meetBelnap_eq_meetWith`, `Trivalent.inf_eq_meetWith`: each conjunction is the
+  conjunction with its own definedness condition.
+* `Trivalent.transplication_self`, `Trivalent.transplication_eq`: Beaver's presupposition operator
+  is a value presupposing itself, and transplication is definable from it.
+* `Trivalent.condAssert_k3`: at K3 conditional assertion is transplication.
+* `Trivalent.compl_condAssert`, `Trivalent.condAssert_condAssert`: conditional assertion commutes
+  with negation and satisfies Import-Export.
 
 ## Implementation notes
 
-Every connective keeps a pattern-matched definition, so that `rfl` and `decide` evaluate it.
-
-`meetWith D` and `joinWith D` are the conjunction and disjunction that are undefined exactly where
-the condition `D` fails, and each family is one of them at its definedness condition
-(`meetWeak_eq_meetWith` and its companions): the Weak Kleene connectives `meetWeak` and `joinWeak`,
-the Middle Kleene connectives `meetMiddle` and `joinMiddle`, and Belnap's `meetBelnap` and
-`joinBelnap`. Beaver's presupposition operator is the diagonal of `transplication`
-(`transplication_self`), and transplication is definable from it (`transplication_eq`). Conditional
-assertion `condAssert d` at a designation standard is de Finetti's conditional at K3, where it is
-transplication (`condAssert_k3`), and Cooper's at LP; it commutes with negation (`compl_condAssert`)
-and satisfies Import-Export (`condAssert_condAssert`). `supervaluation s P` is the value of a
-predicate over a finite family of valuations, and `Connectives` is an interpretation of the binary
-connectives by truth tables.
+Every connective keeps a pattern-matched definition, so that it evaluates by computation.
 
 ## References
 
@@ -58,11 +69,11 @@ namespace Trivalent
 /-!
 ### Definedness conditions
 
-The conjunctions share one rule for truth: a conjunction is false when a conjunct is, and true
-otherwise. They differ only in when it is defined. Strong Kleene's is defined whenever its conjuncts
-settle its value, Weak Kleene's when both conjuncts are defined, Belnap's when one is, and Middle
-Kleene's when the first conjunct is defined and either settles the value or the second is defined
-too.
+Wherever they are defined the conjunctions agree: a conjunction is false if a conjunct is false and
+true if neither is. They differ only in when they are defined. Strong Kleene's is defined whenever
+its conjuncts settle its value, Weak Kleene's when both conjuncts are defined, Belnap's when one is,
+and Middle Kleene's when the first conjunct is defined and either settles the value or the second is
+defined too.
 -/
 
 /-- The **conjunction with definedness condition** *D* is undefined unless *D* holds, and otherwise
@@ -98,10 +109,14 @@ theorem joinWith_eq_true_iff : joinWith D a b = .true ↔ D ∧ (a = .true ∨ b
 theorem joinWith_eq_false_iff : joinWith D a b = .false ↔ D ∧ a ≠ .true ∧ b ≠ .true := by
   simp [joinWith, meetWith_eq_true_iff]
 
+/-- Strong Kleene conjunction is the conjunction whose definedness condition is that the conjuncts
+settle its value: one is false, or both are true. -/
 theorem inf_eq_meetWith (a b : Trivalent) :
     a ⊓ b = meetWith ((a = .false ∨ b = .false) ∨ (a = .true ∧ b = .true)) a b := by
   cases a <;> cases b <;> decide
 
+/-- Strong Kleene disjunction is the disjunction whose definedness condition is that the disjuncts
+settle its value: one is true, or both are false. -/
 theorem sup_eq_joinWith (a b : Trivalent) :
     a ⊔ b = joinWith ((a = .true ∨ b = .true) ∨ (a = .false ∧ b = .false)) a b := by
   cases a <;> cases b <;> decide
@@ -133,6 +148,8 @@ theorem meetWeak_eq_meetWith (a b : Trivalent) :
     meetWeak a b = meetWith (a ≠ .undefined ∧ b ≠ .undefined) a b := by
   cases a <;> cases b <;> decide
 
+/-- Weak Kleene disjunction is the disjunction whose definedness condition is that both disjuncts
+are defined. -/
 theorem joinWeak_eq_joinWith (a b : Trivalent) :
     joinWeak a b = joinWith (a ≠ .undefined ∧ b ≠ .undefined) a b := by
   cases a <;> cases b <;> decide
@@ -187,9 +204,9 @@ theorem compl_meetWeak_of_ne_false {a : Trivalent} (h : a ≠ .false) (b : Triva
 ### Assertion and presupposition
 
 Bochvar's assertion operator turns undefined into false, so that its result is two-valued. Beaver's
-presupposition operator does the reverse and turns false into undefined, keeping only truth.
-Blamey's transplication is the binary presupposition operator, with the value of *φ* where *π* is
-true and undefined elsewhere ([beaver-krahmer-2001] Definition 3). Beaver and Krahmer build
+presupposition operator keeps truth and turns falsity into undefined. Blamey's transplication is
+the binary presupposition operator, with the value of *φ* where *π* is true and undefined
+elsewhere. Beaver and Krahmer build
 presupposition projection from these.
 -/
 
@@ -248,9 +265,8 @@ theorem transplication_eq (a b : Trivalent) :
 
 The Middle Kleene connectives of Peters read their operands from left to right. An undefined first
 operand makes the whole undefined, and a defined one lets the Strong Kleene connective decide, the
-three-valued counterpart of Karttunen's filtering in Beaver and Krahmer's account. Peters stipulates
-the tables, and George derives them from the classical connectives (`Trivalent.deploy₂_and`,
-`Trivalent.deploy₂_or`, `Trivalent.deploy₂_imp` in `Linglib.Logic.Trivalent.Deployment`).
+three-valued form of Karttunen's filtering conditions. Peters gives the tables, and George derives
+them from the classical connectives.
 -/
 
 /-- **Middle Kleene conjunction** is undefined when its first conjunct is, and is otherwise the
@@ -267,17 +283,25 @@ def joinMiddle : Trivalent → Trivalent → Trivalent
   | .undefined, _ => .undefined
   | a, b => a ⊔ b
 
+/-- Middle Kleene conjunction is the conjunction whose definedness condition is that the first
+conjunct is defined and either is false or has a defined second conjunct. -/
 theorem meetMiddle_eq_meetWith (a b : Trivalent) :
     meetMiddle a b = meetWith (a ≠ .undefined ∧ (a = .false ∨ b ≠ .undefined)) a b := by
   cases a <;> cases b <;> decide
 
+/-- Middle Kleene disjunction is the disjunction whose definedness condition is that the first
+disjunct is defined and either is true or has a defined second disjunct. -/
 theorem joinMiddle_eq_joinWith (a b : Trivalent) :
     joinMiddle a b = joinWith (a ≠ .undefined ∧ (a = .true ∨ b ≠ .undefined)) a b := by
   cases a <;> cases b <;> decide
 
+/-- Middle Kleene conjunction is not commutative: a false conjunct settles the value only when it
+comes first. -/
 theorem meetMiddle_not_comm : ¬ ∀ a b : Trivalent, meetMiddle a b = meetMiddle b a :=
   fun h ↦ absurd (h .false .undefined) (by decide)
 
+/-- Middle Kleene disjunction is not commutative: a true disjunct settles the value only when it
+comes first. -/
 theorem joinMiddle_not_comm : ¬ ∀ a b : Trivalent, joinMiddle a b = joinMiddle b a :=
   fun h ↦ absurd (h .true .undefined) (by decide)
 
@@ -371,10 +395,14 @@ def joinBelnap : Trivalent → Trivalent → Trivalent
   | a, .undefined => a
   | a, b => a ⊔ b
 
+/-- Belnap conjunction is the conjunction whose definedness condition is that a conjunct is defined.
+-/
 theorem meetBelnap_eq_meetWith (a b : Trivalent) :
     meetBelnap a b = meetWith (a ≠ .undefined ∨ b ≠ .undefined) a b := by
   cases a <;> cases b <;> decide
 
+/-- Belnap disjunction is the disjunction whose definedness condition is that a disjunct is defined.
+-/
 theorem joinBelnap_eq_joinWith (a b : Trivalent) :
     joinBelnap a b = joinWith (a ≠ .undefined ∨ b ≠ .undefined) a b := by
   cases a <;> cases b <;> decide
@@ -435,7 +463,7 @@ theorem undefined_le_meetBelnap_iff {a b : Trivalent} :
 ### Conditional assertion
 
 A conditional assertion asserts its consequent where its antecedent holds and asserts nothing
-elsewhere, in Belnap's phrase. When the antecedent may itself be undefined, a designation standard
+elsewhere. When the antecedent may itself be undefined, a designation standard
 decides whether it holds. At K3 only a true antecedent passes the consequent on, which is de
 Finetti's conditional, and at LP an undefined antecedent does too, which is Cooper's. At either
 standard the conditional commutes with negation and satisfies Import-Export.
@@ -507,10 +535,12 @@ theorem condAssert_condAssert : condAssert d a (condAssert d b c) = condAssert d
   by_cases ha : d.threshold ≤ a <;> by_cases hb : d.threshold ≤ b <;>
     simp [condAssert, le_inf_iff, ha, hb]
 
+/-- Conditional assertion distributes over Belnap conjunction in the consequent. -/
 theorem condAssert_meetBelnap :
     condAssert d a (meetBelnap b c) = meetBelnap (condAssert d a b) (condAssert d a c) := by
   by_cases h : d.threshold ≤ a <;> simp [condAssert_of_le, condAssert_of_not_le, h]
 
+/-- Conditional assertion distributes over Belnap disjunction in the consequent. -/
 theorem condAssert_joinBelnap :
     condAssert d a (joinBelnap b c) = joinBelnap (condAssert d a b) (condAssert d a c) := by
   by_cases h : d.threshold ≤ a <;> simp [condAssert_of_le, condAssert_of_not_le, h]
@@ -583,6 +613,8 @@ theorem supervaluation_const (hs : s.Nonempty) (q : Prop) [Decidable q] :
   exact hs
 
 variable {s} in
+/-- Over a nonempty family, the supervaluation of the negated property is the negation of the
+supervaluation. -/
 theorem supervaluation_not (hs : s.Nonempty) :
     supervaluation s (¬ P ·) = (supervaluation s P)ᶜ := by
   cases h : supervaluation s P
@@ -636,9 +668,10 @@ from left to right. -/
 @[simps]
 def middleKleene : Connectives := ⟨meetMiddle, joinMiddle, fun a b ↦ joinMiddle aᶜ b⟩
 
-/-- The **Cooper interpretation**, after [cooper-1968], uses Belnap's conjunction and disjunction,
-which skip an undefined operand, and the conditional that asserts its consequent when its antecedent
-is not false. -/
+/-- The **Cooper interpretation** uses the conjunction and disjunction that skip an undefined
+operand, which [cooper-1968] calls quasi-conjunction and quasi-disjunction and [belnap-1970] gives
+for conditional assertion, and the conditional that asserts its consequent when its antecedent is
+not false. -/
 @[simps]
 def cooper : Connectives := ⟨meetBelnap, joinBelnap, condAssert .lp⟩
 

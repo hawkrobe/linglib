@@ -26,9 +26,9 @@ the condition that it is defined.
 ## Implementation notes
 
 The two extensions are a bounded lattice embedding into Fitting's product of the sets of worlds with
-itself, natural in the worlds. It carries Kleene's negation to the swap and transplication to
-Fitting's guard. The assertion operator of Beaver and Krahmer, applied at each world, moves the gap
-into the negative extension. In the knowledge order a restriction lies below the proposition it
+itself, compatible with a change of worlds. It carries Kleene's negation to the swap and
+transplication to Fitting's guard. Bochvar's assertion operator, applied at each world, moves the
+gap into the negative extension. In the knowledge order a restriction lies below the proposition it
 restricts, and the propositions below a two-valued one are the conditional events that assert it.
 
 ## References
@@ -82,6 +82,8 @@ instance (p : W → Trivalent) : DecidablePred (· ∈ negExt p) :=
 instance (p : W → Trivalent) : DecidablePred (· ∈ gapExt p) :=
   fun w ↦ inferInstanceAs (Decidable (p w = .undefined))
 
+/-- The positive extension, the negative extension and the gap of a proposition cover all the
+worlds. -/
 theorem posExt_union_negExt_union_gapExt (p : W → Trivalent) :
     posExt p ∪ negExt p ∪ gapExt p = Set.univ := by
   ext w
@@ -91,6 +93,7 @@ theorem posExt_union_negExt_union_gapExt (p : W → Trivalent) :
 theorem posExt_union_negExt (p : W → Trivalent) : posExt p ∪ negExt p = (gapExt p)ᶜ := by
   ext w; cases h : p w <;> simp [h]
 
+/-- No world is in both the positive and the negative extension of a proposition. -/
 theorem disjoint_posExt_negExt (p : W → Trivalent) : Disjoint (posExt p) (negExt p) :=
   Set.disjoint_left.2 fun w h₁ h₂ ↦ absurd ((mem_posExt.1 h₁).symm.trans h₂) (by decide)
 
@@ -132,12 +135,15 @@ of the original extensions under that map. -/
 theorem extensions_comp {W' : Type*} (f : W' → W) (p : W → Trivalent) :
     extensions (p ∘ f) = mk (f ⁻¹' posExt p) (f ⁻¹' negExt p) := rfl
 
+/-- One proposition is below another in the truth order exactly when its extensions are below the
+other's: it is true at fewer worlds and false at more. -/
 theorem extensions_le_extensions : extensions p ≤ extensions q ↔ p ≤ q := by
   have key : ∀ a b : Trivalent, a ≤ b ↔ (a = .true → b = .true) ∧ (b = .false → a = .false) := by
     decide
   simp only [extensions_apply, mk_le_mk, Set.subset_def, mem_posExt, mem_negExt, Pi.le_def, key]
   exact ⟨fun h w ↦ ⟨h.1 w, h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
 
+/-- A proposition is determined by its extensions. -/
 theorem extensions_injective : Function.Injective (extensions (W := W)) := fun _ _ h ↦
   le_antisymm (extensions_le_extensions.1 h.le) (extensions_le_extensions.1 h.ge)
 
@@ -180,6 +186,8 @@ theorem extensions_transplication (π φ : W → Trivalent) :
   ext w <;> simp [posExt, negExt, transplication_eq_true_iff, transplication_eq_false_iff]
 
 end Extensions
+
+/-! ### Bivalent propositions -/
 
 /-- A proposition is **bivalent** when it is true or false at every world. -/
 def IsBivalent (p : W → Trivalent) : Prop :=

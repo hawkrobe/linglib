@@ -77,6 +77,8 @@ instance : LE Trivalent :=
 instance : DecidableLE Trivalent := fun a b => by
   cases a <;> cases b <;> first | exact isTrue (by constructor!) | exact isFalse (by rintro ⟨_⟩)
 
+/-- The truth order is a chain: of any two values one is at least as true as the other. Its meet and
+join are Strong Kleene conjunction and disjunction. -/
 instance : LinearOrder Trivalent where
   le_refl a := by cases a <;> constructor
   le_total := by decide
@@ -84,6 +86,7 @@ instance : LinearOrder Trivalent where
   le_trans := by decide
   toDecidableLE := instDecidableLE
 
+/-- False is the least value in the truth order and true the greatest. -/
 instance : BoundedOrder Trivalent where
   top := .true
   le_top := LE.of_true
@@ -187,14 +190,18 @@ instance : InvolutiveCompl Trivalent where
 theorem compl_antitone : Antitone (compl : Trivalent → Trivalent) :=
   fun _ _ ↦ InvolutiveCompl.compl_le_compl
 
+/-- The negation of a conjunction is the disjunction of the negations. -/
 theorem compl_inf (a b : Trivalent) : (a ⊓ b)ᶜ = aᶜ ⊔ bᶜ := compl_antitone.map_min
 
+/-- The negation of a disjunction is the conjunction of the negations. -/
 theorem compl_sup (a b : Trivalent) : (a ⊔ b)ᶜ = aᶜ ⊓ bᶜ := compl_antitone.map_max
 
 /-- The conjunction of a value with its negation is never above the disjunction of another value
-with its negation. In words, a contradiction is never truer than an instance of excluded middle. -/
+with its negation: a contradiction is never truer than an instance of excluded middle. -/
 instance : IsKleene Trivalent := ⟨by decide⟩
 
+/-- The conjunction of undefined with its negation is undefined, not false, so Kleene's negation is
+not a Boolean complement. -/
 theorem inf_compl_undefined_ne_bot : Trivalent.undefined ⊓ Trivalent.undefinedᶜ ≠ ⊥ := by decide
 
 /-!
@@ -242,12 +249,15 @@ theorem ofProp_ne_undefined_inf_self (a : Trivalent) :
 
 @[simp] theorem ofProp_false [Decidable False] : ofProp False = .false := by simp [ofProp]
 
+/-- The value of a conjunction of two-valued propositions is the conjunction of their values. -/
 @[simp] theorem ofProp_and : ofProp (P ∧ Q) = ofProp P ⊓ ofProp Q := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [ofProp, hP, hQ]
 
+/-- The value of a disjunction of two-valued propositions is the disjunction of their values. -/
 @[simp] theorem ofProp_or : ofProp (P ∨ Q) = ofProp P ⊔ ofProp Q := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [ofProp, hP, hQ]
 
+/-- The value of the negation of a two-valued proposition is the negation of its value. -/
 @[simp] theorem ofProp_not : ofProp (¬ P) = (ofProp P)ᶜ := by
   by_cases h : P <;> simp [ofProp, h]
 
@@ -258,8 +268,9 @@ end OfProp
 
 A logic over the three values fixes which of them are **designated**, the values that count as
 holding. They are the values at or above a threshold. Strong Kleene logic, K3, designates true alone
-and preserves truth. Priest's Logic of Paradox, LP, designates undefined as well and preserves
-non-falsity. Cobreros and coauthors treat the two as dual logics over one algebra.
+and preserves truth. Priest's Logic of Paradox, LP, reads the middle value as both true and false,
+designates it as well and preserves non-falsity. Cobreros and coauthors treat the two as dual logics
+over one algebra.
 -/
 
 /-- A **designation standard** says which truth values count as holding. There are two, K3 and

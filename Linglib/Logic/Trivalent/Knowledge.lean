@@ -17,7 +17,8 @@ They can also be ordered by how much they say. In the **knowledge order** undefi
 true and false, since it says nothing, and true and false are incomparable, since neither says more
 than the other. Kleene's negation and his strong conjunction and disjunction respect this order: a
 compound with better-informed parts is at least as well informed. This is Kleene's regularity
-condition. The Weak Kleene connectives fail even the matching condition for the truth order. The
+condition. The Weak Kleene connectives are regular too, but they are not monotone for the truth
+order. The
 knowledge order has meets and a bottom but no top, since no value says both true and false; Belnap's
 four values add one, and Kleene's three are their consistent part.
 
@@ -47,6 +48,8 @@ The knowledge order `≤ₖ` is carried by the synonym `Know Trivalent`, as in
 ## References
 
 * [kleene-1952]
+* [fitting-1994]
+* [belnap-1977]
 -/
 
 @[expose] public section
@@ -74,26 +77,34 @@ instance : DecidableRel Trivalent.KLE := fun a b => by
 
 instance : Fintype (Know Trivalent) := inferInstanceAs (Fintype Trivalent)
 
+/-- The truth values carry the knowledge order, written `≤ₖ`: undefined is below true and below
+false, which are not comparable. -/
 instance : LE (Know Trivalent) := ⟨fun a b ↦ Trivalent.KLE (ofKnow a) (ofKnow b)⟩
 
 instance : DecidableLE (Know Trivalent) := fun a b ↦
   inferInstanceAs (Decidable (Trivalent.KLE (ofKnow a) (ofKnow b)))
 
+/-- The knowledge order is a partial order. -/
 instance : PartialOrder (Know Trivalent) where
   le_refl _ := KLE.refl _
   le_trans := by decide
   le_antisymm := by decide
 
+/-- Undefined is the least value in the knowledge order. -/
 instance : OrderBot (Know Trivalent) where
   bot := toKnow .undefined
   bot_le _ := KLE.undefined _
 
+/-- Two values have a meet in the knowledge order: the value itself if they agree, and undefined if
+they differ. -/
 instance : SemilatticeInf (Know Trivalent) where
   inf a b := if a = b then a else ⊥
   inf_le_left := by decide
   inf_le_right := by decide
   le_inf := by decide
 
+/-- One value carries at most the information of another exactly when it is undefined or the two are
+the same. -/
 theorem kLE_iff {a b : Trivalent} : a ≤ₖ b ↔ a = .undefined ∨ a = b := by
   cases a <;> cases b <;> decide
 
@@ -140,8 +151,7 @@ theorem transplication_kLE (a b : Trivalent) : transplication a b ≤ₖ b := by
 
 /-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, yet the
 weak conjunction of undefined with false is undefined, which is not below the weak conjunction of
-true with false, namely false. Unlike the Strong Kleene conjunction, it is not an operation of a
-bilattice. -/
+true with false, namely false. So Weak Kleene conjunction is not the meet of the truth order. -/
 theorem meetWeak_not_truthMono :
     ¬ ∀ a a' b : Trivalent, a ≤ a' → meetWeak a b ≤ meetWeak a' b :=
   fun h ↦ absurd (h .undefined .true .false (by decide)) (by decide)

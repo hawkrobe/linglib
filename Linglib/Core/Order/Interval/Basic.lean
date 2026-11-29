@@ -44,6 +44,9 @@ would write out.
 
 namespace NonemptyInterval
 
+/-- The ends of a nonempty interval are ordered, so `Set.Icc i.fst i.snd` is a bounded order. -/
+instance {α : Type*} [LE α] (i : NonemptyInterval α) : Fact (i.fst ≤ i.snd) := ⟨i.fst_le_snd⟩
+
 /-! ### Relations between intervals -/
 
 section LE

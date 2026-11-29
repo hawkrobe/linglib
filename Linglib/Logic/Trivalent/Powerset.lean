@@ -12,17 +12,14 @@ public import Mathlib.Data.Fintype.Powerset
 /-!
 # Three-valued truth as sets of classical values
 
-A three-valued truth value can be read as the set of classical values it leaves open: `true` is
-`{true}`, `false` is `{false}` and `undefined` is `{true, false}`. These are the values of its
-two bivalent readings, its designation at K3 and at LP, so the set of a value is the
-supervaluation reading of `Linglib.Logic.Trivalent.Supervaluation` at a single occurrence.
+A three-valued truth value can be read as the set of classical values it leaves open: true leaves
+only true open, false only false, and undefined both. These are its values at the two designation
+standards, K3 and LP, so the set of a value is its supervaluation reading at a single occurrence.
 
 Lifting a Boolean operation pointwise to these sets computes every classical result compatible
-with its inputs, and for negation, conjunction, disjunction and the biconditional the lift is
-Kleene's strong table; `Trivalent.Formula.eval_strongKleene_eq_supervaluation` extends this to
-whole formulas. The Weak Kleene connectives are the lift of no Boolean operation. The knowledge
-order of `Linglib.Logic.Trivalent.Knowledge` is reverse inclusion, so a lifted operation is monotone
-for it, which is Kleene's regularity ([kleene-1952]).
+with its inputs. For negation, conjunction, disjunction and the biconditional the lift is Kleene's
+strong table. The Weak Kleene connectives are the lift of no Boolean operation. The knowledge order
+is reverse inclusion, so a lifted operation is monotone for it, which is Kleene's regularity.
 
 ## Main definitions
 
@@ -34,7 +31,7 @@ for it, which is Kleene's regularity ([kleene-1952]).
 * `Trivalent.toFinset_eq_image_threshold_le`: the set of a value is the set of its designations at
   the two standards.
 * `Trivalent.toFinset_supervaluation`: over a nonempty family, the supervaluation is the set of
-  classical values ([van-fraassen-1966]).
+  classical values.
 * `Trivalent.toFinset_compl`, `Trivalent.toFinset_inf`, `Trivalent.toFinset_sup`,
   `Trivalent.toFinset_compl_sup_inf_sup_compl`: the Strong Kleene connectives are the pointwise
   lifts of `!`, `&&`, `||` and `==`.
@@ -56,7 +53,8 @@ open Bilattice
 
 /-! ### Values as sets of classical values -/
 
-/-- The classical values a value leaves open: `{true}`, `{false}`, or both when undefined. -/
+/-- The **set of classical values** of a truth value is the set of values it leaves open: true
+alone for true, false alone for false, and both for undefined. -/
 def toFinset : Trivalent → Finset Bool
   | .true => {Bool.true}
   | .false => {Bool.false}
@@ -71,24 +69,27 @@ def toFinset : Trivalent → Finset Bool
 theorem toFinset_nonempty (a : Trivalent) : (toFinset a).Nonempty := by
   cases a <;> decide
 
+/-- A value is determined by the classical values it leaves open. -/
 theorem toFinset_injective : Function.Injective toFinset := by
   intro a b; cases a <;> cases b <;> decide
 
 @[simp] theorem toFinset_inj {a b : Trivalent} : toFinset a = toFinset b ↔ a = b :=
   toFinset_injective.eq_iff
 
-/-- The value leaving open the classical values of a set, sending the empty set, which no value
-leaves open, to `undefined`. -/
+/-- The truth value of a set of classical values is true for the set containing only true, false
+for the set containing only false, and undefined for any other set, the empty one included. -/
 def ofFinset (s : Finset Bool) : Trivalent :=
   if s = {Bool.true} then .true else if s = {Bool.false} then .false else .undefined
 
+/-- A truth value is recovered from its set of classical values. -/
 theorem ofFinset_toFinset (a : Trivalent) : ofFinset (toFinset a) = a := by
   cases a <;> decide
 
+/-- The classical values left open by the value of a nonempty set are the members of the set. -/
 theorem toFinset_ofFinset {s : Finset Bool} (hs : s.Nonempty) : toFinset (ofFinset s) = s := by
   revert s; decide
 
-/-- The values are the nonempty sets of classical values. -/
+/-- Truth values correspond one to one to the nonempty sets of classical values. -/
 def equivNonemptyFinsetBool : Trivalent ≃ {s : Finset Bool // s.Nonempty} where
   toFun a := ⟨toFinset a, toFinset_nonempty a⟩
   invFun s := ofFinset s

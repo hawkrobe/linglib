@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><!--TITLE--> | Linglib</title>
 <meta name="description" content="Definitions and results as a text to read, with the Lean that states each beside it.">
-<meta name="robots" content="noindex">
 <!--SITE_HEAD-->
 <style>
 /* A source or a file, read as a text: its items in a column, and beside it the Lean of the
@@ -114,6 +113,9 @@ h2.sec .n { margin-right: 10px; color: var(--secondary); font-weight: 400; }
 /* The examples a statement is about, set under it */
 .cited { margin: 8px 0 0; font-family: var(--serif); font-size: 15px; }
 .cited .ex { margin: 0 0 4px; }
+.bare { margin: 1.4em 0 0; }
+.bare summary { font-size: 14px; color: var(--secondary); cursor: pointer; }
+.bare .item p { margin: 0; }
 .more { margin: 5px 0 0; font-size: 13px; color: var(--secondary); }
 .more::before { content: "+"; display: inline-block; width: 1.1em; font-family: var(--mono); }
 .more[aria-expanded="true"]::before { content: "\2212"; }
@@ -215,6 +217,8 @@ h2.sec .n { margin-right: 10px; color: var(--secondary); font-weight: 400; }
   function show(id) {
     const it = I[id], art = document.getElementById(id);
     if (!it || !art) return;
+    const fold = art.closest("details");
+    if (fold) fold.open = true;
     document.querySelectorAll(".item.sel").forEach((a) => a.classList.remove("sel"));
     art.classList.add("sel");
     const back = el("button", "back", "Back to the chart");

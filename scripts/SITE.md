@@ -1,8 +1,8 @@
 # The pages of linglib.io
 
 The home page and `/bibliography/` are written by `gen_home_page.py` and `gen_bibliography_page.py`.
-They share one chrome: `site.css` for the look, and `site_shell.py` for the header, menu, footer and
-theme toggle, which it fills into the placeholders of each template. A new page uses
+They share one chrome: `site.css` for the look, and `site_shell.py` for the header, menu and
+footer, which it fills into the placeholders of each template. A new page uses
 `site_shell.render` and adds itself to `MENU`; it does not copy the header or bring its own
 stylesheet. The API docs under `/docs/` are doc-gen4's, except the landing page and the study and
 theory pages, which `gen_docs_pages.py` writes over doc-gen4's.
@@ -21,15 +21,20 @@ The look is that of Hugo's PaperMod theme, which the site began on:
 Mockups are read for structure and copy, not for type or color. Check a page at 1440px and 390px
 wide, in light and dark mode, before opening a PR.
 
-## The wiki pages
+## The text pages
 
-A wiki page is at its file's path, as in the API docs: `/wiki/Semantics/Dynamic/State/` beside
-`/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` writes one for each source
-with a record in `checks/`, at the path of the study that formalizes it
-(`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the
-items of those sources rest on and each file those lead to in turn, so that no page links to a
-file without one. The menu's Browse item opens `/wiki/`, which lists the topics and
-the papers and links the list of files at `/wiki/files/`. A topic is a file of `wiki/`: its
+A file that has a text is read at its address in the API docs, in place of the page there:
+`/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` runs after
+`gen_docs_pages.py` and writes one for each source with a record in `checks/`, at the address of
+the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for each file the items
+of those sources rest on and each file those lead to in turn. The texts grow a cone at a time: a
+topic, a record or a name after `--texts` brings in every file its statements reach, so that
+nothing a text links to is without one, and its docstrings are written to be read as a text
+before it is named. What no cone reaches is not listed. `Core/` is left out: like mathlib it is
+the bar a chart stands on, and a link to one of its declarations lands in the API docs. `/docs/` lists the topics and the
+papers and links the list of files at `/docs/files/`; a topic's pages are under
+`/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
+text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `wiki/`: its
 articles in an order to read them in, each drawing on files or on sections of files, and its
 categories, each a list of declarations of one type with a page of everything stated about each.
 The generator refuses an order in which an article states something in terms of a later one. A
@@ -65,11 +70,13 @@ Each page is read as a text, and departs from the rules above to that end:
   under the item.
 - Until an item is chosen the side holds a chart of what the page rests on, drawn from what its
   statements reach and not from imports: files as squares under their titles, a source as a
-  circle, mathlib as the bar at the top, the page at the bottom, and under a file what rests on
+  circle, mathlib and `Core/` as the bar at the top, the page at the bottom, and under a file what rests on
   it. A link is drawn where a statement of the lower file mentions a declaration of the upper and
   no longer path says so. Top to bottom is an order to read in. Under a source's chart the same
   pages are listed in that order, the route to the source; a page opened from that list says
   where it stands on the route and links the next page, at its head and at its foot.
+- A file's declarations without a docstring are listed by name under its text, closed until
+  opened, so that a link to one lands on it.
 - An item a person has checked carries a mark after its number. An unchecked item says nothing
   in the text.
 - Credit is to people, and at the grain of the item. A file's authors stand under its title; a

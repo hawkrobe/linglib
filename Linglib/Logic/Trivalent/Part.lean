@@ -124,9 +124,11 @@ theorem ofPart_ite_some_false (R : Prop) [Decidable R] (p : Part Prop) :
     ofPart (if R then p else Part.some False) = ofProp R ⊓ ofPart p := by
   split_ifs with h <;> simp [ofProp, h]
 
+/-- A truth value is the truth value of its partial proposition. -/
 @[simp] theorem ofPart_toPart (a : Trivalent) : ofPart (toPart a) = a := by
   cases a <;> simp [toPart]
 
+/-- A partial proposition is the partial proposition of its truth value. -/
 @[simp] theorem toPart_ofPart (p : Part Prop) : toPart (ofPart p) = p := by
   cases h : ofPart p
   · obtain ⟨a, ha, hna⟩ := ofPart_eq_false_iff.1 h
