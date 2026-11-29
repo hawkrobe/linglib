@@ -6,7 +6,7 @@ public import Mathlib.Basic.Rel
 public import Mathlib.Order.Hom.CompleteLattice
 
 /-!
-# Local contexts as images of a relation
+# The dependence relation
 
 When the gap denotes a set of indices, worlds or pairs of a world and an individual, a restriction
 is transparent exactly when the sentence's truth value never depends on what the gap contains
@@ -55,7 +55,7 @@ namespace Presupposition
 
 variable {W : Type*}
 
-/-! ### Transparency is dependence
+/-! ### Transparency and dependence
 
 The gap denotes a set of indices of a type `ι`. Restricting the gap to `x` is idle exactly when no
 truth value depends on the indices outside `x`. -/

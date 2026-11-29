@@ -76,7 +76,7 @@ namespace Presupposition
 
 variable {Atom W : Type*}
 
-/-! ### Environments and their good finals -/
+/-! ### Environments -/
 
 /-- One step from a gap to the root is the argument of a negation, or the first (`left`) or second
 (`right`) argument of a binary connective whose other argument is given. -/
@@ -277,7 +277,7 @@ theorem SyntacticEnvironment.triggerFreeFinal_singleton {s : Step Atom} :
     TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → G.triggers = [] := by
   simp only [TriggerFreeFinal, List.mem_singleton, eq_comm]
 
-/-! ### Karttunen's local contexts from the good finals -/
+/-! ### Local contexts of the connectives -/
 
 namespace SyntacticEnvironment
 
