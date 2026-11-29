@@ -26,6 +26,8 @@ each object it derives.
 
 * `CCG.Derivation.bracketing`: the bracketing of a derivation.
 * `CCG.Derivation.unordered`: its bracketing with the order of each pair forgotten.
+* `CCG.WellTyped`: an unordered object is well typed at a category, by application that takes no
+  account of order.
 
 ## Main results
 
@@ -34,6 +36,8 @@ each object it derives.
 * `CCG.Derivation.unordered_injective`: a derivation by application is determined by its
   unordered object.
 * `CCG.Derivation.leaves_eq_of_unordered_eq`: so is the order of its words.
+* `CCG.Derivation.equivWellTyped`: the derivations by application of a category are the
+  unordered objects well typed at it.
 
 ## References
 
@@ -158,5 +162,67 @@ theorem leaves_eq_of_unordered_eq {c : Cat α} {d d' : Derivation W RuleSystem.a
   unordered_injective h ▸ rfl
 
 end Derivation
+
+/-! ### The objects a lexicon derives -/
+
+/-- An unordered object is well typed at a category when it is a word of that category, or a
+pair of which one part is well typed at a category looking for a `y`, on either side, and the
+other at `y`: application that takes no account of order. -/
+inductive WellTyped : FreeCommMagma (Σ c, W c) → Cat α → Prop
+  | of (c : Cat α) (w : W c) : WellTyped (.of ⟨c, w⟩) c
+  | mul {s t : FreeCommMagma (Σ c, W c)} {side : Edge} {x y : Cat α} {m : Modality} :
+      WellTyped s (.slash side x m y) → WellTyped t y → WellTyped (s * t) x
+
+/-- A word is well typed at its own category and no other. -/
+theorem wellTyped_of_iff {c c' : Cat α} {w : W c} :
+    WellTyped (.of ⟨c, w⟩) c' ↔ c = c' := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ .of c w⟩
+  generalize ho : FreeCommMagma.of (⟨c, w⟩ : Σ c, W c) = o at h
+  cases h with
+  | of c₂ w₂ => exact (Sigma.mk.inj_iff.1 (FreeCommMagma.of_injective ho)).1
+  | mul _ _ => exact absurd ho (FreeCommMagma.of_ne_mul _ _ _)
+
+namespace Derivation
+
+/-- The unordered object of a derivation by application is well typed. -/
+theorem wellTyped_unordered {c : Cat α} (d : Derivation W RuleSystem.application c) :
+    WellTyped d.unordered c := by
+  induction d using appRec with
+  | lex c w => exact .of c w
+  | fa d₁ d₂ ih₁ ih₂ => exact unordered_node .. ▸ .mul ih₁ ih₂
+  | ba d₁ d₂ ih₁ ih₂ => exact unordered_node .. ▸ mul_comm d₂.unordered _ ▸ .mul ih₂ ih₁
+
+end Derivation
+
+/-- A well-typed unordered object is the object of a derivation by application. -/
+theorem WellTyped.exists_derivation {o : FreeCommMagma (Σ c, W c)} {c : Cat α}
+    (h : WellTyped o c) : ∃ d : Derivation W RuleSystem.application c, d.unordered = o := by
+  induction h with
+  | of c w => exact ⟨.lex c w, rfl⟩
+  | @mul s t side x y m _ _ ih₁ ih₂ =>
+    obtain ⟨d₁, rfl⟩ := ih₁
+    obtain ⟨d₂, rfl⟩ := ih₂
+    cases side with
+    | right => exact ⟨.fa d₁ d₂, Derivation.unordered_node ..⟩
+    | left => exact ⟨.ba d₂ d₁, (Derivation.unordered_node ..).trans (mul_comm ..)⟩
+
+/-- An unordered object is well typed at a category exactly when it is the object of a
+derivation by application of that category. -/
+theorem wellTyped_iff {o : FreeCommMagma (Σ c, W c)} {c : Cat α} :
+    WellTyped o c ↔ ∃ d : Derivation W RuleSystem.application c, d.unordered = o :=
+  ⟨WellTyped.exists_derivation, fun ⟨d, h⟩ ↦ h ▸ d.wellTyped_unordered⟩
+
+/-- The derivations by application of a category are the unordered objects well typed at it:
+a derivation is an object built by pairing with no order, and the categories of its words
+supply the order. -/
+noncomputable def Derivation.equivWellTyped (c : Cat α) :
+    Derivation W RuleSystem.application c ≃ {o : FreeCommMagma (Σ c, W c) // WellTyped o c} :=
+  .ofBijective (fun d ↦ ⟨d.unordered, d.wellTyped_unordered⟩)
+    ⟨fun _ _ h ↦ unordered_injective (congrArg Subtype.val h),
+      fun ⟨_, h⟩ ↦ h.exists_derivation.imp fun _ hd ↦ Subtype.ext hd⟩
+
+@[simp] theorem Derivation.coe_equivWellTyped {c : Cat α}
+    (d : Derivation W RuleSystem.application c) :
+    (equivWellTyped c d : FreeCommMagma (Σ c, W c)) = d.unordered := rfl
 
 end CCG
