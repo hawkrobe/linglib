@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.ModelTheory.ManySorted.Context
+public import Linglib.Core.ModelTheory.ManySorted.Operations
 
 /-!
 # Contextual equivalence
@@ -32,6 +33,8 @@ observed, this is the syntactic congruence of the set.
 * `ManySorted.Language.Structure.Contextual.obs_eq`: it refines the observation.
 * `ManySorted.Language.Structure.contextual_isLogicalRel`: every function respects it.
 * `ManySorted.Language.Structure.le_contextual`: it is the coarsest such relation.
+* `ManySorted.Language.Structure.contextual_iff_of_derived_eq`: it depends only on the derived
+  operations of the structure.
 
 ## References
 
@@ -50,15 +53,6 @@ variable {S : Type u} {L : Language.{u, v} S} {D : S → Type x} {γ : S → Typ
 def HoleVar.val {s : S} (a : D s) : {s' : S} → HoleVar D s s' → D s'
   | _, .param d => d
   | _, .hole => a
-
-theorem Language.Term.realize_congr {α : S → Type w} (M : L.Structure D)
-    {ρ ρ' : ∀ {s : S}, α s → D s} (h : ∀ {s : S} (a : α s), ρ a = ρ' a) {σ : Signature S}
-    (t : L.Term α σ) : t.realize M ρ = t.realize M ρ' := by
-  induction t with
-  | var a => exact h a
-  | func f r ih => simp only [realize, ih]
-  | prod a b iha ihb => simp only [realize, iha, ihb]
-  | nil => rfl
 
 namespace Language.Structure
 
@@ -112,6 +106,41 @@ theorem Contextual.obs_context (h : M.Contextual obs s a b) (C : L.Context D s t
     exact realize_congr M (fun v ↦ by cases v <;> rfl) _
   rw [key a, key b]
   exact h _
+
+/-- Two values are contextually equivalent exactly when no derived operation of one argument,
+with values of the structure for its other variables, tells them apart. -/
+theorem contextual_iff_derived : M.Contextual obs s a b ↔
+    ∀ ⦃t : S⦄, ∀ G ∈ M.derived (α := D) (fun {_} d ↦ d) (.of s) t, obs t (G a) = obs t (G b) := by
+  constructor
+  · rintro h t _ ⟨T, rfl⟩
+    let θ : ∀ {s' : S}, D s' ⊕ (Signature.of s).Place s' → L.Term (HoleVar D s) (.of s') := fun
+      | .inl d => .var (.param d)
+      | .inr .here => .var .hole
+    have key (c : D s) : Term.toOperation M (fun {_} d ↦ d) T c =
+        (T.bind θ).realize M (HoleVar.val c) := by
+      rw [realize_bind]
+      exact realize_congr M (fun v ↦ match v with | .inl _ => rfl | .inr .here => rfl) T
+    rw [key a, key b]
+    exact h _
+  · intro h t C
+    let θ : ∀ {s' : S}, HoleVar D s s' → L.Term (fun s' ↦ D s' ⊕ (Signature.of s).Place s')
+        (.of s') := fun
+      | .param d => .var (.inl d)
+      | .hole => .var (.inr .here)
+    have key (c : D s) : C.realize M (HoleVar.val c) =
+        Term.toOperation M (fun {_} d ↦ d) (C.bind θ) c := by
+      show _ = (C.bind θ).realize M _
+      rw [realize_bind]
+      exact realize_congr M (fun v ↦ match v with | .param _ => rfl | .hole => rfl) C
+    rw [key a, key b]
+    exact h _ ⟨C.bind θ, rfl⟩
+
+/-- Contextual equivalence depends only on the derived operations: two structures on the same
+domains with the same derived operations have the same contextual equivalence. -/
+theorem contextual_iff_of_derived_eq {L' : Language.{u, v} S} {M' : L'.Structure D}
+    (h : M.derived (α := D) (fun {_} d ↦ d) = M'.derived (α := D) (fun {_} d ↦ d)) :
+    M.Contextual obs s a b ↔ M'.Contextual obs s a b := by
+  rw [contextual_iff_derived, contextual_iff_derived, h]
 
 /-- A function of one argument is given by a context. -/
 private def Definable (M : L.Structure D) (s t : S) (G : D s → D t) : Prop :=
