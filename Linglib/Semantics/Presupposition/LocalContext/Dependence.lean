@@ -34,6 +34,8 @@ there alone, and its local context is the set of worlds of the context where it 
 * `Presupposition.transparent_iff_dependsOn`: transparency is dependence.
 * `Presupposition.isLocalContext_of_dependsOn`: under finite dependence, the local context is the
   image of the context under the dependence relation.
+* `Presupposition.satisfied_iff_subset_core_dependence`: under finite dependence, a
+  presupposition is satisfied in the contexts included in its core along the dependence relation.
 * `Presupposition.isLocalContext_image`: the local context of a context is the image of the
   context under the relation of each world to its local context.
 * `Presupposition.satisfied_iff_subset_core`: a presupposition is satisfied in the contexts
@@ -104,6 +106,14 @@ theorem isLocalContext_of_dependsOn
     exact (Set.isLeast_dependsOn hs hd).1.mono fun i hi ↦ ⟨w, hw, f, hf, hi⟩
   · exact by_contra fun hiy ↦ hi ((transparent_iff_dependsOn.1 hy f hf w hw).mono
       (Set.subset_compl_singleton_iff.2 hiy))
+
+/-- If each truth value at a world of the context depends on finitely many indices, a
+presupposition is satisfied in the context iff the context is included in its core along the
+dependence relation. -/
+theorem satisfied_iff_subset_core_dependence
+    (h : ∀ f ∈ env, ∀ w ∈ C, ∃ s : Set ι, s.Finite ∧ Set.DependsOn (fun d ↦ w ∈ f d) s)
+    (P : Set ι) : Satisfied C env P ↔ C ⊆ (dependence env).core P :=
+  ((isLocalContext_of_dependsOn h).satisfied_iff P).trans (SetRel.image_core_gc _ _)
 
 end Dependence
 

@@ -166,10 +166,10 @@ theorem hard_soft_not_adj :
 
 /-- The class of an Experiment 1a content among the projective contents of
 [tonhauser-beaver-roberts-simons-2013], as the released data code it. -/
-def Expression.projectiveClass (e : Expression) : ProjectiveClass :=
+def Expression.projectiveClass (e : Expression) : TonhauserEtAl2013.Examples.ProjectiveClass :=
   match (heterogeneous e).triggerClass with
-  | .b => .B
-  | .c => .C
+  | .b => .b
+  | .c => .c
 
 /-- The contents without obligatory local effect, those of the appositives and the possessive,
 were more not-at-issue than every content with it but the complement of *be annoyed*. -/

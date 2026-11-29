@@ -111,6 +111,16 @@ instance : DecidablePred StrongContextualFelicity := fun _ ↦ inferInstanceAs (
 
 instance : DecidablePred ObligatoryLocalEffect := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
+/-- A content of the class is excluded from an utterance context and a holder's epistemic state,
+where an example records them: the class has the strong contextual felicity constraint and the
+context does not entail the content, or it has obligatory local effect and the state does not. -/
+def Excludes (k : ProjectiveClass) (x : Option Context) (h : Option Holder) : Prop :=
+  k.StrongContextualFelicity ∧ x = some .neutral ∨
+    k.ObligatoryLocalEffect ∧ ∃ s ∈ h, s ≠ .positive
+
+instance (k : ProjectiveClass) (x : Option Context) (h : Option Holder) :
+    Decidable (k.Excludes x h) := inferInstanceAs (Decidable (_ ∨ _))
+
 theorem eq_of_iff {k k' : ProjectiveClass}
     (hs : k.StrongContextualFelicity ↔ k'.StrongContextualFelicity)
     (ho : k.ObligatoryLocalEffect ↔ k'.ObligatoryLocalEffect) : k = k' := by
@@ -164,14 +174,11 @@ theorem obligatoryLocalEffect_satisfied (R : SetRel W W) (m : Set W) :
 
 /-! ### The rows -/
 
-/-- An example of a content in Table 2 is unacceptable exactly when the class of the content has
-the strong contextual felicity constraint and the utterance context does not entail the content,
-or has obligatory local effect and the holder's epistemic state does not entail it. -/
+/-- An example of a content in Table 2 is unacceptable exactly when the class of the content
+excludes it from the utterance context and the holder's epistemic state of the example. -/
 theorem judgment_rows :
     ∀ r ∈ Examples.all, ∀ k ∈ Examples.projectiveClass r,
-      (r.judgment = .unacceptable ↔
-        k.StrongContextualFelicity ∧ Examples.context r = some .neutral ∨
-          k.ObligatoryLocalEffect ∧ ∃ h ∈ Examples.holder r, h ≠ .positive) := by
+      (r.judgment = .unacceptable ↔ k.Excludes (Examples.context r) (Examples.holder r)) := by
   decide
 
 -- (24i)
