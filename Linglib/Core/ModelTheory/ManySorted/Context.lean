@@ -31,6 +31,8 @@ are the terms made by the initial segments of the path.
 * `ManySorted.Language.Context.plug`, `ManySorted.Language.Context.realize`: the term a context
   makes, and the function it denotes.
 * `ManySorted.Language.Context.toTerm`: a context as a term with a hole.
+* `ManySorted.Language.Term.leafContexts`: the leaves of a term with their contexts.
+* `ManySorted.Language.Context.prefixes`: the initial segments of a context.
 
 ## Main results
 
@@ -453,6 +455,92 @@ theorem Context.realize_toTerm (M : L.Structure D) (ρ : ∀ {s : S}, α s → D
   | _, .nil => rfl
   | _, .cons C F => (Frame.realize_toTerm M ρ a F (toTerm C)).trans
       (congrArg (F.realize M ρ) (realize_toTerm M ρ a C))
+
+/-! ### The leaves of a term and their contexts -/
+
+/-- The terms at the argument places of a term of a shape. -/
+def Term.toArgs : {σ : Signature S} → L.Term α σ → σ.Interpret fun s ↦ L.Term α (.of s)
+  | _, .var x => .var x
+  | _, .func f r => .func f r
+  | _, .prod a b => (toArgs a, toArgs b)
+  | _, .nil => ⟨⟩
+
+@[simp]
+theorem Term.ofArgs_toArgs : ∀ {σ : Signature S} (t : L.Term α σ), Term.ofArgs σ t.toArgs = t
+  | _, .var _ => rfl
+  | _, .func _ _ => rfl
+  | _, .prod a b => congrArg₂ Term.prod (ofArgs_toArgs a) (ofArgs_toArgs b)
+  | _, .nil => rfl
+
+/-- An occurrence of a leaf in a term of a shape: the leaf, its context up to an argument place
+of the shape, and the terms at the other places. -/
+structure Occurrence (L : Language.{u, v} S) (α : S → Type w) (σ : Signature S) where
+  /-- The sort of the leaf. -/
+  sort : S
+  /-- The leaf. -/
+  leaf : α sort
+  /-- The sort of the place. -/
+  top : S
+  /-- The place of the shape in which the leaf occurs. -/
+  place : σ.Place top
+  /-- The terms at the other places. -/
+  others : place.Others fun s ↦ L.Term α (.of s)
+  /-- The context of the leaf in the term at the place. -/
+  context : Context L α sort top
+
+/-- The term in which a leaf occurs. -/
+def Occurrence.toTerm {σ : Signature S} (o : Occurrence L α σ) : L.Term α σ :=
+  Term.ofArgs σ (o.place.fill o.others (o.context.plug (.var o.leaf)))
+
+/-- The occurrences of the leaves of a term, left to right. -/
+def Term.occurrences : {σ : Signature S} → L.Term α σ → List (Occurrence L α σ)
+  | _, .var x => [⟨_, x, _, .here, ⟨⟩, .nil⟩]
+  | _, .func (t := t) f r => (occurrences r).map fun o ↦
+      ⟨o.sort, o.leaf, t, .here, ⟨⟩,
+        Quiver.Path.cons o.context (⟨f, o.place, o.others⟩ : Frame L α o.top t)⟩
+  | _, .prod a b =>
+    ((occurrences a).map fun o ↦
+      ⟨o.sort, o.leaf, o.top, .left o.place, (o.others, b.toArgs), o.context⟩) ++
+    (occurrences b).map fun o ↦
+      ⟨o.sort, o.leaf, o.top, .right o.place, (a.toArgs, o.others), o.context⟩
+  | _, .nil => []
+
+/-- Each occurrence listed for a term is an occurrence in it. -/
+theorem Term.toTerm_of_mem_occurrences : ∀ {σ : Signature S} (t : L.Term α σ)
+    (o : Occurrence L α σ), o ∈ t.occurrences → o.toTerm = t
+  | _, .var _, _, h => by
+    obtain rfl := List.mem_singleton.1 h
+    rfl
+  | _, .func f r, _, h => by
+    obtain ⟨o, ho, rfl⟩ := List.mem_map.1 h
+    exact congrArg (Term.func f) (toTerm_of_mem_occurrences r o ho)
+  | _, .prod a b, _, h => by
+    rcases List.mem_append.1 h with h | h
+    · obtain ⟨o, ho, rfl⟩ := List.mem_map.1 h
+      exact congrArg₂ Term.prod (toTerm_of_mem_occurrences a o ho) (ofArgs_toArgs b)
+    · obtain ⟨o, ho, rfl⟩ := List.mem_map.1 h
+      exact congrArg₂ Term.prod (ofArgs_toArgs a) (toTerm_of_mem_occurrences b o ho)
+  | _, .nil, _, h => absurd h List.not_mem_nil
+
+/-- The leaves of a term of a sort with their contexts, left to right. -/
+def Term.leafContexts (d : L.Term α (.of t)) : List (Σ s, α s × Context L α s t) :=
+  d.occurrences.map fun
+    | ⟨s, x, _, .here, _, C⟩ => ⟨s, x, C⟩
+
+/-- A term is the context of each of its leaves filled with the leaf. -/
+theorem Term.plug_of_mem_leafContexts {d : L.Term α (.of t)} {x : α s} {C : Context L α s t}
+    (h : (⟨s, x, C⟩ : Σ s, α s × Context L α s t) ∈ d.leafContexts) :
+    Context.plug C (.var x) = d := by
+  obtain ⟨⟨_, _, _, p, _, _⟩, ho, he⟩ := List.mem_map.1 h
+  cases p
+  cases he
+  exact toTerm_of_mem_occurrences d _ ho
+
+/-- The initial segments of a context, from the hole outwards: the contexts of the hole in the
+constituents that contain it. -/
+def Context.prefixes : {t : S} → Context L α s t → List (Σ u, Context L α s u)
+  | _, .nil => [⟨s, .nil⟩]
+  | t, .cons C F => prefixes C ++ [(⟨t, Quiver.Path.cons C F⟩ : Σ u : S, Context L α s u)]
 
 end Language
 
