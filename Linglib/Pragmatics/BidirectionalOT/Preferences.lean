@@ -10,29 +10,41 @@ public import Mathlib.Order.Prod.Lex.Basic
 Bidirectional optimality theory evaluates form-meaning pairs from the speaker's and the hearer's
 side at once. Each of the two has a preference among the pairs: the speaker prefers one form to
 another for a meaning, and the hearer one meaning to another for a form. The preferences come
-from a harmony, a function `f` on the pairs with `f q < f p` when `q` is more harmonic than `p`,
-compared between pairs of one meaning by the speaker and between pairs of one form by the hearer;
-or from an order on the forms and an order on the meanings. A harmony strictly monotone in the
-two orders gives the speaker the order on the forms and the hearer the order on the meanings.
+from an ordering of the pairs, compared between pairs of one meaning by the speaker and between
+pairs of one form by the hearer; from a harmony, a function `f` on the pairs with `f q < f p` when
+`q` is more harmonic than `p`, which orders the pairs by their values; or from an order on the
+forms and an order on the meanings. A harmony strictly monotone in the two orders gives the
+speaker the order on the forms and the hearer the order on the meanings.
+
+Not every pair of preferences comes from a transitive ordering of the pairs. Those that do are
+the ones in which each of the two compares only the pairs it can, and a chain of preferences of
+either from one pair to another settles the preference of whoever compares the two. The
+transitive closure of the joint preference is then such an ordering.
 
 ## Main definitions
 
 * `BidirectionalOT.Preferences`: the speaker's and the hearer's preferences among the pairs.
 * `BidirectionalOT.Preferences.any`: one of the two prefers a pair to another.
+* `BidirectionalOT.Preferences.ofRel`: the preferences an ordering of the pairs gives.
 * `BidirectionalOT.Preferences.ofHarmony`: the preferences a harmony gives.
 * `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on
   the meanings give.
 
 ## Main results
 
+* `BidirectionalOT.Preferences.exists_isTrans_ofRel_eq_iff`: preferences come from a transitive
+  ordering of the pairs exactly when they come from the transitive closure of their joint
+  preference.
+* `BidirectionalOT.Preferences.ofRel_transGen_any_eq_iff`: the condition on the two preferences
+  under which they do.
 * `BidirectionalOT.Preferences.ofHarmony_eq_ofOrders`: a harmony strictly monotone in the two
   orders gives the preferences of the orders.
 
 ## Implementation notes
 
-The preferences of the speaker and of the hearer are two relations, and a harmony is one way to
-give them, following [jaeger-2002], for whom the ranked constraints that induce the ordering are
-inessential to optimization. An OT system's harmony is
+The preferences of the speaker and of the hearer are two relations, and an ordering of the pairs
+is one way to give them, following [jaeger-2002], for whom the ranked constraints that induce the
+ordering are inessential to optimization. An OT system's harmony is
 `OptimalityTheory.ViolationProfile.ofList`, whose order is well-founded on any generator.
 
 ## References
@@ -83,11 +95,14 @@ instance (P : Preferences F M) [DecidableRel P.speaker] [DecidableRel P.hearer] 
     DecidableRel P.any :=
   fun _ _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
-/-- The preferences a harmony gives: the speaker compares the pairs of a meaning and the hearer
-the pairs of a form. -/
-def ofHarmony [LT α] (f : F × M → α) : Preferences F M where
-  speaker q p := SameMeaning q p ∧ f q < f p
-  hearer q p := SameForm q p ∧ f q < f p
+/-- The preferences an ordering of the pairs gives: the speaker compares the pairs of a meaning
+and the hearer the pairs of a form. -/
+def ofRel (r : F × M → F × M → Prop) : Preferences F M where
+  speaker q p := SameMeaning q p ∧ r q p
+  hearer q p := SameForm q p ∧ r q p
+
+/-- The preferences a harmony gives, those of the ordering of the pairs by their harmonies. -/
+def ofHarmony [LT α] (f : F × M → α) : Preferences F M := ofRel fun q p ↦ f q < f p
 
 /-- The preferences an order on the forms and an order on the meanings give: the speaker prefers
 the lesser form for a meaning and the hearer the lesser meaning for a form. -/
@@ -95,12 +110,60 @@ def ofOrders [LT F] [LT M] : Preferences F M where
   speaker q p := SameMeaning q p ∧ q.1 < p.1
   hearer q p := SameForm q p ∧ q.2 < p.2
 
+/-! ### Preferences given by an ordering of the pairs -/
+
+section Rel
+
+variable {r : F × M → F × M → Prop} {P : Preferences F M} {p q : F × M}
+
+theorem any_ofRel_iff : (ofRel r).any q p ↔ Competes q p ∧ r q p := by
+  simp only [any, ofRel, Competes, or_and_right, or_comm]
+
+/-- The preferences a transitive ordering of the pairs gives are those the transitive closure of
+their own joint preference gives. -/
+theorem ofRel_transGen_any [IsTrans (F × M) r] :
+    ofRel (Relation.TransGen (ofRel r).any) = ofRel r := by
+  have h : ∀ {q p}, Relation.TransGen (ofRel r).any q p → r q p := fun {q p} ↦
+    Relation.transGen_minimal (fun _ _ h ↦ h.elim (·.2) (·.2)) q p
+  ext q p
+  · exact ⟨fun ⟨hm, ht⟩ ↦ ⟨hm, h ht⟩, fun hs ↦ ⟨hs.1, .single (.inl hs)⟩⟩
+  · exact ⟨fun ⟨hm, ht⟩ ↦ ⟨hm, h ht⟩, fun hs ↦ ⟨hs.1, .single (.inr hs)⟩⟩
+
+/-- Preferences are given by the transitive closure of their joint preference exactly when each
+of the two compares only pairs it can, and prefers a pair to another whenever a chain of
+preferences of either leads from the one to the other. -/
+theorem ofRel_transGen_any_eq_iff :
+    ofRel (Relation.TransGen P.any) = P ↔
+      (∀ q p, P.speaker q p → SameMeaning q p) ∧ (∀ q p, P.hearer q p → SameForm q p) ∧
+        ∀ q p, Relation.TransGen P.any q p →
+          (SameMeaning q p → P.speaker q p) ∧ (SameForm q p → P.hearer q p) := by
+  constructor
+  · intro h
+    refine ⟨fun q p hs ↦ ?_, fun q p hh ↦ ?_, fun q p ht ↦ ⟨fun hm ↦ ?_, fun hf ↦ ?_⟩⟩
+    · rw [← h] at hs; exact hs.1
+    · rw [← h] at hh; exact hh.1
+    · rw [← h]; exact ⟨hm, ht⟩
+    · rw [← h]; exact ⟨hf, ht⟩
+  · rintro ⟨hs, hh, ht⟩
+    ext q p
+    · exact ⟨fun h ↦ (ht q p h.2).1 h.1, fun h ↦ ⟨hs q p h, .single (.inl h)⟩⟩
+    · exact ⟨fun h ↦ (ht q p h.2).2 h.1, fun h ↦ ⟨hh q p h, .single (.inr h)⟩⟩
+
+/-- Preferences are given by some transitive ordering of the pairs exactly when they are given by
+the transitive closure of their joint preference. -/
+theorem exists_isTrans_ofRel_eq_iff :
+    (∃ r : F × M → F × M → Prop, IsTrans (F × M) r ∧ ofRel r = P) ↔
+      ofRel (Relation.TransGen P.any) = P :=
+  ⟨fun ⟨_, _, h⟩ ↦ h ▸ ofRel_transGen_any, fun h ↦ ⟨_, inferInstance, h⟩⟩
+
+end Rel
+
 section Harmony
 
 variable [LT α] {f : F × M → α} {p q : F × M}
 
-theorem any_ofHarmony_iff : (ofHarmony f).any q p ↔ Competes q p ∧ f q < f p := by
-  simp only [any, ofHarmony, Competes, or_and_right, or_comm]
+theorem any_ofHarmony_iff : (ofHarmony f).any q p ↔ Competes q p ∧ f q < f p :=
+  any_ofRel_iff
 
 instance [DecidableEq F] [DecidableEq M] [DecidableLT α] (f : F × M → α) :
     DecidableRel (ofHarmony f).speaker :=
