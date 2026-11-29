@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.MinimalCovering
-public import Linglib.Semantics.Exhaustification.FreeChoice
+public import Linglib.Semantics.Modality.FreeChoice
 
 /-!
 # Simons (2005): Dividing things up: the semantics of *or* and the modal/*or* interaction
@@ -58,7 +58,7 @@ from the modal's domain (§6.2).
 
 namespace Simons2005
 
-open MinimalCovering ModalLogic Exhaustification
+open MinimalCovering ModalLogic Modality
 
 variable {W : Type*}
 
@@ -94,9 +94,9 @@ theorem must_subset_may : must R C ⊆ may R C :=
 /-- `MAY` is the possibility that some disjunct holds together with the distribution requirement
 of [kratzer-shimoyama-2002], that each disjunct be possible (p. 278). -/
 theorem mem_may_iff_diamond_and_freeChoice :
-    w ∈ may R C ↔ C.Nonempty ∧ ◇[.cgraph R] (claim (fun v c ↦ v ∈ c) C) w ∧
+    w ∈ may R C ↔ C.Nonempty ∧ ◇[.cgraph R] (· ∈ ⋃₀ C) w ∧
       FreeChoice (.cgraph R) w C fun v c ↦ v ∈ c := by
-  simp only [mem_may_iff, claim, FreeChoice, Diamond, SetRel.mem_cgraph]
+  simp only [mem_may_iff, FreeChoice, Diamond, SetRel.mem_cgraph, Set.mem_sUnion]
   refine ⟨fun ⟨⟨c, hc⟩, h⟩ ↦ ⟨⟨c, hc⟩, ?_, fun c hc ↦ ?_⟩,
     fun ⟨hC, _, h⟩ ↦ ⟨hC, fun c hc ↦ ?_⟩⟩
   · obtain ⟨v, hvc, hvR⟩ := h c hc
@@ -108,10 +108,10 @@ theorem mem_may_iff_diamond_and_freeChoice :
 
 -- p. 278
 theorem mem_must_iff_box_and_freeChoice :
-    w ∈ must R C ↔ C.Nonempty ∧ □[.cgraph R] (claim (fun v c ↦ v ∈ c) C) w ∧
+    w ∈ must R C ↔ C.Nonempty ∧ □[.cgraph R] (· ∈ ⋃₀ C) w ∧
       FreeChoice (.cgraph R) w C fun v c ↦ v ∈ c := by
-  simp only [must, IsSuperCover, Set.mem_ofPred_eq, claim, FreeChoice, Box, Diamond,
-    SetRel.mem_cgraph]
+  simp only [must, IsSuperCover, Set.mem_ofPred_eq, FreeChoice, Box, Diamond,
+    SetRel.mem_cgraph, Set.mem_sUnion]
   refine and_congr_right fun _ ↦ and_comm.trans (and_congr (forall_congr' fun v ↦ ?_)
     (forall₂_congr fun c _ ↦ ?_))
   · exact ⟨fun h hv ↦ let ⟨c, hc, hvc⟩ := h hv; ⟨c, hc, hvc⟩,

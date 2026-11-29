@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Fintype.Powerset
-public import Linglib.Semantics.Exhaustification.FreeChoice
+public import Linglib.Semantics.Modality.FreeChoice
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Modality.EventRelativity
 public import Linglib.Discourse.SpeechAct.Basic
@@ -78,8 +78,8 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 
 namespace AlonsoOvalleRoyer2024
 
-open Finset ModalLogic Exhaustification SpeechAct
-open Modality (EventBinder)
+open Finset ModalLogic SpeechAct
+open Modality (EventBinder FreeChoice freeChoice_iff_of_isGreatest)
 
 /-! ### The schema (59) -/
 
@@ -89,7 +89,7 @@ variable {E W X : Type*} (R : SetRel E W) (D : Finset X) (Q : W → X → Prop)
 
 /-- The truth condition (59) holds when some member of `D` satisfies the scope at `w` and every
 member satisfies it in some world the anchor `e` projects along `R`. -/
-def ModalExists (e : E) (w : W) : Prop := claim Q D w ∧ FreeChoice R e D Q
+def ModalExists (e : E) (w : W) : Prop := (∃ x ∈ D, Q w x) ∧ FreeChoice R e D Q
 
 /-- A unique member of `D` satisfies the scope, the bound of *uno cualquiera* (p. 31). -/
 def UniqueWitness (w : W) : Prop := ∃ x ∈ D, Q w x ∧ ∀ y ∈ D, Q w y → y = x
@@ -175,7 +175,7 @@ variable {D : Finset (Finset ι)} {s : Scenario ι} {e : EventBinder} {w : Finse
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem claim_iff : Claim D s e w ↔ (∃ y ∈ D, y ⊆ w) ∧ ∀ y ∈ D, ∃ v ∈ s.worlds e, y ⊆ v := by
-  simp [Claim, ModalExists, claim, FreeChoice, Diamond, Scenario.projection, Took]
+  simp [Claim, ModalExists, FreeChoice, Diamond, Scenario.projection, Took]
 
 instance : Decidable (Claim D s e w) := decidable_of_iff _ claim_iff.symm
 
@@ -195,7 +195,7 @@ omit [DecidableEq ι] in
 in which everything was: *maybe all did*. -/
 theorem claim_sums_iff [Nonempty ι] : Claim sums s e w ↔ w.Nonempty ∧ univ ∈ s.worlds e := by
   rw [Claim, ModalExists, freeChoice_sums_iff]
-  simp only [claim, mem_coe, mem_filter, mem_univ, true_and, Took]
+  simp only [mem_filter, mem_univ, true_and, Took]
   exact and_congr_left' ⟨fun ⟨y, hy, hyw⟩ ↦ hy.mono hyw, fun h ↦ ⟨w, h, subset_rfl⟩⟩
 
 omit [Fintype ι] [DecidableEq ι] in
