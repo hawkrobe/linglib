@@ -57,7 +57,7 @@ theorem IsDefinite.syntacticSemigroup (h : L.IsDefinite k) :
   .of_isRightZero_map (k := k) L.toSyntacticSemigroup_surjective fun w hw s ↦ by
     obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff, syntacticCon_iff]
-    refine fun x y ↦ iff_of_eq (h ?_)
+    refine fun x y ↦ h ?_
     have hk : k ≤ (w.toFreeMonoid.toList ++ y).length := by
       rw [List.length_append, length_toList_toFreeMonoid]; omega
     simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_right, List.append_assoc]
@@ -87,7 +87,7 @@ theorem IsReverseDefinite.syntacticSemigroup (h : L.IsReverseDefinite k) :
   .of_isLeftZero_map (k := k) L.toSyntacticSemigroup_surjective fun w hw s ↦ by
     obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff, syntacticCon_iff]
-    refine fun x y ↦ iff_of_eq (h ?_)
+    refine fun x y ↦ h ?_
     have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
       rw [List.length_append, length_toList_toFreeMonoid]; omega
     simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_left, List.append_assoc]
@@ -118,7 +118,7 @@ theorem IsGeneralizedDefinite.syntacticSemigroup (h : L.IsGeneralizedDefinite k)
     obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
     rw [← map_mul, ← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff,
       syntacticCon_iff]
-    refine fun x y ↦ isGeneralizedDefinite_iff_edges.1 h ?_ ?_
+    refine fun x y ↦ h ?_ ?_
     · have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
         rw [List.length_append, length_toList_toFreeMonoid]; omega
       simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_left, List.append_assoc]
@@ -162,7 +162,7 @@ private theorem mem_iff_take_append_rtake [Finite L.SyntacticSemigroup]
 theorem isGeneralizedDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
     (h : Semigroup.IsLocallyTrivial L.SyntacticSemigroup) :
     L.IsGeneralizedDefinite (2 * (Nat.card L.SyntacticSemigroup + 1)) := by
-  refine isGeneralizedDefinite_iff_edges.2 fun a b hl hr ↦ ?_
+  intro a b hl hr
   by_cases hab : 2 * (Nat.card L.SyntacticSemigroup + 1) ≤ a.length ∧
       2 * (Nat.card L.SyntacticSemigroup + 1) ≤ b.length
   · rw [mem_iff_take_append_rtake h hab.1, mem_iff_take_append_rtake h hab.2]

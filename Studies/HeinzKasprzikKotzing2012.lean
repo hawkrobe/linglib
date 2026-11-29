@@ -644,8 +644,8 @@ theorem isLatticeClass_finite_grammars (F : W → Set X) (hF : ∀ w, (F w).Fini
   exact isLatticeClass_range_language _
 
 theorem isLatticeClass_factorsThrough (vec : W → X) (hvec : (range vec).Finite) :
-    IsLatticeClass {L : Set W | Function.FactorsThrough (· ∈ L) vec} := by
-  have heq : {L : Set W | Function.FactorsThrough (· ∈ L) vec} =
+    IsLatticeClass {L : Set W | ∀ ⦃u v⦄, vec u = vec v → (u ∈ L ↔ v ∈ L)} := by
+  have heq : {L : Set W | ∀ ⦃u v⦄, vec u = vec v → (u ∈ L ↔ v ∈ L)} =
       {L | ∃ G : Finset X, L = {w | ({vec w} : Set X) ⊆ ↑G}} := by
     ext L
     constructor

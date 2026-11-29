@@ -21,7 +21,8 @@ quotients by words.
 
 * `subseqSet k w`: the subsequences of `w` of length at most `k`.
 * `subseqCon α k`: Simon's congruence, relating words with the same `subseqSet k`.
-* `Language.IsPiecewiseTestable`: membership in the language factors through `subseqSet k`.
+* `Language.IsPiecewiseTestable`: words with the same `subseqSet k` are both in the language or
+  both outside it.
 
 ## Main results
 
@@ -116,10 +117,10 @@ theorem subseqCon_antitone : Antitone (subseqCon α) := fun _ _ hk _ _ e ↦
 
 namespace Language
 
-/-- A language is *piecewise `k`-testable* when membership factors through the set `subseqSet k`
-of subsequences of length at most `k`. -/
+/-- A language is *piecewise `k`-testable* when two words with the same set `subseqSet k` of
+subsequences of length at most `k` are both in it or both outside it. -/
 def IsPiecewiseTestable (L : Language α) (k : ℕ) : Prop :=
-  Function.FactorsThrough (· ∈ L) (subseqSet k)
+  ∀ ⦃a b : List α⦄, subseqSet k a = subseqSet k b → (a ∈ L ↔ b ∈ L)
 
 variable {L M : Language α} {k : ℕ}
 
@@ -127,8 +128,7 @@ variable {L M : Language α} {k : ℕ}
 theorem isPiecewiseTestable_iff_mem_languages :
     L.IsPiecewiseTestable k ↔ L ∈ (subseqCon α k).languages :=
   Con.mem_languages_iff_forall.trans
-    ⟨fun h _ _ e ↦ propext (h (u := .ofList _) (v := .ofList _) e), fun h _ _ e ↦ iff_of_eq (h e)⟩
-    |>.symm
+    ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
 
 theorem IsPiecewiseTestable.mono {k' : ℕ} (h : L.IsPiecewiseTestable k) (hk : k ≤ k') :
     L.IsPiecewiseTestable k' :=
@@ -145,20 +145,28 @@ theorem IsPiecewiseTestable.rightQuotient (h : L.IsPiecewiseTestable k) (u : Lis
   isPiecewiseTestable_iff_mem_languages.2 <|
     Con.rightQuotient_mem_languages (isPiecewiseTestable_iff_mem_languages.1 h) u
 
-theorem IsPiecewiseTestable.compl (h : L.IsPiecewiseTestable k) : Lᶜ.IsPiecewiseTestable k :=
-  fun _ _ e ↦ congrArg Not (h e)
+protected theorem IsPiecewiseTestable.compl (h : L.IsPiecewiseTestable k) :
+    Lᶜ.IsPiecewiseTestable k :=
+  fun _ _ e ↦ not_congr (h e)
 
-theorem IsPiecewiseTestable.inter (hL : L.IsPiecewiseTestable k)
+theorem IsPiecewiseTestable.of_compl (h : Lᶜ.IsPiecewiseTestable k) : L.IsPiecewiseTestable k :=
+  compl_compl L ▸ h.compl
+
+@[simp] theorem isPiecewiseTestable_compl :
+    Lᶜ.IsPiecewiseTestable k ↔ L.IsPiecewiseTestable k :=
+  ⟨.of_compl, .compl⟩
+
+theorem IsPiecewiseTestable.inf (hL : L.IsPiecewiseTestable k)
     (hM : M.IsPiecewiseTestable k) : (L ⊓ M).IsPiecewiseTestable k :=
-  fun _ _ e ↦ congrArg₂ And (hL e) (hM e)
+  fun _ _ e ↦ and_congr (hL e) (hM e)
 
-theorem IsPiecewiseTestable.union (hL : L.IsPiecewiseTestable k)
+theorem IsPiecewiseTestable.sup (hL : L.IsPiecewiseTestable k)
     (hM : M.IsPiecewiseTestable k) : (L ⊔ M).IsPiecewiseTestable k :=
-  fun _ _ e ↦ congrArg₂ Or (hL e) (hM e)
+  fun _ _ e ↦ or_congr (hL e) (hM e)
 
 theorem IsPiecewiseTestable.iSup {ι : Sort*} {f : ι → Language α}
     (h : ∀ i, (f i).IsPiecewiseTestable k) : (⨆ i, f i).IsPiecewiseTestable k :=
-  fun _ _ e ↦ propext <| by simp only [mem_iSup]; exact exists_congr fun i ↦ (h i e).to_iff
+  fun _ _ e ↦ by simp only [mem_iSup]; exact exists_congr fun i ↦ h i e
 
 /-- Over a finite alphabet piecewise testable languages are star-free. -/
 theorem IsPiecewiseTestable.isStarFree [Finite α] (h : L.IsPiecewiseTestable k) : L.IsStarFree :=

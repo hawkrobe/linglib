@@ -47,12 +47,13 @@ theorem IsRegular.of_factorsThrough_leftQuotient {g : List α → β}
     (hfin.image (Function.extend g L.leftQuotient fun _ ↦ 0)).subset <|
       Set.range_subset_iff.mpr fun u ↦ ⟨_, Set.mem_range_self u, hL.extend_apply _ u⟩
 
-/-- A language is regular when membership factors through a map `g` with finite range such that
-words with equal `g`-values still have equal `g`-values after appending the same word. -/
-theorem IsRegular.of_factorsThrough {g : List α → β} (hL : Function.FactorsThrough (· ∈ L) g)
+/-- A language is regular when words with the same value under a map `g` with finite range are
+both in it or both outside it, and still have the same value after appending the same word. -/
+theorem IsRegular.of_factorsThrough {g : List α → β}
+    (hL : ∀ ⦃u v⦄, g u = g v → (u ∈ L ↔ v ∈ L))
     (hg : ∀ ⦃u v⦄ (x : List α), g u = g v → g (u ++ x) = g (v ++ x))
     (hfin : (Set.range g).Finite) : L.IsRegular :=
-  .of_factorsThrough_leftQuotient (fun _ _ e ↦ Set.ext fun x ↦ iff_of_eq (hL (hg x e))) hfin
+  .of_factorsThrough_leftQuotient (fun _ _ e ↦ Set.ext fun x ↦ hL (hg x e)) hfin
 
 /-- A family of words with pairwise distinct left quotients by a regular language is finite. -/
 theorem IsRegular.finite_of_injective_leftQuotient (h : L.IsRegular) {ι : Type*}

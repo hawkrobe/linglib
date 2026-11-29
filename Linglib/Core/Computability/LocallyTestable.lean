@@ -21,7 +21,8 @@ locally testable events of McNaughton and Papert.
 
 * `List.kTestVector k w`: the prefix of `w` of length `k - 1`, the set of its factors of length
   `k`, and its suffix of length `k - 1`.
-* `Language.IsLocallyTestable`: membership in the language factors through `List.kTestVector k`.
+* `Language.IsLocallyTestable`: words with the same `List.kTestVector k` are both in the language
+  or both outside it.
 
 ## Main results
 
@@ -131,25 +132,32 @@ namespace Language
 
 variable {α β : Type*} {L M : Language α} {k : ℕ}
 
-/-- A language is *locally `k`-testable* when membership factors through the prefix and suffix of
-length `k - 1` and the set of factors of length `k`. -/
+/-- A language is *locally `k`-testable* when two words with the same `k`-test vector, that is the
+same prefix and suffix of length `k - 1` and the same factors of length `k`, are both in it or
+both outside it. -/
 def IsLocallyTestable (L : Language α) (k : ℕ) : Prop :=
-  Function.FactorsThrough (· ∈ L) (List.kTestVector k)
+  ∀ ⦃a b : List α⦄, a.kTestVector k = b.kTestVector k → (a ∈ L ↔ b ∈ L)
 
-theorem IsLocallyTestable.compl (h : L.IsLocallyTestable k) : Lᶜ.IsLocallyTestable k :=
-  fun _ _ e ↦ congrArg Not (h e)
+protected theorem IsLocallyTestable.compl (h : L.IsLocallyTestable k) : Lᶜ.IsLocallyTestable k :=
+  fun _ _ e ↦ not_congr (h e)
 
-theorem IsLocallyTestable.inter (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTestable k) :
+theorem IsLocallyTestable.of_compl (h : Lᶜ.IsLocallyTestable k) : L.IsLocallyTestable k :=
+  compl_compl L ▸ h.compl
+
+@[simp] theorem isLocallyTestable_compl : Lᶜ.IsLocallyTestable k ↔ L.IsLocallyTestable k :=
+  ⟨.of_compl, .compl⟩
+
+theorem IsLocallyTestable.inf (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTestable k) :
     (L ⊓ M).IsLocallyTestable k :=
-  fun _ _ e ↦ congrArg₂ And (hL e) (hM e)
+  fun _ _ e ↦ and_congr (hL e) (hM e)
 
-theorem IsLocallyTestable.union (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTestable k) :
+theorem IsLocallyTestable.sup (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTestable k) :
     (L ⊔ M).IsLocallyTestable k :=
-  fun _ _ e ↦ congrArg₂ Or (hL e) (hM e)
+  fun _ _ e ↦ or_congr (hL e) (hM e)
 
 theorem isLocallyTestable_setOf_factors (k : ℕ) (P : Set (Set (List α))) :
     IsLocallyTestable {w | {f | f <:+: w ∧ f.length = k} ∈ P} k :=
-  fun _ _ e ↦ congrArg (fun p ↦ p.2.1 ∈ P) e
+  fun _ _ e ↦ (congrArg (fun p ↦ p.2.1 ∈ P) e).to_iff
 
 theorem IsLocallyTestable.leftQuotient (h : L.IsLocallyTestable k) (u : List α) :
     (L.leftQuotient u).IsLocallyTestable k :=
@@ -173,8 +181,7 @@ theorem IsLocallyTestable.isStarFree [Finite α] (h : L.IsLocallyTestable k) : L
 
 theorem IsGeneralizedDefinite.toIsLocallyTestable (h : L.IsGeneralizedDefinite k) :
     L.IsLocallyTestable (k + 1) :=
-  fun _ _ e ↦ propext <|
-    isGeneralizedDefinite_iff_edges.mp h (congrArg Prod.fst e) (congrArg (·.2.2) e)
+  fun _ _ e ↦ h (congrArg Prod.fst e) (congrArg (·.2.2) e)
 
 section Finite
 

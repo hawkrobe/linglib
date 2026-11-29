@@ -94,83 +94,99 @@ variable {α : Type*} {L M : Language α} {k k' : ℕ}
 
 /-! ### The definite family -/
 
-/-- A language is *`k`-definite* when membership factors through the length-`k` suffix. -/
+/-- A language is *`k`-definite* when two words with the same suffix of length `k` are both in it
+or both outside it. -/
 def IsDefinite (L : Language α) (k : ℕ) : Prop :=
-  Function.FactorsThrough (· ∈ L) (Edge.right.takeAt k)
+  ∀ ⦃a b : List α⦄, Edge.right.takeAt k a = Edge.right.takeAt k b → (a ∈ L ↔ b ∈ L)
 
-/-- A language is *reverse `k`-definite* when membership factors through the length-`k`
-prefix. -/
+/-- A language is *reverse `k`-definite* when two words with the same prefix of length `k` are
+both in it or both outside it. -/
 def IsReverseDefinite (L : Language α) (k : ℕ) : Prop :=
-  Function.FactorsThrough (· ∈ L) (Edge.left.takeAt k)
+  ∀ ⦃a b : List α⦄, Edge.left.takeAt k a = Edge.left.takeAt k b → (a ∈ L ↔ b ∈ L)
 
-/-- A language is *generalized `k`-definite* when membership factors through the length-`k`
-prefix and suffix together. -/
+/-- A language is *generalized `k`-definite* when two words with the same prefix and the same
+suffix of length `k` are both in it or both outside it. -/
 def IsGeneralizedDefinite (L : Language α) (k : ℕ) : Prop :=
-  Function.FactorsThrough (· ∈ L) (fun w ↦ (Edge.left.takeAt k w, Edge.right.takeAt k w))
+  ∀ ⦃a b : List α⦄, Edge.left.takeAt k a = Edge.left.takeAt k b →
+    Edge.right.takeAt k a = Edge.right.takeAt k b → (a ∈ L ↔ b ∈ L)
 
-lemma isGeneralizedDefinite_iff_edges :
-    L.IsGeneralizedDefinite k ↔
-      ∀ ⦃a b⦄, Edge.left.takeAt k a = Edge.left.takeAt k b →
-        Edge.right.takeAt k a = Edge.right.takeAt k b → (a ∈ L ↔ b ∈ L) :=
-  ⟨fun h _ _ hpre hsuf ↦ iff_of_eq (h (by simp only [hpre, hsuf])),
-   fun h _ _ hpair ↦ propext (h (congrArg Prod.fst hpair) (congrArg Prod.snd hpair))⟩
-
-private lemma factorsThrough_takeAt_iff (e : Edge) :
-    Function.FactorsThrough (· ∈ L) (e.takeAt k) ↔ ∀ w, w ∈ L ↔ e.takeAt k w ∈ L :=
-  ⟨fun h w ↦ iff_of_eq (h (e.takeAt_idem k w).symm),
-    fun h a b hab ↦ propext ((h a).trans (hab ▸ (h b).symm))⟩
+private lemma forall_mem_iff_takeAt (e : Edge) :
+    (∀ ⦃a b : List α⦄, e.takeAt k a = e.takeAt k b → (a ∈ L ↔ b ∈ L)) ↔
+      ∀ w, w ∈ L ↔ e.takeAt k w ∈ L :=
+  ⟨fun h w ↦ h (e.takeAt_idem k w).symm, fun h a b hab ↦ (h a).trans (hab ▸ (h b).symm)⟩
 
 /-- A language is `k`-definite exactly when a word belongs to it just in case its suffix of
 length `k` does. -/
 lemma isDefinite_iff_mem_takeAt :
     L.IsDefinite k ↔ ∀ w, w ∈ L ↔ Edge.right.takeAt k w ∈ L :=
-  factorsThrough_takeAt_iff .right
+  forall_mem_iff_takeAt .right
 
 lemma isReverseDefinite_iff_mem_takeAt :
     L.IsReverseDefinite k ↔ ∀ w, w ∈ L ↔ Edge.left.takeAt k w ∈ L :=
-  factorsThrough_takeAt_iff .left
+  forall_mem_iff_takeAt .left
 
 theorem isDefinite_setOf_right (k : ℕ) (P : Set (List α)) :
     IsDefinite {w | Edge.right.takeAt k w ∈ P} k :=
-  fun _ _ hab ↦ congrArg (· ∈ P) hab
+  fun _ _ hab ↦ (congrArg (· ∈ P) hab).to_iff
 
 theorem isReverseDefinite_setOf_left (k : ℕ) (P : Set (List α)) :
     IsReverseDefinite {w | Edge.left.takeAt k w ∈ P} k :=
-  fun _ _ hab ↦ congrArg (· ∈ P) hab
+  fun _ _ hab ↦ (congrArg (· ∈ P) hab).to_iff
 
 /-! ### Boolean operations -/
 
-theorem IsDefinite.compl (h : L.IsDefinite k) : Lᶜ.IsDefinite k :=
-  fun _ _ e ↦ congrArg Not (h e)
+protected theorem IsDefinite.compl (h : L.IsDefinite k) : Lᶜ.IsDefinite k :=
+  fun _ _ e ↦ not_congr (h e)
 
-theorem IsDefinite.inter (hL : L.IsDefinite k) (hM : M.IsDefinite k) : (L ⊓ M).IsDefinite k :=
-  fun _ _ e ↦ congrArg₂ And (hL e) (hM e)
+theorem IsDefinite.of_compl (h : Lᶜ.IsDefinite k) : L.IsDefinite k :=
+  compl_compl L ▸ h.compl
 
-theorem IsDefinite.union (hL : L.IsDefinite k) (hM : M.IsDefinite k) : (L ⊔ M).IsDefinite k :=
-  fun _ _ e ↦ congrArg₂ Or (hL e) (hM e)
+@[simp] theorem isDefinite_compl : Lᶜ.IsDefinite k ↔ L.IsDefinite k :=
+  ⟨.of_compl, .compl⟩
 
-theorem IsReverseDefinite.compl (h : L.IsReverseDefinite k) : Lᶜ.IsReverseDefinite k :=
-  fun _ _ e ↦ congrArg Not (h e)
+theorem IsDefinite.inf (hL : L.IsDefinite k) (hM : M.IsDefinite k) : (L ⊓ M).IsDefinite k :=
+  fun _ _ e ↦ and_congr (hL e) (hM e)
 
-theorem IsReverseDefinite.inter (hL : L.IsReverseDefinite k) (hM : M.IsReverseDefinite k) :
+theorem IsDefinite.sup (hL : L.IsDefinite k) (hM : M.IsDefinite k) : (L ⊔ M).IsDefinite k :=
+  fun _ _ e ↦ or_congr (hL e) (hM e)
+
+protected theorem IsReverseDefinite.compl (h : L.IsReverseDefinite k) :
+    Lᶜ.IsReverseDefinite k :=
+  fun _ _ e ↦ not_congr (h e)
+
+theorem IsReverseDefinite.of_compl (h : Lᶜ.IsReverseDefinite k) : L.IsReverseDefinite k :=
+  compl_compl L ▸ h.compl
+
+@[simp] theorem isReverseDefinite_compl : Lᶜ.IsReverseDefinite k ↔ L.IsReverseDefinite k :=
+  ⟨.of_compl, .compl⟩
+
+theorem IsReverseDefinite.inf (hL : L.IsReverseDefinite k) (hM : M.IsReverseDefinite k) :
     (L ⊓ M).IsReverseDefinite k :=
-  fun _ _ e ↦ congrArg₂ And (hL e) (hM e)
+  fun _ _ e ↦ and_congr (hL e) (hM e)
 
-theorem IsReverseDefinite.union (hL : L.IsReverseDefinite k) (hM : M.IsReverseDefinite k) :
+theorem IsReverseDefinite.sup (hL : L.IsReverseDefinite k) (hM : M.IsReverseDefinite k) :
     (L ⊔ M).IsReverseDefinite k :=
-  fun _ _ e ↦ congrArg₂ Or (hL e) (hM e)
+  fun _ _ e ↦ or_congr (hL e) (hM e)
 
-theorem IsGeneralizedDefinite.compl (h : L.IsGeneralizedDefinite k) :
+protected theorem IsGeneralizedDefinite.compl (h : L.IsGeneralizedDefinite k) :
     Lᶜ.IsGeneralizedDefinite k :=
-  fun _ _ e ↦ congrArg Not (h e)
+  fun _ _ el er ↦ not_congr (h el er)
 
-theorem IsGeneralizedDefinite.inter (hL : L.IsGeneralizedDefinite k)
+theorem IsGeneralizedDefinite.of_compl (h : Lᶜ.IsGeneralizedDefinite k) :
+    L.IsGeneralizedDefinite k :=
+  compl_compl L ▸ h.compl
+
+@[simp] theorem isGeneralizedDefinite_compl :
+    Lᶜ.IsGeneralizedDefinite k ↔ L.IsGeneralizedDefinite k :=
+  ⟨.of_compl, .compl⟩
+
+theorem IsGeneralizedDefinite.inf (hL : L.IsGeneralizedDefinite k)
     (hM : M.IsGeneralizedDefinite k) : (L ⊓ M).IsGeneralizedDefinite k :=
-  fun _ _ e ↦ congrArg₂ And (hL e) (hM e)
+  fun _ _ el er ↦ and_congr (hL el er) (hM el er)
 
-theorem IsGeneralizedDefinite.union (hL : L.IsGeneralizedDefinite k)
+theorem IsGeneralizedDefinite.sup (hL : L.IsGeneralizedDefinite k)
     (hM : M.IsGeneralizedDefinite k) : (L ⊔ M).IsGeneralizedDefinite k :=
-  fun _ _ e ↦ congrArg₂ Or (hL e) (hM e)
+  fun _ _ el er ↦ or_congr (hL el er) (hM el er)
 
 /-! ### The window -/
 
@@ -183,8 +199,7 @@ theorem IsReverseDefinite.mono (h : L.IsReverseDefinite k) (hk : k ≤ k') :
 
 theorem IsGeneralizedDefinite.mono (h : L.IsGeneralizedDefinite k) (hk : k ≤ k') :
     L.IsGeneralizedDefinite k' :=
-  fun _ _ hab ↦ h (Prod.ext (Edge.takeAt_eq_of_le .left hk (congrArg Prod.fst hab))
-    (Edge.takeAt_eq_of_le .right hk (congrArg Prod.snd hab)))
+  fun _ _ hl hr ↦ h (Edge.takeAt_eq_of_le .left hk hl) (Edge.takeAt_eq_of_le .right hk hr)
 
 /-- The only `0`-definite languages are the empty language and the language of all words. -/
 theorem isDefinite_zero_iff : L.IsDefinite 0 ↔ L = ⊥ ∨ L = ⊤ := by
@@ -217,7 +232,7 @@ theorem isReverseDefinite_ofPrefix (xs : List α) : (ofPrefix xs).IsReverseDefin
 theorem isDefinite_ofSuffix (xs : List α) : (ofSuffix xs).IsDefinite xs.length :=
   fun a b hab ↦ by
     simp only [mem_ofSuffix, List.suffix_iff_eq_drop]
-    exact congrArg (xs = ·) hab
+    exact (congrArg (xs = ·) hab).to_iff
 
 /-! ### Reverse duality -/
 
@@ -237,12 +252,12 @@ theorem isReverseDefinite_iff_isDefinite_reverse :
 
 /-- A `k`-definite language is generalized `k`-definite. -/
 theorem IsDefinite.toIsGeneralizedDefinite (h : L.IsDefinite k) : L.IsGeneralizedDefinite k :=
-  fun _ _ hab ↦ h (congrArg Prod.snd hab)
+  fun _ _ _ hr ↦ h hr
 
 /-- A reverse `k`-definite language is generalized `k`-definite. -/
 theorem IsReverseDefinite.toIsGeneralizedDefinite (h : L.IsReverseDefinite k) :
     L.IsGeneralizedDefinite k :=
-  fun _ _ hab ↦ h (congrArg Prod.fst hab)
+  fun _ _ hl _ ↦ h hl
 
 open BooleanSubalgebra in
 /-- Over a finite alphabet the generalized `k`-definite languages are the Boolean combinations of
@@ -261,15 +276,15 @@ theorem isGeneralizedDefinite_iff_mem_closure [Finite α] :
       rw [Language.mem_iSup]
       refine ⟨fun hw ↦ ⟨⟨f w, w, hw, rfl⟩, rfl, rfl⟩, ?_⟩
       rintro ⟨⟨_, w', hw', rfl⟩, h₁, h₂⟩
-      exact (isGeneralizedDefinite_iff_edges.1 h h₁ h₂).2 hw'
+      exact (h h₁ h₂).2 hw'
     rw [e]
     exact iSup_mem fun p ↦ inf_mem (subset_closure (.inr (isReverseDefinite_setOf_left k _)))
       (subset_closure (.inl (isDefinite_setOf_right k _)))
   · induction h using closure_bot_sup_induction with
     | mem L hL =>
       exact hL.elim IsDefinite.toIsGeneralizedDefinite IsReverseDefinite.toIsGeneralizedDefinite
-    | bot => exact fun _ _ _ ↦ rfl
-    | sup _ _ _ _ ih₁ ih₂ => exact ih₁.union ih₂
+    | bot => exact fun _ _ _ _ ↦ .rfl
+    | sup _ _ _ _ ih₁ ih₂ => exact ih₁.sup ih₂
     | compl _ _ ih => exact ih.compl
 
 /-! ### Regularity -/
@@ -287,7 +302,8 @@ theorem IsReverseDefinite.isRegular [Finite α] (h : L.IsReverseDefinite k) : L.
 /-- A generalized definite language over a finite alphabet is regular. -/
 theorem IsGeneralizedDefinite.isRegular [Finite α] (h : L.IsGeneralizedDefinite k) :
     L.IsRegular :=
-  .of_factorsThrough h
+  .of_factorsThrough (g := fun w ↦ (Edge.left.takeAt k w, Edge.right.takeAt k w))
+    (fun _ _ e ↦ h (congrArg Prod.fst e) (congrArg Prod.snd e))
     (fun _ _ x e ↦ Prod.ext (Edge.takeAt_append_congr .left (congrArg Prod.fst e) x)
       (Edge.takeAt_append_congr .right (congrArg Prod.snd e) x))
     (((Edge.finite_range_takeAt .left k).prod (Edge.finite_range_takeAt .right k)).subset
@@ -299,19 +315,19 @@ A language decided both by the suffix and by the prefix of length `k` cannot tel
 length at least `k` apart, since the suffix of one and the prefix of the other are the two ends of
 a single word. -/
 
-private lemma factorsThrough_takeAt_of_forall_length_lt (e : Edge)
-    (h : ∀ w ∈ L, w.length < k) : Function.FactorsThrough (· ∈ L) (e.takeAt k) := fun a b hab ↦ by
+private lemma mem_iff_of_takeAt_eq_of_forall_length_lt (e : Edge) (h : ∀ w ∈ L, w.length < k)
+    ⦃a b : List α⦄ (hab : e.takeAt k a = e.takeAt k b) : a ∈ L ↔ b ∈ L := by
   by_cases ha : a.length < k
   · rw [e.eq_of_takeAt_eq_of_length_lt hab ha]
   · have hb : ¬ b.length < k := fun hb ↦ ha (e.eq_of_takeAt_eq_of_length_lt hab.symm hb ▸ hb)
-    exact propext ⟨fun h' ↦ absurd (h a h') ha, fun h' ↦ absurd (h b h') hb⟩
+    exact ⟨fun h' ↦ absurd (h a h') ha, fun h' ↦ absurd (h b h') hb⟩
 
 theorem isDefinite_of_forall_length_lt (h : ∀ w ∈ L, w.length < k) : L.IsDefinite k :=
-  factorsThrough_takeAt_of_forall_length_lt .right h
+  mem_iff_of_takeAt_eq_of_forall_length_lt .right h
 
 theorem isReverseDefinite_of_forall_length_lt (h : ∀ w ∈ L, w.length < k) :
     L.IsReverseDefinite k :=
-  factorsThrough_takeAt_of_forall_length_lt .left h
+  mem_iff_of_takeAt_eq_of_forall_length_lt .left h
 
 /-- A language is `k`-definite and reverse `k`-definite exactly when it or its complement has only
 words shorter than `k`. -/
@@ -324,15 +340,15 @@ theorem isDefinite_and_isReverseDefinite_iff :
         (Edge.right.takeAt_append_takeAt k _ _).trans (List.rtake_append_of_le_length ha)
       have h₂ : Edge.left.takeAt k (b.take k ++ a.rtake k) = Edge.left.takeAt k b :=
         (Edge.left.takeAt_takeAt_append k _ _).trans (List.take_append_of_le_length hb)
-      exact (iff_of_eq (hD h₁.symm)).trans (iff_of_eq (hR h₂))
+      exact (hD h₁.symm).trans (hR h₂)
     by_cases h : ∃ w ∈ L, k ≤ w.length
     · obtain ⟨w₀, hw₀, hk⟩ := h
       exact .inr fun w hw ↦ lt_of_not_ge fun hwk ↦ hw ((key w w₀ hwk hk).2 hw₀)
     · exact .inl fun w hw ↦ lt_of_not_ge fun hwk ↦ h ⟨w, hw, hwk⟩
   · rintro (h | h)
     · exact ⟨isDefinite_of_forall_length_lt h, isReverseDefinite_of_forall_length_lt h⟩
-    · exact ⟨compl_compl L ▸ (isDefinite_of_forall_length_lt h).compl,
-        compl_compl L ▸ (isReverseDefinite_of_forall_length_lt h).compl⟩
+    · exact ⟨(isDefinite_of_forall_length_lt h).of_compl,
+        (isReverseDefinite_of_forall_length_lt h).of_compl⟩
 
 /-- A language is *finite or cofinite* when it or its complement is finite. -/
 def IsFiniteOrCofinite (L : Language α) : Prop :=
@@ -377,7 +393,7 @@ private lemma agreeFrom_lt (h : L.IsDefinite (k + 1)) {y y' x : List α} (hx : x
   have hst : L.agreeFrom (i + 1) ⟨_, y ++ x.rdrop i, rfl⟩ ⟨_, y' ++ x.rdrop i, rfl⟩ := by
     intro z hz
     have hlen : k + 1 ≤ (x.rdrop i ++ z).length := by simp [hx]; omega
-    refine iff_of_eq (h ?_)
+    refine h ?_
     simp only [Edge.takeAt_right, List.append_assoc]
     rw [List.rtake_append_of_le_length hlen, List.rtake_append_of_le_length hlen]
   have := hge hst (x.rtake i) (by simp [hx, hi])
@@ -394,7 +410,7 @@ theorem IsDefinite.lt_card_range_leftQuotient (h : L.IsDefinite (k + 1)) (hk : �
       ∃ a b, Edge.right.takeAt k a = Edge.right.takeAt k b ∧ a ∈ L ∧ b ∉ L := by
     by_contra hcon
     push Not at hcon
-    exact hk fun a b hab ↦ propext ⟨hcon a b hab, hcon b a hab.symm⟩
+    exact hk fun a b hab ↦ ⟨hcon a b hab, hcon b a hab.symm⟩
   have hak : k ≤ a.length := le_of_not_gt fun hlt ↦
     hb (Edge.right.eq_of_takeAt_eq_of_length_lt hab hlt ▸ ha)
   rw [Edge.takeAt_right, Edge.takeAt_right] at hab
