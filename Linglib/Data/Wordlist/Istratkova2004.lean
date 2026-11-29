@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Istratkova2004`: word forms
@@ -16,397 +17,633 @@ namespace Istratkova2004.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The 1sg.prs cell, `Tense=Pres|Number=Sing|Person=1`. -/
-def prs_1sg : Cell :=
-  { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.first }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The 1sg.prs cell, `Tense=Pres|Number=Sing|Person=1`. -/
+  | prs_1sg
+  deriving DecidableEq, Repr, Fintype
 
-def Lexemes.zapisa : Lexeme :=
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .prs_1sg => { tense := ↑UD.Tense.Pres, number := ↑UD.Number.Sing, person := ↑UD.Person.first }
+
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.prs_1sg]
+
+def Lexemes.zapisa : CLDF.Wordlist.Lexeme :=
   { id := "zapisa", languageId := "bulg1262", parameterId := "put_down_in_writing",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.napisa : Lexeme :=
+def Lexemes.napisa : CLDF.Wordlist.Lexeme :=
   { id := "napisa", languageId := "bulg1262", parameterId := "write_down", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.prepisa : Lexeme :=
+def Lexemes.prepisa : CLDF.Wordlist.Lexeme :=
   { id := "prepisa", languageId := "bulg1262", parameterId := "copy_cheat", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podpisa : Lexeme :=
+def Lexemes.podpisa : CLDF.Wordlist.Lexeme :=
   { id := "podpisa", languageId := "bulg1262", parameterId := "sign", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.doveda : Lexeme :=
+def Lexemes.doveda : CLDF.Wordlist.Lexeme :=
   { id := "doveda", languageId := "bulg1262", parameterId := "bring_someone", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zaveda : Lexeme :=
+def Lexemes.zaveda : CLDF.Wordlist.Lexeme :=
   { id := "zaveda", languageId := "bulg1262", parameterId := "take_someone", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izveda : Lexeme :=
+def Lexemes.izveda : CLDF.Wordlist.Lexeme :=
   { id := "izveda", languageId := "bulg1262", parameterId := "take_someone_out",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.vida : Lexeme :=
+def Lexemes.vida : CLDF.Wordlist.Lexeme :=
   { id := "vida", languageId := "bulg1262", parameterId := "see", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zavida : Lexeme :=
+def Lexemes.zavida : CLDF.Wordlist.Lexeme :=
   { id := "zavida", languageId := "bulg1262", parameterId := "envy", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.obuja : Lexeme :=
+def Lexemes.obuja : CLDF.Wordlist.Lexeme :=
   { id := "obuja", languageId := "bulg1262", parameterId := "put_on_shoes_trousers_etc",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.preobuja : Lexeme :=
+def Lexemes.preobuja : CLDF.Wordlist.Lexeme :=
   { id := "preobuja", languageId := "bulg1262", parameterId := "change_shoes_trousers_etc",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.misla : Lexeme :=
+def Lexemes.misla : CLDF.Wordlist.Lexeme :=
   { id := "misla", languageId := "bulg1262", parameterId := "think", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.obicam : Lexeme :=
+def Lexemes.obicam : CLDF.Wordlist.Lexeme :=
   { id := "obicam", languageId := "bulg1262", parameterId := "love", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.znam : Lexeme :=
+def Lexemes.znam : CLDF.Wordlist.Lexeme :=
   { id := "znam", languageId := "bulg1262", parameterId := "know", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.blesta : Lexeme :=
+def Lexemes.blesta : CLDF.Wordlist.Lexeme :=
   { id := "blesta", languageId := "bulg1262", parameterId := "glitter", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.spa : Lexeme :=
+def Lexemes.spa : CLDF.Wordlist.Lexeme :=
   { id := "spa", languageId := "bulg1262", parameterId := "sleep", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pisa : Lexeme :=
+def Lexemes.pisa : CLDF.Wordlist.Lexeme :=
   { id := "pisa", languageId := "bulg1262", parameterId := "write", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.ziveja : Lexeme :=
+def Lexemes.ziveja : CLDF.Wordlist.Lexeme :=
   { id := "ziveja", languageId := "bulg1262", parameterId := "live", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.ceta : Lexeme :=
+def Lexemes.ceta : CLDF.Wordlist.Lexeme :=
   { id := "ceta", languageId := "bulg1262", parameterId := "read", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izmisla : Lexeme :=
+def Lexemes.izmisla : CLDF.Wordlist.Lexeme :=
   { id := "izmisla", languageId := "bulg1262", parameterId := "make_up_a_story",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zaobicam : Lexeme :=
+def Lexemes.zaobicam : CLDF.Wordlist.Lexeme :=
   { id := "zaobicam", languageId := "bulg1262", parameterId := "start_to_love",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poznam : Lexeme :=
+def Lexemes.poznam : CLDF.Wordlist.Lexeme :=
   { id := "poznam", languageId := "bulg1262", parameterId := "guess", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zablesta : Lexeme :=
+def Lexemes.zablesta : CLDF.Wordlist.Lexeme :=
   { id := "zablesta", languageId := "bulg1262", parameterId := "start_to_glitter",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.blesna : Lexeme :=
+def Lexemes.blesna : CLDF.Wordlist.Lexeme :=
   { id := "blesna", languageId := "bulg1262", parameterId := "flash", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zaspa : Lexeme :=
+def Lexemes.zaspa : CLDF.Wordlist.Lexeme :=
   { id := "zaspa", languageId := "bulg1262", parameterId := "fall_asleep", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.doziveja : Lexeme :=
+def Lexemes.doziveja : CLDF.Wordlist.Lexeme :=
   { id := "doziveja", languageId := "bulg1262", parameterId := "live_through",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.proceta : Lexeme :=
+def Lexemes.proceta : CLDF.Wordlist.Lexeme :=
   { id := "proceta", languageId := "bulg1262", parameterId := "read_completely",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.kupa : Lexeme :=
+def Lexemes.kupa : CLDF.Wordlist.Lexeme :=
   { id := "kupa", languageId := "bulg1262", parameterId := "buy", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.dam : Lexeme :=
+def Lexemes.dam : CLDF.Wordlist.Lexeme :=
   { id := "dam", languageId := "bulg1262", parameterId := "give", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izkupa : Lexeme :=
+def Lexemes.izkupa : CLDF.Wordlist.Lexeme :=
   { id := "izkupa", languageId := "bulg1262", parameterId := "buy_everything_completely",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.prodam : Lexeme :=
+def Lexemes.prodam : CLDF.Wordlist.Lexeme :=
   { id := "prodam", languageId := "bulg1262", parameterId := "sell", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zavisa : Lexeme :=
+def Lexemes.zavisa : CLDF.Wordlist.Lexeme :=
   { id := "zavisa", languageId := "bulg1262", parameterId := "depend", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.visa : Lexeme :=
+def Lexemes.visa : CLDF.Wordlist.Lexeme :=
   { id := "visa", languageId := "bulg1262", parameterId := "the_simplex_of_depend",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podleza : Lexeme :=
+def Lexemes.podleza : CLDF.Wordlist.Lexeme :=
   { id := "podleza", languageId := "bulg1262", parameterId := "be_subject_to",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.leza : Lexeme :=
+def Lexemes.leza : CLDF.Wordlist.Lexeme :=
   { id := "leza", languageId := "bulg1262", parameterId := "the_simplex_of_be_subject_to",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.predcuvstvam : Lexeme :=
+def Lexemes.predcuvstvam : CLDF.Wordlist.Lexeme :=
   { id := "predcuvstvam", languageId := "bulg1262", parameterId := "sense", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.cuvstvam : Lexeme :=
+def Lexemes.cuvstvam : CLDF.Wordlist.Lexeme :=
   { id := "cuvstvam", languageId := "bulg1262", parameterId := "the_simplex_of_sense",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.predsestvam : Lexeme :=
+def Lexemes.predsestvam : CLDF.Wordlist.Lexeme :=
   { id := "predsestvam", languageId := "bulg1262", parameterId := "precede", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.sestvam : Lexeme :=
+def Lexemes.sestvam : CLDF.Wordlist.Lexeme :=
   { id := "sestvam", languageId := "bulg1262", parameterId := "the_simplex_of_precede",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.predstoja : Lexeme :=
+def Lexemes.predstoja : CLDF.Wordlist.Lexeme :=
   { id := "predstoja", languageId := "bulg1262", parameterId := "be_due", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.stoja : Lexeme :=
+def Lexemes.stoja : CLDF.Wordlist.Lexeme :=
   { id := "stoja", languageId := "bulg1262", parameterId := "the_simplex_of_be_due",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.otstoja : Lexeme :=
+def Lexemes.otstoja : CLDF.Wordlist.Lexeme :=
   { id := "otstoja", languageId := "bulg1262", parameterId := "be_distant_from",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.otstoja_2 : Lexeme :=
+def Lexemes.otstoja_2 : CLDF.Wordlist.Lexeme :=
   { id := "otstoja_2", languageId := "bulg1262", parameterId := "defend_ones_opinion",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izponarazprodam : Lexeme :=
+def Lexemes.izponarazprodam : CLDF.Wordlist.Lexeme :=
   { id := "izponarazprodam", languageId := "bulg1262",
     parameterId := "sell_completely_many_things_in_excess_one_by_one", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izkaza : Lexeme :=
+def Lexemes.izkaza : CLDF.Wordlist.Lexeme :=
   { id := "izkaza", languageId := "bulg1262", parameterId := "express", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.razkaza : Lexeme :=
+def Lexemes.razkaza : CLDF.Wordlist.Lexeme :=
   { id := "razkaza", languageId := "bulg1262", parameterId := "narrate", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izdam : Lexeme :=
+def Lexemes.izdam : CLDF.Wordlist.Lexeme :=
   { id := "izdam", languageId := "bulg1262", parameterId := "publish", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.razdam : Lexeme :=
+def Lexemes.razdam : CLDF.Wordlist.Lexeme :=
   { id := "razdam", languageId := "bulg1262", parameterId := "distribute", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izrazkaza : Lexeme :=
+def Lexemes.izrazkaza : CLDF.Wordlist.Lexeme :=
   { id := "izrazkaza", languageId := "bulg1262", parameterId := "narrate_completely",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izrazdam : Lexeme :=
+def Lexemes.izrazdam : CLDF.Wordlist.Lexeme :=
   { id := "izrazdam", languageId := "bulg1262", parameterId := "distribute_completely",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.nadam : Lexeme :=
+def Lexemes.nadam : CLDF.Wordlist.Lexeme :=
   { id := "nadam", languageId := "bulg1262", parameterId := "give_many_things_or_to_many",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.nakaza : Lexeme :=
+def Lexemes.nakaza : CLDF.Wordlist.Lexeme :=
   { id := "nakaza", languageId := "bulg1262", parameterId := "punish_say_many_things",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izponakaza : Lexeme :=
+def Lexemes.izponakaza : CLDF.Wordlist.Lexeme :=
   { id := "izponakaza", languageId := "bulg1262",
     parameterId := "punish_completely_little_by_little_tell_many_things_complete",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.razpreprodam : Lexeme :=
+def Lexemes.razpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "razpreprodam", languageId := "bulg1262", parameterId := "sell_again_in_excess",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.popreprodam : Lexeme :=
+def Lexemes.popreprodam : CLDF.Wordlist.Lexeme :=
   { id := "popreprodam", languageId := "bulg1262", parameterId := "sell_again_a_little_bit",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.napreprodam : Lexeme :=
+def Lexemes.napreprodam : CLDF.Wordlist.Lexeme :=
   { id := "napreprodam", languageId := "bulg1262", parameterId := "sell_again_many_things",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.naprerazkaza : Lexeme :=
+def Lexemes.naprerazkaza : CLDF.Wordlist.Lexeme :=
   { id := "naprerazkaza", languageId := "bulg1262", parameterId := "narrate_again_a_lot",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izpreprodam : Lexeme :=
+def Lexemes.izpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "izpreprodam", languageId := "bulg1262", parameterId := "sell_again_completely",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izprerazkaza : Lexeme :=
+def Lexemes.izprerazkaza : CLDF.Wordlist.Lexeme :=
   { id := "izprerazkaza", languageId := "bulg1262", parameterId := "completely_narrate_again",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.porazpreprodam : Lexeme :=
+def Lexemes.porazpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "porazpreprodam", languageId := "bulg1262",
     parameterId := "sell_again_a_few_things_with_low_intensity", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izrazpreprodam : Lexeme :=
+def Lexemes.izrazpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "izrazpreprodam", languageId := "bulg1262",
     parameterId := "completely_sell_again_to_the_very_end_in_excess", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.napreprodam_2 : Lexeme :=
+def Lexemes.napreprodam_2 : CLDF.Wordlist.Lexeme :=
   { id := "napreprodam_2", languageId := "bulg1262", parameterId := "sell_again_a_lot_of_things",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.naprodam : Lexeme :=
+def Lexemes.naprodam : CLDF.Wordlist.Lexeme :=
   { id := "naprodam", languageId := "bulg1262", parameterId := "sell_a_lot", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.ponaprodam : Lexeme :=
+def Lexemes.ponaprodam : CLDF.Wordlist.Lexeme :=
   { id := "ponaprodam", languageId := "bulg1262", parameterId := "sell_a_little",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.narazprodam : Lexeme :=
+def Lexemes.narazprodam : CLDF.Wordlist.Lexeme :=
   { id := "narazprodam", languageId := "bulg1262", parameterId := "sell_a_lot_to_the_end",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.iznaprodam : Lexeme :=
+def Lexemes.iznaprodam : CLDF.Wordlist.Lexeme :=
   { id := "iznaprodam", languageId := "bulg1262", parameterId := "completely_sell_a_lot",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izponaprodam : Lexeme :=
+def Lexemes.izponaprodam : CLDF.Wordlist.Lexeme :=
   { id := "izponaprodam", languageId := "bulg1262",
     parameterId := "sell_completely_a_lot_of_things_one_by_one_or_little_by_litt",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izporazprodam : Lexeme :=
+def Lexemes.izporazprodam : CLDF.Wordlist.Lexeme :=
   { id := "izporazprodam", languageId := "bulg1262",
     parameterId := "sell_in_excess_a_lot_of_things_one_by_one_or_little_by_littl",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izpopreprodam : Lexeme :=
+def Lexemes.izpopreprodam : CLDF.Wordlist.Lexeme :=
   { id := "izpopreprodam", languageId := "bulg1262",
     parameterId := "completely_sell_again_one_by_one", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.porazprodam : Lexeme :=
+def Lexemes.porazprodam : CLDF.Wordlist.Lexeme :=
   { id := "porazprodam", languageId := "bulg1262", parameterId := "sell_almost_everything",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poizprodam : Lexeme :=
+def Lexemes.poizprodam : CLDF.Wordlist.Lexeme :=
   { id := "poizprodam", languageId := "bulg1262", parameterId := "sell_almost_completely",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprodam : Lexeme :=
+def Lexemes.poprodam : CLDF.Wordlist.Lexeme :=
   { id := "poprodam", languageId := "bulg1262", parameterId := "sell_a_little_bit",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprodavam : Lexeme :=
+def Lexemes.poprodavam : CLDF.Wordlist.Lexeme :=
   { id := "poprodavam", languageId := "bulg1262", parameterId := "sell_a_little_bit_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zaizponareda : Lexeme :=
+def Lexemes.zaizponareda : CLDF.Wordlist.Lexeme :=
   { id := "zaizponareda", languageId := "bulg1262", parameterId := "start_arranging",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zapeja : Lexeme :=
+def Lexemes.zapeja : CLDF.Wordlist.Lexeme :=
   { id := "zapeja", languageId := "bulg1262", parameterId := "start_singing", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.doprodam : Lexeme :=
+def Lexemes.doprodam : CLDF.Wordlist.Lexeme :=
   { id := "doprodam", languageId := "bulg1262", parameterId := "finish_selling",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.dopreprodam : Lexeme :=
+def Lexemes.dopreprodam : CLDF.Wordlist.Lexeme :=
   { id := "dopreprodam", languageId := "bulg1262", parameterId := "finish_selling_again",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.dorazpreprodam : Lexeme :=
+def Lexemes.dorazpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "dorazpreprodam", languageId := "bulg1262",
     parameterId := "finish_selling_again_to_the_very_end", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.doprerazprodam : Lexeme :=
+def Lexemes.doprerazprodam : CLDF.Wordlist.Lexeme :=
   { id := "doprerazprodam", languageId := "bulg1262",
     parameterId := "finish_selling_again_to_the_very_end", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.doizporazpreprodam : Lexeme :=
+def Lexemes.doizporazpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "doizporazpreprodam", languageId := "bulg1262",
     parameterId := "finish_re_selling_everything_to_the_end", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.podoizrazprodam : Lexeme :=
+def Lexemes.podoizrazprodam : CLDF.Wordlist.Lexeme :=
   { id := "podoizrazprodam", languageId := "bulg1262",
     parameterId := "almost_finish_reselling_to_the_end", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zadoizponarazpreprodam : Lexeme :=
+def Lexemes.zadoizponarazpreprodam : CLDF.Wordlist.Lexeme :=
   { id := "zadoizponarazpreprodam", languageId := "bulg1262",
     parameterId := "start_to_finish_re_selling_everything_to_the_end", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.dopeja : Lexeme :=
+def Lexemes.dopeja : CLDF.Wordlist.Lexeme :=
   { id := "dopeja", languageId := "bulg1262", parameterId := "finish_singing",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.popeja : Lexeme :=
+def Lexemes.popeja : CLDF.Wordlist.Lexeme :=
   { id := "popeja", languageId := "bulg1262", parameterId := "sing_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poigraja : Lexeme :=
+def Lexemes.poigraja : CLDF.Wordlist.Lexeme :=
   { id := "poigraja", languageId := "bulg1262", parameterId := "play_for_a_while",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izprodam : Lexeme :=
+def Lexemes.izprodam : CLDF.Wordlist.Lexeme :=
   { id := "izprodam", languageId := "bulg1262", parameterId := "completely_sell",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izpoprodam : Lexeme :=
+def Lexemes.izpoprodam : CLDF.Wordlist.Lexeme :=
   { id := "izpoprodam", languageId := "bulg1262", parameterId := "sell_completely_one_by_one",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.iznarazkaza : Lexeme :=
+def Lexemes.iznarazkaza : CLDF.Wordlist.Lexeme :=
   { id := "iznarazkaza", languageId := "bulg1262", parameterId := "the_source_gives_no_translation",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izporazkaza : Lexeme :=
+def Lexemes.izporazkaza : CLDF.Wordlist.Lexeme :=
   { id := "izporazkaza", languageId := "bulg1262", parameterId := "narrate_completely_one_by_one",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izponarazkaza : Lexeme :=
+def Lexemes.izponarazkaza : CLDF.Wordlist.Lexeme :=
   { id := "izponarazkaza", languageId := "bulg1262",
     parameterId := "narrate_completely_many_stories_one_by_one", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.zaizponarazkaza : Lexeme :=
+def Lexemes.zaizponarazkaza : CLDF.Wordlist.Lexeme :=
   { id := "zaizponarazkaza", languageId := "bulg1262",
     parameterId := "start_narrating_many_stories_one_by_one", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.prerazprodam : Lexeme :=
+def Lexemes.prerazprodam : CLDF.Wordlist.Lexeme :=
   { id := "prerazprodam", languageId := "bulg1262",
     parameterId := "sell_get_back_and_then_sell_again_to_the_end", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izpoproceta : Lexeme :=
+def Lexemes.izpoproceta : CLDF.Wordlist.Lexeme :=
   { id := "izpoproceta", languageId := "bulg1262",
     parameterId := "read_through_completely_little_by_little", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.pozapeja : Lexeme :=
+def Lexemes.pozapeja : CLDF.Wordlist.Lexeme :=
   { id := "pozapeja", languageId := "bulg1262", parameterId := "start_singing_a_bit",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izponareza : Lexeme :=
+def Lexemes.izponareza : CLDF.Wordlist.Lexeme :=
   { id := "izponareza", languageId := "bulg1262",
     parameterId := "cut_completely_into_many_pieces_little_by_little", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.napoprodam : Lexeme :=
+def Lexemes.napoprodam : CLDF.Wordlist.Lexeme :=
   { id := "napoprodam", languageId := "bulg1262", parameterId := "the_source_gives_no_translation",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.razpoprodam : Lexeme :=
+def Lexemes.razpoprodam : CLDF.Wordlist.Lexeme :=
   { id := "razpoprodam", languageId := "bulg1262", parameterId := "the_source_gives_no_translation",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.prenarazdam : Lexeme :=
+def Lexemes.prenarazdam : CLDF.Wordlist.Lexeme :=
   { id := "prenarazdam", languageId := "bulg1262", parameterId := "the_source_gives_no_translation",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.poprenarazdam : Lexeme :=
+def Lexemes.poprenarazdam : CLDF.Wordlist.Lexeme :=
   { id := "poprenarazdam", languageId := "bulg1262",
     parameterId := "the_source_gives_no_translation", pos := ↑UD.UPOS.VERB }
 
-def Lexemes.naprerazdam : Lexeme :=
+def Lexemes.naprerazdam : CLDF.Wordlist.Lexeme :=
   { id := "naprerazdam", languageId := "bulg1262", parameterId := "the_source_gives_no_translation",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.ponarazkaza : Lexeme :=
+def Lexemes.ponarazkaza : CLDF.Wordlist.Lexeme :=
   { id := "ponarazkaza", languageId := "bulg1262", parameterId := "tell_a_few_stories",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.izponaprerazkaza : Lexeme :=
+def Lexemes.izponaprerazkaza : CLDF.Wordlist.Lexeme :=
   { id := "izponaprerazkaza", languageId := "bulg1262",
     parameterId := "narrate_again_many_stories_completely_little_by_little", pos := ↑UD.UPOS.VERB }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | zapisa
+  | napisa
+  | prepisa
+  | podpisa
+  | doveda
+  | zaveda
+  | izveda
+  | vida
+  | zavida
+  | obuja
+  | preobuja
+  | misla
+  | obicam
+  | znam
+  | blesta
+  | spa
+  | pisa
+  | ziveja
+  | ceta
+  | izmisla
+  | zaobicam
+  | poznam
+  | zablesta
+  | blesna
+  | zaspa
+  | doziveja
+  | proceta
+  | kupa
+  | dam
+  | izkupa
+  | prodam
+  | zavisa
+  | visa
+  | podleza
+  | leza
+  | predcuvstvam
+  | cuvstvam
+  | predsestvam
+  | sestvam
+  | predstoja
+  | stoja
+  | otstoja
+  | otstoja_2
+  | izponarazprodam
+  | izkaza
+  | razkaza
+  | izdam
+  | razdam
+  | izrazkaza
+  | izrazdam
+  | nadam
+  | nakaza
+  | izponakaza
+  | razpreprodam
+  | popreprodam
+  | napreprodam
+  | naprerazkaza
+  | izpreprodam
+  | izprerazkaza
+  | porazpreprodam
+  | izrazpreprodam
+  | napreprodam_2
+  | naprodam
+  | ponaprodam
+  | narazprodam
+  | iznaprodam
+  | izponaprodam
+  | izporazprodam
+  | izpopreprodam
+  | porazprodam
+  | poizprodam
+  | poprodam
+  | poprodavam
+  | zaizponareda
+  | zapeja
+  | doprodam
+  | dopreprodam
+  | dorazpreprodam
+  | doprerazprodam
+  | doizporazpreprodam
+  | podoizrazprodam
+  | zadoizponarazpreprodam
+  | dopeja
+  | popeja
+  | poigraja
+  | izprodam
+  | izpoprodam
+  | iznarazkaza
+  | izporazkaza
+  | izponarazkaza
+  | zaizponarazkaza
+  | prerazprodam
+  | izpoproceta
+  | pozapeja
+  | izponareza
+  | napoprodam
+  | razpoprodam
+  | prenarazdam
+  | poprenarazdam
+  | naprerazdam
+  | ponarazkaza
+  | izponaprerazkaza
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .zapisa => Lexemes.zapisa
+  | .napisa => Lexemes.napisa
+  | .prepisa => Lexemes.prepisa
+  | .podpisa => Lexemes.podpisa
+  | .doveda => Lexemes.doveda
+  | .zaveda => Lexemes.zaveda
+  | .izveda => Lexemes.izveda
+  | .vida => Lexemes.vida
+  | .zavida => Lexemes.zavida
+  | .obuja => Lexemes.obuja
+  | .preobuja => Lexemes.preobuja
+  | .misla => Lexemes.misla
+  | .obicam => Lexemes.obicam
+  | .znam => Lexemes.znam
+  | .blesta => Lexemes.blesta
+  | .spa => Lexemes.spa
+  | .pisa => Lexemes.pisa
+  | .ziveja => Lexemes.ziveja
+  | .ceta => Lexemes.ceta
+  | .izmisla => Lexemes.izmisla
+  | .zaobicam => Lexemes.zaobicam
+  | .poznam => Lexemes.poznam
+  | .zablesta => Lexemes.zablesta
+  | .blesna => Lexemes.blesna
+  | .zaspa => Lexemes.zaspa
+  | .doziveja => Lexemes.doziveja
+  | .proceta => Lexemes.proceta
+  | .kupa => Lexemes.kupa
+  | .dam => Lexemes.dam
+  | .izkupa => Lexemes.izkupa
+  | .prodam => Lexemes.prodam
+  | .zavisa => Lexemes.zavisa
+  | .visa => Lexemes.visa
+  | .podleza => Lexemes.podleza
+  | .leza => Lexemes.leza
+  | .predcuvstvam => Lexemes.predcuvstvam
+  | .cuvstvam => Lexemes.cuvstvam
+  | .predsestvam => Lexemes.predsestvam
+  | .sestvam => Lexemes.sestvam
+  | .predstoja => Lexemes.predstoja
+  | .stoja => Lexemes.stoja
+  | .otstoja => Lexemes.otstoja
+  | .otstoja_2 => Lexemes.otstoja_2
+  | .izponarazprodam => Lexemes.izponarazprodam
+  | .izkaza => Lexemes.izkaza
+  | .razkaza => Lexemes.razkaza
+  | .izdam => Lexemes.izdam
+  | .razdam => Lexemes.razdam
+  | .izrazkaza => Lexemes.izrazkaza
+  | .izrazdam => Lexemes.izrazdam
+  | .nadam => Lexemes.nadam
+  | .nakaza => Lexemes.nakaza
+  | .izponakaza => Lexemes.izponakaza
+  | .razpreprodam => Lexemes.razpreprodam
+  | .popreprodam => Lexemes.popreprodam
+  | .napreprodam => Lexemes.napreprodam
+  | .naprerazkaza => Lexemes.naprerazkaza
+  | .izpreprodam => Lexemes.izpreprodam
+  | .izprerazkaza => Lexemes.izprerazkaza
+  | .porazpreprodam => Lexemes.porazpreprodam
+  | .izrazpreprodam => Lexemes.izrazpreprodam
+  | .napreprodam_2 => Lexemes.napreprodam_2
+  | .naprodam => Lexemes.naprodam
+  | .ponaprodam => Lexemes.ponaprodam
+  | .narazprodam => Lexemes.narazprodam
+  | .iznaprodam => Lexemes.iznaprodam
+  | .izponaprodam => Lexemes.izponaprodam
+  | .izporazprodam => Lexemes.izporazprodam
+  | .izpopreprodam => Lexemes.izpopreprodam
+  | .porazprodam => Lexemes.porazprodam
+  | .poizprodam => Lexemes.poizprodam
+  | .poprodam => Lexemes.poprodam
+  | .poprodavam => Lexemes.poprodavam
+  | .zaizponareda => Lexemes.zaizponareda
+  | .zapeja => Lexemes.zapeja
+  | .doprodam => Lexemes.doprodam
+  | .dopreprodam => Lexemes.dopreprodam
+  | .dorazpreprodam => Lexemes.dorazpreprodam
+  | .doprerazprodam => Lexemes.doprerazprodam
+  | .doizporazpreprodam => Lexemes.doizporazpreprodam
+  | .podoizrazprodam => Lexemes.podoizrazprodam
+  | .zadoizponarazpreprodam => Lexemes.zadoizponarazpreprodam
+  | .dopeja => Lexemes.dopeja
+  | .popeja => Lexemes.popeja
+  | .poigraja => Lexemes.poigraja
+  | .izprodam => Lexemes.izprodam
+  | .izpoprodam => Lexemes.izpoprodam
+  | .iznarazkaza => Lexemes.iznarazkaza
+  | .izporazkaza => Lexemes.izporazkaza
+  | .izponarazkaza => Lexemes.izponarazkaza
+  | .zaizponarazkaza => Lexemes.zaizponarazkaza
+  | .prerazprodam => Lexemes.prerazprodam
+  | .izpoproceta => Lexemes.izpoproceta
+  | .pozapeja => Lexemes.pozapeja
+  | .izponareza => Lexemes.izponareza
+  | .napoprodam => Lexemes.napoprodam
+  | .razpoprodam => Lexemes.razpoprodam
+  | .prenarazdam => Lexemes.prenarazdam
+  | .poprenarazdam => Lexemes.poprenarazdam
+  | .naprerazdam => Lexemes.naprerazdam
+  | .ponarazkaza => Lexemes.ponarazkaza
+  | .izponaprerazkaza => Lexemes.izponaprerazkaza
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.zapisa, .napisa, .prepisa, .podpisa, .doveda, .zaveda, .izveda,
+  .vida, .zavida, .obuja, .preobuja, .misla, .obicam, .znam, .blesta, .spa, .pisa, .ziveja, .ceta,
+  .izmisla, .zaobicam, .poznam, .zablesta, .blesna, .zaspa, .doziveja, .proceta, .kupa, .dam,
+  .izkupa, .prodam, .zavisa, .visa, .podleza, .leza, .predcuvstvam, .cuvstvam, .predsestvam,
+  .sestvam, .predstoja, .stoja, .otstoja, .otstoja_2, .izponarazprodam, .izkaza, .razkaza, .izdam,
+  .razdam, .izrazkaza, .izrazdam, .nadam, .nakaza, .izponakaza, .razpreprodam, .popreprodam,
+  .napreprodam, .naprerazkaza, .izpreprodam, .izprerazkaza, .porazpreprodam, .izrazpreprodam,
+  .napreprodam_2, .naprodam, .ponaprodam, .narazprodam, .iznaprodam, .izponaprodam, .izporazprodam,
+  .izpopreprodam, .porazprodam, .poizprodam, .poprodam, .poprodavam, .zaizponareda, .zapeja,
+  .doprodam, .dopreprodam, .dorazpreprodam, .doprerazprodam, .doizporazpreprodam, .podoizrazprodam,
+  .zadoizponarazpreprodam, .dopeja, .popeja, .poigraja, .izprodam, .izpoprodam, .iznarazkaza,
+  .izporazkaza, .izponarazkaza, .zaizponarazkaza, .prerazprodam, .izpoproceta, .pozapeja,
+  .izponareza, .napoprodam, .razpoprodam, .prenarazdam, .poprenarazdam, .naprerazdam, .ponarazkaza,
+  .izponaprerazkaza]
 
 def f_1a : Form Cell :=
   { id := "istratkova2004_1a"
     lexeme := Lexemes.zapisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zapiša"
     morphs := ["za", "piša"]
     source := [
@@ -416,7 +653,7 @@ def f_1a : Form Cell :=
 def f_1a_ipf : Form Cell :=
   { id := "istratkova2004_1a_ipf"
     lexeme := Lexemes.zapisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zapisvam"
     morphs := ["za", "pis", "va", "m"]
     source := [
@@ -426,7 +663,7 @@ def f_1a_ipf : Form Cell :=
 def f_1b : Form Cell :=
   { id := "istratkova2004_1b"
     lexeme := Lexemes.napisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "napiša"
     morphs := ["na", "piša"]
     source := [
@@ -436,7 +673,7 @@ def f_1b : Form Cell :=
 def f_1b_ipf : Form Cell :=
   { id := "istratkova2004_1b_ipf"
     lexeme := Lexemes.napisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "napisvam"
     morphs := ["na", "pis", "va", "m"]
     source := [
@@ -446,7 +683,7 @@ def f_1b_ipf : Form Cell :=
 def f_1c : Form Cell :=
   { id := "istratkova2004_1c"
     lexeme := Lexemes.prepisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "prepiša"
     morphs := ["pre", "piša"]
     source := [
@@ -457,7 +694,7 @@ def f_1c : Form Cell :=
 def f_1c_ipf : Form Cell :=
   { id := "istratkova2004_1c_ipf"
     lexeme := Lexemes.prepisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "prepisvam"
     morphs := ["pre", "pis", "va", "m"]
     source := [
@@ -467,7 +704,7 @@ def f_1c_ipf : Form Cell :=
 def f_1d : Form Cell :=
   { id := "istratkova2004_1d"
     lexeme := Lexemes.podpisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "podpiša"
     morphs := ["pod", "piša"]
     source := [
@@ -477,7 +714,7 @@ def f_1d : Form Cell :=
 def f_1d_ipf : Form Cell :=
   { id := "istratkova2004_1d_ipf"
     lexeme := Lexemes.podpisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "podpisvam"
     morphs := ["pod", "pis", "va", "m"]
     source := [
@@ -487,7 +724,7 @@ def f_1d_ipf : Form Cell :=
 def f_1e : Form Cell :=
   { id := "istratkova2004_1e"
     lexeme := Lexemes.doveda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doveda"
     morphs := ["do", "veda"]
     source := [
@@ -497,7 +734,7 @@ def f_1e : Form Cell :=
 def f_1e_ipf : Form Cell :=
   { id := "istratkova2004_1e_ipf"
     lexeme := Lexemes.doveda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doveždam"
     morphs := ["do", "vežd", "a", "m"]
     source := [
@@ -507,7 +744,7 @@ def f_1e_ipf : Form Cell :=
 def f_1f : Form Cell :=
   { id := "istratkova2004_1f"
     lexeme := Lexemes.zaveda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaveda"
     morphs := ["za", "veda"]
     source := [
@@ -517,7 +754,7 @@ def f_1f : Form Cell :=
 def f_1f_ipf : Form Cell :=
   { id := "istratkova2004_1f_ipf"
     lexeme := Lexemes.zaveda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaveždam"
     morphs := ["za", "vežd", "a", "m"]
     source := [
@@ -527,7 +764,7 @@ def f_1f_ipf : Form Cell :=
 def f_1g : Form Cell :=
   { id := "istratkova2004_1g"
     lexeme := Lexemes.izveda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izveda"
     morphs := ["iz", "veda"]
     source := [
@@ -537,7 +774,7 @@ def f_1g : Form Cell :=
 def f_1g_ipf : Form Cell :=
   { id := "istratkova2004_1g_ipf"
     lexeme := Lexemes.izveda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izveždam"
     morphs := ["iz", "vežd", "a", "m"]
     source := [
@@ -547,7 +784,7 @@ def f_1g_ipf : Form Cell :=
 def f_1h : Form Cell :=
   { id := "istratkova2004_1h"
     lexeme := Lexemes.vida
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "vid'a"
     morphs := ["vid'a"]
     source := [
@@ -557,7 +794,7 @@ def f_1h : Form Cell :=
 def f_1h_ipf : Form Cell :=
   { id := "istratkova2004_1h_ipf"
     lexeme := Lexemes.vida
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "viždam"
     morphs := ["vižd", "a", "m"]
     source := [
@@ -567,7 +804,7 @@ def f_1h_ipf : Form Cell :=
 def f_1i : Form Cell :=
   { id := "istratkova2004_1i"
     lexeme := Lexemes.zavida
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zavid'a"
     morphs := ["za", "vid'a"]
     source := [
@@ -577,7 +814,7 @@ def f_1i : Form Cell :=
 def f_1i_ipf : Form Cell :=
   { id := "istratkova2004_1i_ipf"
     lexeme := Lexemes.zavida
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaviždam"
     morphs := ["za", "vižd", "a", "m"]
     source := [
@@ -587,7 +824,7 @@ def f_1i_ipf : Form Cell :=
 def f_1j : Form Cell :=
   { id := "istratkova2004_1j"
     lexeme := Lexemes.obuja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "obuja"
     morphs := ["obuja"]
     source := [
@@ -597,7 +834,7 @@ def f_1j : Form Cell :=
 def f_1j_ipf : Form Cell :=
   { id := "istratkova2004_1j_ipf"
     lexeme := Lexemes.obuja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "obuvam"
     morphs := ["obu", "va", "m"]
     source := [
@@ -607,7 +844,7 @@ def f_1j_ipf : Form Cell :=
 def f_1k : Form Cell :=
   { id := "istratkova2004_1k"
     lexeme := Lexemes.preobuja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "preobuja"
     morphs := ["pre", "obuja"]
     source := [
@@ -617,7 +854,7 @@ def f_1k : Form Cell :=
 def f_1k_ipf : Form Cell :=
   { id := "istratkova2004_1k_ipf"
     lexeme := Lexemes.preobuja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "preobuvam"
     morphs := ["pre", "obu", "va", "m"]
     source := [
@@ -627,7 +864,7 @@ def f_1k_ipf : Form Cell :=
 def f_2a : Form Cell :=
   { id := "istratkova2004_2a"
     lexeme := Lexemes.misla
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "misl'a"
     morphs := ["misl'a"]
     source := [
@@ -637,7 +874,7 @@ def f_2a : Form Cell :=
 def f_2b : Form Cell :=
   { id := "istratkova2004_2b"
     lexeme := Lexemes.obicam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "običam"
     morphs := ["običam"]
     source := [
@@ -647,7 +884,7 @@ def f_2b : Form Cell :=
 def f_2c : Form Cell :=
   { id := "istratkova2004_2c"
     lexeme := Lexemes.znam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "znam"
     morphs := ["znam"]
     source := [
@@ -657,7 +894,7 @@ def f_2c : Form Cell :=
 def f_2d : Form Cell :=
   { id := "istratkova2004_2d"
     lexeme := Lexemes.blesta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "blest'a"
     morphs := ["blest'a"]
     source := [
@@ -667,7 +904,7 @@ def f_2d : Form Cell :=
 def f_2e : Form Cell :=
   { id := "istratkova2004_2e"
     lexeme := Lexemes.spa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "sp'a"
     morphs := ["sp'a"]
     source := [
@@ -677,7 +914,7 @@ def f_2e : Form Cell :=
 def f_2f : Form Cell :=
   { id := "istratkova2004_2f"
     lexeme := Lexemes.pisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "piša"
     morphs := ["piša"]
     source := [
@@ -687,7 +924,7 @@ def f_2f : Form Cell :=
 def f_2g : Form Cell :=
   { id := "istratkova2004_2g"
     lexeme := Lexemes.ziveja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "živeja"
     morphs := ["živeja"]
     source := [
@@ -697,7 +934,7 @@ def f_2g : Form Cell :=
 def f_2h : Form Cell :=
   { id := "istratkova2004_2h"
     lexeme := Lexemes.ceta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "četa"
     morphs := ["četa"]
     source := [
@@ -707,7 +944,7 @@ def f_2h : Form Cell :=
 def f_3a : Form Cell :=
   { id := "istratkova2004_3a"
     lexeme := Lexemes.izmisla
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izmisl'a"
     morphs := ["iz", "misl'a"]
     source := [
@@ -717,7 +954,7 @@ def f_3a : Form Cell :=
 def f_3a_ipf : Form Cell :=
   { id := "istratkova2004_3a_ipf"
     lexeme := Lexemes.izmisla
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izmisl'am"
     morphs := ["iz", "misl'", "a", "m"]
     source := [
@@ -727,7 +964,7 @@ def f_3a_ipf : Form Cell :=
 def f_3b : Form Cell :=
   { id := "istratkova2004_3b"
     lexeme := Lexemes.zaobicam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaobičam"
     morphs := ["za", "običam"]
     source := [
@@ -737,7 +974,7 @@ def f_3b : Form Cell :=
 def f_3b_ipf : Form Cell :=
   { id := "istratkova2004_3b_ipf"
     lexeme := Lexemes.zaobicam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaobičvam"
     morphs := ["za", "obič", "va", "m"]
     source := [
@@ -747,7 +984,7 @@ def f_3b_ipf : Form Cell :=
 def f_3c : Form Cell :=
   { id := "istratkova2004_3c"
     lexeme := Lexemes.poznam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poznam"
     morphs := ["po", "znam"]
     source := [
@@ -757,7 +994,7 @@ def f_3c : Form Cell :=
 def f_3c_ipf : Form Cell :=
   { id := "istratkova2004_3c_ipf"
     lexeme := Lexemes.poznam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poznavam"
     morphs := ["po", "zna", "va", "m"]
     source := [
@@ -767,7 +1004,7 @@ def f_3c_ipf : Form Cell :=
 def f_3d : Form Cell :=
   { id := "istratkova2004_3d"
     lexeme := Lexemes.zablesta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zablest'a"
     morphs := ["za", "blest'a"]
     source := [
@@ -777,7 +1014,7 @@ def f_3d : Form Cell :=
 def f_3d_ipf : Form Cell :=
   { id := "istratkova2004_3d_ipf"
     lexeme := Lexemes.zablesta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zablet'avam"
     morphs := ["za", "blet'", "ava", "m"]
     source := [
@@ -787,7 +1024,7 @@ def f_3d_ipf : Form Cell :=
 def f_3e : Form Cell :=
   { id := "istratkova2004_3e"
     lexeme := Lexemes.blesna
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "blesna"
     morphs := ["bles", "na"]
     source := [
@@ -797,7 +1034,7 @@ def f_3e : Form Cell :=
 def f_3e_ipf : Form Cell :=
   { id := "istratkova2004_3e_ipf"
     lexeme := Lexemes.blesna
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "blesvam"
     morphs := ["bles", "va", "m"]
     source := [
@@ -807,7 +1044,7 @@ def f_3e_ipf : Form Cell :=
 def f_3f : Form Cell :=
   { id := "istratkova2004_3f"
     lexeme := Lexemes.zaspa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zasp'a"
     morphs := ["za", "sp'a"]
     source := [
@@ -817,7 +1054,7 @@ def f_3f : Form Cell :=
 def f_3f_ipf : Form Cell :=
   { id := "istratkova2004_3f_ipf"
     lexeme := Lexemes.zaspa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaspivam"
     morphs := ["za", "spi", "va", "m"]
     source := [
@@ -827,7 +1064,7 @@ def f_3f_ipf : Form Cell :=
 def f_3h : Form Cell :=
   { id := "istratkova2004_3h"
     lexeme := Lexemes.doziveja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doživeja"
     morphs := ["do", "živeja"]
     source := [
@@ -837,7 +1074,7 @@ def f_3h : Form Cell :=
 def f_3h_ipf : Form Cell :=
   { id := "istratkova2004_3h_ipf"
     lexeme := Lexemes.doziveja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doživ'avam"
     morphs := ["do", "živ'", "ava", "m"]
     source := [
@@ -847,7 +1084,7 @@ def f_3h_ipf : Form Cell :=
 def f_3i : Form Cell :=
   { id := "istratkova2004_3i"
     lexeme := Lexemes.proceta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "pročeta"
     morphs := ["pro", "četa"]
     source := [
@@ -857,7 +1094,7 @@ def f_3i : Form Cell :=
 def f_3i_ipf : Form Cell :=
   { id := "istratkova2004_3i_ipf"
     lexeme := Lexemes.proceta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "pročitam"
     morphs := ["pro", "čit", "a", "m"]
     source := [
@@ -867,7 +1104,7 @@ def f_3i_ipf : Form Cell :=
 def f_4a : Form Cell :=
   { id := "istratkova2004_4a"
     lexeme := Lexemes.kupa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "kup'a"
     morphs := ["kup'a"]
     source := [
@@ -877,7 +1114,7 @@ def f_4a : Form Cell :=
 def f_4a_ipf : Form Cell :=
   { id := "istratkova2004_4a_ipf"
     lexeme := Lexemes.kupa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "kupuvam"
     morphs := ["kup", "uva", "m"]
     source := [
@@ -887,7 +1124,7 @@ def f_4a_ipf : Form Cell :=
 def f_4b : Form Cell :=
   { id := "istratkova2004_4b"
     lexeme := Lexemes.dam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "dam"
     morphs := ["dam"]
     source := [
@@ -897,7 +1134,7 @@ def f_4b : Form Cell :=
 def f_4b_ipf : Form Cell :=
   { id := "istratkova2004_4b_ipf"
     lexeme := Lexemes.dam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "davam"
     morphs := ["da", "va", "m"]
     source := [
@@ -907,7 +1144,7 @@ def f_4b_ipf : Form Cell :=
 def f_5a : Form Cell :=
   { id := "istratkova2004_5a"
     lexeme := Lexemes.izkupa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izkup'a"
     morphs := ["iz", "kup'a"]
     source := [
@@ -917,7 +1154,7 @@ def f_5a : Form Cell :=
 def f_5a_ipf : Form Cell :=
   { id := "istratkova2004_5a_ipf"
     lexeme := Lexemes.izkupa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izkupuvam"
     morphs := ["iz", "kup", "uva", "m"]
     source := [
@@ -927,7 +1164,7 @@ def f_5a_ipf : Form Cell :=
 def f_5b : Form Cell :=
   { id := "istratkova2004_5b"
     lexeme := Lexemes.prodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "prodam"
     morphs := ["pro", "dam"]
     source := [
@@ -937,7 +1174,7 @@ def f_5b : Form Cell :=
 def f_5b_ipf : Form Cell :=
   { id := "istratkova2004_5b_ipf"
     lexeme := Lexemes.prodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "prodavam"
     morphs := ["pro", "da", "va", "m"]
     source := [
@@ -947,7 +1184,7 @@ def f_5b_ipf : Form Cell :=
 def f_6a : Form Cell :=
   { id := "istratkova2004_6a"
     lexeme := Lexemes.zavisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zavis'a"
     morphs := ["za", "vis'a"]
     source := [
@@ -957,7 +1194,7 @@ def f_6a : Form Cell :=
 def f_6a_alt : Form Cell :=
   { id := "istratkova2004_6a_alt"
     lexeme := Lexemes.zavisa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zavis'avam"
     morphs := ["za", "vis'a", "va", "m"]
     judgment := .ungrammatical
@@ -968,7 +1205,7 @@ def f_6a_alt : Form Cell :=
 def f_6a_base : Form Cell :=
   { id := "istratkova2004_6a_base"
     lexeme := Lexemes.visa
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "vis'a"
     morphs := ["vis'a"]
     source := [
@@ -978,7 +1215,7 @@ def f_6a_base : Form Cell :=
 def f_6b : Form Cell :=
   { id := "istratkova2004_6b"
     lexeme := Lexemes.podleza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "podleža"
     morphs := ["pod", "leža"]
     source := [
@@ -988,7 +1225,7 @@ def f_6b : Form Cell :=
 def f_6b_alt : Form Cell :=
   { id := "istratkova2004_6b_alt"
     lexeme := Lexemes.podleza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "podležavam"
     morphs := ["pod", "leža", "va", "m"]
     judgment := .ungrammatical
@@ -999,7 +1236,7 @@ def f_6b_alt : Form Cell :=
 def f_6b_base : Form Cell :=
   { id := "istratkova2004_6b_base"
     lexeme := Lexemes.leza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "leža"
     morphs := ["leža"]
     source := [
@@ -1009,7 +1246,7 @@ def f_6b_base : Form Cell :=
 def f_6c : Form Cell :=
   { id := "istratkova2004_6c"
     lexeme := Lexemes.predcuvstvam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predčuvstvam"
     morphs := ["pred", "čuvstvam"]
     source := [
@@ -1019,7 +1256,7 @@ def f_6c : Form Cell :=
 def f_6c_alt : Form Cell :=
   { id := "istratkova2004_6c_alt"
     lexeme := Lexemes.predcuvstvam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predčuvstvavam"
     morphs := ["pred", "čuvstva", "va", "m"]
     judgment := .ungrammatical
@@ -1030,7 +1267,7 @@ def f_6c_alt : Form Cell :=
 def f_6c_base : Form Cell :=
   { id := "istratkova2004_6c_base"
     lexeme := Lexemes.cuvstvam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "čuvstvam"
     morphs := ["čuvstvam"]
     source := [
@@ -1040,7 +1277,7 @@ def f_6c_base : Form Cell :=
 def f_6d : Form Cell :=
   { id := "istratkova2004_6d"
     lexeme := Lexemes.predsestvam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predšestvam"
     morphs := ["pred", "šestvam"]
     source := [
@@ -1050,7 +1287,7 @@ def f_6d : Form Cell :=
 def f_6d_alt : Form Cell :=
   { id := "istratkova2004_6d_alt"
     lexeme := Lexemes.predsestvam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predšestvavam"
     morphs := ["pred", "šestva", "va", "m"]
     judgment := .ungrammatical
@@ -1061,7 +1298,7 @@ def f_6d_alt : Form Cell :=
 def f_6d_base : Form Cell :=
   { id := "istratkova2004_6d_base"
     lexeme := Lexemes.sestvam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "šestvam"
     morphs := ["šestvam"]
     source := [
@@ -1071,7 +1308,7 @@ def f_6d_base : Form Cell :=
 def f_6e : Form Cell :=
   { id := "istratkova2004_6e"
     lexeme := Lexemes.predstoja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predstoja"
     morphs := ["pred", "stoja"]
     source := [
@@ -1081,7 +1318,7 @@ def f_6e : Form Cell :=
 def f_6e_alt : Form Cell :=
   { id := "istratkova2004_6e_alt"
     lexeme := Lexemes.predstoja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predstojavam"
     morphs := ["pred", "stoja", "va", "m"]
     judgment := .ungrammatical
@@ -1092,7 +1329,7 @@ def f_6e_alt : Form Cell :=
 def f_6e_base : Form Cell :=
   { id := "istratkova2004_6e_base"
     lexeme := Lexemes.stoja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "stoja"
     morphs := ["stoja"]
     source := [
@@ -1102,7 +1339,7 @@ def f_6e_base : Form Cell :=
 def f_6f : Form Cell :=
   { id := "istratkova2004_6f"
     lexeme := Lexemes.otstoja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "otstoja"
     morphs := ["ot", "stoja"]
     source := [
@@ -1112,7 +1349,7 @@ def f_6f : Form Cell :=
 def f_6f_alt : Form Cell :=
   { id := "istratkova2004_6f_alt"
     lexeme := Lexemes.otstoja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "otstojavam"
     morphs := ["ot", "stoja", "va", "m"]
     judgment := .ungrammatical
@@ -1123,7 +1360,7 @@ def f_6f_alt : Form Cell :=
 def f_7 : Form Cell :=
   { id := "istratkova2004_7"
     lexeme := Lexemes.otstoja_2
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "otstoja"
     morphs := ["ot", "stoja"]
     source := [
@@ -1133,7 +1370,7 @@ def f_7 : Form Cell :=
 def f_7_ipf : Form Cell :=
   { id := "istratkova2004_7_ipf"
     lexeme := Lexemes.otstoja_2
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "otstojavam"
     morphs := ["ot", "stoja", "va", "m"]
     source := [
@@ -1143,7 +1380,7 @@ def f_7_ipf : Form Cell :=
 def f_11 : Form Cell :=
   { id := "istratkova2004_11"
     lexeme := Lexemes.izponarazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izponarazprodam"
     morphs := ["iz", "po", "na", "raz", "pro", "dam"]
     source := [
@@ -1153,7 +1390,7 @@ def f_11 : Form Cell :=
 def f_12a : Form Cell :=
   { id := "istratkova2004_12a"
     lexeme := Lexemes.izkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izkaža"
     morphs := ["iz", "kaža"]
     source := [
@@ -1163,7 +1400,7 @@ def f_12a : Form Cell :=
 def f_12b : Form Cell :=
   { id := "istratkova2004_12b"
     lexeme := Lexemes.razkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "razkaža"
     morphs := ["raz", "kaža"]
     source := [
@@ -1173,7 +1410,7 @@ def f_12b : Form Cell :=
 def f_12c : Form Cell :=
   { id := "istratkova2004_12c"
     lexeme := Lexemes.izdam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izdam"
     morphs := ["iz", "dam"]
     source := [
@@ -1183,7 +1420,7 @@ def f_12c : Form Cell :=
 def f_12d : Form Cell :=
   { id := "istratkova2004_12d"
     lexeme := Lexemes.razdam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "razdam"
     morphs := ["raz", "dam"]
     source := [
@@ -1193,7 +1430,7 @@ def f_12d : Form Cell :=
 def f_13a : Form Cell :=
   { id := "istratkova2004_13a"
     lexeme := Lexemes.izrazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izrazkaža"
     morphs := ["iz", "raz", "kaža"]
     source := [
@@ -1203,7 +1440,7 @@ def f_13a : Form Cell :=
 def f_13b : Form Cell :=
   { id := "istratkova2004_13b"
     lexeme := Lexemes.izrazdam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izrazdam"
     morphs := ["iz", "raz", "dam"]
     source := [
@@ -1213,7 +1450,7 @@ def f_13b : Form Cell :=
 def f_14a : Form Cell :=
   { id := "istratkova2004_14a"
     lexeme := Lexemes.nadam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "nadam"
     morphs := ["na", "dam"]
     source := [
@@ -1224,7 +1461,7 @@ def f_14a : Form Cell :=
 def f_14b : Form Cell :=
   { id := "istratkova2004_14b"
     lexeme := Lexemes.nakaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "nakaža"
     morphs := ["na", "kaža"]
     source := [
@@ -1234,7 +1471,7 @@ def f_14b : Form Cell :=
 def f_15 : Form Cell :=
   { id := "istratkova2004_15"
     lexeme := Lexemes.izponakaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izponakaža"
     morphs := ["iz", "po", "na", "kaža"]
     source := [
@@ -1244,7 +1481,7 @@ def f_15 : Form Cell :=
 def f_18a : Form Cell :=
   { id := "istratkova2004_18a"
     lexeme := Lexemes.razpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "razpreprodam"
     morphs := ["raz", "pre", "pro", "dam"]
     source := [
@@ -1255,7 +1492,7 @@ def f_18a : Form Cell :=
 def f_18b : Form Cell :=
   { id := "istratkova2004_18b"
     lexeme := Lexemes.popreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "popreprodam"
     morphs := ["po", "pre", "pro", "dam"]
     source := [
@@ -1265,7 +1502,7 @@ def f_18b : Form Cell :=
 def f_18c : Form Cell :=
   { id := "istratkova2004_18c"
     lexeme := Lexemes.napreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "napreprodam"
     morphs := ["na", "pre", "pro", "dam"]
     judgment := .marginal
@@ -1276,7 +1513,7 @@ def f_18c : Form Cell :=
 def f_18d : Form Cell :=
   { id := "istratkova2004_18d"
     lexeme := Lexemes.naprerazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "naprerazkaža"
     morphs := ["na", "pre", "raz", "kaža"]
     judgment := .ungrammatical
@@ -1287,7 +1524,7 @@ def f_18d : Form Cell :=
 def f_18e : Form Cell :=
   { id := "istratkova2004_18e"
     lexeme := Lexemes.izpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izpreprodam"
     morphs := ["iz", "pre", "pro", "dam"]
     judgment := .marginal
@@ -1298,7 +1535,7 @@ def f_18e : Form Cell :=
 def f_18f : Form Cell :=
   { id := "istratkova2004_18f"
     lexeme := Lexemes.izprerazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izprerazkaža"
     morphs := ["iz", "pre", "raz", "kaža"]
     judgment := .marginal
@@ -1309,7 +1546,7 @@ def f_18f : Form Cell :=
 def f_19a : Form Cell :=
   { id := "istratkova2004_19a"
     lexeme := Lexemes.porazpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "porazpreprodam"
     morphs := ["po", "raz", "pre", "pro", "dam"]
     source := [
@@ -1319,7 +1556,7 @@ def f_19a : Form Cell :=
 def f_19b : Form Cell :=
   { id := "istratkova2004_19b"
     lexeme := Lexemes.izrazpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izrazpreprodam"
     morphs := ["iz", "raz", "pre", "pro", "dam"]
     source := [
@@ -1329,7 +1566,7 @@ def f_19b : Form Cell :=
 def f_20b : Form Cell :=
   { id := "istratkova2004_20b"
     lexeme := Lexemes.napreprodam_2
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "napreprodam"
     morphs := ["na", "pre", "pro", "dam"]
     source := [
@@ -1339,7 +1576,7 @@ def f_20b : Form Cell :=
 def f_20c : Form Cell :=
   { id := "istratkova2004_20c"
     lexeme := Lexemes.naprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "naprodam"
     morphs := ["na", "pro", "dam"]
     source := [
@@ -1349,7 +1586,7 @@ def f_20c : Form Cell :=
 def f_20d : Form Cell :=
   { id := "istratkova2004_20d"
     lexeme := Lexemes.ponaprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "ponaprodam"
     morphs := ["po", "na", "pro", "dam"]
     source := [
@@ -1359,7 +1596,7 @@ def f_20d : Form Cell :=
 def f_20e : Form Cell :=
   { id := "istratkova2004_20e"
     lexeme := Lexemes.narazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "narazprodam"
     morphs := ["na", "raz", "pro", "dam"]
     judgment := .ungrammatical
@@ -1370,7 +1607,7 @@ def f_20e : Form Cell :=
 def f_20f : Form Cell :=
   { id := "istratkova2004_20f"
     lexeme := Lexemes.iznaprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "iznaprodam"
     morphs := ["iz", "na", "pro", "dam"]
     judgment := .ungrammatical
@@ -1382,7 +1619,7 @@ def f_20f : Form Cell :=
 def f_21a : Form Cell :=
   { id := "istratkova2004_21a"
     lexeme := Lexemes.izponaprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izponaprodam"
     morphs := ["iz", "po", "na", "pro", "dam"]
     source := [
@@ -1393,7 +1630,7 @@ def f_21a : Form Cell :=
 def f_21b : Form Cell :=
   { id := "istratkova2004_21b"
     lexeme := Lexemes.izporazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izporazprodam"
     morphs := ["iz", "po", "raz", "pro", "dam"]
     source := [
@@ -1403,7 +1640,7 @@ def f_21b : Form Cell :=
 def f_21c : Form Cell :=
   { id := "istratkova2004_21c"
     lexeme := Lexemes.izpopreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izpopreprodam"
     morphs := ["iz", "po", "pre", "pro", "dam"]
     source := [
@@ -1413,7 +1650,7 @@ def f_21c : Form Cell :=
 def f_23b : Form Cell :=
   { id := "istratkova2004_23b"
     lexeme := Lexemes.porazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "porazprodam"
     morphs := ["po", "raz", "pro", "dam"]
     source := [
@@ -1423,7 +1660,7 @@ def f_23b : Form Cell :=
 def f_23d : Form Cell :=
   { id := "istratkova2004_23d"
     lexeme := Lexemes.poizprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poizprodam"
     morphs := ["po", "iz", "pro", "dam"]
     source := [
@@ -1433,7 +1670,7 @@ def f_23d : Form Cell :=
 def f_23e : Form Cell :=
   { id := "istratkova2004_23e"
     lexeme := Lexemes.poprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poprodam"
     morphs := ["po", "pro", "dam"]
     source := [
@@ -1443,7 +1680,7 @@ def f_23e : Form Cell :=
 def f_23f : Form Cell :=
   { id := "istratkova2004_23f"
     lexeme := Lexemes.poprodavam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poprodavam"
     morphs := ["po", "pro", "da", "va", "m"]
     source := [
@@ -1453,7 +1690,7 @@ def f_23f : Form Cell :=
 def f_24a : Form Cell :=
   { id := "istratkova2004_24a"
     lexeme := Lexemes.zaizponareda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaizponared'a"
     morphs := ["za", "iz", "po", "nared'a"]
     judgment := .ungrammatical
@@ -1464,7 +1701,7 @@ def f_24a : Form Cell :=
 def f_24a_alt : Form Cell :=
   { id := "istratkova2004_24a_alt"
     lexeme := Lexemes.zaizponareda
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaizponareždam"
     morphs := ["za", "iz", "po", "narežd", "a", "m"]
     source := [
@@ -1474,7 +1711,7 @@ def f_24a_alt : Form Cell :=
 def f_24b : Form Cell :=
   { id := "istratkova2004_24b"
     lexeme := Lexemes.zapeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zapeja"
     morphs := ["za", "peja"]
     source := [
@@ -1484,7 +1721,7 @@ def f_24b : Form Cell :=
 def f_24b_ipf : Form Cell :=
   { id := "istratkova2004_24b_ipf"
     lexeme := Lexemes.zapeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zap'avam"
     morphs := ["za", "p'a", "va", "m"]
     source := [
@@ -1494,7 +1731,7 @@ def f_24b_ipf : Form Cell :=
 def f_25a : Form Cell :=
   { id := "istratkova2004_25a"
     lexeme := Lexemes.doprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doprodam"
     morphs := ["do", "pro", "dam"]
     source := [
@@ -1504,7 +1741,7 @@ def f_25a : Form Cell :=
 def f_25b : Form Cell :=
   { id := "istratkova2004_25b"
     lexeme := Lexemes.dopreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "dopreprodam"
     morphs := ["do", "pre", "pro", "dam"]
     source := [
@@ -1514,7 +1751,7 @@ def f_25b : Form Cell :=
 def f_25b_alt : Form Cell :=
   { id := "istratkova2004_25b_alt"
     lexeme := Lexemes.dopreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "predoprodam"
     morphs := ["pre", "do", "prodam"]
     judgment := .ungrammatical
@@ -1525,7 +1762,7 @@ def f_25b_alt : Form Cell :=
 def f_25c1 : Form Cell :=
   { id := "istratkova2004_25c1"
     lexeme := Lexemes.dorazpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "dorazpreprodam"
     morphs := ["do", "raz", "pre", "pro", "dam"]
     source := [
@@ -1535,7 +1772,7 @@ def f_25c1 : Form Cell :=
 def f_25c2 : Form Cell :=
   { id := "istratkova2004_25c2"
     lexeme := Lexemes.doprerazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doprerazprodam"
     morphs := ["do", "pre", "raz", "pro", "dam"]
     source := [
@@ -1545,7 +1782,7 @@ def f_25c2 : Form Cell :=
 def f_25d : Form Cell :=
   { id := "istratkova2004_25d"
     lexeme := Lexemes.doizporazpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "doizporazpreprodam"
     morphs := ["do", "iz", "po", "raz", "pre", "pro", "dam"]
     source := [
@@ -1555,7 +1792,7 @@ def f_25d : Form Cell :=
 def f_25e : Form Cell :=
   { id := "istratkova2004_25e"
     lexeme := Lexemes.podoizrazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "podoizrazprodam"
     morphs := ["po", "do", "iz", "raz", "pro", "dam"]
     source := [
@@ -1565,7 +1802,7 @@ def f_25e : Form Cell :=
 def f_25f : Form Cell :=
   { id := "istratkova2004_25f"
     lexeme := Lexemes.zadoizponarazpreprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zadoizponarazpreprodam"
     morphs := ["za", "do", "iz", "po", "na", "raz", "pre", "pro", "dam"]
     judgment := .marginal
@@ -1576,7 +1813,7 @@ def f_25f : Form Cell :=
 def f_25g : Form Cell :=
   { id := "istratkova2004_25g"
     lexeme := Lexemes.dopeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "dopeja"
     morphs := ["do", "peja"]
     source := [
@@ -1586,7 +1823,7 @@ def f_25g : Form Cell :=
 def f_25g_ipf : Form Cell :=
   { id := "istratkova2004_25g_ipf"
     lexeme := Lexemes.dopeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "dop'avam"
     morphs := ["do", "p'a", "va", "m"]
     source := [
@@ -1596,7 +1833,7 @@ def f_25g_ipf : Form Cell :=
 def f_26a : Form Cell :=
   { id := "istratkova2004_26a"
     lexeme := Lexemes.popeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "popeja"
     morphs := ["po", "peja"]
     source := [
@@ -1606,7 +1843,7 @@ def f_26a : Form Cell :=
 def f_26a_ipf : Form Cell :=
   { id := "istratkova2004_26a_ipf"
     lexeme := Lexemes.popeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "pop'avam"
     morphs := ["po", "p'a", "va", "m"]
     source := [
@@ -1616,7 +1853,7 @@ def f_26a_ipf : Form Cell :=
 def f_26b : Form Cell :=
   { id := "istratkova2004_26b"
     lexeme := Lexemes.poigraja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poigraja"
     morphs := ["po", "igraja"]
     source := [
@@ -1626,7 +1863,7 @@ def f_26b : Form Cell :=
 def f_26b_ipf : Form Cell :=
   { id := "istratkova2004_26b_ipf"
     lexeme := Lexemes.poigraja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poigravam"
     morphs := ["po", "igra", "va", "m"]
     source := [
@@ -1636,7 +1873,7 @@ def f_26b_ipf : Form Cell :=
 def f_27b : Form Cell :=
   { id := "istratkova2004_27b"
     lexeme := Lexemes.izprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izprodam"
     morphs := ["iz", "pro", "dam"]
     judgment := .marginal
@@ -1648,7 +1885,7 @@ def f_27b : Form Cell :=
 def f_27c : Form Cell :=
   { id := "istratkova2004_27c"
     lexeme := Lexemes.izpoprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izpoprodam"
     morphs := ["iz", "po", "pro", "dam"]
     source := [
@@ -1659,7 +1896,7 @@ def f_27c : Form Cell :=
 def f_28a : Form Cell :=
   { id := "istratkova2004_28a"
     lexeme := Lexemes.iznarazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "iznarazkaža"
     morphs := ["iz", "na", "raz", "kaža"]
     judgment := .ungrammatical
@@ -1670,7 +1907,7 @@ def f_28a : Form Cell :=
 def f_28b : Form Cell :=
   { id := "istratkova2004_28b"
     lexeme := Lexemes.izrazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izrazkaža"
     morphs := ["iz", "raz", "kaža"]
     judgment := .marginal
@@ -1681,7 +1918,7 @@ def f_28b : Form Cell :=
 def f_28c : Form Cell :=
   { id := "istratkova2004_28c"
     lexeme := Lexemes.izporazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izporazkaža"
     morphs := ["iz", "po", "raz", "kaža"]
     source := [
@@ -1691,7 +1928,7 @@ def f_28c : Form Cell :=
 def f_28d : Form Cell :=
   { id := "istratkova2004_28d"
     lexeme := Lexemes.izponarazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izponarazkaža"
     morphs := ["iz", "po", "na", "raz", "kaža"]
     source := [
@@ -1701,7 +1938,7 @@ def f_28d : Form Cell :=
 def f_29 : Form Cell :=
   { id := "istratkova2004_29"
     lexeme := Lexemes.zaizponarazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaizponarazkaža"
     morphs := ["za", "iz", "po", "na", "raz", "kaža"]
     source := [
@@ -1711,7 +1948,7 @@ def f_29 : Form Cell :=
 def f_29_alt : Form Cell :=
   { id := "istratkova2004_29_alt"
     lexeme := Lexemes.zaizponarazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "zaponarazkaža"
     morphs := ["za", "po", "na", "raz", "kaža"]
     judgment := .ungrammatical
@@ -1722,7 +1959,7 @@ def f_29_alt : Form Cell :=
 def f_30b : Form Cell :=
   { id := "istratkova2004_30b"
     lexeme := Lexemes.prerazprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "prerazprodam"
     morphs := ["pre", "raz", "pro", "dam"]
     judgment := .marginal
@@ -1733,7 +1970,7 @@ def f_30b : Form Cell :=
 def f_33a : Form Cell :=
   { id := "istratkova2004_33a"
     lexeme := Lexemes.izpoproceta
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izpopročeta"
     morphs := ["iz", "po", "pro", "četa"]
     source := [
@@ -1743,7 +1980,7 @@ def f_33a : Form Cell :=
 def f_34a : Form Cell :=
   { id := "istratkova2004_34a"
     lexeme := Lexemes.pozapeja
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "pozapeja"
     morphs := ["po", "za", "peja"]
     source := [
@@ -1753,7 +1990,7 @@ def f_34a : Form Cell :=
 def f_35a : Form Cell :=
   { id := "istratkova2004_35a"
     lexeme := Lexemes.izponareza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izponareža"
     morphs := ["iz", "po", "na", "reža"]
     source := [
@@ -1763,7 +2000,7 @@ def f_35a : Form Cell :=
 def t3_na_po_pro_dam : Form Cell :=
   { id := "istratkova2004_t3_na_po_pro_dam"
     lexeme := Lexemes.napoprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "napoprodam"
     morphs := ["na", "po", "pro", "dam"]
     judgment := .ungrammatical
@@ -1774,7 +2011,7 @@ def t3_na_po_pro_dam : Form Cell :=
 def t3_raz_po_pro_dam : Form Cell :=
   { id := "istratkova2004_t3_raz_po_pro_dam"
     lexeme := Lexemes.razpoprodam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "razpoprodam"
     morphs := ["raz", "po", "pro", "dam"]
     judgment := .ungrammatical
@@ -1785,7 +2022,7 @@ def t3_raz_po_pro_dam : Form Cell :=
 def t2_pre_na_raz_dam : Form Cell :=
   { id := "istratkova2004_t2_pre_na_raz_dam"
     lexeme := Lexemes.prenarazdam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "prenarazdam"
     morphs := ["pre", "na", "raz", "dam"]
     judgment := .ungrammatical
@@ -1796,7 +2033,7 @@ def t2_pre_na_raz_dam : Form Cell :=
 def t2_po_pre_na_raz_dam : Form Cell :=
   { id := "istratkova2004_t2_po_pre_na_raz_dam"
     lexeme := Lexemes.poprenarazdam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "poprenarazdam"
     morphs := ["po", "pre", "na", "raz", "dam"]
     judgment := .ungrammatical
@@ -1807,7 +2044,7 @@ def t2_po_pre_na_raz_dam : Form Cell :=
 def t2_na_pre_raz_dam : Form Cell :=
   { id := "istratkova2004_t2_na_pre_raz_dam"
     lexeme := Lexemes.naprerazdam
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "naprerazdam"
     morphs := ["na", "pre", "raz", "dam"]
     judgment := .ungrammatical
@@ -1818,7 +2055,7 @@ def t2_na_pre_raz_dam : Form Cell :=
 def t1_po_na_raz_kazha : Form Cell :=
   { id := "istratkova2004_t1_po_na_raz_kazha"
     lexeme := Lexemes.ponarazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "ponarazkaža"
     morphs := ["po", "na", "raz", "kaža"]
     source := [
@@ -1828,12 +2065,257 @@ def t1_po_na_raz_kazha : Form Cell :=
 def t1_iz_po_na_pre_raz_kazha : Form Cell :=
   { id := "istratkova2004_t1_iz_po_na_pre_raz_kazha"
     lexeme := Lexemes.izponaprerazkaza
-    cell := prs_1sg
+    cell := .prs_1sg
     form := "izponaprerazkaža"
     morphs := ["iz", "po", "na", "pre", "raz", "kaža"]
     source := [
       ⟨"istratkova-2004", "Table 1"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .zapisa => fun
+    | .prs_1sg => [Wordlist.f_1a, Wordlist.f_1a_ipf]
+  | .napisa => fun
+    | .prs_1sg => [Wordlist.f_1b, Wordlist.f_1b_ipf]
+  | .prepisa => fun
+    | .prs_1sg => [Wordlist.f_1c, Wordlist.f_1c_ipf]
+  | .podpisa => fun
+    | .prs_1sg => [Wordlist.f_1d, Wordlist.f_1d_ipf]
+  | .doveda => fun
+    | .prs_1sg => [Wordlist.f_1e, Wordlist.f_1e_ipf]
+  | .zaveda => fun
+    | .prs_1sg => [Wordlist.f_1f, Wordlist.f_1f_ipf]
+  | .izveda => fun
+    | .prs_1sg => [Wordlist.f_1g, Wordlist.f_1g_ipf]
+  | .vida => fun
+    | .prs_1sg => [Wordlist.f_1h, Wordlist.f_1h_ipf]
+  | .zavida => fun
+    | .prs_1sg => [Wordlist.f_1i, Wordlist.f_1i_ipf]
+  | .obuja => fun
+    | .prs_1sg => [Wordlist.f_1j, Wordlist.f_1j_ipf]
+  | .preobuja => fun
+    | .prs_1sg => [Wordlist.f_1k, Wordlist.f_1k_ipf]
+  | .misla => fun
+    | .prs_1sg => [Wordlist.f_2a]
+  | .obicam => fun
+    | .prs_1sg => [Wordlist.f_2b]
+  | .znam => fun
+    | .prs_1sg => [Wordlist.f_2c]
+  | .blesta => fun
+    | .prs_1sg => [Wordlist.f_2d]
+  | .spa => fun
+    | .prs_1sg => [Wordlist.f_2e]
+  | .pisa => fun
+    | .prs_1sg => [Wordlist.f_2f]
+  | .ziveja => fun
+    | .prs_1sg => [Wordlist.f_2g]
+  | .ceta => fun
+    | .prs_1sg => [Wordlist.f_2h]
+  | .izmisla => fun
+    | .prs_1sg => [Wordlist.f_3a, Wordlist.f_3a_ipf]
+  | .zaobicam => fun
+    | .prs_1sg => [Wordlist.f_3b, Wordlist.f_3b_ipf]
+  | .poznam => fun
+    | .prs_1sg => [Wordlist.f_3c, Wordlist.f_3c_ipf]
+  | .zablesta => fun
+    | .prs_1sg => [Wordlist.f_3d, Wordlist.f_3d_ipf]
+  | .blesna => fun
+    | .prs_1sg => [Wordlist.f_3e, Wordlist.f_3e_ipf]
+  | .zaspa => fun
+    | .prs_1sg => [Wordlist.f_3f, Wordlist.f_3f_ipf]
+  | .doziveja => fun
+    | .prs_1sg => [Wordlist.f_3h, Wordlist.f_3h_ipf]
+  | .proceta => fun
+    | .prs_1sg => [Wordlist.f_3i, Wordlist.f_3i_ipf]
+  | .kupa => fun
+    | .prs_1sg => [Wordlist.f_4a, Wordlist.f_4a_ipf]
+  | .dam => fun
+    | .prs_1sg => [Wordlist.f_4b, Wordlist.f_4b_ipf]
+  | .izkupa => fun
+    | .prs_1sg => [Wordlist.f_5a, Wordlist.f_5a_ipf]
+  | .prodam => fun
+    | .prs_1sg => [Wordlist.f_5b, Wordlist.f_5b_ipf]
+  | .zavisa => fun
+    | .prs_1sg => [Wordlist.f_6a]
+  | .visa => fun
+    | .prs_1sg => [Wordlist.f_6a_base]
+  | .podleza => fun
+    | .prs_1sg => [Wordlist.f_6b]
+  | .leza => fun
+    | .prs_1sg => [Wordlist.f_6b_base]
+  | .predcuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c]
+  | .cuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c_base]
+  | .predsestvam => fun
+    | .prs_1sg => [Wordlist.f_6d]
+  | .sestvam => fun
+    | .prs_1sg => [Wordlist.f_6d_base]
+  | .predstoja => fun
+    | .prs_1sg => [Wordlist.f_6e]
+  | .stoja => fun
+    | .prs_1sg => [Wordlist.f_6e_base]
+  | .otstoja => fun
+    | .prs_1sg => [Wordlist.f_6f]
+  | .otstoja_2 => fun
+    | .prs_1sg => [Wordlist.f_7, Wordlist.f_7_ipf]
+  | .izponarazprodam => fun
+    | .prs_1sg => [Wordlist.f_11]
+  | .izkaza => fun
+    | .prs_1sg => [Wordlist.f_12a]
+  | .razkaza => fun
+    | .prs_1sg => [Wordlist.f_12b]
+  | .izdam => fun
+    | .prs_1sg => [Wordlist.f_12c]
+  | .razdam => fun
+    | .prs_1sg => [Wordlist.f_12d]
+  | .izrazkaza => fun
+    | .prs_1sg => [Wordlist.f_13a]
+  | .izrazdam => fun
+    | .prs_1sg => [Wordlist.f_13b]
+  | .nadam => fun
+    | .prs_1sg => [Wordlist.f_14a]
+  | .nakaza => fun
+    | .prs_1sg => [Wordlist.f_14b]
+  | .izponakaza => fun
+    | .prs_1sg => [Wordlist.f_15]
+  | .razpreprodam => fun
+    | .prs_1sg => [Wordlist.f_18a]
+  | .popreprodam => fun
+    | .prs_1sg => [Wordlist.f_18b]
+  | .porazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_19a]
+  | .izrazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_19b]
+  | .napreprodam_2 => fun
+    | .prs_1sg => [Wordlist.f_20b]
+  | .naprodam => fun
+    | .prs_1sg => [Wordlist.f_20c]
+  | .ponaprodam => fun
+    | .prs_1sg => [Wordlist.f_20d]
+  | .izponaprodam => fun
+    | .prs_1sg => [Wordlist.f_21a]
+  | .izporazprodam => fun
+    | .prs_1sg => [Wordlist.f_21b]
+  | .izpopreprodam => fun
+    | .prs_1sg => [Wordlist.f_21c]
+  | .porazprodam => fun
+    | .prs_1sg => [Wordlist.f_23b]
+  | .poizprodam => fun
+    | .prs_1sg => [Wordlist.f_23d]
+  | .poprodam => fun
+    | .prs_1sg => [Wordlist.f_23e]
+  | .poprodavam => fun
+    | .prs_1sg => [Wordlist.f_23f]
+  | .zaizponareda => fun
+    | .prs_1sg => [Wordlist.f_24a_alt]
+  | .zapeja => fun
+    | .prs_1sg => [Wordlist.f_24b, Wordlist.f_24b_ipf]
+  | .doprodam => fun
+    | .prs_1sg => [Wordlist.f_25a]
+  | .dopreprodam => fun
+    | .prs_1sg => [Wordlist.f_25b]
+  | .dorazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25c1]
+  | .doprerazprodam => fun
+    | .prs_1sg => [Wordlist.f_25c2]
+  | .doizporazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25d]
+  | .podoizrazprodam => fun
+    | .prs_1sg => [Wordlist.f_25e]
+  | .dopeja => fun
+    | .prs_1sg => [Wordlist.f_25g, Wordlist.f_25g_ipf]
+  | .popeja => fun
+    | .prs_1sg => [Wordlist.f_26a, Wordlist.f_26a_ipf]
+  | .poigraja => fun
+    | .prs_1sg => [Wordlist.f_26b, Wordlist.f_26b_ipf]
+  | .izpoprodam => fun
+    | .prs_1sg => [Wordlist.f_27c]
+  | .izporazkaza => fun
+    | .prs_1sg => [Wordlist.f_28c]
+  | .izponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_28d]
+  | .zaizponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_29]
+  | .izpoproceta => fun
+    | .prs_1sg => [Wordlist.f_33a]
+  | .pozapeja => fun
+    | .prs_1sg => [Wordlist.f_34a]
+  | .izponareza => fun
+    | .prs_1sg => [Wordlist.f_35a]
+  | .ponarazkaza => fun
+    | .prs_1sg => [Wordlist.t1_po_na_raz_kazha]
+  | .izponaprerazkaza => fun
+    | .prs_1sg => [Wordlist.t1_iz_po_na_pre_raz_kazha]
+  | _ => fun _ => []
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | .zavisa => fun
+    | .prs_1sg => [Wordlist.f_6a_alt]
+  | .podleza => fun
+    | .prs_1sg => [Wordlist.f_6b_alt]
+  | .predcuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c_alt]
+  | .predsestvam => fun
+    | .prs_1sg => [Wordlist.f_6d_alt]
+  | .predstoja => fun
+    | .prs_1sg => [Wordlist.f_6e_alt]
+  | .otstoja => fun
+    | .prs_1sg => [Wordlist.f_6f_alt]
+  | .izrazkaza => fun
+    | .prs_1sg => [Wordlist.f_28b]
+  | .napreprodam => fun
+    | .prs_1sg => [Wordlist.f_18c]
+  | .naprerazkaza => fun
+    | .prs_1sg => [Wordlist.f_18d]
+  | .izpreprodam => fun
+    | .prs_1sg => [Wordlist.f_18e]
+  | .izprerazkaza => fun
+    | .prs_1sg => [Wordlist.f_18f]
+  | .narazprodam => fun
+    | .prs_1sg => [Wordlist.f_20e]
+  | .iznaprodam => fun
+    | .prs_1sg => [Wordlist.f_20f]
+  | .zaizponareda => fun
+    | .prs_1sg => [Wordlist.f_24a]
+  | .dopreprodam => fun
+    | .prs_1sg => [Wordlist.f_25b_alt]
+  | .zadoizponarazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25f]
+  | .izprodam => fun
+    | .prs_1sg => [Wordlist.f_27b]
+  | .iznarazkaza => fun
+    | .prs_1sg => [Wordlist.f_28a]
+  | .zaizponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_29_alt]
+  | .prerazprodam => fun
+    | .prs_1sg => [Wordlist.f_30b]
+  | .napoprodam => fun
+    | .prs_1sg => [Wordlist.t3_na_po_pro_dam]
+  | .razpoprodam => fun
+    | .prs_1sg => [Wordlist.t3_raz_po_pro_dam]
+  | .prenarazdam => fun
+    | .prs_1sg => [Wordlist.t2_pre_na_raz_dam]
+  | .poprenarazdam => fun
+    | .prs_1sg => [Wordlist.t2_po_pre_na_raz_dam]
+  | .naprerazdam => fun
+    | .prs_1sg => [Wordlist.t2_na_pre_raz_dam]
+  | _ => fun _ => []
+
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `imperfective`. -/
+  | imperfective
+  /-- The relation the source names `prefixation`. -/
+  | prefixation
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .imperfective => "imperfective"
+  | .prefixation => "prefixation"
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -2336,29 +2818,209 @@ def t1_iz_po_na_pre_raz_kazha.analysis : Analysis :=
   { form := t1_iz_po_na_pre_raz_kazha,
     stack := some "completive iz-, distributive po-, cumulative na-, repetitive pre-, lexical raz-" }
 
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .zapisa => fun
+    | .prs_1sg => [Wordlist.f_1a.analysis, Wordlist.f_1a_ipf.analysis]
+  | .napisa => fun
+    | .prs_1sg => [Wordlist.f_1b.analysis, Wordlist.f_1b_ipf.analysis]
+  | .prepisa => fun
+    | .prs_1sg => [Wordlist.f_1c.analysis, Wordlist.f_1c_ipf.analysis]
+  | .podpisa => fun
+    | .prs_1sg => [Wordlist.f_1d.analysis, Wordlist.f_1d_ipf.analysis]
+  | .doveda => fun
+    | .prs_1sg => [Wordlist.f_1e.analysis, Wordlist.f_1e_ipf.analysis]
+  | .zaveda => fun
+    | .prs_1sg => [Wordlist.f_1f.analysis, Wordlist.f_1f_ipf.analysis]
+  | .izveda => fun
+    | .prs_1sg => [Wordlist.f_1g.analysis, Wordlist.f_1g_ipf.analysis]
+  | .vida => fun
+    | .prs_1sg => [Wordlist.f_1h.analysis, Wordlist.f_1h_ipf.analysis]
+  | .zavida => fun
+    | .prs_1sg => [Wordlist.f_1i.analysis, Wordlist.f_1i_ipf.analysis]
+  | .obuja => fun
+    | .prs_1sg => [Wordlist.f_1j.analysis, Wordlist.f_1j_ipf.analysis]
+  | .preobuja => fun
+    | .prs_1sg => [Wordlist.f_1k.analysis, Wordlist.f_1k_ipf.analysis]
+  | .misla => fun
+    | .prs_1sg => [Wordlist.f_2a.analysis]
+  | .obicam => fun
+    | .prs_1sg => [Wordlist.f_2b.analysis]
+  | .znam => fun
+    | .prs_1sg => [Wordlist.f_2c.analysis]
+  | .blesta => fun
+    | .prs_1sg => [Wordlist.f_2d.analysis]
+  | .spa => fun
+    | .prs_1sg => [Wordlist.f_2e.analysis]
+  | .pisa => fun
+    | .prs_1sg => [Wordlist.f_2f.analysis]
+  | .ziveja => fun
+    | .prs_1sg => [Wordlist.f_2g.analysis]
+  | .ceta => fun
+    | .prs_1sg => [Wordlist.f_2h.analysis]
+  | .izmisla => fun
+    | .prs_1sg => [Wordlist.f_3a.analysis, Wordlist.f_3a_ipf.analysis]
+  | .zaobicam => fun
+    | .prs_1sg => [Wordlist.f_3b.analysis, Wordlist.f_3b_ipf.analysis]
+  | .poznam => fun
+    | .prs_1sg => [Wordlist.f_3c.analysis, Wordlist.f_3c_ipf.analysis]
+  | .zablesta => fun
+    | .prs_1sg => [Wordlist.f_3d.analysis, Wordlist.f_3d_ipf.analysis]
+  | .blesna => fun
+    | .prs_1sg => [Wordlist.f_3e.analysis, Wordlist.f_3e_ipf.analysis]
+  | .zaspa => fun
+    | .prs_1sg => [Wordlist.f_3f.analysis, Wordlist.f_3f_ipf.analysis]
+  | .doziveja => fun
+    | .prs_1sg => [Wordlist.f_3h.analysis, Wordlist.f_3h_ipf.analysis]
+  | .proceta => fun
+    | .prs_1sg => [Wordlist.f_3i.analysis, Wordlist.f_3i_ipf.analysis]
+  | .kupa => fun
+    | .prs_1sg => [Wordlist.f_4a.analysis, Wordlist.f_4a_ipf.analysis]
+  | .dam => fun
+    | .prs_1sg => [Wordlist.f_4b.analysis, Wordlist.f_4b_ipf.analysis]
+  | .izkupa => fun
+    | .prs_1sg => [Wordlist.f_5a.analysis, Wordlist.f_5a_ipf.analysis]
+  | .prodam => fun
+    | .prs_1sg => [Wordlist.f_5b.analysis, Wordlist.f_5b_ipf.analysis]
+  | .zavisa => fun
+    | .prs_1sg => [Wordlist.f_6a.analysis]
+  | .visa => fun
+    | .prs_1sg => [Wordlist.f_6a_base.analysis]
+  | .podleza => fun
+    | .prs_1sg => [Wordlist.f_6b.analysis]
+  | .leza => fun
+    | .prs_1sg => [Wordlist.f_6b_base.analysis]
+  | .predcuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c.analysis]
+  | .cuvstvam => fun
+    | .prs_1sg => [Wordlist.f_6c_base.analysis]
+  | .predsestvam => fun
+    | .prs_1sg => [Wordlist.f_6d.analysis]
+  | .sestvam => fun
+    | .prs_1sg => [Wordlist.f_6d_base.analysis]
+  | .predstoja => fun
+    | .prs_1sg => [Wordlist.f_6e.analysis]
+  | .stoja => fun
+    | .prs_1sg => [Wordlist.f_6e_base.analysis]
+  | .otstoja => fun
+    | .prs_1sg => [Wordlist.f_6f.analysis]
+  | .otstoja_2 => fun
+    | .prs_1sg => [Wordlist.f_7.analysis, Wordlist.f_7_ipf.analysis]
+  | .izponarazprodam => fun
+    | .prs_1sg => [Wordlist.f_11.analysis]
+  | .izkaza => fun
+    | .prs_1sg => [Wordlist.f_12a.analysis]
+  | .razkaza => fun
+    | .prs_1sg => [Wordlist.f_12b.analysis]
+  | .izdam => fun
+    | .prs_1sg => [Wordlist.f_12c.analysis]
+  | .razdam => fun
+    | .prs_1sg => [Wordlist.f_12d.analysis]
+  | .izrazkaza => fun
+    | .prs_1sg => [Wordlist.f_13a.analysis]
+  | .izrazdam => fun
+    | .prs_1sg => [Wordlist.f_13b.analysis]
+  | .nadam => fun
+    | .prs_1sg => [Wordlist.f_14a.analysis]
+  | .nakaza => fun
+    | .prs_1sg => [Wordlist.f_14b.analysis]
+  | .izponakaza => fun
+    | .prs_1sg => [Wordlist.f_15.analysis]
+  | .razpreprodam => fun
+    | .prs_1sg => [Wordlist.f_18a.analysis]
+  | .popreprodam => fun
+    | .prs_1sg => [Wordlist.f_18b.analysis]
+  | .porazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_19a.analysis]
+  | .izrazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_19b.analysis]
+  | .napreprodam_2 => fun
+    | .prs_1sg => [Wordlist.f_20b.analysis]
+  | .naprodam => fun
+    | .prs_1sg => [Wordlist.f_20c.analysis]
+  | .ponaprodam => fun
+    | .prs_1sg => [Wordlist.f_20d.analysis]
+  | .izponaprodam => fun
+    | .prs_1sg => [Wordlist.f_21a.analysis]
+  | .izporazprodam => fun
+    | .prs_1sg => [Wordlist.f_21b.analysis]
+  | .izpopreprodam => fun
+    | .prs_1sg => [Wordlist.f_21c.analysis]
+  | .porazprodam => fun
+    | .prs_1sg => [Wordlist.f_23b.analysis]
+  | .poizprodam => fun
+    | .prs_1sg => [Wordlist.f_23d.analysis]
+  | .poprodam => fun
+    | .prs_1sg => [Wordlist.f_23e.analysis]
+  | .poprodavam => fun
+    | .prs_1sg => [Wordlist.f_23f.analysis]
+  | .zaizponareda => fun
+    | .prs_1sg => [Wordlist.f_24a_alt.analysis]
+  | .zapeja => fun
+    | .prs_1sg => [Wordlist.f_24b.analysis, Wordlist.f_24b_ipf.analysis]
+  | .doprodam => fun
+    | .prs_1sg => [Wordlist.f_25a.analysis]
+  | .dopreprodam => fun
+    | .prs_1sg => [Wordlist.f_25b.analysis]
+  | .dorazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25c1.analysis]
+  | .doprerazprodam => fun
+    | .prs_1sg => [Wordlist.f_25c2.analysis]
+  | .doizporazpreprodam => fun
+    | .prs_1sg => [Wordlist.f_25d.analysis]
+  | .podoizrazprodam => fun
+    | .prs_1sg => [Wordlist.f_25e.analysis]
+  | .dopeja => fun
+    | .prs_1sg => [Wordlist.f_25g.analysis, Wordlist.f_25g_ipf.analysis]
+  | .popeja => fun
+    | .prs_1sg => [Wordlist.f_26a.analysis, Wordlist.f_26a_ipf.analysis]
+  | .poigraja => fun
+    | .prs_1sg => [Wordlist.f_26b.analysis, Wordlist.f_26b_ipf.analysis]
+  | .izpoprodam => fun
+    | .prs_1sg => [Wordlist.f_27c.analysis]
+  | .izporazkaza => fun
+    | .prs_1sg => [Wordlist.f_28c.analysis]
+  | .izponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_28d.analysis]
+  | .zaizponarazkaza => fun
+    | .prs_1sg => [Wordlist.f_29.analysis]
+  | .izpoproceta => fun
+    | .prs_1sg => [Wordlist.f_33a.analysis]
+  | .pozapeja => fun
+    | .prs_1sg => [Wordlist.f_34a.analysis]
+  | .izponareza => fun
+    | .prs_1sg => [Wordlist.f_35a.analysis]
+  | .ponarazkaza => fun
+    | .prs_1sg => [Wordlist.t1_po_na_raz_kazha.analysis]
+  | .izponaprerazkaza => fun
+    | .prs_1sg => [Wordlist.t1_iz_po_na_pre_raz_kazha.analysis]
+  | _ => fun _ => []
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.zapisa, Lexemes.napisa, Lexemes.prepisa, Lexemes.podpisa,
-  Lexemes.doveda, Lexemes.zaveda, Lexemes.izveda, Lexemes.vida, Lexemes.zavida, Lexemes.obuja,
-  Lexemes.preobuja, Lexemes.misla, Lexemes.obicam, Lexemes.znam, Lexemes.blesta, Lexemes.spa,
-  Lexemes.pisa, Lexemes.ziveja, Lexemes.ceta, Lexemes.izmisla, Lexemes.zaobicam, Lexemes.poznam,
-  Lexemes.zablesta, Lexemes.blesna, Lexemes.zaspa, Lexemes.doziveja, Lexemes.proceta, Lexemes.kupa,
-  Lexemes.dam, Lexemes.izkupa, Lexemes.prodam, Lexemes.zavisa, Lexemes.visa, Lexemes.podleza,
-  Lexemes.leza, Lexemes.predcuvstvam, Lexemes.cuvstvam, Lexemes.predsestvam, Lexemes.sestvam,
-  Lexemes.predstoja, Lexemes.stoja, Lexemes.otstoja, Lexemes.otstoja_2, Lexemes.izponarazprodam,
-  Lexemes.izkaza, Lexemes.razkaza, Lexemes.izdam, Lexemes.razdam, Lexemes.izrazkaza,
-  Lexemes.izrazdam, Lexemes.nadam, Lexemes.nakaza, Lexemes.izponakaza, Lexemes.razpreprodam,
-  Lexemes.popreprodam, Lexemes.napreprodam, Lexemes.naprerazkaza, Lexemes.izpreprodam,
-  Lexemes.izprerazkaza, Lexemes.porazpreprodam, Lexemes.izrazpreprodam, Lexemes.napreprodam_2,
-  Lexemes.naprodam, Lexemes.ponaprodam, Lexemes.narazprodam, Lexemes.iznaprodam,
-  Lexemes.izponaprodam, Lexemes.izporazprodam, Lexemes.izpopreprodam, Lexemes.porazprodam,
-  Lexemes.poizprodam, Lexemes.poprodam, Lexemes.poprodavam, Lexemes.zaizponareda, Lexemes.zapeja,
-  Lexemes.doprodam, Lexemes.dopreprodam, Lexemes.dorazpreprodam, Lexemes.doprerazprodam,
-  Lexemes.doizporazpreprodam, Lexemes.podoizrazprodam, Lexemes.zadoizponarazpreprodam,
-  Lexemes.dopeja, Lexemes.popeja, Lexemes.poigraja, Lexemes.izprodam, Lexemes.izpoprodam,
-  Lexemes.iznarazkaza, Lexemes.izporazkaza, Lexemes.izponarazkaza, Lexemes.zaizponarazkaza,
-  Lexemes.prerazprodam, Lexemes.izpoproceta, Lexemes.pozapeja, Lexemes.izponareza,
-  Lexemes.napoprodam, Lexemes.razpoprodam, Lexemes.prenarazdam, Lexemes.poprenarazdam,
-  Lexemes.naprerazdam, Lexemes.ponarazkaza, Lexemes.izponaprerazkaza]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.zapisa, Lexemes.napisa, Lexemes.prepisa,
+  Lexemes.podpisa, Lexemes.doveda, Lexemes.zaveda, Lexemes.izveda, Lexemes.vida, Lexemes.zavida,
+  Lexemes.obuja, Lexemes.preobuja, Lexemes.misla, Lexemes.obicam, Lexemes.znam, Lexemes.blesta,
+  Lexemes.spa, Lexemes.pisa, Lexemes.ziveja, Lexemes.ceta, Lexemes.izmisla, Lexemes.zaobicam,
+  Lexemes.poznam, Lexemes.zablesta, Lexemes.blesna, Lexemes.zaspa, Lexemes.doziveja,
+  Lexemes.proceta, Lexemes.kupa, Lexemes.dam, Lexemes.izkupa, Lexemes.prodam, Lexemes.zavisa,
+  Lexemes.visa, Lexemes.podleza, Lexemes.leza, Lexemes.predcuvstvam, Lexemes.cuvstvam,
+  Lexemes.predsestvam, Lexemes.sestvam, Lexemes.predstoja, Lexemes.stoja, Lexemes.otstoja,
+  Lexemes.otstoja_2, Lexemes.izponarazprodam, Lexemes.izkaza, Lexemes.razkaza, Lexemes.izdam,
+  Lexemes.razdam, Lexemes.izrazkaza, Lexemes.izrazdam, Lexemes.nadam, Lexemes.nakaza,
+  Lexemes.izponakaza, Lexemes.razpreprodam, Lexemes.popreprodam, Lexemes.napreprodam,
+  Lexemes.naprerazkaza, Lexemes.izpreprodam, Lexemes.izprerazkaza, Lexemes.porazpreprodam,
+  Lexemes.izrazpreprodam, Lexemes.napreprodam_2, Lexemes.naprodam, Lexemes.ponaprodam,
+  Lexemes.narazprodam, Lexemes.iznaprodam, Lexemes.izponaprodam, Lexemes.izporazprodam,
+  Lexemes.izpopreprodam, Lexemes.porazprodam, Lexemes.poizprodam, Lexemes.poprodam,
+  Lexemes.poprodavam, Lexemes.zaizponareda, Lexemes.zapeja, Lexemes.doprodam, Lexemes.dopreprodam,
+  Lexemes.dorazpreprodam, Lexemes.doprerazprodam, Lexemes.doizporazpreprodam,
+  Lexemes.podoizrazprodam, Lexemes.zadoizponarazpreprodam, Lexemes.dopeja, Lexemes.popeja,
+  Lexemes.poigraja, Lexemes.izprodam, Lexemes.izpoprodam, Lexemes.iznarazkaza, Lexemes.izporazkaza,
+  Lexemes.izponarazkaza, Lexemes.zaizponarazkaza, Lexemes.prerazprodam, Lexemes.izpoproceta,
+  Lexemes.pozapeja, Lexemes.izponareza, Lexemes.napoprodam, Lexemes.razpoprodam,
+  Lexemes.prenarazdam, Lexemes.poprenarazdam, Lexemes.naprerazdam, Lexemes.ponarazkaza,
+  Lexemes.izponaprerazkaza]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [f_1a, f_1a_ipf, f_1b, f_1b_ipf, f_1c, f_1c_ipf, f_1d, f_1d_ipf, f_1e,
@@ -2377,339 +3039,351 @@ def marked : List (Form Cell) := [f_6a_alt, f_6b_alt, f_6c_alt, f_6d_alt, f_6e_a
   f_18d, f_18e, f_18f, f_20e, f_20f, f_24a, f_25b_alt, f_25f, f_27b, f_28a, f_28b, f_29_alt, f_30b,
   t3_na_po_pro_dam, t3_raz_po_pro_dam, t2_pre_na_raz_dam, t2_po_pre_na_raz_dam, t2_na_pre_raz_dam]
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "istratkova2004_r_1a_ipf_imperfective", form := f_1a, target := f_1a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1a)"⟩
-    ] },
-  { id := "istratkova2004_r_1b_ipf_imperfective", form := f_1b, target := f_1b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1b)"⟩
-    ] },
-  { id := "istratkova2004_r_1c_ipf_imperfective", form := f_1c, target := f_1c_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1c)"⟩
-    ] },
-  { id := "istratkova2004_r_1d_ipf_imperfective", form := f_1d, target := f_1d_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1d)"⟩
-    ] },
-  { id := "istratkova2004_r_1e_ipf_imperfective", form := f_1e, target := f_1e_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1e)"⟩
-    ] },
-  { id := "istratkova2004_r_1f_ipf_imperfective", form := f_1f, target := f_1f_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1f)"⟩
-    ] },
-  { id := "istratkova2004_r_1g_ipf_imperfective", form := f_1g, target := f_1g_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1g)"⟩
-    ] },
-  { id := "istratkova2004_r_1h_ipf_imperfective", form := f_1h, target := f_1h_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1h)"⟩
-    ] },
-  { id := "istratkova2004_r_1i_ipf_imperfective", form := f_1i, target := f_1i_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1i)"⟩
-    ] },
-  { id := "istratkova2004_r_1j_ipf_imperfective", form := f_1j, target := f_1j_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1j)"⟩
-    ] },
-  { id := "istratkova2004_r_1k_ipf_imperfective", form := f_1k, target := f_1k_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1k)"⟩
-    ] },
-  { id := "istratkova2004_r_3a_ipf_imperfective", form := f_3a, target := f_3a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3a)"⟩
-    ] },
-  { id := "istratkova2004_r_3b_ipf_imperfective", form := f_3b, target := f_3b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3b)"⟩
-    ] },
-  { id := "istratkova2004_r_3c_ipf_imperfective", form := f_3c, target := f_3c_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3c)"⟩
-    ] },
-  { id := "istratkova2004_r_3d_ipf_imperfective", form := f_3d, target := f_3d_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3d)"⟩
-    ] },
-  { id := "istratkova2004_r_3e_ipf_imperfective", form := f_3e, target := f_3e_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3e)"⟩
-    ] },
-  { id := "istratkova2004_r_3f_ipf_imperfective", form := f_3f, target := f_3f_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3f)"⟩
-    ] },
-  { id := "istratkova2004_r_3h_ipf_imperfective", form := f_3h, target := f_3h_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3h)"⟩
-    ] },
-  { id := "istratkova2004_r_3i_ipf_imperfective", form := f_3i, target := f_3i_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3i)"⟩
-    ] },
-  { id := "istratkova2004_r_4a_ipf_imperfective", form := f_4a, target := f_4a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4a)"⟩
-    ] },
-  { id := "istratkova2004_r_4b_ipf_imperfective", form := f_4b, target := f_4b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4b)"⟩
-    ] },
-  { id := "istratkova2004_r_5a_ipf_imperfective", form := f_5a, target := f_5a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5a)"⟩
-    ] },
-  { id := "istratkova2004_r_5b_ipf_imperfective", form := f_5b, target := f_5b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5b)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_alt_imperfective", form := f_6a, target := f_6a_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_prefixation", form := f_6a_base, target := f_6a,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_alt_imperfective", form := f_6b, target := f_6b_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_prefixation", form := f_6b_base, target := f_6b,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_alt_imperfective", form := f_6c, target := f_6c_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_prefixation", form := f_6c_base, target := f_6c,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_alt_imperfective", form := f_6d, target := f_6d_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_prefixation", form := f_6d_base, target := f_6d,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_alt_imperfective", form := f_6e, target := f_6e_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_prefixation", form := f_6e_base, target := f_6e,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_alt_imperfective", form := f_6f, target := f_6f_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_prefixation", form := f_6e_base, target := f_6f,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_7_ipf_imperfective", form := f_7, target := f_7_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(7)"⟩
-    ] },
-  { id := "istratkova2004_r_24a_alt_imperfective", form := f_24a, target := f_24a_alt,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24a)"⟩
-    ] },
-  { id := "istratkova2004_r_24b_ipf_imperfective", form := f_24b, target := f_24b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24b)"⟩
-    ] },
-  { id := "istratkova2004_r_25g_ipf_imperfective", form := f_25g, target := f_25g_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(25g)"⟩
-    ] },
-  { id := "istratkova2004_r_26a_ipf_imperfective", form := f_26a, target := f_26a_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26a)"⟩
-    ] },
-  { id := "istratkova2004_r_26b_ipf_imperfective", form := f_26b, target := f_26b_ipf,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26b)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .imperfective => [
+    { id := "istratkova2004_r_1a_ipf_imperfective", form := Wordlist.f_1a,
+      target := Wordlist.f_1a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1a)"⟩
+      ] },
+    { id := "istratkova2004_r_1b_ipf_imperfective", form := Wordlist.f_1b,
+      target := Wordlist.f_1b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1b)"⟩
+      ] },
+    { id := "istratkova2004_r_1c_ipf_imperfective", form := Wordlist.f_1c,
+      target := Wordlist.f_1c_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1c)"⟩
+      ] },
+    { id := "istratkova2004_r_1d_ipf_imperfective", form := Wordlist.f_1d,
+      target := Wordlist.f_1d_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1d)"⟩
+      ] },
+    { id := "istratkova2004_r_1e_ipf_imperfective", form := Wordlist.f_1e,
+      target := Wordlist.f_1e_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1e)"⟩
+      ] },
+    { id := "istratkova2004_r_1f_ipf_imperfective", form := Wordlist.f_1f,
+      target := Wordlist.f_1f_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1f)"⟩
+      ] },
+    { id := "istratkova2004_r_1g_ipf_imperfective", form := Wordlist.f_1g,
+      target := Wordlist.f_1g_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1g)"⟩
+      ] },
+    { id := "istratkova2004_r_1h_ipf_imperfective", form := Wordlist.f_1h,
+      target := Wordlist.f_1h_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1h)"⟩
+      ] },
+    { id := "istratkova2004_r_1i_ipf_imperfective", form := Wordlist.f_1i,
+      target := Wordlist.f_1i_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1i)"⟩
+      ] },
+    { id := "istratkova2004_r_1j_ipf_imperfective", form := Wordlist.f_1j,
+      target := Wordlist.f_1j_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1j)"⟩
+      ] },
+    { id := "istratkova2004_r_1k_ipf_imperfective", form := Wordlist.f_1k,
+      target := Wordlist.f_1k_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1k)"⟩
+      ] },
+    { id := "istratkova2004_r_3a_ipf_imperfective", form := Wordlist.f_3a,
+      target := Wordlist.f_3a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3a)"⟩
+      ] },
+    { id := "istratkova2004_r_3b_ipf_imperfective", form := Wordlist.f_3b,
+      target := Wordlist.f_3b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3b)"⟩
+      ] },
+    { id := "istratkova2004_r_3c_ipf_imperfective", form := Wordlist.f_3c,
+      target := Wordlist.f_3c_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3c)"⟩
+      ] },
+    { id := "istratkova2004_r_3d_ipf_imperfective", form := Wordlist.f_3d,
+      target := Wordlist.f_3d_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3d)"⟩
+      ] },
+    { id := "istratkova2004_r_3e_ipf_imperfective", form := Wordlist.f_3e,
+      target := Wordlist.f_3e_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3e)"⟩
+      ] },
+    { id := "istratkova2004_r_3f_ipf_imperfective", form := Wordlist.f_3f,
+      target := Wordlist.f_3f_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3f)"⟩
+      ] },
+    { id := "istratkova2004_r_3h_ipf_imperfective", form := Wordlist.f_3h,
+      target := Wordlist.f_3h_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3h)"⟩
+      ] },
+    { id := "istratkova2004_r_3i_ipf_imperfective", form := Wordlist.f_3i,
+      target := Wordlist.f_3i_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3i)"⟩
+      ] },
+    { id := "istratkova2004_r_4a_ipf_imperfective", form := Wordlist.f_4a,
+      target := Wordlist.f_4a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4a)"⟩
+      ] },
+    { id := "istratkova2004_r_4b_ipf_imperfective", form := Wordlist.f_4b,
+      target := Wordlist.f_4b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4b)"⟩
+      ] },
+    { id := "istratkova2004_r_5a_ipf_imperfective", form := Wordlist.f_5a,
+      target := Wordlist.f_5a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5a)"⟩
+      ] },
+    { id := "istratkova2004_r_5b_ipf_imperfective", form := Wordlist.f_5b,
+      target := Wordlist.f_5b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5b)"⟩
+      ] },
+    { id := "istratkova2004_r_6a_alt_imperfective", form := Wordlist.f_6a,
+      target := Wordlist.f_6a_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_alt_imperfective", form := Wordlist.f_6b,
+      target := Wordlist.f_6b_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_alt_imperfective", form := Wordlist.f_6c,
+      target := Wordlist.f_6c_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_alt_imperfective", form := Wordlist.f_6d,
+      target := Wordlist.f_6d_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_alt_imperfective", form := Wordlist.f_6e,
+      target := Wordlist.f_6e_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_alt_imperfective", form := Wordlist.f_6f,
+      target := Wordlist.f_6f_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] },
+    { id := "istratkova2004_r_7_ipf_imperfective", form := Wordlist.f_7, target := Wordlist.f_7_ipf,
+      relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(7)"⟩
+      ] },
+    { id := "istratkova2004_r_24a_alt_imperfective", form := Wordlist.f_24a,
+      target := Wordlist.f_24a_alt, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24a)"⟩
+      ] },
+    { id := "istratkova2004_r_24b_ipf_imperfective", form := Wordlist.f_24b,
+      target := Wordlist.f_24b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24b)"⟩
+      ] },
+    { id := "istratkova2004_r_25g_ipf_imperfective", form := Wordlist.f_25g,
+      target := Wordlist.f_25g_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(25g)"⟩
+      ] },
+    { id := "istratkova2004_r_26a_ipf_imperfective", form := Wordlist.f_26a,
+      target := Wordlist.f_26a_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26a)"⟩
+      ] },
+    { id := "istratkova2004_r_26b_ipf_imperfective", form := Wordlist.f_26b,
+      target := Wordlist.f_26b_ipf, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26b)"⟩
+      ] }]
+  | .prefixation => [
+    { id := "istratkova2004_r_6a_prefixation", form := Wordlist.f_6a_base, target := Wordlist.f_6a,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_prefixation", form := Wordlist.f_6b_base, target := Wordlist.f_6b,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_prefixation", form := Wordlist.f_6c_base, target := Wordlist.f_6c,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_prefixation", form := Wordlist.f_6d_base, target := Wordlist.f_6d,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_prefixation", form := Wordlist.f_6e_base, target := Wordlist.f_6e,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_prefixation", form := Wordlist.f_6e_base, target := Wordlist.f_6f,
+      relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.imperfective, .prefixation].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .imperfective => [
+    { id := "istratkova2004_r_1a_ipf_imperfective", form := Wordlist.f_1a.analysis,
+      target := Wordlist.f_1a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1a)"⟩
+      ] },
+    { id := "istratkova2004_r_1b_ipf_imperfective", form := Wordlist.f_1b.analysis,
+      target := Wordlist.f_1b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1b)"⟩
+      ] },
+    { id := "istratkova2004_r_1c_ipf_imperfective", form := Wordlist.f_1c.analysis,
+      target := Wordlist.f_1c_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1c)"⟩
+      ] },
+    { id := "istratkova2004_r_1d_ipf_imperfective", form := Wordlist.f_1d.analysis,
+      target := Wordlist.f_1d_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1d)"⟩
+      ] },
+    { id := "istratkova2004_r_1e_ipf_imperfective", form := Wordlist.f_1e.analysis,
+      target := Wordlist.f_1e_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1e)"⟩
+      ] },
+    { id := "istratkova2004_r_1f_ipf_imperfective", form := Wordlist.f_1f.analysis,
+      target := Wordlist.f_1f_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1f)"⟩
+      ] },
+    { id := "istratkova2004_r_1g_ipf_imperfective", form := Wordlist.f_1g.analysis,
+      target := Wordlist.f_1g_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1g)"⟩
+      ] },
+    { id := "istratkova2004_r_1h_ipf_imperfective", form := Wordlist.f_1h.analysis,
+      target := Wordlist.f_1h_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1h)"⟩
+      ] },
+    { id := "istratkova2004_r_1i_ipf_imperfective", form := Wordlist.f_1i.analysis,
+      target := Wordlist.f_1i_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1i)"⟩
+      ] },
+    { id := "istratkova2004_r_1j_ipf_imperfective", form := Wordlist.f_1j.analysis,
+      target := Wordlist.f_1j_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1j)"⟩
+      ] },
+    { id := "istratkova2004_r_1k_ipf_imperfective", form := Wordlist.f_1k.analysis,
+      target := Wordlist.f_1k_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(1k)"⟩
+      ] },
+    { id := "istratkova2004_r_3a_ipf_imperfective", form := Wordlist.f_3a.analysis,
+      target := Wordlist.f_3a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3a)"⟩
+      ] },
+    { id := "istratkova2004_r_3b_ipf_imperfective", form := Wordlist.f_3b.analysis,
+      target := Wordlist.f_3b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3b)"⟩
+      ] },
+    { id := "istratkova2004_r_3c_ipf_imperfective", form := Wordlist.f_3c.analysis,
+      target := Wordlist.f_3c_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3c)"⟩
+      ] },
+    { id := "istratkova2004_r_3d_ipf_imperfective", form := Wordlist.f_3d.analysis,
+      target := Wordlist.f_3d_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3d)"⟩
+      ] },
+    { id := "istratkova2004_r_3e_ipf_imperfective", form := Wordlist.f_3e.analysis,
+      target := Wordlist.f_3e_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3e)"⟩
+      ] },
+    { id := "istratkova2004_r_3f_ipf_imperfective", form := Wordlist.f_3f.analysis,
+      target := Wordlist.f_3f_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3f)"⟩
+      ] },
+    { id := "istratkova2004_r_3h_ipf_imperfective", form := Wordlist.f_3h.analysis,
+      target := Wordlist.f_3h_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3h)"⟩
+      ] },
+    { id := "istratkova2004_r_3i_ipf_imperfective", form := Wordlist.f_3i.analysis,
+      target := Wordlist.f_3i_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(3i)"⟩
+      ] },
+    { id := "istratkova2004_r_4a_ipf_imperfective", form := Wordlist.f_4a.analysis,
+      target := Wordlist.f_4a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4a)"⟩
+      ] },
+    { id := "istratkova2004_r_4b_ipf_imperfective", form := Wordlist.f_4b.analysis,
+      target := Wordlist.f_4b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(4b)"⟩
+      ] },
+    { id := "istratkova2004_r_5a_ipf_imperfective", form := Wordlist.f_5a.analysis,
+      target := Wordlist.f_5a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5a)"⟩
+      ] },
+    { id := "istratkova2004_r_5b_ipf_imperfective", form := Wordlist.f_5b.analysis,
+      target := Wordlist.f_5b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(5b)"⟩
+      ] },
+    { id := "istratkova2004_r_6a_alt_imperfective", form := Wordlist.f_6a.analysis,
+      target := Wordlist.f_6a_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_alt_imperfective", form := Wordlist.f_6b.analysis,
+      target := Wordlist.f_6b_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_alt_imperfective", form := Wordlist.f_6c.analysis,
+      target := Wordlist.f_6c_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_alt_imperfective", form := Wordlist.f_6d.analysis,
+      target := Wordlist.f_6d_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_alt_imperfective", form := Wordlist.f_6e.analysis,
+      target := Wordlist.f_6e_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_alt_imperfective", form := Wordlist.f_6f.analysis,
+      target := Wordlist.f_6f_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] },
+    { id := "istratkova2004_r_7_ipf_imperfective", form := Wordlist.f_7.analysis,
+      target := Wordlist.f_7_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(7)"⟩
+      ] },
+    { id := "istratkova2004_r_24a_alt_imperfective", form := Wordlist.f_24a.analysis,
+      target := Wordlist.f_24a_alt.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24a)"⟩
+      ] },
+    { id := "istratkova2004_r_24b_ipf_imperfective", form := Wordlist.f_24b.analysis,
+      target := Wordlist.f_24b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(24b)"⟩
+      ] },
+    { id := "istratkova2004_r_25g_ipf_imperfective", form := Wordlist.f_25g.analysis,
+      target := Wordlist.f_25g_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(25g)"⟩
+      ] },
+    { id := "istratkova2004_r_26a_ipf_imperfective", form := Wordlist.f_26a.analysis,
+      target := Wordlist.f_26a_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26a)"⟩
+      ] },
+    { id := "istratkova2004_r_26b_ipf_imperfective", form := Wordlist.f_26b.analysis,
+      target := Wordlist.f_26b_ipf.analysis, relation := .imperfective, source := [
+        ⟨"istratkova-2004", "(26b)"⟩
+      ] }]
+  | .prefixation => [
+    { id := "istratkova2004_r_6a_prefixation", form := Wordlist.f_6a_base.analysis,
+      target := Wordlist.f_6a.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6a)"⟩
+      ] },
+    { id := "istratkova2004_r_6b_prefixation", form := Wordlist.f_6b_base.analysis,
+      target := Wordlist.f_6b.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6b)"⟩
+      ] },
+    { id := "istratkova2004_r_6c_prefixation", form := Wordlist.f_6c_base.analysis,
+      target := Wordlist.f_6c.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6c)"⟩
+      ] },
+    { id := "istratkova2004_r_6d_prefixation", form := Wordlist.f_6d_base.analysis,
+      target := Wordlist.f_6d.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6d)"⟩
+      ] },
+    { id := "istratkova2004_r_6e_prefixation", form := Wordlist.f_6e_base.analysis,
+      target := Wordlist.f_6e.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6e)"⟩
+      ] },
+    { id := "istratkova2004_r_6f_prefixation", form := Wordlist.f_6e_base.analysis,
+      target := Wordlist.f_6f.analysis, relation := .prefixation, source := [
+        ⟨"istratkova-2004", "(6f)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "istratkova2004_r_1a_ipf_imperfective", form := f_1a.analysis,
-    target := f_1a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1a)"⟩
-    ] },
-  { id := "istratkova2004_r_1b_ipf_imperfective", form := f_1b.analysis,
-    target := f_1b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1b)"⟩
-    ] },
-  { id := "istratkova2004_r_1c_ipf_imperfective", form := f_1c.analysis,
-    target := f_1c_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1c)"⟩
-    ] },
-  { id := "istratkova2004_r_1d_ipf_imperfective", form := f_1d.analysis,
-    target := f_1d_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1d)"⟩
-    ] },
-  { id := "istratkova2004_r_1e_ipf_imperfective", form := f_1e.analysis,
-    target := f_1e_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1e)"⟩
-    ] },
-  { id := "istratkova2004_r_1f_ipf_imperfective", form := f_1f.analysis,
-    target := f_1f_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1f)"⟩
-    ] },
-  { id := "istratkova2004_r_1g_ipf_imperfective", form := f_1g.analysis,
-    target := f_1g_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1g)"⟩
-    ] },
-  { id := "istratkova2004_r_1h_ipf_imperfective", form := f_1h.analysis,
-    target := f_1h_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1h)"⟩
-    ] },
-  { id := "istratkova2004_r_1i_ipf_imperfective", form := f_1i.analysis,
-    target := f_1i_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1i)"⟩
-    ] },
-  { id := "istratkova2004_r_1j_ipf_imperfective", form := f_1j.analysis,
-    target := f_1j_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1j)"⟩
-    ] },
-  { id := "istratkova2004_r_1k_ipf_imperfective", form := f_1k.analysis,
-    target := f_1k_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(1k)"⟩
-    ] },
-  { id := "istratkova2004_r_3a_ipf_imperfective", form := f_3a.analysis,
-    target := f_3a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3a)"⟩
-    ] },
-  { id := "istratkova2004_r_3b_ipf_imperfective", form := f_3b.analysis,
-    target := f_3b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3b)"⟩
-    ] },
-  { id := "istratkova2004_r_3c_ipf_imperfective", form := f_3c.analysis,
-    target := f_3c_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3c)"⟩
-    ] },
-  { id := "istratkova2004_r_3d_ipf_imperfective", form := f_3d.analysis,
-    target := f_3d_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3d)"⟩
-    ] },
-  { id := "istratkova2004_r_3e_ipf_imperfective", form := f_3e.analysis,
-    target := f_3e_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3e)"⟩
-    ] },
-  { id := "istratkova2004_r_3f_ipf_imperfective", form := f_3f.analysis,
-    target := f_3f_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3f)"⟩
-    ] },
-  { id := "istratkova2004_r_3h_ipf_imperfective", form := f_3h.analysis,
-    target := f_3h_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3h)"⟩
-    ] },
-  { id := "istratkova2004_r_3i_ipf_imperfective", form := f_3i.analysis,
-    target := f_3i_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(3i)"⟩
-    ] },
-  { id := "istratkova2004_r_4a_ipf_imperfective", form := f_4a.analysis,
-    target := f_4a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4a)"⟩
-    ] },
-  { id := "istratkova2004_r_4b_ipf_imperfective", form := f_4b.analysis,
-    target := f_4b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(4b)"⟩
-    ] },
-  { id := "istratkova2004_r_5a_ipf_imperfective", form := f_5a.analysis,
-    target := f_5a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5a)"⟩
-    ] },
-  { id := "istratkova2004_r_5b_ipf_imperfective", form := f_5b.analysis,
-    target := f_5b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(5b)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_alt_imperfective", form := f_6a.analysis,
-    target := f_6a_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6a_prefixation", form := f_6a_base.analysis, target := f_6a.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6a)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_alt_imperfective", form := f_6b.analysis,
-    target := f_6b_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6b_prefixation", form := f_6b_base.analysis, target := f_6b.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6b)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_alt_imperfective", form := f_6c.analysis,
-    target := f_6c_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6c_prefixation", form := f_6c_base.analysis, target := f_6c.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6c)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_alt_imperfective", form := f_6d.analysis,
-    target := f_6d_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6d_prefixation", form := f_6d_base.analysis, target := f_6d.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6d)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_alt_imperfective", form := f_6e.analysis,
-    target := f_6e_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6e_prefixation", form := f_6e_base.analysis, target := f_6e.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6e)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_alt_imperfective", form := f_6f.analysis,
-    target := f_6f_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_6f_prefixation", form := f_6e_base.analysis, target := f_6f.analysis,
-    relation := "prefixation", source := [
-      ⟨"istratkova-2004", "(6f)"⟩
-    ] },
-  { id := "istratkova2004_r_7_ipf_imperfective", form := f_7.analysis, target := f_7_ipf.analysis,
-    relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(7)"⟩
-    ] },
-  { id := "istratkova2004_r_24a_alt_imperfective", form := f_24a.analysis,
-    target := f_24a_alt.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24a)"⟩
-    ] },
-  { id := "istratkova2004_r_24b_ipf_imperfective", form := f_24b.analysis,
-    target := f_24b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(24b)"⟩
-    ] },
-  { id := "istratkova2004_r_25g_ipf_imperfective", form := f_25g.analysis,
-    target := f_25g_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(25g)"⟩
-    ] },
-  { id := "istratkova2004_r_26a_ipf_imperfective", form := f_26a.analysis,
-    target := f_26a_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26a)"⟩
-    ] },
-  { id := "istratkova2004_r_26b_ipf_imperfective", form := f_26b.analysis,
-    target := f_26b_ipf.analysis, relation := "imperfective", source := [
-      ⟨"istratkova-2004", "(26b)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.imperfective, .prefixation].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_2a.analysis, f_2b.analysis, f_2c.analysis, f_2d.analysis,

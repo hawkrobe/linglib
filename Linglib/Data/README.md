@@ -48,7 +48,7 @@ Per-paper word-level data in the shape of the Cross-Linguistic Data Formats
 Wordlist and of the Paralex standard for lexicons of inflected forms, which
 shares its column names: a `ParameterTable` (the concepts), a `LexemeTable`
 (each word of a language by its concept and citation form), a `CellTable`
-(cells as bundles of Universal Dependencies features, extended by
+(cells with their Universal Dependencies features, extended by
 dataset-specific enumerations from a `Types` table where UD has no feature),
 and a `FormTable` (a lexeme's form in a cell, its segments and printed morphs,
 the source's judgment of it, and its source). A form a source rejects is a row
@@ -64,6 +64,27 @@ never to the form, and the generator resolves every reference to forms and
 analyses, so no study joins rows by identifier. Comments, cognate lists and
 the `ParameterTable` are validated but not emitted. The morphological
 counterpart of `Examples/`, whose datum is a sentence and its gloss.
+
+A cell is a place in the source's table, and it records what the table's
+headings state: a column headed "man, pl." has plural cells, and a column
+headed "we" or "five" has cells of case alone. What an item is in itself,
+the number of a pronoun or a numeral, is a fact about the lexeme and is not
+recorded on its cells. A theorem about "the plural paradigms" then ranges
+over the columns the source presents as plural.
+
+The generated module presents the table as a function. `Cell` and `Lexeme`
+are finite types, one constructor per row of the `CellTable` and of the
+`LexemeTable`, with `Cell.features` and `Lexeme.row`, and
+`Lexeme.forms : Lexeme → Cell → List (Form Cell)` gives the accepted forms of
+a lexeme in a cell (`Lexeme.marked` the others, `Lexeme.analyses` the
+source's analyses of them). A source with no table of
+cells has `Cell := Unit`: a list of forms is a paradigm with one column. A
+study states its prediction for every lexeme and cell and compares it with
+`Lexeme.forms`; it links its own lexical entries and cells to the data's by
+constructor or by the cell's features, never by an identifier string. The
+relations a source names between forms are a finite type `Relation` too,
+with `Relation.rows` the pairs of forms each relates, so a study states what
+its rules predict of a relation for every row of that relation.
 
 - **Schema**: `Linglib/Data/Wordlist/Schema.lean`
 - **Generator**: `scripts/gen_wordlist.py` (`--check` verifies sync, `--fmt` canonical JSON)

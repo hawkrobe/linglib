@@ -91,6 +91,69 @@ theorem spellout_eq_some_of_filter_of_le (hv : v.Antihomophonous) {p : SupersetR
 theorem isContiguous_spellout (hv : v.Antihomophonous) : IsContiguous (spellout v) :=
   RuleSet.isContiguous_realize_of_antitone hv fun _ _ _ _ hg hs ↦ le_trans hg hs
 
+/-! ### Generative capacity -/
+
+section OfPattern
+
+variable [DecidableEq F] {p : Paradigm n F}
+
+variable (p) in
+/-- The canonical lexicon of a pattern has one entry per form, storing the constituent up to the
+greatest grade of the form. -/
+def ofPattern : RuleSet (SupersetRule n F) :=
+  ((List.finRange n).filter fun s ↦ ∀ j, s < j → p j ≠ p s).map fun s ↦ ⟨p s, s⟩
+
+theorem mem_ofPattern :
+    e ∈ ofPattern p ↔ ∃ s, (∀ j, s < j → p j ≠ p s) ∧ e = ⟨p s, s⟩ := by
+  simp [ofPattern, eq_comm]
+
+variable (p) in
+theorem antihomophonous_ofPattern : RuleSet.Antihomophonous (ofPattern p) := by
+  intro e he e' he' hexp
+  obtain ⟨s, hs, rfl⟩ := mem_ofPattern.mp he
+  obtain ⟨t, ht, rfl⟩ := mem_ofPattern.mp he'
+  replace hexp : p s = p t := hexp
+  obtain rfl : s = t := le_antisymm (not_lt.1 fun h ↦ ht s h hexp)
+    (not_lt.1 fun h ↦ hs t h hexp.symm)
+  rfl
+
+/-- The canonical lexicon of a contiguous pattern spells the pattern out. -/
+theorem spellout_ofPattern (hp : IsContiguous p) (g : Fin n) :
+    spellout (ofPattern p) g = some (p g) := by
+  obtain ⟨s, hgs, hs⟩ := exists_maximal_ge_of_wellFoundedGT (p · = p g) g rfl
+  have hsg : p s = p g := hs.prop
+  have hmax : ∀ j, s < j → p j ≠ p s := fun j hj hjs ↦
+    hj.not_ge (hs.le_of_ge (hjs.trans hsg) hj.le)
+  rw [← hsg]
+  refine RuleSet.realize_eq_of_forall_le (r := (⟨p s, s⟩ : SupersetRule n F))
+    (f := fun e : SupersetRule n F ↦ OrderDual.toDual e.spans)
+    (mem_ofPattern.mpr ⟨s, hmax, rfl⟩) hgs (fun e' he' hg' ↦ ?_) fun e' he' _ hτ ↦ ?_
+  · obtain ⟨t, ht, rfl⟩ := mem_ofPattern.mp he'
+    have hst : s ≤ t := not_lt.1 fun hts ↦
+      ht s hts (hsg.trans (hp hg' hts.le hsg.symm))
+    exact OrderDual.toDual_le_toDual.2 hst
+  · obtain ⟨t, -, rfl⟩ := mem_ofPattern.mp he'
+    obtain rfl : t = s := hτ
+    rfl
+
+end OfPattern
+
+/-- A pattern is *generable* when some lexicon without homophonous entries spells it out in
+full. -/
+def Generable (p : Paradigm n F) : Prop :=
+  ∃ v : RuleSet (SupersetRule n F), v.Antihomophonous ∧ ∀ g, spellout v g = some (p g)
+
+/-- A fully realized pattern is spelled out by a lexicon without homophonous entries exactly when
+it is contiguous. -/
+theorem isContiguous_iff_generable (p : Paradigm n F) : IsContiguous p ↔ Generable p := by
+  classical
+  exact ⟨fun hp ↦ ⟨ofPattern p, antihomophonous_ofPattern p, spellout_ofPattern hp⟩,
+    fun ⟨_, hv, hreal⟩ ↦ (isContiguous_comp_iff (Option.some_injective F)).1 <|
+      (funext hreal : _ = some ∘ p) ▸ isContiguous_spellout hv⟩
+
+instance [DecidableEq F] : DecidablePred (Generable : Paradigm n F → Prop) :=
+  fun p ↦ decidable_of_iff _ (isContiguous_iff_generable p)
+
 end SupersetRule
 
 end Morphology

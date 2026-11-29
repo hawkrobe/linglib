@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Caha2009`: word forms
@@ -15,443 +16,608 @@ namespace Caha2009.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The nominative singular cell, `Case=Nom|Number=Sing`. -/
-def nom_sg : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The nominative singular cell, `Case=Nom|Number=Sing`. -/
+  | nom_sg
+  /-- The nominative singular fem cell, `Case=Nom|Number=Sing|Gender=Fem`. -/
+  | nom_sg_f
+  /-- The nominative singular masc cell, `Case=Nom|Number=Sing|Gender=Masc`. -/
+  | nom_sg_m
+  /-- The nominative singular neut cell, `Case=Nom|Number=Sing|Gender=Neut`. -/
+  | nom_sg_n
+  /-- The accusative singular cell, `Case=Acc|Number=Sing`. -/
+  | acc_sg
+  /-- The accusative singular fem cell, `Case=Acc|Number=Sing|Gender=Fem`. -/
+  | acc_sg_f
+  /-- The accusative singular masc cell, `Case=Acc|Number=Sing|Gender=Masc`. -/
+  | acc_sg_m
+  /-- The accusative singular neut cell, `Case=Acc|Number=Sing|Gender=Neut`. -/
+  | acc_sg_n
+  /-- The genitive singular cell, `Case=Gen|Number=Sing`. -/
+  | gen_sg
+  /-- The genitive singular fem cell, `Case=Gen|Number=Sing|Gender=Fem`. -/
+  | gen_sg_f
+  /-- The genitive singular masc cell, `Case=Gen|Number=Sing|Gender=Masc`. -/
+  | gen_sg_m
+  /-- The genitive singular neut cell, `Case=Gen|Number=Sing|Gender=Neut`. -/
+  | gen_sg_n
+  /-- The prepositional singular cell, `Case=Loc|Number=Sing`. -/
+  | prep_sg
+  /-- The prepositional singular fem cell, `Case=Loc|Number=Sing|Gender=Fem`. -/
+  | prep_sg_f
+  /-- The prepositional singular masc cell, `Case=Loc|Number=Sing|Gender=Masc`. -/
+  | prep_sg_m
+  /-- The prepositional singular neut cell, `Case=Loc|Number=Sing|Gender=Neut`. -/
+  | prep_sg_n
+  /-- The dative singular cell, `Case=Dat|Number=Sing`. -/
+  | dat_sg
+  /-- The dative singular fem cell, `Case=Dat|Number=Sing|Gender=Fem`. -/
+  | dat_sg_f
+  /-- The dative singular masc cell, `Case=Dat|Number=Sing|Gender=Masc`. -/
+  | dat_sg_m
+  /-- The dative singular neut cell, `Case=Dat|Number=Sing|Gender=Neut`. -/
+  | dat_sg_n
+  /-- The instrumental singular cell, `Case=Ins|Number=Sing`. -/
+  | ins_sg
+  /-- The instrumental singular fem cell, `Case=Ins|Number=Sing|Gender=Fem`. -/
+  | ins_sg_f
+  /-- The instrumental singular masc cell, `Case=Ins|Number=Sing|Gender=Masc`. -/
+  | ins_sg_m
+  /-- The instrumental singular neut cell, `Case=Ins|Number=Sing|Gender=Neut`. -/
+  | ins_sg_n
+  /-- The nominative dual cell, `Case=Nom|Number=Dual`. -/
+  | nom_du
+  /-- The accusative dual cell, `Case=Acc|Number=Dual`. -/
+  | acc_du
+  /-- The genitive dual cell, `Case=Gen|Number=Dual`. -/
+  | gen_du
+  /-- The prepositional dual cell, `Case=Loc|Number=Dual`. -/
+  | prep_du
+  /-- The dative dual cell, `Case=Dat|Number=Dual`. -/
+  | dat_du
+  /-- The instrumental dual cell, `Case=Ins|Number=Dual`. -/
+  | ins_du
+  /-- The nominative plural cell, `Case=Nom|Number=Plur`. -/
+  | nom_pl
+  /-- The nominative plural fem cell, `Case=Nom|Number=Plur|Gender=Fem`. -/
+  | nom_pl_f
+  /-- The nominative plural masc cell, `Case=Nom|Number=Plur|Gender=Masc`. -/
+  | nom_pl_m
+  /-- The nominative plural neut cell, `Case=Nom|Number=Plur|Gender=Neut`. -/
+  | nom_pl_n
+  /-- The accusative plural cell, `Case=Acc|Number=Plur`. -/
+  | acc_pl
+  /-- The accusative plural fem cell, `Case=Acc|Number=Plur|Gender=Fem`. -/
+  | acc_pl_f
+  /-- The accusative plural masc cell, `Case=Acc|Number=Plur|Gender=Masc`. -/
+  | acc_pl_m
+  /-- The accusative plural neut cell, `Case=Acc|Number=Plur|Gender=Neut`. -/
+  | acc_pl_n
+  /-- The genitive plural cell, `Case=Gen|Number=Plur`. -/
+  | gen_pl
+  /-- The genitive plural fem cell, `Case=Gen|Number=Plur|Gender=Fem`. -/
+  | gen_pl_f
+  /-- The genitive plural masc cell, `Case=Gen|Number=Plur|Gender=Masc`. -/
+  | gen_pl_m
+  /-- The genitive plural neut cell, `Case=Gen|Number=Plur|Gender=Neut`. -/
+  | gen_pl_n
+  /-- The prepositional plural cell, `Case=Loc|Number=Plur`. -/
+  | prep_pl
+  /-- The prepositional plural fem cell, `Case=Loc|Number=Plur|Gender=Fem`. -/
+  | prep_pl_f
+  /-- The prepositional plural masc cell, `Case=Loc|Number=Plur|Gender=Masc`. -/
+  | prep_pl_m
+  /-- The prepositional plural neut cell, `Case=Loc|Number=Plur|Gender=Neut`. -/
+  | prep_pl_n
+  /-- The dative plural cell, `Case=Dat|Number=Plur`. -/
+  | dat_pl
+  /-- The dative plural fem cell, `Case=Dat|Number=Plur|Gender=Fem`. -/
+  | dat_pl_f
+  /-- The dative plural masc cell, `Case=Dat|Number=Plur|Gender=Masc`. -/
+  | dat_pl_m
+  /-- The dative plural neut cell, `Case=Dat|Number=Plur|Gender=Neut`. -/
+  | dat_pl_n
+  /-- The instrumental plural cell, `Case=Ins|Number=Plur`. -/
+  | ins_pl
+  /-- The instrumental plural fem cell, `Case=Ins|Number=Plur|Gender=Fem`. -/
+  | ins_pl_f
+  /-- The instrumental plural masc cell, `Case=Ins|Number=Plur|Gender=Masc`. -/
+  | ins_pl_m
+  /-- The instrumental plural neut cell, `Case=Ins|Number=Plur|Gender=Neut`. -/
+  | ins_pl_n
+  /-- The nominative cell, `Case=Nom`. -/
+  | nom
+  /-- The accusative cell, `Case=Acc`. -/
+  | acc
+  /-- The genitive cell, `Case=Gen`. -/
+  | gen
+  /-- The prepositional cell, `Case=Loc`. -/
+  | prep
+  /-- The dative cell, `Case=Dat`. -/
+  | dat
+  /-- The instrumental cell, `Case=Ins`. -/
+  | ins
+  /-- The nominative masc cell, `Case=Nom|Gender=Masc`. -/
+  | nom_m
+  /-- The accusative masc cell, `Case=Acc|Gender=Masc`. -/
+  | acc_m
+  /-- The genitive masc cell, `Case=Gen|Gender=Masc`. -/
+  | gen_m
+  /-- The prepositional masc cell, `Case=Loc|Gender=Masc`. -/
+  | prep_m
+  /-- The dative masc cell, `Case=Dat|Gender=Masc`. -/
+  | dat_m
+  /-- The instrumental masc cell, `Case=Ins|Gender=Masc`. -/
+  | ins_m
+  deriving DecidableEq, Repr, Fintype
 
-/-- The nominative singular fem cell, `Case=Nom|Number=Sing|Gender=Fem`. -/
-def nom_sg_f : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .nom_sg => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing }
+  | .nom_sg_f => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+  | .nom_sg_m => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .nom_sg_n => { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .acc_sg => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing }
+  | .acc_sg_f => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+  | .acc_sg_m => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .acc_sg_n => { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .gen_sg => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing }
+  | .gen_sg_f => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+  | .gen_sg_m => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .gen_sg_n => { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .prep_sg => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing }
+  | .prep_sg_f => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+  | .prep_sg_m => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .prep_sg_n => { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .dat_sg => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing }
+  | .dat_sg_f => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+  | .dat_sg_m => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .dat_sg_n => { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .ins_sg => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing }
+  | .ins_sg_f => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
+  | .ins_sg_m => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+  | .ins_sg_n => { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
+  | .nom_du => { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual }
+  | .acc_du => { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual }
+  | .gen_du => { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual }
+  | .prep_du => { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual }
+  | .dat_du => { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual }
+  | .ins_du => { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual }
+  | .nom_pl => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur }
+  | .nom_pl_f => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
+  | .nom_pl_m => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .nom_pl_n => { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .acc_pl => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur }
+  | .acc_pl_f => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
+  | .acc_pl_m => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .acc_pl_n => { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .gen_pl => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur }
+  | .gen_pl_f => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
+  | .gen_pl_m => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .gen_pl_n => { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .prep_pl => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur }
+  | .prep_pl_f => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
+  | .prep_pl_m => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .prep_pl_n => { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .dat_pl => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur }
+  | .dat_pl_f => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
+  | .dat_pl_m => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .dat_pl_n => { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .ins_pl => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur }
+  | .ins_pl_f => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
+  | .ins_pl_m => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
+  | .ins_pl_n => { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
+  | .nom => { case := ↑UD.Case.Nom }
+  | .acc => { case := ↑UD.Case.Acc }
+  | .gen => { case := ↑UD.Case.Gen }
+  | .prep => { case := ↑UD.Case.Loc }
+  | .dat => { case := ↑UD.Case.Dat }
+  | .ins => { case := ↑UD.Case.Ins }
+  | .nom_m => { case := ↑UD.Case.Nom, gender := ↑UD.Gender.Masc }
+  | .acc_m => { case := ↑UD.Case.Acc, gender := ↑UD.Gender.Masc }
+  | .gen_m => { case := ↑UD.Case.Gen, gender := ↑UD.Gender.Masc }
+  | .prep_m => { case := ↑UD.Case.Loc, gender := ↑UD.Gender.Masc }
+  | .dat_m => { case := ↑UD.Case.Dat, gender := ↑UD.Gender.Masc }
+  | .ins_m => { case := ↑UD.Case.Ins, gender := ↑UD.Gender.Masc }
 
-/-- The nominative singular masc cell, `Case=Nom|Number=Sing|Gender=Masc`. -/
-def nom_sg_m : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.nom_sg, .nom_sg_f, .nom_sg_m, .nom_sg_n, .acc_sg, .acc_sg_f,
+  .acc_sg_m, .acc_sg_n, .gen_sg, .gen_sg_f, .gen_sg_m, .gen_sg_n, .prep_sg, .prep_sg_f, .prep_sg_m,
+  .prep_sg_n, .dat_sg, .dat_sg_f, .dat_sg_m, .dat_sg_n, .ins_sg, .ins_sg_f, .ins_sg_m, .ins_sg_n,
+  .nom_du, .acc_du, .gen_du, .prep_du, .dat_du, .ins_du, .nom_pl, .nom_pl_f, .nom_pl_m, .nom_pl_n,
+  .acc_pl, .acc_pl_f, .acc_pl_m, .acc_pl_n, .gen_pl, .gen_pl_f, .gen_pl_m, .gen_pl_n, .prep_pl,
+  .prep_pl_f, .prep_pl_m, .prep_pl_n, .dat_pl, .dat_pl_f, .dat_pl_m, .dat_pl_n, .ins_pl, .ins_pl_f,
+  .ins_pl_m, .ins_pl_n, .nom, .acc, .gen, .prep, .dat, .ins, .nom_m, .acc_m, .gen_m, .prep_m,
+  .dat_m, .ins_m]
 
-/-- The nominative singular neut cell, `Case=Nom|Number=Sing|Gender=Neut`. -/
-def nom_sg_n : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The accusative singular cell, `Case=Acc|Number=Sing`. -/
-def acc_sg : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing }
-
-/-- The accusative singular fem cell, `Case=Acc|Number=Sing|Gender=Fem`. -/
-def acc_sg_f : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
-
-/-- The accusative singular masc cell, `Case=Acc|Number=Sing|Gender=Masc`. -/
-def acc_sg_m : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The accusative singular neut cell, `Case=Acc|Number=Sing|Gender=Neut`. -/
-def acc_sg_n : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The genitive singular cell, `Case=Gen|Number=Sing`. -/
-def gen_sg : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing }
-
-/-- The genitive singular fem cell, `Case=Gen|Number=Sing|Gender=Fem`. -/
-def gen_sg_f : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
-
-/-- The genitive singular masc cell, `Case=Gen|Number=Sing|Gender=Masc`. -/
-def gen_sg_m : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The genitive singular neut cell, `Case=Gen|Number=Sing|Gender=Neut`. -/
-def gen_sg_n : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The prepositional singular cell, `Case=Loc|Number=Sing`. -/
-def prep_sg : Cell := { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing }
-
-/-- The prepositional singular fem cell, `Case=Loc|Number=Sing|Gender=Fem`. -/
-def prep_sg_f : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
-
-/-- The prepositional singular masc cell, `Case=Loc|Number=Sing|Gender=Masc`. -/
-def prep_sg_m : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The prepositional singular neut cell, `Case=Loc|Number=Sing|Gender=Neut`. -/
-def prep_sg_n : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The dative singular cell, `Case=Dat|Number=Sing`. -/
-def dat_sg : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing }
-
-/-- The dative singular fem cell, `Case=Dat|Number=Sing|Gender=Fem`. -/
-def dat_sg_f : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
-
-/-- The dative singular masc cell, `Case=Dat|Number=Sing|Gender=Masc`. -/
-def dat_sg_m : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The dative singular neut cell, `Case=Dat|Number=Sing|Gender=Neut`. -/
-def dat_sg_n : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The instrumental singular cell, `Case=Ins|Number=Sing`. -/
-def ins_sg : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing }
-
-/-- The instrumental singular fem cell, `Case=Ins|Number=Sing|Gender=Fem`. -/
-def ins_sg_f : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Fem }
-
-/-- The instrumental singular masc cell, `Case=Ins|Number=Sing|Gender=Masc`. -/
-def ins_sg_m : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Masc }
-
-/-- The instrumental singular neut cell, `Case=Ins|Number=Sing|Gender=Neut`. -/
-def ins_sg_n : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Sing, gender := ↑UD.Gender.Neut }
-
-/-- The nominative dual cell, `Case=Nom|Number=Dual`. -/
-def nom_du : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual }
-
-/-- The nominative dual masc cell, `Case=Nom|Number=Dual|Gender=Masc`. -/
-def nom_du_m : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The accusative dual cell, `Case=Acc|Number=Dual`. -/
-def acc_du : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual }
-
-/-- The accusative dual masc cell, `Case=Acc|Number=Dual|Gender=Masc`. -/
-def acc_du_m : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The genitive dual cell, `Case=Gen|Number=Dual`. -/
-def gen_du : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual }
-
-/-- The genitive dual masc cell, `Case=Gen|Number=Dual|Gender=Masc`. -/
-def gen_du_m : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The prepositional dual cell, `Case=Loc|Number=Dual`. -/
-def prep_du : Cell := { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual }
-
-/-- The prepositional dual masc cell, `Case=Loc|Number=Dual|Gender=Masc`. -/
-def prep_du_m : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The dative dual cell, `Case=Dat|Number=Dual`. -/
-def dat_du : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual }
-
-/-- The dative dual masc cell, `Case=Dat|Number=Dual|Gender=Masc`. -/
-def dat_du_m : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The instrumental dual cell, `Case=Ins|Number=Dual`. -/
-def ins_du : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual }
-
-/-- The instrumental dual masc cell, `Case=Ins|Number=Dual|Gender=Masc`. -/
-def ins_du_m : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Dual, gender := ↑UD.Gender.Masc }
-
-/-- The nominative plural cell, `Case=Nom|Number=Plur`. -/
-def nom_pl : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur }
-
-/-- The nominative plural fem cell, `Case=Nom|Number=Plur|Gender=Fem`. -/
-def nom_pl_f : Cell := { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
-
-/-- The nominative plural masc cell, `Case=Nom|Number=Plur|Gender=Masc`. -/
-def nom_pl_m : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The nominative plural neut cell, `Case=Nom|Number=Plur|Gender=Neut`. -/
-def nom_pl_n : Cell :=
-  { case := ↑UD.Case.Nom, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The accusative plural cell, `Case=Acc|Number=Plur`. -/
-def acc_pl : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur }
-
-/-- The accusative plural fem cell, `Case=Acc|Number=Plur|Gender=Fem`. -/
-def acc_pl_f : Cell := { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
-
-/-- The accusative plural masc cell, `Case=Acc|Number=Plur|Gender=Masc`. -/
-def acc_pl_m : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The accusative plural neut cell, `Case=Acc|Number=Plur|Gender=Neut`. -/
-def acc_pl_n : Cell :=
-  { case := ↑UD.Case.Acc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The genitive plural cell, `Case=Gen|Number=Plur`. -/
-def gen_pl : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur }
-
-/-- The genitive plural fem cell, `Case=Gen|Number=Plur|Gender=Fem`. -/
-def gen_pl_f : Cell := { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
-
-/-- The genitive plural masc cell, `Case=Gen|Number=Plur|Gender=Masc`. -/
-def gen_pl_m : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The genitive plural neut cell, `Case=Gen|Number=Plur|Gender=Neut`. -/
-def gen_pl_n : Cell :=
-  { case := ↑UD.Case.Gen, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The prepositional plural cell, `Case=Loc|Number=Plur`. -/
-def prep_pl : Cell := { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur }
-
-/-- The prepositional plural fem cell, `Case=Loc|Number=Plur|Gender=Fem`. -/
-def prep_pl_f : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
-
-/-- The prepositional plural masc cell, `Case=Loc|Number=Plur|Gender=Masc`. -/
-def prep_pl_m : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The prepositional plural neut cell, `Case=Loc|Number=Plur|Gender=Neut`. -/
-def prep_pl_n : Cell :=
-  { case := ↑UD.Case.Loc, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The dative plural cell, `Case=Dat|Number=Plur`. -/
-def dat_pl : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur }
-
-/-- The dative plural fem cell, `Case=Dat|Number=Plur|Gender=Fem`. -/
-def dat_pl_f : Cell := { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
-
-/-- The dative plural masc cell, `Case=Dat|Number=Plur|Gender=Masc`. -/
-def dat_pl_m : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The dative plural neut cell, `Case=Dat|Number=Plur|Gender=Neut`. -/
-def dat_pl_n : Cell :=
-  { case := ↑UD.Case.Dat, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-/-- The instrumental plural cell, `Case=Ins|Number=Plur`. -/
-def ins_pl : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur }
-
-/-- The instrumental plural fem cell, `Case=Ins|Number=Plur|Gender=Fem`. -/
-def ins_pl_f : Cell := { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Fem }
-
-/-- The instrumental plural masc cell, `Case=Ins|Number=Plur|Gender=Masc`. -/
-def ins_pl_m : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Masc }
-
-/-- The instrumental plural neut cell, `Case=Ins|Number=Plur|Gender=Neut`. -/
-def ins_pl_n : Cell :=
-  { case := ↑UD.Case.Ins, number := ↑UD.Number.Plur, gender := ↑UD.Gender.Neut }
-
-def Lexemes.srp_sin : Lexeme :=
+def Lexemes.srp_sin : CLDF.Wordlist.Lexeme :=
   { id := "srp_sin", languageId := "sout1528", parameterId := "son", label := "sîn" }
 
-def Lexemes.srp_grad : Lexeme :=
+def Lexemes.srp_grad : CLDF.Wordlist.Lexeme :=
   { id := "srp_grad", languageId := "sout1528", parameterId := "city", label := "grâd" }
 
-def Lexemes.srp_muz : Lexeme :=
+def Lexemes.srp_muz : CLDF.Wordlist.Lexeme :=
   { id := "srp_muz", languageId := "sout1528", parameterId := "man", label := "muž" }
 
-def Lexemes.srp_selo : Lexeme :=
+def Lexemes.srp_selo : CLDF.Wordlist.Lexeme :=
   { id := "srp_selo", languageId := "sout1528", parameterId := "village", label := "sèlo" }
 
-def Lexemes.srp_srce : Lexeme :=
+def Lexemes.srp_srce : CLDF.Wordlist.Lexeme :=
   { id := "srp_srce", languageId := "sout1528", parameterId := "heart", label := "srce" }
 
-def Lexemes.srp_ovca : Lexeme :=
+def Lexemes.srp_ovca : CLDF.Wordlist.Lexeme :=
   { id := "srp_ovca", languageId := "sout1528", parameterId := "sheep", label := "òvca" }
 
-def Lexemes.srp_smrt : Lexeme :=
+def Lexemes.srp_smrt : CLDF.Wordlist.Lexeme :=
   { id := "srp_smrt", languageId := "sout1528", parameterId := "death", label := "smȑt" }
 
-def Lexemes.srp_ja : Lexeme :=
+def Lexemes.srp_ja : CLDF.Wordlist.Lexeme :=
   { id := "srp_ja", languageId := "sout1528", parameterId := "i", label := "ja" }
 
-def Lexemes.srp_ti : Lexeme :=
+def Lexemes.srp_ti : CLDF.Wordlist.Lexeme :=
   { id := "srp_ti", languageId := "sout1528", parameterId := "you", label := "ti" }
 
-def Lexemes.srp_on : Lexeme :=
+def Lexemes.srp_on : CLDF.Wordlist.Lexeme :=
   { id := "srp_on", languageId := "sout1528", parameterId := "he_it", label := "on/ono" }
 
-def Lexemes.srp_ona : Lexeme :=
+def Lexemes.srp_ona : CLDF.Wordlist.Lexeme :=
   { id := "srp_ona", languageId := "sout1528", parameterId := "she", label := "ona" }
 
-def Lexemes.srp_mi : Lexeme :=
+def Lexemes.srp_mi : CLDF.Wordlist.Lexeme :=
   { id := "srp_mi", languageId := "sout1528", parameterId := "we", label := "mi" }
 
-def Lexemes.srp_vi : Lexeme :=
+def Lexemes.srp_vi : CLDF.Wordlist.Lexeme :=
   { id := "srp_vi", languageId := "sout1528", parameterId := "you", label := "vi" }
 
-def Lexemes.srp_oni : Lexeme :=
+def Lexemes.srp_oni : CLDF.Wordlist.Lexeme :=
   { id := "srp_oni", languageId := "sout1528", parameterId := "they", label := "oni/ona/one" }
 
-def Lexemes.slv_miza : Lexeme :=
+def Lexemes.slv_miza : CLDF.Wordlist.Lexeme :=
   { id := "slv_miza", languageId := "slov1268", parameterId := "table", label := "mízi" }
 
-def Lexemes.slv_breskev : Lexeme :=
+def Lexemes.slv_breskev : CLDF.Wordlist.Lexeme :=
   { id := "slv_breskev", languageId := "slov1268", parameterId := "peach", label := "brêskev" }
 
-def Lexemes.slv_jabolko : Lexeme :=
+def Lexemes.slv_jabolko : CLDF.Wordlist.Lexeme :=
   { id := "slv_jabolko", languageId := "slov1268", parameterId := "apple", label := "jábolko" }
 
-def Lexemes.slv_kmet : Lexeme :=
+def Lexemes.slv_kmet : CLDF.Wordlist.Lexeme :=
   { id := "slv_kmet", languageId := "slov1268", parameterId := "farmer", label := "kmèta" }
 
-def Lexemes.slv_jaz : Lexeme :=
+def Lexemes.slv_jaz : CLDF.Wordlist.Lexeme :=
   { id := "slv_jaz", languageId := "slov1268", parameterId := "i", label := "jàz" }
 
-def Lexemes.slv_moj : Lexeme :=
+def Lexemes.slv_moj : CLDF.Wordlist.Lexeme :=
   { id := "slv_moj", languageId := "slov1268", parameterId := "my", label := "mój" }
 
-def Lexemes.slv_dva : Lexeme :=
+def Lexemes.slv_dva : CLDF.Wordlist.Lexeme :=
   { id := "slv_dva", languageId := "slov1268", parameterId := "two", label := "dvâ" }
 
-def Lexemes.slv_mi : Lexeme :=
+def Lexemes.slv_mi : CLDF.Wordlist.Lexeme :=
   { id := "slv_mi", languageId := "slov1268", parameterId := "we", label := "mî" }
 
-def Lexemes.slv_midva : Lexeme :=
+def Lexemes.slv_midva : CLDF.Wordlist.Lexeme :=
   { id := "slv_midva", languageId := "slov1268", parameterId := "we_two", label := "mîdva" }
 
-def Lexemes.slv_nit : Lexeme :=
+def Lexemes.slv_nit : CLDF.Wordlist.Lexeme :=
   { id := "slv_nit", languageId := "slov1268", parameterId := "thread", label := "nìt" }
 
-def Lexemes.slv_gospa : Lexeme :=
+def Lexemes.slv_gospa : CLDF.Wordlist.Lexeme :=
   { id := "slv_gospa", languageId := "slov1268", parameterId := "lady", label := "gospá" }
 
-def Lexemes.slv_dan : Lexeme :=
+def Lexemes.slv_dan : CLDF.Wordlist.Lexeme :=
   { id := "slv_dan", languageId := "slov1268", parameterId := "day", label := "dní" }
 
-def Lexemes.slv_racunovodja : Lexeme :=
+def Lexemes.slv_racunovodja : CLDF.Wordlist.Lexeme :=
   { id := "slv_racunovodja", languageId := "slov1268", parameterId := "accountant",
     label := "računovodja" }
 
-def Lexemes.slv_ta : Lexeme :=
+def Lexemes.slv_ta : CLDF.Wordlist.Lexeme :=
   { id := "slv_ta", languageId := "slov1268", parameterId := "this", label := "ta" }
 
-def Lexemes.slv_potnik : Lexeme :=
+def Lexemes.slv_potnik : CLDF.Wordlist.Lexeme :=
   { id := "slv_potnik", languageId := "slov1268", parameterId := "traveller", label := "pótnik" }
 
-def Lexemes.slv_tisti : Lexeme :=
+def Lexemes.slv_tisti : CLDF.Wordlist.Lexeme :=
   { id := "slv_tisti", languageId := "slov1268", parameterId := "that", label := "tîsto" }
 
-def Lexemes.slv_vas : Lexeme :=
+def Lexemes.slv_vas : CLDF.Wordlist.Lexeme :=
   { id := "slv_vas", languageId := "slov1268", parameterId := "your", label := "váše" }
 
-def Lexemes.ces_okno : Lexeme :=
+def Lexemes.ces_okno : CLDF.Wordlist.Lexeme :=
   { id := "ces_okno", languageId := "czec1258", parameterId := "window", label := "okno" }
 
-def Lexemes.ces_ulice : Lexeme :=
+def Lexemes.ces_ulice : CLDF.Wordlist.Lexeme :=
   { id := "ces_ulice", languageId := "czec1258", parameterId := "street", label := "ulice" }
 
-def Lexemes.ces_muz : Lexeme :=
+def Lexemes.ces_muz : CLDF.Wordlist.Lexeme :=
   { id := "ces_muz", languageId := "czec1258", parameterId := "man", label := "muži" }
 
-def Lexemes.ces_dobry : Lexeme :=
+def Lexemes.ces_dobry : CLDF.Wordlist.Lexeme :=
   { id := "ces_dobry", languageId := "czec1258", parameterId := "good", label := "dobrý" }
 
-def Lexemes.ces_vetsi : Lexeme :=
+def Lexemes.ces_vetsi : CLDF.Wordlist.Lexeme :=
   { id := "ces_vetsi", languageId := "czec1258", parameterId := "bigger", label := "větší" }
 
-def Lexemes.ces_oba : Lexeme :=
+def Lexemes.ces_oba : CLDF.Wordlist.Lexeme :=
   { id := "ces_oba", languageId := "czec1258", parameterId := "both", label := "oba" }
 
-def Lexemes.ces_stroj : Lexeme :=
+def Lexemes.ces_stroj : CLDF.Wordlist.Lexeme :=
   { id := "ces_stroj", languageId := "czec1258", parameterId := "machine", label := "stroj" }
 
-def Lexemes.ces_kost : Lexeme :=
+def Lexemes.ces_kost : CLDF.Wordlist.Lexeme :=
   { id := "ces_kost", languageId := "czec1258", parameterId := "bone", label := "kosti" }
 
-def Lexemes.ces_ten : Lexeme :=
+def Lexemes.ces_ten : CLDF.Wordlist.Lexeme :=
   { id := "ces_ten", languageId := "czec1258", parameterId := "that", label := "ten" }
 
-def Lexemes.ces_vila : Lexeme :=
+def Lexemes.ces_vila : CLDF.Wordlist.Lexeme :=
   { id := "ces_vila", languageId := "czec1258", parameterId := "villa", label := "vila" }
 
-def Lexemes.ces_misa : Lexeme :=
+def Lexemes.ces_misa : CLDF.Wordlist.Lexeme :=
   { id := "ces_misa", languageId := "czec1258", parameterId := "michelle", label := "Míša" }
 
-def Lexemes.ces_vul : Lexeme :=
+def Lexemes.ces_vul : CLDF.Wordlist.Lexeme :=
   { id := "ces_vul", languageId := "czec1258", parameterId := "ox", label := "vůl" }
 
-def Lexemes.ces_hoch : Lexeme :=
+def Lexemes.ces_hoch : CLDF.Wordlist.Lexeme :=
   { id := "ces_hoch", languageId := "czec1258", parameterId := "boy", label := "hoch" }
 
-def Lexemes.ces_pan : Lexeme :=
+def Lexemes.ces_pan : CLDF.Wordlist.Lexeme :=
   { id := "ces_pan", languageId := "czec1258", parameterId := "sir", label := "pán" }
 
-def Lexemes.ces_my : Lexeme :=
+def Lexemes.ces_my : CLDF.Wordlist.Lexeme :=
   { id := "ces_my", languageId := "czec1258", parameterId := "we", label := "my" }
 
-def Lexemes.ces_ona : Lexeme :=
+def Lexemes.ces_ona : CLDF.Wordlist.Lexeme :=
   { id := "ces_ona", languageId := "czec1258", parameterId := "she", label := "ona" }
 
-def Lexemes.ces_nase : Lexeme :=
+def Lexemes.ces_nase : CLDF.Wordlist.Lexeme :=
   { id := "ces_nase", languageId := "czec1258", parameterId := "our", label := "náš" }
 
-def Lexemes.ces_zatez : Lexeme :=
+def Lexemes.ces_zatez : CLDF.Wordlist.Lexeme :=
   { id := "ces_zatez", languageId := "czec1258", parameterId := "stress", label := "zátěž" }
 
-def Lexemes.ces_zena : Lexeme :=
+def Lexemes.ces_zena : CLDF.Wordlist.Lexeme :=
   { id := "ces_zena", languageId := "czec1258", parameterId := "woman", label := "žena" }
 
-def Lexemes.ces_kluk : Lexeme :=
+def Lexemes.ces_kluk : CLDF.Wordlist.Lexeme :=
   { id := "ces_kluk", languageId := "czec1258", parameterId := "boy", label := "kluk" }
 
-def Lexemes.ces_pisen : Lexeme :=
+def Lexemes.ces_pisen : CLDF.Wordlist.Lexeme :=
   { id := "ces_pisen", languageId := "czec1258", parameterId := "song", label := "píseň" }
 
-def Lexemes.ces_hrad : Lexeme :=
+def Lexemes.ces_hrad : CLDF.Wordlist.Lexeme :=
   { id := "ces_hrad", languageId := "czec1258", parameterId := "castle", label := "hrad" }
 
-def Lexemes.ces_mesto : Lexeme :=
+def Lexemes.ces_mesto : CLDF.Wordlist.Lexeme :=
   { id := "ces_mesto", languageId := "czec1258", parameterId := "city", label := "město" }
 
-def Lexemes.ces_ono : Lexeme :=
+def Lexemes.ces_ono : CLDF.Wordlist.Lexeme :=
   { id := "ces_ono", languageId := "czec1258", parameterId := "it", label := "ono" }
 
-def Lexemes.ces_oni : Lexeme :=
+def Lexemes.ces_oni : CLDF.Wordlist.Lexeme :=
   { id := "ces_oni", languageId := "czec1258", parameterId := "they", label := "oni" }
 
-def Lexemes.ces_dva : Lexeme :=
+def Lexemes.ces_dva : CLDF.Wordlist.Lexeme :=
   { id := "ces_dva", languageId := "czec1258", parameterId := "two", label := "dva" }
 
-def Lexemes.ces_pet : Lexeme :=
+def Lexemes.ces_pet : CLDF.Wordlist.Lexeme :=
   { id := "ces_pet", languageId := "czec1258", parameterId := "five", label := "pět" }
 
-def Lexemes.slk_ona : Lexeme :=
+def Lexemes.slk_ona : CLDF.Wordlist.Lexeme :=
   { id := "slk_ona", languageId := "slov1269", parameterId := "she", label := "ona" }
 
-def Lexemes.slk_nase : Lexeme :=
+def Lexemes.slk_nase : CLDF.Wordlist.Lexeme :=
   { id := "slk_nase", languageId := "slov1269", parameterId := "our", label := "náš" }
 
-def Lexemes.slk_ulica : Lexeme :=
+def Lexemes.slk_ulica : CLDF.Wordlist.Lexeme :=
   { id := "slk_ulica", languageId := "slov1269", parameterId := "street", label := "ulica" }
 
-def Lexemes.slk_tlac : Lexeme :=
+def Lexemes.slk_tlac : CLDF.Wordlist.Lexeme :=
   { id := "slk_tlac", languageId := "slov1269", parameterId := "press", label := "tlač" }
 
-def Lexemes.ukr_kraj : Lexeme :=
+def Lexemes.ukr_kraj : CLDF.Wordlist.Lexeme :=
   { id := "ukr_kraj", languageId := "ukra1253", parameterId := "region", label := "kraj" }
 
-def Lexemes.ukr_velykyj : Lexeme :=
+def Lexemes.ukr_velykyj : CLDF.Wordlist.Lexeme :=
   { id := "ukr_velykyj", languageId := "ukra1253", parameterId := "big", label := "velíkıj" }
 
-def Lexemes.ukr_znannja : Lexeme :=
+def Lexemes.ukr_znannja : CLDF.Wordlist.Lexeme :=
   { id := "ukr_znannja", languageId := "ukra1253", parameterId := "knowledge", label := "znannjá" }
 
-def Lexemes.ukr_my : Lexeme :=
+def Lexemes.ukr_my : CLDF.Wordlist.Lexeme :=
   { id := "ukr_my", languageId := "ukra1253", parameterId := "we", label := "mı" }
 
-def Lexemes.ukr_kasyr : Lexeme :=
+def Lexemes.ukr_kasyr : CLDF.Wordlist.Lexeme :=
   { id := "ukr_kasyr", languageId := "ukra1253", parameterId := "cashier", label := "kasír" }
 
-def Lexemes.ukr_maty : Lexeme :=
+def Lexemes.ukr_maty : CLDF.Wordlist.Lexeme :=
   { id := "ukr_maty", languageId := "ukra1253", parameterId := "mother", label := "mátı" }
 
-def Lexemes.ukr_ruka : Lexeme :=
+def Lexemes.ukr_ruka : CLDF.Wordlist.Lexeme :=
   { id := "ukr_ruka", languageId := "ukra1253", parameterId := "hand", label := "ruká" }
 
-def Lexemes.ukr_ja : Lexeme :=
+def Lexemes.ukr_ja : CLDF.Wordlist.Lexeme :=
   { id := "ukr_ja", languageId := "ukra1253", parameterId := "i", label := "ja" }
 
-def Lexemes.ukr_sto : Lexeme :=
+def Lexemes.ukr_sto : CLDF.Wordlist.Lexeme :=
   { id := "ukr_sto", languageId := "ukra1253", parameterId := "hundred", label := "sto" }
 
-def Lexemes.ukr_bezkrajij : Lexeme :=
+def Lexemes.ukr_bezkrajij : CLDF.Wordlist.Lexeme :=
   { id := "ukr_bezkrajij", languageId := "ukra1253", parameterId := "endless",
     label := "bezkrajij" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | srp_sin
+  | srp_grad
+  | srp_muz
+  | srp_selo
+  | srp_srce
+  | srp_ovca
+  | srp_smrt
+  | srp_ja
+  | srp_ti
+  | srp_on
+  | srp_ona
+  | srp_mi
+  | srp_vi
+  | srp_oni
+  | slv_miza
+  | slv_breskev
+  | slv_jabolko
+  | slv_kmet
+  | slv_jaz
+  | slv_moj
+  | slv_dva
+  | slv_mi
+  | slv_midva
+  | slv_nit
+  | slv_gospa
+  | slv_dan
+  | slv_racunovodja
+  | slv_ta
+  | slv_potnik
+  | slv_tisti
+  | slv_vas
+  | ces_okno
+  | ces_ulice
+  | ces_muz
+  | ces_dobry
+  | ces_vetsi
+  | ces_oba
+  | ces_stroj
+  | ces_kost
+  | ces_ten
+  | ces_vila
+  | ces_misa
+  | ces_vul
+  | ces_hoch
+  | ces_pan
+  | ces_my
+  | ces_ona
+  | ces_nase
+  | ces_zatez
+  | ces_zena
+  | ces_kluk
+  | ces_pisen
+  | ces_hrad
+  | ces_mesto
+  | ces_ono
+  | ces_oni
+  | ces_dva
+  | ces_pet
+  | slk_ona
+  | slk_nase
+  | slk_ulica
+  | slk_tlac
+  | ukr_kraj
+  | ukr_velykyj
+  | ukr_znannja
+  | ukr_my
+  | ukr_kasyr
+  | ukr_maty
+  | ukr_ruka
+  | ukr_ja
+  | ukr_sto
+  | ukr_bezkrajij
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .srp_sin => Lexemes.srp_sin
+  | .srp_grad => Lexemes.srp_grad
+  | .srp_muz => Lexemes.srp_muz
+  | .srp_selo => Lexemes.srp_selo
+  | .srp_srce => Lexemes.srp_srce
+  | .srp_ovca => Lexemes.srp_ovca
+  | .srp_smrt => Lexemes.srp_smrt
+  | .srp_ja => Lexemes.srp_ja
+  | .srp_ti => Lexemes.srp_ti
+  | .srp_on => Lexemes.srp_on
+  | .srp_ona => Lexemes.srp_ona
+  | .srp_mi => Lexemes.srp_mi
+  | .srp_vi => Lexemes.srp_vi
+  | .srp_oni => Lexemes.srp_oni
+  | .slv_miza => Lexemes.slv_miza
+  | .slv_breskev => Lexemes.slv_breskev
+  | .slv_jabolko => Lexemes.slv_jabolko
+  | .slv_kmet => Lexemes.slv_kmet
+  | .slv_jaz => Lexemes.slv_jaz
+  | .slv_moj => Lexemes.slv_moj
+  | .slv_dva => Lexemes.slv_dva
+  | .slv_mi => Lexemes.slv_mi
+  | .slv_midva => Lexemes.slv_midva
+  | .slv_nit => Lexemes.slv_nit
+  | .slv_gospa => Lexemes.slv_gospa
+  | .slv_dan => Lexemes.slv_dan
+  | .slv_racunovodja => Lexemes.slv_racunovodja
+  | .slv_ta => Lexemes.slv_ta
+  | .slv_potnik => Lexemes.slv_potnik
+  | .slv_tisti => Lexemes.slv_tisti
+  | .slv_vas => Lexemes.slv_vas
+  | .ces_okno => Lexemes.ces_okno
+  | .ces_ulice => Lexemes.ces_ulice
+  | .ces_muz => Lexemes.ces_muz
+  | .ces_dobry => Lexemes.ces_dobry
+  | .ces_vetsi => Lexemes.ces_vetsi
+  | .ces_oba => Lexemes.ces_oba
+  | .ces_stroj => Lexemes.ces_stroj
+  | .ces_kost => Lexemes.ces_kost
+  | .ces_ten => Lexemes.ces_ten
+  | .ces_vila => Lexemes.ces_vila
+  | .ces_misa => Lexemes.ces_misa
+  | .ces_vul => Lexemes.ces_vul
+  | .ces_hoch => Lexemes.ces_hoch
+  | .ces_pan => Lexemes.ces_pan
+  | .ces_my => Lexemes.ces_my
+  | .ces_ona => Lexemes.ces_ona
+  | .ces_nase => Lexemes.ces_nase
+  | .ces_zatez => Lexemes.ces_zatez
+  | .ces_zena => Lexemes.ces_zena
+  | .ces_kluk => Lexemes.ces_kluk
+  | .ces_pisen => Lexemes.ces_pisen
+  | .ces_hrad => Lexemes.ces_hrad
+  | .ces_mesto => Lexemes.ces_mesto
+  | .ces_ono => Lexemes.ces_ono
+  | .ces_oni => Lexemes.ces_oni
+  | .ces_dva => Lexemes.ces_dva
+  | .ces_pet => Lexemes.ces_pet
+  | .slk_ona => Lexemes.slk_ona
+  | .slk_nase => Lexemes.slk_nase
+  | .slk_ulica => Lexemes.slk_ulica
+  | .slk_tlac => Lexemes.slk_tlac
+  | .ukr_kraj => Lexemes.ukr_kraj
+  | .ukr_velykyj => Lexemes.ukr_velykyj
+  | .ukr_znannja => Lexemes.ukr_znannja
+  | .ukr_my => Lexemes.ukr_my
+  | .ukr_kasyr => Lexemes.ukr_kasyr
+  | .ukr_maty => Lexemes.ukr_maty
+  | .ukr_ruka => Lexemes.ukr_ruka
+  | .ukr_ja => Lexemes.ukr_ja
+  | .ukr_sto => Lexemes.ukr_sto
+  | .ukr_bezkrajij => Lexemes.ukr_bezkrajij
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.srp_sin, .srp_grad, .srp_muz, .srp_selo, .srp_srce, .srp_ovca,
+  .srp_smrt, .srp_ja, .srp_ti, .srp_on, .srp_ona, .srp_mi, .srp_vi, .srp_oni, .slv_miza,
+  .slv_breskev, .slv_jabolko, .slv_kmet, .slv_jaz, .slv_moj, .slv_dva, .slv_mi, .slv_midva,
+  .slv_nit, .slv_gospa, .slv_dan, .slv_racunovodja, .slv_ta, .slv_potnik, .slv_tisti, .slv_vas,
+  .ces_okno, .ces_ulice, .ces_muz, .ces_dobry, .ces_vetsi, .ces_oba, .ces_stroj, .ces_kost,
+  .ces_ten, .ces_vila, .ces_misa, .ces_vul, .ces_hoch, .ces_pan, .ces_my, .ces_ona, .ces_nase,
+  .ces_zatez, .ces_zena, .ces_kluk, .ces_pisen, .ces_hrad, .ces_mesto, .ces_ono, .ces_oni, .ces_dva,
+  .ces_pet, .slk_ona, .slk_nase, .slk_ulica, .slk_tlac, .ukr_kraj, .ukr_velykyj, .ukr_znannja,
+  .ukr_my, .ukr_kasyr, .ukr_maty, .ukr_ruka, .ukr_ja, .ukr_sto, .ukr_bezkrajij]
 
 def srp_sin_sg_nom : Form Cell :=
   { id := "srp_sin_sg_nom"
     lexeme := Lexemes.srp_sin
-    cell := nom_sg
+    cell := .nom_sg
     form := "sîn"
     morphs := ["sîn"]
     source := [
@@ -461,7 +627,7 @@ def srp_sin_sg_nom : Form Cell :=
 def srp_sin_sg_acc : Form Cell :=
   { id := "srp_sin_sg_acc"
     lexeme := Lexemes.srp_sin
-    cell := acc_sg
+    cell := .acc_sg
     form := "sîna"
     morphs := ["sîna"]
     source := [
@@ -471,7 +637,7 @@ def srp_sin_sg_acc : Form Cell :=
 def srp_sin_sg_gen : Form Cell :=
   { id := "srp_sin_sg_gen"
     lexeme := Lexemes.srp_sin
-    cell := gen_sg
+    cell := .gen_sg
     form := "sîna"
     morphs := ["sîna"]
     source := [
@@ -481,7 +647,7 @@ def srp_sin_sg_gen : Form Cell :=
 def srp_sin_sg_prep : Form Cell :=
   { id := "srp_sin_sg_prep"
     lexeme := Lexemes.srp_sin
-    cell := prep_sg
+    cell := .prep_sg
     form := "sînu"
     morphs := ["sînu"]
     source := [
@@ -491,7 +657,7 @@ def srp_sin_sg_prep : Form Cell :=
 def srp_sin_sg_dat : Form Cell :=
   { id := "srp_sin_sg_dat"
     lexeme := Lexemes.srp_sin
-    cell := dat_sg
+    cell := .dat_sg
     form := "sînu"
     morphs := ["sînu"]
     source := [
@@ -501,7 +667,7 @@ def srp_sin_sg_dat : Form Cell :=
 def srp_sin_sg_ins : Form Cell :=
   { id := "srp_sin_sg_ins"
     lexeme := Lexemes.srp_sin
-    cell := ins_sg
+    cell := .ins_sg
     form := "sînom"
     morphs := ["sînom"]
     source := [
@@ -511,7 +677,7 @@ def srp_sin_sg_ins : Form Cell :=
 def srp_grad_sg_nom : Form Cell :=
   { id := "srp_grad_sg_nom"
     lexeme := Lexemes.srp_grad
-    cell := nom_sg
+    cell := .nom_sg
     form := "grâd"
     morphs := ["grâd"]
     source := [
@@ -521,7 +687,7 @@ def srp_grad_sg_nom : Form Cell :=
 def srp_grad_sg_acc : Form Cell :=
   { id := "srp_grad_sg_acc"
     lexeme := Lexemes.srp_grad
-    cell := acc_sg
+    cell := .acc_sg
     form := "grâd"
     morphs := ["grâd"]
     source := [
@@ -531,7 +697,7 @@ def srp_grad_sg_acc : Form Cell :=
 def srp_grad_sg_gen : Form Cell :=
   { id := "srp_grad_sg_gen"
     lexeme := Lexemes.srp_grad
-    cell := gen_sg
+    cell := .gen_sg
     form := "grâda"
     morphs := ["grâda"]
     source := [
@@ -541,7 +707,7 @@ def srp_grad_sg_gen : Form Cell :=
 def srp_grad_sg_prep : Form Cell :=
   { id := "srp_grad_sg_prep"
     lexeme := Lexemes.srp_grad
-    cell := prep_sg
+    cell := .prep_sg
     form := "grádu"
     morphs := ["grádu"]
     source := [
@@ -551,7 +717,7 @@ def srp_grad_sg_prep : Form Cell :=
 def srp_grad_sg_dat : Form Cell :=
   { id := "srp_grad_sg_dat"
     lexeme := Lexemes.srp_grad
-    cell := dat_sg
+    cell := .dat_sg
     form := "grâdu"
     morphs := ["grâdu"]
     source := [
@@ -561,7 +727,7 @@ def srp_grad_sg_dat : Form Cell :=
 def srp_grad_sg_ins : Form Cell :=
   { id := "srp_grad_sg_ins"
     lexeme := Lexemes.srp_grad
-    cell := ins_sg
+    cell := .ins_sg
     form := "grâdom"
     morphs := ["grâdom"]
     source := [
@@ -571,7 +737,7 @@ def srp_grad_sg_ins : Form Cell :=
 def srp_muz_sg_nom : Form Cell :=
   { id := "srp_muz_sg_nom"
     lexeme := Lexemes.srp_muz
-    cell := nom_sg
+    cell := .nom_sg
     form := "muž"
     morphs := ["muž"]
     source := [
@@ -581,7 +747,7 @@ def srp_muz_sg_nom : Form Cell :=
 def srp_muz_sg_acc : Form Cell :=
   { id := "srp_muz_sg_acc"
     lexeme := Lexemes.srp_muz
-    cell := acc_sg
+    cell := .acc_sg
     form := "muža"
     morphs := ["muža"]
     source := [
@@ -591,7 +757,7 @@ def srp_muz_sg_acc : Form Cell :=
 def srp_muz_sg_gen : Form Cell :=
   { id := "srp_muz_sg_gen"
     lexeme := Lexemes.srp_muz
-    cell := gen_sg
+    cell := .gen_sg
     form := "muža"
     morphs := ["muža"]
     source := [
@@ -601,7 +767,7 @@ def srp_muz_sg_gen : Form Cell :=
 def srp_muz_sg_prep : Form Cell :=
   { id := "srp_muz_sg_prep"
     lexeme := Lexemes.srp_muz
-    cell := prep_sg
+    cell := .prep_sg
     form := "mužu"
     morphs := ["mužu"]
     source := [
@@ -611,7 +777,7 @@ def srp_muz_sg_prep : Form Cell :=
 def srp_muz_sg_dat : Form Cell :=
   { id := "srp_muz_sg_dat"
     lexeme := Lexemes.srp_muz
-    cell := dat_sg
+    cell := .dat_sg
     form := "mužu"
     morphs := ["mužu"]
     source := [
@@ -621,7 +787,7 @@ def srp_muz_sg_dat : Form Cell :=
 def srp_muz_sg_ins : Form Cell :=
   { id := "srp_muz_sg_ins"
     lexeme := Lexemes.srp_muz
-    cell := ins_sg
+    cell := .ins_sg
     form := "mužem"
     morphs := ["mužem"]
     source := [
@@ -631,7 +797,7 @@ def srp_muz_sg_ins : Form Cell :=
 def srp_selo_sg_nom : Form Cell :=
   { id := "srp_selo_sg_nom"
     lexeme := Lexemes.srp_selo
-    cell := nom_sg
+    cell := .nom_sg
     form := "sèlo"
     morphs := ["sèlo"]
     source := [
@@ -641,7 +807,7 @@ def srp_selo_sg_nom : Form Cell :=
 def srp_selo_sg_acc : Form Cell :=
   { id := "srp_selo_sg_acc"
     lexeme := Lexemes.srp_selo
-    cell := acc_sg
+    cell := .acc_sg
     form := "sèlo"
     morphs := ["sèlo"]
     source := [
@@ -651,7 +817,7 @@ def srp_selo_sg_acc : Form Cell :=
 def srp_selo_sg_gen : Form Cell :=
   { id := "srp_selo_sg_gen"
     lexeme := Lexemes.srp_selo
-    cell := gen_sg
+    cell := .gen_sg
     form := "sèla"
     morphs := ["sèla"]
     source := [
@@ -661,7 +827,7 @@ def srp_selo_sg_gen : Form Cell :=
 def srp_selo_sg_prep : Form Cell :=
   { id := "srp_selo_sg_prep"
     lexeme := Lexemes.srp_selo
-    cell := prep_sg
+    cell := .prep_sg
     form := "sèlu"
     morphs := ["sèlu"]
     source := [
@@ -671,7 +837,7 @@ def srp_selo_sg_prep : Form Cell :=
 def srp_selo_sg_dat : Form Cell :=
   { id := "srp_selo_sg_dat"
     lexeme := Lexemes.srp_selo
-    cell := dat_sg
+    cell := .dat_sg
     form := "sèlu"
     morphs := ["sèlu"]
     source := [
@@ -681,7 +847,7 @@ def srp_selo_sg_dat : Form Cell :=
 def srp_selo_sg_ins : Form Cell :=
   { id := "srp_selo_sg_ins"
     lexeme := Lexemes.srp_selo
-    cell := ins_sg
+    cell := .ins_sg
     form := "sèlom"
     morphs := ["sèlom"]
     source := [
@@ -691,7 +857,7 @@ def srp_selo_sg_ins : Form Cell :=
 def srp_srce_sg_nom : Form Cell :=
   { id := "srp_srce_sg_nom"
     lexeme := Lexemes.srp_srce
-    cell := nom_sg
+    cell := .nom_sg
     form := "srce"
     morphs := ["srce"]
     source := [
@@ -701,7 +867,7 @@ def srp_srce_sg_nom : Form Cell :=
 def srp_srce_sg_acc : Form Cell :=
   { id := "srp_srce_sg_acc"
     lexeme := Lexemes.srp_srce
-    cell := acc_sg
+    cell := .acc_sg
     form := "srce"
     morphs := ["srce"]
     source := [
@@ -711,7 +877,7 @@ def srp_srce_sg_acc : Form Cell :=
 def srp_srce_sg_gen : Form Cell :=
   { id := "srp_srce_sg_gen"
     lexeme := Lexemes.srp_srce
-    cell := gen_sg
+    cell := .gen_sg
     form := "srca"
     morphs := ["srca"]
     source := [
@@ -721,7 +887,7 @@ def srp_srce_sg_gen : Form Cell :=
 def srp_srce_sg_prep : Form Cell :=
   { id := "srp_srce_sg_prep"
     lexeme := Lexemes.srp_srce
-    cell := prep_sg
+    cell := .prep_sg
     form := "srcu"
     morphs := ["srcu"]
     source := [
@@ -731,7 +897,7 @@ def srp_srce_sg_prep : Form Cell :=
 def srp_srce_sg_dat : Form Cell :=
   { id := "srp_srce_sg_dat"
     lexeme := Lexemes.srp_srce
-    cell := dat_sg
+    cell := .dat_sg
     form := "srcu"
     morphs := ["srcu"]
     source := [
@@ -741,7 +907,7 @@ def srp_srce_sg_dat : Form Cell :=
 def srp_srce_sg_ins : Form Cell :=
   { id := "srp_srce_sg_ins"
     lexeme := Lexemes.srp_srce
-    cell := ins_sg
+    cell := .ins_sg
     form := "srcem"
     morphs := ["srcem"]
     source := [
@@ -751,7 +917,7 @@ def srp_srce_sg_ins : Form Cell :=
 def srp_ovca_sg_nom : Form Cell :=
   { id := "srp_ovca_sg_nom"
     lexeme := Lexemes.srp_ovca
-    cell := nom_sg
+    cell := .nom_sg
     form := "òvca"
     morphs := ["òvca"]
     source := [
@@ -761,7 +927,7 @@ def srp_ovca_sg_nom : Form Cell :=
 def srp_ovca_sg_acc : Form Cell :=
   { id := "srp_ovca_sg_acc"
     lexeme := Lexemes.srp_ovca
-    cell := acc_sg
+    cell := .acc_sg
     form := "òvcu"
     morphs := ["òvcu"]
     source := [
@@ -771,7 +937,7 @@ def srp_ovca_sg_acc : Form Cell :=
 def srp_ovca_sg_gen : Form Cell :=
   { id := "srp_ovca_sg_gen"
     lexeme := Lexemes.srp_ovca
-    cell := gen_sg
+    cell := .gen_sg
     form := "òvcē"
     morphs := ["òvcē"]
     source := [
@@ -781,7 +947,7 @@ def srp_ovca_sg_gen : Form Cell :=
 def srp_ovca_sg_prep : Form Cell :=
   { id := "srp_ovca_sg_prep"
     lexeme := Lexemes.srp_ovca
-    cell := prep_sg
+    cell := .prep_sg
     form := "òvci"
     morphs := ["òvci"]
     source := [
@@ -791,7 +957,7 @@ def srp_ovca_sg_prep : Form Cell :=
 def srp_ovca_sg_dat : Form Cell :=
   { id := "srp_ovca_sg_dat"
     lexeme := Lexemes.srp_ovca
-    cell := dat_sg
+    cell := .dat_sg
     form := "òvci"
     morphs := ["òvci"]
     source := [
@@ -801,7 +967,7 @@ def srp_ovca_sg_dat : Form Cell :=
 def srp_ovca_sg_ins : Form Cell :=
   { id := "srp_ovca_sg_ins"
     lexeme := Lexemes.srp_ovca
-    cell := ins_sg
+    cell := .ins_sg
     form := "òvcōm"
     morphs := ["òvcōm"]
     source := [
@@ -811,7 +977,7 @@ def srp_ovca_sg_ins : Form Cell :=
 def srp_smrt_sg_nom : Form Cell :=
   { id := "srp_smrt_sg_nom"
     lexeme := Lexemes.srp_smrt
-    cell := nom_sg
+    cell := .nom_sg
     form := "smȑt"
     morphs := ["smȑt"]
     source := [
@@ -821,7 +987,7 @@ def srp_smrt_sg_nom : Form Cell :=
 def srp_smrt_sg_acc : Form Cell :=
   { id := "srp_smrt_sg_acc"
     lexeme := Lexemes.srp_smrt
-    cell := acc_sg
+    cell := .acc_sg
     form := "smȑt"
     morphs := ["smȑt"]
     source := [
@@ -831,7 +997,7 @@ def srp_smrt_sg_acc : Form Cell :=
 def srp_smrt_sg_gen : Form Cell :=
   { id := "srp_smrt_sg_gen"
     lexeme := Lexemes.srp_smrt
-    cell := gen_sg
+    cell := .gen_sg
     form := "smȑti"
     morphs := ["smȑti"]
     source := [
@@ -841,7 +1007,7 @@ def srp_smrt_sg_gen : Form Cell :=
 def srp_smrt_sg_prep : Form Cell :=
   { id := "srp_smrt_sg_prep"
     lexeme := Lexemes.srp_smrt
-    cell := prep_sg
+    cell := .prep_sg
     form := "smȑti"
     morphs := ["smȑti"]
     source := [
@@ -851,7 +1017,7 @@ def srp_smrt_sg_prep : Form Cell :=
 def srp_smrt_sg_dat : Form Cell :=
   { id := "srp_smrt_sg_dat"
     lexeme := Lexemes.srp_smrt
-    cell := dat_sg
+    cell := .dat_sg
     form := "smȑti"
     morphs := ["smȑti"]
     source := [
@@ -861,7 +1027,7 @@ def srp_smrt_sg_dat : Form Cell :=
 def srp_smrt_sg_ins : Form Cell :=
   { id := "srp_smrt_sg_ins"
     lexeme := Lexemes.srp_smrt
-    cell := ins_sg
+    cell := .ins_sg
     form := "smr̀ću"
     morphs := ["smr̀ću"]
     source := [
@@ -871,7 +1037,7 @@ def srp_smrt_sg_ins : Form Cell :=
 def srp_sin_pl_nom : Form Cell :=
   { id := "srp_sin_pl_nom"
     lexeme := Lexemes.srp_sin
-    cell := nom_pl
+    cell := .nom_pl
     form := "sȉnovi"
     morphs := ["sȉnovi"]
     source := [
@@ -881,7 +1047,7 @@ def srp_sin_pl_nom : Form Cell :=
 def srp_sin_pl_acc : Form Cell :=
   { id := "srp_sin_pl_acc"
     lexeme := Lexemes.srp_sin
-    cell := acc_pl
+    cell := .acc_pl
     form := "sȉnove"
     morphs := ["sȉnove"]
     source := [
@@ -891,7 +1057,7 @@ def srp_sin_pl_acc : Form Cell :=
 def srp_sin_pl_gen : Form Cell :=
   { id := "srp_sin_pl_gen"
     lexeme := Lexemes.srp_sin
-    cell := gen_pl
+    cell := .gen_pl
     form := "sinóvā"
     morphs := ["sinóvā"]
     source := [
@@ -901,7 +1067,7 @@ def srp_sin_pl_gen : Form Cell :=
 def srp_sin_pl_prep : Form Cell :=
   { id := "srp_sin_pl_prep"
     lexeme := Lexemes.srp_sin
-    cell := prep_pl
+    cell := .prep_pl
     form := "sȉnovima"
     morphs := ["sȉnovima"]
     source := [
@@ -911,7 +1077,7 @@ def srp_sin_pl_prep : Form Cell :=
 def srp_sin_pl_dat : Form Cell :=
   { id := "srp_sin_pl_dat"
     lexeme := Lexemes.srp_sin
-    cell := dat_pl
+    cell := .dat_pl
     form := "sȉnovima"
     morphs := ["sȉnovima"]
     source := [
@@ -921,7 +1087,7 @@ def srp_sin_pl_dat : Form Cell :=
 def srp_sin_pl_ins : Form Cell :=
   { id := "srp_sin_pl_ins"
     lexeme := Lexemes.srp_sin
-    cell := ins_pl
+    cell := .ins_pl
     form := "sȉnovima"
     morphs := ["sȉnovima"]
     source := [
@@ -931,7 +1097,7 @@ def srp_sin_pl_ins : Form Cell :=
 def srp_grad_pl_nom : Form Cell :=
   { id := "srp_grad_pl_nom"
     lexeme := Lexemes.srp_grad
-    cell := nom_pl
+    cell := .nom_pl
     form := "grȁdovi"
     morphs := ["grȁdovi"]
     source := [
@@ -941,7 +1107,7 @@ def srp_grad_pl_nom : Form Cell :=
 def srp_grad_pl_acc : Form Cell :=
   { id := "srp_grad_pl_acc"
     lexeme := Lexemes.srp_grad
-    cell := acc_pl
+    cell := .acc_pl
     form := "grȁdove"
     morphs := ["grȁdove"]
     source := [
@@ -951,7 +1117,7 @@ def srp_grad_pl_acc : Form Cell :=
 def srp_grad_pl_gen : Form Cell :=
   { id := "srp_grad_pl_gen"
     lexeme := Lexemes.srp_grad
-    cell := gen_pl
+    cell := .gen_pl
     form := "gradóvā"
     morphs := ["gradóvā"]
     source := [
@@ -961,7 +1127,7 @@ def srp_grad_pl_gen : Form Cell :=
 def srp_grad_pl_prep : Form Cell :=
   { id := "srp_grad_pl_prep"
     lexeme := Lexemes.srp_grad
-    cell := prep_pl
+    cell := .prep_pl
     form := "grȁdovima"
     morphs := ["grȁdovima"]
     source := [
@@ -971,7 +1137,7 @@ def srp_grad_pl_prep : Form Cell :=
 def srp_grad_pl_dat : Form Cell :=
   { id := "srp_grad_pl_dat"
     lexeme := Lexemes.srp_grad
-    cell := dat_pl
+    cell := .dat_pl
     form := "grȁdovima"
     morphs := ["grȁdovima"]
     source := [
@@ -981,7 +1147,7 @@ def srp_grad_pl_dat : Form Cell :=
 def srp_grad_pl_ins : Form Cell :=
   { id := "srp_grad_pl_ins"
     lexeme := Lexemes.srp_grad
-    cell := ins_pl
+    cell := .ins_pl
     form := "grȁdovima"
     morphs := ["grȁdovima"]
     source := [
@@ -991,7 +1157,7 @@ def srp_grad_pl_ins : Form Cell :=
 def srp_muz_pl_nom : Form Cell :=
   { id := "srp_muz_pl_nom"
     lexeme := Lexemes.srp_muz
-    cell := nom_pl
+    cell := .nom_pl
     form := "muževi"
     morphs := ["muževi"]
     source := [
@@ -1001,7 +1167,7 @@ def srp_muz_pl_nom : Form Cell :=
 def srp_muz_pl_acc : Form Cell :=
   { id := "srp_muz_pl_acc"
     lexeme := Lexemes.srp_muz
-    cell := acc_pl
+    cell := .acc_pl
     form := "muževe"
     morphs := ["muževe"]
     source := [
@@ -1011,7 +1177,7 @@ def srp_muz_pl_acc : Form Cell :=
 def srp_muz_pl_gen : Form Cell :=
   { id := "srp_muz_pl_gen"
     lexeme := Lexemes.srp_muz
-    cell := gen_pl
+    cell := .gen_pl
     form := "mȕžēvā"
     morphs := ["mȕžēvā"]
     source := [
@@ -1021,7 +1187,7 @@ def srp_muz_pl_gen : Form Cell :=
 def srp_muz_pl_prep : Form Cell :=
   { id := "srp_muz_pl_prep"
     lexeme := Lexemes.srp_muz
-    cell := prep_pl
+    cell := .prep_pl
     form := "muževima"
     morphs := ["muževima"]
     source := [
@@ -1031,7 +1197,7 @@ def srp_muz_pl_prep : Form Cell :=
 def srp_muz_pl_dat : Form Cell :=
   { id := "srp_muz_pl_dat"
     lexeme := Lexemes.srp_muz
-    cell := dat_pl
+    cell := .dat_pl
     form := "muževima"
     morphs := ["muževima"]
     source := [
@@ -1041,7 +1207,7 @@ def srp_muz_pl_dat : Form Cell :=
 def srp_muz_pl_ins : Form Cell :=
   { id := "srp_muz_pl_ins"
     lexeme := Lexemes.srp_muz
-    cell := ins_pl
+    cell := .ins_pl
     form := "muževima"
     morphs := ["muževima"]
     source := [
@@ -1051,7 +1217,7 @@ def srp_muz_pl_ins : Form Cell :=
 def srp_selo_pl_nom : Form Cell :=
   { id := "srp_selo_pl_nom"
     lexeme := Lexemes.srp_selo
-    cell := nom_pl
+    cell := .nom_pl
     form := "sȅla"
     morphs := ["sȅla"]
     source := [
@@ -1061,7 +1227,7 @@ def srp_selo_pl_nom : Form Cell :=
 def srp_selo_pl_acc : Form Cell :=
   { id := "srp_selo_pl_acc"
     lexeme := Lexemes.srp_selo
-    cell := acc_pl
+    cell := .acc_pl
     form := "sȅla"
     morphs := ["sȅla"]
     source := [
@@ -1071,7 +1237,7 @@ def srp_selo_pl_acc : Form Cell :=
 def srp_selo_pl_gen : Form Cell :=
   { id := "srp_selo_pl_gen"
     lexeme := Lexemes.srp_selo
-    cell := gen_pl
+    cell := .gen_pl
     form := "sêlā"
     morphs := ["sêlā"]
     source := [
@@ -1081,7 +1247,7 @@ def srp_selo_pl_gen : Form Cell :=
 def srp_selo_pl_prep : Form Cell :=
   { id := "srp_selo_pl_prep"
     lexeme := Lexemes.srp_selo
-    cell := prep_pl
+    cell := .prep_pl
     form := "sȅlima"
     morphs := ["sȅlima"]
     source := [
@@ -1091,7 +1257,7 @@ def srp_selo_pl_prep : Form Cell :=
 def srp_selo_pl_dat : Form Cell :=
   { id := "srp_selo_pl_dat"
     lexeme := Lexemes.srp_selo
-    cell := dat_pl
+    cell := .dat_pl
     form := "sȅlima"
     morphs := ["sȅlima"]
     source := [
@@ -1101,7 +1267,7 @@ def srp_selo_pl_dat : Form Cell :=
 def srp_selo_pl_ins : Form Cell :=
   { id := "srp_selo_pl_ins"
     lexeme := Lexemes.srp_selo
-    cell := ins_pl
+    cell := .ins_pl
     form := "sȅlima"
     morphs := ["sȅlima"]
     source := [
@@ -1111,7 +1277,7 @@ def srp_selo_pl_ins : Form Cell :=
 def srp_srce_pl_nom : Form Cell :=
   { id := "srp_srce_pl_nom"
     lexeme := Lexemes.srp_srce
-    cell := nom_pl
+    cell := .nom_pl
     form := "srca"
     morphs := ["srca"]
     source := [
@@ -1121,7 +1287,7 @@ def srp_srce_pl_nom : Form Cell :=
 def srp_srce_pl_acc : Form Cell :=
   { id := "srp_srce_pl_acc"
     lexeme := Lexemes.srp_srce
-    cell := acc_pl
+    cell := .acc_pl
     form := "srca"
     morphs := ["srca"]
     source := [
@@ -1131,7 +1297,7 @@ def srp_srce_pl_acc : Form Cell :=
 def srp_srce_pl_gen : Form Cell :=
   { id := "srp_srce_pl_gen"
     lexeme := Lexemes.srp_srce
-    cell := gen_pl
+    cell := .gen_pl
     form := "sr̂cā"
     morphs := ["sr̂cā"]
     source := [
@@ -1141,7 +1307,7 @@ def srp_srce_pl_gen : Form Cell :=
 def srp_srce_pl_prep : Form Cell :=
   { id := "srp_srce_pl_prep"
     lexeme := Lexemes.srp_srce
-    cell := prep_pl
+    cell := .prep_pl
     form := "srcima"
     morphs := ["srcima"]
     source := [
@@ -1151,7 +1317,7 @@ def srp_srce_pl_prep : Form Cell :=
 def srp_srce_pl_dat : Form Cell :=
   { id := "srp_srce_pl_dat"
     lexeme := Lexemes.srp_srce
-    cell := dat_pl
+    cell := .dat_pl
     form := "srcima"
     morphs := ["srcima"]
     source := [
@@ -1161,7 +1327,7 @@ def srp_srce_pl_dat : Form Cell :=
 def srp_srce_pl_ins : Form Cell :=
   { id := "srp_srce_pl_ins"
     lexeme := Lexemes.srp_srce
-    cell := ins_pl
+    cell := .ins_pl
     form := "srcima"
     morphs := ["srcima"]
     source := [
@@ -1171,7 +1337,7 @@ def srp_srce_pl_ins : Form Cell :=
 def srp_ovca_pl_nom : Form Cell :=
   { id := "srp_ovca_pl_nom"
     lexeme := Lexemes.srp_ovca
-    cell := nom_pl
+    cell := .nom_pl
     form := "ôvce"
     morphs := ["ôvce"]
     source := [
@@ -1181,7 +1347,7 @@ def srp_ovca_pl_nom : Form Cell :=
 def srp_ovca_pl_acc : Form Cell :=
   { id := "srp_ovca_pl_acc"
     lexeme := Lexemes.srp_ovca
-    cell := acc_pl
+    cell := .acc_pl
     form := "ôvce"
     morphs := ["ôvce"]
     source := [
@@ -1191,7 +1357,7 @@ def srp_ovca_pl_acc : Form Cell :=
 def srp_ovca_pl_gen : Form Cell :=
   { id := "srp_ovca_pl_gen"
     lexeme := Lexemes.srp_ovca
-    cell := gen_pl
+    cell := .gen_pl
     form := "ovácā"
     morphs := ["ovácā"]
     source := [
@@ -1201,7 +1367,7 @@ def srp_ovca_pl_gen : Form Cell :=
 def srp_ovca_pl_prep : Form Cell :=
   { id := "srp_ovca_pl_prep"
     lexeme := Lexemes.srp_ovca
-    cell := prep_pl
+    cell := .prep_pl
     form := "óvcama"
     morphs := ["óvcama"]
     source := [
@@ -1211,7 +1377,7 @@ def srp_ovca_pl_prep : Form Cell :=
 def srp_ovca_pl_dat : Form Cell :=
   { id := "srp_ovca_pl_dat"
     lexeme := Lexemes.srp_ovca
-    cell := dat_pl
+    cell := .dat_pl
     form := "óvcama"
     morphs := ["óvcama"]
     source := [
@@ -1221,7 +1387,7 @@ def srp_ovca_pl_dat : Form Cell :=
 def srp_ovca_pl_ins : Form Cell :=
   { id := "srp_ovca_pl_ins"
     lexeme := Lexemes.srp_ovca
-    cell := ins_pl
+    cell := .ins_pl
     form := "óvcama"
     morphs := ["óvcama"]
     source := [
@@ -1231,7 +1397,7 @@ def srp_ovca_pl_ins : Form Cell :=
 def srp_smrt_pl_nom : Form Cell :=
   { id := "srp_smrt_pl_nom"
     lexeme := Lexemes.srp_smrt
-    cell := nom_pl
+    cell := .nom_pl
     form := "smȑti"
     morphs := ["smȑti"]
     source := [
@@ -1241,7 +1407,7 @@ def srp_smrt_pl_nom : Form Cell :=
 def srp_smrt_pl_acc : Form Cell :=
   { id := "srp_smrt_pl_acc"
     lexeme := Lexemes.srp_smrt
-    cell := acc_pl
+    cell := .acc_pl
     form := "smȑti"
     morphs := ["smȑti"]
     source := [
@@ -1251,7 +1417,7 @@ def srp_smrt_pl_acc : Form Cell :=
 def srp_smrt_pl_gen : Form Cell :=
   { id := "srp_smrt_pl_gen"
     lexeme := Lexemes.srp_smrt
-    cell := gen_pl
+    cell := .gen_pl
     form := "smr̂tī"
     morphs := ["smr̂tī"]
     source := [
@@ -1261,7 +1427,7 @@ def srp_smrt_pl_gen : Form Cell :=
 def srp_smrt_pl_prep : Form Cell :=
   { id := "srp_smrt_pl_prep"
     lexeme := Lexemes.srp_smrt
-    cell := prep_pl
+    cell := .prep_pl
     form := "smȑtima"
     morphs := ["smȑtima"]
     source := [
@@ -1271,7 +1437,7 @@ def srp_smrt_pl_prep : Form Cell :=
 def srp_smrt_pl_dat : Form Cell :=
   { id := "srp_smrt_pl_dat"
     lexeme := Lexemes.srp_smrt
-    cell := dat_pl
+    cell := .dat_pl
     form := "smȑtima"
     morphs := ["smȑtima"]
     source := [
@@ -1281,7 +1447,7 @@ def srp_smrt_pl_dat : Form Cell :=
 def srp_smrt_pl_ins : Form Cell :=
   { id := "srp_smrt_pl_ins"
     lexeme := Lexemes.srp_smrt
-    cell := ins_pl
+    cell := .ins_pl
     form := "smȑtima"
     morphs := ["smȑtima"]
     source := [
@@ -1291,7 +1457,7 @@ def srp_smrt_pl_ins : Form Cell :=
 def srp_ja_nom : Form Cell :=
   { id := "srp_ja_nom"
     lexeme := Lexemes.srp_ja
-    cell := nom_sg
+    cell := .nom_sg
     form := "ja"
     morphs := ["ja"]
     source := [
@@ -1301,7 +1467,7 @@ def srp_ja_nom : Form Cell :=
 def srp_ja_acc : Form Cell :=
   { id := "srp_ja_acc"
     lexeme := Lexemes.srp_ja
-    cell := acc_sg
+    cell := .acc_sg
     form := "mene"
     morphs := ["mene"]
     source := [
@@ -1311,7 +1477,7 @@ def srp_ja_acc : Form Cell :=
 def srp_ja_gen : Form Cell :=
   { id := "srp_ja_gen"
     lexeme := Lexemes.srp_ja
-    cell := gen_sg
+    cell := .gen_sg
     form := "mene"
     morphs := ["mene"]
     source := [
@@ -1321,7 +1487,7 @@ def srp_ja_gen : Form Cell :=
 def srp_ja_prep : Form Cell :=
   { id := "srp_ja_prep"
     lexeme := Lexemes.srp_ja
-    cell := prep_sg
+    cell := .prep_sg
     form := "meni"
     morphs := ["meni"]
     source := [
@@ -1331,7 +1497,7 @@ def srp_ja_prep : Form Cell :=
 def srp_ja_dat : Form Cell :=
   { id := "srp_ja_dat"
     lexeme := Lexemes.srp_ja
-    cell := dat_sg
+    cell := .dat_sg
     form := "meni"
     morphs := ["meni"]
     source := [
@@ -1341,7 +1507,7 @@ def srp_ja_dat : Form Cell :=
 def srp_ja_ins : Form Cell :=
   { id := "srp_ja_ins"
     lexeme := Lexemes.srp_ja
-    cell := ins_sg
+    cell := .ins_sg
     form := "mnom"
     morphs := ["mnom"]
     source := [
@@ -1351,7 +1517,7 @@ def srp_ja_ins : Form Cell :=
 def srp_ti_nom : Form Cell :=
   { id := "srp_ti_nom"
     lexeme := Lexemes.srp_ti
-    cell := nom_sg
+    cell := .nom_sg
     form := "ti"
     morphs := ["ti"]
     source := [
@@ -1361,7 +1527,7 @@ def srp_ti_nom : Form Cell :=
 def srp_ti_acc : Form Cell :=
   { id := "srp_ti_acc"
     lexeme := Lexemes.srp_ti
-    cell := acc_sg
+    cell := .acc_sg
     form := "tebe"
     morphs := ["tebe"]
     source := [
@@ -1371,7 +1537,7 @@ def srp_ti_acc : Form Cell :=
 def srp_ti_gen : Form Cell :=
   { id := "srp_ti_gen"
     lexeme := Lexemes.srp_ti
-    cell := gen_sg
+    cell := .gen_sg
     form := "tebe"
     morphs := ["tebe"]
     source := [
@@ -1381,7 +1547,7 @@ def srp_ti_gen : Form Cell :=
 def srp_ti_prep : Form Cell :=
   { id := "srp_ti_prep"
     lexeme := Lexemes.srp_ti
-    cell := prep_sg
+    cell := .prep_sg
     form := "tebi"
     morphs := ["tebi"]
     source := [
@@ -1391,7 +1557,7 @@ def srp_ti_prep : Form Cell :=
 def srp_ti_dat : Form Cell :=
   { id := "srp_ti_dat"
     lexeme := Lexemes.srp_ti
-    cell := dat_sg
+    cell := .dat_sg
     form := "tebi"
     morphs := ["tebi"]
     source := [
@@ -1401,7 +1567,7 @@ def srp_ti_dat : Form Cell :=
 def srp_ti_ins : Form Cell :=
   { id := "srp_ti_ins"
     lexeme := Lexemes.srp_ti
-    cell := ins_sg
+    cell := .ins_sg
     form := "tobom"
     morphs := ["tobom"]
     source := [
@@ -1411,7 +1577,7 @@ def srp_ti_ins : Form Cell :=
 def srp_on_nom : Form Cell :=
   { id := "srp_on_nom"
     lexeme := Lexemes.srp_on
-    cell := nom_sg
+    cell := .nom_sg
     form := "on/ono"
     morphs := ["on/ono"]
     source := [
@@ -1421,7 +1587,7 @@ def srp_on_nom : Form Cell :=
 def srp_on_acc : Form Cell :=
   { id := "srp_on_acc"
     lexeme := Lexemes.srp_on
-    cell := acc_sg
+    cell := .acc_sg
     form := "njega"
     morphs := ["njega"]
     source := [
@@ -1431,7 +1597,7 @@ def srp_on_acc : Form Cell :=
 def srp_on_gen : Form Cell :=
   { id := "srp_on_gen"
     lexeme := Lexemes.srp_on
-    cell := gen_sg
+    cell := .gen_sg
     form := "njega"
     morphs := ["njega"]
     source := [
@@ -1441,7 +1607,7 @@ def srp_on_gen : Form Cell :=
 def srp_on_prep : Form Cell :=
   { id := "srp_on_prep"
     lexeme := Lexemes.srp_on
-    cell := prep_sg
+    cell := .prep_sg
     form := "njemu"
     morphs := ["njemu"]
     source := [
@@ -1451,7 +1617,7 @@ def srp_on_prep : Form Cell :=
 def srp_on_dat : Form Cell :=
   { id := "srp_on_dat"
     lexeme := Lexemes.srp_on
-    cell := dat_sg
+    cell := .dat_sg
     form := "njemu"
     morphs := ["njemu"]
     source := [
@@ -1461,7 +1627,7 @@ def srp_on_dat : Form Cell :=
 def srp_on_ins : Form Cell :=
   { id := "srp_on_ins"
     lexeme := Lexemes.srp_on
-    cell := ins_sg
+    cell := .ins_sg
     form := "njim"
     morphs := ["njim"]
     source := [
@@ -1471,7 +1637,7 @@ def srp_on_ins : Form Cell :=
 def srp_ona_nom : Form Cell :=
   { id := "srp_ona_nom"
     lexeme := Lexemes.srp_ona
-    cell := nom_sg
+    cell := .nom_sg
     form := "ona"
     morphs := ["ona"]
     source := [
@@ -1481,7 +1647,7 @@ def srp_ona_nom : Form Cell :=
 def srp_ona_acc : Form Cell :=
   { id := "srp_ona_acc"
     lexeme := Lexemes.srp_ona
-    cell := acc_sg
+    cell := .acc_sg
     form := "nju"
     morphs := ["nju"]
     source := [
@@ -1491,7 +1657,7 @@ def srp_ona_acc : Form Cell :=
 def srp_ona_gen : Form Cell :=
   { id := "srp_ona_gen"
     lexeme := Lexemes.srp_ona
-    cell := gen_sg
+    cell := .gen_sg
     form := "nje"
     morphs := ["nje"]
     source := [
@@ -1501,7 +1667,7 @@ def srp_ona_gen : Form Cell :=
 def srp_ona_prep : Form Cell :=
   { id := "srp_ona_prep"
     lexeme := Lexemes.srp_ona
-    cell := prep_sg
+    cell := .prep_sg
     form := "njoj"
     morphs := ["njoj"]
     source := [
@@ -1511,7 +1677,7 @@ def srp_ona_prep : Form Cell :=
 def srp_ona_dat : Form Cell :=
   { id := "srp_ona_dat"
     lexeme := Lexemes.srp_ona
-    cell := dat_sg
+    cell := .dat_sg
     form := "njoj"
     morphs := ["njoj"]
     source := [
@@ -1521,7 +1687,7 @@ def srp_ona_dat : Form Cell :=
 def srp_ona_ins : Form Cell :=
   { id := "srp_ona_ins"
     lexeme := Lexemes.srp_ona
-    cell := ins_sg
+    cell := .ins_sg
     form := "njom"
     morphs := ["njom"]
     source := [
@@ -1531,7 +1697,7 @@ def srp_ona_ins : Form Cell :=
 def srp_mi_nom : Form Cell :=
   { id := "srp_mi_nom"
     lexeme := Lexemes.srp_mi
-    cell := nom_pl
+    cell := .nom_pl
     form := "mi"
     morphs := ["mi"]
     source := [
@@ -1541,7 +1707,7 @@ def srp_mi_nom : Form Cell :=
 def srp_mi_acc : Form Cell :=
   { id := "srp_mi_acc"
     lexeme := Lexemes.srp_mi
-    cell := acc_pl
+    cell := .acc_pl
     form := "nas"
     morphs := ["nas"]
     source := [
@@ -1551,7 +1717,7 @@ def srp_mi_acc : Form Cell :=
 def srp_mi_gen : Form Cell :=
   { id := "srp_mi_gen"
     lexeme := Lexemes.srp_mi
-    cell := gen_pl
+    cell := .gen_pl
     form := "nas"
     morphs := ["nas"]
     source := [
@@ -1561,7 +1727,7 @@ def srp_mi_gen : Form Cell :=
 def srp_mi_prep : Form Cell :=
   { id := "srp_mi_prep"
     lexeme := Lexemes.srp_mi
-    cell := prep_pl
+    cell := .prep_pl
     form := "nama"
     morphs := ["nama"]
     source := [
@@ -1571,7 +1737,7 @@ def srp_mi_prep : Form Cell :=
 def srp_mi_dat : Form Cell :=
   { id := "srp_mi_dat"
     lexeme := Lexemes.srp_mi
-    cell := dat_pl
+    cell := .dat_pl
     form := "nama"
     morphs := ["nama"]
     source := [
@@ -1581,7 +1747,7 @@ def srp_mi_dat : Form Cell :=
 def srp_mi_ins : Form Cell :=
   { id := "srp_mi_ins"
     lexeme := Lexemes.srp_mi
-    cell := ins_pl
+    cell := .ins_pl
     form := "nama"
     morphs := ["nama"]
     source := [
@@ -1591,7 +1757,7 @@ def srp_mi_ins : Form Cell :=
 def srp_vi_nom : Form Cell :=
   { id := "srp_vi_nom"
     lexeme := Lexemes.srp_vi
-    cell := nom_pl
+    cell := .nom_pl
     form := "vi"
     morphs := ["vi"]
     source := [
@@ -1601,7 +1767,7 @@ def srp_vi_nom : Form Cell :=
 def srp_vi_acc : Form Cell :=
   { id := "srp_vi_acc"
     lexeme := Lexemes.srp_vi
-    cell := acc_pl
+    cell := .acc_pl
     form := "vas"
     morphs := ["vas"]
     source := [
@@ -1611,7 +1777,7 @@ def srp_vi_acc : Form Cell :=
 def srp_vi_gen : Form Cell :=
   { id := "srp_vi_gen"
     lexeme := Lexemes.srp_vi
-    cell := gen_pl
+    cell := .gen_pl
     form := "vas"
     morphs := ["vas"]
     source := [
@@ -1621,7 +1787,7 @@ def srp_vi_gen : Form Cell :=
 def srp_vi_prep : Form Cell :=
   { id := "srp_vi_prep"
     lexeme := Lexemes.srp_vi
-    cell := prep_pl
+    cell := .prep_pl
     form := "vama"
     morphs := ["vama"]
     source := [
@@ -1631,7 +1797,7 @@ def srp_vi_prep : Form Cell :=
 def srp_vi_dat : Form Cell :=
   { id := "srp_vi_dat"
     lexeme := Lexemes.srp_vi
-    cell := dat_pl
+    cell := .dat_pl
     form := "vama"
     morphs := ["vama"]
     source := [
@@ -1641,7 +1807,7 @@ def srp_vi_dat : Form Cell :=
 def srp_vi_ins : Form Cell :=
   { id := "srp_vi_ins"
     lexeme := Lexemes.srp_vi
-    cell := ins_pl
+    cell := .ins_pl
     form := "vama"
     morphs := ["vama"]
     source := [
@@ -1651,7 +1817,7 @@ def srp_vi_ins : Form Cell :=
 def srp_oni_nom : Form Cell :=
   { id := "srp_oni_nom"
     lexeme := Lexemes.srp_oni
-    cell := nom_pl
+    cell := .nom_pl
     form := "oni/ona/one"
     morphs := ["oni/ona/one"]
     source := [
@@ -1661,7 +1827,7 @@ def srp_oni_nom : Form Cell :=
 def srp_oni_acc : Form Cell :=
   { id := "srp_oni_acc"
     lexeme := Lexemes.srp_oni
-    cell := acc_pl
+    cell := .acc_pl
     form := "njih"
     morphs := ["njih"]
     source := [
@@ -1671,7 +1837,7 @@ def srp_oni_acc : Form Cell :=
 def srp_oni_gen : Form Cell :=
   { id := "srp_oni_gen"
     lexeme := Lexemes.srp_oni
-    cell := gen_pl
+    cell := .gen_pl
     form := "njih"
     morphs := ["njih"]
     source := [
@@ -1681,7 +1847,7 @@ def srp_oni_gen : Form Cell :=
 def srp_oni_prep : Form Cell :=
   { id := "srp_oni_prep"
     lexeme := Lexemes.srp_oni
-    cell := prep_pl
+    cell := .prep_pl
     form := "njima"
     morphs := ["njima"]
     source := [
@@ -1691,7 +1857,7 @@ def srp_oni_prep : Form Cell :=
 def srp_oni_dat : Form Cell :=
   { id := "srp_oni_dat"
     lexeme := Lexemes.srp_oni
-    cell := dat_pl
+    cell := .dat_pl
     form := "njima"
     morphs := ["njima"]
     source := [
@@ -1701,7 +1867,7 @@ def srp_oni_dat : Form Cell :=
 def srp_oni_ins : Form Cell :=
   { id := "srp_oni_ins"
     lexeme := Lexemes.srp_oni
-    cell := ins_pl
+    cell := .ins_pl
     form := "njima"
     morphs := ["njima"]
     source := [
@@ -1711,7 +1877,7 @@ def srp_oni_ins : Form Cell :=
 def slv_miza_du_nom : Form Cell :=
   { id := "slv_miza_du_nom"
     lexeme := Lexemes.slv_miza
-    cell := nom_du
+    cell := .nom_du
     form := "mízi"
     morphs := ["míz", "i"]
     source := [
@@ -1721,7 +1887,7 @@ def slv_miza_du_nom : Form Cell :=
 def slv_miza_du_acc : Form Cell :=
   { id := "slv_miza_du_acc"
     lexeme := Lexemes.slv_miza
-    cell := acc_du
+    cell := .acc_du
     form := "mízi"
     morphs := ["míz", "i"]
     source := [
@@ -1731,7 +1897,7 @@ def slv_miza_du_acc : Form Cell :=
 def slv_miza_du_gen : Form Cell :=
   { id := "slv_miza_du_gen"
     lexeme := Lexemes.slv_miza
-    cell := gen_du
+    cell := .gen_du
     form := "mîz"
     morphs := ["mîz"]
     source := [
@@ -1741,7 +1907,7 @@ def slv_miza_du_gen : Form Cell :=
 def slv_miza_du_prep : Form Cell :=
   { id := "slv_miza_du_prep"
     lexeme := Lexemes.slv_miza
-    cell := prep_du
+    cell := .prep_du
     form := "mízah"
     morphs := ["míz", "ah"]
     source := [
@@ -1751,7 +1917,7 @@ def slv_miza_du_prep : Form Cell :=
 def slv_miza_du_dat : Form Cell :=
   { id := "slv_miza_du_dat"
     lexeme := Lexemes.slv_miza
-    cell := dat_du
+    cell := .dat_du
     form := "mízama"
     morphs := ["míz", "ama"]
     source := [
@@ -1761,7 +1927,7 @@ def slv_miza_du_dat : Form Cell :=
 def slv_miza_du_ins : Form Cell :=
   { id := "slv_miza_du_ins"
     lexeme := Lexemes.slv_miza
-    cell := ins_du
+    cell := .ins_du
     form := "mízama"
     morphs := ["míz", "ama"]
     source := [
@@ -1771,7 +1937,7 @@ def slv_miza_du_ins : Form Cell :=
 def slv_breskev_sg_nom : Form Cell :=
   { id := "slv_breskev_sg_nom"
     lexeme := Lexemes.slv_breskev
-    cell := nom_sg
+    cell := .nom_sg
     form := "brêskev"
     morphs := ["brêskev", "ø"]
     source := [
@@ -1781,7 +1947,7 @@ def slv_breskev_sg_nom : Form Cell :=
 def slv_breskev_sg_acc : Form Cell :=
   { id := "slv_breskev_sg_acc"
     lexeme := Lexemes.slv_breskev
-    cell := acc_sg
+    cell := .acc_sg
     form := "brêskev"
     morphs := ["brêskev", "ø"]
     source := [
@@ -1791,7 +1957,7 @@ def slv_breskev_sg_acc : Form Cell :=
 def slv_breskev_sg_gen : Form Cell :=
   { id := "slv_breskev_sg_gen"
     lexeme := Lexemes.slv_breskev
-    cell := gen_sg
+    cell := .gen_sg
     form := "brêskve"
     morphs := ["brêskv", "e"]
     source := [
@@ -1801,7 +1967,7 @@ def slv_breskev_sg_gen : Form Cell :=
 def slv_breskev_sg_prep : Form Cell :=
   { id := "slv_breskev_sg_prep"
     lexeme := Lexemes.slv_breskev
-    cell := prep_sg
+    cell := .prep_sg
     form := "brêskvi"
     morphs := ["brêskv", "i"]
     source := [
@@ -1811,7 +1977,7 @@ def slv_breskev_sg_prep : Form Cell :=
 def slv_breskev_sg_dat : Form Cell :=
   { id := "slv_breskev_sg_dat"
     lexeme := Lexemes.slv_breskev
-    cell := dat_sg
+    cell := .dat_sg
     form := "brêskvi"
     morphs := ["brêskv", "i"]
     source := [
@@ -1821,7 +1987,7 @@ def slv_breskev_sg_dat : Form Cell :=
 def slv_breskev_sg_ins : Form Cell :=
   { id := "slv_breskev_sg_ins"
     lexeme := Lexemes.slv_breskev
-    cell := ins_sg
+    cell := .ins_sg
     form := "brêskvijo"
     morphs := ["brêskv", "ijo"]
     source := [
@@ -1831,7 +1997,7 @@ def slv_breskev_sg_ins : Form Cell :=
 def slv_breskev_pl_nom : Form Cell :=
   { id := "slv_breskev_pl_nom"
     lexeme := Lexemes.slv_breskev
-    cell := nom_pl
+    cell := .nom_pl
     form := "brêskve"
     morphs := ["brêskv", "e"]
     source := [
@@ -1841,7 +2007,7 @@ def slv_breskev_pl_nom : Form Cell :=
 def slv_breskev_pl_acc : Form Cell :=
   { id := "slv_breskev_pl_acc"
     lexeme := Lexemes.slv_breskev
-    cell := acc_pl
+    cell := .acc_pl
     form := "brêskve"
     morphs := ["brêskv", "e"]
     source := [
@@ -1851,7 +2017,7 @@ def slv_breskev_pl_acc : Form Cell :=
 def slv_breskev_pl_gen : Form Cell :=
   { id := "slv_breskev_pl_gen"
     lexeme := Lexemes.slv_breskev
-    cell := gen_pl
+    cell := .gen_pl
     form := "brêskv"
     morphs := ["brêskv", "ø"]
     source := [
@@ -1861,7 +2027,7 @@ def slv_breskev_pl_gen : Form Cell :=
 def slv_breskev_pl_prep : Form Cell :=
   { id := "slv_breskev_pl_prep"
     lexeme := Lexemes.slv_breskev
-    cell := prep_pl
+    cell := .prep_pl
     form := "brêskvah"
     morphs := ["brêskv", "ah"]
     source := [
@@ -1871,7 +2037,7 @@ def slv_breskev_pl_prep : Form Cell :=
 def slv_breskev_pl_dat : Form Cell :=
   { id := "slv_breskev_pl_dat"
     lexeme := Lexemes.slv_breskev
-    cell := dat_pl
+    cell := .dat_pl
     form := "brêskvam"
     morphs := ["brêskv", "am"]
     source := [
@@ -1881,7 +2047,7 @@ def slv_breskev_pl_dat : Form Cell :=
 def slv_breskev_pl_ins : Form Cell :=
   { id := "slv_breskev_pl_ins"
     lexeme := Lexemes.slv_breskev
-    cell := ins_pl
+    cell := .ins_pl
     form := "brêskvami"
     morphs := ["brêskv", "ami"]
     source := [
@@ -1891,7 +2057,7 @@ def slv_breskev_pl_ins : Form Cell :=
 def slv_jabolko_sg_nom : Form Cell :=
   { id := "slv_jabolko_sg_nom"
     lexeme := Lexemes.slv_jabolko
-    cell := nom_sg
+    cell := .nom_sg
     form := "jábolko"
     morphs := ["jábolk", "o"]
     source := [
@@ -1901,7 +2067,7 @@ def slv_jabolko_sg_nom : Form Cell :=
 def slv_jabolko_sg_acc : Form Cell :=
   { id := "slv_jabolko_sg_acc"
     lexeme := Lexemes.slv_jabolko
-    cell := acc_sg
+    cell := .acc_sg
     form := "jábolko"
     morphs := ["jábolk", "o"]
     source := [
@@ -1911,7 +2077,7 @@ def slv_jabolko_sg_acc : Form Cell :=
 def slv_jabolko_sg_gen : Form Cell :=
   { id := "slv_jabolko_sg_gen"
     lexeme := Lexemes.slv_jabolko
-    cell := gen_sg
+    cell := .gen_sg
     form := "jábolka"
     morphs := ["jábolk", "a"]
     source := [
@@ -1921,7 +2087,7 @@ def slv_jabolko_sg_gen : Form Cell :=
 def slv_jabolko_sg_prep : Form Cell :=
   { id := "slv_jabolko_sg_prep"
     lexeme := Lexemes.slv_jabolko
-    cell := prep_sg
+    cell := .prep_sg
     form := "jábolku"
     morphs := ["jábolk", "u"]
     source := [
@@ -1931,7 +2097,7 @@ def slv_jabolko_sg_prep : Form Cell :=
 def slv_jabolko_sg_dat : Form Cell :=
   { id := "slv_jabolko_sg_dat"
     lexeme := Lexemes.slv_jabolko
-    cell := dat_sg
+    cell := .dat_sg
     form := "jábolku"
     morphs := ["jábolk", "u"]
     source := [
@@ -1941,7 +2107,7 @@ def slv_jabolko_sg_dat : Form Cell :=
 def slv_jabolko_sg_ins : Form Cell :=
   { id := "slv_jabolko_sg_ins"
     lexeme := Lexemes.slv_jabolko
-    cell := ins_sg
+    cell := .ins_sg
     form := "jábolkom"
     morphs := ["jábolk", "om"]
     source := [
@@ -1951,7 +2117,7 @@ def slv_jabolko_sg_ins : Form Cell :=
 def slv_kmet_du_nom : Form Cell :=
   { id := "slv_kmet_du_nom"
     lexeme := Lexemes.slv_kmet
-    cell := nom_du
+    cell := .nom_du
     form := "kmèta"
     morphs := ["kmèt", "a"]
     source := [
@@ -1961,7 +2127,7 @@ def slv_kmet_du_nom : Form Cell :=
 def slv_kmet_du_acc : Form Cell :=
   { id := "slv_kmet_du_acc"
     lexeme := Lexemes.slv_kmet
-    cell := acc_du
+    cell := .acc_du
     form := "kmèta"
     morphs := ["kmèt", "a"]
     source := [
@@ -1971,7 +2137,7 @@ def slv_kmet_du_acc : Form Cell :=
 def slv_kmet_du_gen : Form Cell :=
   { id := "slv_kmet_du_gen"
     lexeme := Lexemes.slv_kmet
-    cell := gen_du
+    cell := .gen_du
     form := "kmêtov"
     morphs := ["kmêt", "ov"]
     source := [
@@ -1981,7 +2147,7 @@ def slv_kmet_du_gen : Form Cell :=
 def slv_kmet_du_prep : Form Cell :=
   { id := "slv_kmet_du_prep"
     lexeme := Lexemes.slv_kmet
-    cell := prep_du
+    cell := .prep_du
     form := "kmētih"
     morphs := ["kmēt", "ih"]
     source := [
@@ -1991,7 +2157,7 @@ def slv_kmet_du_prep : Form Cell :=
 def slv_kmet_du_dat : Form Cell :=
   { id := "slv_kmet_du_dat"
     lexeme := Lexemes.slv_kmet
-    cell := dat_du
+    cell := .dat_du
     form := "kmétoma"
     morphs := ["kmét", "oma"]
     source := [
@@ -2001,7 +2167,7 @@ def slv_kmet_du_dat : Form Cell :=
 def slv_kmet_du_ins : Form Cell :=
   { id := "slv_kmet_du_ins"
     lexeme := Lexemes.slv_kmet
-    cell := ins_du
+    cell := .ins_du
     form := "kmétoma"
     morphs := ["kmét", "oma"]
     source := [
@@ -2011,7 +2177,7 @@ def slv_kmet_du_ins : Form Cell :=
 def slv_kmet_sg_nom : Form Cell :=
   { id := "slv_kmet_sg_nom"
     lexeme := Lexemes.slv_kmet
-    cell := nom_sg
+    cell := .nom_sg
     form := "kmèt"
     morphs := ["kmèt", "ø"]
     source := [
@@ -2021,7 +2187,7 @@ def slv_kmet_sg_nom : Form Cell :=
 def slv_kmet_sg_acc : Form Cell :=
   { id := "slv_kmet_sg_acc"
     lexeme := Lexemes.slv_kmet
-    cell := acc_sg
+    cell := .acc_sg
     form := "kméta"
     morphs := ["kmét", "a"]
     source := [
@@ -2031,7 +2197,7 @@ def slv_kmet_sg_acc : Form Cell :=
 def slv_kmet_sg_gen : Form Cell :=
   { id := "slv_kmet_sg_gen"
     lexeme := Lexemes.slv_kmet
-    cell := gen_sg
+    cell := .gen_sg
     form := "kméta"
     morphs := ["kmét", "a"]
     source := [
@@ -2041,7 +2207,7 @@ def slv_kmet_sg_gen : Form Cell :=
 def slv_kmet_sg_prep : Form Cell :=
   { id := "slv_kmet_sg_prep"
     lexeme := Lexemes.slv_kmet
-    cell := prep_sg
+    cell := .prep_sg
     form := "kmêtu"
     morphs := ["kmêt", "u"]
     source := [
@@ -2051,7 +2217,7 @@ def slv_kmet_sg_prep : Form Cell :=
 def slv_kmet_sg_dat : Form Cell :=
   { id := "slv_kmet_sg_dat"
     lexeme := Lexemes.slv_kmet
-    cell := dat_sg
+    cell := .dat_sg
     form := "kmétu"
     morphs := ["kmét", "u"]
     source := [
@@ -2061,7 +2227,7 @@ def slv_kmet_sg_dat : Form Cell :=
 def slv_kmet_sg_ins : Form Cell :=
   { id := "slv_kmet_sg_ins"
     lexeme := Lexemes.slv_kmet
-    cell := ins_sg
+    cell := .ins_sg
     form := "kmétom"
     morphs := ["kmét", "om"]
     source := [
@@ -2071,7 +2237,7 @@ def slv_kmet_sg_ins : Form Cell :=
 def slv_jaz_nom : Form Cell :=
   { id := "slv_jaz_nom"
     lexeme := Lexemes.slv_jaz
-    cell := nom_sg
+    cell := .nom
     form := "jàz"
     morphs := ["jàz"]
     source := [
@@ -2081,7 +2247,7 @@ def slv_jaz_nom : Form Cell :=
 def slv_jaz_acc : Form Cell :=
   { id := "slv_jaz_acc"
     lexeme := Lexemes.slv_jaz
-    cell := acc_sg
+    cell := .acc
     form := "mȩ́ne"
     morphs := ["mȩ́n", "e"]
     source := [
@@ -2091,7 +2257,7 @@ def slv_jaz_acc : Form Cell :=
 def slv_jaz_gen : Form Cell :=
   { id := "slv_jaz_gen"
     lexeme := Lexemes.slv_jaz
-    cell := gen_sg
+    cell := .gen
     form := "mȩ́ne"
     morphs := ["mȩ́n", "e"]
     source := [
@@ -2101,7 +2267,7 @@ def slv_jaz_gen : Form Cell :=
 def slv_jaz_prep : Form Cell :=
   { id := "slv_jaz_prep"
     lexeme := Lexemes.slv_jaz
-    cell := prep_sg
+    cell := .prep
     form := "mȩ́ni"
     morphs := ["mȩ́n", "i"]
     source := [
@@ -2111,7 +2277,7 @@ def slv_jaz_prep : Form Cell :=
 def slv_jaz_dat : Form Cell :=
   { id := "slv_jaz_dat"
     lexeme := Lexemes.slv_jaz
-    cell := dat_sg
+    cell := .dat
     form := "mȩ́ni"
     morphs := ["mȩ́n", "i"]
     source := [
@@ -2121,7 +2287,7 @@ def slv_jaz_dat : Form Cell :=
 def slv_jaz_ins : Form Cell :=
   { id := "slv_jaz_ins"
     lexeme := Lexemes.slv_jaz
-    cell := ins_sg
+    cell := .ins
     form := "menój"
     morphs := ["men", "ój"]
     source := [
@@ -2131,7 +2297,7 @@ def slv_jaz_ins : Form Cell :=
 def slv_moj_mpl_nom : Form Cell :=
   { id := "slv_moj_mpl_nom"
     lexeme := Lexemes.slv_moj
-    cell := nom_pl_m
+    cell := .nom_pl_m
     form := "mo̧ji"
     morphs := ["mo̧j", "i"]
     source := [
@@ -2141,7 +2307,7 @@ def slv_moj_mpl_nom : Form Cell :=
 def slv_moj_mpl_acc : Form Cell :=
   { id := "slv_moj_mpl_acc"
     lexeme := Lexemes.slv_moj
-    cell := acc_pl_m
+    cell := .acc_pl_m
     form := "mo̧ji"
     morphs := ["mo̧j", "i"]
     source := [
@@ -2151,7 +2317,7 @@ def slv_moj_mpl_acc : Form Cell :=
 def slv_moj_mpl_gen : Form Cell :=
   { id := "slv_moj_mpl_gen"
     lexeme := Lexemes.slv_moj
-    cell := gen_pl_m
+    cell := .gen_pl_m
     form := "mo̧jih"
     morphs := ["mo̧j", "ih"]
     source := [
@@ -2161,7 +2327,7 @@ def slv_moj_mpl_gen : Form Cell :=
 def slv_moj_mpl_prep : Form Cell :=
   { id := "slv_moj_mpl_prep"
     lexeme := Lexemes.slv_moj
-    cell := prep_pl_m
+    cell := .prep_pl_m
     form := "mo̧jih"
     morphs := ["mo̧j", "ih"]
     source := [
@@ -2171,7 +2337,7 @@ def slv_moj_mpl_prep : Form Cell :=
 def slv_moj_mpl_dat : Form Cell :=
   { id := "slv_moj_mpl_dat"
     lexeme := Lexemes.slv_moj
-    cell := dat_pl_m
+    cell := .dat_pl_m
     form := "mo̧jim"
     morphs := ["mo̧j", "im"]
     source := [
@@ -2181,7 +2347,7 @@ def slv_moj_mpl_dat : Form Cell :=
 def slv_moj_mpl_ins : Form Cell :=
   { id := "slv_moj_mpl_ins"
     lexeme := Lexemes.slv_moj
-    cell := ins_pl_m
+    cell := .ins_pl_m
     form := "mo̧jimi"
     morphs := ["mo̧j", "imi"]
     source := [
@@ -2191,7 +2357,7 @@ def slv_moj_mpl_ins : Form Cell :=
 def slv_dva_nom : Form Cell :=
   { id := "slv_dva_nom"
     lexeme := Lexemes.slv_dva
-    cell := nom_du
+    cell := .nom
     form := "dvâ"
     morphs := ["dv", "â"]
     source := [
@@ -2201,7 +2367,7 @@ def slv_dva_nom : Form Cell :=
 def slv_dva_acc : Form Cell :=
   { id := "slv_dva_acc"
     lexeme := Lexemes.slv_dva
-    cell := acc_du
+    cell := .acc
     form := "dvâ"
     morphs := ["dv", "â"]
     source := [
@@ -2211,7 +2377,7 @@ def slv_dva_acc : Form Cell :=
 def slv_dva_gen : Form Cell :=
   { id := "slv_dva_gen"
     lexeme := Lexemes.slv_dva
-    cell := gen_du
+    cell := .gen
     form := "dvēh"
     morphs := ["dv", "ēh"]
     source := [
@@ -2221,7 +2387,7 @@ def slv_dva_gen : Form Cell :=
 def slv_dva_prep : Form Cell :=
   { id := "slv_dva_prep"
     lexeme := Lexemes.slv_dva
-    cell := prep_du
+    cell := .prep
     form := "dvēh"
     morphs := ["dv", "ēh"]
     source := [
@@ -2231,7 +2397,7 @@ def slv_dva_prep : Form Cell :=
 def slv_dva_dat : Form Cell :=
   { id := "slv_dva_dat"
     lexeme := Lexemes.slv_dva
-    cell := dat_du
+    cell := .dat
     form := "dvēma"
     morphs := ["dv", "ēma"]
     source := [
@@ -2241,7 +2407,7 @@ def slv_dva_dat : Form Cell :=
 def slv_dva_ins : Form Cell :=
   { id := "slv_dva_ins"
     lexeme := Lexemes.slv_dva
-    cell := ins_du
+    cell := .ins
     form := "dvēma"
     morphs := ["dv", "ēma"]
     source := [
@@ -2251,7 +2417,7 @@ def slv_dva_ins : Form Cell :=
 def slv_mi_nom : Form Cell :=
   { id := "slv_mi_nom"
     lexeme := Lexemes.slv_mi
-    cell := nom_pl
+    cell := .nom
     form := "mî"
     morphs := ["mî"]
     source := [
@@ -2261,7 +2427,7 @@ def slv_mi_nom : Form Cell :=
 def slv_mi_acc : Form Cell :=
   { id := "slv_mi_acc"
     lexeme := Lexemes.slv_mi
-    cell := acc_pl
+    cell := .acc
     form := "nàs"
     morphs := ["nà", "s"]
     source := [
@@ -2271,7 +2437,7 @@ def slv_mi_acc : Form Cell :=
 def slv_mi_gen : Form Cell :=
   { id := "slv_mi_gen"
     lexeme := Lexemes.slv_mi
-    cell := gen_pl
+    cell := .gen
     form := "nàs"
     morphs := ["nà", "s"]
     source := [
@@ -2281,7 +2447,7 @@ def slv_mi_gen : Form Cell :=
 def slv_mi_prep : Form Cell :=
   { id := "slv_mi_prep"
     lexeme := Lexemes.slv_mi
-    cell := prep_pl
+    cell := .prep
     form := "nàs"
     morphs := ["nà", "s"]
     source := [
@@ -2291,7 +2457,7 @@ def slv_mi_prep : Form Cell :=
 def slv_mi_dat : Form Cell :=
   { id := "slv_mi_dat"
     lexeme := Lexemes.slv_mi
-    cell := dat_pl
+    cell := .dat
     form := "nàm"
     morphs := ["nàm"]
     source := [
@@ -2301,7 +2467,7 @@ def slv_mi_dat : Form Cell :=
 def slv_mi_ins : Form Cell :=
   { id := "slv_mi_ins"
     lexeme := Lexemes.slv_mi
-    cell := ins_pl
+    cell := .ins
     form := "na̧mi"
     morphs := ["na̧mi"]
     source := [
@@ -2311,7 +2477,7 @@ def slv_mi_ins : Form Cell :=
 def slv_midva_nom : Form Cell :=
   { id := "slv_midva_nom"
     lexeme := Lexemes.slv_midva
-    cell := nom_du
+    cell := .nom
     form := "mîdva"
     morphs := ["mîdva"]
     source := [
@@ -2321,7 +2487,7 @@ def slv_midva_nom : Form Cell :=
 def slv_midva_acc : Form Cell :=
   { id := "slv_midva_acc"
     lexeme := Lexemes.slv_midva
-    cell := acc_du
+    cell := .acc
     form := "náju"
     morphs := ["ná", "ju"]
     source := [
@@ -2331,7 +2497,7 @@ def slv_midva_acc : Form Cell :=
 def slv_midva_gen : Form Cell :=
   { id := "slv_midva_gen"
     lexeme := Lexemes.slv_midva
-    cell := gen_du
+    cell := .gen
     form := "náju"
     morphs := ["ná", "ju"]
     source := [
@@ -2341,7 +2507,7 @@ def slv_midva_gen : Form Cell :=
 def slv_midva_prep : Form Cell :=
   { id := "slv_midva_prep"
     lexeme := Lexemes.slv_midva
-    cell := prep_du
+    cell := .prep
     form := "náju"
     morphs := ["ná", "ju"]
     source := [
@@ -2351,7 +2517,7 @@ def slv_midva_prep : Form Cell :=
 def slv_midva_dat : Form Cell :=
   { id := "slv_midva_dat"
     lexeme := Lexemes.slv_midva
-    cell := dat_du
+    cell := .dat
     form := "náma"
     morphs := ["ná", "ma"]
     source := [
@@ -2361,7 +2527,7 @@ def slv_midva_dat : Form Cell :=
 def slv_midva_ins : Form Cell :=
   { id := "slv_midva_ins"
     lexeme := Lexemes.slv_midva
-    cell := ins_du
+    cell := .ins
     form := "náma"
     morphs := ["ná", "ma"]
     source := [
@@ -2371,7 +2537,7 @@ def slv_midva_ins : Form Cell :=
 def slv_nit_sg_nom : Form Cell :=
   { id := "slv_nit_sg_nom"
     lexeme := Lexemes.slv_nit
-    cell := nom_sg
+    cell := .nom_sg
     form := "nìt"
     morphs := ["nìt"]
     source := [
@@ -2381,7 +2547,7 @@ def slv_nit_sg_nom : Form Cell :=
 def slv_nit_sg_acc : Form Cell :=
   { id := "slv_nit_sg_acc"
     lexeme := Lexemes.slv_nit
-    cell := acc_sg
+    cell := .acc_sg
     form := "nìt"
     morphs := ["nìt"]
     source := [
@@ -2391,7 +2557,7 @@ def slv_nit_sg_acc : Form Cell :=
 def slv_nit_sg_gen : Form Cell :=
   { id := "slv_nit_sg_gen"
     lexeme := Lexemes.slv_nit
-    cell := gen_sg
+    cell := .gen_sg
     form := "níti"
     morphs := ["nít", "i"]
     source := [
@@ -2401,7 +2567,7 @@ def slv_nit_sg_gen : Form Cell :=
 def slv_nit_sg_prep : Form Cell :=
   { id := "slv_nit_sg_prep"
     lexeme := Lexemes.slv_nit
-    cell := prep_sg
+    cell := .prep_sg
     form := "níti"
     morphs := ["nít", "i"]
     source := [
@@ -2411,7 +2577,7 @@ def slv_nit_sg_prep : Form Cell :=
 def slv_nit_sg_dat : Form Cell :=
   { id := "slv_nit_sg_dat"
     lexeme := Lexemes.slv_nit
-    cell := dat_sg
+    cell := .dat_sg
     form := "níti"
     morphs := ["nít", "i"]
     source := [
@@ -2421,7 +2587,7 @@ def slv_nit_sg_dat : Form Cell :=
 def slv_nit_sg_ins : Form Cell :=
   { id := "slv_nit_sg_ins"
     lexeme := Lexemes.slv_nit
-    cell := ins_sg
+    cell := .ins_sg
     form := "nítjo"
     morphs := ["nít", "jo"]
     source := [
@@ -2431,7 +2597,7 @@ def slv_nit_sg_ins : Form Cell :=
 def slv_gospa_sg_nom : Form Cell :=
   { id := "slv_gospa_sg_nom"
     lexeme := Lexemes.slv_gospa
-    cell := nom_sg
+    cell := .nom_sg
     form := "gospá"
     morphs := ["gosp", "á"]
     source := [
@@ -2441,7 +2607,7 @@ def slv_gospa_sg_nom : Form Cell :=
 def slv_gospa_sg_acc : Form Cell :=
   { id := "slv_gospa_sg_acc"
     lexeme := Lexemes.slv_gospa
-    cell := acc_sg
+    cell := .acc_sg
     form := "gospó"
     morphs := ["gosp", "ó"]
     source := [
@@ -2451,7 +2617,7 @@ def slv_gospa_sg_acc : Form Cell :=
 def slv_gospa_sg_gen : Form Cell :=
   { id := "slv_gospa_sg_gen"
     lexeme := Lexemes.slv_gospa
-    cell := gen_sg
+    cell := .gen_sg
     form := "gospé"
     morphs := ["gosp", "é"]
     source := [
@@ -2461,7 +2627,7 @@ def slv_gospa_sg_gen : Form Cell :=
 def slv_gospa_sg_prep : Form Cell :=
   { id := "slv_gospa_sg_prep"
     lexeme := Lexemes.slv_gospa
-    cell := prep_sg
+    cell := .prep_sg
     form := "gospé"
     morphs := ["gosp", "é"]
     source := [
@@ -2471,7 +2637,7 @@ def slv_gospa_sg_prep : Form Cell :=
 def slv_gospa_sg_dat : Form Cell :=
   { id := "slv_gospa_sg_dat"
     lexeme := Lexemes.slv_gospa
-    cell := dat_sg
+    cell := .dat_sg
     form := "gospé"
     morphs := ["gosp", "é"]
     source := [
@@ -2481,7 +2647,7 @@ def slv_gospa_sg_dat : Form Cell :=
 def slv_gospa_sg_ins : Form Cell :=
   { id := "slv_gospa_sg_ins"
     lexeme := Lexemes.slv_gospa
-    cell := ins_sg
+    cell := .ins_sg
     form := "gospó"
     morphs := ["gosp", "ó"]
     source := [
@@ -2491,7 +2657,7 @@ def slv_gospa_sg_ins : Form Cell :=
 def slv_dan_du_nom : Form Cell :=
   { id := "slv_dan_du_nom"
     lexeme := Lexemes.slv_dan
-    cell := nom_du
+    cell := .nom_du
     form := "dní"
     morphs := ["dn", "í"]
     source := [
@@ -2501,7 +2667,7 @@ def slv_dan_du_nom : Form Cell :=
 def slv_dan_du_acc : Form Cell :=
   { id := "slv_dan_du_acc"
     lexeme := Lexemes.slv_dan
-    cell := acc_du
+    cell := .acc_du
     form := "dní"
     morphs := ["dn", "í"]
     source := [
@@ -2511,7 +2677,7 @@ def slv_dan_du_acc : Form Cell :=
 def slv_dan_du_gen : Form Cell :=
   { id := "slv_dan_du_gen"
     lexeme := Lexemes.slv_dan
-    cell := gen_du
+    cell := .gen_du
     form := "dní"
     morphs := ["dn", "í"]
     source := [
@@ -2521,7 +2687,7 @@ def slv_dan_du_gen : Form Cell :=
 def slv_dan_du_prep : Form Cell :=
   { id := "slv_dan_du_prep"
     lexeme := Lexemes.slv_dan
-    cell := prep_du
+    cell := .prep_du
     form := "dnéh"
     morphs := ["dn", "éh"]
     source := [
@@ -2531,7 +2697,7 @@ def slv_dan_du_prep : Form Cell :=
 def slv_dan_du_dat : Form Cell :=
   { id := "slv_dan_du_dat"
     lexeme := Lexemes.slv_dan
-    cell := dat_du
+    cell := .dat_du
     form := "dnéma"
     morphs := ["dn", "éma"]
     source := [
@@ -2541,7 +2707,7 @@ def slv_dan_du_dat : Form Cell :=
 def slv_dan_du_ins : Form Cell :=
   { id := "slv_dan_du_ins"
     lexeme := Lexemes.slv_dan
-    cell := ins_du
+    cell := .ins_du
     form := "dnéma"
     morphs := ["dn", "éma"]
     source := [
@@ -2551,7 +2717,7 @@ def slv_dan_du_ins : Form Cell :=
 def slv_racunovodja_sg_nom : Form Cell :=
   { id := "slv_racunovodja_sg_nom"
     lexeme := Lexemes.slv_racunovodja
-    cell := nom_sg
+    cell := .nom_sg
     form := "računovodja"
     morphs := ["računovod", "ja"]
     source := [
@@ -2561,7 +2727,7 @@ def slv_racunovodja_sg_nom : Form Cell :=
 def slv_racunovodja_sg_acc : Form Cell :=
   { id := "slv_racunovodja_sg_acc"
     lexeme := Lexemes.slv_racunovodja
-    cell := acc_sg
+    cell := .acc_sg
     form := "računovodja"
     morphs := ["računovod", "ja"]
     source := [
@@ -2571,7 +2737,7 @@ def slv_racunovodja_sg_acc : Form Cell :=
 def slv_racunovodja_sg_gen : Form Cell :=
   { id := "slv_racunovodja_sg_gen"
     lexeme := Lexemes.slv_racunovodja
-    cell := gen_sg
+    cell := .gen_sg
     form := "računovodja"
     morphs := ["računovod", "ja"]
     source := [
@@ -2581,7 +2747,7 @@ def slv_racunovodja_sg_gen : Form Cell :=
 def slv_racunovodja_sg_prep : Form Cell :=
   { id := "slv_racunovodja_sg_prep"
     lexeme := Lexemes.slv_racunovodja
-    cell := prep_sg
+    cell := .prep_sg
     form := "računovodju"
     morphs := ["računovod", "ju"]
     source := [
@@ -2591,7 +2757,7 @@ def slv_racunovodja_sg_prep : Form Cell :=
 def slv_racunovodja_sg_dat : Form Cell :=
   { id := "slv_racunovodja_sg_dat"
     lexeme := Lexemes.slv_racunovodja
-    cell := dat_sg
+    cell := .dat_sg
     form := "računovodju"
     morphs := ["računovod", "ju"]
     source := [
@@ -2601,7 +2767,7 @@ def slv_racunovodja_sg_dat : Form Cell :=
 def slv_racunovodja_sg_ins : Form Cell :=
   { id := "slv_racunovodja_sg_ins"
     lexeme := Lexemes.slv_racunovodja
-    cell := ins_sg
+    cell := .ins_sg
     form := "računovodjem"
     morphs := ["računovod", "jem"]
     source := [
@@ -2611,7 +2777,7 @@ def slv_racunovodja_sg_ins : Form Cell :=
 def slv_ta_n_nom : Form Cell :=
   { id := "slv_ta_n_nom"
     lexeme := Lexemes.slv_ta
-    cell := nom_sg_n
+    cell := .nom_sg_n
     form := "tô"
     morphs := ["tô"]
     source := [
@@ -2621,7 +2787,7 @@ def slv_ta_n_nom : Form Cell :=
 def slv_ta_n_acc : Form Cell :=
   { id := "slv_ta_n_acc"
     lexeme := Lexemes.slv_ta
-    cell := acc_sg_n
+    cell := .acc_sg_n
     form := "tô"
     morphs := ["tô"]
     source := [
@@ -2631,7 +2797,7 @@ def slv_ta_n_acc : Form Cell :=
 def slv_ta_n_gen : Form Cell :=
   { id := "slv_ta_n_gen"
     lexeme := Lexemes.slv_ta
-    cell := gen_sg_n
+    cell := .gen_sg_n
     form := "têga"
     morphs := ["têga"]
     source := [
@@ -2641,7 +2807,7 @@ def slv_ta_n_gen : Form Cell :=
 def slv_ta_n_prep : Form Cell :=
   { id := "slv_ta_n_prep"
     lexeme := Lexemes.slv_ta
-    cell := prep_sg_n
+    cell := .prep_sg_n
     form := "têm"
     morphs := ["têm"]
     source := [
@@ -2651,7 +2817,7 @@ def slv_ta_n_prep : Form Cell :=
 def slv_ta_n_dat : Form Cell :=
   { id := "slv_ta_n_dat"
     lexeme := Lexemes.slv_ta
-    cell := dat_sg_n
+    cell := .dat_sg_n
     form := "têmu"
     morphs := ["têmu"]
     source := [
@@ -2661,7 +2827,7 @@ def slv_ta_n_dat : Form Cell :=
 def slv_ta_n_ins : Form Cell :=
   { id := "slv_ta_n_ins"
     lexeme := Lexemes.slv_ta
-    cell := ins_sg_n
+    cell := .ins_sg_n
     form := "têm"
     morphs := ["têm"]
     source := [
@@ -2671,7 +2837,7 @@ def slv_ta_n_ins : Form Cell :=
 def slv_potnik_pl_nom : Form Cell :=
   { id := "slv_potnik_pl_nom"
     lexeme := Lexemes.slv_potnik
-    cell := nom_pl
+    cell := .nom_pl
     form := "pótniki"
     morphs := ["pótnik", "i"]
     source := [
@@ -2681,7 +2847,7 @@ def slv_potnik_pl_nom : Form Cell :=
 def slv_potnik_pl_acc : Form Cell :=
   { id := "slv_potnik_pl_acc"
     lexeme := Lexemes.slv_potnik
-    cell := acc_pl
+    cell := .acc_pl
     form := "pótnike"
     morphs := ["pótnik", "e"]
     source := [
@@ -2691,7 +2857,7 @@ def slv_potnik_pl_acc : Form Cell :=
 def slv_potnik_pl_gen : Form Cell :=
   { id := "slv_potnik_pl_gen"
     lexeme := Lexemes.slv_potnik
-    cell := gen_pl
+    cell := .gen_pl
     form := "pótnikov"
     morphs := ["pótnik", "ov"]
     source := [
@@ -2701,7 +2867,7 @@ def slv_potnik_pl_gen : Form Cell :=
 def slv_potnik_pl_prep : Form Cell :=
   { id := "slv_potnik_pl_prep"
     lexeme := Lexemes.slv_potnik
-    cell := prep_pl
+    cell := .prep_pl
     form := "pótnikih"
     morphs := ["pótnik", "ih"]
     source := [
@@ -2711,7 +2877,7 @@ def slv_potnik_pl_prep : Form Cell :=
 def slv_potnik_pl_dat : Form Cell :=
   { id := "slv_potnik_pl_dat"
     lexeme := Lexemes.slv_potnik
-    cell := dat_pl
+    cell := .dat_pl
     form := "pótnikom"
     morphs := ["pótnik", "om"]
     source := [
@@ -2721,7 +2887,7 @@ def slv_potnik_pl_dat : Form Cell :=
 def slv_potnik_pl_ins : Form Cell :=
   { id := "slv_potnik_pl_ins"
     lexeme := Lexemes.slv_potnik
-    cell := ins_pl
+    cell := .ins_pl
     form := "pótniki"
     morphs := ["pótnik", "i"]
     source := [
@@ -2731,7 +2897,7 @@ def slv_potnik_pl_ins : Form Cell :=
 def slv_ta_f_nom : Form Cell :=
   { id := "slv_ta_f_nom"
     lexeme := Lexemes.slv_ta
-    cell := nom_sg_f
+    cell := .nom_sg_f
     form := "tâ"
     morphs := ["tâ"]
     source := [
@@ -2741,7 +2907,7 @@ def slv_ta_f_nom : Form Cell :=
 def slv_ta_f_acc : Form Cell :=
   { id := "slv_ta_f_acc"
     lexeme := Lexemes.slv_ta
-    cell := acc_sg_f
+    cell := .acc_sg_f
     form := "tô"
     morphs := ["tô"]
     source := [
@@ -2751,7 +2917,7 @@ def slv_ta_f_acc : Form Cell :=
 def slv_ta_f_gen : Form Cell :=
   { id := "slv_ta_f_gen"
     lexeme := Lexemes.slv_ta
-    cell := gen_sg_f
+    cell := .gen_sg_f
     form := "tê"
     morphs := ["tê"]
     source := [
@@ -2761,7 +2927,7 @@ def slv_ta_f_gen : Form Cell :=
 def slv_ta_f_prep : Form Cell :=
   { id := "slv_ta_f_prep"
     lexeme := Lexemes.slv_ta
-    cell := prep_sg_f
+    cell := .prep_sg_f
     form := "têj"
     morphs := ["têj"]
     source := [
@@ -2771,7 +2937,7 @@ def slv_ta_f_prep : Form Cell :=
 def slv_ta_f_dat : Form Cell :=
   { id := "slv_ta_f_dat"
     lexeme := Lexemes.slv_ta
-    cell := dat_sg_f
+    cell := .dat_sg_f
     form := "têj"
     morphs := ["têj"]
     source := [
@@ -2781,7 +2947,7 @@ def slv_ta_f_dat : Form Cell :=
 def slv_ta_f_ins : Form Cell :=
   { id := "slv_ta_f_ins"
     lexeme := Lexemes.slv_ta
-    cell := ins_sg_f
+    cell := .ins_sg_f
     form := "tô"
     morphs := ["tô"]
     source := [
@@ -2791,7 +2957,7 @@ def slv_ta_f_ins : Form Cell :=
 def slv_tisti_n_nom : Form Cell :=
   { id := "slv_tisti_n_nom"
     lexeme := Lexemes.slv_tisti
-    cell := nom_sg_n
+    cell := .nom_sg_n
     form := "tîsto"
     morphs := ["tîs", "t", "o"]
     source := [
@@ -2801,7 +2967,7 @@ def slv_tisti_n_nom : Form Cell :=
 def slv_tisti_n_acc : Form Cell :=
   { id := "slv_tisti_n_acc"
     lexeme := Lexemes.slv_tisti
-    cell := acc_sg_n
+    cell := .acc_sg_n
     form := "tîsto"
     morphs := ["tîs", "t", "o"]
     source := [
@@ -2811,7 +2977,7 @@ def slv_tisti_n_acc : Form Cell :=
 def slv_tisti_n_gen : Form Cell :=
   { id := "slv_tisti_n_gen"
     lexeme := Lexemes.slv_tisti
-    cell := gen_sg_n
+    cell := .gen_sg_n
     form := "tîstega"
     morphs := ["tîs", "t", "ega"]
     source := [
@@ -2821,7 +2987,7 @@ def slv_tisti_n_gen : Form Cell :=
 def slv_tisti_n_prep : Form Cell :=
   { id := "slv_tisti_n_prep"
     lexeme := Lexemes.slv_tisti
-    cell := prep_sg_n
+    cell := .prep_sg_n
     form := "tîstem"
     morphs := ["tîs", "t", "em"]
     source := [
@@ -2831,7 +2997,7 @@ def slv_tisti_n_prep : Form Cell :=
 def slv_tisti_n_dat : Form Cell :=
   { id := "slv_tisti_n_dat"
     lexeme := Lexemes.slv_tisti
-    cell := dat_sg_n
+    cell := .dat_sg_n
     form := "tîstemu"
     morphs := ["tîs", "t", "emu"]
     source := [
@@ -2841,7 +3007,7 @@ def slv_tisti_n_dat : Form Cell :=
 def slv_tisti_n_ins : Form Cell :=
   { id := "slv_tisti_n_ins"
     lexeme := Lexemes.slv_tisti
-    cell := ins_sg_n
+    cell := .ins_sg_n
     form := "tîstim"
     morphs := ["tîs", "t", "im"]
     source := [
@@ -2851,7 +3017,7 @@ def slv_tisti_n_ins : Form Cell :=
 def slv_vas_n_nom : Form Cell :=
   { id := "slv_vas_n_nom"
     lexeme := Lexemes.slv_vas
-    cell := nom_sg_n
+    cell := .nom_sg_n
     form := "váše"
     morphs := ["váš", "e"]
     source := [
@@ -2861,7 +3027,7 @@ def slv_vas_n_nom : Form Cell :=
 def slv_vas_n_acc : Form Cell :=
   { id := "slv_vas_n_acc"
     lexeme := Lexemes.slv_vas
-    cell := acc_sg_n
+    cell := .acc_sg_n
     form := "váše"
     morphs := ["váš", "e"]
     source := [
@@ -2871,7 +3037,7 @@ def slv_vas_n_acc : Form Cell :=
 def slv_vas_n_gen : Form Cell :=
   { id := "slv_vas_n_gen"
     lexeme := Lexemes.slv_vas
-    cell := gen_sg_n
+    cell := .gen_sg_n
     form := "vášega"
     morphs := ["váš", "ega"]
     source := [
@@ -2881,7 +3047,7 @@ def slv_vas_n_gen : Form Cell :=
 def slv_vas_n_prep : Form Cell :=
   { id := "slv_vas_n_prep"
     lexeme := Lexemes.slv_vas
-    cell := prep_sg_n
+    cell := .prep_sg_n
     form := "vášem"
     morphs := ["váš", "em"]
     source := [
@@ -2891,7 +3057,7 @@ def slv_vas_n_prep : Form Cell :=
 def slv_vas_n_dat : Form Cell :=
   { id := "slv_vas_n_dat"
     lexeme := Lexemes.slv_vas
-    cell := dat_sg_n
+    cell := .dat_sg_n
     form := "vášemu"
     morphs := ["váš", "emu"]
     source := [
@@ -2901,7 +3067,7 @@ def slv_vas_n_dat : Form Cell :=
 def slv_vas_n_ins : Form Cell :=
   { id := "slv_vas_n_ins"
     lexeme := Lexemes.slv_vas
-    cell := ins_sg_n
+    cell := .ins_sg_n
     form := "vášim"
     morphs := ["váš", "im"]
     source := [
@@ -2911,7 +3077,7 @@ def slv_vas_n_ins : Form Cell :=
 def ces_okno_sg_nom : Form Cell :=
   { id := "ces_okno_sg_nom"
     lexeme := Lexemes.ces_okno
-    cell := nom_sg
+    cell := .nom_sg
     form := "okno"
     morphs := ["okn", "o"]
     source := [
@@ -2921,7 +3087,7 @@ def ces_okno_sg_nom : Form Cell :=
 def ces_okno_sg_acc : Form Cell :=
   { id := "ces_okno_sg_acc"
     lexeme := Lexemes.ces_okno
-    cell := acc_sg
+    cell := .acc_sg
     form := "okno"
     morphs := ["okn", "o"]
     source := [
@@ -2931,7 +3097,7 @@ def ces_okno_sg_acc : Form Cell :=
 def ces_okno_sg_gen : Form Cell :=
   { id := "ces_okno_sg_gen"
     lexeme := Lexemes.ces_okno
-    cell := gen_sg
+    cell := .gen_sg
     form := "okna"
     morphs := ["okn", "a"]
     source := [
@@ -2941,7 +3107,7 @@ def ces_okno_sg_gen : Form Cell :=
 def ces_okno_sg_prep : Form Cell :=
   { id := "ces_okno_sg_prep"
     lexeme := Lexemes.ces_okno
-    cell := prep_sg
+    cell := .prep_sg
     form := "okně"
     morphs := ["okn", "ě"]
     source := [
@@ -2951,7 +3117,7 @@ def ces_okno_sg_prep : Form Cell :=
 def ces_okno_sg_dat : Form Cell :=
   { id := "ces_okno_sg_dat"
     lexeme := Lexemes.ces_okno
-    cell := dat_sg
+    cell := .dat_sg
     form := "oknu"
     morphs := ["okn", "u"]
     source := [
@@ -2961,7 +3127,7 @@ def ces_okno_sg_dat : Form Cell :=
 def ces_okno_sg_ins : Form Cell :=
   { id := "ces_okno_sg_ins"
     lexeme := Lexemes.ces_okno
-    cell := ins_sg
+    cell := .ins_sg
     form := "oknem"
     morphs := ["okn", "em"]
     source := [
@@ -2971,7 +3137,7 @@ def ces_okno_sg_ins : Form Cell :=
 def ces_ulice_sg_nom : Form Cell :=
   { id := "ces_ulice_sg_nom"
     lexeme := Lexemes.ces_ulice
-    cell := nom_sg
+    cell := .nom_sg
     form := "ulice"
     morphs := ["ulic", "e"]
     source := [
@@ -2981,7 +3147,7 @@ def ces_ulice_sg_nom : Form Cell :=
 def ces_ulice_sg_acc : Form Cell :=
   { id := "ces_ulice_sg_acc"
     lexeme := Lexemes.ces_ulice
-    cell := acc_sg
+    cell := .acc_sg
     form := "ulici"
     morphs := ["ulic", "i"]
     source := [
@@ -2991,7 +3157,7 @@ def ces_ulice_sg_acc : Form Cell :=
 def ces_ulice_sg_gen : Form Cell :=
   { id := "ces_ulice_sg_gen"
     lexeme := Lexemes.ces_ulice
-    cell := gen_sg
+    cell := .gen_sg
     form := "ulice"
     morphs := ["ulic", "e"]
     source := [
@@ -3001,7 +3167,7 @@ def ces_ulice_sg_gen : Form Cell :=
 def ces_ulice_sg_prep : Form Cell :=
   { id := "ces_ulice_sg_prep"
     lexeme := Lexemes.ces_ulice
-    cell := prep_sg
+    cell := .prep_sg
     form := "ulici"
     morphs := ["ulic", "i"]
     source := [
@@ -3011,7 +3177,7 @@ def ces_ulice_sg_prep : Form Cell :=
 def ces_ulice_sg_dat : Form Cell :=
   { id := "ces_ulice_sg_dat"
     lexeme := Lexemes.ces_ulice
-    cell := dat_sg
+    cell := .dat_sg
     form := "ulici"
     morphs := ["ulic", "i"]
     source := [
@@ -3021,7 +3187,7 @@ def ces_ulice_sg_dat : Form Cell :=
 def ces_ulice_sg_ins : Form Cell :=
   { id := "ces_ulice_sg_ins"
     lexeme := Lexemes.ces_ulice
-    cell := ins_sg
+    cell := .ins_sg
     form := "ulicí"
     morphs := ["ulic", "í"]
     source := [
@@ -3031,7 +3197,7 @@ def ces_ulice_sg_ins : Form Cell :=
 def ces_muz_pl_nom : Form Cell :=
   { id := "ces_muz_pl_nom"
     lexeme := Lexemes.ces_muz
-    cell := nom_pl
+    cell := .nom_pl
     form := "muži"
     morphs := ["muž", "i"]
     source := [
@@ -3041,7 +3207,7 @@ def ces_muz_pl_nom : Form Cell :=
 def ces_muz_pl_acc : Form Cell :=
   { id := "ces_muz_pl_acc"
     lexeme := Lexemes.ces_muz
-    cell := acc_pl
+    cell := .acc_pl
     form := "muže"
     morphs := ["muž", "e"]
     source := [
@@ -3051,7 +3217,7 @@ def ces_muz_pl_acc : Form Cell :=
 def ces_muz_pl_gen : Form Cell :=
   { id := "ces_muz_pl_gen"
     lexeme := Lexemes.ces_muz
-    cell := gen_pl
+    cell := .gen_pl
     form := "mužů"
     morphs := ["muž", "ů"]
     source := [
@@ -3061,7 +3227,7 @@ def ces_muz_pl_gen : Form Cell :=
 def ces_muz_pl_prep : Form Cell :=
   { id := "ces_muz_pl_prep"
     lexeme := Lexemes.ces_muz
-    cell := prep_pl
+    cell := .prep_pl
     form := "mužích"
     morphs := ["muž", "ích"]
     source := [
@@ -3071,7 +3237,7 @@ def ces_muz_pl_prep : Form Cell :=
 def ces_muz_pl_dat : Form Cell :=
   { id := "ces_muz_pl_dat"
     lexeme := Lexemes.ces_muz
-    cell := dat_pl
+    cell := .dat_pl
     form := "mužům"
     morphs := ["muž", "ům"]
     source := [
@@ -3081,7 +3247,7 @@ def ces_muz_pl_dat : Form Cell :=
 def ces_muz_pl_ins : Form Cell :=
   { id := "ces_muz_pl_ins"
     lexeme := Lexemes.ces_muz
-    cell := ins_pl
+    cell := .ins_pl
     form := "muži"
     morphs := ["muž", "i"]
     source := [
@@ -3091,7 +3257,7 @@ def ces_muz_pl_ins : Form Cell :=
 def ces_muz_sg_nom : Form Cell :=
   { id := "ces_muz_sg_nom"
     lexeme := Lexemes.ces_muz
-    cell := nom_sg
+    cell := .nom_sg
     form := "muž"
     morphs := ["muž"]
     source := [
@@ -3101,7 +3267,7 @@ def ces_muz_sg_nom : Form Cell :=
 def ces_muz_sg_acc : Form Cell :=
   { id := "ces_muz_sg_acc"
     lexeme := Lexemes.ces_muz
-    cell := acc_sg
+    cell := .acc_sg
     form := "muže"
     morphs := ["muž", "e"]
     source := [
@@ -3111,7 +3277,7 @@ def ces_muz_sg_acc : Form Cell :=
 def ces_muz_sg_gen : Form Cell :=
   { id := "ces_muz_sg_gen"
     lexeme := Lexemes.ces_muz
-    cell := gen_sg
+    cell := .gen_sg
     form := "muže"
     morphs := ["muž", "e"]
     source := [
@@ -3121,7 +3287,7 @@ def ces_muz_sg_gen : Form Cell :=
 def ces_muz_sg_prep : Form Cell :=
   { id := "ces_muz_sg_prep"
     lexeme := Lexemes.ces_muz
-    cell := prep_sg
+    cell := .prep_sg
     form := "muži"
     morphs := ["muž", "i"]
     source := [
@@ -3131,7 +3297,7 @@ def ces_muz_sg_prep : Form Cell :=
 def ces_muz_sg_dat : Form Cell :=
   { id := "ces_muz_sg_dat"
     lexeme := Lexemes.ces_muz
-    cell := dat_sg
+    cell := .dat_sg
     form := "muži"
     morphs := ["muž", "i"]
     source := [
@@ -3141,7 +3307,7 @@ def ces_muz_sg_dat : Form Cell :=
 def ces_muz_sg_ins : Form Cell :=
   { id := "ces_muz_sg_ins"
     lexeme := Lexemes.ces_muz
-    cell := ins_sg
+    cell := .ins_sg
     form := "mužem"
     morphs := ["muž", "em"]
     source := [
@@ -3151,7 +3317,7 @@ def ces_muz_sg_ins : Form Cell :=
 def ces_dobry_fsg_nom : Form Cell :=
   { id := "ces_dobry_fsg_nom"
     lexeme := Lexemes.ces_dobry
-    cell := nom_sg_f
+    cell := .nom_sg_f
     form := "dobrá"
     morphs := ["dobr", "á"]
     source := [
@@ -3161,7 +3327,7 @@ def ces_dobry_fsg_nom : Form Cell :=
 def ces_dobry_fsg_acc : Form Cell :=
   { id := "ces_dobry_fsg_acc"
     lexeme := Lexemes.ces_dobry
-    cell := acc_sg_f
+    cell := .acc_sg_f
     form := "dobrou"
     morphs := ["dobr", "ou"]
     source := [
@@ -3171,7 +3337,7 @@ def ces_dobry_fsg_acc : Form Cell :=
 def ces_dobry_fsg_gen : Form Cell :=
   { id := "ces_dobry_fsg_gen"
     lexeme := Lexemes.ces_dobry
-    cell := gen_sg_f
+    cell := .gen_sg_f
     form := "dobré"
     morphs := ["dobr", "é"]
     source := [
@@ -3181,7 +3347,7 @@ def ces_dobry_fsg_gen : Form Cell :=
 def ces_dobry_fsg_prep : Form Cell :=
   { id := "ces_dobry_fsg_prep"
     lexeme := Lexemes.ces_dobry
-    cell := prep_sg_f
+    cell := .prep_sg_f
     form := "dobré"
     morphs := ["dobr", "é"]
     source := [
@@ -3191,7 +3357,7 @@ def ces_dobry_fsg_prep : Form Cell :=
 def ces_dobry_fsg_dat : Form Cell :=
   { id := "ces_dobry_fsg_dat"
     lexeme := Lexemes.ces_dobry
-    cell := dat_sg_f
+    cell := .dat_sg_f
     form := "dobré"
     morphs := ["dobr", "é"]
     source := [
@@ -3201,7 +3367,7 @@ def ces_dobry_fsg_dat : Form Cell :=
 def ces_dobry_fsg_ins : Form Cell :=
   { id := "ces_dobry_fsg_ins"
     lexeme := Lexemes.ces_dobry
-    cell := ins_sg_f
+    cell := .ins_sg_f
     form := "dobrou"
     morphs := ["dobr", "ou"]
     source := [
@@ -3211,7 +3377,7 @@ def ces_dobry_fsg_ins : Form Cell :=
 def ces_dobry_mpl_2_nom : Form Cell :=
   { id := "ces_dobry_mpl_2_nom"
     lexeme := Lexemes.ces_dobry
-    cell := nom_pl_m
+    cell := .nom_pl_m
     form := "dobrý"
     morphs := ["dobrý"]
     source := [
@@ -3221,7 +3387,7 @@ def ces_dobry_mpl_2_nom : Form Cell :=
 def ces_dobry_mpl_2_acc : Form Cell :=
   { id := "ces_dobry_mpl_2_acc"
     lexeme := Lexemes.ces_dobry
-    cell := acc_pl_m
+    cell := .acc_pl_m
     form := "dobrý"
     morphs := ["dobrý"]
     source := [
@@ -3231,7 +3397,7 @@ def ces_dobry_mpl_2_acc : Form Cell :=
 def ces_dobry_mpl_2_gen : Form Cell :=
   { id := "ces_dobry_mpl_2_gen"
     lexeme := Lexemes.ces_dobry
-    cell := gen_pl_m
+    cell := .gen_pl_m
     form := "dobrých"
     morphs := ["dobrý", "ch"]
     source := [
@@ -3241,7 +3407,7 @@ def ces_dobry_mpl_2_gen : Form Cell :=
 def ces_dobry_mpl_2_prep : Form Cell :=
   { id := "ces_dobry_mpl_2_prep"
     lexeme := Lexemes.ces_dobry
-    cell := prep_pl_m
+    cell := .prep_pl_m
     form := "dobrých"
     morphs := ["dobrý", "ch"]
     source := [
@@ -3251,7 +3417,7 @@ def ces_dobry_mpl_2_prep : Form Cell :=
 def ces_dobry_mpl_2_dat : Form Cell :=
   { id := "ces_dobry_mpl_2_dat"
     lexeme := Lexemes.ces_dobry
-    cell := dat_pl_m
+    cell := .dat_pl_m
     form := "dobrým"
     morphs := ["dobrý", "m"]
     source := [
@@ -3261,7 +3427,7 @@ def ces_dobry_mpl_2_dat : Form Cell :=
 def ces_dobry_mpl_2_ins : Form Cell :=
   { id := "ces_dobry_mpl_2_ins"
     lexeme := Lexemes.ces_dobry
-    cell := ins_pl_m
+    cell := .ins_pl_m
     form := "dobrými"
     morphs := ["dobrý", "mi"]
     source := [
@@ -3271,7 +3437,7 @@ def ces_dobry_mpl_2_ins : Form Cell :=
 def ces_vetsi_msg_nom : Form Cell :=
   { id := "ces_vetsi_msg_nom"
     lexeme := Lexemes.ces_vetsi
-    cell := nom_sg_m
+    cell := .nom_sg_m
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -3281,7 +3447,7 @@ def ces_vetsi_msg_nom : Form Cell :=
 def ces_vetsi_msg_acc : Form Cell :=
   { id := "ces_vetsi_msg_acc"
     lexeme := Lexemes.ces_vetsi
-    cell := acc_sg_m
+    cell := .acc_sg_m
     form := "většího"
     morphs := ["větš", "ího"]
     source := [
@@ -3291,7 +3457,7 @@ def ces_vetsi_msg_acc : Form Cell :=
 def ces_vetsi_msg_gen : Form Cell :=
   { id := "ces_vetsi_msg_gen"
     lexeme := Lexemes.ces_vetsi
-    cell := gen_sg_m
+    cell := .gen_sg_m
     form := "většího"
     morphs := ["větš", "ího"]
     source := [
@@ -3301,7 +3467,7 @@ def ces_vetsi_msg_gen : Form Cell :=
 def ces_vetsi_msg_prep : Form Cell :=
   { id := "ces_vetsi_msg_prep"
     lexeme := Lexemes.ces_vetsi
-    cell := prep_sg_m
+    cell := .prep_sg_m
     form := "větším"
     morphs := ["větš", "ím"]
     source := [
@@ -3311,7 +3477,7 @@ def ces_vetsi_msg_prep : Form Cell :=
 def ces_vetsi_msg_dat : Form Cell :=
   { id := "ces_vetsi_msg_dat"
     lexeme := Lexemes.ces_vetsi
-    cell := dat_sg_m
+    cell := .dat_sg_m
     form := "většímu"
     morphs := ["větš", "ímu"]
     source := [
@@ -3321,7 +3487,7 @@ def ces_vetsi_msg_dat : Form Cell :=
 def ces_vetsi_msg_ins : Form Cell :=
   { id := "ces_vetsi_msg_ins"
     lexeme := Lexemes.ces_vetsi
-    cell := ins_sg_m
+    cell := .ins_sg_m
     form := "větším"
     morphs := ["větš", "ím"]
     source := [
@@ -3331,7 +3497,7 @@ def ces_vetsi_msg_ins : Form Cell :=
 def ces_oba_nom : Form Cell :=
   { id := "ces_oba_nom"
     lexeme := Lexemes.ces_oba
-    cell := nom_du
+    cell := .nom
     form := "oba"
     morphs := ["ob", "a"]
     source := [
@@ -3341,7 +3507,7 @@ def ces_oba_nom : Form Cell :=
 def ces_oba_acc : Form Cell :=
   { id := "ces_oba_acc"
     lexeme := Lexemes.ces_oba
-    cell := acc_du
+    cell := .acc
     form := "oba"
     morphs := ["ob", "a"]
     source := [
@@ -3351,7 +3517,7 @@ def ces_oba_acc : Form Cell :=
 def ces_oba_gen : Form Cell :=
   { id := "ces_oba_gen"
     lexeme := Lexemes.ces_oba
-    cell := gen_du
+    cell := .gen
     form := "obou"
     morphs := ["ob", "ou"]
     source := [
@@ -3361,7 +3527,7 @@ def ces_oba_gen : Form Cell :=
 def ces_oba_prep : Form Cell :=
   { id := "ces_oba_prep"
     lexeme := Lexemes.ces_oba
-    cell := prep_du
+    cell := .prep
     form := "obou"
     morphs := ["ob", "ou"]
     source := [
@@ -3371,7 +3537,7 @@ def ces_oba_prep : Form Cell :=
 def ces_oba_dat : Form Cell :=
   { id := "ces_oba_dat"
     lexeme := Lexemes.ces_oba
-    cell := dat_du
+    cell := .dat
     form := "oběma"
     morphs := ["ob", "ěma"]
     source := [
@@ -3381,7 +3547,7 @@ def ces_oba_dat : Form Cell :=
 def ces_oba_ins : Form Cell :=
   { id := "ces_oba_ins"
     lexeme := Lexemes.ces_oba
-    cell := ins_du
+    cell := .ins
     form := "oběma"
     morphs := ["ob", "ěma"]
     source := [
@@ -3391,7 +3557,7 @@ def ces_oba_ins : Form Cell :=
 def ces_stroj_sg_nom : Form Cell :=
   { id := "ces_stroj_sg_nom"
     lexeme := Lexemes.ces_stroj
-    cell := nom_sg
+    cell := .nom_sg
     form := "stroj"
     morphs := ["stroj", "ø"]
     source := [
@@ -3401,7 +3567,7 @@ def ces_stroj_sg_nom : Form Cell :=
 def ces_stroj_sg_acc : Form Cell :=
   { id := "ces_stroj_sg_acc"
     lexeme := Lexemes.ces_stroj
-    cell := acc_sg
+    cell := .acc_sg
     form := "stroj"
     morphs := ["stroj", "ø"]
     source := [
@@ -3411,7 +3577,7 @@ def ces_stroj_sg_acc : Form Cell :=
 def ces_stroj_sg_gen : Form Cell :=
   { id := "ces_stroj_sg_gen"
     lexeme := Lexemes.ces_stroj
-    cell := gen_sg
+    cell := .gen_sg
     form := "stroje"
     morphs := ["stroj", "e"]
     source := [
@@ -3421,7 +3587,7 @@ def ces_stroj_sg_gen : Form Cell :=
 def ces_stroj_sg_prep : Form Cell :=
   { id := "ces_stroj_sg_prep"
     lexeme := Lexemes.ces_stroj
-    cell := prep_sg
+    cell := .prep_sg
     form := "stroji"
     morphs := ["stroj", "i"]
     source := [
@@ -3431,7 +3597,7 @@ def ces_stroj_sg_prep : Form Cell :=
 def ces_stroj_sg_dat : Form Cell :=
   { id := "ces_stroj_sg_dat"
     lexeme := Lexemes.ces_stroj
-    cell := dat_sg
+    cell := .dat_sg
     form := "stroji"
     morphs := ["stroj", "i"]
     source := [
@@ -3441,7 +3607,7 @@ def ces_stroj_sg_dat : Form Cell :=
 def ces_stroj_sg_ins : Form Cell :=
   { id := "ces_stroj_sg_ins"
     lexeme := Lexemes.ces_stroj
-    cell := ins_sg
+    cell := .ins_sg
     form := "strojem"
     morphs := ["stroj", "em"]
     source := [
@@ -3451,7 +3617,7 @@ def ces_stroj_sg_ins : Form Cell :=
 def ces_stroj_pl_nom : Form Cell :=
   { id := "ces_stroj_pl_nom"
     lexeme := Lexemes.ces_stroj
-    cell := nom_pl
+    cell := .nom_pl
     form := "stroje"
     morphs := ["stroj", "e"]
     source := [
@@ -3461,7 +3627,7 @@ def ces_stroj_pl_nom : Form Cell :=
 def ces_stroj_pl_acc : Form Cell :=
   { id := "ces_stroj_pl_acc"
     lexeme := Lexemes.ces_stroj
-    cell := acc_pl
+    cell := .acc_pl
     form := "stroje"
     morphs := ["stroj", "e"]
     source := [
@@ -3471,7 +3637,7 @@ def ces_stroj_pl_acc : Form Cell :=
 def ces_stroj_pl_gen : Form Cell :=
   { id := "ces_stroj_pl_gen"
     lexeme := Lexemes.ces_stroj
-    cell := gen_pl
+    cell := .gen_pl
     form := "strojů"
     morphs := ["stroj", "ů"]
     source := [
@@ -3481,7 +3647,7 @@ def ces_stroj_pl_gen : Form Cell :=
 def ces_stroj_pl_prep : Form Cell :=
   { id := "ces_stroj_pl_prep"
     lexeme := Lexemes.ces_stroj
-    cell := prep_pl
+    cell := .prep_pl
     form := "strojích"
     morphs := ["stroj", "ích"]
     source := [
@@ -3491,7 +3657,7 @@ def ces_stroj_pl_prep : Form Cell :=
 def ces_stroj_pl_dat : Form Cell :=
   { id := "ces_stroj_pl_dat"
     lexeme := Lexemes.ces_stroj
-    cell := dat_pl
+    cell := .dat_pl
     form := "strojům"
     morphs := ["stroj", "ům"]
     source := [
@@ -3501,7 +3667,7 @@ def ces_stroj_pl_dat : Form Cell :=
 def ces_stroj_pl_ins : Form Cell :=
   { id := "ces_stroj_pl_ins"
     lexeme := Lexemes.ces_stroj
-    cell := ins_pl
+    cell := .ins_pl
     form := "stroji"
     morphs := ["stroj", "i"]
     source := [
@@ -3511,7 +3677,7 @@ def ces_stroj_pl_ins : Form Cell :=
 def ces_kost_pl_nom : Form Cell :=
   { id := "ces_kost_pl_nom"
     lexeme := Lexemes.ces_kost
-    cell := nom_pl
+    cell := .nom_pl
     form := "kosti"
     morphs := ["kost", "i"]
     source := [
@@ -3521,7 +3687,7 @@ def ces_kost_pl_nom : Form Cell :=
 def ces_kost_pl_acc : Form Cell :=
   { id := "ces_kost_pl_acc"
     lexeme := Lexemes.ces_kost
-    cell := acc_pl
+    cell := .acc_pl
     form := "kosti"
     morphs := ["kost", "i"]
     source := [
@@ -3531,7 +3697,7 @@ def ces_kost_pl_acc : Form Cell :=
 def ces_kost_pl_gen : Form Cell :=
   { id := "ces_kost_pl_gen"
     lexeme := Lexemes.ces_kost
-    cell := gen_pl
+    cell := .gen_pl
     form := "kostí"
     morphs := ["kost", "í"]
     source := [
@@ -3541,7 +3707,7 @@ def ces_kost_pl_gen : Form Cell :=
 def ces_kost_pl_prep : Form Cell :=
   { id := "ces_kost_pl_prep"
     lexeme := Lexemes.ces_kost
-    cell := prep_pl
+    cell := .prep_pl
     form := "kostech"
     morphs := ["kost", "ech"]
     source := [
@@ -3551,7 +3717,7 @@ def ces_kost_pl_prep : Form Cell :=
 def ces_kost_pl_dat : Form Cell :=
   { id := "ces_kost_pl_dat"
     lexeme := Lexemes.ces_kost
-    cell := dat_pl
+    cell := .dat_pl
     form := "kostem"
     morphs := ["kost", "em"]
     source := [
@@ -3561,7 +3727,7 @@ def ces_kost_pl_dat : Form Cell :=
 def ces_kost_pl_ins : Form Cell :=
   { id := "ces_kost_pl_ins"
     lexeme := Lexemes.ces_kost
-    cell := ins_pl
+    cell := .ins_pl
     form := "kostmi"
     morphs := ["kost", "mi"]
     source := [
@@ -3571,7 +3737,7 @@ def ces_kost_pl_ins : Form Cell :=
 def ces_ty_nom : Form Cell :=
   { id := "ces_ty_nom"
     lexeme := Lexemes.ces_ten
-    cell := nom_pl_f
+    cell := .nom_pl_f
     form := "ty"
     morphs := ["t", "y"]
     source := [
@@ -3581,7 +3747,7 @@ def ces_ty_nom : Form Cell :=
 def ces_ty_acc : Form Cell :=
   { id := "ces_ty_acc"
     lexeme := Lexemes.ces_ten
-    cell := acc_pl_f
+    cell := .acc_pl_f
     form := "ty"
     morphs := ["t", "y"]
     source := [
@@ -3591,7 +3757,7 @@ def ces_ty_acc : Form Cell :=
 def ces_ty_gen : Form Cell :=
   { id := "ces_ty_gen"
     lexeme := Lexemes.ces_ten
-    cell := gen_pl_f
+    cell := .gen_pl_f
     form := "těch"
     morphs := ["t", "ěch"]
     source := [
@@ -3601,7 +3767,7 @@ def ces_ty_gen : Form Cell :=
 def ces_ty_prep : Form Cell :=
   { id := "ces_ty_prep"
     lexeme := Lexemes.ces_ten
-    cell := prep_pl_f
+    cell := .prep_pl_f
     form := "těch"
     morphs := ["t", "ěch"]
     source := [
@@ -3611,7 +3777,7 @@ def ces_ty_prep : Form Cell :=
 def ces_ty_dat : Form Cell :=
   { id := "ces_ty_dat"
     lexeme := Lexemes.ces_ten
-    cell := dat_pl_f
+    cell := .dat_pl_f
     form := "těm"
     morphs := ["t", "ěm"]
     source := [
@@ -3621,7 +3787,7 @@ def ces_ty_dat : Form Cell :=
 def ces_ty_ins : Form Cell :=
   { id := "ces_ty_ins"
     lexeme := Lexemes.ces_ten
-    cell := ins_pl_f
+    cell := .ins_pl_f
     form := "těmi"
     morphs := ["t", "ěmi"]
     source := [
@@ -3631,7 +3797,7 @@ def ces_ty_ins : Form Cell :=
 def ces_vila_sg_nom : Form Cell :=
   { id := "ces_vila_sg_nom"
     lexeme := Lexemes.ces_vila
-    cell := nom_sg
+    cell := .nom_sg
     form := "vila"
     morphs := ["vil", "a"]
     source := [
@@ -3641,7 +3807,7 @@ def ces_vila_sg_nom : Form Cell :=
 def ces_vila_sg_acc : Form Cell :=
   { id := "ces_vila_sg_acc"
     lexeme := Lexemes.ces_vila
-    cell := acc_sg
+    cell := .acc_sg
     form := "vilu"
     morphs := ["vil", "u"]
     source := [
@@ -3651,7 +3817,7 @@ def ces_vila_sg_acc : Form Cell :=
 def ces_vila_sg_gen : Form Cell :=
   { id := "ces_vila_sg_gen"
     lexeme := Lexemes.ces_vila
-    cell := gen_sg
+    cell := .gen_sg
     form := "vily"
     morphs := ["vil", "y"]
     source := [
@@ -3661,7 +3827,7 @@ def ces_vila_sg_gen : Form Cell :=
 def ces_vila_sg_prep : Form Cell :=
   { id := "ces_vila_sg_prep"
     lexeme := Lexemes.ces_vila
-    cell := prep_sg
+    cell := .prep_sg
     form := "vile"
     morphs := ["vil", "e"]
     source := [
@@ -3671,7 +3837,7 @@ def ces_vila_sg_prep : Form Cell :=
 def ces_vila_sg_dat : Form Cell :=
   { id := "ces_vila_sg_dat"
     lexeme := Lexemes.ces_vila
-    cell := dat_sg
+    cell := .dat_sg
     form := "vile"
     morphs := ["vil", "e"]
     source := [
@@ -3681,7 +3847,7 @@ def ces_vila_sg_dat : Form Cell :=
 def ces_vila_sg_ins : Form Cell :=
   { id := "ces_vila_sg_ins"
     lexeme := Lexemes.ces_vila
-    cell := ins_sg
+    cell := .ins_sg
     form := "vilou"
     morphs := ["vil", "ou"]
     source := [
@@ -3691,7 +3857,7 @@ def ces_vila_sg_ins : Form Cell :=
 def ces_misa_sg_nom : Form Cell :=
   { id := "ces_misa_sg_nom"
     lexeme := Lexemes.ces_misa
-    cell := nom_sg
+    cell := .nom_sg
     form := "Míša"
     morphs := ["Míš", "a"]
     source := [
@@ -3701,7 +3867,7 @@ def ces_misa_sg_nom : Form Cell :=
 def ces_misa_sg_acc : Form Cell :=
   { id := "ces_misa_sg_acc"
     lexeme := Lexemes.ces_misa
-    cell := acc_sg
+    cell := .acc_sg
     form := "Míšu"
     morphs := ["Míš", "u"]
     source := [
@@ -3711,7 +3877,7 @@ def ces_misa_sg_acc : Form Cell :=
 def ces_misa_sg_gen : Form Cell :=
   { id := "ces_misa_sg_gen"
     lexeme := Lexemes.ces_misa
-    cell := gen_sg
+    cell := .gen_sg
     form := "Míši"
     morphs := ["Míš", "i"]
     source := [
@@ -3721,7 +3887,7 @@ def ces_misa_sg_gen : Form Cell :=
 def ces_misa_sg_prep : Form Cell :=
   { id := "ces_misa_sg_prep"
     lexeme := Lexemes.ces_misa
-    cell := prep_sg
+    cell := .prep_sg
     form := "Míše"
     morphs := ["Míš", "e"]
     source := [
@@ -3731,7 +3897,7 @@ def ces_misa_sg_prep : Form Cell :=
 def ces_misa_sg_dat : Form Cell :=
   { id := "ces_misa_sg_dat"
     lexeme := Lexemes.ces_misa
-    cell := dat_sg
+    cell := .dat_sg
     form := "Míše"
     morphs := ["Míš", "e"]
     source := [
@@ -3741,7 +3907,7 @@ def ces_misa_sg_dat : Form Cell :=
 def ces_misa_sg_ins : Form Cell :=
   { id := "ces_misa_sg_ins"
     lexeme := Lexemes.ces_misa
-    cell := ins_sg
+    cell := .ins_sg
     form := "Míšou"
     morphs := ["Míš", "ou"]
     source := [
@@ -3751,7 +3917,7 @@ def ces_misa_sg_ins : Form Cell :=
 def ces_vul_pl_nom : Form Cell :=
   { id := "ces_vul_pl_nom"
     lexeme := Lexemes.ces_vul
-    cell := nom_pl
+    cell := .nom_pl
     form := "voli"
     morphs := ["vol", "i"]
     source := [
@@ -3761,7 +3927,7 @@ def ces_vul_pl_nom : Form Cell :=
 def ces_vul_pl_acc : Form Cell :=
   { id := "ces_vul_pl_acc"
     lexeme := Lexemes.ces_vul
-    cell := acc_pl
+    cell := .acc_pl
     form := "voly"
     morphs := ["vol", "y"]
     source := [
@@ -3771,7 +3937,7 @@ def ces_vul_pl_acc : Form Cell :=
 def ces_vul_pl_gen : Form Cell :=
   { id := "ces_vul_pl_gen"
     lexeme := Lexemes.ces_vul
-    cell := gen_pl
+    cell := .gen_pl
     form := "volů"
     morphs := ["vol", "ů"]
     source := [
@@ -3781,7 +3947,7 @@ def ces_vul_pl_gen : Form Cell :=
 def ces_vul_pl_prep : Form Cell :=
   { id := "ces_vul_pl_prep"
     lexeme := Lexemes.ces_vul
-    cell := prep_pl
+    cell := .prep_pl
     form := "volech"
     morphs := ["vol", "ech"]
     source := [
@@ -3791,7 +3957,7 @@ def ces_vul_pl_prep : Form Cell :=
 def ces_vul_pl_dat : Form Cell :=
   { id := "ces_vul_pl_dat"
     lexeme := Lexemes.ces_vul
-    cell := dat_pl
+    cell := .dat_pl
     form := "volům"
     morphs := ["vol", "ům"]
     source := [
@@ -3801,7 +3967,7 @@ def ces_vul_pl_dat : Form Cell :=
 def ces_vul_pl_ins : Form Cell :=
   { id := "ces_vul_pl_ins"
     lexeme := Lexemes.ces_vul
-    cell := ins_pl
+    cell := .ins_pl
     form := "voly"
     morphs := ["vol", "y"]
     source := [
@@ -3811,7 +3977,7 @@ def ces_vul_pl_ins : Form Cell :=
 def ces_hoch_pl_nom : Form Cell :=
   { id := "ces_hoch_pl_nom"
     lexeme := Lexemes.ces_hoch
-    cell := nom_pl
+    cell := .nom_pl
     form := "hoši"
     morphs := ["hoš", "i"]
     source := [
@@ -3821,7 +3987,7 @@ def ces_hoch_pl_nom : Form Cell :=
 def ces_hoch_pl_acc : Form Cell :=
   { id := "ces_hoch_pl_acc"
     lexeme := Lexemes.ces_hoch
-    cell := acc_pl
+    cell := .acc_pl
     form := "hochy"
     morphs := ["hoch", "y"]
     source := [
@@ -3831,7 +3997,7 @@ def ces_hoch_pl_acc : Form Cell :=
 def ces_hoch_pl_gen : Form Cell :=
   { id := "ces_hoch_pl_gen"
     lexeme := Lexemes.ces_hoch
-    cell := gen_pl
+    cell := .gen_pl
     form := "hochů"
     morphs := ["hoch", "ů"]
     source := [
@@ -3841,7 +4007,7 @@ def ces_hoch_pl_gen : Form Cell :=
 def ces_hoch_pl_prep : Form Cell :=
   { id := "ces_hoch_pl_prep"
     lexeme := Lexemes.ces_hoch
-    cell := prep_pl
+    cell := .prep_pl
     form := "hoších"
     morphs := ["hoš", "ích"]
     source := [
@@ -3851,7 +4017,7 @@ def ces_hoch_pl_prep : Form Cell :=
 def ces_hoch_pl_dat : Form Cell :=
   { id := "ces_hoch_pl_dat"
     lexeme := Lexemes.ces_hoch
-    cell := dat_pl
+    cell := .dat_pl
     form := "hochům"
     morphs := ["hoch", "ům"]
     source := [
@@ -3861,17 +4027,77 @@ def ces_hoch_pl_dat : Form Cell :=
 def ces_hoch_pl_ins : Form Cell :=
   { id := "ces_hoch_pl_ins"
     lexeme := Lexemes.ces_hoch
-    cell := ins_pl
+    cell := .ins_pl
     form := "hochy"
     morphs := ["hoch", "y"]
     source := [
       ⟨"caha-2009", "(35)"⟩
     ] }
 
+def ces_hoch_pl_2_nom : Form Cell :=
+  { id := "ces_hoch_pl_2_nom"
+    lexeme := Lexemes.ces_hoch
+    cell := .nom_pl
+    form := "hoši"
+    morphs := ["hoš", "i"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_acc : Form Cell :=
+  { id := "ces_hoch_pl_2_acc"
+    lexeme := Lexemes.ces_hoch
+    cell := .acc_pl
+    form := "hochy"
+    morphs := ["hoch", "y"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_gen : Form Cell :=
+  { id := "ces_hoch_pl_2_gen"
+    lexeme := Lexemes.ces_hoch
+    cell := .gen_pl
+    form := "hochů"
+    morphs := ["hoch", "ů"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_prep : Form Cell :=
+  { id := "ces_hoch_pl_2_prep"
+    lexeme := Lexemes.ces_hoch
+    cell := .prep_pl
+    form := "hoších"
+    morphs := ["hoš", "í", "ch"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_dat : Form Cell :=
+  { id := "ces_hoch_pl_2_dat"
+    lexeme := Lexemes.ces_hoch
+    cell := .dat_pl
+    form := "hochům"
+    morphs := ["hoch", "ů", "m"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
+def ces_hoch_pl_2_ins : Form Cell :=
+  { id := "ces_hoch_pl_2_ins"
+    lexeme := Lexemes.ces_hoch
+    cell := .ins_pl
+    form := "hochy"
+    morphs := ["hoch", "y", "ø"]
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
 def ces_pan_sg_nom : Form Cell :=
   { id := "ces_pan_sg_nom"
     lexeme := Lexemes.ces_pan
-    cell := nom_sg
+    cell := .nom_sg
     form := "pán"
     morphs := ["pán"]
     source := [
@@ -3881,7 +4107,7 @@ def ces_pan_sg_nom : Form Cell :=
 def ces_pan_sg_acc : Form Cell :=
   { id := "ces_pan_sg_acc"
     lexeme := Lexemes.ces_pan
-    cell := acc_sg
+    cell := .acc_sg
     form := "pána"
     morphs := ["pán", "a"]
     source := [
@@ -3891,7 +4117,7 @@ def ces_pan_sg_acc : Form Cell :=
 def ces_pan_sg_gen : Form Cell :=
   { id := "ces_pan_sg_gen"
     lexeme := Lexemes.ces_pan
-    cell := gen_sg
+    cell := .gen_sg
     form := "pána"
     morphs := ["pán", "a"]
     source := [
@@ -3901,7 +4127,7 @@ def ces_pan_sg_gen : Form Cell :=
 def ces_pan_sg_prep : Form Cell :=
   { id := "ces_pan_sg_prep"
     lexeme := Lexemes.ces_pan
-    cell := prep_sg
+    cell := .prep_sg
     form := "pánovi"
     morphs := ["pán", "ovi"]
     source := [
@@ -3911,7 +4137,7 @@ def ces_pan_sg_prep : Form Cell :=
 def ces_pan_sg_dat : Form Cell :=
   { id := "ces_pan_sg_dat"
     lexeme := Lexemes.ces_pan
-    cell := dat_sg
+    cell := .dat_sg
     form := "pánovi"
     morphs := ["pán", "ovi"]
     source := [
@@ -3921,7 +4147,7 @@ def ces_pan_sg_dat : Form Cell :=
 def ces_pan_sg_ins : Form Cell :=
   { id := "ces_pan_sg_ins"
     lexeme := Lexemes.ces_pan
-    cell := ins_sg
+    cell := .ins_sg
     form := "pánem"
     morphs := ["pán", "em"]
     source := [
@@ -3931,7 +4157,7 @@ def ces_pan_sg_ins : Form Cell :=
 def ces_ten_nom : Form Cell :=
   { id := "ces_ten_nom"
     lexeme := Lexemes.ces_ten
-    cell := nom_sg_m
+    cell := .nom_m
     form := "ten"
     morphs := ["t", "en"]
     source := [
@@ -3941,7 +4167,7 @@ def ces_ten_nom : Form Cell :=
 def ces_ten_acc : Form Cell :=
   { id := "ces_ten_acc"
     lexeme := Lexemes.ces_ten
-    cell := acc_sg_m
+    cell := .acc_m
     form := "toho"
     morphs := ["t", "oho"]
     source := [
@@ -3951,7 +4177,7 @@ def ces_ten_acc : Form Cell :=
 def ces_ten_gen : Form Cell :=
   { id := "ces_ten_gen"
     lexeme := Lexemes.ces_ten
-    cell := gen_sg_m
+    cell := .gen_m
     form := "toho"
     morphs := ["t", "oho"]
     source := [
@@ -3961,7 +4187,7 @@ def ces_ten_gen : Form Cell :=
 def ces_ten_prep : Form Cell :=
   { id := "ces_ten_prep"
     lexeme := Lexemes.ces_ten
-    cell := prep_sg_m
+    cell := .prep_m
     form := "tom"
     morphs := ["t", "om"]
     source := [
@@ -3971,7 +4197,7 @@ def ces_ten_prep : Form Cell :=
 def ces_ten_dat : Form Cell :=
   { id := "ces_ten_dat"
     lexeme := Lexemes.ces_ten
-    cell := dat_sg_m
+    cell := .dat_m
     form := "tomu"
     morphs := ["t", "omu"]
     source := [
@@ -3981,7 +4207,7 @@ def ces_ten_dat : Form Cell :=
 def ces_ten_ins : Form Cell :=
   { id := "ces_ten_ins"
     lexeme := Lexemes.ces_ten
-    cell := ins_sg_m
+    cell := .ins_m
     form := "tím"
     morphs := ["t", "ím"]
     source := [
@@ -3991,7 +4217,7 @@ def ces_ten_ins : Form Cell :=
 def ces_my_2_nom : Form Cell :=
   { id := "ces_my_2_nom"
     lexeme := Lexemes.ces_my
-    cell := nom_pl
+    cell := .nom
     form := "my"
     morphs := ["my"]
     source := [
@@ -4001,7 +4227,7 @@ def ces_my_2_nom : Form Cell :=
 def ces_my_2_acc : Form Cell :=
   { id := "ces_my_2_acc"
     lexeme := Lexemes.ces_my
-    cell := acc_pl
+    cell := .acc
     form := "nás"
     morphs := ["ná", "s"]
     source := [
@@ -4011,7 +4237,7 @@ def ces_my_2_acc : Form Cell :=
 def ces_my_2_gen : Form Cell :=
   { id := "ces_my_2_gen"
     lexeme := Lexemes.ces_my
-    cell := gen_pl
+    cell := .gen
     form := "nás"
     morphs := ["ná", "s"]
     source := [
@@ -4021,7 +4247,7 @@ def ces_my_2_gen : Form Cell :=
 def ces_my_2_prep : Form Cell :=
   { id := "ces_my_2_prep"
     lexeme := Lexemes.ces_my
-    cell := prep_pl
+    cell := .prep
     form := "nás"
     morphs := ["ná", "s"]
     source := [
@@ -4031,7 +4257,7 @@ def ces_my_2_prep : Form Cell :=
 def ces_my_2_dat : Form Cell :=
   { id := "ces_my_2_dat"
     lexeme := Lexemes.ces_my
-    cell := dat_pl
+    cell := .dat
     form := "nám"
     morphs := ["ná", "m"]
     source := [
@@ -4041,7 +4267,7 @@ def ces_my_2_dat : Form Cell :=
 def ces_my_2_ins : Form Cell :=
   { id := "ces_my_2_ins"
     lexeme := Lexemes.ces_my
-    cell := ins_pl
+    cell := .ins
     form := "náma"
     morphs := ["ná", "ma"]
     source := [
@@ -4051,7 +4277,7 @@ def ces_my_2_ins : Form Cell :=
 def ces_ona_nom : Form Cell :=
   { id := "ces_ona_nom"
     lexeme := Lexemes.ces_ona
-    cell := nom_sg
+    cell := .nom
     form := "ona"
     morphs := ["ona"]
     source := [
@@ -4061,7 +4287,7 @@ def ces_ona_nom : Form Cell :=
 def ces_ona_acc : Form Cell :=
   { id := "ces_ona_acc"
     lexeme := Lexemes.ces_ona
-    cell := acc_sg
+    cell := .acc
     form := "ji"
     morphs := ["j", "i"]
     source := [
@@ -4071,7 +4297,7 @@ def ces_ona_acc : Form Cell :=
 def ces_ona_gen : Form Cell :=
   { id := "ces_ona_gen"
     lexeme := Lexemes.ces_ona
-    cell := gen_sg
+    cell := .gen
     form := "jí"
     morphs := ["j", "í"]
     source := [
@@ -4081,7 +4307,7 @@ def ces_ona_gen : Form Cell :=
 def ces_ona_prep : Form Cell :=
   { id := "ces_ona_prep"
     lexeme := Lexemes.ces_ona
-    cell := prep_sg
+    cell := .prep
     form := "jí"
     morphs := ["j", "í"]
     source := [
@@ -4091,7 +4317,7 @@ def ces_ona_prep : Form Cell :=
 def ces_ona_dat : Form Cell :=
   { id := "ces_ona_dat"
     lexeme := Lexemes.ces_ona
-    cell := dat_sg
+    cell := .dat
     form := "jí"
     morphs := ["j", "í"]
     source := [
@@ -4101,7 +4327,7 @@ def ces_ona_dat : Form Cell :=
 def ces_ona_ins : Form Cell :=
   { id := "ces_ona_ins"
     lexeme := Lexemes.ces_ona
-    cell := ins_sg
+    cell := .ins
     form := "jí"
     morphs := ["j", "í"]
     source := [
@@ -4111,7 +4337,7 @@ def ces_ona_ins : Form Cell :=
 def ces_nase_fsg_nom : Form Cell :=
   { id := "ces_nase_fsg_nom"
     lexeme := Lexemes.ces_nase
-    cell := nom_sg_f
+    cell := .nom_sg_f
     form := "naše"
     morphs := ["naš", "e"]
     source := [
@@ -4121,7 +4347,7 @@ def ces_nase_fsg_nom : Form Cell :=
 def ces_nase_fsg_acc : Form Cell :=
   { id := "ces_nase_fsg_acc"
     lexeme := Lexemes.ces_nase
-    cell := acc_sg_f
+    cell := .acc_sg_f
     form := "naši"
     morphs := ["naš", "i"]
     source := [
@@ -4131,7 +4357,7 @@ def ces_nase_fsg_acc : Form Cell :=
 def ces_nase_fsg_gen : Form Cell :=
   { id := "ces_nase_fsg_gen"
     lexeme := Lexemes.ces_nase
-    cell := gen_sg_f
+    cell := .gen_sg_f
     form := "naší"
     morphs := ["naš", "í"]
     source := [
@@ -4141,7 +4367,7 @@ def ces_nase_fsg_gen : Form Cell :=
 def ces_nase_fsg_prep : Form Cell :=
   { id := "ces_nase_fsg_prep"
     lexeme := Lexemes.ces_nase
-    cell := prep_sg_f
+    cell := .prep_sg_f
     form := "naší"
     morphs := ["naš", "í"]
     source := [
@@ -4151,7 +4377,7 @@ def ces_nase_fsg_prep : Form Cell :=
 def ces_nase_fsg_dat : Form Cell :=
   { id := "ces_nase_fsg_dat"
     lexeme := Lexemes.ces_nase
-    cell := dat_sg_f
+    cell := .dat_sg_f
     form := "naší"
     morphs := ["naš", "í"]
     source := [
@@ -4161,7 +4387,7 @@ def ces_nase_fsg_dat : Form Cell :=
 def ces_nase_fsg_ins : Form Cell :=
   { id := "ces_nase_fsg_ins"
     lexeme := Lexemes.ces_nase
-    cell := ins_sg_f
+    cell := .ins_sg_f
     form := "naší"
     morphs := ["naš", "í"]
     source := [
@@ -4171,7 +4397,7 @@ def ces_nase_fsg_ins : Form Cell :=
 def ces_zatez_sg_nom : Form Cell :=
   { id := "ces_zatez_sg_nom"
     lexeme := Lexemes.ces_zatez
-    cell := nom_sg
+    cell := .nom_sg
     form := "zátěž"
     morphs := ["zátěž", "ø"]
     source := [
@@ -4181,7 +4407,7 @@ def ces_zatez_sg_nom : Form Cell :=
 def ces_zatez_sg_acc : Form Cell :=
   { id := "ces_zatez_sg_acc"
     lexeme := Lexemes.ces_zatez
-    cell := acc_sg
+    cell := .acc_sg
     form := "zátěž"
     morphs := ["zátěž", "ø"]
     source := [
@@ -4191,7 +4417,7 @@ def ces_zatez_sg_acc : Form Cell :=
 def ces_zatez_sg_gen : Form Cell :=
   { id := "ces_zatez_sg_gen"
     lexeme := Lexemes.ces_zatez
-    cell := gen_sg
+    cell := .gen_sg
     form := "zátěže"
     morphs := ["zátěž", "e"]
     source := [
@@ -4201,7 +4427,7 @@ def ces_zatez_sg_gen : Form Cell :=
 def ces_zatez_sg_prep : Form Cell :=
   { id := "ces_zatez_sg_prep"
     lexeme := Lexemes.ces_zatez
-    cell := prep_sg
+    cell := .prep_sg
     form := "zátěži"
     morphs := ["zátěž", "i"]
     source := [
@@ -4211,7 +4437,7 @@ def ces_zatez_sg_prep : Form Cell :=
 def ces_zatez_sg_dat : Form Cell :=
   { id := "ces_zatez_sg_dat"
     lexeme := Lexemes.ces_zatez
-    cell := dat_sg
+    cell := .dat_sg
     form := "zátěži"
     morphs := ["zátěž", "i"]
     source := [
@@ -4221,7 +4447,7 @@ def ces_zatez_sg_dat : Form Cell :=
 def ces_zatez_sg_ins : Form Cell :=
   { id := "ces_zatez_sg_ins"
     lexeme := Lexemes.ces_zatez
-    cell := ins_sg
+    cell := .ins_sg
     form := "zátěží"
     morphs := ["zátěž", "í"]
     source := [
@@ -4231,7 +4457,7 @@ def ces_zatez_sg_ins : Form Cell :=
 def ces_zena_sg_nom : Form Cell :=
   { id := "ces_zena_sg_nom"
     lexeme := Lexemes.ces_zena
-    cell := nom_sg
+    cell := .nom_sg
     form := "žena"
     morphs := ["žen", "a"]
     source := [
@@ -4241,7 +4467,7 @@ def ces_zena_sg_nom : Form Cell :=
 def ces_zena_sg_acc : Form Cell :=
   { id := "ces_zena_sg_acc"
     lexeme := Lexemes.ces_zena
-    cell := acc_sg
+    cell := .acc_sg
     form := "ženu"
     morphs := ["žen", "u"]
     source := [
@@ -4251,7 +4477,7 @@ def ces_zena_sg_acc : Form Cell :=
 def ces_zena_sg_gen : Form Cell :=
   { id := "ces_zena_sg_gen"
     lexeme := Lexemes.ces_zena
-    cell := gen_sg
+    cell := .gen_sg
     form := "ženy"
     morphs := ["žen", "y"]
     source := [
@@ -4261,7 +4487,7 @@ def ces_zena_sg_gen : Form Cell :=
 def ces_zena_sg_prep : Form Cell :=
   { id := "ces_zena_sg_prep"
     lexeme := Lexemes.ces_zena
-    cell := prep_sg
+    cell := .prep_sg
     form := "ženě"
     morphs := ["žen", "ě"]
     source := [
@@ -4271,7 +4497,7 @@ def ces_zena_sg_prep : Form Cell :=
 def ces_zena_sg_dat : Form Cell :=
   { id := "ces_zena_sg_dat"
     lexeme := Lexemes.ces_zena
-    cell := dat_sg
+    cell := .dat_sg
     form := "ženě"
     morphs := ["žen", "ě"]
     source := [
@@ -4281,7 +4507,7 @@ def ces_zena_sg_dat : Form Cell :=
 def ces_zena_sg_ins : Form Cell :=
   { id := "ces_zena_sg_ins"
     lexeme := Lexemes.ces_zena
-    cell := ins_sg
+    cell := .ins_sg
     form := "ženou"
     morphs := ["žen", "ou"]
     source := [
@@ -4291,7 +4517,7 @@ def ces_zena_sg_ins : Form Cell :=
 def ces_kluk_pl_nom : Form Cell :=
   { id := "ces_kluk_pl_nom"
     lexeme := Lexemes.ces_kluk
-    cell := nom_pl
+    cell := .nom_pl
     form := "kluci"
     morphs := ["kluc", "i"]
     source := [
@@ -4301,7 +4527,7 @@ def ces_kluk_pl_nom : Form Cell :=
 def ces_kluk_pl_acc : Form Cell :=
   { id := "ces_kluk_pl_acc"
     lexeme := Lexemes.ces_kluk
-    cell := acc_pl
+    cell := .acc_pl
     form := "kluky"
     morphs := ["kluk", "y"]
     source := [
@@ -4311,7 +4537,7 @@ def ces_kluk_pl_acc : Form Cell :=
 def ces_kluk_pl_gen : Form Cell :=
   { id := "ces_kluk_pl_gen"
     lexeme := Lexemes.ces_kluk
-    cell := gen_pl
+    cell := .gen_pl
     form := "kluků"
     morphs := ["kluk", "ů"]
     source := [
@@ -4321,7 +4547,7 @@ def ces_kluk_pl_gen : Form Cell :=
 def ces_kluk_pl_prep : Form Cell :=
   { id := "ces_kluk_pl_prep"
     lexeme := Lexemes.ces_kluk
-    cell := prep_pl
+    cell := .prep_pl
     form := "klucích"
     morphs := ["kluc", "ích"]
     source := [
@@ -4331,7 +4557,7 @@ def ces_kluk_pl_prep : Form Cell :=
 def ces_kluk_pl_dat : Form Cell :=
   { id := "ces_kluk_pl_dat"
     lexeme := Lexemes.ces_kluk
-    cell := dat_pl
+    cell := .dat_pl
     form := "klukům"
     morphs := ["kluk", "ům"]
     source := [
@@ -4341,7 +4567,7 @@ def ces_kluk_pl_dat : Form Cell :=
 def ces_kluk_pl_ins : Form Cell :=
   { id := "ces_kluk_pl_ins"
     lexeme := Lexemes.ces_kluk
-    cell := ins_pl
+    cell := .ins_pl
     form := "kluky"
     morphs := ["kluk", "y"]
     source := [
@@ -4351,7 +4577,7 @@ def ces_kluk_pl_ins : Form Cell :=
 def ces_kluk_pl_colloquial_nom : Form Cell :=
   { id := "ces_kluk_pl_colloquial_nom"
     lexeme := Lexemes.ces_kluk
-    cell := nom_pl
+    cell := .nom_pl
     form := "kluci"
     morphs := ["kluc", "i"]
     source := [
@@ -4361,7 +4587,7 @@ def ces_kluk_pl_colloquial_nom : Form Cell :=
 def ces_kluk_pl_colloquial_acc : Form Cell :=
   { id := "ces_kluk_pl_colloquial_acc"
     lexeme := Lexemes.ces_kluk
-    cell := acc_pl
+    cell := .acc_pl
     form := "kluky"
     morphs := ["kluk", "y"]
     source := [
@@ -4371,7 +4597,7 @@ def ces_kluk_pl_colloquial_acc : Form Cell :=
 def ces_kluk_pl_colloquial_gen : Form Cell :=
   { id := "ces_kluk_pl_colloquial_gen"
     lexeme := Lexemes.ces_kluk
-    cell := gen_pl
+    cell := .gen_pl
     form := "kluků"
     morphs := ["kluk", "ů"]
     source := [
@@ -4381,7 +4607,7 @@ def ces_kluk_pl_colloquial_gen : Form Cell :=
 def ces_kluk_pl_colloquial_prep : Form Cell :=
   { id := "ces_kluk_pl_colloquial_prep"
     lexeme := Lexemes.ces_kluk
-    cell := prep_pl
+    cell := .prep_pl
     form := "klukách"
     morphs := ["kluk", "ách"]
     source := [
@@ -4391,7 +4617,7 @@ def ces_kluk_pl_colloquial_prep : Form Cell :=
 def ces_kluk_pl_colloquial_dat : Form Cell :=
   { id := "ces_kluk_pl_colloquial_dat"
     lexeme := Lexemes.ces_kluk
-    cell := dat_pl
+    cell := .dat_pl
     form := "klukům"
     morphs := ["kluk", "ům"]
     source := [
@@ -4401,7 +4627,7 @@ def ces_kluk_pl_colloquial_dat : Form Cell :=
 def ces_kluk_pl_colloquial_ins : Form Cell :=
   { id := "ces_kluk_pl_colloquial_ins"
     lexeme := Lexemes.ces_kluk
-    cell := ins_pl
+    cell := .ins_pl
     form := "klukama"
     morphs := ["kluk", "ama"]
     source := [
@@ -4411,7 +4637,7 @@ def ces_kluk_pl_colloquial_ins : Form Cell :=
 def ces_muz_pl_colloquial_nom : Form Cell :=
   { id := "ces_muz_pl_colloquial_nom"
     lexeme := Lexemes.ces_muz
-    cell := nom_pl
+    cell := .nom_pl
     form := "muži"
     morphs := ["muž", "i"]
     source := [
@@ -4421,7 +4647,7 @@ def ces_muz_pl_colloquial_nom : Form Cell :=
 def ces_muz_pl_colloquial_acc : Form Cell :=
   { id := "ces_muz_pl_colloquial_acc"
     lexeme := Lexemes.ces_muz
-    cell := acc_pl
+    cell := .acc_pl
     form := "muže"
     morphs := ["muž", "e"]
     source := [
@@ -4431,7 +4657,7 @@ def ces_muz_pl_colloquial_acc : Form Cell :=
 def ces_muz_pl_colloquial_gen : Form Cell :=
   { id := "ces_muz_pl_colloquial_gen"
     lexeme := Lexemes.ces_muz
-    cell := gen_pl
+    cell := .gen_pl
     form := "mužů"
     morphs := ["muž", "ů"]
     source := [
@@ -4441,7 +4667,7 @@ def ces_muz_pl_colloquial_gen : Form Cell :=
 def ces_muz_pl_colloquial_prep : Form Cell :=
   { id := "ces_muz_pl_colloquial_prep"
     lexeme := Lexemes.ces_muz
-    cell := prep_pl
+    cell := .prep_pl
     form := "mužích"
     morphs := ["muž", "ích"]
     source := [
@@ -4451,7 +4677,7 @@ def ces_muz_pl_colloquial_prep : Form Cell :=
 def ces_muz_pl_colloquial_dat : Form Cell :=
   { id := "ces_muz_pl_colloquial_dat"
     lexeme := Lexemes.ces_muz
-    cell := dat_pl
+    cell := .dat_pl
     form := "mužům"
     morphs := ["muž", "ům"]
     source := [
@@ -4461,7 +4687,7 @@ def ces_muz_pl_colloquial_dat : Form Cell :=
 def ces_muz_pl_colloquial_ins : Form Cell :=
   { id := "ces_muz_pl_colloquial_ins"
     lexeme := Lexemes.ces_muz
-    cell := ins_pl
+    cell := .ins_pl
     form := "mužema"
     morphs := ["muž", "ema"]
     source := [
@@ -4471,7 +4697,7 @@ def ces_muz_pl_colloquial_ins : Form Cell :=
 def ces_zena_pl_nom : Form Cell :=
   { id := "ces_zena_pl_nom"
     lexeme := Lexemes.ces_zena
-    cell := nom_pl
+    cell := .nom_pl
     form := "ženy"
     morphs := ["žen", "y"]
     source := [
@@ -4481,7 +4707,7 @@ def ces_zena_pl_nom : Form Cell :=
 def ces_zena_pl_acc : Form Cell :=
   { id := "ces_zena_pl_acc"
     lexeme := Lexemes.ces_zena
-    cell := acc_pl
+    cell := .acc_pl
     form := "ženy"
     morphs := ["žen", "y"]
     source := [
@@ -4491,7 +4717,7 @@ def ces_zena_pl_acc : Form Cell :=
 def ces_zena_pl_gen : Form Cell :=
   { id := "ces_zena_pl_gen"
     lexeme := Lexemes.ces_zena
-    cell := gen_pl
+    cell := .gen_pl
     form := "žen"
     morphs := ["žen", "ø"]
     source := [
@@ -4501,7 +4727,7 @@ def ces_zena_pl_gen : Form Cell :=
 def ces_zena_pl_prep : Form Cell :=
   { id := "ces_zena_pl_prep"
     lexeme := Lexemes.ces_zena
-    cell := prep_pl
+    cell := .prep_pl
     form := "ženách"
     morphs := ["žen", "á", "ch"]
     source := [
@@ -4511,7 +4737,7 @@ def ces_zena_pl_prep : Form Cell :=
 def ces_zena_pl_dat : Form Cell :=
   { id := "ces_zena_pl_dat"
     lexeme := Lexemes.ces_zena
-    cell := dat_pl
+    cell := .dat_pl
     form := "ženám"
     morphs := ["žen", "á", "m"]
     source := [
@@ -4521,7 +4747,7 @@ def ces_zena_pl_dat : Form Cell :=
 def ces_zena_pl_ins : Form Cell :=
   { id := "ces_zena_pl_ins"
     lexeme := Lexemes.ces_zena
-    cell := ins_pl
+    cell := .ins_pl
     form := "ženami"
     morphs := ["žen", "a", "mi"]
     source := [
@@ -4531,7 +4757,7 @@ def ces_zena_pl_ins : Form Cell :=
 def ces_pisen_pl_nom : Form Cell :=
   { id := "ces_pisen_pl_nom"
     lexeme := Lexemes.ces_pisen
-    cell := nom_pl
+    cell := .nom_pl
     form := "písně"
     morphs := ["písn", "ě"]
     source := [
@@ -4541,7 +4767,7 @@ def ces_pisen_pl_nom : Form Cell :=
 def ces_pisen_pl_acc : Form Cell :=
   { id := "ces_pisen_pl_acc"
     lexeme := Lexemes.ces_pisen
-    cell := acc_pl
+    cell := .acc_pl
     form := "písně"
     morphs := ["písn", "ě"]
     source := [
@@ -4551,7 +4777,7 @@ def ces_pisen_pl_acc : Form Cell :=
 def ces_pisen_pl_gen : Form Cell :=
   { id := "ces_pisen_pl_gen"
     lexeme := Lexemes.ces_pisen
-    cell := gen_pl
+    cell := .gen_pl
     form := "písní"
     morphs := ["písn", "í"]
     source := [
@@ -4561,7 +4787,7 @@ def ces_pisen_pl_gen : Form Cell :=
 def ces_pisen_pl_prep : Form Cell :=
   { id := "ces_pisen_pl_prep"
     lexeme := Lexemes.ces_pisen
-    cell := prep_pl
+    cell := .prep_pl
     form := "písních"
     morphs := ["písn", "í", "ch"]
     source := [
@@ -4571,7 +4797,7 @@ def ces_pisen_pl_prep : Form Cell :=
 def ces_pisen_pl_dat : Form Cell :=
   { id := "ces_pisen_pl_dat"
     lexeme := Lexemes.ces_pisen
-    cell := dat_pl
+    cell := .dat_pl
     form := "písním"
     morphs := ["písn", "í", "m"]
     source := [
@@ -4581,7 +4807,7 @@ def ces_pisen_pl_dat : Form Cell :=
 def ces_pisen_pl_ins : Form Cell :=
   { id := "ces_pisen_pl_ins"
     lexeme := Lexemes.ces_pisen
-    cell := ins_pl
+    cell := .ins_pl
     form := "písněmi"
     morphs := ["písn", "ě", "mi"]
     source := [
@@ -4591,7 +4817,7 @@ def ces_pisen_pl_ins : Form Cell :=
 def ces_dobry_mpl_nom : Form Cell :=
   { id := "ces_dobry_mpl_nom"
     lexeme := Lexemes.ces_dobry
-    cell := nom_pl_m
+    cell := .nom_pl_m
     form := "dobré"
     morphs := ["dobr", "é"]
     source := [
@@ -4601,7 +4827,7 @@ def ces_dobry_mpl_nom : Form Cell :=
 def ces_dobry_mpl_acc : Form Cell :=
   { id := "ces_dobry_mpl_acc"
     lexeme := Lexemes.ces_dobry
-    cell := acc_pl_m
+    cell := .acc_pl_m
     form := "dobré"
     morphs := ["dobr", "é"]
     source := [
@@ -4611,7 +4837,7 @@ def ces_dobry_mpl_acc : Form Cell :=
 def ces_dobry_mpl_gen : Form Cell :=
   { id := "ces_dobry_mpl_gen"
     lexeme := Lexemes.ces_dobry
-    cell := gen_pl_m
+    cell := .gen_pl_m
     form := "dobrých"
     morphs := ["dobr", "ý", "ch"]
     source := [
@@ -4621,7 +4847,7 @@ def ces_dobry_mpl_gen : Form Cell :=
 def ces_dobry_mpl_prep : Form Cell :=
   { id := "ces_dobry_mpl_prep"
     lexeme := Lexemes.ces_dobry
-    cell := prep_pl_m
+    cell := .prep_pl_m
     form := "dobrých"
     morphs := ["dobr", "ý", "ch"]
     source := [
@@ -4631,7 +4857,7 @@ def ces_dobry_mpl_prep : Form Cell :=
 def ces_dobry_mpl_dat : Form Cell :=
   { id := "ces_dobry_mpl_dat"
     lexeme := Lexemes.ces_dobry
-    cell := dat_pl_m
+    cell := .dat_pl_m
     form := "dobrým"
     morphs := ["dobr", "ý", "m"]
     source := [
@@ -4641,7 +4867,7 @@ def ces_dobry_mpl_dat : Form Cell :=
 def ces_dobry_mpl_ins : Form Cell :=
   { id := "ces_dobry_mpl_ins"
     lexeme := Lexemes.ces_dobry
-    cell := ins_pl_m
+    cell := .ins_pl_m
     form := "dobrými"
     morphs := ["dobr", "ý", "mi"]
     source := [
@@ -4651,7 +4877,7 @@ def ces_dobry_mpl_ins : Form Cell :=
 def ces_kost_sg_nom : Form Cell :=
   { id := "ces_kost_sg_nom"
     lexeme := Lexemes.ces_kost
-    cell := nom_sg
+    cell := .nom_sg
     form := "kost"
     morphs := ["kost", "ø"]
     source := [
@@ -4661,7 +4887,7 @@ def ces_kost_sg_nom : Form Cell :=
 def ces_kost_sg_acc : Form Cell :=
   { id := "ces_kost_sg_acc"
     lexeme := Lexemes.ces_kost
-    cell := acc_sg
+    cell := .acc_sg
     form := "kost"
     morphs := ["kost", "ø"]
     source := [
@@ -4671,7 +4897,7 @@ def ces_kost_sg_acc : Form Cell :=
 def ces_kost_sg_gen : Form Cell :=
   { id := "ces_kost_sg_gen"
     lexeme := Lexemes.ces_kost
-    cell := gen_sg
+    cell := .gen_sg
     form := "kosti"
     morphs := ["kost", "i"]
     source := [
@@ -4681,7 +4907,7 @@ def ces_kost_sg_gen : Form Cell :=
 def ces_kost_sg_prep : Form Cell :=
   { id := "ces_kost_sg_prep"
     lexeme := Lexemes.ces_kost
-    cell := prep_sg
+    cell := .prep_sg
     form := "kosti"
     morphs := ["kost", "i"]
     source := [
@@ -4691,7 +4917,7 @@ def ces_kost_sg_prep : Form Cell :=
 def ces_kost_sg_dat : Form Cell :=
   { id := "ces_kost_sg_dat"
     lexeme := Lexemes.ces_kost
-    cell := dat_sg
+    cell := .dat_sg
     form := "kosti"
     morphs := ["kost", "i"]
     source := [
@@ -4701,7 +4927,7 @@ def ces_kost_sg_dat : Form Cell :=
 def ces_kost_sg_ins : Form Cell :=
   { id := "ces_kost_sg_ins"
     lexeme := Lexemes.ces_kost
-    cell := ins_sg
+    cell := .ins_sg
     form := "kostí"
     morphs := ["kost", "í"]
     source := [
@@ -4711,7 +4937,7 @@ def ces_kost_sg_ins : Form Cell :=
 def ces_hrad_sg_nom : Form Cell :=
   { id := "ces_hrad_sg_nom"
     lexeme := Lexemes.ces_hrad
-    cell := nom_sg
+    cell := .nom_sg
     form := "hrad"
     morphs := ["hrad", "ø"]
     source := [
@@ -4721,7 +4947,7 @@ def ces_hrad_sg_nom : Form Cell :=
 def ces_hrad_sg_acc : Form Cell :=
   { id := "ces_hrad_sg_acc"
     lexeme := Lexemes.ces_hrad
-    cell := acc_sg
+    cell := .acc_sg
     form := "hrad"
     morphs := ["hrad", "ø"]
     source := [
@@ -4731,7 +4957,7 @@ def ces_hrad_sg_acc : Form Cell :=
 def ces_hrad_sg_gen : Form Cell :=
   { id := "ces_hrad_sg_gen"
     lexeme := Lexemes.ces_hrad
-    cell := gen_sg
+    cell := .gen_sg
     form := "hradu"
     morphs := ["hrad", "u"]
     source := [
@@ -4741,7 +4967,7 @@ def ces_hrad_sg_gen : Form Cell :=
 def ces_hrad_sg_prep : Form Cell :=
   { id := "ces_hrad_sg_prep"
     lexeme := Lexemes.ces_hrad
-    cell := prep_sg
+    cell := .prep_sg
     form := "hradu"
     morphs := ["hrad", "u"]
     source := [
@@ -4751,7 +4977,7 @@ def ces_hrad_sg_prep : Form Cell :=
 def ces_hrad_sg_dat : Form Cell :=
   { id := "ces_hrad_sg_dat"
     lexeme := Lexemes.ces_hrad
-    cell := dat_sg
+    cell := .dat_sg
     form := "hradu"
     morphs := ["hrad", "u"]
     source := [
@@ -4761,7 +4987,7 @@ def ces_hrad_sg_dat : Form Cell :=
 def ces_hrad_sg_ins : Form Cell :=
   { id := "ces_hrad_sg_ins"
     lexeme := Lexemes.ces_hrad
-    cell := ins_sg
+    cell := .ins_sg
     form := "hradem"
     morphs := ["hrad", "em"]
     source := [
@@ -4771,7 +4997,7 @@ def ces_hrad_sg_ins : Form Cell :=
 def ces_my_nom : Form Cell :=
   { id := "ces_my_nom"
     lexeme := Lexemes.ces_my
-    cell := nom_pl
+    cell := .nom
     form := "my"
     morphs := ["my"]
     source := [
@@ -4781,7 +5007,7 @@ def ces_my_nom : Form Cell :=
 def ces_my_acc : Form Cell :=
   { id := "ces_my_acc"
     lexeme := Lexemes.ces_my
-    cell := acc_pl
+    cell := .acc
     form := "nás"
     morphs := ["ná", "s"]
     source := [
@@ -4791,7 +5017,7 @@ def ces_my_acc : Form Cell :=
 def ces_my_gen : Form Cell :=
   { id := "ces_my_gen"
     lexeme := Lexemes.ces_my
-    cell := gen_pl
+    cell := .gen
     form := "nás"
     morphs := ["ná", "s"]
     source := [
@@ -4801,7 +5027,7 @@ def ces_my_gen : Form Cell :=
 def ces_my_prep : Form Cell :=
   { id := "ces_my_prep"
     lexeme := Lexemes.ces_my
-    cell := prep_pl
+    cell := .prep
     form := "nás"
     morphs := ["ná", "s"]
     source := [
@@ -4811,7 +5037,7 @@ def ces_my_prep : Form Cell :=
 def ces_my_dat : Form Cell :=
   { id := "ces_my_dat"
     lexeme := Lexemes.ces_my
-    cell := dat_pl
+    cell := .dat
     form := "nám"
     morphs := ["ná", "m"]
     source := [
@@ -4821,7 +5047,7 @@ def ces_my_dat : Form Cell :=
 def ces_my_ins : Form Cell :=
   { id := "ces_my_ins"
     lexeme := Lexemes.ces_my
-    cell := ins_pl
+    cell := .ins
     form := "námi"
     morphs := ["ná", "mi"]
     source := [
@@ -4831,7 +5057,7 @@ def ces_my_ins : Form Cell :=
 def ces_mesto_sg_nom : Form Cell :=
   { id := "ces_mesto_sg_nom"
     lexeme := Lexemes.ces_mesto
-    cell := nom_sg
+    cell := .nom_sg
     form := "město"
     morphs := ["měst", "o"]
     source := [
@@ -4841,7 +5067,7 @@ def ces_mesto_sg_nom : Form Cell :=
 def ces_mesto_sg_acc : Form Cell :=
   { id := "ces_mesto_sg_acc"
     lexeme := Lexemes.ces_mesto
-    cell := acc_sg
+    cell := .acc_sg
     form := "město"
     morphs := ["měst", "o"]
     source := [
@@ -4851,7 +5077,7 @@ def ces_mesto_sg_acc : Form Cell :=
 def ces_mesto_sg_gen : Form Cell :=
   { id := "ces_mesto_sg_gen"
     lexeme := Lexemes.ces_mesto
-    cell := gen_sg
+    cell := .gen_sg
     form := "města"
     morphs := ["měst", "a"]
     source := [
@@ -4861,7 +5087,7 @@ def ces_mesto_sg_gen : Form Cell :=
 def ces_mesto_sg_prep : Form Cell :=
   { id := "ces_mesto_sg_prep"
     lexeme := Lexemes.ces_mesto
-    cell := prep_sg
+    cell := .prep_sg
     form := "městu"
     morphs := ["měst", "u"]
     source := [
@@ -4871,7 +5097,7 @@ def ces_mesto_sg_prep : Form Cell :=
 def ces_mesto_sg_dat : Form Cell :=
   { id := "ces_mesto_sg_dat"
     lexeme := Lexemes.ces_mesto
-    cell := dat_sg
+    cell := .dat_sg
     form := "městu"
     morphs := ["měst", "u"]
     source := [
@@ -4881,7 +5107,7 @@ def ces_mesto_sg_dat : Form Cell :=
 def ces_mesto_sg_ins : Form Cell :=
   { id := "ces_mesto_sg_ins"
     lexeme := Lexemes.ces_mesto
-    cell := ins_sg
+    cell := .ins_sg
     form := "městem"
     morphs := ["měst", "em"]
     source := [
@@ -4891,7 +5117,7 @@ def ces_mesto_sg_ins : Form Cell :=
 def ces_vetsi_nsg_nom : Form Cell :=
   { id := "ces_vetsi_nsg_nom"
     lexeme := Lexemes.ces_vetsi
-    cell := nom_sg_n
+    cell := .nom_sg_n
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -4901,7 +5127,7 @@ def ces_vetsi_nsg_nom : Form Cell :=
 def ces_vetsi_nsg_acc : Form Cell :=
   { id := "ces_vetsi_nsg_acc"
     lexeme := Lexemes.ces_vetsi
-    cell := acc_sg_n
+    cell := .acc_sg_n
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -4911,7 +5137,7 @@ def ces_vetsi_nsg_acc : Form Cell :=
 def ces_vetsi_nsg_gen : Form Cell :=
   { id := "ces_vetsi_nsg_gen"
     lexeme := Lexemes.ces_vetsi
-    cell := gen_sg_n
+    cell := .gen_sg_n
     form := "většího"
     morphs := ["větš", "ího"]
     source := [
@@ -4921,7 +5147,7 @@ def ces_vetsi_nsg_gen : Form Cell :=
 def ces_vetsi_nsg_prep : Form Cell :=
   { id := "ces_vetsi_nsg_prep"
     lexeme := Lexemes.ces_vetsi
-    cell := prep_sg_n
+    cell := .prep_sg_n
     form := "větším"
     morphs := ["větš", "ím"]
     source := [
@@ -4931,7 +5157,7 @@ def ces_vetsi_nsg_prep : Form Cell :=
 def ces_vetsi_nsg_dat : Form Cell :=
   { id := "ces_vetsi_nsg_dat"
     lexeme := Lexemes.ces_vetsi
-    cell := dat_sg_n
+    cell := .dat_sg_n
     form := "většímu"
     morphs := ["větš", "ímu"]
     source := [
@@ -4941,7 +5167,7 @@ def ces_vetsi_nsg_dat : Form Cell :=
 def ces_vetsi_nsg_ins : Form Cell :=
   { id := "ces_vetsi_nsg_ins"
     lexeme := Lexemes.ces_vetsi
-    cell := ins_sg_n
+    cell := .ins_sg_n
     form := "větším"
     morphs := ["větš", "ím"]
     source := [
@@ -4951,7 +5177,7 @@ def ces_vetsi_nsg_ins : Form Cell :=
 def ces_ono_nom : Form Cell :=
   { id := "ces_ono_nom"
     lexeme := Lexemes.ces_ono
-    cell := nom_sg
+    cell := .nom
     form := "ono"
     morphs := ["ono"]
     source := [
@@ -4961,7 +5187,7 @@ def ces_ono_nom : Form Cell :=
 def ces_ono_acc : Form Cell :=
   { id := "ces_ono_acc"
     lexeme := Lexemes.ces_ono
-    cell := acc_sg
+    cell := .acc
     form := "je"
     morphs := ["j", "e"]
     source := [
@@ -4971,7 +5197,7 @@ def ces_ono_acc : Form Cell :=
 def ces_ono_gen : Form Cell :=
   { id := "ces_ono_gen"
     lexeme := Lexemes.ces_ono
-    cell := gen_sg
+    cell := .gen
     form := "jeho"
     morphs := ["j", "eho"]
     source := [
@@ -4981,7 +5207,7 @@ def ces_ono_gen : Form Cell :=
 def ces_ono_prep : Form Cell :=
   { id := "ces_ono_prep"
     lexeme := Lexemes.ces_ono
-    cell := prep_sg
+    cell := .prep
     form := "jem"
     morphs := ["j", "em"]
     source := [
@@ -4991,7 +5217,7 @@ def ces_ono_prep : Form Cell :=
 def ces_ono_dat : Form Cell :=
   { id := "ces_ono_dat"
     lexeme := Lexemes.ces_ono
-    cell := dat_sg
+    cell := .dat
     form := "jemu"
     morphs := ["j", "emu"]
     source := [
@@ -5001,7 +5227,7 @@ def ces_ono_dat : Form Cell :=
 def ces_ono_ins : Form Cell :=
   { id := "ces_ono_ins"
     lexeme := Lexemes.ces_ono
-    cell := ins_sg
+    cell := .ins
     form := "jím"
     morphs := ["j", "ím"]
     source := [
@@ -5011,7 +5237,7 @@ def ces_ono_ins : Form Cell :=
 def ces_nase_nsg_nom : Form Cell :=
   { id := "ces_nase_nsg_nom"
     lexeme := Lexemes.ces_nase
-    cell := nom_sg_n
+    cell := .nom_sg_n
     form := "naše"
     morphs := ["naš", "e"]
     source := [
@@ -5021,7 +5247,7 @@ def ces_nase_nsg_nom : Form Cell :=
 def ces_nase_nsg_acc : Form Cell :=
   { id := "ces_nase_nsg_acc"
     lexeme := Lexemes.ces_nase
-    cell := acc_sg_n
+    cell := .acc_sg_n
     form := "naše"
     morphs := ["naš", "e"]
     source := [
@@ -5031,7 +5257,7 @@ def ces_nase_nsg_acc : Form Cell :=
 def ces_nase_nsg_gen : Form Cell :=
   { id := "ces_nase_nsg_gen"
     lexeme := Lexemes.ces_nase
-    cell := gen_sg_n
+    cell := .gen_sg_n
     form := "našeho"
     morphs := ["naš", "eho"]
     source := [
@@ -5041,7 +5267,7 @@ def ces_nase_nsg_gen : Form Cell :=
 def ces_nase_nsg_prep : Form Cell :=
   { id := "ces_nase_nsg_prep"
     lexeme := Lexemes.ces_nase
-    cell := prep_sg_n
+    cell := .prep_sg_n
     form := "našem"
     morphs := ["naš", "em"]
     source := [
@@ -5051,7 +5277,7 @@ def ces_nase_nsg_prep : Form Cell :=
 def ces_nase_nsg_dat : Form Cell :=
   { id := "ces_nase_nsg_dat"
     lexeme := Lexemes.ces_nase
-    cell := dat_sg_n
+    cell := .dat_sg_n
     form := "našemu"
     morphs := ["naš", "emu"]
     source := [
@@ -5061,7 +5287,7 @@ def ces_nase_nsg_dat : Form Cell :=
 def ces_nase_nsg_ins : Form Cell :=
   { id := "ces_nase_nsg_ins"
     lexeme := Lexemes.ces_nase
-    cell := ins_sg_n
+    cell := .ins_sg_n
     form := "naším"
     morphs := ["naš", "ím"]
     source := [
@@ -5071,7 +5297,7 @@ def ces_nase_nsg_ins : Form Cell :=
 def ces_vetsi_fsg_nom : Form Cell :=
   { id := "ces_vetsi_fsg_nom"
     lexeme := Lexemes.ces_vetsi
-    cell := nom_sg_f
+    cell := .nom_sg_f
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5081,7 +5307,7 @@ def ces_vetsi_fsg_nom : Form Cell :=
 def ces_vetsi_fsg_acc : Form Cell :=
   { id := "ces_vetsi_fsg_acc"
     lexeme := Lexemes.ces_vetsi
-    cell := acc_sg_f
+    cell := .acc_sg_f
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5091,7 +5317,7 @@ def ces_vetsi_fsg_acc : Form Cell :=
 def ces_vetsi_fsg_gen : Form Cell :=
   { id := "ces_vetsi_fsg_gen"
     lexeme := Lexemes.ces_vetsi
-    cell := gen_sg_f
+    cell := .gen_sg_f
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5101,7 +5327,7 @@ def ces_vetsi_fsg_gen : Form Cell :=
 def ces_vetsi_fsg_prep : Form Cell :=
   { id := "ces_vetsi_fsg_prep"
     lexeme := Lexemes.ces_vetsi
-    cell := prep_sg_f
+    cell := .prep_sg_f
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5111,7 +5337,7 @@ def ces_vetsi_fsg_prep : Form Cell :=
 def ces_vetsi_fsg_dat : Form Cell :=
   { id := "ces_vetsi_fsg_dat"
     lexeme := Lexemes.ces_vetsi
-    cell := dat_sg_f
+    cell := .dat_sg_f
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5121,7 +5347,7 @@ def ces_vetsi_fsg_dat : Form Cell :=
 def ces_vetsi_fsg_ins : Form Cell :=
   { id := "ces_vetsi_fsg_ins"
     lexeme := Lexemes.ces_vetsi
-    cell := ins_sg_f
+    cell := .ins_sg_f
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5131,7 +5357,7 @@ def ces_vetsi_fsg_ins : Form Cell :=
 def ces_vetsi_npl_nom : Form Cell :=
   { id := "ces_vetsi_npl_nom"
     lexeme := Lexemes.ces_vetsi
-    cell := nom_pl_n
+    cell := .nom_pl_n
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5141,7 +5367,7 @@ def ces_vetsi_npl_nom : Form Cell :=
 def ces_vetsi_npl_acc : Form Cell :=
   { id := "ces_vetsi_npl_acc"
     lexeme := Lexemes.ces_vetsi
-    cell := acc_pl_n
+    cell := .acc_pl_n
     form := "větší"
     morphs := ["větš", "í"]
     source := [
@@ -5151,7 +5377,7 @@ def ces_vetsi_npl_acc : Form Cell :=
 def ces_vetsi_npl_gen : Form Cell :=
   { id := "ces_vetsi_npl_gen"
     lexeme := Lexemes.ces_vetsi
-    cell := gen_pl_n
+    cell := .gen_pl_n
     form := "větších"
     morphs := ["větš", "ích"]
     source := [
@@ -5161,7 +5387,7 @@ def ces_vetsi_npl_gen : Form Cell :=
 def ces_vetsi_npl_prep : Form Cell :=
   { id := "ces_vetsi_npl_prep"
     lexeme := Lexemes.ces_vetsi
-    cell := prep_pl_n
+    cell := .prep_pl_n
     form := "větších"
     morphs := ["větš", "ích"]
     source := [
@@ -5171,7 +5397,7 @@ def ces_vetsi_npl_prep : Form Cell :=
 def ces_vetsi_npl_dat : Form Cell :=
   { id := "ces_vetsi_npl_dat"
     lexeme := Lexemes.ces_vetsi
-    cell := dat_pl_n
+    cell := .dat_pl_n
     form := "větším"
     morphs := ["větš", "ím"]
     source := [
@@ -5181,7 +5407,7 @@ def ces_vetsi_npl_dat : Form Cell :=
 def ces_vetsi_npl_ins : Form Cell :=
   { id := "ces_vetsi_npl_ins"
     lexeme := Lexemes.ces_vetsi
-    cell := ins_pl_n
+    cell := .ins_pl_n
     form := "většími"
     morphs := ["větš", "ími"]
     source := [
@@ -5191,7 +5417,7 @@ def ces_vetsi_npl_ins : Form Cell :=
 def ces_ona_npl_nom : Form Cell :=
   { id := "ces_ona_npl_nom"
     lexeme := Lexemes.ces_oni
-    cell := nom_pl
+    cell := .nom_pl
     form := "ona"
     morphs := ["on", "a"]
     source := [
@@ -5201,7 +5427,7 @@ def ces_ona_npl_nom : Form Cell :=
 def ces_ona_npl_acc : Form Cell :=
   { id := "ces_ona_npl_acc"
     lexeme := Lexemes.ces_oni
-    cell := acc_pl
+    cell := .acc_pl
     form := "je"
     morphs := ["j", "e"]
     source := [
@@ -5211,7 +5437,7 @@ def ces_ona_npl_acc : Form Cell :=
 def ces_ona_npl_gen : Form Cell :=
   { id := "ces_ona_npl_gen"
     lexeme := Lexemes.ces_oni
-    cell := gen_pl
+    cell := .gen_pl
     form := "jich"
     morphs := ["j", "ich"]
     source := [
@@ -5221,7 +5447,7 @@ def ces_ona_npl_gen : Form Cell :=
 def ces_ona_npl_prep : Form Cell :=
   { id := "ces_ona_npl_prep"
     lexeme := Lexemes.ces_oni
-    cell := prep_pl
+    cell := .prep_pl
     form := "jich"
     morphs := ["j", "ich"]
     source := [
@@ -5231,7 +5457,7 @@ def ces_ona_npl_prep : Form Cell :=
 def ces_ona_npl_dat : Form Cell :=
   { id := "ces_ona_npl_dat"
     lexeme := Lexemes.ces_oni
-    cell := dat_pl
+    cell := .dat_pl
     form := "jim"
     morphs := ["j", "im"]
     source := [
@@ -5241,7 +5467,7 @@ def ces_ona_npl_dat : Form Cell :=
 def ces_ona_npl_ins : Form Cell :=
   { id := "ces_ona_npl_ins"
     lexeme := Lexemes.ces_oni
-    cell := ins_pl
+    cell := .ins_pl
     form := "jimi"
     morphs := ["j", "imi"]
     source := [
@@ -5251,7 +5477,7 @@ def ces_ona_npl_ins : Form Cell :=
 def ces_ta_nom : Form Cell :=
   { id := "ces_ta_nom"
     lexeme := Lexemes.ces_ten
-    cell := nom_sg_f
+    cell := .nom_sg_f
     form := "ta"
     morphs := ["t", "a"]
     source := [
@@ -5261,7 +5487,7 @@ def ces_ta_nom : Form Cell :=
 def ces_ta_acc : Form Cell :=
   { id := "ces_ta_acc"
     lexeme := Lexemes.ces_ten
-    cell := acc_sg_f
+    cell := .acc_sg_f
     form := "tu"
     morphs := ["t", "u"]
     source := [
@@ -5271,7 +5497,7 @@ def ces_ta_acc : Form Cell :=
 def ces_ta_gen : Form Cell :=
   { id := "ces_ta_gen"
     lexeme := Lexemes.ces_ten
-    cell := gen_sg_f
+    cell := .gen_sg_f
     form := "té"
     morphs := ["t", "é"]
     source := [
@@ -5281,7 +5507,7 @@ def ces_ta_gen : Form Cell :=
 def ces_ta_prep : Form Cell :=
   { id := "ces_ta_prep"
     lexeme := Lexemes.ces_ten
-    cell := prep_sg_f
+    cell := .prep_sg_f
     form := "té"
     morphs := ["t", "é"]
     source := [
@@ -5291,7 +5517,7 @@ def ces_ta_prep : Form Cell :=
 def ces_ta_dat : Form Cell :=
   { id := "ces_ta_dat"
     lexeme := Lexemes.ces_ten
-    cell := dat_sg_f
+    cell := .dat_sg_f
     form := "té"
     morphs := ["t", "é"]
     source := [
@@ -5301,7 +5527,7 @@ def ces_ta_dat : Form Cell :=
 def ces_ta_ins : Form Cell :=
   { id := "ces_ta_ins"
     lexeme := Lexemes.ces_ten
-    cell := ins_sg_f
+    cell := .ins_sg_f
     form := "tou"
     morphs := ["t", "ou"]
     source := [
@@ -5311,7 +5537,7 @@ def ces_ta_ins : Form Cell :=
 def ces_dva_nom : Form Cell :=
   { id := "ces_dva_nom"
     lexeme := Lexemes.ces_dva
-    cell := nom_du_m
+    cell := .nom_m
     form := "dva"
     morphs := ["dv", "a"]
     source := [
@@ -5321,7 +5547,7 @@ def ces_dva_nom : Form Cell :=
 def ces_dva_acc : Form Cell :=
   { id := "ces_dva_acc"
     lexeme := Lexemes.ces_dva
-    cell := acc_du_m
+    cell := .acc_m
     form := "dva"
     morphs := ["dv", "a"]
     source := [
@@ -5331,7 +5557,7 @@ def ces_dva_acc : Form Cell :=
 def ces_dva_gen : Form Cell :=
   { id := "ces_dva_gen"
     lexeme := Lexemes.ces_dva
-    cell := gen_du_m
+    cell := .gen_m
     form := "dvou"
     morphs := ["dv", "ou"]
     source := [
@@ -5341,7 +5567,7 @@ def ces_dva_gen : Form Cell :=
 def ces_dva_prep : Form Cell :=
   { id := "ces_dva_prep"
     lexeme := Lexemes.ces_dva
-    cell := prep_du_m
+    cell := .prep_m
     form := "dvou"
     morphs := ["dv", "ou"]
     source := [
@@ -5351,7 +5577,7 @@ def ces_dva_prep : Form Cell :=
 def ces_dva_dat : Form Cell :=
   { id := "ces_dva_dat"
     lexeme := Lexemes.ces_dva
-    cell := dat_du_m
+    cell := .dat_m
     form := "dvěma"
     morphs := ["dv", "ěma"]
     source := [
@@ -5361,7 +5587,7 @@ def ces_dva_dat : Form Cell :=
 def ces_dva_ins : Form Cell :=
   { id := "ces_dva_ins"
     lexeme := Lexemes.ces_dva
-    cell := ins_du_m
+    cell := .ins_m
     form := "dvěma"
     morphs := ["dv", "ěma"]
     source := [
@@ -5371,7 +5597,7 @@ def ces_dva_ins : Form Cell :=
 def ces_pet_nom : Form Cell :=
   { id := "ces_pet_nom"
     lexeme := Lexemes.ces_pet
-    cell := nom_pl
+    cell := .nom
     form := "pět"
     morphs := ["pět"]
     source := [
@@ -5381,7 +5607,7 @@ def ces_pet_nom : Form Cell :=
 def ces_pet_acc : Form Cell :=
   { id := "ces_pet_acc"
     lexeme := Lexemes.ces_pet
-    cell := acc_pl
+    cell := .acc
     form := "pět"
     morphs := ["pět"]
     source := [
@@ -5391,7 +5617,7 @@ def ces_pet_acc : Form Cell :=
 def ces_pet_gen : Form Cell :=
   { id := "ces_pet_gen"
     lexeme := Lexemes.ces_pet
-    cell := gen_pl
+    cell := .gen
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5401,7 +5627,7 @@ def ces_pet_gen : Form Cell :=
 def ces_pet_prep : Form Cell :=
   { id := "ces_pet_prep"
     lexeme := Lexemes.ces_pet
-    cell := prep_pl
+    cell := .prep
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5411,7 +5637,7 @@ def ces_pet_prep : Form Cell :=
 def ces_pet_dat : Form Cell :=
   { id := "ces_pet_dat"
     lexeme := Lexemes.ces_pet
-    cell := dat_pl
+    cell := .dat
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5421,7 +5647,7 @@ def ces_pet_dat : Form Cell :=
 def ces_pet_ins : Form Cell :=
   { id := "ces_pet_ins"
     lexeme := Lexemes.ces_pet
-    cell := ins_pl
+    cell := .ins
     form := "pěti"
     morphs := ["pět", "i"]
     source := [
@@ -5431,7 +5657,7 @@ def ces_pet_ins : Form Cell :=
 def slk_ona_nom : Form Cell :=
   { id := "slk_ona_nom"
     lexeme := Lexemes.slk_ona
-    cell := nom_sg
+    cell := .nom
     form := "ona"
     morphs := ["ona"]
     source := [
@@ -5441,7 +5667,7 @@ def slk_ona_nom : Form Cell :=
 def slk_ona_acc : Form Cell :=
   { id := "slk_ona_acc"
     lexeme := Lexemes.slk_ona
-    cell := acc_sg
+    cell := .acc
     form := "ju"
     morphs := ["j", "u"]
     source := [
@@ -5451,7 +5677,7 @@ def slk_ona_acc : Form Cell :=
 def slk_ona_gen : Form Cell :=
   { id := "slk_ona_gen"
     lexeme := Lexemes.slk_ona
-    cell := gen_sg
+    cell := .gen
     form := "jej"
     morphs := ["j", "ej"]
     source := [
@@ -5461,7 +5687,7 @@ def slk_ona_gen : Form Cell :=
 def slk_ona_prep : Form Cell :=
   { id := "slk_ona_prep"
     lexeme := Lexemes.slk_ona
-    cell := prep_sg
+    cell := .prep
     form := "jej"
     morphs := ["j", "ej"]
     source := [
@@ -5471,7 +5697,7 @@ def slk_ona_prep : Form Cell :=
 def slk_ona_dat : Form Cell :=
   { id := "slk_ona_dat"
     lexeme := Lexemes.slk_ona
-    cell := dat_sg
+    cell := .dat
     form := "njej"
     morphs := ["nj", "ej"]
     source := [
@@ -5481,7 +5707,7 @@ def slk_ona_dat : Form Cell :=
 def slk_ona_ins : Form Cell :=
   { id := "slk_ona_ins"
     lexeme := Lexemes.slk_ona
-    cell := ins_sg
+    cell := .ins
     form := "njou"
     morphs := ["nj", "ou"]
     source := [
@@ -5491,7 +5717,7 @@ def slk_ona_ins : Form Cell :=
 def slk_nase_fsg_nom : Form Cell :=
   { id := "slk_nase_fsg_nom"
     lexeme := Lexemes.slk_nase
-    cell := nom_sg_f
+    cell := .nom_sg_f
     form := "naša"
     morphs := ["naš", "a"]
     source := [
@@ -5501,7 +5727,7 @@ def slk_nase_fsg_nom : Form Cell :=
 def slk_nase_fsg_acc : Form Cell :=
   { id := "slk_nase_fsg_acc"
     lexeme := Lexemes.slk_nase
-    cell := acc_sg_f
+    cell := .acc_sg_f
     form := "našu"
     morphs := ["naš", "u"]
     source := [
@@ -5511,7 +5737,7 @@ def slk_nase_fsg_acc : Form Cell :=
 def slk_nase_fsg_gen : Form Cell :=
   { id := "slk_nase_fsg_gen"
     lexeme := Lexemes.slk_nase
-    cell := gen_sg_f
+    cell := .gen_sg_f
     form := "našej"
     morphs := ["naš", "ej"]
     source := [
@@ -5521,7 +5747,7 @@ def slk_nase_fsg_gen : Form Cell :=
 def slk_nase_fsg_prep : Form Cell :=
   { id := "slk_nase_fsg_prep"
     lexeme := Lexemes.slk_nase
-    cell := prep_sg_f
+    cell := .prep_sg_f
     form := "našej"
     morphs := ["naš", "ej"]
     source := [
@@ -5531,7 +5757,7 @@ def slk_nase_fsg_prep : Form Cell :=
 def slk_nase_fsg_dat : Form Cell :=
   { id := "slk_nase_fsg_dat"
     lexeme := Lexemes.slk_nase
-    cell := dat_sg_f
+    cell := .dat_sg_f
     form := "našej"
     morphs := ["naš", "ej"]
     source := [
@@ -5541,7 +5767,7 @@ def slk_nase_fsg_dat : Form Cell :=
 def slk_nase_fsg_ins : Form Cell :=
   { id := "slk_nase_fsg_ins"
     lexeme := Lexemes.slk_nase
-    cell := ins_sg_f
+    cell := .ins_sg_f
     form := "našou"
     morphs := ["naš", "ou"]
     source := [
@@ -5551,7 +5777,7 @@ def slk_nase_fsg_ins : Form Cell :=
 def slk_ulica_sg_nom : Form Cell :=
   { id := "slk_ulica_sg_nom"
     lexeme := Lexemes.slk_ulica
-    cell := nom_sg
+    cell := .nom_sg
     form := "ulica"
     morphs := ["ulic", "a"]
     source := [
@@ -5561,7 +5787,7 @@ def slk_ulica_sg_nom : Form Cell :=
 def slk_ulica_sg_acc : Form Cell :=
   { id := "slk_ulica_sg_acc"
     lexeme := Lexemes.slk_ulica
-    cell := acc_sg
+    cell := .acc_sg
     form := "ulicu"
     morphs := ["ulic", "u"]
     source := [
@@ -5571,7 +5797,7 @@ def slk_ulica_sg_acc : Form Cell :=
 def slk_ulica_sg_gen : Form Cell :=
   { id := "slk_ulica_sg_gen"
     lexeme := Lexemes.slk_ulica
-    cell := gen_sg
+    cell := .gen_sg
     form := "ulice"
     morphs := ["ulic", "e"]
     source := [
@@ -5581,7 +5807,7 @@ def slk_ulica_sg_gen : Form Cell :=
 def slk_ulica_sg_prep : Form Cell :=
   { id := "slk_ulica_sg_prep"
     lexeme := Lexemes.slk_ulica
-    cell := prep_sg
+    cell := .prep_sg
     form := "ulici"
     morphs := ["ulic", "i"]
     source := [
@@ -5591,7 +5817,7 @@ def slk_ulica_sg_prep : Form Cell :=
 def slk_ulica_sg_dat : Form Cell :=
   { id := "slk_ulica_sg_dat"
     lexeme := Lexemes.slk_ulica
-    cell := dat_sg
+    cell := .dat_sg
     form := "ulici"
     morphs := ["ulic", "i"]
     source := [
@@ -5601,7 +5827,7 @@ def slk_ulica_sg_dat : Form Cell :=
 def slk_ulica_sg_ins : Form Cell :=
   { id := "slk_ulica_sg_ins"
     lexeme := Lexemes.slk_ulica
-    cell := ins_sg
+    cell := .ins_sg
     form := "ulicou"
     morphs := ["ulic", "ou"]
     source := [
@@ -5611,7 +5837,7 @@ def slk_ulica_sg_ins : Form Cell :=
 def slk_tlac_sg_nom : Form Cell :=
   { id := "slk_tlac_sg_nom"
     lexeme := Lexemes.slk_tlac
-    cell := nom_sg
+    cell := .nom_sg
     form := "tlač"
     morphs := ["tlač", "ø"]
     source := [
@@ -5621,7 +5847,7 @@ def slk_tlac_sg_nom : Form Cell :=
 def slk_tlac_sg_acc : Form Cell :=
   { id := "slk_tlac_sg_acc"
     lexeme := Lexemes.slk_tlac
-    cell := acc_sg
+    cell := .acc_sg
     form := "tlač"
     morphs := ["tlač", "ø"]
     source := [
@@ -5631,7 +5857,7 @@ def slk_tlac_sg_acc : Form Cell :=
 def slk_tlac_sg_gen : Form Cell :=
   { id := "slk_tlac_sg_gen"
     lexeme := Lexemes.slk_tlac
-    cell := gen_sg
+    cell := .gen_sg
     form := "tlače"
     morphs := ["tlač", "e"]
     source := [
@@ -5641,7 +5867,7 @@ def slk_tlac_sg_gen : Form Cell :=
 def slk_tlac_sg_prep : Form Cell :=
   { id := "slk_tlac_sg_prep"
     lexeme := Lexemes.slk_tlac
-    cell := prep_sg
+    cell := .prep_sg
     form := "tlači"
     morphs := ["tlač", "i"]
     source := [
@@ -5651,7 +5877,7 @@ def slk_tlac_sg_prep : Form Cell :=
 def slk_tlac_sg_dat : Form Cell :=
   { id := "slk_tlac_sg_dat"
     lexeme := Lexemes.slk_tlac
-    cell := dat_sg
+    cell := .dat_sg
     form := "tlači"
     morphs := ["tlač", "i"]
     source := [
@@ -5661,7 +5887,7 @@ def slk_tlac_sg_dat : Form Cell :=
 def slk_tlac_sg_ins : Form Cell :=
   { id := "slk_tlac_sg_ins"
     lexeme := Lexemes.slk_tlac
-    cell := ins_sg
+    cell := .ins_sg
     form := "tlačou"
     morphs := ["tlač", "ou"]
     source := [
@@ -5671,7 +5897,7 @@ def slk_tlac_sg_ins : Form Cell :=
 def ukr_kraj_sg_nom : Form Cell :=
   { id := "ukr_kraj_sg_nom"
     lexeme := Lexemes.ukr_kraj
-    cell := nom_sg
+    cell := .nom_sg
     form := "kraj"
     morphs := ["kraj", "ø"]
     source := [
@@ -5681,7 +5907,7 @@ def ukr_kraj_sg_nom : Form Cell :=
 def ukr_kraj_sg_acc : Form Cell :=
   { id := "ukr_kraj_sg_acc"
     lexeme := Lexemes.ukr_kraj
-    cell := acc_sg
+    cell := .acc_sg
     form := "kraj"
     morphs := ["kraj", "ø"]
     source := [
@@ -5691,7 +5917,7 @@ def ukr_kraj_sg_acc : Form Cell :=
 def ukr_kraj_sg_gen : Form Cell :=
   { id := "ukr_kraj_sg_gen"
     lexeme := Lexemes.ukr_kraj
-    cell := gen_sg
+    cell := .gen_sg
     form := "kráju"
     morphs := ["kráj", "u"]
     source := [
@@ -5701,7 +5927,7 @@ def ukr_kraj_sg_gen : Form Cell :=
 def ukr_kraj_sg_prep : Form Cell :=
   { id := "ukr_kraj_sg_prep"
     lexeme := Lexemes.ukr_kraj
-    cell := prep_sg
+    cell := .prep_sg
     form := "krajú"
     morphs := ["kraj", "ú"]
     source := [
@@ -5711,7 +5937,7 @@ def ukr_kraj_sg_prep : Form Cell :=
 def ukr_kraj_sg_dat : Form Cell :=
   { id := "ukr_kraj_sg_dat"
     lexeme := Lexemes.ukr_kraj
-    cell := dat_sg
+    cell := .dat_sg
     form := "krájevi"
     morphs := ["kráj", "evi"]
     source := [
@@ -5721,7 +5947,7 @@ def ukr_kraj_sg_dat : Form Cell :=
 def ukr_kraj_sg_ins : Form Cell :=
   { id := "ukr_kraj_sg_ins"
     lexeme := Lexemes.ukr_kraj
-    cell := ins_sg
+    cell := .ins_sg
     form := "krájem"
     morphs := ["kráj", "em"]
     source := [
@@ -5731,7 +5957,7 @@ def ukr_kraj_sg_ins : Form Cell :=
 def ukr_velykyj_pl_nom : Form Cell :=
   { id := "ukr_velykyj_pl_nom"
     lexeme := Lexemes.ukr_velykyj
-    cell := nom_pl
+    cell := .nom_pl
     form := "velíki"
     morphs := ["velík", "i"]
     source := [
@@ -5741,7 +5967,7 @@ def ukr_velykyj_pl_nom : Form Cell :=
 def ukr_velykyj_pl_acc : Form Cell :=
   { id := "ukr_velykyj_pl_acc"
     lexeme := Lexemes.ukr_velykyj
-    cell := acc_pl
+    cell := .acc_pl
     form := "velíki"
     morphs := ["velík", "i"]
     source := [
@@ -5751,7 +5977,7 @@ def ukr_velykyj_pl_acc : Form Cell :=
 def ukr_velykyj_pl_gen : Form Cell :=
   { id := "ukr_velykyj_pl_gen"
     lexeme := Lexemes.ukr_velykyj
-    cell := gen_pl
+    cell := .gen_pl
     form := "velíkıch"
     morphs := ["velík", "ıch"]
     source := [
@@ -5761,7 +5987,7 @@ def ukr_velykyj_pl_gen : Form Cell :=
 def ukr_velykyj_pl_prep : Form Cell :=
   { id := "ukr_velykyj_pl_prep"
     lexeme := Lexemes.ukr_velykyj
-    cell := prep_pl
+    cell := .prep_pl
     form := "velíkıch"
     morphs := ["velík", "ıch"]
     source := [
@@ -5771,7 +5997,7 @@ def ukr_velykyj_pl_prep : Form Cell :=
 def ukr_velykyj_pl_dat : Form Cell :=
   { id := "ukr_velykyj_pl_dat"
     lexeme := Lexemes.ukr_velykyj
-    cell := dat_pl
+    cell := .dat_pl
     form := "velíkım"
     morphs := ["velík", "ım"]
     source := [
@@ -5781,7 +6007,7 @@ def ukr_velykyj_pl_dat : Form Cell :=
 def ukr_velykyj_pl_ins : Form Cell :=
   { id := "ukr_velykyj_pl_ins"
     lexeme := Lexemes.ukr_velykyj
-    cell := ins_pl
+    cell := .ins_pl
     form := "velíkımı"
     morphs := ["velík", "ımı"]
     source := [
@@ -5791,7 +6017,7 @@ def ukr_velykyj_pl_ins : Form Cell :=
 def ukr_znannja_sg_nom : Form Cell :=
   { id := "ukr_znannja_sg_nom"
     lexeme := Lexemes.ukr_znannja
-    cell := nom_sg
+    cell := .nom_sg
     form := "znannjá"
     morphs := ["znann", "já"]
     source := [
@@ -5801,7 +6027,7 @@ def ukr_znannja_sg_nom : Form Cell :=
 def ukr_znannja_sg_acc : Form Cell :=
   { id := "ukr_znannja_sg_acc"
     lexeme := Lexemes.ukr_znannja
-    cell := acc_sg
+    cell := .acc_sg
     form := "znannjá"
     morphs := ["znann", "já"]
     source := [
@@ -5811,7 +6037,7 @@ def ukr_znannja_sg_acc : Form Cell :=
 def ukr_znannja_sg_gen : Form Cell :=
   { id := "ukr_znannja_sg_gen"
     lexeme := Lexemes.ukr_znannja
-    cell := gen_sg
+    cell := .gen_sg
     form := "znannjá"
     morphs := ["znann", "já"]
     source := [
@@ -5821,7 +6047,7 @@ def ukr_znannja_sg_gen : Form Cell :=
 def ukr_znannja_sg_prep : Form Cell :=
   { id := "ukr_znannja_sg_prep"
     lexeme := Lexemes.ukr_znannja
-    cell := prep_sg
+    cell := .prep_sg
     form := "znanni̇́"
     morphs := ["znann", "i̇́"]
     source := [
@@ -5831,7 +6057,7 @@ def ukr_znannja_sg_prep : Form Cell :=
 def ukr_znannja_sg_dat : Form Cell :=
   { id := "ukr_znannja_sg_dat"
     lexeme := Lexemes.ukr_znannja
-    cell := dat_sg
+    cell := .dat_sg
     form := "znannjú"
     morphs := ["znann", "jú"]
     source := [
@@ -5841,7 +6067,7 @@ def ukr_znannja_sg_dat : Form Cell :=
 def ukr_znannja_sg_ins : Form Cell :=
   { id := "ukr_znannja_sg_ins"
     lexeme := Lexemes.ukr_znannja
-    cell := ins_sg
+    cell := .ins_sg
     form := "znannjám"
     morphs := ["znann", "jám"]
     source := [
@@ -5851,7 +6077,7 @@ def ukr_znannja_sg_ins : Form Cell :=
 def ukr_my_nom : Form Cell :=
   { id := "ukr_my_nom"
     lexeme := Lexemes.ukr_my
-    cell := nom_pl
+    cell := .nom
     form := "mı"
     morphs := ["mı"]
     source := [
@@ -5861,7 +6087,7 @@ def ukr_my_nom : Form Cell :=
 def ukr_my_acc : Form Cell :=
   { id := "ukr_my_acc"
     lexeme := Lexemes.ukr_my
-    cell := acc_pl
+    cell := .acc
     form := "nas"
     morphs := ["nas"]
     source := [
@@ -5871,7 +6097,7 @@ def ukr_my_acc : Form Cell :=
 def ukr_my_gen : Form Cell :=
   { id := "ukr_my_gen"
     lexeme := Lexemes.ukr_my
-    cell := gen_pl
+    cell := .gen
     form := "nas"
     morphs := ["nas"]
     source := [
@@ -5881,7 +6107,7 @@ def ukr_my_gen : Form Cell :=
 def ukr_my_prep : Form Cell :=
   { id := "ukr_my_prep"
     lexeme := Lexemes.ukr_my
-    cell := prep_pl
+    cell := .prep
     form := "nas"
     morphs := ["nas"]
     source := [
@@ -5891,7 +6117,7 @@ def ukr_my_prep : Form Cell :=
 def ukr_my_dat : Form Cell :=
   { id := "ukr_my_dat"
     lexeme := Lexemes.ukr_my
-    cell := dat_pl
+    cell := .dat
     form := "nam"
     morphs := ["nam"]
     source := [
@@ -5901,7 +6127,7 @@ def ukr_my_dat : Form Cell :=
 def ukr_my_ins : Form Cell :=
   { id := "ukr_my_ins"
     lexeme := Lexemes.ukr_my
-    cell := ins_pl
+    cell := .ins
     form := "námı"
     morphs := ["námı"]
     source := [
@@ -5911,7 +6137,7 @@ def ukr_my_ins : Form Cell :=
 def ukr_kasyr_sg_nom : Form Cell :=
   { id := "ukr_kasyr_sg_nom"
     lexeme := Lexemes.ukr_kasyr
-    cell := nom_sg
+    cell := .nom_sg
     form := "kasír"
     morphs := ["kasír", "ø"]
     source := [
@@ -5921,7 +6147,7 @@ def ukr_kasyr_sg_nom : Form Cell :=
 def ukr_kasyr_sg_acc : Form Cell :=
   { id := "ukr_kasyr_sg_acc"
     lexeme := Lexemes.ukr_kasyr
-    cell := acc_sg
+    cell := .acc_sg
     form := "kasíra"
     morphs := ["kasír", "a"]
     source := [
@@ -5931,7 +6157,7 @@ def ukr_kasyr_sg_acc : Form Cell :=
 def ukr_kasyr_sg_gen : Form Cell :=
   { id := "ukr_kasyr_sg_gen"
     lexeme := Lexemes.ukr_kasyr
-    cell := gen_sg
+    cell := .gen_sg
     form := "kasíra"
     morphs := ["kasír", "a"]
     source := [
@@ -5941,7 +6167,7 @@ def ukr_kasyr_sg_gen : Form Cell :=
 def ukr_kasyr_sg_prep : Form Cell :=
   { id := "ukr_kasyr_sg_prep"
     lexeme := Lexemes.ukr_kasyr
-    cell := prep_sg
+    cell := .prep_sg
     form := "kasírovi"
     morphs := ["kasír", "ovi"]
     source := [
@@ -5951,7 +6177,7 @@ def ukr_kasyr_sg_prep : Form Cell :=
 def ukr_kasyr_sg_dat : Form Cell :=
   { id := "ukr_kasyr_sg_dat"
     lexeme := Lexemes.ukr_kasyr
-    cell := dat_sg
+    cell := .dat_sg
     form := "kasírovi"
     morphs := ["kasír", "ovi"]
     source := [
@@ -5961,7 +6187,7 @@ def ukr_kasyr_sg_dat : Form Cell :=
 def ukr_kasyr_sg_ins : Form Cell :=
   { id := "ukr_kasyr_sg_ins"
     lexeme := Lexemes.ukr_kasyr
-    cell := ins_sg
+    cell := .ins_sg
     form := "kasírom"
     morphs := ["kasír", "om"]
     source := [
@@ -5971,7 +6197,7 @@ def ukr_kasyr_sg_ins : Form Cell :=
 def ukr_kasyr_pl_nom : Form Cell :=
   { id := "ukr_kasyr_pl_nom"
     lexeme := Lexemes.ukr_kasyr
-    cell := nom_pl
+    cell := .nom_pl
     form := "kasírı"
     morphs := ["kasír", "ı"]
     source := [
@@ -5981,7 +6207,7 @@ def ukr_kasyr_pl_nom : Form Cell :=
 def ukr_kasyr_pl_acc : Form Cell :=
   { id := "ukr_kasyr_pl_acc"
     lexeme := Lexemes.ukr_kasyr
-    cell := acc_pl
+    cell := .acc_pl
     form := "kasíriv"
     morphs := ["kasír", "iv"]
     source := [
@@ -5991,7 +6217,7 @@ def ukr_kasyr_pl_acc : Form Cell :=
 def ukr_kasyr_pl_gen : Form Cell :=
   { id := "ukr_kasyr_pl_gen"
     lexeme := Lexemes.ukr_kasyr
-    cell := gen_pl
+    cell := .gen_pl
     form := "kasíriv"
     morphs := ["kasír", "iv"]
     source := [
@@ -6001,7 +6227,7 @@ def ukr_kasyr_pl_gen : Form Cell :=
 def ukr_kasyr_pl_prep : Form Cell :=
   { id := "ukr_kasyr_pl_prep"
     lexeme := Lexemes.ukr_kasyr
-    cell := prep_pl
+    cell := .prep_pl
     form := "kasírach"
     morphs := ["kasír", "ach"]
     source := [
@@ -6011,7 +6237,7 @@ def ukr_kasyr_pl_prep : Form Cell :=
 def ukr_kasyr_pl_dat : Form Cell :=
   { id := "ukr_kasyr_pl_dat"
     lexeme := Lexemes.ukr_kasyr
-    cell := dat_pl
+    cell := .dat_pl
     form := "kasíram"
     morphs := ["kasír", "am"]
     source := [
@@ -6021,7 +6247,7 @@ def ukr_kasyr_pl_dat : Form Cell :=
 def ukr_kasyr_pl_ins : Form Cell :=
   { id := "ukr_kasyr_pl_ins"
     lexeme := Lexemes.ukr_kasyr
-    cell := ins_pl
+    cell := .ins_pl
     form := "kasíramı"
     morphs := ["kasír", "amı"]
     source := [
@@ -6031,7 +6257,7 @@ def ukr_kasyr_pl_ins : Form Cell :=
 def ukr_maty_sg_nom : Form Cell :=
   { id := "ukr_maty_sg_nom"
     lexeme := Lexemes.ukr_maty
-    cell := nom_sg
+    cell := .nom_sg
     form := "mátı"
     morphs := ["mát", "ı"]
     source := [
@@ -6041,7 +6267,7 @@ def ukr_maty_sg_nom : Form Cell :=
 def ukr_maty_sg_acc : Form Cell :=
   { id := "ukr_maty_sg_acc"
     lexeme := Lexemes.ukr_maty
-    cell := acc_sg
+    cell := .acc_sg
     form := "mátir"
     morphs := ["mát", "ir"]
     source := [
@@ -6051,7 +6277,7 @@ def ukr_maty_sg_acc : Form Cell :=
 def ukr_maty_sg_gen : Form Cell :=
   { id := "ukr_maty_sg_gen"
     lexeme := Lexemes.ukr_maty
-    cell := gen_sg
+    cell := .gen_sg
     form := "máteri"
     morphs := ["mát", "er", "i"]
     source := [
@@ -6061,7 +6287,7 @@ def ukr_maty_sg_gen : Form Cell :=
 def ukr_maty_sg_prep : Form Cell :=
   { id := "ukr_maty_sg_prep"
     lexeme := Lexemes.ukr_maty
-    cell := prep_sg
+    cell := .prep_sg
     form := "máteri"
     morphs := ["mát", "er", "i"]
     source := [
@@ -6071,7 +6297,7 @@ def ukr_maty_sg_prep : Form Cell :=
 def ukr_maty_sg_dat : Form Cell :=
   { id := "ukr_maty_sg_dat"
     lexeme := Lexemes.ukr_maty
-    cell := dat_sg
+    cell := .dat_sg
     form := "máteri"
     morphs := ["mát", "er", "i"]
     source := [
@@ -6081,7 +6307,7 @@ def ukr_maty_sg_dat : Form Cell :=
 def ukr_maty_sg_ins : Form Cell :=
   { id := "ukr_maty_sg_ins"
     lexeme := Lexemes.ukr_maty
-    cell := ins_sg
+    cell := .ins_sg
     form := "mátirju"
     morphs := ["mát", "ir", "ju"]
     source := [
@@ -6091,7 +6317,7 @@ def ukr_maty_sg_ins : Form Cell :=
 def ukr_ruka_sg_nom : Form Cell :=
   { id := "ukr_ruka_sg_nom"
     lexeme := Lexemes.ukr_ruka
-    cell := nom_sg
+    cell := .nom_sg
     form := "ruká"
     morphs := ["ruk", "á"]
     source := [
@@ -6101,7 +6327,7 @@ def ukr_ruka_sg_nom : Form Cell :=
 def ukr_ruka_sg_acc : Form Cell :=
   { id := "ukr_ruka_sg_acc"
     lexeme := Lexemes.ukr_ruka
-    cell := acc_sg
+    cell := .acc_sg
     form := "rúku"
     morphs := ["rúk", "u"]
     source := [
@@ -6111,7 +6337,7 @@ def ukr_ruka_sg_acc : Form Cell :=
 def ukr_ruka_sg_gen : Form Cell :=
   { id := "ukr_ruka_sg_gen"
     lexeme := Lexemes.ukr_ruka
-    cell := gen_sg
+    cell := .gen_sg
     form := "rukí"
     morphs := ["ruk", "í"]
     source := [
@@ -6121,7 +6347,7 @@ def ukr_ruka_sg_gen : Form Cell :=
 def ukr_ruka_sg_prep : Form Cell :=
   { id := "ukr_ruka_sg_prep"
     lexeme := Lexemes.ukr_ruka
-    cell := prep_sg
+    cell := .prep_sg
     form := "ruci̇́"
     morphs := ["ruc", "i̇́"]
     source := [
@@ -6131,7 +6357,7 @@ def ukr_ruka_sg_prep : Form Cell :=
 def ukr_ruka_sg_dat : Form Cell :=
   { id := "ukr_ruka_sg_dat"
     lexeme := Lexemes.ukr_ruka
-    cell := dat_sg
+    cell := .dat_sg
     form := "ruci̇́"
     morphs := ["ruc", "i̇́"]
     source := [
@@ -6141,7 +6367,7 @@ def ukr_ruka_sg_dat : Form Cell :=
 def ukr_ruka_sg_ins : Form Cell :=
   { id := "ukr_ruka_sg_ins"
     lexeme := Lexemes.ukr_ruka
-    cell := ins_sg
+    cell := .ins_sg
     form := "rukóju"
     morphs := ["ruk", "óju"]
     source := [
@@ -6151,7 +6377,7 @@ def ukr_ruka_sg_ins : Form Cell :=
 def ukr_ja_nom : Form Cell :=
   { id := "ukr_ja_nom"
     lexeme := Lexemes.ukr_ja
-    cell := nom_sg
+    cell := .nom
     form := "ja"
     morphs := ["ja"]
     source := [
@@ -6161,7 +6387,7 @@ def ukr_ja_nom : Form Cell :=
 def ukr_ja_acc : Form Cell :=
   { id := "ukr_ja_acc"
     lexeme := Lexemes.ukr_ja
-    cell := acc_sg
+    cell := .acc
     form := "mené"
     morphs := ["mené"]
     source := [
@@ -6171,7 +6397,7 @@ def ukr_ja_acc : Form Cell :=
 def ukr_ja_gen : Form Cell :=
   { id := "ukr_ja_gen"
     lexeme := Lexemes.ukr_ja
-    cell := gen_sg
+    cell := .gen
     form := "mené"
     morphs := ["mené"]
     source := [
@@ -6181,7 +6407,7 @@ def ukr_ja_gen : Form Cell :=
 def ukr_ja_prep : Form Cell :=
   { id := "ukr_ja_prep"
     lexeme := Lexemes.ukr_ja
-    cell := prep_sg
+    cell := .prep
     form := "meni̇́"
     morphs := ["meni̇́"]
     source := [
@@ -6191,7 +6417,7 @@ def ukr_ja_prep : Form Cell :=
 def ukr_ja_dat : Form Cell :=
   { id := "ukr_ja_dat"
     lexeme := Lexemes.ukr_ja
-    cell := dat_sg
+    cell := .dat
     form := "meni̇́"
     morphs := ["meni̇́"]
     source := [
@@ -6201,7 +6427,7 @@ def ukr_ja_dat : Form Cell :=
 def ukr_ja_ins : Form Cell :=
   { id := "ukr_ja_ins"
     lexeme := Lexemes.ukr_ja
-    cell := ins_sg
+    cell := .ins
     form := "mnóju"
     morphs := ["mnóju"]
     source := [
@@ -6211,7 +6437,7 @@ def ukr_ja_ins : Form Cell :=
 def ukr_velykyj_msg_nom : Form Cell :=
   { id := "ukr_velykyj_msg_nom"
     lexeme := Lexemes.ukr_velykyj
-    cell := nom_sg_m
+    cell := .nom_sg_m
     form := "velíkıj"
     morphs := ["velík", "ıj"]
     source := [
@@ -6221,7 +6447,7 @@ def ukr_velykyj_msg_nom : Form Cell :=
 def ukr_velykyj_msg_acc : Form Cell :=
   { id := "ukr_velykyj_msg_acc"
     lexeme := Lexemes.ukr_velykyj
-    cell := acc_sg_m
+    cell := .acc_sg_m
     form := "velíkıj"
     morphs := ["velík", "ıj"]
     source := [
@@ -6231,7 +6457,7 @@ def ukr_velykyj_msg_acc : Form Cell :=
 def ukr_velykyj_msg_gen : Form Cell :=
   { id := "ukr_velykyj_msg_gen"
     lexeme := Lexemes.ukr_velykyj
-    cell := gen_sg_m
+    cell := .gen_sg_m
     form := "velíkogo"
     morphs := ["velík", "ogo"]
     source := [
@@ -6241,7 +6467,7 @@ def ukr_velykyj_msg_gen : Form Cell :=
 def ukr_velykyj_msg_prep : Form Cell :=
   { id := "ukr_velykyj_msg_prep"
     lexeme := Lexemes.ukr_velykyj
-    cell := prep_sg_m
+    cell := .prep_sg_m
     form := "velíkomu"
     morphs := ["velík", "omu"]
     source := [
@@ -6251,7 +6477,7 @@ def ukr_velykyj_msg_prep : Form Cell :=
 def ukr_velykyj_msg_dat : Form Cell :=
   { id := "ukr_velykyj_msg_dat"
     lexeme := Lexemes.ukr_velykyj
-    cell := dat_sg_m
+    cell := .dat_sg_m
     form := "velíkomu"
     morphs := ["velík", "omu"]
     source := [
@@ -6261,7 +6487,7 @@ def ukr_velykyj_msg_dat : Form Cell :=
 def ukr_velykyj_msg_ins : Form Cell :=
   { id := "ukr_velykyj_msg_ins"
     lexeme := Lexemes.ukr_velykyj
-    cell := ins_sg_m
+    cell := .ins_sg_m
     form := "velíkım"
     morphs := ["velík", "ım"]
     source := [
@@ -6271,7 +6497,7 @@ def ukr_velykyj_msg_ins : Form Cell :=
 def ukr_sto_nom : Form Cell :=
   { id := "ukr_sto_nom"
     lexeme := Lexemes.ukr_sto
-    cell := nom_sg
+    cell := .nom
     form := "sto"
     morphs := ["st", "o"]
     source := [
@@ -6281,7 +6507,7 @@ def ukr_sto_nom : Form Cell :=
 def ukr_sto_acc : Form Cell :=
   { id := "ukr_sto_acc"
     lexeme := Lexemes.ukr_sto
-    cell := acc_sg
+    cell := .acc
     form := "sto"
     morphs := ["st", "o"]
     source := [
@@ -6291,7 +6517,7 @@ def ukr_sto_acc : Form Cell :=
 def ukr_sto_gen : Form Cell :=
   { id := "ukr_sto_gen"
     lexeme := Lexemes.ukr_sto
-    cell := gen_sg
+    cell := .gen
     form := "sta"
     morphs := ["st", "a"]
     source := [
@@ -6301,7 +6527,7 @@ def ukr_sto_gen : Form Cell :=
 def ukr_sto_prep : Form Cell :=
   { id := "ukr_sto_prep"
     lexeme := Lexemes.ukr_sto
-    cell := prep_sg
+    cell := .prep
     form := "sta"
     morphs := ["st", "a"]
     source := [
@@ -6311,7 +6537,7 @@ def ukr_sto_prep : Form Cell :=
 def ukr_sto_dat : Form Cell :=
   { id := "ukr_sto_dat"
     lexeme := Lexemes.ukr_sto
-    cell := dat_sg
+    cell := .dat
     form := "sta"
     morphs := ["st", "a"]
     source := [
@@ -6321,7 +6547,7 @@ def ukr_sto_dat : Form Cell :=
 def ukr_sto_ins : Form Cell :=
   { id := "ukr_sto_ins"
     lexeme := Lexemes.ukr_sto
-    cell := ins_sg
+    cell := .ins
     form := "sta"
     morphs := ["st", "a"]
     source := [
@@ -6331,7 +6557,7 @@ def ukr_sto_ins : Form Cell :=
 def ukr_kraj_sg_2_nom : Form Cell :=
   { id := "ukr_kraj_sg_2_nom"
     lexeme := Lexemes.ukr_kraj
-    cell := nom_sg
+    cell := .nom_sg
     form := "kraj"
     morphs := ["kraj", "ø"]
     source := [
@@ -6341,7 +6567,7 @@ def ukr_kraj_sg_2_nom : Form Cell :=
 def ukr_kraj_sg_2_acc : Form Cell :=
   { id := "ukr_kraj_sg_2_acc"
     lexeme := Lexemes.ukr_kraj
-    cell := acc_sg
+    cell := .acc_sg
     form := "kraj"
     morphs := ["kraj", "ø"]
     source := [
@@ -6351,7 +6577,7 @@ def ukr_kraj_sg_2_acc : Form Cell :=
 def ukr_kraj_sg_2_gen : Form Cell :=
   { id := "ukr_kraj_sg_2_gen"
     lexeme := Lexemes.ukr_kraj
-    cell := gen_sg
+    cell := .gen_sg
     form := "kráju"
     morphs := ["kráj", "u"]
     source := [
@@ -6361,7 +6587,7 @@ def ukr_kraj_sg_2_gen : Form Cell :=
 def ukr_kraj_sg_2_prep : Form Cell :=
   { id := "ukr_kraj_sg_2_prep"
     lexeme := Lexemes.ukr_kraj
-    cell := prep_sg
+    cell := .prep_sg
     form := "kráji"
     morphs := ["kráj", "i"]
     source := [
@@ -6371,7 +6597,7 @@ def ukr_kraj_sg_2_prep : Form Cell :=
 def ukr_kraj_sg_2_dat : Form Cell :=
   { id := "ukr_kraj_sg_2_dat"
     lexeme := Lexemes.ukr_kraj
-    cell := dat_sg
+    cell := .dat_sg
     form := "kráju"
     morphs := ["kráj", "u"]
     source := [
@@ -6381,7 +6607,7 @@ def ukr_kraj_sg_2_dat : Form Cell :=
 def ukr_kraj_sg_2_ins : Form Cell :=
   { id := "ukr_kraj_sg_2_ins"
     lexeme := Lexemes.ukr_kraj
-    cell := ins_sg
+    cell := .ins_sg
     form := "krájem"
     morphs := ["kráj", "em"]
     source := [
@@ -6391,7 +6617,7 @@ def ukr_kraj_sg_2_ins : Form Cell :=
 def ukr_bezkrajij_msg_nom : Form Cell :=
   { id := "ukr_bezkrajij_msg_nom"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := nom_sg_m
+    cell := .nom_sg_m
     form := "bezkrajij"
     morphs := ["bezkraj", "ij"]
     source := [
@@ -6401,7 +6627,7 @@ def ukr_bezkrajij_msg_nom : Form Cell :=
 def ukr_bezkrajij_msg_acc : Form Cell :=
   { id := "ukr_bezkrajij_msg_acc"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := acc_sg_m
+    cell := .acc_sg_m
     form := "bezkrajij"
     morphs := ["bezkraj", "ij"]
     source := [
@@ -6411,7 +6637,7 @@ def ukr_bezkrajij_msg_acc : Form Cell :=
 def ukr_bezkrajij_msg_gen : Form Cell :=
   { id := "ukr_bezkrajij_msg_gen"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := gen_sg_m
+    cell := .gen_sg_m
     form := "bezkrajogo"
     morphs := ["bezkraj", "ogo"]
     source := [
@@ -6421,7 +6647,7 @@ def ukr_bezkrajij_msg_gen : Form Cell :=
 def ukr_bezkrajij_msg_prep : Form Cell :=
   { id := "ukr_bezkrajij_msg_prep"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := prep_sg_m
+    cell := .prep_sg_m
     form := "bezkrajomu"
     morphs := ["bezkraj", "omu"]
     source := [
@@ -6431,7 +6657,7 @@ def ukr_bezkrajij_msg_prep : Form Cell :=
 def ukr_bezkrajij_msg_dat : Form Cell :=
   { id := "ukr_bezkrajij_msg_dat"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := dat_sg_m
+    cell := .dat_sg_m
     form := "bezkrajomu"
     morphs := ["bezkraj", "omu"]
     source := [
@@ -6441,7 +6667,7 @@ def ukr_bezkrajij_msg_dat : Form Cell :=
 def ukr_bezkrajij_msg_ins : Form Cell :=
   { id := "ukr_bezkrajij_msg_ins"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := ins_sg_m
+    cell := .ins_sg_m
     form := "bezkrajim"
     morphs := ["bezkraj", "im"]
     source := [
@@ -6451,7 +6677,7 @@ def ukr_bezkrajij_msg_ins : Form Cell :=
 def ukr_bezkrajij_msg_2_nom : Form Cell :=
   { id := "ukr_bezkrajij_msg_2_nom"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := nom_sg_m
+    cell := .nom_sg_m
     form := "bezkrajij"
     morphs := ["bezkraj", "ij"]
     source := [
@@ -6461,7 +6687,7 @@ def ukr_bezkrajij_msg_2_nom : Form Cell :=
 def ukr_bezkrajij_msg_2_acc : Form Cell :=
   { id := "ukr_bezkrajij_msg_2_acc"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := acc_sg_m
+    cell := .acc_sg_m
     form := "bezkrajij"
     morphs := ["bezkraj", "ij"]
     source := [
@@ -6471,7 +6697,7 @@ def ukr_bezkrajij_msg_2_acc : Form Cell :=
 def ukr_bezkrajij_msg_2_gen : Form Cell :=
   { id := "ukr_bezkrajij_msg_2_gen"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := gen_sg_m
+    cell := .gen_sg_m
     form := "bezkrajogo"
     morphs := ["bezkraj", "ogo"]
     source := [
@@ -6481,7 +6707,7 @@ def ukr_bezkrajij_msg_2_gen : Form Cell :=
 def ukr_bezkrajij_msg_2_prep : Form Cell :=
   { id := "ukr_bezkrajij_msg_2_prep"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := prep_sg_m
+    cell := .prep_sg_m
     form := "bezkrajim"
     morphs := ["bezkraj", "im"]
     source := [
@@ -6491,7 +6717,7 @@ def ukr_bezkrajij_msg_2_prep : Form Cell :=
 def ukr_bezkrajij_msg_2_dat : Form Cell :=
   { id := "ukr_bezkrajij_msg_2_dat"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := dat_sg_m
+    cell := .dat_sg_m
     form := "bezkrajomu"
     morphs := ["bezkraj", "omu"]
     source := [
@@ -6501,7 +6727,7 @@ def ukr_bezkrajij_msg_2_dat : Form Cell :=
 def ukr_bezkrajij_msg_2_ins : Form Cell :=
   { id := "ukr_bezkrajij_msg_2_ins"
     lexeme := Lexemes.ukr_bezkrajij
-    cell := ins_sg_m
+    cell := .ins_sg_m
     form := "bezkrajim"
     morphs := ["bezkraj", "im"]
     source := [
@@ -6511,7 +6737,7 @@ def ukr_bezkrajij_msg_2_ins : Form Cell :=
 def ukr_velykyj_msg_2_nom : Form Cell :=
   { id := "ukr_velykyj_msg_2_nom"
     lexeme := Lexemes.ukr_velykyj
-    cell := nom_sg_m
+    cell := .nom_sg_m
     form := "velíkıj"
     morphs := ["velík", "ıj"]
     source := [
@@ -6521,7 +6747,7 @@ def ukr_velykyj_msg_2_nom : Form Cell :=
 def ukr_velykyj_msg_2_acc : Form Cell :=
   { id := "ukr_velykyj_msg_2_acc"
     lexeme := Lexemes.ukr_velykyj
-    cell := acc_sg_m
+    cell := .acc_sg_m
     form := "velíkıj"
     morphs := ["velík", "ıj"]
     source := [
@@ -6531,7 +6757,7 @@ def ukr_velykyj_msg_2_acc : Form Cell :=
 def ukr_velykyj_msg_2_gen : Form Cell :=
   { id := "ukr_velykyj_msg_2_gen"
     lexeme := Lexemes.ukr_velykyj
-    cell := gen_sg_m
+    cell := .gen_sg_m
     form := "velíkogo"
     morphs := ["velík", "ogo"]
     source := [
@@ -6541,7 +6767,7 @@ def ukr_velykyj_msg_2_gen : Form Cell :=
 def ukr_velykyj_msg_2_prep : Form Cell :=
   { id := "ukr_velykyj_msg_2_prep"
     lexeme := Lexemes.ukr_velykyj
-    cell := prep_sg_m
+    cell := .prep_sg_m
     form := "velíkim"
     morphs := ["velík", "im"]
     source := [
@@ -6551,7 +6777,7 @@ def ukr_velykyj_msg_2_prep : Form Cell :=
 def ukr_velykyj_msg_2_dat : Form Cell :=
   { id := "ukr_velykyj_msg_2_dat"
     lexeme := Lexemes.ukr_velykyj
-    cell := dat_sg_m
+    cell := .dat_sg_m
     form := "velíkomu"
     morphs := ["velík", "omu"]
     source := [
@@ -6561,12 +6787,733 @@ def ukr_velykyj_msg_2_dat : Form Cell :=
 def ukr_velykyj_msg_2_ins : Form Cell :=
   { id := "ukr_velykyj_msg_2_ins"
     lexeme := Lexemes.ukr_velykyj
-    cell := ins_sg_m
+    cell := .ins_sg_m
     form := "velíkım"
     morphs := ["velík", "ım"]
     source := [
       ⟨"caha-2009", "(72)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .srp_sin => fun
+    | .nom_sg => [Wordlist.srp_sin_sg_nom]
+    | .acc_sg => [Wordlist.srp_sin_sg_acc]
+    | .gen_sg => [Wordlist.srp_sin_sg_gen]
+    | .prep_sg => [Wordlist.srp_sin_sg_prep]
+    | .dat_sg => [Wordlist.srp_sin_sg_dat]
+    | .ins_sg => [Wordlist.srp_sin_sg_ins]
+    | .nom_pl => [Wordlist.srp_sin_pl_nom]
+    | .acc_pl => [Wordlist.srp_sin_pl_acc]
+    | .gen_pl => [Wordlist.srp_sin_pl_gen]
+    | .prep_pl => [Wordlist.srp_sin_pl_prep]
+    | .dat_pl => [Wordlist.srp_sin_pl_dat]
+    | .ins_pl => [Wordlist.srp_sin_pl_ins]
+    | _ => []
+  | .srp_grad => fun
+    | .nom_sg => [Wordlist.srp_grad_sg_nom]
+    | .acc_sg => [Wordlist.srp_grad_sg_acc]
+    | .gen_sg => [Wordlist.srp_grad_sg_gen]
+    | .prep_sg => [Wordlist.srp_grad_sg_prep]
+    | .dat_sg => [Wordlist.srp_grad_sg_dat]
+    | .ins_sg => [Wordlist.srp_grad_sg_ins]
+    | .nom_pl => [Wordlist.srp_grad_pl_nom]
+    | .acc_pl => [Wordlist.srp_grad_pl_acc]
+    | .gen_pl => [Wordlist.srp_grad_pl_gen]
+    | .prep_pl => [Wordlist.srp_grad_pl_prep]
+    | .dat_pl => [Wordlist.srp_grad_pl_dat]
+    | .ins_pl => [Wordlist.srp_grad_pl_ins]
+    | _ => []
+  | .srp_muz => fun
+    | .nom_sg => [Wordlist.srp_muz_sg_nom]
+    | .acc_sg => [Wordlist.srp_muz_sg_acc]
+    | .gen_sg => [Wordlist.srp_muz_sg_gen]
+    | .prep_sg => [Wordlist.srp_muz_sg_prep]
+    | .dat_sg => [Wordlist.srp_muz_sg_dat]
+    | .ins_sg => [Wordlist.srp_muz_sg_ins]
+    | .nom_pl => [Wordlist.srp_muz_pl_nom]
+    | .acc_pl => [Wordlist.srp_muz_pl_acc]
+    | .gen_pl => [Wordlist.srp_muz_pl_gen]
+    | .prep_pl => [Wordlist.srp_muz_pl_prep]
+    | .dat_pl => [Wordlist.srp_muz_pl_dat]
+    | .ins_pl => [Wordlist.srp_muz_pl_ins]
+    | _ => []
+  | .srp_selo => fun
+    | .nom_sg => [Wordlist.srp_selo_sg_nom]
+    | .acc_sg => [Wordlist.srp_selo_sg_acc]
+    | .gen_sg => [Wordlist.srp_selo_sg_gen]
+    | .prep_sg => [Wordlist.srp_selo_sg_prep]
+    | .dat_sg => [Wordlist.srp_selo_sg_dat]
+    | .ins_sg => [Wordlist.srp_selo_sg_ins]
+    | .nom_pl => [Wordlist.srp_selo_pl_nom]
+    | .acc_pl => [Wordlist.srp_selo_pl_acc]
+    | .gen_pl => [Wordlist.srp_selo_pl_gen]
+    | .prep_pl => [Wordlist.srp_selo_pl_prep]
+    | .dat_pl => [Wordlist.srp_selo_pl_dat]
+    | .ins_pl => [Wordlist.srp_selo_pl_ins]
+    | _ => []
+  | .srp_srce => fun
+    | .nom_sg => [Wordlist.srp_srce_sg_nom]
+    | .acc_sg => [Wordlist.srp_srce_sg_acc]
+    | .gen_sg => [Wordlist.srp_srce_sg_gen]
+    | .prep_sg => [Wordlist.srp_srce_sg_prep]
+    | .dat_sg => [Wordlist.srp_srce_sg_dat]
+    | .ins_sg => [Wordlist.srp_srce_sg_ins]
+    | .nom_pl => [Wordlist.srp_srce_pl_nom]
+    | .acc_pl => [Wordlist.srp_srce_pl_acc]
+    | .gen_pl => [Wordlist.srp_srce_pl_gen]
+    | .prep_pl => [Wordlist.srp_srce_pl_prep]
+    | .dat_pl => [Wordlist.srp_srce_pl_dat]
+    | .ins_pl => [Wordlist.srp_srce_pl_ins]
+    | _ => []
+  | .srp_ovca => fun
+    | .nom_sg => [Wordlist.srp_ovca_sg_nom]
+    | .acc_sg => [Wordlist.srp_ovca_sg_acc]
+    | .gen_sg => [Wordlist.srp_ovca_sg_gen]
+    | .prep_sg => [Wordlist.srp_ovca_sg_prep]
+    | .dat_sg => [Wordlist.srp_ovca_sg_dat]
+    | .ins_sg => [Wordlist.srp_ovca_sg_ins]
+    | .nom_pl => [Wordlist.srp_ovca_pl_nom]
+    | .acc_pl => [Wordlist.srp_ovca_pl_acc]
+    | .gen_pl => [Wordlist.srp_ovca_pl_gen]
+    | .prep_pl => [Wordlist.srp_ovca_pl_prep]
+    | .dat_pl => [Wordlist.srp_ovca_pl_dat]
+    | .ins_pl => [Wordlist.srp_ovca_pl_ins]
+    | _ => []
+  | .srp_smrt => fun
+    | .nom_sg => [Wordlist.srp_smrt_sg_nom]
+    | .acc_sg => [Wordlist.srp_smrt_sg_acc]
+    | .gen_sg => [Wordlist.srp_smrt_sg_gen]
+    | .prep_sg => [Wordlist.srp_smrt_sg_prep]
+    | .dat_sg => [Wordlist.srp_smrt_sg_dat]
+    | .ins_sg => [Wordlist.srp_smrt_sg_ins]
+    | .nom_pl => [Wordlist.srp_smrt_pl_nom]
+    | .acc_pl => [Wordlist.srp_smrt_pl_acc]
+    | .gen_pl => [Wordlist.srp_smrt_pl_gen]
+    | .prep_pl => [Wordlist.srp_smrt_pl_prep]
+    | .dat_pl => [Wordlist.srp_smrt_pl_dat]
+    | .ins_pl => [Wordlist.srp_smrt_pl_ins]
+    | _ => []
+  | .srp_ja => fun
+    | .nom_sg => [Wordlist.srp_ja_nom]
+    | .acc_sg => [Wordlist.srp_ja_acc]
+    | .gen_sg => [Wordlist.srp_ja_gen]
+    | .prep_sg => [Wordlist.srp_ja_prep]
+    | .dat_sg => [Wordlist.srp_ja_dat]
+    | .ins_sg => [Wordlist.srp_ja_ins]
+    | _ => []
+  | .srp_ti => fun
+    | .nom_sg => [Wordlist.srp_ti_nom]
+    | .acc_sg => [Wordlist.srp_ti_acc]
+    | .gen_sg => [Wordlist.srp_ti_gen]
+    | .prep_sg => [Wordlist.srp_ti_prep]
+    | .dat_sg => [Wordlist.srp_ti_dat]
+    | .ins_sg => [Wordlist.srp_ti_ins]
+    | _ => []
+  | .srp_on => fun
+    | .nom_sg => [Wordlist.srp_on_nom]
+    | .acc_sg => [Wordlist.srp_on_acc]
+    | .gen_sg => [Wordlist.srp_on_gen]
+    | .prep_sg => [Wordlist.srp_on_prep]
+    | .dat_sg => [Wordlist.srp_on_dat]
+    | .ins_sg => [Wordlist.srp_on_ins]
+    | _ => []
+  | .srp_ona => fun
+    | .nom_sg => [Wordlist.srp_ona_nom]
+    | .acc_sg => [Wordlist.srp_ona_acc]
+    | .gen_sg => [Wordlist.srp_ona_gen]
+    | .prep_sg => [Wordlist.srp_ona_prep]
+    | .dat_sg => [Wordlist.srp_ona_dat]
+    | .ins_sg => [Wordlist.srp_ona_ins]
+    | _ => []
+  | .srp_mi => fun
+    | .nom_pl => [Wordlist.srp_mi_nom]
+    | .acc_pl => [Wordlist.srp_mi_acc]
+    | .gen_pl => [Wordlist.srp_mi_gen]
+    | .prep_pl => [Wordlist.srp_mi_prep]
+    | .dat_pl => [Wordlist.srp_mi_dat]
+    | .ins_pl => [Wordlist.srp_mi_ins]
+    | _ => []
+  | .srp_vi => fun
+    | .nom_pl => [Wordlist.srp_vi_nom]
+    | .acc_pl => [Wordlist.srp_vi_acc]
+    | .gen_pl => [Wordlist.srp_vi_gen]
+    | .prep_pl => [Wordlist.srp_vi_prep]
+    | .dat_pl => [Wordlist.srp_vi_dat]
+    | .ins_pl => [Wordlist.srp_vi_ins]
+    | _ => []
+  | .srp_oni => fun
+    | .nom_pl => [Wordlist.srp_oni_nom]
+    | .acc_pl => [Wordlist.srp_oni_acc]
+    | .gen_pl => [Wordlist.srp_oni_gen]
+    | .prep_pl => [Wordlist.srp_oni_prep]
+    | .dat_pl => [Wordlist.srp_oni_dat]
+    | .ins_pl => [Wordlist.srp_oni_ins]
+    | _ => []
+  | .slv_miza => fun
+    | .nom_du => [Wordlist.slv_miza_du_nom]
+    | .acc_du => [Wordlist.slv_miza_du_acc]
+    | .gen_du => [Wordlist.slv_miza_du_gen]
+    | .prep_du => [Wordlist.slv_miza_du_prep]
+    | .dat_du => [Wordlist.slv_miza_du_dat]
+    | .ins_du => [Wordlist.slv_miza_du_ins]
+    | _ => []
+  | .slv_breskev => fun
+    | .nom_sg => [Wordlist.slv_breskev_sg_nom]
+    | .acc_sg => [Wordlist.slv_breskev_sg_acc]
+    | .gen_sg => [Wordlist.slv_breskev_sg_gen]
+    | .prep_sg => [Wordlist.slv_breskev_sg_prep]
+    | .dat_sg => [Wordlist.slv_breskev_sg_dat]
+    | .ins_sg => [Wordlist.slv_breskev_sg_ins]
+    | .nom_pl => [Wordlist.slv_breskev_pl_nom]
+    | .acc_pl => [Wordlist.slv_breskev_pl_acc]
+    | .gen_pl => [Wordlist.slv_breskev_pl_gen]
+    | .prep_pl => [Wordlist.slv_breskev_pl_prep]
+    | .dat_pl => [Wordlist.slv_breskev_pl_dat]
+    | .ins_pl => [Wordlist.slv_breskev_pl_ins]
+    | _ => []
+  | .slv_jabolko => fun
+    | .nom_sg => [Wordlist.slv_jabolko_sg_nom]
+    | .acc_sg => [Wordlist.slv_jabolko_sg_acc]
+    | .gen_sg => [Wordlist.slv_jabolko_sg_gen]
+    | .prep_sg => [Wordlist.slv_jabolko_sg_prep]
+    | .dat_sg => [Wordlist.slv_jabolko_sg_dat]
+    | .ins_sg => [Wordlist.slv_jabolko_sg_ins]
+    | _ => []
+  | .slv_kmet => fun
+    | .nom_du => [Wordlist.slv_kmet_du_nom]
+    | .acc_du => [Wordlist.slv_kmet_du_acc]
+    | .gen_du => [Wordlist.slv_kmet_du_gen]
+    | .prep_du => [Wordlist.slv_kmet_du_prep]
+    | .dat_du => [Wordlist.slv_kmet_du_dat]
+    | .ins_du => [Wordlist.slv_kmet_du_ins]
+    | .nom_sg => [Wordlist.slv_kmet_sg_nom]
+    | .acc_sg => [Wordlist.slv_kmet_sg_acc]
+    | .gen_sg => [Wordlist.slv_kmet_sg_gen]
+    | .prep_sg => [Wordlist.slv_kmet_sg_prep]
+    | .dat_sg => [Wordlist.slv_kmet_sg_dat]
+    | .ins_sg => [Wordlist.slv_kmet_sg_ins]
+    | _ => []
+  | .slv_jaz => fun
+    | .nom => [Wordlist.slv_jaz_nom]
+    | .acc => [Wordlist.slv_jaz_acc]
+    | .gen => [Wordlist.slv_jaz_gen]
+    | .prep => [Wordlist.slv_jaz_prep]
+    | .dat => [Wordlist.slv_jaz_dat]
+    | .ins => [Wordlist.slv_jaz_ins]
+    | _ => []
+  | .slv_moj => fun
+    | .nom_pl_m => [Wordlist.slv_moj_mpl_nom]
+    | .acc_pl_m => [Wordlist.slv_moj_mpl_acc]
+    | .gen_pl_m => [Wordlist.slv_moj_mpl_gen]
+    | .prep_pl_m => [Wordlist.slv_moj_mpl_prep]
+    | .dat_pl_m => [Wordlist.slv_moj_mpl_dat]
+    | .ins_pl_m => [Wordlist.slv_moj_mpl_ins]
+    | _ => []
+  | .slv_dva => fun
+    | .nom => [Wordlist.slv_dva_nom]
+    | .acc => [Wordlist.slv_dva_acc]
+    | .gen => [Wordlist.slv_dva_gen]
+    | .prep => [Wordlist.slv_dva_prep]
+    | .dat => [Wordlist.slv_dva_dat]
+    | .ins => [Wordlist.slv_dva_ins]
+    | _ => []
+  | .slv_mi => fun
+    | .nom => [Wordlist.slv_mi_nom]
+    | .acc => [Wordlist.slv_mi_acc]
+    | .gen => [Wordlist.slv_mi_gen]
+    | .prep => [Wordlist.slv_mi_prep]
+    | .dat => [Wordlist.slv_mi_dat]
+    | .ins => [Wordlist.slv_mi_ins]
+    | _ => []
+  | .slv_midva => fun
+    | .nom => [Wordlist.slv_midva_nom]
+    | .acc => [Wordlist.slv_midva_acc]
+    | .gen => [Wordlist.slv_midva_gen]
+    | .prep => [Wordlist.slv_midva_prep]
+    | .dat => [Wordlist.slv_midva_dat]
+    | .ins => [Wordlist.slv_midva_ins]
+    | _ => []
+  | .slv_nit => fun
+    | .nom_sg => [Wordlist.slv_nit_sg_nom]
+    | .acc_sg => [Wordlist.slv_nit_sg_acc]
+    | .gen_sg => [Wordlist.slv_nit_sg_gen]
+    | .prep_sg => [Wordlist.slv_nit_sg_prep]
+    | .dat_sg => [Wordlist.slv_nit_sg_dat]
+    | .ins_sg => [Wordlist.slv_nit_sg_ins]
+    | _ => []
+  | .slv_gospa => fun
+    | .nom_sg => [Wordlist.slv_gospa_sg_nom]
+    | .acc_sg => [Wordlist.slv_gospa_sg_acc]
+    | .gen_sg => [Wordlist.slv_gospa_sg_gen]
+    | .prep_sg => [Wordlist.slv_gospa_sg_prep]
+    | .dat_sg => [Wordlist.slv_gospa_sg_dat]
+    | .ins_sg => [Wordlist.slv_gospa_sg_ins]
+    | _ => []
+  | .slv_dan => fun
+    | .nom_du => [Wordlist.slv_dan_du_nom]
+    | .acc_du => [Wordlist.slv_dan_du_acc]
+    | .gen_du => [Wordlist.slv_dan_du_gen]
+    | .prep_du => [Wordlist.slv_dan_du_prep]
+    | .dat_du => [Wordlist.slv_dan_du_dat]
+    | .ins_du => [Wordlist.slv_dan_du_ins]
+    | _ => []
+  | .slv_racunovodja => fun
+    | .nom_sg => [Wordlist.slv_racunovodja_sg_nom]
+    | .acc_sg => [Wordlist.slv_racunovodja_sg_acc]
+    | .gen_sg => [Wordlist.slv_racunovodja_sg_gen]
+    | .prep_sg => [Wordlist.slv_racunovodja_sg_prep]
+    | .dat_sg => [Wordlist.slv_racunovodja_sg_dat]
+    | .ins_sg => [Wordlist.slv_racunovodja_sg_ins]
+    | _ => []
+  | .slv_ta => fun
+    | .nom_sg_n => [Wordlist.slv_ta_n_nom]
+    | .acc_sg_n => [Wordlist.slv_ta_n_acc]
+    | .gen_sg_n => [Wordlist.slv_ta_n_gen]
+    | .prep_sg_n => [Wordlist.slv_ta_n_prep]
+    | .dat_sg_n => [Wordlist.slv_ta_n_dat]
+    | .ins_sg_n => [Wordlist.slv_ta_n_ins]
+    | .nom_sg_f => [Wordlist.slv_ta_f_nom]
+    | .acc_sg_f => [Wordlist.slv_ta_f_acc]
+    | .gen_sg_f => [Wordlist.slv_ta_f_gen]
+    | .prep_sg_f => [Wordlist.slv_ta_f_prep]
+    | .dat_sg_f => [Wordlist.slv_ta_f_dat]
+    | .ins_sg_f => [Wordlist.slv_ta_f_ins]
+    | _ => []
+  | .slv_potnik => fun
+    | .nom_pl => [Wordlist.slv_potnik_pl_nom]
+    | .acc_pl => [Wordlist.slv_potnik_pl_acc]
+    | .gen_pl => [Wordlist.slv_potnik_pl_gen]
+    | .prep_pl => [Wordlist.slv_potnik_pl_prep]
+    | .dat_pl => [Wordlist.slv_potnik_pl_dat]
+    | .ins_pl => [Wordlist.slv_potnik_pl_ins]
+    | _ => []
+  | .slv_tisti => fun
+    | .nom_sg_n => [Wordlist.slv_tisti_n_nom]
+    | .acc_sg_n => [Wordlist.slv_tisti_n_acc]
+    | .gen_sg_n => [Wordlist.slv_tisti_n_gen]
+    | .prep_sg_n => [Wordlist.slv_tisti_n_prep]
+    | .dat_sg_n => [Wordlist.slv_tisti_n_dat]
+    | .ins_sg_n => [Wordlist.slv_tisti_n_ins]
+    | _ => []
+  | .slv_vas => fun
+    | .nom_sg_n => [Wordlist.slv_vas_n_nom]
+    | .acc_sg_n => [Wordlist.slv_vas_n_acc]
+    | .gen_sg_n => [Wordlist.slv_vas_n_gen]
+    | .prep_sg_n => [Wordlist.slv_vas_n_prep]
+    | .dat_sg_n => [Wordlist.slv_vas_n_dat]
+    | .ins_sg_n => [Wordlist.slv_vas_n_ins]
+    | _ => []
+  | .ces_okno => fun
+    | .nom_sg => [Wordlist.ces_okno_sg_nom]
+    | .acc_sg => [Wordlist.ces_okno_sg_acc]
+    | .gen_sg => [Wordlist.ces_okno_sg_gen]
+    | .prep_sg => [Wordlist.ces_okno_sg_prep]
+    | .dat_sg => [Wordlist.ces_okno_sg_dat]
+    | .ins_sg => [Wordlist.ces_okno_sg_ins]
+    | _ => []
+  | .ces_ulice => fun
+    | .nom_sg => [Wordlist.ces_ulice_sg_nom]
+    | .acc_sg => [Wordlist.ces_ulice_sg_acc]
+    | .gen_sg => [Wordlist.ces_ulice_sg_gen]
+    | .prep_sg => [Wordlist.ces_ulice_sg_prep]
+    | .dat_sg => [Wordlist.ces_ulice_sg_dat]
+    | .ins_sg => [Wordlist.ces_ulice_sg_ins]
+    | _ => []
+  | .ces_muz => fun
+    | .nom_pl => [Wordlist.ces_muz_pl_nom, Wordlist.ces_muz_pl_colloquial_nom]
+    | .acc_pl => [Wordlist.ces_muz_pl_acc, Wordlist.ces_muz_pl_colloquial_acc]
+    | .gen_pl => [Wordlist.ces_muz_pl_gen, Wordlist.ces_muz_pl_colloquial_gen]
+    | .prep_pl => [Wordlist.ces_muz_pl_prep, Wordlist.ces_muz_pl_colloquial_prep]
+    | .dat_pl => [Wordlist.ces_muz_pl_dat, Wordlist.ces_muz_pl_colloquial_dat]
+    | .ins_pl => [Wordlist.ces_muz_pl_ins, Wordlist.ces_muz_pl_colloquial_ins]
+    | .nom_sg => [Wordlist.ces_muz_sg_nom]
+    | .acc_sg => [Wordlist.ces_muz_sg_acc]
+    | .gen_sg => [Wordlist.ces_muz_sg_gen]
+    | .prep_sg => [Wordlist.ces_muz_sg_prep]
+    | .dat_sg => [Wordlist.ces_muz_sg_dat]
+    | .ins_sg => [Wordlist.ces_muz_sg_ins]
+    | _ => []
+  | .ces_dobry => fun
+    | .nom_sg_f => [Wordlist.ces_dobry_fsg_nom]
+    | .acc_sg_f => [Wordlist.ces_dobry_fsg_acc]
+    | .gen_sg_f => [Wordlist.ces_dobry_fsg_gen]
+    | .prep_sg_f => [Wordlist.ces_dobry_fsg_prep]
+    | .dat_sg_f => [Wordlist.ces_dobry_fsg_dat]
+    | .ins_sg_f => [Wordlist.ces_dobry_fsg_ins]
+    | .nom_pl_m => [Wordlist.ces_dobry_mpl_2_nom, Wordlist.ces_dobry_mpl_nom]
+    | .acc_pl_m => [Wordlist.ces_dobry_mpl_2_acc, Wordlist.ces_dobry_mpl_acc]
+    | .gen_pl_m => [Wordlist.ces_dobry_mpl_2_gen, Wordlist.ces_dobry_mpl_gen]
+    | .prep_pl_m => [Wordlist.ces_dobry_mpl_2_prep, Wordlist.ces_dobry_mpl_prep]
+    | .dat_pl_m => [Wordlist.ces_dobry_mpl_2_dat, Wordlist.ces_dobry_mpl_dat]
+    | .ins_pl_m => [Wordlist.ces_dobry_mpl_2_ins, Wordlist.ces_dobry_mpl_ins]
+    | _ => []
+  | .ces_vetsi => fun
+    | .nom_sg_m => [Wordlist.ces_vetsi_msg_nom]
+    | .acc_sg_m => [Wordlist.ces_vetsi_msg_acc]
+    | .gen_sg_m => [Wordlist.ces_vetsi_msg_gen]
+    | .prep_sg_m => [Wordlist.ces_vetsi_msg_prep]
+    | .dat_sg_m => [Wordlist.ces_vetsi_msg_dat]
+    | .ins_sg_m => [Wordlist.ces_vetsi_msg_ins]
+    | .nom_sg_n => [Wordlist.ces_vetsi_nsg_nom]
+    | .acc_sg_n => [Wordlist.ces_vetsi_nsg_acc]
+    | .gen_sg_n => [Wordlist.ces_vetsi_nsg_gen]
+    | .prep_sg_n => [Wordlist.ces_vetsi_nsg_prep]
+    | .dat_sg_n => [Wordlist.ces_vetsi_nsg_dat]
+    | .ins_sg_n => [Wordlist.ces_vetsi_nsg_ins]
+    | .nom_sg_f => [Wordlist.ces_vetsi_fsg_nom]
+    | .acc_sg_f => [Wordlist.ces_vetsi_fsg_acc]
+    | .gen_sg_f => [Wordlist.ces_vetsi_fsg_gen]
+    | .prep_sg_f => [Wordlist.ces_vetsi_fsg_prep]
+    | .dat_sg_f => [Wordlist.ces_vetsi_fsg_dat]
+    | .ins_sg_f => [Wordlist.ces_vetsi_fsg_ins]
+    | .nom_pl_n => [Wordlist.ces_vetsi_npl_nom]
+    | .acc_pl_n => [Wordlist.ces_vetsi_npl_acc]
+    | .gen_pl_n => [Wordlist.ces_vetsi_npl_gen]
+    | .prep_pl_n => [Wordlist.ces_vetsi_npl_prep]
+    | .dat_pl_n => [Wordlist.ces_vetsi_npl_dat]
+    | .ins_pl_n => [Wordlist.ces_vetsi_npl_ins]
+    | _ => []
+  | .ces_oba => fun
+    | .nom => [Wordlist.ces_oba_nom]
+    | .acc => [Wordlist.ces_oba_acc]
+    | .gen => [Wordlist.ces_oba_gen]
+    | .prep => [Wordlist.ces_oba_prep]
+    | .dat => [Wordlist.ces_oba_dat]
+    | .ins => [Wordlist.ces_oba_ins]
+    | _ => []
+  | .ces_stroj => fun
+    | .nom_sg => [Wordlist.ces_stroj_sg_nom]
+    | .acc_sg => [Wordlist.ces_stroj_sg_acc]
+    | .gen_sg => [Wordlist.ces_stroj_sg_gen]
+    | .prep_sg => [Wordlist.ces_stroj_sg_prep]
+    | .dat_sg => [Wordlist.ces_stroj_sg_dat]
+    | .ins_sg => [Wordlist.ces_stroj_sg_ins]
+    | .nom_pl => [Wordlist.ces_stroj_pl_nom]
+    | .acc_pl => [Wordlist.ces_stroj_pl_acc]
+    | .gen_pl => [Wordlist.ces_stroj_pl_gen]
+    | .prep_pl => [Wordlist.ces_stroj_pl_prep]
+    | .dat_pl => [Wordlist.ces_stroj_pl_dat]
+    | .ins_pl => [Wordlist.ces_stroj_pl_ins]
+    | _ => []
+  | .ces_kost => fun
+    | .nom_pl => [Wordlist.ces_kost_pl_nom]
+    | .acc_pl => [Wordlist.ces_kost_pl_acc]
+    | .gen_pl => [Wordlist.ces_kost_pl_gen]
+    | .prep_pl => [Wordlist.ces_kost_pl_prep]
+    | .dat_pl => [Wordlist.ces_kost_pl_dat]
+    | .ins_pl => [Wordlist.ces_kost_pl_ins]
+    | .nom_sg => [Wordlist.ces_kost_sg_nom]
+    | .acc_sg => [Wordlist.ces_kost_sg_acc]
+    | .gen_sg => [Wordlist.ces_kost_sg_gen]
+    | .prep_sg => [Wordlist.ces_kost_sg_prep]
+    | .dat_sg => [Wordlist.ces_kost_sg_dat]
+    | .ins_sg => [Wordlist.ces_kost_sg_ins]
+    | _ => []
+  | .ces_ten => fun
+    | .nom_pl_f => [Wordlist.ces_ty_nom]
+    | .acc_pl_f => [Wordlist.ces_ty_acc]
+    | .gen_pl_f => [Wordlist.ces_ty_gen]
+    | .prep_pl_f => [Wordlist.ces_ty_prep]
+    | .dat_pl_f => [Wordlist.ces_ty_dat]
+    | .ins_pl_f => [Wordlist.ces_ty_ins]
+    | .nom_m => [Wordlist.ces_ten_nom]
+    | .acc_m => [Wordlist.ces_ten_acc]
+    | .gen_m => [Wordlist.ces_ten_gen]
+    | .prep_m => [Wordlist.ces_ten_prep]
+    | .dat_m => [Wordlist.ces_ten_dat]
+    | .ins_m => [Wordlist.ces_ten_ins]
+    | .nom_sg_f => [Wordlist.ces_ta_nom]
+    | .acc_sg_f => [Wordlist.ces_ta_acc]
+    | .gen_sg_f => [Wordlist.ces_ta_gen]
+    | .prep_sg_f => [Wordlist.ces_ta_prep]
+    | .dat_sg_f => [Wordlist.ces_ta_dat]
+    | .ins_sg_f => [Wordlist.ces_ta_ins]
+    | _ => []
+  | .ces_vila => fun
+    | .nom_sg => [Wordlist.ces_vila_sg_nom]
+    | .acc_sg => [Wordlist.ces_vila_sg_acc]
+    | .gen_sg => [Wordlist.ces_vila_sg_gen]
+    | .prep_sg => [Wordlist.ces_vila_sg_prep]
+    | .dat_sg => [Wordlist.ces_vila_sg_dat]
+    | .ins_sg => [Wordlist.ces_vila_sg_ins]
+    | _ => []
+  | .ces_misa => fun
+    | .nom_sg => [Wordlist.ces_misa_sg_nom]
+    | .acc_sg => [Wordlist.ces_misa_sg_acc]
+    | .gen_sg => [Wordlist.ces_misa_sg_gen]
+    | .prep_sg => [Wordlist.ces_misa_sg_prep]
+    | .dat_sg => [Wordlist.ces_misa_sg_dat]
+    | .ins_sg => [Wordlist.ces_misa_sg_ins]
+    | _ => []
+  | .ces_vul => fun
+    | .nom_pl => [Wordlist.ces_vul_pl_nom]
+    | .acc_pl => [Wordlist.ces_vul_pl_acc]
+    | .gen_pl => [Wordlist.ces_vul_pl_gen]
+    | .prep_pl => [Wordlist.ces_vul_pl_prep]
+    | .dat_pl => [Wordlist.ces_vul_pl_dat]
+    | .ins_pl => [Wordlist.ces_vul_pl_ins]
+    | _ => []
+  | .ces_hoch => fun
+    | .nom_pl => [Wordlist.ces_hoch_pl_nom, Wordlist.ces_hoch_pl_2_nom]
+    | .acc_pl => [Wordlist.ces_hoch_pl_acc, Wordlist.ces_hoch_pl_2_acc]
+    | .gen_pl => [Wordlist.ces_hoch_pl_gen, Wordlist.ces_hoch_pl_2_gen]
+    | .prep_pl => [Wordlist.ces_hoch_pl_prep, Wordlist.ces_hoch_pl_2_prep]
+    | .dat_pl => [Wordlist.ces_hoch_pl_dat, Wordlist.ces_hoch_pl_2_dat]
+    | .ins_pl => [Wordlist.ces_hoch_pl_ins, Wordlist.ces_hoch_pl_2_ins]
+    | _ => []
+  | .ces_pan => fun
+    | .nom_sg => [Wordlist.ces_pan_sg_nom]
+    | .acc_sg => [Wordlist.ces_pan_sg_acc]
+    | .gen_sg => [Wordlist.ces_pan_sg_gen]
+    | .prep_sg => [Wordlist.ces_pan_sg_prep]
+    | .dat_sg => [Wordlist.ces_pan_sg_dat]
+    | .ins_sg => [Wordlist.ces_pan_sg_ins]
+    | _ => []
+  | .ces_my => fun
+    | .nom => [Wordlist.ces_my_2_nom, Wordlist.ces_my_nom]
+    | .acc => [Wordlist.ces_my_2_acc, Wordlist.ces_my_acc]
+    | .gen => [Wordlist.ces_my_2_gen, Wordlist.ces_my_gen]
+    | .prep => [Wordlist.ces_my_2_prep, Wordlist.ces_my_prep]
+    | .dat => [Wordlist.ces_my_2_dat, Wordlist.ces_my_dat]
+    | .ins => [Wordlist.ces_my_2_ins, Wordlist.ces_my_ins]
+    | _ => []
+  | .ces_ona => fun
+    | .nom => [Wordlist.ces_ona_nom]
+    | .acc => [Wordlist.ces_ona_acc]
+    | .gen => [Wordlist.ces_ona_gen]
+    | .prep => [Wordlist.ces_ona_prep]
+    | .dat => [Wordlist.ces_ona_dat]
+    | .ins => [Wordlist.ces_ona_ins]
+    | _ => []
+  | .ces_nase => fun
+    | .nom_sg_f => [Wordlist.ces_nase_fsg_nom]
+    | .acc_sg_f => [Wordlist.ces_nase_fsg_acc]
+    | .gen_sg_f => [Wordlist.ces_nase_fsg_gen]
+    | .prep_sg_f => [Wordlist.ces_nase_fsg_prep]
+    | .dat_sg_f => [Wordlist.ces_nase_fsg_dat]
+    | .ins_sg_f => [Wordlist.ces_nase_fsg_ins]
+    | .nom_sg_n => [Wordlist.ces_nase_nsg_nom]
+    | .acc_sg_n => [Wordlist.ces_nase_nsg_acc]
+    | .gen_sg_n => [Wordlist.ces_nase_nsg_gen]
+    | .prep_sg_n => [Wordlist.ces_nase_nsg_prep]
+    | .dat_sg_n => [Wordlist.ces_nase_nsg_dat]
+    | .ins_sg_n => [Wordlist.ces_nase_nsg_ins]
+    | _ => []
+  | .ces_zatez => fun
+    | .nom_sg => [Wordlist.ces_zatez_sg_nom]
+    | .acc_sg => [Wordlist.ces_zatez_sg_acc]
+    | .gen_sg => [Wordlist.ces_zatez_sg_gen]
+    | .prep_sg => [Wordlist.ces_zatez_sg_prep]
+    | .dat_sg => [Wordlist.ces_zatez_sg_dat]
+    | .ins_sg => [Wordlist.ces_zatez_sg_ins]
+    | _ => []
+  | .ces_zena => fun
+    | .nom_sg => [Wordlist.ces_zena_sg_nom]
+    | .acc_sg => [Wordlist.ces_zena_sg_acc]
+    | .gen_sg => [Wordlist.ces_zena_sg_gen]
+    | .prep_sg => [Wordlist.ces_zena_sg_prep]
+    | .dat_sg => [Wordlist.ces_zena_sg_dat]
+    | .ins_sg => [Wordlist.ces_zena_sg_ins]
+    | .nom_pl => [Wordlist.ces_zena_pl_nom]
+    | .acc_pl => [Wordlist.ces_zena_pl_acc]
+    | .gen_pl => [Wordlist.ces_zena_pl_gen]
+    | .prep_pl => [Wordlist.ces_zena_pl_prep]
+    | .dat_pl => [Wordlist.ces_zena_pl_dat]
+    | .ins_pl => [Wordlist.ces_zena_pl_ins]
+    | _ => []
+  | .ces_kluk => fun
+    | .nom_pl => [Wordlist.ces_kluk_pl_nom, Wordlist.ces_kluk_pl_colloquial_nom]
+    | .acc_pl => [Wordlist.ces_kluk_pl_acc, Wordlist.ces_kluk_pl_colloquial_acc]
+    | .gen_pl => [Wordlist.ces_kluk_pl_gen, Wordlist.ces_kluk_pl_colloquial_gen]
+    | .prep_pl => [Wordlist.ces_kluk_pl_prep, Wordlist.ces_kluk_pl_colloquial_prep]
+    | .dat_pl => [Wordlist.ces_kluk_pl_dat, Wordlist.ces_kluk_pl_colloquial_dat]
+    | .ins_pl => [Wordlist.ces_kluk_pl_ins, Wordlist.ces_kluk_pl_colloquial_ins]
+    | _ => []
+  | .ces_pisen => fun
+    | .nom_pl => [Wordlist.ces_pisen_pl_nom]
+    | .acc_pl => [Wordlist.ces_pisen_pl_acc]
+    | .gen_pl => [Wordlist.ces_pisen_pl_gen]
+    | .prep_pl => [Wordlist.ces_pisen_pl_prep]
+    | .dat_pl => [Wordlist.ces_pisen_pl_dat]
+    | .ins_pl => [Wordlist.ces_pisen_pl_ins]
+    | _ => []
+  | .ces_hrad => fun
+    | .nom_sg => [Wordlist.ces_hrad_sg_nom]
+    | .acc_sg => [Wordlist.ces_hrad_sg_acc]
+    | .gen_sg => [Wordlist.ces_hrad_sg_gen]
+    | .prep_sg => [Wordlist.ces_hrad_sg_prep]
+    | .dat_sg => [Wordlist.ces_hrad_sg_dat]
+    | .ins_sg => [Wordlist.ces_hrad_sg_ins]
+    | _ => []
+  | .ces_mesto => fun
+    | .nom_sg => [Wordlist.ces_mesto_sg_nom]
+    | .acc_sg => [Wordlist.ces_mesto_sg_acc]
+    | .gen_sg => [Wordlist.ces_mesto_sg_gen]
+    | .prep_sg => [Wordlist.ces_mesto_sg_prep]
+    | .dat_sg => [Wordlist.ces_mesto_sg_dat]
+    | .ins_sg => [Wordlist.ces_mesto_sg_ins]
+    | _ => []
+  | .ces_ono => fun
+    | .nom => [Wordlist.ces_ono_nom]
+    | .acc => [Wordlist.ces_ono_acc]
+    | .gen => [Wordlist.ces_ono_gen]
+    | .prep => [Wordlist.ces_ono_prep]
+    | .dat => [Wordlist.ces_ono_dat]
+    | .ins => [Wordlist.ces_ono_ins]
+    | _ => []
+  | .ces_oni => fun
+    | .nom_pl => [Wordlist.ces_ona_npl_nom]
+    | .acc_pl => [Wordlist.ces_ona_npl_acc]
+    | .gen_pl => [Wordlist.ces_ona_npl_gen]
+    | .prep_pl => [Wordlist.ces_ona_npl_prep]
+    | .dat_pl => [Wordlist.ces_ona_npl_dat]
+    | .ins_pl => [Wordlist.ces_ona_npl_ins]
+    | _ => []
+  | .ces_dva => fun
+    | .nom_m => [Wordlist.ces_dva_nom]
+    | .acc_m => [Wordlist.ces_dva_acc]
+    | .gen_m => [Wordlist.ces_dva_gen]
+    | .prep_m => [Wordlist.ces_dva_prep]
+    | .dat_m => [Wordlist.ces_dva_dat]
+    | .ins_m => [Wordlist.ces_dva_ins]
+    | _ => []
+  | .ces_pet => fun
+    | .nom => [Wordlist.ces_pet_nom]
+    | .acc => [Wordlist.ces_pet_acc]
+    | .gen => [Wordlist.ces_pet_gen]
+    | .prep => [Wordlist.ces_pet_prep]
+    | .dat => [Wordlist.ces_pet_dat]
+    | .ins => [Wordlist.ces_pet_ins]
+    | _ => []
+  | .slk_ona => fun
+    | .nom => [Wordlist.slk_ona_nom]
+    | .acc => [Wordlist.slk_ona_acc]
+    | .gen => [Wordlist.slk_ona_gen]
+    | .prep => [Wordlist.slk_ona_prep]
+    | .dat => [Wordlist.slk_ona_dat]
+    | .ins => [Wordlist.slk_ona_ins]
+    | _ => []
+  | .slk_nase => fun
+    | .nom_sg_f => [Wordlist.slk_nase_fsg_nom]
+    | .acc_sg_f => [Wordlist.slk_nase_fsg_acc]
+    | .gen_sg_f => [Wordlist.slk_nase_fsg_gen]
+    | .prep_sg_f => [Wordlist.slk_nase_fsg_prep]
+    | .dat_sg_f => [Wordlist.slk_nase_fsg_dat]
+    | .ins_sg_f => [Wordlist.slk_nase_fsg_ins]
+    | _ => []
+  | .slk_ulica => fun
+    | .nom_sg => [Wordlist.slk_ulica_sg_nom]
+    | .acc_sg => [Wordlist.slk_ulica_sg_acc]
+    | .gen_sg => [Wordlist.slk_ulica_sg_gen]
+    | .prep_sg => [Wordlist.slk_ulica_sg_prep]
+    | .dat_sg => [Wordlist.slk_ulica_sg_dat]
+    | .ins_sg => [Wordlist.slk_ulica_sg_ins]
+    | _ => []
+  | .slk_tlac => fun
+    | .nom_sg => [Wordlist.slk_tlac_sg_nom]
+    | .acc_sg => [Wordlist.slk_tlac_sg_acc]
+    | .gen_sg => [Wordlist.slk_tlac_sg_gen]
+    | .prep_sg => [Wordlist.slk_tlac_sg_prep]
+    | .dat_sg => [Wordlist.slk_tlac_sg_dat]
+    | .ins_sg => [Wordlist.slk_tlac_sg_ins]
+    | _ => []
+  | .ukr_kraj => fun
+    | .nom_sg => [Wordlist.ukr_kraj_sg_nom, Wordlist.ukr_kraj_sg_2_nom]
+    | .acc_sg => [Wordlist.ukr_kraj_sg_acc, Wordlist.ukr_kraj_sg_2_acc]
+    | .gen_sg => [Wordlist.ukr_kraj_sg_gen, Wordlist.ukr_kraj_sg_2_gen]
+    | .prep_sg => [Wordlist.ukr_kraj_sg_prep, Wordlist.ukr_kraj_sg_2_prep]
+    | .dat_sg => [Wordlist.ukr_kraj_sg_dat, Wordlist.ukr_kraj_sg_2_dat]
+    | .ins_sg => [Wordlist.ukr_kraj_sg_ins, Wordlist.ukr_kraj_sg_2_ins]
+    | _ => []
+  | .ukr_velykyj => fun
+    | .nom_pl => [Wordlist.ukr_velykyj_pl_nom]
+    | .acc_pl => [Wordlist.ukr_velykyj_pl_acc]
+    | .gen_pl => [Wordlist.ukr_velykyj_pl_gen]
+    | .prep_pl => [Wordlist.ukr_velykyj_pl_prep]
+    | .dat_pl => [Wordlist.ukr_velykyj_pl_dat]
+    | .ins_pl => [Wordlist.ukr_velykyj_pl_ins]
+    | .nom_sg_m => [Wordlist.ukr_velykyj_msg_nom, Wordlist.ukr_velykyj_msg_2_nom]
+    | .acc_sg_m => [Wordlist.ukr_velykyj_msg_acc, Wordlist.ukr_velykyj_msg_2_acc]
+    | .gen_sg_m => [Wordlist.ukr_velykyj_msg_gen, Wordlist.ukr_velykyj_msg_2_gen]
+    | .prep_sg_m => [Wordlist.ukr_velykyj_msg_prep, Wordlist.ukr_velykyj_msg_2_prep]
+    | .dat_sg_m => [Wordlist.ukr_velykyj_msg_dat, Wordlist.ukr_velykyj_msg_2_dat]
+    | .ins_sg_m => [Wordlist.ukr_velykyj_msg_ins, Wordlist.ukr_velykyj_msg_2_ins]
+    | _ => []
+  | .ukr_znannja => fun
+    | .nom_sg => [Wordlist.ukr_znannja_sg_nom]
+    | .acc_sg => [Wordlist.ukr_znannja_sg_acc]
+    | .gen_sg => [Wordlist.ukr_znannja_sg_gen]
+    | .prep_sg => [Wordlist.ukr_znannja_sg_prep]
+    | .dat_sg => [Wordlist.ukr_znannja_sg_dat]
+    | .ins_sg => [Wordlist.ukr_znannja_sg_ins]
+    | _ => []
+  | .ukr_my => fun
+    | .nom => [Wordlist.ukr_my_nom]
+    | .acc => [Wordlist.ukr_my_acc]
+    | .gen => [Wordlist.ukr_my_gen]
+    | .prep => [Wordlist.ukr_my_prep]
+    | .dat => [Wordlist.ukr_my_dat]
+    | .ins => [Wordlist.ukr_my_ins]
+    | _ => []
+  | .ukr_kasyr => fun
+    | .nom_sg => [Wordlist.ukr_kasyr_sg_nom]
+    | .acc_sg => [Wordlist.ukr_kasyr_sg_acc]
+    | .gen_sg => [Wordlist.ukr_kasyr_sg_gen]
+    | .prep_sg => [Wordlist.ukr_kasyr_sg_prep]
+    | .dat_sg => [Wordlist.ukr_kasyr_sg_dat]
+    | .ins_sg => [Wordlist.ukr_kasyr_sg_ins]
+    | .nom_pl => [Wordlist.ukr_kasyr_pl_nom]
+    | .acc_pl => [Wordlist.ukr_kasyr_pl_acc]
+    | .gen_pl => [Wordlist.ukr_kasyr_pl_gen]
+    | .prep_pl => [Wordlist.ukr_kasyr_pl_prep]
+    | .dat_pl => [Wordlist.ukr_kasyr_pl_dat]
+    | .ins_pl => [Wordlist.ukr_kasyr_pl_ins]
+    | _ => []
+  | .ukr_maty => fun
+    | .nom_sg => [Wordlist.ukr_maty_sg_nom]
+    | .acc_sg => [Wordlist.ukr_maty_sg_acc]
+    | .gen_sg => [Wordlist.ukr_maty_sg_gen]
+    | .prep_sg => [Wordlist.ukr_maty_sg_prep]
+    | .dat_sg => [Wordlist.ukr_maty_sg_dat]
+    | .ins_sg => [Wordlist.ukr_maty_sg_ins]
+    | _ => []
+  | .ukr_ruka => fun
+    | .nom_sg => [Wordlist.ukr_ruka_sg_nom]
+    | .acc_sg => [Wordlist.ukr_ruka_sg_acc]
+    | .gen_sg => [Wordlist.ukr_ruka_sg_gen]
+    | .prep_sg => [Wordlist.ukr_ruka_sg_prep]
+    | .dat_sg => [Wordlist.ukr_ruka_sg_dat]
+    | .ins_sg => [Wordlist.ukr_ruka_sg_ins]
+    | _ => []
+  | .ukr_ja => fun
+    | .nom => [Wordlist.ukr_ja_nom]
+    | .acc => [Wordlist.ukr_ja_acc]
+    | .gen => [Wordlist.ukr_ja_gen]
+    | .prep => [Wordlist.ukr_ja_prep]
+    | .dat => [Wordlist.ukr_ja_dat]
+    | .ins => [Wordlist.ukr_ja_ins]
+    | _ => []
+  | .ukr_sto => fun
+    | .nom => [Wordlist.ukr_sto_nom]
+    | .acc => [Wordlist.ukr_sto_acc]
+    | .gen => [Wordlist.ukr_sto_gen]
+    | .prep => [Wordlist.ukr_sto_prep]
+    | .dat => [Wordlist.ukr_sto_dat]
+    | .ins => [Wordlist.ukr_sto_ins]
+    | _ => []
+  | .ukr_bezkrajij => fun
+    | .nom_sg_m => [Wordlist.ukr_bezkrajij_msg_nom, Wordlist.ukr_bezkrajij_msg_2_nom]
+    | .acc_sg_m => [Wordlist.ukr_bezkrajij_msg_acc, Wordlist.ukr_bezkrajij_msg_2_acc]
+    | .gen_sg_m => [Wordlist.ukr_bezkrajij_msg_gen, Wordlist.ukr_bezkrajij_msg_2_gen]
+    | .prep_sg_m => [Wordlist.ukr_bezkrajij_msg_prep, Wordlist.ukr_bezkrajij_msg_2_prep]
+    | .dat_sg_m => [Wordlist.ukr_bezkrajij_msg_dat, Wordlist.ukr_bezkrajij_msg_2_dat]
+    | .ins_sg_m => [Wordlist.ukr_bezkrajij_msg_ins, Wordlist.ukr_bezkrajij_msg_2_ins]
+    | _ => []
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 def srp_sin_sg.paradigm : Paradigm Cell :=
   { id := "srp_sin_sg", lexeme := Lexemes.srp_sin,
@@ -7010,6 +7957,14 @@ def ces_hoch_pl.paradigm : Paradigm Cell :=
       ⟨"caha-2009", "(35)"⟩
     ] }
 
+def ces_hoch_pl_2.paradigm : Paradigm Cell :=
+  { id := "ces_hoch_pl_2", lexeme := Lexemes.ces_hoch,
+    forms := [ces_hoch_pl_2_nom, ces_hoch_pl_2_acc, ces_hoch_pl_2_gen, ces_hoch_pl_2_prep,
+      ces_hoch_pl_2_dat, ces_hoch_pl_2_ins],
+    source := [
+      ⟨"caha-2009", "(52)"⟩
+    ] }
+
 def ces_pan_sg.paradigm : Paradigm Cell :=
   { id := "ces_pan_sg", lexeme := Lexemes.ces_pan,
     forms := [ces_pan_sg_nom, ces_pan_sg_acc, ces_pan_sg_gen, ces_pan_sg_prep, ces_pan_sg_dat,
@@ -7359,9 +8314,9 @@ def ukr_velykyj_msg_2.paradigm : Paradigm Cell :=
     ] }
 
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.srp_sin, Lexemes.srp_grad, Lexemes.srp_muz, Lexemes.srp_selo,
-  Lexemes.srp_srce, Lexemes.srp_ovca, Lexemes.srp_smrt, Lexemes.srp_ja, Lexemes.srp_ti,
-  Lexemes.srp_on, Lexemes.srp_ona, Lexemes.srp_mi, Lexemes.srp_vi, Lexemes.srp_oni,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.srp_sin, Lexemes.srp_grad, Lexemes.srp_muz,
+  Lexemes.srp_selo, Lexemes.srp_srce, Lexemes.srp_ovca, Lexemes.srp_smrt, Lexemes.srp_ja,
+  Lexemes.srp_ti, Lexemes.srp_on, Lexemes.srp_ona, Lexemes.srp_mi, Lexemes.srp_vi, Lexemes.srp_oni,
   Lexemes.slv_miza, Lexemes.slv_breskev, Lexemes.slv_jabolko, Lexemes.slv_kmet, Lexemes.slv_jaz,
   Lexemes.slv_moj, Lexemes.slv_dva, Lexemes.slv_mi, Lexemes.slv_midva, Lexemes.slv_nit,
   Lexemes.slv_gospa, Lexemes.slv_dan, Lexemes.slv_racunovodja, Lexemes.slv_ta, Lexemes.slv_potnik,
@@ -7438,29 +8393,30 @@ def all : List (Form Cell) := [srp_sin_sg_nom, srp_sin_sg_acc, srp_sin_sg_gen, s
   ces_misa_sg_acc, ces_misa_sg_gen, ces_misa_sg_prep, ces_misa_sg_dat, ces_misa_sg_ins,
   ces_vul_pl_nom, ces_vul_pl_acc, ces_vul_pl_gen, ces_vul_pl_prep, ces_vul_pl_dat, ces_vul_pl_ins,
   ces_hoch_pl_nom, ces_hoch_pl_acc, ces_hoch_pl_gen, ces_hoch_pl_prep, ces_hoch_pl_dat,
-  ces_hoch_pl_ins, ces_pan_sg_nom, ces_pan_sg_acc, ces_pan_sg_gen, ces_pan_sg_prep, ces_pan_sg_dat,
-  ces_pan_sg_ins, ces_ten_nom, ces_ten_acc, ces_ten_gen, ces_ten_prep, ces_ten_dat, ces_ten_ins,
-  ces_my_2_nom, ces_my_2_acc, ces_my_2_gen, ces_my_2_prep, ces_my_2_dat, ces_my_2_ins, ces_ona_nom,
-  ces_ona_acc, ces_ona_gen, ces_ona_prep, ces_ona_dat, ces_ona_ins, ces_nase_fsg_nom,
-  ces_nase_fsg_acc, ces_nase_fsg_gen, ces_nase_fsg_prep, ces_nase_fsg_dat, ces_nase_fsg_ins,
-  ces_zatez_sg_nom, ces_zatez_sg_acc, ces_zatez_sg_gen, ces_zatez_sg_prep, ces_zatez_sg_dat,
-  ces_zatez_sg_ins, ces_zena_sg_nom, ces_zena_sg_acc, ces_zena_sg_gen, ces_zena_sg_prep,
-  ces_zena_sg_dat, ces_zena_sg_ins, ces_kluk_pl_nom, ces_kluk_pl_acc, ces_kluk_pl_gen,
-  ces_kluk_pl_prep, ces_kluk_pl_dat, ces_kluk_pl_ins, ces_kluk_pl_colloquial_nom,
-  ces_kluk_pl_colloquial_acc, ces_kluk_pl_colloquial_gen, ces_kluk_pl_colloquial_prep,
-  ces_kluk_pl_colloquial_dat, ces_kluk_pl_colloquial_ins, ces_muz_pl_colloquial_nom,
-  ces_muz_pl_colloquial_acc, ces_muz_pl_colloquial_gen, ces_muz_pl_colloquial_prep,
-  ces_muz_pl_colloquial_dat, ces_muz_pl_colloquial_ins, ces_zena_pl_nom, ces_zena_pl_acc,
-  ces_zena_pl_gen, ces_zena_pl_prep, ces_zena_pl_dat, ces_zena_pl_ins, ces_pisen_pl_nom,
-  ces_pisen_pl_acc, ces_pisen_pl_gen, ces_pisen_pl_prep, ces_pisen_pl_dat, ces_pisen_pl_ins,
-  ces_dobry_mpl_nom, ces_dobry_mpl_acc, ces_dobry_mpl_gen, ces_dobry_mpl_prep, ces_dobry_mpl_dat,
-  ces_dobry_mpl_ins, ces_kost_sg_nom, ces_kost_sg_acc, ces_kost_sg_gen, ces_kost_sg_prep,
-  ces_kost_sg_dat, ces_kost_sg_ins, ces_hrad_sg_nom, ces_hrad_sg_acc, ces_hrad_sg_gen,
-  ces_hrad_sg_prep, ces_hrad_sg_dat, ces_hrad_sg_ins, ces_my_nom, ces_my_acc, ces_my_gen,
-  ces_my_prep, ces_my_dat, ces_my_ins, ces_mesto_sg_nom, ces_mesto_sg_acc, ces_mesto_sg_gen,
-  ces_mesto_sg_prep, ces_mesto_sg_dat, ces_mesto_sg_ins, ces_vetsi_nsg_nom, ces_vetsi_nsg_acc,
-  ces_vetsi_nsg_gen, ces_vetsi_nsg_prep, ces_vetsi_nsg_dat, ces_vetsi_nsg_ins, ces_ono_nom,
-  ces_ono_acc, ces_ono_gen, ces_ono_prep, ces_ono_dat, ces_ono_ins, ces_nase_nsg_nom,
+  ces_hoch_pl_ins, ces_hoch_pl_2_nom, ces_hoch_pl_2_acc, ces_hoch_pl_2_gen, ces_hoch_pl_2_prep,
+  ces_hoch_pl_2_dat, ces_hoch_pl_2_ins, ces_pan_sg_nom, ces_pan_sg_acc, ces_pan_sg_gen,
+  ces_pan_sg_prep, ces_pan_sg_dat, ces_pan_sg_ins, ces_ten_nom, ces_ten_acc, ces_ten_gen,
+  ces_ten_prep, ces_ten_dat, ces_ten_ins, ces_my_2_nom, ces_my_2_acc, ces_my_2_gen, ces_my_2_prep,
+  ces_my_2_dat, ces_my_2_ins, ces_ona_nom, ces_ona_acc, ces_ona_gen, ces_ona_prep, ces_ona_dat,
+  ces_ona_ins, ces_nase_fsg_nom, ces_nase_fsg_acc, ces_nase_fsg_gen, ces_nase_fsg_prep,
+  ces_nase_fsg_dat, ces_nase_fsg_ins, ces_zatez_sg_nom, ces_zatez_sg_acc, ces_zatez_sg_gen,
+  ces_zatez_sg_prep, ces_zatez_sg_dat, ces_zatez_sg_ins, ces_zena_sg_nom, ces_zena_sg_acc,
+  ces_zena_sg_gen, ces_zena_sg_prep, ces_zena_sg_dat, ces_zena_sg_ins, ces_kluk_pl_nom,
+  ces_kluk_pl_acc, ces_kluk_pl_gen, ces_kluk_pl_prep, ces_kluk_pl_dat, ces_kluk_pl_ins,
+  ces_kluk_pl_colloquial_nom, ces_kluk_pl_colloquial_acc, ces_kluk_pl_colloquial_gen,
+  ces_kluk_pl_colloquial_prep, ces_kluk_pl_colloquial_dat, ces_kluk_pl_colloquial_ins,
+  ces_muz_pl_colloquial_nom, ces_muz_pl_colloquial_acc, ces_muz_pl_colloquial_gen,
+  ces_muz_pl_colloquial_prep, ces_muz_pl_colloquial_dat, ces_muz_pl_colloquial_ins, ces_zena_pl_nom,
+  ces_zena_pl_acc, ces_zena_pl_gen, ces_zena_pl_prep, ces_zena_pl_dat, ces_zena_pl_ins,
+  ces_pisen_pl_nom, ces_pisen_pl_acc, ces_pisen_pl_gen, ces_pisen_pl_prep, ces_pisen_pl_dat,
+  ces_pisen_pl_ins, ces_dobry_mpl_nom, ces_dobry_mpl_acc, ces_dobry_mpl_gen, ces_dobry_mpl_prep,
+  ces_dobry_mpl_dat, ces_dobry_mpl_ins, ces_kost_sg_nom, ces_kost_sg_acc, ces_kost_sg_gen,
+  ces_kost_sg_prep, ces_kost_sg_dat, ces_kost_sg_ins, ces_hrad_sg_nom, ces_hrad_sg_acc,
+  ces_hrad_sg_gen, ces_hrad_sg_prep, ces_hrad_sg_dat, ces_hrad_sg_ins, ces_my_nom, ces_my_acc,
+  ces_my_gen, ces_my_prep, ces_my_dat, ces_my_ins, ces_mesto_sg_nom, ces_mesto_sg_acc,
+  ces_mesto_sg_gen, ces_mesto_sg_prep, ces_mesto_sg_dat, ces_mesto_sg_ins, ces_vetsi_nsg_nom,
+  ces_vetsi_nsg_acc, ces_vetsi_nsg_gen, ces_vetsi_nsg_prep, ces_vetsi_nsg_dat, ces_vetsi_nsg_ins,
+  ces_ono_nom, ces_ono_acc, ces_ono_gen, ces_ono_prep, ces_ono_dat, ces_ono_ins, ces_nase_nsg_nom,
   ces_nase_nsg_acc, ces_nase_nsg_gen, ces_nase_nsg_prep, ces_nase_nsg_dat, ces_nase_nsg_ins,
   ces_vetsi_fsg_nom, ces_vetsi_fsg_acc, ces_vetsi_fsg_gen, ces_vetsi_fsg_prep, ces_vetsi_fsg_dat,
   ces_vetsi_fsg_ins, ces_vetsi_npl_nom, ces_vetsi_npl_acc, ces_vetsi_npl_gen, ces_vetsi_npl_prep,
@@ -7496,9 +8452,6 @@ def all : List (Form Cell) := [srp_sin_sg_nom, srp_sin_sg_acc, srp_sin_sg_gen, s
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
-
 /-- Every paradigm of the data. -/
 def paradigms : List (Paradigm Cell) := [srp_sin_sg.paradigm, srp_grad_sg.paradigm,
   srp_muz_sg.paradigm, srp_selo_sg.paradigm, srp_srce_sg.paradigm, srp_ovca_sg.paradigm,
@@ -7514,13 +8467,14 @@ def paradigms : List (Paradigm Cell) := [srp_sin_sg.paradigm, srp_grad_sg.paradi
   ces_muz_sg.paradigm, ces_dobry_fsg.paradigm, ces_dobry_mpl_2.paradigm, ces_vetsi_msg.paradigm,
   ces_oba.paradigm, ces_stroj_sg.paradigm, ces_stroj_pl.paradigm, ces_kost_pl.paradigm,
   ces_ty.paradigm, ces_vila_sg.paradigm, ces_misa_sg.paradigm, ces_vul_pl.paradigm,
-  ces_hoch_pl.paradigm, ces_pan_sg.paradigm, ces_ten.paradigm, ces_my_2.paradigm, ces_ona.paradigm,
-  ces_nase_fsg.paradigm, ces_zatez_sg.paradigm, ces_zena_sg.paradigm, ces_kluk_pl.paradigm,
-  ces_kluk_pl_colloquial.paradigm, ces_muz_pl_colloquial.paradigm, ces_zena_pl.paradigm,
-  ces_pisen_pl.paradigm, ces_dobry_mpl.paradigm, ces_kost_sg.paradigm, ces_hrad_sg.paradigm,
-  ces_my.paradigm, ces_mesto_sg.paradigm, ces_vetsi_nsg.paradigm, ces_ono.paradigm,
-  ces_nase_nsg.paradigm, ces_vetsi_fsg.paradigm, ces_vetsi_npl.paradigm, ces_ona_npl.paradigm,
-  ces_ta.paradigm, ces_dva.paradigm, ces_pet.paradigm, slk_ona.paradigm, slk_nase_fsg.paradigm,
+  ces_hoch_pl.paradigm, ces_hoch_pl_2.paradigm, ces_pan_sg.paradigm, ces_ten.paradigm,
+  ces_my_2.paradigm, ces_ona.paradigm, ces_nase_fsg.paradigm, ces_zatez_sg.paradigm,
+  ces_zena_sg.paradigm, ces_kluk_pl.paradigm, ces_kluk_pl_colloquial.paradigm,
+  ces_muz_pl_colloquial.paradigm, ces_zena_pl.paradigm, ces_pisen_pl.paradigm,
+  ces_dobry_mpl.paradigm, ces_kost_sg.paradigm, ces_hrad_sg.paradigm, ces_my.paradigm,
+  ces_mesto_sg.paradigm, ces_vetsi_nsg.paradigm, ces_ono.paradigm, ces_nase_nsg.paradigm,
+  ces_vetsi_fsg.paradigm, ces_vetsi_npl.paradigm, ces_ona_npl.paradigm, ces_ta.paradigm,
+  ces_dva.paradigm, ces_pet.paradigm, slk_ona.paradigm, slk_nase_fsg.paradigm,
   slk_ulica_sg.paradigm, slk_tlac_sg.paradigm, ukr_kraj_sg.paradigm, ukr_velykyj_pl.paradigm,
   ukr_znannja_sg.paradigm, ukr_my.paradigm, ukr_kasyr_sg.paradigm, ukr_kasyr_pl.paradigm,
   ukr_maty_sg.paradigm, ukr_ruka_sg.paradigm, ukr_ja.paradigm, ukr_velykyj_msg.paradigm,

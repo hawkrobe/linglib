@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Alderete2001`: word forms
@@ -26,128 +27,201 @@ inductive OORelation where
   | exchange
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The features of a cell, its Universal Dependencies features. -/
+abbrev Features := UD.MorphFeatures
 
-/-- The singular cell, `Number=Sing`. -/
-def sg : Cell := { number := ↑UD.Number.Sing }
+/-- The cells of the source's tables. -/
+inductive Cell where
+  /-- The singular cell, `Number=Sing`. -/
+  | sg
+  /-- The plural cell, `Number=Plur`. -/
+  | pl
+  /-- The conditional cell, `Mood=Cnd`. -/
+  | cnd
+  /-- The masculine cell, `Gender=Masc`. -/
+  | masc
+  /-- The feminine cell, `Gender=Fem`. -/
+  | fem
+  /-- The comparative cell, `Degree=Cmp`. -/
+  | cmp
+  deriving DecidableEq, Repr, Fintype
 
-/-- The plural cell, `Number=Plur`. -/
-def pl : Cell := { number := ↑UD.Number.Plur }
+/-- The features of each cell. -/
+def Cell.features : Cell → Features
+  | .sg => { number := ↑UD.Number.Sing }
+  | .pl => { number := ↑UD.Number.Plur }
+  | .cnd => { mood := ↑UD.Mood.Cnd }
+  | .masc => { gender := ↑UD.Gender.Masc }
+  | .fem => { gender := ↑UD.Gender.Fem }
+  | .cmp => { degree := ↑UD.Degree.Cmp }
 
-/-- The conditional cell, `Mood=Cnd`. -/
-def cnd : Cell := { mood := ↑UD.Mood.Cnd }
+/-- The cells, in the order of the data. -/
+def Cell.all : List Cell := [.sg, .pl, .cnd, .masc, .fem, .cmp]
 
-/-- The masculine cell, `Gender=Masc`. -/
-def masc : Cell := { gender := ↑UD.Gender.Masc }
-
-/-- The feminine cell, `Gender=Fem`. -/
-def fem : Cell := { gender := ↑UD.Gender.Fem }
-
-/-- The comparative cell, `Degree=Cmp`. -/
-def cmp : Cell := { degree := ↑UD.Degree.Cmp }
-
-def Lexemes.arm : Lexeme :=
+def Lexemes.arm : CLDF.Wordlist.Lexeme :=
   { id := "arm", languageId := "luok1236", parameterId := "arm", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.walking_stick : Lexeme :=
+def Lexemes.walking_stick : CLDF.Wordlist.Lexeme :=
   { id := "walking_stick", languageId := "luok1236", parameterId := "walking_stick",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.bone : Lexeme :=
+def Lexemes.bone : CLDF.Wordlist.Lexeme :=
   { id := "bone", languageId := "luok1236", parameterId := "bone", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.brother : Lexeme :=
+def Lexemes.brother : CLDF.Wordlist.Lexeme :=
   { id := "brother", languageId := "luok1236", parameterId := "brother", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.read : Lexeme :=
+def Lexemes.read : CLDF.Wordlist.Lexeme :=
   { id := "read", languageId := "nucl1643", variety := "Tokyo", parameterId := "read",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.call : Lexeme :=
+def Lexemes.call : CLDF.Wordlist.Lexeme :=
   { id := "call", languageId := "nucl1643", variety := "Tokyo", parameterId := "call",
     pos := ↑UD.UPOS.VERB }
 
-def Lexemes.oily : Lexeme :=
+def Lexemes.oily : CLDF.Wordlist.Lexeme :=
   { id := "oily", languageId := "nucl1643", variety := "Tokyo", parameterId := "oily",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.sniffily : Lexeme :=
+def Lexemes.sniffily : CLDF.Wordlist.Lexeme :=
   { id := "sniffily", languageId := "nucl1643", variety := "Tokyo", parameterId := "sniffily",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.childish : Lexeme :=
+def Lexemes.childish : CLDF.Wordlist.Lexeme :=
   { id := "childish", languageId := "nucl1643", variety := "Tokyo", parameterId := "childish",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.coquettish : Lexeme :=
+def Lexemes.coquettish : CLDF.Wordlist.Lexeme :=
   { id := "coquettish", languageId := "nucl1643", variety := "Tokyo", parameterId := "coquettish",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.zealous : Lexeme :=
+def Lexemes.zealous : CLDF.Wordlist.Lexeme :=
   { id := "zealous", languageId := "nucl1643", variety := "Tokyo", parameterId := "zealous",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.affected : Lexeme :=
+def Lexemes.affected : CLDF.Wordlist.Lexeme :=
   { id := "affected", languageId := "nucl1643", variety := "Tokyo", parameterId := "affected",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.native_of_tokyo : Lexeme :=
+def Lexemes.native_of_tokyo : CLDF.Wordlist.Lexeme :=
   { id := "native_of_tokyo", languageId := "nucl1643", variety := "Tokyo",
     parameterId := "native_of_tokyo", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.native_of_nigata : Lexeme :=
+def Lexemes.native_of_nigata : CLDF.Wordlist.Lexeme :=
   { id := "native_of_nigata", languageId := "nucl1643", variety := "Tokyo",
     parameterId := "native_of_nigata", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.native_of_osaka : Lexeme :=
+def Lexemes.native_of_osaka : CLDF.Wordlist.Lexeme :=
   { id := "native_of_osaka", languageId := "nucl1643", variety := "Tokyo",
     parameterId := "native_of_osaka", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.native_of_kobe : Lexeme :=
+def Lexemes.native_of_kobe : CLDF.Wordlist.Lexeme :=
   { id := "native_of_kobe", languageId := "nucl1643", variety := "Tokyo",
     parameterId := "native_of_kobe", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.native_of_nagoya : Lexeme :=
+def Lexemes.native_of_nagoya : CLDF.Wordlist.Lexeme :=
   { id := "native_of_nagoya", languageId := "nucl1643", variety := "Tokyo",
     parameterId := "native_of_nagoya", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.native_of_new_york : Lexeme :=
+def Lexemes.native_of_new_york : CLDF.Wordlist.Lexeme :=
   { id := "native_of_new_york", languageId := "nucl1643", variety := "Tokyo",
     parameterId := "native_of_new_york", pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.edge : Lexeme :=
+def Lexemes.edge : CLDF.Wordlist.Lexeme :=
   { id := "edge", languageId := "nucl1643", variety := "Tokyo", parameterId := "edge",
     pos := ↑UD.UPOS.NOUN }
 
-def Lexemes.wise : Lexeme :=
+def Lexemes.wise : CLDF.Wordlist.Lexeme :=
   { id := "wise", languageId := "limb1263", variety := "Maasbracht", parameterId := "wise",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.stiff : Lexeme :=
+def Lexemes.stiff : CLDF.Wordlist.Lexeme :=
   { id := "stiff", languageId := "limb1263", variety := "Maasbracht", parameterId := "stiff",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.bald : Lexeme :=
+def Lexemes.bald : CLDF.Wordlist.Lexeme :=
   { id := "bald", languageId := "limb1263", variety := "Maasbracht", parameterId := "bald",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.paralysed : Lexeme :=
+def Lexemes.paralysed : CLDF.Wordlist.Lexeme :=
   { id := "paralysed", languageId := "limb1263", variety := "Maasbracht",
     parameterId := "paralysed", pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.refined : Lexeme :=
+def Lexemes.refined : CLDF.Wordlist.Lexeme :=
   { id := "refined", languageId := "limb1263", variety := "Maasbracht", parameterId := "refined",
     pos := ↑UD.UPOS.ADJ }
 
-def Lexemes.tough : Lexeme :=
+def Lexemes.tough : CLDF.Wordlist.Lexeme :=
   { id := "tough", languageId := "limb1263", variety := "Maasbracht", parameterId := "tough",
     pos := ↑UD.UPOS.ADJ }
 
-def arm_sg : Form Cell :=
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | arm
+  | walking_stick
+  | bone
+  | brother
+  | read
+  | call
+  | oily
+  | sniffily
+  | childish
+  | coquettish
+  | zealous
+  | affected
+  | native_of_tokyo
+  | native_of_nigata
+  | native_of_osaka
+  | native_of_kobe
+  | native_of_nagoya
+  | native_of_new_york
+  | edge
+  | wise
+  | stiff
+  | bald
+  | paralysed
+  | refined
+  | tough
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .arm => Lexemes.arm
+  | .walking_stick => Lexemes.walking_stick
+  | .bone => Lexemes.bone
+  | .brother => Lexemes.brother
+  | .read => Lexemes.read
+  | .call => Lexemes.call
+  | .oily => Lexemes.oily
+  | .sniffily => Lexemes.sniffily
+  | .childish => Lexemes.childish
+  | .coquettish => Lexemes.coquettish
+  | .zealous => Lexemes.zealous
+  | .affected => Lexemes.affected
+  | .native_of_tokyo => Lexemes.native_of_tokyo
+  | .native_of_nigata => Lexemes.native_of_nigata
+  | .native_of_osaka => Lexemes.native_of_osaka
+  | .native_of_kobe => Lexemes.native_of_kobe
+  | .native_of_nagoya => Lexemes.native_of_nagoya
+  | .native_of_new_york => Lexemes.native_of_new_york
+  | .edge => Lexemes.edge
+  | .wise => Lexemes.wise
+  | .stiff => Lexemes.stiff
+  | .bald => Lexemes.bald
+  | .paralysed => Lexemes.paralysed
+  | .refined => Lexemes.refined
+  | .tough => Lexemes.tough
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.arm, .walking_stick, .bone, .brother, .read, .call, .oily,
+  .sniffily, .childish, .coquettish, .zealous, .affected, .native_of_tokyo, .native_of_nigata,
+  .native_of_osaka, .native_of_kobe, .native_of_nagoya, .native_of_new_york, .edge, .wise, .stiff,
+  .bald, .paralysed, .refined, .tough]
+
+def arm_sg : Form (Option Cell) :=
   { id := "alderete2001_arm_sg"
     lexeme := Lexemes.arm
-    cell := sg
+    cell := some .sg
     form := "bat"
     source := [
       ⟨"alderete-2001", "(6a)"⟩,
@@ -155,10 +229,10 @@ def arm_sg : Form Cell :=
       ⟨"alderete-2001", "(11a)"⟩
     ] }
 
-def arm_pl : Form Cell :=
+def arm_pl : Form (Option Cell) :=
   { id := "alderete2001_arm_pl"
     lexeme := Lexemes.arm
-    cell := pl
+    cell := some .pl
     form := "bed-e"
     source := [
       ⟨"alderete-2001", "(6a)"⟩,
@@ -166,28 +240,28 @@ def arm_pl : Form Cell :=
       ⟨"alderete-2001", "(11a)"⟩
     ] }
 
-def walking_stick_sg : Form Cell :=
+def walking_stick_sg : Form (Option Cell) :=
   { id := "alderete2001_walking_stick_sg"
     lexeme := Lexemes.walking_stick
-    cell := sg
+    cell := some .sg
     form := "luθ"
     source := [
       ⟨"alderete-2001", "(6a)"⟩
     ] }
 
-def walking_stick_pl : Form Cell :=
+def walking_stick_pl : Form (Option Cell) :=
   { id := "alderete2001_walking_stick_pl"
     lexeme := Lexemes.walking_stick
-    cell := pl
+    cell := some .pl
     form := "luð-e"
     source := [
       ⟨"alderete-2001", "(6a)"⟩
     ] }
 
-def bone_sg : Form Cell :=
+def bone_sg : Form (Option Cell) :=
   { id := "alderete2001_bone_sg"
     lexeme := Lexemes.bone
-    cell := sg
+    cell := some .sg
     form := "čogo"
     source := [
       ⟨"alderete-2001", "(6b)"⟩,
@@ -195,10 +269,10 @@ def bone_sg : Form Cell :=
       ⟨"alderete-2001", "(11b)"⟩
     ] }
 
-def bone_pl : Form Cell :=
+def bone_pl : Form (Option Cell) :=
   { id := "alderete2001_bone_pl"
     lexeme := Lexemes.bone
-    cell := pl
+    cell := some .pl
     form := "čok-e"
     source := [
       ⟨"alderete-2001", "(6b)"⟩,
@@ -206,74 +280,74 @@ def bone_pl : Form Cell :=
       ⟨"alderete-2001", "(11b)"⟩
     ] }
 
-def brother_sg : Form Cell :=
+def brother_sg : Form (Option Cell) :=
   { id := "alderete2001_brother_sg"
     lexeme := Lexemes.brother
-    cell := sg
+    cell := some .sg
     form := "owadu"
     source := [
       ⟨"alderete-2001", "(6b)"⟩
     ] }
 
-def brother_pl : Form Cell :=
+def brother_pl : Form (Option Cell) :=
   { id := "alderete2001_brother_pl"
     lexeme := Lexemes.brother
-    cell := pl
+    cell := some .pl
     form := "owet-e"
     source := [
       ⟨"alderete-2001", "(6b)"⟩
     ] }
 
-def yondara : Form Cell :=
+def yondara : Form (Option Cell) :=
   { id := "alderete2001_yondara"
     lexeme := Lexemes.read
-    cell := cnd
+    cell := some .cnd
     form := "yón-dara"
     source := [
       ⟨"alderete-2001", "(1)"⟩
     ] }
 
-def yondara_call : Form Cell :=
+def yondara_call : Form (Option Cell) :=
   { id := "alderete2001_yondara_call"
     lexeme := Lexemes.call
-    cell := cnd
+    cell := some .cnd
     form := "yon-dára"
     source := [
       ⟨"alderete-2001", "(1)"⟩
     ] }
 
-def aburappoi : Form Cell :=
+def aburappoi : Form (Option Cell) :=
   { id := "alderete2001_aburappoi"
     lexeme := Lexemes.oily
-    cell := {}
+    cell := none
     form := "abura-ppó-i"
     source := [
       ⟨"alderete-2001", "(17a)"⟩
     ] }
 
-def kazeppoi : Form Cell :=
+def kazeppoi : Form (Option Cell) :=
   { id := "alderete2001_kazeppoi"
     lexeme := Lexemes.sniffily
-    cell := {}
+    cell := none
     form := "kaze-ppó-i"
     source := [
       ⟨"alderete-2001", "(2a)"⟩,
       ⟨"alderete-2001", "(17a)"⟩
     ] }
 
-def kodomoppoi : Form Cell :=
+def kodomoppoi : Form (Option Cell) :=
   { id := "alderete2001_kodomoppoi"
     lexeme := Lexemes.childish
-    cell := {}
+    cell := none
     form := "kodomo-ppó-i"
     source := [
       ⟨"alderete-2001", "(17a)"⟩
     ] }
 
-def adappoi : Form Cell :=
+def adappoi : Form (Option Cell) :=
   { id := "alderete2001_adappoi"
     lexeme := Lexemes.coquettish
-    cell := {}
+    cell := none
     form := "ada-ppó-i"
     source := [
       ⟨"alderete-2001", "(2a)"⟩,
@@ -281,56 +355,56 @@ def adappoi : Form Cell :=
       ⟨"alderete-2001", "(21)"⟩
     ] }
 
-def netuppoi : Form Cell :=
+def netuppoi : Form (Option Cell) :=
   { id := "alderete2001_netuppoi"
     lexeme := Lexemes.zealous
-    cell := {}
+    cell := none
     form := "netu-ppó-i"
     source := [
       ⟨"alderete-2001", "(17b)"⟩
     ] }
 
-def kizappoi : Form Cell :=
+def kizappoi : Form (Option Cell) :=
   { id := "alderete2001_kizappoi"
     lexeme := Lexemes.affected
-    cell := {}
+    cell := none
     form := "kiza-ppó-i"
     source := [
       ⟨"alderete-2001", "(17b)"⟩
     ] }
 
-def edokko : Form Cell :=
+def edokko : Form (Option Cell) :=
   { id := "alderete2001_edokko"
     lexeme := Lexemes.native_of_tokyo
-    cell := {}
+    cell := none
     form := "edo-kko"
     source := [
       ⟨"alderete-2001", "(2b)"⟩,
       ⟨"alderete-2001", "(18a)"⟩
     ] }
 
-def niigatakko : Form Cell :=
+def niigatakko : Form (Option Cell) :=
   { id := "alderete2001_niigatakko"
     lexeme := Lexemes.native_of_nigata
-    cell := {}
+    cell := none
     form := "niigata-kko"
     source := [
       ⟨"alderete-2001", "(18a)"⟩
     ] }
 
-def oosakakko : Form Cell :=
+def oosakakko : Form (Option Cell) :=
   { id := "alderete2001_oosakakko"
     lexeme := Lexemes.native_of_osaka
-    cell := {}
+    cell := none
     form := "oosaka-kko"
     source := [
       ⟨"alderete-2001", "(18a)"⟩
     ] }
 
-def koobekko : Form Cell :=
+def koobekko : Form (Option Cell) :=
   { id := "alderete2001_koobekko"
     lexeme := Lexemes.native_of_kobe
-    cell := {}
+    cell := none
     form := "koobe-kko"
     source := [
       ⟨"alderete-2001", "(2b)"⟩,
@@ -340,110 +414,110 @@ def koobekko : Form Cell :=
       ⟨"alderete-2001", "(28)"⟩
     ] }
 
-def nagoyakko : Form Cell :=
+def nagoyakko : Form (Option Cell) :=
   { id := "alderete2001_nagoyakko"
     lexeme := Lexemes.native_of_nagoya
-    cell := {}
+    cell := none
     form := "nagoya-kko"
     source := [
       ⟨"alderete-2001", "(18b)"⟩
     ] }
 
-def nyuuyookukko : Form Cell :=
+def nyuuyookukko : Form (Option Cell) :=
   { id := "alderete2001_nyuuyookukko"
     lexeme := Lexemes.native_of_new_york
-    cell := {}
+    cell := none
     form := "nyuuyooku-kko"
     source := [
       ⟨"alderete-2001", "(18b)"⟩
     ] }
 
-def hasi : Form Cell :=
+def hasi : Form (Option Cell) :=
   { id := "alderete2001_hasi"
     lexeme := Lexemes.edge
-    cell := {}
+    cell := none
     form := "hasi"
     source := [
       ⟨"alderete-2001", "(12)"⟩,
       ⟨"alderete-2001", "(28)"⟩
     ] }
 
-def wise : Form Cell :=
+def wise : Form (Option Cell) :=
   { id := "alderete2001_wise"
     lexeme := Lexemes.wise
-    cell := {}
+    cell := none
     form := "wíís"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def wise_masc : Form Cell :=
+def wise_masc : Form (Option Cell) :=
   { id := "alderete2001_wise_masc"
     lexeme := Lexemes.wise
-    cell := masc
+    cell := some .masc
     form := "wíiz-ə"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def wise_fem : Form Cell :=
+def wise_fem : Form (Option Cell) :=
   { id := "alderete2001_wise_fem"
     lexeme := Lexemes.wise
-    cell := fem
+    cell := some .fem
     form := "wíis"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def wise_cmp : Form Cell :=
+def wise_cmp : Form (Option Cell) :=
   { id := "alderete2001_wise_cmp"
     lexeme := Lexemes.wise
-    cell := cmp
+    cell := some .cmp
     form := "wíiz-ər"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def stiff : Form Cell :=
+def stiff : Form (Option Cell) :=
   { id := "alderete2001_stiff"
     lexeme := Lexemes.stiff
-    cell := {}
+    cell := none
     form := "stííf"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def stiff_masc : Form Cell :=
+def stiff_masc : Form (Option Cell) :=
   { id := "alderete2001_stiff_masc"
     lexeme := Lexemes.stiff
-    cell := masc
+    cell := some .masc
     form := "stíiv-ə"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def stiff_fem : Form Cell :=
+def stiff_fem : Form (Option Cell) :=
   { id := "alderete2001_stiff_fem"
     lexeme := Lexemes.stiff
-    cell := fem
+    cell := some .fem
     form := "stíif"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def stiff_cmp : Form Cell :=
+def stiff_cmp : Form (Option Cell) :=
   { id := "alderete2001_stiff_cmp"
     lexeme := Lexemes.stiff
-    cell := cmp
+    cell := some .cmp
     form := "stíiv-ər"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def bald : Form Cell :=
+def bald : Form (Option Cell) :=
   { id := "alderete2001_bald"
     lexeme := Lexemes.bald
-    cell := {}
+    cell := none
     form := "káál"
     source := [
       ⟨"alderete-2001", "(42)"⟩,
@@ -452,10 +526,10 @@ def bald : Form Cell :=
       ⟨"alderete-2001", "(52)"⟩
     ] }
 
-def bald_masc : Form Cell :=
+def bald_masc : Form (Option Cell) :=
   { id := "alderete2001_bald_masc"
     lexeme := Lexemes.bald
-    cell := masc
+    cell := some .masc
     form := "káal-ə"
     source := [
       ⟨"alderete-2001", "(42)"⟩,
@@ -464,120 +538,241 @@ def bald_masc : Form Cell :=
       ⟨"alderete-2001", "(52)"⟩
     ] }
 
-def bald_fem : Form Cell :=
+def bald_fem : Form (Option Cell) :=
   { id := "alderete2001_bald_fem"
     lexeme := Lexemes.bald
-    cell := fem
+    cell := some .fem
     form := "káal"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def bald_cmp : Form Cell :=
+def bald_cmp : Form (Option Cell) :=
   { id := "alderete2001_bald_cmp"
     lexeme := Lexemes.bald
-    cell := cmp
+    cell := some .cmp
     form := "káal-ər"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def paralysed : Form Cell :=
+def paralysed : Form (Option Cell) :=
   { id := "alderete2001_paralysed"
     lexeme := Lexemes.paralysed
-    cell := {}
+    cell := none
     form := "láám"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def paralysed_masc : Form Cell :=
+def paralysed_masc : Form (Option Cell) :=
   { id := "alderete2001_paralysed_masc"
     lexeme := Lexemes.paralysed
-    cell := masc
+    cell := some .masc
     form := "láam-ə"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def paralysed_fem : Form Cell :=
+def paralysed_fem : Form (Option Cell) :=
   { id := "alderete2001_paralysed_fem"
     lexeme := Lexemes.paralysed
-    cell := fem
+    cell := some .fem
     form := "láam"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def paralysed_cmp : Form Cell :=
+def paralysed_cmp : Form (Option Cell) :=
   { id := "alderete2001_paralysed_cmp"
     lexeme := Lexemes.paralysed
-    cell := cmp
+    cell := some .cmp
     form := "láam-ər"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def refined : Form Cell :=
+def refined : Form (Option Cell) :=
   { id := "alderete2001_refined"
     lexeme := Lexemes.refined
-    cell := {}
+    cell := none
     form := "fíín"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def refined_masc : Form Cell :=
+def refined_masc : Form (Option Cell) :=
   { id := "alderete2001_refined_masc"
     lexeme := Lexemes.refined
-    cell := masc
+    cell := some .masc
     form := "fíin-ə"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def refined_fem : Form Cell :=
+def refined_fem : Form (Option Cell) :=
   { id := "alderete2001_refined_fem"
     lexeme := Lexemes.refined
-    cell := fem
+    cell := some .fem
     form := "fíin"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def refined_cmp : Form Cell :=
+def refined_cmp : Form (Option Cell) :=
   { id := "alderete2001_refined_cmp"
     lexeme := Lexemes.refined
-    cell := cmp
+    cell := some .cmp
     form := "fíin-ər"
     source := [
       ⟨"alderete-2001", "(42)"⟩
     ] }
 
-def tough : Form Cell :=
+def tough : Form (Option Cell) :=
   { id := "alderete2001_tough"
     lexeme := Lexemes.tough
-    cell := {}
+    cell := none
     form := "stúur"
     source := [
       ⟨"alderete-2001", "(48b)"⟩,
       ⟨"alderete-2001", "(53)"⟩
     ] }
 
-def tough_masc : Form Cell :=
+def tough_masc : Form (Option Cell) :=
   { id := "alderete2001_tough_masc"
     lexeme := Lexemes.tough
-    cell := masc
+    cell := some .masc
     form := "stúur-ə"
     source := [
       ⟨"alderete-2001", "(48b)"⟩,
       ⟨"alderete-2001", "(53)"⟩
     ] }
 
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → (Option Cell) → List (Form (Option Cell))
+  | .arm => fun
+    | some .sg => [Wordlist.arm_sg]
+    | some .pl => [Wordlist.arm_pl]
+    | _ => []
+  | .walking_stick => fun
+    | some .sg => [Wordlist.walking_stick_sg]
+    | some .pl => [Wordlist.walking_stick_pl]
+    | _ => []
+  | .bone => fun
+    | some .sg => [Wordlist.bone_sg]
+    | some .pl => [Wordlist.bone_pl]
+    | _ => []
+  | .brother => fun
+    | some .sg => [Wordlist.brother_sg]
+    | some .pl => [Wordlist.brother_pl]
+    | _ => []
+  | .read => fun
+    | some .cnd => [Wordlist.yondara]
+    | _ => []
+  | .call => fun
+    | some .cnd => [Wordlist.yondara_call]
+    | _ => []
+  | .oily => fun
+    | none => [Wordlist.aburappoi]
+    | _ => []
+  | .sniffily => fun
+    | none => [Wordlist.kazeppoi]
+    | _ => []
+  | .childish => fun
+    | none => [Wordlist.kodomoppoi]
+    | _ => []
+  | .coquettish => fun
+    | none => [Wordlist.adappoi]
+    | _ => []
+  | .zealous => fun
+    | none => [Wordlist.netuppoi]
+    | _ => []
+  | .affected => fun
+    | none => [Wordlist.kizappoi]
+    | _ => []
+  | .native_of_tokyo => fun
+    | none => [Wordlist.edokko]
+    | _ => []
+  | .native_of_nigata => fun
+    | none => [Wordlist.niigatakko]
+    | _ => []
+  | .native_of_osaka => fun
+    | none => [Wordlist.oosakakko]
+    | _ => []
+  | .native_of_kobe => fun
+    | none => [Wordlist.koobekko]
+    | _ => []
+  | .native_of_nagoya => fun
+    | none => [Wordlist.nagoyakko]
+    | _ => []
+  | .native_of_new_york => fun
+    | none => [Wordlist.nyuuyookukko]
+    | _ => []
+  | .edge => fun
+    | none => [Wordlist.hasi]
+    | _ => []
+  | .wise => fun
+    | none => [Wordlist.wise]
+    | some .masc => [Wordlist.wise_masc]
+    | some .fem => [Wordlist.wise_fem]
+    | some .cmp => [Wordlist.wise_cmp]
+    | _ => []
+  | .stiff => fun
+    | none => [Wordlist.stiff]
+    | some .masc => [Wordlist.stiff_masc]
+    | some .fem => [Wordlist.stiff_fem]
+    | some .cmp => [Wordlist.stiff_cmp]
+    | _ => []
+  | .bald => fun
+    | none => [Wordlist.bald]
+    | some .masc => [Wordlist.bald_masc]
+    | some .fem => [Wordlist.bald_fem]
+    | some .cmp => [Wordlist.bald_cmp]
+    | _ => []
+  | .paralysed => fun
+    | none => [Wordlist.paralysed]
+    | some .masc => [Wordlist.paralysed_masc]
+    | some .fem => [Wordlist.paralysed_fem]
+    | some .cmp => [Wordlist.paralysed_cmp]
+    | _ => []
+  | .refined => fun
+    | none => [Wordlist.refined]
+    | some .masc => [Wordlist.refined_masc]
+    | some .fem => [Wordlist.refined_fem]
+    | some .cmp => [Wordlist.refined_cmp]
+    | _ => []
+  | .tough => fun
+    | none => [Wordlist.tough]
+    | some .masc => [Wordlist.tough_masc]
+    | _ => []
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → (Option Cell) → List (Form (Option Cell))
+  | _ => fun _ => []
+
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `plural`. -/
+  | plural
+  /-- The relation the source names `masculine`. -/
+  | masculine
+  /-- The relation the source names `feminine`. -/
+  | feminine
+  /-- The relation the source names `comparative`. -/
+  | comparative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .plural => "plural"
+  | .masculine => "masculine"
+  | .feminine => "feminine"
+  | .comparative => "comparative"
+
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
   /-- The form analysed. -/
-  form : Form Cell
+  form : Form (Option Cell)
   /-- The `Underlying` column, the input the paper gives the form. -/
   underlying : Option String := none
   /-- The `Relation` column, the output-output correspondence relation the form's affix
@@ -769,190 +964,305 @@ def tough_masc.analysis : Analysis :=
   { form := tough_masc,
     relation := some OORelation.dominant }
 
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → (Option Cell) → List Analysis
+  | .arm => fun
+    | some .sg => [Wordlist.arm_sg.analysis]
+    | some .pl => [Wordlist.arm_pl.analysis]
+    | _ => []
+  | .walking_stick => fun
+    | some .sg => [Wordlist.walking_stick_sg.analysis]
+    | some .pl => [Wordlist.walking_stick_pl.analysis]
+    | _ => []
+  | .bone => fun
+    | some .sg => [Wordlist.bone_sg.analysis]
+    | some .pl => [Wordlist.bone_pl.analysis]
+    | _ => []
+  | .brother => fun
+    | some .sg => [Wordlist.brother_sg.analysis]
+    | some .pl => [Wordlist.brother_pl.analysis]
+    | _ => []
+  | .read => fun
+    | some .cnd => [Wordlist.yondara.analysis]
+    | _ => []
+  | .call => fun
+    | some .cnd => [Wordlist.yondara_call.analysis]
+    | _ => []
+  | .oily => fun
+    | none => [Wordlist.aburappoi.analysis]
+    | _ => []
+  | .sniffily => fun
+    | none => [Wordlist.kazeppoi.analysis]
+    | _ => []
+  | .childish => fun
+    | none => [Wordlist.kodomoppoi.analysis]
+    | _ => []
+  | .coquettish => fun
+    | none => [Wordlist.adappoi.analysis]
+    | _ => []
+  | .zealous => fun
+    | none => [Wordlist.netuppoi.analysis]
+    | _ => []
+  | .affected => fun
+    | none => [Wordlist.kizappoi.analysis]
+    | _ => []
+  | .native_of_tokyo => fun
+    | none => [Wordlist.edokko.analysis]
+    | _ => []
+  | .native_of_nigata => fun
+    | none => [Wordlist.niigatakko.analysis]
+    | _ => []
+  | .native_of_osaka => fun
+    | none => [Wordlist.oosakakko.analysis]
+    | _ => []
+  | .native_of_kobe => fun
+    | none => [Wordlist.koobekko.analysis]
+    | _ => []
+  | .native_of_nagoya => fun
+    | none => [Wordlist.nagoyakko.analysis]
+    | _ => []
+  | .native_of_new_york => fun
+    | none => [Wordlist.nyuuyookukko.analysis]
+    | _ => []
+  | .edge => fun
+    | none => [Wordlist.hasi.analysis]
+    | _ => []
+  | .wise => fun
+    | none => [Wordlist.wise.analysis]
+    | some .masc => [Wordlist.wise_masc.analysis]
+    | some .fem => [Wordlist.wise_fem.analysis]
+    | some .cmp => [Wordlist.wise_cmp.analysis]
+    | _ => []
+  | .stiff => fun
+    | none => [Wordlist.stiff.analysis]
+    | some .masc => [Wordlist.stiff_masc.analysis]
+    | some .fem => [Wordlist.stiff_fem.analysis]
+    | some .cmp => [Wordlist.stiff_cmp.analysis]
+    | _ => []
+  | .bald => fun
+    | none => [Wordlist.bald.analysis]
+    | some .masc => [Wordlist.bald_masc.analysis]
+    | some .fem => [Wordlist.bald_fem.analysis]
+    | some .cmp => [Wordlist.bald_cmp.analysis]
+    | _ => []
+  | .paralysed => fun
+    | none => [Wordlist.paralysed.analysis]
+    | some .masc => [Wordlist.paralysed_masc.analysis]
+    | some .fem => [Wordlist.paralysed_fem.analysis]
+    | some .cmp => [Wordlist.paralysed_cmp.analysis]
+    | _ => []
+  | .refined => fun
+    | none => [Wordlist.refined.analysis]
+    | some .masc => [Wordlist.refined_masc.analysis]
+    | some .fem => [Wordlist.refined_fem.analysis]
+    | some .cmp => [Wordlist.refined_cmp.analysis]
+    | _ => []
+  | .tough => fun
+    | none => [Wordlist.tough.analysis]
+    | some .masc => [Wordlist.tough_masc.analysis]
+    | _ => []
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.arm, Lexemes.walking_stick, Lexemes.bone, Lexemes.brother,
-  Lexemes.read, Lexemes.call, Lexemes.oily, Lexemes.sniffily, Lexemes.childish, Lexemes.coquettish,
-  Lexemes.zealous, Lexemes.affected, Lexemes.native_of_tokyo, Lexemes.native_of_nigata,
-  Lexemes.native_of_osaka, Lexemes.native_of_kobe, Lexemes.native_of_nagoya,
-  Lexemes.native_of_new_york, Lexemes.edge, Lexemes.wise, Lexemes.stiff, Lexemes.bald,
-  Lexemes.paralysed, Lexemes.refined, Lexemes.tough]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.arm, Lexemes.walking_stick, Lexemes.bone,
+  Lexemes.brother, Lexemes.read, Lexemes.call, Lexemes.oily, Lexemes.sniffily, Lexemes.childish,
+  Lexemes.coquettish, Lexemes.zealous, Lexemes.affected, Lexemes.native_of_tokyo,
+  Lexemes.native_of_nigata, Lexemes.native_of_osaka, Lexemes.native_of_kobe,
+  Lexemes.native_of_nagoya, Lexemes.native_of_new_york, Lexemes.edge, Lexemes.wise, Lexemes.stiff,
+  Lexemes.bald, Lexemes.paralysed, Lexemes.refined, Lexemes.tough]
 
 /-- Every form the sources accept. -/
-def all : List (Form Cell) := [arm_sg, arm_pl, walking_stick_sg, walking_stick_pl, bone_sg, bone_pl,
-  brother_sg, brother_pl, yondara, yondara_call, aburappoi, kazeppoi, kodomoppoi, adappoi, netuppoi,
-  kizappoi, edokko, niigatakko, oosakakko, koobekko, nagoyakko, nyuuyookukko, hasi, wise, wise_masc,
-  wise_fem, wise_cmp, stiff, stiff_masc, stiff_fem, stiff_cmp, bald, bald_masc, bald_fem, bald_cmp,
-  paralysed, paralysed_masc, paralysed_fem, paralysed_cmp, refined, refined_masc, refined_fem,
-  refined_cmp, tough, tough_masc]
+def all : List (Form (Option Cell)) := [arm_sg, arm_pl, walking_stick_sg, walking_stick_pl, bone_sg,
+  bone_pl, brother_sg, brother_pl, yondara, yondara_call, aburappoi, kazeppoi, kodomoppoi, adappoi,
+  netuppoi, kizappoi, edokko, niigatakko, oosakakko, koobekko, nagoyakko, nyuuyookukko, hasi, wise,
+  wise_masc, wise_fem, wise_cmp, stiff, stiff_masc, stiff_fem, stiff_cmp, bald, bald_masc, bald_fem,
+  bald_cmp, paralysed, paralysed_masc, paralysed_fem, paralysed_cmp, refined, refined_masc,
+  refined_fem, refined_cmp, tough, tough_masc]
 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
-def marked : List (Form Cell) := []
+def marked : List (Form (Option Cell)) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "alderete2001_r_arm_pl", form := arm_sg, target := arm_pl, relation := "plural",
-    source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_walking_stick_pl", form := walking_stick_sg, target := walking_stick_pl,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_bone_pl", form := bone_sg, target := bone_pl, relation := "plural",
-    source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_brother_pl", form := brother_sg, target := brother_pl,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_wise_masc", form := wise, target := wise_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_fem", form := wise, target := wise_fem, relation := "feminine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_cmp", form := wise, target := wise_cmp, relation := "comparative",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_masc", form := stiff, target := stiff_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_fem", form := stiff, target := stiff_fem, relation := "feminine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_cmp", form := stiff, target := stiff_cmp, relation := "comparative",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_masc", form := bald, target := bald_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_fem", form := bald, target := bald_fem, relation := "feminine",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_cmp", form := bald, target := bald_cmp, relation := "comparative",
-    source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_masc", form := paralysed, target := paralysed_masc,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_fem", form := paralysed, target := paralysed_fem,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_cmp", form := paralysed, target := paralysed_cmp,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_masc", form := refined, target := refined_masc,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_fem", form := refined, target := refined_fem,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_cmp", form := refined, target := refined_cmp,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_tough_masc", form := tough, target := tough_masc, relation := "masculine",
-    source := [
-      ⟨"alderete-2001", "(48b)"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form (Option Cell)))
+  | .plural => [
+    { id := "alderete2001_r_arm_pl", form := Wordlist.arm_sg, target := Wordlist.arm_pl,
+      relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_walking_stick_pl", form := Wordlist.walking_stick_sg,
+      target := Wordlist.walking_stick_pl, relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_bone_pl", form := Wordlist.bone_sg, target := Wordlist.bone_pl,
+      relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] },
+    { id := "alderete2001_r_brother_pl", form := Wordlist.brother_sg, target := Wordlist.brother_pl,
+      relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] }]
+  | .masculine => [
+    { id := "alderete2001_r_wise_masc", form := Wordlist.wise, target := Wordlist.wise_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_masc", form := Wordlist.stiff, target := Wordlist.stiff_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_masc", form := Wordlist.bald, target := Wordlist.bald_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_masc", form := Wordlist.paralysed,
+      target := Wordlist.paralysed_masc, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_masc", form := Wordlist.refined, target := Wordlist.refined_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_tough_masc", form := Wordlist.tough, target := Wordlist.tough_masc,
+      relation := .masculine, source := [
+        ⟨"alderete-2001", "(48b)"⟩
+      ] }]
+  | .feminine => [
+    { id := "alderete2001_r_wise_fem", form := Wordlist.wise, target := Wordlist.wise_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_fem", form := Wordlist.stiff, target := Wordlist.stiff_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_fem", form := Wordlist.bald, target := Wordlist.bald_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_fem", form := Wordlist.paralysed,
+      target := Wordlist.paralysed_fem, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_fem", form := Wordlist.refined, target := Wordlist.refined_fem,
+      relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
+  | .comparative => [
+    { id := "alderete2001_r_wise_cmp", form := Wordlist.wise, target := Wordlist.wise_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_cmp", form := Wordlist.stiff, target := Wordlist.stiff_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_cmp", form := Wordlist.bald, target := Wordlist.bald_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_cmp", form := Wordlist.paralysed,
+      target := Wordlist.paralysed_cmp, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_cmp", form := Wordlist.refined, target := Wordlist.refined_cmp,
+      relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form (Option Cell))) :=
+  [.plural, .masculine, .feminine, .comparative].flatMap Relation.rows
+
+/-- The rows of each relation, between the forms' analyses. -/
+def Relation.analysisRows : Relation → List (FormRelation Relation Analysis)
+  | .plural => [
+    { id := "alderete2001_r_arm_pl", form := Wordlist.arm_sg.analysis,
+      target := Wordlist.arm_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_walking_stick_pl", form := Wordlist.walking_stick_sg.analysis,
+      target := Wordlist.walking_stick_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6a)"⟩
+      ] },
+    { id := "alderete2001_r_bone_pl", form := Wordlist.bone_sg.analysis,
+      target := Wordlist.bone_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] },
+    { id := "alderete2001_r_brother_pl", form := Wordlist.brother_sg.analysis,
+      target := Wordlist.brother_pl.analysis, relation := .plural, source := [
+        ⟨"alderete-2001", "(6b)"⟩
+      ] }]
+  | .masculine => [
+    { id := "alderete2001_r_wise_masc", form := Wordlist.wise.analysis,
+      target := Wordlist.wise_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_masc", form := Wordlist.stiff.analysis,
+      target := Wordlist.stiff_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_masc", form := Wordlist.bald.analysis,
+      target := Wordlist.bald_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_masc", form := Wordlist.paralysed.analysis,
+      target := Wordlist.paralysed_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_masc", form := Wordlist.refined.analysis,
+      target := Wordlist.refined_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_tough_masc", form := Wordlist.tough.analysis,
+      target := Wordlist.tough_masc.analysis, relation := .masculine, source := [
+        ⟨"alderete-2001", "(48b)"⟩
+      ] }]
+  | .feminine => [
+    { id := "alderete2001_r_wise_fem", form := Wordlist.wise.analysis,
+      target := Wordlist.wise_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_fem", form := Wordlist.stiff.analysis,
+      target := Wordlist.stiff_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_fem", form := Wordlist.bald.analysis,
+      target := Wordlist.bald_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_fem", form := Wordlist.paralysed.analysis,
+      target := Wordlist.paralysed_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_fem", form := Wordlist.refined.analysis,
+      target := Wordlist.refined_fem.analysis, relation := .feminine, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
+  | .comparative => [
+    { id := "alderete2001_r_wise_cmp", form := Wordlist.wise.analysis,
+      target := Wordlist.wise_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_stiff_cmp", form := Wordlist.stiff.analysis,
+      target := Wordlist.stiff_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_bald_cmp", form := Wordlist.bald.analysis,
+      target := Wordlist.bald_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_paralysed_cmp", form := Wordlist.paralysed.analysis,
+      target := Wordlist.paralysed_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] },
+    { id := "alderete2001_r_refined_cmp", form := Wordlist.refined.analysis,
+      target := Wordlist.refined_cmp.analysis, relation := .comparative, source := [
+        ⟨"alderete-2001", "(42)"⟩
+      ] }]
 
 /-- Every relation the sources assert, between the forms' analyses. -/
-def analysisRelations : List (FormRelation Analysis) := [
-  { id := "alderete2001_r_arm_pl", form := arm_sg.analysis, target := arm_pl.analysis,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_walking_stick_pl", form := walking_stick_sg.analysis,
-    target := walking_stick_pl.analysis, relation := "plural", source := [
-      ⟨"alderete-2001", "(6a)"⟩
-    ] },
-  { id := "alderete2001_r_bone_pl", form := bone_sg.analysis, target := bone_pl.analysis,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_brother_pl", form := brother_sg.analysis, target := brother_pl.analysis,
-    relation := "plural", source := [
-      ⟨"alderete-2001", "(6b)"⟩
-    ] },
-  { id := "alderete2001_r_wise_masc", form := wise.analysis, target := wise_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_fem", form := wise.analysis, target := wise_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_wise_cmp", form := wise.analysis, target := wise_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_masc", form := stiff.analysis, target := stiff_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_fem", form := stiff.analysis, target := stiff_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_stiff_cmp", form := stiff.analysis, target := stiff_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_masc", form := bald.analysis, target := bald_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_fem", form := bald.analysis, target := bald_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_bald_cmp", form := bald.analysis, target := bald_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_masc", form := paralysed.analysis,
-    target := paralysed_masc.analysis, relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_fem", form := paralysed.analysis,
-    target := paralysed_fem.analysis, relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_paralysed_cmp", form := paralysed.analysis,
-    target := paralysed_cmp.analysis, relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_masc", form := refined.analysis, target := refined_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_fem", form := refined.analysis, target := refined_fem.analysis,
-    relation := "feminine", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_refined_cmp", form := refined.analysis, target := refined_cmp.analysis,
-    relation := "comparative", source := [
-      ⟨"alderete-2001", "(42)"⟩
-    ] },
-  { id := "alderete2001_r_tough_masc", form := tough.analysis, target := tough_masc.analysis,
-    relation := "masculine", source := [
-      ⟨"alderete-2001", "(48b)"⟩
-    ] }]
+def analysisRelations : List (FormRelation Relation Analysis) :=
+  [.plural, .masculine, .feminine, .comparative].flatMap Relation.analysisRows
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [arm_pl.analysis, walking_stick_pl.analysis, bone_pl.analysis,

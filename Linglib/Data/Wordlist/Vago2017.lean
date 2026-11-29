@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Vago2017`: word forms
@@ -43,37 +44,64 @@ inductive Hierarchy where
   | noDeletion
   deriving DecidableEq, Repr
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.our_barrel : Lexeme :=
+def Lexemes.our_barrel : CLDF.Wordlist.Lexeme :=
   { id := "our_barrel", languageId := "hung1274", parameterId := "our_barrel" }
 
-def Lexemes.forester : Lexeme :=
+def Lexemes.forester : CLDF.Wordlist.Lexeme :=
   { id := "forester", languageId := "hung1274", parameterId := "forester" }
 
-def Lexemes.in_esperanto : Lexeme :=
+def Lexemes.in_esperanto : CLDF.Wordlist.Lexeme :=
   { id := "in_esperanto", languageId := "hung1274", parameterId := "in_esperanto" }
 
-def Lexemes.we_have_to_study : Lexeme :=
+def Lexemes.we_have_to_study : CLDF.Wordlist.Lexeme :=
   { id := "we_have_to_study", languageId := "hung1274", parameterId := "we_have_to_study" }
 
-def Lexemes.we_would_bring : Lexeme :=
+def Lexemes.we_would_bring : CLDF.Wordlist.Lexeme :=
   { id := "we_would_bring", languageId := "hung1274", parameterId := "we_would_bring" }
 
-def Lexemes.on_his_gate : Lexeme :=
+def Lexemes.on_his_gate : CLDF.Wordlist.Lexeme :=
   { id := "on_his_gate", languageId := "hung1274", parameterId := "on_his_gate" }
 
-def Lexemes.our_gates : Lexeme :=
+def Lexemes.our_gates : CLDF.Wordlist.Lexeme :=
   { id := "our_gates", languageId := "hung1274", parameterId := "our_gates" }
 
-def Lexemes.our_detective : Lexeme :=
+def Lexemes.our_detective : CLDF.Wordlist.Lexeme :=
   { id := "our_detective", languageId := "hung1274", parameterId := "our_detective" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | our_barrel
+  | forester
+  | in_esperanto
+  | we_have_to_study
+  | we_would_bring
+  | on_his_gate
+  | our_gates
+  | our_detective
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .our_barrel => Lexemes.our_barrel
+  | .forester => Lexemes.forester
+  | .in_esperanto => Lexemes.in_esperanto
+  | .we_have_to_study => Lexemes.we_have_to_study
+  | .we_would_bring => Lexemes.we_would_bring
+  | .on_his_gate => Lexemes.on_his_gate
+  | .our_gates => Lexemes.our_gates
+  | .our_detective => Lexemes.our_detective
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.our_barrel, .forester, .in_esperanto, .we_have_to_study,
+  .we_would_bring, .on_his_gate, .our_gates, .our_detective]
 
 def hordonk : Form Cell :=
   { id := "vago2017_hordonk"
     lexeme := Lexemes.our_barrel
-    cell := {}
+    cell := ()
     form := "hordónk"
     segments := ["h", "o", "r", "d", "ó", "n", "k"]
     source := [
@@ -83,7 +111,7 @@ def hordonk : Form Cell :=
 def erdesz : Form Cell :=
   { id := "vago2017_erdesz"
     lexeme := Lexemes.forester
-    cell := {}
+    cell := ()
     form := "erdész"
     segments := ["e", "r", "d", "é", "sz"]
     source := [
@@ -93,7 +121,7 @@ def erdesz : Form Cell :=
 def eszperantoul : Form Cell :=
   { id := "vago2017_eszperantoul"
     lexeme := Lexemes.in_esperanto
-    cell := {}
+    cell := ()
     form := "eszperantóul"
     segments := ["e", "sz", "p", "e", "r", "a", "n", "t", "ó", "u", "l"]
     source := [
@@ -103,7 +131,7 @@ def eszperantoul : Form Cell :=
 def tanulnunk : Form Cell :=
   { id := "vago2017_tanulnunk"
     lexeme := Lexemes.we_have_to_study
-    cell := {}
+    cell := ()
     form := "tanulnunk"
     segments := ["t", "a", "n", "u", "l", "n", "u", "n", "k"]
     source := [
@@ -113,7 +141,7 @@ def tanulnunk : Form Cell :=
 def hoznank : Form Cell :=
   { id := "vago2017_hoznank"
     lexeme := Lexemes.we_would_bring
-    cell := {}
+    cell := ()
     form := "hoznánk"
     segments := ["h", "o", "z", "n", "á", "n", "k"]
     source := [
@@ -123,7 +151,7 @@ def hoznank : Form Cell :=
 def kapujan : Form Cell :=
   { id := "vago2017_kapujan"
     lexeme := Lexemes.on_his_gate
-    cell := {}
+    cell := ()
     form := "kapuján"
     segments := ["k", "a", "p", "u", "j", "á", "n"]
     source := [
@@ -133,7 +161,7 @@ def kapujan : Form Cell :=
 def kapuink : Form Cell :=
   { id := "vago2017_kapuink"
     lexeme := Lexemes.our_gates
-    cell := {}
+    cell := ()
     form := "kapuink"
     segments := ["k", "a", "p", "u", "i", "n", "k"]
     source := [
@@ -143,12 +171,27 @@ def kapuink : Form Cell :=
 def nyomozonk : Form Cell :=
   { id := "vago2017_nyomozonk"
     lexeme := Lexemes.our_detective
-    cell := {}
+    cell := ()
     form := "nyomozónk"
     segments := ["ny", "o", "m", "o", "z", "ó", "n", "k"]
     source := [
       ⟨"vago-2017", "(19), (23b)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .our_barrel => fun _ => [Wordlist.hordonk]
+  | .forester => fun _ => [Wordlist.erdesz]
+  | .in_esperanto => fun _ => [Wordlist.eszperantoul]
+  | .we_have_to_study => fun _ => [Wordlist.tanulnunk]
+  | .we_would_bring => fun _ => [Wordlist.hoznank]
+  | .on_his_gate => fun _ => [Wordlist.kapujan]
+  | .our_gates => fun _ => [Wordlist.kapuink]
+  | .our_detective => fun _ => [Wordlist.nyomozonk]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -254,10 +297,22 @@ def nyomozonk.analysis : Analysis :=
     deleted := Deleted.second,
     hierarchy := Hierarchy.regular }
 
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .our_barrel => fun _ => [Wordlist.hordonk.analysis]
+  | .forester => fun _ => [Wordlist.erdesz.analysis]
+  | .in_esperanto => fun _ => [Wordlist.eszperantoul.analysis]
+  | .we_have_to_study => fun _ => [Wordlist.tanulnunk.analysis]
+  | .we_would_bring => fun _ => [Wordlist.hoznank.analysis]
+  | .on_his_gate => fun _ => [Wordlist.kapujan.analysis]
+  | .our_gates => fun _ => [Wordlist.kapuink.analysis]
+  | .our_detective => fun _ => [Wordlist.nyomozonk.analysis]
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.our_barrel, Lexemes.forester, Lexemes.in_esperanto,
-  Lexemes.we_have_to_study, Lexemes.we_would_bring, Lexemes.on_his_gate, Lexemes.our_gates,
-  Lexemes.our_detective]
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.our_barrel, Lexemes.forester,
+  Lexemes.in_esperanto, Lexemes.we_have_to_study, Lexemes.we_would_bring, Lexemes.on_his_gate,
+  Lexemes.our_gates, Lexemes.our_detective]
 
 /-- Every form the sources accept. -/
 def all : List (Form Cell) := [hordonk, erdesz, eszperantoul, tanulnunk, hoznank, kapujan, kapuink,
@@ -265,9 +320,6 @@ def all : List (Form Cell) := [hordonk, erdesz, eszperantoul, tanulnunk, hoznank
 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
-
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [hordonk.analysis, erdesz.analysis, eszperantoul.analysis,

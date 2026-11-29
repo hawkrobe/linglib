@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `McCollumEtAl2020`: word forms
@@ -16,158 +17,271 @@ namespace McCollumEtAl2020.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.x_3sg_neg_fut_come : Lexeme :=
+def Lexemes.x_3sg_neg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_neg_fut_come", languageId := "nyan1302", parameterId := "3sg_neg_fut_come" }
 
-def Lexemes.x_3sg_neg_fut_grow : Lexeme :=
+def Lexemes.x_3sg_neg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_neg_fut_grow", languageId := "nyan1302", parameterId := "3sg_neg_fut_grow" }
 
-def Lexemes.x_1sg_neg_fut_come : Lexeme :=
+def Lexemes.x_1sg_neg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_fut_come", languageId := "nyan1302", parameterId := "1sg_neg_fut_come" }
 
-def Lexemes.x_1sg_neg_fut_grow : Lexeme :=
+def Lexemes.x_1sg_neg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_fut_grow", languageId := "nyan1302", parameterId := "1sg_neg_fut_grow" }
 
-def Lexemes.cl1_man : Lexeme :=
+def Lexemes.cl1_man : CLDF.Wordlist.Lexeme :=
   { id := "cl1_man", languageId := "nyan1302", parameterId := "cl1_man" }
 
-def Lexemes.cl1_dog : Lexeme :=
+def Lexemes.cl1_dog : CLDF.Wordlist.Lexeme :=
   { id := "cl1_dog", languageId := "nyan1302", parameterId := "cl1_dog" }
 
-def Lexemes.cl3_copper : Lexeme :=
+def Lexemes.cl3_copper : CLDF.Wordlist.Lexeme :=
   { id := "cl3_copper", languageId := "nyan1302", parameterId := "cl3_copper" }
 
-def Lexemes.cl3_vulture : Lexeme :=
+def Lexemes.cl3_vulture : CLDF.Wordlist.Lexeme :=
   { id := "cl3_vulture", languageId := "nyan1302", parameterId := "cl3_vulture" }
 
-def Lexemes.cl4_copper : Lexeme :=
+def Lexemes.cl4_copper : CLDF.Wordlist.Lexeme :=
   { id := "cl4_copper", languageId := "nyan1302", parameterId := "cl4_copper" }
 
-def Lexemes.cl4_vulture : Lexeme :=
+def Lexemes.cl4_vulture : CLDF.Wordlist.Lexeme :=
   { id := "cl4_vulture", languageId := "nyan1302", parameterId := "cl4_vulture" }
 
-def Lexemes.cl8_axe : Lexeme :=
+def Lexemes.cl8_axe : CLDF.Wordlist.Lexeme :=
   { id := "cl8_axe", languageId := "nyan1302", parameterId := "cl8_axe" }
 
-def Lexemes.cl8_war : Lexeme :=
+def Lexemes.cl8_war : CLDF.Wordlist.Lexeme :=
   { id := "cl8_war", languageId := "nyan1302", parameterId := "cl8_war" }
 
-def Lexemes.x_1sg_neg_come : Lexeme :=
+def Lexemes.x_1sg_neg_come : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_come", languageId := "nyan1302", parameterId := "1sg_neg_come" }
 
-def Lexemes.x_1pl_neg_come : Lexeme :=
+def Lexemes.x_1pl_neg_come : CLDF.Wordlist.Lexeme :=
   { id := "x_1pl_neg_come", languageId := "nyan1302", parameterId := "1pl_neg_come" }
 
-def Lexemes.cl5_neg_come : Lexeme :=
+def Lexemes.cl5_neg_come : CLDF.Wordlist.Lexeme :=
   { id := "cl5_neg_come", languageId := "nyan1302", parameterId := "cl5_neg_come" }
 
-def Lexemes.x_1sg_neg_grow : Lexeme :=
+def Lexemes.x_1sg_neg_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_grow", languageId := "nyan1302", parameterId := "1sg_neg_grow" }
 
-def Lexemes.x_1pl_neg_grow : Lexeme :=
+def Lexemes.x_1pl_neg_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_1pl_neg_grow", languageId := "nyan1302", parameterId := "1pl_neg_grow" }
 
-def Lexemes.cl5_neg_grow : Lexeme :=
+def Lexemes.cl5_neg_grow : CLDF.Wordlist.Lexeme :=
   { id := "cl5_neg_grow", languageId := "nyan1302", parameterId := "cl5_neg_grow" }
 
-def Lexemes.x_3sg_fut_come : Lexeme :=
+def Lexemes.x_3sg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_fut_come", languageId := "nyan1302", parameterId := "3sg_fut_come" }
 
-def Lexemes.cl7_fut_come : Lexeme :=
+def Lexemes.cl7_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "cl7_fut_come", languageId := "nyan1302", parameterId := "cl7_fut_come" }
 
-def Lexemes.x_2sg_fut_come : Lexeme :=
+def Lexemes.x_2sg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_2sg_fut_come", languageId := "nyan1302", parameterId := "2sg_fut_come" }
 
-def Lexemes.x_3sg_fut_grow : Lexeme :=
+def Lexemes.x_3sg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_fut_grow", languageId := "nyan1302", parameterId := "3sg_fut_grow" }
 
-def Lexemes.cl7_fut_grow : Lexeme :=
+def Lexemes.cl7_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "cl7_fut_grow", languageId := "nyan1302", parameterId := "cl7_fut_grow" }
 
-def Lexemes.x_2sg_fut_grow : Lexeme :=
+def Lexemes.x_2sg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_2sg_fut_grow", languageId := "nyan1302", parameterId := "2sg_fut_grow" }
 
-def Lexemes.cl7_neg_fut_come : Lexeme :=
+def Lexemes.cl7_neg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "cl7_neg_fut_come", languageId := "nyan1302", parameterId := "cl7_neg_fut_come" }
 
-def Lexemes.x_2sg_neg_fut_come : Lexeme :=
+def Lexemes.x_2sg_neg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_2sg_neg_fut_come", languageId := "nyan1302", parameterId := "2sg_neg_fut_come" }
 
-def Lexemes.cl7_neg_fut_grow : Lexeme :=
+def Lexemes.cl7_neg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "cl7_neg_fut_grow", languageId := "nyan1302", parameterId := "cl7_neg_fut_grow" }
 
-def Lexemes.x_2sg_neg_fut_grow : Lexeme :=
+def Lexemes.x_2sg_neg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_2sg_neg_fut_grow", languageId := "nyan1302", parameterId := "2sg_neg_fut_grow" }
 
-def Lexemes.x_1sg_fut_come : Lexeme :=
+def Lexemes.x_1sg_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_fut_come", languageId := "nyan1302", parameterId := "1sg_fut_come" }
 
-def Lexemes.x_1pl_fut_come : Lexeme :=
+def Lexemes.x_1pl_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "x_1pl_fut_come", languageId := "nyan1302", parameterId := "1pl_fut_come" }
 
-def Lexemes.cl5_fut_come : Lexeme :=
+def Lexemes.cl5_fut_come : CLDF.Wordlist.Lexeme :=
   { id := "cl5_fut_come", languageId := "nyan1302", parameterId := "cl5_fut_come" }
 
-def Lexemes.x_1sg_fut_grow : Lexeme :=
+def Lexemes.x_1sg_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_fut_grow", languageId := "nyan1302", parameterId := "1sg_fut_grow" }
 
-def Lexemes.x_1pl_fut_grow : Lexeme :=
+def Lexemes.x_1pl_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "x_1pl_fut_grow", languageId := "nyan1302", parameterId := "1pl_fut_grow" }
 
-def Lexemes.cl5_fut_grow : Lexeme :=
+def Lexemes.cl5_fut_grow : CLDF.Wordlist.Lexeme :=
   { id := "cl5_fut_grow", languageId := "nyan1302", parameterId := "cl5_fut_grow" }
 
-def Lexemes.x_1sg_itv_cook : Lexeme :=
+def Lexemes.x_1sg_itv_cook : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_itv_cook", languageId := "nyan1302", parameterId := "1sg_itv_cook" }
 
-def Lexemes.x_1sg_itv_climb : Lexeme :=
+def Lexemes.x_1sg_itv_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_itv_climb", languageId := "nyan1302", parameterId := "1sg_itv_climb" }
 
-def Lexemes.x_1sg_fut_itv_climb : Lexeme :=
+def Lexemes.x_1sg_fut_itv_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_fut_itv_climb", languageId := "nyan1302", parameterId := "1sg_fut_itv_climb" }
 
-def Lexemes.x_1pl_fut_itv_climb : Lexeme :=
+def Lexemes.x_1pl_fut_itv_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1pl_fut_itv_climb", languageId := "nyan1302", parameterId := "1pl_fut_itv_climb" }
 
-def Lexemes.x_3sg_neg_climb : Lexeme :=
+def Lexemes.x_3sg_neg_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_neg_climb", languageId := "nyan1302", parameterId := "3sg_neg_climb" }
 
-def Lexemes.x_1sg_neg_climb : Lexeme :=
+def Lexemes.x_1sg_neg_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_climb", languageId := "nyan1302", parameterId := "1sg_neg_climb" }
 
-def Lexemes.x_1sg_fut_climb : Lexeme :=
+def Lexemes.x_1sg_fut_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_fut_climb", languageId := "nyan1302", parameterId := "1sg_fut_climb" }
 
-def Lexemes.x_1sg_neg_pfv_climb : Lexeme :=
+def Lexemes.x_1sg_neg_pfv_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_pfv_climb", languageId := "nyan1302", parameterId := "1sg_neg_pfv_climb" }
 
-def Lexemes.x_1sg_neg_pfv_prog_climb : Lexeme :=
+def Lexemes.x_1sg_neg_pfv_prog_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_pfv_prog_climb", languageId := "nyan1302",
     parameterId := "1sg_neg_pfv_prog_climb" }
 
-def Lexemes.x_1sg_neg_pfv_prog_vent_climb : Lexeme :=
+def Lexemes.x_1sg_neg_pfv_prog_vent_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_pfv_prog_vent_climb", languageId := "nyan1302",
     parameterId := "1sg_neg_pfv_prog_vent_climb" }
 
-def Lexemes.x_1sg_neg_pfv_prog_vent_vent_climb : Lexeme :=
+def Lexemes.x_1sg_neg_pfv_prog_vent_vent_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_1sg_neg_pfv_prog_vent_vent_climb", languageId := "nyan1302",
     parameterId := "1sg_neg_pfv_prog_vent_vent_climb" }
 
-def Lexemes.x_3sg_neg_pfv_prog_vent_vent_climb : Lexeme :=
+def Lexemes.x_3sg_neg_pfv_prog_vent_vent_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_neg_pfv_prog_vent_vent_climb", languageId := "nyan1302",
     parameterId := "3sg_neg_pfv_prog_vent_vent_climb" }
 
-def Lexemes.x_3sg_fut_climb : Lexeme :=
+def Lexemes.x_3sg_fut_climb : CLDF.Wordlist.Lexeme :=
   { id := "x_3sg_fut_climb", languageId := "nyan1302", parameterId := "3sg_fut_climb" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | x_3sg_neg_fut_come
+  | x_3sg_neg_fut_grow
+  | x_1sg_neg_fut_come
+  | x_1sg_neg_fut_grow
+  | cl1_man
+  | cl1_dog
+  | cl3_copper
+  | cl3_vulture
+  | cl4_copper
+  | cl4_vulture
+  | cl8_axe
+  | cl8_war
+  | x_1sg_neg_come
+  | x_1pl_neg_come
+  | cl5_neg_come
+  | x_1sg_neg_grow
+  | x_1pl_neg_grow
+  | cl5_neg_grow
+  | x_3sg_fut_come
+  | cl7_fut_come
+  | x_2sg_fut_come
+  | x_3sg_fut_grow
+  | cl7_fut_grow
+  | x_2sg_fut_grow
+  | cl7_neg_fut_come
+  | x_2sg_neg_fut_come
+  | cl7_neg_fut_grow
+  | x_2sg_neg_fut_grow
+  | x_1sg_fut_come
+  | x_1pl_fut_come
+  | cl5_fut_come
+  | x_1sg_fut_grow
+  | x_1pl_fut_grow
+  | cl5_fut_grow
+  | x_1sg_itv_cook
+  | x_1sg_itv_climb
+  | x_1sg_fut_itv_climb
+  | x_1pl_fut_itv_climb
+  | x_3sg_neg_climb
+  | x_1sg_neg_climb
+  | x_1sg_fut_climb
+  | x_1sg_neg_pfv_climb
+  | x_1sg_neg_pfv_prog_climb
+  | x_1sg_neg_pfv_prog_vent_climb
+  | x_1sg_neg_pfv_prog_vent_vent_climb
+  | x_3sg_neg_pfv_prog_vent_vent_climb
+  | x_3sg_fut_climb
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .x_3sg_neg_fut_come => Lexemes.x_3sg_neg_fut_come
+  | .x_3sg_neg_fut_grow => Lexemes.x_3sg_neg_fut_grow
+  | .x_1sg_neg_fut_come => Lexemes.x_1sg_neg_fut_come
+  | .x_1sg_neg_fut_grow => Lexemes.x_1sg_neg_fut_grow
+  | .cl1_man => Lexemes.cl1_man
+  | .cl1_dog => Lexemes.cl1_dog
+  | .cl3_copper => Lexemes.cl3_copper
+  | .cl3_vulture => Lexemes.cl3_vulture
+  | .cl4_copper => Lexemes.cl4_copper
+  | .cl4_vulture => Lexemes.cl4_vulture
+  | .cl8_axe => Lexemes.cl8_axe
+  | .cl8_war => Lexemes.cl8_war
+  | .x_1sg_neg_come => Lexemes.x_1sg_neg_come
+  | .x_1pl_neg_come => Lexemes.x_1pl_neg_come
+  | .cl5_neg_come => Lexemes.cl5_neg_come
+  | .x_1sg_neg_grow => Lexemes.x_1sg_neg_grow
+  | .x_1pl_neg_grow => Lexemes.x_1pl_neg_grow
+  | .cl5_neg_grow => Lexemes.cl5_neg_grow
+  | .x_3sg_fut_come => Lexemes.x_3sg_fut_come
+  | .cl7_fut_come => Lexemes.cl7_fut_come
+  | .x_2sg_fut_come => Lexemes.x_2sg_fut_come
+  | .x_3sg_fut_grow => Lexemes.x_3sg_fut_grow
+  | .cl7_fut_grow => Lexemes.cl7_fut_grow
+  | .x_2sg_fut_grow => Lexemes.x_2sg_fut_grow
+  | .cl7_neg_fut_come => Lexemes.cl7_neg_fut_come
+  | .x_2sg_neg_fut_come => Lexemes.x_2sg_neg_fut_come
+  | .cl7_neg_fut_grow => Lexemes.cl7_neg_fut_grow
+  | .x_2sg_neg_fut_grow => Lexemes.x_2sg_neg_fut_grow
+  | .x_1sg_fut_come => Lexemes.x_1sg_fut_come
+  | .x_1pl_fut_come => Lexemes.x_1pl_fut_come
+  | .cl5_fut_come => Lexemes.cl5_fut_come
+  | .x_1sg_fut_grow => Lexemes.x_1sg_fut_grow
+  | .x_1pl_fut_grow => Lexemes.x_1pl_fut_grow
+  | .cl5_fut_grow => Lexemes.cl5_fut_grow
+  | .x_1sg_itv_cook => Lexemes.x_1sg_itv_cook
+  | .x_1sg_itv_climb => Lexemes.x_1sg_itv_climb
+  | .x_1sg_fut_itv_climb => Lexemes.x_1sg_fut_itv_climb
+  | .x_1pl_fut_itv_climb => Lexemes.x_1pl_fut_itv_climb
+  | .x_3sg_neg_climb => Lexemes.x_3sg_neg_climb
+  | .x_1sg_neg_climb => Lexemes.x_1sg_neg_climb
+  | .x_1sg_fut_climb => Lexemes.x_1sg_fut_climb
+  | .x_1sg_neg_pfv_climb => Lexemes.x_1sg_neg_pfv_climb
+  | .x_1sg_neg_pfv_prog_climb => Lexemes.x_1sg_neg_pfv_prog_climb
+  | .x_1sg_neg_pfv_prog_vent_climb => Lexemes.x_1sg_neg_pfv_prog_vent_climb
+  | .x_1sg_neg_pfv_prog_vent_vent_climb => Lexemes.x_1sg_neg_pfv_prog_vent_vent_climb
+  | .x_3sg_neg_pfv_prog_vent_vent_climb => Lexemes.x_3sg_neg_pfv_prog_vent_vent_climb
+  | .x_3sg_fut_climb => Lexemes.x_3sg_fut_climb
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.x_3sg_neg_fut_come, .x_3sg_neg_fut_grow, .x_1sg_neg_fut_come,
+  .x_1sg_neg_fut_grow, .cl1_man, .cl1_dog, .cl3_copper, .cl3_vulture, .cl4_copper, .cl4_vulture,
+  .cl8_axe, .cl8_war, .x_1sg_neg_come, .x_1pl_neg_come, .cl5_neg_come, .x_1sg_neg_grow,
+  .x_1pl_neg_grow, .cl5_neg_grow, .x_3sg_fut_come, .cl7_fut_come, .x_2sg_fut_come, .x_3sg_fut_grow,
+  .cl7_fut_grow, .x_2sg_fut_grow, .cl7_neg_fut_come, .x_2sg_neg_fut_come, .cl7_neg_fut_grow,
+  .x_2sg_neg_fut_grow, .x_1sg_fut_come, .x_1pl_fut_come, .cl5_fut_come, .x_1sg_fut_grow,
+  .x_1pl_fut_grow, .cl5_fut_grow, .x_1sg_itv_cook, .x_1sg_itv_climb, .x_1sg_fut_itv_climb,
+  .x_1pl_fut_itv_climb, .x_3sg_neg_climb, .x_1sg_neg_climb, .x_1sg_fut_climb, .x_1sg_neg_pfv_climb,
+  .x_1sg_neg_pfv_prog_climb, .x_1sg_neg_pfv_prog_vent_climb, .x_1sg_neg_pfv_prog_vent_vent_climb,
+  .x_3sg_neg_pfv_prog_vent_vent_climb, .x_3sg_fut_climb]
 
 def f_1a : Form Cell :=
   { id := "mccollumetal2020_1a"
     lexeme := Lexemes.x_3sg_neg_fut_come
-    cell := {}
+    cell := ()
     form := "atɪ́babá"
     segments := ["a", "t", "ɪ́", "b", "a", "b", "á"]
     source := [
@@ -179,7 +293,7 @@ def f_1a : Form Cell :=
 def f_1b : Form Cell :=
   { id := "mccollumetal2020_1b"
     lexeme := Lexemes.x_3sg_neg_fut_grow
-    cell := {}
+    cell := ()
     form := "etíbeʃē"
     segments := ["e", "t", "í", "b", "e", "ʃ", "ē"]
     source := [
@@ -191,7 +305,7 @@ def f_1b : Form Cell :=
 def f_1c : Form Cell :=
   { id := "mccollumetal2020_1c"
     lexeme := Lexemes.x_1sg_neg_fut_come
-    cell := {}
+    cell := ()
     form := "ɪtɪ́babá"
     segments := ["ɪ", "t", "ɪ́", "b", "a", "b", "á"]
     source := [
@@ -201,7 +315,7 @@ def f_1c : Form Cell :=
 def f_1d : Form Cell :=
   { id := "mccollumetal2020_1d"
     lexeme := Lexemes.x_1sg_neg_fut_grow
-    cell := {}
+    cell := ()
     form := "ɪtɪ́baʃē"
     segments := ["ɪ", "t", "ɪ́", "b", "a", "ʃ", "ē"]
     source := [
@@ -211,7 +325,7 @@ def f_1d : Form Cell :=
 def f_2a_man : Form Cell :=
   { id := "mccollumetal2020_2a_man"
     lexeme := Lexemes.cl1_man
-    cell := {}
+    cell := ()
     form := "aɲɪ"
     segments := ["a", "ɲ", "ɪ"]
     source := [
@@ -221,7 +335,7 @@ def f_2a_man : Form Cell :=
 def f_2a_dog : Form Cell :=
   { id := "mccollumetal2020_2a_dog"
     lexeme := Lexemes.cl1_dog
-    cell := {}
+    cell := ()
     form := "ebú"
     segments := ["e", "b", "ú"]
     source := [
@@ -231,7 +345,7 @@ def f_2a_dog : Form Cell :=
 def f_2b_copper : Form Cell :=
   { id := "mccollumetal2020_2b_copper"
     lexeme := Lexemes.cl3_copper
-    cell := {}
+    cell := ()
     form := "ɔda"
     segments := ["ɔ", "d", "a"]
     source := [
@@ -241,7 +355,7 @@ def f_2b_copper : Form Cell :=
 def f_2b_vulture : Form Cell :=
   { id := "mccollumetal2020_2b_vulture"
     lexeme := Lexemes.cl3_vulture
-    cell := {}
+    cell := ()
     form := "opétē"
     segments := ["o", "p", "é", "t", "ē"]
     source := [
@@ -251,7 +365,7 @@ def f_2b_vulture : Form Cell :=
 def f_2c_copper : Form Cell :=
   { id := "mccollumetal2020_2c_copper"
     lexeme := Lexemes.cl4_copper
-    cell := {}
+    cell := ()
     form := "ɪda"
     segments := ["ɪ", "d", "a"]
     source := [
@@ -261,7 +375,7 @@ def f_2c_copper : Form Cell :=
 def f_2c_vulture : Form Cell :=
   { id := "mccollumetal2020_2c_vulture"
     lexeme := Lexemes.cl4_vulture
-    cell := {}
+    cell := ()
     form := "ipétē"
     segments := ["i", "p", "é", "t", "ē"]
     source := [
@@ -271,7 +385,7 @@ def f_2c_vulture : Form Cell :=
 def f_2d_axe : Form Cell :=
   { id := "mccollumetal2020_2d_axe"
     lexeme := Lexemes.cl8_axe
-    cell := {}
+    cell := ()
     form := "bʊwɪ"
     segments := ["b", "ʊ", "w", "ɪ"]
     source := [
@@ -281,7 +395,7 @@ def f_2d_axe : Form Cell :=
 def f_2d_war : Form Cell :=
   { id := "mccollumetal2020_2d_war"
     lexeme := Lexemes.cl8_war
-    cell := {}
+    cell := ()
     form := "buju"
     segments := ["b", "u", "j", "u"]
     source := [
@@ -291,7 +405,7 @@ def f_2d_war : Form Cell :=
 def f_3a : Form Cell :=
   { id := "mccollumetal2020_3a"
     lexeme := Lexemes.x_1sg_neg_come
-    cell := {}
+    cell := ()
     form := "ɪtɪ́bá"
     segments := ["ɪ", "t", "ɪ́", "b", "á"]
     source := [
@@ -301,7 +415,7 @@ def f_3a : Form Cell :=
 def f_3b : Form Cell :=
   { id := "mccollumetal2020_3b"
     lexeme := Lexemes.x_1pl_neg_come
-    cell := {}
+    cell := ()
     form := "bʊtɪ́bá"
     segments := ["b", "ʊ", "t", "ɪ́", "b", "á"]
     source := [
@@ -312,7 +426,7 @@ def f_3b : Form Cell :=
 def f_3c : Form Cell :=
   { id := "mccollumetal2020_3c"
     lexeme := Lexemes.cl5_neg_come
-    cell := {}
+    cell := ()
     form := "kɪtɪ́bá"
     segments := ["k", "ɪ", "t", "ɪ́", "b", "á"]
     source := [
@@ -322,7 +436,7 @@ def f_3c : Form Cell :=
 def f_3d : Form Cell :=
   { id := "mccollumetal2020_3d"
     lexeme := Lexemes.x_1sg_neg_grow
-    cell := {}
+    cell := ()
     form := "itíʃē"
     segments := ["i", "t", "í", "ʃ", "ē"]
     source := [
@@ -332,7 +446,7 @@ def f_3d : Form Cell :=
 def f_3e : Form Cell :=
   { id := "mccollumetal2020_3e"
     lexeme := Lexemes.x_1pl_neg_grow
-    cell := {}
+    cell := ()
     form := "butíʃē"
     segments := ["b", "u", "t", "í", "ʃ", "ē"]
     source := [
@@ -343,7 +457,7 @@ def f_3e : Form Cell :=
 def f_3f : Form Cell :=
   { id := "mccollumetal2020_3f"
     lexeme := Lexemes.cl5_neg_grow
-    cell := {}
+    cell := ()
     form := "kitíʃē"
     segments := ["k", "i", "t", "í", "ʃ", "ē"]
     source := [
@@ -353,7 +467,7 @@ def f_3f : Form Cell :=
 def f_4a : Form Cell :=
   { id := "mccollumetal2020_4a"
     lexeme := Lexemes.x_3sg_fut_come
-    cell := {}
+    cell := ()
     form := "ababá"
     segments := ["a", "b", "a", "b", "á"]
     source := [
@@ -363,7 +477,7 @@ def f_4a : Form Cell :=
 def f_4b : Form Cell :=
   { id := "mccollumetal2020_4b"
     lexeme := Lexemes.cl7_fut_come
-    cell := {}
+    cell := ()
     form := "kababá"
     segments := ["k", "a", "b", "a", "b", "á"]
     source := [
@@ -373,7 +487,7 @@ def f_4b : Form Cell :=
 def f_4c : Form Cell :=
   { id := "mccollumetal2020_4c"
     lexeme := Lexemes.x_2sg_fut_come
-    cell := {}
+    cell := ()
     form := "ɔbɔbá"
     segments := ["ɔ", "b", "ɔ", "b", "á"]
     source := [
@@ -383,7 +497,7 @@ def f_4c : Form Cell :=
 def f_4d : Form Cell :=
   { id := "mccollumetal2020_4d"
     lexeme := Lexemes.x_3sg_fut_grow
-    cell := {}
+    cell := ()
     form := "ebeʃē"
     segments := ["e", "b", "e", "ʃ", "ē"]
     source := [
@@ -393,7 +507,7 @@ def f_4d : Form Cell :=
 def f_4e : Form Cell :=
   { id := "mccollumetal2020_4e"
     lexeme := Lexemes.cl7_fut_grow
-    cell := {}
+    cell := ()
     form := "kebeʃē"
     segments := ["k", "e", "b", "e", "ʃ", "ē"]
     source := [
@@ -403,7 +517,7 @@ def f_4e : Form Cell :=
 def f_4f : Form Cell :=
   { id := "mccollumetal2020_4f"
     lexeme := Lexemes.x_2sg_fut_grow
-    cell := {}
+    cell := ()
     form := "oboʃē"
     segments := ["o", "b", "o", "ʃ", "ē"]
     source := [
@@ -413,7 +527,7 @@ def f_4f : Form Cell :=
 def f_5b : Form Cell :=
   { id := "mccollumetal2020_5b"
     lexeme := Lexemes.cl7_neg_fut_come
-    cell := {}
+    cell := ()
     form := "katɪ́babá"
     segments := ["k", "a", "t", "ɪ́", "b", "a", "b", "á"]
     source := [
@@ -423,7 +537,7 @@ def f_5b : Form Cell :=
 def f_5c : Form Cell :=
   { id := "mccollumetal2020_5c"
     lexeme := Lexemes.x_2sg_neg_fut_come
-    cell := {}
+    cell := ()
     form := "ɔtɪ́bɔbá"
     segments := ["ɔ", "t", "ɪ́", "b", "ɔ", "b", "á"]
     source := [
@@ -433,7 +547,7 @@ def f_5c : Form Cell :=
 def f_5e : Form Cell :=
   { id := "mccollumetal2020_5e"
     lexeme := Lexemes.cl7_neg_fut_grow
-    cell := {}
+    cell := ()
     form := "ketíbeʃē"
     segments := ["k", "e", "t", "í", "b", "e", "ʃ", "ē"]
     source := [
@@ -443,7 +557,7 @@ def f_5e : Form Cell :=
 def f_5f : Form Cell :=
   { id := "mccollumetal2020_5f"
     lexeme := Lexemes.x_2sg_neg_fut_grow
-    cell := {}
+    cell := ()
     form := "otíboʃē"
     segments := ["o", "t", "í", "b", "o", "ʃ", "ē"]
     source := [
@@ -453,7 +567,7 @@ def f_5f : Form Cell :=
 def f_6a : Form Cell :=
   { id := "mccollumetal2020_6a"
     lexeme := Lexemes.x_1sg_fut_come
-    cell := {}
+    cell := ()
     form := "ɪbabá"
     segments := ["ɪ", "b", "a", "b", "á"]
     source := [
@@ -463,7 +577,7 @@ def f_6a : Form Cell :=
 def f_6b : Form Cell :=
   { id := "mccollumetal2020_6b"
     lexeme := Lexemes.x_1pl_fut_come
-    cell := {}
+    cell := ()
     form := "bʊbabá"
     segments := ["b", "ʊ", "b", "a", "b", "á"]
     source := [
@@ -473,7 +587,7 @@ def f_6b : Form Cell :=
 def f_6c : Form Cell :=
   { id := "mccollumetal2020_6c"
     lexeme := Lexemes.cl5_fut_come
-    cell := {}
+    cell := ()
     form := "kɪbabá"
     segments := ["k", "ɪ", "b", "a", "b", "á"]
     source := [
@@ -483,7 +597,7 @@ def f_6c : Form Cell :=
 def f_6d : Form Cell :=
   { id := "mccollumetal2020_6d"
     lexeme := Lexemes.x_1sg_fut_grow
-    cell := {}
+    cell := ()
     form := "ɪbaʃē"
     segments := ["ɪ", "b", "a", "ʃ", "ē"]
     source := [
@@ -493,7 +607,7 @@ def f_6d : Form Cell :=
 def f_6e : Form Cell :=
   { id := "mccollumetal2020_6e"
     lexeme := Lexemes.x_1pl_fut_grow
-    cell := {}
+    cell := ()
     form := "bʊbaʃē"
     segments := ["b", "ʊ", "b", "a", "ʃ", "ē"]
     source := [
@@ -503,7 +617,7 @@ def f_6e : Form Cell :=
 def f_6f : Form Cell :=
   { id := "mccollumetal2020_6f"
     lexeme := Lexemes.cl5_fut_grow
-    cell := {}
+    cell := ()
     form := "kɪbaʃē"
     segments := ["k", "ɪ", "b", "a", "ʃ", "ē"]
     source := [
@@ -513,7 +627,7 @@ def f_6f : Form Cell :=
 def f_7a : Form Cell :=
   { id := "mccollumetal2020_7a"
     lexeme := Lexemes.x_1sg_itv_cook
-    cell := {}
+    cell := ()
     form := "ɪdɪtɔ́"
     segments := ["ɪ", "d", "ɪ", "t", "ɔ́"]
     source := [
@@ -523,7 +637,7 @@ def f_7a : Form Cell :=
 def f_7b : Form Cell :=
   { id := "mccollumetal2020_7b"
     lexeme := Lexemes.x_1sg_itv_climb
-    cell := {}
+    cell := ()
     form := "idiwu"
     segments := ["i", "d", "i", "w", "u"]
     source := [
@@ -533,7 +647,7 @@ def f_7b : Form Cell :=
 def f_7c : Form Cell :=
   { id := "mccollumetal2020_7c"
     lexeme := Lexemes.x_1sg_fut_itv_climb
-    cell := {}
+    cell := ()
     form := "ɪbadiwu"
     segments := ["ɪ", "b", "a", "d", "i", "w", "u"]
     source := [
@@ -543,7 +657,7 @@ def f_7c : Form Cell :=
 def f_7d : Form Cell :=
   { id := "mccollumetal2020_7d"
     lexeme := Lexemes.x_1pl_fut_itv_climb
-    cell := {}
+    cell := ()
     form := "bʊbadiwu"
     segments := ["b", "ʊ", "b", "a", "d", "i", "w", "u"]
     source := [
@@ -553,7 +667,7 @@ def f_7d : Form Cell :=
 def f_8a : Form Cell :=
   { id := "mccollumetal2020_8a"
     lexeme := Lexemes.x_3sg_neg_climb
-    cell := {}
+    cell := ()
     form := "etíwu"
     segments := ["e", "t", "í", "w", "u"]
     source := [
@@ -563,7 +677,7 @@ def f_8a : Form Cell :=
 def f_8b : Form Cell :=
   { id := "mccollumetal2020_8b"
     lexeme := Lexemes.x_1sg_neg_climb
-    cell := {}
+    cell := ()
     form := "itíwu"
     segments := ["i", "t", "í", "w", "u"]
     source := [
@@ -574,7 +688,7 @@ def f_8b : Form Cell :=
 def f_8c : Form Cell :=
   { id := "mccollumetal2020_8c"
     lexeme := Lexemes.x_1sg_fut_climb
-    cell := {}
+    cell := ()
     form := "ɪbawu"
     segments := ["ɪ", "b", "a", "w", "u"]
     source := [
@@ -586,7 +700,7 @@ def f_8c : Form Cell :=
 def f_8d : Form Cell :=
   { id := "mccollumetal2020_8d"
     lexeme := Lexemes.x_1sg_neg_pfv_climb
-    cell := {}
+    cell := ()
     form := "ɪtɪ́kawu"
     segments := ["ɪ", "t", "ɪ́", "k", "a", "w", "u"]
     source := [
@@ -596,7 +710,7 @@ def f_8d : Form Cell :=
 def f_8e : Form Cell :=
   { id := "mccollumetal2020_8e"
     lexeme := Lexemes.x_1sg_neg_pfv_prog_climb
-    cell := {}
+    cell := ()
     form := "ɪtɪ́kaáwū"
     segments := ["ɪ", "t", "ɪ́", "k", "a", "á", "w", "ū"]
     source := [
@@ -606,7 +720,7 @@ def f_8e : Form Cell :=
 def f_8f : Form Cell :=
   { id := "mccollumetal2020_8f"
     lexeme := Lexemes.x_1sg_neg_pfv_prog_vent_climb
-    cell := {}
+    cell := ()
     form := "ɪtɪ́kaábāwū"
     segments := ["ɪ", "t", "ɪ́", "k", "a", "á", "b", "ā", "w", "ū"]
     source := [
@@ -616,7 +730,7 @@ def f_8f : Form Cell :=
 def f_8g : Form Cell :=
   { id := "mccollumetal2020_8g"
     lexeme := Lexemes.x_1sg_neg_pfv_prog_vent_vent_climb
-    cell := {}
+    cell := ()
     form := "ɪtɪ́kaábābāwū"
     segments := ["ɪ", "t", "ɪ́", "k", "a", "á", "b", "ā", "b", "ā", "w", "ū"]
     source := [
@@ -627,7 +741,7 @@ def f_8g : Form Cell :=
 def f_8h : Form Cell :=
   { id := "mccollumetal2020_8h"
     lexeme := Lexemes.x_3sg_neg_pfv_prog_vent_vent_climb
-    cell := {}
+    cell := ()
     form := "etíkeébēbēwū"
     segments := ["e", "t", "í", "k", "e", "é", "b", "ē", "b", "ē", "w", "ū"]
     source := [
@@ -638,12 +752,66 @@ def f_8h : Form Cell :=
 def f_27a : Form Cell :=
   { id := "mccollumetal2020_27a"
     lexeme := Lexemes.x_3sg_fut_climb
-    cell := {}
+    cell := ()
     form := "ebewu"
     segments := ["e", "b", "e", "w", "u"]
     source := [
       ⟨"mccollum-bakovic-mai-meinhardt-2020", "(27a)"⟩
     ] }
+
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .x_3sg_neg_fut_come => fun _ => [Wordlist.f_1a]
+  | .x_3sg_neg_fut_grow => fun _ => [Wordlist.f_1b]
+  | .x_1sg_neg_fut_come => fun _ => [Wordlist.f_1c]
+  | .x_1sg_neg_fut_grow => fun _ => [Wordlist.f_1d]
+  | .cl1_man => fun _ => [Wordlist.f_2a_man]
+  | .cl1_dog => fun _ => [Wordlist.f_2a_dog]
+  | .cl3_copper => fun _ => [Wordlist.f_2b_copper]
+  | .cl3_vulture => fun _ => [Wordlist.f_2b_vulture]
+  | .cl4_copper => fun _ => [Wordlist.f_2c_copper]
+  | .cl4_vulture => fun _ => [Wordlist.f_2c_vulture]
+  | .cl8_axe => fun _ => [Wordlist.f_2d_axe]
+  | .cl8_war => fun _ => [Wordlist.f_2d_war]
+  | .x_1sg_neg_come => fun _ => [Wordlist.f_3a]
+  | .x_1pl_neg_come => fun _ => [Wordlist.f_3b]
+  | .cl5_neg_come => fun _ => [Wordlist.f_3c]
+  | .x_1sg_neg_grow => fun _ => [Wordlist.f_3d]
+  | .x_1pl_neg_grow => fun _ => [Wordlist.f_3e]
+  | .cl5_neg_grow => fun _ => [Wordlist.f_3f]
+  | .x_3sg_fut_come => fun _ => [Wordlist.f_4a]
+  | .cl7_fut_come => fun _ => [Wordlist.f_4b]
+  | .x_2sg_fut_come => fun _ => [Wordlist.f_4c]
+  | .x_3sg_fut_grow => fun _ => [Wordlist.f_4d]
+  | .cl7_fut_grow => fun _ => [Wordlist.f_4e]
+  | .x_2sg_fut_grow => fun _ => [Wordlist.f_4f]
+  | .cl7_neg_fut_come => fun _ => [Wordlist.f_5b]
+  | .x_2sg_neg_fut_come => fun _ => [Wordlist.f_5c]
+  | .cl7_neg_fut_grow => fun _ => [Wordlist.f_5e]
+  | .x_2sg_neg_fut_grow => fun _ => [Wordlist.f_5f]
+  | .x_1sg_fut_come => fun _ => [Wordlist.f_6a]
+  | .x_1pl_fut_come => fun _ => [Wordlist.f_6b]
+  | .cl5_fut_come => fun _ => [Wordlist.f_6c]
+  | .x_1sg_fut_grow => fun _ => [Wordlist.f_6d]
+  | .x_1pl_fut_grow => fun _ => [Wordlist.f_6e]
+  | .cl5_fut_grow => fun _ => [Wordlist.f_6f]
+  | .x_1sg_itv_cook => fun _ => [Wordlist.f_7a]
+  | .x_1sg_itv_climb => fun _ => [Wordlist.f_7b]
+  | .x_1sg_fut_itv_climb => fun _ => [Wordlist.f_7c]
+  | .x_1pl_fut_itv_climb => fun _ => [Wordlist.f_7d]
+  | .x_3sg_neg_climb => fun _ => [Wordlist.f_8a]
+  | .x_1sg_neg_climb => fun _ => [Wordlist.f_8b]
+  | .x_1sg_fut_climb => fun _ => [Wordlist.f_8c]
+  | .x_1sg_neg_pfv_climb => fun _ => [Wordlist.f_8d]
+  | .x_1sg_neg_pfv_prog_climb => fun _ => [Wordlist.f_8e]
+  | .x_1sg_neg_pfv_prog_vent_climb => fun _ => [Wordlist.f_8f]
+  | .x_1sg_neg_pfv_prog_vent_vent_climb => fun _ => [Wordlist.f_8g]
+  | .x_3sg_neg_pfv_prog_vent_vent_climb => fun _ => [Wordlist.f_8h]
+  | .x_3sg_fut_climb => fun _ => [Wordlist.f_27a]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
 
 /-- The source's analysis of a form, its parse rather than data. -/
 structure Analysis where
@@ -841,8 +1009,59 @@ def f_27a.analysis : Analysis :=
   { form := f_27a,
     underlying := "/a-ba-wu/" }
 
+/-- The source's analyses of the forms it accepts of a lexeme in a cell, in the order of
+`Lexeme.forms`. -/
+def Lexeme.analyses : Lexeme → Cell → List Analysis
+  | .x_3sg_neg_fut_come => fun _ => [Wordlist.f_1a.analysis]
+  | .x_3sg_neg_fut_grow => fun _ => [Wordlist.f_1b.analysis]
+  | .x_1sg_neg_fut_come => fun _ => [Wordlist.f_1c.analysis]
+  | .x_1sg_neg_fut_grow => fun _ => [Wordlist.f_1d.analysis]
+  | .cl1_man => fun _ => [Wordlist.f_2a_man.analysis]
+  | .cl1_dog => fun _ => [Wordlist.f_2a_dog.analysis]
+  | .cl3_copper => fun _ => [Wordlist.f_2b_copper.analysis]
+  | .cl3_vulture => fun _ => [Wordlist.f_2b_vulture.analysis]
+  | .cl4_copper => fun _ => [Wordlist.f_2c_copper.analysis]
+  | .cl4_vulture => fun _ => [Wordlist.f_2c_vulture.analysis]
+  | .cl8_axe => fun _ => [Wordlist.f_2d_axe.analysis]
+  | .cl8_war => fun _ => [Wordlist.f_2d_war.analysis]
+  | .x_1sg_neg_come => fun _ => [Wordlist.f_3a.analysis]
+  | .x_1pl_neg_come => fun _ => [Wordlist.f_3b.analysis]
+  | .cl5_neg_come => fun _ => [Wordlist.f_3c.analysis]
+  | .x_1sg_neg_grow => fun _ => [Wordlist.f_3d.analysis]
+  | .x_1pl_neg_grow => fun _ => [Wordlist.f_3e.analysis]
+  | .cl5_neg_grow => fun _ => [Wordlist.f_3f.analysis]
+  | .x_3sg_fut_come => fun _ => [Wordlist.f_4a.analysis]
+  | .cl7_fut_come => fun _ => [Wordlist.f_4b.analysis]
+  | .x_2sg_fut_come => fun _ => [Wordlist.f_4c.analysis]
+  | .x_3sg_fut_grow => fun _ => [Wordlist.f_4d.analysis]
+  | .cl7_fut_grow => fun _ => [Wordlist.f_4e.analysis]
+  | .x_2sg_fut_grow => fun _ => [Wordlist.f_4f.analysis]
+  | .cl7_neg_fut_come => fun _ => [Wordlist.f_5b.analysis]
+  | .x_2sg_neg_fut_come => fun _ => [Wordlist.f_5c.analysis]
+  | .cl7_neg_fut_grow => fun _ => [Wordlist.f_5e.analysis]
+  | .x_2sg_neg_fut_grow => fun _ => [Wordlist.f_5f.analysis]
+  | .x_1sg_fut_come => fun _ => [Wordlist.f_6a.analysis]
+  | .x_1pl_fut_come => fun _ => [Wordlist.f_6b.analysis]
+  | .cl5_fut_come => fun _ => [Wordlist.f_6c.analysis]
+  | .x_1sg_fut_grow => fun _ => [Wordlist.f_6d.analysis]
+  | .x_1pl_fut_grow => fun _ => [Wordlist.f_6e.analysis]
+  | .cl5_fut_grow => fun _ => [Wordlist.f_6f.analysis]
+  | .x_1sg_itv_cook => fun _ => [Wordlist.f_7a.analysis]
+  | .x_1sg_itv_climb => fun _ => [Wordlist.f_7b.analysis]
+  | .x_1sg_fut_itv_climb => fun _ => [Wordlist.f_7c.analysis]
+  | .x_1pl_fut_itv_climb => fun _ => [Wordlist.f_7d.analysis]
+  | .x_3sg_neg_climb => fun _ => [Wordlist.f_8a.analysis]
+  | .x_1sg_neg_climb => fun _ => [Wordlist.f_8b.analysis]
+  | .x_1sg_fut_climb => fun _ => [Wordlist.f_8c.analysis]
+  | .x_1sg_neg_pfv_climb => fun _ => [Wordlist.f_8d.analysis]
+  | .x_1sg_neg_pfv_prog_climb => fun _ => [Wordlist.f_8e.analysis]
+  | .x_1sg_neg_pfv_prog_vent_climb => fun _ => [Wordlist.f_8f.analysis]
+  | .x_1sg_neg_pfv_prog_vent_vent_climb => fun _ => [Wordlist.f_8g.analysis]
+  | .x_3sg_neg_pfv_prog_vent_vent_climb => fun _ => [Wordlist.f_8h.analysis]
+  | .x_3sg_fut_climb => fun _ => [Wordlist.f_27a.analysis]
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.x_3sg_neg_fut_come, Lexemes.x_3sg_neg_fut_grow,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.x_3sg_neg_fut_come, Lexemes.x_3sg_neg_fut_grow,
   Lexemes.x_1sg_neg_fut_come, Lexemes.x_1sg_neg_fut_grow, Lexemes.cl1_man, Lexemes.cl1_dog,
   Lexemes.cl3_copper, Lexemes.cl3_vulture, Lexemes.cl4_copper, Lexemes.cl4_vulture, Lexemes.cl8_axe,
   Lexemes.cl8_war, Lexemes.x_1sg_neg_come, Lexemes.x_1pl_neg_come, Lexemes.cl5_neg_come,
@@ -866,9 +1085,6 @@ def all : List (Form Cell) := [f_1a, f_1b, f_1c, f_1d, f_2a_man, f_2a_dog, f_2b_
 
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
-
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := []
 
 /-- Every analysis of the data. -/
 def analyses : List Analysis := [f_1a.analysis, f_1b.analysis, f_1c.analysis, f_1d.analysis,

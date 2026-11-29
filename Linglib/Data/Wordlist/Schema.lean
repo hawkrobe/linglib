@@ -35,12 +35,15 @@ inflected forms, which shares its column names. It is the morphological counterp
 ## Implementation notes
 
 * Per-paper data lives in `Linglib/Data/Wordlist/{AuthorYear}.json` and is compiled by
-  `scripts/gen_wordlist.py` into `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.Forms`: a
-  `Cell` type, the lexemes, forms, relations, paradigms and root classes, the lists `all` of the
-  forms the sources accept and `marked` of the others, and an `Analysis` table.
-* A cell is a bundle of features. Universal Dependencies features are typed by
+  `scripts/gen_wordlist.py` into `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.Wordlist`:
+  the finite types `Cell` and `Lexeme` of the rows of the cell and lexeme tables, the forms, the
+  table as a function `Lexeme.forms` from a lexeme and a cell to its forms, relations, paradigms
+  and root classes, the lists `all` of the forms the sources accept and `marked` of the others,
+  and an `Analysis` table.
+* A cell has a bundle of features. Universal Dependencies features are typed by
   `UD.MorphFeatures`; a dataset whose cells need features UD lacks extends it with generated
-  enumerations, so `Form` is parametric in its cell type and `Form.map` changes it.
+  enumerations. A source with no table of cells has the one-element cell type, so `Form` is
+  parametric in its cell type and `Form.map` changes it.
 * A form carries the source's judgment of it in its cell, CLDF's `grammaticalityJudgement`: a
   form a source rejects is a row of its own, so disagreeing sources sit side by side.
 * `segments` is the source's tokenization of the form into sound segments, at the source's
@@ -52,6 +55,8 @@ inflected forms, which shares its column names. It is the morphological counterp
   The generator resolves every reference to an analysis, as it resolves every reference to a
   form: each form `x` has its analysis `x.analysis`, and a dataset with relations and analyses
   has its relations over the analyses too, so no study joins rows by identifier.
+* The relations a source names are a finite type `Relation` of the generated module, with the
+  source's name as `Relation.label` and the rows of each relation as `Relation.rows`.
 * Comments, the `ParameterTable` and the cognates a source lists are its record: the generator
   validates them and does not emit them.
 
@@ -137,18 +142,18 @@ def morphSlots (f : Form C) (i : Fin f.morphs.length) : Flat String := ↑f.morp
 
 end Form
 
-/-- A `FormRelation α` is a row of the `FormRelationTable`, a relation that a source asserts from
-one form to another, named by its term for it, with each form given as an `α`: the form itself,
-or its analysis. -/
-structure FormRelation (α : Type*) where
+/-- A `FormRelation ρ α` is a row of the `FormRelationTable`, a relation of the source's
+relations `ρ` that it asserts from one form to another, with each form given as an `α`: the form
+itself, or its analysis. -/
+structure FormRelation (ρ α : Type*) where
   /-- The `ID` column holds the relation's identifier. -/
   id : String
   /-- The form that the `Form_ID` column names. -/
   form : α
   /-- The form that the `Target_ID` column names. -/
   target : α
-  /-- The `Relation` column holds the source's name for the relation. -/
-  relation : String
+  /-- The relation that the `Relation` column names. -/
+  relation : ρ
   /-- The `Source` column holds the references, each a bibkey with a locator. -/
   source : List SourceRef := []
   deriving DecidableEq, Repr

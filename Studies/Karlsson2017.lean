@@ -240,7 +240,7 @@ def cliticOf : Wordlist.Clitic → Clitic
 
 /-- The number of a cell, the singular unless the cell is plural. -/
 def numberOf (c : Wordlist.Cell) : Nominal.numberSystem :=
-  if (c.number : Option UD.Number) = some .Plur then ⟨.plural, by decide⟩
+  if (c.features.number : Option UD.Number) = some .Plur then ⟨.plural, by decide⟩
   else ⟨.singular, by decide⟩
 
 /-- The word of a form of the tables in the case `c`: the stem the grammar segments off, then
@@ -248,9 +248,9 @@ the function ending of its infinitive, the endings of its number and of `c`, its
 ending and its clitic. -/
 def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
   let stem ← f.morphs.head?.bind (spell ·.toList)
-  let inf := (f.cell.infinitive : Option Wordlist.Infinitive).map infinitiveOf
-  let p := (f.cell.possessor : Option Wordlist.Possessor).map possessorOf
-  let k := (f.cell.clitic : Option Wordlist.Clitic).map cliticOf
+  let inf := (f.cell.features.infinitive : Option Wordlist.Infinitive).map infinitiveOf
+  let p := (f.cell.features.possessor : Option Wordlist.Possessor).map possessorOf
+  let k := (f.cell.features.clitic : Option Wordlist.Clitic).map cliticOf
   some ⟨stem, (inf.map (⟨_, .infinitive ·⟩)).toList ++ Nominal.endings (numberOf f.cell) c ++
     (p.map (⟨_, .possessive ·⟩)).toList ++ (k.map (⟨_, .clitic ·⟩)).toList⟩
 
@@ -258,7 +258,7 @@ def Word.ofForm (f : Form Wordlist.Cell) (c : Finnish.Case) : Option Word := do
 case, the endings of its cell make a word, and the stem with those endings has the form among
 its surface forms. -/
 theorem forms_derived : ∀ f ∈ Wordlist.all, ∃ c : Finnish.Case,
-    (f.cell.case : Option UD.Case) = some c.label.toUD ∧ ∃ w ∈ Word.ofForm f c,
+    (f.cell.features.case : Option UD.Case) = some c.label.toUD ∧ ∃ w ∈ Word.ofForm f c,
       Nominal.WellFormed w.endings ∧
         ∃ x ∈ spell f.form.toList, x ∈ Nominal.realize w.stem w.endings := by
   decide +kernel
