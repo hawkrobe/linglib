@@ -1,4 +1,5 @@
 {
+  "index": {"type": "Example", "doc": "The examples of the paper."},
   "features": [
     {
       "key": "context",
@@ -27,14 +28,80 @@
           "doc": "under a necessity modal"
         },
         {
-          "name": "nobody",
-          "label": "nobody",
-          "doc": "under *niemand* 'nobody'"
+          "name": "negativeQuantifier",
+          "label": "negativeQuantifier",
+          "doc": "under a negative quantifier, *niemand* 'nobody' or *auf keinen Fall* 'in no case'"
         },
         {
           "name": "negation",
           "label": "negation",
           "doc": "under inflectional negation *nicht*"
+        }
+      ]
+    },
+    {
+      "key": "intervener",
+      "lean": "intervener",
+      "type": "Intervener",
+      "doc": "The expression that stands over the indeterminate.",
+      "levels": [
+        {
+          "name": "nicht",
+          "label": "nicht",
+          "doc": "inflectional negation *nicht* 'not'"
+        },
+        {
+          "name": "nie",
+          "label": "nie",
+          "doc": "*nie* 'never'"
+        },
+        {
+          "name": "niemand",
+          "label": "niemand",
+          "doc": "*niemand* 'nobody'"
+        },
+        {
+          "name": "fastJeder",
+          "label": "fast jeder",
+          "doc": "*fast jeder* 'almost everybody'"
+        },
+        {
+          "name": "jemand",
+          "label": "(irgend)jemand",
+          "doc": "*(irgend)jemand* 'somebody'"
+        },
+        {
+          "name": "derHans",
+          "label": "der Hans",
+          "doc": "the name *der Hans*"
+        },
+        {
+          "name": "damals",
+          "label": "damals",
+          "doc": "*damals* 'then'"
+        },
+        {
+          "name": "aufKeinenFall",
+          "label": "auf keinen Fall",
+          "doc": "*auf keinen Fall* 'in no case'"
+        }
+      ]
+    },
+    {
+      "key": "order",
+      "lean": "order",
+      "type": "Order",
+      "doc": "The order of the intervener and the in situ wh-phrase in a multiple question.",
+      "levels": [
+        {
+          "name": "intervenerFirst",
+          "label": "intervener-first",
+          "doc": "the intervener precedes the wh-phrase"
+        },
+        {
+          "name": "whFirst",
+          "label": "wh-first",
+          "doc": "the wh-phrase is scrambled over the intervener"
         }
       ]
     }
@@ -57,7 +124,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "nicht"],
-        ["feature", "Neg"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -80,7 +146,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "nie"],
-        ["feature", "exists"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -103,7 +168,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "niemand"],
-        ["feature", "exists"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -126,7 +190,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "fast jeder"],
-        ["feature", "exists"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -149,7 +212,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "(irgend)jemand"],
-        ["feature", "exists"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -172,7 +234,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "der Hans"],
-        ["feature", "none"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -195,7 +256,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "damals"],
-        ["feature", "none"],
         ["order", "intervener-first"]
       ],
       "comment": "Multiple question with the second wh-phrase in situ, the intervener preceding it.",
@@ -218,7 +278,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "nicht"],
-        ["feature", "Neg"],
         ["order", "wh-first"]
       ],
       "comment": "The in-situ wh-phrase scrambled over the intervener.",
@@ -241,7 +300,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "nie"],
-        ["feature", "exists"],
         ["order", "wh-first"]
       ],
       "comment": "The in-situ wh-phrase scrambled over the intervener.",
@@ -264,7 +322,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "niemand"],
-        ["feature", "exists"],
         ["order", "wh-first"]
       ],
       "comment": "The in-situ wh-phrase scrambled over the intervener.",
@@ -287,7 +344,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "fast jeder"],
-        ["feature", "exists"],
         ["order", "wh-first"]
       ],
       "comment": "The in-situ wh-phrase scrambled over the intervener.",
@@ -310,7 +366,6 @@
       "readings": [],
       "paperFeatures": [
         ["intervener", "(irgend)jemand"],
-        ["feature", "exists"],
         ["order", "wh-first"]
       ],
       "comment": "The in-situ wh-phrase scrambled over the intervener.",
@@ -350,9 +405,8 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["context", "nobody"],
-        ["intervener", "niemand"],
-        ["feature", "exists"]
+        ["context", "negativeQuantifier"],
+        ["intervener", "niemand"]
       ],
       "comment": "Under a negative quantifier the distribution requirement disappears.",
       "verified": "page-image"
@@ -437,9 +491,8 @@
       "contrasts": [],
       "readings": [],
       "paperFeatures": [
-        ["context", "nobody"],
-        ["intervener", "auf keinen Fall"],
-        ["feature", "exists"]
+        ["context", "negativeQuantifier"],
+        ["intervener", "auf keinen Fall"]
       ],
       "verified": "page-image"
     },
@@ -460,8 +513,7 @@
       "readings": [],
       "paperFeatures": [
         ["context", "negation"],
-        ["intervener", "nicht"],
-        ["feature", "Neg"]
+        ["intervener", "nicht"]
       ],
       "comment": "With irgend stressed the sentence has the reading 'I didn't read just ANYthing' (footnote 8).",
       "verified": "page-image"

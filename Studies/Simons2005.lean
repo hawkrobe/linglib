@@ -95,10 +95,10 @@ theorem must_subset_may : must R C ⊆ may R C :=
 requirement, that each alternative be possible (p. 278). -/
 theorem mem_may_iff_kann_and_distribution :
     w ∈ may R C ↔ C.Nonempty ∧
-      (∀ q ∈ KratzerShimoyama2002.kann (.cgraph R) {p | {w | p w} ∈ C}, q w) ∧
+      KratzerShimoyama2002.possibly (.cgraph R) {p | {w | p w} ∈ C} w ∧
       KratzerShimoyama2002.distribution (.cgraph R) {p | {w | p w} ∈ C} w := by
-  simp only [mem_may_iff, KratzerShimoyama2002.kann, KratzerShimoyama2002.distribution,
-    Set.mem_singleton_iff, forall_eq, Diamond, SetRel.mem_cgraph]
+  simp only [mem_may_iff, KratzerShimoyama2002.possibly, KratzerShimoyama2002.distribution,
+    Diamond, SetRel.mem_cgraph]
   refine ⟨fun ⟨⟨c, hc⟩, h⟩ ↦ ⟨⟨c, hc⟩, ?_, fun c hc ↦ ?_⟩,
     fun ⟨hC, _, h⟩ ↦ ⟨hC, fun c hc ↦ ?_⟩⟩
   · obtain ⟨v, hvc, hvR⟩ := h c hc
@@ -111,11 +111,10 @@ theorem mem_may_iff_kann_and_distribution :
 -- p. 278
 theorem mem_must_iff_muss_and_distribution :
     w ∈ must R C ↔ C.Nonempty ∧
-      (∀ q ∈ KratzerShimoyama2002.muss (.cgraph R) {p | {w | p w} ∈ C}, q w) ∧
+      KratzerShimoyama2002.necessarily (.cgraph R) {p | {w | p w} ∈ C} w ∧
       KratzerShimoyama2002.distribution (.cgraph R) {p | {w | p w} ∈ C} w := by
-  simp only [must, IsSuperCover, Set.mem_ofPred_eq, KratzerShimoyama2002.muss,
-    KratzerShimoyama2002.distribution, Set.mem_singleton_iff, forall_eq, Box, Diamond,
-    SetRel.mem_cgraph]
+  simp only [must, IsSuperCover, Set.mem_ofPred_eq, KratzerShimoyama2002.necessarily,
+    KratzerShimoyama2002.distribution, Box, Diamond, SetRel.mem_cgraph]
   refine and_congr_right fun _ ↦ and_comm.trans (and_congr (forall_congr' fun v ↦ ?_)
     (Set.ofPred_bijective.surjective.forall.trans (forall₂_congr fun c _ ↦ ?_)))
   · exact ⟨fun h hv ↦ let ⟨c, hc, hvc⟩ := h hv; ⟨(· ∈ c), hc, hvc⟩,

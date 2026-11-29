@@ -30,7 +30,7 @@ def ex23a : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "nicht"), ("feature", "Neg"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "nicht"), ("order", "intervener-first")] }
 
 def ex23b : Datum :=
   { id := "kratzershimoyama2002_ex23b"
@@ -45,7 +45,7 @@ def ex23b : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "nie"), ("feature", "exists"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "nie"), ("order", "intervener-first")] }
 
 def ex23c : Datum :=
   { id := "kratzershimoyama2002_ex23c"
@@ -60,7 +60,7 @@ def ex23c : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "niemand"), ("feature", "exists"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "niemand"), ("order", "intervener-first")] }
 
 def ex23d : Datum :=
   { id := "kratzershimoyama2002_ex23d"
@@ -75,7 +75,7 @@ def ex23d : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "fast jeder"), ("feature", "exists"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "fast jeder"), ("order", "intervener-first")] }
 
 def ex23e : Datum :=
   { id := "kratzershimoyama2002_ex23e"
@@ -90,7 +90,7 @@ def ex23e : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "(irgend)jemand"), ("feature", "exists"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "(irgend)jemand"), ("order", "intervener-first")] }
 
 def ex23f : Datum :=
   { id := "kratzershimoyama2002_ex23f"
@@ -105,7 +105,7 @@ def ex23f : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "der Hans"), ("feature", "none"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "der Hans"), ("order", "intervener-first")] }
 
 def ex23g : Datum :=
   { id := "kratzershimoyama2002_ex23g"
@@ -120,7 +120,7 @@ def ex23g : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "damals"), ("feature", "none"), ("order", "intervener-first")] }
+    paperFeatures := [("intervener", "damals"), ("order", "intervener-first")] }
 
 def ex24a : Datum :=
   { id := "kratzershimoyama2002_ex24a"
@@ -135,7 +135,7 @@ def ex24a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "nicht"), ("feature", "Neg"), ("order", "wh-first")] }
+    paperFeatures := [("intervener", "nicht"), ("order", "wh-first")] }
 
 def ex24b : Datum :=
   { id := "kratzershimoyama2002_ex24b"
@@ -150,7 +150,7 @@ def ex24b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "nie"), ("feature", "exists"), ("order", "wh-first")] }
+    paperFeatures := [("intervener", "nie"), ("order", "wh-first")] }
 
 def ex24c : Datum :=
   { id := "kratzershimoyama2002_ex24c"
@@ -165,7 +165,7 @@ def ex24c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "niemand"), ("feature", "exists"), ("order", "wh-first")] }
+    paperFeatures := [("intervener", "niemand"), ("order", "wh-first")] }
 
 def ex24d : Datum :=
   { id := "kratzershimoyama2002_ex24d"
@@ -180,7 +180,7 @@ def ex24d : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "fast jeder"), ("feature", "exists"), ("order", "wh-first")] }
+    paperFeatures := [("intervener", "fast jeder"), ("order", "wh-first")] }
 
 def ex24e : Datum :=
   { id := "kratzershimoyama2002_ex24e"
@@ -195,7 +195,7 @@ def ex24e : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("intervener", "(irgend)jemand"), ("feature", "exists"), ("order", "wh-first")] }
+    paperFeatures := [("intervener", "(irgend)jemand"), ("order", "wh-first")] }
 
 def ex6 : Datum :=
   { id := "kratzershimoyama2002_ex6"
@@ -225,7 +225,7 @@ def ex12 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("context", "nobody"), ("intervener", "niemand"), ("feature", "exists")] }
+    paperFeatures := [("context", "negativeQuantifier"), ("intervener", "niemand")] }
 
 def ex13 : Datum :=
   { id := "kratzershimoyama2002_ex13"
@@ -285,7 +285,7 @@ def ex18 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("context", "nobody"), ("intervener", "auf keinen Fall"), ("feature", "exists")] }
+    paperFeatures := [("context", "negativeQuantifier"), ("intervener", "auf keinen Fall")] }
 
 def ex21 : Datum :=
   { id := "kratzershimoyama2002_ex21"
@@ -300,7 +300,7 @@ def ex21 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("context", "negation"), ("intervener", "nicht"), ("feature", "Neg")] }
+    paperFeatures := [("context", "negation"), ("intervener", "nicht")] }
 
 def ex22 : Datum :=
   { id := "kratzershimoyama2002_ex22"
@@ -329,8 +329,8 @@ inductive Context where
   | modalPossibility
   /-- modalNecessity: under a necessity modal -/
   | modalNecessity
-  /-- nobody: under *niemand* 'nobody' -/
-  | nobody
+  /-- negativeQuantifier: under a negative quantifier, *niemand* 'nobody' or *auf keinen Fall* 'in no case' -/
+  | negativeQuantifier
   /-- negation: under inflectional negation *nicht* -/
   | negation
   deriving DecidableEq, Repr, Fintype
@@ -338,6 +338,181 @@ inductive Context where
 /-- The value a row records under `context`. -/
 def context (e : Datum) : Option Context :=
   e.parse? "context" [("question", .question), ("doubtVerb", .doubtVerb), ("modalPossibility", .modalPossibility),
-    ("modalNecessity", .modalNecessity), ("nobody", .nobody), ("negation", .negation)]
+    ("modalNecessity", .modalNecessity), ("negativeQuantifier", .negativeQuantifier),
+    ("negation", .negation)]
+
+/-- The expression that stands over the indeterminate. -/
+inductive Intervener where
+  /-- nicht: inflectional negation *nicht* 'not' -/
+  | nicht
+  /-- nie: *nie* 'never' -/
+  | nie
+  /-- niemand: *niemand* 'nobody' -/
+  | niemand
+  /-- fast jeder: *fast jeder* 'almost everybody' -/
+  | fastJeder
+  /-- (irgend)jemand: *(irgend)jemand* 'somebody' -/
+  | jemand
+  /-- der Hans: the name *der Hans* -/
+  | derHans
+  /-- damals: *damals* 'then' -/
+  | damals
+  /-- auf keinen Fall: *auf keinen Fall* 'in no case' -/
+  | aufKeinenFall
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `intervener`. -/
+def intervener (e : Datum) : Option Intervener :=
+  e.parse? "intervener" [("nicht", .nicht), ("nie", .nie), ("niemand", .niemand), ("fast jeder", .fastJeder),
+    ("(irgend)jemand", .jemand), ("der Hans", .derHans), ("damals", .damals),
+    ("auf keinen Fall", .aufKeinenFall)]
+
+/-- The order of the intervener and the in situ wh-phrase in a multiple question. -/
+inductive Order where
+  /-- intervener-first: the intervener precedes the wh-phrase -/
+  | intervenerFirst
+  /-- wh-first: the wh-phrase is scrambled over the intervener -/
+  | whFirst
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `order`. -/
+def order (e : Datum) : Option Order :=
+  e.parse? "order" [("intervener-first", .intervenerFirst), ("wh-first", .whFirst)]
+
+/-- The examples of the paper. -/
+inductive Example where
+  | ex23a
+  | ex23b
+  | ex23c
+  | ex23d
+  | ex23e
+  | ex23f
+  | ex23g
+  | ex24a
+  | ex24b
+  | ex24c
+  | ex24d
+  | ex24e
+  | ex6
+  | ex12
+  | ex13
+  | ex16
+  | ex17
+  | ex18
+  | ex21
+  | ex22
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex23a, .ex23b, .ex23c, .ex23d, .ex23e, .ex23f, .ex23g, .ex24a, .ex24b, .ex24c, .ex24d,
+    .ex24e, .ex6, .ex12, .ex13, .ex16, .ex17, .ex18, .ex21, .ex22]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex23a => _root_.KratzerShimoyama2002.Examples.ex23a
+  | .ex23b => _root_.KratzerShimoyama2002.Examples.ex23b
+  | .ex23c => _root_.KratzerShimoyama2002.Examples.ex23c
+  | .ex23d => _root_.KratzerShimoyama2002.Examples.ex23d
+  | .ex23e => _root_.KratzerShimoyama2002.Examples.ex23e
+  | .ex23f => _root_.KratzerShimoyama2002.Examples.ex23f
+  | .ex23g => _root_.KratzerShimoyama2002.Examples.ex23g
+  | .ex24a => _root_.KratzerShimoyama2002.Examples.ex24a
+  | .ex24b => _root_.KratzerShimoyama2002.Examples.ex24b
+  | .ex24c => _root_.KratzerShimoyama2002.Examples.ex24c
+  | .ex24d => _root_.KratzerShimoyama2002.Examples.ex24d
+  | .ex24e => _root_.KratzerShimoyama2002.Examples.ex24e
+  | .ex6 => _root_.KratzerShimoyama2002.Examples.ex6
+  | .ex12 => _root_.KratzerShimoyama2002.Examples.ex12
+  | .ex13 => _root_.KratzerShimoyama2002.Examples.ex13
+  | .ex16 => _root_.KratzerShimoyama2002.Examples.ex16
+  | .ex17 => _root_.KratzerShimoyama2002.Examples.ex17
+  | .ex18 => _root_.KratzerShimoyama2002.Examples.ex18
+  | .ex21 => _root_.KratzerShimoyama2002.Examples.ex21
+  | .ex22 => _root_.KratzerShimoyama2002.Examples.ex22
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.KratzerShimoyama2002.Examples.all := rfl
+
+/-- The value the example records under `context`. -/
+def Example.context : Example → Option Context
+  | .ex23a => none
+  | .ex23b => none
+  | .ex23c => none
+  | .ex23d => none
+  | .ex23e => none
+  | .ex23f => none
+  | .ex23g => none
+  | .ex24a => none
+  | .ex24b => none
+  | .ex24c => none
+  | .ex24d => none
+  | .ex24e => none
+  | .ex6 => none
+  | .ex12 => some .negativeQuantifier
+  | .ex13 => some .doubtVerb
+  | .ex16 => some .modalPossibility
+  | .ex17 => some .modalNecessity
+  | .ex18 => some .negativeQuantifier
+  | .ex21 => some .negation
+  | .ex22 => some .question
+
+theorem Example.context_datum :
+    ∀ x : Example, _root_.KratzerShimoyama2002.Examples.context x.datum = x.context := by
+  decide +kernel
+
+/-- The value the example records under `intervener`. -/
+def Example.intervener : Example → Option Intervener
+  | .ex23a => some .nicht
+  | .ex23b => some .nie
+  | .ex23c => some .niemand
+  | .ex23d => some .fastJeder
+  | .ex23e => some .jemand
+  | .ex23f => some .derHans
+  | .ex23g => some .damals
+  | .ex24a => some .nicht
+  | .ex24b => some .nie
+  | .ex24c => some .niemand
+  | .ex24d => some .fastJeder
+  | .ex24e => some .jemand
+  | .ex6 => none
+  | .ex12 => some .niemand
+  | .ex13 => none
+  | .ex16 => none
+  | .ex17 => none
+  | .ex18 => some .aufKeinenFall
+  | .ex21 => some .nicht
+  | .ex22 => none
+
+theorem Example.intervener_datum :
+    ∀ x : Example, _root_.KratzerShimoyama2002.Examples.intervener x.datum = x.intervener := by
+  decide +kernel
+
+/-- The value the example records under `order`. -/
+def Example.order : Example → Option Order
+  | .ex23a => some .intervenerFirst
+  | .ex23b => some .intervenerFirst
+  | .ex23c => some .intervenerFirst
+  | .ex23d => some .intervenerFirst
+  | .ex23e => some .intervenerFirst
+  | .ex23f => some .intervenerFirst
+  | .ex23g => some .intervenerFirst
+  | .ex24a => some .whFirst
+  | .ex24b => some .whFirst
+  | .ex24c => some .whFirst
+  | .ex24d => some .whFirst
+  | .ex24e => some .whFirst
+  | .ex6 => none
+  | .ex12 => none
+  | .ex13 => none
+  | .ex16 => none
+  | .ex17 => none
+  | .ex18 => none
+  | .ex21 => none
+  | .ex22 => none
+
+theorem Example.order_datum :
+    ∀ x : Example, _root_.KratzerShimoyama2002.Examples.order x.datum = x.order := by
+  decide +kernel
 
 end KratzerShimoyama2002.Examples
