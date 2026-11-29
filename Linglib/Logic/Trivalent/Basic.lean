@@ -71,12 +71,16 @@ protected inductive LE : Trivalent → Trivalent → Prop
   | undefined : Trivalent.LE .undefined .undefined
   | of_true (a) : Trivalent.LE a .true
 
+/-- The truth values carry the truth order. -/
 instance : LE Trivalent :=
   ⟨Trivalent.LE⟩
 
+/-- The truth order is decidable. -/
 instance : DecidableLE Trivalent := fun a b => by
   cases a <;> cases b <;> first | exact isTrue (by constructor!) | exact isFalse (by rintro ⟨_⟩)
 
+/-- The truth order is a chain: of any two values one is at least as true as the other. Its meet and
+join are Strong Kleene conjunction and disjunction. -/
 instance : LinearOrder Trivalent where
   le_refl a := by cases a <;> constructor
   le_total := by decide
@@ -84,12 +88,14 @@ instance : LinearOrder Trivalent where
   le_trans := by decide
   toDecidableLE := instDecidableLE
 
+/-- False is the least value in the truth order and true the greatest. -/
 instance : BoundedOrder Trivalent where
   top := .true
   le_top := LE.of_true
   bot := .false
   bot_le := by exact LE.of_false
 
+/-- Every value is false, undefined or true. -/
 theorem trichotomy (a : Trivalent) : a = .false ∨ a = .undefined ∨ a = .true := by
   cases a <;> simp
 
@@ -113,12 +119,15 @@ theorem eq_of_eq_true_iff_of_eq_false_iff {a b : Trivalent} (h₁ : a = .true �
     (h₂ : a = .false ↔ b = .false) : a = b := by
   revert h₁ h₂; cases a <;> cases b <;> decide
 
+/-- A value is at most undefined exactly when it is not true. -/
 @[simp] theorem le_undefined_iff_ne_true {a : Trivalent} : a ≤ .undefined ↔ a ≠ .true := by
   cases a <;> decide
 
+/-- A value is at least undefined exactly when it is not false. -/
 @[simp] theorem undefined_le_iff_ne_false {a : Trivalent} : .undefined ≤ a ↔ a ≠ .false := by
   cases a <;> decide
 
+/-- A value is undefined exactly when it is neither true nor false. -/
 theorem eq_undefined_iff {a : Trivalent} : a = .undefined ↔ a ≠ .true ∧ a ≠ .false := by
   rw [le_antisymm_iff, le_undefined_iff_ne_true, undefined_le_iff_ne_false]
 
@@ -131,24 +140,30 @@ theorem true_inf (a : Trivalent) : .true ⊓ a = a := by cases a <;> rfl
 theorem sup_false (a : Trivalent) : a ⊔ .false = a := by cases a <;> rfl
 theorem false_sup (a : Trivalent) : .false ⊔ a = a := by cases a <;> rfl
 
+/-- A conjunction is true exactly when both conjuncts are true. -/
 @[simp] theorem inf_eq_true_iff {a b : Trivalent} : a ⊓ b = .true ↔ a = .true ∧ b = .true := by
   cases a <;> cases b <;> decide
 
+/-- A disjunction is false exactly when both disjuncts are false. -/
 @[simp] theorem sup_eq_false_iff {a b : Trivalent} :
     a ⊔ b = .false ↔ a = .false ∧ b = .false := by
   cases a <;> cases b <;> decide
 
+/-- A disjunction is true exactly when a disjunct is true, whatever the value of the other. -/
 @[simp] theorem sup_eq_true_iff {a b : Trivalent} : a ⊔ b = .true ↔ a = .true ∨ b = .true := by
   cases a <;> cases b <;> decide
 
+/-- A conjunction is false exactly when a conjunct is false, whatever the value of the other. -/
 @[simp] theorem inf_eq_false_iff {a b : Trivalent} :
     a ⊓ b = .false ↔ a = .false ∨ b = .false := by
   cases a <;> cases b <;> decide
 
+/-- A conjunction is undefined exactly when one conjunct is undefined and the other is not false. -/
 @[simp] theorem inf_eq_undefined_iff {a b : Trivalent} :
     a ⊓ b = .undefined ↔ a = .undefined ∧ b ≠ .false ∨ b = .undefined ∧ a ≠ .false := by
   cases a <;> cases b <;> decide
 
+/-- A disjunction is undefined exactly when one disjunct is undefined and the other is not true. -/
 @[simp] theorem sup_eq_undefined_iff {a b : Trivalent} :
     a ⊔ b = .undefined ↔ a = .undefined ∧ b ≠ .true ∨ b = .undefined ∧ a ≠ .true := by
   cases a <;> cases b <;> decide
@@ -173,28 +188,37 @@ instance : InvolutiveCompl Trivalent where
 @[simp] theorem compl_undefined : Trivalent.undefinedᶜ = .undefined := rfl
 @[simp] theorem compl_true : Trivalent.trueᶜ = .false := rfl
 
+/-- A negation is true exactly when the value negated is false. -/
 @[simp] theorem compl_eq_true_iff {a : Trivalent} : aᶜ = .true ↔ a = .false := by
   cases a <;> decide
 
+/-- A negation is false exactly when the value negated is true. -/
 @[simp] theorem compl_eq_false_iff {a : Trivalent} : aᶜ = .false ↔ a = .true := by
   cases a <;> decide
 
+/-- A negation is undefined exactly when the value negated is. -/
 @[simp] theorem compl_eq_undefined_iff {a : Trivalent} : aᶜ = .undefined ↔ a = .undefined := by
   cases a <;> decide
 
+/-- Negating twice gives back the value. -/
 @[simp] theorem compl_compl (a : Trivalent) : aᶜᶜ = a := InvolutiveCompl.compl_compl a
 
+/-- Negation reverses the truth order. -/
 theorem compl_antitone : Antitone (compl : Trivalent → Trivalent) :=
   fun _ _ ↦ InvolutiveCompl.compl_le_compl
 
+/-- The negation of a conjunction is the disjunction of the negations. -/
 theorem compl_inf (a b : Trivalent) : (a ⊓ b)ᶜ = aᶜ ⊔ bᶜ := compl_antitone.map_min
 
+/-- The negation of a disjunction is the conjunction of the negations. -/
 theorem compl_sup (a b : Trivalent) : (a ⊔ b)ᶜ = aᶜ ⊓ bᶜ := compl_antitone.map_max
 
 /-- The conjunction of a value with its negation is never above the disjunction of another value
 with its negation. In words, a contradiction is never truer than an instance of excluded middle. -/
 instance : IsKleene Trivalent := ⟨by decide⟩
 
+/-- The conjunction of undefined with its negation is not false, so the law of non-contradiction
+fails. -/
 theorem inf_compl_undefined_ne_bot : Trivalent.undefined ⊓ Trivalent.undefinedᶜ ≠ ⊥ := by decide
 
 /-!
@@ -213,18 +237,24 @@ section OfProp
 
 variable {P Q : Prop} [Decidable P] [Decidable Q]
 
+/-- The value of a two-valued proposition is true exactly when the proposition holds. -/
 @[simp] theorem ofProp_eq_true_iff : ofProp P = .true ↔ P := by
   by_cases h : P <;> simp [ofProp, h]
 
+/-- The value of a two-valued proposition is false exactly when the proposition fails. -/
 @[simp] theorem ofProp_eq_false_iff : ofProp P = .false ↔ ¬ P := by
   by_cases h : P <;> simp [ofProp, h]
 
+/-- The value of a two-valued proposition is never undefined. -/
 @[simp] theorem ofProp_ne_undefined : ofProp P ≠ .undefined := by
   by_cases h : P <;> simp [ofProp, h]
 
+/-- The value of a two-valued proposition is at least undefined exactly when the proposition holds.
+-/
 theorem undefined_le_ofProp_iff : .undefined ≤ ofProp P ↔ P := by
   by_cases h : P <;> simp [ofProp, h]
 
+/-- Bochvar's assertion of a defined value is the value itself. -/
 theorem ofProp_eq_true_of_ne_undefined {a : Trivalent} [Decidable (a = .true)]
     (h : a ≠ .undefined) : ofProp (a = .true) = a := by
   revert h; cases a <;> simp
@@ -235,6 +265,7 @@ theorem ofProp_ne_undefined_inf_self (a : Trivalent) :
     ofProp (a ≠ .undefined) ⊓ a = ofProp (a = .true) := by
   cases a <;> decide
 
+/-- Equivalent propositions have the same value. -/
 @[congr] theorem ofProp_congr (h : P ↔ Q) : ofProp P = ofProp Q :=
   eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp [h])
 
@@ -242,12 +273,15 @@ theorem ofProp_ne_undefined_inf_self (a : Trivalent) :
 
 @[simp] theorem ofProp_false [Decidable False] : ofProp False = .false := by simp [ofProp]
 
+/-- The value of a conjunction of two-valued propositions is the conjunction of their values. -/
 @[simp] theorem ofProp_and : ofProp (P ∧ Q) = ofProp P ⊓ ofProp Q := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [ofProp, hP, hQ]
 
+/-- The value of a disjunction of two-valued propositions is the disjunction of their values. -/
 @[simp] theorem ofProp_or : ofProp (P ∨ Q) = ofProp P ⊔ ofProp Q := by
   by_cases hP : P <;> by_cases hQ : Q <;> simp [ofProp, hP, hQ]
 
+/-- The value of the negation of a two-valued proposition is the negation of its value. -/
 @[simp] theorem ofProp_not : ofProp (¬ P) = (ofProp P)ᶜ := by
   by_cases h : P <;> simp [ofProp, h]
 
@@ -279,6 +313,7 @@ def Designation.dual : Designation → Designation
   | .k3 => .lp
   | .lp => .k3
 
+/-- The dual of the dual of a standard is the standard. -/
 @[simp] theorem Designation.dual_dual (d : Designation) : d.dual.dual = d := by
   cases d <;> rfl
 
@@ -294,6 +329,8 @@ theorem Designation.dual_threshold_le_compl_iff (d : Designation) (v : Trivalent
     d.dual.threshold ≤ vᶜ ↔ ¬ d.threshold ≤ v := by
   cases d <;> cases v <;> decide
 
+/-- At either standard, the value of a two-valued proposition is designated exactly when the
+proposition holds. -/
 theorem Designation.threshold_le_ofProp_iff (d : Designation) (P : Prop) [Decidable P] :
     d.threshold ≤ ofProp P ↔ P := by
   cases d <;> by_cases h : P <;> simp only [ofProp, h, ite_true, ite_false, iff_true, iff_false] <;>
