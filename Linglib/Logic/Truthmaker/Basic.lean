@@ -87,14 +87,14 @@ it contains a falsifier. -/
 def valueAt (w : S) (A : Set S ⊙ Set S) : Prop ⊙ Prop :=
   mk (w ∈ upperClosure A.pro) (w ∈ upperClosure A.con)
 
-theorem valueAt_compl (w : S) (A : Set S ⊙ Set S) : valueAt w Aᶜ = (valueAt w A)ᶜ :=
+@[simp] theorem valueAt_compl (w : S) (A : Set S ⊙ Set S) : valueAt w Aᶜ = (valueAt w A)ᶜ :=
   rfl
 
-theorem valueAt_conj (w : S) (A B : Set S ⊙ Set S) :
+@[simp] theorem valueAt_conj (w : S) (A B : Set S ⊙ Set S) :
     valueAt w (conj A B) = valueAt w A ⊓ valueAt w B := by
   ext <;> simp [valueAt, upperClosure_sups, upperClosure_union]
 
-theorem valueAt_disj (w : S) (A B : Set S ⊙ Set S) :
+@[simp] theorem valueAt_disj (w : S) (A B : Set S ⊙ Set S) :
     valueAt w (disj A B) = valueAt w A ⊔ valueAt w B := by
   ext <;> simp [valueAt, upperClosure_sups, upperClosure_union]
 

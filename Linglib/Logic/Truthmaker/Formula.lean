@@ -54,6 +54,7 @@ inductive Formula (A : Type*)
   | neg (φ : Formula A)
   | conj (φ ψ : Formula A)
   | disj (φ ψ : Formula A)
+  deriving DecidableEq
 
 namespace Formula
 

@@ -91,6 +91,7 @@ section Exclusive
 variable {r r' : S → S → Prop}
 
 omit [SemilatticeSup S] in
+@[gcongr]
 theorem Exclusive.mono (h : Exclusive r A) (hr : r ≤ r') : Exclusive r' A :=
   fun _ ht _ hs ↦ hr _ _ (h ht hs)
 

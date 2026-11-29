@@ -127,7 +127,7 @@ theorem maximal_counterExcl : Maximal (· ∈ possible counterExcl) {0} := by
   · exact absurd hx hu
 
 theorem not_maximalCompat_counterExcl : ¬ MaximalCompat counterExcl {0} := fun h ↦ by
-  have := h (u := {1}) (by simp [conflict_counterExcl_iff])
+  have := h (a := {1}) (by simp [conflict_counterExcl_iff])
   simp at this
 
 /-! ### Formulas -/

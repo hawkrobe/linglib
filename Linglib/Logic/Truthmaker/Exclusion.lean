@@ -76,6 +76,7 @@ def Conflict (s t : S) : Prop :=
 theorem Conflict.of_excl (h : excl s t) : Conflict excl s t :=
   ⟨s, le_rfl, t, le_rfl, h⟩
 
+@[gcongr]
 theorem Conflict.mono {s' t' : S} (h : Conflict excl s t) (hs : s ≤ s') (ht : t ≤ t') :
     Conflict excl s' t' :=
   let ⟨a, ha, b, hb, hx⟩ := h
@@ -108,10 +109,10 @@ theorem mem_possible_iff_forall : s ∈ possible excl ↔ ∀ t ≤ s, ∀ u ≤
   ⟨fun hs _ ht _ hu hc ↦ hs (hc.mono ht hu), fun h ↦ h s le_rfl s le_rfl⟩
 
 variable (excl) in
-/-- A state is maximal with respect to compatibility when every state that does not conflict with
-it is part of it. -/
+/-- A state is maximal with respect to compatibility when it is an upper bound of the states that
+do not conflict with it. -/
 def MaximalCompat (s : S) : Prop :=
-  ∀ ⦃u⦄, ¬ Conflict excl u s → u ≤ s
+  s ∈ upperBounds {u | ¬ Conflict excl u s}
 
 /-- A possible state is maximal with respect to compatibility exactly when it is the greatest
 state that does not conflict with it. -/
