@@ -119,6 +119,14 @@ theorem normal_eq_empty_of_disjoint (hS : N.gen R S) (hS' : N.gen R S')
     (h : Disjoint (R ∩ S) S') : N.normal R = ∅ :=
   disjoint_self.1 (h.mono (subset_inter (N.normal_subset R) hS) hS')
 
+/-- A single case that has a normal case is its own normal case. -/
+theorem normal_singleton {a : X} (h : (N.normal {a}).Nonempty) : N.normal {a} = {a} :=
+  (subset_singleton_iff_eq.1 (N.normal_subset {a})).resolve_left h.ne_empty
+
+/-- GEN restricted to a single case with a normal case says that the matrix holds of it. -/
+theorem gen_singleton_iff {a : X} (h : (N.normal {a}).Nonempty) : N.gen {a} S ↔ a ∈ S := by
+  rw [gen_iff, N.normal_singleton h, singleton_subset_iff]
+
 /-! ### The order on normalities -/
 
 /-- Normalities are ordered pointwise by inclusion of the normal cases. -/
@@ -159,6 +167,9 @@ theorem comp_assoc (N M L : Normality X) : (N.comp M).comp L = N.comp (M.comp L)
 theorem comp_le_right (N M : Normality X) : N.comp M ≤ M :=
   fun R ↦ N.normal_subset (M.normal R)
 
+/-- GEN over the normal cases of the restrictor is GEN of the normality composed with itself. -/
+theorem gen_normal : N.gen (N.normal R) S ↔ (N.comp N).gen R S := Iff.rfl
+
 /-! ### Normal cases in a fixed set -/
 
 /-- The normality of a fixed set of cases `B`: the normal cases of `R` are its cases in `B`. -/
@@ -172,6 +183,10 @@ theorem restrict_univ : restrict (univ : Set X) = ⊤ :=
 
 theorem monotone_normal_restrict (B : Set X) : Monotone (restrict B).normal :=
   fun _ _ h ↦ inter_subset_inter_right _ h
+
+@[simp]
+theorem restrict_comp_restrict (B : Set X) : (restrict B).comp (restrict B) = restrict B :=
+  Normality.ext <| funext fun _ ↦ by simp
 
 /-- A normality selects the cases in a fixed set exactly when it is monotone and a normal case of
 a set is a normal case of every subset it belongs to. -/
@@ -189,6 +204,12 @@ theorem exists_eq_restrict_iff :
 @[simps]
 def minimals (p : Preorder X) : Normality X :=
   ⟨p.minimals, p.minimals_subset⟩
+
+/-- The minimal cases of a set are all minimal among themselves. -/
+@[simp]
+theorem minimals_comp_minimals (p : Preorder X) : (minimals p).comp (minimals p) = minimals p :=
+  Normality.ext <| funext fun _ ↦ (p.minimals_subset _).antisymm fun _ ha ↦
+    ⟨ha, fun _ hb hba ↦ ha.2 hb.1 hba⟩
 
 /-- A normality selects the minimal cases of a well-founded total preorder exactly when its GEN is
 rational and no nonempty restrictor has the empty matrix. -/

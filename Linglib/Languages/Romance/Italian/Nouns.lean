@@ -10,7 +10,7 @@ The Italian noun as a lexical entry is the root `GenderedNoun` over the masculin
 genders, which a numeral counts directly or not at all, with its plural; names are the root
 `ProperName`. Italian nouns need a determiner (`Italian.Determiners.inventory`) to be arguments, as
 Chierchia observes; the definite plural denotes a kind and the bare plural, where licensed, a
-property (`Studies/Guerrini2026.lean`). The plurals in *-a* that change gender are
+property. The plurals in *-a* that change gender are
 `Italian.NumberGender`.
 
 ## References

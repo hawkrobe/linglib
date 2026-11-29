@@ -137,7 +137,6 @@ import Linglib.Data.Examples.Gasparri2025
 import Linglib.Data.Examples.Giannakidou2002
 import Linglib.Data.Examples.GinzburgCooper2004
 import Linglib.Data.Examples.GroenendijkStokhof1984
-import Linglib.Data.Examples.Guerrini2026
 import Linglib.Data.Examples.Gunlogson2001
 import Linglib.Data.Examples.HartmannZimmermann2004
 import Linglib.Data.Examples.HartmannZimmermann2007
