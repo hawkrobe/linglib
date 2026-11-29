@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.ComparativeProbability.Defs
+public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Semantics.Modality.ComparativePossibility
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Set.Card

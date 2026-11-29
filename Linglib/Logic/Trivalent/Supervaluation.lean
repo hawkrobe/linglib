@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Logic.Trivalent.Knowledge
 public import Linglib.Logic.Trivalent.Quantifier
 public import Linglib.Logic.Propositional.Trivalent
 public import Mathlib.Data.Finset.NAry
@@ -40,12 +41,16 @@ undefined.
   is the supervaluation of its bivalent variants.
 * `Trivalent.forallStrong_eq_supervaluation`, `Trivalent.existsStrong_eq_supervaluation`: the
   Strong Kleene quantifiers are supervaluations over the readings of their instances.
+* `Trivalent.supervaluationOn_kLE_forall`, `Trivalent.supervaluationOn_kLE_exists`: over a nonempty
+  set, the supervaluation of a predicate has at most the information of its universal and of its
+  existential quantification, and it is undefined exactly where the two differ.
 * `Trivalent.supervaluationOn_pi_eq_const_of_monotone`: for a monotone `Q`, reading each index at
   a standard of its own gives the supervaluation of reading every index at one.
 
 ## References
 
 * [spector-2025]
+* [lobner-2000]
 * [kleene-1952]
 * [van-fraassen-1966]
 -/
@@ -126,7 +131,13 @@ theorem supervaluation_piFinset_exists (hS : ∀ i, (S i).Nonempty) :
 and over a finite set the two agree. Where the predicate at every member of a set follows from its
 value at one member `lo` and implies its value at another `hi`, it holds throughout the set
 exactly when it holds at `lo` and fails throughout exactly when it fails at `hi`, so the set has
-the supervaluation of the two. -/
+the supervaluation of the two.
+
+A predication of a whole that is true where the predicate holds of every part and false where it
+holds of none is the supervaluation of the predicate over the parts, Löbner's summative
+predication. The universal and the existential quantification over the parts agree with it where
+it is defined and decide the remaining case, where the predicate holds of some parts only, as
+false and as true. -/
 
 section SupervaluationOn
 
@@ -157,6 +168,40 @@ theorem supervaluationOn_ne_undefined_iff :
     supervaluationOn s P ≠ .undefined ↔ ∀ a ∈ s, ∀ b ∈ s, (P a ↔ P b) := by
   rw [ne_eq, supervaluationOn_eq_undefined_iff]
   grind
+
+open Classical Bilattice in
+/-- A supervaluation has at most the information of the universal quantification, which is false
+where the predicate holds of some members only. -/
+theorem supervaluationOn_kLE_forall : supervaluationOn s P ≤ₖ ofProp (∀ a ∈ s, P a) := by
+  rw [kLE_iff_eq_true_imp_eq_false_imp]
+  simp only [supervaluationOn_eq_true_iff, supervaluationOn_eq_false_iff, ofProp_eq_true_iff,
+    ofProp_eq_false_iff]
+  exact ⟨id, fun ⟨⟨a, ha⟩, h⟩ hall ↦ h a ha (hall a ha)⟩
+
+open Classical Bilattice in
+/-- Over a nonempty set, a supervaluation has at most the information of the existential
+quantification, which is true where the predicate holds of some members only. -/
+theorem supervaluationOn_kLE_exists (hs : s.Nonempty) :
+    supervaluationOn s P ≤ₖ ofProp (∃ a ∈ s, P a) := by
+  rw [kLE_iff_eq_true_imp_eq_false_imp]
+  simp only [supervaluationOn_eq_true_iff, supervaluationOn_eq_false_iff, ofProp_eq_true_iff,
+    ofProp_eq_false_iff]
+  exact ⟨fun h ↦ hs.imp fun a ha ↦ ⟨ha, h a ha⟩, fun ⟨_, h⟩ ⟨a, ha, hP⟩ ↦ h a ha hP⟩
+
+/-- Over a nonempty set, a supervaluation is undefined exactly where the universal and the
+existential quantification differ. -/
+theorem supervaluationOn_eq_undefined_iff_not_forall_iff_exists (hs : s.Nonempty) :
+    supervaluationOn s P = .undefined ↔ ¬ ((∀ a ∈ s, P a) ↔ ∃ a ∈ s, P a) := by
+  rw [supervaluationOn_eq_undefined_iff]
+  constructor
+  · rintro ⟨hex, a, ha, hna⟩ h
+    exact hna (h.2 hex a ha)
+  · intro h
+    by_cases hall : ∀ a ∈ s, P a
+    · exact absurd ⟨fun _ ↦ hs.imp fun a ha ↦ ⟨ha, hall a ha⟩, fun _ ↦ hall⟩ h
+    · refine ⟨by_contra fun hex ↦ h ⟨fun h' ↦ absurd h' hall, fun h' ↦ absurd h' hex⟩, ?_⟩
+      push Not at hall
+      exact hall
 
 theorem supervaluationOn_singleton (a : α) [Decidable (P a)] :
     supervaluationOn {a} P = ofProp (P a) := by

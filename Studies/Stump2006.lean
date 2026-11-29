@@ -9,6 +9,7 @@ public import Linglib.Languages.Slavic.Russian.Case
 public import Linglib.Languages.Slavic.Russian.Gender
 public import Linglib.Syntax.Feature.Number.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Logic.Function.DependsOn
@@ -112,16 +113,22 @@ open Morphology CLDF.Wordlist Finset
 Czech inventory with a number, gender being constant within a paradigm. -/
 abbrev CzCell : Type := Czech.Declension.Cell
 
-/-- The case of a form's cell. -/
-def caseOfForm (f : Form Wordlist.Cell) : Option Case :=
-  (f.cell.case : Option UD.Case).bind Case.fromUD
+/-- The case of a cell of the tables. -/
+def caseOf (c : Wordlist.Cell) : Option Case :=
+  (c.features.case : Option UD.Case).bind Case.fromUD
 
-/-- The number of a form's cell. -/
-def numberOfForm (f : Form Wordlist.Cell) : Option Number :=
-  (f.cell.number : Option UD.Number).bind Number.fromUD
+/-- The number of a cell of the tables. -/
+def numberOf (c : Wordlist.Cell) : Option Number :=
+  (c.features.number : Option UD.Number).bind Number.fromUD
 
-/-- `czForms` are the Czech rows of the forms data, those of Tables 1, 6 and 8. -/
-def czForms : List (Form Wordlist.Cell) := Wordlist.all.filter (·.languageId == .czech)
+/-- The cells of the tables that a Czech content cell is: those with its case and number and no
+gender, the Sanskrit tables giving each cell a gender. -/
+def cellsOf (σ : CzCell) : Finset Wordlist.Cell :=
+  univ.filter fun c ↦ caseOf c = some σ.case.label ∧ numberOf c = some σ.number ∧
+    c.features.gender = ⊥
+
+-- each content cell is one column of the tables
+theorem card_cellsOf : ∀ σ : CzCell, (cellsOf σ).card = 1 := by decide +kernel
 
 /-- The Czech nouns of Tables 1, 6 and 8 are POKOJ 'room', PRAMEN 'spring', MOST 'bridge',
 ŽENA 'woman', PŘEDSEDA 'president', FILOSOF 'philosopher', SLUHA 'servant', FILOLOG
@@ -138,22 +145,26 @@ inductive CzNoun
   | muz
   deriving DecidableEq, Fintype, Repr
 
-/-- `l.paramId` is the concept that the forms of `l` express in the forms data. -/
-def CzNoun.paramId : CzNoun → String
-  | .pokoj => "room" | .pramen => "spring" | .most => "bridge" | .zena => "woman"
-  | .predseda => "president" | .filosof => "philosopher" | .sluha => "servant"
-  | .filolog => "philologist" | .muz => "man"
+/-- The lexeme of the forms data that a noun is. -/
+def CzNoun.lexeme : CzNoun → Wordlist.Lexeme
+  | .pokoj => .room | .pramen => .spring | .most => .bridge | .zena => .woman
+  | .predseda => .president | .filosof => .philosopher | .sluha => .servant
+  | .filolog => .philologist | .muz => .man
 
-/-- The attested forms of a cell are the segments of every row of the forms data for the noun
-whose case code decodes to the comparative value of the cell's case and whose number code to its
-number, so a cell with two alternants has two. -/
+-- the nouns are the Czech lexemes of the forms data, each once
+theorem lexeme_injective : Function.Injective CzNoun.lexeme := by decide +kernel
+
+theorem exists_lexeme_eq_iff : ∀ x : Wordlist.Lexeme,
+    (∃ l : CzNoun, l.lexeme = x) ↔ x.row.languageId = .czech := by decide +kernel
+
+/-- The attested forms of a cell are the segments of the forms that the tables give the noun's
+lexeme in the cell, so a cell with two alternants has two. -/
 def attested (l : CzNoun) (σ : CzCell) : Finset (List String) :=
-  ((czForms.filter fun f ↦ f.parameterId == l.paramId && caseOfForm f == some σ.case.label &&
-      numberOfForm f == some σ.number).map (·.segments)).toFinset
+  (cellsOf σ).biUnion fun c ↦ ((l.lexeme.forms c).map (·.segments)).toFinset
 
 theorem attested_nonempty : ∀ l σ, (attested l σ).Nonempty := by decide +kernel
 
-theorem filosof_cellMates : 2 ≤ (attested .filosof (.of .dat .singular)).card := by decide
+theorem filosof_cellMates : 2 ≤ (attested .filosof (.of .dat .singular)).card := by decide +kernel
 
 /-! ### Stems and lexical entries -/
 
@@ -265,7 +276,7 @@ def CzNoun.softMascCoradical (l : CzNoun) : Option Stem := l.hardMascStem.bind i
 -- (18)
 theorem softMascCoradical_isSome_iff :
     ∀ l : CzNoun, l.softMascCoradical.isSome ↔ l = .sluha ∨ l = .filolog := by
-  decide
+  decide +kernel
 
 theorem CzNoun.lexeme_of_mem_hardMascCoradical {l : CzNoun} {z : Stem}
     (hz : z ∈ l.hardMascCoradical) : z.lexeme = l := by
@@ -350,6 +361,32 @@ theorem stemFor_lexeme (l : CzNoun) (σ : CzCell) : (stemFor l σ).lexeme = l :=
   RuleSet.realizeMinimalD_induction (fun z ↦ z.lexeme = l) rfl fun _ hr ↦
     lexeme_stem_of_mem_czRules hr
 
+-- the domains of rules (14), (15) and (17) that overlap are nested
+theorem czRules_nested : ∀ l, ∀ r ∈ czRules l, ∀ s ∈ czRules l,
+    ¬ Disjoint r.dom s.dom → r.dom ⊆ s.dom ∨ s.dom ⊆ r.dom := by
+  decide +kernel
+
+-- no two rules of a noun share a domain
+theorem czRules_coherent : ∀ l, ∀ r ∈ czRules l, ∀ s ∈ czRules l,
+    r.dom = s.dom → r.exponent = s.exponent := by
+  decide +kernel
+
+-- the stem of a cell is that of any rule Pāṇini's principle admits there, in whatever order the
+-- rules are listed
+theorem stemFor_eq_of_realizes {l : CzNoun} {σ : CzCell} {z : Stem}
+    (h : RuleSet.Realizes (czRules l) (·.dom) σ z) : stemFor l σ = z :=
+  h.realizeMinimalD_eq (fun r hr s hs hrs ↦ czRules_coherent l r hr s hs (le_antisymm hrs.1 hrs.2))
+    (DomainRule.isPaninian_of_nested (czRules_nested l) σ)
+
+-- where rules (14) and (17) both apply, in the locative plural, the narrower (17) gives the stem
+theorem stemFor_locPl_of_mem : ∀ l, ∀ r₁₄ ∈ rule14 l, ∀ r₁₇ ∈ rule17 l,
+    stemFor l (.of .loc .plural) = r₁₇.exponent := by
+  decide +kernel
+
+theorem exists_mem_rule14_mem_rule17 : ∃ l, ∃ r₁₄ ∈ rule14 l, ∃ r₁₇ ∈ rule17 l,
+    r₁₄.exponent ≠ r₁₇.exponent := by
+  decide +kernel
+
 /-! ### Realization -/
 
 /-- The endings of a stem at a cell are the language file's endings of its noun in the class its
@@ -429,7 +466,7 @@ theorem filosof_nomPl :
 -- n. 14, Table 9.5, p. 467, p. 292
 theorem coradical_no_u : ∀ l : CzNoun, l.InPredsedaSubclass → ∀ σ ∈ datLocSg,
     czRealize ⟨l, .hardMasc⟩ σ = {l.noun.stem ++ ["o", "v", "i"]} := by
-  decide
+  decide +kernel
 
 -- (14), (15), Table 9.5
 theorem predseda_eq_hrdina : ∀ σ, czRealize (stemFor .predseda σ) σ =
@@ -467,7 +504,7 @@ theorem filologu_voc :
 /-- `cellClass l σ` is the declension that the cell `σ` of `l` inflects in. -/
 def cellClass (l : CzNoun) (σ : CzCell) : Decl := (stemFor l σ).decl
 
-theorem pramen_heteroclite : czLinkage.IsHeteroclite Stem.decl .pramen := by decide
+theorem pramen_heteroclite : czLinkage.IsHeteroclite Stem.decl .pramen := by decide +kernel
 
 /-- Exactly PRAMEN, PŘEDSEDA, SLUHA and FILOLOG are heteroclite. -/
 theorem heteroclite_iff : ∀ l, czLinkage.IsHeteroclite Stem.decl l ↔
@@ -485,7 +522,7 @@ theorem pramen_suppletive : czLinkage.IsSuppletive .pramen := pramen_heteroclite
 -- (14), p. 469, p. 310
 theorem pramen_eq_koren_pattern :
     ∀ σ, (cellClass .pramen σ).toClass CzNoun.pramen.IsAnimate = Czech.koren.clsAt σ.number := by
-  decide
+  decide +kernel
 
 /-! ### The degree of correlation -/
 
@@ -771,23 +808,23 @@ theorem filolog_degrees : degree (caseNumber · .number) (cellClass .filolog) = 
     degree (caseNumber · .case) (cellClass .filolog) = 13 / 14 := by
   decide +kernel
 
-theorem pramen_cloven : IsCloven caseNumber (cellClass .pramen) := by decide
+theorem pramen_cloven : IsCloven caseNumber (cellClass .pramen) := by decide +kernel
 
-theorem predseda_fractured : IsFractured caseNumber (cellClass .predseda) := by decide
+theorem predseda_fractured : IsFractured caseNumber (cellClass .predseda) := by decide +kernel
 
-theorem sluha_fractured : IsFractured caseNumber (cellClass .sluha) := by decide
+theorem sluha_fractured : IsFractured caseNumber (cellClass .sluha) := by decide +kernel
 
-theorem filolog_fractured : IsFractured caseNumber (cellClass .filolog) := by decide
+theorem filolog_fractured : IsFractured caseNumber (cellClass .filolog) := by decide +kernel
 
 -- (38), p. 312
 theorem number_maximal_predseda_sluha :
     IsMaximalCorrelate caseNumber .number (cellClass .predseda) ∧
       IsMaximalCorrelate caseNumber .number (cellClass .sluha) := by
-  decide
+  decide +kernel
 
 -- p. 313
 theorem filolog_no_maximal : ∀ c, ¬ IsMaximalCorrelate caseNumber c (cellClass .filolog) := by
-  decide
+  decide +kernel
 
 /-! ### Rules sensitive to a category -/
 
@@ -903,22 +940,22 @@ def hClass (l : HLexeme) (σ : HCell) : HClass :=
   RuleSet.realizeMinimalD (hRules l) (·.dom) (fun _ ↦ .a) σ
 
 -- (41a), p. 317
-theorem typeI_cloven : IsCloven hProps (hClass .typeI) := by decide
+theorem typeI_cloven : IsCloven hProps (hClass .typeI) := by decide +kernel
 
-theorem privileged_iff_number : ∀ c, Privileged hProps hClass c ↔ c = .number := by decide
+theorem privileged_iff_number : ∀ c, Privileged hProps hClass c ↔ c = .number := by decide +kernel
 
 -- (41b), p. 317
-theorem typeII_fractured : IsFractured hProps (hClass .typeII) := by decide
+theorem typeII_fractured : IsFractured hProps (hClass .typeII) := by decide +kernel
 
 -- (41b), p. 317
 theorem typeII_minimal :
     Minimal (IsIntersectiveCorrelate hProps (hClass .typeII)) {.tense, .person} := by
   unfold Minimal
-  decide
+  decide +kernel
 
 /-- The hypothetical language violates the privileged category restriction (40), its type-II
 rule being sensitive to tense and person but not to number, the privileged category. -/
-theorem not_satisfiesPCR_hRules : ¬ SatisfiesPCR hProps hClass hRules := by decide
+theorem not_satisfiesPCR_hRules : ¬ SatisfiesPCR hProps hClass hRules := by decide +kernel
 
 -- (39)
 theorem not_fracturedHavePrivilegedCorrelate_hClass :
@@ -1036,14 +1073,14 @@ def hrdLinkage : Linkage SktNoun SktStem SktCell SktForm where
 /-- `hrdClass σ` is the declension that the cell `σ` of HṚD(AYA) inflects in. -/
 def hrdClass (σ : SktCell) : SktDecl := (hrdStem σ).decl
 
-theorem hrd_heteroclite : hrdLinkage.IsHeteroclite SktStem.decl .hrdaya := by decide
+theorem hrd_heteroclite : hrdLinkage.IsHeteroclite SktStem.decl .hrdaya := by decide +kernel
 
-theorem hrd_form_suppletive : hrdLinkage.IsHeteroclite SktStem.form .hrdaya := by decide
+theorem hrd_form_suppletive : hrdLinkage.IsHeteroclite SktStem.form .hrdaya := by decide +kernel
 
 -- p. 313, p. 310
 theorem hrd_cloven : IsCloven caseNumber hrdClass ∧
     IsAbsoluteCorrelate caseNumber .case hrdClass := by
-  decide
+  decide +kernel
 
 /-! ### Sanskrit stem grades (§3.2)
 
@@ -1073,7 +1110,7 @@ def rule19b (g : SktGender) : DomainRule SktCell Strength :=
   ⟨{σ | g = .masc ∧ σ.1.1 = .acc ∧ σ.2.1 = .plural}, .weak⟩
 
 -- (19b), (19a), n. 19
-theorem rule19b_lt_rule19a : (rule19b .masc).dom ⊂ (rule19a .masc).dom := by decide
+theorem rule19b_lt_rule19a : (rule19b .masc).dom ⊂ (rule19a .masc).dom := by decide +kernel
 
 /-- The strength of a property set is given by (19) (p. 294), which reads "Where α is masculine
 or feminine, β is any direct case (nominative, vocative, or accusative), and γ is any number
@@ -1087,27 +1124,31 @@ def strength (g : SktGender) (σ : SktCell) : Strength :=
 /-- `weak g` is the set of weak property sets of a lexeme of gender `g`. -/
 def weak (g : SktGender) : Finset SktCell := {σ | strength g σ = .weak}
 
-/-- A Sanskrit row expresses the concept `pid` in the gender `g` at the cell `σ`. -/
-def SktRow (pid : String) (g : SktGender) (σ : SktCell) (f : Form Wordlist.Cell) : Bool :=
-  f.languageId == .sanskrit && f.parameterId == pid && f.cell.gender = ↑g.ud &&
-    caseOfForm f == some σ.1.1 && numberOfForm f == some σ.2.1
+/-- The cells of the tables that a Sanskrit cell is in the gender `g`, in the order of the
+data. -/
+def sktCells (g : SktGender) (σ : SktCell) : List Wordlist.Cell :=
+  Wordlist.Cell.all.filter fun c ↦ c.features.gender = ↑g.ud && caseOf c == some σ.1.1 &&
+    numberOf c == some σ.2.1
 
-/-- `sktRows pid g σ` are the Sanskrit rows expressing the concept `pid` in the gender `g` at the
-cell `σ`, those of Tables 9 and 10. -/
-def sktRows (pid : String) (g : SktGender) (σ : SktCell) : List (Form Wordlist.Cell) :=
-  Wordlist.all.filter (SktRow pid g σ)
+-- each Sanskrit cell is one column of the tables in each gender
+theorem length_sktCells : ∀ g σ, (sktCells g σ).length = 1 := by decide +kernel
+
+/-- `sktRows x g σ` are the forms that Tables 9 and 10 give the lexeme `x` in the gender `g` at
+the cell `σ`. -/
+def sktRows (x : Wordlist.Lexeme) (g : SktGender) (σ : SktCell) : List (Form Wordlist.Cell) :=
+  (sktCells g σ).flatMap x.forms
 
 /-- The ending of a row is what follows its stem alternant, nothing for a bare stem. -/
 def endingOf (f : Form Wordlist.Cell) : List String := f.segments.drop 1
 
-/-- `d.exemplar` is the concept whose rows exemplify the declension `d`, PRATYAÑC 'westerly' for
+/-- `d.exemplar` is the lexeme whose rows exemplify the declension `d`, PRATYAÑC 'westerly' for
 the general consonant-stem declension and, for the neuter an-stem and as-stem declensions, NĀMAN
 'name' and MANAS 'mind', which Table 10 sets beside AHAN. The tables print no a-stem paradigm. -/
-def SktDecl.exemplar : SktDecl → Option String
+def SktDecl.exemplar : SktDecl → Option Wordlist.Lexeme
   | .aStem => none
-  | .consStem => some "westerly"
-  | .anStem => some "name"
-  | .asStem => some "mind"
+  | .consStem => some .westerly
+  | .anStem => some .name
+  | .asStem => some .mind
 
 /-- The row realizing a form case is that of the case itself, or of the nominative for the join
 [nominative ∨ accusative], the accusative row agreeing with it (`sktEndings_nomAcc`). -/
@@ -1119,11 +1160,11 @@ def SktFormCase.rowCase : SktFormCase → SktCase
 set `τ`, those of its exemplar's row. -/
 def sktEndings (d : SktDecl) (g : SktGender) (τ : SktForm) : List (List String) :=
   match d.exemplar with
-  | some pid => (sktRows pid g (τ.1.rowCase, τ.2)).map endingOf
+  | some x => (sktRows x g (τ.1.rowCase, τ.2)).map endingOf
   | none => []
 
 theorem sktEndings_nomAcc : ∀ d (n : SktNumber),
-    sktEndings d .neut (.nomAcc, n) = sktEndings d .neut (.plain ⟨.acc, by decide⟩, n) := by decide
+    sktEndings d .neut (.nomAcc, n) = sktEndings d .neut (.plain ⟨.acc, by decide⟩, n) := by decide +kernel
 
 /-- `sktVowels` are the vowels of Sanskrit. -/
 def sktVowels : List String := ["a", "ā", "i", "ī", "u", "ū", "ṛ", "ṝ", "ḷ", "e", "ai", "o", "au"]
@@ -1228,32 +1269,33 @@ def sktClass (l : SktLex) (σ : SktCell) : SktDecl := (sktStem l σ).decl
 
 /-! ### The rules against Tables 9 and 10 -/
 
-/-- `l.paramId` is the concept that the forms of `l` express in the forms data. -/
-def SktLex.paramId : SktLex → String
-  | .pratyancM | .pratyancN => "westerly"
-  | .ahan => "day"
+/-- The lexeme of the forms data that a lexeme of the paper is, the masculine and the neuter of
+PRATYAÑC being one. -/
+def SktLex.lexeme : SktLex → Wordlist.Lexeme
+  | .pratyancM | .pratyancN => .westerly
+  | .ahan => .day
 
-/-- `l.analyses σ` are the paper's analyses of the rows of the forms data for the cell `σ` of
-`l`. -/
+/-- `l.analyses σ` are the paper's analyses of the forms that the tables give `l` in the cell
+`σ`. -/
 def SktLex.analyses (l : SktLex) (σ : SktCell) : List Wordlist.Analysis :=
-  Wordlist.analyses.filter (SktRow l.paramId (sktEntry l).gender σ ·.form)
+  (sktCells (sktEntry l).gender σ).flatMap l.lexeme.analyses
 
 -- (20a)
 theorem sktEndings_length : ∀ l σ, ∀ z ∈ (sktEntry l).weakest,
-    (sktEndings z.decl (sktEntry l).gender (f₁ (sktEntry l).gender σ)).length = 1 := by decide
+    (sktEndings z.decl (sktEntry l).gender (f₁ (sktEntry l).gender σ)).length = 1 := by decide +kernel
 
 -- (20a), (20b), p. 295
 theorem rule20a_lt_rule20b : ∀ l, ∀ a ∈ rule20a (sktEntry l), ∀ b ∈ rule20b (sktEntry l),
-    a.dom ⊂ b.dom := by decide
+    a.dom ⊂ b.dom := by decide +kernel
 
 -- (19), (20a,b), Table 9, p. 294
 theorem rules_match_table9 : ∀ l ∈ [SktLex.pratyancM, .pratyancN], ∀ σ,
-    (l.analyses σ).map (·.grade) = [some (grade l σ)] := by decide
+    (l.analyses σ).map (·.grade) = [some (grade l σ)] := by decide +kernel
 
 /-- The rules give every cell of AHAN the stem that Table 10 (p. 296) and p. 295 build it on,
 each cell having one row. -/
 theorem rules_match_table10 : ∀ σ,
-    (SktLex.ahan.analyses σ).map (·.stem) = [some (sktStem .ahan σ).form] := by decide
+    (SktLex.ahan.analyses σ).map (·.stem) = [some (sktStem .ahan σ).form] := by decide +kernel
 
 /-! ### Heteroclisis from stem alternation -/
 
@@ -1286,13 +1328,13 @@ theorem pratyanc_not_heteroclite :
   rintro _ (rfl | rfl) <;> exact not_isHeteroclite_of_stems (d := .consStem) (by decide)
 
 -- p. 295
-theorem ahan_heteroclite : sktLinkage.IsHeteroclite SktStem.decl .ahan := by decide
+theorem ahan_heteroclite : sktLinkage.IsHeteroclite SktStem.decl .ahan := by decide +kernel
 
 -- (20a), p. 295
-theorem ahan_grade_eq_pratyancN : ∀ σ, grade .ahan σ = grade .pratyancN σ := by decide
+theorem ahan_grade_eq_pratyancN : ∀ σ, grade .ahan σ = grade .pratyancN σ := by decide +kernel
 
 theorem ahan_class_counts : #{σ | sktClass .ahan σ = .anStem} = 14 ∧
-    #{σ | sktClass .ahan σ = .asStem} = 10 := by decide
+    #{σ | sktClass .ahan σ = .asStem} = 10 := by decide +kernel
 
 -- Table 21, p. 312
 theorem ahan_degrees : degree (caseNumber · .case) (sktClass .ahan) = 17 / 24 ∧
@@ -1300,17 +1342,17 @@ theorem ahan_degrees : degree (caseNumber · .case) (sktClass .ahan) = 17 / 24 �
   decide +kernel
 
 -- Table 25, p. 317
-theorem ahan_fractured : IsFractured caseNumber (sktClass .ahan) := by decide
+theorem ahan_fractured : IsFractured caseNumber (sktClass .ahan) := by decide +kernel
 
 -- Table 21, p. 312
-theorem ahan_case_maximal : IsMaximalCorrelate caseNumber .case (sktClass .ahan) := by decide
+theorem ahan_case_maximal : IsMaximalCorrelate caseNumber .case (sktClass .ahan) := by decide +kernel
 
 /-! ### The property mapping `f₁` -/
 
 theorem pratyancM_pm (σ : SktCell) : sktLinkage.pm .pratyancM σ = ι σ := rfl
 
 theorem neut_corr_nom_eq_acc : ∀ l, (sktEntry l).gender = .neut → ∀ n : SktNumber,
-    sktLinkage.corr l (⟨.nom, by decide⟩, n) = sktLinkage.corr l (⟨.acc, by decide⟩, n) := by decide
+    sktLinkage.corr l (⟨.nom, by decide⟩, n) = sktLinkage.corr l (⟨.acc, by decide⟩, n) := by decide +kernel
 
 theorem sktLinkage_isSyncretic : sktLinkage.IsSyncretic := by
   refine Linkage.isSyncretic_of_not_disjoint (l := .ahan) (σ₁ := .of .nom .singular)
@@ -1348,12 +1390,12 @@ theorem not_privileged_number : ¬ Privileged caseNumber sktClasses .number := b
 
 -- (20a,b), p. 318
 theorem sktRules_sensitiveTo_case : ∀ l, ∀ r ∈ sktRules l, SensitiveTo caseNumber r .case := by
-  decide
+  decide +kernel
 
 -- (20a,b)
 theorem sktRules_sensitiveTo_number :
     ∀ l, ∀ r ∈ sktRules l, SensitiveTo caseNumber r .number := by
-  decide
+  decide +kernel
 
 -- (40)
 theorem pcr_skt : SatisfiesPCR caseNumber sktClasses sktNominalRules := by
@@ -1398,11 +1440,11 @@ def matLinkage : Linkage RuNoun RuStem RuCell RuCell :=
   Linkage.ofRules id (·.dom) (fun _ ↦ [matRule]) fun _ ↦ .mat
 
 -- p. 318
-theorem matRule_sensitiveTo_number : SensitiveTo caseNumber matRule .number := by decide
+theorem matRule_sensitiveTo_number : SensitiveTo caseNumber matRule .number := by decide +kernel
 
 -- p. 283
 theorem mat_suppletive_not_heteroclite :
     matLinkage.IsSuppletive .mat ∧ ¬ matLinkage.IsHeteroclite RuStem.decl .mat := by
-  decide
+  decide +kernel
 
 end Stump2006

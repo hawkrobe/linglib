@@ -1,59 +1,74 @@
 module
 
-public import Linglib.Logic.Modal.Definability
-public import Linglib.Semantics.Presupposition.Again
+public import Linglib.Logic.Trivalent.PhaseQuantifier
 
 /-!
 # Phasal verbs
 
-This file defines the meaning of the phasal verbs *stop*, *start* and *continue*. Such a verb
-takes a state description `P` and relates two indices: it asserts that `P` holds, or fails, at
-the index of evaluation, and presupposes that `P` held, or failed, at an earlier one. The
-indices may be times, eventualities or world-time pairs, so the relation `R` of an index to the
-earlier ones is a parameter, as it is for the repetitive presupposition of *again*, and the
-presupposition is possibility along it, `◇[R]` of `Logic/Modal`.
+This file defines the meaning of the phasal verbs *stop*, *start* and *continue* as Löbner's
+phase quantifiers on the scale of times. A phase quantifier presupposes that the time of
+evaluation lies in a stretch that begins with a phase of one polarity and has at most one change
+of polarity, and asserts the state description at that time. Its four types are *already*, with a
+negative initial phase, *still*, with a positive one, and their negations *not yet* and *no
+longer*.
 
-The three classes differ only in the polarity they require of the prior state and of the result
-state (`Phasal.Prior`, `Phasal.Result`). An inception that is true is Dowty's BECOME, a state
-that holds having failed before (`denote_inception_eq_true_iff`). A cessation is the inception of
-the complementary state (`denote_cessation_eq_inception`) and the negation of a continuation
-(`denote_cessation_eq_compl`), and a continuation is *again* applied to the state
-(`denote_continuation`). Where `R` relates an index to every earlier one a state may have both
-held and failed before, so that a cessation and an inception of it are both defined; the two
-exclude one another exactly where the prior index is unique
-(`forall_denote_cessation_eq_undefined_or_inception_eq_undefined_iff`).
+A phasal verb is read here at a time after the change it describes: *start* is the type of
+*already*, *stop* that of *no longer*, and *continue* that of *still*, the three differing only
+in the polarity of the initial phase and of the state asserted. The fourth type, *not yet*, is
+the negation of *start*.
+
+An inception that is true is Dowty's BECOME. A cessation is the inception of the complementary
+state and the negation of a continuation: negating the state reverses both polarities, and
+negating the sentence reverses the one asserted. A continuation is true where the state has held
+without interruption over a stretch up to the time of evaluation, so it is undefined at the first
+time of a new phase, where *again* is true.
 
 ## Main definitions
 
 * `Aspect.Phasal`: the three classes of phasal verb, cessation, inception and continuation.
+* `Aspect.Phasal.Prior`, `Aspect.Phasal.Result`: what a class requires of the prior state and of
+  the result state.
 * `Aspect.Phasal.Transition`: the truth condition of a class on a prior and a result state.
-* `Aspect.Phasal.denote`: the trivalent proposition of a class, a relation to the earlier
-  indices and a state description.
-* `Aspect.Become`: a state holds at an index and fails at an earlier one.
+* `Aspect.Phasal.denote`: the trivalent proposition of a class and a state description.
+* `Aspect.Become`: a state holds at a time after a phase of not holding.
 
 ## Main results
 
-* `Aspect.Phasal.denote_eq_true_iff`: a phasal verb is true where some earlier index and the
-  index of evaluation stand in its transition.
+* `Aspect.Phasal.denote_inception_eq_true_iff`: an inception is true where the state has come
+  to hold.
+* `Aspect.Phasal.denote_cessation_eq_compl`, `Aspect.Phasal.denote_cessation_eq_inception`: the
+  negation and the subnegation of the duality group.
+* `Aspect.Phasal.denote_continuation_eq_true_iff`: a continuation is true where the state has
+  held throughout a stretch up to the time of evaluation.
 * `Aspect.Phasal.denote_kLE`: in the knowledge order a phasal verb lies below the result state it
   asserts.
 * `Aspect.Phasal.result_iff_not_prior`: the classes other than continuation are changes, the
   result state having the opposite polarity to the prior state.
-* `Aspect.Phasal.forall_denote_cessation_eq_undefined_or_inception_eq_undefined_iff`: no state can
-  both stop and start at an index exactly when the index has at most one earlier index.
+
+## Implementation notes
+
+The times are any linear order, and a state description that depends on a world as well is the
+description of each world.
+
+Löbner's own account of *begin*, *stop* and *continue* places the time of evaluation at the
+change and looks at the stretch that follows it, the mirror image of the particles. The reading
+here is of the state that results, which is what a phasal verb contributes as a presupposition
+trigger.
 
 ## References
 
+* [lobner-2011]
+* [lobner-1999]
+* [lobner-1990]
+* [lobner-1989]
+* [lobner-1987]
+* [fong-1997]
 * [dowty-1979]
-* [von-stechow-1996]
 -/
 
 @[expose] public section
 
 namespace Aspect
-
-open Presupposition ModalLogic
-open scoped SetRel
 
 /-- The classes of phasal verb by the prior state presupposed and the result state asserted,
 which are cessation (*stop*, *quit*, *cease*), inception (*start*, *begin*) and continuation
@@ -64,12 +79,14 @@ inductive Phasal
   | continuation
   deriving DecidableEq, Repr, Inhabited
 
-variable {ι : Type*} {R : SetRel ι ι} {P : ι → Prop} {i : ι} {p q : Prop}
+open Trivalent (admissibleIntervals phaseQuantifier)
 
-/-- `Become R P` holds at an index where `P` holds and which `R` relates to an index where `P`
-fails, an earlier one. -/
-def Become (R : SetRel ι ι) (P : ι → Prop) (i : ι) : Prop :=
-  ◇[R] (fun i' ↦ ¬ P i') i ∧ P i
+variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {i : ι} {p q : Prop}
+
+/-! ### Classes of phasal verb -/
+
+/-- `Become P i` holds when `P` holds at `i` after a phase of not holding. -/
+def Become (P : ι → Prop) (i : ι) : Prop := (admissibleIntervals P i).Nonempty ∧ P i
 
 namespace Phasal
 
@@ -128,56 +145,73 @@ theorem not_transition_cessation_of_continuation (h : continuation.Transition p 
     ¬ cessation.Transition p q :=
   fun h' ↦ h'.2 h.2
 
-open Classical in
-/-- `t.denote R P` asserts the result state of `P` at an index and presupposes its prior state
-at one of the indices that `R` relates it to, the earlier ones. -/
-noncomputable def denote (t : Phasal) (R : SetRel ι ι) (P : ι → Prop) : ι → Trivalent :=
-  Trivalent.condEvent (fun i ↦ ◇[R] (fun i ↦ t.Prior (P i)) i) (fun i ↦ t.Result (P i))
+/-! ### The trivalent proposition -/
+
+/-- `t.initial` is the polarity of the initial phase relative to the result state: a
+continuation begins in the state it asserts, and a change in the opposite one. -/
+def initial : Phasal → Bool
+  | continuation => true
+  | _ => false
+
+/-- `t.denote P` is the phase quantifier of the result state of `P`: it asserts the result state
+at a time and presupposes that the time has an admissible interval whose initial phase is the
+prior state. -/
+noncomputable def denote (t : Phasal) (P : ι → Prop) : ι → Trivalent :=
+  phaseQuantifier t.initial fun i ↦ t.Result (P i)
 
 variable {t : Phasal}
 
-@[simp] theorem denote_eq_undefined_iff :
-    t.denote R P i = .undefined ↔ ¬ ◇[R] (fun i ↦ t.Prior (P i)) i := by
-  simp [denote]
+private theorem admissibleIntervals_initial :
+    admissibleIntervals (fun j ↦ bif t.initial then ¬ t.Result (P j) else t.Result (P j)) i =
+      admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i :=
+  Trivalent.admissibleIntervals_congr fun _ ↦ by cases t <;> simp [initial]
 
-/-- A phasal verb is true where an earlier index and the index of evaluation stand in its
-transition. -/
+@[simp] theorem denote_eq_undefined_iff :
+    t.denote P i = .undefined ↔ ¬ (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty := by
+  rw [denote, Trivalent.phaseQuantifier_eq_undefined_iff, admissibleIntervals_initial]
+
 theorem denote_eq_true_iff :
-    t.denote R P i = .true ↔ ∃ i', i ~[R] i' ∧ t.Transition (P i') (P i) := by
-  simp only [denote, Trivalent.condEvent_eq_true_iff]
-  exact ⟨fun ⟨⟨i', hr, hp⟩, hq⟩ ↦ ⟨i', hr, hp, hq⟩, fun ⟨i', hr, hp, hq⟩ ↦ ⟨⟨i', hr, hp⟩, hq⟩⟩
+    t.denote P i = .true ↔
+      (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty ∧ t.Result (P i) := by
+  rw [denote, Trivalent.phaseQuantifier_eq_true_iff, admissibleIntervals_initial]
+
+theorem denote_eq_false_iff :
+    t.denote P i = .false ↔
+      (admissibleIntervals (fun j ↦ ¬ t.Prior (P j)) i).Nonempty ∧ ¬ t.Result (P i) := by
+  rw [denote, Trivalent.phaseQuantifier_eq_false_iff, admissibleIntervals_initial]
 
 open Classical Bilattice in
 /-- A phasal verb has at most the information of the result state it asserts. -/
-theorem denote_kLE : t.denote R P i ≤ₖ Trivalent.ofProp (t.Result (P i)) :=
-  Trivalent.condEvent_kLE
+theorem denote_kLE : t.denote P i ≤ₖ Trivalent.ofProp (t.Result (P i)) := by
+  convert Trivalent.phaseQuantifier_kLE (a := t.initial) (P := fun i ↦ t.Result (P i)) (t := i)
+  rfl
 
-theorem denote_inception_eq_true_iff : inception.denote R P i = .true ↔ Become R P i := by
-  simp [denote, Become]
+/-! ### The three classes -/
 
-theorem denote_continuation : continuation.denote R P = again R P := rfl
+/-- An inception is true where the state holds after a phase of not holding. -/
+theorem denote_inception_eq_true_iff : inception.denote P i = .true ↔ Become P i :=
+  Trivalent.phaseQuantifier_eq_true_iff
 
-theorem denote_cessation_eq_compl : cessation.denote R P = (continuation.denote R P)ᶜ :=
-  funext fun _ ↦ Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp [denote])
+/-- A cessation is the negation of a continuation: they presuppose the same initial phase and
+assert opposite states. -/
+theorem denote_cessation_eq_compl : cessation.denote P = (continuation.denote P)ᶜ :=
+  Trivalent.phaseQuantifier_not
 
+/-- A cessation is the inception of the complementary state. -/
 theorem denote_cessation_eq_inception :
-    cessation.denote R P = inception.denote R (fun i ↦ ¬ P i) :=
-  funext fun _ ↦ Trivalent.eq_of_eq_undefined_iff_of_eq_true_iff (by simp) (by simp [denote])
+    cessation.denote P = inception.denote (fun i ↦ ¬ P i) :=
+  rfl
 
+/-- A cessation is true where the state fails after a phase of holding. -/
 theorem denote_cessation_eq_true_iff :
-    cessation.denote R P i = .true ↔ Become R (fun i ↦ ¬ P i) i := by
+    cessation.denote P i = .true ↔ Become (fun i ↦ ¬ P i) i := by
   rw [denote_cessation_eq_inception, denote_inception_eq_true_iff]
 
-/-- A cessation and an inception presuppose contradictory prior states, though possibly of
-different earlier indices, so that for no state are both defined at an index exactly when the
-index has at most one earlier index. -/
-theorem forall_denote_cessation_eq_undefined_or_inception_eq_undefined_iff :
-    (∀ P : ι → Prop, cessation.denote R P i = .undefined ∨ inception.denote R P i = .undefined) ↔
-      ∀ ⦃j⦄, i ~[R] j → ∀ ⦃k⦄, i ~[R] k → j = k := by
-  rw [← diamond_le_box_at_iff]
-  refine forall_congr' fun P ↦ ?_
-  simp only [denote_eq_undefined_iff, prior_cessation, prior_inception, not_diamond, not_box,
-      not_not, or_iff_not_imp_left]
+/-- A continuation is true where the state has held throughout a stretch up to the time of
+evaluation. -/
+theorem denote_continuation_eq_true_iff :
+    continuation.denote P i = .true ↔ ∃ s < i, ∀ j ∈ Set.Icc s i, P j :=
+  Trivalent.phaseQuantifier_true_eq_true_iff
 
 end Phasal
 

@@ -77,6 +77,9 @@ jobs:
       - name: Check headline theorems in studies
         run: python3 scripts/check_headliners.py
 
+      - name: Check that studies read their data through the index
+        run: python3 scripts/check_study_data.py
+
       - name: Check docstring links resolve
         run: python3 scripts/check_doc_links.py
 

@@ -1,14 +1,13 @@
 module
 
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # German polarity-sensitive items
 
 This file defines the German polarity-sensitive items. These are the indefinite *irgendein*, the
 modal *brauchen* 'need', *ausstehen können* 'can stand', *auch nur irgendetwas* 'anything at all',
-*sonderlich* 'very', and the punctual *erst* 'only then'. The licensing theory of
-`Semantics/PolarityItem/Licenser.lean` predicts which environments license each item.
+*sonderlich* 'very', and the punctual *erst* 'only then'.
 
 *Irgendein* is an existential indefinite with free-choice effects under modals. Kratzer and
 Shimoyama attest it under possibility and necessity modals, under negative quantifiers such as
@@ -28,9 +27,10 @@ is the positive polarity *until* of Karttunen's chart.
 
 ## TODO
 
-Following van Rooy, the licensing theory licenses every weak negative polarity item in a question.
-It therefore admits *brauchen* in the positive polar question that Büring and Gunlogson star,
-whereas the rating study reserves questions for superweak items.
+The rating study finds *vielleicht* 'maybe' no better a host than a positive assertion, and finds
+items that are acceptable only under *nicht* and in a question. Its sixty items and their median
+ratings are not entered here. Van Rooy ties an item in a question to a questioner who expects the
+negative answer.
 
 ## References
 
@@ -39,7 +39,7 @@ whereas the rating study reserves questions for superweak items.
 * [durrell-2011]
 * [buring-gunlogson-2000]
 * [schaebbicke-seeliger-repp-2021]
-* [van-rooy-2003-npi]
+* [van-rooy-2003a]
 * [karttunen-1974]
 -/
 
@@ -49,11 +49,11 @@ namespace German.PolarityItems
 
 open PolarityItem
 
-/-- *Irgendein* is an existential indefinite with free-choice effects. -/
+/-- *Irgendein* is an existential indefinite with free-choice effects. It stands in an embedded
+polar question, *Der Lehrer hat gefragt, ob Hans irgendein Buch gelesen hat* 'The teacher asked
+whether Hans read any book' ([kratzer-shimoyama-2002] (22)). -/
 def irgendein : PolarityItem :=
-  { form := "irgendein"
-  , licensor := some .weak
-  , freeChoice := true }
+  { form := "irgendein" }
 
 /-! ### NPI -/
 
@@ -62,26 +62,24 @@ Frau wird sich zu verantworten brauchen* 'At most one woman need justify herself
 solch eine Prüfung durchzustehen brauchen* 'No one need go through such an ordeal' ([zwarts-1998]
 (3a), (3b)). The rating study of Schaebbicke, Seeliger, and Repp finds it intermediate under the
 merely downward-entailing *kaum*, with a median of 4 of 7, between 5.5 under *kein* and 1.5 in a
-positive question. -/
+positive question. It is out in a positive assertion, *Sie braucht eine Entschuldigung
+mitzubringen* 'She needs to bring an excuse', and in a positive polar question, *Braucht sie eine
+Entschuldigung mitzubringen?*, and fine under *niemand* ([buring-gunlogson-2000] (15)). -/
 def brauchen : PolarityItem :=
-  { form := "brauchen"
-  , licensor := some .weak }
+  { form := "brauchen" }
 
 /-- *Ausstehen können* 'can stand', a weak negative polarity item ([zwarts-1998]). -/
 def ausstehenKoennen : PolarityItem :=
-  { form := "ausstehen können"
-  , licensor := some .weak }
+  { form := "ausstehen können" }
 
 /-- *Auch nur irgendetwas* 'anything at all', a strong negative polarity item, which requires an
 anti-additive context ([zwarts-1998]). -/
 def auchNurIrgendetwas : PolarityItem :=
-  { form := "auch nur irgendetwas"
-  , licensor := some .antiAdditive }
+  { form := "auch nur irgendetwas" }
 
 /-- *Sonderlich* 'very', a strong negative polarity item ([zwarts-1998]). -/
 def sonderlich : PolarityItem :=
-  { form := "sonderlich"
-  , licensor := some .antiAdditive }
+  { form := "sonderlich" }
 
 /-! ### PPI -/
 
@@ -89,7 +87,6 @@ def sonderlich : PolarityItem :=
 erst um 9 Uhr auf* 'the princess did not wake up until nine'. The sentence entails a waking at
 nine, and *erst* does not combine with negation. -/
 def erst : PolarityItem :=
-  { form := "erst"
-  , antiLicensor := some .antiMorphic }
+  { form := "erst" }
 
 end German.PolarityItems

@@ -5,6 +5,7 @@ public import Linglib.Data.Examples.Harley2014
 public import Linglib.Morphology.DistributedMorphology.RootCategorization
 public import Studies.Harley2014
 public import Linglib.Data.Examples.Readers
+public import Linglib.Syntax.Spine.Label
 
 /-!
 # van Craenenbroeck (2014): On diagnosing complement-taking roots
@@ -117,7 +118,9 @@ def uses : List (String × Use) := [("stranded", .stranded), ("included", .inclu
 /-- The category of the pronominalized phrase and the use of its argument in a row of (11), (13)
 and (17). -/
 def use? (e : Datum) : Option (Lexicon Unit × Use) := do
-  pure (← e.parse? "category" categories, ← e.parse? "argument" uses)
+  pure (← e.parse? "category" categories, ← (Examples.argumentUse e).map fun
+    | .stranded => .stranded
+    | .included => .included)
 
 -- (11), which strands the argument, is accepted
 theorem not_checks_complement (X : Cat) (n : ℕ) :
@@ -139,7 +142,7 @@ theorem checks_severed :
 -- (3), in Harley's rows: under either analysis *one*, a proform for the phrase of the noun,
 -- strands the adjunct and not the argument
 theorem checks_one (a : Analysis) :
-    Datum.Checks (·.parse? "stranded" Harley2014.dependentTable)
+    Datum.Checks (fun d ↦ (Harley2014.Examples.stranded d).map Harley2014.dependent)
       (fun d ↦ .ofProp (a.Licenses noun (.head .n) d .stranded)) Harley2014.Examples.all 2 := by
   cases a <;> decide +kernel
 
@@ -158,16 +161,13 @@ inductive Domain
   | root | v | voice
   deriving DecidableEq, Repr
 
-/-- The height of a domain's head on the clausal spine. -/
-def Domain.rank : Domain → ℕ
-  | .root => 0
-  | .v => 1
-  | .voice => 2
+/-- The verbal spine on which the domains lie: the root, v and Voice. -/
+def verbalSpine : Spine Domain := ⟨[.root, .v, .voice]⟩
 
-theorem Domain.rank_injective : Function.Injective Domain.rank := by
-  rintro (_ | _ | _) (_ | _ | _) h <;> first | rfl | cases h
-
-instance : LinearOrder Domain := LinearOrder.lift' Domain.rank Domain.rank_injective
+/-- Domains are ordered by the height of their head on the verbal spine. -/
+instance : LinearOrder Domain :=
+  LinearOrder.lift' verbalSpine.height fun a b h ↦ by
+    cases a <;> cases b <;> first | rfl | exact absurd h (by decide)
 
 /-- The forms of an idiom in (18)–(22). -/
 inductive Form
@@ -195,7 +195,11 @@ def forms : List (String × Form) :=
 omdoen* 'be the end of someone', *de strijdbijl begraven* 'bury the hatchet' and *het ijs
 breken* 'break the ice'. -/
 def form? (idiom : String) (e : Datum) : Option Form :=
-  if e.feature? "idiom" = some idiom then e.parse? "form" forms else none
+  if e.feature? "idiom" = some idiom then (Examples.form e).map fun
+    | .active => .active
+    | .passive => .passive
+    | .nominalizedInfinitive => .nominalizedInfinitive
+    | .nominalization => .nominalization else none
 
 -- (18)
 theorem checks_bons_iff (d : Domain) :

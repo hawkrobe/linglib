@@ -1,10 +1,11 @@
 module
 
 public import Linglib.Data.Examples.Sbardolini2026
-public import Linglib.Semantics.Attitudes.Preference.BestWorlds
+public import Linglib.Semantics.Embedding.Preference.BestWorlds
 public import Linglib.Semantics.Conditionals.Horizon
 public import Linglib.Semantics.Focus.Particles
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Polarity.Licensing
+public import Mathlib.Basic.Rel
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Reference.Iota
 
@@ -342,22 +343,23 @@ theorem restrictor_most [Nonempty W] :
     isStrawsonDE_ofProp_iff.1 (h B) hFG (Classical.arbitrary W) hG, not_isSUM_restrictor_most⟩
 
 /-- *\*Zero or more students read anything* (12a): a tautology is downward entailing, so
-Ladusaw's condition licenses *any* in it ([ladusaw-1979]), but it carries no strength of negation
+Ladusaw's condition licenses *any* in it ([ladusaw-1979]), but it is upward entailing as well
 and is SUM, so neither von Fintel's condition nor the Harmony hypothesis does. -/
 theorem tautology {E : Type} (A : Set E) :
-    Antitone (Det.atLeast 0 A) ∧ ¬ (Licenser.ofOperator (Det.atLeast 0 A)).Carries .weak ∧
+    Antitone (Det.atLeast 0 A) ∧
+      ¬ LicensesWeak (fun _ : Unit ↦ Det.atLeast 0 A) ∧
       IsSUM (scope (W := W) (Det.atLeast 0) A) :=
   ⟨fun _ _ _ _ ↦ Nat.zero_le _,
-    fun h ↦ (Licenser.carries_ofOperator_iff.1 h).2 fun _ _ _ _ ↦ Nat.zero_le _,
+    fun h ↦ (licensesWeak_const.1 h).2 fun _ _ _ _ ↦ Nat.zero_le _,
     (isSUM_tautology_contradiction A).1⟩
 
--- *\*Mary must drink anything*: necessity carries no strength of negation, being upward
+-- *\*Mary must drink anything*: necessity does not license the weak items, being upward
 -- entailing, and is SUM, so von Fintel's condition and the Harmony hypothesis alike exclude *any*
 -- under it.
 theorem necessity {W : Type} (R : SetRel W W) :
-    ¬ (Licenser.modal LicensingContext.necessityFamily).Carries .weak ∧
+    ¬ LicensesWeak (fun S : SetRel W W ↦ S.core) ∧
       IsSUM (modal Det.every R) :=
-  ⟨fun h ↦ h.2 LicensingContext.isStrawsonUE_necessityFamily,
+  ⟨fun h ↦ h.2 fun _ ↦ SetRel.core_mono,
     isSUM_modal_of_filtrating Det.filtrating_every R⟩
 
 end Rivals

@@ -1,11 +1,12 @@
 module
 
 public import Linglib.Semantics.Modality.Necessity
-public import Linglib.Semantics.PolarityItem.LicensingContext
+public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Languages.Greek.StandardModern.Negation
 public import Linglib.Languages.Greek.StandardModern.PolarityItems
 public import Linglib.Data.Examples.Tsiakmakis2025
 public import Linglib.Data.Examples.Readers
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Languages
 
 /-!
@@ -18,8 +19,8 @@ the two differ in kind. Expletive *dhen* is *dhen*, its negation masked at the l
 utterance. Expletive *min* keeps the modal component and drops the negation, so that [*dhen* under
 it gives back negative *min*](##Tsiakmakis2025.Negator.expletive_neg2_compl), it [conveys a bias
 for the proposition](##Tsiakmakis2025.Negator.bias_of_expletive_neg2), and, being a
-necessity and no negation, it [licenses no emphatic
-n-word](##Tsiakmakis2025.Negator.licenses_expletive_tipota_iff). The hosts of expletive negation
+necessity and no negation, it licenses no emphatic
+n-word. The hosts of expletive negation
 across languages divide accordingly into apparent hosts and hosts proper, and [each Greek host
 spells out the negator of its class](##Tsiakmakis2025.greek_negators).
 
@@ -35,9 +36,8 @@ spells out the negator of its class](##Tsiakmakis2025.greek_negators).
   French fear-predicate *ne*, and is not fixed.
 * The paper says that canonical negative markers license negative concord items and that
   expletive *min* does not. The licensing condition is the library's: an emphatic n-word needs an
-  anti-additive licenser, the strength that negation and *xoris* 'without' share, and the
-  negators are the licensers of `PolarityItem.LicensingContext`, whose strengths are proved
-  there.
+  anti-additive function over it, the strength that negation and *xoris* 'without' share. It is
+  stated on the denotations of the two negators.
 * The ignorance of a *min*-free question, whose speaker holds both answers equally probable, is
   rendered as the possibility of both.
 * The left-periphery diagnostic and the arguments that negative exclamatives are rhetorical
@@ -120,36 +120,29 @@ end Denotation
 
 /-! ### Negative concord items (section 4)
 
-Each use of a negator places one of the library's licensers over a polarity item: NEG₁ is clausal
-negation, negative NEG₂ is necessity after negation over a serial relation, and expletive NEG₂ is
-necessity, `ModalLogic.box_iff_mem_core`. -/
-
-/-- The licensing context of a negator in its negative use. Necessity after negation is the
-licenser the library files under verbs of denying. -/
-def negativeContext : Negator → LicensingContext
-  | neg1 => .negation
-  | neg2 => .denyVerb
-
-/-- The licensing context of a negator in its expletive use. -/
-def expletiveContext : Negator → LicensingContext
-  | neg1 => .negation
-  | neg2 => .modalNecessity
+An emphatic n-word needs an anti-additive function over it. NEG₁ is clausal negation, negative
+NEG₂ is necessity after negation, and expletive NEG₂ is necessity, `ModalLogic.box_iff_mem_core`. -/
 
 theorem negative_neg2_iff_mem_core {W : Type*} {R : SetRel W W} {p : W → Prop} {w : W} :
     neg2.negative R p w ↔ w ∈ R.core {v | p v}ᶜ := .rfl
 
-open Greek.StandardModern.PolarityItems in
-/-- Of the two expletive negators only NEG₁ licenses an emphatic n-word: *TIPOTA* is out under
+theorem hasStrength_negative (n : Negator) {W : Type*} (R : SetRel W W) :
+    Negation.HasStrength (n.negative R) .antiAdditive := by
+  cases n
+  · exact fun _ _ ↦ compl_sup
+  · exact fun p q ↦ (congrArg □[R] compl_sup).trans (box_inf R)
+
+/-- Of the two expletive negators only NEG₁ is anti-additive in every model: *TIPOTA* is out under
 expletive *min*, (40), (46), (52). With canonical *dhen* added the clause denotes negative *min*,
 which licenses it as *dhen* does, (41). -/
-theorem licenses_expletive_tipota_iff {n : Negator} :
-    n.expletiveContext.licenser.Licenses emphaticTipota ↔ n = neg1 := by
-  cases n <;> decide
-
-open Greek.StandardModern.PolarityItems in
-theorem licenses_negative_tipota (n : Negator) :
-    n.negativeContext.licenser.Licenses emphaticTipota := by
-  cases n <;> decide
+theorem hasStrength_expletive_iff {n : Negator} :
+    (∀ (W : Type) (R : SetRel W W), Negation.HasStrength (n.expletive R) .antiAdditive) ↔
+      n = neg1 := by
+  cases n
+  · exact iff_of_true (fun _ _ _ _ ↦ compl_sup) rfl
+  · refine iff_of_false (fun h ↦ ?_) (by decide)
+    have ha := (h Unit .univ).of_le (s := .monotoneDecreasing) (by decide)
+    exact ha bot_le () (fun _ _ ↦ trivial) () trivial
 
 /-- NEG₁ is the negator of indicative clauses and NEG₂ that of subjunctive clauses. -/
 def ofMood : Clause.ComplementType → Option Negator
@@ -208,28 +201,57 @@ def Host.negator : Host → Negator := Sum.elim (fun _ ↦ .neg1) (fun _ ↦ .ne
 
 /-- The host of expletive negation a row names. -/
 def host? (e : Datum) : Option Host :=
-  e.parse? "host"
-    [("negative exclamative", .inl .exclamative), ("rhetorical question", .inl .rhetoricalQuestion),
-      ("preposed negation question", .inl .optionallyBiasedQuestion),
-      ("fear-predicate complement", .inr .emotiveDoxasticPredicate),
-      ("polar question", .inr .biasedQuestion), ("conditional", .inr .conditional)]
+  (Examples.host e).bind fun
+    | .negativeExclamative => some (.inl .exclamative)
+    | .rhetoricalQuestion => some (.inl .rhetoricalQuestion)
+    | .preposedNegationQuestion => some (.inl .optionallyBiasedQuestion)
+    | .fearPredicateComplement => some (.inr .emotiveDoxasticPredicate)
+    | .polarQuestion => some (.inr .biasedQuestion)
+    | .conditional => some (.inr .conditional)
+    | _ => none
 
 /-- The negators the account predicts in a Greek row: the negator of the host's class, followed
 by canonical *dhen* where the row has one. -/
 def predicted? (e : Datum) : Option (List Negator) :=
   if e.language = .modernGreek then do
     let h ← host? e
-    let c ← e.parse? "use" [("expletive", []), ("expletive with canonical negation", [.neg1])]
+    let c ← (Examples.use e).bind fun
+      | .expletive => some ([])
+      | .expletiveWithCanonical => some ([.neg1])
+      | _ => none
     some (h.negator :: c)
   else none
 
-/-- The negators among the words of a row's sentence, in order: the entries of the Greek language
-file,
-classed by the mood they negate. -/
-def negators (e : Datum) : List Negator :=
-  (Datum.wordsOf e.primaryText).filterMap fun w ↦
-    (Greek.StandardModern.Negation.negators.find? fun n ↦
-      n.marker.morphs.map (·.form.toList) = [w]).bind (Negator.ofMood ·.mood)
+/-- The language file entry that a lexeme of the data is. -/
+def _root_.Tsiakmakis2025.Examples.Lexeme.entry :
+    Examples.Lexeme → Greek.StandardModern.Negation.Negator
+  | .dhen => Greek.StandardModern.Negation.dhen
+  | .min => Greek.StandardModern.Negation.min
+
+/-- The language file entries of the negators a row's spans name, in order. -/
+def entries (e : Datum) : List Greek.StandardModern.Negation.Negator :=
+  (e.spans.filterMap Examples.lexeme?).map (·.entry)
+
+/-- The negators of a row's sentence, in order, classed by the mood they negate. -/
+def negators (e : Datum) : List Negator := (entries e).filterMap (Negator.ofMood ·.mood)
+
+-- every lexeme a row names is a negator of the Greek language file
+theorem entry_mem_negators :
+    ∀ l : Examples.Lexeme, l.entry ∈ Greek.StandardModern.Negation.negators := by
+  decide
+
+-- every span that names a lexeme is one word, printed as its entry is written
+theorem span_printed :
+    ∀ e ∈ Examples.all, ∀ s ∈ e.spans, ∀ l ∈ Examples.lexeme? s,
+      (s.words e).map (·.wordform) = [l.entry.marker.form.toList] := by
+  decide
+
+-- a Greek sentence has as many words written as a negator as it has spans naming that negator
+theorem count_written_eq_count_entries :
+    ∀ e ∈ Examples.all, e.language = .modernGreek →
+      ∀ n ∈ Greek.StandardModern.Negation.negators,
+        (Datum.wordsOf e.primaryText).count n.marker.form.toList = (entries e).count n := by
+  decide
 
 /-- Each Greek host of expletive negation spells out the negator of its class, *dhen* in the
 apparent hosts and *min* in the hosts proper, (20), and canonical *dhen* follows expletive *min*

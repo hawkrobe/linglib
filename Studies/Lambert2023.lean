@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Subregular.Stringset.TierStrictlyLocal
+public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs
 public import Linglib.Phonology.Subregular.Stringset.StrictlyPiecewise
 public import Linglib.Core.Computability.ShuffleIdeal
 public import Mathlib.Computability.DFA
@@ -14,27 +14,42 @@ public import Mathlib.Tactic.DeriveFintype
 /-!
 # Lambert (2023): Relativized adjacency
 
-Lambert characterizes the tier-based strictly local languages by two closure conditions on a
-tier: the symbols off it are freely insertable and deletable, and suffixes cross over middles
-with one projection. A refutation finds symbols that are not freely insertable and words over
-them that violate the crossover, so [the constraint against `a … b … a` is not tier-based
-strictly local](##Lambert2023.abaFree_not_isTierStrictlyLocal) though it is strictly piecewise.
-On a canonical automaton the freely insertable symbols are those that loop on every state, in
-Figure 3 [only `d`](##Lambert2023.fig3_syntacticClass_eq_one_iff). The figure's stringset [is
-tier-based strictly local](##Lambert2023.fig3_isTierStrictlyLocal) but [not strictly
-local](##Lambert2023.fig3_not_isStrictlyLocal), and [its salient symbols are its least
-tier](##Lambert2023.fig3_least_tier).
+A symbol is salient for a stringset when it is not freely insertable and deletable. A stringset
+is tier-based strictly local when some tier $T$ holds its salient symbols and suffixes cross over
+middles with one projection to $T$. A stringset is refuted by finding salient symbols and words
+over them that violate the crossover. We do this for the constraint against `a … b … a`,
+which is strictly piecewise and is not tier-based strictly local at any width.
+
+Relativizing the strictly piecewise stringsets gives the same class at every width, since a
+subsequence of a projection is a subsequence of the word.
+
+A stringset and its complement have the same salient symbols, but the tier-based strictly local
+stringsets on one tier are closed under neither union nor complement. On the tier `{a, b}`, the
+union of the stringsets with no `a b` and with no `b a` is not tier-based strictly local, and
+neither is the complement of the first.
+
+On a canonical automaton the symbols that are not salient are those on which every state loops,
+$∁T = ⋂_q \{σ : δ_σ(q) = q\}$. We check that the automaton of Figure 3 is canonical and read off
+that `d` is its one symbol that is not salient. Its stringset is tier-based strictly 2-local on the
+tier `{a, b, c}`, which is the least tier of any grammar for it, and it is not strictly local.
+
+In the syntactic monoid of a star-free stringset a product is the identity only when both
+factors are, so the classes of the nonempty words over the salient symbols are exactly the
+elements other than the identity.
 
 ## Implementation notes
 
-Figure 3 draws the canonical automaton, which leaves out the nonaccepting sink; `fig3DFA`
-restores it so that its transition function is total. The figure's stringset is shown tier-based
-strictly local through the closure conditions rather than by a grammar, the route Lambert
-describes for reading a tier off an automaton.
+A canonical automaton is minimal with its nonaccepting sink removed. `fig3DFA` restores the sink
+so that its transition function is total; the sink loops on every symbol, so the symbols that
+loop on every state are the same with and without it. Minimality is stated as its two halves,
+that every state is reached by some word and that distinct states accept distinct stringsets.
+The figure's stringset is shown tier-based strictly local through the closure properties and not
+by a grammar.
 
 ## References
 
 * [lambert-2023]
+* [rogers-heinz-et-al-2010]
 -/
 
 @[expose] public section
@@ -62,14 +77,13 @@ instance : DecidablePred (· ∈ abaFree) := fun _ ↦ decidable_of_iff _ mem_ab
 theorem abaFree_isStrictlyPiecewise : abaFree.IsStrictlyPiecewise 3 :=
   isStrictlyPiecewise_compl_shuffleIdeal le_rfl
 
-/-- **A precedence constraint that is not tier-based strictly local** (p. 715). Since `b` is not
-freely insertable it lies on every tier, so suffix substitution across a middle of `b`s carries
-`a b⋯b b` and `b b⋯b a` to `a b⋯b a`. Lambert's middle has `k - 1` symbols; it has `k + 1` here
-so that the argument covers every width. -/
+/-- The constraint against `a … b … a` is not tier-based strictly local at any width: `b` is not
+freely insertable, so it lies on every tier, and suffix substitution across a middle of `b`s
+carries `a b⋯b b` and `b b⋯b a` to `a b⋯b a`. -/
+-- The middle has `k + 1` symbols where the paper's has `k - 1`, to cover widths 0 and 1.
 theorem abaFree_not_isTierStrictlyLocal (k : ℕ) : ¬ abaFree.IsTierStrictlyLocal k := fun h ↦ by
   obtain ⟨T, _, hinv, hL⟩ := h.exists_tier
-  have hb : T .b := by_contra fun hb ↦
-    absurd (syntacticClass_eq_one_iff.1 (hinv .b hb) [.a] [.a]) (by decide)
+  have hb : T .b := hinv .b (isSalient_iff.2 ⟨[.a], [.a], by decide⟩)
   have hx : (List.replicate (k + 1) Sym.b).filter T = List.replicate (k + 1) .b := by simp [hb]
   have hmem (u v : List Sym) (huv : u.count .a + v.count .a ≤ 1) :
       u ++ List.replicate (k + 1) .b ++ v ∈ abaFree := fun hs ↦ by
@@ -79,6 +93,72 @@ theorem abaFree_not_isTierStrictlyLocal (k : ℕ) : ¬ abaFree.IsTierStrictlyLoc
   exact mem_abaFree.1 (hL [.a] (List.replicate (k + 1) .b) [.b] [.b] (List.replicate (k + 1) .b)
     [.a] rfl (by rw [hx, List.length_replicate]; omega) (hmem _ _ (by decide))
     (hmem _ _ (by decide))) (by simp [List.replicate_succ])
+
+/-! ## Piecewise relativization -/
+
+/-- §3.5: relativizing the strictly piecewise stringsets adds nothing, since a strictly piecewise
+stringset read on a tier is strictly piecewise. -/
+theorem tierBased_isStrictlyPiecewise {α : Type*} (k : ℕ) :
+    tierBased {L : Language α | L.IsStrictlyPiecewise k} = {L | L.IsStrictlyPiecewise k} :=
+  tierBased_eq_self_iff.2 fun T _ _ h ↦ h.preimage_filter T
+
+/-! ## Unions and complements -/
+
+/-- The words whose projection to `{a, b}` has no factor `x y`. -/
+def noFactor (x y : Sym) : Language Sym :=
+  (TierStrictlyLocalGrammar.ofForbiddenPairs (fun u v ↦ u = x ∧ v = y)
+    (fun s ↦ s = .a ∨ s = .b)).language 2
+
+instance (x y : Sym) : DecidablePred (· ∈ noFactor x y) := fun _ ↦
+  TierStrictlyLocalGrammar.decidableMemOfForbiddenPairsLanguage _ _
+
+theorem noFactor_isTierStrictlyLocal (x y : Sym) : (noFactor x y).IsTierStrictlyLocal 2 :=
+  ⟨_, rfl⟩
+
+private theorem isChain_append_replicate_append {α : Type*} {R : α → α → Prop} {c : α}
+    (hc : R c c) (u v : List α) (n : ℕ) :
+    (u ++ List.replicate (n + 1) c ++ v).IsChain R ↔ (u ++ [c]).IsChain R ∧ (c :: v).IsChain R := by
+  rw [List.replicate_succ, List.append_assoc, List.cons_append, List.isChain_split]
+  refine and_congr_right fun _ ↦ ?_
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [List.replicate_succ, List.cons_append, List.isChain_cons_cons, ih]; simp [hc]
+
+-- A run of one tier symbol that may follow itself splits a word into two tests.
+private theorem mem_noFactor_append_replicate {x y z : Sym} (hz : z = .a ∨ z = .b)
+    (hxy : ¬ (z = x ∧ z = y)) (u v : List Sym) (n : ℕ) :
+    u ++ List.replicate (n + 1) z ++ v ∈ noFactor x y ↔
+      u ++ [z] ∈ noFactor x y ∧ z :: v ∈ noFactor x y := by
+  simp only [noFactor, TierStrictlyLocalGrammar.mem_ofForbiddenPairs_language_iff,
+    List.filter_append, List.filter_replicate, List.filter_cons, List.filter_nil, hz,
+    decide_true, ite_true]
+  exact isChain_append_replicate_append hxy _ _ n
+
+-- §5.3: the union of two stringsets on the tier `{a, b}`, with words `a b b⋯b` and `b⋯b b a`.
+theorem noFactor_sup_not_isTierStrictlyLocal (k : ℕ) :
+    ¬ (noFactor .a .b + noFactor .b .a).IsTierStrictlyLocal k := fun h ↦ by
+  obtain ⟨T, _, hinv, hL⟩ := h.exists_tier
+  have hb : T .b := hinv .b <| isSalient_iff.2 ⟨[.a], [.a], by simp only [mem_add]; decide⟩
+  have hx : (List.replicate (k + 1) Sym.b).filter T = List.replicate (k + 1) .b := by simp [hb]
+  have hmem {x y : Sym} (hxy : ¬ (Sym.b = x ∧ Sym.b = y)) (u v : List Sym) :=
+    mem_noFactor_append_replicate (z := .b) (.inr rfl) hxy u v k
+  rcases (mem_add _ _ _).1 <| hL [.a, .b] (List.replicate (k + 1) .b) [] []
+    (List.replicate (k + 1) .b) [.b, .a] rfl (by rw [hx, List.length_replicate]; omega)
+    (.inr ((hmem (by decide) _ _).2 (by decide)))
+    (.inl ((hmem (by decide) _ _).2 (by decide)) : _ ∈ noFactor .a .b + noFactor .b .a) with h | h
+  exacts [(hmem (by decide) _ _).not.2 (by decide) h, (hmem (by decide) _ _).not.2 (by decide) h]
+
+-- §5.3: the complement of a stringset on the tier `{a, b}`, with words `a⋯a a b` and `a b a⋯a`.
+theorem noFactor_compl_not_isTierStrictlyLocal (k : ℕ) :
+    ¬ (noFactor .a .b)ᶜ.IsTierStrictlyLocal k := fun h ↦ by
+  obtain ⟨T, _, hinv, hL⟩ := h.exists_tier
+  have ha : T .a := hinv .a <| isSalient_compl.2 <| isSalient_iff.2 ⟨[], [.b], by decide⟩
+  have hx : (List.replicate (k + 1) Sym.a).filter T = List.replicate (k + 1) .a := by simp [ha]
+  have hmem (u v : List Sym) :=
+    mem_noFactor_append_replicate (x := .a) (y := .b) (z := .a) (.inl rfl) (by decide) u v k
+  exact hL [] (List.replicate (k + 1) .a) [.a, .b] [.a, .b] (List.replicate (k + 1) .a) [] rfl
+    (by rw [hx, List.length_replicate]; omega) ((hmem _ _).not.2 (by decide))
+    ((hmem _ _).not.2 (by decide)) ((hmem _ _).2 (by decide))
 
 /-! ## Salience on an automaton -/
 
@@ -107,22 +187,30 @@ theorem mem_fig3 {w : List Sym} : w ∈ fig3 ↔ fig3DFA.eval w ≠ .sink := Iff
 
 instance : DecidablePred (· ∈ fig3) := fun _ ↦ decidable_of_iff _ mem_fig3.symm
 
--- Lambert's `∁T = {d}`: the symbols on which every state loops.
+-- Every state of Figure 3 is reached from the start.
+theorem fig3DFA_eval_surjective : Function.Surjective fig3DFA.eval
+  | .one => ⟨[.a], rfl⟩
+  | .two => ⟨[], rfl⟩
+  | .three => ⟨[.b], rfl⟩
+  | .sink => ⟨[.a, .b], rfl⟩
+
+-- Distinct states of Figure 3 are told apart by the empty word, `a` or `b`.
+theorem fig3DFA_acceptsFrom_injective : Function.Injective fig3DFA.acceptsFrom := fun s t h ↦ by
+  by_contra hst
+  have key : ∀ s t, s ≠ t → ∃ w ∈ [[], [Sym.a], [.b]],
+      ¬ (fig3DFA.evalFrom s w ≠ .sink ↔ fig3DFA.evalFrom t w ≠ .sink) := by decide
+  obtain ⟨w, -, hw⟩ := key s t hst
+  exact hw (Set.ext_iff.1 h w)
+
+-- §4.1, `∁T = {d}`: the symbols on which every state loops.
 theorem fig3_step_eq_self_iff {x : Sym} : (∀ q, fig3DFA.step q x = q) ↔ x = .d := by
   cases x <;> decide
 
-/-- **Only `d` is freely insertable and deletable** (§4.1): the syntactic class of a symbol is
-the identity exactly when every state of Figure 3 loops on it. -/
-theorem fig3_syntacticClass_eq_one_iff {x : Sym} : fig3.syntacticClass [x] = 1 ↔ x = .d := by
-  refine ⟨fun h ↦ ?_, fun h ↦ syntacticClass_eq_one_iff.2 fun u v ↦ ?_⟩
-  · have h := syntacticClass_eq_one_iff.1 h
-    cases x
-    · exact absurd (h [] [.b]) (by decide)
-    · exact absurd (h [.a] []) (by decide)
-    · exact absurd (h [.a] [.b]) (by decide)
-    · rfl
-  · simp only [mem_fig3, DFA.eval, DFA.evalFrom_of_append, DFA.evalFrom_singleton,
-      fig3_step_eq_self_iff.2 h]
+/-- §4.1: the salient symbols of Figure 3 are `a`, `b` and `c`, since the automaton is canonical
+and `d` is the one symbol on which every state loops. -/
+theorem fig3_isSalient_iff {x : Sym} : fig3.IsSalient x ↔ x ≠ .d :=
+  ((syntacticClass_accepts_eq_one_iff (w := [x]) fig3DFA_eval_surjective
+    fig3DFA_acceptsFrom_injective).trans fig3_step_eq_self_iff).not
 
 private theorem evalFrom_sink (v : List Sym) : fig3DFA.evalFrom .sink v = .sink := by
   induction v with
@@ -167,29 +255,25 @@ theorem fig3_preprojectiveSuffixSubstitutionClosed :
   rw [hmem, hstate u₁ x₁ v₁ ht h₁, ← hstate u₂ x₂ v₂ (hx ▸ ht) h₂]
   exact (hmem u₂ x₂ v₂).1 h₂
 
-/-- **Figure 3's stringset is tier-based strictly 2-local** (§4.1), by Lambert's
-characterization: off the tier `{a, b, c}` only `d` remains, which is freely insertable, and
-the state after a middle with a tier symbol depends only on its last one, so suffixes cross over
-such middles. -/
+-- Off the tier `{a, b, c}` only `d` remains, and the state after a middle with a tier symbol
+-- depends only on its last one, so suffixes cross over such middles.
 theorem fig3_isTierStrictlyLocal : fig3.IsTierStrictlyLocal 2 :=
   (isTierStrictlyLocal_iff_exists_tier le_rfl).2
-    ⟨(· ≠ .d), inferInstance, fun x hx ↦ fig3_syntacticClass_eq_one_iff.2 (by simpa using hx),
+    ⟨(· ≠ .d), inferInstance, fun _ ↦ fig3_isSalient_iff.1,
       fig3_preprojectiveSuffixSubstitutionClosed⟩
 
-/-- **The salient symbols are the least tier** (§4.1). Figure 3's stringset is generated at
-width 2 on the tier `{a, b, c}`, and every grammar that generates it, at any width, has `a`,
-`b` and `c` on its tier. -/
+/-- The salient symbols of Figure 3 are its least tier: its stringset is generated at width 2 on
+the tier `{a, b, c}`, and every grammar that generates it, at any width, has `a`, `b` and `c` on
+its tier. -/
 theorem fig3_least_tier :
     (∃ G : TierStrictlyLocalGrammar Sym, G.language 2 = fig3 ∧ ∀ x, G.tier x ↔ x ≠ .d) ∧
       ∀ k (G : TierStrictlyLocalGrammar Sym), G.language k = fig3 → ∀ x ≠ .d, G.tier x := by
-  refine ⟨?_, fun k G hG x hx ↦
-    G.tier_of_syntacticClass_ne_one (hG ▸ fig3_syntacticClass_eq_one_iff.not.2 hx)⟩
+  refine ⟨?_, fun k G hG x hx ↦ G.tier_of_isSalient (hG ▸ fig3_isSalient_iff.2 hx)⟩
   obtain ⟨G, hG, htier⟩ := fig3_isTierStrictlyLocal.exists_salient_tier
-  exact ⟨G, hG, fun x ↦ (htier x).trans fig3_syntacticClass_eq_one_iff.not⟩
+  exact ⟨G, hG, fun x ↦ (htier x).trans fig3_isSalient_iff⟩
 
-/-- **Figure 3's stringset is not strictly local** (Figure 4). A run of `d`s of any length
-separates `a` from `b`, so suffix substitution carries `a d⋯d a` and `b d⋯d b` to `a d⋯d b`;
-Lambert reads the same fact off a cycle of the powerset graph. -/
+-- Figure 4: a run of `d`s of any length separates `a` from `b`, so suffix substitution carries
+-- `a d⋯d a` and `b d⋯d b` to `a d⋯d b`.
 theorem fig3_not_isStrictlyLocal (k : ℕ) : ¬ fig3.IsStrictlyLocal k := fun h ↦ by
   have hd (q : State) (n : ℕ) : fig3DFA.evalFrom q (List.replicate n .d) = q := by
     induction n with
@@ -202,5 +286,30 @@ theorem fig3_not_isStrictlyLocal (k : ℕ) : ¬ fig3.IsStrictlyLocal k := fun h 
     rfl
   exact (hmem .a .b).1 (h.suffixSubstitutionClosed [.a] [.a] [.b] [.b] _ (by simp)
     ((hmem _ _).2 (by decide)) ((hmem _ _).2 (by decide))) rfl
+
+/-! ## The projected subsemigroup -/
+
+/-- Theorem 4: the projected subsemigroup of a star-free stringset, the classes of the nonempty
+words over its salient symbols, is its syntactic monoid without the identity. -/
+theorem setOf_syntacticClass_salient {α : Type*} {L : Language α} (h : L.IsStarFree) :
+    {s | ∃ w ≠ [], (∀ a ∈ w, L.IsSalient a) ∧ L.syntacticClass w = s} =
+      {s | s ≠ 1} := by
+  classical
+  refine Set.ext fun s ↦ ⟨?_, fun hs ↦ ?_⟩
+  · rintro ⟨_ | ⟨a, w⟩, hw, hT, rfl⟩ h1
+    exacts [hw rfl, hT a (by simp) (h.syntacticClass_eq_one_iff.1 h1 a (by simp))]
+  · obtain ⟨w, rfl⟩ := L.syntacticClass_surjective s
+    have hw := syntacticClass_filter_of_isSalient (T := L.IsSalient) (fun _ ↦ id) w
+    refine ⟨_, ?_, fun a ha ↦ of_decide_eq_true (List.mem_filter.1 ha).2, hw⟩
+    rintro he
+    exact hs (by rw [← hw, he, syntacticClass_nil])
+
+-- Figure 9: the projected subsemigroup of Figure 3, the classes of the nonempty words without `d`.
+theorem fig3_setOf_syntacticClass :
+    {s | ∃ w ≠ [], .d ∉ w ∧ fig3.syntacticClass w = s} = {s | s ≠ 1} := by
+  rw [← setOf_syntacticClass_salient fig3_isTierStrictlyLocal.isStarFree]
+  simp only [fig3_isSalient_iff]
+  exact Set.ext fun s ↦ exists_congr fun w ↦ and_congr_right fun _ ↦
+    and_congr_left fun _ ↦ ⟨fun h x hx e ↦ h (e ▸ hx), fun h hd ↦ h _ hd rfl⟩
 
 end Lambert2023

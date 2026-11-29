@@ -450,7 +450,7 @@ def split_data(data, where: str):
     of spans (or `None`) and the example rows of a paper's JSON."""
     if isinstance(data, list):
         return [], None, None, None, None, data
-    keys = {"features", "readings", "spans", "boundaries", "index", "examples"}
+    keys = {"features", "readings", "spans", "boundaries", "index", "inferences", "examples"}
     if isinstance(data, dict) and set(data) <= keys and "examples" in data:
         return (data.get("features", []), data.get("readings"), data.get("spans"),
                 data.get("boundaries"), data.get("index"), data["examples"])
@@ -784,9 +784,61 @@ def emit_readings(rd: dict) -> str:
             f"  e.readings.lookup r.label")
 
 
+def emit_inferences(rows: list, author_year_lower: str, where: str,
+                    author_year: str | None = None) -> str:
+    """The inference judgments of a paper, each a definition, and their list. With `author_year`,
+    which a file that declares an index passes, also the finite type of them, as the index gives
+    for the examples: a study names and compares inference judgments by its constructors."""
+    out, names = [], []
+    for i, row in enumerate(rows):
+        w = f"{where}: inferences[{i}]"
+        extra = set(row) - {"id", "source", "language", "premises", "hypothesis", "label",
+                            "comment", "verified"}
+        if extra:
+            raise ValueError(f"{w}: unknown keys {sorted(extra)}")
+        if not (isinstance(row.get("premises"), list) and row["premises"]
+                and all(isinstance(p, str) and p for p in row["premises"])):
+            raise ValueError(f"{w}: `premises` is a non-empty array of sentences")
+        if not (isinstance(row.get("hypothesis"), str) and row["hypothesis"]):
+            raise ValueError(f"{w}: `hypothesis` is a sentence")
+        if row.get("label") not in ("entailment", "neutral", "contradiction", "nonEntailment"):
+            raise ValueError(f"{w}: `label` is entailment, neutral, contradiction or "
+                             "nonEntailment")
+        if (row.get("language") or "") not in KNOWN_LANGUAGES:
+            raise ValueError(f"{w}: unknown language {row.get('language')!r}")
+        name = lean_identifier((row.get("id") or "").strip(), author_year_lower)
+        if name in names:
+            raise ValueError(f"{w}: duplicate id {row.get('id')!r}")
+        names.append(name)
+        premises = ", ".join(lean_string(p) for p in row["premises"])
+        out.append(f"""def {name} : InferenceJudgment :=
+  {{ id := {lean_string(row["id"])}
+    source := {emit_source_ref(row.get("source"), w)}
+    language := {lean_string(row["language"])}
+    premises := [{premises}]
+    hypothesis := {lean_string(row["hypothesis"])}
+    label := .{row["label"]} }}""")
+    out.append("/-- The inference judgments of the paper. -/\n"
+               f"def inferences : List InferenceJudgment := [{', '.join(names)}]")
+    if author_year is not None:
+        ctors = "\n".join(f"  | {n}" for n in names)
+        arms = "\n".join(f"  | .{n} => _root_.{author_year}.Examples.{n}" for n in names)
+        out.append(
+            "/-- The inference judgments of the paper, by name. -/\n"
+            f"inductive Inference where\n{ctors}\n  deriving DecidableEq, Repr, Fintype\n\n"
+            "/-- Every inference judgment of the file, in its order. -/\n"
+            f"def Inference.all : List Inference :=\n  [{', '.join('.' + n for n in names)}]\n\n"
+            "/-- The row of an inference judgment. -/\n"
+            f"def Inference.row : Inference → InferenceJudgment\n{arms}\n\n"
+            "theorem Inference.map_row_all :\n"
+            f"    Inference.all.map Inference.row = _root_.{author_year}.Examples.inferences := rfl")
+    return "\n\n".join(out)
+
+
 def emit_module(author_year: str, examples: list, features: list | None = None,
                 readings: dict | None = None, spans: dict | None = None,
-                boundaries: dict | None = None, index: dict | None = None) -> str:
+                boundaries: dict | None = None, index: dict | None = None,
+                inferences: list | None = None) -> str:
     ay_lower = author_year.lower()
     if author_year not in CONTRIBUTION_METHODS:
         raise ValueError(f"no row in {CONTRIBUTIONS.relative_to(ROOT)}; add `{author_year},<method>` "
@@ -818,7 +870,15 @@ def emit_module(author_year: str, examples: list, features: list | None = None,
             feats += "\n\n" + readers
     typed = (features or readings is not None or spans is not None or boundaries is not None
              or index is not None)
+    if inferences:
+        if index is not None and any(ft["type"] == "Inference" for ft in features):
+            raise ValueError("a feature type named `Inference` clashes with the index of the "
+                             "inference judgments")
+        feats += "\n\n" + emit_inferences(
+            inferences, ay_lower, f"Linglib/Data/Examples/{author_year}.json",
+            author_year if index is not None else None)
     imports = "import Linglib.Data.Examples.Schema" + (
+        "\nimport Linglib.Data.Examples.Inference" if inferences else "") + (
         "\nimport Linglib.Data.Examples.Readers" if features else "") + (
         "\nimport Mathlib.Tactic.DeriveFintype" if typed else "")
 
@@ -862,6 +922,7 @@ def process(author_year: str, check: bool) -> bool:
 
     try:
         where = str(json_path.relative_to(ROOT))
+        inferences = examples.get("inferences") if isinstance(examples, dict) else None
         features, readings, spans, boundaries, index, examples = split_data(examples, where)
         validate_features(features, examples, where)
         validate_readings(readings, features, examples, where)
@@ -872,7 +933,8 @@ def process(author_year: str, check: bool) -> bool:
         validate_index(index, taken | ({boundaries["type"]} if boundaries else set()), where,
                        (tuple(ft["lean"] for ft in features), readings["lean"] if readings else None))
         module_text = as_module_if_possible(
-            emit_module(author_year, examples, features, readings, spans, boundaries, index))
+            emit_module(author_year, examples, features, readings, spans, boundaries, index,
+                        inferences))
     except ValueError as e:
         sys.stderr.write(f"FATAL: {json_path.relative_to(ROOT)}: {e}\n")
         sys.exit(1)
@@ -1095,7 +1157,7 @@ def fmt(author_year: str) -> bool:
         head = ""
         for key, val in (("features", features if "features" in data else None),
                          ("readings", readings), ("spans", spans), ("boundaries", boundaries),
-                         ("index", index)):
+                         ("index", index), ("inferences", data.get("inferences"))):
             if val is not None:
                 dumped = json.dumps(val, ensure_ascii=False, indent=2).replace("\n", "\n  ")
                 head += f'  "{key}": {dumped},\n'

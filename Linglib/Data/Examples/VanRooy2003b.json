@@ -1,0 +1,310 @@
+[
+  {
+    "id": "vanrooy2003b_3",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(3)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Who is Muhammed Ali?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "referential: that man over there", "judgment": "acceptable"},
+      {"name": "descriptive: the greatest boxer ever", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "identification question"]
+    ],
+    "comment": "Which method of identification resolves the question depends on the decision problem.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_12",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(12)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Where can I buy an Italian newspaper?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "The questioner wants a newspaper and can walk to the station or to the palace; in one world both sell it.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "mention-some: at least at the station", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "mention-some"],
+      ["regions", "{u,w},{v,w}"]
+    ],
+    "comment": "The partial answer resolves the decision problem: the actions induce overlapping propositions, not a partition.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_14",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(14)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Who, for example, came to the party?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "explicitly non-exhaustive"]
+    ],
+    "comment": "Completely answered without the exhaustive list: the meaning of a question need not be a partition.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_15",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(15)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "John knows where he can buy an Italian newspaper.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "embedded mention-some"]
+    ],
+    "comment": "True when John knows one relevant place: resolvedness is context-dependent within the semantics.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_16",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(16)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Who will come to the concert?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "contextual domain"]
+    ],
+    "comment": "Neither a full enumeration nor mention-some: the domain is the people the questioner cares about.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_17",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(17)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Who dates Mary?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "contextual domain"]
+    ],
+    "comment": "Karttunen's argument against partitions dissolves once the domain is contextually limited.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_18b",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(18b)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "How many meters can you jump?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "degree question"],
+      ["optimal value", "maximal"]
+    ],
+    "comment": "The maximal value is the most informative true answer.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_19",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(19)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "In how many seconds can you run the 100 meters?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "degree question"],
+      ["optimal value", "minimal"]
+    ],
+    "comment": "The minimal value is the most informative true answer.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_20",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(20)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Where can I buy an Italian newspaper?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "The newspaper is sold at the station and at the palace; the best place is the station in one world, the palace in another, and either in a third.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "mention-some: {u,w},{v,w}", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "mention-some"]
+    ],
+    "comment": "The rule asking for the optimal values gives the mention-some meaning; Hamblin's rule gives only the trivial answer, and the rule of footnote 28 adds it.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_21",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(21)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Where do you live?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "complete address, to send a letter", "judgment": "acceptable"},
+      {"name": "the city, to decide on a visit", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "granularity"]
+    ],
+    "comment": "The level of granularity of the resolving answer depends on the decision problem.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_22",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(22)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Who killed spiderman?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Either John or Bill did it, and the killer wears a blue or a green mask; who wears which is unknown.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "by name: {{u,v},{w,x}}", "judgment": "acceptable"},
+      {"name": "by mask: {{u,w},{v,x}}", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "conceptual cover"]
+    ],
+    "comment": "The partition depends on which concepts resolve the decision problem, without fixing a conceptual cover in advance.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_23",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(23)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Who is who?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "The spiderman scenario of (22).",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "conceptual cover"]
+    ],
+    "comment": "The identity is informative only across incompatible concepts, giving the four-cell partition.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_24",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(24)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "How many meters can't you jump?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["type", "degree question"],
+      ["optimal value", "undefined"],
+      ["felicity", "infelicitous"]
+    ],
+    "comment": "Odd at first: with jumping high preferred there is no best number of meters one cannot jump; reversing the preferences yields the first such number.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_25",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(25)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "How tall can a polar bear be?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Asked by an artist making a life-size sculpture of a polar bear.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "mention-some", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "degree question"],
+      ["reading", "mention-some"]
+    ],
+    "comment": "A degree question with a mention-some reading.",
+    "verified": "page-image"
+  },
+  {
+    "id": "vanrooy2003b_26",
+    "source": {"bibkey": "van-rooy-2003b", "paperLabel": "(26)"},
+    "reportedIn": null,
+    "language": "stan1293",
+    "primaryText": "Which Beatles' autograph do you have?",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "A Lennon autograph makes the others irrelevant, and a Harrison autograph makes a Starr autograph irrelevant.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "scalar: one resolving answer per Beatle", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["type", "scalar question"]
+    ],
+    "comment": "Not the partition with seven or eight complete answers but three resolving answers, one for each Beatle.",
+    "verified": "page-image"
+  }
+]

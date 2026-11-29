@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Inference
 
 /-!
 # `VonFintel1999` — typed example data
@@ -94,5 +95,40 @@ def ex75 : Datum :=
     paperFeatures := [("licenser", "superlative"), ("npi", "ever")] }
 
 def all : List Datum := [ex10, ex21, ex28a, ex28b, ex70a, ex75]
+
+def inf11 : InferenceJudgment :=
+  { id := "vonfintel1999_inf11"
+    source := ⟨"von-fintel-1999", "(11)"⟩
+    language := "stan1293"
+    premises := ["Only John ate vegetables for breakfast."]
+    hypothesis := "Only John ate kale for breakfast."
+    label := .nonEntailment }
+
+def inf18 : InferenceJudgment :=
+  { id := "vonfintel1999_inf18"
+    source := ⟨"von-fintel-1999", "(18)"⟩
+    language := "stan1293"
+    premises := ["Kale is a vegetable.", "John ate kale for breakfast.", "Only John ate vegetables for breakfast."]
+    hypothesis := "Only John ate kale for breakfast."
+    label := .entailment }
+
+def inf20 : InferenceJudgment :=
+  { id := "vonfintel1999_inf20"
+    source := ⟨"von-fintel-1999", "(20)"⟩
+    language := "stan1293"
+    premises := ["It's been five years since I saw a bird of prey in this area."]
+    hypothesis := "It's been five years since I saw an eagle in this area."
+    label := .nonEntailment }
+
+def inf22 : InferenceJudgment :=
+  { id := "vonfintel1999_inf22"
+    source := ⟨"von-fintel-1999", "(22)"⟩
+    language := "stan1293"
+    premises := ["It's been five years since I saw a bird of prey in this area.", "Five years ago I saw an eagle in this area."]
+    hypothesis := "It's been five years since I saw an eagle in this area."
+    label := .entailment }
+
+/-- The inference judgments of the paper. -/
+def inferences : List InferenceJudgment := [inf11, inf18, inf20, inf22]
 
 end VonFintel1999.Examples

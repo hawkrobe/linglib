@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic.FinCases
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.Exhaustification.Basic
 public import Studies.KadmonLandman1993

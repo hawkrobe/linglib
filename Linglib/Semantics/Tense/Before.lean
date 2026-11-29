@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.AntiAdditive
 public import Linglib.Core.Order.StrictBounds
 public import Linglib.Logic.Temporal.IntervalProperty
 
@@ -27,7 +26,7 @@ they form a lower set, so *before ever* is anti-additive in its temporal clause.
 ## Main results
 
 * `Tense.beforeEver_iff_not_subset_upperClosure`: *before* is *not yet*.
-* `Tense.isAntiAdditive_beforeEver`: *before ever* is anti-additive in its temporal clause.
+* `Tense.beforeEver_sup`: *before ever* is anti-additive in its temporal clause.
 
 ## References
 
@@ -99,8 +98,8 @@ theorem beforeEver_sup_right : beforeEver A (B ⊔ C) ↔ beforeEver A B ∧ bef
 
 /-- *Before ever* is anti-additive in its temporal clause, since the times before every time of a
 clause form a lower set and the lower sets of a linear order are nested. -/
-theorem isAntiAdditive_beforeEver (A : NonemptyInterval T → Prop) :
-    IsAntiAdditive (beforeEver A) :=
-  fun _ _ ↦ propext beforeEver_sup_right
+theorem beforeEver_sup (A : NonemptyInterval T → Prop) (p q) :
+    beforeEver A (p ⊔ q) = (beforeEver A p ⊓ beforeEver A q) :=
+  propext beforeEver_sup_right
 
 end Tense

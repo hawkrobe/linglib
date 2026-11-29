@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Languages.Quechua.Indefinites
-public import Linglib.Semantics.PolarityItem.Basic
+public import Linglib.Semantics.Polarity.Item
 
 /-!
 # Quechua (Ancash) Polarity-Sensitive Items
@@ -26,10 +26,6 @@ open PolarityItem
 /-- *pi-pis*, wh + 'also/even', is a dual NPI/FCI covering the map's whole
     non-specific span (A.37). -/
 def piPis : PolarityItem :=
-  { form := Indefinites.piPis.form
-  , licensor := some .weak
-  , freeChoice := true }
-
-/-! ### Verification -/
+  { form := Indefinites.piPis.form }
 
 end Quechua.PolarityItems

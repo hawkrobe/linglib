@@ -99,9 +99,7 @@ end KPS
 theorem representable_of_card_lt_five {W : Type*} [Fintype W] [MeasurableSpace W]
     [DiscreteMeasurableSpace W] (r : Set W → Set W → Prop) [IsQualitativeProbability r]
     (hcard : Fintype.card W < 5) : Representable r :=
-  (SignCancellation.representable
-    (signCancellation_of_le_four (n := Fintype.card W) (by omega) _)).of_preimage
-    (Fintype.equivFin W).injective
+  representable_of_card_le_four r (by omega)
 
 /-- **From five atoms on.** Some qualitative probability on the set is not representable: the
     Kraft–Pratt–Seidenberg order on five of its atoms, with the others null. -/

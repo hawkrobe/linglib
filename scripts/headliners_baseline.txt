@@ -70,7 +70,6 @@ BuringGunlogson2000
 Burnett2019
 BylininaNouwen2018
 Cacchioli2026
-Caha2009
 Caie2023
 Cariani2013
 Cariani2021
@@ -92,7 +91,6 @@ ChemlaSpector2011
 ChenVanDeemter2023
 Chierchia2013
 Chomsky1995
-ChungMascarenhas2023
 CiardelliGuerrini2026
 CiardelliZhangChampollion2018
 Clements1985
@@ -141,7 +139,6 @@ Embick2010
 ErkHerbelot2024
 EvcenBaleBarner2026
 Faller2019
-FarkasBruce2010
 FarkasRoelofsen2017
 Ferreira2023
 FillmoreKayOConnor1988
@@ -155,7 +152,6 @@ FrankGoodman2012
 Franke2011
 FrankeBergen2020
 Gajewski2002
-Gajewski2011
 GarassinoJacob2018
 Gasparri2025
 George2011
@@ -200,7 +196,6 @@ IppolitoKissWilliams2025
 Istratkova2004
 ItoMester2009
 ItoMester2019
-Itzhaki2021
 Jablonska2004
 Jardine2019
 KadmonLandman1993
@@ -209,7 +204,6 @@ Kamp1975
 Karttunen1971a
 KayMichaelis2019
 KeenanComrie1977
-Kennedy2007
 Kennedy2015
 KeshetAbney2024
 Khoo2015
@@ -221,7 +215,6 @@ KonnellyCowper2020
 KonukEtAl2026
 Kratzer2012
 KratzerSelkirk2020
-Krifka2015
 Krifka2026
 KrizChemla2015
 KrizSpector2021
@@ -348,7 +341,6 @@ UchiharaMendozaRuiz2021
 VanRooy2003
 VanTielEtAl2021
 Veltman1996
-VonFintel1993
 VonFintel1999
 VonFintel2001
 VonFintelGillies2010

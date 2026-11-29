@@ -17,7 +17,7 @@ position takes a complementizer when its selection takes the complementizer's
 (`Clause.Selection.Takes`): some clause is admitted by both, and both restrict a common respect.
 A frame takes a complementizer when some complement does. A complement whose subject is
 unpronounced takes no complementizer requiring a pronounced one, as *for* requires an overt
-accusative subject. The lift to verbs is in `Syntax/Category/Verb/Takes.lean`.
+accusative subject. The selection of a valency is in `Syntax/Category/Verb/Takes.lean`.
 
 Selection is by these three respects alone, so two complementizers with the same selection are
 taken by the same positions; a lexical restriction beyond them, as of Bulgarian *deto* to some

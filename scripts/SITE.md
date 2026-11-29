@@ -1,8 +1,8 @@
 # The pages of linglib.io
 
 The home page and `/bibliography/` are written by `gen_home_page.py` and `gen_bibliography_page.py`.
-They share one chrome: `site.css` for the look, and `site_shell.py` for the header, menu, footer and
-theme toggle, which it fills into the placeholders of each template. A new page uses
+They share one chrome: `site.css` for the look, and `site_shell.py` for the header, menu and
+footer, which it fills into the placeholders of each template. A new page uses
 `site_shell.render` and adds itself to `MENU`; it does not copy the header or bring its own
 stylesheet. The API docs under `/docs/` are doc-gen4's, except the landing page and the study and
 theory pages, which `gen_docs_pages.py` writes over doc-gen4's.
@@ -20,6 +20,70 @@ The look is that of Hugo's PaperMod theme, which the site began on:
 
 Mockups are read for structure and copy, not for type or color. Check a page at 1440px and 390px
 wide, in light and dark mode, before opening a PR.
+
+## The text pages
+
+A file that has a text is read at its address in the API docs, in place of the page there:
+`/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` runs after
+`gen_docs_pages.py` and writes one for each source with a record in `checks/`, at the address of
+the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for each file the items
+of those sources rest on and each file those lead to in turn. The texts grow a cone at a time: a
+topic, a record or a name after `--texts` brings in every file its statements reach, so that
+nothing a text links to is without one, and its docstrings are written to be read as a text
+before it is named. What no cone reaches is not listed. `Core/` is left out: like mathlib it is
+the bar a chart stands on, and a link to one of its declarations lands in the API docs. `/docs/` lists the topics and the
+papers and links the list of files at `/docs/files/`; a topic's pages are under
+`/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
+text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `wiki/`: its
+articles in an order to read them in, each drawing on files or on sections of files, and its
+categories, each a list of declarations of one type with a page of everything stated about each.
+The generator refuses an order in which an article states something in terms of a later one. A
+directory outside any topic gets pages by naming it after `--texts` in the docs workflow's
+`checks.py status` step. Everything a page shows comes from the Lean and the data: prose is
+docstrings, read in order, so a declaration with no docstring is not in an article; a docstring
+line `Examples [key]: (14a); (15b)` or `Inferences [key]: (5); (6)` sets those rows of the
+work's data, numbered with the definitions and theorems. Only the order and the one-line framing
+of a topic are written by hand. The pages carry `noindex`.
+
+Each page is read as a text, and departs from the rules above to that end:
+
+- The page and its header are up to 1300px wide. The text is in the system serif, in the larger
+  column, 660px at the left; the Lean has up to 584px beside it, which holds most lines of source
+  and scrolls for the longest. A source's is
+  its sections, and under each its items: the kind and the source's own number in bold, then the
+  claim. A file's is its module docstring, its section headings and its documented declarations
+  in the order of the source: the kind and a number in bold, then the docstring; its
+  implementation notes and references close it. A term written `**so**` is bold. Nothing else is
+  in the column, and a declaration with no docstring is not in a text.
+- Example data and its schema (`Linglib/Data/`) have no page and no mark in a chart. A source's
+  page ends with its examples, each as the paper sets it, and one that an item is about leads to
+  the item. An example is also set where it is used: above the claim of an item about it, and
+  under a Lean statement that mentions it.
+- The paragraphs that open a page are plain prose: a link a docstring makes there is not drawn.
+- A source and the study file that formalizes it are one page, the source's: the study's header
+  opens it, the study's notes and references close it, and the two are one mark in a chart. A
+  study file has a text of its own only when its source has no record.
+- Choosing an item shows its Lean beside it: for a source's item how the Lean departs from it,
+  then the declarations, then the sign-off or the items of sources a declaration states. A definition is shown as its file writes
+  it and a theorem as its statement without the proof. What a statement uses is behind one
+  toggle, and opens in place; what Lean generated is left out. On a narrow screen the Lean opens
+  under the item.
+- Until an item is chosen the side holds a chart of what the page rests on, drawn from what its
+  statements reach and not from imports: files as squares under their titles, a source as a
+  circle, mathlib and `Core/` as the bar at the top, the page at the bottom, and under a file what rests on
+  it. A link is drawn where a statement of the lower file mentions a declaration of the upper and
+  no longer path says so. Top to bottom is an order to read in. Under a source's chart the same
+  pages are listed in that order, the route to the source; a page opened from that list says
+  where it stands on the route and links the next page, at its head and at its foot.
+- A file's declarations without a docstring are listed by name under its text, closed until
+  opened, so that a link to one lands on it.
+- An item a person has checked carries a mark after its number. An unchecked item says nothing
+  in the text.
+- Credit is to people, and at the grain of the item. A file's authors stand under its title; a
+  source's page names who formalized it and who wrote its record on the line where the restated
+  items begin; and beside a chosen item stand who wrote its claim and, after each declaration's
+  name, who wrote that. The names are those of who committed the lines (`checks.py`), never a
+  tool's.
 
 ## The docs pages
 
@@ -65,7 +129,7 @@ doc-gen4 links from the site's root, is resolved to the file if there is one and
 not; a page's links to mathlib and its dependencies, which the site does not carry, go to mathlib's
 docs.
 
-`/docs/random.html`, in the menu as Random, opens a study page at a theorem, a paper first so that
+`/docs/random.html`, reached by address, opens a study page at a theorem, a paper first so that
 long files do not dominate. The page shows that theorem's sentence under the citation, labelled as
 one result from the paper, with a link to the Lean statement. Don't call a sentence proved: Lean
 checks the statement, not that the sentence says the same thing.

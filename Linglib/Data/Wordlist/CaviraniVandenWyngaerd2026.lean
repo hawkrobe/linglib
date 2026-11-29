@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Wordlist.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `CaviraniVandenWyngaerd2026`: word forms
@@ -16,379 +17,648 @@ namespace CaviraniVandenWyngaerd2026.Wordlist
 
 open CLDF.Wordlist
 
-/-- A cell of the source's tables, by its Universal Dependencies features. -/
-abbrev Cell := UD.MorphFeatures
+/-- The source's tables have no cells: a lexeme's forms stand in one unnamed cell. -/
+abbrev Cell := Unit
 
-def Lexemes.meadow : Lexeme :=
+def Lexemes.meadow : CLDF.Wordlist.Lexeme :=
   { id := "meadow", languageId := "czec1258", parameterId := "meadow" }
 
-def Lexemes.meadow_locdat : Lexeme :=
+def Lexemes.meadow_locdat : CLDF.Wordlist.Lexeme :=
   { id := "meadow_locdat", languageId := "czec1258", parameterId := "meadow_locdat" }
 
-def Lexemes.league : Lexeme :=
+def Lexemes.league : CLDF.Wordlist.Lexeme :=
   { id := "league", languageId := "czec1258", parameterId := "league" }
 
-def Lexemes.league_locdat : Lexeme :=
+def Lexemes.league_locdat : CLDF.Wordlist.Lexeme :=
   { id := "league_locdat", languageId := "czec1258", parameterId := "league_locdat" }
 
-def Lexemes.roof : Lexeme :=
+def Lexemes.roof : CLDF.Wordlist.Lexeme :=
   { id := "roof", languageId := "czec1258", parameterId := "roof" }
 
-def Lexemes.roof_locdat : Lexeme :=
+def Lexemes.roof_locdat : CLDF.Wordlist.Lexeme :=
   { id := "roof_locdat", languageId := "czec1258", parameterId := "roof_locdat" }
 
-def Lexemes.book : Lexeme :=
+def Lexemes.book : CLDF.Wordlist.Lexeme :=
   { id := "book", languageId := "czec1258", parameterId := "book" }
 
-def Lexemes.book_locdat : Lexeme :=
+def Lexemes.book_locdat : CLDF.Wordlist.Lexeme :=
   { id := "book_locdat", languageId := "czec1258", parameterId := "book_locdat" }
 
-def Lexemes.mint : Lexeme :=
+def Lexemes.mint : CLDF.Wordlist.Lexeme :=
   { id := "mint", languageId := "czec1258", parameterId := "mint" }
 
-def Lexemes.mint_locdat : Lexeme :=
+def Lexemes.mint_locdat : CLDF.Wordlist.Lexeme :=
   { id := "mint_locdat", languageId := "czec1258", parameterId := "mint_locdat" }
 
-def Lexemes.government : Lexeme :=
+def Lexemes.government : CLDF.Wordlist.Lexeme :=
   { id := "government", languageId := "czec1258", parameterId := "government" }
 
-def Lexemes.government_locdat : Lexeme :=
+def Lexemes.government_locdat : CLDF.Wordlist.Lexeme :=
   { id := "government_locdat", languageId := "czec1258", parameterId := "government_locdat" }
 
-def Lexemes.bystrica : Lexeme :=
+def Lexemes.bystrica : CLDF.Wordlist.Lexeme :=
   { id := "bystrica", languageId := "czec1258", parameterId := "bystrica" }
 
-def Lexemes.bystrica_locdat : Lexeme :=
+def Lexemes.bystrica_locdat : CLDF.Wordlist.Lexeme :=
   { id := "bystrica_locdat", languageId := "czec1258", parameterId := "bystrica_locdat" }
 
-def Lexemes.bowl : Lexeme :=
+def Lexemes.bowl : CLDF.Wordlist.Lexeme :=
   { id := "bowl", languageId := "czec1258", parameterId := "bowl" }
 
-def Lexemes.bowl_locdat : Lexeme :=
+def Lexemes.bowl_locdat : CLDF.Wordlist.Lexeme :=
   { id := "bowl_locdat", languageId := "czec1258", parameterId := "bowl_locdat" }
 
-def Lexemes.goat : Lexeme :=
+def Lexemes.goat : CLDF.Wordlist.Lexeme :=
   { id := "goat", languageId := "czec1258", parameterId := "goat" }
 
-def Lexemes.goat_locdat : Lexeme :=
+def Lexemes.goat_locdat : CLDF.Wordlist.Lexeme :=
   { id := "goat_locdat", languageId := "czec1258", parameterId := "goat_locdat" }
 
-def Lexemes.guilt : Lexeme :=
+def Lexemes.guilt : CLDF.Wordlist.Lexeme :=
   { id := "guilt", languageId := "czec1258", parameterId := "guilt" }
 
-def Lexemes.guilt_locdat : Lexeme :=
+def Lexemes.guilt_locdat : CLDF.Wordlist.Lexeme :=
   { id := "guilt_locdat", languageId := "czec1258", parameterId := "guilt_locdat" }
 
-def Lexemes.sister : Lexeme :=
+def Lexemes.sister : CLDF.Wordlist.Lexeme :=
   { id := "sister", languageId := "czec1258", parameterId := "sister" }
 
-def Lexemes.sister_locdat : Lexeme :=
+def Lexemes.sister_locdat : CLDF.Wordlist.Lexeme :=
   { id := "sister_locdat", languageId := "czec1258", parameterId := "sister_locdat" }
 
-def Lexemes.fairy : Lexeme :=
+def Lexemes.fairy : CLDF.Wordlist.Lexeme :=
   { id := "fairy", languageId := "czec1258", parameterId := "fairy" }
 
-def Lexemes.fairy_locdat : Lexeme :=
+def Lexemes.fairy_locdat : CLDF.Wordlist.Lexeme :=
   { id := "fairy_locdat", languageId := "czec1258", parameterId := "fairy_locdat" }
 
-def Lexemes.rise : Lexeme :=
+def Lexemes.rise : CLDF.Wordlist.Lexeme :=
   { id := "rise", languageId := "czec1258", parameterId := "rise" }
 
-def Lexemes.rise_locdat : Lexeme :=
+def Lexemes.rise_locdat : CLDF.Wordlist.Lexeme :=
   { id := "rise_locdat", languageId := "czec1258", parameterId := "rise_locdat" }
 
-def Lexemes.fish : Lexeme :=
+def Lexemes.fish : CLDF.Wordlist.Lexeme :=
   { id := "fish", languageId := "czec1258", parameterId := "fish" }
 
-def Lexemes.fish_locdat : Lexeme :=
+def Lexemes.fish_locdat : CLDF.Wordlist.Lexeme :=
   { id := "fish_locdat", languageId := "czec1258", parameterId := "fish_locdat" }
 
-def Lexemes.decanter : Lexeme :=
+def Lexemes.decanter : CLDF.Wordlist.Lexeme :=
   { id := "decanter", languageId := "czec1258", parameterId := "decanter" }
 
-def Lexemes.decanter_locdat : Lexeme :=
+def Lexemes.decanter_locdat : CLDF.Wordlist.Lexeme :=
   { id := "decanter_locdat", languageId := "czec1258", parameterId := "decanter_locdat" }
 
-def Lexemes.head : Lexeme :=
+def Lexemes.head : CLDF.Wordlist.Lexeme :=
   { id := "head", languageId := "czec1258", parameterId := "head" }
 
-def Lexemes.head_locdat : Lexeme :=
+def Lexemes.head_locdat : CLDF.Wordlist.Lexeme :=
   { id := "head_locdat", languageId := "czec1258", parameterId := "head_locdat" }
 
-def Lexemes.winter : Lexeme :=
+def Lexemes.winter : CLDF.Wordlist.Lexeme :=
   { id := "winter", languageId := "czec1258", parameterId := "winter" }
 
-def Lexemes.winter_locdat : Lexeme :=
+def Lexemes.winter_locdat : CLDF.Wordlist.Lexeme :=
   { id := "winter_locdat", languageId := "czec1258", parameterId := "winter_locdat" }
 
-def Lexemes.arrested_base : Lexeme :=
+def Lexemes.arrested_base : CLDF.Wordlist.Lexeme :=
   { id := "arrested_base", languageId := "czec1258", parameterId := "arrested_base" }
 
-def Lexemes.arrested : Lexeme :=
+def Lexemes.arrested : CLDF.Wordlist.Lexeme :=
   { id := "arrested", languageId := "czec1258", parameterId := "arrested" }
 
-def Lexemes.olga : Lexeme :=
+def Lexemes.olga : CLDF.Wordlist.Lexeme :=
   { id := "olga", languageId := "czec1258", parameterId := "olga" }
 
-def Lexemes.olga_poss : Lexeme :=
+def Lexemes.olga_poss : CLDF.Wordlist.Lexeme :=
   { id := "olga_poss", languageId := "czec1258", parameterId := "olga_poss" }
 
-def Lexemes.excited_base : Lexeme :=
+def Lexemes.excited_base : CLDF.Wordlist.Lexeme :=
   { id := "excited_base", languageId := "czec1258", parameterId := "excited_base" }
 
-def Lexemes.excited : Lexeme :=
+def Lexemes.excited : CLDF.Wordlist.Lexeme :=
   { id := "excited", languageId := "czec1258", parameterId := "excited" }
 
-def Lexemes.pulled_base : Lexeme :=
+def Lexemes.pulled_base : CLDF.Wordlist.Lexeme :=
   { id := "pulled_base", languageId := "czec1258", parameterId := "pulled_base" }
 
-def Lexemes.pulled : Lexeme :=
+def Lexemes.pulled : CLDF.Wordlist.Lexeme :=
   { id := "pulled", languageId := "czec1258", parameterId := "pulled" }
 
-def Lexemes.forced_base : Lexeme :=
+def Lexemes.forced_base : CLDF.Wordlist.Lexeme :=
   { id := "forced_base", languageId := "czec1258", parameterId := "forced_base" }
 
-def Lexemes.forced : Lexeme :=
+def Lexemes.forced : CLDF.Wordlist.Lexeme :=
   { id := "forced", languageId := "czec1258", parameterId := "forced" }
 
-def Lexemes.cleaned_up_base : Lexeme :=
+def Lexemes.cleaned_up_base : CLDF.Wordlist.Lexeme :=
   { id := "cleaned_up_base", languageId := "czec1258", parameterId := "cleaned_up_base" }
 
-def Lexemes.cleaned_up : Lexeme :=
+def Lexemes.cleaned_up : CLDF.Wordlist.Lexeme :=
   { id := "cleaned_up", languageId := "czec1258", parameterId := "cleaned_up" }
 
-def Lexemes.baked_base : Lexeme :=
+def Lexemes.baked_base : CLDF.Wordlist.Lexeme :=
   { id := "baked_base", languageId := "czec1258", parameterId := "baked_base" }
 
-def Lexemes.baked : Lexeme :=
+def Lexemes.baked : CLDF.Wordlist.Lexeme :=
   { id := "baked", languageId := "czec1258", parameterId := "baked" }
 
-def Lexemes.reported_base : Lexeme :=
+def Lexemes.reported_base : CLDF.Wordlist.Lexeme :=
   { id := "reported_base", languageId := "czec1258", parameterId := "reported_base" }
 
-def Lexemes.reported : Lexeme :=
+def Lexemes.reported : CLDF.Wordlist.Lexeme :=
   { id := "reported", languageId := "czec1258", parameterId := "reported" }
 
-def Lexemes.endangered_base : Lexeme :=
+def Lexemes.endangered_base : CLDF.Wordlist.Lexeme :=
   { id := "endangered_base", languageId := "czec1258", parameterId := "endangered_base" }
 
-def Lexemes.endangered : Lexeme :=
+def Lexemes.endangered : CLDF.Wordlist.Lexeme :=
   { id := "endangered", languageId := "czec1258", parameterId := "endangered" }
 
-def Lexemes.wounded_base : Lexeme :=
+def Lexemes.wounded_base : CLDF.Wordlist.Lexeme :=
   { id := "wounded_base", languageId := "czec1258", parameterId := "wounded_base" }
 
-def Lexemes.wounded : Lexeme :=
+def Lexemes.wounded : CLDF.Wordlist.Lexeme :=
   { id := "wounded", languageId := "czec1258", parameterId := "wounded" }
 
-def Lexemes.vera : Lexeme :=
+def Lexemes.vera : CLDF.Wordlist.Lexeme :=
   { id := "vera", languageId := "czec1258", parameterId := "vera" }
 
-def Lexemes.vera_poss : Lexeme :=
+def Lexemes.vera_poss : CLDF.Wordlist.Lexeme :=
   { id := "vera_poss", languageId := "czec1258", parameterId := "vera_poss" }
 
-def Lexemes.elected_base : Lexeme :=
+def Lexemes.elected_base : CLDF.Wordlist.Lexeme :=
   { id := "elected_base", languageId := "czec1258", parameterId := "elected_base" }
 
-def Lexemes.elected : Lexeme :=
+def Lexemes.elected : CLDF.Wordlist.Lexeme :=
   { id := "elected", languageId := "czec1258", parameterId := "elected" }
 
-def Lexemes.flooded_base : Lexeme :=
+def Lexemes.flooded_base : CLDF.Wordlist.Lexeme :=
   { id := "flooded_base", languageId := "czec1258", parameterId := "flooded_base" }
 
-def Lexemes.flooded : Lexeme :=
+def Lexemes.flooded : CLDF.Wordlist.Lexeme :=
   { id := "flooded", languageId := "czec1258", parameterId := "flooded" }
 
-def Lexemes.angered_base : Lexeme :=
+def Lexemes.angered_base : CLDF.Wordlist.Lexeme :=
   { id := "angered_base", languageId := "czec1258", parameterId := "angered_base" }
 
-def Lexemes.angered : Lexeme :=
+def Lexemes.angered : CLDF.Wordlist.Lexeme :=
   { id := "angered", languageId := "czec1258", parameterId := "angered" }
 
-def Lexemes.hit_base : Lexeme :=
+def Lexemes.hit_base : CLDF.Wordlist.Lexeme :=
   { id := "hit_base", languageId := "czec1258", parameterId := "hit_base" }
 
-def Lexemes.hit : Lexeme :=
+def Lexemes.hit : CLDF.Wordlist.Lexeme :=
   { id := "hit", languageId := "czec1258", parameterId := "hit" }
 
-def Lexemes.dyed_base : Lexeme :=
+def Lexemes.dyed_base : CLDF.Wordlist.Lexeme :=
   { id := "dyed_base", languageId := "czec1258", parameterId := "dyed_base" }
 
-def Lexemes.dyed : Lexeme :=
+def Lexemes.dyed : CLDF.Wordlist.Lexeme :=
   { id := "dyed", languageId := "czec1258", parameterId := "dyed" }
 
-def Lexemes.broken_base : Lexeme :=
+def Lexemes.broken_base : CLDF.Wordlist.Lexeme :=
   { id := "broken_base", languageId := "czec1258", parameterId := "broken_base" }
 
-def Lexemes.broken : Lexeme :=
+def Lexemes.broken : CLDF.Wordlist.Lexeme :=
   { id := "broken", languageId := "czec1258", parameterId := "broken" }
 
-def Lexemes.wild : Lexeme :=
+def Lexemes.wild : CLDF.Wordlist.Lexeme :=
   { id := "wild", languageId := "czec1258", parameterId := "wild" }
 
-def Lexemes.wild_cmpr : Lexeme :=
+def Lexemes.wild_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "wild_cmpr", languageId := "czec1258", parameterId := "wild_cmpr" }
 
-def Lexemes.timid : Lexeme :=
+def Lexemes.timid : CLDF.Wordlist.Lexeme :=
   { id := "timid", languageId := "czec1258", parameterId := "timid" }
 
-def Lexemes.timid_cmpr : Lexeme :=
+def Lexemes.timid_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "timid_cmpr", languageId := "czec1258", parameterId := "timid_cmpr" }
 
-def Lexemes.austere : Lexeme :=
+def Lexemes.austere : CLDF.Wordlist.Lexeme :=
   { id := "austere", languageId := "czec1258", parameterId := "austere" }
 
-def Lexemes.austere_cmpr : Lexeme :=
+def Lexemes.austere_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "austere_cmpr", languageId := "czec1258", parameterId := "austere_cmpr" }
 
-def Lexemes.round : Lexeme :=
+def Lexemes.round : CLDF.Wordlist.Lexeme :=
   { id := "round", languageId := "czec1258", parameterId := "round" }
 
-def Lexemes.round_cmpr : Lexeme :=
+def Lexemes.round_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "round_cmpr", languageId := "czec1258", parameterId := "round_cmpr" }
 
-def Lexemes.proud : Lexeme :=
+def Lexemes.proud : CLDF.Wordlist.Lexeme :=
   { id := "proud", languageId := "czec1258", parameterId := "proud" }
 
-def Lexemes.proud_cmpr : Lexeme :=
+def Lexemes.proud_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "proud_cmpr", languageId := "czec1258", parameterId := "proud_cmpr" }
 
-def Lexemes.homemade : Lexeme :=
+def Lexemes.homemade : CLDF.Wordlist.Lexeme :=
   { id := "homemade", languageId := "czec1258", parameterId := "homemade" }
 
-def Lexemes.homemade_cmpr : Lexeme :=
+def Lexemes.homemade_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "homemade_cmpr", languageId := "czec1258", parameterId := "homemade_cmpr" }
 
-def Lexemes.bald : Lexeme :=
+def Lexemes.bald : CLDF.Wordlist.Lexeme :=
   { id := "bald", languageId := "czec1258", parameterId := "bald" }
 
-def Lexemes.bald_cmpr : Lexeme :=
+def Lexemes.bald_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "bald_cmpr", languageId := "czec1258", parameterId := "bald_cmpr" }
 
-def Lexemes.cheeky : Lexeme :=
+def Lexemes.cheeky : CLDF.Wordlist.Lexeme :=
   { id := "cheeky", languageId := "czec1258", parameterId := "cheeky" }
 
-def Lexemes.cheeky_cmpr : Lexeme :=
+def Lexemes.cheeky_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "cheeky_cmpr", languageId := "czec1258", parameterId := "cheeky_cmpr" }
 
-def Lexemes.cheap : Lexeme :=
+def Lexemes.cheap : CLDF.Wordlist.Lexeme :=
   { id := "cheap", languageId := "czec1258", parameterId := "cheap" }
 
-def Lexemes.cheap_cmpr : Lexeme :=
+def Lexemes.cheap_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "cheap_cmpr", languageId := "czec1258", parameterId := "cheap_cmpr" }
 
-def Lexemes.merry : Lexeme :=
+def Lexemes.merry : CLDF.Wordlist.Lexeme :=
   { id := "merry", languageId := "czec1258", parameterId := "merry" }
 
-def Lexemes.merry_cmpr : Lexeme :=
+def Lexemes.merry_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "merry_cmpr", languageId := "czec1258", parameterId := "merry_cmpr" }
 
-def Lexemes.fast : Lexeme :=
+def Lexemes.fast : CLDF.Wordlist.Lexeme :=
   { id := "fast", languageId := "czec1258", parameterId := "fast" }
 
-def Lexemes.fast_cmpr : Lexeme :=
+def Lexemes.fast_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "fast_cmpr", languageId := "czec1258", parameterId := "fast_cmpr" }
 
-def Lexemes.stupid : Lexeme :=
+def Lexemes.stupid : CLDF.Wordlist.Lexeme :=
   { id := "stupid", languageId := "czec1258", parameterId := "stupid" }
 
-def Lexemes.stupid_cmpr : Lexeme :=
+def Lexemes.stupid_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "stupid_cmpr", languageId := "czec1258", parameterId := "stupid_cmpr" }
 
-def Lexemes.playful : Lexeme :=
+def Lexemes.playful : CLDF.Wordlist.Lexeme :=
   { id := "playful", languageId := "czec1258", parameterId := "playful" }
 
-def Lexemes.playful_cmpr : Lexeme :=
+def Lexemes.playful_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "playful_cmpr", languageId := "czec1258", parameterId := "playful_cmpr" }
 
-def Lexemes.stingy : Lexeme :=
+def Lexemes.stingy : CLDF.Wordlist.Lexeme :=
   { id := "stingy", languageId := "czec1258", parameterId := "stingy" }
 
-def Lexemes.stingy_cmpr : Lexeme :=
+def Lexemes.stingy_cmpr : CLDF.Wordlist.Lexeme :=
   { id := "stingy_cmpr", languageId := "czec1258", parameterId := "stingy_cmpr" }
 
-def Lexemes.bitter : Lexeme :=
+def Lexemes.bitter : CLDF.Wordlist.Lexeme :=
   { id := "bitter", languageId := "czec1258", parameterId := "bitter" }
 
-def Lexemes.bitter_caus : Lexeme :=
+def Lexemes.bitter_caus : CLDF.Wordlist.Lexeme :=
   { id := "bitter_caus", languageId := "czec1258", parameterId := "bitter_caus" }
 
-def Lexemes.silent : Lexeme :=
+def Lexemes.silent : CLDF.Wordlist.Lexeme :=
   { id := "silent", languageId := "czec1258", parameterId := "silent" }
 
-def Lexemes.silent_caus : Lexeme :=
+def Lexemes.silent_caus : CLDF.Wordlist.Lexeme :=
   { id := "silent_caus", languageId := "czec1258", parameterId := "silent_caus" }
 
-def Lexemes.expensive : Lexeme :=
+def Lexemes.expensive : CLDF.Wordlist.Lexeme :=
   { id := "expensive", languageId := "czec1258", parameterId := "expensive" }
 
-def Lexemes.expensive_caus : Lexeme :=
+def Lexemes.expensive_caus : CLDF.Wordlist.Lexeme :=
   { id := "expensive_caus", languageId := "czec1258", parameterId := "expensive_caus" }
 
-def Lexemes.unsure : Lexeme :=
+def Lexemes.unsure : CLDF.Wordlist.Lexeme :=
   { id := "unsure", languageId := "czec1258", parameterId := "unsure" }
 
-def Lexemes.unsure_caus : Lexeme :=
+def Lexemes.unsure_caus : CLDF.Wordlist.Lexeme :=
   { id := "unsure_caus", languageId := "czec1258", parameterId := "unsure_caus" }
 
-def Lexemes.brown : Lexeme :=
+def Lexemes.brown : CLDF.Wordlist.Lexeme :=
   { id := "brown", languageId := "czec1258", parameterId := "brown" }
 
-def Lexemes.brown_caus : Lexeme :=
+def Lexemes.brown_caus : CLDF.Wordlist.Lexeme :=
   { id := "brown_caus", languageId := "czec1258", parameterId := "brown_caus" }
 
-def Lexemes.slanting : Lexeme :=
+def Lexemes.slanting : CLDF.Wordlist.Lexeme :=
   { id := "slanting", languageId := "czec1258", parameterId := "slanting" }
 
-def Lexemes.slanting_caus : Lexeme :=
+def Lexemes.slanting_caus : CLDF.Wordlist.Lexeme :=
   { id := "slanting_caus", languageId := "czec1258", parameterId := "slanting_caus" }
 
-def Lexemes.frost : Lexeme :=
+def Lexemes.frost : CLDF.Wordlist.Lexeme :=
   { id := "frost", languageId := "czec1258", parameterId := "frost" }
 
-def Lexemes.frost_caus : Lexeme :=
+def Lexemes.frost_caus : CLDF.Wordlist.Lexeme :=
   { id := "frost_caus", languageId := "czec1258", parameterId := "frost_caus" }
 
-def Lexemes.cheap_caus : Lexeme :=
+def Lexemes.cheap_caus : CLDF.Wordlist.Lexeme :=
   { id := "cheap_caus", languageId := "czec1258", parameterId := "cheap_caus" }
 
-def Lexemes.wise : Lexeme :=
+def Lexemes.wise : CLDF.Wordlist.Lexeme :=
   { id := "wise", languageId := "czec1258", parameterId := "wise" }
 
-def Lexemes.wise_caus : Lexeme :=
+def Lexemes.wise_caus : CLDF.Wordlist.Lexeme :=
   { id := "wise_caus", languageId := "czec1258", parameterId := "wise_caus" }
 
-def Lexemes.fast_caus : Lexeme :=
+def Lexemes.fast_caus : CLDF.Wordlist.Lexeme :=
   { id := "fast_caus", languageId := "czec1258", parameterId := "fast_caus" }
 
-def Lexemes.blunt : Lexeme :=
+def Lexemes.blunt : CLDF.Wordlist.Lexeme :=
   { id := "blunt", languageId := "czec1258", parameterId := "blunt" }
 
-def Lexemes.blunt_caus : Lexeme :=
+def Lexemes.blunt_caus : CLDF.Wordlist.Lexeme :=
   { id := "blunt_caus", languageId := "czec1258", parameterId := "blunt_caus" }
 
-def Lexemes.weak : Lexeme :=
+def Lexemes.weak : CLDF.Wordlist.Lexeme :=
   { id := "weak", languageId := "czec1258", parameterId := "weak" }
 
-def Lexemes.weak_caus : Lexeme :=
+def Lexemes.weak_caus : CLDF.Wordlist.Lexeme :=
   { id := "weak_caus", languageId := "czec1258", parameterId := "weak_caus" }
 
-def Lexemes.ugly : Lexeme :=
+def Lexemes.ugly : CLDF.Wordlist.Lexeme :=
   { id := "ugly", languageId := "czec1258", parameterId := "ugly" }
 
-def Lexemes.ugly_caus : Lexeme :=
+def Lexemes.ugly_caus : CLDF.Wordlist.Lexeme :=
   { id := "ugly_caus", languageId := "czec1258", parameterId := "ugly_caus" }
 
-def Lexemes.lame : Lexeme :=
+def Lexemes.lame : CLDF.Wordlist.Lexeme :=
   { id := "lame", languageId := "czec1258", parameterId := "lame" }
 
-def Lexemes.lame_caus : Lexeme :=
+def Lexemes.lame_caus : CLDF.Wordlist.Lexeme :=
   { id := "lame_caus", languageId := "czec1258", parameterId := "lame_caus" }
+
+/-- The lexemes of the data. -/
+inductive Lexeme where
+  | meadow
+  | meadow_locdat
+  | league
+  | league_locdat
+  | roof
+  | roof_locdat
+  | book
+  | book_locdat
+  | mint
+  | mint_locdat
+  | government
+  | government_locdat
+  | bystrica
+  | bystrica_locdat
+  | bowl
+  | bowl_locdat
+  | goat
+  | goat_locdat
+  | guilt
+  | guilt_locdat
+  | sister
+  | sister_locdat
+  | fairy
+  | fairy_locdat
+  | rise
+  | rise_locdat
+  | fish
+  | fish_locdat
+  | decanter
+  | decanter_locdat
+  | head
+  | head_locdat
+  | winter
+  | winter_locdat
+  | arrested_base
+  | arrested
+  | olga
+  | olga_poss
+  | excited_base
+  | excited
+  | pulled_base
+  | pulled
+  | forced_base
+  | forced
+  | cleaned_up_base
+  | cleaned_up
+  | baked_base
+  | baked
+  | reported_base
+  | reported
+  | endangered_base
+  | endangered
+  | wounded_base
+  | wounded
+  | vera
+  | vera_poss
+  | elected_base
+  | elected
+  | flooded_base
+  | flooded
+  | angered_base
+  | angered
+  | hit_base
+  | hit
+  | dyed_base
+  | dyed
+  | broken_base
+  | broken
+  | wild
+  | wild_cmpr
+  | timid
+  | timid_cmpr
+  | austere
+  | austere_cmpr
+  | round
+  | round_cmpr
+  | proud
+  | proud_cmpr
+  | homemade
+  | homemade_cmpr
+  | bald
+  | bald_cmpr
+  | cheeky
+  | cheeky_cmpr
+  | cheap
+  | cheap_cmpr
+  | merry
+  | merry_cmpr
+  | fast
+  | fast_cmpr
+  | stupid
+  | stupid_cmpr
+  | playful
+  | playful_cmpr
+  | stingy
+  | stingy_cmpr
+  | bitter
+  | bitter_caus
+  | silent
+  | silent_caus
+  | expensive
+  | expensive_caus
+  | unsure
+  | unsure_caus
+  | brown
+  | brown_caus
+  | slanting
+  | slanting_caus
+  | frost
+  | frost_caus
+  | cheap_caus
+  | wise
+  | wise_caus
+  | fast_caus
+  | blunt
+  | blunt_caus
+  | weak
+  | weak_caus
+  | ugly
+  | ugly_caus
+  | lame
+  | lame_caus
+  deriving DecidableEq, Repr, Fintype
+
+/-- The row of each lexeme. -/
+def Lexeme.row : Lexeme → CLDF.Wordlist.Lexeme
+  | .meadow => Lexemes.meadow
+  | .meadow_locdat => Lexemes.meadow_locdat
+  | .league => Lexemes.league
+  | .league_locdat => Lexemes.league_locdat
+  | .roof => Lexemes.roof
+  | .roof_locdat => Lexemes.roof_locdat
+  | .book => Lexemes.book
+  | .book_locdat => Lexemes.book_locdat
+  | .mint => Lexemes.mint
+  | .mint_locdat => Lexemes.mint_locdat
+  | .government => Lexemes.government
+  | .government_locdat => Lexemes.government_locdat
+  | .bystrica => Lexemes.bystrica
+  | .bystrica_locdat => Lexemes.bystrica_locdat
+  | .bowl => Lexemes.bowl
+  | .bowl_locdat => Lexemes.bowl_locdat
+  | .goat => Lexemes.goat
+  | .goat_locdat => Lexemes.goat_locdat
+  | .guilt => Lexemes.guilt
+  | .guilt_locdat => Lexemes.guilt_locdat
+  | .sister => Lexemes.sister
+  | .sister_locdat => Lexemes.sister_locdat
+  | .fairy => Lexemes.fairy
+  | .fairy_locdat => Lexemes.fairy_locdat
+  | .rise => Lexemes.rise
+  | .rise_locdat => Lexemes.rise_locdat
+  | .fish => Lexemes.fish
+  | .fish_locdat => Lexemes.fish_locdat
+  | .decanter => Lexemes.decanter
+  | .decanter_locdat => Lexemes.decanter_locdat
+  | .head => Lexemes.head
+  | .head_locdat => Lexemes.head_locdat
+  | .winter => Lexemes.winter
+  | .winter_locdat => Lexemes.winter_locdat
+  | .arrested_base => Lexemes.arrested_base
+  | .arrested => Lexemes.arrested
+  | .olga => Lexemes.olga
+  | .olga_poss => Lexemes.olga_poss
+  | .excited_base => Lexemes.excited_base
+  | .excited => Lexemes.excited
+  | .pulled_base => Lexemes.pulled_base
+  | .pulled => Lexemes.pulled
+  | .forced_base => Lexemes.forced_base
+  | .forced => Lexemes.forced
+  | .cleaned_up_base => Lexemes.cleaned_up_base
+  | .cleaned_up => Lexemes.cleaned_up
+  | .baked_base => Lexemes.baked_base
+  | .baked => Lexemes.baked
+  | .reported_base => Lexemes.reported_base
+  | .reported => Lexemes.reported
+  | .endangered_base => Lexemes.endangered_base
+  | .endangered => Lexemes.endangered
+  | .wounded_base => Lexemes.wounded_base
+  | .wounded => Lexemes.wounded
+  | .vera => Lexemes.vera
+  | .vera_poss => Lexemes.vera_poss
+  | .elected_base => Lexemes.elected_base
+  | .elected => Lexemes.elected
+  | .flooded_base => Lexemes.flooded_base
+  | .flooded => Lexemes.flooded
+  | .angered_base => Lexemes.angered_base
+  | .angered => Lexemes.angered
+  | .hit_base => Lexemes.hit_base
+  | .hit => Lexemes.hit
+  | .dyed_base => Lexemes.dyed_base
+  | .dyed => Lexemes.dyed
+  | .broken_base => Lexemes.broken_base
+  | .broken => Lexemes.broken
+  | .wild => Lexemes.wild
+  | .wild_cmpr => Lexemes.wild_cmpr
+  | .timid => Lexemes.timid
+  | .timid_cmpr => Lexemes.timid_cmpr
+  | .austere => Lexemes.austere
+  | .austere_cmpr => Lexemes.austere_cmpr
+  | .round => Lexemes.round
+  | .round_cmpr => Lexemes.round_cmpr
+  | .proud => Lexemes.proud
+  | .proud_cmpr => Lexemes.proud_cmpr
+  | .homemade => Lexemes.homemade
+  | .homemade_cmpr => Lexemes.homemade_cmpr
+  | .bald => Lexemes.bald
+  | .bald_cmpr => Lexemes.bald_cmpr
+  | .cheeky => Lexemes.cheeky
+  | .cheeky_cmpr => Lexemes.cheeky_cmpr
+  | .cheap => Lexemes.cheap
+  | .cheap_cmpr => Lexemes.cheap_cmpr
+  | .merry => Lexemes.merry
+  | .merry_cmpr => Lexemes.merry_cmpr
+  | .fast => Lexemes.fast
+  | .fast_cmpr => Lexemes.fast_cmpr
+  | .stupid => Lexemes.stupid
+  | .stupid_cmpr => Lexemes.stupid_cmpr
+  | .playful => Lexemes.playful
+  | .playful_cmpr => Lexemes.playful_cmpr
+  | .stingy => Lexemes.stingy
+  | .stingy_cmpr => Lexemes.stingy_cmpr
+  | .bitter => Lexemes.bitter
+  | .bitter_caus => Lexemes.bitter_caus
+  | .silent => Lexemes.silent
+  | .silent_caus => Lexemes.silent_caus
+  | .expensive => Lexemes.expensive
+  | .expensive_caus => Lexemes.expensive_caus
+  | .unsure => Lexemes.unsure
+  | .unsure_caus => Lexemes.unsure_caus
+  | .brown => Lexemes.brown
+  | .brown_caus => Lexemes.brown_caus
+  | .slanting => Lexemes.slanting
+  | .slanting_caus => Lexemes.slanting_caus
+  | .frost => Lexemes.frost
+  | .frost_caus => Lexemes.frost_caus
+  | .cheap_caus => Lexemes.cheap_caus
+  | .wise => Lexemes.wise
+  | .wise_caus => Lexemes.wise_caus
+  | .fast_caus => Lexemes.fast_caus
+  | .blunt => Lexemes.blunt
+  | .blunt_caus => Lexemes.blunt_caus
+  | .weak => Lexemes.weak
+  | .weak_caus => Lexemes.weak_caus
+  | .ugly => Lexemes.ugly
+  | .ugly_caus => Lexemes.ugly_caus
+  | .lame => Lexemes.lame
+  | .lame_caus => Lexemes.lame_caus
+
+/-- The lexemes, in the order of the data. -/
+def Lexeme.all : List Lexeme := [.meadow, .meadow_locdat, .league, .league_locdat, .roof,
+  .roof_locdat, .book, .book_locdat, .mint, .mint_locdat, .government, .government_locdat,
+  .bystrica, .bystrica_locdat, .bowl, .bowl_locdat, .goat, .goat_locdat, .guilt, .guilt_locdat,
+  .sister, .sister_locdat, .fairy, .fairy_locdat, .rise, .rise_locdat, .fish, .fish_locdat,
+  .decanter, .decanter_locdat, .head, .head_locdat, .winter, .winter_locdat, .arrested_base,
+  .arrested, .olga, .olga_poss, .excited_base, .excited, .pulled_base, .pulled, .forced_base,
+  .forced, .cleaned_up_base, .cleaned_up, .baked_base, .baked, .reported_base, .reported,
+  .endangered_base, .endangered, .wounded_base, .wounded, .vera, .vera_poss, .elected_base,
+  .elected, .flooded_base, .flooded, .angered_base, .angered, .hit_base, .hit, .dyed_base, .dyed,
+  .broken_base, .broken, .wild, .wild_cmpr, .timid, .timid_cmpr, .austere, .austere_cmpr, .round,
+  .round_cmpr, .proud, .proud_cmpr, .homemade, .homemade_cmpr, .bald, .bald_cmpr, .cheeky,
+  .cheeky_cmpr, .cheap, .cheap_cmpr, .merry, .merry_cmpr, .fast, .fast_cmpr, .stupid, .stupid_cmpr,
+  .playful, .playful_cmpr, .stingy, .stingy_cmpr, .bitter, .bitter_caus, .silent, .silent_caus,
+  .expensive, .expensive_caus, .unsure, .unsure_caus, .brown, .brown_caus, .slanting,
+  .slanting_caus, .frost, .frost_caus, .cheap_caus, .wise, .wise_caus, .fast_caus, .blunt,
+  .blunt_caus, .weak, .weak_caus, .ugly, .ugly_caus, .lame, .lame_caus]
 
 def louka : Form Cell :=
   { id := "caviranivandenwyngaerd2026_louka"
     lexeme := Lexemes.meadow
-    cell := {}
+    cell := ()
     form := "louka"
     segments := ["lou", "k", "a"]
     source := [
@@ -398,7 +668,7 @@ def louka : Form Cell :=
 def louce : Form Cell :=
   { id := "caviranivandenwyngaerd2026_louce"
     lexeme := Lexemes.meadow_locdat
-    cell := {}
+    cell := ()
     form := "louce"
     segments := ["lou", "c", "e"]
     source := [
@@ -408,7 +678,7 @@ def louce : Form Cell :=
 def liga : Form Cell :=
   { id := "caviranivandenwyngaerd2026_liga"
     lexeme := Lexemes.league
-    cell := {}
+    cell := ()
     form := "liga"
     segments := ["li", "g", "a"]
     source := [
@@ -418,7 +688,7 @@ def liga : Form Cell :=
 def lize : Form Cell :=
   { id := "caviranivandenwyngaerd2026_lize"
     lexeme := Lexemes.league_locdat
-    cell := {}
+    cell := ()
     form := "lize"
     segments := ["li", "z", "e"]
     source := [
@@ -428,7 +698,7 @@ def lize : Form Cell :=
 def strecha : Form Cell :=
   { id := "caviranivandenwyngaerd2026_strecha"
     lexeme := Lexemes.roof
-    cell := {}
+    cell := ()
     form := "střecha"
     segments := ["stře", "ch", "a"]
     source := [
@@ -438,7 +708,7 @@ def strecha : Form Cell :=
 def strese : Form Cell :=
   { id := "caviranivandenwyngaerd2026_strese"
     lexeme := Lexemes.roof_locdat
-    cell := {}
+    cell := ()
     form := "střeše"
     segments := ["stře", "š", "e"]
     source := [
@@ -448,7 +718,7 @@ def strese : Form Cell :=
 def kniha : Form Cell :=
   { id := "caviranivandenwyngaerd2026_kniha"
     lexeme := Lexemes.book
-    cell := {}
+    cell := ()
     form := "kniha"
     segments := ["kni", "h", "a"]
     source := [
@@ -458,7 +728,7 @@ def kniha : Form Cell :=
 def knize : Form Cell :=
   { id := "caviranivandenwyngaerd2026_knize"
     lexeme := Lexemes.book_locdat
-    cell := {}
+    cell := ()
     form := "knize"
     segments := ["kni", "z", "e"]
     source := [
@@ -468,7 +738,7 @@ def knize : Form Cell :=
 def mata : Form Cell :=
   { id := "caviranivandenwyngaerd2026_mata"
     lexeme := Lexemes.mint
-    cell := {}
+    cell := ()
     form := "máta"
     segments := ["má", "t", "a"]
     source := [
@@ -478,7 +748,7 @@ def mata : Form Cell :=
 def mate : Form Cell :=
   { id := "caviranivandenwyngaerd2026_mate"
     lexeme := Lexemes.mint_locdat
-    cell := {}
+    cell := ()
     form := "mátě"
     segments := ["má", "t", "ě"]
     source := [
@@ -488,7 +758,7 @@ def mate : Form Cell :=
 def vlada : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vlada"
     lexeme := Lexemes.government
-    cell := {}
+    cell := ()
     form := "vláda"
     segments := ["vlá", "d", "a"]
     source := [
@@ -498,7 +768,7 @@ def vlada : Form Cell :=
 def vlade : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vlade"
     lexeme := Lexemes.government_locdat
-    cell := {}
+    cell := ()
     form := "vládě"
     segments := ["vlá", "d", "ě"]
     source := [
@@ -508,7 +778,7 @@ def vlade : Form Cell :=
 def bystrica : Form Cell :=
   { id := "caviranivandenwyngaerd2026_bystrica"
     lexeme := Lexemes.bystrica
-    cell := {}
+    cell := ()
     form := "Bystrica"
     segments := ["Bystri", "c", "a"]
     source := [
@@ -518,7 +788,7 @@ def bystrica : Form Cell :=
 def bystrice : Form Cell :=
   { id := "caviranivandenwyngaerd2026_bystrice"
     lexeme := Lexemes.bystrica_locdat
-    cell := {}
+    cell := ()
     form := "Bystrice"
     segments := ["Bystri", "c", "e"]
     source := [
@@ -528,7 +798,7 @@ def bystrice : Form Cell :=
 def misa : Form Cell :=
   { id := "caviranivandenwyngaerd2026_misa"
     lexeme := Lexemes.bowl
-    cell := {}
+    cell := ()
     form := "mísa"
     segments := ["mí", "s", "a"]
     source := [
@@ -538,7 +808,7 @@ def misa : Form Cell :=
 def mise : Form Cell :=
   { id := "caviranivandenwyngaerd2026_mise"
     lexeme := Lexemes.bowl_locdat
-    cell := {}
+    cell := ()
     form := "míse"
     segments := ["mí", "s", "e"]
     source := [
@@ -548,7 +818,7 @@ def mise : Form Cell :=
 def koza : Form Cell :=
   { id := "caviranivandenwyngaerd2026_koza"
     lexeme := Lexemes.goat
-    cell := {}
+    cell := ()
     form := "koza"
     segments := ["ko", "z", "a"]
     source := [
@@ -558,7 +828,7 @@ def koza : Form Cell :=
 def koze : Form Cell :=
   { id := "caviranivandenwyngaerd2026_koze"
     lexeme := Lexemes.goat_locdat
-    cell := {}
+    cell := ()
     form := "koze"
     segments := ["ko", "z", "e"]
     source := [
@@ -568,7 +838,7 @@ def koze : Form Cell :=
 def vina : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vina"
     lexeme := Lexemes.guilt
-    cell := {}
+    cell := ()
     form := "vina"
     segments := ["vi", "n", "a"]
     source := [
@@ -578,7 +848,7 @@ def vina : Form Cell :=
 def vine : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vine"
     lexeme := Lexemes.guilt_locdat
-    cell := {}
+    cell := ()
     form := "vině"
     segments := ["vi", "n", "ě"]
     source := [
@@ -588,7 +858,7 @@ def vine : Form Cell :=
 def sestra : Form Cell :=
   { id := "caviranivandenwyngaerd2026_sestra"
     lexeme := Lexemes.sister
-    cell := {}
+    cell := ()
     form := "sestra"
     segments := ["sest", "r", "a"]
     source := [
@@ -598,7 +868,7 @@ def sestra : Form Cell :=
 def sestre : Form Cell :=
   { id := "caviranivandenwyngaerd2026_sestre"
     lexeme := Lexemes.sister_locdat
-    cell := {}
+    cell := ()
     form := "sestře"
     segments := ["sest", "ř", "e"]
     source := [
@@ -608,7 +878,7 @@ def sestre : Form Cell :=
 def vila : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vila"
     lexeme := Lexemes.fairy
-    cell := {}
+    cell := ()
     form := "víla"
     segments := ["ví", "l", "a"]
     source := [
@@ -618,7 +888,7 @@ def vila : Form Cell :=
 def vile : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vile"
     lexeme := Lexemes.fairy_locdat
-    cell := {}
+    cell := ()
     form := "víle"
     segments := ["ví", "l", "e"]
     source := [
@@ -628,7 +898,7 @@ def vile : Form Cell :=
 def stoupa : Form Cell :=
   { id := "caviranivandenwyngaerd2026_stoupa"
     lexeme := Lexemes.rise
-    cell := {}
+    cell := ()
     form := "stoupa"
     segments := ["stou", "p", "a"]
     source := [
@@ -638,7 +908,7 @@ def stoupa : Form Cell :=
 def stoupe : Form Cell :=
   { id := "caviranivandenwyngaerd2026_stoupe"
     lexeme := Lexemes.rise_locdat
-    cell := {}
+    cell := ()
     form := "stoupě"
     segments := ["stou", "p", "ě"]
     source := [
@@ -648,7 +918,7 @@ def stoupe : Form Cell :=
 def ryba : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ryba"
     lexeme := Lexemes.fish
-    cell := {}
+    cell := ()
     form := "ryba"
     segments := ["ry", "b", "a"]
     source := [
@@ -658,7 +928,7 @@ def ryba : Form Cell :=
 def rybe : Form Cell :=
   { id := "caviranivandenwyngaerd2026_rybe"
     lexeme := Lexemes.fish_locdat
-    cell := {}
+    cell := ()
     form := "rybě"
     segments := ["ry", "b", "ě"]
     source := [
@@ -668,7 +938,7 @@ def rybe : Form Cell :=
 def karafa : Form Cell :=
   { id := "caviranivandenwyngaerd2026_karafa"
     lexeme := Lexemes.decanter
-    cell := {}
+    cell := ()
     form := "karafa"
     segments := ["kara", "f", "a"]
     source := [
@@ -678,7 +948,7 @@ def karafa : Form Cell :=
 def karafe : Form Cell :=
   { id := "caviranivandenwyngaerd2026_karafe"
     lexeme := Lexemes.decanter_locdat
-    cell := {}
+    cell := ()
     form := "karafě"
     segments := ["kara", "f", "ě"]
     source := [
@@ -688,7 +958,7 @@ def karafe : Form Cell :=
 def hlava : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hlava"
     lexeme := Lexemes.head
-    cell := {}
+    cell := ()
     form := "hlava"
     segments := ["hla", "v", "a"]
     source := [
@@ -698,7 +968,7 @@ def hlava : Form Cell :=
 def hlave : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hlave"
     lexeme := Lexemes.head_locdat
-    cell := {}
+    cell := ()
     form := "hlavě"
     segments := ["hla", "v", "ě"]
     source := [
@@ -708,7 +978,7 @@ def hlave : Form Cell :=
 def zima : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zima"
     lexeme := Lexemes.winter
-    cell := {}
+    cell := ()
     form := "zima"
     segments := ["zi", "m", "a"]
     source := [
@@ -718,7 +988,7 @@ def zima : Form Cell :=
 def zime : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zime"
     lexeme := Lexemes.winter_locdat
-    cell := {}
+    cell := ()
     form := "zimě"
     segments := ["zi", "m", "ě"]
     source := [
@@ -728,7 +998,7 @@ def zime : Form Cell :=
 def zatknout : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zatknout"
     lexeme := Lexemes.arrested_base
-    cell := {}
+    cell := ()
     form := "zatknout"
     segments := ["zat", "k", "nout"]
     source := [
@@ -738,7 +1008,7 @@ def zatknout : Form Cell :=
 def zatcen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zatcen"
     lexeme := Lexemes.arrested
-    cell := {}
+    cell := ()
     form := "zatčen"
     segments := ["zat", "č", "en"]
     source := [
@@ -748,7 +1018,7 @@ def zatcen : Form Cell :=
 def olga : Form Cell :=
   { id := "caviranivandenwyngaerd2026_olga"
     lexeme := Lexemes.olga
-    cell := {}
+    cell := ()
     form := "Olga"
     segments := ["Ol", "g", "a"]
     source := [
@@ -758,7 +1028,7 @@ def olga : Form Cell :=
 def olzin : Form Cell :=
   { id := "caviranivandenwyngaerd2026_olzin"
     lexeme := Lexemes.olga_poss
-    cell := {}
+    cell := ()
     form := "Olžin"
     segments := ["Ol", "ž", "in"]
     source := [
@@ -768,7 +1038,7 @@ def olzin : Form Cell :=
 def nadchnout : Form Cell :=
   { id := "caviranivandenwyngaerd2026_nadchnout"
     lexeme := Lexemes.excited_base
-    cell := {}
+    cell := ()
     form := "nadchnout"
     segments := ["nad", "ch", "nout"]
     source := [
@@ -778,7 +1048,7 @@ def nadchnout : Form Cell :=
 def nadsen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_nadsen"
     lexeme := Lexemes.excited
-    cell := {}
+    cell := ()
     form := "nadšen"
     segments := ["nad", "š", "en"]
     source := [
@@ -788,7 +1058,7 @@ def nadsen : Form Cell :=
 def tahnout : Form Cell :=
   { id := "caviranivandenwyngaerd2026_tahnout"
     lexeme := Lexemes.pulled_base
-    cell := {}
+    cell := ()
     form := "táhnout"
     segments := ["tá", "h", "nout"]
     source := [
@@ -798,7 +1068,7 @@ def tahnout : Form Cell :=
 def tazen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_tazen"
     lexeme := Lexemes.pulled
-    cell := {}
+    cell := ()
     form := "tažen"
     segments := ["ta", "ž", "en"]
     source := [
@@ -808,7 +1078,7 @@ def tazen : Form Cell :=
 def nutit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_nutit"
     lexeme := Lexemes.forced_base
-    cell := {}
+    cell := ()
     form := "nutit"
     segments := ["nu", "t", "it"]
     source := [
@@ -818,7 +1088,7 @@ def nutit : Form Cell :=
 def nucen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_nucen"
     lexeme := Lexemes.forced
-    cell := {}
+    cell := ()
     form := "nucen"
     segments := ["nu", "c", "en"]
     source := [
@@ -828,7 +1098,7 @@ def nucen : Form Cell :=
 def uklidit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_uklidit"
     lexeme := Lexemes.cleaned_up_base
-    cell := {}
+    cell := ()
     form := "uklidit"
     segments := ["ukli", "d", "it"]
     source := [
@@ -838,7 +1108,7 @@ def uklidit : Form Cell :=
 def uklizen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_uklizen"
     lexeme := Lexemes.cleaned_up
-    cell := {}
+    cell := ()
     form := "uklizen"
     segments := ["ukli", "z", "en"]
     source := [
@@ -848,7 +1118,7 @@ def uklizen : Form Cell :=
 def peci : Form Cell :=
   { id := "caviranivandenwyngaerd2026_peci"
     lexeme := Lexemes.baked_base
-    cell := {}
+    cell := ()
     form := "péci"
     segments := ["pé", "c", "i"]
     source := [
@@ -858,7 +1128,7 @@ def peci : Form Cell :=
 def pecen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_pecen"
     lexeme := Lexemes.baked
-    cell := {}
+    cell := ()
     form := "pečen"
     segments := ["pe", "č", "en"]
     source := [
@@ -868,7 +1138,7 @@ def pecen : Form Cell :=
 def hlasit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hlasit"
     lexeme := Lexemes.reported_base
-    cell := {}
+    cell := ()
     form := "hlásit"
     segments := ["hlá", "s", "it"]
     source := [
@@ -878,7 +1148,7 @@ def hlasit : Form Cell :=
 def hlasen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hlasen"
     lexeme := Lexemes.reported
-    cell := {}
+    cell := ()
     form := "hlášen"
     segments := ["hlá", "š", "en"]
     source := [
@@ -888,7 +1158,7 @@ def hlasen : Form Cell :=
 def ohrozit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ohrozit"
     lexeme := Lexemes.endangered_base
-    cell := {}
+    cell := ()
     form := "ohrozit"
     segments := ["ohro", "z", "it"]
     source := [
@@ -898,7 +1168,7 @@ def ohrozit : Form Cell :=
 def ohrozen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ohrozen"
     lexeme := Lexemes.endangered
-    cell := {}
+    cell := ()
     form := "ohrožen"
     segments := ["ohro", "ž", "en"]
     source := [
@@ -908,7 +1178,7 @@ def ohrozen : Form Cell :=
 def ranit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ranit"
     lexeme := Lexemes.wounded_base
-    cell := {}
+    cell := ()
     form := "ranit"
     segments := ["ra", "n", "it"]
     source := [
@@ -918,7 +1188,7 @@ def ranit : Form Cell :=
 def ranen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ranen"
     lexeme := Lexemes.wounded
-    cell := {}
+    cell := ()
     form := "raněn"
     segments := ["ra", "n", "ěn"]
     source := [
@@ -928,7 +1198,7 @@ def ranen : Form Cell :=
 def vera : Form Cell :=
   { id := "caviranivandenwyngaerd2026_vera"
     lexeme := Lexemes.vera
-    cell := {}
+    cell := ()
     form := "Věra"
     segments := ["Vě", "r", "a"]
     source := [
@@ -938,7 +1208,7 @@ def vera : Form Cell :=
 def verin : Form Cell :=
   { id := "caviranivandenwyngaerd2026_verin"
     lexeme := Lexemes.vera_poss
-    cell := {}
+    cell := ()
     form := "Věřin"
     segments := ["Vě", "ř", "in"]
     source := [
@@ -948,7 +1218,7 @@ def verin : Form Cell :=
 def zvolit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zvolit"
     lexeme := Lexemes.elected_base
-    cell := {}
+    cell := ()
     form := "zvolit"
     segments := ["zvo", "l", "it"]
     source := [
@@ -958,7 +1228,7 @@ def zvolit : Form Cell :=
 def zvolen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zvolen"
     lexeme := Lexemes.elected
-    cell := {}
+    cell := ()
     form := "zvolen"
     segments := ["zvo", "l", "en"]
     source := [
@@ -968,7 +1238,7 @@ def zvolen : Form Cell :=
 def zatopit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zatopit"
     lexeme := Lexemes.flooded_base
-    cell := {}
+    cell := ()
     form := "zatopit"
     segments := ["zato", "p", "it"]
     source := [
@@ -978,7 +1248,7 @@ def zatopit : Form Cell :=
 def zatopen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zatopen"
     lexeme := Lexemes.flooded
-    cell := {}
+    cell := ()
     form := "zatopen"
     segments := ["zato", "p", "en"]
     source := [
@@ -988,7 +1258,7 @@ def zatopen : Form Cell :=
 def rozzlobit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_rozzlobit"
     lexeme := Lexemes.angered_base
-    cell := {}
+    cell := ()
     form := "rozzlobit"
     segments := ["rozzlo", "b", "it"]
     source := [
@@ -998,7 +1268,7 @@ def rozzlobit : Form Cell :=
 def rozzloben : Form Cell :=
   { id := "caviranivandenwyngaerd2026_rozzloben"
     lexeme := Lexemes.angered
-    cell := {}
+    cell := ()
     form := "rozzloben"
     segments := ["rozzlo", "b", "en"]
     source := [
@@ -1008,7 +1278,7 @@ def rozzloben : Form Cell :=
 def trefit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_trefit"
     lexeme := Lexemes.hit_base
-    cell := {}
+    cell := ()
     form := "trefit"
     segments := ["tre", "f", "it"]
     source := [
@@ -1018,7 +1288,7 @@ def trefit : Form Cell :=
 def trefen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_trefen"
     lexeme := Lexemes.hit
-    cell := {}
+    cell := ()
     form := "trefen"
     segments := ["tre", "f", "en"]
     source := [
@@ -1028,7 +1298,7 @@ def trefen : Form Cell :=
 def obarvit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_obarvit"
     lexeme := Lexemes.dyed_base
-    cell := {}
+    cell := ()
     form := "obarvit"
     segments := ["obar", "v", "it"]
     source := [
@@ -1038,7 +1308,7 @@ def obarvit : Form Cell :=
 def obarven : Form Cell :=
   { id := "caviranivandenwyngaerd2026_obarven"
     lexeme := Lexemes.dyed
-    cell := {}
+    cell := ()
     form := "obarven"
     segments := ["obar", "v", "en"]
     source := [
@@ -1048,7 +1318,7 @@ def obarven : Form Cell :=
 def zlomit : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zlomit"
     lexeme := Lexemes.broken_base
-    cell := {}
+    cell := ()
     form := "zlomit"
     segments := ["zlo", "m", "it"]
     source := [
@@ -1058,7 +1328,7 @@ def zlomit : Form Cell :=
 def zlomen : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zlomen"
     lexeme := Lexemes.broken
-    cell := {}
+    cell := ()
     form := "zlomen"
     segments := ["zlo", "m", "en"]
     source := [
@@ -1068,7 +1338,7 @@ def zlomen : Form Cell :=
 def divoky : Form Cell :=
   { id := "caviranivandenwyngaerd2026_divoky"
     lexeme := Lexemes.wild
-    cell := {}
+    cell := ()
     form := "divoký"
     segments := ["divo", "k", "ý"]
     source := [
@@ -1078,7 +1348,7 @@ def divoky : Form Cell :=
 def divocejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_divocejsi"
     lexeme := Lexemes.wild_cmpr
-    cell := {}
+    cell := ()
     form := "divočejší"
     segments := ["divo", "č", "ejší"]
     source := [
@@ -1088,7 +1358,7 @@ def divocejsi : Form Cell :=
 def plachy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_plachy"
     lexeme := Lexemes.timid
-    cell := {}
+    cell := ()
     form := "plachý"
     segments := ["pla", "ch", "ý"]
     source := [
@@ -1098,7 +1368,7 @@ def plachy : Form Cell :=
 def plasejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_plasejsi"
     lexeme := Lexemes.timid_cmpr
-    cell := {}
+    cell := ()
     form := "plašejší"
     segments := ["pla", "š", "ejší"]
     source := [
@@ -1108,7 +1378,7 @@ def plasejsi : Form Cell :=
 def strohy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_strohy"
     lexeme := Lexemes.austere
-    cell := {}
+    cell := ()
     form := "strohý"
     segments := ["stro", "h", "ý"]
     source := [
@@ -1118,7 +1388,7 @@ def strohy : Form Cell :=
 def strozejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_strozejsi"
     lexeme := Lexemes.austere_cmpr
-    cell := {}
+    cell := ()
     form := "strožejší"
     segments := ["stro", "ž", "ejší"]
     source := [
@@ -1128,7 +1398,7 @@ def strozejsi : Form Cell :=
 def kulaty : Form Cell :=
   { id := "caviranivandenwyngaerd2026_kulaty"
     lexeme := Lexemes.round
-    cell := {}
+    cell := ()
     form := "kulatý"
     segments := ["kula", "t", "ý"]
     source := [
@@ -1138,7 +1408,7 @@ def kulaty : Form Cell :=
 def kulatejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_kulatejsi"
     lexeme := Lexemes.round_cmpr
-    cell := {}
+    cell := ()
     form := "kulatější"
     segments := ["kula", "t", "ější"]
     source := [
@@ -1148,7 +1418,7 @@ def kulatejsi : Form Cell :=
 def hrdy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hrdy"
     lexeme := Lexemes.proud
-    cell := {}
+    cell := ()
     form := "hrdý"
     segments := ["hr", "d", "ý"]
     source := [
@@ -1158,7 +1428,7 @@ def hrdy : Form Cell :=
 def hrdejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hrdejsi"
     lexeme := Lexemes.proud_cmpr
-    cell := {}
+    cell := ()
     form := "hrdější"
     segments := ["hr", "d", "ější"]
     source := [
@@ -1168,7 +1438,7 @@ def hrdejsi : Form Cell :=
 def domaci : Form Cell :=
   { id := "caviranivandenwyngaerd2026_domaci"
     lexeme := Lexemes.homemade
-    cell := {}
+    cell := ()
     form := "domácí"
     segments := ["domá", "c", "í"]
     source := [
@@ -1178,7 +1448,7 @@ def domaci : Form Cell :=
 def domacejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_domacejsi"
     lexeme := Lexemes.homemade_cmpr
-    cell := {}
+    cell := ()
     form := "domácejší"
     segments := ["domá", "c", "ejší"]
     source := [
@@ -1188,7 +1458,7 @@ def domacejsi : Form Cell :=
 def lysy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_lysy"
     lexeme := Lexemes.bald
-    cell := {}
+    cell := ()
     form := "lysý"
     segments := ["ly", "s", "ý"]
     source := [
@@ -1198,7 +1468,7 @@ def lysy : Form Cell :=
 def lysejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_lysejsi"
     lexeme := Lexemes.bald_cmpr
-    cell := {}
+    cell := ()
     form := "lysejší"
     segments := ["ly", "s", "ejší"]
     source := [
@@ -1208,7 +1478,7 @@ def lysejsi : Form Cell :=
 def drzy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_drzy"
     lexeme := Lexemes.cheeky
-    cell := {}
+    cell := ()
     form := "drzý"
     segments := ["dr", "z", "ý"]
     source := [
@@ -1218,7 +1488,7 @@ def drzy : Form Cell :=
 def drzejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_drzejsi"
     lexeme := Lexemes.cheeky_cmpr
-    cell := {}
+    cell := ()
     form := "drzejší"
     segments := ["dr", "z", "ejší"]
     source := [
@@ -1228,7 +1498,7 @@ def drzejsi : Form Cell :=
 def levny : Form Cell :=
   { id := "caviranivandenwyngaerd2026_levny"
     lexeme := Lexemes.cheap
-    cell := {}
+    cell := ()
     form := "levný"
     segments := ["lev", "n", "ý"]
     source := [
@@ -1239,7 +1509,7 @@ def levny : Form Cell :=
 def levnejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_levnejsi"
     lexeme := Lexemes.cheap_cmpr
-    cell := {}
+    cell := ()
     form := "levnější"
     segments := ["lev", "n", "ější"]
     source := [
@@ -1249,7 +1519,7 @@ def levnejsi : Form Cell :=
 def bujary : Form Cell :=
   { id := "caviranivandenwyngaerd2026_bujary"
     lexeme := Lexemes.merry
-    cell := {}
+    cell := ()
     form := "bujarý"
     segments := ["buja", "r", "ý"]
     source := [
@@ -1259,7 +1529,7 @@ def bujary : Form Cell :=
 def bujarejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_bujarejsi"
     lexeme := Lexemes.merry_cmpr
-    cell := {}
+    cell := ()
     form := "bujařejší"
     segments := ["buja", "ř", "ejší"]
     source := [
@@ -1269,7 +1539,7 @@ def bujarejsi : Form Cell :=
 def rychly : Form Cell :=
   { id := "caviranivandenwyngaerd2026_rychly"
     lexeme := Lexemes.fast
-    cell := {}
+    cell := ()
     form := "rychlý"
     segments := ["rych", "l", "ý"]
     source := [
@@ -1280,7 +1550,7 @@ def rychly : Form Cell :=
 def rychlejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_rychlejsi"
     lexeme := Lexemes.fast_cmpr
-    cell := {}
+    cell := ()
     form := "rychlejší"
     segments := ["rych", "l", "ejší"]
     source := [
@@ -1290,7 +1560,7 @@ def rychlejsi : Form Cell :=
 def hloupy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hloupy"
     lexeme := Lexemes.stupid
-    cell := {}
+    cell := ()
     form := "hloupý"
     segments := ["hlou", "p", "ý"]
     source := [
@@ -1300,7 +1570,7 @@ def hloupy : Form Cell :=
 def hloupejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hloupejsi"
     lexeme := Lexemes.stupid_cmpr
-    cell := {}
+    cell := ()
     form := "hloupější"
     segments := ["hlou", "p", "ější"]
     source := [
@@ -1310,7 +1580,7 @@ def hloupejsi : Form Cell :=
 def blby : Form Cell :=
   { id := "caviranivandenwyngaerd2026_blby"
     lexeme := Lexemes.stupid
-    cell := {}
+    cell := ()
     form := "blbý"
     segments := ["bl", "b", "ý"]
     source := [
@@ -1320,7 +1590,7 @@ def blby : Form Cell :=
 def blbejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_blbejsi"
     lexeme := Lexemes.stupid_cmpr
-    cell := {}
+    cell := ()
     form := "blbější"
     segments := ["bl", "b", "ější"]
     source := [
@@ -1330,7 +1600,7 @@ def blbejsi : Form Cell :=
 def hravy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hravy"
     lexeme := Lexemes.playful
-    cell := {}
+    cell := ()
     form := "hravý"
     segments := ["hra", "v", "ý"]
     source := [
@@ -1340,7 +1610,7 @@ def hravy : Form Cell :=
 def hravejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hravejsi"
     lexeme := Lexemes.playful_cmpr
-    cell := {}
+    cell := ()
     form := "hravější"
     segments := ["hra", "v", "ější"]
     source := [
@@ -1350,7 +1620,7 @@ def hravejsi : Form Cell :=
 def lakomy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_lakomy"
     lexeme := Lexemes.stingy
-    cell := {}
+    cell := ()
     form := "lakomý"
     segments := ["lako", "m", "ý"]
     source := [
@@ -1360,7 +1630,7 @@ def lakomy : Form Cell :=
 def lakomejsi : Form Cell :=
   { id := "caviranivandenwyngaerd2026_lakomejsi"
     lexeme := Lexemes.stingy_cmpr
-    cell := {}
+    cell := ()
     form := "lakomější"
     segments := ["lako", "m", "ější"]
     source := [
@@ -1370,7 +1640,7 @@ def lakomejsi : Form Cell :=
 def trpky : Form Cell :=
   { id := "caviranivandenwyngaerd2026_trpky"
     lexeme := Lexemes.bitter
-    cell := {}
+    cell := ()
     form := "trpký"
     segments := ["trp", "k", "ý"]
     source := [
@@ -1380,7 +1650,7 @@ def trpky : Form Cell :=
 def ztrpcil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ztrpcil"
     lexeme := Lexemes.bitter_caus
-    cell := {}
+    cell := ()
     form := "ztrpčil"
     segments := ["ztrp", "č", "il"]
     source := [
@@ -1390,7 +1660,7 @@ def ztrpcil : Form Cell :=
 def tichy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_tichy"
     lexeme := Lexemes.silent
-    cell := {}
+    cell := ()
     form := "tichý"
     segments := ["ti", "ch", "ý"]
     source := [
@@ -1400,7 +1670,7 @@ def tichy : Form Cell :=
 def tisil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_tisil"
     lexeme := Lexemes.silent_caus
-    cell := {}
+    cell := ()
     form := "tišil"
     segments := ["ti", "š", "il"]
     source := [
@@ -1410,7 +1680,7 @@ def tisil : Form Cell :=
 def drahy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_drahy"
     lexeme := Lexemes.expensive
-    cell := {}
+    cell := ()
     form := "drahý"
     segments := ["dra", "h", "ý"]
     source := [
@@ -1420,7 +1690,7 @@ def drahy : Form Cell :=
 def zdrazil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zdrazil"
     lexeme := Lexemes.expensive_caus
-    cell := {}
+    cell := ()
     form := "zdražil"
     segments := ["zdra", "ž", "il"]
     source := [
@@ -1430,7 +1700,7 @@ def zdrazil : Form Cell :=
 def nejisty : Form Cell :=
   { id := "caviranivandenwyngaerd2026_nejisty"
     lexeme := Lexemes.unsure
-    cell := {}
+    cell := ()
     form := "nejistý"
     segments := ["nejis", "t", "ý"]
     source := [
@@ -1440,7 +1710,7 @@ def nejisty : Form Cell :=
 def znejistil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_znejistil"
     lexeme := Lexemes.unsure_caus
-    cell := {}
+    cell := ()
     form := "znejistil"
     segments := ["znejis", "t", "il"]
     source := [
@@ -1450,7 +1720,7 @@ def znejistil : Form Cell :=
 def hnedy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_hnedy"
     lexeme := Lexemes.brown
-    cell := {}
+    cell := ()
     form := "hnědý"
     segments := ["hně", "d", "ý"]
     source := [
@@ -1460,7 +1730,7 @@ def hnedy : Form Cell :=
 def zahnedil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zahnedil"
     lexeme := Lexemes.brown_caus
-    cell := {}
+    cell := ()
     form := "zahnědil"
     segments := ["zahně", "d", "il"]
     source := [
@@ -1470,7 +1740,7 @@ def zahnedil : Form Cell :=
 def kosy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_kosy"
     lexeme := Lexemes.slanting
-    cell := {}
+    cell := ()
     form := "kosý"
     segments := ["ko", "s", "ý"]
     source := [
@@ -1480,7 +1750,7 @@ def kosy : Form Cell :=
 def zkosil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zkosil"
     lexeme := Lexemes.slanting_caus
-    cell := {}
+    cell := ()
     form := "zkosil"
     segments := ["zko", "s", "il"]
     source := [
@@ -1490,7 +1760,7 @@ def zkosil : Form Cell :=
 def mraz : Form Cell :=
   { id := "caviranivandenwyngaerd2026_mraz"
     lexeme := Lexemes.frost
-    cell := {}
+    cell := ()
     form := "mráz"
     segments := ["mrá", "z"]
     source := [
@@ -1500,7 +1770,7 @@ def mraz : Form Cell :=
 def zmrazil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zmrazil"
     lexeme := Lexemes.frost_caus
-    cell := {}
+    cell := ()
     form := "zmrazil"
     segments := ["zmra", "z", "il"]
     source := [
@@ -1510,7 +1780,7 @@ def zmrazil : Form Cell :=
 def zlevnil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zlevnil"
     lexeme := Lexemes.cheap_caus
-    cell := {}
+    cell := ()
     form := "zlevnil"
     segments := ["zlev", "n", "il"]
     source := [
@@ -1520,7 +1790,7 @@ def zlevnil : Form Cell :=
 def moudry : Form Cell :=
   { id := "caviranivandenwyngaerd2026_moudry"
     lexeme := Lexemes.wise
-    cell := {}
+    cell := ()
     form := "moudrý"
     segments := ["moud", "r", "ý"]
     source := [
@@ -1530,7 +1800,7 @@ def moudry : Form Cell :=
 def zmoudril : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zmoudril"
     lexeme := Lexemes.wise_caus
-    cell := {}
+    cell := ()
     form := "zmoudřil"
     segments := ["zmoud", "ř", "il"]
     source := [
@@ -1540,7 +1810,7 @@ def zmoudril : Form Cell :=
 def zrychlil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zrychlil"
     lexeme := Lexemes.fast_caus
-    cell := {}
+    cell := ()
     form := "zrychlil"
     segments := ["zrych", "l", "il"]
     source := [
@@ -1550,7 +1820,7 @@ def zrychlil : Form Cell :=
 def tupy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_tupy"
     lexeme := Lexemes.blunt
-    cell := {}
+    cell := ()
     form := "tupý"
     segments := ["tu", "p", "ý"]
     source := [
@@ -1560,7 +1830,7 @@ def tupy : Form Cell :=
 def tupil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_tupil"
     lexeme := Lexemes.blunt_caus
-    cell := {}
+    cell := ()
     form := "tupil"
     segments := ["tu", "p", "il"]
     source := [
@@ -1570,7 +1840,7 @@ def tupil : Form Cell :=
 def chaby : Form Cell :=
   { id := "caviranivandenwyngaerd2026_chaby"
     lexeme := Lexemes.weak
-    cell := {}
+    cell := ()
     form := "chabý"
     segments := ["cha", "b", "ý"]
     source := [
@@ -1580,7 +1850,7 @@ def chaby : Form Cell :=
 def ochabil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ochabil"
     lexeme := Lexemes.weak_caus
-    cell := {}
+    cell := ()
     form := "ochabil"
     segments := ["ocha", "b", "il"]
     source := [
@@ -1590,7 +1860,7 @@ def ochabil : Form Cell :=
 def osklivy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_osklivy"
     lexeme := Lexemes.ugly
-    cell := {}
+    cell := ()
     form := "ošklivý"
     segments := ["oškli", "v", "ý"]
     source := [
@@ -1600,7 +1870,7 @@ def osklivy : Form Cell :=
 def zosklivil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_zosklivil"
     lexeme := Lexemes.ugly_caus
-    cell := {}
+    cell := ()
     form := "zošklivil"
     segments := ["zoškli", "v", "il"]
     source := [
@@ -1610,7 +1880,7 @@ def zosklivil : Form Cell :=
 def chromy : Form Cell :=
   { id := "caviranivandenwyngaerd2026_chromy"
     lexeme := Lexemes.lame
-    cell := {}
+    cell := ()
     form := "chromý"
     segments := ["chro", "m", "ý"]
     source := [
@@ -1620,15 +1890,166 @@ def chromy : Form Cell :=
 def ochromil : Form Cell :=
   { id := "caviranivandenwyngaerd2026_ochromil"
     lexeme := Lexemes.lame_caus
-    cell := {}
+    cell := ()
     form := "ochromil"
     segments := ["ochro", "m", "il"]
     source := [
       ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
     ] }
 
+/-- The forms the sources accept of a lexeme in a cell, in the order of the data. -/
+def Lexeme.forms : Lexeme → Cell → List (Form Cell)
+  | .meadow => fun _ => [Wordlist.louka]
+  | .meadow_locdat => fun _ => [Wordlist.louce]
+  | .league => fun _ => [Wordlist.liga]
+  | .league_locdat => fun _ => [Wordlist.lize]
+  | .roof => fun _ => [Wordlist.strecha]
+  | .roof_locdat => fun _ => [Wordlist.strese]
+  | .book => fun _ => [Wordlist.kniha]
+  | .book_locdat => fun _ => [Wordlist.knize]
+  | .mint => fun _ => [Wordlist.mata]
+  | .mint_locdat => fun _ => [Wordlist.mate]
+  | .government => fun _ => [Wordlist.vlada]
+  | .government_locdat => fun _ => [Wordlist.vlade]
+  | .bystrica => fun _ => [Wordlist.bystrica]
+  | .bystrica_locdat => fun _ => [Wordlist.bystrice]
+  | .bowl => fun _ => [Wordlist.misa]
+  | .bowl_locdat => fun _ => [Wordlist.mise]
+  | .goat => fun _ => [Wordlist.koza]
+  | .goat_locdat => fun _ => [Wordlist.koze]
+  | .guilt => fun _ => [Wordlist.vina]
+  | .guilt_locdat => fun _ => [Wordlist.vine]
+  | .sister => fun _ => [Wordlist.sestra]
+  | .sister_locdat => fun _ => [Wordlist.sestre]
+  | .fairy => fun _ => [Wordlist.vila]
+  | .fairy_locdat => fun _ => [Wordlist.vile]
+  | .rise => fun _ => [Wordlist.stoupa]
+  | .rise_locdat => fun _ => [Wordlist.stoupe]
+  | .fish => fun _ => [Wordlist.ryba]
+  | .fish_locdat => fun _ => [Wordlist.rybe]
+  | .decanter => fun _ => [Wordlist.karafa]
+  | .decanter_locdat => fun _ => [Wordlist.karafe]
+  | .head => fun _ => [Wordlist.hlava]
+  | .head_locdat => fun _ => [Wordlist.hlave]
+  | .winter => fun _ => [Wordlist.zima]
+  | .winter_locdat => fun _ => [Wordlist.zime]
+  | .arrested_base => fun _ => [Wordlist.zatknout]
+  | .arrested => fun _ => [Wordlist.zatcen]
+  | .olga => fun _ => [Wordlist.olga]
+  | .olga_poss => fun _ => [Wordlist.olzin]
+  | .excited_base => fun _ => [Wordlist.nadchnout]
+  | .excited => fun _ => [Wordlist.nadsen]
+  | .pulled_base => fun _ => [Wordlist.tahnout]
+  | .pulled => fun _ => [Wordlist.tazen]
+  | .forced_base => fun _ => [Wordlist.nutit]
+  | .forced => fun _ => [Wordlist.nucen]
+  | .cleaned_up_base => fun _ => [Wordlist.uklidit]
+  | .cleaned_up => fun _ => [Wordlist.uklizen]
+  | .baked_base => fun _ => [Wordlist.peci]
+  | .baked => fun _ => [Wordlist.pecen]
+  | .reported_base => fun _ => [Wordlist.hlasit]
+  | .reported => fun _ => [Wordlist.hlasen]
+  | .endangered_base => fun _ => [Wordlist.ohrozit]
+  | .endangered => fun _ => [Wordlist.ohrozen]
+  | .wounded_base => fun _ => [Wordlist.ranit]
+  | .wounded => fun _ => [Wordlist.ranen]
+  | .vera => fun _ => [Wordlist.vera]
+  | .vera_poss => fun _ => [Wordlist.verin]
+  | .elected_base => fun _ => [Wordlist.zvolit]
+  | .elected => fun _ => [Wordlist.zvolen]
+  | .flooded_base => fun _ => [Wordlist.zatopit]
+  | .flooded => fun _ => [Wordlist.zatopen]
+  | .angered_base => fun _ => [Wordlist.rozzlobit]
+  | .angered => fun _ => [Wordlist.rozzloben]
+  | .hit_base => fun _ => [Wordlist.trefit]
+  | .hit => fun _ => [Wordlist.trefen]
+  | .dyed_base => fun _ => [Wordlist.obarvit]
+  | .dyed => fun _ => [Wordlist.obarven]
+  | .broken_base => fun _ => [Wordlist.zlomit]
+  | .broken => fun _ => [Wordlist.zlomen]
+  | .wild => fun _ => [Wordlist.divoky]
+  | .wild_cmpr => fun _ => [Wordlist.divocejsi]
+  | .timid => fun _ => [Wordlist.plachy]
+  | .timid_cmpr => fun _ => [Wordlist.plasejsi]
+  | .austere => fun _ => [Wordlist.strohy]
+  | .austere_cmpr => fun _ => [Wordlist.strozejsi]
+  | .round => fun _ => [Wordlist.kulaty]
+  | .round_cmpr => fun _ => [Wordlist.kulatejsi]
+  | .proud => fun _ => [Wordlist.hrdy]
+  | .proud_cmpr => fun _ => [Wordlist.hrdejsi]
+  | .homemade => fun _ => [Wordlist.domaci]
+  | .homemade_cmpr => fun _ => [Wordlist.domacejsi]
+  | .bald => fun _ => [Wordlist.lysy]
+  | .bald_cmpr => fun _ => [Wordlist.lysejsi]
+  | .cheeky => fun _ => [Wordlist.drzy]
+  | .cheeky_cmpr => fun _ => [Wordlist.drzejsi]
+  | .cheap => fun _ => [Wordlist.levny]
+  | .cheap_cmpr => fun _ => [Wordlist.levnejsi]
+  | .merry => fun _ => [Wordlist.bujary]
+  | .merry_cmpr => fun _ => [Wordlist.bujarejsi]
+  | .fast => fun _ => [Wordlist.rychly]
+  | .fast_cmpr => fun _ => [Wordlist.rychlejsi]
+  | .stupid => fun _ => [Wordlist.hloupy, Wordlist.blby]
+  | .stupid_cmpr => fun _ => [Wordlist.hloupejsi, Wordlist.blbejsi]
+  | .playful => fun _ => [Wordlist.hravy]
+  | .playful_cmpr => fun _ => [Wordlist.hravejsi]
+  | .stingy => fun _ => [Wordlist.lakomy]
+  | .stingy_cmpr => fun _ => [Wordlist.lakomejsi]
+  | .bitter => fun _ => [Wordlist.trpky]
+  | .bitter_caus => fun _ => [Wordlist.ztrpcil]
+  | .silent => fun _ => [Wordlist.tichy]
+  | .silent_caus => fun _ => [Wordlist.tisil]
+  | .expensive => fun _ => [Wordlist.drahy]
+  | .expensive_caus => fun _ => [Wordlist.zdrazil]
+  | .unsure => fun _ => [Wordlist.nejisty]
+  | .unsure_caus => fun _ => [Wordlist.znejistil]
+  | .brown => fun _ => [Wordlist.hnedy]
+  | .brown_caus => fun _ => [Wordlist.zahnedil]
+  | .slanting => fun _ => [Wordlist.kosy]
+  | .slanting_caus => fun _ => [Wordlist.zkosil]
+  | .frost => fun _ => [Wordlist.mraz]
+  | .frost_caus => fun _ => [Wordlist.zmrazil]
+  | .cheap_caus => fun _ => [Wordlist.zlevnil]
+  | .wise => fun _ => [Wordlist.moudry]
+  | .wise_caus => fun _ => [Wordlist.zmoudril]
+  | .fast_caus => fun _ => [Wordlist.zrychlil]
+  | .blunt => fun _ => [Wordlist.tupy]
+  | .blunt_caus => fun _ => [Wordlist.tupil]
+  | .weak => fun _ => [Wordlist.chaby]
+  | .weak_caus => fun _ => [Wordlist.ochabil]
+  | .ugly => fun _ => [Wordlist.osklivy]
+  | .ugly_caus => fun _ => [Wordlist.zosklivil]
+  | .lame => fun _ => [Wordlist.chromy]
+  | .lame_caus => fun _ => [Wordlist.ochromil]
+
+/-- The forms of a lexeme in a cell that a source marks. -/
+def Lexeme.marked : Lexeme → Cell → List (Form Cell)
+  | _ => fun _ => []
+
+/-- The relations the sources assert between forms. -/
+inductive Relation where
+  /-- The relation the source names `locDatFSg`. -/
+  | locDatFSg
+  /-- The relation the source names `passPtcp`. -/
+  | passPtcp
+  /-- The relation the source names `possessive`. -/
+  | possessive
+  /-- The relation the source names `comparative`. -/
+  | comparative
+  /-- The relation the source names `causative`. -/
+  | causative
+  deriving DecidableEq, Repr, Fintype
+
+/-- The source's name for each relation. -/
+def Relation.label : Relation → String
+  | .locDatFSg => "locDatFSg"
+  | .passPtcp => "passPtcp"
+  | .possessive => "possessive"
+  | .comparative => "comparative"
+  | .causative => "causative"
+
 /-- Every lexeme of the data. -/
-def lexemes : List Lexeme := [Lexemes.meadow, Lexemes.meadow_locdat, Lexemes.league,
+def lexemes : List CLDF.Wordlist.Lexeme := [Lexemes.meadow, Lexemes.meadow_locdat, Lexemes.league,
   Lexemes.league_locdat, Lexemes.roof, Lexemes.roof_locdat, Lexemes.book, Lexemes.book_locdat,
   Lexemes.mint, Lexemes.mint_locdat, Lexemes.government, Lexemes.government_locdat,
   Lexemes.bystrica, Lexemes.bystrica_locdat, Lexemes.bowl, Lexemes.bowl_locdat, Lexemes.goat,
@@ -1670,259 +2091,268 @@ def all : List (Form Cell) := [louka, louce, liga, lize, strecha, strese, kniha,
 /-- Every form a source marks, as marginal, questionable, unacceptable or ungrammatical. -/
 def marked : List (Form Cell) := []
 
-/-- Every relation the sources assert between forms. -/
-def relations : List (FormRelation (Form Cell)) := [
-  { id := "caviranivandenwyngaerd2026_louka_louce", form := louka, target := louce,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_liga_lize", form := liga, target := lize,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_strecha_strese", form := strecha, target := strese,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_kniha_knize", form := kniha, target := knize,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_mata_mate", form := mata, target := mate,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vlada_vlade", form := vlada, target := vlade,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_bystrica_bystrice", form := bystrica, target := bystrice,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_misa_mise", form := misa, target := mise,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_koza_koze", form := koza, target := koze,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vina_vine", form := vina, target := vine,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_sestra_sestre", form := sestra, target := sestre,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vila_vile", form := vila, target := vile,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_stoupa_stoupe", form := stoupa, target := stoupe,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_ryba_rybe", form := ryba, target := rybe,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_karafa_karafe", form := karafa, target := karafe,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hlava_hlave", form := hlava, target := hlave,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zima_zime", form := zima, target := zime,
-    relation := "locDatFSg", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zatknout_zatcen", form := zatknout, target := zatcen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_olga_olzin", form := olga, target := olzin,
-    relation := "possessive", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_nadchnout_nadsen", form := nadchnout, target := nadsen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_tahnout_tazen", form := tahnout, target := tazen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_nutit_nucen", form := nutit, target := nucen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_uklidit_uklizen", form := uklidit, target := uklizen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_peci_pecen", form := peci, target := pecen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hlasit_hlasen", form := hlasit, target := hlasen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_ohrozit_ohrozen", form := ohrozit, target := ohrozen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_ranit_ranen", form := ranit, target := ranen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_vera_verin", form := vera, target := verin,
-    relation := "possessive", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zvolit_zvolen", form := zvolit, target := zvolen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zatopit_zatopen", form := zatopit, target := zatopen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_rozzlobit_rozzloben", form := rozzlobit, target := rozzloben,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_trefit_trefen", form := trefit, target := trefen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_obarvit_obarven", form := obarvit, target := obarven,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_zlomit_zlomen", form := zlomit, target := zlomen,
-    relation := "passPtcp", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_divoky_divocejsi", form := divoky, target := divocejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_plachy_plasejsi", form := plachy, target := plasejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_strohy_strozejsi", form := strohy, target := strozejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_kulaty_kulatejsi", form := kulaty, target := kulatejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hrdy_hrdejsi", form := hrdy, target := hrdejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_domaci_domacejsi", form := domaci, target := domacejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_lysy_lysejsi", form := lysy, target := lysejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_drzy_drzejsi", form := drzy, target := drzejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_levny_levnejsi", form := levny, target := levnejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_bujary_bujarejsi", form := bujary, target := bujarejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_rychly_rychlejsi", form := rychly, target := rychlejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hloupy_hloupejsi", form := hloupy, target := hloupejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_blby_blbejsi", form := blby, target := blbejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hravy_hravejsi", form := hravy, target := hravejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_lakomy_lakomejsi", form := lakomy, target := lakomejsi,
-    relation := "comparative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_trpky_ztrpcil", form := trpky, target := ztrpcil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_tichy_tisil", form := tichy, target := tisil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_drahy_zdrazil", form := drahy, target := zdrazil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_nejisty_znejistil", form := nejisty, target := znejistil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_hnedy_zahnedil", form := hnedy, target := zahnedil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_kosy_zkosil", form := kosy, target := zkosil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_mraz_zmrazil", form := mraz, target := zmrazil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_levny_zlevnil", form := levny, target := zlevnil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_moudry_zmoudril", form := moudry, target := zmoudril,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_rychly_zrychlil", form := rychly, target := zrychlil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_tupy_tupil", form := tupy, target := tupil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_chaby_ochabil", form := chaby, target := ochabil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_osklivy_zosklivil", form := osklivy, target := zosklivil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] },
-  { id := "caviranivandenwyngaerd2026_chromy_ochromil", form := chromy, target := ochromil,
-    relation := "causative", source := [
-      ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
-    ] }]
+/-- The rows of each relation, in the order of the data. -/
+def Relation.rows : Relation → List (FormRelation Relation (Form Cell))
+  | .locDatFSg => [
+    { id := "caviranivandenwyngaerd2026_louka_louce", form := Wordlist.louka,
+      target := Wordlist.louce, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_liga_lize", form := Wordlist.liga, target := Wordlist.lize,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_strecha_strese", form := Wordlist.strecha,
+      target := Wordlist.strese, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_kniha_knize", form := Wordlist.kniha,
+      target := Wordlist.knize, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_mata_mate", form := Wordlist.mata, target := Wordlist.mate,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vlada_vlade", form := Wordlist.vlada,
+      target := Wordlist.vlade, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_bystrica_bystrice", form := Wordlist.bystrica,
+      target := Wordlist.bystrice, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_misa_mise", form := Wordlist.misa, target := Wordlist.mise,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_koza_koze", form := Wordlist.koza, target := Wordlist.koze,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vina_vine", form := Wordlist.vina, target := Wordlist.vine,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_sestra_sestre", form := Wordlist.sestra,
+      target := Wordlist.sestre, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vila_vile", form := Wordlist.vila, target := Wordlist.vile,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_stoupa_stoupe", form := Wordlist.stoupa,
+      target := Wordlist.stoupe, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_ryba_rybe", form := Wordlist.ryba, target := Wordlist.rybe,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_karafa_karafe", form := Wordlist.karafa,
+      target := Wordlist.karafe, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hlava_hlave", form := Wordlist.hlava,
+      target := Wordlist.hlave, relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zima_zime", form := Wordlist.zima, target := Wordlist.zime,
+      relation := .locDatFSg, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] }]
+  | .passPtcp => [
+    { id := "caviranivandenwyngaerd2026_zatknout_zatcen", form := Wordlist.zatknout,
+      target := Wordlist.zatcen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_nadchnout_nadsen", form := Wordlist.nadchnout,
+      target := Wordlist.nadsen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_tahnout_tazen", form := Wordlist.tahnout,
+      target := Wordlist.tazen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_nutit_nucen", form := Wordlist.nutit,
+      target := Wordlist.nucen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_uklidit_uklizen", form := Wordlist.uklidit,
+      target := Wordlist.uklizen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_peci_pecen", form := Wordlist.peci, target := Wordlist.pecen,
+      relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hlasit_hlasen", form := Wordlist.hlasit,
+      target := Wordlist.hlasen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_ohrozit_ohrozen", form := Wordlist.ohrozit,
+      target := Wordlist.ohrozen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_ranit_ranen", form := Wordlist.ranit,
+      target := Wordlist.ranen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zvolit_zvolen", form := Wordlist.zvolit,
+      target := Wordlist.zvolen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zatopit_zatopen", form := Wordlist.zatopit,
+      target := Wordlist.zatopen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_rozzlobit_rozzloben", form := Wordlist.rozzlobit,
+      target := Wordlist.rozzloben, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_trefit_trefen", form := Wordlist.trefit,
+      target := Wordlist.trefen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_obarvit_obarven", form := Wordlist.obarvit,
+      target := Wordlist.obarven, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_zlomit_zlomen", form := Wordlist.zlomit,
+      target := Wordlist.zlomen, relation := .passPtcp, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] }]
+  | .possessive => [
+    { id := "caviranivandenwyngaerd2026_olga_olzin", form := Wordlist.olga, target := Wordlist.olzin,
+      relation := .possessive, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_vera_verin", form := Wordlist.vera, target := Wordlist.verin,
+      relation := .possessive, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 1"⟩
+      ] }]
+  | .comparative => [
+    { id := "caviranivandenwyngaerd2026_divoky_divocejsi", form := Wordlist.divoky,
+      target := Wordlist.divocejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_plachy_plasejsi", form := Wordlist.plachy,
+      target := Wordlist.plasejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_strohy_strozejsi", form := Wordlist.strohy,
+      target := Wordlist.strozejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_kulaty_kulatejsi", form := Wordlist.kulaty,
+      target := Wordlist.kulatejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hrdy_hrdejsi", form := Wordlist.hrdy,
+      target := Wordlist.hrdejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_domaci_domacejsi", form := Wordlist.domaci,
+      target := Wordlist.domacejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_lysy_lysejsi", form := Wordlist.lysy,
+      target := Wordlist.lysejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_drzy_drzejsi", form := Wordlist.drzy,
+      target := Wordlist.drzejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_levny_levnejsi", form := Wordlist.levny,
+      target := Wordlist.levnejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_bujary_bujarejsi", form := Wordlist.bujary,
+      target := Wordlist.bujarejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_rychly_rychlejsi", form := Wordlist.rychly,
+      target := Wordlist.rychlejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hloupy_hloupejsi", form := Wordlist.hloupy,
+      target := Wordlist.hloupejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_blby_blbejsi", form := Wordlist.blby,
+      target := Wordlist.blbejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hravy_hravejsi", form := Wordlist.hravy,
+      target := Wordlist.hravejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_lakomy_lakomejsi", form := Wordlist.lakomy,
+      target := Wordlist.lakomejsi, relation := .comparative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 2"⟩
+      ] }]
+  | .causative => [
+    { id := "caviranivandenwyngaerd2026_trpky_ztrpcil", form := Wordlist.trpky,
+      target := Wordlist.ztrpcil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_tichy_tisil", form := Wordlist.tichy,
+      target := Wordlist.tisil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_drahy_zdrazil", form := Wordlist.drahy,
+      target := Wordlist.zdrazil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_nejisty_znejistil", form := Wordlist.nejisty,
+      target := Wordlist.znejistil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_hnedy_zahnedil", form := Wordlist.hnedy,
+      target := Wordlist.zahnedil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_kosy_zkosil", form := Wordlist.kosy,
+      target := Wordlist.zkosil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_mraz_zmrazil", form := Wordlist.mraz,
+      target := Wordlist.zmrazil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_levny_zlevnil", form := Wordlist.levny,
+      target := Wordlist.zlevnil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_moudry_zmoudril", form := Wordlist.moudry,
+      target := Wordlist.zmoudril, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_rychly_zrychlil", form := Wordlist.rychly,
+      target := Wordlist.zrychlil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_tupy_tupil", form := Wordlist.tupy, target := Wordlist.tupil,
+      relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_chaby_ochabil", form := Wordlist.chaby,
+      target := Wordlist.ochabil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_osklivy_zosklivil", form := Wordlist.osklivy,
+      target := Wordlist.zosklivil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] },
+    { id := "caviranivandenwyngaerd2026_chromy_ochromil", form := Wordlist.chromy,
+      target := Wordlist.ochromil, relation := .causative, source := [
+        ⟨"cavirani-vandenwyngaerd-2026", "Table 3"⟩
+      ] }]
+
+/-- Every relation the sources assert between forms, relation by relation. -/
+def relations : List (FormRelation Relation (Form Cell)) :=
+  [.locDatFSg, .passPtcp, .possessive, .comparative, .causative].flatMap Relation.rows
 
 end CaviraniVandenWyngaerd2026.Wordlist

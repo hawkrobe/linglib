@@ -18,9 +18,9 @@ under a downward entailing operator, it [does not project](##Romoli2013b.exh_of_
 questions, conditionals or modals as a presupposition would, and in the restrictor of a universal
 exhaustification yields [an inference of its
 own](##Romoli2013b.isGreatest_everyWho). With the enriched meanings as the direct implicatures that
-the licensing of strict NPIs reads, the library's licensing theory [admits the strict NPI of each
-example where Romoli accepts it](##Romoli2013b.judgments_predicted), the restrictors of
-quantifiers aside.
+the licensing of strict NPIs reads, each acceptable strict NPI stands in an environment that is
+still downward entailing once enriched, and negated *be certain*, under which the item is
+starred, is not. The restrictors of quantifiers are set aside.
 
 ## Implementation notes
 
@@ -30,11 +30,10 @@ quantifiers aside.
   is the greatest true one, `IsGreatest`. In an upward entailing
   environment the excluded middle is the weaker alternative, which
   `Exhaustification.exh` shows in any model.
-* Romoli adopts the proposal of Gajewski and of Chierchia that a strict NPI needs an environment
-  that stays downward entailing once implicatures and presuppositions are added. The library's
-  `PolarityItem.Licenser.scalar` pairs an operator with its meaning enriched by its direct
-  implicature, and `Licenser.Carries` reads anti-additivity off the enriched meaning, so the two
-  negated predicates are scalar licensers that share an operator and differ in the enrichment.
+* Romoli adopts the proposal of Gajewski and of Chierchia that downward entailment, for the
+  licensing of a strict NPI, is evaluated on the conjunction of assertion, implicatures and
+  presuppositions. The condition is stated on that conjunction as a function of the complement,
+  as a necessary condition, which is how Gajewski states it.
 
 ## TODO
 
@@ -62,7 +61,7 @@ quantifiers aside.
 
 namespace Romoli2013b
 
-open Exhaustification NegRaising PolarityItem NaturalLogic SetRel
+open Exhaustification NegRaising PolarityItem SetRel
 
 variable {W : Type*} {R : SetRel W W} {p q : Set W} {w : W}
 
@@ -131,7 +130,8 @@ theorem box_eq_undefined_of_notMem_excludedMiddle (H : SetRel W W)
   exact hw (by simpa [Trivalent.posExt] using (box_ne_undefined_iff.1 hd).2)
 
 -- (116)
-theorem isAntiAdditive_exhNot (R : SetRel W W) : IsAntiAdditive (exhNot R) := fun p q ↦ by
+theorem isAntiAdditive_exhNot (R : SetRel W W) :
+    Negation.HasStrength (exhNot R) .antiAdditive := fun p q ↦ by
   simp only [exhNot_eq, dom_inter_core_compl_union]
 
 -- (124)
@@ -256,9 +256,10 @@ negated *be certain* share the operator of a negated universal and differ in the
 
 /-- The environments in which the paper places a strict NPI. -/
 inductive Environment
-  /-- A context that the library names: sentential negation, (118) and (128), and the restrictor
-  of a universal, (117a) and (119). -/
-  | named (c : LicensingContext)
+  /-- Sentential negation, (118) and (128). -/
+  | negation
+  /-- The restrictor of a universal, (117a) and (119). -/
+  | everyRestrictor
   /-- A negated neg-raising predicate, as in *doesn't think* and *doesn't believe*. -/
   | notThink
   /-- A negated universal without neg-raising, *isn't certain* (112b). -/
@@ -267,55 +268,43 @@ inductive Environment
   | noOneThinks
   deriving DecidableEq, Repr
 
-open LicensingContext in
-/-- The licenser of an environment, with its exhaustified meaning as the enrichment. -/
-noncomputable def Environment.licenser : Environment → Licenser
-  | .named c => c.licenser
-  | .notThink => .scalar
-      ⟨⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
-        fun p P ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ⟩
-  | .notCertain => .scalar
-      ⟨⟨Accessibility, fun p ↦ Set p.W, fun _ ↦ Prop, fun p P ↦ p.w ∉ p.R.core P⟩,
-        fun p P ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P⟩
-  | .noOneThinks => .scalar
-      ⟨⟨Gajewski2007.People, fun p ↦ Set p.W, fun p ↦ Set p.W,
-          fun p P ↦ {w | ∀ x ∈ p.O, w ∉ (p.B x).core P}⟩,
-        fun p P ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)⟩
+open Context in
+/-- The environment is downward entailing with respect to the position of the item once what it
+asserts is conjoined with its implicatures and presuppositions, the condition on strict items
+that the paper adopts from Gajewski and from Chierchia. A negated predicate is counted with the
+implicature that exhaustification against its alternative gives it: the excluded middle for
+*think*, the existential dual for *be certain*. -/
+def Environment.EnrichedDE : Environment → Prop
+  | .negation => ∀ α, Antitone (Context.negation α)
+  | .everyRestrictor => ∀ p, Antitone (Context.universalRestrictor p)
+  | .notThink => ∀ p : Accessibility, Antitone fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ
+  | .notCertain => ∀ p : Accessibility,
+      Antitone fun P : Set p.W ↦ p.w ∉ p.R.core P ∧ p.w ∈ p.R.preimage P
+  | .noOneThinks => ∀ p : Gajewski2007.People,
+      Antitone fun P : Set p.W ↦ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B P)
 
-theorem carries_notThink : Environment.notThink.licenser.Carries .antiAdditive :=
-  ⟨⟨fun _ _ _ hab hb ha ↦ hb (core_mono hab ha),
-      fun h ↦ h ⟨Unit, .univ, ()⟩ (Set.empty_subset Set.univ)
-        (fun hc ↦ hc (Set.mem_univ ((), ()))) fun _ _ ↦ trivial⟩,
-    fun p ↦ ProjectivitySignature.holdsFor_antiAdd_iff.2
-      ⟨fun P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w),
-        eq_false fun ⟨⟨_, hu⟩, h⟩ ↦ h hu trivial⟩⟩
+theorem enrichedDE_notThink : Environment.notThink.EnrichedDE := fun p ↦
+  Negation.hasStrength_monotoneDecreasing.1
+    ((show Negation.HasStrength (fun P : Set p.W ↦ p.w ∈ p.R.dom ∩ p.R.core Pᶜ) .antiAdditive from
+      fun P Q ↦ propext (Set.ext_iff.1 (dom_inter_core_compl_union p.R P Q) p.w)).of_le bot_le)
 
-theorem not_carries_notCertain : ¬ Environment.notCertain.licenser.Carries .antiAdditive :=
-  fun h ↦ ((ProjectivitySignature.holdsFor_antiAdd_iff.1 (h.2 ⟨Bool, .univ, true⟩)).1.antitone
-    (Set.empty_subset {true})
+theorem not_enrichedDE_notCertain : ¬ Environment.notCertain.EnrichedDE :=
+  fun h ↦ (h ⟨Bool, .univ, true⟩ (Set.empty_subset {true})
     ⟨fun hc ↦ absurd (hc (Set.mem_univ (true, false))) (by simp), true, rfl, trivial⟩).2.elim
       fun _ hb ↦ hb.1
 
-theorem carries_noOneThinks : Environment.noOneThinks.licenser.Carries .antiAdditive :=
-  ⟨⟨fun _ _ _ hab _ hb x hx ha ↦ hb x hx (core_mono hab ha), fun h ↦
-      h ⟨Unit, Unit, .univ, fun _ ↦ .univ, ⟨(), trivial⟩⟩ (Set.empty_subset Set.univ)
-        (show () ∈ {w | ∀ x ∈ Set.univ, w ∉ SetRel.core (.univ : SetRel Unit Unit) ∅} from
-          fun _ _ hc ↦ hc (Set.mem_univ ((), ())))
-        () trivial fun _ _ ↦ trivial⟩,
-    fun p ↦ ProjectivitySignature.holdsFor_antiAdd_iff.2
-      ⟨Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B, by
-        obtain ⟨x, hx⟩ := p.nonempty
-        refine Set.eq_empty_of_forall_notMem fun w hw ↦ ?_
-        have hw' : w ∈ Trivalent.posExt (Gajewski2007.noOneNR p.O p.B Set.univ) := hw
-        rw [Gajewski2007.posExt_noOneNR] at hw'
-        simpa using Set.mem_iInter₂.1 hw' x hx⟩⟩
+theorem enrichedDE_noOneThinks : Environment.noOneThinks.EnrichedDE := fun p ↦
+  Negation.hasStrength_monotoneDecreasing.1
+    ((Gajewski2007.isAntiAdditive_posExt_noOneNR p.O p.B).of_le bot_le)
 
-instance (e : Environment) : Decidable (e.licenser.Carries .antiAdditive) :=
+instance (e : Environment) : Decidable e.EnrichedDE :=
   match e with
-  | .named c => inferInstanceAs (Decidable (c.licenser.Carries .antiAdditive))
-  | .notThink => isTrue carries_notThink
-  | .notCertain => isFalse not_carries_notCertain
-  | .noOneThinks => isTrue carries_noOneThinks
+  | .negation => isTrue (Context.hasStrength_negation .monotoneDecreasing)
+  | .everyRestrictor => isTrue
+      (Context.hasStrength_universalRestrictor_iff (s := .monotoneDecreasing) |>.2 (by decide))
+  | .notThink => isTrue enrichedDE_notThink
+  | .notCertain => isFalse not_enrichedDE_notCertain
+  | .noOneThinks => isTrue enrichedDE_noOneThinks
 
 /-! ### The paper's judgments -/
 
@@ -334,9 +323,9 @@ open English.PolarityItems in
 with *in weeks*, (117b), are not linked. -/
 def links : List (Datum × Link) :=
   [(ex_112a, ⟨until_, .notThink⟩), (ex_112b, ⟨until_, .notCertain⟩),
-    (ex_115, ⟨until_, .notThink⟩), (ex_117a, ⟨until_, .named .universalRestrictor⟩),
-    (ex_118, ⟨until_, .named .negation⟩), (ex_119, ⟨until_, .named .universalRestrictor⟩),
-    (ex_128, ⟨until_, .named .negation⟩), (ex_130, ⟨until_, .notThink⟩),
+    (ex_115, ⟨until_, .notThink⟩), (ex_117a, ⟨until_, .everyRestrictor⟩),
+    (ex_118, ⟨until_, .negation⟩), (ex_119, ⟨until_, .everyRestrictor⟩),
+    (ex_128, ⟨until_, .negation⟩), (ex_130, ⟨until_, .notThink⟩),
     (ex_160, ⟨until_, .noOneThinks⟩)]
 
 -- The words of each link's item occur in its example, so a link to the wrong item fails.
@@ -344,37 +333,23 @@ theorem links_attested :
     ∀ p ∈ links, ∀ w ∈ Datum.wordsOf p.2.item.form, w ∈ Datum.wordsOf p.1.primaryText := by
   decide +kernel
 
-private theorem links_strict :
-    ∀ p ∈ links, p.2.item.licensor = some .antiAdditive ∧ p.2.item.antiLicensor = none ∧
-      ¬ p.2.item.IsFCI := by
-  decide +kernel
-
-private theorem admits_iff (l : Datum × Link) (hl : l ∈ links) :
-    l.2.environment.licenser.Admits l.2.item ↔
-      l.2.environment.licenser.Carries .antiAdditive :=
-  have ⟨hs, ha, hf⟩ := links_strict l hl
-  Licenser.admits_iff_carries hs (by decide) ha hf
-
-private theorem links_carries :
-    ∀ p ∈ links, (p.2.environment ≠ .named .universalRestrictor →
-        (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Carries .antiAdditive)) ∧
-      (p.2.environment = .named .universalRestrictor →
-        p.1.judgment = .ungrammatical ∧ p.2.environment.licenser.Carries .antiAdditive) := by
-  decide +kernel
-
-/-- The licensing theory admits the strict NPI of each example in its environment exactly when the
-paper judges the example acceptable, the restrictor of a universal aside: negated *think* is
-anti-additive once enriched, and negated *be certain* is no longer downward entailing
-((112), (123)–(127)). -/
+/-- The condition is necessary: a strict NPI is acceptable only where its environment is still
+downward entailing once enriched, as negated *think* is, (112a), (118), (160). -/
 theorem judgments_predicted :
-    ∀ p ∈ links, p.2.environment ≠ .named .universalRestrictor →
-      (p.1.judgment = .acceptable ↔ p.2.environment.licenser.Admits p.2.item) :=
-  fun p hp hr ↦ ((links_carries p hp).1 hr).trans (admits_iff p hp).symm
+    ∀ p ∈ links, p.1.judgment = .acceptable → p.2.environment.EnrichedDE := by
+  decide +kernel
 
--- (117a), (119)
+-- (112b), (123), (127)
+theorem starred_excluded :
+    ∀ p ∈ links, p.2.environment ≠ .everyRestrictor →
+      p.1.judgment = .ungrammatical → ¬ p.2.environment.EnrichedDE := by
+  decide +kernel
+
+-- (117a), (119): the restrictor of a universal, here without its existential presupposition,
+-- meets the condition, and the examples are starred
 theorem restrictor_not_licensed :
-    ∀ p ∈ links, p.2.environment = .named .universalRestrictor →
-      p.1.judgment = .ungrammatical ∧ p.2.environment.licenser.Admits p.2.item :=
-  fun p hp hr ↦ ⟨((links_carries p hp).2 hr).1, (admits_iff p hp).2 ((links_carries p hp).2 hr).2⟩
+    ∀ p ∈ links, p.2.environment = .everyRestrictor →
+      p.1.judgment = .ungrammatical ∧ p.2.environment.EnrichedDE := by
+  decide +kernel
 
 end Romoli2013b

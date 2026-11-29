@@ -1,301 +1,781 @@
-[
-  {
-    "id": "buccolacrnic2021_ex2a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(2a)"},
-    "language": "stan1293",
-    "primaryText": "I doubt that Mary and any boy have blue eyes",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "distributive"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
+{
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the file."
   },
-  {
-    "id": "buccolacrnic2021_ex2b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(2b)"},
-    "language": "stan1293",
-    "primaryText": "John didn't drink any whisky and the soda",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "distributive"],
-      ["number", "mass"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex4a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(4a)"},
-    "language": "stan1293",
-    "primaryText": "I doubt that Mary or any boy has blue eyes",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "or"],
-      ["predicate", "distributive"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex4b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(4b)"},
-    "language": "stan1293",
-    "primaryText": "John didn't drink any whisky or the soda",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "or"],
-      ["predicate", "distributive"],
-      ["number", "mass"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex7a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(7a)"},
-    "language": "stan1293",
-    "primaryText": "I don't think that Mary and any boy here have ever laughed at my jokes",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "distributive"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex7b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(7b)"},
-    "language": "stan1293",
-    "primaryText": "I don't think that Mary and any boy here have ever collaborated",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "collective"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex8a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(8a)"},
-    "language": "stan1293",
-    "primaryText": "John didn't drink the soda and any whisky",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "distributive"],
-      ["number", "mass"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex8b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(8b)"},
-    "language": "stan1293",
-    "primaryText": "John didn't mix the soda and any whisky",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "collective"],
-      ["number", "mass"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex10a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(10a)"},
-    "language": "stan1293",
-    "primaryText": "I don't think that Mary and any boy here have ever laughed at each other's jokes",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "collective"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex10b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(10b)"},
-    "language": "stan1293",
-    "primaryText": "The zookeeper didn't put any monkey and the lion into the same cage",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "collective"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex10c",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(10c)"},
-    "language": "stan1293",
-    "primaryText": "John denies that Mary and any student of hers have ever written a paper together",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "collective"],
-      ["number", "singular"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex26",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(26)"},
-    "language": "stan1293",
-    "primaryText": "I don't think that the girls and any boys have blue eyes",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "distributive"],
-      ["number", "plural"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex29",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(29)"},
-    "language": "stan1293",
-    "primaryText": "I don't think that the girls and any boys have ever written a paper together",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["coordination", "and"],
-      ["predicate", "collective"],
-      ["number", "plural"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex32a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(32a)"},
-    "language": "stan1293",
-    "primaryText": "I don't have one colleague who has read any paper of mine",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["numeral", "one"],
-      ["predicate", "distributive"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex32b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(32b)"},
-    "language": "stan1293",
-    "primaryText": "I don't have four colleagues who have read any paper of mine",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["numeral", "four"],
-      ["predicate", "distributive"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex32c",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(32c)"},
-    "language": "stan1293",
-    "primaryText": "I don't have four colleagues who have written any paper together",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "paperFeatures": [
-      ["numeral", "four"],
-      ["predicate", "collective"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex37a",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(37a)"},
-    "language": "stan1293",
-    "primaryText": "Not all students did any homework",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["quantifier", "all"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "buccolacrnic2021_ex37b",
-    "source": {"bibkey": "buccola-crnic-2021", "paperLabel": "(37b)"},
-    "language": "stan1293",
-    "primaryText": "Mary doesn't always read any books",
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "ungrammatical",
-    "paperFeatures": [
-      ["quantifier", "always"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  }
-]
+  "features": [
+    {
+      "key": "coordination",
+      "lean": "coordination",
+      "type": "Coordination",
+      "doc": "The coordinator that joins the noun phrase of *any* with another noun phrase.",
+      "levels": [
+        {
+          "name": "and",
+          "label": "and",
+          "doc": "conjunction"
+        },
+        {
+          "name": "or",
+          "label": "or",
+          "doc": "disjunction"
+        }
+      ]
+    },
+    {
+      "key": "number",
+      "lean": "number",
+      "type": "Number",
+      "doc": "The number of the coordinated noun phrases.",
+      "levels": [
+        {
+          "name": "singular",
+          "label": "singular",
+          "doc": "singular count noun phrases"
+        },
+        {
+          "name": "mass",
+          "label": "mass",
+          "doc": "mass noun phrases"
+        },
+        {
+          "name": "plural",
+          "label": "plural",
+          "doc": "plural noun phrases"
+        }
+      ]
+    },
+    {
+      "key": "predicate",
+      "lean": "predicate",
+      "type": "Predicate",
+      "doc": "The class of the predicate that applies to the coordination or to the numeral phrase.",
+      "levels": [
+        {
+          "name": "distributive",
+          "label": "distributive",
+          "doc": "a predicate that holds of a plurality only if it holds of its parts"
+        },
+        {
+          "name": "collective",
+          "label": "collective",
+          "doc": "a predicate that can hold of a plurality without holding of its parts"
+        }
+      ]
+    },
+    {
+      "key": "numeral",
+      "lean": "numeral",
+      "type": "Numeral",
+      "doc": "The numeral above *any*.",
+      "levels": [
+        {
+          "name": "one",
+          "label": "one",
+          "doc": "*one*"
+        },
+        {
+          "name": "four",
+          "label": "four",
+          "doc": "*four*"
+        }
+      ]
+    },
+    {
+      "key": "quantifier",
+      "lean": "quantifier",
+      "type": "Quantifier",
+      "doc": "The universal quantifier above *any*.",
+      "levels": [
+        {
+          "name": "all",
+          "label": "all",
+          "doc": "*all*"
+        },
+        {
+          "name": "always",
+          "label": "always",
+          "doc": "*always*"
+        }
+      ]
+    }
+  ],
+  "inferences": [
+    {
+      "id": "buccolacrnic2021_inf23",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(23)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "It's not the case that the girls or the boys have blue eyes."
+      ],
+      "hypothesis": "It's not the case that the girls and the boys have blue eyes.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf24",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(24)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "It's not the case that the girls or the boys wrote a paper together."
+      ],
+      "hypothesis": "It's not the case that the girls and the boys wrote a paper together.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf27",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(27)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't think that the girls and some boys have blue eyes."
+      ],
+      "hypothesis": "I don't think that the girls and some tall boys have blue eyes.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf28",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(28)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't think that the girls or some boys have blue eyes."
+      ],
+      "hypothesis": "I don't think that the girls and some boys have blue eyes.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf30",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(30)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't think that the girls and some boys have written a paper together."
+      ],
+      "hypothesis": "I don't think that the girls and some tall boys have written a paper together.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf31",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(31)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't think that the girls or some boys have written a paper together."
+      ],
+      "hypothesis": "I don't think that the girls and some boys have written a paper together.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf33",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(33)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't have four colleagues who have read a paper of mine."
+      ],
+      "hypothesis": "I don't have four colleagues who have read a long paper of mine.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf34",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(34)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't have three colleagues who have read a paper of mine."
+      ],
+      "hypothesis": "I don't have four colleagues who have read a paper of mine.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf35",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(35)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't have four colleagues who have written a paper together."
+      ],
+      "hypothesis": "I don't have four colleagues who have written a long paper together.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf36",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(36)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "I don't have three colleagues who have written a paper together."
+      ],
+      "hypothesis": "I don't have four colleagues who have written a paper together.",
+      "label": "nonEntailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf38met",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(38)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No students met."
+      ],
+      "hypothesis": "Not all students met.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_inf38collaborated",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(38)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "No students collaborated."
+      ],
+      "hypothesis": "Not all students collaborated.",
+      "label": "entailment",
+      "comment": "",
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
+    {
+      "id": "buccolacrnic2021_ex2a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(2a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I doubt that Mary and any boy have blue eyes",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex2b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(2b)"
+      },
+      "language": "stan1293",
+      "primaryText": "John didn't drink any whisky and the soda",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "mass"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex4a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(4a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I doubt that Mary or any boy has blue eyes",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "or"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex4b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(4b)"
+      },
+      "language": "stan1293",
+      "primaryText": "John didn't drink any whisky or the soda",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "or"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "mass"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex7a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(7a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't think that Mary and any boy here have ever laughed at my jokes",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex7b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(7b)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't think that Mary and any boy here have ever collaborated",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "collective"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex8a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(8a)"
+      },
+      "language": "stan1293",
+      "primaryText": "John didn't drink the soda and any whisky",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "mass"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex8b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(8b)"
+      },
+      "language": "stan1293",
+      "primaryText": "John didn't mix the soda and any whisky",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "collective"
+        ],
+        [
+          "number",
+          "mass"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex10a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(10a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't think that Mary and any boy here have ever laughed at each other's jokes",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "collective"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex10b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(10b)"
+      },
+      "language": "stan1293",
+      "primaryText": "The zookeeper didn't put any monkey and the lion into the same cage",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "collective"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex10c",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(10c)"
+      },
+      "language": "stan1293",
+      "primaryText": "John denies that Mary and any student of hers have ever written a paper together",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "collective"
+        ],
+        [
+          "number",
+          "singular"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex26",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(26)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't think that the girls and any boys have blue eyes",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ],
+        [
+          "number",
+          "plural"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex29",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(29)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't think that the girls and any boys have ever written a paper together",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "coordination",
+          "and"
+        ],
+        [
+          "predicate",
+          "collective"
+        ],
+        [
+          "number",
+          "plural"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex32a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(32a)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't have one colleague who has read any paper of mine",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "numeral",
+          "one"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex32b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(32b)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't have four colleagues who have read any paper of mine",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "numeral",
+          "four"
+        ],
+        [
+          "predicate",
+          "distributive"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex32c",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(32c)"
+      },
+      "language": "stan1293",
+      "primaryText": "I don't have four colleagues who have written any paper together",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "paperFeatures": [
+        [
+          "numeral",
+          "four"
+        ],
+        [
+          "predicate",
+          "collective"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex37a",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(37a)"
+      },
+      "language": "stan1293",
+      "primaryText": "Not all students did any homework",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "quantifier",
+          "all"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "buccolacrnic2021_ex37b",
+      "source": {
+        "bibkey": "buccola-crnic-2021",
+        "paperLabel": "(37b)"
+      },
+      "language": "stan1293",
+      "primaryText": "Mary doesn't always read any books",
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "paperFeatures": [
+        [
+          "quantifier",
+          "always"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

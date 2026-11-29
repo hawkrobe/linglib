@@ -5,13 +5,12 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Pragmatics.SocialMeaning.Register
 public import Linglib.Syntax.Category.Pronoun.Basic
 
 /-!
 # Personal pronouns
 
-A personal pronoun is a pronoun with a register, the labels it agrees as and the cells of the
+A personal pronoun is a pronoun with the labels it agrees as and the cells of the
 pronoun paradigm it is used for. Its own person, number and gender name the cell it fills, where
 a grammar's table lists it, and by default it agrees as that and is used for that one cell. A
 polite pronoun departs from the default: Italian *Lei* fills the second person singular and
@@ -34,13 +33,12 @@ that function, its syncretisms the kernel, and paradigms are compared across lan
 
 ## Main definitions
 
-* `PersonalPronoun`: a pronoun with its register, the labels it agrees as and the cells it is
+* `PersonalPronoun`: a pronoun with the labels it agrees as and the cells it is
   used for.
 * `PersonalPronoun.forms I c`: the forms of the pronouns of `I` used for a cell at least as
   specific as `c`.
 * `PersonalPronoun.ofTable table f`: the pronoun of the form `f`, with the cases and the cells
   of every cell the table gives it.
-* `PersonalPronoun.toWord p`: the token of `p`, bearing the labels it agrees as.
 
 ## References
 
@@ -51,13 +49,10 @@ that function, its syncretisms the kernel, and paradigms are compared across lan
 
 @[expose] public section
 
-/-- A personal pronoun is a `Pronoun` with its register, the labels it agrees as and the cells of
+/-- A personal pronoun is a `Pronoun` with the labels it agrees as and the cells of
 the pronoun paradigm it is used for. -/
 @[ext]
 structure PersonalPronoun extends Pronoun where
-  /-- The register. Japanese *boku* is an informal first person, and Korean *geu* a third person
-  of written narrative. -/
-  register : SocialMeaning.Register := .neutral
   /-- The person, number and gender the form has formally, those a verb, a clitic or a
   reflexive takes from it, by default its own. Italian *Lei*, used for the second person
   singular, is formally a third person feminine singular, and K'iche' *alaq*, used for the
@@ -100,8 +95,8 @@ variable {C : Type*} (person : C → Person) (clusivity : C → Option Clusivity
 clusivity, number and gender of each. -/
 def ofCells (s : Finset C) (f : String) : PersonalPronoun :=
   { toPronoun := .ofCells person clusivity number gender case s f,
-    cells := s.image fun c ↦ .ofFeatures (.of (person := some (person c))
-      (clusivity := clusivity c) (number := number c) (gender := gender c)) }
+    cells := s.image fun c ↦ .of (person := some (person c))
+      (clusivity := clusivity c) (number := number c) (gender := gender c) }
 
 /-- The personal pronoun `f` of a table, filling every cell the table gives it. -/
 def ofTable [Fintype C] (table : C → Finset String) (f : String) : PersonalPronoun :=
@@ -116,16 +111,5 @@ def ofTableAt [Fintype C] {κ : Type*} [DecidableEq κ] (key : C → κ) (k : κ
     ((Morphology.formCellsOf table f).filter (key · = k)) f
 
 end Table
-
-/-! ### The pronoun as a token -/
-
-/-- A personal pronoun's token bears the labels the pronoun agrees as, with its case, and is of
-UD pronoun type `Prs`. -/
-def toWord (p : PersonalPronoun) : Morphology.Word :=
-  { form := p.form, cat := .PRON,
-    features := .of (person := p.agreement.person) (clusivity := p.agreement.clusivity)
-      (number := p.agreement .number) (gender := p.agreement .gender) (case := p.case)
-      (pronType := some .Prs) }
-
 
 end PersonalPronoun

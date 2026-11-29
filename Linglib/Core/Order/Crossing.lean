@@ -4,6 +4,7 @@ public import Linglib.Core.Order.RelSeries
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Hom.Bounded
 public import Mathlib.Order.Interval.Set.OrdConnected
+public import Mathlib.Order.LatticeIntervals
 public import Mathlib.Order.UpperLower.Basic
 
 /-!
@@ -21,18 +22,20 @@ order-connected set that contains neither `⊥` nor `⊤`.
 ## Main definitions
 
 * `Order.Enters`, `Order.Leaves`, `Order.Crosses`: the three predicates above.
-* `Order.StaysIn`: `γ` sends every position into `R`.
-* `Order.Reaches`, `Order.Departs`: `γ` is in `R` at its last position only, or at its first
-  position only.
-* `Order.Approaches`, `Order.Recedes`: `γ` stays outside `R`, and a given function on `α`
-  strictly decreases along `γ`, or strictly increases.
 
 ## Main results
 
 * `Order.enters_iff_ordConnected`: `γ` enters `R` if and only if `γ ⁻¹' R` is an order-connected
   set that contains `⊤` and not `⊥`.
-* `Order.Enters.entries_eq`, `Order.Enters.exits_eq`: a relation series that enters `R` has one
-  entry into `R` and no exit from it. The other predicates have similar lemmas.
+* `Order.enters_iff_of_monotone`: a monotone map enters an upper set if and only if its ends lie
+  on opposite sides of it.
+* `Order.enters_comp_ofDual`: a map traversed the other way enters `R` if and only if the map
+  leaves `R`.
+* `Order.enters_compl`: a map enters the complement of `R` if and only if it leaves `R`.
+* `Order.crosses_iff_exists_enters_leaves`: a map crosses `R` if and only if at some position its
+  initial segment enters `R` and its final segment leaves `R`.
+* `Order.Enters.entries_eq`, `Order.Crosses.entries_eq`: a relation series that enters `R`, or
+  crosses it, has one step into `R`.
 -/
 
 @[expose] public section
@@ -41,8 +44,7 @@ namespace Order
 
 open OrderDual Set
 
-variable {ι κ α β : Type*} [LinearOrder ι] [BoundedOrder ι] [LinearOrder κ] [BoundedOrder κ]
-  (γ : ι → α) (R : Set α)
+variable {ι α : Type*} [LinearOrder ι] [BoundedOrder ι] (γ : ι → α) (R : Set α)
 
 /-- `γ` enters `R`: it starts outside `R`, ends inside it, and stays inside once in. -/
 def Enters : Prop := IsUpperSet (γ ⁻¹' R) ∧ γ ⊥ ∉ R ∧ γ ⊤ ∈ R
@@ -53,48 +55,7 @@ def Leaves : Prop := IsLowerSet (γ ⁻¹' R) ∧ γ ⊥ ∈ R ∧ γ ⊤ ∉ R
 /-- `γ` crosses `R`: it starts and ends outside `R` and is inside it over one stretch. -/
 def Crosses : Prop := (γ ⁻¹' R).OrdConnected ∧ (γ ⁻¹' R).Nonempty ∧ γ ⊥ ∉ R ∧ γ ⊤ ∉ R
 
-/-- `γ` reaches `R`: it is inside `R` at its last position only. -/
-def Reaches : Prop := γ ⁻¹' R = {⊤} ∧ (⊥ : ι) ≠ ⊤
-
-/-- `γ` departs from `R`: it is inside `R` at its first position only. -/
-def Departs : Prop := γ ⁻¹' R = {⊥} ∧ (⊥ : ι) ≠ ⊤
-
-/-- `γ` stays in `R`: it is inside `R` throughout. -/
-def StaysIn : Prop := ∀ i, γ i ∈ R
-
-/-- `γ` approaches `R`: it is outside `R` throughout and nearer to it by `d` at each later
-position, of which it has more than one. -/
-def Approaches (d : α → β) [Preorder β] : Prop :=
-  (∀ i, γ i ∉ R) ∧ StrictAnti (d ∘ γ) ∧ (⊥ : ι) ≠ ⊤
-
-/-- `γ` recedes from `R`: it is outside `R` throughout and farther from it by `d` at each later
-position, of which it has more than one. -/
-def Recedes (d : α → β) [Preorder β] : Prop :=
-  (∀ i, γ i ∉ R) ∧ StrictMono (d ∘ γ) ∧ (⊥ : ι) ≠ ⊤
-
 variable {R γ}
-
-theorem Reaches.enters (h : Reaches γ R) : Enters γ R := by
-  obtain ⟨hS, hne⟩ := h
-  refine ⟨?_, fun h ↦ ?_, ?_⟩
-  · rw [hS, ← Ici_top]; exact .Ici ⊤
-  · have : (⊥ : ι) ∈ γ ⁻¹' R := h
-    rw [hS] at this
-    exact hne this
-  · show ⊤ ∈ γ ⁻¹' R; rw [hS]; rfl
-
-theorem Departs.leaves (h : Departs γ R) : Leaves γ R := by
-  obtain ⟨hS, hne⟩ := h
-  refine ⟨?_, ?_, fun h ↦ ?_⟩
-  · rw [hS, ← Iic_bot]; exact .Iic ⊥
-  · show ⊥ ∈ γ ⁻¹' R; rw [hS]; rfl
-  · have : (⊤ : ι) ∈ γ ⁻¹' R := h
-    rw [hS] at this
-    exact hne this.symm
-
-/-- No map both enters and leaves a set. -/
-theorem Enters.not_leaves (h : Enters γ R) : ¬ Leaves γ R :=
-  fun h' ↦ h'.2.2 h.2.2
 
 /-- A map enters `R` if and only if the positions it sends into `R` are one stretch that
 includes the last position and not the first. -/
@@ -110,7 +71,74 @@ theorem leaves_iff_ordConnected :
   ⟨fun h ↦ ⟨h.1.ordConnected, h.2⟩, fun ⟨h, h₀, h₁⟩ ↦
     ⟨fun _ _ hab hb ↦ h.out h₀ hb ⟨bot_le, hab⟩, h₀, h₁⟩⟩
 
-/-! ### Entries and exits of a series -/
+/-- A monotone map enters an upper set if and only if its ends lie on opposite sides of it. -/
+theorem enters_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsUpperSet R) :
+    Enters γ R ↔ γ ⊥ ∉ R ∧ γ ⊤ ∈ R :=
+  and_iff_right (hR.preimage hγ)
+
+/-- A monotone map leaves a lower set if and only if its ends lie on opposite sides of it. -/
+theorem leaves_iff_of_monotone [Preorder α] (hγ : Monotone γ) (hR : IsLowerSet R) :
+    Leaves γ R ↔ γ ⊥ ∈ R ∧ γ ⊤ ∉ R :=
+  and_iff_right (hR.preimage hγ)
+
+/-! ### Complement -/
+
+/-- A map enters the complement of `R` if and only if it leaves `R`. -/
+theorem enters_compl : Enters γ Rᶜ ↔ Leaves γ R := by
+  simp only [Enters, Leaves, preimage_compl, isUpperSet_compl, mem_compl_iff, not_not]
+
+/-- A map leaves the complement of `R` if and only if it enters `R`. -/
+theorem leaves_compl : Leaves γ Rᶜ ↔ Enters γ R := by
+  simp only [Enters, Leaves, preimage_compl, isLowerSet_compl, mem_compl_iff, not_not]
+
+/-! ### Reversal -/
+
+/-- A map traversed the other way, on the dual order of positions, enters `R` if and only if the
+map leaves `R`. -/
+theorem enters_comp_ofDual : Enters (γ ∘ ofDual) R ↔ Leaves γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  simp only [Enters, Leaves, h, isUpperSet_preimage_ofDual_iff, Function.comp_apply, ofDual_bot,
+    ofDual_top]
+  tauto
+
+/-- A map traversed the other way leaves `R` if and only if the map enters `R`. -/
+theorem leaves_comp_ofDual : Leaves (γ ∘ ofDual) R ↔ Enters γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  simp only [Enters, Leaves, h, isLowerSet_preimage_ofDual_iff, Function.comp_apply, ofDual_bot,
+    ofDual_top]
+  tauto
+
+/-- A map crosses `R` if and only if it does so traversed the other way. -/
+theorem crosses_comp_ofDual : Crosses (γ ∘ ofDual) R ↔ Crosses γ R := by
+  have h : (γ ∘ ofDual) ⁻¹' R = ofDual ⁻¹' (γ ⁻¹' R) := rfl
+  simp only [Crosses, h, ordConnected_dual, Function.comp_apply, ofDual_bot, ofDual_top,
+    OrderDual.ofDual.surjective.nonempty_preimage]
+  tauto
+
+/-! ### Initial and final segments -/
+
+/-- A map crosses `R` if and only if at some position its initial segment enters `R` and its
+final segment leaves `R`. -/
+theorem crosses_iff_exists_enters_leaves :
+    Crosses γ R ↔
+      ∃ c : ι, Enters (fun i : Set.Iic c ↦ γ (i : ι)) R ∧
+        Leaves (fun i : Set.Ici c ↦ γ (i : ι)) R := by
+  constructor
+  · rintro ⟨hc, ⟨c, hcR⟩, h₀, h₁⟩
+    exact ⟨c, ⟨fun i j hij hi ↦ hc.out hi hcR ⟨hij, j.2⟩, h₀, hcR⟩,
+      ⟨fun i j hji hi ↦ hc.out hcR hi ⟨j.2, hji⟩, hcR, h₁⟩⟩
+  · rintro ⟨c, he, hl⟩
+    have hcR : γ c ∈ R := he.2.2
+    refine ⟨⟨fun i hi k hk j hj ↦ ?_⟩, ⟨c, hcR⟩, he.2.1, hl.2.2⟩
+    rcases le_total j c with hjc | hcj
+    · rcases le_total i c with hic | hci
+      · exact he.1 (show (⟨i, hic⟩ : Set.Iic c) ≤ ⟨j, hjc⟩ from hj.1) hi
+      · exact le_antisymm hjc (hci.trans hj.1) ▸ hcR
+    · rcases le_total c k with hck | hkc
+      · exact hl.1 (show (⟨j, hcj⟩ : Set.Ici c) ≤ ⟨k, hck⟩ from hj.2) hk
+      · exact le_antisymm (hj.2.trans hkc) hcj ▸ hcR
+
+/-! ### Steps of a series into a set -/
 
 section Counts
 
@@ -118,9 +146,11 @@ open RelSeries
 
 variable {r : SetRel α α} {p : RelSeries r} {R : Set α}
 
+/-- A series that enters `R` has no step out of it. -/
 theorem Enters.exits_eq (h : Enters p R) : p.exits R = 0 :=
   stepCount_eq_zero_iff.2 fun _ hi ↦ hi.2 (h.1 Fin.castSucc_lt_succ.le hi.1)
 
+/-- A series that enters `R` has one step into it. -/
 theorem Enters.entries_eq (h : Enters p R) : p.entries R = 1 := by
   classical
   have h0 : p.head ∉ R := h.2.1
@@ -128,21 +158,9 @@ theorem Enters.entries_eq (h : Enters p R) : p.entries R = 1 := by
   have := entries_add_head R p
   simpa [h.exits_eq, h0, h1] using this
 
+/-- A series that leaves `R` has no step into it. -/
 theorem Leaves.entries_eq (h : Leaves p R) : p.entries R = 0 :=
   stepCount_eq_zero_iff.2 fun _ hi ↦ hi.1 (h.1 Fin.castSucc_lt_succ.le hi.2)
-
-theorem Leaves.exits_eq (h : Leaves p R) : p.exits R = 1 := by
-  classical
-  have h0 : p.head ∈ R := h.2.1
-  have h1 : p.last ∉ R := h.2.2
-  have := entries_add_head R p
-  simpa [h.entries_eq, h0, h1] using this.symm
-
-theorem StaysIn.entries_eq (h : StaysIn p R) : p.entries R = 0 :=
-  stepCount_eq_zero_iff.2 fun _ hi ↦ hi.1 (h _)
-
-theorem StaysIn.exits_eq (h : StaysIn p R) : p.exits R = 0 :=
-  stepCount_eq_zero_iff.2 fun _ hi ↦ hi.2 (h _)
 
 /-- A series that crosses `R` has one step into it. -/
 theorem Crosses.entries_eq (h : Crosses p R) : p.entries R = 1 := by
@@ -161,14 +179,6 @@ theorem Crosses.entries_eq (h : Crosses p R) : p.entries R = 1 := by
       | zero => exact h0
       | succ i ih => exact fun hi ↦ stepCount_eq_zero_iff.1 hz i ⟨ih, hi⟩
     exact hall k hk
-
-/-- A series that crosses `R` has one step out of it. -/
-theorem Crosses.exits_eq (h : Crosses p R) : p.exits R = 1 := by
-  classical
-  have h0 : p.head ∉ R := h.2.2.1
-  have h1 : p.last ∉ R := h.2.2.2
-  have := entries_add_head R p
-  simpa [h.entries_eq, h0, h1] using this.symm
 
 end Counts
 

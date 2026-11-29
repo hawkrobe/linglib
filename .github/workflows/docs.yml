@@ -26,6 +26,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+          # The whole history, from which the pages credit each item to who committed it.
+          fetch-depth: 0
 
       - name: Free disk space
         run: |
@@ -188,7 +190,7 @@ jobs:
         run: python3 scripts/check_examples.py
 
       - name: Export human checks
-        run: python3 scripts/checks.py status --json > .lake/build/checks.json
+        run: python3 scripts/checks.py status --json --texts Linglib.Semantics.Negation Linglib.Semantics.Polarity > .lake/build/checks.json
 
       - name: Compose site
         run: |
@@ -206,6 +208,12 @@ jobs:
           # /docs-new/, where the study pages were previewed, forwards to them.
           python3 scripts/gen_docs_pages.py --out .lake/build/doc-site/docs --check \
             --redirect .lake/build/doc-site/docs-new --checks .lake/build/checks.json
+          # The text pages, written over the pages above at the same addresses: a source's items
+          # as a text to read at its study's address, and each file with a text at its own, each
+          # item with the Lean that states it. /docs/ becomes their front page, the topics are
+          # under /docs/topics/, and the addresses they had under /wiki/ forward to them.
+          python3 scripts/gen_checks_pages.py --checks .lake/build/checks.json \
+            --out .lake/build/doc-site
           # The dependency map at /taproot/, a development page that nothing links to and that asks
           # not to be indexed. It is absent when the steps that build it did not run.
           if [ -f .lake/build/taproot-map/index.html ]; then

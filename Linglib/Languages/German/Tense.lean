@@ -4,7 +4,6 @@ public import Linglib.Languages.German.Verbs
 public import Linglib.Syntax.Category.Verb.Tense
 public import Linglib.Semantics.ArgumentStructure.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
-public import Linglib.Pragmatics.SocialMeaning.Register
 
 /-!
 # German tense forms
@@ -19,7 +18,7 @@ change of state, and with *haben* otherwise; the auxiliaries *sein* and *haben* 
 own perfect with themselves.
 
 The past and the perfect overlap in meaning, and the choice between them is largely one of
-register: narration is in the past in written German and in the perfect in speech. In South
+medium: narration is in the past in written German and in the perfect in speech. In South
 Germany, Austria and Switzerland the past is practically never used in everyday speech. Colloquial
 speech, in the South and now more widely, forms the pluperfect with the perfect of the auxiliary,
 the double perfect *hat gesehen gehabt*, and sometimes with its pluperfect, *hatte gesehen
@@ -40,7 +39,6 @@ gehabt*; these complex pluperfects are not accepted as standard.
   standard language, the colloquial complex pluperfects, and the forms of southern speech;
   `German.PrincipalParts.tenseForm_isSome_iff` shows that the first two are exactly the forms
   that German realizes.
-* `German.register`: the register of a form as a narrative tense.
 
 ## Implementation notes
 
@@ -108,7 +106,7 @@ def perfectAuxiliary (v : Verb) (fr : ArgumentFrame) : PerfectAuxiliary :=
 
 /-- A directional phrase makes an intransitive verb take *sein* (§12.3.2c). -/
 theorem perfect_withPath_intransitive (v : Verb) {p : Locative}
-    (hv : v.TakesSpatial) (hp : p.mode.direction ≠ .place) :
+    (hv : v.valency.TakesSpatial) (hp : p.mode.direction ≠ .place) :
     perfectAuxiliary (v.withPath p) .intransitive = .be := by
   simp [perfectAuxiliary, _root_.Verb.direction_withPath hv hp, ArgumentFrame.intransitive,
     ArgumentFrame.HasNominal]
@@ -116,7 +114,7 @@ theorem perfect_withPath_intransitive (v : Verb) {p : Locative}
 /-- The verbs of manner of motion select a directional phrase: every entry that displaces its
 subject with no direction takes a spatial complement (§12.3.2c). -/
 theorem takesSpatial_of_direction_eq_place :
-    ∀ v ∈ Verbs.allVerbs, v.direction = some .place → v.TakesSpatial := by
+    ∀ v ∈ Verbs.allVerbs, v.direction = some .place → v.valency.TakesSpatial := by
   decide
 
 /-- The principal parts of a verb entry on a frame, its basic frame by default, are its stem
@@ -225,11 +223,6 @@ theorem PrincipalParts.tenseForm_isSome_iff (v : PrincipalParts) (f : Tense.Form
 
 theorem southernTenseForms_subset : southernTenseForms ⊆ tenseForms ++ complexPluperfects := by
   decide
-
-/-- As a narrative tense the past belongs to written German and the complex pluperfects to
-colloquial speech, and the other forms are unmarked. -/
-def register (f : Tense.Form) : SocialMeaning.Register :=
-  if f = .simplePast then .formal else if f ∈ complexPluperfects then .informal else .neutral
 
 open Verbs in
 theorem perfectAuxiliary_mem : ∀ v ∈ allVerbs, v.perfectAuxiliaries.Nonempty →

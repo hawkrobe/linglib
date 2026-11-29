@@ -212,7 +212,7 @@ theorem mem_paths_to_from [Preorder α] (place : Option Locative.Configuration �
     · exact absurd hk (by decide)
   · simp only [English.Adpositions.from_, Finset.mem_singleton] at hf
     subst hf
-    exact Iff.rfl
+    exact Locative.Shape.mem_paths_coinitial
 
 /-! ### Route prepositions (§4.1.2) -/
 
@@ -291,11 +291,13 @@ theorem toPP_not_quantized {x a b : Loc} (ha : a ≠ x) (hb : b ≠ x) :
   have hp : Path.ofPoints a [x] ∈ toPP {x} := by
     have key : ∀ i : Fin 2, Path.ofPoints a [x] i ∈ ({x} : Set Loc) ↔ i = ⊤ := by
       intro i; fin_cases i <;> simp [Path.ofPoints, ha, Fin.top_eq_last]
-    exact Order.Reaches.enters ⟨Set.ext key, (by decide : (⊥ : Fin 2) ≠ ⊤)⟩
+    exact ⟨fun i j hij hi ↦ (key j).2 (top_le_iff.1 ((key i).1 hi ▸ hij)),
+      fun h ↦ absurd ((key ⊥).1 h) (by decide), (key ⊤).2 rfl⟩
   have hq : Path.ofPoints b [a, x] ∈ toPP {x} := by
     have key : ∀ i : Fin 3, Path.ofPoints b [a, x] i ∈ ({x} : Set Loc) ↔ i = ⊤ := by
       intro i; fin_cases i <;> simp [Path.ofPoints, ha, hb, Fin.top_eq_last, Fin.ext_iff]
-    exact Order.Reaches.enters ⟨Set.ext key, (by decide : (⊥ : Fin 3) ≠ ⊤)⟩
+    exact ⟨fun i j hij hi ↦ (key j).2 (top_le_iff.1 ((key i).1 hi ▸ hij)),
+      fun h ↦ absurd ((key ⊥).1 h) (by decide), (key ⊤).2 rfl⟩
   exact h hp hq (fun he ↦ by simpa [Path.ofPoints] using congrArg RelSeries.length he)
     (Path.le_iff_infix.mpr ⟨[b], [], by simp⟩)
 
@@ -326,7 +328,9 @@ a measure on which *towards* has paths to concatenate. -/
 theorem bounded_iff_telic [Preorder α] {d : Loc → α} {a b c : Loc} (hab : d b < d a)
     (hbc : d c < d b) (R : Set Loc) :
     ∀ e ∈ Examples.all, ∀ ph ∈ e.parse? "preposition" prepositions,
-      ∀ t ∈ e.parse? "aspect" [("telic", true), ("atelic", false)],
+      ∀ t ∈ (Examples.aspect e).map fun
+        | .telic => true
+        | .atelic => false,
         (Bounded Concat (ph.denotation R d) ↔ t = true) := by
   have key : ∀ ph : Phrase, Bounded Concat (ph.denotation R d) ↔ ph ≠ .towards := by
     rintro (_ | _ | _ | _)
