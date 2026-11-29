@@ -1,0 +1,149 @@
+module
+
+public import Linglib.Pragmatics.BidirectionalOT.Basic
+
+/-!
+# The mutual recursion of the two principles
+
+In the weak version of bidirection as [blutner-2000] states it, the speaker's side is evaluated
+against the pairs the hearer's side keeps and the hearer's against those the speaker's keeps: `Q`
+collects the pairs that `I` does not block for the speaker, the Q-principle, and `I` the pairs
+that `Q` does not block for the hearer, the I-principle.
+
+## Main definitions
+
+* `BidirectionalOT.IsWeakSolution`: a solution of the mutual recursion.
+
+## Main results
+
+* `BidirectionalOT.IsWeakSolution.eq_of_forall_not_hearer`: when the hearer has no preferences,
+  the mutual recursion is one step of the speaker's side.
+* `BidirectionalOT.IsWeakSolution.unique`: a well-founded preference gives the mutual recursion at
+  most one solution.
+* `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when each of the two has transitive
+  preferences, the pairs satisfying both principles of the recursion are the super-optimal pairs.
+
+## References
+
+* [blutner-2000]
+* [jaeger-2002]
+-/
+
+@[expose] public section
+
+namespace BidirectionalOT
+
+open Function OrderDual
+open OrderHom hiding id
+
+universe u v
+
+variable {X : Type*} {F : Type u} {M : Type v} {α : Type*}
+
+open Preferences
+
+/-! ### Blutner's mutual recursion -/
+
+section Weak
+
+variable (pairs : Set (F × M)) (P : Preferences F M)
+
+/-- In the weak version of bidirection `Q` collects the pairs that `I` does not block for the
+speaker and `I` the pairs that `Q` does not block for the hearer. -/
+def IsWeakSolution (Q I : Set (F × M)) : Prop :=
+  unblockedSet P.speaker pairs I = Q ∧ unblockedSet P.hearer pairs Q = I
+
+theorem exists_isWeakSolution : ∃ Q I, IsWeakSolution pairs P Q I :=
+  let Φ : Set (F × M) →o Set (F × M) :=
+    ⟨unblockedSet P.speaker pairs ∘ unblockedSet P.hearer pairs,
+      (unblockedSet_antitone _ pairs).comp (unblockedSet_antitone _ pairs)⟩
+  ⟨Φ.gfp, unblockedSet P.hearer pairs Φ.gfp, Φ.map_gfp, rfl⟩
+
+namespace IsWeakSolution
+
+variable {pairs P} {Q I Q' I' : Set (F × M)} {p : F × M}
+
+theorem mem_left (h : IsWeakSolution pairs P Q I) :
+    p ∈ Q ↔ p ∈ pairs ∧ ¬ Blocks P.speaker I p := by
+  rw [← h.1, mem_unblockedSet]
+
+theorem mem_right (h : IsWeakSolution pairs P Q I) :
+    p ∈ I ↔ p ∈ pairs ∧ ¬ Blocks P.hearer Q p := by
+  rw [← h.2, mem_unblockedSet]
+
+theorem left_subset (h : IsWeakSolution pairs P Q I) : Q ⊆ pairs := fun _ hx ↦ (h.mem_left.1 hx).1
+
+theorem right_subset (h : IsWeakSolution pairs P Q I) : I ⊆ pairs := fun _ hx ↦ (h.mem_right.1 hx).1
+
+theorem strongOptimalSet_subset_inter (h : IsWeakSolution pairs P Q I) :
+    strongOptimalSet pairs P ⊆ Q ∩ I := fun _ hp ↦
+  ⟨h.mem_left.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_any_iff ..).2 (.inl (hb.mono h.right_subset)))⟩,
+    h.mem_right.2 ⟨hp.1, fun hb ↦ hp.2 ((blocks_any_iff ..).2 (.inr (hb.mono h.left_subset)))⟩⟩
+
+/-- When the hearer has no preferences, the hearer's side keeps the whole generator and the
+speaker's side the strongly optimal pairs. -/
+theorem eq_of_forall_not_hearer (hh : ∀ q p, ¬ P.hearer q p) (h : IsWeakSolution pairs P Q I) :
+    I = pairs ∧ Q = strongOptimalSet pairs P := by
+  have hI : I = pairs := by
+    rw [← h.2]
+    exact Set.ext fun p ↦ and_iff_left fun ⟨q, _, hq⟩ ↦ hh q p hq
+  refine ⟨hI, ?_⟩
+  rw [← h.1, hI]
+  exact Set.ext fun p ↦ and_congr_right fun _ ↦ not_congr
+    ⟨fun hb ↦ (blocks_any_iff ..).2 (.inl hb),
+      fun hb ↦ ((blocks_any_iff ..).1 hb).resolve_right fun ⟨q, _, hq⟩ ↦ hh q p hq⟩
+
+/-- With a well-founded preference, the mutual recursion has at most one solution: a
+disagreement with no disagreement preferred to it is decided by the agreement below it. -/
+theorem unique (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I)
+    (h' : IsWeakSolution pairs P Q' I') : Q = Q' ∧ I = I' := by
+  suffices hall : ∀ p, (p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I') from
+    ⟨Set.ext fun p ↦ (hall p).1, Set.ext fun p ↦ (hall p).2⟩
+  by_contra hne
+  have hD : {p | ¬ ((p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I'))}.Nonempty := not_forall.1 hne
+  have hDp : {p | ¬ ((p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I'))} ⊆ pairs := fun p hp ↦
+    by_contra fun hpG ↦ hp ⟨by simp [h.mem_left, h'.mem_left, hpG],
+      by simp [h.mem_right, h'.mem_right, hpG]⟩
+  obtain ⟨p, hp, hmin⟩ := hwf.exists_forall_not hDp hD
+  have hbelow : ∀ q, P.any q p → (q ∈ Q ↔ q ∈ Q') ∧ (q ∈ I ↔ q ∈ I') :=
+    fun q hq ↦ not_not.1 fun hn ↦ hmin q hn hq
+  exact hp ⟨by rw [h.mem_left, h'.mem_left, blocks_congr fun q hq ↦ (hbelow q (.inl hq)).2],
+    by rw [h.mem_right, h'.mem_right, blocks_congr fun q hq ↦ (hbelow q (.inr hq)).1]⟩
+
+/-- Along a transitive relation, `B` and `A ∩ B` block the same pairs, where `A` is what `B` leaves
+unblocked: a blocker in `B` with no blocker in `B` preferred to it is itself unblocked by `B`. -/
+private theorem blocks_inter_iff {r : F × M → F × M → Prop} [IsTrans (F × M) r]
+    (hwf : pairs.WellFoundedOn r) {A B : Set (F × M)} (hA : unblockedSet r pairs B = A)
+    (hB : B ⊆ pairs) : Blocks r (A ∩ B) p ↔ Blocks r B p := by
+  refine ⟨.mono Set.inter_subset_right, fun hb ↦ ?_⟩
+  obtain ⟨q, ⟨hqB, hqp⟩, hmin⟩ := hwf.exists_forall_not (s := {q ∈ B | r q p})
+    ((Set.sep_subset _ _).trans hB) hb
+  exact ⟨q, ⟨hA ▸ ⟨hB hqB, fun ⟨s, hsB, hsq⟩ ↦ hmin s ⟨hsB, _root_.trans hsq hqp⟩ hsq⟩, hqB⟩, hqp⟩
+
+variable [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hearer]
+
+/-- The pairs satisfying both principles are a fixed point of the blocking step. -/
+theorem isFixedPt_inter (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I) :
+    IsFixedPt (unblockedSet P.any pairs) (Q ∩ I) := by
+  ext p
+  have hq := blocks_inter_iff (r := P.speaker) (p := p)
+    (hwf.mono (fun _ _ ↦ Or.inl) subset_rfl) h.1 h.right_subset
+  have hi := blocks_inter_iff (r := P.hearer) (p := p)
+    (hwf.mono (fun _ _ ↦ Or.inr) subset_rfl) h.2 h.left_subset
+  rw [Set.inter_comm] at hi
+  simp only [mem_unblockedSet, Set.mem_inter_iff, h.mem_left, h.mem_right, blocks_any_iff,
+    not_or, hq, hi]
+  tauto
+
+/-- When each of the two has transitive preferences and preference is well-founded on the
+generator, the pairs satisfying both principles of the mutual recursion are exactly the
+super-optimal pairs. -/
+theorem inter_eq_superoptimalSet (hwf : pairs.WellFoundedOn P.any)
+    (h : IsWeakSolution pairs P Q I) : Q ∩ I = superoptimalSet pairs P :=
+  eq_superoptimalSet_of_isFixedPt pairs P hwf (h.isFixedPt_inter hwf)
+
+end IsWeakSolution
+
+end Weak
+
+end BidirectionalOT
