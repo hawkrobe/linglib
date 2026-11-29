@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Genericity.Frequency
+public import Linglib.Semantics.Quantifier.Frequency
 public import Linglib.Semantics.Quantifier.Predicative
 public import Linglib.Semantics.Exhaustification.Cover
 public import Linglib.Logic.Trivalent.Connectives
@@ -76,7 +76,7 @@ conjunction.
 
 namespace Guerrini2026b
 
-open Finset Genericity Quantifier Exhaustification MeasureTheory
+open Finset Nonmonotonic Quantifier Exhaustification MeasureTheory
 open scoped ENNReal
 
 variable {ι E T W : Type*} [DecidableEq ι] {P Q : Finset ι}
@@ -218,7 +218,7 @@ theorem like_individual (hG : ∀ S, G {(j, t)} S ↔ (j, t) ∈ S) :
   rw [like, BE_individual, Set.singleton_prod_singleton]
   exact hG _
 
-theorem like_individual_gen {N : Normality (E × T)} (h : (N.normal {(j, t)}).Nonempty) :
+theorem like_individual_gen {N : Selection (E × T)} (h : (N.select {(j, t)}).Nonempty) :
     like N.gen F {t} d P (individual j) ↔ d ≤ sim P (F (j, t)) :=
   like_individual fun _ ↦ N.gen_singleton_iff h
 
@@ -242,9 +242,9 @@ theorem like_some_anti (hG : G.RestrictorAntitone) (h : L' ⊆ L)
   like_some.2 (hG _ (Set.prod_mono h subset_rfl) (like_some.1 hL))
 
 -- (83): *like a typical lawyer*
-theorem like_some_iff_gen_normal {N : Normality (E × T)} (h : IsIdempotentElem N) :
-    like N.gen F C d P (Det.some L) ↔ N.gen (N.normal (L ×ˢ C)) {c | d ≤ sim P (F c)} :=
-  like_some.trans (N.gen_normal_iff h).symm
+theorem like_some_iff_gen_normal {N : Selection (E × T)} (h : IsIdempotentElem N) :
+    like N.gen F C d P (Det.some L) ↔ N.gen (N.select (L ×ˢ C)) {c | d ≤ sim P (F c)} :=
+  like_some.trans (N.gen_select_iff h).symm
 
 -- (109): a disjunctive complement restricts the generic determiner by a union
 theorem like_sup :
@@ -275,7 +275,7 @@ private theorem mem_minimals_true {c : Bool × Unit} :
 
 -- (72), (73): with the non-British lawyers the more normal, neither statement entails the other
 theorem exists_like_some_not_like_some :
-    ∃ (N : Normality (Bool × Unit)) (F : Bool × Unit → Finset Bool) (P P' : Finset Bool),
+    ∃ (N : Selection (Bool × Unit)) (F : Bool × Unit → Finset Bool) (P P' : Finset Bool),
       (like N.gen F .univ 1 P (Det.some .univ) ∧ ¬ like N.gen F .univ 1 P (Det.some {true})) ∧
         ¬ like N.gen F .univ 1 P' (Det.some .univ) ∧ like N.gen F .univ 1 P' (Det.some {true}) := by
   have h₀ : ¬ (1 : ℚ) ≤ 0 := by norm_num
@@ -300,7 +300,7 @@ private def gait : Bool × Bool → Finset (Fin 3)
 
 -- (132): John now is like Bob, who is usually as John is now, and Bob now is not like John
 theorem exists_like_not_symm :
-    ∃ (N : Normality (Bool × Bool)) (F : Bool × Bool → Finset (Fin 3)),
+    ∃ (N : Selection (Bool × Bool)) (F : Bool × Bool → Finset (Fin 3)),
       like N.gen F .univ 1 (F (false, false)) (individual true) ∧
         ¬ like N.gen F .univ 1 (F (true, false)) (individual false) := by
   refine ⟨.restrict {c | c.2 = true}, gait, ?_, fun h ↦ ?_⟩
@@ -324,7 +324,7 @@ variable (F : W → E × T → Finset ι) (C : Set T) (d : ℚ) (P : W → Finse
 
 section Normality
 
-variable (N : W → Normality (E × T))
+variable (N : W → Selection (E × T))
 
 set_option quotPrecheck false in
 local notation "𝓛" => fun Q : Quantifier E ↦ {w | like (N w).gen (F w) C d (P w) Q}

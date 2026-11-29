@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Logic.Trivalent.Connectives
-public import Linglib.Semantics.Genericity.Normality
+public import Linglib.Semantics.Quantifier.Generic
+public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Data.Examples.KadmonLandman1993
 public import Linglib.Languages.English.PolarityItems
 public import Mathlib.Data.Set.Basic
@@ -292,14 +293,14 @@ theorem widenAlong_precise_eq_empty {Property : Type*}
 K&L §4.1.1: a generic is a universal restricted by a vague set of properties, "An owl hunts mice"
 being ∀ ↾ X_owl(Owl)(Hunts mice), (158) and (159), which (161) glosses as *all normal owls hunt
 mice*, with what counts as normal inherently vague. The vague set plays the part of GEN's
-normality: a precisification induces a `Genericity.Normality`, whose normal owls are the owls
+normality: a precisification induces a `Nonmonotonic.Selection`, whose normal owls are the owls
 with its properties, and the generic under a precisification is GEN under that normality.
 Exception tolerance is the freedom to choose another precisification. -/
 
 /-- Under the normality a precisification induces (161), the normal instances of a restrictor are
 those with every property of the precisification. -/
 def precisificationNormality {Property Entity : Type*} (apply : Property → Set Entity) :
-    Set Property → Genericity.Normality Entity :=
+    Set Property → Nonmonotonic.Selection Entity :=
   fun v ↦ .restrict (domainOf v apply)
 
 /-- Under one precisification, the generic (159) holds when every instance of the restrictor with

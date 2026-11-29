@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Genericity.Frequency
+public import Linglib.Semantics.Quantifier.Frequency
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Quantifier.Counting
 
@@ -10,7 +10,7 @@ public import Linglib.Semantics.Quantifier.Counting
 Cohen's inductivist semantics makes a generic sentence a probability judgment within the
 alternatives to its scope: on the absolute reading the probability of the scope given the
 restrictor exceeds one half, on the relative reading it exceeds the probability of the scope. The
-absolute reading is [conservative](##Genericity.conservative_freq) and, on a uniform measure,
+absolute reading is [conservative](##Quantifier.conservative_freq) and, on a uniform measure,
 [is *most*](##Cohen1999.gen_uniformOn_univ); the relative one is
 [positive correlation](##Cohen1999.genRelative_iff_mul_lt), hence symmetric and not conservative.
 Unrestricted homogeneity [admits only the exceptionless cases](##Cohen1999.homogeneous_iff), so
@@ -47,7 +47,7 @@ the final truth conditions ask for the threshold in the cells of salient partiti
 
 namespace Cohen1999
 
-open Genericity Quantifier Quantifier.Det MeasureTheory ProbabilityTheory Set Function
+open Nonmonotonic Quantifier Quantifier.Det MeasureTheory ProbabilityTheory Set Function
 open scoped ENNReal Finset
 
 variable {α ι : Type*} [MeasurableSpace α] (μ : Measure α)

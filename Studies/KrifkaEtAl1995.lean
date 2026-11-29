@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Genericity.Normality
+public import Linglib.Semantics.Quantifier.Generic
+public import Linglib.Semantics.Conditionals.Generic
 
 /-!
 # Krifka et al. (1995): the semantics of the generic operator
@@ -9,8 +10,8 @@ public import Linglib.Semantics.Genericity.Normality
 them are stated here over a type `X` of cases, with restrictors and matrices sets of cases.
 
 On *relevant quantification* GEN quantifies universally over the cases of the restrictor in a
-contextually given set, `Genericity.Normality.restrict`. On the *prototype* analysis it quantifies
-over the typical cases of the restrictor, where typicality is any `Genericity.Normality`. On the
+contextually given set, `Nonmonotonic.Selection.restrict`. On the *prototype* analysis it quantifies
+over the typical cases of the restrictor, where typicality is any `Nonmonotonic.Selection`. On the
 *modal* analysis GEN is evaluated with a modal base `B` and an ordering source `p`, and we
 define `modalGen B p R S` to hold when every case `u ∈ B ∩ R` has a case `v ∈ B` at least as
 normal, `v ≤ u`, such that `S` holds of every case at least as normal as `v`.
@@ -31,7 +32,7 @@ matrices are not closed under intersection (`exists_modalGen_not_inter`).
   antecedent restricts the modal base throughout is `Conditional.variablyStrictImp`. The rule of
   [heim-1982] that the paper compares its clause with quantifies over the accessible cases of
   the restrictor at least as normal as every other, which on a total preorder are the normal
-  cases of `(Normality.minimals p).comp (Normality.restrict B)`.
+  cases of `(Selection.minimals p).comp (Selection.restrict B)`.
 
 ## TODO
 
@@ -47,27 +48,27 @@ matrices are not closed under intersection (`exists_modalGen_not_inter`).
 
 namespace KrifkaEtAl1995
 
-open Genericity Conditional Set
+open Nonmonotonic Conditional Set
 
-variable {X : Type*} {N : Normality X} {B R R' S S' : Set X} {p : Preorder X}
+variable {X : Type*} {N : Selection X} {B R R' S S' : Set X} {p : Preorder X}
 
 /-! ### Relevant quantification and prototypes -/
 
 -- (74)
 theorem exists_mem_gen_not_subset :
-    ∃ (N : Normality Bool) (R S : Set Bool), N.gen R S ∧ ¬ R ⊆ S :=
+    ∃ (N : Selection Bool) (R S : Set Bool), N.gen R S ∧ ¬ R ⊆ S :=
   ⟨.restrict {true}, univ, {true}, fun _ hx ↦ hx.1,
     fun h ↦ Bool.false_ne_true (h (mem_univ false))⟩
 
 /-- (79): restricted to the cases of its own matrix, every generic is true. -/
-theorem gen_restrict_self : (Normality.restrict S).gen R S :=
+theorem gen_restrict_self : (Selection.restrict S).gen R S :=
   inter_subset_left
 
 /-- (82): two generics with one restrictor whose matrices are disjoint on it make every generic
 with that restrictor true. -/
 theorem gen_of_disjoint (hS : N.gen R S) (hS' : N.gen R S') (h : Disjoint (R ∩ S) S')
     (T : Set X) : N.gen R T := by
-  simp [N.normal_eq_empty_of_disjoint hS hS' h]
+  simp [N.select_eq_empty_of_disjoint hS hS' h]
 
 /-! ### The modal analysis -/
 
@@ -90,13 +91,13 @@ theorem restrictorAntitone_modalGen : (modalGen B p).RestrictorAntitone :=
 /-- The modal analysis is the GEN of no normality: over two cases of which the more normal is not
 a case of the restrictor, a matrix true of that case alone holds and the empty matrix does not. -/
 theorem not_exists_gen_eq_modalGen :
-    ¬ ∃ N : Normality Bool, N.gen = modalGen univ inferInstance := by
+    ¬ ∃ N : Selection Bool, N.gen = modalGen univ inferInstance := by
   rintro ⟨N, hN⟩
   have h : N.gen {true} {false} := by
     rw [hN]
     exact fun u _ ↦ ⟨false, trivial, Bool.false_le u, fun w hw ↦ le_bot_iff.1 hw⟩
   have h' : N.gen {true} ∅ := fun x hx ↦
-    Bool.noConfusion ((N.normal_subset _ hx).symm.trans (h hx))
+    Bool.noConfusion ((N.select_subset _ hx).symm.trans (h hx))
   rw [hN] at h'
   obtain ⟨v, -, -, hv⟩ := h' true ⟨trivial, rfl⟩
   exact hv v le_rfl
