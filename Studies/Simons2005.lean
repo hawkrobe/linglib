@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.MinimalCovering
-public import Studies.KratzerShimoyama2002
+public import Linglib.Semantics.Exhaustification.DomainAlternatives
 
 /-!
 # Simons (2005): Dividing things up: the semantics of *or* and the modal/*or* interaction
@@ -13,7 +13,7 @@ when the singing and the dancing worlds super cover the accessible worlds, and *
 dance* when they super cover some of them, which holds exactly when
 [each disjunct is possible](##Simons2005.mem_may_iff). The modals are thus Kratzer and Shimoyama's
 with their distribution requirement
-[built into the truth conditions](##Simons2005.mem_may_iff_kann_and_distribution). Unembedded,
+[built into the truth conditions](##Simons2005.mem_may_iff_diamond_and_freeChoice). Unembedded,
 *φ or ψ* is true at a world of a set the disjuncts super cover, which is
 [classical disjunction of consistent disjuncts](##Simons2005.mem_orCoordination_iff), and the
 pragmatic Genuineness constraint, that the set lie among the speaker's epistemic possibilities,
@@ -31,10 +31,10 @@ from the modal's domain (§6.2).
 
 ## Implementation notes
 
-* Propositions are sets of worlds and the accessible worlds are `R w`. The propositions of
-  [kratzer-shimoyama-2002] are predicates on worlds and their accessibility a relation, reached
-  through `SetRel.cgraph R`. The appendix adapts the truth conditions to Kratzer's semantics
-  by replacing the accessible worlds with the g-closest worlds, which is a choice of `R`.
+* Propositions are sets of worlds and the accessible worlds are `R w`. The modal operators take an
+  accessibility relation, reached through `SetRel.cgraph R`. The appendix adapts the truth
+  conditions to Kratzer's semantics by replacing the accessible worlds with the g-closest worlds,
+  which is a choice of `R`.
 * The No Total Overlap constraint (107) is mathlib's `IsAntichain (· ⊆ ·)` on the disjuncts.
 * The unification of fn. 10 applied to a single proposition makes `MUST[φ]` require the accessible
   worlds to be nonempty ([`mem_must_singleton_iff`](##Simons2005.mem_must_singleton_iff)), which
@@ -58,7 +58,7 @@ from the modal's domain (§6.2).
 
 namespace Simons2005
 
-open MinimalCovering ModalLogic
+open MinimalCovering ModalLogic Exhaustification
 
 variable {W : Type*}
 
@@ -91,34 +91,31 @@ theorem mem_must_singleton_iff {p : Set W} : w ∈ must R {p} ↔ (R w).Nonempty
 theorem must_subset_may : must R C ⊆ may R C :=
   fun _ h ↦ ⟨_, subset_rfl, h⟩
 
-/-- `MAY` is the possibility of [kratzer-shimoyama-2002] together with their distribution
-requirement, that each alternative be possible (p. 278). -/
-theorem mem_may_iff_kann_and_distribution :
-    w ∈ may R C ↔ C.Nonempty ∧
-      KratzerShimoyama2002.possibly (.cgraph R) {p | {w | p w} ∈ C} w ∧
-      KratzerShimoyama2002.distribution (.cgraph R) {p | {w | p w} ∈ C} w := by
-  simp only [mem_may_iff, KratzerShimoyama2002.possibly, KratzerShimoyama2002.distribution,
-    Diamond, SetRel.mem_cgraph]
+/-- `MAY` is the possibility that some disjunct holds together with the distribution requirement
+of [kratzer-shimoyama-2002], that each disjunct be possible (p. 278). -/
+theorem mem_may_iff_diamond_and_freeChoice :
+    w ∈ may R C ↔ C.Nonempty ∧ ◇[.cgraph R] (claim (fun v c ↦ v ∈ c) C) w ∧
+      FreeChoice (.cgraph R) w C fun v c ↦ v ∈ c := by
+  simp only [mem_may_iff, claim, FreeChoice, Diamond, SetRel.mem_cgraph]
   refine ⟨fun ⟨⟨c, hc⟩, h⟩ ↦ ⟨⟨c, hc⟩, ?_, fun c hc ↦ ?_⟩,
     fun ⟨hC, _, h⟩ ↦ ⟨hC, fun c hc ↦ ?_⟩⟩
   · obtain ⟨v, hvc, hvR⟩ := h c hc
-    exact ⟨v, hvR, (· ∈ c), hc, hvc⟩
+    exact ⟨v, hvR, c, hc, hvc⟩
   · obtain ⟨v, hvc, hvR⟩ := h _ hc
     exact ⟨v, hvR, hvc⟩
-  · obtain ⟨v, hvR, hvc⟩ := h (· ∈ c) hc
+  · obtain ⟨v, hvR, hvc⟩ := h c hc
     exact ⟨v, hvc, hvR⟩
 
 -- p. 278
-theorem mem_must_iff_muss_and_distribution :
-    w ∈ must R C ↔ C.Nonempty ∧
-      KratzerShimoyama2002.necessarily (.cgraph R) {p | {w | p w} ∈ C} w ∧
-      KratzerShimoyama2002.distribution (.cgraph R) {p | {w | p w} ∈ C} w := by
-  simp only [must, IsSuperCover, Set.mem_ofPred_eq, KratzerShimoyama2002.necessarily,
-    KratzerShimoyama2002.distribution, Box, Diamond, SetRel.mem_cgraph]
+theorem mem_must_iff_box_and_freeChoice :
+    w ∈ must R C ↔ C.Nonempty ∧ □[.cgraph R] (claim (fun v c ↦ v ∈ c) C) w ∧
+      FreeChoice (.cgraph R) w C fun v c ↦ v ∈ c := by
+  simp only [must, IsSuperCover, Set.mem_ofPred_eq, claim, FreeChoice, Box, Diamond,
+    SetRel.mem_cgraph]
   refine and_congr_right fun _ ↦ and_comm.trans (and_congr (forall_congr' fun v ↦ ?_)
-    (Set.ofPred_bijective.surjective.forall.trans (forall₂_congr fun c _ ↦ ?_)))
-  · exact ⟨fun h hv ↦ let ⟨c, hc, hvc⟩ := h hv; ⟨(· ∈ c), hc, hvc⟩,
-      fun h hv ↦ let ⟨_, hc, hvc⟩ := h hv; ⟨_, hc, hvc⟩⟩
+    (forall₂_congr fun c _ ↦ ?_))
+  · exact ⟨fun h hv ↦ let ⟨c, hc, hvc⟩ := h hv; ⟨c, hc, hvc⟩,
+      fun h hv ↦ let ⟨c, hc, hvc⟩ := h hv; ⟨c, hc, hvc⟩⟩
   · exact ⟨fun ⟨v, hvc, hvR⟩ ↦ ⟨v, hvR, hvc⟩, fun ⟨v, hvR, hvc⟩ ↦ ⟨v, hvc, hvR⟩⟩
 
 /-! ### Jane's permissions and obligations (§2)

@@ -33,6 +33,9 @@ enrichment of the possibility of the claim.
 
 ## Main results
 
+* `freeChoice_of_diamond_claim`, `freeChoice_of_box_claim` — over any set, Free Choice holds where
+  the claim is possible, or necessary with some world accessible, and the claim over each proper
+  subdomain gives the claim over the rest.
 * `freeChoice_iff_of_isGreatest` — over a domain with a greatest member and a scope closed under
   parts, Free Choice is the possibility of the greatest member.
 * `notMem_exhIE_subdomain_iff` — anti-exhaustivity is the negated innocent pre-exhaustification
@@ -61,20 +64,63 @@ namespace Exhaustification
 
 open ModalLogic SetRel
 
-variable {W' W E : Type*} (R : SetRel W' W) (w : W') (D : Finset E) (Q : W → E → Prop)
+variable {W' W E : Type*} (R : SetRel W' W) (w : W')
 
 /-- The existential claim over the subdomain `S` says that some member of `S` is a witness. -/
-def claim (S : Finset E) (v : W) : Prop := ∃ x ∈ S, Q v x
+def claim (Q : W → E → Prop) (S : Set E) (v : W) : Prop := ∃ x ∈ S, Q v x
 
 /-- Free Choice holds when every member of the domain is a witness in some accessible world. -/
-def FreeChoice : Prop := ∀ x ∈ D, ◇[R] (Q · x) w
+def FreeChoice (D : Set E) (Q : W → E → Prop) : Prop := ∀ x ∈ D, ◇[R] (Q · x) w
 
 /-- Over a domain with a greatest member, such as the sums of a number-neutral noun, Free Choice
 for a scope closed under parts says only that the greatest member is a witness in some accessible
 world. -/
-theorem freeChoice_iff_of_isGreatest [Preorder E] {m : E} (hm : IsGreatest (D : Set E) m)
+theorem freeChoice_iff_of_isGreatest (D : Set E) (Q : W → E → Prop) [Preorder E] {m : E}
+    (hm : IsGreatest D m)
     (hQ : ∀ v, IsLowerSet {x | Q v x}) : FreeChoice R w D Q ↔ ◇[R] (Q · m) w :=
   ⟨fun h ↦ h m hm.1, fun ⟨v, hv, hmv⟩ _ hx ↦ ⟨v, hv, hQ v (hm.2 hx) hmv⟩⟩
+
+section Set
+
+variable {R w} {D : Set E} {Q : W → E → Prop}
+
+theorem claim_mono : Monotone (claim Q) := fun _ _ h _ ⟨x, hx, hq⟩ ↦ ⟨x, h hx, hq⟩
+
+/-- Free Choice holds where the claim is possible and the possibility of the claim over a proper
+subdomain gives its possibility over the rest of the domain. -/
+theorem freeChoice_of_diamond_claim (h : ◇[R] (claim Q D) w)
+    (hI : ∀ S ⊂ D, ◇[R] (claim Q S) w → ◇[R] (claim Q (D \ S)) w) : FreeChoice R w D Q := by
+  intro x hx
+  by_cases hs : ◇[R] (claim Q (D \ {x})) w
+  · obtain ⟨v, hv, y, hy, hq⟩ := hI _ (Set.sdiff_singleton_ssubset.2 hx) hs
+    rw [sdiff_sdiff_eq_self (Set.singleton_subset_iff.2 hx)] at hy
+    exact ⟨v, hv, Set.mem_singleton_iff.1 hy ▸ hq⟩
+  · obtain ⟨v, hv, y, hy, hq⟩ := h
+    by_cases e : y = x
+    · exact ⟨v, hv, e ▸ hq⟩
+    · exact (hs ⟨v, hv, y, ⟨hy, e⟩, hq⟩).elim
+
+/-- Free Choice holds where the claim is necessary, some world is accessible, and the necessity
+of the claim over a proper subdomain gives its necessity over the rest of the domain. -/
+theorem freeChoice_of_box_claim (h : □[R] (claim Q D) w)
+    (hI : ∀ S ⊂ D, □[R] (claim Q S) w → □[R] (claim Q (D \ S)) w) (hw : ∃ v, w ~[R] v) :
+    FreeChoice R w D Q := by
+  intro x hx
+  by_cases hs : □[R] (claim Q (D \ {x})) w
+  · obtain ⟨v, hv⟩ := hw
+    obtain ⟨y, hy, hq⟩ := hI _ (Set.sdiff_singleton_ssubset.2 hx) hs v hv
+    rw [sdiff_sdiff_eq_self (Set.singleton_subset_iff.2 hx)] at hy
+    exact ⟨v, hv, Set.mem_singleton_iff.1 hy ▸ hq⟩
+  · simp only [Box, not_forall] at hs
+    obtain ⟨v, hv, hn⟩ := hs
+    obtain ⟨y, hy, hq⟩ := h v hv
+    by_cases e : y = x
+    · exact ⟨v, hv, e ▸ hq⟩
+    · exact (hn ⟨y, ⟨hy, e⟩, hq⟩).elim
+
+end Set
+
+variable (D : Finset E) (Q : W → E → Prop)
 
 section Witnesses
 
@@ -186,15 +232,15 @@ theorem subdomainAlternatives_singletons_subset (hD : 1 < D.card) :
 /-- The negated pre-exhaustified alternative for `S`: if `S` is possible, so is the rest
 of the domain. -/
 def AntiExhaustivity (S : Finset E) : Prop :=
-  ◇[R] (claim Q S) w → ◇[R] (claim Q (D \ S)) w
+  ◇[R] (claim Q S) w → ◇[R] (claim Q ↑(D \ S)) w
 
 /-- For a singleton, anti-exhaustivity denies that its member is the only possible member of the
 domain, the possibility of that member exhaustified against the possibility of each other one. -/
 theorem antiExhaustivity_singleton_iff {a : E} :
     AntiExhaustivity R w D Q {a} ↔
       ¬ (◇[R] (Q · a) w ∧ ∀ x ∈ D, ◇[R] (Q · x) w → x = a) := by
-  simp only [AntiExhaustivity, claim, Diamond, Finset.mem_singleton, exists_eq_left,
-    Finset.mem_sdiff, not_and, not_forall]
+  simp only [AntiExhaustivity, claim, Diamond, Finset.mem_coe, Finset.mem_singleton,
+    exists_eq_left, Finset.mem_sdiff, not_and, not_forall]
   exact ⟨fun h hv ↦ let ⟨v, hv', x, ⟨hx, hxa⟩, hq⟩ := h hv; ⟨x, hx, ⟨v, hv', hq⟩, hxa⟩,
     fun h hv ↦ let ⟨x, hx, ⟨v, hv', hq⟩, hxa⟩ := h hv; ⟨v, hv', x, ⟨hx, hxa⟩, hq⟩⟩
 
@@ -227,7 +273,7 @@ theorem modalVariation_of_box [∀ v, DecidablePred (Q v)] (hw : ∃ v, w ~[R] v
   obtain ⟨v, hv⟩ := hw
   obtain ⟨a, ha, hqa⟩ := h v hv
   have := hc {a} (Finset.mem_image_of_mem _ ha)
-  simp only [Box, claim, Finset.mem_singleton, exists_eq_left, not_forall] at this
+  simp only [Box, claim, Finset.mem_coe, Finset.mem_singleton, exists_eq_left, not_forall] at this
   obtain ⟨v', hv', hna⟩ := this
   exact ⟨v, hv, v', hv', fun h =>
     hna (Finset.mem_filter.1 (h ▸ Finset.mem_filter.2 ⟨ha, hqa⟩ : a ∈ witnesses D Q v')).2⟩
@@ -348,9 +394,9 @@ end Family
 
 theorem mem_exhIE_subdomain_iff (h : Separating D fun x ↦ {v | ◇[R] (Q · x) v})
     (hS₀ : S₀ ∈ subdomainAlternatives .proper D) :
-    w ∈ exhᴵᴱ ((fun S ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
+    w ∈ exhᴵᴱ ((fun S : Finset E ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
         {v | ◇[R] (claim Q S₀) v} ↔
-      ◇[R] (claim Q S₀) w ∧ ¬ ◇[R] (claim Q (D \ S₀)) w := by
+      ◇[R] (claim Q S₀) w ∧ ¬ ◇[R] (claim Q ↑(D \ S₀)) w := by
   have key := mem_exhIE_biUnion_subdomain_iff (w := w) h hS₀
   simp only [← setOf_diamond_claim] at key
   exact key
@@ -363,7 +409,9 @@ theorem freeChoice_iff_forall_antiExhaustivity (h : ◇[R] (claim Q D) w) :
   rw [antiExh_biUnion _ (let ⟨_, _, x, hx, _⟩ := h; ⟨x, hx⟩)] at key
   simp only [Set.mem_iInter₂, Set.mem_iUnion₂, Set.mem_ofPred_eq, exists_prop,
     ← diamond_claim_iff, h, true_and] at key
-  rw [FreeChoice, key]
+  rw [FreeChoice]
+  simp only [Finset.mem_coe]
+  rw [key]
   exact forall_congr' fun S ↦ by
     rw [mem_subdomainAlternatives_proper, Finset.ssubset_iff_subset_ne, AntiExhaustivity]; tauto
 
@@ -371,7 +419,7 @@ theorem freeChoice_iff_forall_antiExhaustivity (h : ◇[R] (claim Q D) w) :
 when the possibilities of the members are separated. -/
 theorem notMem_exhIE_subdomain_iff (h : Separating D fun x ↦ {v | ◇[R] (Q · x) v})
     (hS₀ : S₀ ∈ subdomainAlternatives .proper D) :
-    w ∉ exhᴵᴱ ((fun S ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
+    w ∉ exhᴵᴱ ((fun S : Finset E ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
         {v | ◇[R] (claim Q S₀) v} ↔ AntiExhaustivity R w D Q S₀ := by
   rw [mem_exhIE_subdomain_iff h hS₀, AntiExhaustivity]
   tauto
@@ -379,7 +427,8 @@ theorem notMem_exhIE_subdomain_iff (h : Separating D fun x ↦ {v | ◇[R] (Q ·
 theorem freeChoice_of_forall_notMem_exhIE (h : Separating D fun x ↦ {v | ◇[R] (Q · x) v})
     (hw : ◇[R] (claim Q D) w)
     (hs : ∀ S ∈ subdomainAlternatives .proper D,
-      w ∉ exhᴵᴱ ((fun S ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
+      w ∉ exhᴵᴱ
+        ((fun S : Finset E ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
         {v | ◇[R] (claim Q S) v}) :
     FreeChoice R w D Q :=
   (freeChoice_iff_forall_antiExhaustivity hw).2 fun S hS ↦
@@ -390,7 +439,7 @@ alternative without innocent exclusion is contradictory, when the possibilities 
 are separated. -/
 theorem exh_subdomain_eq_empty (h : Separating D fun x ↦ {v | ◇[R] (Q · x) v})
     (hS₀ : S₀ ∈ subdomainAlternatives .proper D) (h2 : 1 < S₀.card) :
-    exh ((fun S ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
+    exh ((fun S : Finset E ↦ {v | ◇[R] (claim Q S) v}) '' ↑(subdomainAlternatives .proper D))
       {v | ◇[R] (claim Q S₀) v} = ∅ := by
   have key := exh_biUnion_subdomain_eq_empty h hS₀ h2
   simp only [← setOf_diamond_claim] at key

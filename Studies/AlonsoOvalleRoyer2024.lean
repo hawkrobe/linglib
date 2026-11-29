@@ -185,9 +185,9 @@ theorem claim_atoms_iff : Claim atoms s e w ↔ w.Nonempty ∧ ∀ x, ∃ v ∈ 
 
 omit [DecidableEq ι] in
 theorem freeChoice_sums_iff [Nonempty ι] :
-    FreeChoice s.projection e sums Took ↔ univ ∈ s.worlds e := by
-  rw [freeChoice_iff_of_isGreatest s.projection e sums Took ⟨by simp, fun y _ ↦ subset_univ y⟩
-    fun _ _ _ hba ha ↦ Subset.trans hba ha]
+    FreeChoice s.projection e (sums : Finset (Finset ι)) Took ↔ univ ∈ s.worlds e := by
+  rw [freeChoice_iff_of_isGreatest s.projection e (sums : Finset (Finset ι)) Took
+    ⟨by simp, fun y _ ↦ subset_univ y⟩ fun _ _ _ hba ha ↦ Subset.trans hba ha]
   simp [Diamond, Scenario.projection, Took]
 
 omit [DecidableEq ι] in
@@ -195,7 +195,7 @@ omit [DecidableEq ι] in
 in which everything was: *maybe all did*. -/
 theorem claim_sums_iff [Nonempty ι] : Claim sums s e w ↔ w.Nonempty ∧ univ ∈ s.worlds e := by
   rw [Claim, ModalExists, freeChoice_sums_iff]
-  simp only [claim, mem_filter, mem_univ, true_and, Took]
+  simp only [claim, mem_coe, mem_filter, mem_univ, true_and, Took]
   exact and_congr_left' ⟨fun ⟨y, hy, hyw⟩ ↦ hy.mono hyw, fun h ↦ ⟨w, h, subset_rfl⟩⟩
 
 omit [Fintype ι] [DecidableEq ι] in

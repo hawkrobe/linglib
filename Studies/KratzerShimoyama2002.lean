@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Functor
 public import Mathlib.Data.Set.Lattice.Bounded
-public import Linglib.Logic.Modal.Basic
+public import Linglib.Semantics.Exhaustification.DomainAlternatives
 public import Linglib.Languages.Japanese.Determiners
 public import Linglib.Data.Examples.KratzerShimoyama2002
 
@@ -45,7 +45,9 @@ nearest operator over it: *irgendein* carries `[∃]` and an in situ wh-phrase `
 Hamblin functional application is mathlib's `Set.seq`, and singleton denotations are `{f}`; the
 sentential operators and the modals return singleton sets. A modal is stated for an accessibility
 relation on any type of worlds and for a fixed set of alternatives, where the source evaluates
-the alternatives of the scope at the world of the modal. The strengthening reason is strict
+the alternatives of the scope at the world of the modal; what it says is the modal of the
+existential claim over the alternatives, and the distribution requirement is Free Choice over
+them. The strengthening reason is strict
 entailment between the two claims, and the exhaustivity inference of a claim over `S` is the
 negation of the same claim over `A \ S`. The operator an intervener carries is a function on the
 interveners of the example rows, and the rows are keyed by the intervener and, in a multiple
@@ -63,8 +65,7 @@ question, by its order relative to the wh-phrase. Locators follow the 2002 manus
 
 namespace KratzerShimoyama2002
 
-open ModalLogic
-open SetRel
+open ModalLogic SetRel Exhaustification
 
 /-! ### Hamblin composition (§2, §3) -/
 
@@ -183,11 +184,12 @@ theorem subset_irgend (den : Set E → Set E) (D : Set E) : den D ⊆ irgend den
 
 /-- `possibly R A` is what *kann* over the propositional alternatives `A` says: some alternative
 is true at an accessible world. -/
-def possibly (R : SetRel W W) (A : Set (W → Prop)) : W → Prop := ◇[R] fun w ↦ ∃ p ∈ A, p w
+def possibly (R : SetRel W W) (A : Set (W → Prop)) : W → Prop := ◇[R] (claim (fun w p ↦ p w) A)
 
 /-- `necessarily R A` is what *muss* over the propositional alternatives `A` says: at every
 accessible world some alternative is true. -/
-def necessarily (R : SetRel W W) (A : Set (W → Prop)) : W → Prop := □[R] fun w ↦ ∃ p ∈ A, p w
+def necessarily (R : SetRel W W) (A : Set (W → Prop)) : W → Prop :=
+  □[R] (claim (fun w p ↦ p w) A)
 
 /-- `kann R A` is *kann* over the propositional alternatives `A`. -/
 def kann (R : SetRel W W) (A : Set (W → Prop)) : Set (W → Prop) := {possibly R A}
@@ -195,30 +197,31 @@ def kann (R : SetRel W W) (A : Set (W → Prop)) : Set (W → Prop) := {possibly
 /-- `muss R A` is *muss* over the propositional alternatives `A`. -/
 def muss (R : SetRel W W) (A : Set (W → Prop)) : Set (W → Prop) := {necessarily R A}
 
-/-- `distribution R A w` is the distribution requirement, that every alternative is possible. -/
+/-- `distribution R A w` is the distribution requirement, that every alternative is possible:
+Free Choice over the propositional alternatives. -/
 def distribution (R : SetRel W W) (A : Set (W → Prop)) (w : W) : Prop :=
-  ∀ p ∈ A, ◇[R] p w
+  FreeChoice R w A fun w p ↦ p w
 
 variable (R : SetRel W W)
 
 @[simp] theorem possibly_singleton (p : W → Prop) : possibly R {p} = ◇[R] p := by
-  simp [possibly]
+  unfold possibly claim; simp
 
 @[simp] theorem necessarily_singleton (p : W → Prop) : necessarily R {p} = □[R] p := by
-  simp [necessarily]
+  unfold necessarily claim; simp
 
 theorem possibly_mono : Monotone (possibly R (W := W)) :=
-  fun _ _ h _ ⟨v, hv, p, hp, hpv⟩ ↦ ⟨v, hv, p, h hp, hpv⟩
+  fun _ _ h ↦ diamond_mono R (claim_mono h)
 
 theorem necessarily_mono : Monotone (necessarily R (W := W)) :=
-  fun _ _ h _ hw v hv ↦ let ⟨p, hp, hpv⟩ := hw v hv; ⟨p, h hp, hpv⟩
+  fun _ _ h ↦ box_mono R (claim_mono h)
 
 -- §7: a modal over alternatives is the modal over their existential closure
 theorem kann_opExists (A : Set (W → Prop)) : kann R (opExists A) = kann R A := by
-  simp [kann, possibly, opExists]
+  unfold kann possibly claim opExists; simp
 
 theorem muss_opExists (A : Set (W → Prop)) : muss R (opExists A) = muss R A := by
-  simp [muss, necessarily, opExists]
+  unfold muss necessarily claim opExists; simp
 
 -- §6
 theorem not_distribution_of_muss :
@@ -278,10 +281,10 @@ theorem implicature_pair (hc : Monotone c) {p q : W → Prop} (h : p ≠ q) :
 variable (p q : W → Prop)
 
 theorem possibly_pair : possibly R {p, q} w ↔ ◇[R] (fun w ↦ p w ∨ q w) w := by
-  simp [possibly]
+  unfold possibly claim; simp
 
 theorem necessarily_pair : necessarily R {p, q} w ↔ □[R] (fun w ↦ p w ∨ q w) w := by
-  simp [necessarily]
+  unfold necessarily claim; simp
 
 variable {p q}
 
@@ -298,35 +301,15 @@ theorem implicature_necessarily_pair (h : p ≠ q) :
 /-- What a possibility modal says of a set of alternatives and its implicature give the
 distribution requirement. -/
 theorem distribution_of_possibly (hT : possibly R A w) (hI : implicature (possibly R) A w) :
-    distribution R A w := by
-  intro p hp
-  have hS : A \ {p} ⊂ A := Set.sdiff_singleton_ssubset.2 hp
-  have h := (reason_iff (possibly_mono R) hS.subset).1 (hI _ hS)
-  rw [sdiff_sdiff_eq_self (Set.singleton_subset_iff.2 hp), possibly_singleton] at h
-  by_cases hs : possibly R (A \ {p}) w
-  · exact h hs
-  · obtain ⟨v, hv, q, hq, hqv⟩ := hT
-    by_cases e : q = p
-    · exact ⟨v, hv, e ▸ hqv⟩
-    · exact (hs ⟨v, hv, q, ⟨hq, e⟩, hqv⟩).elim
+    distribution R A w :=
+  freeChoice_of_diamond_claim hT fun S hS ↦ (reason_iff (possibly_mono R) hS.subset).1 (hI S hS)
 
 /-- What a necessity modal says of a set of alternatives and its implicature give the
 distribution requirement, where some world is accessible. -/
 theorem distribution_of_necessarily (hT : necessarily R A w)
-    (hI : implicature (necessarily R) A w) (hser : ∃ v, w ~[R] v) : distribution R A w := by
-  intro p hp
-  have hS : A \ {p} ⊂ A := Set.sdiff_singleton_ssubset.2 hp
-  have h := (reason_iff (necessarily_mono R) hS.subset).1 (hI _ hS)
-  rw [sdiff_sdiff_eq_self (Set.singleton_subset_iff.2 hp), necessarily_singleton] at h
-  by_cases hs : necessarily R (A \ {p}) w
-  · obtain ⟨v, hv⟩ := hser
-    exact ⟨v, hv, h hs v hv⟩
-  · simp only [necessarily, Box, not_forall] at hs
-    obtain ⟨v, hv, hn⟩ := hs
-    obtain ⟨q, hq, hqv⟩ := hT v hv
-    by_cases e : q = p
-    · exact ⟨v, hv, e ▸ hqv⟩
-    · exact (hn ⟨q, ⟨hq, e⟩, hqv⟩).elim
+    (hI : implicature (necessarily R) A w) (hser : ∃ v, w ~[R] v) : distribution R A w :=
+  freeChoice_of_box_claim hT
+    (fun S hS ↦ (reason_iff (necessarily_mono R) hS.subset).1 (hI S hS)) hser
 
 /-- What a negated possibility modal says of a set of alternatives gives its implicature, (18). -/
 theorem implicature_not_possibly (hT : ¬ possibly R A w) :
