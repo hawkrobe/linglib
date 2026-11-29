@@ -85,9 +85,9 @@ end PairMarginal
 
 /-- On a type with two points, an integral against a probability measure weighs the value at the
 first by its mass and the value at the second by the rest. -/
-theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [MeasurableSpace A] [DiscreteMeasurableSpace A]
-    {ν : Measure A} [IsProbabilityMeasure ν] {f : A → ℝ} {a a' : A} (haa' : a ≠ a')
-    (hall : ∀ c, c = a ∨ c = a') :
+theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [MeasurableSpace A]
+    [DiscreteMeasurableSpace A] {ν : Measure A} [IsProbabilityMeasure ν] {f : A → ℝ} {a a' : A}
+    (haa' : a ≠ a') (hall : ∀ c, c = a ∨ c = a') :
     ∫ c, f c ∂ν = ν.real {a} * f a + (1 - ν.real {a}) * f a' := by
   rw [integral_fintype .of_finite, Fintype.sum_eq_add a a' haa'
     (fun c hc ↦ absurd (hall c) (not_or.mpr hc)),
@@ -97,8 +97,8 @@ theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [Measurabl
 
 /-- The integral of the indicator of a point, as a function of the point integrated, is the mass
 of the point. -/
-theorem _root_.MeasureTheory.integral_pi_single {X : Type*} [Fintype X] [DecidableEq X] [MeasurableSpace X]
-    [DiscreteMeasurableSpace X] (ν : Measure X) [IsFiniteMeasure ν] (x : X) :
+theorem _root_.MeasureTheory.integral_pi_single {X : Type*} [Fintype X] [DecidableEq X]
+    [MeasurableSpace X] [DiscreteMeasurableSpace X] (ν : Measure X) [IsFiniteMeasure ν] (x : X) :
     ∫ y, (Pi.single y 1 : X → ℝ) x ∂ν = ν.real {x} := by
   simp [integral_fintype .of_finite, Pi.single_apply]
 

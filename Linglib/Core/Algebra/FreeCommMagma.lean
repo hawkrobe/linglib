@@ -20,8 +20,9 @@ generators, Marcolli, Chomsky and Berwick's binary unordered rooted trees with l
 element is [a generator or the product of an unordered pair](##FreeCommMagma.sumSym2Equiv), so two
 products are equal exactly when [their factors agree in either
 order](##FreeCommMagma.mul_eq_mul_iff), a function that respects this is
-[injective](##FreeCommMagma.injective_of_mul_eq_mul), a function is [defined by recursion](##FreeCommMagma.elim)
-from its value at a generator and an order-independent combination at a product, and [equality is
+[injective](##FreeCommMagma.injective_of_mul_eq_mul), a function is
+[defined by recursion](##FreeCommMagma.elim) from its value at a generator and an
+order-independent combination at a product, and [equality is
 decided](##FreeMagma.isCommCon_iff) by comparing representatives up to swapping factors.
 `[UPSTREAM]` candidate for `Mathlib/Algebra/Free.lean`.
 
@@ -290,7 +291,8 @@ theorem injective_of_mul_eq_mul {γ : Type*} {F : FreeCommMagma α → γ}
 
 /-- An injective map of generators induces an injective homomorphism. -/
 theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Injective (map f) :=
-  injective_of_mul_eq_mul (fun _ _ h ↦ hf (of_injective h)) (fun _ _ _ ↦ by rw [map_mul]; exact of_ne_mul _ _ _)
+  injective_of_mul_eq_mul (fun _ _ h ↦ hf (of_injective h))
+    (fun _ _ _ ↦ by rw [map_mul]; exact of_ne_mul _ _ _)
     fun _ _ _ _ h ↦ mul_eq_mul_iff.1 (by simpa only [map_mul] using h)
 
 end FreeCommMagma
