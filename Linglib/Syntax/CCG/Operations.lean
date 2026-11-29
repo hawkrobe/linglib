@@ -52,8 +52,6 @@ apart.
 
 * What the rules of composition, type raising and substitution derive without constants,
   against the terms of the lambda calculus in which every abstracted variable occurs.
-* That composition of slashes of one direction, added to application over a lexicon whose
-  categories take no functions as arguments, gives new derivations and no new orders of words.
 
 ## References
 

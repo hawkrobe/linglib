@@ -102,10 +102,12 @@ def unordered {c : Cat α} (d : Derivation W R c) : FreeCommMagma (Σ c, W c) :=
     (d₂ : Derivation W R r) : (node ru d₁ d₂).unordered = d₁.unordered * d₂.unordered :=
   map_mul FreeMagma.toFreeCommMagma _ _
 
-/-- Two equations between sizes of categories that cannot both hold. -/
-private theorem size_absurd {p q : Prop} (h₁ : p) (h₂ : q)
-    (h : p → q → False := by simp only [Cat.slash.sizeOf_spec]; omega) : False :=
-  h h₁ h₂
+/-- No two categories each properly contain the other. -/
+private theorem false_of_sizeOf {a b a' b' : Cat α} (h₁ : a = a') (h₂ : b = b')
+    (h : sizeOf b < sizeOf a ∧ sizeOf a' < sizeOf b' ∨
+      sizeOf a < sizeOf b ∧ sizeOf b' < sizeOf a') : False := by
+  subst h₁ h₂
+  omega
 
 private theorem sigma_eq_of_unordered_eq :
     ∀ {c : Cat α} (d : Derivation W RuleSystem.application c) {c' : Cat α}
@@ -134,12 +136,12 @@ private theorem sigma_eq_of_unordered_eq :
         rw [eq_of_heq hd₂]
       · have h₁' := (Sigma.mk.inj_iff.1 (ih₁ e₂ h₁)).1
         have h₂' := (Sigma.mk.inj_iff.1 (ih₂ e₁ h₂)).1
-        exact (size_absurd (congrArg sizeOf h₁') (congrArg sizeOf h₂')).elim
+        exact (false_of_sizeOf h₁' h₂' (by simp only [Cat.slash.sizeOf_spec]; omega)).elim
     · simp only [unordered_node, FreeCommMagma.mul_eq_mul_iff] at h
       rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
       · have h₁' := (Sigma.mk.inj_iff.1 (ih₁ e₁ h₁)).1
         have h₂' := (Sigma.mk.inj_iff.1 (ih₂ e₂ h₂)).1
-        exact (size_absurd (congrArg sizeOf h₁') (congrArg sizeOf h₂')).elim
+        exact (false_of_sizeOf h₁' h₂' (by simp only [Cat.slash.sizeOf_spec]; omega)).elim
       · have h₁' := (Sigma.mk.inj_iff.1 (ih₁ e₂ h₁)).1
         injection h₁' with hs
         exact absurd hs (by decide)
@@ -151,7 +153,7 @@ private theorem sigma_eq_of_unordered_eq :
       rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
       · have h₁' := (Sigma.mk.inj_iff.1 (ih₁ e₁ h₁)).1
         have h₂' := (Sigma.mk.inj_iff.1 (ih₂ e₂ h₂)).1
-        exact (size_absurd (congrArg sizeOf h₁') (congrArg sizeOf h₂')).elim
+        exact (false_of_sizeOf h₁' h₂' (by simp only [Cat.slash.sizeOf_spec]; omega)).elim
       · have h₂' := (Sigma.mk.inj_iff.1 (ih₂ e₁ h₂)).1
         injection h₂' with hs
         exact absurd hs (by decide)
@@ -165,7 +167,7 @@ private theorem sigma_eq_of_unordered_eq :
         rw [eq_of_heq hd₁]
       · have h₁' := (Sigma.mk.inj_iff.1 (ih₁ e₂ h₁)).1
         have h₂' := (Sigma.mk.inj_iff.1 (ih₂ e₁ h₂)).1
-        exact (size_absurd (congrArg sizeOf h₁') (congrArg sizeOf h₂')).elim
+        exact (false_of_sizeOf h₁' h₂' (by simp only [Cat.slash.sizeOf_spec]; omega)).elim
 
 /-- A derivation by application is determined by its unordered object: the categories of the
 words fix the order of every pair. -/

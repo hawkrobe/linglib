@@ -30,6 +30,15 @@ a kind of rule, and that is all the freedom it has.
 * `CCG.Modality.Harmonic`, `CCG.Modality.Crossing`: the two licences a slash may carry, whose
   inclusion is the order on the modalities.
 
+## Main results
+
+* `CCG.range_grammarMap_top`: the rules of a rule system, as rules of the schema, are those it
+  permits.
+* `CCG.admits_of_le`: a derivation a rule system admits is admitted by every one that permits
+  what it does.
+* `CCG.Modality.le_iff_licences`: one modality is below another exactly when it carries each
+  licence the other does.
+
 ## Implementation notes
 
 * The schema is composition of every degree, application being the case of degree zero. Type
