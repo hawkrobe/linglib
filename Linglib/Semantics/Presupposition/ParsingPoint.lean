@@ -8,7 +8,7 @@ public import Linglib.Semantics.Presupposition.Occurrence
 
 A sentence is heard from left to right, and after a trigger each further item of the string
 narrows the ways the sentence may go on. A *parsing point* after the gap of a syntactic environment
-is a number of items of the string after the gap: `AgreeUpTo n K K'` holds when `K'` keeps the
+is a number of items of the string after the gap. `AgreeUpTo n K K'` holds when `K'` keeps the
 material of `K` before the gap and the first `n` items after it, counting the connective after a
 first argument and the second argument as one item each. The *continuations* at parsing point
 `n : ℕ∞` are the meanings of these environments, and at the last point, `⊤`, the meaning of the

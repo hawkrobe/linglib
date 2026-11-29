@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.SyntacticEnvironment
+public import Linglib.Semantics.Presupposition.ParsingPoint
 public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
 
 /-!
