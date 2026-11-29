@@ -19,8 +19,9 @@ that contains one of its falsifiers.
 
 ## Main results
 
-* `Truthmaker.Formula.exclusive_denote`, `Truthmaker.Formula.exhaustive_denote`: formulas over
-  exclusive letters are exclusive, and formulas over exhaustive letters are exhaustive.
+* `Truthmaker.Formula.exclusive_denote`: formulas over letters exclusive under a symmetric
+  monotone incompatibility relation are exclusive under it.
+* `Truthmaker.Formula.exhaustive_denote`: formulas over exhaustive letters are exhaustive.
 * `Truthmaker.Formula.mem_upperClosure_con_denote_iff`: a state at which each letter is false
   exactly when it is not true makes each formula false exactly when it does not make it true.
 * `Truthmaker.Formula.mem_upperClosure_pro_denote_iff`: such a state makes a formula true exactly
@@ -88,13 +89,13 @@ def denote (V : A → Set S ⊙ Set S) : Formula A → Set S ⊙ Set S
 @[simp] theorem denote_disj (V : A → Set S ⊙ Set S) (φ ψ : Formula A) :
     (disj φ ψ).denote V = Truthmaker.disj (φ.denote V) (ψ.denote V) := rfl
 
-theorem exclusive_denote (hV : ∀ a, Exclusive P (V a)) (φ : Formula A) :
-    Exclusive P (φ.denote V) := by
+theorem exclusive_denote {r : S → S → Prop} [Std.Symm r] (hr : Monotone r)
+    (hV : ∀ a, Exclusive r (V a)) (φ : Formula A) : Exclusive r (φ.denote V) := by
   induction φ with
   | atom a => exact hV a
   | neg φ ih => exact ih.compl
-  | conj φ ψ ihφ ihψ => exact ihφ.conj ihψ
-  | disj φ ψ ihφ ihψ => exact ihφ.disj ihψ
+  | conj φ ψ ihφ ihψ => exact ihφ.conj hr ihψ
+  | disj φ ψ ihφ ihψ => exact ihφ.disj hr ihψ
 
 theorem exhaustive_denote (hV : ∀ a, Exhaustive P (V a)) (φ : Formula A) :
     Exhaustive P (φ.denote V) := by

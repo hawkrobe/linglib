@@ -23,9 +23,9 @@ with it is part of it.
 
 The falsifiers of a sentence letter are the states incompatible with all its verifiers, and the
 connectives follow Fine's bilateral clauses. Under exact incompatibility every verifier of a
-formula is inexactly incompatible with every falsifier of it, so every formula is exclusive over
-the possible states: the fusion of a verifier and a falsifier, which is a verifier of the
-conjunction of the formula with its negation, is impossible.
+formula is inexactly incompatible with every falsifier of it. The fusion of a verifier and a
+falsifier, which is a verifier of the conjunction of the formula with its negation, is therefore
+impossible.
 
 Under inexact incompatibility a letter is false at the states inexactly incompatible with all its
 verifiers. A possible state is then never both true and false of a formula, a state maximal with
@@ -131,28 +131,16 @@ def valuation (r : S → S → Prop) (V : A → Set S) (a : A) : Set S ⊙ Set S
   .mk (V a) (upperPolar r (V a))
 
 /-- Every verifier of a formula is inexactly incompatible with every falsifier of it. -/
-theorem conflict_of_mem_pro_of_mem_con [Std.Symm excl] (V : A → Set S) (φ : Formula A)
-    (hs : s ∈ (φ.denote (valuation excl V)).pro) (ht : t ∈ (φ.denote (valuation excl V)).con) :
-    Conflict excl s t := by
-  induction φ generalizing s t with
-  | atom a => exact .of_excl (ht hs)
-  | neg φ ih => exact (ih ht hs).symm
-  | conj φ ψ ihφ ihψ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hs
-    rcases ht with ht | ht
-    · exact (ihφ ha ht).mono le_sup_left le_rfl
-    · exact (ihψ hb ht).mono le_sup_right le_rfl
-  | disj φ ψ ihφ ihψ =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ht
-    rcases hs with hs | hs
-    · exact (ihφ hs ha).mono le_rfl le_sup_left
-    · exact (ihψ hs hb).mono le_rfl le_sup_right
+theorem exclusive_conflict_denote [Std.Symm excl] (V : A → Set S) (φ : Formula A) :
+    Exclusive (Conflict excl) (φ.denote (valuation excl V)) :=
+  Formula.exclusive_denote (V := valuation excl V) conflict_monotone
+    (fun _ _ ht _ hs ↦ .of_excl (ht hs)) φ
 
-/-- Every formula is exclusive over the possible states, so no possible state verifies the
-conjunction of a formula with its negation. -/
-theorem exclusive_denote_valuation [Std.Symm excl] (V : A → Set S) (φ : Formula A) :
-    Exclusive (possible excl) (φ.denote (valuation excl V)) :=
-  fun _ hs _ ht hp ↦ not_conflict_of_sup_mem_possible hp (conflict_of_mem_pro_of_mem_con V φ hs ht)
+/-- The fusion of a verifier and a falsifier of a formula is impossible, so no possible state
+verifies the conjunction of a formula with its negation. -/
+theorem exclusive_incompatible_denote [Std.Symm excl] (V : A → Set S) (φ : Formula A) :
+    Exclusive (Incompatible (possible excl)) (φ.denote (valuation excl V)) :=
+  (exclusive_conflict_denote V φ).mono conflict_le_incompatible
 
 /-! ### Inexact verification -/
 

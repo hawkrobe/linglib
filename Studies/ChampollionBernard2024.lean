@@ -127,6 +127,12 @@ theorem conflict_of_not_le_of_maximalCompat [Std.Symm excl] {w e : E}
     (h : MaximalCompat excl w) (he : ¬ e ≤ w) : Conflict excl w e :=
   by_contra fun hc ↦ he (h fun h' ↦ hc h'.symm)
 
+-- under Rashōmon, Harmony says that every world is maximal with respect to compatibility
+theorem harmony_iff_forall_maximalCompat [Std.Symm excl] (hR : PossibleFusion excl) :
+    Harmony excl ↔ ∀ ⦃w : E⦄, Maximal (· ∈ possible excl) w → MaximalCompat excl w :=
+  ⟨fun hH _ hw _ hu ↦ by_contra fun hle ↦ hu (conflict_of_not_le hH hR hw hle).symm,
+    fun h _ _ hw hc ↦ mem_possible_of_maximalCompat hw.prop (h hw) hc⟩
+
 /-! ### Negation -/
 
 variable (excl) in
@@ -179,7 +185,8 @@ theorem mem_upperClosure_neg_iff (hH : Harmony excl) (hR : PossibleFusion excl) 
   ⟨fun hn hφ ↦ not_mem_upperClosure_neg hw.prop hφ hn,
     (mem_upperClosure_or_neg hH hR hw φ).resolve_left⟩
 
-theorem exclusive_mk_neg (φ : Set E) : Exclusive (possible excl) (.mk φ (neg excl φ)) :=
+theorem exclusive_mk_neg (φ : Set E) :
+    Exclusive (Incompatible (possible excl)) (.mk φ (neg excl φ)) :=
   exclusive_iff.2 fun _ hs hφ ↦ not_mem_upperClosure_neg hs hφ
 
 theorem exhaustive_mk_neg (hC : Cosmopolitan excl) (hH : Harmony excl) (hR : PossibleFusion excl)
@@ -430,7 +437,7 @@ theorem mk_neg_pro_atom (a : α) :
   rw [neg_pro_atom, Bilattice.Product.mk_pro_con]
 
 /- Fine's classicality of the canonical atoms follows from the exclusion axioms. -/
-example (a : α) : Exclusive Canonical.possible (atom a) :=
+example (a : α) : Exclusive (Incompatible Canonical.possible) (atom a) :=
   possible_excl ▸ mk_neg_pro_atom a ▸ exclusive_mk_neg _
 
 example (a : α) : Exhaustive Canonical.possible (atom a) :=

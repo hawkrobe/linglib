@@ -68,6 +68,12 @@ theorem Conflict.symm [Std.Symm excl] (h : Conflict excl s t) : Conflict excl t 
   let ⟨a, ha, b, hb, hx⟩ := h
   ⟨b, hb, a, ha, Std.Symm.symm _ _ hx⟩
 
+instance [Std.Symm excl] : Std.Symm (Conflict excl) :=
+  ⟨fun _ _ ↦ Conflict.symm⟩
+
+theorem conflict_monotone : Monotone (Conflict excl) :=
+  fun _ _ h _ hc ↦ hc.mono h le_rfl
+
 variable (excl) in
 /-- A state is possible when it does not conflict with itself, and every part of a possible state
 is possible. -/
@@ -95,6 +101,9 @@ theorem sup_not_mem_possible (h : excl s t) : s ⊔ t ∉ possible excl :=
 
 theorem not_conflict_of_sup_mem_possible (h : s ⊔ t ∈ possible excl) : ¬ Conflict excl s t :=
   fun hc ↦ h (hc.mono le_sup_left le_sup_right)
+
+theorem conflict_le_incompatible : Conflict excl ≤ Incompatible (possible excl) :=
+  fun _ _ hc h ↦ not_conflict_of_sup_mem_possible h hc
 
 variable (excl) in
 /-- Possible Fusion holds when two possible states that do not conflict have a possible

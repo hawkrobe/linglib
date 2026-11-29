@@ -3,6 +3,7 @@ module
 public import Linglib.Core.Data.Set.Sups
 public import Linglib.Logic.Truthmaker.Basic
 public import Linglib.Logic.Bilattice.Product
+public import Mathlib.Order.Concept
 
 /-!
 # Bilateral truthmaker propositions
@@ -14,7 +15,8 @@ swap `ᶜ`, conjunction fuses verifiers and pools falsifiers, and disjunction po
 fuses falsifiers.
 
 The possible states form a lower set `P`, and two states are compatible when their fusion is
-possible. A proposition is exclusive when no verifier is compatible with a falsifier, and
+possible. A proposition is exclusive under an incompatibility relation when every verifier is
+incompatible with every falsifier, exclusive over `P` when the relation is that of `P`, and
 exhaustive when every possible state is compatible with a verifier or a falsifier. The maximal
 possible states are the worlds, and a proposition is true at a world containing one of its
 verifiers. When the states form a complete lattice, the subject-matter of a proposition is the
@@ -88,34 +90,70 @@ def disj (A B : Set S ⊙ Set S) : Set S ⊙ Set S :=
 
 @[simp] theorem compl_disj (A B : Set S ⊙ Set S) : (disj A B)ᶜ = conj Aᶜ Bᶜ := rfl
 
-/-- A bilateral proposition is exclusive over the possible states `P` if the fusion of a verifier
-with a falsifier is never possible. -/
-def Exclusive (P : LowerSet S) (A : Set S ⊙ Set S) : Prop :=
-  ∀ ⦃s⦄, s ∈ A.pro → ∀ ⦃t⦄, t ∈ A.con → s ⊔ t ∉ P
+/-- Two states are incompatible over the possible states `P` if their fusion is not possible. -/
+def Incompatible (P : LowerSet S) (s t : S) : Prop :=
+  s ⊔ t ∉ P
+
+instance : Std.Symm (Incompatible P) :=
+  ⟨fun s t h ↦ by rwa [Incompatible, sup_comm]⟩
+
+theorem incompatible_monotone : Monotone (Incompatible P) :=
+  fun _ _ h t ht hP ↦ ht (P.lower (sup_le_sup_right h t) hP)
+
+@[simp] theorem incompatible_self {s : S} : Incompatible P s s ↔ s ∉ P := by
+  rw [Incompatible, sup_idem]
+
+/-- A bilateral proposition is exclusive under the incompatibility relation `r` if every verifier
+is incompatible with every falsifier. -/
+def Exclusive (r : S → S → Prop) (A : Set S ⊙ Set S) : Prop :=
+  A.con ⊆ upperPolar r A.pro
 
 /-- A bilateral proposition is exhaustive over the possible states `P` if every possible state has
 a possible fusion with a verifier or with a falsifier. -/
 def Exhaustive (P : LowerSet S) (A : Set S ⊙ Set S) : Prop :=
   ∀ ⦃s⦄, s ∈ P → (∃ t ∈ A.pro, s ⊔ t ∈ P) ∨ ∃ t ∈ A.con, s ⊔ t ∈ P
 
-theorem Exclusive.compl (h : Exclusive P A) : Exclusive P Aᶜ :=
-  fun s hs t ht hst ↦ h ht hs (sup_comm s t ▸ hst)
+section Exclusive
+
+variable {r r' : S → S → Prop}
+
+omit [SemilatticeSup S] in
+theorem Exclusive.mono (h : Exclusive r A) (hr : r ≤ r') : Exclusive r' A :=
+  fun _ ht _ hs ↦ hr _ _ (h ht hs)
+
+omit [SemilatticeSup S] in
+theorem Exclusive.compl [Std.Symm r] (h : Exclusive r A) : Exclusive r Aᶜ :=
+  fun _ hs _ ht ↦ Std.Symm.symm _ _ (h ht hs)
+
+omit [SemilatticeSup S] in
+@[simp] theorem exclusive_compl [Std.Symm r] : Exclusive r Aᶜ ↔ Exclusive r A :=
+  ⟨.compl, .compl⟩
+
+theorem Exclusive.conj (hr : Monotone r) (hA : Exclusive r A) (hB : Exclusive r B) :
+    Exclusive r (conj A B) := by
+  rintro t (ht | ht) _ ⟨a, ha, b, hb, rfl⟩
+  · exact hr le_sup_left t (hA ht ha)
+  · exact hr le_sup_right t (hB ht hb)
+
+theorem Exclusive.disj [Std.Symm r] (hr : Monotone r) (hA : Exclusive r A)
+    (hB : Exclusive r B) : Exclusive r (disj A B) :=
+  (hA.compl.conj hr hB.compl).compl
+
+/-- A state containing both a verifier and a falsifier of an exclusive proposition is incompatible
+with itself. -/
+theorem Exclusive.rel_self [Std.Symm r] (hr : Monotone r) (h : Exclusive r A) {s : S}
+    (hp : s ∈ upperClosure A.pro) (hc : s ∈ upperClosure A.con) : r s s :=
+  let ⟨_, ha, has⟩ := mem_upperClosure.1 hp
+  let ⟨_, hb, hbs⟩ := mem_upperClosure.1 hc
+  hr hbs s (Std.Symm.symm _ _ (hr has _ (h hb ha)))
+
+end Exclusive
 
 theorem Exhaustive.compl (h : Exhaustive P A) : Exhaustive P Aᶜ :=
   fun _ hs ↦ (h hs).symm
 
-@[simp] theorem exclusive_compl : Exclusive P Aᶜ ↔ Exclusive P A :=
-  ⟨.compl, .compl⟩
-
 @[simp] theorem exhaustive_compl : Exhaustive P Aᶜ ↔ Exhaustive P A :=
   ⟨.compl, .compl⟩
-
-theorem Exclusive.conj (hA : Exclusive P A) (hB : Exclusive P B) : Exclusive P (conj A B) := by
-  rintro _ hs t ht hst
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_sups.1 hs
-  rcases ht with ht | ht
-  · exact hA ha ht (P.lower (sup_le_sup_right le_sup_left t) hst)
-  · exact hB hb ht (P.lower (sup_le_sup_right le_sup_right t) hst)
 
 theorem Exhaustive.conj (hA : Exhaustive P A) (hB : Exhaustive P B) :
     Exhaustive P (conj A B) := by
@@ -126,23 +164,17 @@ theorem Exhaustive.conj (hA : Exhaustive P A) (hB : Exhaustive P B) :
     · exact .inr ⟨t, .inr ht, P.lower (sup_le_sup_right le_sup_left t) hsat⟩
   · exact .inr ⟨t, .inl ht, hst⟩
 
-theorem Exclusive.disj (hA : Exclusive P A) (hB : Exclusive P B) : Exclusive P (disj A B) :=
-  (hA.compl.conj hB.compl).compl
-
 theorem Exhaustive.disj (hA : Exhaustive P A) (hB : Exhaustive P B) :
     Exhaustive P (disj A B) :=
   (hA.compl.conj hB.compl).compl
 
-/-- A proposition is exclusive exactly when no possible state contains both a verifier and a
-falsifier of it. -/
+/-- A proposition is exclusive over the possible states exactly when no possible state contains
+both a verifier and a falsifier of it. -/
 theorem exclusive_iff :
-    Exclusive P A ↔ ∀ s ∈ P, s ∈ upperClosure A.pro → s ∉ upperClosure A.con := by
-  refine ⟨fun h s hs hv hf ↦ ?_, fun h a ha b hb hab ↦ ?_⟩
-  · obtain ⟨a, ha, has⟩ := mem_upperClosure.1 hv
-    obtain ⟨b, hb, hbs⟩ := mem_upperClosure.1 hf
-    exact h ha hb (P.lower (sup_le has hbs) hs)
-  · exact h _ hab (mem_upperClosure.2 ⟨a, ha, le_sup_left⟩)
-      (mem_upperClosure.2 ⟨b, hb, le_sup_right⟩)
+    Exclusive (Incompatible P) A ↔ ∀ s ∈ P, s ∈ upperClosure A.pro → s ∉ upperClosure A.con :=
+  ⟨fun h _ hs hp hc ↦ incompatible_self.1 (h.rel_self incompatible_monotone hp hc) hs,
+    fun h b hb a ha hab ↦ h _ hab (mem_upperClosure.2 ⟨a, ha, le_sup_left⟩)
+      (mem_upperClosure.2 ⟨b, hb, le_sup_right⟩)⟩
 
 theorem Exhaustive.mem_upperClosure (h : Exhaustive P A) {w : S} (hw : Maximal (· ∈ P) w) :
     w ∈ upperClosure A.pro ∨ w ∈ upperClosure A.con := by
@@ -152,7 +184,7 @@ theorem Exhaustive.mem_upperClosure (h : Exhaustive P A) {w : S} (hw : Maximal (
 
 /-- A world contains a falsifier of an exclusive and exhaustive proposition exactly when it
 contains no verifier of it. -/
-theorem mem_upperClosure_con_iff (hx : Exclusive P A) (he : Exhaustive P A) {w : S}
+theorem mem_upperClosure_con_iff (hx : Exclusive (Incompatible P) A) (he : Exhaustive P A) {w : S}
     (hw : Maximal (· ∈ P) w) : w ∈ upperClosure A.con ↔ w ∉ upperClosure A.pro :=
   ⟨fun hc hp ↦ exclusive_iff.1 hx w hw.prop hp hc, (he.mem_upperClosure hw).resolve_left⟩
 
@@ -284,7 +316,7 @@ def atom (a : α) : Set (Set (α × Bool)) ⊙ Set (Set (α × Bool)) :=
 @[simp] theorem con_atom (a : α) : (atom a).con = {{(a, false)}} :=
   rfl
 
-theorem exclusive_atom (a : α) : Exclusive possible (atom a) := by
+theorem exclusive_atom (a : α) : Exclusive (Incompatible possible) (atom a) := by
   rintro _ rfl _ rfl h
   exact h (a, true) (.inl rfl) (.inr rfl)
 
