@@ -7,18 +7,42 @@ public import Mathlib.SetTheory.Ordinal.Family
 public import Linglib.Core.Order.WellFoundedSet
 
 /-!
-# Bidirectional Optimality Theory
+# Bidirectional optimality theory
 
-Bidirectional optimality theory evaluates a form-meaning pair of a generator from the speaker's and
-the hearer's side at once: a more harmonic pair blocks it when it shares its meaning (the
-Q-principle) or its form (the I-principle). Strong bidirection keeps the pairs no pair of the
-generator blocks. Weak bidirection keeps those no surviving pair blocks, as a mutual recursion of
-the two principles, `IsWeakSolution`, or as a fixed point, `superoptimalSet`. Well-founded harmonies
-make [the first](##IsWeakSolution.unique) and [the second](##eq_superoptimalSet_of_isFixedPt)
-unique, and [transitivity makes them coincide](##IsWeakSolution.inter_eq_superoptimalSet). The fixed
-point is [built in stages](##iUnion_stage), [finitely many](##stage_eq_superoptimalSet_of_encard_le)
-for finitely many harmonies, and on a generator containing the graph of an isomorphism of markedness
-orders it [is that graph](##superoptimalSet_eq_graphOn), the division of pragmatic labour.
+Bidirectional optimality theory evaluates the form-meaning pairs of a generator from the speaker's
+and the hearer's side at once. A harmony `f` sends each pair to an ordered type, a smaller value
+being more harmonic. A pair `q` of a set `S` blocks a pair `p` when `f q < f p` and `q` shares the
+meaning of `p` (the Q-principle), its form (the I-principle), or either. Strong bidirection keeps
+the pairs of the generator that no pair of the generator blocks. Weak bidirection keeps those that
+no surviving pair blocks, a set `S` of pairs with `S = {p ∈ pairs | S does not block p}`.
+
+## Main definitions
+
+* `BidirectionalOT.Blocks`: a more harmonic pair of a set is related to the given pair.
+* `BidirectionalOT.unblockedSet`: the blocking step, sending a set of pairs to the pairs of the
+  generator that it does not block.
+* `BidirectionalOT.strongOptimalSet`: the pairs that the generator does not block.
+* `BidirectionalOT.superoptimalSet`: the super-optimal pairs, the greatest fixed point of the
+  squared blocking step.
+* `BidirectionalOT.IsWeakSolution`: the mutual recursion of the Q- and the I-principle.
+* `BidirectionalOT.stage`: the cumulative construction of the super-optimal pairs.
+* `BidirectionalOT.strongOptimal`, `BidirectionalOT.superoptimal`: the two sets as `Finset`s.
+
+## Main results
+
+* `BidirectionalOT.eq_superoptimalSet_of_isFixedPt`: when the harmonies of the generator are
+  well-founded, the super-optimal pairs are the only fixed point of the blocking step.
+* `BidirectionalOT.IsWeakSolution.unique`: under the same hypothesis the mutual recursion has at
+  most one solution.
+* `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: for a transitive order, the pairs
+  satisfying both principles of the recursion are the super-optimal pairs.
+* `BidirectionalOT.iUnion_stage`: the stages exhaust the super-optimal pairs.
+* `BidirectionalOT.stage_eq_superoptimalSet_of_encard_le`: a generator with at most `n` harmonies
+  is exhausted at stage `n`.
+* `BidirectionalOT.superoptimalSet_eq_graphOn`: on a generator containing the graph of an
+  isomorphism of markedness orders, the super-optimal pairs are that graph, the division of
+  pragmatic labour.
+* `BidirectionalOT.coe_superoptimal`: the `Finset` computation yields the super-optimal pairs.
 
 ## Implementation notes
 
@@ -26,6 +50,9 @@ orders it [is that graph](##superoptimalSet_eq_graphOn), the division of pragmat
   theorem uses them. An OT system's harmony is `OptimalityTheory.ViolationProfile.ofList`, whose
   order is well-founded on any generator. The principles' "other pair" clause is dropped when
   `f q < f p` forces `q ≠ p`.
+* The super-optimal pairs are defined as a greatest fixed point of the squared step, which exists
+  for every generator, and not as a fixed point of the step, which need not exist when the
+  harmonies are not well-founded.
 * The `Finset` form iterates the squared step from `pairs` with `pairs.card` as fuel and an early
   exit, so it needs no convergence hypothesis and `decide` stays shallow.
 
@@ -41,7 +68,7 @@ orders it [is that graph](##superoptimalSet_eq_graphOn), the division of pragmat
 
 namespace BidirectionalOT
 
-open Function
+open Function OrderDual
 open OrderHom hiding id
 
 universe u v
@@ -54,15 +81,21 @@ section Blocks
 
 variable [LT α] (e : F × M → F × M → Prop) (f : F × M → α) (S : Set (F × M)) (p : F × M)
 
-/-- Two pairs compete when they share a form or a meaning. -/
-abbrev Competes (q p : F × M) : Prop := q.1 = p.1 ∨ q.2 = p.2
+/-- Two pairs with the same form, the competitors of the I-principle. -/
+abbrev SameForm (q p : F × M) : Prop := q.1 = p.1
 
-/-- `Blocks e f S p` holds when a more harmonic pair of `S` is related to `p` by `e`: `(·.2 = ·.2)`
-for the Q-principle, `(·.1 = ·.1)` for the I-principle, `Competes` for both. -/
+/-- Two pairs with the same meaning, the competitors of the Q-principle. -/
+abbrev SameMeaning (q p : F × M) : Prop := q.2 = p.2
+
+/-- Two pairs compete when they share a form or a meaning. -/
+abbrev Competes (q p : F × M) : Prop := SameForm q p ∨ SameMeaning q p
+
+/-- `Blocks e f S p` holds when a more harmonic pair of `S` is related to `p` by `e`: `SameMeaning`
+for the Q-principle, `SameForm` for the I-principle, `Competes` for both. -/
 def Blocks : Prop := ∃ q ∈ S, e q p ∧ f q < f p
 
 theorem blocks_competes_iff :
-    Blocks Competes f S p ↔ Blocks (·.1 = ·.1) f S p ∨ Blocks (·.2 = ·.2) f S p := by
+    Blocks Competes f S p ↔ Blocks SameForm f S p ∨ Blocks SameMeaning f S p := by
   simp only [Blocks, Competes, or_and_right, exists_or, and_or_left]
 
 variable {e f S p} {T : Set (F × M)}
@@ -88,7 +121,7 @@ variable [LT α] (e : F × M → F × M → Prop) (pairs : Set (F × M)) (f : F 
   {p : F × M}
 
 /-- The pairs of `pairs` that `S` does not block along `e`. Antitone in `S`. Unidirectional
-optimality compares the outputs of one input, `unblockedSet (·.1 = ·.1) pairs f pairs`. -/
+optimality compares the outputs of one input, `unblockedSet SameForm pairs f pairs`. -/
 def unblockedSet (S : Set (F × M)) : Set (F × M) := {p ∈ pairs | ¬ Blocks e f S p}
 
 @[simp] theorem mem_unblockedSet : p ∈ unblockedSet e pairs f S ↔ p ∈ pairs ∧ ¬ Blocks e f S p :=
@@ -98,6 +131,13 @@ theorem unblockedSet_subset : unblockedSet e pairs f S ⊆ pairs := fun _ hp ↦
 
 theorem unblockedSet_antitone : Antitone (unblockedSet e pairs f) :=
   fun _ _ hST _ hp ↦ ⟨hp.1, fun hb ↦ hp.2 (hb.mono hST)⟩
+
+/-- The blocking step as a monotone map into the dual order. -/
+def unblockedHom : Set (F × M) →o (Set (F × M))ᵒᵈ :=
+  ⟨toDual ∘ unblockedSet e pairs f, fun _ _ h ↦ unblockedSet_antitone e pairs f h⟩
+
+@[simp] theorem unblockedHom_apply (S : Set (F × M)) :
+    unblockedHom e pairs f S = toDual (unblockedSet e pairs f S) := rfl
 
 /-- Strong bidirection keeps the pairs that no pair of `pairs` blocks. -/
 def strongOptimalSet : Set (F × M) := unblockedSet Competes pairs f pairs
@@ -111,32 +151,24 @@ def unblockedSq : Set (F × M) →o Set (F × M) :=
     unblockedSq pairs f S = unblockedSet Competes pairs f (unblockedSet Competes pairs f S) := rfl
 
 /-- The super-optimal pairs, the greatest fixed point of the squared blocking step. When the
-harmonies of the generator are well-founded it is the unique fixed point of the step itself
-(`isFixedPt_superoptimalSet`, `eq_superoptimalSet_of_isFixedPt`), Jäger's reformulation. -/
+harmonies of the generator are well-founded it is the unique fixed point of the step itself, the
+x-optimal pairs of [jaeger-2002]. -/
 noncomputable def superoptimalSet : Set (F × M) := (unblockedSq pairs f).gfp
 
 theorem superoptimalSet_subset : superoptimalSet pairs f ⊆ pairs := by
   rw [superoptimalSet, ← (unblockedSq pairs f).map_gfp]
   exact unblockedSet_subset _ _ _
 
-/-- Optimal pairs are super-optimal, since `strongOptimalSet` is a post-fixed point of the
-squared step, since the step is antitone and lands in `pairs`. -/
+/-- Optimal pairs are super-optimal. -/
 theorem strongOptimalSet_subset_superoptimalSet :
     strongOptimalSet pairs f ⊆ superoptimalSet pairs f :=
   le_gfp _ (unblockedSet_antitone Competes pairs f (unblockedSet_subset Competes pairs f))
 
+/-- The blocking step sends the greatest fixed point of its square to the least. -/
 theorem unblockedSet_superoptimalSet :
-    unblockedSet Competes pairs f (superoptimalSet pairs f) = (unblockedSq pairs f).lfp := by
-  have hfix : ∀ S, unblockedSq pairs f S = S →
-      unblockedSq pairs f (unblockedSet Competes pairs f S) = unblockedSet Competes pairs f S :=
-    fun S hS ↦ by
-    change unblockedSet Competes pairs f (unblockedSq pairs f S) = _
-    rw [hS]
-  refine le_antisymm ?_ (lfp_le_fixed _ (hfix _ (unblockedSq pairs f).map_gfp))
-  calc unblockedSet Competes pairs f (superoptimalSet pairs f)
-      ≤ unblockedSet Competes pairs f (unblockedSet Competes pairs f (unblockedSq pairs f).lfp) :=
-        unblockedSet_antitone Competes pairs f (le_gfp _ (hfix _ (unblockedSq pairs f).map_lfp).ge)
-    _ = (unblockedSq pairs f).lfp := (unblockedSq pairs f).map_lfp
+    unblockedSet Competes pairs f (superoptimalSet pairs f) = (unblockedSq pairs f).lfp :=
+  map_lfp_comp (β := (Set (F × M))ᵒᵈ) ⟨unblockedSet Competes pairs f ∘ ofDual,
+    fun _ _ h ↦ unblockedSet_antitone Competes pairs f h⟩ (unblockedHom Competes pairs f)
 
 theorem lfp_eq_superoptimalSet (h : (f '' pairs).IsWF) :
     (unblockedSq pairs f).lfp = superoptimalSet pairs f := by
@@ -158,8 +190,7 @@ theorem isFixedPt_superoptimalSet (h : (f '' pairs).IsWF) :
     IsFixedPt (unblockedSet Competes pairs f) (superoptimalSet pairs f) := by
   rw [IsFixedPt, unblockedSet_superoptimalSet, lfp_eq_superoptimalSet pairs f h]
 
-/-- A pair is super-optimal iff it lies in the generator and no super-optimal pair blocks it,
-Jäger's reformulation of super-optimality. -/
+/-- A pair is super-optimal iff it lies in the generator and no super-optimal pair blocks it. -/
 theorem mem_superoptimalSet (h : (f '' pairs).IsWF) :
     p ∈ superoptimalSet pairs f ↔ p ∈ pairs ∧ ¬ Blocks Competes f (superoptimalSet pairs f) p := by
   conv_lhs => rw [← (isFixedPt_superoptimalSet pairs f h).eq]
@@ -235,24 +266,24 @@ variable [LT α] (pairs : Set (F × M)) (f : F × M → α)
 pairs no pair of `Q` I-blocks. A pair of both is super-optimal when the order is transitive and the
 generator's harmonies are well-founded (`inter_eq_superoptimalSet`). -/
 def IsWeakSolution (Q I : Set (F × M)) : Prop :=
-  unblockedSet (·.2 = ·.2) pairs f I = Q ∧ unblockedSet (·.1 = ·.1) pairs f Q = I
+  unblockedSet SameMeaning pairs f I = Q ∧ unblockedSet SameForm pairs f Q = I
 
 theorem exists_isWeakSolution : ∃ Q I, IsWeakSolution pairs f Q I :=
   let Φ : Set (F × M) →o Set (F × M) :=
-    ⟨unblockedSet (·.2 = ·.2) pairs f ∘ unblockedSet (·.1 = ·.1) pairs f,
+    ⟨unblockedSet SameMeaning pairs f ∘ unblockedSet SameForm pairs f,
       (unblockedSet_antitone _ pairs f).comp (unblockedSet_antitone _ pairs f)⟩
-  ⟨Φ.gfp, unblockedSet (·.1 = ·.1) pairs f Φ.gfp, Φ.map_gfp, rfl⟩
+  ⟨Φ.gfp, unblockedSet SameForm pairs f Φ.gfp, Φ.map_gfp, rfl⟩
 
 namespace IsWeakSolution
 
 variable {pairs f} {Q I Q' I' : Set (F × M)} {p : F × M}
 
 theorem mem_left (h : IsWeakSolution pairs f Q I) :
-    p ∈ Q ↔ p ∈ pairs ∧ ¬ Blocks (·.2 = ·.2) f I p := by
+    p ∈ Q ↔ p ∈ pairs ∧ ¬ Blocks SameMeaning f I p := by
   rw [← h.1, mem_unblockedSet]
 
 theorem mem_right (h : IsWeakSolution pairs f Q I) :
-    p ∈ I ↔ p ∈ pairs ∧ ¬ Blocks (·.1 = ·.1) f Q p := by
+    p ∈ I ↔ p ∈ pairs ∧ ¬ Blocks SameForm f Q p := by
   rw [← h.2, mem_unblockedSet]
 
 theorem left_subset (h : IsWeakSolution pairs f Q I) : Q ⊆ pairs := fun _ hx ↦ (h.mem_left.1 hx).1
@@ -300,8 +331,8 @@ private theorem blocks_inter_iff {e : F × M → F × M → Prop} (he : ∀ {r q
 theorem isFixedPt_inter (hf : (f '' pairs).IsWF) (h : IsWeakSolution pairs f Q I) :
     IsFixedPt (unblockedSet Competes pairs f) (Q ∩ I) := by
   ext p
-  have hq := blocks_inter_iff (e := (·.2 = ·.2)) (p := p) Eq.trans hf h.1 h.right_subset
-  have hi := blocks_inter_iff (e := (·.1 = ·.1)) (p := p) Eq.trans hf h.2 h.left_subset
+  have hq := blocks_inter_iff (e := SameMeaning) (p := p) Eq.trans hf h.1 h.right_subset
+  have hi := blocks_inter_iff (e := SameForm) (p := p) Eq.trans hf h.2 h.left_subset
   rw [Set.inter_comm] at hi
   simp only [mem_unblockedSet, Set.mem_inter_iff, h.mem_left, h.mem_right, blocks_competes_iff,
     not_or, hq, hi]
@@ -330,14 +361,14 @@ section Defs
 variable (pairs : Set (F × M))
 
 /-- The pairs of `pairs` sharing no component with a pair of `X`. -/
-def remaining (X : Set (F × M)) : Set (F × M) := {p ∈ pairs | ∀ q ∈ X, q.1 ≠ p.1 ∧ q.2 ≠ p.2}
+def remaining (X : Set (F × M)) : Set (F × M) := {p ∈ pairs | ∀ q ∈ X, ¬ Competes q p}
 
 theorem remaining_antitone : Antitone (remaining pairs) :=
   fun _ _ hXY _ hp ↦ ⟨hp.1, fun q hq ↦ hp.2 q (hXY hq)⟩
 
 variable {pairs} in
 theorem notMem_of_mem_remaining {X : Set (F × M)} {p : F × M} (hp : p ∈ remaining pairs X) :
-    p ∉ X := fun hpX ↦ (hp.2 p hpX).1 rfl
+    p ∉ X := fun hpX ↦ hp.2 p hpX (.inl rfl)
 
 variable [LE α] (f : F × M → α)
 
@@ -381,15 +412,14 @@ private theorem stageStep_invariant (hf : (f '' pairs).IsWF) {X : Set (F × M)}
   have hmin : ∀ p, MinimalFor (· ∈ remaining pairs X) f p → p ∈ superoptimalSet pairs f :=
     fun p hp ↦ (mem_superoptimalSet pairs f hf).2 ⟨hp.1.1, fun ⟨e, he, hadj, hlt⟩ ↦ by
       by_cases heX : e ∈ X
-      · exact hadj.elim (hp.1.2 e heX).1 (hp.1.2 e heX).2
+      · exact hp.1.2 e heX hadj
       · exact hp.not_prop_of_lt hlt (hr ⟨he, heX⟩)⟩
   refine ⟨Set.union_subset hX hmin, fun p ⟨hpO, hpS⟩ ↦ ?_⟩
   have hp0 : p ∈ remaining pairs X := hr ⟨hpO, fun hpX ↦ hpS (.inl hpX)⟩
   refine ⟨hp0.1, fun q hq ↦ ?_⟩
   obtain hq | hq := hq
   · exact hp0.2 q hq
-  · by_contra hshare
-    have hadj : q.1 = p.1 ∨ q.2 = p.2 := by grind
+  · intro hadj
     have hqO := hmin q hq
     have h1 : ¬ f q < f p := fun hlt ↦
       ((mem_superoptimalSet pairs f hf).1 hpO).2 ⟨q, hqO, hadj, hlt⟩

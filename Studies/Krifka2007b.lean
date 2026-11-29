@@ -286,11 +286,11 @@ theorem superoptimal_quadruplet_iff (c : AntonymForm → ℕ) :
     · obtain ⟨⟨a, r⟩, hq, hc, hlt⟩ := key (.notNegative, .positive) (by decide) (by decide)
       cases a <;> cases r <;> first
         | exact absurd (Finset.mem_coe.1 hq) (by decide)
-        | (simp_all [Region.markedness, Competes, Prod.lt_iff])
+        | (simp_all [Region.markedness, Competes, SameForm, SameMeaning, Prod.lt_iff])
     · obtain ⟨⟨a, r⟩, hq, hc, hlt⟩ := key (.notPositive, .negative) (by decide) (by decide)
       cases a <;> cases r <;> first
         | exact absurd (Finset.mem_coe.1 hq) (by decide)
-        | (simp_all [Region.markedness, Competes, Prod.lt_iff])
+        | (simp_all [Region.markedness, Competes, SameForm, SameMeaning, Prod.lt_iff])
   · have hsep : ∀ p ∈ Prod.map (form .positive) (region .positive) '' Set.univ,
         ∀ q ∈ Prod.map (form .negative) (region .negative) '' Set.univ, ¬ Competes p q := by
       rintro _ ⟨⟨a, b⟩, -, rfl⟩ _ ⟨⟨c, d⟩, -, rfl⟩

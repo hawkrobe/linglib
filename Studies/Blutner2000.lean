@@ -289,7 +289,7 @@ theorem accommodation_blocked :
   decide
 
 theorem accommodation_blocked_is_Q :
-    Blocks (·.2 = ·.2) accidentAvoidA ↑(Finset.univ : Finset (Bool × Unit))
+    Blocks SameMeaning accidentAvoidA ↑(Finset.univ : Finset (Bool × Unit))
       (true, ()) := by
   decide
 

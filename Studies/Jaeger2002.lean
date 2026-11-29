@@ -21,6 +21,8 @@ like the rational ones [contains them](##ClosureConditions.superoptimalSet_mem).
 
 * A binary markedness constraint is the language it keeps; strings on both sides share one type.
 * Lemma 2 is mathlib's `Function.Lex.wellFoundedLT`, an instance on `ViolationProfile`.
+* The number of stages in Lemma 5 is formalized as `2 ^ p`, the number of violation patterns of
+  `p` binary constraints.
 
 ## TODO
 
@@ -148,7 +150,8 @@ theorem stage_beSmall (hv : Function.Injective v) (hlow : IsLowerSet (range v)) 
     have hrem : remaining univ {p : T × T | p.1 = p.2 ∧ v p.1 < n} =
         {p | n ≤ v p.1 ∧ n ≤ v p.2} := by
       ext ⟨a, b⟩
-      simp only [remaining, mem_ofPred_eq, mem_univ, true_and, Prod.forall, ne_eq, and_imp]
+      simp only [remaining, Competes, mem_ofPred_eq, mem_univ, true_and, Prod.forall, not_or,
+        and_imp]
       grind
     rw [← Order.succ_eq_add_one, stage_succ, ih, stageStep, hrem]
     ext ⟨a, b⟩
@@ -288,7 +291,7 @@ theorem mem_foldl_biInter_iff {ε : σ} (C : List (BinaryMarkedness σ)) (R : Se
 
 /-! ### The number of stages -/
 
--- Lemma 5, corrected: at most `2^p` harmonies, so at most `2^p` stages
+-- Lemma 5 with the bound `2 ^ p`: at most `2 ^ p` harmonies, so at most `2 ^ p` stages
 theorem stage_two_pow {F M : Type*} {G : Set (F × M)} {ranking : List (Constraint (F × M))}
     (hbin : ∀ c ∈ ranking, ∀ p ∈ G, c p ≤ 1) :
     stage G (ViolationProfile.ofList ranking) (2 ^ ranking.length : ℕ) =
@@ -308,8 +311,8 @@ def twoPairs : Finset (Fin 2 × Fin 2) := {(0, 0), (1, 1)}
 /-- One binary constraint telling the two pairs of `twoPairs` apart. -/
 def oneConstraint : Constraint (Fin 2 × Fin 2) := Constraint.binary (·.2 = 1)
 
-/-- Lemma 5 is false as printed: with one binary constraint it puts every x-optimal pair in the
-first stage, which holds only the pair the constraint prefers. -/
+/-- With one binary constraint and two pairs sharing no component, both pairs are x-optimal and
+stage `2 ^ (p - 1)`, the first, holds only the pair the constraint prefers. -/
 theorem stage_two_pow_pred_ne :
     stage (twoPairs : Set _) (ViolationProfile.ofList [oneConstraint])
         (2 ^ ([oneConstraint].length - 1) : ℕ) ≠
@@ -382,8 +385,8 @@ theorem foldl_biInter_mem (hR : R ∈ 𝓡) {C : List (BinaryMarkedness σ)}
 theorem remaining_mem {G X : SetRel σ σ} (hG : G ∈ 𝓡) (hX : X ∈ 𝓡) : remaining G X ∈ 𝓡 := by
   have : remaining G X = (G.dom \ X.dom).graphOn id ○ G ○ (G.cod \ X.cod).graphOn id := by
     ext ⟨x, y⟩
-    simp only [remaining, mem_ofPred_eq, SetRel.mem_comp, mem_graphOn, mem_sdiff, SetRel.mem_dom,
-      SetRel.mem_cod, id, Prod.forall, ne_eq]
+    simp only [remaining, Competes, mem_ofPred_eq, SetRel.mem_comp, mem_graphOn, mem_sdiff,
+      SetRel.mem_dom, SetRel.mem_cod, id, Prod.forall, not_or]
     grind
   rw [this]
   exact hc.comp_mem
