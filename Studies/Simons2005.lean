@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.MinimalCovering
-public import Linglib.Semantics.Exhaustification.DomainAlternatives
+public import Linglib.Semantics.Exhaustification.FreeChoice
 
 /-!
 # Simons (2005): Dividing things up: the semantics of *or* and the modal/*or* interaction

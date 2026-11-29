@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Functor
 public import Mathlib.Data.Set.Lattice.Bounded
-public import Linglib.Semantics.Exhaustification.DomainAlternatives
+public import Linglib.Semantics.Exhaustification.FreeChoice
 public import Linglib.Languages.Japanese.Determiners
 public import Linglib.Data.Examples.KratzerShimoyama2002
 
