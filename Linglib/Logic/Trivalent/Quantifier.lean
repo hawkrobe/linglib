@@ -10,21 +10,22 @@ public import Linglib.Logic.Trivalent.Proposition
 /-!
 # Trivalent quantifiers
 
-The three-valued quantifiers come in families, as the binary connectives do. The families share
-one rule for truth, that a universal is false when an instance is and true otherwise, and differ
-in when the quantifier is defined. The Weak Kleene quantifiers are undefined as soon as an instance
-is. The Strong Kleene quantifiers are defined whenever the instances settle the value: they are the
-meet and the join of the instances. Haug's quantifiers are undefined only when every instance is.
-Restricted to a pair of instances, each family is its binary connective.
+The three-valued quantifiers come in families, as the binary connectives do. Wherever they are
+defined the families agree: a universal is false if an instance is false and true if none is. They
+differ in when the quantifier is defined. The Weak Kleene quantifiers are undefined as soon as an
+instance is. The Strong Kleene quantifiers are defined whenever the instances settle the value:
+they are the meet and the join of the instances. Haug's quantifiers are undefined only when every
+instance is. Restricted to a pair of instances, each family is its binary connective.
 
 Each family is the quantifier of a theory of how a presupposition projects from the scope of a
-quantifier. Over the members of a domain, the Weak Kleene quantifiers project universally, as
-Chemla's experiments support. Haug's project existentially, as Mayr and Sauerland argue for a
-semantic projection that pragmatics then strengthens. The Strong Kleene existential of Kleene and
-Fox is defined exactly where some instance is true or every instance is false. Spector and Sudo
-delimit when each reading surfaces.
+quantifier. The Weak Kleene quantifiers project universally over the domain, the inference
+Chemla's experiments find robust under universal quantifiers and *no* and weaker under numerals.
+Haug's quantifiers project existentially. The Strong Kleene existential, which Fox adopts, is
+defined exactly where some instance is true or every instance is false. Mayr and Sauerland keep
+universal projection in the semantics and derive the weaker inference by accommodation into the
+restrictor.
 
-A three-valued quantifier extends a classical one when it agrees with it on two-valued predicates,
+A three-valued quantifier extends a two-valued one when it agrees with it on two-valued predicates,
 and is regular when it is monotone for the knowledge order.
 
 ## Main definitions

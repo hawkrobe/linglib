@@ -36,8 +36,8 @@ undefined.
   is false at an accessible world and undefined at another.
 * `Trivalent.boxWeak_kLE_boxStrong`: the Weak Kleene necessity has at most the information of the
   Strong Kleene one.
-* `Trivalent.boxStrong_ofProp_eq_true`: the truth operator commutes with the Strong Kleene
-  necessity.
+* `Trivalent.boxStrong_ofProp_eq_true`: Bochvar's assertion operator commutes with the Strong
+  Kleene necessity.
 
 ## References
 
@@ -128,7 +128,7 @@ theorem boxStrong_ofProp (p : W → Prop) :
   funext fun _ ↦ eq_of_eq_true_iff_of_eq_false_iff (by simp [Box]) (by simp [Box, Diamond])
 
 open Classical in
-/-- The truth operator, which maps undefinedness to falsity, commutes with the Strong Kleene
+/-- Bochvar's assertion operator, which turns undefined into false, commutes with the Strong Kleene
 necessity. -/
 theorem boxStrong_ofProp_eq_true :
     boxStrong R (fun u ↦ ofProp (φ u = .true)) = fun w ↦ ofProp (boxStrong R φ w = .true) :=

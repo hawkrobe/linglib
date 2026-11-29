@@ -26,9 +26,9 @@ the condition that it is defined.
 ## Implementation notes
 
 The two extensions are a bounded lattice embedding into Fitting's product of the sets of worlds with
-itself, natural in the worlds. It carries Kleene's negation to the swap and transplication to
-Fitting's guard. The assertion operator of Beaver and Krahmer, applied at each world, moves the gap
-into the negative extension. In the knowledge order a restriction lies below the proposition it
+itself, compatible with a change of worlds. It carries Kleene's negation to the swap and
+transplication to Fitting's guard. Bochvar's assertion operator, applied at each world, moves the
+gap into the negative extension. In the knowledge order a restriction lies below the proposition it
 restricts, and the propositions below a two-valued one are the conditional events that assert it.
 
 ## References

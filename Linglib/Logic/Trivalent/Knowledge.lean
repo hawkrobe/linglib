@@ -17,7 +17,8 @@ They can also be ordered by how much they say. In the **knowledge order** undefi
 true and false, since it says nothing, and true and false are incomparable, since neither says more
 than the other. Kleene's negation and his strong conjunction and disjunction respect this order: a
 compound with better-informed parts is at least as well informed. This is Kleene's regularity
-condition. The Weak Kleene connectives fail even the matching condition for the truth order. The
+condition. The Weak Kleene connectives are regular too, but they are not monotone for the truth
+order. The
 knowledge order has meets and a bottom but no top, since no value says both true and false; Belnap's
 four values add one, and Kleene's three are their consistent part.
 
@@ -47,6 +48,8 @@ The knowledge order `≤ₖ` is carried by the synonym `Know Trivalent`, as in
 ## References
 
 * [kleene-1952]
+* [fitting-1994]
+* [belnap-1977]
 -/
 
 @[expose] public section
@@ -148,8 +151,7 @@ theorem transplication_kLE (a b : Trivalent) : transplication a b ≤ₖ b := by
 
 /-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, yet the
 weak conjunction of undefined with false is undefined, which is not below the weak conjunction of
-true with false, namely false. Unlike the Strong Kleene conjunction, it is not an operation of a
-bilattice. -/
+true with false, namely false. So Weak Kleene conjunction is not the meet of the truth order. -/
 theorem meetWeak_not_truthMono :
     ¬ ∀ a a' b : Trivalent, a ≤ a' → meetWeak a b ≤ meetWeak a' b :=
   fun h ↦ absurd (h .undefined .true .false (by decide)) (by decide)

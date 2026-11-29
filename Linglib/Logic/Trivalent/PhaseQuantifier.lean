@@ -76,9 +76,9 @@ variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {t : ι}
 
 /-! ### Admissible intervals -/
 
-/-- The admissible intervals in terms of `P` and `t`: the intervals that contain `t` and a point
-below it, begin with a phase of not-`P`, and have at most one change from not-`P` to `P` up to
-`t`. -/
+/-- An **admissible interval** of a predicate at a parameter is an interval that contains the
+parameter and a point below it, and on which, up to the parameter, the predicate fails somewhere
+and changes at most once, from failing to holding. -/
 def admissibleIntervals (P : ι → Prop) (t : ι) : Set (Set ι) :=
   {M | M.OrdConnected ∧ t ∈ M ∧ (∃ s ∈ M, s < t) ∧ MonotoneOn P (M ∩ Iic t) ∧
     ∃ s ∈ M ∩ Iic t, ¬ P s}

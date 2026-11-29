@@ -197,11 +197,11 @@ theorem compl_inf (a b : Trivalent) : (a ⊓ b)ᶜ = aᶜ ⊔ bᶜ := compl_anti
 theorem compl_sup (a b : Trivalent) : (a ⊔ b)ᶜ = aᶜ ⊓ bᶜ := compl_antitone.map_max
 
 /-- The conjunction of a value with its negation is never above the disjunction of another value
-with its negation. In words, a contradiction is never truer than an instance of excluded middle. -/
+with its negation: a contradiction is never truer than an instance of excluded middle. -/
 instance : IsKleene Trivalent := ⟨by decide⟩
 
-/-- The conjunction of undefined with its negation is not false, so the law of non-contradiction
-fails. -/
+/-- The conjunction of undefined with its negation is undefined, not false, so Kleene's negation is
+not a Boolean complement. -/
 theorem inf_compl_undefined_ne_bot : Trivalent.undefined ⊓ Trivalent.undefinedᶜ ≠ ⊥ := by decide
 
 /-!
@@ -268,8 +268,9 @@ end OfProp
 
 A logic over the three values fixes which of them are **designated**, the values that count as
 holding. They are the values at or above a threshold. Strong Kleene logic, K3, designates true alone
-and preserves truth. Priest's Logic of Paradox, LP, designates undefined as well and preserves
-non-falsity. Cobreros and coauthors treat the two as dual logics over one algebra.
+and preserves truth. Priest's Logic of Paradox, LP, reads the middle value as both true and false,
+designates it as well and preserves non-falsity. Cobreros and coauthors treat the two as dual logics
+over one algebra.
 -/
 
 /-- A **designation standard** says which truth values count as holding. There are two, K3 and

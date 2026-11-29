@@ -56,13 +56,13 @@ abbrev FOUR := Bool ⊙ Bool
 
 namespace FOUR
 
-/-- The gap `⊥`, told neither true nor false. -/
+/-- The value **U**, told neither true nor false, is the least value in the knowledge order. -/
 def U : FOUR := mk false false
-/-- `true`. -/
+/-- The value **T** is told true and not told false. -/
 def T : FOUR := mk true false
-/-- `false`. -/
+/-- The value **F** is told false and not told true. -/
 def F : FOUR := mk false true
-/-- The glut `⊤`, told both true and false. -/
+/-- The value **I**, told both true and false, is the greatest value in the knowledge order. -/
 def I : FOUR := mk true true
 
 /-- The consistent values of `FOUR` are those other than the glut `I`. -/
@@ -83,8 +83,8 @@ namespace Trivalent
 
 open Bilattice Product
 
-/-- Kleene's three values inside `FOUR`, sending `false`, `undefined` and `true` to `F`, `U` and
-`T`. -/
+/-- The **embedding** of Kleene's three values into Belnap's four sends false, undefined and true
+to F, U and T. -/
 def toFour : Trivalent → FOUR
   | .false => FOUR.F
   | .undefined => FOUR.U
@@ -110,7 +110,8 @@ theorem range_toFour : Set.range toFour = {x : FOUR | IsConsistent x} := by
     · exact ⟨.true, rfl⟩
     · exact absurd hx (by decide)
 
-/-- `Trivalent` is the consistent part of `FOUR` ([fitting-1994] §3). -/
+/-- Kleene's three values, in the truth order, correspond exactly to the consistent values among
+Belnap's four. -/
 def orderIsoConsistent : Trivalent ≃o {x : FOUR | IsConsistent x} where
   toFun a := ⟨toFour a, range_toFour ▸ Set.mem_range_self a⟩
   invFun x := if x.1.pro then .true else if x.1.con then .false else .undefined
