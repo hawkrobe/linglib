@@ -48,11 +48,11 @@ theorem isMinimalCover_pair (hcov : φ ⊆ d₁ ∪ d₂) (h₁ : w₁ ∈ φ �
   simp only [Set.mem_union, not_or] at hw₁' hw₂'
   refine ⟨by rintro v (rfl | rfl) <;> assumption, fun w hw ↦ ?_, ?_⟩
   · rcases hcov hw with h | h
-    · refine ⟨w₁, by simp, trueAlternatives_subset_iff.2 fun q hq hq' ↦ ?_⟩
+    · refine ⟨w₁, by simp, altLE_iff.2 fun q hq hq' ↦ ?_⟩
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
       rcases hq with rfl | rfl | rfl | rfl
       exacts [hw, h, absurd hq' hw₁'.1, absurd hq' hw₁'.2]
-    · refine ⟨w₂, by simp, trueAlternatives_subset_iff.2 fun q hq hq' ↦ ?_⟩
+    · refine ⟨w₂, by simp, altLE_iff.2 fun q hq hq' ↦ ?_⟩
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
       rcases hq with rfl | rfl | rfl | rfl
       exacts [hw, absurd hq' hw₂'.1, h, absurd hq' hw₂'.2]
@@ -60,8 +60,8 @@ theorem isMinimalCover_pair (hcov : φ ⊆ d₁ ∪ d₂) (h₁ : w₁ ∈ φ �
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv hu
     rcases hv with rfl | rfl <;> rcases hu with rfl | rfl
     · exact huv
-    · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₂₂) hw₁'.1
-    · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₁₁) hw₂'.1
+    · exact absurd (altLE_iff.1 huv _ (by simp) hw₂₂) hw₁'.1
+    · exact absurd (altLE_iff.1 huv _ (by simp) hw₁₁) hw₂'.1
     · exact huv
 
 theorem exhII_pair (hcov : φ ⊆ d₁ ∪ d₂) (h₁ : ∃ w ∈ φ ∩ d₁, w ∉ d₂ ∪ c)
@@ -193,7 +193,7 @@ theorem exhII_insert_range (hcov : φ ⊆ ⋃ i, x i)
     refine ⟨fun v ⟨i, hv, _⟩ ↦ hv.1, fun w hw ↦ ?_, ?_⟩
     · obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hcov hw)
       obtain ⟨v, hv, hv'⟩ := hsep i
-      refine ⟨v, ⟨i, hv, hv'⟩, trueAlternatives_subset_iff.2 ?_⟩
+      refine ⟨v, ⟨i, hv, hv'⟩, altLE_iff.2 ?_⟩
       rintro q hq hvq
       rcases hq with rfl | ⟨j, rfl⟩
       · exact hw
@@ -203,14 +203,14 @@ theorem exhII_insert_range (hcov : φ ⊆ ⋃ i, x i)
     · rintro v ⟨i, hv, hv'⟩ u ⟨j, hu, hu'⟩ huv
       by_cases hji : j = i
       · subst hji
-        refine trueAlternatives_subset_iff.2 ?_
+        refine altLE_iff.2 ?_
         rintro q hq hvq
         rcases hq with rfl | ⟨k, rfl⟩
         · exact hu.1
         · by_cases hkj : k = j
           · exact hkj ▸ hu.2
           · exact absurd hvq (hv' k hkj)
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (Or.inr ⟨j, rfl⟩) hu.2) (hv' j hji)
+      · exact absurd (altLE_iff.1 huv _ (Or.inr ⟨j, rfl⟩) hu.2) (hv' j hji)
   have hφ : ∀ w ∈ φ, ∃ v ∈ {w | ∃ i, w ∈ φ ∩ x i ∧ ∀ j, j ≠ i → w ∉ x j}, v ∈ φ := fun w hw ↦ by
     obtain ⟨i, -⟩ := Set.mem_iUnion.1 (hcov hw)
     obtain ⟨v, hv, hv'⟩ := hsep i
@@ -260,17 +260,17 @@ theorem exhII_quantified
   have hM : IsMinimalCover {φ, s₁, s₂, sb, e, e₁, e₂, eb} φ {w₁, w₂, w₃} := by
     refine ⟨by rintro v (rfl | rfl | rfl) <;> assumption, fun w hw ↦ ?_, ?_⟩
     · rcases hcov w hw with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
-      · refine ⟨w₁, by simp, trueAlternatives_subset_iff.2 fun q hq hq' ↦ ?_⟩
+      · refine ⟨w₁, by simp, altLE_iff.2 fun q hq hq' ↦ ?_⟩
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
         rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
         exacts [hw, h1, absurd hq' hw₁s₂, absurd hq' hw₁sb, h2, h3, absurd hq' hw₁e₂,
           absurd hq' hw₁eb]
-      · refine ⟨w₂, by simp, trueAlternatives_subset_iff.2 fun q hq hq' ↦ ?_⟩
+      · refine ⟨w₂, by simp, altLE_iff.2 fun q hq hq' ↦ ?_⟩
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
         rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
         exacts [hw, absurd hq' hw₂s₁, h1, absurd hq' hw₂sb, h2, absurd hq' hw₂e₁, h3,
           absurd hq' hw₂eb]
-      · refine ⟨w₃, by simp, trueAlternatives_subset_iff.2 fun q hq hq' ↦ ?_⟩
+      · refine ⟨w₃, by simp, altLE_iff.2 fun q hq hq' ↦ ?_⟩
         simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hq
         rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
         exacts [hw, absurd hq' hw₃s₁, absurd hq' hw₃s₂, absurd hq' hw₃sb, h1, h2, h3,
@@ -279,13 +279,13 @@ theorem exhII_quantified
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv hu
       rcases hv with rfl | rfl | rfl <;> rcases hu with rfl | rfl | rfl
       · exact huv
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₂s₂) hw₁s₂
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₃e₂) hw₁e₂
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₁s₁) hw₂s₁
+      · exact absurd (altLE_iff.1 huv _ (by simp) hw₂s₂) hw₁s₂
+      · exact absurd (altLE_iff.1 huv _ (by simp) hw₃e₂) hw₁e₂
+      · exact absurd (altLE_iff.1 huv _ (by simp) hw₁s₁) hw₂s₁
       · exact huv
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₃e₁) hw₂e₁
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₁s₁) hw₃s₁
-      · exact absurd (trueAlternatives_subset_iff.1 huv _ (by simp) hw₂s₂) hw₃s₂
+      · exact absurd (altLE_iff.1 huv _ (by simp) hw₃e₁) hw₂e₁
+      · exact absurd (altLE_iff.1 huv _ (by simp) hw₁s₁) hw₃s₁
+      · exact absurd (altLE_iff.1 huv _ (by simp) hw₂s₂) hw₃s₂
       · exact huv
   rw [hM.exhII_eq ⟨w₀, hw₀, ?_⟩]
   · ext w
