@@ -17,7 +17,8 @@ the word's projection, what is left after erasing the symbols off the tier. Read
 a tier is a homomorphism `Language.onTier T` of Boolean algebras, and the *tier-based extension*
 `Language.tierBased 𝒞` of a class `𝒞` of languages collects the members of `𝒞` read on some tier.
 Heinz, Rawal and Tanner introduce the construction for the strictly local languages and Lambert
-extends it to every class.
+relativizes each class of the piecewise-local hierarchy in the same way; `Language.tierBased`
+states it for an arbitrary class.
 
 A symbol is *salient* for a language when inserting or deleting it can change membership, which
 is to say that its syntactic class is not the identity. The salient symbols of a language read on
@@ -96,7 +97,8 @@ theorem tierBased_mono (h : 𝒞 ⊆ 𝒟) : tierBased 𝒞 ⊆ tierBased 𝒟 :
 /-! ### Salient symbols and the least tier -/
 
 /-- A symbol is *salient* for a language when inserting or deleting it can change membership,
-which is to say that its syntactic class is not the identity. -/
+which is to say that its syntactic class is not the identity. A symbol that is not salient is
+also called *neutral*. -/
 def IsSalient (L : Language α) (a : α) : Prop := L.syntacticClass [a] ≠ 1
 
 theorem not_isSalient_iff {a : α} : ¬ L.IsSalient a ↔ L.syntacticClass [a] = 1 := not_not
@@ -104,6 +106,11 @@ theorem not_isSalient_iff {a : α} : ¬ L.IsSalient a ↔ L.syntacticClass [a] =
 theorem isSalient_iff {a : α} :
     L.IsSalient a ↔ ∃ x y : List α, ¬ (x ++ [a] ++ y ∈ L ↔ x ++ y ∈ L) := by
   simp [IsSalient, syntacticClass_eq_one_iff]
+
+/-- A language and its complement have the same salient symbols. -/
+@[simp] theorem isSalient_compl {a : α} : Lᶜ.IsSalient a ↔ L.IsSalient a := by
+  rw [isSalient_iff, isSalient_iff]
+  exact exists₂_congr fun _ _ ↦ not_congr not_iff_not
 
 section Salient
 

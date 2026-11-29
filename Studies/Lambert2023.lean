@@ -41,6 +41,7 @@ by a grammar.
 ## References
 
 * [lambert-2023]
+* [rogers-heinz-et-al-2010]
 -/
 
 @[expose] public section
