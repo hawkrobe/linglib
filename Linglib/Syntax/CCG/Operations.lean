@@ -36,6 +36,8 @@ apart.
   derived operations with constants.
 * `CCG.contextual_grammar_iff`: the grammars of two rule systems that permit application have
   the same contextual equivalence.
+* `CCG.derived_applicationGrammar_lt`: without constants, the grammar of application derives
+  strictly less than a grammar with a composition.
 
 ## References
 
@@ -160,5 +162,106 @@ theorem contextual_grammar_iff {R R' : RuleSystem α} (h : RuleSystem.applicatio
       (inferInstance : (grammar R').Structure fun c ↦ (c.toTy τ).Dom D).Contextual obs c a b :=
   Structure.contextual_iff_of_derived_eq
     (derived_eq_of_hasApplication (hasApplication_grammar τ D h) (hasApplication_grammar τ D h'))
+
+/-! ### Without constants -/
+
+section Strict
+
+variable {x y z : α} {m₁ m₂ : Modality}
+
+/-- No rule of application combines two of the categories `x/y` and `y/z` over atoms. -/
+private theorem not_applies {a b c : Cat α}
+    (ha : a = .slash .right (.atom x) m₁ (.atom y) ∨ a = .slash .right (.atom y) m₂ (.atom z))
+    (hb : b = .slash .right (.atom x) m₁ (.atom y) ∨ b = .slash .right (.atom y) m₂ (.atom z)) :
+    ¬Cat.Applies a b c := by
+  rintro (⟨m, h⟩ | ⟨m, h⟩) <;> rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> cases h
+
+/-- Every sort of a shape is one of the categories `x/y` and `y/z`. -/
+private def Among (x y z : α) (m₁ m₂ : Modality) : Signature (Cat α) → Prop
+  | .nil => True
+  | .of s => s = .slash .right (.atom x) m₁ (.atom y) ∨ s = .slash .right (.atom y) m₂ (.atom z)
+  | .prod σ σ' => Among x y z m₁ m₂ σ ∧ Among x y z m₁ m₂ σ'
+
+/-- A term of the grammar of application over two argument places of categories `x/y` and `y/z`,
+without constants, is one of the places: no rule applies. -/
+private theorem among_of_term : ∀ {σ : Signature (Cat α)}
+    (_ : (applicationGrammar α).Term (fun s ↦ PEmpty.{1} ⊕
+      (Signature.prod (.of (.slash .right (.atom x) m₁ (.atom y)))
+        (.of (.slash .right (.atom y) m₂ (.atom z)))).Place s) σ), Among x y z m₁ m₂ σ
+  | _, .var (.inl e) => nomatch e
+  | _, .var (.inr (.left .here)) => .inl rfl
+  | _, .var (.inr (.right .here)) => .inr rfl
+  | _, .func (σ := .prod (.of a) (.of b)) (t := c) f r => by
+    obtain ⟨ha, hb⟩ := among_of_term r
+    change Rule _ a b c at f
+    refine absurd ?_ (not_applies (c := c) ha hb)
+    cases f with
+    | forward β h => obtain rfl : β = [] := h; exact .inl ⟨_, rfl⟩
+    | backward β h => obtain rfl : β = [] := h; exact .inr ⟨_, rfl⟩
+  | _, .func (σ := .nil) f _ => nomatch f
+  | _, .func (σ := .of _) f _ => nomatch f
+  | _, .func (σ := .prod .nil _) f _ => nomatch f
+  | _, .func (σ := .prod (.prod _ _) _) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) .nil) f _ => nomatch f
+  | _, .func (σ := .prod (.of _) (.prod _ _)) f _ => nomatch f
+  | _, .prod a b => ⟨among_of_term a, among_of_term b⟩
+  | _, .nil => trivial
+
+variable (τ D)
+
+/-- Without constants, the grammar of application derives no operation from the categories `x/y`
+and `y/z` over distinct atoms to `x/z`: composition is not a derived operation of application. -/
+theorem derived_applicationGrammar_eq_empty (hxy : x ≠ y) (hyz : y ≠ z) (m : Modality) :
+    (applicationStructure τ D).derived (α := fun _ ↦ PEmpty.{1}) (fun {_} e ↦ e.elim)
+        (.prod (.of (.slash .right (.atom x) m₁ (.atom y)))
+          (.of (.slash .right (.atom y) m₂ (.atom z))))
+        (.slash .right (.atom x) m (.atom z)) = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun G hG ↦ ?_
+  obtain ⟨T, -⟩ := hG
+  rcases among_of_term T with h | h
+  · injection h with _ _ _ h'
+    exact hyz (by injection h' with h'; exact h'.symm)
+  · injection h with _ h' _ _
+    exact hxy (by injection h')
+
+/-- A rule system that permits the composition of `x/y` with `y/z` derives an operation from
+them to `x/z`. -/
+theorem derived_grammar_nonempty {R : RuleSystem α}
+    (h : R (.atom x) ⟨.right, m₁, .atom y⟩ [⟨.right, m₂, .atom z⟩]) :
+    ((inferInstance : (grammar R).Structure fun c ↦ (c.toTy τ).Dom D).derived
+        (α := fun _ ↦ PEmpty.{1}) (fun {_} e ↦ e.elim)
+        (.prod (.of (.slash .right (.atom x) m₁ (.atom y)))
+          (.of (.slash .right (.atom y) m₂ (.atom z))))
+        (.slash .right (.atom x) m₂ (.atom z))).Nonempty :=
+  ⟨_, Structure.operations_le_derived _ _ _ _ ⟨(Rule.forward [⟨.right, m₂, .atom z⟩] h :
+    Rule R (.slash .right (.atom x) m₁ (.atom y)) (.slash .right (.atom y) m₂ (.atom z))
+      (.slash .right (.atom x) m₂ (.atom z))), rfl⟩⟩
+
+/-- Without constants the grammar of application derives strictly less than the grammar of a
+rule system that permits application and a composition over distinct atoms. -/
+theorem derived_applicationGrammar_lt {R : RuleSystem α} (hR : RuleSystem.application ≤ R)
+    (h : R (.atom x) ⟨.right, m₁, .atom y⟩ [⟨.right, m₂, .atom z⟩]) (hxy : x ≠ y)
+    (hyz : y ≠ z) :
+    (applicationStructure τ D).derived (α := fun _ ↦ PEmpty.{1}) (fun {_} e ↦ e.elim) <
+      (inferInstance : (grammar R).Structure fun c ↦ (c.toTy τ).Dom D).derived
+        (α := fun _ ↦ PEmpty.{1}) (fun {_} e ↦ e.elim) :=
+  lt_of_le_of_ne (Structure.derived_le_of_isExpansionOn (grammarMap_isExpansionOn τ D hR))
+    fun e ↦ by
+      have hne := derived_grammar_nonempty τ D h
+      rw [← e, derived_applicationGrammar_eq_empty τ D hxy hyz m₂] at hne
+      exact Set.not_nonempty_empty hne
+
+/-- The multimodal rule systems of degree at least one derive strictly more, without constants,
+than the grammar of application. -/
+theorem derived_applicationGrammar_lt_multimodal {degree : ℕ} (hd : 1 ≤ degree) (hxy : x ≠ y)
+    (hyz : y ≠ z) :
+    (applicationStructure τ D).derived (α := fun _ ↦ PEmpty.{1}) (fun {_} e ↦ e.elim) <
+      (inferInstance : (grammar (RuleSystem.multimodal (α := α) degree)).Structure
+        fun c ↦ (c.toTy τ).Dom D).derived (α := fun _ ↦ PEmpty.{1}) (fun {_} e ↦ e.elim) :=
+  derived_applicationGrammar_lt τ D (m₁ := .diamond) (m₂ := .diamond)
+    (RuleSystem.application_le_multimodal degree)
+    ⟨hd, List.pairwise_singleton _ _, by simp⟩ hxy hyz
+
+end Strict
 
 end CCG
