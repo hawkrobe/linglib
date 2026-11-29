@@ -1,4 +1,142 @@
-[
+{
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper."
+  },
+  "features": [
+    {
+      "key": "item",
+      "lean": "item",
+      "type": "Item",
+      "doc": "The polarity-sensitive items of the paper's chart (94).",
+      "levels": [
+        {
+          "name": "npiFci",
+          "label": "npiFci",
+          "doc": "a negative-polarity and universal free-choice item, as *any*"
+        },
+        {
+          "name": "pureFci",
+          "label": "pureFci",
+          "doc": "a pure universal free-choice item, as *qualsiasi* and *qualunque*"
+        },
+        {
+          "name": "existentialNpiFci",
+          "label": "existentialNpiFci",
+          "doc": "an existential free-choice item with negative-polarity uses, as *irgendein*"
+        },
+        {
+          "name": "existentialPureFci",
+          "label": "existentialPureFci",
+          "doc": "a pure existential free-choice item, as *uno N qualsiasi*"
+        }
+      ]
+    },
+    {
+      "key": "environment",
+      "lean": "environment",
+      "type": "Environment",
+      "doc": "The context the item occurs in.",
+      "levels": [
+        {
+          "name": "episodic",
+          "label": "episodic",
+          "doc": "a positive episodic sentence"
+        },
+        {
+          "name": "episodicSubtrigged",
+          "label": "episodicSubtrigged",
+          "doc": "a positive episodic sentence whose noun has a relative clause"
+        },
+        {
+          "name": "negation",
+          "label": "negation",
+          "doc": "under negation"
+        },
+        {
+          "name": "negationSubtrigged",
+          "label": "negationSubtrigged",
+          "doc": "under negation, the noun with a relative clause"
+        },
+        {
+          "name": "future",
+          "label": "future",
+          "doc": "a future sentence"
+        },
+        {
+          "name": "imperative",
+          "label": "imperative",
+          "doc": "an imperative"
+        },
+        {
+          "name": "possibility",
+          "label": "possibility",
+          "doc": "under a possibility modal"
+        },
+        {
+          "name": "necessity",
+          "label": "necessity",
+          "doc": "under a necessity modal"
+        },
+        {
+          "name": "generic",
+          "label": "generic",
+          "doc": "a generic sentence"
+        },
+        {
+          "name": "negationNecessity",
+          "label": "negationNecessity",
+          "doc": "under negation over a necessity modal"
+        }
+      ]
+    },
+    {
+      "key": "device",
+      "lean": "device",
+      "type": "Device",
+      "doc": "What the paper appeals to for a row beyond the item and its environment.",
+      "levels": [
+        {
+          "name": "covertModal",
+          "label": "covertModal",
+          "doc": "a covert modal rescues the sentence"
+        },
+        {
+          "name": "intervention",
+          "label": "intervention",
+          "doc": "a phrase intervenes between the freezing operator and the item"
+        }
+      ]
+    }
+  ],
+  "readings": {
+    "lean": "reading",
+    "type": "Reading",
+    "doc": "The readings the paper distinguishes.",
+    "levels": [
+      {
+        "name": "universal",
+        "label": "universal",
+        "doc": "the item has universal force"
+      },
+      {
+        "name": "existential",
+        "label": "existential",
+        "doc": "the item has existential force"
+      },
+      {
+        "name": "rhetorical",
+        "label": "rhetorical",
+        "doc": "under negation, 'not just any'"
+      },
+      {
+        "name": "negativePolarity",
+        "label": "negativePolarity",
+        "doc": "under negation, 'none'"
+      }
+    ]
+  },
+  "examples": [
   {
     "id": "chierchia2006_ex2a",
     "source": {
@@ -1437,3 +1575,4 @@
     "verified": "page-image"
   }
 ]
+}
