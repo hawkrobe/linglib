@@ -58,6 +58,7 @@ keeps it, composition because applying a composite to an argument is applying tw
 ## References
 
 * [steedman-2000]
+* [hepple-morrill-1989]
 -/
 
 @[expose] public section
@@ -97,7 +98,7 @@ theorem realize_mapRules (h : R ≤ R') {B : Type} (τ : α → Ty B) {D : B →
     cases ru <;> rfl
 
 /-- Two derivations are equivalent when they have the same words in the same order and the same
-meaning whatever the words mean. -/
+meaning whatever the words mean: [hepple-morrill-1989]'s derivational equivalence. -/
 def Equivalent {c : Cat α} (d d' : Derivation W R c) : Prop :=
   d.leaves = d'.leaves ∧ ∀ {B : Type} (τ : α → Ty B) (D : B → Type)
     (ρ : ∀ c, W c → (c.toTy τ).Dom D), d.realize τ ρ = d'.realize τ ρ
@@ -140,8 +141,9 @@ def Cat.FirstOrder : Cat α → Prop
   | .slash _ _ _ (.slash _ _ _ _) => False
 
 /-- Restructuring of derivations with harmonic composition: the least equivalence, kept by every
-rule, that identifies a composite applied to an argument with its two functions applied in turn.
-It rebrackets and moves no word. -/
+rule, that identifies a composite applied to an argument with its two functions applied in turn,
+the equality that [hepple-morrill-1989]'s contraction of such a composite generates. It
+rebrackets and moves no word. -/
 inductive Derivation.Rebracket : ∀ {c : Cat α}, Derivation W RuleSystem.harmonic c →
     Derivation W RuleSystem.harmonic c → Prop
   | refl {c : Cat α} (d : Derivation W RuleSystem.harmonic c) : Rebracket d d

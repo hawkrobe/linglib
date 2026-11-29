@@ -59,6 +59,7 @@ exactly one derivation by application, which is thus a normal form for it.
 
 * [eisner-1996]
 * [steedman-2000]
+* [hepple-morrill-1989]
 -/
 
 @[expose] public section
