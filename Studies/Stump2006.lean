@@ -125,7 +125,7 @@ def numberOf (c : Wordlist.Cell) : Option Number :=
 gender, the Sanskrit tables giving each cell a gender. -/
 def cellsOf (σ : CzCell) : Finset Wordlist.Cell :=
   univ.filter fun c ↦ caseOf c = some σ.case.label ∧ numberOf c = some σ.number ∧
-    c.features.gender = ⊥
+    c.features.gender = none
 
 -- each content cell is one column of the tables
 theorem card_cellsOf : ∀ σ : CzCell, (cellsOf σ).card = 1 := by decide +kernel

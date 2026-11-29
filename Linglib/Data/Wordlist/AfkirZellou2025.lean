@@ -28,7 +28,7 @@ inductive Stem where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `Stem` feature. -/
-  stem : Flat Stem := ⊥
+  stem : Option Stem := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

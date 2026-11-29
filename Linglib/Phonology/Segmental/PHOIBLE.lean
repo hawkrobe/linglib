@@ -107,24 +107,24 @@ open Phonology
 where PHOIBLE marks [round] not applicable. -/
 def toSegment (m : FeatureMatrix) : Segment :=
   ⟨Function.update (fun f : Phonology.Feature ↦ (m f.toPHOIBLE : Option Bool)) .round
-    (some ((m .round).unbotD false))⟩
+    (some ((m .round).getD false))⟩
 
 theorem toSegment_apply_of_ne_round (m : FeatureMatrix) {f : Phonology.Feature}
     (h : f ≠ .round) : m.toSegment f = m f.toPHOIBLE := by
   simp [toSegment, Function.update_of_ne h]
 
 @[simp] theorem toSegment_round (m : FeatureMatrix) :
-    m.toSegment .round = some ((m .round).unbotD false) := by
+    m.toSegment .round = some ((m .round).getD false) := by
   simp [toSegment]
 
 /-- The segments of feature matrices are exactly those specified for [round], since each other
 feature of `Phonology.Feature` is a column of its own. -/
 theorem range_toSegment : Set.range toSegment = {s : Segment | s .round ≠ none} := by
   refine Set.ext fun s ↦ ⟨by rintro ⟨m, rfl⟩; simp, fun hs ↦ ?_⟩
-  let s' : Phonology.Feature → Flat Bool := fun f ↦ s f
-  refine ⟨Function.extend Phonology.Feature.toPHOIBLE s' ⊥, Segment.ext' fun f ↦ ?_⟩
-  have he : Function.extend Phonology.Feature.toPHOIBLE s' ⊥ f.toPHOIBLE = s f :=
-    Phonology.Feature.toPHOIBLE_injective.extend_apply s' ⊥ f
+  let s' : Phonology.Feature → Option Bool := fun f ↦ s f
+  refine ⟨Function.extend Phonology.Feature.toPHOIBLE s' (fun _ ↦ none), Segment.ext' fun f ↦ ?_⟩
+  have he : Function.extend Phonology.Feature.toPHOIBLE s' (fun _ ↦ none) f.toPHOIBLE = s f :=
+    Phonology.Feature.toPHOIBLE_injective.extend_apply s' (fun _ ↦ none) f
   obtain rfl | hf := eq_or_ne f .round
   · obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 hs
     simp only [Phonology.Feature.toPHOIBLE] at he
@@ -137,7 +137,7 @@ theorem range_toSegment : Set.range toSegment = {s : Segment | s .round ≠ none
 keeping its own tongue-root value where it has no [tense], and has no [tense]. -/
 def tenseAsATR (m : FeatureMatrix) : FeatureMatrix :=
   Function.update (Function.update m .advancedTongueRoot ((m .tense).or (m .advancedTongueRoot)))
-    .tense ⊥
+    .tense none
 
 @[simp] theorem toSegment_tenseAsATR_atr (m : FeatureMatrix) :
     m.tenseAsATR.toSegment .atr = (m .tense).or (m .advancedTongueRoot) := by
@@ -148,7 +148,6 @@ def tenseAsATR (m : FeatureMatrix) : FeatureMatrix :=
     m.tenseAsATR.toSegment .tense = none := by
   rw [toSegment_apply_of_ne_round _ (by decide), Phonology.Feature.toPHOIBLE, tenseAsATR,
     Function.update_self]
-  rfl
 
 theorem toSegment_tenseAsATR_of_ne (m : FeatureMatrix) {f : Phonology.Feature} (ha : f ≠ .atr)
     (ht : f ≠ .tense) : m.tenseAsATR.toSegment f = m.toSegment f := by

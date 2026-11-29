@@ -56,9 +56,9 @@ inductive Subdivision where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `Term` feature. -/
-  term : Flat Term := ⊥
+  term : Option Term := none
   /-- The `Subdivision` feature. -/
-  subdivision : Flat Subdivision := ⊥
+  subdivision : Option Subdivision := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

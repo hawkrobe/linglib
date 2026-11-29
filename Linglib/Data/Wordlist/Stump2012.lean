@@ -28,7 +28,7 @@ inductive System where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `System` feature. -/
-  system : Flat System := ⊥
+  system : Option System := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

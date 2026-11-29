@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Order.Flat
 
 /-!
 # PHOIBLE 2.0
@@ -92,49 +91,49 @@ inductive Feature where
 /-- A feature matrix gives some features the value `+` (`true`) or `−` (`false`) and leaves the
 others unspecified. An unspecified feature is one PHOIBLE marks `0`, not applicable, or one on
 which the segment has a contour. -/
-abbrev FeatureMatrix := Feature → Flat Bool
+abbrev FeatureMatrix := Feature → Option Bool
 
 /-- A row of the table on its feature columns, a value for each feature, unspecified unless
 given. -/
 structure FeatureRow where
-  syllabic : Flat Bool := ⊥
-  short : Flat Bool := ⊥
-  long : Flat Bool := ⊥
-  consonantal : Flat Bool := ⊥
-  sonorant : Flat Bool := ⊥
-  continuant : Flat Bool := ⊥
-  delayedRelease : Flat Bool := ⊥
-  approximant : Flat Bool := ⊥
-  tap : Flat Bool := ⊥
-  trill : Flat Bool := ⊥
-  nasal : Flat Bool := ⊥
-  lateral : Flat Bool := ⊥
-  labial : Flat Bool := ⊥
-  round : Flat Bool := ⊥
-  labiodental : Flat Bool := ⊥
-  coronal : Flat Bool := ⊥
-  anterior : Flat Bool := ⊥
-  distributed : Flat Bool := ⊥
-  strident : Flat Bool := ⊥
-  dorsal : Flat Bool := ⊥
-  high : Flat Bool := ⊥
-  low : Flat Bool := ⊥
-  front : Flat Bool := ⊥
-  back : Flat Bool := ⊥
-  tense : Flat Bool := ⊥
-  retractedTongueRoot : Flat Bool := ⊥
-  advancedTongueRoot : Flat Bool := ⊥
-  periodicGlottalSource : Flat Bool := ⊥
-  epilaryngealSource : Flat Bool := ⊥
-  spreadGlottis : Flat Bool := ⊥
-  constrictedGlottis : Flat Bool := ⊥
-  fortis : Flat Bool := ⊥
-  lenis : Flat Bool := ⊥
-  raisedLarynxEjective : Flat Bool := ⊥
-  loweredLarynxImplosive : Flat Bool := ⊥
-  click : Flat Bool := ⊥
-  tone : Flat Bool := ⊥
-  stress : Flat Bool := ⊥
+  syllabic : Option Bool := none
+  short : Option Bool := none
+  long : Option Bool := none
+  consonantal : Option Bool := none
+  sonorant : Option Bool := none
+  continuant : Option Bool := none
+  delayedRelease : Option Bool := none
+  approximant : Option Bool := none
+  tap : Option Bool := none
+  trill : Option Bool := none
+  nasal : Option Bool := none
+  lateral : Option Bool := none
+  labial : Option Bool := none
+  round : Option Bool := none
+  labiodental : Option Bool := none
+  coronal : Option Bool := none
+  anterior : Option Bool := none
+  distributed : Option Bool := none
+  strident : Option Bool := none
+  dorsal : Option Bool := none
+  high : Option Bool := none
+  low : Option Bool := none
+  front : Option Bool := none
+  back : Option Bool := none
+  tense : Option Bool := none
+  retractedTongueRoot : Option Bool := none
+  advancedTongueRoot : Option Bool := none
+  periodicGlottalSource : Option Bool := none
+  epilaryngealSource : Option Bool := none
+  spreadGlottis : Option Bool := none
+  constrictedGlottis : Option Bool := none
+  fortis : Option Bool := none
+  lenis : Option Bool := none
+  raisedLarynxEjective : Option Bool := none
+  loweredLarynxImplosive : Option Bool := none
+  click : Option Bool := none
+  tone : Option Bool := none
+  stress : Option Bool := none
 
 /-- The feature matrix of a row reads each feature off its column. -/
 def FeatureMatrix.ofRow (r : FeatureRow) : FeatureMatrix := fun

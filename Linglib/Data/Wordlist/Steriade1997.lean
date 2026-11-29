@@ -35,9 +35,9 @@ inductive Category where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `Sandhi` feature. -/
-  sandhi : Flat Sandhi := ⊥
+  sandhi : Option Sandhi := none
   /-- The `Category` feature. -/
-  category : Flat Category := ⊥
+  category : Option Category := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

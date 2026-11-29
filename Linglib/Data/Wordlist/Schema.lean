@@ -8,7 +8,6 @@ module
 public import Linglib.Data.Examples.Schema
 public import Linglib.Data.UD.Features
 public import Linglib.Data.UD.UPOS
-public import Linglib.Core.Order.Flat
 
 /-!
 # Word forms
@@ -90,7 +89,7 @@ structure Lexeme where
   /-- The `Name` column holds the citation form, where the source gives one. -/
   label : String := ""
   /-- The `POS` column holds the part of speech, where the source gives one. -/
-  pos : Flat UD.UPOS := ⊥
+  pos : Option UD.UPOS := none
   deriving DecidableEq, Repr
 
 /-- A `Form C` is a row of the `FormTable`, the form of a lexeme in a cell of type `C`, with the
@@ -131,14 +130,6 @@ def map (g : C → D) (f : Form C) : Form D := { f with cell := g f.cell }
 
 @[simp] theorem map_map (g : C → D) (h : D → E) (f : Form C) :
     (f.map g).map h = f.map (h ∘ g) := rfl
-
-/-- `f.slots` reads the segments of `f` as a slot-indexed item on the flat carrier, the shape
-the schemas of `Morphology/ConstructionMorphology/` match. -/
-def slots (f : Form C) (i : Fin f.segments.length) : Flat String := ↑f.segments[i]
-
-/-- `f.morphSlots` reads the morphs of `f` as a slot-indexed item on the flat carrier, one morph
-per slot. -/
-def morphSlots (f : Form C) (i : Fin f.morphs.length) : Flat String := ↑f.morphs[i]
 
 end Form
 

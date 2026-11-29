@@ -199,9 +199,8 @@ def Wordlist.Subdivision.distance : Subdivision → Option DistanceClass
 
 /-- The term a printed cell is. -/
 def analysis (c : Cell) : Option DeicticTerm :=
-  Flat.recBotCoe (C := fun _ ↦ Option DeicticTerm) none
-    (fun t ↦ some (Flat.recBotCoe (C := fun _ ↦ DeicticTerm) ⟨t.anchors, none⟩
-      (fun s ↦ ⟨s.anchors t, s.distance⟩) c.features.subdivision)) c.features.term
+  c.features.term.map fun t ↦
+    c.features.subdivision.elim ⟨t.anchors, none⟩ fun s ↦ ⟨s.anchors t, s.distance⟩
 
 /-- The terms of a language. -/
 def terms (l : Glottocode) : List DeicticTerm :=
