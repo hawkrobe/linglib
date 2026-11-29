@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Computability.ContextFreeGrammar.Regular
-public import Linglib.Core.Computability.InductiveInference
+public import Linglib.Core.Computability.InductiveInference.Basic
 public import Mathlib.Computability.MyhillNerode
 
 /-!

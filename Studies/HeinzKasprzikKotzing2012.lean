@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Computability.InductiveInference
+public import Linglib.Core.Computability.InductiveInference.Closure
 public import Linglib.Core.Computability.LocallyTestable
 public import Linglib.Core.Computability.PiecewiseTestable
 public import Linglib.Phonology.Subregular.Stringset.StrictlyLocal
