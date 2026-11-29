@@ -282,7 +282,7 @@ theorem superoptimal_quadruplet_iff (c : AntonymForm → ℕ) :
   · have key : ∀ p ∈ quadrupletPairs, p ∉ krifkaQuadruplet →
         ∃ q ∈ (↑quadrupletPairs : Set (AntonymForm × Region)), Competes q p ∧
           Prod.map c Region.markedness q < Prod.map c Region.markedness p := fun p hp hk ↦
-      blocks_any_ofHarmony_iff.1 <| not_not.1 fun hb ↦
+      dominates_any_ofHarmony_iff.1 <| not_not.1 fun hb ↦
         hk (h ▸ strongOptimal_subset_superoptimal _ _ (mem_strongOptimal.2 ⟨hp, hb⟩))
     refine ⟨?_, ?_⟩
     · obtain ⟨⟨a, r⟩, hq, hc, hlt⟩ := key (.notNegative, .positive) (by decide) (by decide)
