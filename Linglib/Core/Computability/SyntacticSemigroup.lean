@@ -7,9 +7,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Algebra.FreeMonoid.FreeSemigroup
 public import Linglib.Core.Computability.SyntacticMonoid
 public import Linglib.Core.GroupTheory.Congruence.Hom
+public import Mathlib.Algebra.FreeMonoid.FreeSemigroup
 
 /-!
 # The syntactic semigroup of a language
@@ -159,7 +159,8 @@ theorem syntacticSemigroupCon_le_rightQuotient (L : Language α) (u : List α) :
 theorem syntacticSemigroupCon_congr {L' : Language α}
     (h : ∀ w : List α, w ≠ [] → (w ∈ L ↔ w ∈ L')) :
     L.syntacticSemigroupCon = L'.syntacticSemigroupCon :=
-  congrArg Con.syntactic (Set.ext fun u ↦ h _ u.toList_toFreeMonoid_ne_nil)
+  congrArg Con.syntactic <| Set.ext fun u ↦
+    h _ (FreeMonoid.toListEquiv.injective.ne u.toFreeMonoid_ne_one)
 
 /-- Adjoining the empty word leaves the syntactic congruence unchanged, since the congruence
 sees only nonempty words. -/
