@@ -68,7 +68,6 @@ def toFinset : Trivalent → Finset Bool
 
 @[simp] theorem toFinset_undefined : toFinset .undefined = {Bool.true, Bool.false} := rfl
 
-/-- Every value leaves some classical value open. -/
 theorem toFinset_nonempty (a : Trivalent) : (toFinset a).Nonempty := by
   cases a <;> decide
 

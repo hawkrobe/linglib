@@ -98,7 +98,6 @@ theorem admissibleIntervals_nonempty_iff :
     exact ⟨Icc s t, ordConnected_Icc, ⟨hs.le, le_rfl⟩, ⟨s, ⟨le_rfl, hs.le⟩, hs⟩,
       fun _ ha _ hb ↦ hmono ha.1 hb.1, s, ⟨⟨le_rfl, hs.le⟩, hs.le⟩, hP⟩
 
-/-- The admissible intervals depend on the predicate only through where it holds. -/
 theorem admissibleIntervals_congr {Q : ι → Prop} (h : ∀ j, P j ↔ Q j) :
     admissibleIntervals P t = admissibleIntervals Q t := by
   rw [show P = Q from funext fun j ↦ propext (h j)]
@@ -114,21 +113,16 @@ noncomputable def phaseQuantifier (a : Bool) (P : ι → Prop) : ι → Trivalen
 
 variable {a : Bool}
 
-/-- A phase quantifier is undefined at the parameters that have no admissible interval. -/
 theorem phaseQuantifier_eq_undefined_iff :
     phaseQuantifier a P t = .undefined ↔
       ¬ (admissibleIntervals (fun j ↦ bif a then ¬ P j else P j) t).Nonempty := by
   simp [phaseQuantifier]
 
-/-- A phase quantifier is true at the parameters that have an admissible interval and at which
-the predicate holds. -/
 theorem phaseQuantifier_eq_true_iff :
     phaseQuantifier a P t = .true ↔
       (admissibleIntervals (fun j ↦ bif a then ¬ P j else P j) t).Nonempty ∧ P t := by
   simp [phaseQuantifier]
 
-/-- A phase quantifier is false at the parameters that have an admissible interval and at which
-the predicate fails. -/
 theorem phaseQuantifier_eq_false_iff :
     phaseQuantifier a P t = .false ↔
       (admissibleIntervals (fun j ↦ bif a then ¬ P j else P j) t).Nonempty ∧ ¬ P t := by

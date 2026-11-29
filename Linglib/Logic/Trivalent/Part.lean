@@ -78,12 +78,9 @@ noncomputable def ofPart (p : Part Prop) : Trivalent :=
 
 variable {p : Part Prop}
 
-/-- The truth value of a partial proposition is undefined exactly when the partial proposition has
-no value. -/
 @[simp] theorem ofPart_eq_undefined_iff : ofPart p = .undefined ↔ ¬ p.Dom := by
   unfold ofPart; split_ifs <;> simp_all
 
-/-- The truth value of a partial proposition is true exactly when it has a value that holds. -/
 @[simp] theorem ofPart_eq_true_iff : ofPart p = .true ↔ ∃ a ∈ p, a := by
   unfold ofPart
   split_ifs with h
@@ -91,7 +88,6 @@ no value. -/
     exact ⟨fun ha ↦ ⟨_, Part.get_mem h, ha⟩, fun ⟨a, hm, ha⟩ ↦ Part.get_eq_of_mem hm h ▸ ha⟩
   · exact iff_of_false (by decide) fun ⟨a, hm, _⟩ ↦ h (Part.dom_iff_mem.2 ⟨a, hm⟩)
 
-/-- The truth value of a partial proposition is false exactly when it has a value that fails. -/
 @[simp] theorem ofPart_eq_false_iff : ofPart p = .false ↔ ∃ a ∈ p, ¬ a := by
   unfold ofPart
   split_ifs with h
@@ -99,13 +95,11 @@ no value. -/
     exact ⟨fun ha ↦ ⟨_, Part.get_mem h, ha⟩, fun ⟨a, hm, ha⟩ ↦ Part.get_eq_of_mem hm h ▸ ha⟩
   · exact iff_of_false (by decide) fun ⟨a, hm, _⟩ ↦ h (Part.dom_iff_mem.2 ⟨a, hm⟩)
 
-/-- The truth value of a total proposition is its two-valued value. -/
 @[simp] theorem ofPart_some (P : Prop) [Decidable P] : ofPart (Part.some P) = ofProp P :=
   eq_of_eq_undefined_iff_of_eq_true_iff (by simp) <| by
     simp only [ofPart_eq_true_iff, Part.mem_some_iff, ofProp_eq_true_iff]
     exact ⟨fun ⟨a, ha, h⟩ ↦ ha ▸ h, fun h ↦ ⟨P, rfl, h⟩⟩
 
-/-- The truth value of the partial proposition with no value is undefined. -/
 @[simp] theorem ofPart_none : ofPart Part.none = .undefined :=
   ofPart_eq_undefined_iff.2 Part.not_none_dom
 
@@ -148,12 +142,10 @@ argument has no value, and is otherwise the function's value at the argument. -/
 noncomputable def bindPart {α : Type*} (o : Part α) (f : α → Trivalent) : Trivalent :=
   ofPart (o.bind fun a ↦ toPart (f a))
 
-/-- The value of a function at a partial argument that has a value is the function's value there. -/
 theorem bindPart_of_mem {α : Type*} {o : Part α} {a : α} (h : a ∈ o) (f : α → Trivalent) :
     bindPart o f = f a := by
   rw [bindPart, Part.eq_some_iff.2 h, Part.bind_some, ofPart_toPart]
 
-/-- The value of a function at a partial argument with no value is undefined. -/
 theorem bindPart_of_not_dom {α : Type*} {o : Part α} (h : ¬ o.Dom) (f : α → Trivalent) :
     bindPart o f = .undefined := by
   rw [bindPart, Part.eq_none_iff'.2 h, Part.bind_none, ofPart_none]

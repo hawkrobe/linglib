@@ -62,8 +62,6 @@ namespace Trivalent
 def repairSet (a : Trivalent) : Set Prop :=
   Set.range fun d : Trivalent.Designation ↦ d.threshold ≤ a
 
-/-- A proposition is a repair of a value exactly when it holds if the value is true and fails if the
-value is false. -/
 theorem mem_repairSet_iff {a : Trivalent} {P : Prop} :
     P ∈ a.repairSet ↔ (a = .true → P) ∧ (P → a ≠ .false) := by
   constructor
@@ -78,11 +76,9 @@ theorem mem_repairSet_iff {a : Trivalent} {P : Prop} :
       have : a ≠ .true := fun e ↦ hP (h₁ e)
       cases a <;> first | decide | exact absurd rfl this
 
-/-- Every value has a repair. -/
 theorem repairSet_nonempty (a : Trivalent) : a.repairSet.Nonempty :=
   Set.range_nonempty _
 
-/-- The only repair of the value of a two-valued proposition is the proposition. -/
 @[simp] theorem repairSet_ofProp (P : Prop) [Decidable P] : (ofProp P).repairSet = {P} := by
   ext R
   rw [mem_repairSet_iff, Set.mem_singleton_iff]
@@ -92,7 +88,6 @@ theorem repairSet_nonempty (a : Trivalent) : a.repairSet.Nonempty :=
 
 @[simp] theorem repairSet_false : repairSet .false = {False} := repairSet_ofProp False
 
-/-- Every proposition is a repair of undefined. -/
 @[simp] theorem repairSet_undefined : repairSet .undefined = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ mem_repairSet_iff.2 ⟨by simp, by simp⟩
 
@@ -116,8 +111,6 @@ noncomputable def pkReduce (f : α → γ) (X : Set α) : Part γ where
   Dom := ∃ g, X.Nonempty ∧ ∀ a ∈ X, f a = g
   get h := h.choose
 
-/-- A reduction by a set has a value exactly when the set is nonempty and the function takes that
-value throughout it. -/
 theorem mem_pkReduce : g ∈ pkReduce f X ↔ X.Nonempty ∧ ∀ a ∈ X, f a = g := by
   constructor
   · rintro ⟨h, rfl⟩
@@ -127,16 +120,13 @@ theorem mem_pkReduce : g ∈ pkReduce f X ↔ X.Nonempty ∧ ∀ a ∈ X, f a = 
     have hex : ∃ g, X.Nonempty ∧ ∀ a ∈ X, f a = g := ⟨g, h⟩
     exact ⟨hex, (hex.choose_spec.2 a ha).symm.trans (h.2 a ha)⟩
 
-/-- The reduction of a function by a nonempty set on which it is constant is its value there. -/
 theorem pkReduce_of_forall (hX : X.Nonempty) (h : ∀ a ∈ X, f a = g) :
     pkReduce f X = Part.some g :=
   Part.eq_some_iff.2 (mem_pkReduce.2 ⟨hX, h⟩)
 
-/-- The reduction of a function by a set of one member is its value at that member. -/
 @[simp] theorem pkReduce_singleton (a : α) : pkReduce f {a} = Part.some (f a) :=
   pkReduce_of_forall ⟨a, rfl⟩ (by simp)
 
-/-- The reduction of a function by a set on which it takes two values is undefined. -/
 theorem pkReduce_eq_none {a b : α} (ha : a ∈ X) (hb : b ∈ X) (h : f a ≠ f b) :
     pkReduce f X = Part.none :=
   Part.eq_none_iff.2 fun _ hg ↦
@@ -192,13 +182,9 @@ theorem deploy₂_ofProp (g : Prop → Prop → Prop) (P Q : Prop) [Decidable P]
     [Decidable (g P Q)] : deploy₂ g (ofProp P) (ofProp Q) = ofProp (g P Q) := by
   rw [deploy₂_ofProp_left, deploy₁_ofProp]
 
-/-- With a true first argument, the deployment of a binary truth function is the deployment of the
-function with its first argument true. -/
 theorem deploy₂_true (g : Prop → Prop → Prop) : deploy₂ g .true y = deploy₁ (g True) y :=
   deploy₂_ofProp_left y g True
 
-/-- With a false first argument, the deployment of a binary truth function is the deployment of the
-function with its first argument false. -/
 theorem deploy₂_false (g : Prop → Prop → Prop) : deploy₂ g .false y = deploy₁ (g False) y :=
   deploy₂_ofProp_left y g False
 
@@ -207,8 +193,6 @@ generalising Remarks 9 and 10. -/
 theorem deploy₁_undefined_of_ne (h : f True ≠ f False) : deploy₁ f .undefined = .undefined := by
   simp [deploy₁, pkReduce_eq_none (Set.mem_univ True) (Set.mem_univ False) h]
 
-/-- An undefined first argument makes the deployment undefined when the truth function depends on
-its first argument. -/
 theorem deploy₂_undefined_of_ne (h : g True ≠ g False) : deploy₂ g .undefined y = .undefined := by
   simp [deploy₂, pkReduce_eq_none (Set.mem_univ True) (Set.mem_univ False) h, Part.bind_none]
 
@@ -233,7 +217,6 @@ theorem deploy₁_id : deploy₁ id y = y := by
   · simp [deploy₁]
 
 -- Proposition 3
-/-- The deployment of classical negation is Kleene's negation. -/
 @[simp] theorem deploy₁_not : deploy₁ Not = compl := by
   funext y
   cases y
@@ -242,7 +225,6 @@ theorem deploy₁_id : deploy₁ id y = y := by
   · simp [deploy₁]
 
 -- Proposition 3
-/-- The deployment of classical conjunction is Middle Kleene conjunction. -/
 @[simp] theorem deploy₂_and : deploy₂ And = meetMiddle := by
   funext x y
   cases x
@@ -254,7 +236,6 @@ theorem deploy₁_id : deploy₁ id y = y := by
     cases y <;> rfl
 
 -- Proposition 3
-/-- The deployment of classical disjunction is Middle Kleene disjunction. -/
 @[simp] theorem deploy₂_or : deploy₂ Or = joinMiddle := by
   funext x y
   cases x
@@ -266,8 +247,6 @@ theorem deploy₁_id : deploy₁ id y = y := by
     cases y <;> rfl
 
 -- Proposition 3
-/-- The deployment of the classical conditional is the Middle Kleene disjunction of the negated
-antecedent with the consequent. -/
 @[simp] theorem deploy₂_imp : deploy₂ (· → ·) = fun x y ↦ joinMiddle xᶜ y := by
   funext x y
   cases x
@@ -290,7 +269,6 @@ end Connectives
 
 variable {U : Type*}
 
-/-- A predicate is not false wherever it is true. -/
 theorem posExt_subset (A : U → Trivalent) : posExt A ⊆ (negExt A)ᶜ := fun u hu hn ↦ by
   simp only [mem_posExt, mem_negExt] at hu hn; rw [hu] at hn; exact absurd hn (by decide)
 
@@ -303,14 +281,10 @@ protected def interval (A : U → Trivalent) : NonemptyInterval (Set U) :=
 
 @[simp] theorem snd_interval (A : U → Trivalent) : (Trivalent.interval A).snd = (negExt A)ᶜ := rfl
 
-/-- A set is in the interval of a predicate exactly when it contains the predicate's positive
-extension and avoids its negative extension. -/
 @[simp] theorem mem_interval {A : U → Trivalent} {X : Set U} :
     X ∈ Trivalent.interval A ↔ posExt A ⊆ X ∧ X ⊆ (negExt A)ᶜ :=
   Iff.rfl
 
-/-- The interval of a predicate is the set of sets between its positive extension and the complement
-of its negative extension. -/
 @[simp, norm_cast] theorem coe_interval (A : U → Trivalent) :
     (Trivalent.interval A : Set (Set U)) = Set.Icc (posExt A) (negExt A)ᶜ :=
   rfl

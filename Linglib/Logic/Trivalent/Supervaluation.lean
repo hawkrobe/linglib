@@ -149,20 +149,15 @@ fails throughout it and it is nonempty, and `undefined` otherwise. -/
 noncomputable def supervaluationOn (s : Set α) (P : α → Prop) : Trivalent :=
   if ∀ a ∈ s, P a then .true else if ∃ a ∈ s, P a then .undefined else .false
 
-/-- A supervaluation over a set is true exactly when the property holds throughout the set. -/
 theorem supervaluationOn_eq_true_iff : supervaluationOn s P = .true ↔ ∀ a ∈ s, P a := by
   unfold supervaluationOn
   split_ifs <;> grind
 
-/-- A supervaluation over a set is false exactly when the set is nonempty and the property fails
-throughout it. -/
 theorem supervaluationOn_eq_false_iff :
     supervaluationOn s P = .false ↔ s.Nonempty ∧ ∀ a ∈ s, ¬ P a := by
   unfold supervaluationOn
   split_ifs <;> grind [Set.Nonempty]
 
-/-- A supervaluation over a set is undefined exactly when the property holds of some member and
-fails of another. -/
 theorem supervaluationOn_eq_undefined_iff :
     supervaluationOn s P = .undefined ↔ (∃ a ∈ s, P a) ∧ ∃ a ∈ s, ¬ P a := by
   unfold supervaluationOn
@@ -208,19 +203,16 @@ theorem supervaluationOn_eq_undefined_iff_not_forall_iff_exists (hs : s.Nonempty
       push Not at hall
       exact hall
 
-/-- The supervaluation over a set of one member is the value of the property at that member. -/
 theorem supervaluationOn_singleton (a : α) [Decidable (P a)] :
     supervaluationOn {a} P = ofProp (P a) := by
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_ <;>
     simp [supervaluationOn_eq_true_iff, supervaluationOn_eq_false_iff]
 
-/-- A set over which a supervaluation is undefined has two members. -/
 theorem nontrivial_of_supervaluationOn_eq_undefined (h : supervaluationOn s P = .undefined) :
     s.Nontrivial :=
   let ⟨⟨_, ha, hPa⟩, _, hb, hPb⟩ := supervaluationOn_eq_undefined_iff.1 h
   Set.nontrivial_of_mem_mem_ne ha hb fun e ↦ hPb (e ▸ hPa)
 
-/-- A supervaluation depends on the property only through the members of the set. -/
 theorem supervaluationOn_congr (h : ∀ a ∈ s, P a ↔ Q a) :
     supervaluationOn s P = supervaluationOn s Q := by
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
@@ -234,8 +226,6 @@ theorem supervaluationOn_congr (h : ∀ a ∈ s, P a ↔ Q a) :
     supervaluationOn ↑s P = supervaluation s P := by
   simp [supervaluationOn, supervaluation]
 
-/-- The supervaluation of a property over the image of a set is the supervaluation over the set of
-the property composed with the map. -/
 theorem supervaluationOn_image {β : Type*} (f : α → β) (Q : β → Prop) :
     supervaluationOn (f '' s) Q = supervaluationOn s (Q ∘ f) := by
   refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_ <;>
@@ -364,7 +354,6 @@ def bivalentVariants : Formula Atom → Finset (Formula (Atom × Designation))
   | disj φ ψ => Finset.image₂ disj φ.bivalentVariants ψ.bivalentVariants
   | cond φ ψ => Finset.image₂ cond φ.bivalentVariants ψ.bivalentVariants
 
-/-- Every formula has a bivalent variant. -/
 theorem bivalentVariants_nonempty (φ : Formula Atom) : φ.bivalentVariants.Nonempty := by
   induction φ with
   | atom => exact Finset.univ_nonempty.image _

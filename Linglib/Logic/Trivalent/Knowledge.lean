@@ -78,7 +78,6 @@ instance : Fintype (Know Trivalent) := inferInstanceAs (Fintype Trivalent)
 false, which are not comparable. -/
 instance : LE (Know Trivalent) := ⟨fun a b ↦ Trivalent.KLE (ofKnow a) (ofKnow b)⟩
 
-/-- The knowledge order is decidable. -/
 instance : DecidableLE (Know Trivalent) := fun a b ↦
   inferInstanceAs (Decidable (Trivalent.KLE (ofKnow a) (ofKnow b)))
 
@@ -106,7 +105,6 @@ the same. -/
 theorem kLE_iff {a b : Trivalent} : a ≤ₖ b ↔ a = .undefined ∨ a = b := by
   cases a <;> cases b <;> decide
 
-/-- Undefined carries at most the information of any value. -/
 @[simp] theorem undefined_kLE (a : Trivalent) : .undefined ≤ₖ a := KLE.undefined a
 
 /-- One value carries at most the information of another exactly when the second is true if the

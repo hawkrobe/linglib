@@ -79,32 +79,22 @@ section DefinednessConditions
 
 variable {D : Prop} [Decidable D] {a b : Trivalent}
 
-/-- A conjunction with a definedness condition is undefined exactly when the condition fails. -/
 theorem meetWith_eq_undefined_iff : meetWith D a b = .undefined ↔ ¬D := by
   by_cases hD : D <;> by_cases h : a = .false ∨ b = .false <;> simp [meetWith, hD, h]
 
-/-- A conjunction with a definedness condition is false exactly when the condition holds and a
-conjunct is false. -/
 theorem meetWith_eq_false_iff : meetWith D a b = .false ↔ D ∧ (a = .false ∨ b = .false) := by
   by_cases hD : D <;> by_cases h : a = .false ∨ b = .false <;> simp [meetWith, hD, h]
 
-/-- A conjunction with a definedness condition is true exactly when the condition holds and neither
-conjunct is false. -/
 theorem meetWith_eq_true_iff : meetWith D a b = .true ↔ D ∧ a ≠ .false ∧ b ≠ .false := by
   rw [show (a ≠ .false ∧ b ≠ .false) ↔ ¬(a = .false ∨ b = .false) from not_or.symm]
   by_cases hD : D <;> by_cases h : a = .false ∨ b = .false <;> simp [meetWith, hD, h]
 
-/-- A disjunction with a definedness condition is undefined exactly when the condition fails. -/
 theorem joinWith_eq_undefined_iff : joinWith D a b = .undefined ↔ ¬D := by
   simp [joinWith, meetWith_eq_undefined_iff]
 
-/-- A disjunction with a definedness condition is true exactly when the condition holds and a
-disjunct is true. -/
 theorem joinWith_eq_true_iff : joinWith D a b = .true ↔ D ∧ (a = .true ∨ b = .true) := by
   simp [joinWith, meetWith_eq_false_iff]
 
-/-- A disjunction with a definedness condition is false exactly when the condition holds and neither
-disjunct is true. -/
 theorem joinWith_eq_false_iff : joinWith D a b = .false ↔ D ∧ a ≠ .true ∧ b ≠ .true := by
   simp [joinWith, meetWith_eq_true_iff]
 
@@ -153,15 +143,12 @@ theorem joinWeak_eq_joinWith (a b : Trivalent) :
     joinWeak a b = joinWith (a ≠ .undefined ∧ b ≠ .undefined) a b := by
   cases a <;> cases b <;> decide
 
-/-- Weak Kleene conjunction is commutative. -/
 theorem meetWeak_comm (a b : Trivalent) : meetWeak a b = meetWeak b a := by
   cases a <;> cases b <;> rfl
 
-/-- Weak Kleene disjunction is commutative. -/
 theorem joinWeak_comm (a b : Trivalent) : joinWeak a b = joinWeak b a := by
   cases a <;> cases b <;> rfl
 
-/-- Weak Kleene conjunction is associative. -/
 theorem meetWeak_assoc (a b c : Trivalent) :
     meetWeak (meetWeak a b) c = meetWeak a (meetWeak b c) := by
   cases a <;> cases b <;> cases c <;> rfl
@@ -174,38 +161,30 @@ theorem meetWeak_assoc (a b c : Trivalent) :
 @[simp] theorem meetWeak_undefined_right (a : Trivalent) : meetWeak a .undefined = .undefined := by
   cases a <;> rfl
 
-/-- A Weak Kleene conjunction is undefined exactly when a conjunct is. -/
 @[simp] theorem meetWeak_eq_undefined_iff (a b : Trivalent) :
     meetWeak a b = .undefined ↔ a = .undefined ∨ b = .undefined := by
   cases a <;> cases b <;> decide
 
-/-- A Weak Kleene conjunction is true exactly when both conjuncts are true. -/
 @[simp] theorem meetWeak_eq_true_iff (a b : Trivalent) :
     meetWeak a b = .true ↔ a = .true ∧ b = .true := by
   cases a <;> cases b <;> decide
 
-/-- A Weak Kleene conjunction is false exactly when both conjuncts are defined and one is false. -/
 @[simp] theorem meetWeak_eq_false_iff (a b : Trivalent) :
     meetWeak a b = .false ↔ (a = .false ∧ b ≠ .undefined) ∨ (a ≠ .undefined ∧ b = .false) := by
   cases a <;> cases b <;> decide
 
-/-- A Weak Kleene disjunction is undefined exactly when a disjunct is. -/
 theorem joinWeak_eq_undefined_iff (a b : Trivalent) :
     joinWeak a b = .undefined ↔ a = .undefined ∨ b = .undefined := by
   cases a <;> cases b <;> decide
 
-/-- A Weak Kleene disjunction is false exactly when both disjuncts are false. -/
 theorem joinWeak_eq_false_iff (a b : Trivalent) :
     joinWeak a b = .false ↔ a = .false ∧ b = .false := by
   cases a <;> cases b <;> decide
 
-/-- A Weak Kleene disjunction is true exactly when both disjuncts are defined and one is true. -/
 theorem joinWeak_eq_true_iff (a b : Trivalent) :
     joinWeak a b = .true ↔ a ≠ .undefined ∧ b ≠ .undefined ∧ (a = .true ∨ b = .true) := by
   cases a <;> cases b <;> decide
 
-/-- Where the first conjunct is not false, negating a Weak Kleene conjunction negates its second
-conjunct. -/
 theorem compl_meetWeak_of_ne_false {a : Trivalent} (h : a ≠ .false) (b : Trivalent) :
     (meetWeak a b)ᶜ = meetWeak a bᶜ := by
   revert h; cases a <;> cases b <;> decide
@@ -220,16 +199,13 @@ true and undefined elsewhere ([beaver-krahmer-2001] Definition 3). Beaver and Kr
 presupposition projection from these.
 -/
 
-/-- Beaver's presupposition operator gives true exactly on a true value. -/
 theorem sup_undefined_eq_true_iff {a : Trivalent} : a ⊔ .undefined = .true ↔ a = .true := by
   cases a <;> decide
 
-/-- Beaver's presupposition operator gives undefined exactly on a value that is not true. -/
 theorem sup_undefined_eq_undefined_iff {a : Trivalent} :
     a ⊔ .undefined = .undefined ↔ a ≠ .true := by
   cases a <;> decide
 
-/-- Beaver's presupposition operator never gives false. -/
 theorem sup_undefined_ne_false (a : Trivalent) : a ⊔ .undefined ≠ .false := by cases a <;> decide
 
 /-- The **transplication** *π / φ* of [blamey-1986], read as *φ* presupposing *π*, has the value of
@@ -238,8 +214,6 @@ def transplication : Trivalent → Trivalent → Trivalent
   | .true, b => b
   | _, _ => .undefined
 
-/-- A transplication has the value of its second argument if the first is true, and is undefined
-otherwise. -/
 theorem transplication_eq_ite (a b : Trivalent) :
     transplication a b = if a = .true then b else .undefined := by
   cases a <;> rfl
@@ -252,18 +226,14 @@ theorem transplication_eq_ite (a b : Trivalent) :
 @[simp] theorem transplication_undefined_left (b : Trivalent) :
     transplication .undefined b = .undefined := rfl
 
-/-- A transplication is true exactly when both the presupposition and the content are true. -/
 @[simp] theorem transplication_eq_true_iff {a b : Trivalent} :
     transplication a b = .true ↔ a = .true ∧ b = .true := by
   cases a <;> cases b <;> decide
 
-/-- A transplication is false exactly when the presupposition is true and the content false. -/
 @[simp] theorem transplication_eq_false_iff {a b : Trivalent} :
     transplication a b = .false ↔ a = .true ∧ b = .false := by
   cases a <;> cases b <;> decide
 
-/-- A transplication is undefined exactly when the presupposition is not true or the content is
-undefined. -/
 @[simp] theorem transplication_eq_undefined_iff {a b : Trivalent} :
     transplication a b = .undefined ↔ a ≠ .true ∨ b = .undefined := by
   cases a <;> cases b <;> decide
@@ -325,12 +295,10 @@ comes first. -/
 theorem joinMiddle_not_comm : ¬ ∀ a b : Trivalent, joinMiddle a b = joinMiddle b a :=
   fun h ↦ absurd (h .true .undefined) (by decide)
 
-/-- With a defined first conjunct, Middle Kleene conjunction is the Strong Kleene one. -/
 theorem meetMiddle_eq_inf_of_left_ne_undefined (a b : Trivalent) (h : a ≠ .undefined) :
     meetMiddle a b = a ⊓ b := by
   cases a with | undefined => exact absurd rfl h | false => rfl | true => rfl
 
-/-- With a defined first disjunct, Middle Kleene disjunction is the Strong Kleene one. -/
 theorem joinMiddle_eq_sup_of_left_ne_undefined (a b : Trivalent) (h : a ≠ .undefined) :
     joinMiddle a b = a ⊔ b := by
   cases a with | undefined => exact absurd rfl h | false => rfl | true => rfl
@@ -356,7 +324,6 @@ theorem joinMiddle_eq_sup_of_left_ne_undefined (a b : Trivalent) (h : a ≠ .und
 @[simp] theorem meetMiddle_true_right (a : Trivalent) : meetMiddle a .true = a := by
   cases a <;> rfl
 
-/-- A Middle Kleene conjunction depends on its second conjunct only where the first is true. -/
 theorem meetMiddle_congr_right {a b b' : Trivalent} (h : a = .true → b = b') :
     meetMiddle a b = meetMiddle a b' := by
   cases a with
@@ -364,7 +331,6 @@ theorem meetMiddle_congr_right {a b b' : Trivalent} (h : a = .true → b = b') :
   | false => simp only [meetMiddle_false_left]
   | true => rw [h rfl]
 
-/-- A Middle Kleene disjunction depends on its second disjunct only where the first is false. -/
 theorem joinMiddle_congr_right {a b b' : Trivalent} (h : a = .false → b = b') :
     joinMiddle a b = joinMiddle a b' := by
   cases a with
@@ -372,36 +338,26 @@ theorem joinMiddle_congr_right {a b b' : Trivalent} (h : a = .false → b = b') 
   | false => rw [h rfl]
   | true => simp only [joinMiddle_true_left]
 
-/-- A Middle Kleene conjunction is true exactly when both conjuncts are true. -/
 @[simp] theorem meetMiddle_eq_true_iff {a b : Trivalent} :
     meetMiddle a b = .true ↔ a = .true ∧ b = .true := by
   cases a <;> cases b <;> decide
 
-/-- A Middle Kleene conjunction is undefined exactly when the first conjunct is undefined, or is
-true with an undefined second. -/
 @[simp] theorem meetMiddle_eq_undefined_iff {a b : Trivalent} :
     meetMiddle a b = .undefined ↔ a = .undefined ∨ a = .true ∧ b = .undefined := by
   cases a <;> cases b <;> decide
 
-/-- A Middle Kleene conjunction is false exactly when the first conjunct is false, or is true with a
-false second. -/
 @[simp] theorem meetMiddle_eq_false_iff {a b : Trivalent} :
     meetMiddle a b = .false ↔ a = .false ∨ a = .true ∧ b = .false := by
   cases a <;> cases b <;> decide
 
-/-- A Middle Kleene disjunction is true exactly when the first disjunct is true, or is false with a
-true second. -/
 @[simp] theorem joinMiddle_eq_true_iff {a b : Trivalent} :
     joinMiddle a b = .true ↔ a = .true ∨ a = .false ∧ b = .true := by
   cases a <;> cases b <;> decide
 
-/-- A Middle Kleene disjunction is undefined exactly when the first disjunct is undefined, or is
-false with an undefined second. -/
 @[simp] theorem joinMiddle_eq_undefined_iff {a b : Trivalent} :
     joinMiddle a b = .undefined ↔ a = .undefined ∨ a = .false ∧ b = .undefined := by
   cases a <;> cases b <;> decide
 
-/-- A Middle Kleene disjunction is false exactly when both disjuncts are false. -/
 @[simp] theorem joinMiddle_eq_false_iff {a b : Trivalent} :
     joinMiddle a b = .false ↔ a = .false ∧ b = .false := by
   cases a <;> cases b <;> decide
@@ -446,7 +402,6 @@ theorem joinBelnap_eq_joinWith (a b : Trivalent) :
 @[simp] theorem meetBelnap_undefined_right (a : Trivalent) : meetBelnap a .undefined = a := by
   cases a <;> rfl
 
-/-- Belnap conjunction is commutative. -/
 theorem meetBelnap_comm (a b : Trivalent) : meetBelnap a b = meetBelnap b a := by
   cases a <;> cases b <;> rfl
 
@@ -455,51 +410,41 @@ theorem meetBelnap_comm (a b : Trivalent) : meetBelnap a b = meetBelnap b a := b
 @[simp] theorem joinBelnap_undefined_right (a : Trivalent) : joinBelnap a .undefined = a := by
   cases a <;> rfl
 
-/-- Belnap disjunction is commutative. -/
 theorem joinBelnap_comm (a b : Trivalent) : joinBelnap a b = joinBelnap b a := by
   cases a <;> cases b <;> rfl
 
-/-- On defined conjuncts, Belnap conjunction is the Strong Kleene one. -/
 theorem meetBelnap_eq_inf_of_ne_undefined {a b : Trivalent} (ha : a ≠ .undefined)
     (hb : b ≠ .undefined) : meetBelnap a b = a ⊓ b := by
   revert ha hb; cases a <;> cases b <;> decide
 
-/-- A Belnap conjunction is undefined exactly when both conjuncts are. -/
 @[simp] theorem meetBelnap_eq_undefined_iff {a b : Trivalent} :
     meetBelnap a b = .undefined ↔ a = .undefined ∧ b = .undefined := by
   cases a <;> cases b <;> decide
 
-/-- A Belnap conjunction is true exactly when a conjunct is true and neither is false. -/
 @[simp] theorem meetBelnap_eq_true_iff {a b : Trivalent} :
     meetBelnap a b = .true ↔ a ≠ .false ∧ b ≠ .false ∧ (a = .true ∨ b = .true) := by
   cases a <;> cases b <;> decide
 
-/-- A Belnap conjunction is false exactly when a conjunct is false. -/
 @[simp] theorem meetBelnap_eq_false_iff {a b : Trivalent} :
     meetBelnap a b = .false ↔ a = .false ∨ b = .false := by
   cases a <;> cases b <;> decide
 
-/-- A Belnap disjunction is undefined exactly when both disjuncts are. -/
 @[simp] theorem joinBelnap_eq_undefined_iff {a b : Trivalent} :
     joinBelnap a b = .undefined ↔ a = .undefined ∧ b = .undefined := by
   cases a <;> cases b <;> decide
 
-/-- A Belnap disjunction is true exactly when a disjunct is true. -/
 @[simp] theorem joinBelnap_eq_true_iff {a b : Trivalent} :
     joinBelnap a b = .true ↔ a = .true ∨ b = .true := by
   cases a <;> cases b <;> decide
 
-/-- A Belnap disjunction is false exactly when a disjunct is false and neither is true. -/
 @[simp] theorem joinBelnap_eq_false_iff {a b : Trivalent} :
     joinBelnap a b = .false ↔ a ≠ .true ∧ b ≠ .true ∧ (a = .false ∨ b = .false) := by
   cases a <;> cases b <;> decide
 
-/-- On defined disjuncts, Belnap disjunction is the Strong Kleene one. -/
 theorem joinBelnap_eq_sup_of_ne_undefined {a b : Trivalent} (ha : a ≠ .undefined)
     (hb : b ≠ .undefined) : joinBelnap a b = a ⊔ b := by
   revert ha hb; cases a <;> cases b <;> decide
 
-/-- A Belnap conjunction is not false exactly when neither conjunct is false. -/
 theorem undefined_le_meetBelnap_iff {a b : Trivalent} :
     .undefined ≤ meetBelnap a b ↔ .undefined ≤ a ∧ .undefined ≤ b := by
   cases a <;> cases b <;> decide
@@ -529,11 +474,9 @@ section CondAssert
 
 variable {d : Designation} {a a' b c : Trivalent}
 
-/-- A conditional assertion on a designated antecedent has the value of its consequent. -/
 theorem condAssert_of_le (h : d.threshold ≤ a) (b : Trivalent) : condAssert d a b = b :=
   ite_eq_left h
 
-/-- A conditional assertion on an antecedent that is not designated is undefined. -/
 theorem condAssert_of_not_le (h : ¬ d.threshold ≤ a) (b : Trivalent) :
     condAssert d a b = .undefined :=
   ite_eq_right h
@@ -552,30 +495,20 @@ theorem condAssert_of_not_le (h : ¬ d.threshold ≤ a) (b : Trivalent) :
 @[simp] theorem condAssert_lp_undefined_left (b : Trivalent) : condAssert .lp .undefined b = b :=
   rfl
 
-/-- A conditional assertion is true exactly when its antecedent is designated and its consequent
-true. -/
 theorem condAssert_eq_true_iff : condAssert d a b = .true ↔ d.threshold ≤ a ∧ b = .true := by
   unfold condAssert; split_ifs with h <;> simp [h]
 
-/-- A conditional assertion is false exactly when its antecedent is designated and its consequent
-false. -/
 theorem condAssert_eq_false_iff : condAssert d a b = .false ↔ d.threshold ≤ a ∧ b = .false := by
   unfold condAssert; split_ifs with h <;> simp [h]
 
-/-- A conditional assertion is undefined exactly when its consequent is undefined if its antecedent
-is designated. -/
 theorem condAssert_eq_undefined_iff :
     condAssert d a b = .undefined ↔ (d.threshold ≤ a → b = .undefined) := by
   unfold condAssert; split_ifs with h <;> simp [h]
 
-/-- A conditional assertion on a two-valued antecedent has the value of its consequent where the
-antecedent holds and is undefined elsewhere, at either standard. -/
 @[simp] theorem condAssert_ofProp (P : Prop) [Decidable P] (b : Trivalent) :
     condAssert d (ofProp P) b = if P then b else .undefined := by
   by_cases h : P <;> simp [ofProp, h]
 
-/-- A conditional assertion depends on its antecedent only through whether the antecedent is
-designated. -/
 theorem condAssert_congr_left (h : d.threshold ≤ a ↔ d.threshold ≤ a') (b : Trivalent) :
     condAssert d a b = condAssert d a' b := by
   simp only [condAssert, h]
@@ -621,14 +554,12 @@ property, false if the family is nonempty and no member has it, and undefined ot
 def supervaluation : Trivalent :=
   if ∀ a ∈ s, P a then .true else if ∃ a ∈ s, P a then .undefined else .false
 
-/-- A supervaluation is true exactly when every member of the family has the property. -/
 theorem supervaluation_eq_true_iff : supervaluation s P = .true ↔ ∀ a ∈ s, P a := by
   unfold supervaluation
   split_ifs with h
   · exact iff_of_true rfl h
   all_goals exact iff_of_false (by decide) h
 
-/-- A supervaluation is false exactly when the family is nonempty and no member has the property. -/
 theorem supervaluation_eq_false_iff :
     supervaluation s P = .false ↔ s.Nonempty ∧ ∀ a ∈ s, ¬ P a := by
   unfold supervaluation
@@ -641,21 +572,16 @@ theorem supervaluation_eq_false_iff :
     obtain ⟨a, ha, -⟩ := h₁
     exact iff_of_true rfl ⟨⟨a, ha⟩, h₂⟩
 
-/-- A supervaluation is undefined exactly when some member has the property and some member lacks
-it. -/
 theorem supervaluation_eq_undefined_iff :
     supervaluation s P = .undefined ↔ (∃ a ∈ s, P a) ∧ ∃ a ∈ s, ¬ P a := by
   unfold supervaluation; split_ifs <;> simp_all
 
-/-- The supervaluation over the empty family is true. -/
 @[simp] theorem supervaluation_empty : supervaluation ∅ P = .true := by simp [supervaluation]
 
-/-- The supervaluation over a family of one member is the value of the property at that member. -/
 @[simp] theorem supervaluation_singleton (a : α) : supervaluation {a} P = ofProp (P a) := by
   by_cases h : P a <;> simp [supervaluation, ofProp, h]
 
 variable {s P} in
-/-- A supervaluation depends on the property only through the members of the family. -/
 theorem supervaluation_congr {Q : α → Prop} [DecidablePred Q] (h : ∀ a ∈ s, P a ↔ Q a) :
     supervaluation s P = supervaluation s Q := by
   refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
@@ -665,16 +591,12 @@ theorem supervaluation_congr {Q : α → Prop} [DecidablePred Q] (h : ∀ a ∈ 
   · simp only [supervaluation_eq_true_iff]
     exact forall₂_congr h
 
-/-- The supervaluation of a property over the image of a family is the supervaluation over the
-family of the property composed with the map. -/
 theorem supervaluation_image {β : Type*} [DecidableEq β] (f : α → β) (Q : β → Prop)
     [DecidablePred Q] : supervaluation (s.image f) Q = supervaluation s (Q ∘ f) := by
   refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_ <;>
     simp [supervaluation_eq_undefined_iff, supervaluation_eq_true_iff]
 
 variable {s} in
-/-- Over a nonempty family, the supervaluation of a property that does not depend on the member is
-its value. -/
 theorem supervaluation_const (hs : s.Nonempty) (q : Prop) [Decidable q] :
     supervaluation s (fun _ ↦ q) = ofProp q := by
   by_cases h : q <;> simp [supervaluation, ofProp, h]

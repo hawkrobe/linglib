@@ -90,7 +90,6 @@ def toFour : Trivalent → FOUR
   | .undefined => FOUR.U
   | .true => FOUR.T
 
-/-- Distinct truth values are distinct values of `FOUR`. -/
 theorem toFour_injective : Function.Injective toFour := by decide
 
 /-- The embedding into `FOUR` preserves and reflects the truth order. -/
