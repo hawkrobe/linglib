@@ -13,27 +13,23 @@ the first or the second argument of a binary connective whose other argument is 
 gap gives a formula, and the meaning of the environment is the function from the gap's truth set
 to the formula's.
 
-A hearer who has heard a sentence up to a trigger knows the material before it and not what
-follows. A *good final* of an environment keeps the material before the gap and replaces what
-follows it. For the first argument of a conjunction or a disjunction the connective itself follows
-the gap, so it may be replaced too, while *if* precedes its antecedent. The good finals, as
-functions of the gap, are the continuations for which a restriction of the gap is to be
-transparent.
+A *good final* of an environment keeps the material before the gap and replaces what follows it.
+The connective after a first conjunct or disjunct follows the gap and may be replaced; *if*
+precedes its antecedent and may not. The meanings of the good finals are the continuations of the
+gap for a hearer who has processed the sentence up to it.
 
-Karttunen's table computes a local context for the gap from the root: the second argument of a
-connective is evaluated in the context updated as the table prescribes, and any other gap in the
-context itself. That value is the least restriction of the gap that is transparent for every good
-final. A presupposition of the gap is therefore satisfied in a context iff the context entails that
-it holds wherever the local context does, a conditional presupposition.
+Karttunen's table assigns the gap a local context, computed from the root: the second argument of
+a connective is evaluated in the context updated as the table prescribes, and any other gap in the
+context itself. This local context is the least restriction of the gap that is transparent for
+every good final. A presupposition of the gap is satisfied in a context iff the context entails
+that it holds wherever the local context does. In the example, the presupposition that projects
+from *my sister* is conditional: if I go to London, I have a sister.
 
 Examples [beaver-2001]: E52
 
-The consequent stands in the context together with the antecedent, so the presupposition that
-projects from *my sister* is that if I go to London, I have a sister.
-
 The filtering evaluation of a formula is defined at a world iff every trigger's presupposition
 holds there whenever the world is in the trigger's local context, and the Weak Kleene evaluation
-iff every trigger's presupposition holds there, wherever the trigger is.
+iff every trigger's presupposition holds there.
 
 ## Main definitions
 

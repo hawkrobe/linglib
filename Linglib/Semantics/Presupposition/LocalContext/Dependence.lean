@@ -8,21 +8,19 @@ public import Mathlib.Order.Hom.CompleteLattice
 /-!
 # The dependence relation
 
-When the gap denotes a set of indices, worlds or pairs of a world and an individual, a restriction
-is transparent exactly when the sentence's truth value never depends on what the gap contains
-outside it. The **dependence relation** of an environment relates a world `w` to each index on
-which the truth value at `w` depends under some continuation.
+Where the gap denotes a set of indices, such as worlds or pairs of a world and an individual, a
+restriction is transparent iff no truth value of the sentence depends on the gap's denotation
+outside it. The *dependence relation* of an environment relates a world `w` to each index on which
+the truth value at `w` depends under some continuation.
 
-The local context is computed world by world. For a relation `R` that relates each world to the
-members of its own local context, the local context of a context `C` is the image `R.image C`, the
-indices related to some world of `C`. A presupposition `P` is then satisfied in `C` iff
-`C ⊆ R.core P`, where `R.core P` is the set of worlds all of whose related indices are in `P`. The
-core of `P` is thus the weakest context that satisfies it, the presupposition that projects from
-the gap. Where each truth value depends on finitely many indices, `R` is the dependence relation.
+Let `R` relate each world to the members of its local context. The local context of a context `C`
+is the image `R.image C`, and a presupposition `P` is satisfied in `C` iff `C ⊆ R.core P`, where
+`R.core P` is the set of worlds all of whose related indices are in `P`. The core of `P` is the
+weakest context that satisfies it. Where each truth value depends on finitely many indices, `R` is
+the dependence relation.
 
-For the second conjunct of `A and _`, the truth value at a world `w` depends on the gap at `w`
-alone, and only when `w ∈ A`. The local context in `C` is `C ∩ A`, the context together with the
-first conjunct.
+For the second conjunct of `A and _`, the dependence relation relates `w` to itself when `w ∈ A`,
+and the local context in `C` is `C ∩ A`.
 
 ## Main definitions
 
@@ -57,8 +55,7 @@ variable {W : Type*}
 
 /-! ### Transparency and dependence
 
-The gap denotes a set of indices of a type `ι`. Restricting the gap to `x` is idle exactly when no
-truth value depends on the indices outside `x`. -/
+The gap denotes a set of indices of a type `ι`. -/
 
 section Dependence
 
@@ -123,8 +120,7 @@ end Dependence
 
 /-! ### Local contexts as images
 
-Transparency in a context is transparency at each of its worlds, so the local context of a context
-is assembled from the local contexts of its worlds. -/
+The local context of a context is the union of the local contexts of its worlds. -/
 
 section Image
 
@@ -151,8 +147,7 @@ end Image
 
 /-! ### Truth-functional environments
 
-Under the connectives the gap denotes a proposition and the truth value at a world depends on the
-gap at that world alone, so the dependence relation relates a world to itself or to nothing. -/
+Under the connectives the truth value at a world depends on the gap at that world alone. -/
 
 /-- A continuation is **truth-functional** when the sentence's truth value at a world depends
 only on the gap's truth value at that world, as it does under the connectives. -/

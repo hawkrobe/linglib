@@ -7,23 +7,20 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # Transparency and local contexts
 
-A presupposition trigger occupies a position in a sentence, the **gap**, and the rest of the
-sentence is its environment. An environment is represented by its **continuations** `env`, one
-function for each way the sentence may go on, from a denotation `d` of the gap to the set of worlds
-where the sentence is true. The **context** `C` is the set of worlds compatible with the common
-ground.
+The *gap* of a sentence is the position of a presupposition trigger. An environment of the gap is
+given by its *continuations* `env`: functions from a denotation `d` of the gap to the set of worlds
+at which the sentence is true, one for each completion of the sentence. The *context* `C` is the
+set of worlds compatible with the common ground.
 
-A restriction `x` of the gap is *transparent* in `C` when evaluating the gap within `x` is idle:
-replacing `d` by `x ⊓ d` changes the truth value at no world of `C`, for every continuation and
-every `d`. The *local context* of the gap is its least transparent restriction, the most that may
-be taken for granted at the gap, and a presupposition of the expression at the gap is *satisfied*
-when the local context entails it.
+A restriction `x` of the gap is *transparent* in `C` if replacing `d` by `x ⊓ d` changes the truth
+value at no world of `C`, for every continuation and every `d`. The *local context* of the gap is
+its least transparent restriction. A presupposition of the expression at the gap is *satisfied* if
+the local context entails it.
 
-For example, the second conjunct of `A and _` has the one continuation `d ↦ A ∩ d`. Restricting
-the gap to `A` changes nothing, since the sentence conjoins `A` anyway, so `A` is transparent; so
-is `C ∩ A`, and no smaller restriction is.
+For the second conjunct of `A and _`, with the single continuation `d ↦ A ∩ d`, the local context
+is `C ∩ A`.
 
-The denotations of the gap form a meet-semilattice, so that the gap may denote a proposition, a
+The denotations of the gap form a meet-semilattice, so the gap may denote a proposition, a
 property, or a relation between worlds.
 
 ## Main definitions
@@ -63,14 +60,13 @@ namespace Presupposition
 
 variable {W α : Type*} [SemilatticeInf α]
 
-/-- A restriction `x` of the gap is **transparent** in the context `C` when evaluating the gap
-within `x` is idle: for every continuation in `env` and every denotation `d` of the gap, replacing
-`d` by `x ⊓ d` changes the truth value at no world of `C`. -/
+/-- A restriction `x` of the gap is **transparent** in the context `C` if, for every continuation
+in `env` and every denotation `d` of the gap, replacing `d` by `x ⊓ d` changes the truth value at
+no world of `C`. -/
 def Transparent (C : Set W) (env : Set (α → Set W)) (x : α) : Prop :=
   ∀ f ∈ env, ∀ d : α, ∀ w ∈ C, w ∈ f (x ⊓ d) ↔ w ∈ f d
 
-/-- The **local context** of the gap in `C` is its least transparent restriction, the most that
-may be taken for granted at the gap. -/
+/-- The **local context** of the gap in `C` is its least transparent restriction. -/
 def IsLocalContext (C : Set W) (env : Set (α → Set W)) (x : α) : Prop :=
   IsLeast {x | Transparent C env x} x
 

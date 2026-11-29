@@ -6,15 +6,14 @@ public import Linglib.Logic.Trivalent.Part
 /-!
 # Presupposition in trivalent semantics
 
-A *presupposition* of a sentence is something the sentence takes for granted: *The king's son is
-bald* presupposes that the king has a son. A compound sentence inherits some of the presuppositions
-of its parts and not others. The conditional below inherits that there is a king, which both of its
-parts presuppose, and does not inherit that the king has a son, which its consequent presupposes.
-Saying which presuppositions a compound sentence inherits is the projection problem.
+A *presupposition* of a sentence is a proposition that the sentence takes for granted. The
+*projection problem* is to determine the presuppositions of a compound sentence from those of its
+parts. The conditional below inherits the presupposition that there is a king, which both of its
+parts carry, and not the presupposition that the king has a son, which its consequent carries.
 
 Examples [heim-1983]: (1); (2); (3)
 
-Negation leaves a presupposition in place: both sentences below presuppose that Bertha is hiding.
+Negation preserves a presupposition.
 
 Examples [beaver-2001]: E168; E169
 

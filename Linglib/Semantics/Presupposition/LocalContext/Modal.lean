@@ -5,22 +5,17 @@ public import Linglib.Semantics.Presupposition.LocalContext.Dependence
 /-!
 # Local contexts under modal operators
 
-The gap of a necessity operator with accessibility relation `R` has the continuation `R.core`,
-true at the worlds all of whose accessible worlds are in the gap, and that of a possibility
-operator has `R.preimage`, true at the worlds with an accessible world in the gap. In both cases
-the truth value at a world depends on the gap at the accessible worlds, so the dependence relation
-is `R`, the local context of a context `C` is the image `R.image C`, the worlds accessible from
-some world of `C`, and a presupposition `P` is satisfied iff `C ⊆ R.core P`.
+The gap of a necessity operator with accessibility relation `R` has the continuation `R.core`, and
+that of a possibility operator `R.preimage`. In both cases the dependence relation is `R`, the
+local context of a context `C` is the image `R.image C`, the worlds accessible from some world of
+`C`, and a presupposition `P` is satisfied iff `C ⊆ R.core P`.
 
-For *Mary believes that _*, `R` relates a world to the worlds compatible with what Mary believes
-there. The local context of the complement is the set of worlds compatible with her beliefs at
-some world of the context, and a presupposition of the complement is satisfied iff the context
-entails that she believes it.
+For a belief report, `R` relates a world to the worlds compatible with what the subject believes
+there, and a presupposition of the complement is satisfied iff the context entails that the
+subject believes it. In the example, the presupposition of *too* in the second complement is
+satisfied by the belief that the first conjunct reports.
 
 Examples [heim-1992]: (19)
-
-In the second conjunct *too* presupposes that someone other than Susan is here. The sentence does
-not require that of the context: the first conjunct makes it something John believes.
 
 ## Main results
 
@@ -112,9 +107,8 @@ theorem satisfied_preimage_iff {P : Set W} : Satisfied C {R.preimage} P ↔ C �
 
 /-! ### Restrictions that depend on the world of evaluation
 
-What a subject believes differs from world to world of the context. A restriction of the gap that
-may depend on the world of evaluation is a set of pairs of that world and a world accessible from
-it, and the gap denotes such a set. -/
+A restriction of the gap that depends on the world of evaluation is a set of pairs of that world
+and a world accessible from it. -/
 
 theorem transparent_forall_rel_iff {y : SetRel W W} :
     Transparent C {fun d : SetRel W W ↦ {w | ∀ v, (w, v) ∈ R → (w, v) ∈ d}} y ↔

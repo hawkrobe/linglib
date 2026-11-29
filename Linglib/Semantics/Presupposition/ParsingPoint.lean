@@ -6,17 +6,15 @@ public import Linglib.Semantics.Presupposition.Occurrence
 /-!
 # Parsing points
 
-A sentence is heard from left to right, and after a trigger each further item of the string
-narrows the ways the sentence may go on. A *parsing point* after the gap of a syntactic environment
-is a number of items of the string after the gap. `AgreeUpTo n K K'` holds when `K'` keeps the
-material of `K` before the gap and the first `n` items after it, counting the connective after a
-first argument and the second argument as one item each. The *continuations* at parsing point
-`n : ℕ∞` are the meanings of these environments, and at the last point, `⊤`, the meaning of the
-environment itself.
+A *parsing point* after the gap of a syntactic environment is a number of items of the string
+after the gap. `AgreeUpTo n K K'` holds when `K'` keeps the material of `K` before the gap and the
+first `n` items after it, counting the connective after a first argument and the second argument
+as one item each. The *continuations* at parsing point `n : ℕ∞` are the meanings of these
+environments, and at `⊤` the meaning of the environment itself.
 
-At the first parsing point the continuations are the good finals, a later parsing point has fewer
-continuations, and from the number of items after the gap on only the environment itself is left.
-With its continuations at each parsing point a trigger of a formula is an occurrence.
+At parsing point `0` the continuations are the good finals. A later parsing point has fewer
+continuations, and from the number of items after the gap on only the environment itself remains.
+With its continuations at each parsing point, a trigger of a formula is an occurrence.
 
 ## Main definitions
 

@@ -7,9 +7,8 @@ public import Linglib.Logic.Trivalent.Deployment
 /-!
 # Local contexts in quantified sentences
 
-A trigger may stand in the scope or in the restrictor of a quantifier, as *its king* stands in the
-scope of *every nation* in the first example below and *his king* in the restrictor of *everyone*
-in the second.
+A trigger may stand in the scope of a quantifier or in its restrictor, as *its king* and *his king*
+do below.
 
 Examples [heim-1983]: (7); (23)
 
