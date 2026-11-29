@@ -10,11 +10,10 @@ public import Mathlib.ModelTheory.Bundled
 class of `L`-structures closed under isomorphism, which is the same thing as a set of isomorphism
 types. Taking it to be `Set (Quotient equivSetoid)` makes the invariance Mostowski imposed on
 quantifiers hold by construction, and makes the Boolean operations he defines on quantifiers those
-of `Set`: the complement is outer negation. Each sentence defines a quantifier,
-[its class of models](##FirstOrder.Language.LindstromQuantifier.ofSentence); these classes are the
-ones Lindström writes `EC`. Over a monadic language, isomorphism types [are the functions from
-unary types to cardinals](##FirstOrder.Language.LindstromQuantifier.typeCountEquiv), so that
-quantifiers are the relations between cardinals, along `Equiv.toOrderIsoSet`.
+of `Set`: the complement is outer negation. Over a monadic language, isomorphism types
+[are the functions from unary types to
+cardinals](##FirstOrder.Language.LindstromQuantifier.typeCountEquiv), so that quantifiers are the
+relations between cardinals, along `Equiv.toOrderIsoSet`.
 
 ## Implementation notes
 
@@ -52,12 +51,6 @@ variable {L : Language.{u, v}} {M N : Bundled.{w} L.Structure}
 theorem is_equiv_invariant (Q : LindstromQuantifier.{u, v, w} L) (h : Nonempty (M ≃[L] N)) :
     ⟦M⟧ ∈ Q ↔ ⟦N⟧ ∈ Q := by
   rw [Quotient.sound h]
-
-/-- The quantifier defined by a sentence holds of exactly the models of the sentence. -/
-def ofSentence (φ : L.Sentence) : LindstromQuantifier.{u, v, w} L :=
-  {q | q.liftOn (· ⊨ φ) fun _ _ ⟨e⟩ ↦ propext (StrongHomClass.realize_sentence e φ)}
-
-@[simp] theorem mem_ofSentence {φ : L.Sentence} : ⟦M⟧ ∈ ofSentence φ ↔ M ⊨ φ := .rfl
 
 /-! ### Monadic quantifiers as relations between cardinals -/
 

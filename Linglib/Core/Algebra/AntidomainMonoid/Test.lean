@@ -128,21 +128,4 @@ theorem le_iff_mul_eq : p ≤ q ↔ (p : M) * q = p :=
 
 end Test
 
-/-- The double antidomain sends each element of the monoid to a test. -/
-def toTest (x : M) : Test M := ⟨∼∼x, antidomain_antidomain_antidomain _⟩
-
-@[simp, norm_cast] theorem coe_toTest : (toTest x : M) = ∼∼x := rfl
-
-@[simp] theorem toTest_coe (p : Test M) : toTest (p : M) = p :=
-  Test.coe_injective p.antidomain_antidomain_coe
-
-/-- The dynamic disjunction of *x* with a product whose first factor is a test is the product of the
-disjunctions of *x* with each factor. -/
-theorem dor_antidomain_antidomain_mul : dor x (∼∼y * z) = dor x y * dor x z := by
-  have h := congrArg Test.val (sup_inf_left (toTest x) (toTest y) (toTest z))
-  simp only [Test.coe_sup, Test.coe_inf, coe_toTest, dor_antidomain_antidomain_left,
-    dor_antidomain_antidomain_right] at h
-  rw [← h]
-  simp only [dor, antidomain_mul_antidomain_antidomain]
-
 end AntidomainMonoid
