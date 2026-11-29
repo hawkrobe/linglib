@@ -46,32 +46,35 @@ namespace RSA
 
 section Truthful
 
-variable {W U : Type*} [MeasurableSpace U]
+variable {W U : Type*} [MeasurableSpace U] (sem : U → Set W)
 
-/-- The channel of a speaker who is only required to be truthful. The denotation `sem` gives each
-utterance the set of states it is true at, and the channel puts mass one on each utterance true at
-the state. For utterances that denote sets of states, `sem` is `fun u ↦ ⟦u⟧`, and its value at a
-lexicon, a threshold or a context when the denotation depends on one. -/
-noncomputable def truthful (sem : U → Set W) (w : W) : Measure U :=
-  Measure.count.restrict {u | w ∈ sem u}
+/-- `⟦u⟧` is the denotation of the utterance `u`, the set of states it is true at. -/
+local notation:max (priority := high) "⟦" u "⟧" => sem u
 
-instance [Finite U] (sem : U → Set W) (w : W) : IsFiniteMeasure (truthful sem w) :=
+/-- The channel of a speaker who is only required to be truthful: at a state it puts mass one on
+each utterance true there. For utterances that denote sets of states, `sem` is `fun u ↦ ⟦u⟧`, and
+its value at a lexicon, a threshold or a context when the denotation depends on one. -/
+noncomputable def truthful (w : W) : Measure U := Measure.count.restrict {u | w ∈ ⟦u⟧}
+
+instance [Finite U] (w : W) : IsFiniteMeasure (truthful sem w) :=
   inferInstanceAs (IsFiniteMeasure (Measure.count.restrict _))
 
-theorem truthful_apply_singleton [MeasurableSingletonClass U] (sem : U → Set W) (w : W) (u : U) :
-    truthful sem w {u} = (sem u).indicator 1 w := by
+/-- The mass of the truthful channel at an utterance is the entry of the truth table. -/
+theorem truthful_apply_singleton [MeasurableSingletonClass U] (w : W) (u : U) :
+    truthful sem w {u} = ⟦u⟧.indicator 1 w := by
   rw [truthful, Measure.restrict_apply (.singleton u)]
-  by_cases h : w ∈ sem u
+  by_cases h : w ∈ ⟦u⟧
   · rw [Set.indicator_of_mem h, Set.inter_eq_left.2 (by simpa using h), Measure.count_singleton,
       Pi.one_apply]
   · rw [Set.indicator_of_notMem h, Set.singleton_inter_eq_empty.2 (by simpa using h),
       measure_empty]
 
+variable {sem} in
 /-- Relabelling the states by `e` and the utterances by `π` relabels the truthful channel. -/
 theorem truthful_relabel {W' U' : Type*} [MeasurableSpace U'] [Countable U']
     [MeasurableSingletonClass U'] [Countable U] [MeasurableSingletonClass U] (e : W ≃ W')
-    (π : U ≃ U') (sem : U → Set W) (w : W) :
-    (truthful sem w).map π = truthful (fun u' ↦ e '' sem (π.symm u')) (e w) := by
+    (π : U ≃ U') (w : W) :
+    (truthful sem w).map π = truthful (fun u' ↦ e '' ⟦π.symm u'⟧) (e w) := by
   refine Measure.ext_of_singleton fun u' ↦ ?_
   rw [Measure.map_apply .of_discrete (.singleton u'),
     show π ⁻¹' {u'} = {π.symm u'} by ext; simp [Equiv.eq_symm_apply], truthful_apply_singleton,

@@ -1,8 +1,7 @@
 module
 
-public import Linglib.Core.Probability.Kernel.Basic
-public import Linglib.Pragmatics.Probabilistic.Latent
-public import Linglib.Pragmatics.Probabilistic.Literal
+public import Linglib.Pragmatics.RSA.Latent
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Speakers who address a question

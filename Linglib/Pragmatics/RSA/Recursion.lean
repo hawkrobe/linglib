@@ -1,8 +1,7 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Latent
-public import Linglib.Pragmatics.Probabilistic.Literal
-public import Linglib.Pragmatics.Probabilistic.Parse
+public import Linglib.Pragmatics.RSA.Listener
+public import Linglib.Pragmatics.RSA.Speaker
 
 /-!
 # The recursion
@@ -17,6 +16,14 @@ from allows](##RSA.iterate_recurse_id_dirac_apply_singleton_ne_zero_iff), so tha
 excludes a state where an utterance is
 true](##RSA.iterate_recurse_literalListener_apply_singleton_ne_zero_iff): the recursion sharpens
 preferences among those states without making any of them impossible.
+
+## The files of this directory
+
+The directory follows the model from its objects to its arrows. `Listener` and `Speaker` have the
+two maps, Bayes' rule from a prior and a speaker to a listener, and the softmax from a listener and
+a cost to a speaker; `Literal` has the speaker against the literal listener, and this file their
+alternation. `Latent`, `QUD`, `Parse`, `Maximin`, `Decision` and `Incremental` each change one
+ingredient.
 
 ## References
 

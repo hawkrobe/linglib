@@ -2,15 +2,19 @@ module
 
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Order.Hom.Basic
-public import Mathlib.Order.RelIso.Basic
+public import Mathlib.Order.WellFoundedSet
 
 /-!
 # The blocking step
 
 For a relation `r` of preference on a type, a set `S` blocks an element `p` when some member of
 `S` is preferred to `p`. The blocking step sends `S` to the members of a given set `G` that `S`
-does not block. It is antitone in `S`, and it commutes with the image under any map, for the
-relation pulled back along the map.
+does not block. It is antitone in `S`.
+
+Whether an element of `G` is unblocked by a set depends only on the elements preferred to it.
+When the relation is well-founded on `G` this settles membership from the bottom up, so the step
+cannot exchange two different sets. Every uniqueness statement about the pairs that survive
+blocking is an instance.
 
 ## Main definitions
 
@@ -20,7 +24,8 @@ relation pulled back along the map.
 
 ## Main results
 
-* `BidirectionalOT.image_unblockedSet`: the step commutes with images.
+* `BidirectionalOT.eq_of_unblockedSet_eq`: on a generator where the relation is well-founded, two
+  sets each of which is the set the other leaves unblocked are equal.
 
 ## References
 
@@ -81,23 +86,27 @@ def unblockedHom : Set X →o (Set X)ᵒᵈ :=
 @[simp] theorem unblockedHom_apply (S : Set X) :
     unblockedHom r G S = toDual (unblockedSet r G S) := rfl
 
-/-- The blocking step commutes with the image under a map, for the relation pulled back along
-it. -/
-theorem image_unblockedSet {Y : Type*} (g : X → Y) (r : Y → Y → Prop) (G S : Set X) :
-    g '' unblockedSet (g ⁻¹'o r) G S = unblockedSet r (g '' G) (g '' S) := by
-  ext p'
-  constructor
-  · rintro ⟨p, ⟨hp, hb⟩, rfl⟩
-    exact ⟨⟨p, hp, rfl⟩, fun ⟨_, ⟨q, hq, rfl⟩, hr⟩ ↦ hb ⟨q, hq, hr⟩⟩
-  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
-    exact ⟨p, ⟨hp, fun ⟨q, hq, hr⟩ ↦ hb ⟨g q, ⟨q, hq, rfl⟩, hr⟩⟩, rfl⟩
-
-/-- The blocking step depends on the relation only between the members of the set that blocks
-and the members of `G`. -/
-theorem unblockedSet_congr {r₁ r₂ : X → X → Prop} (h : ∀ q ∈ S, ∀ p ∈ G, r₁ q p ↔ r₂ q p) :
-    unblockedSet r₁ G S = unblockedSet r₂ G S :=
-  Set.ext fun p ↦ and_congr_right fun hp ↦ not_congr <| exists_congr fun q ↦
-    and_congr_right fun hq ↦ h q hq p hp
+variable {r G} in
+/-- On a generator where the relation is well-founded, two sets each of which is the set the
+other leaves unblocked are equal. Whether an element is unblocked is settled by the elements
+below it, so the blocking step has at most one fixed point, and its square has exactly one. -/
+theorem eq_of_unblockedSet_eq (h : G.WellFoundedOn r) (hST : unblockedSet r G S = T)
+    (hTS : unblockedSet r G T = S) : S = T := by
+  have hS : S ⊆ G := hTS ▸ unblockedSet_subset r G
+  have hT : T ⊆ G := hST ▸ unblockedSet_subset r G
+  have key : ∀ p ∈ G, (p ∈ S ↔ p ∈ T) := fun p hp ↦ by
+    refine h.induction (P := fun p ↦ p ∈ S ↔ p ∈ T) hp fun p hp ih ↦ ?_
+    have h1 : p ∈ S ↔ ¬ Blocks r T p := by rw [← hTS]; exact and_iff_right hp
+    have h2 : p ∈ T ↔ ¬ Blocks r S p := by rw [← hST]; exact and_iff_right hp
+    rw [h1, h2, not_iff_not]
+    refine blocks_congr fun q hq ↦ ?_
+    by_cases hqG : q ∈ G
+    · exact (ih q hqG hq).symm
+    · exact ⟨fun hq ↦ absurd (hT hq) hqG, fun hq ↦ absurd (hS hq) hqG⟩
+  ext p
+  by_cases hp : p ∈ G
+  · exact key p hp
+  · exact ⟨fun h ↦ absurd (hS h) hp, fun h ↦ absurd (hT h) hp⟩
 
 end Blocks
 

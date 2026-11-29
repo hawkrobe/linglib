@@ -5,7 +5,7 @@ public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Invariance
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.TFAE
-public import Linglib.Pragmatics.Probabilistic.Literal
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Enguehard (2025): Upward monotonicity and the strongest answer condition

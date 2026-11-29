@@ -122,7 +122,7 @@ open InformationTheory ProbabilityTheory
 
 variable {μ : Measure W} {t t' : Set W}
 
-theorem ae_le_iff_subset (hμ : ∀ w, μ {w} ≠ 0) : s ≤ᵐ[μ] t ↔ s ⊆ t :=
+private theorem ae_le_iff_subset (hμ : ∀ w, μ {w} ≠ 0) : s ≤ᵐ[μ] t ↔ s ⊆ t :=
   ⟨fun h w hw ↦ by_contra fun hwt ↦ hμ w (measure_mono_null
       (singleton_subset_iff.2 (show w ∈ s \ t from ⟨hw, hwt⟩)) (ae_subset.1 h)),
     fun h ↦ ae_subset.2 (by rw [sdiff_eq_empty.2 h, measure_empty])⟩

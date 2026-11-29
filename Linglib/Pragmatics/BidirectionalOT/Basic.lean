@@ -15,8 +15,6 @@ no surviving pair blocks.
 The rest of the theory is in the files beside this one: the mutual recursion of the speaker's and
 the hearer's side in `Recursion`, the cumulative construction from a harmony in `Stages`, the
 division of pragmatic labour in `DivisionOfLabour`, and the two sets as `Finset`s in `Computable`.
-`Ranking` relates the two sides to the evaluation of optimality theory, and `Game` strong
-bidirection to equilibrium.
 
 ## Main definitions
 
@@ -32,15 +30,8 @@ bidirection to equilibrium.
   generator, the super-optimal pairs are the only fixed point of the blocking step.
 * `BidirectionalOT.superoptimalSet_eq_strongOptimalSet`: when preference is transitive as well,
   weak bidirection keeps the strongly optimal pairs only.
-* `BidirectionalOT.image_strongOptimalSet`, `BidirectionalOT.image_superoptimalSet`: the two
-  versions commute with the image under any map of pairs, for the preferences pulled back along
-  it, and `BidirectionalOT.superoptimalSet_union` with the union of generators between which
-  there are no preferences.
-* `BidirectionalOT.image_strongOptimalSet_eq_self`, `BidirectionalOT.image_superoptimalSet_eq_self`:
-  a symmetry of the generator and of the preferences is a symmetry of the strongly optimal and of
-  the super-optimal pairs.
-* `BidirectionalOT.strongOptimalSet_congr`, `BidirectionalOT.superoptimalSet_congr`: the two
-  versions depend on the preferences only between the pairs of the generator.
+* `BidirectionalOT.superoptimalSet_union`: generators between which there are no preferences are
+  evaluated separately.
 
 ## Implementation notes
 
@@ -56,8 +47,8 @@ bidirection to equilibrium.
 * The product of two generators, with a pair of forms preferred when each component is. Strong
   bidirection should keep the products of the strongly optimal pairs, and weak bidirection does
   not keep the products of the super-optimal ones.
-* Merging two forms of one extension is not a pullback of the preferences of a harmony, and
-  changes the super-optimal pairs, where the listener of `RSA.recurse` reads the two forms alike.
+* Merging two forms of one extension changes the super-optimal pairs, where the listener of
+  `RSA.recurse` reads the two forms alike.
 
 ## References
 
@@ -106,12 +97,6 @@ theorem mem_strongOptimalSet : p ∈ strongOptimalSet pairs P ↔
   exact ⟨fun h ↦ ⟨h.1, fun q hq hs ↦ h.2 ⟨q, hq, .inl hs⟩, fun q hq hh ↦ h.2 ⟨q, hq, .inr hh⟩⟩,
     fun h ↦ ⟨h.1, fun ⟨q, hq, hc⟩ ↦ hc.elim (h.2.1 q hq) (h.2.2 q hq)⟩⟩
 
-theorem strongOptimalSet_eq_inter : strongOptimalSet pairs P =
-    unblockedSet P.speaker pairs pairs ∩ unblockedSet P.hearer pairs pairs := by
-  ext p
-  simp only [strongOptimalSet, mem_unblockedSet, blocks_any_iff, not_or, Set.mem_inter_iff]
-  tauto
-
 /-- The square of the blocking step, monotone as the composite of two antitone maps. -/
 def unblockedSq : Set (F × M) →o Set (F × M) :=
   ⟨unblockedSet P.any pairs ∘ unblockedSet P.any pairs,
@@ -142,18 +127,8 @@ theorem unblockedSet_superoptimalSet :
 
 theorem lfp_eq_superoptimalSet (h : pairs.WellFoundedOn P.any) :
     (unblockedSq pairs P).lfp = superoptimalSet pairs P := by
-  set G := superoptimalSet pairs P
-  set L := (unblockedSq pairs P).lfp
-  have hGL : unblockedSet P.any pairs G = L := unblockedSet_superoptimalSet pairs P
-  have hLG : unblockedSet P.any pairs L = G := by
-    rw [← hGL]; exact (unblockedSq pairs P).map_gfp
-  refine le_antisymm (lfp_le_gfp _) (not_not.1 fun hne ↦ ?_)
-  obtain ⟨p, ⟨hpG, hpL⟩, hmin⟩ := h.exists_forall_not (s := G \ L)
-    (fun x hx ↦ superoptimalSet_subset pairs P hx.1) (Set.not_subset.1 hne)
-  have hp : p ∈ unblockedSet P.any pairs L := hLG.symm ▸ hpG
-  obtain ⟨q, hqG, hqp⟩ : Blocks P.any G p :=
-    not_not.1 fun hb ↦ hpL (hGL ▸ (⟨hp.1, hb⟩ : p ∈ unblockedSet P.any pairs G))
-  exact hmin q ⟨hqG, fun hqL ↦ hp.2 ⟨q, hqL, hqp⟩⟩ hqp
+  have hGL := unblockedSet_superoptimalSet pairs P
+  exact eq_of_unblockedSet_eq h (hGL ▸ (unblockedSq pairs P).map_gfp) hGL
 
 theorem isFixedPt_superoptimalSet (h : pairs.WellFoundedOn P.any) :
     IsFixedPt (unblockedSet P.any pairs) (superoptimalSet pairs P) := by
@@ -218,66 +193,24 @@ theorem superoptimalSet_union {A B : Set (F × M)} (hwf : (A ∪ B).WellFoundedO
     · exact ⟨.inl hp, hb, hAB hp⟩
     · exact ⟨.inr hp, hBA hp, hb⟩
 
-/-- Strong bidirection commutes with the image under a map of pairs, for the preferences pulled
-back along it. -/
-theorem image_strongOptimalSet {F' : Type*} {M' : Type*} (g : F' × M' → F × M)
-    (pairs : Set (F' × M')) (P : Preferences F M) :
-    g '' strongOptimalSet pairs (P.comap g) = strongOptimalSet (g '' pairs) P :=
-  image_unblockedSet g P.any pairs pairs
-
-/-- Weak bidirection commutes with the image under a map of pairs, for the preferences pulled
-back along it. -/
-theorem image_superoptimalSet {F' : Type*} {M' : Type*} (g : F' × M' → F × M)
-    (pairs : Set (F' × M')) (P : Preferences F M) (hwf : (g '' pairs).WellFoundedOn P.any) :
-    g '' superoptimalSet pairs (P.comap g) = superoptimalSet (g '' pairs) P := by
-  have hwf' : pairs.WellFoundedOn (P.comap g).any := (Set.wellFoundedOn_image (f := g)).1 hwf
-  refine eq_superoptimalSet_of_isFixedPt _ P hwf ?_
-  rw [IsFixedPt, ← image_unblockedSet]
-  exact congrArg _ (isFixedPt_superoptimalSet pairs (P.comap g) hwf')
-
-/-- A symmetry of the generator and of the preferences is a symmetry of the super-optimal pairs:
-weak bidirection singles out no pair that the generator and the preferences do not. -/
-theorem image_superoptimalSet_eq_self (g : F × M → F × M) (hpairs : g '' pairs = pairs)
-    (hP : P.comap g = P) (hwf : pairs.WellFoundedOn P.any) :
-    g '' superoptimalSet pairs P = superoptimalSet pairs P := by
-  have h := image_superoptimalSet g pairs P (hpairs.symm ▸ hwf)
-  rwa [hP, hpairs] at h
-
-theorem image_strongOptimalSet_eq_self (g : F × M → F × M) (hpairs : g '' pairs = pairs)
-    (hP : P.comap g = P) : g '' strongOptimalSet pairs P = strongOptimalSet pairs P := by
-  have h := image_strongOptimalSet g pairs P
-  rwa [hP, hpairs] at h
-
-/-- Strong bidirection depends on the preferences only between the pairs of the generator. -/
-theorem strongOptimalSet_congr {P' : Preferences F M}
-    (h : ∀ q ∈ pairs, ∀ p ∈ pairs, P.any q p ↔ P'.any q p) :
-    strongOptimalSet pairs P = strongOptimalSet pairs P' :=
-  unblockedSet_congr pairs h
-
-/-- Weak bidirection depends on the preferences only between the pairs of the generator. -/
-theorem superoptimalSet_congr {P' : Preferences F M}
-    (h : ∀ q ∈ pairs, ∀ p ∈ pairs, P.any q p ↔ P'.any q p)
-    (hwf : pairs.WellFoundedOn P.any) : superoptimalSet pairs P = superoptimalSet pairs P' := by
-  have hrel : (fun a b ↦ P'.any a b ∧ a ∈ pairs ∧ b ∈ pairs) =
-      fun a b ↦ P.any a b ∧ a ∈ pairs ∧ b ∈ pairs :=
-    funext fun a ↦ funext fun b ↦ propext
-      ⟨fun ⟨h₁, ha, hb⟩ ↦ ⟨(h a ha b hb).2 h₁, ha, hb⟩,
-        fun ⟨h₁, ha, hb⟩ ↦ ⟨(h a ha b hb).1 h₁, ha, hb⟩⟩
-  have hwf' : pairs.WellFoundedOn P'.any := by
-    rw [Set.wellFoundedOn_iff, hrel]
-    exact Set.wellFoundedOn_iff.1 hwf
-  refine eq_superoptimalSet_of_isFixedPt pairs P' hwf' ?_
-  rw [IsFixedPt, ← unblockedSet_congr pairs fun q hq p hp ↦
-    h q (superoptimalSet_subset pairs P hq) p hp]
-  exact isFixedPt_superoptimalSet pairs P hwf
-
 /-- Relabelling forms and meanings injectively relabels the super-optimal pairs of a harmony. -/
 theorem superoptimalSet_image [LT α] {f : F × M → α} {F' : Type*} {M' : Type*} {φ : F' → F}
     {ψ : M' → M} (hφ : Injective φ) (hψ : Injective ψ) (pairs : Set (F' × M'))
     (hf : (f '' (Prod.map φ ψ '' pairs)).IsWF) :
     superoptimalSet (Prod.map φ ψ '' pairs) (ofHarmony f) =
       Prod.map φ ψ '' superoptimalSet pairs (ofHarmony (f ∘ Prod.map φ ψ)) := by
-  rw [← comap_ofHarmony f hφ hψ, image_superoptimalSet _ _ _ (wellFoundedOn_ofHarmony hf)]
+  have hf' : ((f ∘ Prod.map φ ψ) '' pairs).IsWF := by rwa [Set.image_comp]
+  refine (eq_superoptimalSet_of_isFixedPt _ _ (wellFoundedOn_ofHarmony hf) ?_).symm
+  ext p
+  simp only [mem_unblockedSet, Set.mem_image, blocks_any_ofHarmony_iff]
+  constructor
+  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
+    exact ⟨p, (mem_superoptimalSet_ofHarmony hf').2 ⟨hp, fun ⟨q, hq, hc, hlt⟩ ↦
+      hb ⟨_, ⟨q, hq, rfl⟩, hc.imp (congrArg φ) (congrArg ψ), hlt⟩⟩, rfl⟩
+  · rintro ⟨p, hp, rfl⟩
+    obtain ⟨hp, hb⟩ := (mem_superoptimalSet_ofHarmony hf').1 hp
+    exact ⟨⟨p, hp, rfl⟩, fun ⟨_, ⟨q, hq, rfl⟩, hc, hlt⟩ ↦
+      hb ⟨q, hq, hc.imp (@hφ _ _) (@hψ _ _), hlt⟩⟩
 
 end Step
 

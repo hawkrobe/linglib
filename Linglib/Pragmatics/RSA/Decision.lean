@@ -1,8 +1,5 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Latent
-public import Linglib.Pragmatics.Probabilistic.Literal
-public import Linglib.Pragmatics.Probabilistic.Parse
 public import Linglib.Core.Analysis.SpecialFunctions.Softmax
 public import Linglib.Pragmatics.Agent.Basic
 
