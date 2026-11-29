@@ -19,31 +19,46 @@ hypothesis spaces
 
 A lattice space maps each word to a node of an upper semilattice, every node being the join of the
 nodes of finitely many words, and the language of a node is the words mapped at or below it. The
-lattice learner keeps the join of the nodes it has seen, and so
-[identifies every language of the class in the limit](##identifies_language). A class is a lattice
-class [exactly when each finite set of words has a least language containing it and each language is
-the least containing some finite set](##isLatticeClass_iff). The paper's subregular classes are
-instances, on finite grammars: strictly local languages with arbitrary grammars are
-[identifiable exactly when the alphabet is finite](##identifiable_isStrictlyLocal_iff), and the
-width has to be given in advance, since [those strictly local at some width are not
-identifiable](##not_identifiable_exists_isStrictlyLocal). Contrary to the paper,
-[the elementwise intersections of two lattice classes need not be
-identifiable](##not_identifiable_inter); they form a lattice class
-[when no node has an infinite ascending chain below it](##isLatticeClass_inter).
+lattice learner keeps the join of the nodes it has seen, and so identifies every language of the
+class in the limit. It is the learner that conjectures the closure of the data, for the closure
+operator sending a set of words to the least language containing it, and a class is a lattice
+class exactly when it is the class of closures of finite sets under some closure operator on sets
+of words.
+
+Two lattice spaces on the same words have a product, whose languages are the intersections
+$L_1(\bigsqcup f_1 D) \cap L_2(\bigsqcup f_2 D)$ over finite sets $D$ of words; these form a
+lattice class. The intersections of an arbitrary language of one class with an arbitrary language
+of the other form a larger class, which need not be identifiable, and which coincides with the
+first when no node has an infinite ascending chain below it.
+
+The paper's subregular classes are instances, on finite grammars. Strictly local languages with
+arbitrary grammars are identifiable exactly when the alphabet is finite, and the width has to be
+given in advance, since those strictly local at some width are not identifiable.
 
 ## Implementation notes
 
 The paper requires `f` and `⊔` to be computable and learners to be computable functions; here they
 are arbitrary, so the results are those of ineffective identification. A learner conjectures a
 language rather than an index, so the paper's condition that the indexing be one-to-one disappears.
-A lattice space has a least element: the paper's learner needs one on the empty sample, and its
-Theorem 4.7(iii) asks for a least language containing the empty set. The words form an arbitrary
-type `W`, of which the paper's `Σ*` is an instance.
+A lattice space has a least element, which the learner conjectures on the empty sample. The words
+form an arbitrary type `W`, of which the paper's `Σ*` is an instance.
+
+The characterization by learners takes the class to be all the languages the learner identifies.
+The characterization by least languages has two clauses: each finite set of words has a least
+language containing it, and each language is the least containing some finite set. The theorems of
+the section on those conditions show what each clause excludes.
+
+A strictly local grammar is a set of factors of the word padded with boundary symbols, in place of
+the paper's product of prefix, suffix and interior factor spaces. The subsequence sets of words
+are not closed under joins in the inclusion order, so the strictly piecewise languages are given
+by finite sets of permitted subsequences.
 
 ## TODO
 
-The pattern languages, monomials and function-distinguishable classes of §5, the query complexity
-of §6 and the VC-dimension characterization of §7 are not formalized.
+The order embedding between lattice spaces with nested classes, the closure properties of a
+lattice class in terms of its semilattice, the sufficient condition by closure under
+intersection, the pattern languages, monomials and function-distinguishable classes, the query
+complexity and the VC-dimension characterization are not formalized.
 
 ## References
 
@@ -99,19 +114,29 @@ theorem conjecture_le_of_content_subset {σ τ : List (Option W)} (h : content �
     conjecture f σ ≤ conjecture f τ :=
   conjecture_le_iff.mpr (h.trans (conjecture_le_iff.mp le_rfl))
 
-theorem finset_sup_le_conjecture {D : Finset W} {σ : List (Option W)} (h : ↑D ⊆ content σ) :
-    D.sup f ≤ conjecture f σ :=
-  Finset.sup_le fun _ hx ↦ conjecture_le_iff.mp le_rfl (h hx)
-
 theorem subset_language_finset_sup (D : Finset W) : ↑D ⊆ language f (D.sup f) :=
   fun _ hx ↦ Finset.le_sup hx
 
+variable (f) in
+/-- The closure operator of `f` sends a set of words to the words whose node lies below every
+grammar whose language contains the set: the least language containing it, when there is one. -/
+def closure : ClosureOperator (Set W) :=
+  .mk₂ (fun S ↦ {x | ∀ v, S ⊆ language f v → f x ≤ v}) (fun _ _ hx _ hv ↦ hv hx)
+    fun _ _ hxy _ hz v hv ↦ hz v fun _ hw ↦ hxy hw v hv
+
+theorem closure_coe_finset (D : Finset W) : closure f ↑D = language f (D.sup f) :=
+  Set.ext fun _ ↦ ⟨fun hx ↦ hx _ (subset_language_finset_sup D),
+    fun hx _ hv ↦ le_trans hx (Finset.sup_le fun _ hy ↦ hv hy)⟩
+
+variable (f) in
+theorem learner_eq_closureLearner : learner f = closureLearner (closure f) :=
+  funext fun _ ↦ Set.ext fun _ ↦ ⟨fun hx _ hv ↦ le_trans hx (conjecture_le_iff.mpr hv),
+    fun hx ↦ hx _ (conjecture_le_iff.mp le_rfl)⟩
+
 theorem identifies_language_finset_sup (D : Finset W) :
-    Identifies (learner f) (language f (D.sup f)) := fun t ht ↦ by
-  filter_upwards [Text.eventually_subset_content_take D.finite_toSet
-    (ht ▸ subset_language_finset_sup D)] with n hn
-  exact congrArg _ (le_antisymm
-    (conjecture_le_iff.mpr (ht ▸ t.content_take_subset n)) (finset_sup_le_conjecture hn))
+    Identifies (learner f) (language f (D.sup f)) := by
+  rw [learner_eq_closureLearner, ← closure_coe_finset]
+  exact identifies_closureLearner _ D.finite_toSet
 
 /-- Theorem 2.9: the lattice learner identifies every language of its lattice space. -/
 theorem identifies_language (hf : IsLatticeSpace f) (v : V) :
@@ -125,6 +150,13 @@ theorem language_subset_language_iff (hf : IsLatticeSpace f) {a b : V} :
   refine ⟨fun h ↦ ?_, fun h ↦ language_mono h⟩
   obtain ⟨D, rfl⟩ := hf a
   exact Finset.sup_le fun _ hx ↦ h (subset_language_finset_sup D hx)
+
+/-- Theorem 4.1: the grammars of a lattice space are ordered as their languages are. -/
+def languageEmbedding (hf : IsLatticeSpace f) : V ↪o Set W :=
+  .ofMapLEIff (language f) fun _ _ ↦ language_subset_language_iff hf
+
+@[simp] theorem coe_languageEmbedding (hf : IsLatticeSpace f) :
+    ⇑(languageEmbedding hf) = language f := rfl
 
 end LatticeSpace
 
@@ -180,26 +212,7 @@ theorem identifies_table1 : Identifies (learner (fac 2)) {w | ¬ [a, a] <:+: w} 
 
 end Table1
 
-/-! ### Properties of learners (Definition 2.7) -/
-
-section Properties
-
-variable (h : Learner W)
-
-/-- A learner is **set-driven** when its conjecture depends only on the content of the data. -/
-def IsSetDriven : Prop := ∀ σ τ, content σ = content τ → h σ = h τ
-
-/-- A learner is **globally consistent** when its conjecture always contains the data. -/
-def IsConsistent : Prop := ∀ σ, content σ ⊆ h σ
-
-/-- A learner is **locally conservative** when it changes its conjecture only on a word the
-conjecture excludes. -/
-def IsConservative : Prop := ∀ σ x, h σ ≠ h (σ ++ [some x]) → x ∉ h σ
-
-/-- A learner is **strongly monotone** when its conjectures only grow. -/
-def IsStronglyMonotone : Prop := ∀ σ x, h σ ⊆ h (σ ++ [some x])
-
-end Properties
+/-! ### Properties of the lattice learner (Theorem 2.9) -/
 
 section LearnerProperties
 
@@ -216,17 +229,17 @@ theorem conjecture_append_some (σ : List (Option W)) (x : W) :
   · simp
   · exact conjecture_le_iff.mp le_rfl (by simp)
 
-theorem isSetDriven_learner : IsSetDriven (learner f) := fun _ _ h ↦ congrArg (language f)
-  (le_antisymm (conjecture_le_of_content_subset h.subset)
-    (conjecture_le_of_content_subset h.superset))
+theorem isSetDriven_learner : IsSetDriven (learner f) :=
+  learner_eq_closureLearner f ▸ isSetDriven_closureLearner _
 
-theorem isConsistent_learner : IsConsistent (learner f) := fun _ ↦ conjecture_le_iff.mp le_rfl
+theorem isConsistent_learner : IsConsistent (learner f) :=
+  learner_eq_closureLearner f ▸ isConsistent_closureLearner _
 
-theorem isConservative_learner : IsConservative (learner f) := fun σ x hne hx ↦
-  hne <| congrArg (language f) <| by rw [conjecture_append_some]; exact (sup_eq_left.mpr hx).symm
+theorem isConservative_learner : IsConservative (learner f) :=
+  learner_eq_closureLearner f ▸ isConservative_closureLearner _
 
-theorem isStronglyMonotone_learner : IsStronglyMonotone (learner f) := fun σ x ↦
-  language_mono (conjecture_le_of_content_subset (by simp))
+theorem isStronglyMonotone_learner : IsStronglyMonotone (learner f) :=
+  learner_eq_closureLearner f ▸ isStronglyMonotone_closureLearner _
 
 end LearnerProperties
 
@@ -241,9 +254,7 @@ theorem IsLatticeClass.identifiable {𝓛 : Set (Set W)} (h : IsLatticeClass �
   obtain ⟨V, _, _, f, hf, rfl⟩ := h
   exact ⟨learner f, fun _ ⟨v, hv⟩ ↦ hv ▸ identifies_language hf v⟩
 
-/-- A class of languages is a lattice class exactly when each finite set of words has a least
-language containing it and each language is the least language containing some finite set
-(Theorem 4.7(iii), corrected). -/
+-- Theorem 4.7(iii), with the clause that each language is the least containing some finite set.
 theorem isLatticeClass_iff {𝓛 : Set (Set W)} :
     IsLatticeClass 𝓛 ↔ (∀ D : Finset W, ∃ M, IsLeast {L ∈ 𝓛 | ↑D ⊆ L} M) ∧
       ∀ L ∈ 𝓛, ∃ D : Finset W, IsLeast {L' ∈ 𝓛 | ↑D ⊆ L'} L := by
@@ -288,6 +299,27 @@ theorem isLatticeClass_iff {𝓛 : Set (Set W)} :
       have : language f A = A.1 := Set.ext fun _ ↦ hf_le
       rw [this]
       exact A.2
+
+/-- A class of languages is a lattice class exactly when it consists of the closures of the finite
+sets of words under some closure operator. -/
+theorem isLatticeClass_iff_exists_closureOperator {𝓛 : Set (Set W)} :
+    IsLatticeClass 𝓛 ↔ ∃ c : ClosureOperator (Set W), range (fun D : Finset W ↦ c ↑D) = 𝓛 := by
+  constructor
+  · rintro ⟨V, _, _, f, hf, rfl⟩
+    refine ⟨closure f, Subset.antisymm ?_ ?_⟩
+    · rintro _ ⟨D, rfl⟩
+      exact ⟨_, (closure_coe_finset D).symm⟩
+    · rintro _ ⟨v, rfl⟩
+      obtain ⟨D, rfl⟩ := hf v
+      exact ⟨D, closure_coe_finset D⟩
+  · rintro ⟨c, rfl⟩
+    have h (D : Finset W) : IsLeast {L ∈ range (fun D : Finset W ↦ c ↑D) | ↑D ⊆ L} (c ↑D) :=
+      ⟨⟨⟨D, rfl⟩, c.le_closure _⟩, by
+        rintro _ ⟨⟨D', rfl⟩, hD⟩
+        exact c.le_closure_iff.mp hD⟩
+    refine isLatticeClass_iff.mpr ⟨fun D ↦ ⟨_, h D⟩, ?_⟩
+    rintro _ ⟨D, rfl⟩
+    exact ⟨D, h D⟩
 
 -- Theorem 4.7
 theorem isLatticeClass_iff_exists_learner [Countable W] {𝓛 : Set (Set W)} :
@@ -435,7 +467,24 @@ omit [OrderBot V₁] [OrderBot V₂] in
 theorem language_prod (f₁ : W → V₁) (f₂ : W → V₂) (a : V₁) (b : V₂) :
     language (fun x ↦ (f₁ x, f₂ x)) (a, b) = language f₁ a ∩ language f₂ b := rfl
 
-/-- Under the chain condition the elementwise intersections of two classes form a lattice class. -/
+/-- The languages of the product of two lattice spaces, the intersections of the two languages
+generated by one finite set of words, form a lattice class. -/
+theorem isLatticeClass_range_inter (f₁ : W → V₁) (f₂ : W → V₂) :
+    IsLatticeClass (range fun D : Finset W ↦
+      language f₁ (D.sup f₁) ∩ language f₂ (D.sup f₂)) := by
+  have h (D : Finset W) : IsLeast {L ∈ (range fun D : Finset W ↦
+      language f₁ (D.sup f₁) ∩ language f₂ (D.sup f₂)) | ↑D ⊆ L}
+      (language f₁ (D.sup f₁) ∩ language f₂ (D.sup f₂)) :=
+    ⟨⟨⟨D, rfl⟩, subset_inter (subset_language_finset_sup D) (subset_language_finset_sup D)⟩, by
+      rintro _ ⟨⟨D', rfl⟩, hD⟩
+      exact inter_subset_inter
+        (language_mono (Finset.sup_le fun _ hx ↦ (hD hx).1))
+        (language_mono (Finset.sup_le fun _ hx ↦ (hD hx).2))⟩
+  refine isLatticeClass_iff.mpr ⟨fun D ↦ ⟨_, h D⟩, ?_⟩
+  rintro _ ⟨D, rfl⟩
+  exact ⟨D, h D⟩
+
+-- Under the chain condition every intersection of two languages is generated by one finite set.
 theorem isLatticeClass_inter [∀ v : V₁, WellFoundedGT (Iic v)] [∀ v : V₂, WellFoundedGT (Iic v)]
     (f₁ : W → V₁) (f₂ : W → V₂) :
     IsLatticeClass {L | ∃ a b, L = language f₁ a ∩ language f₂ b} := by
@@ -459,24 +508,24 @@ theorem isLatticeClass_inter [∀ v : V₁, WellFoundedGT (Iic v)] [∀ v : V₂
     · simp [Finset.mem_coe.mp hy]
     · simp [Finset.mem_coe.mp hy]
 
-/-- The first lattice space of the counterexample to modularity: words are the natural numbers and
-one further word `none`, whose node lies above every finite set of numbers. The class is the finite
-sets of numbers together with all words, learnable because `none` is a telltale of all words. -/
-def counterexample₁ : Option ℕ → WithTop (Finset ℕ)
+/-- A lattice space whose words are the natural numbers and one further word `none`, whose node
+lies above every finite set of numbers. The class is the finite sets of numbers together with all
+words, learnable because `none` is a telltale of all words. -/
+def finsetNode : Option ℕ → WithTop (Finset ℕ)
   | some n => (({n} : Finset ℕ) : WithTop (Finset ℕ))
   | none => ⊤
 
-/-- The second lattice space: a word's node records whether it is `none`. The class is the numbers
+/-- A lattice space in which a word's node records whether it is `none`. The class is the numbers
 and all words. -/
-def counterexample₂ : Option ℕ → Bool
+def noneNode : Option ℕ → Bool
   | some _ => false
   | none => true
 
-theorem isLatticeSpace_counterexample₁ : IsLatticeSpace counterexample₁ := by
+theorem isLatticeSpace_finsetNode : IsLatticeSpace finsetNode := by
   classical
   refine fun v ↦ ?_
   induction v using WithTop.recTopCoe with
-  | top => exact ⟨{none}, by simp [counterexample₁]⟩
+  | top => exact ⟨{none}, by simp [finsetNode]⟩
   | coe F =>
     induction F using Finset.induction_on with
     | empty => exact ⟨∅, rfl⟩
@@ -486,47 +535,46 @@ theorem isLatticeSpace_counterexample₁ : IsLatticeSpace counterexample₁ := b
       rw [Finset.sup_insert, hD, Finset.insert_eq]
       exact (WithTop.coe_sup _ _).symm
 
-theorem isLatticeSpace_counterexample₂ : IsLatticeSpace counterexample₂ := by
+theorem isLatticeSpace_noneNode : IsLatticeSpace noneNode := by
   rintro (_ | _)
   · exact ⟨∅, rfl⟩
-  · exact ⟨{none}, by simp [counterexample₂]⟩
+  · exact ⟨{none}, by simp [noneNode]⟩
 
-theorem language_counterexample₁_coe (F : Finset ℕ) :
-    language counterexample₁ (F : WithTop (Finset ℕ)) = some '' (F : Set ℕ) := by
+theorem language_finsetNode_coe (F : Finset ℕ) :
+    language finsetNode (F : WithTop (Finset ℕ)) = some '' (F : Set ℕ) := by
   ext (_ | n)
-  · simp [counterexample₁]
-  · simp [counterexample₁, WithTop.coe_le_coe]
+  · simp [finsetNode]
+  · simp [finsetNode, WithTop.coe_le_coe]
 
-theorem language_counterexample₂_false : language counterexample₂ false = range some := by
-  ext (_ | n) <;> simp [counterexample₂]
+theorem language_noneNode_false : language noneNode false = range some := by
+  ext (_ | n) <;> simp [noneNode]
 
-/-- **Lattice classes are not closed under elementwise intersection**: both classes here are lattice
-classes, yet their intersections contain the numbers and all their finite subsets. The word `none`
-is what made the finite sets and all words learnable, and intersection discards it. -/
+/-- The intersections of a language of one lattice class with a language of another need not be
+identifiable: here they include the numbers and all their finite subsets. -/
 theorem not_identifiable_inter :
-    ¬Identifiable {L | ∃ a b, L = language counterexample₁ a ∩ language counterexample₂ b} := by
-  have huniv₁ : language counterexample₁ ⊤ = univ :=
-    eq_univ_of_forall fun x ↦ show counterexample₁ x ≤ ⊤ from le_top
-  have huniv₂ : language counterexample₂ true = univ :=
-    eq_univ_of_forall fun x ↦ show counterexample₂ x ≤ true from le_top
+    ¬Identifiable {L | ∃ a b, L = language finsetNode a ∩ language noneNode b} := by
+  have huniv₁ : language finsetNode ⊤ = univ :=
+    eq_univ_of_forall fun x ↦ show finsetNode x ≤ ⊤ from le_top
+  have huniv₂ : language noneNode true = univ :=
+    eq_univ_of_forall fun x ↦ show noneNode x ≤ true from le_top
   refine not_identifiable_of_finite_subsets (L := range some)
     ⟨⊤, false, ?_⟩ (infinite_range_of_injective (Option.some_injective ℕ)) fun T hT hfin ↦ ?_
-  · rw [huniv₁, univ_inter, language_counterexample₂_false]
+  · rw [huniv₁, univ_inter, language_noneNode_false]
   · have hF : (some ⁻¹' T).Finite := hfin.preimage (Option.some_injective ℕ).injOn
     refine ⟨(hF.toFinset : Finset ℕ), true, ?_⟩
-    rw [huniv₂, inter_univ, language_counterexample₁_coe, hF.coe_toFinset,
+    rw [huniv₂, inter_univ, language_finsetNode_coe, hF.coe_toFinset,
       image_preimage_eq_of_subset hT]
 
 -- §3
 theorem not_isLatticeSpace_prod :
-    ¬IsLatticeSpace fun x ↦ (counterexample₁ x, counterexample₂ x) := fun h ↦
+    ¬IsLatticeSpace fun x ↦ (finsetNode x, noneNode x) := fun h ↦
   not_identifiable_inter ⟨learner _, by
     rintro _ ⟨a, b, rfl⟩
     exact identifies_language h (a, b)⟩
 
 end Product
 
-/-! ### `V_kSP` is not a lattice -/
+/-! ### Subsequence sets under inclusion -/
 
 section SubsequenceSets
 

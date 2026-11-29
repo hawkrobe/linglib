@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.List.Infix
 public import Mathlib.Data.Set.Countable
 public import Mathlib.Data.Stream.Init
+public import Mathlib.Order.Closure
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Finite
 
@@ -17,14 +18,35 @@ public import Mathlib.Order.Filter.Finite
 A learner sees the strings of an unknown language one at a time, in any order, with repetitions
 and pauses, and after each presentation conjectures a language. It identifies the language in the
 limit if on every such presentation its conjectures are eventually the language itself. A class of
-languages over a countable set of strings is identifiable
-[exactly when it is countable and its languages have
-telltales](##InductiveInference.identifiable_iff), a telltale of a language being a finite subset
-that no member of the class properly inside the language contains. Hence
-[no class containing an infinite language and all its finite subsets is
-identifiable](##InductiveInference.not_identifiable_of_finite_subsets), nor
-[any class containing a strictly increasing chain of languages and its
-union](##InductiveInference.not_identifiable_of_strictMono_iUnion).
+languages over a countable set of strings is identifiable exactly when it is countable and its
+languages have telltales, a telltale of a language being a finite subset that no member of the
+class properly inside the language contains. A closure operator on sets of strings gives a learner,
+which conjectures the closure of the strings seen so far and identifies the closure of every
+finite set.
+
+## Main definitions
+
+* `InductiveInference.Text`: a presentation of strings, with pauses.
+* `InductiveInference.Learner`: a function from finite sequences of presentations to languages.
+* `InductiveInference.Identifies`: a learner identifies a language in the limit.
+* `InductiveInference.Identifiable`: one learner identifies every language of a class.
+* `InductiveInference.IsTelltale`: a finite subset of a language that no smaller language of the
+  class contains.
+* `InductiveInference.IsSetDriven`, `InductiveInference.IsConsistent`,
+  `InductiveInference.IsConservative`, `InductiveInference.IsStronglyMonotone`: properties of
+  learners.
+* `InductiveInference.closureLearner`: the learner conjecturing the closure of the data.
+
+## Main results
+
+* `InductiveInference.identifiable_iff`: a class is identifiable exactly when it is countable and
+  each of its languages has a telltale.
+* `InductiveInference.not_identifiable_of_finite_subsets`: no class containing an infinite language
+  and all its finite subsets is identifiable.
+* `InductiveInference.not_identifiable_of_strictMono_iUnion`: no class containing a strictly
+  increasing chain of languages and its union is identifiable.
+* `InductiveInference.identifies_closureLearner`: the closure learner identifies the closure of
+  every finite set.
 
 ## Implementation notes
 
@@ -333,5 +355,64 @@ theorem not_identifiable_of_strictMono_iUnion [Countable α] {𝓛 : Set (Set α
     filter_upwards [eventually_ge_atTop m] with n hn using hA.monotone hn hm
   obtain ⟨n, hn⟩ := hev.exists
   exact hno _ (hmem n) hn ((hA (Nat.lt_succ_self n)).trans_subset (subset_iUnion A _))
+
+/-! ### Properties of learners -/
+
+section Properties
+
+variable (φ : Learner α)
+
+/-- A learner is **set-driven** when its conjecture depends only on the content of the data. -/
+def IsSetDriven : Prop := ∀ σ τ, content σ = content τ → φ σ = φ τ
+
+/-- A learner is **consistent** when its conjecture always contains the data. -/
+def IsConsistent : Prop := ∀ σ, content σ ⊆ φ σ
+
+/-- A learner is **conservative** when it changes its conjecture only on a string the conjecture
+excludes. -/
+def IsConservative : Prop := ∀ σ x, φ σ ≠ φ (σ ++ [some x]) → x ∉ φ σ
+
+/-- A learner is **strongly monotone** when its conjectures only grow. -/
+def IsStronglyMonotone : Prop := ∀ σ x, φ σ ⊆ φ (σ ++ [some x])
+
+end Properties
+
+/-! ### Closure learners -/
+
+section Closure
+
+variable (c : ClosureOperator (Set α))
+
+/-- The learner that conjectures the closure of the strings seen so far. -/
+def closureLearner : Learner α := fun σ ↦ c (content σ)
+
+@[simp] theorem closureLearner_apply (σ : List (Option α)) :
+    closureLearner c σ = c (content σ) := rfl
+
+/-- The closure learner identifies the closure of every finite set. -/
+theorem identifies_closureLearner {T : Set α} (hT : T.Finite) :
+    Identifies (closureLearner c) (c T) := fun t ht ↦ by
+  filter_upwards [Text.eventually_subset_content_take hT (ht ▸ c.le_closure T)] with n hn
+  exact le_antisymm (c.closure_min (ht ▸ t.content_take_subset n) (c.isClosed_closure T))
+    (c.monotone hn)
+
+/-- The finitely generated closed sets of a closure operator are identifiable. -/
+theorem identifiable_range_closure : Identifiable (range fun D : Finset α ↦ c ↑D) :=
+  ⟨closureLearner c, by rintro _ ⟨D, rfl⟩; exact identifies_closureLearner c D.finite_toSet⟩
+
+theorem isSetDriven_closureLearner : IsSetDriven (closureLearner c) :=
+  fun _ _ h ↦ congrArg c h
+
+theorem isConsistent_closureLearner : IsConsistent (closureLearner c) :=
+  fun _ ↦ c.le_closure _
+
+theorem isConservative_closureLearner : IsConservative (closureLearner c) := fun σ x hne hx ↦
+  hne <| le_antisymm (c.monotone (by simp)) <| c.closure_min
+    (by simpa [insert_subset_iff] using ⟨hx, c.le_closure (content σ)⟩) (c.isClosed_closure _)
+
+theorem isStronglyMonotone_closureLearner : IsStronglyMonotone (closureLearner c) :=
+  fun _ _ ↦ c.monotone (by simp)
+
+end Closure
 
 end InductiveInference
