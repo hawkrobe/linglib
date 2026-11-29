@@ -52,7 +52,7 @@ are the terms made by the initial segments of the path.
 
 @[expose] public section
 
-universe u v w x y
+universe u v w x y u' v' w' x'
 
 namespace ManySorted
 
@@ -541,6 +541,46 @@ constituents that contain it. -/
 def Context.prefixes : {t : S} → Context L α s t → List (Σ u, Context L α s u)
   | _, .nil => [⟨s, .nil⟩]
   | t, .cons C F => prefixes C ++ [(⟨t, Quiver.Path.cons C F⟩ : Σ u : S, Context L α s u)]
+
+/-! ### Maps of contexts -/
+
+section Map
+
+variable {S' : Type u'} {L' : Language.{u', v'} S'} {α' : S' → Type w'} {D' : S' → Type x'}
+  (F : L.Frames α ⥤q L'.Frames α')
+
+/-- A map of frames that commutes with filling, along a map of terms, gives a map of contexts
+that does. -/
+theorem Context.plug_mapPath (g : ∀ {s : S}, L.Term α (.of s) → L'.Term α' (.of (F.obj s)))
+    (hg : ∀ {s t : S} (e : Frame L α s t) (d : L.Term α (.of s)),
+      g (e.plug d) = Frame.plug (F.map e) (g d)) :
+    ∀ {t : S} (C : Context L α s t) (d : L.Term α (.of s)),
+      g (Context.plug C d) = Context.plug (F.mapPath C) (g d)
+  | _, .nil, _ => rfl
+  | _, .cons C e, d => (hg e _).trans (congrArg (Frame.plug (F.map e)) (plug_mapPath g hg C d))
+
+/-- A map of frames that commutes with the functions they denote, along a map of the domains,
+gives a map of contexts that does. -/
+theorem Context.realize_mapPath (M : L.Structure D) (ρ : ∀ {s : S}, α s → D s)
+    (M' : L'.Structure D') (ρ' : ∀ {s : S'}, α' s → D' s) (k : ∀ {s : S}, D s → D' (F.obj s))
+    (hk : ∀ {s t : S} (e : Frame L α s t) (x : D s),
+      k (e.realize M ρ x) = Frame.realize M' ρ' (F.map e) (k x)) :
+    ∀ {t : S} (C : Context L α s t) (x : D s),
+      k (Context.realize M ρ C x) = Context.realize M' ρ' (F.mapPath C) (k x)
+  | _, .nil, _ => rfl
+  | _, .cons C e, x => (hk e _).trans
+      (congrArg (Frame.realize M' ρ' (F.map e)) (realize_mapPath M ρ M' ρ' k hk C x))
+
+/-- The initial segments of the image of a context are the images of its initial segments. -/
+theorem Context.prefixes_mapPath : ∀ {t : S} (C : Context L α s t),
+    Context.prefixes (F.mapPath C) =
+      (Context.prefixes C).map fun p ↦ (⟨F.obj p.1, F.mapPath p.2⟩ : Σ u, Context L' α' (F.obj s) u)
+  | _, .nil => rfl
+  | t, .cons C e => (congrArg (· ++ [_]) (prefixes_mapPath C)).trans
+      (List.map_append (l₁ := Context.prefixes C)
+        (l₂ := [(⟨t, Quiver.Path.cons C e⟩ : Σ u : S, Context L α s u)])).symm
+
+end Map
 
 end Language
 
