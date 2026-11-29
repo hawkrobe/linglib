@@ -70,9 +70,9 @@ theorem IsStarFree.union {M : Language α} (hL : L.IsStarFree) (hM : M.IsStarFre
 /-- A language recognized by a finite aperiodic monoid is star-free. Unlike
 `Monoid.Pseudovariety.mem_languages_of_recognizes`, the recognizer may live in any universe. -/
 theorem IsStarFree.of_recognizes {M : Type*} [Monoid M] [Finite M]
-    (hM : Monoid.IsAperiodic M) (η : FreeMonoid α →* M) (P : Set M)
-    (hL : ∀ w : List α, w ∈ L ↔ η (FreeMonoid.ofList w) ∈ P) : L.IsStarFree := by
-  obtain ⟨N, f, hf⟩ := Recognizes.syntacticMonoid_isSubquotient (φ := η) ⟨P, Set.ext hL⟩
+    (hM : Monoid.IsAperiodic M) {η : FreeMonoid α →* M} (hL : Recognizes η L) :
+    L.IsStarFree := by
+  obtain ⟨N, f, hf⟩ := hL.syntacticMonoid_isSubquotient
   exact ⟨.of_surjective f hf, (hM.of_injective N.subtype_injective).of_surjective hf⟩
 
 /-- A language is star-free when membership factors through a map `g` with finite range that
@@ -109,10 +109,9 @@ theorem not_isStarFree_setOf_even_length [Nonempty α] :
 /-- Star-free languages are closed under inverse homomorphisms of free monoids. -/
 theorem IsStarFree.comap {α β : Type*} {L : Language β} (h : L.IsStarFree)
     (φ : FreeMonoid α →* FreeMonoid β) :
-    Language.IsStarFree {w : List α | (φ (FreeMonoid.ofList w)).toList ∈ L} := by
+    (stringComap φ L).IsStarFree := by
   have := h.1
-  obtain ⟨S, hS⟩ := L.recognizes_toSyntacticMonoid.comap φ
-  exact .of_recognizes h.2 _ S (Set.ext_iff.mp hS)
+  exact .of_recognizes h.2 (L.recognizes_toSyntacticMonoid.comap φ)
 
 /-- Star-free languages are closed under preimage by erasure, the instance of `IsStarFree.comap`
 for `FreeMonoid.filter p`, which erases the letters failing `p`. -/

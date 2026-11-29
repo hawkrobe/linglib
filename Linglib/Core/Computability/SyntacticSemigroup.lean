@@ -45,10 +45,21 @@ variable {α : Type*} {L : Language α}
 
 /-! ### The syntactic congruence and semigroup -/
 
+/-- The *nonempty words* of `L`, as a subset of the free semigroup. -/
+def nonemptyWords (L : Language α) : Set (FreeSemigroup α) :=
+  toFreeMonoid ⁻¹' (FreeMonoid.toList ⁻¹' L)
+
+@[simp] theorem mem_nonemptyWords {u : FreeSemigroup α} :
+    u ∈ L.nonemptyWords ↔ u.toFreeMonoid.toList ∈ L := Iff.rfl
+
+@[simp] theorem nonemptyWords_insert_nil : (insert [] L).nonemptyWords = L.nonemptyWords :=
+  Set.ext fun u ↦ Set.mem_insert_iff.trans <|
+    or_iff_right (FreeMonoid.toListEquiv.injective.ne u.toFreeMonoid_ne_one)
+
 /-- The *syntactic congruence* of `L` on the free semigroup is the syntactic congruence of the
 nonempty words of `L`. -/
 def syntacticSemigroupCon (L : Language α) : Con (FreeSemigroup α) :=
-  Con.syntactic {u | u.toFreeMonoid.toList ∈ L}
+  Con.syntactic L.nonemptyWords
 
 /-- The *syntactic semigroup* of `L` is the quotient of `FreeSemigroup α` by the syntactic
 congruence. -/
@@ -136,7 +147,7 @@ theorem isRegular_iff_finite_syntacticSemigroup :
 /-! ### Boolean combinations -/
 
 theorem syntacticSemigroupCon_compl : Lᶜ.syntacticSemigroupCon = L.syntacticSemigroupCon :=
-  Con.syntactic_compl (S := {u : FreeSemigroup α | u.toFreeMonoid.toList ∈ L})
+  Con.syntactic_compl (S := L.nonemptyWords)
 
 theorem inf_syntacticSemigroupCon_le_syntacticSemigroupCon_inf {L' : Language α} :
     L.syntacticSemigroupCon ⊓ L'.syntacticSemigroupCon ≤ (L ⊓ L').syntacticSemigroupCon :=
@@ -156,17 +167,11 @@ theorem syntacticSemigroupCon_le_rightQuotient (L : Language α) (u : List α) :
     L.syntacticSemigroupCon ≤ (L.rightQuotient u).syntacticSemigroupCon := fun {_ _} h ↦
   syntacticSemigroupCon_iff.2 (L.syntacticCon_le_rightQuotient u (syntacticSemigroupCon_iff.1 h))
 
-theorem syntacticSemigroupCon_congr {L' : Language α}
-    (h : ∀ w : List α, w ≠ [] → (w ∈ L ↔ w ∈ L')) :
-    L.syntacticSemigroupCon = L'.syntacticSemigroupCon :=
-  congrArg Con.syntactic <| Set.ext fun u ↦
-    h _ (FreeMonoid.toListEquiv.injective.ne u.toFreeMonoid_ne_one)
-
 /-- Adjoining the empty word leaves the syntactic congruence unchanged, since the congruence
 sees only nonempty words. -/
 theorem syntacticSemigroupCon_insert_nil :
     (insert [] L).syntacticSemigroupCon = L.syntacticSemigroupCon :=
-  syntacticSemigroupCon_congr fun _ hw ↦ Set.mem_insert_iff.trans (or_iff_right hw)
+  congrArg Con.syntactic nonemptyWords_insert_nil
 
 /-! ### Recognition by a semigroup -/
 
@@ -176,26 +181,24 @@ variable {T : Type*} [Semigroup T] {η : FreeSemigroup α →ₙ* T}
 
 /-- `η` *recognizes* `L` when the nonempty words of `L` are the preimage of a set under `η`. -/
 def RecognizesSemigroup (η : FreeSemigroup α →ₙ* T) (L : Language α) : Prop :=
-  ∃ P : Set T, {u | u.toFreeMonoid.toList ∈ L} = η ⁻¹' P
+  ∃ P : Set T, L.nonemptyWords = η ⁻¹' P
 
 theorem recognizesSemigroup_iff :
     L.RecognizesSemigroup η ↔
       ∃ P : Set T, ∀ w : FreeSemigroup α, w.toFreeMonoid.toList ∈ L ↔ η w ∈ P :=
   exists_congr fun _ ↦ Set.ext_iff
 
-theorem RecognizesSemigroup.comap {β : Type*} (hrec : L.RecognizesSemigroup η)
-    (ψ : FreeSemigroup β →ₙ* FreeSemigroup α) :
-    RecognizesSemigroup (η.comp ψ) {w : List β | ∃ u : FreeSemigroup β,
-      u.toFreeMonoid.toList = w ∧ (ψ u).toFreeMonoid.toList ∈ L} := by
-  obtain ⟨P, hP⟩ := recognizesSemigroup_iff.mp hrec
-  refine recognizesSemigroup_iff.mpr ⟨P, fun w ↦ ⟨?_, fun hw ↦ ⟨w, rfl, (hP _).mpr hw⟩⟩⟩
-  rintro ⟨u, hu, hmem⟩
-  obtain rfl : u = w := toFreeMonoid_injective (FreeMonoid.toListEquiv.injective hu)
-  exact (hP _).mp hmem
+/-- A language whose nonempty words are the inverse image of those of `L` under `ψ` is recognized
+by the composite with `ψ`. -/
+theorem RecognizesSemigroup.comap {β : Type*} {L' : Language β} (hrec : L.RecognizesSemigroup η)
+    (ψ : FreeSemigroup β →ₙ* FreeSemigroup α) (h : L'.nonemptyWords = ψ ⁻¹' L.nonemptyWords) :
+    L'.RecognizesSemigroup (η.comp ψ) :=
+  let ⟨P, hP⟩ := hrec
+  ⟨P, h.trans (congrArg (ψ ⁻¹' ·) hP)⟩
 
 theorem recognizesSemigroup_iff_ker_le :
     L.RecognizesSemigroup η ↔ Con.ker η ≤ L.syntacticSemigroupCon :=
-  (Con.ker_le_syntactic_iff (S := {u : FreeSemigroup α | u.toFreeMonoid.toList ∈ L})).symm
+  Con.ker_le_syntactic_iff.symm
 
 theorem ker_le_syntacticSemigroupCon_of_recognizes (hrec : L.RecognizesSemigroup η) :
     Con.ker η ≤ L.syntacticSemigroupCon :=

@@ -92,7 +92,7 @@ theorem rightQuotient_mem_languages (h : L ∈ c.languages) (u : List α) :
 is saturated by the inverse image of the congruence. -/
 theorem comap_mem_languages {d : Con (FreeMonoid β)} {L : Language β} (h : L ∈ d.languages)
     (φ : FreeMonoid α →* FreeMonoid β) :
-    {w : List α | (φ (FreeMonoid.ofList w)).toList ∈ L} ∈ (d.comap φ (map_mul φ)).languages :=
+    stringComap φ L ∈ (d.comap φ (map_mul φ)).languages :=
   mem_languages_iff_forall.2 fun _ _ huv ↦ mem_languages_iff_forall.1 h huv
 
 /-- A language saturated by a congruence of finite index is regular. -/
@@ -155,7 +155,7 @@ theorem mem_languages_iff_exists_recognizes : L ∈ V.languages α ↔
 /-- The languages of `V` are closed under inverse images of homomorphisms of free monoids. -/
 theorem comap_mem_languages {L : Language β} (h : L ∈ V.languages β)
     (φ : FreeMonoid α →* FreeMonoid β) :
-    {w : List α | (φ (FreeMonoid.ofList w)).toList ∈ L} ∈ V.languages α :=
+    stringComap φ L ∈ V.languages α :=
   mem_languages_of_recognizes h (L.recognizes_toSyntacticMonoid.comap φ)
 
 theorem leftQuotient_mem_languages (h : L ∈ V.languages α) (u : List α) :
@@ -182,7 +182,7 @@ structure LanguageVariety where
   isRegular : ∀ {α : Type u} {L : Language α}, L ∈ lang α → L.IsRegular
   /-- The inverse image of a member under a homomorphism of free monoids is a member. -/
   comap_mem : ∀ {α β : Type u} {L : Language β} (φ : FreeMonoid α →* FreeMonoid β),
-    L ∈ lang β → {w : List α | (φ (FreeMonoid.ofList w)).toList ∈ L} ∈ lang α
+    L ∈ lang β → stringComap φ L ∈ lang α
   /-- The left quotient of a member by a word is a member. -/
   leftQuotient_mem : ∀ {α : Type u} {L : Language α} (u : List α),
     L ∈ lang α → L.leftQuotient u ∈ lang α
@@ -265,12 +265,12 @@ theorem mem_languages_iff_exists_recognizes : L ∈ V.languages α ↔
   .of_eq <| congrArg (fun c : Con (FreeSemigroup α) ↦ V.mem c.Quotient)
     syntacticSemigroupCon_insert_nil
 
-/-- The languages of `V` are closed under inverse images of homomorphisms of free semigroups. -/
-theorem comap_mem_languages {L : Language β} (h : L ∈ V.languages β)
-    (φ : FreeSemigroup α →ₙ* FreeSemigroup β) :
-    {w : List α | ∃ u : FreeSemigroup α,
-      u.toFreeMonoid.toList = w ∧ (φ u).toFreeMonoid.toList ∈ L} ∈ V.languages α :=
-  mem_languages_of_recognizes h (L.recognizesSemigroup_toSyntacticSemigroup.comap φ)
+/-- The languages of `V` are closed under inverse images of homomorphisms of free semigroups: a
+language whose nonempty words are the inverse image of those of a member is a member. -/
+theorem comap_mem_languages {L : Language β} {L' : Language α} (h : L ∈ V.languages β)
+    (φ : FreeSemigroup α →ₙ* FreeSemigroup β) (hL' : L'.nonemptyWords = φ ⁻¹' L.nonemptyWords) :
+    L' ∈ V.languages α :=
+  mem_languages_of_recognizes h (L.recognizesSemigroup_toSyntacticSemigroup.comap φ hL')
 
 theorem leftQuotient_mem_languages (h : L ∈ V.languages α) (u : List α) :
     L.leftQuotient u ∈ V.languages α :=

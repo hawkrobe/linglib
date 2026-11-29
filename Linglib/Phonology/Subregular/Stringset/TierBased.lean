@@ -55,12 +55,7 @@ variable (T T' : α → Prop) [DecidablePred T] [DecidablePred T']
 /-- The language `L` read on the tier `T`, Lambert's `[L]_T`: the words whose projection to `T`
 lies in `L`. It is the inverse image of `L` under `FreeMonoid.filter T`, as a homomorphism of
 Boolean algebras. -/
-def onTier : BoundedLatticeHom (Language α) (Language α) where
-  toFun L := {w | w.filter T ∈ L}
-  map_sup' _ _ := rfl
-  map_inf' _ _ := rfl
-  map_top' := rfl
-  map_bot' := rfl
+def onTier : BoundedLatticeHom (Language α) (Language α) := stringComap (FreeMonoid.filter T)
 
 variable {T} in
 @[simp] theorem mem_onTier : w ∈ onTier T L ↔ w.filter T ∈ L := Iff.rfl
