@@ -22,8 +22,7 @@ homomorphisms out of the structure.
 
 ## Main definitions
 
-* `FirstOrder.Language.Atom`: atoms, renamed by `Atom.map`, permuted by `Equiv.Perm`, and read as
-  atomic formulas by `Atom.toFormula`.
+* `FirstOrder.Language.Atom`: atoms, renamed by `Atom.map` and permuted by `Equiv.Perm`.
 * `FirstOrder.Language.Atom.realizers`: the assignments realizing a set of atoms.
 * `FirstOrder.Language.Atom.Canonical`: the structure a set of atoms presents on its variables.
 * `FirstOrder.Language.Atom.diagram`: the positive diagram of a structure.
@@ -82,13 +81,6 @@ def Realize (a : L.Atom α) (v : α → M) : Prop := RelMap a.rel (v ∘ a.args)
 @[simp] theorem realize_map {f : α → β} {a : L.Atom α} {v : β → M} :
     (a.map f).Realize v ↔ a.Realize (v ∘ f) :=
   .rfl
-
-/-- An atom as an atomic formula. -/
-def toFormula (a : L.Atom α) : L.Formula α := a.rel.formula (Term.var ∘ a.args)
-
-@[simp] theorem realize_toFormula {a : L.Atom α} {v : α → M} :
-    a.toFormula.Realize v ↔ a.Realize v := by
-  simp [toFormula, Realize, Function.comp_def]
 
 /-- An atom is a relation symbol together with its arguments. -/
 def equivSigma : L.Atom α ≃ Σ R : Σ n, L.Relations n, Fin R.1 → α where

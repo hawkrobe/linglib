@@ -23,7 +23,6 @@ trees, the closure properties and the weighted grammars share. `[UPSTREAM]` cand
   by cases on a symbol, the terminal at a symbol, the nonterminal predicate, and relabelling of
   nonterminals.
 * `ContextFreeRule.NonterminalPos`: the positions of a right-hand side holding a nonterminal.
-* `ContextFreeGrammar.inputs`: the nonterminals a grammar has a rule for.
 
 ## Main results
 
@@ -222,16 +221,6 @@ variable {T : Type*} {g : ContextFreeGrammar T}
 section RulesWithInput
 
 variable [DecidableEq g.NT] {a : g.NT} {r : ContextFreeRule T g.NT}
-
-/-- The nonterminals `g` has a rule for, the inputs of its rules. -/
-def inputs (g : ContextFreeGrammar T) [DecidableEq g.NT] : Finset g.NT :=
-  g.rules.image (·.input)
-
-theorem mem_inputs : a ∈ g.inputs ↔ ∃ r ∈ g.rules, r.input = a :=
-  Finset.mem_image
-
-theorem input_mem_inputs (hr : r ∈ g.rules) : r.input ∈ g.inputs :=
-  Finset.mem_image_of_mem _ hr
 
 end RulesWithInput
 

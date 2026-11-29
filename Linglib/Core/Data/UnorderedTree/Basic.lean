@@ -91,14 +91,6 @@ def numLeaves : UnorderedTree α → Nat :=
 @[simp] theorem numLeaves_leaf (a : α) : (leaf a : UnorderedTree α).numLeaves = 1 := by
   simp
 
-/-- The number of children of the root. -/
-def arity : UnorderedTree α → Nat :=
-  Quotient.lift RoseTree.arity (fun _ _ ↦ RoseTree.arity_perm)
-
-@[simp] theorem arity_mk (t : RoseTree α) : (mk t).arity = t.arity := rfl
-
-@[simp] theorem arity_leaf (a : α) : (leaf a : UnorderedTree α).arity = 0 := rfl
-
 /-- The number of vertices on a longest root-to-leaf path. -/
 def height : UnorderedTree α → Nat :=
   Quotient.lift RoseTree.height (fun _ _ ↦ RoseTree.height_perm)
@@ -344,9 +336,6 @@ theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Inj
 
 @[simp] theorem height_map (f : α → β) (t : UnorderedTree α) : (map f t).height = t.height :=
   Quotient.inductionOn t (RoseTree.height_map f)
-
-@[simp] theorem arity_map (f : α → β) (t : UnorderedTree α) : (map f t).arity = t.arity :=
-  Quotient.inductionOn t (RoseTree.arity_map f)
 
 @[simp] theorem numLeaves_map (f : α → β) (t : UnorderedTree α) :
     (map f t).numLeaves = t.numLeaves :=

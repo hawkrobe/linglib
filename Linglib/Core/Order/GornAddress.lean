@@ -232,16 +232,6 @@ theorem take_le (n : ℕ) (p : GornAddress) : p.take n ≤ p := List.take_prefix
 theorem take_depth_of_le (h : q ≤ p) : p.take q.depth = q :=
   GornAddress.ext (List.prefix_iff_eq_take.1 h).symm
 
-/-- The relative address of `q` with respect to `p`: what remains of `q` below `p`. -/
-def relativeTo (q p : GornAddress) : GornAddress := ⟨q.toList.drop p.depth⟩
-
-@[simp] theorem mul_relativeTo (p r : GornAddress) : (p * r).relativeTo p = r :=
-  GornAddress.ext (List.drop_left ..)
-
-theorem mul_relativeTo_of_le (h : p ≤ q) : p * q.relativeTo p = q := by
-  obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 h
-  rw [mul_relativeTo]
-
 /-! ### Parents -/
 
 /-- The parent of an address drops its last index. The root is its own parent. -/
