@@ -33,6 +33,7 @@ meanings gives the speaker the order on the forms and the hearer the order on th
 * `BidirectionalOT.Preferences.ofHarmony`: the preferences a harmony gives.
 * `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on the
   meanings give.
+* `BidirectionalOT.Preferences.comap`: the preferences pulled back along a map of pairs.
 * `BidirectionalOT.Blocks`: a member of a set is preferred to the given pair.
 * `BidirectionalOT.unblockedSet`: the blocking step, sending a set of pairs to the pairs of the
   generator that it does not block.
@@ -55,6 +56,10 @@ meanings gives the speaker the order on the forms and the hearer the order on th
   most one solution.
 * `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when each of the two has transitive
   preferences, the pairs satisfying both principles of the recursion are the super-optimal pairs.
+* `BidirectionalOT.image_strongOptimalSet`, `BidirectionalOT.image_superoptimalSet`: the two
+  versions commute with the image under any map of pairs, for the preferences pulled back along
+  it, and `BidirectionalOT.superoptimalSet_union` with the union of generators between which
+  there are no preferences.
 * `BidirectionalOT.Preferences.ofHarmony_eq_ofOrders`: a harmony strictly monotone in the two
   orders gives the preferences of the orders.
 * `BidirectionalOT.superoptimalSet_ofOrders_eq_graphOn`: on a generator containing the graph of an
@@ -81,6 +86,14 @@ meanings gives the speaker the order on the forms and the hearer the order on th
   is not well-founded.
 * The `Finset` form iterates the squared step from `pairs` with `pairs.card` as fuel and an early
   exit, so it needs no convergence hypothesis and `decide` stays shallow.
+
+## TODO
+
+* The product of two generators, with a pair of forms preferred when each component is. Strong
+  bidirection should keep the products of the strongly optimal pairs, and weak bidirection does
+  not keep the products of the super-optimal ones.
+* Merging two forms of one extension is not a pullback of the preferences of a harmony, and
+  changes the super-optimal pairs, where the listener of `RSA.recurse` reads the two forms alike.
 
 ## References
 
@@ -143,6 +156,17 @@ def unblockedHom : Set X →o (Set X)ᵒᵈ :=
 
 @[simp] theorem unblockedHom_apply (S : Set X) :
     unblockedHom r G S = toDual (unblockedSet r G S) := rfl
+
+/-- The blocking step commutes with the image under a map, for the relation pulled back along
+it. -/
+theorem image_unblockedSet {Y : Type*} (g : X → Y) (r : Y → Y → Prop) (G S : Set X) :
+    g '' unblockedSet (g ⁻¹'o r) G S = unblockedSet r (g '' G) (g '' S) := by
+  ext p'
+  constructor
+  · rintro ⟨p, ⟨hp, hb⟩, rfl⟩
+    exact ⟨⟨p, hp, rfl⟩, fun ⟨_, ⟨q, hq, rfl⟩, hr⟩ ↦ hb ⟨q, hq, hr⟩⟩
+  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
+    exact ⟨p, ⟨hp, fun ⟨q, hq, hr⟩ ↦ hb ⟨g q, ⟨q, hq, rfl⟩, hr⟩⟩, rfl⟩
 
 end Blocks
 
@@ -246,6 +270,36 @@ theorem wellFoundedOn_ofOrders [Preorder F] [Preorder M] {pairs : Set (F × M)} 
   Set.WellFoundedOn.mono h (fun _ _ h ↦ h.elim
     (fun h ↦ Prod.lt_iff.2 (.inl ⟨h.2, h.1.le⟩)) fun h ↦ Prod.lt_iff.2 (.inr ⟨h.1.le, h.2⟩))
     subset_rfl
+
+/-! #### Pulling preferences back along a map of pairs -/
+
+section Comap
+
+variable {F' : Type*} {M' : Type*} {F'' : Type*} {M'' : Type*}
+
+/-- The preferences among pairs that a map `g` of pairs induces from preferences among their
+images: `q` is preferred to `p` when `g q` is preferred to `g p`. -/
+def comap (g : F × M → F' × M') (P : Preferences F' M') : Preferences F M where
+  speaker := g ⁻¹'o P.speaker
+  hearer := g ⁻¹'o P.hearer
+
+@[simp] theorem comap_id (P : Preferences F M) : P.comap id = P := rfl
+
+theorem comap_comap (g : F × M → F' × M') (g' : F' × M' → F'' × M'') (P : Preferences F'' M'') :
+    (P.comap g').comap g = P.comap (g' ∘ g) := rfl
+
+@[simp] theorem any_comap (g : F × M → F' × M') (P : Preferences F' M') :
+    (P.comap g).any = g ⁻¹'o P.any := rfl
+
+/-- Relabelling forms and meanings injectively pulls the preferences of a harmony back to those
+of the relabelled harmony. -/
+theorem comap_ofHarmony [LT α] (f : F' × M' → α) {φ : F → F'} {ψ : M → M'} (hφ : Injective φ)
+    (hψ : Injective ψ) : (ofHarmony f).comap (Prod.map φ ψ) = ofHarmony (f ∘ Prod.map φ ψ) := by
+  ext q p
+  · exact and_congr_left fun _ ↦ hψ.eq_iff
+  · exact and_congr_left fun _ ↦ hφ.eq_iff
+
+end Comap
 
 end Preferences
 
@@ -388,24 +442,30 @@ theorem superoptimalSet_union {A B : Set (F × M)} (hwf : (A ∪ B).WellFoundedO
     · exact ⟨.inl hp, hb, hAB hp⟩
     · exact ⟨.inr hp, hBA hp, hb⟩
 
+/-- Strong bidirection commutes with the image under a map of pairs, for the preferences pulled
+back along it. -/
+theorem image_strongOptimalSet {F' : Type*} {M' : Type*} (g : F' × M' → F × M)
+    (pairs : Set (F' × M')) (P : Preferences F M) :
+    g '' strongOptimalSet pairs (P.comap g) = strongOptimalSet (g '' pairs) P :=
+  image_unblockedSet g P.any pairs pairs
+
+/-- Weak bidirection commutes with the image under a map of pairs, for the preferences pulled
+back along it. -/
+theorem image_superoptimalSet {F' : Type*} {M' : Type*} (g : F' × M' → F × M)
+    (pairs : Set (F' × M')) (P : Preferences F M) (hwf : (g '' pairs).WellFoundedOn P.any) :
+    g '' superoptimalSet pairs (P.comap g) = superoptimalSet (g '' pairs) P := by
+  have hwf' : pairs.WellFoundedOn (P.comap g).any := (Set.wellFoundedOn_image (f := g)).1 hwf
+  refine eq_superoptimalSet_of_isFixedPt _ P hwf ?_
+  rw [IsFixedPt, ← image_unblockedSet]
+  exact congrArg _ (isFixedPt_superoptimalSet pairs (P.comap g) hwf')
+
 /-- Relabelling forms and meanings injectively relabels the super-optimal pairs of a harmony. -/
 theorem superoptimalSet_image [LT α] {f : F × M → α} {F' : Type*} {M' : Type*} {φ : F' → F}
     {ψ : M' → M} (hφ : Injective φ) (hψ : Injective ψ) (pairs : Set (F' × M'))
     (hf : (f '' (Prod.map φ ψ '' pairs)).IsWF) :
     superoptimalSet (Prod.map φ ψ '' pairs) (ofHarmony f) =
       Prod.map φ ψ '' superoptimalSet pairs (ofHarmony (f ∘ Prod.map φ ψ)) := by
-  have hf' : ((f ∘ Prod.map φ ψ) '' pairs).IsWF := by rwa [Set.image_comp]
-  refine (eq_superoptimalSet_of_isFixedPt _ _ (wellFoundedOn_ofHarmony hf) ?_).symm
-  ext p
-  simp only [mem_unblockedSet, Set.mem_image, blocks_any_ofHarmony_iff]
-  constructor
-  · rintro ⟨⟨p, hp, rfl⟩, hb⟩
-    exact ⟨p, (mem_superoptimalSet_ofHarmony hf').2 ⟨hp, fun ⟨q, hq, hc, hlt⟩ ↦
-      hb ⟨_, ⟨q, hq, rfl⟩, hc.imp (congrArg φ) (congrArg ψ), hlt⟩⟩, rfl⟩
-  · rintro ⟨p, hp, rfl⟩
-    obtain ⟨hp, hb⟩ := (mem_superoptimalSet_ofHarmony hf').1 hp
-    exact ⟨⟨p, hp, rfl⟩, fun ⟨_, ⟨q, hq, rfl⟩, hc, hlt⟩ ↦
-      hb ⟨q, hq, hc.imp (@hφ _ _) (@hψ _ _), hlt⟩⟩
+  rw [← comap_ofHarmony f hφ hψ, image_superoptimalSet _ _ _ (wellFoundedOn_ofHarmony hf)]
 
 end Step
 

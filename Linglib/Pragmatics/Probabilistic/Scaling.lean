@@ -27,6 +27,22 @@ the two factors and nothing else.
 * `RSA.IsScaling.mul_mul_eq`: a scaling has the cross-ratios of its table, so that on four pairs
   the table weighs alike, `L u {w} * L u' {w'} = L u {w'} * L u' {w}`.
 
+## TODO
+
+* Against the literal listener the speaker's utility is, up to sign, a cost of the utterance plus
+  a cost of the state: the utterance's cost plus the log prior mass of its extension, and the
+  negative log prior of the state. The preferences of this harmony in
+  `BidirectionalOT.Preferences` are then those of the two costs, and its strongly optimal pairs
+  should be the pairs of an utterance the speaker finds most probable at the state and a state
+  the literal listener finds most probable at the utterance.
+* A scaling with finite nonzero factors ranks the states of an extension by one order, whatever
+  the utterance.
+* A mixture of scalings over several lexica need not be a scaling, which is where lexical
+  uncertainty leaves this family.
+* On a chain of ever stronger utterances, with a uniform prior, no cost and a rationality of at
+  least one, the listener of each utterance should concentrate, along the recursion, on the
+  states at which no stronger utterance is true.
+
 ## References
 
 * [frank-goodman-2012]
