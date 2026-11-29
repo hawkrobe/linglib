@@ -6,6 +6,18 @@ public import Linglib.Logic.Trivalent.Part
 /-!
 # Presupposition in trivalent semantics
 
+A *presupposition* of a sentence is something the sentence takes for granted: *The king's son is
+bald* presupposes that the king has a son. A compound sentence inherits some of the presuppositions
+of its parts and not others. The conditional below inherits that there is a king, which both of its
+parts presuppose, and does not inherit that the king has a son, which its consequent presupposes.
+Saying which presuppositions a compound sentence inherits is the projection problem.
+
+Examples [heim-1983]: (1); (2); (3)
+
+Negation leaves a presupposition in place: both sentences below presuppose that Bertha is hiding.
+
+Examples [beaver-2001]: E168; E169
+
 A sentence with a presupposition denotes a trivalent proposition `W → Trivalent`, true or false
 where its presupposition holds and undefined where it fails. A trigger presupposing `A` and
 asserting `B` is the conditional event `Trivalent.condEvent A B`, its presupposition is where it is
@@ -35,6 +47,7 @@ use `TwoDim`.
 ## References
 
 * [heim-1983]
+* [beaver-2001]
 * [karttunen-1973]
 * [peters-1979]
 * [bochvar-1938]

@@ -7,6 +7,12 @@ public import Linglib.Logic.Trivalent.Deployment
 /-!
 # Local contexts in quantified sentences
 
+A trigger may stand in the scope or in the restrictor of a quantifier, as *its king* stands in the
+scope of *every nation* in the first example below and *his king* in the restrictor of *everyone*
+in the second.
+
+Examples [heim-1983]: (7); (23)
+
 A quantifier on van Benthem's tree of numbers holds of a restrictor and a scope according to how
 many individuals of the restrictor are outside and inside the scope. A predicate in its scope or
 restrictor denotes a set of world–individual pairs, so the local context of that position is a set
@@ -47,6 +53,7 @@ truth value depends on (`Set.DependsOn`).
 ## References
 
 * [van-benthem-1984]
+* [heim-1983]
 * [schlenker-2007]
 * [schlenker-2009]
 -/

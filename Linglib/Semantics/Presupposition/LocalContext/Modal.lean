@@ -17,6 +17,11 @@ there. The local context of the complement is the set of worlds compatible with 
 some world of the context, and a presupposition of the complement is satisfied iff the context
 entails that she believes it.
 
+Examples [heim-1992]: (19)
+
+In the second conjunct *too* presupposes that someone other than Susan is here. The sentence does
+not require that of the context: the first conjunct makes it something John believes.
+
 ## Main results
 
 * `dependence_core`, `dependence_preimage`: the dependence relation of a necessity or a
@@ -41,6 +46,7 @@ exactly when it is entailed by the other.
 ## References
 
 * [schlenker-2009]
+* [heim-1992]
 -/
 
 @[expose] public section
