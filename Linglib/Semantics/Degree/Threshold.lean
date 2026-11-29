@@ -37,7 +37,7 @@ member, which is how a standard that is a range of degrees enters the positive f
 [kennedy-2007] states the two standards with the maximum and the minimum of the range of the
 measure function, and [sassoon-2013] with a universal and an existential quantifier over
 degrees, noting that the two formulations are equivalent. In both, the standard of a relative
-adjective is a degree the context supplies. [solt-2011] gives the positive form of a relative
+adjective is a degree the context supplies. [solt-2011a] gives the positive form of a relative
 adjective as a universal quantifier over a range of degrees around the median of a comparison
 class; the range and the statistics that fix it are not formalized here.
 
@@ -45,7 +45,7 @@ class; the range and the statistics that fix it are not formalized here.
 
 * [kennedy-2007]
 * [sassoon-2013]
-* [solt-2011]
+* [solt-2011a]
 -/
 
 @[expose] public section
