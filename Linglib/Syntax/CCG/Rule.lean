@@ -55,7 +55,7 @@ primary `x a`, the category `x` with outermost argument `a`, to combine with a s
 left, and by application when `β` is empty. -/
 abbrev RuleSystem (α : Type*) := Cat α → Cat.Arg α → List (Cat.Arg α) → Prop
 
-/-- The multimodal rule system of [baldridge-2002] and [steedman-2019], with the composition
+/-- The multimodal rule system of [baldridge-kruijff-2003] and [steedman-2019], with the composition
 rules of [kuhlmann-koller-satta-2015]'s O-CCG, admits composition of degree at most `degree`
 into a secondary whose arguments all look one way. Every slash in the scope of the rule, the
 primary slash and the slash of each composed argument, must license harmonic composition (`⋄`)

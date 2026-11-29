@@ -15,11 +15,12 @@ public import Mathlib.Tactic.DeriveFintype
 
 A category of combinatory categorial grammar is an atom, such as `S` or `NP`, or a slash category.
 `X/Y` combines with a `Y` on its right to give an `X`, and `X\Y` with a `Y` on its left. Each
-slash carries a modality, which limits the rules the slash may take part in. Every category is
-in exactly one way an atom, its *target*, followed by a sequence of *arguments*, each a slash
-with the category it seeks (`Cat.equivTargetArgs`). A transitive verb `(S\NP)/NP` has target `S`
-and two arguments. Categories are stated over an arbitrary type of atoms, so that a grammar
-chooses its own.
+slash carries a modality, which limits the rules the slash may take part in: a modality is
+associative or not and permutative or not, and the four modalities are the four choices. Every
+category is in exactly one way an atom, its *target*, followed by a sequence of *arguments*,
+each a slash with the category it seeks (`Cat.equivTargetArgs`). A transitive verb `(S\NP)/NP`
+has target `S` and two arguments. Categories are stated over an arbitrary type of atoms, so that
+a grammar chooses its own.
 
 ## Notation
 
@@ -36,6 +37,7 @@ fully parenthesized (`(S \ NP) / NP`).
 * [steedman-2000]
 * [steedman-2019]
 * [baldridge-2002]
+* [baldridge-kruijff-2003]
 * [kuhlmann-koller-satta-2015]
 -/
 
@@ -80,6 +82,28 @@ instance : BoundedOrder Modality where
   bot_le _ := Or.inl rfl
 
 @[simp] theorem dot_le (m : Modality) : dot ≤ m := Or.inl rfl
+
+/-- A modality is associative: its slash is input to harmonic composition, which rebrackets. -/
+def Associative (m : Modality) : Prop := m ≤ diamond
+
+/-- A modality is permutative: its slash is input to crossed composition, which reorders. -/
+def Permutative (m : Modality) : Prop := m ≤ cross
+
+instance (m : Modality) : Decidable m.Associative := inferInstanceAs (Decidable (m ≤ diamond))
+
+instance (m : Modality) : Decidable m.Permutative := inferInstanceAs (Decidable (m ≤ cross))
+
+/-- One modality is below another exactly when it has each of the two properties the other
+has. -/
+theorem le_iff_licences {m m' : Modality} :
+    m ≤ m' ↔ (m'.Associative → m.Associative) ∧ (m'.Permutative → m.Permutative) := by
+  cases m <;> cases m' <;> decide
+
+/-- The two properties determine the modality: the four modalities are the four choices of
+associative or not and permutative or not. -/
+theorem eq_iff_licences {m m' : Modality} :
+    m = m' ↔ (m.Associative ↔ m'.Associative) ∧ (m.Permutative ↔ m'.Permutative) := by
+  cases m <;> cases m' <;> decide
 
 end Modality
 
