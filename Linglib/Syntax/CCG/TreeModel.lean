@@ -43,6 +43,10 @@ exactly one derivation by application, which is thus a normal form for it.
 
 ## Implementation notes
 
+* Uniqueness is stated with respect to readings: two normal derivations with the same meaning in
+  every model are the same. It is proved as for the Lambek calculus, by comparing the head of
+  each derivation and then the arguments supplied to it, with the tree model standing in for
+  the comparison of proof terms.
 * The words of a derivation are required to be distinct. Equivalence gives the same meaning to
   two occurrences of a word, so it cannot tell apart two derivations that differ only in which
   occurrence plays which part.
@@ -60,6 +64,7 @@ exactly one derivation by application, which is thus a normal form for it.
 * [eisner-1996]
 * [steedman-2000]
 * [hepple-morrill-1989]
+* [hepple-1990]
 -/
 
 @[expose] public section
