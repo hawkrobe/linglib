@@ -1,0 +1,647 @@
+[
+  {
+    "id": "guerrini2026b_7",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(7)"},
+    "language": "stan1293",
+    "primaryText": "John is much like Mary.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.1"],
+      ["phenomenon", "gradability"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_10a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(10a)"},
+    "language": "stan1293",
+    "primaryText": "The DNA of chimps is 99% like that of humans.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.1"],
+      ["phenomenon", "gradability"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_16",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(16)"},
+    "language": "stan1293",
+    "primaryText": "P1 is a bit like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Earth: atmosphere terrestrial (N2, O2), surface mixed (land and water), gravity 9.81 m/s2, maximum oceanic depth 10,994 meters. P1: atmosphere O2, surface water, gravity 5 m/s2, maximum oceanic depth 15,000 meters.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.1"],
+      ["phenomenon", "respects"]
+    ],
+    "comment": "True in the context.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_17",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(17)"},
+    "language": "stan1293",
+    "primaryText": "P1 is like Earth in some respects.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Earth: atmosphere terrestrial (N2, O2), surface mixed (land and water), gravity 9.81 m/s2, maximum oceanic depth 10,994 meters. P1: atmosphere O2, surface water, gravity 5 m/s2, maximum oceanic depth 15,000 meters.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.1"],
+      ["phenomenon", "respects"]
+    ],
+    "comment": "False in the context.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_18a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(18a)"},
+    "language": "stan1293",
+    "primaryText": "It is a bit like Earth's.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Only the strength of gravity is relevant.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.1"],
+      ["phenomenon", "respects"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_18b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(18b)"},
+    "language": "stan1293",
+    "primaryText": "It is like Earth's in some respects.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Only the strength of gravity is relevant.",
+    "judgment": "unacceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.1"],
+      ["phenomenon", "respects"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_42a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(42a)"},
+    "language": "stan1293",
+    "primaryText": "P1 is like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "True.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_42b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(42b)"},
+    "language": "stan1293",
+    "primaryText": "P1 isn't like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "False.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_43a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(43a)"},
+    "language": "stan1293",
+    "primaryText": "P3 is like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "False.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_43b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(43b)"},
+    "language": "stan1293",
+    "primaryText": "P3 isn't like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "True.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_44a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(44a)"},
+    "language": "stan1293",
+    "primaryText": "P2 is like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "Neither clearly true nor clearly false.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_44b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(44b)"},
+    "language": "stan1293",
+    "primaryText": "P2 isn't like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "Neither clearly true nor clearly false.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_46a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(46a)"},
+    "language": "stan1293",
+    "primaryText": "X is like Earth, except for its atmosphere.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_46b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(46b)"},
+    "language": "stan1293",
+    "primaryText": "X isn't like Earth, except for its atmosphere.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_50a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(50a)"},
+    "language": "stan1293",
+    "primaryText": "P2 is like Earth, but is a bit unlike Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "unacceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_51b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(51b)"},
+    "language": "stan1293",
+    "primaryText": "P2 isn't exactly like Earth.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Comparing atmospheres. Earth: nitrogen, oxygen, argon. P1: nitrogen, oxygen, argon. P2: oxygen. P3: xenon, methane.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "2.3"],
+      ["phenomenon", "homogeneity"]
+    ],
+    "comment": "True.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_71",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(71)"},
+    "language": "stan1293",
+    "primaryText": "John is like a lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "specific", "judgment": "acceptable"},
+      {"name": "general", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "genericity"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_72",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(72)"},
+    "language": "stan1293",
+    "primaryText": "In many respects, he is like a British lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "John is a notary in France.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "nonmonotonicity"]
+    ],
+    "comment": "Neither entails nor is entailed by (73).",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_73",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(73)"},
+    "language": "stan1293",
+    "primaryText": "In many respects, he is like a lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "John is a notary in France.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "nonmonotonicity"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_77",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(77)"},
+    "language": "stan1293",
+    "primaryText": "In terms of clothing, John is like a lawyer or a judge.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "disjunction"]
+    ],
+    "comment": "On the narrow-scope reading, roughly equivalent to the conjunction of the two similarity statements.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_81",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(81)"},
+    "language": "stan1293",
+    "primaryText": "He looks like someone.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "existential", "judgment": "acceptable"},
+      {"name": "generic", "judgment": "ungrammatical"}
+    ],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "subtrigging"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_82",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(82)"},
+    "language": "stan1293",
+    "primaryText": "He looks like someone who respects others.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "existential", "judgment": "acceptable"},
+      {"name": "generic", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "subtrigging"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_83a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(83a)"},
+    "language": "stan1293",
+    "primaryText": "In terms of culinary taste, John is just like an Italian.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "genericity"]
+    ],
+    "comment": "Roughly equivalent to the sentence with 'a typical Italian'.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_87",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(87)"},
+    "language": "stan1293",
+    "primaryText": "John looks like a lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "adverbs"]
+    ],
+    "comment": "Paraphrased as: generally, if someone is a lawyer, John looks like them.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_88",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(88)"},
+    "language": "stan1293",
+    "primaryText": "John rarely looks like a lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.1"],
+      ["phenomenon", "adverbs"]
+    ],
+    "comment": "Not paraphrased as: rarely, if someone is a lawyer, John looks like them.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_93a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(93a)"},
+    "language": "stan1293",
+    "primaryText": "John bought a run-down cottage. The roof looks like my garden canopy.",
+    "discourseSegments": [
+      "John bought a run-down cottage.",
+      "The roof looks like my garden canopy."
+    ],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.2"],
+      ["phenomenon", "topic"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_93b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(93b)"},
+    "language": "stan1293",
+    "primaryText": "John bought a run-down cottage. My garden canopy looks like the roof.",
+    "discourseSegments": [
+      "John bought a run-down cottage.",
+      "My garden canopy looks like the roof."
+    ],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "questionable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.2"],
+      ["phenomenon", "topic"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_96",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(96)"},
+    "language": "stan1293",
+    "primaryText": "A judge and a lawyer often look alike.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.2"],
+      ["phenomenon", "adverbs"]
+    ],
+    "comment": "Many judge-lawyer pairs are such that the judge and the lawyer look alike.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_108b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(108b)"},
+    "language": "stan1293",
+    "primaryText": "With respect to personality, John is like Mary or Bob.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.3"],
+      ["phenomenon", "disjunction"]
+    ],
+    "comment": "Implies that John is like Mary and that John is like Bob.",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_113",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(113)"},
+    "language": "stan1293",
+    "primaryText": "In terms of appearance, the XYZ is like any old side table.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.3"],
+      ["phenomenon", "any"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_115",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(115)"},
+    "language": "stan1293",
+    "primaryText": "John is like every lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [
+      {"name": "narrowScope", "judgment": "unacceptable"},
+      {"name": "wideScope", "judgment": "acceptable"}
+    ],
+    "paperFeatures": [
+      ["section", "3.3"],
+      ["phenomenon", "quantifiers"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_118a",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(118a)"},
+    "language": "stan1293",
+    "primaryText": "John is every lawyer.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.3"],
+      ["phenomenon", "quantifiers"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  },
+  {
+    "id": "guerrini2026b_118b",
+    "source": {"bibkey": "guerrini-2026b", "paperLabel": "(118b)"},
+    "language": "stan1293",
+    "primaryText": "John is most lawyers.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "ungrammatical",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["section", "3.3"],
+      ["phenomenon", "quantifiers"]
+    ],
+    "comment": "",
+    "verified": "text-layer"
+  }
+]

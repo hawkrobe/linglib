@@ -3,21 +3,21 @@ module
 public import Linglib.Data.Examples.Schema
 
 /-!
-# `Guerrini2026` — typed example data
+# `Guerrini2026a` — typed example data
 
-Auto-generated from `Linglib/Data/Examples/Guerrini2026.json` by
+Auto-generated from `Linglib/Data/Examples/Guerrini2026a.json` by
 `scripts/gen_examples.py`. Do not edit by hand; edit the JSON and re-run
 the generator. Consumers (the paper's study file, test-suite hubs) import
-this module; declarations live in `namespace Guerrini2026.Examples`.
+this module; declarations live in `namespace Guerrini2026a.Examples`.
 -/
 
 @[expose] public section
 
-namespace Guerrini2026.Examples
+namespace Guerrini2026a.Examples
 
 def ex_21a : Datum :=
-  { id := "guerrini2026_21a"
-    source := ⟨"guerrini-2026", "(21a)"⟩
+  { id := "guerrini2026a_21a"
+    source := ⟨"guerrini-2026a", "(21a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Large Language Models utilize Deep Learning."
@@ -29,8 +29,8 @@ def ex_21a : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "kindDenotingPlural")] }
 
 def ex_21b : Datum :=
-  { id := "guerrini2026_21b"
-    source := ⟨"guerrini-2026", "(21b)"⟩
+  { id := "guerrini2026a_21b"
+    source := ⟨"guerrini-2026a", "(21b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A Large Language Model utilizes Deep Learning."
@@ -42,8 +42,8 @@ def ex_21b : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "singularIndefinite")] }
 
 def ex_21c : Datum :=
-  { id := "guerrini2026_21c"
-    source := ⟨"guerrini-2026", "(21c)"⟩
+  { id := "guerrini2026a_21c"
+    source := ⟨"guerrini-2026a", "(21c)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Large Language Models are popular."
@@ -55,8 +55,8 @@ def ex_21c : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "kindDenotingPlural")] }
 
 def ex_21d : Datum :=
-  { id := "guerrini2026_21d"
-    source := ⟨"guerrini-2026", "(21d)"⟩
+  { id := "guerrini2026a_21d"
+    source := ⟨"guerrini-2026a", "(21d)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A Large Language Model is popular."
@@ -68,8 +68,8 @@ def ex_21d : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "singularIndefinite")] }
 
 def ex_22a : Datum :=
-  { id := "guerrini2026_22a"
-    source := ⟨"guerrini-2026", "(22a)"⟩
+  { id := "guerrini2026a_22a"
+    source := ⟨"guerrini-2026a", "(22a)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Gli LLM usano il Deep Learning."
@@ -83,8 +83,8 @@ def ex_22a : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "kindDenotingPlural")] }
 
 def ex_22b : Datum :=
-  { id := "guerrini2026_22b"
-    source := ⟨"guerrini-2026", "(22b)"⟩
+  { id := "guerrini2026a_22b"
+    source := ⟨"guerrini-2026a", "(22b)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Un LLM usa il Deep Learning."
@@ -98,8 +98,8 @@ def ex_22b : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "singularIndefinite")] }
 
 def ex_22c : Datum :=
-  { id := "guerrini2026_22c"
-    source := ⟨"guerrini-2026", "(22c)"⟩
+  { id := "guerrini2026a_22c"
+    source := ⟨"guerrini-2026a", "(22c)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Gli LLM sono popolari."
@@ -113,8 +113,8 @@ def ex_22c : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "kindDenotingPlural")] }
 
 def ex_22d : Datum :=
-  { id := "guerrini2026_22d"
-    source := ⟨"guerrini-2026", "(22d)"⟩
+  { id := "guerrini2026a_22d"
+    source := ⟨"guerrini-2026a", "(22d)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Un LLM è popolare."
@@ -128,8 +128,8 @@ def ex_22d : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "flavor"), ("nominal", "singularIndefinite")] }
 
 def ex_4a : Datum :=
-  { id := "guerrini2026_4a"
-    source := ⟨"guerrini-2026", "(4a)"⟩
+  { id := "guerrini2026a_4a"
+    source := ⟨"guerrini-2026a", "(4a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Elephants live in Africa and in Asia."
@@ -141,8 +141,8 @@ def ex_4a : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_4b : Datum :=
-  { id := "guerrini2026_4b"
-    source := ⟨"guerrini-2026", "(4b)"⟩
+  { id := "guerrini2026a_4b"
+    source := ⟨"guerrini-2026a", "(4b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "An elephant lives in Africa and in Asia."
@@ -154,8 +154,8 @@ def ex_4b : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "cumulativity"), ("nominal", "singularIndefinite")] }
 
 def ex_5a : Datum :=
-  { id := "guerrini2026_5a"
-    source := ⟨"guerrini-2026", "(5a)"⟩
+  { id := "guerrini2026a_5a"
+    source := ⟨"guerrini-2026a", "(5a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds are migrating."
@@ -167,8 +167,8 @@ def ex_5a : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "episodic"), ("nominal", "kindDenotingPlural")] }
 
 def ex_5b : Datum :=
-  { id := "guerrini2026_5b"
-    source := ⟨"guerrini-2026", "(5b)"⟩
+  { id := "guerrini2026a_5b"
+    source := ⟨"guerrini-2026a", "(5b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A bird is migrating."
@@ -180,8 +180,8 @@ def ex_5b : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "episodic"), ("nominal", "singularIndefinite")] }
 
 def ex_6a : Datum :=
-  { id := "guerrini2026_6a"
-    source := ⟨"guerrini-2026", "(6a)"⟩
+  { id := "guerrini2026a_6a"
+    source := ⟨"guerrini-2026a", "(6a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Students are scared."
@@ -193,8 +193,8 @@ def ex_6a : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "episodic"), ("nominal", "kindDenotingPlural")] }
 
 def ex_6b : Datum :=
-  { id := "guerrini2026_6b"
-    source := ⟨"guerrini-2026", "(6b)"⟩
+  { id := "guerrini2026a_6b"
+    source := ⟨"guerrini-2026a", "(6b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A student is scared."
@@ -206,8 +206,8 @@ def ex_6b : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "episodic"), ("nominal", "singularIndefinite")] }
 
 def ex_7a : Datum :=
-  { id := "guerrini2026_7a"
-    source := ⟨"guerrini-2026", "(7a)"⟩
+  { id := "guerrini2026a_7a"
+    source := ⟨"guerrini-2026a", "(7a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds fly."
@@ -219,8 +219,8 @@ def ex_7a : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "qve"), ("nominal", "kindDenotingPlural")] }
 
 def ex_7b : Datum :=
-  { id := "guerrini2026_7b"
-    source := ⟨"guerrini-2026", "(7b)"⟩
+  { id := "guerrini2026a_7b"
+    source := ⟨"guerrini-2026a", "(7b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds rarely fly."
@@ -232,8 +232,8 @@ def ex_7b : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "qve"), ("nominal", "kindDenotingPlural")] }
 
 def ex_8 : Datum :=
-  { id := "guerrini2026_8"
-    source := ⟨"guerrini-2026", "(8)"⟩
+  { id := "guerrini2026a_8"
+    source := ⟨"guerrini-2026a", "(8)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds are rarely migrating."
@@ -245,8 +245,8 @@ def ex_8 : Datum :=
     paperFeatures := [("section", "1.1"), ("phenomenon", "qve"), ("nominal", "kindDenotingPlural")] }
 
 def ex_25a : Datum :=
-  { id := "guerrini2026_25a"
-    source := ⟨"guerrini-2026", "(25a)"⟩
+  { id := "guerrini2026a_25a"
+    source := ⟨"guerrini-2026a", "(25a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions are usually extinct."
@@ -258,8 +258,8 @@ def ex_25a : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "qadv"), ("nominal", "kindDenotingPlural")] }
 
 def ex_25b : Datum :=
-  { id := "guerrini2026_25b"
-    source := ⟨"guerrini-2026", "(25b)"⟩
+  { id := "guerrini2026a_25b"
+    source := ⟨"guerrini-2026a", "(25b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Madrigals are usually popular."
@@ -271,8 +271,8 @@ def ex_25b : Datum :=
     paperFeatures := [("section", "3.1"), ("phenomenon", "qadv"), ("nominal", "kindDenotingPlural")] }
 
 def ex_32a : Datum :=
-  { id := "guerrini2026_32a"
-    source := ⟨"guerrini-2026", "(32a)"⟩
+  { id := "guerrini2026a_32a"
+    source := ⟨"guerrini-2026a", "(32a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The kids are American."
@@ -284,8 +284,8 @@ def ex_32a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "definitePlural"), ("remover", "none")] }
 
 def ex_32b : Datum :=
-  { id := "guerrini2026_32b"
-    source := ⟨"guerrini-2026", "(32b)"⟩
+  { id := "guerrini2026a_32b"
+    source := ⟨"guerrini-2026a", "(32b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The kids are not American."
@@ -297,8 +297,8 @@ def ex_32b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "definitePlural"), ("remover", "none")] }
 
 def ex_33a : Datum :=
-  { id := "guerrini2026_33a"
-    source := ⟨"guerrini-2026", "(33a)"⟩
+  { id := "guerrini2026a_33a"
+    source := ⟨"guerrini-2026a", "(33a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The kids are all American."
@@ -310,8 +310,8 @@ def ex_33a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "definitePlural"), ("remover", "all")] }
 
 def ex_33b : Datum :=
-  { id := "guerrini2026_33b"
-    source := ⟨"guerrini-2026", "(33b)"⟩
+  { id := "guerrini2026a_33b"
+    source := ⟨"guerrini-2026a", "(33b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The kids are not all American."
@@ -323,8 +323,8 @@ def ex_33b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "definitePlural"), ("remover", "all")] }
 
 def ex_34a : Datum :=
-  { id := "guerrini2026_34a"
-    source := ⟨"guerrini-2026", "(34a)"⟩
+  { id := "guerrini2026a_34a"
+    source := ⟨"guerrini-2026a", "(34a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions hunt."
@@ -336,8 +336,8 @@ def ex_34a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "none")] }
 
 def ex_34b : Datum :=
-  { id := "guerrini2026_34b"
-    source := ⟨"guerrini-2026", "(34b)"⟩
+  { id := "guerrini2026a_34b"
+    source := ⟨"guerrini-2026a", "(34b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions don't hunt."
@@ -349,8 +349,8 @@ def ex_34b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "none")] }
 
 def ex_35a : Datum :=
-  { id := "guerrini2026_35a"
-    source := ⟨"guerrini-2026", "(35a)"⟩
+  { id := "guerrini2026a_35a"
+    source := ⟨"guerrini-2026a", "(35a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions all hunt."
@@ -362,8 +362,8 @@ def ex_35a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "all")] }
 
 def ex_35b : Datum :=
-  { id := "guerrini2026_35b"
-    source := ⟨"guerrini-2026", "(35b)"⟩
+  { id := "guerrini2026a_35b"
+    source := ⟨"guerrini-2026a", "(35b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions don't all hunt."
@@ -375,8 +375,8 @@ def ex_35b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "all")] }
 
 def ex_36a : Datum :=
-  { id := "guerrini2026_36a"
-    source := ⟨"guerrini-2026", "(36a)"⟩
+  { id := "guerrini2026a_36a"
+    source := ⟨"guerrini-2026a", "(36a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A lion hunts."
@@ -388,8 +388,8 @@ def ex_36a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "singularIndefinite"), ("remover", "none")] }
 
 def ex_36b : Datum :=
-  { id := "guerrini2026_36b"
-    source := ⟨"guerrini-2026", "(36b)"⟩
+  { id := "guerrini2026a_36b"
+    source := ⟨"guerrini-2026a", "(36b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A lion doesn't hunt."
@@ -401,8 +401,8 @@ def ex_36b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "singularIndefinite"), ("remover", "none")] }
 
 def ex_37a : Datum :=
-  { id := "guerrini2026_37a"
-    source := ⟨"guerrini-2026", "(37a)"⟩
+  { id := "guerrini2026a_37a"
+    source := ⟨"guerrini-2026a", "(37a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions always hunt."
@@ -414,8 +414,8 @@ def ex_37a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "always")] }
 
 def ex_37b : Datum :=
-  { id := "guerrini2026_37b"
-    source := ⟨"guerrini-2026", "(37b)"⟩
+  { id := "guerrini2026a_37b"
+    source := ⟨"guerrini-2026a", "(37b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Lions don't always hunt."
@@ -427,8 +427,8 @@ def ex_37b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "always")] }
 
 def ex_38a : Datum :=
-  { id := "guerrini2026_38a"
-    source := ⟨"guerrini-2026", "(38a)"⟩
+  { id := "guerrini2026a_38a"
+    source := ⟨"guerrini-2026a", "(38a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A lion always hunts."
@@ -440,8 +440,8 @@ def ex_38a : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "singularIndefinite"), ("remover", "always")] }
 
 def ex_38b : Datum :=
-  { id := "guerrini2026_38b"
-    source := ⟨"guerrini-2026", "(38b)"⟩
+  { id := "guerrini2026a_38b"
+    source := ⟨"guerrini-2026a", "(38b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A lion doesn't always hunt."
@@ -453,8 +453,8 @@ def ex_38b : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "singularIndefinite"), ("remover", "always")] }
 
 def ex_38c : Datum :=
-  { id := "guerrini2026_38c"
-    source := ⟨"guerrini-2026", "(38c)"⟩
+  { id := "guerrini2026a_38c"
+    source := ⟨"guerrini-2026a", "(38c)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A lion all hunts."
@@ -466,8 +466,8 @@ def ex_38c : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "singularIndefinite"), ("remover", "all")] }
 
 def ex_38d : Datum :=
-  { id := "guerrini2026_38d"
-    source := ⟨"guerrini-2026", "(38d)"⟩
+  { id := "guerrini2026a_38d"
+    source := ⟨"guerrini-2026a", "(38d)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A lion doesn't all hunt."
@@ -479,8 +479,8 @@ def ex_38d : Datum :=
     paperFeatures := [("section", "3.3"), ("phenomenon", "homogeneity"), ("nominal", "singularIndefinite"), ("remover", "all")] }
 
 def ex_44 : Datum :=
-  { id := "guerrini2026_44"
-    source := ⟨"guerrini-2026", "(43)"⟩
+  { id := "guerrini2026a_44"
+    source := ⟨"guerrini-2026a", "(43)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Un cane che abbia fame abbaia."
@@ -494,8 +494,8 @@ def ex_44 : Datum :=
     paperFeatures := [("section", "3.5"), ("phenomenon", "subjunctive"), ("nominal", "singularIndefinite")] }
 
 def ex_45_indicative : Datum :=
-  { id := "guerrini2026_45_indicative"
-    source := ⟨"guerrini-2026", "(44ind)"⟩
+  { id := "guerrini2026a_45_indicative"
+    source := ⟨"guerrini-2026a", "(44ind)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "I candidati che si presentano con molto anticipo non vengono assunti."
@@ -509,8 +509,8 @@ def ex_45_indicative : Datum :=
     paperFeatures := [("section", "3.5"), ("phenomenon", "subjunctive"), ("nominal", "kindDenotingPlural"), ("mood", "indicative")] }
 
 def ex_45_subjunctive : Datum :=
-  { id := "guerrini2026_45_subjunctive"
-    source := ⟨"guerrini-2026", "(44subj)"⟩
+  { id := "guerrini2026a_45_subjunctive"
+    source := ⟨"guerrini-2026a", "(44subj)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "I candidati che si presentino con molto anticipo non vengono assunti."
@@ -524,9 +524,9 @@ def ex_45_subjunctive : Datum :=
     paperFeatures := [("section", "3.5"), ("phenomenon", "subjunctive"), ("nominal", "kindDenotingPlural"), ("mood", "subjunctive")] }
 
 def ex_51a : Datum :=
-  { id := "guerrini2026_51a"
+  { id := "guerrini2026a_51a"
     source := ⟨"greenberg-2004", "(50a)"⟩
-    reportedIn := some ⟨"guerrini-2026", "(50a)"⟩
+    reportedIn := some ⟨"guerrini-2026a", "(50a)"⟩
     language := "stan1293"
     primaryText := "Italian restaurants are closed today."
     glossedTokens := []
@@ -537,9 +537,9 @@ def ex_51a : Datum :=
     paperFeatures := [("section", "3.7"), ("phenomenon", "flavor"), ("nominal", "kindDenotingPlural")] }
 
 def ex_51b : Datum :=
-  { id := "guerrini2026_51b"
+  { id := "guerrini2026a_51b"
     source := ⟨"greenberg-2004", "(50b)"⟩
-    reportedIn := some ⟨"guerrini-2026", "(50b)"⟩
+    reportedIn := some ⟨"guerrini-2026a", "(50b)"⟩
     language := "stan1293"
     primaryText := "An Italian restaurant is closed today."
     glossedTokens := []
@@ -550,9 +550,9 @@ def ex_51b : Datum :=
     paperFeatures := [("section", "3.7"), ("phenomenon", "flavor"), ("nominal", "singularIndefinite")] }
 
 def ex_52a : Datum :=
-  { id := "guerrini2026_52a"
+  { id := "guerrini2026a_52a"
     source := ⟨"greenberg-2007", "(51a)"⟩
-    reportedIn := some ⟨"guerrini-2026", "(51a)"⟩
+    reportedIn := some ⟨"guerrini-2026a", "(51a)"⟩
     language := "stan1293"
     primaryText := "Norwegian students with names ending with \"s\" wear thick green socks."
     glossedTokens := []
@@ -563,9 +563,9 @@ def ex_52a : Datum :=
     paperFeatures := [("section", "3.7"), ("phenomenon", "flavor"), ("nominal", "kindDenotingPlural")] }
 
 def ex_52b : Datum :=
-  { id := "guerrini2026_52b"
+  { id := "guerrini2026a_52b"
     source := ⟨"greenberg-2007", "(51b)"⟩
-    reportedIn := some ⟨"guerrini-2026", "(51b)"⟩
+    reportedIn := some ⟨"guerrini-2026a", "(51b)"⟩
     language := "stan1293"
     primaryText := "A Norwegian student with a name ending with \"s\" wears thick green socks."
     glossedTokens := []
@@ -576,8 +576,8 @@ def ex_52b : Datum :=
     paperFeatures := [("section", "3.7"), ("phenomenon", "flavor"), ("nominal", "singularIndefinite")] }
 
 def ex_58 : Datum :=
-  { id := "guerrini2026_58"
-    source := ⟨"guerrini-2026", "(57)"⟩
+  { id := "guerrini2026a_58"
+    source := ⟨"guerrini-2026a", "(57)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Elephants live in Africa and Asia."
@@ -589,8 +589,8 @@ def ex_58 : Datum :=
     paperFeatures := [("section", "4.1"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_59 : Datum :=
-  { id := "guerrini2026_59"
-    source := ⟨"guerrini-2026", "(58)"⟩
+  { id := "guerrini2026a_59"
+    source := ⟨"guerrini-2026a", "(58)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Gli elefanti vivono in Africa e in Asia."
@@ -604,8 +604,8 @@ def ex_59 : Datum :=
     paperFeatures := [("section", "4.1"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_69a : Datum :=
-  { id := "guerrini2026_69a"
-    source := ⟨"guerrini-2026", "(68a)"⟩
+  { id := "guerrini2026a_69a"
+    source := ⟨"guerrini-2026a", "(68a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Wugs are black, white, green, and red."
@@ -617,8 +617,8 @@ def ex_69a : Datum :=
     paperFeatures := [("section", "4.2"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_70 : Datum :=
-  { id := "guerrini2026_70"
-    source := ⟨"guerrini-2026", "(69)"⟩
+  { id := "guerrini2026a_70"
+    source := ⟨"guerrini-2026a", "(69)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Wugs are {always, often, typically, generally, usually} black, white, green, and red."
@@ -630,8 +630,8 @@ def ex_70 : Datum :=
     paperFeatures := [("section", "4.2"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_71 : Datum :=
-  { id := "guerrini2026_71"
-    source := ⟨"guerrini-2026", "(70)"⟩
+  { id := "guerrini2026a_71"
+    source := ⟨"guerrini-2026a", "(70)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "I linguisti che si occupano di semantica scrivono 1000 articoli all'anno."
@@ -645,8 +645,8 @@ def ex_71 : Datum :=
     paperFeatures := [("section", "4.2"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural"), ("mood", "indicative")] }
 
 def ex_72 : Datum :=
-  { id := "guerrini2026_72"
-    source := ⟨"guerrini-2026", "(71)"⟩
+  { id := "guerrini2026a_72"
+    source := ⟨"guerrini-2026a", "(71)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "I linguisti che si occupino di semantica scrivono 1000 articoli all'anno."
@@ -660,8 +660,8 @@ def ex_72 : Datum :=
     paperFeatures := [("section", "4.2"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural"), ("mood", "subjunctive")] }
 
 def ex_84a : Datum :=
-  { id := "guerrini2026_84a"
-    source := ⟨"guerrini-2026", "(83a)"⟩
+  { id := "guerrini2026a_84a"
+    source := ⟨"guerrini-2026a", "(83a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Madrigals were popular in Italy and England."
@@ -673,8 +673,8 @@ def ex_84a : Datum :=
     paperFeatures := [("section", "4.3.2"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_84b : Datum :=
-  { id := "guerrini2026_84b"
-    source := ⟨"guerrini-2026", "(83b)"⟩
+  { id := "guerrini2026a_84b"
+    source := ⟨"guerrini-2026a", "(83b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "A madrigal was popular in Italy or England."
@@ -686,8 +686,8 @@ def ex_84b : Datum :=
     paperFeatures := [("section", "4.3.2"), ("phenomenon", "cumulativity"), ("nominal", "singularIndefinite")] }
 
 def ex_89a : Datum :=
-  { id := "guerrini2026_89a"
-    source := ⟨"guerrini-2026", "(89a)"⟩
+  { id := "guerrini2026a_89a"
+    source := ⟨"guerrini-2026a", "(89a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds are all migrating."
@@ -699,8 +699,8 @@ def ex_89a : Datum :=
     paperFeatures := [("section", "5.1"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "all")] }
 
 def ex_89b : Datum :=
-  { id := "guerrini2026_89b"
-    source := ⟨"guerrini-2026", "(89b)"⟩
+  { id := "guerrini2026a_89b"
+    source := ⟨"guerrini-2026a", "(89b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds are not all migrating."
@@ -712,8 +712,8 @@ def ex_89b : Datum :=
     paperFeatures := [("section", "5.1"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "all")] }
 
 def ex_90a : Datum :=
-  { id := "guerrini2026_90a"
-    source := ⟨"guerrini-2026", "(90a)"⟩
+  { id := "guerrini2026a_90a"
+    source := ⟨"guerrini-2026a", "(90a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds are always migrating."
@@ -725,8 +725,8 @@ def ex_90a : Datum :=
     paperFeatures := [("section", "5.1"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "always")] }
 
 def ex_90b : Datum :=
-  { id := "guerrini2026_90b"
-    source := ⟨"guerrini-2026", "(90b)"⟩
+  { id := "guerrini2026a_90b"
+    source := ⟨"guerrini-2026a", "(90b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Birds are not always migrating."
@@ -738,8 +738,8 @@ def ex_90b : Datum :=
     paperFeatures := [("section", "5.1"), ("phenomenon", "homogeneity"), ("nominal", "kindDenotingPlural"), ("remover", "always")] }
 
 def ex_99a : Datum :=
-  { id := "guerrini2026_99a"
-    source := ⟨"guerrini-2026", "(99a)"⟩
+  { id := "guerrini2026a_99a"
+    source := ⟨"guerrini-2026a", "(99a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Investigative journalists asked questions."
@@ -751,8 +751,8 @@ def ex_99a : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "epistemicAdjective"), ("nominal", "kindDenotingPlural"), ("adjective", "local")] }
 
 def ex_99b : Datum :=
-  { id := "guerrini2026_99b"
-    source := ⟨"guerrini-2026", "(99b)"⟩
+  { id := "guerrini2026a_99b"
+    source := ⟨"guerrini-2026a", "(99b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Unknown journalists asked questions."
@@ -764,8 +764,8 @@ def ex_99b : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "epistemicAdjective"), ("nominal", "kindDenotingPlural"), ("adjective", "nonlocal")] }
 
 def ex_100a : Datum :=
-  { id := "guerrini2026_100a"
-    source := ⟨"guerrini-2026", "(100a)"⟩
+  { id := "guerrini2026a_100a"
+    source := ⟨"guerrini-2026a", "(100a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "American voters are handing in their ballot."
@@ -777,8 +777,8 @@ def ex_100a : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "epistemicAdjective"), ("nominal", "kindDenotingPlural"), ("adjective", "local")] }
 
 def ex_100b : Datum :=
-  { id := "guerrini2026_100b"
-    source := ⟨"guerrini-2026", "(100b)"⟩
+  { id := "guerrini2026a_100b"
+    source := ⟨"guerrini-2026a", "(100b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Unidentified voters are handing in their ballot."
@@ -790,8 +790,8 @@ def ex_100b : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "epistemicAdjective"), ("nominal", "kindDenotingPlural"), ("adjective", "nonlocal")] }
 
 def ex_101a : Datum :=
-  { id := "guerrini2026_101a"
-    source := ⟨"guerrini-2026", "(101a)"⟩
+  { id := "guerrini2026a_101a"
+    source := ⟨"guerrini-2026a", "(101a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Today, American voters are handing in their ballot. That's not true! Only about 300 of them are."
@@ -803,8 +803,8 @@ def ex_101a : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "epistemicAdjective"), ("nominal", "kindDenotingPlural"), ("adjective", "local")] }
 
 def ex_101b : Datum :=
-  { id := "guerrini2026_101b"
-    source := ⟨"guerrini-2026", "(101b)"⟩
+  { id := "guerrini2026a_101b"
+    source := ⟨"guerrini-2026a", "(101b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Today, unidentified voters are handing in their ballot. That's not true! Only about 300 of them are."
@@ -816,8 +816,8 @@ def ex_101b : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "epistemicAdjective"), ("nominal", "kindDenotingPlural"), ("adjective", "nonlocal")] }
 
 def ex_102a : Datum :=
-  { id := "guerrini2026_102a"
-    source := ⟨"guerrini-2026", "(102a)"⟩
+  { id := "guerrini2026a_102a"
+    source := ⟨"guerrini-2026a", "(102a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "American voters come in many different kinds."
@@ -829,8 +829,8 @@ def ex_102a : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "kindPredication"), ("nominal", "kindDenotingPlural"), ("adjective", "local")] }
 
 def ex_102b : Datum :=
-  { id := "guerrini2026_102b"
-    source := ⟨"guerrini-2026", "(102b)"⟩
+  { id := "guerrini2026a_102b"
+    source := ⟨"guerrini-2026a", "(102b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Unidentified voters come in many different kinds."
@@ -842,8 +842,8 @@ def ex_102b : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "kindPredication"), ("nominal", "kindDenotingPlural"), ("adjective", "nonlocal")] }
 
 def ex_103a : Datum :=
-  { id := "guerrini2026_103a"
-    source := ⟨"guerrini-2026", "(103a)"⟩
+  { id := "guerrini2026a_103a"
+    source := ⟨"guerrini-2026a", "(103a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Investigative journalists are extinct."
@@ -855,8 +855,8 @@ def ex_103a : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "kindPredication"), ("nominal", "kindDenotingPlural"), ("adjective", "local")] }
 
 def ex_103b : Datum :=
-  { id := "guerrini2026_103b"
-    source := ⟨"guerrini-2026", "(103b)"⟩
+  { id := "guerrini2026a_103b"
+    source := ⟨"guerrini-2026a", "(103b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Unknown journalists are extinct."
@@ -868,9 +868,9 @@ def ex_103b : Datum :=
     paperFeatures := [("section", "5.2.2"), ("phenomenon", "kindPredication"), ("nominal", "kindDenotingPlural"), ("adjective", "nonlocal")] }
 
 def ex_107 : Datum :=
-  { id := "guerrini2026_107"
+  { id := "guerrini2026a_107"
     source := ⟨"longobardi-2001", "(107)"⟩
-    reportedIn := some ⟨"guerrini-2026", "(107)"⟩
+    reportedIn := some ⟨"guerrini-2026a", "(107)"⟩
     language := "stan1293"
     primaryText := "Yesterday, at 5.10, Noah was saving lions."
     glossedTokens := []
@@ -881,8 +881,8 @@ def ex_107 : Datum :=
     paperFeatures := [("section", "5.4"), ("phenomenon", "ambiguity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_109 : Datum :=
-  { id := "guerrini2026_109"
-    source := ⟨"guerrini-2026", "(109)"⟩
+  { id := "guerrini2026a_109"
+    source := ⟨"guerrini-2026a", "(109)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Giornalisti investigativi hanno posto domande."
@@ -896,8 +896,8 @@ def ex_109 : Datum :=
     paperFeatures := [("section", "5.4"), ("phenomenon", "ambiguity"), ("nominal", "italianBarePlural")] }
 
 def ex_110 : Datum :=
-  { id := "guerrini2026_110"
-    source := ⟨"guerrini-2026", "(110)"⟩
+  { id := "guerrini2026a_110"
+    source := ⟨"guerrini-2026a", "(110)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "I giornalisti investigativi hanno posto domande."
@@ -911,8 +911,8 @@ def ex_110 : Datum :=
     paperFeatures := [("section", "5.4"), ("phenomenon", "ambiguity"), ("nominal", "italianDefinitePlural")] }
 
 def ex_113 : Datum :=
-  { id := "guerrini2026_113"
-    source := ⟨"guerrini-2026", "(113)"⟩
+  { id := "guerrini2026a_113"
+    source := ⟨"guerrini-2026a", "(113)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "I candidati puntuali non vengono assunti."
@@ -926,8 +926,8 @@ def ex_113 : Datum :=
     paperFeatures := [("section", "5.4"), ("phenomenon", "flavor"), ("nominal", "italianDefinitePlural")] }
 
 def ex_114 : Datum :=
-  { id := "guerrini2026_114"
-    source := ⟨"guerrini-2026", "(114)"⟩
+  { id := "guerrini2026a_114"
+    source := ⟨"guerrini-2026a", "(114)"⟩
     reportedIn := none
     language := "ital1282"
     primaryText := "Candidati puntuali non vengono assunti."
@@ -941,8 +941,8 @@ def ex_114 : Datum :=
     paperFeatures := [("section", "5.4"), ("phenomenon", "flavor"), ("nominal", "italianBarePlural")] }
 
 def ex_115a : Datum :=
-  { id := "guerrini2026_115a"
-    source := ⟨"guerrini-2026", "(115a)"⟩
+  { id := "guerrini2026a_115a"
+    source := ⟨"guerrini-2026a", "(115a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "I have been killing some mosquitoes for an hour."
@@ -954,8 +954,8 @@ def ex_115a : Datum :=
     paperFeatures := [("section", "5.5"), ("phenomenon", "durativeScope"), ("nominal", "singularIndefinite")] }
 
 def ex_115b : Datum :=
-  { id := "guerrini2026_115b"
-    source := ⟨"guerrini-2026", "(115b)"⟩
+  { id := "guerrini2026a_115b"
+    source := ⟨"guerrini-2026a", "(115b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "I have been killing mosquitoes for an hour."
@@ -967,8 +967,8 @@ def ex_115b : Datum :=
     paperFeatures := [("section", "5.5"), ("phenomenon", "durativeScope"), ("nominal", "kindDenotingPlural")] }
 
 def ex_133c : Datum :=
-  { id := "guerrini2026_133c"
-    source := ⟨"guerrini-2026", "(133c)"⟩
+  { id := "guerrini2026a_133c"
+    source := ⟨"guerrini-2026a", "(133c)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The madrigal is popular."
@@ -980,8 +980,8 @@ def ex_133c : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "flavor"), ("nominal", "singularDefinite")] }
 
 def ex_133d : Datum :=
-  { id := "guerrini2026_133d"
-    source := ⟨"guerrini-2026", "(133d)"⟩
+  { id := "guerrini2026a_133d"
+    source := ⟨"guerrini-2026a", "(133d)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The madrigal is polyphonic."
@@ -993,8 +993,8 @@ def ex_133d : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "flavor"), ("nominal", "singularDefinite")] }
 
 def ex_135a_i : Datum :=
-  { id := "guerrini2026_135a_i"
-    source := ⟨"guerrini-2026", "(135a-i)"⟩
+  { id := "guerrini2026a_135a_i"
+    source := ⟨"guerrini-2026a", "(135a-i)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Americans are voting today."
@@ -1006,8 +1006,8 @@ def ex_135a_i : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "episodic"), ("nominal", "kindDenotingPlural")] }
 
 def ex_135a_ii : Datum :=
-  { id := "guerrini2026_135a_ii"
-    source := ⟨"guerrini-2026", "(135a-ii)"⟩
+  { id := "guerrini2026a_135a_ii"
+    source := ⟨"guerrini-2026a", "(135a-ii)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The American is voting today."
@@ -1019,8 +1019,8 @@ def ex_135a_ii : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "episodic"), ("nominal", "singularDefinite")] }
 
 def ex_135b_i : Datum :=
-  { id := "guerrini2026_135b_i"
-    source := ⟨"guerrini-2026", "(135b-i)"⟩
+  { id := "guerrini2026a_135b_i"
+    source := ⟨"guerrini-2026a", "(135b-i)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Students are scared."
@@ -1032,8 +1032,8 @@ def ex_135b_i : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "episodic"), ("nominal", "kindDenotingPlural")] }
 
 def ex_135b_ii : Datum :=
-  { id := "guerrini2026_135b_ii"
-    source := ⟨"guerrini-2026", "(135b-ii)"⟩
+  { id := "guerrini2026a_135b_ii"
+    source := ⟨"guerrini-2026a", "(135b-ii)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The student is scared."
@@ -1045,8 +1045,8 @@ def ex_135b_ii : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "episodic"), ("nominal", "singularDefinite")] }
 
 def ex_136a : Datum :=
-  { id := "guerrini2026_136a"
-    source := ⟨"guerrini-2026", "(136a)"⟩
+  { id := "guerrini2026a_136a"
+    source := ⟨"guerrini-2026a", "(136a)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "Wugs are white, green, black, and yellow."
@@ -1058,8 +1058,8 @@ def ex_136a : Datum :=
     paperFeatures := [("section", "6.2"), ("phenomenon", "cumulativity"), ("nominal", "kindDenotingPlural")] }
 
 def ex_136b : Datum :=
-  { id := "guerrini2026_136b"
-    source := ⟨"guerrini-2026", "(136b)"⟩
+  { id := "guerrini2026a_136b"
+    source := ⟨"guerrini-2026a", "(136b)"⟩
     reportedIn := none
     language := "stan1293"
     primaryText := "The wug is white, green, black, and yellow."
@@ -1072,4 +1072,4 @@ def ex_136b : Datum :=
 
 def all : List Datum := [ex_21a, ex_21b, ex_21c, ex_21d, ex_22a, ex_22b, ex_22c, ex_22d, ex_4a, ex_4b, ex_5a, ex_5b, ex_6a, ex_6b, ex_7a, ex_7b, ex_8, ex_25a, ex_25b, ex_32a, ex_32b, ex_33a, ex_33b, ex_34a, ex_34b, ex_35a, ex_35b, ex_36a, ex_36b, ex_37a, ex_37b, ex_38a, ex_38b, ex_38c, ex_38d, ex_44, ex_45_indicative, ex_45_subjunctive, ex_51a, ex_51b, ex_52a, ex_52b, ex_58, ex_59, ex_69a, ex_70, ex_71, ex_72, ex_84a, ex_84b, ex_89a, ex_89b, ex_90a, ex_90b, ex_99a, ex_99b, ex_100a, ex_100b, ex_101a, ex_101b, ex_102a, ex_102b, ex_103a, ex_103b, ex_107, ex_109, ex_110, ex_113, ex_114, ex_115a, ex_115b, ex_133c, ex_133d, ex_135a_i, ex_135a_ii, ex_135b_i, ex_135b_ii, ex_136a, ex_136b]
 
-end Guerrini2026.Examples
+end Guerrini2026a.Examples

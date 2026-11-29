@@ -239,7 +239,7 @@ theorem disjunction_not_both :
     exhᴵᴱ⁺ᴵᴵ {kellyLaughed ∪ janeLaughed, kellyLaughed, janeLaughed, kellyLaughed ∩ janeLaughed}
         (kellyLaughed ∪ janeLaughed) =
       (kellyLaughed ∪ janeLaughed) \ (kellyLaughed ∩ janeLaughed) :=
-  BarLevFox2020.exhII_pair_inter le_rfl
+  Exhaustification.exhII_pair_inter le_rfl
     ⟨{.kelly}, ⟨Or.inl (Finset.mem_singleton_self _), Finset.mem_singleton_self _⟩, by decide⟩
     ⟨{.jane}, ⟨Or.inr (Finset.mem_singleton_self _), Finset.mem_singleton_self _⟩, by decide⟩
 

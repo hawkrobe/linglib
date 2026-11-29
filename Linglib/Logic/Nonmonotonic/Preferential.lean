@@ -100,6 +100,18 @@ theorem cut (h : IsPreferential r) (hψ : r φ ψ) (hχ : r (φ ∩ ψ) χ) : r 
 
 end IsPreferential
 
+/-- Under a rational relation, a consequence of a disjunction is a consequence of one of the
+disjuncts (disjunctive rationality). -/
+theorem IsRational.disjunctiveRationality (h : IsRational r) (hχ : r (φ ∪ ψ) χ) :
+    r φ χ ∨ r ψ χ := by
+  by_cases hφ : r (φ ∪ ψ) φᶜ
+  · by_cases hψ : r (φ ∪ ψ) ψᶜ
+    · have hφ' : r (φ ∪ ψ) φ := h.rightWeakening (h.and (h.refl _) (h.and hφ hψ))
+        fun _ hw ↦ (hw.1.elim hw.2.1 hw.2.2).elim
+      exact .inl (Set.union_inter_cancel_left (s := φ) (t := ψ) ▸ h.cautiousMonotonicity hφ' hχ)
+    · exact .inr (Set.union_inter_cancel_right (s := φ) (t := ψ) ▸ h.rationalMonotonicity hχ hψ)
+  · exact .inl (Set.union_inter_cancel_left (s := φ) (t := ψ) ▸ h.rationalMonotonicity hχ hφ)
+
 /-! ### The consequence relation of a ranking -/
 
 /-- The consequence relation of a ranking, under which `ψ` follows from `φ` when it holds toward
