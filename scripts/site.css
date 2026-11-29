@@ -1,5 +1,6 @@
 /* The chrome the pages of linglib.io share outside the API docs, after Hugo's PaperMod theme:
-   colors, type, header with theme toggle, main column and wide band, footer, back-to-top.
+   colors, type, header whose logo mark switches the theme, main column and wide band, footer,
+   back-to-top.
    Filled into each page by scripts/site_shell.py; scripts/SITE.md says what a page may add. */
 :root {
   --gap: 24px;
@@ -54,16 +55,8 @@ code {
 .logo, .menu { display: flex; align-items: center; margin: 0 var(--gap); }
 .logo a { font-size: 24px; font-weight: 700; color: var(--primary); }
 .logo a { display: inline-flex; align-items: center; }
-.logo .mark { height: 20px; width: auto; margin-left: 10px; }
-#theme-toggle { display: inline-flex; margin-left: 10px; color: var(--secondary); padding: 4px; vertical-align: middle; }
-#theme-toggle svg { width: 16px; height: 14px; }
-#sun { display: none; }
-:root[data-theme="dark"] #moon { display: none; }
-:root[data-theme="dark"] #sun { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #moon { display: none; }
-  :root:not([data-theme="light"]) #sun { display: block; }
-}
+.logo .mark { display: block; height: 20px; width: auto; }
+#theme-toggle { display: inline-flex; margin-left: 10px; }
 .menu { list-style: none; padding: 0; gap: var(--gap); }
 .menu a { font-size: 16px; color: var(--primary); padding-block: 4px; }
 .menu a[aria-current="page"] { font-weight: 500; border-bottom: 2px solid; }

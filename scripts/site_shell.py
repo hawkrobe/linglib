@@ -1,9 +1,10 @@
 """The chrome every page of linglib.io outside the API docs shares.
 
 A page's template carries four placeholders, which `render` fills: `<!--SITE_HEAD-->` (favicon,
-saved theme, the stylesheet `site.css`), `<!--SITE_HEADER-->` (logo, theme toggle and the menu with
-the current page marked), `<!--SITE_FOOTER-->` (build date and commit, back-to-top link) and
-`<!--SITE_SCRIPT-->` (theme toggle, back-to-top). A page added to the site is added to `MENU`.
+saved theme, the stylesheet `site.css`), `<!--SITE_HEADER-->` (the logo, whose mark switches the
+theme, and the menu with the current page marked), `<!--SITE_FOOTER-->` (build date and commit,
+back-to-top link) and `<!--SITE_SCRIPT-->` (theme switch, back-to-top). A page added to the site
+is added to `MENU`.
 `scripts/SITE.md` says what a page may add to this chrome.
 """
 
@@ -19,17 +20,13 @@ REPO = "https://github.com/linglib-community/linglib"
 # Label and address of each menu item, relative to the site's root unless absolute.
 MENU = [("Docs", "docs/"), ("Bibliography", "bibliography/"), ("GitHub", REPO)]
 
-# The mark of the logo (`assets/logo.svg`), set after the name in the header.
+# The mark of the logo (`assets/logo.svg`), set after the name in the header, where it is the
+# button that switches between the light and the dark theme.
 MARK = ('<svg class="mark" viewBox="0 0 180 210" aria-hidden="true">'
         '<rect x="0" y="168" width="180" height="42" rx="12" fill="#2F6B8E"/>'
         '<rect x="0" y="0" width="42" height="162" rx="12" fill="#BE6346"/>'
         '<rect x="48" y="120" width="132" height="42" rx="12" fill="#669469"/>'
         '<rect x="48" y="0" width="42" height="114" rx="12" fill="#D9903A"/></svg>')
-
-TOGGLE = """<button id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
-        <svg id="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
-        <svg id="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-      </button>"""
 
 SCRIPT = """<script>
 document.getElementById("theme-toggle").addEventListener("click", () => {
@@ -72,7 +69,9 @@ def header(root, current):
     return f"""<header>
   <nav class="nav" aria-label="Site">
     <div class="logo">
-      <a href="{root}">Linglib{MARK}</a>
+      <a href="{root}">Linglib</a>
+      <button id="theme-toggle" type="button" aria-label="Toggle dark mode"
+              title="Toggle dark mode">{MARK}</button>
     </div>
     <ul class="menu">
 {items}
@@ -84,7 +83,7 @@ def header(root, current):
 def footer(sha):
     built = datetime.date.today().isoformat()
     commit = f' from <a href="{REPO}/tree/{sha}">{sha[:9]}</a>' if sha else ""
-    return (f'<footer class="footer">Built {built}{commit} {TOGGLE}</footer>\n'
+    return (f'<footer class="footer">Built {built}{commit}</footer>\n'
             '<a href="#top" class="top-link" id="top-link" aria-label="Back to top" '
             'title="Back to top"><svg viewBox="0 0 12 6" fill="currentColor" aria-hidden="true">'
             '<path d="M12 6H0l6-6z"/></svg></a>')
