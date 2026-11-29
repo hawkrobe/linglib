@@ -19,6 +19,7 @@ where each letter is false exactly when it is not true, that computation is the 
 ## Main definitions
 
 * `Truthmaker.Formula`: the formulas, `Propositional.Formula` over `Propositional.Junction`.
+* `Truthmaker.interpretation`: the interpretation of the connectives in bilateral propositions.
 * `Truthmaker.Formula.Realize`: truth under a classical valuation.
 * `Truthmaker.Formula.denote`: the bilateral proposition a formula expresses.
 
@@ -42,7 +43,7 @@ where each letter is false exactly when it is not true, that computation is the 
 
 open SetFamily
 open scoped Bilattice
-open Propositional (Junction)
+open Propositional (Junction Interpretation)
 
 namespace Truthmaker
 
@@ -50,11 +51,25 @@ namespace Truthmaker
 conjunction and disjunction. -/
 abbrev Formula (A : Type*) := Propositional.Formula Junction A
 
-/-- Conjunction and disjunction of bilateral propositions, indexed by the connective. -/
-def junction {S : Type*} [SemilatticeSup S] :
-    Junction → Set S ⊙ Set S → Set S ⊙ Set S → Set S ⊙ Set S
-  | .conj => conj
-  | .disj => disj
+/-- The interpretation of the connectives in bilateral propositions: negation swaps verifiers and
+falsifiers, and conjunction and disjunction are those of propositions. -/
+def interpretation {S : Type*} [SemilatticeSup S] : Interpretation Junction (Set S ⊙ Set S) where
+  neg := (·ᶜ)
+  bin
+    | .conj => conj
+    | .disj => disj
+
+/-- The value of a proposition at a state is a homomorphism to the four truth values. -/
+theorem isHom_valueAt {S : Type*} [SemilatticeSup S] (w : S) :
+    interpretation.IsHom (.lattice (Prop ⊙ Prop)) (valueAt w) :=
+  ⟨valueAt_compl w, fun b ↦ by cases b <;> [exact valueAt_conj w; exact valueAt_disj w]⟩
+
+/-- The exact pair of a truth value is a homomorphism from the truth values to the four truth
+values. -/
+theorem isHom_mkExact :
+    (Interpretation.lattice Prop).IsHom (.lattice (Prop ⊙ Prop)) Bilattice.Product.mkExact :=
+  Interpretation.isHom_lattice Bilattice.Product.mkExact_compl Bilattice.Product.mkExact_inf
+    Bilattice.Product.mkExact_sup
 
 namespace Formula
 
@@ -74,7 +89,7 @@ variable {A S : Type*}
 
 /-- A formula is realized by a valuation when the classical truth tables make it true. -/
 def Realize (v : A → Prop) (φ : Formula A) : Prop :=
-  φ.value v
+  φ.eval (.lattice Prop) v
 
 @[simp] theorem realize_atom (v : A → Prop) (a : A) : (atom a).Realize v ↔ v a := Iff.rfl
 
@@ -91,7 +106,7 @@ variable [SemilatticeSup S] {V : A → Set S ⊙ Set S}
 
 /-- The bilateral proposition a formula expresses when `V` assigns one to each sentence letter. -/
 def denote (V : A → Set S ⊙ Set S) (φ : Formula A) : Set S ⊙ Set S :=
-  φ.lift (·ᶜ) junction V
+  φ.eval interpretation V
 
 @[simp] theorem denote_atom (V : A → Set S ⊙ Set S) (a : A) : (atom a).denote V = V a := rfl
 
@@ -107,9 +122,8 @@ def denote (V : A → Set S ⊙ Set S) (φ : Formula A) : Set S ⊙ Set S :=
 /-- The value of a formula at a state is computed from the values of its letters there by the
 operations of the truth order. -/
 theorem valueAt_denote (w : S) (V : A → Set S ⊙ Set S) (φ : Formula A) :
-    valueAt w (φ.denote V) = φ.value fun a ↦ valueAt w (V a) :=
-  Propositional.Formula.map_lift (valueAt w) (valueAt_compl w)
-    (fun b ↦ by cases b <;> [exact valueAt_conj w; exact valueAt_disj w]) V φ
+    valueAt w (φ.denote V) = φ.eval (.lattice (Prop ⊙ Prop)) fun a ↦ valueAt w (V a) :=
+  (isHom_valueAt w).map_eval V φ
 
 /-- At a state where the value of each letter is the exact pair of a truth value, the value of a
 formula is the exact pair of its classical truth value. -/
@@ -117,9 +131,7 @@ theorem valueAt_denote_eq_mkExact {w : S} {v : A → Prop}
     (h : ∀ a, valueAt w (V a) = Bilattice.Product.mkExact (v a)) (φ : Formula A) :
     valueAt w (φ.denote V) = Bilattice.Product.mkExact (φ.Realize v) := by
   rw [valueAt_denote, funext h, Realize]
-  exact (Propositional.Formula.map_value v Bilattice.Product.mkExact
-    Bilattice.Product.mkExact_compl Bilattice.Product.mkExact_inf Bilattice.Product.mkExact_sup
-    φ).symm
+  exact (isHom_mkExact.map_eval v φ).symm
 
 /-- A state that contains a falsifier of each letter exactly when it contains no verifier of it
 contains a verifier of a formula exactly when the formula is realized by the valuation making a

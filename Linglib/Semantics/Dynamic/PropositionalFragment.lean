@@ -74,8 +74,8 @@ private theorem ccp_spec (F : Formula Atom) : ∀ C : Set W,
   | trigger p p' => exact fun C ↦ ⟨id, mem_ofTrivalent_middleKleene I⟩
   | not F ih =>
     refine fun C ↦ ⟨fun h ↦ ?_, fun h ↦ (Part.mem_map_iff _).2 ⟨_, (ih C).2 ?_, ?_⟩⟩
-    · simpa [middleKleene, eval, Set.subset_def] using (ih C).1 h
-    · simpa [middleKleene, eval, Set.subset_def] using h
+    · simpa [middleKleene, eval_not, Set.subset_def] using (ih C).1 h
+    · simpa [middleKleene, eval_not, Set.subset_def] using h
     · rw [Set.sdiff_self_inter, Set.sdiff_eq]; rfl
   | bin c F G ihF ihG =>
     intro C

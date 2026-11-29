@@ -13,36 +13,38 @@ public import Mathlib.Tactic.DeriveFintype
 # Propositional formulas
 
 `Propositional.Formula B A` is the language built from the sentence letters `A` by negation and
-by one binary connective for each member of `B`. Given a type `β` with a negation and a binary
-operation for each connective, and a value in `β` for each letter, `Formula.lift` computes the
-value of a formula by recursion. A map between two such types that commutes with the operations
-commutes with the values of all formulas.
+by one binary connective for each member of `B`. An interpretation of the connectives in a type
+`β` is a negation on `β` and a binary operation on `β` for each connective, and `Formula.eval`
+computes the value of a formula under an interpretation from the values of its letters. A map
+between the carriers of two interpretations that commutes with their operations commutes with the
+values of all formulas.
 
-Two choices of `B` are used here. `Junction` has conjunction and disjunction, and a formula over
-it has a value in any type with a complement, a meet and a join. `Connective` adds the
-conditional, and a formula over it has a classical truth value.
+Two choices of `B` are used here. `Junction` has conjunction and disjunction, interpreted in any
+type with a complement, a meet and a join. `Connective` adds the conditional, with its classical
+interpretations in `Prop` and in `Bool`.
 
 ## Main definitions
 
-* `Propositional.Formula`: formulas over binary connectives `B` and letters `A`, with the value
-  `Propositional.Formula.lift` of a formula and its letters `Propositional.Formula.atoms`.
-* `Propositional.Junction`: conjunction and disjunction, with the value
-  `Propositional.Formula.value` of a formula under `ᶜ`, `⊓` and `⊔`.
-* `Propositional.Connective`: conjunction, disjunction and the conditional, with the classical
-  evaluation `Propositional.Formula.evalBool`.
+* `Propositional.Formula`: formulas over binary connectives `B` and letters `A`.
+* `Propositional.Interpretation`: a negation and a binary operation for each connective.
+* `Propositional.Formula.eval`: the value of a formula under an interpretation.
+* `Propositional.Interpretation.IsHom`: a map that commutes with the operations of two
+  interpretations.
+* `Propositional.Interpretation.lattice`, `Propositional.Interpretation.classical`,
+  `Propositional.Interpretation.bool`: the interpretations by `ᶜ`, `⊓` and `⊔`, and the classical
+  ones.
 
 ## Main results
 
-* `Propositional.Formula.map_lift`: a map that commutes with the operations commutes with `lift`.
-* `Propositional.Formula.map_value`: a map that preserves `ᶜ`, `⊓` and `⊔` preserves `value`.
+* `Propositional.Interpretation.IsHom.map_eval`: a homomorphism of interpretations commutes with
+  the value of a formula.
 
 ## Implementation notes
 
-The operations are arguments of `lift` and not a typeclass on `β`, since one carrier has several
-algebras here: the three truth values carry five tables of connectives, and conjunction of
-truthmaker propositions is not the meet of their lattice. A formula is not a term of a
-`FirstOrder.Language`, whose arguments are functions out of `Fin n` that neither pattern matching
-nor `cases` can decompose.
+An interpretation is a value and not a typeclass on `β`, since one carrier has several here: the
+three truth values carry five tables of connectives, and conjunction of truthmaker propositions is
+not the meet of their lattice. A formula is not a term of a `FirstOrder.Language`, whose arguments
+are functions out of `Fin n` that neither pattern matching nor `cases` can decompose.
 -/
 
 @[expose] public section
@@ -59,43 +61,40 @@ inductive Formula (B A : Type*) where
   | bin (b : B) (φ ψ : Formula B A) : Formula B A
   deriving DecidableEq
 
-namespace Formula
+/-- An interpretation of the connectives `B` in `β` is a negation on `β` and a binary operation
+on `β` for each connective. -/
+structure Interpretation (B β : Type*) where
+  /-- The interpretation of negation. -/
+  neg : β → β
+  /-- The interpretation of a binary connective. -/
+  bin : B → β → β → β
 
 variable {B A β γ : Type*}
 
-/-- The value of a formula in a type with a negation and a binary operation for each connective,
-given the values of the sentence letters. -/
-def lift (neg : β → β) (bin : B → β → β → β) (v : A → β) : Formula B A → β
+namespace Formula
+
+/-- The value of a formula under an interpretation, given the values of the sentence letters. -/
+def eval (I : Interpretation B β) (v : A → β) : Formula B A → β
   | .atom a => v a
-  | .neg φ => neg (φ.lift neg bin v)
-  | .bin b φ ψ => bin b (φ.lift neg bin v) (ψ.lift neg bin v)
+  | .neg φ => I.neg (φ.eval I v)
+  | .bin b φ ψ => I.bin b (φ.eval I v) (ψ.eval I v)
 
-section Lift
+section Eval
 
-variable (neg : β → β) (bin : B → β → β → β) (v : A → β)
+variable (I : Interpretation B β) (v : A → β)
 
-@[simp] theorem lift_atom (a : A) : (atom a : Formula B A).lift neg bin v = v a := rfl
+@[simp] theorem eval_atom (a : A) : (atom a : Formula B A).eval I v = v a := rfl
 
-@[simp] theorem lift_neg (φ : Formula B A) : φ.neg.lift neg bin v = neg (φ.lift neg bin v) := rfl
+@[simp] theorem eval_neg (φ : Formula B A) : φ.neg.eval I v = I.neg (φ.eval I v) := rfl
 
-@[simp] theorem lift_bin (b : B) (φ ψ : Formula B A) :
-    (Formula.bin b φ ψ).lift neg bin v = bin b (φ.lift neg bin v) (ψ.lift neg bin v) := rfl
+@[simp] theorem eval_bin (b : B) (φ ψ : Formula B A) :
+    (Formula.bin b φ ψ).eval I v = I.bin b (φ.eval I v) (ψ.eval I v) := rfl
 
-end Lift
-
-/-- A map that commutes with the operations commutes with the value of a formula. -/
-theorem map_lift (h : β → γ) {neg : β → β} {bin : B → β → β → β} {neg' : γ → γ}
-    {bin' : B → γ → γ → γ} (hneg : ∀ x, h (neg x) = neg' (h x))
-    (hbin : ∀ b x y, h (bin b x y) = bin' b (h x) (h y)) (v : A → β) (φ : Formula B A) :
-    h (φ.lift neg bin v) = φ.lift neg' bin' fun a ↦ h (v a) := by
-  induction φ with
-  | atom a => rfl
-  | neg φ ih => rw [lift_neg, hneg, ih, lift_neg]
-  | bin b φ ψ ihφ ihψ => rw [lift_bin, hbin, ihφ, ihψ, lift_bin]
+end Eval
 
 /-- The sentence letters that occur in a formula. -/
 def atoms : Formula B A → Set A :=
-  lift id (fun _ s t ↦ s ∪ t) fun a ↦ {a}
+  eval ⟨id, fun _ s t ↦ s ∪ t⟩ fun a ↦ {a}
 
 @[simp] theorem atoms_atom (a : A) : (atom a : Formula B A).atoms = {a} := rfl
 
@@ -106,6 +105,27 @@ def atoms : Formula B A → Set A :=
 
 end Formula
 
+namespace Interpretation
+
+/-- A map between the carriers of two interpretations is a homomorphism when it commutes with
+negation and with each binary connective. -/
+structure IsHom (I : Interpretation B β) (J : Interpretation B γ) (h : β → γ) : Prop where
+  /-- The map commutes with negation. -/
+  map_neg (x : β) : h (I.neg x) = J.neg (h x)
+  /-- The map commutes with each binary connective. -/
+  map_bin (b : B) (x y : β) : h (I.bin b x y) = J.bin b (h x) (h y)
+
+/-- A homomorphism of interpretations commutes with the value of a formula. -/
+theorem IsHom.map_eval {I : Interpretation B β} {J : Interpretation B γ} {h : β → γ}
+    (hh : IsHom I J h) (v : A → β) (φ : Formula B A) :
+    h (φ.eval I v) = φ.eval J fun a ↦ h (v a) := by
+  induction φ with
+  | atom a => rfl
+  | neg φ ih => rw [Formula.eval_neg, hh.map_neg, ih, Formula.eval_neg]
+  | bin b φ ψ ihφ ihψ => rw [Formula.eval_bin, hh.map_bin, ihφ, ihψ, Formula.eval_bin]
+
+end Interpretation
+
 /-! ### Conjunction and disjunction -/
 
 /-- The binary connectives conjunction and disjunction. -/
@@ -114,42 +134,34 @@ inductive Junction
   | disj
   deriving DecidableEq
 
-/-- Conjunction as the meet and disjunction as the join of a type that has them. -/
-def Junction.lattice {D : Type*} [Min D] [Max D] : Junction → D → D → D
-  | .conj => (· ⊓ ·)
-  | .disj => (· ⊔ ·)
+namespace Interpretation
 
-namespace Formula
+variable {D D' : Type*}
 
-variable {A D D' : Type*}
+/-- The interpretation of conjunction and disjunction by the meet and the join of a type, with
+its complement for negation. -/
+def lattice (D : Type*) [Compl D] [Min D] [Max D] : Interpretation Junction D where
+  neg := (·ᶜ)
+  bin
+    | .conj => (· ⊓ ·)
+    | .disj => (· ⊔ ·)
 
-/-- The value of a formula in a type with a complement, a meet and a join. -/
-def value [Compl D] [Min D] [Max D] (v : A → D) (φ : Formula Junction A) : D :=
-  φ.lift (·ᶜ) Junction.lattice v
+@[simp] theorem lattice_neg [Compl D] [Min D] [Max D] (x : D) : (lattice D).neg x = xᶜ := rfl
 
-section Value
+@[simp] theorem lattice_bin_conj [Compl D] [Min D] [Max D] (x y : D) :
+    (lattice D).bin .conj x y = x ⊓ y := rfl
 
-variable [Compl D] [Min D] [Max D] (v : A → D)
+@[simp] theorem lattice_bin_disj [Compl D] [Min D] [Max D] (x y : D) :
+    (lattice D).bin .disj x y = x ⊔ y := rfl
 
-@[simp] theorem value_atom (a : A) : (atom a : Formula Junction A).value v = v a := rfl
+/-- A map that preserves complement, meet and join is a homomorphism of the lattice
+interpretations. -/
+theorem isHom_lattice [Compl D] [Min D] [Max D] [Compl D'] [Min D'] [Max D'] {h : D → D'}
+    (hcompl : ∀ x, h xᶜ = (h x)ᶜ) (hinf : ∀ x y, h (x ⊓ y) = h x ⊓ h y)
+    (hsup : ∀ x y, h (x ⊔ y) = h x ⊔ h y) : IsHom (lattice D) (lattice D') h :=
+  ⟨hcompl, fun b ↦ by cases b <;> [exact hinf; exact hsup]⟩
 
-@[simp] theorem value_neg (φ : Formula Junction A) : φ.neg.value v = (φ.value v)ᶜ := rfl
-
-@[simp] theorem value_conj (φ ψ : Formula Junction A) :
-    (Formula.bin .conj φ ψ).value v = φ.value v ⊓ ψ.value v := rfl
-
-@[simp] theorem value_disj (φ ψ : Formula Junction A) :
-    (Formula.bin .disj φ ψ).value v = φ.value v ⊔ ψ.value v := rfl
-
-/-- A map that preserves complement, meet and join preserves the value of a formula. -/
-theorem map_value [Compl D'] [Min D'] [Max D'] (h : D → D') (hcompl : ∀ x, h xᶜ = (h x)ᶜ)
-    (hinf : ∀ x y, h (x ⊓ y) = h x ⊓ h y) (hsup : ∀ x y, h (x ⊔ y) = h x ⊔ h y)
-    (φ : Formula Junction A) : h (φ.value v) = φ.value fun a ↦ h (v a) :=
-  map_lift h hcompl (fun b ↦ by cases b <;> [exact hinf; exact hsup]) v φ
-
-end Value
-
-end Formula
+end Interpretation
 
 /-! ### The conditional -/
 
@@ -167,14 +179,29 @@ def Connective.eval : Connective → Prop → Prop → Prop
   | .cond, a, b => a → b
 
 /-- The classical truth table of a connective. -/
-def Connective.bool : Connective → Bool → Bool → Bool
+@[simp] def Connective.bool : Connective → Bool → Bool → Bool
   | .conj, x, y => x && y
   | .disj, x, y => x || y
   | .cond, x, y => !x || y
 
-namespace Formula
+/-- The classical interpretation in propositions. -/
+def Interpretation.classical : Interpretation Connective Prop := ⟨Not, Connective.eval⟩
 
-variable {A : Type*}
+/-- The classical interpretation in Boolean values. -/
+def Interpretation.bool : Interpretation Connective Bool := ⟨(!·), Connective.bool⟩
+
+@[simp] theorem Interpretation.classical_neg (p : Prop) : Interpretation.classical.neg p = ¬ p :=
+  rfl
+
+@[simp] theorem Interpretation.classical_bin (c : Connective) (p q : Prop) :
+    Interpretation.classical.bin c p q = c.eval p q := rfl
+
+@[simp] theorem Interpretation.bool_neg (x : Bool) : Interpretation.bool.neg x = !x := rfl
+
+@[simp] theorem Interpretation.bool_bin (c : Connective) (x y : Bool) :
+    Interpretation.bool.bin c x y = c.bool x y := rfl
+
+namespace Formula
 
 /-- The conjunction of two formulas. -/
 @[match_pattern] abbrev conj (φ ψ : Formula Connective A) : Formula Connective A := .bin .conj φ ψ
@@ -186,21 +213,21 @@ variable {A : Type*}
 @[match_pattern] abbrev cond (φ ψ : Formula Connective A) : Formula Connective A := .bin .cond φ ψ
 
 /-- Classical evaluation on a Boolean valuation. -/
-def evalBool (v : A → Bool) : Formula Connective A → Bool :=
-  lift (!·) Connective.bool v
+abbrev evalBool (v : A → Bool) (φ : Formula Connective A) : Bool :=
+  φ.eval .bool v
 
-@[simp] theorem evalBool_atom (v : A → Bool) (a : A) : evalBool v (.atom a) = v a := rfl
+theorem evalBool_atom (v : A → Bool) (a : A) : evalBool v (.atom a) = v a := rfl
 
-@[simp] theorem evalBool_neg (v : A → Bool) (φ : Formula Connective A) :
+theorem evalBool_neg (v : A → Bool) (φ : Formula Connective A) :
     evalBool v φ.neg = !evalBool v φ := rfl
 
-@[simp] theorem evalBool_conj (v : A → Bool) (φ ψ : Formula Connective A) :
+theorem evalBool_conj (v : A → Bool) (φ ψ : Formula Connective A) :
     evalBool v (φ.conj ψ) = (evalBool v φ && evalBool v ψ) := rfl
 
-@[simp] theorem evalBool_disj (v : A → Bool) (φ ψ : Formula Connective A) :
+theorem evalBool_disj (v : A → Bool) (φ ψ : Formula Connective A) :
     evalBool v (φ.disj ψ) = (evalBool v φ || evalBool v ψ) := rfl
 
-@[simp] theorem evalBool_cond (v : A → Bool) (φ ψ : Formula Connective A) :
+theorem evalBool_cond (v : A → Bool) (φ ψ : Formula Connective A) :
     evalBool v (φ.cond ψ) = (!evalBool v φ || evalBool v ψ) := rfl
 
 end Formula

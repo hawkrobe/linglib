@@ -24,7 +24,8 @@ connectives from the Strong Kleene ones but not the converse.
 
 ## Main definitions
 
-* `Propositional.Formula.eval`: the value of a formula under the connectives.
+* `Trivalent.Connectives.interpretation`: the interpretation of the connectives by a table of
+  trivalent connectives, under which `Propositional.Formula.eval` is the value of a formula.
 * `Propositional.Model.ofBool`: the Boolean model of a classical valuation of the atoms.
 * `Propositional.Formula.Realize`: realization at a designation standard, written `M ⊨[C, d] φ`.
 * `Propositional.Consequence`: mixed consequence over designation standards.
@@ -71,6 +72,30 @@ open Trivalent Consequence
   | .disj => C.disj
   | .cond => C.cond
 
+/-- The interpretation of the connectives by the trivalent connectives `C`, with Kleene's
+negation. -/
+def _root_.Trivalent.Connectives.interpretation (C : Connectives) :
+    Interpretation Connective Trivalent :=
+  ⟨(·ᶜ), Connective.table C⟩
+
+@[simp] theorem _root_.Trivalent.Connectives.interpretation_neg (C : Connectives) (x : Trivalent) :
+    C.interpretation.neg x = xᶜ := rfl
+
+@[simp] theorem _root_.Trivalent.Connectives.interpretation_bin (C : Connectives) (c : Connective)
+    (x y : Trivalent) : C.interpretation.bin c x y = c.table C x y := rfl
+
+/-- The Strong Kleene interpretation. -/
+abbrev Interpretation.strongKleene : Interpretation Connective Trivalent :=
+  Connectives.strongKleene.interpretation
+
+/-- The Weak Kleene interpretation. -/
+abbrev Interpretation.weakKleene : Interpretation Connective Trivalent :=
+  Connectives.weakKleene.interpretation
+
+/-- The Middle Kleene interpretation. -/
+abbrev Interpretation.middleKleene : Interpretation Connective Trivalent :=
+  Connectives.middleKleene.interpretation
+
 /-- A trivalent model assigns a value to each atom. -/
 abbrev Model (Atom : Type*) := Atom → Trivalent
 
@@ -84,26 +109,24 @@ namespace Formula
 
 variable {Atom : Type*}
 
-/-- The value of a formula under the connectives `C` in the model `M`. -/
-def eval (C : Connectives) (M : Model Atom) : Formula Connective Atom → Trivalent :=
-  lift (·ᶜ) (Connective.table C) M
-
 section Eval
 
 variable (C : Connectives) (M : Model Atom)
 
-@[simp] theorem eval_atom (a : Atom) : eval C M (.atom a) = M a := rfl
-
-@[simp] theorem eval_neg (φ : Formula Connective Atom) : eval C M (.neg φ) = (eval C M φ)ᶜ := rfl
+@[simp] theorem eval_compl (φ : Formula Connective Atom) :
+    eval C.interpretation M (.neg φ) = (eval C.interpretation M φ)ᶜ := rfl
 
 @[simp] theorem eval_conj (φ ψ : Formula Connective Atom) :
-    eval C M (.conj φ ψ) = C.conj (eval C M φ) (eval C M ψ) := rfl
+    eval C.interpretation M (.conj φ ψ) =
+      C.conj (eval C.interpretation M φ) (eval C.interpretation M ψ) := rfl
 
 @[simp] theorem eval_disj (φ ψ : Formula Connective Atom) :
-    eval C M (.disj φ ψ) = C.disj (eval C M φ) (eval C M ψ) := rfl
+    eval C.interpretation M (.disj φ ψ) =
+      C.disj (eval C.interpretation M φ) (eval C.interpretation M ψ) := rfl
 
 @[simp] theorem eval_cond (φ ψ : Formula Connective Atom) :
-    eval C M (.cond φ ψ) = C.cond (eval C M φ) (eval C M ψ) := rfl
+    eval C.interpretation M (.cond φ ψ) =
+      C.cond (eval C.interpretation M φ) (eval C.interpretation M ψ) := rfl
 
 end Eval
 
@@ -118,7 +141,7 @@ theorem eval_ofBool (v : Atom → Bool) (φ : Formula Connective Atom) :
     eval .strongKleene (Model.ofBool v) φ = ofProp (evalBool v φ) := by
   induction φ with
   | atom a => rfl
-  | neg φ ih => rw [eval_neg, evalBool_neg, ih]; cases evalBool v φ <;> decide
+  | neg φ ih => rw [eval_compl, evalBool_neg, ih]; cases evalBool v φ <;> decide
   | bin b φ ψ ihφ ihψ =>
     cases b
     · rw [eval_conj, ihφ, ihψ]; exact (strongKleene_ofProp _ _).1
@@ -129,7 +152,7 @@ theorem eval_ofBool (v : Atom → Bool) (φ : Formula Connective Atom) :
 
 /-- The value of a formula depends only on the values of its atoms. -/
 theorem dependsOn_eval (C : Connectives) (φ : Formula Connective Atom) :
-    DependsOn (fun M : Model Atom ↦ eval C M φ) φ.atoms := by
+    DependsOn (fun M : Model Atom ↦ eval C.interpretation M φ) φ.atoms := by
   induction φ with
   | atom a => exact fun _ _ h ↦ h a rfl
   | neg φ ih => exact fun _ _ h ↦ congrArg compl (ih h)
@@ -168,8 +191,9 @@ theorem exists_eval_strongKleene_eq_meetWeak (a b : Atom) :
     ∃ φ : Formula Connective Atom, ∀ M : Model Atom,
       eval .strongKleene M φ = meetWeak (M a) (M b) :=
   ⟨((atom a).conj (atom b)).disj ((atom a).conj (atom a).neg) |>.disj ((atom b).conj (atom b).neg),
-    fun M ↦ by simp only [eval_disj, eval_conj, eval_neg, eval_atom, Connectives.strongKleene_conj,
-      Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
+    fun M ↦ by
+      simp only [eval_disj, eval_conj, eval_compl, eval_atom, Connectives.strongKleene_conj,
+        Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
 
 /-- The Strong Kleene connectives define Weak Kleene disjunction, as
 `(a ∨ b) ∧ (a ∨ ¬a) ∧ (b ∨ ¬b)`. -/
@@ -177,15 +201,16 @@ theorem exists_eval_strongKleene_eq_joinWeak (a b : Atom) :
     ∃ φ : Formula Connective Atom, ∀ M : Model Atom,
       eval .strongKleene M φ = joinWeak (M a) (M b) :=
   ⟨((atom a).disj (atom b)).conj ((atom a).disj (atom a).neg) |>.conj ((atom b).disj (atom b).neg),
-    fun M ↦ by simp only [eval_disj, eval_conj, eval_neg, eval_atom, Connectives.strongKleene_conj,
-      Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
+    fun M ↦ by
+      simp only [eval_disj, eval_conj, eval_compl, eval_atom, Connectives.strongKleene_conj,
+        Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
 
 /-- A formula is realized at a designation standard when its value under the connectives clears
 the threshold, so with the strong Kleene connectives `Realize .strongKleene M .k3` is strong Kleene
 satisfaction and `Realize .strongKleene M .lp` is Priest's LP. -/
 def Realize (C : Connectives) (M : Model Atom) (d : Trivalent.Designation)
     (φ : Formula Connective Atom) : Prop :=
-  d.threshold ≤ eval C M φ
+  d.threshold ≤ eval C.interpretation M φ
 
 @[inherit_doc] scoped notation:50 M " ⊨[" C ", " d "] " φ => Formula.Realize C M d φ
 
@@ -197,7 +222,7 @@ variable (C : Connectives) (M : Model Atom) (d : Trivalent.Designation)
 /-- Negation swaps the designation standards at the level of formulas, under any connectives. -/
 @[simp] theorem realize_neg (φ : Formula Connective Atom) :
     (M ⊨[C, d] Formula.neg φ) ↔ ¬(M ⊨[C, d.dual] φ) := by
-  have h := Trivalent.Designation.dual_threshold_le_compl_iff d.dual (eval C M φ)
+  have h := Trivalent.Designation.dual_threshold_le_compl_iff d.dual (eval C.interpretation M φ)
   rwa [Trivalent.Designation.dual_dual] at h
 
 /-- Each standard is dual to the other along negation ([cobreros-etal-2012], Definition 20). -/
