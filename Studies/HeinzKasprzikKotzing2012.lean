@@ -159,13 +159,6 @@ theorem language_eq_iInter_iff (hf : IsLatticeSpace f) {A : Set V} {c : V} :
       (h ▸ subset_iInter₂ fun _ hv ↦ language_mono (hd hv))⟩, fun h ↦ Set.ext fun x ↦ ?_⟩
   simp [le_isGLB_iff h, mem_lowerBounds]
 
-/-- Theorem 4.1: the grammars of a lattice space are ordered as their languages are. -/
-def languageEmbedding (hf : IsLatticeSpace f) : V ↪o Set W :=
-  .ofMapLEIff (language f) fun _ _ ↦ language_subset_language_iff hf
-
-@[simp] theorem coe_languageEmbedding (hf : IsLatticeSpace f) :
-    ⇑(languageEmbedding hf) = language f := rfl
-
 end LatticeSpace
 
 /-! ### Examples 2.4 and 2.8, and Table 1 -/
