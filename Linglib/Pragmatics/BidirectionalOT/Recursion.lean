@@ -10,6 +10,12 @@ against the pairs the hearer's side keeps and the hearer's against those the spe
 collects the pairs that `I` does not block for the speaker, the Q-principle, and `I` the pairs
 that `Q` does not block for the hearer, the I-principle.
 
+The recursion has a solution for every pair of preferences, as a fixed point of a monotone map.
+When each of the two has a transitive preference well-founded on the generator, the two sides of
+a solution meet in a stable set of the generator. So a stable set exists even where the
+preference of either is not well-founded, and the speaker and the hearer rank the pairs against
+each other; it is then a stable matching of forms with meanings, and need not be the only one.
+
 ## Main definitions
 
 * `BidirectionalOT.IsWeakSolution`: a solution of the mutual recursion.
@@ -20,13 +26,17 @@ that `Q` does not block for the hearer, the I-principle.
   the mutual recursion is one step of the speaker's side.
 * `BidirectionalOT.IsWeakSolution.unique`: a well-founded preference gives the mutual recursion at
   most one solution.
-* `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when each of the two has transitive
-  preferences, the pairs satisfying both principles of the recursion are the super-optimal pairs.
+* `BidirectionalOT.IsWeakSolution.isStableSet_inter`: when each of the two has a transitive and
+  well-founded preference, the pairs satisfying both principles are a stable set.
+* `BidirectionalOT.exists_isStableSet`: a stable set then exists.
+* `BidirectionalOT.IsWeakSolution.inter_eq_superoptimalSet`: when the preference of either is
+  well-founded as well, the pairs satisfying both principles are the super-optimal pairs.
 
 ## References
 
 * [blutner-2000]
 * [jaeger-2002]
+* [gale-shapley-1962]
 -/
 
 @[expose] public section
@@ -122,14 +132,16 @@ private theorem dominates_inter_iff {r : F × M → F × M → Prop} [IsTrans (F
 
 variable [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hearer]
 
-/-- The pairs satisfying both principles are a fixed point of the blocking step. -/
-theorem isFixedPt_inter (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I) :
-    IsFixedPt (undominated P.any pairs) (Q ∩ I) := by
+/-- When each of the two has a transitive preference well-founded on the generator, the pairs
+satisfying both principles are a stable set of the generator under the preference of either. The
+preference of either need not be well-founded. -/
+theorem isStableSet_inter (hs : pairs.WellFoundedOn P.speaker)
+    (hh : pairs.WellFoundedOn P.hearer) (h : IsWeakSolution pairs P Q I) :
+    IsStableSet P.any pairs (Q ∩ I) := by
+  change undominated P.any pairs (Q ∩ I) = Q ∩ I
   ext p
-  have hq := dominates_inter_iff (r := P.speaker) (p := p)
-    (hwf.mono (fun _ _ ↦ Or.inl) subset_rfl) h.1 h.right_subset
-  have hi := dominates_inter_iff (r := P.hearer) (p := p)
-    (hwf.mono (fun _ _ ↦ Or.inr) subset_rfl) h.2 h.left_subset
+  have hq := dominates_inter_iff (r := P.speaker) (p := p) hs h.1 h.right_subset
+  have hi := dominates_inter_iff (r := P.hearer) (p := p) hh h.2 h.left_subset
   rw [Set.inter_comm] at hi
   simp only [mem_undominated, Set.mem_inter_iff, h.mem_left, h.mem_right, dominates_any_iff,
     not_or, hq, hi]
@@ -140,9 +152,26 @@ generator, the pairs satisfying both principles of the mutual recursion are exac
 super-optimal pairs. -/
 theorem inter_eq_superoptimalSet (hwf : pairs.WellFoundedOn P.any)
     (h : IsWeakSolution pairs P Q I) : Q ∩ I = superoptimalSet pairs P :=
-  eq_superoptimalSet_of_isStableSet pairs P hwf (h.isFixedPt_inter hwf)
+  eq_superoptimalSet_of_isStableSet pairs P hwf
+    (h.isStableSet_inter (hwf.mono (fun _ _ ↦ Or.inl) subset_rfl)
+      (hwf.mono (fun _ _ ↦ Or.inr) subset_rfl))
 
 end IsWeakSolution
+
+/-- A stable set exists whenever each of the two has a transitive preference well-founded on the
+generator, as when each ranks finitely many pairs: the mutual recursion has a solution for every
+pair of preferences, and its two sides meet in a stable set. -/
+theorem exists_isStableSet [IsTrans (F × M) P.speaker] [IsTrans (F × M) P.hearer]
+    (hs : pairs.WellFoundedOn P.speaker) (hh : pairs.WellFoundedOn P.hearer) :
+    ∃ V, IsStableSet P.any pairs V :=
+  let ⟨_, _, h⟩ := exists_isWeakSolution pairs P
+  ⟨_, h.isStableSet_inter hs hh⟩
+
+/-- A finite generator has a stable set under any two strict rankings, by the speaker and by the
+hearer. -/
+theorem exists_isStableSet_of_finite [IsStrictOrder (F × M) P.speaker]
+    [IsStrictOrder (F × M) P.hearer] (h : pairs.Finite) : ∃ V, IsStableSet P.any pairs V :=
+  exists_isStableSet pairs P h.wellFoundedOn h.wellFoundedOn
 
 end Weak
 
