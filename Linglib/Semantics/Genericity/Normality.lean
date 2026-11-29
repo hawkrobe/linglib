@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Semantics.Quantifier.Basic
+public import Mathlib.Algebra.Group.Idempotent
 
 /-!
 # Normality and the generic operator
@@ -170,6 +171,27 @@ theorem comp_le_right (N M : Normality X) : N.comp M ≤ M :=
 /-- GEN over the normal cases of the restrictor is GEN of the normality composed with itself. -/
 theorem gen_normal : N.gen (N.normal R) S ↔ (N.comp N).gen R S := Iff.rfl
 
+/-- Normalities form a monoid under composition, with the greatest normality as the unit. -/
+instance : Monoid (Normality X) where
+  mul := comp
+  one := ⊤
+  mul_assoc := comp_assoc
+  one_mul := top_comp
+  mul_one := comp_top
+
+theorem mul_def (N M : Normality X) : N * M = N.comp M := rfl
+
+theorem one_def : (1 : Normality X) = ⊤ := rfl
+
+/-- Under an idempotent normality, GEN restricted to the normal cases of a restrictor is GEN
+restricted to it. -/
+theorem gen_normal_iff (h : IsIdempotentElem N) : N.gen (N.normal R) S ↔ N.gen R S := by
+  rw [gen_normal, ← mul_def, h.eq]
+
+/-- GEN weakens with its restrictor exactly when the normal cases grow with it. -/
+theorem restrictorAntitone_gen_iff : N.gen.RestrictorAntitone ↔ Monotone N.normal :=
+  ⟨fun h _ R' hRR' ↦ h (N.normal R') hRR' subset_rfl, fun h _ _ _ hRR' hS ↦ (h hRR').trans hS⟩
+
 /-! ### Normal cases in a fixed set -/
 
 /-- The normality of a fixed set of cases `B`: the normal cases of `R` are its cases in `B`. -/
@@ -187,6 +209,9 @@ theorem monotone_normal_restrict (B : Set X) : Monotone (restrict B).normal :=
 @[simp]
 theorem restrict_comp_restrict (B : Set X) : (restrict B).comp (restrict B) = restrict B :=
   Normality.ext <| funext fun _ ↦ by simp
+
+theorem isIdempotentElem_restrict (B : Set X) : IsIdempotentElem (restrict B) :=
+  restrict_comp_restrict B
 
 /-- A normality selects the cases in a fixed set exactly when it is monotone and a normal case of
 a set is a normal case of every subset it belongs to. -/
@@ -210,6 +235,9 @@ def minimals (p : Preorder X) : Normality X :=
 theorem minimals_comp_minimals (p : Preorder X) : (minimals p).comp (minimals p) = minimals p :=
   Normality.ext <| funext fun _ ↦ (p.minimals_subset _).antisymm fun _ ha ↦
     ⟨ha, fun _ hb hba ↦ ha.2 hb.1 hba⟩
+
+theorem isIdempotentElem_minimals (p : Preorder X) : IsIdempotentElem (minimals p) :=
+  minimals_comp_minimals p
 
 /-- A normality selects the minimal cases of a well-founded total preorder exactly when its GEN is
 rational and no nonempty restrictor has the empty matrix. -/
