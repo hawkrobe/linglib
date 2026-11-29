@@ -115,6 +115,12 @@ lemma takeAt_of_length_le {k : ℕ} {xs : List α} (h : xs.length ≤ k) :
   | left => exact List.take_of_length_le h
   | right => exact List.rtake_of_length_le h
 
+lemma eq_of_takeAt_eq_of_length_lt {k : ℕ} {xs ys : List α} (h : e.takeAt k xs = e.takeAt k ys)
+    (hk : xs.length < k) : xs = ys := by
+  have hlen := congrArg List.length h
+  rw [length_takeAt, length_takeAt] at hlen
+  rwa [takeAt_of_length_le e hk.le, takeAt_of_length_le e (by omega)] at h
+
 lemma takeAt_idem : e.takeAt k (e.takeAt k xs) = e.takeAt k xs :=
   takeAt_of_length_le e (by rw [length_takeAt]; exact min_le_left _ _)
 

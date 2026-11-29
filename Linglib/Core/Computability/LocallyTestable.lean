@@ -192,7 +192,7 @@ theorem IsReverseDefinite.isStarFree (h : L.IsReverseDefinite k) : L.IsStarFree 
 
 /-- Over a finite alphabet finite and cofinite languages are star-free. -/
 theorem IsFiniteOrCofinite.isStarFree (h : L.IsFiniteOrCofinite) : L.IsStarFree :=
-  let ⟨⟨_, hD⟩, _⟩ := h.exists_isDefinite_and_isReverseDefinite
+  let ⟨_, hD, _⟩ := h.exists_isDefinite_and_isReverseDefinite
   hD.isStarFree
 
 end Finite

@@ -261,13 +261,13 @@ theorem onTier_ofPrefix_mem_multitierReverseDefinite (hk : xs.length ≤ k) :
 
 theorem onTier_singleton_mem_multitierDefinite (hk : xs.length < k) :
     onTier T {xs} ∈ multitierDefinite k :=
-  onTier_mem_multitier T ((isDefinite_succ_of_forall_length_le
-    fun _ hw ↦ le_of_eq (congrArg List.length hw)).mono hk)
+  onTier_mem_multitier T
+    (isDefinite_of_forall_length_lt fun _ hw ↦ (congrArg List.length hw).trans_lt hk)
 
 theorem onTier_singleton_mem_multitierReverseDefinite (hk : xs.length < k) :
     onTier T {xs} ∈ multitierReverseDefinite k :=
-  onTier_mem_multitier T ((isReverseDefinite_succ_of_forall_length_le
-    fun _ hw ↦ le_of_eq (congrArg List.length hw)).mono hk)
+  onTier_mem_multitier T
+    (isReverseDefinite_of_forall_length_lt fun _ hw ↦ (congrArg List.length hw).trans_lt hk)
 
 theorem onTier_singleton_mem_multitierFiniteOrCofinite :
     onTier T {xs} ∈ multitierFiniteOrCofinite :=
