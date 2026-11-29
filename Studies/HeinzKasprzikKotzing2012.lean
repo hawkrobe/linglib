@@ -46,7 +46,8 @@ form an arbitrary type `W`, of which the paper's `Σ*` is an instance.
 The characterization by learners takes the class to be all the languages the learner identifies.
 The characterization by least languages has two clauses: each finite set of words has a least
 language containing it, and each language is the least containing some finite set. The theorems of
-the section on those conditions show what each clause excludes.
+the section on those conditions show what each clause excludes. The sufficient condition by
+closure under intersection is stated for a learner whose conjectures lie in the class.
 
 A strictly local grammar is a set of factors of the word padded with boundary symbols, in place of
 the paper's product of prefix, suffix and interior factor spaces. The subsequence sets of words
@@ -55,9 +56,8 @@ by finite sets of permitted subsequences.
 
 ## TODO
 
-The order embedding between lattice spaces with nested classes, the closure properties of a
-lattice class in terms of its semilattice, the sufficient condition by closure under
-intersection, the pattern languages, monomials and function-distinguishable classes, the query
+The order embedding between lattice spaces with nested classes, the closure of a lattice class
+under unions, complements and reversal in terms of its semilattice, the pattern languages, monomials and function-distinguishable classes, the query
 complexity and the VC-dimension characterization are not formalized.
 
 ## References
@@ -150,6 +150,14 @@ theorem language_subset_language_iff (hf : IsLatticeSpace f) {a b : V} :
   refine ⟨fun h ↦ ?_, fun h ↦ language_mono h⟩
   obtain ⟨D, rfl⟩ := hf a
   exact Finset.sup_le fun _ hx ↦ h (subset_language_finset_sup D hx)
+
+-- Lemma 4.4(v) and Theorem 4.5(iii), (iv): intersections of languages are infima of grammars.
+theorem language_eq_iInter_iff (hf : IsLatticeSpace f) {A : Set V} {c : V} :
+    language f c = ⋂ v ∈ A, language f v ↔ IsGLB A c := by
+  refine ⟨fun h ↦ ⟨fun v hv ↦ (language_subset_language_iff hf).mp
+      (h.le.trans (biInter_subset_of_mem hv)), fun d hd ↦ (language_subset_language_iff hf).mp
+      (h ▸ subset_iInter₂ fun _ hv ↦ language_mono (hd hv))⟩, fun h ↦ Set.ext fun x ↦ ?_⟩
+  simp [le_isGLB_iff h, mem_lowerBounds]
 
 /-- Theorem 4.1: the grammars of a lattice space are ordered as their languages are. -/
 def languageEmbedding (hf : IsLatticeSpace f) : V ↪o Set W :=
@@ -345,19 +353,7 @@ theorem isLatticeClass_iff_exists_learner [Countable W] {𝓛 : Set (Set W)} :
         rcases a with _ | x
         · exact (hsd _ _ (by simp)).subset
         · exact hmono _ x
-    have hstay : ∀ ρ τ : List (Option W), content τ ⊆ h ρ → h (ρ ++ τ) = h ρ := fun ρ τ ↦ by
-      induction τ using List.reverseRecOn with
-      | nil => simp
-      | append_singleton τ a ih =>
-        intro hτ
-        rw [content_append] at hτ
-        have hρ := ih (subset_union_left.trans hτ)
-        rw [← List.append_assoc]
-        rcases a with _ | x
-        · rw [← hρ]; exact hsd _ _ (by simp)
-        · by_contra hne
-          have hx : x ∈ h ρ := hτ (Or.inr (by simp))
-          exact hcv (ρ ++ τ) x (fun e ↦ hne (e.symm.trans hρ)) (hρ ▸ hx)
+    have hstay := hsd.apply_append hcv
     have hleast : ∀ ρ : List (Option W), IsLeast {L | Identifies h L ∧ content ρ ⊆ L} (h ρ) := by
       intro ρ
       refine ⟨⟨fun t ht ↦ ?_, hcons ρ⟩, ?_⟩
@@ -386,6 +382,29 @@ theorem isLatticeClass_iff_exists_learner [Countable W] {𝓛 : Set (Set W)} :
       have hlst := hleast (t.take n)
       rw [hn, ← hD] at hlst
       exact hlst
+
+-- Proposition 4.8, for a learner whose conjectures lie in the class.
+theorem isLeast_apply_of_inter_mem [Countable W] {𝓛 : Set (Set W)} {h : Learner W}
+    (hinter : ∀ L ∈ 𝓛, ∀ M ∈ 𝓛, L ∩ M ∈ 𝓛) (hsd : IsSetDriven h) (hcons : IsConsistent h)
+    (hcv : IsConservative h) (hmem : ∀ σ, h σ ∈ 𝓛) (hid : ∀ L ∈ 𝓛, Identifies h L)
+    (σ : List (Option W)) : IsLeast {L ∈ 𝓛 | content σ ⊆ L} (h σ) :=
+  ⟨⟨hmem σ, hcons σ⟩, fun _ ⟨hL, hσ⟩ ↦ inter_eq_left.mp <| .symm <|
+    (hid _ (hinter _ (hmem σ) _ hL)).apply_eq hsd hcv (subset_inter (hcons σ) hσ)
+      inter_subset_left⟩
+
+-- Proposition 4.8
+theorem isLatticeClass_of_inter_mem [Countable W] {𝓛 : Set (Set W)} {h : Learner W}
+    (hinter : ∀ L ∈ 𝓛, ∀ M ∈ 𝓛, L ∩ M ∈ 𝓛) (hsd : IsSetDriven h) (hcons : IsConsistent h)
+    (hcv : IsConservative h) (hmem : ∀ σ, h σ ∈ 𝓛) (hid : ∀ L ∈ 𝓛, Identifies h L) :
+    IsStronglyMonotone h ∧ IsLatticeClass 𝓛 := by
+  have hmono : IsStronglyMonotone h := fun σ x ↦
+    (isLeast_apply_of_inter_mem hinter hsd hcons hcv hmem hid σ).2
+      ⟨hmem _, subset_trans (by simp) (hcons (σ ++ [some x]))⟩
+  refine ⟨hmono, isLatticeClass_iff_exists_learner.mpr ⟨h, hsd, hcons, hcv, hmono,
+    Subset.antisymm (fun L hL ↦ ?_) hid⟩⟩
+  obtain ⟨t, ht⟩ := Text.exists_content_eq L
+  obtain ⟨n, hn⟩ := (hL t ht).exists
+  exact hn ▸ hmem _
 
 /-! ### The conditions of Theorem 4.7 -/
 

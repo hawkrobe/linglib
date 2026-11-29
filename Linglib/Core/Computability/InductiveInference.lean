@@ -377,6 +377,40 @@ def IsStronglyMonotone : Prop := ∀ σ x, φ σ ⊆ φ (σ ++ [some x])
 
 end Properties
 
+section
+
+variable {φ : Learner α}
+
+/-- A set-driven conservative learner keeps its conjecture on data the conjecture contains. -/
+theorem IsSetDriven.apply_append (hsd : IsSetDriven φ) (hcv : IsConservative φ)
+    (σ : List (Option α)) : ∀ τ, content τ ⊆ φ σ → φ (σ ++ τ) = φ σ := fun τ ↦ by
+  induction τ using List.reverseRecOn with
+  | nil => simp
+  | append_singleton τ a ih =>
+    intro hτ
+    rw [content_append] at hτ
+    have hσ := ih (subset_union_left.trans hτ)
+    rw [← List.append_assoc]
+    rcases a with _ | x
+    · rw [← hσ]; exact hsd _ _ (by simp)
+    · by_contra hne
+      exact hcv (σ ++ τ) x (fun e ↦ hne (e.symm.trans hσ)) (hσ ▸ hτ (Or.inr (by simp)))
+
+/-- A set-driven conservative learner that identifies `L` already conjectures `L` on any data
+from `L` on which its conjecture contains `L`. -/
+theorem Identifies.apply_eq [Countable α] {L : Set α} (hL : Identifies φ L)
+    (hsd : IsSetDriven φ) (hcv : IsConservative φ) {σ : List (Option α)} (h₁ : content σ ⊆ L)
+    (h₂ : L ⊆ φ σ) : φ σ = L := by
+  obtain ⟨t, ht⟩ := Text.exists_content_eq L
+  have htext : Text.content (σ ++ₛ t) = L := by
+    rw [Text.content_appendStream, ht, union_eq_right.mpr h₁]
+  obtain ⟨n, hn, hge⟩ := ((hL _ htext).and (eventually_ge_atTop σ.length)).exists
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hge
+  rwa [Text.take_appendStream,
+    hsd.apply_append hcv _ _ ((ht ▸ t.content_take_subset m).trans h₂)] at hn
+
+end
+
 /-! ### Closure learners -/
 
 section Closure
