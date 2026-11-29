@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Pragmatics.Probabilistic.Recursion
-public import Linglib.Pragmatics.Bidirectional
+public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -942,7 +942,7 @@ super-optimal under every harmony strictly monotone in markedness. -/
 theorem setOf_associates_eq_superoptimalSet (hα : 0 < α) (hC : C .short < C .long)
     [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) {β : Type*}
     [Preorder β] {f : Form × Meaning → β} (hf : StrictMono f) :
-    {p | Associates α C μ p} = BidirectionalOT.superoptimalSet Set.univ f := by
+    {p | Associates α C μ p} = BidirectionalOT.superoptimalSet Set.univ (.ofHarmony f) := by
   rw [BidirectionalOT.superoptimalSet_eq_graphOn _ iconicity hf Set.finite_univ.isWF
     (Set.subset_univ _)]
   have h := L1_fst_rare_lt α C μ hα hC hμ hr
