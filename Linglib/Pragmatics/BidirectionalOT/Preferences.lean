@@ -22,6 +22,8 @@ two orders gives the speaker the order on the forms and the hearer the order on 
 * `BidirectionalOT.Preferences.ofHarmony`: the preferences a harmony gives.
 * `BidirectionalOT.Preferences.ofOrders`: the preferences an order on the forms and an order on
   the meanings give.
+* `BidirectionalOT.Preferences.ofCosts`: the preferences a cost of the forms and a cost of the
+  meanings give.
 * `BidirectionalOT.Preferences.comap`: the preferences pulled back along a map of pairs.
 
 ## Main results
@@ -97,6 +99,14 @@ the lesser form for a meaning and the hearer the lesser meaning for a form. -/
 def ofOrders [LT F] [LT M] : Preferences F M where
   speaker q p := SameMeaning q p ∧ q.1 < p.1
   hearer q p := SameForm q p ∧ q.2 < p.2
+
+/-- The preferences a cost of the forms and a cost of the meanings give: the speaker prefers the
+form of lesser cost for a meaning and the hearer the meaning of lesser cost for a form. -/
+def ofCosts {β : Type*} [LT α] [LT β] (c : F → α) (d : M → β) : Preferences F M where
+  speaker q p := SameMeaning q p ∧ c q.1 < c p.1
+  hearer q p := SameForm q p ∧ d q.2 < d p.2
+
+theorem ofCosts_id [LT F] [LT M] : ofCosts (id : F → F) (id : M → M) = ofOrders := rfl
 
 section Harmony
 

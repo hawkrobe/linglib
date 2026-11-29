@@ -36,8 +36,11 @@ bidirection to equilibrium.
   versions commute with the image under any map of pairs, for the preferences pulled back along
   it, and `BidirectionalOT.superoptimalSet_union` with the union of generators between which
   there are no preferences.
-* `BidirectionalOT.image_superoptimalSet_eq_self`: a symmetry of the generator and of the
-  preferences is a symmetry of the super-optimal pairs.
+* `BidirectionalOT.image_strongOptimalSet_eq_self`, `BidirectionalOT.image_superoptimalSet_eq_self`:
+  a symmetry of the generator and of the preferences is a symmetry of the strongly optimal and of
+  the super-optimal pairs.
+* `BidirectionalOT.strongOptimalSet_congr`, `BidirectionalOT.superoptimalSet_congr`: the two
+  versions depend on the preferences only between the pairs of the generator.
 
 ## Implementation notes
 
@@ -239,6 +242,34 @@ theorem image_superoptimalSet_eq_self (g : F × M → F × M) (hpairs : g '' pai
     g '' superoptimalSet pairs P = superoptimalSet pairs P := by
   have h := image_superoptimalSet g pairs P (hpairs.symm ▸ hwf)
   rwa [hP, hpairs] at h
+
+theorem image_strongOptimalSet_eq_self (g : F × M → F × M) (hpairs : g '' pairs = pairs)
+    (hP : P.comap g = P) : g '' strongOptimalSet pairs P = strongOptimalSet pairs P := by
+  have h := image_strongOptimalSet g pairs P
+  rwa [hP, hpairs] at h
+
+/-- Strong bidirection depends on the preferences only between the pairs of the generator. -/
+theorem strongOptimalSet_congr {P' : Preferences F M}
+    (h : ∀ q ∈ pairs, ∀ p ∈ pairs, P.any q p ↔ P'.any q p) :
+    strongOptimalSet pairs P = strongOptimalSet pairs P' :=
+  unblockedSet_congr pairs h
+
+/-- Weak bidirection depends on the preferences only between the pairs of the generator. -/
+theorem superoptimalSet_congr {P' : Preferences F M}
+    (h : ∀ q ∈ pairs, ∀ p ∈ pairs, P.any q p ↔ P'.any q p)
+    (hwf : pairs.WellFoundedOn P.any) : superoptimalSet pairs P = superoptimalSet pairs P' := by
+  have hrel : (fun a b ↦ P'.any a b ∧ a ∈ pairs ∧ b ∈ pairs) =
+      fun a b ↦ P.any a b ∧ a ∈ pairs ∧ b ∈ pairs :=
+    funext fun a ↦ funext fun b ↦ propext
+      ⟨fun ⟨h₁, ha, hb⟩ ↦ ⟨(h a ha b hb).2 h₁, ha, hb⟩,
+        fun ⟨h₁, ha, hb⟩ ↦ ⟨(h a ha b hb).1 h₁, ha, hb⟩⟩
+  have hwf' : pairs.WellFoundedOn P'.any := by
+    rw [Set.wellFoundedOn_iff, hrel]
+    exact Set.wellFoundedOn_iff.1 hwf
+  refine eq_superoptimalSet_of_isFixedPt pairs P' hwf' ?_
+  rw [IsFixedPt, ← unblockedSet_congr pairs fun q hq p hp ↦
+    h q (superoptimalSet_subset pairs P hq) p hp]
+  exact isFixedPt_superoptimalSet pairs P hwf
 
 /-- Relabelling forms and meanings injectively relabels the super-optimal pairs of a harmony. -/
 theorem superoptimalSet_image [LT α] {f : F × M → α} {F' : Type*} {M' : Type*} {φ : F' → F}

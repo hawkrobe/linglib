@@ -92,6 +92,13 @@ theorem image_unblockedSet {Y : Type*} (g : X → Y) (r : Y → Y → Prop) (G S
   · rintro ⟨⟨p, hp, rfl⟩, hb⟩
     exact ⟨p, ⟨hp, fun ⟨q, hq, hr⟩ ↦ hb ⟨g q, ⟨q, hq, rfl⟩, hr⟩⟩, rfl⟩
 
+/-- The blocking step depends on the relation only between the members of the set that blocks
+and the members of `G`. -/
+theorem unblockedSet_congr {r₁ r₂ : X → X → Prop} (h : ∀ q ∈ S, ∀ p ∈ G, r₁ q p ↔ r₂ q p) :
+    unblockedSet r₁ G S = unblockedSet r₂ G S :=
+  Set.ext fun p ↦ and_congr_right fun hp ↦ not_congr <| exists_congr fun q ↦
+    and_congr_right fun hq ↦ h q hq p hp
+
 end Blocks
 
 end BidirectionalOT
