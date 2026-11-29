@@ -15,8 +15,7 @@ no surviving pair blocks.
 The rest of the theory is in the files beside this one: the mutual recursion of the speaker's and
 the hearer's side in `Recursion`, the cumulative construction from a harmony in `Stages`, the
 division of pragmatic labour in `DivisionOfLabour`, and the two sets as `Finset`s in `Computable`.
-`Ranking` relates the two sides to the evaluation of optimality theory, and `Game` strong
-bidirection to equilibrium.
+`Ranking` relates the two sides to the evaluation of optimality theory.
 
 ## Main definitions
 

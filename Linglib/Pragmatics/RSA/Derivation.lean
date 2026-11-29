@@ -10,7 +10,7 @@ The utterances a speaker chooses among are derivations of the sentence type in a
 rules, and the denotation of an utterance is the proposition its derivation has for a value in a
 structure. The listener sees a derivation only through this value: two derivations with the same
 value are read alike by the literal listener and at every level of the recursion, whatever their
-costs. The generator of the denotations pairs a derivation with the states of its proposition.
+costs.
 
 ## Main definitions
 
@@ -49,9 +49,6 @@ variable {T : Type u} {L : Language.{u, v} T} {It : T → Type w} {D : T → Typ
 def denotation (u : U) : Set W := toProp ((form u).realize M ρ)
 
 variable {M ρ toProp form} {u u' : U} {w : W}
-
-theorem mem_generator_denotation :
-    (u, w) ∈ generator (denotation M ρ toProp form) ↔ w ∈ toProp ((form u).realize M ρ) := .rfl
 
 variable [MeasurableSpace W] [MeasurableSpace U] [Countable U] [MeasurableSingletonClass U]
   {μ : Measure W}
