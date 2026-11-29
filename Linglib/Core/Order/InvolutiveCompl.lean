@@ -19,7 +19,7 @@ the two properties alone. Birkhoff calls the operation an involution, and Kalman
 that has one a lattice with involution.
 
 With distributivity an involutive complement gives the De Morgan and Kleene algebras, and with
-non-contradiction the ortholattices. A Boolean algebra is both.
+non-contradiction, `a ⊓ aᶜ = ⊥`, the ortholattices. A Boolean algebra is both.
 
 ## Main definitions
 
@@ -36,9 +36,7 @@ non-contradiction the ortholattices. A Boolean algebra is both.
 
 ## Implementation notes
 
-The De Morgan and Kleene algebras are in `Core/Order/DeMorganAlgebra/` and the ortholattices in
-`Core/Order/Ortholattice.lean`; the involutive complement is what the two branches share between
-mathlib's lattices and `BooleanAlgebra`.
+The De Morgan and Kleene algebras are in `Core/Order/DeMorganAlgebra/`.
 
 The lemmas are protected in the `InvolutiveCompl` namespace because the root names (`compl_compl`,
 `compl_sup`, ...) belong to mathlib's Boolean and Heyting API. Upstream, the Boolean ones would be

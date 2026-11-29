@@ -7,7 +7,7 @@ public import Linglib.Core.Probability.Decision.ValueOfInformation
 public import Linglib.Data.Examples.HawkinsEtAl2025
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Pragmatics.Agent.InversePlanning
-public import Linglib.Pragmatics.Probabilistic.Literal
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Hawkins, Tsvilodub, Bergey, Goodman and Franke (2025): Relevant answers to polar questions

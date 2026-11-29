@@ -121,7 +121,8 @@ theorem strong_total_blocking (hf : StrictMono f) (hu : (.unmarked, .stereotypic
     (hm : (.marked, .stereotypical) ∈ G) :
     strongOptimalSet G (ofHarmony f) = {(.unmarked, .stereotypical)} := by
   ext ⟨a, b⟩
-  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, mem_unblockedSet, mem_singleton_iff]
+  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, Relation.core, Relation.mem_undominated,
+    mem_singleton_iff]
   refine ⟨fun ⟨_, hb⟩ ↦ ?_, ?_⟩
   · cases a <;> cases b
     · rfl
@@ -137,7 +138,7 @@ both mixed pairs, as stipulated in (10). -/
 theorem marked_marked_mem_strongOptimalSet_iff (hf : StrictMono f) :
     (.marked, .marked) ∈ strongOptimalSet G (ofHarmony f) ↔
       (.marked, .marked) ∈ G ∧ (.marked, .stereotypical) ∉ G ∧ (.unmarked, .marked) ∉ G := by
-  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, mem_unblockedSet]
+  rw [ofHarmony_eq_ofOrders hf, strongOptimalSet, Relation.core, Relation.mem_undominated]
   refine ⟨fun ⟨hG, hb⟩ ↦ ⟨hG, fun h ↦ hb ⟨_, h, .inr ⟨rfl, by decide⟩⟩,
     fun h ↦ hb ⟨_, h, .inl ⟨rfl, by decide⟩⟩⟩, fun ⟨hG, hs, hu⟩ ↦
       ⟨hG, fun ⟨⟨c, d⟩, hq, hpref⟩ ↦ ?_⟩⟩
@@ -290,7 +291,7 @@ theorem accommodation_blocked :
   decide
 
 theorem accommodation_blocked_is_Q :
-    Blocks (ofHarmony accidentAvoidA).speaker ↑(Finset.univ : Finset (Bool × Unit))
+    Relation.Dominates (ofHarmony accidentAvoidA).speaker ↑(Finset.univ : Finset (Bool × Unit))
       (true, ()) := by
   decide
 

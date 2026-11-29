@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Speaker
+public import Linglib.Pragmatics.RSA.Parse
 public import Mathlib.MeasureTheory.Function.EssSup
 
 /-!
@@ -146,6 +146,40 @@ theorem maximinSpeaker_real_singleton_lt_iff (hα : 0 ≤ α) (hb : ∃ w, b o {
     fun _ ↦ ENNReal.rpow_mul_ofReal_exp_ne_top hα (essInf_ne_top hb) _
 
 end MaxiMin
+
+/-! #### The MaxiMin speaker under uncertainty about the parse -/
+
+section Parse
+
+variable {ι : Type*} [MeasurableSpace ι] [MeasurableSingletonClass ι] [MeasurableSingletonClass W]
+  {L : ι → U → Measure W} {ν : Measure ι} {u : U} {w : W}
+
+omit [MeasurableSpace U] in
+/-- Under the belief `ν.prod (dirac w)` the essential infimum of the listener's mass is that of
+the parses' listeners at `w` under `ν`. -/
+theorem essInf_prod_dirac_parseListener [SFinite ν] :
+    essInf (fun p ↦ parseListener L u {p}) (ν.prod (Measure.dirac w)) =
+      essInf (fun i ↦ L i u {w}) ν := by
+  rw [Measure.prod_dirac]
+  refine ((measurableEmbedding_prod_mk_right w).essSup_map_measure (β := ℝ≥0∞ᵒᵈ)).trans ?_
+  simp only [Function.comp_def, parseListener_apply_singleton]
+  rfl
+
+variable [Fintype ι] [Fintype W] [Fintype U] [MeasurableSingletonClass U] [Countable O]
+  [MeasurableSingletonClass O] {α : ℝ} {C : U → ℝ} [∀ i u, IsFiniteMeasure (L i u)] {o : O}
+
+/-- The MaxiMin speaker never uses an utterance that a parse her prior allows rules out at her
+state. -/
+theorem maximinSpeaker_parseListener_apply_singleton_eq_zero_iff (f : O → W) (hα : 0 < α)
+    (hν : ∃ i, ν {i} ≠ 0) :
+    maximinSpeaker α C (parseListener L) (fun o ↦ ν.prod (Measure.dirac (f o))) o {u} = 0 ↔
+      ∃ i, ν {i} ≠ 0 ∧ L i u {f o} = 0 := by
+  obtain ⟨i, hi⟩ := hν
+  rw [maximinSpeaker_apply_singleton_eq_zero_iff (b := fun o ↦ ν.prod (Measure.dirac (f o))) hα
+      ⟨(i, f o), (Measure.prod_dirac_apply_singleton_ne_zero_iff ν _ _).2 ⟨hi, rfl⟩⟩,
+    exists_prod_dirac_parseListener_eq_zero_iff]
+
+end Parse
 
 end Pipeline
 

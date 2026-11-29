@@ -72,7 +72,7 @@
         {"name": "pPassages", "type": "option pvalue", "doc": "Its p-value, none where none is printed."}
       ],
       "rows": [
-        {"experiment": "Experiment 1", "measure": "passage", "effect": "name-name vs. pro-name and pro-pro", "statistic": "F", "bySubjects": "24.3", "pSubjects": "< 0.001", "byPassages": "26.0", "pPassages": "< 0.001", "note": "p. 319: F1(1, 11), F2(1, 11); 24 passages give the by-passages test 23 error degrees of freedom, as in F2(2, 46) for the effect of condition"},
+        {"experiment": "Experiment 1", "measure": "passage", "effect": "name-name vs. pro-name and pro-pro", "statistic": "F", "bySubjects": "24.3", "pSubjects": "< 0.001", "byPassages": "26.0", "pPassages": "< 0.001", "note": "p. 319: F1(1, 11), F2(1, 11)"},
         {"experiment": "Experiment 1", "measure": "passage", "effect": "pro-name vs. pro-pro", "statistic": "F", "bySubjects": null, "pSubjects": null, "byPassages": null, "pPassages": null, "note": "p. 319: F1(1, 11) < 1, F2(1, 11) < 1"},
         {"experiment": "Experiment 2A", "measure": "critical sentence", "effect": "pronominalizing Entity1", "statistic": "F", "bySubjects": null, "pSubjects": null, "byPassages": null, "pPassages": null, "note": "p. 326: F1(1, 15) < 1, F2(1, 23) < 1"},
         {"experiment": "Experiment 2A", "measure": "critical sentence", "effect": "pronominalizing Entity2", "statistic": "F", "bySubjects": "1.1", "pSubjects": "> 0.20", "byPassages": "1.4", "pPassages": "> 0.20", "note": "p. 326: F1(1, 15), F2(1, 23)"},

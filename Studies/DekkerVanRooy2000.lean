@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.BidirectionalOT.Game
+public import Linglib.Pragmatics.BidirectionalOT.Equilibrium
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Tactic.DeriveFintype
 
@@ -12,7 +12,7 @@ chooses a meaning, so that a profile of the game is a representation-meaning pai
 the pairs gives both players their preferences: the speaker compares the representations of one
 meaning and the hearer the meanings of one representation. With the harmony as a shared payoff,
 the Nash equilibria of the game are the strongly optimal pairs, and one exists whenever the
-harmonies are well-founded.
+harmonies are well-founded; both are stated with the theory of bidirectional optimality.
 
 Weak optimality is the same solution concept in another game. Updating the preferences removes
 what a player prefers to a profile that the other player leaves for an equilibrium. When the
@@ -22,10 +22,11 @@ has one equilibrium and its update two, the pronoun being paired with the disjoi
 
 ## Implementation notes
 
-* The interpretation game and its equilibria under a harmony, the paper's Observations 1 and 2,
-  are `BidirectionalOT.isEquilibrium_payoff_iff` and `BidirectionalOT.exists_isEquilibrium`. The players' preferences are `BidirectionalOT.Preferences`, a
-  strict relation on profiles for each, since the updated preferences come from no payoff, and a
-  Nash equilibrium of preferences is a strongly optimal pair of the full generator.
+* A profile is a pair, which `SignalingGame.profileEquiv` identifies with the combination of
+  strategies of `SignalingGame.IsEquilibrium`. The players' preferences are
+  `BidirectionalOT.Preferences`, a strict relation on profiles for each, since the updated
+  preferences come from no payoff, and a Nash equilibrium of preferences is a strongly optimal
+  pair of the full generator.
 * A linear order on harmonies is assumed where equilibrium is stated with payoffs, so that not
   being less harmonic is being at least as harmonic.
 
@@ -63,6 +64,20 @@ def _root_.BidirectionalOT.Preferences.of (P : Preferences F M) :
 /-- The Nash equilibria of preferences, the profiles to which no player prefers another: the
 strongly optimal pairs of the full generator. -/
 abbrev nash (P : Preferences F M) : Set (F × M) := strongOptimalSet univ P
+
+/-- Observation 1: the equilibria of the interpretation game of a harmony are the Nash equilibria
+of its preferences. -/
+theorem isEquilibrium_payoff_iff_mem_nash [LinearOrder α] {f : F × M → α}
+    {a : ∀ i, Action F M i} :
+    IsEquilibrium (payoff f) a ↔ profileEquiv a ∈ nash (ofHarmony f) :=
+  isEquilibrium_payoff_iff
+
+/-- Observation 2: the preferences of a harmony with well-founded values have a Nash
+equilibrium. -/
+theorem nash_ofHarmony_nonempty [LinearOrder α] [Nonempty F] [Nonempty M] {f : F × M → α}
+    (hf : (f '' univ).IsWF) : (nash (ofHarmony f)).Nonempty :=
+  let ⟨a, ha⟩ := exists_isEquilibrium hf
+  ⟨profileEquiv a, isEquilibrium_payoff_iff_mem_nash.1 ha⟩
 
 /-- (25): the updated preferences drop what a player prefers to a profile that the other player
 leaves for a Nash equilibrium. -/
@@ -184,7 +199,7 @@ theorem nash_iterate_updatePrefs_eq_superoptimalSet [LT α] [IsTrans α (· < ·
       exact hpx x hx i (hsurv i x p hx (htrans i x y p (hle i x y hxy) (hle i y p hy)))
     · obtain rfl : i = j.other := by cases i <;> cases j <;> first | rfl | exact absurd rfl hij
       exact hfix j y p hy x hx hxy
-  refine eq_superoptimalSet_of_isFixedPt univ P (wellFoundedOn_ofHarmony hf)
+  refine eq_superoptimalSet_of_isStableSet univ P (wellFoundedOn_ofHarmony hf)
     (Set.ext fun p ↦ ⟨fun hb ↦ ?_, fun hp ↦ ?_⟩)
   · by_contra hp
     obtain ⟨x, hx, i, hi⟩ := hblocked p hp

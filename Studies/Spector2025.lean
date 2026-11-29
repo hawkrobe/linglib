@@ -10,6 +10,7 @@ public import Linglib.Semantics.Composition.Readings
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Data.Examples.Spector2025
 public import Linglib.Semantics.Composition.Interpret
+public import Linglib.Pragmatics.RSA.Maximin
 
 /-!
 # Spector (2025): Supervaluationist RSA

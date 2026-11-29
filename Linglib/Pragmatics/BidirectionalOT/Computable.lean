@@ -31,7 +31,7 @@ so it needs no convergence hypothesis and `decide` stays shallow.
 
 namespace BidirectionalOT
 
-open Function OrderDual
+open Function OrderDual Relation
 open OrderHom hiding id
 
 universe u v
@@ -48,32 +48,34 @@ variable (pairs : Finset (F × M)) (P : Preferences F M)
   [DecidableRel P.speaker] [DecidableRel P.hearer] {S : Finset (F × M)} {p : F × M}
 
 /-- The pairs of `pairs` that `S` does not block. -/
-def unblocked (S : Finset (F × M)) : Finset (F × M) := pairs.filter fun p ↦ ¬ Blocks P.any ↑S p
+def undominatedFinset (S : Finset (F × M)) : Finset (F × M) :=
+  pairs.filter fun p ↦ ¬ Dominates P.any ↑S p
 
 variable {pairs P} in
-@[simp] theorem mem_unblocked : p ∈ unblocked pairs P S ↔ p ∈ pairs ∧ ¬ Blocks P.any ↑S p :=
+@[simp] theorem mem_undominatedFinset :
+    p ∈ undominatedFinset pairs P S ↔ p ∈ pairs ∧ ¬ Dominates P.any ↑S p :=
   Finset.mem_filter
 
-@[simp] theorem coe_unblocked :
-    (↑(unblocked pairs P S) : Set (F × M)) = unblockedSet P.any ↑pairs ↑S :=
+@[simp] theorem coe_undominatedFinset :
+    (↑(undominatedFinset pairs P S) : Set (F × M)) = undominated P.any ↑pairs ↑S :=
   Finset.coe_filter _ _
 
-theorem unblocked_subset : unblocked pairs P S ⊆ pairs := Finset.filter_subset _ _
+theorem undominatedFinset_subset : undominatedFinset pairs P S ⊆ pairs := Finset.filter_subset _ _
 
-theorem unblocked_antitone : Antitone (unblocked pairs P) := fun _ _ hST _ hp ↦
-  mem_unblocked.2 ⟨(mem_unblocked.1 hp).1,
-    fun hb ↦ (mem_unblocked.1 hp).2 (hb.mono (Finset.coe_subset.2 hST))⟩
+theorem undominatedFinset_antitone : Antitone (undominatedFinset pairs P) := fun _ _ hST _ hp ↦
+  mem_undominatedFinset.2 ⟨(mem_undominatedFinset.1 hp).1,
+    fun hb ↦ (mem_undominatedFinset.1 hp).2 (hb.mono (Finset.coe_subset.2 hST))⟩
 
 /-- Strong bidirection, computably. -/
-def strongOptimal : Finset (F × M) := unblocked pairs P pairs
+def strongOptimal : Finset (F × M) := undominatedFinset pairs P pairs
 
 variable {pairs P} in
 @[simp] theorem mem_strongOptimal :
-    p ∈ strongOptimal pairs P ↔ p ∈ pairs ∧ ¬ Blocks P.any ↑pairs p :=
-  mem_unblocked
+    p ∈ strongOptimal pairs P ↔ p ∈ pairs ∧ ¬ Dominates P.any ↑pairs p :=
+  mem_undominatedFinset
 
 theorem coe_strongOptimal : (↑(strongOptimal pairs P) : Set (F × M)) = strongOptimalSet ↑pairs P :=
-  coe_unblocked pairs P
+  coe_undominatedFinset pairs P
 
 variable [DecidableEq F] [DecidableEq M]
 
@@ -82,20 +84,22 @@ computation behind `superoptimal`. -/
 def superoptimalAux (S : Finset (F × M)) : ℕ → Finset (F × M)
   | 0 => S
   | n + 1 =>
-    if unblocked pairs P (unblocked pairs P S) = S then S
-    else superoptimalAux (unblocked pairs P (unblocked pairs P S)) n
+    if undominatedFinset pairs P (undominatedFinset pairs P S) = S then S
+    else superoptimalAux (undominatedFinset pairs P (undominatedFinset pairs P S)) n
 
 private theorem superoptimalAux_spec (S : Finset (F × M)) (n : ℕ) :
-    ∃ k ≤ n, superoptimalAux pairs P S n = (unblocked pairs P ∘ unblocked pairs P)^[k] S ∧
-      (IsFixedPt (unblocked pairs P ∘ unblocked pairs P) (superoptimalAux pairs P S n) ∨
+    ∃ k ≤ n, superoptimalAux pairs P S n =
+        (undominatedFinset pairs P ∘ undominatedFinset pairs P)^[k] S ∧
+      (IsFixedPt (undominatedFinset pairs P ∘ undominatedFinset pairs P)
+          (superoptimalAux pairs P S n) ∨
         k = n) := by
   induction n generalizing S with
   | zero => exact ⟨0, le_rfl, rfl, .inr rfl⟩
   | succ n ih =>
-    by_cases h : unblocked pairs P (unblocked pairs P S) = S
+    by_cases h : undominatedFinset pairs P (undominatedFinset pairs P S) = S
     · exact ⟨0, Nat.zero_le _, by simp [superoptimalAux, h],
         .inl (by simp [superoptimalAux, h, IsFixedPt])⟩
-    · obtain ⟨k, hk, hT, hfix⟩ := ih (unblocked pairs P (unblocked pairs P S))
+    · obtain ⟨k, hk, hT, hfix⟩ := ih (undominatedFinset pairs P (undominatedFinset pairs P S))
       refine ⟨k + 1, by omega, ?_, ?_⟩
       · rw [iterate_succ_apply, comp_apply, ← hT]; simp [superoptimalAux, h]
       · simpa [superoptimalAux, h] using hfix.imp_right fun hk ↦ by omega
@@ -133,24 +137,29 @@ private theorem isFixedPt_iterate_card {β : Type*} {g : Finset β → Finset β
     exact Finset.subset_empty.1 hsub
 
 theorem coe_superoptimal : (↑(superoptimal pairs P) : Set (F × M)) = superoptimalSet ↑pairs P := by
-  have hcoe : ∀ n, (↑((unblocked pairs P ∘ unblocked pairs P)^[n] pairs) : Set (F × M)) =
-      (unblockedSq ↑pairs P)^[n] ↑pairs := fun n ↦ by
+  have hcoe : ∀ n,
+      (↑((undominatedFinset pairs P ∘ undominatedFinset pairs P)^[n] pairs) : Set (F × M)) =
+        (undominatedSq P.any ↑pairs)^[n] ↑pairs := fun n ↦ by
     induction n with
     | zero => rfl
     | succ n ih => rw [iterate_succ_apply', iterate_succ_apply', ← ih]; simp
-  have hle : ∀ n, (unblockedSq ↑pairs P).gfp ≤ (unblockedSq ↑pairs P)^[n] ↑pairs := fun n ↦ by
+  have hle : ∀ n,
+      (undominatedSq P.any ↑pairs).gfp ≤ (undominatedSq P.any ↑pairs)^[n] ↑pairs := fun n ↦ by
     induction n with
     | zero => exact superoptimalSet_subset _ _
     | succ n ih =>
       rw [iterate_succ_apply']
-      exact (unblockedSq ↑pairs P).map_gfp.symm.le.trans ((unblockedSq ↑pairs P).monotone ih)
+      exact (undominatedSq P.any ↑pairs).map_gfp.symm.le.trans
+        ((undominatedSq P.any ↑pairs).monotone ih)
   obtain ⟨k, -, hT, hfix⟩ := superoptimalAux_spec pairs P pairs pairs.card
-  have hfix : IsFixedPt (unblocked pairs P ∘ unblocked pairs P) (superoptimal pairs P) :=
+  have hfix : IsFixedPt (undominatedFinset pairs P ∘ undominatedFinset pairs P)
+      (superoptimal pairs P) :=
     hfix.elim id fun hk ↦ by
       rw [superoptimal, hT, hk]
-      exact isFixedPt_iterate_card ((unblocked_antitone pairs P).comp (unblocked_antitone pairs P))
-        (unblocked_subset pairs P (S := unblocked pairs P pairs))
-  have hΦ : unblockedSq ↑pairs P ↑(superoptimal pairs P) = ↑(superoptimal pairs P) := by
+      exact isFixedPt_iterate_card
+        ((undominatedFinset_antitone pairs P).comp (undominatedFinset_antitone pairs P))
+        (undominatedFinset_subset pairs P (S := undominatedFinset pairs P pairs))
+  have hΦ : undominatedSq P.any ↑pairs ↑(superoptimal pairs P) = ↑(superoptimal pairs P) := by
     simpa using congrArg (fun s : Finset (F × M) ↦ (↑s : Set (F × M))) hfix.eq
   refine le_antisymm (le_gfp _ hΦ.ge) ?_
   rw [superoptimal, hT, hcoe]
@@ -171,7 +180,7 @@ once the order is a preorder. -/
 theorem mem_superoptimal [Preorder α] [DecidableEq F] [DecidableEq M] [DecidableLT α]
     (pairs : Finset (F × M)) (f : F × M → α) {p : F × M} :
     p ∈ superoptimal pairs (ofHarmony f) ↔
-      p ∈ pairs ∧ ¬ Blocks (ofHarmony f).any ↑(superoptimal pairs (ofHarmony f)) p := by
+      p ∈ pairs ∧ ¬ Dominates (ofHarmony f).any ↑(superoptimal pairs (ofHarmony f)) p := by
   rw [← Finset.mem_coe, coe_superoptimal,
     mem_superoptimalSet _ _ (wellFoundedOn_ofHarmony (pairs.finite_toSet.image f).isWF),
     Finset.mem_coe]

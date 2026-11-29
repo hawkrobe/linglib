@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Kiparsky1998` — typed example data
@@ -376,5 +378,47 @@ def ex_4b_plural : Datum :=
     paperFeatures := [("verb", "omistaa"), ("object", "plural"), ("case", "acc")] }
 
 def all : List Datum := [ex_1a_singular, ex_1a_numeral, ex_1a_plural, ex_1b_singular, ex_1b_numeral, ex_1b_plural, ex_2a_singular, ex_2a_numeral, ex_2a_plural, ex_2b_singular, ex_2b_numeral, ex_2b_plural, ex_3a_singular, ex_3a_numeral, ex_3a_plural, ex_3b_singular, ex_3b_numeral, ex_3b_plural, ex_4a_singular, ex_4a_numeral, ex_4a_plural, ex_4b_singular, ex_4b_numeral, ex_4b_plural]
+
+/-- The verb of the paradigm (1)-(4). -/
+inductive Verb where
+  /-- ampua: *ampua* 'shoot (dead), shoot at' -/
+  | ampua
+  /-- saada: *saada* 'get' -/
+  | saada
+  /-- etsiä: *etsiä* 'seek' -/
+  | etsia
+  /-- omistaa: *omistaa* 'own' -/
+  | omistaa
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `verb`. -/
+def verb (e : Datum) : Option Verb :=
+  e.parse? "verb" [("ampua", .ampua), ("saada", .saada), ("etsiä", .etsia), ("omistaa", .omistaa)]
+
+/-- The object noun phrase of a row. -/
+inductive Object where
+  /-- singular: *karhu* 'bear' in the singular -/
+  | singular
+  /-- numeral: *kaksi karhua* 'two bears' -/
+  | numeral
+  /-- plural: *karhu* in the plural -/
+  | plural
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `object`. -/
+def object (e : Datum) : Option Object :=
+  e.parse? "object" [("singular", .singular), ("numeral", .numeral), ("plural", .plural)]
+
+/-- The case of the object, marked on its head (the numeral in a numeral phrase). -/
+inductive ObjectCase where
+  /-- part: partitive -/
+  | part
+  /-- acc: accusative -/
+  | acc
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `case`. -/
+def objectCase (e : Datum) : Option ObjectCase :=
+  e.parse? "case" [("part", .part), ("acc", .acc)]
 
 end Kiparsky1998.Examples
