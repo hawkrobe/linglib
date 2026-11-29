@@ -16,7 +16,8 @@ rule system permits some of the rules of that grammar, and the rule systems are 
 sublanguages: the two are isomorphic as orders, so the rule systems form the complete Boolean
 algebra of sets of rules of the schema. The rules of the grammar of a rule system are the rules
 of the schema it permits, and its derivations are the derivations of the schema all of whose
-rules it permits.
+rules it permits. A language restricts the rules of the schema to certain categories or excludes
+a kind of rule, and that is all the freedom it has.
 
 ## Main definitions
 
@@ -27,10 +28,22 @@ rules it permits.
 * `CCG.derivEquivTop`: the derivations of a rule system are the derivations of the schema it
   admits.
 
+## Implementation notes
+
+* The schema is composition of every degree, application being the case of degree zero. Type
+  raising and substitution are not rules of it.
+
+## TODO
+
+* The string languages of the rule systems: that application alone gives the context-free
+  languages, and how the languages of grammars with composition depend on restrictions on the
+  target of a rule and on slash types.
+
 ## References
 
 * [steedman-2000]
 * [baldridge-2002]
+* [kuhlmann-koller-satta-2015]
 -/
 
 @[expose] public section

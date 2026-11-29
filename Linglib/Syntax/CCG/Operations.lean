@@ -39,6 +39,22 @@ apart.
 * `CCG.derived_applicationGrammar_lt`: without constants, the grammar of application derives
   strictly less than a grammar with a composition.
 
+## Implementation notes
+
+* The constants are arbitrary values of the domains, so the collapse is currying and says
+  nothing of the combinators themselves. What composition, type raising and substitution derive
+  with no other constant is a different question.
+* The strictness result is about categories: nothing of the category `x/z` is derived. It does
+  not say that the composite of two functions is underivable where some term of that category
+  exists.
+
+## TODO
+
+* What the rules of composition, type raising and substitution derive without constants,
+  against the terms of the lambda calculus in which every abstracted variable occurs.
+* That composition of slashes of one direction, added to application over a lexicon whose
+  categories take no functions as arguments, gives new derivations and no new orders of words.
+
 ## References
 
 * [steedman-2000]

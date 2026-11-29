@@ -23,6 +23,10 @@ type-driven application every rule of which meets that condition, and correspond
 have the same value. The grammar adds to type-driven application one condition on each rule, and
 nothing to its meanings.
 
+The type of a category is the one Steedman's inverse of the Principle of Categorial Type
+Transparency assigns it, and the condition is his Principle of Consistency at the rules of
+application: a rule may not contradict the directionality of its principal function.
+
 ## Main definitions
 
 * `CCG.Cat.Applies`: the functor of two categories stands on the side its slash names.
@@ -36,6 +40,12 @@ nothing to its meanings.
 
 * `CCG.range_toTypeDriven`: the image of the map is the directed applications.
 * `CCG.realize_derivEquiv`: corresponding derivations have the same value.
+
+## TODO
+
+* The Principle of Inheritance, the corresponding condition on the rules of composition, and the
+  characterization of the grammar of a rule system with composition among operations on functions
+  that are not applications.
 
 ## References
 
@@ -93,7 +103,9 @@ instance {l r c : Cat α} : Subsingleton (Rule (RuleSystem.application (α := α
   ⟨fun a b ↦ eq_of_heq (Rule.heq_of_application a b rfl rfl rfl)⟩
 
 /-- The functor of two categories stands on the side its slash names: the left one looks right
-for the right one, or the right one looks left for the left one, and gives `c`. -/
+for the right one, or the right one looks left for the left one, and gives `c`. For application
+this is the Principle of Consistency of [steedman-2000], that a combinatory rule be consistent
+with the directionality of its principal function. -/
 def Cat.Applies (l r c : Cat α) : Prop :=
   (∃ m, l = .slash .right c m r) ∨ ∃ m, r = .slash .left c m l
 
