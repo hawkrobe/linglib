@@ -51,6 +51,11 @@ trigger is (`Formula.weakKleene_ne_undefined_iff`).
 * `Presupposition.Formula.occurrences`: the triggers of a formula as occurrences.
 * `Presupposition.SyntacticEnvironment.localContext`: Karttunen's local context of the gap.
 
+## Main results
+
+* `Presupposition.SyntacticEnvironment.isLocalContext_localContext`: Karttunen's local context is
+  the least transparent restriction of the gap for the good finals of the initial string.
+
 ## References
 
 * [schlenker-2009]
@@ -536,6 +541,18 @@ theorem exists_dependsAt_iff [Nonempty Atom] (K : SyntacticEnvironment Atom) (w 
       obtain ⟨G', hG'⟩ := exists_dependsAt_left I c w
       exact ⟨.left c G' :: K', .cons (.left Iff.rfl G G') hK',
         (dependsAt_truth_cons I).2 ⟨hG', hdep⟩⟩
+
+/-- [karttunen-1974-presupposition]'s local context of the gap is the least restriction of the
+gap that is transparent for every good final of the initial string. -/
+theorem isLocalContext_localContext [Nonempty Atom] (K : SyntacticEnvironment Atom) (C : Set W) :
+    IsLocalContext C (K.continuations I 0) (K.localContext I C) := by
+  convert isLocalContext_of_isTruthFunctional (C := C) (env := K.continuations I 0)
+    fun f hf ↦ isTruthFunctional_of_mem_continuations I hf using 1
+  rw [localContext_eq_inter, continuations_zero]
+  congr 1
+  ext w
+  rw [← exists_dependsAt_iff]
+  simp
 
 end SyntacticEnvironment
 

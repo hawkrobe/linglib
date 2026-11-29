@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.LocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Modal
 public import Linglib.Data.Examples.TonhauserEtAl2013
 public import Linglib.Data.Examples.Readers
 

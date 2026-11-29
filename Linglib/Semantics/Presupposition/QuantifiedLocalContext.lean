@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Presupposition.LocalContext
+public import Linglib.Semantics.Presupposition.LocalContext.Dependence
 public import Linglib.Semantics.Quantifier.NumberTree
 public import Linglib.Logic.Trivalent.Deployment
 
@@ -185,7 +185,7 @@ theorem transparent_scopeTruth_iff {A : W → Set E} {P : Set (W × E)} :
     Transparent C {scopeTruth q A} P ↔
       ∀ w ∈ C, ¬ q.ConstantOnRow (A w).ncard → ∀ e ∈ A w, (w, e) ∈ P := by
   rw [← (isLocalContext_scopeTruth q A C).satisfied_iff_transparent,
-    satisfied_iff (isLocalContext_scopeTruth q A C)]
+    IsLocalContext.satisfied_iff (isLocalContext_scopeTruth q A C)]
   exact ⟨fun h w hw hc e he ↦ h ⟨hw, he, hc⟩, fun h ⟨w, e⟩ ⟨hw, he, hc⟩ ↦ h w hw hc e he⟩
 
 /-! ### The restrictor -/
@@ -216,7 +216,7 @@ theorem transparent_restrictorTruth_iff {P : Set (W × E)} :
     Transparent C (Set.range (restrictorTruth q)) P ↔
       (¬ q.ConstantBelow (Nat.card E) → ∀ w ∈ C, ∀ e, (w, e) ∈ P) := by
   rw [← (isLocalContext_restrictorTruth q C).satisfied_iff_transparent,
-    satisfied_iff (isLocalContext_restrictorTruth q C)]
+    IsLocalContext.satisfied_iff (isLocalContext_restrictorTruth q C)]
   exact ⟨fun h hc w hw e ↦ h ⟨hw, hc⟩, fun h ⟨w, e⟩ ⟨hw, hc⟩ ↦ h hc w hw e⟩
 
 end Finite
