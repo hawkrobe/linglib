@@ -7,7 +7,6 @@ module
 
 public import Linglib.Core.ModelTheory.ManySorted.Comap
 public import Linglib.Semantics.Composition.Basic
-public import Mathlib.Algebra.Free
 public import Mathlib.Data.List.Forall2
 
 /-!
@@ -36,8 +35,6 @@ item out.
   derivation, and the sets of items closed under the lexicon and the rules.
 * `ManySorted.Language.meanings`: the meanings of a string at a sort, the values of its
   derivations.
-* `ManySorted.Language.Term.bracketing`: the bracketing of a derivation, an element of the free
-  magma on its leaves, whose image in the free semigroup is the string.
 
 ## Main results
 
@@ -356,52 +353,5 @@ theorem meanings_subset_of_isExpansionOn {M' : L'.Structure D} {φ : L →ᴸ L'
     meanings lex M ρ ws a ⊆ meanings lex M' ρ ws a :=
   fun _ ⟨d, hd, hv⟩ ↦ ⟨φ.onTerm d, by rwa [LHom.leaves_onTerm], by
     rw [← hv]; exact LHom.realize_onTerm h ρ d⟩
-
-end ManySorted.Language
-
-/-! ### The bracketing of a derivation -/
-
-namespace ManySorted.Language
-
-variable {T : Type u} {L : Language.{u, v} T} {W : T → Type w}
-
-/-- The bracketing of a term: its leaves, with the pairing of its rules of two arguments, as an
-element of the free magma on the leaves. A term without leaves has none. -/
-def Term.bracketing : {σ : Signature T} → L.Term W σ → Option (FreeMagma (Sigma W))
-  | _, .var x => some (.of ⟨_, x⟩)
-  | _, .func _ r => bracketing r
-  | _, .prod a b =>
-    match bracketing a, bracketing b with
-    | some x, some y => some (x * y)
-    | some x, none => some x
-    | none, y => y
-  | _, .nil => none
-
-/-- The leaves of a term are its bracketing with the brackets forgotten: the image of the
-bracketing in the free semigroup, read as a list. -/
-theorem Term.leaves_eq_of_bracketing : ∀ {σ : Signature T} (t : L.Term W σ),
-    t.leaves = (t.bracketing.map fun m ↦
-      (FreeMagma.toFreeSemigroup m).head :: (FreeMagma.toFreeSemigroup m).tail).getD []
-  | _, .var _ => rfl
-  | _, .func _ r => leaves_eq_of_bracketing r
-  | _, .prod a b => by
-    have ha := leaves_eq_of_bracketing a
-    have hb := leaves_eq_of_bracketing b
-    show a.leaves ++ b.leaves = _
-    rw [ha, hb]
-    simp only [bracketing]
-    cases a.bracketing <;> cases b.bracketing <;> simp [FreeSemigroup.head_mul,
-      FreeSemigroup.tail_mul]
-  | _, .nil => rfl
-
-/-- The bracketing of two derivations combined by a rule is the product of their bracketings. -/
-theorem Term.bracketing_binary {a b c : T} (f : L.Binary a b c) (d₁ : L.Deriv W a)
-    (d₂ : L.Deriv W b) {x y : FreeMagma (Sigma W)} (h₁ : d₁.bracketing = some x)
-    (h₂ : d₂.bracketing = some y) : (Deriv.binary f d₁ d₂).bracketing = some (x * y) := by
-  show (match d₁.bracketing, d₂.bracketing with
-    | some x, some y => some (x * y)
-    | some x, none => some x
-    | none, y => y) = _
-  rw [h₁, h₂]
 
 end ManySorted.Language

@@ -34,8 +34,11 @@ keeps it, composition because applying a composite to an argument is applying tw
 
 ## Main results
 
-* `CCG.exists_application_equivalent`: over first-order categories, a derivation of an atomic
-  category with harmonic composition is equivalent to one by application alone.
+* `CCG.Derivation.Rebracket.equivalent`: restructuring keeps the words, their order and the
+  meaning.
+* `CCG.exists_application_rebracket`: over first-order categories, a derivation of an atomic
+  category with harmonic composition restructures to one by application alone.
+* `CCG.exists_application_equivalent`: so it is equivalent to one.
 * `CCG.meanings_harmonic_eq_application`: so the two grammars give every string the same
   meanings at an atomic category.
 
