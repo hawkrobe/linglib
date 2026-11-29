@@ -39,6 +39,9 @@ the selected cases of a set are its minimal ones.
   the selection of a well-ordered partition. The measure-level counterparts are the
   representations of a conditional probability space by an ordered family of measures in
   [renyi-1956] and [van-fraassen-1976].
+* On a finite set of cases such a family is a list of probability measures with disjoint
+  supports, consulted in order, which [blume-brandenburger-dekel-1991] call a lexicographic
+  conditional probability system and derive from an agent's preferences over acts.
 * The cases are countable and every set is measurable, so that a set of positive mass has a case
   of positive mass. The ranking is well-founded because every set of cases is a condition; the
   ordered family of [renyi-1956] is not well-founded in general.
@@ -50,6 +53,7 @@ the selected cases of a set are its minimal ones.
 * [renyi-1956]
 * [van-fraassen-1976]
 * [myerson-1986]
+* [blume-brandenburger-dekel-1991]
 * [spohn-1988]
 * [arrow-1959]
 * [kraus-lehmann-magidor-1990]
