@@ -184,6 +184,16 @@ theorem lt_cond_iff_mul_lt (hs : MeasurableSet s) {c : ℝ≥0∞} :
 theorem cond_apply_eq_zero_iff (hs : MeasurableSet s) : μ[t | s] = 0 ↔ s ≤ᵐ[μ] tᶜ :=
   measure_eq_zero_iff_ae_notMem.trans (ae_cond_mem_iff (t := tᶜ) hs)
 
+/-- When every point has positive measure, what holds almost everywhere under the measure
+conditioned on `s` is what holds throughout `s`. -/
+theorem ae_cond_eq_principal (hs : MeasurableSet s) (hμ : ∀ x, μ {x} ≠ 0) :
+    ae μ[|s] = Filter.principal s := by
+  ext t
+  rw [mem_ae_iff, cond_apply_eq_zero_iff hs, compl_compl, ae_subset, Filter.mem_principal]
+  refine ⟨fun h x hx ↦ by_contra fun hxt ↦ ?_, fun h ↦ by rw [Set.sdiff_eq_empty.2 h, measure_empty]⟩
+  have hx' : {x} ⊆ s \ t := Set.singleton_subset_iff.2 ⟨hx, hxt⟩
+  exact hμ x (measure_mono_null hx' h)
+
 theorem cond_apply_eq_one_iff (hs : MeasurableSet s) (ht : MeasurableSet t) (hcs : μ s ≠ 0) :
     μ[t | s] = 1 ↔ s ≤ᵐ[μ] t :=
   have := cond_isProbabilityMeasure (μ := μ) hcs

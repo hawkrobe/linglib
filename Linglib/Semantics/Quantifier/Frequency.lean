@@ -79,6 +79,12 @@ theorem freq_eq_one_iff (hR : MeasurableSet R) (hS : MeasurableSet S) (h : μ R 
 
 variable [DiscreteMeasurableSpace X]
 
+omit [IsFiniteMeasure μ] [DiscreteMeasurableSpace X] in
+/-- An exception to the matrix has prevalence zero exactly when the matrix holds almost
+everywhere under the measure conditioned on the restrictor. -/
+theorem freq_eq_zero_compl_iff_mem_ae : freq μ (· = 0) R Sᶜ ↔ S ∈ ae μ[|R] :=
+  mem_ae_iff.symm
+
 private theorem freq_lt_union_iff (h : Disjoint R R') :
     freq μ (θ < ·) (R ∪ R') S ↔ θ * μ R + θ * μ R' < μ (R ∩ S) + μ (R' ∩ S) := by
   rw [freq, lt_cond_iff_mul_lt .of_discrete, measure_union h .of_discrete, mul_add,

@@ -26,6 +26,8 @@ the selected cases of a set are its minimal ones.
   cases of a ranking.
 * `Nonmonotonic.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
   is having exceptions of probability zero among them.
+* `Nonmonotonic.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of a
+  family's measure on a set is the principal filter of the selected cases.
 
 ## Implementation notes
 
@@ -113,9 +115,21 @@ complement has conditional probability zero among them. -/
 theorem select_subset_iff_cond_compl_eq_zero (N : Selection X) {μ : Measure X}
     [IsFiniteMeasure μ] (hμ : ∀ x, μ {x} ≠ 0) {R S : Set X} :
     N.select R ⊆ S ↔ μ[Sᶜ | N.select R] = 0 := by
-  rw [cond_apply_eq_zero_iff .of_discrete, compl_compl, ae_subset]
-  refine ⟨fun h ↦ by rw [sdiff_eq_empty.2 h, measure_empty], fun h x hx ↦ by_contra fun hxS ↦ ?_⟩
-  have hx' : {x} ⊆ N.select R \ S := singleton_subset_iff.2 ⟨hx, hxS⟩
-  exact hμ x (measure_mono_null hx' h)
+  rw [← mem_ae_iff, ae_cond_eq_principal .of_discrete hμ, Filter.mem_principal]
+
+omit [DiscreteMeasurableSpace X] in
+/-- What holds almost everywhere under the measure of a set, in a family of measures each living
+on its set, is what holds of the selected cases of the set. -/
+theorem ae_eq_principal_select_ofMeasures [Countable X] (κ : Set X → Measure X)
+    (hκ : ∀ R, κ R Rᶜ = 0) (R : Set X) :
+    ae (κ R) = Filter.principal ((ofMeasures κ).select R) := by
+  ext S
+  rw [mem_ae_iff, Filter.mem_principal]
+  refine ⟨fun h x hx ↦ by_contra fun hxS ↦ hx.2 (measure_mono_null
+    (singleton_subset_iff.2 hxS) h), fun h ↦ ?_⟩
+  have h0 : κ R (⋃ x ∈ Sᶜ, {x}) = 0 := (measure_biUnion_null_iff (to_countable _)).2
+    fun x hx ↦ by_contra fun hne ↦ hx (h ⟨by_contra fun hxR ↦ hne (measure_mono_null
+      (singleton_subset_iff.2 hxR) (hκ R)), hne⟩)
+  rwa [biUnion_of_singleton] at h0
 
 end Nonmonotonic.Selection

@@ -226,6 +226,13 @@ absolute reading is the determiner *most*. -/
 theorem gen_uniformOn_univ : gen (uniformOn (univ : Set α)) = most :=
   funext fun ψ ↦ funext fun φ ↦ propext (by rw [gen_uniformOn_iff_most, univ_inter])
 
+-- two generics with one restrictor need not conjoin: of three cases, two of them and two of them
+theorem not_scopeIntersective_gen :
+    ¬ (gen (uniformOn (univ : Set (Fin 3)))).ScopeIntersective := by
+  rw [gen_uniformOn_univ]
+  intro h
+  exact absurd (h univ {0, 1} {1, 2} (by decide) (by decide)) (by decide)
+
 -- p. 89
 theorem homogeneous_uniformOn_iff :
     Homogeneous (uniformOn A) ψ φ ↔ no (A ∩ ψ) φ ∨ every (A ∩ ψ) φ := by

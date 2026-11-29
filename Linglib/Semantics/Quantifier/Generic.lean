@@ -87,6 +87,17 @@ theorem conservative_gen : N.gen.Conservative :=
 theorem scopeMonotone_gen : N.gen.ScopeMonotone :=
   fun _ _ _ h hS ↦ hS.trans h
 
+theorem scopeIntersective_gen : N.gen.ScopeIntersective :=
+  fun _ _ _ hS hS' ↦ subset_inter hS hS'
+
+/-- The matrices of GEN at a restrictor form a filter, the principal filter of the normal
+cases. -/
+theorem filtrating_gen : N.gen.Filtrating :=
+  ⟨N.scopeMonotone_gen, N.scopeIntersective_gen⟩
+
+theorem gen_iff_mem_principal : N.gen R S ↔ S ∈ Filter.principal (N.select R) :=
+  Filter.mem_principal.symm
+
 theorem gen_top : (⊤ : Selection X).gen = Det.every := rfl
 
 /-- GEN weakens with its restrictor exactly when the selected cases grow with it. -/
