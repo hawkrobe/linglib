@@ -934,6 +934,15 @@ def entry_page(site, topic, k, category, name, sha):
         page.chart(page.path, short, sorted(page.here)), panel, sha)
 
 
+def prune(body):
+    """The parts of a text without the headings that nothing follows: a section whose
+    declarations all lack a docstring has no text, and its heading would stand alone."""
+    head = '<h2 class="sec">'
+    return [part for k, part in enumerate(body)
+            if not (part.startswith(head)
+                    and (k + 1 == len(body) or body[k + 1].startswith(head)))]
+
+
 def article_page(site, topic, n, sha):
     article, articles = topic["article"][n], topic["article"]
     page = Page(site, article_path(topic, n))
@@ -966,7 +975,7 @@ def article_page(site, topic, n, sha):
     return page.path, page.render(
         title, crumbs, page.inline(title),
         f"Article {n + 1} of {len(articles)} on {esc(topic['title'].lower())} · from {files}",
-        body, links,
+        prune(body), links,
         page.chart(page.path, title, sorted(page.here)), panel, sha)
 
 
@@ -986,6 +995,7 @@ def module_page(site, module, sha):
             continue
         count[0] += 1
         body.append(declaration(site, page, x, count[0], panel))
+    body = prune(body)
     bare = site.bare[module]
     if bare:
         rows = []
