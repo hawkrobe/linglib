@@ -1,10 +1,10 @@
 """The chrome every page of linglib.io outside the API docs shares.
 
 A page's template carries four placeholders, which `render` fills: `<!--SITE_HEAD-->` (favicon,
-saved theme, the stylesheet `site.css`), `<!--SITE_HEADER-->` (the logo, whose mark switches the
-theme, and the menu with the current page marked), `<!--SITE_FOOTER-->` (build date and commit,
-back-to-top link) and `<!--SITE_SCRIPT-->` (theme switch, back-to-top). A page added to the site
-is added to `MENU`.
+the stylesheet `site.css`), `<!--SITE_HEADER-->` (the logo and the menu with the current page
+marked), `<!--SITE_FOOTER-->` (build date and commit, back-to-top link) and `<!--SITE_SCRIPT-->`
+(back-to-top). A page added to the site is added to `MENU`. Light or dark follows the reader's
+system setting.
 `scripts/SITE.md` says what a page may add to this chrome.
 """
 
@@ -20,8 +20,7 @@ REPO = "https://github.com/linglib-community/linglib"
 # Label and address of each menu item, relative to the site's root unless absolute.
 MENU = [("Docs", "docs/"), ("Bibliography", "bibliography/"), ("GitHub", REPO)]
 
-# The mark of the logo (`assets/logo.svg`), set after the name in the header, where it is the
-# button that switches between the light and the dark theme.
+# The mark of the logo (`assets/logo.svg`), set after the name in the header.
 MARK = ('<svg class="mark" viewBox="0 0 180 210" aria-hidden="true">'
         '<rect x="0" y="168" width="180" height="42" rx="12" fill="#2F6B8E"/>'
         '<rect x="0" y="0" width="42" height="162" rx="12" fill="#BE6346"/>'
@@ -29,12 +28,6 @@ MARK = ('<svg class="mark" viewBox="0 0 180 210" aria-hidden="true">'
         '<rect x="48" y="0" width="42" height="114" rx="12" fill="#D9903A"/></svg>')
 
 SCRIPT = """<script>
-document.getElementById("theme-toggle").addEventListener("click", () => {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("pref-theme", root.dataset.theme); } catch (e) {}
-});
 const topLink = document.getElementById("top-link");
 addEventListener("scroll", () => topLink.classList.toggle("on", scrollY > 800), { passive: true });
 </script>"""
@@ -54,8 +47,6 @@ def git_commit():
 
 def head(root):
     return (f'<link rel="icon" href="{root}docs/favicon.svg">\n'
-            '<script>try { var t = localStorage.getItem("pref-theme"); '
-            'if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>\n'
             f'<style>\n{CSS.read_text(encoding="utf-8")}</style>')
 
 
@@ -69,9 +60,7 @@ def header(root, current):
     return f"""<header>
   <nav class="nav" aria-label="Site">
     <div class="logo">
-      <a href="{root}">Linglib</a>
-      <button id="theme-toggle" type="button" aria-label="Toggle dark mode"
-              title="Toggle dark mode">{MARK}</button>
+      <a href="{root}">Linglib{MARK}</a>
     </div>
     <ul class="menu">
 {items}

@@ -10,9 +10,8 @@
 /* The landing page of the docs: the search, and the library's modules in folds */
 :root { --study: #16a34a; --theory: #4f6fd0; --frag: #c0801f; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --study: #22c55e; --theory: #8aa2ee; --frag: #e2a955; }
+  :root { --study: #22c55e; --theory: #8aa2ee; --frag: #e2a955; }
 }
-:root[data-theme="dark"] { --study: #22c55e; --theory: #8aa2ee; --frag: #e2a955; }
 .search { position: sticky; top: 0; z-index: 2; background: var(--theme); padding: 12px 0 8px; }
 #q {
   width: 100%; padding: 10px 14px; font: inherit; font-size: 17px; color: var(--primary);

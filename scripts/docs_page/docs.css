@@ -7,14 +7,10 @@
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --flash: #3b3522; --study: #22c55e; --theory: #8aa2ee; --frag: #e2a955; --ghost: #85868a;
     --edge: #3c3d41; --edge-on: #b8b9bb;
   }
-}
-:root[data-theme="dark"] {
-  --flash: #3b3522; --study: #22c55e; --theory: #8aa2ee; --frag: #e2a955; --ghost: #85868a;
-  --edge: #3c3d41; --edge-on: #b8b9bb;
 }
 .nav { max-width: calc(1340px + var(--gap) * 2); }
 .page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
