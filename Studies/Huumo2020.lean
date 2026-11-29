@@ -11,10 +11,9 @@ concerns the component events, each with one entity, and the quantifier the high
 they make up: a quantity a quantifier delimits is bounded, so the higher-order event culminates
 even when its component events do not. A time-frame adverbial measures a culminating event and a
 measure phrase a non-culminating one, at the higher-order level or, with a number quantifier,
-distributively. With Kiparsky's boundedness [the account derives the paper's aspectual
-diagnostics](##rows_derived); [quantization in Krifka's sense fails them](##not_fits_quantization),
-since a quantity [above a standard is bounded but not quantized](##exceedsStandard_bounded), and
-so does [a single level of culmination](##not_fits_one_level).
+distributively. With Kiparsky's boundedness the account derives the paper's aspectual diagnostics.
+Quantization in Krifka's sense does not, since a quantity above a standard is bounded but not
+quantized, and neither does a single level of culmination.
 
 ## Implementation notes
 
@@ -58,9 +57,10 @@ def exceedsStandard : Finset (Finset (Fin 4)) := ofCard (2 < ·)
 /-- A quantity above a standard is bounded, being cumulative but not divisive, though not
 quantized. -/
 theorem exceedsStandard_bounded :
-    ¬ IsUnbounded (· ∈ exceedsStandard) ∧
-      ¬ Mereology.QUA (exceedsStandard : Set (Finset (Fin 4))) :=
-  ⟨by decide +kernel, mt (isDiverse_iff_qua (P := (· ∈ exceedsStandard))).2 (by decide +kernel)⟩
+    ¬ Unbounded exceedsStandard ∧ ¬ Mereology.QUA (exceedsStandard : Set (Finset (Fin 4))) := by
+  refine ⟨?_, by decide +kernel⟩
+  rw [Unbounded, exceedsStandard, coe_ofCard]
+  exact not_isUnbounded_card_preimage_Ici (k := 3) (by omega)
 
 namespace Clause
 
@@ -113,12 +113,13 @@ instance (bounded : Finset (Finset (Fin 4)) → Prop) [DecidablePred bounded] :
 /-- With Kiparsky's boundedness the account derives which time adverbials the paper's clauses
 accept, mass-quantified objects culminating like accusative ones and number-quantified
 partitives culminating in the higher-order event. -/
-theorem rows_derived : Fits fun d ↦ ¬ IsUnbounded (· ∈ d) := by
+theorem rows_derived : Fits fun d ↦ ¬ Unbounded d := by
   decide +kernel
 
 /-- Taking bounded quantities to be the quantized ones fails the diagnostics: a mass-quantified
 object would not culminate. -/
-theorem not_fits_quantization : ¬ Fits fun d ↦ IsDiverse (· ∈ d) := by
+theorem not_fits_quantization :
+    ¬ Fits fun d ↦ Mereology.QUA (d : Set (Finset (Fin 4))) := by
   decide +kernel
 
 /-- A single level of culmination, on which the case of the object phrase decides whether the
