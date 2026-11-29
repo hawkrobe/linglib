@@ -63,7 +63,10 @@ CLDF reference syntax `bibkey[label]`.
 `description`, `Comment`, `Cognates` and the `ParameterTable` are validated and not emitted. The
 generator rejects malformed input, unknown keys, dangling references, duplicate Lean names and
 unknown bibkeys; it is idempotent, `--check` exits 1 on drift, and `--fmt` rewrites the JSON
-canonically and refuses to write if the data would change.
+canonically and refuses to write if the data would change. Each run audits its own output: it
+reads the emitted text back and fails unless every form, analysis and relation row of the tables
+is emitted once where it belongs, so a table function that drops or misplaces a row is caught by
+the generator and not by a study.
 """
 
 import json
@@ -672,6 +675,51 @@ class Module:
                 self.analysis_names.append(n)
             self.out.append(f"def {n} : Analysis :=\n  {{ " + ",\n    ".join(vals) + " }")
 
+    def audit(self, body: str):
+        """Check the emitted text against the tables: every row is emitted once where it belongs.
+
+        The counts are read back from the text, not from the lists that produced it, so a table
+        function that drops, repeats or misplaces rows fails here and not in a study."""
+        def block(head: str) -> str:
+            i = body.find("\n" + head)
+            if i < 0:
+                return ""
+            j = body.find("\n\n", i + 1)
+            return body[i:j if j >= 0 else len(body)]
+
+        def refs(text: str, suffix: str = "") -> list[str]:
+            return re.findall(r"\bWordlist\.([A-Za-z0-9_]+)" + re.escape(suffix)
+                              + r"(?![A-Za-z0-9_.])", text)
+
+        def ctors(head: str) -> int:
+            return len(re.findall(r"^  \| ", block(head), re.M))
+
+        def same(what: str, got, want):
+            if got != want:
+                fail(f"emitted {what}: {got!r} where the tables give {want!r}")
+
+        forms = list(self.local_of.values())
+        if self.lexeme_ids:
+            same("lexemes", ctors("inductive Lexeme where"), len(self.lexeme_ids))
+            same("accepted forms in Lexeme.forms",
+                 sorted(refs(block("def Lexeme.forms :"))), sorted(self.accepted))
+            same("marked forms in Lexeme.marked",
+                 sorted(refs(block("def Lexeme.marked :"))), sorted(self.marked))
+            if self.has_analyses:
+                same("analyses in Lexeme.analyses",
+                     sorted(refs(block("def Lexeme.analyses :"), ".analysis")),
+                     sorted(self.accepted))
+        if self.cell_ids:
+            same("cells", ctors("inductive Cell where"), len(self.cell_ids))
+        if self.rel_rows:
+            same("relations", ctors("inductive Relation where"), len(self.rel_ctor))
+            rows = block("def Relation.rows :")
+            same("relation rows", len(re.findall(r"\bid := ", rows)), len(self.rel_rows))
+            same("relation ends", sorted(refs(rows)),
+                 sorted(e for _, ends, _, _ in self.rel_rows for e in ends))
+        same("form declarations",
+             len(re.findall(r"^def [A-Za-z0-9_.]+ : Form ", body, re.M)), len(forms))
+
     def rel_row(self, row, suffix: str) -> str:
         rid, ends, rel, src = row
         return fill("  { ", [f"id := {lean_string(rid)}", f"form := Wordlist.{ends[0]}{suffix}",
@@ -757,6 +805,7 @@ class Module:
             lists.append(self.def_list("Every analysis of the data.",
                                        "def analyses : List Analysis :=", self.analysis_names))
         body = "\n\n".join(self.out + lists)
+        self.audit(body)
         header = textwrap.fill(
             f"Auto-generated from `Linglib/Data/Wordlist/{self.paper}.json` by "
             "`scripts/gen_wordlist.py`. "
