@@ -7,9 +7,7 @@ module
 
 public import Mathlib.Computability.Language
 public import Mathlib.Tactic.DeriveFintype
-public import Mathlib.Data.Set.Finite.List
 public import Mathlib.Data.List.Forall2
-public import Mathlib.Order.Nat
 public import Linglib.Core.Data.List.DropRight
 
 /-!
@@ -106,51 +104,6 @@ def takeAt : List α :=
 
 @[simp] lemma takeAt_right : Edge.right.takeAt k xs = xs.rtake k := rfl
 
-lemma length_takeAt : (e.takeAt k xs).length = min k xs.length := by
-  cases e <;> simp
-
-lemma takeAt_of_length_le {k : ℕ} {xs : List α} (h : xs.length ≤ k) :
-    e.takeAt k xs = xs := by
-  cases e with
-  | left => exact List.take_of_length_le h
-  | right => exact List.rtake_of_length_le h
-
-lemma eq_of_takeAt_eq_of_length_lt {k : ℕ} {xs ys : List α} (h : e.takeAt k xs = e.takeAt k ys)
-    (hk : xs.length < k) : xs = ys := by
-  have hlen := congrArg List.length h
-  rw [length_takeAt, length_takeAt] at hlen
-  rwa [takeAt_of_length_le e hk.le, takeAt_of_length_le e (by omega)] at h
-
-lemma takeAt_idem : e.takeAt k (e.takeAt k xs) = e.takeAt k xs :=
-  takeAt_of_length_le e (by rw [length_takeAt]; exact min_le_left _ _)
-
-lemma takeAt_takeAt_of_le {k k' : ℕ} (h : k ≤ k') (xs : List α) :
-    e.takeAt k (e.takeAt k' xs) = e.takeAt k xs := by
-  cases e <;> simp [List.take_take, List.rtake_rtake, h]
-
-lemma takeAt_eq_of_le {k k' : ℕ} (h : k ≤ k') {xs xs' : List α}
-    (hxs : e.takeAt k' xs = e.takeAt k' xs') : e.takeAt k xs = e.takeAt k xs' := by
-  rw [← takeAt_takeAt_of_le e h, hxs, takeAt_takeAt_of_le e h]
-
-lemma takeAt_takeAt_append (ys : List α) :
-    e.takeAt k (e.takeAt k xs ++ ys) = e.takeAt k (xs ++ ys) := by
-  cases e
-  · simp [List.take_append, List.take_take, ← Nat.sub_eq_sub_min]
-  · exact List.rtake_rtake_append
-
-lemma takeAt_append_congr {k : ℕ} {xs xs' : List α} (h : e.takeAt k xs = e.takeAt k xs')
-    (ys : List α) : e.takeAt k (xs ++ ys) = e.takeAt k (xs' ++ ys) := by
-  rw [← takeAt_takeAt_append, h, takeAt_takeAt_append]
-
-lemma takeAt_append_takeAt (ys : List α) :
-    e.takeAt k (xs ++ e.takeAt k ys) = e.takeAt k (xs ++ ys) := by
-  cases e <;> simp [List.take_append, List.take_take, List.rtake_append, List.rtake_rtake,
-    ← Nat.sub_eq_sub_min]
-
-lemma takeAt_append_congr_right {k : ℕ} {ys ys' : List α} (h : e.takeAt k ys = e.takeAt k ys')
-    (xs : List α) : e.takeAt k (xs ++ ys) = e.takeAt k (xs ++ ys') := by
-  rw [← takeAt_append_takeAt, h, takeAt_append_takeAt]
-
 /-- Reversal exchanges the part of a word at an edge with the part at the other edge. -/
 lemma takeAt_reverse : e.takeAt k xs.reverse = (e.swap.takeAt k xs).reverse := by
   cases e
@@ -168,9 +121,6 @@ lemma forall₂_takeAt {β : Type*} {R : α → β → Prop} {xs : List α} {ys 
   cases e
   · exact List.forall₂_take k h
   · simpa [List.rtake, h.length_eq] using List.forall₂_drop (xs.length - k) h
-
-lemma finite_range_takeAt [Finite α] : (Set.range (e.takeAt (α := α) k)).Finite :=
-  (List.finite_length_le α k).subset (Set.range_subset_iff.2 fun w ↦ by simp [length_takeAt])
 
 /-! ### Windows -/
 

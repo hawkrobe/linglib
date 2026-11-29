@@ -79,6 +79,25 @@ theorem rtake_append_of_le_length (h : n ≤ l₂.length) : (l₁ ++ l₂).rtake
 theorem rtake_rtake_append : (l₁.rtake n ++ l₂).rtake n = (l₁ ++ l₂).rtake n := by
   simp [rtake_append, rtake_rtake]
 
+theorem rtake_eq_rtake_of_le (h : l₁.rtake m = l₂.rtake m) (hnm : n ≤ m) :
+    l₁.rtake n = l₂.rtake n := by
+  simpa [rtake_rtake, Nat.min_eq_left hnm] using congrArg (rtake · n) h
+
+/-- The last `n` elements of a concatenation are determined by the last `n` elements of each
+part. -/
+theorem rtake_append_congr {l₁' l₂' : List α} (h₁ : l₁.rtake n = l₁'.rtake n)
+    (h₂ : l₂.rtake n = l₂'.rtake n) : (l₁ ++ l₂).rtake n = (l₁' ++ l₂').rtake n := by
+  have key (a b : List α) : (a ++ b).rtake n = (a.rtake n ++ b.rtake n).rtake n := by
+    simp [rtake_append, rtake_rtake, ← Nat.sub_eq_sub_min]
+  rw [key, key l₁', h₁, h₂]
+
+/-- A list shorter than `n` is the only list with its last `n` elements. -/
+theorem eq_of_rtake_eq_of_length_lt (h : l₁.rtake n = l₂.rtake n) (hn : l₁.length < n) :
+    l₁ = l₂ := by
+  have hlen := congrArg length h
+  rw [length_rtake, length_rtake] at hlen
+  rwa [rtake_of_length_le (Nat.le_of_lt hn), rtake_of_length_le (by omega)] at h
+
 theorem rtake_cons_of_length_eq {a : α} (h : l.length = n) : (a :: l).rtake n = l := by
   simp [rtake, ← h]
 

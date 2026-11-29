@@ -9,6 +9,7 @@ public import Linglib.Core.Data.Fintype.List
 public import Linglib.Core.Data.List.DropRight
 public import Linglib.Core.Computability.Subsequential
 public import Linglib.Core.Computability.Subsequential.MyhillNerode
+public import Mathlib.Data.Set.Finite.List
 
 /-!
 # Input strictly local functions
@@ -211,7 +212,7 @@ theorem exists_islRule_apply_eq_iff :
 /-- A `k`-ISL function is `k'`-ISL for every `k' ≥ k`. -/
 protected theorem IsLeftInputStrictlyLocal.mono (hf : IsLeftInputStrictlyLocal k f)
     (hk : k ≤ k') : IsLeftInputStrictlyLocal k' f := fun _ _ h ↦
-  hf <| Edge.right.takeAt_eq_of_le (Nat.sub_le_sub_right hk 1) h
+  hf <| List.rtake_eq_rtake_of_le h (Nat.sub_le_sub_right hk 1)
 
 protected theorem IsRightInputStrictlyLocal.mono (hf : IsRightInputStrictlyLocal k f)
     (hk : k ≤ k') : IsRightInputStrictlyLocal k' f :=

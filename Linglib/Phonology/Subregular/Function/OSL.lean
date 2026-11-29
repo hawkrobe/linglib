@@ -177,7 +177,7 @@ theorem exists_oslRule_apply_eq_iff :
 /-- A `k`-OSL function is `k'`-OSL for every `k' ≥ k`. -/
 protected theorem IsLeftOutputStrictlyLocal.mono (hf : IsLeftOutputStrictlyLocal k f)
     (hk : k ≤ k') : IsLeftOutputStrictlyLocal k' f := fun _ _ h ↦
-  hf <| Edge.right.takeAt_eq_of_le (Nat.sub_le_sub_right hk 1) h
+  hf <| List.rtake_eq_rtake_of_le h (Nat.sub_le_sub_right hk 1)
 
 protected theorem IsRightOutputStrictlyLocal.mono (hf : IsRightOutputStrictlyLocal k f)
     (hk : k ≤ k') : IsRightOutputStrictlyLocal k' f :=

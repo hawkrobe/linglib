@@ -285,8 +285,8 @@ and over a finite alphabet contain every language that does not. -/
 multitier generalized definite language of window `k`. -/
 theorem mem_iff_of_mem_multitierGeneralizedDefinite (hL : L ∈ multitierGeneralizedDefinite k)
     (h : ∀ (T : α → Prop) [DecidablePred T],
-      Edge.left.takeAt k (w₁.filter T) = Edge.left.takeAt k (w₂.filter T) ∧
-      Edge.right.takeAt k (w₁.filter T) = Edge.right.takeAt k (w₂.filter T)) :
+      (w₁.filter T).take k = (w₂.filter T).take k ∧
+      (w₁.filter T).rtake k = (w₂.filter T).rtake k) :
     w₁ ∈ L ↔ w₂ ∈ L :=
   mem_iff_of_mem_multitier hL fun T _ _ hL' ↦ hL' (h T).1 (h T).2
 
@@ -299,18 +299,18 @@ suffixes of length `k` of the tier projections of a word decide its membership. 
 theorem mem_multitierDefinite_iff :
     L ∈ multitierDefinite k ↔ ∀ w w' : List α,
       (∀ (T : α → Prop) [DecidablePred T],
-        Edge.right.takeAt k (w.filter T) = Edge.right.takeAt k (w'.filter T)) →
+        (w.filter T).rtake k = (w'.filter T).rtake k) →
           (w ∈ L ↔ w' ∈ L) :=
-  mem_multitier_factorsThrough_iff (f := Edge.right.takeAt k) (Edge.finite_range_takeAt _ _)
+  mem_multitier_factorsThrough_iff (f := (List.rtake · k)) (List.finite_range_rtake k)
 
 /-- Over a finite alphabet, a language is multitier reverse definite with window `k` exactly when
 the prefixes of length `k` of the tier projections of a word decide its membership. -/
 theorem mem_multitierReverseDefinite_iff :
     L ∈ multitierReverseDefinite k ↔ ∀ w w' : List α,
       (∀ (T : α → Prop) [DecidablePred T],
-        Edge.left.takeAt k (w.filter T) = Edge.left.takeAt k (w'.filter T)) →
+        (w.filter T).take k = (w'.filter T).take k) →
           (w ∈ L ↔ w' ∈ L) :=
-  mem_multitier_factorsThrough_iff (f := Edge.left.takeAt k) (Edge.finite_range_takeAt _ _)
+  mem_multitier_factorsThrough_iff (f := List.take k) (List.finite_range_take k)
 
 /-- Over a finite alphabet, a language is multitier generalized definite with window `k` exactly
 when the prefixes and suffixes of length `k` of the tier projections of a word decide its
@@ -318,12 +318,12 @@ membership. -/
 theorem mem_multitierGeneralizedDefinite_iff :
     L ∈ multitierGeneralizedDefinite k ↔ ∀ w w' : List α,
       (∀ (T : α → Prop) [DecidablePred T],
-        Edge.left.takeAt k (w.filter T) = Edge.left.takeAt k (w'.filter T) ∧
-        Edge.right.takeAt k (w.filter T) = Edge.right.takeAt k (w'.filter T)) →
+        (w.filter T).take k = (w'.filter T).take k ∧
+        (w.filter T).rtake k = (w'.filter T).rtake k) →
           (w ∈ L ↔ w' ∈ L) := by
   have h := mem_multitier_factorsThrough_iff (L := L)
-    (f := fun w : List α ↦ (Edge.left.takeAt k w, Edge.right.takeAt k w))
-    (((Edge.finite_range_takeAt .left k).prod (Edge.finite_range_takeAt .right k)).subset <| by
+    (f := fun w : List α ↦ (w.take k, w.rtake k))
+    (((List.finite_range_take k).prod (List.finite_range_rtake k)).subset <| by
       rintro _ ⟨w, rfl⟩
       exact ⟨⟨w, rfl⟩, ⟨w, rfl⟩⟩)
   simp only [Prod.mk.injEq, and_imp] at h
