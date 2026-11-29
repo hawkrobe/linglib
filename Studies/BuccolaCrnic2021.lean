@@ -612,32 +612,53 @@ def valueOf (val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit)
     Leaf.val (D := Base.Dom Ent Unit) (fun x _ ↦ val w x) l
       (Function.update (fun _ _ ↦ False) 1 N)}
 
--- a derivation whose marking is antitone is downward entailing in the noun of the item
+/-- The values of the leaves at a world, a trace beside the item being empty. -/
+def leafVal (val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit)) (w : W)
+    {a : Ty Base} (l : Leaf Item Γ a) : a.Dom (Base.Dom Ent Unit) :=
+  Leaf.val (D := Base.Dom Ent Unit) (fun x _ ↦ val w x) l fun _ _ ↦ False
+
+/-- A context of the noun of the item in a sentence. -/
+abbrev Ctx (Item : Ty Base → Type) : Type :=
+  Context (application (B := Base)) (Leaf Item Γ) .et .t
+
+-- a derivation is downward entailing in the noun of the item when the context of the noun is
+-- of the antitone class
 theorem antitone_valueOf {val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit)}
     {sigs : ∀ {a : Ty Base}, Item a → List ProjectivitySignature}
     (hs : ∀ (w : W) {a : Ty Base} (x : Item a), Signed (Base.Dom Ent Unit) (sigs x) a (val w x))
-    (d : Der Item) (h : @Eq Marking (marking sigs 1 d) (.marked .anti)) :
-    Antitone (valueOf val d) := fun N N' hN w ↦ by
-  have hm := marking_sound (D := Base.Dom Ent Unit) (sigs := sigs) (n := 1) (Γ := Γ)
-    (ρ := fun x _ ↦ val w x) (fun _ _ ↦ False) trivial (fun x _ ↦ hs w x) (fun _ _ ↦ rfl) d
+    (d : Der Item) (C : Ctx Item)
+    (hd : ∀ N, valueOf val d N = {w | Context.realize inferInstance (leafVal val w) C N})
+    (h : contextClass sigs C = .anti) : Antitone (valueOf val d) := fun N N' hN w ↦ by
+  have hm := contextClass_sound (D := Base.Dom Ent Unit) (sigs := sigs) (ρ := leafVal val w)
+    (fun x ↦ hs w x) (s := .et) trivial C trivial
   rw [h] at hm
-  exact ProjectivitySignature.holdsFor_anti_iff.1 (hm trivial) hN
+  rw [hd N, hd N']
+  exact ProjectivitySignature.holdsFor_anti_iff.1 hm hN
 
--- a derivation whose marking is monotone is upward entailing in the noun of the item
+-- and upward entailing when the context is of the monotone class
 theorem monotone_valueOf {val : W → ∀ {a : Ty Base}, Item a → a.Dom (Base.Dom Ent Unit)}
     {sigs : ∀ {a : Ty Base}, Item a → List ProjectivitySignature}
     (hs : ∀ (w : W) {a : Ty Base} (x : Item a), Signed (Base.Dom Ent Unit) (sigs x) a (val w x))
-    (d : Der Item) (h : @Eq Marking (marking sigs 1 d) (.marked .mono)) :
-    Monotone (valueOf val d) := fun N N' hN w ↦ by
-  have hm := marking_sound (D := Base.Dom Ent Unit) (sigs := sigs) (n := 1) (Γ := Γ)
-    (ρ := fun x _ ↦ val w x) (fun _ _ ↦ False) trivial (fun x _ ↦ hs w x) (fun _ _ ↦ rfl) d
+    (d : Der Item) (C : Ctx Item)
+    (hd : ∀ N, valueOf val d N = {w | Context.realize inferInstance (leafVal val w) C N})
+    (h : contextClass sigs C = .mono) : Monotone (valueOf val d) := fun N N' hN w ↦ by
+  have hm := contextClass_sound (D := Base.Dom Ent Unit) (sigs := sigs) (ρ := leafVal val w)
+    (fun x ↦ hs w x) (s := .et) trivial C trivial
   rw [h] at hm
-  exact ProjectivitySignature.holdsFor_mono_iff.1 (hm trivial) hN
+  rw [hd N, hd N']
+  exact ProjectivitySignature.holdsFor_mono_iff.1 hm hN
 
-/-- The clauses of a derivation that contain the noun of the item, innermost first. -/
+/-- The contexts of the noun of the item in a derivation. -/
+def itemContexts (d : Der Item) : List (Ctx Item) :=
+  d.leafContexts.filterMap fun
+    | ⟨_, .trace n, C⟩ => if n = 1 then some C else none
+    | _ => none
+
+/-- The clauses of a derivation that contain the noun of the item, innermost first: the
+sentences made by the initial segments of its context. -/
 def clauses (d : Der Item) : List (Der Item) :=
-  (constituents 1 d).filterMap fun
-    | ⟨.t, e⟩ => some e
+  (itemContexts d).flatMap fun C ↦ C.prefixes.filterMap fun
+    | ⟨.t, P⟩ => some (Context.plug P (.var (.trace 1)))
     | _ => none
 
 /-- The derivations obtained by replacing words with scale-mates. -/
@@ -774,13 +795,33 @@ def negCoord (c : Item coordTy) (vp : Item .et) : Der Item :=
 theorem clauses_negCoord (c : Item coordTy) (vp : Item .et) :
     clauses (negCoord c vp) = [coord c vp, negCoord c vp] := rfl
 
-theorem marking_coord (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
-    @Eq Marking (marking Item.signatures 1 (coord c vp)) (.marked .mono) := by
+/-- The context of the noun of the item in the clause. -/
+def coordCtx (c : Item coordTy) (vp : Item .et) : Ctx Item :=
+  (((Quiver.Path.nil : Context (application (B := Base)) (Leaf Item Γ) .et .et).cons
+    (fnLeft (Deriv.leaf (.word .some)))).cons
+    (fnLeft (Deriv.binary .ba (Deriv.leaf (.word .girls)) (Deriv.leaf (.word c))))).cons
+    (argRight (Deriv.leaf (.word vp)))
+
+/-- A context under negation. -/
+def negCtx (C : Ctx Item) : Ctx Item :=
+  Quiver.Path.cons C (fnLeft (a := .t) (b := .t) (Deriv.leaf (.word Item.not)))
+
+theorem contextClass_negCtx (C : Ctx Item) :
+    contextClass Item.signatures (negCtx C) =
+      .anti * contextClass Item.signatures C := rfl
+
+/-- The context of the noun of the item in the clause under negation. -/
+def negCoordCtx (c : Item coordTy) (vp : Item .et) : Ctx Item :=
+  negCtx (coordCtx c vp)
+
+theorem contextClass_coordCtx (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
+    contextClass Item.signatures (coordCtx c vp) = .mono := by
   rcases hc with rfl | rfl <;> rfl
 
-theorem marking_negCoord (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
-    @Eq Marking (marking Item.signatures 1 (negCoord c vp)) (.marked .anti) := by
-  rcases hc with rfl | rfl <;> rfl
+theorem contextClass_negCoordCtx (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
+    contextClass Item.signatures (negCoordCtx c vp) = .anti := by
+  rw [negCoordCtx, contextClass_negCtx, contextClass_coordCtx c vp hc]
+  rfl
 
 /-- The noun *boys* restricted to a plurality: its nonempty parts. -/
 def nounOf (n : Finset (Fin 4)) : Finset (Fin 4) → Prop := fun y ↦ y ≤ n ∧ y ≠ ⊥
@@ -822,7 +863,8 @@ theorem not_licensingCondition_coord (vp : Item .et) :
     ¬LicensingCondition
       (fun n ↦ withAlternativesOf Item.val Item.scale (coord .and vp) (nounOf n)) boys := by
   refine not_licensingCondition_of_monotone
-    ((monotone_valueOf Item.signed _ (marking_coord .and vp (.inl rfl))).comp monotone_nounOf)
+    ((monotone_valueOf Item.signed _ (coordCtx .and vp) (fun _ ↦ rfl)
+      (contextClass_coordCtx .and vp (.inl rfl))).comp monotone_nounOf)
     (bot_le : (⊥ : Finset (Fin 4)) ≤ boys) fun he ↦ ?_
   cases vp
   · have hw : (Finset.univ : Finset (Fin 4)) ∈
@@ -861,7 +903,8 @@ theorem withAlternativesOf_negCoord_and (vp : Item .et) (n : Finset (Fin 4)) :
 
 theorem antitone_valueOf_negCoord (c : Item coordTy) (vp : Item .et) (hc : c = .and ∨ c = .or) :
     Antitone (valueOf Item.val (negCoord c vp)) :=
-  antitone_valueOf Item.signed _ (marking_negCoord c vp hc)
+  antitone_valueOf Item.signed _ (negCoordCtx c vp) (fun _ ↦ rfl)
+    (contextClass_negCoordCtx c vp hc)
 
 /-- The words of the conjunction sentences. `hole` is the noun of the item. -/
 inductive Word
@@ -1105,20 +1148,49 @@ theorem valueOf_someQ (S : Set (Fin 2)) :
   · rintro ⟨x, -, y, hy, hw⟩
     exact ⟨.inl {x}, ⟨x, rfl⟩, .inr y, ⟨y, hy, rfl⟩, x, y, rfl, rfl, hw⟩
 
-theorem marking_negSubj (k : ℕ) :
-    @Eq Marking (marking Item.signatures 1 (negSubj (.num k) .colleagues .read)) (.marked .anti) ∧
-    @Eq Marking (marking Item.signatures 1 (negSubjTogether (.num k) .colleagues .wrote))
-      (.marked .anti) ∧
-    @Eq Marking (marking Item.signatures 1 (negSubj .every .students .did)) (.marked .anti) :=
+/-- A context under negation. -/
+def negCtx (C : Ctx Item) : Ctx Item :=
+  Quiver.Path.cons C (fnLeft (a := .t) (b := .t) (Deriv.leaf (.word Item.not)))
+
+theorem contextClass_negCtx (C : Ctx Item) :
+    contextClass Item.signatures (negCtx C) =
+      .anti * contextClass Item.signatures C := rfl
+
+theorem contextClass_negCtx_of_mono {C : Ctx Item}
+    (h : contextClass Item.signatures C = .mono) :
+    contextClass Item.signatures (negCtx C) = .anti := by
+  rw [contextClass_negCtx, h]
+  rfl
+
+/-- The context of the noun of the item below a subject and a verb. -/
+def subjCtx (q : Item .det) (n : Item .et) (v : Item verbTy) : Ctx Item :=
+  (((Quiver.Path.nil : Context (application (B := Base)) (Leaf Item Γ) .et .et).cons
+    (fnLeft (Deriv.leaf (.word .any)))).cons (fnLeft (Deriv.leaf (.word v)))).cons
+    (fnLeft (Deriv.binary .fa (Deriv.leaf (.word q)) (Deriv.leaf (.word n))))
+
+/-- The context of the noun of the item below a subject, a verb and *together*. -/
+def subjTogetherCtx (q : Item .det) (n : Item .et) (v : Item verbTy) : Ctx Item :=
+  ((((Quiver.Path.nil : Context (application (B := Base)) (Leaf Item Γ) .et .et).cons
+    (fnLeft (Deriv.leaf (.word .any)))).cons (fnLeft (Deriv.leaf (.word v)))).cons
+    (fnRight (Deriv.leaf (.word .together)))).cons
+    (fnLeft (Deriv.binary .fa (Deriv.leaf (.word q)) (Deriv.leaf (.word n))))
+
+theorem contextClass_subjCtx (k : ℕ) :
+    contextClass Item.signatures (subjCtx (.num k) .colleagues .read) = .mono ∧
+    contextClass Item.signatures (subjTogetherCtx (.num k) .colleagues .wrote) = .mono ∧
+    contextClass Item.signatures (subjCtx .every .students .did) = .mono :=
   ⟨rfl, rfl, rfl⟩
 
 theorem antitone_valueOf_negSubj (k : ℕ) :
     Antitone (valueOf Item.val (negSubj (.num k) .colleagues .read)) ∧
     Antitone (valueOf Item.val (negSubjTogether (.num k) .colleagues .wrote)) ∧
     Antitone (valueOf Item.val (negSubj .every .students .did)) :=
-  ⟨antitone_valueOf Item.signed _ (marking_negSubj k).1,
-    antitone_valueOf Item.signed _ (marking_negSubj k).2.1,
-    antitone_valueOf Item.signed _ (marking_negSubj k).2.2⟩
+  ⟨antitone_valueOf Item.signed _ (negCtx (subjCtx (.num k) .colleagues .read)) (fun _ ↦ rfl)
+      (contextClass_negCtx_of_mono (contextClass_subjCtx k).1),
+    antitone_valueOf Item.signed _ (negCtx (subjTogetherCtx (.num k) .colleagues .wrote))
+      (fun _ ↦ rfl) (contextClass_negCtx_of_mono (contextClass_subjCtx k).2.1),
+    antitone_valueOf Item.signed _ (negCtx (subjCtx .every .students .did)) (fun _ ↦ rfl)
+      (contextClass_negCtx_of_mono (contextClass_subjCtx k).2.2)⟩
 
 theorem monotone_nounOf : Monotone nounOf := fun _ _ h _ ⟨p, hp, he⟩ ↦ ⟨p, h hp, he⟩
 
@@ -1128,7 +1200,8 @@ theorem not_licensingCondition_subj_read :
     ¬LicensingCondition (fun S ↦ withAlternativesOf Item.val Item.scale
       (subj (.num 4) .colleagues .read) (nounOf S)) univ := by
   refine not_licensingCondition_of_monotone
-    ((monotone_valueOf Item.signed _ rfl).comp monotone_nounOf) (empty_subset univ) fun he ↦ ?_
+    ((monotone_valueOf Item.signed _ (subjCtx (.num 4) .colleagues .read) (fun _ ↦ rfl)
+      (contextClass_subjCtx 4).1).comp monotone_nounOf) (empty_subset univ) fun he ↦ ?_
   have hw : ((Finset.univ, (∅, 0)) : World) ∈
       valueOf Item.val (subj (.num 4) .colleagues .read) (nounOf univ) :=
     show ∃ X : Finset (Fin 4), X.card = 4 ∧ True ∧ ∃ y, nounOf univ y ∧ ∃ X' p,
@@ -1148,7 +1221,8 @@ theorem not_licensingCondition_subj_every :
     ¬LicensingCondition (fun S ↦ withAlternativesOf Item.val Item.scale
       (subj .every .students .did) (nounOf S)) univ := by
   refine not_licensingCondition_of_monotone
-    ((monotone_valueOf Item.signed _ rfl).comp monotone_nounOf) (empty_subset univ) fun he ↦ ?_
+    ((monotone_valueOf Item.signed _ (subjCtx .every .students .did) (fun _ ↦ rfl)
+      (contextClass_subjCtx 4).2.2).comp monotone_nounOf) (empty_subset univ) fun he ↦ ?_
   have hw : ((Finset.univ, (∅, 0)) : World) ∈
       valueOf Item.val (subj .every .students .did) (nounOf univ) :=
     show ∀ e : Ent, (∃ x : Fin 4, e = .inl {x}) → ∃ y, nounOf univ y ∧ ∃ x p,
