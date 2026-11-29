@@ -38,6 +38,8 @@ exactly one derivation by application, which is thus a normal form for it.
   application of an atomic category with no word twice are equal.
 * `CCG.existsUnique_application_equivalent`: with harmonic composition, a derivation of an
   atomic category is equivalent to exactly one derivation by application.
+* `CCG.Derivation.equivalent_iff_rebracket`: over first-order categories, two derivations with
+  harmonic composition are equivalent exactly when one restructures to the other.
 
 ## Implementation notes
 
@@ -453,5 +455,17 @@ theorem existsUnique_application_equivalent (hW : ∀ c, W c → c.FirstOrder) {
   rw [Derivation.leaves_mapRules] at this
   rwa [this]
 
+/-- Over first-order categories, two derivations of an atomic category with harmonic composition
+and no word twice have the same words and the same meaning in every model exactly when one
+restructures to the other: every identity of meaning is a rebracketing. -/
+theorem Derivation.equivalent_iff_rebracket (hW : ∀ c, W c → c.FirstOrder) {a : α}
+    {d d' : Derivation W RuleSystem.harmonic (.atom a)} (hn : d.leaves.Nodup) :
+    d.Equivalent d' ↔ d.Rebracket d' := by
+  refine ⟨fun h ↦ ?_, Derivation.Rebracket.equivalent⟩
+  obtain ⟨e, he⟩ := exists_application_rebracket hW d
+  obtain ⟨e', he'⟩ := exists_application_rebracket hW d'
+  obtain rfl : e = e' := (existsUnique_application_equivalent hW d hn).unique he.equivalent
+    (he'.equivalent.trans h.symm)
+  exact he.symm.trans he'
 
 end CCG
