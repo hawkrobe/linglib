@@ -57,8 +57,9 @@ by finite sets of permitted subsequences.
 ## TODO
 
 The order embedding between lattice spaces with nested classes, the closure of a lattice class
-under unions, complements and reversal in terms of its semilattice, the pattern languages, monomials and function-distinguishable classes, the query
-complexity and the VC-dimension characterization are not formalized.
+under unions, complements and reversal in terms of its semilattice, the pattern languages,
+monomials and function-distinguishable classes, the query complexity and the VC-dimension
+characterization are not formalized.
 
 ## References
 
