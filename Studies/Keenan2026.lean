@@ -131,10 +131,9 @@ theorem sortallyReducible_iff (hd : d.Conservative) :
 -- Theorem 8, Subjects are Boolean
 theorem generateCompleteBoolean_individual (Q : Quantifier α) :
     GenerateCompleteBoolean (Set.range individual) Q := by
-  refine (generateCompleteBoolean_iff_factorsThrough (B := Quantifier α) (W := Set α)
-    Set.memOrderIso.symm).2 ?_
-  refine fun A B e ↦ congrArg _ (Set.ext fun a ↦ ?_)
-  exact iff_of_eq (congrFun e ⟨individual a, a, rfl⟩)
+  refine (generateCompleteBoolean_iff_forall_mem_iff (B := Quantifier α) (W := Set α)
+    Set.memOrderIso.symm).2 fun A B e ↦ ?_
+  rw [show A = B from Set.ext fun a ↦ e (individual a) ⟨a, rfl⟩]
 
 -- *Most* is neither, given two individuals
 theorem not_sortallyReducible_most [Nontrivial α] : ¬ SortallyReducible (most : Det α) := fun h ↦ by
@@ -297,12 +296,11 @@ denotable objects failing that condition, such as *himself*, are not Boolean fun
 individuals. -/
 theorem generateCompleteBoolean_acc_individual_iff :
     GenerateCompleteBoolean (Set.range fun b : α ↦ acc (individual b)) F ↔ AEC F := by
-  rw [generateCompleteBoolean_iff_factorsThrough (Set.curryOrderIso _ _)]
-  refine ⟨fun h R S a b e ↦ iff_of_eq (h (a := (R, a)) (b := (S, b)) (funext ?_)), fun h ↦ ?_⟩
-  · rintro ⟨_, c, rfl⟩
-    exact congrFun e c
-  · refine fun ⟨R, a⟩ ⟨S, b⟩ e ↦ propext (h R S a b (funext fun c ↦ ?_))
-    exact congrFun e ⟨_, c, rfl⟩
+  rw [generateCompleteBoolean_iff_forall_mem_iff (Set.curryOrderIso _ _)]
+  refine ⟨fun h R S a b e ↦ h (w := (R, a)) (v := (S, b)) ?_, fun h ↦ ?_⟩
+  · rintro _ ⟨c, rfl⟩
+    exact iff_of_eq (congrFun e c)
+  · exact fun ⟨R, a⟩ ⟨S, b⟩ e ↦ h R S a b (funext fun c ↦ propext (e _ ⟨c, rfl⟩))
 
 -- Theorem 10
 theorem acc_injective [Nonempty α] : Injective (acc : Quantifier α → _) := fun P Q h ↦

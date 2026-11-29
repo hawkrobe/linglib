@@ -104,11 +104,9 @@ pattern of values of the family. -/
 theorem generateCompleteBoolean_iff_forall {X : Set (Det α)} :
     GenerateCompleteBoolean X d ↔
       ∀ A B A' B', (∀ x ∈ X, x A B ↔ x A' B') → (d A B ↔ d A' B') := by
-  rw [generateCompleteBoolean_iff_factorsThrough (B := Det α) pairsOrderIso]
-  refine ⟨fun h A B A' B' e ↦ iff_of_eq (h (a := (A, B)) (b := (A', B')) ?_),
-    fun h ⟨A, B⟩ ⟨A', B'⟩ e ↦ propext (h A B A' B' fun x hx ↦ ?_)⟩
-  · exact funext fun x ↦ propext (e x.1 x.2)
-  · exact iff_of_eq (congrFun e ⟨x, hx⟩)
+  rw [generateCompleteBoolean_iff_forall_mem_iff (B := Det α) pairsOrderIso]
+  exact ⟨fun h A B A' B' e ↦ h (w := (A, B)) (v := (A', B')) e,
+    fun h ⟨A, B⟩ ⟨A', B'⟩ e ↦ h A B A' B' e⟩
 
 /-- The closure of the classes of `f` and `g` under complements and arbitrary joins is the class of
 the pair of `f` and `g`. -/
