@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Subregular.Stringset.TierStrictlyLocal
+public import Linglib.Phonology.Subregular.Stringset.ForbiddenPairs
 public import Linglib.Phonology.Subregular.Stringset.StrictlyPiecewise
 public import Linglib.Core.Computability.ShuffleIdeal
 public import Mathlib.Computability.DFA
@@ -19,6 +19,11 @@ is tier-based strictly local when some tier $T$ holds its salient symbols and su
 middles with one projection to $T$. A stringset is refuted by finding salient symbols and words
 over them that violate the crossover. We do this for the constraint against `a … b … a`,
 which is strictly piecewise and is not tier-based strictly local at any width.
+
+A stringset and its complement have the same salient symbols, but the tier-based strictly local
+stringsets on one tier are closed under neither union nor complement. On the tier `{a, b}`, the
+union of the stringsets with no `a b` and with no `b a` is not tier-based strictly local, and
+neither is the complement of the first.
 
 On a canonical automaton the symbols that are not salient are those on which every state loops,
 $∁T = ⋂_q \{σ : δ_σ(q) = q\}$. We check that the automaton of Figure 3 is canonical and read off
@@ -85,6 +90,63 @@ theorem abaFree_not_isTierStrictlyLocal (k : ℕ) : ¬ abaFree.IsTierStrictlyLoc
   exact mem_abaFree.1 (hL [.a] (List.replicate (k + 1) .b) [.b] [.b] (List.replicate (k + 1) .b)
     [.a] rfl (by rw [hx, List.length_replicate]; omega) (hmem _ _ (by decide))
     (hmem _ _ (by decide))) (by simp [List.replicate_succ])
+
+/-! ## Unions and complements -/
+
+/-- The words whose projection to `{a, b}` has no factor `x y`. -/
+def noFactor (x y : Sym) : Language Sym :=
+  (TierStrictlyLocalGrammar.ofForbiddenPairs (fun u v ↦ u = x ∧ v = y)
+    (fun s ↦ s = .a ∨ s = .b)).language 2
+
+instance (x y : Sym) : DecidablePred (· ∈ noFactor x y) := fun _ ↦
+  TierStrictlyLocalGrammar.decidableMemOfForbiddenPairsLanguage _ _
+
+theorem noFactor_isTierStrictlyLocal (x y : Sym) : (noFactor x y).IsTierStrictlyLocal 2 :=
+  ⟨_, rfl⟩
+
+private theorem isChain_append_replicate_append {α : Type*} {R : α → α → Prop} {c : α}
+    (hc : R c c) (u v : List α) (n : ℕ) :
+    (u ++ List.replicate (n + 1) c ++ v).IsChain R ↔ (u ++ [c]).IsChain R ∧ (c :: v).IsChain R := by
+  rw [List.replicate_succ, List.append_assoc, List.cons_append, List.isChain_split]
+  refine and_congr_right fun _ ↦ ?_
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [List.replicate_succ, List.cons_append, List.isChain_cons_cons, ih]; simp [hc]
+
+-- A run of one tier symbol that may follow itself splits a word into two tests.
+private theorem mem_noFactor_append_replicate {x y z : Sym} (hz : z = .a ∨ z = .b)
+    (hxy : ¬ (z = x ∧ z = y)) (u v : List Sym) (n : ℕ) :
+    u ++ List.replicate (n + 1) z ++ v ∈ noFactor x y ↔
+      u ++ [z] ∈ noFactor x y ∧ z :: v ∈ noFactor x y := by
+  simp only [noFactor, TierStrictlyLocalGrammar.mem_ofForbiddenPairs_language_iff,
+    List.filter_append, List.filter_replicate, List.filter_cons, List.filter_nil, hz,
+    decide_true, ite_true]
+  exact isChain_append_replicate_append hxy _ _ n
+
+-- §5.3: the union of two stringsets on the tier `{a, b}`, with words `a b b⋯b` and `b⋯b b a`.
+theorem noFactor_sup_not_isTierStrictlyLocal (k : ℕ) :
+    ¬ (noFactor .a .b + noFactor .b .a).IsTierStrictlyLocal k := fun h ↦ by
+  obtain ⟨T, _, hinv, hL⟩ := h.exists_tier
+  have hb : T .b := hinv .b <| isSalient_iff.2 ⟨[.a], [.a], by simp only [mem_add]; decide⟩
+  have hx : (List.replicate (k + 1) Sym.b).filter T = List.replicate (k + 1) .b := by simp [hb]
+  have hmem {x y : Sym} (hxy : ¬ (Sym.b = x ∧ Sym.b = y)) (u v : List Sym) :=
+    mem_noFactor_append_replicate (z := .b) (.inr rfl) hxy u v k
+  rcases (mem_add _ _ _).1 <| hL [.a, .b] (List.replicate (k + 1) .b) [] [] (List.replicate (k + 1) .b) [.b, .a] rfl
+    (by rw [hx, List.length_replicate]; omega) (.inr ((hmem (by decide) _ _).2 (by decide)))
+    (.inl ((hmem (by decide) _ _).2 (by decide)) : _ ∈ noFactor .a .b + noFactor .b .a) with h | h
+  exacts [(hmem (by decide) _ _).not.2 (by decide) h, (hmem (by decide) _ _).not.2 (by decide) h]
+
+-- §5.3: the complement of a stringset on the tier `{a, b}`, with words `a⋯a a b` and `a b a⋯a`.
+theorem noFactor_compl_not_isTierStrictlyLocal (k : ℕ) :
+    ¬ (noFactor .a .b)ᶜ.IsTierStrictlyLocal k := fun h ↦ by
+  obtain ⟨T, _, hinv, hL⟩ := h.exists_tier
+  have ha : T .a := hinv .a <| isSalient_compl.2 <| isSalient_iff.2 ⟨[], [.b], by decide⟩
+  have hx : (List.replicate (k + 1) Sym.a).filter T = List.replicate (k + 1) .a := by simp [ha]
+  have hmem (u v : List Sym) :=
+    mem_noFactor_append_replicate (x := .a) (y := .b) (z := .a) (.inl rfl) (by decide) u v k
+  exact hL [] (List.replicate (k + 1) .a) [.a, .b] [.a, .b] (List.replicate (k + 1) .a) [] rfl
+    (by rw [hx, List.length_replicate]; omega) ((hmem _ _).not.2 (by decide))
+    ((hmem _ _).not.2 (by decide)) ((hmem _ _).2 (by decide))
 
 /-! ## Salience on an automaton -/
 
