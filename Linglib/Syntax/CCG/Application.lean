@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.ModelTheory.ManySorted.Comap
 public import Linglib.Semantics.Composition.Frame
-public import Linglib.Syntax.CCG.Semantics
+public import Linglib.Syntax.CCG.RuleSystemMap
 
 /-!
 # The grammar of application
@@ -22,7 +22,7 @@ and a context is a context of application, frame by frame.
 ## Main definitions
 
 * `CCG.RuleSystem.application`, `CCG.applicationGrammar`: the rule system with application
-  alone, and its grammar.
+  alone, the least that permits it, and its grammar.
 * `CCG.toApplication`: the derivation by application over the types that a derivation is.
 * `CCG.toApplicationFrames`: the frames of application that the frames of the grammar are, as a
   map of quivers, whose map of paths takes contexts to contexts.
@@ -48,6 +48,19 @@ variable {α : Type} {B : Type}
 
 /-- The rule system with application alone: no arguments are passed on. -/
 def RuleSystem.application : RuleSystem α := fun _ _ β ↦ β = []
+
+/-- Application is below a rule system exactly when the rule system permits application at every
+category and slash. -/
+theorem RuleSystem.application_le_iff {R : RuleSystem α} :
+    RuleSystem.application ≤ R ↔ ∀ x a, R x a [] :=
+  ⟨fun h x a ↦ h x a [] rfl, fun h x a β hβ ↦ by
+    obtain rfl : β = [] := hβ
+    exact h x a⟩
+
+/-- The multimodal rule systems permit application. -/
+theorem RuleSystem.application_le_multimodal (degree : ℕ) :
+    RuleSystem.application ≤ RuleSystem.multimodal (α := α) degree :=
+  RuleSystem.application_le_iff.2 fun _ _ ↦ ⟨Nat.zero_le _, List.Pairwise.nil, by simp⟩
 
 variable (α) in
 /-- The grammar of application: the grammar of the rule system with application alone. -/
