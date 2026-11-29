@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Order.Closure
 public import Linglib.Core.Computability.Language
 public import Linglib.Core.Computability.SyntacticMonoid
 public import Mathlib.Order.Hom.BoundedLattice
@@ -18,7 +19,9 @@ a tier is a homomorphism `Language.onTier T` of Boolean algebras, and the *tier-
 `Language.tierBased 𝒞` of a class `𝒞` of languages collects the members of `𝒞` read on some tier.
 Heinz, Rawal and Tanner introduce the construction for the strictly local languages and Lambert
 relativizes each class of the piecewise-local hierarchy in the same way; `Language.tierBased`
-states it for an arbitrary class.
+states it for an arbitrary class. The extension is a closure operator on classes of languages, and
+[a class is its own extension exactly when it is closed under reading on a
+tier](##Language.tierBased_eq_self_iff).
 
 A symbol is *salient* for a language when inserting or deleting it can change membership, which
 is to say that its syntactic class is not the identity. The salient symbols of a language read on
@@ -93,6 +96,26 @@ theorem subset_tierBased : 𝒞 ⊆ tierBased 𝒞 := fun L h ↦ ⟨fun _ ↦ T
 theorem tierBased_mono (h : 𝒞 ⊆ 𝒟) : tierBased 𝒞 ⊆ tierBased 𝒟 := by
   rintro _ ⟨T, _, L, hL, rfl⟩
   exact onTier_mem_tierBased T (h hL)
+
+/-- The tier-based extension as a closure operator on classes of languages. A class is closed
+when it is closed under reading on a tier. -/
+def tierBasedClosure : ClosureOperator (Set (Language α)) := .ofPred tierBased
+  (fun 𝒞 ↦ ∀ (T : α → Prop) [DecidablePred T], ∀ L ∈ 𝒞, onTier T L ∈ 𝒞)
+  (fun _ ↦ subset_tierBased)
+  (by
+    rintro 𝒞 T _ _ ⟨T', _, L, hL, rfl⟩
+    exact onTier_onTier T T' ▸ onTier_mem_tierBased _ hL)
+  (by
+    rintro 𝒞 𝒟 h h𝒟 _ ⟨T, _, L, hL, rfl⟩
+    exact h𝒟 T L (h hL))
+
+@[simp] theorem coe_tierBasedClosure : ⇑(tierBasedClosure (α := α)) = tierBased := rfl
+
+/-- A class of languages is its own tier-based extension exactly when it is closed under reading
+on a tier. -/
+theorem tierBased_eq_self_iff :
+    tierBased 𝒞 = 𝒞 ↔ ∀ (T : α → Prop) [DecidablePred T], ∀ L ∈ 𝒞, onTier T L ∈ 𝒞 :=
+  tierBasedClosure.isClosed_iff.symm
 
 /-! ### Salient symbols and the least tier -/
 
