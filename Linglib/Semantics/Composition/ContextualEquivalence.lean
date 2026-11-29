@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.ModelTheory.ManySorted.Semantics
+public import Linglib.Core.ModelTheory.ManySorted.Context
 
 /-!
 # Contextual equivalence
@@ -24,7 +24,7 @@ observed, this is the syntactic congruence of the set.
 
 ## Main definitions
 
-* `ManySorted.HoleVar`: the leaves of a context, a value or the hole.
+* `ManySorted.HoleVar.val`: the value of a leaf of a context whose hole is filled.
 * `ManySorted.Language.Structure.Contextual`: contextual equivalence for an observation.
 
 ## Main results
@@ -45,13 +45,6 @@ universe u v w x y
 namespace ManySorted
 
 variable {S : Type u} {L : Language.{u, v} S} {D : S → Type x} {γ : S → Type y}
-
-/-- The leaves of a context with a hole of sort `s`: a value of the structure, or the hole. -/
-inductive HoleVar (D : S → Type x) (s : S) : S → Type (max u x)
-  /-- A value of the structure. -/
-  | param {s' : S} (d : D s') : HoleVar D s s'
-  /-- The hole. -/
-  | hole : HoleVar D s s
 
 /-- The value of a leaf of a context whose hole is filled with `a`. -/
 def HoleVar.val {s : S} (a : D s) : {s' : S} → HoleVar D s s' → D s'
@@ -105,6 +98,18 @@ theorem Contextual.realize (h : M.Contextual obs s a b) (C : L.Term (HoleVar D s
       (C'.bind θ).realize M (HoleVar.val c) := fun c ↦ by
     rw [realize_bind]
     exact realize_congr M (fun v ↦ match v with | .param _ => rfl | .hole => rfl) C'
+  rw [key a, key b]
+  exact h _
+
+/-- Contextually equivalent values are observed alike in every context that is a path of
+frames. -/
+theorem Contextual.obs_context (h : M.Contextual obs s a b) (C : L.Context D s t) :
+    obs t (Context.realize M (fun {_} x ↦ x) C a) =
+      obs t (Context.realize M (fun {_} x ↦ x) C b) := by
+  have key (c : D s) : Context.realize M (fun {_} x ↦ x) C c =
+      (Context.toTerm C).realize M (HoleVar.val c) := by
+    rw [← Context.realize_toTerm M (fun {_} x ↦ x) c C]
+    exact realize_congr M (fun v ↦ by cases v <;> rfl) _
   rw [key a, key b]
   exact h _
 
