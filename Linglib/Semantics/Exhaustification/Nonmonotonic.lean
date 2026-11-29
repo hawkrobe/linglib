@@ -54,8 +54,7 @@ variable {W : Type*} {ALT : Set (Set W)} {φ : Set W} {u v w : W}
 /-! ### The two orderings -/
 
 /-- The order of the alternatives is the ordering they induce as a family of sets, reversed. -/
-theorem le_iff_ofLowerSets_le : (u ≤ₐ[ALT] v) ↔ (v ≤[ALT] u) :=
-  (Preorder.ofLowerSets_le_iff ALT v u).symm
+theorem le_iff_ofLowerSets_le : (u ≤ₐ[ALT] v) ↔ (v ≤[ALT] u) := Iff.rfl
 
 variable (ALT φ) in
 /-- Minimal worlds are Kratzer's best worlds of the prejacent, with the negated alternatives as
@@ -74,8 +73,7 @@ one. -/
 theorem atBotOn_trueAlternatives_iff :
     Filter.atBotOn (trueAlternatives ALT) φ = Filter.principal (exhᵐʷ ALT φ) ↔
       ∀ u ∈ φ, ∃ v ∈ exhᵐʷ ALT φ, v ≤ₐ[ALT] u :=
-  Filter.atBotOn_eq_principal_iff.trans <| forall₂_congr fun _ _ ↦ exists_congr fun _ ↦
-    and_congr_right fun _ ↦ trueAlternatives_subset_iff
+  Filter.atBotOn_eq_principal_iff
 
 /-- Over finitely many alternatives, what holds toward the bottom of the prejacent is what holds
 at its minimal worlds. -/

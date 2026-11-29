@@ -311,7 +311,8 @@ theorem notMem_IE_of_subset_union (hfin : ALT.Finite) {p q : Set World}
   obtain ⟨w, hw, hwq⟩ := hne
   obtain ⟨u, hu, huw⟩ := exists_mem_exhMW_le hfin hw
   rw [mem_IE_iff_exhMW_subset_compl ALT φ p hp]
-  exact fun h ↦ h hu ((hcov hu.1).resolve_right fun huq ↦ hwq (huw q hq huq))
+  exact fun h ↦ h hu ((hcov hu.1).resolve_right fun huq ↦
+    hwq (trueAlternatives_subset_iff.1 huw q hq huq))
 
 variable {φ} in
 /-- Alternatives whose union covers the prejacent leave innocent exclusion vacuous, whether or not
@@ -337,7 +338,7 @@ theorem exhIE_notMem_lowerClosure (hfin : ALT.Finite) :
   rintro ⟨q, ⟨hq, hqφ⟩, hsq⟩
   obtain ⟨w, hwφ, hwq⟩ := not_subset.1 hqφ.2
   obtain ⟨u, hu, huw⟩ := exists_mem_exhMW_le hfin hwφ
-  exact hwq (huw q hq (hsq (exhMW_subset_exhIE ALT φ hu)))
+  exact hwq (trueAlternatives_subset_iff.1 huw q hq (hsq (exhMW_subset_exhIE ALT φ hu)))
 
 theorem exhIE_eq_setOf_exhMW_subset_compl :
     exhᴵᴱ ALT φ = {u | u ∈ φ ∧ ∀ a ∈ ALT, exhᵐʷ ALT φ ⊆ aᶜ → u ∉ a} :=
