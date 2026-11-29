@@ -92,12 +92,14 @@ private theorem not_map_sup_mem_core :
     (fun h ↦ absurd (h (b := false) trivial) (by decide))
     fun h ↦ absurd (h (b := true) trivial) (by decide)
 
+/-- A verb of doubting is monotone decreasing and no stronger. -/
 theorem hasStrength_doubtVerb_iff {s : Negation.Strength} :
     (∀ p, HasStrength (doubtVerb p) s) ↔ s ≤ .monotoneDecreasing :=
   forall_hasStrength_iff_le_monotoneDecreasing
     (g := fun p : Accessibility ↦ fun P ↦ p.w ∈ p.R.core P) (fun _ ↦ rfl)
     (fun _ ↦ monotone_mem_core) ⟨⟨Bool, .univ, true⟩, not_map_sup_mem_core⟩
 
+/-- A verb of denying is anti-additive and no stronger. -/
 theorem hasStrength_denyVerb_iff {s : Negation.Strength} :
     (∀ p, HasStrength (denyVerb p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive_of_not_map_sup
@@ -134,12 +136,14 @@ theorem not_isStrawsonUE_adversative : ¬ ∀ p, IsStrawsonUE (adversative p) :=
   not_forall.2 ⟨⟨Fin 3, fun _ ↦ {0}, fun _ ↦ .univ, fun _ ↦ {{1}}⟩,
     Desire.BestWorlds.not_isStrawsonUE_regret⟩
 
+/-- An adversative predicate is anti-additive with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_adversative : ∀ p, IsStrawsonAntiAdditive (adversative p) :=
   fun p ↦ Desire.BestWorlds.isStrawsonAntiAdditive_regret p.dox p.base p.g
 
 theorem isStrawsonDE_adversative : ∀ p, IsStrawsonDE (adversative p) :=
   fun p ↦ (isStrawsonAntiAdditive_adversative p).isStrawsonDE
 
+/-- With its presupposition counted, an adversative predicate is not monotone decreasing. -/
 theorem not_hasStrength_adversative :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (adversative p x)) .monotoneDecreasing := fun h ↦
   have h' := h ⟨Bool, fun _ ↦ {true}, fun _ ↦ .univ, fun _ ↦ {({false} : Set Bool)}⟩

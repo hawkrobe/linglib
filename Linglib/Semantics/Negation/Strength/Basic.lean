@@ -68,7 +68,7 @@ inductive Strength where
 
 namespace Strength
 
--- The rank in the chain, along which the order is lifted.
+/-- The **rank** of a strength in the chain, along which the order is lifted. -/
 def toNat : Strength → ℕ
   | .monotoneDecreasing => 0
   | .antiAdditive => 1

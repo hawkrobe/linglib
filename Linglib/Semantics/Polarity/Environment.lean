@@ -199,8 +199,11 @@ theorem signature_smul (l : Environment β β) (e : Environment α β) :
     (l • e).signature = l.signature * e.signature :=
   rfl
 
+/-! ### The sign of an environment -/
+
 variable (e : Environment α β)
 
+/-- An environment of positive sign is upward entailing. -/
 theorem monotone_of_sign_eq_one (h : e.signature.sign = 1) : Monotone e :=
   e.holdsFor.monotone_of_sign_eq_one h
 
@@ -209,8 +212,6 @@ theorem antitone_of_sign_eq_neg_one (h : e.signature.sign = -1) : Antitone e :=
   e.holdsFor.antitone_of_sign_eq_neg_one h
 
 end Comp
-
-/-! ### The sign of an environment -/
 
 section Sign
 

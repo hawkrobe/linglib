@@ -42,10 +42,12 @@ abbrev positiveAssertion (α : Type) : (α → Prop) → α → Prop := id
 /-- A *without*-phrase, as a function of the predicate of the phrase. -/
 abbrev withoutClause (p : Predicate) : Set p.ι → Set p.ι := fun V ↦ p.A \ V
 
+/-- Clausal negation has every strength of negation. -/
 theorem hasStrength_negation (s : Negation.Strength) : ∀ α, HasStrength (negation α) s :=
   fun α ↦ (show HasStrength (negation α) .antimorphic from
     ⟨fun _ _ ↦ compl_sup, fun _ ↦ rfl⟩).of_le le_top
 
+/-- A *without*-phrase is anti-additive and no stronger. -/
 theorem hasStrength_withoutClause_iff {s : Negation.Strength} :
     (∀ p, HasStrength (withoutClause p) s) ↔ s ≤ .antiAdditive :=
   forall_hasStrength_iff_le_antiAdditive (g := fun p : Predicate ↦ (p.A ⊓ ·))

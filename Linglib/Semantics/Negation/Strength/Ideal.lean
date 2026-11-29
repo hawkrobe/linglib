@@ -13,8 +13,8 @@ public import Mathlib.Order.UpperLower.Basic
 /-!
 # Strengths of negation as ideals
 
-A truth-valued map on a Boolean algebra is the set of elements it holds of. This file identifies
-that set for each strength of negation: a lower set for a monotone decreasing map, a lower set
+A truth-valued map on a Boolean algebra is the set of elements it holds of. For each strength of
+negation that set is of a known kind: a lower set for a monotone decreasing map, a lower set
 closed under joins for an anti-additive one, which is an ideal when the map holds of the least
 element, and a prime ideal for an antimorphic one.
 
