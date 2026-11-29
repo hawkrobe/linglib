@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Probabilistic.Recursion
+public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.Agent.Basic
 public import Linglib.Core.Probability.UniformOn
 public import Minimemo.Examples.RSA

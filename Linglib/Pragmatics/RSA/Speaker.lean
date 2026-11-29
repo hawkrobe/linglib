@@ -381,7 +381,7 @@ private theorem exp_utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) 
     EReal.exp_coe]
 
 omit [Fintype U] [MeasurableSingletonClass U] in
-private theorem utility_dirac_ne_top [IsFiniteKernel L] (C : U → ℝ) (w : W) (u : U) :
+theorem utility_dirac_ne_top [IsFiniteKernel L] (C : U → ℝ) (w : W) (u : U) :
     utility C L (Measure.dirac w) u ≠ ⊤ := by
   rw [ne_eq, ← EReal.exp_eq_top_iff, exp_utility_dirac]
   exact ENNReal.mul_ne_top (measure_ne_top _ _) ENNReal.ofReal_ne_top

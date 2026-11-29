@@ -1,10 +1,11 @@
 module
 
 public import Linglib.Logic.Aristotelian.Triangle
-public import Linglib.Pragmatics.Probabilistic.Decision
+public import Linglib.Pragmatics.RSA.Decision
 public import Linglib.Pragmatics.SignalingGame.Basic
 public import Linglib.Pragmatics.SignalingGame.Dynamics.Replicator
 public import Studies.KirbyDowmanGriffiths2007
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Brochhagen, Franke and van Rooij (2018): Coevolution of Lexical Meaning and Pragmatic Use

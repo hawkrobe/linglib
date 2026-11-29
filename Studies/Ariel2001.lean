@@ -252,4 +252,15 @@ theorem not_pronominalizationConstraint_accused {P : Set AccessibilityLevel}
   · exact hlex _ hP trivial
   · cases he
 
+-- p. 65: in (12) the officer is coded by a lower marker than the topic, so Rule 1 fails at a cut
+-- of the scale.
+theorem not_forall_isUpperSet_pronominalizationConstraint_accused :
+    ∃ u ∈ accused Examples.ex_12, ¬ ∀ (P : Set AccessibilityLevel) [DecidablePred (· ∈ P)],
+      IsUpperSet P → PronominalizationConstraint P demanded u := by
+  refine ⟨⟨[⟨.officer, .subject, shortDefDescription⟩, ⟨.feil, .object, unstressedPron⟩]⟩,
+    by decide +kernel, fun h ↦ ?_⟩
+  have := forall_isUpperSet_pronominalizationConstraint_iff.1 h
+  revert this
+  decide +kernel
+
 end Ariel2001

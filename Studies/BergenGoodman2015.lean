@@ -5,7 +5,7 @@ public import Linglib.Core.InformationTheory.BinaryEntropy
 public import Linglib.Core.Topology.UnitInterval
 public import Linglib.Data.Examples.BergenGoodman2015
 public import Linglib.Data.Examples.Readers
-public import Linglib.Pragmatics.Probabilistic.Literal
+public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Bergen and Goodman (2015): The Strategic Use of Noise in Pragmatic Reasoning

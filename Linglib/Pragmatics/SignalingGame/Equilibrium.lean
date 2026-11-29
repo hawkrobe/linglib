@@ -1,7 +1,9 @@
 module
 
+public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Logic.Function.Basic
 public import Mathlib.Order.Filter.Extr
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Equilibria
@@ -16,6 +18,11 @@ A strict equilibrium and a coordination equilibrium are equilibria. When the age
 payoff, the equilibria are the coordination equilibria
 (`SignalingGame.isCoordinationEquilibrium_const_iff`), and they include every combination at which
 the payoff is greatest (`SignalingGame.isCoordinationEquilibrium_const_of_forall_le`).
+
+For a game between a speaker and a hearer, `SignalingGame.Player` names the two agents,
+`SignalingGame.Action` gives the speaker a form to choose and the hearer a meaning, and a
+combination of their strategies is a pair of a form and a meaning
+(`SignalingGame.profileEquiv`).
 
 ## Implementation notes
 
@@ -86,5 +93,46 @@ theorem IsStrictEquilibrium.isEquilibrium (h : IsStrictEquilibrium u a) : IsEqui
 theorem isEquilibrium_iff_isMaxOn :
     IsEquilibrium u a ↔ ∀ i, IsMaxOn (fun x ↦ u i (update a i x)) Set.univ (a i) := by
   simp only [IsEquilibrium, isMaxOn_iff, Set.mem_univ, true_imp_iff, update_eq_self]
+
+/-! ### A speaker and a hearer -/
+
+section TwoPlayers
+
+universe w
+
+variable {F M : Type w}
+
+/-- The two players of a game between a speaker and a hearer. -/
+inductive Player where
+  | speaker
+  | hearer
+  deriving DecidableEq, Fintype
+
+/-- The other player. -/
+def Player.other : Player → Player
+  | .speaker => .hearer
+  | .hearer => .speaker
+
+/-- What each player chooses: the speaker a form and the hearer a meaning. -/
+abbrev Action (F M : Type w) : Player → Type w
+  | .speaker => F
+  | .hearer => M
+
+/-- A combination of the two players' strategies is a pair of a form and a meaning. -/
+def profileEquiv : (∀ i, Action F M i) ≃ F × M where
+  toFun a := (a .speaker, a .hearer)
+  invFun p
+    | .speaker => p.1
+    | .hearer => p.2
+  left_inv a := by funext i; cases i <;> rfl
+  right_inv _ := rfl
+
+@[simp] theorem profileEquiv_update_speaker (a : ∀ i, Action F M i) (r : F) :
+    profileEquiv (Function.update a .speaker r) = (r, a .hearer) := rfl
+
+@[simp] theorem profileEquiv_update_hearer (a : ∀ i, Action F M i) (m : M) :
+    profileEquiv (Function.update a .hearer m) = (a .speaker, m) := rfl
+
+end TwoPlayers
 
 end SignalingGame

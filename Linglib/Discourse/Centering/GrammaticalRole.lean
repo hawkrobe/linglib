@@ -16,7 +16,7 @@ instead. Grosz, Joshi, and Weinstein call grammatical role a major factor in the
 only one, and Gordon, Grosz, and Gilliom found that surface-initial position also raises an
 entity's prominence, whether or not it is the subject. A term of a construction takes its role
 from its transitivity-related role, so that the ranking, read through the comparative coding
-slots, [groups S with A](##isAccusative_ofTermRole_comp_ofArgumentRole).
+slots, groups S with A.
 
 ## Implementation notes
 
