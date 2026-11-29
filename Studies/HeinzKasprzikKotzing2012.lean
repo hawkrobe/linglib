@@ -258,10 +258,6 @@ def IsLatticeClass (𝓛 : Set (Set W)) : Prop :=
   ∃ (V : Type u) (_ : SemilatticeSup V) (_ : OrderBot V) (f : W → V),
     IsLatticeSpace f ∧ range (language f) = 𝓛
 
-theorem IsLatticeClass.identifiable {𝓛 : Set (Set W)} (h : IsLatticeClass 𝓛) : Identifiable 𝓛 := by
-  obtain ⟨V, _, _, f, hf, rfl⟩ := h
-  exact ⟨learner f, fun _ ⟨v, hv⟩ ↦ hv ▸ identifies_language hf v⟩
-
 -- Theorem 4.7(iii), with the clause that each language is the least containing some finite set.
 theorem isLatticeClass_iff {𝓛 : Set (Set W)} :
     IsLatticeClass 𝓛 ↔ (∀ D : Finset W, ∃ M, IsLeast {L ∈ 𝓛 | ↑D ⊆ L} M) ∧
@@ -328,6 +324,10 @@ theorem isLatticeClass_iff_exists_closureOperator {𝓛 : Set (Set W)} :
     refine isLatticeClass_iff.mpr ⟨fun D ↦ ⟨_, h D⟩, ?_⟩
     rintro _ ⟨D, rfl⟩
     exact ⟨D, h D⟩
+
+theorem IsLatticeClass.identifiable {𝓛 : Set (Set W)} (h : IsLatticeClass 𝓛) : Identifiable 𝓛 := by
+  obtain ⟨c, rfl⟩ := isLatticeClass_iff_exists_closureOperator.mp h
+  exact identifiable_range_closure c
 
 -- Theorem 4.7
 theorem isLatticeClass_iff_exists_learner [Countable W] {𝓛 : Set (Set W)} :
