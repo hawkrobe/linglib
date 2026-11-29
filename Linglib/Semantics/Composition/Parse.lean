@@ -33,6 +33,8 @@ item out.
 * `ManySorted.Language.Accepted`: some derivation over a string has a given property.
 * `ManySorted.Language.Derivable`, `ManySorted.Language.ClosedItems`: the items with a
   derivation, and the sets of items closed under the lexicon and the rules.
+* `ManySorted.Language.meanings`: the meanings of a string at a sort, the values of its
+  derivations.
 
 ## Main results
 
@@ -57,7 +59,7 @@ item out.
 
 @[expose] public section
 
-universe u v w x
+universe u v w x y
 
 open ManySorted
 
@@ -300,5 +302,56 @@ items. -/
 theorem not_derivable_iff [L.IsBinary] {ws : List Lx} {a : T} :
     ¬Derivable (L := L) lex ws a ↔ ∃ C, ClosedItems (L := L) lex C ∧ ¬C ws a :=
   ⟨fun h ↦ ⟨_, closed_derivable, h⟩, fun ⟨_, hC, h⟩ hd ↦ h (hC.derivable_le hd)⟩
+
+end ManySorted.Language
+
+/-! ### The meanings of a string -/
+
+namespace ManySorted.Language
+
+variable {T : Type u} {L L' : Language.{u, v} T} {W : T → Type w} {Lx : Type x}
+  {D : T → Type y}
+
+@[simp]
+theorem LHom.leaves_onTerm (φ : L →ᴸ L') : ∀ {σ : Signature T} (t : L.Term W σ),
+    (φ.onTerm t).leaves = t.leaves
+  | _, .var _ => rfl
+  | _, .func _ r => LHom.leaves_onTerm φ r
+  | _, .prod a b => congrArg₂ (· ++ ·) (LHom.leaves_onTerm φ a) (LHom.leaves_onTerm φ b)
+  | _, .nil => rfl
+
+variable (lex : Lx → List (Sigma W)) (M : L.Structure D) (ρ : ∀ {a : T}, W a → D a)
+
+/-- The meanings of a string at a sort: the values of the derivations of that sort over the
+string. A grammar, a lexicon and a structure relate strings to meanings in this way, and two of
+them make the same predictions when they give every string the same meanings. -/
+def meanings (ws : List Lx) (a : T) : Set (D a) :=
+  {v | ∃ d : L.Deriv W a, LeavesOver lex ws d.leaves ∧ d.realize M ρ = v}
+
+variable {lex M ρ}
+
+theorem mem_meanings {ws : List Lx} {a : T} {v : D a} :
+    v ∈ meanings lex M ρ ws a ↔
+      ∃ d : L.Deriv W a, LeavesOver lex ws d.leaves ∧ d.realize M ρ = v :=
+  Iff.rfl
+
+/-- A string has a meaning at a sort exactly when it has a derivation of the sort. -/
+theorem meanings_nonempty_iff [L.LocallyFinite] [L.IsBinary] {ws : List Lx} {a : T} :
+    (meanings lex M ρ ws a).Nonempty ↔ Derivable (L := L) lex ws a :=
+  ⟨fun ⟨_, d, hd, _⟩ ↦ ⟨d, (mem_parses_iff lex).2 hd⟩,
+    fun ⟨d, hd⟩ ↦ ⟨_, d, (mem_parses_iff lex).1 hd, rfl⟩⟩
+
+/-- A larger lexicon gives a string every meaning a smaller one gives it. -/
+theorem meanings_mono {lex' : Lx → List (Sigma W)} (h : ∀ w, lex w ⊆ lex' w) (ws : List Lx)
+    (a : T) : meanings lex M ρ ws a ⊆ meanings lex' M ρ ws a :=
+  fun _ ⟨d, hd, hv⟩ ↦ ⟨d, LeavesOver.mono h hd, hv⟩
+
+/-- A grammar with the rules of another, and the same meanings for them, gives a string every
+meaning the other gives it. -/
+theorem meanings_subset_of_isExpansionOn {M' : L'.Structure D} {φ : L →ᴸ L'}
+    (h : φ.IsExpansionOn M M') (ws : List Lx) (a : T) :
+    meanings lex M ρ ws a ⊆ meanings lex M' ρ ws a :=
+  fun _ ⟨d, hd, hv⟩ ↦ ⟨φ.onTerm d, by rwa [LHom.leaves_onTerm], by
+    rw [← hv]; exact LHom.realize_onTerm h ρ d⟩
 
 end ManySorted.Language
