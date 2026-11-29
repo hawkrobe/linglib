@@ -38,6 +38,8 @@ With its continuations at each parsing point, a trigger of a formula is an occur
 
 namespace Presupposition
 
+open Propositional (Connective)
+
 variable {Atom W : Type*}
 
 /-- The material after the gap of an environment contains no trigger. -/
@@ -59,7 +61,7 @@ namespace SyntacticEnvironment
 /-- The number of items of the string that follow the first argument of a connective is two for a
 conjunction or a disjunction, the connective and the second argument, and one for *if*, the
 consequent, since *if* precedes its antecedent and its separator is forced. -/
-def _root_.Presupposition.Connective.rightItems : Connective → ℕ
+def _root_.Propositional.Connective.rightItems : Connective → ℕ
   | .cond => 1
   | _ => 2
 

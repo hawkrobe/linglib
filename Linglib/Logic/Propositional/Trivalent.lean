@@ -65,9 +65,8 @@ namespace Propositional
 
 open Trivalent Consequence
 
-/-- The table of a binary connective under an interpretation of the connectives. -/
-def _root_.Trivalent.Connectives.table (C : Connectives) :
-    Connective → Trivalent → Trivalent → Trivalent
+/-- The truth table that the trivalent connectives `C` give a binary connective. -/
+@[simp] def Connective.table (C : Connectives) : Connective → Trivalent → Trivalent → Trivalent
   | .conj => C.conj
   | .disj => C.disj
   | .cond => C.cond
@@ -87,7 +86,7 @@ variable {Atom : Type*}
 
 /-- The value of a formula under the connectives `C` in the model `M`. -/
 def eval (C : Connectives) (M : Model Atom) : Formula Connective Atom → Trivalent :=
-  lift (·ᶜ) C.table M
+  lift (·ᶜ) (Connective.table C) M
 
 section Eval
 
@@ -135,7 +134,7 @@ theorem dependsOn_eval (C : Connectives) (φ : Formula Connective Atom) :
   | atom a => exact fun _ _ h ↦ h a rfl
   | neg φ ih => exact fun _ _ h ↦ congrArg compl (ih h)
   | bin b φ ψ ihφ ihψ =>
-    exact fun _ _ h ↦ congrArg₂ (C.table b) (ihφ fun a ha ↦ h a (.inl ha))
+    exact fun _ _ h ↦ congrArg₂ (b.table C) (ihφ fun a ha ↦ h a (.inl ha))
       (ihψ fun a ha ↦ h a (.inr ha))
 
 /-- Under the Weak Kleene connectives a formula is undefined exactly when one of its atoms is. -/

@@ -34,19 +34,17 @@ worlds at which the formula is classically true.
 namespace Presupposition
 
 open DynamicSemantics
+open Propositional (Connective)
 
 variable {Atom W : Type*}
 
-namespace Connective
-
 /-- The dynamic connectives are [heim-1983]'s conjunction and conditional and [beaver-2001]'s
 disjunction. -/
-noncomputable def ccp : Connective → CCP.Partial W → CCP.Partial W → CCP.Partial W
+noncomputable def _root_.Propositional.Connective.ccp :
+    Connective → CCP.Partial W → CCP.Partial W → CCP.Partial W
   | .conj => PartialUpdate.seq
   | .cond => PartialUpdate.cond
   | .disj => CCP.Partial.disj
-
-end Connective
 
 namespace Formula
 
@@ -71,7 +69,7 @@ private theorem mem_ofTrivalent_middleKleene {F : Formula Atom} {C : Set W}
 private theorem ccp_spec (F : Formula Atom) : ∀ C : Set W,
     ((F.ccp I).Admits C → C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ) ∧
       (C ⊆ (Trivalent.gapExt (F.middleKleene I))ᶜ → C ∩ F.truth I ∈ F.ccp I C) := by
-  induction F with
+  induction F using Formula.induction with
   | atom p => exact fun C ↦ ⟨id, mem_ofTrivalent_middleKleene I⟩
   | trigger p p' => exact fun C ↦ ⟨id, mem_ofTrivalent_middleKleene I⟩
   | not F ih =>
@@ -91,15 +89,6 @@ private theorem ccp_spec (F : Formula Atom) : ∀ C : Set W,
       · have hm := (ihG _).2 hG
         rw [Connective.localContext, Set.inter_assoc] at hm
         exact Part.mem_bind_iff.2 ⟨_, (ihF C).2 hF, hm⟩
-    · refine ⟨fun ⟨hφ, hψ⟩ ↦ ?_, fun ⟨hF, hG⟩ ↦ ?_⟩
-      · have hF := (ihF C).1 hφ
-        beta_reduce at hψ
-        rw [Part.get_eq_of_mem ((ihF C).2 hF) hφ] at hψ
-        exact ⟨hF, (ihG _).1 hψ⟩
-      · refine Part.mem_bind_iff.2 ⟨_, (ihF C).2 hF, (Part.mem_map_iff _).2 ⟨_, (ihG _).2 hG, ?_⟩⟩
-        ext w
-        simp only [Set.mem_sdiff, Set.mem_inter_iff, truth, Connective.eval, Set.mem_ofPred_eq]
-        tauto
     · have e : C \ (C ∩ F.truth I) = Connective.disj.localContext C (F.truth I) := by
         rw [Set.sdiff_self_inter, Set.sdiff_eq]; rfl
       refine ⟨fun ⟨hφ, hψ⟩ ↦ ?_, fun ⟨hF, hG⟩ ↦ ?_⟩
@@ -113,6 +102,15 @@ private theorem ccp_spec (F : Formula Atom) : ∀ C : Set W,
         ext w
         simp only [Connective.localContext, Set.mem_union, Set.mem_inter_iff, Set.mem_compl_iff,
           truth, Connective.eval, Set.mem_ofPred_eq]
+        tauto
+    · refine ⟨fun ⟨hφ, hψ⟩ ↦ ?_, fun ⟨hF, hG⟩ ↦ ?_⟩
+      · have hF := (ihF C).1 hφ
+        beta_reduce at hψ
+        rw [Part.get_eq_of_mem ((ihF C).2 hF) hφ] at hψ
+        exact ⟨hF, (ihG _).1 hψ⟩
+      · refine Part.mem_bind_iff.2 ⟨_, (ihF C).2 hF, (Part.mem_map_iff _).2 ⟨_, (ihG _).2 hG, ?_⟩⟩
+        ext w
+        simp only [Set.mem_sdiff, Set.mem_inter_iff, truth, Connective.eval, Set.mem_ofPred_eq]
         tauto
 
 /-- The context change potential of a formula admits a context iff the filtering evaluation is

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Propositional.Trivalent
 public import Linglib.Semantics.Presupposition.Context
 
 /-!
@@ -48,34 +49,41 @@ namespace Presupposition
 
 variable {Atom W : Type*}
 
-/-! ### Connectives -/
-
-namespace Connective
-
-/-- The classical truth function of a binary connective. -/
-def eval : Connective → Prop → Prop → Prop
-  | conj, a, b => a ∧ b
-  | cond, a, b => a → b
-  | disj, a, b => a ∨ b
-
-/-- The truth table that the trivalent connectives `C` give a binary connective. -/
-@[simp] def table (C : Trivalent.Connectives) : Connective → Trivalent → Trivalent → Trivalent
-  | conj => C.conj
-  | cond => C.cond
-  | disj => C.disj
-
-end Connective
+open Propositional (Connective)
 
 /-! ### Formulas -/
 
-/-- The propositional fragment of L (C.1), in which a trigger `trigger p p'` presupposes `p` and
-asserts `p'`. -/
-inductive Formula (Atom : Type*) where
-  | atom (p : Atom)
-  | trigger (presup assert : Atom)
-  | not (F : Formula Atom)
-  | bin (c : Connective) (F G : Formula Atom)
-  deriving DecidableEq
+/-- The propositional fragment of L (C.1): the propositional formulas whose sentence letters are
+atoms and triggers, a trigger presupposing its first atom and asserting its second. -/
+abbrev Formula (Atom : Type*) := Propositional.Formula Connective (Atom ⊕ Atom × Atom)
+
+namespace Formula
+
+/-- An atom. -/
+@[match_pattern] abbrev atom (p : Atom) : Formula Atom := Propositional.Formula.atom (.inl p)
+
+/-- The trigger that presupposes `presup` and asserts `assert`. -/
+@[match_pattern] abbrev trigger (presup assert : Atom) : Formula Atom :=
+  Propositional.Formula.atom (.inr (presup, assert))
+
+/-- The negation of a formula. -/
+@[match_pattern] abbrev not (F : Formula Atom) : Formula Atom := Propositional.Formula.neg F
+
+/-- A binary connective applied to two formulas. -/
+@[match_pattern] abbrev bin (c : Connective) (F G : Formula Atom) : Formula Atom :=
+  Propositional.Formula.bin c F G
+
+/-- Induction on formulas by atoms, triggers, negation and the binary connectives. -/
+@[elab_as_elim]
+theorem induction {motive : Formula Atom → Prop} (atom : ∀ p, motive (atom p))
+    (trigger : ∀ p p', motive (trigger p p')) (not : ∀ F, motive F → motive (not F))
+    (bin : ∀ c F G, motive F → motive G → motive (bin c F G)) (F : Formula Atom) : motive F := by
+  induction F with
+  | atom a => rcases a with p | ⟨p, p'⟩ <;> [exact atom p; exact trigger p p']
+  | neg F ih => exact not F ih
+  | bin c F G ihF ihG => exact bin c F G ihF ihG
+
+end Formula
 
 namespace Formula
 
@@ -116,7 +124,7 @@ def accommodate : Formula Atom → Formula Atom
   | bin c F G => bin c (accommodate F) (accommodate G)
 
 @[simp] theorem truth_accommodate (F : Formula Atom) : F.accommodate.truth I = F.truth I := by
-  induction F with
+  induction F using Formula.induction with
   | atom => rfl
   | trigger => rfl
   | not F ih => simp [accommodate, truth, ih]
@@ -140,7 +148,7 @@ theorem middleKleene_bin_ne_undefined_iff {c : Connective} {F G : Formula Atom}
 
 theorem middleKleene_eq_ofProp {F : Formula Atom} (h : F.middleKleene I w ≠ .undefined) :
     F.middleKleene I w = Trivalent.ofProp (w ∈ F.truth I) := by
-  induction F with
+  induction F using Formula.induction with
   | atom p => rfl
   | trigger p p' =>
     by_cases hp : w ∈ I p <;> simp_all [middleKleene, eval, truth, Trivalent.condEvent_apply]

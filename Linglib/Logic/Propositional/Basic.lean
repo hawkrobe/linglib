@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Set.Insert
 public import Mathlib.Order.Lattice
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Propositional formulas
@@ -157,7 +158,13 @@ inductive Connective
   | conj
   | disj
   | cond
-  deriving DecidableEq
+  deriving DecidableEq, Fintype
+
+/-- The classical truth function of a connective. -/
+def Connective.eval : Connective → Prop → Prop → Prop
+  | .conj, a, b => a ∧ b
+  | .disj, a, b => a ∨ b
+  | .cond, a, b => a → b
 
 /-- The classical truth table of a connective. -/
 def Connective.bool : Connective → Bool → Bool → Bool

@@ -67,6 +67,8 @@ iff every trigger's presupposition holds there.
 
 namespace Presupposition
 
+open Propositional (Connective)
+
 variable {Atom W : Type*}
 
 /-! ### Environments -/
@@ -237,7 +239,7 @@ def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
       (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
 
 @[simp] theorem triggers_accommodate (F : Formula Atom) : F.accommodate.triggers = [] := by
-  induction F with
+  induction F using Formula.induction with
   | atom => rfl
   | trigger => rfl
   | not F ih => simp [accommodate, triggers, ih]
@@ -245,7 +247,7 @@ def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
 
 theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
     (h : o ∈ F.triggers) : o.1.fill (trigger o.2.1 o.2.2) = F := by
-  induction F generalizing o with
+  induction F using Formula.induction generalizing o with
   | atom => simp [triggers] at h
   | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
   | not F ih =>
@@ -361,7 +363,7 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
     F.middleKleene I w ≠ .undefined ↔
       ∀ o ∈ F.triggers, w ∈ o.1.localContext I Set.univ → w ∈ I o.2.1 := by
   open SyntacticEnvironment in
-  induction F with
+  induction F using Formula.induction with
   | atom p => simp [middleKleene, eval, triggers]
   | trigger p p' => simp [middleKleene, eval, triggers]
   | not F ih =>
@@ -389,7 +391,7 @@ presuppositions of the complex sentence, which [karttunen-1973] reports under th
 cumulative hypothesis. -/
 theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
     F.weakKleene I w ≠ .undefined ↔ ∀ o ∈ F.triggers, w ∈ I o.2.1 := by
-  induction F with
+  induction F using Formula.induction with
   | atom p => simp [weakKleene, eval, triggers]
   | trigger p p' => simp [weakKleene, eval, triggers]
   | not F ih =>
