@@ -55,7 +55,7 @@ trigger is (`Formula.weakKleene_ne_undefined_iff`).
 
 * `Presupposition.SyntacticEnvironment.isLocalContext_localContext`: Karttunen's local context is
   the least transparent restriction of the gap for the good finals of the initial string.
-* `Presupposition.SyntacticEnvironment.satisfied_continuations_zero_iff`: the presupposition that
+* `Presupposition.SyntacticEnvironment.satisfied_goodFinals_iff`: the presupposition that
   projects from the gap is conditional on its local context.
 
 ## References
@@ -75,6 +75,8 @@ trigger is (`Formula.weakKleene_ne_undefined_iff`).
 namespace Presupposition
 
 variable {Atom W : Type*}
+
+/-! ### Environments and their good finals -/
 
 /-- One step from a gap to the root is the argument of a negation, or the first (`left`) or second
 (`right`) argument of a binary connective whose other argument is given. -/
@@ -221,7 +223,212 @@ theorem sameInitialString_append_singleton {K L : SyntacticEnvironment Atom} {s 
     · rintro ⟨K', s', rfl, ⟨t', K'', ht, hK, rfl⟩, hs⟩
       exact ⟨t', K'' ++ [s'], ht, ih.2 ⟨K'', s', rfl, hK, hs⟩, rfl⟩
 
+/-- The **good finals** of an environment, as functions of the gap: the meanings of the
+environments that keep the material before the gap and replace what follows it. -/
+def goodFinals (I : Atom → Set W) (K : SyntacticEnvironment Atom) : Set (Set W → Set W) :=
+  (·.truth I) '' {K' | K.SameInitialString K'}
+
+end SyntacticEnvironment
+
+namespace Formula
+
+open SyntacticEnvironment
+
+/-- The triggers of a formula, each with its environment and its presupposition and assertion, so
+that `K.fill (trigger p p') = F` for every `(K, p, p')` listed. -/
+def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
+  | atom _ => []
+  | trigger p p' => [([], p, p')]
+  | not F => (triggers F).map fun o ↦ (o.1 ++ [.not], o.2)
+  | bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
+      (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
+
+@[simp] theorem triggers_accommodate (F : Formula Atom) : F.accommodate.triggers = [] := by
+  induction F with
+  | atom => rfl
+  | trigger => rfl
+  | not F ih => simp [accommodate, triggers, ih]
+  | bin c F G ihF ihG => simp [accommodate, triggers, ihF, ihG]
+
+theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
+    (h : o ∈ F.triggers) : o.1.fill (trigger o.2.1 o.2.2) = F := by
+  induction F generalizing o with
+  | atom => simp [triggers] at h
+  | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
+  | not F ih =>
+    obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
+    rw [fill_append, ih ho']; rfl
+  | bin c F G ihF ihG =>
+    rcases List.mem_append.1 h with h | h <;> obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
+    · rw [fill_append, ihF ho']; rfl
+    · rw [fill_append, ihG ho']; rfl
+
+end Formula
+
+/-- The material after the gap of an environment contains no trigger. -/
+def SyntacticEnvironment.TriggerFreeFinal (K : SyntacticEnvironment Atom) : Prop :=
+  ∀ c G, SyntacticEnvironment.Step.left c G ∈ K → G.triggers = []
+
+theorem SyntacticEnvironment.triggerFreeFinal_append {K K' : SyntacticEnvironment Atom} :
+    (K ++ K').TriggerFreeFinal ↔ K.TriggerFreeFinal ∧ K'.TriggerFreeFinal := by
+  simp only [TriggerFreeFinal, List.mem_append, or_imp, forall_and]
+
+theorem SyntacticEnvironment.triggerFreeFinal_singleton {s : Step Atom} :
+    TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → G.triggers = [] := by
+  simp only [TriggerFreeFinal, List.mem_singleton, eq_comm]
+
+/-! ### Karttunen's local contexts from the good finals -/
+
+namespace SyntacticEnvironment
+
+variable (I : Atom → Set W)
+
+theorem isTruthFunctional_truth (K : SyntacticEnvironment Atom) :
+    IsTruthFunctional (K.truth I) := by
+  induction K with
+  | nil => exact fun _ _ _ h ↦ h
+  | cons s K ih =>
+    intro w d d' h
+    refine ih w _ _ ?_
+    cases s <;> simp [Step.truth, h]
+
+theorem dependsAt_truth_cons {s : Step Atom} {K : SyntacticEnvironment Atom} {w : W} :
+    DependsAt (truth I (s :: K)) w ↔ DependsAt (s.truth I) w ∧ DependsAt (K.truth I) w := by
+  have hK := isTruthFunctional_truth I K
+  change ¬ (w ∈ K.truth I (s.truth I Set.univ) ↔ w ∈ K.truth I (s.truth I ∅)) ↔ _
+  unfold DependsAt
+  by_cases ha : w ∈ s.truth I Set.univ <;> by_cases hb : w ∈ s.truth I ∅
+  · rw [hK.mem_iff_of_mem ha, hK.mem_iff_of_mem hb]; tauto
+  · rw [hK.mem_iff_of_mem ha, hK.mem_iff_of_notMem hb]; tauto
+  · rw [hK.mem_iff_of_notMem ha, hK.mem_iff_of_mem hb]; tauto
+  · rw [hK.mem_iff_of_notMem ha, hK.mem_iff_of_notMem hb]; tauto
+
+theorem dependsAt_right_iff (c : Connective) (F : Formula Atom) (w : W) :
+    DependsAt ((Step.right c F).truth I) w ↔ w ∈ (Step.right c F).localContext I Set.univ := by
+  cases c <;> simp [DependsAt, Step.truth, Step.localContext, Connective.eval,
+    Connective.localContext]
+
+theorem exists_dependsAt_left [Nonempty Atom] (c : Connective) (w : W) :
+    ∃ G, DependsAt ((Step.left c G).truth I) w := by
+  let a := Classical.arbitrary Atom
+  let taut : Formula Atom := .bin .cond (.atom a) (.atom a)
+  cases c
+  · exact ⟨taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
+  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
+  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
+
+private theorem mem_localContext_of_dependsAt {K K' : SyntacticEnvironment Atom}
+    (h : SameInitialString K K') {w : W} (hw : DependsAt (K'.truth I) w) :
+    w ∈ K.localContext I Set.univ := by
+  induction h with
+  | nil => trivial
+  | cons hs _ ih =>
+    obtain ⟨hs', hK⟩ := (dependsAt_truth_cons I).1 hw
+    rw [localContext_cons, Step.localContext_eq_inter]
+    refine ⟨ih hK, ?_⟩
+    cases hs with
+    | not => trivial
+    | right c F => exact (dependsAt_right_iff I c F w).1 hs'
+    | left => trivial
+
+theorem exists_dependsAt_iff [Nonempty Atom] (K : SyntacticEnvironment Atom) (w : W) :
+    (∃ K', SameInitialString K K' ∧ DependsAt (K'.truth I) w) ↔
+      w ∈ K.localContext I Set.univ := by
+  refine ⟨fun ⟨_, hK', hw⟩ ↦ mem_localContext_of_dependsAt I hK' hw, fun hw ↦ ?_⟩
+  induction K with
+  | nil => exact ⟨[], .nil, by simp [DependsAt, truth]⟩
+  | cons s K ih =>
+    rw [localContext_cons, Step.localContext_eq_inter] at hw
+    obtain ⟨K', hK', hdep⟩ := ih hw.1
+    cases s with
+    | not =>
+      exact ⟨.not :: K', .cons .not hK',
+        (dependsAt_truth_cons I).2 ⟨by simp [DependsAt, Step.truth], hdep⟩⟩
+    | right c F =>
+      exact ⟨.right c F :: K', .cons (.right c F) hK',
+        (dependsAt_truth_cons I).2 ⟨(dependsAt_right_iff I c F w).2 hw.2, hdep⟩⟩
+    | left c G =>
+      obtain ⟨G', hG'⟩ := exists_dependsAt_left I c w
+      exact ⟨.left c G' :: K', .cons (.left Iff.rfl G G') hK',
+        (dependsAt_truth_cons I).2 ⟨hG', hdep⟩⟩
+
+/-- [karttunen-1974-presupposition]'s local context of the gap is the least restriction of the
+gap that is transparent for every good final of the initial string. -/
+theorem isLocalContext_localContext [Nonempty Atom] (K : SyntacticEnvironment Atom) (C : Set W) :
+    IsLocalContext C (K.goodFinals I) (K.localContext I C) := by
+  convert isLocalContext_of_isTruthFunctional (C := C) (env := K.goodFinals I)
+    (by rintro _ ⟨K', -, rfl⟩; exact isTruthFunctional_truth I K') using 1
+  rw [localContext_eq_inter, goodFinals]
+  congr 1
+  ext w
+  rw [← exists_dependsAt_iff]
+  simp
+
+/-- The presupposition that projects from the gap is conditional on its local context: `P` is
+satisfied in `C` iff `C` entails that `P` holds wherever the gap's local context does. For the
+second argument of a conjunction or a conditional this is the conditional presupposition of the
+satisfaction theory, whose weakness is the proviso problem of [geurts-1996]. -/
+theorem satisfied_goodFinals_iff [Nonempty Atom] (K : SyntacticEnvironment Atom)
+    (C P : Set W) :
+    Satisfied C (K.goodFinals I) P ↔ C ⊆ K.localContext I Set.univ ⇨ P := by
+  rw [(isLocalContext_localContext I K C).satisfied_iff, localContext_eq_inter]
+  exact le_himp_iff.symm
+
+end SyntacticEnvironment
+
+theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
+    F.middleKleene I w ≠ .undefined ↔
+      ∀ o ∈ F.triggers, w ∈ o.1.localContext I Set.univ → w ∈ I o.2.1 := by
+  open SyntacticEnvironment in
+  induction F with
+  | atom p => simp [middleKleene, eval, triggers]
+  | trigger p p' => simp [middleKleene, eval, triggers]
+  | not F ih =>
+    simp only [middleKleene, eval, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
+        List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
+        Step.localContext]
+    exact ih
+  | bin c F G ihF ihG =>
+    simp only [triggers, List.forall_mem_append, List.forall_mem_map, localContext_append,
+      localContext_cons, localContext_nil, Step.localContext]
+    rw [← ihF]
+    have hG : (∀ o ∈ G.triggers, w ∈ o.1.localContext I (c.localContext Set.univ (F.truth I)) →
+        w ∈ I o.2.1) ↔
+        (w ∈ c.localContext Set.univ (F.truth I) → G.middleKleene I w ≠ .undefined) := by
+      rw [ihG]
+      refine ⟨fun h hc o ho hl ↦ h o ho ?_, fun h o ho hl ↦ ?_⟩
+      · rw [localContext_eq_inter]; exact ⟨hc, hl⟩
+      · rw [localContext_eq_inter] at hl; exact h hl.1 o ho hl.2
+    rw [hG, middleKleene_bin_ne_undefined I]
+
+/-- Under the Weak Kleene connectives every presupposition projects: a formula is defined at a world
+iff the presupposition of each of its triggers holds there. This is the projection rule of
+[langendoen-savin-1971], on which the presuppositions of a subordinate clause stand as
+presuppositions of the complex sentence, which [karttunen-1973] reports under the name of the
+cumulative hypothesis. -/
+theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
+    F.weakKleene I w ≠ .undefined ↔ ∀ o ∈ F.triggers, w ∈ I o.2.1 := by
+  induction F with
+  | atom p => simp [weakKleene, eval, triggers]
+  | trigger p p' => simp [weakKleene, eval, triggers]
+  | not F ih =>
+    simp only [weakKleene, eval, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
+      List.forall_mem_map] at ih ⊢
+    exact ih
+  | bin c F G ihF ihG =>
+    simp only [weakKleene] at ihF ihG ⊢
+    simp only [eval, triggers, List.forall_mem_append, List.forall_mem_map, ← ihF, ← ihG]
+    cases c <;> simp [Trivalent.joinWeak_eq_undefined_iff, not_or]
+
+/-- Local accommodation of every trigger leaves no undefinedness, so it is all-or-nothing. -/
+theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Formula Atom) :
+    Trivalent.IsBivalent (F.accommodate.middleKleene I) :=
+  (Trivalent.isBivalent_iff_forall_ne_undefined _).2 fun w ↦
+    (Formula.middleKleene_ne_undefined_iff I _ w).2 (by simp)
+
 /-! ### Parsing points -/
+
+namespace SyntacticEnvironment
 
 /-- The number of items of the string that follow the first argument of a connective is two for a
 conjunction or a disjunction, the connective and the second argument, and one for *if*, the
@@ -388,9 +595,10 @@ def continuations (K : SyntacticEnvironment Atom) : ℕ∞ → Set (Set W → Se
 theorem continuations_natCast (n : ℕ) (K : SyntacticEnvironment Atom) :
     K.continuations I n = (·.truth I) '' {K' | AgreeUpTo n K K'} := rfl
 
+/-- At the first parsing point the continuations are the good finals. -/
 theorem continuations_zero (K : SyntacticEnvironment Atom) :
-    K.continuations I 0 = (·.truth I) '' {K' | K.SameInitialString K'} := by
-  rw [show (0 : ℕ∞) = ((0 : ℕ) : ℕ∞) from rfl, continuations_natCast]
+    K.continuations I 0 = K.goodFinals I := by
+  rw [show (0 : ℕ∞) = ((0 : ℕ) : ℕ∞) from rfl, continuations_natCast, goodFinals]
   simp only [agreeUpTo_zero_iff]
 
 theorem truth_mem_continuations (n : ℕ∞) (K : SyntacticEnvironment Atom) :
@@ -415,70 +623,6 @@ theorem continuations_eq_top_of_le {n : ℕ} {K : SyntacticEnvironment Atom} (hn
   rw [continuations_natCast, continuations_top]
   simp only [agreeUpTo_iff_eq hn, Set.ofPred_eq_eq_singleton, Set.image_singleton]
 
-end SyntacticEnvironment
-
-namespace Formula
-
-open SyntacticEnvironment
-
-/-- The triggers of a formula, each with its environment and its presupposition and assertion, so
-that `K.fill (trigger p p') = F` for every `(K, p, p')` listed. -/
-def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
-  | atom _ => []
-  | trigger p p' => [([], p, p')]
-  | not F => (triggers F).map fun o ↦ (o.1 ++ [.not], o.2)
-  | bin c F G => (triggers F).map (fun o ↦ (o.1 ++ [.left c G], o.2)) ++
-      (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
-
-@[simp] theorem triggers_accommodate (F : Formula Atom) : F.accommodate.triggers = [] := by
-  induction F with
-  | atom => rfl
-  | trigger => rfl
-  | not F ih => simp [accommodate, triggers, ih]
-  | bin c F G ihF ihG => simp [accommodate, triggers, ihF, ihG]
-
-theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
-    (h : o ∈ F.triggers) : o.1.fill (trigger o.2.1 o.2.2) = F := by
-  induction F generalizing o with
-  | atom => simp [triggers] at h
-  | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
-  | not F ih =>
-    obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
-    rw [fill_append, ih ho']; rfl
-  | bin c F G ihF ihG =>
-    rcases List.mem_append.1 h with h | h <;> obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
-    · rw [fill_append, ihF ho']; rfl
-    · rw [fill_append, ihG ho']; rfl
-
-end Formula
-
-/-- The material after the gap of an environment contains no trigger. -/
-def SyntacticEnvironment.TriggerFreeFinal (K : SyntacticEnvironment Atom) : Prop :=
-  ∀ c G, SyntacticEnvironment.Step.left c G ∈ K → G.triggers = []
-
-theorem SyntacticEnvironment.triggerFreeFinal_append {K K' : SyntacticEnvironment Atom} :
-    (K ++ K').TriggerFreeFinal ↔ K.TriggerFreeFinal ∧ K'.TriggerFreeFinal := by
-  simp only [TriggerFreeFinal, List.mem_append, or_imp, forall_and]
-
-theorem SyntacticEnvironment.triggerFreeFinal_singleton {s : Step Atom} :
-    TriggerFreeFinal [s] ↔ ∀ c G, s = .left c G → G.triggers = [] := by
-  simp only [TriggerFreeFinal, List.mem_singleton, eq_comm]
-
-/-! ### Karttunen's local contexts from the good finals -/
-
-namespace SyntacticEnvironment
-
-variable (I : Atom → Set W)
-
-theorem isTruthFunctional_truth (K : SyntacticEnvironment Atom) :
-    IsTruthFunctional (K.truth I) := by
-  induction K with
-  | nil => exact fun _ _ _ h ↦ h
-  | cons s K ih =>
-    intro w d d' h
-    refine ih w _ _ ?_
-    cases s <;> simp [Step.truth, h]
-
 theorem isTruthFunctional_of_mem_continuations {n : ℕ∞} {K : SyntacticEnvironment Atom}
     {f : Set W → Set W} (hf : f ∈ K.continuations I n) : IsTruthFunctional f := by
   induction n using ENat.recTopCoe with
@@ -487,139 +631,7 @@ theorem isTruthFunctional_of_mem_continuations {n : ℕ∞} {K : SyntacticEnviro
     obtain ⟨K', -, rfl⟩ := hf
     exact isTruthFunctional_truth I K'
 
-theorem dependsAt_truth_cons {s : Step Atom} {K : SyntacticEnvironment Atom} {w : W} :
-    DependsAt (truth I (s :: K)) w ↔ DependsAt (s.truth I) w ∧ DependsAt (K.truth I) w := by
-  have hK := isTruthFunctional_truth I K
-  change ¬ (w ∈ K.truth I (s.truth I Set.univ) ↔ w ∈ K.truth I (s.truth I ∅)) ↔ _
-  unfold DependsAt
-  by_cases ha : w ∈ s.truth I Set.univ <;> by_cases hb : w ∈ s.truth I ∅
-  · rw [hK.mem_iff_of_mem ha, hK.mem_iff_of_mem hb]; tauto
-  · rw [hK.mem_iff_of_mem ha, hK.mem_iff_of_notMem hb]; tauto
-  · rw [hK.mem_iff_of_notMem ha, hK.mem_iff_of_mem hb]; tauto
-  · rw [hK.mem_iff_of_notMem ha, hK.mem_iff_of_notMem hb]; tauto
-
-theorem dependsAt_right_iff (c : Connective) (F : Formula Atom) (w : W) :
-    DependsAt ((Step.right c F).truth I) w ↔ w ∈ (Step.right c F).localContext I Set.univ := by
-  cases c <;> simp [DependsAt, Step.truth, Step.localContext, Connective.eval,
-    Connective.localContext]
-
-theorem exists_dependsAt_left [Nonempty Atom] (c : Connective) (w : W) :
-    ∃ G, DependsAt ((Step.left c G).truth I) w := by
-  let a := Classical.arbitrary Atom
-  let taut : Formula Atom := .bin .cond (.atom a) (.atom a)
-  cases c
-  · exact ⟨taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-
-private theorem mem_localContext_of_dependsAt {K K' : SyntacticEnvironment Atom}
-    (h : SameInitialString K K') {w : W} (hw : DependsAt (K'.truth I) w) :
-    w ∈ K.localContext I Set.univ := by
-  induction h with
-  | nil => trivial
-  | cons hs _ ih =>
-    obtain ⟨hs', hK⟩ := (dependsAt_truth_cons I).1 hw
-    rw [localContext_cons, Step.localContext_eq_inter]
-    refine ⟨ih hK, ?_⟩
-    cases hs with
-    | not => trivial
-    | right c F => exact (dependsAt_right_iff I c F w).1 hs'
-    | left => trivial
-
-theorem exists_dependsAt_iff [Nonempty Atom] (K : SyntacticEnvironment Atom) (w : W) :
-    (∃ K', SameInitialString K K' ∧ DependsAt (K'.truth I) w) ↔
-      w ∈ K.localContext I Set.univ := by
-  refine ⟨fun ⟨_, hK', hw⟩ ↦ mem_localContext_of_dependsAt I hK' hw, fun hw ↦ ?_⟩
-  induction K with
-  | nil => exact ⟨[], .nil, by simp [DependsAt, truth]⟩
-  | cons s K ih =>
-    rw [localContext_cons, Step.localContext_eq_inter] at hw
-    obtain ⟨K', hK', hdep⟩ := ih hw.1
-    cases s with
-    | not =>
-      exact ⟨.not :: K', .cons .not hK',
-        (dependsAt_truth_cons I).2 ⟨by simp [DependsAt, Step.truth], hdep⟩⟩
-    | right c F =>
-      exact ⟨.right c F :: K', .cons (.right c F) hK',
-        (dependsAt_truth_cons I).2 ⟨(dependsAt_right_iff I c F w).2 hw.2, hdep⟩⟩
-    | left c G =>
-      obtain ⟨G', hG'⟩ := exists_dependsAt_left I c w
-      exact ⟨.left c G' :: K', .cons (.left Iff.rfl G G') hK',
-        (dependsAt_truth_cons I).2 ⟨hG', hdep⟩⟩
-
-/-- [karttunen-1974-presupposition]'s local context of the gap is the least restriction of the
-gap that is transparent for every good final of the initial string. -/
-theorem isLocalContext_localContext [Nonempty Atom] (K : SyntacticEnvironment Atom) (C : Set W) :
-    IsLocalContext C (K.continuations I 0) (K.localContext I C) := by
-  convert isLocalContext_of_isTruthFunctional (C := C) (env := K.continuations I 0)
-    fun f hf ↦ isTruthFunctional_of_mem_continuations I hf using 1
-  rw [localContext_eq_inter, continuations_zero]
-  congr 1
-  ext w
-  rw [← exists_dependsAt_iff]
-  simp
-
-/-- The presupposition that projects from the gap is conditional on its local context: `P` is
-satisfied in `C` iff `C` entails that `P` holds wherever the gap's local context does. For the
-second argument of a conjunction or a conditional this is the conditional presupposition of the
-satisfaction theory, whose weakness is the proviso problem of [geurts-1996]. -/
-theorem satisfied_continuations_zero_iff [Nonempty Atom] (K : SyntacticEnvironment Atom)
-    (C P : Set W) :
-    Satisfied C (K.continuations I 0) P ↔ C ⊆ K.localContext I Set.univ ⇨ P := by
-  rw [(isLocalContext_localContext I K C).satisfied_iff, localContext_eq_inter]
-  exact le_himp_iff.symm
-
 end SyntacticEnvironment
-
-theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
-    F.middleKleene I w ≠ .undefined ↔
-      ∀ o ∈ F.triggers, w ∈ o.1.localContext I Set.univ → w ∈ I o.2.1 := by
-  open SyntacticEnvironment in
-  induction F with
-  | atom p => simp [middleKleene, eval, triggers]
-  | trigger p p' => simp [middleKleene, eval, triggers]
-  | not F ih =>
-    simp only [middleKleene, eval, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
-        List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
-        Step.localContext]
-    exact ih
-  | bin c F G ihF ihG =>
-    simp only [triggers, List.forall_mem_append, List.forall_mem_map, localContext_append,
-      localContext_cons, localContext_nil, Step.localContext]
-    rw [← ihF]
-    have hG : (∀ o ∈ G.triggers, w ∈ o.1.localContext I (c.localContext Set.univ (F.truth I)) →
-        w ∈ I o.2.1) ↔
-        (w ∈ c.localContext Set.univ (F.truth I) → G.middleKleene I w ≠ .undefined) := by
-      rw [ihG]
-      refine ⟨fun h hc o ho hl ↦ h o ho ?_, fun h o ho hl ↦ ?_⟩
-      · rw [localContext_eq_inter]; exact ⟨hc, hl⟩
-      · rw [localContext_eq_inter] at hl; exact h hl.1 o ho hl.2
-    rw [hG, middleKleene_bin_ne_undefined I]
-
-/-- Under the Weak Kleene connectives every presupposition projects: a formula is defined at a world
-iff the presupposition of each of its triggers holds there. This is the projection rule of
-[langendoen-savin-1971], on which the presuppositions of a subordinate clause stand as
-presuppositions of the complex sentence, which [karttunen-1973] reports under the name of the
-cumulative hypothesis. -/
-theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
-    F.weakKleene I w ≠ .undefined ↔ ∀ o ∈ F.triggers, w ∈ I o.2.1 := by
-  induction F with
-  | atom p => simp [weakKleene, eval, triggers]
-  | trigger p p' => simp [weakKleene, eval, triggers]
-  | not F ih =>
-    simp only [weakKleene, eval, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
-      List.forall_mem_map] at ih ⊢
-    exact ih
-  | bin c F G ihF ihG =>
-    simp only [weakKleene] at ihF ihG ⊢
-    simp only [eval, triggers, List.forall_mem_append, List.forall_mem_map, ← ihF, ← ihG]
-    cases c <;> simp [Trivalent.joinWeak_eq_undefined_iff, not_or]
-
-/-- Local accommodation of every trigger leaves no undefinedness, so it is all-or-nothing. -/
-theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Formula Atom) :
-    Trivalent.IsBivalent (F.accommodate.middleKleene I) :=
-  (Trivalent.isBivalent_iff_forall_ne_undefined _).2 fun w ↦
-    (Formula.middleKleene_ne_undefined_iff I _ w).2 (by simp)
 
 /-! ### Occurrences -/
 
