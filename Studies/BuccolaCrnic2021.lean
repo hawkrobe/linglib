@@ -509,10 +509,7 @@ theorem exh_conj [SemilatticeSup α] [OrderBot α] {VP : α → Set W} {g n : α
     (h : ¬orSome VP g n ⊆ andSome VP g n) :
     Exhaustification.exh {(orSome VP g n)ᶜ} (andSome VP g n)ᶜ =
       (andSome VP g n)ᶜ ∩ orSome VP g n := by
-  ext v
-  simp only [Exhaustification.mem_exh, mem_singleton_iff, forall_eq, mem_inter_iff]
-  exact and_congr_right fun _ ↦ ⟨fun h' ↦ by_contra fun hv ↦ h (compl_subset_compl.1 (h' hv)),
-    fun hv h' ↦ (h' hv).elim⟩
+  rw [Exhaustification.exh_singleton_of_not_subset (mt compl_subset_compl.1 h), sdiff_compl]
 
 theorem strongApply_andNode_wroteTogether_eq {n : Finset (Fin 4)}
     (h : LicensingCondition (compl <$> conj wroteTogether girls ·) n)
