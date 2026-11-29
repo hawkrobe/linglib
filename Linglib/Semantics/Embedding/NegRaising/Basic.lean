@@ -7,7 +7,6 @@ module
 
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Logic.Trivalent.Supervaluation
 
 /-!
 # Neg-raising predicates
@@ -22,10 +21,6 @@ exactly where the modal base is nonempty and lies outside the complement
 (`NegRaising.posExt_negation`) and is anti-additive in the complement
 (`NegRaising.posExt_negation_sup`). On the scalar account the predicate is the plain
 universal `SetRel.core` and the excluded middle is its alternative.
-
-The presuppositional predicate over a complement without a presupposition is the supervaluation of
-the complement over the modal base: true where the complement holds throughout, false where it
-fails throughout a nonempty base, and undefined where the base is divided.
 
 ## Implementation notes
 
@@ -42,7 +37,6 @@ fails throughout a nonempty base, and undefined where the base is divided.
 * [karttunen-peters-1979]
 * [gajewski-2007]
 * [romoli-2013b]
-* [lobner-2000]
 -/
 
 @[expose] public section
@@ -86,50 +80,6 @@ noncomputable def box (R H : SetRel W W) (φ : W → Trivalent) : W → Trivalen
   Trivalent.condEvent
     (fun w ↦ □[H] (φ · ≠ .undefined) w ∧ (□[R] (φ · = .true) w ∨ □[R] (φ · ≠ .true) w))
     (□[R] (φ · = .true))
-
-open Classical in
-/-- The presuppositional predicate is the supervaluation of the complement's truth over the modal
-base, cut down to where the complement's presupposition holds throughout `H`. -/
-theorem box_eq_restrict_supervaluationOn :
-    box R H φ = Trivalent.restrict (□[H] (φ · ≠ .undefined))
-      (fun w ↦ Trivalent.supervaluationOn {u | w ~[R] u} (φ · = .true)) := by
-  funext w
-  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · simp only [box, Trivalent.condEvent_eq_true_iff, Trivalent.restrict_eq_true_iff,
-      Trivalent.supervaluationOn_eq_true_iff]
-    exact ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, .inl h.2⟩, h.2⟩⟩
-  · simp only [box, Trivalent.condEvent_eq_false_iff, Trivalent.restrict_eq_false_iff,
-      Trivalent.supervaluationOn_eq_false_iff]
-    refine ⟨fun ⟨⟨hH, hEM⟩, hna⟩ ↦ ⟨hH, ?_, hEM.resolve_left hna⟩,
-      fun ⟨hH, ⟨u, hu⟩, hb⟩ ↦ ⟨⟨hH, .inr hb⟩, fun hall ↦ hb u hu (hall u hu)⟩⟩
-    by_contra hne
-    exact hna fun u hu ↦ absurd ⟨u, hu⟩ hne
-
-open Classical in
-/-- Over a complement without a presupposition, the presuppositional predicate is the
-supervaluation of the complement over the modal base. -/
-theorem box_ofProp :
-    box R H (fun u ↦ Trivalent.ofProp (u ∈ p)) w =
-      Trivalent.supervaluationOn {u | w ~[R] u} (· ∈ p) := by
-  rw [box_eq_restrict_supervaluationOn]
-  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · simp [Trivalent.supervaluationOn_eq_true_iff, Box]
-  · simp [Trivalent.supervaluationOn_eq_false_iff, Box]
-
-/-- The excluded middle holds where the supervaluation of the proposition over the modal base is
-defined. -/
-theorem mem_excludedMiddle_iff_supervaluationOn_ne_undefined :
-    w ∈ excludedMiddle R p ↔ Trivalent.supervaluationOn {u | w ~[R] u} (· ∈ p) ≠ .undefined := by
-  rw [ne_eq, Trivalent.supervaluationOn_eq_undefined_iff, mem_excludedMiddle]
-  constructor
-  · rintro (h | h) ⟨⟨a, ha, hpa⟩, b, hb, hpb⟩
-    · exact hpb (h hb)
-    · exact h ha hpa
-  · intro h
-    by_contra hc
-    push Not at hc
-    exact h ⟨by_contra fun hex ↦ hc.2 fun u hu hp ↦ hex ⟨u, hu, hp⟩,
-      by_contra fun hex ↦ hc.1 fun u hu ↦ by_contra fun hp ↦ hex ⟨u, hu, hp⟩⟩
 
 open Classical in
 theorem box_ne_undefined_iff :
