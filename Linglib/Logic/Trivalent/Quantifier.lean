@@ -134,6 +134,8 @@ theorem existsWith_congr (h : D ↔ D') : existsWith D p = existsWith D' p :=
 
 end WithFamilies
 
+/-! ### Weak Kleene quantifiers -/
+
 /-- The **Weak Kleene universal quantifier** is undefined when an instance is, and classical
 otherwise. -/
 noncomputable def forallWeak {ι : Sort*} (p : ι → Trivalent) : Trivalent :=
@@ -187,6 +189,8 @@ variable {ι : Sort*} {p : ι → Trivalent}
   · exact fun h => ⟨fun i ↦ by rw [h i]; decide, fun i ↦ by rw [h i]; decide⟩
 
 end WeakQuantifiers
+
+/-! ### Strong Kleene quantifiers -/
 
 /-- The **Strong Kleene universal quantifier** is the meet of its instances: false when an instance
 is false, true when all are true, and undefined otherwise. -/
@@ -251,6 +255,8 @@ theorem compl_forallStrong : (forallStrong p)ᶜ = existsStrong fun i ↦ (p i)�
   eq_of_eq_true_iff_of_eq_false_iff (by simp) (by simp)
 
 end StrongQuantifiers
+
+/-! ### Haug's quantifiers -/
 
 /-- **Haug's universal quantifier** skips undefined instances: it is undefined only when every
 instance is, false when an instance is false, and true otherwise. -/
@@ -355,6 +361,8 @@ theorem existsHaug_pair :
     ((existsWith_pair a b).trans (joinBelnap_eq_joinWith a b).symm)
 
 end Pairs
+
+/-! ### Projection from the scope of an existential -/
 
 theorem existsHaug_presuppose_ne_false (p : W → Trivalent) :
     existsHaug (fun w => (p w ⊔ .undefined)) ≠ .false := by

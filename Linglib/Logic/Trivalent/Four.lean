@@ -56,6 +56,8 @@ abbrev FOUR := Bool ⊙ Bool
 
 namespace FOUR
 
+/-! ### The four values -/
+
 /-- The value **U**, told neither true nor false, is the least value in the knowledge order. -/
 def U : FOUR := mk false false
 /-- The value **T** is told true and not told false. -/
@@ -82,6 +84,8 @@ end Bilattice
 namespace Trivalent
 
 open Bilattice Product
+
+/-! ### Kleene's values among the four -/
 
 /-- The **embedding** of Kleene's three values into Belnap's four sends false, undefined and true
 to F, U and T. -/

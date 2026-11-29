@@ -187,6 +187,8 @@ theorem extensions_transplication (π φ : W → Trivalent) :
 
 end Extensions
 
+/-! ### Bivalent propositions -/
+
 /-- A proposition is **bivalent** when it is true or false at every world. -/
 def IsBivalent (p : W → Trivalent) : Prop :=
   ∀ w, p w = .true ∨ p w = .false
