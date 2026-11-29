@@ -190,7 +190,8 @@ theorem ae_cond_eq_principal (hs : MeasurableSet s) (hμ : ∀ x, μ {x} ≠ 0) 
     ae μ[|s] = Filter.principal s := by
   ext t
   rw [mem_ae_iff, cond_apply_eq_zero_iff hs, compl_compl, ae_subset, Filter.mem_principal]
-  refine ⟨fun h x hx ↦ by_contra fun hxt ↦ ?_, fun h ↦ by rw [Set.sdiff_eq_empty.2 h, measure_empty]⟩
+  refine ⟨fun h x hx ↦ by_contra fun hxt ↦ ?_,
+    fun h ↦ by rw [Set.sdiff_eq_empty.2 h, measure_empty]⟩
   have hx' : {x} ⊆ s \ t := Set.singleton_subset_iff.2 ⟨hx, hxt⟩
   exact hμ x (measure_mono_null hx' h)
 
