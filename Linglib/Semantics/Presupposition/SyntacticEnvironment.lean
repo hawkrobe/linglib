@@ -63,6 +63,7 @@ trigger is (`Formula.weakKleene_ne_undefined_iff`).
 * [karttunen-1974-presupposition]
 * [peters-1979]
 * [langendoen-savin-1971]
+* [karttunen-1973]
 -/
 
 @[expose] public section
@@ -582,8 +583,10 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
     rw [hG, middleKleene_bin_ne_undefined I]
 
 /-- Under the Weak Kleene connectives every presupposition projects: a formula is defined at a world
-iff the presupposition of each of its triggers holds there, as the cumulative hypothesis of
-[langendoen-savin-1971] has it. -/
+iff the presupposition of each of its triggers holds there. This is the projection rule of
+[langendoen-savin-1971], on which the presuppositions of a subordinate clause stand as
+presuppositions of the complex sentence, which [karttunen-1973] reports under the name of the
+cumulative hypothesis. -/
 theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
     F.weakKleene I w ≠ .undefined ↔ ∀ o ∈ F.triggers, w ∈ I o.2.1 := by
   induction F with
