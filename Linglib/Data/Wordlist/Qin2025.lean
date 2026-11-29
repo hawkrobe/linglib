@@ -53,13 +53,13 @@ inductive MeaningLexicality where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `Boundness` feature. -/
-  boundness : Flat Boundness := ⊥
+  boundness : Option Boundness := none
   /-- The `PositionalFlexibility` feature. -/
-  positionalFlexibility : Flat PositionalFlexibility := ⊥
+  positionalFlexibility : Option PositionalFlexibility := none
   /-- The `PhonologicalRichness` feature. -/
-  phonologicalRichness : Flat PhonologicalRichness := ⊥
+  phonologicalRichness : Option PhonologicalRichness := none
   /-- The `MeaningLexicality` feature. -/
-  meaningLexicality : Flat MeaningLexicality := ⊥
+  meaningLexicality : Option MeaningLexicality := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

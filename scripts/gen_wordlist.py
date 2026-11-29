@@ -365,7 +365,7 @@ class Module:
                 fail(f"{where}: duplicate ID")
             parsed[cid] = (r["Name"], feats, fields)
         if extended:
-            extra = "\n".join(f"  /-- The `{t}` feature. -/\n  {lower_first(t)} : Flat {t} := ⊥"
+            extra = "\n".join(f"  /-- The `{t}` feature. -/\n  {lower_first(t)} : Option {t} := none"
                               for t in extended)
             self.out.append("/-- The features of a cell: its Universal Dependencies features "
                             "and the features UD lacks. -/\n"

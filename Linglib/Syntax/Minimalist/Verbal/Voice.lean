@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.Feature.Basic
-public import Linglib.Core.Order.Flat
+public import Linglib.Syntax.Feature.Flat
 
 /-!
 # Voice heads

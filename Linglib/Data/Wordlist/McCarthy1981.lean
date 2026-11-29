@@ -62,7 +62,7 @@ inductive Binyan where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `Binyan` feature. -/
-  binyan : Flat Binyan := ⊥
+  binyan : Option Binyan := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

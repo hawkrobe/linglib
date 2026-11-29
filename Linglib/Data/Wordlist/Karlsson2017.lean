@@ -58,11 +58,11 @@ inductive Clitic where
 /-- The features of a cell: its Universal Dependencies features and the features UD lacks. -/
 structure Features extends UD.MorphFeatures where
   /-- The `Possessor` feature. -/
-  possessor : Flat Possessor := ⊥
+  possessor : Option Possessor := none
   /-- The `Infinitive` feature. -/
-  infinitive : Flat Infinitive := ⊥
+  infinitive : Option Infinitive := none
   /-- The `Clitic` feature. -/
-  clitic : Flat Clitic := ⊥
+  clitic : Option Clitic := none
   deriving DecidableEq, Repr
 
 /-- The cells of the source's tables. -/

@@ -65,7 +65,6 @@ import Linglib.Logic.Temporal.Defs
 import Linglib.Core.Data.UnorderedTree.Basic
 import Linglib.Core.Order.Argmax
 import Linglib.Core.Order.DeMorganAlgebra.Basic
-import Linglib.Core.Order.Flat
 import Linglib.Core.Order.Monotone.Monovary
 import Linglib.Core.Order.PreorderLattice
 import Linglib.Core.Order.StrictBounds

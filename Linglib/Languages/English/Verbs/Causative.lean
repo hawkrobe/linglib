@@ -31,7 +31,7 @@ def cause : Verb where
   morphs := [.root "cause"]
   levin := some Levin1993.Index.cause
   valency := .ofFrame toInfinitive.withObject (controller := some 1)
-  implicative := ⟨.some .positive, ⊥⟩
+  implicative := ⟨.some .positive, none⟩
 
 /-- *make* takes an object and a bare infinitive, *make him leave*. Levin does not class it (the
 *make* of 26.1 is the verb of creation and that of 29.3 the dub verb). -/
@@ -40,7 +40,7 @@ def make : Verb where
   levin := some Levin1993.Index.make
   past := "made"
   valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
-  implicative := ⟨.some .positive, ⊥⟩
+  implicative := ⟨.some .positive, none⟩
   levinExcluded := {LevinClass.build, .dub}
 
 /-- *let* is the permissive causative, *let him leave*. -/
@@ -57,7 +57,7 @@ def have_caus : Verb where
   thirdSg := "has"
   past := "had"
   valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
-  implicative := ⟨.some .positive, ⊥⟩
+  implicative := ⟨.some .positive, none⟩
   senseTag := .causative
 
 /-- *get* in its causative use takes an object and an infinitive, *get him to leave*. Levin does
@@ -76,14 +76,14 @@ def force : Verb where
   morphs := [.root "force"]
   levin := none
   valency := .ofFrame toInfinitive.withObject (controller := some 1)
-  implicative := ⟨.some .positive, ⊥⟩
+  implicative := ⟨.some .positive, none⟩
 
 /-- *prevent* takes an object and a *from*-gerund, *prevent him from leaving*. -/
 def prevent : Verb where
   morphs := [.root "prevent"]
   levin := none
   valency := .ofFrame ArgumentFrame.gerund.withObject (controller := some 1)
-  implicative := ⟨.some .negative, ⊥⟩
+  implicative := ⟨.some .negative, none⟩
 
 /-! ### Lexical Causatives -/
 

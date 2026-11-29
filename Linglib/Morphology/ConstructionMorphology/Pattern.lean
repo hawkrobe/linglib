@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.Flat
+public import Linglib.Syntax.Feature.Flat
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Set.Prod
 public import Mathlib.Data.Sum.Basic

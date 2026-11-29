@@ -1,13 +1,12 @@
 module
 
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Order.Flat
 
 /-!
 # Universal Dependencies: morphological features
 
 The universal features of Universal Dependencies v2, an inductive of the values of each, and the
-annotation record `UD.MorphFeatures`, which gives each feature a value or `⊥`, and each feature
+annotation record `UD.MorphFeatures`, which gives each feature a value or `none`, and each feature
 whose one value is `Yes` a `Bool`. The analytical inventories of person, number and case realize
 as these tags and ingest from them in `Morphology/Word/UD.lean`; the other tags serve as the
 values of a token's features until an analytical inventory exists.
@@ -255,32 +254,32 @@ inductive Clusivity where
 
 /-! ### Annotation -/
 
-/-- A morphological annotation, a value or `⊥` in each feature, and `true` in each feature whose
+/-- A morphological annotation, a value or `none` in each feature, and `true` in each feature whose
 one value is `Yes` where it has that value. -/
 structure MorphFeatures where
-  pronType  : Flat PronType  := ⊥
-  numType   : Flat NumType   := ⊥
+  pronType  : Option PronType  := none
+  numType   : Option NumType   := none
   poss      : Bool           := false
   reflex    : Bool           := false
   foreign   : Bool           := false
   abbr      : Bool           := false
   typo      : Bool           := false
-  gender    : Flat Gender    := ⊥
-  animacy   : Flat Animacy   := ⊥
-  number    : Flat Number    := ⊥
-  case      : Flat Case      := ⊥
-  definite  : Flat Definite  := ⊥
-  degree    : Flat Degree    := ⊥
-  verbForm  : Flat VerbForm  := ⊥
-  mood      : Flat Mood      := ⊥
-  tense     : Flat Tense     := ⊥
-  aspect    : Flat Aspect    := ⊥
-  voice     : Flat Voice     := ⊥
-  evident   : Flat Evident   := ⊥
-  polarity  : Flat Polarity  := ⊥
-  person    : Flat Person    := ⊥
-  polite    : Flat Polite    := ⊥
-  clusivity : Flat Clusivity := ⊥
+  gender    : Option Gender    := none
+  animacy   : Option Animacy   := none
+  number    : Option Number    := none
+  case      : Option Case      := none
+  definite  : Option Definite  := none
+  degree    : Option Degree    := none
+  verbForm  : Option VerbForm  := none
+  mood      : Option Mood      := none
+  tense     : Option Tense     := none
+  aspect    : Option Aspect    := none
+  voice     : Option Voice     := none
+  evident   : Option Evident   := none
+  polarity  : Option Polarity  := none
+  person    : Option Person    := none
+  polite    : Option Polite    := none
+  clusivity : Option Clusivity := none
   deriving DecidableEq, Repr, Inhabited
 
 end UD
