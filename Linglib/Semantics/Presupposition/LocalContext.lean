@@ -285,6 +285,13 @@ theorem isLocalContext_of_isTruthFunctional (henv : ∀ f ∈ env, IsTruthFuncti
     IsLocalContext C env (C ∩ {w | ∃ f ∈ env, DependsAt f w}) :=
   ⟨(transparent_iff_subset henv).2 le_rfl, fun _ hy ↦ (transparent_iff_subset henv).1 hy⟩
 
+/-- Where the truth value depends on the gap at every world of the context, the local context is
+the context. -/
+theorem isLocalContext_self (henv : ∀ f ∈ env, IsTruthFunctional f)
+    (h : ∀ w ∈ C, ∃ f ∈ env, DependsAt f w) : IsLocalContext C env C := by
+  simpa [Set.inter_eq_left.2 (show C ⊆ {w | ∃ f ∈ env, DependsAt f w} from h)] using
+    isLocalContext_of_isTruthFunctional (C := C) henv
+
 theorem satisfied_iff_transparent (henv : ∀ f ∈ env, IsTruthFunctional f) (P : Set W) :
     Satisfied C env P ↔ Transparent C env P :=
   (isLocalContext_of_isTruthFunctional henv).satisfied_iff_transparent P
