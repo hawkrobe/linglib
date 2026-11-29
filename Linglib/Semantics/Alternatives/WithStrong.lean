@@ -225,10 +225,15 @@ theorem lexical_strengthen_strong_eq_exh {φ : Set W} {ALT : Set (Set W)}
 
 variable {F : WithStrong (Set W → Set W')} {x : WithStrong (Set W)} {v : W'}
 
-theorem strongApply_of_antitone (h : Antitone F.ordinary) : F.strongApply x = F.recalibrate x :=
+omit F x in
+theorem strongApply_of_antitone {α β : Type*} [Preorder α] [CompleteBooleanAlgebra β]
+    {F : WithStrong (α → β)} {x : WithStrong α} (h : Antitone F.ordinary) :
+    F.strongApply x = F.recalibrate x :=
   ite_eq_left h
 
-theorem strongApply_of_not_antitone (h : ¬Antitone F.ordinary) :
+omit F x in
+theorem strongApply_of_not_antitone {α β : Type*} [Preorder α] [CompleteBooleanAlgebra β]
+    {F : WithStrong (α → β)} {x : WithStrong α} (h : ¬Antitone F.ordinary) :
     F.strongApply x = F.applyRegular x :=
   ite_eq_right h
 
