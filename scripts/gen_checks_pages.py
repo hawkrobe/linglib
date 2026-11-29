@@ -203,24 +203,29 @@ class Site:
                         self.named.setdefault((node["module"], other["module"]),
                                               set()).add(u.split(".")[-1])
 
+    def data_path(self, key):
+        """The example data of a work, which it has whether or not a study formalizes it."""
+        folder = ROOT / "Linglib" / "Data" / "Examples"
+        name = match_study(key, {p.stem for p in folder.glob("*.json")})
+        return folder / f"{name}.json" if name else None
+
     @functools.lru_cache(None)
     def rows(self, key):
         """The examples recorded for a work, by the label its source prints."""
-        study = match_study(key, self.studies)
-        path = ROOT / "Linglib" / "Data" / "Examples" / f"{study}.json"
-        if not (study and path.exists()):
+        path = self.data_path(key)
+        if path is None:
             sys.exit(f"wiki: no example data for [{key}]")
         data = json.loads(path.read_text(encoding="utf-8"))
         rows = data["examples"] if isinstance(data, dict) else data
-        return {row["source"]["paperLabel"]: row for row in rows}
+        return {row["source"]["paperLabel"]: row for row in rows
+                if row["source"]["bibkey"] == key}
 
     @functools.lru_cache(None)
     def inferences(self, key):
         """The inference judgments recorded for a work, under the label its source prints; an
         equivalence the source prints is two of them under one label."""
-        study = match_study(key, self.studies)
-        path = ROOT / "Linglib" / "Data" / "Examples" / f"{study}.json"
-        data = json.loads(path.read_text(encoding="utf-8")) if study and path.exists() else {}
+        path = self.data_path(key)
+        data = json.loads(path.read_text(encoding="utf-8")) if path else {}
         out = {}
         for row in data.get("inferences", []) if isinstance(data, dict) else []:
             out.setdefault(row["source"]["paperLabel"], []).append(row)
