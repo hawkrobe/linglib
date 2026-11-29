@@ -17,8 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "scripts" / "site.css"
 REPO = "https://github.com/linglib-community/linglib"
 # Label and address of each menu item, relative to the site's root unless absolute.
-MENU = [("Docs", "docs/"), ("Bibliography", "bibliography/"), ("Browse", "wiki/"),
-        ("GitHub", REPO)]
+MENU = [("Docs", "docs/"), ("Bibliography", "bibliography/"), ("GitHub", REPO)]
 
 # The mark of the logo (`assets/logo.svg`), set after the name in the header.
 MARK = ('<svg class="mark" viewBox="0 0 180 210" aria-hidden="true">'

@@ -21,15 +21,16 @@ The look is that of Hugo's PaperMod theme, which the site began on:
 Mockups are read for structure and copy, not for type or color. Check a page at 1440px and 390px
 wide, in light and dark mode, before opening a PR.
 
-## The wiki pages
+## The text pages
 
-A wiki page is at its file's path, as in the API docs: `/wiki/Semantics/Dynamic/State/` beside
-`/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` writes one for each source
-with a record in `checks/`, at the path of the study that formalizes it
-(`/wiki/Studies/Elliott2023/`), `/wiki/`, which lists them, and `/wiki/<path>/` for each file the
-items of those sources rest on and each file those lead to in turn, so that no page links to a
-file without one. The menu's Browse item opens `/wiki/`, which lists the topics and
-the papers and links the list of files at `/wiki/files/`. A topic is a file of `wiki/`: its
+A file that has a text is read at its address in the API docs, in place of the page there:
+`/docs/Linglib/Semantics/Dynamic/State.html`. `gen_checks_pages.py` runs after
+`gen_docs_pages.py` and writes one for each source with a record in `checks/`, at the address of
+the study that formalizes it (`/docs/Studies/Elliott2023.html`), and one for each file the items
+of those sources rest on and each file those lead to in turn. `/docs/` lists the topics and the
+papers and links the list of files at `/docs/files/`; a topic's pages are under
+`/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
+text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `wiki/`: its
 articles in an order to read them in, each drawing on files or on sections of files, and its
 categories, each a list of declarations of one type with a page of everything stated about each.
 The generator refuses an order in which an article states something in terms of a later one. A
@@ -70,6 +71,8 @@ Each page is read as a text, and departs from the rules above to that end:
   no longer path says so. Top to bottom is an order to read in. Under a source's chart the same
   pages are listed in that order, the route to the source; a page opened from that list says
   where it stands on the route and links the next page, at its head and at its foot.
+- A file's declarations without a docstring are listed by name under its text, closed until
+  opened, so that a link to one lands on it.
 - An item a person has checked carries a mark after its number. An unchecked item says nothing
   in the text.
 - Credit is to people, and at the grain of the item. A file's authors stand under its title; a

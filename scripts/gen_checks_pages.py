@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Write the pages of `/wiki/`, which read as a text, each at its file's path as in the API docs:
-a source's items at the path of the study that formalizes it, `/wiki/Studies/<Study>/`, and each
-file those items rest on at `/wiki/<path>/`.
+"""Write the pages of `/docs/` that read as a text, each at its file's address in the API docs
+and in place of the page there: a source's items at the address of the study that formalizes it,
+`/docs/Studies/<Study>.html`, and each file with a text at `/docs/<path>.html`. The topics are
+under `/docs/topics/`. The addresses these pages had under `/wiki/` forward to them.
 
 `checks/<bib-key>.toml` lists the items of a source (`checks/README.md`). A source's page shows
 the claims under the source's sections, each headed by its kind and the source's name for it,
@@ -66,6 +67,19 @@ INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\((##)?([^)\s]+)\)|\[(" + CITE + r")
                     r"|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*")
 
 esc = html.escape
+
+REDIRECT = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved</title>
+<link rel="canonical" href="{href}">
+<meta http-equiv="refresh" content="0; url={href}">
+<script>location.replace({js} + location.hash);</script>
+</head>
+<body><p><a href="{href}">Moved</a>.</p></body>
+</html>
+"""
 
 
 def generated(name):
@@ -159,6 +173,10 @@ class Site:
         self.shown = {m: [d for d in t["decls"] if d["doc"] and d["name"] in self.nodes]
                       for m, t in self.texts.items() if m not in self.source and not plumbing(m)}
         self.home = {d["name"]: m for m, ds in self.shown.items() for d in ds}
+        # Its declarations without a docstring are not in the text; they are listed under it.
+        self.bare = {m: [d["name"] for d in self.texts[m]["decls"]
+                         if not d["doc"] and d["name"] in self.nodes and not generated(d["name"])]
+                     for m in self.shown}
         self.titles = {m: self.title(m) for m in {n["module"] for n in self.nodes.values()}}
         # The items of the sources that a declaration states.
         self.stated = {}
@@ -218,6 +236,11 @@ class Site:
 
     @staticmethod
     def text_path(module):
+        return f'docs/{module.replace(".", "/")}.html'
+
+    @staticmethod
+    def old_path(module):
+        """Where a module's text was under `/wiki/`, which now forwards to it."""
         parts = module.split(".")
         return "wiki/" + "/".join(parts[1:] if parts[0] == "Linglib" else parts) + "/"
 
@@ -236,7 +259,7 @@ class Site:
         """The page of a source or of a module: its text if it has one, else the API docs."""
         if unit in self.sources:   # at its study's path, or by its key where it has no study
             return (self.text_path(self.study[unit]) if unit in self.study
-                    else f"wiki/papers/{unit}/")
+                    else f"docs/papers/{unit}/")
         if plumbing(unit):
             return None
         return self.text_path(unit) if unit in self.shown else self.docs_path(unit)
@@ -249,6 +272,8 @@ class Site:
         node = self.nodes.get(name)
         if not node:
             return None
+        if node["module"] in self.shown and name in self.bare.get(node["module"], ()):
+            return self.text_path(node["module"]) + "#" + name
         for item in self.stated.get(name, ()):
             if item["source"] == self.source.get(node["module"]):
                 return f'{self.unit_path(item["source"])}#{item["id"]}'
@@ -498,7 +523,7 @@ class Page:
 
     def render(self, title, crumbs, h1, by, body, links, aside, panel, sha, routes=None):
         template = (PAGE / "template.html").read_text(encoding="utf-8")
-        page = site_shell.render(template, self.root, None, sha)
+        page = site_shell.render(template, self.root, "Docs", sha)
         nodes = self.closure([d for item in panel.values() for d in item["decls"]])
         data = json.dumps({"items": panel, "nodes": nodes, "routes": routes or {}},
                           ensure_ascii=False, separators=(",", ":"))
@@ -697,7 +722,7 @@ def source_page(site, key, sha, lines):
     study = site.study.get(key)
     if study:
         links += [f'<a href="{site_shell.REPO}/blob/main/{study.replace(".", "/")}.lean">'
-                  'Lean file</a>', f'<a href="{page.href(site.docs_path(study))}">API docs</a>']
+                  'Lean file</a>']
     links.append(f'<a href="{record}">Record</a>')
     for i in its:
         for d in i["decls"]:
@@ -759,7 +784,7 @@ def source_page(site, key, sha, lines):
     chart = page.chart(key, label, [d for i in its for d in i["decls"]])
     site.routes[key] = page.route
     return page.path, page.render(
-        gb.tex_text(f.get("title", key)), f'<a href="{page.href("wiki/")}">Wiki</a> / {esc(label)}',
+        gb.tex_text(f.get("title", key)), f'<a href="{page.href("docs/")}">Docs</a> / {esc(label)}',
         gb.tex_html(f.get("title", key)), cite, body + tail, links, chart, panel, sha)
 
 
@@ -840,7 +865,7 @@ def slug(title):
 
 
 def article_path(topic, n):
-    return f"wiki/{topic['slug']}/{slug(topic['article'][n]['title'])}/"
+    return f"docs/topics/{topic['slug']}/{slug(topic['article'][n]['title'])}/"
 
 
 def entries(site, category):
@@ -852,7 +877,8 @@ def entries(site, category):
 
 
 def entry_path(topic, k, name):
-    return f"wiki/{topic['slug']}/{slug(topic['category'][k]['title'])}/{name.split('.')[-1]}/"
+    return (f"docs/topics/{topic['slug']}/{slug(topic['category'][k]['title'])}/"
+            f"{name.split('.')[-1]}/")
 
 
 def entry_page(site, topic, k, category, name, sha):
@@ -891,8 +917,8 @@ def entry_page(site, topic, k, category, name, sha):
              f'<code>{esc(names[j].split(".")[-1])}</code></a>'
              for j, word in ((at - 1, "Previous"), (at + 1, "Next")) if 0 <= j < len(names)]
     site.titles[page.path] = short
-    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / '
-              f'<a href="{page.href("wiki/" + topic["slug"] + "/")}">{esc(topic["title"])}</a> / '
+    crumbs = (f'<a href="{page.href("docs/")}">Docs</a> / '
+              f'<a href="{page.href("docs/topics/" + topic["slug"] + "/")}">{esc(topic["title"])}</a> / '
               f'{esc(category["title"])}')
     return page.path, page.render(
         short, crumbs, f"<code>{esc(short)}</code>", esc(category["title"]), body, links,
@@ -921,8 +947,8 @@ def article_page(site, topic, n, sha):
                 body.append(declaration(site, page, x, count[0], panel))
     title = article["title"]
     site.titles[page.path] = title   # the chart names the page it is drawn for
-    crumbs = (f'<a href="{page.href("wiki/")}">Wiki</a> / '
-              f'<a href="{page.href("wiki/" + topic["slug"] + "/")}">{esc(topic["title"])}</a>')
+    crumbs = (f'<a href="{page.href("docs/")}">Docs</a> / '
+              f'<a href="{page.href("docs/topics/" + topic["slug"] + "/")}">{esc(topic["title"])}</a>')
     links = [f'<a href="{page.href(article_path(topic, k))}">{word}: '
              f'{page.inline(articles[k]["title"])}</a>'
              for k, word in ((n - 1, "Previous"), (n + 1, "Next")) if 0 <= k < len(articles)]
@@ -951,6 +977,17 @@ def module_page(site, module, sha):
             continue
         count[0] += 1
         body.append(declaration(site, page, x, count[0], panel))
+    bare = site.bare[module]
+    if bare:
+        rows = []
+        for name in bare:
+            panel[name] = {"how": "", "decls": [name], "state": ""}
+            rows.append(f'<article class="item" id="{esc(name, quote=True)}" tabindex="0"><p>'
+                        f'<code>{esc(name.split(".")[-1])}</code></p></article>')
+        page.here |= set(bare)
+        what = "declaration" if len(bare) == 1 else "declarations"
+        body.append(f'<details class="bare"><summary>{len(bare)} {what} without a docstring'
+                    f'</summary>{"".join(rows)}</details>')
 
     # Under the file: the sources whose items it states, and the files that use it where no
     # longer path says so.
@@ -965,10 +1002,9 @@ def module_page(site, module, sha):
             below.setdefault(site.unit(m), ", ".join(sorted(site.named.get((m, module), ()))))
 
     parts = module.split(".")
-    crumbs = f'<a href="{page.href("wiki/")}">Wiki</a> / ' + esc(
+    crumbs = f'<a href="{page.href("docs/")}">Docs</a> / ' + esc(
         " / ".join(parts[1:-1] if parts[0] == "Linglib" else parts[:-1]))
-    links = [f'<a href="{page.href(site.docs_path(module))}">API docs</a>',
-             f'<a href="{site_shell.REPO}/blob/main/{module.replace(".", "/")}.lean">Source</a>']
+    links = [f'<a href="{site_shell.REPO}/blob/main/{module.replace(".", "/")}.lean">Source</a>']
     # The routes through this page: for each source it leads to, the pages in order, then the
     # source, and where this page stands among them.
     routes = {}
@@ -987,7 +1023,7 @@ def module_page(site, module, sha):
 def simple_page(site, path, title, crumbs, lede, body, sha):
     """A page of lists: the wiki's front page, a topic's contents, the list of files."""
     page = site_shell.render((PAGE / "index.html").read_text(encoding="utf-8"),
-                             "../" * path.count("/"), None, sha)
+                             "../" * path.count("/"), "Docs", sha)
     fill = {"<!--TITLE-->": esc(title), "<!--H1-->": esc(title), "<!--CRUMBS-->": crumbs,
             "<!--LEDE-->": lede, "<!--BODY-->": "\n".join(body)}
     for mark, value in fill.items():
@@ -1016,11 +1052,11 @@ def lead(site, topic):
 
 def index_page(site, sha, topics=()):
     """The front page: the topics, then the papers, then one link to the list of files."""
-    page = Page(site, "wiki/")
+    page = Page(site, "docs/")
     body = []
     if topics:
         rows = "\n".join(
-            f'<li><a href="{esc(topic["slug"], quote=True)}/"><strong>{esc(topic["title"])}'
+            f'<li><a href="topics/{esc(topic["slug"], quote=True)}/"><strong>{esc(topic["title"])}'
             f'</strong></a><span class="about">{page.inline(lead(site, topic), links=False)}</span>'
             f'<span class="tally">{len(topic["article"])} articles</span></li>' for topic in topics)
         body.append(f'<h2>Topics</h2>\n<ul class="topics">\n{rows}\n</ul>')
@@ -1033,7 +1069,7 @@ def index_page(site, sha, topics=()):
         tally = f"{count}, {done} checked" if done else count
         cls = "all" if done == len(its) else "some" if done else "none"
         rows.append(f'<li class="source {cls}">'
-                    f'<a href="{esc(site.unit_path(key).removeprefix("wiki/"), quote=True)}">'
+                    f'<a href="{esc(site.unit_path(key).removeprefix("docs/"), quote=True)}">'
                     f'<strong>{esc(site.label(key))}</strong> '
                     f'{gb.tex_html(f.get("title", ""))}</a>'
                     f'<span class="tally">{tally}</span></li>')
@@ -1041,14 +1077,14 @@ def index_page(site, sha, topics=()):
         body.append('<h2>Papers</h2>\n<ul class="sources">\n' + "\n".join(rows) + "\n</ul>")
     body.append(f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by '
                 'directory.</p>')
-    return simple_page(site, "wiki/", "Wiki", "",
+    return simple_page(site, "docs/", "Docs", "",
                        "The library as a text, with the Lean beside it.", body, sha)[1]
 
 
 def topic_page(site, topic, sha):
     """A topic's contents: its articles in order, then its categories,
     an entry under the sentence that defines it."""
-    path = f"wiki/{topic['slug']}/"
+    path = f"docs/topics/{topic['slug']}/"
     page = Page(site, path)
     articles = "\n".join(
         f'<li><a href="{slug(c["title"])}/">{page.inline(c["title"])}</a></li>'
@@ -1061,14 +1097,14 @@ def topic_page(site, topic, sha):
             f'{page.inline(first_sentence(docs.get(name)) or name.split(".")[-1], links=False)}'
             f'</a></li>' for name in entries(site, category))
         body.append(f'<h2>{esc(category["title"])}</h2>\n<ul class="entries">\n{rows}\n</ul>')
-    return simple_page(site, path, topic["title"], f'<a href="{page.href("wiki/")}">Wiki</a>',
+    return simple_page(site, path, topic["title"], f'<a href="{page.href("docs/")}">Docs</a>',
                        page.inline(lead(site, topic), links=False), body, sha)
 
 
 def files_page(site, sha):
     """Every file with a page, under the directory it is in, in an order to read them in: a
     file after the files of its directory that its statements use."""
-    page = Page(site, "wiki/files/")
+    page = Page(site, "docs/files/")
     areas = {}
     for module in site.shown:
         parts = module.split(".")
@@ -1081,7 +1117,7 @@ def files_page(site, sha):
         links = "\n".join(f'<li><a href="{page.href(site.text_path(m))}">'
                           f'{page.inline(site.titles[m])}</a></li>' for m in modules)
         body.append(f'<h2>{esc(area)}</h2>\n<ul class="contents">\n{links}\n</ul>')
-    return simple_page(site, "wiki/files/", "Files", f'<a href="{page.href("wiki/")}">Wiki</a>',
+    return simple_page(site, "docs/files/", "Files", f'<a href="{page.href("docs/")}">Docs</a>',
                        "Each file as a text: its docstrings in order.", body, sha)
 
 
@@ -1112,7 +1148,7 @@ def main():
 
     topics = load_topics()
     check_topics(site, topics)
-    pages = {"wiki/": index_page(site, sha, topics)}
+    pages = {"docs/": index_page(site, sha, topics)}
     pages.update([files_page(site, sha)] + [topic_page(site, topic, sha) for topic in topics])
     pages.update(article_page(site, topic, n, sha)
                  for topic in topics for n in range(len(topic["article"])))
@@ -1121,13 +1157,42 @@ def main():
                  for name in entries(site, category))
     pages.update(source_page(site, key, sha, item_lines(key)) for key in site.sources)
     pages.update(module_page(site, module, sha) for module in site.shown)
+    # doc-gen4's pages, where a link to a file without a text lands, are there in a composed
+    # site and not when the pages are written alone.
+    composed = (args.out / "docs" / "declarations").exists()
+
+    def file_of(path):
+        return args.out / path / "index.html" if path.endswith("/") else args.out / path
+
     for path, page in pages.items():
-        (args.out / path).mkdir(parents=True, exist_ok=True)
-        (args.out / path / "index.html").write_text(page, encoding="utf-8")
-    # A link from one of these pages to another must land on a page written here.
-    dead = [(p, t) for p, page in pages.items()
-            for t in re.findall(r'href="((?:\.\./)+wiki/[^"#?]*)', page)
-            if posixpath.normpath(posixpath.join(p, t)) + "/" not in pages]
+        file_of(path).parent.mkdir(parents=True, exist_ok=True)
+        file_of(path).write_text(page, encoding="utf-8")
+    # The addresses these pages had under /wiki/ forward to them.
+    moved = {"wiki/": "docs/", "wiki/files/": "docs/files/"}
+    moved.update((f"wiki/{t['slug']}/", f"docs/topics/{t['slug']}/") for t in topics)
+    moved.update((path.replace("docs/topics/", "wiki/", 1), path) for path in pages
+                 if path.startswith("docs/topics/"))
+    moved.update((site.old_path(m), site.text_path(m)) for m in site.shown)
+    moved.update((site.old_path(site.study[key]) if key in site.study else f"wiki/papers/{key}/",
+                  site.unit_path(key)) for key in site.sources)
+    for old, new in moved.items():
+        href = posixpath.relpath(new, old) + ("/" if new.endswith("/") else "")
+        (args.out / old).mkdir(parents=True, exist_ok=True)
+        (args.out / old / "index.html").write_text(
+            REDIRECT.format(href=esc(href, quote=True), js=json.dumps(href)), encoding="utf-8")
+    # A link from one of these pages to another page of the docs must land: on a page written
+    # here or, in a composed site, on one of doc-gen4's.
+    dead = []
+    for p, page in pages.items():
+        base = p if p.endswith("/") else posixpath.dirname(p) + "/"
+        for t in set(re.findall(r'href="([^"#?]+)', page)):
+            if ":" in t:   # another site
+                continue
+            target = posixpath.normpath(posixpath.join(base, t)) + ("/" if t.endswith("/") else "")
+            if not target.startswith("docs/") or target in pages:
+                continue
+            if composed and not file_of(target).exists():
+                dead.append((p, t))
     for p, t in dead:
         print(f"{p}: no page at {t}", file=sys.stderr)
     print(f"wrote {args.out}: {len(site.sources)} source{'' if len(site.sources) == 1 else 's'}, "
