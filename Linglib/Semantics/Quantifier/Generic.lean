@@ -38,6 +38,22 @@ determiners as one determiner among others.
 
 @[expose] public section
 
+/-! ### Consequence relations as determiner denotations -/
+
+namespace Nonmonotonic.IsPreferential
+
+variable {X : Type*} {d : Quantifier.Det X}
+
+/-- A preferential consequence relation is a conservative determiner denotation. -/
+theorem conservative (h : IsPreferential d) : d.Conservative :=
+  fun A _ ↦ ⟨fun hB ↦ h.and (h.refl A) hB, fun hB ↦ h.rightWeakening hB Set.inter_subset_right⟩
+
+/-- The consequences of a premise under a preferential relation form a filter. -/
+theorem filtrating (h : IsPreferential d) : d.Filtrating :=
+  ⟨fun _ _ _ hBC hB ↦ h.rightWeakening hB hBC, fun _ _ _ ↦ h.and⟩
+
+end Nonmonotonic.IsPreferential
+
 namespace Nonmonotonic.Selection
 
 open Quantifier Set
