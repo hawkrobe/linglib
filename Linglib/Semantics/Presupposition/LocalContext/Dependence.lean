@@ -16,8 +16,8 @@ continuation.
 The local context of a context is the union of the local contexts of its worlds. For a relation
 `R` that relates each world `w` to the members of the local context of `{w}`, the local context of
 `C` is the image `R.image C`, and a presupposition `P` is satisfied in `C` iff `C ⊆ R.core P`. The
-core of the presupposition is thus the weakest context that satisfies it, what the sentence
-inherits from the gap. Where each truth value depends on finitely many indices, `R` is the
+core of the presupposition is thus the weakest context that satisfies it, the presupposition
+that projects from the gap. Where each truth value depends on finitely many indices, `R` is the
 dependence relation. A truth-functional environment depends at a world on the gap's truth value
 there alone, and its local context is the set of worlds of the context where it does.
 

@@ -98,7 +98,7 @@
         {
           "name": "negative",
           "label": "m-negative",
-          "doc": "the state entails the negation of m"
+          "doc": "the state entails the negation of m; the label is not the paper's, which speaks of a sentence that implies ¬m"
         }
       ]
     }

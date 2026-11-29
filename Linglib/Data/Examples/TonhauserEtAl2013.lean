@@ -773,7 +773,7 @@ inductive Holder where
   | positive
   /-- m-neutral: the state entails neither m nor its negation -/
   | neutral
-  /-- m-negative: the state entails the negation of m -/
+  /-- m-negative: the state entails the negation of m; the label is not the paper's, which speaks of a sentence that implies ¬m -/
   | negative
   deriving DecidableEq, Repr, Fintype
 

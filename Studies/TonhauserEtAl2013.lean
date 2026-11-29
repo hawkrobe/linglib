@@ -18,19 +18,19 @@ absent, and a belief report accepted where the holder's epistemic state does not
 that the second is.
 
 The examples of the paper's Table 2 are unacceptable exactly where a property of the content's
-class is violated, whatever member of the family of sentences the trigger's sentence is: the
+class is violated, whatever variant of the family of sentences the trigger's sentence is: the
 sentence itself, its negative and interrogative variants, the complement of an epistemic
 possibility modal and the antecedent of a conditional.
 
 An account on which an utterance is acceptable only where the content is satisfied in the local
-context of the trigger's clause gives every content both properties, in every member of the
+context of the trigger's clause gives every content both properties, in every variant of the
 family, and the contents of two of the classes are accepted in contexts that do not entail them.
 
 ## Implementation notes
 
 * Acceptability is taken as given, as the contexts in which consultants accept an utterance. The
   context is the utterance context before any accommodation.
-* A member of the family of sentences is the set of its continuations, functions from the
+* A variant of the family of sentences is the set of its continuations, functions from the
   proposition of the trigger's clause to that of the sentence. The interrogative variant has its
   two answers, and the conditional one continuation for each consequent.
 * The epistemic state of the holder at a world is the image of the world under the holder's
@@ -130,7 +130,7 @@ end Examples.ProjectiveClass
 
 /-! ### Local satisfaction -/
 
-/-- The continuations of the trigger's clause in a member of the family of sentences, where `M`
+/-- The continuations of the trigger's clause in a variant of the family of sentences, where `M`
 is the accessibility of the possibility modal. -/
 def _root_.TonhauserEtAl2013.Examples.Environment.continuations (M : SetRel W W) :
     Environment → Set (Set W → Set W)
@@ -158,7 +158,7 @@ theorem _root_.TonhauserEtAl2013.Examples.Environment.exists_isLocalContext [M.I
       fun w _ ↦ ⟨_, ⟨∅, rfl⟩, by simp [DependsAt]⟩, subset_rfl⟩
 
 /-- If an utterance is acceptable only where the content is satisfied in the local context of the
-trigger's clause, the trigger imposes the strong contextual felicity constraint in every member of
+trigger's clause, the trigger imposes the strong contextual felicity constraint in every variant of
 the family of sentences. -/
 theorem strongContextualFelicity_satisfied [M.IsRefl] (e : Environment) (m : Set W) :
     StrongContextualFelicity m {c | Satisfied c (e.continuations M) m} :=
