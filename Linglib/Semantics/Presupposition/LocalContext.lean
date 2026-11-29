@@ -60,6 +60,10 @@ operator's accessibility.
   filters at its worlds.
 * `Presupposition.dependence_core`, `Presupposition.dependence_preimage`: the dependence relation
   of a necessity or a possibility operator is its accessibility relation.
+* `Presupposition.isLocalContext_forall_rel`, `Presupposition.satisfied_forall_rel_iff`: with a
+  restriction that depends on the world of evaluation, the local context of the gap of a necessity
+  operator is its accessibility relation restricted to the context, which satisfies the same
+  presuppositions.
 * `Presupposition.isLocalContext_core`, `Presupposition.isLocalContext_preimage`: the local
   context of the gap of a necessity or a possibility operator is the image of the context under
   the operator's accessibility relation.
@@ -484,6 +488,33 @@ theorem satisfied_core_iff {P : Set W} : Satisfied C {R.core} P ↔ C ⊆ R.core
 it is necessary. -/
 theorem satisfied_preimage_iff {P : Set W} : Satisfied C {R.preimage} P ↔ C ⊆ R.core P :=
   satisfied_iff_subset_core (fun _ _ ↦ isLocalContext_preimage) P
+
+/-! A restriction that depends on the world of evaluation is a set of pairs of that world and an
+accessible one. -/
+
+theorem transparent_forall_rel_iff {y : SetRel W W} :
+    Transparent C {fun d : SetRel W W ↦ {w | ∀ v, (w, v) ∈ R → (w, v) ∈ d}} y ↔
+      R ∩ C ×ˢ Set.univ ⊆ y := by
+  simp only [Transparent, Set.mem_singleton_iff, forall_eq]
+  refine ⟨fun h ⟨w, v⟩ ⟨hwv, hw, _⟩ ↦ ?_, fun h d w hw ↦ ?_⟩
+  · exact ((h Set.univ w hw).2 (fun _ _ ↦ trivial) v hwv).1
+  · exact ⟨fun hd v hv ↦ (hd v hv).2, fun hd v hv ↦ ⟨h ⟨hv, hw, trivial⟩, hd v hv⟩⟩
+
+/-- Where the restriction of the gap of a necessity operator may depend on the world of
+evaluation, the local context is the accessibility relation restricted to the context. -/
+theorem isLocalContext_forall_rel :
+    IsLocalContext C {fun d : SetRel W W ↦ {w | ∀ v, (w, v) ∈ R → (w, v) ∈ d}}
+      (R ∩ C ×ˢ Set.univ) :=
+  ⟨transparent_forall_rel_iff.2 subset_rfl, fun _ h ↦ transparent_forall_rel_iff.1 h⟩
+
+/-- A presupposition that does not depend on the world of evaluation is satisfied by the
+world-dependent local context of a necessity operator iff the context entails that it is
+necessary. -/
+theorem satisfied_forall_rel_iff {P : Set W} :
+    Satisfied C {fun d : SetRel W W ↦ {w | ∀ v, (w, v) ∈ R → (w, v) ∈ d}} (Prod.snd ⁻¹' P) ↔
+      C ⊆ R.core P :=
+  (satisfied_iff isLocalContext_forall_rel _).trans
+    ⟨fun h w hw v hv ↦ h (a := (w, v)) ⟨hv, hw, trivial⟩, fun h ⟨_, _⟩ ⟨hv, hw, _⟩ ↦ h hw hv⟩
 
 end Modal
 
