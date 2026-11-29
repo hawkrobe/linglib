@@ -470,18 +470,18 @@ theorem licensed_path37a_iff :
 
 /-! ### Chierchia's Strong Application and exhaustification -/
 
-open Chierchia2004 (doubt mem_doubt_strongApply_strong)
+open WithStrong (doubt mem_doubt_strongApply_strong)
 
-theorem strongApply_doubt_toWithAlternatives (x : Chierchia2004.Meaning (Set W)) :
+theorem strongApply_doubt_toWithAlternatives (x : WithStrong (Set W)) :
     (doubt.strongApply x).toWithAlternatives = compl <$> x.toWithAlternatives := by
-  rw [Chierchia2004.Meaning.strongApply_of_antitone (compl_antitone _)]
+  rw [WithStrong.strongApply_of_antitone (compl_antitone _)]
   refine WithAlternatives.ext rfl ?_
   rw [alternatives_compl]
-  exact Chierchia2004.appAlternatives_of_given (F := doubt.toWithAlternatives) rfl
+  exact WithStrong.appAlternatives_of_given (F := doubt.toWithAlternatives) rfl
 
 /-- Under *doubt*, the sentence is a strongest of its alternatives exactly when Chierchia's Strong
 Application gives it no implicature, provided no alternative is trivial. -/
-theorem minimal_iff_strongApply_doubt {x : Chierchia2004.Meaning (Set W)}
+theorem minimal_iff_strongApply_doubt {x : WithStrong (Set W)}
     (hx : x.ordinary ∈ x.alternatives) (hne : ∀ a ∈ x.alternatives, a ≠ univ) :
     Minimal (· ∈ (compl <$> x.toWithAlternatives).alternatives) x.ordinaryᶜ ↔
       (doubt.strongApply x).strong = x.ordinaryᶜ := by
@@ -501,7 +501,7 @@ theorem minimal_iff_strongApply_doubt {x : Chierchia2004.Meaning (Set W)}
 
 /-- The node *`g` and some `n` `VP`* with the scale of *and*, before any implicature. -/
 def andNode [SemilatticeSup α] [OrderBot α] (VP : α → Set W) (g n : α) :
-    Chierchia2004.Meaning (Set W) :=
+    WithStrong (Set W) :=
   { conj VP g n with strong := andSome VP g n }
 
 -- (49)
@@ -520,8 +520,6 @@ theorem strongApply_andNode_wroteTogether_eq {n : Finset (Fin 4)}
     rintro a (rfl | rfl) ha
     exacts [hand (ha ▸ mem_univ _), hor (ha ▸ mem_univ _)])).1 h.minimal
 
--- UNVERIFIED: the 2004 scalar assertion is checked against the circulated manuscript, not the
--- published chapter the paper cites.
 /-- Under negation, strengthening *any boys* to *boy `2`* in *the girls and any boys wrote a paper
 together* weakens the sentence under Chierchia's Strong Application, which adds no implicature, but
 not under exhaustification against every alternative the sentence does not entail, whose

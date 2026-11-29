@@ -85,7 +85,7 @@ anti-additivity would be licensed. *Any* is acceptable in a constituent exactly 
 
 namespace Homer2021
 
-open Set NaturalLogic PolarityItem Chierchia2004 Chierchia2004.Meaning
+open Set NaturalLogic PolarityItem Chierchia2004 WithStrong
 
 /-- A world: a fact independent of the polarity item, and which of two things the subject did. -/
 abbrev World := Bool × Finset (Fin 2)
@@ -353,8 +353,8 @@ theorem wine_inter_did_ssubset (Q : Quantifier (Fin 2)) : wine ∩ did Q ⊂ win
 
 /-- *John didn't drink wine `conn` `Q`*: Chierchia's strong value of the polarity phrase, *doubt*
 being complementation, as a function of the meaning `Q` of the indefinite. -/
-noncomputable def notConn (conn : Set World → Meaning (Set World → Set World))
-    (Q : Quantifier (Fin 2)) : Meaning (Set World) :=
+noncomputable def notConn (conn : Set World → WithStrong (Set World → Set World))
+    (Q : Quantifier (Fin 2)) : WithStrong (Set World) :=
   doubt.strongApply ((conn wine).strongApply (.lexical (did Q) {did Q}))
 
 theorem notConn_conj_strong (Q : Quantifier (Fin 2)) :

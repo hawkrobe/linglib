@@ -4,6 +4,7 @@ public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.FinCases
 public import Linglib.Semantics.Alternatives.WithAlternatives
 public import Linglib.Semantics.Exhaustification.Basic
+public import Linglib.Semantics.Alternatives.WithStrong
 public import Studies.KadmonLandman1993
 public import Linglib.Data.Examples.Chierchia2004
 
@@ -11,24 +12,24 @@ public import Linglib.Data.Examples.Chierchia2004
 # Chierchia (2004): Scalar implicatures, polarity phenomena, and the syntax/pragmatics interface
 
 This file models scalar implicatures computed in parallel with plain meanings. A node's meaning
-(`Meaning`) is a meaning of alternative semantics, a plain value with its scalar alternatives,
+(`WithStrong`) is a meaning of alternative semantics, a plain value with its scalar alternatives,
 together with a strong value. An application's alternatives are the function's alternatives
 applied to the argument when the function is a scalar term, and otherwise the function applied to
 the argument's alternatives, which is Hamblin application
-[whenever one daughter is not scalar](##appAlternatives_eq_seq). At a scope site
+[whenever one daughter is not scalar](##WithStrong.appAlternatives_eq_seq). At a scope site
 Krifka's rule conjoins the strong value with the exclusion of the alternatives that asymmetrically
 entail the plain value, which on a scale is
-[exhaustification](##Chierchia2004.Meaning.lexical_strengthen_strong_eq_exh). Strong Application
+[exhaustification](##WithStrong.lexical_strengthen_strong_eq_exh). Strong Application
 passes strong values through a function that is not downward entailing and recalibrates through
 one that is: the argument's implicatures are removed and the images of its alternatives compete
-again, so that [doubting a conjunction implicates the disjunction](##doubt_conj_strong).
+again, so that [doubting a conjunction implicates the disjunction](##WithStrong.doubt_conj_strong).
 
 Computed this way, *Mary is either working at her paper or seeing some of her students* denies
 *all* inside its second disjunct, where
 [a computation at the root alone denies the first](##working_or_seeingSome). The Strength
 Condition bars a strong value strictly weaker than the plain one:
 [passing an implicature through a strictly antitone function violates
-it](##Chierchia2004.Meaning.not_strengthCondition_applyRegular), while a non-monotone quantifier
+it](##WithStrong.not_strengthCondition_applyRegular), while a non-monotone quantifier
 keeps a strong value [independent of the plain one](##exactlyTwoSmokeOrDrink_independent). Since a
 context [may truncate a scale](##isScaleSelection_truncated), *I don't have many matches left*
 implicates that I have some [on the scale *some, many, all*](##notMany_strong) but
@@ -51,16 +52,16 @@ require](##rows_any).
   published chapter may renumber.
 * The paper's scalar assertion picks the weakest alternative that asymmetrically entails the
   plain value, and the contradiction when there is none; it is undefined only when those
-  alternatives have no weakest member. `Meaning.strengthen` negates every such alternative, a
+  alternatives have no weakest member. `WithStrong.strengthen` negates every such alternative, a
   total operation that
-  [agrees with negating that member](##Chierchia2004.Meaning.strengthen_strong_eq_of_isGreatest)
+  [agrees with negating that member](##WithStrong.strengthen_strong_eq_of_isGreatest)
   wherever it exists.
 * The appendix assigns a node the set of its admissible strong values, Krifka's rule being
-  optional; `Meaning.strong` is the strongest of them, the value the paper's computations follow.
+  optional; `WithStrong.strong` is the strongest of them, the value the paper's computations follow.
 * The Strength Condition is stated in the text, not in the appendix's Strong Application. Nodes
   built from monotone and downward-entailing functions have strong values that
-  [entail](##Chierchia2004.Meaning.applyRegular_strong_subset) their plain values
-  ([recalibration](##Chierchia2004.Meaning.recalibrate_strong_subset) included), which the
+  [entail](##WithStrong.applyRegular_strong_subset) their plain values
+  ([recalibration](##WithStrong.recalibrate_strong_subset) included), which the
   condition does not require.
 * A function is a scalar term when its alternatives are more than its own value
   (`WithAlternatives.Given`). Downward entailing is `Antitone`, so a constant function counts as
@@ -94,275 +95,11 @@ namespace Chierchia2004
 open Set
 open Exhaustification (excludes exh mem_excludes mem_exh)
 open KadmonLandman1993 (Strengthening de_satisfies_strengthening)
+open WithStrong
 
 universe u
 
 variable {α β : Type*} {W W' : Type*}
-
-private theorem pair_inter_Iio [Preorder α] {a b : α} (h : b < a) :
-    ({a, b} : Set α) ∩ Iio a = {b} := by
-  ext c
-  simp only [mem_inter_iff, mem_insert_iff, mem_singleton_iff, mem_Iio]
-  constructor
-  · rintro ⟨rfl | rfl, hc⟩
-    exacts [(lt_irrefl c hc).elim, rfl]
-  · rintro rfl
-    exact ⟨Or.inr rfl, h⟩
-
-/-! ### Alternatives of an application -/
-
-open Classical in
-/-- The alternatives of an application: the function applied to the argument's alternatives when
-the function's alternatives are only its value, and otherwise the function's alternatives applied
-to the argument. -/
-noncomputable def appAlternatives (F : WithAlternatives (α → β)) (x : WithAlternatives α) :
-    Set β :=
-  if F.Given F.ordinary then F.ordinary '' x.alternatives else (· x.ordinary) '' F.alternatives
-
-section AppAlternatives
-
-variable {F : WithAlternatives (α → β)} {x : WithAlternatives α}
-
-theorem appAlternatives_of_given (h : F.Given F.ordinary) :
-    appAlternatives F x = F.ordinary '' x.alternatives :=
-  ite_eq_left h
-
-theorem appAlternatives_of_not_given (h : ¬F.Given F.ordinary) :
-    appAlternatives F x = (· x.ordinary) '' F.alternatives :=
-  ite_eq_right h
-
-theorem appAlternatives_eq_seq {α β : Type u} {F : WithAlternatives (α → β)}
-    {x : WithAlternatives α} (h : F.Given F.ordinary ∨ x.Given x.ordinary) :
-    appAlternatives F x = (F <*> x).alternatives := by
-  by_cases hF : F.Given F.ordinary
-  · rw [appAlternatives_of_given hF, hF.alternatives_seq]
-  · rw [appAlternatives_of_not_given hF, WithAlternatives.alternatives_seq,
-      h.resolve_left hF, seq_singleton]
-
-end AppAlternatives
-
-/-! ### Plain and strong values -/
-
-/-- The values the parallel recursion assigns to a node: its plain value and scalar alternatives,
-a meaning of alternative semantics, together with its strong value. -/
-structure Meaning (α : Type*) extends WithAlternatives α where
-  /-- The strong value `‖α‖^S`. -/
-  strong : α
-
-namespace Meaning
-
-/-- A lexical item, whose alternatives are its scale and whose strong value is its plain
-value. -/
-def lexical (x : α) (ALT : Set α) : Meaning α :=
-  ⟨⟨x, ALT⟩, x⟩
-
-/-- The Strength Condition: the strong value is not strictly weaker than the plain value. -/
-def StrengthCondition (m : Meaning (Set W)) : Prop :=
-  ¬m.ordinary ⊂ m.strong
-
-/-- Krifka's rule: at a scope site, conjoin the strong value with the exclusion of the alternatives
-that asymmetrically entail the plain value. -/
-def strengthen (m : Meaning (Set W)) : Meaning (Set W) :=
-  { m with strong := m.strong ∩ excludes (m.alternatives ∩ Iio m.ordinary) m.ordinary }
-
-/-- Strong Application to a function that is not downward entailing: the function's strong value
-applies to the argument's strong value. -/
-noncomputable def applyRegular (F : Meaning (α → β)) (x : Meaning α) : Meaning β :=
-  ⟨⟨F.ordinary x.ordinary, appAlternatives F.toWithAlternatives x.toWithAlternatives⟩,
-    F.strong x.strong⟩
-
-/-- Strong Application to a downward-entailing function: the function's strong value applies to
-the argument's plain value, conjoined with the exclusion of the images of the argument's
-alternatives that asymmetrically entail the plain result. -/
-noncomputable def recalibrate (F : Meaning (Set W → Set W')) (x : Meaning (Set W)) :
-    Meaning (Set W') :=
-  ⟨⟨F.ordinary x.ordinary, appAlternatives F.toWithAlternatives x.toWithAlternatives⟩,
-    F.strong x.ordinary ∩
-      excludes (F.ordinary '' x.alternatives ∩ Iio (F.ordinary x.ordinary)) (F.ordinary x.ordinary)⟩
-
-open Classical in
-/-- Strong Application: regular application through a function that is not downward entailing,
-recalibration through one that is. -/
-noncomputable def strongApply (F : Meaning (Set W → Set W')) (x : Meaning (Set W)) :
-    Meaning (Set W') :=
-  if Antitone F.ordinary then F.recalibrate x else F.applyRegular x
-
-/-! ### Krifka's rule -/
-
-variable {m : Meaning (Set W)} {w : W}
-
-@[simp]
-theorem mem_strengthen_strong :
-    w ∈ m.strengthen.strong ↔ w ∈ m.strong ∧ ∀ a ∈ m.alternatives, a ⊂ m.ordinary → w ∉ a := by
-  simp only [strengthen, mem_inter_iff]
-  exact and_congr_right fun _ ↦ Exhaustification.mem_excludes_inter_Iio
-
-theorem strengthen_strong_ssubset (hsc : m.strong ⊆ m.ordinary)
-    (h : ∃ a ∈ m.alternatives, a ⊂ m.ordinary ∧ a.Nonempty) :
-    m.strengthen.strong ⊂ m.ordinary := by
-  obtain ⟨a, haALT, haφ, w, hwa⟩ := h
-  exact (ssubset_iff_of_subset (inter_subset_left.trans hsc)).2
-    ⟨w, haφ.1 hwa, fun hmem ↦ (mem_strengthen_strong.1 hmem).2 a haALT haφ hwa⟩
-
--- the scalar assertion of the appendix's (2)
-theorem strengthen_strong_eq_of_isGreatest {a₀ : Set W}
-    (h : IsGreatest (m.alternatives ∩ Iio m.ordinary) a₀) :
-    m.strengthen.strong = m.strong ∩ a₀ᶜ := by
-  ext w
-  simp only [mem_strengthen_strong, mem_inter_iff, mem_compl_iff]
-  exact ⟨fun ⟨hw, hall⟩ ↦ ⟨hw, hall a₀ h.1.1 h.1.2⟩,
-    fun ⟨hw, h₀⟩ ↦ ⟨hw, fun a haA haφ hwa ↦ h₀ (h.2 ⟨haA, haφ⟩ hwa)⟩⟩
-
-theorem strengthen_strong_eq_sdiff {ψ : Set W} (h : m.alternatives ∩ Iio m.ordinary = {ψ}) :
-    m.strengthen.strong = m.strong \ ψ := by
-  rw [strengthen_strong_eq_of_isGreatest (h ▸ isGreatest_singleton), sdiff_eq]
-
--- the contradiction clause of the appendix's (2)
-theorem strengthen_strong_eq_self (h : ∀ a ∈ m.alternatives, ¬a ⊂ m.ordinary) :
-    m.strengthen.strong = m.strong :=
-  inter_subset_left.antisymm fun _ hw ↦
-    mem_strengthen_strong.2 ⟨hw, fun a ha hss ↦ (h a ha hss).elim⟩
-
-theorem strengthen_strong_lexical_pair {φ ψ : Set W} (h : ψ ⊂ φ) :
-    (lexical φ {φ, ψ}).strengthen.strong = φ \ ψ :=
-  strengthen_strong_eq_sdiff (pair_inter_Iio h)
-
-theorem lexical_strengthen_strong_eq_exh {φ : Set W} {ALT : Set (Set W)}
-    (h : ∀ a ∈ ALT, a ⊆ φ ∨ φ ⊆ a) : (lexical φ ALT).strengthen.strong = exh ALT φ := by
-  rw [← Exhaustification.exh_inter_Iio_eq_exh h]
-  rfl
-
-/-! ### Strong Application -/
-
-variable {F : Meaning (Set W → Set W')} {x : Meaning (Set W)} {v : W'}
-
-theorem strongApply_of_antitone (h : Antitone F.ordinary) : F.strongApply x = F.recalibrate x :=
-  ite_eq_left h
-
-theorem strongApply_of_not_antitone (h : ¬Antitone F.ordinary) :
-    F.strongApply x = F.applyRegular x :=
-  ite_eq_right h
-
-@[simp]
-theorem strongApply_ordinary : (F.strongApply x).ordinary = F.ordinary x.ordinary := by
-  unfold strongApply; split_ifs <;> rfl
-
-theorem recalibrate_strong :
-    (F.recalibrate x).strong =
-      (⟨⟨F.ordinary x.ordinary, F.ordinary '' x.alternatives⟩, F.strong x.ordinary⟩ :
-        Meaning (Set W')).strengthen.strong :=
-  rfl
-
-@[simp]
-theorem mem_recalibrate_strong :
-    v ∈ (F.recalibrate x).strong ↔
-      v ∈ F.strong x.ordinary ∧
-        ∀ a ∈ x.alternatives, F.ordinary a ⊂ F.ordinary x.ordinary → v ∉ F.ordinary a := by
-  rw [recalibrate_strong, mem_strengthen_strong, forall_mem_image]
-
--- (84)
-theorem recalibrate_strong_eq_of_isGreatest {ψ₀ : Set W'}
-    (h : IsGreatest (F.ordinary '' x.alternatives ∩ Iio (F.ordinary x.ordinary)) ψ₀) :
-    (F.recalibrate x).strong = F.strong x.ordinary ∩ ψ₀ᶜ := by
-  rw [recalibrate_strong]
-  exact strengthen_strong_eq_of_isGreatest h
-
-theorem applyRegular_strong_subset (hf : Monotone F.ordinary) (hF : F.strong ≤ F.ordinary)
-    (hx : x.strong ⊆ x.ordinary) : (F.applyRegular x).strong ⊆ (F.applyRegular x).ordinary :=
-  fun _ hv ↦ hf hx (hF _ hv)
-
-theorem recalibrate_strong_subset (hF : F.strong ≤ F.ordinary) :
-    (F.recalibrate x).strong ⊆ (F.recalibrate x).ordinary :=
-  fun _ hv ↦ hF _ hv.1
-
-/-- Passing a nonvacuous implicature through a strictly antitone function, as *doubt* is,
-violates the Strength Condition (79). -/
-theorem not_strengthCondition_applyRegular (hf : StrictAnti F.ordinary) (hF : F.strong = F.ordinary)
-    (hx : x.strong ⊂ x.ordinary) : ¬(F.applyRegular x).StrengthCondition := fun h ↦
-  h (show F.ordinary x.ordinary < F.strong x.strong from hF ▸ hf hx)
-
-end Meaning
-
-open Meaning
-
-/-! ### *Doubt* and the connectives -/
-
-/-- *Doubt*, taken as complementation. -/
-def doubt : Meaning (Set W → Set W) :=
-  .lexical compl {compl}
-
-/-- *`A` and*, on the scale of *or* and *and*. -/
-def conj (A : Set W) : Meaning (Set W → Set W) :=
-  .lexical (A ∩ ·) {(A ∩ ·), (A ∪ ·)}
-
-/-- *`A` or*, on the scale of *or* and *and*. -/
-def disj (A : Set W) : Meaning (Set W → Set W) :=
-  .lexical (A ∪ ·) {(A ∩ ·), (A ∪ ·)}
-
-section Connectives
-
-variable {A B : Set W} {x : Meaning (Set W)}
-
-@[simp]
-theorem mem_doubt_strongApply_strong {v : W} :
-    v ∈ (doubt.strongApply x).strong ↔
-      v ∉ x.ordinary ∧ ∀ a ∈ x.alternatives, x.ordinary ⊂ a → v ∈ a := by
-  rw [strongApply_of_antitone (compl_antitone _), mem_recalibrate_strong]
-  simp only [doubt, lexical, mem_compl_iff, not_not]
-  exact and_congr_right fun _ ↦ forall₂_congr fun _ _ ↦ imp_congr_left compl_lt_compl_iff_lt
-
-theorem not_antitone_inter (hA : A.Nonempty) : ¬Antitone (A ∩ ·) := fun h ↦
-  hA.ne_empty (by simpa using h (empty_subset univ))
-
-theorem not_antitone_union (hA : A ≠ univ) : ¬Antitone (A ∪ ·) := fun h ↦
-  hA (eq_univ_of_univ_subset (by simpa using h (empty_subset univ)))
-
-private theorem inter_ne_union [Nonempty W] (A : Set W) : (A ∩ ·) ≠ (A ∪ ·) := fun h ↦ by
-  have h₀ : A = ∅ := by simpa using (congrFun h ∅).symm
-  have h₁ : A = univ := by simpa using congrFun h univ
-  exact (h₀ ▸ empty_ne_univ) h₁
-
-private theorem pair_ne_singleton [Nonempty W] (A : Set W) {f : Set W → Set W} :
-    ({(A ∩ ·), (A ∪ ·)} : Set (Set W → Set W)) ≠ {f} := fun h ↦ by
-  have h₁ : (A ∩ ·) = f := (Set.ext_iff.1 h _).1 (Or.inl rfl)
-  have h₂ : (A ∪ ·) = f := (Set.ext_iff.1 h _).1 (Or.inr rfl)
-  exact inter_ne_union A (h₁.trans h₂.symm)
-
-theorem conj_strongApply (hA : A.Nonempty) :
-    (conj A).strongApply x =
-      ⟨⟨A ∩ x.ordinary, {A ∩ x.ordinary, A ∪ x.ordinary}⟩, A ∩ x.strong⟩ := by
-  have : Nonempty W := ⟨hA.some⟩
-  rw [strongApply_of_not_antitone (not_antitone_inter hA), applyRegular,
-    appAlternatives_of_not_given (F := (conj A).toWithAlternatives) (pair_ne_singleton A)]
-  simp [conj, lexical]
-
-theorem disj_strongApply (hA : A.Nonempty) (hA' : A ≠ univ) :
-    (disj A).strongApply x =
-      ⟨⟨A ∪ x.ordinary, {A ∩ x.ordinary, A ∪ x.ordinary}⟩, A ∪ x.strong⟩ := by
-  have : Nonempty W := ⟨hA.some⟩
-  rw [strongApply_of_not_antitone (not_antitone_union hA'), applyRegular,
-    appAlternatives_of_not_given (F := (disj A).toWithAlternatives) (pair_ne_singleton A)]
-  simp [disj, lexical]
-
-/-- Under *doubt*, a conjunction gets the indirect implicature that the disjunction holds
-((81)–(83)). -/
-theorem doubt_conj_strong (hA : A.Nonempty) (h : A ∩ B ⊂ A ∪ B) :
-    (doubt.strongApply ((conj A).strongApply (.lexical B {B}))).strong = (A ∩ B)ᶜ ∩ (A ∪ B) := by
-  ext v
-  rw [mem_doubt_strongApply_strong, conj_strongApply hA]
-  simp only [lexical, forall_mem_insert, mem_singleton_iff, forall_eq]
-  exact ⟨fun ⟨h₁, _, h₃⟩ ↦ ⟨h₁, h₃ h⟩, fun ⟨h₁, h₃⟩ ↦ ⟨h₁, fun h' ↦ (h'.2 h'.1).elim, fun _ ↦ h₃⟩⟩
-
--- (130), and (6) of the appendix
-theorem doubt_disj_strong (hA : A.Nonempty) (hA' : A ≠ univ) :
-    (doubt.strongApply ((disj A).strongApply (.lexical B {B}))).strong = (A ∪ B)ᶜ := by
-  ext v
-  rw [mem_doubt_strongApply_strong, disj_strongApply hA hA']
-  simp only [lexical, forall_mem_insert, mem_singleton_iff, forall_eq]
-  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, fun h' ↦ (h'.2 (inter_subset_left.trans subset_union_left)).elim,
-    fun h' ↦ (h'.2 h'.1).elim⟩⟩
-
-end Connectives
 
 /-! ### Scale selection -/
 
@@ -382,7 +119,7 @@ structure IsScaleSelection (lexicalScale chosen : Set (Set W)) (utt : Set W) : P
 theorem IsScaleSelection.strengthen_ssubset {lex chosen : Set (Set W)} {utt : Set W}
     (h : IsScaleSelection lex chosen utt) (hstr : ∃ a ∈ lex, a ⊂ utt)
     (hne : ∀ a ∈ chosen, a ⊂ utt → a.Nonempty) :
-    (Meaning.lexical utt chosen).strengthen.strong ⊂ utt :=
+    (WithStrong.lexical utt chosen).strengthen.strong ⊂ utt :=
   let ⟨a, ha, hau⟩ := h.not_strongest hstr
   strengthen_strong_ssubset subset_rfl ⟨a, ha, hau, hne a ha hau⟩
 
@@ -400,13 +137,13 @@ theorem sawEvery_ssubset : sawEvery ⊂ sawSome :=
 
 -- (74)–(76)
 theorem some_not_all_implicature :
-    (Meaning.lexical sawSome {sawSome, sawEvery}).strengthen.strong = sawSome \ sawEvery :=
+    (WithStrong.lexical sawSome {sawSome, sawEvery}).strengthen.strong = sawSome \ sawEvery :=
   strengthen_strong_lexical_pair sawEvery_ssubset
 
 -- (78)–(79)
 theorem doubt_some_not_strengthCondition :
     ¬(doubt.applyRegular
-      (Meaning.lexical sawSome {sawSome, sawEvery}).strengthen).StrengthCondition :=
+      (WithStrong.lexical sawSome {sawSome, sawEvery}).strengthen).StrengthCondition :=
   not_strengthCondition_applyRegular (compl_strictAnti _) rfl <|
     strengthen_strong_ssubset subset_rfl ⟨sawEvery, Or.inr rfl, sawEvery_ssubset, 2, rfl⟩
 
@@ -423,7 +160,7 @@ def seeingSome : Set (Bool × Fin 3) := {w | w.2 ≠ 0}
 def seeingAll : Set (Bool × Fin 3) := {w | w.2 = 2}
 
 /-- The node *Mary is seeing some of her students*, with the scale of *some*. -/
-def seeing : Meaning (Set (Bool × Fin 3)) :=
+def seeing : WithStrong (Set (Bool × Fin 3)) :=
   .lexical seeingSome {seeingSome, seeingAll}
 
 theorem seeingAll_ssubset : seeingAll ⊂ seeingSome :=
@@ -441,7 +178,7 @@ them, and not both; computed at the root alone, it says that she is not working 
 theorem working_or_seeingSome :
     ((disj working).strongApply seeing.strengthen).strengthen.strong =
         (working ∪ (seeingSome \ seeingAll)) \ (working ∩ seeingSome) ∧
-      ((Meaning.lexical (working ∪ ·) {(working ∪ ·)}).strongApply seeing).strengthen.strong ⊆
+      ((WithStrong.lexical (working ∪ ·) {(working ∪ ·)}).strongApply seeing).strengthen.strong ⊆
         workingᶜ := by
   constructor
   · rw [disj_strongApply working_nonempty working_ne_univ, strengthen_strong_eq_sdiff]
@@ -454,10 +191,10 @@ theorem working_or_seeingSome :
   · rw [strongApply_of_not_antitone (not_antitone_union working_ne_univ),
       strengthen_strong_eq_sdiff (ψ := working ∪ seeingAll)]
     · exact fun _ hv hw ↦ hv.2 (Or.inl hw)
-    · have : ((Meaning.lexical (working ∪ ·) {(working ∪ ·)}).applyRegular seeing).alternatives =
+    · have : ((WithStrong.lexical (working ∪ ·) {(working ∪ ·)}).applyRegular seeing).alternatives =
           {working ∪ seeingSome, working ∪ seeingAll} := by
         rw [applyRegular, appAlternatives_of_given
-          (F := (Meaning.lexical (working ∪ ·) {(working ∪ ·)}).toWithAlternatives) rfl]
+          (F := (WithStrong.lexical (working ∪ ·) {(working ∪ ·)}).toWithAlternatives) rfl]
         exact image_pair _ _ _
       rw [this]
       refine pair_inter_Iio ?_
@@ -490,12 +227,12 @@ theorem not_antitone_exactlyTwo : ¬Antitone exactlyTwo := fun h ↦ by
   simp [mem_exactlyTwo] at this
 
 /-- *`x` smokes or drinks*, the disjunction applied to the open sentences. -/
-noncomputable def smokesOrDrinks : Meaning (Set (Fin 3 × (Fin 3 → Bool × Bool))) :=
+noncomputable def smokesOrDrinks : WithStrong (Set (Fin 3 × (Fin 3 → Bool × Bool))) :=
   (disj smokes).strongApply (.lexical drinks {drinks})
 
 /-- *Exactly two students smoke or drink*, with Krifka's rule applied to the open sentence. -/
-noncomputable def exactlyTwoSmokeOrDrink : Meaning (Set (Fin 3 → Bool × Bool)) :=
-  (Meaning.lexical exactlyTwo {exactlyTwo}).strongApply smokesOrDrinks.strengthen
+noncomputable def exactlyTwoSmokeOrDrink : WithStrong (Set (Fin 3 → Bool × Bool)) :=
+  (WithStrong.lexical exactlyTwo {exactlyTwo}).strongApply smokesOrDrinks.strengthen
 
 /-- The strong value of *exactly two students smoke or drink*, that exactly two do one but not
 both, and its plain value entail neither the other (95). -/
@@ -656,11 +393,11 @@ theorem antitone_doubtOr : Antitone doubtOr := fun _ _ h ↦
   compl_subset_compl.2 (union_subset_union_right _ h)
 
 /-- The competitor *I doubt that John ate the cake and drank some coffee*. -/
-noncomputable def doubtAndSome : Meaning (Set (Bool × (Bool → Bool))) :=
+noncomputable def doubtAndSome : WithStrong (Set (Bool × (Bool → Bool))) :=
   doubt.strongApply ((conj ateCake).strongApply (.lexical someCoffee {someCoffee}))
 
 /-- The competitor *I doubt that John ate the cake or drank some coffee*. -/
-noncomputable def doubtOrSome : Meaning (Set (Bool × (Bool → Bool))) :=
+noncomputable def doubtOrSome : WithStrong (Set (Bool × (Bool → Bool))) :=
   doubt.strongApply ((disj ateCake).strongApply (.lexical someCoffee {someCoffee}))
 
 theorem ateCake_nonempty : ateCake.Nonempty := ⟨(true, fun _ ↦ false), rfl⟩
@@ -708,7 +445,7 @@ theorem doubtOr_any : universalClosure doubtOr {univ} drank ⊆ doubtOrSome.stro
 connective: the context of *any* and the competitor with *some*. -/
 noncomputable def doubtAny? (e : Datum) :
     Option ((Set (Bool × (Bool → Bool)) → Set (Bool × (Bool → Bool))) ×
-      Meaning (Set (Bool × (Bool → Bool)))) :=
+      WithStrong (Set (Bool × (Bool → Bool)))) :=
   match e.feature? "connective" with
   | some "and" => some (doubtAnd, doubtAndSome)
   | some "or" => some (doubtOr, doubtOrSome)
