@@ -2,6 +2,8 @@
 Copyright (c) 2026 Robert Hawkins. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
+
+[UPSTREAM] candidate: `Mathlib.Algebra.Group.IdempotentPower`.
 -/
 module
 
@@ -16,16 +18,24 @@ public import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Idempotents in finite semigroups
 
-In a finite monoid the powers of an element repeat, so
-[some positive power of every element is idempotent](##Monoid.exists_pos_pow_isIdempotent).
-Adjoining an identity transfers this to semigroups: a nonempty finite semigroup
-[contains an idempotent](##Semigroup.exists_isIdempotentElem), and a surjective homomorphism of
-finite semigroups [lifts idempotents to idempotents](##Semigroup.exists_isIdempotentElem_map_eq).
+In a finite monoid the powers of an element repeat, so some positive power of every element is
+idempotent. Adjoining an identity transfers this to semigroups: a nonempty finite semigroup
+contains an idempotent, and a surjective homomorphism of finite semigroups lifts idempotents to
+idempotents. The file then factorizes long products: in a finite semigroup `S` with `n` elements,
+every product `s₁ ⋯ sₙ` has a prefix `s₁ ⋯ sᵢ` fixed on the right by an idempotent `e`, and so lies
+in `S e S`.
 
-The main result factorizes long products. If `S` is a finite semigroup with `n` elements, every
-product `s₁ ⋯ sₙ` has a prefix `s₁ ⋯ sᵢ`
-[fixed on the right by an idempotent](##Semigroup.exists_lt_card_isIdempotentElem_mul_eq) `e`, and
-so [lies in `S e S`](##FreeSemigroup.exists_isIdempotentElem_map_eq_mul_mul).
+## Main results
+
+* `Monoid.exists_pos_pow_isIdempotent`: in a finite monoid every element has an idempotent positive
+  power.
+* `Semigroup.exists_isIdempotentElem`: a nonempty finite semigroup contains an idempotent.
+* `Semigroup.exists_isIdempotentElem_map_eq`: a surjective homomorphism of finite semigroups lifts
+  idempotents to idempotents.
+* `Semigroup.exists_lt_card_isIdempotentElem_mul_eq`: among the first `|S|` terms of a sequence of
+  successive right multiples, one is fixed on the right by an idempotent.
+* `FreeSemigroup.exists_isIdempotentElem_map_eq_mul_mul`: a product of at least `|S|` elements lies
+  in `S e S` for an idempotent `e`.
 
 ## Implementation notes
 
@@ -65,12 +75,8 @@ variable [Finite M]
 
 /-! ### Existence of an idempotent power -/
 
-theorem exists_pow_eq_pow_of_finite (x : M) :
-    ∃ i j : ℕ, i < j ∧ x ^ i = x ^ j := by
-  obtain ⟨i, j, hij, h_eq⟩ :=
-    Set.finite_univ.exists_lt_map_eq_of_forall_mem
-      (f := fun n : ℕ ↦ x ^ n) (fun _ ↦ Set.mem_univ _)
-  exact ⟨i, j, hij, h_eq⟩
+theorem exists_pow_eq_pow_of_finite (x : M) : ∃ i j : ℕ, i < j ∧ x ^ i = x ^ j :=
+  Set.finite_univ.exists_lt_map_eq_of_forall_mem (f := fun n : ℕ ↦ x ^ n) fun _ ↦ Set.mem_univ _
 
 /-- In a finite monoid every element has an idempotent positive power. -/
 theorem exists_pos_pow_isIdempotent (x : M) :
