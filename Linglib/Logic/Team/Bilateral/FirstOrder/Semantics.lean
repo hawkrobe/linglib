@@ -2,11 +2,12 @@ module
 
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
-public import Linglib.Logic.Team.Operations
-public import Linglib.Logic.Team.Kripke
+public import Mathlib.Order.Hom.BoundedLattice
+public import Linglib.Logic.Team.Bilateral.Basic
+public import Linglib.Logic.Team.Bilateral.FirstOrder.Syntax
 
 /-!
-# Quantified bilateral state-based modal logic (QBSML)
+# Support in quantified bilateral state-based modal logic (QBSML)
 
 QBSML is the first-order extension of BSML. A formula is supported or anti-supported at a
 *state*, a finite set of *indices* `⟨w, g⟩` pairing a world with a partial assignment. An index
@@ -17,11 +18,12 @@ non-classical behaviour.
 
 ## Main definitions
 
+* `Team.biUnionHom`, `Team.necImage`, `Team.possLax`: the union of the successor sets of a team
+  and the image modalities, the box and the lax diamond of modal dependence and inclusion logic.
 * `Index`, `Index.update`: indices `⟨w, g⟩` and their updates `i[x/d]`.
 * `Index.successors`, `Index.variants`: the modal successors and the `x`-variants of an index.
 * `State.worldProj`, `State.modalLift`: the world projection `s↓` and the pairing `X[g]`.
 * `State.extendUniversal`, `State.extendFunctional`: the extensions `s[x]` and `s[x/h]`.
-* `Formula`, `Formula.nec`, `Formula.NEFree`: formulas, the derived `□`, the `NE`-free fragment.
 * `Model`: constant-domain models with constants and monadic predicates.
 * `Formula.den`, `support`, `antiSupport`: the pair of supporting and anti-supporting states.
 
@@ -57,7 +59,45 @@ non-classical behaviour.
 
 open scoped SetFamily
 
-namespace QBSML
+namespace Team
+
+variable {α : Type*} [DecidableEq α] {P : TeamProperty α} {R : α → Finset α} {t : Finset α}
+
+/-! ### The image modalities
+
+The flat modalities ask something of the successor set of each point of a team. The image
+modalities ask something of the successors of the team as a whole, and interpret the quantifiers
+over the variants of an index. -/
+
+/-- The union of the successor sets of a team's points, `t ↦ t.biUnion R`, as a `SupBotHom`. -/
+def biUnionHom {β : Type*} [DecidableEq β] (R : α → Finset β) :
+    SupBotHom (Finset α) (Finset β) where
+  toFun t := t.biUnion R
+  map_sup' _ _ := Finset.union_biUnion
+  map_bot' := Finset.biUnion_empty
+
+@[simp] theorem biUnionHom_apply {β : Type*} [DecidableEq β] (R : α → Finset β) (t : Finset α) :
+    biUnionHom R t = t.biUnion R := rfl
+
+/-- The necessity modality of modal dependence logic holds of a team when the union of the
+successor sets of its points is in `P` ([vaananen-2008] clause (T9), p. 245). -/
+def necImage (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
+  biUnionHom R ⁻¹' P
+
+/-- The lax possibility modality of modal inclusion logic holds of a team when some set of
+successors of its points is in `P` and contains a successor of each point
+([anttila-haggblom-yang-2025] Definition 2.2). -/
+def possLax (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
+  {t | ∃ S ⊆ t.biUnion R, (∀ x ∈ t, ∃ y ∈ S, y ∈ R x) ∧ S ∈ P}
+
+@[simp] theorem mem_necImage : t ∈ necImage R P ↔ t.biUnion R ∈ P := Iff.rfl
+
+@[simp] theorem mem_possLax :
+    t ∈ possLax R P ↔ ∃ S ⊆ t.biUnion R, (∀ x ∈ t, ∃ y ∈ S, y ∈ R x) ∧ S ∈ P := Iff.rfl
+
+end Team
+
+namespace Bilateral.FirstOrder
 
 open Team (TeamProperty)
 open scoped Bilattice
@@ -237,80 +277,7 @@ theorem State.mem_possLax_variants_iff [Fintype Domain]
 
 end Variants
 
-/-! ### The formula language -/
-
 variable {Const Pred : Type*}
-
-/-- The formulas of QBSML ([aloni-vanormondt-2023] Definition 4.1) over variables `Var`,
-individual constants `Const` and monadic predicates `Pred`. The terms `t := c | x` appear as
-the two atom constructors, and `□` is the abbreviation `Formula.nec`. -/
-inductive Formula (Var : Type*) (Const : Type*) (Pred : Type*) where
-  /-- A predicate applied to a variable. -/
-  | pred : Pred → Var → Formula Var Const Pred
-  /-- A predicate applied to an individual constant. -/
-  | predc : Pred → Const → Formula Var Const Pred
-  /-- The non-emptiness atom. -/
-  | ne : Formula Var Const Pred
-  /-- Negation, which swaps support and anti-support. -/
-  | neg : Formula Var Const Pred → Formula Var Const Pred
-  /-- Conjunction. -/
-  | conj : Formula Var Const Pred → Formula Var Const Pred → Formula Var Const Pred
-  /-- Split disjunction. -/
-  | disj : Formula Var Const Pred → Formula Var Const Pred → Formula Var Const Pred
-  /-- The possibility modality. -/
-  | poss : Formula Var Const Pred → Formula Var Const Pred
-  /-- The existential quantifier. -/
-  | exi : Var → Formula Var Const Pred → Formula Var Const Pred
-  /-- The universal quantifier. -/
-  | univ : Var → Formula Var Const Pred → Formula Var Const Pred
-  deriving Repr
-
-/-- Necessity `□φ` abbreviates `¬◇¬φ`. -/
-def Formula.nec (φ : Formula Var Const Pred) : Formula Var Const Pred :=
-  .neg (.poss (.neg φ))
-
-/-- The `NE`-free fragment, on which QBSML is classical first-order modal logic
-([aloni-vanormondt-2023] Proposition 4.1). -/
-inductive Formula.NEFree : Formula Var Const Pred → Prop
-  | pred (P : Pred) (x : Var) : NEFree (.pred P x)
-  | predc (P : Pred) (c : Const) : NEFree (.predc P c)
-  | neg {φ : Formula Var Const Pred} : NEFree φ → NEFree (.neg φ)
-  | conj {φ ψ : Formula Var Const Pred} : NEFree φ → NEFree ψ → NEFree (.conj φ ψ)
-  | disj {φ ψ : Formula Var Const Pred} : NEFree φ → NEFree ψ → NEFree (.disj φ ψ)
-  | poss {φ : Formula Var Const Pred} : NEFree φ → NEFree (.poss φ)
-  | exi (x : Var) {φ : Formula Var Const Pred} : NEFree φ → NEFree (.exi x φ)
-  | univ (x : Var) {φ : Formula Var Const Pred} : NEFree φ → NEFree (.univ x φ)
-
-/-! ### Atom substitution -/
-
-/-- Substitute a formula for each atom, commuting with the connectives and quantifiers and fixing
-`NE`; [yan-2023]'s reinterpretation function is an instance. -/
-def Formula.mapAtoms (fp : Pred → Var → Formula Var Const Pred)
-    (fc : Pred → Const → Formula Var Const Pred) :
-    Formula Var Const Pred → Formula Var Const Pred
-  | .pred P x => fp P x
-  | .predc P c => fc P c
-  | .ne => .ne
-  | .neg φ => .neg (φ.mapAtoms fp fc)
-  | .conj φ ψ => .conj (φ.mapAtoms fp fc) (ψ.mapAtoms fp fc)
-  | .disj φ ψ => .disj (φ.mapAtoms fp fc) (ψ.mapAtoms fp fc)
-  | .poss φ => .poss (φ.mapAtoms fp fc)
-  | .exi x φ => .exi x (φ.mapAtoms fp fc)
-  | .univ x φ => .univ x (φ.mapAtoms fp fc)
-
-theorem Formula.NEFree.mapAtoms {fp : Pred → Var → Formula Var Const Pred}
-    {fc : Pred → Const → Formula Var Const Pred} (hfp : ∀ P x, (fp P x).NEFree)
-    (hfc : ∀ P c, (fc P c).NEFree) {φ : Formula Var Const Pred} (h : φ.NEFree) :
-    (φ.mapAtoms fp fc).NEFree := by
-  induction h with
-  | pred P x => exact hfp P x
-  | predc P c => exact hfc P c
-  | neg _ ih => exact .neg ih
-  | conj _ _ ih₁ ih₂ => exact .conj ih₁ ih₂
-  | disj _ _ ih₁ ih₂ => exact .disj ih₁ ih₂
-  | poss _ ih => exact .poss ih
-  | exi x _ ih => exact .exi x ih
-  | univ x _ ih => exact .univ x ih
 
 /-! ### Models -/
 
@@ -343,7 +310,7 @@ def Formula.den (M : Model W Domain Const Pred) :
         ∃ d : Domain, i.assign x = some d ∧ ¬ M.pred i.world P d)
   | .predc P c => Team.flatPair fun i ↦
       M.pred i.world P (M.const i.world c)
-  | .ne => .mk Team.ne {∅}
+  | .ne => .mk {∅}ᶜ {∅}
   | .neg ψ => (ψ.den M)ᶜ
   | .conj φ ψ => Team.conj (φ.den M) (ψ.den M)
   | .disj φ ψ => Team.disj (φ.den M) (ψ.den M)
@@ -354,13 +321,13 @@ def Formula.den (M : Model W Domain Const Pred) :
     (ψ.den M).map (Team.necImage (Index.variants x)) (Team.possLax (Index.variants x))
 
 /-- A state supports `φ` when it is in the support coordinate of the meaning of `φ`. -/
-abbrev support (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
+def support (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
     (s : Finset (Index W Var Domain)) : Prop :=
   s ∈ (φ.den M).pro
 
 /-- A state anti-supports `φ` when it is in the anti-support coordinate of the meaning of
 `φ`. -/
-abbrev antiSupport (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
+def antiSupport (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
     (s : Finset (Index W Var Domain)) : Prop :=
   s ∈ (φ.den M).con
 
@@ -383,10 +350,10 @@ variable {M : Model W Domain Const Pred} {φ : Formula Var Const Pred} {x : Var}
 
 theorem support_poss_iff : support M (.poss φ) s ↔
     ∀ i ∈ s, ∃ X ⊆ M.access i.world, X.Nonempty ∧ support M φ (State.modalLift X i.assign) :=
-  forall₂_congr fun i _ ↦
-    ⟨fun ⟨t, ⟨h, hne⟩, ht⟩ ↦ ⟨State.worldProj t, State.worldProj_subset_of_subset_modalLift ht,
+  Team.mem_poss.trans <| forall₂_congr fun i _ ↦
+    ⟨fun ⟨t, ht, hne, h⟩ ↦ ⟨State.worldProj t, State.worldProj_subset_of_subset_modalLift ht,
         State.worldProj_nonempty hne, (State.modalLift_worldProj_of_subset ht).symm ▸ h⟩,
-      fun ⟨X, hX, hne, h⟩ ↦ ⟨State.modalLift X i.assign, ⟨h, hne.image _⟩, State.modalLift_mono hX⟩⟩
+      fun ⟨X, hX, hne, h⟩ ↦ ⟨State.modalLift X i.assign, State.modalLift_mono hX, hne.image _, h⟩⟩
 
 theorem antiSupport_poss_iff : antiSupport M (.poss φ) s ↔
     ∀ i ∈ s, antiSupport M φ (State.modalLift (M.access i.world) i.assign) := Iff.rfl
@@ -408,4 +375,4 @@ theorem antiSupport_univ_iff : antiSupport M (.univ x φ) s ↔
 
 end Evaluation
 
-end QBSML
+end Bilateral.FirstOrder

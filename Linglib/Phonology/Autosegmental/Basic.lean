@@ -182,47 +182,6 @@ section OfAssoc
 variable (w : ∀ i, List (τ i)) (G : SimpleGraph ((i : ι) × Fin (w i).length))
   [DecidableRel G.Adj] (hG : ∀ ⦃v v'⦄, G.Adj v v' → v.1 ≠ v'.1)
 
-/-- The representation with words `w` whose association is a given graph on the positions that
-joins only distinct tiers. -/
-def ofAssoc : AR τ where
-  word := w
-  lines i j := (Finset.univ.filter fun x : Fin (w i).length × Fin (w j).length ↦
-    G.Adj ⟨i, x.1⟩ ⟨j, x.2⟩).map (Fin.valEmbedding.prodMap Fin.valEmbedding)
-  lines_self i := Finset.eq_empty_of_forall_notMem fun _ h ↦ by
-    obtain ⟨x, hx, -⟩ := Finset.mem_map.1 h
-    exact hG (Finset.mem_filter.1 hx).2 rfl
-  swap_mem_lines i j p q h := by
-    obtain ⟨x, hx, he⟩ := Finset.mem_map.1 h
-    cases he
-    exact Finset.mem_map.2 ⟨(x.2, x.1), Finset.mem_filter.2
-      ⟨Finset.mem_univ _, (Finset.mem_filter.1 hx).2.symm⟩, rfl⟩
-  fst_lt_of_mem_lines i j p q h := by
-    obtain ⟨x, -, he⟩ := Finset.mem_map.1 h
-    cases he
-    exact x.1.2
-
-@[simp] theorem word_ofAssoc : (ofAssoc w G hG).word = w := rfl
-
-/-- The graph of `ofAssoc` is the given graph. -/
-@[simp] theorem assoc_ofAssoc : (ofAssoc w G hG).assoc = G :=
-  SimpleGraph.ext <| funext₂ fun v v' ↦ propext
-    ⟨fun h ↦ by
-      obtain ⟨x, hx, he⟩ := Finset.mem_map.1 h
-      obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 he
-      rw [← Sigma.eta v, ← Sigma.eta v', ← Fin.ext h₁, ← Fin.ext h₂]
-      exact (Finset.mem_filter.1 hx).2,
-    fun h ↦ Finset.mem_map.2 ⟨(v.2, v'.2), Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩, rfl⟩⟩
-
-/-- A representation is determined by its words and its graph. -/
-theorem ofAssoc_assoc (X : AR τ) : ofAssoc X.word X.assoc (fun _ _ ↦ fst_ne_of_adj) = X :=
-  ext rfl fun i j p q ↦
-    ⟨fun h ↦ by
-      obtain ⟨x, hx, he⟩ := Finset.mem_map.1 h
-      cases he
-      exact (Finset.mem_filter.1 hx).2,
-    fun h ↦ Finset.mem_map.2
-      ⟨(⟨p, h.lt_left⟩, ⟨q, h.lt_right⟩), Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩, rfl⟩⟩
-
 end OfAssoc
 
 /-! ### Concatenation -/

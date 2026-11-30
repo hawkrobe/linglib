@@ -63,6 +63,13 @@ the
 probability that it selects `o` for the input `i` is that measure at `{σ | S.PicksAt σ i o}`: the
 fraction of the linear extensions that pick `o`. -/
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- Rankings carry the discrete σ-algebra, so a distribution over rankings is a `Measure`. -/
+instance : MeasurableSpace (Ranking.Enumeration ι n) := ⊤
+
+omit [Fintype ι] [DecidableEq ι] in
+instance : DiscreteMeasurableSpace (Ranking.Enumeration ι n) := ⟨fun _ ↦ trivial⟩
+
 instance (r : ι → ι → Prop) [IsPartialOrder ι r] [DecidableRel r] [h : Nonempty
     (Ranking.Enumeration ι n)] :
     IsProbabilityMeasure

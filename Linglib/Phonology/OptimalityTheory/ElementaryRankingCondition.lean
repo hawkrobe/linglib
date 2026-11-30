@@ -202,11 +202,6 @@ theorem SatisfiedBy.dominates {r : Ranking.Enumeration ι n} {α : ERC ι} {i j 
   obtain ⟨w, hw, hd⟩ := (satisfiedBy_iff_holds r α).1 h j hj
   exact hi w hw ▸ hd
 
-/-- The ERC with the winner-preferring constraints `W` and the loser-preferring constraints `L`,
-the `⟨W, L⟩` of [prince-2002]. A constraint listed in both is loser-preferring. -/
-def ofWL [DecidableEq ι] (W L : List ι) : ERC ι :=
-  fun k ↦ if k ∈ L then .L else if k ∈ W then .W else .e
-
 /-! ### Fusion -/
 
 /-- The fusion of two ERC values ([prince-2002]): `L` absorbs, `e` is the identity, and each
@@ -611,11 +606,6 @@ theorem ercOfProfiles_swap (w l : ι → ℕ) :
     ercOfProfiles l w = -ercOfProfiles w l := by
   funext k
   rw [Pi.neg_apply, ercOfProfiles, ercOfProfiles, ← neg_sub, Left.sign_neg]
-
-/-- The ERC with the values of a list, with the length proof discharged by `decide` for literals,
-as in `ercOfList [.W, .e, .L, .e] : ERC (Fin 4)`. -/
-def ercOfList (vs : List ERCVal) (h : vs.length = n := by decide) : ERC (Fin n) :=
-  fun i => vs[i.val]'(by omega)
 
 theorem lex_nonneg_ercOfProfiles_iff (w l : ViolationProfile n) :
     toLex (fun _ => (0 : ERCVal)) ≤ toLex (ercOfProfiles (ofLex w) (ofLex l)) ↔ w ≤ l :=

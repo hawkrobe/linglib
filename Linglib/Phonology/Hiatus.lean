@@ -112,28 +112,6 @@ the right has one segment. -/
 @[simp] theorem elideV2_eq_left_iff : j.elideV2 = j.left ↔ j.rightBody = [] := by
   simp [elideV2]
 
-/-- The juncture of two forms, if the first ends and the second begins with a vowel. -/
-def ofForms? (l r : List Segment) : Option Juncture :=
-  match l.reverse, r with
-  | v₁ :: lb, v₂ :: rb =>
-    if h : v₁.IsVowel ∧ v₂.IsVowel then some ⟨lb.reverse, v₁, v₂, rb, h.1, h.2⟩ else none
-  | _, _ => none
-
-theorem ofForms?_left_right : ofForms? j.left j.right = some j := by
-  simp [ofForms?, left, right, j.v1_isVowel, j.v2_isVowel]
-
-theorem mem_ofForms?_iff {l r : List Segment} {j : Juncture} :
-    j ∈ ofForms? l r ↔ j.left = l ∧ j.right = r := by
-  refine ⟨fun h ↦ ?_, fun ⟨hl, hr⟩ ↦ hl ▸ hr ▸ j.ofForms?_left_right⟩
-  unfold ofForms? at h
-  split at h
-  · rename_i v₁ lb v₂ rb hl
-    split_ifs at h
-    · obtain rfl := Option.mem_some_iff.1 h
-      exact ⟨by simpa [left] using (congrArg List.reverse hl).symm, rfl⟩
-    · simp at h
-  · simp at h
-
 /-! ### The repairs as deletion and insertion -/
 
 @[simp] theorem length_input : j.input.length = j.leftBody.length + j.rightBody.length + 2 := by

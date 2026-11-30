@@ -92,6 +92,39 @@ theorem filtration_cons_of_forall_eq (h : ∀ a ∈ s, ∀ b ∈ s, T a k = T b 
     filtration T s (k :: l) = filtration T s l := by
   rw [filtration_cons, Finset.argmin_eq_self_of_forall_le fun a ha b hb ↦ (h a ha b hb).le]
 
+/-- Constraints on which the candidates all agree, ranked above the others, filter nothing. -/
+theorem filtration_append_of_forall_eq (h : ∀ k ∈ l₁, ∀ a ∈ s, ∀ b ∈ s, T a k = T b k) :
+    filtration T s (l₁ ++ l₂) = filtration T s l₂ := by
+  induction l₁ with
+  | nil => rfl
+  | cons k l ih =>
+    rw [List.cons_append, filtration_cons_of_forall_eq (h k List.mem_cons_self),
+      ih fun k' hk' ↦ h k' (List.mem_cons_of_mem _ hk')]
+
+@[simp] theorem filtration_singleton : filtration T {c} l = {c} :=
+  Finset.Subset.antisymm filtration_subset <| Finset.singleton_subset_iff.2 <| by
+    obtain ⟨d, hd⟩ := filtration_nonempty (T := T) (l := l) (Finset.singleton_nonempty c)
+    exact Finset.mem_singleton.1 (filtration_subset hd) ▸ hd
+
+/-- A candidate that does strictly best on the most dominant constraint is the sole survivor. -/
+theorem filtration_cons_eq_singleton (hc : c ∈ s) (h : ∀ d ∈ s, d ≠ c → T c k < T d k) :
+    filtration T s (k :: l) = {c} := by
+  rw [filtration_cons, Finset.argmin_eq_singleton_iff.2 ⟨hc, h⟩, filtration_singleton]
+
+/-- If some candidate has no violation of the constraints ranked above the others, neither has
+any survivor. -/
+theorem eq_zero_of_mem_filtration_append (hc : c ∈ filtration T s (l₁ ++ l₂)) (hd : d ∈ s)
+    (h0 : ∀ k ∈ l₁, T d k = 0) : ∀ k ∈ l₁, T c k = 0 := by
+  induction l₁ generalizing s with
+  | nil => simp
+  | cons k l ih =>
+    rw [List.cons_append, filtration_cons] at hc
+    have hk : T d k = 0 := h0 k List.mem_cons_self
+    refine List.forall_mem_cons.2
+      ⟨Nat.le_zero.1 (hk ▸ (Finset.mem_argmin.1 (filtration_subset hc)).2 d hd), ih hc ?_
+        fun k' hk' ↦ h0 k' (List.mem_cons_of_mem _ hk')⟩
+    exact Finset.mem_argmin.2 ⟨hd, fun _ _ ↦ hk ▸ Nat.zero_le _⟩
+
 /-- Dropping the constraints on which two candidates agree does not change which of them does
 better along a list. -/
 theorem map_filter_le_map_filter_iff {p : ι → Prop} [DecidablePred p]
@@ -177,18 +210,10 @@ theorem Constraint.eval_append :
 
 theorem Constraint.eval_subset : Constraint.eval s Fs ⊆ s := filtration_subset
 
-theorem Constraint.eval_nonempty (hs : s.Nonempty) : (Constraint.eval s Fs).Nonempty :=
-  filtration_nonempty hs
-
-@[simp] theorem Constraint.eval_singleton : Constraint.eval {c} Fs = {c} :=
-  Finset.Subset.antisymm eval_subset <| Finset.singleton_subset_iff.2 <| by
-    obtain ⟨d, hd⟩ := eval_nonempty (Fs := Fs) (Finset.singleton_nonempty c)
-    exact Finset.mem_singleton.1 (eval_subset hd) ▸ hd
-
 /-- A candidate that does strictly best on the most dominant constraint is the sole winner. -/
 theorem Constraint.eval_cons_eq_singleton (hc : c ∈ s) (h : ∀ d ∈ s, d ≠ c → F c < F d) :
-    Constraint.eval s (F :: Fs) = {c} := by
-  rw [eval_cons, Finset.argmin_eq_singleton_iff.2 ⟨hc, h⟩, eval_singleton]
+    Constraint.eval s (F :: Fs) = {c} :=
+  filtration_cons_eq_singleton hc h
 
 /-- A candidate is optimal under the constraints iff its violations along the list are
 lexicographically at most every candidate's. -/
@@ -203,32 +228,20 @@ theorem Constraint.eval_eq_singleton_iff :
   filtration_eq_singleton_iff
 
 theorem Constraint.eval_cons_of_forall_eq (h : ∀ c ∈ s, ∀ d ∈ s, F c = F d) :
-    Constraint.eval s (F :: Fs) = Constraint.eval s Fs := by
-  rw [eval_cons, Finset.argmin_eq_self_of_forall_le fun c hc d hd ↦ (h c hc d hd).le]
+    Constraint.eval s (F :: Fs) = Constraint.eval s Fs :=
+  filtration_cons_of_forall_eq h
 
 /-- Constraints that rate every candidate alike, ranked above the others, do not change the
 winners. -/
 theorem Constraint.eval_append_of_forall_eq (h : ∀ F ∈ Fs, ∀ c ∈ s, ∀ d ∈ s, F c = F d) :
-    Constraint.eval s (Fs ++ Gs) = Constraint.eval s Gs := by
-  induction Fs with
-  | nil => rfl
-  | cons F Fs ih =>
-    rw [List.cons_append, eval_cons_of_forall_eq (h F List.mem_cons_self),
-      ih fun F' hF' ↦ h F' (List.mem_cons_of_mem _ hF')]
+    Constraint.eval s (Fs ++ Gs) = Constraint.eval s Gs :=
+  filtration_append_of_forall_eq h
 
 /-- If some candidate satisfies every constraint ranked above the others, so does every
 winner. -/
 theorem Constraint.eq_zero_of_mem_eval_append (hc : c ∈ Constraint.eval s (Fs ++ Gs))
-    (hd : d ∈ s) (h0 : ∀ F ∈ Fs, F d = 0) : ∀ F ∈ Fs, F c = 0 := by
-  induction Fs generalizing s with
-  | nil => simp
-  | cons F Fs ih =>
-    rw [List.cons_append, eval_cons] at hc
-    have hF : F d = 0 := h0 F List.mem_cons_self
-    refine List.forall_mem_cons.2
-      ⟨Nat.le_zero.1 (hF ▸ (Finset.mem_argmin.1 (eval_subset hc)).2 d hd), ih hc ?_
-        fun F' hF' ↦ h0 F' (List.mem_cons_of_mem _ hF')⟩
-    exact Finset.mem_argmin.2 ⟨hd, fun _ _ ↦ hF ▸ Nat.zero_le _⟩
+    (hd : d ∈ s) (h0 : ∀ F ∈ Fs, F d = 0) : ∀ F ∈ Fs, F c = 0 :=
+  eq_zero_of_mem_filtration_append hc hd h0
 
 /-- A candidate that violates each constraint at least as often as a competitor, and one of
 them more often, is not optimal. -/
@@ -236,31 +249,9 @@ theorem Constraint.notMem_eval_of_forall_le (hc : c ∈ s) (hle : ∀ F ∈ Fs, 
     (hlt : ∃ F ∈ Fs, F c < F d) : d ∉ Constraint.eval s Fs :=
   notMem_filtration_of_forall_le hc hle hlt
 
-theorem Constraint.argmin_antifaithful {F : Constraint C} (h : ∃ c ∈ s, 0 < F c) :
-    s.argmin F.antifaithful = s.filter (0 < F ·) := by
-  obtain ⟨d, hd, hFd⟩ := h
-  ext c
-  simp only [Finset.mem_argmin, Finset.mem_filter]
-  refine ⟨fun ⟨hc, hmin⟩ ↦ ⟨hc, ?_⟩, fun ⟨hc, hFc⟩ ↦ ⟨hc, fun _ _ ↦ ?_⟩⟩
-  · have := hmin d hd
-    rw [(Constraint.antifaithful_eq_zero_iff F d).2 hFd, Nat.le_zero] at this
-    exact (Constraint.antifaithful_eq_zero_iff F c).1 this
-  · rw [(Constraint.antifaithful_eq_zero_iff F c).2 hFc]
-    exact Nat.zero_le _
-
-theorem Constraint.eval_antifaithful_cons (h : ∃ c ∈ s, 0 < F c) :
-    Constraint.eval s (F.antifaithful :: Fs) = Constraint.eval (s.filter (0 < F ·)) Fs := by
-  rw [eval_cons, Constraint.argmin_antifaithful h]
-
-/-- Under `¬F ≫ F`, the winners are the candidates that violate `F` least among those violating
-it at all. -/
-theorem Constraint.eval_antifaithful (h : ∃ c ∈ s, 0 < F c) :
-    Constraint.eval s [F.antifaithful, F] = (s.filter (0 < F ·)).argmin F := by
-  rw [eval_antifaithful_cons h, eval_cons, eval_nil]
-
 /-! ### Candidates named by labels -/
 
-variable {L : Type*} {cand : L → C} {labels : Finset L} {x : L}
+variable {L : Type*} {cand : L → C} {labels : Finset L}
 
 /-- Eval over candidates named by labels: the labels in `labels` whose candidates, `cand l` for
 the label `l`, are optimal under the constraints `Fs`. -/
@@ -272,11 +263,6 @@ theorem Constraint.evalOn_append :
       Constraint.evalOn cand (Constraint.evalOn cand labels Fs) Gs := by
   rw [evalOn, List.map_append, eval_append]
   rfl
-
-theorem Constraint.evalOn_cons_eq_singleton (hx : x ∈ labels)
-    (h : ∀ y ∈ labels, y ≠ x → F (cand x) < F (cand y)) :
-    Constraint.evalOn cand labels (F :: Fs) = {x} :=
-  eval_cons_eq_singleton hx h
 
 end Eval
 

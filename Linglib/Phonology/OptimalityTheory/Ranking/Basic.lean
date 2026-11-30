@@ -9,8 +9,8 @@ public import Mathlib.Order.Preorder.Finite
 public import Mathlib.Order.RelClasses
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Fin
-public import Mathlib.MeasureTheory.MeasurableSpace.Defs
 public import Linglib.Core.Order.PiLex
+public import Linglib.Core.Order.RelClasses
 
 /-!
 # Constraint rankings
@@ -24,7 +24,6 @@ vector `v` in rank order as `toLex (v ∘ r)`, so comparing two vectors under on
 the lexicographic order `Pi.Lex r.Dominates (· < ·)` of the constraints under dominance
 (`Pi.toLex_comp_lt_toLex_comp_iff`), and comparing them under every ranking is the product order
 (`OptimalityTheory.Ranking.Enumeration.forall_profile_lt_iff`), which is harmonic bounding.
-Rankings carry the discrete σ-algebra, so a distribution over rankings is a `Measure`.
 
 ## Implementation notes
 
@@ -47,19 +46,6 @@ namespace OptimalityTheory
 abbrev Ranking.Enumeration (ι : Type*) (n : ℕ) := Fin n ≃ ι
 
 variable {ι : Type*} {n : ℕ}
-
-/-- There are finitely many rankings of `n` constraints, and every set of them is measurable. -/
-instance : MeasurableSpace (Ranking.Enumeration ι n) := ⊤
-
-instance : DiscreteMeasurableSpace (Ranking.Enumeration ι n) := ⟨fun _ ↦ trivial⟩
-
-theorem total_eq_of_le {α : Type*} {r s : α → α → Prop}
-    [ht : Std.Total r] [ha : Std.Antisymm s] (h : r ≤ s) : r = s := by
-  refine le_antisymm h fun a b hs => ?_
-  rcases ht.total a b with hr | hr
-  · exact hr
-  · obtain rfl := ha.antisymm _ _ hs (h b a hr)
-    exact (ht.total a a).elim id id
 
 /-- A ranking of the constraints `ι` is an enumeration of all of them, most dominant first, indexed
 by `Fin (Fintype.card ι)`, so that what is proved of an arbitrary `Ranking.Enumeration ι n` holds of
@@ -120,28 +106,7 @@ instance {α : Type*} : SMul (Ranking.Enumeration (Fin n) n) (Lex (Fin n → α)
 
 section AdjacentTranspositions
 
-/-- The ranking that transposes the constraints at the adjacent rank positions `k` and `k + 1`.
-Two rankings related by an adjacent transposition are neighbours in the permutohedron of
-rankings. -/
-def swapAt (k : ℕ) (hk : k + 1 < n) : Ranking.Enumeration ι n :=
-  (Equiv.swap ⟨k, Nat.lt_of_succ_lt hk⟩ ⟨k + 1, hk⟩).trans r
-
 variable {r} {k : ℕ} {hk : k + 1 < n}
-
-@[simp] theorem swapAt_apply_left : r.swapAt k hk ⟨k, Nat.lt_of_succ_lt hk⟩ = r ⟨k + 1, hk⟩ := by
-  simp [swapAt]
-
-@[simp] theorem swapAt_apply_right : r.swapAt k hk ⟨k + 1, hk⟩ = r ⟨k, Nat.lt_of_succ_lt hk⟩ := by
-  simp [swapAt]
-
-theorem swapAt_apply_of_ne {j : Fin n} (h₁ : j.val ≠ k) (h₂ : j.val ≠ k + 1) :
-    r.swapAt k hk j = r j := by
-  rw [swapAt, Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne h₁)
-    (Fin.ne_of_val_ne h₂)]
-
-@[simp] theorem swapAt_swapAt : (r.swapAt k hk).swapAt k hk = r := by
-  ext j
-  simp [swapAt]
 
 end AdjacentTranspositions
 

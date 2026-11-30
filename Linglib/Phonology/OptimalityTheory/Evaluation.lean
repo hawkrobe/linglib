@@ -339,20 +339,3 @@ theorem exists_mem_optimal_iff_minimalFor (h : ∀ d ∈ s, ∀ i, T d i ≤ 1) 
 end Bounding
 
 end OptimalityTheory.Ranking.Enumeration
-
-namespace OptimalityTheory.Constraint
-
-/-- Eval along a list of constraints is lexicographic minimization of the profiles along it. -/
-theorem eval_eq_argmin_ofList {C : Type*} {s : Finset C} {Fs : List (Constraint C)} :
-    eval s Fs = s.argmin (ViolationProfile.ofList Fs) := by
-  ext c
-  rw [mem_eval, Finset.mem_argmin]
-  refine and_congr_right fun _ ↦ forall₂_congr fun d _ ↦ ?_
-  have key : ∀ x : C, Fs.map (· x) = List.ofFn fun p ↦ Fs.get p x := fun x ↦ by
-    conv_lhs => rw [← List.ofFn_get Fs]
-    rw [List.map_ofFn]
-    rfl
-  rw [key, key, List.ofFn_le_ofFn_iff]
-  rfl
-
-end OptimalityTheory.Constraint

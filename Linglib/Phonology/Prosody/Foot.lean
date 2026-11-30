@@ -18,13 +18,11 @@ prosodic tree [is a well-formed foot](##Prosody.Foot.isFoot_toProsTree) whose σ
 * `IsFoot` — a well-formed foot on the prosodic tree, an `f`-node over a non-empty list of
   σ-leaves.
 * `Foot` — a headed constituent over syllable positions (`head : Fin _`, so non-empty).
-* `Foot.IsTrochaic` / `IsIambic` / `IsBinary` / `IsDegenerate` — derived shape predicates.
+* `Foot.IsTrochaic` / `IsIambic` / `IsBinary` — derived shape predicates.
 * `Foot.moraCount` — mora count under a weight reading (the quantity axis).
-* `Foot.IsSyllabicTrochee` / `IsMoraicTrochee` — the trochees of the inventory.
-* `Foot.toProsTree` / `Foot.toGrid` / `Foot.headFlags` — re-representations that preserve the head
-  (the prosodic tree, its metrical grid, and its head-flag row).
-* `footMorae` — mora count of a `Tree`-extracted weight-list foot; the flat metrical parse is
-  `Prosody.Footing`.
+* `Foot.toProsTree` / `Foot.headFlags` — re-representations that preserve the head (the prosodic
+  tree and its head-flag row).
+* `Footing` — the flat metrical parse of a string of syllables into feet and strays.
 * `Footing.footOffsets` — each foot's left-edge position, what the alignment constraints count.
 
 ## References
@@ -105,33 +103,19 @@ def IsTrochaic (f : Foot S) : Prop := f.head.val = 0
 def IsIambic (f : Foot S) : Prop := f.head.val + 1 = f.syllables.length
 /-- A binary (disyllabic) foot. -/
 def IsBinary (f : Foot S) : Prop := f.syllables.length = 2
-/-- A degenerate (monosyllabic) foot. -/
-def IsDegenerate (f : Foot S) : Prop := f.syllables.length = 1
-
 instance (f : Foot S) : Decidable f.IsTrochaic := by unfold IsTrochaic; infer_instance
 instance (f : Foot S) : Decidable f.IsIambic := by unfold IsIambic; infer_instance
 instance (f : Foot S) : Decidable f.IsBinary := by unfold IsBinary; infer_instance
-instance (f : Foot S) : Decidable f.IsDegenerate := by unfold IsDegenerate; infer_instance
-
 theorem not_trochaic_and_iambic (f : Foot S) (h : 1 < f.syllables.length) :
     ¬ (f.IsTrochaic ∧ f.IsIambic) := by
   rintro ⟨ht, hi⟩
   unfold IsTrochaic at ht; unfold IsIambic at hi; omega
 
-/-! ### Quantity and the derived inventory -/
+/-! ### Quantity -/
 
 /-- Mora count under a weight reading `w` — the quantity axis the moraic/syllabic
     split parameterizes (`FtBin`-by-μ). -/
 def moraCount (w : S → ℕ) (f : Foot S) : ℕ := (f.syllables.map w).sum
-
-/-- A syllabic trochee `(σ́σ)` is head-initial and binary, weight-blind ([hayes-1995]). -/
-def IsSyllabicTrochee (f : Foot S) : Prop := f.IsTrochaic ∧ f.IsBinary
-/-- A moraic trochee `(H)` or `(LL)` is head-initial and bimoraic ([hayes-1995]). -/
-def IsMoraicTrochee (w : S → ℕ) (f : Foot S) : Prop := f.IsTrochaic ∧ moraCount w f = 2
-instance (f : Foot S) : Decidable f.IsSyllabicTrochee := by
-  unfold IsSyllabicTrochee; infer_instance
-instance (w : S → ℕ) (f : Foot S) : Decidable (IsMoraicTrochee w f) := by
-  unfold IsMoraicTrochee; infer_instance
 
 /-! ### Trochees and iambs -/
 
@@ -169,11 +153,6 @@ def toProsTree (w : S → Syllable.Weight) (f : Foot S) (isHead : Bool := false)
   .node ⟨.ft, 0, isHead⟩ ((List.finRange f.syllables.length).map (fun i =>
     .node ⟨.syl, w (f.syllables.get i), decide (i = f.head)⟩ []))
 
-/-- In the **metrical grid** of a foot in isolation ([hayes-1995]) the head σ carries `2` grid
-    marks and every other σ `1`. -/
-def toGrid (f : Foot S) : List ℕ :=
-  (List.finRange f.syllables.length).map (fun i => if i = f.head then 2 else 1)
-
 /-- The σ-leaves' **head flags** are `true` at the head σ and `false` elsewhere ([hayes-1995]). -/
 def headFlags (f : Foot S) : List Bool :=
   (List.finRange f.syllables.length).map (fun i => decide (i = f.head))
@@ -181,9 +160,6 @@ def headFlags (f : Foot S) : List Bool :=
 /-- The σ-leaves' head flags read off a tree. -/
 def childHeadFlags : MetricalTree → List Bool
   | .node _ cs => cs.map (fun | .node a _ => a.isHead)
-
-@[simp] theorem toGrid_length (f : Foot S) :
-    (toGrid f).length = f.syllables.length := by simp [toGrid]
 
 /-- The two re-representations carry the **same head profile**, since the prosodic tree's σ-leaf
     head flags are exactly `headFlags f`, so both recover the foot's head. -/
@@ -206,14 +182,6 @@ theorem isFoot_toProsTree (w : S → Syllable.Weight) (f : Foot S) :
 
 end Foot
 
-/-! ### Foot mora count -/
-
-/-- Mora count of a foot given as a weight-list (each weight *is* a mora count). The
-    moraic measure for `Tree`-extracted feet (`Prosody.feet`, in `Word.lean`); for a
-    headed `Foot S`, use `Foot.moraCount`. -/
-def footMorae (ws : List Syllable.Weight) : Nat :=
-  ws.foldl (· + ·) 0
-
 /-! ### Footings
 [lamont-2022c] [kager-2007]
 
@@ -232,23 +200,16 @@ variable {S : Type*} (fc : Footing S)
 /-- The feet, left to right. -/
 def feet : List (Foot S) := fc.filterMap Sum.getLeft?
 
-/-- The stray (unfooted) syllables, left to right. -/
-def strays : List S := fc.filterMap Sum.getRight?
-
 /-- The total number of syllables, footed and stray. -/
 def size : Nat := (fc.map (Sum.elim Foot.length (fun _ => 1))).sum
-
-/-- The `Parse(σ)` violation profile ([lamont-2022c]) is `1` at each stray σ and `0` at each
-    footed one. -/
-def strayMarks : List Nat := fc.flatMap (Sum.elim (List.replicate ·.length 0) (fun _ => [1]))
 
 /-! ### Foot positions and quantity
 
 The structural readings the metrical alignment and binarity constraints count
 ([kager-2007]): ALL-FT-LEFT is `footOffsets.sum`, ALL-FT-RIGHT the same on the reversed
-footing, and PARSE-SYL the length of `strays`. ALL-FT here is gradient, a violation for each
-syllable between a foot and the edge ([mccarthy-prince-1993b]); a categorical version, one for
-each foot off the edge, is a different constraint. Foot binarity is read off
+footing, and PARSE-SYL the number of unfooted syllables. ALL-FT here is gradient, a violation
+for each syllable between a foot and the edge ([mccarthy-prince-1993b]); a categorical version,
+one for each foot off the edge, is a different constraint. Foot binarity is read off
 `feet.map (·.moraCount w)`: fewer than two morae for a degenerate foot, other than two for
 binarity in both directions. -/
 
@@ -262,16 +223,8 @@ end Footing
 
 /-! ### Worked examples -/
 
--- Inventory falls out of the derived predicates (no `FootType` enum).
-example : (Foot.trochee 1 1).IsSyllabicTrochee := by decide
-example : (Foot.monosyllable 2 : Foot ℕ).IsMoraicTrochee id := by decide
-example : (Foot.monosyllable 0).IsDegenerate := by decide
-
--- The re-representations recover the head: a trochee marks position 0, an iamb 1.
+-- The head flags recover the head: a trochee marks position 0, an iamb 1.
 example : Foot.headFlags (Foot.trochee 1 1) = [true, false] := by decide
 example : Foot.headFlags (Foot.iamb 1 1) = [false, true] := by decide
--- ...and the grid peaks at the head: `2` there, `1` elsewhere.
-example : Foot.toGrid (Foot.trochee 1 1) = [2, 1] := by decide
-example : Foot.toGrid (Foot.iamb 1 1) = [1, 2] := by decide
 
 end Prosody

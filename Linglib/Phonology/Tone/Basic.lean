@@ -28,7 +28,6 @@ have register features and no TRN.
 * `TRN.H`, `TRN.M`, `TRN.L`, `TRN.superHigh` — the four full specifications;
   `TRN.empty` — the unspecified node.
 * `TRN.assimilate`, `TRN.merge`, `TRN.dock` — the feature operations, through the bundle.
-* `TBUKind` — the tone-bearing unit.
 
 ## References
 
@@ -144,13 +143,5 @@ def dock (f : Subtonal) (v : Bool) (t : TRN) : TRN :=
 end TRN
 
 /-! ### Tone-bearing units -/
-
-/-- The prosodic unit that carries tone or register: the syllable in most tone languages, the
-mora in others, among them Drubea and Numèè, where it bears register features and no tonal root
-node ([lionnet-2025]). -/
-inductive TBUKind where
-  | mora
-  | syllable
-  deriving DecidableEq, Repr
 
 end Tone

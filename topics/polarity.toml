@@ -1,4 +1,4 @@
-# A topic of the wiki: its articles in an order to read them in. An article draws on files, or on
+# A topic: its articles in an order to read them in. An article draws on files, or on
 # a section of a file written `Module#Heading`; `scripts/gen_checks_pages.py` sets each as a page
 # and refuses an order in which an article states something in terms of a later one. A category
 # lists the declarations of a type that its files define, each on a page of everything stated

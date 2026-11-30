@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.Pi
 
@@ -42,8 +41,6 @@ The Harmonic Grammar scores of a constraint set are in `HarmonicGrammar/Harmony.
 
 * [A. Prince and P. Smolensky, *Optimality Theory: Constraint Interaction in Generative Grammar*
   (1993)][prince-smolensky-1993]
-* [J. D. Alderete, *Dominance Effects as Trans-derivational Anti-faithfulness*
-  (2001)][alderete-2001]
 * [A. Prince, *One Tableau Suffices* (2015)][prince-2015]
 * [G. Magri and B. Storme, *Constraint Summation in Phonological Theory* (2021)][magri-storme-2021]
 -/
@@ -79,18 +76,6 @@ theorem Constraint.binary_eq_zero_iff (P : C → Prop) [DecidablePred P] (c : C)
 theorem Constraint.binary_eq_one_iff (P : C → Prop) [DecidablePred P] (c : C) :
     Constraint.binary P c = 1 ↔ P c := by
   simp [Constraint.binary]
-
-/-- The anti-faithfulness constraint `¬F` of a constraint `F` ([alderete-2001]) is satisfied
-exactly when `F` is violated at least once, so it demands one violation and no more. -/
-def Constraint.antifaithful (F : Constraint C) : Constraint C := Constraint.binary (F · = 0)
-
-theorem Constraint.antifaithful_eq_zero_iff (F : Constraint C) (c : C) :
-    F.antifaithful c = 0 ↔ 0 < F c := by
-  simp [Constraint.antifaithful, Constraint.binary, Nat.pos_iff_ne_zero]
-
-theorem Constraint.antifaithful_eq_one_iff (F : Constraint C) (c : C) :
-    F.antifaithful c = 1 ↔ F c = 0 := by
-  simp [Constraint.antifaithful, Constraint.binary]
 
 /-- The pullback of a `D`-constraint along `f : C → D` evaluates it on the image of each
 candidate, so a specific candidate type can reuse a constraint defined on a more general one. -/

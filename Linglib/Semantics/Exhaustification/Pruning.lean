@@ -1,15 +1,16 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Disjunctive
+public import Linglib.Semantics.Exhaustification.Restriction
 public import Linglib.Semantics.Questions.Partition.Basic
 
 /-!
 # Pruning alternatives under the weakening constraint
 
-Pruning replaces the formal alternatives of a sentence by a subset. Crnič, Chemla and Fox
-constrain it to weaken: the result of exhaustifying over the subset must be entailed by the
-result over the whole set. Bar-Lev adds that the question under discussion selects, among the
-readings so derived, the strongest one it determines, and [every derived reading is selected by
+Pruning replaces the formal alternatives of a sentence by a subset. Bar-Lev constrains it to
+weaken: the result of exhaustifying over the subset must be entailed by the result over the whole
+set. He adds that the question under discussion selects, among the readings so derived, the
+strongest one it determines, and [every derived reading is selected by
 the polar question whether it holds](##isPrunedReading_polar). This is a different
 constraint from Fox and Katzir's `IsAllowableRestriction`, which keeps the alternatives that are
 relevant one by one.
@@ -44,21 +45,16 @@ weaken together and pruning less gives a stronger reading.
 
 namespace Exhaustification
 
-/-! ### The weakening constraint -/
+/-! ### The readings pruning derives -/
 
 section General
 
 variable {W : Type*} {F : Set (Set W)} {S q r : Set W}
 
-/-- A restriction `A` of the formal alternatives `F` weakens when exhaustifying the sentence over
-`A` is entailed by exhaustifying it over `F`. -/
-def IsWeakeningRestriction (F A : Set (Set W)) (S : Set W) : Prop :=
-  A ⊆ F ∧ exhᴵᴱ⁺ᴵᴵ F S ⊆ exhᴵᴱ⁺ᴵᴵ A S
-
 /-- The readings pruning derives: the results of exhaustifying over a weakening restriction of
 the formal alternatives. -/
 def prunedReadings (F : Set (Set W)) (S : Set W) : Set (Set W) :=
-  (exhII · S) '' {A | IsWeakeningRestriction F A S}
+  (exhII · S) '' {A | IsWeakeningRestriction (exhII · S) F A}
 
 theorem subset_of_mem_prunedReadings (hr : r ∈ prunedReadings F S) : r ⊆ S := by
   obtain ⟨A, -, rfl⟩ := hr
@@ -74,8 +70,10 @@ theorem exhII_mem_prunedReadings : exhᴵᴱ⁺ᴵᴵ F S ∈ prunedReadings F S
 
 /-- Pruning everything but the sentence itself derives its unstrengthened reading. -/
 theorem self_mem_prunedReadings (hS : S ∈ F) (hsat : S.Nonempty) : S ∈ prunedReadings F S :=
-  ⟨{S}, ⟨Set.singleton_subset_iff.2 hS, (exhII_singleton hsat).symm ▸ fun _ hw ↦ hw.1⟩,
-    exhII_singleton hsat⟩
+  ⟨{S}, ⟨Set.singleton_subset_iff.2 hS, by
+    beta_reduce
+    rw [exhII_singleton hsat]
+    exact fun _ hw ↦ hw.1⟩, exhII_singleton hsat⟩
 
 /-- The reading a partition selects is the strongest derived reading it determines. -/
 def IsPrunedReading (F : Set (Set W)) (S : Set W) (Q : Setoid W) (q : Set W) : Prop :=
@@ -103,7 +101,7 @@ theorem isPrunedReading_polar (hne : (exhᴵᴱ⁺ᴵᴵ F S).Nonempty) (hq : q 
 /-- A pruning is licensed by a question when it is a maximal weakening restriction of the formal
 alternatives whose result the question determines. -/
 def IsLicensedPruning (F : Set (Set W)) (S : Set W) (Q : Setoid W) (A : Set (Set W)) : Prop :=
-  Maximal (fun A ↦ IsWeakeningRestriction F A S ∧ Q.Determines (exhᴵᴱ⁺ᴵᴵ A S)) A
+  Maximal (fun A ↦ IsWeakeningRestriction (exhII · S) F A ∧ Q.Determines (exhᴵᴱ⁺ᴵᴵ A S)) A
 
 end General
 
@@ -127,16 +125,17 @@ theorem iInter_mem_prunedReadings (h : Separating I p) (hne : I.Nonempty) :
 
 theorem isWeakeningRestriction_iff (h : Separating I p) (hne : I.Nonempty)
     {A : Set (Set World)} :
-    IsWeakeningRestriction (supClosure (p '' I)) A (⋃ i ∈ I, p i) ↔
+    IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) A ↔
       A ⊆ supClosure (p '' I) ∧ ∀ q, ¬ q ∈ IE A (⋃ i ∈ I, p i) :=
   and_congr_right fun hA ↦ by
+    beta_reduce
     rw [exhII_supClosure h hne, iInter_subset_exhII_iff hA hne h.all]
 
 section Weakening
 
 variable {A B : Set (Set World)} (h : Separating I p) (hne : I.Nonempty)
-  (hA : IsWeakeningRestriction (supClosure (p '' I)) A (⋃ i ∈ I, p i))
-  (hB : IsWeakeningRestriction (supClosure (p '' I)) B (⋃ i ∈ I, p i))
+  (hA : IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) A)
+  (hB : IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) B)
 include h hne hA
 
 theorem exhII_eq_of_isWeakeningRestriction :
@@ -147,7 +146,7 @@ include hB
 
 /-- Two weakening restrictions of the sub-disjunctions weaken together. -/
 theorem IsWeakeningRestriction.union :
-    IsWeakeningRestriction (supClosure (p '' I)) (A ∪ B) (⋃ i ∈ I, p i) :=
+    IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) (A ∪ B) :=
   (isWeakeningRestriction_iff h hne).2 ⟨Set.union_subset hA.1 hB.1,
     notMem_IE_union h.single hA.1 hB.1
       ((isWeakeningRestriction_iff h hne).1 hA).2 ((isWeakeningRestriction_iff h hne).1 hB).2⟩
@@ -179,7 +178,7 @@ theorem isPrunedReading_iff_exists_isLicensedPruning (h : Separating I p) (hne :
         exhᴵᴱ⁺ᴵᴵ C (⋃ i ∈ I, p i) = q := by
   constructor
   · rintro ⟨⟨⟨C₀, hC₀, rfl⟩, hdet⟩, hleast⟩
-    have hfin : {A | IsWeakeningRestriction (supClosure (p '' I)) A (⋃ i ∈ I, p i) ∧
+    have hfin : {A | IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) A ∧
         Q.Determines (exhᴵᴱ⁺ᴵᴵ A (⋃ i ∈ I, p i))}.Finite :=
       (I.finite_toSet.image p).supClosure.finite_subsets.subset fun A hA ↦ hA.1.1
     obtain ⟨C, hC₀C, hC⟩ := hfin.exists_le_maximal ⟨hC₀, hdet⟩
@@ -329,6 +328,7 @@ theorem atLeastTrue_mem_prunedReadings (h : Separating I p) {k : ℕ} (hk : 0 < 
   have he := exhII_subDisjsOfCard h (by omega) hm
   rw [show I.card + 1 - (I.card + 1 - k) = k by omega] at he
   refine ⟨_, ⟨hC, ?_⟩, he⟩
+  beta_reduce
   rw [he, exhII_supClosure h hne, ← atLeastTrue_card]
   exact atLeastTrue_antitone hkn
 

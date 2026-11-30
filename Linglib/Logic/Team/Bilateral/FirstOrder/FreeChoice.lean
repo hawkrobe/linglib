@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Logic.Team.QBSML.Enrichment
-public import Linglib.Logic.Team.QBSML.Defs
+public import Linglib.Logic.Team.Bilateral.FirstOrder.Enrichment
 public import Linglib.Logic.Team.Closure
 
 /-!
@@ -17,15 +16,16 @@ does not.
 
 ## Main results
 
-* `QBSML.witnesses_of_enrich_disj`: an enriched split disjunction yields a non-empty substate
-  supporting each disjunct, the shared core.
-* `QBSML.narrowScopeFC`, `QBSML.boxFC`, `QBSML.universalFC`: the free-choice facts, Facts 8,
-  7 and 9.
-* `QBSML.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
-* `QBSML.ignorance`, `QBSML.distribution`, `QBSML.distributionEpi`, `QBSML.negationStrip`:
-  Facts 3, 5, 6 and 10.
-* `QBSML.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state whose indices share
-  one assignment.
+* `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a
+  non-empty substate supporting each disjunct, the shared core.
+* `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`,
+  `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8, 7 and 9.
+* `Bilateral.FirstOrder.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
+* `Bilateral.FirstOrder.ignorance`, `Bilateral.FirstOrder.distribution`,
+  `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`: Facts 3, 5, 6
+  and 10.
+* `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state
+  whose indices share one assignment.
 
 ## Implementation notes
 
@@ -48,7 +48,7 @@ composite is the shape behind Yan's Asher and Heim solutions.
 
 public section
 
-namespace QBSML
+namespace Bilateral.FirstOrder
 
 open Team
 
@@ -60,26 +60,26 @@ variable {α β : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
 
 /-! ### The split witnesses -/
 
+open scoped SetFamily in
+private theorem pro_enrich_disj_subset (hα : α.NEFree) (hβ : β.NEFree) :
+    ((Formula.disj α β).enrich.den M).pro ⊆
+      ((α.den M).pro \ {∅}) ⊻ ((β.den M).pro \ {∅}) := fun _ h ↦
+  Set.sups_subset (s₂ := (α.den M).pro \ {∅}) (t₂ := (β.den M).pro \ {∅})
+    (fun _ h ↦ ⟨support_of_support_enrich hα h, (nonempty_of_support_enrich h).ne_empty⟩)
+    (fun _ h ↦ ⟨support_of_support_enrich hβ h, (nonempty_of_support_enrich h).ne_empty⟩) h.1
+
 /-- An enriched split disjunction yields a non-empty substate supporting each disjunct. This is the
 shared core of the free-choice facts. -/
 theorem witnesses_of_enrich_disj {u : Finset (Index W Var Domain)} (hα : α.NEFree)
     (hβ : β.NEFree) (h : support M (Formula.disj α β).enrich u) :
     (∃ t ⊆ u, t.Nonempty ∧ support M α t) ∧ ∃ t ⊆ u, t.Nonempty ∧ support M β t :=
-  have ⟨t₁, h₁, t₂, h₂, hu⟩ := h.1
-  ⟨⟨t₁, le_sup_left.trans_eq hu, nonempty_of_support_enrich h₁,
-      support_of_support_enrich hα h₁⟩,
-    ⟨t₂, le_sup_right.trans_eq hu, nonempty_of_support_enrich h₂,
-      support_of_support_enrich hβ h₂⟩⟩
+  have h' := Set.sups_subset_inter_upperClosure _ _ (pro_enrich_disj_subset M hα hβ h)
+  ⟨Team.mem_upperClosure_diff_empty.1 h'.1, Team.mem_upperClosure_diff_empty.1 h'.2⟩
 
 private theorem possFC_on (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (.poss (Formula.disj α β).enrich) s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  ⟨Team.mem_poss.2 fun i hi ↦
-    have ⟨_, hu, _, h'⟩ := Team.mem_poss.1 h i hi
-    (witnesses_of_enrich_disj M hα hβ h').1.imp fun _ ⟨ht, hne, h₁⟩ ↦ ⟨ht.trans hu, hne, h₁⟩,
-   Team.mem_poss.2 fun i hi ↦
-    have ⟨_, hu, _, h'⟩ := Team.mem_poss.1 h i hi
-    (witnesses_of_enrich_disj M hα hβ h').2.imp fun _ ⟨ht, hne, h₂⟩ ↦ ⟨ht.trans hu, hne, h₂⟩⟩
+  (Team.poss_sups_diff_empty _ _ _).subset (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
 
 /-! ### Free choice (Facts 7, 8 and 9) -/
 
@@ -165,9 +165,9 @@ theorem ignorance {P Q : Pred} {c₁ c₂ : Const} (hSB : IsStateBased M.access 
     support M (.poss (.predc Q c₂)) s := by
   obtain ⟨t₁, h₁, t₂, h₂, hsplit⟩ := h.1
   exact ⟨poss_predc_of_stateBased M hSB (le_sup_left.trans_eq hsplit)
-      h₁.2 h₁.1,
+      (Finset.nonempty_iff_ne_empty.2 h₁.2) h₁.1,
     poss_predc_of_stateBased M hSB (le_sup_right.trans_eq hsplit)
-      h₂.2 h₂.1⟩
+      (Finset.nonempty_iff_ne_empty.2 h₂.2) h₂.1⟩
 
 private theorem poss_of_subset_of_assign_eq {γ : Formula Var Const Pred}
     {g : Var → Option Domain} {t : Finset (Index W Var Domain)}
@@ -274,4 +274,4 @@ theorem distributionEpi {P Q : Pred} {x : Var} (hSB : IsStateBased M.access (Sta
       (le_sup_right.trans_eq hsplit)
       (nonempty_of_support_enrich h₂) h₂.1⟩
 
-end QBSML
+end Bilateral.FirstOrder

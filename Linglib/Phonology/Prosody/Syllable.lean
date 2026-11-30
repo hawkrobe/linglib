@@ -13,10 +13,8 @@ of morae whose first mora is the nucleus, and its weight is its number of morae.
 
 * `Syllable`: a nucleus-headed syllable, with an `onset`, the `nucleus` that bears its first
   mora, and the `tail` of further morae.
-* `Syllable.moraCount`, `weight`, `IsHeavy`, `IsLight`: the number of morae and the weight
-  predicates.
-* `Syllable.ofVowel`, `ofLongVowel`: the open syllables of a short and of a long vowel.
-* `nucleusSplit`: a string split at its first run of syllabic segments.
+* `Syllable.moraCount`, `weight`: the number of morae and the weight.
+* `Syllable.ofVowel`: the open syllable of a short vowel.
 * `Syllable.Weight`, `Yield`: a mora count, and the weight profile of a string of syllables.
 
 ## Implementation notes
@@ -85,47 +83,13 @@ abbrev weight (σ : Syllable) : Weight := σ.moraCount
 
 theorem moraCount_pos (σ : Syllable) : 0 < σ.moraCount := Nat.succ_pos _
 
-/-- The mora count as a positive natural. -/
-def pnatMoraCount (σ : Syllable) : ℕ+ := ⟨σ.moraCount, σ.moraCount_pos⟩
-
-/-- A syllable is heavy when it has at least two morae. -/
-def IsHeavy (σ : Syllable) : Prop := Weight.heavy ≤ σ.weight
-/-- A syllable is light when it has exactly one mora. -/
-def IsLight (σ : Syllable) : Prop := σ.weight = Weight.light
-
-instance (σ : Syllable) : Decidable σ.IsHeavy := by unfold IsHeavy; infer_instance
-instance (σ : Syllable) : Decidable σ.IsLight := by unfold IsLight; infer_instance
-
 /-- The open syllable of an onset and a short vowel has one mora. -/
 def ofVowel (onset : List Segment) (v : Segment) : Syllable := ⟨onset, [v], []⟩
-
-/-- The open syllable of an onset and a long vowel has two morae dominating the same melody
-([hayes-1989]). -/
-def ofLongVowel (onset : List Segment) (v : Segment) : Syllable := ⟨onset, [v], [[v]]⟩
 
 @[simp] theorem moraCount_ofVowel (onset : List Segment) (v : Segment) :
     (ofVowel onset v).moraCount = 1 := rfl
 
-@[simp] theorem moraCount_ofLongVowel (onset : List Segment) (v : Segment) :
-    (ofLongVowel onset v).moraCount = 2 := rfl
-
 end Syllable
-
-/-! ### The nucleus of a string -/
-
-/-- A string split at its first maximal run of syllabic segments: what precedes the run, the run,
-    and what follows it. In a monosyllable the run is the nucleus, a diphthong included, and the
-    rest is the material before and after it. -/
-def nucleusSplit (w : List Segment) : List Segment × List Segment × List Segment :=
-  let (pre, rest) := w.span fun x ↦ !decide x.IsSyllabic
-  let (nuc, post) := rest.span fun x ↦ decide x.IsSyllabic
-  (pre, nuc, post)
-
-/-- The three parts of `nucleusSplit` spell out the string. -/
-theorem nucleusSplit_append (w : List Segment) :
-    (nucleusSplit w).1 ++ (nucleusSplit w).2.1 ++ (nucleusSplit w).2.2 = w := by
-  simp only [nucleusSplit, List.span_eq_takeWhile_dropWhile, List.append_assoc,
-    List.takeWhile_append_dropWhile]
 
 /-! ### Yields -/
 
@@ -136,17 +100,8 @@ abbrev Yield := List Syllable.Weight
 
 namespace Yield
 
-/-- The weight profile of a string of syllables. -/
-def ofSyllables (σs : List Syllable) : Yield := σs.map Syllable.weight
-
 /-- The total mora count of a yield. -/
 def moraCount (y : Yield) : Nat := y.sum
-
-/-- A minimal-word condition: the yield has at least `minMorae` morae, by default two, the
-    bimoraic minimum that [mccarthy-prince-1993] derives from the Prosodic Hierarchy and Foot
-    Binarity. The condition does not ask for a foot, since some languages show no evidence for
-    feet, as [dolatian-2020] reports of Armenian. -/
-abbrev satisfiesMinWord (y : Yield) (minMorae : Nat := 2) : Prop := minMorae ≤ y.moraCount
 
 end Yield
 
