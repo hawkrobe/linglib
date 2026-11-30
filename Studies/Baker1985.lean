@@ -30,7 +30,8 @@ run of voices moving the participants) are both read. The layered structure of t
 determines the sequence of processes, and so does the order of its morphs (7) when the affixes
 are all on one side of the root. A prefix and a suffix surface alike in either order of
 attachment, so for a word with an agreement prefix and a passive suffix the structure is
-claimed and not read off the order of the morphs (fn. 18). The universal restriction on agreement (27) holds by construction
+claimed and not read off the order of the morphs (fn. 18). The universal restriction on
+agreement (27) holds by construction
 (`registered_agree_apply`, `registered_apply_agree`).
 
 ## Main definitions
@@ -52,8 +53,8 @@ claimed and not read off the order of the morphs (fn. 18). The universal restric
   before the root, so it is a `Morph.pref` here. For this infix the order of the morphs does not
   itself show the order of derivation, which follows from where the infix is placed (§5); the
   rows record the order of derivation.
-* The process-marking affixes of each row are on one side of its root. Most rows also have
-  person agreement prefixes, which are not among the processes here, so their words are of the
+* The process-marking affixes of each row are on one side of its root. Seven rows also have a
+  subject agreement prefix, which is not among the processes here, so their words are of the
   prefix-and-suffix kind whose structure fn. 18 claims.
 * Baker's passive (12) keeps the demoted subject as an oblique where [creissels-2024]'s
   `Voice.passive` records it as implicit; the two agree on the fate of every core term
@@ -270,7 +271,8 @@ abbrev Derivation := List (Process × Morph)
 
 /-- The word a derivation builds on a root attaches each affix on its side, in order of
 application (§2.1). -/
-def word (root : Morph) (d : Derivation) : LayeredWord Morph := LayeredWord.attachMorphs root (d.map (·.2))
+def word (root : Morph) (d : Derivation) : LayeredWord Morph :=
+  LayeredWord.attachMorphs root (d.map (·.2))
 
 /-- When each process has its own morph on a fixed side, the layered structure of the word
 determines the sequence of processes (§2.1). -/
