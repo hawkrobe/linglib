@@ -207,6 +207,12 @@ theorem toList_attachMorphs (root : Morph) (ms : List Morph) :
     | none => simpa [h] using ih
     | some s => cases s <;> simpa [h] using ih
 
+theorem toList_attachMorphs_of_forall_after (root : Morph) {ms : List Morph}
+    (h : ∀ m ∈ ms, m.kind.side? = some .after) : (attachMorphs root ms).toList = root :: ms := by
+  rw [toList_attachMorphs, List.filter_eq_nil_iff.2 fun m hm ↦ by simp [h m hm],
+    List.filter_eq_self.2 fun m hm ↦ by simp [h m hm]]
+  rfl
+
 /-- Two lists of morphs attached to a root have one surface order exactly when they have the
 same morphs bound before the root, in the same order, and the same morphs bound after it. -/
 theorem toList_attachMorphs_eq_iff (root : Morph) {ms₁ ms₂ : List Morph} :

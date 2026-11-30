@@ -513,20 +513,14 @@ theorem passive (a : Applicative) :
 The two scopes of causative and applicative surface alike in Chichewa, so the affix order does
 not recover the syntactic derivation; the passives (22)–(23) show the derivations differ, the
 instrument becoming subject under one scope and the causee under the other. [baker-1985]'s
-rules derive the subjects from the scope order, and his single-process architecture would
-have kept the two words apart. -/
+rules derive the subjects from the scope order, and the word his single-process architecture
+builds has its suffixes in the order of scope, which would have kept the two words apart. The
+template's realization depends only on which extensions the input has. -/
 
 -- §3
 theorem scope_not_recoverable :
     chichewa.outputs [.C, .A, .P] = {[.C, .A, .P]} ∧
       chichewa.outputs [.A, .C, .P] = {[.C, .A, .P]} := by
-  decide +kernel
-
-theorem mirror_predicts_distinct_words :
-    (Baker1985.word (.root "lim")
-      [(.causative, .suff "its"), (.applicative, .suff "il"), (.passive, .suff "idw")]).toList ≠
-    (Baker1985.word (.root "lim")
-      [(.applicative, .suff "il"), (.causative, .suff "its"), (.passive, .suff "idw")]).toList := by
   decide +kernel
 
 /-- [baker-1985]'s process for an extension. -/
@@ -535,6 +529,36 @@ def Ext.toProcess : Ext → Baker1985.Process
   | .A => .applicative
   | .R => .reciprocal
   | .P => .passive
+
+/-- The morphotactic structure of an input (2): its extensions suffixed to the root in order of
+scope, the word [baker-1985]'s derivation builds. -/
+def Input.word (root : Morph) (μ : Ext → Morph) (i : Input) : LayeredWord Morph :=
+  Baker1985.word root (i.map fun x ↦ (x.toProcess, μ x))
+
+-- (2): the word of an input has its suffixes in the order of scope.
+theorem toList_word (root : Morph) {μ : Ext → Morph} (hμ : ∀ x, (μ x).kind.side? = some .after)
+    (i : Input) : (i.word root μ).toList = root :: i.map μ := by
+  rw [Input.word, Baker1985.word, List.map_map]
+  exact LayeredWord.toList_attachMorphs_of_forall_after root (by simp [hμ])
+
+/-- The pressure for affix order to be compositional: when each extension has its own suffix,
+the order of the morphs of [baker-1985]'s word determines the scope. -/
+theorem toList_word_injective (root : Morph) {μ : Ext → Morph} (hμi : Function.Injective μ)
+    (hμ : ∀ x, (μ x).kind.side? = some .after) :
+    Function.Injective fun i : Input ↦ (i.word root μ).toList := fun i j h ↦
+  List.map_injective_iff.2 hμi (by simpa [toList_word root hμ] using h)
+
+/-- The pressure for affix order to be fixed: the templatic realization of an input depends
+only on which extensions it has, whatever their scope. -/
+theorem templatic_eq_templatic_iff {i j : Input} :
+    templatic i = templatic j ↔ ∀ x, x ∈ i ↔ x ∈ j :=
+  ⟨fun h x ↦ by rw [← mem_templatic, h, mem_templatic],
+    fun h ↦ List.filter_congr fun x _ ↦ by simp [h x]⟩
+
+-- (19): with the template alone, inputs with the same extensions have the same output.
+theorem chimwiini_outputs_eq_iff {i j : Input} :
+    chimwiini.outputs i = chimwiini.outputs j ↔ ∀ x, x ∈ i ↔ x ∈ j := by
+  rw [chimwiini_outputs, chimwiini_outputs, Finset.singleton_inj, templatic_eq_templatic_iff]
 
 /-- Chichewa under [baker-1985]'s rules: the Chamorro-type causative, whose causee becomes the
 object, and the passive of the first object. -/
@@ -567,6 +591,14 @@ def grammar? (r : Datum) : Option Grammar :=
 /-- The passive subject a row reports. -/
 def subject? (r : Datum) : Option Baker1985.Arg :=
   (Examples.passiveSubject r).map fun | .instrument => .applied | .causee => .agent
+
+-- §1: neither the order of scope nor the template alone gives the judged forms.
+theorem rows_not_mirror_not_template :
+    (∃ r ∈ Examples.all, ∃ i ∈ scope? r, ∃ c ∈ suffixes? r,
+      r.judgment = .acceptable ∧ c ≠ i) ∧
+    (∃ r ∈ Examples.all, ∃ i ∈ scope? r, ∃ c ∈ suffixes? r,
+      r.judgment = .acceptable ∧ c ≠ templatic i) := by
+  decide +kernel
 
 /-- Every form the paper judges, the starred *-an-its-il-* apart, is acceptable exactly when it
 is an output of its scope. -/
