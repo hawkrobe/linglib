@@ -541,15 +541,13 @@ theorem toList_word (root : Morph) {μ : Ext → Morph} (hμ : ∀ x, (μ x).kin
   rw [Input.word, Baker1985.word, List.map_map]
   exact LayeredWord.toList_attachMorphs_of_forall_after root (by simp [hμ])
 
-/-- The pressure for affix order to be compositional: when each extension has its own suffix,
-the order of the morphs of [baker-1985]'s word determines the scope. -/
+-- §1, the pressure to be compositional: the order of the morphs determines the scope.
 theorem toList_word_injective (root : Morph) {μ : Ext → Morph} (hμi : Function.Injective μ)
     (hμ : ∀ x, (μ x).kind.side? = some .after) :
     Function.Injective fun i : Input ↦ (i.word root μ).toList := fun i j h ↦
   List.map_injective_iff.2 hμi (by simpa [toList_word root hμ] using h)
 
-/-- The pressure for affix order to be fixed: the templatic realization of an input depends
-only on which extensions it has, whatever their scope. -/
+-- §1, the pressure to be fixed: the templatic realization depends only on the extensions.
 theorem templatic_eq_templatic_iff {i j : Input} :
     templatic i = templatic j ↔ ∀ x, x ∈ i ↔ x ∈ j :=
   ⟨fun h x ↦ by rw [← mem_templatic, h, mem_templatic],
