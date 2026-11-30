@@ -5,8 +5,7 @@ A paper's survey of which vowel elides at each kind of juncture is canonical JSO
 `Linglib/Data/Hiatus/<Paper>.json`, grouped as the paper lists it: a juncture, the vowel that
 elides, the languages reported, and those reported tentatively. This emits the kernel-reducible
 typed Lean module `Linglib/Data/Hiatus/<Paper>.lean` (`<Paper>.rows`), one row per language and
-group. Mirrors `gen_word_order.py`: the generated Lean is never hand-edited — edit the JSON and
-re-run.
+group. The generated Lean is never hand-edited: edit the JSON and re-run.
 
     python3 scripts/gen_hiatus.py Casali1997      # (re)generate
     python3 scripts/gen_hiatus.py --check [<Paper>]  # verify, no writes (CI)

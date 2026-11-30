@@ -29,14 +29,11 @@ per paper.
   `ValueTable` under CLDF column names, and is compiled by `scripts/gen_structure_dataset.py` into
   `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.StructureDataset`.
 * Each parameter becomes an inductive type with a constructor for each code, except that a
-  parameter may take the codes of another, as the semantic types of a sample may share their
-  parts of speech; a parameter whose codes others take and which has no values of its own is a
-  type and no field. The values, long
-  in the JSON as CLDF has them, are emitted as one row per language with a field for each
-  parameter, so a theorem about the sample reads each language once.
-* Parameters a source tabulates side by side, as the columns of one table, may name a common
-  index. They are then the constructors of the index's type, and a row has one field for the
-  index, a function from that type to the lists of codes, so a theorem can quantify over them.
+  parameter may take the codes of another, as the verbal practices a figure compares may share
+  its strategies; a parameter whose codes others take and which has no values of its own is a
+  type and no field. The values, long in the JSON as CLDF has them, are emitted as one row per
+  language with a field for each parameter, so a theorem about the sample reads each language
+  once.
 * Each table of a paper is a contribution with its own list of rows. Languages, parameters and
   codes are shared, so a language two tables list is one `Language` with a row in each.
 * A language may take several codes for a parameter, or none: a row's field is a list.
@@ -76,9 +73,6 @@ structure Coded (C : Type*) where
   questionable : Bool := false
   /-- The source marks the strategy the code names as optional. -/
   optional : Bool := false
-  /-- The source marks the code as holding of only a few of the language's items, as *some*,
-  *one* or *few* do. -/
-  minor : Bool := false
   deriving DecidableEq, Repr
 
 end CLDF.StructureDataset

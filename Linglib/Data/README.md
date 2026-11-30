@@ -118,15 +118,11 @@ with languages, parameters and codes shared among them), a `LanguageTable`
 no two languages of a sample sharing a Glottocode, and a
 comment saying why where it does not), a `ParameterTable` and `CodeTable`
 (each parameter with its codes, including codes no language takes, or with the
-codes of another parameter, as semantic types share their parts of speech),
-and a `ValueTable` (a language's codes, marked questionable, optional or minor
+codes of another parameter, as the practices a figure compares share its strategies),
+and a `ValueTable` (a language's codes, marked questionable or optional
 as the source marks them). Each parameter with codes of its own becomes an
 inductive type; the long `ValueTable` is emitted as one row per language with
 a list-valued field per parameter, so a theorem reads each language once.
-Parameters a source tabulates side by side, as the seven semantic types head
-the columns of one table, may name a common `Index`: they become the
-constructors of its type, and a row has one field for the index, a function
-from that type to the lists of codes.
 
 - **Schema**: `Linglib/Data/StructureDataset/Schema.lean`
 - **Generator**: `scripts/gen_structure_dataset.py` (`--check` verifies sync)
@@ -161,16 +157,6 @@ paper argues at. A table the authors' data reproduces is marked `raw-data`, and
 - **Raw-data check**: `scripts/check_statistics.py` (needs network access; run by hand)
 - **Input/Output**: `Linglib/Data/Statistics/{Paper}.json` → `{Paper}.lean`
 
-### UD dependency length by language
-
-Per-paper corpus statistics over Universal Dependencies treebanks: the
-proportion of head-final dependencies and the mean dependency length per word
-at fixed sentence lengths, as a paper prints them (values as scaled integers).
-
-- **Schema**: `Linglib/Data/UD/DependencyLength/Schema.lean`
-- **Generator**: `scripts/gen_ud_deplength.py` (`--check` verifies sync)
-- **Input/Output**: `Linglib/Data/UD/DependencyLength/{Paper}.json` → `{Paper}.lean`
-
 ### Verb class catalogues
 
 A book's catalogue of verb classes, one entry per class in the book's order, as the class pages
@@ -200,28 +186,6 @@ with the reports the paper marks as uncertain flagged.
 - **Schema**: `Linglib/Data/Hiatus/Schema.lean`
 - **Generator**: `scripts/gen_hiatus.py` (`--check` verifies sync)
 - **Input/Output**: `Linglib/Data/Hiatus/{Paper}.json` → `{Paper}.lean`
-
-### Word order samples
-
-A paper's classification of its language sample: dominant clause order, adposition
-type, noun–dependent orders, and the further per-language properties the paper records,
-plus its table of order types with the languages attesting each (Greenberg 1963,
-Appendices I and II, with the properties of the text and footnotes).
-
-- **Schema**: `Linglib/Data/WordOrder/Schema.lean`
-- **Generator**: `scripts/gen_word_order.py` (`--check` verifies sync)
-- **Input/Output**: `Linglib/Data/WordOrder/{Paper}.json` → `{Paper}.lean`
-
-### Corpus word-order data
-
-The word-order data a paper draws from corpora: per-language counts of the two relative
-orders of subject and object, per-language printed statistics of that order (its entropy and
-the mutual information between case marking and syntactic role), and individually annotated
-clauses recording the order of object and verb with text type, object length, and animacy.
-
-- **Schema**: `Linglib/Data/WordOrder/Corpus/Schema.lean`
-- **Generator**: `scripts/gen_word_order_corpus.py` (`--check` verifies sync)
-- **Input/Output**: `Linglib/Data/WordOrder/Corpus/{Paper}.json` → `{Paper}.lean`
 
 ### PHOIBLE 2.0
 
