@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Semantics.Modality.BranchingTime
 public import Linglib.Semantics.Tense.Quantificational
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
@@ -86,19 +85,12 @@ theorem cmnmpnmp_not_trichotomous :
     (∀ (p : ℕ ⊕ ℕ → Prop) (t : ℕ ⊕ ℕ),
       ◇[toSetRel ⊤] (fun u ↦ ¬ ◇[toSetRel ⊤] p u) t → ¬ ◇[toSetRel ⊤] p t) ∧
       ¬ ∀ a b : ℕ ⊕ ℕ, a < b ∨ a = b ∨ b < a := by
-  refine ⟨cmnmpnmp_iff.2 ⟨⟨?_⟩, isForestOrder_orderDual_iff.2 ?_⟩, fun h ↦ ?_⟩
-  · rintro (a | a) (b | b) (c | c) ha hb <;> simp_all [le_total]
+  refine ⟨cmnmpnmp_iff.2 ⟨inferInstance, isForestOrder_orderDual_iff.2 ?_⟩, fun h ↦ ?_⟩
   · rintro (a | a) (b | b) (c | c) ha hb <;> simp_all [le_total]
   · simpa using h (.inl 0) (.inr 0)
 
 /-- A time with a root and two branches. -/
 abbrev Fork : Type := WithBot (Unit ⊕ Unit)
-
-theorem isBranching_fork : IsBranching (⊥ : Fork) := by
-  refine ⟨.some (.inl ()), ⟨WithBot.bot_lt_coe _, ?_⟩, .some (.inr ()), ⟨WithBot.bot_lt_coe _, ?_⟩,
-    by simp⟩
-  · rintro (_ | (_ | _)) h₁ h₂ <;> simp_all [WithBot.none_eq_bot, WithBot.some_eq_coe]
-  · rintro (_ | (_ | _)) h₁ h₂ <;> simp_all [WithBot.none_eq_bot, WithBot.some_eq_coe]
 
 /-- `CFPpAApPpFp` and `CPFpAApPpFp` (p. 52) come apart on a fork, where no time branches to the left
 and one branches to the right. -/
@@ -107,9 +99,10 @@ theorem fork_asymmetry :
         ◇[toSetRel ⊤] ∧
       ¬ ((◇[toSetRel ⟦Tense.past⟧] ∘ ◇[toSetRel ⟦Tense.future⟧] : (Fork → Prop) → Fork → Prop) ≤
         ◇[toSetRel ⊤]) := by
-  refine ⟨diamond_future_diamond_past_le_iff.2 ⟨?_⟩,
-    BranchingTime.not_diamond_past_diamond_future_le isBranching_fork⟩
-  rintro (_ | (_ | _)) (_ | (_ | _)) (_ | (_ | _)) h₁ h₂ <;>
-    simp_all [WithBot.none_eq_bot, WithBot.some_eq_coe]
+  refine ⟨diamond_future_diamond_past_le_iff.2 inferInstance, fun h ↦ ?_⟩
+  have := isForestOrder_orderDual_iff.1 (diamond_past_diamond_future_le_iff.1 h)
+    (bot_le (a := ((Sum.inl () : Unit ⊕ Unit) : Fork)))
+    (bot_le (a := ((Sum.inr () : Unit ⊕ Unit) : Fork)))
+  simp at this
 
 end Prior1967

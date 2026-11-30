@@ -9,23 +9,41 @@ public import Mathlib.Order.Comparable
 public import Mathlib.Order.Preorder.Chain
 public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Order.SuccPred.Archimedean
+public import Mathlib.Order.Sum.Order
+public import Mathlib.Order.Zorn
 public import Linglib.Core.Order.BoundedComplete
 
 /-!
 # Forest orders
 
-An order is a **forest** when the elements below any element are pairwise comparable,
-`a ≤ c → b ≤ c → a ≤ b ∨ b ≤ a`, which is to say that
-[every principal down-set is a chain](##isForestOrder_iff_forall_isChain_Iic): the order may
-branch upward but never downward. A forest in which any two elements have a common upper bound
-[is totally ordered](##IsForestOrder.le_total). Linear orders are forests, as is every `PredOrder`
-with archimedean predecessor, such as the rooted trees of `Mathlib/Order/SuccPred/Tree.lean`, and
-the property [pulls back along an order embedding](##OrderEmbedding.isForestOrder).
+An order is a *forest* when the elements below any element are pairwise comparable,
+`a ≤ c → b ≤ c → a ≤ b ∨ b ≤ a`: the order may branch upward but never downward. Linear orders
+are forests, as is every `PredOrder` with archimedean predecessor, such as the rooted trees of
+`Mathlib/Order/SuccPred/Tree.lean`, and so are a disjoint sum of forests and a forest with a
+bottom element added.
 
-The flags of a forest are its branches. A flag [contains everything below](##Flag.Iic_subset)
-each of its elements, the down-set of a maximal element [is a flag](##Flag.ofIsMax), and when `>`
-is well-founded [every flag arises this way](##Flag.exists_isMax_eq_ofIsMax), so that quantifying
-over flags [is quantifying over maximal elements](##Flag.forall_mem_iff).
+The flags of a forest are its branches. An order is a forest exactly when each flag contains
+everything below each of its elements. The down-set of a maximal element is a flag, and when `>`
+is well-founded every flag arises this way.
+
+## Main definitions
+
+* `IsForestOrder`: the elements below any element are pairwise comparable.
+* `Flag.ofIsMax`: the down-set of a maximal element of a forest, as a flag.
+
+## Main results
+
+* `isForestOrder_iff_forall_isChain_Iic`: an order is a forest exactly when every principal
+  down-set is a chain.
+* `isForestOrder_iff_forall_flag_isLowerSet`: an order is a forest exactly when every flag is a
+  lower set.
+* `IsForestOrder.le_total`: a forest in which any two elements have a common upper bound is
+  totally ordered.
+* `OrderEmbedding.isForestOrder`: the property pulls back along an order embedding.
+* `Flag.forall_mem_iff_forall_isMax`: when `>` is well-founded, quantifying over the flags
+  through an element is quantifying over the maximal elements above it.
+
+## Implementation notes
 
 `[UPSTREAM]` candidate for `Mathlib/Order/Forest.lean`. The class states what mathlib proves
 separately as `le_total_of_directed` and `Part.le_total_of_le_of_le`, and
@@ -67,6 +85,26 @@ theorem OrderEmbedding.isForestOrder [LE α] [LE β] [IsForestOrder β] (f : α 
 instance Subtype.instIsForestOrder [LE α] [IsForestOrder α] (p : α → Prop) :
     IsForestOrder (Subtype p) :=
   ⟨fun a b c ha hb ↦ IsForestOrder.le_total_of_le_of_le (a := a.1) (b := b.1) (c := c.1) ha hb⟩
+
+instance Sum.instIsForestOrder [LE α] [LE β] [IsForestOrder α] [IsForestOrder β] :
+    IsForestOrder (α ⊕ β) where
+  le_total_of_le_of_le
+    | _, _, _, .inl ha, .inl hb => (IsForestOrder.le_total_of_le_of_le ha hb).imp .inl .inl
+    | _, _, _, .inr ha, .inr hb => (IsForestOrder.le_total_of_le_of_le ha hb).imp .inr .inr
+
+instance WithBot.instIsForestOrder [LE α] [IsForestOrder α] : IsForestOrder (WithBot α) where
+  le_total_of_le_of_le a b c ha hb := by
+    cases a with
+    | bot => exact .inl bot_le
+    | coe a =>
+      cases b with
+      | bot => exact .inr bot_le
+      | coe b =>
+        cases c with
+        | bot => exact absurd ha (WithBot.not_coe_le_bot a)
+        | coe c =>
+          simpa using IsForestOrder.le_total_of_le_of_le (WithBot.coe_le_coe.1 ha)
+            (WithBot.coe_le_coe.1 hb)
 
 /-- The order dual of an order is a forest exactly when the elements above any element are
 pairwise comparable, so that the order never branches upward. -/
@@ -138,20 +176,21 @@ theorem isForestOrder_iff_forall_isChain_Iic [Preorder α] :
 
 namespace Flag
 
-variable [PartialOrder α] {m x y : α} {h : Flag α}
+section Preorder
 
-/-- A flag through a non-maximal element contains a strictly larger one; otherwise inserting
-the successor would extend the chain. -/
-theorem exists_mem_gt_of_lt (hm : m ∈ h) (hx : m < x) : ∃ y ∈ h, m < y := by
-  by_contra! hcon
-  have hxh : x ∈ h := mem_iff_forall_le_or_ge.2 fun b hb ↦ .inr <|
-    (h.le_or_le hb hm).elim (fun hbm ↦ hbm.trans hx.le) fun hmb ↦
-      (hmb.lt_or_eq.resolve_left (hcon b hb)) ▸ hx.le
-  exact hcon x hxh hx
+variable [Preorder α] {m x y : α} {h : Flag α}
+
+/-- A flag is a forest, being a chain. -/
+instance (h : Flag α) : IsForestOrder h := ⟨fun a b _ _ _ ↦ h.le_or_le a.2 b.2⟩
+
+/-- A flag does not branch upward either. -/
+instance (h : Flag α) : IsForestOrder (↥h)ᵒᵈ :=
+  isForestOrder_orderDual_iff.2 fun a b _ _ _ ↦ h.le_or_le a.2 b.2
 
 variable [IsForestOrder α]
 
-theorem Iic_subset (hm : m ∈ h) : Set.Iic m ⊆ (h : Set α) := fun _ hx ↦
+/-- A flag of a forest contains everything below each of its elements. -/
+theorem isLowerSet (h : Flag α) : IsLowerSet (h : Set α) := fun _ _ hx hm ↦
   mem_iff_forall_le_or_ge.2 fun _ hb ↦ (h.le_or_le hb hm).elim
     (fun hbm ↦ IsForestOrder.le_total_of_le_of_le hx hbm) fun hmb ↦ .inl (hx.trans hmb)
 
@@ -168,9 +207,22 @@ def ofIsMax (hx : IsMax x) : Flag α where
 
 theorem eq_ofIsMax_of_mem (hx : IsMax x) (hxh : x ∈ h) : h = ofIsMax hx :=
   Flag.ext (Set.ext fun _ ↦ ⟨fun hy ↦ (h.le_or_le hy hxh).elim id fun hxy ↦ hx hxy,
-    fun hy ↦ Iic_subset hxh hy⟩)
+    fun hy ↦ h.isLowerSet hy hxh⟩)
 
-variable [WellFoundedGT α]
+end Preorder
+
+variable [PartialOrder α] {m x y : α} {h : Flag α}
+
+/-- A flag through a non-maximal element contains a strictly larger one; otherwise the flag
+could be extended by an element above it. -/
+theorem exists_mem_gt_of_lt (hm : m ∈ h) (hx : m < x) : ∃ y ∈ h, m < y := by
+  by_contra! hcon
+  have hxh : x ∈ h := mem_iff_forall_le_or_ge.2 fun b hb ↦ .inr <|
+    (h.le_or_le hb hm).elim (fun hbm ↦ hbm.trans hx.le) fun hmb ↦
+      (hmb.lt_or_eq.resolve_left (hcon b hb)) ▸ hx.le
+  exact hcon x hxh hx
+
+variable [IsForestOrder α] [WellFoundedGT α]
 
 /-- When `>` is well-founded, as on a finite order, every flag of a forest is the down-set of
 a maximal element: the flag has a greatest element, which a strict successor would contradict. -/
@@ -183,12 +235,18 @@ theorem exists_isMax_eq_ofIsMax [Nonempty α] (h : Flag α) :
   obtain ⟨z, hz, hxz⟩ := exists_mem_gt_of_lt hx (lt_of_le_not_ge hxy hyx)
   exact hmax z hz hxz
 
-/-- When `>` is well-founded, quantifying over the flags through an element of a left-linear
-order is quantifying over the maximal elements above it. -/
-theorem forall_mem_iff {P : Flag α → Prop} :
+/-- When `>` is well-founded, quantifying over the flags of a forest through an element is
+quantifying over the maximal elements above it. -/
+theorem forall_mem_iff_forall_isMax {P : Flag α → Prop} :
     (∀ h : Flag α, m ∈ h → P h) ↔ ∀ x, ∀ hx : IsMax x, m ≤ x → P (ofIsMax hx) :=
   ⟨fun H x hx hmx ↦ H _ hmx, fun H h hm ↦ by
     obtain ⟨x, hx, rfl⟩ := have : Nonempty α := ⟨m⟩; exists_isMax_eq_ofIsMax h
     exact H x hx hm⟩
 
 end Flag
+
+theorem isForestOrder_iff_forall_flag_isLowerSet [Preorder α] :
+    IsForestOrder α ↔ ∀ h : Flag α, IsLowerSet (h : Set α) :=
+  ⟨fun _ h ↦ h.isLowerSet, fun H ↦ ⟨fun _ _ c ha hb ↦
+    let ⟨h, hc⟩ := Flag.exists_mem c
+    h.le_or_le (H h ha hc) (H h hb hc)⟩⟩
