@@ -343,9 +343,10 @@ theorem lottery_not_modifiedDisjunctionPuzzle : ¬ModifiedDisjunctionPuzzle (ind
 theorem prob_refutes_rightUnion : ¬RightUnion (inducedGe skewed) := by
   intro h
   have := h {0} {1} {2}
-    (by simp [Measure.inducedGe_iff_real, skewed_real, Set.indicator_apply]; norm_num)
-    (by simp [Measure.inducedGe_iff_real, skewed_real, Set.indicator_apply]; norm_num)
-  simp [Measure.inducedGe_iff_real, skewed_real, Fin.sum_univ_three, Set.indicator_apply] at this
+    (by rw [Measure.inducedGe_iff_real]; simp [skewed_real, Set.indicator_apply]; norm_num)
+    (by rw [Measure.inducedGe_iff_real]; simp [skewed_real, Set.indicator_apply]; norm_num)
+  rw [Measure.inducedGe_iff_real] at this
+  simp [skewed_real, Fin.sum_univ_three, Set.indicator_apply] at this
   norm_num at this
 
 theorem prob_rightUnion_of_half [MeasurableSpace W] [DiscreteMeasurableSpace W] (P : Measure W)
@@ -390,8 +391,27 @@ def toQualAdd (h : μ.EqualShares) : QualAddMeasure ℝ W where
   toFun := μ.mu
   nonneg' := μ.nonneg
   empty' := μ.mu_empty
-  total' := μ.mu_univ
+  univ' := μ.mu_univ
   qualAdd' A B := h B A
+
+instance : IsLikelihoodMono (inducedGe μ.mu) := isLikelihoodMono_inducedGe_iff.2 μ.mono
+
+instance : IsNontrivial (inducedGe μ.mu) :=
+  isNontrivial_inducedGe_iff.2 <| by
+    rw [Set.bot_eq_empty, Set.top_eq_univ, μ.mu_empty, μ.mu_univ]; exact zero_lt_one
+
+instance : IsComplementReversing (inducedGe μ.mu) :=
+  isComplementReversing_inducedGe_iff.2 fun A B h ↦ by linarith [μ.symm A, μ.symm B]
+
+-- §2.2: the patterns of Yalcin's that need no additivity
+theorem validities :
+    ProbablyToNotProbablyNot (inducedGe μ.mu) ∧ ProbablyDistribInf (inducedGe μ.mu) ∧
+      ChancyDisjunctionIntro (inducedGe μ.mu) ∧ Minimality (inducedGe μ.mu) ∧
+      Maximality (inducedGe μ.mu) ∧ MustToProbably (inducedGe μ.mu) (· = Set.univ) ∧
+      ProbablyToMight (inducedGe μ.mu) (· ≠ ∅) ∧ PositiveFormTransfer (inducedGe μ.mu) ∧
+      ComplementTransfer (inducedGe μ.mu) :=
+  ⟨probablyToNotProbablyNot, probablyDistribInf, chancyDisjunctionIntro, minimality,
+    maximality, mustToProbably, probablyToMight, positiveFormTransfer, complementTransfer⟩
 
 variable {μ}
 
@@ -429,9 +449,9 @@ noncomputable def cutClass : SymmetricFuzzyMeasure (Fin 3) where
         | norm_num
 
 theorem fuzzy_refutes_V13 : ¬StrictDisjunctionIntro (inducedGe cutClass.mu) := fun h ↦
-  (h {1} {0} ⟨by norm_num [inducedGe, cutClass],
-    by norm_num [inducedGe, cutClass]⟩).2
-    (by norm_num [inducedGe, cutClass])
+  (h {1} {0} ⟨by norm_num [cutClass],
+    by norm_num [cutClass]⟩).2
+    (by norm_num [cutClass])
 
 theorem rows_48 :
     ¬(inducedGe cutClass.mu {0} ({0} ∪ {1}) ↔ Examples.ex48.verdict = some true) ∧
@@ -439,7 +459,7 @@ theorem rows_48 :
         μ.mu (school \ movies) ≠ 0 →
         (inducedGe μ.mu movies (movies ∪ school) ↔
           Examples.ex48.verdict = some true) :=
-  ⟨fun h ↦ absurd (h.1 (by norm_num [inducedGe, cutClass])) (by decide),
+  ⟨fun h ↦ absurd (h.1 (by norm_num [cutClass])) (by decide),
     fun _ h _ _ hs ↦ iff_of_false (fun h' ↦ hs (h.union_le_iff.1 h')) (by decide)⟩
 
 /-! ### §3 Bridging rules -/
@@ -489,7 +509,8 @@ theorem bridge2_refutes_V6 :
       ¬MustToProbably (inducedGe skewed) (Yalcin2010.must (onlyBest (0 : Fin 3)) · 0) := by
   refine ⟨skewed_agrees.le, fun hV6 ↦ ?_⟩
   have h := (hV6 _ (must_onlyBest 0 0)).1
-  simp [Measure.inducedGe_iff_real, skewed_real, Fin.sum_univ_three, Set.indicator_apply] at h
+  rw [Measure.inducedGe_iff_real] at h
+  simp [skewed_real, Fin.sum_univ_three, Set.indicator_apply] at h
   norm_num at h
 
 theorem bridge3_refutes_V6 :
@@ -579,7 +600,7 @@ theorem quant_might (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) (h : P A �
 
 theorem quant_moreLikely_might (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w)
     (h : AsymmRel (inducedGe P) A B) : f.possibility ⊥ w A :=
-  quant_might P hP fun h0 ↦ h.2 (by simp [inducedGe, h0])
+  quant_might P hP fun h0 ↦ h.2 (by simp [h0])
 
 variable [IsProbabilityMeasure P]
 
@@ -588,7 +609,7 @@ theorem quant_mustToProbably [DiscreteMeasurableSpace W]
     MustToProbably (inducedGe P) (fun A ↦ A ∈ f.necessity ⊥ w) := fun A h ↦ by
   have h0 : P Aᶜ = 0 := quant_must P hP h
   have h1 := (prob_compl_eq_zero_iff (.of_discrete : MeasurableSet A)).1 h0
-  refine ⟨?_, ?_⟩ <;> simp [inducedGe, h0, h1]
+  refine ⟨?_, ?_⟩ <;> simp [h0, h1]
 
 theorem rows_35 [DiscreteMeasurableSpace W] (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) :
     (MustToProbably (inducedGe P) (fun A ↦ A ∈ f.necessity ⊥ w) ↔
@@ -635,7 +656,7 @@ theorem weak_refutes_moreLikely_might :
   have hpair : ({0, 1} : Set (Fin 100)).ncard = 2 := Set.ncard_pair (by decide)
   refine ⟨uniformOn Set.univ, inferInstance, {0, 1}, {0}, ⟨?_, ?_⟩, ?_⟩
   · exact measure_mono (Set.singleton_subset_iff.2 (by simp))
-  · rw [inducedGe, uniformOn_univ_le_iff, hpair, Set.ncard_singleton]
+  · rw [inducedGe_apply, uniformOn_univ_le_iff, hpair, Set.ncard_singleton]
     omega
   · simp only [probMight, Set.mem_preimage, Set.mem_Ioi,
       uniformOn_univ_real_apply, hpair, Fintype.card_fin, not_lt]

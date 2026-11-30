@@ -433,11 +433,11 @@ theorem prob_refutes_I1_I2 :
   have hu : ({1} : Set (Fin 2)) ⊔ {0} = Set.univ := by ext x; fin_cases x <;> simp
   constructor
   · intro h
-    have := h {0} {1} {0} (by simp [uniform_inducedGe_iff]) (by simp [uniform_inducedGe_iff])
+    have := h {0} {1} {0} (by simp [uniformOn_univ_le_iff]) (by simp)
     rw [hu, uniform_inducedGe_iff] at this
     simp at this
   · intro h
-    have := h {0} Set.univ (by simp [hc, uniform_inducedGe_iff])
+    have := h {0} Set.univ (by simp [hc, uniformOn_univ_le_iff])
     rw [uniform_inducedGe_iff] at this
     simp at this
 

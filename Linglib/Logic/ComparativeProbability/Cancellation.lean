@@ -109,7 +109,7 @@ theorem _root_.MeasureTheory.Measure.not_asymmRel_of_balanced {ι : Type*} [Fint
     {A B : ι → Set W} (hbal : ∀ s, ∑ i, (A i).indicator 1 s = ∑ i, (B i).indicator (1 : W → ℕ) s)
     (hle : ∀ i, inducedGe μ (A i) (B i)) (i : ι) : ¬AsymmRel (inducedGe μ) (A i) (B i) :=
   fun h ↦ (Finset.sum_lt_sum (fun j _ ↦ μ.inducedGe_iff_real.mp (hle j))
-    ⟨i, Finset.mem_univ _, μ.strict_inducedGe_iff_real.mp h⟩).ne'
+    ⟨i, Finset.mem_univ _, μ.asymmRel_inducedGe_iff_real.mp h⟩).ne'
     (sum_measureReal_eq_of_balanced μ hbal)
 
 end

@@ -133,21 +133,19 @@ theorem measure_validities [MeasurableSpace W] [DiscreteMeasurableSpace W] (μ :
 local notation "uniform3" => uniformOn (Set.univ : Set (Fin 3))
 
 private theorem uniform3_not_I1 : ¬RightUnion (inducedGe (uniform3)) := fun h ↦ by
-  have := h {0} {1} {2} (by simp [inducedGe, uniformOn_univ_le_iff])
-    (by simp [inducedGe, uniformOn_univ_le_iff])
-  simp only [inducedGe, uniformOn_univ_le_iff, Set.singleton_union]
-    at this
+  have := h {0} {1} {2} (by simp [uniformOn_univ_le_iff]) (by simp [uniformOn_univ_le_iff])
+  simp only [inducedGe_apply, uniformOn_univ_le_iff, Set.singleton_union] at this
   rw [Set.ncard_pair (by decide), Set.ncard_singleton] at this
   omega
 
 private theorem uniform3_probably_pair : Probably (inducedGe (uniform3)) {0, 1} := by
   have hc : ({0, 1} : Set (Fin 3))ᶜ = {2} := by ext x; fin_cases x <;> simp
   constructor <;>
-    rw [inducedGe, uniformOn_univ_le_iff, hc, Set.ncard_pair (by decide),
+    rw [inducedGe_apply, uniformOn_univ_le_iff, hc, Set.ncard_pair (by decide),
       Set.ncard_singleton] <;> omega
 
 private theorem uniform3_not_pair_univ : ¬inducedGe (uniform3) {0, 1} Set.univ := by
-  rw [inducedGe, uniformOn_univ_le_iff, Set.ncard_pair (by decide), Set.ncard_univ,
+  rw [inducedGe_apply, uniformOn_univ_le_iff, Set.ncard_pair (by decide), Set.ncard_univ,
     Nat.card_eq_fintype_card, Fintype.card_fin]
   omega
 

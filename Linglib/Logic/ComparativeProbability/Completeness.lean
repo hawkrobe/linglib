@@ -135,8 +135,9 @@ theorem exists_qualAddMeasure_repr : ∃ m : QualAddMeasure ℚ W, inducedGe m =
   have h0 : g ∅ = 0 := by simp [g, AsymmRel, rel_empty]
   have hpos : 0 < g Set.univ := h0 ▸ lt_of_not_ge ((hg ∅ Set.univ).not.mp not_rel_empty_univ)
   have hf : inducedGe (fun A ↦ g A / g Set.univ) = r := funext₂ fun A B ↦ propext <| by
-    rw [inducedGe, div_le_div_iff_of_pos_right hpos, hg]
-  exact ⟨_, QualAddMeasure.inducedGe_ofRepr _ hf (by simp [h0]) (div_self hpos.ne')⟩
+    rw [inducedGe_apply, div_le_div_iff_of_pos_right hpos, hg]
+  have : IsQualitativeProbability (inducedGe fun A ↦ g A / g Set.univ) := hf ▸ ‹_›
+  exact ⟨.ofInduced _ ((congrArg (· / g Set.univ) h0).trans (zero_div _)) (div_self hpos.ne'), hf⟩
 
 end Repr
 
