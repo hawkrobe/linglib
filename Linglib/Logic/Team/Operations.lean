@@ -33,6 +33,11 @@ disjunction is the pointwise sup `P ⊻ Q` of `Finset α`, so its closure proper
   connective.
 * `Team.poss_union`, `Team.nec_union`: the flat modalities send unions to split disjunctions.
 * `Team.might_eq_sups_univ`: `might P` is the split disjunction of `P ∩ ne` with every team.
+* `Team.flat_inter_ne_sups`: the split disjunction of the non-empty teams in two flat properties
+  is the teams in the flat property of the disjunction that have a non-empty part in each.
+* `Team.might_inter_ne_sups_subset`, `Team.poss_inter_ne_sups_subset`: free choice, a team with a
+  non-empty part that splits into a non-empty part in `P` and one in `Q` has a non-empty part in
+  each, and likewise for the successor sets of its points.
 * `Team.compl_flatPair`, `Team.conj_flatPair`, `Team.disj_flatPair`,
   `Team.map_poss_nec_flatPair`: each bilateral connective sends flat pairs to flat pairs, and so
   do the pairs of image modalities.
@@ -113,6 +118,15 @@ theorem isUpperSet_might (P : TeamProperty α) : IsUpperSet (might P) := (upperC
 theorem might_union (P Q : TeamProperty α) : might (P ∪ Q) = might P ∪ might Q := by
   rw [might, might, might, Set.union_inter_distrib_right, upperClosure_union, UpperSet.coe_inf]
 
+theorem might_min {U : TeamProperty α} (h : P ∩ ne ⊆ U) (hU : IsUpperSet U) : might P ⊆ U :=
+  upperClosure_min h hU
+
+theorem might_mono {Q : TeamProperty α} (h : P ⊆ Q) : might P ⊆ might Q :=
+  might_min (fun _ ht ↦ mem_might.2 ⟨_, subset_rfl, ht.2, h ht.1⟩) (isUpperSet_might Q)
+
+theorem poss_mono {Q : TeamProperty α} (h : P ⊆ Q) : poss R P ⊆ poss R Q :=
+  fun _ ht x hx ↦ might_mono h (ht x hx)
+
 @[simp] theorem mem_poss : t ∈ poss R P ↔ ∀ x ∈ t, ∃ s ⊆ R x, s.Nonempty ∧ s ∈ P :=
   forall₂_congr fun _ _ ↦ mem_might
 
@@ -161,6 +175,9 @@ theorem exists_nonempty_subset_forall_iff (u : Finset α) (p : α → Prop) :
   mpr := fun ⟨x, hxu, hx⟩ ↦
     ⟨{x}, Finset.singleton_subset_iff.mpr hxu, Finset.singleton_nonempty x,
       fun _ hy ↦ Finset.mem_singleton.mp hy ▸ hx⟩
+
+theorem mem_might_flat : t ∈ might (flat p) ↔ ∃ x ∈ t, p x :=
+  mem_might.trans (exists_nonempty_subset_forall_iff t p)
 
 theorem poss_flat (R : α → Finset α) (p : α → Prop) :
     poss R (flat p) = flat fun x ↦ ∃ y ∈ R x, p y :=
@@ -295,6 +312,41 @@ theorem flat_sups_flat (p q : α → Prop) : flat p ⊻ flat q = flat fun x ↦ 
 `might P` is `(P ∧ NE) ∨ ⊤`. -/
 theorem might_eq_sups_univ (P : TeamProperty α) : might P = (P ∩ ne) ⊻ Set.univ :=
   (Set.sups_univ _).symm
+
+theorem inter_ne_sups_inter_ne_subset (P Q : TeamProperty α) :
+    (P ∩ ne) ⊻ (Q ∩ ne) ⊆ might P ∩ might Q := by
+  rintro _ ⟨a, ⟨ha, hane⟩, b, ⟨hb, hbne⟩, rfl⟩
+  exact ⟨mem_might.2 ⟨a, Finset.subset_union_left, hane, ha⟩,
+    mem_might.2 ⟨b, Finset.subset_union_right, hbne, hb⟩⟩
+
+/-- Free choice for the epistemic might operator: a team with a non-empty part that splits into a
+non-empty part in `P` and a non-empty part in `Q` has a non-empty part in each. -/
+theorem might_inter_ne_sups_subset (P Q : TeamProperty α) :
+    might ((P ∩ ne) ⊻ (Q ∩ ne)) ⊆ might P ∩ might Q :=
+  might_min (Set.inter_subset_left.trans (inter_ne_sups_inter_ne_subset P Q))
+    ((isUpperSet_might P).inter (isUpperSet_might Q))
+
+/-- Free choice for the flat possibility modality. -/
+theorem poss_inter_ne_sups_subset (R : α → Finset α) (P Q : TeamProperty α) :
+    poss R ((P ∩ ne) ⊻ (Q ∩ ne)) ⊆ poss R P ∩ poss R Q := fun _ ht ↦
+  ⟨fun x hx ↦ (might_inter_ne_sups_subset P Q (ht x hx)).1,
+    fun x hx ↦ (might_inter_ne_sups_subset P Q (ht x hx)).2⟩
+
+/-- A team splits into a non-empty part throughout which `p` holds and one throughout which `q`
+holds exactly when `p ∨ q` holds throughout it and it meets both `p` and `q`. -/
+theorem flat_inter_ne_sups (p q : α → Prop) : (flat p ∩ ne) ⊻ (flat q ∩ ne) =
+    flat (fun x ↦ p x ∨ q x) ∩ (might (flat p) ∩ might (flat q)) := by
+  classical
+  refine Set.Subset.antisymm (fun t ht ↦ ⟨?_, inter_ne_sups_inter_ne_subset _ _ ht⟩) ?_
+  · exact mem_flat_sups_flat.1 (Set.sups_subset Set.inter_subset_left Set.inter_subset_left ht)
+  · rintro t ⟨hc, hp, hq⟩
+    obtain ⟨x, hx, hpx⟩ := mem_might_flat.1 hp
+    obtain ⟨y, hy, hqy⟩ := mem_might_flat.1 hq
+    refine ⟨t.filter p, ⟨fun z hz ↦ (Finset.mem_filter.1 hz).2, x, Finset.mem_filter.2 ⟨hx, hpx⟩⟩,
+      t.filter q, ⟨fun z hz ↦ (Finset.mem_filter.1 hz).2, y, Finset.mem_filter.2 ⟨hy, hqy⟩⟩, ?_⟩
+    ext z
+    simp only [Finset.mem_union, Finset.mem_filter]
+    exact ⟨fun h ↦ h.elim (·.1) (·.1), fun hz ↦ (hc z hz).imp (⟨hz, ·⟩) (⟨hz, ·⟩)⟩
 
 theorem nec_union (R : α → Finset α) (P Q : TeamProperty α) :
     nec R (P ∪ Q) = nec R P ⊻ nec R Q := by

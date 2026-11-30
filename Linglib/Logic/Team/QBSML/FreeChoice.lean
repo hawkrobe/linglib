@@ -60,26 +60,26 @@ variable {α β : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
 
 /-! ### The split witnesses -/
 
+open scoped SetFamily in
+private theorem pro_enrich_disj_subset (hα : α.NEFree) (hβ : β.NEFree) :
+    ((Formula.disj α β).enrich.den M).pro ⊆
+      ((α.den M).pro ∩ Team.ne) ⊻ ((β.den M).pro ∩ Team.ne) := fun _ h ↦
+  Set.sups_subset (s₂ := (α.den M).pro ∩ Team.ne) (t₂ := (β.den M).pro ∩ Team.ne)
+    (fun _ h ↦ ⟨support_of_support_enrich hα h, nonempty_of_support_enrich h⟩)
+    (fun _ h ↦ ⟨support_of_support_enrich hβ h, nonempty_of_support_enrich h⟩) h.1
+
 /-- An enriched split disjunction yields a non-empty substate supporting each disjunct. This is the
 shared core of the free-choice facts. -/
 theorem witnesses_of_enrich_disj {u : Finset (Index W Var Domain)} (hα : α.NEFree)
     (hβ : β.NEFree) (h : support M (Formula.disj α β).enrich u) :
     (∃ t ⊆ u, t.Nonempty ∧ support M α t) ∧ ∃ t ⊆ u, t.Nonempty ∧ support M β t :=
-  have ⟨t₁, h₁, t₂, h₂, hu⟩ := h.1
-  ⟨⟨t₁, le_sup_left.trans_eq hu, nonempty_of_support_enrich h₁,
-      support_of_support_enrich hα h₁⟩,
-    ⟨t₂, le_sup_right.trans_eq hu, nonempty_of_support_enrich h₂,
-      support_of_support_enrich hβ h₂⟩⟩
+  have h' := Team.inter_ne_sups_inter_ne_subset _ _ (pro_enrich_disj_subset M hα hβ h)
+  ⟨Team.mem_might.1 h'.1, Team.mem_might.1 h'.2⟩
 
 private theorem possFC_on (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (.poss (Formula.disj α β).enrich) s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  ⟨Team.mem_poss.2 fun i hi ↦
-    have ⟨_, hu, _, h'⟩ := Team.mem_poss.1 h i hi
-    (witnesses_of_enrich_disj M hα hβ h').1.imp fun _ ⟨ht, hne, h₁⟩ ↦ ⟨ht.trans hu, hne, h₁⟩,
-   Team.mem_poss.2 fun i hi ↦
-    have ⟨_, hu, _, h'⟩ := Team.mem_poss.1 h i hi
-    (witnesses_of_enrich_disj M hα hβ h').2.imp fun _ ⟨ht, hne, h₂⟩ ↦ ⟨ht.trans hu, hne, h₂⟩⟩
+  Team.poss_inter_ne_sups_subset _ _ _ (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
 
 /-! ### Free choice (Facts 7, 8 and 9) -/
 

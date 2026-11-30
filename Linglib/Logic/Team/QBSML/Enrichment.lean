@@ -30,8 +30,7 @@ The paper defines `[·]⁺` on the `NE`-free fragment only; `enrich` is total an
 itself. `□` is the derived `¬◇¬`, so the paper's clause `[□φ]⁺ = □[φ]⁺ ∧ NE` has no
 counterpart. `support_enrich_nec_iff` shows that the derived enrichment has the same support as
 that clause; their anti-supports differ on the empty state, which anti-supports the paper's
-form but not the derived one. The file parallels `Logic/Team/BSML/Enrichment.lean` over the
-first-order formula type.
+form but not the derived one.
 
 ## References
 
