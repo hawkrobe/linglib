@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Team.QBSML.FreeChoice
+public import Linglib.Logic.Team.Bilateral.FirstOrder.FreeChoice
 public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Data.Examples.AloniVanOrmondt2023
 public import Mathlib.Tactic.DeriveFintype
@@ -24,8 +24,8 @@ disjuncts split over individuals, [obviating the ignorance](##obviation).
 * The amount of an individual at a world is a function `μ`. A world of the obviation model is the
   amount of each of its two objects, so `w_{PaQb}` is the world where `a` has three and `b` four.
 * The free-choice, distribution and negation facts hold for any `NE`-free disjuncts and are the
-  theorems of `Logic/Team/QBSML/FreeChoice.lean`; with a state-based accessibility relation,
-  `QBSML.ignorance` turns the open amount into the possibilities of exactly `n` and more.
+  theorems of `Logic/Team/Bilateral/FirstOrder/FreeChoice.lean`; with a state-based accessibility relation,
+  `Bilateral.FirstOrder.ignorance` turns the open amount into the possibilities of exactly `n` and more.
 
 ## References
 
@@ -37,7 +37,7 @@ disjuncts split over individuals, [obviating the ignorance](##obviation).
 
 namespace AloniVanOrmondt2023
 
-open QBSML
+open Bilateral.FirstOrder
 
 inductive Var
   | x

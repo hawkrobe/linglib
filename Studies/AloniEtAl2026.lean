@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Data.Set.Sups
-public import Linglib.Logic.Team.Bilateral
+public import Linglib.Logic.Team.Bilateral.Basic
 public import Linglib.Logic.Team.Inquisitive.Semantics
 public import Linglib.Logic.Truthmaker.Containment
 public import Linglib.Logic.Truthmaker.Formula

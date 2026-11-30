@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Bilattice.Product
-public import Linglib.Logic.Team.Modal
+public import Linglib.Logic.Team.Modality
 
 /-!
 # Bilateral team properties

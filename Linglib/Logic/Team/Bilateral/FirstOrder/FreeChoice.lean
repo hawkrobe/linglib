@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Logic.Team.QBSML.Enrichment
-public import Linglib.Logic.Team.QBSML.Defs
+public import Linglib.Logic.Team.Bilateral.FirstOrder.Enrichment
 public import Linglib.Logic.Team.Closure
 
 /-!
@@ -17,14 +16,14 @@ does not.
 
 ## Main results
 
-* `QBSML.witnesses_of_enrich_disj`: an enriched split disjunction yields a non-empty substate
+* `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a non-empty substate
   supporting each disjunct, the shared core.
-* `QBSML.narrowScopeFC`, `QBSML.boxFC`, `QBSML.universalFC`: the free-choice facts, Facts 8,
+* `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`, `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8,
   7 and 9.
-* `QBSML.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
-* `QBSML.ignorance`, `QBSML.distribution`, `QBSML.distributionEpi`, `QBSML.negationStrip`:
+* `Bilateral.FirstOrder.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
+* `Bilateral.FirstOrder.ignorance`, `Bilateral.FirstOrder.distribution`, `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`:
   Facts 3, 5, 6 and 10.
-* `QBSML.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state whose indices share
+* `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state whose indices share
   one assignment.
 
 ## Implementation notes
@@ -48,7 +47,7 @@ composite is the shape behind Yan's Asher and Heim solutions.
 
 public section
 
-namespace QBSML
+namespace Bilateral.FirstOrder
 
 open Team
 
@@ -274,4 +273,4 @@ theorem distributionEpi {P Q : Pred} {x : Var} (hSB : IsStateBased M.access (Sta
       (le_sup_right.trans_eq hsplit)
       (nonempty_of_support_enrich h₂) h₂.1⟩
 
-end QBSML
+end Bilateral.FirstOrder
