@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Set.Lattice.Bounded
-public import Linglib.Core.Data.Set.Function
+public import Linglib.Core.Logic.Function.DependsOn
 public import Linglib.Logic.PIP.Syntax
 
 /-!
@@ -39,7 +39,7 @@ relation to a point: an atom for a term, nothing for a formula.
   `Term.realize_sigma_eq_of_distributive` — over singular and distributive descriptions.
 * `Term.realize_sigma_eq_of_isConjunctive` — a summation over a conjunction of divisive
   predications is the union of its singular witnesses.
-* `Expr.realize_congr` — values and truth depend only on the variables occurring in an
+* `Expr.dependsOn_realize` — values and truth depend only on the variables occurring in an
   expression.
 * `Expr.realize_elim` — the PIP constructs are eliminable: the translation
   preserves values and truth.
@@ -284,47 +284,46 @@ theorem Term.realize_sigma_eq_of_distributive {x : V} {φ : Formula V L P} {s : 
 /-! ### Dependence on the variables -/
 
 /-- Values and truth depend only on the variables occurring in an expression. -/
-theorem Expr.realize_congr :
-    ∀ {k : Kind} (e : Expr V L P k) {g g' : V → Set α}, Set.EqOn g g' e.vars →
-      ∀ a : Kind.Point α k, (e.Realize M g a ↔ e.Realize M g' a)
-  | _, .var x, _, _, h, a => by rw [Expr.Realize, Expr.Realize, h (Set.mem_singleton x)]
-  | _, .bvar x, _, _, h, a => by rw [Expr.Realize, Expr.Realize, h (Set.mem_singleton x)]
-  | _, .abs x φ, _, _, h, a =>
-      Set.exists_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => and_congr (by rw [h' (Set.mem_insert x _)])
-          (Expr.realize_congr φ (h'.mono (Set.subset_insert _ _)) .unit)
-  | _, .sigma x φ, _, _, h, a =>
-      Set.exists_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => and_congr (by rw [h' (Set.mem_insert x _)])
-          (Expr.realize_congr φ (h'.mono (Set.subset_insert _ _)) .unit)
-  | _, .inter s t, _, _, h, a =>
-      and_congr (Expr.realize_congr s (h.mono Set.subset_union_left) a)
-        (Expr.realize_congr t (h.mono Set.subset_union_right) a)
-  | _, .empty, _, _, _, _ => Iff.rfl
-  | _, .top, _, _, _, _ => Iff.rfl
-  | _, .atom r w ts, _, _, h, _ =>
-      iff_of_eq (congrArg₂ (M.I r)
-        (Set.ext fun a => Expr.realize_congr w (h.mono Set.subset_union_left) a)
-        (funext fun i => Set.ext fun a => Expr.realize_congr (ts i)
-          (h.mono (Set.subset_union_of_subset_right (Set.subset_iUnion (fun i => (ts i).vars) i)
-            _)) a))
-  | _, .rel R ts, _, _, h, _ =>
-      iff_of_eq (congrArg R.Holds (funext fun i => Set.ext fun a => Expr.realize_congr (ts i)
-        (h.mono (Set.subset_iUnion (fun i => (ts i).vars) i)) a))
-  | _, .neg φ, _, _, h, _ => not_congr (Expr.realize_congr φ h .unit)
-  | _, .conj φ ψ, _, _, h, _ =>
-      and_congr (Expr.realize_congr φ (h.mono Set.subset_union_left) .unit)
-        (Expr.realize_congr ψ (h.mono Set.subset_union_right) .unit)
-  | _, .ex x φ, _, _, h, _ =>
-      Set.exists_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.realize_congr φ (h'.mono (Set.subset_insert _ _)) .unit
-  | _, .labelDef _ _, _, _, _, _ => Iff.rfl
-  | _, .label _, _, _, _, _ => Iff.rfl
-  | _, .presup e _, _, _, h, a => Expr.realize_congr e (h.mono Set.subset_union_left) a
+theorem Expr.dependsOn_realize :
+    ∀ {k : Kind} (e : Expr V L P k) (a : Kind.Point α k),
+      _root_.DependsOn (fun g : V → Set α ↦ e.Realize M g a) e.vars
+  | _, .var x, _ => fun _ _ h ↦ by simp only [Expr.Realize, h x (Set.mem_singleton x)]
+  | _, .bvar x, _ => fun _ _ h ↦ by simp only [Expr.Realize, h x (Set.mem_singleton x)]
+  | _, .abs x φ, _ =>
+      (DependsOn.exists_eqOn (s := insert x φ.vars) (fun _ _ h ↦ congrArg₂ And
+        (by rw [h x (Set.mem_insert x _)])
+        (Expr.dependsOn_realize φ .unit fun i hi ↦ h i (Set.mem_insert_of_mem x hi))) _).mono
+        Set.inter_subset_left
+  | _, .sigma x φ, _ =>
+      (DependsOn.exists_eqOn (s := insert x φ.vars) (fun _ _ h ↦ congrArg₂ And
+        (by rw [h x (Set.mem_insert x _)])
+        (Expr.dependsOn_realize φ .unit fun i hi ↦ h i (Set.mem_insert_of_mem x hi))) _).mono
+        Set.inter_subset_left
+  | _, .inter s t, a => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_realize s a fun i hi ↦ h i (.inl hi))
+      (Expr.dependsOn_realize t a fun i hi ↦ h i (.inr hi))
+  | _, .empty, _ => fun _ _ _ ↦ rfl
+  | _, .top, _ => fun _ _ _ ↦ rfl
+  | _, .atom r w ts, _ => fun _ _ h ↦ congrArg₂ (M.I r)
+      (Set.ext fun a ↦ (Expr.dependsOn_realize w a fun i hi ↦ h i (.inl hi)).to_iff)
+      (funext fun j ↦ Set.ext fun a ↦ (Expr.dependsOn_realize (ts j) a fun i hi ↦
+        h i (.inr (Set.mem_iUnion.2 ⟨j, hi⟩))).to_iff)
+  | _, .rel R ts, _ => fun _ _ h ↦ congrArg R.Holds (funext fun j ↦ Set.ext fun a ↦
+      (Expr.dependsOn_realize (ts j) a fun i hi ↦ h i (Set.mem_iUnion.2 ⟨j, hi⟩)).to_iff)
+  | _, .neg φ, _ => fun _ _ h ↦ congrArg Not (Expr.dependsOn_realize φ .unit h)
+  | _, .conj φ ψ, _ => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_realize φ .unit fun i hi ↦ h i (.inl hi))
+      (Expr.dependsOn_realize ψ .unit fun i hi ↦ h i (.inr hi))
+  | _, .ex x φ, _ =>
+      (((Expr.dependsOn_realize φ .unit).mono (Set.subset_insert x _)).exists_eqOn _).mono
+        Set.inter_subset_left
+  | _, .labelDef _ _, _ => fun _ _ _ ↦ rfl
+  | _, .label _, _ => fun _ _ _ ↦ rfl
+  | _, .presup e _, a => fun _ _ h ↦ Expr.dependsOn_realize e a fun i hi ↦ h i (.inl hi)
 
 theorem Formula.realize_congr {φ : Formula V L P} {g g' : V → Set α} (h : Set.EqOn g g' φ.vars) :
     Formula.Realize M g φ ↔ Formula.Realize M g' φ :=
-  Expr.realize_congr M φ h .unit
+  (Expr.dependsOn_realize M φ .unit fun _ hi ↦ h hi).to_iff
 
 /-! ### Summation over divisive predications -/
 
@@ -423,26 +422,13 @@ theorem Formula.realize_closeList (xs : List V) (φ : Formula V L P) :
     ∀ g : V → Set α, Formula.Realize M g (φ.closeList xs) ↔
       ∃ g', Set.EqOn g' g {y | y ∉ xs} ∧ Formula.Realize M g' φ := by
   induction xs with
-  | nil =>
-    refine fun g => ⟨fun h => ⟨g, fun _ _ => rfl, h⟩, ?_⟩
-    rintro ⟨g', hg, h⟩
-    rwa [show g' = g from funext fun y => hg (by simp)] at h
+  | nil => exact fun g ↦ by simp [Formula.closeList, Set.eqOn_univ]
   | cons x xs ih =>
     intro g
     show (∃ g₁, Set.EqOn g₁ g {x}ᶜ ∧ Formula.Realize M g₁ (φ.closeList xs)) ↔ _
-    simp only [ih]
-    constructor
-    · rintro ⟨g₁, hg₁, g', hg', h⟩
-      refine ⟨g', fun y hy => ?_, h⟩
-      simp only [List.mem_cons, not_or, Set.mem_ofPred_eq] at hy
-      exact (hg' hy.2).trans (hg₁ hy.1)
-    · rintro ⟨g', hg', h⟩
-      refine ⟨Function.update g x (g' x), fun y hy => Function.update_of_ne hy _ _, g', ?_, h⟩
-      intro y hy
-      by_cases hyx : y = x
-      · subst hyx; simp
-      · rw [Function.update_of_ne hyx]
-        exact hg' (by simp only [Set.mem_ofPred_eq, List.mem_cons, not_or]; exact ⟨hyx, hy⟩)
+    rw [show {y | y ∉ x :: xs} = {y | y ∉ xs} ∩ {x}ᶜ by ext; simp [and_comm]]
+    simp only [ih, ← Set.exists_eqOn_and_eqOn_iff]
+    grind
 
 /-- The PIP constructs are eliminable: the translation preserves values and
 truth. -/

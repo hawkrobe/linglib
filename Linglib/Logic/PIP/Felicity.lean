@@ -22,7 +22,7 @@ variables and label definitions.
 ## Main statements
 
 * `PIP.Expr.felicitous_of_presupFree`: every infelicity traces to a presupposition.
-* `PIP.Expr.felicitous_congr`: felicity depends only on the variables occurring in an
+* `PIP.Expr.dependsOn_felicitous`: felicity depends only on the variables occurring in an
   expression.
 * `PIP.Formula.toTrivalent_conj`, `PIP.Formula.toTrivalent_ex`: conjunction is Middle Kleene
   and existential quantification Weak Kleene.
@@ -183,44 +183,42 @@ theorem Expr.felicitous_of_presupFree :
   | _, .presup _ _, h, _ => h.elim
 
 /-- Felicity depends only on the variables occurring in an expression. -/
-theorem Expr.felicitous_congr :
-    ∀ {k : Kind} (e : Expr V L P k) {g g' : V → Set α}, Set.EqOn g g' e.vars →
-      (e.Felicitous M g ↔ e.Felicitous M g')
-  | _, .var _, _, _, _ => Iff.rfl
-  | _, .bvar _, _, _, _ => Iff.rfl
-  | _, .abs x φ, _, _, h =>
-      Set.forall_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.felicitous_congr φ (h'.mono (Set.subset_insert _ _))
-  | _, .sigma x φ, _, _, h =>
-      Set.forall_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.felicitous_congr φ (h'.mono (Set.subset_insert _ _))
-  | _, .inter s t, _, _, h =>
-      and_congr (Expr.felicitous_congr s (h.mono Set.subset_union_left))
-        (Expr.felicitous_congr t (h.mono Set.subset_union_right))
-  | _, .empty, _, _, _ => Iff.rfl
-  | _, .top, _, _, _ => Iff.rfl
-  | _, .atom _ w ts, _, _, h =>
-      and_congr (Expr.felicitous_congr w (h.mono Set.subset_union_left))
-        (forall_congr' fun i => Expr.felicitous_congr (ts i)
-          (h.mono (Set.subset_union_of_subset_right (Set.subset_iUnion (fun i => (ts i).vars) i)
-            _)))
-  | _, .rel _ ts, _, _, h =>
-      forall_congr' fun i => Expr.felicitous_congr (ts i)
-        (h.mono (Set.subset_iUnion (fun i => (ts i).vars) i))
-  | _, .neg φ, _, _, h => Expr.felicitous_congr φ h
-  | _, .conj φ ψ, _, _, h =>
-      and_congr (Expr.felicitous_congr φ (h.mono Set.subset_union_left))
-        (imp_congr (Formula.realize_congr M (h.mono Set.subset_union_left))
-          (Expr.felicitous_congr ψ (h.mono Set.subset_union_right)))
-  | _, .ex x φ, _, _, h =>
-      Set.forall_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.felicitous_congr φ (h'.mono (Set.subset_insert _ _))
-  | _, .labelDef _ _, _, _, _ => Iff.rfl
-  | _, .label _, _, _, _ => Iff.rfl
-  | _, .presup e ψ, _, _, h =>
-      and_congr (Expr.felicitous_congr e (h.mono Set.subset_union_left))
-        (and_congr (Expr.felicitous_congr ψ (h.mono Set.subset_union_right))
-          (Formula.realize_congr M (h.mono Set.subset_union_right)))
+theorem Expr.dependsOn_felicitous :
+    ∀ {k : Kind} (e : Expr V L P k),
+      _root_.DependsOn (fun g : V → Set α ↦ e.Felicitous M g) e.vars
+  | _, .var _ => fun _ _ _ ↦ rfl
+  | _, .bvar _ => fun _ _ _ ↦ rfl
+  | _, .abs x φ =>
+      (((Expr.dependsOn_felicitous φ).mono (Set.subset_insert x _)).forall_eqOn _).mono
+        Set.inter_subset_left
+  | _, .sigma x φ =>
+      (((Expr.dependsOn_felicitous φ).mono (Set.subset_insert x _)).forall_eqOn _).mono
+        Set.inter_subset_left
+  | _, .inter s t => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous s fun i hi ↦ h i (.inl hi))
+      (Expr.dependsOn_felicitous t fun i hi ↦ h i (.inr hi))
+  | _, .empty => fun _ _ _ ↦ rfl
+  | _, .top => fun _ _ _ ↦ rfl
+  | _, .atom _ w ts => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous w fun i hi ↦ h i (.inl hi))
+      (forall_congr fun j ↦ Expr.dependsOn_felicitous (ts j) fun i hi ↦
+        h i (.inr (Set.mem_iUnion.2 ⟨j, hi⟩)))
+  | _, .rel _ ts => fun _ _ h ↦ forall_congr fun j ↦
+      Expr.dependsOn_felicitous (ts j) fun i hi ↦ h i (Set.mem_iUnion.2 ⟨j, hi⟩)
+  | _, .neg φ => Expr.dependsOn_felicitous φ
+  | _, .conj φ ψ => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous φ fun i hi ↦ h i (.inl hi))
+      (implies_congr (Expr.dependsOn_realize M φ .unit fun i hi ↦ h i (.inl hi))
+        (Expr.dependsOn_felicitous ψ fun i hi ↦ h i (.inr hi)))
+  | _, .ex x φ =>
+      (((Expr.dependsOn_felicitous φ).mono (Set.subset_insert x _)).forall_eqOn _).mono
+        Set.inter_subset_left
+  | _, .labelDef _ _ => fun _ _ _ ↦ rfl
+  | _, .label _ => fun _ _ _ ↦ rfl
+  | _, .presup e ψ => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous e fun i hi ↦ h i (.inl hi))
+      (congrArg₂ And (Expr.dependsOn_felicitous ψ fun i hi ↦ h i (.inr hi))
+        (Expr.dependsOn_realize M ψ .unit fun i hi ↦ h i (.inr hi)))
 
 /-- With a presupposition-free presupposition, `e|ψ` is felicitous iff `e` is and `ψ` is true,
 the clause (41) of [keshet-abney-2024]. -/

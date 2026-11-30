@@ -9,20 +9,66 @@ module
 
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Data.Set.Finite.Lattice
+public import Linglib.Core.Data.Set.Function
 
 /-!
-# Dependence of a function of a set
+# Dependence on a set of variables
 
-A function of a set [depends on `s`](##Set.DependsOn) when its value at a set is its value at the
-part of the set in `s`. This is [dependence of the function of the set's
-predicate](##Set.dependsOn_iff_dependsOn_ofPred) in the sense of mathlib's `DependsOn`, stated
-without taking a set for a predicate. A function that depends on a finite set [depends on the
-elements it does not ignore](##Set.isLeast_dependsOn), the least set it depends on.
+Mathlib's `DependsOn f s` says that a function `f` of a family `x : Π i, α i` takes the same value
+at two families that agree on `s`. This file adds two things.
+
+If `f` depends on `s`, then `fun x ↦ f (t.piecewise x y)`, which reads `x` on `t` only, depends on
+`s ∩ t`. For a predicate `p` on functions `ι → E`, the predicate `fun g ↦ ∃ f, EqOn f g t ∧ p f`
+holds of `g` when `p` holds of some function agreeing with `g` on `t`: it quantifies existentially
+over the values off `t`. If `p` depends on `s`, this predicate depends on `s ∩ t`, and so does its
+universal dual.
+
+A function of a set depends on `s`, `Set.DependsOn f s`, when its value at a set `X` is its value
+at `s ∩ X`. This is dependence on `s` of the function of the set's predicate, stated without taking
+a set for a predicate. A function that depends on a finite set depends on the elements it does not
+ignore, and that is the least set it depends on.
+
+## Main definitions
+
+* `Set.DependsOn`: a function of a set depends on `s`.
+
+## Main results
+
+* `DependsOn.piecewise`: `fun x ↦ f (t.piecewise x y)` depends on `s ∩ t` when `f` depends on `s`.
+* `DependsOn.exists_eqOn`, `DependsOn.forall_eqOn`: quantifying a predicate that depends on `s`
+  over the functions agreeing with `g` on `t` gives a predicate of `g` that depends on `s ∩ t`.
+* `Set.dependsOn_iff_dependsOn_ofPred`: `Set.DependsOn` is `DependsOn` of the function of the
+  set's predicate.
+* `Set.isLeast_dependsOn`: the least set a function of a set depends on, when it depends on a
+  finite set.
 -/
 
 public section
 
 open Function Set
+
+section Piecewise
+
+variable {ι β : Type*} {α : ι → Type*} {f : (Π i, α i) → β} {s : Set ι}
+
+theorem DependsOn.piecewise (hf : DependsOn f s) (t : Set ι) [DecidablePred (· ∈ t)]
+    (y : Π i, α i) : DependsOn (fun x ↦ f (t.piecewise x y)) (s ∩ t) :=
+  fun _ _ h ↦ hf fun i hi ↦ by by_cases hit : i ∈ t <;> simp [hit, fun hit ↦ h i ⟨hi, hit⟩]
+
+variable {E : Type*} {p : (ι → E) → Prop}
+
+theorem DependsOn.exists_eqOn (hp : DependsOn p s) (t : Set ι) :
+    DependsOn (fun g ↦ ∃ f, EqOn f g t ∧ p f) (s ∩ t) := fun g g' h ↦ by
+  classical
+  simp only [exists_eqOn_iff_exists_piecewise]
+  exact propext (exists_congr fun y ↦ (hp.piecewise t y h).to_iff)
+
+theorem DependsOn.forall_eqOn (hp : DependsOn p s) (t : Set ι) :
+    DependsOn (fun g ↦ ∀ f, EqOn f g t → p f) (s ∩ t) := fun g g' h ↦ by
+  simpa only [not_exists, not_and, not_not] using congrArg Not
+    (DependsOn.exists_eqOn (p := fun f ↦ ¬ p f) (fun f f' h ↦ congrArg Not (hp h)) t h)
+
+end Piecewise
 
 section Set
 
