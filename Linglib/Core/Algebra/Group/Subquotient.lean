@@ -18,9 +18,18 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 A monoid `T` is a *subquotient* of a monoid `S` when it is a homomorphic image of a submonoid of
 `S`. Finite semigroup theory calls the relation *division*, and group theory calls `T` a *section*
-of `S`. The relation is [transitive](##Monoid.IsSubquotient.trans), closed under
-[products](##Monoid.IsSubquotient.prod) and, on finite monoids,
-[antisymmetric up to isomorphism](##Monoid.IsSubquotient.nonempty_mulEquiv).
+of `S`. The relation is transitive, closed under products and, on finite monoids, antisymmetric
+up to isomorphism.
+
+## Main definitions
+
+* `Monoid.IsSubquotient`: `T` is a homomorphic image of a submonoid of `S`.
+
+## Main results
+
+* `Monoid.IsSubquotient.trans`: a subquotient of a subquotient is a subquotient.
+* `Monoid.IsSubquotient.nonempty_mulEquiv`: finite monoids that are subquotients of each other are
+  isomorphic.
 
 ## References
 

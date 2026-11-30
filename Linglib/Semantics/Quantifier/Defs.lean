@@ -10,19 +10,16 @@ public import Mathlib.Order.Monotone.Defs
 /-!
 # Quantifiers and determiner denotations
 
-This file defines quantifiers and determiner denotations. A quantifier on a universe `α` is a
-property of its subsets, `Quantifier α := Set α → Prop`, the denotation of a noun phrase. A
-determiner denotation `Det α := Set α → Quantifier α` maps a restrictor `A` to the quantifier
-`d A` of the noun phrase it heads, as in Barwise and Cooper. These are the quantifiers of type ⟨1⟩
+A quantifier on a universe `α` is a property of its subsets, `Quantifier α := Set α → Prop`, the
+denotation of a noun phrase. A determiner denotation `Det α := Set α → Quantifier α` maps a
+restrictor `A` to the quantifier `d A` of the noun phrase it heads, as in Barwise and Cooper. These are the quantifiers of type ⟨1⟩
 that Mostowski introduced and their type ⟨1,1⟩ generalization, and both inherit the Boolean
 algebra of the Pi type, whose `ᶜ`, `⊓` and `⊔` are outer negation, conjunction and disjunction.
 
 The properties are stated in the lattice of sets: conservativity `d A B ↔ d A (A ∩ B)`, the
 monotonicities as `Monotone` and `Antitone` of the sections, the anti-additivities as
 distribution over unions, Peters and Westerståhl's left monotonicities, van Benthem's
-relational properties. Invariance under the permutations of the universe is in
-`Quantifier/Invariance.lean`, and quantifiers with a value on every finite universe are in
-`Quantifier/Global.lean`.
+relational properties.
 
 ## Implementation notes
 
@@ -36,8 +33,8 @@ wanted, as for right continuity.
 
 `Quantifier` and `Det` are abbreviations, so the Boolean algebra is that of the function type and
 needs no instance of its own, and an instance stated on `Quantifier α` is an instance on a
-function type. The actions of the polarities in `Quantifier/Negation.lean` are of this kind: they
-are mathlib's actions on a function type through its values and through its domain.
+function type. The actions of the polarities on quantifiers are of this kind: they are mathlib's
+actions on a function type through its values and through its domain.
 
 ## References
 
@@ -198,17 +195,6 @@ structure SatisfiesUniversals (d : Det α) : Prop where
   /-- Each `d A` is the meet of two quantifiers, each monotone or antitone. -/
   exists_eq_inf : ∀ A, ∃ Q₁ Q₂ : Quantifier α, (Monotone Q₁ ∨ Antitone Q₁) ∧
     (Monotone Q₂ ∨ Antitone Q₂) ∧ d A = Q₁ ⊓ Q₂
-
-/-- A determiner denotation is scope-intersective when `d A B` and `d A C` give `d A (B ∩ C)`. -/
-def ScopeIntersective (d : Det α) : Prop := ∀ A B C, d A B → d A C → d A (B ∩ C)
-
-/-- A determiner denotation is filtrating when it is scope monotone and scope-intersective, so
-that its scopes at a fixed restrictor form a filter. -/
-structure Filtrating (d : Det α) : Prop where
-  /-- A filtrating determiner denotation is scope monotone. -/
-  scopeMonotone : d.ScopeMonotone
-  /-- A filtrating determiner denotation is scope-intersective. -/
-  scopeIntersective : d.ScopeIntersective
 
 /-! ### The Boolean algebra, the negations and the dual
 

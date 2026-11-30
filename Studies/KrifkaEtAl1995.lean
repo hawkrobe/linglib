@@ -55,7 +55,7 @@ of the restrictor satisfy the matrix at once.
 
 namespace KrifkaEtAl1995
 
-open Nonmonotonic Set
+open Quantifier Set
 open scoped Filter
 
 variable {X : Type*} {N : Selection X} {B R R' S S' : Set X} {p : Preorder X}

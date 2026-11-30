@@ -26,13 +26,28 @@ A *pseudovariety* is a class of finite monoids, or of finite semigroups, closed 
 subsemigroups, quotients and finite direct products, the empty product being the trivial one.
 Pseudovarieties are the algebraic side of Eilenberg's variety theorem, which matches the monoid
 ones with the varieties of regular languages and the semigroup ones with the varieties of
-languages of nonempty words. A pseudovariety is closed under
-[finite dependent products](##Monoid.Pseudovariety.pi_mem), and the quotient by a congruence is a
-member when [a finer quotient is](##Monoid.Pseudovariety.mem_quotient_of_le), when the congruence
-is [the kernel of a homomorphism into a member](##Monoid.Pseudovariety.mem_quotient_ker), or when
-it is [the meet of two congruences with member quotients](##Monoid.Pseudovariety.mem_quotient_inf).
-The pseudovarieties of finite monoids form a complete lattice whose infimum is intersection, in
-which a class of finite monoids [generates](##Monoid.Pseudovariety.generated) a least member.
+languages of nonempty words. Under inclusion the pseudovarieties form a complete lattice whose
+infimum is intersection.
+
+## Main definitions
+
+* `Monoid.Pseudovariety`, `Semigroup.Pseudovariety`: pseudovarieties of finite monoids and of
+  finite semigroups.
+* `Monoid.Pseudovariety.ofPred`, `Semigroup.Pseudovariety.ofPred`: the finite structures satisfying
+  a property closed under substructures, quotients and binary products.
+* `Monoid.Pseudovariety.generated`: the least pseudovariety containing the finite members of a
+  class of monoids.
+* `Monoid.aperiodicVariety`: the finite aperiodic monoids.
+* `Semigroup.definiteVariety`, `Semigroup.reverseDefiniteVariety`,
+  `Semigroup.locallyTrivialVariety`: the pseudovarieties **D**, **K** and **LI**.
+
+## Main results
+
+* `Monoid.Pseudovariety.pi_mem`: a pseudovariety is closed under finite dependent products.
+* `Monoid.Pseudovariety.mem_quotient_of_le`, `Monoid.Pseudovariety.mem_quotient_ker`,
+  `Monoid.Pseudovariety.mem_quotient_inf`: the quotient by a congruence is a member when a finer
+  quotient is, when the congruence is the kernel of a homomorphism into a member, and when it is
+  the meet of two congruences with member quotients.
 
 ## Implementation notes
 
@@ -41,8 +56,8 @@ which a class of finite monoids [generates](##Monoid.Pseudovariety.generated) a 
 is antisymmetric. The structures live in a fixed universe `u`, like mathlib's `MorphismProperty`;
 concrete pseudovarieties are universe-polymorphic definitions. The semigroup pseudovarieties
 **D**, **K** and **LI** have no monoid counterpart, since their conditions at the idempotent `1`
-force triviality; the pseudovariety **N** of nilpotent semigroups is the intersection of **D** and
-**K** and is not bundled.
+force triviality. The pseudovariety **N** of nilpotent semigroups is
+`definiteVariety ⊓ reverseDefiniteVariety`.
 
 ## References
 
@@ -94,6 +109,25 @@ instance : PartialOrder Pseudovariety.{u} where
 
 theorem le_def {V W : Pseudovariety.{u}} :
     V ≤ W ↔ ∀ (M : Type u) [Monoid M], V.mem M → W.mem M := Iff.rfl
+
+/-- The pseudovariety of the finite monoids satisfying `P`, for a property `P` that passes to
+submonoids, to quotients of finite monoids and to binary products, and holds of the trivial
+monoid. -/
+def ofPred (P : ∀ (M : Type u) [Monoid M], Prop)
+    (sub : ∀ {M N : Type u} [Monoid M] [Monoid N] {f : M →* N}, Function.Injective f → P N → P M)
+    (quot : ∀ {M N : Type u} [Monoid M] [Monoid N] [Finite M] {f : M →* N},
+      Function.Surjective f → P M → P N)
+    (prod : ∀ {M N : Type u} [Monoid M] [Monoid N], P M → P N → P (M × N))
+    (unit : P PUnit.{u + 1}) : Pseudovariety.{u} where
+  mem M _ := Finite M ∧ P M
+  finite_of_mem h := h.1
+  sub hf h := have := h.1; ⟨.of_injective _ hf, sub hf h.2⟩
+  quot hf h := have := h.1; ⟨.of_surjective _ hf, quot hf h.2⟩
+  prod hM hN := have := hM.1; have := hN.1; ⟨inferInstance, prod hM.2 hN.2⟩
+  memUnit := ⟨inferInstance, unit⟩
+
+@[simp] theorem mem_ofPred {P sub quot prod unit} {M : Type u} [Monoid M] :
+    (ofPred P sub quot prod unit).mem M ↔ Finite M ∧ P M := Iff.rfl
 
 theorem mem_of_mulEquiv {M N : Type u} [Monoid M] [Monoid N] (e : M ≃* N) (h : V.mem M) :
     V.mem N :=
@@ -172,6 +206,11 @@ instance : CompleteLattice Pseudovariety.{u} :=
   completeLatticeOfInf _ fun _ ↦ ⟨fun V hV _ _ hM ↦ hM.2 V hV,
     fun V hV M _ hM ↦ mem_sInf.2 ⟨V.finite_of_mem hM, fun _ hW ↦ hV hW M hM⟩⟩
 
+@[simp] theorem mem_inf {V W : Pseudovariety.{u}} {M : Type u} [Monoid M] :
+    (V ⊓ W).mem M ↔ V.mem M ∧ W.mem M :=
+  ⟨fun h ↦ ⟨h.2 V (Set.mem_insert _ _), h.2 W (Set.mem_insert_of_mem _ rfl)⟩,
+    fun h ↦ ⟨V.finite_of_mem h.1, by rintro X (rfl | rfl); exacts [h.1, h.2]⟩⟩
+
 /-- The greatest pseudovariety consists of all finite monoids. -/
 @[simp] theorem mem_top {M : Type u} [Monoid M] : (⊤ : Pseudovariety.{u}).mem M ↔ Finite M :=
   ⟨And.left, fun h ↦ ⟨h, fun _ h ↦ h.elim⟩⟩
@@ -202,13 +241,9 @@ end Pseudovariety
 
 /-- The pseudovariety of finite aperiodic monoids, the algebraic counterpart of the star-free
 languages. -/
-def aperiodicVariety : Pseudovariety.{u} where
-  mem M _ := Finite M ∧ IsAperiodic M
-  finite_of_mem h := h.1
-  sub hf h := have := h.1; ⟨.of_injective _ hf, h.2.of_injective hf⟩
-  quot hf h := have := h.1; ⟨.of_surjective _ hf, h.2.of_surjective hf⟩
-  prod hM hN := have := hM.1; have := hN.1; ⟨inferInstance, hM.2.prod hN.2⟩
-  memUnit := ⟨inferInstance, IsAperiodic.of_subsingleton⟩
+def aperiodicVariety : Pseudovariety.{u} :=
+  .ofPred @IsAperiodic (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
+    (fun hM hN ↦ hM.prod hN) IsAperiodic.of_subsingleton
 
 @[simp] theorem mem_aperiodicVariety {M : Type u} [Monoid M] :
     aperiodicVariety.mem M ↔ Finite M ∧ IsAperiodic M := Iff.rfl
@@ -253,6 +288,29 @@ instance : PartialOrder Pseudovariety.{u} where
   le_trans _ _ _ h₁ h₂ S _ h := h₂ S (h₁ S h)
   le_antisymm _ _ h₁ h₂ := ext fun S _ ↦ ⟨h₁ S, h₂ S⟩
 
+theorem le_def {V W : Pseudovariety.{u}} :
+    V ≤ W ↔ ∀ (S : Type u) [Semigroup S], V.mem S → W.mem S := Iff.rfl
+
+/-- The pseudovariety of the finite semigroups satisfying `P`, for a property `P` that passes to
+subsemigroups, to quotients of finite semigroups and to binary products, and holds of the trivial
+semigroup. -/
+def ofPred (P : ∀ (S : Type u) [Semigroup S], Prop)
+    (sub : ∀ {S T : Type u} [Semigroup S] [Semigroup T] {f : S →ₙ* T},
+      Function.Injective f → P T → P S)
+    (quot : ∀ {S T : Type u} [Semigroup S] [Semigroup T] [Finite S] {f : S →ₙ* T},
+      Function.Surjective f → P S → P T)
+    (prod : ∀ {S T : Type u} [Semigroup S] [Semigroup T], P S → P T → P (S × T))
+    (unit : P PUnit.{u + 1}) : Pseudovariety.{u} where
+  mem S _ := Finite S ∧ P S
+  finite_of_mem h := h.1
+  sub hf h := have := h.1; ⟨.of_injective _ hf, sub hf h.2⟩
+  quot hf h := have := h.1; ⟨.of_surjective _ hf, quot hf h.2⟩
+  prod hS hT := have := hS.1; have := hT.1; ⟨inferInstance, prod hS.2 hT.2⟩
+  memUnit := ⟨inferInstance, unit⟩
+
+@[simp] theorem mem_ofPred {P sub quot prod unit} {S : Type u} [Semigroup S] :
+    (ofPred P sub quot prod unit).mem S ↔ Finite S ∧ P S := Iff.rfl
+
 theorem mem_of_mulEquiv {S T : Type u} [Semigroup S] [Semigroup T] (e : S ≃* T) (h : V.mem S) :
     V.mem T :=
   V.quot (f := e.toMulHom) e.surjective h
@@ -275,36 +333,52 @@ theorem mem_quotient_inf {S : Type u} [Semigroup S] {c d : Con S} (hc : V.mem c.
     rw [Con.ker_prodMulHom, Con.ker_mkMulHom_eq, Con.ker_mkMulHom_eq]
   exact V.mem_quotient_of_le h (V.mem_quotient_ker _ (V.prod hc hd))
 
+/-! ### The lattice of pseudovarieties -/
+
+instance : InfSet Pseudovariety.{u} where
+  sInf s :=
+    { mem S := Finite S ∧ ∀ V ∈ s, V.mem S
+      finite_of_mem h := h.1
+      sub hf h := have := h.1; ⟨.of_injective _ hf, fun V hV ↦ V.sub hf (h.2 V hV)⟩
+      quot hf h := have := h.1; ⟨.of_surjective _ hf, fun V hV ↦ V.quot hf (h.2 V hV)⟩
+      prod hS hT := have := hS.1; have := hT.1
+        ⟨inferInstance, fun V hV ↦ V.prod (hS.2 V hV) (hT.2 V hV)⟩
+      memUnit := ⟨inferInstance, fun V _ ↦ V.memUnit⟩ }
+
+theorem mem_sInf {s : Set Pseudovariety.{u}} {S : Type u} [Semigroup S] :
+    (sInf s).mem S ↔ Finite S ∧ ∀ V ∈ s, V.mem S := Iff.rfl
+
+instance : CompleteLattice Pseudovariety.{u} :=
+  completeLatticeOfInf _ fun _ ↦ ⟨fun V hV _ _ hS ↦ hS.2 V hV,
+    fun V hV S _ hS ↦ mem_sInf.2 ⟨V.finite_of_mem hS, fun _ hW ↦ hV hW S hS⟩⟩
+
+@[simp] theorem mem_inf {V W : Pseudovariety.{u}} {S : Type u} [Semigroup S] :
+    (V ⊓ W).mem S ↔ V.mem S ∧ W.mem S :=
+  ⟨fun h ↦ ⟨h.2 V (Set.mem_insert _ _), h.2 W (Set.mem_insert_of_mem _ rfl)⟩,
+    fun h ↦ ⟨V.finite_of_mem h.1, by rintro X (rfl | rfl); exacts [h.1, h.2]⟩⟩
+
+/-- The greatest pseudovariety consists of all finite semigroups. -/
+@[simp] theorem mem_top {S : Type u} [Semigroup S] : (⊤ : Pseudovariety.{u}).mem S ↔ Finite S :=
+  ⟨And.left, fun h ↦ ⟨h, fun _ h ↦ h.elim⟩⟩
+
 end Pseudovariety
 
 /-! ### The bundled pseudovarieties -/
 
 /-- The pseudovariety **D** of definite semigroups. -/
-def definiteVariety : Pseudovariety.{u} where
-  mem S _ := Finite S ∧ IsDefinite S
-  finite_of_mem h := h.1
-  sub hf h := have := h.1; ⟨.of_injective _ hf, h.2.of_injective hf⟩
-  quot hf h := have := h.1; ⟨.of_surjective _ hf, h.2.of_surjective hf⟩
-  prod hS hT := have := hS.1; have := hT.1; ⟨inferInstance, hS.2.prod hT.2⟩
-  memUnit := ⟨inferInstance, fun _ _ _ ↦ rfl⟩
+def definiteVariety : Pseudovariety.{u} :=
+  .ofPred @IsDefinite (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
+    (fun hS hT ↦ hS.prod hT) fun _ _ _ ↦ rfl
 
 /-- The pseudovariety **K** of reverse definite semigroups. -/
-def reverseDefiniteVariety : Pseudovariety.{u} where
-  mem S _ := Finite S ∧ IsReverseDefinite S
-  finite_of_mem h := h.1
-  sub hf h := have := h.1; ⟨.of_injective _ hf, h.2.of_injective hf⟩
-  quot hf h := have := h.1; ⟨.of_surjective _ hf, h.2.of_surjective hf⟩
-  prod hS hT := have := hS.1; have := hT.1; ⟨inferInstance, hS.2.prod hT.2⟩
-  memUnit := ⟨inferInstance, fun _ _ _ ↦ rfl⟩
+def reverseDefiniteVariety : Pseudovariety.{u} :=
+  .ofPred @IsReverseDefinite (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
+    (fun hS hT ↦ hS.prod hT) fun _ _ _ ↦ rfl
 
 /-- The pseudovariety **LI** of locally trivial semigroups. -/
-def locallyTrivialVariety : Pseudovariety.{u} where
-  mem S _ := Finite S ∧ IsLocallyTrivial S
-  finite_of_mem h := h.1
-  sub hf h := have := h.1; ⟨.of_injective _ hf, h.2.of_injective hf⟩
-  quot hf h := have := h.1; ⟨.of_surjective _ hf, h.2.of_surjective hf⟩
-  prod hS hT := have := hS.1; have := hT.1; ⟨inferInstance, hS.2.prod hT.2⟩
-  memUnit := ⟨inferInstance, fun _ _ _ ↦ rfl⟩
+def locallyTrivialVariety : Pseudovariety.{u} :=
+  .ofPred @IsLocallyTrivial (fun hf h ↦ h.of_injective hf) (fun hf h ↦ h.of_surjective hf)
+    (fun hS hT ↦ hS.prod hT) fun _ _ _ ↦ rfl
 
 @[simp] theorem mem_definiteVariety {S : Type u} [Semigroup S] :
     definiteVariety.mem S ↔ Finite S ∧ IsDefinite S := Iff.rfl
