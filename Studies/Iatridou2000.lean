@@ -7,7 +7,7 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Order.Disjoint
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Iatridou (2000): The grammatical ingredients of counterfactuality

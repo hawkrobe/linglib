@@ -3,7 +3,7 @@ module
 public import Linglib.Logic.Assignment
 public import Linglib.Logic.Modal.Index.Defs
 public import Linglib.Data.Examples.Ogihara1989
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.PredicateAbstraction

@@ -5,7 +5,7 @@ public import Linglib.Languages.Georgian.Agreement
 public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Data.Examples.Marantz1991
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Marantz (1991): Case and Licensing

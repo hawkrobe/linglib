@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.JereticEtAl2025
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Determiners
 public import Linglib.Semantics.Alternatives.Structural

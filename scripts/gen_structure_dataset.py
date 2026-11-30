@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/gen_structure_dataset.py <AuthorYear>
-    python3 scripts/gen_structure_dataset.py --all            # regenerate every paper
+    python3 scripts/gen_structure_dataset.py --all            # every imported paper
     python3 scripts/gen_structure_dataset.py --check [<P>]    # verify sync, no writes
 
 Reads   Linglib/Data/StructureDataset/<AuthorYear>.json
@@ -20,28 +20,23 @@ JSON file format, the CLDF StructureDataset tables under CLDF column names:
                        "Lineage": "Afro-Asiatic, Berber"}],
     "ParameterTable": [{"ID": "cmpr_typ", "Name": "CMPR TYP", "Lean": "CmprTyp",
                         "Description": "..."}],
-                       # a parameter may add "Codes": "<parameter ID>" to take that one's codes,
-                       # and "Index": "<parameter ID>" to be a constructor of that one's type
+                       # a parameter may add "Codes": "<parameter ID>" to take that one's codes
     "CodeTable": [{"ID": "cmpr_typ_ex", "Parameter_ID": "cmpr_typ", "Name": "EX",
                    "Lean": "exceed", "Description": "..."}],
     "ValueTable": [{"Language_ID": "tamashek", "Parameter_ID": "cmpr_typ",
                     "Code_ID": "cmpr_typ_st", "Contribution_ID": "broad_sample",
-                    "Questionable": false, "Optional": false, "Minor": false}]
+                    "Questionable": false, "Optional": false}]
   }
 
 Each contribution is one table of the source, and languages, parameters and codes are shared
-among them. `Glottocode` may be null, with a `comment` saying why. A parameter's `Lean` is the
+among them. `Glottocode` may be null, with a `comment` saying why; otherwise it is a row of the
+language table `Linglib/Data/languages.csv`, no two languages of a sample share one, and
+it is emitted under its name in `namespace Glottocode`. A parameter's `Lean` is the
 name of its generated type, a code's `Lean` the name of its constructor, and a contribution's
 `Lean` the name of its list of rows. A parameter with `Codes` declares no codes of its own: its
 values take the codes of the parameter it names, which declares none of its own `Codes`, and its
 field has that parameter's type; a parameter whose codes others take and which has no values is
-emitted as a type with no field. A parameter with `Index` is one of a family the source tabulates
-side by side, as the columns of a table are: it names an earlier parameter with no codes and no
-values, whose type gets a constructor for each member, named by the member's `Lean` with a lower
-first letter and documented by its `Name` and `Description`. The members of an index take the
-codes of one parameter, and a row has one field for the index, a function from its type to the
-lists of codes, in place of a field for each member. `Minor` marks a code the source qualifies as holding of only
-some of the language's items. Within a contribution each language becomes one row with a
+emitted as a type with no field. Within a contribution each language becomes one row with a
 list-valued field per parameter, the rows in the order of the language's first value and the
 values in the order of the `ValueTable`. `Value` (the printed form, where it differs from the
 code's `Name`), `comment` (any table) and `Lineage` are validated and not emitted. The generator
@@ -55,13 +50,14 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from data_module import settle  # noqa: E402
+from gen_languages import LANGUAGES, glottocode_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JSON_DIR = ROOT / "Linglib" / "Data" / "StructureDataset"
 BIB = ROOT / "references.bib"
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-GLOTTO_RE = re.compile(r"^[a-z0-9]{4}[0-9]{4}$")
 TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 CTOR_RE = re.compile(r"^[a-z][A-Za-z0-9]*$")
 SOURCE_RE = re.compile(r"^\s*([^\[\]\s]+)\s*(?:\[(.*)\])?\s*$")
@@ -71,10 +67,10 @@ KEYWORDS = {"def", "if", "then", "else", "do", "fun", "let", "in", "at", "by", "
 
 TABLES = {"ContributionTable": {"ID", "Name", "Lean", "Source", "Description", "comment"},
           "LanguageTable": {"ID", "Name", "Glottocode", "Lineage", "comment"},
-          "ParameterTable": {"ID", "Name", "Lean", "Description", "Codes", "Index", "comment"},
+          "ParameterTable": {"ID", "Name", "Lean", "Description", "Codes", "comment"},
           "CodeTable": {"ID", "Parameter_ID", "Name", "Lean", "Description", "comment"},
           "ValueTable": {"Language_ID", "Parameter_ID", "Code_ID", "Contribution_ID", "Value",
-                         "Questionable", "Optional", "Minor", "comment"}}
+                         "Questionable", "Optional", "comment"}}
 
 
 def fail(msg: str):
@@ -152,23 +148,8 @@ def emit_module(paper: str, data: dict) -> str:
         req(r, "Name", where)
         if "Codes" in r and (r["Codes"] not in params or "Codes" in params[r["Codes"]]):
             fail(f"{where}: Codes must name an earlier parameter with codes of its own")
-        if "Index" in r:
-            ix = params.get(r["Index"])
-            if ix is None or "Codes" in ix or "Index" in ix:
-                fail(f"{where}: Index must name an earlier parameter with no Codes or Index")
-            if "Codes" not in r:
-                fail(f"{where}: a member of an index takes its codes from another parameter")
-            if any(params[m]["Codes"] != r["Codes"] for m in ix["members"]):
-                fail(f"{where}: the members of an index take the codes of one parameter")
-            ctor = lower_first(r["Lean"])
-            if ctor in KEYWORDS or ctor in [lower_first(params[m]["Lean"]) for m in ix["members"]]:
-                fail(f"{where}: Lean {r['Lean']!r} does not give a fresh constructor name")
-            ix["members"].append(pid)
-        params[pid] = {**r, "codes": [], "members": []}
+        params[pid] = {**r, "codes": []}
     owner = {pid: p.get("Codes", pid) for pid, p in params.items()}
-    for pid, p in params.items():
-        if p["members"] and any(owner[q] == pid for q in params if q != pid):
-            fail(f"parameter {pid!r}: an index has no codes for another parameter to take")
     codes = {}
     for r in data.get("CodeTable") or []:
         where = f"code {r.get('ID')!r}"
@@ -181,8 +162,6 @@ def emit_module(paper: str, data: dict) -> str:
             fail(f"{where}: parameter {pid!r} not in ParameterTable")
         if owner[pid] != pid:
             fail(f"{where}: parameter {pid!r} takes the codes of {owner[pid]!r}")
-        if params[pid]["members"]:
-            fail(f"{where}: parameter {pid!r} is an index and has no codes")
         ctor = req(r, "Lean", where)
         if not CTOR_RE.match(ctor) or ctor in KEYWORDS:
             fail(f"{where}: Lean {ctor!r} is not a constructor name")
@@ -193,6 +172,8 @@ def emit_module(paper: str, data: dict) -> str:
         params[pid]["codes"].append(r)
 
     langs = {}
+    glottocodes = glottocode_names()
+    coded = {}
     for r in data.get("LanguageTable") or []:
         where = f"language {r.get('ID')!r}"
         check_keys(r, "LanguageTable", where)
@@ -203,8 +184,13 @@ def emit_module(paper: str, data: dict) -> str:
         if g is None:
             if not r.get("comment"):
                 fail(f"{where}: a language without a Glottocode needs a comment saying why")
-        elif not (isinstance(g, str) and GLOTTO_RE.match(g)):
-            fail(f"{where}: Glottocode {g!r} is not a Glottocode")
+        elif g not in glottocodes:
+            fail(f"{where}: Glottocode {g!r} is not in {LANGUAGES.relative_to(ROOT)}; check it "
+                 f"against Glottolog and run scripts/gen_languages.py --sync")
+        elif g in coded:
+            fail(f"{where}: Glottocode {g!r} is also that of language {coded[g]!r}")
+        else:
+            coded[g] = lid
         req(r, "Name", where)
         if lid in [c["Lean"] for c in contribs.values()]:
             fail(f"{where}: ID {lid!r} is the Lean name of a contribution")
@@ -220,74 +206,52 @@ def emit_module(paper: str, data: dict) -> str:
             fail(f"{where}: language {lid!r} not in LanguageTable")
         if pid not in params:
             fail(f"{where}: parameter {pid!r} not in ParameterTable")
-        if params[pid]["members"]:
-            fail(f"{where}: parameter {pid!r} is an index and has no values")
         if cid not in codes or codes[cid]["Parameter_ID"] != owner[pid]:
             fail(f"{where}: code {cid!r} is not a code of {pid!r}")
         if con not in contribs:
             fail(f"{where}: contribution {con!r} not in ContributionTable")
-        for flag in ("Questionable", "Optional", "Minor"):
+        for flag in ("Questionable", "Optional"):
             if flag in r and not isinstance(r[flag], bool):
                 fail(f"{where}: {flag} must be a boolean")
         valued.add(pid)
         row = contribs[con]["rows"].setdefault(lid, {p: [] for p in params})
         row[pid].append(f"⟨.{codes[cid]['Lean']}, {str(r.get('Questionable', False)).lower()}, "
-                        f"{str(r.get('Optional', False)).lower()}, "
-                        f"{str(r.get('Minor', False)).lower()}⟩")
+                        f"{str(r.get('Optional', False)).lower()}⟩")
     unused = set(langs) - {lid for c in contribs.values() for lid in c["rows"]}
     if unused:
         fail(f"languages without values: {sorted(unused)}")
 
     taken = {owner[q] for q in params if owner[q] != q}
-    fielded = [pid for pid, p in params.items()
-               if "Index" not in p and (p["members"] or pid in valued or pid not in taken)]
+    fielded = [pid for pid in params if pid in valued or pid not in taken]
     out = []
     for p in params.values():
         if "Codes" in p:
-            continue
-        if p["members"]:
-            ctors = "\n".join(
-                f"  /-- `{doc(params[m]['Name'], m)}`: {doc(params[m].get('Description', ''), m)} -/\n"
-                f"  | {lower_first(params[m]['Lean'])}" for m in p["members"])
-            out.append(f"/-- {p['Name']}: {doc(p.get('Description', ''), p['ID'])} -/\n"
-                       f"inductive {p['Lean']} where\n{ctors}\n"
-                       f"  deriving DecidableEq, Repr, Fintype")
             continue
         ctors = "\n".join(f"  /-- `{doc(c['Name'], c['ID'])}`: {doc(c.get('Description', ''), c['ID'])} -/\n"
                           f"  | {c['Lean']}" for c in p["codes"])
         out.append(f"/-- {p['Name']}: {doc(p.get('Description', ''), p['ID'])} -/\n"
                    f"inductive {p['Lean']} where\n{ctors}\n  deriving DecidableEq, Repr")
-    def field_type(pid):
-        p = params[pid]
-        if p["members"]:
-            return f"{p['Lean']} → List (Coded {params[owner[p['members'][0]]]['Lean']})"
-        return f"List (Coded {params[owner[pid]]['Lean']})"
     fields = "\n".join(f"  /-- The codes for {params[pid]['Name']}. -/\n  "
-                       f"{lower_first(params[pid]['Lean'])} : {field_type(pid)}" for pid in fielded)
-    indexed = any(p["members"] for p in params.values())
+                       f"{lower_first(params[pid]['Lean'])} : List (Coded {params[owner[pid]]['Lean']})"
+                       for pid in fielded)
     out.append(f"/-- A row of a sample: a language with its codes for each parameter. -/\n"
                f"structure Row where\n  /-- The language. -/\n  language : Language\n{fields}"
-               + ("" if indexed else "\n  deriving DecidableEq, Repr"))
+               "\n  deriving DecidableEq, Repr")
     for lid, r in langs.items():
-        g = f"some {lean_string(r['Glottocode'])}" if r.get("Glottocode") else "none"
+        g = f"some .{glottocodes[r['Glottocode']]}" if r.get("Glottocode") else "none"
         out.append(f"def {lid} : Language :=\n  {{ id := {lean_string(lid)}, "
                    f"name := {lean_string(r['Name'])}, glottocode := {g} }}")
     for c in contribs.values():
         rows = []
         for lid, vals in c["rows"].items():
-            def value(p):
-                if not params[p]["members"]:
-                    return f"[{', '.join(vals[p])}]"
-                return "fun" + "".join(f"\n      | .{lower_first(params[m]['Lean'])} => "
-                                       f"[{', '.join(vals[m])}]" for m in params[p]["members"])
-            vs = ",\n    ".join(f"{lower_first(params[p]['Lean'])} := {value(p)}" for p in fielded)
+            vs = ",\n    ".join(f"{lower_first(params[p]['Lean'])} := [{', '.join(vals[p])}]" for p in fielded)
             rows.append(f"  {{ language := {lid},\n    {vs} }}")
         out.append(f"/-- {doc(c['Description'], c['ID'])} The rows of {c['Name']}, in the order "
                    f"of the source ({c['source']}). -/\n"
                    f"def {c['Lean']} : List Row := [\n" + ",\n".join(rows) + "]")
     body = "\n\n".join(out)
-    imports = "import Linglib.Data.StructureDataset.Schema\n" + (
-        "import Mathlib.Tactic.DeriveFintype\n" if indexed else "")
+    imports = ("import Linglib.Data.Languages\n"
+               "import Linglib.Data.StructureDataset.Schema\n")
     return f"""{imports}
 /-!
 # `{paper}`: language samples
@@ -307,7 +271,7 @@ end {paper}.StructureDataset
 """
 
 
-def process(paper: str, check: bool) -> bool:
+def process(paper: str, check: bool, named: bool) -> bool:
     path = JSON_DIR / f"{paper}.json"
     if not path.exists():
         sys.stderr.write(f"FATAL: {path.relative_to(ROOT)} not found\n")
@@ -317,33 +281,23 @@ def process(paper: str, check: bool) -> bool:
     except (ValueError, json.JSONDecodeError) as e:
         sys.stderr.write(f"FATAL: {path.relative_to(ROOT)}: {e}\n")
         sys.exit(1)
-    target = JSON_DIR / f"{paper}.lean"
-    in_sync = target.exists() and target.read_text(encoding="utf-8") == text
-    rel = target.relative_to(ROOT)
-    if check:
-        if in_sync:
-            sys.stdout.write(f"[check] {rel} in sync\n")
-        else:
-            sys.stderr.write(f"[check] DRIFT: {rel}; run scripts/gen_structure_dataset.py {paper}\n")
-        return in_sync
-    if not in_sync:
-        target.write_text(text, encoding="utf-8")
-    sys.stdout.write(f"[gen] {rel} {'unchanged' if in_sync else 'written'}\n")
-    return True
+    return settle(JSON_DIR / f"{paper}.lean", text, check, named,
+                  "scripts/gen_structure_dataset.py")
 
 
 def main():
     args = sys.argv[1:]
     check = "--check" in args
     args = [a for a in args if a != "--check"]
-    if args == ["--all"] or (not args and check):
+    every = args == ["--all"] or (not args and check)
+    if every:
         papers = sorted(p.stem for p in JSON_DIR.glob("*.json"))
     elif len(args) == 1 and not args[0].startswith("-"):
         papers = args
     else:
         sys.stderr.write(__doc__)
         sys.exit(1)
-    if not all([process(p, check) for p in papers]):
+    if not all([process(p, check, not every) for p in papers]):
         sys.exit(1)
 
 

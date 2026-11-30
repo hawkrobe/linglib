@@ -10,7 +10,7 @@ public import Linglib.Discourse.Bias
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Mathlib.Data.Fintype.Sigma
 
 /-!

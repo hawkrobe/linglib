@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Data.Languages
 public import Linglib.Data.StructureDataset.Schema
 
 /-!
@@ -55,22 +56,22 @@ structure Row where
   deriving DecidableEq, Repr
 
 def american : Language :=
-  { id := "american", name := "Mainstream American", glottocode := some "stan1293" }
+  { id := "american", name := "Mainstream American", glottocode := some .english }
 
 def samoan : Language :=
-  { id := "samoan", name := "Samoan", glottocode := some "samo1305" }
+  { id := "samoan", name := "Samoan", glottocode := some .samoan }
 
 /-- Verbal strategies that constitute mothering. The rows of Figure 14.3, in the order of the source (ochs-1992, Figure 14.3, p. 347). -/
 def figure143 : List Row := [
   { language := american,
-    orientation := [⟨.childCentered, false, false, false⟩],
-    production := [⟨.extensiveSimplification, false, false, false⟩],
-    interpretive := [⟨.expressGuess, false, false, false⟩],
-    praising := [⟨.unidirectional, false, false, false⟩] },
+    orientation := [⟨.childCentered, false, false⟩],
+    production := [⟨.extensiveSimplification, false, false⟩],
+    interpretive := [⟨.expressGuess, false, false⟩],
+    praising := [⟨.unidirectional, false, false⟩] },
   { language := samoan,
-    orientation := [⟨.otherCentered, false, false, false⟩],
-    production := [⟨.littleSimplification, false, false, false⟩],
-    interpretive := [⟨.displayMinimalGrasp, false, false, false⟩],
-    praising := [⟨.bidirectional, false, false, false⟩] }]
+    orientation := [⟨.otherCentered, false, false⟩],
+    production := [⟨.littleSimplification, false, false⟩],
+    interpretive := [⟨.displayMinimalGrasp, false, false⟩],
+    praising := [⟨.bidirectional, false, false⟩] }]
 
 end Ochs1992.StructureDataset

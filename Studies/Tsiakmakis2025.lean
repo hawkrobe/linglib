@@ -7,7 +7,7 @@ public import Linglib.Languages.Greek.StandardModern.PolarityItems
 public import Linglib.Data.Examples.Tsiakmakis2025
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Tsiakmakis (2025): On the Non-Homogeneity of Expletive Negation in Greek and Beyond

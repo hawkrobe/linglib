@@ -47,6 +47,9 @@ jobs:
       - name: Check generated PHOIBLE data
         run: python3 scripts/gen_phoible.py --check
 
+      - name: Check generated language table
+        run: python3 scripts/gen_languages.py --check
+
       - name: Check generated example data
         run: python3 scripts/gen_examples.py --check
 
@@ -59,17 +62,8 @@ jobs:
       - name: Check generated language sample data
         run: python3 scripts/gen_structure_dataset.py --check
 
-      - name: Check generated word order data
-        run: python3 scripts/gen_word_order.py --check
-
-      - name: Check generated word order corpus data
-        run: python3 scripts/gen_word_order_corpus.py --check
-
       - name: Check generated hiatus data
         run: python3 scripts/gen_hiatus.py --check
-
-      - name: Check generated dependency length data
-        run: python3 scripts/gen_ud_deplength.py --check
 
       - name: Check example literals in studies
         run: python3 scripts/check_examples.py

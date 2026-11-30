@@ -9,7 +9,7 @@ public import Linglib.Languages.Romance.Italian.Agreement
 public import Linglib.Languages.Farsi.Agreement
 public import Linglib.Languages.Tagalog.Agreement
 public import Linglib.Data.Examples.AlexeyenkoZeijlstra2025
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.StructureDataset.AlexeyenkoZeijlstra2025
 public import Mathlib.Data.List.Permutation
 
@@ -324,6 +324,11 @@ exactly when the analysis makes it possible. -/
 theorem table3_predicted :
     ∀ r ∈ table3, ∀ l : Language, r.language.glottocode = some l.glottocode →
       ∀ o ∈ r.adjectiveOrder, (l.Possible o.code ↔ ∃ i ∈ r.intervention, i.code = .possible) := by
+  decide +kernel
+
+-- Table 3
+theorem exists_mem_table3 : ∀ l : Language, l ≠ .japanese →
+    ∃ r ∈ table3, r.language.glottocode = some l.glottocode := by
   decide +kernel
 
 -- Table 3

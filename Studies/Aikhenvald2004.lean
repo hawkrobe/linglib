@@ -15,7 +15,7 @@ public import Linglib.Languages.WestGreenlandic.Evidentiality
 public import Linglib.Languages.Georgian.Evidentiality
 public import Linglib.Data.Examples.Aikhenvald2004
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Aikhenvald (2004): Evidentiality

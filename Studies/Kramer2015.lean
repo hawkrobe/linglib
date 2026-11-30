@@ -5,7 +5,7 @@ public import Linglib.Morphology.DistributedMorphology.VocabularyInsertion.Basic
 public import Linglib.Data.UD.Features
 public import Linglib.Data.Examples.Kramer2015
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Kramer (2015): The Morphosyntax of Gender

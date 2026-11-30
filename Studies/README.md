@@ -43,7 +43,8 @@ links, which index every file that cites a given entry of `references.bib`.
 ## Example data
 
 Per-paper example sentences are generated from `Linglib/Data/Examples/{AuthorYear}.json` into the
-module `Linglib/Data/Examples/{AuthorYear}.lean`, which declares `namespace {AuthorYear}.Examples`.
+module `Linglib/Data/Examples/{AuthorYear}.lean`, which declares `namespace {AuthorYear}.Examples`
+and exists while the study imports it (`python3 scripts/gen_examples.py {AuthorYear}` writes it).
 The study imports it (`import Linglib.Data.Examples.{AuthorYear}`) and refers to `Examples.all`,
 `Examples.ex29a`, and so on inside its own namespace.
 

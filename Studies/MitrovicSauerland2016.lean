@@ -18,7 +18,7 @@ public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Mitrović and Sauerland (2016): Two Conjunctions Are Better Than One

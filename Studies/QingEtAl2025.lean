@@ -10,7 +10,7 @@ public import Linglib.Languages.Turkish.Verbs
 public import Linglib.Languages.Romance.Spanish.Verbs
 public import Linglib.Data.Examples.QingEtAl2025
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Qing et al. (2026): When Can Nonveridical Preferential Attitude Predicates Take Questions?

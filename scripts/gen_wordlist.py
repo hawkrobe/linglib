@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/gen_wordlist.py <AuthorYear>
-    python3 scripts/gen_wordlist.py --all                   # regenerate every paper
+    python3 scripts/gen_wordlist.py --all                   # every imported paper
     python3 scripts/gen_wordlist.py --check [<AuthorYear>]  # verify sync, no writes
     python3 scripts/gen_wordlist.py --fmt [<AuthorYear>]    # canonical JSON format
 
@@ -79,9 +79,12 @@ import textwrap
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from data_module import settle  # noqa: E402
+from gen_languages import known_languages  # noqa: E402
 from judgments import MARK  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+KNOWN_LANGUAGES = known_languages()
 JSON_DIR = ROOT / "Linglib" / "Data" / "Wordlist"
 UD_FEATURES = ROOT / "Linglib" / "Data" / "UD" / "Features.lean"
 UD_UPOS = ROOT / "Linglib" / "Data" / "UD" / "UPOS.lean"
@@ -90,7 +93,6 @@ BIB = ROOT / "references.bib"
 WIDTH = 100  # the column the emitted lines stay within, where the names allow
 
 ID_RE = re.compile(r"^[a-zA-Z0-9_\-]+$")  # CLDF 1.3 `id` format
-GLOTTO_RE = re.compile(r"^[a-z0-9]{4}[0-9]{4}$")
 SOURCE_RE = re.compile(r"^\s*([^\[\]\s]+)\s*(?:\[(.*)\])?\s*$")
 TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 CTOR_RE = re.compile(r"^[a-z][A-Za-z0-9_]*$")
@@ -424,8 +426,9 @@ class Module:
             lid = req_id(r, "ID", "LexemeTable row")
             where = f"lexeme {lid!r}"
             g = req(r, "Language_ID", where)
-            if not GLOTTO_RE.match(g):
-                fail(f"{where}: Language_ID {g!r} is not a Glottocode")
+            if g not in KNOWN_LANGUAGES:
+                fail(f"{where}: Language_ID {g!r} is not in the language table "
+                     f"Linglib/Data/languages.csv")
             pid = req(r, "Parameter_ID", where)
             if pid not in params:
                 fail(f"{where}: Parameter_ID {pid!r} not in ParameterTable")
@@ -863,26 +866,14 @@ def load(paper: str) -> dict:
     return data
 
 
-def process(paper: str, check: bool) -> bool:
+def process(paper: str, check: bool, named: bool) -> bool:
     path = JSON_DIR / f"{paper}.json"
     try:
         text = as_module_if_possible(Module(paper, load(paper)).emit())
     except ValueError as e:
         sys.stderr.write(f"FATAL: {path.relative_to(ROOT)}: {e}\n")
         sys.exit(1)
-    target = JSON_DIR / f"{paper}.lean"
-    in_sync = target.exists() and target.read_text(encoding="utf-8") == text
-    rel = target.relative_to(ROOT)
-    if check:
-        if in_sync:
-            sys.stdout.write(f"[check] {rel} in sync\n")
-        else:
-            sys.stderr.write(f"[check] DRIFT: {rel}; run scripts/gen_wordlist.py {paper}\n")
-        return in_sync
-    if not in_sync:
-        target.write_text(text, encoding="utf-8")
-    sys.stdout.write(f"[gen] {rel} {'unchanged' if in_sync else 'written'}\n")
-    return True
+    return settle(JSON_DIR / f"{paper}.lean", text, check, named, "scripts/gen_wordlist.py")
 
 
 def _j(v) -> str:
@@ -946,14 +937,15 @@ def main():
     check = "--check" in args
     do_fmt = "--fmt" in args
     args = [a for a in args if a not in ("--check", "--fmt")]
-    if args == ["--all"] or (not args and (check or do_fmt)):
+    every = args == ["--all"] or (not args and (check or do_fmt))
+    if every:
         papers = sorted(p.stem for p in JSON_DIR.glob("*.json"))
     elif len(args) == 1 and not args[0].startswith("-"):
         papers = args
     else:
         sys.stderr.write(__doc__)
         sys.exit(1)
-    run = fmt if do_fmt else (lambda p: process(p, check))
+    run = fmt if do_fmt else (lambda p: process(p, check, not every))
     if not all([run(p) for p in papers]):
         sys.exit(1)
 

@@ -4,7 +4,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Order.Monotone.Defs
 public import Linglib.Data.Examples.Sorace2000
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Languages.Dutch.Verbs
 public import Linglib.Languages.German.Verbs
 public import Linglib.Languages.Romance.French.Verbs

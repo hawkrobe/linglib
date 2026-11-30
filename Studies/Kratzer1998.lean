@@ -8,7 +8,7 @@ public import Linglib.Languages.English.Tense
 public import Linglib.Languages.German.Tense
 public import Linglib.Data.Examples.Kratzer1998
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Kratzer (1998): More Structural Analogies between Pronouns and Tenses

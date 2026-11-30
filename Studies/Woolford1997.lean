@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Data.List.Find
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
 public import Linglib.Languages.NezPerce.Case

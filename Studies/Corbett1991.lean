@@ -24,7 +24,7 @@ public import Linglib.Languages.Slavic.Slovenian.Gender
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Corbett1991
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Corbett (1991): Gender

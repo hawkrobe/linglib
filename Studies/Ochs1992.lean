@@ -303,9 +303,9 @@ theorem rows_figure_14_3 (hη : ∀ s : Strategy, ExclusivelyIndexes η s s.orie
   simp only [figure143, List.mem_cons, List.not_mem_nil, or_false] at hr hr'
   rcases hr with rfl | rfl <;> rcases hr' with rfl | rfl
   · exact absurd rfl hne
-  · rw [orientation_figure143 _ (by simp [figure143]) ⟨.childCentered, false, false, false⟩
+  · rw [orientation_figure143 _ (by simp [figure143]) ⟨.childCentered, false, false⟩
       (by simp) c hc]
-  · rw [orientation_figure143 _ (by simp [figure143]) ⟨.otherCentered, false, false, false⟩
+  · rw [orientation_figure143 _ (by simp [figure143]) ⟨.otherCentered, false, false⟩
       (by simp) c hc, hcompl]
     exact apply_compl_lt_iff (.singleton _)
   · exact absurd rfl hne

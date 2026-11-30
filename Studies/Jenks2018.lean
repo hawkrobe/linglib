@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Examples.Jenks2018
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Gloss
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Semantics.Reference.Description
 public import Linglib.Semantics.Reference.CovertShift
 public import Linglib.Languages.English.Determiners

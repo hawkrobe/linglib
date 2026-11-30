@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.Baker1985
 public import Linglib.Morphology.Morph.Attach
 public import Linglib.Syntax.Voice.Derivation
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Baker 1985: the Mirror Principle

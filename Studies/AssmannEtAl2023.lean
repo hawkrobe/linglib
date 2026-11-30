@@ -9,7 +9,7 @@ public import Studies.HartmannZimmermann2004
 public import Linglib.Languages.Hausa.Focus
 public import Linglib.Data.Examples.AssmannEtAl2023
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Assmann, Büring, Jordanoska and Prüller (2023): Towards a Theory of Morphosyntactic Focus Marking

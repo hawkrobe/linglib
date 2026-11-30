@@ -13,7 +13,7 @@ public import Linglib.Syntax.Feature.Person.Scale
 public import Linglib.Syntax.Voice.Causativization
 public import Linglib.Syntax.Clause.Relative
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Comrie (1989): Language Universals and Linguistic Typology

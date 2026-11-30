@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/gen_examples.py <AuthorYear>
-    python3 scripts/gen_examples.py --all                # regenerate every paper and the languages
+    python3 scripts/gen_examples.py --all                # every imported paper
     python3 scripts/gen_examples.py --check [<AuthorYear>]  # verify sync, no writes
     python3 scripts/gen_examples.py --fmt <AuthorYear>   # canonical JSON for one paper
 
@@ -65,16 +65,12 @@ Behavior:
   export). They are lists of characters, so that no theorem splits a string in the kernel.
 - Errors out on schema violations (a key that is not a field, an id outside
   the CLDF identifier characters `[A-Za-z0-9_-]`, a language that is neither
-  empty nor a Glottocode of `languages.csv`, unknown judgment value (also in
+  empty nor a Glottocode of `Linglib/Data/languages.csv`, unknown judgment value (also in
   `alsoJudged`),
   malformed gloss pair, missing id or source.bibkey).
 - Idempotent: re-running on unchanged JSON produces no diff.
 - `--check` regenerates in-memory and exits 1 on any drift (CI guard);
   writes nothing.
-- `--all` and a bare `--check` also generate (or verify) `Linglib/Data/Examples/Languages.lean`
-  from `languages.csv`: one `Glottocode` per row, in `namespace Glottocode`, named by its
-  Glottolog name in lowerCamelCase (`Glottocode.mandarinChinese`), so that a study names the
-  languages of its sample rather than typing their codes.
 - `--fmt` rewrites the named paper's JSON in canonical format. It needs a
   paper name (or `--all` for a PR whose subject is the reformat): most JSON
   files predate the formatter, and reformatting them all buries a diff.
@@ -155,20 +151,15 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from data_module import settle  # noqa: E402
+from gen_languages import LANGUAGES, LEAN_KEYWORDS, known_languages  # noqa: E402
 from judgments import MARK  # noqa: E402
 from lgr import glossed_morphemes, leipzig_pairs, lgr_conformance  # noqa: E402
 
 ROOT       = Path(__file__).resolve().parent.parent
 JSON_DIR   = ROOT / "Linglib" / "Data" / "Examples"
-LANGUAGES  = JSON_DIR / "languages.csv"
 CONTRIBUTIONS = JSON_DIR / "contributions.csv"
 METHODS = ("elicitation", "corpus", "experiment", "description")
-
-
-def known_languages() -> set[str]:
-    """The Glottocodes of `languages.csv`, the example data's language table."""
-    with open(LANGUAGES, encoding="utf-8") as f:
-        return {row["ID"] for row in csv.DictReader(f)}
 
 
 KNOWN_LANGUAGES = known_languages()
@@ -370,7 +361,7 @@ def emit_example(ex: dict, author_year_lower: str, default_method: str,
     if language and language not in KNOWN_LANGUAGES:
         raise ValueError(
             f"{where}: language {language!r} is not in {LANGUAGES.relative_to(ROOT)}; if it is a "
-            f"Glottocode, add it with scripts/export_examples_cldf.py --sync-languages")
+            f"Glottocode, add it with scripts/gen_languages.py --sync")
     for key in ("translation", "comment"):
         if not isinstance(ex.get(key, ""), str):
             raise ValueError(f"{where}.{key}: expected a string")
@@ -903,7 +894,7 @@ end {author_year}.Examples
 """
 
 
-def process(author_year: str, check: bool) -> bool:
+def process(author_year: str, check: bool, named: bool) -> bool:
     """Generate (or, with `check`, verify) one paper's module.
 
     Returns True on success / in-sync; False on drift in check mode.
@@ -939,116 +930,8 @@ def process(author_year: str, check: bool) -> bool:
         sys.stderr.write(f"FATAL: {json_path.relative_to(ROOT)}: {e}\n")
         sys.exit(1)
 
-    module_path = JSON_DIR / f"{author_year}.lean"
-    rel_module = module_path.relative_to(ROOT)
-    rel_json = json_path.relative_to(ROOT)
-    n = len(examples)
-
-    in_sync = (
-        module_path.exists()
-        and module_path.read_text(encoding="utf-8") == module_text
-    )
-
-    if check:
-        if in_sync:
-            sys.stdout.write(f"[check] {rel_module} in sync\n")
-        else:
-            sys.stderr.write(
-                f"[check] DRIFT: {rel_module} does not match {rel_json}; "
-                f"run scripts/gen_examples.py {author_year}\n"
-            )
-        return in_sync
-
-    if in_sync:
-        sys.stdout.write(f"[gen] {rel_module} unchanged\n")
-    else:
-        module_path.write_text(module_text, encoding="utf-8")
-        sys.stdout.write(
-            f"[gen] {rel_module} \u2190 {rel_json} ({n} example{'s' if n != 1 else ''})\n"
-        )
-
-    return True
-
-
-LEAN_KEYWORDS = {
-    "at", "by", "do", "else", "end", "fun", "have", "if", "in", "let", "match", "then", "with",
-    "from", "open", "show", "where", "for", "unless", "return", "mut", "calc", "def", "theorem",
-    "example", "instance", "class", "structure", "inductive", "namespace", "section", "variable",
-    "universe", "import", "axiom", "deriving", "local", "scoped", "private", "protected", "public",
-    "partial", "unsafe", "macro", "syntax", "attribute", "abbrev", "opaque", "omit", "include",
-}
-
-
-def language_identifier(name: str, where: str) -> str:
-    """The lowerCamelCase Lean name of a Glottolog name: its words, the first lowercased, the
-    others capitalized, letters kept as Glottolog writes them (`Hixkaryána` → `hixkaryána`) and
-    apostrophes dropped within a word (`K'iche'` → `kiche`)."""
-    words = re.findall(r"[^\W_]+", re.sub(r"['’ʼ]", "", name))
-    if not words:
-        sys.stderr.write(f"FATAL: {where}: no Lean name for {name!r}\n")
-        sys.exit(1)
-    ident = words[0][0].lower() + words[0][1:] + "".join(w[0].upper() + w[1:] for w in words[1:])
-    return f"«{ident}»" if ident in LEAN_KEYWORDS or ident[0].isdigit() else ident
-
-
-def emit_languages() -> str:
-    with open(LANGUAGES, encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    names: dict[str, str] = {}
-    defs = []
-    for row in rows:
-        where = f"{LANGUAGES.relative_to(ROOT)}: {row['ID']}"
-        ident = language_identifier(row["Name"], where)
-        if ident in names:
-            sys.stderr.write(
-                f"FATAL: {where}: {ident} also names {names[ident]}; the generator needs "
-                f"distinct Glottolog names\n")
-            sys.exit(1)
-        names[ident] = row["ID"]
-        iso = f" (ISO 639-3 `{row['ISO639P3code']}`)" if row["ISO639P3code"] else ""
-        level = "" if row["Level"] == "language" else f", a {row['Level']}"
-        defs.append(f"/-- {row['Name']}, `{row['ID']}`{iso}{level}. -/\n"
-                    f"def {ident} : Glottocode := {lean_string(row['ID'])}")
-    body = "\n\n".join(defs)
-    return f"""import Linglib.Data.Examples.Schema
-
-/-!
-# The languages of the example data
-
-Auto-generated from `Linglib/Data/Examples/languages.csv` by
-`scripts/gen_examples.py --all`. Do not edit by hand; edit the table and re-run
-the generator. Each Glottolog languoid of the table, a language, a dialect or a
-family, is a `Glottocode` named after its Glottolog name, so that a study names
-the languages of its sample, `Glottocode.english`, rather than their codes.
--/
-
-namespace Glottocode
-
-{body}
-
-end Glottocode
-"""
-
-
-def process_languages(check: bool) -> bool:
-    """Generate (or, with `check`, verify) the module of the language table."""
-    module_text = as_module_if_possible(emit_languages())
-    module_path = JSON_DIR / "Languages.lean"
-    rel_module = module_path.relative_to(ROOT)
-    in_sync = module_path.exists() and module_path.read_text(encoding="utf-8") == module_text
-    if check:
-        if in_sync:
-            sys.stdout.write(f"[check] {rel_module} in sync\n")
-        else:
-            sys.stderr.write(f"[check] DRIFT: {rel_module} does not match "
-                             f"{LANGUAGES.relative_to(ROOT)}; run scripts/gen_examples.py --all\n")
-        return in_sync
-    if in_sync:
-        sys.stdout.write(f"[gen] {rel_module} unchanged\n")
-    else:
-        module_path.write_text(module_text, encoding="utf-8")
-        sys.stdout.write(f"[gen] {rel_module} \u2190 {LANGUAGES.relative_to(ROOT)}\n")
-    return True
+    return settle(JSON_DIR / f"{author_year}.lean", module_text, check, named,
+                  "scripts/gen_examples.py")
 
 
 # Canonical JSON formatting: 2-space indent, schema key order, and compact
@@ -1195,7 +1078,7 @@ def main():
             "Usage: python3 scripts/gen_examples.py <AuthorYear> | --all\n"
             "       python3 scripts/gen_examples.py --check [<AuthorYear>]\n"
             "       python3 scripts/gen_examples.py --fmt <AuthorYear> | --all\n"
-            "  --all    regenerate every Linglib/Data/Examples/*.json\n"
+            "  --all    write the module of every imported paper, remove the others\n"
             "  --check  verify generated modules match JSON (no writes); "
             "exit 1 on drift\n"
             "  --fmt    rewrite JSON in canonical format (data-preserving); needs a\n"
@@ -1208,9 +1091,7 @@ def main():
             sys.exit(1)
         return
 
-    ok = all([process(p, check) for p in papers])
-    if every and not do_fmt:
-        ok = process_languages(check) and ok
+    ok = all([process(p, check, not every) for p in papers])
     if not ok:
         sys.exit(1)
 

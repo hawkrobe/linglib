@@ -20,7 +20,7 @@ public import Linglib.Languages.Slavic.Czech.Particles
 public import Linglib.Languages.Slavic.Czech.PolarityItems
 public import Linglib.Data.Examples.Simik2024
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Šimík (2024): Polar question semantics and bias: Lessons from Slavic/Czech

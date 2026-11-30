@@ -8,7 +8,7 @@ public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Quantifier.Counting
 public import Studies.CoppockBrochhagen2013
 public import Mathlib.Order.UpperLower.Basic
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Blok (2015): The semantics and pragmatics of directional numeral modifiers

@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Tactic.TypeStar
 public import Linglib.Data.Examples.Judgment
+public import Linglib.Data.Glottocode
 
 /-!
 # Data from examples
@@ -39,7 +40,7 @@ of `Data/Wordlist/`.
   for an English example), `discourseSegments` (the utterances of a discourse), `comment`, and
   `verified` (how the row was last checked against its source). The generator validates them and the
   CLDF export carries them.
-* `language` is a Glottocode, which the generator checks against `languages.csv`, the language table
+* `language` is a Glottocode, which the generator checks against `Linglib/Data/languages.csv`, the language table
   of the data drawn from Glottolog; it is empty for a constructed string that belongs to no
   language, such as a pattern of a formal language.
 * `glossedTokens` pairs each analysed word with its gloss, so the word-by-word alignment of Rule 1
@@ -74,10 +75,6 @@ of `Data/Wordlist/`.
 -/
 
 @[expose] public section
-
-/-- A **Glottocode** is Glottolog's identifier for a language, such as `"stan1293"` for Standard
-English. -/
-abbrev Glottocode := String
 
 /-- A **source reference** names a paper and a place in it, such as an example number. It keeps
 apart the two parts of what CLDF writes as `bibkey[locator]`. -/

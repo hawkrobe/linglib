@@ -6,7 +6,7 @@ public import Linglib.Languages.Romance.Spanish.Verbs
 public import Linglib.Languages.English.Verbs.Inventory
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Mathlib.Data.Finset.Prod
 
 /-!

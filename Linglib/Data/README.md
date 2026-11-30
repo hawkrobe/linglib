@@ -15,11 +15,22 @@ Generated `.lean` files are checked in alongside the raw data so `lake build`
 works without running any generation scripts. Generators document the
 exact transformation and can be re-run to update or extend coverage.
 
+A paper's data is its JSON file, and every JSON file is validated in CI. The
+per-paper generators (`Examples/`, `Statistics/`, `Wordlist/`,
+`StructureDataset/`) keep the Lean module beside it only while some module of
+`Linglib/` or `Studies/` imports it, as `gen_wals.py` does for features:
+`<generator> <AuthorYear>` writes one paper's module so that its study can be
+written, `--all` writes the imported ones and removes the others, and
+`--check` fails on a module nothing imports as it does on one out of sync.
+
 ## Layout convention
 
 ```
 Linglib/Data/
   README.md                  # this file
+  languages.csv              # the language table, from Glottolog
+  Glottocode.lean            # the type of a language's identifier
+  Languages.lean             # generated: a named Glottocode per row of the table
   {SOURCE}/                  # PHOIBLE / WALS / ...
     Schema.lean              # typed Lean schema (where applicable)
     raw/                     # upstream raw data dump
@@ -32,6 +43,22 @@ Linglib/Data/
     {AuthorYear}.lean        # generated from the JSON
 ```
 
+## Languages
+
+`languages.csv` is the language table of the data: one Glottolog row (name, level, macroarea,
+coordinates), from Glottolog 5.3, for each Glottocode that the examples, the language samples of
+`StructureDataset/` and the lexemes of `Wordlist/` use, and for each language only a study names.
+A dataset names a language by a Glottocode of this table, and each of the three generators
+rejects a code not listed there, so rows of different datasets about one language can be joined.
+Use the code of the variety the source names: a dialect Glottolog lists under its own code,
+otherwise the language; a family code only for a claim about the family.
+
+`scripts/gen_languages.py` writes `Languages.lean`, one `Glottocode` constant per row named by
+its Glottolog name in lowerCamelCase (`Glottocode.english`, `Glottocode.mandarinChinese`);
+`--check` verifies it. A new language is added by writing its Glottocode in the JSON, checking
+the name Glottolog gives that code, and running `scripts/gen_languages.py --sync`, which keeps
+the rows already listed and fails on a code Glottolog does not have.
+
 ## Datasets
 
 ### Examples — typed `Datum` data
@@ -40,7 +67,7 @@ See [`Examples/README.md`](Examples/README.md). Per-paper JSON; the generator
 writes a module per paper that studies import. JSON (not CSV) because the
 schema has nested fields. `scripts/export_examples_cldf.py` exports the whole
 set as a CLDF dataset, validated in CI, with its languages in
-`Examples/languages.csv` (Glottolog 5.3).
+`languages.csv`.
 
 ### Wordlist — word forms, paradigms and their analyses
 
@@ -95,18 +122,15 @@ its rules predict of a relation for every row of that relation.
 Per-paper language samples in the shape of the CLDF StructureDataset: a
 `ContributionTable` (each table of the paper, emitted as its own list of rows,
 with languages, parameters and codes shared among them), a `LanguageTable`
-(the sample, with Glottocodes where the source's name determines one, and a
+(the sample, with Glottocodes of `languages.csv` where the source's name determines one,
+no two languages of a sample sharing a Glottocode, and a
 comment saying why where it does not), a `ParameterTable` and `CodeTable`
 (each parameter with its codes, including codes no language takes, or with the
-codes of another parameter, as semantic types share their parts of speech),
-and a `ValueTable` (a language's codes, marked questionable, optional or minor
+codes of another parameter, as the practices a figure compares share its strategies),
+and a `ValueTable` (a language's codes, marked questionable or optional
 as the source marks them). Each parameter with codes of its own becomes an
 inductive type; the long `ValueTable` is emitted as one row per language with
 a list-valued field per parameter, so a theorem reads each language once.
-Parameters a source tabulates side by side, as the seven semantic types head
-the columns of one table, may name a common `Index`: they become the
-constructors of its type, and a row has one field for the index, a function
-from that type to the lists of codes.
 
 - **Schema**: `Linglib/Data/StructureDataset/Schema.lean`
 - **Generator**: `scripts/gen_structure_dataset.py` (`--check` verifies sync)
@@ -141,16 +165,6 @@ paper argues at. A table the authors' data reproduces is marked `raw-data`, and
 - **Raw-data check**: `scripts/check_statistics.py` (needs network access; run by hand)
 - **Input/Output**: `Linglib/Data/Statistics/{Paper}.json` → `{Paper}.lean`
 
-### UD dependency length by language
-
-Per-paper corpus statistics over Universal Dependencies treebanks: the
-proportion of head-final dependencies and the mean dependency length per word
-at fixed sentence lengths, as a paper prints them (values as scaled integers).
-
-- **Schema**: `Linglib/Data/UD/DependencyLength/Schema.lean`
-- **Generator**: `scripts/gen_ud_deplength.py` (`--check` verifies sync)
-- **Input/Output**: `Linglib/Data/UD/DependencyLength/{Paper}.json` → `{Paper}.lean`
-
 ### Verb class catalogues
 
 A book's catalogue of verb classes, one entry per class in the book's order, as the class pages
@@ -180,28 +194,6 @@ with the reports the paper marks as uncertain flagged.
 - **Schema**: `Linglib/Data/Hiatus/Schema.lean`
 - **Generator**: `scripts/gen_hiatus.py` (`--check` verifies sync)
 - **Input/Output**: `Linglib/Data/Hiatus/{Paper}.json` → `{Paper}.lean`
-
-### Word order samples
-
-A paper's classification of its language sample: dominant clause order, adposition
-type, noun–dependent orders, and the further per-language properties the paper records,
-plus its table of order types with the languages attesting each (Greenberg 1963,
-Appendices I and II, with the properties of the text and footnotes).
-
-- **Schema**: `Linglib/Data/WordOrder/Schema.lean`
-- **Generator**: `scripts/gen_word_order.py` (`--check` verifies sync)
-- **Input/Output**: `Linglib/Data/WordOrder/{Paper}.json` → `{Paper}.lean`
-
-### Corpus word-order data
-
-The word-order data a paper draws from corpora: per-language counts of the two relative
-orders of subject and object, per-language printed statistics of that order (its entropy and
-the mutual information between case marking and syntactic role), and individually annotated
-clauses recording the order of object and verb with text type, object length, and animacy.
-
-- **Schema**: `Linglib/Data/WordOrder/Corpus/Schema.lean`
-- **Generator**: `scripts/gen_word_order_corpus.py` (`--check` verifies sync)
-- **Input/Output**: `Linglib/Data/WordOrder/Corpus/{Paper}.json` → `{Paper}.lean`
 
 ### PHOIBLE 2.0
 
