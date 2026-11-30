@@ -12,9 +12,11 @@ public import Mathlib.Order.Monotone.Basic
 /-!
 # Exhaustification
 
-For a set `C` of alternative propositions and a prejacent `p`, the exclusion `excludes C p` holds
-at the worlds where every true alternative is entailed by `p`, and the exhaustification `exh C p`
-is `p` together with its exclusion: `p` holds and every alternative it does not entail fails.
+A set `C` of alternative propositions orders the worlds: `u ≤ₐ[C] v` when the alternatives true at
+`u` are among those true at `v`. For a prejacent `p`, the exclusion `excludes C p` holds at the
+worlds below every world of `p`, those where every true alternative is entailed by `p`, and the
+exhaustification `exh C p` is `p` together with its exclusion, the least worlds of `p`: `p` holds
+and every alternative it does not entail fails.
 A member of `C` is exhaustified where it is the least true member under entailment. Restricting
 the alternatives to those strictly stronger than the prejacent, `C ∩ Set.Iio p`, gives the minimal
 true members instead, and the two agree when every alternative is comparable with the prejacent.
@@ -22,6 +24,7 @@ Over finitely many worlds and an indexed family of alternatives, membership in `
 
 ## Main definitions
 
+* `Exhaustification.AltLE`, with notation `u ≤ₐ[C] v`: the order of the alternatives.
 * `Exhaustification.excludes`: the worlds where every true alternative is entailed by the
   prejacent.
 * `Exhaustification.exh`: the prejacent with every alternative it does not entail denied.
@@ -30,6 +33,7 @@ Over finitely many worlds and an indexed family of alternatives, membership in `
 
 ## Main results
 
+* `Exhaustification.mem_exh_iff_forall_le`: `exh` keeps the least worlds of the prejacent.
 * `Exhaustification.exh_eq_sdiff`: `exh` removes from the prejacent the alternatives it does not
   entail.
 * `Exhaustification.mem_exh_iff_isLeast_of_mem`: a member of `C` is exhaustified where it is the
@@ -61,6 +65,19 @@ namespace Exhaustification
 
 variable {W : Type*}
 
+/-! ### The order of the alternatives -/
+
+/-- The order of the alternatives: `u` lies below `v` when the alternatives true at `u` are among
+those true at `v`. -/
+abbrev AltLE (ALT : Set (Set W)) (u v : W) : Prop :=
+  {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a}
+
+@[inherit_doc] scoped notation:50 u " ≤ₐ[" ALT "] " v => AltLE ALT u v
+
+theorem altLE_iff {ALT : Set (Set W)} {u v : W} :
+    {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a} ↔ ∀ a ∈ ALT, u ∈ a → v ∈ a :=
+  ⟨fun h _ ha hu ↦ (h ⟨ha, hu⟩).2, fun h a ha ↦ ⟨ha.1, h a ha.1 ha.2⟩⟩
+
 /-! ### Exclusion and exhaustification -/
 
 section Exh
@@ -78,6 +95,15 @@ def excludes (C : Set (Set W)) (p : Set W) : Set W := {w | ∀ q ∈ C, w ∈ q 
 def exh (C : Set (Set W)) (p : Set W) : Set W := p ∩ excludes C p
 
 @[simp] theorem mem_exh : w ∈ exh C p ↔ w ∈ p ∧ ∀ q ∈ C, w ∈ q → p ⊆ q := Iff.rfl
+
+theorem mem_excludes_iff_forall_le : w ∈ excludes C p ↔ ∀ v ∈ p, w ≤ₐ[C] v :=
+  ⟨fun h _ hv ↦ altLE_iff.2 fun q hq hwq ↦ h q hq hwq hv,
+    fun h q hq hwq _ hv ↦ altLE_iff.1 (h _ hv) q hq hwq⟩
+
+/-- Exhaustification keeps the least worlds of the prejacent: those verifying only alternatives
+that every world of the prejacent verifies. -/
+theorem mem_exh_iff_forall_le : w ∈ exh C p ↔ w ∈ p ∧ ∀ v ∈ p, w ≤ₐ[C] v :=
+  and_congr_right fun _ ↦ mem_excludes_iff_forall_le
 
 theorem exh_subset (C : Set (Set W)) (p : Set W) : exh C p ⊆ p := fun _ h ↦ h.1
 

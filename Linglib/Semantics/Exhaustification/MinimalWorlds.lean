@@ -8,10 +8,8 @@ public import Mathlib.Data.Set.Finite.Powerset
 /-!
 # Minimal-world exhaustification
 
-A set `ALT` of alternatives orders the worlds: `u ≤ₐ[ALT] v` when the alternatives true at `u` are
-among those true at `v`, `{a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a}`. Exhaustification
-`exh ALT φ` keeps the least worlds of the prejacent `φ` in this order, those verifying only
-alternatives every world of `φ` verifies. The minimal-world exhaustifier `exhMW ALT φ` keeps the minimal ones. A
+In the order of the alternatives, exhaustification `exh ALT φ` keeps the least worlds of the
+prejacent `φ`. The minimal-world exhaustifier `exhMW ALT φ` keeps the minimal ones. A
 least world is minimal, and where there is one the minimal worlds are the least. Over finitely
 many alternatives every world of the prejacent lies above a minimal one, so a satisfiable
 prejacent has minimal worlds. A minimal cover is a set of worlds of the prejacent
@@ -20,15 +18,13 @@ innocent exclusion and innocent inclusion are computed from one.
 
 ## Main definitions
 
-* `Exhaustification.AltLE`, with notation `u ≤ₐ[ALT] v`: the order of the alternatives.
 * `Exhaustification.exhMW`: the prejacent worlds whose set of true alternatives is minimal.
 * `Exhaustification.IsMinimalCover`: a set of prejacent worlds representing the minimal ones.
 
 ## Main results
 
-* `Exhaustification.mem_exh_iff_forall_le`, `Exhaustification.mem_exhMW_iff_forall_le`:
-  exhaustification keeps the least worlds of the prejacent and the minimal-world exhaustifier
-  the minimal ones.
+* `Exhaustification.mem_exhMW_iff_forall_le`: the minimal-world exhaustifier keeps the minimal
+  worlds of the prejacent.
 * `Exhaustification.exh_subset_exhMW`, `Exhaustification.exhMW_eq_exh_of_nonempty`: a least world
   is minimal, and where there is one the two exhaustifiers agree.
 * `Exhaustification.exists_mem_exhMW_le`: over finitely many alternatives, every world of the
@@ -44,13 +40,6 @@ innocent exclusion and innocent inclusion are computed from one.
 
 namespace Exhaustification
 
-/-- The order of the alternatives: `u` lies below `v` when the alternatives true at `u` are among
-those true at `v`. -/
-abbrev AltLE {W : Type*} (ALT : Set (Set W)) (u v : W) : Prop :=
-  {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a}
-
-@[inherit_doc] scoped notation:50 u " ≤ₐ[" ALT "] " v => AltLE ALT u v
-
 variable {W : Type*} (ALT : Set (Set W)) (φ : Set W)
 
 /-- The minimal-world exhaustifier keeps the prejacent worlds whose set of true alternatives is
@@ -65,16 +54,6 @@ theorem mem_exhMW : u ∈ exhᵐʷ ALT φ ↔ MinimalFor (· ∈ φ) (fun w ↦ 
   Iff.rfl
 
 theorem exhMW_subset : exhᵐʷ ALT φ ⊆ φ := fun _ h ↦ h.1
-
-theorem altLE_iff {u v : W} :
-    {a ∈ ALT | u ∈ a} ⊆ {a ∈ ALT | v ∈ a} ↔ ∀ a ∈ ALT, u ∈ a → v ∈ a :=
-  ⟨fun h _ ha hu ↦ (h ⟨ha, hu⟩).2, fun h a ha ↦ ⟨ha.1, h a ha.1 ha.2⟩⟩
-
-/-- Exhaustification keeps the least worlds of the prejacent: those verifying only alternatives
-that every world of the prejacent verifies. -/
-theorem mem_exh_iff_forall_le : u ∈ exh ALT φ ↔ u ∈ φ ∧ ∀ v ∈ φ, u ≤ₐ[ALT] v :=
-  ⟨fun h ↦ ⟨h.1, fun _ hv ↦ altLE_iff.2 fun q hq huq ↦ h.2 q hq huq hv⟩,
-    fun h ↦ ⟨h.1, fun q hq huq _ hv ↦ altLE_iff.1 (h.2 _ hv) q hq huq⟩⟩
 
 /-- The minimal-world exhaustifier keeps the minimal worlds of the prejacent: those below every
 world of the prejacent that lies below them. -/
