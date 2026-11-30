@@ -94,7 +94,7 @@ theorem IsStarFree.of_factorsThrough {β : Type*} {g : List α → β} {n : ℕ}
     L.IsStarFree := by
   have hcls : Function.FactorsThrough L.syntacticClass g := fun _ _ e ↦
     syntacticClass_eq_iff.mpr fun _ _ ↦ hL (hg (hg rfl e) rfl)
-  refine ⟨Set.finite_univ_iff.mp ?_, n, fun x ↦ ?_⟩
+  refine ⟨Set.finite_univ_iff.mp ?_, fun x ↦ ⟨n, ?_⟩⟩
   · refine (hfin.image (Function.extend g L.syntacticClass fun _ ↦ 1)).subset fun x _ ↦ ?_
     obtain ⟨w, rfl⟩ := L.syntacticClass_surjective x
     exact ⟨_, Set.mem_range_self w, hcls.extend_apply _ w⟩
@@ -104,7 +104,8 @@ theorem IsStarFree.of_factorsThrough {β : Type*} {g : List α → β} {n : ℕ}
 theorem IsStarFree.exists_flatten_replicate_succ_mem_iff (h : L.IsStarFree) :
     ∃ n, ∀ w : List α,
       (List.replicate (n + 1) w).flatten ∈ L ↔ (List.replicate n w).flatten ∈ L := by
-  obtain ⟨n, hn⟩ := h.isAperiodic
+  have := h.1
+  obtain ⟨n, hn⟩ := h.isAperiodic.exists_forall_pow_succ_eq
   exact ⟨n, fun w ↦ mem_iff_of_syntacticClass_eq <| by
     simpa [syntacticClass_flatten] using hn (L.syntacticClass w)⟩
 
