@@ -9,6 +9,7 @@ public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Semantics.Polarity.Licensing
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Reference.Iota
+public import Mathlib.Order.SupClosed
 
 /-!
 # Sbardolini (2026): Negative polarity, presuppositions, and the Harmony hypothesis
@@ -23,9 +24,9 @@ every sentence to every other.
 An environment `f` is Strawson upward monotone (SUM) when `X₁, …, Xₙ ⊨ Y` makes
 `f X₁ ∧ … ∧ f Xₙ`, together with the presupposition of `f Y`, entail `f Y`, and *any* is
 grammatical only in an environment that is not SUM. Without presuppositions an environment is SUM
-exactly when it sends meets to meets. With one premise the condition is Strawson upward
-entailingness, so a family of environments in which the Strawson condition licenses the weak
-items is not SUM.
+exactly when it sends meets to meets, and in general exactly when it can be given values where it
+is undefined that make it do so. With one premise the condition is Strawson upward entailingness,
+so a family of environments in which the Strawson condition licenses the weak items is not SUM.
 
 Each row of the table of predictions is paired with the functions of its environment: *any* is
 ungrammatical in the row exactly when they are all SUM. The scope and the restrictor of *some*,
@@ -59,7 +60,7 @@ accessible worlds, and its row is not.
 
 namespace Sbardolini2026
 
-open Presupposition Trivalent Quantifier PolarityItem PolarityItem.Context
+open Presupposition Trivalent Bilattice Quantifier PolarityItem PolarityItem.Context
 
 /-! ### Disharmony -/
 
@@ -144,13 +145,34 @@ def IsSUM (f : α → W → Trivalent) : Prop :=
 theorem IsSUM.isStrawsonUE (h : IsSUM f) : IsStrawsonUE f := fun p q hpq w hp hq ↦
   h {p} (Finset.singleton_nonempty p) q (by simpa using hpq) w (by simpa using hp) hq
 
+open Classical in
+/-- An environment is SUM exactly when its values have at most the information of some assertion
+that sends meets to meets: where it is undefined, it can be given values that make it upward
+monotone for any number of premises. -/
+theorem isSUM_iff_exists_map_inf :
+    IsSUM f ↔ ∃ a : α → W → Prop, (∀ x y, a (x ⊓ y) = a x ⊓ a y) ∧
+      ∀ x w, f x w ≤ₖ ofProp (a x w) := by
+  refine ⟨fun h ↦ ⟨fun y w ↦ ∃ x ∈ infClosure {x | f x w = .true}, x ≤ y, fun x y ↦ ?_,
+    fun y w ↦ kLE_ofProp_iff.2 fun hd ↦ ⟨fun ht ↦ ⟨y, subset_infClosure ht, le_rfl⟩, ?_⟩⟩, ?_⟩
+  · exact funext fun w ↦ propext
+      ⟨fun ⟨z, hz, hle⟩ ↦ ⟨⟨z, hz, hle.trans inf_le_left⟩, z, hz, hle.trans inf_le_right⟩,
+        fun ⟨⟨z, hz, hzx⟩, z', hz', hzy⟩ ↦
+          ⟨z ⊓ z', infClosed_infClosure hz hz', inf_le_inf hzx hzy⟩⟩
+  · rintro ⟨_, ⟨s, hs, hsub, rfl⟩, hle⟩
+    exact h s hs y hle w (fun x hx ↦ hsub hx) hd
+  · rintro ⟨a, ha, hf⟩ s hs y hy w hall hd
+    have hm : a (s.inf' hs id) w := Finset.inf'_induction hs id (p := (a · w))
+      (fun x hx z hz ↦ by rw [ha]; exact ⟨hx, hz⟩)
+      fun x hx ↦ (kLE_ofProp_iff.1 (hf x w) (by simp [hall x hx])).1 (hall x hx)
+    rw [← inf_eq_left.2 hy, ha] at hm
+    exact (kLE_ofProp_iff.1 (hf y w) hd).2 hm.2
+
+open Classical in
 -- An environment whose truth sets send meets to meets is SUM, whatever its presupposition.
 theorem IsSUM.of_posExt (h : ∀ x y, posExt (f (x ⊓ y)) = posExt (f x) ∩ posExt (f y)) :
-    IsSUM f := fun s hs y hy w hall _ ↦ by
-  have hm : w ∈ posExt (f (s.inf' hs id)) := Finset.inf'_induction hs id
-    (p := fun x ↦ w ∈ posExt (f x)) (fun a ha b hb ↦ h a b ▸ ⟨ha, hb⟩) hall
-  rw [← inf_eq_left.2 hy, h] at hm
-  exact hm.2
+    IsSUM f :=
+  isSUM_iff_exists_map_inf.2 ⟨fun x w ↦ w ∈ posExt (f x), fun x y ↦ funext fun w ↦
+    congrArg (w ∈ ·) (h x y), fun _ _ ↦ (@kLE_ofProp_iff _ _ (propDecidable _)).2 fun _ ↦ .rfl⟩
 
 open Classical in
 -- Without presuppositions, an environment is SUM exactly when it sends meets to meets, which is
