@@ -18,7 +18,9 @@ extension](##RSA.literalListener_apply) and is [certain of a state the utterance
 alone](##RSA.literalListener_apply_singleton_eq_one_iff_eq_singleton), and
 at a speaker the pragmatic listener, [mathlib's posterior](##RSA.listener_apply_eq_posterior). Where
 the speaker gives an utterance one mass throughout an event, the listener who conditions on the
-event [holds the prior conditioned on it](##RSA.cond_listener_apply).
+event [holds the prior conditioned on it](##RSA.cond_listener_apply). What a listener is certain of after an
+utterance is what the prior was certain of together with the set of states that give the utterance
+positive mass, which for the literal listener is its denotation.
 
 ## Implementation notes
 
@@ -124,6 +126,14 @@ instance (u : U) : IsZeroOrProbabilityMeasure (listener μ S u) :=
 
 instance : IsFiniteKernel (listener μ S) :=
   inferInstanceAs (IsFiniteKernel (Kernel.ofDensity μ _))
+
+/-- What the listener is certain of after an utterance is what the prior was certain of together
+with the set of states whose measure gives the utterance positive mass. -/
+theorem ae_listener (u : U) (hS : Measurable fun w ↦ S w {u}) (hfin : ∫⁻ w, S w {u} ∂μ ≠ ∞) :
+    ae (listener μ S u) = ae μ ⊓ Filter.principal {w | S w {u} ≠ 0} := by
+  rw [listener_apply, ae_cond_eq_inf_principal .univ
+    (by rwa [withDensity_apply _ .univ, Measure.restrict_univ]), Filter.principal_univ,
+    inf_top_eq, ae_withDensity_eq_inf_principal μ hS]
 
 /-- Bayes' rule ignores a constant factor in the likelihood: the listener reads two utterances
 alike when, at every state, the mass of one is a positive multiple of the mass of the other. -/
@@ -446,6 +456,13 @@ theorem literalListener_apply' (μ : Measure W) (sem : U → Set W) (u : U)
 theorem literalListener_apply [DiscreteMeasurableSpace W] (μ : Measure W) (sem : U → Set W)
     (u : U) : literalListener μ sem u = μ[|sem u] :=
   literalListener_apply' μ sem u .of_discrete
+
+/-- What the literal listener is certain of after an utterance is what the prior was certain of
+together with the denotation of the utterance. -/
+theorem ae_literalListener (μ : Measure W) [IsFiniteMeasure μ] (sem : U → Set W) (u : U)
+    (hs : MeasurableSet (sem u)) :
+    ae (literalListener μ sem u) = ae μ ⊓ Filter.principal (sem u) := by
+  rw [literalListener_apply' μ sem u hs, ae_cond_eq_inf_principal hs (measure_ne_top _ _)]
 
 theorem literalListener_apply_univ [DiscreteMeasurableSpace W] (μ : Measure W) (sem : U → Set W)
     [IsFiniteMeasure μ] {u : U} (h : μ (sem u) ≠ 0) : literalListener μ sem u Set.univ = 1 := by
