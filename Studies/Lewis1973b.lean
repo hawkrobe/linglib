@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.ComparativePossibility
 public import Linglib.Core.Order.Filter.Ultrafilter
+public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Studies.Stalnaker1968
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.NumberTheory.Real.Irrational
@@ -17,7 +18,7 @@ layer's conditional over accessibility and similarity preorders (`Conditional.va
 whose spheres are [exactly Lewis's systems of spheres](##isSystemOfSpheres_iff). It [verifies
 every stage of a Sobel sequence](##sobel); for a line over an inch, with no closest length, it is
 [truth near an inch on the right](##atBotOn_line). Stalnaker's theory is the case in which
-[similarity well-orders the accessible worlds](##stalnakerAssumption_iff), and Lewis's
+[similarity well-orders the accessible worlds](##Conditional.stalnakerAssumption_iff), and Lewis's
 [axiomatizations of the V-logics are sound](##Provable.sound).
 
 ## Implementation notes
@@ -28,9 +29,10 @@ accessible ones enter by restricting antecedents to the accessible worlds, so th
 between similarity and spheres is one-to-one on the accessible worlds.
 
 The V-logics are stated over Stalnaker's formulas (`Stalnaker1968.Formula`), the corner read as
-the counterfactual. The other operators are Lean definitions, so the axiom schema of definitions
-holds by definition, and Deduction within Conditionals takes the conjunction of its premises as a
-`List.foldr`. Centering is `Conditional.IsCentered`, stated over all worlds.
+the counterfactual, and provability takes the set of characteristic axioms as a parameter, so
+that a logic with fewer of them has fewer theorems by `Provable.mono`. The other operators are
+Lean definitions, so the axiom schema of definitions holds by definition, and Deduction within
+Conditionals takes the conjunction of its premises as a `List.foldr`. Centering is `Conditional.IsCentered`, stated over all worlds.
 
 ## TODO
 
@@ -49,6 +51,7 @@ holds by definition, and Deduction within Conditionals takes the conjunction of 
 namespace Lewis1973b
 
 open Conditional Filter Set Topology
+open scoped PremiseOrdering
 
 variable {I W : Type*} {access : I → Set W} {ord : I → Preorder W} {i : I} {p q : Set W}
   {A S : Set W} {𝒮 : Set (Set W)} {j k : W}
@@ -88,11 +91,11 @@ theorem setOf_le_mem_spheres {r : Preorder W} [Std.Total r.le] (j : W) :
 
 -- (C), §1.3
 theorem singleton_mem_spheres {access : W → Set W} {ord : W → Preorder W} {w : W}
-    (hR : w ∈ access w) (hc : IsCentered ord) : {w} ∈ spheres (access w) (ord w) := by
+    (hR : w ∈ access w) [IsCentered ord] : {w} ∈ spheres (access w) (ord w) := by
   refine ⟨singleton_subset_iff.2 hR, fun j hj k _ hk ↦ ?_⟩
   rw [mem_singleton_iff] at hj
   subst hj
-  exact hc j k fun h ↦ hk h.symm
+  exact IsCentered.lt ord j k fun h ↦ hk h.symm
 
 theorem isSystemOfSpheres_spheres {r : Preorder W} : IsSystemOfSpheres (spheres A r) where
   isChain S hS T hT _ := by
@@ -108,33 +111,20 @@ theorem isSystemOfSpheres_spheres {r : Preorder W} : IsSystemOfSpheres (spheres 
       let ⟨S, hS, hkS⟩ := not_forall₂.1 (fun h ↦ hkI (mem_sInter.2 h))
       (h𝒯 hS).2 j (hj S hS) k hk hkS⟩
 
-/-- The comparative similarity a set of spheres determines (§2.3): `j` is at least as close as `k`
-when every sphere containing `k` contains `j`. -/
-@[reducible] def similarity (𝒮 : Set (Set W)) : Preorder W where
-  le j k := ∀ S ∈ 𝒮, k ∈ S → j ∈ S
-  le_refl _ _ _ := id
-  le_trans _ _ _ h h' S hS hk := h S hS (h' S hS hk)
-
-theorem similarity_le_iff : (similarity 𝒮).le j k ↔ ∀ S ∈ 𝒮, k ∈ S → j ∈ S := Iff.rfl
-
-theorem total_similarity (h : IsChain (· ⊆ ·) 𝒮) : Std.Total (similarity 𝒮).le where
-  total j k := or_iff_not_imp_left.2 fun hjk S hS hj ↦ by
-    obtain ⟨T, hT, hkT, hjT⟩ : ∃ T ∈ 𝒮, k ∈ T ∧ j ∉ T := by
-      simpa [similarity_le_iff] using hjk
-    exact (h.total hS hT).elim (fun hST ↦ absurd (hST hj) hjT) (· hkT)
-
-theorem spheres_similarity (h : IsSystemOfSpheres 𝒮) : spheres (⋃₀ 𝒮) (similarity 𝒮) = 𝒮 := by
+-- §2.3: the comparative similarity of a set of spheres `𝒮` is the ordering `≤[𝒮]` it induces
+theorem spheres_ofLowerSets (h : IsSystemOfSpheres 𝒮) : spheres (⋃₀ 𝒮) (≤[𝒮]) = 𝒮 := by
   ext S
   refine ⟨fun hS ↦ ?_, fun hS ↦ ⟨subset_sUnion_of_mem hS, fun j hj k _ hk ↦
-    ((similarity 𝒮).lt_iff_le_not_ge _ _).2 ⟨fun T hT hkT ↦ (h.isChain.total hS hT).elim
-      (fun hST ↦ hST hj) (fun hTS ↦ absurd (hTS hkT) hk), fun hkj ↦ hk (hkj S hS hj)⟩⟩⟩
+    ((≤[𝒮]).lt_iff_le_not_ge _ _).2 ⟨(Preorder.ofLowerSets_le_iff ..).2 fun T hT hkT ↦
+      (h.isChain.total hS hT).elim (fun hST ↦ hST hj) (fun hTS ↦ absurd (hTS hkT) hk),
+      fun hkj ↦ hk ((Preorder.ofLowerSets_le_iff ..).1 hkj S hS hj)⟩⟩⟩
   -- each world of `S` lies in the smallest sphere containing it, which `S` includes
   have key (j) (hj : j ∈ S) : ∃ T ∈ 𝒮, T ⊆ S ∧ j ∈ T := by
     obtain ⟨T₀, hT₀, hjT₀⟩ := hS.1 hj
     refine ⟨⋂₀ {T ∈ 𝒮 | j ∈ T}, h.sInter_mem (sep_subset _ _) ⟨T₀, hT₀, hjT₀⟩,
       fun x hx ↦ by_contra fun hxS ↦ ?_, mem_sInter.2 fun T hT ↦ hT.2⟩
     obtain ⟨T, hT, hjT, hxT⟩ : ∃ T ∈ 𝒮, j ∈ T ∧ x ∉ T := by
-      simpa [similarity_le_iff] using ((similarity 𝒮).lt_iff_le_not_ge _ _).1
+      simpa [Preorder.ofLowerSets_le_iff] using ((≤[𝒮]).lt_iff_le_not_ge _ _).1
         (hS.2 j hj x ⟨T₀, hT₀, hx T₀ ⟨hT₀, hjT₀⟩⟩ hxS) |>.2
     exact hxT (hx T ⟨hT, hjT⟩)
   have hS' : S = ⋃₀ {T ∈ 𝒮 | T ⊆ S} := Subset.antisymm (fun j hj ↦ by
@@ -147,14 +137,15 @@ theorem spheres_similarity (h : IsSystemOfSpheres 𝒮) : spheres (⋃₀ 𝒮) 
 determine over the accessible worlds (§2.3). -/
 theorem isSystemOfSpheres_iff :
     IsSystemOfSpheres 𝒮 ↔ ∃ (A : Set W) (r : Preorder W), Std.Total r.le ∧ spheres A r = 𝒮 :=
-  ⟨fun h ↦ ⟨_, _, total_similarity h.isChain, spheres_similarity h⟩,
+  ⟨fun h ↦ ⟨_, _, Preorder.total_ofLowerSets h.isChain, spheres_ofLowerSets h⟩,
     fun ⟨_, _, _, h⟩ ↦ h ▸ isSystemOfSpheres_spheres⟩
 
 -- §2.3: on the accessible worlds the correspondence is one-to-one
-theorem similarity_spheres_le_iff {r : Preorder W} [Std.Total r.le] (hj : j ∈ A) (hk : k ∈ A) :
-    (similarity (spheres A r)).le j k ↔ r.le j k :=
-  ⟨fun h ↦ (h _ (setOf_le_mem_spheres k) ⟨hk, r.le_refl k⟩).2,
-    fun h _ hS hkS ↦ mem_of_mem_spheres hS hkS hj h⟩
+theorem ofLowerSets_spheres_le_iff {r : Preorder W} [Std.Total r.le] (hj : j ∈ A) (hk : k ∈ A) :
+    (≤[spheres A r]).le j k ↔ r.le j k :=
+  (Preorder.ofLowerSets_le_iff ..).trans
+    ⟨fun h ↦ (h _ (setOf_le_mem_spheres k) ⟨hk, r.le_refl k⟩).2,
+      fun h _ hS hkS ↦ mem_of_mem_spheres hS hkS hj h⟩
 
 /-! ### Truth conditions by spheres -/
 
@@ -317,42 +308,6 @@ end Line
 
 /-! ### Stalnaker's theory -/
 
-/-- Stalnaker's Assumption at `i` (§3.4): an antecedent true at some accessible world has exactly
-one closest accessible antecedent-world. -/
-def StalnakerAssumption (access : I → Set W) (ord : I → Preorder W) (i : I) : Prop :=
-  ∀ p : Set W, (access i ∩ p).Nonempty → ∃ v, (ord i).minimals (access i ∩ p) = {v}
-
--- p. 78: Stalnaker's Assumption implies the Limit Assumption
-theorem StalnakerAssumption.limit (h : StalnakerAssumption access ord i) (B : Set W)
-    (hB : (access i ∩ B).Nonempty) : ((ord i).minimals (access i ∩ B)).Nonempty :=
-  let ⟨v, hv⟩ := h B hB
-  ⟨v, hv ▸ rfl⟩
-
-/-- Stalnaker's Assumption holds exactly when similarity well-orders the accessible worlds: it is
-linear on them, and every nonempty set of them has a closest member (§3.4). -/
-theorem stalnakerAssumption_iff [Std.Total (ord i).le] :
-    StalnakerAssumption access ord i ↔
-      (∀ j ∈ access i, ∀ k ∈ access i, (ord i).le j k → (ord i).le k j → j = k) ∧
-        ∀ B ⊆ access i, B.Nonempty → ∃ b ∈ B, ∀ x ∈ B, (ord i).le b x := by
-  have hmin (s : Set W) (a : W) : a ∈ (ord i).minimals s ↔ a ∈ s ∧ ∀ b ∈ s, (ord i).le a b :=
-    Preorder.mem_minimals_iff_forall_le
-  refine ⟨fun h ↦ ⟨fun j hj k hk hjk hkj ↦ ?_, fun B hB hne ↦ ?_⟩, fun ⟨hanti, hleast⟩ p hp ↦ ?_⟩
-  · -- two tied accessible worlds are both closest among themselves
-    obtain ⟨v, hv⟩ := h {j, k} ⟨j, hj, .inl rfl⟩
-    have hjv : j ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hj, .inl rfl⟩,
-      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [(ord i).le_refl _, hjk]⟩
-    have hkv : k ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hk, .inr rfl⟩,
-      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [hkj, (ord i).le_refl _]⟩
-    rw [hv] at hjv hkv
-    exact (mem_singleton_iff.1 hjv).trans (mem_singleton_iff.1 hkv).symm
-  · rw [← inter_eq_right.2 hB] at hne ⊢
-    obtain ⟨v, hv⟩ := h B hne
-    exact ⟨v, (hmin _ _).1 (hv ▸ mem_singleton v)⟩
-  · obtain ⟨b, hb, hbl⟩ := hleast _ inter_subset_left hp
-    refine ⟨b, eq_singleton_iff_unique_mem.2 ⟨(hmin _ _).2 ⟨hb, hbl⟩, fun m hm ↦ ?_⟩⟩
-    have hm' := (hmin _ _).1 hm
-    exact hanti m hm'.1.1 b hb.1 (hm'.2 b hb) (hbl m hm'.1)
-
 -- §3.4: if Bizet and Verdi were compatriots
 theorem not_cem_of_tie {v v' : W} (hv : v ∈ (ord i).minimals (access i ∩ p))
     (hv' : v' ∈ (ord i).minimals (access i ∩ p)) (hq : v ∈ q) (hq' : v' ∉ q) :
@@ -365,16 +320,15 @@ theorem not_cem_of_tie {v v' : W} (hv : v ∈ (ord i).minimals (access i ∩ p))
 Lewis axiomatizes VC with the counterfactual primitive by Modus Ponens, Deduction within
 Conditionals and Interchange of Logical Equivalents, the tautologies, the definitions of the other
 operators, and axioms (3)–(7). VW drops (7), and VCS adds conditional excluded middle as (8)
-(§6.1). Axioms (3)–(5) and the rules hold on every total preorder. (3) and Deduction within
-Conditionals hold because the necessities over the antecedent-worlds form a filter containing
+(§6.1). A logic is its set of characteristic axioms among (6)–(8), and the axiomatization over a
+set of them is sound wherever its members are valid. Axioms (3)–(5) and the rules hold on every
+total preorder. (3) and Deduction within Conditionals hold because the necessities over the antecedent-worlds form a filter containing
 them, (4) because an antecedent whose negation would imply it holds at every accessible world, and
 (5) because restricting an antecedent to a proposition possible over it restricts its filter to
 that proposition. (6) holds under weak centering, (7) under centering and (8) under Stalnaker's
 Assumption. -/
 
 section VLogic
-
-universe u
 
 open Stalnaker1968 (Formula)
 
@@ -428,61 +382,100 @@ theorem Interchange.eval_eq {A B C C' : Formula α}
   | imp _ _ ih ih' => simp only [eval, ih, ih']
   | corner _ _ ih ih' => simp only [eval, ih, ih']
 
-/-- Lewis's V-logics VW, VC and VCS. -/
-inductive VLogic
-  | VW
-  | VC
-  | VCS
+/-- Axiom schema (6), modus ponens for the counterfactual, which holds under weak centering. -/
+def weakCenteringSchema : Set (Formula α) := {A | ∃ φ ψ : Formula α, A = (φ.corner ψ).imp (φ.imp ψ)}
 
-/-- The conditions under which a V-logic is sound: weak centering for VW, centering for VC, and
-centering with Stalnaker's Assumption for VCS. -/
-def VLogic.Holds (access : W → Set W) (ord : W → Preorder W) : VLogic → Prop
-  | .VW => (∀ w, w ∈ access w) ∧ ∀ w v, (ord w).le w v
-  | .VC => (∀ w, w ∈ access w) ∧ IsCentered ord
-  | .VCS => ((∀ w, w ∈ access w) ∧ IsCentered ord) ∧ ∀ w, StalnakerAssumption access ord w
+/-- Axiom schema (7), conjunctive sufficiency, which holds under centering. -/
+def centeringSchema : Set (Formula α) := {A | ∃ φ ψ : Formula α, A = (φ.and ψ).imp (φ.corner ψ)}
 
-variable {L : VLogic}
+/-- Axiom schema (8), conditional excluded middle, which holds under Stalnaker's Assumption. -/
+def cemSchema : Set (Formula α) := {A | ∃ φ ψ : Formula α, A = (φ.corner ψ).or (φ.corner ψ.neg)}
 
-theorem VLogic.Holds.mem (h : L.Holds access ord) (w : W) : w ∈ access w := by
-  cases L
-  exacts [h.1 w, h.1 w, h.1.1 w]
+/-- The characteristic axioms of VW: schema (6). -/
+abbrev VW : Set (Formula α) := weakCenteringSchema
 
-theorem VLogic.Holds.le (h : L.Holds access ord) (w v : W) : (ord w).le w v := by
-  cases L
-  exacts [h.2 w v, h.2.le w v, h.1.2.le w v]
+/-- The characteristic axioms of VC: schemata (6) and (7). -/
+abbrev VC : Set (Formula α) := VW ∪ centeringSchema
 
-theorem VLogic.Holds.isCentered (h : L.Holds access ord) (hL : L ≠ .VW) : IsCentered ord := by
-  cases L
-  exacts [absurd rfl hL, h.2, h.1.2]
+/-- The characteristic axioms of VCS: schemata (6), (7) and (8). -/
+abbrev VCS : Set (Formula α) := VC ∪ cemSchema
 
-/-- The theorems of Lewis's axiomatization of a V-logic with the counterfactual primitive: the
-tautologies and axioms (3)–(6), with (7) except in VW and (8) in VCS, closed under Modus Ponens,
-Deduction within Conditionals and Interchange of Logical Equivalents. -/
-inductive Provable (L : VLogic) : Formula α → Prop
-  | taut {A : Formula α} : A.IsTautology → Provable L A
-  | a3 (φ : Formula α) : Provable L (φ.corner φ)
-  | a4 (φ ψ : Formula α) : Provable L ((φ.neg.corner φ).imp (ψ.corner φ))
+/-- The theorems of Lewis's axiomatization with the counterfactual primitive over a set `Ax` of
+characteristic axioms: the tautologies, axioms (3)–(5) and the members of `Ax`, closed under Modus
+Ponens, Deduction within Conditionals and Interchange of Logical Equivalents. -/
+inductive Provable (Ax : Set (Formula α)) : Formula α → Prop
+  | taut {A : Formula α} : A.IsTautology → Provable Ax A
+  | a3 (φ : Formula α) : Provable Ax (φ.corner φ)
+  | a4 (φ ψ : Formula α) : Provable Ax ((φ.neg.corner φ).imp (ψ.corner φ))
   | a5 (φ ψ χ : Formula α) :
-      Provable L ((φ.corner ψ.neg).or (((φ.and ψ).corner χ).iff (φ.corner (ψ.imp χ))))
-  | a6 (φ ψ : Formula α) : Provable L ((φ.corner ψ).imp (φ.imp ψ))
-  | a7 (φ ψ : Formula α) : L ≠ .VW → Provable L ((φ.and ψ).imp (φ.corner ψ))
-  | a8 (φ ψ : Formula α) : L = .VCS → Provable L ((φ.corner ψ).or (φ.corner ψ.neg))
-  | mp {A B : Formula α} : Provable L (A.imp B) → Provable L A → Provable L B
+      Provable Ax ((φ.corner ψ.neg).or (((φ.and ψ).corner χ).iff (φ.corner (ψ.imp χ))))
+  | ax {A : Formula α} : A ∈ Ax → Provable Ax A
+  | mp {A B : Formula α} : Provable Ax (A.imp B) → Provable Ax A → Provable Ax B
   | deduction (φ ψ χ : Formula α) (χs : List (Formula α)) :
-      Provable L ((χs.foldr Formula.and χ).imp ψ) →
-        Provable L (((χs.map φ.corner).foldr Formula.and (φ.corner χ)).imp (φ.corner ψ))
+      Provable Ax ((χs.foldr Formula.and χ).imp ψ) →
+        Provable Ax (((χs.map φ.corner).foldr Formula.and (φ.corner χ)).imp (φ.corner ψ))
   | interchange {A B C C' : Formula α} :
-      Provable L (A.iff B) → Interchange A B C C' → Provable L C → Provable L C'
+      Provable Ax (A.iff B) → Interchange A B C C' → Provable Ax C → Provable Ax C'
 
-/-- A formula is valid in a V-logic when it holds at every world of every interpretation over a
-total preorder satisfying the logic's conditions. -/
-def Valid (L : VLogic) (A : Formula α) : Prop :=
-  ∀ {W : Type u} {access : W → Set W} {ord : W → Preorder W} [∀ w, Std.Total (ord w).le],
-    L.Holds access ord → ∀ V : α → Set W, eval access ord V A = Set.univ
+variable {Ax Ax' : Set (Formula α)} {A : Formula α}
 
-/-- Lewis's axiomatizations of the V-logics with the counterfactual primitive are sound (§6.1). -/
-theorem Provable.sound {A : Formula α} (h : Provable L A) : Valid.{u} L A := by
-  intro W access ord _ hL V
+/-- A logic with more characteristic axioms has more theorems. -/
+theorem Provable.mono (hAx : Ax ⊆ Ax') (h : Provable Ax A) : Provable Ax' A := by
+  induction h with
+  | taut h => exact .taut h
+  | a3 φ => exact .a3 φ
+  | a4 φ ψ => exact .a4 φ ψ
+  | a5 φ ψ χ => exact .a5 φ ψ χ
+  | ax h => exact .ax (hAx h)
+  | mp _ _ ih ih' => exact .mp ih ih'
+  | deduction φ ψ χ χs _ ih => exact .deduction φ ψ χ χs ih
+  | interchange _ hI _ ih ih' => exact .interchange ih hI ih'
+
+/-- A formula is valid over an accessibility assignment and a family of preorders when it holds
+at every world under every valuation. -/
+def ValidOn (access : W → Set W) (ord : W → Preorder W) (A : Formula α) : Prop :=
+  ∀ V : α → Set W, eval access ord V A = Set.univ
+
+-- §6.1: (6) is valid under weak centering
+theorem validOn_weakCenteringSchema [(SetRel.cgraph access).IsRefl] [IsWeaklyCentered ord]
+    (hA : A ∈ weakCenteringSchema) : ValidOn access ord A := by
+  obtain ⟨φ, ψ, rfl⟩ := hA
+  exact fun V ↦ Set.eq_univ_of_forall fun w ↦ by
+    rw [mem_eval_imp, mem_eval_corner, mem_eval_imp]
+    exact fun h hφ ↦ variablyStrictImp_subset_materialImp h hφ
+
+-- §6.1: (7) is valid under centering
+theorem validOn_centeringSchema [(SetRel.cgraph access).IsRefl] [IsCentered ord]
+    (hA : A ∈ centeringSchema) : ValidOn access ord A := by
+  obtain ⟨φ, ψ, rfl⟩ := hA
+  exact fun V ↦ Set.eq_univ_of_forall fun w ↦ by
+    rw [mem_eval_imp, eval_and, mem_eval_corner]
+    exact fun h ↦ inter_subset_variablyStrictImp h
+
+-- §6.1: (8) is valid under Stalnaker's Assumption
+theorem validOn_cemSchema [∀ w, Std.Total (ord w).le]
+    (hS : ∀ w, StalnakerAssumption access ord w) (hA : A ∈ cemSchema) : ValidOn access ord A := by
+  obtain ⟨φ, ψ, rfl⟩ := hA
+  refine fun V ↦ Set.eq_univ_of_forall fun w ↦ ?_
+  simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff, mem_eval_corner]
+  rcases (access w ∩ eval access ord V φ).eq_empty_or_nonempty with h | h
+  · intro _ u hu
+    exact absurd (h ▸ hu) (Set.notMem_empty u)
+  · obtain ⟨v, hv⟩ := hS w _ h
+    have hmin : v ∈ (ord w).minimals (access w ∩ eval access ord V φ) := by
+      rw [hv]; exact Set.mem_singleton v
+    let := ord w
+    have hv' : {x | MinimalFor (· ∈ access w ∩ eval access ord V φ) id x} = {v} := hv
+    rw [atBotOn_eq_principal (f := id) fun u hu ↦
+      ⟨v, hmin, (Preorder.mem_minimals_iff_forall_le.1 hmin).2 u hu⟩, hv',
+      mem_principal, mem_principal, Set.singleton_subset_iff, Set.singleton_subset_iff]
+    exact id
+
+/-- Lewis's axiomatization over a set of characteristic axioms is sound for every total family of
+preorders on which those axioms are valid (§6.1). -/
+theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidOn access ord B)
+    (h : Provable Ax A) : ValidOn access ord A := by
+  intro V
   refine Set.eq_univ_of_forall fun w ↦ ?_
   induction h generalizing w with
   | taut h => exact h (fun B ↦ w ∈ eval access ord V B) (fun _ ↦ Iff.rfl) fun _ _ ↦ Iff.rfl
@@ -510,36 +503,7 @@ theorem Provable.sound {A : Formula α} (h : Provable L A) : Valid.{u} L A := by
     rw [mem_eval_iff, mem_eval_corner, mem_eval_corner, eval_and, ← Set.inter_assoc, e,
       mem_inf_principal]
     rfl
-  | a6 φ ψ =>
-    rw [mem_eval_imp, mem_eval_corner, mem_eval_imp]
-    intro h hφ
-    obtain ⟨v, -, -, hvψ⟩ := h w ⟨hL.mem w, hφ⟩
-    exact hvψ w ⟨hL.mem w, hφ⟩ (hL.le w v)
-  | a7 φ ψ hL' =>
-    let := ord w
-    rw [mem_eval_imp, eval_and, mem_eval_corner]
-    rintro ⟨hφ, hψ⟩
-    have hc := hL.isCentered hL'
-    have hw : w ∈ access w ∩ eval access ord V φ := ⟨hL.mem w, hφ⟩
-    refine (mem_atBotOn_iff_of_least hw fun v _ ↦ hc.le w v).2 fun x _ hxw ↦ ?_
-    by_contra hxψ
-    have hne : w ≠ x := fun e ↦ hxψ (e ▸ hψ)
-    exact hc.not_le hne hxw
-  | a8 φ ψ hL' =>
-    subst hL'
-    simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff, mem_eval_corner]
-    rcases (access w ∩ eval access ord V φ).eq_empty_or_nonempty with h | h
-    · intro _ u hu
-      exact absurd (h ▸ hu) (Set.notMem_empty u)
-    · obtain ⟨v, hv⟩ := hL.2 w _ h
-      have hmin : v ∈ (ord w).minimals (access w ∩ eval access ord V φ) := by
-        rw [hv]; exact Set.mem_singleton v
-      let := ord w
-      have hv' : {x | MinimalFor (· ∈ access w ∩ eval access ord V φ) id x} = {v} := hv
-      rw [atBotOn_eq_principal (f := id) fun u hu ↦
-        ⟨v, hmin, (Preorder.mem_minimals_iff_forall_le.1 hmin).2 u hu⟩, hv',
-        mem_principal, mem_principal, Set.singleton_subset_iff, Set.singleton_subset_iff]
-      exact id
+  | ax hB => exact Set.eq_univ_iff_forall.1 (hAx _ hB V) w
   | mp _ _ ihab iha => exact ihab w (iha w)
   | deduction φ ψ χ χs hprem ih =>
     rw [mem_eval_imp, mem_eval_corner]
@@ -556,8 +520,36 @@ theorem Provable.sound {A : Formula α} (h : Provable L A) : Valid.{u} L A := by
     rw [← hI.eval_eq (Set.ext fun x ↦ mem_eval_iff.1 (ihAB x))]
     exact ihC w
 
+section Sound
+
+variable [∀ w, Std.Total (ord w).le]
+
+-- §6.1: axioms (1)–(5) and the rules are valid under any interpretation
+theorem Provable.sound_empty (h : Provable ∅ A) : ValidOn access ord A :=
+  h.sound fun _ hB ↦ absurd hB (Set.notMem_empty _)
+
+variable [(SetRel.cgraph access).IsRefl]
+
+-- §6.1: VW is sound under weak centering
+theorem Provable.sound_VW [IsWeaklyCentered ord] (h : Provable VW A) : ValidOn access ord A :=
+  h.sound fun _ ↦ validOn_weakCenteringSchema
+
+-- §6.1: VC is sound under centering
+theorem Provable.sound_VC [IsCentered ord] (h : Provable VC A) : ValidOn access ord A :=
+  h.sound fun _ hB ↦ ((Set.mem_union ..).1 hB).elim validOn_weakCenteringSchema
+    validOn_centeringSchema
+
+-- §6.1: VCS is sound under centering and Stalnaker's Assumption
+theorem Provable.sound_VCS [IsCentered ord] (hS : ∀ w, StalnakerAssumption access ord w)
+    (h : Provable VCS A) : ValidOn access ord A :=
+  h.sound fun _ hB ↦ ((Set.mem_union ..).1 hB).elim
+    (fun hB ↦ ((Set.mem_union ..).1 hB).elim validOn_weakCenteringSchema validOn_centeringSchema)
+    (validOn_cemSchema hS)
+
+end Sound
+
 theorem eval_eq_formula_eval
-    (hlim : ∀ w B, (access w ∩ B).Nonempty → ((ord w).minimals (access w ∩ B)).Nonempty)
+    (hlim : ∀ w, (access w).WellFoundedOn (ord w).lt)
     (A : Formula α) :
     eval access ord V A = A.eval (fun w B ↦ (ord w).minimals (access w ∩ B)) V := by
   induction A with
@@ -568,27 +560,31 @@ theorem eval_eq_formula_eval
     ext w
     show w ∈ variablyStrictImp access ord _ _ ↔ w ∈ ofDomain _ _ _
     rw [ihA, ihB]
-    exact mem_variablyStrictImp_iff_mem_orderingImp (hlim w)
+    exact mem_variablyStrictImp_iff_mem_orderingImp fun _ hu ↦
+      Preorder.exists_le_mem_minimals_of_wellFoundedOn (hlim w) Set.inter_subset_left hu
 
 -- Every theorem of Stalnaker's C2 is valid under centering and Stalnaker's Assumption, since the
 -- Assumption makes the closest world a selection function in Stalnaker's sense (p. 78).
-theorem valid_vcs_of_c2 {A : Formula α} (h : Stalnaker1968.Provable A) : Valid.{u} .VCS A := by
-  intro W access ord _ ⟨⟨hR, hc⟩, hS⟩ V
-  rw [eval_eq_formula_eval fun w ↦ (hS w).limit]
-  exact h.sound (Stalnaker1968.isSelectionFunction_minimals hR hc hS) V
+theorem validOn_of_c2 [∀ w, Std.Total (ord w).le] [hR : (SetRel.cgraph access).IsRefl]
+    [IsCentered ord] (hS : ∀ w, StalnakerAssumption access ord w)
+    (h : Stalnaker1968.Provable A) : ValidOn access ord A := fun V ↦ by
+  rw [eval_eq_formula_eval fun w ↦ (hS w).wellFoundedOn]
+  exact h.sound (Stalnaker1968.isSelectionFunction_minimals (fun _ ↦ hR.refl _) hS) V
 
 /-- Comparative similarity from `w` under which every other world is equally far. -/
 abbrev tieSim (w : Fin 3) : Preorder (Fin 3) := Preorder.lift fun v ↦ if v = w then (0 : ℕ) else 1
 
--- §3.4: conditional excluded middle is not a theorem of VC
-theorem not_provable_vc_cem :
-    ¬ Provable .VC (((Formula.atom 0 : Formula (Fin 2)).corner (.atom 1)).or
-      ((Formula.atom 0).corner (Formula.atom 1).neg)) := fun h ↦ by
-  have hc : IsCentered tieSim := fun w w' hne ↦ by
+instance : IsCentered tieSim where
+  lt w w' hne := by
     show (if w = w then (0 : ℕ) else 1) < if w' = w then 0 else 1
     simp [Ne.symm hne]
-  have hL : VLogic.Holds (fun _ : Fin 3 ↦ Set.univ) tieSim .VC := ⟨fun _ ↦ trivial, hc⟩
-  have h0 := h.sound hL ![{1, 2}, {1}]
+
+-- §3.4: conditional excluded middle is not a theorem of VC
+theorem not_provable_vc_cem :
+    ¬ Provable VC (((Formula.atom 0 : Formula (Fin 2)).corner (.atom 1)).or
+      ((Formula.atom 0).corner (Formula.atom 1).neg)) := fun h ↦ by
+  have : (SetRel.cgraph fun _ : Fin 3 ↦ (Set.univ : Set (Fin 3))).IsRefl := ⟨fun _ ↦ trivial⟩
+  have h0 := h.sound_VC (access := fun _ ↦ Set.univ) (ord := tieSim) ![{1, 2}, {1}]
   have hmem : ∀ v : Fin 3, v ∈ (tieSim 0).minimals (Set.univ ∩ {1, 2}) ↔ v = 1 ∨ v = 2 := by
     simp only [Preorder.mem_minimals_lift, Set.univ_inter, Set.mem_insert_iff,
       Set.mem_singleton_iff]

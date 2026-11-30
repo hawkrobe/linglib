@@ -12,7 +12,10 @@ presuppositions involved hold. Von Fintel introduces the notion to keep the Fauc
 theory of negative polarity licensing for operators that are not downward entailing, and Gajewski
 adds Strawson anti-additivity. Each property holds as soon as the operator's values lie, in the
 knowledge order, [below an assertion with the classical
-property](##Presupposition.IsStrawsonDE.of_antitone), whatever the presupposition, and [without
+property](##Presupposition.IsStrawsonDE.of_antitone), whatever the presupposition. For Strawson
+monotonicity [there is always such an
+assertion](##Presupposition.isStrawsonDE_iff_exists_antitone), and for Strawson anti-additivity
+[there need not be](##Presupposition.isStrawsonAntiAdditive_not_exists_map_sup). [Without
 presuppositions the Strawson notions are the classical
 ones](##Presupposition.isStrawsonDE_ofProp_iff).
 
@@ -73,6 +76,27 @@ theorem IsStrawsonUE.of_monotone {a : α → W → Prop} [∀ p w, Decidable (a 
     (hf : ∀ p w, f p w ≤ₖ ofProp (a p w)) : IsStrawsonUE f :=
   fun _ _ hpq w hp hq ↦ (kLE_ofProp_iff.1 (hf _ w) hq).2
     (h hpq w ((kLE_ofProp_iff.1 (hf _ w) (by simp [hp])).1 hp))
+
+open Classical in
+/-- An operator is Strawson downward entailing exactly when its values have at most the
+information of some antitone assertion: where it is undefined, it can be given values that make
+it downward entailing. -/
+theorem isStrawsonDE_iff_exists_antitone :
+    IsStrawsonDE f ↔ ∃ a : α → W → Prop, Antitone a ∧ ∀ p w, f p w ≤ₖ ofProp (a p w) := by
+  refine ⟨fun h ↦ ⟨fun p w ↦ ∃ q, p ≤ q ∧ f q w = .true,
+    fun _ _ hpp' _ ⟨q, hq, hf⟩ ↦ ⟨q, hpp'.trans hq, hf⟩, fun p w ↦ kLE_ofProp_iff.2 fun hd ↦
+      ⟨fun ht ↦ ⟨p, le_rfl, ht⟩, fun ⟨_, hq, hf⟩ ↦ h hq w hf hd⟩⟩,
+    fun ⟨_, ha, hf⟩ ↦ .of_antitone ha hf⟩
+
+open Classical in
+/-- An operator is Strawson upward entailing exactly when its values have at most the information
+of some monotone assertion. -/
+theorem isStrawsonUE_iff_exists_monotone :
+    IsStrawsonUE f ↔ ∃ a : α → W → Prop, Monotone a ∧ ∀ p w, f p w ≤ₖ ofProp (a p w) := by
+  refine ⟨fun h ↦ ⟨fun p w ↦ ∃ q, q ≤ p ∧ f q w = .true,
+    fun _ _ hpp' _ ⟨q, hq, hf⟩ ↦ ⟨q, hq.trans hpp', hf⟩, fun p w ↦ kLE_ofProp_iff.2 fun hd ↦
+      ⟨fun ht ↦ ⟨p, le_rfl, ht⟩, fun ⟨_, hq, hf⟩ ↦ h hq w hf hd⟩⟩,
+    fun ⟨_, ha, hf⟩ ↦ .of_monotone ha hf⟩
 
 theorem IsStrawsonDE.of_antitone_posExt (h : Antitone fun p ↦ Trivalent.posExt (f p)) :
     IsStrawsonDE f :=
@@ -171,6 +195,27 @@ theorem isStrawsonAntiAdditive_iff :
     fun ⟨h, h'⟩ p q ↦ ⟨fun w hs hpq ↦ ?_, h' p q⟩⟩
   simp only [ne_eq, Trivalent.meetWeak_eq_undefined_iff, not_or] at hpq
   simp [h le_sup_left w hs hpq.1, h le_sup_right w hs hpq.2]
+
+open Classical in
+/-- A Strawson anti-additive operator need not have values with at most the information of an
+anti-additive assertion, as a Strawson downward entailing one has of an antitone assertion: where
+it is true of two arguments and undefined of their join, nothing constrains it below the join. -/
+theorem isStrawsonAntiAdditive_not_exists_map_sup :
+    ¬ ∀ f : Fin 2 × Fin 2 × Fin 2 → Unit → Trivalent, IsStrawsonAntiAdditive f →
+      ∃ a : Fin 2 × Fin 2 × Fin 2 → Unit → Prop, (∀ p q, a (p ⊔ q) = a p ⊓ a q) ∧
+        ∀ p w, f p w ≤ₖ ofProp (a p w) := fun h ↦ by
+  -- true of `{0, 1}` and of `{1, 2}`, false of `{0, 2}`, undefined elsewhere
+  obtain ⟨a, ha, hf⟩ := h
+    (fun x _ ↦ if x = (1, 1, 0) ∨ x = (0, 1, 1) then .true
+      else if x = (1, 0, 1) then .false else .undefined)
+    (by unfold IsStrawsonAntiAdditive strawsonEntails; decide +kernel)
+  have h₁ := (kLE_ofProp_iff.1 (hf (1, 1, 0) ()) (by decide)).1 (by decide)
+  have h₂ := (kLE_ofProp_iff.1 (hf (0, 1, 1) ()) (by decide)).1 (by decide)
+  have hj : a (1, 1, 1) () :=
+    (congrFun (ha (1, 1, 0) (0, 1, 1)) ()).mpr ⟨h₁, h₂⟩
+  have hp : a (1, 0, 1) () :=
+    ((congrFun (ha (1, 0, 1) (1, 1, 1)) ()).mp hj).1
+  exact absurd ((kLE_ofProp_iff.1 (hf (1, 0, 1) ()) (by decide)).2 hp) (by decide)
 
 open Classical in
 /-- Without presuppositions, Strawson anti-additivity is anti-additivity. -/

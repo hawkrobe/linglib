@@ -1,7 +1,8 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Selection
+public import Linglib.Semantics.Quantifier.Selection
 public import Linglib.Semantics.Quantifier.Basic
+public import Mathlib.Order.Filter.Defs
 
 /-!
 # The generic operator of a selection
@@ -14,15 +15,15 @@ normal, and it weakens with its restrictor exactly when the normal cases grow wi
 
 ## Main definitions
 
-* `Nonmonotonic.Selection.gen`: the generic operator of a selection, as a determiner.
+* `Quantifier.Selection.gen`: the generic operator of a selection, as a determiner.
 
 ## Main results
 
-* `Nonmonotonic.Selection.conservative_gen`: GEN is conservative.
-* `Nonmonotonic.Selection.gen_top`: GEN over the greatest selection is *every*.
-* `Nonmonotonic.Selection.restrictorAntitone_gen_iff`: GEN is antitone in its restrictor exactly
+* `Quantifier.Selection.conservative_gen`: GEN is conservative.
+* `Quantifier.Selection.gen_top`: GEN over the greatest selection is *every*.
+* `Quantifier.Selection.restrictorAntitone_gen_iff`: GEN is antitone in its restrictor exactly
   when the selection is monotone.
-* `Nonmonotonic.Selection.Unions.gen_union`, `Nonmonotonic.Selection.DisjunctivelyRational.gen_or`:
+* `Quantifier.Selection.Unions.gen_union`, `Quantifier.Selection.DisjunctivelyRational.gen_or`:
   a generic over a union of restrictors and the generics over its parts.
 
 ## Implementation notes
@@ -38,7 +39,7 @@ determiners as one determiner among others.
 
 @[expose] public section
 
-namespace Nonmonotonic.Selection
+namespace Quantifier.Selection
 
 open Quantifier Set
 
@@ -87,6 +88,17 @@ theorem conservative_gen : N.gen.Conservative :=
 theorem scopeMonotone_gen : N.gen.ScopeMonotone :=
   fun _ _ _ h hS ↦ hS.trans h
 
+theorem scopeIntersective_gen : N.gen.ScopeIntersective :=
+  fun _ _ _ hS hS' ↦ subset_inter hS hS'
+
+/-- The matrices of GEN at a restrictor form a filter, the principal filter of the normal
+cases. -/
+theorem filtrating_gen : N.gen.Filtrating :=
+  ⟨N.scopeMonotone_gen, N.scopeIntersective_gen⟩
+
+theorem gen_iff_mem_principal : N.gen R S ↔ S ∈ Filter.principal (N.select R) :=
+  Filter.mem_principal.symm
+
 theorem gen_top : (⊤ : Selection X).gen = Det.every := rfl
 
 /-- GEN weakens with its restrictor exactly when the selected cases grow with it. -/
@@ -103,4 +115,4 @@ theorem DisjunctivelyRational.gen_or {N : Selection X} (h : N.DisjunctivelyRatio
     (hS : N.gen (R ∪ R') S) : N.gen R S ∨ N.gen R' S :=
   disjunctivelyRational_iff.1 h R R' S hS
 
-end Nonmonotonic.Selection
+end Quantifier.Selection

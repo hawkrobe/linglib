@@ -1,8 +1,8 @@
 module
 
 public import Mathlib.Data.Set.Basic
-public import Mathlib.Order.WellFoundedSet
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Core.Order.WellFoundedSet
+public import Linglib.Core.Order.Filter.AtBotOn
 public import Linglib.Logic.Modal.Definability
 
 /-!
@@ -23,9 +23,10 @@ where the Limit Assumption holds.
 * `materialImp`, `strictImp`: the material and strict conditionals.
 * `variablyStrictImp`: Lewis's variably strict conditional over an accessibility assignment and a
   family of preorders.
-* `IsCentered`: strong centering of a family of preorders.
+* `IsWeaklyCentered`, `IsCentered`: weak centering and centering of a family of preorders.
 * `closestImp`: the conditional of the minimal antecedent-worlds.
 * `orderingImp`: the conditional over the best accessible antecedent-worlds under a preorder.
+* `StalnakerAssumption`: that each possible antecedent has exactly one closest world.
 * `might`: the *might* counterfactual of a *would* conditional.
 
 ## Main results
@@ -34,12 +35,17 @@ where the Limit Assumption holds.
 * `variablyStrictImp_subset_orderingImp`, `mem_variablyStrictImp_iff_mem_orderingImp`: the
   variably strict conditional entails truth at the best accessible antecedent-worlds, and is it
   under the Limit Assumption.
+* `forall_mem_variablyStrictImp_iff_mem_orderingImp`: the antecedents at which the two agree are
+  those satisfying the Limit Assumption.
+* `stalnakerAssumption_iff`: Stalnaker's Assumption says that the preorder well-orders the
+  accessible worlds.
 * `mem_variablyStrictImp_iff_exists`: on a total preorder it is Lewis's clause over
   comparative similarity.
+* `variablyStrictImp_subset_materialImp_iff`, `closestImp_subset_materialImp_iff`: the pairs of
+  an accessibility assignment and a family of preorders that modus ponens defines.
+* `inter_subset_variablyStrictImp`: conjunctive sufficiency on a centered family.
 * `mem_variablyStrictImp_compl_singleton`: without closest antecedent-worlds, *if p, it would not
   be v* holds for every world `v`.
-* `isPreferential_variablyStrictImp`, `isRational_variablyStrictImp`: the conditional at a world
-  satisfies system P on every preorder, and rational monotonicity on every total one.
 
 ## References
 
@@ -49,11 +55,6 @@ where the Limit Assumption holds.
 * [R. C. Stalnaker, *Indicative conditionals* (1975)][stalnaker-1975]
 * [R. C. Stalnaker, *A Defense of Conditional Excluded Middle* (1981)][stalnaker-1981]
 * [A. Kratzer, *The Notional Category of Modality* (1981)][kratzer-1981]
-* [S. Kraus, D. Lehmann and M. Magidor, *Nonmonotonic Reasoning, Preferential Models and
-  Cumulative Logics* (1990)][kraus-lehmann-magidor-1990]
-* [D. Lehmann and M. Magidor, *What Does a Conditional Knowledge Base Entail?*
-  (1992)][lehmann-magidor-1992]
-* [J. P. Burgess, *Quick Completeness Proofs for Some Logics of Conditionals* (1981)][burgess-1981]
 * [A. Kratzer, *Conditionals* (1986)][kratzer-1986]
 * [C. Condoravdi, *Temporal Interpretation of Modals: Modals for the Present and for the Past*
   (2002)][condoravdi-2002]
@@ -229,25 +230,35 @@ section Closest
 
 variable {ord : W → Preorder W} {r : Set W}
 
-/-- A family of preorders is strongly centered when every world is strictly below every other
-world in its own preorder, [lewis-1973b]'s requirement that each world be closer to itself than
-any other world is. -/
-def IsCentered (ord : W → Preorder W) : Prop := ∀ w w' : W, w ≠ w' → (ord w).lt w w'
+/-- A family of preorders is *weakly centered* when every world is at least as close to itself as
+any world is, [lewis-1973b]'s condition that a world belong to each of its nonempty spheres. -/
+class IsWeaklyCentered (ord : W → Preorder W) : Prop where
+  le (ord) : ∀ w v : W, (ord w).le w v
 
-theorem IsCentered.le (hc : IsCentered ord) (w w' : W) : (ord w).le w w' := by
+/-- A family of preorders is *centered* when every world is strictly closer to itself than any
+other world is, [lewis-1973b]'s condition that the singleton of a world be one of its spheres. -/
+class IsCentered (ord : W → Preorder W) : Prop where
+  lt (ord) : ∀ w v : W, w ≠ v → (ord w).lt w v
+
+/-- A centered family is weakly centered. -/
+instance (priority := 100) [IsCentered ord] : IsWeaklyCentered ord where
+  le w v := by
+    let := ord w
+    rcases eq_or_ne w v with rfl | h
+    exacts [le_rfl, (IsCentered.lt ord w v h).le]
+
+theorem IsCentered.not_le (ord : W → Preorder W) [IsCentered ord] {w v : W} (h : w ≠ v) :
+    ¬ (ord w).le v w :=
   let := ord w
-  rcases eq_or_ne w w' with rfl | h
-  exacts [le_rfl, (hc w w' h).le]
+  (IsCentered.lt ord w v h).not_ge
 
-theorem IsCentered.not_le (hc : IsCentered ord) {w w' : W} (h : w ≠ w') : ¬ (ord w).le w' w :=
-  let := ord w
-  (hc w w' h).not_ge
-
-theorem IsCentered.minimals_eq_singleton (hc : IsCentered ord) (hw : w ∈ p) :
-    (ord w).minimals p = {w} := by
-  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨hw, fun u _ _ ↦ hc.le w u⟩, fun u hu ↦ ?_⟩
+/-- On a centered family the closest worlds of a proposition true at the centre are the centre
+alone. -/
+theorem minimals_eq_singleton [IsCentered ord] (hw : w ∈ p) : (ord w).minimals p = {w} := by
+  refine Set.eq_singleton_iff_unique_mem.2
+    ⟨⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩, fun u hu ↦ ?_⟩
   by_contra hne
-  exact hc.not_le (Ne.symm hne) (hu.2 hw (hc.le w u))
+  exact IsCentered.not_le ord (Ne.symm hne) (hu.2 hw (IsWeaklyCentered.le ord w u))
 
 
 /-- The conditional of the closest antecedent-worlds, true when the consequent holds at every
@@ -273,9 +284,23 @@ theorem mem_closestImp_of_closest_eq_empty (h : (ord w).minimals p = ∅) :
     w ∈ closestImp ord p q :=
   (mem_closestImp.2 (h ▸ Set.empty_subset q))
 
-theorem closestImp_subset_materialImp (hc : IsCentered ord) :
+/-- Modus ponens holds for the conditional of the closest worlds on a weakly centered family. -/
+theorem closestImp_subset_materialImp [IsWeaklyCentered ord] :
     closestImp ord p q ⊆ materialImp p q :=
-  ofDomain_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ hc.le w u⟩
+  ofDomain_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩
+
+/-- Modus ponens for the conditional of the closest worlds defines the families in which no world
+is strictly closer to a world than the world itself. On total preorders these are the weakly
+centered families. -/
+theorem closestImp_subset_materialImp_iff :
+    (∀ p q, closestImp ord p q ⊆ materialImp p q) ↔
+      ∀ w v, (ord w).le v w → (ord w).le w v := by
+  refine ⟨fun h w v hvw ↦ by_contra fun hwv ↦ ?_,
+    fun h p q w hw hp ↦ hw ⟨hp, fun u _ huw ↦ h w u huw⟩⟩
+  have hmin : (ord w).minimals {w, v} ⊆ {v} := by
+    rintro u ⟨rfl | rfl, hu⟩
+    exacts [absurd (hu (.inr rfl) hvw) hwv, rfl]
+  exact hwv (h {w, v} {v} hmin (Set.mem_insert w _) ▸ (ord w).le_refl w)
 
 theorem closestImp_eq_univ_of_subset (h : p ⊆ q) : closestImp ord p q = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ (Preorder.minimals_subset _ p).trans h
@@ -369,35 +394,119 @@ theorem closestImp_eq_orderingImp {ord : W → Preorder W} :
 
 theorem variablyStrictImp_subset_orderingImp :
     variablyStrictImp access ord p q ⊆ orderingImp access ord p q :=
-  fun i hi ↦ Filter.setOf_minimalFor_subset_of_mem_atBotOn hi
+  fun _ hi ↦ Filter.setOf_minimalFor_subset_of_mem_atBotOn hi
 
-/-- Under the Limit Assumption at `i`, the variably strict conditional is truth at the best
-accessible antecedent-worlds ([lewis-1973b] §1.4). -/
-theorem mem_variablyStrictImp_iff_mem_orderingImp
-    (hlim : ∀ B : Set W, (access i ∩ B).Nonempty → ((ord i).minimals (access i ∩ B)).Nonempty) :
-    i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q := by
-  refine ⟨fun h ↦ variablyStrictImp_subset_orderingImp h, fun hi ↦ ?_⟩
+/-! ### The Limit Assumption and Stalnaker's Assumption
+
+[lewis-1973b]'s Limit Assumption for an antecedent says that every accessible antecedent-world has a
+closest one at least as close; for every antecedent it says that the strict order is well founded
+on the accessible worlds. Stalnaker's Assumption adds that the closest one is unique. -/
+
+/-- The variably strict conditional with antecedent `p` is truth at the best accessible
+antecedent-worlds exactly when every accessible `p`-world has a closest accessible `p`-world at
+least as close, the Limit Assumption for `p` ([lewis-1973b] §1.4). -/
+theorem forall_mem_variablyStrictImp_iff_mem_orderingImp :
+    (∀ q, i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q) ↔
+      ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u := by
   let := ord i
-  refine Filter.mem_atBotOn_of_setOf_minimalFor_subset (fun h hh ↦ ?_) hi
-  obtain ⟨j, ⟨hjS, hjA, hjh⟩, hmin⟩ := hlim {g ∈ p | g ≤ h} ⟨h, hh.1, hh.2, le_rfl⟩
-  exact ⟨j, ⟨⟨hjS, hjA⟩, fun f hf hfj ↦ hmin ⟨hf.1, hf.2, hfj.trans hjh⟩ hfj⟩, hjh⟩
+  refine Iff.trans ?_ (Filter.atBotOn_eq_principal_iff (f := id) (s := access i ∩ p))
+  exact ⟨fun h ↦ Filter.ext fun q ↦ h q, fun h q ↦ by rw [mem_variablyStrictImp, h]; rfl⟩
+
+theorem mem_variablyStrictImp_iff_mem_orderingImp
+    (hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u) :
+    i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q :=
+  forall_mem_variablyStrictImp_iff_mem_orderingImp.2 hlim q
 
 /-- Where each preorder is well founded on the accessible worlds, the variably strict conditional
 is the conditional over the best accessible antecedent-worlds. -/
 theorem orderingImp_eq_variablyStrictImp (hlim : ∀ i, (access i).WellFoundedOn (ord i).lt) :
     orderingImp access ord p q = variablyStrictImp access ord p q :=
-  Set.ext fun i ↦ (mem_variablyStrictImp_iff_mem_orderingImp fun _ hB ↦
-    letI := ord i; ((hlim i).subset Set.inter_subset_left).exists_minimal hB).symm
+  Set.ext fun i ↦ (mem_variablyStrictImp_iff_mem_orderingImp fun _ hu ↦
+    Preorder.exists_le_mem_minimals_of_wellFoundedOn (hlim i) Set.inter_subset_left hu).symm
 
 theorem orderingImp_eq_variablyStrictImp_of_finite (hfin : ∀ i, (access i).Finite) :
     orderingImp access ord p q = variablyStrictImp access ord p q :=
   orderingImp_eq_variablyStrictImp fun i ↦ (hfin i).wellFoundedOn
 
-theorem variablyStrictImp_subset_materialImp {ord : W → Preorder W} {access : W → Set W}
-    (hR : ∀ w, w ∈ access w) (hc : IsCentered ord) :
-    variablyStrictImp access ord p q ⊆ materialImp p q := fun w h hp ↦
-  let ⟨v, _, _, hvq⟩ := h w ⟨hR w, hp⟩
-  hvq w ⟨hR w, hp⟩ (hc.le w v)
+/-- Stalnaker's Assumption at `i`: an antecedent true at some accessible world has exactly one
+closest accessible antecedent-world ([lewis-1973b] §3.4). -/
+def StalnakerAssumption (access : I → Set W) (ord : I → Preorder W) (i : I) : Prop :=
+  ∀ p : Set W, (access i ∩ p).Nonempty → ∃ v, (ord i).minimals (access i ∩ p) = {v}
+
+/-- Stalnaker's Assumption implies the Limit Assumption for every antecedent. -/
+theorem StalnakerAssumption.wellFoundedOn (h : StalnakerAssumption access ord i) :
+    (access i).WellFoundedOn (ord i).lt :=
+  Preorder.wellFoundedOn_lt_iff.2 fun t ht hne ↦ by
+    obtain ⟨v, hv⟩ := h t (by rwa [Set.inter_eq_right.2 ht])
+    exact ⟨v, by rw [Set.inter_eq_right.2 ht] at hv; exact hv ▸ rfl⟩
+
+/-- Stalnaker's Assumption holds exactly when the preorder well-orders the accessible worlds: it is
+antisymmetric on them, and every nonempty set of them has a closest member
+([lewis-1973b] §3.4). -/
+theorem stalnakerAssumption_iff [Std.Total (ord i).le] :
+    StalnakerAssumption access ord i ↔
+      (∀ j ∈ access i, ∀ k ∈ access i, (ord i).le j k → (ord i).le k j → j = k) ∧
+        ∀ B ⊆ access i, B.Nonempty → ∃ b ∈ B, ∀ x ∈ B, (ord i).le b x := by
+  have hmin (s : Set W) (a : W) : a ∈ (ord i).minimals s ↔ a ∈ s ∧ ∀ b ∈ s, (ord i).le a b :=
+    Preorder.mem_minimals_iff_forall_le
+  refine ⟨fun h ↦ ⟨fun j hj k hk hjk hkj ↦ ?_, fun B hB hne ↦ ?_⟩, fun ⟨hanti, hleast⟩ p hp ↦ ?_⟩
+  · -- two tied accessible worlds are both closest among themselves
+    obtain ⟨v, hv⟩ := h {j, k} ⟨j, hj, .inl rfl⟩
+    have hjv : j ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hj, .inl rfl⟩,
+      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [(ord i).le_refl _, hjk]⟩
+    have hkv : k ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hk, .inr rfl⟩,
+      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [hkj, (ord i).le_refl _]⟩
+    rw [hv] at hjv hkv
+    exact (Set.mem_singleton_iff.1 hjv).trans (Set.mem_singleton_iff.1 hkv).symm
+  · rw [← Set.inter_eq_right.2 hB] at hne ⊢
+    obtain ⟨v, hv⟩ := h B hne
+    exact ⟨v, (hmin _ _).1 (hv ▸ Set.mem_singleton v)⟩
+  · obtain ⟨b, hb, hbl⟩ := hleast _ Set.inter_subset_left hp
+    refine ⟨b, Set.eq_singleton_iff_unique_mem.2 ⟨(hmin _ _).2 ⟨hb, hbl⟩, fun m hm ↦ ?_⟩⟩
+    have hm' := (hmin _ _).1 hm
+    exact hanti m hm'.1.1 b hb.1 (hm'.2 b hb) (hbl m hm'.1)
+
+section Centering
+
+variable {ord : W → Preorder W} {access : W → Set W}
+
+/-- Modus ponens holds for the variably strict conditional when every world is accessible from
+itself and the family is weakly centered, [lewis-1973b]'s condition (W). -/
+theorem variablyStrictImp_subset_materialImp [(SetRel.cgraph access).IsRefl]
+    [IsWeaklyCentered ord] : variablyStrictImp access ord p q ⊆ materialImp p q := fun w h hp ↦
+  have hw : w ∈ access w := (SetRel.cgraph access).rfl
+  let ⟨v, _, _, hvq⟩ := h w ⟨hw, hp⟩
+  hvq w ⟨hw, hp⟩ (IsWeaklyCentered.le ord w v)
+
+/-- Modus ponens for the variably strict conditional defines the pairs in which every world is
+accessible from itself and no accessible world is strictly closer to it than itself. -/
+theorem variablyStrictImp_subset_materialImp_iff :
+    (∀ p q, variablyStrictImp access ord p q ⊆ materialImp p q) ↔
+      ∀ w, w ∈ access w ∧ ∀ v ∈ access w, (ord w).le v w → (ord w).le w v := by
+  refine ⟨fun h w ↦ ?_, fun h p q w hw hp ↦ ?_⟩
+  · have hw : w ∈ access w := by_contra fun hw ↦
+      h {w} ∅ (fun u hu ↦ absurd (by obtain ⟨hu, rfl⟩ := hu; exact hu) hw) rfl
+    refine ⟨hw, fun v hv hvw ↦ by_contra fun hwv ↦ ?_⟩
+    have key : w ∈ variablyStrictImp access ord {w, v} {v} := by
+      rintro u hu
+      refine ⟨v, ⟨hv, .inr rfl⟩, ?_, ?_⟩
+      · rcases hu.2 with rfl | rfl
+        exacts [hvw, (ord w).le_refl _]
+      · rintro x ⟨-, rfl | rfl⟩ hx
+        exacts [absurd hx hwv, rfl]
+    exact hwv (h {w, v} {v} key (Set.mem_insert w _) ▸ (ord w).le_refl w)
+  · obtain ⟨v, hv, hvw, hvq⟩ := hw w ⟨(h w).1, hp⟩
+    exact hvq w ⟨(h w).1, hp⟩ ((h w).2 v hv.1 hvw)
+
+/-- Conjunctive sufficiency: on a centered family a conditional with true antecedent and true
+consequent holds, [lewis-1973b]'s condition (C). -/
+theorem inter_subset_variablyStrictImp [(SetRel.cgraph access).IsRefl] [IsCentered ord] :
+    p ∩ q ⊆ variablyStrictImp access ord p q := fun w ⟨hp, hq⟩ ↦
+  have hw : w ∈ access w ∩ p := ⟨(SetRel.cgraph access).rfl, hp⟩
+  (Filter.mem_atBotOn_iff_of_least hw fun v _ ↦ IsWeaklyCentered.le ord w v).2 fun x _ hxw ↦
+    by_contra fun hxq ↦ IsCentered.not_le ord (w := w) (v := x) (fun e ↦ hxq (e ▸ hq)) hxw
+
+end Centering
 
 end Ordering
 
@@ -447,64 +556,5 @@ theorem notMem_might_variablyStrictImp_singleton {w : W} (h : (ord w).minimals p
   fun hm ↦ hm (mem_variablyStrictImp_compl_singleton h v)
 
 end Universal
-
-/-! ### The logic of the conditional at a world
-
-At `i` the variably strict conditional relates each antecedent to the necessities over its
-accessible worlds, so it satisfies the rules of system P ([kraus-lehmann-magidor-1990]) on every
-preorder, with no Limit Assumption ([burgess-1981]), and rational monotonicity
-([lehmann-magidor-1992]) on every total one, as [lewis-1973b] requires. The conditional of the
-closest worlds is the relation of the minimal worlds, which has these rules when the preorder is
-well-founded but not in general. On a preorder that is not total, such as an ordering source can
-induce, rational monotonicity can fail. -/
-
-section Logic
-
-theorem isPreferential_variablyStrictImp {ord : I → Preorder W} :
-    Nonmonotonic.IsPreferential fun p q ↦ i ∈ variablyStrictImp access ord p q where
-  refl _ := Filter.mem_of_superset Filter.self_mem_atBotOn Set.inter_subset_right
-  rightWeakening h hψχ := Filter.mem_of_superset (f := atBotOn[ord i] _) h hψχ
-  and h h' := Filter.inter_mem (f := atBotOn[ord i] _) h h'
-  or h h' := by
-    let := ord i
-    rw [mem_variablyStrictImp, Set.inter_union_distrib_left]
-    exact Filter.atBotOn_union_le (Filter.mem_sup.2 ⟨h, h'⟩)
-  cautiousMonotonicity h h' := by
-    let := ord i
-    rw [mem_variablyStrictImp, ← Set.inter_assoc, Filter.atBotOn_inter_of_mem h]
-    exact h'
-
-theorem isRational_variablyStrictImp {ord : I → Preorder W} [Std.Total (ord i).le] :
-    Nonmonotonic.IsRational fun p q ↦ i ∈ variablyStrictImp access ord p q where
-  toIsPreferential := isPreferential_variablyStrictImp
-  rationalMonotonicity h h' := by
-    let := ord i
-    rw [mem_variablyStrictImp, ← Set.inter_assoc, Filter.atBotOn_inter_of_frequently h']
-    exact Filter.mem_inf_of_left h
-
-variable {ord : W → Preorder W}
-
-/-- On a well-founded preorder the conditional of the closest worlds is preferential. -/
-theorem isPreferential_closestImp (hwf : WellFounded (ord w).lt) :
-    Nonmonotonic.IsPreferential fun p q ↦ w ∈ closestImp ord p q :=
-  Nonmonotonic.isPreferential_minimals hwf
-
-/-- On a well-founded total preorder the conditional of the closest worlds is rational. -/
-theorem isRational_closestImp (hwf : WellFounded (ord w).lt) [Std.Total (ord w).le] :
-    Nonmonotonic.IsRational fun p q ↦ w ∈ closestImp ord p q :=
-  Nonmonotonic.isRational_minimals hwf
-
-theorem exists_not_isRational_closestImp :
-    ∃ ord : Fin 3 → Preorder (Fin 3),
-      ¬ Nonmonotonic.IsRational fun p q ↦ (0 : Fin 3) ∈ closestImp ord p q := by
-  obtain ⟨p, hp⟩ := Nonmonotonic.exists_not_isRational_atBotOn
-  refine ⟨fun _ ↦ p, ?_⟩
-  let := p
-  simp only [Filter.atBotOn_eq_principal_of_wellFoundedLT, Filter.mem_principal,
-    minimalFor_id] at hp
-  exact hp
-
-end Logic
-
 
 end Conditional

@@ -25,7 +25,7 @@ a vowel sound, and the weak form of *the* varies in the same environment.
 ## References
 
 * [barwise-cooper-1981]
-* [solt-2011]
+* [solt-2011b]
 * [horn-1972]
 * [van-tiel-franke-sauerland-2021]
 * [von-fintel-1993]
@@ -47,7 +47,7 @@ with one consensus reading records one, so *all* reads as `every`, and *many* an
 standards Barwise and Cooper leave to context, record none. They leave that of *most* to context
 too, but *most* records its textbook reading, more than half: unlike the vague *many* and *few*,
 *most* is not generally categorized as vague, though its boundary is fuzzy as well
-([solt-2011] §2, §3). The number a word selects and whether it
+([solt-2011b] §2, §3). The number a word selects and whether it
 selects mass nouns are left open by its readings, so *every* and *all* share a reading and differ
 there. *Both* and *neither* select the dual, the core concept `[−atomic, +minimal]` of
 [harbour-2014], whose cardinality clause their readings reflect

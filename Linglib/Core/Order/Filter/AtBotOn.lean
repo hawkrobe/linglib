@@ -14,9 +14,12 @@ public import Mathlib.Util.DelabNonCanonical
 
 For a ranking `f : W → β` into a preorder and a set `s`, a set `t` holds toward the bottom of `f`
 within `s` if every point of `s` has a point of `s` ranked at or below it, all of whose points of
-`s` ranked at or below are in `t`. In this file we define
+`s` ranked at or below are in `t`. The sets that hold toward the bottom of `f` within `s` form a
+filter.
 
-* `Filter.atBotOn f s`: the filter of sets that hold toward the bottom of `f` within `s`;
+## Main definitions
+
+* `Filter.atBotOn f s`: the filter of sets that hold toward the bottom of `f` within `s`.
 * `atBotOn[p] s`: the same for the identity ranking and a preorder `p` given as a term.
 
 ## Main statements

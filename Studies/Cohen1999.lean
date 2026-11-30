@@ -58,7 +58,7 @@ def gen : Det α := freq μ (2⁻¹ < ·)
 
 /-- The relative reading (definition 3, p. 60) holds when the restrictor raises the probability of
 the scope. -/
-def genRelative : Det α := fun ψ φ ↦ μ φ < μ[φ | ψ]
+def genRelative : Det α := raises μ
 
 /-- The final truth conditions (definition 5, p. 90; definition 11, p. 142) ask for a reading `Q`
 within every salient cell whose reference class is not null. -/
@@ -107,16 +107,17 @@ theorem gen_cond_self (hψ : MeasurableSet ψ) (hφ : MeasurableSet φ) :
 /-- The relative reading is positive correlation of restrictor and scope. -/
 theorem genRelative_iff_mul_lt (hψ : MeasurableSet ψ) :
     genRelative μ ψ φ ↔ μ φ * μ ψ < μ (ψ ∩ φ) :=
-  lt_cond_iff_mul_lt hψ
+  raises_iff_mul_lt hψ
 
 -- (124b), p. 57
 theorem genRelative_comm (hψ : MeasurableSet ψ) (hφ : MeasurableSet φ) :
-    genRelative μ ψ φ ↔ genRelative μ φ ψ := by
-  rw [genRelative_iff_mul_lt hψ, genRelative_iff_mul_lt hφ, mul_comm, inter_comm]
+    genRelative μ ψ φ ↔ genRelative μ φ ψ :=
+  raises_comm hψ hφ
 
 theorem genRelative_cond_iff_mul_lt (hA : MeasurableSet A) (hψ : MeasurableSet ψ) :
     genRelative μ[|A] ψ φ ↔ μ (A ∩ φ) * μ (A ∩ ψ) < μ (A ∩ ψ ∩ φ) * μ A := by
-  rw [genRelative, cond_cond_eq_cond_inter hA hψ, lt_cond_iff_mul_lt (hA.inter hψ), cond_apply hA]
+  rw [genRelative, raises, cond_cond_eq_cond_inter hA hψ, lt_cond_iff_mul_lt (hA.inter hψ),
+    cond_apply hA]
   rcases eq_or_ne (μ A) 0 with h0 | h0
   · simp [h0, measure_mono_null (inter_subset_left : A ∩ ψ ⊆ A) h0,
       measure_mono_null (inter_subset_left.trans inter_subset_left : A ∩ ψ ∩ φ ⊆ A) h0]
@@ -126,7 +127,7 @@ theorem genRelative_cond_iff_mul_lt (hA : MeasurableSet A) (hψ : MeasurableSet 
 -- (128), p. 58
 theorem genRelative_inter_left_iff [IsProbabilityMeasure μ] (hψ : MeasurableSet ψ) :
     genRelative μ ψ (ψ ∩ φ) ↔ μ (ψ ∩ φ) ≠ 0 ∧ μ ψ < 1 := by
-  rw [genRelative, cond_inter_self hψ, lt_cond_iff_mul_lt hψ]
+  rw [genRelative, raises, cond_inter_self hψ, lt_cond_iff_mul_lt hψ]
   rcases eq_or_ne (μ (ψ ∩ φ)) 0 with h0 | h0
   · simp [h0]
   · conv_lhs => rhs; rw [← mul_one (μ (ψ ∩ φ))]
@@ -225,6 +226,13 @@ theorem gen_uniformOn_iff_most : gen (uniformOn A) ψ φ ↔ most (A ∩ ψ) φ 
 absolute reading is the determiner *most*. -/
 theorem gen_uniformOn_univ : gen (uniformOn (univ : Set α)) = most :=
   funext fun ψ ↦ funext fun φ ↦ propext (by rw [gen_uniformOn_iff_most, univ_inter])
+
+-- two generics with one restrictor need not conjoin: of three cases, two of them and two of them
+theorem not_scopeIntersective_gen :
+    ¬ (gen (uniformOn (univ : Set (Fin 3)))).ScopeIntersective := by
+  rw [gen_uniformOn_univ]
+  intro h
+  exact absurd (h univ {0, 1} {1, 2} (by decide) (by decide)) (by decide)
 
 -- p. 89
 theorem homogeneous_uniformOn_iff :

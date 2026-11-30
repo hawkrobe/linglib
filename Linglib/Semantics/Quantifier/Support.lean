@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Selection
+public import Linglib.Semantics.Quantifier.Nonmonotonic
 public import Linglib.Core.Probability.ConditionalProbability
 
 /-!
@@ -16,25 +16,47 @@ the selected cases of a set are its minimal ones.
 
 ## Main definitions
 
-* `Nonmonotonic.Selection.ofMeasures`: the cases of positive mass under a family of measures.
+* `Quantifier.Selection.ofMeasures`: the cases of positive mass under a family of measures.
 
 ## Main results
 
-* `Nonmonotonic.Selection.ofMeasures_cond`: one conditioned measure selects the cases in a fixed
+* `Quantifier.Selection.ofMeasures_cond`: one conditioned measure selects the cases in a fixed
   set.
-* `Nonmonotonic.Selection.exists_ofMeasures_eq_minimals`: a coherent family selects the minimal
+* `Quantifier.Selection.exists_ofMeasures_eq_minimals`: a coherent family selects the minimal
   cases of a ranking.
-* `Nonmonotonic.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
+* `Quantifier.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
   is having exceptions of probability zero among them.
+* `Quantifier.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of a
+  family's measure on a set is the principal filter of the selected cases.
 
 ## Implementation notes
 
-The cases are countable and every set is measurable, so that a set of positive mass has a case of
-positive mass. The coherence condition is the product rule of conditional probability, and on
-selections it is the intersection condition of [arrow-1959].
+* A coherent family that gives each nonempty set positive mass is, up to normalization, a
+  conditional probability space in the sense of [renyi-1956] in which every nonempty set is a
+  condition, a Popper space in the terminology of [van-fraassen-1976], and on a finite set a
+  conditional probability system of [myerson-1986]. The coherence condition is their product
+  rule, and applied to a set and itself it makes each measure a probability measure on its set.
+* The selection of such a family satisfies the intersection condition of [arrow-1959], and a
+  selection with that condition and a selected case in every nonempty set is, by [spohn-1988],
+  the selection of a well-ordered partition. The measure-level counterparts are the
+  representations of a conditional probability space by an ordered family of measures in
+  [renyi-1956] and [van-fraassen-1976].
+* On a finite set of cases such a family is a list of probability measures with disjoint
+  supports, consulted in order, which [blume-brandenburger-dekel-1991] call a lexicographic
+  conditional probability system and derive from an agent's preferences over acts.
+* The cases are countable and every set is measurable, so that a set of positive mass has a case
+  of positive mass. The ranking is well-founded because every set of cases is a condition; the
+  ordered family of [renyi-1956] is not well-founded in general.
+* The ordering that [arrow-1959] derives ranks the chosen cases greatest, where the selected
+  cases here are the minimal ones.
 
 ## References
 
+* [renyi-1956]
+* [van-fraassen-1976]
+* [myerson-1986]
+* [blume-brandenburger-dekel-1991]
+* [spohn-1988]
 * [arrow-1959]
 * [kraus-lehmann-magidor-1990]
 -/
@@ -44,7 +66,7 @@ selections it is the intersection condition of [arrow-1959].
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
-namespace Nonmonotonic.Selection
+namespace Quantifier.Selection
 
 variable {X : Type*} [MeasurableSpace X]
 
@@ -93,9 +115,21 @@ complement has conditional probability zero among them. -/
 theorem select_subset_iff_cond_compl_eq_zero (N : Selection X) {μ : Measure X}
     [IsFiniteMeasure μ] (hμ : ∀ x, μ {x} ≠ 0) {R S : Set X} :
     N.select R ⊆ S ↔ μ[Sᶜ | N.select R] = 0 := by
-  rw [cond_apply_eq_zero_iff .of_discrete, compl_compl, ae_subset]
-  refine ⟨fun h ↦ by rw [sdiff_eq_empty.2 h, measure_empty], fun h x hx ↦ by_contra fun hxS ↦ ?_⟩
-  have hx' : {x} ⊆ N.select R \ S := singleton_subset_iff.2 ⟨hx, hxS⟩
-  exact hμ x (measure_mono_null hx' h)
+  rw [← mem_ae_iff, ae_cond_eq_principal .of_discrete hμ, Filter.mem_principal]
 
-end Nonmonotonic.Selection
+omit [DiscreteMeasurableSpace X] in
+/-- What holds almost everywhere under the measure of a set, in a family of measures each living
+on its set, is what holds of the selected cases of the set. -/
+theorem ae_eq_principal_select_ofMeasures [Countable X] (κ : Set X → Measure X)
+    (hκ : ∀ R, κ R Rᶜ = 0) (R : Set X) :
+    ae (κ R) = Filter.principal ((ofMeasures κ).select R) := by
+  ext S
+  rw [mem_ae_iff, Filter.mem_principal]
+  refine ⟨fun h x hx ↦ by_contra fun hxS ↦ hx.2 (measure_mono_null
+    (singleton_subset_iff.2 hxS) h), fun h ↦ ?_⟩
+  have h0 : κ R (⋃ x ∈ Sᶜ, {x}) = 0 := (measure_biUnion_null_iff (to_countable _)).2
+    fun x hx ↦ by_contra fun hne ↦ hx (h ⟨by_contra fun hxR ↦ hne (measure_mono_null
+      (singleton_subset_iff.2 hxR) (hκ R)), hne⟩)
+  rwa [biUnion_of_singleton] at h0
+
+end Quantifier.Selection

@@ -62,8 +62,8 @@ structure IsSelectionFunction (R : W → Set W) (D : W → Set W → Set W) : Pr
 -- The closest accessible antecedent-world is a selection function when a centered total ordering
 -- gives every antecedent true at an accessible world exactly one closest accessible such world.
 theorem isSelectionFunction_minimals {ord : W → Preorder W} (hR : ∀ w, w ∈ R w)
-    (hc : IsCentered ord) [∀ w, Std.Total (ord w).le]
-    (h : ∀ w A, (R w ∩ A).Nonempty → ∃ v, (ord w).minimals (R w ∩ A) = {v}) :
+    [IsCentered ord] [∀ w, Std.Total (ord w).le]
+    (h : ∀ w, StalnakerAssumption R ord w) :
     IsSelectionFunction R fun w A ↦ (ord w).minimals (R w ∩ A) where
   refl := hR
   subsingleton w A x hx _ hy :=
@@ -73,7 +73,7 @@ theorem isSelectionFunction_minimals {ord : W → Preorder W} (hR : ∀ w, w ∈
   absurdity w A hA := Set.not_nonempty_iff_eq_empty.1 fun hne ↦
     let ⟨v, hv⟩ := h w A hne
     Set.singleton_ne_empty v (hv ▸ hA)
-  centering w _ h := hc.minimals_eq_singleton ⟨hR w, h⟩
+  centering w _ h := minimals_eq_singleton ⟨hR w, h⟩
   cso w A B h₁ h₂ := Preorder.minimals_eq_of_subset_of_subset
     (fun hne ↦ (h w A hne).elim fun v hv ↦ ⟨v, hv ▸ rfl⟩)
     (fun hne ↦ (h w B hne).elim fun v hv ↦ ⟨v, hv ▸ rfl⟩)
@@ -83,10 +83,10 @@ theorem isSelectionFunction_minimals {ord : W → Preorder W} (hR : ∀ w, w ∈
 /-- Under Stalnaker's assumption, a centered similarity ordering that is linear and well-founded,
 the closest accessible antecedent-world is a selection function. -/
 theorem isSelectionFunction_minimals_of_wellFounded {ord : W → Preorder W} (hR : ∀ w, w ∈ R w)
-    (hc : IsCentered ord) [∀ w, Std.Total (ord w).le] [∀ w, Std.Antisymm (ord w).le]
+    [IsCentered ord] [∀ w, Std.Total (ord w).le] [∀ w, Std.Antisymm (ord w).le]
     (hwf : ∀ w, WellFounded (ord w).lt) :
     IsSelectionFunction R fun w A ↦ (ord w).minimals (R w ∩ A) :=
-  isSelectionFunction_minimals hR hc fun w _ hA ↦
+  isSelectionFunction_minimals hR fun w _ hA ↦
     Set.exists_eq_singleton_iff_nonempty_subsingleton.2
       ⟨(Preorder.minimals_nonempty_iff (hwf w)).2 hA, Preorder.minimals_subsingleton⟩
 
@@ -95,8 +95,9 @@ theorem isSelectionFunction_domain {s : SelectionFunction W} (hs : s.IsCSO) :
   have (w : W) : Std.Total (hs.linearOrder w).toPreorder.le := ⟨@le_total W (hs.linearOrder w)⟩
   have (w : W) : Std.Antisymm (hs.linearOrder w).toPreorder.le :=
     ⟨@le_antisymm W (hs.linearOrder w).toPartialOrder⟩
+  have := hs.isCentered
   have h := isSelectionFunction_minimals_of_wellFounded (R := fun _ ↦ Set.univ) (fun _ ↦ trivial)
-    hs.isCentered hs.wellFounded
+    hs.wellFounded
   have hD : (fun w A ↦ (hs.linearOrder w).toPreorder.minimals (Set.univ ∩ A)) = s.domain := by
     funext w A
     rw [Set.univ_inter, hs.minimals_eq_domain]
@@ -344,8 +345,9 @@ theorem isSelectionFunction_cyclicSelection :
     IsSelectionFunction (fun _ ↦ Set.univ) cyclicSelection :=
   have (w : Fin 3) : Std.Antisymm (Preorder.lift (· - w)).le :=
     ⟨(by decide : ∀ w a b : Fin 3, a - w ≤ b - w → b - w ≤ a - w → a = b) w⟩
+  have : IsCentered fun w : Fin 3 ↦ Preorder.lift (· - w) :=
+    ⟨fun w w' ↦ (by decide : ∀ w w' : Fin 3, w ≠ w' → w - w < w' - w) w w'⟩
   isSelectionFunction_minimals_of_wellFounded (fun _ ↦ trivial)
-    (fun w w' ↦ (by decide : ∀ w w' : Fin 3, w ≠ w' → w - w < w' - w) w w')
     fun _ ↦ Preorder.wellFounded_lt_lift _
 
 theorem not_valid_of_cyclicSelection {β : Type} {A : Formula β} (V : β → Set (Fin 3))

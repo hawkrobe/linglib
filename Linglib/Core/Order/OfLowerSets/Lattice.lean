@@ -3,6 +3,7 @@ module
 public import Linglib.Core.Order.PreorderLattice
 public import Linglib.Core.Order.OfLowerSets.Defs
 public import Mathlib.Order.Concept
+public import Mathlib.Order.Preorder.Chain
 
 /-!
 # The lattice of orderings that families of sets induce
@@ -124,6 +125,13 @@ variable {α : Type*} {A B : Set (Set α)}
 /-- More sets give a finer ordering. -/
 theorem ofLowerSets_anti : Antitone (ofLowerSets (α := α)) :=
   fun _ _ h ↦ PremiseOrdering.gi.gc.monotone_l h
+
+/-- A family of sets nested by inclusion induces a total ordering. -/
+theorem total_ofLowerSets (h : IsChain (· ⊆ ·) A) : Std.Total (≤[A]).le where
+  total a b := or_iff_not_imp_left.2 fun hab ↦ (ofLowerSets_le_iff A b a).2 fun s hs ha ↦ by
+    obtain ⟨t, ht, hbt, hat⟩ : ∃ t ∈ A, b ∈ t ∧ a ∉ t := by
+      simpa [ofLowerSets_le_iff] using hab
+    exact (h.total hs ht).elim (fun hst ↦ absurd (hst ha) hat) (· hbt)
 
 /-- No sets give the ordering relating every two points. -/
 @[simp] theorem ofLowerSets_empty : ≤[(∅ : Set (Set α))] = ⊤ :=

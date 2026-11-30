@@ -4,6 +4,7 @@ public import Linglib.Data.Examples.HeKaiserIskarous2025
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.RSA.Literal
+public import Linglib.Pragmatics.RSA.Graded
 
 /-!
 # He, Kaiser and Iskarous (2025): Modeling sentence polarity asymmetries

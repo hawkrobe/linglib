@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Selection
+public import Linglib.Semantics.Quantifier.Selection
 public import Linglib.Semantics.Conditionals.Basic
 
 /-!
@@ -29,7 +29,7 @@ the Limit Assumption, is the consequence relation of no selection.
 
 namespace Conditional
 
-open Nonmonotonic Set
+open Quantifier Set
 
 variable {I W : Type*}
 

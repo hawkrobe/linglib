@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Logic.Nonmonotonic.Ordering
 public import Linglib.Core.Order.OfLowerSets.Defs
 public import Linglib.Semantics.Exhaustification.MinimalWorlds
 public import Mathlib.Order.SymmDiff

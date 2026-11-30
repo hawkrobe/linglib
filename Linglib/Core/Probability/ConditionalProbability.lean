@@ -184,6 +184,33 @@ theorem lt_cond_iff_mul_lt (hs : MeasurableSet s) {c : ℝ≥0∞} :
 theorem cond_apply_eq_zero_iff (hs : MeasurableSet s) : μ[t | s] = 0 ↔ s ≤ᵐ[μ] tᶜ :=
   measure_eq_zero_iff_ae_notMem.trans (ae_cond_mem_iff (t := tᶜ) hs)
 
+/-- The measure of a set is the sum of its measures within the fibres of a variable with
+finitely many values. -/
+theorem sum_measure_preimage_singleton_inter {β : Type*} [Fintype β] {X : Ω → β}
+    (hX : ∀ b, MeasurableSet (X ⁻¹' {b})) (μ : Measure Ω) (s : Set Ω) :
+    ∑ b, μ (X ⁻¹' {b} ∩ s) = μ s := by
+  simp_rw [← Measure.restrict_apply (hX _)]
+  rw [sum_measure_preimage_singleton _ fun b _ ↦ hX b, Finset.coe_univ, Set.preimage_univ,
+    Measure.restrict_apply_univ]
+
+/-- The law of total probability over the values of a variable with finitely many values. -/
+theorem sum_cond_mul_measure_preimage_singleton {β : Type*} [Fintype β] {X : Ω → β}
+    (hX : ∀ b, MeasurableSet (X ⁻¹' {b})) (μ : Measure Ω) [IsFiniteMeasure μ] (s : Set Ω) :
+    ∑ b, μ[s | X ⁻¹' {b}] * μ (X ⁻¹' {b}) = μ s := by
+  simp_rw [cond_mul_eq_inter (hX _)]
+  exact sum_measure_preimage_singleton_inter hX μ s
+
+/-- When every point has positive measure, what holds almost everywhere under the measure
+conditioned on `s` is what holds throughout `s`. -/
+theorem ae_cond_eq_principal (hs : MeasurableSet s) (hμ : ∀ x, μ {x} ≠ 0) :
+    ae μ[|s] = Filter.principal s := by
+  ext t
+  rw [mem_ae_iff, cond_apply_eq_zero_iff hs, compl_compl, ae_subset, Filter.mem_principal]
+  refine ⟨fun h x hx ↦ by_contra fun hxt ↦ ?_,
+    fun h ↦ by rw [Set.sdiff_eq_empty.2 h, measure_empty]⟩
+  have hx' : {x} ⊆ s \ t := Set.singleton_subset_iff.2 ⟨hx, hxt⟩
+  exact hμ x (measure_mono_null hx' h)
+
 theorem cond_apply_eq_one_iff (hs : MeasurableSet s) (ht : MeasurableSet t) (hcs : μ s ≠ 0) :
     μ[t | s] = 1 ↔ s ≤ᵐ[μ] t :=
   have := cond_isProbabilityMeasure (μ := μ) hcs

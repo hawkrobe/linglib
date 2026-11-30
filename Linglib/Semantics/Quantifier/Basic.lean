@@ -316,12 +316,6 @@ theorem antitone_no (A : Set α) : Antitone (no A) := scopeAntitone_no A
 theorem rightAntiAdditive_no : (no : Det α).RightAntiAdditive := fun A B B' ↦ by
   rw [no, Set.compl_union, Set.subset_inter_iff]; rfl
 
-theorem scopeIntersective_every : (every : Det α).ScopeIntersective :=
-  fun _ _ _ ↦ Set.subset_inter
-
-theorem filtrating_every : (every : Det α).Filtrating :=
-  ⟨scopeMonotone_every, scopeIntersective_every⟩
-
 theorem every_sInter (A : Set α) (S : Set (Set α)) : every A (⋂₀ S) ↔ ∀ B ∈ S, every A B :=
   Set.subset_sInter_iff
 
