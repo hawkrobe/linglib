@@ -27,7 +27,8 @@ a paper name: most JSON files predate the formatter, and reformatting them
 all buries the diff. The generator rejects a key that is neither a field of
 `Datum` nor one of the four record-only keys.
 
-Reads `Linglib/Data/Examples/<AuthorYear>.json` and writes a standalone
+Reads `Linglib/Data/Examples/<AuthorYear>.json` and, for a paper named on the
+command line or imported by some module, writes a standalone
 auto-generated module at `Linglib/Data/Examples/<AuthorYear>.lean`
 declaring `namespace <AuthorYear>.Examples` (so consumer call sites read
 `Examples.all`, `Examples.ex29a`, ... inside `namespace <AuthorYear>`).

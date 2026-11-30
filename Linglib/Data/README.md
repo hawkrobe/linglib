@@ -15,6 +15,14 @@ Generated `.lean` files are checked in alongside the raw data so `lake build`
 works without running any generation scripts. Generators document the
 exact transformation and can be re-run to update or extend coverage.
 
+A paper's data is its JSON file, and every JSON file is validated in CI. The
+per-paper generators (`Examples/`, `Statistics/`, `Wordlist/`,
+`StructureDataset/`) keep the Lean module beside it only while some module of
+`Linglib/` or `Studies/` imports it, as `gen_wals.py` does for features:
+`<generator> <AuthorYear>` writes one paper's module so that its study can be
+written, `--all` writes the imported ones and removes the others, and
+`--check` fails on a module nothing imports as it does on one out of sync.
+
 ## Layout convention
 
 ```

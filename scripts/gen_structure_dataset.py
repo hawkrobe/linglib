@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/gen_structure_dataset.py <AuthorYear>
-    python3 scripts/gen_structure_dataset.py --all            # regenerate every paper
+    python3 scripts/gen_structure_dataset.py --all            # every imported paper
     python3 scripts/gen_structure_dataset.py --check [<P>]    # verify sync, no writes
 
 Reads   Linglib/Data/StructureDataset/<AuthorYear>.json
@@ -50,6 +50,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from data_module import settle  # noqa: E402
 from gen_languages import LANGUAGES, glottocode_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -270,7 +271,7 @@ end {paper}.StructureDataset
 """
 
 
-def process(paper: str, check: bool) -> bool:
+def process(paper: str, check: bool, named: bool) -> bool:
     path = JSON_DIR / f"{paper}.json"
     if not path.exists():
         sys.stderr.write(f"FATAL: {path.relative_to(ROOT)} not found\n")
@@ -280,33 +281,23 @@ def process(paper: str, check: bool) -> bool:
     except (ValueError, json.JSONDecodeError) as e:
         sys.stderr.write(f"FATAL: {path.relative_to(ROOT)}: {e}\n")
         sys.exit(1)
-    target = JSON_DIR / f"{paper}.lean"
-    in_sync = target.exists() and target.read_text(encoding="utf-8") == text
-    rel = target.relative_to(ROOT)
-    if check:
-        if in_sync:
-            sys.stdout.write(f"[check] {rel} in sync\n")
-        else:
-            sys.stderr.write(f"[check] DRIFT: {rel}; run scripts/gen_structure_dataset.py {paper}\n")
-        return in_sync
-    if not in_sync:
-        target.write_text(text, encoding="utf-8")
-    sys.stdout.write(f"[gen] {rel} {'unchanged' if in_sync else 'written'}\n")
-    return True
+    return settle(JSON_DIR / f"{paper}.lean", text, check, named,
+                  "scripts/gen_structure_dataset.py")
 
 
 def main():
     args = sys.argv[1:]
     check = "--check" in args
     args = [a for a in args if a != "--check"]
-    if args == ["--all"] or (not args and check):
+    every = args == ["--all"] or (not args and check)
+    if every:
         papers = sorted(p.stem for p in JSON_DIR.glob("*.json"))
     elif len(args) == 1 and not args[0].startswith("-"):
         papers = args
     else:
         sys.stderr.write(__doc__)
         sys.exit(1)
-    if not all([process(p, check) for p in papers]):
+    if not all([process(p, check, not every) for p in papers]):
         sys.exit(1)
 
 

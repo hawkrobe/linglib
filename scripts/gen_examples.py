@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/gen_examples.py <AuthorYear>
-    python3 scripts/gen_examples.py --all                # regenerate every paper and the languages
+    python3 scripts/gen_examples.py --all                # every imported paper
     python3 scripts/gen_examples.py --check [<AuthorYear>]  # verify sync, no writes
     python3 scripts/gen_examples.py --fmt <AuthorYear>   # canonical JSON for one paper
 
@@ -151,6 +151,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from data_module import settle  # noqa: E402
 from gen_languages import LANGUAGES, LEAN_KEYWORDS, known_languages  # noqa: E402
 from judgments import MARK  # noqa: E402
 from lgr import glossed_morphemes, leipzig_pairs, lgr_conformance  # noqa: E402
@@ -893,7 +894,7 @@ end {author_year}.Examples
 """
 
 
-def process(author_year: str, check: bool) -> bool:
+def process(author_year: str, check: bool, named: bool) -> bool:
     """Generate (or, with `check`, verify) one paper's module.
 
     Returns True on success / in-sync; False on drift in check mode.
@@ -929,35 +930,8 @@ def process(author_year: str, check: bool) -> bool:
         sys.stderr.write(f"FATAL: {json_path.relative_to(ROOT)}: {e}\n")
         sys.exit(1)
 
-    module_path = JSON_DIR / f"{author_year}.lean"
-    rel_module = module_path.relative_to(ROOT)
-    rel_json = json_path.relative_to(ROOT)
-    n = len(examples)
-
-    in_sync = (
-        module_path.exists()
-        and module_path.read_text(encoding="utf-8") == module_text
-    )
-
-    if check:
-        if in_sync:
-            sys.stdout.write(f"[check] {rel_module} in sync\n")
-        else:
-            sys.stderr.write(
-                f"[check] DRIFT: {rel_module} does not match {rel_json}; "
-                f"run scripts/gen_examples.py {author_year}\n"
-            )
-        return in_sync
-
-    if in_sync:
-        sys.stdout.write(f"[gen] {rel_module} unchanged\n")
-    else:
-        module_path.write_text(module_text, encoding="utf-8")
-        sys.stdout.write(
-            f"[gen] {rel_module} \u2190 {rel_json} ({n} example{'s' if n != 1 else ''})\n"
-        )
-
-    return True
+    return settle(JSON_DIR / f"{author_year}.lean", module_text, check, named,
+                  "scripts/gen_examples.py")
 
 
 # Canonical JSON formatting: 2-space indent, schema key order, and compact
@@ -1104,7 +1078,7 @@ def main():
             "Usage: python3 scripts/gen_examples.py <AuthorYear> | --all\n"
             "       python3 scripts/gen_examples.py --check [<AuthorYear>]\n"
             "       python3 scripts/gen_examples.py --fmt <AuthorYear> | --all\n"
-            "  --all    regenerate every Linglib/Data/Examples/*.json\n"
+            "  --all    write the module of every imported paper, remove the others\n"
             "  --check  verify generated modules match JSON (no writes); "
             "exit 1 on drift\n"
             "  --fmt    rewrite JSON in canonical format (data-preserving); needs a\n"
@@ -1117,7 +1091,7 @@ def main():
             sys.exit(1)
         return
 
-    ok = all([process(p, check) for p in papers])
+    ok = all([process(p, check, not every) for p in papers])
     if not ok:
         sys.exit(1)
 

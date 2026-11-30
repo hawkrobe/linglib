@@ -41,13 +41,15 @@ Column types form a closed vocabulary:
 
     python3 scripts/gen_statistics.py Hafeez2025       # (re)generate
     python3 scripts/gen_statistics.py --check [<P>]    # verify, no writes (CI)
-    python3 scripts/gen_statistics.py --all            # every JSON
+    python3 scripts/gen_statistics.py --all            # every imported paper
 """
 import json
 import re
 import sys
 import textwrap
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from data_module import settle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "Linglib" / "Data" / "Statistics"
@@ -383,35 +385,27 @@ end {paper}
 """
 
 
-def process(paper: str, check: bool) -> bool:
+def process(paper: str, check: bool, named: bool) -> bool:
     src = DATA_DIR / f"{paper}.json"
     if not src.exists():
         fatal(paper, f"JSON not found at {src.relative_to(ROOT)}")
     content = render(paper, json.loads(src.read_text(encoding="utf-8")))
-    out = DATA_DIR / f"{paper}.lean"
-    if check:
-        if not out.exists() or out.read_text(encoding="utf-8") != content:
-            sys.stderr.write(f"[check] DRIFT: {out.relative_to(ROOT)} out of sync with JSON\n")
-            return False
-        sys.stdout.write(f"[check] {out.relative_to(ROOT)} in sync\n")
-        return True
-    out.write_text(content, encoding="utf-8")
-    sys.stdout.write(f"[gen] {out.relative_to(ROOT)} ← {src.relative_to(ROOT)}\n")
-    return True
+    return settle(DATA_DIR / f"{paper}.lean", content, check, named, "scripts/gen_statistics.py")
 
 
 def main():
     args = sys.argv[1:]
     check = "--check" in args
     args = [a for a in args if a != "--check"]
-    if args == ["--all"] or (not args and check):
+    every = args == ["--all"] or (not args and check)
+    if every:
         papers = sorted(p.stem for p in DATA_DIR.glob("*.json"))
     elif len(args) == 1:
         papers = args
     else:
         sys.stderr.write(__doc__)
         sys.exit(2)
-    sys.exit(0 if all([process(p, check) for p in papers]) else 1)
+    sys.exit(0 if all([process(p, check, not every) for p in papers]) else 1)
 
 
 if __name__ == "__main__":
