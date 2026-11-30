@@ -14,7 +14,8 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 Lemmas on mathlib's conditional measure `μ[|s]` that mathlib does not state: the real-valued
 form of `cond_apply`, pushforwards and products, invariance under scaling with the composition
 of two Bayesian updates, nested events (ratios, the chain rule, and conditioning up to null
-sets), and thresholds on a conditional probability.
+sets), thresholds on a conditional probability, and the almost-everywhere filter of a
+conditioned measure.
 
 ## Implementation notes
 
@@ -199,6 +200,16 @@ theorem sum_cond_mul_measure_preimage_singleton {β : Type*} [Fintype β] {X : �
     ∑ b, μ[s | X ⁻¹' {b}] * μ (X ⁻¹' {b}) = μ s := by
   simp_rw [cond_mul_eq_inter (hX _)]
   exact sum_measure_preimage_singleton_inter hX μ s
+
+omit [IsFiniteMeasure μ] in
+/-- What holds almost everywhere under the measure conditioned on `s` is what holds almost
+everywhere on `s`. An event of measure zero gives the trivial filter on both sides. -/
+theorem ae_cond_eq_inf_principal (hs : MeasurableSet s) (hfin : μ s ≠ ∞) :
+    ae μ[|s] = ae μ ⊓ Filter.principal s := by
+  rcases eq_or_ne (μ s) 0 with h | h
+  · rw [cond_eq_zero_of_meas_eq_zero h, ae_zero, eq_comm, Filter.inf_principal_eq_bot]
+    exact compl_mem_ae_iff.2 h
+  · rw [cond, Measure.ae_ennreal_smul_measure_eq (ENNReal.inv_ne_zero.2 hfin), ae_restrict_eq hs]
 
 /-- When every point has positive measure, what holds almost everywhere under the measure
 conditioned on `s` is what holds throughout `s`. -/
