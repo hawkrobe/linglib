@@ -19,7 +19,7 @@ truth. Classical formulas are therefore flat, and so is every `◇φ`.
 * `Bilateral.den_eq_flatPair`: the meaning of a classical formula is the flat pair of its truth.
 * `Bilateral.support_iff_forall_realize`: a state supports a classical formula exactly when the
   formula is true at each of its worlds.
-* `Bilateral.isFlat_support`: classical formulas are flat.
+* `Bilateral.isFlat_pro_den`: classical formulas are flat.
 
 ## Implementation notes
 
@@ -33,7 +33,7 @@ classical ones.
 
 @[expose] public section
 
-open scoped SetFamily Bilattice
+open scoped Bilattice
 
 namespace Bilateral
 
@@ -43,49 +43,69 @@ variable {W Atom : Type*}
 
 /-- Truth of a formula at a world of a Kripke model. -/
 def Formula.Realize (M : KripkeModel W Atom) : Formula Atom → W → Prop
-  | .atom p => M.val p
-  | .bot => fun _ ↦ False
-  | .ne => fun _ ↦ True
-  | .neg φ => fun w ↦ ¬ φ.Realize M w
-  | .conj φ ψ => fun w ↦ φ.Realize M w ∧ ψ.Realize M w
-  | .disj φ ψ => fun w ↦ φ.Realize M w ∨ ψ.Realize M w
-  | .poss φ => ◇[M.accessible] (φ.Realize M)
+  | .atom p, w => M.val p w
+  | .bot, _ => False
+  | .ne, _ => True
+  | .neg φ, w => ¬ φ.Realize M w
+  | .conj φ ψ, w => φ.Realize M w ∧ ψ.Realize M w
+  | .disj φ ψ, w => φ.Realize M w ∨ ψ.Realize M w
+  | .poss φ, w => ∃ v ∈ M.access w, φ.Realize M v
 
-variable [DecidableEq W] {M : KripkeModel W Atom} {φ : Formula Atom} {s : Finset W}
+variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W} {w : W} {p : Atom}
+
+@[simp] theorem realize_atom : (Formula.atom p).Realize M w ↔ M.val p w := .rfl
+
+@[simp] theorem realize_bot : (Formula.bot : Formula Atom).Realize M w ↔ False := .rfl
+
+@[simp] theorem realize_neg : (Formula.neg φ).Realize M w ↔ ¬ φ.Realize M w := .rfl
+
+@[simp] theorem realize_conj :
+    (Formula.conj φ ψ).Realize M w ↔ φ.Realize M w ∧ ψ.Realize M w := .rfl
+
+@[simp] theorem realize_disj :
+    (Formula.disj φ ψ).Realize M w ↔ φ.Realize M w ∨ ψ.Realize M w := .rfl
+
+@[simp] theorem realize_poss :
+    (Formula.poss φ).Realize M w ↔ ∃ v ∈ M.access w, φ.Realize M v := .rfl
+
+/-- Possibility is the possibility modality of the accessibility relation. -/
+theorem realize_poss_iff_diamond :
+    (Formula.poss φ).Realize M w ↔ ◇[M.accessible] (φ.Realize M) w := .rfl
+
+@[simp] theorem realize_nec : φ.nec.Realize M w ↔ ∀ v ∈ M.access w, φ.Realize M v := by
+  simp [Formula.nec]
+
+variable [DecidableEq W]
 
 /-- The meaning of a classical formula is the flat pair of its truth: it is supported by the
 states throughout which it is true and anti-supported by those throughout which it is false. -/
-theorem den_eq_flatPair : ∀ {φ : Formula Atom}, φ.IsClassical →
-    φ.den M = flatPair (φ.Realize M)
-  | .atom _, _ => rfl
-  | .bot, _ => Bilattice.Product.ext (Set.ext fun t ↦ by
-      simp [Formula.den, Formula.Realize, Finset.eq_empty_iff_forall_notMem])
-      (Set.ext fun t ↦ by simp [Formula.den, Formula.Realize])
-  | .ne, h => h.elim
-  | .neg φ, h => by
-    rw [Formula.den, den_eq_flatPair (φ := φ) h, compl_flatPair]; rfl
-  | .conj φ ψ, h => by
-    rw [Formula.den, den_eq_flatPair h.1, den_eq_flatPair h.2, conj_flatPair]; rfl
-  | .disj φ ψ, h => by
-    rw [Formula.den, den_eq_flatPair h.1, den_eq_flatPair h.2, disj_flatPair]; rfl
-  | .poss φ, h => by
-    rw [Formula.den, den_eq_flatPair (φ := φ) h, map_poss_nec_flatPair]; rfl
+theorem den_eq_flatPair (h : φ.IsClassical) : φ.den M = flatPair (φ.Realize M) := by
+  induction h with
+  | atom _ => rfl
+  | bot => exact flatPair_bot.symm
+  | neg _ ih => exact (congrArg (·ᶜ) ih).trans (compl_flatPair _)
+  | conj _ _ ih₁ ih₂ => exact (congrArg₂ Team.conj ih₁ ih₂).trans (conj_flatPair _ _)
+  | disj _ _ ih₁ ih₂ => exact (congrArg₂ Team.disj ih₁ ih₂).trans (disj_flatPair _ _)
+  | poss _ ih =>
+    exact (congrArg (·.map (Team.poss M.access) (Team.nec M.access)) ih).trans
+      (map_poss_nec_flatPair _ _)
 
 /-- A state supports a classical formula exactly when the formula is true at each of its worlds
 ([aloni-anttila-yang-2024] Fact 2.8). -/
 theorem support_iff_forall_realize (h : φ.IsClassical) :
-    support M φ s ↔ ∀ w ∈ s, φ.Realize M w := by
-  rw [support, den_eq_flatPair h]; rfl
+    support M φ s ↔ ∀ w ∈ s, φ.Realize M w :=
+  iff_of_eq (congrArg (s ∈ ·.pro) (den_eq_flatPair h))
 
 theorem antiSupport_iff_forall_not_realize (h : φ.IsClassical) :
-    antiSupport M φ s ↔ ∀ w ∈ s, ¬ φ.Realize M w := by
-  rw [antiSupport, den_eq_flatPair h]; rfl
+    antiSupport M φ s ↔ ∀ w ∈ s, ¬ φ.Realize M w :=
+  iff_of_eq (congrArg (s ∈ ·.con) (den_eq_flatPair h))
 
 /-- Classical formulas are flat ([aloni-anttila-yang-2024] Fact 2.7). -/
-theorem isFlat_support (h : φ.IsClassical) : IsFlat (φ.den M).pro := by
-  rw [den_eq_flatPair h]; exact isFlat_flat _
+theorem isFlat_pro_den (h : φ.IsClassical) : IsFlat (φ.den M).pro :=
+  den_eq_flatPair (M := M) h ▸ isFlat_flat _
 
-theorem isFlat_support_poss (φ : Formula Atom) : IsFlat ((Formula.poss φ).den M).pro :=
-  isFlat_flat _
+/-- The possibility of any formula is flat. -/
+theorem isFlat_pro_den_poss (φ : Formula Atom) : IsFlat ((Formula.poss φ).den M).pro :=
+  isFlat_poss _ _
 
 end Bilateral

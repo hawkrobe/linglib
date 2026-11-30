@@ -50,20 +50,19 @@ abbrev possAOrB : Formula Letter := .poss (.disj (.atom .a) (.atom .b))
 
 -- Figure 4(a): the state supports the classical `◇(a ∨ b)`
 theorem support_possAOrB_oneSuccessor : support oneSuccessor possAOrB {.ab} :=
-  (support_iff_forall_realize (φ := possAOrB) ⟨trivial, trivial⟩).2 <| by
-    simp [Formula.Realize, Diamond, oneSuccessor, val]
+  (support_iff_forall_realize (.poss (.disj (.atom _) (.atom _)))).2 <| by
+    simp [oneSuccessor, val]
 
 theorem not_support_poss_b_oneSuccessor :
     ¬ support oneSuccessor (.poss (.atom .b)) {.ab} := fun h ↦ by
-  have := (support_iff_forall_realize (φ := .poss (.atom Letter.b)) trivial).1 h .ab (by simp)
-  simp [Formula.Realize, Diamond, oneSuccessor, val] at this
+  simpa [oneSuccessor, val] using (support_iff_forall_realize (.poss (.atom _))).1 h
 
 /-- Figure 4(a): a state can support `◇(a ∨ b)` without supporting its enrichment, since the
 disjunct `b` is not a possibility there. -/
 theorem not_support_enrich_oneSuccessor : ¬ support oneSuccessor possAOrB.enrich {.ab} :=
   fun h ↦ not_support_poss_b_oneSuccessor
     (narrowScopeFC (M := oneSuccessor) (s := {.ab}) (α := .atom .a) (β := .atom .b)
-      (by exact trivial) (by exact trivial) h).2
+      (.atom _) (.atom _) h).2
 
 /-- Figure 4(b): with both disjuncts possible, the state supports the enriched `[◇(a ∨ b)]⁺`. -/
 theorem support_enrich_twoSuccessors : support twoSuccessors possAOrB.enrich {.ab} := by
@@ -71,7 +70,7 @@ theorem support_enrich_twoSuccessors : support twoSuccessors possAOrB.enrich {.a
     ⟨?_, Finset.insert_nonempty _ _⟩⟩, Finset.singleton_nonempty _⟩
   · obtain rfl : w = .ab := by simpa using hw
     simp [twoSuccessors]
-  · exact Set.mem_sups.2 ⟨{.a}, ⟨by simp [Formula.den, twoSuccessors, val], by simp [Formula.den]⟩,
-      {.b}, ⟨by simp [Formula.den, twoSuccessors, val], by simp [Formula.den]⟩, by decide⟩
+  · exact support_disj.2 ⟨{.a}, by simp [Formula.enrich, twoSuccessors, val], {.b},
+      by simp [Formula.enrich, twoSuccessors, val], by decide⟩
 
 end Aloni2022

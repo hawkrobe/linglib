@@ -20,7 +20,8 @@ supporting `φ`.
 
 ## Main results
 
-* `Bilateral.supClosed_den`: support and anti-support are union closed.
+* `Bilateral.supClosed_pro_den`, `Bilateral.supClosed_con_den`: support and anti-support are union
+  closed.
 
 ## References
 
@@ -57,7 +58,19 @@ abbrev support (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Pro
 abbrev antiSupport (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
   s ∈ (φ.den M).con
 
-variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W}
+variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W} {p : Atom}
+
+@[simp] theorem support_atom : support M (.atom p) s ↔ ∀ w ∈ s, M.val p w := .rfl
+
+@[simp] theorem antiSupport_atom : antiSupport M (.atom p) s ↔ ∀ w ∈ s, ¬ M.val p w := .rfl
+
+@[simp] theorem support_bot : support M (.bot : Formula Atom) s ↔ s = ∅ := .rfl
+
+@[simp] theorem antiSupport_bot : antiSupport M (.bot : Formula Atom) s := trivial
+
+@[simp] theorem support_ne : support M (.ne : Formula Atom) s ↔ s.Nonempty := .rfl
+
+@[simp] theorem antiSupport_ne : antiSupport M (.ne : Formula Atom) s ↔ s = ∅ := .rfl
 
 @[simp] theorem support_neg : support M (.neg φ) s ↔ antiSupport M φ s := .rfl
 
@@ -65,19 +78,27 @@ variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W}
 
 @[simp] theorem support_conj : support M (.conj φ ψ) s ↔ support M φ s ∧ support M ψ s := .rfl
 
+theorem antiSupport_conj :
+    antiSupport M (.conj φ ψ) s ↔ ∃ t, antiSupport M φ t ∧ ∃ u, antiSupport M ψ u ∧ t ∪ u = s :=
+  Set.mem_sups
+
+theorem support_disj :
+    support M (.disj φ ψ) s ↔ ∃ t, support M φ t ∧ ∃ u, support M ψ u ∧ t ∪ u = s :=
+  Set.mem_sups
+
 @[simp] theorem antiSupport_disj :
     antiSupport M (.disj φ ψ) s ↔ antiSupport M φ s ∧ antiSupport M ψ s := .rfl
 
-theorem support_poss_iff :
+@[simp] theorem support_poss :
     support M (.poss φ) s ↔ ∀ w ∈ s, ∃ t ⊆ M.access w, t.Nonempty ∧ support M φ t :=
   mem_poss
 
-theorem antiSupport_poss_iff :
+@[simp] theorem antiSupport_poss :
     antiSupport M (.poss φ) s ↔ ∀ w ∈ s, antiSupport M φ (M.access w) := .rfl
 
-theorem support_nec_iff : support M φ.nec s ↔ ∀ w ∈ s, support M φ (M.access w) := .rfl
+@[simp] theorem support_nec : support M φ.nec s ↔ ∀ w ∈ s, support M φ (M.access w) := .rfl
 
-theorem antiSupport_nec_iff :
+@[simp] theorem antiSupport_nec :
     antiSupport M φ.nec s ↔ ∀ w ∈ s, ∃ t ⊆ M.access w, t.Nonempty ∧ antiSupport M φ t :=
   mem_poss
 
@@ -88,17 +109,25 @@ theorem antiSupport_conj_ne : antiSupport M (.conj φ .ne) s ↔ antiSupport M �
     simpa [← hu] using h
   mpr h := ⟨s, h, ∅, rfl, sup_bot_eq s⟩
 
-/-- Support and anti-support are union closed ([aloni-anttila-yang-2024] Fact 2.7). -/
-theorem supClosed_den (M : KripkeModel W Atom) :
-    ∀ φ : Formula Atom, SupClosed (φ.den M).pro ∧ SupClosed (φ.den M).con
-  | .atom _ => ⟨supClosed_flat _, supClosed_flat _⟩
-  | .bot => ⟨supClosed_singleton, supClosed_univ⟩
-  | .ne => ⟨supClosed_ne, supClosed_singleton⟩
-  | .neg φ => (supClosed_den M φ).symm
-  | .conj φ ψ => ⟨(supClosed_den M φ).1.inter (supClosed_den M ψ).1,
-      (supClosed_den M φ).2.sups (supClosed_den M ψ).2⟩
-  | .disj φ ψ => ⟨(supClosed_den M φ).1.sups (supClosed_den M ψ).1,
-      (supClosed_den M φ).2.inter (supClosed_den M ψ).2⟩
-  | .poss _ => ⟨supClosed_flat _, supClosed_flat _⟩
+private theorem supClosed_den (M : KripkeModel W Atom) (φ : Formula Atom) :
+    SupClosed (φ.den M).pro ∧ SupClosed (φ.den M).con := by
+  induction φ with
+  | atom _ => exact ⟨supClosed_flat _, supClosed_flat _⟩
+  | bot => exact ⟨supClosed_singleton, supClosed_univ⟩
+  | ne => exact ⟨supClosed_ne, supClosed_singleton⟩
+  | neg _ ih => exact ih.symm
+  | conj _ _ ih₁ ih₂ => exact ⟨ih₁.1.inter ih₂.1, ih₁.2.sups ih₂.2⟩
+  | disj _ _ ih₁ ih₂ => exact ⟨ih₁.1.sups ih₂.1, ih₁.2.inter ih₂.2⟩
+  | poss _ _ => exact ⟨(isFlat_poss _ _).supClosed, (isFlat_nec _ _).supClosed⟩
+
+/-- Support is union closed ([aloni-anttila-yang-2024] Fact 2.7). -/
+theorem supClosed_pro_den (M : KripkeModel W Atom) (φ : Formula Atom) :
+    SupClosed (φ.den M).pro :=
+  (supClosed_den M φ).1
+
+/-- Anti-support is union closed. -/
+theorem supClosed_con_den (M : KripkeModel W Atom) (φ : Formula Atom) :
+    SupClosed (φ.den M).con :=
+  (supClosed_den M φ).2
 
 end Bilateral

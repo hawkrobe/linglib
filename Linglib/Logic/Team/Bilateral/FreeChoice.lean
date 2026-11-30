@@ -26,9 +26,9 @@ and with an indisputable one so does a disjunction of possibilities.
 * [aloni-2022]
 -/
 
-public section
+@[expose] public section
 
-open scoped SetFamily Bilattice
+open scoped Bilattice
 
 namespace Bilateral
 
@@ -47,7 +47,7 @@ theorem narrowScopeFC (hα : α.IsClassical) (hβ : β.IsClassical)
 theorem dualProhibition (hα : α.IsClassical) (hβ : β.IsClassical)
     (h : support M (Formula.neg (.poss (.disj α β))).enrich s) :
     support M (.neg (.poss α)) s ∧ support M (.neg (.poss β)) s :=
-  have h' := fun w hw ↦ antiSupport_of_antiSupport_enrich (φ := .disj α β) ⟨hα, hβ⟩
+  have h' := fun w hw ↦ antiSupport_of_antiSupport_enrich (φ := .disj α β) (.disj hα hβ)
     (antiSupport_conj_ne.1 h.1 w hw)
   ⟨fun w hw ↦ (h' w hw).1, fun w hw ↦ (h' w hw).2⟩
 
@@ -70,7 +70,7 @@ theorem wideScopeFC (hα : α.IsClassical) (hβ : β.IsClassical)
     (hR : IsIndisputable M.access s) (h : support M (Formula.disj (.poss α) (.poss β)).enrich s) :
     support M (.poss α) s ∧ support M (.poss β) s := by
   obtain ⟨t, ⟨ht, htne⟩, u, ⟨hu, hune⟩, rfl⟩ :=
-    pro_enrich_disj_subset (φ := .poss α) (ψ := .poss β) hα hβ h
+    pro_enrich_disj_subset hα.poss hβ.poss h
   exact ⟨hR.mem_poss Finset.subset_union_left htne ht,
     hR.mem_poss Finset.subset_union_right hune hu⟩
 

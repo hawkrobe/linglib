@@ -45,11 +45,16 @@ variable {Atom : Type*}
 def nec (φ : Formula Atom) : Formula Atom := neg (poss (neg φ))
 
 /-- A formula is classical if `NE` does not occur in it. -/
-def IsClassical : Formula Atom → Prop
-  | atom _ | bot => True
-  | ne => False
-  | neg φ | poss φ => φ.IsClassical
-  | conj φ ψ | disj φ ψ => φ.IsClassical ∧ ψ.IsClassical
+inductive IsClassical : Formula Atom → Prop
+  | atom (p : Atom) : IsClassical (atom p)
+  | bot : IsClassical bot
+  | neg {φ : Formula Atom} : IsClassical φ → IsClassical (neg φ)
+  | conj {φ ψ : Formula Atom} : IsClassical φ → IsClassical ψ → IsClassical (conj φ ψ)
+  | disj {φ ψ : Formula Atom} : IsClassical φ → IsClassical ψ → IsClassical (disj φ ψ)
+  | poss {φ : Formula Atom} : IsClassical φ → IsClassical (poss φ)
+
+theorem IsClassical.nec {φ : Formula Atom} (h : IsClassical φ) : IsClassical φ.nec :=
+  .neg (.poss (.neg h))
 
 end Formula
 

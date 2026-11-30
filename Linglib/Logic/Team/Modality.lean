@@ -74,6 +74,14 @@ instance nec.instDecidableMem (R : α → Finset α) (P : TeamProperty α) [Deci
 theorem poss_mono (h : P ⊆ Q) : poss R P ⊆ poss R Q :=
   fun _ ht x hx ↦ might_mono h (ht x hx)
 
+theorem nec_inter (R : α → Finset α) (P Q : TeamProperty α) :
+    nec R (P ∩ Q) = nec R P ∩ nec R Q :=
+  Set.ext fun _ ↦ forall₂_and
+
+theorem isFlat_nec (R : α → Finset α) (P : TeamProperty α) : IsFlat (nec R P) := isFlat_flat _
+
+theorem isFlat_poss (R : α → Finset α) (P : TeamProperty α) : IsFlat (poss R P) := isFlat_flat _
+
 theorem poss_flat (R : α → Finset α) (p : α → Prop) :
     poss R (flat p) = flat fun x ↦ ∃ y ∈ R x, p y :=
   Set.ext fun _ ↦ mem_poss.trans (forall₂_congr fun x _ ↦ exists_nonempty_subset_forall_iff (R x) p)
@@ -99,17 +107,17 @@ def IsIndisputable (R : α → Finset α) (t : Finset α) : Prop :=
 theorem IsStateBased.isIndisputable (h : IsStateBased R t) : IsIndisputable R t :=
   fun w hw v hv ↦ (h w hw).trans (h v hv).symm
 
-/-- On a team a state-based relation feeds to itself, a non-empty part in `P` is a possibility
-of `P`. -/
+/-- On a team that a state-based relation sends each point to, having a non-empty part in `P` is
+a possibility of `P`. -/
 theorem IsStateBased.mem_poss (h : IsStateBased R t) (ht : t ∈ might P) : t ∈ poss R P :=
-  fun w hw ↦ show R w ∈ might P by rw [h w hw]; exact ht
+  mem_nec.2 fun w hw ↦ (h w hw).symm ▸ ht
 
 /-- Under an indisputable relation, a possibility throughout a non-empty part of a team is a
 possibility throughout the team. -/
 theorem IsIndisputable.mem_poss {s : Finset α} (h : IsIndisputable R t) (hst : s ⊆ t)
     (hs : s.Nonempty) (hP : s ∈ poss R P) : t ∈ poss R P :=
   let ⟨v, hv⟩ := hs
-  fun w hw ↦ show R w ∈ might P by rw [h w hw v (hst hv)]; exact hP v hv
+  mem_nec.2 fun w hw ↦ h w hw v (hst hv) ▸ mem_nec.1 hP v hv
 
 /-! ### The image modalities -/
 
@@ -218,7 +226,6 @@ theorem poss_union (R : α → Finset α) (P Q : TeamProperty α) :
 /-- Free choice for the flat possibility modality. -/
 theorem poss_inter_ne_sups (R : α → Finset α) (P Q : TeamProperty α) :
     poss R ((P ∩ ne) ⊻ (Q ∩ ne)) = poss R P ∩ poss R Q := by
-  rw [poss, might_inter_ne_sups]
-  exact Set.ext fun _ ↦ forall₂_and
+  rw [poss, might_inter_ne_sups, nec_inter]; rfl
 
 end Team

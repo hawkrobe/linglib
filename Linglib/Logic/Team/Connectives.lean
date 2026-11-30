@@ -27,7 +27,7 @@ teams. The epistemic might operator `Team.might P` holds of the teams with a non
 ## Main results
 
 * `Team.isFlat_flat`: `flat p` is flat.
-* `Team.flat_inter`, `Team.flat_sups_flat`: on flat properties, conjunction and the tensor
+* `Team.flat_inf`, `Team.flat_sups_flat`: on flat properties, conjunction and the tensor
   disjunction are the flat properties of the conjunction and the disjunction.
 * `Team.might_eq_sups_univ`: `might P` is the tensor disjunction of `P ∩ ne` with every team.
 * `Team.might_inter_ne_sups`: free choice, a team has a non-empty part that splits into a
@@ -79,8 +79,19 @@ instance ne.instDecidableMem (t : Finset α) : Decidable (t ∈ (ne : TeamProper
 
 theorem isFlat_flat (p : α → Prop) : IsFlat (flat p) := fun t ↦ by simp
 
-theorem flat_inter (p q : α → Prop) : flat p ∩ flat q = flat fun x ↦ p x ∧ q x :=
+theorem flat_inf (p q : α → Prop) : flat (p ⊓ q) = flat p ∩ flat q :=
   Set.ext fun _ ↦ by simp [flat, forall_and]
+
+@[simp] theorem flat_top : flat (⊤ : α → Prop) = Set.univ := Set.ext fun _ ↦ by simp [flat]
+
+@[simp] theorem flat_bot : flat (⊥ : α → Prop) = {∅} :=
+  Set.ext fun _ ↦ by simp [flat, Finset.eq_empty_iff_forall_notMem]
+
+theorem isLowerSet_flat (p : α → Prop) : IsLowerSet (flat p) := (isFlat_flat p).isLowerSet
+
+theorem empty_mem_flat (p : α → Prop) : ∅ ∈ flat p := (isFlat_flat p).empty_mem
+
+theorem ordConnected_flat (p : α → Prop) : (flat p).OrdConnected := (isFlat_flat p).ordConnected
 
 theorem isUpperSet_ne : IsUpperSet (ne : TeamProperty α) := fun _ _ hst hs ↦ hs.mono hst
 
@@ -125,13 +136,7 @@ theorem mem_might_flat : t ∈ might (flat p) ↔ ∃ x ∈ t, p x :=
 
 variable [DecidableEq α]
 
-theorem isLowerSet_flat (p : α → Prop) : IsLowerSet (flat p) := (isFlat_flat p).isLowerSet
-
 theorem supClosed_flat (p : α → Prop) : SupClosed (flat p) := (isFlat_flat p).supClosed
-
-theorem empty_mem_flat (p : α → Prop) : ∅ ∈ flat p := (isFlat_flat p).empty_mem
-
-theorem ordConnected_flat (p : α → Prop) : (flat p).OrdConnected := (isFlat_flat p).ordConnected
 
 theorem supClosed_ne : SupClosed (ne : TeamProperty α) := isUpperSet_ne.supClosed
 
@@ -147,7 +152,7 @@ theorem mem_flat_sups_flat : t ∈ flat p ⊻ flat q ↔ ∀ x ∈ t, p x ∨ q 
       fun x hx ↦ (h x (Finset.mem_filter.mp hx).1).resolve_left (Finset.mem_filter.mp hx).2,
       Finset.filter_union_filter_not_eq _ _⟩
 
-theorem flat_sups_flat (p q : α → Prop) : flat p ⊻ flat q = flat fun x ↦ p x ∨ q x :=
+theorem flat_sups_flat (p q : α → Prop) : flat p ⊻ flat q = flat (p ⊔ q) :=
   Set.ext fun _ ↦ mem_flat_sups_flat
 
 /-- A team has a non-empty part in `P` exactly when it splits into such a part and a remainder:
@@ -176,7 +181,7 @@ theorem inter_ne_sups_inter_ne_subset (P Q : TeamProperty α) :
 /-- A team splits into a non-empty part throughout which `p` holds and one throughout which `q`
 holds exactly when `p ∨ q` holds throughout it and it meets both `p` and `q`. -/
 theorem flat_inter_ne_sups (p q : α → Prop) : (flat p ∩ ne) ⊻ (flat q ∩ ne) =
-    flat (fun x ↦ p x ∨ q x) ∩ (might (flat p) ∩ might (flat q)) := by
+    flat (p ⊔ q) ∩ (might (flat p) ∩ might (flat q)) := by
   classical
   refine Set.Subset.antisymm (fun t ht ↦ ⟨?_, inter_ne_sups_inter_ne_subset _ _ ht⟩) ?_
   · exact mem_flat_sups_flat.1 (Set.sups_subset Set.inter_subset_left Set.inter_subset_left ht)

@@ -17,7 +17,8 @@ into two non-empty parts, one supporting each disjunct.
 
 ## Main results
 
-* `Bilateral.den_enrich_subset`: enrichment strengthens a classical formula in both polarities.
+* `Bilateral.den_enrich_kLE`: enrichment strengthens a classical formula in both polarities: the
+  enriched meaning is below the meaning in the knowledge order of pairs.
 * `Bilateral.nonempty_of_support_enrich`: only non-empty states support an enriched formula.
 * `Bilateral.pro_enrich_disj_subset`: an enriched disjunction is supported only by the unions of a
   non-empty state supporting one disjunct with a non-empty state supporting the other.
@@ -62,35 +63,27 @@ theorem nonempty_of_support_enrich (h : support M φ.enrich s) : s.Nonempty := b
   | _ => exact h.2
 
 /-- Enrichment strengthens a classical formula in both polarities ([aloni-2022] Fact 1). -/
-theorem den_enrich_subset : ∀ {φ : Formula Atom}, φ.IsClassical →
-    (φ.enrich.den M).pro ⊆ (φ.den M).pro ∧ (φ.enrich.den M).con ⊆ (φ.den M).con
-  | .atom _, _ => ⟨fun _ h ↦ h.1, fun _ h ↦ antiSupport_conj_ne.1 h⟩
-  | .bot, _ => ⟨fun _ h ↦ h.1, fun _ h ↦ antiSupport_conj_ne.1 h⟩
-  | .ne, h => h.elim
-  | .neg φ, h =>
-    have ih := den_enrich_subset (φ := φ) h
-    ⟨fun _ hs ↦ ih.2 hs.1, fun _ hs ↦ ih.1 (antiSupport_conj_ne.1 hs)⟩
-  | .conj φ ψ, h =>
-    have ih₁ := den_enrich_subset (φ := φ) h.1
-    have ih₂ := den_enrich_subset (φ := ψ) h.2
-    ⟨fun _ hs ↦ ⟨ih₁.1 hs.1.1, ih₂.1 hs.1.2⟩,
+theorem den_enrich_kLE (h : φ.IsClassical) : φ.enrich.den M ≤ₖ φ.den M := by
+  induction h with
+  | atom _ | bot => exact ⟨fun _ h ↦ h.1, fun _ h ↦ antiSupport_conj_ne.1 h⟩
+  | neg _ ih => exact ⟨fun _ hs ↦ ih.2 hs.1, fun _ hs ↦ ih.1 (antiSupport_conj_ne.1 hs)⟩
+  | conj _ _ ih₁ ih₂ =>
+    exact ⟨fun _ hs ↦ ⟨ih₁.1 hs.1.1, ih₂.1 hs.1.2⟩,
       fun _ hs ↦ Set.sups_subset ih₁.2 ih₂.2 (antiSupport_conj_ne.1 hs)⟩
-  | .disj φ ψ, h =>
-    have ih₁ := den_enrich_subset (φ := φ) h.1
-    have ih₂ := den_enrich_subset (φ := ψ) h.2
-    ⟨fun _ hs ↦ Set.sups_subset ih₁.1 ih₂.1 hs.1,
+  | disj _ _ ih₁ ih₂ =>
+    exact ⟨fun _ hs ↦ Set.sups_subset ih₁.1 ih₂.1 hs.1,
       fun _ hs ↦ ⟨ih₁.2 (antiSupport_conj_ne.1 hs).1, ih₂.2 (antiSupport_conj_ne.1 hs).2⟩⟩
-  | .poss φ, h =>
-    have ih := den_enrich_subset (φ := φ) h
-    ⟨fun _ hs ↦ poss_mono ih.1 hs.1, fun _ hs w hw ↦ ih.2 (antiSupport_conj_ne.1 hs w hw)⟩
+  | poss _ ih =>
+    exact ⟨fun _ hs ↦ poss_mono ih.1 hs.1,
+      fun _ hs w hw ↦ ih.2 (antiSupport_conj_ne.1 hs w hw)⟩
 
 theorem support_of_support_enrich (h : φ.IsClassical) (hs : support M φ.enrich s) :
     support M φ s :=
-  (den_enrich_subset h).1 hs
+  (den_enrich_kLE h).1 hs
 
 theorem antiSupport_of_antiSupport_enrich (h : φ.IsClassical) (hs : antiSupport M φ.enrich s) :
     antiSupport M φ s :=
-  (den_enrich_subset h).2 hs
+  (den_enrich_kLE h).2 hs
 
 /-- An enriched disjunction is supported only by the unions of a non-empty state supporting one
 disjunct with a non-empty state supporting the other. -/

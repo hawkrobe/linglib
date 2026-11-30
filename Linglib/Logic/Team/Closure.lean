@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Data.Finset.Lattice.Union
-public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Order.Ideal
 public import Mathlib.Order.SupClosed
 public import Linglib.Core.Order.UpperLower.OrdConnected
@@ -21,7 +20,10 @@ closure properties of the team properties they define. A team property `P` is
 * *flat* if a team is in it exactly when the singleton of each of its points is, `Team.IsFlat P`.
 
 The first five are mathlib's predicates on a set in the lattice `Finset α` and are used as such.
-This file defines flatness and relates the six.
+In any order with a bottom element the lower sets are the order-connected sets that contain it when
+they are nonempty, so a team property is downward closed exactly when it is convex and, if some
+team is in it, has the empty team property; dually for upward closure and the team of all points.
+This file defines flatness and relates it to the others.
 
 ## Main definitions
 
@@ -33,10 +35,6 @@ This file defines flatness and relates the six.
 * `Team.isFlat_iff`: a team property is flat exactly when it is downward closed and union closed
   and has the empty team property.
 * `Team.isFlat_iff_isIdeal`: the flat team properties are the ideals of `Finset α`.
-* `Team.isLowerSet_iff_ordConnected`: a team property is downward closed exactly when it is convex
-  and, if some team is in it, has the empty team property.
-* `Team.isUpperSet_iff_ordConnected`: over finitely many points, a team property is upward closed
-  exactly when it is convex and, if some team is in it, contains the team of all points.
 
 ## Implementation notes
 
@@ -55,49 +53,39 @@ nonempty family.
 
 namespace Team
 
-variable {α : Type*} {T : Set (Finset α)}
-
 /-- A team property over the points `α` is a set of teams. -/
 abbrev TeamProperty (α : Type*) : Type _ := Set (Finset α)
+
+variable {α : Type*} {T : TeamProperty α}
 
 /-- A team property is flat if a team is in it exactly when the singleton of each of its points
 is. -/
 def IsFlat (T : TeamProperty α) : Prop :=
   ∀ s : Finset α, s ∈ T ↔ ∀ w ∈ s, ({w} : Finset α) ∈ T
 
-/-- A team property is downward closed exactly when it is convex and, if some team is in it, has
-the empty team property. -/
-theorem isLowerSet_iff_ordConnected : IsLowerSet T ↔ T.OrdConnected ∧ (T.Nonempty → ∅ ∈ T) :=
-  _root_.isLowerSet_iff_ordConnected
+theorem IsFlat.isLowerSet (h : IsFlat T) : IsLowerSet T :=
+  fun a b hba ha ↦ (h b).2 fun w hw ↦ (h a).1 ha w (hba hw)
 
-/-- Over finitely many points, a team property is upward closed exactly when it is convex and, if
-some team is in it, contains the team of all points. -/
-theorem isUpperSet_iff_ordConnected [Fintype α] :
-    IsUpperSet T ↔ T.OrdConnected ∧ (T.Nonempty → Finset.univ ∈ T) :=
-  _root_.isUpperSet_iff_ordConnected
+theorem IsFlat.empty_mem (h : IsFlat T) : ∅ ∈ T :=
+  (h ∅).2 fun w hw ↦ absurd hw (Finset.notMem_empty w)
+
+theorem IsFlat.ordConnected (h : IsFlat T) : T.OrdConnected := h.isLowerSet.ordConnected
 
 variable [DecidableEq α]
+
+theorem IsFlat.supClosed (h : IsFlat T) : SupClosed T := fun a ha b hb ↦
+  (h _).2 fun w hw ↦ (Finset.mem_union.1 hw).elim ((h a).1 ha w) ((h b).1 hb w)
 
 /-- A team property is flat exactly when it is downward closed and union closed and has the empty
 team property. -/
 theorem isFlat_iff : IsFlat T ↔ IsLowerSet T ∧ SupClosed T ∧ ∅ ∈ T := by
-  refine ⟨fun h ↦ ⟨fun a b hba ha ↦ (h b).2 fun w hw ↦ (h a).1 ha w (hba hw), fun a ha b hb ↦
-      (h _).2 fun w hw ↦ (Finset.mem_union.1 hw).elim ((h a).1 ha w) ((h b).1 hb w),
-      (h ∅).2 fun w hw ↦ absurd hw (Finset.notMem_empty w)⟩, fun ⟨hl, hs, he⟩ s ↦
+  refine ⟨fun h ↦ ⟨h.isLowerSet, h.supClosed, h.empty_mem⟩, fun ⟨hl, hs, he⟩ s ↦
     ⟨fun hs' w hw ↦ hl (Finset.singleton_subset_iff.2 hw) hs', fun h ↦ ?_⟩⟩
   induction s using Finset.induction with
   | empty => exact he
   | insert w t _ ih =>
     rw [Finset.insert_eq]
     exact hs (h w (Finset.mem_insert_self w t)) (ih fun v hv ↦ h v (Finset.mem_insert_of_mem hv))
-
-theorem IsFlat.isLowerSet (h : IsFlat T) : IsLowerSet T := (isFlat_iff.1 h).1
-
-theorem IsFlat.supClosed (h : IsFlat T) : SupClosed T := (isFlat_iff.1 h).2.1
-
-theorem IsFlat.empty_mem (h : IsFlat T) : ∅ ∈ T := (isFlat_iff.1 h).2.2
-
-theorem IsFlat.ordConnected (h : IsFlat T) : T.OrdConnected := h.isLowerSet.ordConnected
 
 /-- The flat team properties are the ideals of `Finset α`. -/
 theorem isFlat_iff_isIdeal : IsFlat T ↔ Order.IsIdeal T :=

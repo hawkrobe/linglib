@@ -46,18 +46,21 @@ variable (p : α → Prop) (R : α → Finset α)
 /-- The flat pair of `p` is supported by the teams throughout which `p` holds and anti-supported
 by those throughout which it fails. -/
 def flatPair (p : α → Prop) : TeamProperty α ⊙ TeamProperty α :=
-  .mk (flat p) (flat fun x ↦ ¬ p x)
+  .mk (flat p) (flat pᶜ)
 
 @[simp] theorem pro_flatPair : (flatPair p).pro = flat p := rfl
-@[simp] theorem con_flatPair : (flatPair p).con = flat fun x ↦ ¬ p x := rfl
+@[simp] theorem con_flatPair : (flatPair p).con = flat pᶜ := rfl
 
-theorem compl_flatPair : (flatPair p)ᶜ = flatPair fun x ↦ ¬ p x :=
-  Bilattice.Product.ext rfl <| congrArg flat <| funext fun _ ↦ propext not_not.symm
+theorem compl_flatPair : (flatPair p)ᶜ = flatPair pᶜ :=
+  Bilattice.Product.ext rfl (by rw [con_flatPair, compl_compl]; rfl)
+
+theorem flatPair_bot : flatPair (⊥ : α → Prop) = .mk {∅} Set.univ :=
+  Bilattice.Product.ext flat_bot (by rw [con_flatPair, compl_bot, flat_top]; rfl)
 
 theorem map_poss_nec_flatPair :
     (flatPair p).map (poss R) (nec R) = flatPair fun x ↦ ∃ y ∈ R x, p y :=
-  Bilattice.Product.ext (poss_flat R p) <| (nec_flat R fun x ↦ ¬ p x).trans <| by
-    simp only [con_flatPair, not_exists, not_and]
+  Bilattice.Product.ext (poss_flat R p) <| (nec_flat R pᶜ).trans <| congrArg flat <|
+    funext fun _ ↦ by simp
 
 end Flat
 
@@ -80,18 +83,17 @@ def disj (A B : TeamProperty α ⊙ TeamProperty α) : TeamProperty α ⊙ TeamP
 @[simp] theorem compl_conj : (conj A B)ᶜ = disj Aᶜ Bᶜ := rfl
 @[simp] theorem compl_disj : (disj A B)ᶜ = conj Aᶜ Bᶜ := rfl
 
-theorem conj_flatPair : conj (flatPair p) (flatPair q) = flatPair fun x ↦ p x ∧ q x :=
-  Bilattice.Product.ext (flat_inter p q) <|
-    (flat_sups_flat (fun x ↦ ¬ p x) fun x ↦ ¬ q x).trans <| by
-      simp only [con_flatPair, not_and_or]
+theorem conj_flatPair : conj (flatPair p) (flatPair q) = flatPair (p ⊓ q) :=
+  Bilattice.Product.ext (flat_inf p q).symm <| (flat_sups_flat pᶜ qᶜ).trans <| by
+    rw [con_flatPair, compl_inf]
 
-theorem disj_flatPair : disj (flatPair p) (flatPair q) = flatPair fun x ↦ p x ∨ q x :=
-  Bilattice.Product.ext (flat_sups_flat p q) <|
-    (flat_inter (fun x ↦ ¬ p x) fun x ↦ ¬ q x).trans <| by simp only [con_flatPair, not_or]
+theorem disj_flatPair : disj (flatPair p) (flatPair q) = flatPair (p ⊔ q) :=
+  Bilattice.Product.ext (flat_sups_flat p q) <| (flat_inf pᶜ qᶜ).symm.trans <| by
+    rw [con_flatPair, compl_sup]
 
 theorem map_possLax_necImage_flatPair :
     (flatPair p).map (possLax R) (necImage R) = flatPair fun x ↦ ∃ y ∈ R x, p y :=
-  Bilattice.Product.ext (possLax_flat R p) <| (necImage_flat R fun x ↦ ¬ p x).trans <| by
-    simp only [con_flatPair, not_exists, not_and]
+  Bilattice.Product.ext (possLax_flat R p) <| (necImage_flat R pᶜ).trans <| congrArg flat <|
+    funext fun _ ↦ by simp
 
 end Team
