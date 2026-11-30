@@ -159,19 +159,6 @@ theorem posterior_apply_eq_ofDensity [Nonempty R] [IsFiniteMeasure μ] [IsFinite
     cond_univ_withDensity_mul μ .of_discrete .of_discrete hfin]
   rfl
 
-theorem lt_ofDensity_apply_singleton_iff [IsFiniteMeasure μ] (f : F → R → ℝ≥0∞)
-    (u : F) (r : R) (hr : μ {r} ≠ 0) (hf : ∀ r, f u r ≠ ∞) :
-    μ {r} < Kernel.ofDensity μ f u {r} ↔ ∑ r', f u r' * μ {r'} < f u r := by
-  have htop : ∑ r', f u r' * μ {r'} ≠ ∞ :=
-    ENNReal.sum_ne_top.2 fun r' _ ↦ ENNReal.mul_ne_top (hf r') (measure_ne_top _ _)
-  rw [Kernel.ofDensity_apply_singleton]
-  rcases eq_or_ne (∑ r', f u r' * μ {r'}) 0 with hZ | hZ
-  · have h0 : f u r = 0 := by simpa [hr] using (Finset.sum_eq_zero_iff.1 hZ) r (Finset.mem_univ r)
-    simp [hZ, h0]
-  · rw [ENNReal.lt_div_iff_mul_lt (Or.inl hZ) (Or.inl htop), mul_comm]
-    exact ⟨fun h ↦ lt_of_mul_lt_mul_right h zero_le,
-      fun h ↦ ENNReal.mul_lt_mul_left hr (measure_ne_top _ _) h⟩
-
 omit [Fintype R] [DiscreteMeasurableSpace R] in
 theorem ofDensity_eq_cond_univ_of_forall_eq [IsFiniteKernel σ] {u : F}
     (hσ : ∀ r r', σ r {u} = σ r' {u}) (r₀ : R) (h0 : σ r₀ {u} ≠ 0) :
