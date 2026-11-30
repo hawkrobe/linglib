@@ -6,10 +6,11 @@ public import Linglib.Semantics.Questions.Partition.Basic
 /-!
 # Pruning alternatives under the weakening constraint
 
-Pruning replaces the formal alternatives of a sentence by a subset. Crnič, Chemla and Fox
-constrain it to weaken: the result of exhaustifying over the subset must be entailed by the
-result over the whole set. Bar-Lev adds that the question under discussion selects, among the
-readings so derived, the strongest one it determines, and [every derived reading is selected by
+Pruning replaces the formal alternatives of a sentence by a subset. Following Crnič, Chemla and
+Fox, Bar-Lev constrains it to weaken: the result of exhaustifying over the subset must be entailed
+by the result over the whole set. Crnič, Chemla and Fox's own constraint is stronger, requiring
+the result over every larger subset to entail it asymmetrically. Bar-Lev adds that the question
+under discussion selects, among the readings so derived, the strongest one it determines, and [every derived reading is selected by
 the polar question whether it holds](##isPrunedReading_polar). This is a different
 constraint from Fox and Katzir's `IsAllowableRestriction`, which keeps the alternatives that are
 relevant one by one.

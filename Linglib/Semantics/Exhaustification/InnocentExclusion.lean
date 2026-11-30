@@ -287,6 +287,20 @@ theorem excludesIE_eq_excludes (h : (exh ALT φ).Nonempty) (Rc : Set (Set World)
       hu q ((mem_IE_iff_not_subset h hq).2 hs) hR huq,
     fun hu a ha hR hua ↦ (mem_IE_iff_not_subset h ha.1).1 ha (hu a ha.1 hR hua)⟩
 
+variable {ALT φ} in
+theorem mem_IE_iff_notMem_of_mem_exh {x : World} (hx : x ∈ exh ALT φ) {a : Set World}
+    (ha : a ∈ ALT) : a ∈ IE ALT φ ↔ x ∉ a := by
+  rw [mem_IE_iff_not_subset ⟨x, hx⟩ ha, subset_iff_mem_of_mem_exh hx ha]
+
+variable {ALT φ} in
+/-- Where the prejacent has a least world `x`, innocent exclusion over the relevant alternatives
+holds at the worlds whose true relevant alternatives all hold at `x`. -/
+theorem mem_excludesIE_iff_of_mem_exh {x u : World} (hx : x ∈ exh ALT φ)
+    (Rc : Set (Set World)) :
+    u ∈ excludesIE ALT φ Rc ↔ ∀ a ∈ ALT, a ∈ Rc → u ∈ a → x ∈ a := by
+  rw [excludesIE_eq_excludes ⟨x, hx⟩]
+  exact ⟨fun h a ha hR hua ↦ h a ⟨ha, hR⟩ hua hx.1, fun h a ha hua ↦ hx.2 a ha.1 (h a ha.1 ha.2 hua)⟩
+
 /-- When the prejacent is consistent with the denial of every alternative it does not entail,
 innocent exclusion denies them all ([fox-2007]). -/
 theorem exhIE_eq_exh_of_nonempty (h : (exh ALT φ).Nonempty) : exhᴵᴱ ALT φ = exh ALT φ := by

@@ -99,6 +99,11 @@ theorem mem_exh_iff_isLeast_of_mem (hp : p ∈ C) : w ∈ exh C p ↔ IsLeast {a
   ⟨fun ⟨hw, h⟩ ↦ ⟨⟨hp, hw⟩, fun q ⟨hq, hwq⟩ ↦ h q hq hwq⟩,
     fun ⟨⟨_, hw⟩, h⟩ ↦ ⟨hw, fun _ hq hwq ↦ h ⟨hq, hwq⟩⟩⟩
 
+/-- At a least world of the prejacent, the prejacent entails an alternative just in case the
+alternative holds there. -/
+theorem subset_iff_mem_of_mem_exh (hw : w ∈ exh C p) (hq : q ∈ C) : p ⊆ q ↔ w ∈ q :=
+  ⟨fun h ↦ h hw.1, hw.2 q hq⟩
+
 /-- A world is in the exclusion of `p` just in case its true alternatives are a lower bound of the
 sets of alternatives true at the worlds of `p`. -/
 theorem mem_excludes_iff_lowerBounds :
