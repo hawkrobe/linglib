@@ -7,7 +7,7 @@ public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Presupposition.Context
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Semantics.Composition.Readings
+public import Linglib.Semantics.Composition.Interpret
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Data.Examples.Spector2025
 public import Linglib.Pragmatics.RSA.Maximin
@@ -174,12 +174,8 @@ def raised : Tree Unit QWord := .bin (.leaf .quant) (.binder 1 (.bin (.tr 1) (.l
 each occurrence of a word is resolved to one of its readings. -/
 def parses (g : ℕ → E) (t : Tree Unit QWord) : Set Prop :=
   {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Base, (ℕ → E) → a.Dom (domains E).Dom) ∈
-    t.readings ((typeDriven application).withAbstraction fun _ ↦ Ty.e)
-      (ManySorted.Language.withAbstraction.structure
-        (Assignments.total (domains E).Dom fun _ ↦ Ty.e))
-      (W := fun a ↦ (ℕ → E) → a.Dom (domains E).Dom) id (fun
-        | .inl w => (fun d ↦ ⟨d.1, fun _ ↦ d.2⟩) '' lexicon Q p w
-        | .inr n => {⟨Ty.e, fun g ↦ g n⟩}) ∧ f g = b}
+    t.interpretations application (domains E).Dom (fun _ ↦ Ty.e) (fun x _ ↦ x) (lexicon Q p) ∧
+      f g = b}
 
 /-- The values of the raised sentence with each entity read at a standard of its own. -/
 def entitywise : Set Prop := Set.range fun c : E → Designation ↦ Q fun x ↦ (c x).threshold ≤ p x
@@ -187,25 +183,18 @@ def entitywise : Set Prop := Set.range fun c : E → Designation ↦ Q fun x ↦
 theorem parses_raised (g : ℕ → E) :
     parses Q p g raised = Set.range fun d : Designation ↦ Q fun x ↦ d.threshold ≤ p x := by
   ext b
-  simp only [parses, raised, Tree.mem_readings_phrase_binary, Tree.mem_readings_bind,
-    Tree.readings_terminal, Tree.readings_trace, lexicon, Set.mem_ofPred_eq, Set.mem_range,
-    Set.mem_image, Set.mem_singleton_iff, id_eq, Sigma.eta, Set.image_id', exists_exists_eq_and,
-    exists_eq_left, Interpreter.withAbstraction, typeDriven]
+  simp only [parses, raised, Tree.mem_interpretations_phrase_binary,
+    Tree.mem_interpretations_bind, Tree.interpretations_terminal, Tree.interpretations_trace,
+    lexicon, Set.mem_ofPred_eq, Set.mem_range, Set.mem_image, Set.mem_singleton_iff,
+    exists_exists_eq_and, exists_eq_left]
   constructor
-  · rintro ⟨f, ⟨_, rfl, _, ⟨_, ⟨d, ⟨u, m | m⟩, -, rfl⟩, r, hr, rfl⟩, ⟨u', m' | m'⟩, -, h⟩, rfl⟩
-    · cases m
-      obtain rfl := List.mem_singleton.1 hr
-      cases m'
-      cases h
-      exact ⟨d, rfl⟩
-    · exact nomatch m'
-    · exact nomatch m
-    · exact nomatch m
+  · rintro ⟨f, ⟨_, rfl, _, ⟨_, ⟨d, u, m, rfl⟩, rfl⟩, u', m', h⟩, rfl⟩
+    cases m
+    cases m'
+    cases h
+    exact ⟨d, rfl⟩
   · rintro ⟨d, rfl⟩
-    exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨d, ⟨_, .inl .ba⟩,
-      List.mem_map.2 ⟨⟨_, .ba⟩, ManySorted.Language.LocallyFinite.mem_symbols _, rfl⟩, rfl⟩, _,
-      List.mem_singleton.2 rfl, rfl⟩, ⟨_, .inl .fa⟩,
-      List.mem_map.2 ⟨⟨_, .fa⟩, ManySorted.Language.LocallyFinite.mem_symbols _, rfl⟩, rfl⟩, rfl⟩
+    exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨d, _, .ba, rfl⟩, rfl⟩, _, .fa, rfl⟩, rfl⟩
 
 /-- Under the universal, reading each entity at a standard of its own is the Strong Kleene
 universal. -/

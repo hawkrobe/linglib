@@ -5,7 +5,7 @@ public import Mathlib.Data.Set.Functor
 public import Linglib.Logic.Assignment
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Semantics.Composition.Sorts
-public import Linglib.Semantics.Composition.Readings
+public import Linglib.Semantics.Composition.Interpret
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Quantifier.Predicative
 public import Linglib.Semantics.Reference.ChoiceFunction
@@ -644,43 +644,25 @@ def nobodyMet : Tree Unit Word :=
 and abstraction, when each word is one of its alternatives at every assignment. -/
 def alternatives (g : ℕ → E) (t : Tree Unit Word) : Set Prop :=
   {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Base, (ℕ → E) → a.Dom (domains E).Dom) ∈
-    t.readings ((typeDriven application).withAbstraction fun _ ↦ Ty.e)
-      (ManySorted.Language.withAbstraction.structure
-        (Assignments.total (domains E).Dom fun _ ↦ Ty.e))
-      (W := fun a ↦ (ℕ → E) → a.Dom (domains E).Dom) id (fun
-        | .inl w => (fun d ↦ ⟨d.1, fun _ ↦ d.2⟩) '' lexicon human phon met w
-        | .inr n => {⟨Ty.e, fun g ↦ g n⟩}) ∧ f g = b}
+    t.interpretations application (domains E).Dom (fun _ ↦ Ty.e) (fun x _ ↦ x)
+      (lexicon human phon met) ∧ f g = b}
 
 theorem alternatives_nobodyMet (g : ℕ → E) :
     alternatives human phon met g nobodyMet = (fun y ↦ ¬ ∃ x ∈ human, met y x) '' phon := by
   ext b
-  simp only [alternatives, nobodyMet, Tree.mem_readings_phrase_binary, Tree.mem_readings_bind,
-    Tree.readings_terminal, Tree.readings_trace, lexicon, Set.mem_ofPred_eq,
-    Set.mem_image, Set.mem_singleton_iff, id_eq, Sigma.eta, Set.image_id', exists_eq_left,
-    Interpreter.withAbstraction, typeDriven]
+  simp only [alternatives, nobodyMet, Tree.mem_interpretations_phrase_binary,
+    Tree.mem_interpretations_bind, Tree.interpretations_terminal, Tree.interpretations_trace,
+    lexicon, Set.mem_ofPred_eq, Set.mem_image, Set.mem_singleton_iff, exists_exists_and_eq_and,
+    exists_eq_left]
   constructor
-  · rintro ⟨f, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, _, ⟨_, ⟨y, hy, rfl⟩, rfl⟩, ⟨u₁, m₁⟩, -, rfl⟩,
-      ⟨u₂, m₂⟩, -, rfl⟩, r, hr, rfl⟩, ⟨u₃, m₃⟩, -, h⟩, rfl⟩
-    obtain m₁ | m₁ := m₁
-    · cases m₁
-      obtain m₂ | m₂ := m₂
-      · cases m₂
-        obtain rfl := List.mem_singleton.1 hr
-        obtain m₃ | m₃ := m₃
-        · cases m₃
-          cases h
-          exact ⟨y, hy, rfl⟩
-        · exact nomatch m₃
-      · exact nomatch m₂
-    · exact nomatch m₁
+  · rintro ⟨f, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, y, hy, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩, rfl⟩, u₃, m₃, h⟩, rfl⟩
+    cases m₁
+    cases m₂
+    cases m₃
+    cases h
+    exact ⟨y, hy, rfl⟩
   · rintro ⟨y, hy, rfl⟩
-    have mem {l r u : Ty Base} (m : Application l r u) :
-        (⟨u, ManySorted.Language.Sum.inl m⟩ : Σ u, (application.withAbstraction fun _ ↦ Ty.e).Binary
-          l r u) ∈ (ManySorted.Language.LocallyFinite.binaryRules (L := application) l r).map
-            fun p ↦ ⟨p.1, .inl p.2⟩ :=
-      List.mem_map.2 ⟨⟨_, m⟩, ManySorted.Language.LocallyFinite.mem_symbols _, rfl⟩
-    exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, _, ⟨_, ⟨y, hy, rfl⟩, rfl⟩, _, mem .fa, rfl⟩, _,
-      mem .ba, rfl⟩, _, List.mem_singleton.2 rfl, rfl⟩, _, mem .fa, rfl⟩, rfl⟩
+    exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, y, hy, _, .fa, rfl⟩, _, .ba, rfl⟩, rfl⟩, _, .fa, rfl⟩, rfl⟩
 
 /-- Under the layering of (80) and (81), (77) has a true alternative exactly when there is a
 phonologist nobody met, the wide-scope reading of the indefinite. -/
