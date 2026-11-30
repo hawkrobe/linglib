@@ -13,7 +13,10 @@ exhaustivity operator asserts besides. Bassi, Del Pinal and Sauerland's `pex^{IE
 that the relevant innocently excludable alternatives are false (`excludesIE`), and in trivalent
 form it is true where the prejacent is true and the presupposition holds, and false exactly where
 the prejacent is false, so that it contributes nothing to the falsity conditions of its
-prejacent. Del Pinal, Bassi and Sauerland's `pex^{IE+II}` adds the presupposition that the
+prejacent. The partial entry has the same presupposition and is undefined wherever it fails, so
+that the presupposition projects from under negation. The two are true at the same worlds, and
+the first extends the second. Del Pinal, Bassi and Sauerland's `pex^{IE+II}` adds to the partial
+entry the presupposition that the
 relevant innocently includable alternatives other than the prejacent are homogeneous, true
 together or false together, and its presupposition survives negation: negation denies the
 assertion and leaves the presupposition. When the prejacent lies between the meet and the join of
@@ -24,15 +27,19 @@ where all of them are and false where none is.
 
 * `pexIE`: the operator of Bassi, Del Pinal and Sauerland, the Strong Kleene conjunction of the
   prejacent with the presupposition.
-* `pexII`: the operator of Del Pinal, Bassi and Sauerland, defined where its presupposition
-  holds.
+* `pexIEPartial`: the entry with the same presupposition that is defined only where it holds.
+* `pexII`: the operator of Del Pinal, Bassi and Sauerland, the partial entry with a further
+  presupposition of homogeneity.
 
 ## Main results
 
 * `pexIE_eq_true_iff_mem_exhIE`, `pexIE_nonneg_iff`: `pex^{IE}` is designated at K3 exactly where
   the exhaustified prejacent is true and at LP exactly where the prejacent is.
-* `pexII_eq_pexIE`: without relevant includable alternatives, the two operators agree when the
-  relevant excludable alternatives entail the prejacent.
+* `pexIE_eq_of_pexIEPartial_ne_undefined`: `pex^{IE}` extends the partial entry.
+* `pexII_eq_restrict`: `pex^{IE+II}` is the partial entry restricted to the worlds where the
+  relevant includable alternatives are homogeneous.
+* `pexIEPartial_eq_pexIE`: the partial entry is `pex^{IE}` when the relevant excludable
+  alternatives entail the prejacent.
 * `pexII_eq_true_iff_forall_mem`, `pexII_eq_false_iff_forall_notMem`: a prejacent between
   the meet and the join of its relevant includable alternatives is true together with all of them
   and false together with all of them.
@@ -43,8 +50,8 @@ The two operators differ in their falsity conditions. Bassi, Del Pinal and Sauer
 trivalent entry as their (14) and set aside, in footnote 15, an entry that is false only where the
 presupposition holds, since the contribution of `pex` to the falsity conditions of its prejacent
 must be vacuous; the two entries agree when every excludable alternative is stronger than the
-prejacent. The set-aside entry is the indicator of `excludesIE` on the prejacent, the form of a
-trigger in `Presupposition`. Del Pinal, Bassi and Sauerland state `pex^{IE+II}` as an assertion
+prejacent. The set-aside entry is `pexIEPartial`, the entry Crnič uses for the `exh` that
+accompanies *only*. Del Pinal, Bassi and Sauerland state `pex^{IE+II}` as an assertion
 and a presupposition and say that, other than the includable alternatives, they follow the earlier
 paper; their negative free choice under negation, `¬pex^{IE+II}[□(T ∧ B)]` (their (20)), has the
 presupposition `□T ↔ □B` project from under negation although `□T` and `□B` are weaker than the
@@ -56,6 +63,7 @@ follows the later paper.
 * [delpinal-bassi-sauerland-2024]
 * [bassi-delpinal-sauerland-2021]
 * [bar-lev-fox-2020]
+* [crnic-2024]
 -/
 
 @[expose] public section
@@ -100,6 +108,56 @@ theorem pexIE_nonneg_iff : .undefined ≤ pexᴵᴱ ALT φ Rc w ↔ w ∈ φ := 
 
 end PexIE
 
+/-! ### The partial `pex^{IE}` -/
+
+open Classical in
+/-- The partial entry for `pex^{IE}` is defined where the relevant innocently excludable
+alternatives are false, and there it has the truth value of the prejacent ([crnic-2024]). -/
+noncomputable def pexIEPartial (ALT : Set (Set World)) (φ : Set World) (Rc : Set (Set World)) :
+    World → Trivalent :=
+  Trivalent.condEvent (· ∈ excludesIE ALT φ Rc) (· ∈ φ)
+
+section PexIEPartial
+
+variable {ALT : Set (Set World)} {φ : Set World} {Rc : Set (Set World)} {w : World}
+
+@[simp] theorem pexIEPartial_ne_undefined_iff :
+    pexIEPartial ALT φ Rc w ≠ .undefined ↔ w ∈ excludesIE ALT φ Rc := by
+  simp [pexIEPartial]
+
+@[simp] theorem pexIEPartial_eq_true_iff :
+    pexIEPartial ALT φ Rc w = .true ↔ w ∈ excludesIE ALT φ Rc ∧ w ∈ φ := by
+  simp [pexIEPartial]
+
+@[simp] theorem pexIEPartial_eq_false_iff :
+    pexIEPartial ALT φ Rc w = .false ↔ w ∈ excludesIE ALT φ Rc ∧ w ∉ φ := by
+  simp [pexIEPartial]
+
+theorem posExt_pexIEPartial :
+    Trivalent.posExt (pexIEPartial ALT φ Rc) = Trivalent.posExt (pexᴵᴱ ALT φ Rc) := by
+  ext w
+  simp [pexIE_eq_true_iff, and_comm]
+
+/-- `pex^{IE}` has the value of the partial entry wherever the partial entry is defined. -/
+theorem pexIE_eq_of_pexIEPartial_ne_undefined (h : pexIEPartial ALT φ Rc w ≠ .undefined) :
+    pexᴵᴱ ALT φ Rc w = pexIEPartial ALT φ Rc w := by
+  rw [pexIEPartial_ne_undefined_iff] at h
+  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
+  · rw [pexIE_eq_true_iff, pexIEPartial_eq_true_iff, and_comm]
+  · rw [pexIE_eq_false_iff, pexIEPartial_eq_false_iff, and_iff_right h]
+
+/-- The partial entry is `pex^{IE}` when the relevant excludable alternatives entail the
+prejacent: where the prejacent is false, so are they. -/
+theorem pexIEPartial_eq_pexIE (hIE : ∀ ψ, ψ ∈ IE ALT φ → ψ ∈ Rc → ψ ⊆ φ) :
+    pexIEPartial ALT φ Rc = pexᴵᴱ ALT φ Rc := by
+  funext w
+  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
+  · rw [pexIEPartial_eq_true_iff, pexIE_eq_true_iff, and_comm]
+  · rw [pexIEPartial_eq_false_iff, pexIE_eq_false_iff, and_iff_right_iff_imp]
+    exact fun hw ψ hψ hR hwψ ↦ hw (hIE ψ hψ hR hwψ)
+
+end PexIEPartial
+
 /-! ### `pex^{IE+II}` -/
 
 open Classical in
@@ -130,6 +188,17 @@ theorem pexII_eq_false_iff :
     pexᴵᴱ⁺ᴵᴵ ALT φ Rc w = .false ↔ pexᴵᴱ⁺ᴵᴵ ALT φ Rc w ≠ .undefined ∧ w ∉ φ := by
   simp [pexII]
 
+open Classical in
+/-- `pex^{IE+II}` is the partial `pex^{IE}` restricted to the worlds where the relevant
+includable alternatives other than the prejacent are homogeneous. -/
+theorem pexII_eq_restrict :
+    pexᴵᴱ⁺ᴵᴵ ALT φ Rc = Trivalent.restrict
+      (fun w ↦ Homogeneous {a ∈ Rc | a ∈ II ALT φ ∧ a ≠ φ} w) (pexIEPartial ALT φ Rc) := by
+  funext w
+  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_ <;>
+    simp [pexII_eq_true_iff, pexII_eq_false_iff, pexII_ne_undefined_iff, and_comm] <;>
+    exact and_left_comm
+
 /-- A prejacent between the meet and the join of its relevant includable alternatives is true
 under `pex` exactly where the presupposition holds and all of them are true. -/
 theorem pexII_eq_true_iff_forall_mem
@@ -155,17 +224,18 @@ theorem pexII_ne_undefined_iff_of_inter_eq_empty
     pexᴵᴱ⁺ᴵᴵ ALT φ Rc w ≠ .undefined ↔ w ∈ excludesIE ALT φ Rc := by
   simp [pexII_ne_undefined_iff, h]
 
+/-- Without relevant includable alternatives, `pex^{IE+II}` is the partial `pex^{IE}`. -/
+theorem pexII_eq_pexIEPartial (h : {a ∈ Rc | a ∈ II ALT φ ∧ a ≠ φ} = ∅) :
+    pexᴵᴱ⁺ᴵᴵ ALT φ Rc = pexIEPartial ALT φ Rc := by
+  funext w
+  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_ <;>
+    simp [pexII_eq_true_iff, pexII_eq_false_iff, pexII_ne_undefined_iff_of_inter_eq_empty h]
+
 /-- Without relevant includable alternatives, `pex^{IE+II}` is `pex^{IE}` when the relevant
-excludable alternatives entail the prejacent: where the prejacent is false, so are they. -/
+excludable alternatives entail the prejacent. -/
 theorem pexII_eq_pexIE (h : {a ∈ Rc | a ∈ II ALT φ ∧ a ≠ φ} = ∅)
     (hIE : ∀ ψ, ψ ∈ IE ALT φ → ψ ∈ Rc → ψ ⊆ φ) :
-    pexᴵᴱ⁺ᴵᴵ ALT φ Rc = pexᴵᴱ ALT φ Rc := by
-  funext w
-  refine Trivalent.eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · rw [pexII_eq_true_iff, pexII_ne_undefined_iff_of_inter_eq_empty h, pexIE_eq_true_iff,
-      and_comm]
-  · rw [pexII_eq_false_iff, pexII_ne_undefined_iff_of_inter_eq_empty h, pexIE_eq_false_iff,
-      and_iff_right_iff_imp]
-    exact fun hw ψ hψ hR hwψ ↦ hw (hIE ψ hψ hR hwψ)
+    pexᴵᴱ⁺ᴵᴵ ALT φ Rc = pexᴵᴱ ALT φ Rc :=
+  (pexII_eq_pexIEPartial h).trans (pexIEPartial_eq_pexIE hIE)
 
 end Exhaustification

@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Exhaustification.Relevance
 public import Linglib.Semantics.Exhaustification.Pruning
-public import Linglib.Semantics.Exhaustification.InnocentExclusion
+public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Focus.Particles
 public import Linglib.Semantics.Presupposition.Context
 public import Linglib.Semantics.Quantifier.Exceptive
@@ -104,11 +104,9 @@ variable {ι W : Type*} (F R : Set ι) (S : ι → Set W)
 `R` holds. -/
 def exhaustive (X : ι) : Set W := excludesIE (S '' F) (S X) (S '' R)
 
-open Classical in
 /-- (9): `exh` over the sentence `S X` presupposes its exhaustive inference over the domain `R`
-and asserts `S X`. -/
-noncomputable def pex (X : ι) : W → Trivalent :=
-  Trivalent.condEvent (· ∈ exhaustive F R S X) (· ∈ S X)
+and asserts `S X`, the partial `pex^{IE}` over the alternatives `S Y` for `Y ∈ F`. -/
+noncomputable abbrev pex (X : ι) : W → Trivalent := pexIEPartial (S '' F) (S X) (S '' R)
 
 /-- (108): the Economy Constraint licenses `exh` only where its sister does not entail the
 accommodated meaning of the result. -/
@@ -135,14 +133,16 @@ open Classical in
 theorem pex_eq_condEvent (hx : x ∈ exh (S '' F) (S X)) (hR : R ⊆ F) :
     pex F R S X = Trivalent.condEvent (fun w ↦ ∀ Y ∈ R, w ∈ S Y → x ∈ S Y) (· ∈ S X) := by
   funext w
-  simp only [pex, Trivalent.condEvent_apply, mem_exhaustive_of_subset hx hR]
+  have h (w : W) : w ∈ excludesIE (S '' F) (S X) (S '' R) ↔ ∀ Y ∈ R, w ∈ S Y → x ∈ S Y :=
+    mem_exhaustive_of_subset hx hR
+  simp only [pexIEPartial, Trivalent.condEvent_apply, h]
 
 theorem mem_posExt_pex :
-    w ∈ Trivalent.posExt (pex F R S X) ↔ w ∈ exhaustive F R S X ∧ w ∈ S X := by
-  simp [pex]
+    w ∈ Trivalent.posExt (pex F R S X) ↔ w ∈ exhaustive F R S X ∧ w ∈ S X :=
+  pexIEPartial_eq_true_iff
 
-theorem not_economy_empty : ¬ Economy F ∅ S X := by
-  simp [Economy, pex, exhaustive]
+theorem not_economy_empty : ¬ Economy F ∅ S X := fun h ↦
+  h fun _ hw ↦ pexIEPartial_eq_true_iff.2 ⟨by simp, hw⟩
 
 end Exhaustive
 
