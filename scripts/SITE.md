@@ -59,7 +59,12 @@ Each page is read as a text, and departs from the rules above to that end:
   page ends with its examples, each as the paper sets it, and one that an item is about leads to
   the item. An example is also set where it is used: above the claim of an item about it, and
   under a Lean statement that mentions it.
-- The paragraphs that open a page are plain prose: a link a docstring makes there is not drawn.
+- The prose links itself. A declaration named in code links to where it is shown: an item of the
+  page, an item of another text, or its file's page. The first mention on a page of a term that
+  another text defines, written `**so**` there, links to that definition, but only where the
+  page's own statements name the declaration that defines it, or a declaration of the file whose
+  text does: the word then has that sense on the page. A term two such places define is left
+  alone, and so is anything inside mathematics, code, emphasis or another link.
 - A source and the study file that formalizes it are one page, the source's: the study's header
   opens it, the study's notes and references close it, and the two are one mark in a chart. A
   study file has a text of its own only when its source has no record.

@@ -63,6 +63,9 @@ MARK = {"acceptable": "", "marginal": "?", "questionable": "??", "unacceptable":
         "nearlyUngrammatical": "?*", "ungrammatical": "*", "variable": "%"}
 LISTS = re.compile(r"Main (definitions|results|statements|theorems|declarations)\b")
 CITE = r"[a-z0-9][a-z0-9-]*-\d{4}[a-z]?(?:-[a-z][a-z0-9-]*)?"
+# A term a text defines, and what is not prose: code and mathematics.
+BOLD = re.compile(r"\*\*([^*]+?)\*\*")
+PLAIN = re.compile(r"`[^`]*`|\$\$.+?\$\$|\$[^$]*\$", re.S)
 INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\((##)?([^)\s]+)\)|\[(" + CITE + r")\]"
                     r"|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*")
 
@@ -202,6 +205,7 @@ class Site:
                     if not generated(u):
                         self.named.setdefault((node["module"], other["module"]),
                                               set()).add(u.split(".")[-1])
+        self.define_terms()
 
     def data_path(self, key):
         """The example data of a work, which it has whether or not a study formalizes it."""
@@ -246,6 +250,25 @@ class Site:
     def label(self, key):
         f = self.bib[key][1]
         return bib_label(f, f.get("year", "")) or key
+
+    def define_terms(self):
+        """The terms the texts define, each written `**so**`: where, by term in lower case. A
+        term a declaration's docstring defines is at that declaration, one a file's own text
+        defines at the file. And the declarations by each of their trailing names, since a text
+        writes `flat` for `Team.flat`."""
+        self.terms, self.short = {}, {}
+        for module in self.shown:
+            docs = [(None, d["doc"]) for d in self.texts[module]["docs"]]
+            for at, doc in docs + [(d["name"], d["doc"]) for d in self.shown[module]]:
+                for term in BOLD.findall(PLAIN.sub("", doc)):
+                    term = " ".join(term.lower().split())
+                    self.terms.setdefault(term, {}).setdefault(module, at)
+        for name, node in self.nodes.items():
+            if generated(name) or plumbing(node["module"]):
+                continue
+            parts = name.split(".")
+            for k in range(len(parts)):
+                self.short.setdefault(".".join(parts[k:]), set()).add(name)
 
     @staticmethod
     def text_path(module):
@@ -308,22 +331,95 @@ class Page:
         self.root = "../" * path.count("/")
         self.here = set()   # the items of this page, which a link chooses in place of leaving
         self.cover = {}     # for a source's page, the items that cover a declaration
+        self.own = set()    # the files whose text the page sets
+        self.rests = frozenset()   # the files those rest on, whose names it may link
+        self.direct = set()        # the files and the declarations its statements name
+        self.linked = set()        # the terms already linked on the page
+        self.words = None
+
+    def of(self, *modules):
+        """Sets the files whose text the page sets, and with them what its prose may link."""
+        self.own = set(modules)
+        self.rests = frozenset().union(*(self.site.reach(m) for m in modules)) - self.own
+        self.direct = set().union(*(self.site.uses[m] for m in modules)) - self.own
+        self.direct |= {u for node in self.site.nodes.values() if node["module"] in self.own
+                        for u in node["uses"]}
+        return self
+
+    def name(self, code):
+        """The declaration a text names in code: the one of that name, or the only one among the
+        files the page sets and rests on that ends in it."""
+        if code in self.site.nodes:
+            return code
+        near = {n for n in self.site.short.get(code, ())
+                if self.site.nodes[n]["module"] in self.own | self.rests}
+        return near.pop() if len(near) == 1 else None
+
+    def terms(self, text):
+        """Prose with the first mention of each term linked to where it is defined, when the
+        page's own statements name the declaration that defines it, or a declaration of the file
+        whose text does. The word then has that sense here. A term two such places define is left
+        alone, and so is mathematics."""
+        site = self.site
+        if self.words is None:
+            self.at = {}
+            for term, where in site.terms.items():
+                near = [m for m, at in where.items() if (at or m) in self.direct]
+                if len(near) == 1 and not any(m in self.own for m in where):
+                    at = where[near[0]]
+                    self.at[term] = site.text_path(near[0]) + (f"#{at}" if at else "")
+            alts = "|".join(re.escape(t).replace(r"\ ", r"\s+")
+                            for t in sorted(self.at, key=len, reverse=True))
+            self.words = (re.compile(rf"(?<![\w-])({alts})(?:e?s)?(?![\w-])", re.I) if alts
+                          else False)
+        if not self.words:
+            return esc(text)
+        out = []
+        for span in re.finditer(r"\$\$.+?\$\$|\$[^$]*\$|[^$]+", text, re.S):
+            piece = span.group(0)
+            if piece.startswith("$"):
+                out.append(esc(piece))
+                continue
+            at = 0
+            for m in self.words.finditer(piece):
+                term = " ".join(m.group(1).lower().split())
+                if term in self.linked:
+                    continue
+                self.linked.add(term)
+                out.append(esc(piece[at:m.start()]) + f'<a class="ref" href="'
+                           f'{self.href(self.at[term])}">{esc(m.group(0))}</a>')
+                at = m.end()
+            out.append(esc(piece[at:]))
+        return "".join(out)
 
     def href(self, target):
         return esc(self.root + target, quote=True)
 
-    def inline(self, text, titles=False, links=True):
+    def inline(self, text, titles=False, links=True, auto=True):
         """Inline Markdown: code, emphasis, a bold term, and links to a declaration, to the
-        bibliography, with the work's title in a list of references, or elsewhere."""
+        bibliography, with the work's title in a list of references, or elsewhere. Where links
+        are drawn, a declaration named in code links to where it is shown, and the first mention
+        of a term to where it is defined."""
+        plain = self.terms if links and auto else esc
         out, at = [], 0
         for m in INLINE.finditer(text):
-            out.append(esc(text[at:m.start()]))
+            out.append(plain(text[at:m.start()]))
             at = m.end()
             code, label, decl, target, key, bold, em = m.groups()
             if code:
-                out.append(f"<code>{esc(code)}</code>")
+                name = self.name(code) if links else None
+                to = self.site.decl_path(name) if name else None
+                if name and (name in self.here or name in self.cover):
+                    item = name if name in self.here else self.cover[name][0][0]
+                    out.append(f'<a class="pick" href="#{esc(item, quote=True)}">'
+                               f'<code>{esc(code)}</code></a>')
+                elif to:
+                    out.append(f'<a class="ref" href="{self.href(to)}">'
+                               f'<code>{esc(code)}</code></a>')
+                else:
+                    out.append(f"<code>{esc(code)}</code>")
             elif label and decl:
-                inner, to = self.inline(label), self.site.decl_path(target)
+                inner, to = self.inline(label, auto=False), self.site.decl_path(target)
                 if not links:
                     out.append(inner)
                 elif target in self.here or target in self.cover:
@@ -334,7 +430,7 @@ class Page:
                                else inner)
             elif label:
                 out.append(f'<a class="ref" href="{esc(target, quote=True)}">'
-                           f'{self.inline(label)}</a>')
+                           f'{self.inline(label, auto=False)}</a>')
             elif key in self.site.bib:
                 title = gb.tex_text(self.site.bib[key][1].get("title", ""))
                 out.append(f'<a class="ref" href="{self.href("bibliography/#" + key)}">'
@@ -343,10 +439,10 @@ class Page:
             elif key:
                 out.append(esc(m.group(0)))
             elif bold:
-                out.append(f'<b class="term">{self.inline(bold)}</b>')
+                out.append(f'<b class="term">{self.inline(bold, auto=False)}</b>')
             else:
-                out.append(f"<em>{self.inline(em)}</em>")
-        return "".join(out + [esc(text[at:])])
+                out.append(f"<em>{self.inline(em, auto=False)}</em>")
+        return "".join(out + [plain(text[at:])])
 
     def blocks(self, text, links=True):
         """Markdown as `(kind, content)`: a heading with its title, or a paragraph, a list or a
@@ -684,12 +780,12 @@ def drawn(page, key, labels, count):
 def module_doc(page, doc, opening=False, examples=None, count=None):
     """A module docstring as the parts of a text: what belongs to its body, and the sections that
     close it. The title is left out, and so are the lists of main declarations, which the text
-    itself replaces. The paragraphs that open a page are plain prose, with no links. A paragraph
+    itself replaces. A paragraph
     that is only the number of one of `examples`, a source's own, is set as that example."""
     body, tail, section = [], [], None
     count = [0] if count is None else count
     doc = DRAWN.sub(lambda m: f"{m.group(1).upper()}OF {m.group(2)} FROM {m.group(3)}", doc)
-    for kind, content in page.blocks(doc, links=not opening):
+    for kind, content in page.blocks(doc):
         pull = (re.fullmatch(r"<p>(EXAMPLES|INFERENCES)OF (\S+) FROM (.*)</p>", content)
                 if kind == "p" else None)
         if pull:
@@ -743,6 +839,7 @@ def source_page(site, key, sha, lines):
     links = [f'<a href="{page.href("bibliography/#" + key)}">Bibliography</a>']
     study = site.study.get(key)
     if study:
+        page.of(study)
         links += [f'<a href="{site_shell.REPO}/blob/main/{study.replace(".", "/")}.lean">'
                   'Lean file</a>']
     links.append(f'<a href="{record}">Record</a>')
@@ -964,6 +1061,7 @@ def article_page(site, topic, n, sha):
               [d for d in site.texts[module]["docs"] if lo <= d["line"] < hi], lo)
              for module, lo, hi in spans]
     page.here = {d["name"] for _, decls, _, _ in shown for d in decls}
+    page.of(*{module for module, _, _, _ in shown})
     body, panel, count = [], {}, [0]
     for module, decls, docs, lo in shown:
         if lo == 0 and len(shown) > 1:   # a whole file among others, under its own title
@@ -993,7 +1091,7 @@ def article_page(site, topic, n, sha):
 
 
 def module_page(site, module, sha):
-    page = Page(site, site.text_path(module))
+    page = Page(site, site.text_path(module)).of(module)
     text, shown = site.texts[module], site.shown[module]
     page.here = {d["name"] for d in shown}
     stream = sorted([(d["line"], "doc", d) for d in text["docs"]]
