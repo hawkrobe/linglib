@@ -7,64 +7,50 @@ module
 
 public import Linglib.Logic.Propositional.Basic
 public import Linglib.Logic.Trivalent.Connectives
-public import Linglib.Logic.Consequence.Mixed
 public import Mathlib.Logic.Function.DependsOn
 
 /-!
-# Trivalent propositional logic
+# Trivalent values of propositional formulas
 
-Propositional formulas built from atoms by negation, conjunction, disjunction and the conditional
-are evaluated into `Trivalent` by an interpretation of the binary connectives, the Strong, Weak or
-Middle Kleene tables or Cooper's or de Finetti's, with Kleene's negation throughout. A formula is
-realized at a designation standard when its value is designated: K3 designates only `true` and LP
-also `undefined`, so one evaluation yields both logics, and mixed consequence takes premises at one
-standard and conclusions at another, as Cobreros, Égré, Ripley and van Rooij do. Under the Weak
-Kleene tables a formula is undefined as soon as one of its atoms is, so they define the Weak Kleene
-connectives from the Strong Kleene ones but not the converse.
+A propositional formula over conjunction, disjunction and the conditional has a value in
+`Trivalent` under a table of trivalent connectives, the Strong, Weak or Middle Kleene ones or
+Cooper's or de Finetti's, with Kleene's negation throughout: the table is an interpretation of the
+connectives, and the value is `Propositional.Formula.eval` under it. The Middle and Weak Kleene
+tables are terms in the Strong Kleene one, and under the Weak Kleene tables a formula is undefined
+exactly when one of its atoms is, so the Strong Kleene conjunction is not a Weak Kleene term.
 
 ## Main definitions
 
+* `Propositional.Connective.table`: the table of a connective under trivalent connectives.
 * `Trivalent.Connectives.interpretation`: the interpretation of the connectives by a table of
-  trivalent connectives, under which `Propositional.Formula.eval` is the value of a formula.
+  trivalent connectives.
 * `Propositional.Model.ofBool`: the Boolean model of a classical valuation of the atoms.
-* `Propositional.Formula.Realize`: realization at a designation standard, written `M ⊨[C, d] φ`.
-* `Propositional.Consequence`: mixed consequence over designation standards.
+* `Propositional.Connective.middleTerm`, `Propositional.Connective.weakTerm`: the Middle and Weak
+  Kleene connectives as Strong Kleene terms.
 
 ## Main results
 
-* `Propositional.Formula.realize_neg`, `Propositional.Formula.isDual`:
-  under any connectives negation swaps the standards.
-* `Propositional.consequence_iff_dual`: `Γ ⊨ Δ` in K3 iff `¬Δ ⊨ ¬Γ` in LP.
 * `Propositional.Formula.eval_ofBool`: on a Boolean model the Strong Kleene tables are classical.
+* `Propositional.Formula.dependsOn_eval`: the value of a formula depends only on its atoms.
 * `Propositional.Formula.eval_weakKleene_eq_undefined_iff`:
   under the Weak Kleene tables a formula is undefined exactly when one of its atoms is.
-* `Propositional.Formula.not_exists_eval_weakKleene_eq_inf`:
-  the Weak Kleene tables do not define Strong Kleene conjunction, while the Strong Kleene ones
-  define the Weak Kleene connectives
-  (`Propositional.Formula.exists_eval_strongKleene_eq_meetWeak`).
-* `Propositional.k3_no_tautologies`, `Propositional.lp_all_satisfiable`:
-  the model sending every atom to `undefined` gives Strong Kleene K3 no tautologies and LP no
-  unsatisfiable formula.
-* `Propositional.lp_no_explosion`: LP is paraconsistent.
-
-## Implementation notes
-
-The API mirrors `Mathlib.ModelTheory` (`Realize`, per-constructor `@[simp]` lemmas, `⊨` notation),
-and consequence is the multiple-conclusion `MixedConsequence` between sets of formulas. The
-language has no constants, so `⊤` and `⊥` are `p ∨ ¬p` and `p ∧ ¬p` for an atom `p`, and
-the model sending every atom to `undefined` voids every formula under the Strong Kleene tables.
+* `Propositional.Interpretation.middleKleene_eq_derive`,
+  `Propositional.Interpretation.weakKleene_eq_derive`: the Middle and Weak Kleene interpretations
+  are derived from the Strong Kleene one by terms, so the value of a formula under either is the
+  Strong Kleene value of its translation.
+* `Propositional.Formula.not_exists_eval_weakKleene_eq_inf`: the Weak Kleene tables do not define
+  Strong Kleene conjunction.
 
 ## References
 
 * [kleene-1952]
-* [cobreros-etal-2012]
 -/
 
 @[expose] public section
 
 namespace Propositional
 
-open Trivalent Consequence
+open Trivalent
 
 /-- The truth table that the trivalent connectives `C` give a binary connective. -/
 @[simp] def Connective.table (C : Connectives) : Connective → Trivalent → Trivalent → Trivalent
@@ -185,27 +171,7 @@ theorem not_exists_eval_weakKleene_eq_inf {a b : Atom} (hab : a ≠ b) :
   rw [hφ, hφ] at h
   simp [hab] at h
 
-/-- The Strong Kleene connectives define Weak Kleene conjunction, as
-`(a ∧ b) ∨ (a ∧ ¬a) ∨ (b ∧ ¬b)`. -/
-theorem exists_eval_strongKleene_eq_meetWeak (a b : Atom) :
-    ∃ φ : Formula Connective Atom, ∀ M : Model Atom,
-      eval .strongKleene M φ = meetWeak (M a) (M b) :=
-  ⟨((atom a).conj (atom b)).disj ((atom a).conj (atom a).neg) |>.disj ((atom b).conj (atom b).neg),
-    fun M ↦ by
-      simp only [eval_disj, eval_conj, eval_compl, eval_atom, Connectives.strongKleene_conj,
-        Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
-
-/-- The Strong Kleene connectives define Weak Kleene disjunction, as
-`(a ∨ b) ∧ (a ∨ ¬a) ∧ (b ∨ ¬b)`. -/
-theorem exists_eval_strongKleene_eq_joinWeak (a b : Atom) :
-    ∃ φ : Formula Connective Atom, ∀ M : Model Atom,
-      eval .strongKleene M φ = joinWeak (M a) (M b) :=
-  ⟨((atom a).disj (atom b)).conj ((atom a).disj (atom a).neg) |>.conj ((atom b).disj (atom b).neg),
-    fun M ↦ by
-      simp only [eval_disj, eval_conj, eval_compl, eval_atom, Connectives.strongKleene_conj,
-        Connectives.strongKleene_disj]; cases M a <;> cases M b <;> rfl⟩
-
-/-! ### The filtering connectives as Strong Kleene terms -/
+/-! ### The Middle and Weak Kleene connectives as Strong Kleene terms -/
 
 /-- The Middle Kleene connectives as terms in the Strong Kleene ones: `a` and then `b` is
 `(a ∧ b) ∨ (a ∧ ¬a)`, and dually. -/
@@ -227,103 +193,26 @@ theorem eval_middleKleene (M : Model Atom) (φ : Formula Connective Atom) :
     eval .middleKleene M φ = eval .strongKleene M (φ.translate Connective.middleTerm) := by
   rw [eval_translate, ← Interpretation.middleKleene_eq_derive]
 
-/-- A formula is realized at a designation standard when its value under the connectives clears
-the threshold, so with the strong Kleene connectives `Realize .strongKleene M .k3` is strong Kleene
-satisfaction and `Realize .strongKleene M .lp` is Priest's LP. -/
-def Realize (C : Connectives) (M : Model Atom) (d : Trivalent.Designation)
-    (φ : Formula Connective Atom) : Prop :=
-  d.threshold ≤ eval C.interpretation M φ
+/-- The Weak Kleene connectives as terms in the Strong Kleene ones: the conjunction of `a` and
+`b` is `(a ∧ b) ∨ (a ∧ ¬a) ∨ (b ∧ ¬b)`, and dually. -/
+def _root_.Propositional.Connective.weakTerm : Connective → Formula Connective Bool :=
+  let a : Formula Connective Bool := atom Bool.false
+  let b : Formula Connective Bool := atom Bool.true
+  fun
+    | .conj => ((a.conj b).disj (a.conj a.neg)).disj (b.conj b.neg)
+    | .disj => ((a.disj b).conj (a.disj a.neg)).conj (b.disj b.neg)
+    | .cond => ((a.neg.disj b).conj (a.neg.disj a.neg.neg)).conj (b.disj b.neg)
 
-@[inherit_doc] scoped notation:50 M " ⊨[" C ", " d "] " φ => Formula.Realize C M d φ
+/-- The Weak Kleene interpretation is derived from the Strong Kleene one. -/
+theorem _root_.Propositional.Interpretation.weakKleene_eq_derive :
+    Interpretation.weakKleene = Interpretation.strongKleene.derive Connective.weakTerm :=
+  Interpretation.ext rfl (by funext b x y; cases b <;> cases x <;> cases y <;> decide)
 
-variable (C : Connectives) (M : Model Atom) (d : Trivalent.Designation)
-
-@[simp] theorem realize_atom (a : Atom) : (M ⊨[C, d] Formula.atom a) ↔ d.threshold ≤ M a :=
-  Iff.rfl
-
-/-- Negation swaps the designation standards at the level of formulas, under any connectives. -/
-@[simp] theorem realize_neg (φ : Formula Connective Atom) :
-    (M ⊨[C, d] Formula.neg φ) ↔ ¬(M ⊨[C, d.dual] φ) := by
-  have h := Trivalent.Designation.dual_threshold_le_compl_iff d.dual (eval C.interpretation M φ)
-  rwa [Trivalent.Designation.dual_dual] at h
-
-/-- Each standard is dual to the other along negation ([cobreros-etal-2012], Definition 20). -/
-theorem isDual :
-    IsDual Formula.neg (fun M : Model Atom ↦ Realize C M d.dual) (Realize C · d) := fun _ _ ↦ by
-  simp
-
-theorem realize_ofBool (v : Atom → Bool) (φ : Formula Connective Atom) :
-    (Model.ofBool v ⊨[.strongKleene, d] φ) ↔ evalBool v φ = Bool.true := by
-  rw [Realize, eval_ofBool, Trivalent.Designation.threshold_le_ofProp_iff]
-
-@[simp] theorem realize_conj (φ ψ : Formula Connective Atom) :
-    (M ⊨[.strongKleene, d] Formula.conj φ ψ) ↔
-      (M ⊨[.strongKleene, d] φ) ∧ (M ⊨[.strongKleene, d] ψ) :=
-  le_inf_iff
-
-@[simp] theorem realize_disj (φ ψ : Formula Connective Atom) :
-    (M ⊨[.strongKleene, d] φ.disj ψ) ↔ (M ⊨[.strongKleene, d] φ) ∨ (M ⊨[.strongKleene, d] ψ) :=
-  le_sup_iff
-
-@[simp] theorem realize_cond (φ ψ : Formula Connective Atom) :
-    (M ⊨[.strongKleene, d] φ.cond ψ) ↔
-      ((M ⊨[.strongKleene, d.dual] φ) → (M ⊨[.strongKleene, d] ψ)) := by
-  change d.threshold ≤ (eval _ M φ)ᶜ ⊔ eval _ M ψ ↔ _
-  rw [le_sup_iff, or_iff_not_imp_left]
-  exact imp_congr_left ((realize_neg .strongKleene M d φ).not.trans not_not)
+/-- The Weak Kleene value of a formula is the Strong Kleene value of its translation. -/
+theorem eval_weakKleene (M : Model Atom) (φ : Formula Connective Atom) :
+    eval .weakKleene M φ = eval .strongKleene M (φ.translate Connective.weakTerm) := by
+  rw [eval_translate, ← Interpretation.weakKleene_eq_derive]
 
 end Formula
-
-/-- Mixed consequence under the connectives `C` takes premises at standard `m` and conclusions at
-standard `n`. -/
-abbrev Consequence {Atom : Type*} (C : Connectives) (m n : Trivalent.Designation)
-    (Γ Δ : Set (Formula Connective Atom)) : Prop :=
-  MixedConsequence (Formula.Realize C · m) (Formula.Realize C · n) Γ Δ
-
-/-! ### Meta-theorems -/
-
-open scoped Formula
-
-variable {Atom : Type*}
-
-/-- Negation dualizes consequence, so K3 and LP are each other's duals ([cobreros-etal-2012], Lemma
-6). -/
-theorem consequence_iff_dual {C : Connectives} {m n : Trivalent.Designation}
-    {Γ Δ : Set (Formula Connective Atom)} :
-    Consequence C m n Γ Δ ↔ Consequence C n.dual m.dual (.neg '' Δ) (.neg '' Γ) :=
-  mixedConsequence_iff_dual (Formula.isDual C m) (Formula.isDual C n)
-
-theorem eval_const_undefined (φ : Formula Connective Atom) :
-    Formula.eval .strongKleene (fun _ : Atom ↦ .undefined) φ = .undefined := by
-  induction φ with
-  | atom _ => rfl
-  | neg ψ ih => simp [ih]
-  | bin b ψ χ ihψ ihχ =>
-    cases b <;> simp only [Formula.eval_conj, Formula.eval_disj, Formula.eval_cond, ihψ, ihχ] <;>
-      decide
-
-/-- K3 has no tautologies, since nothing is designated in the model sending every atom to
-`undefined` ([cobreros-etal-2012], Theorem 2). -/
-theorem k3_no_tautologies (φ : Formula Connective Atom) :
-    ¬(∀ M : Model Atom, M ⊨[.strongKleene, .k3] φ) := by
-  intro h
-  have := h fun _ ↦ .undefined
-  simp [Formula.Realize, eval_const_undefined] at this
-
-/-- Every formula is LP-satisfiable, since the model sending every atom to `undefined` designates
-everything ([cobreros-etal-2012], Theorem 2). -/
-theorem lp_all_satisfiable (φ : Formula Connective Atom) :
-    (fun _ : Atom ↦ .undefined) ⊨[.strongKleene, .lp] φ := by
-  simp [Formula.Realize, eval_const_undefined]
-
-/-- Explosion fails in LP, since `{a ∧ ¬a} ⊭ b` with countermodel `M a = .undefined` and
-`M b = .false`. -/
-theorem lp_no_explosion :
-    ∃ (φ ψ : Formula Connective Bool),
-      ¬Consequence .strongKleene .lp .lp {.conj φ (.neg φ)} {ψ} := by
-  refine ⟨.atom Bool.true, .atom Bool.false, fun h ↦ ?_⟩
-  have := mixedConsequence_singleton_singleton.1 h (fun b ↦ if b then .undefined else .false)
-    (by simp [Formula.Realize, Connectives.strongKleene])
-  simp [Formula.Realize] at this
 
 end Propositional
