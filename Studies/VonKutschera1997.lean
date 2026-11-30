@@ -98,7 +98,7 @@ end Rel
 def Valid (a : Formula Op Atom) : Prop :=
   ∀ {T : Type u} {World : Type v} [LinearOrder T]
     (F : TWFrame World T) (V : Atom → Index World T → Prop) (t : T) (w : World),
-    a.sat Index.future (rel F) V ⟨w, t⟩
+    a.Sat Index.future (rel F) V ⟨w, t⟩
 
 open Formula in
 /-- The Hilbert calculus `TW` of [von-kutschera-1997] has propositional axioms, the tense axioms
@@ -229,7 +229,7 @@ theorem soundness {a : Formula Op Atom} (h : Provable a) : Valid.{u, v} a := by
   | a8b _ =>
       simp only [sat_imp, sat_nec, sat_Fut, rel_all, Index.diamond_future, box_all]
       rintro ⟨t', ht', hbox⟩ w'; exact ⟨t', ht', hbox w'⟩
-  | mp _ _ ihab iha => exact (sat_imp ..).1 (ihab V t w) (iha V t w)
+  | mp _ _ ihab iha => exact sat_imp.1 (ihab V t w) (iha V t w)
   | necH _ ih =>
       simp only [sat_H, Index.inv_future, Index.box_past]; exact fun t' _ ↦ ih V t' w
   | necN _ ih =>
@@ -238,7 +238,7 @@ theorem soundness {a : Formula Op Atom} (h : Provable a) : Valid.{u, v} a := by
   | @ir a q _ hq ih =>
       classical
       let V' : Atom → Index World T → Prop := fun p i ↦ if p = q then t < i.time else V p i
-      have hbox : (Formula.and (.neg (.atom q)) (.G (.atom q))).box.sat Index.future (rel F) V'
+      have hbox : (Formula.and (.neg (.atom q)) (.G (.atom q))).box.Sat Index.future (rel F) V'
           ⟨w, t⟩ := by
         simp only [sat_nec, rel_all, box_all, sat_and, sat_neg, sat_G, Index.box_future,
           sat_atom, V', ite_true]
@@ -246,14 +246,16 @@ theorem soundness {a : Formula Op Atom} (h : Provable a) : Valid.{u, v} a := by
       have hagree : ∀ p ∈ a.atoms, V p = V' p := fun p hp ↦ by
         have hpq : p ≠ q := fun e ↦ hq (e ▸ hp)
         simp only [V', ite_eq_right hpq]
-      exact sat_congr hagree ▸ (sat_imp ..).1 (ih V' t w) hbox
+      have e : a.Sat Index.future (rel F) V = a.Sat Index.future (rel F) V' :=
+        dependsOn_sat a hagree
+      exact e ▸ sat_imp.1 (ih V' t w) hbox
 
 /-- An atom's implying its own historical necessity is valid over Thomason's assignments, by his
 (6), and is not provable in `TW`, whose models allow any valuation. -/
 theorem not_provable_imp_N (p : Atom) :
     (∀ {T World : Type} [LinearOrder T] (F : TWFrame World T)
       (V : Atom → Index World T → Prop), Thomason1984.IsAssignment F V → ∀ t w,
-        ((Formula.atom p).imp (Formula.atom p).N).sat Index.future (rel F) V ⟨w, t⟩) ∧
+        ((Formula.atom p).imp (Formula.atom p).N).Sat Index.future (rel F) V ⟨w, t⟩) ∧
     ¬ Provable ((Formula.atom p).imp (Formula.atom p).N) := by
   refine ⟨fun F V hV t w ↦ ?_, fun h ↦ ?_⟩
   · simp only [sat_imp, sat_nec, rel_hist, TWFrame.box_historical, sat_atom]
@@ -261,6 +263,6 @@ theorem not_provable_imp_N (p : Atom) :
   · have hv : Valid.{0, 0} ((Formula.atom p).imp (Formula.atom p).N) := soundness h
     have hs := hv (T := Unit) (World := Bool) ⟨fun _ ↦ ⊤, fun _ _ _ ↦ le_rfl⟩
       (fun _ i ↦ i.world = true) () true
-    exact Bool.false_ne_true (TWFrame.box_historical.1 ((sat_imp ..).1 hs rfl) false trivial)
+    exact Bool.false_ne_true (TWFrame.box_historical.1 (sat_imp.1 hs rfl) false trivial)
 
 end VonKutschera1997

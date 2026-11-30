@@ -1,10 +1,9 @@
 module
 
 public import Linglib.Core.Data.Fintype.Order
-public import Linglib.Core.Order.ForestOrder
+public import Linglib.Core.Order.ForestOrder.Sigma
 public import Linglib.Logic.Temporal.Tense.Basic
-public import Linglib.Logic.Modal.Basic
-public import Mathlib.Order.Sigma
+public import Linglib.Logic.Modal.Definability
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin
 
@@ -22,14 +21,13 @@ history through the moment.
 
 The order of moments is usually required to be a forest, linear towards the past. That is
 exactly the condition under which a step into the future followed by a step to an alternative is
-a step to an alternative followed by a step into the future, and so the condition under which
-the past of a necessity is a necessity of the past.
+a step to an alternative followed by a step into the future, and exactly the condition under
+which the past of a necessity is a necessity of the past.
 
 The Peircean future, which holds at a moment when every history through it has a later witness,
 is the historically necessary Ockhamist future. Since every chain of moments lies on a history,
-the points of an order have a limit property that frames with chosen worlds lack: if on every
-history it will always be possible that a proposition of moments will hold, then on some history
-it will always be going to hold.
+the points of an order have a limit property: if on every history it will always be possible
+that a proposition of moments will hold, then on some history it will always be going to hold.
 
 ## Main definitions
 
@@ -43,22 +41,27 @@ it will always be going to hold.
 
 * `BranchingTime.antitone_histories_iff`: later moments lie on fewer histories exactly when the
   moments form a forest.
-* `BranchingTime.future_comp_historical_subset_iff`: the future and historical alternativeness
-  commute exactly when the moments form a forest.
+* `BranchingTime.future_comp_historical_subset_iff`: a future step followed by a step to an
+  alternative is a step to an alternative followed by a future step exactly when the moments form
+  a forest.
+* `BranchingTime.diamond_inv_future_box_historical_le_iff`: the past of a necessity is a
+  necessity of the past exactly when the moments form a forest.
 * `BranchingTime.box_historical_diamond_future`: the Peircean future is the historically
   necessary Ockhamist future.
 * `BranchingTime.Peircean.future_eq_F`: on linear time the Peircean future is the future of
   tense logic.
 * `BranchingTime.box_box_diamond_diamond_le`: the limit property of the points of an order.
-* `BranchingTime.Peircean.future_iff`: on a finite forest the Peircean future is a search over
-  the maximal moments, hence decidable.
+* `BranchingTime.Peircean.future_iff_forall_isMax`: on a forest with no infinite ascending
+  chain the Peircean future is a search over the maximal moments, hence decidable on a finite
+  one.
 
 ## Implementation notes
 
 The points and their two relations are defined for any partial order of moments, and the
 moments are assumed to form a forest only where a proof uses it. The points carry mathlib's
 order on a sigma type, the disjoint sum of the orders of the histories, so each history is a
-component on which the order is linear. Historical connectedness, the condition that any two
+component on which the order is linear and the points branch neither way. Historical
+connectedness, the condition that any two
 moments share a common past, figures in no theorem here.
 
 ## References
@@ -103,7 +106,7 @@ theorem histories_antitone [IsForestOrder M] : Antitone (histories (M := M)) :=
   antitone_histories_iff.2 ‹_›
 
 /-- A maximal moment of a forest lies on exactly one history, its past. -/
-theorem histories_eq_singleton [IsForestOrder M] {x : M} (hx : IsMax x) :
+theorem histories_eq_singleton_of_isMax [IsForestOrder M] {x : M} (hx : IsMax x) :
     histories x = {Flag.ofIsMax hx} :=
   Set.eq_singleton_iff_unique_mem.2 ⟨Set.mem_Iic.2 le_rfl, fun _ ↦ Flag.eq_ofIsMax_of_mem hx⟩
 
@@ -115,7 +118,7 @@ abbrev Point (M : Type*) [PartialOrder M] : Type _ := Σ h : Flag M, h
 namespace Point
 
 /-- The history of a point. -/
-abbrev history (i : Point M) : Flag M := i.1
+def history (i : Point M) : Flag M := i.1
 
 /-- The moment of a point. -/
 def moment (i : Point M) : M := i.2
@@ -124,6 +127,8 @@ def moment (i : Point M) : M := i.2
 abbrev mk (h : Flag M) (m : M) (hm : m ∈ h) : Point M := ⟨h, m, hm⟩
 
 variable {i j : Point M} {h : Flag M} {m : M} {hm : m ∈ h}
+
+@[simp] theorem history_mk : (mk h m hm).history = h := rfl
 
 @[simp] theorem moment_mk : (mk h m hm).moment = m := rfl
 
@@ -140,31 +145,7 @@ theorem lt_iff : i < j ↔ i.history = j.history ∧ i.moment < j.moment := by
 theorem mk_lt_mk {m' : M} {hm' : m' ∈ h} : mk h m hm < mk h m' hm' ↔ m < m' :=
   lt_iff.trans (and_iff_right rfl)
 
-theorem le_iff : i ≤ j ↔ i.history = j.history ∧ i.moment ≤ j.moment := by
-  obtain ⟨h, a⟩ := i
-  obtain ⟨h', b⟩ := j
-  refine Sigma.le_def.trans ⟨?_, ?_⟩ <;>
-  · rintro ⟨hh, hle⟩
-    obtain rfl : h = h' := hh
-    exact ⟨rfl, hle⟩
-
 theorem moment_strictMono : StrictMono (moment : Point M → M) := fun _ _ hlt ↦ (lt_iff.1 hlt).2
-
-/-- The points of an order of moments do not branch towards the past. -/
-instance : IsForestOrder (Point M) where
-  le_total_of_le_of_le a b c ha hb := by
-    obtain ⟨ha, ha'⟩ := le_iff.1 ha
-    obtain ⟨hb, hb'⟩ := le_iff.1 hb
-    exact (c.history.le_or_le (ha ▸ a.moment_mem) (hb ▸ b.moment_mem)).imp
-      (fun h ↦ le_iff.2 ⟨ha.trans hb.symm, h⟩) fun h ↦ le_iff.2 ⟨hb.trans ha.symm, h⟩
-
-/-- The points of an order of moments do not branch towards the future. -/
-instance : IsForestOrder (Point M)ᵒᵈ :=
-  isForestOrder_orderDual_iff.2 fun a b c ha hb ↦ by
-    obtain ⟨ha, ha'⟩ := le_iff.1 ha
-    obtain ⟨hb, hb'⟩ := le_iff.1 hb
-    exact (c.history.le_or_le (ha ▸ a.moment_mem) (hb ▸ b.moment_mem)).imp
-      (fun h ↦ le_iff.2 ⟨ha.symm.trans hb, h⟩) fun h ↦ le_iff.2 ⟨hb.symm.trans ha, h⟩
 
 end Point
 
@@ -190,18 +171,19 @@ instance : (historical (M := M)).IsTrans := ⟨fun _ _ _ ↦ Eq.trans⟩
 theorem diamond_future :
     ◇[future] P i ↔ ∃ m, ∃ hm : m ∈ i.history, i.moment < m ∧ P (.mk i.history m hm) := by
   refine ⟨fun ⟨j, hij, hP⟩ ↦ ?_,
-    fun ⟨m, hm, hlt, hP⟩ ↦ ⟨.mk i.1 m hm, Point.lt_iff.2 ⟨rfl, hlt⟩, hP⟩⟩
+    fun ⟨m, hm, hlt, hP⟩ ↦ ⟨.mk i.history m hm, Point.lt_iff.2 ⟨rfl, hlt⟩, hP⟩⟩
   obtain ⟨h, hlt⟩ := Point.lt_iff.1 hij
-  obtain ⟨_, m, hm⟩ := j
-  subst h
+  obtain ⟨h', m, hm⟩ := j
+  obtain rfl : i.history = h' := h
   exact ⟨m, hm, hlt, hP⟩
 
 theorem box_future :
     □[future] P i ↔ ∀ m, ∀ hm : m ∈ i.history, i.moment < m → P (.mk i.history m hm) := by
-  refine ⟨fun H m hm hlt ↦ H (.mk i.1 m hm) (Point.lt_iff.2 ⟨rfl, hlt⟩), fun H j hij ↦ ?_⟩
+  refine ⟨fun H m hm hlt ↦ H (.mk i.history m hm) (Point.lt_iff.2 ⟨rfl, hlt⟩),
+    fun H j hij ↦ ?_⟩
   obtain ⟨h, hlt⟩ := Point.lt_iff.1 hij
-  obtain ⟨_, m, hm⟩ := j
-  subst h
+  obtain ⟨h', m, hm⟩ := j
+  obtain rfl : i.history = h' := h
   exact H m hm hlt
 
 theorem box_historical :
@@ -220,8 +202,9 @@ theorem diamond_historical :
 
 /-! ### The past is settled -/
 
-/-- A step into the future followed by a step to another history is a step to another history
-followed by a step into the future exactly when the moments form a forest ([zanardo-1996]). -/
+/-- A step into the future followed by a step to a historical alternative is a step to a
+historical alternative followed by a step into the future exactly when the moments form a forest
+([zanardo-1996]). -/
 theorem future_comp_historical_subset_iff :
     future ○ historical ⊆ (historical ○ future : SetRel (Point M) (Point M)) ↔
       IsForestOrder M := by
@@ -237,8 +220,20 @@ theorem future_comp_historical_subset_iff :
       rwa [(Point.lt_iff.1 hlk).1, ← show a = l.moment from hl] at this
     exact h'.le_or_le hl' hb'
   · have hlt : i.moment < k.moment := hjk ▸ Point.moment_strictMono hij
-    exact ⟨.mk k.1 i.moment (k.1.isLowerSet hlt.le k.moment_mem), rfl,
+    exact ⟨.mk k.history i.moment (k.history.isLowerSet hlt.le k.moment_mem), rfl,
       Point.lt_iff.2 ⟨rfl, hlt⟩⟩
+
+theorem future_comp_historical_subset [IsForestOrder M] :
+    future ○ historical ⊆ (historical ○ future : SetRel (Point M) (Point M)) :=
+  future_comp_historical_subset_iff.2 ‹_›
+
+/-- The past of a necessity is a necessity of the past exactly when the moments form a forest. -/
+theorem diamond_inv_future_box_historical_le_iff :
+    (◇[future.inv] ∘ □[historical] : (Point M → Prop) → Point M → Prop) ≤
+        □[historical] ∘ ◇[future.inv] ↔ IsForestOrder M :=
+  diamond_comp_box_le_iff.trans <| by
+    rw [SetRel.inv_inv]
+    exact future_comp_historical_subset_iff
 
 /-! ### The Peircean future -/
 
@@ -256,7 +251,7 @@ theorem Peircean.future_mono : Monotone (Peircean.future (M := M)) :=
   fun _ _ hpq _ H h hh ↦ let ⟨m', hm', hlt, hp⟩ := H h hh; ⟨m', hm', hlt, hpq _ hp⟩
 
 open TenseLogic in
-/-- What will hold on every history will hold on some. -/
+/-- What will hold on every history through a moment holds at some later moment. -/
 theorem Peircean.future_le_F (p : M → Prop) : Peircean.future p ≤ 𝐅 p :=
   fun m H ↦ let ⟨h, hh⟩ := histories_nonempty m; let ⟨m', _, hlt, hp⟩ := H h hh; ⟨m', hlt, hp⟩
 
@@ -298,17 +293,19 @@ theorem box_box_diamond_diamond_le (p : M → Prop) :
 
 /-! ### Finite frames
 
-On a finite forest every history is the down-set of a maximal moment, so quantifying over the
-histories through a moment is quantifying over the maximal moments above it. -/
+On a forest with no infinite ascending chain every history is the down-set of a maximal moment,
+so quantifying over the histories through a moment is quantifying over the maximal moments above
+it. -/
 
-/-- On a finite forest the Peircean future is a search over the maximal moments. -/
-theorem Peircean.future_iff [IsForestOrder M] [Finite M] {m : M} :
+/-- On a forest with no infinite ascending chain the Peircean future is a search over the
+maximal moments. -/
+theorem Peircean.future_iff_forall_isMax [IsForestOrder M] [WellFoundedGT M] {m : M} :
     Peircean.future p m ↔ ∀ x, IsMax x → m ≤ x → ∃ m', m < m' ∧ m' ≤ x ∧ p m' :=
-  Flag.forall_mem_iff.trans <| forall_congr' fun _ ↦ forall_congr' fun _ ↦ imp_congr_right fun _ ↦
+  Flag.forall_mem_iff_forall_isMax.trans <| forall₃_congr fun _ _ _ ↦
     ⟨fun ⟨m', hm', hlt, hp⟩ ↦ ⟨m', hlt, hm', hp⟩, fun ⟨m', hlt, hm', hp⟩ ↦ ⟨m', hm', hlt, hp⟩⟩
 
-instance [IsForestOrder M] [Fintype M] [DecidableEq M] [DecidableLE M] [DecidableLT M]
+instance [IsForestOrder M] [Fintype M] [DecidableLE M] [DecidableLT M]
     (p : M → Prop) [DecidablePred p] (m : M) : Decidable (Peircean.future p m) :=
-  decidable_of_iff _ Peircean.future_iff.symm
+  decidable_of_iff _ Peircean.future_iff_forall_isMax.symm
 
 end BranchingTime

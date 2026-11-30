@@ -14,12 +14,12 @@ public import Linglib.Logic.Modal.Index
 # Tense and historical necessity: frames, language and satisfaction
 
 A frame for tense with necessity is a set of points with a relation for the tenses and a relation
-for each necessity ([zanardo-1996]). This file defines the formulas of that language and the
-truth of a formula at a point, where `G` and `H` are necessity along the tense relation and its
-converse and each other necessity is necessity along its own relation. No conditions on the
-relations are built in: the laws that hold when they are equivalence relations, when they
-commute with the tense relation, or when the tense relation is linear are stated with those
-hypotheses in `Logic/Temporal/Basic.lean`.
+for each necessity. This file defines the formulas of that language and the truth of a formula at
+a point, where `G` and `H` are necessity along the tense relation and its converse and each other
+necessity is necessity along its own relation. No conditions on the relations are built in: a law
+that needs a necessity relation to be an equivalence relation, a step along the tense relation
+followed by a step along a necessity relation to be a step along the second followed by a step
+along the first, or the tense relation to be linear, is a theorem with that hypothesis.
 
 A *T × W frame* is a family of equivalence relations on worlds indexed by times, *historical
 equivalence*, that is antitone in the time. Its points are the world–time indices, its tense
@@ -29,17 +29,19 @@ equivalence at the time of the index.
 ## Main definitions
 
 * `Temporal.Formula`: formulas with the tenses `G` and `H` and a necessity `nec m` for each `m`.
-* `Temporal.Formula.sat`: truth of a formula at a point, given a relation for the tenses and a
+* `Temporal.Formula.Sat`: truth of a formula at a point, given a relation for the tenses and a
   relation for each necessity.
 * `Temporal.Formula.atoms`: the sentential constants occurring in a formula.
 * `Temporal.TWFrame`: an antitone family of historical equivalences on worlds.
 * `Temporal.TWFrame.ofDatedFacts`: the T × W frame in which worlds are equivalent at a time when
   they agree on the facts dated up to it.
-* `Temporal.TWFrame.historical`, `Index.future`: the relations between indices that historical
-  necessity and the tenses quantify along on a T × W frame.
+* `Temporal.TWFrame.historical`: the relation between indices that historical necessity
+  quantifies along on a T × W frame, where the tenses quantify along `Index.future`.
 
 ## Implementation notes
 
+* The points, the two kinds of relation and the conditions on them as separate hypotheses are
+  the frames of [zanardo-1996].
 * [von-kutschera-1997] takes negation and material implication as the primitive connectives;
   `Formula` takes negation and conjunction, with `Formula.imp` and `Formula.or` derived.
 * The necessities are indexed by a type. [thomason-1984] has one, historical necessity, and
@@ -92,10 +94,10 @@ def Fut (a : Formula M Atom) : Formula M Atom := .neg (.G (.neg a))
 def Pst (a : Formula M Atom) : Formula M Atom := .neg (.H (.neg a))
 
 /-- Material implication, `¬(a ∧ ¬b)`. -/
-def imp (a b : Formula M Atom) : Formula M Atom := .neg (.and a (.neg b))
+protected def imp (a b : Formula M Atom) : Formula M Atom := .neg (.and a (.neg b))
 
 /-- Disjunction, `¬(¬a ∧ ¬b)`. -/
-def or (a b : Formula M Atom) : Formula M Atom := .neg (.and (.neg a) (.neg b))
+protected def or (a b : Formula M Atom) : Formula M Atom := .neg (.and (.neg a) (.neg b))
 
 /-- The sentential constants occurring in a formula. -/
 def atoms : Formula M Atom → Set Atom
@@ -106,16 +108,16 @@ def atoms : Formula M Atom → Set Atom
   | .H a => a.atoms
   | .nec _ a => a.atoms
 
-/-- `a.sat F R V i` is the truth of the formula `a` at the point `i` under the valuation `V`,
+/-- `a.Sat F R V i` is the truth of the formula `a` at the point `i` under the valuation `V`,
 where `G` and `H` are necessity along the relation `F` and its converse and `nec m` is necessity
 along `R m`. -/
-def sat (F : SetRel I I) (R : M → SetRel I I) (V : Atom → I → Prop) : Formula M Atom → I → Prop
+def Sat (F : SetRel I I) (R : M → SetRel I I) (V : Atom → I → Prop) : Formula M Atom → I → Prop
   | .atom p => V p
-  | .neg a => fun i ↦ ¬ a.sat F R V i
-  | .and a b => fun i ↦ a.sat F R V i ∧ b.sat F R V i
-  | .G a => □[F] (a.sat F R V)
-  | .H a => □[F.inv] (a.sat F R V)
-  | .nec m a => □[R m] (a.sat F R V)
+  | .neg a => fun i ↦ ¬ a.Sat F R V i
+  | .and a b => fun i ↦ a.Sat F R V i ∧ b.Sat F R V i
+  | .G a => □[F] (a.Sat F R V)
+  | .H a => □[F.inv] (a.Sat F R V)
+  | .nec m a => □[R m] (a.Sat F R V)
 
 end Formula
 
@@ -136,6 +138,15 @@ variable {T World : Type*} [Preorder T]
 /-- `F.alt t` is historical equivalence at `t` as a relation between worlds. -/
 def alt (F : TWFrame World T) (t : T) : SetRel World World := {(w, v) | F.sim t w v}
 
+@[simp] theorem mem_alt {F : TWFrame World T} {t : T} {w v : World} :
+    w ~[F.alt t] v ↔ F.sim t w v := Iff.rfl
+
+instance (F : TWFrame World T) (t : T) : (F.alt t).IsRefl := ⟨(F.sim t).refl'⟩
+
+instance (F : TWFrame World T) (t : T) : (F.alt t).IsSymm := ⟨fun _ _ ↦ (F.sim t).symm'⟩
+
+instance (F : TWFrame World T) (t : T) : (F.alt t).IsTrans := ⟨fun _ _ _ ↦ (F.sim t).trans'⟩
+
 /-- The frame in which two worlds are historically equivalent at `t` when they agree on every
 fact dated at or before `t`. -/
 def ofDatedFacts {Fact : Type*} (time : Fact → T) (holds : World → Fact → Prop) :
@@ -144,29 +155,16 @@ def ofDatedFacts {Fact : Type*} (time : Fact → T) (holds : World → Fact → 
     ⟨fun _ _ _ ↦ Iff.rfl, fun h f hf ↦ (h f hf).symm, fun h₁ h₂ f hf ↦ (h₁ f hf).trans (h₂ f hf)⟩⟩
   antitone_sim _ _ hle _ _ h f hf := h f (hf.trans hle)
 
+@[simp] theorem sim_ofDatedFacts {Fact : Type*} {time : Fact → T} {holds : World → Fact → Prop}
+    {t : T} {w v : World} :
+    (ofDatedFacts time holds).sim t w v ↔ ∀ f, time f ≤ t → (holds w f ↔ holds v f) :=
+  Iff.rfl
+
 /-- `F.historical` relates an index `⟨w, t⟩` to the indices `⟨v, t⟩` with `v` historically
 equivalent to `w` at `t`. -/
 abbrev historical (F : TWFrame World T) : SetRel (Index World T) (Index World T) :=
   Index.modal F.alt
 
 end TWFrame
-
-/-- `Index.future` relates an index `⟨w, t⟩` to the indices `⟨w, u⟩` with `t < u`. -/
-abbrev _root_.Index.future {World T : Type*} [LT T] : SetRel (Index World T) (Index World T) :=
-  Index.temporal {x : T × T | x.1 < x.2}
-
-/-- `Index.past` relates an index `⟨w, t⟩` to the indices `⟨w, u⟩` with `u < t`. -/
-abbrev _root_.Index.past {World T : Type*} [LT T] : SetRel (Index World T) (Index World T) :=
-  Index.temporal {x : T × T | x.2 < x.1}
-
-@[simp] theorem _root_.Index.inv_past {World T : Type*} [LT T] :
-    (Index.past : SetRel (Index World T) (Index World T)).inv = Index.future := by
-  rw [Index.inv_temporal]
-  rfl
-
-@[simp] theorem _root_.Index.inv_future {World T : Type*} [LT T] :
-    (Index.future : SetRel (Index World T) (Index World T)).inv = Index.past := by
-  rw [Index.inv_temporal]
-  rfl
 
 end Temporal

@@ -12,11 +12,23 @@ defines the modal relation `Index.modal R` of a family `R` of relations between 
 times, and the temporal relation `Index.temporal S` of a relation `S` between times, a case of the
 relation `Index.inWorld S` of a family `S` of relations between second coordinates indexed by
 worlds, which may relate indices with second coordinates of two types, as a time and an event.
-Necessity along either is necessity along the underlying relation
-([modal](##Index.box_modal), [temporal](##Index.box_temporal)). A temporal step followed by a
-modal step
-[is a modal step followed by a temporal step](##Index.temporal_comp_modal_subset_iff) exactly when
-the worlds accessible at the later time are accessible at the earlier one.
+Necessity along either is necessity along the underlying relation. A temporal step followed by a
+modal step is a modal step followed by a temporal step exactly when the worlds accessible at the
+later time are accessible at the earlier one.
+
+## Main definitions
+
+* `Index.modal`: the relation between indices at one time along a family of relations on worlds.
+* `Index.inWorld`, `Index.temporal`: the relation between indices in one world along a relation
+  on second coordinates.
+* `Index.future`, `Index.past`: the temporal relations of an order of times.
+
+## Main results
+
+* `Index.box_modal`, `Index.box_temporal`: necessity along either is necessity along the
+  underlying relation.
+* `Index.temporal_comp_modal_subset_iff`: when a temporal step followed by a modal step is a
+  modal step followed by a temporal step.
 
 ## References
 
@@ -149,5 +161,33 @@ theorem temporal_comp_modal_subset_iff :
     obtain rfl : i.world = v := hv
     obtain rfl : u = j.time := ht
     exact mem_modal_comp_temporal.2 ⟨h hS hw, hS⟩
+
+/-! ### The order of times -/
+
+section Order
+
+variable {W T : Type*} [LT T] {P : Index W T → Prop} {w : W} {t : T}
+
+/-- `Index.future` relates an index `⟨w, t⟩` to the indices `⟨w, u⟩` with `t < u`. -/
+abbrev future : SetRel (Index W T) (Index W T) := temporal {x : T × T | x.1 < x.2}
+
+/-- `Index.past` relates an index `⟨w, t⟩` to the indices `⟨w, u⟩` with `u < t`. -/
+abbrev past : SetRel (Index W T) (Index W T) := temporal {x : T × T | x.2 < x.1}
+
+@[simp] theorem inv_past : (past : SetRel (Index W T) (Index W T)).inv = future :=
+  inv_temporal _
+
+@[simp] theorem inv_future : (future : SetRel (Index W T) (Index W T)).inv = past :=
+  inv_temporal _
+
+theorem box_future : □[future] P ⟨w, t⟩ ↔ ∀ t', t < t' → P ⟨w, t'⟩ := box_temporal
+
+theorem box_past : □[past] P ⟨w, t⟩ ↔ ∀ t', t' < t → P ⟨w, t'⟩ := box_temporal
+
+theorem diamond_future : ◇[future] P ⟨w, t⟩ ↔ ∃ t', t < t' ∧ P ⟨w, t'⟩ := diamond_temporal
+
+theorem diamond_past : ◇[past] P ⟨w, t⟩ ↔ ∃ t', t' < t ∧ P ⟨w, t'⟩ := diamond_temporal
+
+end Order
 
 end Index

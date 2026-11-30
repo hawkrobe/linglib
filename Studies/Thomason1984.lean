@@ -14,9 +14,10 @@ what is future to it. In a treelike frame the worlds are the branches of an orde
 Both are sets of points with a relation for the tenses and a relation for necessity, and each
 result is stated for the relations it holds of.
 
-Where necessity is along an equivalence relation that commutes with the future and atoms are
-true at the same alternatives, a formula without the future tense is necessary when true, and
-the past of a necessity is a necessity of the past. On a T × W frame an assignment makes atoms
+Suppose necessity is along an equivalence relation, a step into the future followed by a step
+to an alternative is a step to an alternative followed by a step into the future, and atoms are
+true at the same alternatives. Then a formula without the future tense is necessary when true,
+and the past of a necessity is a necessity of the past. On a T × W frame an assignment makes atoms
 respect historical alternativeness, which holds of a valuation exactly when the frame refines
 the agreement of worlds on its atoms up to each time, and the converse of the second law fails.
 
@@ -75,14 +76,14 @@ variable {I : Type*} {F N : SetRel I I} {V : Atom → I → Prop} {a : Formula U
 theorem sat_iff_of_rel [N.IsSymm] [N.IsTrans] (hFN : F ○ N ⊆ N ○ F)
     (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) :
     ∀ {a : Formula Unit Atom}, ContainsNoF a → ∀ {i j : I}, i ~[N] j →
-      (a.sat F (fun _ ↦ N) V i ↔ a.sat F (fun _ ↦ N) V j)
+      (a.Sat F (fun _ ↦ N) V i ↔ a.Sat F (fun _ ↦ N) V j)
   | .atom p, _, _, _, h => hV p h
   | .neg a, ha, _, _, h => not_congr (sat_iff_of_rel hFN hV (a := a) ha h)
   | .and a b, ha, _, _, h =>
     and_congr (sat_iff_of_rel hFN hV (a := a) ha.1 h) (sat_iff_of_rel hFN hV (a := b) ha.2 h)
   | .H a, ha, _, _, h => by
-    have key : ∀ {i j : I}, i ~[N] j → □[F.inv] (a.sat F (fun _ ↦ N) V) i →
-        □[F.inv] (a.sat F (fun _ ↦ N) V) j := fun {i j} h hi j' hj' ↦
+    have key : ∀ {i j : I}, i ~[N] j → □[F.inv] (a.Sat F (fun _ ↦ N) V) i →
+        □[F.inv] (a.Sat F (fun _ ↦ N) V) j := fun {i j} h hi j' hj' ↦
       let ⟨i', hji', hi'i⟩ := hFN (a := (j', i)) ⟨j, hj', SetRel.symm N h⟩
       (sat_iff_of_rel hFN hV (a := a) ha hji').2 (hi i' hi'i)
     exact ⟨key h, key (SetRel.symm N h)⟩
@@ -90,25 +91,25 @@ theorem sat_iff_of_rel [N.IsSymm] [N.IsTrans] (hFN : F ○ N ⊆ N ○ F)
     ⟨fun hi k hk ↦ hi k (SetRel.trans N h hk),
       fun hj k hk ↦ hj k (SetRel.trans N (SetRel.symm N h) hk)⟩
 
-/-- (6): where necessity is along an equivalence relation that commutes with the future and atoms
-are true at the same alternatives, a formula without the future tense is necessary exactly when
-it is true (p. 209). -/
+/-- (6): where necessity is along an equivalence relation, a future step followed by a step to an
+alternative is a step to an alternative followed by a future step, and atoms are true at the same
+alternatives, a formula without the future tense is necessary exactly when it is true (p. 209). -/
 theorem sat_nec_iff [N.IsRefl] [N.IsSymm] [N.IsTrans] (hFN : F ○ N ⊆ N ○ F)
     (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) (ha : ContainsNoF a) :
-    (a.nec ()).sat F (fun _ ↦ N) V i ↔ a.sat F (fun _ ↦ N) V i :=
+    (a.nec ()).Sat F (fun _ ↦ N) V i ↔ a.Sat F (fun _ ↦ N) V i :=
   ⟨fun h ↦ h i (SetRel.rfl N), fun h _ hij ↦ (sat_iff_of_rel hFN hV ha hij).1 h⟩
 
--- (7), p. 209: this needs only that the future and necessity commute.
+-- (7), p. 209: this needs only the inclusion of the two compositions.
 theorem sat_nec_past_of_past_nec (hFN : F ○ N ⊆ N ○ F)
-    (h : (a.nec ()).Pst.sat F (fun _ ↦ N) V i) : (a.Pst.nec ()).sat F (fun _ ↦ N) V i := by
+    (h : (a.nec ()).Pst.Sat F (fun _ ↦ N) V i) : (a.Pst.nec ()).Sat F (fun _ ↦ N) V i := by
   simp only [sat_Pst, sat_nec] at h ⊢
   exact diamond_comp_box_le_iff.2 (by rwa [SetRel.inv_inv]) _ i h
 
 -- The atomic instance of (8) is valid, by (6) and the T axiom.
 theorem sat_past_nec_of_nec_past [N.IsRefl] [N.IsSymm] [N.IsTrans]
     (hV : ∀ p ⦃i j⦄, i ~[N] j → (V p i ↔ V p j)) {p : Atom}
-    (h : ((Formula.atom p).Pst.nec ()).sat F (fun _ ↦ N) V i) :
-    ((Formula.atom p).nec ()).Pst.sat F (fun _ ↦ N) V i := by
+    (h : ((Formula.atom p).Pst.nec ()).Sat F (fun _ ↦ N) V i) :
+    ((Formula.atom p).nec ()).Pst.Sat F (fun _ ↦ N) V i := by
   simp only [sat_Pst, sat_nec] at h ⊢
   obtain ⟨j, hij, hp⟩ := h i (SetRel.rfl N)
   exact ⟨j, hij, fun k hjk ↦ (hV p hjk).1 hp⟩
@@ -117,12 +118,12 @@ variable {M : Type*} {R : M → SetRel I I} {a : Formula M Atom}
 
 -- `FG[p ∧ ¬p]` says that a last point lies ahead (p. 217).
 theorem sat_fut_G_contradiction_iff :
-    (Formula.Fut (.G (.and a (.neg a)))).sat F R V i ↔ ∃ j, i ~[F] j ∧ ∀ k, ¬ j ~[F] k := by
+    (Formula.Fut (.G (.and a (.neg a)))).Sat F R V i ↔ ∃ j, i ~[F] j ∧ ∀ k, ¬ j ~[F] k := by
   simp only [sat_Fut, sat_G, diamond_iff, box_iff, sat_and, sat_neg, and_not_self, imp_false]
 
 -- `GF[p ∨ ¬p]` says that no last point lies ahead (p. 217).
 theorem sat_G_fut_excluded_middle_iff :
-    (Formula.G (.Fut (.or a (.neg a)))).sat F R V i ↔ ∀ j, i ~[F] j → ∃ k, j ~[F] k := by
+    (Formula.G (.Fut (.or a (.neg a)))).Sat F R V i ↔ ∀ j, i ~[F] j → ∃ k, j ~[F] k := by
   simp only [sat_G, sat_Fut, diamond_iff, box_iff, sat_or, sat_neg, em, and_true]
 
 end Points
@@ -137,7 +138,7 @@ variable {T World : Type*} [Preorder T] {F : TWFrame World T}
 /-- Definition 8: the truth value of a formula at an index of a T × W frame. -/
 abbrev satTW (F : TWFrame World T) (V : Atom → Index World T → Prop)
     (a : Formula Unit Atom) : Index World T → Prop :=
-  a.sat Index.future (fun _ ↦ F.historical) V
+  a.Sat Index.future (fun _ ↦ F.historical) V
 
 /-- Definition 7: an assignment treats historical alternatives through a time alike on each atom,
 up to and including that time. -/
@@ -254,13 +255,12 @@ variable {M : Type*} [PartialOrder M] {v : Atom → M → Prop}
 /-- Definition 4: the truth value of a formula at a moment and a branch through it, under an
 assignment of sets of moments to the atoms (Definition 3). -/
 abbrev satTree (v : Atom → M → Prop) (a : Formula Unit Atom) : Point M → Prop :=
-  a.sat future (fun _ ↦ historical) fun p i ↦ v p i.moment
+  a.Sat future (fun _ ↦ historical) fun p i ↦ v p i.moment
 
 -- With (6), `p → □p` is valid on treelike frames whose moments form a forest (p. 214).
 theorem sat_nec_atom_iff [IsForestOrder M] (p : Atom) (i : Point M) :
     satTree v (.nec () (.atom p)) i ↔ satTree v (.atom p) i :=
-  sat_nec_iff (future_comp_historical_subset_iff.2 ‹_›)
-    (fun p _ _ (h : _ = _) ↦ by rw [h]) trivial
+  sat_nec_iff future_comp_historical_subset (fun p _ _ (h : _ = _) ↦ by rw [h]) trivial
 
 /-- (19) is valid on treelike frames (p. 222): if on every branch it will always be possible that
 `p` will hold, then on some branch `p` will always be going to hold. -/
@@ -303,12 +303,12 @@ theorem exists_not_fifteen_and_not_sixteen (v : Atom → Comb → Prop) (a : For
     exact ⟨.mk j.1 m' hm', Point.lt_iff.2 ⟨rfl, hlt'⟩⟩
   refine ⟨⟨s, fun H ↦ ?_⟩, l, fun H ↦ ?_⟩
   · obtain ⟨j, hj, hlast⟩ := sat_fut_G_contradiction_iff.1
-      ((sat_imp ..).1 H (sat_fut_G_contradiction_iff.2 hs) l rfl)
+      (sat_imp.1 H (sat_fut_G_contradiction_iff.2 hs) l rfl)
     obtain ⟨k, hk⟩ := hl j hj
     exact hlast k hk
   · obtain ⟨j, hj, hlast⟩ := hs
     obtain ⟨k, hk⟩ := sat_G_fut_excluded_middle_iff.1
-      ((sat_imp ..).1 H (sat_G_fut_excluded_middle_iff.2 hl) s rfl) j hj
+      (sat_imp.1 H (sat_G_fut_excluded_middle_iff.2 hl) s rfl) j hj
     exact hlast k hk
 
 end Treelike
