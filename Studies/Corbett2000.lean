@@ -15,6 +15,7 @@ public import Linglib.Languages.Bayso.Number
 public import Linglib.Languages.Teop.Nouns
 public import Studies.Corbett1991
 public import Linglib.Syntax.Clause.Basic
+public import Linglib.Syntax.Obligatoriness
 public import Linglib.Data.Examples.Corbett2000
 public import Linglib.Data.Statistics.Corbett2000
 public import Linglib.Data.Examples.Gloss

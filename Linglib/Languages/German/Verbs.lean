@@ -224,12 +224,11 @@ def befuerchten : Verb :=
     valency := .ofFrame ArgumentFrame.finiteClause
     attitude := some (.preferential .negative) }
 
-/-- *sorgen* 'worry' is used reflexively, *sich sorgen*, and is based on uncertainty. -/
+/-- *sorgen* 'worry' is used reflexively, *sich sorgen*, and is based on uncertainty. A reflexive
+verb, it forms no passive ([durrell-2011] §15.2). -/
 def sorgen : Verb :=
   { Verb.ofStem (weak "sorgen") with
-    -- a reflexive verb, which forms no passive ([durrell-2011] §15.2)
     valency := .ofFrame ArgumentFrame.finiteClause
-    voices := [(werdenPassive ArgumentFrame.finiteClause, .excluded)]
     attitude := some (.preferential .negative) }
 
 /-! ### Occasion verbs

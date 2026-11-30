@@ -51,11 +51,7 @@ among them, and with a finite complement clause as object it is nearly always po
 ([renzi-1988] ch. I §4.2). A sentence with a restructuring infinitive passivizes the infinitive
 and not the governing verb, *Questa parete deve essere ridipinta* and not **è dovuta
 ridipingere*, and the modals *volere*, *potere*, *dovere* and *sapere* are restructuring verbs.
-`Italian.Verbs.HasPassive` is the rule on a frame, and an entry records what the grammar says of
-the verb itself (`Verb.voices`): the passive is excluded for *avere* on its transitive frame and
-for *volere* on its infinitive, and possible for the causative *fare*. An entry the grammar does
-not name records nothing, and the grammar's marginal cases, as *sapere* 'know' with a finite
-clause, are not recorded.
+The entries state these facts in their docstrings and do not record them.
 
 ## References
 
@@ -140,7 +136,6 @@ def volere : Verb where
   morphs := [.root "volere"]
   valency := .ofFrames [ArgumentFrame.subjunctiveClause, ArgumentFrame.infinitival]
     (controllers := [none, some 0])
-  voices := [(passive ArgumentFrame.infinitival, .excluded)]
   attitude := some (.preferential .positive)
   clauseTypers := [che]
 
@@ -168,7 +163,6 @@ def fare : Verb where
   valency := .of
     [(ArgumentFrame.infinitival.withObject, [0, 2, 1]), (ArgumentFrame.subjunctiveClause, [0, 1])]
     (controllers := [some 2])
-  voices := [(passive ArgumentFrame.infinitival.withObject, .optional)]
   clauseTypers := [che]
 
 /-! ### Transitive verbs with a lexical reciprocal use -/
@@ -242,7 +236,6 @@ def avere : Verb where
   morphs := [.root "avere"]
   valency := .ofFrame ArgumentFrame.np
   perfectAuxiliaries := {.have}
-  voices := [(passive, .excluded)]
 
 /-- *essere* 'be', the auxiliary of the perfect of verbs of change and of state and of verbs
 with a clitic reflexive pronoun. -/
@@ -447,33 +440,6 @@ example :
     perfectAuxiliary correre .intransitive (some (.ofCase .ill)) = .be ∧
     perfectAuxiliary correre .intransitive (some { mode := .directional .approximative }) = .have ∧
     perfectAuxiliary nuotare .intransitive (some (.ofCase .ill)) = .have := by
-  decide
-
-/-- The passive is possible on a frame whose object is a noun phrase or a finite clause
-([renzi-1988] ch. I §4.2). -/
-def HasPassive (fr : ArgumentFrame) : Prop :=
-  ∃ p ∈ fr.complements.head?, p.IsNominal ∨ p.IsFinite
-
-instance : DecidablePred HasPassive := fun _ ↦ inferInstanceAs (Decidable (∃ _ ∈ _, _))
-
-theorem hasPassive_of_voices : ∀ v ∈ allVerbs, ∀ fr ∈ v.valency.frames,
-    v.voices.lookup (passive fr) = some .optional → HasPassive fr := by
-  decide
-
-/-- The verbs with no passive on a frame the rule covers are the verbs of relation, of which
-the entries have *avere* (§4.2.1). -/
-theorem filter_excluded_eq :
-    (allVerbs.filter fun v ↦ ∃ fr ∈ v.valency.frames,
-      HasPassive fr ∧ v.voices.lookup (passive fr) = some .excluded).map (·.morphs) =
-        [avere.morphs] := by
-  decide
-
-/-- *Fare* has the passive on its causative frame, *volere* has none on its infinitive, which
-the rule does not cover, and of *lavare* the grammar says nothing. -/
-example :
-    fare.voices.lookup (passive ArgumentFrame.infinitival.withObject) = some .optional ∧
-      volere.voices.lookup (passive ArgumentFrame.infinitival) = some .excluded ∧
-      ¬ HasPassive ArgumentFrame.infinitival ∧ lavare.voices.lookup passive = none := by
   decide
 
 end Italian.Verbs

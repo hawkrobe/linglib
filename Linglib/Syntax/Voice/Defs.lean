@@ -11,9 +11,8 @@ public import Linglib.Syntax.Category.Verb.Diathesis
 # Voices
 
 A voice relates an initial and a derived diathesis of the same participants. This file defines
-the type alone, below the lexical entry of a verb, so that an entry can record what its grammar
-says of single voices (`Verb.voices`). The voices themselves, their classification and the
-alternations of a verb are in `Syntax/Voice/Basic.lean`.
+the type alone. The voices themselves, their classification and the alternations of a verb are in
+`Syntax/Voice/Basic.lean`.
 
 ## Main definitions
 

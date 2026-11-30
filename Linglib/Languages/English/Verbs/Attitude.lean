@@ -206,13 +206,12 @@ def dread : Verb where
   valency := .ofFrame ArgumentFrame.finiteClause
   attitude := some (.preferential .negative)
 
-/-- "worry" — preferential attitude verb -/
+/-- "worry" — preferential attitude verb, with no passive with a content clause, extraposed or
+not ([huddleston-pullum-2002] ch. 11 §4.2). -/
 def worry : Verb where
   morphs := [.root "worry"]
   levin := some Levin1993.Index.worry
   valency := .ofFrame ArgumentFrame.finiteClause
-  -- no passive with a content clause, extraposed or not ([huddleston-pullum-2002] ch. 11 §4.2)
-  voices := [(passive ArgumentFrame.finiteClause, .excluded)]
   attitude := some (.preferential .negative)
 
 /-! ### Clause-Embedding Predicates -/
