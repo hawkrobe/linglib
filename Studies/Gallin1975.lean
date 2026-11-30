@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Composition.Effect
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Logic.Assignment
 public import Mathlib.Data.Finset.Basic
 
@@ -27,9 +27,9 @@ translate does not read that variable](##modallyClosed_iff),
 
 ## Implementation notes
 
-The types of IL and of Ty₂ are the types over two basic types, individuals and indices, the
-intension type $⟨s,α⟩$ being `intens α`; a term of IL may here have any type of Ty₂, where the
-book's have `s` only as the argument of an intension. The models are the standard ones.
+The types of IL and of Ty₂ are the library's, of which the book's are those over individuals
+and indices, the intension type $⟨s,α⟩$ being `intens α`; a term of IL may here have any type of
+Ty₂, where the book's have `s` only as the argument of an intension. The models are the standard ones.
 Variables are typed by a typing of their indices. The index variable is the variable `0` of the
 translate, and the variables of the term being translated are shifted up by one, so the
 translation is defined on every term and captures no variable.
@@ -47,30 +47,12 @@ open Interpreter
 
 universe u
 
-/-- The basic types: individuals and indices. -/
-inductive Atom
-  | e | s
-  deriving DecidableEq
-
-/-- The domains of the basic types. -/
-abbrev Dom (E W : Type) : Atom → Type
-  | .e => E
-  | .s => W
-
 /-- The types of Ty₂ (p. 58): individuals, truth values, indices and functions. -/
-abbrev Ty := Interpreter.Ty Atom
+abbrev Ty := Interpreter.Ty Base
 
-/-- The type of individuals. -/
-abbrev e : Ty := .base .e
-
-/-- The type of indices. -/
-abbrev s : Ty := .base .s
-
-/-- The type $⟨s,α⟩$ of the intensions of `α`. -/
-abbrev intens (α : Ty) : Ty := s ⇒ α
-
-/-- The domain of a type in the standard frame over individuals `E` and indices `W` (p. 59). -/
-abbrev Ty.Domain (E W : Type) (α : Ty) : Type := Interpreter.Ty.Dom (Dom E W) α
+/-- The domain of a type in the standard frame based on individuals `E` and indices `W`
+(p. 59). -/
+abbrev Ty.Domain (E W : Type) (α : Ty) : Type := α.Dom (Domains.Dom { entity := E, world := W })
 
 /-! ### Ty₂ -/
 
@@ -204,8 +186,8 @@ inductive IL.Term (Γ : ℕ → Ty) (K : Ty → Type u) : Ty → Type u
   | app {α β : Ty} (f : IL.Term Γ K (α ⇒ β)) (a : IL.Term Γ K α) : IL.Term Γ K β
   | lam {β : Ty} (n : ℕ) (b : IL.Term Γ K β) : IL.Term Γ K (Γ n ⇒ β)
   | ident {α : Ty} (a b : IL.Term Γ K α) : IL.Term Γ K .t
-  | up {α : Ty} (a : IL.Term Γ K α) : IL.Term Γ K (intens α)
-  | down {α : Ty} (a : IL.Term Γ K (intens α)) : IL.Term Γ K α
+  | up {α : Ty} (a : IL.Term Γ K α) : IL.Term Γ K (.intens α)
+  | down {α : Ty} (a : IL.Term Γ K (.intens α)) : IL.Term Γ K α
 
 variable {K : Ty → Type u} {E W : Type} {Γ : ℕ → Ty}
 
@@ -231,14 +213,14 @@ theorem value_down_up (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
 
 /-- The constant of the model for `^ˇA`: an individual concept. -/
 inductive Concept : Ty → Type
-  | c : Concept (intens e)
+  | c : Concept (.intens .e)
 
 -- p. 14: `^ˇA` need not have the value of `A`, here for a concept whose meaning at each index is
 -- the concept constant at that index
 theorem value_up_down_ne :
-    (IL.Term.up (.down (.const Concept.c)) : IL.Term (fun _ ↦ e) Concept _).value
+    (IL.Term.up (.down (.const Concept.c)) : IL.Term (fun _ ↦ .e) Concept _).value
         (E := Bool) (fun | .c => fun i _ ↦ i) (fun _ ↦ false) true ≠
-      (IL.Term.const Concept.c : IL.Term (fun _ ↦ e) Concept _).value (fun | .c => fun i _ ↦ i)
+      (IL.Term.const Concept.c : IL.Term (fun _ ↦ .e) Concept _).value (fun | .c => fun i _ ↦ i)
         (fun _ ↦ false) true := by
   intro h
   simpa [IL.Term.value] using congrFun h false
@@ -246,7 +228,7 @@ theorem value_up_down_ne :
 /-- The constants of Ty₂ the translation introduces: for each constant of IL of type `α`, a
 constant of type `⟨s,α⟩` naming its intension (p. 61). -/
 inductive Constant (K : Ty → Type u) : Ty → Type u
-  | intension {α : Ty} (c : K α) : Constant K (intens α)
+  | intension {α : Ty} (c : K α) : Constant K (.intens α)
 
 /-- The interpretation of the constants of Ty₂: a constant's intension is the meaning `m` gives the
 constant of IL. -/
@@ -257,7 +239,7 @@ def Constant.interp (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α) :
 /-- The typing of the translate's indices: the index variable `0` has type `s`, and the index
 `n + 1` the type `Γ` gives `n`. -/
 def typing (Γ : ℕ → Ty) : ℕ → Ty
-  | 0 => s
+  | 0 => .s
   | n + 1 => Γ n
 
 /-- The translate of a term of IL into Ty₂ (p. 61): a variable keeps its shape with its index
@@ -274,7 +256,7 @@ def IL.Term.toTy2 : {α : Ty} → IL.Term Γ K α → Ty2.Term (typing Γ) (Cons
   | _, .down a => .app a.toTy2 (.var 0)
 
 -- p. 61, clauses (ii), (iii) and (vi): `A(^B)` goes to `A*(λxₛ B*)`
-example (f : K (intens .t ⇒ .t)) (p : K .t) :
+example (f : K (.intens .t ⇒ .t)) (p : K .t) :
     (IL.Term.app (.const f) (.up (.const p)) : IL.Term Γ K .t).toTy2 =
       .app (.app (.const (.intension f)) (.var 0))
         (.lam 0 (.app (.const (.intension p)) (.var 0))) :=
@@ -529,9 +511,9 @@ theorem value_app_lam (m : ∀ {α : Ty}, K α → W → Ty.Domain E W α)
 theorem value_app_lam_ne :
     IL.Term.value (E := Bool) (fun | Concept.c => fun i _ ↦ i) (fun _ ↦ false) true
         (.app (.lam 0 (.up (.var 0))) (.down (.const Concept.c)) :
-          IL.Term (fun _ ↦ e) Concept _) ≠
+          IL.Term (fun _ ↦ .e) Concept _) ≠
       IL.Term.value (E := Bool) (fun | Concept.c => fun i _ ↦ i) (fun _ ↦ false) true
-        ((.up (.var 0) : IL.Term (fun _ ↦ e) Concept _).subst
+        ((.up (.var 0) : IL.Term (fun _ ↦ .e) Concept _).subst
           (update (fun k ↦ .var k) 0 (.down (.const Concept.c)))) := by
   intro h
   simpa [IL.Term.value, IL.Term.subst] using congrFun h false

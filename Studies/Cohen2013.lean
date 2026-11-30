@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Examples.Cohen2013
 public import Linglib.Languages.English.Coordination
 public import Linglib.Semantics.Composition.Coordination
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Readings
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Continuation
@@ -234,27 +235,18 @@ open Interpreter PhraseStructure
 variable {E : Type} (j : E) (need : ((E → Prop) → Prop) → E → Prop) (buy : E → E → Prop)
   (newCoat : Set E)
 
-/-- The domain of the one basic type, the individuals. -/
-abbrev Dom (E : Type) : Unit → Type := fun _ ↦ E
-
-/-- The type of individuals. -/
-abbrev ind : Ty Unit := .base ()
-
-/-- The type of quantifiers over individuals. -/
-abbrev quant : Ty Unit := (ind ⇒ .t) ⇒ .t
-
-/-- A typed denotation. -/
-abbrev Denotation (E : Type) : Type := Σ a : Ty Unit, a.Dom (Dom E)
+/-- The domains of the model: the entities `E`. -/
+abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- Negation at every conjoinable type, the complement in its Boolean algebra. -/
-def negation : Set (Denotation E) :=
-  Set.range fun τ : {τ : Ty Unit // τ.Conjoinable} ↦
-    ⟨τ.1 ⇒ τ.1, fun p ↦ letI := Ty.Dom.completeBooleanAlgebra (Dom E) τ.1 τ.2; pᶜ⟩
+def negation : Set (Denotation (domains E)) :=
+  Set.range fun τ : {τ : Ty Base // τ.Conjoinable} ↦
+    ⟨τ.1 ⇒ τ.1, fun p ↦ letI := Ty.Dom.completeBooleanAlgebra (domains E).Dom τ.1 τ.2; pᶜ⟩
 
 /-- *Buy* at its own type and lifted by SHIFT. -/
-def buyReadings : Set (Denotation E) :=
-  {⟨ind ⇒ ind ⇒ .t, fun y x ↦ buy x y⟩,
-    ⟨quant ⇒ ind ⇒ .t, fun Q ↦ shift buy (Quantifier.toCont.symm Q)⟩}
+def buyReadings : Set (Denotation (domains E)) :=
+  {⟨Ty.e ⇒ Ty.e ⇒ .t, fun y x ↦ buy x y⟩,
+    ⟨Ty.ett ⇒ Ty.e ⇒ .t, fun Q ↦ shift buy (Quantifier.toCont.symm Q)⟩}
 
 /-- The words of (23) and (25a). -/
 inductive Word
@@ -267,17 +259,18 @@ inductive Word
   | aNewCoat
 
 /-- The lexicon, with `B` the readings of *buy* and *need* a relation to a quantifier. -/
-def lexicon (B : Set (Denotation E)) : Word → Set (Denotation E)
-  | .john => {⟨ind, j⟩}
-  | .needed => {⟨quant ⇒ ind ⇒ .t, need⟩}
+def lexicon (B : Set (Denotation (domains E))) : Word → Set (Denotation (domains E))
+  | .john => {⟨Ty.e, j⟩}
+  | .needed => {⟨Ty.ett ⇒ Ty.e ⇒ .t, need⟩}
   | .and => English.Coordination.and_.readings
   | .but => English.Coordination.but_.readings
   | .didnt => negation
   | .buy => B
-  | .aNewCoat => {⟨quant, Quantifier.toCont (Det.some newCoat)⟩}
+  | .aNewCoat => {⟨Ty.ett, Quantifier.toCont (Det.some newCoat)⟩}
 
 /-- The readings of a tree by Functional Application, each word being any of its readings. -/
-def readings (B : Set (Denotation E)) (t : Tree Unit Word) : Set (Denotation E) :=
+def readings (B : Set (Denotation (domains E))) (t : Tree Unit Word) :
+    Set (Denotation (domains E)) :=
   t.readings (typeDriven application) inferInstance id fun
     | .inl w => lexicon j need newCoat B w
     | .inr _ => ∅
@@ -294,7 +287,7 @@ def neededButDidntBuy : Tree Unit Word :=
 
 -- (23)
 theorem readings_neededAndBought_unlifted :
-    readings j need newCoat {⟨ind ⇒ ind ⇒ .t, fun y x ↦ buy x y⟩} neededAndBought = ∅ := by
+    readings j need newCoat {⟨Ty.e ⇒ Ty.e ⇒ .t, fun y x ↦ buy x y⟩} neededAndBought = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun d ↦ ?_
   simp only [readings, neededAndBought, Tree.mem_readings_typeDriven_phrase_binary,
     Tree.readings_terminal, lexicon, id_eq, Sigma.eta, Set.image_id', Set.mem_singleton_iff,
@@ -321,7 +314,7 @@ theorem readings_neededAndBought :
     simp [Coordinator.reading, Coordinator.denote_of_conjunctive (c := English.Coordination.and_)
       rfl]
   · rintro rfl
-    refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨quant ⇒ ind ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl,
+    refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl,
       _, .fa, rfl⟩, _, .ba, rfl⟩, _, rfl, _, .fa, rfl⟩, _, .ba, ?_⟩
     simp [Coordinator.reading, Coordinator.denote_of_conjunctive (c := English.Coordination.and_)
       rfl]
@@ -344,8 +337,8 @@ theorem readings_neededButDidntBuy :
     simp [Coordinator.reading, Coordinator.denote_of_adversative (c := English.Coordination.but_)
       rfl]
   · rintro rfl
-    refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨quant ⇒ ind ⇒ .t, trivial⟩, rfl⟩, _,
-      ⟨_, ⟨⟨quant ⇒ ind ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl, _, .fa, rfl⟩, _, .fa, rfl⟩,
+    refine ⟨_, rfl, _, ⟨_, ⟨_, rfl, _, ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _,
+      ⟨_, ⟨⟨Ty.ett ⇒ Ty.e ⇒ .t, trivial⟩, rfl⟩, _, .inr rfl, _, .fa, rfl⟩, _, .fa, rfl⟩,
       _, .ba, rfl⟩, _, rfl, _, .fa, rfl⟩, _, .ba, ?_⟩
     simp [Coordinator.reading, Coordinator.denote_of_adversative (c := English.Coordination.but_)
       rfl]

@@ -4,6 +4,7 @@ public import Linglib.Data.Examples.ChatainSchlenker2026
 public import Linglib.Logic.Trivalent.Knowledge
 public import Linglib.Logic.Trivalent.Part
 public import Linglib.Semantics.Composition.Rules
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.Constituency
@@ -198,14 +199,8 @@ section Composition
 
 open Interpreter PhraseStructure PhraseStructure.Tree
 
-/-- The base sort of the derivation: the days. -/
-inductive Atom
-  | e
-  deriving DecidableEq
-
-/-- The domain of the base sort over days `D`. -/
-abbrev Atom.Dom (D : Type) : Atom → Type
-  | .e => D
+/-- The domains of the derivation: the days `D` as the entities. -/
+abbrev domains (D : Type) : Domains := { entity := D }
 
 /-- The words of (26): the days, negation, and *take the lab rat out of its cage*. -/
 inductive Word (D : Type) where
@@ -215,11 +210,11 @@ inductive Word (D : Type) where
 
 /-- The words and traces of (26) by semantic type: a day, negation of a truth value, *take out*
 a function from days to partial truth values, and a trace a day. -/
-inductive Item (D : Type) : Ty Atom → Type
-  | day (d : D) : Item D (.base .e)
+inductive Item (D : Type) : Ty Base → Type
+  | day (d : D) : Item D (.e)
   | not : Item D (.t ⇒ .t)
-  | takeOut : Item D (.base .e ⇒ .comp .M .t)
-  | trace (n : ℕ) : Item D (.base .e)
+  | takeOut : Item D (.e ⇒ .comp .M .t)
+  | trace (n : ℕ) : Item D (.e)
 
 /-- The item a leaf is. -/
 def items {D : Type} : Word D ⊕ ℕ → List (Σ a, Item D a)
@@ -241,7 +236,7 @@ variable (P : W → D →. Prop) (R : D → W → Prop) (w : W) (g : ℕ → D) 
 open Classical in
 /-- The lexicon of (26) at a world `w`, where *take out* is the partial predicate `P w` enriched
 by `R` (62). -/
-noncomputable def Item.val : {a : Ty Atom} → Item D a → (ℕ → D) → a.Dom (Atom.Dom D)
+noncomputable def Item.val : {a : Ty Base} → Item D a → (ℕ → D) → a.Dom (domains D).Dom
   | _, .day d => fun _ ↦ d
   | _, .not => fun _ p ↦ ¬ p
   | _, .takeOut => fun _ d ↦ if R d w then P w d else Part.some False
@@ -250,10 +245,9 @@ noncomputable def Item.val : {a : Ty Atom} → Item D a → (ℕ → D) → a.Do
 /-- The meanings of a tree at a world, relative to an assignment of days to indices: by
 functional application through effects, and abstraction over an index. -/
 noncomputable def meanings (t : Tree Unit (Word D)) :
-    List (Σ a : Ty Atom, (ℕ → D) → a.Dom (Atom.Dom D)) :=
-  t.values ((effectDriven application).withAbstraction fun _ ↦ .base .e)
-    (ManySorted.Language.withAbstraction.structure (Assignments.total (Atom.Dom D) fun _ ↦ .base
-        .e))
+    List (Σ a : Ty Base, (ℕ → D) → a.Dom (domains D).Dom) :=
+  t.values ((effectDriven application).withAbstraction fun _ ↦ .e)
+    (ManySorted.Language.withAbstraction.structure (Assignments.total (domains D).Dom fun _ ↦ .e))
     (Item.val P R w) items
 
 open Classical in
@@ -274,7 +268,7 @@ theorem ofPart_clause :
 /-- A clause fails of its presupposition at an assignment when it has a meaning undefined
 there. -/
 def PresupFailure : Prop :=
-  ∃ v, (⟨.comp .M .t, v⟩ : Σ a : Ty Atom, (ℕ → D) → a.Dom (Atom.Dom D)) ∈
+  ∃ v, (⟨.comp .M .t, v⟩ : Σ a : Ty Base, (ℕ → D) → a.Dom (domains D).Dom) ∈
     meanings P R w (clause d) ∧ ¬ (v g).Dom
 
 /-- The clause fails exactly where the enrichment holds and the predicate is undefined ((68),
@@ -302,7 +296,7 @@ theorem presupFailure_clause_iff_mem_gapExt [DecidablePred (R d)] :
 /-- `A` (7) maps the value 1 to 1 and the other two values to 0, so it is a function from partial
 truth values to truth values, and a word of that type takes a partial truth value by functional
 application: `A` is a possible word meaning, as the paper has it. -/
-example : (typeDriven (application (B := Atom))).binary () (.comp .M .t ⇒ .t) (.comp .M .t) =
+example : (typeDriven (application (B := Base))).binary () (.comp .M .t ⇒ .t) (.comp .M .t) =
     [⟨.t, .fa⟩] :=
   rfl
 

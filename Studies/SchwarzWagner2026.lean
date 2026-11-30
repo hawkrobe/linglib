@@ -5,6 +5,7 @@ public import Linglib.Data.Examples.SchwarzWagner2026
 public import Linglib.Logic.Aristotelian.Square.Hom
 public import Linglib.Pragmatics.NeoGricean.Basic
 public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Core.Data.RoseTree.Licensed
 public import Linglib.Semantics.Presupposition.Strengthening
@@ -386,20 +387,13 @@ variable {E W : Type} (A : Set E) (X : W → Set E)
 /-- *Not every*, the O corner of the determiners' square. -/
 abbrev nallDet : Det E := (Det.every : Det E)ᶜ
 
-/-- The domain of the one basic type, the individuals. -/
-abbrev Dom (E : Type) : Unit → Type := fun _ ↦ E
+open Interpreter.Ty (et ett det)
 
-/-- The type of predicates. -/
-abbrev et : Ty Unit := .base () ⇒ .t
-
-/-- The type of quantifiers. -/
-abbrev ett : Ty Unit := et ⇒ .t
-
-/-- The type of determiners. -/
-abbrev det : Ty Unit := et ⇒ ett
+/-- The domains of the model: the entities `E`. -/
+abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- A typed meaning relative to a world. -/
-abbrev Denotation (E W : Type) : Type := Σ a : Ty Unit, W → a.Dom (Dom E)
+abbrev Denotation (E W : Type) : Type := Σ a : Ty Base, W → a.Dom (domains E).Dom
 
 /-- Word meanings relative to a world: a predicate's extension varies with the world, and the
 determiners are the hub's. -/
@@ -414,8 +408,9 @@ def denotes : Word → Option (Denotation E W)
 
 /-- The meanings of a tree, by Functional Application at each world. -/
 def meanings (t : Tree Cat Word) : List (Denotation E W) :=
-  t.values (typeDriven application) ((inferInstance : application.Structure (Ty.Dom (Dom E))).pi W)
-    (W := fun a ↦ W → a.Dom (Dom E)) id fun
+  t.values (typeDriven application)
+    ((inferInstance : application.Structure (Ty.Dom (domains E).Dom)).pi W)
+    (W := fun a ↦ W → a.Dom (domains E).Dom) id fun
     | .inl w => (denotes A X w).toList
     | .inr _ => []
 
@@ -487,8 +482,9 @@ theorem table_unary {c a : Cat} (ha : a ∈ pat c) : Table A N Fs Ds a ⊆ Table
 
 theorem table_binary (hneg : N → ∀ f ∈ Fs, (fun w ↦ (f w)ᶜ) ∈ Fs) {c a b : Cat}
     (hab : [a, b].Sublist (pat c)) : ∀ x ∈ Table A N Fs Ds a, ∀ y ∈ Table A N Fs Ds b,
-      ∀ (u : Ty Unit) (m : Application x.1 y.1 u),
-        (⟨u, fun w ↦ m.eval (Dom E) (x.2 w) (y.2 w)⟩ : Denotation E W) ∈ Table A N Fs Ds c := by
+      ∀ (u : Ty Base) (m : Application x.1 y.1 u),
+        (⟨u, fun w ↦ m.eval (domains E).Dom (x.2 w) (y.2 w)⟩ : Denotation E W) ∈
+          Table A N Fs Ds c := by
   intro x hx y hy u m
   have pair {x y : Cat} (h : [a, b].Sublist [x, y]) : a = x ∧ b = y := by
     simpa using h.eq_of_length_le (by simp)
@@ -516,8 +512,8 @@ theorem meanings_mem_of_licensed {R : Tree.Label Cat Word → List (Tree.Label C
     (hT : ∀ c w d, R (.terminal c w) [] → denotes A X w = some d → d ∈ U c)
     (h1 : ∀ c k a, R (.phrase c k) [a] → U a.cat ⊆ U c)
     (h2 : ∀ c k a b, R (.phrase c k) [a, b] → ∀ x ∈ U a.cat, ∀ y ∈ U b.cat,
-      ∀ (u : Ty Unit) (m : Application x.1 y.1 u),
-        (⟨u, fun w ↦ m.eval (Dom E) (x.2 w) (y.2 w)⟩ : Denotation E W) ∈ U c)
+      ∀ (u : Ty Base) (m : Application x.1 y.1 u),
+        (⟨u, fun w ↦ m.eval (domains E).Dom (x.2 w) (y.2 w)⟩ : Denotation E W) ∈ U c)
     (hne : ∀ n c ks, ¬ R (.trace n c) ks ∧ ¬ R (.bind n c) ks) (t : Tree Cat Word) :
     t.Licensed R → ∀ d ∈ meanings A X t, d ∈ U t.cat := by
   refine RoseTree.rec' (motive := fun t ↦ t.Licensed R → ∀ d ∈ meanings A X t,

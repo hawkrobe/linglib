@@ -156,7 +156,7 @@ variable {E V W : Type} (cont : E → W → W → Prop) (holder : V → W → E)
   (noun : E → W → Prop) (a : E) (p : W → Prop) (w : W)
 
 /-- The domains of the base sorts over individuals `E`, eventualities `V` and worlds `W`. -/
-abbrev Dom (E V W : Type) : Base → Type := Base.Dom E W { eventuality := V }
+abbrev Dom (E V W : Type) : Base → Type := Domains.Dom { entity := E, world := W, eventuality := V }
 
 /-- The denotations of the words at the world `w`: the complementizer (19b) relates a proposition
 to the individuals whose content at `w` it is. -/

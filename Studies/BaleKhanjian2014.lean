@@ -5,6 +5,7 @@ public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Semantics.Alternatives.Structural
 public import Linglib.Semantics.Composition.Rules
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.CallByValue
 public import Linglib.Semantics.Composition.Constituency
@@ -265,21 +266,18 @@ section Interpretation
 
 variable {α : Type} {B : Finset α} {n : NumberHead}
 
-/-- The type of a set of individuals. -/
-abbrev setTy : Ty Unit := .base () ⇒ .t
-
-/-- The domains: the one base sort is the individuals, the sets of the atoms `α`. -/
-abbrev Dom (α : Type) : Unit → Type := fun _ ↦ Finset α
+/-- The domains of the model: the entities are the individuals, the sets of the atoms `α`. -/
+abbrev domains (α : Type) : Domains := { entity := Finset α }
 
 /-- The interpreted morphemes by type. The noun is a set and the number heads and the numeral
 are functions on sets; *sup* and the choice function are partial. The verb and the existential
 are not interpreted. -/
-inductive Item : Ty Unit → Type
-  | boy : Item (.comp .M setTy)
-  | num (n : NumberHead) : Item (.comp .M (setTy ⇒ setTy))
-  | two : Item (.comp .M (setTy ⇒ setTy))
-  | def_ : Item (.comp .M (setTy ⇒ .comp .M setTy))
-  | plusDef : Item (.comp .M (setTy ⇒ .comp .M (.base ())))
+inductive Item : Ty Base → Type
+  | boy : Item (.comp .M Ty.et)
+  | num (n : NumberHead) : Item (.comp .M (Ty.et ⇒ Ty.et))
+  | two : Item (.comp .M (Ty.et ⇒ Ty.et))
+  | def_ : Item (.comp .M (Ty.et ⇒ .comp .M Ty.et))
+  | plusDef : Item (.comp .M (Ty.et ⇒ .comp .M (.e)))
 
 /-- The item a leaf is, if it is interpreted. -/
 def items : Morpheme ⊕ ℕ → List (Σ a, Item a)
@@ -292,7 +290,7 @@ def items : Morpheme ⊕ ℕ → List (Σ a, Item a)
 
 /-- The denotations of the morphemes over the boys `B`: *sup* is defined at a set that contains
 its supremum, and the choice function +DEF at a set with one member. -/
-noncomputable def Item.val (B : Finset α) : {a : Ty Unit} → Item a → a.Dom (Dom α)
+noncomputable def Item.val (B : Finset α) : {a : Ty Base} → Item a → a.Dom (domains α).Dom
   | _, .boy => .some (· ∈ BaleKhanjian2014.boy B)
   | _, .num n => .some fun X ↦ (· ∈ n.denote {x | X x})
   | _, .two => .some fun X ↦ (· ∈ numeral 2 {x | X x})
@@ -303,14 +301,14 @@ noncomputable def Item.val (B : Finset α) : {a : Ty Unit} → Item a → a.Dom 
 /-- The meanings of a tree over the boys `B`: every constituent is a partial value, and a
 function applies to its sister where both are defined. -/
 noncomputable def meanings (B : Finset α) (t : Tree Cat Morpheme) :
-    List (Σ a : Ty Unit, a.Dom (Dom α)) :=
+    List (Σ a : Ty Base, a.Dom (domains α).Dom) :=
   match t.skeleton (fun _ ↦ false) with
   | some s => (partialValued application).values
-      (D := Ty.Dom (Dom α)) inferInstance (Item.val B) items s
+      (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B) items s
   | none => []
 
 /-- A partial value that is defined. -/
-def IsDefined : (Σ a : Ty Unit, a.Dom (Dom α)) → Prop
+def IsDefined : (Σ a : Ty Base, a.Dom (domains α).Dom) → Prop
   | ⟨.comp .M _, x⟩ => x.Dom
   | _ => False
 
@@ -319,42 +317,42 @@ def defined (t : Tree Cat Morpheme) : Set (Finset α) :=
   {B | ∃ d ∈ meanings B t, IsDefined d}
 
 /-- A total function applied to the partial value on its left. -/
-abbrev back (a b : Ty Unit) : Mode (application (B := Unit)).Binary
+abbrev back (a b : Ty Base) : Mode (application (B := Base)).Binary
     (.comp .M a) (.comp .M (a ⇒ b)) (.comp .M b) :=
   .ap trivial (.basic .ba)
 
 /-- A total function applied to the partial value on its right. -/
-abbrev forth (a b : Ty Unit) : Mode (application (B := Unit)).Binary
+abbrev forth (a b : Ty Base) : Mode (application (B := Base)).Binary
     (.comp .M (a ⇒ b)) (.comp .M a) (.comp .M b) :=
   .ap trivial (.basic .fa)
 
 /-- A partial function applied to the partial value on its left. -/
-abbrev backPartial (a b : Ty Unit) : Mode (application (B := Unit)).Binary
+abbrev backPartial (a b : Ty Base) : Mode (application (B := Base)).Binary
     (.comp .M a) (.comp .M (a ⇒ .comp .M b)) (.comp .M b) :=
   .join trivial (.ap trivial (.basic .ba))
 
-theorem eval_back {a b : Ty Unit} (x : Part (a.Dom (Dom α)))
-    (f : Part (a.Dom (Dom α) → b.Dom (Dom α))) :
-    (back a b).eval (Dom α) x f = x.bind fun v ↦ f.map fun g ↦ g v := by
+theorem eval_back {a b : Ty Base} (x : Part (a.Dom (domains α).Dom))
+    (f : Part (a.Dom (domains α).Dom → b.Dom (domains α).Dom)) :
+    (back a b).eval (domains α).Dom x f = x.bind fun v ↦ f.map fun g ↦ g v := by
   rw [Mode.eval_ap_basic]; rfl
 
-theorem eval_forth {a b : Ty Unit} (f : Part (a.Dom (Dom α) → b.Dom (Dom α)))
-    (x : Part (a.Dom (Dom α))) :
-    (forth a b).eval (Dom α) f x = f.bind fun g ↦ x.map fun v ↦ g v := by
+theorem eval_forth {a b : Ty Base} (f : Part (a.Dom (domains α).Dom → b.Dom (domains α).Dom))
+    (x : Part (a.Dom (domains α).Dom)) :
+    (forth a b).eval (domains α).Dom f x = f.bind fun g ↦ x.map fun v ↦ g v := by
   rw [Mode.eval_ap_basic]; rfl
 
-theorem eval_backPartial {a b : Ty Unit} (x : Part (a.Dom (Dom α)))
-    (f : Part (a.Dom (Dom α) → Part (b.Dom (Dom α)))) :
-    (backPartial a b).eval (Dom α) x f = x.bind fun v ↦ f.bind fun g ↦ g v := by
+theorem eval_backPartial {a b : Ty Base} (x : Part (a.Dom (domains α).Dom))
+    (f : Part (a.Dom (domains α).Dom → Part (b.Dom (domains α).Dom))) :
+    (backPartial a b).eval (domains α).Dom x f = x.bind fun v ↦ f.bind fun g ↦ g v := by
   rw [Mode.eval_join_ap_basic]; rfl
 
 /-- The value of the number phrase. -/
 noncomputable def numPVal (B : Finset α) (n : NumberHead) : Part (Finset α → Prop) :=
-  (back setTy setTy).eval (Dom α) (Item.val B .boy) (Item.val B (.num n))
+  (back Ty.et Ty.et).eval (domains α).Dom (Item.val B .boy) (Item.val B (.num n))
 
 /-- The value of NumP*. -/
 noncomputable def numPStarVal (B : Finset α) (n : NumberHead) : Part (Finset α → Prop) :=
-  (backPartial setTy setTy).eval (Dom α) (numPVal B n) (Item.val B .def_)
+  (backPartial Ty.et Ty.et).eval (domains α).Dom (numPVal B n) (Item.val B .def_)
 
 theorem numPVal_eq : numPVal B n = .some (· ∈ n.denote (boy B)) := by
   simp [numPVal, eval_back, Item.val]
@@ -364,27 +362,27 @@ theorem numPStarVal_eq : numPStarVal B n =
       fun _ ↦ trivial := by
   simp [numPStarVal, numPVal_eq, eval_backPartial, Item.val]
 
-theorem meanings_numP : meanings B (numP n) = [⟨.comp .M setTy, .some (· ∈ n.denote (boy B))⟩] :=
-  (show meanings B (numP n) = [⟨.comp .M setTy, numPVal B n⟩] from rfl).trans
+theorem meanings_numP : meanings B (numP n) = [⟨.comp .M Ty.et, .some (· ∈ n.denote (boy B))⟩] :=
+  (show meanings B (numP n) = [⟨.comp .M Ty.et, numPVal B n⟩] from rfl).trans
     (by rw [numPVal_eq])
 
-theorem meanings_numPStar : meanings B (numPStar n) = [⟨.comp .M setTy,
+theorem meanings_numPStar : meanings B (numPStar n) = [⟨.comp .M Ty.et,
     Part.restrict (sup (n.denote (boy B))).Nonempty (.some (· ∈ sup (n.denote (boy B))))
       fun _ ↦ trivial⟩] :=
-  (show meanings B (numPStar n) = [⟨.comp .M setTy, numPStarVal B n⟩] from rfl).trans
+  (show meanings B (numPStar n) = [⟨.comp .M Ty.et, numPStarVal B n⟩] from rfl).trans
     (by rw [numPStarVal_eq])
 
-theorem meanings_definiteDP : meanings B (definiteDP n) = [⟨.comp .M (.base ()),
-    (backPartial setTy (.base ())).eval (Dom α) (numPStarVal B n) (Item.val B .plusDef)⟩] :=
+theorem meanings_definiteDP : meanings B (definiteDP n) = [⟨.comp .M (.e),
+    (backPartial Ty.et (.e)).eval (domains α).Dom (numPStarVal B n) (Item.val B .plusDef)⟩] :=
   rfl
 
-theorem meanings_bareDP : meanings B (bareDP n) = [⟨.comp .M (.base ()),
-    (backPartial setTy (.base ())).eval (Dom α) (numPVal B n) (Item.val B .plusDef)⟩] :=
+theorem meanings_bareDP : meanings B (bareDP n) = [⟨.comp .M (.e),
+    (backPartial Ty.et (.e)).eval (domains α).Dom (numPVal B n) (Item.val B .plusDef)⟩] :=
   rfl
 
-theorem meanings_numeralDP : meanings B (numeralDP n) = [⟨.comp .M (.base ()),
-    (backPartial setTy (.base ())).eval (Dom α)
-      ((forth setTy setTy).eval (Dom α) (Item.val B .two) (numPStarVal B n))
+theorem meanings_numeralDP : meanings B (numeralDP n) = [⟨.comp .M (.e),
+    (backPartial Ty.et (.e)).eval (domains α).Dom
+      ((forth Ty.et Ty.et).eval (domains α).Dom (Item.val B .two) (numPStarVal B n))
       (Item.val B .plusDef)⟩] :=
   rfl
 
@@ -504,21 +502,22 @@ private theorem Transports.iota (h : Transports σ X X') :
     rw [← map_symm_map σ z, huniq _ ((h z).1 hz)]
 
 /-- Individuals related along `σ`. -/
-private def rel (σ : Equiv.Perm α) : ∀ _ : Unit, Finset α → Finset α → Prop :=
-  fun _ x y ↦ y = x.map σ.toEmbedding
+private def rel (σ : Equiv.Perm α) : ∀ b, (domains α).Dom b → (domains α).Dom b → Prop
+  | .e => fun x y ↦ y = x.map σ.toEmbedding
+  | _ => Eq
 
 private theorem liftRel_set (h : Transports σ X X') :
-    Ty.LiftRel (rel σ) setTy (· ∈ X) (· ∈ X') := by
+    Ty.LiftRel (rel σ) Ty.et (· ∈ X) (· ∈ X') := by
   rintro x _ rfl
   exact h x
 
 private theorem transports_of_liftRel {P P' : Finset α → Prop}
-    (h : Ty.LiftRel (rel σ) setTy P P') : Transports σ {x | P x} {x | P' x} :=
+    (h : Ty.LiftRel (rel σ) Ty.et P P') : Transports σ {x | P x} {x | P' x} :=
   fun _ ↦ h rfl
 
 -- The lexicon over the boys and the lexicon over the boys carried along `σ` are related,
 -- morpheme by morpheme.
-private theorem liftRel_val (B : Finset α) : ∀ {a : Ty Unit} (i : Item a),
+private theorem liftRel_val (B : Finset α) : ∀ {a : Ty Base} (i : Item a),
     Ty.LiftRel (rel σ) a (Item.val B i) (Item.val (B.map σ.toEmbedding) i)
   | _, .boy => ⟨Iff.rfl, fun _ _ ↦ liftRel_set (transports_boy B)⟩
   | _, .num n => ⟨Iff.rfl, fun _ _ _ _ hX ↦ liftRel_set ((transports_of_liftRel hX).denote n)⟩
@@ -529,7 +528,7 @@ private theorem liftRel_val (B : Finset α) : ∀ {a : Ty Unit} (i : Item a),
         fun _ _ ↦ liftRel_set hsup⟩⟩
   | _, .plusDef => ⟨Iff.rfl, fun _ _ X X' hX ↦ by
       have hi := (transports_of_liftRel hX).iota
-      show Eff.RelWith .M _ (rel σ ()) (iota {x | X x}) (iota {x | X' x})
+      show Eff.RelWith .M _ (rel σ .e) (iota {x | X x}) (iota {x | X' x})
       rw [← hi]
       exact ⟨Iff.rfl, fun _ _ ↦ rfl⟩⟩
 
@@ -593,52 +592,54 @@ structure GoodPred (B : Finset α) (X : Set (Finset α)) : Prop where
 
 /-- A value is good over the boys `B` when it is a good set, or a function on sets, total or
 partial, that takes good sets to good sets. -/
-inductive Good (B : Finset α) : (Σ a : Ty Unit, a.Dom (Dom α)) → Prop
-  | pred {X : Set (Finset α)} : GoodPred B X → Good B ⟨.comp .M setTy, .some (· ∈ X)⟩
+inductive Good (B : Finset α) : (Σ a : Ty Base, a.Dom (domains α).Dom) → Prop
+  | pred {X : Set (Finset α)} : GoodPred B X → Good B ⟨.comp .M Ty.et, .some (· ∈ X)⟩
   | modifier {F : (Finset α → Prop) → Finset α → Prop} :
       (∀ X, GoodPred B X → GoodPred B {x | F (· ∈ X) x}) →
-        Good B ⟨.comp .M (setTy ⇒ setTy), .some F⟩
+        Good B ⟨.comp .M (Ty.et ⇒ Ty.et), .some F⟩
   | partialModifier {F : (Finset α → Prop) → Part (Finset α → Prop)} :
       (∀ X, GoodPred B X → ∃ Y, F (· ∈ X) = .some (· ∈ Y) ∧ GoodPred B Y) →
-        Good B ⟨.comp .M (setTy ⇒ .comp .M setTy), .some F⟩
+        Good B ⟨.comp .M (Ty.et ⇒ .comp .M Ty.et), .some F⟩
 
-theorem Good.isDefined {d : Σ a : Ty Unit, a.Dom (Dom α)} (h : Good B d) : IsDefined d := by
+theorem Good.isDefined {d : Σ a : Ty Base, a.Dom (domains α).Dom} (h : Good B d) : IsDefined d := by
   cases h <;> trivial
 
 /-- A partial function applied to the partial value on its right. -/
-abbrev forthPartial (a b : Ty Unit) : Mode (application (B := Unit)).Binary
+abbrev forthPartial (a b : Ty Base) : Mode (application (B := Base)).Binary
     (.comp .M (a ⇒ .comp .M b)) (.comp .M a) (.comp .M b) :=
   .join trivial (.ap trivial (.basic .fa))
 
-theorem eval_forthPartial {a b : Ty Unit} (f : Part (a.Dom (Dom α) → Part (b.Dom (Dom α))))
-    (x : Part (a.Dom (Dom α))) :
-    (forthPartial a b).eval (Dom α) f x = f.bind fun g ↦ x.bind fun v ↦ g v := by
+theorem eval_forthPartial {a b : Ty Base}
+    (f : Part (a.Dom (domains α).Dom → Part (b.Dom (domains α).Dom)))
+    (x : Part (a.Dom (domains α).Dom)) :
+    (forthPartial a b).eval (domains α).Dom f x = f.bind fun g ↦ x.bind fun v ↦ g v := by
   rw [Mode.eval_join_ap_basic]; rfl
 
 /-- The rules of the partial-valued interpreter. -/
-abbrev rules : Interpreter (effectGrammar (application (B := Unit))) Node :=
+abbrev rules : Interpreter (effectGrammar (application (B := Base))) Node :=
   partialValued application
 
-theorem Good.combine {d₁ d₂ : Σ a : Ty Unit, a.Dom (Dom α)} (h₁ : Good B d₁) (h₂ : Good B d₂)
-    {k : Node} {m : Σ u, Mode (application (B := Unit)).Binary d₁.1 d₂.1 u}
+theorem Good.combine {d₁ d₂ : Σ a : Ty Base, a.Dom (domains α).Dom} (h₁ : Good B d₁)
+    (h₂ : Good B d₂)
+    {k : Node} {m : Σ u, Mode (application (B := Base)).Binary d₁.1 d₂.1 u}
     (hm : m ∈ rules.binary k d₁.1 d₂.1) :
-    Good B ⟨m.1, m.2.eval (Dom α) d₁.2 d₂.2⟩ := by
+    Good B ⟨m.1, m.2.eval (domains α).Dom d₁.2 d₂.2⟩ := by
   rcases h₁ with @⟨X, hX⟩ | @⟨F, hF⟩ | @⟨F, hF⟩ <;>
     rcases h₂ with @⟨Y, hY⟩ | @⟨G, hG⟩ | @⟨G, hG⟩
   · exact absurd hm List.not_mem_nil
-  · obtain rfl : m = ⟨_, back setTy setTy⟩ := List.mem_singleton.1 hm
+  · obtain rfl : m = ⟨_, back Ty.et Ty.et⟩ := List.mem_singleton.1 hm
     rw [eval_back, Part.bind_some, Part.map_some]
     exact .pred (hG X hX)
-  · obtain rfl : m = ⟨_, backPartial setTy setTy⟩ := List.mem_singleton.1 hm
+  · obtain rfl : m = ⟨_, backPartial Ty.et Ty.et⟩ := List.mem_singleton.1 hm
     obtain ⟨Z, hZ, hgood⟩ := hG X hX
     rw [eval_backPartial, Part.bind_some, Part.bind_some, hZ]
     exact .pred hgood
-  · obtain rfl : m = ⟨_, forth setTy setTy⟩ := List.mem_singleton.1 hm
+  · obtain rfl : m = ⟨_, forth Ty.et Ty.et⟩ := List.mem_singleton.1 hm
     rw [eval_forth, Part.bind_some, Part.map_some]
     exact .pred (hF Y hY)
   · exact absurd hm List.not_mem_nil
   · exact absurd hm List.not_mem_nil
-  · obtain rfl : m = ⟨_, forthPartial setTy setTy⟩ := List.mem_singleton.1 hm
+  · obtain rfl : m = ⟨_, forthPartial Ty.et Ty.et⟩ := List.mem_singleton.1 hm
     obtain ⟨Z, hZ, hgood⟩ := hF Y hY
     rw [eval_forthPartial, Part.bind_some, Part.bind_some, hZ]
     exact .pred hgood
@@ -658,8 +659,8 @@ theorem good_val (hB : 2 ≤ B.card) {c : Cat} {w : Morpheme}
     refine .modifier fun X hX ↦ ⟨?_, fun x hx ↦ ?_⟩
     · cases m
       · exact hX.self
-      · simpa [NumberHead.denote, isAtom_finset_iff_card_eq_one, hX.self] using
-          (by omega : B.card ≠ 1)
+      · simpa [NumberHead.denote, hX.self] using
+          mt isAtom_finset_iff_card_eq_one.1 (by omega : B.card ≠ 1)
     · cases m <;> simp [NumberHead.denote] at hx
       · exact hX.le x hx
       · exact hX.le x hx.1
@@ -703,8 +704,8 @@ theorem good_of_licensed (hB : 2 ≤ B.card) {t : Tree Cat Morpheme}
           rw [h₁, h₂] at hd
           rw [h₁] at ih₁
           rw [h₂] at ih₂
-          replace hd : d ∈ rules.values (D := Ty.Dom (Dom α)) inferInstance (Item.val B) items
-              (.binary .branch s₁ s₂) := hd
+          replace hd : d ∈ rules.values (D := Ty.Dom (domains α).Dom) inferInstance (Item.val B)
+              items (.binary .branch s₁ s₂) := hd
           obtain ⟨d₁, hd₁, d₂, hd₂, m, hm, rfl⟩ := mem_values_binary.1 hd
           exact (ih₁ d₁ hd₁).combine (ih₂ d₂ hd₂) hm
     | [], _, _ => exact fun _ hd ↦ absurd hd List.not_mem_nil

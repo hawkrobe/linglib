@@ -7,6 +7,7 @@ public import Linglib.Semantics.Quantifier.Individual
 public import Linglib.Semantics.Quantifier.Witness
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Coordination
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Syntax.Command.RoseTree
@@ -257,17 +258,10 @@ open Interpreter PhraseStructure Tree English.Coordination
 
 variable {E : Type} {N N' V : Set E} {R S : Set (Set E)}
 
-/-- The domain of the one basic type, the individuals. -/
-abbrev Dom (E : Type) : Unit → Type := fun _ ↦ E
+open Interpreter.Ty (e et ett)
 
-/-- The type of individuals. -/
-abbrev e : Ty Unit := .base ()
-
-/-- The type of properties of individuals, and of pluralities. -/
-abbrev et : Ty Unit := e ⇒ .t
-
-/-- The type of properties of pluralities, and of quantifiers. -/
-abbrev ett : Ty Unit := et ⇒ .t
+/-- The domains of the model: the entities `E`. -/
+abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- The words of the logical forms: two nouns, a predicate of individuals, a relative clause and
 a verb phrase that are predicates of pluralities, the numerals, and the overt and silent
@@ -275,14 +269,14 @@ operators, those the paper uses at several types typed by a parameter. -/
 inductive Word where
   | noun₁ | noun₂ | atom | relative | vp
   | numeral (n : ℕ)
-  | a (σ : Ty Unit) | no (σ : Ty Unit) | every (σ : Ty Unit) | and (τ : Ty Unit) | or (τ : Ty Unit)
+  | a (σ : Ty Base) | no (σ : Ty Base) | every (σ : Ty Base) | and (τ : Ty Base) | or (τ : Ty Base)
   | dfit | min | cr | dcr | pdist
-  | choiceClosure (σ : Ty Unit) | choiceClosureSentence (σ : Ty Unit)
+  | choiceClosure (σ : Ty Base) | choiceClosureSentence (σ : Ty Base)
   deriving DecidableEq
 
 /-- The type of an index: `1` and `2` range over choice functions on individuals, the others over
 choice functions on pluralities. -/
-def indexTy (n : ℕ) : Ty Unit := if n ≤ 2 then et ⇒ e else ett ⇒ et
+def indexTy (n : ℕ) : Ty Base := if n ≤ 2 then et ⇒ e else ett ⇒ et
 
 /-- The denotations, over two nouns `N`, `N'`, a predicate `V` of individuals and predicates `R`
 and `S` of pluralities: the numerals (70), *a* (23), *no* and *every* at the type `σ` of what
@@ -291,7 +285,7 @@ they quantify over, the coordinators at a conjoinable type, Determiner Fitting (
 Choice Closure over choice functions on `σ`, at a property of pluralities (49) and at a sentence
 (50). -/
 noncomputable def lex (N N' V : Set E) (R S : Set (Set E)) : Word →
-    Option (Σ a : Ty Unit, a.Dom (Dom E))
+    Option (Σ a : Ty Base, a.Dom (domains E).Dom)
   | .noun₁ => some ⟨et, (· ∈ N)⟩
   | .noun₂ => some ⟨et, (· ∈ N')⟩
   | .atom => some ⟨et, (· ∈ V)⟩
@@ -299,11 +293,11 @@ noncomputable def lex (N N' V : Set E) (R S : Set (Set E)) : Word →
   | .vp => some ⟨ett, toCont (· ∈ S)⟩
   | .numeral n => some ⟨ett, toCont fun P : Set E ↦ P.ncard = n⟩
   | .a σ => some ⟨(σ ⇒ .t) ⇒ (σ ⇒ .t) ⇒ .t,
-      fun A ↦ toCont (Det.some {x : σ.Dom (Dom E) | A x})⟩
+      fun A ↦ toCont (Det.some {x : σ.Dom (domains E).Dom | A x})⟩
   | .no σ => some ⟨(σ ⇒ .t) ⇒ (σ ⇒ .t) ⇒ .t,
-      fun A ↦ toCont (Det.no {x : σ.Dom (Dom E) | A x})⟩
+      fun A ↦ toCont (Det.no {x : σ.Dom (domains E).Dom | A x})⟩
   | .every σ => some ⟨(σ ⇒ .t) ⇒ (σ ⇒ .t) ⇒ .t,
-      fun A ↦ toCont (Det.every {x : σ.Dom (Dom E) | A x})⟩
+      fun A ↦ toCont (Det.every {x : σ.Dom (domains E).Dom | A x})⟩
   | .and τ => if h : τ.Conjoinable then some (and_.reading τ h) else none
   | .or τ => if h : τ.Conjoinable then some (or_.reading τ h) else none
   | .dfit => some ⟨(et ⇒ ett) ⇒ ett ⇒ ett ⇒ .t, fun D A B ↦
@@ -313,11 +307,11 @@ noncomputable def lex (N N' V : Set E) (R S : Set (Set E)) : Word →
   | .dcr => some ⟨(ett ⇒ et) ⇒ ett ⇒ ett, fun f N ↦ toCont (Det.every {x | f N x})⟩
   | .pdist => some ⟨et ⇒ ett, fun P ↦ toCont (· ∈ 𝒫 {x | P x} \ {∅})⟩
   | .choiceClosure σ => some ⟨(((σ ⇒ .t) ⇒ σ) ⇒ ett) ⇒ ett,
-      fun (A : ((σ.Dom (Dom E) → Prop) → σ.Dom (Dom E)) → (E → Prop) → Prop) P ↦
-        ∃ f : ChoiceFunction (σ.Dom (Dom E)), A (fun X ↦ f {x | X x}) P⟩
+      fun (A : ((σ.Dom (domains E).Dom → Prop) → σ.Dom (domains E).Dom) → (E → Prop) → Prop) P ↦
+        ∃ f : ChoiceFunction (σ.Dom (domains E).Dom), A (fun X ↦ f {x | X x}) P⟩
   | .choiceClosureSentence σ => some ⟨(((σ ⇒ .t) ⇒ σ) ⇒ .t) ⇒ .t,
-      fun (A : ((σ.Dom (Dom E) → Prop) → σ.Dom (Dom E)) → Prop) ↦
-        ∃ f : ChoiceFunction (σ.Dom (Dom E)), A fun X ↦ f {x | X x}⟩
+      fun (A : ((σ.Dom (domains E).Dom → Prop) → σ.Dom (domains E).Dom) → Prop) ↦
+        ∃ f : ChoiceFunction (σ.Dom (domains E).Dom), A fun X ↦ f {x | X x}⟩
 
 /-- The rules: Functional Application, Predicate Modification, which intersects two properties
 of pluralities, and abstraction over an index. -/
@@ -327,11 +321,11 @@ abbrev rules : Interpreter ((application.sum predicateModification).withAbstract
 
 /-- A logical form holds, under an assignment of choice functions to the indices, when it
 denotes a truth value that is true. -/
-def Holds (N N' V : Set E) (R S : Set (Set E)) (g : ∀ n, (indexTy n).Dom (Dom E))
+def Holds (N N' V : Set E) (R S : Set (Set E)) (g : ∀ n, (indexTy n).Dom (domains E).Dom)
     (t : Tree Unit Word) : Prop :=
-  ∃ p, t.values rules (ManySorted.Language.withAbstraction.structure (Assignments.total (Dom E)
-      indexTy))
-    (W := fun a ↦ (∀ n, (indexTy n).Dom (Dom E)) → a.Dom (Dom E)) id (fun
+  ∃ p, t.values rules
+    (ManySorted.Language.withAbstraction.structure (Assignments.total (domains E).Dom indexTy))
+    (W := fun a ↦ (∀ n, (indexTy n).Dom (domains E).Dom) → a.Dom (domains E).Dom) id (fun
       | .inl w => (lex N N' V R S w).toList.map fun d ↦ ⟨d.1, fun _ ↦ d.2⟩
       | .inr n => [⟨indexTy n, fun g ↦ g n⟩]) = [⟨.t, p⟩] ∧ p g
 
@@ -425,7 +419,7 @@ instance : DecidablePred ClosureBelowNo := fun t ↦
     (p.2.2 matches .choiceClosure _ | .choiceClosureSentence _) → (q.2.2 matches .no _) →
       ¬ t.CCommands p.1 q.1))
 
-variable (g : ∀ n, (indexTy n).Dom (Dom E))
+variable (g : ∀ n, (indexTy n).Dom (domains E).Dom)
 
 set_option hygiene false in
 /-- `⟦t⟧`: the logical form `t` holds in the model the variables `N N' V R S` give. -/

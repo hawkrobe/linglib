@@ -46,11 +46,11 @@ def tyOf : Option Instruction → Bool → Ty Base
   | some _, true => .vt
   | none, _ => .vt ⇒ .vt
 
-variable {E W : Type} {S : Sorts} (ρ : Instruction → E → S.eventuality → Prop)
+variable {M : Domains} (ρ : Instruction → M.entity → M.eventuality → Prop)
 
 /-- The denotation of a Voice head with the given variable, implicit or not, in a model `ρ` of
 the instructions. -/
-def valOf : (i : Option Instruction) → (b : Bool) → (tyOf i b).Domain E W S
+def valOf : (i : Option Instruction) → (b : Bool) → (tyOf i b).Dom M.Dom
   | some i, false => ρ i
   | some i, true => fun e ↦ ∃ x, ρ i x e
   | none, _ => id
@@ -63,7 +63,7 @@ def Head.ty (h : Head) : Ty Base := tyOf h.thematic h.implicit
 instruction `i`, and with its variable implicit the relation existentially closed,
 `λe. ∃x, ρ i x e`; expletive Voice denotes the identity
 ([alexiadou-anagnostopoulou-schaefer-2015]). -/
-def Head.denote (h : Head) : h.ty.Domain E W S := valOf ρ h.thematic h.implicit
+def Head.denote (h : Head) : h.ty.Dom M.Dom := valOf ρ h.thematic h.implicit
 
 /-- The rules by which a Voice head composes with its verb phrase: Functional Application,
 Predicate Modification, and Event Identification of a relation of individuals to eventualities
@@ -79,8 +79,8 @@ theorem binary_thematic (i : Instruction) :
 
 /-- Event Identification gives the head's relation conjoined with the verb phrase's predicate at
 the eventuality, the individual left open. -/
-theorem funMap_thematic (i : Instruction) (P : S.eventuality → Prop) :
-    EventIdentification.eval (Base.Dom E W S) (.left (x := .e) (s := .v))
+theorem funMap_thematic (i : Instruction) (P : M.eventuality → Prop) :
+    EventIdentification.eval M.Dom (.left (x := .e) (s := .v))
       (valOf ρ (some i) false) P = eventIdentification (ρ i) P :=
   rfl
 

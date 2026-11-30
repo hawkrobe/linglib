@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.List.OfFn
 public import Linglib.Core.Order.Interval.Basic
 public import Linglib.Syntax.CCG.Semantics
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Syntax.CCG.Invariant
 public import Linglib.Data.Examples.PickeringBarry1991
 public import Linglib.Data.Examples.Readers
@@ -531,28 +532,25 @@ instance (x : CCG.Cat Basic) (a : CCG.Cat.Arg Basic) (β : List (CCG.Cat.Arg Bas
 open Interpreter
 open CCG (LexEntry)
 
-/-- The type of individuals. -/
-abbrev ind : Ty Unit := .base ()
-
 /-- The semantic type of a basic category: a sentence denotes a truth value, a noun phrase and a
 prepositional phrase an individual, and an embedded question the property its wh-word
 abstracts. -/
-def atomTy : Basic → Ty Unit
+def atomTy : Basic → Ty Base
   | .S => .t
-  | .Q => ind ⇒ .t
-  | .NP => ind
-  | .PP => ind
+  | .Q => Ty.e ⇒ .t
+  | .NP => Ty.e
+  | .PP => Ty.e
 
 /-- The constants of the logical forms: the names; the transitive verbs, the paper's `saw(x,y)`
 and `talked-to(x,y)`, taking their object first; and *wonders*, which relates the property an
 embedded question denotes to an individual. -/
-inductive Const : Ty Unit → Type
-  | sue : Const ind
-  | john : Const ind
-  | mary : Const ind
-  | saw : Const (ind ⇒ ind ⇒ .t)
-  | talkedTo : Const (ind ⇒ ind ⇒ .t)
-  | wonders : Const ((ind ⇒ .t) ⇒ ind ⇒ .t)
+inductive Const : Ty Base → Type
+  | sue : Const Ty.e
+  | john : Const Ty.e
+  | mary : Const Ty.e
+  | saw : Const (Ty.e ⇒ Ty.e ⇒ .t)
+  | talkedTo : Const (Ty.e ⇒ Ty.e ⇒ .t)
+  | wonders : Const ((Ty.e ⇒ .t) ⇒ Ty.e ⇒ .t)
 
 local notation "Entry" => LexEntry String atomTy Const
 
@@ -659,7 +657,7 @@ theorem no_der82d (R : CCG.RuleSystem Basic) (w : String) (hw : w = "who" ∨ w 
 
 section Semantics
 
-variable {D : Unit → Type} (I : ∀ {ty : Ty Unit}, Const ty → ty.Dom D)
+variable {D : Base → Type} (I : ∀ {ty : Ty Base}, Const ty → ty.Dom D)
 
 -- (79), (81): in every model both derivations of *John saw Mary* mean `saw(John,Mary)`, the
 -- relation taking its object first.

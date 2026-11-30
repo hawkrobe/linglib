@@ -6,6 +6,7 @@ public import Linglib.Data.Examples.Ogihara1989
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Semantics.Composition.Constituency
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.PredicateAbstraction
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Events.Basic
@@ -453,66 +454,57 @@ theorem rule_generates_metBuyer :
 /-- The index of evaluation is a world and an interval. -/
 abbrev Index (W T : Type*) [LE T] := _root_.Index W (NonemptyInterval T)
 
-/-- The basic types: individuals, intervals and indices. -/
-inductive Atom
-  | e | i | s
-  deriving DecidableEq
-
-/-- The domains of the basic types. -/
-abbrev Dom (E W T : Type) [LE T] : Atom → Type
-  | .e => E
-  | .i => NonemptyInterval T
-  | .s => Index W T
-
-/-- The type of individuals. -/
-abbrev ent : Ty Atom := .base .e
+/-- The domains of a model: the individuals `E`, the indices as the worlds, and the intervals as
+the times. -/
+abbrev domains (E W T : Type) [LE T] : Domains :=
+  { entity := E, world := Index W T, time := NonemptyInterval T }
 
 /-- The type of propositions. -/
-abbrev prop : Ty Atom := .base .s ⇒ .t
+abbrev prop : Ty Base := .intens .t
 
 /-- The type of properties of individuals, of a verb phrase and of a noun. -/
-abbrev predicate : Ty Atom := ent ⇒ prop
+abbrev predicate : Ty Base := Ty.e ⇒ prop
 
 /-- The type of a noun phrase, a quantifier. -/
-abbrev quant : Ty Atom := predicate ⇒ prop
+abbrev quant : Ty Base := predicate ⇒ prop
 
 /-- The type of a clause before existential closure, a predicate of times. -/
-abbrev tensed : Ty Atom := .base .i ⇒ prop
+abbrev tensed : Ty Base := .i ⇒ prop
 
 /-- The rules of the fragment that are not Functional Application: the rule that joins a noun to
 its relative clause (7b), and the rule for a noun phrase raised to S (13a), which closes the
 clause it abstracts over. -/
-inductive Rule : Ty Atom → Ty Atom → Ty Atom → Type
+inductive Rule : Ty Base → Ty Base → Ty Base → Type
   /-- A noun and its relative clause. -/
   | relative : Rule predicate predicate predicate
   /-- A noun phrase raised to S. -/
-  | raising : Rule quant (ent ⇒ tensed) prop
+  | raising : Rule quant (Ty.e ⇒ tensed) prop
 
 /-- The translations of the two rules. -/
-@[simp] def Rule.eval (E W T : Type) [LE T] : {l r u : Ty Atom} → Rule l r u →
-    l.Dom (Dom E W T) → r.Dom (Dom E W T) → u.Dom (Dom E W T)
+@[simp] def Rule.eval (E W T : Type) [LE T] : {l r u : Ty Base} → Rule l r u →
+    l.Dom (domains E W T).Dom → r.Dom (domains E W T).Dom → u.Dom (domains E W T).Dom
   | _, _, _, .relative, N, S => fun x i ↦ N x i ∧ S x i
   | _, _, _, .raising, Q, R => Q fun x i ↦ ∃ t, R x t i
 
 /-- The rule of the two that applies to two types. -/
-def Rule.rules (l r : Ty Atom) : List (Σ u, Rule l r u) :=
+def Rule.rules (l r : Ty Base) : List (Σ u, Rule l r u) :=
   (if h : l = predicate ∧ r = predicate then
     [⟨predicate, by obtain ⟨rfl, rfl⟩ := h; exact .relative⟩]
   else []) ++
-  if h : l = quant ∧ r = (ent ⇒ tensed) then
+  if h : l = quant ∧ r = (Ty.e ⇒ tensed) then
     [⟨prop, by obtain ⟨rfl, rfl⟩ := h; exact .raising⟩]
   else []
 
 /-- The two rules, as a language over the types. -/
-@[reducible] def fragment : ManySorted.Language (Ty Atom) := .mk₂ (fun _ _ ↦ PEmpty) Rule
+@[reducible] def fragment : ManySorted.Language (Ty Base) := .mk₂ (fun _ _ ↦ PEmpty) Rule
 
-instance (E W T : Type) [LE T] : fragment.Structure (Ty.Dom (Dom E W T)) :=
+instance (E W T : Type) [LE T] : fragment.Structure (Ty.Dom (domains E W T).Dom) :=
   .mk₂ nofun (Rule.eval E W T)
 
 instance : fragment.LocallyFinite :=
   .mk₂ (fun _ ↦ []) Rule.rules nofun fun m ↦ by cases m <;> simp [Rule.rules]
 
-@[simp] theorem symbols_fragment (l r : Ty Atom) :
+@[simp] theorem symbols_fragment (l r : Ty Base) :
     ManySorted.Language.LocallyFinite.symbols (L := fragment) (.prod (.of l) (.of r)) =
       Rule.rules l r := rfl
 
@@ -584,7 +576,7 @@ variable (M)
 describes (3d, 4b, with 5 and 14); *woll*, the perfect and *earlier* quantify over a time of their
 own (3a, 3c, 16); a noun phrase is a quantifier (6b, 15, 8b) and a transitive verb takes one
 (10b); the complementizer closes its clause (9), as the relative pronoun does (12). -/
-def lex : Word → Σ a : Ty Atom, a.Dom (Dom E W T)
+def lex : Word → Σ a : Ty Base, a.Dom (domains E W T).Dom
   | .past n => ⟨prop ⇒ tensed, fun p t i ↦ t.Precedes i.time ∧ t ≤ M.ref n ∧ p ⟨i.world, t⟩⟩
   | .pres => ⟨prop ⇒ tensed, fun p t i ↦ t = M.speech ∧ p ⟨i.world, t⟩⟩
   | .null | .ru => ⟨prop ⇒ tensed, fun p t i ↦ t = i.time ∧ p ⟨i.world, t⟩⟩
@@ -600,20 +592,21 @@ def lex : Word → Σ a : Ty Atom, a.Dom (Dom E W T)
   | .a => ⟨predicate ⇒ quant, fun P Q i ↦ ∃ x, P x i ∧ Q x i⟩
   | .poss => ⟨quant ⇒ predicate ⇒ quant,
       fun Q P R i ↦ ∃ y, (∀ z, P z i ∧ Q (fun x ↦ M.poss x z) i ↔ z = y) ∧ R y i⟩
-  | .who => ⟨(ent ⇒ tensed) ⇒ predicate, fun R x i ↦ ∃ t, R x t i⟩
+  | .who => ⟨(Ty.e ⇒ tensed) ⇒ predicate, fun R x i ↦ ∃ t, R x t i⟩
   | .that => ⟨tensed ⇒ prop, fun S i ↦ ∃ t, S t i⟩
 
 /-- The rules: Functional Application, the two rules of the fragment, and abstraction over the
 index of a trace, a variable over individuals. -/
-abbrev rules : Interpreter ((application.sum fragment).withAbstraction fun _ ↦ ent) Node :=
-  (typeDriven (application.sum fragment)).withAbstraction fun _ ↦ ent
+abbrev rules : Interpreter ((application.sum fragment).withAbstraction fun _ ↦ Ty.e) Node :=
+  (typeDriven (application.sum fragment)).withAbstraction fun _ ↦ Ty.e
 
 /-- The translations of an LF, relative to an assignment: a word has its translation, and a trace
 is the quantifier of the individual of its index. -/
-def meanings (t : LF) : List (Σ a : Ty Atom, (ℕ → E) → a.Dom (Dom E W T)) :=
-  t.values rules (ManySorted.Language.withAbstraction.structure (Assignments.total (Dom E W T) fun
-      _ ↦ ent))
-    (W := fun a ↦ (ℕ → E) → a.Dom (Dom E W T)) id fun
+def meanings (t : LF) : List (Σ a : Ty Base, (ℕ → E) → a.Dom (domains E W T).Dom) :=
+  t.values rules
+    (ManySorted.Language.withAbstraction.structure
+      (Assignments.total (domains E W T).Dom fun _ ↦ Ty.e))
+    (W := fun a ↦ (ℕ → E) → a.Dom (domains E W T).Dom) id fun
     | .inl w => [⟨(M.lex w).1, fun _ ↦ (M.lex w).2⟩]
     | .inr n => [⟨quant, fun g P ↦ P (g n)⟩]
 
