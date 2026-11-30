@@ -51,7 +51,7 @@ variable {W Domain Const : Type*} [DecidableEq W] [DecidableEq Domain] [Fintype 
 individual's amount `μ w d` there, the cardinality `|P ∩ Q|` of the paper's numeral denotations. -/
 def amountModel (R : W → Finset W) (κ : W → Const → Domain) (μ : W → Domain → ℕ) :
     Model W Domain Const (Set ℕ) :=
-  .ofMonadic R κ fun w A d ↦ μ w d ∈ A
+  ⟨R, κ, fun w A d ↦ μ w d ∈ A⟩
 
 /-- The paper's translation of a numeral modified by `c`, said of `k`: a superlative is the split
 disjunction of the bare numeral and the strict comparative, *at least n* as *n or more* and *at most
@@ -238,7 +238,7 @@ theorem not_support_poss_three_fig15 : ¬ support fig14Model (.poss three) fig15
   obtain ⟨X, hX, hne, hsupp⟩ :=
     support_poss_iff.mp h (fig14Index.update .x .b) (by decide)
   obtain rfl : X = {wPaQb} := hne.subset_singleton_iff.mp <| by
-    simpa [fig14Model, amountModel, Model.ofMonadic, fig14Index] using hX
+    simpa [fig14Model, amountModel, fig14Index] using hX
   obtain ⟨d, hd, hP⟩ := hsupp _ (State.mem_modalLift.mpr ⟨Finset.mem_singleton_self _, rfl⟩)
   obtain rfl := Option.some.inj hd
   simp [fig14Model, amountModel, fig14Index, Index.world, wPaQb] at hP

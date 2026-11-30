@@ -236,7 +236,7 @@ private theorem exi_poss_atom_of_subset_extendUniversal
   simp only [Index.assign_update, Function.update_self, Option.some_inj] at hassign
   rw [← hassign] at hmem
   rw [Index.world_update] at hmem
-  -- hmem : d ∈ M.relInterp₁ P i₀.world
+  -- hmem : d ∈ M.pred i₀.world P
   refine support_exi_iff.mpr ⟨fun _ ↦ {d}, fun j _ ↦ Finset.singleton_nonempty d,
     support_poss_iff.mpr fun j hj ↦ ?_⟩
   obtain ⟨i, his, d'', hd'', hupd'⟩ := State.mem_extendFunctional.mp hj
