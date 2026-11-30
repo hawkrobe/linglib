@@ -20,6 +20,7 @@ disjunction is the pointwise sup `P ⊻ Q` of `Finset α`, so its closure proper
 ## Main definitions
 
 * `Team.flat`, `Team.ne`, `Team.nec`, `Team.poss`: the atoms, `NE` and modalities of BSML.
+* `Team.might`: the epistemic might operator, the teams with a non-empty part in a property.
 * `Team.biUnionHom`, `Team.possWitness`, `Team.necImage`, `Team.possLax`: the modal
   clauses of modal dependence and inclusion logic, and the quantifier clauses of QBSML.
 * `Team.conj`, `Team.disj`, `Team.flatPair`: bilateral conjunction and split disjunction on
@@ -31,6 +32,7 @@ disjunction is the pointwise sup `P ⊻ Q` of `Finset α`, so its closure proper
   `Team.possWitness_flat`, `Team.possLax_flat`, `Team.necImage_flat`: `flat` commutes with each
   connective.
 * `Team.poss_union`, `Team.nec_union`: the flat modalities send unions to split disjunctions.
+* `Team.might_eq_sups_univ`: `might P` is the split disjunction of `P ∩ ne` with every team.
 * `Team.compl_flatPair`, `Team.conj_flatPair`, `Team.disj_flatPair`,
   `Team.map_poss_nec_flatPair`: each bilateral connective sends flat pairs to flat pairs, and so
   do the pairs of image modalities.
@@ -38,8 +40,9 @@ disjunction is the pointwise sup `P ⊻ Q` of `Finset α`, so its closure proper
 ## Implementation notes
 
 `Team.nec R` lifts a property of successor sets pointwise, and `Team.poss R P` is
-`Team.nec R` of the upper closure of the non-empty teams in `P`, the teams with a non-empty part
-in `P`. `Team.necImage R` is a preimage under the `SupBotHom` `Team.biUnionHom R`, so its closure
+`Team.nec R (Team.might P)`: the relational possibility modality asks of each point's successor
+set what the epistemic might operator asks of the team itself.
+`Team.necImage R` is a preimage under the `SupBotHom` `Team.biUnionHom R`, so its closure
 lemmas are lattice-general ones. Points are left abstract: worlds for BSML, world–assignment
 indices for QBSML, assignments for first-order dependence logic; Aloni calls a team a "state".
 The anti-support of `ne` is `{∅}`.
@@ -53,6 +56,7 @@ The anti-support of `ne` is `{∅}`.
 * [anttila-2025] Anttila, Not Nothing: Nonemptiness in Team Semantics
 * [anttila-haggblom-yang-2025] Anttila, Häggblom and Yang, Axiomatizing modal inclusion logic
   and its variants
+* [anttila-knudstorp-2025] Anttila and Knudstorp, Convex Team Logics
 * [vaananen-2007] Väänänen, Dependence Logic: A New Approach to Independence Friendly Logic
 * [vaananen-2008] Väänänen, Modal Dependence Logic
 -/
@@ -79,10 +83,14 @@ each of its points is in `P`. -/
 def nec (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
   flat fun x ↦ R x ∈ P
 
+/-- The epistemic might operator holds of the teams with a non-empty part in `P`
+([anttila-knudstorp-2025]). -/
+def might (P : TeamProperty α) : TeamProperty α := ↑(upperClosure (P ∩ ne))
+
 /-- The flat possibility modality holds of a team when each of its points has a non-empty set of
 successors in `P`: it is `nec` of the teams with a non-empty part in `P`. -/
 def poss (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
-  nec R ↑(upperClosure (P ∩ ne))
+  nec R (might P)
 
 /-- The possibility modality of modal dependence logic holds of a team when a single team `Y` in
 `P` contains a successor of each of its points ([vaananen-2008] clause (T8), p. 245). -/
@@ -97,9 +105,16 @@ variable {p q : α → Prop} {P : TeamProperty α} {R : α → Finset α} {t : F
 
 @[simp] theorem mem_nec : t ∈ nec R P ↔ ∀ x ∈ t, R x ∈ P := Iff.rfl
 
+@[simp] theorem mem_might : t ∈ might P ↔ ∃ s ⊆ t, s.Nonempty ∧ s ∈ P :=
+  ⟨fun ⟨s, ⟨hP, hne⟩, hs⟩ ↦ ⟨s, hs, hne, hP⟩, fun ⟨s, hs, hne, hP⟩ ↦ ⟨s, ⟨hP, hne⟩, hs⟩⟩
+
+theorem isUpperSet_might (P : TeamProperty α) : IsUpperSet (might P) := (upperClosure _).upper
+
+theorem might_union (P Q : TeamProperty α) : might (P ∪ Q) = might P ∪ might Q := by
+  rw [might, might, might, Set.union_inter_distrib_right, upperClosure_union, UpperSet.coe_inf]
+
 @[simp] theorem mem_poss : t ∈ poss R P ↔ ∀ x ∈ t, ∃ s ⊆ R x, s.Nonempty ∧ s ∈ P :=
-  forall₂_congr fun _ _ ↦
-    ⟨fun ⟨s, ⟨hP, hne⟩, hs⟩ ↦ ⟨s, hs, hne, hP⟩, fun ⟨s, hs, hne, hP⟩ ↦ ⟨s, ⟨hP, hne⟩, hs⟩⟩
+  forall₂_congr fun _ _ ↦ mem_might
 
 @[simp] theorem mem_possWitness :
     t ∈ possWitness R P ↔ ∃ Y, (∀ x ∈ t, ∃ y ∈ Y, y ∈ R x) ∧ Y ∈ P := Iff.rfl
@@ -276,6 +291,11 @@ theorem mem_flat_sups_flat : t ∈ flat p ⊻ flat q ↔ ∀ x ∈ t, p x ∨ q 
 theorem flat_sups_flat (p q : α → Prop) : flat p ⊻ flat q = flat fun x ↦ p x ∨ q x :=
   Set.ext fun _ ↦ mem_flat_sups_flat
 
+/-- A team has a non-empty part in `P` exactly when it splits into such a part and a remainder:
+`might P` is `(P ∧ NE) ∨ ⊤`. -/
+theorem might_eq_sups_univ (P : TeamProperty α) : might P = (P ∩ ne) ⊻ Set.univ :=
+  (Set.sups_univ _).symm
+
 theorem nec_union (R : α → Finset α) (P Q : TeamProperty α) :
     nec R (P ∪ Q) = nec R P ⊻ nec R Q := by
   rw [nec, nec, nec, flat_sups_flat]; rfl
@@ -284,8 +304,7 @@ theorem nec_union (R : α → Finset α) (P Q : TeamProperty α) :
 behind `◇(φ ⩔ ψ) ≡ ◇φ ∨ ◇ψ` in [aloni-anttila-yang-2024]. -/
 theorem poss_union (R : α → Finset α) (P Q : TeamProperty α) :
     poss R (P ∪ Q) = poss R P ⊻ poss R Q := by
-  rw [poss, poss, poss, Set.union_inter_distrib_right, upperClosure_union, UpperSet.coe_inf,
-    nec_union]
+  rw [poss, poss, poss, might_union, nec_union]
 
 /-! ### `flat` commutes with the image modalities
 

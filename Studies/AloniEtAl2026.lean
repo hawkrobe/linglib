@@ -9,23 +9,32 @@ public import Mathlib.Data.Fintype.Order
 /-!
 # Aloni, Baltag, van Benthem, Bezhanishvili and Knudstorp (2026): teams, truthmakers, translations
 
-Bilateral state-based logic (BSL) evaluates a formula at a team, a set of classical valuations, by
-support and antisupport. Modal information logic (MIL) is a classical modal logic of
-join-semilattices, whose binary modality $\langle\mathrm{sup}\rangle$ is true at the joins of a
-point satisfying each argument; truthmaker conjunction [is this modality](##denote_tr) and
-so is BSL's disjunction. An entailment [holds in BSL exactly when its translation
-holds](##consequence_iff) in MIL over distributive semilattices, under a theory $\Gamma$ fixing the
-behaviour of the letters, and [likewise for inquisitive logic](##inquisitive_consequence_iff). The
-proof sends a point to the team of valuations defined by the points below it, which [carries a
-translation to its formula](##mem_den_tr) because it [lifts splits of teams](##exists_sup_eq).
-Distributivity [cannot be dropped](##M3.not_faithful).
+Bilateral state-based logic (BSL) evaluates a formula at a team, a finite set of classical
+valuations, by support and antisupport. Modal information logic (MIL) is a classical modal logic of
+join-semilattices whose binary modality $\langle\mathrm{sup}\rangle\varphi\psi$ is true at the joins
+$y \sqcup z$ of a point $y$ satisfying $\varphi$ and a point $z$ satisfying $\psi$. The verifiers of
+a truthmaker conjunction are given by this modality, and so are the teams supporting a BSL
+disjunction.
+
+We define the translations $\varphi^+$ and $\varphi^-$ of a BSL formula into MIL over the letters
+$p_+$ and $p_-$, with $p^\pm = H\langle\mathrm{sup}^*\rangle p_\pm$, and the theory $\Gamma$ that
+excludes gaps and partial gluts. An entailment $\varphi \models \psi$ holds in BSL exactly when
+$\Gamma, \varphi^+ \Vdash \psi^+$ holds over distributive semilattices, and likewise for
+modal-free inquisitive logic. The proof sends a point $x$ to the team $G(x)$ of the valuations
+defined by the points below $x$. Where $\Gamma$ holds, $G(y \sqcup z) = G(y) \cup G(z)$ and a
+split $G(x) = s \cup t$ lifts to a split $x = y \sqcup z$ with $G(y) = s$ and $G(z) = t$, so that
+$\varphi^+$ is true at $x$ exactly when $G(x)$ supports $\varphi$. On the powerset of the
+valuations $G$ is the identity. On the lattice $M_3$, which is not distributive, the translation
+of $p \lor p \models p$ fails.
 
 ## Implementation notes
 
 Truth sets are mathlib's operations on `Set S`: $\langle\mathrm{sup}\rangle$ is `⊻`,
 $\langle\mathrm{sup}^*\rangle$ is `supClosure`, and `MIL.P` is `upperClosure`, the inexact
 verification of truthmaker semantics. Support and antisupport form a pair in the product bilattice
-`⊙`, as do verifiers and falsifiers. The forth condition is proved from `Defines.of_le`, without
+`⊙`, as do verifiers and falsifiers. BSL's `♦` is the epistemic might operator `Team.might`, whose
+support clause is the disjunction clause with every team as second argument, as `P` is
+$\langle\mathrm{sup}\rangle\varphi\top$. The forth condition is proved from `Defines.of_le`, without
 the paper's decomposition of a point into parts defining valuations; only the back condition and
 the atomic cases use the decomposition. The fullness model is the whole powerset rather than that
 of the team, since a translation inspects only the points below its point of evaluation.
@@ -142,13 +151,13 @@ variable [Fintype Atom]
 /-- The bilateral meaning of a BSL formula: `pro` is the set of teams supporting it and `con` the
 set of teams antisupporting it. A team supports `♦φ` when a nonempty subteam supports `φ`. -/
 def den : Formula Atom → Team.TeamProperty (Atom → Bool) ⊙ Team.TeamProperty (Atom → Bool)
-  | atom p => .mk (Team.flat (· p = true)) (Team.flat (· p = false))
+  | atom p => Team.flatPair (· p = true)
   | bot => .mk {∅} Set.univ
   | ne => .mk Team.ne {∅}
   | neg φ => (φ.den)ᶜ
   | disj φ ψ => Team.disj φ.den ψ.den
   | conj φ ψ => Team.conj φ.den ψ.den
-  | diamond φ => .mk ↑(upperClosure (φ.den.pro ∩ Team.ne)) φ.den.con
+  | diamond φ => .mk (Team.might φ.den.pro) φ.den.con
 
 end Formula
 
@@ -243,6 +252,11 @@ noncomputable def G (V : Atom × Bool → Set S) (x : S) : Finset (Atom → Bool
 theorem G_mono : Monotone (G V) := fun _ _ h _ hv ↦
   let ⟨w, hw, hd⟩ := mem_G.1 hv
   mem_G.2 ⟨w, hw.trans h, hd⟩
+
+/-- `G` as a monotone map. -/
+noncomputable def gOrderHom (V : Atom × Bool → Set S) : S →o Finset (Atom → Bool) := ⟨G V, G_mono⟩
+
+@[simp] theorem coe_gOrderHom : ⇑(gOrderHom V) = G V := rfl
 
 theorem mem_den_nePos :
     x ∈ den V nePos ↔ ∀ p, ¬ (x ∈ den V (lit p true) ∧ x ∈ den V (lit p false)) := by
@@ -460,7 +474,8 @@ team of the point supports the formula, and likewise for antisupport. -/
 theorem mem_den_tr (φ : Formula Atom) (hy : y ∈ den V gamma) :
     (y ∈ den V φ.trPos ↔ G V y ∈ φ.den.pro) ∧ (y ∈ den V φ.trNeg ↔ G V y ∈ φ.den.con) := by
   induction φ generalizing y with
-  | atom p => exact ⟨mem_den_lit_iff_G_mem hy, mem_den_lit_iff_G_mem hy⟩
+  | atom p =>
+    exact ⟨mem_den_lit_iff_G_mem hy, (mem_den_lit_iff_G_mem hy).trans (by simp [Formula.den])⟩
   | bot => exact ⟨mem_den_neNeg_iff_G_eq_empty hy, iff_of_true (by simp [Formula.trNeg]) trivial⟩
   | ne => exact ⟨mem_den_nePos_iff_G_nonempty hy, mem_den_neNeg_iff_G_eq_empty hy⟩
   | neg φ ih => exact (ih hy).symm
@@ -472,14 +487,10 @@ theorem mem_den_tr (φ : Formula Atom) (hy : y ∈ den V gamma) :
       mem_sups_iff hy (fun _ hz ↦ (ih₁ hz).2) fun _ hz ↦ (ih₂ hz).2⟩
   | diamond φ ih =>
     refine ⟨?_, (ih hy).2⟩
-    simp only [Formula.trPos, MIL.den_P, Formula.den, SetLike.mem_coe, mem_upperClosure]
-    refine ⟨fun ⟨a, ha, hax⟩ ↦ ?_, fun ⟨s, ⟨hφ, hne⟩, hs⟩ ↦ ?_⟩
-    · have hreg := isLowerSet_den_gamma hax hy
-      obtain ⟨hne, hφ⟩ := MIL.mem_den_and.1 ha
-      exact ⟨G V a, ⟨(ih hreg).1.1 hφ, (mem_den_nePos_iff_G_nonempty hreg).1 hne⟩, G_mono hax⟩
-    · obtain ⟨a, ha, rfl⟩ := exists_G_eq hy hs
-      have hreg := isLowerSet_den_gamma ha hy
-      exact ⟨a, MIL.mem_den_and.2 ⟨(mem_den_nePos_iff_G_nonempty hreg).2 hne, (ih hreg).1.2 hφ⟩, ha⟩
+    change y ∈ den V (.and nePos φ.trPos) ⊻ den V .top ↔ G V y ∈ Team.might φ.den.pro
+    rw [MIL.den_top, Team.might_eq_sups_univ]
+    exact mem_sups_iff hy (fun z hz ↦ MIL.mem_den_and.trans <|
+      (and_congr (mem_den_nePos_iff_G_nonempty hz) (ih hz).1).trans and_comm) fun _ _ ↦ by simp
 
 end Distrib
 
@@ -535,18 +546,21 @@ theorem G_teamVal [Nonempty Atom] (t : Finset (Atom → Bool)) : G teamVal t = t
   · exact absurd (mem_den_neNeg.2 fun p ↦ by simp) hd.notMem_den_neNeg
   · exact (funext fun p ↦ (hd' p (v p)).2 rfl w hw : w = v) ▸ hw
 
+-- equation (2): on the powerset, a translation is true at the teams supporting its formula
+theorem den_tr_teamVal [Nonempty Atom] (φ : Formula Atom) :
+    den teamVal φ.trPos = φ.den.pro ∧ den teamVal φ.trNeg = φ.den.con :=
+  ⟨Set.ext fun t ↦ by simpa only [G_teamVal] using (mem_den_tr φ (mem_den_gamma_teamVal t)).1,
+    Set.ext fun t ↦ by simpa only [G_teamVal] using (mem_den_tr φ (mem_den_gamma_teamVal t)).2⟩
+
 /-- Theorem 4.15: an entailment holds in BSL exactly when its translation holds under $\Gamma$ in
 every distributive semilattice model. -/
 theorem consequence_iff [Nonempty Atom] (φ ψ : Formula Atom) :
     φ.den.pro ⊆ ψ.den.pro ↔
       ∀ (S : Type u) [SemilatticeSup S] [IsDistribSemilatticeSup S] (V : Atom × Bool → Set S),
-        den V gamma ∩ den V φ.trPos ⊆ den V ψ.trPos := by
-  refine ⟨fun h S _ _ V x ⟨hΓ, hφ⟩ ↦ (mem_den_tr ψ hΓ).1.2 (h ((mem_den_tr φ hΓ).1.1 hφ)),
-    fun h t ht ↦ ?_⟩
-  have hΓ := mem_den_gamma_teamVal t
-  have key (χ : Formula Atom) : t ∈ den teamVal χ.trPos ↔ t ∈ χ.den.pro := by
-    simpa only [G_teamVal] using (mem_den_tr χ hΓ).1
-  exact (key ψ).1 (h _ teamVal ⟨hΓ, (key φ).2 ht⟩)
+        den V gamma ∩ den V φ.trPos ⊆ den V ψ.trPos :=
+  ⟨fun h _ _ _ _ _ ⟨hΓ, hφ⟩ ↦ (mem_den_tr ψ hΓ).1.2 (h ((mem_den_tr φ hΓ).1.1 hφ)), fun h t ht ↦
+    (den_tr_teamVal ψ).1.subset
+      (h _ teamVal ⟨mem_den_gamma_teamVal t, (den_tr_teamVal φ).1.superset ht⟩)⟩
 
 end Fullness
 
@@ -562,12 +576,27 @@ theorem free_choice (α β : Formula Atom) :
     (diamond (disj (conj α ne) (conj β ne))).den.pro ⊆ (diamond α).den.pro ∧
       (neg (diamond (disj (conj α ne) (conj β ne)))).den.pro ⊆ (neg (diamond α)).den.pro := by
   refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · obtain ⟨s, ⟨hs, -⟩, hst⟩ := mem_upperClosure.1 ht
+  · obtain ⟨s, hst, -, hs⟩ := Team.mem_might.1 ht
     obtain ⟨a, ⟨haα, hane⟩, b, -, rfl⟩ := Set.mem_sups.1 hs
-    exact mem_upperClosure.2 ⟨a, ⟨haα, hane⟩, le_sup_left.trans hst⟩
+    exact Team.mem_might.2 ⟨a, le_sup_left.trans hst, hane, haα⟩
   · obtain ⟨a, ha, b, rfl, hab⟩ := Set.mem_sups.1 ht.1
     have hat : a = t := by simpa using hab
     exact hat ▸ ha
+
+open Formula in
+-- §4.3: `φ ∨ ¬φ` and `ψ ∨ ¬ψ` differ in support for `φ = p ∧ NE` and `ψ = q ∧ NE`
+theorem den_disj_neg_ne {p q : Atom} (hpq : p ≠ q) :
+    (disj (conj (atom p) ne) (neg (conj (atom p) ne))).den.pro ≠
+      (disj (conj (atom q) ne) (neg (conj (atom q) ne))).den.pro := fun h ↦ by
+  classical
+  let v : Atom → Bool := fun a ↦ decide (a = p)
+  have hv : ({v} : Finset (Atom → Bool)) ∈
+      (disj (conj (atom p) ne) (neg (conj (atom p) ne))).den.pro :=
+    Set.mem_sups.2 ⟨{v}, ⟨by simp [Formula.den, v], by simp [Formula.den]⟩, ∅,
+      Set.mem_sups.2 ⟨∅, by simp [Formula.den], ∅, rfl, rfl⟩, by simp⟩
+  obtain ⟨a, ⟨ha, w, hw⟩, b, -, hab⟩ := Set.mem_sups.1 (h ▸ hv)
+  have hwv : w = v := Finset.mem_singleton.1 (hab ▸ Finset.mem_union_left b hw)
+  exact hpq.symm (by simpa [hwv, v] using ha w hw)
 
 -- footnote 11: support and antisupport sets are weak ideals, closed under joins and convex
 theorem supClosed_ordConnected_den (φ : Formula Atom) :
@@ -591,8 +620,8 @@ theorem supClosed_ordConnected_den (φ : Formula Atom) :
     exact ⟨⟨ih₁.1.1.inter ih₂.1.1, ih₁.1.2.inter ih₂.1.2⟩,
       ih₁.2.1.sups ih₂.2.1, ih₁.2.2.sups ih₂.2.2 ih₁.2.1 ih₂.2.1⟩
   | diamond φ ih =>
-    exact ⟨⟨fun a ha b _ ↦ (upperClosure _).upper le_sup_left ha,
-      (upperClosure _).upper.ordConnected⟩, ih.2⟩
+    exact ⟨⟨fun a ha b _ ↦ Team.isUpperSet_might _ le_sup_left ha,
+      (Team.isUpperSet_might _).ordConnected⟩, ih.2⟩
 
 -- footnote 11: the support sets of BSL are regular propositions in Fine's sense
 theorem isRegular_den [DecidableEq Atom] (φ : Formula Atom) :
@@ -650,6 +679,11 @@ theorem mem_den_inqTr {S : Type*} [SemilatticeSup S] [IsDistribSemilatticeSup S]
   | nec _ => exact hφ.elim
   | ent _ => exact hφ.elim
 
+theorem den_inqTr_teamVal {φ : Inquisitive.Formula Atom} (hφ : φ.IsModalFree) :
+    den teamVal (inqTr φ) = Inquisitive.support inqModel φ :=
+  Set.ext fun t ↦ by
+    simpa only [G_teamVal, SetLike.mem_coe] using mem_den_inqTr hφ (mem_den_gamma_teamVal t)
+
 /-- §4.8: an entailment between modal-free formulas holds in inquisitive logic exactly when its
 translation holds under $\Gamma$ in every distributive semilattice model. -/
 theorem inquisitive_consequence_iff {φ ψ : Inquisitive.Formula Atom} (hφ : φ.IsModalFree)
@@ -657,14 +691,10 @@ theorem inquisitive_consequence_iff {φ ψ : Inquisitive.Formula Atom} (hφ : φ
     (Inquisitive.support inqModel φ : Set (Finset (Atom → Bool))) ⊆
         Inquisitive.support inqModel ψ ↔
       ∀ (S : Type u) [SemilatticeSup S] [IsDistribSemilatticeSup S] (V : Atom × Bool → Set S),
-        den V gamma ∩ den V (inqTr φ) ⊆ den V (inqTr ψ) := by
-  refine ⟨fun h S _ _ V x ⟨hΓ, hx⟩ ↦ (mem_den_inqTr hψ hΓ).2 (h ((mem_den_inqTr hφ hΓ).1 hx)),
-    fun h t ht ↦ ?_⟩
-  have hΓ := mem_den_gamma_teamVal t
-  have key {χ : Inquisitive.Formula Atom} (hχ : χ.IsModalFree) :
-      t ∈ den teamVal (inqTr χ) ↔ t ∈ Inquisitive.support inqModel χ := by
-    simpa only [G_teamVal] using mem_den_inqTr hχ hΓ
-  exact (key hψ).1 (h _ teamVal ⟨hΓ, (key hφ).2 ht⟩)
+        den V gamma ∩ den V (inqTr φ) ⊆ den V (inqTr ψ) :=
+  ⟨fun h _ _ _ _ _ ⟨hΓ, hx⟩ ↦ (mem_den_inqTr hψ hΓ).2 (h ((mem_den_inqTr hφ hΓ).1 hx)),
+    fun h t ht ↦ (den_inqTr_teamVal hψ).subset
+      (h _ teamVal ⟨mem_den_gamma_teamVal t, (den_inqTr_teamVal hφ).superset ht⟩)⟩
 
 end Inquisitive
 
