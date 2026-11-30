@@ -18,7 +18,8 @@ the successors of the team as a whole: `Team.necImage R P` that their union be i
 * `Team.nec`, `Team.poss`: the flat modalities, those of BSML.
 * `Team.biUnionHom`, `Team.necImage`, `Team.possLax`: the union of the successor sets and the image
   modalities, those of modal dependence and inclusion logic and of the quantifiers of QBSML.
-* `Team.IsStateBased`: every point of a team sees exactly the team.
+* `Team.IsStateBased`, `Team.IsIndisputable`: every point of a team sees exactly the team, or
+  all of them see the same points.
 
 ## Main results
 
@@ -89,6 +90,26 @@ def IsStateBased (R : α → Finset α) (t : Finset α) : Prop :=
 
 instance [DecidableEq α] (R : α → Finset α) (t : Finset α) : Decidable (IsStateBased R t) :=
   inferInstanceAs (Decidable (∀ w ∈ t, _))
+
+/-- `R` is indisputable on the team `t` when all points of `t` see the same points
+([aloni-2022] Definition 5). -/
+def IsIndisputable (R : α → Finset α) (t : Finset α) : Prop :=
+  ∀ w ∈ t, ∀ v ∈ t, R w = R v
+
+theorem IsStateBased.isIndisputable (h : IsStateBased R t) : IsIndisputable R t :=
+  fun w hw v hv ↦ (h w hw).trans (h v hv).symm
+
+/-- On a team a state-based relation feeds to itself, a non-empty part in `P` is a possibility
+of `P`. -/
+theorem IsStateBased.mem_poss (h : IsStateBased R t) (ht : t ∈ might P) : t ∈ poss R P :=
+  fun w hw ↦ show R w ∈ might P by rw [h w hw]; exact ht
+
+/-- Under an indisputable relation, a possibility throughout a non-empty part of a team is a
+possibility throughout the team. -/
+theorem IsIndisputable.mem_poss {s : Finset α} (h : IsIndisputable R t) (hst : s ⊆ t)
+    (hs : s.Nonempty) (hP : s ∈ poss R P) : t ∈ poss R P :=
+  let ⟨v, hv⟩ := hs
+  fun w hw ↦ show R w ∈ might P by rw [h w hw v (hst hv)]; exact hP v hv
 
 /-! ### The image modalities -/
 
