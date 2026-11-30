@@ -12,13 +12,25 @@ public import Linglib.Logic.Modal.Index
 # Historical alternatives
 
 The *historical alternatives* of a world at a time are the worlds historically equivalent to it
-at that time in a T × W frame. This file defines them (`TWFrame.alternatives`), the modal bases
-that pair them with the times of a tense cell (`TWFrame.orientedBase`), and settledness of a
-property over a common ground (`TWFrame.IsSettled`). The alternatives of a world
-[shrink as time advances](##Temporal.TWFrame.alternatives_anti). A property is settled when it
-or its negation is [historically necessary](##Temporal.TWFrame.isSettled_iff) at each world of
-the common ground; it then [stays settled](##Temporal.TWFrame.IsSettled.mono) and is
-[historically possible only where it holds](##Temporal.TWFrame.IsSettled.diamond_iff).
+at that time in a T × W frame. This file defines them, the modal bases that pair them with the
+times of a tense cell, and settledness of a property over a common ground. The alternatives of a
+world shrink as time advances. A property is settled when it or its negation is historically
+necessary at each world of the common ground; it then stays settled and is historically possible
+only where it holds.
+
+## Main definitions
+
+* `Temporal.TWFrame.alternatives`: the historical alternatives of a world at a time.
+* `Temporal.TWFrame.orientedBase`: historical alternatives at the times of a tense cell.
+* `Temporal.TWFrame.IsSettled`: a property on which every world of a common ground agrees with
+  its historical alternatives.
+
+## Main results
+
+* `Temporal.TWFrame.alternatives_anti`: alternatives shrink as time advances.
+* `Temporal.TWFrame.isSettled_iff`: a property is settled when it or its negation is
+  historically necessary.
+* `Temporal.TWFrame.IsSettled.mono`: a settled property stays settled.
 
 ## References
 
@@ -56,11 +68,6 @@ variable {F}
 @[simp] theorem mem_alternatives : v ∈ F.alternatives ⟨w, t⟩ ↔ F.sim t w v := Iff.rfl
 
 theorem mem_alternatives_self : w ∈ F.alternatives ⟨w, t⟩ := (F.sim t).refl' w
-
-omit F in
-@[simp] theorem sim_ofDatedFacts {Fact : Type*} {time : Fact → T} {holds : W → Fact → Prop} :
-    (ofDatedFacts time holds).sim t w v ↔ ∀ f, time f ≤ t → (holds w f ↔ holds v f) :=
-  Iff.rfl
 
 /-- A historical alternative of a world has the same historical alternatives. -/
 theorem alternatives_eq_of_mem (h : v ∈ F.alternatives ⟨w, t⟩) :

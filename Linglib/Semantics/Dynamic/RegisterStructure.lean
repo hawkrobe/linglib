@@ -34,8 +34,8 @@ cylindrification is the weakest precondition of `[r]`.
   idempotent and commute; with the `SetRel.IsRefl`, `IsSymm` and `IsTrans` instances, each is an
   equivalence.
 * `Update.preimage_randomAssign`, `Update.core_randomAssign`, `Update.dom_randomAssign_comp`: the
-  weakest precondition of `[r]` is cylindrification and its dual the universal; an existential is true
-  where the cylindrification of its scope's truth set is.
+  weakest precondition of `[r]` is cylindrification and its dual the universal; an existential is
+  true where the cylindrification of its scope's truth set is.
 * `Update.commute_test_randomAssign_iff`: a test commutes with `[r]` exactly when `r` is outside
   the dimension set of its condition.
 * `Update.box_comp_box`: two boxes in sequence are one box over the union of their registers
