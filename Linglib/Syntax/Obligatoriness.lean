@@ -9,6 +9,7 @@ public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.BoundedOrder.Basic
 public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Basic
+public import Mathlib.Order.WithBot
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -28,6 +29,7 @@ two zones, the contexts where the element is required and those where it may occ
 * `Obligatoriness`, with its linear order from `excluded` to `obligatory`.
 * `Obligatoriness.amounts`: the amounts of the element a grammar admits.
 * `Obligatoriness.required`, `Obligatoriness.possible`: the zones of a distribution.
+* `Obligatoriness.cutoff`: the distribution given by two cut-offs along a linear order.
 
 ## Main results
 
@@ -35,6 +37,8 @@ two zones, the contexts where the element is required and those where it may occ
   most that can be supplied is more than none.
 * `Obligatoriness.monotone_iff`: a distribution rises along an order iff both zones are upper sets.
 * `Obligatoriness.eq_of_required_eq_of_possible_eq`: the zones determine the distribution.
+* `Obligatoriness.monotone_iff_exists_cutoff`: along a well-order the rising distributions are
+  those given by two cut-offs.
 
 ## References
 
@@ -157,6 +161,59 @@ theorem eq_of_required_eq_of_possible_eq {ν : C → Obligatoriness} (hr : requi
   have hp := Set.ext_iff.1 hp c
   simp only [mem_required, mem_possible] at hr hp
   cases hμ : μ c <;> cases hν : ν c <;> simp_all
+
+/-! ### Cut-offs
+
+Along a linear order a rising distribution is given by two cut-offs, the point from which the
+element is obligatory and the point from which it is possible, either of which may lie beyond
+the order. -/
+
+section Cutoff
+
+variable [LinearOrder C]
+
+/-- The distribution obligatory from `o` up and optional from `f` up to there, the cut-offs being
+points of the order or, as `⊤`, beyond it. -/
+def cutoff (o f : WithTop C) (c : C) : Obligatoriness :=
+  if o ≤ c then .obligatory else if f ≤ c then .optional else .excluded
+
+variable {o f : WithTop C}
+
+@[simp] theorem required_cutoff : required (cutoff o f) = {c : C | o ≤ c} := by
+  ext c; simp only [mem_required, cutoff, Set.mem_ofPred_eq]; split_ifs <;> simp [*]
+
+@[simp] theorem possible_cutoff : possible (cutoff o f) = {c : C | o ≤ c ∨ f ≤ c} := by
+  ext c; simp only [mem_possible, cutoff, Set.mem_ofPred_eq]; split_ifs <;> simp [*]
+
+theorem monotone_cutoff : Monotone (cutoff o f) := by
+  refine monotone_iff.2 ⟨?_, ?_⟩
+  · rw [required_cutoff]
+    exact fun a b h h' ↦ le_trans h' (WithTop.coe_le_coe.2 h)
+  · rw [possible_cutoff]
+    exact fun a b h h' ↦ h'.imp (le_trans · (WithTop.coe_le_coe.2 h))
+      (le_trans · (WithTop.coe_le_coe.2 h))
+
+private theorem exists_setOf_le {s : Set C} [WellFoundedLT C] (h : IsUpperSet s) :
+    ∃ a : WithTop C, s = {c : C | a ≤ c} := by
+  rcases h.eq_empty_or_Ici with rfl | ⟨a, rfl⟩
+  · exact ⟨⊤, by simp⟩
+  · exact ⟨a, by ext; simp⟩
+
+/-- Along a well-order the rising distributions are those given by two cut-offs. -/
+theorem monotone_iff_exists_cutoff [WellFoundedLT C] :
+    Monotone μ ↔ ∃ o f : WithTop C, μ = cutoff o f := by
+  refine ⟨fun h ↦ ?_, fun ⟨o, f, h⟩ ↦ h ▸ monotone_cutoff⟩
+  obtain ⟨hr, hp⟩ := monotone_iff.1 h
+  obtain ⟨o, ho⟩ := exists_setOf_le hr
+  obtain ⟨f, hf⟩ := exists_setOf_le hp
+  refine ⟨o, f, eq_of_required_eq_of_possible_eq (by simp [ho]) ?_⟩
+  rw [possible_cutoff, hf]
+  ext c
+  have := ho ▸ required_subset_possible (μ := μ)
+  simp only [Set.mem_ofPred_eq]
+  exact ⟨.inr, fun h ↦ h.elim (fun h ↦ by simpa [hf] using this h) id⟩
+
+end Cutoff
 
 end Distribution
 
