@@ -31,7 +31,7 @@ prejacent has others, with weaker presuppositions.
 
 ## Main definitions
 
-* `Crnic2026b.exhaustive`: the exhaustive inference of a sentence over a resource domain.
+* `Crnic2026b.exhaustiveInference`: the exhaustive inference of a sentence over a resource domain.
 * `Crnic2026b.only`, `Crnic2026b.pex`: *only* and the presuppositional `exh`.
 * `Crnic2026b.Economy`, `Crnic2026b.Weakening`: the constraints on the domain of `exh`.
 
@@ -102,11 +102,11 @@ variable {ι W : Type*} (F R : Set ι) (S : ι → Set W)
 /-- The exhaustive inference of the sentence `S X`, whose focus alternatives are the `S Y` for
 `Y ∈ F`, over the resource domain `R`: no innocently excludable alternative built on a member of
 `R` holds. -/
-def exhaustive (X : ι) : Set W := excludesIE (S '' F) (S X) (S '' R)
+def exhaustiveInference (X : ι) : Set W := excludesIE (S '' F) (S X) (S '' R)
 
 /-- (9): `exh` over the sentence `S X` presupposes its exhaustive inference over the domain `R`
-and asserts `S X`, the partial `pex^{IE}` over the alternatives `S Y` for `Y ∈ F`. -/
-noncomputable abbrev pex (X : ι) : W → Trivalent := pexIEPartial (S '' F) (S X) (S '' R)
+and asserts `S X`: `pex^{IE}` over the alternatives `S Y` for `Y ∈ F`. -/
+noncomputable abbrev pex (X : ι) : W → Trivalent := pexIE (S '' F) (S X) (S '' R)
 
 /-- (108): the Economy Constraint licenses `exh` only where its sister does not entail the
 accommodated meaning of the result. -/
@@ -114,13 +114,13 @@ def Economy (X : ι) : Prop := ¬ S X ⊆ Trivalent.posExt (pex F R S X)
 
 variable {F R S} {X Y : ι} {x w : W}
 
-theorem mem_exhaustive (hx : x ∈ exh (S '' F) (S X)) :
-    w ∈ exhaustive F R S X ↔ ∀ Y ∈ F, S Y ∈ S '' R → w ∈ S Y → x ∈ S Y := by
-  simp only [exhaustive, mem_excludesIE_iff_of_mem_exh hx, forall_mem_image]
+theorem mem_exhaustiveInference (hx : x ∈ exh (S '' F) (S X)) :
+    w ∈ exhaustiveInference F R S X ↔ ∀ Y ∈ F, S Y ∈ S '' R → w ∈ S Y → x ∈ S Y := by
+  simp only [exhaustiveInference, mem_excludesIE_iff_of_mem_exh hx, forall_mem_image]
 
-theorem mem_exhaustive_of_subset (hx : x ∈ exh (S '' F) (S X)) (hR : R ⊆ F) :
-    w ∈ exhaustive F R S X ↔ ∀ Y ∈ R, w ∈ S Y → x ∈ S Y := by
-  refine (mem_exhaustive hx).trans ⟨fun h Y hY ↦ h Y (hR hY) (mem_image_of_mem S hY), ?_⟩
+theorem mem_exhaustiveInference_of_subset (hx : x ∈ exh (S '' F) (S X)) (hR : R ⊆ F) :
+    w ∈ exhaustiveInference F R S X ↔ ∀ Y ∈ R, w ∈ S Y → x ∈ S Y := by
+  refine (mem_exhaustiveInference hx).trans ⟨fun h Y hY ↦ h Y (hR hY) (mem_image_of_mem S hY), ?_⟩
   rintro h Y' - ⟨Y, hY, he⟩ hw
   rw [← he] at hw ⊢
   exact h Y hY hw
@@ -134,15 +134,15 @@ theorem pex_eq_condEvent (hx : x ∈ exh (S '' F) (S X)) (hR : R ⊆ F) :
     pex F R S X = Trivalent.condEvent (fun w ↦ ∀ Y ∈ R, w ∈ S Y → x ∈ S Y) (· ∈ S X) := by
   funext w
   have h (w : W) : w ∈ excludesIE (S '' F) (S X) (S '' R) ↔ ∀ Y ∈ R, w ∈ S Y → x ∈ S Y :=
-    mem_exhaustive_of_subset hx hR
-  simp only [pexIEPartial, Trivalent.condEvent_apply, h]
+    mem_exhaustiveInference_of_subset hx hR
+  simp only [pexIE, Trivalent.condEvent_apply, h]
 
 theorem mem_posExt_pex :
-    w ∈ Trivalent.posExt (pex F R S X) ↔ w ∈ exhaustive F R S X ∧ w ∈ S X :=
-  pexIEPartial_eq_true_iff
+    w ∈ Trivalent.posExt (pex F R S X) ↔ w ∈ exhaustiveInference F R S X ∧ w ∈ S X :=
+  pexIE_eq_true_iff
 
 theorem not_economy_empty : ¬ Economy F ∅ S X := fun h ↦
-  h fun _ hw ↦ pexIEPartial_eq_true_iff.2 ⟨by simp, hw⟩
+  h fun _ hw ↦ pexIE_eq_true_iff.2 ⟨by simp, hw⟩
 
 end Exhaustive
 
@@ -150,21 +150,23 @@ section Iterated
 
 variable {W : Type*} {F C : Set W} {S : W → Set W} {X Y : W}
 
-theorem self_mem_exhaustive (hX : X ∈ exh (S '' F) (S X)) : X ∈ exhaustive F C S X :=
-  (mem_exhaustive hX).2 fun _ _ _ h ↦ h
+theorem self_mem_exhaustiveInference (hX : X ∈ exh (S '' F) (S X)) :
+    X ∈ exhaustiveInference F C S X :=
+  (mem_exhaustiveInference hX).2 fun _ _ _ h ↦ h
 
-theorem exhaustive_subset_exhaustive_iff (hX : X ∈ exh (S '' F) (S X))
+theorem exhaustiveInference_subset_iff (hX : X ∈ exh (S '' F) (S X))
     (hY : Y ∈ exh (S '' F) (S Y)) :
-    exhaustive F C S X ⊆ exhaustive F C S Y ↔ X ∈ exhaustive F C S Y :=
-  ⟨fun h ↦ h (self_mem_exhaustive hX), fun h _ hw ↦ (mem_exhaustive hY).2 fun Z hZ hZC hwZ ↦
-    (mem_exhaustive hY).1 h Z hZ hZC ((mem_exhaustive hX).1 hw Z hZ hZC hwZ)⟩
+    exhaustiveInference F C S X ⊆ exhaustiveInference F C S Y ↔ X ∈ exhaustiveInference F C S Y :=
+  ⟨fun h ↦ h (self_mem_exhaustiveInference hX), fun h _ hw ↦
+    (mem_exhaustiveInference hY).2 fun Z hZ hZC hwZ ↦
+    (mem_exhaustiveInference hY).1 h Z hZ hZC ((mem_exhaustiveInference hX).1 hw Z hZ hZC hwZ)⟩
 
 -- a sentence built on its least world has an exhaustive inference built on its least world
-theorem self_mem_exh_exhaustive (hS : ∀ X, X ∈ exh (S '' F) (S X)) (X : W) :
-    X ∈ exh (exhaustive F C S '' F) (exhaustive F C S X) :=
-  ⟨self_mem_exhaustive (hS X), by
+theorem self_mem_exh_exhaustiveInference (hS : ∀ X, X ∈ exh (S '' F) (S X)) (X : W) :
+    X ∈ exh (exhaustiveInference F C S '' F) (exhaustiveInference F C S X) :=
+  ⟨self_mem_exhaustiveInference (hS X), by
     rintro _ ⟨Y, -, rfl⟩ hY
-    exact (exhaustive_subset_exhaustive_iff (hS X) (hS Y)).2 hY⟩
+    exact (exhaustiveInference_subset_iff (hS X) (hS Y)).2 hY⟩
 
 end Iterated
 
@@ -176,7 +178,7 @@ variable {α : Type*} (F C R : Set (Finset α))
 
 /-- (8): *only*, over the focus alternatives `F` with resource domain `C`, asserts the exhaustive
 inference of its prejacent, that every atom of the plurality `X` holds. -/
-def only (X : Finset α) : Set (Finset α) := exhaustive F C Ici X
+def only (X : Finset α) : Set (Finset α) := exhaustiveInference F C Ici X
 
 /-- (10): `exh` over the *only*-sentence. -/
 noncomputable abbrev exhOnly (X : Finset α) : Finset α → Trivalent := pex F R (only F C) X
@@ -194,8 +196,8 @@ theorem mem_IE_Ici_iff {X Y : Finset α} (hY : Y ∈ F) :
 variable {F C} {X Y w : Finset α}
 
 theorem mem_only : w ∈ only F C X ↔ ∀ Z ∈ F ∩ C, Z ⊆ w → Z ⊆ X := by
-  simp only [only, mem_exhaustive (mem_exh_Ici X), Ici_injective.mem_set_image, mem_inter_iff,
-    and_imp, mem_Ici]
+  simp only [only, mem_exhaustiveInference (mem_exh_Ici X), Ici_injective.mem_set_image,
+    mem_inter_iff, and_imp, mem_Ici]
 
 theorem mem_only_of_subset (hC : C ⊆ F) : w ∈ only F C X ↔ ∀ Z ∈ C, Z ⊆ w → Z ⊆ X := by
   rw [mem_only, inter_eq_right.2 hC]
@@ -204,7 +206,7 @@ theorem only_eq_excludes (hC : C ⊆ F) : only F C X = excludes (Ici '' C) (Ici 
   ext w
   simp [mem_only_of_subset hC]
 
-theorem self_mem_only : X ∈ only F C X := self_mem_exhaustive (mem_exh_Ici X)
+theorem self_mem_only : X ∈ only F C X := self_mem_exhaustiveInference (mem_exh_Ici X)
 
 theorem empty_mem_only : ∅ ∈ only F C X :=
   mem_only.2 fun _ _ hZ ↦ Finset.subset_empty.1 hZ ▸ Finset.empty_subset X
@@ -213,10 +215,10 @@ theorem isLowerSet_only : IsLowerSet (only F C X) := fun _ _ hvw hw ↦
   mem_only.2 fun Z hZ hZv ↦ mem_only.1 hw Z hZ (hZv.trans hvw)
 
 theorem only_subset_only_iff : only F C X ⊆ only F C Y ↔ X ∈ only F C Y :=
-  exhaustive_subset_exhaustive_iff (mem_exh_Ici X) (mem_exh_Ici Y)
+  exhaustiveInference_subset_iff (mem_exh_Ici X) (mem_exh_Ici Y)
 
 theorem mem_exh_only : X ∈ exh (only F C '' F) (only F C X) :=
-  self_mem_exh_exhaustive mem_exh_Ici X
+  self_mem_exh_exhaustiveInference mem_exh_Ici X
 
 -- (12b)
 theorem mem_IE_only_iff (hY : Y ∈ F) :
