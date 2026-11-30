@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Set.Basic
-public import Mathlib.Order.WellFoundedSet
+public import Linglib.Core.Order.WellFoundedSet
 public import Linglib.Logic.Nonmonotonic.Preferential
 public import Linglib.Logic.Modal.Definability
 
@@ -26,6 +26,7 @@ where the Limit Assumption holds.
 * `IsWeaklyCentered`, `IsCentered`: weak centering and centering of a family of preorders.
 * `closestImp`: the conditional of the minimal antecedent-worlds.
 * `orderingImp`: the conditional over the best accessible antecedent-worlds under a preorder.
+* `StalnakerAssumption`: that each possible antecedent has exactly one closest world.
 * `might`: the *might* counterfactual of a *would* conditional.
 
 ## Main results
@@ -34,6 +35,10 @@ where the Limit Assumption holds.
 * `variablyStrictImp_subset_orderingImp`, `mem_variablyStrictImp_iff_mem_orderingImp`: the
   variably strict conditional entails truth at the best accessible antecedent-worlds, and is it
   under the Limit Assumption.
+* `forall_mem_variablyStrictImp_iff_mem_orderingImp`: the antecedents at which the two agree are
+  those satisfying the Limit Assumption.
+* `stalnakerAssumption_iff`: Stalnaker's Assumption says that the preorder well-orders the
+  accessible worlds.
 * `mem_variablyStrictImp_iff_exists`: on a total preorder it is Lewis's clause over
   comparative similarity.
 * `variablyStrictImp_subset_materialImp_iff`, `closestImp_subset_materialImp_iff`: the pairs of
@@ -398,27 +403,75 @@ theorem variablyStrictImp_subset_orderingImp :
     variablyStrictImp access ord p q ⊆ orderingImp access ord p q :=
   fun _ hi ↦ Filter.setOf_minimalFor_subset_of_mem_atBotOn hi
 
-/-- Under the Limit Assumption at `i`, the variably strict conditional is truth at the best
-accessible antecedent-worlds ([lewis-1973b] §1.4). -/
-theorem mem_variablyStrictImp_iff_mem_orderingImp
-    (hlim : ∀ B : Set W, (access i ∩ B).Nonempty → ((ord i).minimals (access i ∩ B)).Nonempty) :
-    i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q := by
-  refine ⟨fun h ↦ variablyStrictImp_subset_orderingImp h, fun hi ↦ ?_⟩
+/-! ### The Limit Assumption and Stalnaker's Assumption
+
+[lewis-1973b]'s Limit Assumption for an antecedent says that every accessible antecedent-world has a
+closest one at least as close; for every antecedent it says that the strict order is well founded
+on the accessible worlds. Stalnaker's Assumption adds that the closest one is unique. -/
+
+/-- The variably strict conditional with antecedent `p` is truth at the best accessible
+antecedent-worlds exactly when every accessible `p`-world has a closest accessible `p`-world at
+least as close, the Limit Assumption for `p` ([lewis-1973b] §1.4). -/
+theorem forall_mem_variablyStrictImp_iff_mem_orderingImp :
+    (∀ q, i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q) ↔
+      ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u := by
   let := ord i
-  refine Filter.mem_atBotOn_of_setOf_minimalFor_subset (fun h hh ↦ ?_) hi
-  obtain ⟨j, ⟨hjS, hjA, hjh⟩, hmin⟩ := hlim {g ∈ p | g ≤ h} ⟨h, hh.1, hh.2, le_rfl⟩
-  exact ⟨j, ⟨⟨hjS, hjA⟩, fun f hf hfj ↦ hmin ⟨hf.1, hf.2, hfj.trans hjh⟩ hfj⟩, hjh⟩
+  refine Iff.trans ?_ (Filter.atBotOn_eq_principal_iff (f := id) (s := access i ∩ p))
+  exact ⟨fun h ↦ Filter.ext fun q ↦ h q, fun h q ↦ by rw [mem_variablyStrictImp, h]; rfl⟩
+
+theorem mem_variablyStrictImp_iff_mem_orderingImp
+    (hlim : ∀ u ∈ access i ∩ p, ∃ v ∈ (ord i).minimals (access i ∩ p), (ord i).le v u) :
+    i ∈ variablyStrictImp access ord p q ↔ i ∈ orderingImp access ord p q :=
+  forall_mem_variablyStrictImp_iff_mem_orderingImp.2 hlim q
 
 /-- Where each preorder is well founded on the accessible worlds, the variably strict conditional
 is the conditional over the best accessible antecedent-worlds. -/
 theorem orderingImp_eq_variablyStrictImp (hlim : ∀ i, (access i).WellFoundedOn (ord i).lt) :
     orderingImp access ord p q = variablyStrictImp access ord p q :=
-  Set.ext fun i ↦ (mem_variablyStrictImp_iff_mem_orderingImp fun _ hB ↦
-    letI := ord i; ((hlim i).subset Set.inter_subset_left).exists_minimal hB).symm
+  Set.ext fun i ↦ (mem_variablyStrictImp_iff_mem_orderingImp fun _ hu ↦
+    Preorder.exists_le_mem_minimals_of_wellFoundedOn (hlim i) Set.inter_subset_left hu).symm
 
 theorem orderingImp_eq_variablyStrictImp_of_finite (hfin : ∀ i, (access i).Finite) :
     orderingImp access ord p q = variablyStrictImp access ord p q :=
   orderingImp_eq_variablyStrictImp fun i ↦ (hfin i).wellFoundedOn
+
+/-- Stalnaker's Assumption at `i`: an antecedent true at some accessible world has exactly one
+closest accessible antecedent-world ([lewis-1973b] §3.4). -/
+def StalnakerAssumption (access : I → Set W) (ord : I → Preorder W) (i : I) : Prop :=
+  ∀ p : Set W, (access i ∩ p).Nonempty → ∃ v, (ord i).minimals (access i ∩ p) = {v}
+
+/-- Stalnaker's Assumption implies the Limit Assumption for every antecedent. -/
+theorem StalnakerAssumption.wellFoundedOn (h : StalnakerAssumption access ord i) :
+    (access i).WellFoundedOn (ord i).lt :=
+  Preorder.wellFoundedOn_lt_iff.2 fun t ht hne ↦ by
+    obtain ⟨v, hv⟩ := h t (by rwa [Set.inter_eq_right.2 ht])
+    exact ⟨v, by rw [Set.inter_eq_right.2 ht] at hv; exact hv ▸ rfl⟩
+
+/-- Stalnaker's Assumption holds exactly when the preorder well-orders the accessible worlds: it is
+antisymmetric on them, and every nonempty set of them has a closest member
+([lewis-1973b] §3.4). -/
+theorem stalnakerAssumption_iff [Std.Total (ord i).le] :
+    StalnakerAssumption access ord i ↔
+      (∀ j ∈ access i, ∀ k ∈ access i, (ord i).le j k → (ord i).le k j → j = k) ∧
+        ∀ B ⊆ access i, B.Nonempty → ∃ b ∈ B, ∀ x ∈ B, (ord i).le b x := by
+  have hmin (s : Set W) (a : W) : a ∈ (ord i).minimals s ↔ a ∈ s ∧ ∀ b ∈ s, (ord i).le a b :=
+    Preorder.mem_minimals_iff_forall_le
+  refine ⟨fun h ↦ ⟨fun j hj k hk hjk hkj ↦ ?_, fun B hB hne ↦ ?_⟩, fun ⟨hanti, hleast⟩ p hp ↦ ?_⟩
+  · -- two tied accessible worlds are both closest among themselves
+    obtain ⟨v, hv⟩ := h {j, k} ⟨j, hj, .inl rfl⟩
+    have hjv : j ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hj, .inl rfl⟩,
+      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [(ord i).le_refl _, hjk]⟩
+    have hkv : k ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hk, .inr rfl⟩,
+      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [hkj, (ord i).le_refl _]⟩
+    rw [hv] at hjv hkv
+    exact (Set.mem_singleton_iff.1 hjv).trans (Set.mem_singleton_iff.1 hkv).symm
+  · rw [← Set.inter_eq_right.2 hB] at hne ⊢
+    obtain ⟨v, hv⟩ := h B hne
+    exact ⟨v, (hmin _ _).1 (hv ▸ Set.mem_singleton v)⟩
+  · obtain ⟨b, hb, hbl⟩ := hleast _ Set.inter_subset_left hp
+    refine ⟨b, Set.eq_singleton_iff_unique_mem.2 ⟨(hmin _ _).2 ⟨hb, hbl⟩, fun m hm ↦ ?_⟩⟩
+    have hm' := (hmin _ _).1 hm
+    exact hanti m hm'.1.1 b hb.1 (hm'.2 b hb) (hbl m hm'.1)
 
 section Centering
 

@@ -63,7 +63,7 @@ structure IsSelectionFunction (R : W → Set W) (D : W → Set W → Set W) : Pr
 -- gives every antecedent true at an accessible world exactly one closest accessible such world.
 theorem isSelectionFunction_minimals {ord : W → Preorder W} (hR : ∀ w, w ∈ R w)
     [IsCentered ord] [∀ w, Std.Total (ord w).le]
-    (h : ∀ w A, (R w ∩ A).Nonempty → ∃ v, (ord w).minimals (R w ∩ A) = {v}) :
+    (h : ∀ w, StalnakerAssumption R ord w) :
     IsSelectionFunction R fun w A ↦ (ord w).minimals (R w ∩ A) where
   refl := hR
   subsingleton w A x hx _ hy :=

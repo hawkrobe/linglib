@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.ComparativePossibility
 public import Linglib.Core.Order.Filter.Ultrafilter
+public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Studies.Stalnaker1968
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.NumberTheory.Real.Irrational
@@ -17,7 +18,7 @@ layer's conditional over accessibility and similarity preorders (`Conditional.va
 whose spheres are [exactly Lewis's systems of spheres](##isSystemOfSpheres_iff). It [verifies
 every stage of a Sobel sequence](##sobel); for a line over an inch, with no closest length, it is
 [truth near an inch on the right](##atBotOn_line). Stalnaker's theory is the case in which
-[similarity well-orders the accessible worlds](##stalnakerAssumption_iff), and Lewis's
+[similarity well-orders the accessible worlds](##Conditional.stalnakerAssumption_iff), and Lewis's
 [axiomatizations of the V-logics are sound](##Provable.sound).
 
 ## Implementation notes
@@ -49,6 +50,7 @@ holds by definition, and Deduction within Conditionals takes the conjunction of 
 namespace Lewis1973b
 
 open Conditional Filter Set Topology
+open scoped PremiseOrdering
 
 variable {I W : Type*} {access : I → Set W} {ord : I → Preorder W} {i : I} {p q : Set W}
   {A S : Set W} {𝒮 : Set (Set W)} {j k : W}
@@ -108,33 +110,20 @@ theorem isSystemOfSpheres_spheres {r : Preorder W} : IsSystemOfSpheres (spheres 
       let ⟨S, hS, hkS⟩ := not_forall₂.1 (fun h ↦ hkI (mem_sInter.2 h))
       (h𝒯 hS).2 j (hj S hS) k hk hkS⟩
 
-/-- The comparative similarity a set of spheres determines (§2.3): `j` is at least as close as `k`
-when every sphere containing `k` contains `j`. -/
-@[reducible] def similarity (𝒮 : Set (Set W)) : Preorder W where
-  le j k := ∀ S ∈ 𝒮, k ∈ S → j ∈ S
-  le_refl _ _ _ := id
-  le_trans _ _ _ h h' S hS hk := h S hS (h' S hS hk)
-
-theorem similarity_le_iff : (similarity 𝒮).le j k ↔ ∀ S ∈ 𝒮, k ∈ S → j ∈ S := Iff.rfl
-
-theorem total_similarity (h : IsChain (· ⊆ ·) 𝒮) : Std.Total (similarity 𝒮).le where
-  total j k := or_iff_not_imp_left.2 fun hjk S hS hj ↦ by
-    obtain ⟨T, hT, hkT, hjT⟩ : ∃ T ∈ 𝒮, k ∈ T ∧ j ∉ T := by
-      simpa [similarity_le_iff] using hjk
-    exact (h.total hS hT).elim (fun hST ↦ absurd (hST hj) hjT) (· hkT)
-
-theorem spheres_similarity (h : IsSystemOfSpheres 𝒮) : spheres (⋃₀ 𝒮) (similarity 𝒮) = 𝒮 := by
+-- §2.3: the comparative similarity of a set of spheres `𝒮` is the ordering `≤[𝒮]` it induces
+theorem spheres_ofLowerSets (h : IsSystemOfSpheres 𝒮) : spheres (⋃₀ 𝒮) (≤[𝒮]) = 𝒮 := by
   ext S
   refine ⟨fun hS ↦ ?_, fun hS ↦ ⟨subset_sUnion_of_mem hS, fun j hj k _ hk ↦
-    ((similarity 𝒮).lt_iff_le_not_ge _ _).2 ⟨fun T hT hkT ↦ (h.isChain.total hS hT).elim
-      (fun hST ↦ hST hj) (fun hTS ↦ absurd (hTS hkT) hk), fun hkj ↦ hk (hkj S hS hj)⟩⟩⟩
+    ((≤[𝒮]).lt_iff_le_not_ge _ _).2 ⟨(Preorder.ofLowerSets_le_iff ..).2 fun T hT hkT ↦
+      (h.isChain.total hS hT).elim (fun hST ↦ hST hj) (fun hTS ↦ absurd (hTS hkT) hk),
+      fun hkj ↦ hk ((Preorder.ofLowerSets_le_iff ..).1 hkj S hS hj)⟩⟩⟩
   -- each world of `S` lies in the smallest sphere containing it, which `S` includes
   have key (j) (hj : j ∈ S) : ∃ T ∈ 𝒮, T ⊆ S ∧ j ∈ T := by
     obtain ⟨T₀, hT₀, hjT₀⟩ := hS.1 hj
     refine ⟨⋂₀ {T ∈ 𝒮 | j ∈ T}, h.sInter_mem (sep_subset _ _) ⟨T₀, hT₀, hjT₀⟩,
       fun x hx ↦ by_contra fun hxS ↦ ?_, mem_sInter.2 fun T hT ↦ hT.2⟩
     obtain ⟨T, hT, hjT, hxT⟩ : ∃ T ∈ 𝒮, j ∈ T ∧ x ∉ T := by
-      simpa [similarity_le_iff] using ((similarity 𝒮).lt_iff_le_not_ge _ _).1
+      simpa [Preorder.ofLowerSets_le_iff] using ((≤[𝒮]).lt_iff_le_not_ge _ _).1
         (hS.2 j hj x ⟨T₀, hT₀, hx T₀ ⟨hT₀, hjT₀⟩⟩ hxS) |>.2
     exact hxT (hx T ⟨hT, hjT⟩)
   have hS' : S = ⋃₀ {T ∈ 𝒮 | T ⊆ S} := Subset.antisymm (fun j hj ↦ by
@@ -147,14 +136,15 @@ theorem spheres_similarity (h : IsSystemOfSpheres 𝒮) : spheres (⋃₀ 𝒮) 
 determine over the accessible worlds (§2.3). -/
 theorem isSystemOfSpheres_iff :
     IsSystemOfSpheres 𝒮 ↔ ∃ (A : Set W) (r : Preorder W), Std.Total r.le ∧ spheres A r = 𝒮 :=
-  ⟨fun h ↦ ⟨_, _, total_similarity h.isChain, spheres_similarity h⟩,
+  ⟨fun h ↦ ⟨_, _, Preorder.total_ofLowerSets h.isChain, spheres_ofLowerSets h⟩,
     fun ⟨_, _, _, h⟩ ↦ h ▸ isSystemOfSpheres_spheres⟩
 
 -- §2.3: on the accessible worlds the correspondence is one-to-one
-theorem similarity_spheres_le_iff {r : Preorder W} [Std.Total r.le] (hj : j ∈ A) (hk : k ∈ A) :
-    (similarity (spheres A r)).le j k ↔ r.le j k :=
-  ⟨fun h ↦ (h _ (setOf_le_mem_spheres k) ⟨hk, r.le_refl k⟩).2,
-    fun h _ hS hkS ↦ mem_of_mem_spheres hS hkS hj h⟩
+theorem ofLowerSets_spheres_le_iff {r : Preorder W} [Std.Total r.le] (hj : j ∈ A) (hk : k ∈ A) :
+    (≤[spheres A r]).le j k ↔ r.le j k :=
+  (Preorder.ofLowerSets_le_iff ..).trans
+    ⟨fun h ↦ (h _ (setOf_le_mem_spheres k) ⟨hk, r.le_refl k⟩).2,
+      fun h _ hS hkS ↦ mem_of_mem_spheres hS hkS hj h⟩
 
 /-! ### Truth conditions by spheres -/
 
@@ -316,42 +306,6 @@ theorem not_cem_line (ha : a ≤ 1) :
 end Line
 
 /-! ### Stalnaker's theory -/
-
-/-- Stalnaker's Assumption at `i` (§3.4): an antecedent true at some accessible world has exactly
-one closest accessible antecedent-world. -/
-def StalnakerAssumption (access : I → Set W) (ord : I → Preorder W) (i : I) : Prop :=
-  ∀ p : Set W, (access i ∩ p).Nonempty → ∃ v, (ord i).minimals (access i ∩ p) = {v}
-
--- p. 78: Stalnaker's Assumption implies the Limit Assumption
-theorem StalnakerAssumption.limit (h : StalnakerAssumption access ord i) (B : Set W)
-    (hB : (access i ∩ B).Nonempty) : ((ord i).minimals (access i ∩ B)).Nonempty :=
-  let ⟨v, hv⟩ := h B hB
-  ⟨v, hv ▸ rfl⟩
-
-/-- Stalnaker's Assumption holds exactly when similarity well-orders the accessible worlds: it is
-linear on them, and every nonempty set of them has a closest member (§3.4). -/
-theorem stalnakerAssumption_iff [Std.Total (ord i).le] :
-    StalnakerAssumption access ord i ↔
-      (∀ j ∈ access i, ∀ k ∈ access i, (ord i).le j k → (ord i).le k j → j = k) ∧
-        ∀ B ⊆ access i, B.Nonempty → ∃ b ∈ B, ∀ x ∈ B, (ord i).le b x := by
-  have hmin (s : Set W) (a : W) : a ∈ (ord i).minimals s ↔ a ∈ s ∧ ∀ b ∈ s, (ord i).le a b :=
-    Preorder.mem_minimals_iff_forall_le
-  refine ⟨fun h ↦ ⟨fun j hj k hk hjk hkj ↦ ?_, fun B hB hne ↦ ?_⟩, fun ⟨hanti, hleast⟩ p hp ↦ ?_⟩
-  · -- two tied accessible worlds are both closest among themselves
-    obtain ⟨v, hv⟩ := h {j, k} ⟨j, hj, .inl rfl⟩
-    have hjv : j ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hj, .inl rfl⟩,
-      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [(ord i).le_refl _, hjk]⟩
-    have hkv : k ∈ (ord i).minimals (access i ∩ {j, k}) := (hmin _ _).2 ⟨⟨hk, .inr rfl⟩,
-      fun y hy ↦ by rcases hy.2 with rfl | rfl; exacts [hkj, (ord i).le_refl _]⟩
-    rw [hv] at hjv hkv
-    exact (mem_singleton_iff.1 hjv).trans (mem_singleton_iff.1 hkv).symm
-  · rw [← inter_eq_right.2 hB] at hne ⊢
-    obtain ⟨v, hv⟩ := h B hne
-    exact ⟨v, (hmin _ _).1 (hv ▸ mem_singleton v)⟩
-  · obtain ⟨b, hb, hbl⟩ := hleast _ inter_subset_left hp
-    refine ⟨b, eq_singleton_iff_unique_mem.2 ⟨(hmin _ _).2 ⟨hb, hbl⟩, fun m hm ↦ ?_⟩⟩
-    have hm' := (hmin _ _).1 hm
-    exact hanti m hm'.1.1 b hb.1 (hm'.2 b hb) (hbl m hm'.1)
 
 -- §3.4: if Bizet and Verdi were compatriots
 theorem not_cem_of_tie {v v' : W} (hv : v ∈ (ord i).minimals (access i ∩ p))
@@ -553,7 +507,7 @@ theorem Provable.sound {A : Formula α} (h : Provable L A) : Valid.{u} L A := by
     exact ihC w
 
 theorem eval_eq_formula_eval
-    (hlim : ∀ w B, (access w ∩ B).Nonempty → ((ord w).minimals (access w ∩ B)).Nonempty)
+    (hlim : ∀ w, (access w).WellFoundedOn (ord w).lt)
     (A : Formula α) :
     eval access ord V A = A.eval (fun w B ↦ (ord w).minimals (access w ∩ B)) V := by
   induction A with
@@ -564,13 +518,14 @@ theorem eval_eq_formula_eval
     ext w
     show w ∈ variablyStrictImp access ord _ _ ↔ w ∈ ofDomain _ _ _
     rw [ihA, ihB]
-    exact mem_variablyStrictImp_iff_mem_orderingImp (hlim w)
+    exact mem_variablyStrictImp_iff_mem_orderingImp fun _ hu ↦
+      Preorder.exists_le_mem_minimals_of_wellFoundedOn (hlim w) Set.inter_subset_left hu
 
 -- Every theorem of Stalnaker's C2 is valid under centering and Stalnaker's Assumption, since the
 -- Assumption makes the closest world a selection function in Stalnaker's sense (p. 78).
 theorem valid_vcs_of_c2 {A : Formula α} (h : Stalnaker1968.Provable A) : Valid.{u} .VCS A := by
   intro W access ord _ ⟨⟨hR, hc⟩, hS⟩ V
-  rw [eval_eq_formula_eval fun w ↦ (hS w).limit]
+  rw [eval_eq_formula_eval fun w ↦ (hS w).wellFoundedOn]
   exact h.sound (Stalnaker1968.isSelectionFunction_minimals (fun _ ↦ hR.refl _) hS) V
 
 /-- Comparative similarity from `w` under which every other world is equally far. -/
