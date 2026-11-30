@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Modality.MinimalCovering
-public import Linglib.Semantics.Modality.FreeChoice
+public import Linglib.Logic.Modal.Basic
 
 /-!
 # Simons (2005): Dividing things up: the semantics of *or* and the modal/*or* interaction
@@ -13,7 +13,7 @@ when the singing and the dancing worlds super cover the accessible worlds, and *
 dance* when they super cover some of them, which holds exactly when
 [each disjunct is possible](##Simons2005.mem_may_iff). The modals are thus Kratzer and Shimoyama's
 with their distribution requirement
-[built into the truth conditions](##Simons2005.mem_may_iff_diamond_and_freeChoice). Unembedded,
+[built into the truth conditions](##Simons2005.mem_may_iff_diamond_and_forall_diamond). Unembedded,
 *φ or ψ* is true at a world of a set the disjuncts super cover, which is
 [classical disjunction of consistent disjuncts](##Simons2005.mem_orCoordination_iff), and the
 pragmatic Genuineness constraint, that the set lie among the speaker's epistemic possibilities,
@@ -58,7 +58,7 @@ from the modal's domain (§6.2).
 
 namespace Simons2005
 
-open MinimalCovering ModalLogic Modality
+open MinimalCovering ModalLogic
 
 variable {W : Type*}
 
@@ -93,10 +93,10 @@ theorem must_subset_may : must R C ⊆ may R C :=
 
 /-- `MAY` is the possibility that some disjunct holds together with the distribution requirement
 of [kratzer-shimoyama-2002], that each disjunct be possible (p. 278). -/
-theorem mem_may_iff_diamond_and_freeChoice :
+theorem mem_may_iff_diamond_and_forall_diamond :
     w ∈ may R C ↔ C.Nonempty ∧ ◇[.cgraph R] (· ∈ ⋃₀ C) w ∧
-      FreeChoice (.cgraph R) w C fun v c ↦ v ∈ c := by
-  simp only [mem_may_iff, FreeChoice, Diamond, SetRel.mem_cgraph, Set.mem_sUnion]
+      ∀ c ∈ C, ◇[.cgraph R] (· ∈ c) w := by
+  simp only [mem_may_iff, Diamond, SetRel.mem_cgraph, Set.mem_sUnion]
   refine ⟨fun ⟨⟨c, hc⟩, h⟩ ↦ ⟨⟨c, hc⟩, ?_, fun c hc ↦ ?_⟩,
     fun ⟨hC, _, h⟩ ↦ ⟨hC, fun c hc ↦ ?_⟩⟩
   · obtain ⟨v, hvc, hvR⟩ := h c hc
@@ -107,10 +107,10 @@ theorem mem_may_iff_diamond_and_freeChoice :
     exact ⟨v, hvc, hvR⟩
 
 -- p. 278
-theorem mem_must_iff_box_and_freeChoice :
+theorem mem_must_iff_box_and_forall_diamond :
     w ∈ must R C ↔ C.Nonempty ∧ □[.cgraph R] (· ∈ ⋃₀ C) w ∧
-      FreeChoice (.cgraph R) w C fun v c ↦ v ∈ c := by
-  simp only [must, IsSuperCover, Set.mem_ofPred_eq, FreeChoice, Box, Diamond,
+      ∀ c ∈ C, ◇[.cgraph R] (· ∈ c) w := by
+  simp only [must, IsSuperCover, Set.mem_ofPred_eq, Box, Diamond,
     SetRel.mem_cgraph, Set.mem_sUnion]
   refine and_congr_right fun _ ↦ and_comm.trans (and_congr (forall_congr' fun v ↦ ?_)
     (forall₂_congr fun c _ ↦ ?_))
