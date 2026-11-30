@@ -29,11 +29,11 @@ the probability space account validates V1–V12 and none of I1–I3 or E1.
 
 ## Implementation notes
 
-* Each account is a likelihood relation on `Set W` with the comparative probability mixins, so
-  most patterns come from `Logic/ComparativeProbability/Patterns` by instance resolution. V6
-  and V7 take Kratzer's necessity and possibility for his account and the quantifiers
-  `A = Set.univ` and `A.Nonempty` over the epistemic space for the other two; V8–V10 take
-  Kratzer's restricted necessity or, for probability, entailment.
+* Each account is a likelihood relation on `Set W` with the comparative probability mixins. A
+  pattern that follows from the mixins alone is not restated: V1–V5 for all three accounts, and
+  V6–V12 for the probability space account, whose order is a qualitative probability. V6 and V7
+  take Kratzer's necessity and possibility for his account; V8–V10 take his restricted
+  necessity.
 * The refutations are the paper's: footnote 8's two tied worlds against V11, the coin against
   I1 and I2, the twelve-sided die against E1.
 * Two of the paper's verdicts do not survive formalization. V12, which the paper counts among
@@ -102,12 +102,6 @@ theorem ifThen_iff (A B : Set W) (w : W) :
   simp only [ifThen, Background.mem_necessity, Background.mem_accessibleWorlds_restrict,
     Background.accessibleWorlds_bot, Set.mem_univ, true_and]
 
-theorem kratzer_V1 : ProbablyToNotProbablyNot (likelihood O) := probablyToNotProbablyNot
-theorem kratzer_V2 : ProbablyDistribInf (likelihood O) := probablyDistribInf
-theorem kratzer_V3 : ChancyDisjunctionIntro (likelihood O) := chancyDisjunctionIntro
-theorem kratzer_V4 : Minimality (likelihood O) := minimality
-theorem kratzer_V5 : Maximality (likelihood O) := maximality
-
 theorem kratzer_V6 [Nonempty W] (w : W) : MustToProbably (likelihood O) (must O · w) := by
   intro A hA
   rw [must_iff] at hA
@@ -120,7 +114,7 @@ theorem kratzer_V6 [Nonempty W] (w : W) : MustToProbably (likelihood O) (must O 
     exact hu (hv u huv)
 
 theorem kratzer_V7 [Nonempty W] (w : W) : ProbablyToMight (likelihood O) (might O · w) :=
-  fun A hA hmust ↦ probablyToNotProbablyNot A hA (kratzer_V6 O w Aᶜ hmust)
+  fun A hA hmust ↦ hA.not_compl (kratzer_V6 O w Aᶜ hmust)
 
 theorem kratzer_V10 (w : W) : ConditionalToComparative (likelihood O) (ifThen O · · w) := by
   intro A B hAB u hu
@@ -309,18 +303,6 @@ theorem measure_eq_one_of_probably {A : Set W} (h : Probably m.likelihood A) :
   · exact ⟨h1, h1 ▸ hlt⟩
   · exact absurd (h1 ▸ hlt) (not_lt.2 (m.measure_le_one A))
 
-theorem hamblin_V1 : ProbablyToNotProbablyNot m.likelihood := probablyToNotProbablyNot
-theorem hamblin_V2 : ProbablyDistribInf m.likelihood := probablyDistribInf
-theorem hamblin_V3 : ChancyDisjunctionIntro m.likelihood := chancyDisjunctionIntro
-theorem hamblin_V4 : Minimality m.likelihood := minimality
-theorem hamblin_V5 : Maximality m.likelihood := maximality
-
--- §4
-theorem hamblin_V6 : MustToProbably m.likelihood (· = Set.univ) := mustToProbably
-
-theorem hamblin_V7 : ProbablyToMight m.likelihood Set.Nonempty :=
-  fun A hA ↦ Set.nonempty_iff_ne_empty.2 (probablyToMight A hA)
-
 theorem hamblin_E1 : Conjunctivitis m.likelihood := by
   intro A B hA hB
   obtain ⟨hA1, hAc⟩ := m.measure_eq_one_of_probably hA
@@ -395,32 +377,6 @@ theorem hamblin_refutes_V11 : ¬PositiveFormTransfer threeWorlds.likelihood := b
 end Hamblin
 
 /-! ### §5: semantics with probability spaces -/
-
-section Probability
-
-variable {W : Type*} [MeasurableSpace W] (P : Measure W)
-
-theorem prob_V1 : ProbablyToNotProbablyNot (P ⁻¹'o (· ≥ ·)) := probablyToNotProbablyNot
-
-variable [DiscreteMeasurableSpace W] [IsProbabilityMeasure P]
-
-theorem prob_V2 : ProbablyDistribInf (P ⁻¹'o (· ≥ ·)) := probablyDistribInf
-theorem prob_V3 : ChancyDisjunctionIntro (P ⁻¹'o (· ≥ ·)) := chancyDisjunctionIntro
-theorem prob_V4 : Minimality (P ⁻¹'o (· ≥ ·)) := minimality
-theorem prob_V5 : Maximality (P ⁻¹'o (· ≥ ·)) := maximality
-
-theorem prob_V6 : MustToProbably (P ⁻¹'o (· ≥ ·)) (· = Set.univ) := mustToProbably
-
-theorem prob_V7 : ProbablyToMight (P ⁻¹'o (· ≥ ·)) Set.Nonempty :=
-  fun A hA ↦ Set.nonempty_iff_ne_empty.2 (probablyToMight A hA)
-
-theorem prob_V8 : ChancyModusPonens (P ⁻¹'o (· ≥ ·)) (· ⊆ ·) := chancyModusPonens_le
-theorem prob_V9 : ChancyModusTollens (P ⁻¹'o (· ≥ ·)) (· ⊆ ·) := chancyModusTollens_le
-theorem prob_V10 : ConditionalToComparative (P ⁻¹'o (· ≥ ·)) (· ⊆ ·) := conditionalToComparative_le
-theorem prob_V11 : PositiveFormTransfer (P ⁻¹'o (· ≥ ·)) := positiveFormTransfer
-theorem prob_V12 : ComplementTransfer (P ⁻¹'o (· ≥ ·)) := complementTransfer
-
-end Probability
 
 private theorem uniform_preimage_ge_iff {n : ℕ} [NeZero n] {A B : Set (Fin n)} :
     (uniformOn (Set.univ : Set (Fin n)) ⁻¹'o (· ≥ ·)) A B ↔ B.ncard ≤ A.ncard :=

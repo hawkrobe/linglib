@@ -10,10 +10,11 @@ Yalcin assesses semantics for *probably* and the comparative *at least as likely
 inference patterns: the intuitively valid V1–V12, the invalid I1–I3, and the questionable
 Conjunctivitis E1. Holliday and Icard's Figure 1 keeps his labels for V1–V7, V11, V12 and
 I1–I3, leaves out the conditional patterns V8–V10 and E1, and adds V13, which Lassiter defends
-against symmetric fuzzy measures. Each pattern is a predicate on a likelihood relation `r` on a
-Boolean algebra, with the account's modals (V6, V7) and conditional (V8–V10) as parameters; I1
-is `RightUnion`. Each valid pattern is derived once from the axioms in `Defs.lean`, so a model
-discharges it by instance resolution.
+against symmetric fuzzy measures. A pattern that some account fails is a predicate on a
+likelihood relation `r` on a Boolean algebra, with the account's modals (V6, V7) and conditional
+(V8–V10) as parameters; I1 is `RightUnion`. The patterns V1–V5 hold of every monotone transitive
+relation and are lemmas: V1 holds of any relation, V2 and V3 say that *probably* is upward
+closed, and V4 and V5 that `⊥` is least likely and `⊤` most.
 
 A likelihood order defines *probably*: `△a` holds when `a` is strictly more likely than its
 complement, as in the logics of comparative probability that Holliday and Icard compare. Over a
@@ -76,6 +77,10 @@ theorem Probably.mono [IsLikelihoodMono r] [IsTrans α r] (hab : a ≤ b) (ha : 
   AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel (IsLikelihoodMono.mono _ _ hab) ha)
     (IsLikelihoodMono.mono _ _ (compl_le_compl hab))
 
+/-- V1: an event and its complement are not both probable. -/
+theorem Probably.not_compl (ha : Probably r a) : ¬ Probably r aᶜ := fun h ↦
+  ha.2 (by simpa using h.1)
+
 theorem probably_top [IsLikelihoodMono r] [IsNontrivial r] : Probably r ⊤ := by
   rw [Probably, compl_top]
   exact ⟨rel_bot _, IsNontrivial.bot_not_ge_top⟩
@@ -87,16 +92,6 @@ end Probably
 
 variable {α : Type*} [BooleanAlgebra α] (r : α → α → Prop)
 
-/-- V1, *probably* to not *probably* not, holds when `△a` gives `¬△aᶜ`. -/
-def ProbablyToNotProbablyNot : Prop := ∀ a : α, Probably r a → ¬ Probably r aᶜ
-/-- V2, distribution over conjunction, holds when `△(a ⊓ b)` gives `△a` and `△b`. -/
-def ProbablyDistribInf : Prop := ∀ a b : α, Probably r (a ⊓ b) → Probably r a ∧ Probably r b
-/-- V3, chancy disjunction introduction, holds when `△a` gives `△(a ⊔ b)`. -/
-def ChancyDisjunctionIntro : Prop := ∀ a b : α, Probably r a → Probably r (a ⊔ b)
-/-- V4, minimality, holds when every `a` is at least as likely as `⊥`. -/
-def Minimality : Prop := ∀ a : α, r a ⊥
-/-- V5, maximality, holds when `⊤` is at least as likely as every `a`. -/
-def Maximality : Prop := ∀ a : α, r ⊤ a
 /-- V6, *must* to *probably*, holds when `□a` gives `△a` for the account's necessity modal. -/
 def MustToProbably (must : α → Prop) : Prop := ∀ a : α, must a → Probably r a
 /-- V7, *probably* to *might*, holds when `△a` gives `◇a` for the account's possibility
@@ -127,10 +122,6 @@ def Conjunctivitis : Prop := ∀ a b : α, Probably r a → Probably r b → Pro
 
 variable {r}
 
-theorem probablyToNotProbablyNot : ProbablyToNotProbablyNot r := by
-  rintro a ⟨_, hanot⟩ ⟨hac, _⟩
-  rw [compl_compl] at hac; exact hanot hac
-
 /-- V9 is V8 by contraposition, for any conditional. -/
 theorem chancyModusTollens_iff {ifThen : α → α → Prop} :
     ChancyModusTollens r ifThen ↔ ChancyModusPonens r ifThen :=
@@ -152,30 +143,6 @@ theorem hamblinCollapse_of_equiprobabilityCollapse (h : EquiprobabilityCollapse 
 section Mono
 
 variable [IsLikelihoodMono r]
-
-theorem minimality : Minimality r := fun _ ↦ mono _ _ bot_le
-
-theorem maximality : Maximality r := fun _ ↦ mono _ _ le_top
-
-theorem mustToProbably [IsNontrivial r] : MustToProbably r (· = ⊤) :=
-  mustToProbably_eq_top_iff.2 probably_top
-
-theorem probablyToMight : ProbablyToMight r (· ≠ ⊥) :=
-  probablyToMight_ne_bot_iff.2 not_probably_bot
-
-theorem conditionalToComparative_le : ConditionalToComparative r (· ≤ ·) := fun _ _ ↦ mono _ _
-
-theorem probablyDistribInf [IsTrans α r] : ProbablyDistribInf r :=
-  fun _ _ h ↦ ⟨h.mono inf_le_left, h.mono inf_le_right⟩
-
-theorem chancyDisjunctionIntro [IsTrans α r] : ChancyDisjunctionIntro r :=
-  fun _ _ h ↦ h.mono le_sup_left
-
-theorem chancyModusPonens_le [IsTrans α r] : ChancyModusPonens r (· ≤ ·) :=
-  fun _ _ ↦ Probably.mono
-
-theorem chancyModusTollens_le [IsTrans α r] : ChancyModusTollens r (· ≤ ·) :=
-  chancyModusTollens_iff.2 chancyModusPonens_le
 
 /-- Over a monotone order, V13 says that a proposition at least as likely as a disjunction it
 is part of leaves the rest of the disjunction no more likely than `⊥`. -/

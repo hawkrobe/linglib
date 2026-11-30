@@ -395,6 +395,7 @@ def toQualAdd (h : μ.EqualShares) : QualAddMeasure ℝ W where
   univ' := μ.mu_univ
   qualAdd' A B := h B A
 
+-- §2.2: by these, a symmetric fuzzy measure validates V1–V7, V11 and V12
 instance : IsLikelihoodMono (μ.mu ⁻¹'o (· ≥ ·)) := isLikelihoodMono_preimage_ge_iff.2 μ.mono
 
 instance : IsNontrivial (μ.mu ⁻¹'o (· ≥ ·)) :=
@@ -403,16 +404,6 @@ instance : IsNontrivial (μ.mu ⁻¹'o (· ≥ ·)) :=
 
 instance : IsComplementReversing (μ.mu ⁻¹'o (· ≥ ·)) :=
   isComplementReversing_preimage_ge_iff.2 fun A B h ↦ by linarith [μ.symm A, μ.symm B]
-
--- §2.2: the patterns of Yalcin's that need no additivity
-theorem validities :
-    ProbablyToNotProbablyNot (μ.mu ⁻¹'o (· ≥ ·)) ∧ ProbablyDistribInf (μ.mu ⁻¹'o (· ≥ ·)) ∧
-      ChancyDisjunctionIntro (μ.mu ⁻¹'o (· ≥ ·)) ∧ Minimality (μ.mu ⁻¹'o (· ≥ ·)) ∧
-      Maximality (μ.mu ⁻¹'o (· ≥ ·)) ∧ MustToProbably (μ.mu ⁻¹'o (· ≥ ·)) (· = Set.univ) ∧
-      ProbablyToMight (μ.mu ⁻¹'o (· ≥ ·)) (· ≠ ∅) ∧ PositiveFormTransfer (μ.mu ⁻¹'o (· ≥ ·)) ∧
-      ComplementTransfer (μ.mu ⁻¹'o (· ≥ ·)) :=
-  ⟨probablyToNotProbablyNot, probablyDistribInf, chancyDisjunctionIntro, minimality,
-    maximality, mustToProbably, probablyToMight, positiveFormTransfer, complementTransfer⟩
 
 variable {μ}
 

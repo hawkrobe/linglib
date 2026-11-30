@@ -21,12 +21,15 @@ comparisons (3)–(6) are [consistent with FA](##HollidayIcard2013.worldCup_kpsG
 [no finitely additive measure satisfies them](##HollidayIcard2013.worldCup_not_finitelyAdditive),
 and the paper doubts speakers find them inconsistent.
 
-* `measure_validities`, `qualAddMeasure_validities` and the refutations of I1–I3: Facts 2, 3.
 
 ## Implementation notes
 
 * The paper's finitely additive measures are mathlib's probability measures on a discrete
   measurable space; on the paper's finite spaces the two coincide.
+* A valid pattern that follows from the comparative probability mixins of a semantics is not
+  restated: V1–V7 for every semantics here, and V11–V13 for the measures, whose orders are
+  qualitative probabilities. The theorems are the refutations, V12 for the l-lifting and V13 for
+  the m-lifting.
 * `□` and `◇` are the paper's quantifiers over the epistemic space, `A = Set.univ` and
   `A ≠ ∅`, with every world accessible, so V6 comes from non-triviality and V7 from
   monotonicity. The order-internal `◇A := ¬ ∅ ⩾ A` agrees with this for the liftings but, over
@@ -77,16 +80,9 @@ theorem disjunction_problem :
   have hI2 := equiprobabilityCollapse_of_rightUnion (rightUnion_lewis (r := ge_w))
   ⟨rightUnion_lewis, hI2, hamblinCollapse_of_equiprobabilityCollapse hI2⟩
 
-/-- Over a nonempty preorder on worlds the l-lifting validates V1–V7 and V12 (Fact 1), the last
-because it validates I2. -/
-theorem lLift_validities [Nonempty W] :
-    ProbablyToNotProbablyNot (Lewis ge_w) ∧ ProbablyDistribInf (Lewis ge_w) ∧
-      ChancyDisjunctionIntro (Lewis ge_w) ∧ Minimality (Lewis ge_w) ∧
-      Maximality (Lewis ge_w) ∧ MustToProbably (Lewis ge_w) (· = Set.univ) ∧
-      ProbablyToMight (Lewis ge_w) (· ≠ ∅) ∧ ComplementTransfer (Lewis ge_w) :=
-  ⟨probablyToNotProbablyNot, probablyDistribInf, chancyDisjunctionIntro, minimality,
-    maximality, mustToProbably, probablyToMight,
-    complementTransfer_of_equiprobabilityCollapse (disjunction_problem ge_w).2.1⟩
+/-- The l-lifting validates V12 (Fact 1), because it validates I2. -/
+theorem lLift_V12 : ComplementTransfer (Lewis ge_w) :=
+  complementTransfer_of_equiprobabilityCollapse (disjunction_problem ge_w).2.1
 
 end LLift
 
@@ -117,19 +113,6 @@ section Measures
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- Every probability measure validates V1–V7 and V11–V13 (Fact 2). -/
-theorem measure_validities [MeasurableSpace W] [DiscreteMeasurableSpace W] (μ : Measure W)
-    [IsProbabilityMeasure μ] :
-    ProbablyToNotProbablyNot (μ ⁻¹'o (· ≥ ·)) ∧ ProbablyDistribInf (μ ⁻¹'o (· ≥ ·)) ∧
-      ChancyDisjunctionIntro (μ ⁻¹'o (· ≥ ·)) ∧ Minimality (μ ⁻¹'o (· ≥ ·)) ∧
-      Maximality (μ ⁻¹'o (· ≥ ·)) ∧
-      MustToProbably (μ ⁻¹'o (· ≥ ·)) (· = Set.univ) ∧ ProbablyToMight (μ ⁻¹'o (· ≥ ·)) (· ≠ ∅) ∧
-      PositiveFormTransfer (μ ⁻¹'o (· ≥ ·)) ∧ ComplementTransfer (μ ⁻¹'o (· ≥ ·)) ∧
-      StrictDisjunctionIntro (μ ⁻¹'o (· ≥ ·)) :=
-  ⟨probablyToNotProbablyNot, probablyDistribInf, chancyDisjunctionIntro, minimality,
-    maximality, mustToProbably, probablyToMight, positiveFormTransfer, complementTransfer,
-    strictDisjunctionIntro⟩
-
 /-- `uniform3` is the uniform measure on three worlds. -/
 local notation "uniform3" => uniformOn (Set.univ : Set (Fin 3))
 
@@ -158,18 +141,6 @@ theorem measures_refute_I_patterns :
   ⟨⟨uniform3, inferInstance, uniform3_not_I1⟩,
     ⟨uniform3, inferInstance, fun h ↦ uniform3_not_pair_univ (h _ _ uniform3_probably_pair.1)⟩,
     ⟨uniform3, inferInstance, fun h ↦ uniform3_not_pair_univ (h _ _ uniform3_probably_pair)⟩⟩
-
-/-- Qualitative additivity already yields V1–V7 and V11–V13 (Fact 3). -/
-theorem qualAddMeasure_validities (m : QualAddMeasure K W) :
-    ProbablyToNotProbablyNot (m ⁻¹'o (· ≥ ·)) ∧ ProbablyDistribInf (m ⁻¹'o (· ≥ ·)) ∧
-      ChancyDisjunctionIntro (m ⁻¹'o (· ≥ ·)) ∧ Minimality (m ⁻¹'o (· ≥ ·)) ∧
-      Maximality (m ⁻¹'o (· ≥ ·)) ∧
-      MustToProbably (m ⁻¹'o (· ≥ ·)) (· = Set.univ) ∧ ProbablyToMight (m ⁻¹'o (· ≥ ·)) (· ≠ ∅) ∧
-      PositiveFormTransfer (m ⁻¹'o (· ≥ ·)) ∧ ComplementTransfer (m ⁻¹'o (· ≥ ·)) ∧
-      StrictDisjunctionIntro (m ⁻¹'o (· ≥ ·)) :=
-  ⟨probablyToNotProbablyNot, probablyDistribInf, chancyDisjunctionIntro, minimality,
-    maximality, mustToProbably, probablyToMight, positiveFormTransfer, complementTransfer,
-    strictDisjunctionIntro⟩
 
 -- Fact 3
 theorem qualAddMeasures_refute_I_patterns :
@@ -203,17 +174,6 @@ theorem mLift_V13 [Finite W] : StrictDisjunctionIntro (MatchingLift ge_w) := by
     omega
   · rw [Set.sdiff_eq_empty.2 (Set.union_eq_right.1 h.symm)]
     exact matchingLift_empty _
-
-/-- On a finite nonempty preorder the m-lifting validates V1–V7 and V11–V13 (Fact 5). -/
-theorem mLift_validities [Finite W] [Nonempty W] :
-    ProbablyToNotProbablyNot (MatchingLift ge_w) ∧ ProbablyDistribInf (MatchingLift ge_w) ∧
-      ChancyDisjunctionIntro (MatchingLift ge_w) ∧ Minimality (MatchingLift ge_w) ∧
-      Maximality (MatchingLift ge_w) ∧ MustToProbably (MatchingLift ge_w) (· = Set.univ) ∧
-      ProbablyToMight (MatchingLift ge_w) (· ≠ ∅) ∧ PositiveFormTransfer (MatchingLift ge_w) ∧
-      ComplementTransfer (MatchingLift ge_w) ∧ StrictDisjunctionIntro (MatchingLift ge_w) :=
-  ⟨probablyToNotProbablyNot, probablyDistribInf, chancyDisjunctionIntro, minimality,
-    maximality, mustToProbably, probablyToMight, positiveFormTransfer, complementTransfer,
-    mLift_V13 ge_w⟩
 
 end MLift
 
