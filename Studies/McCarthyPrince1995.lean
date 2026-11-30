@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.Examples.McCarthyPrince1995
 public import Linglib.Languages.Akan.Phonology
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors

@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Order.Minimal
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Stump (2006): Heteroclisis and paradigm linkage

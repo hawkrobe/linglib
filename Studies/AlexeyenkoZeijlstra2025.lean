@@ -9,7 +9,7 @@ public import Linglib.Languages.Romance.Italian.Agreement
 public import Linglib.Languages.Farsi.Agreement
 public import Linglib.Languages.Tagalog.Agreement
 public import Linglib.Data.Examples.AlexeyenkoZeijlstra2025
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.StructureDataset.AlexeyenkoZeijlstra2025
 public import Mathlib.Data.List.Permutation
 

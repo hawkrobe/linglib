@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.StructureDataset.Schema
 
 /-!

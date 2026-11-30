@@ -9,7 +9,7 @@ public import Linglib.Phonology.Segmental.NaturalClass
 public import Linglib.Languages.Tigrinya.Phonology
 public import Linglib.Languages.Tigre.Phonology
 public import Linglib.Data.Examples.FaustLampitelli2026
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Studies.KayeLowenstammVergnaud1985
 
 /-!

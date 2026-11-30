@@ -25,7 +25,7 @@ the reader reads, so that the fit cannot go silently vacuous.
   `paperFeatures`.
 * `Datum.parse?`, `Datum.parseAll?`: the first value and every value of a key read through a table.
 * `Datum.byLanguage`: the entry of a table under a row's language, keyed by the `Glottocode`
-  constants of `Data/Examples/Languages.lean`.
+  constants of `Data/Languages.lean`.
 * `Datum.digits?`, `Datum.nat?`, `Datum.int?`, `Datum.decimal?`: numerals.
 * `Datum.wordsOf`: the words of a text, the target of a link from a row to the lexical entries it
   prints.

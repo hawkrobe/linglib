@@ -29,7 +29,7 @@ public import Linglib.Languages.Swahili.Indefinites
 public import Linglib.Languages.Turkish.Indefinites
 public import Linglib.Languages.Yakut.Indefinites
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Haspelmath (1997): Indefinite Pronouns

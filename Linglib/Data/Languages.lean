@@ -1,14 +1,13 @@
 module
 
-public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Glottocode
 
 /-!
-# The languages of the example data
+# The languages of the data
 
-Auto-generated from `Linglib/Data/Examples/languages.csv` by
-`scripts/gen_examples.py --all`. Do not edit by hand; edit the table and re-run
-the generator. Each Glottolog languoid of the table, a language, a dialect or a
-family, is a `Glottocode` named after its Glottolog name, so that a study names
+Auto-generated from `Linglib/Data/languages.csv` by `scripts/gen_languages.py`. Do not edit by
+hand; edit the table and re-run the generator. Each Glottolog languoid of the table, a language,
+a dialect or a family, is a `Glottocode` named after its Glottolog name, so that a study names
 the languages of its sample, `Glottocode.english`, rather than their codes.
 -/
 

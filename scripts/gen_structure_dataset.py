@@ -31,7 +31,7 @@ JSON file format, the CLDF StructureDataset tables under CLDF column names:
 
 Each contribution is one table of the source, and languages, parameters and codes are shared
 among them. `Glottocode` may be null, with a `comment` saying why; otherwise it is a row of the
-language table `Linglib/Data/Examples/languages.csv`, no two languages of a sample share one, and
+language table `Linglib/Data/languages.csv`, no two languages of a sample share one, and
 it is emitted under its name in `namespace Glottocode`. A parameter's `Lean` is the
 name of its generated type, a code's `Lean` the name of its constructor, and a contribution's
 `Lean` the name of its list of rows. A parameter with `Codes` declares no codes of its own: its
@@ -51,14 +51,13 @@ rejects malformed input, unknown keys, dangling references, unused languages and
 bibkeys; it is idempotent, and `--check` exits 1 on drift.
 """
 
-import csv
 import json
 import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
-from gen_examples import LANGUAGES, language_identifier  # noqa: E402
+from gen_languages import LANGUAGES, glottocode_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JSON_DIR = ROOT / "Linglib" / "Data" / "StructureDataset"
@@ -78,12 +77,6 @@ TABLES = {"ContributionTable": {"ID", "Name", "Lean", "Source", "Description", "
           "CodeTable": {"ID", "Parameter_ID", "Name", "Lean", "Description", "comment"},
           "ValueTable": {"Language_ID", "Parameter_ID", "Code_ID", "Contribution_ID", "Value",
                          "Questionable", "Optional", "Minor", "comment"}}
-
-
-def glottocode_names() -> dict[str, str]:
-    """The Lean name of each Glottocode of the language table."""
-    with open(LANGUAGES, encoding="utf-8") as f:
-        return {r["ID"]: language_identifier(r["Name"], r["ID"]) for r in csv.DictReader(f)}
 
 
 def fail(msg: str):
@@ -216,7 +209,7 @@ def emit_module(paper: str, data: dict) -> str:
                 fail(f"{where}: a language without a Glottocode needs a comment saying why")
         elif g not in glottocodes:
             fail(f"{where}: Glottocode {g!r} is not in {LANGUAGES.relative_to(ROOT)}; check it "
-                 f"against Glottolog and run scripts/export_examples_cldf.py --sync-languages")
+                 f"against Glottolog and run scripts/gen_languages.py --sync")
         elif g in coded:
             fail(f"{where}: Glottocode {g!r} is also that of language {coded[g]!r}")
         else:
@@ -302,7 +295,7 @@ def emit_module(paper: str, data: dict) -> str:
                    f"of the source ({c['source']}). -/\n"
                    f"def {c['Lean']} : List Row := [\n" + ",\n".join(rows) + "]")
     body = "\n\n".join(out)
-    imports = ("import Linglib.Data.Examples.Languages\n"
+    imports = ("import Linglib.Data.Languages\n"
                "import Linglib.Data.StructureDataset.Schema\n") + (
         "import Mathlib.Tactic.DeriveFintype\n" if indexed else "")
     return f"""{imports}

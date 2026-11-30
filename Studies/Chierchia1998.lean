@@ -12,7 +12,7 @@ public import Linglib.Languages.Romance.Italian.Determiners
 public import Linglib.Languages.English.Determiners
 public import Linglib.Languages.Slavic.Russian.Determiners
 public import Linglib.Data.Examples.Chierchia1998
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Studies.Carlson1977
 
 /-!

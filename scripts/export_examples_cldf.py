@@ -4,10 +4,9 @@
 Usage:
     python3 scripts/export_examples_cldf.py <outdir>              # write the dataset
     python3 scripts/export_examples_cldf.py --validate <outdir>   # write, then validate (CI)
-    python3 scripts/export_examples_cldf.py --sync-languages [<glottolog languages.csv>]
     python3 scripts/export_examples_cldf.py --report              # per-paper rows to check
 
-Reads every `Linglib/Data/Examples/<AuthorYear>.json`, `Linglib/Data/Examples/languages.csv` and
+Reads every `Linglib/Data/Examples/<AuthorYear>.json`, `Linglib/Data/languages.csv` and
 `references.bib`, and writes a CLDF dataset of the Generic module (Forkel et al. 2018;
 specification 1.3):
 
@@ -20,7 +19,7 @@ specification 1.3):
   unmarked one. `Source` is `bibkey[locator]` for `source` and `reportedIn`.
   The linglib-specific fields are custom columns: `Context`, and JSON-valued
   `Discourse_Segments`, `Contrasts`, `Readings`, `Paper_Features`.
-- `languages.csv` (LanguageTable): the rows of `Linglib/Data/Examples/languages.csv`, plus one
+- `languages.csv` (LanguageTable): the rows of `Linglib/Data/languages.csv`, plus one
   item with no Glottocode for the constructed strings (formal-language patterns) whose
   `language` is empty, and, for each language with a judged example (a non-empty
   `Grammaticality_Judgement`), one item `<glottocode>-judged` with no Glottocode that such
@@ -45,12 +44,6 @@ shapes a PDF text layer leaves when it renders a letter as another glyph (O'dam 
 stop, capitals for retroflexes); the column is a list to look at, not an error. It needs no
 `pycldf`.
 
-`--sync-languages` rewrites `Linglib/Data/Examples/languages.csv` with the Glottolog row of every
-Glottocode the examples, the language samples of `Data/StructureDataset` and the lexemes of
-`Data/Wordlist` use or the table already lists, from a Glottolog CLDF `languages.csv` (by
-default the pinned release below, downloaded), and fails on a code Glottolog does not have. A row
-added by hand for a language that only a study names is kept. It needs no `pycldf`.
-
 The export and validation need `pycldf` (`pip install pycldf`).
 """
 
@@ -60,23 +53,18 @@ import logging
 import re
 import sys
 import tempfile
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_languages import LANGUAGES  # noqa: E402
 from judgments import MARK  # noqa: E402
 from lgr import leipzig_pairs, lgr_conformance  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JSON_DIR = ROOT / "Linglib" / "Data" / "Examples"
-LANGUAGES = JSON_DIR / "languages.csv"
 CONTRIBUTIONS = JSON_DIR / "contributions.csv"
 BIB = ROOT / "references.bib"
 META_LANGUAGE = "stan1293"
-GLOTTOLOG = ("https://raw.githubusercontent.com/glottolog/glottolog-cldf/v5.3/cldf/"
-             "languages.csv")
-LANGUAGE_COLUMNS = ["ID", "Name", "Glottocode", "ISO639P3code", "Level", "Macroarea",
-                    "Latitude", "Longitude"]
 NO_LANGUAGE = {"ID": "no-language", "Name": "No language (a constructed string)"}
 TERMS = "http://cldf.clld.org/v1.0/terms.rdf#"
 
@@ -191,46 +179,6 @@ def example_row(paper, row):
         "Method": (None if row.get("method") == "unclassified"
                    else row.get("method") or CONTRIBUTION_METHODS.get(paper)),
     }
-
-
-def used_codes(papers):
-    return sorted({r["language"] for rows in papers.values() for r in rows if r["language"]}
-                  | {META_LANGUAGE})
-
-
-def sample_codes():
-    """The Glottocodes of the language samples and of the wordlists' lexemes."""
-    data = JSON_DIR.parent
-    codes = set()
-    for path in sorted((data / "StructureDataset").glob("*.json")):
-        table = json.loads(path.read_text(encoding="utf-8")).get("LanguageTable") or []
-        codes |= {r["Glottocode"] for r in table if r.get("Glottocode")}
-    for path in sorted((data / "Wordlist").glob("*.json")):
-        table = json.loads(path.read_text(encoding="utf-8")).get("LexemeTable") or []
-        codes |= {r["Language_ID"] for r in table if r.get("Language_ID")}
-    return codes
-
-
-def sync_languages(glottolog_csv):
-    if glottolog_csv is None:
-        with urllib.request.urlopen(GLOTTOLOG) as resp:
-            text = resp.read().decode("utf-8")
-    else:
-        text = Path(glottolog_csv).read_text(encoding="utf-8")
-    glottolog = {r["ID"]: r for r in csv.DictReader(text.splitlines())}
-    with open(LANGUAGES, encoding="utf-8") as f:
-        listed = {r["ID"] for r in csv.DictReader(f)}
-    codes = sorted(set(used_codes(load())) | sample_codes() | listed)
-    unknown = [c for c in codes if c not in glottolog]
-    if unknown:
-        sys.stderr.write(f"not Glottocodes: {', '.join(unknown)}\n")
-        sys.exit(1)
-    with open(LANGUAGES, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=LANGUAGE_COLUMNS, lineterminator="\n")
-        w.writeheader()
-        for c in codes:
-            w.writerow({k: glottolog[c].get(k, "") for k in LANGUAGE_COLUMNS})
-    sys.stdout.write(f"{LANGUAGES.relative_to(ROOT)}: {len(codes)} languages\n")
 
 
 def read_bib():
@@ -394,9 +342,6 @@ class _Count(logging.Handler):
 
 def main():
     args = sys.argv[1:]
-    if args and args[0] == "--sync-languages":
-        sync_languages(args[1] if len(args) > 1 else None)
-        return
     if args == ["--report"]:
         report()
         return

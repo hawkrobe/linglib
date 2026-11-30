@@ -79,10 +79,11 @@ import textwrap
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
-from gen_examples import KNOWN_LANGUAGES  # noqa: E402
+from gen_languages import known_languages  # noqa: E402
 from judgments import MARK  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+KNOWN_LANGUAGES = known_languages()
 JSON_DIR = ROOT / "Linglib" / "Data" / "Wordlist"
 UD_FEATURES = ROOT / "Linglib" / "Data" / "UD" / "Features.lean"
 UD_UPOS = ROOT / "Linglib" / "Data" / "UD" / "UPOS.lean"
@@ -426,7 +427,7 @@ class Module:
             g = req(r, "Language_ID", where)
             if g not in KNOWN_LANGUAGES:
                 fail(f"{where}: Language_ID {g!r} is not in the language table "
-                     f"Linglib/Data/Examples/languages.csv")
+                     f"Linglib/Data/languages.csv")
             pid = req(r, "Parameter_ID", where)
             if pid not in params:
                 fail(f"{where}: Parameter_ID {pid!r} not in ParameterTable")

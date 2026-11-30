@@ -21,7 +21,7 @@ public import Linglib.Data.Examples.Gloss
 public import Linglib.Morphology.Word.Leipzig
 public import Linglib.Morphology.Word.Bundle
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Corbett (2000): Number

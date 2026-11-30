@@ -6,7 +6,7 @@ public import Linglib.Phonology.OptimalityTheory.PartiallyOrderedConstraints
 public import Studies.Baker1985
 public import Mathlib.Data.List.Sections
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Hyman 2003: suffix ordering in Bantu

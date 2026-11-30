@@ -4,7 +4,7 @@ public import Linglib.Core.Computability.ContextFreeGrammar.Regular
 public import Linglib.Core.Computability.ContextFreeGrammar.Tree.Basic
 public import Linglib.Data.Examples.PullumGazdar1982
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Languages.Dutch.Nouns
 public import Linglib.Languages.Dutch.Verbs
 public import Linglib.Languages.English.Nouns

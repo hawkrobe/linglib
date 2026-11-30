@@ -7,7 +7,7 @@ public import Linglib.Languages.Turkish.Phonology
 public import Studies.Yang2016
 public import Linglib.Data.Examples.Belth2026
 public import Linglib.Morphology.Morph
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Belth (2026): A Learning-Based Account of Phonological Tiers

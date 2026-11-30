@@ -12,12 +12,11 @@ struct plus four record-only keys (see Schema below).
 
 ```bash
 python3 scripts/gen_examples.py <AuthorYear>   # generate one paper's module
-python3 scripts/gen_examples.py --all          # regenerate every paper and Languages.lean
+python3 scripts/gen_examples.py --all          # regenerate every paper
 python3 scripts/gen_examples.py --check        # verify modules match JSON (CI)
 python3 scripts/gen_examples.py --fmt <AuthorYear>  # rewrite one JSON in canonical format
 python3 scripts/check_examples.py              # study literals vs rows, bibkeys (CI)
 python3 scripts/export_examples_cldf.py --validate <dir>  # CLDF export + validation (CI; needs pycldf)
-python3 scripts/export_examples_cldf.py --sync-languages  # rebuild languages.csv from Glottolog
 python3 scripts/export_examples_cldf.py --report          # per-paper rows to check against sources
 ```
 
@@ -214,19 +213,15 @@ rows parsed from the strings and 0.1 to 0.2 s through the index's readers.
 
 ## Languages
 
-`languages.csv` is the language table of the data: one Glottolog row (name, level, macroarea,
-coordinates) for each Glottocode the examples, the language samples of `StructureDataset/` and
-the lexemes of `Wordlist/` use, from Glottolog 5.3, and for each language only a study names,
-added by hand from the same release. Each generator rejects a Glottocode not listed there. A new language is added by writing its Glottocode in the JSON and running
-`scripts/export_examples_cldf.py --sync-languages`, which keeps the rows already listed and fails
-on a code Glottolog does not have.
+A `language` is a Glottocode of the language table `Linglib/Data/languages.csv`, which the
+examples share with the language samples and the wordlists; see [`../README.md`](../README.md).
+The generator rejects a `language` not listed there.
 
-`gen_examples.py --all` also writes `Languages.lean`, one `Glottocode` constant per row named by
-its Glottolog name in lowerCamelCase (`Glottocode.english`, `Glottocode.mandarinChinese`). A
-study names the languages of its sample by these constants, never by a code string, and reads a
-row through them with `Datum.byLanguage [(.english, …), (.japanese, …)]`; a theorem over the rows
-then states that every row is read, since a language missing from the table reads as `none`. Use the code of the variety the source names: a dialect Glottolog lists under its own
-code, otherwise the language; a family code only for a claim about the family.
+A study names the languages of its sample by the `Glottocode` constants of
+`Linglib/Data/Languages.lean`, never by a code string, and reads a row through them with
+`Datum.byLanguage [(.english, …), (.japanese, …)]`; a theorem over the rows then states that
+every row is read, since a language missing from the table reads as `none`.
+
 
 ## Methods
 

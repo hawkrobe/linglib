@@ -5,7 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Glottocode
+public import Mathlib.Tactic.TypeStar
 
 /-!
 # Language samples
@@ -39,7 +40,7 @@ per paper.
 * Each table of a paper is a contribution with its own list of rows. Languages, parameters and
   codes are shared, so a language two tables list is one `Language` with a row in each.
 * A language may take several codes for a parameter, or none: a row's field is a list.
-* A Glottocode is a row of the language table `Linglib/Data/Examples/languages.csv`, which holds
+* A Glottocode is a row of the language table `Linglib/Data/languages.csv`, which holds
   Glottolog's name for it, and no two languages of a sample share one; it is what joins a sample
   to the examples and wordlists of the same language. A language without a Glottocode is one the
   source names without saying which Glottolog language it means; the JSON records why.

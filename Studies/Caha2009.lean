@@ -4,7 +4,7 @@ public import Linglib.Morphology.Exponence.SupersetRule
 public import Linglib.Languages.Slavic.Czech.Nouns
 public import Studies.Blake1994
 public import Linglib.Data.Wordlist.Caha2009
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Morphology.Word.UD
 public import Mathlib.Data.Fin.VecNotation
 

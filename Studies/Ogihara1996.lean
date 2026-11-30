@@ -5,7 +5,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Linglib.Data.Examples.Ogihara1996
 public import Linglib.Languages.Japanese.Tense
 public import Linglib.Data.Examples.Readers
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 
 /-!
 # Ogihara (1996): Tense, Attitudes, and Scope

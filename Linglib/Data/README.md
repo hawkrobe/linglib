@@ -20,6 +20,9 @@ exact transformation and can be re-run to update or extend coverage.
 ```
 Linglib/Data/
   README.md                  # this file
+  languages.csv              # the language table, from Glottolog
+  Glottocode.lean            # the type of a language's identifier
+  Languages.lean             # generated: a named Glottocode per row of the table
   {SOURCE}/                  # PHOIBLE / WALS / ...
     Schema.lean              # typed Lean schema (where applicable)
     raw/                     # upstream raw data dump
@@ -32,6 +35,22 @@ Linglib/Data/
     {AuthorYear}.lean        # generated from the JSON
 ```
 
+## Languages
+
+`languages.csv` is the language table of the data: one Glottolog row (name, level, macroarea,
+coordinates), from Glottolog 5.3, for each Glottocode that the examples, the language samples of
+`StructureDataset/` and the lexemes of `Wordlist/` use, and for each language only a study names.
+A dataset names a language by a Glottocode of this table, and each of the three generators
+rejects a code not listed there, so rows of different datasets about one language can be joined.
+Use the code of the variety the source names: a dialect Glottolog lists under its own code,
+otherwise the language; a family code only for a claim about the family.
+
+`scripts/gen_languages.py` writes `Languages.lean`, one `Glottocode` constant per row named by
+its Glottolog name in lowerCamelCase (`Glottocode.english`, `Glottocode.mandarinChinese`);
+`--check` verifies it. A new language is added by writing its Glottocode in the JSON, checking
+the name Glottolog gives that code, and running `scripts/gen_languages.py --sync`, which keeps
+the rows already listed and fails on a code Glottolog does not have.
+
 ## Datasets
 
 ### Examples — typed `Datum` data
@@ -40,7 +59,7 @@ See [`Examples/README.md`](Examples/README.md). Per-paper JSON; the generator
 writes a module per paper that studies import. JSON (not CSV) because the
 schema has nested fields. `scripts/export_examples_cldf.py` exports the whole
 set as a CLDF dataset, validated in CI, with its languages in
-`Examples/languages.csv` (Glottolog 5.3).
+`languages.csv`.
 
 ### Wordlist — word forms, paradigms and their analyses
 
@@ -95,7 +114,7 @@ its rules predict of a relation for every row of that relation.
 Per-paper language samples in the shape of the CLDF StructureDataset: a
 `ContributionTable` (each table of the paper, emitted as its own list of rows,
 with languages, parameters and codes shared among them), a `LanguageTable`
-(the sample, with Glottocodes of `Examples/languages.csv` where the source's name determines one,
+(the sample, with Glottocodes of `languages.csv` where the source's name determines one,
 no two languages of a sample sharing a Glottocode, and a
 comment saying why where it does not), a `ParameterTable` and `CodeTable`
 (each parameter with its codes, including codes no language takes, or with the

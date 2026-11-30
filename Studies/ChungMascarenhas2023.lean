@@ -6,7 +6,7 @@ public import Linglib.Core.Probability.WeightOfEvidence
 public import Linglib.Semantics.Embedding.Preference.ExpectedValue
 public import Linglib.Semantics.Modality.Necessity
 public import Linglib.Data.Examples.ChungMascarenhas2023
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Auxiliaries
 public import Studies.Lassiter2017

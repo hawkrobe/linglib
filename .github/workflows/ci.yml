@@ -47,6 +47,9 @@ jobs:
       - name: Check generated PHOIBLE data
         run: python3 scripts/gen_phoible.py --check
 
+      - name: Check generated language table
+        run: python3 scripts/gen_languages.py --check
+
       - name: Check generated example data
         run: python3 scripts/gen_examples.py --check
 

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Data.Examples.Languages
+public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Nordlinger2023
 public import Linglib.Data.WALS.Features.F106A
