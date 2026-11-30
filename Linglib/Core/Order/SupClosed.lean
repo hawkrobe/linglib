@@ -3,6 +3,7 @@ module
 public import Mathlib.Order.SupClosed
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Order.CompleteLattice.Finset
+public import Linglib.Core.Order.UpperLower.Closure
 
 /-!
 # The sup-closure of an indexed family
@@ -12,7 +13,8 @@ public import Mathlib.Order.CompleteLattice.Finset
 The sup-closure of the image of a set of indices is the set of sups of the family over the
 nonempty finite sets of those indices, and dually for the inf-closure. For a family of sets
 these are the unions and the intersections of its members over nonempty finite sets of indices.
-Closing a set under sups does not change its infimum, nor closing it under infs its supremum. A
+Closing a set under sups does not change its infimum, its upper closure or its minimal elements,
+nor closing it under infs its supremum, its lower closure or its maximal elements. A
 finite lower set has a greatest element exactly when it is nonempty and sup-closed, so the values
 in an upper set of an order-reversing embedding of a finite semilattice have a least element
 exactly when the points sent there are sup-closed.
@@ -23,6 +25,10 @@ exactly when the points sent there are sup-closed.
 * `mem_supClosure_image`, `mem_infClosure_image`: membership in the closure of an image.
 * `Set.mem_supClosure_image`, `Set.mem_infClosure_image`: the same for a family of sets.
 * `sInf_supClosure`, `sSup_infClosure`: the closures keep the infimum and the supremum.
+* `upperClosure_supClosure`, `lowerClosure_infClosure`: the closures keep the upper and the lower
+  closure.
+* `minimal_mem_supClosure_iff`, `maximal_mem_infClosure_iff`: the closures keep the minimal and
+  the maximal elements.
 * `infClosure_union`: the inf-closure of a union.
 * `IsLowerSet.exists_isGreatest_iff`: a finite lower set has a greatest element iff it is
   nonempty and sup-closed.
@@ -66,6 +72,45 @@ theorem sInf_supClosure [CompleteLattice α] (s : Set α) : sInf (supClosure s) 
   le_antisymm (sInf_le_sInf subset_supClosure) <| le_sInf fun _ hb ↦
     supClosure_min (t := {b | sInf s ≤ b}) (fun _ ↦ sInf_le)
       (fun _ ha _ _ ↦ le_sup_of_le_left ha) hb
+
+/-! ### Upper closures and minimal elements -/
+
+section UpperClosure
+
+variable [SemilatticeSup α] {s : Set α} {a : α}
+
+theorem supClosure_subset_upperClosure (s : Set α) : supClosure s ⊆ upperClosure s :=
+  supClosure_min subset_upperClosure (upperClosure s).upper.supClosed
+
+@[simp]
+theorem upperClosure_supClosure (s : Set α) : upperClosure (supClosure s) = upperClosure s :=
+  (upperClosure_anti subset_supClosure).antisymm <| UpperSet.coe_subset_coe.1 <|
+    upperClosure_min (supClosure_subset_upperClosure s) (upperClosure s).upper
+
+@[simp]
+theorem minimal_mem_supClosure_iff : Minimal (· ∈ supClosure s) a ↔ Minimal (· ∈ s) a := by
+  rw [← minimal_mem_upperClosure_iff, upperClosure_supClosure, minimal_mem_upperClosure_iff]
+
+end UpperClosure
+
+section LowerClosure
+
+variable [SemilatticeInf α] {s : Set α} {a : α}
+
+theorem infClosure_subset_lowerClosure (s : Set α) : infClosure s ⊆ lowerClosure s :=
+  infClosure_min subset_lowerClosure (lowerClosure s).lower.infClosed
+
+@[simp]
+theorem lowerClosure_infClosure (s : Set α) : lowerClosure (infClosure s) = lowerClosure s :=
+  (LowerSet.coe_subset_coe.1 <|
+    lowerClosure_min (infClosure_subset_lowerClosure s) (lowerClosure s).lower).antisymm <|
+      lowerClosure_mono subset_infClosure
+
+@[simp]
+theorem maximal_mem_infClosure_iff : Maximal (· ∈ infClosure s) a ↔ Maximal (· ∈ s) a := by
+  rw [← maximal_mem_lowerClosure_iff, lowerClosure_infClosure, maximal_mem_lowerClosure_iff]
+
+end LowerClosure
 
 /-! ### Greatest elements of lower sets -/
 
