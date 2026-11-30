@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.Root.Basic
+public import Linglib.Semantics.ArgumentStructure.EventStructure.Kind
 public import Linglib.Semantics.ArgumentStructure.Valency
 public import Linglib.Morphology.Exponence.Select
 public import Linglib.Data.Wordlist.Lucy1994
@@ -62,7 +62,7 @@ inductive SalienceClass where
 
 section Classifier
 
-variable (s : Finset Root.Kind) (v : Valency)
+variable (s : Finset EventStructure.Kind) (v : Valency)
 
 /-- A root is agent salient when it is intransitive and describes an action without a change. -/
 abbrev IsAgentSalient : Prop := .internal ∉ v ∧ .manner ∈ s ∧ .result ∉ s
@@ -99,13 +99,14 @@ theorem SalienceClass.label_stemValency :
 /-- A sampled root, the meaning of a root with the form row that spells it. -/
 structure SampledRoot where
   /-- The kinds of entailment the root carries. -/
-  kinds : Finset Root.Kind
+  kinds : Finset EventStructure.Kind
   /-- The form row that spells the root. -/
   form : Form Wordlist.Cell
   deriving DecidableEq
 
 /-- The root of the sample that a form spells, with its kind signature. -/
-def ofForm (f : Form Wordlist.Cell) (kinds : Finset Root.Kind) : SampledRoot := { form := f, kinds }
+def ofForm (f : Form Wordlist.Cell) (kinds : Finset EventStructure.Kind) : SampledRoot :=
+  { form := f, kinds }
 
 /-! ### Agent-salient roots ((1a), p. 629) -/
 

@@ -1,6 +1,8 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.Root.Basic
+public import Linglib.Core.Order.UpperLower.Finset
+public import Linglib.Semantics.ArgumentStructure.EventStructure.Kind
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Event structure templates
@@ -26,7 +28,7 @@ sort.
 
 * `Template.cause_mem_kinds_of_manner_of_state`: a template with a manner and a state has a
   cause.
-* `Root.Kind.le_iff_forall_basic`: the dependency order of the kinds is entailment over the
+* `Kind.le_iff_forall_basic`: the dependency order of the kinds is entailment over the
   basic templates.
 * `Template.exists_basic_kinds_eq_iff`: the kinds of the basic templates are the nonempty lower
   sets of kinds with a cause whenever they have a manner and a state.
@@ -80,7 +82,7 @@ def accomplishment : Template .event := cause act achievement
 
 /-- The kinds of entailment the primitives of a template contribute. -/
 @[simp]
-def kinds : {σ : Eventuality} → Template σ → Finset Root.Kind
+def kinds : {σ : Eventuality} → Template σ → Finset Kind
   | _, state => {.state}
   | _, act => {.manner}
   | _, effector => ∅
@@ -150,15 +152,15 @@ def basic : List (Σ σ, Template σ) :=
 
 /-- One kind of entailment depends on another exactly when every basic template that has the
 first has the second. -/
-theorem _root_.ArgumentStructure.Root.Kind.le_iff_forall_basic {k j : Root.Kind} :
+theorem _root_.ArgumentStructure.EventStructure.Kind.le_iff_forall_basic {k j : Kind} :
     k ≤ j ↔ ∀ t ∈ basic, j ∈ t.snd.kinds → k ∈ t.snd.kinds := by
   revert k j; decide
 
 /-- The kinds of the basic templates are the nonempty lower sets of kinds that have a cause
 whenever they have a manner and a state. -/
-theorem exists_basic_kinds_eq_iff {r : Finset Root.Kind} :
+theorem exists_basic_kinds_eq_iff {r : Finset Kind} :
     (∃ t ∈ basic, t.snd.kinds = r) ↔
-      r.Nonempty ∧ IsLowerSet (↑r : Set Root.Kind) ∧ (.manner ∈ r → .state ∈ r → .cause ∈ r) := by
+      r.Nonempty ∧ IsLowerSet (↑r : Set Kind) ∧ (.manner ∈ r → .state ∈ r → .cause ∈ r) := by
   revert r; decide
 
 end Template
