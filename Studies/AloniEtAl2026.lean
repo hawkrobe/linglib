@@ -2,10 +2,12 @@ module
 
 public import Linglib.Core.Data.Set.Sups
 public import Linglib.Logic.Team.Bilateral
-public import Linglib.Logic.Team.Inquisitive
+public import Linglib.Logic.Team.Inquisitive.Semantics
 public import Linglib.Logic.Truthmaker.Containment
 public import Linglib.Logic.Truthmaker.Formula
 public import Mathlib.Data.Fintype.Order
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Aloni, Baltag, van Benthem, Bezhanishvili and Knudstorp (2026): teams, truthmakers, translations
