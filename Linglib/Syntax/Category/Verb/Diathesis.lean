@@ -7,7 +7,7 @@ module
 
 public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Diatheses

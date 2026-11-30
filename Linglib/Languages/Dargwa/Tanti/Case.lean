@@ -2,7 +2,7 @@ module
 
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Clause.Alignment
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Tanti Dargwa case

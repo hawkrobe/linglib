@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Japanese forms with several uses

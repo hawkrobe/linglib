@@ -21,7 +21,7 @@ public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 public import Linglib.Semantics.Degree.Gradability
 public import Linglib.Semantics.ArgumentStructure.RoleList
 public import Linglib.Semantics.ArgumentStructure.Root.Basic
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Verb entries

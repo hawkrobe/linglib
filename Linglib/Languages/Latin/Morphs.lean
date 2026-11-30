@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Latin forms with several uses

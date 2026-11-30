@@ -5,40 +5,38 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Layered word structure
 
 A word built by affixation has a layered structure: a root, to which affixes are attached one at
 a time, each before or after the form built so far, as in `[[[[derive] ation] al] ly]`. We define
-the type `Word.Tree M` of such structures over material in `M`, and the list `t.toList` of the
-material of `t` in surface order.
+the type `LayeredWord M` of such structures over material in `M`, and the list `t.toList` of
+the material of `t` in surface order.
 
-A tree is its root with the list of its affixes and their sides in order of attachment. Its
+A layered word is its root with the list of its affixes and their sides in order of attachment. Its
 surface order keeps less: the affixes before the root in order, and those after it in order.
-Attachment before commutes with attachment after in the surface order and not in the tree, so
+Attachment before commutes with attachment after in the surface order and not in the structure, so
 two orders of attachment have one surface order exactly when they agree on each side, and the
-surface order determines the tree when every affix is on the same side.
+surface order determines the structure when every affix is on the same side.
 
 ## Main definitions
 
-* `Morphology.Word.Tree`: the layered structure of a word.
-* `Morphology.Word.Tree.toList`: the material of a tree in surface order.
-* `Morphology.Word.Tree.attach`, `Morphology.Word.Tree.attachAll`: attachment of an affix on a
+* `Morphology.LayeredWord`: the layered structure of a word.
+* `Morphology.LayeredWord.toList`: the material of a tree in surface order.
+* `Morphology.LayeredWord.attach`, `Morphology.LayeredWord.attachAll`: attachment of an affix on a
   side, and of a list of affixes to a root.
-* `Morphology.Word.Tree.attachEquiv`: a tree is a root with its affixes in order of attachment.
-* `Morphology.Word.Tree.attachMorphs`: attachment of morphs on the sides their kinds give.
+* `Morphology.LayeredWord.attachEquiv`: a tree is a root with its affixes in order of attachment.
+* `Morphology.LayeredWord.attachMorphs`: attachment of morphs on the sides their kinds give.
 
 ## Main results
 
-* `Morphology.Word.Tree.toList_attach`: the surface order of an attachment is the attachment to
-  the surface order.
-* `Morphology.Word.Tree.toList_attach_attach_comm`: attachment before and attachment after
+* `Morphology.LayeredWord.toList_attach_attach_comm`: attachment before and attachment after
   commute in the surface order.
-* `Morphology.Word.Tree.toList_attachMorphs_eq_iff`: two lists of morphs attached to a root have
+* `Morphology.LayeredWord.toList_attachMorphs_eq_iff`: two lists of morphs attached to a root have
   one surface order exactly when they have the same morphs on each side, in the same order.
-* `Morphology.Word.Tree.toList_attachMorphs_injOn`: the surface order determines the order of
+* `Morphology.LayeredWord.toList_attachMorphs_injOn`: the surface order determines the order of
   attachment of morphs that are all on one side.
 
 ## Implementation notes
@@ -56,71 +54,69 @@ does not carry.
 
 @[expose] public section
 
-namespace Morphology.Word
+namespace Morphology
 
 /-- The layered structure of a word over material in `M`. -/
-inductive Tree (M : Type*) where
+inductive LayeredWord (M : Type*) where
   /-- A root. -/
-  | root : M → Tree M
+  | root : M → LayeredWord M
   /-- Attach an affix before the base. -/
-  | prefixed : M → Tree M → Tree M
+  | prefixed : M → LayeredWord M → LayeredWord M
   /-- Attach an affix after the base. -/
-  | suffixed : Tree M → M → Tree M
-  deriving DecidableEq, Repr
+  | suffixed : LayeredWord M → M → LayeredWord M
+  deriving Repr
 
-namespace Tree
+namespace LayeredWord
 
 variable {M : Type*}
 
 /-! ### Surface order -/
 
 /-- The material of the tree in surface order. -/
-def toList : Tree M → List M
+def toList : LayeredWord M → List M
   | .root m => [m]
   | .prefixed afx base => afx :: base.toList
   | .suffixed base afx => base.toList ++ [afx]
 
 @[simp] theorem toList_root (m : M) : (root m).toList = [m] := rfl
 
-@[simp] theorem toList_prefixed (afx : M) (t : Tree M) :
+@[simp] theorem toList_prefixed (afx : M) (t : LayeredWord M) :
     (prefixed afx t).toList = afx :: t.toList := rfl
 
-@[simp] theorem toList_suffixed (t : Tree M) (afx : M) :
+@[simp] theorem toList_suffixed (t : LayeredWord M) (afx : M) :
     (suffixed t afx).toList = t.toList ++ [afx] := rfl
 
 /-! ### Attachment by side -/
 
 /-- Attach an affix on a side of its host. -/
-def attach (side : Morph.Side) (afx : M) (t : Tree M) : Tree M :=
+def attach (side : Morph.Side) (afx : M) (t : LayeredWord M) : LayeredWord M :=
   match side with
   | .before => .prefixed afx t
   | .after => .suffixed t afx
 
-@[simp] theorem attach_before (afx : M) (t : Tree M) : t.attach .before afx = .prefixed afx t := rfl
+@[simp] theorem attach_before (afx : M) (t : LayeredWord M) :
+    t.attach .before afx = .prefixed afx t := rfl
 
-@[simp] theorem attach_after (afx : M) (t : Tree M) : t.attach .after afx = .suffixed t afx := rfl
+@[simp] theorem attach_after (afx : M) (t : LayeredWord M) :
+    t.attach .after afx = .suffixed t afx := rfl
 
-theorem attach_inj {s s' : Morph.Side} {afx afx' : M} {t t' : Tree M} :
+theorem attach_inj {s s' : Morph.Side} {afx afx' : M} {t t' : LayeredWord M} :
     t.attach s afx = t'.attach s' afx' ↔ s = s' ∧ afx = afx' ∧ t = t' := by
   cases s <;> cases s' <;> simp [and_comm]
 
-theorem attach_ne_root (side : Morph.Side) (afx : M) (t : Tree M) (m : M) :
+theorem attach_ne_root (side : Morph.Side) (afx : M) (t : LayeredWord M) (m : M) :
     t.attach side afx ≠ root m := by
   cases side <;> simp
 
-@[simp] theorem toList_attach (side : Morph.Side) (afx : M) (t : Tree M) :
-    (t.attach side afx).toList = side.attach afx t.toList := by
-  cases side <;> rfl
-
 /-- Attachment before and attachment after commute in the surface order. -/
-theorem toList_attach_attach_comm (a b : M) (t : Tree M) :
+theorem toList_attach_attach_comm (a b : M) (t : LayeredWord M) :
     ((t.attach .before a).attach .after b).toList =
       ((t.attach .after b).attach .before a).toList := rfl
 
 /-! ### Attachment of a list of affixes -/
 
 /-- Attach affixes to a root in order, innermost first. -/
-def attachAll (root : M) (affixes : List (Morph.Side × M)) : Tree M :=
+def attachAll (root : M) (affixes : List (Morph.Side × M)) : LayeredWord M :=
   affixes.foldl (fun t (side, afx) ↦ t.attach side afx) (.root root)
 
 @[simp] theorem attachAll_nil (root : M) : attachAll root [] = .root root := rfl
@@ -131,12 +127,12 @@ theorem attachAll_concat (root : M) (affixes : List (Morph.Side × M)) (side : M
   List.foldl_concat ..
 
 /-- The root of a tree with its affixes and their sides in order of attachment. -/
-def layers : Tree M → M × List (Morph.Side × M)
+def layers : LayeredWord M → M × List (Morph.Side × M)
   | .root m => (m, [])
   | .prefixed afx t => (t.layers.1, t.layers.2 ++ [(.before, afx)])
   | .suffixed t afx => (t.layers.1, t.layers.2 ++ [(.after, afx)])
 
-theorem attachAll_layers : ∀ t : Tree M, attachAll t.layers.1 t.layers.2 = t
+theorem attachAll_layers : ∀ t : LayeredWord M, attachAll t.layers.1 t.layers.2 = t
   | .root _ => rfl
   | .prefixed _ t | .suffixed t _ => by rw [layers, attachAll_concat, attachAll_layers t]; rfl
 
@@ -150,7 +146,7 @@ theorem layers_attachAll (root : M) (affixes : List (Morph.Side × M)) :
     cases side <;> simp [layers, ih]
 
 /-- A tree is a root with its affixes and their sides in order of attachment. -/
-@[simps] def attachEquiv : M × List (Morph.Side × M) ≃ Tree M where
+@[simps] def attachEquiv : M × List (Morph.Side × M) ≃ LayeredWord M where
   toFun p := attachAll p.1 p.2
   invFun := layers
   left_inv _ := layers_attachAll ..
@@ -159,7 +155,7 @@ theorem layers_attachAll (root : M) (affixes : List (Morph.Side × M)) :
 theorem attachAll_injective (root : M) : Function.Injective (attachAll root) := fun _ _ h ↦
   (Prod.ext_iff.1 (attachEquiv.injective (a₁ := (root, _)) (a₂ := (root, _)) h)).2
 
-private theorem toList_foldl_attach (t : Tree M) : ∀ affixes : List (Morph.Side × M),
+private theorem toList_foldl_attach (t : LayeredWord M) : ∀ affixes : List (Morph.Side × M),
     (affixes.foldl (fun t (side, afx) ↦ t.attach side afx) t).toList =
       ((affixes.filter (·.1 = .before)).map (·.2)).reverse ++ t.toList ++
         (affixes.filter (·.1 = .after)).map (·.2)
@@ -179,7 +175,7 @@ theorem toList_attachAll (root : M) (affixes : List (Morph.Side × M)) :
 
 /-- Attach morphs to a root in order, each on the side its kind gives; a morph bound on no
 side, an infix or a free form, is not attached. -/
-def attachMorphs (root : Morph) (ms : List Morph) : Tree Morph :=
+def attachMorphs (root : Morph) (ms : List Morph) : LayeredWord Morph :=
   attachAll root (ms.filterMap fun m ↦ (m.kind.side?).map (·, m))
 
 theorem attachMorphs_injOn (root : Morph) :
@@ -250,6 +246,6 @@ theorem toList_attachMorphs_injOn (root : Morph) (s : Morph.Side) :
   · rwa [key ms₁ h₁, key ms₂ h₂] at hb
   · rwa [key ms₁ h₁, key ms₂ h₂] at ha
 
-end Tree
+end LayeredWord
 
-end Morphology.Word
+end Morphology

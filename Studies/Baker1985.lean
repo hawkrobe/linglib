@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Baker1985
-public import Linglib.Morphology.Word.Tree
+public import Linglib.Morphology.Morph.Layered
 public import Linglib.Syntax.Voice.Derivation
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Languages
@@ -25,7 +25,7 @@ Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object ind
 Baker argues (§6) that the principle should not be stipulated but follow from an architecture
 in which the morphological and the syntactic effect of a process are one thing. A
 `Derivation` here is that one thing, a list of processes each with the affix it adds, from
-which the word (`word`, a `Word.Tree` of morphs) and the grammatical functions (`outcomes`, a
+which the word (`word`, a `LayeredWord` of morphs) and the grammatical functions (`outcomes`, a
 run of voices moving the participants) are both read. The layered structure of the word (6a)
 determines the sequence of processes, and so does the order of its morphs (7) when the affixes
 are all on one side of the root, as they are in every row here; a prefix and a suffix surface
@@ -70,7 +70,7 @@ of the morphs. The universal restriction on agreement (27) holds by construction
 
 namespace Baker1985
 
-open Morphology Morphology.Word
+open Morphology
 open ArgumentFrame (Slot Position)
 
 /-! ### Grammatical-function rules
@@ -265,7 +265,7 @@ abbrev Derivation := List (Process × Morph)
 
 /-- The word a derivation builds on a root attaches each affix on its side, in order of
 application (§2.1). -/
-def word (root : Morph) (d : Derivation) : Tree Morph := Tree.attachMorphs root (d.map (·.2))
+def word (root : Morph) (d : Derivation) : LayeredWord Morph := LayeredWord.attachMorphs root (d.map (·.2))
 
 /-- When each process has its own morph on a fixed side, the layered structure of the word
 determines the sequence of processes (§2.1). -/
@@ -274,7 +274,7 @@ theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.I
     Function.Injective fun ps : List Process ↦ word root (ps.map fun p ↦ (p, μ p)) := by
   intro ps₁ ps₂ h
   have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side?.isSome := by simp [hside]
-  have := Tree.attachMorphs_injOn root (key ps₁) (key ps₂)
+  have := LayeredWord.attachMorphs_injOn root (key ps₁) (key ps₂)
     (by simpa only [word, List.map_map, Function.comp_def] using h)
   exact List.map_injective_iff.mpr hμ this
 
@@ -285,7 +285,7 @@ theorem toList_word_injective (root : Morph) {μ : Process → Morph} (hμ : Fun
     Function.Injective fun ps : List Process ↦ (word root (ps.map fun p ↦ (p, μ p))).toList := by
   intro ps₁ ps₂ h
   have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side? = some s := by simp [hside]
-  have := Tree.toList_attachMorphs_injOn root s (key ps₁) (key ps₂)
+  have := LayeredWord.toList_attachMorphs_injOn root s (key ps₁) (key ps₂)
     (by simpa only [word, List.map_map, Function.comp_def] using h)
   exact List.map_injective_iff.mpr hμ this
 
@@ -294,7 +294,7 @@ theorem toList_word_comm (root : Morph) (p q : Process) (a b : String) :
     word root [(p, .pref a), (q, .suff b)] ≠ word root [(q, .suff b), (p, .pref a)] ∧
       (word root [(p, .pref a), (q, .suff b)]).toList =
         (word root [(q, .suff b), (p, .pref a)]).toList := by
-  simp [word, Tree.attachMorphs, Tree.attachAll]
+  simp [word, LayeredWord.attachMorphs, LayeredWord.attachAll]
 
 /-! ### The paper's examples -/
 

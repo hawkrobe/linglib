@@ -7,7 +7,7 @@ module
 
 public import Linglib.Syntax.Voice.Construction
 public import Linglib.Syntax.Voice.Defs
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Voice

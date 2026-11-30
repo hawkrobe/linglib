@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Morphology.Word.Tree
+public import Linglib.Morphology.Morph.Layered
 public import Linglib.Syntax.Category.Noun.Basic
 
 /-!
@@ -134,7 +134,7 @@ structure Deverbal where
 
 /-- The word-formation tree of a nominal: the verbalizer and the nominalizer suffixed to the
 root, and the preposition prefixed to the noun. -/
-def Deverbal.tree (w : Deverbal) : Morphology.Word.Tree Morph :=
+def Deverbal.tree (w : Deverbal) : Morphology.LayeredWord Morph :=
   .attachMorphs (.root w.root)
     ((w.verbalizer.map .suff).toList ++ .suff w.nominalizer :: (w.preposition.map .pref).toList)
 

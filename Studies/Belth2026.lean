@@ -6,7 +6,7 @@ public import Linglib.Languages.Finnish.Phonology
 public import Linglib.Languages.Turkish.Phonology
 public import Studies.Yang2016
 public import Linglib.Data.Examples.Belth2026
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Data.Examples.Languages
 
 /-!
