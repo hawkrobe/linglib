@@ -53,7 +53,6 @@ import Linglib.Logic.PIP.Felicity
 import Linglib.Logic.PIP.Intensional
 import Linglib.Logic.Modal.Basic
 import Linglib.Logic.Team.Inquisitive
-import Linglib.Logic.Team.Kripke
 import Linglib.Logic.Team.QBSML.Defs
 import Linglib.Logic.Team.QBSML.Enrichment
 import Linglib.Logic.Team.QBSML.FreeChoice

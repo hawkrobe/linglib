@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.Data.Set.Sups
+public import Linglib.Logic.Team.Bilateral
 public import Linglib.Logic.Team.Inquisitive
 public import Linglib.Logic.Truthmaker.Containment
 public import Linglib.Logic.Truthmaker.Formula
@@ -605,11 +606,11 @@ theorem supClosed_ordConnected_den (φ : Formula Atom) :
     exact ⟨⟨Team.supClosed_flat _, Team.ordConnected_flat _⟩, Team.supClosed_flat _,
       Team.ordConnected_flat _⟩
   | bot =>
-    exact ⟨⟨Team.supClosed_singleton_empty, Team.ordConnected_singleton_empty⟩, supClosed_univ,
+    exact ⟨⟨supClosed_singleton, Set.ordConnected_singleton⟩, supClosed_univ,
       Set.ordConnected_univ⟩
   | ne =>
-    exact ⟨⟨Team.supClosed_ne, Team.ordConnected_ne⟩, Team.supClosed_singleton_empty,
-      Team.ordConnected_singleton_empty⟩
+    exact ⟨⟨Team.supClosed_ne, Team.ordConnected_ne⟩, supClosed_singleton,
+      Set.ordConnected_singleton⟩
   | neg φ ih => exact ⟨ih.2, ih.1⟩
   | disj φ ψ ih₁ ih₂ =>
     exact ⟨⟨ih₁.1.1.sups ih₂.1.1, ih₁.1.2.sups ih₂.1.2 ih₁.1.1 ih₂.1.1⟩,

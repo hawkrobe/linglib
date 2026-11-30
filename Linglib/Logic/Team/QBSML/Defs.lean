@@ -2,8 +2,7 @@ module
 
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
-public import Linglib.Logic.Team.Operations
-public import Linglib.Logic.Team.Kripke
+public import Linglib.Logic.Team.Bilateral
 
 /-!
 # Quantified bilateral state-based modal logic (QBSML)

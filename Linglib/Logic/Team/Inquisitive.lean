@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Logic.Team.Kripke
-public import Linglib.Logic.Team.Operations
+public import Linglib.Logic.Modal.Kripke
+public import Linglib.Logic.Team.Modal
 public import Linglib.Logic.Inquisitive.Declarative
 public import Linglib.Core.Order.UpperLower.CompleteLattice
 
