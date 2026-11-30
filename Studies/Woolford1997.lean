@@ -23,20 +23,22 @@ public import Mathlib.Data.Fintype.Fin
 This file derives the Case patterns of Nez Perce, Thangu and Kalkatungu from an inventory in which
 ergative is lexical and objects have two structural Cases, objective outside VP and accusative
 inside it. The formula $\#\text{arguments} - \#\text{lexical Cases} - 1$ bounds the accusatives and
-[economy picks the argument that moves out of VP](##mem_derivations_obligatory_iff), so [a lexically
-Cased subject denies accusative to its highest object](##getElem?_ne_acc_of_mem_derivations).
-Settings for ergative and dative [give each language its patterns](##rows_patterns), and one
-Kalkatungu clause is [ergative in morphology, accusative in agreement and tripartite in
-Case](##kalkatungu_alignments). The accusative rule of dependent case [derives the same
-patterns](##ruleValues_of_mem_derivations) where objects can be nominative.
+economy picks the argument that moves out of VP, so a lexically Cased subject denies accusative to
+its highest object. Settings for ergative, dative and accusative give each language its patterns,
+and the patterns determine the settings except where a Case never has the chance to surface: an
+accusative under obligatory ergative, and an optional dative without accusative. One Kalkatungu
+clause is ergative in morphology, accusative in agreement and tripartite in Case. The accusative
+rule of dependent case derives the same patterns where objects can be nominative.
 
 ## Implementation notes
 
 * P. 207 states economy for one denied argument, and so does this file. Where two arguments leave
   VP, as without accusative, `assign` gives the higher one the higher position by definition.
 * The comparison with dependent case is not the paper's. It feeds the accusative rules the paper's
-  lexical ergative, where Marantz's is dependent, and [fails for
-  objective](##objective_not_elsewhere).
+  lexical ergative, where Marantz's is dependent, and the rules have no objective.
+* The paper sets ergative and dative per language and leaves accusative open for Thangu.
+  `Setting.normalize` and the classification of settings by their patterns are consequences of
+  the definitions that the paper does not state.
 
 ## TODO
 
@@ -102,11 +104,6 @@ def label : AbstractCase → Case
   | .erg => .erg
   | .dat => .dat
   | .lexAcc => .acc
-
-/-- The lexical Case a Case is, if it is one. -/
-def lexical? : AbstractCase → Option LexicalCase
-  | .lexical l => some l
-  | _ => none
 
 /-- The Case is assigned or checked by a functional head. -/
 def IsFunctional (c : AbstractCase) : Prop := c = .nom ∨ c = .obj
@@ -335,6 +332,8 @@ def counts (m : ℕ) : Obligatoriness → Finset ℕ
 theorem le_of_mem_counts {m n : ℕ} (h : n ∈ counts m a) : n ≤ m := by
   cases a <;> simp [counts] at h <;> omega
 
+@[simp] theorem counts_zero : counts 0 a = {0} := by cases a <;> rfl
+
 /-- The markings a verb's entry allows a slot with the lexical Case `l`, as in (53), (54), (59). -/
 def options (l : LexicalCase) : Obligatoriness → List (Option LexicalCase)
   | .obligatory => [some l]
@@ -419,6 +418,36 @@ theorem mem_derivations_obligatory_iff (ha : none ∈ args) :
   · rintro ⟨i, hi, rfl⟩
     rw [hi.unique (List.isLeast_idxOf ha)]
 
+/-! ### What the accusative setting can show
+
+A clause has at most two positions outside VP and its highest caseless argument always takes one,
+so the accusative setting decides only whether a second argument leaves. It decides nothing where
+the formula allows no accusative, and under a lexically Cased subject, where the one position goes
+to the highest object, optional accusative derives what obligatory accusative does. -/
+
+-- (54): no accusative available, so no difference whether the verbs can assign it
+theorem derivations_of_toNat_maxAcc_eq_zero (h : (maxAcc args).toNat = 0) :
+    derivations a c args = {pattern c args} := by
+  rw [← derivations_obligatory]
+  simp only [derivations, h, counts_zero]
+
+theorem derivations_optional_some_cons (l : LexicalCase) :
+    derivations .optional c (some l :: r) = derivations .obligatory c (some l :: r) := by
+  simp only [derivations]
+  congr 1
+  ext n
+  simp [counts, toNat_maxAcc, outsideVP]
+  omega
+
+theorem derivations_excluded_some_cons {l : LexicalCase}
+    (h : 0 < (maxAcc (some l :: r)).toNat) : derivations .excluded c (some l :: r) = ∅ := by
+  have hk : (some l :: r).count none = r.count none := by simp
+  rw [toNat_maxAcc, hk] at h
+  have hlt : ¬ r.count none - 0 ≤ (outsideVP c (some l :: r)).length := by
+    simp [outsideVP]; omega
+  simp only [derivations, counts, Finset.filter_singleton, hk, hlt, ↓reduceIte,
+    Finset.image_empty]
+
 /-! ### The generalizations -/
 
 -- (27) as a ceiling, in every setting
@@ -428,6 +457,27 @@ theorem count_acc_le_of_mem_derivations (hc : c.IsFunctional) (hd : d ∈ deriva
   have hn' := le_of_mem_counts hn
   rw [toNat_maxAcc] at hn' ⊢
   rw [count_acc_assign _ (fun hm ↦ acc_notMem_outsideVP hc args (List.mem_of_mem_take hm)),
+    List.length_take]
+  omega
+
+-- (27) as a floor, in every setting: only one object position lies outside VP
+theorem toNat_maxAcc_le_count_acc_add_one (hc : c.IsFunctional) (hd : d ∈ derivations a c args) :
+    (maxAcc args).toNat ≤ d.count .acc + 1 := by
+  obtain ⟨n, hn, hle, rfl⟩ := mem_derivations.1 hd
+  have hlen : (outsideVP c args).length ≤ 2 := by simp only [outsideVP]; split_ifs <;> simp
+  rw [toNat_maxAcc,
+    count_acc_assign _ (fun hm ↦ acc_notMem_outsideVP hc args (List.mem_of_mem_take hm)),
+    List.length_take]
+  omega
+
+-- (19) in every setting: under a lexically Cased subject the formula is met exactly
+theorem count_acc_of_mem_derivations_some_cons (hc : c.IsFunctional) {l : LexicalCase}
+    (hd : d ∈ derivations a c (some l :: r)) : d.count .acc = (maxAcc (some l :: r)).toNat := by
+  obtain ⟨n, hn, hle, rfl⟩ := mem_derivations.1 hd
+  have hn' := le_of_mem_counts hn
+  have hlen : (outsideVP c (some l :: r)).length = 1 := by simp [outsideVP]
+  rw [toNat_maxAcc] at hn' ⊢
+  rw [count_acc_assign _ (fun hm ↦ acc_notMem_outsideVP hc _ (List.mem_of_mem_take hm)),
     List.length_take]
   omega
 
@@ -519,7 +569,7 @@ theorem nom_obj_mem :
       [.nom, .acc] ∈ derivations .optional .obj [none, none] := by
   decide
 
--- p. 223 is a slip
+-- p. 202: without accusative a transitive clause is nominative-objective
 theorem nom_acc_notMem_lacking (c : AbstractCase) :
     [.nom, .acc] ∉ derivations .excluded c [none, none] := by
   rw [show derivations .excluded c [none, none] = {[.nom, .obj]} from rfl]
@@ -556,6 +606,18 @@ def patterns : Finset (List AbstractCase) :=
 
 /-- The Cases of subjects and objects a language shows, ignoring the dative. -/
 def coreCases : Finset AbstractCase := (P.patterns.biUnion List.toFinset).erase .dat
+
+/-- The strictest setting with the same patterns: without accusative an optional dative counts as
+obligatory, and under obligatory ergative so does an accusative that is optional or stands beside
+an obligatory dative. -/
+def normalize : Setting :=
+  let dative := if P.accusative = .excluded ∧ P.dative = .optional then .obligatory else P.dative
+  { P with
+    dative
+    accusative :=
+      if P.ergative = .obligatory ∧ (dative = .obligatory ∨ P.accusative = .optional) then
+        .obligatory
+      else P.accusative }
 
 end Setting
 
@@ -612,17 +674,26 @@ theorem image_label_coreCases :
       thangu.coreCases.image AbstractCase.label = {.nom, .erg, .acc} := by
   decide
 
+-- pp. 202, 216
+/-- Languages of the classic ergative type that differ only in how ergative, dative and accusative
+are assigned have the same Case patterns exactly when their strictest settings agree, so the
+patterns leave a setting undecided in three ways only. -/
+theorem patterns_eq_iff (e d a e' d' a' : Obligatoriness) :
+    (Setting.mk e d a .obj []).patterns = (Setting.mk e' d' a' .obj []).patterns ↔
+      (Setting.mk e d a .obj []).normalize = (Setting.mk e' d' a' .obj []).normalize := by
+  decide +revert
+
 -- p. 216: accusative never surfaces in Thangu, whether or not its verbs can assign it
 theorem thangu_accusative_irrelevant (a : Obligatoriness) :
     ({ ergative := .obligatory, dative := .obligatory, accusative := a } : Setting).patterns =
-      thangu.patterns := by
-  cases a <;> decide
+      thangu.patterns :=
+  (patterns_eq_iff ..).2 (by cases a <;> rfl)
 
 -- (54), (60): the limit of one position outside VP excludes a ditransitive without dative
 theorem dative_not_forced :
     ({ ergative := .obligatory, dative := .optional, accusative := .excluded } : Setting).patterns =
-      thangu.patterns := by
-  decide
+      thangu.patterns :=
+  (patterns_eq_iff ..).2 rfl
 
 -- pp. 216, 221: lacking accusative does not force ergative, so a Case shortage cannot explain it
 theorem case_shortage_fails :
@@ -813,8 +884,6 @@ theorem ruleValues_accusative (args : List (Option LexicalCase)) :
   · simp [List.getElem?_eq_none_iff.2 (by omega : args.length ≤ i)]
 
 -- (10), (12), (13)
-/-- Where objects can be nominative, the accusative rule of dependent case, with these lexical Cases
-as its input, derives every pattern argument by argument. -/
 theorem ruleValues_of_mem_derivations (hd : d ∈ derivations .obligatory .nom args) :
     ruleValues (.ofAlignment .accusative) args = d.map AbstractCase.dependentValue := by
   rw [derivations_obligatory, Finset.mem_singleton] at hd
