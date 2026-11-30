@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Fintype.Powerset
-public import Linglib.Semantics.Modality.FreeChoice
+public import Linglib.Logic.Modal.FreeChoice
 public import Linglib.Semantics.Mereology.Basic
 public import Linglib.Semantics.Modality.EventRelativity
 public import Linglib.Discourse.SpeechAct.Basic
@@ -79,7 +79,7 @@ models](##context_rows), and with the sums it [mispredicts four](##sums_mispredi
 namespace AlonsoOvalleRoyer2024
 
 open Finset ModalLogic SpeechAct
-open Modality (EventBinder FreeChoice freeChoice_iff_of_isGreatest)
+open Modality (EventBinder)
 
 /-! ### The schema (59) -/
 
@@ -89,7 +89,7 @@ variable {E W X : Type*} (R : SetRel E W) (D : Finset X) (Q : W → X → Prop)
 
 /-- The truth condition (59) holds when some member of `D` satisfies the scope at `w` and every
 member satisfies it in some world the anchor `e` projects along `R`. -/
-def ModalExists (e : E) (w : W) : Prop := (∃ x ∈ D, Q w x) ∧ FreeChoice R e D Q
+def ModalExists (e : E) (w : W) : Prop := (∃ x ∈ D, Q w x) ∧ ∀ x ∈ D, ◇[R] (Q · x) e
 
 /-- A unique member of `D` satisfies the scope, the bound of *uno cualquiera* (p. 31). -/
 def UniqueWitness (w : W) : Prop := ∃ x ∈ D, Q w x ∧ ∀ y ∈ D, Q w y → y = x
@@ -175,7 +175,7 @@ variable {D : Finset (Finset ι)} {s : Scenario ι} {e : EventBinder} {w : Finse
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem claim_iff : Claim D s e w ↔ (∃ y ∈ D, y ⊆ w) ∧ ∀ y ∈ D, ∃ v ∈ s.worlds e, y ⊆ v := by
-  simp [Claim, ModalExists, FreeChoice, Diamond, Scenario.projection, Took]
+  simp [Claim, ModalExists, Diamond, Scenario.projection, Took]
 
 instance : Decidable (Claim D s e w) := decidable_of_iff _ claim_iff.symm
 
@@ -184,17 +184,18 @@ theorem claim_atoms_iff : Claim atoms s e w ↔ w.Nonempty ∧ ∀ x, ∃ v ∈ 
   simp [claim_iff, Finset.Nonempty]
 
 omit [DecidableEq ι] in
-theorem freeChoice_sums_iff [Nonempty ι] :
-    FreeChoice s.projection e (sums : Finset (Finset ι)) Took ↔ univ ∈ s.worlds e := by
-  rw [freeChoice_iff_of_isGreatest s.projection e (sums : Finset (Finset ι)) Took
-    ⟨by simp, fun y _ ↦ subset_univ y⟩ fun _ _ _ hba ha ↦ Subset.trans hba ha]
+theorem forall_diamond_sums_iff [Nonempty ι] :
+    (∀ y ∈ (sums : Finset (Finset ι)), ◇[s.projection] (Took · y) e) ↔ univ ∈ s.worlds e := by
+  refine (forall_diamond_iff_of_isGreatest (R := s.projection) (w := e)
+    (D := ↑(sums : Finset (Finset ι))) (Q := Took) ⟨by simp, fun y _ ↦ subset_univ y⟩
+    fun _ _ _ hba ha ↦ Subset.trans hba ha).trans ?_
   simp [Diamond, Scenario.projection, Took]
 
 omit [DecidableEq ι] in
 /-- Over the sums, the claim says that something was taken and that the anchor projects the world
 in which everything was: *maybe all did*. -/
 theorem claim_sums_iff [Nonempty ι] : Claim sums s e w ↔ w.Nonempty ∧ univ ∈ s.worlds e := by
-  rw [Claim, ModalExists, freeChoice_sums_iff]
+  rw [Claim, ModalExists, forall_diamond_sums_iff]
   simp only [mem_filter, mem_univ, true_and, Took]
   exact and_congr_left' ⟨fun ⟨y, hy, hyw⟩ ↦ hy.mono hyw, fun h ↦ ⟨w, h, subset_rfl⟩⟩
 

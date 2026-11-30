@@ -75,6 +75,11 @@ theorem Set.sups_univ (s : Set α) : s ⊻ Set.univ = upperClosure s :=
     fun hx ↦ let ⟨a, ha, hax⟩ := mem_upperClosure.1 hx
       Set.mem_sups.2 ⟨a, ha, x, trivial, sup_eq_right.2 hax⟩⟩
 
+/-- The pointwise sups of two sets lie in the upper closure of each. -/
+theorem Set.sups_subset_inter_upperClosure (s t : Set α) :
+    s ⊻ t ⊆ ↑(upperClosure s) ∩ ↑(upperClosure t) := fun _ h ↦
+  (congrArg SetLike.coe (upperClosure_sups s t)).subset (subset_upperClosure h)
+
 /-- Pointwise sups respect a relation between two semilattices that carries splits both ways.
 Suppose that whenever a join is related to an element, that element is a join of elements related to
 the two parts, and conversely; then if related elements agree on membership in *s*₁ and *t*₁, and in

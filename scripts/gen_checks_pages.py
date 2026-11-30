@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import gen_bibliography_page as gb  # noqa: E402
 import site_shell  # noqa: E402
-from gen_docs_pages import bib_label, match_study  # noqa: E402
+from gen_docs_pages import MATH, TEX, bib_label, match_study  # noqa: E402
 
 PAGE = ROOT / "scripts" / "checks_page"
 # How the Lean departs from an item, said before the notes; an exact statement needs no word.
@@ -63,6 +63,9 @@ MARK = {"acceptable": "", "marginal": "?", "questionable": "??", "unacceptable":
         "nearlyUngrammatical": "?*", "ungrammatical": "*", "variable": "%"}
 LISTS = re.compile(r"Main (definitions|results|statements|theorems|declarations)\b")
 CITE = r"[a-z0-9][a-z0-9-]*-\d{4}[a-z]?(?:-[a-z][a-z0-9-]*)?"
+# A term a text defines, and what is not prose: code and mathematics.
+BOLD = re.compile(r"\*\*([^*]+?)\*\*")
+PLAIN = re.compile(r"`[^`]*`|\$\$.+?\$\$|\$[^$]*\$", re.S)
 INLINE = re.compile(r"`([^`]+)`|\[([^\]]+)\]\((##)?([^)\s]+)\)|\[(" + CITE + r")\]"
                     r"|\*\*(.+?)\*\*|\*([^*\s][^*]*?)\*")
 
@@ -90,7 +93,7 @@ def generated(name):
 
 
 def plumbing(module):
-    """Whether a module is example data or its schema, which the wiki shows as a source's
+    """Whether a module is example data or its schema, which the site shows as a source's
     examples and not as a page or a mark in a chart."""
     return module.startswith("Linglib.Data.")
 
@@ -202,6 +205,7 @@ class Site:
                     if not generated(u):
                         self.named.setdefault((node["module"], other["module"]),
                                               set()).add(u.split(".")[-1])
+        self.define_terms()
 
     def data_path(self, key):
         """The example data of a work, which it has whether or not a study formalizes it."""
@@ -214,7 +218,7 @@ class Site:
         """The examples recorded for a work, by the label its source prints."""
         path = self.data_path(key)
         if path is None:
-            sys.exit(f"wiki: no example data for [{key}]")
+            sys.exit(f"topics: no example data for [{key}]")
         data = json.loads(path.read_text(encoding="utf-8"))
         rows = data["examples"] if isinstance(data, dict) else data
         return {row["source"]["paperLabel"]: row for row in rows
@@ -246,6 +250,25 @@ class Site:
     def label(self, key):
         f = self.bib[key][1]
         return bib_label(f, f.get("year", "")) or key
+
+    def define_terms(self):
+        """The terms the texts define, each written `**so**`: where, by term in lower case. A
+        term a declaration's docstring defines is at that declaration, one a file's own text
+        defines at the file. And the declarations by each of their trailing names, since a text
+        writes `flat` for `Team.flat`."""
+        self.terms, self.short = {}, {}
+        for module in self.shown:
+            docs = [(None, d["doc"]) for d in self.texts[module]["docs"]]
+            for at, doc in docs + [(d["name"], d["doc"]) for d in self.shown[module]]:
+                for term in BOLD.findall(PLAIN.sub("", doc)):
+                    term = " ".join(term.lower().split())
+                    self.terms.setdefault(term, {}).setdefault(module, at)
+        for name, node in self.nodes.items():
+            if generated(name) or plumbing(node["module"]):
+                continue
+            parts = name.split(".")
+            for k in range(len(parts)):
+                self.short.setdefault(".".join(parts[k:]), set()).add(name)
 
     @staticmethod
     def text_path(module):
@@ -308,22 +331,95 @@ class Page:
         self.root = "../" * path.count("/")
         self.here = set()   # the items of this page, which a link chooses in place of leaving
         self.cover = {}     # for a source's page, the items that cover a declaration
+        self.own = set()    # the files whose text the page sets
+        self.rests = frozenset()   # the files those rest on, whose names it may link
+        self.direct = set()        # the files and the declarations its statements name
+        self.linked = set()        # the terms already linked on the page
+        self.words = None
+
+    def of(self, *modules):
+        """Sets the files whose text the page sets, and with them what its prose may link."""
+        self.own = set(modules)
+        self.rests = frozenset().union(*(self.site.reach(m) for m in modules)) - self.own
+        self.direct = set().union(*(self.site.uses[m] for m in modules)) - self.own
+        self.direct |= {u for node in self.site.nodes.values() if node["module"] in self.own
+                        for u in node["uses"]}
+        return self
+
+    def name(self, code):
+        """The declaration a text names in code: the one of that name, or the only one among the
+        files the page sets and rests on that ends in it."""
+        if code in self.site.nodes:
+            return code
+        near = {n for n in self.site.short.get(code, ())
+                if self.site.nodes[n]["module"] in self.own | self.rests}
+        return near.pop() if len(near) == 1 else None
+
+    def terms(self, text):
+        """Prose with the first mention of each term linked to where it is defined, when the
+        page's own statements name the declaration that defines it, or a declaration of the file
+        whose text does. The word then has that sense here. A term two such places define is left
+        alone, and so is mathematics."""
+        site = self.site
+        if self.words is None:
+            self.at = {}
+            for term, where in site.terms.items():
+                near = [m for m, at in where.items() if (at or m) in self.direct]
+                if len(near) == 1 and not any(m in self.own for m in where):
+                    at = where[near[0]]
+                    self.at[term] = site.text_path(near[0]) + (f"#{at}" if at else "")
+            alts = "|".join(re.escape(t).replace(r"\ ", r"\s+")
+                            for t in sorted(self.at, key=len, reverse=True))
+            self.words = (re.compile(rf"(?<![\w-])({alts})(?:e?s)?(?![\w-])", re.I) if alts
+                          else False)
+        if not self.words:
+            return esc(text)
+        out = []
+        for span in re.finditer(r"\$\$.+?\$\$|\$[^$]*\$|[^$]+", text, re.S):
+            piece = span.group(0)
+            if piece.startswith("$"):
+                out.append(esc(piece))
+                continue
+            at = 0
+            for m in self.words.finditer(piece):
+                term = " ".join(m.group(1).lower().split())
+                if term in self.linked:
+                    continue
+                self.linked.add(term)
+                out.append(esc(piece[at:m.start()]) + f'<a class="ref" href="'
+                           f'{self.href(self.at[term])}">{esc(m.group(0))}</a>')
+                at = m.end()
+            out.append(esc(piece[at:]))
+        return "".join(out)
 
     def href(self, target):
         return esc(self.root + target, quote=True)
 
-    def inline(self, text, titles=False, links=True):
+    def inline(self, text, titles=False, links=True, auto=True):
         """Inline Markdown: code, emphasis, a bold term, and links to a declaration, to the
-        bibliography, with the work's title in a list of references, or elsewhere."""
+        bibliography, with the work's title in a list of references, or elsewhere. Where links
+        are drawn, a declaration named in code links to where it is shown, and the first mention
+        of a term to where it is defined."""
+        plain = self.terms if links and auto else esc
         out, at = [], 0
         for m in INLINE.finditer(text):
-            out.append(esc(text[at:m.start()]))
+            out.append(plain(text[at:m.start()]))
             at = m.end()
             code, label, decl, target, key, bold, em = m.groups()
             if code:
-                out.append(f"<code>{esc(code)}</code>")
+                name = self.name(code) if links else None
+                to = self.site.decl_path(name) if name else None
+                if name and (name in self.here or name in self.cover):
+                    item = name if name in self.here else self.cover[name][0][0]
+                    out.append(f'<a class="pick" href="#{esc(item, quote=True)}">'
+                               f'<code>{esc(code)}</code></a>')
+                elif to:
+                    out.append(f'<a class="ref" href="{self.href(to)}">'
+                               f'<code>{esc(code)}</code></a>')
+                else:
+                    out.append(f"<code>{esc(code)}</code>")
             elif label and decl:
-                inner, to = self.inline(label), self.site.decl_path(target)
+                inner, to = self.inline(label, auto=False), self.site.decl_path(target)
                 if not links:
                     out.append(inner)
                 elif target in self.here or target in self.cover:
@@ -334,7 +430,7 @@ class Page:
                                else inner)
             elif label:
                 out.append(f'<a class="ref" href="{esc(target, quote=True)}">'
-                           f'{self.inline(label)}</a>')
+                           f'{self.inline(label, auto=False)}</a>')
             elif key in self.site.bib:
                 title = gb.tex_text(self.site.bib[key][1].get("title", ""))
                 out.append(f'<a class="ref" href="{self.href("bibliography/#" + key)}">'
@@ -343,10 +439,10 @@ class Page:
             elif key:
                 out.append(esc(m.group(0)))
             elif bold:
-                out.append(f'<b class="term">{self.inline(bold)}</b>')
+                out.append(f'<b class="term">{self.inline(bold, auto=False)}</b>')
             else:
-                out.append(f"<em>{self.inline(em)}</em>")
-        return "".join(out + [esc(text[at:])])
+                out.append(f"<em>{self.inline(em, auto=False)}</em>")
+        return "".join(out + [plain(text[at:])])
 
     def blocks(self, text, links=True):
         """Markdown as `(kind, content)`: a heading with its title, or a paragraph, a list or a
@@ -547,7 +643,15 @@ class Page:
         for mark, value in fill.items():
             assert page.count(mark) == 1, f"the template needs exactly one {mark}"
             page = page.replace(mark, value)
-        return page
+        return with_math(page, h1 + "\n".join(body) + aside)
+
+
+def with_math(page, prose):
+    """The page loading MathJax if its text has mathematics, as the docs pages do."""
+    if TEX.search(re.sub(r"<code>.*?</code>", "", prose, flags=re.S)):
+        assert page.count("</head>") == 1, "the page needs exactly one </head>"
+        page = page.replace("</head>", MATH + "\n</head>")
+    return page
 
 
 def people(credit):
@@ -637,7 +741,7 @@ def inferred(page, key, labels, count):
     for label in (x.strip() for x in labels.split(";")):
         rows = page.site.inferences(key).get(label)
         if not rows:
-            sys.exit(f"wiki: [{key}] has no inference {label}")
+            sys.exit(f"topics: [{key}] has no inference {label}")
         both = (len(rows) == 2 and all(r["label"] == "entailment" for r in rows)
                 and rows[0]["premises"] == [rows[1]["hypothesis"]]
                 and rows[1]["premises"] == [rows[0]["hypothesis"]])
@@ -660,7 +764,7 @@ def drawn(page, key, labels, count):
     for label in (x.strip() for x in labels.split(";")):
         row = page.site.rows(key).get(label)
         if row is None:
-            sys.exit(f"wiki: [{key}] has no example {label}")
+            sys.exit(f"topics: [{key}] has no example {label}")
         count[0] += 1
         under = (f'<p class="exr">\u2018{esc(row["translation"])}\u2019</p>'
                  if row.get("translation") else "")
@@ -676,12 +780,12 @@ def drawn(page, key, labels, count):
 def module_doc(page, doc, opening=False, examples=None, count=None):
     """A module docstring as the parts of a text: what belongs to its body, and the sections that
     close it. The title is left out, and so are the lists of main declarations, which the text
-    itself replaces. The paragraphs that open a page are plain prose, with no links. A paragraph
+    itself replaces. A paragraph
     that is only the number of one of `examples`, a source's own, is set as that example."""
     body, tail, section = [], [], None
     count = [0] if count is None else count
     doc = DRAWN.sub(lambda m: f"{m.group(1).upper()}OF {m.group(2)} FROM {m.group(3)}", doc)
-    for kind, content in page.blocks(doc, links=not opening):
+    for kind, content in page.blocks(doc):
         pull = (re.fullmatch(r"<p>(EXAMPLES|INFERENCES)OF (\S+) FROM (.*)</p>", content)
                 if kind == "p" else None)
         if pull:
@@ -735,6 +839,7 @@ def source_page(site, key, sha, lines):
     links = [f'<a href="{page.href("bibliography/#" + key)}">Bibliography</a>']
     study = site.study.get(key)
     if study:
+        page.of(study)
         links += [f'<a href="{site_shell.REPO}/blob/main/{study.replace(".", "/")}.lean">'
                   'Lean file</a>']
     links.append(f'<a href="{record}">Record</a>')
@@ -822,11 +927,11 @@ def declaration(site, page, x, count, panel):
 
 
 def load_topics():
-    """The topics of `wiki/`: each a title and its articles in order, an article a title
+    """The topics of `topics/`: each a title and its articles in order, an article a title
     and the files or sections of files it draws on, a section written
     `Module#Heading`."""
     topics = []
-    for path in sorted((ROOT / "wiki").glob("*.toml")):
+    for path in sorted((ROOT / "topics").glob("*.toml")):
         with open(path, "rb") as f:
             topics.append(dict(tomllib.load(f), slug=path.stem))
     return topics
@@ -837,7 +942,7 @@ def section(site, ref):
     heading it names to the next heading of that level or above."""
     module, _, heading = ref.partition("#")
     if module not in site.shown:
-        sys.exit(f"wiki: {module} has no text")
+        sys.exit(f"topics: {module} has no text")
     if not heading:
         return module, 0, float("inf")
     start = level = None
@@ -850,7 +955,7 @@ def section(site, ref):
         elif start is not None and len(m.group(1)) <= level:
             return module, start, d["line"]
     if start is None:
-        sys.exit(f"wiki: {module} has no section headed {heading!r}")
+        sys.exit(f"topics: {module} has no section headed {heading!r}")
     return module, start, float("inf")
 
 
@@ -870,7 +975,7 @@ def check_topics(site, topics):
                         for d, n in at.items() if d in site.nodes
                         for u in site.nodes[d]["uses"] if at.get(u, -1) > n})
         if ahead:
-            sys.exit(f"wiki/{topic['slug']}.toml is out of order:\n" + "\n".join(ahead))
+            sys.exit(f"topics/{topic['slug']}.toml is out of order:\n" + "\n".join(ahead))
 
 
 def slug(title):
@@ -956,6 +1061,7 @@ def article_page(site, topic, n, sha):
               [d for d in site.texts[module]["docs"] if lo <= d["line"] < hi], lo)
              for module, lo, hi in spans]
     page.here = {d["name"] for _, decls, _, _ in shown for d in decls}
+    page.of(*{module for module, _, _, _ in shown})
     body, panel, count = [], {}, [0]
     for module, decls, docs, lo in shown:
         if lo == 0 and len(shown) > 1:   # a whole file among others, under its own title
@@ -985,7 +1091,7 @@ def article_page(site, topic, n, sha):
 
 
 def module_page(site, module, sha):
-    page = Page(site, site.text_path(module))
+    page = Page(site, site.text_path(module)).of(module)
     text, shown = site.texts[module], site.shown[module]
     page.here = {d["name"] for d in shown}
     stream = sorted([(d["line"], "doc", d) for d in text["docs"]]
@@ -1045,7 +1151,7 @@ def module_page(site, module, sha):
 
 
 def simple_page(site, path, title, crumbs, lede, body, sha):
-    """A page of lists: the wiki's front page, a topic's contents, the list of files."""
+    """A page of lists: the front page of the topics, a topic's contents, the list of files."""
     page = site_shell.render((PAGE / "index.html").read_text(encoding="utf-8"),
                              "../" * path.count("/"), "Docs", sha)
     fill = {"<!--TITLE-->": esc(title), "<!--H1-->": esc(title), "<!--CRUMBS-->": crumbs,
@@ -1054,7 +1160,7 @@ def simple_page(site, path, title, crumbs, lede, body, sha):
     for mark, value in fill.items():
         assert page.count(mark) == 1, f"the index needs exactly one {mark}"
         page = page.replace(mark, value)
-    return path, page
+    return path, with_math(page, (lede or "") + "\n".join(body))
 
 
 def first_sentence(doc):
@@ -1069,7 +1175,7 @@ def lead(site, topic):
     topic is said to be about is what the library says."""
     module = topic["lead"]
     if module not in site.texts:
-        sys.exit(f"wiki: {module}, the lead of {topic['slug']}, has no text")
+        sys.exit(f"topics: {module}, the lead of {topic['slug']}, has no text")
     doc = min(site.texts[module]["docs"], key=lambda d: d["line"])["doc"]
     paragraphs = [p for p in re.split(r"\n\s*\n", doc.strip()) if not p.lstrip().startswith("#")]
     return first_sentence(paragraphs[0]) if paragraphs else ""
@@ -1081,122 +1187,10 @@ def area_of(module):
     return " / ".join((parts[1:] if parts[0] == "Linglib" else parts)[:-1])
 
 
-def area_map(site, page, topics=()):
-    """A map of the files with a text: a mark for each directory, sized by its files, below the
-    directories whose statements its own use, and a mark for each source below the directories
-    its study rests on. A directory's mark opens its files and a source's its page. Only the
-    landmarks are labelled: the sources, the directories that open a topic, and the directories
-    with several files or that several others rest on. The rest show their name when pointed
-    at. The colour of a mark is its top directory, named in the key."""
-    areas = {}
-    for module in site.shown:
-        areas.setdefault(area_of(module), []).append(module)
-    uses = {a: set() for a in areas}
-    for a, modules in areas.items():
-        for m in modules:
-            uses[a] |= {area_of(u) for u in site.uses[m] if u in site.shown} - {a}
-    for key, module in site.study.items():
-        uses[key] = {area_of(u) for u in site.uses.get(module, ()) if u in site.shown}
-
-    # Directories may use each other, so the levels are those of the groups of directories that
-    # reach one another: a group is below the groups it uses, and its members share a level.
-    def closure(a):
-        seen, todo = set(), list(uses[a])
-        while todo:
-            b = todo.pop()
-            if b not in seen:
-                seen.add(b)
-                todo += uses[b]
-        return frozenset(seen)
-
-    reach = {a: closure(a) for a in uses}
-    group = {a: frozenset({a} | {b for b in reach[a] if a in reach[b]}) for a in uses}
-
-    @functools.lru_cache(None)
-    def level(g):
-        return 1 + max((level(group[b]) for a in g for b in uses[a] if b not in g), default=-1)
-
-    def depth(a):
-        return level(group[a])
-
-    # A link is drawn unless a longer way round says the same; within a group every use is.
-    links = [(a, b) for a in uses for b in uses[a]
-             if b in group[a] or not any(b in reach[c] for c in uses[a]
-                                         if c != b and c not in group[a] and c not in group[b])]
-    rested = {a: sum(1 for b in uses if a in uses[b]) for a in uses}
-    leads = {area_of(t["lead"]) for t in topics}
-    landmark = {a for a in uses if a in site.sources or a in leads
-                or len(areas[a]) >= 3 or rested[a] >= 3}
-    tops = sorted({a.split(" / ")[0] for a in areas})
-    rows = {}
-    for a in uses:
-        rows.setdefault(depth(a), []).append(a)
-    width, row, top = 720, 84, 46
-    x, y, marks = {}, {}, []
-    for lv in sorted(rows):
-        def over(a):
-            up = [x[b] for g in [group[a]] for c in g for b in uses[c] if b in x]
-            return sum(up) / len(up) if up else 0
-        rows[lv].sort(key=lambda a: (over(a), min(group[a]), a))
-        for k, a in enumerate(rows[lv]):
-            x[a], y[a] = width * (k + 1) / (len(rows[lv]) + 1), top + 30 + lv * row
-    half = {a: 5.5 if a in site.sources else 3 + min(len(areas[a]), 6) for a in uses}
-    name = {a: site.label(a) if a in site.sources else " / ".join(a.split(" / ")[1:]) or a
-            for a in uses}
-    # A landmark's label drops a line where it would run into the one before it in its row.
-    drop = {}
-    for lv in rows:
-        edge = None
-        for a in sorted((a for a in rows[lv] if a in landmark), key=lambda a: x[a]):
-            wide = 4.2 * len(name[a]) + 6
-            drop[a] = 16 if edge is not None and x[a] - wide < edge and not drop.get(edge_of) else 0
-            edge, edge_of = x[a] + wide, a
-    for a in uses:
-        source = a in site.sources
-        cls = "gl mark" if a in landmark else "gl quiet"
-        ty = y[a] + half[a] + 17 + drop.get(a, 0)
-        text = (f'<text class="{cls}" x="{x[a]:.0f}" y="{ty:.0f}" text-anchor="middle">'
-                f'{esc(name[a])}</text>')
-        if source:
-            mark = f'<circle class="gn study" cx="{x[a]:.0f}" cy="{y[a]:.0f}" r="5.5"/>'
-            href, why = page.href(site.unit_path(a)), gb.tex_text(site.bib[a][1].get("title", ""))
-        else:
-            h = half[a]
-            mark = (f'<rect class="gn t{tops.index(a.split(" / ")[0])}" x="{x[a] - h:.1f}" '
-                    f'y="{y[a] - h:.1f}" width="{2 * h:.0f}" height="{2 * h:.0f}" rx="2"/>')
-            href = "files/#" + slug(a)
-            why = a + ": " + ", ".join(sorted(site.titles[m] for m in areas[a]))
-        marks.append(f'<a href="{esc(href, quote=True)}"><title>{esc(why)}</title>{mark}{text}</a>')
-    key = "".join(
-        f'<rect class="gn t{k}" x="{16 + 110 * k}" y="6" width="10" height="10" rx="2"/>'
-        f'<text class="gl" x="{32 + 110 * k}" y="15">{esc(t)}</text>' for k, t in enumerate(tops))
-    lines = [f'<line class="gbase" x1="16" y1="{top}" x2="{width - 16}" y2="{top}"/>'
-             f'<text class="gl base" x="{width - 16}" y="{top - 9}" text-anchor="end">'
-             'mathlib and Core</text>']
-    lines += [f'<path class="ge" d="M{x[a]:.0f},{top} L{x[a]:.0f},{y[a] - half[a] - 2:.0f}"/>'
-              for a in rows.get(0, ())]
-    for a, b in links:
-        if y[a] == y[b]:    # two directories of a group, side by side
-            lift = y[a] - 16 - abs(x[a] - x[b]) / 12
-            ya, yb = y[a] - half[a] - 2, y[b] - half[b] - 2
-            lines.append(f'<path class="ge" d="M{x[b]:.0f},{yb:.0f} '
-                         f'Q{(x[a] + x[b]) / 2:.0f},{lift:.0f} {x[a]:.0f},{ya:.0f}"/>')
-            continue
-        y1, y2 = y[b] + half[b] + 2, y[a] - half[a] - 2
-        mid = (y1 + y2) / 2
-        lines.append(f'<path class="ge" d="M{x[b]:.0f},{y1:.0f} C{x[b]:.0f},{mid:.0f} '
-                     f'{x[a]:.0f},{mid:.0f} {x[a]:.0f},{y2:.0f}"/>')
-    height = max(y.values()) + 40
-    return (f'<svg class="chart" viewBox="0 0 {width} {height:.0f}" role="img" '
-            'aria-label="The files with a text, each directory below the directories it rests on">'
-            + key + "".join(lines + marks) + "</svg>")
-
-
 def index_page(site, sha, topics=()):
-    """The front page: a map of the files with a text, then the topics and the papers."""
+    """The front page: the topics, the papers, and a link to the list of files."""
     page = Page(site, "docs/")
-    body = [area_map(site, page, topics),
-            f'<p class="more"><a href="files/">All {len(site.shown)} files</a>, by directory.</p>']
+    body = []
     if topics:
         rows = "\n".join(
             f'<li><a href="topics/{esc(topic["slug"], quote=True)}/"><strong>{esc(topic["title"])}'
@@ -1218,6 +1212,7 @@ def index_page(site, sha, topics=()):
                     f'<span class="tally">{tally}</span></li>')
     if rows:
         body.append('<h2>Papers</h2>\n<ul class="sources">\n' + "\n".join(rows) + "\n</ul>")
+    body.append('<p class="more"><a href="files/">All files with a text</a>, by directory.</p>')
     return simple_page(site, "docs/", "Docs", "", "", body, sha)[1]
 
 

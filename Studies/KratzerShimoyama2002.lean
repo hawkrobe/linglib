@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Functor
 public import Mathlib.Data.Set.Lattice.Bounded
-public import Linglib.Semantics.Modality.FreeChoice
+public import Linglib.Logic.Modal.FreeChoice
 public import Linglib.Languages.Japanese.Determiners
 public import Linglib.Data.Examples.KratzerShimoyama2002
 
@@ -45,8 +45,8 @@ nearest operator over it: *irgendein* carries `[∃]` and an in situ wh-phrase `
 Hamblin functional application is mathlib's `Set.seq`, and singleton denotations are `{f}`; the
 sentential operators and the modals return singleton sets. A modal is stated for an accessibility
 relation on any type of worlds and for a fixed set of alternatives, where the source evaluates
-the alternatives of the scope at the world of the modal; the distribution requirement is Free
-Choice over the alternatives. The strengthening reason is strict
+the alternatives of the scope at the world of the modal; the distribution requirement is the
+possibility of each alternative. The strengthening reason is strict
 entailment between the two claims, and the exhaustivity inference of a claim over `S` is the
 negation of the same claim over `A \ S`. The operator an intervener carries is a function on the
 interveners of the example rows, and the rows are keyed by the intervener and, in a multiple
@@ -64,7 +64,7 @@ question, by its order relative to the wh-phrase. Locators follow the 2002 manus
 
 namespace KratzerShimoyama2002
 
-open ModalLogic SetRel Modality
+open ModalLogic SetRel
 
 /-! ### Hamblin composition (§2, §3) -/
 
@@ -195,10 +195,8 @@ def kann (R : SetRel W W) (A : Set (W → Prop)) : Set (W → Prop) := {possibly
 /-- `muss R A` is *muss* over the propositional alternatives `A`. -/
 def muss (R : SetRel W W) (A : Set (W → Prop)) : Set (W → Prop) := {necessarily R A}
 
-/-- `distribution R A w` is the distribution requirement, that every alternative is possible:
-Free Choice over the propositional alternatives. -/
-def distribution (R : SetRel W W) (A : Set (W → Prop)) (w : W) : Prop :=
-  FreeChoice R w A fun w p ↦ p w
+/-- `distribution R A w` is the distribution requirement, that every alternative is possible. -/
+def distribution (R : SetRel W W) (A : Set (W → Prop)) (w : W) : Prop := ∀ p ∈ A, ◇[R] p w
 
 variable (R : SetRel W W)
 
@@ -300,13 +298,14 @@ theorem implicature_necessarily_pair (h : p ≠ q) :
 distribution requirement. -/
 theorem distribution_of_possibly (hT : possibly R A w) (hI : implicature (possibly R) A w) :
     distribution R A w :=
-  freeChoice_of_diamond hT fun S hS ↦ (reason_iff (possibly_mono R) hS.subset).1 (hI S hS)
+  forall_diamond_of_diamond_exists (R := R) (w := w) (D := A) (Q := fun v p ↦ p v) hT
+    fun S hS ↦ (reason_iff (possibly_mono R) hS.subset).1 (hI S hS)
 
 /-- What a necessity modal says of a set of alternatives and its implicature give the
 distribution requirement, where some world is accessible. -/
 theorem distribution_of_necessarily (hT : necessarily R A w)
     (hI : implicature (necessarily R) A w) (hser : ∃ v, w ~[R] v) : distribution R A w :=
-  freeChoice_of_box hT
+  forall_diamond_of_box_exists (R := R) (w := w) (D := A) (Q := fun v p ↦ p v) hT
     (fun S hS ↦ (reason_iff (necessarily_mono R) hS.subset).1 (hI S hS)) hser
 
 /-- What a negated possibility modal says of a set of alternatives gives its implicature, (18). -/

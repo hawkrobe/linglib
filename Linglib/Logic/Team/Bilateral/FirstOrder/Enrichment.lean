@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Team.QBSML.Defs
+public import Linglib.Logic.Team.Bilateral.FirstOrder.Semantics
 
 /-!
 # Pragmatic enrichment in QBSML
@@ -10,19 +10,19 @@ strengthens `NE`-free formulas in both polarities. Enrichment conjoins the non-e
 `NE` to every subformula, quantifiers included, so a state supports an enriched formula only
 when each subformula is witnessed by a non-empty state. Aloni and van Ormondt extend Aloni's
 propositional enrichment to the first-order language and derive from it the ignorance,
-distribution and free-choice facts proved in `Logic/Team/QBSML/FreeChoice.lean`.
+distribution and free-choice facts proved in `Logic/Team/Bilateral/FirstOrder/FreeChoice.lean`.
 
 ## Main definitions
 
-* `QBSML.Formula.enrich`: the enrichment function `[·]⁺`.
+* `Bilateral.FirstOrder.Formula.enrich`: the enrichment function `[·]⁺`.
 
 ## Main results
 
-* `QBSML.den_enrich_subset`: enrichment strengthens an `NE`-free formula in both
+* `Bilateral.FirstOrder.den_enrich_subset`: enrichment strengthens an `NE`-free formula in both
   polarities, the first-order form of Aloni's Fact 1.
-* `QBSML.antiSupport_conj_ne`: anti-support of `φ ∧ NE` is anti-support of `φ`.
-* `QBSML.support_enrich_nec_iff`: support of the enriched derived `□φ` is enriched support of
-  `φ` at every accessible lift, on a non-empty state.
+* `Bilateral.FirstOrder.antiSupport_conj_ne`: anti-support of `φ ∧ NE` is anti-support of `φ`.
+* `Bilateral.FirstOrder.support_enrich_nec_iff`: support of the enriched derived `□φ` is enriched
+  support of `φ` at every accessible lift, on a non-empty state.
 
 ## Implementation notes
 
@@ -30,8 +30,7 @@ The paper defines `[·]⁺` on the `NE`-free fragment only; `enrich` is total an
 itself. `□` is the derived `¬◇¬`, so the paper's clause `[□φ]⁺ = □[φ]⁺ ∧ NE` has no
 counterpart. `support_enrich_nec_iff` shows that the derived enrichment has the same support as
 that clause; their anti-supports differ on the empty state, which anti-supports the paper's
-form but not the derived one. The file parallels `Logic/Team/BSML/Enrichment.lean` over the
-first-order formula type.
+form but not the derived one.
 
 ## References
 
@@ -42,7 +41,7 @@ first-order formula type.
 
 @[expose] public section
 
-namespace QBSML
+namespace Bilateral.FirstOrder
 
 variable {Var Const Pred : Type*}
 
@@ -66,17 +65,17 @@ variable {W Domain : Type*} [DecidableEq W] [DecidableEq Var] [Fintype Var]
 
 theorem nonempty_of_support_enrich (h : support M φ.enrich s) : s.Nonempty := by
   cases φ with
-  | ne => exact h
-  | _ => exact h.2
+  | ne => exact Finset.nonempty_iff_ne_empty.2 h
+  | _ => exact Finset.nonempty_iff_ne_empty.2 h.2
 
 /-- Only the empty state anti-supports `NE`, so anti-support of `φ ∧ NE` reduces to
 anti-support of `φ`. -/
 theorem antiSupport_conj_ne (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
     (s : Finset (Index W Var Domain)) :
     antiSupport M (.conj φ .ne) s ↔ antiSupport M φ s where
-  mp := fun ⟨_, h, _, h₂, hu⟩ ↦ by
+  mp := fun ⟨t, h, _, h₂, hu⟩ ↦ by
     obtain rfl : _ = (∅ : Finset (Index W Var Domain)) := h₂
-    simpa [← hu] using h
+    exact (by simpa using hu : t = s) ▸ h
   mpr h := ⟨s, h, ∅, rfl, sup_bot_eq s⟩
 
 /-! ### Enrichment strengthens -/
@@ -125,7 +124,7 @@ theorem support_enrich_nec_iff (M : Model W Domain Const Pred) (φ : Formula Var
     support M φ.nec.enrich s ↔
       (∀ i ∈ s, support M φ.enrich (State.modalLift (M.access i.world) i.assign)) ∧
         s.Nonempty :=
-  and_congr_left fun _ ↦ (antiSupport_conj_ne M _ s).trans <|
-    forall₂_congr fun _ _ ↦ antiSupport_conj_ne M _ _
+  and_congr ((antiSupport_conj_ne M _ s).trans <|
+    forall₂_congr fun _ _ ↦ antiSupport_conj_ne M _ _) Finset.nonempty_iff_ne_empty.symm
 
-end QBSML
+end Bilateral.FirstOrder

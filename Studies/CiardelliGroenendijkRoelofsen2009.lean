@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Team.Inquisitive
+public import Linglib.Logic.Team.Inquisitive.Proposition
 public import Linglib.Semantics.Questions.Hamblin.Unrestricted
 
 /-!
