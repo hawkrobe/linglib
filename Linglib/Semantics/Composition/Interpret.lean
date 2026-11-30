@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.PredicateAbstraction
+public import Linglib.Semantics.Composition.Readings
 public import Linglib.Semantics.Composition.Rules
 
 /-!
@@ -19,6 +20,8 @@ functions of the value its index is given](##PhraseStructure.Tree.interpret_bind
 * `PhraseStructure.Tree.derive`: the derivations of a tree over a language of rules with
   abstraction, its traces variables.
 * `PhraseStructure.Tree.interpret`: their values, relative to an assignment.
+* `PhraseStructure.Tree.interpretations`: the meanings of a tree when a word may be any of a set
+  of items.
 
 ## References
 
@@ -56,6 +59,12 @@ def Leaf.lex {Lx : Type} (lex : Lx → List (Σ a, W a)) (Γ : ℕ → Ty B) :
     Lx ⊕ ℕ → List (Σ a, Leaf W Γ a)
   | .inl w => (lex w).map fun ⟨a, x⟩ ↦ ⟨a, .word x⟩
   | .inr n => [⟨Γ n, .trace n⟩]
+
+/-- The leaves a word or a trace may be, when a word may be any of a set of items. -/
+def Leaf.lexSet {Lx : Type} (lex : Lx → Set (Σ a, W a)) (Γ : ℕ → Ty B) :
+    Lx ⊕ ℕ → Set (Σ a, Leaf W Γ a)
+  | .inl w => (fun p ↦ ⟨p.1, .word p.2⟩) '' lex w
+  | .inr n => {⟨Γ n, .trace n⟩}
 
 end Interpreter
 
@@ -151,5 +160,58 @@ daughters, at the meanings of its daughters. -/
   simp [interpret]
 
 end Compositional
+
+/-! ### A lexicon of sets -/
+
+section Sets
+
+/-- The meanings of a tree when a word may be any of a set of items: the values of its
+derivations over a language of rules with abstraction, relative to an assignment. -/
+def interpretations (L : Language.{0, 0} (Ty B)) (D : B → Type) [L.LocallyFinite]
+    [M : L.Structure (Ty.Dom D)] (Γ : ℕ → Ty B)
+    (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D) (lex : Lx → Set (Σ a, W a))
+    (t : Tree C Lx) : Set (Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D) :=
+  t.readings ((typeDriven L).withAbstraction Γ)
+    (Language.withAbstraction.structure (Assignments.total D Γ)) (Leaf.val ρ) (Leaf.lexSet lex Γ)
+
+variable (L : Language.{0, 0} (Ty B)) [L.LocallyFinite] [M : L.Structure (Ty.Dom D)]
+  (Γ : ℕ → Ty B) (ρ : ∀ {a : Ty B}, W a → (∀ n, (Γ n).Dom D) → a.Dom D)
+  (lex : Lx → Set (Σ a, W a))
+
+/-- A word's meanings are the values of the items it may be. -/
+@[simp] theorem interpretations_terminal (c : C) (w : Lx) :
+    (terminal c w).interpretations L D Γ ρ lex = (fun p ↦ ⟨p.1, ρ p.2⟩) '' lex w := by
+  simp [interpretations, Leaf.lexSet, Leaf.val, Set.image_image]
+
+/-- A trace means the value the assignment gives its index. -/
+@[simp] theorem interpretations_trace (n : ℕ) (c : C) :
+    (trace n c : Tree C Lx).interpretations L D Γ ρ lex = {⟨Γ n, fun g ↦ g n⟩} := by
+  simp [interpretations, Leaf.lexSet, Leaf.val]
+
+variable {L Γ ρ lex} {d : Σ a : Ty B, (∀ n, (Γ n).Dom D) → a.Dom D}
+
+/-- A binder's meanings are the functions of the value its index is given. -/
+theorem mem_interpretations_bind {n : ℕ} {c : C} {t : Tree C Lx} :
+    d ∈ (bind n c t).interpretations L D Γ ρ lex ↔ ∃ d₁ ∈ t.interpretations L D Γ ρ lex,
+      d = ⟨Γ n ⇒ d₁.1, fun g v ↦ d₁.2 (Function.update g n v)⟩ := by
+  simp [interpretations, mem_readings_bind, Interpreter.withAbstraction, typeDriven,
+    Language.withAbstraction.structure, Assignments.total]
+
+/-- The meanings of a binary node are those of the rules of the language, at the meanings of its
+daughters. -/
+theorem mem_interpretations_phrase_binary {c : C} {k : PhraseKind} {t₁ t₂ : Tree C Lx} :
+    d ∈ (phrase c k [t₁, t₂]).interpretations L D Γ ρ lex ↔
+      ∃ d₁ ∈ t₁.interpretations L D Γ ρ lex, ∃ d₂ ∈ t₂.interpretations L D Γ ρ lex,
+        ∃ (u : Ty B) (f : L.Binary d₁.1 d₂.1 u),
+          d = ⟨u, fun g ↦ M.funMap f (d₁.2 g, d₂.2 g)⟩ := by
+  simp only [interpretations, mem_readings_phrase_binary, Interpreter.withAbstraction,
+    typeDriven, List.mem_map]
+  constructor
+  · rintro ⟨d₁, h₁, d₂, h₂, _, ⟨⟨u, f⟩, -, rfl⟩, rfl⟩
+    exact ⟨d₁, h₁, d₂, h₂, u, f, rfl⟩
+  · rintro ⟨d₁, h₁, d₂, h₂, u, f, rfl⟩
+    exact ⟨d₁, h₁, d₂, h₂, _, ⟨⟨u, f⟩, Language.LocallyFinite.mem_symbols _, rfl⟩, rfl⟩
+
+end Sets
 
 end PhraseStructure.Tree
