@@ -2,7 +2,7 @@ module
 
 public import Studies.CremersWilcoxSpector2023
 public import Studies.Spector2017
-public import Linglib.Logic.Trivalent.Supervaluation
+public import Linglib.Logic.Trivalent.Deployment
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Presupposition.Context
 public import Linglib.Semantics.Composition.PredicateAbstraction
@@ -100,28 +100,40 @@ theorem readings_lp : readings m .lp σ = {w | m σ w ≠ .false} := by
 theorem readings_k3_subset_lp : readings m .k3 σ ⊆ readings m .lp σ := fun _ h ↦
   (show Trivalent.Designation.lp.threshold ≤ Trivalent.Designation.k3.threshold by decide).trans h
 
+/-- The trivalent `pex` of [bassi-delpinal-sauerland-2021] with every alternative relevant is true
+where the exhaustified prejacent is true and false where the prejacent is false. -/
+noncomputable def pex (ALT : Set (Set W)) (φ : Set W) : W → Trivalent :=
+  Trivalent.ofIcc (exhᴵᴱ ALT φ) φ
+
+theorem pex_eq_true_iff {ALT : Set (Set W)} {φ : Set W} :
+    pex ALT φ w = .true ↔ w ∈ exhᴵᴱ ALT φ :=
+  Trivalent.ofIcc_eq_true_iff
+
+theorem pex_eq_false_iff {ALT : Set (Set W)} {φ : Set W} : pex ALT φ w = .false ↔ w ∉ φ :=
+  Trivalent.ofIcc_eq_false_iff (exhIE_subset _ _)
+
 variable {ALT : U → Set (Set W)} {lit : U → Set W}
 
-theorem readings_pexKleene_k3 :
-    readings (fun σ ↦ pexKleene (ALT σ) (lit σ) (ALT σ)) .k3 σ = exhᴵᴱ (ALT σ) (lit σ) := by
+theorem readings_pex_k3 :
+    readings (fun σ ↦ pex (ALT σ) (lit σ)) .k3 σ = exhᴵᴱ (ALT σ) (lit σ) := by
   have h1 (a : Trivalent) : .true ≤ a ↔ a = .true := by cases a <;> decide
-  ext; simp [readings, h1, pexKleene_eq_true_iff_mem_exhIE subset_rfl]
+  ext; simp [readings, h1, pex_eq_true_iff]
 
-theorem readings_pexKleene_lp :
-    readings (fun σ ↦ pexKleene (ALT σ) (lit σ) (ALT σ)) .lp σ = lit σ := by
-  ext; simp [readings, pexKleene_eq_false_iff]
+theorem readings_pex_lp :
+    readings (fun σ ↦ pex (ALT σ) (lit σ)) .lp σ = lit σ := by
+  ext; simp [readings, pex_eq_false_iff]
 
 /-- A sentence whose scalar items are read by `pex` is true by Strong Kleene exactly where each of
 its bivalent variants is true, the variant reading each item at its own standard, by its parse with
-the operator at K3 (`readings_pexKleene_k3`) and without it at LP (`readings_pexKleene_lp`) (§5)
+the operator at K3 (`readings_pex_k3`) and without it at LP (`readings_pex_lp`) (§5)
 ((21), (24)). -/
-theorem eval_strongKleene_pexKleene_eq_true_iff [DecidableEq U]
+theorem eval_strongKleene_pex_eq_true_iff [DecidableEq U]
     (φ : Propositional.Formula Propositional.Connective U) :
-    Propositional.Formula.eval .strongKleene (fun σ ↦ pexKleene (ALT σ) (lit σ) (ALT σ) w) φ =
-        .true ↔
+    Propositional.Formula.eval .strongKleene (fun σ ↦ pex (ALT σ) (lit σ) w) φ = .true ↔
       ∀ ψ ∈ φ.bivalentVariants, Propositional.Formula.evalBool (fun x ↦
-        decide (w ∈ readings (fun σ ↦ pexKleene (ALT σ) (lit σ) (ALT σ)) x.2 x.1)) ψ = true := by
-  rw [Propositional.Formula.eval_strongKleene_eq_supervaluation, Trivalent.supervaluation_eq_true_iff]
+        decide (w ∈ readings (fun σ ↦ pex (ALT σ) (lit σ)) x.2 x.1)) ψ = true := by
+  rw [Propositional.Formula.eval_strongKleene_eq_supervaluation,
+    Trivalent.supervaluation_eq_true_iff]
   rfl
 
 end Readings
@@ -416,10 +428,10 @@ def alternatives : Message → Set (Set World)
 
 /-- The `pex` meaning of a message. -/
 noncomputable def meaning (σ : Message) : World → Trivalent :=
-  pexKleene (alternatives σ) (literal σ) (alternatives σ)
+  pex (alternatives σ) (literal σ)
 
 theorem readings_lp_meaning (σ : Message) : readings meaning .lp σ = literal σ :=
-  readings_pexKleene_lp
+  readings_pex_lp
 
 private theorem exhIE_singleton {σ : Message} (h : alternatives σ = {literal σ}) :
     exhᴵᴱ (alternatives σ) (literal σ) = literal σ := by
@@ -428,7 +440,7 @@ private theorem exhIE_singleton {σ : Message} (h : alternatives σ = {literal �
 
 theorem meaning_eq_true_iff {σ : Message} {w : World} :
     meaning σ w = .true ↔ w ∈ exhᴵᴱ (alternatives σ) (literal σ) :=
-  pexKleene_eq_true_iff_mem_exhIE subset_rfl
+  pex_eq_true_iff
 
 theorem meaning_some_eq_true_iff {w : World} : meaning .some w = .true ↔ w = .justSome := by
   rw [meaning_eq_true_iff]
@@ -468,7 +480,7 @@ theorem exactlyTwo_parses_false_entitywise_undefined (g : ℕ → Fin 3) :
     rw [show ∀ a : Trivalent, .true ≤ a ↔ a = .true by decide, meaning_some_eq_true_iff]
     fin_cases x <;> simp [solved]
   have hlp (x : Fin 3) : .undefined ≤ meaning .some (solved x) := by
-    rw [Trivalent.undefined_le_iff_ne_false, Ne, meaning, pexKleene_eq_false_iff]
+    rw [Trivalent.undefined_le_iff_ne_false, Ne, meaning, pex_eq_false_iff]
     fin_cases x <;> simp [solved, literal]
   refine ⟨Trivalent.supervaluationOn_eq_false_iff.2 ⟨Set.range_nonempty _, ?_⟩,
     Trivalent.supervaluationOn_eq_undefined_iff.2 ⟨⟨_, ⟨![.lp, .k3, .k3], rfl⟩, ?_⟩,
@@ -484,7 +496,7 @@ theorem exactlyTwo_parses_false_entitywise_undefined (g : ℕ → Fin 3) :
 theorem not_some_eq_true_iff (w : World) :
     Propositional.Formula.eval .strongKleene (meaning · w) (.neg (.atom .some)) = .true ↔
       w = .none := by
-  simp [meaning, pexKleene_eq_false_iff, literal]
+  simp [meaning, pex_eq_false_iff, literal]
 
 variable {μ : Measure World} [IsFiniteMeasure μ] {α : ℝ} {C : Message → ℝ}
 
@@ -509,7 +521,7 @@ theorem judgments_11 (hα : 0 < α) (hsome : μ {.justSome} ≠ 0) (hnone : μ {
           μ.real (literal .notAll)) ∧
       ({w | μ {w} ≠ 0} ∩ Trivalent.negExt (meaning .some)).Nonempty := by
   have hjs : 0 < μ.real {World.justSome} := ENNReal.toReal_pos hsome (measure_ne_top _ _)
-  refine ⟨rfl, rfl, ?_, ?_, ⟨.none, hnone, pexKleene_eq_false_iff.2 (by simp [literal])⟩⟩
+  refine ⟨rfl, rfl, ?_, ?_, ⟨.none, hnone, pex_eq_false_iff.2 (by simp [literal])⟩⟩
   · rw [speaker_readings_real_lt_iff hα hsome (meaning_some_eq_true_iff.2 rfl)
       (meaning_someButNotAll_eq_true_iff.2 rfl), readings_lp_meaning, readings_lp_meaning]
     exact neg_log_sub_lt_iff hjs (measureReal_literal_pos (by simp [literal]) hsome)
@@ -532,7 +544,7 @@ theorem judgments_14 [IsProbabilityMeasure μ] (hα : 0 < α) (hsome : μ {.just
       (forall_mem_readings_iff.2 (meaning_some_eq_true_iff.2 rfl)), iSup_measure_readings,
       readings_lp_meaning, hlit, ← measureReal_def,
       probReal_compl_eq_one_sub (measurableSet_singleton _)]
-  · cases w <;> simp_all [meaning, pexKleene_eq_false_iff, literal]
+  · cases w <;> simp_all [meaning, pex_eq_false_iff, literal]
 
 -- (15), (14)
 theorem judgments_15 (hα : 0 < α) (hsome : μ {.justSome} ≠ 0) :
@@ -568,11 +580,11 @@ def alternatives (u : CremersWilcoxSpector2023.Message) : Set (Set World) :=
 
 /-- The `pex` meaning of a message. -/
 noncomputable def meaning (u : CremersWilcoxSpector2023.Message) : World → Trivalent :=
-  pexKleene (alternatives u) (literal u) (alternatives u)
+  pex (alternatives u) (literal u)
 
 theorem readings_lp_meaning (u : CremersWilcoxSpector2023.Message) :
     readings meaning .lp u = literal u :=
-  readings_pexKleene_lp
+  readings_pex_lp
 
 theorem alternatives_a : alternatives .a = {literal .a, literal .aAndB} := by
   rw [alternatives, show {f | f ∈ CremersWilcoxSpector2023.alternatives .a} =
@@ -586,12 +598,12 @@ theorem alternatives_aAndNotB : alternatives .aAndNotB = {literal .aAndNotB} := 
   rfl
 
 theorem meaning_a_eq_true_iff {w : World} : meaning .a w = .true ↔ w = .wa := by
-  rw [meaning, pexKleene_eq_true_iff_mem_exhIE subset_rfl, alternatives_a,
+  rw [meaning, pex_eq_true_iff, alternatives_a,
     exhIE_pair_sdiff (φ := literal .a) (d := literal .aAndB) ⟨.wa, by simp [literal, truth]⟩]
   cases w <;> simp [literal, truth]
 
 theorem meaning_aAndNotB_eq_true_iff {w : World} : meaning .aAndNotB w = .true ↔ w = .wa := by
-  rw [meaning, pexKleene_eq_true_iff_mem_exhIE subset_rfl, alternatives_aAndNotB,
+  rw [meaning, pex_eq_true_iff, alternatives_aAndNotB,
     exhIE_eq_self_of_forall _ _ fun a ha _ ↦ (Set.mem_singleton_iff.1 ha).ge]
   cases w <;> simp [literal, truth]
 
