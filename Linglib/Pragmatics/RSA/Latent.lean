@@ -306,4 +306,51 @@ theorem listener_prod_fst_apply_singleton_ne_zero_iff :
 
 end Independent
 
+/-! ### A latent the literal listener does not learn
+
+A meaning that depends on a latent, a threshold or a comparison class, denotes a set of pairs of
+a state and a value of the latent. A literal listener with an independent prior on the latent
+who keeps only her belief about the state reweights the prior by the probability that the
+utterance is true at the state: the measure of the values of the latent at which it is. -/
+
+section Marginalized
+
+variable {A B U : Type*} [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace U]
+  [Fintype A] [MeasurableSingletonClass A] [Countable U] [MeasurableSingletonClass U]
+  (μ : Measure A) (ν : Measure B) (sem : U → Set (A × B)) (u : U)
+
+/-- The first marginal of a literal listener against a product prior reweights the prior on
+states by the measure of the latent values at which the utterance is true. -/
+theorem literalListener_prod_fst [SFinite ν] (hs : MeasurableSet (sem u)) :
+    (literalListener (μ.prod ν) sem u).fst =
+      Kernel.ofDensity μ (fun u a ↦ ν (Prod.mk a ⁻¹' sem u)) u := by
+  have hfib (a : A) :
+      (μ.prod ν) (Prod.fst ⁻¹' {a} ∩ sem u) = ν (Prod.mk a ⁻¹' sem u) * μ {a} := by
+    have e : Prod.fst ⁻¹' {a} ∩ sem u = {a} ×ˢ (Prod.mk a ⁻¹' sem u) := by
+      ext ⟨x, y⟩
+      exact ⟨fun ⟨hx, h⟩ ↦ ⟨hx, by cases hx; exact h⟩, fun ⟨hx, h⟩ ↦ ⟨hx, by cases hx; exact h⟩⟩
+    rw [e, Measure.prod_prod, mul_comm]
+  have hmeas (a : A) : MeasurableSet (Prod.fst ⁻¹' {a} : Set (A × B)) :=
+    measurable_fst (measurableSet_singleton a)
+  have htot : (μ.prod ν) (sem u) = ∑ a, ν (Prod.mk a ⁻¹' sem u) * μ {a} := by
+    simp_rw [← hfib, ← Measure.restrict_apply (hmeas _)]
+    rw [sum_measure_preimage_singleton _ fun a _ ↦ hmeas a, Finset.coe_univ, Set.preimage_univ,
+      Measure.restrict_apply_univ]
+  rw [literalListener_apply' _ _ _ hs]
+  refine Measure.ext_of_singleton fun a ↦ ?_
+  rw [Measure.fst_apply (measurableSet_singleton a), cond_apply hs, Set.inter_comm, hfib, htot,
+    Kernel.ofDensity_apply_singleton, ENNReal.div_eq_inv_mul]
+
+/-- The first marginal of a literal listener against a product prior is the graded listener of
+the probability that the utterance is true at each state. -/
+theorem literalListener_prod_fst_eq_gradedListener [IsFiniteMeasure ν]
+    (hs : MeasurableSet (sem u)) :
+    (literalListener (μ.prod ν) sem u).fst =
+      gradedListener μ (fun u a ↦ ν.real (Prod.mk a ⁻¹' sem u)) u := by
+  rw [literalListener_prod_fst μ ν sem u hs, gradedListener, Kernel.ofDensity_apply,
+    Kernel.ofDensity_apply]
+  simp only [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
+
+end Marginalized
+
 end RSA

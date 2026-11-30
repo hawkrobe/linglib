@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Pragmatics.RSA.Speaker
-public import Linglib.Pragmatics.RSA.Listener
+public import Linglib.Pragmatics.RSA.Latent
 public import Studies.Cohen1999
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -26,8 +26,9 @@ class, and endorses it at a rate that is a logistic function of the logarithm of
 * The states are the kinds of a comparison class and the prior is a measure on them, so that
   the prevalence prior of the paper is the distribution of `prev` under it. The paper's prior
   is a density on the unit interval.
-* The meaning of the generic is the degree `prev k`, the marginal of the paper's threshold
-  meaning under a uniform threshold; silence has degree one.
+* The interpretation model is stated on the degree `prev k`, with silence at degree one. It is
+  the belief about the kind of a literal listener of the threshold meaning whose threshold is
+  uniform on the unit interval and independent of the kind.
 * The speaker knows the kind, has no utterance costs, and chooses between two utterances.
 
 ## TODO
@@ -58,8 +59,8 @@ instance : MeasurableSpace Utterance := ⊤
 
 instance : MeasurableSingletonClass Utterance := ⟨fun _ ↦ trivial⟩
 
-/-- (1), (2): under a threshold uniform on the unit interval, a prevalence `p` exceeds the
-threshold with probability `p`. -/
+-- (1), (2): under a threshold uniform on the unit interval, a prevalence `p` exceeds the
+-- threshold with probability `p`
 theorem volume_restrict_Iio {p : ℝ} (h₁ : p ≤ 1) :
     (volume.restrict (Set.Icc (0 : ℝ) 1)) (Set.Iio p) = ENNReal.ofReal p := by
   have : Set.Iio p ∩ Set.Icc 0 1 = Set.Ico 0 p := by
@@ -83,6 +84,32 @@ noncomputable def interpretation : Kernel Utterance K := gradedListener μ (degr
 
 instance : IsFiniteKernel (interpretation μ prev) :=
   inferInstanceAs (IsFiniteKernel (gradedListener _ _))
+
+/-- (1): the meaning of an utterance at a threshold. The generic holds of the kinds whose
+prevalence exceeds the threshold, and silence of every kind. -/
+def thresholdMeaning : Utterance → Set (K × ℝ)
+  | .generic => {p | p.2 < prev p.1}
+  | .silence => Set.univ
+
+/-- A literal listener of the threshold meaning, with the threshold uniform on the unit interval
+and independent of the kind, believes of the kinds what the interpretation model does. -/
+theorem literalListener_prod_fst_eq_interpretation (h₀ : ∀ k, 0 ≤ prev k) (h₁ : ∀ k, prev k ≤ 1) (u : Utterance) :
+    (literalListener (μ.prod (volume.restrict (Set.Icc (0 : ℝ) 1)))
+        (thresholdMeaning prev) u).fst = interpretation μ prev u := by
+  have hmeas : MeasurableSet (thresholdMeaning prev u) := by
+    cases u
+    · exact measurableSet_lt measurable_snd ((measurable_of_countable prev).comp measurable_fst)
+    · exact MeasurableSet.univ
+  rw [literalListener_prod_fst_eq_gradedListener _ _ _ _ hmeas, interpretation, gradedListener,
+    gradedListener, Kernel.ofDensity_apply, Kernel.ofDensity_apply]
+  congr 2
+  funext k
+  congr 1
+  cases u
+  · show (volume.restrict (Set.Icc (0 : ℝ) 1)).real (Set.Iio (prev k)) = prev k
+    rw [measureReal_def, volume_restrict_Iio (h₁ k), ENNReal.toReal_ofReal (h₀ k)]
+  · show (volume.restrict (Set.Icc (0 : ℝ) 1)).real Set.univ = 1
+    simp
 
 /-- The mean prevalence of the comparison class. -/
 noncomputable def meanPrev : ℝ := ∑ k, prev k * μ.real {k}
