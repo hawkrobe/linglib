@@ -5,7 +5,7 @@ public import Linglib.Semantics.Dynamic.Update
 public import Mathlib.Data.Finset.NoncommProd
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.Fin
-public import Linglib.Core.Data.Set.Function
+public import Mathlib.Data.Set.Function
 
 /-!
 # Register structures
@@ -422,20 +422,26 @@ section Pi
 
 variable {V E : Type*} [DecidableEq V] {g h : V → E} {x : V}
 
-theorem mem_randomAssign_iff_eqOn : g ~[randomAssign x] h ↔ Set.EqOn g h {x}ᶜ :=
-  ⟨by rintro ⟨e, rfl⟩; exact (Set.eqOn_update_compl_singleton g x e).symm,
-    fun hk ↦ ⟨h x, Set.eqOn_compl_singleton_iff.1 hk.symm⟩⟩
-
 /-- At the canonical register structure, a box relates an assignment to the assignments that
 agree with it off the box's registers and satisfy its condition. -/
 theorem mem_box_iff {s : Finset V} {C : Condition (V → E)} :
-    g ~[box s C] h ↔ Set.EqOn g h (↑s)ᶜ ∧ h ∈ C := by
+    g ~[box s C] h ↔ (∀ y ∉ s, h y = g y) ∧ h ∈ C := by
   induction s using Finset.induction_on generalizing g with
-  | empty => simp [Set.eqOn_univ]
+  | empty => simp [funext_iff, eq_comm]
   | insert x s hx ih =>
-    rw [box_insert, SetRel.mem_comp]
-    simp only [ih, mem_randomAssign_iff_eqOn, ← and_assoc, exists_and_right,
-      Set.exists_eqOn_and_eqOn_iff, ← Set.compl_union, Set.singleton_union, ← Finset.coe_insert]
+    simp only [mem_box_insert, ih, extend_eq_update, Finset.mem_insert, not_or]
+    constructor
+    · rintro ⟨e, hh, hC⟩
+      exact ⟨fun y ⟨hyx, hys⟩ ↦ (hh y hys).trans (Function.update_of_ne hyx e g), hC⟩
+    · rintro ⟨hh, hC⟩
+      refine ⟨h x, fun y hys ↦ ?_, hC⟩
+      obtain rfl | hyx := eq_or_ne y x
+      · simp
+      · rw [hh y ⟨hyx, hys⟩, Function.update_of_ne hyx]
+
+theorem mem_randomAssign_iff_eqOn : g ~[randomAssign x] h ↔ Set.EqOn g h {x}ᶜ :=
+  ⟨by rintro ⟨e, rfl⟩ v hv; exact (Function.update_of_ne hv e g).symm,
+    fun hk ↦ ⟨h x, (Function.update_eq_iff.mpr ⟨rfl, fun _ hv ↦ hk hv⟩).symm⟩⟩
 
 end Pi
 

@@ -65,8 +65,9 @@ parts. -/
 def Expr.Felicitous (M : Model P α) (g : V → Set α) : ∀ {k : Kind}, Expr V L P k → Prop
   | _, .var _ => True
   | _, .bvar _ => True
-  | _, .abs x φ => ∀ g', Set.EqOn g' g {x}ᶜ → φ.Felicitous M g'
-  | _, .sigma x φ => ∀ g', Set.EqOn g' g {y | y ∉ φ.locals ∧ y ≠ x} → φ.Felicitous M g'
+  | _, .abs x φ => ∀ X, φ.Felicitous M (Function.update g x X)
+  | _, .sigma x φ => ∀ X, ¬ (φ.locals.filter (· ≠ x)).foldr CylindricAlgebra.cyl
+      (fun g' ↦ ¬ φ.Felicitous M g') (Function.update g x X)
   | _, .inter s t => s.Felicitous M g ∧ t.Felicitous M g
   | _, .empty => True
   | _, .top => True
@@ -74,7 +75,7 @@ def Expr.Felicitous (M : Model P α) (g : V → Set α) : ∀ {k : Kind}, Expr V
   | _, .rel _ ts => ∀ i, (ts i).Felicitous M g
   | _, .neg φ => φ.Felicitous M g
   | _, .conj φ ψ => φ.Felicitous M g ∧ (Formula.Realize M g φ → ψ.Felicitous M g)
-  | _, .ex x φ => ∀ g', Set.EqOn g' g {x}ᶜ → φ.Felicitous M g'
+  | _, .ex x φ => ∀ X, φ.Felicitous M (Function.update g x X)
   | _, .labelDef _ _ => True
   | _, .label _ => False
   | _, .presup e ψ => e.Felicitous M g ∧ ψ.Felicitous M g ∧ Formula.Realize M g ψ
@@ -98,14 +99,20 @@ variable (M : Model P α) (g : V → Set α)
 
 @[simp] theorem Term.felicitous_abs (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (.abs x φ) ↔ ∀ X, φ.Felicitous M (Function.update g x X) :=
-  Set.forall_eqOn_compl_singleton_iff
+  Iff.rfl
 
 theorem Term.felicitous_sigma (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (.sigma x φ) ↔
-      ∀ g', Set.EqOn g' g {y | y ∉ φ.locals ∧ y ≠ x} → φ.Felicitous M g' := Iff.rfl
+      ∀ g', Set.EqOn g' g {y | y ∉ φ.locals ∧ y ≠ x} → φ.Felicitous M g' := by
+  rw [show {y | y ∉ φ.locals ∧ y ≠ x} = {y | y ∉ x :: φ.locals.filter (· ≠ x)} by
+    ext y; simp only [Set.mem_ofPred_eq, List.mem_cons, List.mem_filter]; grind]
+  have := (CylindricAlgebra.exists_and_foldr_cyl_update_iff (g := g) (q := fun _ ↦ True)
+    (p := fun g' ↦ ¬ φ.Felicitous M g') (i := x) (l := φ.locals.filter (· ≠ x)) (by simp)).not
+  simpa only [Expr.Felicitous, true_and, not_exists, not_and, not_not] using this
 
 theorem Term.felicitous_sigma_of_forall {x : V} {φ : Formula V L P}
-    (h : ∀ g, φ.Felicitous M g) : Expr.Felicitous M g (.sigma x φ) := fun _ _ => h _
+    (h : ∀ g, φ.Felicitous M g) : Expr.Felicitous M g (.sigma x φ) :=
+  (Term.felicitous_sigma M g x φ).2 fun _ _ ↦ h _
 
 @[simp] theorem Term.felicitous_sgPronoun (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (Term.sgPronoun x φ) ↔
@@ -114,7 +121,7 @@ theorem Term.felicitous_sigma_of_forall {x : V} {φ : Formula V L P}
 
 @[simp] theorem Term.felicitous_modalBase (acc : P 1) (w u : V) :
     Expr.Felicitous M g (Term.modalBase acc w u : Term V L P) :=
-  fun _ _ => ⟨trivial, Fin.forall_fin_one.2 trivial⟩
+  Term.felicitous_sigma_of_forall M g fun _ ↦ ⟨trivial, Fin.forall_fin_one.2 trivial⟩
 
 @[simp] theorem Formula.felicitous_top : Expr.Felicitous M g (.top : Formula V L P) := trivial
 
@@ -150,7 +157,7 @@ theorem Formula.felicitous_rel {n : ℕ} (R : LogicalRel n) (ts : Fin n → Term
 
 @[simp] theorem Formula.felicitous_ex (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (.ex x φ) ↔ ∀ X, φ.Felicitous M (Function.update g x X) :=
-  Set.forall_eqOn_compl_singleton_iff
+  Iff.rfl
 
 @[simp] theorem Formula.felicitous_labelDef (X : L) (φ : Formula V L P) :
     Expr.Felicitous M g (.labelDef X φ) := trivial
@@ -164,8 +171,10 @@ theorem Expr.felicitous_of_presupFree :
     ∀ {k : Kind} (e : Expr V L P k), e.PresupFree → ∀ g, e.Felicitous M g
   | _, .var _, _, _ => trivial
   | _, .bvar _, _, _ => trivial
-  | _, .abs _ φ, h, _ => fun g' _ => Expr.felicitous_of_presupFree φ h g'
-  | _, .sigma _ φ, h, _ => fun g' _ => Expr.felicitous_of_presupFree φ h g'
+  | _, .abs _ φ, h, _ => fun _ ↦ Expr.felicitous_of_presupFree φ h _
+  | _, .sigma _ φ, h, _ => fun _ hc ↦
+      have ⟨g', _, hn⟩ := CylindricAlgebra.foldr_cyl_apply.1 hc
+      hn (Expr.felicitous_of_presupFree φ h g')
   | _, .inter s t, h, g =>
       ⟨Expr.felicitous_of_presupFree s h.1 g, Expr.felicitous_of_presupFree t h.2 g⟩
   | _, .empty, _, _ => trivial
@@ -177,7 +186,7 @@ theorem Expr.felicitous_of_presupFree :
   | _, .neg φ, h, g => Expr.felicitous_of_presupFree φ h g
   | _, .conj φ ψ, h, g =>
       ⟨Expr.felicitous_of_presupFree φ h.1 g, fun _ => Expr.felicitous_of_presupFree ψ h.2 g⟩
-  | _, .ex _ φ, h, _ => fun g' _ => Expr.felicitous_of_presupFree φ h g'
+  | _, .ex _ φ, h, _ => fun _ ↦ Expr.felicitous_of_presupFree φ h _
   | _, .labelDef _ _, _, _ => trivial
   | _, .label _, h, _ => h.elim
   | _, .presup _ _, h, _ => h.elim
@@ -188,12 +197,11 @@ theorem Expr.dependsOn_felicitous :
       _root_.DependsOn (fun g : V → Set α ↦ e.Felicitous M g) e.vars
   | _, .var _ => fun _ _ _ ↦ rfl
   | _, .bvar _ => fun _ _ _ ↦ rfl
-  | _, .abs x φ =>
-      (((Expr.dependsOn_felicitous φ).mono (Set.subset_insert x _)).forall_eqOn _).mono
-        Set.inter_subset_left
-  | _, .sigma x φ =>
-      (((Expr.dependsOn_felicitous φ).mono (Set.subset_insert x _)).forall_eqOn _).mono
-        Set.inter_subset_left
+  | _, .abs x φ => fun _ _ h ↦ forall_congr fun X ↦
+      (Expr.dependsOn_felicitous φ).comp_update x X fun i hi ↦ h i (Set.mem_insert_of_mem x hi.1)
+  | _, .sigma x φ => fun _ _ h ↦ forall_congr fun X ↦ congrArg Not <|
+      (DependsOn.foldr_cyl (fun _ _ h' ↦ congrArg Not (Expr.dependsOn_felicitous φ h'))
+        _).comp_update x X fun i hi ↦ h i (Set.mem_insert_of_mem x hi.1.1)
   | _, .inter s t => fun _ _ h ↦ congrArg₂ And
       (Expr.dependsOn_felicitous s fun i hi ↦ h i (.inl hi))
       (Expr.dependsOn_felicitous t fun i hi ↦ h i (.inr hi))
@@ -210,9 +218,8 @@ theorem Expr.dependsOn_felicitous :
       (Expr.dependsOn_felicitous φ fun i hi ↦ h i (.inl hi))
       (implies_congr (Expr.dependsOn_realize M φ .unit fun i hi ↦ h i (.inl hi))
         (Expr.dependsOn_felicitous ψ fun i hi ↦ h i (.inr hi)))
-  | _, .ex x φ =>
-      (((Expr.dependsOn_felicitous φ).mono (Set.subset_insert x _)).forall_eqOn _).mono
-        Set.inter_subset_left
+  | _, .ex x φ => fun _ _ h ↦ forall_congr fun X ↦
+      (Expr.dependsOn_felicitous φ).comp_update x X fun i hi ↦ h i (Set.mem_insert_of_mem x hi.1)
   | _, .labelDef _ _ => fun _ _ _ ↦ rfl
   | _, .label _ => fun _ _ _ ↦ rfl
   | _, .presup e ψ => fun _ _ h ↦ congrArg₂ And
