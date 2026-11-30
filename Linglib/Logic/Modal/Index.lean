@@ -117,6 +117,12 @@ theorem inv_temporal (S : SetRel T T) :
 
 instance [∀ t, (R t).IsRefl] : (modal R).IsRefl := ⟨fun i ↦ ⟨rfl, (R i.time).rfl⟩⟩
 
+instance [∀ t, (R t).IsSymm] : (modal R).IsSymm :=
+  ⟨fun _ _ ⟨ht, h⟩ ↦ ⟨ht.symm, ht ▸ (R _).symm h⟩⟩
+
+instance [∀ t, (R t).IsTrans] : (modal R).IsTrans :=
+  ⟨fun _ _ _ ⟨ht, h⟩ ⟨ht', h'⟩ ↦ ⟨ht.trans ht', (R _).trans h (ht ▸ h')⟩⟩
+
 instance [S.IsRefl] : (temporal S : SetRel (Index W T) (Index W T)).IsRefl :=
   ⟨fun _ ↦ ⟨rfl, S.rfl⟩⟩
 

@@ -41,7 +41,7 @@ prospective, [an eventuality to come](##mem_present_future_iff); the modal selec
   selectional one.
 * The modal base at a reference time is a relation between worlds, the base of a world its
   successors. A circumstantial base is realistic, the relation reflexive, as historical
-  alternatives are (`Temporal.KampFrame.alt`); selection from it returns the world of evaluation, so
+  alternatives are (`Temporal.TWFrame.alt`); selection from it returns the world of evaluation, so
   [the modal is the identity](##MOD_eq).
 * Negation is interpreted where the paper's structure for the negated future has it, above the
   modal and the prospective. Beneath the prospective it would negate the perfective at some

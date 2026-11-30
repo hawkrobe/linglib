@@ -37,7 +37,7 @@ them.
 * Sentences are sets of intervals at each world, the interval properties the aspect operators of
   the event semantics produce. Time is a linear order; the scenarios use the natural numbers, where
   Dowty takes the reals.
-* *Exactly like up to a time* is `Temporal.KampFrame.alternatives`. Inertia worlds are an arbitrary
+* *Exactly like up to a time* is `Temporal.TWFrame.alternatives`. Inertia worlds are an arbitrary
   function of a world and an interval; the theorems that need them to be historical alternatives
   take that as a hypothesis, together with the agreement of the sentence on intervals up to the
   time.
@@ -148,7 +148,7 @@ def splitAfter (n : ℕ) : Temporal.TWFrame Bool ℕ where
 theorem splitAfter_alternatives_of_le {n t : ℕ} (h : t ≤ n) (w : Bool) :
     (splitAfter n).alternatives ⟨w, t⟩ = Set.univ :=
   Set.eq_univ_of_forall fun v ↦ by
-    rw [Temporal.KampFrame.mem_alternatives, show (splitAfter n).sim t = ⊤ from ite_eq_left h]
+    rw [Temporal.TWFrame.mem_alternatives, show (splitAfter n).sim t = ⊤ from ite_eq_left h]
     trivial
 
 /-! #### A coin in the air (pp. 147–148)

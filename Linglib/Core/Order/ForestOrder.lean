@@ -30,8 +30,6 @@ is well-founded every flag arises this way.
 
 * `IsForestOrder`: the elements below any element are pairwise comparable.
 * `Flag.ofIsMax`: the down-set of a maximal element of a forest, as a flag.
-* `Flag.isMaxEquiv`: when `>` is well-founded, the flags of a nonempty forest are its maximal
-  elements.
 
 ## Main results
 
@@ -193,11 +191,10 @@ theorem exists_mem_gt_of_lt (hm : m ∈ h) (hx : m < x) : ∃ y ∈ h, m < y := 
 
 variable [IsForestOrder α]
 
-theorem Iic_subset (hm : m ∈ h) : Set.Iic m ⊆ (h : Set α) := fun _ hx ↦
+/-- A flag of a forest contains everything below each of its elements. -/
+theorem isLowerSet (h : Flag α) : IsLowerSet (h : Set α) := fun _ _ hx hm ↦
   mem_iff_forall_le_or_ge.2 fun _ hb ↦ (h.le_or_le hb hm).elim
     (fun hbm ↦ IsForestOrder.le_total_of_le_of_le hx hbm) fun hmb ↦ .inl (hx.trans hmb)
-
-theorem isLowerSet (h : Flag α) : IsLowerSet (h : Set α) := fun _ _ hba ha ↦ Iic_subset ha hba
 
 /-- The down-set of a maximal element of a forest, as a flag. -/
 def ofIsMax (hx : IsMax x) : Flag α where
@@ -210,12 +207,9 @@ def ofIsMax (hx : IsMax x) : Flag α where
 
 @[simp] theorem mem_ofIsMax {hx : IsMax x} : y ∈ ofIsMax hx ↔ y ≤ x := Iff.rfl
 
-theorem ofIsMax_injective : Function.Injective fun x : {x : α // IsMax x} ↦ ofIsMax x.2 :=
-  fun _ _ h ↦ Subtype.ext (Set.Iic_injective (congrArg ((↑) : Flag α → Set α) h))
-
 theorem eq_ofIsMax_of_mem (hx : IsMax x) (hxh : x ∈ h) : h = ofIsMax hx :=
   Flag.ext (Set.ext fun _ ↦ ⟨fun hy ↦ (h.le_or_le hy hxh).elim id fun hxy ↦ hx hxy,
-    fun hy ↦ Iic_subset hxh hy⟩)
+    fun hy ↦ h.isLowerSet hy hxh⟩)
 
 variable [WellFoundedGT α]
 
@@ -237,15 +231,6 @@ theorem forall_mem_iff {P : Flag α → Prop} :
   ⟨fun H x hx hmx ↦ H _ hmx, fun H h hm ↦ by
     obtain ⟨x, hx, rfl⟩ := have : Nonempty α := ⟨m⟩; exists_isMax_eq_ofIsMax h
     exact H x hx hm⟩
-
-/-- When `>` is well-founded, the flags of a nonempty forest are the down-sets of its maximal
-elements. -/
-noncomputable def isMaxEquiv [Nonempty α] : {x : α // IsMax x} ≃ Flag α :=
-  .ofBijective _ ⟨ofIsMax_injective, fun h ↦
-    let ⟨x, hx, e⟩ := exists_isMax_eq_ofIsMax h; ⟨⟨x, hx⟩, e.symm⟩⟩
-
-@[simp] theorem isMaxEquiv_apply [Nonempty α] (x : {x : α // IsMax x}) :
-    isMaxEquiv x = ofIsMax x.2 := rfl
 
 end Flag
 
