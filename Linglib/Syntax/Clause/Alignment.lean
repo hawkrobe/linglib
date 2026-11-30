@@ -16,12 +16,12 @@ public import Linglib.Syntax.Obligatoriness
 A marking of the argument roles, by case, agreement or constituent order, is a function out of
 `ArgumentRole`, and its alignment is which of the three core roles S, A and P it identifies, the
 kernel of the marking on the core roles, as Comrie and Dixon define it. A three-element set has five
-partitions, so [a marking has one of five alignments](##Alignment.marking_cases): neutral,
-accusative, with S marked like A, ergative, with S marked like P, horizontal, with A marked like P,
-and tripartite. Ditransitive alignment reads P, T and R the same way. A marking may also depend on a
-condition besides the role, and [hierarchy effects are its fit to an order on the
-conditions](##Alignment.Fits); where coding may also be optional, [a graded marking fits when it
-fits at every degree](##Alignment.fitsGraded_iff_forall_fits).
+partitions, so a marking has one of five alignments: neutral, accusative, with S marked like A,
+ergative, with S marked like P, horizontal, with A marked like P, and tripartite. Ditransitive
+alignment reads P, T and R the same way. A marking may also depend on a condition besides the role,
+and hierarchy effects are the fit of its overt coding to an order on the conditions; where coding
+may also be optional, a graded marking fits when the zone where coding is required and the zone
+where it may occur both fit.
 
 ## Implementation notes
 
@@ -220,7 +220,8 @@ argument or of its co-argument, or the tense of the clause. A conditioned markin
 none, and its alignment under `c` is that of `(m · c)`. Bickel, Witzlack-Makarevich and Zakharko
 represent a case as a relation between roles and conditions, and test hierarchy effects as the
 fit of a marking to an order on the conditions: A overtly coded on a lower set of them, P on an
-upper set. The papers that posit a scale assert fit; the papers that test it count it. -/
+upper set, `Fits (overt m)`. The papers that posit a scale assert fit; the papers that test it
+count it. -/
 
 section Conditioned
 
@@ -231,18 +232,20 @@ def overt (r : ArgumentRole) : Set C := {c | m r c ≠ none}
 
 @[simp] theorem mem_overt {r : ArgumentRole} {c : C} : c ∈ overt m r ↔ m r c ≠ none := Iff.rfl
 
-/-- A conditioned marking fits an order on its conditions when A is overtly coded on a lower set
-of them and P on an upper set. -/
-def Fits [Preorder C] : Prop := IsLowerSet (overt m .A) ∧ IsUpperSet (overt m .P)
-
 end Conditioned
+
+/-- Overt coding, given by the conditions under which each role is overtly coded, fits an order on
+the conditions when A is overtly coded on a lower set of them and P on an upper set. -/
+def Fits {C : Type*} [Preorder C] (o : ArgumentRole → Set C) : Prop :=
+  IsLowerSet (o .A) ∧ IsUpperSet (o .P)
 
 /-! ### Graded overtness
 
 Coding may be obligatory under some conditions and optional under others, as in Aissen's three
 zones of overt case marking, so a graded marking gives the obligatoriness of a role's overt coding
 under each condition. It fits an order on the conditions when A's overtness falls along it and P's
-rises, and this is the fit of `Fits` at every degree. -/
+rises, which is for the zone where coding is required and the zone where it may occur each to
+fit. -/
 
 section Graded
 
@@ -252,16 +255,12 @@ variable {C : Type*} [Preorder C] (μ : ArgumentRole → C → Obligatoriness)
 rises. -/
 def FitsGraded : Prop := Antitone (μ .A) ∧ Monotone (μ .P)
 
-/-- A graded marking fits exactly when, at every degree, the marking overt where the overtness
-reaches that degree fits. -/
-theorem fitsGraded_iff_forall_fits :
-    FitsGraded μ ↔ ∀ k : Obligatoriness, Fits fun r c ↦ if k ≤ μ r c then some () else none := by
-  have h (k : Obligatoriness) (r : ArgumentRole) :
-      overt (fun r c ↦ if k ≤ μ r c then some () else none) r = {c | k ≤ μ r c} := by
-    ext; simp
-  simp only [FitsGraded, Fits, h, isLowerSet_setOfPred, isUpperSet_setOfPred, forall_and]
-  refine and_congr ⟨fun hA k _ _ hab hb ↦ hb.trans (hA hab), fun hA _ _ hab ↦ hA _ hab le_rfl⟩
-    ⟨fun hP k _ _ hab ha ↦ ha.trans (hP hab), fun hP _ _ hab ↦ hP _ hab le_rfl⟩
+/-- A graded marking fits exactly when its zone of required coding and its zone of possible coding
+both fit. -/
+theorem fitsGraded_iff : FitsGraded μ ↔
+    Fits (fun r ↦ Obligatoriness.required (μ r)) ∧ Fits fun r ↦ Obligatoriness.possible (μ r) := by
+  simp only [FitsGraded, Fits, Obligatoriness.antitone_iff, Obligatoriness.monotone_iff,
+    and_and_and_comm]
 
 end Graded
 

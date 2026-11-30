@@ -32,8 +32,6 @@ complement clause, its sentence types among other properties, is in
   determines.
 * `Clause.Distribution.types`, `contexts`: the sentence types and the embedding contexts in which
   the element may occur.
-* `Clause.LeftEdge`, `Clause.LeftEdge.Table`: whether a complementizer introduces a clause and
-  whether its finite verb is fronted, and the left edges a language admits in each cell.
 
 ## References
 
@@ -42,8 +40,6 @@ complement clause, its sentence types among other properties, is in
 * [bhatt-dayal-2020]
 * [dayal-2025]
 * [evans-2007]
-* [hohle-1992]
-* [faarlund-lie-vannebo-1997]
 -/
 
 @[expose] public section
@@ -201,49 +197,5 @@ def contexts (d : Distribution) : Finset EmbeddingContext := {e | e ∈ d.possib
   ext; simp [contexts]
 
 end Distribution
-
-/-! ### Left edges
-
-In the topological field model the finite verb of a clause either stands at its left edge, after
-at most one constituent, or later, and a complementizer may introduce the clause. German has one
-position for both, Höhle's Φ, which holds the complementizer or the fronted finite verb; in
-Norwegian, Faarlund, Lie and Vannebo's connector field holds the complementizer, and schema A
-fronts the verb after it, so that the two can co-occur. A language admits a set of left edges in
-each cell, and the distributions of verb second and of the complementizer are read off it. -/
-
-/-- The left edge of a clause, written `⟨complementizer, verbSecond⟩`: whether a complementizer
-introduces it, and whether its finite verb is fronted. Verb second is meant broadly, as the verb
-in C, so that the verb-first order of a yes/no-question counts. -/
-structure LeftEdge where
-  complementizer : Bool
-  verbSecond : Bool
-  deriving DecidableEq, Repr, Fintype
-
-/-- The left edges a language admits in each cell; `none` means that the source records nothing
-for the cell. -/
-def LeftEdge.Table := Cell → Option (Finset LeftEdge)
-
-namespace LeftEdge.Table
-
-variable (T : LeftEdge.Table)
-
-/-- The distribution of a property of left edges: in a recorded cell, the obligatoriness allowing
-the values the property takes on the edges admitted there. -/
-def distribution (p : LeftEdge → Bool) : Distribution :=
-  fun c ↦ (T c).map (Obligatoriness.of · p)
-
-/-- The distribution of verb second. -/
-def verbSecond : Distribution := T.distribution LeftEdge.verbSecond
-
-/-- The distribution of the complementizer. -/
-def complementizer : Distribution := T.distribution LeftEdge.complementizer
-
-/-- The left edges with a complementizer, for `b = true`, or without one; a cell admitting none of
-them is unrecorded. -/
-def restrict (b : Bool) : LeftEdge.Table := fun c ↦
-  (T c).bind fun s ↦ if (s.filter (·.complementizer = b)).Nonempty then
-    some (s.filter (·.complementizer = b)) else none
-
-end LeftEdge.Table
 
 end Clause
