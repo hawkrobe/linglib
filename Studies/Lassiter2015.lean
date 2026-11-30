@@ -70,7 +70,8 @@ def wins (s : Set ℕ) : Set Ticket := holder ⁻¹' s
 /-- The fair lottery draws every ticket with the same probability. -/
 noncomputable abbrev lottery : Measure Ticket := uniformOn Set.univ
 
-theorem lottery_inducedGe_iff {A B : Set Ticket} : inducedGe lottery A B ↔ B.ncard ≤ A.ncard :=
+theorem lottery_preimage_ge_iff {A B : Set Ticket} :
+    (lottery ⁻¹'o (· ≥ ·)) A B ↔ B.ncard ≤ A.ncard :=
   uniformOn_univ_le_iff
 
 theorem ncard_wins_zero : (wins {0}).ncard = 2 := by
@@ -101,36 +102,36 @@ theorem ncard_wins_one_two : (wins {1, 2}).ncard = 4 := by
 
 theorem exists_holder_ne : ∃ t, holder t ≠ 0 := ⟨⟨2, by norm_num⟩, by decide⟩
 
-theorem lottery_four : ∀ n ≠ 0, inducedGe lottery (wins {0}) (wins {n}) := fun n _ ↦
-  lottery_inducedGe_iff.2 (ncard_wins_zero ▸ ncard_wins_le n)
+theorem lottery_four : ∀ n ≠ 0, (lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {n}) := fun n _ ↦
+  lottery_preimage_ge_iff.2 (ncard_wins_zero ▸ ncard_wins_le n)
 
-theorem lottery_not_nine : ¬inducedGe lottery (wins {0}) (wins {1, 2}) := by
-  rw [lottery_inducedGe_iff, ncard_wins_zero, ncard_wins_one_two]
+theorem lottery_not_nine : ¬(lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {1, 2}) := by
+  rw [lottery_preimage_ge_iff, ncard_wins_zero, ncard_wins_one_two]
   omega
 
-theorem lottery_not_fourteen : ¬inducedGe lottery (wins {0}) (wins {0})ᶜ := by
-  rw [lottery_inducedGe_iff, Set.ncard_compl, ncard_wins_zero]
+theorem lottery_not_fourteen : ¬(lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {0})ᶜ := by
+  rw [lottery_preimage_ge_iff, Set.ncard_compl, ncard_wins_zero]
   simp
 
 /-- The fair lottery makes (4) and the conjunctive reading of (5) true, and (2b), (8), (9), (12)
 and (33c) false. -/
 theorem lottery_rows :
-    (inducedGe lottery (wins {0}) (wins {0})ᶜ ↔
+    ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {0})ᶜ ↔
       Examples.ex2b.verdict = some true) ∧
-    ((∀ n ≠ 0, inducedGe lottery (wins {0}) (wins {n})) ↔
+    ((∀ n ≠ 0, (lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {n})) ↔
       Examples.ex4.verdict = some true) ∧
-    (inducedGe lottery (wins {0}) (wins {1}) ∧ inducedGe lottery (wins {0}) (wins {2}) ↔
+    ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {1}) ∧ (lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {2}) ↔
       Examples.ex5.verdict = some true) ∧
-    (inducedGe lottery (wins {0}) (wins {1, 2}) ↔
+    ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {1, 2}) ↔
       Examples.ex8.verdict = some true) ∧
-    (inducedGe lottery (wins {0}) (wins {1, 2}) ↔
+    ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {1, 2}) ↔
       Examples.ex9.verdict = some true) ∧
-    (inducedGe lottery (wins {0}) (wins (Set.Icc 1 7)) ↔
+    ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins (Set.Icc 1 7)) ↔
       Examples.ex12.verdict = some true) ∧
-    (inducedGe lottery (wins {0}) (wins {1, 2}) ↔
+    ((lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins {1, 2}) ↔
       Examples.ex33c.verdict = some true) := by
-  have h12 : ¬inducedGe lottery (wins {0}) (wins (Set.Icc 1 7)) := fun h ↦
-    lottery_not_nine ((lottery_inducedGe_iff.2 (Set.ncard_le_ncard fun t ht ↦ by
+  have h12 : ¬(lottery ⁻¹'o (· ≥ ·)) (wins {0}) (wins (Set.Icc 1 7)) := fun h ↦
+    lottery_not_nine ((lottery_preimage_ge_iff.2 (Set.ncard_le_ncard fun t ht ↦ by
       simp only [wins, holder, Set.mem_preimage, Set.mem_insert_iff, Set.mem_singleton_iff,
         Set.mem_Icc] at ht ⊢
       omega)).trans h)
@@ -294,15 +295,15 @@ theorem peaked_real (A : Set (Fin 3)) :
     peaked.real A = ∑ i, A.indicator ![6 / 10, 2 / 10, 2 / 10] i :=
   Measure.finsetSum_ofReal_smul_dirac_real_apply peaked_nonneg A
 
-theorem skewed_agrees : (≤[onlyBest 0]).le = (inducedGe skewed on fun u ↦ {u}) :=
+theorem skewed_agrees : (≤[onlyBest 0]).le = ((skewed ⁻¹'o (· ≥ ·)) on fun u ↦ {u}) :=
   funext₂ fun u v ↦ propext <| by
-    rw [Function.onFun, Measure.inducedGe_iff_real, skewed_real, skewed_real]
+    rw [Function.onFun, Measure.preimage_ge_iff_real, skewed_real, skewed_real]
     rw [onlyBest_le]
     fin_cases u <;> fin_cases v <;> simp <;> norm_num
 
-theorem peaked_agrees : (≤[onlyBest 0]).le = (inducedGe peaked on fun u ↦ {u}) :=
+theorem peaked_agrees : (≤[onlyBest 0]).le = ((peaked ⁻¹'o (· ≥ ·)) on fun u ↦ {u}) :=
   funext₂ fun u v ↦ propext <| by
-    rw [Function.onFun, Measure.inducedGe_iff_real, peaked_real, peaked_real]
+    rw [Function.onFun, Measure.preimage_ge_iff_real, peaked_real, peaked_real]
     rw [onlyBest_le]
     fin_cases u <;> fin_cases v <;> simp <;> norm_num
 
@@ -310,11 +311,11 @@ theorem peaked_agrees : (≤[onlyBest 0]).le = (inducedGe peaked on fun u ↦ {u
 of every probability measure agreeing with it on singletons (p. 662). -/
 theorem not_exists_lift :
     ¬∃ ge : Set (Fin 3) → Set (Fin 3) → Prop, ∀ P : Measure (Fin 3), IsProbabilityMeasure P →
-      (≤[onlyBest 0]).le = (inducedGe P on fun u ↦ {u}) → inducedGe P = ge := by
+      (≤[onlyBest 0]).le = ((P ⁻¹'o (· ≥ ·)) on fun u ↦ {u}) → P ⁻¹'o (· ≥ ·) = ge := by
   rintro ⟨ge, h⟩
   have := congrFun₂ ((h skewed inferInstance skewed_agrees).trans
     (h peaked inferInstance peaked_agrees).symm) {0} {1, 2}
-  simp only [Measure.inducedGe_iff_real, skewed_real, peaked_real, Fin.sum_univ_three,
+  simp only [Measure.preimage_ge_iff_real, skewed_real, peaked_real, Fin.sum_univ_three,
     Set.indicator_apply] at this
   norm_num at this
 
@@ -337,15 +338,16 @@ theorem mLift_refutes_V6 :
 
 /-! ### §2.1 Scales of probability -/
 
-theorem lottery_not_modifiedDisjunctionPuzzle : ¬ModifiedDisjunctionPuzzle (inducedGe lottery) :=
+theorem lottery_not_modifiedDisjunctionPuzzle : ¬ModifiedDisjunctionPuzzle (lottery ⁻¹'o (· ≥ ·)) :=
   fun h ↦ lottery_not_fourteen (lottery_collapse h holder exists_holder_ne lottery_four)
 
-theorem prob_refutes_rightUnion : ¬RightUnion (inducedGe skewed) := by
+theorem prob_refutes_rightUnion : ¬RightUnion (skewed ⁻¹'o (· ≥ ·)) := by
   intro h
   have := h {0} {1} {2}
-    (by simp [Measure.inducedGe_iff_real, skewed_real, Set.indicator_apply]; norm_num)
-    (by simp [Measure.inducedGe_iff_real, skewed_real, Set.indicator_apply]; norm_num)
-  simp [Measure.inducedGe_iff_real, skewed_real, Fin.sum_univ_three, Set.indicator_apply] at this
+    (by rw [Measure.preimage_ge_iff_real]; simp [skewed_real, Set.indicator_apply]; norm_num)
+    (by rw [Measure.preimage_ge_iff_real]; simp [skewed_real, Set.indicator_apply]; norm_num)
+  rw [Measure.preimage_ge_iff_real] at this
+  simp [skewed_real, Fin.sum_univ_three, Set.indicator_apply] at this
   norm_num at this
 
 theorem prob_rightUnion_of_half [MeasurableSpace W] [DiscreteMeasurableSpace W] (P : Measure W)
@@ -390,14 +392,24 @@ def toQualAdd (h : μ.EqualShares) : QualAddMeasure ℝ W where
   toFun := μ.mu
   nonneg' := μ.nonneg
   empty' := μ.mu_empty
-  total' := μ.mu_univ
+  univ' := μ.mu_univ
   qualAdd' A B := h B A
+
+-- §2.2: by these, a symmetric fuzzy measure validates V1–V7, V11 and V12
+instance : IsLikelihoodMono (μ.mu ⁻¹'o (· ≥ ·)) := isLikelihoodMono_preimage_ge_iff.2 μ.mono
+
+instance : IsNontrivial (μ.mu ⁻¹'o (· ≥ ·)) :=
+  isNontrivial_preimage_ge_iff.2 <| by
+    rw [Set.bot_eq_empty, Set.top_eq_univ, μ.mu_empty, μ.mu_univ]; exact zero_lt_one
+
+instance : IsComplementReversing (μ.mu ⁻¹'o (· ≥ ·)) :=
+  isComplementReversing_preimage_ge_iff.2 fun A B h ↦ by linarith [μ.symm A, μ.symm B]
 
 variable {μ}
 
 theorem EqualShares.strictDisjunctionIntro (h : μ.EqualShares) :
-    StrictDisjunctionIntro (inducedGe μ.mu) :=
-  show StrictDisjunctionIntro (inducedGe (μ.toQualAdd h)) from
+    StrictDisjunctionIntro (μ.mu ⁻¹'o (· ≥ ·)) :=
+  show StrictDisjunctionIntro ((μ.toQualAdd h) ⁻¹'o (· ≥ ·)) from
     ComparativeProbability.strictDisjunctionIntro
 
 theorem EqualShares.union_le_iff (h : μ.EqualShares) {A B : Set W} :
@@ -428,18 +440,18 @@ noncomputable def cutClass : SymmetricFuzzyMeasure (Fin 3) where
         | exact absurd (h a2) b2
         | norm_num
 
-theorem fuzzy_refutes_V13 : ¬StrictDisjunctionIntro (inducedGe cutClass.mu) := fun h ↦
-  (h {1} {0} ⟨by norm_num [inducedGe, cutClass],
-    by norm_num [inducedGe, cutClass]⟩).2
-    (by norm_num [inducedGe, cutClass])
+theorem fuzzy_refutes_V13 : ¬StrictDisjunctionIntro (cutClass.mu ⁻¹'o (· ≥ ·)) := fun h ↦
+  (h {1} {0} ⟨by norm_num [cutClass],
+    by norm_num [cutClass]⟩).2
+    (by norm_num [cutClass])
 
 theorem rows_48 :
-    ¬(inducedGe cutClass.mu {0} ({0} ∪ {1}) ↔ Examples.ex48.verdict = some true) ∧
+    ¬((cutClass.mu ⁻¹'o (· ≥ ·)) {0} ({0} ∪ {1}) ↔ Examples.ex48.verdict = some true) ∧
       ∀ μ : SymmetricFuzzyMeasure W, μ.EqualShares → ∀ movies school : Set W,
         μ.mu (school \ movies) ≠ 0 →
-        (inducedGe μ.mu movies (movies ∪ school) ↔
+        ((μ.mu ⁻¹'o (· ≥ ·)) movies (movies ∪ school) ↔
           Examples.ex48.verdict = some true) :=
-  ⟨fun h ↦ absurd (h.1 (by norm_num [inducedGe, cutClass])) (by decide),
+  ⟨fun h ↦ absurd (h.1 (by norm_num [cutClass])) (by decide),
     fun _ h _ _ hs ↦ iff_of_false (fun h' ↦ hs (h.union_le_iff.1 h')) (by decide)⟩
 
 /-! ### §3 Bridging rules -/
@@ -449,21 +461,21 @@ section Bridges
 variable (r : W → W → Prop) [MeasurableSpace W] (P : Measure W)
 
 /-- BR1 (57): the probability order includes the revised lift. -/
-def Bridge1 : Prop := Kratzer r ≤ inducedGe P
+def Bridge1 : Prop := Kratzer r ≤ (P ⁻¹'o (· ≥ ·))
 
 /-- BR2 (59): on singletons the probability order includes the world order. -/
-def Bridge2 : Prop := r ≤ (inducedGe P on fun u ↦ {u})
+def Bridge2 : Prop := r ≤ ((P ⁻¹'o (· ≥ ·)) on fun u ↦ {u})
 
 /-- BR3 (61): the probability order includes the m-lifting. -/
-def Bridge3 : Prop := MatchingLift r ≤ inducedGe P
+def Bridge3 : Prop := MatchingLift r ≤ (P ⁻¹'o (· ≥ ·))
 
 theorem bridge1_disjoint_puzzle (h : Bridge1 r P) {A B C : Set W} (hB : Disjoint A B)
     (hC : Disjoint A C) (hAB : Kratzer r A B) (hAC : Kratzer r A C) :
-    (inducedGe P) A (B ∪ C) :=
+    (P ⁻¹'o (· ≥ ·)) A (B ∪ C) :=
   h _ _ (kratzer_union_of_disjoint hB hC hAB hAC)
 
 theorem bridge3_of_agree [Fintype W] [MeasurableSingletonClass W]
-    (h : r = (inducedGe P on fun u ↦ {u})) : Bridge3 r P :=
+    (h : r = ((P ⁻¹'o (· ≥ ·)) on fun u ↦ {u})) : Bridge3 r P :=
   fun _ _ ↦ HollidayIcard2013.measure_le_of_matchingLift P r fun v u ↦ by rw [h]; rfl
 
 end Bridges
@@ -480,21 +492,22 @@ theorem bridge1_kratzer :
 theorem not_bridge1_skewed : ¬Bridge1 (≤[onlyBest 0]).le skewed := fun h ↦ by
   have := h {0} {1, 2} (kratzer_iff.2 fun _ _ ↦ ⟨0, ⟨rfl, by simp⟩, fun ⟨_, h2⟩ ↦
     h2 ((onlyBest_le _ _ _).2 fun _ ↦ rfl)⟩)
-  rw [Measure.inducedGe_iff_real, skewed_real, skewed_real] at this
+  rw [Measure.preimage_ge_iff_real, skewed_real, skewed_real] at this
   simp [Fin.sum_univ_three, Set.indicator_apply] at this
   norm_num at this
 
 theorem bridge2_refutes_V6 :
     Bridge2 (≤[onlyBest 0]).le skewed ∧
-      ¬MustToProbably (inducedGe skewed) (Yalcin2010.must (onlyBest (0 : Fin 3)) · 0) := by
+      ¬MustToProbably (skewed ⁻¹'o (· ≥ ·)) (Yalcin2010.must (onlyBest (0 : Fin 3)) · 0) := by
   refine ⟨skewed_agrees.le, fun hV6 ↦ ?_⟩
   have h := (hV6 _ (must_onlyBest 0 0)).1
-  simp [Measure.inducedGe_iff_real, skewed_real, Fin.sum_univ_three, Set.indicator_apply] at h
+  rw [Measure.preimage_ge_iff_real] at h
+  simp [skewed_real, Fin.sum_univ_three, Set.indicator_apply] at h
   norm_num at h
 
 theorem bridge3_refutes_V6 :
     Bridge3 (≤[onlyBest 0]).le skewed ∧
-      ¬MustToProbably (inducedGe skewed) (Yalcin2010.must (onlyBest (0 : Fin 3)) · 0) :=
+      ¬MustToProbably (skewed ⁻¹'o (· ≥ ·)) (Yalcin2010.must (onlyBest (0 : Fin 3)) · 0) :=
   ⟨bridge3_of_agree _ _ skewed_agrees, bridge2_refutes_V6.2⟩
 
 /-- Masses `0.5001` and `0.4999` on two worlds, the model of BR1 on p. 674. -/
@@ -523,7 +536,7 @@ theorem bridge1_thin_margin :
     · right; left; ext x; fin_cases x <;> simp [h0, h1]
     · right; right; left; ext x; fin_cases x <;> simp [h0, h1]
     · left; ext x; fin_cases x <;> simp [h0, h1]
-  refine ⟨fun A B hAB ↦ (Measure.inducedGe_iff_real thin).2 ?_, must_onlyBest 0 0, ?_⟩
+  refine ⟨fun A B hAB ↦ (Measure.preimage_ge_iff_real thin).2 ?_, must_onlyBest 0 0, ?_⟩
   · rw [thin_real, thin_real]
     rcases hsets A with rfl | rfl | rfl | rfl <;> rcases hsets B with rfl | rfl | rfl | rfl <;>
       simp [Kratzer, AsymmRel, onlyBest_le, Fin.sum_univ_two] at hAB ⊢ <;> norm_num at hAB ⊢
@@ -578,20 +591,20 @@ theorem quant_might (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) (h : P A �
   h (measure_eq_zero_iff_ae_notMem.2 (quant_must P (A := Aᶜ) hP hn))
 
 theorem quant_moreLikely_might (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w)
-    (h : AsymmRel (inducedGe P) A B) : f.possibility ⊥ w A :=
-  quant_might P hP fun h0 ↦ h.2 (by simp [inducedGe, h0])
+    (h : AsymmRel (P ⁻¹'o (· ≥ ·)) A B) : f.possibility ⊥ w A :=
+  quant_might P hP fun h0 ↦ h.2 (by simp [h0])
 
 variable [IsProbabilityMeasure P]
 
 theorem quant_mustToProbably [DiscreteMeasurableSpace W]
     (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) :
-    MustToProbably (inducedGe P) (fun A ↦ A ∈ f.necessity ⊥ w) := fun A h ↦ by
+    MustToProbably (P ⁻¹'o (· ≥ ·)) (fun A ↦ A ∈ f.necessity ⊥ w) := fun A h ↦ by
   have h0 : P Aᶜ = 0 := quant_must P hP h
   have h1 := (prob_compl_eq_zero_iff (.of_discrete : MeasurableSet A)).1 h0
-  refine ⟨?_, ?_⟩ <;> simp [inducedGe, h0, h1]
+  refine ⟨?_, ?_⟩ <;> simp [h0, h1]
 
 theorem rows_35 [DiscreteMeasurableSpace W] (hP : ∀ᵐ v ∂P, v ∈ f.accessibleWorlds w) :
-    (MustToProbably (inducedGe P) (fun A ↦ A ∈ f.necessity ⊥ w) ↔
+    (MustToProbably (P ⁻¹'o (· ≥ ·)) (fun A ↦ A ∈ f.necessity ⊥ w) ↔
         Examples.ex35.judgment = .acceptable) ∧
       ¬(MustToProbably (MatchingLift (≤[onlyBest 0]).le)
           (Yalcin2010.must (onlyBest (0 : Fin 3)) · 0) ↔
@@ -622,20 +635,20 @@ theorem probMight_iff_not_probMust_compl [DiscreteMeasurableSpace W] (θ : ℝ) 
   rw [not_le]
   constructor <;> intro h <;> linarith
 
-theorem moreLikely_might (h : AsymmRel (inducedGe P) A B) : probMight P 1 A := by
+theorem moreLikely_might (h : AsymmRel (P ⁻¹'o (· ≥ ·)) A B) : probMight P 1 A := by
   have hlt := h.2
-  rw [Measure.inducedGe_iff_real, not_le] at hlt
+  rw [Measure.preimage_ge_iff_real, not_le] at hlt
   have := measureReal_nonneg (μ := P) (s := B)
   show 1 - 1 < P.real A
   linarith
 
 theorem weak_refutes_moreLikely_might :
     ∃ P : Measure (Fin 100), IsProbabilityMeasure P ∧ ∃ A B : Set (Fin 100),
-      AsymmRel (inducedGe P) A B ∧ ¬probMight P (9 / 10) A := by
+      AsymmRel (P ⁻¹'o (· ≥ ·)) A B ∧ ¬probMight P (9 / 10) A := by
   have hpair : ({0, 1} : Set (Fin 100)).ncard = 2 := Set.ncard_pair (by decide)
   refine ⟨uniformOn Set.univ, inferInstance, {0, 1}, {0}, ⟨?_, ?_⟩, ?_⟩
   · exact measure_mono (Set.singleton_subset_iff.2 (by simp))
-  · rw [inducedGe, uniformOn_univ_le_iff, hpair, Set.ncard_singleton]
+  · rw [Order.Preimage, ge_iff_le, uniformOn_univ_le_iff, hpair, Set.ncard_singleton]
     omega
   · simp only [probMight, Set.mem_preimage, Set.mem_Ioi,
       uniformOn_univ_real_apply, hpair, Fintype.card_fin, not_lt]

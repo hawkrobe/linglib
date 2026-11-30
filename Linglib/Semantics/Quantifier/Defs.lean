@@ -196,6 +196,17 @@ structure SatisfiesUniversals (d : Det α) : Prop where
   exists_eq_inf : ∀ A, ∃ Q₁ Q₂ : Quantifier α, (Monotone Q₁ ∨ Antitone Q₁) ∧
     (Monotone Q₂ ∨ Antitone Q₂) ∧ d A = Q₁ ⊓ Q₂
 
+/-- A determiner denotation is scope-intersective when `d A B` and `d A C` give `d A (B ∩ C)`. -/
+def ScopeIntersective (d : Det α) : Prop := ∀ A B C, d A B → d A C → d A (B ∩ C)
+
+/-- A determiner denotation is filtrating when it is scope monotone and scope-intersective, so
+that its scopes at a fixed restrictor form a filter. -/
+structure Filtrating (d : Det α) : Prop where
+  /-- A filtrating determiner denotation is scope monotone. -/
+  scopeMonotone : d.ScopeMonotone
+  /-- A filtrating determiner denotation is scope-intersective. -/
+  scopeIntersective : d.ScopeIntersective
+
 /-! ### The Boolean algebra, the negations and the dual
 
 The outer negation of a determiner denotation is its complement `dᶜ`, and determiner conjunction

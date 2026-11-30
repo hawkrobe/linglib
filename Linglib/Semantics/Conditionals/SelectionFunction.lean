@@ -329,8 +329,8 @@ theorem IsCSO.minimals_eq_domain (hs : s.IsCSO) (p : Set W) :
   (hs.isRational w).minimals_preorder (fun _ ↦ eq_empty_of_domain_subset_empty) p
 
 theorem IsCSO.isCentered (hs : s.IsCSO) : IsCentered fun w ↦ (hs.linearOrder w).toPreorder :=
-  fun w w' hne ↦ @lt_of_le_of_ne W (hs.linearOrder w).toPartialOrder _ _
-    (show w ∈ s.domain w {w, w'} by rw [s.domain_of_mem (by simp)]; rfl) hne
+  ⟨fun w w' hne ↦ @lt_of_le_of_ne W (hs.linearOrder w).toPartialOrder _ _
+    (show w ∈ s.domain w {w, w'} by rw [s.domain_of_mem (by simp)]; rfl) hne⟩
 
 theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
     WellFounded (hs.linearOrder w).toPreorder.lt :=
@@ -434,7 +434,7 @@ theorem exists_completion (hv : v ∈ (ord w).minimals p) :
         (((ord w).lt_iff_le_not_ge _ _).1 h).2 (hv.2 hu (((ord w).lt_iff_le_not_ge _ _).1 h).1)
       exact Prod.Lex.left _ _ (by simp [key, h0, huv])
 
-theorem SelectionFunction.exists_compatible [Finite W] (hc : IsCentered ord)
+theorem SelectionFunction.exists_compatible [Finite W] [IsCentered ord]
     (hv : v ∈ (ord w).minimals p) :
     ∃ s : SelectionFunction W, s.Compatible ord ∧ s.sel w p = v := by
   classical
@@ -454,7 +454,7 @@ theorem SelectionFunction.exists_compatible [Finite W] (hc : IsCentered ord)
     rcases eq_or_ne (m w' p') w' with h | h
     · exact h
     · exact (c.order w').le_antisymm _ _ (hmle w' p' ⟨w', hw'⟩ w' hw')
-        (c.le_of_lt w' w' _ (hc w' _ h.symm))
+        (c.le_of_lt w' w' _ (IsCentered.lt ord w' _ h.symm))
   · simpa [hp'] using hmle w' p' hp' u hu
   · have hp : p.Nonempty := ⟨v, hv.1⟩
     show (if h : p.Nonempty then m w p else w) = v
@@ -464,11 +464,11 @@ theorem SelectionFunction.exists_compatible [Finite W] (hc : IsCentered ord)
 /-- On a finite, strongly centered family of preorders, the conditional of the closest worlds
 holds iff the selection conditional is true on every completion, [stalnaker-1981]'s
 supervaluation for a single conditional. -/
-theorem mem_closestImp_iff_forall_compatible [Finite W] (hc : IsCentered ord) :
+theorem mem_closestImp_iff_forall_compatible [Finite W] [IsCentered ord] :
     w ∈ closestImp ord p q ↔
       ∀ s : SelectionFunction W, s.Compatible ord → w ∈ selectionConditional s p q := by
   refine ⟨fun h s hs ↦ hs.closestImp_subset h, fun h v hv ↦ ?_⟩
-  obtain ⟨s, hs, rfl⟩ := SelectionFunction.exists_compatible hc hv
+  obtain ⟨s, hs, rfl⟩ := SelectionFunction.exists_compatible hv
   exact (mem_selectionConditional_of_nonempty s ⟨_, hv.1⟩).1 (h s hs)
 
 end Compatible
