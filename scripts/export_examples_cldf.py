@@ -46,7 +46,8 @@ stop, capitals for retroflexes); the column is a list to look at, not an error. 
 `pycldf`.
 
 `--sync-languages` rewrites `Linglib/Data/Examples/languages.csv` with the Glottolog row of every
-Glottocode the examples use or the table already lists, from a Glottolog CLDF `languages.csv` (by
+Glottocode the examples, the language samples of `Data/StructureDataset` and the lexemes of
+`Data/Wordlist` use or the table already lists, from a Glottolog CLDF `languages.csv` (by
 default the pinned release below, downloaded), and fails on a code Glottolog does not have. A row
 added by hand for a language that only a study names is kept. It needs no `pycldf`.
 
@@ -197,6 +198,19 @@ def used_codes(papers):
                   | {META_LANGUAGE})
 
 
+def sample_codes():
+    """The Glottocodes of the language samples and of the wordlists' lexemes."""
+    data = JSON_DIR.parent
+    codes = set()
+    for path in sorted((data / "StructureDataset").glob("*.json")):
+        table = json.loads(path.read_text(encoding="utf-8")).get("LanguageTable") or []
+        codes |= {r["Glottocode"] for r in table if r.get("Glottocode")}
+    for path in sorted((data / "Wordlist").glob("*.json")):
+        table = json.loads(path.read_text(encoding="utf-8")).get("LexemeTable") or []
+        codes |= {r["Language_ID"] for r in table if r.get("Language_ID")}
+    return codes
+
+
 def sync_languages(glottolog_csv):
     if glottolog_csv is None:
         with urllib.request.urlopen(GLOTTOLOG) as resp:
@@ -206,7 +220,7 @@ def sync_languages(glottolog_csv):
     glottolog = {r["ID"]: r for r in csv.DictReader(text.splitlines())}
     with open(LANGUAGES, encoding="utf-8") as f:
         listed = {r["ID"] for r in csv.DictReader(f)}
-    codes = sorted(set(used_codes(load())) | listed)
+    codes = sorted(set(used_codes(load())) | sample_codes() | listed)
     unknown = [c for c in codes if c not in glottolog]
     if unknown:
         sys.stderr.write(f"not Glottocodes: {', '.join(unknown)}\n")

@@ -30,7 +30,9 @@ JSON file format, the CLDF StructureDataset tables under CLDF column names:
   }
 
 Each contribution is one table of the source, and languages, parameters and codes are shared
-among them. `Glottocode` may be null, with a `comment` saying why. A parameter's `Lean` is the
+among them. `Glottocode` may be null, with a `comment` saying why; otherwise it is a row of the
+language table `Linglib/Data/Examples/languages.csv`, no two languages of a sample share one, and
+it is emitted under its name in `namespace Glottocode`. A parameter's `Lean` is the
 name of its generated type, a code's `Lean` the name of its constructor, and a contribution's
 `Lean` the name of its list of rows. A parameter with `Codes` declares no codes of its own: its
 values take the codes of the parameter it names, which declares none of its own `Codes`, and its
@@ -49,19 +51,20 @@ rejects malformed input, unknown keys, dangling references, unused languages and
 bibkeys; it is idempotent, and `--check` exits 1 on drift.
 """
 
+import csv
 import json
 import re
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from gen_examples import LANGUAGES, language_identifier  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JSON_DIR = ROOT / "Linglib" / "Data" / "StructureDataset"
 BIB = ROOT / "references.bib"
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-GLOTTO_RE = re.compile(r"^[a-z0-9]{4}[0-9]{4}$")
 TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 CTOR_RE = re.compile(r"^[a-z][A-Za-z0-9]*$")
 SOURCE_RE = re.compile(r"^\s*([^\[\]\s]+)\s*(?:\[(.*)\])?\s*$")
@@ -75,6 +78,12 @@ TABLES = {"ContributionTable": {"ID", "Name", "Lean", "Source", "Description", "
           "CodeTable": {"ID", "Parameter_ID", "Name", "Lean", "Description", "comment"},
           "ValueTable": {"Language_ID", "Parameter_ID", "Code_ID", "Contribution_ID", "Value",
                          "Questionable", "Optional", "Minor", "comment"}}
+
+
+def glottocode_names() -> dict[str, str]:
+    """The Lean name of each Glottocode of the language table."""
+    with open(LANGUAGES, encoding="utf-8") as f:
+        return {r["ID"]: language_identifier(r["Name"], r["ID"]) for r in csv.DictReader(f)}
 
 
 def fail(msg: str):
@@ -193,6 +202,8 @@ def emit_module(paper: str, data: dict) -> str:
         params[pid]["codes"].append(r)
 
     langs = {}
+    glottocodes = glottocode_names()
+    coded = {}
     for r in data.get("LanguageTable") or []:
         where = f"language {r.get('ID')!r}"
         check_keys(r, "LanguageTable", where)
@@ -203,8 +214,13 @@ def emit_module(paper: str, data: dict) -> str:
         if g is None:
             if not r.get("comment"):
                 fail(f"{where}: a language without a Glottocode needs a comment saying why")
-        elif not (isinstance(g, str) and GLOTTO_RE.match(g)):
-            fail(f"{where}: Glottocode {g!r} is not a Glottocode")
+        elif g not in glottocodes:
+            fail(f"{where}: Glottocode {g!r} is not in {LANGUAGES.relative_to(ROOT)}; check it "
+                 f"against Glottolog and run scripts/export_examples_cldf.py --sync-languages")
+        elif g in coded:
+            fail(f"{where}: Glottocode {g!r} is also that of language {coded[g]!r}")
+        else:
+            coded[g] = lid
         req(r, "Name", where)
         if lid in [c["Lean"] for c in contribs.values()]:
             fail(f"{where}: ID {lid!r} is the Lean name of a contribution")
@@ -269,7 +285,7 @@ def emit_module(paper: str, data: dict) -> str:
                f"structure Row where\n  /-- The language. -/\n  language : Language\n{fields}"
                + ("" if indexed else "\n  deriving DecidableEq, Repr"))
     for lid, r in langs.items():
-        g = f"some {lean_string(r['Glottocode'])}" if r.get("Glottocode") else "none"
+        g = f"some .{glottocodes[r['Glottocode']]}" if r.get("Glottocode") else "none"
         out.append(f"def {lid} : Language :=\n  {{ id := {lean_string(lid)}, "
                    f"name := {lean_string(r['Name'])}, glottocode := {g} }}")
     for c in contribs.values():
@@ -286,7 +302,8 @@ def emit_module(paper: str, data: dict) -> str:
                    f"of the source ({c['source']}). -/\n"
                    f"def {c['Lean']} : List Row := [\n" + ",\n".join(rows) + "]")
     body = "\n\n".join(out)
-    imports = "import Linglib.Data.StructureDataset.Schema\n" + (
+    imports = ("import Linglib.Data.Examples.Languages\n"
+               "import Linglib.Data.StructureDataset.Schema\n") + (
         "import Mathlib.Tactic.DeriveFintype\n" if indexed else "")
     return f"""{imports}
 /-!

@@ -79,6 +79,7 @@ import textwrap
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_module_frontier import as_module_if_possible  # noqa: E402
+from gen_examples import KNOWN_LANGUAGES  # noqa: E402
 from judgments import MARK  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -90,7 +91,6 @@ BIB = ROOT / "references.bib"
 WIDTH = 100  # the column the emitted lines stay within, where the names allow
 
 ID_RE = re.compile(r"^[a-zA-Z0-9_\-]+$")  # CLDF 1.3 `id` format
-GLOTTO_RE = re.compile(r"^[a-z0-9]{4}[0-9]{4}$")
 SOURCE_RE = re.compile(r"^\s*([^\[\]\s]+)\s*(?:\[(.*)\])?\s*$")
 TYPE_RE = re.compile(r"^[A-Z][A-Za-z0-9]*$")
 CTOR_RE = re.compile(r"^[a-z][A-Za-z0-9_]*$")
@@ -424,8 +424,9 @@ class Module:
             lid = req_id(r, "ID", "LexemeTable row")
             where = f"lexeme {lid!r}"
             g = req(r, "Language_ID", where)
-            if not GLOTTO_RE.match(g):
-                fail(f"{where}: Language_ID {g!r} is not a Glottocode")
+            if g not in KNOWN_LANGUAGES:
+                fail(f"{where}: Language_ID {g!r} is not in the language table "
+                     f"Linglib/Data/Examples/languages.csv")
             pid = req(r, "Parameter_ID", where)
             if pid not in params:
                 fail(f"{where}: Parameter_ID {pid!r} not in ParameterTable")

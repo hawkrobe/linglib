@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Data.Examples.Languages
 public import Linglib.Data.StructureDataset.Schema
 public import Mathlib.Tactic.DeriveFintype
 
@@ -77,55 +78,55 @@ structure Row where
   semanticType : SemanticType → List (Coded PartOfSpeech)
 
 def swahili : Language :=
-  { id := "swahili", name := "Swahili", glottocode := some "swah1253" }
+  { id := "swahili", name := "Swahili", glottocode := some .swahili }
 
 def luganda : Language :=
-  { id := "luganda", name := "Luganda", glottocode := some "gand1255" }
+  { id := "luganda", name := "Luganda", glottocode := some .ganda }
 
 def bemba : Language :=
-  { id := "bemba", name := "Bemba", glottocode := some "bemb1257" }
+  { id := "bemba", name := "Bemba", glottocode := some .bembaZambia }
 
 def japanese : Language :=
-  { id := "japanese", name := "Japanese", glottocode := some "nucl1643" }
+  { id := "japanese", name := "Japanese", glottocode := some .japanese }
 
 def sango : Language :=
-  { id := "sango", name := "Sango", glottocode := some "sang1328" }
+  { id := "sango", name := "Sango", glottocode := some .sango }
 
 def hausa : Language :=
-  { id := "hausa", name := "Hausa", glottocode := some "haus1257" }
+  { id := "hausa", name := "Hausa", glottocode := some .hausa }
 
 def acooli : Language :=
-  { id := "acooli", name := "Acooli", glottocode := some "acol1236" }
+  { id := "acooli", name := "Acooli", glottocode := some .acoli }
 
 def hua : Language :=
-  { id := "hua", name := "Hua", glottocode := some "huaa1250" }
+  { id := "hua", name := "Hua", glottocode := some .huaYagaria }
 
 def alamblak : Language :=
-  { id := "alamblak", name := "Alamblak", glottocode := some "alam1246" }
+  { id := "alamblak", name := "Alamblak", glottocode := some .alamblak }
 
 def telugu : Language :=
-  { id := "telugu", name := "Telugu", glottocode := some "telu1262" }
+  { id := "telugu", name := "Telugu", glottocode := some .telugu }
 
 def kiriwinian : Language :=
-  { id := "kiriwinian", name := "Kiriwinian", glottocode := some "kili1267" }
+  { id := "kiriwinian", name := "Kiriwinian", glottocode := some .kilivila }
 
 def tzotzil : Language :=
-  { id := "tzotzil", name := "Tzotzil", glottocode := some "tzot1259" }
+  { id := "tzotzil", name := "Tzotzil", glottocode := some .tzotzil }
 
 def chinook : Language :=
-  { id := "chinook", name := "Chinook", glottocode := some "wasc1239" }
+  { id := "chinook", name := "Chinook", glottocode := some .upperChinook }
 
 def yurok : Language :=
-  { id := "yurok", name := "Yurok", glottocode := some "yuro1248" }
+  { id := "yurok", name := "Yurok", glottocode := some .yurok }
 
 def samoan : Language :=
-  { id := "samoan", name := "Samoan", glottocode := some "samo1305" }
+  { id := "samoan", name := "Samoan", glottocode := some .samoan }
 
 def english : Language :=
-  { id := "english", name := "English", glottocode := some "stan1293" }
+  { id := "english", name := "English", glottocode := some .english }
 
 def dyirbal : Language :=
-  { id := "dyirbal", name := "Dyirbal", glottocode := some "dyir1250" }
+  { id := "dyirbal", name := "Dyirbal", glottocode := some .dyirbal }
 
 /-- The part-of-speech membership of the seven types, from the basic part of speech of the roots expressing three dozen representative concepts in each language (§1.4.1). The rows of Table 2, in the order of the source (dixon-1982, Table 2, p. 35). -/
 def table2 : List Row := [

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Data.Examples.Languages
 public import Linglib.Data.StructureDataset.Schema
 
 /-!
@@ -55,10 +56,10 @@ structure Row where
   deriving DecidableEq, Repr
 
 def american : Language :=
-  { id := "american", name := "Mainstream American", glottocode := some "stan1293" }
+  { id := "american", name := "Mainstream American", glottocode := some .english }
 
 def samoan : Language :=
-  { id := "samoan", name := "Samoan", glottocode := some "samo1305" }
+  { id := "samoan", name := "Samoan", glottocode := some .samoan }
 
 /-- Verbal strategies that constitute mothering. The rows of Figure 14.3, in the order of the source (ochs-1992, Figure 14.3, p. 347). -/
 def figure143 : List Row := [

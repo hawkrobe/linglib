@@ -327,6 +327,11 @@ theorem table3_predicted :
   decide +kernel
 
 -- Table 3
+theorem exists_mem_table3 : ∀ l : Language, l ≠ .japanese →
+    ∃ r ∈ table3, r.language.glottocode = some l.glottocode := by
+  decide +kernel
+
+-- Table 3
 theorem order_insufficient (o : AdjectiveOrder) :
     ∃ r ∈ table3, ∃ s ∈ table3, (∃ a ∈ r.adjectiveOrder, a.code = o) ∧
       (∃ a ∈ s.adjectiveOrder, a.code = o) ∧ (∃ i ∈ r.intervention, i.code = .possible) ∧

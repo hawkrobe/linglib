@@ -95,7 +95,8 @@ its rules predict of a relation for every row of that relation.
 Per-paper language samples in the shape of the CLDF StructureDataset: a
 `ContributionTable` (each table of the paper, emitted as its own list of rows,
 with languages, parameters and codes shared among them), a `LanguageTable`
-(the sample, with Glottocodes where the source's name determines one, and a
+(the sample, with Glottocodes of `Examples/languages.csv` where the source's name determines one,
+no two languages of a sample sharing a Glottocode, and a
 comment saying why where it does not), a `ParameterTable` and `CodeTable`
 (each parameter with its codes, including codes no language takes, or with the
 codes of another parameter, as semantic types share their parts of speech),

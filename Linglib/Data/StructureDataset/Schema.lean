@@ -10,9 +10,10 @@ public import Linglib.Data.Examples.Schema
 /-!
 # Language samples
 
-This file defines the rows of a paper's language sample, after the CLDF StructureDataset: the
-languages of the sample, and the codes a language takes for a parameter the paper records. The
-parameters, their codes and the rows of a sample are generated per paper.
+This file defines the rows of a paper's language sample, after the StructureDataset module of the
+Cross-Linguistic Data Formats: the languages of the sample, and the codes a language takes for a
+parameter the paper records. The parameters, their codes and the rows of a sample are generated
+per paper.
 
 ## Main definitions
 
@@ -25,7 +26,7 @@ parameters, their codes and the rows of a sample are generated per paper.
 * Per-paper data lives in `Linglib/Data/StructureDataset/{AuthorYear}.json`, an object holding the
   CLDF tables `ContributionTable`, `LanguageTable`, `ParameterTable`, `CodeTable` and
   `ValueTable` under CLDF column names, and is compiled by `scripts/gen_structure_dataset.py` into
-  `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.Structures`.
+  `{AuthorYear}.lean`, declaring `namespace {AuthorYear}.StructureDataset`.
 * Each parameter becomes an inductive type with a constructor for each code, except that a
   parameter may take the codes of another, as the semantic types of a sample may share their
   parts of speech; a parameter whose codes others take and which has no values of its own is a
@@ -38,10 +39,16 @@ parameters, their codes and the rows of a sample are generated per paper.
 * Each table of a paper is a contribution with its own list of rows. Languages, parameters and
   codes are shared, so a language two tables list is one `Language` with a row in each.
 * A language may take several codes for a parameter, or none: a row's field is a list.
-* A language without a Glottocode is one the source names without saying which Glottolog
-  language it means; the JSON records why.
+* A Glottocode is a row of the language table `Linglib/Data/Examples/languages.csv`, which holds
+  Glottolog's name for it, and no two languages of a sample share one; it is what joins a sample
+  to the examples and wordlists of the same language. A language without a Glottocode is one the
+  source names without saying which Glottolog language it means; the JSON records why.
 * Comments, footnotes and the lineage a source prints are its record: the generator validates
   them and does not emit them.
+
+## References
+
+* [forkel-etal-2018]
 -/
 
 @[expose] public section

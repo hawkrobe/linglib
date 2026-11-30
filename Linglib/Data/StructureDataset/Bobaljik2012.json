@@ -177,10 +177,11 @@
       "Lineage": "IE, Celtic"
     },
     {
-      "ID": "modern_greek",
-      "Name": "Modern Greek",
+      "ID": "greek_modern",
+      "Name": "Greek (Modern)",
       "Glottocode": "mode1248",
-      "Lineage": "IE, Hellenic"
+      "Lineage": "IE, Hellenic",
+      "comment": "Table A.1 prints 'Modern Greek'; Appendix C lists the language once, as 'Greek (Modern)'"
     },
     {
       "ID": "kashmiri",
@@ -1223,12 +1224,6 @@
       "ID": "greek_ancient",
       "Name": "Greek (Ancient)",
       "Glottocode": "anci1242",
-      "Lineage": "Hellenic"
-    },
-    {
-      "ID": "greek_modern",
-      "Name": "Greek (Modern)",
-      "Glottocode": "mode1248",
       "Lineage": "Hellenic"
     },
     {
@@ -2985,31 +2980,31 @@
       "Contribution_ID": "broad_sample"
     },
     {
-      "Language_ID": "modern_greek",
+      "Language_ID": "greek_modern",
       "Parameter_ID": "region",
       "Code_ID": "region_eurasia",
       "Contribution_ID": "broad_sample"
     },
     {
-      "Language_ID": "modern_greek",
+      "Language_ID": "greek_modern",
       "Parameter_ID": "cmpr_typ",
       "Code_ID": "cmpr_typ_st",
       "Contribution_ID": "broad_sample"
     },
     {
-      "Language_ID": "modern_greek",
+      "Language_ID": "greek_modern",
       "Parameter_ID": "cmpr",
       "Code_ID": "cmpr_m",
       "Contribution_ID": "broad_sample"
     },
     {
-      "Language_ID": "modern_greek",
+      "Language_ID": "greek_modern",
       "Parameter_ID": "sprl",
       "Code_ID": "sprl_def",
       "Contribution_ID": "broad_sample"
     },
     {
-      "Language_ID": "modern_greek",
+      "Language_ID": "greek_modern",
       "Parameter_ID": "suppl",
       "Code_ID": "suppl_y",
       "Contribution_ID": "broad_sample"

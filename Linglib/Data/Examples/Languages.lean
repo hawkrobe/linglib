@@ -16,11 +16,17 @@ the languages of its sample, `Glottocode.english`, rather than their codes.
 
 namespace Glottocode
 
+/-- Abaza, `abaz1241` (ISO 639-3 `abq`). -/
+def abaza : Glottocode := "abaz1241"
+
 /-- Abkhaz, `abkh1244` (ISO 639-3 `abk`). -/
 def abkhaz : Glottocode := "abkh1244"
 
 /-- Acehnese, `achi1257` (ISO 639-3 `ace`). -/
 def acehnese : Glottocode := "achi1257"
+
+/-- Acoli, `acol1236` (ISO 639-3 `ach`). -/
+def acoli : Glottocode := "acol1236"
 
 /-- Adamawa Fulfulde, `adam1253` (ISO 639-3 `fub`). -/
 def adamawaFulfulde : Glottocode := "adam1253"
@@ -46,6 +52,15 @@ def alamblak : Glottocode := "alam1246"
 /-- Albanian, `alba1267` (ISO 639-3 `sqi`), a family. -/
 def albanian : Glottocode := "alba1267"
 
+/-- Alcozauca Mixtec, `alco1235` (ISO 639-3 `xta`). -/
+def alcozaucaMixtec : Glottocode := "alco1235"
+
+/-- Aleut, `aleu1260` (ISO 639-3 `ale`). -/
+def aleut : Glottocode := "aleu1260"
+
+/-- Alutor, `alut1245` (ISO 639-3 `alr`). -/
+def alutor : Glottocode := "alut1245"
+
 /-- Amele, `amel1241` (ISO 639-3 `aey`). -/
 def amele : Glottocode := "amel1241"
 
@@ -55,8 +70,17 @@ def americanSignLanguage : Glottocode := "amer1248"
 /-- Amharic, `amha1245` (ISO 639-3 `amh`). -/
 def amharic : Glottocode := "amha1245"
 
+/-- Amis, `amis1246` (ISO 639-3 `ami`). -/
+def amis : Glottocode := "amis1246"
+
 /-- Ionic-Attic Ancient Greek, `anci1242` (ISO 639-3 `grc`). -/
 def ionicAtticAncientGreek : Glottocode := "anci1242"
+
+/-- Andi, `andi1255` (ISO 639-3 `ani`). -/
+def andi : Glottocode := "andi1255"
+
+/-- Andoque, `ando1256` (ISO 639-3 `ano`). -/
+def andoque : Glottocode := "ando1256"
 
 /-- Anuak, `anua1242` (ISO 639-3 `anu`). -/
 def anuak : Glottocode := "anua1242"
@@ -69,6 +93,9 @@ def archi : Glottocode := "arch1244"
 
 /-- Arhuaco, `arhu1242` (ISO 639-3 `arh`). -/
 def arhuaco : Glottocode := "arhu1242"
+
+/-- Assyrian Neo-Aramaic, `assy1241` (ISO 639-3 `aii`). -/
+def assyrianNeoAramaic : Glottocode := "assy1241"
 
 /-- Asturian-Leonese-Cantabrian, `astu1245` (ISO 639-3 `ast`). -/
 def asturianLeoneseCantabrian : Glottocode := "astu1245"
@@ -91,6 +118,12 @@ def awtuw : Glottocode := "awtu1239"
 /-- Bagirmi, `bagi1246` (ISO 639-3 `bmi`). -/
 def bagirmi : Glottocode := "bagi1246"
 
+/-- Bagri, `bagr1243` (ISO 639-3 `bgq`). -/
+def bagri : Glottocode := "bagr1243"
+
+/-- Bagvalal, `bagv1239` (ISO 639-3 `kva`). -/
+def bagvalal : Glottocode := "bagv1239"
+
 /-- Baiso, `bais1246` (ISO 639-3 `bsw`). -/
 def baiso : Glottocode := "bais1246"
 
@@ -109,11 +142,20 @@ def baoulé : Glottocode := "baou1238"
 /-- Bardi, `bard1255` (ISO 639-3 `bcj`). -/
 def bardi : Glottocode := "bard1255"
 
+/-- Baré, `bare1276` (ISO 639-3 `bae`). -/
+def baré : Glottocode := "bare1276"
+
+/-- Bashkir, `bash1264` (ISO 639-3 `bak`). -/
+def bashkir : Glottocode := "bash1264"
+
 /-- Basque, `basq1248` (ISO 639-3 `eus`). -/
 def basque : Glottocode := "basq1248"
 
 /-- Batak Toba, `bata1289` (ISO 639-3 `bbc`). -/
 def batakToba : Glottocode := "bata1289"
+
+/-- Bats, `bats1242` (ISO 639-3 `bbl`). -/
+def bats : Glottocode := "bats1242"
 
 /-- Beja, `beja1238` (ISO 639-3 `bej`). -/
 def beja : Glottocode := "beja1238"
@@ -127,14 +169,35 @@ def bembaZambia : Glottocode := "bemb1257"
 /-- Berik, `beri1254` (ISO 639-3 `bkl`). -/
 def berik : Glottocode := "beri1254"
 
+/-- Biblical Hebrew, `bibl1238`, a dialect. -/
+def biblicalHebrew : Glottocode := "bibl1238"
+
 /-- Big Nambas, `bign1238` (ISO 639-3 `nmb`). -/
 def bigNambas : Glottocode := "bign1238"
 
 /-- Binandere, `bina1277` (ISO 639-3 `bhg`). -/
 def binandere : Glottocode := "bina1277"
 
+/-- Bisu, `bisu1244` (ISO 639-3 `bzi`). -/
+def bisu : Glottocode := "bisu1244"
+
+/-- Bonan, `bona1250` (ISO 639-3 `peh`). -/
+def bonan : Glottocode := "bona1250"
+
+/-- Bondo, `bond1245` (ISO 639-3 `bfw`). -/
+def bondo : Glottocode := "bond1245"
+
+/-- Bororo, `boro1282` (ISO 639-3 `bor`). -/
+def bororo : Glottocode := "boro1282"
+
+/-- Botlikh, `botl1242` (ISO 639-3 `bph`). -/
+def botlikh : Glottocode := "botl1242"
+
 /-- Brazilian Portuguese, `braz1246`, a dialect. -/
 def brazilianPortuguese : Glottocode := "braz1246"
+
+/-- Breton, `bret1244` (ISO 639-3 `bre`). -/
+def breton : Glottocode := "bret1244"
 
 /-- Bukusu, `buku1249` (ISO 639-3 `bxk`). -/
 def bukusu : Glottocode := "buku1249"
@@ -163,6 +226,12 @@ def catalàOccidental : Glottocode := "cata1290"
 /-- Cebuano, `cebu1242` (ISO 639-3 `ceb`). -/
 def cebuano : Glottocode := "cebu1242"
 
+/-- Central Kurdish, `cent1972` (ISO 639-3 `ckb`). -/
+def centralKurdish : Glottocode := "cent1972"
+
+/-- Central Khmer, `cent1989` (ISO 639-3 `khm`). -/
+def centralKhmer : Glottocode := "cent1989"
+
 /-- Central Kanuri, `cent2050` (ISO 639-3 `knc`). -/
 def centralKanuri : Glottocode := "cent2050"
 
@@ -187,11 +256,20 @@ def chamorro : Glottocode := "cham1312"
 /-- Shawi, `chay1248` (ISO 639-3 `cbt`). -/
 def shawi : Glottocode := "chay1248"
 
+/-- Chechen, `chec1245` (ISO 639-3 `che`). -/
+def chechen : Glottocode := "chec1245"
+
+/-- Cherokee, `cher1273` (ISO 639-3 `chr`). -/
+def cherokee : Glottocode := "cher1273"
+
 /-- Cheyenne, `chey1247` (ISO 639-3 `chy`). -/
 def cheyenne : Glottocode := "chey1247"
 
 /-- Chickasaw, `chic1270` (ISO 639-3 `cic`). -/
 def chickasaw : Glottocode := "chic1270"
+
+/-- Chimariko, `chim1301` (ISO 639-3 `cid`). -/
+def chimariko : Glottocode := "chim1301"
 
 /-- Chimwiini, `chim1312`. -/
 def chimwiini : Glottocode := "chim1312"
@@ -205,6 +283,9 @@ def chippewa : Glottocode := "chip1241"
 /-- Chitimacha, `chit1248` (ISO 639-3 `ctm`). -/
 def chitimacha : Glottocode := "chit1248"
 
+/-- Choctaw, `choc1276` (ISO 639-3 `cho`). -/
+def choctaw : Glottocode := "choc1276"
+
 /-- Chol, `chol1282` (ISO 639-3 `ctu`). -/
 def chol : Glottocode := "chol1282"
 
@@ -217,6 +298,12 @@ def chuj : Glottocode := "chuj1250"
 /-- Chukchi, `chuk1273` (ISO 639-3 `ckt`). -/
 def chukchi : Glottocode := "chuk1273"
 
+/-- Church Slavic, `chur1257` (ISO 639-3 `chu`). -/
+def churchSlavic : Glottocode := "chur1257"
+
+/-- Chuvash, `chuv1255` (ISO 639-3 `chv`). -/
+def chuvash : Glottocode := "chuv1255"
+
 /-- Basilectal Colloquial Jakarta Indonesian, `cjin1234`, a dialect. -/
 def basilectalColloquialJakartaIndonesian : Glottocode := "cjin1234"
 
@@ -226,14 +313,29 @@ def classicalNahuatl : Glottocode := "clas1250"
 /-- Classical Tibetan, `clas1254` (ISO 639-3 `xct`). -/
 def classicalTibetan : Glottocode := "clas1254"
 
+/-- Classical Armenian, `clas1256`, a dialect. -/
+def classicalArmenian : Glottocode := "clas1256"
+
+/-- Classical Arabic, `clas1259`, a dialect. -/
+def classicalArabic : Glottocode := "clas1259"
+
 /-- Coast Tsimshian, `coas1300`, a dialect. -/
 def coastTsimshian : Glottocode := "coas1300"
+
+/-- Comanche, `coma1245` (ISO 639-3 `com`). -/
+def comanche : Glottocode := "coma1245"
 
 /-- Comox, `como1259` (ISO 639-3 `coo`). -/
 def comox : Glottocode := "como1259"
 
 /-- Croatian Standard, `croa1245` (ISO 639-3 `hrv`), a dialect. -/
 def croatianStandard : Glottocode := "croa1245"
+
+/-- Crow, `crow1244` (ISO 639-3 `cro`). -/
+def crow : Glottocode := "crow1244"
+
+/-- Cupeño, `cupe1243` (ISO 639-3 `cup`). -/
+def cupeño : Glottocode := "cupe1243"
 
 /-- Cusco Quechua, `cusc1236` (ISO 639-3 `quz`). -/
 def cuscoQuechua : Glottocode := "cusc1236"
@@ -256,11 +358,20 @@ def northCentralDargwa : Glottocode := "darg1241"
 /-- Darma, `darm1243` (ISO 639-3 `drd`). -/
 def darma : Glottocode := "darm1243"
 
+/-- Dagur, `daur1238` (ISO 639-3 `dta`). -/
+def dagur : Glottocode := "daur1238"
+
 /-- Defaka, `defa1248` (ISO 639-3 `afn`). -/
 def defaka : Glottocode := "defa1248"
 
+/-- Dehu, `dehu1237` (ISO 639-3 `dhv`). -/
+def dehu : Glottocode := "dehu1237"
+
 /-- Dhangu, `dhan1270` (ISO 639-3 `dhg`). -/
 def dhangu : Glottocode := "dhan1270"
+
+/-- Tsez, `dido1241` (ISO 639-3 `ddo`). -/
+def tsez : Glottocode := "dido1241"
 
 /-- Dieri, `dier1241` (ISO 639-3 `dif`). -/
 def dieri : Glottocode := "dier1241"
@@ -271,6 +382,15 @@ def dimli : Glottocode := "diml1238"
 /-- Dizin, `dizi1235` (ISO 639-3 `mdx`). -/
 def dizin : Glottocode := "dizi1235"
 
+/-- Jingulu, `djin1251` (ISO 639-3 `jig`). -/
+def jingulu : Glottocode := "djin1251"
+
+/-- Dolakha-Tauthali-Jethal-Listi-Doti, `dola1240`, a dialect. -/
+def dolakhaTauthaliJethalListiDoti : Glottocode := "dola1240"
+
+/-- Dongxiang, `dong1285` (ISO 639-3 `sce`). -/
+def dongxiang : Glottocode := "dong1285"
+
 /-- Dongola, `dong1288` (ISO 639-3 `dgl`), a dialect. -/
 def dongola : Glottocode := "dong1288"
 
@@ -280,14 +400,26 @@ def doyayo : Glottocode := "doya1240"
 /-- Dumbea, `dumb1241` (ISO 639-3 `duf`). -/
 def dumbea : Glottocode := "dumb1241"
 
+/-- Dumi, `dumi1241` (ISO 639-3 `dus`). -/
+def dumi : Glottocode := "dumi1241"
+
 /-- Dutch, `dutc1256` (ISO 639-3 `nld`). -/
 def dutch : Glottocode := "dutc1256"
 
 /-- Dyirbal, `dyir1250` (ISO 639-3 `dbl`). -/
 def dyirbal : Glottocode := "dyir1250"
 
+/-- Dzongkha, `dzon1239` (ISO 639-3 `dzo`). -/
+def dzongkha : Glottocode := "dzon1239"
+
+/-- East Slavic, `east1426`, a family. -/
+def eastSlavic : Glottocode := "east1426"
+
 /-- Eastern Yiddish, `east2295` (ISO 639-3 `ydd`). -/
 def easternYiddish : Glottocode := "east2295"
+
+/-- East Yugur, `east2337` (ISO 639-3 `yuy`). -/
+def eastYugur : Glottocode := "east2337"
 
 /-- Eastern Oromo, `east2652` (ISO 639-3 `hae`). -/
 def easternOromo : Glottocode := "east2652"
@@ -301,11 +433,20 @@ def eastMansi : Glottocode := "east2879"
 /-- Egyptian Arabic, `egyp1253` (ISO 639-3 `arz`). -/
 def egyptianArabic : Glottocode := "egyp1253"
 
+/-- Ekari, `ekar1243` (ISO 639-3 `ekg`). -/
+def ekari : Glottocode := "ekar1243"
+
+/-- Endo, `endo1242`, a dialect. -/
+def endo : Glottocode := "endo1242"
+
 /-- Erzya, `erzy1239` (ISO 639-3 `myv`). -/
 def erzya : Glottocode := "erzy1239"
 
 /-- Estonian, `esto1258` (ISO 639-3 `ekk`). -/
 def estonian : Glottocode := "esto1258"
+
+/-- Evenki, `even1259` (ISO 639-3 `evn`). -/
+def evenki : Glottocode := "even1259"
 
 /-- Even, `even1260` (ISO 639-3 `eve`). -/
 def even : Glottocode := "even1260"
@@ -322,6 +463,9 @@ def fijian : Glottocode := "fiji1243"
 /-- Finnish, `finn1318` (ISO 639-3 `fin`). -/
 def finnish : Glottocode := "finn1318"
 
+/-- Friulian, `friu1240` (ISO 639-3 `fur`). -/
+def friulian : Glottocode := "friu1240"
+
 /-- Ga, `gaaa1244` (ISO 639-3 `gaa`). -/
 def ga : Glottocode := "gaaa1244"
 
@@ -330,6 +474,9 @@ def gabogbo : Glottocode := "gabo1234"
 
 /-- Gadsup, `gads1258` (ISO 639-3 `gaj`). -/
 def gadsup : Glottocode := "gads1258"
+
+/-- Gagauz, `gaga1249` (ISO 639-3 `gag`). -/
+def gagauz : Glottocode := "gaga1249"
 
 /-- Bunan, `gahr1239` (ISO 639-3 `bfu`). -/
 def bunan : Glottocode := "gahr1239"
@@ -346,6 +493,9 @@ def ganda : Glottocode := "gand1255"
 /-- Germanic, `germ1287`, a family. -/
 def germanic : Glottocode := "germ1287"
 
+/-- Gilaki, `gila1241` (ISO 639-3 `glk`). -/
+def gilaki : Glottocode := "gila1241"
+
 /-- Amur Nivkh, `gily1242` (ISO 639-3 `niv`). -/
 def amurNivkh : Glottocode := "gily1242"
 
@@ -360,6 +510,9 @@ def godié : Glottocode := "godi1239"
 
 /-- Gooniyandi, `goon1238` (ISO 639-3 `gni`). -/
 def gooniyandi : Glottocode := "goon1238"
+
+/-- Gothic, `goth1244` (ISO 639-3 `got`). -/
+def gothic : Glottocode := "goth1244"
 
 /-- Grass Koiari, `gras1249` (ISO 639-3 `kbk`). -/
 def grassKoiari : Glottocode := "gras1249"
@@ -406,6 +559,9 @@ def highlandPopoluca : Glottocode := "high1276"
 /-- Hindi, `hind1269` (ISO 639-3 `hin`). -/
 def hindi : Glottocode := "hind1269"
 
+/-- Hittite, `hitt1242` (ISO 639-3 `hit`). -/
+def hittite : Glottocode := "hitt1242"
+
 /-- Hixkaryána, `hixk1239` (ISO 639-3 `hix`). -/
 def hixkaryána : Glottocode := "hixk1239"
 
@@ -418,6 +574,9 @@ def westernArmenian : Glottocode := "homs1234"
 /-- Hopi, `hopi1249` (ISO 639-3 `hop`). -/
 def hopi : Glottocode := "hopi1249"
 
+/-- Hua (Yagaria), `huaa1250`, a dialect. -/
+def huaYagaria : Glottocode := "huaa1250"
+
 /-- Huallaga Huánuco Quechua, `hual1241` (ISO 639-3 `qub`). -/
 def huallagaHuánucoQuechua : Glottocode := "hual1241"
 
@@ -429,6 +588,12 @@ def huichol : Glottocode := "huic1243"
 
 /-- Hungarian, `hung1274` (ISO 639-3 `hun`). -/
 def hungarian : Glottocode := "hung1274"
+
+/-- Hunzib, `hunz1247` (ISO 639-3 `huz`). -/
+def hunzib : Glottocode := "hunz1247"
+
+/-- Mongghul, `huzh1238` (ISO 639-3 `mjg`). -/
+def mongghul : Glottocode := "huzh1238"
 
 /-- Icelandic, `icel1247` (ISO 639-3 `isl`). -/
 def icelandic : Glottocode := "icel1247"
@@ -447,6 +612,9 @@ def standardIndonesian : Glottocode := "indo1316"
 
 /-- Ineseño, `ines1240` (ISO 639-3 `inz`). -/
 def ineseño : Glottocode := "ines1240"
+
+/-- Ingrian, `ingr1248` (ISO 639-3 `izh`). -/
+def ingrian : Glottocode := "ingr1248"
 
 /-- Ingush, `ingu1240` (ISO 639-3 `inh`). -/
 def ingush : Glottocode := "ingu1240"
@@ -472,6 +640,9 @@ def itza : Glottocode := "itza1241"
 /-- Ixil, `ixil1251` (ISO 639-3 `ixl`). -/
 def ixil : Glottocode := "ixil1251"
 
+/-- Izon, `izon1238` (ISO 639-3 `ijc`). -/
+def izon : Glottocode := "izon1238"
+
 /-- Japanese Sign Language, `japa1238` (ISO 639-3 `jsl`). -/
 def japaneseSignLanguage : Glottocode := "japa1238"
 
@@ -487,6 +658,9 @@ def javanese : Glottocode := "java1254"
 /-- Jebero, `jebe1250` (ISO 639-3 `jeb`). -/
 def jebero : Glottocode := "jebe1250"
 
+/-- Kabardian, `kaba1278` (ISO 639-3 `kbd`). -/
+def kabardian : Glottocode := "kaba1278"
+
 /-- Kagulu, `kagu1239` (ISO 639-3 `kki`). -/
 def kagulu : Glottocode := "kagu1239"
 
@@ -499,11 +673,26 @@ def kalispelPendDOreille : Glottocode := "kali1308"
 /-- Kalkatungu, `kalk1246` (ISO 639-3 `ktg`). -/
 def kalkatungu : Glottocode := "kalk1246"
 
+/-- Oirad-Kalmyk-Darkhat, `kalm1243` (ISO 639-3 `xal`). -/
+def oiradKalmykDarkhat : Glottocode := "kalm1243"
+
+/-- Kalmyk, `kalm1244`, a dialect. -/
+def kalmyk : Glottocode := "kalm1244"
+
 /-- Kami (Tanzania), `kami1256` (ISO 639-3 `kcu`). -/
 def kamiTanzania : Glottocode := "kami1256"
 
 /-- Kaqchikel, `kaqc1270` (ISO 639-3 `cak`). -/
 def kaqchikel : Glottocode := "kaqc1270"
+
+/-- Karaim, `kara1464` (ISO 639-3 `kdr`). -/
+def karaim : Glottocode := "kara1464"
+
+/-- Karachay-Balkar, `kara1465` (ISO 639-3 `krc`). -/
+def karachayBalkar : Glottocode := "kara1465"
+
+/-- Karelian, `kare1335` (ISO 639-3 `krl`). -/
+def karelian : Glottocode := "kare1335"
 
 /-- Kashubian, `kash1274` (ISO 639-3 `csb`). -/
 def kashubian : Glottocode := "kash1274"
@@ -517,11 +706,32 @@ def kashaya : Glottocode := "kash1280"
 /-- Kâte, `kate1253` (ISO 639-3 `kmg`). -/
 def kâte : Glottocode := "kate1253"
 
+/-- Kayardild, `kaya1319` (ISO 639-3 `gyd`). -/
+def kayardild : Glottocode := "kaya1319"
+
+/-- Mebengokre, `kaya1330` (ISO 639-3 `txu`). -/
+def mebengokre : Glottocode := "kaya1330"
+
+/-- Kazakh, `kaza1248` (ISO 639-3 `kaz`). -/
+def kazakh : Glottocode := "kaza1248"
+
 /-- Q'eqchi', `kekc1242` (ISO 639-3 `kek`). -/
 def qeqchi : Glottocode := "kekc1242"
 
+/-- Klon, `kelo1247` (ISO 639-3 `kyo`). -/
+def klon : Glottocode := "kelo1247"
+
+/-- Kerek, `kere1280` (ISO 639-3 `krk`). -/
+def kerek : Glottocode := "kere1280"
+
 /-- Ket, `kett1243` (ISO 639-3 `ket`). -/
 def ket : Glottocode := "kett1243"
+
+/-- Khakas, `khak1248` (ISO 639-3 `kjh`). -/
+def khakas : Glottocode := "khak1248"
+
+/-- Khana, `khan1278` (ISO 639-3 `ogo`). -/
+def khana : Glottocode := "khan1278"
 
 /-- Kharia, `khar1287` (ISO 639-3 `khr`). -/
 def kharia : Glottocode := "khar1287"
@@ -529,14 +739,29 @@ def kharia : Glottocode := "khar1287"
 /-- Khasi, `khas1269` (ISO 639-3 `kha`). -/
 def khasi : Glottocode := "khas1269"
 
+/-- Khinalug, `khin1240` (ISO 639-3 `kjj`). -/
+def khinalug : Glottocode := "khin1240"
+
 /-- Khmu, `khmu1256` (ISO 639-3 `kjg`). -/
 def khmu : Glottocode := "khmu1256"
+
+/-- Khotanese, `khot1251` (ISO 639-3 `kho`). -/
+def khotanese : Glottocode := "khot1251"
 
 /-- K'iche', `kich1262` (ISO 639-3 `quc`). -/
 def kiche : Glottocode := "kich1262"
 
 /-- Kikuyu, `kiku1240` (ISO 639-3 `kik`). -/
 def kikuyu : Glottocode := "kiku1240"
+
+/-- Kildin Saami, `kild1236` (ISO 639-3 `sjd`). -/
+def kildinSaami : Glottocode := "kild1236"
+
+/-- Kilivila, `kili1267` (ISO 639-3 `kij`). -/
+def kilivila : Glottocode := "kili1267"
+
+/-- Kiliwa, `kili1268` (ISO 639-3 `klb`). -/
+def kiliwa : Glottocode := "kili1268"
 
 /-- Kimbundu, `kimb1241` (ISO 639-3 `kmb`). -/
 def kimbundu : Glottocode := "kimb1241"
@@ -574,11 +799,20 @@ def koorete : Glottocode := "koor1239"
 /-- Korean, `kore1280` (ISO 639-3 `kor`). -/
 def korean : Glottocode := "kore1280"
 
+/-- Koromfé, `koro1298` (ISO 639-3 `kfz`). -/
+def koromfé : Glottocode := "koro1298"
+
 /-- Koryak, `kory1246` (ISO 639-3 `kpy`). -/
 def koryak : Glottocode := "kory1246"
 
+/-- Kott, `kott1240`, a dialect. -/
+def kott : Glottocode := "kott1240"
+
 /-- Koyra Chiini Songhay, `koyr1240` (ISO 639-3 `khq`). -/
 def koyraChiiniSonghay : Glottocode := "koyr1240"
+
+/-- Koyraboro Senni Songhai, `koyr1242` (ISO 639-3 `ses`). -/
+def koyraboroSenniSonghai : Glottocode := "koyr1242"
 
 /-- Kuman, `kuma1280` (ISO 639-3 `kue`). -/
 def kuman : Glottocode := "kuma1280"
@@ -586,11 +820,17 @@ def kuman : Glottocode := "kuma1280"
 /-- Kumbainggar, `kumb1268` (ISO 639-3 `kgs`). -/
 def kumbainggar : Glottocode := "kumb1268"
 
+/-- Kumyk, `kumy1244` (ISO 639-3 `kum`). -/
+def kumyk : Glottocode := "kumy1244"
+
 /-- Kunama, `kuna1268` (ISO 639-3 `kun`). -/
 def kunama : Glottocode := "kuna1268"
 
 /-- Kunimaipa, `kuni1267` (ISO 639-3 `kup`). -/
 def kunimaipa : Glottocode := "kuni1267"
+
+/-- Kunming Chinese, `kunm1234`, a dialect. -/
+def kunmingChinese : Glottocode := "kunm1234"
 
 /-- Kutenai, `kute1249` (ISO 639-3 `kut`). -/
 def kutenai : Glottocode := "kute1249"
@@ -598,8 +838,14 @@ def kutenai : Glottocode := "kute1249"
 /-- Kwak'wala, `kwak1269` (ISO 639-3 `kwk`). -/
 def kwakwala : Glottocode := "kwak1269"
 
+/-- Kwaza, `kwaz1243` (ISO 639-3 `xwa`). -/
+def kwaza : Glottocode := "kwaz1243"
+
 /-- Greater Kwerba, `kwer1242`, a family. -/
 def greaterKwerba : Glottocode := "kwer1242"
+
+/-- Kxoe, `kxoe1243` (ISO 639-3 `xuu`). -/
+def kxoe : Glottocode := "kxoe1243"
 
 /-- Lak, `lakk1252` (ISO 639-3 `lbe`). -/
 def lak : Glottocode := "lakk1252"
@@ -610,11 +856,20 @@ def lakotaDida : Glottocode := "lako1244"
 /-- Lango (Uganda), `lang1324` (ISO 639-3 `laj`). -/
 def langoUganda : Glottocode := "lang1324"
 
+/-- Lao, `laoo1244` (ISO 639-3 `lao`). -/
+def lao : Glottocode := "laoo1244"
+
 /-- Latin, `lati1261` (ISO 639-3 `lat`). -/
 def latin : Glottocode := "lati1261"
 
 /-- Latvian, `latv1249` (ISO 639-3 `lav`). -/
 def latvian : Glottocode := "latv1249"
+
+/-- Laz, `lazz1240` (ISO 639-3 `lzz`). -/
+def laz : Glottocode := "lazz1240"
+
+/-- Lele (Chad), `lele1276` (ISO 639-3 `lln`). -/
+def leleChad : Glottocode := "lele1276"
 
 /-- Lenakel, `lena1238` (ISO 639-3 `tnl`). -/
 def lenakel : Glottocode := "lena1238"
@@ -634,8 +889,14 @@ def limburgan : Glottocode := "limb1263"
 /-- Limbu, `limb1266` (ISO 639-3 `lif`). -/
 def limbu : Glottocode := "limb1266"
 
+/-- Kinshasa Lingala, `ling1263` (ISO 639-3 `lin`). -/
+def kinshasaLingala : Glottocode := "ling1263"
+
 /-- Lithuanian, `lith1251` (ISO 639-3 `lit`). -/
 def lithuanian : Glottocode := "lith1251"
+
+/-- Liv, `livv1244` (ISO 639-3 `liv`). -/
+def liv : Glottocode := "livv1244"
 
 /-- Loja Highland Quichua, `loja1235` (ISO 639-3 `qvj`). -/
 def lojaHighlandQuichua : Glottocode := "loja1235"
@@ -649,14 +910,23 @@ def lombard : Glottocode := "lomb1257"
 /-- Longgu, `long1395` (ISO 639-3 `lgu`). -/
 def longgu : Glottocode := "long1395"
 
+/-- Lower Sorbian, `lowe1385` (ISO 639-3 `dsb`). -/
+def lowerSorbian : Glottocode := "lowe1385"
+
 /-- Lower Engadine, `lowe1386`, a dialect. -/
 def lowerEngadine : Glottocode := "lowe1386"
+
+/-- Ludian, `ludi1246` (ISO 639-3 `lud`). -/
+def ludian : Glottocode := "ludi1246"
 
 /-- Lummi, `lumm1243`, a dialect. -/
 def lummi : Glottocode := "lumm1243"
 
 /-- Luo (Kenya and Tanzania), `luok1236` (ISO 639-3 `luo`). -/
 def luoKenyaAndTanzania : Glottocode := "luok1236"
+
+/-- Mizo, `lush1249` (ISO 639-3 `lus`). -/
+def mizo : Glottocode := "lush1249"
 
 /-- Maká, `maca1260` (ISO 639-3 `mca`). -/
 def maká : Glottocode := "maca1260"
@@ -676,11 +946,17 @@ def makasar : Glottocode := "maka1311"
 /-- Makonde, `mako1251` (ISO 639-3 `kde`). -/
 def makonde : Glottocode := "mako1251"
 
+/-- Malayalam, `mala1464` (ISO 639-3 `mal`). -/
+def malayalam : Glottocode := "mala1464"
+
 /-- Maltese, `malt1254` (ISO 639-3 `mlt`). -/
 def maltese : Glottocode := "malt1254"
 
 /-- Mam, `mamm1241` (ISO 639-3 `mam`). -/
 def mam : Glottocode := "mamm1241"
+
+/-- Manam, `mana1295` (ISO 639-3 `mva`). -/
+def manam : Glottocode := "mana1295"
 
 /-- Manambu, `mana1298` (ISO 639-3 `mle`). -/
 def manambu : Glottocode := "mana1298"
@@ -706,6 +982,9 @@ def mangarrayi : Glottocode := "mang1381"
 /-- Mangbetu, `mang1394` (ISO 639-3 `mdj`). -/
 def mangbetu : Glottocode := "mang1394"
 
+/-- Manx, `manx1243` (ISO 639-3 `glv`). -/
+def manx : Glottocode := "manx1243"
+
 /-- Maori, `maor1246` (ISO 639-3 `mri`). -/
 def maori : Glottocode := "maor1246"
 
@@ -727,11 +1006,20 @@ def maricopa : Glottocode := "mari1440"
 /-- Martuthunira, `mart1255` (ISO 639-3 `vma`). -/
 def martuthunira : Glottocode := "mart1255"
 
+/-- Mauwake, `mauw1238` (ISO 639-3 `mhl`). -/
+def mauwake : Glottocode := "mauw1238"
+
 /-- Maxakalí, `maxa1247` (ISO 639-3 `mbl`). -/
 def maxakalí : Glottocode := "maxa1247"
 
 /-- Mba, `mbaa1245` (ISO 639-3 `mfc`). -/
 def mba : Glottocode := "mbaa1245"
+
+/-- Mbay, `mbay1241` (ISO 639-3 `myb`). -/
+def mbay : Glottocode := "mbay1241"
+
+/-- Mbyá Guaraní, `mbya1239` (ISO 639-3 `gun`). -/
+def mbyáGuaraní : Glottocode := "mbya1239"
 
 /-- Mele-Fila, `mele1250` (ISO 639-3 `mxe`). -/
 def meleFila : Glottocode := "mele1250"
@@ -739,11 +1027,23 @@ def meleFila : Glottocode := "mele1250"
 /-- Mezquital Otomi, `mezq1235` (ISO 639-3 `ote`). -/
 def mezquitalOtomi : Glottocode := "mezq1235"
 
+/-- Mian, `mian1256` (ISO 639-3 `mpt`). -/
+def mian : Glottocode := "mian1256"
+
 /-- Middle English, `midd1317` (ISO 639-3 `enm`). -/
 def middleEnglish : Glottocode := "midd1317"
 
 /-- Middle Dutch, `midd1321` (ISO 639-3 `dum`). -/
 def middleDutch : Glottocode := "midd1321"
+
+/-- Middle Armenian, `midd1364`, a dialect. -/
+def middleArmenian : Glottocode := "midd1364"
+
+/-- Mina (Cameroon), `mina1276` (ISO 639-3 `hna`). -/
+def minaCameroon : Glottocode := "mina1276"
+
+/-- Mingrelian, `ming1252` (ISO 639-3 `xmf`). -/
+def mingrelian : Glottocode := "ming1252"
 
 /-- Mískito, `misk1235` (ISO 639-3 `miq`). -/
 def mískito : Glottocode := "misk1235"
@@ -754,6 +1054,9 @@ def miya : Glottocode := "miya1266"
 /-- Modern Greek, `mode1248` (ISO 639-3 `ell`). -/
 def modernGreek : Glottocode := "mode1248"
 
+/-- Mogholi, `mogh1245` (ISO 639-3 `mhj`). -/
+def mogholi : Glottocode := "mogh1245"
+
 /-- Mohave, `moha1256` (ISO 639-3 `mov`). -/
 def mohave : Glottocode := "moha1256"
 
@@ -763,11 +1066,17 @@ def mohawk : Glottocode := "moha1258"
 /-- Moksha, `moks1248` (ISO 639-3 `mdf`). -/
 def moksha : Glottocode := "moks1248"
 
+/-- Mongsen, `mong1332`, a dialect. -/
+def mongsen : Glottocode := "mong1332"
+
 /-- Morisyen, `mori1278` (ISO 639-3 `mfe`). -/
 def morisyen : Glottocode := "mori1278"
 
 /-- Moroccan Arabic, `moro1292` (ISO 639-3 `ary`). -/
 def moroccanArabic : Glottocode := "moro1292"
+
+/-- Mosetén-Chimané, `mose1249` (ISO 639-3 `cas`). -/
+def moseténChimané : Glottocode := "mose1249"
 
 /-- Mwotlap, `motl1237` (ISO 639-3 `mlv`). -/
 def mwotlap : Glottocode := "motl1237"
@@ -787,14 +1096,26 @@ def mupun : Glottocode := "mupu1234"
 /-- Mwaghavul, `mwag1236` (ISO 639-3 `sur`). -/
 def mwaghavul : Glottocode := "mwag1236"
 
+/-- Nama (Namibia), `nama1264` (ISO 639-3 `naq`). -/
+def namaNamibia : Glottocode := "nama1264"
+
+/-- Nanai, `nana1257` (ISO 639-3 `gld`). -/
+def nanai : Glottocode := "nana1257"
+
 /-- Nande, `nand1264` (ISO 639-3 `nnb`). -/
 def nande : Glottocode := "nand1264"
+
+/-- Nandi, `nand1266` (ISO 639-3 `niq`). -/
+def nandi : Glottocode := "nand1266"
 
 /-- Navajo, `nava1243` (ISO 639-3 `nav`). -/
 def navajo : Glottocode := "nava1243"
 
 /-- Continental Southern Italian, `neap1235` (ISO 639-3 `nap`). -/
 def continentalSouthernItalian : Glottocode := "neap1235"
+
+/-- Negidal, `negi1245` (ISO 639-3 `neg`). -/
+def negidal : Glottocode := "negi1245"
 
 /-- Nepali, `nepa1254` (ISO 639-3 `npi`). -/
 def nepali : Glottocode := "nepa1254"
@@ -814,6 +1135,9 @@ def ngalkbun : Glottocode := "ngal1292"
 /-- Ngamo, `ngam1282` (ISO 639-3 `nbh`). -/
 def ngamo : Glottocode := "ngam1282"
 
+/-- Nganasan, `ngan1291` (ISO 639-3 `nio`). -/
+def nganasan : Glottocode := "ngan1291"
+
 /-- Ngbaka Ma'bo, `ngba1284` (ISO 639-3 `nbm`). -/
 def ngbakaMabo : Glottocode := "ngba1284"
 
@@ -826,8 +1150,23 @@ def niuean : Glottocode := "niue1239"
 /-- Nivkh, `nivk1234`, a family. -/
 def nivkh : Glottocode := "nivk1234"
 
+/-- Nogai, `noga1249` (ISO 639-3 `nog`). -/
+def nogai : Glottocode := "noga1249"
+
 /-- Taos Northern Tiwa, `nort1550` (ISO 639-3 `twf`). -/
 def taosNorthernTiwa : Glottocode := "nort1550"
+
+/-- Northern Kurdish, `nort2641` (ISO 639-3 `kmr`). -/
+def northernKurdish : Glottocode := "nort2641"
+
+/-- North Saami, `nort2671` (ISO 639-3 `sme`). -/
+def northSaami : Glottocode := "nort2671"
+
+/-- Northern Uzbek, `nort2690` (ISO 639-3 `uzn`). -/
+def northernUzbek : Glottocode := "nort2690"
+
+/-- North Azerbaijani, `nort2697` (ISO 639-3 `azj`). -/
+def northAzerbaijani : Glottocode := "nort2697"
 
 /-- Northwestern Kolami, `nort2699` (ISO 639-3 `kfb`). -/
 def northwesternKolami : Glottocode := "nort2699"
@@ -883,11 +1222,17 @@ def marind : Glottocode := "nucl1622"
 /-- Nimboran, `nucl1633` (ISO 639-3 `nir`). -/
 def nimboran : Glottocode := "nucl1633"
 
+/-- Skou, `nucl1634` (ISO 639-3 `skv`). -/
+def skou : Glottocode := "nucl1634"
+
 /-- Japanese, `nucl1643` (ISO 639-3 `jpn`). -/
 def japanese : Glottocode := "nucl1643"
 
 /-- Tangale, `nucl1696` (ISO 639-3 `tan`). -/
 def tangale : Glottocode := "nucl1696"
+
+/-- Wubuy, `nung1290` (ISO 639-3 `nuy`). -/
+def wubuy : Glottocode := "nung1290"
 
 /-- Nuorese, `nuor1238`, a dialect. -/
 def nuorese : Glottocode := "nuor1238"
@@ -904,6 +1249,9 @@ def nyanja : Glottocode := "nyan1308"
 /-- Nyaturu, `nyat1246` (ISO 639-3 `rim`). -/
 def nyaturu : Glottocode := "nyat1246"
 
+/-- Ogbronuagum, `ogbr1243` (ISO 639-3 `ogu`). -/
+def ogbronuagum : Glottocode := "ogbr1243"
+
 /-- Ojibwa, `ojib1241`, a family. -/
 def ojibwa : Glottocode := "ojib1241"
 
@@ -916,17 +1264,41 @@ def oldEnglishCa4501100 : Glottocode := "olde1238"
 /-- Old French (842-ca. 1400), `oldf1239` (ISO 639-3 `fro`). -/
 def oldFrench842Ca1400 : Glottocode := "oldf1239"
 
+/-- Old High German (ca. 750-1050), `oldh1241` (ISO 639-3 `goh`). -/
+def oldHighGermanCa7501050 : Glottocode := "oldh1241"
+
+/-- Old Irish (8-9th century), `oldi1246`, a dialect. -/
+def oldIrish89thCentury : Glottocode := "oldi1246"
+
+/-- Old Norse, `oldn1244` (ISO 639-3 `non`). -/
+def oldNorse : Glottocode := "oldn1244"
+
+/-- Old Persian (ca. 600-400 B.C.), `oldp1254` (ISO 639-3 `peo`). -/
+def oldPersianCa600400BC : Glottocode := "oldp1254"
+
 /-- Old Persian, `oldp1255` (ISO 639-3 `ope`). -/
 def oldPersian : Glottocode := "oldp1255"
 
 /-- Old Russian, `oldr1238` (ISO 639-3 `orv`). -/
 def oldRussian : Glottocode := "oldr1238"
 
+/-- Old Turkic, `oldu1238` (ISO 639-3 `oui`). -/
+def oldTurkic : Glottocode := "oldu1238"
+
 /-- Ömie, `omie1241` (ISO 639-3 `aom`). -/
 def ömie : Glottocode := "omie1241"
 
 /-- Selk'nam, `onaa1245` (ISO 639-3 `ona`). -/
 def selknam : Glottocode := "onaa1245"
+
+/-- Ordos, `ordo1245`, a dialect. -/
+def ordos : Glottocode := "ordo1245"
+
+/-- Oroch, `oroc1248` (ISO 639-3 `oac`). -/
+def oroch : Glottocode := "oroc1248"
+
+/-- Orok, `orok1265` (ISO 639-3 `oaa`). -/
+def orok : Glottocode := "orok1265"
 
 /-- Orokaiva, `orok1269` (ISO 639-3 `okv`). -/
 def orokaiva : Glottocode := "orok1269"
@@ -937,14 +1309,38 @@ def modernOssetic : Glottocode := "osse1243"
 /-- Ottawa, `otta1242` (ISO 639-3 `otw`). -/
 def ottawa : Glottocode := "otta1242"
 
+/-- Pahlavi, `pahl1241` (ISO 639-3 `pal`). -/
+def pahlavi : Glottocode := "pahl1241"
+
+/-- Paiwan, `paiw1248` (ISO 639-3 `pwn`). -/
+def paiwan : Glottocode := "paiw1248"
+
+/-- Palauan, `pala1344` (ISO 639-3 `pau`). -/
+def palauan : Glottocode := "pala1344"
+
+/-- Panamint, `pana1305` (ISO 639-3 `par`). -/
+def panamint : Glottocode := "pana1305"
+
 /-- Eastern Panjabi, `panj1256` (ISO 639-3 `pan`). -/
 def easternPanjabi : Glottocode := "panj1256"
+
+/-- Pannonian Ruthenian, `pann1240` (ISO 639-3 `rsk`), a dialect. -/
+def pannonianRuthenian : Glottocode := "pann1240"
 
 /-- Paraguayan Guaraní, `para1311` (ISO 639-3 `gug`). -/
 def paraguayanGuaraní : Glottocode := "para1311"
 
 /-- Gorum-Parenga, `pare1266` (ISO 639-3 `pcj`). -/
 def gorumParenga : Glottocode := "pare1266"
+
+/-- Paumari, `paum1247` (ISO 639-3 `pad`). -/
+def paumari : Glottocode := "paum1247"
+
+/-- Pedi, `pedi1238` (ISO 639-3 `nso`). -/
+def pedi : Glottocode := "pedi1238"
+
+/-- Pendau, `pend1242` (ISO 639-3 `ums`). -/
+def pendau : Glottocode := "pend1242"
 
 /-- Pipil, `pipi1250` (ISO 639-3 `ppl`). -/
 def pipil : Glottocode := "pipi1250"
@@ -973,8 +1369,17 @@ def portuguese : Glottocode := "port1283"
 /-- Pular, `pula1262` (ISO 639-3 `fuf`). -/
 def pular : Glottocode := "pula1262"
 
+/-- Purepecha, `pure1242` (ISO 639-3 `tsz`). -/
+def purepecha : Glottocode := "pure1242"
+
+/-- Puyuma, `puyu1239` (ISO 639-3 `pyu`). -/
+def puyuma : Glottocode := "puyu1239"
+
 /-- Q'anjob'al, `qanj1241` (ISO 639-3 `kjb`). -/
 def qanjobal : Glottocode := "qanj1241"
+
+/-- Qimant, `qima1242` (ISO 639-3 `ahg`). -/
+def qimant : Glottocode := "qima1242"
 
 /-- Québécois, `queb1247`, a dialect. -/
 def québécois : Glottocode := "queb1247"
@@ -984,6 +1389,9 @@ def quechuan : Glottocode := "quec1387"
 
 /-- Rainy River Ojibwa, `rain1239`, a dialect. -/
 def rainyRiverOjibwa : Glottocode := "rain1239"
+
+/-- Rapanui, `rapa1244` (ISO 639-3 `rap`). -/
+def rapanui : Glottocode := "rapa1244"
 
 /-- Rejang, `reja1240` (ISO 639-3 `rej`). -/
 def rejang : Glottocode := "reja1240"
@@ -1000,6 +1408,9 @@ def romanian : Glottocode := "roma1327"
 /-- Romance, `roma1334`, a family. -/
 def romance : Glottocode := "roma1334"
 
+/-- Rukai, `ruka1240` (ISO 639-3 `dru`). -/
+def rukai : Glottocode := "ruka1240"
+
 /-- Rundi, `rund1242` (ISO 639-3 `run`). -/
 def rundi : Glottocode := "rund1242"
 
@@ -1008,6 +1419,9 @@ def russian : Glottocode := "russ1263"
 
 /-- Russia Buriat, `russ1264` (ISO 639-3 `bxr`). -/
 def russiaBuriat : Glottocode := "russ1264"
+
+/-- Rusyn, `rusy1239` (ISO 639-3 `rue`). -/
+def rusyn : Glottocode := "rusy1239"
 
 /-- Sahaptin, `saha1240`, a family. -/
 def sahaptin : Glottocode := "saha1240"
@@ -1018,17 +1432,29 @@ def saltYui : Glottocode := "salt1242"
 /-- Samoan, `samo1305` (ISO 639-3 `smo`). -/
 def samoan : Glottocode := "samo1305"
 
+/-- Sango, `sang1328` (ISO 639-3 `sag`). -/
+def sango : Glottocode := "sang1328"
+
 /-- San Mateo del Mar Huave, `sanm1287` (ISO 639-3 `huv`). -/
 def sanMateoDelMarHuave : Glottocode := "sanm1287"
 
 /-- San Martín Peras, `sanm1291`, a dialect. -/
 def sanMartínPeras : Glottocode := "sanm1291"
 
+/-- San Miguel Chalcatongo, `sanm1296`, a dialect. -/
+def sanMiguelChalcatongo : Glottocode := "sanm1296"
+
 /-- Sanskrit, `sans1269` (ISO 639-3 `san`). -/
 def sanskrit : Glottocode := "sans1269"
 
+/-- Santali, `sant1410` (ISO 639-3 `sat`). -/
+def santali : Glottocode := "sant1410"
+
 /-- Sanumá, `sanu1240` (ISO 639-3 `xsu`). -/
 def sanumá : Glottocode := "sanu1240"
+
+/-- Sapuan, `sapu1248` (ISO 639-3 `spu`). -/
+def sapuan : Glottocode := "sapu1248"
 
 /-- Saramaccan, `sara1340` (ISO 639-3 `srm`). -/
 def saramaccan : Glottocode := "sara1340"
@@ -1041,6 +1467,9 @@ def satawalese : Glottocode := "sata1237"
 
 /-- Scottish Gaelic, `scot1245` (ISO 639-3 `gla`). -/
 def scottishGaelic : Glottocode := "scot1245"
+
+/-- Selkup, `selk1253` (ISO 639-3 `sel`). -/
+def selkup : Glottocode := "selk1253"
 
 /-- Semelai, `seme1247` (ISO 639-3 `sza`). -/
 def semelai : Glottocode := "seme1247"
@@ -1066,6 +1495,12 @@ def shipiboConibo : Glottocode := "ship1254"
 /-- Shona, `shon1251` (ISO 639-3 `sna`). -/
 def shona : Glottocode := "shon1251"
 
+/-- Mrassu Shor-Tutal, `shor1247` (ISO 639-3 `cjs`). -/
+def mrassuShorTutal : Glottocode := "shor1247"
+
+/-- Shughni, `shug1248` (ISO 639-3 `sgh`). -/
+def shughni : Glottocode := "shug1248"
+
 /-- Shuswap, `shus1248` (ISO 639-3 `shs`). -/
 def shuswap : Glottocode := "shus1248"
 
@@ -1074,6 +1509,12 @@ def sicilian : Glottocode := "sici1248"
 
 /-- Siksika, `siks1238` (ISO 639-3 `bla`). -/
 def siksika : Glottocode := "siks1238"
+
+/-- Silesian, `sile1253` (ISO 639-3 `szl`). -/
+def silesian : Glottocode := "sile1253"
+
+/-- Sinaugoro, `sina1266` (ISO 639-3 `snc`). -/
+def sinaugoro : Glottocode := "sina1266"
 
 /-- Singlish, `sing1272`, a dialect. -/
 def singlish : Glottocode := "sing1272"
@@ -1093,14 +1534,23 @@ def slovenian : Glottocode := "slov1268"
 /-- Slovak, `slov1269` (ISO 639-3 `slk`). -/
 def slovak : Glottocode := "slov1269"
 
+/-- Sogdian, `sogd1245` (ISO 639-3 `sog`). -/
+def sogdian : Glottocode := "sogd1245"
+
 /-- Somali, `soma1255` (ISO 639-3 `som`). -/
 def somali : Glottocode := "soma1255"
+
+/-- Sorbian, `sorb1249`, a family. -/
+def sorbian : Glottocode := "sorb1249"
 
 /-- Souletin Basque, `soul1243` (ISO 639-3 `bsz`). -/
 def souletinBasque : Glottocode := "soul1243"
 
 /-- Serbian-Croatian-Bosnian, `sout1528` (ISO 639-3 `hbs`). -/
 def serbianCroatianBosnian : Glottocode := "sout1528"
+
+/-- South Saami, `sout2674` (ISO 639-3 `sma`). -/
+def southSaami : Glottocode := "sout2674"
 
 /-- Southern Yukaghir, `sout2750` (ISO 639-3 `yux`). -/
 def southernYukaghir : Glottocode := "sout2750"
@@ -1144,8 +1594,14 @@ def standardArabic : Glottocode := "stan1318"
 /-- Standard Latvian, `stan1325` (ISO 639-3 `lvs`), a dialect. -/
 def standardLatvian : Glottocode := "stan1325"
 
+/-- Northern Straits Salish, `stra1244` (ISO 639-3 `str`). -/
+def northernStraitsSalish : Glottocode := "stra1244"
+
 /-- Suki, `suki1245` (ISO 639-3 `sui`). -/
 def suki : Glottocode := "suki1245"
+
+/-- Sundanese, `sund1252` (ISO 639-3 `sun`). -/
+def sundanese : Glottocode := "sund1252"
 
 /-- Sursurunga, `surs1246` (ISO 639-3 `sgz`). -/
 def sursurunga : Glottocode := "surs1246"
@@ -1159,11 +1615,23 @@ def swahili : Glottocode := "swah1253"
 /-- Swedish, `swed1254` (ISO 639-3 `swe`). -/
 def swedish : Glottocode := "swed1254"
 
+/-- Tabasaran, `taba1259` (ISO 639-3 `tab`). -/
+def tabasaran : Glottocode := "taba1259"
+
 /-- Tagalog, `taga1270` (ISO 639-3 `tgl`). -/
 def tagalog : Glottocode := "taga1270"
 
+/-- Tajik, `taji1245` (ISO 639-3 `tgk`). -/
+def tajik : Glottocode := "taji1245"
+
 /-- Takale, `taka1261`, a dialect. -/
 def takale : Glottocode := "taka1261"
+
+/-- North-Central Talysh, `taly1247` (ISO 639-3 `tly`). -/
+def northCentralTalysh : Glottocode := "taly1247"
+
+/-- Tamasheq, `tama1365` (ISO 639-3 `taq`). -/
+def tamasheq : Glottocode := "tama1365"
 
 /-- Tamil, `tami1289` (ISO 639-3 `tam`). -/
 def tamil : Glottocode := "tami1289"
@@ -1176,6 +1644,12 @@ def tariana : Glottocode := "tari1256"
 
 /-- Tarifiyt-Beni-Iznasen-Eastern Middle Atlas Berber, `tari1263` (ISO 639-3 `rif`). -/
 def tarifiytBeniIznasenEasternMiddleAtlasBerber : Glottocode := "tari1263"
+
+/-- Seediq, `taro1264` (ISO 639-3 `trv`). -/
+def seediq : Glottocode := "taro1264"
+
+/-- Tatar, `tata1255` (ISO 639-3 `tat`). -/
+def tatar : Glottocode := "tata1255"
 
 /-- Tauya, `tauy1241` (ISO 639-3 `tya`). -/
 def tauya : Glottocode := "tauy1241"
@@ -1201,6 +1675,9 @@ def termanu : Glottocode := "term1237"
 /-- Tetum, `tetu1245` (ISO 639-3 `tet`). -/
 def tetum : Glottocode := "tetu1245"
 
+/-- Thai, `thai1261` (ISO 639-3 `tha`). -/
+def thai : Glottocode := "thai1261"
+
 /-- Thayore, `thay1249` (ISO 639-3 `thd`). -/
 def thayore : Glottocode := "thay1249"
 
@@ -1219,6 +1696,9 @@ def tiwi : Glottocode := "tiwi1244"
 /-- Toda, `toda1252` (ISO 639-3 `tcx`). -/
 def toda : Glottocode := "toda1252"
 
+/-- Tohono O'odham, `toho1245` (ISO 639-3 `ood`). -/
+def tohonoOodham : Glottocode := "toho1245"
+
 /-- Tojolabal, `tojo1241` (ISO 639-3 `toj`). -/
 def tojolabal : Glottocode := "tojo1241"
 
@@ -1230,6 +1710,9 @@ def tongaZambia : Glottocode := "tong1318"
 
 /-- Tonkawa, `tonk1249` (ISO 639-3 `tqw`). -/
 def tonkawa : Glottocode := "tonk1249"
+
+/-- Tredici Communi Cimbrian, `tred1238`, a dialect. -/
+def trediciCommuniCimbrian : Glottocode := "tred1238"
 
 /-- Tswana, `tswa1253` (ISO 639-3 `tsn`). -/
 def tswana : Glottocode := "tswa1253"
@@ -1243,8 +1726,17 @@ def tunisianArabic : Glottocode := "tuni1259"
 /-- Tupi-Guarani, `tupi1276`, a family. -/
 def tupiGuarani : Glottocode := "tupi1276"
 
+/-- Turkmen, `turk1304` (ISO 639-3 `tuk`). -/
+def turkmen : Glottocode := "turk1304"
+
 /-- Turkana, `turk1308` (ISO 639-3 `tuv`). -/
 def turkana : Glottocode := "turk1308"
+
+/-- Tuvalu, `tuva1244` (ISO 639-3 `tvl`). -/
+def tuvalu : Glottocode := "tuva1244"
+
+/-- Tuvinian, `tuvi1240` (ISO 639-3 `tyv`). -/
+def tuvinian : Glottocode := "tuvi1240"
 
 /-- Tzeltal, `tzel1254` (ISO 639-3 `tzh`). -/
 def tzeltal : Glottocode := "tzel1254"
@@ -1252,8 +1744,14 @@ def tzeltal : Glottocode := "tzel1254"
 /-- Tzotzil, `tzot1259` (ISO 639-3 `tzo`). -/
 def tzotzil : Glottocode := "tzot1259"
 
+/-- Ubykh, `ubyk1235` (ISO 639-3 `uby`). -/
+def ubykh : Glottocode := "ubyk1235"
+
 /-- Udihe, `udih1248` (ISO 639-3 `ude`). -/
 def udihe : Glottocode := "udih1248"
+
+/-- Udmurt, `udmu1245` (ISO 639-3 `udm`). -/
+def udmurt : Glottocode := "udmu1245"
 
 /-- Uighur, `uigh1240` (ISO 639-3 `uig`). -/
 def uighur : Glottocode := "uigh1240"
@@ -1261,14 +1759,23 @@ def uighur : Glottocode := "uigh1240"
 /-- Ukrainian, `ukra1253` (ISO 639-3 `ukr`). -/
 def ukrainian : Glottocode := "ukra1253"
 
+/-- Ulch, `ulch1241` (ISO 639-3 `ulc`). -/
+def ulch : Glottocode := "ulch1241"
+
 /-- Una, `unaa1239` (ISO 639-3 `mtg`). -/
 def una : Glottocode := "unaa1239"
 
 /-- Upper Sorbian, `uppe1395` (ISO 639-3 `hsb`). -/
 def upperSorbian : Glottocode := "uppe1395"
 
+/-- Urarina, `urar1246` (ISO 639-3 `ura`). -/
+def urarina : Glottocode := "urar1246"
+
 /-- Urdu, `urdu1245` (ISO 639-3 `urd`). -/
 def urdu : Glottocode := "urdu1245"
+
+/-- Urubú-Kaapor, `urub1250` (ISO 639-3 `urb`). -/
+def urubúKaapor : Glottocode := "urub1250"
 
 /-- Usarufa, `usar1243` (ISO 639-3 `usa`). -/
 def usarufa : Glottocode := "usar1243"
@@ -1279,14 +1786,26 @@ def vanimo : Glottocode := "vani1248"
 /-- Venda, `vend1245` (ISO 639-3 `ven`). -/
 def venda : Glottocode := "vend1245"
 
+/-- Veps, `veps1250` (ISO 639-3 `vep`). -/
+def veps : Glottocode := "veps1250"
+
 /-- Vietnamese, `viet1252` (ISO 639-3 `vie`). -/
 def vietnamese : Glottocode := "viet1252"
 
 /-- Western Flemish, `vlaa1240` (ISO 639-3 `vls`). -/
 def westernFlemish : Glottocode := "vlaa1240"
 
+/-- Vlax Romani, `vlax1238` (ISO 639-3 `rmy`). -/
+def vlaxRomani : Glottocode := "vlax1238"
+
+/-- Votic, `voti1245` (ISO 639-3 `vot`). -/
+def votic : Glottocode := "voti1245"
+
 /-- Waiwai, `waiw1244` (ISO 639-3 `waw`). -/
 def waiwai : Glottocode := "waiw1244"
+
+/-- Wakhi, `wakh1245` (ISO 639-3 `wbl`). -/
+def wakhi : Glottocode := "wakh1245"
 
 /-- Wambayan, `wamb1258` (ISO 639-3 `wmb`). -/
 def wambayan : Glottocode := "wamb1258"
@@ -1299,6 +1818,9 @@ def ngiyambaa : Glottocode := "wang1291"
 
 /-- Wan, `wann1242` (ISO 639-3 `wan`). -/
 def wan : Glottocode := "wann1242"
+
+/-- Wappo, `wapp1239` (ISO 639-3 `wao`). -/
+def wappo : Glottocode := "wapp1239"
 
 /-- Warao, `wara1303` (ISO 639-3 `wba`). -/
 def warao : Glottocode := "wara1303"
@@ -1318,6 +1840,9 @@ def warrgamay : Glottocode := "warr1255"
 /-- Warrwa, `warr1258` (ISO 639-3 `wwr`). -/
 def warrwa : Glottocode := "warr1258"
 
+/-- Upper Chinook, `wasc1239` (ISO 639-3 `wac`). -/
+def upperChinook : Glottocode := "wasc1239"
+
 /-- Washo, `wash1253` (ISO 639-3 `was`). -/
 def washo : Glottocode := "wash1253"
 
@@ -1332,6 +1857,9 @@ def westernFrisian : Glottocode := "west2354"
 
 /-- Western Farsi, `west2369` (ISO 639-3 `pes`). -/
 def westernFarsi : Glottocode := "west2369"
+
+/-- Western Panjabi, `west2386` (ISO 639-3 `pnb`). -/
+def westernPanjabi : Glottocode := "west2386"
 
 /-- West Kewa, `west2599` (ISO 639-3 `kew`). -/
 def westKewa : Glottocode := "west2599"
@@ -1350,6 +1878,12 @@ def xokleng : Glottocode := "xokl1240"
 
 /-- Yaeyama, `yaey1239` (ISO 639-3 `rys`). -/
 def yaeyama : Glottocode := "yaey1239"
+
+/-- Yagnobi, `yagn1238` (ISO 639-3 `yai`). -/
+def yagnobi : Glottocode := "yagn1238"
+
+/-- Yagua, `yagu1244` (ISO 639-3 `yad`). -/
+def yagua : Glottocode := "yagu1244"
 
 /-- Yakkha, `yakk1236` (ISO 639-3 `ybh`). -/
 def yakkha : Glottocode := "yakk1236"
@@ -1375,14 +1909,26 @@ def yapese : Glottocode := "yape1248"
 /-- Yaqui, `yaqu1251` (ISO 639-3 `yaq`). -/
 def yaqui : Glottocode := "yaqu1251"
 
+/-- Yecuatla Totonac, `yecu1235` (ISO 639-3 `tlc`). -/
+def yecuatlaTotonac : Glottocode := "yecu1235"
+
 /-- Yimas, `yima1243` (ISO 639-3 `yee`). -/
 def yimas : Glottocode := "yima1243"
+
+/-- Yindjibarndi, `yind1247` (ISO 639-3 `yij`). -/
+def yindjibarndi : Glottocode := "yind1247"
 
 /-- Yoruba, `yoru1245` (ISO 639-3 `yor`). -/
 def yoruba : Glottocode := "yoru1245"
 
 /-- Yucatec Maya, `yuca1254` (ISO 639-3 `yua`). -/
 def yucatecMaya : Glottocode := "yuca1254"
+
+/-- Yugh, `yugh1239` (ISO 639-3 `yug`). -/
+def yugh : Glottocode := "yugh1239"
+
+/-- Yurok, `yuro1248` (ISO 639-3 `yur`). -/
+def yurok : Glottocode := "yuro1248"
 
 /-- Zande, `zand1248` (ISO 639-3 `zne`). -/
 def zande : Glottocode := "zand1248"

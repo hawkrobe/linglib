@@ -476,8 +476,9 @@ instance (r : StructureDataset.Row) : Decidable (BearsOnCSG r) :=
 
 /-- Four of the 148 languages bear on the CSG. -/
 theorem bearsOnCSG_names :
-    (StructureDataset.broadSample.filter (BearsOnCSG ·)).map (·.language.name) =
-      ["Persian (Farsi)", "Czech", "Finnish", "Basque"] := by
+    (StructureDataset.broadSample.filter (BearsOnCSG ·)).map (·.language) =
+      [StructureDataset.persian_farsi, StructureDataset.czech, StructureDataset.finnish,
+        StructureDataset.basque] := by
   decide
 
 /-- Every language of the sample with suppletion is in Eurasia: comparative suppletion with
@@ -569,12 +570,13 @@ instance (r : StructureDataset.Row) : Decidable (∃ S, Records r S) :=
 §3.4.3. -/
 theorem ssg_exceptions :
     ((StructureDataset.broadSample ++ StructureDataset.focusedSurvey).filter
-      (fun r ↦ ¬ ∃ S, Records r S)).map (·.language.name) =
-    ["Zulu", "Armenian (Western)", "Armenian (Eastern)", "Alutor"] := by
+      (fun r ↦ ¬ ∃ S, Records r S)).map (·.language) =
+    [StructureDataset.zulu, StructureDataset.armenian_western, StructureDataset.armenian_eastern,
+      StructureDataset.alutor] := by
   decide
 
 -- §3.4.3
-theorem koryak_morph : ∃ r ∈ StructureDataset.focusedSurvey, r.language.name = "Koryak" ∧
+theorem koryak_morph : ∃ r ∈ StructureDataset.focusedSurvey, r.language = StructureDataset.koryak ∧
     MorphComparative r ∧ MorphSuperlative r := by
   decide +kernel
 

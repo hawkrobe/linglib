@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Data.Examples.Languages
 public import Linglib.Data.StructureDataset.Schema
 
 /-!
@@ -37,19 +38,19 @@ structure Row where
   deriving DecidableEq, Repr
 
 def english : Language :=
-  { id := "english", name := "English", glottocode := some "stan1293" }
+  { id := "english", name := "English", glottocode := some .english }
 
 def spanish : Language :=
-  { id := "spanish", name := "Spanish", glottocode := some "stan1288" }
+  { id := "spanish", name := "Spanish", glottocode := some .spanish }
 
 def italian : Language :=
-  { id := "italian", name := "Italian", glottocode := some "ital1282" }
+  { id := "italian", name := "Italian", glottocode := some .italian }
 
 def german : Language :=
-  { id := "german", name := "German", glottocode := some "stan1295" }
+  { id := "german", name := "German", glottocode := some .german }
 
 def hungarian : Language :=
-  { id := "hungarian", name := "Hungarian", glottocode := some "hung1274" }
+  { id := "hungarian", name := "Hungarian", glottocode := some .hungarian }
 
 /-- Modalization of factive presupposition with non-finite complements. The rows of Table 1, in the order of the source (williams-2025, Table 1, p. 8). -/
 def table1 : List Row := [

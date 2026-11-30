@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Data.Examples.Languages
 public import Linglib.Data.StructureDataset.Schema
 
 /-!
@@ -137,646 +138,643 @@ structure Row where
   deriving DecidableEq, Repr
 
 def tamashek : Language :=
-  { id := "tamashek", name := "Tamashek", glottocode := some "tama1365" }
+  { id := "tamashek", name := "Tamashek", glottocode := some .tamasheq }
 
 def hausa : Language :=
-  { id := "hausa", name := "Hausa", glottocode := some "haus1257" }
+  { id := "hausa", name := "Hausa", glottocode := some .hausa }
 
 def lele : Language :=
-  { id := "lele", name := "Lele", glottocode := some "lele1276" }
+  { id := "lele", name := "Lele", glottocode := some .leleChad }
 
 def mina : Language :=
-  { id := "mina", name := "Mina", glottocode := some "mina1276" }
+  { id := "mina", name := "Mina", glottocode := some .minaCameroon }
 
 def qimant : Language :=
-  { id := "qimant", name := "Qimant", glottocode := some "qima1242" }
+  { id := "qimant", name := "Qimant", glottocode := some .qimant }
 
 def somali : Language :=
-  { id := "somali", name := "Somali", glottocode := some "soma1255" }
+  { id := "somali", name := "Somali", glottocode := some .somali }
 
 def arabic_std : Language :=
-  { id := "arabic_std", name := "Arabic (Standard)", glottocode := some "stan1318" }
+  { id := "arabic_std", name := "Arabic (Standard)", glottocode := some .standardArabic }
 
 def neo_aramaic : Language :=
   { id := "neo_aramaic", name := "Neo-Aramaic", glottocode := none }
 
 def hebrew : Language :=
-  { id := "hebrew", name := "Hebrew (Modern)", glottocode := some "hebr1245" }
+  { id := "hebrew", name := "Hebrew (Modern)", glottocode := some .modernHebrew }
 
 def khoekhoe_nama : Language :=
-  { id := "khoekhoe_nama", name := "Khoekhoe (Nama)", glottocode := some "nama1264" }
+  { id := "khoekhoe_nama", name := "Khoekhoe (Nama)", glottocode := some .namaNamibia }
 
 def khwe : Language :=
-  { id := "khwe", name := "Khwe", glottocode := some "kxoe1243" }
+  { id := "khwe", name := "Khwe", glottocode := some .kxoe }
 
 def koromfe : Language :=
-  { id := "koromfe", name := "Koromfe", glottocode := some "koro1298" }
+  { id := "koromfe", name := "Koromfe", glottocode := some .koromfé }
 
 def ijo : Language :=
   { id := "ijo", name := "Ịjọ", glottocode := none }
 
 def kana : Language :=
-  { id := "kana", name := "Kana", glottocode := some "khan1278" }
+  { id := "kana", name := "Kana", glottocode := some .khana }
 
 def ogbronuagum : Language :=
-  { id := "ogbronuagum", name := "Ogbronuagum", glottocode := some "ogbr1243" }
+  { id := "ogbronuagum", name := "Ogbronuagum", glottocode := some .ogbronuagum }
 
 def banda : Language :=
   { id := "banda", name := "Banda", glottocode := none }
 
 def lingala : Language :=
-  { id := "lingala", name := "Lingala", glottocode := some "ling1263" }
+  { id := "lingala", name := "Lingala", glottocode := some .kinshasaLingala }
 
 def nandi : Language :=
-  { id := "nandi", name := "Nandi", glottocode := some "nand1266" }
+  { id := "nandi", name := "Nandi", glottocode := some .nandi }
 
 def sotho_northern : Language :=
-  { id := "sotho_northern", name := "Sotho (Northern)", glottocode := some "pedi1238" }
+  { id := "sotho_northern", name := "Sotho (Northern)", glottocode := some .pedi }
 
 def zulu : Language :=
-  { id := "zulu", name := "Zulu", glottocode := some "zulu1248" }
+  { id := "zulu", name := "Zulu", glottocode := some .zulu }
 
 def lango : Language :=
-  { id := "lango", name := "Lango", glottocode := some "lang1324" }
+  { id := "lango", name := "Lango", glottocode := some .langoUganda }
 
 def mbay : Language :=
-  { id := "mbay", name := "Mbay", glottocode := some "mbay1241" }
+  { id := "mbay", name := "Mbay", glottocode := some .mbay }
 
 def koroboro_seno : Language :=
-  { id := "koroboro_seno", name := "Koroboro Seno", glottocode := some "koyr1242" }
+  { id := "koroboro_seno", name := "Koroboro Seno", glottocode := some .koyraboroSenniSonghai }
 
 def kanuri : Language :=
-  { id := "kanuri", name := "Kanuri", glottocode := some "cent2050" }
+  { id := "kanuri", name := "Kanuri", glottocode := some .centralKanuri }
 
 def irish : Language :=
-  { id := "irish", name := "Irish", glottocode := some "iris1253" }
+  { id := "irish", name := "Irish", glottocode := some .irish }
 
-def modern_greek : Language :=
-  { id := "modern_greek", name := "Modern Greek", glottocode := some "mode1248" }
+def greek_modern : Language :=
+  { id := "greek_modern", name := "Greek (Modern)", glottocode := some .modernGreek }
 
 def kashmiri : Language :=
-  { id := "kashmiri", name := "Kashmiri", glottocode := some "kash1277" }
+  { id := "kashmiri", name := "Kashmiri", glottocode := some .kashmiri }
 
 def persian_farsi : Language :=
-  { id := "persian_farsi", name := "Persian (Farsi)", glottocode := some "west2369" }
+  { id := "persian_farsi", name := "Persian (Farsi)", glottocode := some .westernFarsi }
 
 def czech : Language :=
-  { id := "czech", name := "Czech", glottocode := some "czec1258" }
+  { id := "czech", name := "Czech", glottocode := some .czech }
 
 def finnish : Language :=
-  { id := "finnish", name := "Finnish", glottocode := some "finn1318" }
+  { id := "finnish", name := "Finnish", glottocode := some .finnish }
 
 def udmurt : Language :=
-  { id := "udmurt", name := "Udmurt", glottocode := some "udmu1245" }
+  { id := "udmurt", name := "Udmurt", glottocode := some .udmurt }
 
 def nenets : Language :=
   { id := "nenets", name := "Nenets (Yurak)", glottocode := none }
 
 def ket : Language :=
-  { id := "ket", name := "Ket", glottocode := some "kett1243" }
+  { id := "ket", name := "Ket", glottocode := some .ket }
 
 def even : Language :=
-  { id := "even", name := "Even", glottocode := some "even1260" }
+  { id := "even", name := "Even", glottocode := some .even }
 
 def evenki : Language :=
-  { id := "evenki", name := "Evenki", glottocode := some "even1259" }
+  { id := "evenki", name := "Evenki", glottocode := some .evenki }
 
 def khalkha : Language :=
-  { id := "khalkha", name := "Khalkha", glottocode := some "halh1238" }
+  { id := "khalkha", name := "Khalkha", glottocode := some .halhMongolian }
 
 def lezgian : Language :=
-  { id := "lezgian", name := "Lezgian", glottocode := some "lezg1247" }
+  { id := "lezgian", name := "Lezgian", glottocode := some .lezgian }
 
 def hunzib : Language :=
-  { id := "hunzib", name := "Hunzib", glottocode := some "hunz1247" }
+  { id := "hunzib", name := "Hunzib", glottocode := some .hunzib }
 
 def abkhaz : Language :=
-  { id := "abkhaz", name := "Abkhaz", glottocode := some "abkh1244" }
+  { id := "abkhaz", name := "Abkhaz", glottocode := some .abkhaz }
 
 def bashkir : Language :=
-  { id := "bashkir", name := "Bashkir", glottocode := some "bash1264" }
+  { id := "bashkir", name := "Bashkir", glottocode := some .bashkir }
 
 def khakas : Language :=
-  { id := "khakas", name := "Khakas", glottocode := some "khak1248" }
+  { id := "khakas", name := "Khakas", glottocode := some .khakas }
 
 def tyvan : Language :=
-  { id := "tyvan", name := "Tyvan", glottocode := some "tuvi1240" }
+  { id := "tyvan", name := "Tyvan", glottocode := some .tuvinian }
 
 def itelmen : Language :=
-  { id := "itelmen", name := "Itelmen", glottocode := some "itel1242" }
+  { id := "itelmen", name := "Itelmen", glottocode := some .westItelmen }
 
 def chukchi : Language :=
-  { id := "chukchi", name := "Chukchi", glottocode := some "chuk1273" }
+  { id := "chukchi", name := "Chukchi", glottocode := some .chukchi }
 
 def malayalam : Language :=
-  { id := "malayalam", name := "Malayalam", glottocode := some "mala1464" }
+  { id := "malayalam", name := "Malayalam", glottocode := some .malayalam }
 
 def ainu : Language :=
-  { id := "ainu", name := "Ainu", glottocode := some "ainu1240" }
+  { id := "ainu", name := "Ainu", glottocode := some .hokkaidoAinu }
 
 def nivkh : Language :=
-  { id := "nivkh", name := "Nivkh", glottocode := some "gily1242" }
+  { id := "nivkh", name := "Nivkh", glottocode := some .amurNivkh }
 
 def burushaski : Language :=
-  { id := "burushaski", name := "Burushaski", glottocode := some "buru1296" }
+  { id := "burushaski", name := "Burushaski", glottocode := some .burushaski }
 
 def yukagir : Language :=
-  { id := "yukagir", name := "Yukagir", glottocode := some "sout2750" }
+  { id := "yukagir", name := "Yukagir", glottocode := some .southernYukaghir }
 
 def basque : Language :=
-  { id := "basque", name := "Basque", glottocode := some "basq1248" }
+  { id := "basque", name := "Basque", glottocode := some .basque }
 
 def asl : Language :=
-  { id := "asl", name := "ASL", glottocode := some "amer1248" }
+  { id := "asl", name := "ASL", glottocode := some .americanSignLanguage }
 
 def cantonese : Language :=
-  { id := "cantonese", name := "Cantonese", glottocode := some "cant1236" }
+  { id := "cantonese", name := "Cantonese", glottocode := some .cantonese }
 
 def kunming : Language :=
-  { id := "kunming", name := "Kunming", glottocode := some "kunm1234" }
+  { id := "kunming", name := "Kunming", glottocode := some .kunmingChinese }
 
 def mandarin : Language :=
-  { id := "mandarin", name := "Mandarin", glottocode := some "mand1415" }
+  { id := "mandarin", name := "Mandarin", glottocode := some .mandarinChinese }
 
 def dzongkha : Language :=
-  { id := "dzongkha", name := "Dzongkha", glottocode := some "dzon1239" }
+  { id := "dzongkha", name := "Dzongkha", glottocode := some .dzongkha }
 
 def kham : Language :=
   { id := "kham", name := "Kham", glottocode := none }
 
 def limbu : Language :=
-  { id := "limbu", name := "Limbu", glottocode := some "limb1266" }
+  { id := "limbu", name := "Limbu", glottocode := some .limbu }
 
 def newar_dolokha : Language :=
-  { id := "newar_dolokha", name := "Newar (Dolokha)", glottocode := some "dola1240" }
+  { id := "newar_dolokha", name := "Newar (Dolokha)", glottocode := some .dolakhaTauthaliJethalListiDoti }
 
 def bisu : Language :=
-  { id := "bisu", name := "Bisu", glottocode := some "bisu1244" }
+  { id := "bisu", name := "Bisu", glottocode := some .bisu }
 
 def mongsen_ao : Language :=
-  { id := "mongsen_ao", name := "Mongsen Ao", glottocode := some "mong1332" }
+  { id := "mongsen_ao", name := "Mongsen Ao", glottocode := some .mongsen }
 
 def mizo : Language :=
-  { id := "mizo", name := "Mizo", glottocode := some "lush1249" }
+  { id := "mizo", name := "Mizo", glottocode := some .mizo }
 
 def dumi : Language :=
-  { id := "dumi", name := "Dumi", glottocode := some "dumi1241" }
+  { id := "dumi", name := "Dumi", glottocode := some .dumi }
 
 def lao : Language :=
-  { id := "lao", name := "Lao", glottocode := some "laoo1244" }
+  { id := "lao", name := "Lao", glottocode := some .lao }
 
 def thai : Language :=
-  { id := "thai", name := "Thai", glottocode := some "thai1261" }
+  { id := "thai", name := "Thai", glottocode := some .thai }
 
 def japanese : Language :=
-  { id := "japanese", name := "Japanese", glottocode := some "nucl1643" }
+  { id := "japanese", name := "Japanese", glottocode := some .japanese }
 
 def korean : Language :=
-  { id := "korean", name := "Korean", glottocode := some "kore1280" }
+  { id := "korean", name := "Korean", glottocode := some .korean }
 
 def mayali : Language :=
-  { id := "mayali", name := "Mayali", glottocode := some "gunw1252" }
+  { id := "mayali", name := "Mayali", glottocode := some .bininjKunWok }
 
 def nunggubuyu : Language :=
-  { id := "nunggubuyu", name := "Nunggubuyu", glottocode := some "nung1290" }
+  { id := "nunggubuyu", name := "Nunggubuyu", glottocode := some .wubuy }
 
 def arrernte : Language :=
   { id := "arrernte", name := "Arrernte", glottocode := none }
 
 def dyirbal : Language :=
-  { id := "dyirbal", name := "Dyirbal", glottocode := some "dyir1250" }
+  { id := "dyirbal", name := "Dyirbal", glottocode := some .dyirbal }
 
 def gumbaynggir : Language :=
-  { id := "gumbaynggir", name := "Gumbaynggir", glottocode := some "kumb1268" }
+  { id := "gumbaynggir", name := "Gumbaynggir", glottocode := some .kumbainggar }
 
 def warlpiri : Language :=
-  { id := "warlpiri", name := "Warlpiri", glottocode := some "warl1254" }
+  { id := "warlpiri", name := "Warlpiri", glottocode := some .warlpiri }
 
 def yindjibarndi : Language :=
-  { id := "yindjibarndi", name := "Yindjibarndi", glottocode := some "yind1247" }
+  { id := "yindjibarndi", name := "Yindjibarndi", glottocode := some .yindjibarndi }
 
 def kayardild : Language :=
-  { id := "kayardild", name := "Kayardild", glottocode := some "kaya1319" }
+  { id := "kayardild", name := "Kayardild", glottocode := some .kayardild }
 
 def jingulu : Language :=
-  { id := "jingulu", name := "Jingulu", glottocode := some "djin1251" }
+  { id := "jingulu", name := "Jingulu", glottocode := some .jingulu }
 
 def amis : Language :=
-  { id := "amis", name := "Amis", glottocode := some "amis1246" }
+  { id := "amis", name := "Amis", glottocode := some .amis }
 
 def paiwan : Language :=
-  { id := "paiwan", name := "Paiwan", glottocode := some "paiw1248" }
+  { id := "paiwan", name := "Paiwan", glottocode := some .paiwan }
 
 def puyuma : Language :=
-  { id := "puyuma", name := "Puyuma", glottocode := some "puyu1239" }
+  { id := "puyuma", name := "Puyuma", glottocode := some .puyuma }
 
 def rukai : Language :=
-  { id := "rukai", name := "Rukai", glottocode := some "ruka1240" }
+  { id := "rukai", name := "Rukai", glottocode := some .rukai }
 
 def seediq : Language :=
-  { id := "seediq", name := "Seediq", glottocode := some "taro1264" }
+  { id := "seediq", name := "Seediq", glottocode := some .seediq }
 
 def rapanui : Language :=
-  { id := "rapanui", name := "Rapanui", glottocode := some "rapa1244" }
+  { id := "rapanui", name := "Rapanui", glottocode := some .rapanui }
 
 def maori : Language :=
-  { id := "maori", name := "Maori", glottocode := some "maor1246" }
+  { id := "maori", name := "Maori", glottocode := some .maori }
 
 def muna : Language :=
-  { id := "muna", name := "Muna", glottocode := some "muna1247" }
+  { id := "muna", name := "Muna", glottocode := some .muna }
 
 def pendau : Language :=
-  { id := "pendau", name := "Pendau", glottocode := some "pend1242" }
+  { id := "pendau", name := "Pendau", glottocode := some .pendau }
 
 def yapese : Language :=
-  { id := "yapese", name := "Yapese", glottocode := some "yape1248" }
+  { id := "yapese", name := "Yapese", glottocode := some .yapese }
 
 def palauan : Language :=
-  { id := "palauan", name := "Palauan", glottocode := some "pala1344" }
+  { id := "palauan", name := "Palauan", glottocode := some .palauan }
 
 def fijian_boumaa : Language :=
-  { id := "fijian_boumaa", name := "Fijian (Boumaa)", glottocode := some "fiji1243" }
+  { id := "fijian_boumaa", name := "Fijian (Boumaa)", glottocode := some .fijian }
 
 def tuvaluan : Language :=
-  { id := "tuvaluan", name := "Tuvaluan", glottocode := some "tuva1244" }
+  { id := "tuvaluan", name := "Tuvaluan", glottocode := some .tuvalu }
 
 def manam : Language :=
-  { id := "manam", name := "Manam", glottocode := some "mana1295" }
+  { id := "manam", name := "Manam", glottocode := some .manam }
 
 def sinaugoro : Language :=
-  { id := "sinaugoro", name := "Sinaugoro", glottocode := some "sina1266" }
+  { id := "sinaugoro", name := "Sinaugoro", glottocode := some .sinaugoro }
 
 def amele : Language :=
-  { id := "amele", name := "Amele", glottocode := some "amel1241" }
+  { id := "amele", name := "Amele", glottocode := some .amele }
 
 def klon : Language :=
-  { id := "klon", name := "Klon", glottocode := some "kelo1247" }
+  { id := "klon", name := "Klon", glottocode := some .klon }
 
 def teiwa : Language :=
-  { id := "teiwa", name := "Teiwa", glottocode := some "teiw1235" }
+  { id := "teiwa", name := "Teiwa", glottocode := some .teiwa }
 
 def mian : Language :=
-  { id := "mian", name := "Mian", glottocode := some "mian1256" }
+  { id := "mian", name := "Mian", glottocode := some .mian }
 
 def ekagi : Language :=
-  { id := "ekagi", name := "Ekagi", glottocode := some "ekar1243" }
+  { id := "ekagi", name := "Ekagi", glottocode := some .ekari }
 
 def koiari : Language :=
-  { id := "koiari", name := "Koiari", glottocode := some "gras1249" }
+  { id := "koiari", name := "Koiari", glottocode := some .grassKoiari }
 
 def mauwake : Language :=
-  { id := "mauwake", name := "Mauwake", glottocode := some "mauw1238" }
+  { id := "mauwake", name := "Mauwake", glottocode := some .mauwake }
 
 def arapesh : Language :=
   { id := "arapesh", name := "Arapesh", glottocode := none }
 
 def skou : Language :=
-  { id := "skou", name := "Skou", glottocode := some "nucl1634" }
+  { id := "skou", name := "Skou", glottocode := some .skou }
 
 def mundari : Language :=
-  { id := "mundari", name := "Mundari", glottocode := some "mund1320" }
+  { id := "mundari", name := "Mundari", glottocode := some .mundari }
 
 def santali : Language :=
-  { id := "santali", name := "Santali", glottocode := some "sant1410" }
+  { id := "santali", name := "Santali", glottocode := some .santali }
 
 def remo : Language :=
-  { id := "remo", name := "Remo", glottocode := some "bond1245" }
+  { id := "remo", name := "Remo", glottocode := some .bondo }
 
 def semalai : Language :=
-  { id := "semalai", name := "Semalai", glottocode := some "seme1247" }
+  { id := "semalai", name := "Semalai", glottocode := some .semelai }
 
 def palaung : Language :=
   { id := "palaung", name := "Palaung", glottocode := none }
 
 def vietnamese : Language :=
-  { id := "vietnamese", name := "Vietnamese", glottocode := some "viet1252" }
+  { id := "vietnamese", name := "Vietnamese", glottocode := some .vietnamese }
 
 def khmer : Language :=
-  { id := "khmer", name := "Khmer", glottocode := some "cent1989" }
+  { id := "khmer", name := "Khmer", glottocode := some .centralKhmer }
 
 def sapuan : Language :=
-  { id := "sapuan", name := "Sapuan", glottocode := some "sapu1248" }
+  { id := "sapuan", name := "Sapuan", glottocode := some .sapuan }
 
 def aleut : Language :=
-  { id := "aleut", name := "Aleut", glottocode := some "aleu1260" }
+  { id := "aleut", name := "Aleut", glottocode := some .aleut }
 
 def west_greenlandic : Language :=
-  { id := "west_greenlandic", name := "West Greenlandic", glottocode := some "kala1399" }
+  { id := "west_greenlandic", name := "West Greenlandic", glottocode := some .kalaallisut }
 
 def straits_salish : Language :=
-  { id := "straits_salish", name := "Straits Salish", glottocode := some "stra1244" }
+  { id := "straits_salish", name := "Straits Salish", glottocode := some .northernStraitsSalish }
 
 def navajo : Language :=
-  { id := "navajo", name := "Navajo", glottocode := some "nava1243" }
+  { id := "navajo", name := "Navajo", glottocode := some .navajo }
 
 def nishnaabemwin : Language :=
   { id := "nishnaabemwin", name := "Nishnaabemwin", glottocode := none }
 
 def cherokee : Language :=
-  { id := "cherokee", name := "Cherokee", glottocode := some "cher1273" }
+  { id := "cherokee", name := "Cherokee", glottocode := some .cherokee }
 
 def kiowa : Language :=
-  { id := "kiowa", name := "Kiowa", glottocode := some "kiow1266" }
+  { id := "kiowa", name := "Kiowa", glottocode := some .kiowa }
 
 def chimariko : Language :=
-  { id := "chimariko", name := "Chimariko", glottocode := some "chim1301" }
+  { id := "chimariko", name := "Chimariko", glottocode := some .chimariko }
 
 def kiliwa : Language :=
-  { id := "kiliwa", name := "Kiliwa", glottocode := some "kili1268" }
+  { id := "kiliwa", name := "Kiliwa", glottocode := some .kiliwa }
 
 def choctaw : Language :=
-  { id := "choctaw", name := "Choctaw", glottocode := some "choc1276" }
+  { id := "choctaw", name := "Choctaw", glottocode := some .choctaw }
 
 def crow : Language :=
-  { id := "crow", name := "Crow", glottocode := some "crow1244" }
+  { id := "crow", name := "Crow", glottocode := some .crow }
 
 def wappo : Language :=
-  { id := "wappo", name := "Wappo", glottocode := some "wapp1239" }
+  { id := "wappo", name := "Wappo", glottocode := some .wappo }
 
 def nahuatl : Language :=
-  { id := "nahuatl", name := "Nahuatl", glottocode := some "clas1250" }
+  { id := "nahuatl", name := "Nahuatl", glottocode := some .classicalNahuatl }
 
 def comanche : Language :=
-  { id := "comanche", name := "Comanche", glottocode := some "coma1245" }
+  { id := "comanche", name := "Comanche", glottocode := some .comanche }
 
 def tumpisa_shoshone : Language :=
-  { id := "tumpisa_shoshone", name := "Tümpisa Shoshone", glottocode := some "pana1305" }
+  { id := "tumpisa_shoshone", name := "Tümpisa Shoshone", glottocode := some .panamint }
 
 def cupeno : Language :=
-  { id := "cupeno", name := "Cupeño", glottocode := some "cupe1243" }
+  { id := "cupeno", name := "Cupeño", glottocode := some .cupeño }
 
 def sonora_yaqui : Language :=
-  { id := "sonora_yaqui", name := "Sonora Yaqui", glottocode := some "yaqu1251" }
+  { id := "sonora_yaqui", name := "Sonora Yaqui", glottocode := some .yaqui }
 
 def tohono_oodham : Language :=
-  { id := "tohono_oodham", name := "Tohono O’odham", glottocode := some "toho1245" }
+  { id := "tohono_oodham", name := "Tohono O’odham", glottocode := some .tohonoOodham }
 
 def tarascan : Language :=
-  { id := "tarascan", name := "Tarascan", glottocode := some "pure1242" }
+  { id := "tarascan", name := "Tarascan", glottocode := some .purepecha }
 
 def totonac : Language :=
-  { id := "totonac", name := "Totonac", glottocode := some "yecu1235" }
+  { id := "totonac", name := "Totonac", glottocode := some .yecuatlaTotonac }
 
 def miskitu : Language :=
-  { id := "miskitu", name := "Miskitu", glottocode := some "misk1235" }
+  { id := "miskitu", name := "Miskitu", glottocode := some .mískito }
 
 def mixtec : Language :=
-  { id := "mixtec", name := "Mixtec", glottocode := some "sanm1296" }
+  { id := "mixtec", name := "Mixtec", glottocode := some .sanMiguelChalcatongo }
 
 def wari : Language :=
-  { id := "wari", name := "Wari’", glottocode := some "wari1268" }
+  { id := "wari", name := "Wari’", glottocode := some .wari }
 
 def yagua : Language :=
-  { id := "yagua", name := "Yagua", glottocode := some "yagu1244" }
+  { id := "yagua", name := "Yagua", glottocode := some .yagua }
 
 def bare : Language :=
-  { id := "bare", name := "Bare", glottocode := some "bare1276" }
+  { id := "bare", name := "Bare", glottocode := some .baré }
 
 def tariana : Language :=
-  { id := "tariana", name := "Tariana", glottocode := some "tari1256" }
+  { id := "tariana", name := "Tariana", glottocode := some .tariana }
 
 def warekena : Language :=
   { id := "warekena", name := "Warekena", glottocode := none }
 
 def paumari : Language :=
-  { id := "paumari", name := "Paumarí", glottocode := some "paum1247" }
+  { id := "paumari", name := "Paumarí", glottocode := some .paumari }
 
 def apalai : Language :=
-  { id := "apalai", name := "Apalai", glottocode := some "apal1257" }
+  { id := "apalai", name := "Apalai", glottocode := some .apalaí }
 
 def hixkaryana : Language :=
-  { id := "hixkaryana", name := "Hixkaryana", glottocode := some "hixk1239" }
+  { id := "hixkaryana", name := "Hixkaryana", glottocode := some .hixkaryána }
 
 def bororo : Language :=
-  { id := "bororo", name := "Bororo", glottocode := some "boro1282" }
+  { id := "bororo", name := "Bororo", glottocode := some .bororo }
 
 def kayapo : Language :=
-  { id := "kayapo", name := "Kayapó", glottocode := some "kaya1330" }
+  { id := "kayapo", name := "Kayapó", glottocode := some .mebengokre }
 
 def piraha : Language :=
-  { id := "piraha", name := "Pirahã", glottocode := some "pira1253" }
+  { id := "piraha", name := "Pirahã", glottocode := some .pirahã }
 
 def mbya_guarani : Language :=
-  { id := "mbya_guarani", name := "Mbyá (Guaraní)", glottocode := some "mbya1239" }
+  { id := "mbya_guarani", name := "Mbyá (Guaraní)", glottocode := some .mbyáGuaraní }
 
 def urubu_kaapor : Language :=
-  { id := "urubu_kaapor", name := "Urubu-Kaapor", glottocode := some "urub1250" }
+  { id := "urubu_kaapor", name := "Urubu-Kaapor", glottocode := some .urubúKaapor }
 
 def andoke : Language :=
-  { id := "andoke", name := "Andoke", glottocode := some "ando1256" }
+  { id := "andoke", name := "Andoke", glottocode := some .andoque }
 
 def aymara : Language :=
   { id := "aymara", name := "Aymara", glottocode := none }
 
 def mapuche : Language :=
-  { id := "mapuche", name := "Mapuche", glottocode := some "mapu1245" }
+  { id := "mapuche", name := "Mapuche", glottocode := some .mapudungun }
 
 def moseten : Language :=
-  { id := "moseten", name := "Mosetén", glottocode := some "mose1249" }
+  { id := "moseten", name := "Mosetén", glottocode := some .moseténChimané }
 
 def urarina : Language :=
-  { id := "urarina", name := "Urarina", glottocode := some "urar1246" }
+  { id := "urarina", name := "Urarina", glottocode := some .urarina }
 
 def kwaza : Language :=
-  { id := "kwaza", name := "Kwaza", glottocode := some "kwaz1243" }
+  { id := "kwaza", name := "Kwaza", glottocode := some .kwaza }
 
 def albanian : Language :=
   { id := "albanian", name := "Albanian", glottocode := none }
 
 def hittite : Language :=
-  { id := "hittite", name := "Hittite", glottocode := some "hitt1242" }
+  { id := "hittite", name := "Hittite", glottocode := some .hittite }
 
 def tocharian : Language :=
   { id := "tocharian", name := "Tocharian", glottocode := none }
 
 def armenian_classical : Language :=
-  { id := "armenian_classical", name := "Armenian (Classical)", glottocode := some "clas1256" }
+  { id := "armenian_classical", name := "Armenian (Classical)", glottocode := some .classicalArmenian }
 
 def armenian_middle : Language :=
-  { id := "armenian_middle", name := "Armenian (Middle)", glottocode := some "midd1364" }
+  { id := "armenian_middle", name := "Armenian (Middle)", glottocode := some .middleArmenian }
 
 def armenian_western : Language :=
-  { id := "armenian_western", name := "Armenian (Western)", glottocode := some "homs1234" }
+  { id := "armenian_western", name := "Armenian (Western)", glottocode := some .westernArmenian }
 
 def armenian_eastern : Language :=
-  { id := "armenian_eastern", name := "Armenian (Eastern)", glottocode := some "nucl1235" }
+  { id := "armenian_eastern", name := "Armenian (Eastern)", glottocode := some .easternArmenian }
 
 def latvian : Language :=
-  { id := "latvian", name := "Latvian", glottocode := some "latv1249" }
+  { id := "latvian", name := "Latvian", glottocode := some .latvian }
 
 def lithuanian : Language :=
-  { id := "lithuanian", name := "Lithuanian", glottocode := some "lith1251" }
+  { id := "lithuanian", name := "Lithuanian", glottocode := some .lithuanian }
 
 def old_church_slavonic : Language :=
-  { id := "old_church_slavonic", name := "Old Church Slavonic", glottocode := some "chur1257" }
+  { id := "old_church_slavonic", name := "Old Church Slavonic", glottocode := some .churchSlavic }
 
 def belorussian : Language :=
-  { id := "belorussian", name := "Belorussian", glottocode := some "bela1254" }
+  { id := "belorussian", name := "Belorussian", glottocode := some .belarusian }
 
 def bulgarian : Language :=
-  { id := "bulgarian", name := "Bulgarian", glottocode := some "bulg1262" }
+  { id := "bulgarian", name := "Bulgarian", glottocode := some .bulgarian }
 
 def macedonian : Language :=
-  { id := "macedonian", name := "Macedonian", glottocode := some "mace1250" }
+  { id := "macedonian", name := "Macedonian", glottocode := some .macedonian }
 
 def polish : Language :=
-  { id := "polish", name := "Polish", glottocode := some "poli1260" }
+  { id := "polish", name := "Polish", glottocode := some .polish }
 
 def russian : Language :=
-  { id := "russian", name := "Russian", glottocode := some "russ1263" }
+  { id := "russian", name := "Russian", glottocode := some .russian }
 
 def serbian_croatian : Language :=
-  { id := "serbian_croatian", name := "Serbian/Croatian", glottocode := some "sout1528" }
+  { id := "serbian_croatian", name := "Serbian/Croatian", glottocode := some .serbianCroatianBosnian }
 
 def slovak : Language :=
-  { id := "slovak", name := "Slovak", glottocode := some "slov1269" }
+  { id := "slovak", name := "Slovak", glottocode := some .slovak }
 
 def slovenian : Language :=
-  { id := "slovenian", name := "Slovenian", glottocode := some "slov1268" }
+  { id := "slovenian", name := "Slovenian", glottocode := some .slovenian }
 
 def sorbian : Language :=
   { id := "sorbian", name := "Sorbian", glottocode := none }
 
 def ukrainian : Language :=
-  { id := "ukrainian", name := "Ukrainian", glottocode := some "ukra1253" }
+  { id := "ukrainian", name := "Ukrainian", glottocode := some .ukrainian }
 
 def old_irish : Language :=
-  { id := "old_irish", name := "Old Irish", glottocode := some "oldi1246" }
+  { id := "old_irish", name := "Old Irish", glottocode := some .oldIrish89thCentury }
 
 def breton : Language :=
-  { id := "breton", name := "Breton", glottocode := some "bret1244" }
+  { id := "breton", name := "Breton", glottocode := some .breton }
 
 def manx : Language :=
-  { id := "manx", name := "Manx", glottocode := some "manx1243" }
+  { id := "manx", name := "Manx", glottocode := some .manx }
 
 def scottish_gaelic : Language :=
-  { id := "scottish_gaelic", name := "Scottish Gaelic", glottocode := some "scot1245" }
+  { id := "scottish_gaelic", name := "Scottish Gaelic", glottocode := some .scottishGaelic }
 
 def welsh : Language :=
-  { id := "welsh", name := "Welsh", glottocode := some "wels1247" }
+  { id := "welsh", name := "Welsh", glottocode := some .welsh }
 
 def latin : Language :=
-  { id := "latin", name := "Latin", glottocode := some "lati1261" }
+  { id := "latin", name := "Latin", glottocode := some .latin }
 
 def catalan : Language :=
-  { id := "catalan", name := "Catalan", glottocode := some "stan1289" }
+  { id := "catalan", name := "Catalan", glottocode := some .catalan }
 
 def french_old : Language :=
-  { id := "french_old", name := "French (Old)", glottocode := some "oldf1239" }
+  { id := "french_old", name := "French (Old)", glottocode := some .oldFrench842Ca1400 }
 
 def french_modern : Language :=
-  { id := "french_modern", name := "French (Modern)", glottocode := some "stan1290" }
+  { id := "french_modern", name := "French (Modern)", glottocode := some .french }
 
 def italian : Language :=
-  { id := "italian", name := "Italian", glottocode := some "ital1282" }
+  { id := "italian", name := "Italian", glottocode := some .italian }
 
 def portuguese : Language :=
-  { id := "portuguese", name := "Portuguese", glottocode := some "port1283" }
+  { id := "portuguese", name := "Portuguese", glottocode := some .portuguese }
 
 def romanian : Language :=
-  { id := "romanian", name := "Romanian", glottocode := some "roma1327" }
+  { id := "romanian", name := "Romanian", glottocode := some .romanian }
 
 def spanish : Language :=
-  { id := "spanish", name := "Spanish", glottocode := some "stan1288" }
+  { id := "spanish", name := "Spanish", glottocode := some .spanish }
 
 def gothic : Language :=
-  { id := "gothic", name := "Gothic", glottocode := some "goth1244" }
+  { id := "gothic", name := "Gothic", glottocode := some .gothic }
 
 def english_old : Language :=
-  { id := "english_old", name := "English (Old)", glottocode := some "olde1238" }
+  { id := "english_old", name := "English (Old)", glottocode := some .oldEnglishCa4501100 }
 
 def icelandic_old : Language :=
-  { id := "icelandic_old", name := "Icelandic (Old)", glottocode := some "oldn1244" }
+  { id := "icelandic_old", name := "Icelandic (Old)", glottocode := some .oldNorse }
 
 def afrikaans : Language :=
-  { id := "afrikaans", name := "Afrikaans", glottocode := some "afri1274" }
+  { id := "afrikaans", name := "Afrikaans", glottocode := some .afrikaans }
 
 def danish : Language :=
-  { id := "danish", name := "Danish", glottocode := some "dani1285" }
+  { id := "danish", name := "Danish", glottocode := some .danish }
 
 def dutch : Language :=
-  { id := "dutch", name := "Dutch", glottocode := some "dutc1256" }
+  { id := "dutch", name := "Dutch", glottocode := some .dutch }
 
 def english_modern : Language :=
-  { id := "english_modern", name := "English (Modern)", glottocode := some "stan1293" }
+  { id := "english_modern", name := "English (Modern)", glottocode := some .english }
 
 def faroese : Language :=
-  { id := "faroese", name := "Faroese", glottocode := some "faro1244" }
+  { id := "faroese", name := "Faroese", glottocode := some .faroese }
 
 def frisian : Language :=
-  { id := "frisian", name := "Frisian", glottocode := some "west2354" }
+  { id := "frisian", name := "Frisian", glottocode := some .westernFrisian }
 
 def german : Language :=
-  { id := "german", name := "German", glottocode := some "stan1295" }
+  { id := "german", name := "German", glottocode := some .german }
 
 def german_cimbrian : Language :=
-  { id := "german_cimbrian", name := "German (Cimbrian)", glottocode := some "tred1238" }
+  { id := "german_cimbrian", name := "German (Cimbrian)", glottocode := some .trediciCommuniCimbrian }
 
 def icelandic_modern : Language :=
-  { id := "icelandic_modern", name := "Icelandic (Modern)", glottocode := some "icel1247" }
+  { id := "icelandic_modern", name := "Icelandic (Modern)", glottocode := some .icelandic }
 
 def norwegian : Language :=
-  { id := "norwegian", name := "Norwegian", glottocode := some "norw1258" }
+  { id := "norwegian", name := "Norwegian", glottocode := some .norwegian }
 
 def swedish : Language :=
-  { id := "swedish", name := "Swedish", glottocode := some "swed1254" }
+  { id := "swedish", name := "Swedish", glottocode := some .swedish }
 
 def yiddish : Language :=
-  { id := "yiddish", name := "Yiddish", glottocode := some "east2295" }
+  { id := "yiddish", name := "Yiddish", glottocode := some .easternYiddish }
 
 def greek_ancient : Language :=
-  { id := "greek_ancient", name := "Greek (Ancient)", glottocode := some "anci1242" }
-
-def greek_modern : Language :=
-  { id := "greek_modern", name := "Greek (Modern)", glottocode := some "mode1248" }
+  { id := "greek_ancient", name := "Greek (Ancient)", glottocode := some .ionicAtticAncientGreek }
 
 def sanskrit : Language :=
-  { id := "sanskrit", name := "Sanskrit", glottocode := some "sans1269" }
+  { id := "sanskrit", name := "Sanskrit", glottocode := some .sanskrit }
 
 def bagri : Language :=
-  { id := "bagri", name := "Bagri", glottocode := some "bagr1243" }
+  { id := "bagri", name := "Bagri", glottocode := some .bagri }
 
 def hindi : Language :=
-  { id := "hindi", name := "Hindi", glottocode := some "hind1269" }
+  { id := "hindi", name := "Hindi", glottocode := some .hindi }
 
 def marathi : Language :=
-  { id := "marathi", name := "Marathi", glottocode := some "mara1378" }
+  { id := "marathi", name := "Marathi", glottocode := some .marathi }
 
 def nepali : Language :=
-  { id := "nepali", name := "Nepali", glottocode := some "nepa1254" }
+  { id := "nepali", name := "Nepali", glottocode := some .nepali }
 
 def sinhalese : Language :=
-  { id := "sinhalese", name := "Sinhalese", glottocode := some "sinh1246" }
+  { id := "sinhalese", name := "Sinhalese", glottocode := some .sinhala }
 
 def romani : Language :=
   { id := "romani", name := "Romani", glottocode := none }
 
 def romani_vlax : Language :=
-  { id := "romani_vlax", name := "Romani (Vlax)", glottocode := some "vlax1238" }
+  { id := "romani_vlax", name := "Romani (Vlax)", glottocode := some .vlaxRomani }
 
 def persian_old : Language :=
-  { id := "persian_old", name := "Persian (Old)", glottocode := some "oldp1254" }
+  { id := "persian_old", name := "Persian (Old)", glottocode := some .oldPersianCa600400BC }
 
 def persian_middle : Language :=
-  { id := "persian_middle", name := "Persian (Middle)", glottocode := some "pahl1241" }
+  { id := "persian_middle", name := "Persian (Middle)", glottocode := some .pahlavi }
 
 def sogdian : Language :=
-  { id := "sogdian", name := "Sogdian", glottocode := some "sogd1245" }
+  { id := "sogdian", name := "Sogdian", glottocode := some .sogdian }
 
 def khotanese_gyazdian : Language :=
-  { id := "khotanese_gyazdian", name := "Khotanese (Gyāźdian)", glottocode := some "khot1251" }
+  { id := "khotanese_gyazdian", name := "Khotanese (Gyāźdian)", glottocode := some .khotanese }
 
 def balochi : Language :=
   { id := "balochi", name := "Balochi", glottocode := none }
 
 def gilyan : Language :=
-  { id := "gilyan", name := "Gilyan", glottocode := some "gila1241" }
+  { id := "gilyan", name := "Gilyan", glottocode := some .gilaki }
 
 def kurdish_kurmanji : Language :=
-  { id := "kurdish_kurmanji", name := "Kurdish (Kurmanji)", glottocode := some "nort2641" }
+  { id := "kurdish_kurmanji", name := "Kurdish (Kurmanji)", glottocode := some .northernKurdish }
 
 def kurdish_sorani : Language :=
-  { id := "kurdish_sorani", name := "Kurdish (Sorani)", glottocode := some "cent1972" }
+  { id := "kurdish_sorani", name := "Kurdish (Sorani)", glottocode := some .centralKurdish }
 
 def ossetian : Language :=
   { id := "ossetian", name := "Ossetian", glottocode := none }
@@ -785,58 +783,58 @@ def pashto : Language :=
   { id := "pashto", name := "Pashto", glottocode := none }
 
 def shughni_rushan : Language :=
-  { id := "shughni_rushan", name := "Shughni-Rushan", glottocode := some "shug1248" }
+  { id := "shughni_rushan", name := "Shughni-Rushan", glottocode := some .shughni }
 
 def tajik : Language :=
-  { id := "tajik", name := "Tajik", glottocode := some "taji1245" }
+  { id := "tajik", name := "Tajik", glottocode := some .tajik }
 
 def talysh : Language :=
-  { id := "talysh", name := "Talysh", glottocode := some "taly1247" }
+  { id := "talysh", name := "Talysh", glottocode := some .northCentralTalysh }
 
 def tat : Language :=
   { id := "tat", name := "Tat", glottocode := none }
 
 def wakhi : Language :=
-  { id := "wakhi", name := "Wakhi", glottocode := some "wakh1245" }
+  { id := "wakhi", name := "Wakhi", glottocode := some .wakhi }
 
 def yagnobi : Language :=
-  { id := "yagnobi", name := "Yagnobi", glottocode := some "yagn1238" }
+  { id := "yagnobi", name := "Yagnobi", glottocode := some .yagnobi }
 
 def zazaki : Language :=
   { id := "zazaki", name := "Zazaki", glottocode := none }
 
 def estonian : Language :=
-  { id := "estonian", name := "Estonian", glottocode := some "esto1258" }
+  { id := "estonian", name := "Estonian", glottocode := some .estonian }
 
 def ingrian : Language :=
-  { id := "ingrian", name := "Ingrian", glottocode := some "ingr1248" }
+  { id := "ingrian", name := "Ingrian", glottocode := some .ingrian }
 
 def karelian : Language :=
-  { id := "karelian", name := "Karelian", glottocode := some "kare1335" }
+  { id := "karelian", name := "Karelian", glottocode := some .karelian }
 
 def livonian : Language :=
-  { id := "livonian", name := "Livonian", glottocode := some "livv1244" }
+  { id := "livonian", name := "Livonian", glottocode := some .liv }
 
 def lude : Language :=
-  { id := "lude", name := "Lude", glottocode := some "ludi1246" }
+  { id := "lude", name := "Lude", glottocode := some .ludian }
 
 def veps : Language :=
-  { id := "veps", name := "Veps", glottocode := some "veps1250" }
+  { id := "veps", name := "Veps", glottocode := some .veps }
 
 def votic : Language :=
-  { id := "votic", name := "Votic", glottocode := some "voti1245" }
+  { id := "votic", name := "Votic", glottocode := some .votic }
 
 def saami_north : Language :=
-  { id := "saami_north", name := "Saami (North)", glottocode := some "nort2671" }
+  { id := "saami_north", name := "Saami (North)", glottocode := some .northSaami }
 
 def saami_south : Language :=
-  { id := "saami_south", name := "Saami (South)", glottocode := some "sout2674" }
+  { id := "saami_south", name := "Saami (South)", glottocode := some .southSaami }
 
 def saami_kildin : Language :=
-  { id := "saami_kildin", name := "Saami (Kildin)", glottocode := some "kild1236" }
+  { id := "saami_kildin", name := "Saami (Kildin)", glottocode := some .kildinSaami }
 
 def hungarian : Language :=
-  { id := "hungarian", name := "Hungarian", glottocode := some "hung1274" }
+  { id := "hungarian", name := "Hungarian", glottocode := some .hungarian }
 
 def khanty_ostyak : Language :=
   { id := "khanty_ostyak", name := "Khanty (Ostyak)", glottocode := none }
@@ -854,190 +852,190 @@ def komi : Language :=
   { id := "komi", name := "Komi", glottocode := none }
 
 def nganasan_tavgy : Language :=
-  { id := "nganasan_tavgy", name := "Nganasan (Tavgy)", glottocode := some "ngan1291" }
+  { id := "nganasan_tavgy", name := "Nganasan (Tavgy)", glottocode := some .nganasan }
 
 def selkup : Language :=
-  { id := "selkup", name := "Selkup", glottocode := some "selk1253" }
+  { id := "selkup", name := "Selkup", glottocode := some .selkup }
 
 def manchu : Language :=
-  { id := "manchu", name := "Manchu", glottocode := some "manc1252" }
+  { id := "manchu", name := "Manchu", glottocode := some .manchu }
 
 def nanai : Language :=
-  { id := "nanai", name := "Nanai", glottocode := some "nana1257" }
+  { id := "nanai", name := "Nanai", glottocode := some .nanai }
 
 def negidal : Language :=
-  { id := "negidal", name := "Negidal", glottocode := some "negi1245" }
+  { id := "negidal", name := "Negidal", glottocode := some .negidal }
 
 def orochi : Language :=
-  { id := "orochi", name := "Orochi", glottocode := some "oroc1248" }
+  { id := "orochi", name := "Orochi", glottocode := some .oroch }
 
 def orok : Language :=
-  { id := "orok", name := "Orok", glottocode := some "orok1265" }
+  { id := "orok", name := "Orok", glottocode := some .orok }
 
 def ulch : Language :=
-  { id := "ulch", name := "Ulch", glottocode := some "ulch1241" }
+  { id := "ulch", name := "Ulch", glottocode := some .ulch }
 
 def azeri : Language :=
-  { id := "azeri", name := "Azeri", glottocode := some "nort2697" }
+  { id := "azeri", name := "Azeri", glottocode := some .northAzerbaijani }
 
 def chuvash : Language :=
-  { id := "chuvash", name := "Chuvash", glottocode := some "chuv1255" }
+  { id := "chuvash", name := "Chuvash", glottocode := some .chuvash }
 
 def gagauz : Language :=
-  { id := "gagauz", name := "Gagauz", glottocode := some "gaga1249" }
+  { id := "gagauz", name := "Gagauz", glottocode := some .gagauz }
 
 def karachay_balkar : Language :=
-  { id := "karachay_balkar", name := "Karachay-Balkar", glottocode := some "kara1465" }
+  { id := "karachay_balkar", name := "Karachay-Balkar", glottocode := some .karachayBalkar }
 
 def karaim : Language :=
-  { id := "karaim", name := "Karaim", glottocode := some "kara1464" }
+  { id := "karaim", name := "Karaim", glottocode := some .karaim }
 
 def kazakh : Language :=
-  { id := "kazakh", name := "Kazakh", glottocode := some "kaza1248" }
+  { id := "kazakh", name := "Kazakh", glottocode := some .kazakh }
 
 def kirghiz : Language :=
-  { id := "kirghiz", name := "Kirghiz", glottocode := some "kirg1245" }
+  { id := "kirghiz", name := "Kirghiz", glottocode := some .kirghiz }
 
 def kumyk : Language :=
-  { id := "kumyk", name := "Kumyk", glottocode := some "kumy1244" }
+  { id := "kumyk", name := "Kumyk", glottocode := some .kumyk }
 
 def nogai : Language :=
-  { id := "nogai", name := "Nogai", glottocode := some "noga1249" }
+  { id := "nogai", name := "Nogai", glottocode := some .nogai }
 
 def shor : Language :=
-  { id := "shor", name := "Shor", glottocode := some "shor1247" }
+  { id := "shor", name := "Shor", glottocode := some .mrassuShorTutal }
 
 def tatar : Language :=
-  { id := "tatar", name := "Tatar", glottocode := some "tata1255" }
+  { id := "tatar", name := "Tatar", glottocode := some .tatar }
 
 def turkish : Language :=
-  { id := "turkish", name := "Turkish", glottocode := some "nucl1301" }
+  { id := "turkish", name := "Turkish", glottocode := some .turkish }
 
 def turkic_old : Language :=
-  { id := "turkic_old", name := "Turkic (Old)", glottocode := some "oldu1238" }
+  { id := "turkic_old", name := "Turkic (Old)", glottocode := some .oldTurkic }
 
 def turkmen : Language :=
-  { id := "turkmen", name := "Turkmen", glottocode := some "turk1304" }
+  { id := "turkmen", name := "Turkmen", glottocode := some .turkmen }
 
 def uyghur : Language :=
-  { id := "uyghur", name := "Uyghur", glottocode := some "uigh1240" }
+  { id := "uyghur", name := "Uyghur", glottocode := some .uighur }
 
 def uzbek : Language :=
-  { id := "uzbek", name := "Uzbek", glottocode := some "nort2690" }
+  { id := "uzbek", name := "Uzbek", glottocode := some .northernUzbek }
 
 def bonan : Language :=
-  { id := "bonan", name := "Bonan", glottocode := some "bona1250" }
+  { id := "bonan", name := "Bonan", glottocode := some .bonan }
 
 def buryat : Language :=
-  { id := "buryat", name := "Buryat", glottocode := some "russ1264" }
+  { id := "buryat", name := "Buryat", glottocode := some .russiaBuriat }
 
 def dagur : Language :=
-  { id := "dagur", name := "Dagur", glottocode := some "daur1238" }
+  { id := "dagur", name := "Dagur", glottocode := some .dagur }
 
 def kalmyk : Language :=
-  { id := "kalmyk", name := "Kalmyk", glottocode := some "kalm1244" }
+  { id := "kalmyk", name := "Kalmyk", glottocode := some .kalmyk }
 
 def moghol : Language :=
-  { id := "moghol", name := "Moghol", glottocode := some "mogh1245" }
+  { id := "moghol", name := "Moghol", glottocode := some .mogholi }
 
 def mongghul : Language :=
-  { id := "mongghul", name := "Mongghul", glottocode := some "huzh1238" }
+  { id := "mongghul", name := "Mongghul", glottocode := some .mongghul }
 
 def oirat : Language :=
-  { id := "oirat", name := "Oirat", glottocode := some "kalm1243" }
+  { id := "oirat", name := "Oirat", glottocode := some .oiradKalmykDarkhat }
 
 def ordos : Language :=
-  { id := "ordos", name := "Ordos", glottocode := some "ordo1245" }
+  { id := "ordos", name := "Ordos", glottocode := some .ordos }
 
 def santa : Language :=
-  { id := "santa", name := "Santa", glottocode := some "dong1285" }
+  { id := "santa", name := "Santa", glottocode := some .dongxiang }
 
 def shira_yughur : Language :=
-  { id := "shira_yughur", name := "Shira Yughur", glottocode := some "east2337" }
+  { id := "shira_yughur", name := "Shira Yughur", glottocode := some .eastYugur }
 
 def kott : Language :=
-  { id := "kott", name := "Kott", glottocode := some "kott1240" }
+  { id := "kott", name := "Kott", glottocode := some .kott }
 
 def yugh : Language :=
-  { id := "yugh", name := "Yugh", glottocode := some "yugh1239" }
+  { id := "yugh", name := "Yugh", glottocode := some .yugh }
 
 def alutor : Language :=
-  { id := "alutor", name := "Alutor", glottocode := some "alut1245" }
+  { id := "alutor", name := "Alutor", glottocode := some .alutor }
 
 def kerek : Language :=
-  { id := "kerek", name := "Kerek", glottocode := some "kere1280" }
+  { id := "kerek", name := "Kerek", glottocode := some .kerek }
 
 def koryak : Language :=
-  { id := "koryak", name := "Koryak", glottocode := some "kory1246" }
+  { id := "koryak", name := "Koryak", glottocode := some .koryak }
 
 def georgian : Language :=
-  { id := "georgian", name := "Georgian", glottocode := some "nucl1302" }
+  { id := "georgian", name := "Georgian", glottocode := some .georgian }
 
 def mingrelian : Language :=
-  { id := "mingrelian", name := "Mingrelian", glottocode := some "ming1252" }
+  { id := "mingrelian", name := "Mingrelian", glottocode := some .mingrelian }
 
 def laz_chan : Language :=
-  { id := "laz_chan", name := "Laz (Chan)", glottocode := some "lazz1240" }
+  { id := "laz_chan", name := "Laz (Chan)", glottocode := some .laz }
 
 def svan : Language :=
-  { id := "svan", name := "Svan", glottocode := some "svan1243" }
+  { id := "svan", name := "Svan", glottocode := some .svan }
 
 def abaza : Language :=
-  { id := "abaza", name := "Abaza", glottocode := some "abaz1241" }
+  { id := "abaza", name := "Abaza", glottocode := some .abaza }
 
 def adyghe : Language :=
-  { id := "adyghe", name := "Adyghe", glottocode := some "adyg1241" }
+  { id := "adyghe", name := "Adyghe", glottocode := some .westCircassian }
 
 def kabardian : Language :=
-  { id := "kabardian", name := "Kabardian", glottocode := some "kaba1278" }
+  { id := "kabardian", name := "Kabardian", glottocode := some .kabardian }
 
 def ubykh : Language :=
-  { id := "ubykh", name := "Ubykh", glottocode := some "ubyk1235" }
+  { id := "ubykh", name := "Ubykh", glottocode := some .ubykh }
 
 def chechen : Language :=
-  { id := "chechen", name := "Chechen", glottocode := some "chec1245" }
+  { id := "chechen", name := "Chechen", glottocode := some .chechen }
 
 def ingush : Language :=
-  { id := "ingush", name := "Ingush", glottocode := some "ingu1240" }
+  { id := "ingush", name := "Ingush", glottocode := some .ingush }
 
 def batsbi : Language :=
-  { id := "batsbi", name := "Batsbi", glottocode := some "bats1242" }
+  { id := "batsbi", name := "Batsbi", glottocode := some .bats }
 
 def avar : Language :=
-  { id := "avar", name := "Avar", glottocode := some "avar1256" }
+  { id := "avar", name := "Avar", glottocode := some .avar }
 
 def andi : Language :=
-  { id := "andi", name := "Andi", glottocode := some "andi1255" }
+  { id := "andi", name := "Andi", glottocode := some .andi }
 
 def botlikh : Language :=
-  { id := "botlikh", name := "Botlikh", glottocode := some "botl1242" }
+  { id := "botlikh", name := "Botlikh", glottocode := some .botlikh }
 
 def bagvalal : Language :=
-  { id := "bagvalal", name := "Bagvalal", glottocode := some "bagv1239" }
+  { id := "bagvalal", name := "Bagvalal", glottocode := some .bagvalal }
 
 def tsez : Language :=
-  { id := "tsez", name := "Tsez", glottocode := some "dido1241" }
+  { id := "tsez", name := "Tsez", glottocode := some .tsez }
 
 def tabasaran : Language :=
-  { id := "tabasaran", name := "Tabasaran", glottocode := some "taba1259" }
+  { id := "tabasaran", name := "Tabasaran", glottocode := some .tabasaran }
 
 def amharic : Language :=
-  { id := "amharic", name := "Amharic", glottocode := some "amha1245" }
+  { id := "amharic", name := "Amharic", glottocode := some .amharic }
 
 def arabic_gulf : Language :=
-  { id := "arabic_gulf", name := "Arabic (Gulf)", glottocode := some "gulf1241" }
+  { id := "arabic_gulf", name := "Arabic (Gulf)", glottocode := some .gulfArabic }
 
 def arabic_moroccan : Language :=
-  { id := "arabic_moroccan", name := "Arabic (Moroccan)", glottocode := some "moro1292" }
+  { id := "arabic_moroccan", name := "Arabic (Moroccan)", glottocode := some .moroccanArabic }
 
 def assyrian_neo_aramaic : Language :=
-  { id := "assyrian_neo_aramaic", name := "Assyrian Neo-Aramaic", glottocode := some "assy1241" }
+  { id := "assyrian_neo_aramaic", name := "Assyrian Neo-Aramaic", glottocode := some .assyrianNeoAramaic }
 
 def hebrew_biblical : Language :=
-  { id := "hebrew_biblical", name := "Hebrew (Biblical)", glottocode := some "bibl1238" }
+  { id := "hebrew_biblical", name := "Hebrew (Biblical)", glottocode := some .biblicalHebrew }
 
 def maltese : Language :=
-  { id := "maltese", name := "Maltese", glottocode := some "malt1254" }
+  { id := "maltese", name := "Maltese", glottocode := some .maltese }
 
 /-- The broad sample of Appendix A: 148 languages chosen on a quasi-random basis, each with the type of its comparative construction, the expression of comparison on the adjective and of the relative superlative, and whether there is suppletion (section 1.3). The rows of Table A.1, in the order of the source (bobaljik-2012, Table A.1). -/
 def broadSample : List Row := [
@@ -1216,7 +1214,7 @@ def broadSample : List Row := [
     cmpr := [⟨.morphological, false, false, false⟩],
     sprl := [⟨.comparative, false, false, false⟩],
     suppl := [⟨.yes, false, false, false⟩] },
-  { language := modern_greek,
+  { language := greek_modern,
     region := [⟨.eurasia, false, false, false⟩],
     family := [],
     cmprTyp := [⟨.standard, false, false, false⟩],

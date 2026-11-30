@@ -215,9 +215,9 @@ rows parsed from the strings and 0.1 to 0.2 s through the index's readers.
 ## Languages
 
 `languages.csv` is the language table of the data: one Glottolog row (name, level, macroarea,
-coordinates) for each Glottocode the examples use, from Glottolog 5.3, and for each language
-only a study names, added by hand from the same release. The generator rejects a `language` not
-listed there. A new language is added by writing its Glottocode in the JSON and running
+coordinates) for each Glottocode the examples, the language samples of `StructureDataset/` and
+the lexemes of `Wordlist/` use, from Glottolog 5.3, and for each language only a study names,
+added by hand from the same release. Each generator rejects a Glottocode not listed there. A new language is added by writing its Glottocode in the JSON and running
 `scripts/export_examples_cldf.py --sync-languages`, which keeps the rows already listed and fails
 on a code Glottolog does not have.
 
