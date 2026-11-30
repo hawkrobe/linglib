@@ -51,14 +51,18 @@ def Formula.den (M : KripkeModel W Atom) : Formula Atom → TeamProperty W ⊙ T
   | .poss φ => (φ.den M).map (Team.poss M.access) (Team.nec M.access)
 
 /-- A state supports `φ` when it is in the support coordinate of the meaning of `φ`. -/
-abbrev support (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
+def support (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
   s ∈ (φ.den M).pro
 
 /-- A state anti-supports `φ` when it is in the anti-support coordinate of the meaning of `φ`. -/
-abbrev antiSupport (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
+def antiSupport (M : KripkeModel W Atom) (φ : Formula Atom) (s : Finset W) : Prop :=
   s ∈ (φ.den M).con
 
 variable {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Finset W} {p : Atom}
+
+theorem support_iff_mem : support M φ s ↔ s ∈ (φ.den M).pro := .rfl
+
+theorem antiSupport_iff_mem : antiSupport M φ s ↔ s ∈ (φ.den M).con := .rfl
 
 @[simp] theorem support_atom : support M (.atom p) s ↔ ∀ w ∈ s, M.val p w := .rfl
 
@@ -104,9 +108,9 @@ theorem support_disj :
 
 /-- Only the empty state anti-supports `NE`, so `φ ∧ NE` is anti-supported where `φ` is. -/
 theorem antiSupport_conj_ne : antiSupport M (.conj φ .ne) s ↔ antiSupport M φ s where
-  mp := fun ⟨_, h, _, h₂, hu⟩ ↦ by
+  mp := fun ⟨t, h, _, h₂, hu⟩ ↦ by
     obtain rfl : _ = (∅ : Finset W) := h₂
-    simpa [← hu] using h
+    exact (by simpa using hu : t = s) ▸ h
   mpr h := ⟨s, h, ∅, rfl, sup_bot_eq s⟩
 
 private theorem supClosed_den (M : KripkeModel W Atom) (φ : Formula Atom) :

@@ -16,15 +16,16 @@ does not.
 
 ## Main results
 
-* `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a non-empty substate
-  supporting each disjunct, the shared core.
-* `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`, `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8,
-  7 and 9.
+* `Bilateral.FirstOrder.witnesses_of_enrich_disj`: an enriched split disjunction yields a
+  non-empty substate supporting each disjunct, the shared core.
+* `Bilateral.FirstOrder.narrowScopeFC`, `Bilateral.FirstOrder.boxFC`,
+  `Bilateral.FirstOrder.universalFC`: the free-choice facts, Facts 8, 7 and 9.
 * `Bilateral.FirstOrder.boxExiFC`: quantified box free choice, `[□∃x(α ∨ β)]⁺ ⊨ ◇∃xα ∧ ◇∃xβ`.
-* `Bilateral.FirstOrder.ignorance`, `Bilateral.FirstOrder.distribution`, `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`:
-  Facts 3, 5, 6 and 10.
-* `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state whose indices share
-  one assignment.
+* `Bilateral.FirstOrder.ignorance`, `Bilateral.FirstOrder.distribution`,
+  `Bilateral.FirstOrder.distributionEpi`, `Bilateral.FirstOrder.negationStrip`: Facts 3, 5, 6
+  and 10.
+* `Bilateral.FirstOrder.ignorance_of_assign_eq`: Fact 3 for any `NE`-free disjuncts on a state
+  whose indices share one assignment.
 
 ## Implementation notes
 

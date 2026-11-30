@@ -24,8 +24,9 @@ disjuncts split over individuals, [obviating the ignorance](##obviation).
 * The amount of an individual at a world is a function `μ`. A world of the obviation model is the
   amount of each of its two objects, so `w_{PaQb}` is the world where `a` has three and `b` four.
 * The free-choice, distribution and negation facts hold for any `NE`-free disjuncts and are the
-  theorems of `Logic/Team/Bilateral/FirstOrder/FreeChoice.lean`; with a state-based accessibility relation,
-  `Bilateral.FirstOrder.ignorance` turns the open amount into the possibilities of exactly `n` and more.
+  theorems of `Logic/Team/Bilateral/FirstOrder/FreeChoice.lean`; with a state-based accessibility
+  relation, `Bilateral.FirstOrder.ignorance` turns the open amount into the possibilities of
+  exactly `n` and more.
 
 ## References
 
@@ -152,8 +153,10 @@ theorem knownAmountRows_judgment (hne : s.Nonempty) (hs : ∀ i ∈ s, μ i.worl
 
 example : support (amountModel (fun _ ↦ ∅) (fun _ _ ↦ ()) fun w _ ↦ w) (translate .ge 3 ()).enrich
     (State.modalLift {3, 4} fun (_ : Var) ↦ (none : Option Unit)) :=
-  ⟨⟨State.modalLift {3} fun _ ↦ none, ⟨by simp, (Finset.singleton_nonempty _).image _⟩,
-    State.modalLift {4} fun _ ↦ none, ⟨by simp, (Finset.singleton_nonempty _).image _⟩, by decide⟩,
+  ⟨⟨State.modalLift {3} fun _ ↦ none,
+      ⟨support_predc_amountModel.2 (by simp), (Finset.singleton_nonempty _).image _⟩,
+    State.modalLift {4} fun _ ↦ none,
+      ⟨support_predc_amountModel.2 (by simp), (Finset.singleton_nonempty _).image _⟩, by decide⟩,
     (Finset.insert_nonempty _ _).image _⟩
 
 /-! ### Negation -/

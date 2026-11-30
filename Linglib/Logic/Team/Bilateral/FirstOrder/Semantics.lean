@@ -280,13 +280,13 @@ def Formula.den (M : Model W Domain Const Pred) :
     (ψ.den M).map (Team.necImage (Index.variants x)) (Team.possLax (Index.variants x))
 
 /-- A state supports `φ` when it is in the support coordinate of the meaning of `φ`. -/
-abbrev support (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
+def support (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
     (s : Finset (Index W Var Domain)) : Prop :=
   s ∈ (φ.den M).pro
 
 /-- A state anti-supports `φ` when it is in the anti-support coordinate of the meaning of
 `φ`. -/
-abbrev antiSupport (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
+def antiSupport (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
     (s : Finset (Index W Var Domain)) : Prop :=
   s ∈ (φ.den M).con
 

@@ -60,9 +60,7 @@ theorem not_support_poss_b_oneSuccessor :
 /-- Figure 4(a): a state can support `◇(a ∨ b)` without supporting its enrichment, since the
 disjunct `b` is not a possibility there. -/
 theorem not_support_enrich_oneSuccessor : ¬ support oneSuccessor possAOrB.enrich {.ab} :=
-  fun h ↦ not_support_poss_b_oneSuccessor
-    (narrowScopeFC (M := oneSuccessor) (s := {.ab}) (α := .atom .a) (β := .atom .b)
-      (.atom _) (.atom _) h).2
+  fun h ↦ not_support_poss_b_oneSuccessor (narrowScopeFC (.atom _) (.atom _) h).2
 
 /-- Figure 4(b): with both disjuncts possible, the state supports the enriched `[◇(a ∨ b)]⁺`. -/
 theorem support_enrich_twoSuccessors : support twoSuccessors possAOrB.enrich {.ab} := by

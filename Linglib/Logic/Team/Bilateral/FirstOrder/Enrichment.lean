@@ -21,8 +21,8 @@ distribution and free-choice facts proved in `Logic/Team/Bilateral/FirstOrder/Fr
 * `Bilateral.FirstOrder.den_enrich_subset`: enrichment strengthens an `NE`-free formula in both
   polarities, the first-order form of Aloni's Fact 1.
 * `Bilateral.FirstOrder.antiSupport_conj_ne`: anti-support of `φ ∧ NE` is anti-support of `φ`.
-* `Bilateral.FirstOrder.support_enrich_nec_iff`: support of the enriched derived `□φ` is enriched support of
-  `φ` at every accessible lift, on a non-empty state.
+* `Bilateral.FirstOrder.support_enrich_nec_iff`: support of the enriched derived `□φ` is enriched
+  support of `φ` at every accessible lift, on a non-empty state.
 
 ## Implementation notes
 
@@ -73,9 +73,9 @@ anti-support of `φ`. -/
 theorem antiSupport_conj_ne (M : Model W Domain Const Pred) (φ : Formula Var Const Pred)
     (s : Finset (Index W Var Domain)) :
     antiSupport M (.conj φ .ne) s ↔ antiSupport M φ s where
-  mp := fun ⟨_, h, _, h₂, hu⟩ ↦ by
+  mp := fun ⟨t, h, _, h₂, hu⟩ ↦ by
     obtain rfl : _ = (∅ : Finset (Index W Var Domain)) := h₂
-    simpa [← hu] using h
+    exact (by simpa using hu : t = s) ▸ h
   mpr h := ⟨s, h, ∅, rfl, sup_bot_eq s⟩
 
 /-! ### Enrichment strengthens -/
