@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Order.Hom.BoundedLattice
 public import Linglib.Logic.Team.Bilateral.Basic
 public import Linglib.Logic.Team.Bilateral.FirstOrder.Syntax
 
@@ -17,6 +18,8 @@ non-classical behaviour.
 
 ## Main definitions
 
+* `Team.biUnionHom`, `Team.necImage`, `Team.possLax`: the union of the successor sets of a team
+  and the image modalities, the box and the lax diamond of modal dependence and inclusion logic.
 * `Index`, `Index.update`: indices `⟨w, g⟩` and their updates `i[x/d]`.
 * `Index.successors`, `Index.variants`: the modal successors and the `x`-variants of an index.
 * `State.worldProj`, `State.modalLift`: the world projection `s↓` and the pairing `X[g]`.
@@ -55,6 +58,44 @@ non-classical behaviour.
 @[expose] public section
 
 open scoped SetFamily
+
+namespace Team
+
+variable {α : Type*} [DecidableEq α] {P : TeamProperty α} {R : α → Finset α} {t : Finset α}
+
+/-! ### The image modalities
+
+The flat modalities ask something of the successor set of each point of a team. The image
+modalities ask something of the successors of the team as a whole, and interpret the quantifiers
+over the variants of an index. -/
+
+/-- The union of the successor sets of a team's points, `t ↦ t.biUnion R`, as a `SupBotHom`. -/
+def biUnionHom {β : Type*} [DecidableEq β] (R : α → Finset β) :
+    SupBotHom (Finset α) (Finset β) where
+  toFun t := t.biUnion R
+  map_sup' _ _ := Finset.union_biUnion
+  map_bot' := Finset.biUnion_empty
+
+@[simp] theorem biUnionHom_apply {β : Type*} [DecidableEq β] (R : α → Finset β) (t : Finset α) :
+    biUnionHom R t = t.biUnion R := rfl
+
+/-- The necessity modality of modal dependence logic holds of a team when the union of the
+successor sets of its points is in `P` ([vaananen-2008] clause (T9), p. 245). -/
+def necImage (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
+  biUnionHom R ⁻¹' P
+
+/-- The lax possibility modality of modal inclusion logic holds of a team when some set of
+successors of its points is in `P` and contains a successor of each point
+([anttila-haggblom-yang-2025] Definition 2.2). -/
+def possLax (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
+  {t | ∃ S ⊆ t.biUnion R, (∀ x ∈ t, ∃ y ∈ S, y ∈ R x) ∧ S ∈ P}
+
+@[simp] theorem mem_necImage : t ∈ necImage R P ↔ t.biUnion R ∈ P := Iff.rfl
+
+@[simp] theorem mem_possLax :
+    t ∈ possLax R P ↔ ∃ S ⊆ t.biUnion R, (∀ x ∈ t, ∃ y ∈ S, y ∈ R x) ∧ S ∈ P := Iff.rfl
+
+end Team
 
 namespace Bilateral.FirstOrder
 

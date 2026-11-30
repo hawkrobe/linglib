@@ -32,8 +32,6 @@ teams. The epistemic might operator `Team.might P` holds of the teams with a non
 * `Team.might_eq_sups_univ`: `might P` is the tensor disjunction of `P ∩ ne` with every team.
 * `Team.might_inter_ne_sups`: free choice, a team has a non-empty part that splits into a
   non-empty part in `P` and one in `Q` exactly when it has a non-empty part in each.
-* `Team.flat_inter_ne_sups`: the tensor disjunction of the non-empty teams in two flat properties
-  is the teams in the flat property of the disjunction that have a non-empty part in each.
 
 ## Implementation notes
 
@@ -70,12 +68,6 @@ def ne : TeamProperty α := {t | t.Nonempty}
 @[simp] theorem mem_flat : t ∈ flat p ↔ ∀ x ∈ t, p x := Iff.rfl
 
 @[simp] theorem mem_ne : t ∈ (ne : TeamProperty α) ↔ t.Nonempty := Iff.rfl
-
-instance flat.instDecidableMem [DecidablePred p] (t : Finset α) : Decidable (t ∈ flat p) :=
-  Finset.decidableDforallFinset
-
-instance ne.instDecidableMem (t : Finset α) : Decidable (t ∈ (ne : TeamProperty α)) :=
-  inferInstanceAs (Decidable t.Nonempty)
 
 theorem isFlat_flat (p : α → Prop) : IsFlat (flat p) := fun t ↦ by simp
 
@@ -177,21 +169,5 @@ theorem inter_ne_sups_inter_ne_subset (P Q : TeamProperty α) :
     (P ∩ ne) ⊻ (Q ∩ ne) ⊆ might P ∩ might Q := fun _ ht ↦
   (might_inter_ne_sups P Q).subset
     (subset_upperClosure ⟨ht, inter_ne_sups_inter_ne_subset_ne P Q ht⟩)
-
-/-- A team splits into a non-empty part throughout which `p` holds and one throughout which `q`
-holds exactly when `p ∨ q` holds throughout it and it meets both `p` and `q`. -/
-theorem flat_inter_ne_sups (p q : α → Prop) : (flat p ∩ ne) ⊻ (flat q ∩ ne) =
-    flat (p ⊔ q) ∩ (might (flat p) ∩ might (flat q)) := by
-  classical
-  refine Set.Subset.antisymm (fun t ht ↦ ⟨?_, inter_ne_sups_inter_ne_subset _ _ ht⟩) ?_
-  · exact mem_flat_sups_flat.1 (Set.sups_subset Set.inter_subset_left Set.inter_subset_left ht)
-  · rintro t ⟨hc, hp, hq⟩
-    obtain ⟨x, hx, hpx⟩ := mem_might_flat.1 hp
-    obtain ⟨y, hy, hqy⟩ := mem_might_flat.1 hq
-    refine ⟨t.filter p, ⟨fun z hz ↦ (Finset.mem_filter.1 hz).2, x, Finset.mem_filter.2 ⟨hx, hpx⟩⟩,
-      t.filter q, ⟨fun z hz ↦ (Finset.mem_filter.1 hz).2, y, Finset.mem_filter.2 ⟨hy, hqy⟩⟩, ?_⟩
-    ext z
-    simp only [Finset.mem_union, Finset.mem_filter]
-    exact ⟨fun h ↦ h.elim (·.1) (·.1), fun hz ↦ (hc z hz).imp (⟨hz, ·⟩) (⟨hz, ·⟩)⟩
 
 end Team

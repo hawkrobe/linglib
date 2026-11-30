@@ -21,8 +21,7 @@ the flat pair of its truth, and each connective sends flat pairs to flat pairs.
 
 * `Team.compl_flatPair`, `Team.conj_flatPair`, `Team.disj_flatPair`: negation, conjunction and
   disjunction send flat pairs to flat pairs.
-* `Team.map_poss_nec_flatPair`, `Team.map_possLax_necImage_flatPair`: so do the pairs of
-  modalities.
+* `Team.map_poss_nec_flatPair`: so does the pair of the flat modalities.
 
 ## References
 
@@ -90,10 +89,5 @@ theorem conj_flatPair : conj (flatPair p) (flatPair q) = flatPair (p ⊓ q) :=
 theorem disj_flatPair : disj (flatPair p) (flatPair q) = flatPair (p ⊔ q) :=
   Bilattice.Product.ext (flat_sups_flat p q) <| (flat_inf pᶜ qᶜ).symm.trans <| by
     rw [con_flatPair, compl_sup]
-
-theorem map_possLax_necImage_flatPair :
-    (flatPair p).map (possLax R) (necImage R) = flatPair fun x ↦ ∃ y ∈ R x, p y :=
-  Bilattice.Product.ext (possLax_flat R p) <| (necImage_flat R pᶜ).trans <| congrArg flat <|
-    funext fun _ ↦ by simp
 
 end Team
