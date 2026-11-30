@@ -20,10 +20,16 @@ sort.
 * `Template.kinds`: the kinds of entailment the primitives of a template contribute.
 * `Template.IsSubterm`: the subterm relation.
 
+* `Template.basic`: the basic templates.
+
 ## Main results
 
 * `Template.cause_mem_kinds_of_manner_of_state`: a template with a manner and a state has a
   cause.
+* `Root.Kind.le_iff_forall_basic`: the dependency order of the kinds is entailment over the
+  basic templates.
+* `Template.exists_basic_kinds_eq_iff`: the kinds of the basic templates are the nonempty lower
+  sets of kinds with a cause whenever they have a manner and a state.
 * `Template.IsSubterm.kinds_subset`: the kinds of a subterm are among those of the template.
 
 ## Implementation notes
@@ -111,6 +117,19 @@ theorem cause_mem_kinds_of_manner_of_state {t : Template σ} (hm : .manner ∈ t
     exact ih hm hs
   | cause => simp
 
+theorem state_mem_kinds (t : Template .state) : .state ∈ t.kinds := by
+  cases t; simp
+
+/-- A template with `BECOME` has a state. -/
+theorem state_mem_kinds_of_result {t : Template σ} (hr : .result ∈ t.kinds) :
+    .state ∈ t.kinds := by
+  induction t with
+  | state | act | effector => simp at hr
+  | become t _ => simp [state_mem_kinds t]
+  | cause _ _ ihc ihe =>
+    simp only [kinds, Finset.mem_insert, Finset.mem_union, reduceCtorEq, false_or] at hr ⊢
+    exact hr.imp ihc ihe
+
 /-- The kinds of a subterm are among the kinds of the template. -/
 theorem IsSubterm.kinds_subset {u : Template τ} {t : Template σ} (h : u.IsSubterm t) :
     u.kinds ⊆ t.kinds := by
@@ -121,6 +140,27 @@ theorem IsSubterm.kinds_subset {u : Template τ} {t : Template σ} (h : u.IsSubt
     exact ih.trans (Finset.subset_union_left.trans (Finset.subset_insert _ _))
   | caused _ ih =>
     exact ih.trans (Finset.subset_union_right.trans (Finset.subset_insert _ _))
+
+/-! ### The basic templates -/
+
+/-- The basic templates: a state, an action, an achievement, and the causative of an achievement
+with an individual causer or with an action. -/
+def basic : List (Σ σ, Template σ) :=
+  [⟨_, state⟩, ⟨_, act⟩, ⟨_, achievement⟩, ⟨_, cause effector achievement⟩, ⟨_, accomplishment⟩]
+
+/-- One kind of entailment depends on another exactly when every basic template that has the
+first has the second. -/
+theorem _root_.ArgumentStructure.Root.Kind.le_iff_forall_basic {k j : Root.Kind} :
+    k ≤ j ↔ ∀ t ∈ basic, j ∈ t.snd.kinds → k ∈ t.snd.kinds := by
+  revert k j; decide
+
+/-- The kinds of the basic templates are the nonempty lower sets of kinds that have a cause
+whenever they have a manner and a state. -/
+theorem exists_basic_kinds_eq_iff {r : Finset Root.Kind} :
+    (∃ t ∈ basic, t.snd.kinds = r) ↔
+      r.Nonempty ∧ IsLowerSet (↑r : Set Root.Kind) ∧ (.manner ∈ r → .state ∈ r → .cause ∈ r) := by
+  revert r; decide
+
 end Template
 
 end ArgumentStructure.EventStructure

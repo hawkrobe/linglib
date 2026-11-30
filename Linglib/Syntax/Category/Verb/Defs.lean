@@ -20,14 +20,13 @@ public import Linglib.Semantics.Aspect.Phasal
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 public import Linglib.Semantics.Degree.Gradability
 public import Linglib.Semantics.ArgumentStructure.RoleList
-public import Linglib.Semantics.ArgumentStructure.Root.Basic
 public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Verb entries
 
 A verb entry records what a grammar and a dictionary say of one verb: the morphs of its citation
-form, its root, its valency, the auxiliaries of its perfect and the voices its grammar mentions,
+form, its valency, the auxiliaries of its perfect and the voices its grammar mentions,
 the viewpoint, scale, direction of motion and phase it lexicalizes, and what it does with a
 clausal complement. A language with verbal inflection extends `Verb` with its paradigm. The
 classifications of an entry, unaccusative, factive, control verb and so on, are not recorded:
@@ -102,7 +101,7 @@ inductive SenseTag where
 /-! ### The verb entry -/
 
 /-- A verb entry is what a predicate does with a clausal complement (`Clause.Embedding`) together
-with the verb's form, root, valency, and the aspectual and scalar properties it lexicalizes. -/
+with the verb's form, valency, and the aspectual and scalar properties it lexicalizes. -/
 structure Verb extends Clause.Embedding where
   /-- The morphs of the citation form, in surface order, are the stem with the affixes and
   particles it is cited with. A citation form the entry does not analyse is a single root. -/
@@ -111,9 +110,6 @@ structure Verb extends Clause.Embedding where
   script : Option String := none
   /-- The sense, for entries that share a citation form. -/
   senseTag : SenseTag := .default
-  /-- The kinds of lexical entailment the verb's root carries; the default is the unannotated
-  root. -/
-  root : ArgumentStructure.Root := {}
   /-- The verb's participants, with the proto-role entailment profiles the entry records for
   them ([dowty-1991], [grimm-2011], [levin-2019]), and its diatheses, the basic diathesis
   first; the default records no participant. An implicit argument is a frame position

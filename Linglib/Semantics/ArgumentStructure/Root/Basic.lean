@@ -1,21 +1,39 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.Root.Kinds
+public import Linglib.Core.Order.UpperLower.Finset
 public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Order.Closure
 public import Mathlib.Order.UpperLower.Closure
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
-# Verbal roots
+# Verbal roots and their kinds of lexical entailment
 
-As far as grammar reads it, the meaning of a verbal root in the sense of Beavers and
-Koontz-Garboden is the set of kinds of lexical entailment it carries (§5.2.1); what tells a root
-apart from the other members of its class is idiosyncratic content that each study describes in
-its own paper's terms. A root is well formed when it is a lower set of the collocational order,
-and [the collocational closure](##ArgumentStructure.Root.close) sends a root to the least
-well-formed one containing it. A root composes with `v` as its complement, the result position of
-√flat and √drown, or adjoined to it, the manner position of √jog and √hand (§4.5.3–4.5.4); this
-is where a root merges rather than what it means, so it is `Root.Position`, not part of `Root`.
+A verbal root may describe a state, describe an action, entail a change and entail causation.
+This file defines these four kinds of lexical entailment and the dependency among them: a root
+that entails a change describes the state that comes about, and a root that entails causation
+entails the change that is caused. The kinds are ordered by dependency, `state ≤ result ≤ cause`
+with `manner` unrelated to the other three, so that a set of kinds respects the two dependencies
+exactly when it is a lower set, and the least such set containing a given one is its lower
+closure.
+
+As far as grammar reads it, the meaning of a root is the set of kinds it carries. What tells a
+root apart from the other members of its class is idiosyncratic content, which each study
+describes in its own paper's terms.
+
+## Main definitions
+
+* `Root.Kind`: the kinds of lexical entailment, with the dependency order.
+* `Root`: a verbal root, the finset of the kinds it carries.
+
+## Implementation notes
+
+* The dependency order is given by cases. That one kind depends on another exactly when every
+  basic event structure template with the first has the second is a theorem about templates,
+  stated with them.
+* A root is any finset of kinds, since the kinds of a template and the signature a study assigns
+  need not respect the dependencies. A root that respects them is a lower finset,
+  `IsLowerSet (↑r : Set Root.Kind)`, and the least lower set containing `r` is
+  `lowerClosure (↑r : Set Root.Kind)`.
 
 ## References
 
@@ -26,72 +44,43 @@ is where a root merges rather than what it means, so it is `Root.Position`, not 
 
 namespace ArgumentStructure
 
+/-- The kinds of lexical entailment of a verbal root in the typology of
+[beavers-koontz-garboden-2020]. -/
+inductive Root.Kind where
+  /-- The root describes a state. -/
+  | state
+  /-- The root describes an action. -/
+  | manner
+  /-- The root entails a change. -/
+  | result
+  /-- The root entails causation. -/
+  | cause
+  deriving DecidableEq, Fintype, Repr
+
 /-- The meaning of a verbal root, the kinds of lexical entailment it carries, `∅` where
 unannotated. -/
 abbrev Root := Finset Root.Kind
 
-namespace Root
+namespace Root.Kind
 
-open Finset
+/-- A change depends on a state and causation on a change: `k ≤ j` when `j` depends on `k`, that
+is, `state ≤ result ≤ cause`, with `manner` unrelated to the other three. -/
+protected inductive LE : Kind → Kind → Prop
+  | refl (k) : Kind.LE k k
+  | state_result : Kind.LE state result
+  | state_cause : Kind.LE state cause
+  | result_cause : Kind.LE result cause
 
-variable {r : Root} {k : Kind}
+instance : LE Kind := ⟨Kind.LE⟩
 
-/-- A root is well formed if it respects the collocational restrictions, that is, if it is a
-lower set of the kind order. -/
-def WellFormed (r : Root) : Prop := IsLowerSet (r : Set Kind)
+instance : DecidableLE Kind := fun j k ↦ by
+  cases j <;> cases k <;> first | exact isTrue (by constructor) | exact isFalse (by rintro ⟨_⟩)
 
-instance : DecidablePred WellFormed := fun r =>
-  inferInstanceAs (Decidable (∀ a b : Kind, b ≤ a → a ∈ r → b ∈ r))
+instance : PartialOrder Kind where
+  le_refl := .refl
+  le_trans := by decide
+  le_antisymm := by decide
 
-/-- The collocational closure of a set of kinds, its lower closure in the kind order, whose
-closed sets are the well-formed roots. -/
-@[simps! isClosed]
-def close : ClosureOperator (Finset Kind) :=
-  .ofPred (fun s ↦ univ.filter (∃ j ∈ s, · ≤ j)) WellFormed
-    (fun _ k hk ↦ by simpa using ⟨k, hk, le_rfl⟩)
-    (fun _ _ _ hba ha ↦ by
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at ha ⊢
-      exact ha.imp fun _ hj ↦ ⟨hj.1, hba.trans hj.2⟩)
-    (fun _ _ hst ht _ hk ↦ by
-      obtain ⟨_, hj, hkj⟩ := by simpa using hk
-      exact ht hkj (hst hj))
-
-@[simp] theorem mem_close : k ∈ close r ↔ ∃ j ∈ r, k ≤ j := by
-  rw [show close r = univ.filter (∃ j ∈ r, · ≤ j) from rfl]; simp
-
-theorem mem_close_iff_of_isMax (hk : IsMax k) : k ∈ close r ↔ k ∈ r :=
-  ⟨fun h ↦ let ⟨_, hj, hkj⟩ := mem_close.1 h; le_antisymm (hk hkj) hkj ▸ hj,
-    fun h ↦ mem_close.2 ⟨k, h, le_rfl⟩⟩
-
-@[simp, norm_cast] theorem coe_close (r : Root) :
-    (close r : Set Kind) = lowerClosure (r : Set Kind) := by
-  ext; simp
-
-/-! ### The attested rows of the typology -/
-
-/-- Property-concept roots (√flat). -/
-def propertyConcept : Root := {.state}
-
-/-- Result roots without causation (√blossom). -/
-def pureResult : Root := {.state, .result}
-
-/-- Caused-result roots (√crack). -/
-def causativeResult : Root := {.state, .result, .cause}
-
-/-- Pure manner roots (√jog). -/
-def pureManner : Root := {.manner}
-
-/-- Roots carrying every kind (√hand, √drown). -/
-def fullSpec : Root := univ
-
-/-- The position in which a verbal root composes with `v`. -/
-inductive Position where
-  /-- The complement of `v`, the result position. -/
-  | complement
-  /-- Adjoined to `v` as a modifier, the manner position. -/
-  | adjoined
-  deriving DecidableEq, Fintype, Repr
-
-end Root
+end Root.Kind
 
 end ArgumentStructure
