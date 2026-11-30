@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Nonmonotonic.Cumulative
+public import Linglib.Logic.Nonmonotonic.Threshold
 
 /-!
 # Preferential consequence relations
@@ -18,6 +19,7 @@ in which a common consequence of two premises follows from their disjunction.
 
 * `Nonmonotonic.IsPreferential.cut`: cut is derivable from the rules taken as fields.
 * `Nonmonotonic.IsPreferential.isCumulative`: a preferential relation is cumulative.
+* `Nonmonotonic.IsPreferential.isSystemO`: a preferential relation satisfies the family O.
 
 ## Implementation notes
 
@@ -72,6 +74,17 @@ theorem cut (h : IsPreferential r) (hψ : r φ ψ) (hχ : r (φ ∩ ψ) χ) : r 
 /-- A preferential relation is cumulative. -/
 theorem isCumulative (h : IsPreferential r) : IsCumulative r :=
   ⟨h.refl, h.rightWeakening, h.cut, h.cautiousMonotonicity⟩
+
+/-- A preferential relation satisfies the family O. -/
+theorem isSystemO (h : IsPreferential r) : IsSystemO r where
+  refl := h.refl
+  rightWeakening := h.rightWeakening
+  veryCautiousMonotonicity hψχ := h.cautiousMonotonicity
+    (h.rightWeakening hψχ Set.inter_subset_left) (h.rightWeakening hψχ Set.inter_subset_right)
+  weakOr h₁ h₂ := by simpa [← Set.inter_union_distrib_left] using h.or h₁ h₂
+  weakAnd {φ _ χ} hψ hχ := h.and hψ <| by
+    have h₁ : r (φ ∩ χ) χ := h.of_subset Set.inter_subset_right
+    simpa [← Set.inter_union_distrib_left] using h.or h₁ hχ
 
 end IsPreferential
 
