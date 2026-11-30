@@ -204,12 +204,13 @@ theorem mem_languages_locallyTrivialVariety :
   ⟨fun h ↦ have := h.1; ⟨_, isGeneralizedDefinite_of_syntacticSemigroup h.2⟩,
     fun ⟨_, h⟩ ↦ ⟨h.isRegular.finite_syntacticSemigroup, h.syntacticSemigroup⟩⟩
 
-/-- Over a finite alphabet the languages of both the definite and the reverse definite semigroups,
-which together are the nilpotent ones, are the finite and the cofinite languages. -/
-theorem mem_languages_definiteVariety_and_reverseDefiniteVariety :
-    L ∈ definiteVariety.languages α ∧ L ∈ reverseDefiniteVariety.languages α ↔
-      L.IsFiniteOrCofinite := by
-  rw [mem_languages_definiteVariety, mem_languages_reverseDefiniteVariety,
+/-- Over a finite alphabet the languages of the pseudovariety of nilpotent semigroups, the meet of
+the definite and the reverse definite ones, are the finite and the cofinite languages. -/
+theorem mem_languages_definiteVariety_inf_reverseDefiniteVariety :
+    L ∈ (definiteVariety ⊓ reverseDefiniteVariety).languages α ↔ L.IsFiniteOrCofinite := by
+  rw [Pseudovariety.mem_languages, Pseudovariety.mem_inf, ← Pseudovariety.mem_languages,
+    ← Pseudovariety.mem_languages, mem_languages_definiteVariety,
+    mem_languages_reverseDefiniteVariety,
     isFiniteOrCofinite_iff_exists_isDefinite_and_isReverseDefinite]
   exact ⟨fun ⟨⟨k, hD⟩, k', hR⟩ ↦ ⟨max k k', hD.mono (le_max_left _ _), hR.mono (le_max_right _ _)⟩,
     fun ⟨k, hD, hR⟩ ↦ ⟨⟨k, hD⟩, k, hR⟩⟩

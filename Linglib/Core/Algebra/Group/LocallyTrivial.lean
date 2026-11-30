@@ -16,14 +16,26 @@ public import Mathlib.Algebra.Group.Prod
 
 A semigroup is *definite* when each of its idempotents is a right zero, *reverse definite* when
 each is a left zero, and *locally trivial* when every idempotent `e` satisfies `e * s * e = e` for
-every `s`. Each class is closed under [subsemigroups](##Semigroup.IsDefinite.of_injective),
-[quotients](##Semigroup.IsDefinite.of_surjective) and [products](##Semigroup.IsDefinite.prod). In a
-finite semigroup each condition is equivalent to an equation on long products: a product of at
-least `|S|` elements is [a right zero](##Semigroup.IsDefinite.isRightZero_map),
-[a left zero](##Semigroup.IsReverseDefinite.isLeftZero_map), or
-[absorbs anything placed between two copies of it](##Semigroup.IsLocallyTrivial.map_mul_map_eq),
-and [conversely](##Semigroup.IsDefinite.of_isRightZero_map) for any bound. In this form the three
-classes recognize the definite, reverse definite and generalized definite languages.
+every `s`. Each class is closed under subsemigroups, products and quotients of finite semigroups.
+In a finite semigroup each condition is equivalent to an equation on long products: a product of at
+least `|S|` elements is a right zero, a left zero, or absorbs anything placed between two copies of
+it, and conversely for any bound. In this form the three classes recognize the definite, reverse
+definite and generalized definite languages.
+
+## Main definitions
+
+* `Semigroup.IsDefinite`: every idempotent is a right zero.
+* `Semigroup.IsReverseDefinite`: every idempotent is a left zero.
+* `Semigroup.IsLocallyTrivial`: every idempotent `e` satisfies `e * s * e = e`.
+
+## Main results
+
+* `Semigroup.IsDefinite.isRightZero_map`, `Semigroup.IsReverseDefinite.isLeftZero_map`,
+  `Semigroup.IsLocallyTrivial.map_mul_map_eq`: in a finite semigroup of the class, a product of at
+  least `|S|` elements satisfies the equation of the class.
+* `Semigroup.IsDefinite.of_isRightZero_map`, `Semigroup.IsReverseDefinite.of_isLeftZero_map`,
+  `Semigroup.IsLocallyTrivial.of_map_mul_map_eq`: a semigroup whose products beyond some length
+  satisfy the equation belongs to the class.
 
 ## Implementation notes
 
