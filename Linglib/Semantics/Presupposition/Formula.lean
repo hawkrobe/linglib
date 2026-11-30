@@ -94,12 +94,19 @@ open Classical
 
 variable (I : Atom → Set W)
 
-/-- The classical meaning (C.2) reads a trigger as the conjunction of its two parts. -/
-def truth : Formula Atom → Set W
-  | atom p => I p
-  | trigger p p' => I p ∩ I p'
-  | not F => (truth F)ᶜ
-  | bin c F G => {w | c.eval (w ∈ truth F) (w ∈ truth G)}
+/-- The classical meaning (C.2) is the value of the formula in sets of worlds, a trigger being the
+conjunction of its two parts. -/
+def truth (F : Formula Atom) : Set W :=
+  Propositional.Formula.eval (.set W) (Sum.elim I fun t ↦ I t.1 ∩ I t.2) F
+
+@[simp] theorem truth_atom (p : Atom) : (atom p).truth I = I p := rfl
+
+@[simp] theorem truth_trigger (p p' : Atom) : (trigger p p').truth I = I p ∩ I p' := rfl
+
+@[simp] theorem truth_not (F : Formula Atom) : (not F).truth I = (F.truth I)ᶜ := rfl
+
+@[simp] theorem truth_bin (c : Connective) (F G : Formula Atom) :
+    (bin c F G).truth I = {w | c.eval (w ∈ F.truth I) (w ∈ G.truth I)} := rfl
 
 /-- The trivalent model at a world, in which an atom is classical and a trigger is the conditional
 event of its assertion on its presupposition. -/
@@ -137,20 +144,28 @@ noncomputable abbrev middleKleene : Formula Atom → W → Trivalent := eval I .
 /-- The Weak Kleene evaluation. -/
 noncomputable abbrev weakKleene : Formula Atom → W → Trivalent := eval I .weakKleene
 
-/-- [heim-1983]'s local accommodation: the presupposition of each trigger joins its assertion where
-the trigger is. -/
-def accommodate : Formula Atom → Formula Atom
-  | atom p => atom p
-  | trigger p p' => bin .conj (atom p) (atom p')
-  | not F => not (accommodate F)
-  | bin c F G => bin c (accommodate F) (accommodate G)
+/-- [heim-1983]'s local accommodation substitutes for each trigger the conjunction of its
+presupposition and its assertion. -/
+def accommodate (F : Formula Atom) : Formula Atom :=
+  Propositional.Formula.bind (Sum.elim atom fun t ↦ bin .conj (atom t.1) (atom t.2)) F
+
+@[simp] theorem accommodate_atom (p : Atom) : (atom p).accommodate = atom p := rfl
+
+@[simp] theorem accommodate_trigger (p p' : Atom) :
+    (trigger p p').accommodate = bin .conj (atom p) (atom p') := rfl
+
+@[simp] theorem accommodate_not (F : Formula Atom) : (not F).accommodate = not F.accommodate :=
+  rfl
+
+@[simp] theorem accommodate_bin (c : Connective) (F G : Formula Atom) :
+    (bin c F G).accommodate = bin c F.accommodate G.accommodate := rfl
 
 @[simp] theorem truth_accommodate (F : Formula Atom) : F.accommodate.truth I = F.truth I := by
-  induction F using Formula.induction with
-  | atom => rfl
-  | trigger => rfl
-  | not F ih => simp [accommodate, truth, ih]
-  | bin c F G ihF ihG => simp [accommodate, truth, ihF, ihG]
+  rw [truth, accommodate, Propositional.Formula.eval_bind]
+  refine congrArg (fun v ↦ Propositional.Formula.eval (.set W) v F) (funext fun a ↦ ?_)
+  rcases a with p | ⟨p, p'⟩
+  · rfl
+  · exact Set.ext fun w ↦ Iff.rfl
 
 variable {w : W}
 
@@ -174,16 +189,16 @@ theorem middleKleene_eq_ofProp {F : Formula Atom} (h : F.middleKleene I w ≠ .u
   | atom p => rfl
   | trigger p p' =>
     by_cases hp : w ∈ I p <;>
-      simp_all [middleKleene, eval_trigger, truth, Trivalent.condEvent_apply]
+      simp_all [middleKleene, eval_trigger, Trivalent.condEvent_apply]
   | not F ih =>
     simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq,
       Trivalent.compl_eq_undefined_iff] at h ⊢
-    simp [ih h, truth]
+    simp [ih h]
   | bin c F G ihF ihG =>
     obtain ⟨hF, hG⟩ := (middleKleene_bin_ne_undefined_iff I ihF).1 h
     simp only [middleKleene, eval_bin, ihF hF]
     cases c <;> by_cases ht : w ∈ F.truth I <;>
-      simp_all [Connective.localContext, truth, Connective.eval]
+      simp_all [Connective.localContext, Connective.eval]
 
 theorem middleKleene_bin_ne_undefined {c : Connective} {F G : Formula Atom} :
     (bin c F G).middleKleene I w ≠ .undefined ↔

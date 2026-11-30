@@ -34,8 +34,9 @@ interpretations in `Prop` and in `Bool`.
 * `Propositional.Interpretation.derive`, `Propositional.Formula.translate`: the interpretation
   whose connectives are terms of another, and the translation of formulas by those terms.
 * `Propositional.Interpretation.lattice`, `Propositional.Interpretation.classical`,
-  `Propositional.Interpretation.bool`: the interpretations by `ᶜ`, `⊓` and `⊔`, and the classical
-  ones.
+  `Propositional.Interpretation.bool`, `Propositional.Interpretation.set`: the interpretations by
+  `ᶜ`, `⊓` and `⊔`, and the classical ones in propositions, Boolean values and sets.
+* `Propositional.Formula.bind`: substitution of formulas for sentence letters.
 
 ## Main results
 
@@ -170,6 +171,16 @@ end Interpretation
 
 namespace Formula
 
+/-- The formula with a formula substituted for each sentence letter. -/
+def bind {A' : Type*} (σ : A → Formula B A') : Formula B A → Formula B A' :=
+  eval (.free B A') σ
+
+/-- The value of a substituted formula is the value of the formula at the values of the
+substituted formulas. -/
+theorem eval_bind {A' : Type*} (I : Interpretation B β) (v : A' → β) (σ : A → Formula B A')
+    (φ : Formula B A) : (φ.bind σ).eval I v = φ.eval I fun a ↦ (σ a).eval I v :=
+  (I.isHom_eval v).map_eval σ φ
+
 /-- The translation of a formula over `B` into one over `B'` that replaces each connective by its
 term. -/
 def translate (t : B → Formula B' Bool) : Formula B A → Formula B' A :=
@@ -246,6 +257,10 @@ def Interpretation.classical : Interpretation Connective Prop := ⟨Not, Connect
 
 /-- The classical interpretation in Boolean values. -/
 def Interpretation.bool : Interpretation Connective Bool := ⟨(!·), Connective.bool⟩
+
+/-- The classical interpretation in sets, pointwise. -/
+def Interpretation.set (W : Type*) : Interpretation Connective (Set W) :=
+  ⟨(·ᶜ), fun c X Y ↦ {w | c.eval (w ∈ X) (w ∈ Y)}⟩
 
 @[simp] theorem Interpretation.classical_neg (p : Prop) : Interpretation.classical.neg p = ¬ p :=
   rfl

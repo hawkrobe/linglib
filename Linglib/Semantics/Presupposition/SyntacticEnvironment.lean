@@ -242,8 +242,8 @@ def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
   induction F using Formula.induction with
   | atom => rfl
   | trigger => rfl
-  | not F ih => simp [accommodate, triggers, ih]
-  | bin c F G ihF ihG => simp [accommodate, triggers, ihF, ihG]
+  | not F ih => simp [triggers, ih]
+  | bin c F G ihF ihG => simp [triggers, ihF, ihG]
 
 theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
     (h : o ∈ F.triggers) : o.1.fill (trigger o.2.1 o.2.2) = F := by
@@ -305,9 +305,9 @@ theorem exists_dependsAt_left [Nonempty Atom] (c : Connective) (w : W) :
   let a := Classical.arbitrary Atom
   let taut : Formula Atom := .bin .cond (.atom a) (.atom a)
   cases c
-  · exact ⟨taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
+  · exact ⟨taut, by simp [taut, DependsAt, Step.truth, Connective.eval]⟩
+  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval]⟩
+  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval]⟩
 
 private theorem mem_localContext_of_dependsAt {K K' : SyntacticEnvironment Atom}
     (h : SameInitialString K K') {w : W} (hw : DependsAt (K'.truth I) w) :
@@ -376,7 +376,8 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
   | atom p => simp [middleKleene, eval_atom, triggers]
   | trigger p p' => simp [middleKleene, eval_trigger, triggers]
   | not F ih =>
-    simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
+    simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
+        triggers,
         List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
         Step.localContext]
     exact ih
