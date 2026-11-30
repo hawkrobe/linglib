@@ -56,8 +56,7 @@ sequence or a word tree uses. `ToString` writes Leipzig boundary notation (`un-`
 endoclitics. An affix attaches more tightly than a clitic: the words at `.affix`
 keep a clitic apart, as Haspelmath's definition of the word does, and the words at
 `.clitic` are the units separated by spaces. In a sequence an infix follows its
-host, as in `Word.Tree.toList`, and two adjacent roots are two words, a compound
-being a `Word.Tree.compound`. A discontinuous exponent, such as a circumfix, is a
+host, and two adjacent roots are two words. A discontinuous exponent, such as a circumfix, is a
 list of such sequences, which its owner joins with `…`. `Morph.surface` folds with
 `++` rather than calling `String.join` and `String.intercalate`, whose bodies a
 module cannot unfold, so that `decide` evaluates a surface form.

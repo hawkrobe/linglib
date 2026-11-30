@@ -26,8 +26,11 @@ Baker argues (§6) that the principle should not be stipulated but follow from a
 in which the morphological and the syntactic effect of a process are one thing. A
 `Derivation` here is that one thing, a list of processes each with the affix it adds, from
 which the word (`word`, a `Word.Tree` of morphs) and the grammatical functions (`outcomes`, a
-run of voices moving the participants) are both read. The word determines the sequence of processes
-(`word_injective`), and the universal restriction on agreement (27) holds by construction
+run of voices moving the participants) are both read. The layered structure of the word (6a)
+determines the sequence of processes, and so does the order of its morphs (7) when the affixes
+are all on one side of the root, as they are in every row here; a prefix and a suffix surface
+alike in either order of attachment, so that a structure such as (38) is not read off the order
+of the morphs. The universal restriction on agreement (27) holds by construction
 (`registered_agree_apply`, `registered_apply_agree`).
 
 ## Main definitions
@@ -264,8 +267,8 @@ abbrev Derivation := List (Process × Morph)
 application (§2.1). -/
 def word (root : Morph) (d : Derivation) : Tree Morph := Tree.attachMorphs root (d.map (·.2))
 
-/-- When each process has its own morph on a fixed side, the word determines the sequence of
-processes (§2.1). -/
+/-- When each process has its own morph on a fixed side, the layered structure of the word
+determines the sequence of processes (§2.1). -/
 theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.Injective μ)
     (hside : ∀ p, (μ p).kind.side?.isSome) :
     Function.Injective fun ps : List Process ↦ word root (ps.map fun p ↦ (p, μ p)) := by
@@ -274,6 +277,24 @@ theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.I
   have := Tree.attachMorphs_injOn root (key ps₁) (key ps₂)
     (by simpa only [word, List.map_map, Function.comp_def] using h)
   exact List.map_injective_iff.mpr hμ this
+
+/-- (7): when each process has its own morph and the morphs are all on one side of the root, the
+order of the morphs of the word determines the sequence of processes. -/
+theorem toList_word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.Injective μ)
+    {s : Morph.Side} (hside : ∀ p, (μ p).kind.side? = some s) :
+    Function.Injective fun ps : List Process ↦ (word root (ps.map fun p ↦ (p, μ p))).toList := by
+  intro ps₁ ps₂ h
+  have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side? = some s := by simp [hside]
+  have := Tree.toList_attachMorphs_injOn root s (key ps₁) (key ps₂)
+    (by simpa only [word, List.map_map, Function.comp_def] using h)
+  exact List.map_injective_iff.mpr hμ this
+
+-- (38): a prefix and a suffix attached in either order give two words with one order of morphs.
+theorem toList_word_comm (root : Morph) (p q : Process) (a b : String) :
+    word root [(p, .pref a), (q, .suff b)] ≠ word root [(q, .suff b), (p, .pref a)] ∧
+      (word root [(p, .pref a), (q, .suff b)]).toList =
+        (word root [(q, .suff b), (p, .pref a)]).toList := by
+  simp [word, Tree.attachMorphs, Tree.attachAll]
 
 /-! ### The paper's examples -/
 
@@ -338,6 +359,11 @@ def grammar? (r : Datum) : Option Grammar :=
 in the row's order. -/
 theorem rows_word :
     ∀ r ∈ Examples.all, (word (rootMorph r) (derivation r)).toList.Sublist (morphs r) := by
+  decide +kernel
+
+-- The process-marking morphs of every row are on one side of its root.
+theorem rows_one_sided :
+    ∀ r ∈ Examples.all, ∃ s, ∀ m ∈ (derivation r).map Prod.snd, m.kind.side? = some s := by
   decide +kernel
 
 /-- The level of grammatical functions an agreement references is the surface subject, the

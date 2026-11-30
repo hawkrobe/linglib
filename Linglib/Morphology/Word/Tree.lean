@@ -8,30 +8,49 @@ module
 public import Linglib.Morphology.Morph
 
 /-!
-# Word-internal structure
+# Layered word structure
 
-A `Word.Tree M` records how a word is built from material in `M`, with one constructor for each of
-Booij's morphological operations: affixation on either side, infixation, circumfixation,
-compounding, reduplication and conversion. Linearization forgets the structure; attaching affixes
-to a root in order records the affixes and their order.
+A word built by affixation has a layered structure: a root, to which affixes are attached one at
+a time, each before or after the form built so far, as in `[[[[derive] ation] al] ly]`. We define
+the type `Word.Tree M` of such structures over material in `M`, and the list `t.toList` of the
+material of `t` in surface order.
+
+A tree is its root with the list of its affixes and their sides in order of attachment. Its
+surface order keeps less: the affixes before the root in order, and those after it in order.
+Attachment before commutes with attachment after in the surface order and not in the tree, so
+two orders of attachment have one surface order exactly when they agree on each side, and the
+surface order determines the tree when every affix is on the same side.
 
 ## Main definitions
 
-* `Morphology.Word.Tree`: the tree of a word's formation.
+* `Morphology.Word.Tree`: the layered structure of a word.
 * `Morphology.Word.Tree.toList`: the material of a tree in surface order.
-* `Morphology.Word.Tree.IsConcatenative`: the tree is built by concatenation alone, so `toList`
-  is the word's segmentation.
-* `Morphology.Word.Tree.attachAll`, `Morphology.Word.Tree.attachMorphs`: attachment of affixes to
-  a root, and of morphs on the sides their kinds give.
+* `Morphology.Word.Tree.attach`, `Morphology.Word.Tree.attachAll`: attachment of an affix on a
+  side, and of a list of affixes to a root.
+* `Morphology.Word.Tree.attachEquiv`: a tree is a root with its affixes in order of attachment.
+* `Morphology.Word.Tree.attachMorphs`: attachment of morphs on the sides their kinds give.
 
 ## Main results
 
-* `Morphology.Word.Tree.toList_attachAll`: the affixes of each side surface outward from the root
-  in the order they were attached.
-* `Morphology.Word.Tree.attachAll_injective`: attachment records the affixes and their order.
+* `Morphology.Word.Tree.toList_attach`: the surface order of an attachment is the attachment to
+  the surface order.
+* `Morphology.Word.Tree.toList_attach_attach_comm`: attachment before and attachment after
+  commute in the surface order.
+* `Morphology.Word.Tree.toList_attachMorphs_eq_iff`: two lists of morphs attached to a root have
+  one surface order exactly when they have the same morphs on each side, in the same order.
+* `Morphology.Word.Tree.toList_attachMorphs_injOn`: the surface order determines the order of
+  attachment of morphs that are all on one side.
+
+## Implementation notes
+
+The tree has constructors for prefixation and suffixation only. An infix, a circumfix, a
+reduplicant and a tonal or vocalic exponent are not placed on a side of their base, so their
+surface order is not a concatenation, and conversion changes a category label, which the tree
+does not carry.
 
 ## References
 
+* [baker-1985]
 * [booij-2012]
 -/
 
@@ -39,76 +58,35 @@ to a root in order records the affixes and their order.
 
 namespace Morphology.Word
 
-/-! ### The reduplication index -/
-
-/-- The type of a reduplication step. -/
-inductive Tree.RedupType where
-  /-- Copies the entire base (Javanese *omaha* → *omaha-omaha* "various
-  houses"). -/
-  | total
-  /-- Copies a prosodic template (Javanese *tamu* → *tətamu* "to visit"). -/
-  | partialCopy
-  deriving DecidableEq, Repr
-
-/-! ### The tree -/
-
-/-- A tree of word-formation operations over material in `M`. -/
+/-- The layered structure of a word over material in `M`. -/
 inductive Tree (M : Type*) where
-  /-- A leaf, carrying a single element. -/
+  /-- A root. -/
   | root : M → Tree M
   /-- Attach an affix before the base. -/
   | prefixed : M → Tree M → Tree M
   /-- Attach an affix after the base. -/
   | suffixed : Tree M → M → Tree M
-  /-- Insert an affix within the base (Khmu *s⟨m⟩ka:t* "roughen"). -/
-  | infixed : Tree M → M → Tree M
-  /-- Wrap the base with a prefix and a suffix (German *Ge-sing-e* "singing"). -/
-  | circumfixed : M → Tree M → M → Tree M
-  /-- Join two stems (*bottle* + *factory*). -/
-  | compound : Tree M → Tree M → Tree M
-  /-- Total or partial reduplication. -/
-  | reduplicated : Tree.RedupType → Tree M → Tree M
-  /-- Convert without added material (noun *chain* → verb *to chain*). -/
-  | converted : Tree M → Tree M
-  deriving Repr
+  deriving DecidableEq, Repr
 
 namespace Tree
 
 variable {M : Type*}
 
-/-! ### Linearization -/
+/-! ### Surface order -/
 
-/-- The material of the tree, in surface order on the concatenative
-fragment; an infix follows its base and reduplicative copies contribute
-nothing. -/
+/-- The material of the tree in surface order. -/
 def toList : Tree M → List M
   | .root m => [m]
   | .prefixed afx base => afx :: base.toList
   | .suffixed base afx => base.toList ++ [afx]
-  | .infixed base afx => base.toList ++ [afx]
-  | .circumfixed pre base suf => pre :: base.toList ++ [suf]
-  | .compound left right => left.toList ++ right.toList
-  | .reduplicated _ base => base.toList
-  | .converted base => base.toList
 
-/-- `IsConcatenative t` asserts that `t` is built by concatenation alone —
-no infixation, circumfixation, or reduplication — so `toList` is the word's
-segmentation. -/
-def IsConcatenative : Tree M → Prop
-  | .root _ => True
-  | .prefixed _ b => b.IsConcatenative
-  | .suffixed b _ => b.IsConcatenative
-  | .compound l r => l.IsConcatenative ∧ r.IsConcatenative
-  | .converted b => b.IsConcatenative
-  | .infixed .. => False
-  | .circumfixed .. => False
-  | .reduplicated .. => False
+@[simp] theorem toList_root (m : M) : (root m).toList = [m] := rfl
 
-instance decIsConcatenative : (t : Tree M) → Decidable t.IsConcatenative
-  | .root _ => .isTrue trivial
-  | .prefixed _ b | .suffixed b _ | .converted b => decIsConcatenative b
-  | .compound l r => @instDecidableAnd _ _ (decIsConcatenative l) (decIsConcatenative r)
-  | .infixed .. | .circumfixed .. | .reduplicated .. => .isFalse id
+@[simp] theorem toList_prefixed (afx : M) (t : Tree M) :
+    (prefixed afx t).toList = afx :: t.toList := rfl
+
+@[simp] theorem toList_suffixed (t : Tree M) (afx : M) :
+    (suffixed t afx).toList = t.toList ++ [afx] := rfl
 
 /-! ### Attachment by side -/
 
@@ -130,60 +108,72 @@ theorem attach_ne_root (side : Morph.Side) (afx : M) (t : Tree M) (m : M) :
     t.attach side afx ≠ root m := by
   cases side <;> simp
 
+@[simp] theorem toList_attach (side : Morph.Side) (afx : M) (t : Tree M) :
+    (t.attach side afx).toList = side.attach afx t.toList := by
+  cases side <;> rfl
+
+/-- Attachment before and attachment after commute in the surface order. -/
+theorem toList_attach_attach_comm (a b : M) (t : Tree M) :
+    ((t.attach .before a).attach .after b).toList =
+      ((t.attach .after b).attach .before a).toList := rfl
+
+/-! ### Attachment of a list of affixes -/
+
 /-- Attach affixes to a root in order, innermost first. -/
 def attachAll (root : M) (affixes : List (Morph.Side × M)) : Tree M :=
-  affixes.foldl (fun t p ↦ t.attach p.1 p.2) (.root root)
+  affixes.foldl (fun t (side, afx) ↦ t.attach side afx) (.root root)
 
 @[simp] theorem attachAll_nil (root : M) : attachAll root [] = .root root := rfl
 
-theorem attachAll_concat (root : M) (affixes : List (Morph.Side × M)) (p : Morph.Side × M) :
-    attachAll root (affixes ++ [p]) = (attachAll root affixes).attach p.1 p.2 :=
+theorem attachAll_concat (root : M) (affixes : List (Morph.Side × M)) (side : Morph.Side)
+    (afx : M) :
+    attachAll root (affixes ++ [(side, afx)]) = (attachAll root affixes).attach side afx :=
   List.foldl_concat ..
 
-/-- The tree records the affixes attached and their order: attachment to a root is injective. -/
-theorem attachAll_injective (root : M) : Function.Injective (attachAll root) := by
-  intro l₁ l₂ h
-  induction l₁ using List.reverseRecOn generalizing l₂ with
-  | nil =>
-    induction l₂ using List.reverseRecOn with
-    | nil => rfl
-    | append_singleton _ p _ => exact absurd h.symm (by rw [attachAll_concat]; apply attach_ne_root)
-  | append_singleton l₁ p ih =>
-    induction l₂ using List.reverseRecOn with
-    | nil => exact absurd h (by rw [attachAll_concat]; apply attach_ne_root)
-    | append_singleton l₂ q _ =>
-      rw [attachAll_concat, attachAll_concat, attach_inj] at h
-      rw [ih h.2.2, Prod.ext h.1 h.2.1]
+/-- The root of a tree with its affixes and their sides in order of attachment. -/
+def layers : Tree M → M × List (Morph.Side × M)
+  | .root m => (m, [])
+  | .prefixed afx t => (t.layers.1, t.layers.2 ++ [(.before, afx)])
+  | .suffixed t afx => (t.layers.1, t.layers.2 ++ [(.after, afx)])
 
-theorem toList_foldl_attach (t : Tree M) : ∀ affixes : List (Morph.Side × M),
-    (affixes.foldl (fun t p ↦ t.attach p.1 p.2) t).toList =
+theorem attachAll_layers : ∀ t : Tree M, attachAll t.layers.1 t.layers.2 = t
+  | .root _ => rfl
+  | .prefixed _ t | .suffixed t _ => by rw [layers, attachAll_concat, attachAll_layers t]; rfl
+
+theorem layers_attachAll (root : M) (affixes : List (Morph.Side × M)) :
+    (attachAll root affixes).layers = (root, affixes) := by
+  induction affixes using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton l p ih =>
+    obtain ⟨side, afx⟩ := p
+    rw [attachAll_concat]
+    cases side <;> simp [layers, ih]
+
+/-- A tree is a root with its affixes and their sides in order of attachment. -/
+@[simps] def attachEquiv : M × List (Morph.Side × M) ≃ Tree M where
+  toFun p := attachAll p.1 p.2
+  invFun := layers
+  left_inv _ := layers_attachAll ..
+  right_inv := attachAll_layers
+
+theorem attachAll_injective (root : M) : Function.Injective (attachAll root) := fun _ _ h ↦
+  (Prod.ext_iff.1 (attachEquiv.injective (a₁ := (root, _)) (a₂ := (root, _)) h)).2
+
+private theorem toList_foldl_attach (t : Tree M) : ∀ affixes : List (Morph.Side × M),
+    (affixes.foldl (fun t (side, afx) ↦ t.attach side afx) t).toList =
       ((affixes.filter (·.1 = .before)).map (·.2)).reverse ++ t.toList ++
         (affixes.filter (·.1 = .after)).map (·.2)
   | [] => by simp
   | ⟨s, a⟩ :: rest => by
     rw [List.foldl_cons, toList_foldl_attach (t.attach s a) rest]
-    cases s <;> simp [toList]
+    cases s <;> simp
 
-/-- Attachment surfaces with the affixes of each side read outward from the
-root in the order they were attached, prefixes outermost first and suffixes
-innermost first. -/
+/-- The affixes of each side surface outward from the root in the order they were attached. -/
 theorem toList_attachAll (root : M) (affixes : List (Morph.Side × M)) :
     (attachAll root affixes).toList =
       ((affixes.filter (·.1 = .before)).map (·.2)).reverse ++
         root :: (affixes.filter (·.1 = .after)).map (·.2) := by
-  rw [attachAll, toList_foldl_attach]; simp [toList]
-
-theorem isConcatenative_foldl_attach {t : Tree M} (ht : t.IsConcatenative) :
-    ∀ affixes : List (Morph.Side × M),
-      (affixes.foldl (fun t p ↦ t.attach p.1 p.2) t).IsConcatenative
-  | [] => ht
-  | ⟨s, a⟩ :: rest => by
-    rw [List.foldl_cons]
-    exact isConcatenative_foldl_attach (by cases s <;> exact ht) rest
-
-theorem isConcatenative_attachAll (root : M) (affixes : List (Morph.Side × M)) :
-    (attachAll root affixes).IsConcatenative :=
-  isConcatenative_foldl_attach (show (Tree.root root).IsConcatenative from trivial) affixes
+  rw [attachAll, toList_foldl_attach]; simp
 
 /-! ### Attachment of morphs -/
 
@@ -206,6 +196,59 @@ theorem attachMorphs_injOn (root : Morph) :
   have := attachAll_injective root
     (by simpa only [attachMorphs, key l₁ h₁, key l₂ h₂] using h)
   exact List.map_injective_iff.mpr (fun m m' hmm ↦ (Prod.ext_iff.mp hmm).2) this
+
+/-- The morphs bound before the root surface outermost first, and those bound after it innermost
+first. -/
+theorem toList_attachMorphs (root : Morph) (ms : List Morph) :
+    (attachMorphs root ms).toList =
+      (ms.filter (·.kind.side? = some .before)).reverse ++
+        root :: ms.filter (·.kind.side? = some .after) := by
+  rw [attachMorphs, toList_attachAll]
+  congr 2 <;> induction ms with
+  | nil => rfl
+  | cons m ms ih => cases h : m.kind.side? with
+    | none => simpa [h] using ih
+    | some s => cases s <;> simpa [h] using ih
+
+/-- Two lists of morphs attached to a root have one surface order exactly when they have the
+same morphs bound before the root, in the same order, and the same morphs bound after it. -/
+theorem toList_attachMorphs_eq_iff (root : Morph) {ms₁ ms₂ : List Morph} :
+    (attachMorphs root ms₁).toList = (attachMorphs root ms₂).toList ↔
+      ms₁.filter (·.kind.side? = some .before) = ms₂.filter (·.kind.side? = some .before) ∧
+        ms₁.filter (·.kind.side? = some .after) = ms₂.filter (·.kind.side? = some .after) := by
+  refine ⟨fun h ↦ ?_, fun ⟨hb, ha⟩ ↦ by rw [toList_attachMorphs, toList_attachMorphs, hb, ha]⟩
+  rw [toList_attachMorphs, toList_attachMorphs] at h
+  have key : ∀ {P P' S S' : List Morph}, (∀ m ∈ P', m.kind.side? = some .before) →
+      (∀ m ∈ S, m.kind.side? = some .after) → ∀ x a, P' = P ++ x :: a →
+      root :: S = x :: a ++ root :: S' → False := by
+    rintro P P' S S' hP' hS x a rfl h
+    obtain ⟨rfl, rfl⟩ := List.cons_eq_cons.1 h
+    exact absurd ((hP' root (by simp)).symm.trans (hS root (by simp))) (by simp)
+  have hP (ms : List Morph) : ∀ m ∈ (ms.filter (·.kind.side? = some .before)).reverse,
+      m.kind.side? = some .before := by simp
+  have hS (ms : List Morph) : ∀ m ∈ ms.filter (·.kind.side? = some .after),
+      m.kind.side? = some .after := by simp
+  obtain ⟨a, h₁, h₂⟩ | ⟨a, h₁, h₂⟩ := List.append_eq_append_iff.1 h
+  · cases a with
+    | nil => simpa using And.intro h₁.symm h₂
+    | cons x a => exact (key (hP ms₂) (hS ms₁) x a h₁ h₂).elim
+  · cases a with
+    | nil => simpa using And.intro h₁ h₂.symm
+    | cons x a => exact (key (hP ms₁) (hS ms₂) x a h₁ h₂).elim
+
+/-- The surface order of a word determines the order of attachment of morphs that are all bound
+on one side of the root. -/
+theorem toList_attachMorphs_injOn (root : Morph) (s : Morph.Side) :
+    Set.InjOn (fun ms ↦ (attachMorphs root ms).toList)
+      {ms | ∀ m ∈ ms, m.kind.side? = some s} := by
+  intro ms₁ h₁ ms₂ h₂ h
+  have key : ∀ ms : List Morph, (∀ m ∈ ms, m.kind.side? = some s) →
+      ms.filter (·.kind.side? = some s) = ms := fun ms hms ↦
+    List.filter_eq_self.2 fun m hm ↦ by simpa using hms m hm
+  obtain ⟨hb, ha⟩ := (toList_attachMorphs_eq_iff root).1 h
+  cases s
+  · rwa [key ms₁ h₁, key ms₂ h₂] at hb
+  · rwa [key ms₁ h₁, key ms₂ h₂] at ha
 
 end Tree
 
