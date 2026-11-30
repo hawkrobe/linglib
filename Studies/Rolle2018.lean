@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Phonology.Tone.Grammatical
-public import Linglib.Phonology.OptimalityTheory.Cophonology
+public import Linglib.Phonology.OptimalityTheory.Filtration
 
 /-!
 # Rolle (2018): Grammatical tone: typology and theory
@@ -27,10 +27,17 @@ tune](##omxobm_stem_unvalued).
   the tune's rather than fixing them.
 * Positions are the three of one configuration; a trigger–target pair on a larger spine is read
   at the configuration containing both.
+* A trigger's subranking is the initial segment of the ranking its domain is evaluated under.
+  The theorems hold for every continuation of that segment, so they do not depend on how a
+  subranking combines with the default ranking.
 
 ## TODO
 
 * The Izon and Hausa case studies and the treatment of apparent outward dominance.
+* Cyclic evaluation along the morpho-phonological tree, under which the subranking evaluated at
+  a node is that of its outermost item. The scope condition and the ranking theorems are stated
+  separately here; with the cycle they are one statement, that a trigger's ranking reaches a
+  target exactly when the trigger scopes over it.
 
 ## References
 
@@ -43,7 +50,7 @@ tune](##omxobm_stem_unvalued).
 
 namespace Rolle2018
 
-open Tone OptimalityTheory OptimalityTheory.Cophonology
+open Tone OptimalityTheory
 
 /-! ### Cophonology-scope -/
 
@@ -121,8 +128,7 @@ theorem Row.dominant_iff (r : Row) : r.DominantAttested ↔ ScopesOver r.trigger
 
 /-! ### Matrix–basemap correspondence -/
 
-variable {S C L : Type*} [DecidableEq L] {n : ℕ} {candidates : Finset C}
-  {default sub : List (L × Constraint C)} {l l' : L}
+variable {S C : Type*} {n : ℕ} {candidates : Finset C} {Fs : List (Constraint C)}
 
 /-- The tonal tier of a string, the tone of each of its units. -/
 def tonalTier (w : List (TBU S)) (i : Fin w.length) : TRN := w[i].tone
@@ -153,13 +159,13 @@ the first. -/
 def culmin (tier : C → Fin n → TRN) (t : TRN) : Constraint C :=
   fun c ↦ (Finset.univ.filter (tier c · = t)).card - 1
 
-theorem le_of_mem_optimal_omxobm {tier : C → Fin n → TRN} {B : Fin n → TRN}
+theorem le_of_mem_eval_omxobm {tier : C → Fin n → TRN} {B : Fin n → TRN}
     (hB : ∃ c ∈ candidates, tier c ≤ B) :
-    ∀ c ∈ Cophonology.optimal default ((l, omxobm tier B) :: sub) candidates, tier c ≤ B :=
+    ∀ c ∈ Constraint.eval candidates (omxobm tier B :: Fs), tier c ≤ B :=
   fun c hc ↦ by
     obtain ⟨d, hd, hdB⟩ := hB
     simpa [omxobm, absentViol_eq_zero_iff] using
-      eq_zero_of_mem_optimal (pre := [(l, omxobm tier B)]) hc hd
+      Constraint.eq_zero_of_mem_eval_append (Fs := [omxobm tier B]) hc hd
         (by simpa [omxobm, absentViol_eq_zero_iff])
 
 /-- The basemap output: the trigger's tune docked onto the target's deficient projection, the
@@ -187,53 +193,51 @@ theorem basemapTier_apply (host : List (TBU S)) (u : Tune) (i : Fin host.length)
     basemapTier host u i = (u.realize host.length)[i.1]'(by simp) := by
   simp [basemapTier, tonalTier, ← List.getElem_map TBU.tone]
 
-/-- Under a trigger whose subranking puts OMxOBM(T) towards the induced basemap first, every
+/-- Under a ranking that puts OMxOBM(T) towards the induced basemap first, every
 winner bears at each unit of the target nothing or the tone the tune puts there, whatever the
 target's own tones (ch. 5, (22) and Tableau 5). -/
 theorem dominant (host : List (TBU S)) (u : Tune) (tier : C → Fin host.length → TRN)
     (hu : ∃ c ∈ candidates, tier c = basemapTier host u) :
-    ∀ c ∈ Cophonology.optimal default ((l, omxobm tier (basemapTier host u)) :: sub) candidates,
+    ∀ c ∈ Constraint.eval candidates (omxobm tier (basemapTier host u) :: Fs),
       ∀ i, tier c i ≤ (u.realize host.length)[i.1]'(by simp) := fun c hc i ↦
-  basemapTier_apply host u i ▸ le_of_mem_optimal_omxobm
+  basemapTier_apply host u i ▸ le_of_mem_eval_omxobm
     (hu.imp fun _ ↦ .imp_right le_of_eq) c hc i
 
 /-- A trigger with no tune is subtractive: under OMxOBM(T) towards the basemap induced from the
 target, every winner leaves the target unvalued (ch. 5, §5.3.3). -/
 theorem subtractive (host : List (TBU S)) (e : Edge) (tier : C → Fin host.length → TRN)
     (hu : ∃ c ∈ candidates, tier c = ⊥) :
-    ∀ c ∈ Cophonology.optimal default
-        ((l, omxobm tier (basemapTier host ⟨[], e⟩)) :: sub) candidates, tier c = ⊥ := by
+    ∀ c ∈ Constraint.eval candidates (omxobm tier (basemapTier host ⟨[], e⟩) :: Fs),
+      tier c = ⊥ := by
   have hB : basemapTier host ⟨[], e⟩ = ⊥ := funext fun i ↦ by
     simp [basemapTier_apply, TRN.bot_eq_empty]
   rw [hB]
   exact fun c hc ↦ le_bot_iff.1 <|
-    le_of_mem_optimal_omxobm (hu.imp fun _ ↦ .imp_right le_of_eq) c hc
+    le_of_mem_eval_omxobm (hu.imp fun _ ↦ .imp_right le_of_eq) c hc
 
 theorem omxobm_stem_unvalued (host : List (TBU S)) (tier : C → Fin host.length → TRN)
     (h : ∀ τ ∈ host, ¬ τ.IsValued) (hu : ∃ c ∈ candidates, tier c = ⊥) :
-    ∀ c ∈ Cophonology.optimal default ((l, omxobm tier (tonalTier host)) :: sub) candidates,
-      tier c = ⊥ := by
+    ∀ c ∈ Constraint.eval candidates (omxobm tier (tonalTier host) :: Fs), tier c = ⊥ := by
   rw [tonalTier_eq_bot_iff.2 h]
   exact fun c hc ↦ le_bot_iff.1 <|
-    le_of_mem_optimal_omxobm (hu.imp fun _ ↦ .imp_right le_of_eq) c hc
+    le_of_mem_eval_omxobm (hu.imp fun _ ↦ .imp_right le_of_eq) c hc
 
-/-- In a privative culminative system with the toneme `t`, a trigger whose subranking puts
-OBMOMx(T) towards the stem and CULMINATIVITY first leaves a target bearing `t` once as it is:
+/-- In a privative culminative system with the toneme `t`, a ranking that puts OBMOMx(T)
+towards the stem and CULMINATIVITY first leaves a target bearing `t` once as it is:
 the tune does not apply (ch. 5, (32) and Tableau 8). -/
 theorem recessive (host : List (TBU S)) (tier : C → Fin host.length → TRN) {t : TRN}
     (hhost : (Finset.univ.filter (tonalTier host · = t)).card = 1)
     (hpriv : ∀ c ∈ candidates, ∀ i, tier c i = ⊥ ∨ tier c i = t)
     (hu : ∃ c ∈ candidates, tier c = tonalTier host) :
-    ∀ c ∈ Cophonology.optimal default
-        ((l, obmomx tier (tonalTier host)) :: (l', culmin tier t) :: sub) candidates,
+    ∀ c ∈ Constraint.eval candidates (obmomx tier (tonalTier host) :: culmin tier t :: Fs),
       tier c = tonalTier host := fun c hc ↦ by
   obtain ⟨d, hd, hdt⟩ := hu
-  have h0 := eq_zero_of_mem_optimal
-    (pre := [(l, obmomx tier (tonalTier host)), (l', culmin tier t)]) hc hd <| by
+  have h0 := Constraint.eq_zero_of_mem_eval_append
+    (Fs := [obmomx tier (tonalTier host), culmin tier t]) hc hd <| by
       simp [obmomx, culmin, absentViol_eq_zero_iff, hdt, hhost]
   simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, obmomx,
     culmin, absentViol_eq_zero_iff] at h0
-  have hT := hpriv c (Cophonology.optimal_subset hc)
+  have hT := hpriv c (Constraint.eval_subset hc)
   have hH := hdt ▸ hpriv d hd
   -- Every unit bearing `t` in the target bears it in the winner, and the winner bears it once.
   have hsub : Finset.univ.filter (tonalTier host · = t) ⊆ Finset.univ.filter (tier c · = t) :=
@@ -254,9 +258,9 @@ theorem recessive (host : List (TBU S)) (tier : C → Fin host.length → TRN) {
 the tune's docking to the rest of the ranking (ch. 5, Tableau 9). -/
 theorem recessive_unvalued (host : List (TBU S)) (tier : C → Fin host.length → TRN)
     (h : ∀ τ ∈ host, ¬ τ.IsValued) :
-    Cophonology.optimal default ((l, obmomx tier (tonalTier host)) :: sub) candidates =
-      Cophonology.optimal (default.filter (·.1 ≠ l)) sub candidates :=
-  optimal_cons_of_forall_eq fun c _ d _ ↦ by
+    Constraint.eval candidates (obmomx tier (tonalTier host) :: Fs) =
+      Constraint.eval candidates Fs :=
+  Constraint.eval_cons_of_forall_eq fun c _ d _ ↦ by
     simp [obmomx, tonalTier_eq_bot_iff.2 h, absentViol_eq_zero_iff.2 bot_le]
 
 /-! ### Tableaux on the target's tier
@@ -265,25 +269,22 @@ The candidates of Tableaux 5, 8 and 9 of ch. 5, read through the tones of the ta
 
 -- Kalabari *mí* 'this' with *námá* 'meat': OMxOBM(T) keeps the tune's L H and the toneless
 -- target and rejects the target's own H H, leaving the choice to IO(T).
-example : Cophonology.optimal ([] : List (ℕ × Constraint (Fin 2 → TRN)))
-    [(0, omxobm id (basemapTier [⟨(), TRN.H⟩, ⟨(), TRN.H⟩] ⟨[.L, .H], .left⟩))]
-    {![.L, .H], ![.H, .H], ⊥} = {![.L, .H], ⊥} := by
+example : Constraint.eval ({![.L, .H], ![.H, .H], ⊥} : Finset (Fin 2 → TRN))
+    [omxobm id (basemapTier [⟨(), TRN.H⟩, ⟨(), TRN.H⟩] ⟨[.L, .H], .left⟩)] = {![.L, .H], ⊥} := by
   decide
 
 -- Japanese *múraki* with *-si* 'Mr.': the recessive ranking keeps the target as it is.
-example : Cophonology.optimal ([] : List (ℕ × Constraint (Fin 3 → TRN)))
-    [(0, obmomx id ![.H, ⊥, ⊥]), (1, culmin id .H)]
-    {![.H, ⊥, ⊥], ![.H, ⊥, .H], ![⊥, ⊥, .H], ⊥} = {![.H, ⊥, ⊥]} := by
+example : Constraint.eval ({![.H, ⊥, ⊥], ![.H, ⊥, .H], ![⊥, ⊥, .H], ⊥} : Finset (Fin 3 → TRN))
+    [obmomx id ![.H, ⊥, ⊥], culmin id .H] = {![.H, ⊥, ⊥]} := by
   decide
 
 -- Japanese *yosida* with *-si*: the same ranking lets the tune dock, while OMxOBM(T) towards the
 -- stem would not.
-example : Cophonology.optimal ([] : List (ℕ × Constraint (Fin 3 → TRN)))
-    [(0, obmomx id ⊥), (1, culmin id .H)] {![⊥, ⊥, .H], ⊥} = {![⊥, ⊥, .H], ⊥} := by
+example : Constraint.eval ({![⊥, ⊥, .H], ⊥} : Finset (Fin 3 → TRN))
+    [obmomx id ⊥, culmin id .H] = {![⊥, ⊥, .H], ⊥} := by
   decide
 
-example : Cophonology.optimal ([] : List (ℕ × Constraint (Fin 3 → TRN)))
-    [(0, omxobm id ⊥)] {![⊥, ⊥, .H], ⊥} = {⊥} := by
+example : Constraint.eval ({![⊥, ⊥, .H], ⊥} : Finset (Fin 3 → TRN)) [omxobm id ⊥] = {⊥} := by
   decide
 
 end Rolle2018

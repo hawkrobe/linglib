@@ -23,7 +23,7 @@ forbidden-pairs machinery.
 
 ## Main definitions
 
-* `Participation`, `Direction`, `ControlType`, `Domain`, `HarmonyType`: the
+* `Participation`, `Direction`, `ControlType`, `Domain`: the
   typological enums.
 * `Pattern`: valuation, participation, descriptors; `Pattern.Harmonic` is the
   surface semantics — tier-adjacent compatibility in the direction of spreading,
@@ -102,23 +102,6 @@ inductive Domain where
   | foot
   /-- Post-lexical harmony. -/
   | phrase
-  deriving DecidableEq, Repr
-
-/-- The feature types of [ritter-vanderhulst-2024-themes] §1.5; tonal harmony
-    is unattested. -/
-inductive HarmonyType where
-  | palatal
-  | labial
-  | height
-  /-- [ATR] (`Phonology.Feature.atr`); the [ATR]/[RTR] alternative is privative. -/
-  | tongueRoot
-  | tenseLax
-  | nasal
-  /-- Post-velar harmony. -/
-  | emphasis
-  | retroflex
-  /-- Echo or copy harmony, in all features. -/
-  | total
   deriving DecidableEq, Repr
 
 /-! ### Patterns and their surface semantics
