@@ -79,7 +79,7 @@ theorem witnesses_of_enrich_disj {u : Finset (Index W Var Domain)} (hα : α.NEF
 private theorem possFC_on (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (.poss (Formula.disj α β).enrich) s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  Team.poss_inter_ne_sups_subset _ _ _ (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
+  (Team.poss_inter_ne_sups _ _ _).subset (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
 
 /-! ### Free choice (Facts 7, 8 and 9) -/
 

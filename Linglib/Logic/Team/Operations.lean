@@ -35,8 +35,8 @@ disjunction is the pointwise sup `P ⊻ Q` of `Finset α`, so its closure proper
 * `Team.might_eq_sups_univ`: `might P` is the split disjunction of `P ∩ ne` with every team.
 * `Team.flat_inter_ne_sups`: the split disjunction of the non-empty teams in two flat properties
   is the teams in the flat property of the disjunction that have a non-empty part in each.
-* `Team.might_inter_ne_sups_subset`, `Team.poss_inter_ne_sups_subset`: free choice, a team with a
-  non-empty part that splits into a non-empty part in `P` and one in `Q` has a non-empty part in
+* `Team.might_inter_ne_sups`, `Team.poss_inter_ne_sups`: free choice, a team has a non-empty part
+  that splits into a non-empty part in `P` and one in `Q` exactly when it has a non-empty part in
   each, and likewise for the successor sets of its points.
 * `Team.compl_flatPair`, `Team.conj_flatPair`, `Team.disj_flatPair`,
   `Team.map_poss_nec_flatPair`: each bilateral connective sends flat pairs to flat pairs, and so
@@ -313,24 +313,27 @@ theorem flat_sups_flat (p q : α → Prop) : flat p ⊻ flat q = flat fun x ↦ 
 theorem might_eq_sups_univ (P : TeamProperty α) : might P = (P ∩ ne) ⊻ Set.univ :=
   (Set.sups_univ _).symm
 
-theorem inter_ne_sups_inter_ne_subset (P Q : TeamProperty α) :
-    (P ∩ ne) ⊻ (Q ∩ ne) ⊆ might P ∩ might Q := by
-  rintro _ ⟨a, ⟨ha, hane⟩, b, ⟨hb, hbne⟩, rfl⟩
-  exact ⟨mem_might.2 ⟨a, Finset.subset_union_left, hane, ha⟩,
-    mem_might.2 ⟨b, Finset.subset_union_right, hbne, hb⟩⟩
+theorem inter_ne_sups_inter_ne_subset_ne (P Q : TeamProperty α) : (P ∩ ne) ⊻ (Q ∩ ne) ⊆ ne :=
+  fun _ ⟨_, ha, _, _, h⟩ ↦ h ▸ ha.2.mono Finset.subset_union_left
 
-/-- Free choice for the epistemic might operator: a team with a non-empty part that splits into a
-non-empty part in `P` and a non-empty part in `Q` has a non-empty part in each. -/
-theorem might_inter_ne_sups_subset (P Q : TeamProperty α) :
-    might ((P ∩ ne) ⊻ (Q ∩ ne)) ⊆ might P ∩ might Q :=
-  might_min (Set.inter_subset_left.trans (inter_ne_sups_inter_ne_subset P Q))
-    ((isUpperSet_might P).inter (isUpperSet_might Q))
+/-- Free choice for the epistemic might operator: a team has a non-empty part that splits into a
+non-empty part in `P` and a non-empty part in `Q` exactly when it has a non-empty part in each.
+The upper closure of pointwise sups is the intersection of the upper closures. -/
+theorem might_inter_ne_sups (P Q : TeamProperty α) :
+    might ((P ∩ ne) ⊻ (Q ∩ ne)) = might P ∩ might Q := by
+  rw [might, Set.inter_eq_left.2 (inter_ne_sups_inter_ne_subset_ne P Q), upperClosure_sups]
+  rfl
+
+theorem inter_ne_sups_inter_ne_subset (P Q : TeamProperty α) :
+    (P ∩ ne) ⊻ (Q ∩ ne) ⊆ might P ∩ might Q := fun _ ht ↦
+  (might_inter_ne_sups P Q).subset
+    (subset_upperClosure ⟨ht, inter_ne_sups_inter_ne_subset_ne P Q ht⟩)
 
 /-- Free choice for the flat possibility modality. -/
-theorem poss_inter_ne_sups_subset (R : α → Finset α) (P Q : TeamProperty α) :
-    poss R ((P ∩ ne) ⊻ (Q ∩ ne)) ⊆ poss R P ∩ poss R Q := fun _ ht ↦
-  ⟨fun x hx ↦ (might_inter_ne_sups_subset P Q (ht x hx)).1,
-    fun x hx ↦ (might_inter_ne_sups_subset P Q (ht x hx)).2⟩
+theorem poss_inter_ne_sups (R : α → Finset α) (P Q : TeamProperty α) :
+    poss R ((P ∩ ne) ⊻ (Q ∩ ne)) = poss R P ∩ poss R Q := by
+  rw [poss, might_inter_ne_sups]
+  exact Set.ext fun _ ↦ forall₂_and
 
 /-- A team splits into a non-empty part throughout which `p` holds and one throughout which `q`
 holds exactly when `p ∨ q` holds throughout it and it meets both `p` and `q`. -/

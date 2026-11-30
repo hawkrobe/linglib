@@ -576,7 +576,7 @@ theorem free_choice (α β : Formula Atom) :
     (diamond (disj (conj α ne) (conj β ne))).den.pro ⊆ (diamond α).den.pro ∧
       (neg (diamond (disj (conj α ne) (conj β ne)))).den.pro ⊆ (neg (diamond α)).den.pro := by
   refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · exact (Team.might_inter_ne_sups_subset _ _ ht).1
+  · exact ((Team.might_inter_ne_sups _ _).subset ht).1
   · obtain ⟨a, ha, b, rfl, hab⟩ := Set.mem_sups.1 ht.1
     have hat : a = t := by simpa using hab
     exact hat ▸ ha
