@@ -1,7 +1,6 @@
 module
 
-public import Linglib.Pragmatics.RSA.Speaker
-public import Linglib.Pragmatics.RSA.Latent
+public import Linglib.Pragmatics.RSA.Graded
 public import Studies.Cohen1999
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -93,18 +92,16 @@ def thresholdMeaning : Utterance → Set (K × ℝ)
 
 /-- A literal listener of the threshold meaning, with the threshold uniform on the unit interval
 and independent of the kind, believes of the kinds what the interpretation model does. -/
-theorem literalListener_prod_fst_eq_interpretation (h₀ : ∀ k, 0 ≤ prev k) (h₁ : ∀ k, prev k ≤ 1) (u : Utterance) :
+theorem literalListener_prod_fst_eq_interpretation (h₀ : ∀ k, 0 ≤ prev k)
+    (h₁ : ∀ k, prev k ≤ 1) (u : Utterance) :
     (literalListener (μ.prod (volume.restrict (Set.Icc (0 : ℝ) 1)))
         (thresholdMeaning prev) u).fst = interpretation μ prev u := by
   have hmeas : MeasurableSet (thresholdMeaning prev u) := by
     cases u
     · exact measurableSet_lt measurable_snd ((measurable_of_countable prev).comp measurable_fst)
     · exact MeasurableSet.univ
-  rw [literalListener_prod_fst_eq_gradedListener _ _ _ _ hmeas, interpretation, gradedListener,
-    gradedListener, Kernel.ofDensity_apply, Kernel.ofDensity_apply]
-  congr 2
-  funext k
-  congr 1
+  rw [literalListener_prod_fst_eq_gradedListener _ _ _ _ hmeas]
+  refine gradedListener_congr (funext fun k ↦ ?_)
   cases u
   · show (volume.restrict (Set.Icc (0 : ℝ) 1)).real (Set.Iio (prev k)) = prev k
     rw [measureReal_def, volume_restrict_Iio (h₁ k), ENNReal.toReal_ofReal (h₀ k)]
@@ -142,19 +139,9 @@ the mean prevalence of the comparison class. -/
 theorem endorsement_silence_lt_generic_iff {α : ℝ} (hα : 0 < α) (h : ∀ k, 0 ≤ prev k)
     (hk : μ {k} ≠ 0) (hp : 0 < prev k) :
     (endorsement μ prev α k).real {.silence} < (endorsement μ prev α k).real {.generic} ↔
-      meanPrev μ prev < prev k := by
-  have hμ : 0 < μ.real {k} := ENNReal.toReal_pos hk (measure_ne_top _ _)
-  have hm := meanPrev_pos h hk hp
-  have hs : interpretation μ prev .silence {k} ≠ 0 :=
-    gradedListener_apply_singleton_ne_zero_iff.2 ⟨zero_lt_one, hk⟩
-  have hg : interpretation μ prev .generic {k} ≠ 0 :=
-    gradedListener_apply_singleton_ne_zero_iff.2 ⟨hp, hk⟩
-  rw [endorsement, speaker_dirac_real_singleton_lt_iff_log hα hs hg]
-  simp only [Pi.zero_apply, sub_zero]
-  rw [← measureReal_def, ← measureReal_def, interpretation_silence_real_singleton,
-    interpretation_generic_real_singleton h,
-    Real.log_lt_log_iff hμ (div_pos (mul_pos hp hμ) hm), lt_div_iff₀ hm,
-    mul_comm (μ.real {k}), mul_lt_mul_iff_left₀ hμ]
+      meanPrev μ prev < prev k :=
+  speaker_gradedListener_real_singleton_lt_iff (m := degree prev) hα zero_lt_one (fun _ ↦ rfl) h
+    hk hp
 
 /-- The rate at which the speaker endorses the generic is a logistic function of the logarithm
 of the ratio of the kind's prevalence to the mean prevalence of the comparison class. -/
@@ -207,14 +194,10 @@ variable {P kind F}
 theorem meanPrev_map_prevalence (hkind : Measurable kind) :
     meanPrev (P.map kind) (prevalence P kind F) = P.real F := by
   have hfib (k : K) : MeasurableSet (kind ⁻¹' {k}) := hkind (measurableSet_singleton k)
-  have hterm (k : K) : prevalence P kind F k * (P.map kind).real {k} =
-      (P.restrict F (kind ⁻¹' {k})).toReal := by
-    rw [prevalence, measureReal_def, Measure.map_apply hkind (measurableSet_singleton k),
-      ← ENNReal.toReal_mul, cond_mul_eq_inter (hfib k), Measure.restrict_apply (hfib k)]
-  simp_rw [meanPrev, hterm]
-  rw [← ENNReal.toReal_sum fun k _ ↦ measure_ne_top _ _,
-    sum_measure_preimage_singleton _ fun k _ ↦ hfib k, Finset.coe_univ, Set.preimage_univ,
-    Measure.restrict_apply_univ, measureReal_def]
+  simp_rw [meanPrev, prevalence, measureReal_def,
+    Measure.map_apply hkind (measurableSet_singleton _), ← ENNReal.toReal_mul]
+  rw [← ENNReal.toReal_sum fun k _ ↦ ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _),
+    sum_cond_mul_measure_preimage_singleton hfib]
 
 /-- Hearing the generic, the listener holds the distribution of an individual's kind conditioned
 on the individual having the property. -/

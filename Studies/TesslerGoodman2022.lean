@@ -114,11 +114,8 @@ theorem literal_apply (h : ∀ y, a ≤ val y ∧ val y ≤ b) (u : Utterance) :
     · exact measurableSet_lt ((measurable_of_countable val).comp measurable_fst) measurable_snd
     · exact MeasurableSet.univ
   rw [literal, Kernel.fst_apply]
-  refine (literalListener_prod_fst_eq_gradedListener _ _ _ _ hmeas).trans ?_
-  rw [gradedListener, gradedListener, Kernel.ofDensity_apply, Kernel.ofDensity_apply]
-  congr 2
-  funext y
-  congr 1
+  refine (literalListener_prod_fst_eq_gradedListener _ _ _ _ hmeas).trans
+    (gradedListener_congr (funext fun y ↦ ?_))
   cases u
   · show (volume.restrict (Set.Icc a b)).real (Set.Iio (val y)) = val y - a
     rw [measureReal_def, restrict_Icc_Iio (h y).2, ENNReal.toReal_ofReal (sub_nonneg.2 (h y).1)]
@@ -182,27 +179,10 @@ theorem speaker_silence_lt_tall_iff {α : ℝ} (hα : 0 < α) (hab : a < b)
     (speaker α 0 (literal μ val a b) Measure.dirac x).real {.silence} <
         (speaker α 0 (literal μ val a b) Measure.dirac x).real {.tall} ↔
       ∑ y, val y * μ.real {y} < val x := by
-  have hμ : 0 < μ.real {x} := ENNReal.toReal_pos hx (measure_ne_top _ _)
-  have hs : literal μ val a b .silence {x} ≠ 0 := by
-    rw [literal_apply h]
-    exact gradedListener_apply_singleton_ne_zero_iff.2 ⟨sub_pos.2 hab, hx⟩
-  have ht : literal μ val a b .tall {x} ≠ 0 := by
-    rw [literal_apply h]
-    exact gradedListener_apply_singleton_ne_zero_iff.2 ⟨sub_pos.2 hax, hx⟩
-  have hM : 0 < (∑ y, val y * μ.real {y}) - a := by
-    rw [← sum_sub_mul]
-    exact (mul_pos (sub_pos.2 hax) hμ).trans_le <| Finset.single_le_sum
-      (fun y _ ↦ mul_nonneg (sub_nonneg.2 (h y).1) measureReal_nonneg) (Finset.mem_univ x)
-  have hsil : (literal μ val a b .silence).real {x} = μ.real {x} := by
-    rw [literal_apply h, gradedListener_real_singleton (m := degree val a b) (u := .silence)
-      fun _ ↦ (sub_pos.2 hab).le]
-    simp only [degree]
-    rw [← Finset.mul_sum, sum_measureReal_singleton, Finset.coe_univ, probReal_univ, mul_one,
-      mul_div_cancel_left₀ _ (sub_pos.2 hab).ne']
-  rw [speaker_dirac_real_singleton_lt_iff_log hα hs ht]
-  simp only [Pi.zero_apply, sub_zero]
-  rw [← measureReal_def, ← measureReal_def, hsil, literal_tall_real_singleton h,
-    Real.log_lt_log_iff hμ (div_pos (mul_pos (sub_pos.2 hax) hμ) hM), lt_div_iff₀ hM,
-    mul_comm (μ.real {x}), mul_lt_mul_iff_left₀ hμ, sub_lt_sub_iff_right]
+  rw [Kernel.ext (literal_apply h), speaker_gradedListener_real_singleton_lt_iff
+    (m := degree val a b) (u := .tall) (n := .silence) hα (sub_pos.2 hab) (fun _ ↦ rfl)
+    (fun y ↦ sub_nonneg.2 (h y).1) hx (sub_pos.2 hax)]
+  simp only [degree]
+  rw [sum_sub_mul, sub_lt_sub_iff_right]
 
 end TesslerGoodman2022

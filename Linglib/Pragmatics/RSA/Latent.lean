@@ -333,23 +333,12 @@ theorem literalListener_prod_fst [SFinite ν] (hs : MeasurableSet (sem u)) :
   have hmeas (a : A) : MeasurableSet (Prod.fst ⁻¹' {a} : Set (A × B)) :=
     measurable_fst (measurableSet_singleton a)
   have htot : (μ.prod ν) (sem u) = ∑ a, ν (Prod.mk a ⁻¹' sem u) * μ {a} := by
-    simp_rw [← hfib, ← Measure.restrict_apply (hmeas _)]
-    rw [sum_measure_preimage_singleton _ fun a _ ↦ hmeas a, Finset.coe_univ, Set.preimage_univ,
-      Measure.restrict_apply_univ]
+    simp_rw [← hfib]
+    exact (sum_measure_preimage_singleton_inter hmeas _ _).symm
   rw [literalListener_apply' _ _ _ hs]
   refine Measure.ext_of_singleton fun a ↦ ?_
   rw [Measure.fst_apply (measurableSet_singleton a), cond_apply hs, Set.inter_comm, hfib, htot,
     Kernel.ofDensity_apply_singleton, ENNReal.div_eq_inv_mul]
-
-/-- The first marginal of a literal listener against a product prior is the graded listener of
-the probability that the utterance is true at each state. -/
-theorem literalListener_prod_fst_eq_gradedListener [IsFiniteMeasure ν]
-    (hs : MeasurableSet (sem u)) :
-    (literalListener (μ.prod ν) sem u).fst =
-      gradedListener μ (fun u a ↦ ν.real (Prod.mk a ⁻¹' sem u)) u := by
-  rw [literalListener_prod_fst μ ν sem u hs, gradedListener, Kernel.ofDensity_apply,
-    Kernel.ofDensity_apply]
-  simp only [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top _ _)]
 
 end Marginalized
 
