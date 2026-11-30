@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import gen_bibliography_page as gb  # noqa: E402
 import site_shell  # noqa: E402
-from gen_docs_pages import bib_label, match_study  # noqa: E402
+from gen_docs_pages import MATH, TEX, bib_label, match_study  # noqa: E402
 
 PAGE = ROOT / "scripts" / "checks_page"
 # How the Lean departs from an item, said before the notes; an exact statement needs no word.
@@ -90,7 +90,7 @@ def generated(name):
 
 
 def plumbing(module):
-    """Whether a module is example data or its schema, which the wiki shows as a source's
+    """Whether a module is example data or its schema, which the site shows as a source's
     examples and not as a page or a mark in a chart."""
     return module.startswith("Linglib.Data.")
 
@@ -214,7 +214,7 @@ class Site:
         """The examples recorded for a work, by the label its source prints."""
         path = self.data_path(key)
         if path is None:
-            sys.exit(f"wiki: no example data for [{key}]")
+            sys.exit(f"topics: no example data for [{key}]")
         data = json.loads(path.read_text(encoding="utf-8"))
         rows = data["examples"] if isinstance(data, dict) else data
         return {row["source"]["paperLabel"]: row for row in rows
@@ -547,7 +547,15 @@ class Page:
         for mark, value in fill.items():
             assert page.count(mark) == 1, f"the template needs exactly one {mark}"
             page = page.replace(mark, value)
-        return page
+        return with_math(page, h1 + "\n".join(body) + aside)
+
+
+def with_math(page, prose):
+    """The page loading MathJax if its text has mathematics, as the docs pages do."""
+    if TEX.search(re.sub(r"<code>.*?</code>", "", prose, flags=re.S)):
+        assert page.count("</head>") == 1, "the page needs exactly one </head>"
+        page = page.replace("</head>", MATH + "\n</head>")
+    return page
 
 
 def people(credit):
@@ -637,7 +645,7 @@ def inferred(page, key, labels, count):
     for label in (x.strip() for x in labels.split(";")):
         rows = page.site.inferences(key).get(label)
         if not rows:
-            sys.exit(f"wiki: [{key}] has no inference {label}")
+            sys.exit(f"topics: [{key}] has no inference {label}")
         both = (len(rows) == 2 and all(r["label"] == "entailment" for r in rows)
                 and rows[0]["premises"] == [rows[1]["hypothesis"]]
                 and rows[1]["premises"] == [rows[0]["hypothesis"]])
@@ -660,7 +668,7 @@ def drawn(page, key, labels, count):
     for label in (x.strip() for x in labels.split(";")):
         row = page.site.rows(key).get(label)
         if row is None:
-            sys.exit(f"wiki: [{key}] has no example {label}")
+            sys.exit(f"topics: [{key}] has no example {label}")
         count[0] += 1
         under = (f'<p class="exr">\u2018{esc(row["translation"])}\u2019</p>'
                  if row.get("translation") else "")
@@ -822,11 +830,11 @@ def declaration(site, page, x, count, panel):
 
 
 def load_topics():
-    """The topics of `wiki/`: each a title and its articles in order, an article a title
+    """The topics of `topics/`: each a title and its articles in order, an article a title
     and the files or sections of files it draws on, a section written
     `Module#Heading`."""
     topics = []
-    for path in sorted((ROOT / "wiki").glob("*.toml")):
+    for path in sorted((ROOT / "topics").glob("*.toml")):
         with open(path, "rb") as f:
             topics.append(dict(tomllib.load(f), slug=path.stem))
     return topics
@@ -837,7 +845,7 @@ def section(site, ref):
     heading it names to the next heading of that level or above."""
     module, _, heading = ref.partition("#")
     if module not in site.shown:
-        sys.exit(f"wiki: {module} has no text")
+        sys.exit(f"topics: {module} has no text")
     if not heading:
         return module, 0, float("inf")
     start = level = None
@@ -850,7 +858,7 @@ def section(site, ref):
         elif start is not None and len(m.group(1)) <= level:
             return module, start, d["line"]
     if start is None:
-        sys.exit(f"wiki: {module} has no section headed {heading!r}")
+        sys.exit(f"topics: {module} has no section headed {heading!r}")
     return module, start, float("inf")
 
 
@@ -870,7 +878,7 @@ def check_topics(site, topics):
                         for d, n in at.items() if d in site.nodes
                         for u in site.nodes[d]["uses"] if at.get(u, -1) > n})
         if ahead:
-            sys.exit(f"wiki/{topic['slug']}.toml is out of order:\n" + "\n".join(ahead))
+            sys.exit(f"topics/{topic['slug']}.toml is out of order:\n" + "\n".join(ahead))
 
 
 def slug(title):
@@ -1045,7 +1053,7 @@ def module_page(site, module, sha):
 
 
 def simple_page(site, path, title, crumbs, lede, body, sha):
-    """A page of lists: the wiki's front page, a topic's contents, the list of files."""
+    """A page of lists: the front page of the topics, a topic's contents, the list of files."""
     page = site_shell.render((PAGE / "index.html").read_text(encoding="utf-8"),
                              "../" * path.count("/"), "Docs", sha)
     fill = {"<!--TITLE-->": esc(title), "<!--H1-->": esc(title), "<!--CRUMBS-->": crumbs,
@@ -1054,7 +1062,7 @@ def simple_page(site, path, title, crumbs, lede, body, sha):
     for mark, value in fill.items():
         assert page.count(mark) == 1, f"the index needs exactly one {mark}"
         page = page.replace(mark, value)
-    return path, page
+    return path, with_math(page, (lede or "") + "\n".join(body))
 
 
 def first_sentence(doc):
@@ -1069,7 +1077,7 @@ def lead(site, topic):
     topic is said to be about is what the library says."""
     module = topic["lead"]
     if module not in site.texts:
-        sys.exit(f"wiki: {module}, the lead of {topic['slug']}, has no text")
+        sys.exit(f"topics: {module}, the lead of {topic['slug']}, has no text")
     doc = min(site.texts[module]["docs"], key=lambda d: d["line"])["doc"]
     paragraphs = [p for p in re.split(r"\n\s*\n", doc.strip()) if not p.lstrip().startswith("#")]
     return first_sentence(paragraphs[0]) if paragraphs else ""

@@ -34,7 +34,7 @@ before it is named. What no cone reaches is not listed. `Core/` is left out: lik
 the bar a chart stands on, and a link to one of its declarations lands in the API docs. `/docs/` lists the topics and the
 papers and links the list of files at `/docs/files/`; a topic's pages are under
 `/docs/topics/`. The addresses these pages had under `/wiki/` forward to them. A file without a
-text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `wiki/`: its
+text keeps the page `gen_docs_pages.py` or doc-gen4 wrote. A topic is a file of `topics/`: its
 articles in an order to read them in, each drawing on files or on sections of files, and its
 categories, each a list of declarations of one type with a page of everything stated about each.
 The generator refuses an order in which an article states something in terms of a later one. A
