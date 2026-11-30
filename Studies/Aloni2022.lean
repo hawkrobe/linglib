@@ -65,7 +65,7 @@ theorem not_support_enrich_oneSuccessor : ¬ support oneSuccessor possAOrB.enric
 /-- Figure 4(b): with both disjuncts possible, the state supports the enriched `[◇(a ∨ b)]⁺`. -/
 theorem support_enrich_twoSuccessors : support twoSuccessors possAOrB.enrich {.ab} := by
   refine ⟨mem_poss.2 fun w hw ↦ ⟨{.a, .b}, ?_, Finset.insert_nonempty _ _,
-    ⟨?_, Finset.insert_nonempty _ _⟩⟩, Finset.singleton_nonempty _⟩
+    ⟨?_, support_ne.2 (Finset.insert_nonempty _ _)⟩⟩, support_ne.2 (Finset.singleton_nonempty _)⟩
   · obtain rfl : w = .ab := by simpa using hw
     simp [twoSuccessors]
   · exact support_disj.2 ⟨{.a}, by simp [Formula.enrich, twoSuccessors, val], {.b},

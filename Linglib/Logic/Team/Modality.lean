@@ -8,7 +8,7 @@ public import Linglib.Logic.Team.Connectives
 A relation on the points, given as the finite set `R x` of successors of each point `x`, lifts to
 operations on team properties. The flat modalities ask something of the successor set of each
 point of a team: `Team.nec R P` that it be in `P`, and `Team.poss R P` that it have a non-empty
-part in `P`, so that `poss R P = nec R (might P)`.
+part in `P`, so that `poss R P` is `nec R` of the upper closure of the non-empty teams of `P`.
 
 ## Main definitions
 
@@ -20,7 +20,7 @@ part in `P`, so that `poss R P = nec R (might P)`.
 
 * `Team.nec_flat`, `Team.poss_flat`: on a flat property each modality is the flat property of the
   classical modality.
-* `Team.poss_inter_ne_sups`: free choice for the flat possibility modality.
+* `Team.poss_sups_diff_empty`: free choice for the flat possibility modality.
 
 ## References
 
@@ -47,15 +47,16 @@ def nec (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
 /-- The flat possibility modality holds of a team when each of its points has a non-empty set of
 successors in `P`: it is `nec` of the teams with a non-empty part in `P`. -/
 def poss (R : α → Finset α) (P : TeamProperty α) : TeamProperty α :=
-  nec R (might P)
+  nec R ↑(upperClosure (P \ {∅}))
 
 @[simp] theorem mem_nec : t ∈ nec R P ↔ ∀ x ∈ t, R x ∈ P := Iff.rfl
 
 @[simp] theorem mem_poss : t ∈ poss R P ↔ ∀ x ∈ t, ∃ s ⊆ R x, s.Nonempty ∧ s ∈ P :=
-  forall₂_congr fun _ _ ↦ mem_might
+  forall₂_congr fun _ _ ↦ mem_upperClosure_diff_empty
 
 theorem poss_mono (h : P ⊆ Q) : poss R P ⊆ poss R Q :=
-  fun _ ht x hx ↦ might_mono h (ht x hx)
+  fun _ ht x hx ↦ upperClosure_min ((Set.sdiff_subset_sdiff_left h).trans subset_upperClosure)
+    (upperClosure _).upper (ht x hx)
 
 theorem nec_inter (R : α → Finset α) (P Q : TeamProperty α) :
     nec R (P ∩ Q) = nec R P ∩ nec R Q :=
@@ -89,7 +90,8 @@ theorem IsStateBased.isIndisputable (h : IsStateBased R t) : IsIndisputable R t 
 
 /-- On a team that a state-based relation sends each point to, having a non-empty part in `P` is
 a possibility of `P`. -/
-theorem IsStateBased.mem_poss (h : IsStateBased R t) (ht : t ∈ might P) : t ∈ poss R P :=
+theorem IsStateBased.mem_poss (h : IsStateBased R t) (ht : t ∈ upperClosure (P \ {∅})) :
+    t ∈ poss R P :=
   mem_nec.2 fun w hw ↦ (h w hw).symm ▸ ht
 
 /-- Under an indisputable relation, a possibility throughout a non-empty part of a team is a
@@ -119,9 +121,12 @@ theorem isIdeal_poss (R : α → Finset α) (P : TeamProperty α) : Order.IsIdea
 
 /-! ### Free choice -/
 
-/-- Free choice for the flat possibility modality. -/
-theorem poss_inter_ne_sups (R : α → Finset α) (P Q : TeamProperty α) :
-    poss R ((P ∩ ne) ⊻ (Q ∩ ne)) = poss R P ∩ poss R Q := by
-  rw [poss, might_inter_ne_sups, nec_inter]; rfl
+/-- Free choice for the flat possibility modality: each point of a team has a non-empty set of
+successors that splits into a non-empty part in `P` and one in `Q` exactly when it has a
+non-empty set of successors in each. -/
+theorem poss_sups_diff_empty (R : α → Finset α) (P Q : TeamProperty α) :
+    poss R ((P \ {∅}) ⊻ (Q \ {∅})) = poss R P ∩ poss R Q := by
+  rw [poss, Set.sdiff_singleton_eq_self (empty_notMem_sups_diff_empty P _), upperClosure_sups,
+    UpperSet.coe_sup, nec_inter]; rfl
 
 end Team

@@ -59,8 +59,8 @@ variable [DecidableEq W] {M : KripkeModel W Atom} {φ ψ : Formula Atom} {s : Fi
 
 theorem nonempty_of_support_enrich (h : support M φ.enrich s) : s.Nonempty := by
   cases φ with
-  | ne => exact h
-  | _ => exact h.2
+  | ne => exact support_ne.1 h
+  | _ => exact Finset.nonempty_iff_ne_empty.2 h.2
 
 /-- Enrichment strengthens a classical formula in both polarities ([aloni-2022] Fact 1). -/
 theorem den_enrich_kLE (h : φ.IsClassical) : φ.enrich.den M ≤ₖ φ.den M := by
@@ -89,9 +89,9 @@ theorem antiSupport_of_antiSupport_enrich (h : φ.IsClassical) (hs : antiSupport
 disjunct with a non-empty state supporting the other. -/
 theorem pro_enrich_disj_subset (hφ : φ.IsClassical) (hψ : ψ.IsClassical) :
     ((Formula.disj φ ψ).enrich.den M).pro ⊆
-      ((φ.den M).pro ∩ ne) ⊻ ((ψ.den M).pro ∩ ne) := fun _ h ↦
-  Set.sups_subset (s₂ := (φ.den M).pro ∩ ne) (t₂ := (ψ.den M).pro ∩ ne)
-    (fun _ h ↦ ⟨support_of_support_enrich hφ h, nonempty_of_support_enrich h⟩)
-    (fun _ h ↦ ⟨support_of_support_enrich hψ h, nonempty_of_support_enrich h⟩) h.1
+      ((φ.den M).pro \ {∅}) ⊻ ((ψ.den M).pro \ {∅}) := fun _ h ↦
+  Set.sups_subset (s₂ := (φ.den M).pro \ {∅}) (t₂ := (ψ.den M).pro \ {∅})
+    (fun _ h ↦ ⟨support_of_support_enrich hφ h, (nonempty_of_support_enrich h).ne_empty⟩)
+    (fun _ h ↦ ⟨support_of_support_enrich hψ h, (nonempty_of_support_enrich h).ne_empty⟩) h.1
 
 end Bilateral

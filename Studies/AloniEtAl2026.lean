@@ -35,8 +35,9 @@ of $p \lor p \models p$ fails.
 Truth sets are mathlib's operations on `Set S`: $\langle\mathrm{sup}\rangle$ is `⊻`,
 $\langle\mathrm{sup}^*\rangle$ is `supClosure`, and `MIL.P` is `upperClosure`, the inexact
 verification of truthmaker semantics. Support and antisupport form a pair in the product bilattice
-`⊙`, as do verifiers and falsifiers. BSL's `♦` is the epistemic might operator `Team.might`, whose
-support clause is the disjunction clause with every team as second argument, as `P` is
+`⊙`, as do verifiers and falsifiers. BSL's `♦` is the epistemic might operator, the upper closure
+of the non-empty teams, whose support clause is the disjunction clause with every team as second
+argument, as `P` is
 $\langle\mathrm{sup}\rangle\varphi\top$. The forth condition is proved from `Defines.of_le`, without
 the paper's decomposition of a point into parts defining valuations; only the back condition and
 the atomic cases use the decomposition. The fullness model is the whole powerset rather than that
@@ -156,11 +157,11 @@ set of teams antisupporting it. A team supports `♦φ` when a nonempty subteam 
 def den : Formula Atom → Team.TeamProperty (Atom → Bool) ⊙ Team.TeamProperty (Atom → Bool)
   | atom p => Team.flatPair (· p = true)
   | bot => .mk {∅} Set.univ
-  | ne => .mk Team.ne {∅}
+  | ne => .mk {∅}ᶜ {∅}
   | neg φ => (φ.den)ᶜ
   | disj φ ψ => Team.disj φ.den ψ.den
   | conj φ ψ => Team.conj φ.den ψ.den
-  | diamond φ => .mk (Team.might φ.den.pro) φ.den.con
+  | diamond φ => .mk ↑(upperClosure (φ.den.pro \ {∅})) φ.den.con
 
 end Formula
 
@@ -480,7 +481,9 @@ theorem mem_den_tr (φ : Formula Atom) (hy : y ∈ den V gamma) :
   | atom p =>
     exact ⟨mem_den_lit_iff_G_mem hy, (mem_den_lit_iff_G_mem hy).trans (by simp [Formula.den])⟩
   | bot => exact ⟨mem_den_neNeg_iff_G_eq_empty hy, iff_of_true (by simp [Formula.trNeg]) trivial⟩
-  | ne => exact ⟨mem_den_nePos_iff_G_nonempty hy, mem_den_neNeg_iff_G_eq_empty hy⟩
+  | ne =>
+    exact ⟨(mem_den_nePos_iff_G_nonempty hy).trans Finset.nonempty_iff_ne_empty,
+      mem_den_neNeg_iff_G_eq_empty hy⟩
   | neg φ ih => exact (ih hy).symm
   | disj φ ψ ih₁ ih₂ =>
     exact ⟨mem_sups_iff hy (fun _ hz ↦ (ih₁ hz).1) fun _ hz ↦ (ih₂ hz).1,
@@ -490,10 +493,12 @@ theorem mem_den_tr (φ : Formula Atom) (hy : y ∈ den V gamma) :
       mem_sups_iff hy (fun _ hz ↦ (ih₁ hz).2) fun _ hz ↦ (ih₂ hz).2⟩
   | diamond φ ih =>
     refine ⟨?_, (ih hy).2⟩
-    change y ∈ den V (.and nePos φ.trPos) ⊻ den V .top ↔ G V y ∈ Team.might φ.den.pro
-    rw [MIL.den_top, Team.might_eq_sups_univ]
-    exact mem_sups_iff hy (fun z hz ↦ MIL.mem_den_and.trans <|
-      (and_congr (mem_den_nePos_iff_G_nonempty hz) (ih hz).1).trans and_comm) fun _ _ ↦ by simp
+    change y ∈ den V (.and nePos φ.trPos) ⊻ den V .top ↔
+      G V y ∈ (↑(upperClosure (φ.den.pro \ {∅})) : Set (Finset (Atom → Bool)))
+    rw [MIL.den_top, ← Set.sups_univ]
+    exact mem_sups_iff hy (fun z hz ↦ MIL.mem_den_and.trans <| (and_congr
+      ((mem_den_nePos_iff_G_nonempty hz).trans Finset.nonempty_iff_ne_empty) (ih hz).1).trans
+        and_comm) fun _ _ ↦ by simp
 
 end Distrib
 
@@ -578,7 +583,9 @@ theorem free_choice (α β : Formula Atom) :
     (diamond (disj (conj α ne) (conj β ne))).den.pro ⊆ (diamond α).den.pro ∧
       (neg (diamond (disj (conj α ne) (conj β ne)))).den.pro ⊆ (neg (diamond α)).den.pro := by
   refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · exact ((Team.might_inter_ne_sups _ _).subset ht).1
+  · obtain ⟨s, hst, -, hs⟩ := Team.mem_upperClosure_diff_empty.1 ht
+    obtain ⟨a, ha, b, -, rfl⟩ := Set.mem_sups.1 hs
+    exact mem_upperClosure.2 ⟨a, ha, le_sup_left.trans hst⟩
   · obtain ⟨a, ha, b, rfl, hab⟩ := Set.mem_sups.1 ht.1
     have hat : a = t := by simpa using hab
     exact hat ▸ ha
@@ -594,7 +601,8 @@ theorem den_disj_neg_ne {p q : Atom} (hpq : p ≠ q) :
       (disj (conj (atom p) ne) (neg (conj (atom p) ne))).den.pro :=
     Set.mem_sups.2 ⟨{v}, ⟨by simp [Formula.den, v], by simp [Formula.den]⟩, ∅,
       Set.mem_sups.2 ⟨∅, by simp [Formula.den], ∅, rfl, rfl⟩, by simp⟩
-  obtain ⟨a, ⟨ha, w, hw⟩, b, -, hab⟩ := Set.mem_sups.1 (h ▸ hv)
+  obtain ⟨a, ⟨ha, hane⟩, b, -, hab⟩ := Set.mem_sups.1 (h ▸ hv)
+  obtain ⟨w, hw⟩ := Finset.nonempty_iff_ne_empty.2 hane
   have hwv : w = v := Finset.mem_singleton.1 (hab ▸ Finset.mem_union_left b hw)
   exact hpq.symm (by simpa [hwv, v] using ha w hw)
 
@@ -610,7 +618,8 @@ theorem supClosed_ordConnected_den (φ : Formula Atom) :
     exact ⟨⟨supClosed_singleton, Set.ordConnected_singleton⟩, supClosed_univ,
       Set.ordConnected_univ⟩
   | ne =>
-    exact ⟨⟨Team.supClosed_ne, Team.ordConnected_ne⟩, supClosed_singleton,
+    exact ⟨⟨Team.isUpperSet_compl_empty.supClosed, Team.isUpperSet_compl_empty.ordConnected⟩,
+      supClosed_singleton,
       Set.ordConnected_singleton⟩
   | neg φ ih => exact ⟨ih.2, ih.1⟩
   | disj φ ψ ih₁ ih₂ =>
@@ -620,8 +629,8 @@ theorem supClosed_ordConnected_den (φ : Formula Atom) :
     exact ⟨⟨ih₁.1.1.inter ih₂.1.1, ih₁.1.2.inter ih₂.1.2⟩,
       ih₁.2.1.sups ih₂.2.1, ih₁.2.2.sups ih₂.2.2 ih₁.2.1 ih₂.2.1⟩
   | diamond φ ih =>
-    exact ⟨⟨fun a ha b _ ↦ Team.isUpperSet_might _ le_sup_left ha,
-      (Team.isUpperSet_might _).ordConnected⟩, ih.2⟩
+    exact ⟨⟨fun a ha b _ ↦ (upperClosure _).upper le_sup_left ha,
+      (upperClosure _).upper.ordConnected⟩, ih.2⟩
 
 -- footnote 11: the support sets of BSL are regular propositions in Fine's sense
 theorem isRegular_den [DecidableEq Atom] (φ : Formula Atom) :

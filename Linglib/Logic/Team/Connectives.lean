@@ -8,38 +8,40 @@ public import Linglib.Logic.Team.Closure
 # Atoms and connectives of team logics
 
 A propositional team logic is given by a choice of atoms and connectives, each an operation on
-team properties. This file defines the ones that need no relation on the points and records the
-closure properties of each.
+team properties. This file defines the flat property of a property of points and records how the
+connectives that need no relation on the points act on it. The others are mathlib's operations
+on sets in the lattice `Finset α`:
 
-The atoms are `Team.flat p`, the teams throughout which `p` holds; the non-emptiness atom
-`Team.ne`; and `{∅}`, the meaning of `⊥`. Conjunction is intersection and the Boolean disjunction
-is union. The tensor disjunction of `P` and `Q`, also called split disjunction, holds of the
-unions of a team in `P` with a team in `Q`: it is the pointwise sup `P ⊻ Q` in the lattice of
-teams. The epistemic might operator `Team.might P` holds of the teams with a non-empty part in
-`P`.
+* the non-emptiness atom `NE` is `{∅}ᶜ`, and `⊥` is `{∅}`;
+* conjunction is `∩` and the Boolean disjunction is `∪`;
+* the tensor disjunction of `P` and `Q`, also called split disjunction, holds of the unions of a
+  team in `P` with a team in `Q`: it is the pointwise sup `P ⊻ Q`;
+* the non-empty teams of `P` are `P \ {∅}`;
+* the epistemic might operator, which holds of the teams with a non-empty part in `P`, is the
+  upper closure `upperClosure (P \ {∅})`.
+
+Free choice is then mathlib's `upperClosure_sups`: the upper closure of the pointwise sups of two
+sets is the intersection of their upper closures, so a team has a non-empty part that splits into
+a non-empty part in `P` and one in `Q` exactly when it has a non-empty part in each.
 
 ## Main definitions
 
 * `Team.flat`: the flat property of a property of points.
-* `Team.ne`: the non-emptiness atom.
-* `Team.might`: the epistemic might operator.
 
 ## Main results
 
 * `Team.isIdeal_flat`: `flat p` is an ideal of teams, that is, flat.
 * `Team.flat_inf`, `Team.flat_sups_flat`: on flat properties, conjunction and the tensor
   disjunction are the flat properties of the conjunction and the disjunction.
-* `Team.might_eq_sups_univ`: `might P` is the tensor disjunction of `P ∩ ne` with every team.
-* `Team.might_inter_ne_sups`: free choice, a team has a non-empty part that splits into a
-  non-empty part in `P` and one in `Q` exactly when it has a non-empty part in each.
+* `Team.mem_upperClosure_diff_empty`: a team is in the upper closure of the non-empty teams of
+  `P` exactly when it has a non-empty part in `P`.
 
 ## Implementation notes
 
-The tensor disjunction is written `P ⊻ Q` and not given a name of its own, so that the lemmas
-about pointwise sups apply to it. The tensor disjunction `(P ∩ ne) ⊻ (Q ∩ ne)` of the non-empty
-teams is the non-empty part of the nonempty disjunction of Yang and Väänänen, which also holds of
-the empty team. Points are left abstract: valuations for the propositional logics, worlds for the
-modal ones, indices of a world and an assignment for the first-order ones.
+Points are left abstract: valuations for the propositional logics, worlds for the modal ones,
+indices of a world and an assignment for the first-order ones. The tensor disjunction
+`(P \ {∅}) ⊻ (Q \ {∅})` of the non-empty teams is the non-empty part of the nonempty disjunction of
+Yang and Väänänen, which also holds of the empty team.
 
 ## References
 
@@ -56,18 +58,13 @@ namespace Team
 
 variable {α : Type*} {p q : α → Prop} {P Q : TeamProperty α} {t : Finset α}
 
-/-! ### The atoms -/
+/-! ### Flat properties -/
 
 /-- `flat p` holds of the teams all of whose points satisfy `p`. Atoms, and every flat
 connective, define such properties. -/
 def flat (p : α → Prop) : TeamProperty α := {t | ∀ x ∈ t, p x}
 
-/-- The non-emptiness atom `NE` holds of the non-empty teams. -/
-def ne : TeamProperty α := {t | t.Nonempty}
-
 @[simp] theorem mem_flat : t ∈ flat p ↔ ∀ x ∈ t, p x := Iff.rfl
-
-@[simp] theorem mem_ne : t ∈ (ne : TeamProperty α) ↔ t.Nonempty := Iff.rfl
 
 theorem flat_inf (p q : α → Prop) : flat (p ⊓ q) = flat p ∩ flat q :=
   Set.ext fun _ ↦ by simp [flat, forall_and]
@@ -86,29 +83,17 @@ theorem empty_mem_flat (p : α → Prop) : ∅ ∈ flat p :=
 theorem ordConnected_flat (p : α → Prop) : (flat p).OrdConnected :=
   (isLowerSet_flat p).ordConnected
 
-theorem isUpperSet_ne : IsUpperSet (ne : TeamProperty α) := fun _ _ hst hs ↦ hs.mono hst
+/-! ### Non-empty teams -/
 
-theorem ordConnected_ne : (ne : TeamProperty α).OrdConnected := isUpperSet_ne.ordConnected
+theorem isUpperSet_compl_empty : IsUpperSet ({∅}ᶜ : TeamProperty α) :=
+  fun _ _ hst hs h ↦ hs (Finset.subset_empty.1 (h ▸ hst))
 
-/-! ### The epistemic might operator -/
-
-/-- The epistemic might operator holds of the teams with a non-empty part in `P`
-([anttila-knudstorp-2025]). -/
-def might (P : TeamProperty α) : TeamProperty α := ↑(upperClosure (P ∩ ne))
-
-@[simp] theorem mem_might : t ∈ might P ↔ ∃ s ⊆ t, s.Nonempty ∧ s ∈ P :=
-  ⟨fun ⟨s, ⟨hP, hne⟩, hs⟩ ↦ ⟨s, hs, hne, hP⟩, fun ⟨s, hs, hne, hP⟩ ↦ ⟨s, ⟨hP, hne⟩, hs⟩⟩
-
-theorem isUpperSet_might (P : TeamProperty α) : IsUpperSet (might P) := (upperClosure _).upper
-
-theorem might_union (P Q : TeamProperty α) : might (P ∪ Q) = might P ∪ might Q := by
-  rw [might, might, might, Set.union_inter_distrib_right, upperClosure_union, UpperSet.coe_inf]
-
-theorem might_min {U : TeamProperty α} (h : P ∩ ne ⊆ U) (hU : IsUpperSet U) : might P ⊆ U :=
-  upperClosure_min h hU
-
-theorem might_mono (h : P ⊆ Q) : might P ⊆ might Q :=
-  might_min (fun _ ht ↦ mem_might.2 ⟨_, subset_rfl, ht.2, h ht.1⟩) (isUpperSet_might Q)
+/-- A team is in the upper closure of the non-empty teams of `P` exactly when it has a non-empty
+part in `P`. -/
+theorem mem_upperClosure_diff_empty :
+    t ∈ upperClosure (P \ {∅}) ↔ ∃ s ⊆ t, s.Nonempty ∧ s ∈ P :=
+  ⟨fun ⟨s, hs, hst⟩ ↦ ⟨s, hst, Finset.nonempty_iff_ne_empty.2 hs.2, hs.1⟩,
+    fun ⟨s, hst, hne, hs⟩ ↦ ⟨s, ⟨hs, hne.ne_empty⟩, hst⟩⟩
 
 theorem exists_nonempty_subset_forall_iff (u : Finset α) (p : α → Prop) :
     (∃ t ⊆ u, t.Nonempty ∧ ∀ x ∈ t, p x) ↔ ∃ x ∈ u, p x where
@@ -116,11 +101,6 @@ theorem exists_nonempty_subset_forall_iff (u : Finset α) (p : α → Prop) :
   mpr := fun ⟨x, hxu, hx⟩ ↦
     ⟨{x}, Finset.singleton_subset_iff.mpr hxu, Finset.singleton_nonempty x,
       fun _ hy ↦ Finset.mem_singleton.mp hy ▸ hx⟩
-
-theorem mem_might_flat : t ∈ might (flat p) ↔ ∃ x ∈ t, p x :=
-  mem_might.trans (exists_nonempty_subset_forall_iff t p)
-
-/-! ### Closure properties of the atoms -/
 
 variable [DecidableEq α]
 
@@ -130,8 +110,6 @@ theorem supClosed_flat (p : α → Prop) : SupClosed (flat p) :=
 /-- The teams throughout which `p` holds form an ideal of teams. -/
 theorem isIdeal_flat (p : α → Prop) : Order.IsIdeal (flat p) :=
   ⟨isLowerSet_flat p, ⟨∅, empty_mem_flat p⟩, (supClosed_flat p).directedOn⟩
-
-theorem supClosed_ne : SupClosed (ne : TeamProperty α) := isUpperSet_ne.supClosed
 
 /-! ### The tensor disjunction -/
 
@@ -148,27 +126,8 @@ theorem mem_flat_sups_flat : t ∈ flat p ⊻ flat q ↔ ∀ x ∈ t, p x ∨ q 
 theorem flat_sups_flat (p q : α → Prop) : flat p ⊻ flat q = flat (p ⊔ q) :=
   Set.ext fun _ ↦ mem_flat_sups_flat
 
-/-- A team has a non-empty part in `P` exactly when it splits into such a part and a remainder:
-`might P` is `(P ∧ NE) ∨ ⊤`. -/
-theorem might_eq_sups_univ (P : TeamProperty α) : might P = (P ∩ ne) ⊻ Set.univ :=
-  (Set.sups_univ _).symm
-
-/-! ### Free choice -/
-
-theorem inter_ne_sups_inter_ne_subset_ne (P Q : TeamProperty α) : (P ∩ ne) ⊻ (Q ∩ ne) ⊆ ne :=
-  fun _ ⟨_, ha, _, _, h⟩ ↦ h ▸ ha.2.mono Finset.subset_union_left
-
-/-- Free choice for the epistemic might operator: a team has a non-empty part that splits into a
-non-empty part in `P` and a non-empty part in `Q` exactly when it has a non-empty part in each.
-The upper closure of pointwise sups is the intersection of the upper closures. -/
-theorem might_inter_ne_sups (P Q : TeamProperty α) :
-    might ((P ∩ ne) ⊻ (Q ∩ ne)) = might P ∩ might Q := by
-  rw [might, Set.inter_eq_left.2 (inter_ne_sups_inter_ne_subset_ne P Q), upperClosure_sups]
-  rfl
-
-theorem inter_ne_sups_inter_ne_subset (P Q : TeamProperty α) :
-    (P ∩ ne) ⊻ (Q ∩ ne) ⊆ might P ∩ might Q := fun _ ht ↦
-  (might_inter_ne_sups P Q).subset
-    (subset_upperClosure ⟨ht, inter_ne_sups_inter_ne_subset_ne P Q ht⟩)
+/-- The union of a non-empty team with any team is non-empty. -/
+theorem empty_notMem_sups_diff_empty (P Q : TeamProperty α) : ∅ ∉ (P \ {∅}) ⊻ Q :=
+  fun ⟨_, ha, _, _, h⟩ ↦ ha.2 (Finset.subset_empty.1 (h ▸ Finset.subset_union_left))
 
 end Team

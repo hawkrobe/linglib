@@ -65,8 +65,8 @@ variable {W Domain : Type*} [DecidableEq W] [DecidableEq Var] [Fintype Var]
 
 theorem nonempty_of_support_enrich (h : support M φ.enrich s) : s.Nonempty := by
   cases φ with
-  | ne => exact h
-  | _ => exact h.2
+  | ne => exact Finset.nonempty_iff_ne_empty.2 h
+  | _ => exact Finset.nonempty_iff_ne_empty.2 h.2
 
 /-- Only the empty state anti-supports `NE`, so anti-support of `φ ∧ NE` reduces to
 anti-support of `φ`. -/
@@ -124,7 +124,7 @@ theorem support_enrich_nec_iff (M : Model W Domain Const Pred) (φ : Formula Var
     support M φ.nec.enrich s ↔
       (∀ i ∈ s, support M φ.enrich (State.modalLift (M.access i.world) i.assign)) ∧
         s.Nonempty :=
-  and_congr_left fun _ ↦ (antiSupport_conj_ne M _ s).trans <|
-    forall₂_congr fun _ _ ↦ antiSupport_conj_ne M _ _
+  and_congr ((antiSupport_conj_ne M _ s).trans <|
+    forall₂_congr fun _ _ ↦ antiSupport_conj_ne M _ _) Finset.nonempty_iff_ne_empty.symm
 
 end Bilateral.FirstOrder

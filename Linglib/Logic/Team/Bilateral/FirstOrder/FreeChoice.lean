@@ -63,23 +63,23 @@ variable {α β : Formula Var Const Pred} {s : Finset (Index W Var Domain)}
 open scoped SetFamily in
 private theorem pro_enrich_disj_subset (hα : α.NEFree) (hβ : β.NEFree) :
     ((Formula.disj α β).enrich.den M).pro ⊆
-      ((α.den M).pro ∩ Team.ne) ⊻ ((β.den M).pro ∩ Team.ne) := fun _ h ↦
-  Set.sups_subset (s₂ := (α.den M).pro ∩ Team.ne) (t₂ := (β.den M).pro ∩ Team.ne)
-    (fun _ h ↦ ⟨support_of_support_enrich hα h, nonempty_of_support_enrich h⟩)
-    (fun _ h ↦ ⟨support_of_support_enrich hβ h, nonempty_of_support_enrich h⟩) h.1
+      ((α.den M).pro \ {∅}) ⊻ ((β.den M).pro \ {∅}) := fun _ h ↦
+  Set.sups_subset (s₂ := (α.den M).pro \ {∅}) (t₂ := (β.den M).pro \ {∅})
+    (fun _ h ↦ ⟨support_of_support_enrich hα h, (nonempty_of_support_enrich h).ne_empty⟩)
+    (fun _ h ↦ ⟨support_of_support_enrich hβ h, (nonempty_of_support_enrich h).ne_empty⟩) h.1
 
 /-- An enriched split disjunction yields a non-empty substate supporting each disjunct. This is the
 shared core of the free-choice facts. -/
 theorem witnesses_of_enrich_disj {u : Finset (Index W Var Domain)} (hα : α.NEFree)
     (hβ : β.NEFree) (h : support M (Formula.disj α β).enrich u) :
     (∃ t ⊆ u, t.Nonempty ∧ support M α t) ∧ ∃ t ⊆ u, t.Nonempty ∧ support M β t :=
-  have h' := Team.inter_ne_sups_inter_ne_subset _ _ (pro_enrich_disj_subset M hα hβ h)
-  ⟨Team.mem_might.1 h'.1, Team.mem_might.1 h'.2⟩
+  have h' := Set.sups_subset_inter_upperClosure _ _ (pro_enrich_disj_subset M hα hβ h)
+  ⟨Team.mem_upperClosure_diff_empty.1 h'.1, Team.mem_upperClosure_diff_empty.1 h'.2⟩
 
 private theorem possFC_on (hα : α.NEFree) (hβ : β.NEFree)
     (h : support M (.poss (Formula.disj α β).enrich) s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  (Team.poss_inter_ne_sups _ _ _).subset (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
+  (Team.poss_sups_diff_empty _ _ _).subset (Team.poss_mono (pro_enrich_disj_subset M hα hβ) h)
 
 /-! ### Free choice (Facts 7, 8 and 9) -/
 
@@ -165,9 +165,9 @@ theorem ignorance {P Q : Pred} {c₁ c₂ : Const} (hSB : IsStateBased M.access 
     support M (.poss (.predc Q c₂)) s := by
   obtain ⟨t₁, h₁, t₂, h₂, hsplit⟩ := h.1
   exact ⟨poss_predc_of_stateBased M hSB (le_sup_left.trans_eq hsplit)
-      h₁.2 h₁.1,
+      (Finset.nonempty_iff_ne_empty.2 h₁.2) h₁.1,
     poss_predc_of_stateBased M hSB (le_sup_right.trans_eq hsplit)
-      h₂.2 h₂.1⟩
+      (Finset.nonempty_iff_ne_empty.2 h₂.2) h₂.1⟩
 
 private theorem poss_of_subset_of_assign_eq {γ : Formula Var Const Pred}
     {g : Var → Option Domain} {t : Finset (Index W Var Domain)}

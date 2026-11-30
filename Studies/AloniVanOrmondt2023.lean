@@ -77,7 +77,7 @@ variable {R : W → Finset W} {κ : W → Const → Domain} {μ : W → Domain �
 theorem support_enrich_predc_amountModel :
     support (amountModel R κ μ) (Formula.predc A k).enrich s ↔
       (∀ i ∈ s, μ i.world (κ i.world k) ∈ A) ∧ s.Nonempty :=
-  Iff.rfl
+  and_congr Iff.rfl Finset.nonempty_iff_ne_empty.symm
 
 theorem support_disj_predc_amountModel :
     support (amountModel R κ μ) (.disj (.predc A k) (.predc B k)) s ↔
@@ -154,10 +154,11 @@ theorem knownAmountRows_judgment (hne : s.Nonempty) (hs : ∀ i ∈ s, μ i.worl
 example : support (amountModel (fun _ ↦ ∅) (fun _ _ ↦ ()) fun w _ ↦ w) (translate .ge 3 ()).enrich
     (State.modalLift {3, 4} fun (_ : Var) ↦ (none : Option Unit)) :=
   ⟨⟨State.modalLift {3} fun _ ↦ none,
-      ⟨support_predc_amountModel.2 (by simp), (Finset.singleton_nonempty _).image _⟩,
+      ⟨support_predc_amountModel.2 (by simp), ((Finset.singleton_nonempty _).image _).ne_empty⟩,
     State.modalLift {4} fun _ ↦ none,
-      ⟨support_predc_amountModel.2 (by simp), (Finset.singleton_nonempty _).image _⟩, by decide⟩,
-    (Finset.insert_nonempty _ _).image _⟩
+      ⟨support_predc_amountModel.2 (by simp), ((Finset.singleton_nonempty _).image _).ne_empty⟩,
+    by decide⟩,
+    ((Finset.insert_nonempty _ _).image _).ne_empty⟩
 
 /-! ### Negation -/
 
@@ -228,9 +229,9 @@ theorem fig15_stateBased : Team.IsStateBased fig14Model.access (State.worldProj 
 
 -- Fig. 15
 theorem support_enrich_fig15 : support fig14Model (Formula.disj three more).enrich fig15State := by
-  refine ⟨⟨{fig14Index.update .x .a}, ⟨?_, Finset.singleton_nonempty _⟩,
-    {fig14Index.update .x .b}, ⟨?_, Finset.singleton_nonempty _⟩, by decide⟩,
-    ⟨_, (by decide : fig14Index.update .x .a ∈ fig15State)⟩⟩ <;>
+  refine ⟨⟨{fig14Index.update .x .a}, ⟨?_, (Finset.singleton_nonempty _).ne_empty⟩,
+    {fig14Index.update .x .b}, ⟨?_, (Finset.singleton_nonempty _).ne_empty⟩, by decide⟩,
+    Finset.ne_empty_of_mem (by decide : fig14Index.update .x .a ∈ fig15State)⟩ <;>
   · intro j hj
     obtain rfl := Finset.mem_singleton.mp hj
     exact ⟨_, rfl, by simp [fig14Model, amountModel, fig14Index, Index.world, wPaQb]⟩
@@ -261,7 +262,8 @@ theorem obviation :
       Team.IsStateBased M.access (State.worldProj s) ∧
         support M (Formula.univ .x (.disj three more)).enrich s ∧
         ¬ support M (.univ .x (.conj (.poss three) (.poss more))) s :=
-  ⟨fig14Model, fig14State, fig14_stateBased, ⟨support_enrich_fig15, Finset.singleton_nonempty _⟩,
+  ⟨fig14Model, fig14State, fig14_stateBased,
+    ⟨support_enrich_fig15, (Finset.singleton_nonempty _).ne_empty⟩,
     fun h ↦ not_support_poss_three_fig15 h.1⟩
 
 end AloniVanOrmondt2023

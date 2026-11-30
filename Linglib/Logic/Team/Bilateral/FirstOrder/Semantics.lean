@@ -310,7 +310,7 @@ def Formula.den (M : Model W Domain Const Pred) :
         ∃ d : Domain, i.assign x = some d ∧ ¬ M.pred i.world P d)
   | .predc P c => Team.flatPair fun i ↦
       M.pred i.world P (M.const i.world c)
-  | .ne => .mk Team.ne {∅}
+  | .ne => .mk {∅}ᶜ {∅}
   | .neg ψ => (ψ.den M)ᶜ
   | .conj φ ψ => Team.conj (φ.den M) (ψ.den M)
   | .disj φ ψ => Team.disj (φ.den M) (ψ.den M)
@@ -350,10 +350,10 @@ variable {M : Model W Domain Const Pred} {φ : Formula Var Const Pred} {x : Var}
 
 theorem support_poss_iff : support M (.poss φ) s ↔
     ∀ i ∈ s, ∃ X ⊆ M.access i.world, X.Nonempty ∧ support M φ (State.modalLift X i.assign) :=
-  forall₂_congr fun i _ ↦
-    ⟨fun ⟨t, ⟨h, hne⟩, ht⟩ ↦ ⟨State.worldProj t, State.worldProj_subset_of_subset_modalLift ht,
+  Team.mem_poss.trans <| forall₂_congr fun i _ ↦
+    ⟨fun ⟨t, ht, hne, h⟩ ↦ ⟨State.worldProj t, State.worldProj_subset_of_subset_modalLift ht,
         State.worldProj_nonempty hne, (State.modalLift_worldProj_of_subset ht).symm ▸ h⟩,
-      fun ⟨X, hX, hne, h⟩ ↦ ⟨State.modalLift X i.assign, ⟨h, hne.image _⟩, State.modalLift_mono hX⟩⟩
+      fun ⟨X, hX, hne, h⟩ ↦ ⟨State.modalLift X i.assign, State.modalLift_mono hX, hne.image _, h⟩⟩
 
 theorem antiSupport_poss_iff : antiSupport M (.poss φ) s ↔
     ∀ i ∈ s, antiSupport M φ (State.modalLift (M.access i.world) i.assign) := Iff.rfl

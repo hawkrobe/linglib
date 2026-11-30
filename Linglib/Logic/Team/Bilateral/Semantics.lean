@@ -44,7 +44,7 @@ states that anti-support it ([aloni-anttila-yang-2024] Definition 2.3). -/
 def Formula.den (M : KripkeModel W Atom) : Formula Atom → TeamProperty W ⊙ TeamProperty W
   | .atom p => flatPair (M.val p)
   | .bot => .mk {∅} Set.univ
-  | .ne => .mk Team.ne {∅}
+  | .ne => .mk {∅}ᶜ {∅}
   | .neg φ => (φ.den M)ᶜ
   | .conj φ ψ => Team.conj (φ.den M) (ψ.den M)
   | .disj φ ψ => Team.disj (φ.den M) (ψ.den M)
@@ -72,7 +72,8 @@ theorem antiSupport_iff_mem : antiSupport M φ s ↔ s ∈ (φ.den M).con := .rf
 
 @[simp] theorem antiSupport_bot : antiSupport M (.bot : Formula Atom) s := trivial
 
-@[simp] theorem support_ne : support M (.ne : Formula Atom) s ↔ s.Nonempty := .rfl
+@[simp] theorem support_ne : support M (.ne : Formula Atom) s ↔ s.Nonempty :=
+  Finset.nonempty_iff_ne_empty.symm
 
 @[simp] theorem antiSupport_ne : antiSupport M (.ne : Formula Atom) s ↔ s = ∅ := .rfl
 
@@ -118,7 +119,7 @@ private theorem supClosed_den (M : KripkeModel W Atom) (φ : Formula Atom) :
   induction φ with
   | atom _ => exact ⟨supClosed_flat _, supClosed_flat _⟩
   | bot => exact ⟨supClosed_singleton, supClosed_univ⟩
-  | ne => exact ⟨supClosed_ne, supClosed_singleton⟩
+  | ne => exact ⟨isUpperSet_compl_empty.supClosed, supClosed_singleton⟩
   | neg _ ih => exact ih.symm
   | conj _ _ ih₁ ih₂ => exact ⟨ih₁.1.inter ih₂.1, ih₁.2.sups ih₂.2⟩
   | disj _ _ ih₁ ih₂ => exact ⟨ih₁.1.sups ih₂.1, ih₁.2.inter ih₂.2⟩

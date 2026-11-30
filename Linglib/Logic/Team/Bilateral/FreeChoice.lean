@@ -41,7 +41,7 @@ variable {W Atom : Type*} [DecidableEq W] {M : KripkeModel W Atom} {α β : Form
 theorem narrowScopeFC (hα : α.IsClassical) (hβ : β.IsClassical)
     (h : support M (Formula.poss (.disj α β)).enrich s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  (poss_inter_ne_sups _ _ _).subset (poss_mono (pro_enrich_disj_subset hα hβ) h.1)
+  (poss_sups_diff_empty _ _ _).subset (poss_mono (pro_enrich_disj_subset hα hβ) h.1)
 
 /-- Dual prohibition, `[¬◇(α ∨ β)]⁺ ⊨ ¬◇α ∧ ¬◇β`. -/
 theorem dualProhibition (hα : α.IsClassical) (hβ : β.IsClassical)
@@ -61,7 +61,7 @@ theorem doubleNegationFC (hα : α.IsClassical) (hβ : β.IsClassical)
 theorem modalDisjunction (hα : α.IsClassical) (hβ : β.IsClassical)
     (hR : IsStateBased M.access s) (h : support M (Formula.disj α β).enrich s) :
     support M (.poss α) s ∧ support M (.poss β) s :=
-  have h' := inter_ne_sups_inter_ne_subset _ _ (pro_enrich_disj_subset hα hβ h)
+  have h' := Set.sups_subset_inter_upperClosure _ _ (pro_enrich_disj_subset hα hβ h)
   ⟨hR.mem_poss h'.1, hR.mem_poss h'.2⟩
 
 /-- Wide-scope free choice: on an indisputable relation, `[◇α ∨ ◇β]⁺ ⊨ ◇α ∧ ◇β` ([aloni-2022]
@@ -71,7 +71,7 @@ theorem wideScopeFC (hα : α.IsClassical) (hβ : β.IsClassical)
     support M (.poss α) s ∧ support M (.poss β) s := by
   obtain ⟨t, ⟨ht, htne⟩, u, ⟨hu, hune⟩, rfl⟩ :=
     pro_enrich_disj_subset hα.poss hβ.poss h
-  exact ⟨hR.mem_poss Finset.subset_union_left htne ht,
-    hR.mem_poss Finset.subset_union_right hune hu⟩
+  exact ⟨hR.mem_poss Finset.subset_union_left (Finset.nonempty_iff_ne_empty.2 htne) ht,
+    hR.mem_poss Finset.subset_union_right (Finset.nonempty_iff_ne_empty.2 hune) hu⟩
 
 end Bilateral
