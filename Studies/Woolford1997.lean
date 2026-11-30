@@ -5,7 +5,7 @@ public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Woolford1997
 public import Linglib.Languages.NezPerce.Case
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Case.Dependent
 public import Linglib.Syntax.Obligatoriness
 public import Linglib.Syntax.Feature.Number.Basic

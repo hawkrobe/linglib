@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Logic.Function.DependsOn
+public import Linglib.Core.Logic.Function.DependsOn
 public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Order.Closure
 
@@ -36,6 +36,10 @@ quantifiers and identity conditions of the assignment-based dynamic systems are 
   assignment updated at `i` with the value at `j`.
 * `CylindricAlgebra.dimSet_subset_of_dependsOn`: a predicate that depends only on the variables
   in `s` has its dimension set inside `s`.
+* `DependsOn.cyl`: cylindrification along `i` of a predicate that depends only on the variables in
+  `s` depends only on those other than `i`.
+* `CylindricAlgebra.foldr_cyl_apply`: on predicates, cylindrification along a list of indices holds
+  of an assignment when the predicate holds of one that agrees with it off the list.
 
 ## Implementation notes
 
@@ -306,6 +310,49 @@ theorem dimSet_subset_of_dependsOn {s : Set ι} (hp : DependsOn p s) : dimSet p 
   have (e : E) : p (update g i e) ↔ p g :=
     (hp fun k hk ↦ update_of_ne (ne_of_mem_of_not_mem hk hi) ..).to_iff
   exact ⟨fun ⟨e, h⟩ ↦ (this e).1 h, fun h ↦ ⟨g i, (this _).2 h⟩⟩
+
+/-- Cylindrification along `i` of a predicate that depends only on the variables in `s` depends
+only on the variables in `s` other than `i`. -/
+theorem _root_.DependsOn.cyl {s : Set ι} (hp : DependsOn p s) (i : ι) :
+    DependsOn (cyl i p) (s \ {i}) := fun _ _ h ↦
+  propext <| exists_congr fun e ↦ (hp.comp_update i e h).to_iff
+
+theorem _root_.DependsOn.foldr_cyl {s : Set ι} (hp : DependsOn p s) (l : List ι) :
+    DependsOn (l.foldr cyl p) (s \ {i | i ∈ l}) := by
+  induction l with
+  | nil => simpa using hp
+  | cons i l ih => exact (ih.cyl i).mono fun k hk ↦ by simp_all
+
+/-- Cylindrification along each index of a list in turn holds of `g` when the predicate holds of
+some assignment that agrees with `g` off the list. -/
+theorem foldr_cyl_apply {l : List ι} :
+    l.foldr cyl p g ↔ ∃ g', Set.EqOn g' g {i | i ∉ l} ∧ p g' := by
+  induction l generalizing g with
+  | nil => exact ⟨fun h ↦ ⟨g, Set.eqOn_refl .., h⟩, fun ⟨g', hg, h⟩ ↦
+      (funext fun i ↦ hg (by simp) : g' = g) ▸ h⟩
+  | cons i l ih =>
+    simp only [List.foldr_cons, cyl_apply, ih]
+    refine ⟨fun ⟨e, g', hg, h⟩ ↦ ⟨g', fun k hk ↦ ?_, h⟩, fun ⟨g', hg, h⟩ ↦
+      ⟨g' i, g', fun k hk ↦ ?_, h⟩⟩
+    · rw [hg (by simp_all), update_of_ne (by simp_all)]
+    · obtain rfl | hki := eq_or_ne k i
+      · simp
+      · rw [update_of_ne hki, hg (by simp_all)]
+
+/-- Giving `i` a value satisfying `q` and then cylindrifying along a list without `i` holds of `g`
+when some assignment that agrees with `g` off `i` and the list satisfies `q` at `i` and the
+predicate. -/
+theorem exists_and_foldr_cyl_update_iff {l : List ι} (hi : i ∉ l) {q : E → Prop} :
+    (∃ e, q e ∧ l.foldr cyl p (update g i e)) ↔
+      ∃ g', Set.EqOn g' g {k | k ∉ i :: l} ∧ q (g' i) ∧ p g' := by
+  simp only [foldr_cyl_apply]
+  refine ⟨fun ⟨e, he, g', hg, h⟩ ↦ ⟨g', fun k hk ↦ ?_, ?_, h⟩, fun ⟨g', hg, hq, h⟩ ↦
+    ⟨g' i, hq, g', fun k hk ↦ ?_, h⟩⟩
+  · rw [hg (by simp_all), update_of_ne (by simp_all)]
+  · rwa [hg hi, update_self]
+  · obtain rfl | hki := eq_or_ne k i
+    · simp
+    · rw [update_of_ne hki, hg (by simp_all)]
 
 end Pi
 

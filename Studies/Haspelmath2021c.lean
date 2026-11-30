@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Languages.Romance.Italian.Pronouns
-public import Linglib.Morphology.Word.Distributional
+public import Linglib.Morphology.Morph.Distributional
 
 /-!
 # Haspelmath (2021): Bound forms, welded forms, and affixes: Basic concepts for morphological comparison

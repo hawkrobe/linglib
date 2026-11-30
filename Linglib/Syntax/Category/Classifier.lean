@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Classifiers

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Baker1985
-public import Linglib.Morphology.Word.Tree
+public import Linglib.Morphology.Morph.Attach
 public import Linglib.Syntax.Voice.Derivation
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
@@ -25,9 +25,14 @@ Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object ind
 Baker argues (§6) that the principle should not be stipulated but follow from an architecture
 in which the morphological and the syntactic effect of a process are one thing. A
 `Derivation` here is that one thing, a list of processes each with the affix it adds, from
-which the word (`word`, a `Word.Tree` of morphs) and the grammatical functions (`outcomes`, a
-run of voices moving the participants) are both read. The word determines the sequence of processes
-(`word_injective`), and the universal restriction on agreement (27) holds by construction
+which the word (`word`, its morphs in order) and the grammatical functions (`outcomes`, a
+run of voices moving the participants) are both read. The word is built from the inside
+outward (6a), each affix attached on its side to the form built so far. The order of its morphs
+determines the sequence of processes (7) when the affixes are all on one side of the root. A
+prefix and a suffix give one word in either order of attachment, so for a word with an
+agreement prefix and a passive suffix the order of derivation is claimed and not read off the
+order of the morphs (fn. 18). The universal restriction on
+agreement (27) holds by construction
 (`registered_agree_apply`, `registered_apply_agree`).
 
 ## Main definitions
@@ -46,7 +51,12 @@ run of voices moving the participants) are both read. The word determines the se
 * A row's derivation is read off its segmentation: the prefixes from the root outward and then
   the suffixes, each a morph bound on its side (§2.1). The Chamorro passive *-in-* is an infix;
   the paper treats it as a prefix in a generalized sense (§3.1, §5) and the rows list it
-  before the root, so it is a `Morph.pref` here.
+  before the root, so it is a `Morph.pref` here. For this infix the order of the morphs does not
+  itself show the order of derivation, which follows from where the infix is placed (§5); the
+  rows record the order of derivation.
+* The process-marking affixes of each row are on one side of its root. Seven rows also have a
+  subject agreement prefix, which is not among the processes here, so their words are of the
+  prefix-and-suffix kind whose structure fn. 18 claims.
 * Baker's passive (12) keeps the demoted subject as an oblique where [creissels-2024]'s
   `Voice.passive` records it as implicit; the two agree on the fate of every core term
   (`passiveAt_fateOfRole`). His applicative (53) promotes an initial oblique where
@@ -67,7 +77,7 @@ run of voices moving the participants) are both read. The word determines the se
 
 namespace Baker1985
 
-open Morphology Morphology.Word
+open Morphology
 open ArgumentFrame (Slot Position)
 
 /-! ### Grammatical-function rules
@@ -262,18 +272,23 @@ abbrev Derivation := List (Process × Morph)
 
 /-- The word a derivation builds on a root attaches each affix on its side, in order of
 application (§2.1). -/
-def word (root : Morph) (d : Derivation) : Tree Morph := Tree.attachMorphs root (d.map (·.2))
+def word (root : Morph) (d : Derivation) : List Morph := Morph.attachAll root (d.map (·.2))
 
-/-- When each process has its own morph on a fixed side, the word determines the sequence of
-processes (§2.1). -/
+/-- (7): when each process has its own morph and the morphs are all on one side of the root, the
+order of the morphs of the word determines the sequence of processes. -/
 theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.Injective μ)
-    (hside : ∀ p, (μ p).kind.side?.isSome) :
+    {s : Morph.Side} (hside : ∀ p, (μ p).kind.side? = some s) :
     Function.Injective fun ps : List Process ↦ word root (ps.map fun p ↦ (p, μ p)) := by
   intro ps₁ ps₂ h
-  have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side?.isSome := by simp [hside]
-  have := Tree.attachMorphs_injOn root (key ps₁) (key ps₂)
+  have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side? = some s := by simp [hside]
+  have := Morph.attachAll_injOn root s (key ps₁) (key ps₂)
     (by simpa only [word, List.map_map, Function.comp_def] using h)
   exact List.map_injective_iff.mpr hμ this
+
+-- fn. 18: a prefix and a suffix give one word in either order of attachment.
+theorem word_comm (root : Morph) (p q : Process) (a b : String) :
+    word root [(p, .pref a), (q, .suff b)] = word root [(q, .suff b), (p, .pref a)] :=
+  Morph.attach_attach_comm (w := [root]) (a := .pref a) (b := .suff b) rfl rfl
 
 /-! ### The paper's examples -/
 
@@ -337,7 +352,12 @@ def grammar? (r : Datum) : Option Grammar :=
 /-- The word a row's derivation builds linearizes to its process-marking morphs around the root
 in the row's order. -/
 theorem rows_word :
-    ∀ r ∈ Examples.all, (word (rootMorph r) (derivation r)).toList.Sublist (morphs r) := by
+    ∀ r ∈ Examples.all, (word (rootMorph r) (derivation r)).Sublist (morphs r) := by
+  decide +kernel
+
+-- The process-marking morphs of every row are on one side of its root.
+theorem rows_one_sided :
+    ∀ r ∈ Examples.all, ∃ s, ∀ m ∈ (derivation r).map Prod.snd, m.kind.side? = some s := by
   decide +kernel
 
 /-- The level of grammatical functions an agreement references is the surface subject, the

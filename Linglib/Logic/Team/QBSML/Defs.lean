@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
-public import Linglib.Logic.Modal.FirstOrder.Semantics
-public import Linglib.Core.ModelTheory.LanguageMap
 public import Linglib.Logic.Team.Operations
 public import Linglib.Logic.Team.Kripke
 
@@ -24,7 +22,7 @@ non-classical behaviour.
 * `State.worldProj`, `State.modalLift`: the world projection `s↓` and the pairing `X[g]`.
 * `State.extendUniversal`, `State.extendFunctional`: the extensions `s[x]` and `s[x/h]`.
 * `Formula`, `Formula.nec`, `Formula.NEFree`: formulas, the derived `□`, the `NE`-free fragment.
-* `Model`, `Model.ofMonadic`: models over the monadic signature with constants.
+* `Model`: constant-domain models with constants and monadic predicates.
 * `Formula.den`, `support`, `antiSupport`: the pair of supporting and anti-supporting states.
 
 ## Main statements
@@ -61,7 +59,6 @@ open scoped SetFamily
 
 namespace QBSML
 
-open FirstOrder
 open Team (TeamProperty)
 open scoped Bilattice
 
@@ -317,36 +314,16 @@ theorem Formula.NEFree.mapAtoms {fp : Pred → Var → Formula Var Const Pred}
 
 /-! ### Models -/
 
-/-- A QBSML model `⟨W, D, R, I⟩` ([aloni-vanormondt-2023] Definition 4.2) is a constant-domain
-first-order Kripke structure over the monadic signature with constants. -/
-abbrev Model (W : Type*) (Domain : Type*) (Const : Type*) (Pred : Type*) :=
-  FirstOrder.Language.ModalStructure ((Language.monadic Pred)[[Const]]) W Domain
-
-/-- The unary relation symbol of the predicate `P`. -/
-abbrev predSymb (P : Pred) : ((Language.monadic Pred)[[Const]]).Relations 1 :=
-  Sum.inl (.pred P)
-
-/-- The QBSML model with accessibility `access`, constant interpretation `κ`, and valuation
-`V`. -/
-def Model.ofMonadic {W Domain Const Pred : Type*} (access : W → Finset W)
-    (κ : W → Const → Domain) (V : W → Pred → Domain → Prop) :
-    Model W Domain Const Pred :=
-  ⟨access, fun w =>
-    letI := Language.monadic.structure (V w)
-    letI := Language.constantsOn.structure (κ w)
-    inferInstance⟩
-
-@[simp] theorem predInterp_ofMonadic {W Domain Const Pred : Type*}
-    (access : W → Finset W) (κ : W → Const → Domain)
-    (V : W → Pred → Domain → Prop) (P : Pred) (w : W) (d : Domain) :
-    (Model.ofMonadic access κ V).relInterp₁ (predSymb P) w d ↔ V w P d :=
-  Iff.rfl
-
-@[simp] theorem constInterp_ofMonadic {W Domain Const Pred : Type*}
-    (access : W → Finset W) (κ : W → Const → Domain)
-    (V : W → Pred → Domain → Prop) (c : Const) (w : W) :
-    (Model.ofMonadic access κ V).constInterp ((Language.monadic Pred).con c) w = κ w c :=
-  rfl
+/-- A QBSML model `⟨W, D, R, I⟩` ([aloni-vanormondt-2023] Definition 4.2): an accessibility
+relation on the worlds and, at each world, the individual each constant denotes and the set of
+individuals each predicate holds of, over one domain shared by all worlds. -/
+structure Model (W : Type*) (Domain : Type*) (Const : Type*) (Pred : Type*) where
+  /-- The worlds accessible from each world. -/
+  access : W → Finset W
+  /-- The individual a constant denotes at a world. -/
+  const : W → Const → Domain
+  /-- The predicate a predicate symbol denotes at a world. -/
+  pred : W → Pred → Domain → Prop
 
 /-! ### Bilateral evaluation -/
 
@@ -361,11 +338,11 @@ assign one outside it; an index leaving the variable unassigned does neither. -/
 def Formula.den (M : Model W Domain Const Pred) :
     Formula Var Const Pred → TeamProperty (Index W Var Domain) ⊙ TeamProperty (Index W Var Domain)
   | .pred P x => .mk
-      (Team.flat fun i ↦ ∃ d : Domain, i.assign x = some d ∧ M.relInterp₁ (predSymb P) i.world d)
+      (Team.flat fun i ↦ ∃ d : Domain, i.assign x = some d ∧ M.pred i.world P d)
       (Team.flat fun i ↦
-        ∃ d : Domain, i.assign x = some d ∧ ¬ M.relInterp₁ (predSymb P) i.world d)
+        ∃ d : Domain, i.assign x = some d ∧ ¬ M.pred i.world P d)
   | .predc P c => Team.flatPair fun i ↦
-      M.relInterp₁ (predSymb P) i.world (M.constInterp ((Language.monadic Pred).con c) i.world)
+      M.pred i.world P (M.const i.world c)
   | .ne => .mk Team.ne {∅}
   | .neg ψ => (ψ.den M)ᶜ
   | .conj φ ψ => Team.conj (φ.den M) (ψ.den M)

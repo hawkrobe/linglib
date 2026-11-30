@@ -3,7 +3,7 @@ module
 public import Linglib.Core.Data.Fintype.Order
 public import Linglib.Languages.Korean.Phonology
 public import Linglib.Morphology.Exponence.SubsetRule
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Category.Pronoun.Interrogative
 public import Linglib.Syntax.Category.Pronoun.Personal
 

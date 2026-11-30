@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Morphology.Word.Tree
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Category.Noun.Basic
 
 /-!
@@ -29,8 +29,7 @@ separate word are prefixed to its noun: *gera við* 'repair', *við-ger-ð*.
 
 * `Icelandic.Gender.Value`: the three genders.
 * `Icelandic.Nouns.Deverbal`: a deverbal noun, segmented.
-* `Icelandic.Nouns.Deverbal.tree`, `Icelandic.Nouns.Deverbal.morphs`: its word-formation tree and
-  its morphs in linear order.
+* `Icelandic.Nouns.Deverbal.morphs`: its morphs in linear order.
 * `Icelandic.Nouns.deverbals`: the entries.
 
 ## Implementation notes
@@ -132,14 +131,11 @@ structure Deverbal where
   nominalizer : String
   deriving DecidableEq, Repr
 
-/-- The word-formation tree of a nominal: the verbalizer and the nominalizer suffixed to the
-root, and the preposition prefixed to the noun. -/
-def Deverbal.tree (w : Deverbal) : Morphology.Word.Tree Morph :=
-  .attachMorphs (.root w.root)
-    ((w.verbalizer.map .suff).toList ++ .suff w.nominalizer :: (w.preposition.map .pref).toList)
-
-/-- The morphs of a nominal in linear order. -/
-def Deverbal.morphs (w : Deverbal) : List Morph := w.tree.toList
+/-- The morphs of a nominal in linear order: the preposition, the root, the verbalizer and the
+nominalizer. -/
+def Deverbal.morphs (w : Deverbal) : List Morph :=
+  (w.preposition.map Morph.pref).toList ++ .root w.root ::
+    (w.verbalizer.map Morph.suff).toList ++ [.suff w.nominalizer]
 
 /-- *opn-un* 'opening', from *opna* 'open' ([wood-2023], (2.94)). -/
 def opnun : Deverbal := { root := "opn", nominalizer := "un" }

@@ -3,7 +3,7 @@ module
 public import Linglib.Languages.English.Particles
 public import Linglib.Languages.Slavic.Russian.QuestionParticles
 public import Linglib.Languages.Turkish.QuestionParticles
-public import Linglib.Morphology.Word.Distributional
+public import Linglib.Morphology.Morph.Distributional
 public import Studies.Haspelmath2021c
 public import Studies.Haspelmath2023
 public import Studies.ZwickyPullum1983

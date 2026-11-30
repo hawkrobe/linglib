@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Phonology.Hiatus
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Prominent positions at a juncture of two morphs

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Mathlib.Data.List.Dedup
 public import Mathlib.Data.List.Duplicate
 public import Mathlib.Data.List.Infix

@@ -251,12 +251,4 @@ theorem box_transGen_iff {p : W → Prop} {w : W} :
   rw [Set.mem_iInter] at h
   exact h.trans (forall_congr' fun n ↦ by rw [← setOf_box_iterate]; rfl)
 
-/-- If every `A`-predecessor of a world that `C`-accesses a second world `B`-accesses a world
-the second one `D`-accesses, then what is possibly necessary is necessarily possible. -/
-theorem diamond_box_le_box_diamond {A B C D : SetRel W W} (h : A.inv ○ C ⊆ B ○ D.inv)
-    (p : W → Prop) : ◇[A] (□[B] p) ≤ □[C] (◇[D] p) :=
-  fun i ⟨k, hik, hk⟩ j hij ↦
-    let ⟨m, hkm, hjm⟩ := h (show (k, j) ∈ A.inv ○ C from ⟨i, hik, hij⟩)
-    ⟨m, hjm, hk m hkm⟩
-
 end ModalLogic
