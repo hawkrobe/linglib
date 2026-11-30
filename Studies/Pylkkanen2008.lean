@@ -263,7 +263,7 @@ variable {Entity V : Type} (M : Model Entity V)
 benefactive relation (13), the low applicatives the entries (15), *eat* and *buy* the events of
 eating and buying with their themes, *run* the events of running, and the noun phrases the
 model's individuals. -/
-def Word.val : {a : Ty Base} → Word a → a.Domain Entity Unit { eventuality := V }
+def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entity, eventuality := V })
   | _, .voice => Voice.agentive.denote M.role
   | _, .applBen => M.benefactive
   | _, .applTo => lowAppl M.theme M.toPossession
@@ -281,9 +281,9 @@ def Word.val : {a : Ty Base} → Word a → a.Domain Entity Unit { eventuality :
 
 /-- The meanings of a syntactic object in a model, by the book's rules. -/
 def meanings (t : PlanarSyntacticObject Minimalist.TokenLeaf) :
-    List (Denotation Entity Unit { eventuality := V }) :=
+    List (Denotation { entity := Entity, eventuality := V }) :=
   match t.toTree.skeleton (fun _ ↦ false) with
-  | some s => rules.values (D := Ty.Dom (Base.Dom Entity Unit { eventuality := V }))
+  | some s => rules.values (D := Ty.Dom (Domains.Dom { entity := Entity, eventuality := V }))
       inferInstance (Word.val M) words s
   | none => []
 

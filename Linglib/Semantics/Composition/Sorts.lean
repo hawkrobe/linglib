@@ -5,19 +5,29 @@ public import Linglib.Semantics.Composition.Effect
 /-!
 # The base sorts and their domains
 
-The semantic types of the library are the types over six sorts of things: truth values, which
-every type grammar has, and the entities, worlds, degrees, cardinalities and eventualities of
-two-sorted type theory and its extensions. An intension is a function from worlds. The domain of
-a type is fixed by a set of entities, a set of worlds, and the carriers of the degrees and the
-eventualities.
+The semantic types of the library are the types over five sorts of things: the entities and
+indices of two-sorted type theory, and the times, degrees and eventualities of its extensions.
+Truth values are a type of their own, which every type grammar has. An intension is a function
+from worlds.
+
+A model gives each sort a domain, and the domain of a type is its domain in the standard frame
+based on them: the domain of `⟨a,b⟩` is every function from the domain of `a` to that of `b`.
 
 ## Main definitions
 
 * `Interpreter.Base`: the base sorts.
 * `Interpreter.Ty.intens`: intensions, the functions from worlds.
-* `Interpreter.Sorts`: the carriers of the degree and eventuality sorts.
-* `Interpreter.Ty.Domain`: the domain of a type over entities `E` and worlds `W`.
+* `Interpreter.Domains`: the domains of the base sorts.
+* `Interpreter.Domains.Dom`: the domain of each base sort.
 * `Interpreter.Denotation`: a type with a value in its domain.
+
+## Implementation notes
+
+The sorts are one closed set, so that a lexical item has the same type in every study that uses
+it, and a theory with fewer sorts leaves the others unused. A sort a model does not name has a
+single element, so the domains are those of a frame, which are not empty, and a model that names
+no worlds is extensional. Cardinalities are degrees: a numeral denotes on the scale `ℕ` in a
+model whose degrees are the natural numbers.
 
 ## References
 
@@ -31,34 +41,33 @@ eventualities.
 
 namespace Interpreter
 
-/-- The base sorts: entities, degrees ([heim-2001]), cardinalities, eventualities
-([davidson-1967]), events and states alike, and worlds, the indices of evaluation
-([gallin-1975]). -/
+/-- The base sorts: entities, worlds, the indices of evaluation ([gallin-1975]), times, degrees
+([heim-2001]), and eventualities ([davidson-1967]), events and states alike. -/
 inductive Base where
   /-- Entities. -/
   | e
-  /-- Degrees, denoting in a model's scale. -/
-  | d
-  /-- Cardinalities, denoting in `ℕ`. -/
-  | n
-  /-- Eventualities. -/
-  | v
   /-- Worlds, or situations. -/
   | s
+  /-- Times, or intervals. -/
+  | i
+  /-- Degrees. -/
+  | d
+  /-- Eventualities. -/
+  | v
   deriving DecidableEq, Repr
 
 namespace Ty
 
 /-- Entities. -/
 @[match_pattern] abbrev e : Ty Base := .base .e
-/-- Degrees. -/
-@[match_pattern] abbrev d : Ty Base := .base .d
-/-- Cardinalities. -/
-@[match_pattern] abbrev n : Ty Base := .base .n
-/-- Eventualities. -/
-@[match_pattern] abbrev v : Ty Base := .base .v
 /-- Worlds. -/
 @[match_pattern] abbrev s : Ty Base := .base .s
+/-- Times. -/
+@[match_pattern] abbrev i : Ty Base := .base .i
+/-- Degrees. -/
+@[match_pattern] abbrev d : Ty Base := .base .d
+/-- Eventualities. -/
+@[match_pattern] abbrev v : Ty Base := .base .v
 
 /-- Intensions `⟨s,a⟩`, the functions from worlds. -/
 @[match_pattern] abbrev intens (a : Ty Base) : Ty Base := .fn .s a
@@ -78,28 +87,28 @@ abbrev det : Ty Base := .fn (.fn .e .t) (.fn (.fn .e .t) .t)
 
 end Ty
 
-/-- The carriers of the sorts beyond entities and worlds, the scale of degrees and the
-eventualities, which are empty unless a model supplies them. -/
-structure Sorts where
+/-- The domains of the base sorts. A sort that a model does not name has a single element. -/
+structure Domains where
+  /-- The entities. -/
+  entity : Type
+  /-- The worlds. -/
+  world : Type := Unit
+  /-- The times. -/
+  time : Type := Unit
   /-- The scale of degrees. -/
-  degree : Type := Empty
+  degree : Type := Unit
   /-- The eventualities. -/
-  eventuality : Type := Empty
+  eventuality : Type := Unit
 
-/-- The domain of a base sort over entities `E` and worlds `W`. -/
-abbrev Base.Dom (E W : Type) (S : Sorts := {}) : Base → Type
-  | .e => E
-  | .d => S.degree
-  | .n => ℕ
-  | .v => S.eventuality
-  | .s => W
-
-/-- The domain of a type over entities `E` and worlds `W`. -/
-abbrev Ty.Domain (E W : Type) (ty : Ty Base) (S : Sorts := {}) : Type :=
-  ty.Dom (Base.Dom E W S)
+/-- The domain of each base sort. -/
+abbrev Domains.Dom (M : Domains) : Base → Type
+  | .e => M.entity
+  | .s => M.world
+  | .i => M.time
+  | .d => M.degree
+  | .v => M.eventuality
 
 /-- A denotation: a semantic type with a value in its domain. -/
-abbrev Denotation (E W : Type) (S : Sorts := {}) : Type :=
-  (ty : Ty Base) × ty.Domain E W S
+abbrev Denotation (M : Domains) : Type := (a : Ty Base) × a.Dom M.Dom
 
 end Interpreter

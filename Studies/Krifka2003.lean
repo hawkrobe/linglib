@@ -54,6 +54,8 @@ determiner phrase with a trace of individuals takes scope over negation
   (`meanings_overNegation_bare_e`).
 * A number word is a number, the specifier of a count noun, or a determiner, and the indefinite
   article is the determiner of the number one.
+* The paper's type `n` of numbers is the sort of degrees, in a model whose degrees are the
+  natural numbers.
 
 ## TODO
 
@@ -283,10 +285,10 @@ inductive Word
 /-- The lexical items by type: the count noun (52a), the semantic plural (59b), a number (54),
 a number as a determiner (67), (72), the verbal predicate, and negation. -/
 inductive Item : Ty Base → Type
-  | dog : Item (.n ⇒ .et)
-  | plural : Item ((.n ⇒ .et) ⇒ .et)
-  | number (k : ℕ) : Item .n
-  | determiner (k : ℕ) : Item ((.n ⇒ .et) ⇒ .ett)
+  | dog : Item (.d ⇒ .et)
+  | plural : Item ((.d ⇒ .et) ⇒ .et)
+  | number (k : ℕ) : Item .d
+  | determiner (k : ℕ) : Item ((.d ⇒ .et) ⇒ .ett)
   | barking : Item .et
   | not : Item (.t ⇒ .t)
 
@@ -302,8 +304,11 @@ def items : Word → List (Σ a, Item a)
 
 variable {E : Type} (R : ℕ → Set E) (V : Set E)
 
+/-- The domains of the model: the entities `E`, and the natural numbers as the degrees. -/
+abbrev domains (E : Type) : Domains := { entity := E, degree := ℕ }
+
 /-- The denotation of an item, for a count noun `R` and a verbal predicate `V`. -/
-def Item.val : {a : Ty Base} → Item a → a.Dom (Base.Dom E Unit)
+def Item.val : {a : Ty Base} → Item a → a.Dom (domains E).Dom
   | _, .dog => fun n x ↦ x ∈ R n
   | _, .plural => fun R x ↦ ∃ n, R n x
   | _, .number k => k
@@ -313,8 +318,8 @@ def Item.val : {a : Ty Base} → Item a → a.Dom (Base.Dom E Unit)
 
 /-- The meanings of a tree whose traces have type `τ`. -/
 def meanings (τ : Ty Base) (t : Tree Unit Word) :
-    List (Σ a : Ty Base, (ℕ → τ.Dom (Base.Dom E Unit)) → a.Dom (Base.Dom E Unit)) :=
-  t.interpret grammar (Base.Dom E Unit) (fun _ ↦ τ) (fun i _ ↦ i.val R V) items
+    List (Σ a : Ty Base, (ℕ → τ.Dom (domains E).Dom) → a.Dom (domains E).Dom) :=
+  t.interpret grammar (domains E).Dom (fun _ ↦ τ) (fun i _ ↦ i.val R V) items
 
 /-- (69) *Dogs are barking*. -/
 def dogsBark : Tree Unit Word := tree% [[dog s] barking]

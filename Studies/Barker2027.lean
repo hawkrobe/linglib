@@ -118,9 +118,12 @@ structure Model (E : Type) where
 
 variable {E : Type} (M : Model E)
 
+/-- The domains of the model: the entities `E`. -/
+abbrev domains (E : Type) : Domains := { entity := E }
+
 /-- The denotation of an item: *someone* and *everyone* are *some* and *every* over the
 people. -/
-def Item.val : {a : Ty Base} → Item a → a.Dom (Base.Dom E Unit)
+def Item.val : {a : Ty Base} → Item a → a.Dom (domains E).Dom
   | _, .amy => M.amy
   | _, .saw => M.saw
   | _, .someone => toCont (Det.some M.person)
@@ -130,8 +133,8 @@ def Item.val : {a : Ty Base} → Item a → a.Dom (Base.Dom E Unit)
 /-- The meanings of a logical form whose indices have the types `Γ`, by Function Application
 and Predicate Abstraction. -/
 def meanings (Γ : ℕ → Ty Base) (t : Tree Unit Lexeme) :
-    List (Σ a : Ty Base, (∀ n, (Γ n).Dom (Base.Dom E Unit)) → a.Dom (Base.Dom E Unit)) :=
-  t.interpret application (Base.Dom E Unit) Γ (fun i _ ↦ i.val M) items
+    List (Σ a : Ty Base, (∀ n, (Γ n).Dom (domains E).Dom) → a.Dom (domains E).Dom) :=
+  t.interpret application (domains E).Dom Γ (fun i _ ↦ i.val M) items
 
 /-- A logical form is coherent when it has a type analysis: each node is an instance of Function
 Application or Predicate Abstraction. -/
@@ -199,9 +202,9 @@ theorem isLogicalForm_not_coherent :
 
 -- §3.1.3: other modes of combination can be added, and a logical form keeps its meanings
 theorem mem_interpret_withModification {Γ : ℕ → Ty Base} {t : Tree Unit Lexeme}
-    {d : Σ a : Ty Base, (∀ n, (Γ n).Dom (Base.Dom E Unit)) → a.Dom (Base.Dom E Unit)}
+    {d : Σ a : Ty Base, (∀ n, (Γ n).Dom (domains E).Dom) → a.Dom (domains E).Dom}
     (hd : d ∈ meanings M Γ t) :
-    d ∈ t.interpret (application.sum predicateModification) (Base.Dom E Unit) Γ
+    d ∈ t.interpret (application.sum predicateModification) (domains E).Dom Γ
       (fun i _ ↦ i.val M) items :=
   Tree.mem_interpret_sum Γ _ items hd
 

@@ -319,7 +319,7 @@ variable {E : Type} [TopologicalSpace E] [PartialOrder E] (cont : E →. Set E) 
   (noun verb : E → Prop) (role : ThetaHead → E → E) (the : (E → Prop) → E)
 
 /-- The denotation of each word at the evaluation situation `s₀`. -/
-def Item.val : {a : Ty Base} → Item a → a.Dom (Base.Dom E E)
+def Item.val : {a : Ty Base} → Item a → a.Dom (Domains.Dom { entity := E, world := E })
   | _, .tp => (· ∈ p)
   | _, .cont => fun q x ↦ x ∈ cont.preimage {{w | q w}}
   | _, .comp => fun P x ↦ x ≤ s₀ ∧ Exemplifies {y | P y} x
@@ -354,8 +354,8 @@ def bareArgument (θ : ThetaHead) (cp : Tree Unit (Σ a, Item a)) : Tree Unit (�
 
 /-- The meanings of a tree at the evaluation situation `s₀`. -/
 def meanings (t : Tree Unit (Σ a, Item a)) :
-    List (Σ a : Ty Base, (ℕ → E) → a.Dom (Base.Dom E E)) :=
-  t.interpret grammar (Base.Dom E E) (fun _ ↦ .e)
+    List (Σ a : Ty Base, (ℕ → E) → a.Dom (Domains.Dom { entity := E, world := E })) :=
+  t.interpret grammar (Domains.Dom { entity := E, world := E }) (fun _ ↦ .e)
     (fun i _ ↦ Item.val cont s₀ p noun verb role the i) fun w ↦ [w]
 
 -- ch. 2 (152b)
