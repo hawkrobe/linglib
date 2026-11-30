@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Syntax.Category.Pronoun.Personal
 public import Linglib.Syntax.Category.Pronoun.Reciprocal
 public import Linglib.Syntax.Category.Pronoun.Reflexive

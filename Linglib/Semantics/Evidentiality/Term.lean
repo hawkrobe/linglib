@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Finset.Image
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Semantics.Evidentiality.Source
 
 /-!

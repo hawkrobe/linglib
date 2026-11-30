@@ -7,7 +7,7 @@ public import Linglib.Phonology.OptimalityTheory.Evaluation
 public import Linglib.Data.PHOIBLE.Inventories.Muna
 public import Linglib.Data.Wordlist.Pater2001
 public import Linglib.Data.Examples.Languages
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Mathlib.Data.Fintype.Perm
 
 /-!

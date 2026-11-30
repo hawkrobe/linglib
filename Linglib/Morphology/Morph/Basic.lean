@@ -28,8 +28,6 @@ side of Haspelmath's form–content pairing, never zero and never discontinuous.
   `Morph.free` build the morphs of each kind.
 * `Morph.Kind.position?`, `Morph.Kind.side?`, `Morph.Kind.attachment?`: the
   projections of a bound kind; an infix is bound inside its host, on no side.
-* `Morph.Side.attach`: attachment of an element on a side of a sequence, the
-  linear shadow of attachment on a word tree.
 * `Morph.Kind.JoinsAt`: adjacent morphs of two kinds are in one word at an attachment.
 * `Morph.wordsAt`, `Morph.surface`: the words of a sequence of morphs at an
   attachment, read off the kinds of adjacent morphs, and its surface form in
@@ -51,13 +49,12 @@ side of Haspelmath's form–content pairing, never zero and never discontinuous.
 ## Implementation notes
 
 `Morph.Side` is the two-sided part of `Morph.Position` that attachment to a
-sequence or a word tree uses. `ToString` writes Leipzig boundary notation (`un-`,
+form uses. `ToString` writes Leipzig boundary notation (`un-`,
 `-able`, `<um>`, `l=`, `=s`), which brackets infixes and has no separate mark for
 endoclitics. An affix attaches more tightly than a clitic: the words at `.affix`
 keep a clitic apart, as Haspelmath's definition of the word does, and the words at
 `.clitic` are the units separated by spaces. In a sequence an infix follows its
-host, as in `Word.Tree.toList`, and two adjacent roots are two words, a compound
-being a `Word.Tree.compound`. A discontinuous exponent, such as a circumfix, is a
+host, and two adjacent roots are two words. A discontinuous exponent, such as a circumfix, is a
 list of such sequences, which its owner joins with `…`. `Morph.surface` folds with
 `++` rather than calling `String.join` and `String.intercalate`, whose bodies a
 module cannot unfold, so that `decide` evaluates a surface form.
@@ -123,8 +120,6 @@ namespace Morph
 
 namespace Side
 
-variable {α : Type*}
-
 /-- `s.toPosition` is the position of the side `s`. -/
 def toPosition : Side → Position
   | .before => .before
@@ -133,15 +128,6 @@ def toPosition : Side → Position
 @[simp] theorem toPosition_before : before.toPosition = .before := rfl
 
 @[simp] theorem toPosition_after : after.toPosition = .after := rfl
-
-/-- `s.attach a l` attaches `a` on the side `s` of the sequence `l`. -/
-def attach : Side → α → List α → List α
-  | .before, a, l => a :: l
-  | .after, a, l => l ++ [a]
-
-@[simp] theorem attach_before (a : α) (l : List α) : before.attach a l = a :: l := rfl
-
-@[simp] theorem attach_after (a : α) (l : List α) : after.attach a l = l ++ [a] := rfl
 
 end Side
 

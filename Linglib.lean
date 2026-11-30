@@ -227,13 +227,11 @@ import Linglib.Morphology.DistributedMorphology.VocabularyInsertion.Basic
 import Linglib.Morphology.Exponence.Basic
 import Linglib.Morphology.Exponence.Elsewhere
 import Linglib.Morphology.Exponence.Select
-import Linglib.Morphology.Morph
 import Linglib.Morphology.Morphotactics.RelevanceHierarchy
 import Linglib.Morphology.Root.Basic
 import Linglib.Morphology.Root.Consonantal
 import Linglib.Morphology.Word.Agree
 import Linglib.Morphology.Word.Basic
-import Linglib.Morphology.Word.Tree
 import Linglib.Phonology.Autosegmental.Factors
 import Linglib.Phonology.Autosegmental.Hull
 import Linglib.Phonology.Autosegmental.NonCrossing

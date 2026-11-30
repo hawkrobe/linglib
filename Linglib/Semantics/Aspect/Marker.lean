@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Morphology.Morph
+public import Linglib.Morphology.Morph.Basic
 public import Linglib.Semantics.Aspect.Viewpoint.Defs
 
 /-!

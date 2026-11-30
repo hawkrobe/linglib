@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Morphology.Root.Basic
-public import Linglib.Morphology.Word.Distributional
+public import Linglib.Morphology.Morph.Distributional
 
 /-!
 # Haspelmath (2023): Defining the word
