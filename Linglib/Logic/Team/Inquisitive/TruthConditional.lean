@@ -44,18 +44,18 @@ at the singleton state. -/
 def truthSet : Set W := {w | {w} ∈ support M φ}
 
 /-- `φ` is **truth-conditional** in `M` when a state supports it iff it is true at each of its
-worlds: flatness (`Team.IsFlat`) of the support set. Definitions 2.6.3 and 3.4.1 call a formula
+worlds: flatness of the support set. Definitions 2.6.3 and 3.4.1 call a formula
 truth-conditional, a statement, when it is truth-conditional in every model. -/
-def TruthConditional : Prop := Team.IsFlat (support M φ : Set (Finset W))
+def TruthConditional : Prop := ∀ s : Finset W, s ∈ support M φ ↔ ∀ w ∈ s, {w} ∈ support M φ
 
-theorem truthConditional_atom (p : Atom) : TruthConditional M (.atom p) := Team.isFlat_flat _
+theorem truthConditional_atom (p : Atom) : TruthConditional M (.atom p) := fun _ ↦ by simp
 
 theorem truthConditional_bot : TruthConditional M (.bot : Formula Atom) := fun s ↦ by
   simp [Finset.eq_empty_iff_forall_notMem]
 
-theorem truthConditional_nec : TruthConditional M (.nec φ) := Team.isFlat_flat _
+theorem truthConditional_nec : TruthConditional M (.nec φ) := fun _ ↦ by simp
 
-theorem truthConditional_ent : TruthConditional M (.ent φ) := Team.isFlat_flat _
+theorem truthConditional_ent : TruthConditional M (.ent φ) := fun _ ↦ by simp
 
 variable {M φ ψ}
 

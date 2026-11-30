@@ -83,7 +83,7 @@ the single state `|φ|_M` (Proposition 2.6.4, in one model). -/
 theorem truthConditional_iff_proposition_eq :
     TruthConditional M φ ↔ proposition M φ = Inquisitive.Proposition.ofSet (truthSet M φ) := by
   rw [Proposition.ext_iff, Fintype.finsetEquivSet.symm.forall_congr_left]
-  simp [TruthConditional, Team.IsFlat, Set.subset_def, truthSet]
+  simp [TruthConditional, Set.subset_def, truthSet]
 
 /-- So `φ` is truth-conditional in `M` iff the proposition it expresses is not inquisitive. -/
 theorem truthConditional_iff_not_isInquisitive :

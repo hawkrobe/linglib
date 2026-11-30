@@ -26,7 +26,7 @@ teams. The epistemic might operator `Team.might P` holds of the teams with a non
 
 ## Main results
 
-* `Team.isFlat_flat`: `flat p` is flat.
+* `Team.isIdeal_flat`: `flat p` is an ideal of teams, that is, flat.
 * `Team.flat_inf`, `Team.flat_sups_flat`: on flat properties, conjunction and the tensor
   disjunction are the flat properties of the conjunction and the disjunction.
 * `Team.might_eq_sups_univ`: `might P` is the tensor disjunction of `P ∩ ne` with every team.
@@ -69,8 +69,6 @@ def ne : TeamProperty α := {t | t.Nonempty}
 
 @[simp] theorem mem_ne : t ∈ (ne : TeamProperty α) ↔ t.Nonempty := Iff.rfl
 
-theorem isFlat_flat (p : α → Prop) : IsFlat (flat p) := fun t ↦ by simp
-
 theorem flat_inf (p q : α → Prop) : flat (p ⊓ q) = flat p ∩ flat q :=
   Set.ext fun _ ↦ by simp [flat, forall_and]
 
@@ -79,20 +77,18 @@ theorem flat_inf (p q : α → Prop) : flat (p ⊓ q) = flat p ∩ flat q :=
 @[simp] theorem flat_bot : flat (⊥ : α → Prop) = {∅} :=
   Set.ext fun _ ↦ by simp [flat, Finset.eq_empty_iff_forall_notMem]
 
-theorem isLowerSet_flat (p : α → Prop) : IsLowerSet (flat p) := (isFlat_flat p).isLowerSet
+theorem isLowerSet_flat (p : α → Prop) : IsLowerSet (flat p) :=
+  fun _ _ hst h x hx ↦ h x (hst hx)
 
-theorem empty_mem_flat (p : α → Prop) : ∅ ∈ flat p := (isFlat_flat p).empty_mem
+theorem empty_mem_flat (p : α → Prop) : ∅ ∈ flat p :=
+  fun _ h ↦ absurd h (Finset.notMem_empty _)
 
-theorem ordConnected_flat (p : α → Prop) : (flat p).OrdConnected := (isFlat_flat p).ordConnected
+theorem ordConnected_flat (p : α → Prop) : (flat p).OrdConnected :=
+  (isLowerSet_flat p).ordConnected
 
 theorem isUpperSet_ne : IsUpperSet (ne : TeamProperty α) := fun _ _ hst hs ↦ hs.mono hst
 
 theorem ordConnected_ne : (ne : TeamProperty α).OrdConnected := isUpperSet_ne.ordConnected
-
-theorem isLowerSet_singleton_empty : IsLowerSet ({∅} : TeamProperty α) := by
-  intro s t hts hs
-  rw [Set.mem_singleton_iff] at hs ⊢
-  exact Finset.subset_empty.mp (hs ▸ hts)
 
 /-! ### The epistemic might operator -/
 
@@ -128,7 +124,12 @@ theorem mem_might_flat : t ∈ might (flat p) ↔ ∃ x ∈ t, p x :=
 
 variable [DecidableEq α]
 
-theorem supClosed_flat (p : α → Prop) : SupClosed (flat p) := (isFlat_flat p).supClosed
+theorem supClosed_flat (p : α → Prop) : SupClosed (flat p) :=
+  fun _ ha _ hb x hx ↦ (Finset.mem_union.1 hx).elim (ha x) (hb x)
+
+/-- The teams throughout which `p` holds form an ideal of teams. -/
+theorem isIdeal_flat (p : α → Prop) : Order.IsIdeal (flat p) :=
+  ⟨isLowerSet_flat p, ⟨∅, empty_mem_flat p⟩, (supClosed_flat p).directedOn⟩
 
 theorem supClosed_ne : SupClosed (ne : TeamProperty α) := isUpperSet_ne.supClosed
 

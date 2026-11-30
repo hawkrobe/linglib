@@ -516,12 +516,11 @@ def teamVal : Atom × Bool → Set (Finset (Atom → Bool)) := fun a ↦ Team.fl
 -- Lemma 4.13: on a powerset, the prefix `H⟨sup*⟩` fixes an ideal
 @[simp] theorem den_lit_teamVal (p : Atom) (b : Bool) :
     den teamVal (lit p b) = Team.flat (· p = b) := by
-  have hflat : Team.IsFlat (Team.flat fun v : Atom → Bool ↦ v p = b) := Team.isFlat_flat _
   ext t
   rw [mem_den_lit]
   change (∀ y ≤ t, y ∈ supClosure (Team.flat fun v : Atom → Bool ↦ v p = b)) ↔ _
-  rw [hflat.supClosed.supClosure_eq]
-  exact ⟨fun h ↦ h t le_rfl, fun h _ hy ↦ hflat.isLowerSet hy h⟩
+  rw [(Team.supClosed_flat _).supClosure_eq]
+  exact ⟨fun h ↦ h t le_rfl, fun h _ hy ↦ Team.isLowerSet_flat _ hy h⟩
 
 -- Lemma 4.14, first part
 theorem mem_den_gamma_teamVal (t : Finset (Atom → Bool)) : t ∈ den teamVal gamma := by
@@ -735,7 +734,7 @@ theorem M3.not_faithful :
     (Formula.disj (.atom ()) (.atom ())).den.pro ⊆ (Formula.atom ()).den.pro ∧
       ¬ den M3.valuation gamma ∩ den M3.valuation (Formula.disj (.atom ()) (.atom ())).trPos ⊆
         den M3.valuation (Formula.atom ()).trPos := by
-  refine ⟨Set.sups_subset_self.2 (Team.isFlat_flat _).supClosed, fun h ↦ ?_⟩
+  refine ⟨Set.sups_subset_self.2 (Team.supClosed_flat _), fun h ↦ ?_⟩
   have key (a : M3) (b : Bool) (h : ∀ w, w ⊔ a = a → w ∈ M3.valuation ((), b)) :
       a ∈ den M3.valuation (lit () b) :=
     mem_den_lit.2 fun w hw ↦ subset_supClosure (h w (sup_eq_right.2 hw))

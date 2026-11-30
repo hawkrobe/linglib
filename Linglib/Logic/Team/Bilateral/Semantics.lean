@@ -122,7 +122,7 @@ private theorem supClosed_den (M : KripkeModel W Atom) (φ : Formula Atom) :
   | neg _ ih => exact ih.symm
   | conj _ _ ih₁ ih₂ => exact ⟨ih₁.1.inter ih₂.1, ih₁.2.sups ih₂.2⟩
   | disj _ _ ih₁ ih₂ => exact ⟨ih₁.1.sups ih₂.1, ih₁.2.inter ih₂.2⟩
-  | poss _ _ => exact ⟨(isFlat_poss _ _).supClosed, (isFlat_nec _ _).supClosed⟩
+  | poss _ _ => exact ⟨supClosed_poss _ _, supClosed_nec _ _⟩
 
 /-- Support is union closed ([aloni-anttila-yang-2024] Fact 2.7). -/
 theorem supClosed_pro_den (M : KripkeModel W Atom) (φ : Formula Atom) :

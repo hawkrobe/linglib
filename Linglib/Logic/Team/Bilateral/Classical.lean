@@ -19,7 +19,7 @@ truth. Classical formulas are therefore flat, and so is every `◇φ`.
 * `Bilateral.den_eq_flatPair`: the meaning of a classical formula is the flat pair of its truth.
 * `Bilateral.support_iff_forall_realize`: a state supports a classical formula exactly when the
   formula is true at each of its worlds.
-* `Bilateral.isFlat_pro_den`: classical formulas are flat.
+* `Bilateral.isIdeal_pro_den`: classical formulas are flat.
 
 ## Implementation notes
 
@@ -101,11 +101,11 @@ theorem antiSupport_iff_forall_not_realize (h : φ.IsClassical) :
   iff_of_eq (congrArg (s ∈ ·.con) (den_eq_flatPair h))
 
 /-- Classical formulas are flat ([aloni-anttila-yang-2024] Fact 2.7). -/
-theorem isFlat_pro_den (h : φ.IsClassical) : IsFlat (φ.den M).pro :=
-  den_eq_flatPair (M := M) h ▸ isFlat_flat _
+theorem isIdeal_pro_den (h : φ.IsClassical) : Order.IsIdeal (φ.den M).pro :=
+  den_eq_flatPair (M := M) h ▸ isIdeal_flat _
 
 /-- The possibility of any formula is flat. -/
-theorem isFlat_pro_den_poss (φ : Formula Atom) : IsFlat ((Formula.poss φ).den M).pro :=
-  isFlat_poss _ _
+theorem isIdeal_pro_den_poss (φ : Formula Atom) : Order.IsIdeal ((Formula.poss φ).den M).pro :=
+  isIdeal_poss _ _
 
 end Bilateral

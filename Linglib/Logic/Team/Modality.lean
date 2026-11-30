@@ -61,9 +61,6 @@ theorem nec_inter (R : α → Finset α) (P Q : TeamProperty α) :
     nec R (P ∩ Q) = nec R P ∩ nec R Q :=
   Set.ext fun _ ↦ forall₂_and
 
-theorem isFlat_nec (R : α → Finset α) (P : TeamProperty α) : IsFlat (nec R P) := isFlat_flat _
-
-theorem isFlat_poss (R : α → Finset α) (P : TeamProperty α) : IsFlat (poss R P) := isFlat_flat _
 
 theorem poss_flat (R : α → Finset α) (p : α → Prop) :
     poss R (flat p) = flat fun x ↦ ∃ y ∈ R x, p y :=
@@ -102,9 +99,25 @@ theorem IsIndisputable.mem_poss {s : Finset α} (h : IsIndisputable R t) (hst : 
   let ⟨v, hv⟩ := hs
   mem_nec.2 fun w hw ↦ h w hw v (hst hv) ▸ mem_nec.1 hP v hv
 
-/-! ### Free choice -/
+/-! ### Closure properties -/
 
 variable [DecidableEq α]
+
+theorem supClosed_nec (R : α → Finset α) (P : TeamProperty α) : SupClosed (nec R P) :=
+  supClosed_flat _
+
+theorem supClosed_poss (R : α → Finset α) (P : TeamProperty α) : SupClosed (poss R P) :=
+  supClosed_flat _
+
+/-- The flat necessity modality of any team property is an ideal of teams. -/
+theorem isIdeal_nec (R : α → Finset α) (P : TeamProperty α) : Order.IsIdeal (nec R P) :=
+  isIdeal_flat _
+
+/-- The flat possibility modality of any team property is an ideal of teams. -/
+theorem isIdeal_poss (R : α → Finset α) (P : TeamProperty α) : Order.IsIdeal (poss R P) :=
+  isIdeal_flat _
+
+/-! ### Free choice -/
 
 /-- Free choice for the flat possibility modality. -/
 theorem poss_inter_ne_sups (R : α → Finset α) (P Q : TeamProperty α) :
