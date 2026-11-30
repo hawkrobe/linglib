@@ -341,6 +341,16 @@ upper end and false elsewhere. -/
 noncomputable def ofIcc (B C : Set U) : U → Trivalent :=
   fun u ↦ if u ∈ B then .true else if u ∈ C then .undefined else .false
 
+@[simp] theorem ofIcc_eq_true_iff {B C : Set U} {u : U} : ofIcc B C u = .true ↔ u ∈ B := by
+  by_cases hu : u ∈ B
+  · simp [ofIcc, hu]
+  · by_cases hc : u ∈ C <;> simp [ofIcc, hu, hc]
+
+theorem ofIcc_eq_false_iff {B C : Set U} {u : U} (h : B ⊆ C) : ofIcc B C u = .false ↔ u ∉ C := by
+  by_cases hu : u ∈ B
+  · simp [ofIcc, hu, h hu]
+  · by_cases hc : u ∈ C <;> simp [ofIcc, hu, hc]
+
 /-- Every interval of sets is the interval of a predicate. -/
 theorem interval_ofIcc {B C : Set U} (h : B ⊆ C) :
     Trivalent.interval (ofIcc B C) = ⟨(B, C), h⟩ := by

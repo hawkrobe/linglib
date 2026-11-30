@@ -5,19 +5,19 @@ public import Linglib.Semantics.Exhaustification.InnocentExclusion
 /-!
 # Innocent inclusion
 
-Innocent inclusion runs after innocent exclusion. A set of alternatives is a consistent inclusion
-when its members can all be true together with the exhaustified prejacent, and an alternative is
-innocently includable when it belongs to every maximal consistent inclusion. Exhaustification
-with innocent inclusion asserts the prejacent, denies the innocently excludable alternatives and
-asserts the innocently includable ones. The cell of the prejacent asserts it, denies the
-excludable alternatives and asserts all the others; when the cell is consistent the
-exhaustification is the cell, and when it is not, as for simple disjunction, innocent inclusion
-adds nothing to innocent exclusion.
+Innocent inclusion is a second round of innocent exclusion. A set of alternatives is a consistent
+inclusion when its members can all be true together with the exhaustified prejacent, and an
+alternative is innocently includable when it belongs to every maximal consistent inclusion.
+Including an alternative is excluding its complement, so the includable alternatives of `φ` are
+the complements of the excludable alternatives of `exhᴵᴱ ALT φ` among the complemented
+alternatives, and exhaustification with innocent inclusion is innocent exclusion applied to the
+result of innocent exclusion. The cell of the prejacent asserts it, denies the excludable
+alternatives and asserts all the others. It is the set of least worlds of the second round, so
+when it is consistent the exhaustification is the cell, and when it is not, as for simple
+disjunction, the second round keeps more.
 
 ## Main definitions
 
-* `Exhaustification.IsConsistentInclusion`: a set of alternatives that can all be true together
-  with the exhaustified prejacent.
 * `Exhaustification.II`: the innocently includable alternatives.
 * `Exhaustification.exhII`: the prejacent with the innocently excludable alternatives denied and
   the innocently includable ones asserted, written `exhᴵᴱ⁺ᴵᴵ`.
@@ -26,10 +26,12 @@ adds nothing to innocent exclusion.
 
 ## Main results
 
-* `Exhaustification.mem_II_iff_of_cell_nonempty`: when the cell is consistent, the
-  innocently includable alternatives are exactly those not innocently excludable.
-* `Exhaustification.exhII_eq_cell_of_cell_nonempty`: when the cell is consistent,
-  exhaustification is the cell.
+* `Exhaustification.mem_II_iff_compl_mem_IE`, `Exhaustification.exhII_eq_exhIE_compl`: inclusion
+  is exclusion over the complemented alternatives and the exhaustified prejacent.
+* `Exhaustification.cell_eq_exh`: the cell is the plain exhaustification of the second round.
+* `Exhaustification.mem_II_iff_of_cell_nonempty`,
+  `Exhaustification.exhII_eq_cell_of_cell_nonempty`: when the cell is consistent, the includable
+  alternatives are those not excludable, and exhaustification is the cell.
 * `Exhaustification.mem_cell_iff`: the cell consists of the prejacent worlds verifying exactly the
   alternatives of the minimal verified sets.
 
@@ -84,42 +86,87 @@ theorem mem_cell {w : World} : w ∈ cell ALT φ ↔ w ∈ φ ∧
       ∀ r ∈ ALT, ¬ r ∈ IE ALT φ → w ∈ r :=
   Iff.rfl
 
-variable {ALT φ} in
-lemma IsConsistentInclusion.mono {R S : Set (Set World)} (hS : IsConsistentInclusion ALT φ S)
-    (hRS : R ⊆ S) : IsConsistentInclusion ALT φ R :=
-  ⟨hRS.trans hS.1, hS.2.mono (Set.inter_subset_inter_right _ (Set.sInter_subset_sInter hRS))⟩
+/-! ### The second round -/
 
-variable {ALT φ} in
-/-- No member of a consistent inclusion is innocently excludable. -/
-lemma IsConsistentInclusion.notMem_IE {R : Set (Set World)}
-    (hR : IsConsistentInclusion ALT φ R) {r : Set World} (hr : r ∈ R) :
-    ¬ r ∈ IE ALT φ := fun hexc ↦
-  let ⟨_, hu, huR⟩ := hR.2; hu.2 r hexc (huR r hr)
+section SecondRound
 
-lemma isConsistentInclusion_of_cell_nonempty (h : (cell ALT φ).Nonempty) :
-    IsConsistentInclusion ALT φ {r ∈ ALT | ¬ r ∈ IE ALT φ} :=
-  let ⟨u, hφ, hexcl, hne⟩ := h
-  ⟨fun _ hr ↦ hr.1, u, ⟨hφ, hexcl⟩, fun r hr ↦ hne r hr.1 hr.2⟩
+variable {ALT φ} {R : Set (Set World)} {a : Set World}
 
-variable {ALT φ} in
+theorem isConsistentInclusion_iff :
+    IsConsistentInclusion ALT φ R ↔
+      IsConsistentExclusion (compl '' ALT) (exhᴵᴱ ALT φ) (compl '' R) := by
+  rw [IsConsistentInclusion, IsConsistentExclusion,
+    Set.image_subset_image_iff compl_injective, ← Set.compl_sInter, sdiff_compl]
+
+theorem maximal_isConsistentInclusion_iff :
+    Maximal (IsConsistentInclusion ALT φ) R ↔
+      Maximal (IsConsistentExclusion (compl '' ALT) (exhᴵᴱ ALT φ)) (compl '' R) := by
+  constructor
+  · refine fun h ↦ ⟨isConsistentInclusion_iff.1 h.prop, fun X hX hRX ↦ ?_⟩
+    have := h.le_of_ge (y := compl '' X)
+      (isConsistentInclusion_iff.2 (by rwa [Set.compl_compl_image]))
+      (by rw [← Set.compl_compl_image R]; exact Set.image_mono hRX)
+    rw [← Set.compl_compl_image X]
+    exact Set.image_mono this
+  · refine fun h ↦ ⟨isConsistentInclusion_iff.2 h.prop, fun S hS hRS ↦ ?_⟩
+    exact (Set.image_subset_image_iff compl_injective).1
+      (h.le_of_ge (isConsistentInclusion_iff.1 hS) (Set.image_mono hRS))
+
+/-- An alternative is innocently includable just in case its complement is innocently excludable
+in the second round, over the complemented alternatives and the exhaustified prejacent. -/
+theorem mem_II_iff_compl_mem_IE :
+    a ∈ II ALT φ ↔ aᶜ ∈ IE (compl '' ALT) (exhᴵᴱ ALT φ) := by
+  refine and_congr (compl_injective.mem_set_image).symm ⟨fun h X hX ↦ ?_, fun h R hR ↦ ?_⟩
+  · exact (Set.mem_compl_image _ _).1
+      (h (compl '' X) (maximal_isConsistentInclusion_iff.2 (by rwa [Set.compl_compl_image])))
+  · exact (compl_injective.mem_set_image).1 (h _ (maximal_isConsistentInclusion_iff.1 hR))
+
+/-- Exhaustification with innocent inclusion is innocent exclusion applied twice, the second
+time over the complemented alternatives. -/
+theorem exhII_eq_exhIE_compl :
+    exhᴵᴱ⁺ᴵᴵ ALT φ = exhᴵᴱ (compl '' ALT) (exhᴵᴱ ALT φ) := by
+  ext w
+  rw [exhII_eq_exhIE_inter, Set.mem_inter_iff, mem_exhIE_iff, Set.mem_sInter]
+  refine and_congr_right fun _ ↦ ⟨fun h b hb hwb ↦ ?_, fun h a ha ↦ by_contra fun hwa ↦
+    h _ (mem_II_iff_compl_mem_IE.1 ha) hwa⟩
+  obtain ⟨a, -, rfl⟩ := hb.1
+  exact hwb (h a (mem_II_iff_compl_mem_IE.2 hb))
+
+/-- An alternative is innocently includable just in case it holds at every maximal world of the
+exhaustified prejacent. -/
+theorem mem_II_iff_exhMW_subset (ha : a ∈ ALT) :
+    a ∈ II ALT φ ↔ exhᵐʷ (compl '' ALT) (exhᴵᴱ ALT φ) ⊆ a := by
+  rw [mem_II_iff_compl_mem_IE,
+    mem_IE_iff_exhMW_subset_compl _ _ _ (Set.mem_image_of_mem _ ha), compl_compl]
+
+/-- The cell is the set of least worlds of the second round. -/
+theorem cell_eq_exh : cell ALT φ = exh (compl '' ALT) (exhᴵᴱ ALT φ) := by
+  ext w
+  simp only [mem_cell, mem_exh, mem_exhIE_iff, Set.forall_mem_image, Set.mem_compl_iff,
+    ← and_assoc]
+  exact and_congr_right fun _ ↦ forall₂_congr fun a ha ↦
+    ⟨fun h hwa ↦ (mem_IE_iff_exhIE_subset_compl ha).1 (by_contra fun hn ↦ hwa (h hn)),
+      fun h hn ↦ by_contra fun hwa ↦ hn ((mem_IE_iff_exhIE_subset_compl ha).2 (h hwa))⟩
+
 /-- When the cell is consistent, the innocently includable alternatives are exactly those that
 are not innocently excludable. -/
-theorem mem_II_iff_of_cell_nonempty (h : (cell ALT φ).Nonempty) {a : Set World} :
+theorem mem_II_iff_of_cell_nonempty (h : (cell ALT φ).Nonempty) :
     a ∈ II ALT φ ↔ a ∈ ALT ∧ ¬ a ∈ IE ALT φ := by
-  have hD := isConsistentInclusion_of_cell_nonempty ALT φ h
-  refine ⟨fun ⟨ha, hR⟩ ↦ hR _ ⟨hD, fun R hR' _ ↦ fun r hr ↦
-    ⟨hR'.1 hr, hR'.notMem_IE hr⟩⟩, fun ha ↦ ⟨ha.1, fun R hR ↦
-      hR.mem_of_prop_insert (hD.mono (Set.insert_subset ha fun r hr ↦
-        ⟨hR.1.1 hr, hR.1.notMem_IE hr⟩))⟩⟩
+  rw [cell_eq_exh] at h
+  rw [mem_II_iff_compl_mem_IE]
+  refine ⟨fun hI ↦ ?_, fun ⟨ha, hn⟩ ↦ (mem_IE_iff_not_subset h (Set.mem_image_of_mem _ ha)).2
+    fun hs ↦ hn ((mem_IE_iff_exhIE_subset_compl ha).2 hs)⟩
+  have ha : a ∈ ALT := (compl_injective.mem_set_image).1 hI.1
+  exact ⟨ha, fun hIE ↦ (mem_IE_iff_not_subset h hI.1).1 hI
+    ((mem_IE_iff_exhIE_subset_compl ha).1 hIE)⟩
+
+end SecondRound
 
 /-- When the cell is consistent, exhaustification is the cell. -/
 theorem exhII_eq_cell_of_cell_nonempty (h : (cell ALT φ).Nonempty) :
     exhᴵᴱ⁺ᴵᴵ ALT φ = cell ALT φ := by
-  ext w
-  refine ⟨fun ⟨hφ, hexcl, hII⟩ ↦ ⟨hφ, hexcl, fun r hr hnr ↦ hII r
-      ((mem_II_iff_of_cell_nonempty h).2 ⟨hr, hnr⟩)⟩,
-    fun ⟨hφ, hexcl, hne⟩ ↦ ⟨hφ, hexcl, fun r hr ↦
-      let ⟨hrA, hnr⟩ := (mem_II_iff_of_cell_nonempty h).1 hr; hne r hrA hnr⟩⟩
+  rw [exhII_eq_exhIE_compl, cell_eq_exh]
+  exact exhIE_eq_exh_of_nonempty _ _ (cell_eq_exh ▸ h)
 
 variable {ALT φ} in
 /-- An alternative true at a world of the cell is innocently includable. -/
