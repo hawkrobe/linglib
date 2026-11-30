@@ -49,7 +49,7 @@ side of Haspelmath's form–content pairing, never zero and never discontinuous.
 ## Implementation notes
 
 `Morph.Side` is the two-sided part of `Morph.Position` that attachment to a
-layered word uses. `ToString` writes Leipzig boundary notation (`un-`,
+form uses. `ToString` writes Leipzig boundary notation (`un-`,
 `-able`, `<um>`, `l=`, `=s`), which brackets infixes and has no separate mark for
 endoclitics. An affix attaches more tightly than a clitic: the words at `.affix`
 keep a clitic apart, as Haspelmath's definition of the word does, and the words at

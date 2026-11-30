@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Baker1985
-public import Linglib.Morphology.Morph.Layered
+public import Linglib.Morphology.Morph.Attach
 public import Linglib.Syntax.Voice.Derivation
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.Languages
@@ -25,12 +25,13 @@ Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object ind
 Baker argues (§6) that the principle should not be stipulated but follow from an architecture
 in which the morphological and the syntactic effect of a process are one thing. A
 `Derivation` here is that one thing, a list of processes each with the affix it adds, from
-which the word (`word`, a `LayeredWord` of morphs) and the grammatical functions (`outcomes`, a
-run of voices moving the participants) are both read. The layered structure of the word (6a)
-determines the sequence of processes, and so does the order of its morphs (7) when the affixes
-are all on one side of the root. A prefix and a suffix surface alike in either order of
-attachment, so for a word with an agreement prefix and a passive suffix the structure is
-claimed and not read off the order of the morphs (fn. 18). The universal restriction on
+which the word (`word`, its morphs in order) and the grammatical functions (`outcomes`, a
+run of voices moving the participants) are both read. The word is built from the inside
+outward (6a), each affix attached on its side to the form built so far. The order of its morphs
+determines the sequence of processes (7) when the affixes are all on one side of the root. A
+prefix and a suffix give one word in either order of attachment, so for a word with an
+agreement prefix and a passive suffix the order of derivation is claimed and not read off the
+order of the morphs (fn. 18). The universal restriction on
 agreement (27) holds by construction
 (`registered_agree_apply`, `registered_apply_agree`).
 
@@ -271,37 +272,23 @@ abbrev Derivation := List (Process × Morph)
 
 /-- The word a derivation builds on a root attaches each affix on its side, in order of
 application (§2.1). -/
-def word (root : Morph) (d : Derivation) : LayeredWord Morph :=
-  LayeredWord.attachMorphs root (d.map (·.2))
-
-/-- When each process has its own morph on a fixed side, the layered structure of the word
-determines the sequence of processes (§2.1). -/
-theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.Injective μ)
-    (hside : ∀ p, (μ p).kind.side?.isSome) :
-    Function.Injective fun ps : List Process ↦ word root (ps.map fun p ↦ (p, μ p)) := by
-  intro ps₁ ps₂ h
-  have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side?.isSome := by simp [hside]
-  have := LayeredWord.attachMorphs_injOn root (key ps₁) (key ps₂)
-    (by simpa only [word, List.map_map, Function.comp_def] using h)
-  exact List.map_injective_iff.mpr hμ this
+def word (root : Morph) (d : Derivation) : List Morph := Morph.attachAll root (d.map (·.2))
 
 /-- (7): when each process has its own morph and the morphs are all on one side of the root, the
 order of the morphs of the word determines the sequence of processes. -/
-theorem toList_word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.Injective μ)
+theorem word_injective (root : Morph) {μ : Process → Morph} (hμ : Function.Injective μ)
     {s : Morph.Side} (hside : ∀ p, (μ p).kind.side? = some s) :
-    Function.Injective fun ps : List Process ↦ (word root (ps.map fun p ↦ (p, μ p))).toList := by
+    Function.Injective fun ps : List Process ↦ word root (ps.map fun p ↦ (p, μ p)) := by
   intro ps₁ ps₂ h
   have key (ps : List Process) : ∀ m ∈ ps.map μ, m.kind.side? = some s := by simp [hside]
-  have := LayeredWord.toList_attachMorphs_injOn root s (key ps₁) (key ps₂)
+  have := Morph.attachAll_injOn root s (key ps₁) (key ps₂)
     (by simpa only [word, List.map_map, Function.comp_def] using h)
   exact List.map_injective_iff.mpr hμ this
 
--- fn. 18: a prefix and a suffix attached in either order give two words with one order of morphs.
-theorem toList_word_comm (root : Morph) (p q : Process) (a b : String) :
-    word root [(p, .pref a), (q, .suff b)] ≠ word root [(q, .suff b), (p, .pref a)] ∧
-      (word root [(p, .pref a), (q, .suff b)]).toList =
-        (word root [(q, .suff b), (p, .pref a)]).toList := by
-  simp [word, LayeredWord.attachMorphs, LayeredWord.attachAll]
+-- fn. 18: a prefix and a suffix give one word in either order of attachment.
+theorem word_comm (root : Morph) (p q : Process) (a b : String) :
+    word root [(p, .pref a), (q, .suff b)] = word root [(q, .suff b), (p, .pref a)] :=
+  Morph.attach_attach_comm (w := [root]) (a := .pref a) (b := .suff b) rfl rfl
 
 /-! ### The paper's examples -/
 
@@ -365,7 +352,7 @@ def grammar? (r : Datum) : Option Grammar :=
 /-- The word a row's derivation builds linearizes to its process-marking morphs around the root
 in the row's order. -/
 theorem rows_word :
-    ∀ r ∈ Examples.all, (word (rootMorph r) (derivation r)).toList.Sublist (morphs r) := by
+    ∀ r ∈ Examples.all, (word (rootMorph r) (derivation r)).Sublist (morphs r) := by
   decide +kernel
 
 -- The process-marking morphs of every row are on one side of its root.

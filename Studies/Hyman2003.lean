@@ -530,22 +530,22 @@ def Ext.toProcess : Ext → Baker1985.Process
   | .R => .reciprocal
   | .P => .passive
 
-/-- The morphotactic structure of an input (2): its extensions suffixed to the root in order of
-scope, the word [baker-1985]'s derivation builds. -/
-def Input.word (root : Morph) (μ : Ext → Morph) (i : Input) : LayeredWord Morph :=
+/-- The word of an input (2): its extensions suffixed to the root in order of scope, the word
+[baker-1985]'s derivation builds. -/
+def Input.word (root : Morph) (μ : Ext → Morph) (i : Input) : List Morph :=
   Baker1985.word root (i.map fun x ↦ (x.toProcess, μ x))
 
 -- (2): the word of an input has its suffixes in the order of scope.
-theorem toList_word (root : Morph) {μ : Ext → Morph} (hμ : ∀ x, (μ x).kind.side? = some .after)
-    (i : Input) : (i.word root μ).toList = root :: i.map μ := by
+theorem word_eq (root : Morph) {μ : Ext → Morph} (hμ : ∀ x, (μ x).kind.side? = some .after)
+    (i : Input) : i.word root μ = root :: i.map μ := by
   rw [Input.word, Baker1985.word, List.map_map]
-  exact LayeredWord.toList_attachMorphs_of_forall_after root (by simp [hμ])
+  exact Morph.attachAll_of_forall_after root (by simp [hμ])
 
 -- §1, the pressure to be compositional: the order of the morphs determines the scope.
-theorem toList_word_injective (root : Morph) {μ : Ext → Morph} (hμi : Function.Injective μ)
+theorem word_injective (root : Morph) {μ : Ext → Morph} (hμi : Function.Injective μ)
     (hμ : ∀ x, (μ x).kind.side? = some .after) :
-    Function.Injective fun i : Input ↦ (i.word root μ).toList := fun i j h ↦
-  List.map_injective_iff.2 hμi (by simpa [toList_word root hμ] using h)
+    Function.Injective fun i : Input ↦ i.word root μ := fun i j h ↦
+  List.map_injective_iff.2 hμi (by simpa [word_eq root hμ] using h)
 
 -- §1, the pressure to be fixed: the templatic realization depends only on the extensions.
 theorem templatic_eq_templatic_iff {i j : Input} :
