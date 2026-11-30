@@ -34,7 +34,7 @@ namespace ComparativeProbability
 
 /-- A relation on events is **representable** when some probability measure induces it. -/
 def Representable {W : Type*} [MeasurableSpace W] (r : Set W → Set W → Prop) : Prop :=
-  ∃ μ : Measure W, IsProbabilityMeasure μ ∧ inducedGe μ = r
+  ∃ μ : Measure W, IsProbabilityMeasure μ ∧ μ ⁻¹'o (· ≥ ·) = r
 
 attribute [local instance] Classical.propDecidable
 
@@ -44,7 +44,7 @@ attribute [local instance] Classical.propDecidable
     every comparison to a disjoint one. -/
 theorem reduce_to_disjoint {W : Type*} [MeasurableSpace W] [DiscreteMeasurableSpace W]
     {r : Set W → Set W → Prop} [IsQualitativeAdditive r] (μ : Measure W) [IsFiniteMeasure μ]
-    (h : ∀ C D : Set W, Disjoint C D → (r C D ↔ μ D ≤ μ C)) : inducedGe μ = r := by
+    (h : ∀ C D : Set W, Disjoint C D → (r C D ↔ μ D ≤ μ C)) : μ ⁻¹'o (· ≥ ·) = r := by
   funext A B
   rw [qadd (r := r) A B]
   exact propext ((μ.measure_le_iff_sdiff_le .of_discrete .of_discrete).trans
@@ -61,7 +61,7 @@ theorem Representable.of_image {W α : Type*} [MeasurableSpace W] [DiscreteMeasu
     (h : Representable (Set.image f ⁻¹'o r)) : Representable r := by
   obtain ⟨μ, _, hμ⟩ := h
   refine ⟨μ.map f, inferInstance, funext₂ fun A B ↦ propext ?_⟩
-  rw [μ.inducedGe_map, hμ, ← rel_sdiff_sdiff_iff hnull, Set.sdiff_compl, Set.sdiff_compl,
+  rw [μ.preimage_ge_map, hμ, ← rel_sdiff_sdiff_iff hnull, Set.sdiff_compl, Set.sdiff_compl,
     ← Set.image_preimage_eq_inter_range, ← Set.image_preimage_eq_inter_range]
   rfl
 
@@ -74,10 +74,10 @@ theorem Representable.of_preimage {W α : Type*} [MeasurableSpace W] [DiscreteMe
     Representable r := by
   obtain ⟨μ, _, hμ⟩ := h
   have hnull : μ (Set.range f)ᶜ = 0 := by
-    have : inducedGe μ ∅ (Set.range f)ᶜ := hμ ▸ by simpa [Order.Preimage] using refl_of r ∅
+    have : (μ ⁻¹'o (· ≥ ·)) ∅ (Set.range f)ᶜ := hμ ▸ by simpa [Order.Preimage] using refl_of r ∅
     simpa using this
   refine ⟨μ.comap f, isProbabilityMeasure_comap hf (ae_iff.mpr hnull) fun _ _ ↦ .of_discrete, ?_⟩
-  rw [μ.inducedGe_comap hf, hμ]
+  rw [μ.preimage_ge_comap hf, hμ]
   exact funext₂ fun A B ↦ by simp [Order.Preimage, Set.preimage_image_eq _ hf]
 
 end ComparativeProbability

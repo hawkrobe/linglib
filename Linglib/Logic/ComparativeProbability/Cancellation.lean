@@ -95,21 +95,21 @@ private lemma sum_measureReal_eq_of_balanced {ι : Type*} [Fintype ι] {A B : ι
 
 /-- The order a finite measure induces satisfies cancellation, since a balanced pair of families
     has equal total measure on its two sides. -/
-theorem _root_.MeasureTheory.Measure.cancellation : Cancellation (inducedGe μ) := by
+theorem _root_.MeasureTheory.Measure.cancellation : Cancellation (μ ⁻¹'o (· ≥ ·)) := by
   intro n x y hbal hprem
   have hsum := sum_measureReal_eq_of_balanced μ hbal
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ] at hsum
-  have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ μ.inducedGe_iff_real.mp (hprem i)
-  rw [μ.inducedGe_iff_real]
+  have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ μ.preimage_ge_iff_real.mp (hprem i)
+  rw [μ.preimage_ge_iff_real]
   linarith
 
 /-- In the order a finite measure induces, the comparisons `A i ≿ B i` of a balanced family, every
     state lying in as many `A i` as `B i`, cannot all hold with one strict. -/
 theorem _root_.MeasureTheory.Measure.not_asymmRel_of_balanced {ι : Type*} [Fintype ι]
     {A B : ι → Set W} (hbal : ∀ s, ∑ i, (A i).indicator 1 s = ∑ i, (B i).indicator (1 : W → ℕ) s)
-    (hle : ∀ i, inducedGe μ (A i) (B i)) (i : ι) : ¬AsymmRel (inducedGe μ) (A i) (B i) :=
-  fun h ↦ (Finset.sum_lt_sum (fun j _ ↦ μ.inducedGe_iff_real.mp (hle j))
-    ⟨i, Finset.mem_univ _, μ.asymmRel_inducedGe_iff_real.mp h⟩).ne'
+    (hle : ∀ i, (μ ⁻¹'o (· ≥ ·)) (A i) (B i)) (i : ι) : ¬AsymmRel (μ ⁻¹'o (· ≥ ·)) (A i) (B i) :=
+  fun h ↦ (Finset.sum_lt_sum (fun j _ ↦ μ.preimage_ge_iff_real.mp (hle j))
+    ⟨i, Finset.mem_univ _, μ.asymmRel_preimage_ge_iff_real.mp h⟩).ne'
     (sum_measureReal_eq_of_balanced μ hbal)
 
 end

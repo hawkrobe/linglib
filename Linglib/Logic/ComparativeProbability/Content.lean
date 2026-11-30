@@ -11,11 +11,11 @@ public import Mathlib.Order.RelClasses
 # The likelihood order a function induces
 
 A function `f` from a Boolean algebra of events to an ordered type compares events by their
-values: `a` is at least as likely as `b` when `f b ≤ f a`. This is the preimage of `≥` along `f`,
-so it is transitive when the values are preordered and total when they are linearly ordered.
-Each axiom of comparative probability on the induced order is a condition on `f`: the order is
-monotone iff `f` is, non-trivial iff `f ⊥ < f ⊤`, and qualitatively additive iff `f` compares two
-events as it compares their differences.
+values: `a` is at least as likely as `b` when `f b ≤ f a`. This is the preimage `f ⁻¹'o (· ≥ ·)`
+of `≥` along `f`, transitive when the values are preordered and total when they are linearly
+ordered. Each axiom of comparative probability on the induced order is a condition on `f`: the
+order is monotone iff `f` is, non-trivial iff `f ⊥ < f ⊤`, and qualitatively additive iff `f`
+compares two events as it compares their differences.
 
 A qualitatively additive measure is a function on the subsets of `W` with `m ∅ = 0`,
 `m Set.univ = 1` and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It induces a qualitative probability and
@@ -24,27 +24,26 @@ is pulled back along preimages by `Measure.map` and along images by `Measure.com
 
 ## Main definitions
 
-* `ComparativeProbability.inducedGe`: the order a function induces.
 * `ComparativeProbability.QualAddMeasure`: qualitatively additive measures, applied as functions
   `m A`.
 * `MeasureTheory.Measure.toQualAdd`: a probability measure as a qualitatively additive measure.
 
 ## Main statements
 
-* `ComparativeProbability.isLikelihoodMono_inducedGe_iff`,
-  `ComparativeProbability.isQualitativeAdditive_inducedGe_iff`,
-  `ComparativeProbability.isNontrivial_inducedGe_iff`,
-  `ComparativeProbability.isComplementReversing_inducedGe_iff`: each axiom on the induced order as
+* `ComparativeProbability.isLikelihoodMono_preimage_ge_iff`,
+  `ComparativeProbability.isQualitativeAdditive_preimage_ge_iff`,
+  `ComparativeProbability.isNontrivial_preimage_ge_iff`,
+  `ComparativeProbability.isComplementReversing_preimage_ge_iff`: each axiom on the induced order as
   a condition on the function.
-* `ComparativeProbability.isQualitativeProbability_inducedGe_iff`: when the induced order is a
+* `ComparativeProbability.isQualitativeProbability_preimage_ge_iff`: when the induced order is a
   qualitative probability.
-* `MeasureTheory.Measure.inducedGe_map`, `MeasureTheory.Measure.inducedGe_comap`: the orders
+* `MeasureTheory.Measure.preimage_ge_map`, `MeasureTheory.Measure.preimage_ge_comap`: the orders
   induced by the image and by the preimage of a measure.
 
 ## Implementation notes
 
-The induced order is an abbreviation of `Order.Preimage`, so mathlib's instances for preimages of
-relations apply to it, and pulling it back along a map of events is a composition of functions.
+The induced order is written `f ⁻¹'o (· ≥ ·)` and has no name of its own, so that mathlib's
+instances for preimages of relations apply to it and `simp` unfolds a comparison to `f b ≤ f a`.
 
 A qualitatively additive measure is defined on every subset, where Holliday and Icard take a
 σ-algebra of events; a measure is compared on a `DiscreteMeasurableSpace` for the same reason. It
@@ -66,42 +65,34 @@ namespace ComparativeProbability
 
 section Induced
 
-variable {α β : Type*}
+variable {α β : Type*} [BooleanAlgebra α] {f : α → β}
 
-/-- `inducedGe f` is the comparative likelihood `a ≿ b ↔ f b ≤ f a` that a function `f` on events
-induces, the preimage of `≥` along `f`. -/
-abbrev inducedGe [LE β] (f : α → β) : α → α → Prop := f ⁻¹'o (· ≥ ·)
-
-theorem inducedGe_apply [LE β] {f : α → β} {a b : α} : inducedGe f a b ↔ f b ≤ f a := Iff.rfl
-
-variable [BooleanAlgebra α] {f : α → β}
-
-theorem isLikelihoodMono_inducedGe_iff [Preorder β] :
-    IsLikelihoodMono (inducedGe f) ↔ Monotone f :=
+theorem isLikelihoodMono_preimage_ge_iff [Preorder β] :
+    IsLikelihoodMono (f ⁻¹'o (· ≥ ·)) ↔ Monotone f :=
   ⟨fun h _ _ hab ↦ h.mono _ _ hab, fun h ↦ ⟨fun _ _ hab ↦ h hab⟩⟩
 
-theorem isComplementReversing_inducedGe_iff [LE β] :
-    IsComplementReversing (inducedGe f) ↔ ∀ a b, f a ≤ f b → f bᶜ ≤ f aᶜ :=
+theorem isComplementReversing_preimage_ge_iff [LE β] :
+    IsComplementReversing (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f a ≤ f b → f bᶜ ≤ f aᶜ :=
   ⟨fun h a b ↦ h.complRev b a, fun h ↦ ⟨fun a b ↦ h b a⟩⟩
 
-theorem isQualitativeAdditive_inducedGe_iff [LE β] :
-    IsQualitativeAdditive (inducedGe f) ↔ ∀ a b, f a ≤ f b ↔ f (a \ b) ≤ f (b \ a) :=
+theorem isQualitativeAdditive_preimage_ge_iff [LE β] :
+    IsQualitativeAdditive (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f a ≤ f b ↔ f (a \ b) ≤ f (b \ a) :=
   ⟨fun h a b ↦ h.qadd b a, fun h ↦ ⟨fun a b ↦ h b a⟩⟩
 
-theorem isNontrivial_inducedGe_iff [LinearOrder β] : IsNontrivial (inducedGe f) ↔ f ⊥ < f ⊤ :=
+theorem isNontrivial_preimage_ge_iff [LinearOrder β] : IsNontrivial (f ⁻¹'o (· ≥ ·)) ↔ f ⊥ < f ⊤ :=
   ⟨fun h ↦ lt_of_not_ge h.bot_not_ge_top, fun h ↦ ⟨not_le.2 h⟩⟩
 
 /-- The order a function `f` induces is a qualitative probability iff `f ⊥ < f ⊤`, `f ⊥ ≤ f a` for
 every `a`, and `f` compares two events as it compares their differences. These are de Finetti's
 axioms (i), (ii) and (v) read through `f`; every induced order is total and transitive. -/
-theorem isQualitativeProbability_inducedGe_iff [LinearOrder β] :
-    IsQualitativeProbability (inducedGe f) ↔
+theorem isQualitativeProbability_preimage_ge_iff [LinearOrder β] :
+    IsQualitativeProbability (f ⁻¹'o (· ≥ ·)) ↔
       f ⊥ < f ⊤ ∧ (∀ a, f ⊥ ≤ f a) ∧ ∀ a b, f a ≤ f b ↔ f (a \ b) ≤ f (b \ a) :=
-  ⟨fun _ ↦ ⟨isNontrivial_inducedGe_iff.1 inferInstance, rel_bot (r := inducedGe f),
-      isQualitativeAdditive_inducedGe_iff.1 inferInstance⟩,
+  ⟨fun _ ↦ ⟨isNontrivial_preimage_ge_iff.1 inferInstance, rel_bot (r := f ⁻¹'o (· ≥ ·)),
+      isQualitativeAdditive_preimage_ge_iff.1 inferInstance⟩,
     fun ⟨h₁, h₂, h₃⟩ ↦
-      { toIsNontrivial := isNontrivial_inducedGe_iff.2 h₁
-        toIsQualitativeAdditive := isQualitativeAdditive_inducedGe_iff.2 h₃
+      { toIsNontrivial := isNontrivial_preimage_ge_iff.2 h₁
+        toIsQualitativeAdditive := isQualitativeAdditive_preimage_ge_iff.2 h₃
         rel_bot' := h₂ }⟩
 
 end Induced
@@ -148,10 +139,10 @@ theorem nonneg (A : Set W) : 0 ≤ m A := m.nonneg' A
 theorem qualAdd (A B : Set W) : m A ≤ m B ↔ m (A \ B) ≤ m (B \ A) := m.qualAdd' A B
 
 /-- A qualitatively additive measure induces a qualitative probability. -/
-instance : IsQualitativeProbability (inducedGe m) :=
-  isQualitativeProbability_inducedGe_iff.2 ⟨by simp, fun A ↦ by simpa using m.nonneg A, m.qualAdd⟩
+instance : IsQualitativeProbability (m ⁻¹'o (· ≥ ·)) :=
+  isQualitativeProbability_preimage_ge_iff.2 ⟨by simp, fun A ↦ by simpa using m.nonneg A, m.qualAdd⟩
 
-protected theorem monotone : Monotone m := isLikelihoodMono_inducedGe_iff.1 inferInstance
+protected theorem monotone : Monotone m := isLikelihoodMono_preimage_ge_iff.1 inferInstance
 
 instance : OrderHomClass (QualAddMeasure K W) (Set W) K where
   map_rel m _ _ h := m.monotone h
@@ -160,15 +151,15 @@ theorem apply_le_one (A : Set W) : m A ≤ 1 := m.apply_univ ▸ m.monotone (Set
 
 /-- A function with `f ∅ = 0` and `f Set.univ = 1` whose induced order is a qualitative
 probability is a qualitatively additive measure. -/
-def ofInduced (f : Set W → K) [h : IsQualitativeProbability (inducedGe f)] (h0 : f ∅ = 0)
+def ofInduced (f : Set W → K) [h : IsQualitativeProbability (f ⁻¹'o (· ≥ ·))] (h0 : f ∅ = 0)
     (h1 : f Set.univ = 1) : QualAddMeasure K W where
   toFun := f
-  nonneg' A := h0 ▸ (isQualitativeProbability_inducedGe_iff.1 h).2.1 A
+  nonneg' A := h0 ▸ (isQualitativeProbability_preimage_ge_iff.1 h).2.1 A
   empty' := h0
   univ' := h1
-  qualAdd' := (isQualitativeProbability_inducedGe_iff.1 h).2.2
+  qualAdd' := (isQualitativeProbability_preimage_ge_iff.1 h).2.2
 
-@[simp] theorem coe_ofInduced (f : Set W → K) [IsQualitativeProbability (inducedGe f)]
+@[simp] theorem coe_ofInduced (f : Set W → K) [IsQualitativeProbability (f ⁻¹'o (· ≥ ·))]
     (h0 : f ∅ = 0) (h1 : f Set.univ = 1) : ⇑(ofInduced f h0 h1) = f := rfl
 
 end QualAddMeasure
@@ -183,17 +174,18 @@ open ComparativeProbability
 
 variable {W : Type*} [MeasurableSpace W]
 
-theorem inducedGe_iff_real (μ : Measure W) [IsFiniteMeasure μ] {A B : Set W} :
-    inducedGe μ A B ↔ μ.real B ≤ μ.real A :=
+theorem preimage_ge_iff_real (μ : Measure W) [IsFiniteMeasure μ] {A B : Set W} :
+    (μ ⁻¹'o (· ≥ ·)) A B ↔ μ.real B ≤ μ.real A :=
   (ENNReal.toReal_le_toReal (measure_ne_top μ B) (measure_ne_top μ A)).symm
 
 /-- A finite measure and its real values induce the same order. -/
-theorem inducedGe_real (μ : Measure W) [IsFiniteMeasure μ] : inducedGe μ.real = inducedGe μ :=
-  funext₂ fun _ _ ↦ propext μ.inducedGe_iff_real.symm
+theorem preimage_ge_real (μ : Measure W) [IsFiniteMeasure μ] :
+    μ.real ⁻¹'o (· ≥ ·) = μ ⁻¹'o (· ≥ ·) :=
+  funext₂ fun _ _ ↦ propext μ.preimage_ge_iff_real.symm
 
-theorem asymmRel_inducedGe_iff_real (μ : Measure W) [IsFiniteMeasure μ] {A B : Set W} :
-    AsymmRel (inducedGe μ) A B ↔ μ.real B < μ.real A := by
-  rw [AsymmRel, μ.inducedGe_iff_real, μ.inducedGe_iff_real, not_le]
+theorem asymmRel_preimage_ge_iff_real (μ : Measure W) [IsFiniteMeasure μ] {A B : Set W} :
+    AsymmRel (μ ⁻¹'o (· ≥ ·)) A B ↔ μ.real B < μ.real A := by
+  rw [AsymmRel, μ.preimage_ge_iff_real, μ.preimage_ge_iff_real, not_le]
   exact ⟨And.right, fun h ↦ ⟨h.le, h⟩⟩
 
 theorem measure_le_iff_sdiff_le (μ : Measure W) [IsFiniteMeasure μ] {A B : Set W}
@@ -206,32 +198,29 @@ section Discrete
 variable [DiscreteMeasurableSpace W]
 
 /-- The image of a measure under `f` compares two sets as the measure compares their preimages. -/
-theorem inducedGe_map {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α] (μ : Measure α)
-    (f : α → W) : inducedGe (μ.map f) = Set.preimage f ⁻¹'o inducedGe μ :=
+theorem preimage_ge_map {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α] (μ : Measure α)
+    (f : α → W) : (μ.map f) ⁻¹'o (· ≥ ·) = Set.preimage f ⁻¹'o (μ ⁻¹'o (· ≥ ·)) :=
   funext₂ fun A B ↦ by
-    rw [Order.Preimage, inducedGe_apply, inducedGe_apply, map_apply .of_discrete .of_discrete,
-      map_apply .of_discrete .of_discrete]
+    simp only [Order.Preimage, map_apply .of_discrete .of_discrete]
 
 /-- The preimage of a measure under an injection `f` compares two sets as the measure compares
 their images. -/
-theorem inducedGe_comap {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α] (μ : Measure α)
-    {f : W → α} (hf : Function.Injective f) :
-    inducedGe (μ.comap f) = Set.image f ⁻¹'o inducedGe μ :=
+theorem preimage_ge_comap {α : Type*} [MeasurableSpace α] [DiscreteMeasurableSpace α]
+    (μ : Measure α) {f : W → α} (hf : Function.Injective f) :
+    (μ.comap f) ⁻¹'o (· ≥ ·) = Set.image f ⁻¹'o (μ ⁻¹'o (· ≥ ·)) :=
   funext₂ fun A B ↦ by
-    rw [Order.Preimage, inducedGe_apply, inducedGe_apply,
-      comap_apply _ hf (fun _ _ ↦ .of_discrete) μ .of_discrete,
-      comap_apply _ hf (fun _ _ ↦ .of_discrete) μ .of_discrete]
+    simp only [Order.Preimage, comap_apply _ hf (fun _ _ ↦ .of_discrete) μ .of_discrete]
 
 variable (μ : Measure W) [IsProbabilityMeasure μ]
 
 /-- A probability measure on a discrete space induces a qualitative probability. -/
-instance : IsQualitativeProbability (inducedGe μ) :=
-  isQualitativeProbability_inducedGe_iff.2
+instance : IsQualitativeProbability (μ ⁻¹'o (· ≥ ·)) :=
+  isQualitativeProbability_preimage_ge_iff.2
     ⟨by simp, fun _ ↦ by simp, fun _ _ ↦ μ.measure_le_iff_sdiff_le .of_discrete .of_discrete⟩
 
 /-- A probability measure is qualitatively additive through its real values. -/
 noncomputable def toQualAdd : QualAddMeasure ℝ W :=
-  have : IsQualitativeProbability (inducedGe μ.real) := μ.inducedGe_real ▸ inferInstance
+  have : IsQualitativeProbability (μ.real ⁻¹'o (· ≥ ·)) := μ.preimage_ge_real ▸ inferInstance
   .ofInduced μ.real measureReal_empty probReal_univ
 
 @[simp] theorem coe_toQualAdd : ⇑μ.toQualAdd = μ.real := rfl

@@ -400,65 +400,66 @@ section Probability
 
 variable {W : Type*} [MeasurableSpace W] (P : Measure W)
 
-theorem prob_V1 : ProbablyToNotProbablyNot (inducedGe P) := probablyToNotProbablyNot
+theorem prob_V1 : ProbablyToNotProbablyNot (P ⁻¹'o (· ≥ ·)) := probablyToNotProbablyNot
 
 variable [DiscreteMeasurableSpace W] [IsProbabilityMeasure P]
 
-theorem prob_V2 : ProbablyDistribInf (inducedGe P) := probablyDistribInf
-theorem prob_V3 : ChancyDisjunctionIntro (inducedGe P) := chancyDisjunctionIntro
-theorem prob_V4 : Minimality (inducedGe P) := minimality
-theorem prob_V5 : Maximality (inducedGe P) := maximality
+theorem prob_V2 : ProbablyDistribInf (P ⁻¹'o (· ≥ ·)) := probablyDistribInf
+theorem prob_V3 : ChancyDisjunctionIntro (P ⁻¹'o (· ≥ ·)) := chancyDisjunctionIntro
+theorem prob_V4 : Minimality (P ⁻¹'o (· ≥ ·)) := minimality
+theorem prob_V5 : Maximality (P ⁻¹'o (· ≥ ·)) := maximality
 
-theorem prob_V6 : MustToProbably (inducedGe P) (· = Set.univ) := mustToProbably
+theorem prob_V6 : MustToProbably (P ⁻¹'o (· ≥ ·)) (· = Set.univ) := mustToProbably
 
-theorem prob_V7 : ProbablyToMight (inducedGe P) Set.Nonempty :=
+theorem prob_V7 : ProbablyToMight (P ⁻¹'o (· ≥ ·)) Set.Nonempty :=
   fun A hA ↦ Set.nonempty_iff_ne_empty.2 (probablyToMight A hA)
 
-theorem prob_V8 : ChancyModusPonens (inducedGe P) (· ⊆ ·) := chancyModusPonens_le
-theorem prob_V9 : ChancyModusTollens (inducedGe P) (· ⊆ ·) := chancyModusTollens_le
-theorem prob_V10 : ConditionalToComparative (inducedGe P) (· ⊆ ·) := conditionalToComparative_le
-theorem prob_V11 : PositiveFormTransfer (inducedGe P) := positiveFormTransfer
-theorem prob_V12 : ComplementTransfer (inducedGe P) := complementTransfer
+theorem prob_V8 : ChancyModusPonens (P ⁻¹'o (· ≥ ·)) (· ⊆ ·) := chancyModusPonens_le
+theorem prob_V9 : ChancyModusTollens (P ⁻¹'o (· ≥ ·)) (· ⊆ ·) := chancyModusTollens_le
+theorem prob_V10 : ConditionalToComparative (P ⁻¹'o (· ≥ ·)) (· ⊆ ·) := conditionalToComparative_le
+theorem prob_V11 : PositiveFormTransfer (P ⁻¹'o (· ≥ ·)) := positiveFormTransfer
+theorem prob_V12 : ComplementTransfer (P ⁻¹'o (· ≥ ·)) := complementTransfer
 
 end Probability
 
-private theorem uniform_inducedGe_iff {n : ℕ} [NeZero n] {A B : Set (Fin n)} :
-    inducedGe (uniformOn (Set.univ : Set (Fin n))) A B ↔ B.ncard ≤ A.ncard :=
+private theorem uniform_preimage_ge_iff {n : ℕ} [NeZero n] {A B : Set (Fin n)} :
+    (uniformOn (Set.univ : Set (Fin n)) ⁻¹'o (· ≥ ·)) A B ↔ B.ncard ≤ A.ncard :=
   uniformOn_univ_le_iff
 
 theorem prob_refutes_I1_I2 :
-    ¬RightUnion (inducedGe (uniformOn (Set.univ : Set (Fin 2)))) ∧
-      ¬EquiprobabilityCollapse (inducedGe (uniformOn (Set.univ : Set (Fin 2)))) := by
+    ¬RightUnion (uniformOn (Set.univ : Set (Fin 2)) ⁻¹'o (· ≥ ·)) ∧
+      ¬EquiprobabilityCollapse (uniformOn (Set.univ : Set (Fin 2)) ⁻¹'o (· ≥ ·)) := by
   have hc : ({0} : Set (Fin 2))ᶜ = {1} := by ext x; fin_cases x <;> simp
   have hu : ({1} : Set (Fin 2)) ⊔ {0} = Set.univ := by ext x; fin_cases x <;> simp
   constructor
   · intro h
     have := h {0} {1} {0} (by simp [uniformOn_univ_le_iff]) (by simp)
-    rw [hu, uniform_inducedGe_iff] at this
+    rw [hu, uniform_preimage_ge_iff] at this
     simp at this
   · intro h
     have := h {0} Set.univ (by simp [hc, uniformOn_univ_le_iff])
-    rw [uniform_inducedGe_iff] at this
+    rw [uniform_preimage_ge_iff] at this
     simp at this
 
-theorem prob_refutes_I3 : ¬HamblinCollapse (inducedGe (uniformOn (Set.univ : Set (Fin 3)))) := by
+theorem prob_refutes_I3 : ¬HamblinCollapse (uniformOn (Set.univ : Set (Fin 3)) ⁻¹'o (· ≥ ·)) := by
   intro h
   have hA : ({0, 1} : Set (Fin 3)).ncard = 2 := Set.ncard_pair (by decide)
   have hc : ({0, 1} : Set (Fin 3))ᶜ = {2} := by ext x; fin_cases x <;> simp
-  have := h {0, 1} Set.univ ⟨by rw [uniform_inducedGe_iff, hc, hA, Set.ncard_singleton]; omega,
-    by rw [uniform_inducedGe_iff, hc, hA, Set.ncard_singleton]; omega⟩
-  rw [uniform_inducedGe_iff, hA] at this
+  have := h {0, 1} Set.univ ⟨by rw [uniform_preimage_ge_iff, hc, hA, Set.ncard_singleton]; omega,
+    by rw [uniform_preimage_ge_iff, hc, hA, Set.ncard_singleton]; omega⟩
+  rw [uniform_preimage_ge_iff, hA] at this
   simp at this
 
 -- §4
-theorem prob_refutes_E1 : ¬Conjunctivitis (inducedGe (uniformOn (Set.univ : Set (Fin 12)))) := by
+theorem prob_refutes_E1 : ¬Conjunctivitis (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) := by
   intro h
   have hcard : ∀ A : Set (Fin 12), A.ncard + Aᶜ.ncard = 12 := fun A ↦ by
     rw [Set.ncard_add_ncard_compl, Nat.card_eq_fintype_card, Fintype.card_fin]
   have hprob : ∀ A : Set (Fin 12), 6 < A.ncard →
-      Probably (inducedGe (uniformOn (Set.univ : Set (Fin 12)))) A := fun A hA ↦ by
+      Probably (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) A := fun A hA ↦ by
     have := hcard A
-    exact ⟨uniform_inducedGe_iff.2 (by omega), fun h ↦ by rw [uniform_inducedGe_iff] at h; omega⟩
+    exact ⟨uniform_preimage_ge_iff.2 (by omega),
+      fun h ↦ by rw [uniform_preimage_ge_iff] at h; omega⟩
   have hlow : ({n : Fin 12 | n.val < 8} : Set (Fin 12)).ncard = 8 := by
     rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
   have hhigh : ({n : Fin 12 | 4 ≤ n.val} : Set (Fin 12)).ncard = 8 := by
@@ -470,7 +471,7 @@ theorem prob_refutes_E1 : ¬Conjunctivitis (inducedGe (uniformOn (Set.univ : Set
     rw [hint, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
   have := hcard ({n : Fin 12 | n.val < 8} ⊓ {n : Fin 12 | 4 ≤ n.val})
   exact (h {n | n.val < 8} {n | 4 ≤ n.val} (hprob _ (by omega)) (hprob _ (by omega))).2
-    (uniform_inducedGe_iff.2 (by omega))
+    (uniform_preimage_ge_iff.2 (by omega))
 
 /-! ### §6: scales
 
