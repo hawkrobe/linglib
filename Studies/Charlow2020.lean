@@ -655,14 +655,16 @@ theorem alternatives_nobodyMet (g : ℕ → E) :
     lexicon, Set.mem_ofPred_eq, Set.mem_image, Set.mem_singleton_iff, exists_exists_and_eq_and,
     exists_eq_left]
   constructor
-  · rintro ⟨f, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, y, hy, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩, rfl⟩, u₃, m₃, h⟩, rfl⟩
+  · rintro ⟨f, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, y, hy, u₁, m₁, rfl⟩, u₂, m₂, rfl⟩, rfl⟩, u₃, m₃, h⟩,
+      rfl⟩
     cases m₁
     cases m₂
     cases m₃
     cases h
     exact ⟨y, hy, rfl⟩
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, y, hy, _, .fa, rfl⟩, _, .ba, rfl⟩, rfl⟩, _, .fa, rfl⟩, rfl⟩
+    exact ⟨_, ⟨_, rfl, _, ⟨_, ⟨_, ⟨_, rfl, y, hy, _, .fa, rfl⟩, _, .ba, rfl⟩, rfl⟩, _, .fa, rfl⟩,
+      rfl⟩
 
 /-- Under the layering of (80) and (81), (77) has a true alternative exactly when there is a
 phonologist nobody met, the wide-scope reading of the indefinite. -/
