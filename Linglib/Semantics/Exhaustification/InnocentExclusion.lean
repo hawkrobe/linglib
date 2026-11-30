@@ -252,6 +252,13 @@ theorem exhIE_univ : exhᴵᴱ univ φ = φ :=
 theorem exh_subset_exhIE : exh ALT φ ⊆ exhᴵᴱ ALT φ :=
   (exh_subset_exhMW ALT φ).trans (exhMW_subset_exhIE ALT φ)
 
+variable {ALT φ} in
+/-- An alternative is innocently excludable just in case innocent exclusion denies it. -/
+theorem mem_IE_iff_exhIE_subset_compl {a : Set World} (ha : a ∈ ALT) :
+    a ∈ IE ALT φ ↔ exhᴵᴱ ALT φ ⊆ aᶜ :=
+  ⟨exhIE_subset_compl_of_mem_IE, fun h ↦ (mem_IE_iff_exhMW_subset_compl ALT φ a ha).2
+    ((exhMW_subset_exhIE ALT φ).trans h)⟩
+
 /-- With a unique maximal consistent exclusion, innocent exclusion denies exactly its members. -/
 theorem exhIE_eq_sdiff_of_maximal_unique {X₀ : Set (Set World)}
     (h₀ : Maximal (IsConsistentExclusion ALT φ) X₀)
