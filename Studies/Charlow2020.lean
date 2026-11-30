@@ -4,6 +4,7 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Set.Functor
 public import Linglib.Logic.Assignment
 public import Linglib.Semantics.Composition.PredicateAbstraction
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Readings
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Quantifier.Predicative
@@ -626,17 +627,14 @@ inductive Word
   | aPhonologist
   deriving DecidableEq
 
-/-- The domain of the one basic type, the individuals. -/
-abbrev Dom (E : Type) : Unit → Type := fun _ ↦ E
-
-/-- The type of individuals. -/
-abbrev ind : Ty Unit := .base ()
+/-- The domains of the model: the entities `E`. -/
+abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- The lexicon of (77), the indefinite being any phonologist. -/
-def lexicon : Word → Set (Σ a : Ty Unit, a.Dom (Dom E))
-  | .nobody => {⟨(ind ⇒ .t) ⇒ .t, fun P ↦ ¬ ∃ x ∈ human, P x⟩}
-  | .met => {⟨ind ⇒ ind ⇒ .t, met⟩}
-  | .aPhonologist => (fun y ↦ ⟨ind, y⟩) '' phon
+def lexicon : Word → Set (Σ a : Ty Base, a.Dom (domains E).Dom)
+  | .nobody => {⟨(Ty.e ⇒ .t) ⇒ .t, fun P ↦ ¬ ∃ x ∈ human, P x⟩}
+  | .met => {⟨Ty.e ⇒ Ty.e ⇒ .t, met⟩}
+  | .aPhonologist => (fun y ↦ ⟨Ty.e, y⟩) '' phon
 
 /-- (77), `Nobody [λ₀ t₀ met a phonologist]`. -/
 def nobodyMet : Tree Unit Word :=
@@ -645,12 +643,13 @@ def nobodyMet : Tree Unit Word :=
 /-- The alternatives of a tree under (80) and (81): its truth values, by Functional Application
 and abstraction, when each word is one of its alternatives at every assignment. -/
 def alternatives (g : ℕ → E) (t : Tree Unit Word) : Set Prop :=
-  {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Unit, (ℕ → E) → a.Dom (Dom E)) ∈
-    t.readings ((typeDriven application).withAbstraction fun _ ↦ ind)
-      (ManySorted.Language.withAbstraction.structure (Assignments.total (Dom E) fun _ ↦ ind))
-      (W := fun a ↦ (ℕ → E) → a.Dom (Dom E)) id (fun
+  {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Base, (ℕ → E) → a.Dom (domains E).Dom) ∈
+    t.readings ((typeDriven application).withAbstraction fun _ ↦ Ty.e)
+      (ManySorted.Language.withAbstraction.structure
+        (Assignments.total (domains E).Dom fun _ ↦ Ty.e))
+      (W := fun a ↦ (ℕ → E) → a.Dom (domains E).Dom) id (fun
         | .inl w => (fun d ↦ ⟨d.1, fun _ ↦ d.2⟩) '' lexicon human phon met w
-        | .inr n => {⟨ind, fun g ↦ g n⟩}) ∧ f g = b}
+        | .inr n => {⟨Ty.e, fun g ↦ g n⟩}) ∧ f g = b}
 
 theorem alternatives_nobodyMet (g : ℕ → E) :
     alternatives human phon met g nobodyMet = (fun y ↦ ¬ ∃ x ∈ human, met y x) '' phon := by
@@ -675,8 +674,8 @@ theorem alternatives_nobodyMet (g : ℕ → E) :
       · exact nomatch m₂
     · exact nomatch m₁
   · rintro ⟨y, hy, rfl⟩
-    have mem {l r u : Ty Unit} (m : Application l r u) :
-        (⟨u, ManySorted.Language.Sum.inl m⟩ : Σ u, (application.withAbstraction fun _ ↦ ind).Binary
+    have mem {l r u : Ty Base} (m : Application l r u) :
+        (⟨u, ManySorted.Language.Sum.inl m⟩ : Σ u, (application.withAbstraction fun _ ↦ Ty.e).Binary
           l r u) ∈ (ManySorted.Language.LocallyFinite.binaryRules (L := application) l r).map
             fun p ↦ ⟨p.1, .inl p.2⟩ :=
       List.mem_map.2 ⟨⟨_, m⟩, ManySorted.Language.LocallyFinite.mem_symbols _, rfl⟩

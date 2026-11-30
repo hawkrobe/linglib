@@ -6,6 +6,7 @@ public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Presupposition.Context
 public import Linglib.Semantics.Composition.PredicateAbstraction
+public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Readings
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Data.Examples.Spector2025
@@ -144,16 +145,13 @@ inductive QWord
 
 variable {E : Type} (Q : (E → Prop) → Prop) (p : E → Trivalent)
 
-/-- The domain of the one basic type, the individuals. -/
-abbrev Dom (E : Type) : Unit → Type := fun _ ↦ E
-
-/-- The type of individuals. -/
-abbrev ind : Ty Unit := .base ()
+/-- The domains of the model: the entities `E`. -/
+abbrev domains (E : Type) : Domains := { entity := E }
 
 /-- The quantifier, and the trivalent scalar predicate read at either standard. -/
-def lexicon : QWord → Set (Σ a : Ty Unit, a.Dom (Dom E))
-  | .quant => {⟨(ind ⇒ .t) ⇒ .t, Q⟩}
-  | .scalar => Set.range fun d : Designation ↦ ⟨ind ⇒ .t, fun x ↦ d.threshold ≤ p x⟩
+def lexicon : QWord → Set (Σ a : Ty Base, a.Dom (domains E).Dom)
+  | .quant => {⟨(Ty.e ⇒ .t) ⇒ .t, Q⟩}
+  | .scalar => Set.range fun d : Designation ↦ ⟨Ty.e ⇒ .t, fun x ↦ d.threshold ≤ p x⟩
 
 /-- The quantifier raised over the scalar predicate, `[Q [λ₁ [t₁ scalar]]]`. -/
 def raised : Tree Unit QWord := .bin (.leaf .quant) (.binder 1 (.bin (.tr 1) (.leaf .scalar)))
@@ -161,12 +159,13 @@ def raised : Tree Unit QWord := .bin (.leaf .quant) (.binder 1 (.bin (.tr 1) (.l
 /-- The parses of a sentence: its truth values, by Functional Application and abstraction, when
 each occurrence of a word is resolved to one of its readings. -/
 def parses (g : ℕ → E) (t : Tree Unit QWord) : Set Prop :=
-  {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Unit, (ℕ → E) → a.Dom (Dom E)) ∈
-    t.readings ((typeDriven application).withAbstraction fun _ ↦ ind)
-      (ManySorted.Language.withAbstraction.structure (Assignments.total (Dom E) fun _ ↦ ind))
-      (W := fun a ↦ (ℕ → E) → a.Dom (Dom E)) id (fun
+  {b | ∃ f : (ℕ → E) → Prop, (⟨.t, f⟩ : Σ a : Ty Base, (ℕ → E) → a.Dom (domains E).Dom) ∈
+    t.readings ((typeDriven application).withAbstraction fun _ ↦ Ty.e)
+      (ManySorted.Language.withAbstraction.structure
+        (Assignments.total (domains E).Dom fun _ ↦ Ty.e))
+      (W := fun a ↦ (ℕ → E) → a.Dom (domains E).Dom) id (fun
         | .inl w => (fun d ↦ ⟨d.1, fun _ ↦ d.2⟩) '' lexicon Q p w
-        | .inr n => {⟨ind, fun g ↦ g n⟩}) ∧ f g = b}
+        | .inr n => {⟨Ty.e, fun g ↦ g n⟩}) ∧ f g = b}
 
 /-- The values of the raised sentence with each entity read at a standard of its own. -/
 def entitywise : Set Prop := Set.range fun c : E → Designation ↦ Q fun x ↦ (c x).threshold ≤ p x
