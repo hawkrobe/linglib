@@ -2,7 +2,8 @@ module
 
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Basic
-public import Linglib.Logic.Modal.FirstOrder.Semantics
+public import Mathlib.ModelTheory.LanguageMap
+public import Linglib.Logic.Modal.ConstantDomain
 public import Linglib.Core.ModelTheory.LanguageMap
 public import Linglib.Logic.Team.Operations
 public import Linglib.Logic.Team.Kripke

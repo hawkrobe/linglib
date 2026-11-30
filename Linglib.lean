@@ -46,8 +46,6 @@ import Linglib.Logic.CylindricAlgebra
 import Linglib.Core.MeasureTheory.Measure.AbsolutelyContinuous
 import Linglib.Core.MeasureTheory.Measure.Prod
 import Linglib.Core.MeasureTheory.Measure.WithDensity
-import Linglib.Logic.Modal.FirstOrder.Semantics
-import Linglib.Logic.Modal.FirstOrder.Syntax
 import Linglib.Core.ModelTheory.Lindstrom
 import Linglib.Logic.PIP.Syntax
 import Linglib.Logic.PIP.Semantics
