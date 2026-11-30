@@ -22,7 +22,7 @@ variables and label definitions.
 ## Main statements
 
 * `PIP.Expr.felicitous_of_presupFree`: every infelicity traces to a presupposition.
-* `PIP.Expr.felicitous_congr`: felicity depends only on the variables occurring in an
+* `PIP.Expr.dependsOn_felicitous`: felicity depends only on the variables occurring in an
   expression.
 * `PIP.Formula.toTrivalent_conj`, `PIP.Formula.toTrivalent_ex`: conjunction is Middle Kleene
   and existential quantification Weak Kleene.
@@ -65,8 +65,9 @@ parts. -/
 def Expr.Felicitous (M : Model P α) (g : V → Set α) : ∀ {k : Kind}, Expr V L P k → Prop
   | _, .var _ => True
   | _, .bvar _ => True
-  | _, .abs x φ => ∀ g', Set.EqOn g' g {x}ᶜ → φ.Felicitous M g'
-  | _, .sigma x φ => ∀ g', Set.EqOn g' g {y | y ∉ φ.locals ∧ y ≠ x} → φ.Felicitous M g'
+  | _, .abs x φ => ∀ X, φ.Felicitous M (Function.update g x X)
+  | _, .sigma x φ => ∀ X, ¬ (φ.locals.filter (· ≠ x)).foldr CylindricAlgebra.cyl
+      (fun g' ↦ ¬ φ.Felicitous M g') (Function.update g x X)
   | _, .inter s t => s.Felicitous M g ∧ t.Felicitous M g
   | _, .empty => True
   | _, .top => True
@@ -74,7 +75,7 @@ def Expr.Felicitous (M : Model P α) (g : V → Set α) : ∀ {k : Kind}, Expr V
   | _, .rel _ ts => ∀ i, (ts i).Felicitous M g
   | _, .neg φ => φ.Felicitous M g
   | _, .conj φ ψ => φ.Felicitous M g ∧ (Formula.Realize M g φ → ψ.Felicitous M g)
-  | _, .ex x φ => ∀ g', Set.EqOn g' g {x}ᶜ → φ.Felicitous M g'
+  | _, .ex x φ => ∀ X, φ.Felicitous M (Function.update g x X)
   | _, .labelDef _ _ => True
   | _, .label _ => False
   | _, .presup e ψ => e.Felicitous M g ∧ ψ.Felicitous M g ∧ Formula.Realize M g ψ
@@ -98,14 +99,20 @@ variable (M : Model P α) (g : V → Set α)
 
 @[simp] theorem Term.felicitous_abs (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (.abs x φ) ↔ ∀ X, φ.Felicitous M (Function.update g x X) :=
-  Set.forall_eqOn_compl_singleton_iff
+  Iff.rfl
 
 theorem Term.felicitous_sigma (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (.sigma x φ) ↔
-      ∀ g', Set.EqOn g' g {y | y ∉ φ.locals ∧ y ≠ x} → φ.Felicitous M g' := Iff.rfl
+      ∀ g', Set.EqOn g' g {y | y ∉ φ.locals ∧ y ≠ x} → φ.Felicitous M g' := by
+  rw [show {y | y ∉ φ.locals ∧ y ≠ x} = {y | y ∉ x :: φ.locals.filter (· ≠ x)} by
+    ext y; simp only [Set.mem_ofPred_eq, List.mem_cons, List.mem_filter]; grind]
+  have := (CylindricAlgebra.exists_and_foldr_cyl_update_iff (g := g) (q := fun _ ↦ True)
+    (p := fun g' ↦ ¬ φ.Felicitous M g') (i := x) (l := φ.locals.filter (· ≠ x)) (by simp)).not
+  simpa only [Expr.Felicitous, true_and, not_exists, not_and, not_not] using this
 
 theorem Term.felicitous_sigma_of_forall {x : V} {φ : Formula V L P}
-    (h : ∀ g, φ.Felicitous M g) : Expr.Felicitous M g (.sigma x φ) := fun _ _ => h _
+    (h : ∀ g, φ.Felicitous M g) : Expr.Felicitous M g (.sigma x φ) :=
+  (Term.felicitous_sigma M g x φ).2 fun _ _ ↦ h _
 
 @[simp] theorem Term.felicitous_sgPronoun (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (Term.sgPronoun x φ) ↔
@@ -114,7 +121,7 @@ theorem Term.felicitous_sigma_of_forall {x : V} {φ : Formula V L P}
 
 @[simp] theorem Term.felicitous_modalBase (acc : P 1) (w u : V) :
     Expr.Felicitous M g (Term.modalBase acc w u : Term V L P) :=
-  fun _ _ => ⟨trivial, Fin.forall_fin_one.2 trivial⟩
+  Term.felicitous_sigma_of_forall M g fun _ ↦ ⟨trivial, Fin.forall_fin_one.2 trivial⟩
 
 @[simp] theorem Formula.felicitous_top : Expr.Felicitous M g (.top : Formula V L P) := trivial
 
@@ -150,7 +157,7 @@ theorem Formula.felicitous_rel {n : ℕ} (R : LogicalRel n) (ts : Fin n → Term
 
 @[simp] theorem Formula.felicitous_ex (x : V) (φ : Formula V L P) :
     Expr.Felicitous M g (.ex x φ) ↔ ∀ X, φ.Felicitous M (Function.update g x X) :=
-  Set.forall_eqOn_compl_singleton_iff
+  Iff.rfl
 
 @[simp] theorem Formula.felicitous_labelDef (X : L) (φ : Formula V L P) :
     Expr.Felicitous M g (.labelDef X φ) := trivial
@@ -164,8 +171,10 @@ theorem Expr.felicitous_of_presupFree :
     ∀ {k : Kind} (e : Expr V L P k), e.PresupFree → ∀ g, e.Felicitous M g
   | _, .var _, _, _ => trivial
   | _, .bvar _, _, _ => trivial
-  | _, .abs _ φ, h, _ => fun g' _ => Expr.felicitous_of_presupFree φ h g'
-  | _, .sigma _ φ, h, _ => fun g' _ => Expr.felicitous_of_presupFree φ h g'
+  | _, .abs _ φ, h, _ => fun _ ↦ Expr.felicitous_of_presupFree φ h _
+  | _, .sigma _ φ, h, _ => fun _ hc ↦
+      have ⟨g', _, hn⟩ := CylindricAlgebra.foldr_cyl_apply.1 hc
+      hn (Expr.felicitous_of_presupFree φ h g')
   | _, .inter s t, h, g =>
       ⟨Expr.felicitous_of_presupFree s h.1 g, Expr.felicitous_of_presupFree t h.2 g⟩
   | _, .empty, _, _ => trivial
@@ -177,50 +186,46 @@ theorem Expr.felicitous_of_presupFree :
   | _, .neg φ, h, g => Expr.felicitous_of_presupFree φ h g
   | _, .conj φ ψ, h, g =>
       ⟨Expr.felicitous_of_presupFree φ h.1 g, fun _ => Expr.felicitous_of_presupFree ψ h.2 g⟩
-  | _, .ex _ φ, h, _ => fun g' _ => Expr.felicitous_of_presupFree φ h g'
+  | _, .ex _ φ, h, _ => fun _ ↦ Expr.felicitous_of_presupFree φ h _
   | _, .labelDef _ _, _, _ => trivial
   | _, .label _, h, _ => h.elim
   | _, .presup _ _, h, _ => h.elim
 
 /-- Felicity depends only on the variables occurring in an expression. -/
-theorem Expr.felicitous_congr :
-    ∀ {k : Kind} (e : Expr V L P k) {g g' : V → Set α}, Set.EqOn g g' e.vars →
-      (e.Felicitous M g ↔ e.Felicitous M g')
-  | _, .var _, _, _, _ => Iff.rfl
-  | _, .bvar _, _, _, _ => Iff.rfl
-  | _, .abs x φ, _, _, h =>
-      Set.forall_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.felicitous_congr φ (h'.mono (Set.subset_insert _ _))
-  | _, .sigma x φ, _, _, h =>
-      Set.forall_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.felicitous_congr φ (h'.mono (Set.subset_insert _ _))
-  | _, .inter s t, _, _, h =>
-      and_congr (Expr.felicitous_congr s (h.mono Set.subset_union_left))
-        (Expr.felicitous_congr t (h.mono Set.subset_union_right))
-  | _, .empty, _, _, _ => Iff.rfl
-  | _, .top, _, _, _ => Iff.rfl
-  | _, .atom _ w ts, _, _, h =>
-      and_congr (Expr.felicitous_congr w (h.mono Set.subset_union_left))
-        (forall_congr' fun i => Expr.felicitous_congr (ts i)
-          (h.mono (Set.subset_union_of_subset_right (Set.subset_iUnion (fun i => (ts i).vars) i)
-            _)))
-  | _, .rel _ ts, _, _, h =>
-      forall_congr' fun i => Expr.felicitous_congr (ts i)
-        (h.mono (Set.subset_iUnion (fun i => (ts i).vars) i))
-  | _, .neg φ, _, _, h => Expr.felicitous_congr φ h
-  | _, .conj φ ψ, _, _, h =>
-      and_congr (Expr.felicitous_congr φ (h.mono Set.subset_union_left))
-        (imp_congr (Formula.realize_congr M (h.mono Set.subset_union_left))
-          (Expr.felicitous_congr ψ (h.mono Set.subset_union_right)))
-  | _, .ex x φ, _, _, h =>
-      Set.forall_eqOn_congr (s := insert x φ.vars) (h.mono Set.inter_subset_left)
-        fun _ _ h' => Expr.felicitous_congr φ (h'.mono (Set.subset_insert _ _))
-  | _, .labelDef _ _, _, _, _ => Iff.rfl
-  | _, .label _, _, _, _ => Iff.rfl
-  | _, .presup e ψ, _, _, h =>
-      and_congr (Expr.felicitous_congr e (h.mono Set.subset_union_left))
-        (and_congr (Expr.felicitous_congr ψ (h.mono Set.subset_union_right))
-          (Formula.realize_congr M (h.mono Set.subset_union_right)))
+theorem Expr.dependsOn_felicitous :
+    ∀ {k : Kind} (e : Expr V L P k),
+      _root_.DependsOn (fun g : V → Set α ↦ e.Felicitous M g) e.vars
+  | _, .var _ => fun _ _ _ ↦ rfl
+  | _, .bvar _ => fun _ _ _ ↦ rfl
+  | _, .abs x φ => fun _ _ h ↦ forall_congr fun X ↦
+      (Expr.dependsOn_felicitous φ).comp_update x X fun i hi ↦ h i (Set.mem_insert_of_mem x hi.1)
+  | _, .sigma x φ => fun _ _ h ↦ forall_congr fun X ↦ congrArg Not <|
+      (DependsOn.foldr_cyl (fun _ _ h' ↦ congrArg Not (Expr.dependsOn_felicitous φ h'))
+        _).comp_update x X fun i hi ↦ h i (Set.mem_insert_of_mem x hi.1.1)
+  | _, .inter s t => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous s fun i hi ↦ h i (.inl hi))
+      (Expr.dependsOn_felicitous t fun i hi ↦ h i (.inr hi))
+  | _, .empty => fun _ _ _ ↦ rfl
+  | _, .top => fun _ _ _ ↦ rfl
+  | _, .atom _ w ts => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous w fun i hi ↦ h i (.inl hi))
+      (forall_congr fun j ↦ Expr.dependsOn_felicitous (ts j) fun i hi ↦
+        h i (.inr (Set.mem_iUnion.2 ⟨j, hi⟩)))
+  | _, .rel _ ts => fun _ _ h ↦ forall_congr fun j ↦
+      Expr.dependsOn_felicitous (ts j) fun i hi ↦ h i (Set.mem_iUnion.2 ⟨j, hi⟩)
+  | _, .neg φ => Expr.dependsOn_felicitous φ
+  | _, .conj φ ψ => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous φ fun i hi ↦ h i (.inl hi))
+      (implies_congr (Expr.dependsOn_realize M φ .unit fun i hi ↦ h i (.inl hi))
+        (Expr.dependsOn_felicitous ψ fun i hi ↦ h i (.inr hi)))
+  | _, .ex x φ => fun _ _ h ↦ forall_congr fun X ↦
+      (Expr.dependsOn_felicitous φ).comp_update x X fun i hi ↦ h i (Set.mem_insert_of_mem x hi.1)
+  | _, .labelDef _ _ => fun _ _ _ ↦ rfl
+  | _, .label _ => fun _ _ _ ↦ rfl
+  | _, .presup e ψ => fun _ _ h ↦ congrArg₂ And
+      (Expr.dependsOn_felicitous e fun i hi ↦ h i (.inl hi))
+      (congrArg₂ And (Expr.dependsOn_felicitous ψ fun i hi ↦ h i (.inr hi))
+        (Expr.dependsOn_realize M ψ .unit fun i hi ↦ h i (.inr hi)))
 
 /-- With a presupposition-free presupposition, `e|ψ` is felicitous iff `e` is and `ψ` is true,
 the clause (41) of [keshet-abney-2024]. -/

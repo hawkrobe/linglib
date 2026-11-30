@@ -11,18 +11,48 @@ public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
-# Dependence of a function of a set
+# Dependence on a set of variables
 
-A function of a set [depends on `s`](##Set.DependsOn) when its value at a set is its value at the
-part of the set in `s`. This is [dependence of the function of the set's
-predicate](##Set.dependsOn_iff_dependsOn_ofPred) in the sense of mathlib's `DependsOn`, stated
-without taking a set for a predicate. A function that depends on a finite set [depends on the
-elements it does not ignore](##Set.isLeast_dependsOn), the least set it depends on.
+Mathlib's `DependsOn f s` says that a function `f` of a family `x : Π i, α i` takes the same value
+at two families that agree on `s`. If `f` depends on `s`, then `fun x ↦ f (update x i y)` depends
+on `s \ {i}`.
+
+A function of a set depends on `s`, `Set.DependsOn f s`, when its value at a set `X` is its value
+at `s ∩ X`. This is dependence on `s` of the function of the set's predicate, stated without taking
+a set for a predicate. A function that depends on a finite set depends on the elements it does not
+ignore, and that is the least set it depends on.
+
+## Main definitions
+
+* `Set.DependsOn`: a function of a set depends on `s`.
+
+## Main results
+
+* `DependsOn.comp_update`: `fun x ↦ f (update x i y)` depends on `s \ {i}` when `f` depends on
+  `s`.
+* `Set.dependsOn_iff_dependsOn_ofPred`: `Set.DependsOn` is `DependsOn` of the function of the
+  set's predicate.
+* `Set.isLeast_dependsOn`: the least set a function of a set depends on, when it depends on a
+  finite set.
 -/
 
 public section
 
 open Function Set
+
+section Update
+
+variable {ι β : Type*} {α : ι → Type*} [DecidableEq ι] {f : (Π i, α i) → β} {s : Set ι}
+
+/-- If one replaces the variable indexed by `i`, then `f` no longer depends on this variable.
+Mathlib's `DependsOn.update` is the case of a finite `s`. -/
+theorem DependsOn.comp_update (hf : DependsOn f s) (i : ι) (y : α i) :
+    DependsOn (fun x ↦ f (update x i y)) (s \ {i}) := fun _ _ h ↦ hf fun k hk ↦ by
+  obtain rfl | hki := eq_or_ne k i
+  · simp
+  · simp [hki, h k ⟨hk, hki⟩]
+
+end Update
 
 section Set
 
