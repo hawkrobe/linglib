@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.BoundedOrder.Basic
+public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
 
@@ -16,17 +17,22 @@ public import Mathlib.Tactic.DeriveFintype
 This file defines `Obligatoriness`, whether an element or process is obligatory, optional or
 excluded in a context: a particle in a sentence type, overt case on an object of a given
 prominence, a Case a language's verbs assign. The values are ordered by how far the element is
-required. The distribution of an element gives its obligatoriness in each context, and it is
-determined by its two zones, the contexts where the element is required and those where it may
-occur.
+required. A grammar that can supply up to some amount of the element admits all of it where the
+element is obligatory, any amount where it is optional and none where it is excluded, and these
+admitted amounts tell the three values apart exactly when the most is more than none. The
+distribution of an element gives its obligatoriness in each context, and it is determined by its
+two zones, the contexts where the element is required and those where it may occur.
 
 ## Main definitions
 
 * `Obligatoriness`, with its linear order from `excluded` to `obligatory`.
+* `Obligatoriness.amounts`: the amounts of the element a grammar admits.
 * `Obligatoriness.required`, `Obligatoriness.possible`: the zones of a distribution.
 
 ## Main results
 
+* `Obligatoriness.amounts_injective_iff`: the admitted amounts determine the obligatoriness iff the
+  most that can be supplied is more than none.
 * `Obligatoriness.monotone_iff`: a distribution rises along an order iff both zones are upper sets.
 * `Obligatoriness.eq_of_required_eq_of_possible_eq`: the zones determine the distribution.
 
@@ -59,6 +65,41 @@ instance : BoundedOrder Obligatoriness where
 @[simp] theorem bot_eq_excluded : (⊥ : Obligatoriness) = .excluded := rfl
 
 @[simp] theorem top_eq_obligatory : (⊤ : Obligatoriness) = .obligatory := rfl
+
+/-! ### Admitted amounts -/
+
+section Amounts
+
+variable {β : Type*} [PartialOrder β] [OrderBot β] [LocallyFiniteOrderBot β] {m x : β}
+  {a : Obligatoriness}
+
+/-- The amounts of an element a grammar admits where it can supply up to `m`: all of it where the
+element is obligatory, any amount where it is optional, none where it is excluded. With `m` the
+number of Cases a verb can assign these are the numbers it assigns. -/
+def amounts (m : β) : Obligatoriness → Finset β
+  | .obligatory => {m}
+  | .optional => Finset.Iic m
+  | .excluded => {⊥}
+
+theorem le_of_mem_amounts (h : x ∈ amounts m a) : x ≤ m := by
+  cases a <;> simp only [amounts, Finset.mem_singleton, Finset.mem_Iic] at h
+  exacts [h ▸ bot_le, h, h.le]
+
+@[simp] theorem amounts_bot : amounts (⊥ : β) a = {⊥} := by
+  cases a <;> simp [amounts]
+
+/-- Where nothing can be supplied the three values admit the same, and otherwise they differ. -/
+theorem amounts_injective_iff : Function.Injective (amounts m) ↔ ⊥ < m := by
+  refine ⟨fun h ↦ bot_lt_iff_ne_bot.2 fun hm ↦ ?_, fun h a b hab ↦ ?_⟩
+  · exact absurd (h (a₁ := .obligatory) (a₂ := .excluded) (by simp [hm])) (by decide)
+  · have hm : m ≠ ⊥ := h.ne'
+    cases a <;> cases b <;> first | rfl | exfalso
+    all_goals
+      have h₁ := Finset.ext_iff.1 hab m
+      have h₂ := Finset.ext_iff.1 hab ⊥
+      simp [amounts, hm, hm.symm] at h₁ h₂
+
+end Amounts
 
 /-! ### Distributions
 

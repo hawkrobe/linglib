@@ -13,6 +13,7 @@ public import Linglib.Syntax.Feature.Person.Defs
 public import Mathlib.Data.Finset.Dedup
 public import Mathlib.Data.Finset.Erase
 public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Finset.Union
 public import Mathlib.Data.Fintype.Fin
@@ -60,6 +61,8 @@ namespace Woolford1997
 open Examples (Position)
 
 open Morphology DependentCase Alignment
+
+open Obligatoriness (amounts le_of_mem_amounts)
 
 /-! ### The inventory of Cases -/
 
@@ -322,23 +325,10 @@ obligatoriness of that Case, an `Obligatoriness`. -/
 
 variable {a : Obligatoriness}
 
-/-- The numbers of structural accusatives a verb assigns, `m` being the formula's maximum: as many
-as it can as a rule, as in Nez Perce (p. 202), as many as it likes up to that, or none. -/
-def counts (m : ℕ) : Obligatoriness → Finset ℕ
-  | .obligatory => {m}
-  | .optional => Finset.range (m + 1)
-  | .excluded => {0}
-
-theorem le_of_mem_counts {m n : ℕ} (h : n ∈ counts m a) : n ≤ m := by
-  cases a <;> simp [counts] at h <;> omega
-
-@[simp] theorem counts_zero : counts 0 a = {0} := by cases a <;> rfl
-
-/-- The markings a verb's entry allows a slot with the lexical Case `l`, as in (53), (54), (59). -/
-def options (l : LexicalCase) : Obligatoriness → List (Option LexicalCase)
-  | .obligatory => [some l]
-  | .optional => [none, some l]
-  | .excluded => [none]
+/-- The markings a verb's entry allows a slot with the lexical Case `l`, as in (53), (54), (59):
+the slot's one argument takes the Case, either, or goes without. -/
+def options (l : LexicalCase) (a : Obligatoriness) : Finset (Option LexicalCase) :=
+  (amounts 1 a).image fun n ↦ if n = 0 then none else some l
 
 /-- The Case of the highest caseless argument: nominative under a caseless subject, and otherwise,
 the external subject position being full, what the language gives a denied object, `c`, objective
@@ -366,15 +356,16 @@ theorem count_obj_outsideVP_le_one (hc : c.IsFunctional) (args : List (Option Le
     (outsideVP c args).count .obj ≤ 1 := by
   rcases args with _ | ⟨_ | _, _⟩ <;> rcases hc with rfl | rfl <;> simp [outsideVP, highestCase]
 
-/-- The derivations a language allows on a verb's arguments: as many accusatives as its setting
-gives, and the remaining caseless arguments in the positions outside VP, if there are enough. -/
+/-- The derivations a language allows on a verb's arguments: as many structural accusatives as its
+setting admits of the formula's maximum, all of them as a rule, as in Nez Perce (p. 202), and the
+remaining caseless arguments in the positions outside VP, if there are enough. -/
 def derivations (a : Obligatoriness) (c : AbstractCase) (args : List (Option LexicalCase)) : Finset
     (List AbstractCase) :=
-  ((counts (maxAcc args).toNat a).filter (args.count none - · ≤ (outsideVP c args).length)).image
+  ((amounts (maxAcc args).toNat a).filter (args.count none - · ≤ (outsideVP c args).length)).image
     fun n ↦ assign ((outsideVP c args).take (args.count none - n)) args
 
 theorem mem_derivations :
-    d ∈ derivations a c args ↔ ∃ n ∈ counts (maxAcc args).toNat a,
+    d ∈ derivations a c args ↔ ∃ n ∈ amounts (maxAcc args).toNat a,
       args.count none - n ≤ (outsideVP c args).length ∧
         assign ((outsideVP c args).take (args.count none - n)) args = d := by
   simp [derivations, and_assoc]
@@ -382,7 +373,7 @@ theorem mem_derivations :
 theorem exists_eq_assign_of_mem_derivations (hd : d ∈ derivations a c args) (ha : none ∈ args) :
     ∃ cs, d = assign (highestCase c args :: cs) args := by
   obtain ⟨n, hn, -, rfl⟩ := mem_derivations.1 hd
-  have hle := le_of_mem_counts hn
+  have hle := le_of_mem_amounts hn
   rw [toNat_maxAcc] at hle
   have hk := List.count_pos_iff.2 ha
   obtain ⟨m, hm⟩ : ∃ m, args.count none - n = m + 1 := ⟨args.count none - n - 1, by omega⟩
@@ -395,7 +386,7 @@ def pattern (c : AbstractCase) (args : List (Option LexicalCase)) : List Abstrac
 theorem derivations_obligatory (c : AbstractCase) (args : List (Option LexicalCase)) :
     derivations .obligatory c args = {pattern c args} := by
   have hlen : 1 ≤ (outsideVP c args).length := by simp [outsideVP]
-  simp only [derivations, counts, toNat_maxAcc]
+  simp only [derivations, amounts, toNat_maxAcc]
   rw [Finset.filter_singleton]
   by_cases ha : none ∈ args
   · have h1 : args.count none - (args.count none - 1) = 1 := by
@@ -429,14 +420,14 @@ to the highest object, optional accusative derives what obligatory accusative do
 theorem derivations_of_toNat_maxAcc_eq_zero (h : (maxAcc args).toNat = 0) :
     derivations a c args = {pattern c args} := by
   rw [← derivations_obligatory]
-  simp only [derivations, h, counts_zero]
+  simp only [derivations, h, ← Nat.bot_eq_zero, Obligatoriness.amounts_bot]
 
 theorem derivations_optional_some_cons (l : LexicalCase) :
     derivations .optional c (some l :: r) = derivations .obligatory c (some l :: r) := by
   simp only [derivations]
   congr 1
   ext n
-  simp [counts, toNat_maxAcc, outsideVP]
+  simp [amounts, toNat_maxAcc, outsideVP]
   omega
 
 theorem derivations_excluded_some_cons {l : LexicalCase}
@@ -445,7 +436,7 @@ theorem derivations_excluded_some_cons {l : LexicalCase}
   rw [toNat_maxAcc, hk] at h
   have hlt : ¬ r.count none - 0 ≤ (outsideVP c (some l :: r)).length := by
     simp [outsideVP]; omega
-  simp only [derivations, counts, Finset.filter_singleton, hk, hlt, ↓reduceIte,
+  simp only [derivations, amounts, Nat.bot_eq_zero, Finset.filter_singleton, hk, hlt, ↓reduceIte,
     Finset.image_empty]
 
 /-! ### The generalizations -/
@@ -454,7 +445,7 @@ theorem derivations_excluded_some_cons {l : LexicalCase}
 theorem count_acc_le_of_mem_derivations (hc : c.IsFunctional) (hd : d ∈ derivations a c args) :
     d.count .acc ≤ (maxAcc args).toNat := by
   obtain ⟨n, hn, hle, rfl⟩ := mem_derivations.1 hd
-  have hn' := le_of_mem_counts hn
+  have hn' := le_of_mem_amounts hn
   rw [toNat_maxAcc] at hn' ⊢
   rw [count_acc_assign _ (fun hm ↦ acc_notMem_outsideVP hc args (List.mem_of_mem_take hm)),
     List.length_take]
@@ -474,7 +465,7 @@ theorem toNat_maxAcc_le_count_acc_add_one (hc : c.IsFunctional) (hd : d ∈ deri
 theorem count_acc_of_mem_derivations_some_cons (hc : c.IsFunctional) {l : LexicalCase}
     (hd : d ∈ derivations a c (some l :: r)) : d.count .acc = (maxAcc (some l :: r)).toNat := by
   obtain ⟨n, hn, hle, rfl⟩ := mem_derivations.1 hd
-  have hn' := le_of_mem_counts hn
+  have hn' := le_of_mem_amounts hn
   have hlen : (outsideVP c (some l :: r)).length = 1 := by simp [outsideVP]
   rw [toNat_maxAcc] at hn' ⊢
   rw [count_acc_assign _ (fun hm ↦ acc_notMem_outsideVP hc _ (List.mem_of_mem_take hm)),
@@ -569,6 +560,11 @@ theorem nom_obj_mem :
       [.nom, .acc] ∈ derivations .optional .obj [none, none] := by
   decide
 
+-- p. 202, note 26: under a caseless subject with one object the patterns tell the settings apart
+theorem derivations_transitive_injective (c : AbstractCase) :
+    Function.Injective (derivations · c [none, none]) := by
+  decide +revert
+
 -- p. 202: without accusative a transitive clause is nominative-objective
 theorem nom_acc_notMem_lacking (c : AbstractCase) :
     [.nom, .acc] ∉ derivations .excluded c [none, none] := by
@@ -595,14 +591,14 @@ variable (P : Setting)
 
 /-- The intransitive, transitive and ditransitive verbs the settings allow, intransitive subjects
 being caseless as in the classic ergative type (p. 190). -/
-def entries : List (List (Option LexicalCase)) :=
-  [none] :: (options .erg P.ergative).map ([·, none]) ++
-    (options .erg P.ergative).flatMap (fun s ↦ (options .dat P.dative).map ([s, ·, none])) ++
-    P.verbs
+def entries : Finset (List (Option LexicalCase)) :=
+  insert [none] ((options .erg P.ergative).image ([·, none])) ∪
+    (options .erg P.ergative ×ˢ options .dat P.dative).image (fun s ↦ [s.1, s.2, none]) ∪
+    P.verbs.toFinset
 
 /-- The derivable Case patterns. -/
 def patterns : Finset (List AbstractCase) :=
-  P.entries.toFinset.biUnion (derivations P.accusative P.deniedObject)
+  P.entries.biUnion (derivations P.accusative P.deniedObject)
 
 /-- The Cases of subjects and objects a language shows, ignoring the dative. -/
 def coreCases : Finset AbstractCase := (P.patterns.biUnion List.toFinset).erase .dat
