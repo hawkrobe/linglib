@@ -14,7 +14,7 @@ is in `ψ`. The states of a proposition are required to be smooth: each is minim
 minimal one preferred to it.
 
 Two states may carry the same world. A model whose states are the worlds themselves is the
-ordering semantics of the conditional, and such models define fewer relations: a relation in
+ordering semantics of the conditional, and such models define fewer relations. A relation in
 which a world is normal among each of two pairs and not among the three is defined by a
 preferential model and by none with an injective labelling.
 
