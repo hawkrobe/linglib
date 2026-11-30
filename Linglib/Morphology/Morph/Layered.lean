@@ -41,9 +41,10 @@ surface order determines the structure when every affix is on the same side.
 
 ## Implementation notes
 
-The tree has constructors for prefixation and suffixation only. An infix, a circumfix, a
-reduplicant and a tonal or vocalic exponent are not placed on a side of their base, so their
-surface order is not a concatenation, and conversion changes a category label, which the tree
+The structure has prefixation and suffixation only, the fragment on which it is a root with a
+list of affixes. An infix sits within its base, and a tonal or vocalic exponent is not ordered
+with respect to it, so their surface order is not a concatenation. A compound joins two
+structures and has no single root, and conversion changes a category label, which the structure
 does not carry.
 
 ## References

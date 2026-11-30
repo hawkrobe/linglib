@@ -28,9 +28,9 @@ in which the morphological and the syntactic effect of a process are one thing. 
 which the word (`word`, a `LayeredWord` of morphs) and the grammatical functions (`outcomes`, a
 run of voices moving the participants) are both read. The layered structure of the word (6a)
 determines the sequence of processes, and so does the order of its morphs (7) when the affixes
-are all on one side of the root, as they are in every row here; a prefix and a suffix surface
-alike in either order of attachment, so that a structure such as (38) is not read off the order
-of the morphs. The universal restriction on agreement (27) holds by construction
+are all on one side of the root. A prefix and a suffix surface alike in either order of
+attachment, so for a word with an agreement prefix and a passive suffix the structure is
+claimed and not read off the order of the morphs (fn. 18). The universal restriction on agreement (27) holds by construction
 (`registered_agree_apply`, `registered_apply_agree`).
 
 ## Main definitions
@@ -49,7 +49,12 @@ of the morphs. The universal restriction on agreement (27) holds by construction
 * A row's derivation is read off its segmentation: the prefixes from the root outward and then
   the suffixes, each a morph bound on its side (§2.1). The Chamorro passive *-in-* is an infix;
   the paper treats it as a prefix in a generalized sense (§3.1, §5) and the rows list it
-  before the root, so it is a `Morph.pref` here.
+  before the root, so it is a `Morph.pref` here. For this infix the order of the morphs does not
+  itself show the order of derivation, which follows from where the infix is placed (§5); the
+  rows record the order of derivation.
+* The process-marking affixes of each row are on one side of its root. Most rows also have
+  person agreement prefixes, which are not among the processes here, so their words are of the
+  prefix-and-suffix kind whose structure fn. 18 claims.
 * Baker's passive (12) keeps the demoted subject as an oblique where [creissels-2024]'s
   `Voice.passive` records it as implicit; the two agree on the fate of every core term
   (`passiveAt_fateOfRole`). His applicative (53) promotes an initial oblique where
@@ -289,7 +294,7 @@ theorem toList_word_injective (root : Morph) {μ : Process → Morph} (hμ : Fun
     (by simpa only [word, List.map_map, Function.comp_def] using h)
   exact List.map_injective_iff.mpr hμ this
 
--- (38): a prefix and a suffix attached in either order give two words with one order of morphs.
+-- fn. 18: a prefix and a suffix attached in either order give two words with one order of morphs.
 theorem toList_word_comm (root : Morph) (p q : Process) (a b : String) :
     word root [(p, .pref a), (q, .suff b)] ≠ word root [(q, .suff b), (p, .pref a)] ∧
       (word root [(p, .pref a), (q, .suff b)]).toList =
