@@ -136,4 +136,4 @@ variable {α : Type*} [Preorder α] [Fintype α] [DecidableEq α] [DecidableLE �
 instance (s : Finset α) : Decidable (IsLowerSet (↑s : Set α)) :=
   decidable_of_iff (∀ a ∈ s, ∀ b, b ≤ a → b ∈ s) <| by
     simp only [IsLowerSet, mem_coe]
-    exact ⟨fun h _ _ hb ha => h _ ha _ hb, fun h a ha b hb => h hb ha⟩
+    exact ⟨fun h _ _ hb ha ↦ h _ ha _ hb, fun h a ha b hb ↦ h hb ha⟩

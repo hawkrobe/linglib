@@ -91,7 +91,7 @@ variable (L) in
 /-- A set of members of a family of structures is locally `k`-testable when membership depends
 only on the set of `k`-factors. -/
 def IsLocallyTestable (S : Set ι) : Prop :=
-  Function.FactorsThrough (· ∈ S) fun i ↦ L.factors k (M i)
+  ∀ ⦃i j : ι⦄, L.factors k (M i) = L.factors k (M j) → (i ∈ S ↔ j ∈ S)
 
 variable {M k} {S T : Set ι} {i j : ι}
 
@@ -218,11 +218,11 @@ theorem factors_eq_iff_forall_isStrictlyLocal :
 theorem IsStrictlyLocal.isLocallyTestable (hS : L.IsStrictlyLocal M k S) :
     L.IsLocallyTestable M k S := by
   obtain ⟨G, rfl⟩ := hS
-  exact fun _ _ h ↦ congrArg (· ⊆ G) h
+  exact fun _ _ h ↦ (congrArg (· ⊆ G) h).to_iff
 
 theorem IsLocallyTestable.mem_iff (hS : L.IsLocallyTestable M k S)
     (h : L.factors k (M i) = L.factors k (M j)) : i ∈ S ↔ j ∈ S :=
-  iff_of_eq (hS h)
+  hS h
 
 theorem IsLocallyTestable.preimage_image_eq (hS : L.IsLocallyTestable M k S) :
     (fun i ↦ L.factors k (M i)) ⁻¹' ((fun i ↦ L.factors k (M i)) '' S) = S :=
@@ -234,17 +234,17 @@ theorem isLocallyTestable_iff_exists_preimage :
       ∃ P : Set (Set (L.Factor k)), S = (fun i ↦ L.factors k (M i)) ⁻¹' P :=
   ⟨fun h ↦ ⟨_, h.preimage_image_eq.symm⟩, by
     rintro ⟨P, rfl⟩ _ _ e
-    exact congrArg (· ∈ P) e⟩
+    exact (congrArg (· ∈ P) e).to_iff⟩
 
 @[simp] protected theorem IsLocallyTestable.empty : L.IsLocallyTestable M k (∅ : Set ι) :=
-  fun _ _ _ ↦ rfl
+  fun _ _ _ ↦ .rfl
 
 @[simp] protected theorem IsLocallyTestable.univ : L.IsLocallyTestable M k (univ : Set ι) :=
-  fun _ _ _ ↦ rfl
+  fun _ _ _ ↦ .rfl
 
 protected theorem IsLocallyTestable.compl (hS : L.IsLocallyTestable M k S) :
     L.IsLocallyTestable M k Sᶜ :=
-  fun _ _ h ↦ congrArg Not (hS h)
+  fun _ _ h ↦ not_congr (hS h)
 
 @[simp] theorem isLocallyTestable_compl_iff :
     L.IsLocallyTestable M k Sᶜ ↔ L.IsLocallyTestable M k S :=
@@ -252,23 +252,23 @@ protected theorem IsLocallyTestable.compl (hS : L.IsLocallyTestable M k S) :
 
 protected theorem IsLocallyTestable.inter (hS : L.IsLocallyTestable M k S)
     (hT : L.IsLocallyTestable M k T) : L.IsLocallyTestable M k (S ∩ T) :=
-  fun _ _ h ↦ congrArg₂ And (hS h) (hT h)
+  fun _ _ h ↦ and_congr (hS h) (hT h)
 
 protected theorem IsLocallyTestable.union (hS : L.IsLocallyTestable M k S)
     (hT : L.IsLocallyTestable M k T) : L.IsLocallyTestable M k (S ∪ T) :=
-  fun _ _ h ↦ congrArg₂ Or (hS h) (hT h)
+  fun _ _ h ↦ or_congr (hS h) (hT h)
 
 protected theorem IsLocallyTestable.iUnion {κ : Sort*} {f : κ → Set ι}
     (h : ∀ a, L.IsLocallyTestable M k (f a)) : L.IsLocallyTestable M k (⋃ a, f a) :=
-  fun _ _ e ↦ propext <| by
+  fun _ _ e ↦ by
     simp only [mem_iUnion]
-    exact exists_congr fun a ↦ (h a).mem_iff e
+    exact exists_congr fun a ↦ h a e
 
 protected theorem IsLocallyTestable.iInter {κ : Sort*} {f : κ → Set ι}
     (h : ∀ a, L.IsLocallyTestable M k (f a)) : L.IsLocallyTestable M k (⋂ a, f a) :=
-  fun _ _ e ↦ propext <| by
+  fun _ _ e ↦ by
     simp only [mem_iInter]
-    exact forall_congr' fun a ↦ (h a).mem_iff e
+    exact forall_congr' fun a ↦ h a e
 
 /-- A locally testable set of members of a family is locally testable among the members of any
 family mapped into it. -/
@@ -279,7 +279,7 @@ theorem IsLocallyTestable.preimage {κ : Type*} (hS : L.IsLocallyTestable M k S)
 /-- A locally `k`-testable set is locally `k'`-testable for `k ≤ k'`. -/
 theorem IsLocallyTestable.mono {k' : ℕ} (hS : L.IsLocallyTestable M k S) (h : k ≤ k') :
     L.IsLocallyTestable M k' S :=
-  fun i j e ↦ hS (a := i) (b := j) <| by
+  fun i j e ↦ hS (i := i) (j := j) <| by
     simpa only [preimage_castLE_factors] using congrArg (Factor.castLE h ⁻¹' ·) e
 
 variable (L M k) in
@@ -300,11 +300,9 @@ arbitrary unions. -/
 theorem isLocallyTestable_iff_generateCompleteBoolean :
     L.IsLocallyTestable M k S ↔ GenerateCompleteBoolean {T | L.IsStrictlyLocal M k T} S :=
   Iff.trans
-    ⟨fun h _ _ e ↦ h <| factors_eq_iff_forall_isStrictlyLocal.2 fun T hT ↦
-        iff_of_eq (congrFun e ⟨T, hT⟩),
-      fun h _ _ e ↦ h <| funext fun T ↦
-        propext (factors_eq_iff_forall_isStrictlyLocal.1 e T T.2)⟩
-    (generateCompleteBoolean_iff_factorsThrough (OrderIso.refl (Set ι))).symm
+    ⟨fun h _ _ e ↦ h <| factors_eq_iff_forall_isStrictlyLocal.2 e,
+      fun h _ _ e ↦ h <| factors_eq_iff_forall_isStrictlyLocal.1 e⟩
+    (generateCompleteBoolean_iff_forall_mem_iff (OrderIso.refl (Set ι))).symm
 
 /-- A Boolean combination of strictly local sets is locally testable. -/
 theorem closure_isStrictlyLocal_le :

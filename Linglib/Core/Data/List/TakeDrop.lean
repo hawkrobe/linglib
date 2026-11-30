@@ -58,6 +58,20 @@ theorem drop_eq_drop_of_le {m : ℕ} (h : l₁.drop m = l₂.drop m) (hmn : m �
     l₁.drop n = l₂.drop n := by
   rw [← Nat.add_sub_cancel' hmn, ← drop_drop, h, drop_drop]
 
+/-- The first `n` elements of a concatenation are determined by the first `n` elements of each
+part. -/
+theorem take_append_congr {l₁' l₂' : List α} (h₁ : l₁.take n = l₁'.take n)
+    (h₂ : l₂.take n = l₂'.take n) : (l₁ ++ l₂).take n = (l₁' ++ l₂').take n := by
+  have key (a b : List α) : (a ++ b).take n = (a.take n ++ b.take n).take n := by
+    simp [take_append, take_take, ← Nat.sub_eq_sub_min]
+  rw [key, key l₁', h₁, h₂]
+
+/-- A list shorter than `n` is the only list with its first `n` elements. -/
+theorem eq_of_take_eq_of_length_lt (h : l₁.take n = l₂.take n) (hn : l₁.length < n) : l₁ = l₂ := by
+  have hlen := congrArg length h
+  rw [length_take, length_take] at hlen
+  rwa [take_of_length_le (Nat.le_of_lt hn), take_of_length_le (by omega)] at h
+
 theorem lt_length_of_mem_drop (h : a ∈ l.drop n) : n < l.length :=
   Nat.not_le.mp (drop_eq_nil_iff.not.mp (ne_nil_of_mem h))
 

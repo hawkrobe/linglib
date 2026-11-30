@@ -55,7 +55,7 @@ omit [DecidableEq α] in
 theorem exists_eqOn_eqOn_of_eqOn_inter (hg : EqOn g g' (s ∩ t)) (hf : EqOn f g t) :
     ∃ f', EqOn f' g' t ∧ EqOn f f' s := by
   classical
-  refine ⟨t.piecewise g' f, piecewise_eqOn _ _ _, fun x hx => ?_⟩
+  refine ⟨t.piecewise g' f, piecewise_eqOn _ _ _, fun x hx ↦ ?_⟩
   by_cases hxt : x ∈ t
   · rw [piecewise_eq_of_mem _ _ _ hxt, hf hxt, hg ⟨hx, hxt⟩]
   · rw [piecewise_eq_of_notMem _ _ _ hxt]
@@ -64,7 +64,7 @@ omit [DecidableEq α] in
 theorem exists_eqOn_congr (hg : EqOn g g' (s ∩ t)) {p : (α → β) → Prop}
     (hp : ∀ f f', EqOn f f' s → (p f ↔ p f')) :
     (∃ f, EqOn f g t ∧ p f) ↔ ∃ f, EqOn f g' t ∧ p f := by
-  refine ⟨fun ⟨f, hf, h⟩ => ?_, fun ⟨f, hf, h⟩ => ?_⟩
+  refine ⟨fun ⟨f, hf, h⟩ ↦ ?_, fun ⟨f, hf, h⟩ ↦ ?_⟩
   · obtain ⟨f', hf', hff'⟩ := exists_eqOn_eqOn_of_eqOn_inter hg hf
     exact ⟨f', hf', (hp _ _ hff').1 h⟩
   · obtain ⟨f', hf', hff'⟩ := exists_eqOn_eqOn_of_eqOn_inter hg.symm hf
@@ -75,7 +75,7 @@ theorem forall_eqOn_congr (hg : EqOn g g' (s ∩ t)) {p : (α → β) → Prop}
     (hp : ∀ f f', EqOn f f' s → (p f ↔ p f')) :
     (∀ f, EqOn f g t → p f) ↔ ∀ f, EqOn f g' t → p f := by
   simpa only [not_exists, not_and, not_not] using
-    (exists_eqOn_congr hg (p := fun f => ¬ p f) fun f f' h => not_congr (hp f f' h)).not
+    (exists_eqOn_congr hg (p := fun f ↦ ¬ p f) fun f f' h ↦ not_congr (hp f f' h)).not
 
 end Congr
 

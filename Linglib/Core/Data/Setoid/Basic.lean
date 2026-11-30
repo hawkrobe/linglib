@@ -27,7 +27,7 @@ monotonicity for algebraic kernels (`LinearMap.ker_le_ker_comp`, `MonoidHom.coma
 
 theorem Setoid.ker_le_ker_comp {α β γ : Type*} (f : α → β) (h : β → γ) :
     Setoid.ker f ≤ Setoid.ker (h ∘ f) :=
-  Setoid.le_def.mpr fun hxy => congrArg h hxy
+  Setoid.le_def.mpr fun hxy ↦ congrArg h hxy
 
 theorem Setoid.ker_comp_of_injective {α β γ : Type*} (f : α → β) {g : β → γ}
     (hg : Function.Injective g) : Setoid.ker (g ∘ f) = Setoid.ker f :=

@@ -16,8 +16,8 @@ public import Mathlib.Order.BooleanSubalgebra
 
 The languages of a pseudovariety `V` of finite semigroups over `α` are those whose syntactic
 semigroup lies in `V`, equivalently those whose syntactic congruence on the free semigroup contains
-the kernel of a homomorphism into a member of `V`. They form a Boolean algebra of regular languages closed under quotients by words. These are
-Eilenberg's languages of nonempty words.
+the kernel of a homomorphism into a member of `V`. They form a Boolean algebra of regular languages
+closed under quotients by words. These are Eilenberg's languages of nonempty words.
 
 ## Implementation notes
 

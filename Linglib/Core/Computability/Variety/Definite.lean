@@ -60,16 +60,16 @@ theorem IsDefinite.syntacticSemigroup (h : L.IsDefinite k) :
     refine fun x y ↦ h ?_
     have hk : k ≤ (w.toFreeMonoid.toList ++ y).length := by
       rw [List.length_append, length_toList_toFreeMonoid]; omega
-    simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_right, List.append_assoc]
+    simp only [map_mul, FreeMonoid.toList_mul, List.append_assoc]
     rw [List.rtake_append_of_le_length hk, ← List.append_assoc,
       List.rtake_append_of_le_length hk]
 
 theorem isDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
     (h : Semigroup.IsDefinite L.SyntacticSemigroup) :
     L.IsDefinite (Nat.card L.SyntacticSemigroup + 1) := by
-  refine isDefinite_iff_mem_takeAt.2 fun w ↦ ?_
+  refine isDefinite_iff_mem_rtake.2 fun w ↦ ?_
   rcases le_or_gt w.length (Nat.card L.SyntacticSemigroup + 1) with hw | hw
-  · rw [Edge.takeAt_of_length_le _ hw]
+  · rw [List.rtake_of_length_le hw]
   · obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq
       (w := w.rtake (Nat.card L.SyntacticSemigroup + 1)) (by simp; omega)
     obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq
@@ -90,16 +90,16 @@ theorem IsReverseDefinite.syntacticSemigroup (h : L.IsReverseDefinite k) :
     refine fun x y ↦ h ?_
     have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
       rw [List.length_append, length_toList_toFreeMonoid]; omega
-    simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_left, List.append_assoc]
+    simp only [map_mul, FreeMonoid.toList_mul, List.append_assoc]
     rw [← List.append_assoc x, List.take_append_of_le_length hk, ← List.append_assoc x,
       List.take_append_of_le_length hk]
 
 theorem isReverseDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
     (h : Semigroup.IsReverseDefinite L.SyntacticSemigroup) :
     L.IsReverseDefinite (Nat.card L.SyntacticSemigroup + 1) := by
-  refine isReverseDefinite_iff_mem_takeAt.2 fun w ↦ ?_
+  refine isReverseDefinite_iff_mem_take.2 fun w ↦ ?_
   rcases le_or_gt w.length (Nat.card L.SyntacticSemigroup + 1) with hw | hw
-  · rw [Edge.takeAt_of_length_le _ hw]
+  · rw [List.take_of_length_le hw]
   · obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq
       (w := w.take (Nat.card L.SyntacticSemigroup + 1)) (by simp; omega)
     obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq
@@ -121,12 +121,12 @@ theorem IsGeneralizedDefinite.syntacticSemigroup (h : L.IsGeneralizedDefinite k)
     refine fun x y ↦ h ?_ ?_
     · have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
         rw [List.length_append, length_toList_toFreeMonoid]; omega
-      simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_left, List.append_assoc]
+      simp only [map_mul, FreeMonoid.toList_mul, List.append_assoc]
       rw [← List.append_assoc x, List.take_append_of_le_length hk, ← List.append_assoc x,
         List.take_append_of_le_length hk]
     · have hk : k ≤ (w.toFreeMonoid.toList ++ y).length := by
         rw [List.length_append, length_toList_toFreeMonoid]; omega
-      simp only [map_mul, FreeMonoid.toList_mul, Edge.takeAt_right, List.append_assoc]
+      simp only [map_mul, FreeMonoid.toList_mul, List.append_assoc]
       rw [List.rtake_append_of_le_length hk, ← List.append_assoc, ← List.append_assoc,
         List.rtake_append_of_le_length hk]
 
@@ -167,10 +167,10 @@ theorem isGeneralizedDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup
       2 * (Nat.card L.SyntacticSemigroup + 1) ≤ b.length
   · rw [mem_iff_take_append_rtake h hab.1, mem_iff_take_append_rtake h hab.2]
     exact iff_of_eq (congrArg₂ (fun p s : List α ↦ p ++ s ∈ L)
-      (Edge.takeAt_eq_of_le .left (by omega) hl) (Edge.takeAt_eq_of_le .right (by omega) hr))
+      (List.take_eq_take_of_le hl (by omega)) (List.rtake_eq_rtake_of_le hr (by omega)))
   · have hlen := congrArg List.length hl
-    rw [Edge.length_takeAt, Edge.length_takeAt] at hlen
-    rw [Edge.takeAt_of_length_le _ (by omega), Edge.takeAt_of_length_le _ (by omega)] at hl
+    rw [List.length_take, List.length_take] at hlen
+    rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)] at hl
     rw [hl]
 
 end Language

@@ -160,11 +160,11 @@ theorem Antimatroid.exists_singleton_feasible (A : Antimatroid α)
     [merchant-riggle-2016] Definition 8. -/
 def Antimatroid.free (E : Set α) : Antimatroid α where
   E := E
-  IsFeasible := fun S => S ⊆ E
+  IsFeasible := fun S ↦ S ⊆ E
   empty_feasible := Set.empty_subset E
-  feasible_sub := fun _ h => h
+  feasible_sub := fun _ h ↦ h
   ground_feasible := Set.Subset.refl E
-  augmentation := fun S hS hne => by
+  augmentation := fun S hS hne ↦ by
     obtain ⟨x, hxE, hxS⟩ : ∃ x, x ∈ E ∧ x ∉ S := by
       by_contra h
       apply hne
@@ -175,10 +175,10 @@ def Antimatroid.free (E : Set α) : Antimatroid α where
         by_contra hxS
         exact h ⟨x, hx, hxS⟩
     exact ⟨x, hxE, hxS, Set.insert_subset hxE hS⟩
-  removal := fun S hS hne => by
+  removal := fun S hS hne ↦ by
     obtain ⟨x, hx⟩ := hne
     exact ⟨x, hx, Set.sdiff_subset.trans hS⟩
-  union_closed := fun _ _ hS hT => Set.union_subset hS hT
+  union_closed := fun _ _ hS hT ↦ Set.union_subset hS hT
 
 theorem Antimatroid.free_isFeasible (E : Set α) (S : Set α) :
     (Antimatroid.free E).IsFeasible S ↔ S ⊆ E :=
@@ -197,9 +197,9 @@ theorem Antimatroid.free_isFeasible (E : Set α) (S : Set α) :
 def Antimatroid.trace (A : Antimatroid α) (S : Set α) (_hS : S ⊆ A.E) :
     SetSystem α where
   E := S
-  IsFeasible := fun T => ∃ F, A.IsFeasible F ∧ T = F ∩ S
+  IsFeasible := fun T ↦ ∃ F, A.IsFeasible F ∧ T = F ∩ S
   empty_feasible := ⟨∅, A.empty_feasible, by simp⟩
-  feasible_sub := fun T ⟨F, _, hT⟩ => hT ▸ Set.inter_subset_right
+  feasible_sub := fun T ⟨F, _, hT⟩ ↦ hT ▸ Set.inter_subset_right
 
 /-! ### Rooted circuits -/
 
@@ -258,19 +258,19 @@ theorem Antimatroid.exists_rootedCircuit_of_critical (A : Antimatroid α)
     ∃ rc : A.RootedCircuit, rc.root = x ∧ rc.carrier ⊆ W := by
   classical
   set crit : Set α → Prop :=
-    fun D => x ∈ D ∧ D ⊆ W ∧ ¬∃ F, A.IsFeasible F ∧ F ∩ D = {x} with hcrit_def
+    fun D ↦ x ∈ D ∧ D ⊆ W ∧ ¬∃ F, A.IsFeasible F ∧ F ∩ D = {x} with hcrit_def
   have hW : crit W := ⟨hxW, le_refl _, hcrit⟩
   -- a cardinality-minimal critical set
   have hex : ∃ m : ℕ, ∃ D, crit D ∧ D.ncard = m := ⟨W.ncard, W, hW, rfl⟩
   obtain ⟨C, hC, hCcard⟩ := Nat.find_spec hex
-  have hmin : ∀ D, crit D → C.ncard ≤ D.ncard := fun D hD =>
+  have hmin : ∀ D, crit D → C.ncard ≤ D.ncard := fun D hD ↦
     hCcard ▸ Nat.find_min' hex ⟨D, hD, rfl⟩
   obtain ⟨hxC, hCW, hCcrit⟩ := hC
   have hCfin : C.Finite := (hfin.subset hWE).subset hCW
   -- near-critical subsets provide two-point intersections
   have hpair : ∀ w ∈ C, w ≠ x → ∃ F, A.IsFeasible F ∧ F ∩ C = {x, w} := by
     intro w hw hwx
-    have hnotcrit : ¬crit (C \ {w}) := fun h =>
+    have hnotcrit : ¬crit (C \ {w}) := fun h ↦
       absurd (hmin _ h) (Nat.not_le.mpr (Set.ncard_sdiff_singleton_lt_of_mem hw hCfin))
     simp only [hcrit_def, not_and, not_not] at hnotcrit
     obtain ⟨F, hF, hFC⟩ := hnotcrit ⟨hxC, hwx.symm⟩ (Set.sdiff_subset.trans hCW)
@@ -281,7 +281,7 @@ theorem Antimatroid.exists_rootedCircuit_of_critical (A : Antimatroid α)
       rw [← hFC]
       ext y
       simp only [Set.mem_inter_iff, Set.mem_sdiff, Set.mem_singleton_iff]
-      exact ⟨fun ⟨h1, h2⟩ => ⟨h1, h2, fun hy => hwF (hy ▸ h1)⟩, fun ⟨h1, h2, _⟩ => ⟨h1, h2⟩⟩
+      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨h1, h2, fun hy ↦ hwF (hy ▸ h1)⟩, fun ⟨h1, h2, _⟩ ↦ ⟨h1, h2⟩⟩
     refine ⟨F, hF, ?_⟩
     ext y
     simp only [Set.mem_inter_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -301,7 +301,7 @@ theorem Antimatroid.exists_rootedCircuit_of_critical (A : Antimatroid α)
   · intro T hT y hy
     have hTC : T ⊆ C := hT.subset
     rcases eq_or_ne y x with rfl | hyx
-    · have hnotcrit : ¬crit T := fun h =>
+    · have hnotcrit : ¬crit T := fun h ↦
         absurd (hmin _ h) (Nat.not_le.mpr (Set.ncard_lt_ncard hT hCfin))
       simp only [hcrit_def, not_and, not_not] at hnotcrit
       obtain ⟨F, hF, hFT⟩ := hnotcrit hy (hTC.trans hCW)

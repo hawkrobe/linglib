@@ -58,7 +58,7 @@ variable {α β : Type*} {k : ℕ} {u u' v v' : List α}
 /-- The *`k`-test vector* of `w` is its prefix of length `k - 1`, the set of its factors of length
 `k`, and its suffix of length `k - 1`. -/
 def kTestVector (k : ℕ) (w : List α) : List α × Set (List α) × List α :=
-  (Edge.left.takeAt (k - 1) w, {f | f <:+: w ∧ f.length = k}, Edge.right.takeAt (k - 1) w)
+  (w.take (k - 1), {f | f <:+: w ∧ f.length = k}, w.rtake (k - 1))
 
 /-- A factor of `u ++ v` is a factor of `u` or `v`, or crosses the seam in the suffix of `u`
 followed by the prefix of `v`, each of length at most `k - 1`, so words with the same `k`-test
@@ -66,7 +66,7 @@ vectors share it. -/
 private theorem infix_append_of_kTestVector_eq (hu : u.kTestVector k = u'.kTestVector k)
     (hv : v.kTestVector k = v'.kTestVector k) {f : List α} (hf : f <:+: u ++ v)
     (hk : f.length = k) : f <:+: u' ++ v' := by
-  simp only [kTestVector, Prod.mk.injEq, Edge.takeAt_left, Edge.takeAt_right, Set.ext_iff,
+  simp only [kTestVector, Prod.mk.injEq, Set.ext_iff,
     Set.mem_ofPred_eq] at hu hv
   obtain ⟨-, huf, hur⟩ := hu
   obtain ⟨hvl, hvf, -⟩ := hv
@@ -87,15 +87,15 @@ theorem kTestVector_append_congr (hu : u.kTestVector k = u'.kTestVector k)
   have hu' := hu
   have hv' := hv
   simp only [kTestVector, Prod.mk.injEq] at hu' hv' ⊢
-  exact ⟨(Edge.takeAt_append_congr _ hu'.1 _).trans (Edge.takeAt_append_congr_right _ hv'.1 _),
+  exact ⟨take_append_congr hu'.1 hv'.1,
     Set.ext fun f ↦ and_congr_left fun hk ↦ ⟨fun hf ↦ infix_append_of_kTestVector_eq hu hv hf hk,
       fun hf ↦ infix_append_of_kTestVector_eq hu.symm hv.symm hf hk⟩,
-    (Edge.takeAt_append_congr _ hu'.2.2 _).trans (Edge.takeAt_append_congr_right _ hv'.2.2 _)⟩
+    rtake_append_congr hu'.2.2 hv'.2.2⟩
 
 theorem kTestVector_map (g : α → β) (w : List α) :
     (w.map g).kTestVector k =
       Prod.map (map g) (Prod.map (Set.image (map g)) (map g)) (w.kTestVector k) := by
-  ext <;> simp [kTestVector, Edge.takeAt_map, infix_map_iff]
+  ext <;> simp [kTestVector, rtake, map_take, map_drop, infix_map_iff]
   grind
 
 theorem kTestVector_flatten_replicate_succ (k : ℕ) (w : List α) :
@@ -110,7 +110,7 @@ theorem kTestVector_flatten_replicate_succ (k : ℕ) (w : List α) :
     rw [replicate_succ', flatten_append, flatten_singleton]
   have hr (m : ℕ) : (replicate (m + 1) w).flatten = w ++ (replicate m w).flatten := by
     rw [replicate_succ, flatten_cons]
-  simp only [kTestVector, Nat.add_sub_cancel, Prod.mk.injEq, Edge.takeAt_left, Edge.takeAt_right,
+  simp only [kTestVector, Nat.add_sub_cancel, Prod.mk.injEq,
     Set.ext_iff, Set.mem_ofPred_eq]
   refine ⟨?_, fun f ↦ and_congr_left fun hf ↦ ⟨fun h ↦ ?_, fun h ↦ h.trans ?_⟩, ?_⟩
   · rw [hl, take_append_of_le_length ((Nat.le_succ n).trans (hlen _))]
@@ -122,8 +122,8 @@ theorem kTestVector_flatten_replicate_succ (k : ℕ) (w : List α) :
 
 theorem finite_range_kTestVector [Finite α] (k : ℕ) :
     (Set.range (kTestVector (α := α) k)).Finite :=
-  ((Edge.finite_range_takeAt .left (k - 1)).prod <| (List.finite_length_eq α k).finite_subsets.prod
-    (Edge.finite_range_takeAt .right (k - 1))).subset <| Set.range_subset_iff.2 fun w ↦
+  ((finite_range_take (k - 1)).prod <| (List.finite_length_eq α k).finite_subsets.prod
+    (finite_range_rtake (k - 1))).subset <| Set.range_subset_iff.2 fun w ↦
       ⟨⟨w, rfl⟩, fun _ hf ↦ hf.2, ⟨w, rfl⟩⟩
 
 end List

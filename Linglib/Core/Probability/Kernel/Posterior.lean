@@ -85,9 +85,9 @@ end PairMarginal
 
 /-- On a type with two points, an integral against a probability measure weighs the value at the
 first by its mass and the value at the second by the rest. -/
-theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [MeasurableSpace A] [DiscreteMeasurableSpace A]
-    {ν : Measure A} [IsProbabilityMeasure ν] {f : A → ℝ} {a a' : A} (haa' : a ≠ a')
-    (hall : ∀ c, c = a ∨ c = a') :
+theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [MeasurableSpace A]
+    [DiscreteMeasurableSpace A] {ν : Measure A} [IsProbabilityMeasure ν] {f : A → ℝ} {a a' : A}
+    (haa' : a ≠ a') (hall : ∀ c, c = a ∨ c = a') :
     ∫ c, f c ∂ν = ν.real {a} * f a + (1 - ν.real {a}) * f a' := by
   rw [integral_fintype .of_finite, Fintype.sum_eq_add a a' haa'
     (fun c hc ↦ absurd (hall c) (not_or.mpr hc)),
@@ -97,8 +97,8 @@ theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [Measurabl
 
 /-- The integral of the indicator of a point, as a function of the point integrated, is the mass
 of the point. -/
-theorem _root_.MeasureTheory.integral_pi_single {X : Type*} [Fintype X] [DecidableEq X] [MeasurableSpace X]
-    [DiscreteMeasurableSpace X] (ν : Measure X) [IsFiniteMeasure ν] (x : X) :
+theorem _root_.MeasureTheory.integral_pi_single {X : Type*} [Fintype X] [DecidableEq X]
+    [MeasurableSpace X] [DiscreteMeasurableSpace X] (ν : Measure X) [IsFiniteMeasure ν] (x : X) :
     ∫ y, (Pi.single y 1 : X → ℝ) x ∂ν = ν.real {x} := by
   simp [integral_fintype .of_finite, Pi.single_apply]
 
@@ -109,7 +109,7 @@ variable [StandardBorelSpace Ω] [Nonempty Ω]
 rule. -/
 theorem posterior_apply_singleton {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (ω : Ω) :
     (κ†μ) x {ω} = μ {ω} * κ ω {x} / (κ ∘ₘ μ) {x} := by
-  have hrect := congrArg (fun m => m ({x} ×ˢ {ω}))
+  have hrect := congrArg (fun m ↦ m ({x} ×ˢ {ω}))
     (compProd_posterior_eq_map_swap (κ := κ) (μ := μ))
   beta_reduce at hrect
   rw [Measure.compProd_apply_prod (.singleton x) (.singleton ω),
@@ -133,7 +133,7 @@ theorem posterior_deterministic_eq_cond [Countable Ω] {f : Ω → 𝓧} (hf : M
     (hx : μ (f ⁻¹' {x}) ≠ 0) : ((Kernel.deterministic f hf)†μ) x = μ[|f ⁻¹' {x}] := by
   have hx' : (Kernel.deterministic f hf ∘ₘ μ) {x} ≠ 0 := by
     rwa [Measure.deterministic_comp_eq_map, Measure.map_apply hf (measurableSet_singleton x)]
-  refine Measure.ext_of_singleton fun ω => ?_
+  refine Measure.ext_of_singleton fun ω ↦ ?_
   rw [posterior_apply_singleton _ _ hx', cond_apply (hf (measurableSet_singleton x)),
     Measure.deterministic_comp_eq_map, Measure.map_apply hf (measurableSet_singleton x),
     Kernel.deterministic_apply' hf ω (measurableSet_singleton x)]

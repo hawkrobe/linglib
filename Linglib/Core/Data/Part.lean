@@ -16,9 +16,10 @@ are `simp` lemmas, so `simp` rewrites under a restriction. Partial values form a
 (`Part.isForestOrder`): below a defined value lie only itself and `⊥`, so compatible values are
 comparable; a partial function `α → Part β` extends another iff the two agree on its domain
 (`PFun.le_iff_eqOn_dom`). Two partial values have a meet, defined where both are and they agree,
-so partial values form a meet-semilattice with no hypothesis on `α`. Equality and order are decidable where domains are
-(`Part.decidableEqOfDom`, `Part.decidableLEOfDom`); a type-level `DecidableEq (Part α)` cannot be
-computable, since it would decide every `p` through `⟨p, fun _ ↦ ()⟩ = Part.some ()`. [UPSTREAM]
+so partial values form a meet-semilattice with no hypothesis on `α`. Equality and order are
+decidable where domains are (`Part.decidableEqOfDom`, `Part.decidableLEOfDom`); a type-level
+`DecidableEq (Part α)` cannot be computable, since it would decide every `p` through
+`⟨p, fun _ ↦ ()⟩ = Part.some ()`. [UPSTREAM]
 -/
 
 @[expose] public section
