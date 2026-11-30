@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Sbardolini2026
+public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Semantics.Polarity.Context.Attitude
 public import Linglib.Semantics.Polarity.Context.Clause
@@ -15,7 +16,9 @@ public import Mathlib.Order.SupClosed
 # Sbardolini (2026): Negative polarity, presuppositions, and the Harmony hypothesis
 
 *Any* is taken to be disharmonious: `any x: F x` is the supervaluation of `F` over the
-individuals, true when everything is `F`, false when nothing is, and neither otherwise. A
+individuals, true when everything is `F`, false when nothing is, and neither otherwise. Its
+negation is true exactly when nothing is `F`, and under a possibility modal it is true exactly
+when everything is `F` at some accessible world, so that each thing is possibly `F`. A
 consequence relation on a language contains truth preservation, validates contraposition and is
 transitive. On classical propositions entailment is one. On a language that has `any x: F x`,
 every consequence relation relates each instance of `F` to each other, as Prior's *tonk* relates
@@ -24,12 +27,15 @@ every sentence to every other.
 An environment `f` is Strawson upward monotone (SUM) when `X₁, …, Xₙ ⊨ Y` makes
 `f X₁ ∧ … ∧ f Xₙ`, together with the presupposition of `f Y`, entail `f Y`, and *any* is
 grammatical only in an environment that is not SUM. Without presuppositions an environment is SUM
-exactly when it sends meets to meets, and in general exactly when it can be given values where it
-is undefined that make it do so. With one premise the condition is Strawson upward entailingness,
+exactly when it sends meets to meets, which is to say when its inner negation is anti-additive,
+and in general exactly when it can be given values where it is undefined that make it do so. With
+one premise the condition is Strawson upward entailingness,
 so a family of environments in which the Strawson condition licenses the weak items is not SUM.
 
 Each row of the table of predictions is paired with the functions of its environment: *any* is
-ungrammatical in the row exactly when they are all SUM. The scope and the restrictor of *some*,
+ungrammatical in the row exactly when they are all SUM. Necessity and the scope of *every* are SUM
+because *deny* and *no*, their inner negations, are anti-additive, and a possibility modal is not
+because *doubt* is not. The scope and the restrictor of *some*,
 the scope of *most* and the restrictor of the singular definite are SUM for one premise and not
 for two, and their rows are starred. A possibility modal is the scope of *some* over the
 accessible worlds, and its row is not.
@@ -54,13 +60,14 @@ accessible worlds, and its row is not.
 * [prior-1960]
 * [von-fintel-1999]
 * [gajewski-2011]
+* [zwarts-1998]
 -/
 
 @[expose] public section
 
 namespace Sbardolini2026
 
-open Presupposition Trivalent Bilattice Quantifier PolarityItem PolarityItem.Context
+open Presupposition Trivalent Bilattice Quantifier Negation PolarityItem PolarityItem.Context
 
 /-! ### Disharmony -/
 
@@ -90,6 +97,23 @@ theorem posExt_compl_any_subset (b : E) : posExt (any F)ᶜ ⊆ posExt (atom F b
 theorem not_posExt_atom_subset {b c : E} {w : W} (hb : F b w) (hc : ¬ F c w) :
     ¬ posExt (atom F b) ⊆ posExt (any F) := fun h ↦
   hc (supervaluationOn_eq_true_iff.1 (h (show w ∈ posExt (atom F b) by simp [atom, hb])) c trivial)
+
+-- (2a): *Mary didn't drink anything* is true exactly where she drank nothing.
+theorem posExt_compl_any [Nonempty E] : posExt (any F)ᶜ = {w | ∀ x, ¬ F x w} := by
+  ext w
+  simp [any, supervaluationOn_eq_false_iff]
+
+-- (2d): *Mary might drink anything* is true exactly where she drinks everything at some
+-- accessible world.
+theorem diamondStrong_any_eq_true_iff {R : SetRel W W} {w : W} :
+    diamondStrong R (any F) w = .true ↔ ∃ v, (w, v) ∈ R ∧ ∀ x, F x v := by
+  simp [ModalLogic.Diamond, any, supervaluationOn_eq_true_iff]
+
+-- Then for each thing, she might drink it.
+theorem diamondStrong_atom_of_any {R : SetRel W W} {w : W}
+    (h : diamondStrong R (any F) w = .true) (x : E) : diamondStrong R (atom F x) w = .true := by
+  obtain ⟨v, hv, hF⟩ := (diamondStrong_any_eq_true_iff F).1 h
+  simpa [ModalLogic.Diamond, atom] using ⟨v, hv, hF x⟩
 
 variable {S : Type*}
 
@@ -185,6 +209,13 @@ theorem isSUM_ofProp_iff {g : α → W → Prop} :
   simpa using h {x, y} (by simp) (x ⊓ y) (by simp [Finset.inf'_insert]) w
     (by simp [hw.1, hw.2]) (by simp)
 
+open Classical in
+/-- An environment without presupposition is SUM exactly when its inner negation, the environment
+of the complement, is anti-additive ([zwarts-1998]). -/
+theorem isSUM_ofProp_iff_hasStrength {α : Type*} [BooleanAlgebra α] {g : α → W → Prop} :
+    IsSUM (fun x w ↦ Trivalent.ofProp (g x w)) ↔ HasStrength (g ∘ compl) .antiAdditive :=
+  isSUM_ofProp_iff.trans hasStrength_comp_compl_antiAdditive.symm
+
 /-- A family of environments in which the Strawson condition licenses the weak items is not SUM
 ([sbardolini-2026]'s footnote 7). -/
 theorem not_forall_isSUM_of_strawsonLicensesWeak {P : Type*} {α W : P → Type*}
@@ -230,6 +261,13 @@ theorem isSUM_scope_iff {d : Det ι} {A : Set ι} :
   isSUM_ofProp_iff.trans <| forall₂_congr fun _ _ ↦
     ⟨fun h ↦ iff_of_eq (congrFun h ()), fun h ↦ funext fun _ ↦ propext h⟩
 
+-- The scope of a determiner is SUM exactly when its inner negation is anti-additive in its
+-- scope, as *no* is, the inner negation of *every*.
+theorem isSUM_scope_iff_hasStrength {d : Det ι} {A : Set ι} :
+    IsSUM (scope d A) ↔ HasStrength (d.innerNeg A) .antiAdditive :=
+  isSUM_scope_iff.trans <| (forall₂_congr fun _ _ ↦ eq_iff_iff.symm).trans
+    (hasStrength_comp_compl_antiAdditive (g := d A)).symm
+
 theorem isSUM_restrictor_iff {d : Det ι} {B : Set ι} :
     IsSUM (restrictor d B) ↔ ∀ A C, d (A ∩ C) B ↔ d A B ∧ d C B :=
   isSUM_ofProp_iff.trans <| forall₂_congr fun _ _ ↦
@@ -242,10 +280,6 @@ theorem isStrawsonUE_scope_iff {d : Det ι} {A : Set ι} :
 theorem isStrawsonUE_restrictor_iff {d : Det ι} {B : Set ι} :
     IsStrawsonUE (restrictor d B) ↔ Monotone (d · B) :=
   isStrawsonUE_ofProp_iff.trans ⟨fun h _ _ hAC ↦ h hAC (), fun h _ _ hAC _ ↦ h hAC⟩
-
--- *\*Everyone who left ate any pizza*, *\*Mary must drink anything*.
-theorem isSUM_scope_every (A : Set ι) : IsSUM (scope Det.every A) :=
-  isSUM_scope_iff.2 fun _ _ ↦ Set.subset_inter_iff
 
 -- With two premises, the scope of *some* over a restrictor with two members is not SUM, and
 -- neither is a possibility modal over two accessible worlds, as (11a) shows.
@@ -323,10 +357,18 @@ one premise or with any number, its judgment follows. -/
 
 section Table
 
+-- The inner negation of a possibility modal is the verb of doubting.
+theorem innerNeg_some_accessible (p : Accessibility) :
+    Det.some.innerNeg {v | (p.w, v) ∈ p.R} = doubtVerb p :=
+  funext fun P ↦ propext
+    ⟨fun ⟨_, hv, hvP⟩ hc ↦ hvP (hc hv), fun h ↦ by
+      by_contra hne
+      exact h fun v hv ↦ by_contra fun hvP ↦ hne ⟨v, hv, hvP⟩⟩
+
 -- *\*Mary ate any pizza*
 theorem judgment_episodic : (∀ ι : Type, IsSUM (predication (positiveAssertion ι))) ↔
     Examples.table1_episodic.judgment = .ungrammatical :=
-  iff_of_true (fun _ ↦ isSUM_ofProp_iff.2 fun _ _ ↦ rfl) rfl
+  iff_of_true (fun ι ↦ isSUM_ofProp_iff_hasStrength.2 (hasStrength_negation .antiAdditive ι)) rfl
 
 -- *Mary didn't eat any pizza*
 theorem judgment_negation : (∀ ι : Type, IsSUM (predication (negation ι))) ↔
@@ -337,7 +379,8 @@ theorem judgment_negation : (∀ ι : Type, IsSUM (predication (negation ι))) �
 -- *\*Everyone who left ate any pizza*
 theorem judgment_everyScope : (∀ (ι : Type) (A : Set ι), IsSUM (scope Det.every A)) ↔
     Examples.table1_everyScope.judgment = .ungrammatical :=
-  iff_of_true (fun _ ↦ isSUM_scope_every) rfl
+  iff_of_true (fun ι A ↦ isSUM_scope_iff_hasStrength.2
+    ((hasStrength_nobody_iff (s := .antiAdditive)).2 le_rfl ⟨ι, A⟩)) rfl
 
 -- *Everyone who ate any pizza left*
 theorem judgment_everyRestrictor : (∀ (ι : Type) (B : Set ι), IsSUM (restrictor Det.every B)) ↔
@@ -397,15 +440,17 @@ theorem judgment_possibility :
     ((∀ (W : Type) (R : SetRel W W) (w : W), IsSUM (modal Det.some R w)) ↔
       Examples.table1_possibility.judgment = .ungrammatical) ∧
     ∀ (W : Type) (R : SetRel W W) (w : W), IsStrawsonUE (modal Det.some R w) :=
-  ⟨iff_of_false (fun h ↦ not_isSUM_scope_some (a := Bool.true) (b := Bool.false) trivial trivial
-      (by decide) (h Bool .univ Bool.true)) (by decide),
+  ⟨iff_of_false (fun h ↦ absurd ((hasStrength_doubtVerb_iff (s := .antiAdditive)).1 fun p ↦
+      innerNeg_some_accessible p ▸ isSUM_scope_iff_hasStrength.1 (h p.W p.R p.w)) (by decide))
+      (by decide),
     fun _ _ _ ↦ isStrawsonUE_scope_iff.2 (Det.monotone_some _)⟩
 
 -- *\*Mary must drink anything*
 theorem judgment_necessity :
     (∀ (W : Type) (R : SetRel W W) (w : W), IsSUM (modal Det.every R w)) ↔
       Examples.table1_necessity.judgment = .ungrammatical :=
-  iff_of_true (fun _ _ _ ↦ isSUM_scope_every _) rfl
+  iff_of_true (fun W R w ↦ isSUM_scope_iff_hasStrength.2
+    ((hasStrength_denyVerb_iff (s := .antiAdditive)).2 le_rfl ⟨W, R, w⟩)) rfl
 
 -- *\*Zero or more students read anything*: a tautology is SUM, and downward entailing as well.
 theorem judgment_tautology :
