@@ -110,7 +110,6 @@ of itself. The generic operator is the conditional over the normal cases of a no
 
 namespace Chierchia1998
 
-open Nonmonotonic
 open Examples (Example)
 
 /-! ### The Nominal Mapping Parameter -/
@@ -586,7 +585,7 @@ example : ¬ Language.italian.AdmitsBare .singular False True False := by decide
 
 section Generic
 
-open Nonmonotonic
+open Quantifier
 
 variable {S E : Type*} [PartialOrder E]
 

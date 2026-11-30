@@ -18,9 +18,12 @@ holds of one of the two when it holds of the union.
 ## Main definitions
 
 * `Quantifier.freq`: the determiner that puts a requirement on the prevalence.
+* `Quantifier.raises`: the determiner that holds when the restrictor raises the probability of
+  the matrix.
 
 ## Main results
 
+* `Quantifier.raises_comm`: raising is symmetric in restrictor and matrix.
 * `Quantifier.freq_lt_union`, `Quantifier.freq_lt_or_of_union`: a threshold on prevalence over
   the union of two disjoint restrictors.
 * `Quantifier.freq_lt_singleton_iff`: a threshold below one on a single case of positive measure
@@ -77,7 +80,27 @@ theorem freq_eq_one_iff (hR : MeasurableSet R) (hS : MeasurableSet S) (h : μ R 
     freq μ (· = 1) R S ↔ R ≤ᵐ[μ] S :=
   cond_apply_eq_one_iff hR hS h
 
+/-- The restrictor *raises* the scope when the scope is more probable among the cases of the
+restrictor than among all cases. -/
+def raises (μ : Measure X) : Det X := fun R S ↦ μ S < μ[S | R]
+
+/-- Raising is positive correlation of restrictor and scope. -/
+theorem raises_iff_mul_lt (hR : MeasurableSet R) : raises μ R S ↔ μ S * μ R < μ (R ∩ S) :=
+  lt_cond_iff_mul_lt hR
+
+/-- Raising is symmetric: the restrictor raises the scope exactly when the scope raises the
+restrictor. -/
+theorem raises_comm (hR : MeasurableSet R) (hS : MeasurableSet S) :
+    raises μ R S ↔ raises μ S R := by
+  rw [raises_iff_mul_lt hR, raises_iff_mul_lt hS, mul_comm, inter_comm]
+
 variable [DiscreteMeasurableSpace X]
+
+omit [IsFiniteMeasure μ] [DiscreteMeasurableSpace X] in
+/-- An exception to the matrix has prevalence zero exactly when the matrix holds almost
+everywhere under the measure conditioned on the restrictor. -/
+theorem freq_eq_zero_compl_iff_mem_ae : freq μ (· = 0) R Sᶜ ↔ S ∈ ae μ[|R] :=
+  mem_ae_iff.symm
 
 private theorem freq_lt_union_iff (h : Disjoint R R') :
     freq μ (θ < ·) (R ∪ R') S ↔ θ * μ R + θ * μ R' < μ (R ∩ S) + μ (R' ∩ S) := by

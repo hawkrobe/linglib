@@ -1,5 +1,6 @@
 module
 
+public import Studies.RotsteinWinter2004
 public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Data.Examples.Kennedy2007
@@ -167,5 +168,26 @@ theorem bent_straight_absolute :
 theorem closed_admits_both_endpoints :
     Boundedness.closed.Admits .minEndpoint ∧ Boundedness.closed.Admits .maxEndpoint := by
   decide
+
+/-! ### The antonym pair of Rotstein and Winter -/
+
+section RotsteinWinter
+
+open RotsteinWinter2004
+
+variable {D : Type*} [LinearOrder D] [OrderBot D] {pmax : D}
+
+-- the complement of the minimum standard is the total adjective of [rotstein-winter-2004] whose
+-- scale is the least degree alone
+theorem totalExt_bot_eq_compl_Ioi : totalExt (⊥ : D) ⊥ = (Set.Ioi ⊥)ᶜ := by
+  ext x
+  simp [totalExt]
+
+-- their partial adjective at its default standard is the minimum standard on its scale
+theorem partialExt_bot_eq : partialExt (⊥ : D) pmax ⊥ = Set.Ioi ⊥ ∩ Set.Iio pmax := by
+  rw [partialExt_self]
+  rfl
+
+end RotsteinWinter
 
 end Kennedy2007

@@ -5,9 +5,8 @@ public import Mathlib.Order.CompleteLattice.Defs
 /-!
 # The complete lattice of preorders on a type
 
-The preorders on a type, ordered by inclusion of their relations, [form a complete
-lattice](##instCompleteLattice), as the equivalence relations on a type do
-(`Setoid.completeLattice`). The top preorder relates every two elements, the bottom preorder is
+The preorders on a type, ordered by inclusion of their relations, form a complete lattice, as
+the equivalence relations on a type do. The top preorder relates every two elements, the bottom preorder is
 equality, and the infimum of a family relates two elements when every member of the family does.
 
 ## Implementation notes
