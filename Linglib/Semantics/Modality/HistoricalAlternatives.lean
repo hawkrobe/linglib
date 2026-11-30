@@ -12,13 +12,25 @@ public import Linglib.Logic.Modal.Index
 # Historical alternatives
 
 The *historical alternatives* of a world at a time are the worlds historically equivalent to it
-at that time in a T × W frame. This file defines them (`TWFrame.alternatives`), the modal bases
-that pair them with the times of a tense cell (`TWFrame.orientedBase`), and settledness of a
-property over a common ground (`TWFrame.IsSettled`). The alternatives of a world
-[shrink as time advances](##Temporal.TWFrame.alternatives_anti). A property is settled when it
-or its negation is [historically necessary](##Temporal.TWFrame.isSettled_iff) at each world of
-the common ground; it then [stays settled](##Temporal.TWFrame.IsSettled.mono) and is
-[historically possible only where it holds](##Temporal.TWFrame.IsSettled.diamond_iff).
+at that time in a Kamp frame. This file defines them, settledness of a property over a common
+ground, and, on a T × W frame, the modal bases that pair the alternatives with the times of a
+tense cell. The alternatives of a world shrink as time advances. A property is settled when it
+or its negation is historically necessary at each world of the common ground; it then stays
+settled and is historically possible only where it holds.
+
+## Main definitions
+
+* `Temporal.KampFrame.alternatives`: the historical alternatives of a world at a time.
+* `Temporal.KampFrame.IsSettled`: a property on which every world of a common ground agrees with
+  its historical alternatives.
+* `Temporal.TWFrame.orientedBase`: historical alternatives at the times of a tense cell.
+
+## Main results
+
+* `Temporal.KampFrame.alternatives_anti`: alternatives shrink as time advances.
+* `Temporal.KampFrame.isSettled_iff`: a property is settled when it or its negation is
+  historically necessary.
+* `Temporal.KampFrame.IsSettled.mono`: a settled property stays settled.
 
 ## References
 
@@ -37,15 +49,17 @@ the common ground; it then [stays settled](##Temporal.TWFrame.IsSettled.mono) an
 open Set
 open scoped Denotes SetRel ModalLogic
 
-namespace Temporal.TWFrame
+namespace Temporal
 
 variable {W T : Type*}
+
+namespace KampFrame
 
 /-! ### The alternatives of a world at a time -/
 
 section Alternatives
 
-variable [Preorder T] (F : TWFrame W T) {w v : W} {t t' : T}
+variable [Preorder T] (F : KampFrame W T) {w v : W} {t t' : T}
 
 /-- `F.alternatives i` is the set of worlds historically equivalent to the world of `i` at the
 time of `i`, the metaphysical modal base of [condoravdi-2002]. -/
@@ -56,11 +70,6 @@ variable {F}
 @[simp] theorem mem_alternatives : v ∈ F.alternatives ⟨w, t⟩ ↔ F.sim t w v := Iff.rfl
 
 theorem mem_alternatives_self : w ∈ F.alternatives ⟨w, t⟩ := (F.sim t).refl' w
-
-omit F in
-@[simp] theorem sim_ofDatedFacts {Fact : Type*} {time : Fact → T} {holds : W → Fact → Prop} :
-    (ofDatedFacts time holds).sim t w v ↔ ∀ f, time f ≤ t → (holds w f ↔ holds v f) :=
-  Iff.rfl
 
 /-- A historical alternative of a world has the same historical alternatives. -/
 theorem alternatives_eq_of_mem (h : v ∈ F.alternatives ⟨w, t⟩) :
@@ -73,6 +82,15 @@ theorem alternatives_anti (h : t ≤ t') : F.alternatives ⟨w, t'⟩ ⊆ F.alte
   fun _ hv ↦ F.antitone_sim h hv
 
 end Alternatives
+
+end KampFrame
+
+namespace TWFrame
+
+@[simp] theorem sim_ofDatedFacts [Preorder T] {Fact : Type*} {time : Fact → T}
+    {holds : W → Fact → Prop} {t : T} {w v : W} :
+    (ofDatedFacts time holds).sim t w v ↔ ∀ f, time f ≤ t → (holds w f ↔ holds v f) :=
+  Iff.rfl
 
 /-! ### Bases oriented by a tense cell
 
@@ -174,11 +192,15 @@ end LinearOrder
 
 end Oriented
 
+end TWFrame
+
+namespace KampFrame
+
 /-! ### Settledness -/
 
 section Settled
 
-variable [Preorder T] (F : TWFrame W T) {cg : Set W} {t t' : T} {P : W → Prop}
+variable [Preorder T] (F : KampFrame W T) {cg : Set W} {t t' : T} {P : W → Prop}
 
 /-- A property `P` of worlds is *settled* at `t` over a common ground `cg` when every world of
 `cg` agrees on `P` with each of its historical alternatives at `t` ([condoravdi-2002]). -/
@@ -228,4 +250,6 @@ theorem isSettled_iff_isSettled_univ_and (hcg : F.IsSettled univ t (· ∈ cg)) 
 
 end Settled
 
-end Temporal.TWFrame
+end KampFrame
+
+end Temporal

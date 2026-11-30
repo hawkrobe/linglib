@@ -1,58 +1,66 @@
 module
 
-public import Linglib.Core.Order.Cover
 public import Linglib.Core.Data.Fintype.Order
 public import Linglib.Core.Order.ForestOrder
-public import Linglib.Semantics.Tense.Quantificational
-public import Mathlib.Order.Zorn
+public import Linglib.Logic.Temporal.Tense.Basic
+public import Linglib.Semantics.Modality.HistoricalAlternatives
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Branching time
 
-The branching-time model of Prior and Thomason depicts the open future as an order of moments
-that is linear towards the past and branches towards the future: a left-linear partial order
-(`IsForestOrder`). A history is a complete possible course of the world, a maximal
-chain of moments, mathlib's `Flag`; the histories through a moment are its possible futures
-(`histories`). Propositions are sets, of moments or of moment–history pairs.
+In the branching-time models of Prior and Thomason the possible courses of the world are read
+off an order of moments. A *history* is a maximal chain of moments, mathlib's `Flag`, and the
+histories through a moment are its possible futures. Making worlds out of histories gives a Kamp
+frame: the times of a history are its moments, and two histories are historically equivalent at
+a moment when they have the same moments up to it. Truth at a history and a moment is then
+truth in that frame, the Ockhamist semantics: the tenses move along the history of evaluation
+and historical necessity quantifies over its alternatives.
 
-The two classic postsemantics evaluate the future operator differently. Peircean truth is at
-a moment, and future truth requires settledness: a later witness on every history through the
-moment (`Peircean.future`). Ockhamist truth is at a moment–history pair, future truth is a
-later witness on the fixed history (`Ockhamist.future`), and settledness is a quantifier over
-the histories through the moment (`Ockhamist.settled`). The history parameter is not fixed by
-a context of utterance, since there is no actual future; only the moment is, which is why
-settledness carries the felicity facts. The Peircean future is the settled Ockhamist future
-(`Ockhamist.settled_future_atom`). On a finite frame every history is the down-set of a
-maximal moment, so settledness is decidable.
+The order of moments is usually required to be a forest, linear towards the past. That is
+exactly the condition under which the alternatives of a history at one of its moments are all
+the histories through the moment, so that a moment stands for its own past. On a forest the
+past of an index is every earlier moment, and the Peircean future, which holds at a moment when
+every history through it has a later witness, is the historically necessary Ockhamist future.
+
+Since every chain of moments lies on a history, a frame of histories has a limit property that
+frames with chosen worlds lack: if on every history it will always be possible that a
+proposition of moments will hold, then on some history it will always be going to hold.
 
 ## Main definitions
 
-* `histories`: the histories through a moment.
-* `Peircean.past`, `Peircean.future`: the Peircean operators on sets of moments.
-* `Ockhamist.atom`, `Ockhamist.past`, `Ockhamist.future`, `Ockhamist.settled`: the Ockhamist
-  operators on sets of moment–history pairs.
+* `BranchingTime.histories`: the histories through a moment.
+* `BranchingTime.frame`: the Kamp frame whose worlds are the histories of an order of moments.
+* `BranchingTime.Peircean.future`: the Peircean future of a proposition of moments.
 
 ## Main results
 
-* `histories_antitone`, `histories_eq_singleton`, `histories_inter_nonempty_iff`: later
-  moments lie on fewer histories, a maximal moment lies on exactly one, and two moments
-  share a history exactly when they are comparable.
-* `Ockhamist.settled_atom`, `Ockhamist.settled_future_atom`: atomic propositions are settled,
-  and the Peircean future is the settled Ockhamist future.
-* `Ockhamist.mem_past_atom_iff`, `Ockhamist.mem_future_atom_iff`: the Ockhamist operators
-  quantify along the relations of the library's tense cells.
-* `Peircean.mem_future_iff`: on a finite frame settled future truth is a bounded search over
+* `BranchingTime.antitone_histories_iff`: later moments lie on fewer histories exactly when the
+  moments form a forest.
+* `BranchingTime.forall_sim_frame_iff_isForestOrder`: histories with the same moments up to one
+  of their moments are the histories through it exactly when the moments form a forest.
+* `BranchingTime.box_historical_diamond_future`: the Peircean future is the historically
+  necessary Ockhamist future.
+* `BranchingTime.Peircean.future_eq_F`: on linear time the Peircean future is the future of
+  tense logic.
+* `BranchingTime.box_box_diamond_diamond_le`: the limit property of a frame of histories.
+* `BranchingTime.Peircean.future_iff`: on a finite forest the Peircean future is a search over
   the maximal moments, hence decidable.
 
 ## Implementation notes
 
-Historical connectedness, the condition that any two moments share a common past, figures in
-no theorem here, so it is not bundled into a frame class; theorems assume the exact mixins
-they use.
+The frame is defined for any partial order of moments. The laws that hold in every Kamp frame,
+among them that the past of a historical necessity is a historical necessity of the past and
+that a past future is a past, a present or a future, hold of it without the moments forming a
+forest, since two histories are alternatives when they share a past and not when they merely
+cross. Historical connectedness, the condition that any two moments share a common past,
+figures in no theorem here.
 
 ## References
 
 * [prior-1967]
+* [thomason-1984]
 * [rumberg-lauer-2023]
 -/
 
@@ -60,7 +68,8 @@ they use.
 
 namespace BranchingTime
 
-open scoped Denotes
+open Temporal Temporal.KampFrame ModalLogic
+open scoped SetRel
 
 variable {M : Type*} [PartialOrder M]
 
@@ -72,176 +81,166 @@ def histories (m : M) : Set (Flag M) := {h | m ∈ h}
 
 @[simp] theorem mem_histories {m : M} {h : Flag M} : h ∈ histories m ↔ m ∈ h := Iff.rfl
 
-theorem histories_nonempty (m : M) : (histories m).Nonempty :=
-  let ⟨s, hs⟩ := Flag.exists_mem m; ⟨s, hs⟩
-
-section ForestOrder
-
-variable [IsForestOrder M]
-
-/-- Later moments lie on fewer histories. -/
-theorem histories_antitone : Antitone (histories (M := M)) :=
-  fun _ _ hmn _ hh ↦ Flag.Iic_subset hh hmn
-
-/-- A maximal moment lies on exactly one history, its past. -/
-theorem histories_eq_singleton {x : M} (hx : IsMax x) : histories x = {Flag.ofIsMax hx} :=
-  Set.eq_singleton_iff_unique_mem.2 ⟨Set.mem_Iic.2 le_rfl, fun _ ↦ Flag.eq_ofIsMax_of_mem hx⟩
+theorem histories_nonempty (m : M) : (histories m).Nonempty := Flag.exists_mem m
 
 /-- Two moments share a history exactly when they are comparable. -/
 theorem histories_inter_nonempty_iff {m n : M} :
     (histories m ∩ histories n).Nonempty ↔ m ≤ n ∨ n ≤ m :=
-  ⟨fun ⟨h, hm, hn⟩ ↦ h.le_or_le hm hn, fun hmn ↦ hmn.elim
-    (fun hmn ↦ let ⟨h, hh⟩ := histories_nonempty n; ⟨h, Flag.Iic_subset hh hmn, hh⟩)
-    fun hnm ↦ let ⟨h, hh⟩ := histories_nonempty m; ⟨h, hh, Flag.Iic_subset hh hnm⟩⟩
+  ⟨fun ⟨h, hm, hn⟩ ↦ h.le_or_le hm hn, fun hmn ↦ hmn.elim Flag.exists_mem_mem
+    fun hnm ↦ let ⟨h, hn, hm⟩ := Flag.exists_mem_mem hnm; ⟨h, hm, hn⟩⟩
 
-end ForestOrder
+/-- Later moments lie on fewer histories exactly when the moments form a forest. -/
+theorem antitone_histories_iff : Antitone (histories (M := M)) ↔ IsForestOrder M :=
+  (isForestOrder_iff_forall_flag_isLowerSet.trans
+    ⟨fun H _ _ hmn h hn ↦ H h hmn hn, fun H _ _ _ hmn hn ↦ H hmn hn⟩).symm
 
-/-! ### The Peircean postsemantics
+theorem histories_antitone [IsForestOrder M] : Antitone (histories (M := M)) :=
+  antitone_histories_iff.2 ‹_›
 
-Sentences are evaluated at a moment, and future truth is settled truth. -/
+/-- A maximal moment of a forest lies on exactly one history, its past. -/
+theorem histories_eq_singleton [IsForestOrder M] {x : M} (hx : IsMax x) :
+    histories x = {Flag.ofIsMax hx} :=
+  Set.eq_singleton_iff_unique_mem.2 ⟨Set.mem_Iic.2 le_rfl, fun _ ↦ Flag.eq_ofIsMax_of_mem hx⟩
 
-namespace Peircean
+/-! ### The frame of histories -/
 
-variable (φ : Set M)
+/-- The Kamp frame of an order of moments. Its worlds are the histories, the times of a history
+are its moments, and two histories are historically equivalent at a moment when they have the
+same moments up to it ([thomason-1984]). -/
+def frame (M : Type*) [PartialOrder M] : KampFrame (Flag M) M where
+  times h := h
+  sim := (TWFrame.ofDatedFacts id fun (h : Flag M) m ↦ m ∈ h).sim
+  antitone_sim := (TWFrame.ofDatedFacts id fun (h : Flag M) m ↦ m ∈ h).antitone_sim
+  mem_times_iff _ _ _ hs := hs _ le_rfl
 
-/-- The Peircean past of a proposition holds where it held at an earlier moment. -/
-def past : Set M := {m | ∃ m' < m, m' ∈ φ}
+variable {h h' : Flag M} {m : M} {P : Index (Flag M) M → Prop} {p : M → Prop}
 
-/-- The Peircean future of a proposition holds where every history through the moment has a
-later witness. This is settled future truth, historical inevitability. -/
-def future : Set M := {m | ∀ h ∈ histories m, ∃ m' ∈ h, m < m' ∧ m' ∈ φ}
+@[simp] theorem mem_times_frame : m ∈ (frame M).times h ↔ m ∈ h := Iff.rfl
 
-variable {φ} {m : M}
+theorem sim_frame : (frame M).sim m h h' ↔ ∀ k ≤ m, (k ∈ h ↔ k ∈ h') := Iff.rfl
 
-@[simp] theorem mem_past : m ∈ past φ ↔ ∃ m' < m, m' ∈ φ := Iff.rfl
+/-- The moments of a history are linearly ordered. -/
+theorem isChain_times_frame (h : Flag M) : IsChain (· < ·) ((frame M).times h) := h.chain_lt
 
-@[simp] theorem mem_future : m ∈ future φ ↔ ∀ h ∈ histories m, ∃ m' ∈ h, m < m' ∧ m' ∈ φ :=
-  Iff.rfl
+/-- The histories with the same moments up to a moment of a history are the histories through
+the moment exactly when the moments form a forest. -/
+theorem forall_sim_frame_iff_isForestOrder :
+    (∀ ⦃m : M⦄ ⦃h h' : Flag M⦄, m ∈ h → ((frame M).sim m h h' ↔ m ∈ h')) ↔ IsForestOrder M := by
+  refine ⟨fun H ↦ isForestOrder_iff_forall_flag_isLowerSet.2 fun h' c a hac hc ↦ ?_,
+    fun _ m h h' hm ↦ ⟨fun hs ↦ (hs m le_rfl).1 hm, fun hm' k hk ↦
+      iff_of_true (Flag.Iic_subset hm hk) (Flag.Iic_subset hm' hk)⟩⟩
+  obtain ⟨h, ha, hc'⟩ := Flag.exists_mem_mem hac
+  exact ((H hc').2 hc a hac).1 ha
 
-end Peircean
+section Forest
 
-/-! ### The Ockhamist postsemantics
+variable [IsForestOrder M]
 
-Sentences are evaluated at a moment–history pair, future truth is truth later on the given
-history, and settledness quantifies over the histories through the moment. -/
+theorem sim_frame_iff_mem (hm : m ∈ h) : (frame M).sim m h h' ↔ m ∈ h' :=
+  forall_sim_frame_iff_isForestOrder.2 ‹_› hm
 
-namespace Ockhamist
+/-- On a forest the historical alternatives of a history at one of its moments are the histories
+through the moment. -/
+theorem alternatives_frame (hm : m ∈ h) : (frame M).alternatives ⟨h, m⟩ = histories m :=
+  Set.ext fun _ ↦ sim_frame_iff_mem hm
 
-variable (φ : Set (M × Flag M))
+theorem box_historical_frame (hm : m ∈ h) :
+    □[(frame M).historical] P ⟨h, m⟩ ↔ ∀ h' ∈ histories m, P ⟨h', m⟩ :=
+  Index.box_modal.trans (forall_congr' fun _ ↦ imp_congr_left (sim_frame_iff_mem hm))
 
-/-- A proposition of moments read at any history. -/
-def atom (φ : Set M) : Set (M × Flag M) := Prod.fst ⁻¹' φ
+theorem diamond_historical_frame (hm : m ∈ h) :
+    ◇[(frame M).historical] P ⟨h, m⟩ ↔ ∃ h' ∈ histories m, P ⟨h', m⟩ :=
+  Index.diamond_modal.trans (exists_congr fun _ ↦ and_congr_left fun _ ↦ sim_frame_iff_mem hm)
 
-/-- The Ockhamist past of a proposition holds where it held at an earlier moment, on the same
+/-- On a forest the past of an index is every earlier moment, since they are all on its
 history. -/
-def past : Set (M × Flag M) := {p | ∃ m' < p.1, (m', p.2) ∈ φ}
+theorem diamond_inv_future_frame (hm : m ∈ h) :
+    ◇[(frame M).future.inv] P ⟨h, m⟩ ↔ ∃ m' < m, P ⟨h, m'⟩ :=
+  diamond_inv_future.trans ⟨fun ⟨_, m', _, hlt, hP⟩ ↦ ⟨m', hlt, hP⟩,
+    fun ⟨m', hlt, hP⟩ ↦ ⟨hm, m', Flag.Iic_subset hm hlt.le, hlt, hP⟩⟩
 
-/-- The Ockhamist future of a proposition holds where a later moment of the fixed history is a
-witness. -/
-def future : Set (M × Flag M) := {p | ∃ m' ∈ p.2, p.1 < m' ∧ (m', p.2) ∈ φ}
+end Forest
 
-/-- A proposition is settled where it holds at the moment on every history through it. The
-history coordinate of the index is idle, since settledness quantifies it away. -/
-def settled : Set (M × Flag M) := {p | ∀ h ∈ histories p.1, (p.1, h) ∈ φ}
+/-! ### The Peircean future -/
 
-variable {φ} {m : M} {h : Flag M}
+/-- The Peircean future of a proposition of moments holds at a moment when every history through
+it has a later moment at which the proposition holds. -/
+def Peircean.future (p : M → Prop) (m : M) : Prop := ∀ h ∈ histories m, ∃ m' ∈ h, m < m' ∧ p m'
 
-@[simp] theorem mem_atom {φ : Set M} : (m, h) ∈ atom φ ↔ m ∈ φ := Iff.rfl
+/-- The Peircean future is the historically necessary Ockhamist future. -/
+theorem box_historical_diamond_future [IsForestOrder M] (hm : m ∈ h) :
+    □[(frame M).historical] (◇[(frame M).future] fun i ↦ p i.time) ⟨h, m⟩ ↔
+      Peircean.future p m :=
+  (box_historical_frame hm).trans (forall₂_congr fun _ hh' ↦
+    diamond_future.trans (and_iff_right hh'))
 
-@[simp] theorem mem_past : (m, h) ∈ past φ ↔ ∃ m' < m, (m', h) ∈ φ := Iff.rfl
+theorem Peircean.future_mono : Monotone (Peircean.future (M := M)) :=
+  fun _ _ hpq _ H h hh ↦ let ⟨m', hm', hlt, hp⟩ := H h hh; ⟨m', hm', hlt, hpq _ hp⟩
 
-@[simp] theorem mem_future : (m, h) ∈ future φ ↔ ∃ m' ∈ h, m < m' ∧ (m', h) ∈ φ := Iff.rfl
+open TenseLogic in
+/-- What will hold on every history will hold on some. -/
+theorem Peircean.future_le_F (p : M → Prop) : Peircean.future p ≤ 𝐅 p :=
+  fun m H ↦ let ⟨h, hh⟩ := histories_nonempty m; let ⟨m', _, hlt, hp⟩ := H h hh; ⟨m', hlt, hp⟩
 
-@[simp] theorem mem_settled : (m, h) ∈ settled φ ↔ ∀ h' ∈ histories m, (m, h') ∈ φ := Iff.rfl
+open TenseLogic in
+/-- On linear time the Peircean future is the future of tense logic. -/
+theorem Peircean.future_eq_F {T : Type*} [LinearOrder T] (p : T → Prop) :
+    Peircean.future p = 𝐅 p :=
+  (Peircean.future_le_F p).antisymm fun _ ⟨t', hlt, hp⟩ h _ ↦
+    ⟨t', (Subsingleton.elim h default ▸ Set.mem_univ t' : t' ∈ h), hlt, hp⟩
 
-/-- Atomic propositions are settled, since the valuation depends only on the moment. -/
-@[simp] theorem settled_atom (φ : Set M) : settled (atom φ) = atom φ :=
-  Set.ext fun p ↦ ⟨fun H ↦ let ⟨h', hh'⟩ := histories_nonempty p.1; H h' hh', fun hφ _ _ ↦ hφ⟩
+/-! ### Limits of histories -/
 
-theorem settled_past_atom (φ : Set M) : settled (past (atom φ)) = atom (Peircean.past φ) :=
-  Set.ext fun p ↦ ⟨fun H ↦ let ⟨h', hh'⟩ := histories_nonempty p.1; H h' hh', fun hφ _ _ ↦ hφ⟩
-
-/-- The settled future of an atom is the Peircean future. -/
-theorem settled_future_atom (φ : Set M) :
-    settled (future (atom φ)) = atom (Peircean.future φ) := rfl
-
-/-! #### Grounding in the library's tenses
-
-The Ockhamist past and future quantify along the relations of the tenses
-(`PointAlgebra.toSetRel`), which relate a moment to the moments below it and above it in the order
-of the frame. The witness of the future is kept on the history of evaluation. -/
-
-theorem mem_past_atom_iff (φ : Set M) (m : M) (h : Flag M) :
-    (m, h) ∈ past (atom φ) ↔ m ∈ (PointAlgebra.toSetRel ⟦Tense.past⟧).preimage φ := by
-  simp [and_comm]
-
-theorem mem_future_atom_iff (φ : Set M) (m : M) (h : Flag M) :
-    (m, h) ∈ future (atom φ) ↔ m ∈ (PointAlgebra.toSetRel ⟦Tense.future⟧).preimage (↑h ∩ φ) :=
-  ⟨fun ⟨m', hm', hlt, hφ⟩ ↦ ⟨m', ⟨hm', hφ⟩, Tense.mem_toSetRel_future.2 hlt⟩,
-    fun ⟨m', ⟨hm', hφ⟩, hlt⟩ ↦ ⟨m', hm', Tense.mem_toSetRel_future.1 hlt, hφ⟩⟩
-
-/-! #### Linearity along a history
-
-[A moment that branches refutes](##not_diamond_past_diamond_future_le) $PFp \to Mp$ along the
-moments. The Ockhamist operators restore it, and its mirror image, since a history is a chain. -/
-
-private theorem mem_of_mem_flag (hm : m ∈ h) {z : M} (hz : z ∈ h) (hφ : (z, h) ∈ φ) :
-    (m, h) ∈ past φ ∨ (m, h) ∈ φ ∨ (m, h) ∈ future φ := by
-  obtain hle | hle := h.le_or_le hm hz
-  · obtain rfl | hlt := hle.eq_or_lt
-    exacts [.inr (.inl hφ), .inr (.inr ⟨z, hz, hlt, hφ⟩)]
-  · obtain rfl | hlt := hle.eq_or_lt
-    exacts [.inr (.inl hφ), .inl ⟨z, hlt, hφ⟩]
-
-/-- On the history of evaluation, a past future is a past, a present or a future, whether or not
-the moments branch. -/
-theorem past_future_subset (hm : m ∈ h) (hφ : (m, h) ∈ past (future φ)) :
-    (m, h) ∈ past φ ∨ (m, h) ∈ φ ∨ (m, h) ∈ future φ :=
-  let ⟨_, _, _, hz, _, hz'⟩ := hφ
-  mem_of_mem_flag hm hz hz'
-
-/-- On the history of evaluation of a left-linear frame, a future past is a past, a present or a
-future. -/
-theorem future_past_subset [IsForestOrder M] (hm : m ∈ h) (hφ : (m, h) ∈ future (past φ)) :
-    (m, h) ∈ past φ ∨ (m, h) ∈ φ ∨ (m, h) ∈ future φ :=
-  let ⟨_, hy, _, _, hzy, hz'⟩ := hφ
-  mem_of_mem_flag hm (Flag.Iic_subset hy hzy.le) hz'
-
-end Ockhamist
-
-open ModalLogic Tense PointAlgebra in
-/-- A moment with two immediate successors refutes $PFp \to Mp$ along the moments of the frame. -/
-theorem not_diamond_past_diamond_future_le {x : M} (hx : IsBranching x) :
-    ¬ ((◇[toSetRel ⟦Tense.past⟧] ∘ ◇[toSetRel ⟦Tense.future⟧] : (M → Prop) → M → Prop) ≤
-      ◇[toSetRel ⊤]) :=
-  fun h ↦
-    have := diamond_past_diamond_future_le_iff.1 h
-    let ⟨_, ha, _, hb, hab⟩ := hx
-    hab (IsForestOrder.covBy_unique_right ha hb)
+/-- If on every alternative of a history it will always be possible that a proposition of
+moments will hold, then on some alternative it will always be going to hold: a chain of moments
+at which the proposition holds, as long as can be, lies on a history. -/
+theorem box_box_diamond_diamond_le (p : M → Prop) :
+    □[(frame M).historical] (□[(frame M).future]
+        (◇[(frame M).historical] (◇[(frame M).future] fun i ↦ p i.time))) ≤
+      ◇[(frame M).historical] (□[(frame M).future] (◇[(frame M).future] fun i ↦ p i.time)) := by
+  rintro ⟨h, m⟩ H
+  by_cases hm : m ∈ h
+  swap
+  · exact ⟨⟨h, m⟩, SetRel.rfl _, box_future.2 fun hm' ↦ (hm hm').elim⟩
+  obtain ⟨c, -⟩ :=
+    (Set.subsingleton_empty (α := {m' // m < m' ∧ p m'})).isChain.exists_subset_flag
+  have hc : IsChain (· ≤ ·)
+      ((h : Set M) ∩ Set.Iic m ∪ Subtype.val '' (c : Set {m' // m < m' ∧ p m'})) := by
+    rintro a (⟨ha, ham⟩ | ⟨x, hx, rfl⟩) b (⟨hb, hbm⟩ | ⟨y, hy, rfl⟩) hab
+    · exact h.chain_le ha hb hab
+    · exact .inl (ham.trans y.2.1.le)
+    · exact .inr (hbm.trans x.2.1.le)
+    · exact c.chain_le hx hy fun e ↦ hab (congrArg _ e)
+  obtain ⟨b, hb⟩ := hc.exists_subset_flag
+  have hmb : m ∈ b := hb (.inl ⟨hm, le_rfl⟩)
+  have hsim : (frame M).sim m h b := fun k hk ↦ ⟨fun hkh ↦ hb (.inl ⟨hkh, hk⟩), fun hkb ↦
+    Flag.mem_iff_forall_le_or_ge.2 fun j hj ↦ (h.le_or_le hj hm).elim
+      (fun hjm ↦ b.le_or_le hkb (hb (.inl ⟨hj, hjm⟩))) fun hmj ↦ .inl (hk.trans hmj)⟩
+  refine ⟨⟨b, m⟩, ⟨rfl, hsim⟩, box_future.2 fun _ m₁ hm₁ hlt ↦ ?_⟩
+  by_contra hcon
+  have hle : ∀ x ∈ c, x.1 ≤ m₁ := fun x hx ↦
+    (b.le_or_le (hb (.inr ⟨x, hx, rfl⟩)) hm₁).elim id fun h₁ ↦
+      h₁.eq_or_lt.elim (fun he ↦ he.ge) fun hlt' ↦
+        (hcon (diamond_future.2 ⟨hm₁, x.1, hb (.inr ⟨x, hx, rfl⟩), hlt', x.2.2⟩)).elim
+  obtain ⟨⟨h₂, _⟩, ⟨rfl, -⟩, hF⟩ := box_future.1 (H ⟨b, m⟩ ⟨rfl, hsim⟩) hmb m₁ hm₁ hlt
+  obtain ⟨-, m₂, -, hlt₂, hp⟩ := diamond_future.1 hF
+  have hx : (⟨m₂, hlt.trans hlt₂, hp⟩ : {m' // m < m' ∧ p m'}) ∈ c :=
+    Flag.mem_iff_forall_le_or_ge.2 fun x hx ↦ .inr ((hle x hx).trans hlt₂.le)
+  exact (hle _ hx).not_gt hlt₂
 
 /-! ### Finite frames
 
-On a finite frame every history is the down-set of a maximal moment
-(`Flag.exists_isMax_eq_ofIsMax`), so quantifying over the histories through a moment is
-quantifying over the maximal moments above it, and settled future truth is decidable. -/
+On a finite forest every history is the down-set of a maximal moment, so quantifying over the
+histories through a moment is quantifying over the maximal moments above it. -/
 
-namespace Peircean
+/-- On a finite forest the Peircean future is a search over the maximal moments. -/
+theorem Peircean.future_iff [IsForestOrder M] [Finite M] :
+    Peircean.future p m ↔ ∀ x, IsMax x → m ≤ x → ∃ m', m < m' ∧ m' ≤ x ∧ p m' :=
+  Flag.forall_mem_iff.trans <| forall_congr' fun _ ↦ forall_congr' fun _ ↦ imp_congr_right fun _ ↦
+    ⟨fun ⟨m', hm', hlt, hp⟩ ↦ ⟨m', hlt, hm', hp⟩, fun ⟨m', hlt, hm', hp⟩ ↦ ⟨m', hm', hlt, hp⟩⟩
 
-/-- Settled future truth on a finite frame is a search over the maximal moments. -/
-theorem mem_future_iff [IsForestOrder M] [Finite M] {φ : Set M} {m : M} :
-    m ∈ future φ ↔ ∀ x, IsMax x → m ≤ x → ∃ m', m < m' ∧ m' ≤ x ∧ m' ∈ φ := by
-  refine Flag.forall_mem_iff.trans ?_
-  exact forall_congr' fun x ↦ forall_congr' fun _ ↦ imp_congr_right fun _ ↦
-    ⟨fun ⟨m', hm', hlt, hφ⟩ ↦ ⟨m', hlt, hm', hφ⟩, fun ⟨m', hlt, hm', hφ⟩ ↦ ⟨m', hm', hlt, hφ⟩⟩
-
-variable [Fintype M] [DecidableEq M] [DecidableLE M] [DecidableLT M]
-  (φ : Set M) [DecidablePred (· ∈ φ)] (m : M)
-
-instance [IsForestOrder M] : Decidable (m ∈ future φ) :=
-  decidable_of_iff _ mem_future_iff.symm
-
-instance : Decidable (m ∈ past φ) := inferInstanceAs (Decidable (∃ m' < m, m' ∈ φ))
-
-end Peircean
+instance [IsForestOrder M] [Fintype M] [DecidableEq M] [DecidableLE M] [DecidableLT M]
+    (p : M → Prop) [DecidablePred p] (m : M) : Decidable (Peircean.future p m) :=
+  decidable_of_iff _ Peircean.future_iff.symm
 
 end BranchingTime

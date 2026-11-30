@@ -61,9 +61,9 @@ theorem sat_iff_of_agree {T World : Type*} [LinearOrder T] (F : TWFrame World T)
       ∀ t w, (F.sat V₁ a ⟨w, t⟩ ↔ F.sat V₂ a ⟨w, t⟩)
   | .atom p,  h, t, w => h p rfl t w
   | .neg a,   h, t, w => by
-      simp only [TWFrame.sat_neg]; rw [sat_iff_of_agree F V₁ V₂ a h t w]
+      simp only [KampFrame.sat_neg]; rw [sat_iff_of_agree F V₁ V₂ a h t w]
   | .and a b, h, t, w => by
-      simp only [TWFrame.sat_and]
+      simp only [KampFrame.sat_and]
       rw [sat_iff_of_agree F V₁ V₂ a (fun p hp ↦ h p (Or.inl hp)) t w,
           sat_iff_of_agree F V₁ V₂ b (fun p hp ↦ h p (Or.inr hp)) t w]
   | .G a, h, t, w => by
@@ -73,7 +73,7 @@ theorem sat_iff_of_agree {T World : Type*} [LinearOrder T] (F : TWFrame World T)
       simp only [TWFrame.sat_H]
       exact forall_congr' fun t' ↦ imp_congr_right fun _ ↦ sat_iff_of_agree F V₁ V₂ a h t' w
   | .N a, h, t, w => by
-      simp only [TWFrame.sat_N]
+      simp only [KampFrame.sat_N]
       exact forall_congr' fun w' ↦ imp_congr_right fun _ ↦ sat_iff_of_agree F V₁ V₂ a h t w'
   | .box a, h, t, w => by
       simp only [TWFrame.sat_box]
@@ -150,7 +150,7 @@ inductive Provable : Formula Atom → Prop where
 
 /-! ### Soundness -/
 
-open TWFrame
+open KampFrame TWFrame
 open ModalLogic (box_four box_T)
 
 /-- Every `TW`-provable formula is T × W-valid, the soundness of `TW` ([von-kutschera-1997]). -/
@@ -197,9 +197,9 @@ theorem soundness {a : Formula Atom} (h : Provable a) : Valid.{u, v} a := by
   | a8a _ | a8b _ =>
       simp only [sat_imp, sat_box, sat_Pst, sat_Fut]
       rintro ⟨t', ht', hbox⟩ w'; exact ⟨t', ht', hbox w'⟩
-  | mp _ _ ihab iha => exact (TWFrame.sat_imp F V _ _ t w).1 (ihab V t w) (iha V t w)
+  | mp _ _ ihab iha => exact (sat_imp _ V _ _ t w).1 (ihab V t w) (iha V t w)
   | necH _ ih => exact (sat_H F V _ t w).2 fun t' _ ↦ ih V t' w
-  | necN _ ih => exact (sat_N F V _ t w).2 fun w' _ ↦ ih V t w'
+  | necN _ ih => exact (sat_N _ V _ t w).2 fun w' _ ↦ ih V t w'
   | necBox _ ih => exact (sat_box F V _ t w).2 fun w' ↦ ih V t w'
   | @ir a q _ hq ih =>
       classical
@@ -212,19 +212,19 @@ theorem soundness {a : Formula Atom} (h : Provable a) : Valid.{u, v} a := by
         have hpq : p ≠ q := fun e ↦ hq (e ▸ hp)
         simp only [V', ite_eq_right hpq]
       exact (sat_iff_of_agree F V V' a hagree t w).mpr
-        ((TWFrame.sat_imp F V' _ _ t w).1 (ih V' t w) hbox)
+        ((sat_imp _ V' _ _ t w).1 (ih V' t w) hbox)
 
 /-- An atom's implying its own historical necessity is valid over Thomason's assignments, by his
 (6), and is not provable in `TW`, whose models allow any valuation. -/
 theorem not_provable_imp_N (p : Atom) :
     (∀ {T World : Type} [LinearOrder T] (F : TWFrame World T) (V : Atom → T → World → Prop),
-      Thomason1984.IsAssignment F V → ∀ t w,
+      Thomason1984.IsAssignment F.toKampFrame V → ∀ t w,
         F.sat V ((Formula.atom p).imp (Formula.atom p).N) ⟨w, t⟩) ∧
     ¬ Provable ((Formula.atom p).imp (Formula.atom p).N) := by
-  refine ⟨fun F V hV t w ↦ (sat_imp F V _ _ t w).2 fun h ↦
+  refine ⟨fun F V hV t w ↦ (sat_imp _ V _ _ t w).2 fun h ↦
     (Thomason1984.sat_N_iff hV (a := .atom p) trivial).2 h, fun h ↦ ?_⟩
   have hv : Valid.{0, 0} ((Formula.atom p).imp (Formula.atom p).N) := soundness h
-  have hs := hv (T := Unit) (World := Bool) ⟨fun _ ↦ ⊤, fun _ _ _ ↦ le_rfl⟩
+  have hs := hv (T := Unit) (World := Bool) { sim := fun _ ↦ ⊤, antitone_sim := fun _ _ _ ↦ le_rfl }
     (fun _ _ w ↦ w = true) () true
   exact Bool.false_ne_true ((sat_N _ _ _ _ _).1 ((sat_imp _ _ _ _ _ _).1 hs rfl) false trivial)
 
