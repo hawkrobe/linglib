@@ -5,7 +5,6 @@ public import Mathlib.Basic.Finite.Sigma
 public import Mathlib.Basic.Finite.Sum
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.ModelTheory.Bundled
-public import Linglib.Core.ModelTheory.LanguageMap
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Finite.Lattice
 public import Linglib.Semantics.Quantifier.Individual
@@ -24,7 +23,7 @@ Boolean functions of accusative individuals are the accusative
 extensions](##generateCompleteBoolean_acc_individual_iff), [a condition that is the two anaphor
 conditions together](##aec_iff_aac_and_isPredicateAnaphor). *Different students answered different
 questions* is [beyond the Frege boundary on an exact range](##reducible_diffDiff_iff), and (56) has
-only infinite models, unlike any monadic sentence (`FirstOrder.Language.exists_finite_realize`).
+only infinite models.
 
 ## Implementation notes
 
@@ -41,7 +40,8 @@ counting with them are meant for finite sets.
 
 ## TODO
 
-* Theorem 11's undecidability half, and decidability from the finite model property.
+* Theorem 11's undecidability half, and decidability from the finite model property of monadic
+  sentences, which is not stated here.
 * The new conservative determiners of Section 2.6 as denotations, beyond (32).
 * (67), and the *else-else* anaphora of (69) and (70), as functions of relations.
 

@@ -39,13 +39,6 @@ def graphStructure (r : M → M → Prop) : Language.graph.Structure M where
 @[simp] theorem relMap_graphStructure (r : M → M → Prop) (x y : M) :
     @RelMap _ M (graphStructure r) 2 adj ![x, y] ↔ r x y := Iff.rfl
 
-/-- A bijection carrying `r` to `s` is an isomorphism of the structures they define. -/
-def graphStructureEquiv {r : M → M → Prop} {s : N → N → Prop} (e : M ≃ N)
-    (h : ∀ x y, s (e x) (e y) ↔ r x y) :
-    @Language.Equiv Language.graph M N (graphStructure r) (graphStructure s) :=
-  @Language.Equiv.mk _ M N (graphStructure r) (graphStructure s) e
-    (fun f ↦ isEmptyElim f) (fun | .adj => fun x ↦ h (x 0) (x 1))
-
 /-- The set `A` with `r` restricted to it, as a structure in the language of graphs. -/
 abbrev inducedGraph (r : M → M → Prop) (A : Set M) :
     CategoryTheory.Bundled.{u} Language.graph.Structure :=
