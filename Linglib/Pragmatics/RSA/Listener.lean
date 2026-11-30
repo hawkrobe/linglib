@@ -579,6 +579,29 @@ theorem gradedListener_real_singleton [IsFiniteMeasure μ] (hm : ∀ w', 0 ≤ m
   rw [gradedListener, Kernel.ofDensity_real_singleton _ _ _ fun _ ↦ ENNReal.ofReal_ne_top]
   simp only [ENNReal.toReal_ofReal (hm _)]
 
+/-- A graded listener whose prior is the law of a variable and whose degrees are the
+probabilities of an event given each value holds the law of the variable conditioned on the
+event. -/
+theorem gradedListener_map_cond {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsFiniteMeasure P] {X : Ω → W} (hX : Measurable X) {F : Set Ω} (hF : MeasurableSet F)
+    (hm : ∀ w, m u w = (P[F | X ⁻¹' {w}]).toReal) :
+    gradedListener (P.map X) m u = (P[|F]).map X := by
+  have hfib (w : W) : MeasurableSet (X ⁻¹' {w}) := hX (measurableSet_singleton w)
+  have hterm (w : W) : m u w * (P.map X).real {w} = (P.restrict F (X ⁻¹' {w})).toReal := by
+    rw [hm, measureReal_def, Measure.map_apply hX (measurableSet_singleton w),
+      ← ENNReal.toReal_mul, cond_mul_eq_inter (hfib w), Measure.restrict_apply (hfib w)]
+  have hsum : ∑ w, (P.restrict F (X ⁻¹' {w})).toReal = (P F).toReal := by
+    rw [← ENNReal.toReal_sum fun w _ ↦ measure_ne_top _ _,
+      sum_measure_preimage_singleton _ fun w _ ↦ hfib w, Finset.coe_univ, Set.preimage_univ,
+      Measure.restrict_apply_univ]
+  refine Measure.ext_of_singleton fun w ↦ ?_
+  rw [← ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (measure_ne_top _ _),
+    ← measureReal_def, gradedListener_real_singleton (fun w ↦ hm w ▸ ENNReal.toReal_nonneg)]
+  simp_rw [hterm, hsum]
+  rw [Measure.map_apply hX (measurableSet_singleton w), cond_apply hF,
+    Measure.restrict_apply (hfib w), ENNReal.toReal_mul, ENNReal.toReal_inv, Set.inter_comm,
+    div_eq_inv_mul]
+
 variable [Nonempty W] (hm : ∀ w', 0 ≤ m u w') (hpos : 0 < ∑ w', m u w')
 include hm hpos
 

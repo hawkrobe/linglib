@@ -150,8 +150,8 @@ theorem endorsement_real_generic {α : ℝ} (hα : 0 < α) (h : ∀ k, 0 ≤ pre
   congr 3
   field_simp
 
-/-- A kind whose prevalence is the mean prevalence of its comparison class is endorsed half the
-time, as *robins are female* is among kinds half of whose members are female. -/
+-- a kind whose prevalence is the mean prevalence of its comparison class is endorsed half the
+-- time, as *robins are female* is among kinds half of whose members are female
 theorem endorsement_real_generic_of_eq_meanPrev {α : ℝ} (hα : 0 < α) (h : ∀ k, 0 ≤ prev k)
     (hk : μ {k} ≠ 0) (hp : 0 < prev k) (he : prev k = meanPrev μ prev) :
     (endorsement μ prev α k).real {.generic} = 1 / 2 := by
@@ -163,7 +163,8 @@ theorem endorsement_real_generic_of_eq_meanPrev {α : ℝ} (hα : 0 < α) (h : �
 When the kinds partition a population of individuals, the prior on kinds is the distribution of
 an individual's kind and the prevalence in a kind is the conditional probability of the
 property. The mean prevalence of the comparison class is then the probability of the property
-in the population, and the speaker's preference for the generic is the relative reading of
+in the population. The listener who hears the generic conditions the population on the
+property, and the speaker's preference for the generic is the relative reading of
 [cohen-1999a]. -/
 
 section Individuals
@@ -188,6 +189,12 @@ theorem meanPrev_map_prevalence (hkind : Measurable kind) :
     sum_measure_preimage_singleton _ fun k _ ↦ hfib k, Finset.coe_univ, Set.preimage_univ,
     Measure.restrict_apply_univ, measureReal_def]
 
+/-- Hearing the generic, the listener holds the distribution of an individual's kind conditioned
+on the individual having the property. -/
+theorem interpretation_generic_eq_map_cond (hkind : Measurable kind) (hF : MeasurableSet F) :
+    interpretation (P.map kind) (prevalence P kind F) .generic = (P[|F]).map kind :=
+  gradedListener_map_cond hkind hF fun _ ↦ rfl
+
 /-- The speaker prefers the generic to silence exactly when the generic is true on the relative
 reading of [cohen-1999a]: the kind raises the probability of the property. -/
 theorem endorsement_silence_lt_generic_iff_genRelative {α : ℝ} (hα : 0 < α)
@@ -202,7 +209,7 @@ theorem endorsement_silence_lt_generic_iff_genRelative {α : ℝ} (hα : 0 < α)
     (fun _ ↦ ENNReal.toReal_nonneg)
     (by rwa [Measure.map_apply hkind (measurableSet_singleton k)])
     (ENNReal.toReal_pos hp (measure_ne_top _ _)), meanPrev_map_prevalence hkind,
-    Cohen1999.genRelative, prevalence, measureReal_def,
+    Cohen1999.genRelative, Quantifier.raises, prevalence, measureReal_def,
     ENNReal.toReal_lt_toReal (measure_ne_top _ _) (measure_ne_top _ _)]
 
 end Individuals
