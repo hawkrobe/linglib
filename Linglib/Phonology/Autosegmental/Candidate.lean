@@ -81,16 +81,6 @@ def IsLinked (k : Fin (u.word .upper).length) : Prop := ∃ l ∈ c.links, l.1 =
 /-- Autosegment `k` is floating when it is not deleted and bears no surface line. -/
 def IsFloating (k : Fin (u.word .upper).length) : Prop := k ∉ c.deleted ∧ ¬ c.IsLinked k
 
-/-- `insertedLinks c` is the set of surface lines absent from the form, which GEN has
-inserted and `DEP` counts. -/
-def insertedLinks : Finset (Fin (u.word .upper).length × Fin (u.word .lower).length) :=
-  c.links \ (u.links .upper .lower)
-
-/-- `deletedLinks c` is the set of the form's lines absent from the surface, which GEN has
-deleted and `MAX` counts. -/
-def deletedLinks : Finset (Fin (u.word .upper).length × Fin (u.word .lower).length) :=
-  (u.links .upper .lower) \ c.links
-
 instance : Decidable (c.IsLinked k) := inferInstanceAs (Decidable (∃ _ ∈ _, _))
 
 instance : Decidable (c.IsFloating k) := inferInstanceAs (Decidable (_ ∧ _))
@@ -99,19 +89,6 @@ variable {c}
 
 theorem isLinked_iff : c.IsLinked k ↔ ∃ i, (k, i) ∈ c.links :=
   ⟨fun ⟨⟨_, i⟩, h, rfl⟩ ↦ ⟨i, h⟩, fun ⟨_, h⟩ ↦ ⟨_, h, rfl⟩⟩
-
-@[simp] theorem mem_insertedLinks : l ∈ c.insertedLinks ↔
-    l ∈ c.links ∧ l ∉ (u.links .upper .lower) :=
-  Finset.mem_sdiff
-
-@[simp] theorem mem_deletedLinks : l ∈ c.deletedLinks ↔ l ∈ (u.links .upper .lower) ∧ l ∉ c.links :=
-  Finset.mem_sdiff
-
-@[simp] theorem insertedLinks_input : (input u).insertedLinks = ∅ := by
-  simp [insertedLinks]
-
-@[simp] theorem deletedLinks_input : (input u).deletedLinks = ∅ := by
-  simp [deletedLinks]
 
 /-! ### Reading the surface
 
@@ -194,11 +171,6 @@ variable (c)
 @[simps] def insertLink (k : Fin (u.word .upper).length) (i : Fin (u.word .lower).length) :
     Candidate u :=
   ⟨c.deleted, insert (k, i) c.links⟩
-
-/-- `deleteLink c k i` deletes the surface line from autosegment `k` to slot `i`. -/
-@[simps] def deleteLink (k : Fin (u.word .upper).length) (i : Fin (u.word .lower).length) :
-    Candidate u :=
-  ⟨c.deleted, c.links.erase (k, i)⟩
 
 variable {c}
 

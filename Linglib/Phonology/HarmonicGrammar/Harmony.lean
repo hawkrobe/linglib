@@ -93,16 +93,6 @@ theorem harmonyScore_sub [Ring R] (con : ConstraintSet C ι) (w : ι → R) (a b
   rw [show con.violationDiff a b = (fun j ↦ (con j a : R)) - fun j ↦ (con j b : R) from rfl,
     dotProduct_sub, neg_sub, harmonyScore_def, harmonyScore_def, neg_sub_neg]
 
-/-- The candidate `a` harmonically dominates `b` when `H(a) > H(b)`. The relation is the
-pullback of `>` along `harmonyScore con w` (`Order.Preimage`), so it inherits `IsStrictOrder`
-from the weight ring. -/
-def harmonyDominates [Ring R] [LT R] (con : ConstraintSet C ι) (w : ι → R) : C → C → Prop :=
-  harmonyScore con w ⁻¹'o (· > ·)
-
-@[simp] theorem harmonyDominates_iff [Ring R] [LT R] (con : ConstraintSet C ι) (w : ι → R)
-    (a b : C) : harmonyDominates con w a b ↔ harmonyScore con w b < harmonyScore con w a :=
-  Iff.rfl
-
 @[simp] theorem harmonyScore_comap [Ring R] {D : Type*} (f : C → D) (con : ConstraintSet D ι)
     (w : ι → R) (c : C) : harmonyScore (con.comap f) w c = harmonyScore con w (f c) := rfl
 
@@ -155,14 +145,6 @@ constraint has at least `b`'s harmony, which is harmonic bounding ([prince-smole
 theorem harmonyScore_le_of_forall_le (hw : 0 ≤ w) (h : ∀ i, con i a ≤ con i b) :
     harmonyScore con w b ≤ harmonyScore con w a :=
   neg_le_neg (dotProduct_le_dotProduct_of_nonneg_left (fun i ↦ Nat.cast_le.2 (h i)) hw)
-
-/-- Strictly fewer violations on some positively weighted constraint give strictly greater
-harmony. -/
-theorem harmonyDominates_of_lt (hw : 0 ≤ w) (hle : ∀ i, con i a ≤ con i b)
-    (hlt : ∃ i, 0 < w i ∧ con i a < con i b) :
-    harmonyDominates con w a b :=
-  neg_lt_neg (dotProduct_lt_dotProduct_of_nonneg_left (fun i ↦ Nat.cast_le.2 (hle i)) hw
-    (hlt.imp fun _ h ↦ ⟨h.1, Nat.cast_lt.2 h.2⟩))
 
 /-! ### The languages of a constraint system -/
 

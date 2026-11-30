@@ -75,23 +75,6 @@ def morphemes [DecidableEq M] : Finset M :=
   ((X.word lower).map Sponsored.morpheme).toFinset ∪
     ((X.word upper).map Sponsored.morpheme).toFinset
 
-/-- `lowerOfMorpheme X m` lists the slots sponsored by `m` in tier order. -/
-def lowerOfMorpheme [DecidableEq M] (m : M) : List (Fin (X.word lower).length) :=
-  (List.finRange (X.word lower).length).filter fun i ↦ (X.word lower)[i].morpheme = m
-
-@[simp] theorem mem_lowerOfMorpheme [DecidableEq M] {m : M} {i : Fin (X.word lower).length} :
-    i ∈ X.lowerOfMorpheme m ↔ (X.word lower)[i].morpheme = m := by
-  simp [lowerOfMorpheme]
-
-/-- A line is tautomorphemic when its autosegment and its slot have the same sponsor. Such
-lines are the ones `*TAUTDOCK` penalises. -/
-def IsTautomorphemic (l : Fin (X.word upper).length × Fin (X.word lower).length) : Prop :=
-  (X.word upper)[l.1].morpheme = (X.word lower)[l.2].morpheme
-
-instance [DecidableEq M] (l : Fin (X.word upper).length × Fin (X.word lower).length) :
-    Decidable (X.IsTautomorphemic l) :=
-  inferInstanceAs (Decidable (_ = _))
-
 /-! ### Morphs -/
 
 variable (m : M) (us : List T) (ls : List S) (lines : Finset (ℕ × ℕ))

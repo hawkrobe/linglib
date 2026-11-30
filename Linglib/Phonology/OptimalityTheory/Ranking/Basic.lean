@@ -106,28 +106,7 @@ instance {α : Type*} : SMul (Ranking.Enumeration (Fin n) n) (Lex (Fin n → α)
 
 section AdjacentTranspositions
 
-/-- The ranking that transposes the constraints at the adjacent rank positions `k` and `k + 1`.
-Two rankings related by an adjacent transposition are neighbours in the permutohedron of
-rankings. -/
-def swapAt (k : ℕ) (hk : k + 1 < n) : Ranking.Enumeration ι n :=
-  (Equiv.swap ⟨k, Nat.lt_of_succ_lt hk⟩ ⟨k + 1, hk⟩).trans r
-
 variable {r} {k : ℕ} {hk : k + 1 < n}
-
-@[simp] theorem swapAt_apply_left : r.swapAt k hk ⟨k, Nat.lt_of_succ_lt hk⟩ = r ⟨k + 1, hk⟩ := by
-  simp [swapAt]
-
-@[simp] theorem swapAt_apply_right : r.swapAt k hk ⟨k + 1, hk⟩ = r ⟨k, Nat.lt_of_succ_lt hk⟩ := by
-  simp [swapAt]
-
-theorem swapAt_apply_of_ne {j : Fin n} (h₁ : j.val ≠ k) (h₂ : j.val ≠ k + 1) :
-    r.swapAt k hk j = r j := by
-  rw [swapAt, Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne h₁)
-    (Fin.ne_of_val_ne h₂)]
-
-@[simp] theorem swapAt_swapAt : (r.swapAt k hk).swapAt k hk = r := by
-  ext j
-  simp [swapAt]
 
 end AdjacentTranspositions
 
