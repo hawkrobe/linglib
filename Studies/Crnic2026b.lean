@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Relevance
+public import Linglib.Semantics.Exhaustification.Pruning
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Semantics.Focus.Particles
 public import Linglib.Semantics.Presupposition.Context
@@ -47,9 +48,9 @@ prejacent has others, with weaker presuppositions.
 * `exh` is partial, undefined where its presupposition fails. Under the Strong Kleene entry of
   Bassi, Del Pinal and Sauerland, which is false wherever its prejacent is, *Not only Gal was at
   the party* would not presuppose that Gal was there.
-* The Weakening Constraint compares a domain with the larger domains of excludable alternatives.
-  Adding an alternative that is not excludable changes nothing, so a comparison with every larger
-  set of alternatives would exclude each domain that lacks one.
+* The Weakening Constraint is irredundancy of the domain among the domains of excludable
+  alternatives. Adding an alternative that is not excludable changes nothing, so a comparison with
+  every larger set of alternatives would exclude each domain that lacks one.
 * The Economy Constraint is stated for the presuppositional `exh`: its sister must not entail the
   accommodated meaning of the result. The empty domain violates it.
 * The focus alternatives to a name are all the pluralities. Among them, the alternative to
@@ -317,22 +318,16 @@ variable (F C) in
 /-- (56): the domain `R` of `exh` satisfies the Weakening Constraint when every larger domain of
 excludable alternatives conveys more after accommodation. -/
 def Weakening (X : Finset α) : Prop :=
-  ∀ R', R ⊂ R' → R' ⊆ excludable F C X →
-    ¬ Trivalent.posExt (exhOnly F C R X) ⊆ Trivalent.posExt (exhOnly F C R' X)
+  IsIrredundantRestriction (fun R ↦ Trivalent.posExt (exhOnly F C R X)) (excludable F C X) R
 
 /-- A domain of excludable alternatives satisfies the Weakening Constraint exactly when it
 contains every excludable alternative that is false wherever the sentence over that domain is
 true. -/
 theorem weakening_iff (hRE : R ⊆ excludable F C X) :
     Weakening F C R X ↔ excludable F C X ∩
-      upperPolar (fun w Y ↦ w ∉ only F C Y) (Trivalent.posExt (exhOnly F C R X)) ⊆ R := by
-  refine ⟨fun h Y ⟨hY, hpol⟩ ↦ by_contra fun hYR ↦
-    h _ (ssubset_insert hYR) (insert_subset hY hRE) fun w hw ↦ ?_, fun h R' hlt hR' hsub ↦ ?_⟩
-  · have hw' := (mem_posExt_exhOnly R hRE).1 hw
-    exact (mem_posExt_exhOnly _ (insert_subset hY hRE)).2
-      ⟨hw'.1, forall_mem_insert.2 ⟨hpol hw, hw'.2⟩⟩
-  · obtain ⟨Y, hYR', hYR⟩ := exists_of_ssubset hlt
-    exact hYR (h ⟨hR' hYR', fun w hw ↦ ((mem_posExt_exhOnly R' hR').1 (hsub hw)).2 Y hYR'⟩)
+      upperPolar (fun w Y ↦ w ∉ only F C Y) (Trivalent.posExt (exhOnly F C R X)) ⊆ R :=
+  (isIrredundantRestriction_iff_of_forall_eq (p := only F C X) fun B hB ↦
+    Set.ext fun _ ↦ mem_posExt_exhOnly B hB).trans (and_iff_right hRE)
 
 theorem weakening_empty : Weakening F C ∅ X :=
   (weakening_iff ∅ (empty_subset _)).2 fun _ ⟨_, hpol⟩ ↦ absurd empty_mem_only
@@ -355,10 +350,11 @@ theorem weakening_singleton_iff {x : α} (hRE : R ⊆ excludable F C {x}) :
   obtain rfl | hR := R.eq_empty_or_nonempty
   · exact iff_of_true weakening_empty (.inl rfl)
   rw [or_iff_right hR.ne_empty]
-  refine ⟨fun h ↦ by_contra fun hne ↦ h _ (hRE.ssubset_of_ne hne) subset_rfl ?_, ?_⟩
-  · rw [posExt_exhOnly R hR hRE, posExt_exhOnly _ (hR.mono hRE) subset_rfl]
-  · rintro rfl R' hlt hR'
-    exact absurd (hlt.trans_subset hR') (ssubset_irrefl _)
+  refine ⟨fun h ↦ by_contra fun hne ↦ h.2 _ (hRE.ssubset_of_ne hne) subset_rfl ?_, ?_⟩
+  · beta_reduce
+    rw [posExt_exhOnly R hR hRE, posExt_exhOnly _ (hR.mono hRE) subset_rfl]
+  · rintro rfl
+    exact ⟨subset_rfl, fun R' hlt hR' ↦ absurd (hlt.trans_subset hR') (ssubset_irrefl _)⟩
 
 theorem economy_singleton_iff {x : α} (hRE : R ⊆ excludable F C {x}) :
     Economy F R (only F C) {x} ↔ R.Nonempty := by
