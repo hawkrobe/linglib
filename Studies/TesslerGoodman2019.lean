@@ -2,6 +2,7 @@ module
 
 public import Linglib.Pragmatics.RSA.Speaker
 public import Linglib.Pragmatics.RSA.Listener
+public import Studies.Cohen1999
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
@@ -38,6 +39,7 @@ class, and endorses it at a rate that is a logistic function of the logarithm of
 
 * [tessler-goodman-2019]
 * [lassiter-goodman-2017]
+* [cohen-1999a]
 -/
 
 @[expose] public section
@@ -155,5 +157,54 @@ theorem endorsement_real_generic_of_eq_meanPrev {α : ℝ} (hα : 0 < α) (h : �
     (endorsement μ prev α k).real {.generic} = 1 / 2 := by
   rw [endorsement_real_generic hα h hk hp, ← he, div_self hp.ne', Real.log_one, mul_zero]
   exact Real.sigmoid_zero.trans (by norm_num)
+
+/-! ### Kinds of individuals
+
+When the kinds partition a population of individuals, the prior on kinds is the distribution of
+an individual's kind and the prevalence in a kind is the conditional probability of the
+property. The mean prevalence of the comparison class is then the probability of the property
+in the population, and the speaker's preference for the generic is the relative reading of
+[cohen-1999a]. -/
+
+section Individuals
+
+variable {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (kind : Ω → K)
+  (F : Set Ω)
+
+/-- The prevalence of a property among the individuals of a kind. -/
+noncomputable def prevalence (k : K) : ℝ := (P[F | kind ⁻¹' {k}]).toReal
+
+variable {P kind F}
+
+theorem meanPrev_map_prevalence (hkind : Measurable kind) :
+    meanPrev (P.map kind) (prevalence P kind F) = P.real F := by
+  have hfib (k : K) : MeasurableSet (kind ⁻¹' {k}) := hkind (measurableSet_singleton k)
+  have hterm (k : K) : prevalence P kind F k * (P.map kind).real {k} =
+      (P.restrict F (kind ⁻¹' {k})).toReal := by
+    rw [prevalence, measureReal_def, Measure.map_apply hkind (measurableSet_singleton k),
+      ← ENNReal.toReal_mul, cond_mul_eq_inter (hfib k), Measure.restrict_apply (hfib k)]
+  simp_rw [meanPrev, hterm]
+  rw [← ENNReal.toReal_sum fun k _ ↦ measure_ne_top _ _,
+    sum_measure_preimage_singleton _ fun k _ ↦ hfib k, Finset.coe_univ, Set.preimage_univ,
+    Measure.restrict_apply_univ, measureReal_def]
+
+/-- The speaker prefers the generic to silence exactly when the generic is true on the relative
+reading of [cohen-1999a]: the kind raises the probability of the property. -/
+theorem endorsement_silence_lt_generic_iff_genRelative {α : ℝ} (hα : 0 < α)
+    (hkind : Measurable kind) (hk : P (kind ⁻¹' {k}) ≠ 0)
+    (hp : P[F | kind ⁻¹' {k}] ≠ 0) :
+    (endorsement (P.map kind) (prevalence P kind F) α k).real {.silence} <
+        (endorsement (P.map kind) (prevalence P kind F) α k).real {.generic} ↔
+      Cohen1999.genRelative P (kind ⁻¹' {k}) F := by
+  have : Fact (AEMeasurable kind P) := ⟨hkind.aemeasurable⟩
+  have := cond_isProbabilityMeasure hk
+  rw [endorsement_silence_lt_generic_iff (μ := P.map kind) (prev := prevalence P kind F) hα
+    (fun _ ↦ ENNReal.toReal_nonneg)
+    (by rwa [Measure.map_apply hkind (measurableSet_singleton k)])
+    (ENNReal.toReal_pos hp (measure_ne_top _ _)), meanPrev_map_prevalence hkind,
+    Cohen1999.genRelative, prevalence, measureReal_def,
+    ENNReal.toReal_lt_toReal (measure_ne_top _ _) (measure_ne_top _ _)]
+
+end Individuals
 
 end TesslerGoodman2019
