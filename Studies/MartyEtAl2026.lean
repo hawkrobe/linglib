@@ -167,8 +167,8 @@ theorem Sentence.scopeAt_apply {σ : Type*} (s : Sentence) (π o : σ → Prop) 
       | .nmNeg => (Trivalent.transplication (ofProp (π (w e))) (ofProp (o (w e))))ᶜ
       | _ => Trivalent.transplication (ofProp (π (w e))) (ofProp (o (w e))) := by
   cases s <;> by_cases hπ : π (w e) <;> by_cases ho : o (w e) <;>
-    simp [Sentence.scopeAt, Sentence.scope, Formula.strongKleene, Formula.eval, interp,
-      Trivalent.ofProp, hπ, ho]
+    simp [Sentence.scopeAt, Sentence.scope, Formula.strongKleene, Formula.eval_trigger,
+      Formula.eval_not, Trivalent.condEvent, interp, Trivalent.ofProp, hπ, ho]
 
 theorem mem_truth_clause_iff {σ : Type*} (s : Sentence) (π o : σ → Prop) [DecidablePred π]
     [DecidablePred o] (w : Fin children → σ) :
@@ -180,7 +180,7 @@ theorem mem_truth_clause_iff {σ : Type*} (s : Sentence) (π o : σ → Prop) [D
   refine Iff.of_eq (congrArg₂ s.tree.toDet ?_ ?_)
   · rfl
   · ext e
-    cases s <;> simp [Formula.truth, interp, Sentence.scope, Sentence.triggerStandard,
+    cases s <;> simp [interp, Sentence.scope, Sentence.triggerStandard,
       Sentence.scopeAt_apply]
     exact imp_iff_not_or.symm
 

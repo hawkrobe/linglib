@@ -149,6 +149,12 @@ theorem isExact_toFour (a : Trivalent) : IsExact (toFour a) ↔ a ≠ .undefined
 @[simp] theorem toFour_sup (a b : Trivalent) : toFour (a ⊔ b) = toFour a ⊔ toFour b := by
   cases a <;> cases b <;> decide
 
+/-- The embedding of Kleene's values into Belnap's as a homomorphism of the truth lattices. -/
+def toFourLatticeHom : LatticeHom Trivalent FOUR :=
+  ⟨⟨toFour, toFour_sup⟩, toFour_inf⟩
+
+@[simp] theorem coe_toFourLatticeHom : ⇑toFourLatticeHom = toFour := rfl
+
 /-- Blamey's transplication is Fitting's guard on Kleene's values: `π / φ` is `π : φ`
 ([blamey-1986], [fitting-1994]). -/
 theorem toFour_transplication (a b : Trivalent) :

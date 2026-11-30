@@ -357,7 +357,7 @@ The connectives evaluate their second argument in [karttunen-1974-presupposition
 conjunction and the conditional in the context updated with the first argument, disjunction in the
 context updated with its negation. -/
 
-open Presupposition (Connective)
+open Propositional (Connective)
 
 theorem admits_seq_ofTrivalent_iff (p : W → Trivalent) (ψ : CCP.Partial W) (s : Set W) :
     (PartialUpdate.seq (ofTrivalent p) ψ).Admits s ↔

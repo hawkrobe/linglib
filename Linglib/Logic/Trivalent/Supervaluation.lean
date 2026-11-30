@@ -368,7 +368,7 @@ theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Conne
     simp only [bivalentVariants, supervaluation_image]
     exact (supervaluation_threshold_le (M a)).symm.trans (supervaluation_congr fun _ _ ↦ by simp)
   | neg φ ih =>
-    rw [eval_neg, ih, ← supervaluation_not _ φ.bivalentVariants_nonempty]
+    rw [eval_compl, ih, ← supervaluation_not _ φ.bivalentVariants_nonempty]
     simp only [bivalentVariants, supervaluation_image]
     exact supervaluation_congr fun _ _ ↦ by simp
   | bin b φ ψ ihφ ihψ =>

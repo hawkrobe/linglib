@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Propositional.Basic
 public import Linglib.Semantics.Presupposition.Basic
 public import Mathlib.Data.Set.Lattice.Bounded
 
@@ -57,22 +58,17 @@ open Trivalent
 
 variable {W : Type*}
 
-/-- The binary connectives of [karttunen-1974-presupposition]'s table of local contexts. -/
-inductive Connective
-  | conj
-  | cond
-  | disj
-  deriving DecidableEq, Fintype
+open Propositional (Connective)
 
 /-- The local context of a connective's second argument in the context `C`, where `A` is the
 first argument's content. It is `C` updated with `A` for a conjunction or a conditional, and with
 the negation of `A` for a disjunction. -/
-def Connective.localContext (C A : Set W) : Connective → Set W
-  | conj => C ∩ A
-  | cond => C ∩ A
-  | disj => C ∩ Aᶜ
+def _root_.Propositional.Connective.localContext (C A : Set W) : Connective → Set W
+  | .conj => C ∩ A
+  | .cond => C ∩ A
+  | .disj => C ∩ Aᶜ
 
-open Connective
+open Propositional.Connective
 
 variable {C : Set W} {p q : W → Trivalent}
 

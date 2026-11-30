@@ -67,6 +67,8 @@ iff every trigger's presupposition holds there.
 
 namespace Presupposition
 
+open Propositional (Connective)
+
 variable {Atom W : Type*}
 
 /-! ### Environments -/
@@ -237,15 +239,15 @@ def triggers : Formula Atom → List (SyntacticEnvironment Atom × Atom × Atom)
       (triggers G).map fun o ↦ (o.1 ++ [.right c F], o.2)
 
 @[simp] theorem triggers_accommodate (F : Formula Atom) : F.accommodate.triggers = [] := by
-  induction F with
+  induction F using Formula.induction with
   | atom => rfl
   | trigger => rfl
-  | not F ih => simp [accommodate, triggers, ih]
-  | bin c F G ihF ihG => simp [accommodate, triggers, ihF, ihG]
+  | not F ih => simp [triggers, ih]
+  | bin c F G ihF ihG => simp [triggers, ihF, ihG]
 
 theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom × Atom × Atom}
     (h : o ∈ F.triggers) : o.1.fill (trigger o.2.1 o.2.2) = F := by
-  induction F generalizing o with
+  induction F using Formula.induction generalizing o with
   | atom => simp [triggers] at h
   | trigger p p' => simp only [triggers, List.mem_singleton] at h; subst h; rfl
   | not F ih =>
@@ -255,6 +257,15 @@ theorem fill_of_mem_triggers {F : Formula Atom} {o : SyntacticEnvironment Atom �
     rcases List.mem_append.1 h with h | h <;> obtain ⟨o', ho', rfl⟩ := List.mem_map.1 h
     · rw [fill_append, ihF ho']; rfl
     · rw [fill_append, ihG ho']; rfl
+
+/-- A trigger is a sentence letter of a formula exactly when it is one of its triggers. -/
+theorem inr_mem_atoms_iff {F : Formula Atom} {p p' : Atom} :
+    Sum.inr (p, p') ∈ Propositional.Formula.atoms F ↔ ∃ K, (K, p, p') ∈ F.triggers := by
+  induction F using Formula.induction with
+  | atom q => simp [triggers]
+  | trigger q q' => simp [triggers]
+  | not F ih => simp [triggers, ih]
+  | bin c F G ihF ihG => simp [triggers, ihF, ihG, exists_or]
 
 end Formula
 
@@ -294,9 +305,9 @@ theorem exists_dependsAt_left [Nonempty Atom] (c : Connective) (w : W) :
   let a := Classical.arbitrary Atom
   let taut : Formula Atom := .bin .cond (.atom a) (.atom a)
   cases c
-  · exact ⟨taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
-  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval, Formula.truth]⟩
+  · exact ⟨taut, by simp [taut, DependsAt, Step.truth, Connective.eval]⟩
+  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval]⟩
+  · exact ⟨.not taut, by simp [taut, DependsAt, Step.truth, Connective.eval]⟩
 
 private theorem mem_localContext_of_dependsAt {K K' : SyntacticEnvironment Atom}
     (h : SameInitialString K K') {w : W} (hw : DependsAt (K'.truth I) w) :
@@ -361,11 +372,12 @@ theorem Formula.middleKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula 
     F.middleKleene I w ≠ .undefined ↔
       ∀ o ∈ F.triggers, w ∈ o.1.localContext I Set.univ → w ∈ I o.2.1 := by
   open SyntacticEnvironment in
-  induction F with
-  | atom p => simp [middleKleene, eval, triggers]
-  | trigger p p' => simp [middleKleene, eval, triggers]
+  induction F using Formula.induction with
+  | atom p => simp [middleKleene, eval_atom, triggers]
+  | trigger p p' => simp [middleKleene, eval_trigger, triggers]
   | not F ih =>
-    simp only [middleKleene, eval, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
+    simp only [middleKleene, eval_not, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff,
+        triggers,
         List.forall_mem_map, localContext_append, localContext_cons, localContext_nil,
         Step.localContext]
     exact ih
@@ -389,17 +401,15 @@ presuppositions of the complex sentence, which [karttunen-1973] reports under th
 cumulative hypothesis. -/
 theorem Formula.weakKleene_ne_undefined_iff (I : Atom → Set W) (F : Formula Atom) (w : W) :
     F.weakKleene I w ≠ .undefined ↔ ∀ o ∈ F.triggers, w ∈ I o.2.1 := by
-  induction F with
-  | atom p => simp [weakKleene, eval, triggers]
-  | trigger p p' => simp [weakKleene, eval, triggers]
-  | not F ih =>
-    simp only [weakKleene, eval, Pi.compl_apply, ne_eq, Trivalent.compl_eq_undefined_iff, triggers,
-      List.forall_mem_map] at ih ⊢
-    exact ih
-  | bin c F G ihF ihG =>
-    simp only [weakKleene] at ihF ihG ⊢
-    simp only [eval, triggers, List.forall_mem_append, List.forall_mem_map, ← ihF, ← ihG]
-    cases c <;> simp [Trivalent.joinWeak_eq_undefined_iff, not_or]
+  rw [Formula.weakKleene, Formula.eval, ne_eq,
+    Propositional.Formula.eval_weakKleene_eq_undefined_iff, not_exists]
+  refine ⟨fun h o ho ↦ by_contra fun hw ↦ h (.inr o.2)
+      ⟨Formula.inr_mem_atoms_iff.2 ⟨o.1, ho⟩, by simp [Formula.model, Trivalent.condEvent, hw]⟩,
+    ?_⟩
+  rintro h (p | ⟨p, p'⟩) ⟨ha, hu⟩
+  · simp [Formula.model] at hu
+  · obtain ⟨K, hK⟩ := Formula.inr_mem_atoms_iff.1 ha
+    simp [Formula.model, Trivalent.condEvent, h _ hK] at hu
 
 /-- With every trigger locally accommodated, the filtering evaluation is defined everywhere. -/
 theorem Formula.isBivalent_middleKleene_accommodate (I : Atom → Set W) (F : Formula Atom) :
