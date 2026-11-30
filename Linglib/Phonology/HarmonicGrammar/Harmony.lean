@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Phonology.OptimalityTheory.Constraint.Defs
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Linglib.Core.LinearAlgebra.Matrix.DotProduct

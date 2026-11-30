@@ -236,12 +236,6 @@ theorem isFaithfulness_identViolFeature [DecidableEq F] (f : α → F) :
 @[simp] theorem depViol_identity (s : List α) : (identity s).depViol .lhs .rhs = 0 :=
   isFaithfulness_depViol s
 
-/-- The anti-faithfulness constraint of a faithfulness constraint is not faithfulness, since the
-fully faithful candidate violates it. -/
-theorem IsFaithfulness.not_antifaithful {k : Constraint (Coindexation BinaryRole α)}
-    (hk : IsFaithfulness k) : ¬ IsFaithfulness k.antifaithful := fun h ↦ by
-  simpa [Constraint.antifaithful_eq_zero_iff, hk []] using h []
-
 /-! ### One indexing of every string -/
 
 /-- The candidate whose strings bear the same indices toward every role. -/

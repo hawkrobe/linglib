@@ -34,6 +34,10 @@ tune](##omxobm_stem_unvalued).
 ## TODO
 
 * The Izon and Hausa case studies and the treatment of apparent outward dominance.
+* Cyclic evaluation along the morpho-phonological tree, under which the subranking evaluated at
+  a node is that of its outermost item. The scope condition and the ranking theorems are stated
+  separately here; with the cycle they are one statement, that a trigger's ranking reaches a
+  target exactly when the trigger scopes over it.
 
 ## References
 
