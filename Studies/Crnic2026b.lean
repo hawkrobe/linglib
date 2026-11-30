@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Relevance
-public import Linglib.Semantics.Exhaustification.Pruning
+public import Linglib.Semantics.Exhaustification.Restriction
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Focus.Particles
 public import Linglib.Semantics.Presupposition.Context
