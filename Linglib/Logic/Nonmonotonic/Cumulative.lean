@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Mathlib.Order.BooleanAlgebra.Set
 
 /-!
 # Cumulative consequence relations
@@ -18,7 +18,6 @@ derivable in it, and Or is not, so a preferential relation is a cumulative one t
 ## Main results
 
 * `Nonmonotonic.IsCumulative.and`: two consequences of one premise conjoin.
-* `Nonmonotonic.IsPreferential.isCumulative`: a preferential relation is cumulative.
 
 ## Implementation notes
 
@@ -60,9 +59,5 @@ structure IsCumulative (r : Set W → Set W → Prop) : Prop where
 theorem IsCumulative.and (h : IsCumulative r) (hψ : r φ ψ) (hχ : r φ χ) : r φ (ψ ∩ χ) :=
   h.cut hψ <| h.cut (h.cautiousMonotonicity hψ hχ) <|
     h.rightWeakening (h.refl _) fun _ hx ↦ ⟨hx.1.2, hx.2⟩
-
-/-- A preferential relation is cumulative. -/
-theorem IsPreferential.isCumulative (h : IsPreferential r) : IsCumulative r :=
-  ⟨h.refl, h.rightWeakening, h.cut, h.cautiousMonotonicity⟩
 
 end Nonmonotonic

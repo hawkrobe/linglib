@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Logic.Nonmonotonic.Ordering
 public import Linglib.Semantics.Quantifier.Selection
 public import Linglib.Semantics.Quantifier.Defs
 

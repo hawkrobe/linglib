@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Conditionals.Basic
-public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Logic.Nonmonotonic.Ordering
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Mathlib.Order.Extension.Linear
 public import Mathlib.Order.Prod.Lex.Basic
