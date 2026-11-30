@@ -88,11 +88,11 @@ theorem setOf_le_mem_spheres {r : Preorder W} [Std.Total r.le] (j : W) :
 
 -- (C), §1.3
 theorem singleton_mem_spheres {access : W → Set W} {ord : W → Preorder W} {w : W}
-    (hR : w ∈ access w) (hc : IsCentered ord) : {w} ∈ spheres (access w) (ord w) := by
+    (hR : w ∈ access w) [IsCentered ord] : {w} ∈ spheres (access w) (ord w) := by
   refine ⟨singleton_subset_iff.2 hR, fun j hj k _ hk ↦ ?_⟩
   rw [mem_singleton_iff] at hj
   subst hj
-  exact hc j k fun h ↦ hk h.symm
+  exact IsCentered.lt ord j k fun h ↦ hk h.symm
 
 theorem isSystemOfSpheres_spheres {r : Preorder W} : IsSystemOfSpheres (spheres A r) where
   isChain S hS T hT _ := by
@@ -437,19 +437,20 @@ inductive VLogic
 /-- The conditions under which a V-logic is sound: weak centering for VW, centering for VC, and
 centering with Stalnaker's Assumption for VCS. -/
 def VLogic.Holds (access : W → Set W) (ord : W → Preorder W) : VLogic → Prop
-  | .VW => (∀ w, w ∈ access w) ∧ ∀ w v, (ord w).le w v
-  | .VC => (∀ w, w ∈ access w) ∧ IsCentered ord
-  | .VCS => ((∀ w, w ∈ access w) ∧ IsCentered ord) ∧ ∀ w, StalnakerAssumption access ord w
+  | .VW => (SetRel.cgraph access).IsRefl ∧ IsWeaklyCentered ord
+  | .VC => (SetRel.cgraph access).IsRefl ∧ IsCentered ord
+  | .VCS => ((SetRel.cgraph access).IsRefl ∧ IsCentered ord) ∧
+      ∀ w, StalnakerAssumption access ord w
 
 variable {L : VLogic}
 
-theorem VLogic.Holds.mem (h : L.Holds access ord) (w : W) : w ∈ access w := by
+theorem VLogic.Holds.isRefl (h : L.Holds access ord) : (SetRel.cgraph access).IsRefl := by
   cases L
-  exacts [h.1 w, h.1 w, h.1.1 w]
+  exacts [h.1, h.1, h.1.1]
 
-theorem VLogic.Holds.le (h : L.Holds access ord) (w v : W) : (ord w).le w v := by
+theorem VLogic.Holds.isWeaklyCentered (h : L.Holds access ord) : IsWeaklyCentered ord := by
   cases L
-  exacts [h.2 w v, h.2.le w v, h.1.2.le w v]
+  exacts [h.2, have := h.2; inferInstance, have := h.1.2; inferInstance]
 
 theorem VLogic.Holds.isCentered (h : L.Holds access ord) (hL : L ≠ .VW) : IsCentered ord := by
   cases L
@@ -512,19 +513,14 @@ theorem Provable.sound {A : Formula α} (h : Provable L A) : Valid.{u} L A := by
     rfl
   | a6 φ ψ =>
     rw [mem_eval_imp, mem_eval_corner, mem_eval_imp]
-    intro h hφ
-    obtain ⟨v, -, -, hvψ⟩ := h w ⟨hL.mem w, hφ⟩
-    exact hvψ w ⟨hL.mem w, hφ⟩ (hL.le w v)
+    have := hL.isRefl
+    have := hL.isWeaklyCentered
+    exact fun h hφ ↦ variablyStrictImp_subset_materialImp h hφ
   | a7 φ ψ hL' =>
-    let := ord w
     rw [mem_eval_imp, eval_and, mem_eval_corner]
-    rintro ⟨hφ, hψ⟩
-    have hc := hL.isCentered hL'
-    have hw : w ∈ access w ∩ eval access ord V φ := ⟨hL.mem w, hφ⟩
-    refine (mem_atBotOn_iff_of_least hw fun v _ ↦ hc.le w v).2 fun x _ hxw ↦ ?_
-    by_contra hxψ
-    have hne : w ≠ x := fun e ↦ hxψ (e ▸ hψ)
-    exact hc.not_le hne hxw
+    have := hL.isRefl
+    have := hL.isCentered hL'
+    exact fun h ↦ inter_subset_variablyStrictImp h
   | a8 φ ψ hL' =>
     subst hL'
     simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff, mem_eval_corner]
@@ -575,19 +571,22 @@ theorem eval_eq_formula_eval
 theorem valid_vcs_of_c2 {A : Formula α} (h : Stalnaker1968.Provable A) : Valid.{u} .VCS A := by
   intro W access ord _ ⟨⟨hR, hc⟩, hS⟩ V
   rw [eval_eq_formula_eval fun w ↦ (hS w).limit]
-  exact h.sound (Stalnaker1968.isSelectionFunction_minimals hR hc hS) V
+  exact h.sound (Stalnaker1968.isSelectionFunction_minimals (fun _ ↦ hR.refl _) hS) V
 
 /-- Comparative similarity from `w` under which every other world is equally far. -/
 abbrev tieSim (w : Fin 3) : Preorder (Fin 3) := Preorder.lift fun v ↦ if v = w then (0 : ℕ) else 1
+
+instance : IsCentered tieSim where
+  lt w w' hne := by
+    show (if w = w then (0 : ℕ) else 1) < if w' = w then 0 else 1
+    simp [Ne.symm hne]
 
 -- §3.4: conditional excluded middle is not a theorem of VC
 theorem not_provable_vc_cem :
     ¬ Provable .VC (((Formula.atom 0 : Formula (Fin 2)).corner (.atom 1)).or
       ((Formula.atom 0).corner (Formula.atom 1).neg)) := fun h ↦ by
-  have hc : IsCentered tieSim := fun w w' hne ↦ by
-    show (if w = w then (0 : ℕ) else 1) < if w' = w then 0 else 1
-    simp [Ne.symm hne]
-  have hL : VLogic.Holds (fun _ : Fin 3 ↦ Set.univ) tieSim .VC := ⟨fun _ ↦ trivial, hc⟩
+  have hL : VLogic.Holds (fun _ : Fin 3 ↦ Set.univ) tieSim .VC :=
+    ⟨⟨fun _ ↦ trivial⟩, inferInstance⟩
   have h0 := h.sound hL ![{1, 2}, {1}]
   have hmem : ∀ v : Fin 3, v ∈ (tieSim 0).minimals (Set.univ ∩ {1, 2}) ↔ v = 1 ∨ v = 2 := by
     simp only [Preorder.mem_minimals_lift, Set.univ_inter, Set.mem_insert_iff,

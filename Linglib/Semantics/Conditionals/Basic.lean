@@ -23,7 +23,7 @@ where the Limit Assumption holds.
 * `materialImp`, `strictImp`: the material and strict conditionals.
 * `variablyStrictImp`: Lewis's variably strict conditional over an accessibility assignment and a
   family of preorders.
-* `IsCentered`: strong centering of a family of preorders.
+* `IsWeaklyCentered`, `IsCentered`: weak centering and centering of a family of preorders.
 * `closestImp`: the conditional of the minimal antecedent-worlds.
 * `orderingImp`: the conditional over the best accessible antecedent-worlds under a preorder.
 * `might`: the *might* counterfactual of a *would* conditional.
@@ -36,6 +36,9 @@ where the Limit Assumption holds.
   under the Limit Assumption.
 * `mem_variablyStrictImp_iff_exists`: on a total preorder it is Lewis's clause over
   comparative similarity.
+* `variablyStrictImp_subset_materialImp_iff`, `closestImp_subset_materialImp_iff`: the pairs of
+  an accessibility assignment and a family of preorders that modus ponens defines.
+* `inter_subset_variablyStrictImp`: conjunctive sufficiency on a centered family.
 * `mem_variablyStrictImp_compl_singleton`: without closest antecedent-worlds, *if p, it would not
   be v* holds for every world `v`.
 * `isPreferential_variablyStrictImp`, `isRational_variablyStrictImp`: the conditional at a world
@@ -229,25 +232,35 @@ section Closest
 
 variable {ord : W → Preorder W} {r : Set W}
 
-/-- A family of preorders is strongly centered when every world is strictly below every other
-world in its own preorder, [lewis-1973b]'s requirement that each world be closer to itself than
-any other world is. -/
-def IsCentered (ord : W → Preorder W) : Prop := ∀ w w' : W, w ≠ w' → (ord w).lt w w'
+/-- A family of preorders is *weakly centered* when every world is at least as close to itself as
+any world is, [lewis-1973b]'s condition that a world belong to each of its nonempty spheres. -/
+class IsWeaklyCentered (ord : W → Preorder W) : Prop where
+  le (ord) : ∀ w v : W, (ord w).le w v
 
-theorem IsCentered.le (hc : IsCentered ord) (w w' : W) : (ord w).le w w' := by
+/-- A family of preorders is *centered* when every world is strictly closer to itself than any
+other world is, [lewis-1973b]'s condition that the singleton of a world be one of its spheres. -/
+class IsCentered (ord : W → Preorder W) : Prop where
+  lt (ord) : ∀ w v : W, w ≠ v → (ord w).lt w v
+
+/-- A centered family is weakly centered. -/
+instance (priority := 100) [IsCentered ord] : IsWeaklyCentered ord where
+  le w v := by
+    let := ord w
+    rcases eq_or_ne w v with rfl | h
+    exacts [le_rfl, (IsCentered.lt ord w v h).le]
+
+theorem IsCentered.not_le (ord : W → Preorder W) [IsCentered ord] {w v : W} (h : w ≠ v) :
+    ¬ (ord w).le v w :=
   let := ord w
-  rcases eq_or_ne w w' with rfl | h
-  exacts [le_rfl, (hc w w' h).le]
+  (IsCentered.lt ord w v h).not_ge
 
-theorem IsCentered.not_le (hc : IsCentered ord) {w w' : W} (h : w ≠ w') : ¬ (ord w).le w' w :=
-  let := ord w
-  (hc w w' h).not_ge
-
-theorem IsCentered.minimals_eq_singleton (hc : IsCentered ord) (hw : w ∈ p) :
-    (ord w).minimals p = {w} := by
-  refine Set.eq_singleton_iff_unique_mem.2 ⟨⟨hw, fun u _ _ ↦ hc.le w u⟩, fun u hu ↦ ?_⟩
+/-- On a centered family the closest worlds of a proposition true at the centre are the centre
+alone. -/
+theorem minimals_eq_singleton [IsCentered ord] (hw : w ∈ p) : (ord w).minimals p = {w} := by
+  refine Set.eq_singleton_iff_unique_mem.2
+    ⟨⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩, fun u hu ↦ ?_⟩
   by_contra hne
-  exact hc.not_le (Ne.symm hne) (hu.2 hw (hc.le w u))
+  exact IsCentered.not_le ord (Ne.symm hne) (hu.2 hw (IsWeaklyCentered.le ord w u))
 
 
 /-- The conditional of the closest antecedent-worlds, true when the consequent holds at every
@@ -273,9 +286,23 @@ theorem mem_closestImp_of_closest_eq_empty (h : (ord w).minimals p = ∅) :
     w ∈ closestImp ord p q :=
   (mem_closestImp.2 (h ▸ Set.empty_subset q))
 
-theorem closestImp_subset_materialImp (hc : IsCentered ord) :
+/-- Modus ponens holds for the conditional of the closest worlds on a weakly centered family. -/
+theorem closestImp_subset_materialImp [IsWeaklyCentered ord] :
     closestImp ord p q ⊆ materialImp p q :=
-  ofDomain_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ hc.le w u⟩
+  ofDomain_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩
+
+/-- Modus ponens for the conditional of the closest worlds defines the families in which no world
+is strictly closer to a world than the world itself. On total preorders these are the weakly
+centered families. -/
+theorem closestImp_subset_materialImp_iff :
+    (∀ p q, closestImp ord p q ⊆ materialImp p q) ↔
+      ∀ w v, (ord w).le v w → (ord w).le w v := by
+  refine ⟨fun h w v hvw ↦ by_contra fun hwv ↦ ?_,
+    fun h p q w hw hp ↦ hw ⟨hp, fun u _ huw ↦ h w u huw⟩⟩
+  have hmin : (ord w).minimals {w, v} ⊆ {v} := by
+    rintro u ⟨rfl | rfl, hu⟩
+    exacts [absurd (hu (.inr rfl) hvw) hwv, rfl]
+  exact hwv (h {w, v} {v} hmin (Set.mem_insert w _) ▸ (ord w).le_refl w)
 
 theorem closestImp_eq_univ_of_subset (h : p ⊆ q) : closestImp ord p q = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ (Preorder.minimals_subset _ p).trans h
@@ -369,7 +396,7 @@ theorem closestImp_eq_orderingImp {ord : W → Preorder W} :
 
 theorem variablyStrictImp_subset_orderingImp :
     variablyStrictImp access ord p q ⊆ orderingImp access ord p q :=
-  fun i hi ↦ Filter.setOf_minimalFor_subset_of_mem_atBotOn hi
+  fun _ hi ↦ Filter.setOf_minimalFor_subset_of_mem_atBotOn hi
 
 /-- Under the Limit Assumption at `i`, the variably strict conditional is truth at the best
 accessible antecedent-worlds ([lewis-1973b] §1.4). -/
@@ -393,11 +420,47 @@ theorem orderingImp_eq_variablyStrictImp_of_finite (hfin : ∀ i, (access i).Fin
     orderingImp access ord p q = variablyStrictImp access ord p q :=
   orderingImp_eq_variablyStrictImp fun i ↦ (hfin i).wellFoundedOn
 
-theorem variablyStrictImp_subset_materialImp {ord : W → Preorder W} {access : W → Set W}
-    (hR : ∀ w, w ∈ access w) (hc : IsCentered ord) :
-    variablyStrictImp access ord p q ⊆ materialImp p q := fun w h hp ↦
-  let ⟨v, _, _, hvq⟩ := h w ⟨hR w, hp⟩
-  hvq w ⟨hR w, hp⟩ (hc.le w v)
+section Centering
+
+variable {ord : W → Preorder W} {access : W → Set W}
+
+/-- Modus ponens holds for the variably strict conditional when every world is accessible from
+itself and the family is weakly centered, [lewis-1973b]'s condition (W). -/
+theorem variablyStrictImp_subset_materialImp [(SetRel.cgraph access).IsRefl]
+    [IsWeaklyCentered ord] : variablyStrictImp access ord p q ⊆ materialImp p q := fun w h hp ↦
+  have hw : w ∈ access w := (SetRel.cgraph access).rfl
+  let ⟨v, _, _, hvq⟩ := h w ⟨hw, hp⟩
+  hvq w ⟨hw, hp⟩ (IsWeaklyCentered.le ord w v)
+
+/-- Modus ponens for the variably strict conditional defines the pairs in which every world is
+accessible from itself and no accessible world is strictly closer to it than itself. -/
+theorem variablyStrictImp_subset_materialImp_iff :
+    (∀ p q, variablyStrictImp access ord p q ⊆ materialImp p q) ↔
+      ∀ w, w ∈ access w ∧ ∀ v ∈ access w, (ord w).le v w → (ord w).le w v := by
+  refine ⟨fun h w ↦ ?_, fun h p q w hw hp ↦ ?_⟩
+  · have hw : w ∈ access w := by_contra fun hw ↦
+      h {w} ∅ (fun u hu ↦ absurd (by obtain ⟨hu, rfl⟩ := hu; exact hu) hw) rfl
+    refine ⟨hw, fun v hv hvw ↦ by_contra fun hwv ↦ ?_⟩
+    have key : w ∈ variablyStrictImp access ord {w, v} {v} := by
+      rintro u hu
+      refine ⟨v, ⟨hv, .inr rfl⟩, ?_, ?_⟩
+      · rcases hu.2 with rfl | rfl
+        exacts [hvw, (ord w).le_refl _]
+      · rintro x ⟨-, rfl | rfl⟩ hx
+        exacts [absurd hx hwv, rfl]
+    exact hwv (h {w, v} {v} key (Set.mem_insert w _) ▸ (ord w).le_refl w)
+  · obtain ⟨v, hv, hvw, hvq⟩ := hw w ⟨(h w).1, hp⟩
+    exact hvq w ⟨(h w).1, hp⟩ ((h w).2 v hv.1 hvw)
+
+/-- Conjunctive sufficiency: on a centered family a conditional with true antecedent and true
+consequent holds, [lewis-1973b]'s condition (C). -/
+theorem inter_subset_variablyStrictImp [(SetRel.cgraph access).IsRefl] [IsCentered ord] :
+    p ∩ q ⊆ variablyStrictImp access ord p q := fun w ⟨hp, hq⟩ ↦
+  have hw : w ∈ access w ∩ p := ⟨(SetRel.cgraph access).rfl, hp⟩
+  (Filter.mem_atBotOn_iff_of_least hw fun v _ ↦ IsWeaklyCentered.le ord w v).2 fun x _ hxw ↦
+    by_contra fun hxq ↦ IsCentered.not_le ord (w := w) (v := x) (fun e ↦ hxq (e ▸ hq)) hxw
+
+end Centering
 
 end Ordering
 
