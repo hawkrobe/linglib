@@ -371,7 +371,7 @@ paper are compared where their rows name one concept. -/
 /-- The salience class of [lucy-1994] to which a stem class corresponds. Inchoative stems derive
 from adjectival roots, which Lucy holds outside the predicate-root cut, and positional roots form
 a separate cross-cutting class. -/
-def salienceClassOf : VerbStemClass → Option ArgumentStructure.SalienceClass
+def salienceClassOf : VerbStemClass → Option Lucy1994.SalienceClass
   | .active => some .agent
   | .inactive => some .patient
   | .transitiveActive => some .agentPatient

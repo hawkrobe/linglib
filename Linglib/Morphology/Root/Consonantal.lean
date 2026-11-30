@@ -18,8 +18,8 @@ on a plane of its own, and the conventions of `Morphology/Morphotactics/Associat
 it with a template.
 
 The roots of other programs live under their owners: a morphological core is a morph of a primary
-word (`Morphology.IsCore`), and `DistributedMorphology.Root` and `ArgumentStructure.Root` are the
-acategorial terminal and the lexical-semantic root.
+word (`Morphology.IsCore`), `DistributedMorphology.Root` is the acategorial terminal, and a
+lexical-semantic root is a finset of `ArgumentStructure.EventStructure.Kind`.
 
 ## Main definitions
 

@@ -20,6 +20,8 @@ at the root position.
 * `Template.Realizes`: the relation between the eventuality of a realization of a template and
   the eventuality at a position in the same realization.
 * `Template.denoteAt`: the denotation of a template at a position.
+* `Template.Position.causedState`: the position of the result state in the causative of an
+  achievement.
 
 ## Main results
 
@@ -29,6 +31,9 @@ at the root position.
   closure.
 * `Template.denoteAt_le_denote_subterm`: the denotation at a position entails the denotation of
   the subterm there.
+* `Template.denoteAt_become_le`, `Template.denoteAt_causing_le`, `Template.denoteAt_caused_le`:
+  the denotation at a position inside a subterm entails the denotation of the subterm at that
+  position.
 * `Template.denoteAt_caused_here`: at its caused position, a causative of a change with an
   individual causer holds of a change into the root's state that an event of the causer causes.
 
@@ -94,6 +99,11 @@ def actor {Entity : Type*} : {σ : Eventuality} → {t : Template σ} → Positi
   | _, _, become p, y, x => p.actor y x
   | _, _, causing p, y, x => p.actor y x
   | _, _, caused p, _, x => p.actor x x
+
+/-- The position of the result state in the causative of an achievement,
+`[c CAUSE [BECOME [y ⟨STATE⟩]]]`. -/
+abbrev causedState (c : Template .event) : Position (cause c achievement) .state :=
+  caused (become (here state))
 
 end Position
 
@@ -167,6 +177,18 @@ theorem exists_denoteAt_iff (p : Position t τ) :
 theorem denoteAt_le_denote_subterm (p : Position t τ) :
     denoteAt M θ P Q p y x ≤ p.subterm.denote M θ P Q (p.actor y x) x :=
   fun _ ⟨_, h⟩ ↦ h.denote_subterm p
+
+theorem denoteAt_become_le {t : Template .state} (π : Position t τ) :
+    denoteAt M θ P Q (.become π) y x ≤ denoteAt M θ P Q π y x :=
+  fun _ ⟨_, s, _, h⟩ ↦ ⟨s, h⟩
+
+theorem denoteAt_causing_le {c : Template .event} {e : Template σ} (π : Position c τ) :
+    denoteAt M θ P Q (.causing (e := e) π) y x ≤ denoteAt M θ P Q π y x :=
+  fun _ ⟨v, h, _⟩ ↦ ⟨v, h⟩
+
+theorem denoteAt_caused_le {c : Template .event} {e : Template σ} (π : Position e τ) :
+    denoteAt M θ P Q (.caused (c := c) π) y x ≤ denoteAt M θ P Q π x x :=
+  fun _ ⟨_, _, u, _, h⟩ ↦ ⟨u, h⟩
 
 /-- At its caused position, a causative of a change with an individual causer holds of a change
 into the root's state that an event of the causer causes. -/
