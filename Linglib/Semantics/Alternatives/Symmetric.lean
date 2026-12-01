@@ -16,15 +16,15 @@ both symmetric alternatives or neither.
 
 ## Main definitions
 
-* `Exhaustification.IsSymmetric`: two alternatives partition the assertion.
+* `Alternatives.IsSymmetric`: two alternatives partition the assertion.
 
 ## Main results
 
-* `Exhaustification.isSymmetric_iff_isCompl`: two alternatives below the assertion are symmetric
+* `Alternatives.isSymmetric_iff_isCompl`: two alternatives below the assertion are symmetric
   exactly when they are complements below it.
-* `Exhaustification.IsSymmetric.sdiff_eq`: the second alternative is the assertion without the
+* `Alternatives.IsSymmetric.sdiff_eq`: the second alternative is the assertion without the
   first.
-* `Exhaustification.IsSymmetric.mem_of_mem`: a Boolean subalgebra containing the assertion and
+* `Alternatives.IsSymmetric.mem_of_mem`: a Boolean subalgebra containing the assertion and
   one symmetric alternative contains the other.
 
 ## References
@@ -37,7 +37,7 @@ both symmetric alternatives or neither.
 
 @[expose] public section
 
-namespace Exhaustification
+namespace Alternatives
 
 variable {W : Type*} {s s₁ s₂ : Set W}
 
@@ -94,4 +94,4 @@ theorem isSymmetric_coe [DecidableEq W] (A B C : Finset W) :
     refine ⟨by rw [← Finset.coe_union, hu], ?_⟩
     exact Finset.disjoint_coe.2 (Finset.disjoint_iff_inter_eq_empty.2 hd)
 
-end Exhaustification
+end Alternatives

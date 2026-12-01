@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Exhaustification.Transfer
+public import Linglib.Semantics.Exhaustification.Embedded.Basic
 public import Linglib.Semantics.Quantifier.Counting
 
 /-!
