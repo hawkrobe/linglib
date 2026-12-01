@@ -2,7 +2,7 @@ module
 
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic
-public import Linglib.Syntax.WordOrder
+public import Linglib.Syntax.WordOrder.HeadDirection
 public import Linglib.Syntax.WordOrder.Domain
 public import Linglib.Core.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic

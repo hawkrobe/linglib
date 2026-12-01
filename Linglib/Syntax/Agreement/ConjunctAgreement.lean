@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.WordOrder
+public import Linglib.Syntax.WordOrder.HeadDirection
 
 /-!
 # Agreement with conjoined noun phrases
