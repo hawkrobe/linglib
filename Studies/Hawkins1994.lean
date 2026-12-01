@@ -3,6 +3,8 @@ module
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic
 public import Linglib.Syntax.WordOrder
+public import Linglib.Core.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Tactic.FieldSimp
@@ -17,21 +19,31 @@ public import Mathlib.Tactic.Ring
 The parser builds a phrasal mother as soon as it meets a word whose category determines it. A
 mother's constituent recognition domain runs from the word constructing its first immediate
 constituent to the word constructing its last, and Early Immediate Constituents prefers orders
-whose domains recognize the constituents in the fewest words. A domain read right to left [keeps
-its words in reverse order](##crd_mirror), so [the ratio of constituents to words cannot tell an
-order from its mirror image](##icToWord_mirror), while [the left-to-right ratio can](##ratios_5_3).
-Of a head over a phrase whose head has a complement, [the consistent orders score best, and the
-head kept leftmost beats the phrase kept leftmost](##leftToRight_binary_lt).
+whose domains recognize the constituents in the fewest words.
+
+A constituent enters the domain of its mother as the pair of the words before and after its
+constructing word. The domain of constituents $c, c_1, \dots, c_n, d$ then holds every word of
+the mother but those before the constructing word of $c$ and after that of $d$, so among the
+orders of given constituents the ratio of constituents to words is highest where the first has
+the most words before its constructing word and the last the most after it. For constituents
+constructed by their first word this is end weight, and for constituents constructed by their
+last word it is its mirror image. The left-to-right ratio scores the $i$-th constituent as $i$
+over the words of the domain up to it and takes the mean; for constituents constructed by their
+first word it is highest in the order of increasing length. A domain read right to left keeps its
+words in reverse order, so the ratio of constituents to words is the same for an order and its
+mirror image, while the left-to-right ratio is not: of a head over a phrase whose head has a
+complement, the consistent orders score best, and the head kept leftmost beats the phrase kept
+leftmost.
 
 ## Implementation notes
 
 * A constituent enters a domain as the words before and after its constructing word (`IC`).
   Phrase-structure trees over `PhraseStructure.Cat` give these numbers through Mother Node
-  Construction (`toIC`), with the constructing categories of p. 61; the schematic orders of
-  (3.16), printed as category strings, enter as constituents directly.
+  Construction (`toIC`), with the constructing categories the book lists; its schematic orders,
+  printed as category strings, enter as constituents directly.
 * Ratios are exact rationals; the book prints them as rounded percentages.
 * The ratio of constituents to non-terminal nodes is not formalized: the book uses the ratio to
-  words as its shorthand (p. 75).
+  words as its shorthand.
 
 ## References
 
@@ -64,6 +76,10 @@ def words (c : IC) : ℕ := c.pre + 1 + c.post
 /-- A constituent read right to left. -/
 def mirror (c : IC) : IC := ⟨c.post, c.pre⟩
 
+@[simp] theorem mirror_mirror (c : IC) : c.mirror.mirror = c := rfl
+
+theorem mirror_involutive : Function.Involutive mirror := mirror_mirror
+
 @[simp] theorem pre_mirror (c : IC) : c.mirror.pre = c.post := rfl
 
 @[simp] theorem post_mirror (c : IC) : c.mirror.post = c.pre := rfl
@@ -77,6 +93,14 @@ end IC
 def mirror (l : List IC) : List IC := (l.map IC.mirror).reverse
 
 @[simp] theorem length_mirror (l : List IC) : (mirror l).length = l.length := by simp [mirror]
+
+@[simp] theorem mirror_mirror (l : List IC) : mirror (mirror l) = l := by
+  simp [mirror, Function.comp_def]
+
+theorem mirror_involutive : Function.Involutive mirror := mirror_mirror
+
+theorem mirror_append (l l' : List IC) : mirror (l ++ l') = mirror l' ++ mirror l := by
+  simp [mirror]
 
 /-- The words each constituent after the first contributes to the recognition domain: all its
 words, but for the last only those up to its constructing word. -/
@@ -95,11 +119,13 @@ def crd : List IC → List ℕ
 /-- (3.13) The ratio of immediate constituents to the words of the recognition domain. -/
 def icToWord (l : List IC) : ℚ := l.length / (crd l).sum
 
+/-- The words of the recognition domain up to the last one its `i`-th constituent dominates. -/
+def wordsUpTo (l : List IC) (i : ℕ) : ℕ := ((crd l).take i).sum
+
 /-- (3.15) The left-to-right ratio: the `i`-th constituent scores `i` over the words of the domain
 up to the last of them it dominates, and the domain scores the mean. -/
 def leftToRight (l : List IC) : ℚ :=
-  ((List.range l.length).map fun (i : ℕ) ↦
-    ((i : ℚ) + 1) / (((crd l).take (i + 1)).sum : ℚ)).sum / l.length
+  (∑ i ∈ Finset.range l.length, ((i : ℚ) + 1) / wordsUpTo l (i + 1)) / l.length
 
 private theorem crdTail_concat (l : List IC) (c : IC) :
     crdTail (l ++ [c]) = l.map IC.words ++ [c.pre + 1] := by
@@ -110,13 +136,25 @@ private theorem crdTail_concat (l : List IC) (c : IC) :
     | nil => rfl
     | cons e l => simp only [List.cons_append, crdTail] at ih ⊢; rw [ih]; rfl
 
-private theorem crd_cons_concat (c d : IC) (l : List IC) :
+theorem crd_cons_concat (c d : IC) (l : List IC) :
     crd (c :: (l ++ [d])) = (c.post + 1) :: (l.map IC.words ++ [d.pre + 1]) := by
   cases l with
   | nil => rfl
   | cons e l => rw [List.cons_append, crd, ← List.cons_append, crdTail_concat]
 
-/-- A recognition domain read right to left contributes its words in reverse order. -/
+-- the domain leaves out the words before the first constructing word and after the last
+theorem sum_crd_cons_concat (c d : IC) (l : List IC) :
+    (crd (c :: (l ++ [d]))).sum + (c.pre + d.post) = ((c :: (l ++ [d])).map IC.words).sum := by
+  simp only [crd_cons_concat, List.sum_cons, List.sum_append, List.map_cons, List.map_append,
+    List.map_nil, List.sum_nil, IC.words]
+  omega
+
+theorem wordsUpTo_succ_pos {l : List IC} (hl : l ≠ []) (i : ℕ) : 0 < wordsUpTo l (i + 1) := by
+  rcases l with _ | ⟨c, _ | ⟨d, l⟩⟩
+  · exact absurd rfl hl
+  all_goals simp [wordsUpTo, crd]
+
+-- a recognition domain read right to left contributes its words in reverse order
 theorem crd_mirror (l : List IC) : crd (mirror l) = (crd l).reverse := by
   rcases l with _ | ⟨c, l⟩
   · rfl
@@ -131,6 +169,82 @@ theorem crd_mirror (l : List IC) : crd (mirror l) = (crd l).reverse := by
 -- (3.13) is blind to the direction of reading
 theorem icToWord_mirror (l : List IC) : icToWord (mirror l) = icToWord l := by
   simp only [icToWord, length_mirror, crd_mirror, List.sum_reverse]
+
+/-! ### The best orders of given constituents -/
+
+section Perm
+
+variable {c d c' d' : IC} {l l' : List IC}
+
+theorem sum_crd_le_sum_crd_iff (h : (c :: (l ++ [d])).Perm (c' :: (l' ++ [d']))) :
+    (crd (c :: (l ++ [d]))).sum ≤ (crd (c' :: (l' ++ [d']))).sum ↔
+      c'.pre + d'.post ≤ c.pre + d.post := by
+  have h₁ := sum_crd_cons_concat c d l
+  have h₂ := sum_crd_cons_concat c' d' l'
+  rw [(h.map IC.words).sum_eq] at h₁
+  omega
+
+/-- (3.14): of two orders of the same constituents, the ratio of constituents to words prefers the
+one whose first constituent has more words before its constructing word and whose last has more
+after it, taken together. Constituents constructed by their first word are best ordered with the
+longest last, and those constructed by their last word with the longest first. -/
+theorem icToWord_le_icToWord_iff (h : (c :: (l ++ [d])).Perm (c' :: (l' ++ [d']))) :
+    icToWord (c' :: (l' ++ [d'])) ≤ icToWord (c :: (l ++ [d])) ↔
+      c'.pre + d'.post ≤ c.pre + d.post := by
+  have hpos (c d : IC) (l : List IC) : (0 : ℚ) < ((crd (c :: (l ++ [d]))).sum : ℕ) := by
+    rw [crd_cons_concat, List.sum_cons]
+    positivity
+  rw [← sum_crd_le_sum_crd_iff h, icToWord, icToWord, h.length_eq,
+    div_le_div_iff_of_pos_left (by simp; positivity) (hpos ..) (hpos ..), Nat.cast_le]
+
+end Perm
+
+theorem crd_of_pre_eq_zero {l : List IC} (hl : l ≠ []) (h : ∀ c ∈ l, c.pre = 0) :
+    crd l = l.dropLast.map IC.words ++ [1] := by
+  rcases l with _ | ⟨c, l⟩
+  · exact absurd rfl hl
+  rcases l.eq_nil_or_concat with rfl | ⟨l, d, rfl⟩
+  · rfl
+  have e : (c :: (l ++ [d])).dropLast = c :: l := by rw [← List.cons_append, List.dropLast_concat]
+  rw [List.concat_eq_append, crd_cons_concat, e, List.map_cons, List.cons_append, h d (by simp),
+    IC.words, h c (by simp), zero_add, add_comm]
+
+section Sorted
+
+variable {l l' : List IC}
+
+-- every initial stretch of the domain is shortest in the order of increasing length
+theorem wordsUpTo_le_of_pairwise (h : l.Perm l') (hpre : ∀ c ∈ l, c.pre = 0)
+    (hs : l.Pairwise (·.words ≤ ·.words)) (i : ℕ) : wordsUpTo l i ≤ wordsUpTo l' i := by
+  rcases eq_or_ne l [] with rfl | hl
+  · rw [h.nil_eq]
+  have hl' : l' ≠ [] := fun e ↦ hl (List.perm_nil.1 (e ▸ h))
+  rw [wordsUpTo, wordsUpTo, crd_of_pre_eq_zero hl hpre,
+    crd_of_pre_eq_zero hl' fun c hc ↦ hpre c (h.mem_iff.2 hc), List.take_append, List.take_append,
+    List.sum_append, List.sum_append, List.length_map, List.length_map, List.length_dropLast,
+    List.length_dropLast, h.length_eq, List.map_dropLast, List.map_dropLast,
+    List.dropLast_eq_take, List.dropLast_eq_take, List.length_map, List.length_map, h.length_eq,
+    List.take_take, List.take_take]
+  exact Nat.add_le_add_right ((List.pairwise_map.2 hs).sum_take_le_sum_take_of_perm
+    (h.map _) _) _
+
+/-- (3.15): constituents constructed by their first word score highest left to right in the order
+of increasing length. -/
+theorem leftToRight_le_of_pairwise (h : l.Perm l') (hpre : ∀ c ∈ l, c.pre = 0)
+    (hs : l.Pairwise (·.words ≤ ·.words)) : leftToRight l' ≤ leftToRight l := by
+  rcases eq_or_ne l [] with rfl | hl
+  · rw [h.nil_eq]
+  rw [leftToRight, leftToRight, h.length_eq]
+  gcongr with i
+  · exact_mod_cast wordsUpTo_succ_pos hl i
+  · exact_mod_cast wordsUpTo_le_of_pairwise h hpre hs (i + 1)
+
+-- constituents constructed by their last word score higher with the longest first
+theorem leftToRight_lt_of_post_eq_zero :
+    leftToRight [⟨0, 0⟩, ⟨1, 0⟩, ⟨3, 0⟩] < leftToRight [⟨3, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩] := by
+  norm_num [leftToRight, wordsUpTo, crd, crdTail, IC.words, Finset.sum_range_succ]
+
+end Sorted
 
 /-! ### Mother Node Construction -/
 
@@ -172,7 +286,7 @@ def ics (t : PhraseStructure.Tree Cat W) : Option (List IC) := t.children.mapM t
 
 theorem leftToRight_pair (x y : IC) :
     leftToRight [x, y] = (1 / (x.post + 1) + 2 / (x.post + 1 + (y.pre + 1))) / 2 := by
-  norm_num [leftToRight, crd, crdTail, List.range_succ]
+  norm_num [leftToRight, wordsUpTo, crd, crdTail, Finset.sum_range_succ]
 
 /-- (3.16'): of three noun-phrase domains of six words with a four-word clause, the order with the
 single-word constituents first scores 83.3%, the clause between them 63.3%, and the clause first
@@ -180,7 +294,8 @@ single-word constituents first scores 83.3%, the clause between them 63.3%, and 
 theorem leftToRight_3_16 :
     leftToRight [⟨0, 0⟩, ⟨0, 0⟩, ⟨3, 0⟩] = 5 / 6 ∧ leftToRight [⟨0, 0⟩, ⟨3, 0⟩, ⟨0, 0⟩] = 19 / 30 ∧
       leftToRight [⟨0, 3⟩, ⟨0, 0⟩, ⟨0, 0⟩] = 23 / 60 := by
-  refine ⟨?_, ?_, ?_⟩ <;> norm_num [leftToRight, crd, crdTail, IC.words, List.range_succ]
+  refine ⟨?_, ?_, ?_⟩ <;>
+    norm_num [leftToRight, wordsUpTo, crd, crdTail, IC.words, Finset.sum_range_succ]
 
 /-! ### A head over a phrase, (3.22) -/
 
