@@ -61,6 +61,16 @@
           "name": "patient",
           "label": "patient",
           "doc": "the patient"
+        },
+        {
+          "name": "recipient",
+          "label": "recipient",
+          "doc": "the recipient of a verb of giving"
+        },
+        {
+          "name": "theme",
+          "label": "theme",
+          "doc": "the theme of a verb of giving"
         }
       ]
     }
@@ -492,6 +502,102 @@
         ["f6", "a"]
       ],
       "comment": "Grammatical, unlike Chi-Mwi:ni (56d): Kinyarwanda passive independently promotes either postverbal NP of a double-object verb (Baker's (58)), so this is not a Mirror Principle counterexample.",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker1985_kinyarwanda_58a",
+      "source": {"bibkey": "kimenyi-1980", "paperLabel": "(58a)"},
+      "reportedIn": {"bibkey": "baker-1985", "paperLabel": "(58a)"},
+      "language": "kiny1244",
+      "primaryText": "Umugabo y-a-haa-ye umugore igitabo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Umugabo", "man"], ["y-a-haa-ye", "SP-PST-give-ASP"], ["umugore", "woman"], ["igitabo", "book"]
+      ],
+      "translation": "The man gave the woman the book.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "give"],
+        ["valence", "ditransitive"],
+        ["m1", "SP"],
+        ["f1", "y"],
+        ["m2", "PST"],
+        ["f2", "a"],
+        ["m3", "give"],
+        ["f3", "haa"],
+        ["m4", "ASP"],
+        ["f4", "ye"]
+      ],
+      "comment": "Baker gives (58) without a separate citation, within the Kinyarwanda discussion he attributes to Kimenyi (1980).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker1985_kinyarwanda_58b",
+      "source": {"bibkey": "kimenyi-1980", "paperLabel": "(58b)"},
+      "reportedIn": {"bibkey": "baker-1985", "paperLabel": "(58b)"},
+      "language": "kiny1244",
+      "primaryText": "Igitabo cy-a-haa-w-e umugore n'umugabo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Igitabo", "book"], ["cy-a-haa-w-e", "SP-PST-give-PASS-ASP"], ["umugore", "woman"], ["n'umugabo", "by-man"]
+      ],
+      "translation": "The book was given to the woman by the man.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "give"],
+        ["valence", "ditransitive"],
+        ["surfaceSubject", "theme"],
+        ["m1", "SP"],
+        ["f1", "cy"],
+        ["m2", "PST"],
+        ["f2", "a"],
+        ["m3", "give"],
+        ["f3", "haa"],
+        ["m4", "PASS"],
+        ["f4", "w"],
+        ["m5", "ASP"],
+        ["f5", "e"]
+      ],
+      "comment": "Baker gives (58) without a separate citation, within the Kinyarwanda discussion he attributes to Kimenyi (1980).",
+      "verified": "page-image"
+    },
+    {
+      "id": "baker1985_kinyarwanda_58c",
+      "source": {"bibkey": "kimenyi-1980", "paperLabel": "(58c)"},
+      "reportedIn": {"bibkey": "baker-1985", "paperLabel": "(58c)"},
+      "language": "kiny1244",
+      "primaryText": "Umugore y-a-haa-w-e igitabo n'umugabo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Umugore", "woman"], ["y-a-haa-w-e", "SP-PST-give-PASS-ASP"], ["igitabo", "book"], ["n'umugabo", "by-man"]
+      ],
+      "translation": "The woman was given the book by the man.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["root", "give"],
+        ["valence", "ditransitive"],
+        ["surfaceSubject", "recipient"],
+        ["m1", "SP"],
+        ["f1", "y"],
+        ["m2", "PST"],
+        ["f2", "a"],
+        ["m3", "give"],
+        ["f3", "haa"],
+        ["m4", "PASS"],
+        ["f4", "w"],
+        ["m5", "ASP"],
+        ["f5", "e"]
+      ],
+      "comment": "Baker gives (58) without a separate citation, within the Kinyarwanda discussion he attributes to Kimenyi (1980).",
       "verified": "page-image"
     }
   ]

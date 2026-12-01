@@ -212,7 +212,52 @@ def kinyarwanda_57d : Datum :=
     readings := []
     paperFeatures := [("root", "write"), ("valence", "transitive"), ("surfaceSubject", "patient"), ("m1", "SP"), ("f1", "i"), ("m2", "PRS"), ("f2", "ra"), ("m3", "write"), ("f3", "andik"), ("m4", "INSTR"), ("f4", "iish"), ("m5", "PASS"), ("f5", "w"), ("m6", "ASP"), ("f6", "a")] }
 
-def all : List Datum := [chamorro_15a, chamorro_15b, chamorro_15c, chamorro_25, quechua_39a, quechua_39b, bemba_49a, bemba_49b, huichol_55, chimwiini_56c, chimwiini_56d, kinyarwanda_57c, kinyarwanda_57d]
+def kinyarwanda_58a : Datum :=
+  { id := "baker1985_kinyarwanda_58a"
+    source := ⟨"kimenyi-1980", "(58a)"⟩
+    reportedIn := some ⟨"baker-1985", "(58a)"⟩
+    language := "kiny1244"
+    primaryText := "Umugabo y-a-haa-ye umugore igitabo."
+    glossedTokens := [("Umugabo", "man"), ("y-a-haa-ye", "SP-PST-give-ASP"), ("umugore", "woman"), ("igitabo", "book")]
+    glossedWords := [⟨['U', 'm', 'u', 'g', 'a', 'b', 'o'], ['m', 'a', 'n'], [⟨['U', 'm', 'u', 'g', 'a', 'b', 'o'], ['m', 'a', 'n'], none⟩]⟩, ⟨['y', '-', 'a', '-', 'h', 'a', 'a', '-', 'y', 'e'], ['S', 'P', '-', 'P', 'S', 'T', '-', 'g', 'i', 'v', 'e', '-', 'A', 'S', 'P'], [⟨['y'], ['S', 'P'], none⟩, ⟨['a'], ['P', 'S', 'T'], some '-'⟩, ⟨['h', 'a', 'a'], ['g', 'i', 'v', 'e'], some '-'⟩, ⟨['y', 'e'], ['A', 'S', 'P'], some '-'⟩]⟩, ⟨['u', 'm', 'u', 'g', 'o', 'r', 'e'], ['w', 'o', 'm', 'a', 'n'], [⟨['u', 'm', 'u', 'g', 'o', 'r', 'e'], ['w', 'o', 'm', 'a', 'n'], none⟩]⟩, ⟨['i', 'g', 'i', 't', 'a', 'b', 'o'], ['b', 'o', 'o', 'k'], [⟨['i', 'g', 'i', 't', 'a', 'b', 'o'], ['b', 'o', 'o', 'k'], none⟩]⟩]
+    lgrConformance := some .morphemeAligned
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("root", "give"), ("valence", "ditransitive"), ("m1", "SP"), ("f1", "y"), ("m2", "PST"), ("f2", "a"), ("m3", "give"), ("f3", "haa"), ("m4", "ASP"), ("f4", "ye")] }
+
+def kinyarwanda_58b : Datum :=
+  { id := "baker1985_kinyarwanda_58b"
+    source := ⟨"kimenyi-1980", "(58b)"⟩
+    reportedIn := some ⟨"baker-1985", "(58b)"⟩
+    language := "kiny1244"
+    primaryText := "Igitabo cy-a-haa-w-e umugore n'umugabo."
+    glossedTokens := [("Igitabo", "book"), ("cy-a-haa-w-e", "SP-PST-give-PASS-ASP"), ("umugore", "woman"), ("n'umugabo", "by-man")]
+    glossedWords := [⟨['I', 'g', 'i', 't', 'a', 'b', 'o'], ['b', 'o', 'o', 'k'], [⟨['I', 'g', 'i', 't', 'a', 'b', 'o'], ['b', 'o', 'o', 'k'], none⟩]⟩, ⟨['c', 'y', '-', 'a', '-', 'h', 'a', 'a', '-', 'w', '-', 'e'], ['S', 'P', '-', 'P', 'S', 'T', '-', 'g', 'i', 'v', 'e', '-', 'P', 'A', 'S', 'S', '-', 'A', 'S', 'P'], [⟨['c', 'y'], ['S', 'P'], none⟩, ⟨['a'], ['P', 'S', 'T'], some '-'⟩, ⟨['h', 'a', 'a'], ['g', 'i', 'v', 'e'], some '-'⟩, ⟨['w'], ['P', 'A', 'S', 'S'], some '-'⟩, ⟨['e'], ['A', 'S', 'P'], some '-'⟩]⟩, ⟨['u', 'm', 'u', 'g', 'o', 'r', 'e'], ['w', 'o', 'm', 'a', 'n'], [⟨['u', 'm', 'u', 'g', 'o', 'r', 'e'], ['w', 'o', 'm', 'a', 'n'], none⟩]⟩, ⟨['n', '\'', 'u', 'm', 'u', 'g', 'a', 'b', 'o'], ['b', 'y', '-', 'm', 'a', 'n'], []⟩]
+    lgrConformance := some .wordAligned
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("root", "give"), ("valence", "ditransitive"), ("surfaceSubject", "theme"), ("m1", "SP"), ("f1", "cy"), ("m2", "PST"), ("f2", "a"), ("m3", "give"), ("f3", "haa"), ("m4", "PASS"), ("f4", "w"), ("m5", "ASP"), ("f5", "e")] }
+
+def kinyarwanda_58c : Datum :=
+  { id := "baker1985_kinyarwanda_58c"
+    source := ⟨"kimenyi-1980", "(58c)"⟩
+    reportedIn := some ⟨"baker-1985", "(58c)"⟩
+    language := "kiny1244"
+    primaryText := "Umugore y-a-haa-w-e igitabo n'umugabo."
+    glossedTokens := [("Umugore", "woman"), ("y-a-haa-w-e", "SP-PST-give-PASS-ASP"), ("igitabo", "book"), ("n'umugabo", "by-man")]
+    glossedWords := [⟨['U', 'm', 'u', 'g', 'o', 'r', 'e'], ['w', 'o', 'm', 'a', 'n'], [⟨['U', 'm', 'u', 'g', 'o', 'r', 'e'], ['w', 'o', 'm', 'a', 'n'], none⟩]⟩, ⟨['y', '-', 'a', '-', 'h', 'a', 'a', '-', 'w', '-', 'e'], ['S', 'P', '-', 'P', 'S', 'T', '-', 'g', 'i', 'v', 'e', '-', 'P', 'A', 'S', 'S', '-', 'A', 'S', 'P'], [⟨['y'], ['S', 'P'], none⟩, ⟨['a'], ['P', 'S', 'T'], some '-'⟩, ⟨['h', 'a', 'a'], ['g', 'i', 'v', 'e'], some '-'⟩, ⟨['w'], ['P', 'A', 'S', 'S'], some '-'⟩, ⟨['e'], ['A', 'S', 'P'], some '-'⟩]⟩, ⟨['i', 'g', 'i', 't', 'a', 'b', 'o'], ['b', 'o', 'o', 'k'], [⟨['i', 'g', 'i', 't', 'a', 'b', 'o'], ['b', 'o', 'o', 'k'], none⟩]⟩, ⟨['n', '\'', 'u', 'm', 'u', 'g', 'a', 'b', 'o'], ['b', 'y', '-', 'm', 'a', 'n'], []⟩]
+    lgrConformance := some .wordAligned
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("root", "give"), ("valence", "ditransitive"), ("surfaceSubject", "recipient"), ("m1", "SP"), ("f1", "y"), ("m2", "PST"), ("f2", "a"), ("m3", "give"), ("f3", "haa"), ("m4", "PASS"), ("f4", "w"), ("m5", "ASP"), ("f5", "e")] }
+
+def all : List Datum := [chamorro_15a, chamorro_15b, chamorro_15c, chamorro_25, quechua_39a, quechua_39b, bemba_49a, bemba_49b, huichol_55, chimwiini_56c, chimwiini_56d, kinyarwanda_57c, kinyarwanda_57d, kinyarwanda_58a, kinyarwanda_58b, kinyarwanda_58c]
 
 /-- The subject the verb agrees with. -/
 inductive AgreementController where
@@ -250,10 +295,15 @@ inductive SurfaceSubject where
   | appliedObject
   /-- patient: the patient -/
   | patient
+  /-- recipient: the recipient of a verb of giving -/
+  | recipient
+  /-- theme: the theme of a verb of giving -/
+  | theme
   deriving DecidableEq, Repr, Fintype
 
 /-- The value a row records under `surfaceSubject`. -/
 def surfaceSubject (e : Datum) : Option SurfaceSubject :=
-  e.parse? "surfaceSubject" [("applied object", .appliedObject), ("patient", .patient)]
+  e.parse? "surfaceSubject" [("applied object", .appliedObject), ("patient", .patient), ("recipient", .recipient),
+    ("theme", .theme)]
 
 end Baker1985.Examples

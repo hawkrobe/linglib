@@ -21,7 +21,8 @@ causative links the root's agent and patient while a causative inside a reciproc
 causer to the patient in Quechua but to the agent in Bemba, whose causative makes the old
 subject the object; and why an applied argument becomes the passive subject only with the
 applied affix inside the passive affix, so that the patient-subject reading is out in
-Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object independently.
+Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object independently:
+the passives of *give* with either object as subject fix that setting.
 
 Baker argues (§6) that the principle should not be stipulated but follow from an architecture
 in which the morphological and the syntactic effect of a process are one thing. A
@@ -171,12 +172,14 @@ theorem applicativeOf_isValencyIncreasing :
 /-! ### Participants and stages -/
 
 /-- The nominals a clause may host are the root's agent and patient, NP1 and NP2 of the paper's
-schemas, the oblique an applicative promotes, NP3, and the causer a causative introduces. -/
+schemas, the oblique an applicative promotes, NP3, the causer a causative introduces, and the
+recipient of a verb of giving. -/
 inductive Arg
   | agent
   | patient
   | applied
   | causer
+  | recipient
   deriving DecidableEq, Repr
 
 /-- A derivational stage over the paper's participants. -/
@@ -371,10 +374,17 @@ def derivation (r : Datum) : Derivation :=
 /-- A row's processes in order of application. -/
 def processes (r : Datum) : List Process := (derivation r).map (·.1)
 
+/-- The initial stage of a verb of giving has the agent as subject, the recipient as first
+object and the theme, here the patient, as second (58a). -/
+def initialGive : Stage where
+  frame := .np_np
+  slots := [(.agent, .external), (.recipient, .complement 0), (.patient, .complement 1)]
+
 /-- A row's initial stage is transitive as recorded, with an oblique when an applicative
-applies. -/
+applies, or that of a verb of giving. -/
 def initialOf (r : Datum) : Stage :=
-  initial (r.feature? "valence" = some "transitive") (.applicative ∈ processes r)
+  if r.feature? "valence" = some "ditransitive" then initialGive
+  else initial (r.feature? "valence" = some "transitive") (.applicative ∈ processes r)
 
 /-- In a row's language settings, Chamorro, Bemba, Huichol and Chi-Mwi:ni have the Chamorro
 causative and Quechua its own, and Kinyarwanda's passive reaches a second object. -/
@@ -443,7 +453,8 @@ theorem rows_links :
 def surfaceSubject? (r : Datum) : Option Arg :=
   (Examples.surfaceSubject r).map fun
     | .appliedObject => .applied
-    | .patient => .patient
+    | .patient | .theme => .patient
+    | .recipient => .recipient
 
 /-- A passive of an applicative is acceptable exactly when some run of the affix order makes
 the reported argument the subject: the applied object everywhere, the patient only in
@@ -453,5 +464,14 @@ theorem rows_subject :
       (r.judgment = .acceptable ↔
         ∃ st ∈ outcomes g (processes r) (initialOf r), st.subjects = [a]) := by
   decide +kernel
+
+-- (58): the passives of *give* with either object as subject are derived exactly by the
+-- grammars whose passive reaches a second object, the setting under which (57d) is derived
+theorem passiveSecond_iff_give_passives (g : Grammar) :
+    (∀ r ∈ [Examples.kinyarwanda_58b, Examples.kinyarwanda_58c], ∀ a ∈ surfaceSubject? r,
+        ∃ st ∈ outcomes g (processes r) (initialOf r), st.subjects = [a]) ↔
+      g.passiveSecond = true := by
+  rcases g with ⟨c, ps⟩
+  cases c <;> cases ps <;> decide +kernel
 
 end Baker1985
