@@ -13,21 +13,33 @@ images of all the alternatives verified by some world of `φ`. Then, over finite
 alternatives, an alternative is innocently excludable for `φ` exactly when its image is innocently
 excludable for `φ'`.
 
-Possibility along an accessibility relation `R` is such a map when every point is the only point
-some world accesses: the alternatives of `R.preimage φ` are the `R.preimage a`, and the innocently
-excludable ones are the images of those of `φ`. Necessity is not. When some world accesses exactly
-the points of `φ`, that world verifies only the alternatives `R.core a` that `R.core φ` entails, so
-exhaustification is consistent and every other alternative is innocently excludable.
+A monotone map `ℓ` trivializes exclusion when some world verifies `ℓ φ` and only the alternatives
+`ℓ a` with `φ ⊆ a`: exhaustification is then consistent, and an alternative is innocently
+excludable exactly when the prejacent does not entail it.
+
+Possibility along an accessibility relation `R` is a map of the first kind when every point is the
+only point some world accesses: the alternatives of `R.preimage φ` are the `R.preimage a`, and the
+innocently excludable ones are the images of those of `φ`. Relations with this property are closed
+under composition, so the same holds of iterated possibility. Necessity is a map of the second
+kind when some world accesses exactly the points of `φ`, and so are possibility over necessity and
+necessity over possibility on frames with the corresponding worlds.
 
 ## Main results
 
 * `Exhaustification.mem_IE_image_iff`: innocent excludability along a map of alternatives.
+* `Exhaustification.mem_IE_image_iff_not_subset`: under a monotone map with a world verifying only
+  the entailed alternatives, an alternative is innocently excludable iff the prejacent does not
+  entail it.
 * `Exhaustification.mem_IE_image_preimage_iff`: a possibility alternative is innocently excludable
   iff the alternative is.
 * `Exhaustification.mem_exhIE_image_preimage_iff`: innocent exclusion of a possibility statement
   denies the possibility of each innocently excludable alternative.
-* `Exhaustification.mem_IE_image_core_iff`: a necessity alternative is innocently excludable iff
-  the prejacent does not entail the alternative.
+* `Exhaustification.exists_forall_comp_iff_eq`: the frame condition of the possibility case is
+  closed under composition of relations.
+* `Exhaustification.mem_IE_image_core_iff`, `Exhaustification.mem_IE_image_preimage_core_iff`,
+  `Exhaustification.mem_IE_image_core_preimage_iff`: a necessity alternative, a possibly-necessary
+  one and a necessarily-possible one are innocently excludable iff the prejacent does not entail
+  the alternative.
 
 ## Implementation notes
 
@@ -37,6 +49,8 @@ exhaustification is consistent and every other alternative is innocently excluda
 * The hypothesis on `R` in the possibility case says that the frame has, for each point, a world
   accessing that point alone. It holds when worlds are sets of points and a world accesses its
   members.
+* Iterated possibility and iterated necessity are possibility and necessity along the composite
+  relation, by `SetRel.preimage_comp` and `SetRel.core_comp`.
 
 ## References
 
@@ -84,6 +98,30 @@ theorem mem_IE_image_iff {φ' : Set World'} {ℓ : Set World → Set World'} (hf
       exact huw b hb (altLE_iff.1 hu₀u b hb ((hw₀u₀ b hb).1 hw₀b))
     exact h hu₀ ((hw₀u₀ a ha).1 (altLE_iff.1 hle _ (mem_image_of_mem ℓ ha) hwa))
 
+/-! ### A world verifying only the entailed alternatives -/
+
+section Entailed
+
+variable {ℓ : Set World → Set World'} {w : World'}
+
+/-- A world of `ℓ φ` verifying only the images of the alternatives that `φ` entails survives
+exhaustification, when `ℓ` is monotone. -/
+theorem mem_exh_image_of_forall_subset (hℓ : Monotone ℓ) (hwφ : w ∈ ℓ φ)
+    (hw : ∀ b ∈ ALT, w ∈ ℓ b → φ ⊆ b) : w ∈ exh (ℓ '' ALT) (ℓ φ) := by
+  refine ⟨hwφ, ?_⟩
+  rintro _ ⟨b, hb, rfl⟩ hwb
+  exact hℓ (hw b hb hwb)
+
+/-- Under a monotone map with a world verifying only the images of the entailed alternatives, an
+alternative's image is innocently excludable iff the prejacent does not entail the alternative. -/
+theorem mem_IE_image_iff_not_subset (hℓ : Monotone ℓ) (hwφ : w ∈ ℓ φ)
+    (hw : ∀ b ∈ ALT, w ∈ ℓ b → φ ⊆ b) (ha : a ∈ ALT) :
+    ℓ a ∈ IE (ℓ '' ALT) (ℓ φ) ↔ ¬ φ ⊆ a := by
+  rw [mem_IE_iff_not_subset ⟨w, mem_exh_image_of_forall_subset hℓ hwφ hw⟩ (mem_image_of_mem _ ha)]
+  exact not_congr ⟨fun h ↦ hw a ha (h hwφ), fun h ↦ hℓ h⟩
+
+end Entailed
+
 /-! ### Possibility -/
 
 section Preimage
@@ -113,6 +151,16 @@ theorem mem_exhIE_image_preimage_iff (hR : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v =
 
 end Preimage
 
+/-- If every point is the only point some world accesses along each of two relations, the same
+holds along their composite. -/
+theorem exists_forall_comp_iff_eq {R : SetRel W World'} {S : SetRel World' World}
+    (hR : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v = u) (hS : ∀ u, ∃ w, ∀ v, w ~[S] v ↔ v = u) (u : World) :
+    ∃ w, ∀ v, w ~[R ○ S] v ↔ v = u := by
+  obtain ⟨w', hw'⟩ := hS u
+  obtain ⟨w, hw⟩ := hR w'
+  exact ⟨w, fun v ↦ ⟨fun ⟨b, hb, hbv⟩ ↦ (hw' v).1 ((hw b).1 hb ▸ hbv),
+    fun h ↦ ⟨w', (hw w').2 rfl, (hw' v).2 h⟩⟩⟩
+
 /-! ### Necessity -/
 
 section Core
@@ -121,23 +169,56 @@ variable (R : SetRel W World) {w : W}
 
 /-- A world accessing exactly the points of the prejacent verifies only the necessity alternatives
 that the necessity of the prejacent entails. -/
-theorem mem_exh_image_core (hw : ∀ v, w ~[R] v ↔ v ∈ φ) : w ∈ exh (R.core '' ALT) (R.core φ) := by
-  refine ⟨fun v hv ↦ (hw v).1 hv, ?_⟩
-  rintro _ ⟨a, -, rfl⟩ hwa
-  exact R.core_mono fun v hv ↦ hwa ((hw v).2 hv)
+theorem mem_exh_image_core (hw : ∀ v, w ~[R] v ↔ v ∈ φ) : w ∈ exh (R.core '' ALT) (R.core φ) :=
+  mem_exh_image_of_forall_subset R.core_mono (fun v hv ↦ (hw v).1 hv)
+    fun _ _ hwb v hv ↦ hwb ((hw v).2 hv)
 
 /-- Where some world accesses exactly the points of the prejacent, a necessity alternative is
 innocently excludable iff the prejacent does not entail the alternative. -/
 theorem mem_IE_image_core_iff (hw : ∀ v, w ~[R] v ↔ v ∈ φ) (ha : a ∈ ALT) :
-    R.core a ∈ IE (R.core '' ALT) (R.core φ) ↔ ¬ φ ⊆ a := by
-  rw [mem_IE_iff_not_subset ⟨w, mem_exh_image_core R hw⟩ (mem_image_of_mem _ ha)]
-  exact not_congr ⟨fun h v hv ↦ h (fun v' hv' ↦ (hw v').1 hv') ((hw v).2 hv),
-    fun h ↦ R.core_mono h⟩
+    R.core a ∈ IE (R.core '' ALT) (R.core φ) ↔ ¬ φ ⊆ a :=
+  mem_IE_image_iff_not_subset R.core_mono (fun v hv ↦ (hw v).1 hv)
+    (fun _ _ hwb v hv ↦ hwb ((hw v).2 hv)) ha
 
 theorem exhIE_image_core (hw : ∀ v, w ~[R] v ↔ v ∈ φ) :
     exhᴵᴱ (R.core '' ALT) (R.core φ) = exh (R.core '' ALT) (R.core φ) :=
   exhIE_eq_exh_of_nonempty _ _ ⟨w, mem_exh_image_core R hw⟩
 
 end Core
+
+/-! ### Possibility over necessity and necessity over possibility -/
+
+section Mixed
+
+variable {R : SetRel W World'} {S : SetRel World' World} {w : W}
+
+/-- Where some world accesses a single world, which accesses exactly the points of the prejacent,
+a possibly-necessary alternative is innocently excludable iff the prejacent does not entail the
+alternative. -/
+theorem mem_IE_image_preimage_core_iff {w' : World'} (hw : ∀ v, w ~[R] v ↔ v = w')
+    (hw' : ∀ u, w' ~[S] u ↔ u ∈ φ) (ha : a ∈ ALT) :
+    R.preimage (S.core a) ∈ IE ((fun b ↦ R.preimage (S.core b)) '' ALT) (R.preimage (S.core φ)) ↔
+      ¬ φ ⊆ a := by
+  refine mem_IE_image_iff_not_subset (ℓ := fun b ↦ R.preimage (S.core b))
+    (fun _ _ h ↦ R.preimage_mono (S.core_mono h))
+    ⟨w', fun u hu ↦ (hw' u).1 hu, (hw w').2 rfl⟩ ?_ ha
+  rintro b - ⟨v, hv, hwv⟩ u hu
+  exact hv ((hw v).1 hwv ▸ (hw' u).2 hu)
+
+/-- Where some world accesses only worlds that access a point of the prejacent, and for each point
+of the prejacent accesses a world accessing that point alone, a necessarily-possible alternative
+is innocently excludable iff the prejacent does not entail the alternative. -/
+theorem mem_IE_image_core_preimage_iff (hw : ∀ v, w ~[R] v → ∃ u ∈ φ, v ~[S] u)
+    (hw' : ∀ u ∈ φ, ∃ v, w ~[R] v ∧ ∀ u', v ~[S] u' → u' = u) (ha : a ∈ ALT) :
+    R.core (S.preimage a) ∈ IE ((fun b ↦ R.core (S.preimage b)) '' ALT) (R.core (S.preimage φ)) ↔
+      ¬ φ ⊆ a := by
+  refine mem_IE_image_iff_not_subset (ℓ := fun b ↦ R.core (S.preimage b))
+    (fun _ _ h ↦ R.core_mono (S.preimage_mono h)) (fun v hv ↦ hw v hv) ?_ ha
+  intro b _ hwb u hu
+  obtain ⟨v, hwv, hv⟩ := hw' u hu
+  obtain ⟨u', hu', hvu'⟩ := hwb hwv
+  exact hv u' hvu' ▸ hu'
+
+end Mixed
 
 end Exhaustification
