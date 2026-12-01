@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Exhaustification.InnocentExclusion
+public import Linglib.Semantics.Exhaustification.InnocentInclusion
 public import Mathlib.Basic.Rel
 
 /-!
@@ -11,7 +11,8 @@ let `φ'` be a prejacent there. Suppose that every world of `φ` has a counterpa
 the images of exactly the alternatives it verifies, and that every world of `φ'` verifies the
 images of all the alternatives verified by some world of `φ`. Then, over finitely many
 alternatives, an alternative is innocently excludable for `φ` exactly when its image is innocently
-excludable for `φ'`.
+excludable for `φ'`. The same holds of innocent includability when the worlds of the two
+exhaustified prejacents match up, with the second condition reversed.
 
 A monotone map `ℓ` trivializes exclusion when some world verifies `ℓ φ` and only the alternatives
 `ℓ a` with `φ ⊆ a`: exhaustification is then consistent, and an alternative is innocently
@@ -26,10 +27,11 @@ necessity over possibility on frames with the corresponding worlds.
 
 ## Main results
 
-* `Exhaustification.mem_IE_image_iff`: innocent excludability along a map of alternatives.
-* `Exhaustification.mem_IE_image_iff_not_subset`: under a monotone map with a world verifying only
-  the entailed alternatives, an alternative is innocently excludable iff the prejacent does not
-  entail it.
+* `Exhaustification.mem_IE_image_iff`, `Exhaustification.mem_II_image_iff`: innocent excludability
+  and innocent includability along a map of alternatives.
+* `Exhaustification.mem_IE_image_iff_not_subset`, `Exhaustification.exhII_image_eq_exh`: under a
+  monotone map with a world verifying only the entailed alternatives, an alternative is innocently
+  excludable iff the prejacent does not entail it, and inclusion adds nothing.
 * `Exhaustification.mem_IE_image_preimage_iff`: a possibility alternative is innocently excludable
   iff the alternative is.
 * `Exhaustification.mem_exhIE_image_preimage_iff`: innocent exclusion of a possibility statement
@@ -58,6 +60,7 @@ necessity over possibility on frames with the corresponding worlds.
 
 * [fox-2007]
 * [spector-2016]
+* [bar-lev-fox-2020]
 -/
 
 @[expose] public section
@@ -100,6 +103,34 @@ theorem mem_IE_image_iff {φ' : Set World'} {ℓ : Set World → Set World'} (hf
       exact huw b hb (altLE_iff.1 hu₀u b hb ((hw₀u₀ b hb).1 hw₀b))
     exact h hu₀ ((hw₀u₀ a ha).1 (altLE_iff.1 hle _ (mem_image_of_mem ℓ ha) hwa))
 
+/-- Innocent includability along a map of alternatives. If every world of the exhaustified `φ`
+has a counterpart in the exhaustified `φ'` verifying the images of exactly its alternatives, and
+every world of the exhaustified `φ'` verifies only the images of the alternatives of some world of
+the exhaustified `φ`, then an alternative is innocently includable for `φ` iff its image is for
+`φ'`. -/
+theorem mem_II_image_iff {φ' : Set World'} {ℓ : Set World → Set World'} (hfin : ALT.Finite)
+    (h₁ : ∀ u ∈ exhᴵᴱ ALT φ, ∃ w ∈ exhᴵᴱ (ℓ '' ALT) φ', ∀ b ∈ ALT, w ∈ ℓ b ↔ u ∈ b)
+    (h₂ : ∀ w ∈ exhᴵᴱ (ℓ '' ALT) φ', ∃ u ∈ exhᴵᴱ ALT φ, ∀ b ∈ ALT, w ∈ ℓ b → u ∈ b)
+    (ha : a ∈ ALT) : ℓ a ∈ II (ℓ '' ALT) φ' ↔ a ∈ II ALT φ := by
+  have key := mem_IE_image_iff (ALT := compl '' ALT) (φ := exhᴵᴱ ALT φ)
+    (φ' := exhᴵᴱ (ℓ '' ALT) φ') (ℓ := fun c ↦ (ℓ cᶜ)ᶜ) (a := aᶜ) (hfin.image _) ?_ ?_
+    (mem_image_of_mem _ ha)
+  · rw [mem_II_iff_compl_mem_IE, mem_II_iff_compl_mem_IE, image_image]
+    rw [image_image] at key
+    simpa only [compl_compl] using key
+  · intro u hu
+    obtain ⟨w, hw, hwu⟩ := h₁ u hu
+    refine ⟨w, hw, ?_⟩
+    rintro _ ⟨b, hb, rfl⟩
+    rw [compl_compl]
+    exact not_congr (hwu b hb)
+  · intro w hw
+    obtain ⟨u, hu, huw⟩ := h₂ w hw
+    refine ⟨u, hu, ?_⟩
+    rintro _ ⟨b, hb, rfl⟩ hub
+    rw [compl_compl]
+    exact fun hwb ↦ hub (huw b hb hwb)
+
 /-! ### A world verifying only the entailed alternatives -/
 
 section Entailed
@@ -121,6 +152,12 @@ theorem mem_IE_image_iff_not_subset (hℓ : Monotone ℓ) (hwφ : w ∈ ℓ φ)
     ℓ a ∈ IE (ℓ '' ALT) (ℓ φ) ↔ ¬ φ ⊆ a := by
   rw [mem_IE_iff_not_subset ⟨w, mem_exh_image_of_forall_subset hℓ hwφ hw⟩ (mem_image_of_mem _ ha)]
   exact not_congr ⟨fun h ↦ hw a ha (h hwφ), fun h ↦ hℓ h⟩
+
+/-- Under a monotone map with a world verifying only the images of the entailed alternatives,
+innocent exclusion and inclusion are plain exhaustification. -/
+theorem exhII_image_eq_exh (hℓ : Monotone ℓ) (hwφ : w ∈ ℓ φ) (hw : ∀ b ∈ ALT, w ∈ ℓ b → φ ⊆ b) :
+    exhᴵᴱ⁺ᴵᴵ (ℓ '' ALT) (ℓ φ) = exh (ℓ '' ALT) (ℓ φ) :=
+  exhII_eq_exh_of_nonempty _ _ ⟨w, mem_exh_image_of_forall_subset hℓ hwφ hw⟩
 
 end Entailed
 
