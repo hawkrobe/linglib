@@ -320,31 +320,18 @@ def marked : Restriction → Restriction → Option Node
   | .weak, .strong => some .v
   | .strong, .strong => none
 
-/-- The node of each of Büring's words. -/
-def wordNode : Word → Node
-  | .subj => .sbj
-  | .verb => .v
-  | .obj => .obj
-
-/-- The words a focus on the parts `F` contains. -/
-def words (F : Finset Node) : Finset Word := Finset.univ.filter fun w ↦ ∃ x ∈ F, wordNode w ≤ x
-
-section English
-
-variable {E R O : Type*} {s s' : E} {v v' : R} {o o' : O}
+/-- Whether a focus on the parts `F` contains the subject, the verb and the object. -/
+def words (F : Finset Node) : Bool × Bool × Bool :=
+  (decide (∃ x ∈ F, Node.sbj ≤ x), decide (∃ x ∈ F, Node.v ≤ x), decide (∃ x ∈ F, Node.obj ≤ x))
 
 /-- Büring's unalternative semantics is Blocking over the English inventory: a constituent can be
 the focus of a prosody exactly when the node the prosody marks is usable for it (Sect. 6.4). -/
-theorem target_mem_clause_iff (hs : s' ≠ s) (hv : v' ≠ v) (ho : o' ≠ o) (ρ ρ' : Restriction)
-    (f : Node) :
-    target (s, v, o) (s', v', o') (words {f}) ∈ (clause s v o ρ ρ').alternatives ↔
+theorem words_mem_clause_iff (ρ ρ' : Restriction) (f : Node) :
+    words {f} ∈ (clause false false false ρ ρ').alternatives ↔
       ∃ m ∈ marked ρ ρ', Usable english m {f} := by
-  cases ρ <;> cases ρ' <;>
-    simp only [target_mem_clause_weak_weak s v o hs hv ho, target_mem_clause_weak_strong s v o hv ho,
-      target_mem_clause_strong_weak s v o hs hv ho, alternatives_clause_strong_strong,
-      Set.mem_empty_iff_false,
-      marked, Option.mem_def, Option.some.injEq, reduceCtorEq, false_and, exists_false] <;>
-    revert f <;> decide
+  unfold clause vp
+  revert ρ ρ' f
+  decide
 
 theorem isLUB_sbj_v : IsLUB {Node.sbj, .v} .s := by
   refine ⟨?_, fun x hx ↦ ?_⟩
@@ -357,17 +344,15 @@ theorem isLUB_sbj_v : IsLUB {Node.sbj, .v} .s := by
 /-- English marks a focus on subject and verb like narrow verb focus, which Blocking within the
 clause forbids, since the smallest constituent containing both is the clause; in a language whose
 domain of focal marking is the clause, such a focus is marked like the clause (Sect. 6.5). -/
-theorem subject_verb (hv : v' ≠ v) (ho : o' ≠ o) :
-    target (s, v, o) (s', v', o') (words {.sbj, .v}) ∈ (clause s v o .weak .strong).alternatives ∧
+theorem subject_verb :
+    words {.sbj, .v} ∈ (clause false false false .weak .strong).alternatives ∧
       ¬ Usable (english : Set Node) .v {.sbj, .v} ∧
       ∀ (inv : Set Node) m, Usable inv m {.sbj, .v} ↔ Usable inv m {.s} := by
   refine ⟨?_, ?_, fun _ _ ↦ usable_iff_of_isLUB isLUB_sbj_v⟩
-  · rw [target_mem_clause_weak_strong s v o hv ho]
+  · unfold clause vp
     decide
   · rw [usable_iff]
     decide
-
-end English
 
 /-! ### The paper's examples -/
 
@@ -425,16 +410,10 @@ theorem rows_stabilizer :
   decide
 
 -- (53)
-theorem rows_english {E R O : Type*} {s s' : E} {v v' : R} {o o' : O} (hv : v' ≠ v)
-    (ho : o' ≠ o) :
+theorem rows_english :
     ∀ r ∈ Examples.all, ∀ p ∈ prosody? r, ∀ x ∈ r.readings, ∀ F ∈ focus? x.1,
-      (x.2 = .acceptable ↔
-        target (s, v, o) (s', v', o') (words F) ∈ (clause s v o p.1 p.2).alternatives) := by
-  have h : ∀ r ∈ Examples.all, ∀ p ∈ prosody? r, p = (.weak, .strong) := by decide
-  have h' : ∀ r ∈ Examples.all, (.weak, .strong) ∈ prosody? r → ∀ x ∈ r.readings,
-      ∀ F ∈ focus? x.1, (x.2 = .acceptable ↔ .verb ∈ words F ∧ .obj ∉ words F) := by decide
-  intro r hr p hp
-  obtain rfl := h r hr p hp
-  simpa only [target_mem_clause_weak_strong s v o hv ho] using h' r hr hp
+      (x.2 = .acceptable ↔ words F ∈ (clause false false false p.1 p.2).alternatives) := by
+  unfold clause vp
+  decide
 
 end AssmannEtAl2023

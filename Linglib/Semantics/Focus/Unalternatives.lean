@@ -28,6 +28,8 @@ promotes. Focus Reset leaves a constituent only its literal meaning, as `unfeatu
   strong restriction, and what each excludes.
 * `UnalternativeSemantics.propagated`: the targets a node excludes by Propagation.
 * `WithAlternatives.node`: a branching node of unalternative semantics.
+* `WithAlternatives.IsComap`: the targets of a meaning are those of another, pulled back along a
+  map that sends only the literal meaning to the literal meaning.
 
 ## Main results
 
@@ -43,6 +45,9 @@ promotes. Focus Reset leaves a constituent only its literal meaning, as `unfeatu
   promoted daughter among her targets and hold her sister at her literal meaning.
 * `WithAlternatives.alternatives_node_left_strong_eq_empty`: a strong restriction over a sister
   that excludes her own literal meaning leaves no target.
+* `WithAlternatives.IsComap.node`: a node of comaps is the comap of the node, so whether a
+  meaning is a target depends only on which terminals it changes, and the targets of a tree are
+  computed on Boolean terminals.
 * `WithAlternatives.given_node_left_iff`: a node allows only its literal meaning exactly when its
   restriction is weak, the restricted daughter allows her literal meaning and her sister allows
   nothing else.
@@ -53,6 +58,11 @@ Büring restricts the alternatives of a constituent to the natural meanings of i
 alternatives are all values of the type, so a model chooses types of natural meanings, and a node
 composes its daughters by a fixed operation `op`. Büring's pointwise combination `⊗` is
 `Set.image2 op`, the alternatives of `WithAlternatives.map₂ op`.
+
+There is no type of trees. A tree is a term built from `focused`, `unfeatured` and `node`, and a
+statement about every tree is a statement closed under these three, as `IsComap` is. Membership
+in the targets of such a term under pairing is decidable when its terminals have decidable
+equality.
 
 ## References
 
@@ -113,6 +123,28 @@ theorem propagated_flip (u : Set α) (v : Set β) :
     propagated (flip op) v u = propagated op u v := by
   rw [propagated, propagated, union_comm, image2_swap (flip op), image2_swap (flip op)]
   rfl
+
+@[simp] theorem mem_narrow_mk_left {p : α × β} :
+    p ∈ narrow Prod.mk a b .left ↔ p.1 ≠ a ∧ p.2 = b := by
+  rw [narrow_left, image2_mk_eq_prod]
+  rfl
+
+@[simp] theorem mem_narrow_mk_right {p : α × β} :
+    p ∈ narrow Prod.mk a b .right ↔ p.1 = a ∧ p.2 ≠ b := by
+  rw [narrow_right, image2_mk_eq_prod]
+  rfl
+
+instance [DecidableEq α] [DecidableEq β] {e : Edge} (p : α × β) :
+    Decidable (p ∈ narrow Prod.mk a b e) :=
+  match e with
+  | .left => decidable_of_iff _ mem_narrow_mk_left.symm
+  | .right => decidable_of_iff _ mem_narrow_mk_right.symm
+
+instance [DecidableEq α] [DecidableEq β] {e : Edge} {r : Restriction} (p : α × β) :
+    Decidable (p ∈ excluded Prod.mk a b e r) :=
+  match r with
+  | .weak => inferInstanceAs (Decidable (p ∈ narrow Prod.mk a b e))
+  | .strong => inferInstanceAs (Decidable (p ∉ narrow Prod.mk a b e))
 
 theorem notMem_narrow (hop : Injective2 op) (e : Edge) : op a b ∉ narrow op a b e := by
   cases e <;> rintro ⟨x, hx, y, hy, h⟩ <;> obtain ⟨rfl, rfl⟩ := hop h
@@ -312,5 +344,68 @@ theorem given_node_right_iff (hop : Bijective (uncurry op)) :
       r = .weak ∧ d₁.Given d₁.ordinary ∧ d₂.WellFormed := by
   rw [← node_flip, and_comm (a := d₁.Given _)]
   exact given_node_left_iff (op := flip op) (hop.comp Prod.swap_bijective)
+
+/-! ### Comaps -/
+
+section IsComap
+
+variable {α' β' : Type*} {f : α → α'} {g : β → β'} {a : α} {d : WithAlternatives α}
+  {d' : WithAlternatives α'} {d₁' : WithAlternatives α'} {d₂' : WithAlternatives β'}
+
+/-- A meaning `d` is the comap of `d'` along `f` when `f` sends the literal meaning of `d`, and
+nothing else, to that of `d'`, and the targets of `d` are the values `f` sends to targets of
+`d'`. -/
+structure IsComap (f : α → α') (d : WithAlternatives α) (d' : WithAlternatives α') : Prop where
+  /-- Only the literal meaning is sent to the literal meaning. -/
+  apply_eq_ordinary_iff (x : α) : f x = d'.ordinary ↔ x = d.ordinary
+  /-- The targets are the values sent to targets. -/
+  alternatives_eq : d.alternatives = f ⁻¹' d'.alternatives
+
+namespace IsComap
+
+theorem apply_ordinary (h : IsComap f d d') : f d.ordinary = d'.ordinary :=
+  (h.apply_eq_ordinary_iff _).2 rfl
+
+theorem mem_alternatives_iff (h : IsComap f d d') {x : α} :
+    x ∈ d.alternatives ↔ f x ∈ d'.alternatives := by
+  rw [h.alternatives_eq, mem_preimage]
+
+protected theorem focused {b : α'} (hf : ∀ x, f x = b ↔ x = a) :
+    IsComap f (focused a) (focused b) :=
+  ⟨hf, rfl⟩
+
+protected theorem unfeatured {b : α'} (hf : ∀ x, f x = b ↔ x = a) :
+    IsComap f (unfeatured a) (unfeatured b) :=
+  ⟨hf, Set.ext fun x ↦ (hf x).symm⟩
+
+/-- A node of comaps is the comap of the node. -/
+protected theorem node (h₁ : IsComap f d₁ d₁') (h₂ : IsComap g d₂ d₂') :
+    IsComap (Prod.map f g) (node Prod.mk e r d₁ d₂) (node Prod.mk e r d₁' d₂') where
+  apply_eq_ordinary_iff := fun ⟨x, y⟩ ↦ by
+    simp [h₁.apply_eq_ordinary_iff, h₂.apply_eq_ordinary_iff]
+  alternatives_eq := by
+    ext ⟨x, y⟩
+    cases e <;> cases r <;>
+      simp [alternatives_node_mk, h₁.mem_alternatives_iff, h₂.mem_alternatives_iff,
+        h₁.apply_eq_ordinary_iff, h₂.apply_eq_ordinary_iff, eq_comm (a := d₁.ordinary),
+        eq_comm (a := d₂.ordinary), eq_comm (a := d₁'.ordinary), eq_comm (a := d₂'.ordinary)]
+
+end IsComap
+
+end IsComap
+
+/-! ### Decidability -/
+
+instance {a : α} : DecidablePred (· ∈ (focused a).alternatives) := fun _ ↦ isTrue trivial
+
+instance [DecidableEq α] {a : α} : DecidablePred (· ∈ (unfeatured a).alternatives) :=
+  fun x ↦ decidable_of_iff (x = a) Iff.rfl
+
+instance [DecidableEq α] [DecidableEq β] [DecidablePred (· ∈ d₁.alternatives)]
+    [DecidablePred (· ∈ d₂.alternatives)] :
+    DecidablePred (· ∈ (node Prod.mk e r d₁ d₂).alternatives) := fun p ↦
+  decidable_of_iff (p.1 ∈ d₁.alternatives ∧ p.2 ∈ d₂.alternatives ∧
+    p ∉ excluded Prod.mk d₁.ordinary d₂.ordinary e r) (by
+      simp only [alternatives_node_mk, mem_sdiff, mem_prod, and_assoc])
 
 end WithAlternatives
