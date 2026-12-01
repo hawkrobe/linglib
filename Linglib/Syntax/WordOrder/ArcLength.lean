@@ -8,7 +8,6 @@ module
 public import Linglib.Syntax.WordOrder.Projectivity
 public import Linglib.Core.Data.Finset.Sort
 public import Linglib.Syntax.WordOrder.BoundaryDistance
-public import Linglib.Syntax.WordOrder.Domain
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -40,8 +39,6 @@ distance `WordOrder.Arrangement.boundaryDist` of the local arrangement, with the
 
 ## Main results
 
-* `Digraph.sum_card_domain_pair`: the processing domains of the dependencies sum to the total
-  dependency length plus the number of arcs.
 * `Digraph.totalLength_comap_symm`: transport along an isometry preserves total dependency length.
   In particular the mirror image of a digraph has the same length (`Digraph.totalLength_mirror`).
 * `Digraph.card_arcs_le_totalLength` and `Digraph.totalLength_eq_card_arcs_iff`: the total
@@ -79,13 +76,6 @@ variable (G : Digraph (Fin n)) [DecidableRel G.Adj]
 from `v` to `w`. -/
 def Digraph.totalLength : ℕ :=
   ∑ v : Fin n, ∑ w ∈ G.outNeighborFinset v, Nat.dist v w
-
--- each dependency is processed in the domain of its two words, one word longer than its length
-theorem Digraph.sum_card_domain_pair :
-    ∑ v : Fin n, ∑ w ∈ G.outNeighborFinset v, (WordOrder.domain {v, w}).card =
-      G.totalLength + G.arcs.card := by
-  simp only [WordOrder.card_domain_pair_fin, Finset.sum_add_distrib, Finset.sum_const,
-    smul_eq_mul, mul_one, totalLength, Digraph.card_arcs]
 
 /-! ### Transport -/
 

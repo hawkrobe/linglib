@@ -6,9 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Finset.Max
-public import Mathlib.Data.Nat.Dist
-public import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Order.Interval.Finset.Basic
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
@@ -84,6 +82,13 @@ theorem domain_eq_Icc (h : s.Nonempty) : domain s = Icc (s.min' h) (s.max' h) :=
   exact ⟨fun ⟨⟨a, ha, h₁⟩, b, hb, h₂⟩ ↦ ⟨(s.min'_le a ha).trans h₁, h₂.trans (s.le_max' b hb)⟩,
     fun ⟨h₁, h₂⟩ ↦ ⟨⟨_, s.min'_mem h, h₁⟩, _, s.max'_mem h, h₂⟩⟩
 
+theorem domain_eq_Icc_of_mem {lo hi : ι} (hlo : lo ∈ s) (hhi : hi ∈ s)
+    (h : ∀ x ∈ s, lo ≤ x ∧ x ≤ hi) : domain s = Icc lo hi := by
+  ext x
+  rw [mem_domain, mem_Icc]
+  exact ⟨fun ⟨⟨a, ha, h₁⟩, b, hb, h₂⟩ ↦ ⟨(h a ha).1.trans h₁, h₂.trans (h b hb).2⟩,
+    fun ⟨h₁, h₂⟩ ↦ ⟨⟨lo, hlo, h₁⟩, hi, hhi, h₂⟩⟩
+
 @[simp] theorem domain_domain (s : Finset ι) : domain (domain s) = domain s := by
   rcases s.eq_empty_or_nonempty with rfl | h
   · rfl
@@ -95,13 +100,5 @@ theorem domain_eq_Icc (h : s.Nonempty) : domain s = Icc (s.min' h) (s.max' h) :=
 
 @[simp] theorem domain_singleton (v : ι) : domain {v} = {v} := by
   simpa using domain_pair v v
-
-theorem card_domain_pair_nat (v w : ℕ) : #(domain {v, w}) = Nat.dist v w + 1 := by
-  rw [domain_pair, Nat.card_uIcc, Nat.dist]
-  omega
-
-theorem card_domain_pair_fin {n : ℕ} (v w : Fin n) : #(domain {v, w}) = Nat.dist v w + 1 := by
-  rw [domain_pair, Fin.card_uIcc, Nat.dist]
-  omega
 
 end WordOrder
