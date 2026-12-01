@@ -4,6 +4,7 @@ public import Linglib.Data.Examples.Baker1985
 public import Linglib.Morphology.Morph.Attach
 public import Linglib.Syntax.Voice.Classification
 public import Linglib.Syntax.Voice.Derivation
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
@@ -47,16 +48,17 @@ the other because the two composite voices differ.
 * `Process`, `Grammar`, `runs`, `outcomes`: the paper's processes, a language's settings, and
   the runs and stages a sequence of processes admits.
 * `Derivation`, `word`: a derivation and the word it builds.
-* `derivation`, `processes`, `initialOf`: a row's derivation, read off its segmentation.
+* `verb?`, `processes`, `derivation`, `initialOf`: an example's verb, its processes and its
+  derivation, read off the gloss line.
 
 ## Implementation notes
 
-* A row's derivation is read off its segmentation: the prefixes from the root outward and then
-  the suffixes, each a morph bound on its side (§2.1). The Chamorro passive *-in-* is an infix;
-  the paper treats it as a prefix in a generalized sense (§3.1, §5) and the rows list it
-  before the root, so it is a `Morph.pref` here. For this infix the order of the morphs does not
-  itself show the order of derivation, which follows from where the infix is placed (§5); the
-  rows record the order of derivation.
+* An example's processes are read off the glosses of its verb: those before the root, from the
+  root outward, and then those after it (§2.1). The Chamorro passive *-in-* is an infix; the paper
+  treats it as a prefix in a generalized sense (§3.1, §5) and glosses it before the root, so the
+  gloss line gives the order of derivation. The two examples with the infix print the verb with a
+  segmentation its gloss does not match, so their morphs are not read and only their processes
+  are.
 * The process-marking affixes of each row are on one side of its root. Seven rows also have a
   subject agreement prefix, which is not among the processes here, so their words are of the
   prefix-and-suffix kind whose structure fn. 18 claims.
@@ -342,35 +344,13 @@ theorem word_comm (root : Morph) (p q : Process) (a b : String) :
 
 /-! ### The paper's examples -/
 
-/-- The keys of a row's segmentation name the gloss label and the form of each morph. -/
-def morphKeys : List (String × String) :=
-  [("m1", "f1"), ("m2", "f2"), ("m3", "f3"), ("m4", "f4"), ("m5", "f5"), ("m6", "f6")]
+/-- The verb of an example, the word its span marks. -/
+def verb? (x : Examples.Example) : Option GlossedWord :=
+  (x.datum.spans.find? (Examples.label? · = some .verb)).bind fun p ↦ (p.words x.datum).head?
 
-/-- A row's segmentation lists the gloss label and form of each morph in surface order. -/
-def segmentation (r : Datum) : List (String × String) :=
-  morphKeys.filterMap fun k ↦ (r.feature? k.1).bind fun l ↦ (r.feature? k.2).map (l, ·)
-
-/-- The gloss label of a row's root. -/
-def rootLabel (r : Datum) : String := (r.feature? "root").getD ""
-
-/-- The morphs before the root, outermost first. -/
-def prefixes (r : Datum) : List (String × String) :=
-  (segmentation r).takeWhile (·.1 ≠ rootLabel r)
-
-/-- The morphs after the root, innermost first. -/
-def suffixes (r : Datum) : List (String × String) :=
-  ((segmentation r).dropWhile (·.1 ≠ rootLabel r)).drop 1
-
-/-- A row's root morph. -/
-def rootMorph (r : Datum) : Morph :=
-  .root ((((segmentation r).find? (·.1 = rootLabel r)).map (·.2)).getD "")
-
-/-- A row's morphs are its prefixes, root and suffixes in surface order. -/
-def morphs (r : Datum) : List Morph :=
-  (prefixes r).map (Morph.pref ·.2) ++ rootMorph r :: (suffixes r).map (Morph.suff ·.2)
-
-/-- The process a gloss label marks. -/
-def process? : String → Option Process
+/-- The process a gloss label marks; the benefactive and the instrumental are applicatives. -/
+def process? (g : List Char) : Option Process :=
+  match String.ofList g with
   | "PASS" => some .passive
   | "CAUS" => some .causative
   | "APPL" | "BEN" | "INSTR" => some .applicative
@@ -378,14 +358,37 @@ def process? : String → Option Process
   | "PL" => some .agreement
   | _ => none
 
-/-- A row's derivation lists its process-marking affixes in order of application, the prefixes from
-the root outward and then the suffixes, each bound on its side. -/
-def derivation (r : Datum) : Derivation :=
-  ((prefixes r).reverse.filterMap fun m ↦ (process? m.1).map (·, Morph.pref m.2)) ++
-    (suffixes r).filterMap fun m ↦ (process? m.1).map (·, Morph.suff m.2)
+/-- An example's processes in order of application: those the glosses of its verb mark before
+the root, from the root outward, and then those after it. The root is the first lexical gloss. -/
+def processes (x : Examples.Example) : List Process :=
+  (verb? x).elim [] fun w ↦
+    ((w.glosses.takeWhile fun g ↦ decide (Gloss.IsLabel g)).reverse.filterMap process?) ++
+      ((w.glosses.dropWhile fun g ↦ decide (Gloss.IsLabel g)).drop 1).filterMap process?
 
-/-- A row's processes in order of application. -/
-def processes (r : Datum) : List Process := (derivation r).map (·.1)
+/-- The form of a morpheme, decapitalized. -/
+def form (m : GlossedMorpheme) : String := String.ofList (m.morpheme.map Gloss.toLower)
+
+/-- The morphemes of a verb before its root, outermost first. -/
+def prefixes (w : GlossedWord) : List GlossedMorpheme :=
+  w.glossedMorphemes.takeWhile fun m ↦ decide (Gloss.IsLabel m.gloss)
+
+/-- The morphemes of a verb after its root, innermost first. -/
+def suffixes (w : GlossedWord) : List GlossedMorpheme :=
+  (w.glossedMorphemes.dropWhile fun m ↦ decide (Gloss.IsLabel m.gloss)).drop 1
+
+/-- The root morph of a verb. -/
+def rootMorph (w : GlossedWord) : Morph :=
+  .root (((w.glossedMorphemes.find? fun m ↦ !decide (Gloss.IsLabel m.gloss)).map form).getD "")
+
+/-- The morphs of a verb are its prefixes, root and suffixes in surface order. -/
+def morphs (w : GlossedWord) : List Morph :=
+  (prefixes w).map (Morph.pref <| form ·) ++ rootMorph w :: (suffixes w).map (Morph.suff <| form ·)
+
+/-- The derivation of a verb lists its process-marking affixes in order of application, the
+prefixes from the root outward and then the suffixes, each bound on its side. -/
+def derivation (w : GlossedWord) : Derivation :=
+  ((prefixes w).reverse.filterMap fun m ↦ (process? m.gloss).map (·, Morph.pref (form m))) ++
+    (suffixes w).filterMap fun m ↦ (process? m.gloss).map (·, Morph.suff (form m))
 
 /-- The initial stage of a verb of giving has the agent as subject, the recipient as first
 object and the theme, here the patient, as second (58a). -/
@@ -393,11 +396,12 @@ def initialGive : Stage where
   frame := .np_np
   slots := [(.agent, .external), (.recipient, .complement 0), (.patient, .complement 1)]
 
-/-- A row's initial stage is transitive as recorded, with an oblique when an applicative
-applies, or that of a verb of giving. -/
-def initialOf (r : Datum) : Stage :=
-  if r.feature? "valence" = some "ditransitive" then initialGive
-  else initial (r.feature? "valence" = some "transitive") (.applicative ∈ processes r)
+/-- An example's initial stage has the valence recorded for its root, with an oblique when an
+applicative applies. -/
+def initialOf (x : Examples.Example) : Stage :=
+  match x.valence with
+  | some .ditransitive => initialGive
+  | v => initial (v = some .transitive) (.applicative ∈ processes x)
 
 /-- In a row's language settings, Chamorro, Bemba, Huichol and Chi-Mwi:ni have the Chamorro
 causative and Quechua its own, and Kinyarwanda's passive reaches a second object. -/
@@ -406,15 +410,26 @@ def grammar? (r : Datum) : Option Grammar :=
     (.huichol, ⟨.chamorro, false⟩), (.chimwiini, ⟨.chamorro, false⟩),
     (.quechuan, ⟨.quechua, false⟩), (.kinyarwanda, ⟨.chamorro, true⟩)]
 
-/-- The word a row's derivation builds linearizes to its process-marking morphs around the root
-in the row's order. -/
+/-- The word the derivation of a verb builds linearizes to its process-marking morphs around the
+root in the order the example prints them, for each verb printed with the segmentation of its
+gloss. -/
 theorem rows_word :
-    ∀ r ∈ Examples.all, (word (rootMorph r) (derivation r)).Sublist (morphs r) := by
+    ∀ x : Examples.Example, ∀ w ∈ verb? x, w.IsValid →
+      (word (rootMorph w) (derivation w)).Sublist (morphs w) := by
   decide +kernel
 
--- The process-marking morphs of every row are on one side of its root.
+-- The process-marking morphs of every such verb are on one side of its root.
 theorem rows_one_sided :
-    ∀ r ∈ Examples.all, ∃ s, ∀ m ∈ (derivation r).map Prod.snd, m.kind.side? = some s := by
+    ∀ x : Examples.Example, ∀ w ∈ verb? x, w.IsValid →
+      ∃ s, ∀ m ∈ (derivation w).map Prod.snd, m.kind.side? = some s := by
+  decide +kernel
+
+-- The processes of such a verb are those of its derivation, and all but the two examples with
+-- the Chamorro passive infix are such.
+theorem rows_processes :
+    (∀ x : Examples.Example, ∀ w ∈ verb? x, w.IsValid →
+      (derivation w).map Prod.fst = processes x) ∧
+    (Examples.Example.all.filter fun x ↦ (verb? x).any fun w ↦ decide w.IsValid).length = 14 := by
   decide +kernel
 
 /-- The level of grammatical functions an agreement references is the surface subject, the
@@ -425,9 +440,9 @@ inductive Level
   | intermediate
   deriving DecidableEq, Repr
 
-/-- The subject a row reports its agreement registering. -/
-def level? (r : Datum) : Option Level :=
-  (Examples.agreementController r).map fun
+/-- The subject an example reports its agreement registering. -/
+def level? (x : Examples.Example) : Option Level :=
+  x.agreementController.map fun
     | .surface => .surface
     | .semantic => .semantic
     | .intermediate => .intermediate
@@ -444,13 +459,13 @@ def level (start : Stage) (x : List (Voice.Step Arg)) : Option Level :=
 subject outside the passive, the semantic subject inside the causative, and the subject
 between passive and causative in their combination. -/
 theorem rows_agreement :
-    ∀ r ∈ Examples.all, ∀ g ∈ grammar? r, ∀ w ∈ level? r,
-      ∀ x ∈ runs g (processes r) (initialOf r), level (initialOf r) x = some w := by
+    ∀ x : Examples.Example, ∀ g ∈ grammar? x.datum, ∀ w ∈ level? x,
+      ∀ y ∈ runs g (processes x) (initialOf x), level (initialOf x) y = some w := by
   decide +kernel
 
-/-- The dependency a row's translation records. -/
-def links? (r : Datum) : Option (Arg × Arg) :=
-  (Examples.links r).map fun
+/-- The dependency an example's translation records. -/
+def links? (x : Examples.Example) : Option (Arg × Arg) :=
+  x.links.map fun
     | .agentPatient => (.agent, .patient)
     | .causerPatient => (.causer, .patient)
     | .causerAgent => (.causer, .agent)
@@ -458,13 +473,13 @@ def links? (r : Datum) : Option (Arg × Arg) :=
 /-- Reciprocal formation links the root's agent and patient when it applies before the
 causative, and the causer to the patient (Quechua) or the agent (Bemba) when after. -/
 theorem rows_links :
-    ∀ r ∈ Examples.all, ∀ g ∈ grammar? r, ∀ l ∈ links? r,
-      ∀ x ∈ runs g (processes r) (initialOf r), (initialOf r).links x = [l] := by
+    ∀ x : Examples.Example, ∀ g ∈ grammar? x.datum, ∀ l ∈ links? x,
+      ∀ y ∈ runs g (processes x) (initialOf x), (initialOf x).links y = [l] := by
   decide +kernel
 
-/-- The surface subject a row reports. -/
-def surfaceSubject? (r : Datum) : Option Arg :=
-  (Examples.surfaceSubject r).map fun
+/-- The surface subject an example reports. -/
+def surfaceSubject? (x : Examples.Example) : Option Arg :=
+  x.surfaceSubject.map fun
     | .appliedObject => .applied
     | .patient | .theme => .patient
     | .recipient => .recipient
@@ -473,16 +488,16 @@ def surfaceSubject? (r : Datum) : Option Arg :=
 the reported argument the subject: the applied object everywhere, the patient only in
 Kinyarwanda. -/
 theorem rows_subject :
-    ∀ r ∈ Examples.all, ∀ g ∈ grammar? r, ∀ a ∈ surfaceSubject? r,
-      (r.judgment = .acceptable ↔
-        ∃ st ∈ outcomes g (processes r) (initialOf r), st.subjects = [a]) := by
+    ∀ x : Examples.Example, ∀ g ∈ grammar? x.datum, ∀ a ∈ surfaceSubject? x,
+      (x.datum.judgment = .acceptable ↔
+        ∃ st ∈ outcomes g (processes x) (initialOf x), st.subjects = [a]) := by
   decide +kernel
 
 -- (58): the passives of *give* with either object as subject are derived exactly by the
 -- grammars whose passive reaches a second object, the setting under which (57d) is derived
 theorem passiveSecond_iff_give_passives (g : Grammar) :
-    (∀ r ∈ [Examples.kinyarwanda_58b, Examples.kinyarwanda_58c], ∀ a ∈ surfaceSubject? r,
-        ∃ st ∈ outcomes g (processes r) (initialOf r), st.subjects = [a]) ↔
+    (∀ x ∈ [Examples.Example.kinyarwanda_58b, .kinyarwanda_58c], ∀ a ∈ surfaceSubject? x,
+        ∃ st ∈ outcomes g (processes x) (initialOf x), st.subjects = [a]) ↔
       g.passiveSecond = true := by
   rcases g with ⟨c, ps⟩
   cases c <;> cases ps <;> decide +kernel

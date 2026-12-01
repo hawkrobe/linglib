@@ -179,7 +179,9 @@ between a stem and an inflectional ending or a clitic, `=` between the words of 
 ```
 
 The words are then segmented at the declared symbols and no others, and a mark is dropped from
-the morphemes while the word keeps it. The module emits the enum and the reader
+the morphemes while the word keeps it. A gloss may write a declared boundary as its `leipzig`
+separator: Baker's Chamorro `Hu#na'-fan-otchu`, glossed `1SG.SBJ-CAUS-PL-eat`, is segmented as
+its gloss once `#` is declared with the separator `-`. The module emits the enum and the reader
 `Examples.boundary? : GlossedMorpheme → Option Examples.Boundary`, so a study asks for a kind of
 boundary, as `Karlsson2017` takes the morphs before the first inflectional one as the stem.
 `leipzig` gives the separator each symbol is written as in the CLDF export and in the
