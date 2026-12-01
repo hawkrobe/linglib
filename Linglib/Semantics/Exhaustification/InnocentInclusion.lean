@@ -32,6 +32,8 @@ disjunction, the second round keeps more.
 * `Exhaustification.mem_II_iff_of_cell_nonempty`,
   `Exhaustification.exhII_eq_cell_of_cell_nonempty`: when the cell is consistent, the includable
   alternatives are those not excludable, and exhaustification is the cell.
+* `Exhaustification.exhII_eq_exh_of_nonempty`: when plain exhaustification is consistent,
+  inclusion adds nothing to it.
 * `Exhaustification.mem_cell_iff`: the cell consists of the prejacent worlds verifying exactly the
   alternatives of the minimal verified sets.
 
@@ -167,6 +169,16 @@ theorem exhII_eq_cell_of_cell_nonempty (h : (cell ALT φ).Nonempty) :
     exhᴵᴱ⁺ᴵᴵ ALT φ = cell ALT φ := by
   rw [exhII_eq_exhIE_compl, cell_eq_exh]
   exact exhIE_eq_exh_of_nonempty _ _ (cell_eq_exh ▸ h)
+
+/-- When exhaustification is consistent, innocent inclusion adds nothing to it. -/
+theorem exhII_eq_exh_of_nonempty (h : (exh ALT φ).Nonempty) : exhᴵᴱ⁺ᴵᴵ ALT φ = exh ALT φ := by
+  have hIE := exhIE_eq_exh_of_nonempty ALT φ h
+  refine Set.Subset.antisymm (fun w hw ↦ hIE ▸ (mem_exhIE_iff ALT φ).2 ⟨hw.1, hw.2.1⟩)
+    fun w hw ↦ ⟨hw.1, ((mem_exhIE_iff ALT φ).1 (hIE ▸ hw)).2, fun r hr ↦ ?_⟩
+  refine (mem_II_iff_exhMW_subset hr.1).1 hr (mem_exhMW_iff_forall_le.2 ⟨hIE ▸ hw, fun v hv _ ↦ ?_⟩)
+  refine altLE_iff.2 ?_
+  rintro _ ⟨b, hb, rfl⟩ hwb hvb
+  exact hwb ((hIE ▸ hv : v ∈ exh ALT φ).2 b hb hvb hw.1)
 
 variable {ALT φ} in
 /-- An alternative true at a world of the cell is innocently includable. -/

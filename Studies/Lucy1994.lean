@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.Root.Basic
-public import Linglib.Semantics.ArgumentStructure.SalienceClass
+public import Linglib.Semantics.ArgumentStructure.EventStructure.Kind
+public import Linglib.Semantics.ArgumentStructure.Valency
 public import Linglib.Morphology.Exponence.Select
 public import Linglib.Data.Wordlist.Lucy1994
 
@@ -16,8 +16,8 @@ form a transitive stem, the affective suffix *=t* for agent-salient roots, no de
 agent-patient-salient roots, and the causative suffix *=s* for patient-salient roots
 (`affectiveT`, `zeroDeriv`, `causativeS`), salience being a set of default semantic values in
 a root that influence case marking. Roots are encoded by their entailment signature and their
-valency after Beavers and Koontz-Garboden and after Coon, the classifier is the substrate's
-`ArgumentStructure.SalienceClass.ofKinds`, and the derivations predicted from the encoding
+valency after Beavers and Koontz-Garboden and after Coon, the classifier is
+`SalienceClass.ofKinds`, and the derivations predicted from the encoding
 reproduce every derivation the paper attests (`predicted_matches_attested`), the attestations
 being the form relations of `Data/Wordlist/Lucy1994`. Notional motion roots land in the
 patient-salient class, each classified as *kíim* 'die' is (`motion_roots_not_separate_class`);
@@ -50,16 +50,63 @@ namespace Lucy1994
 
 open ArgumentStructure Morphology CLDF.Wordlist
 
+/-! ### Salience classes -/
+
+/-- The three large classes of predicate roots, named for the arguments the underived root makes
+salient. -/
+inductive SalienceClass where
+  | agent
+  | agentPatient
+  | patient
+  deriving DecidableEq, Fintype, Repr
+
+section Classifier
+
+variable (s : Finset EventStructure.Kind) (v : Valency)
+
+/-- A root is agent salient when it is intransitive and describes an action without a change. -/
+abbrev IsAgentSalient : Prop := .internal ∉ v ∧ .manner ∈ s ∧ .result ∉ s
+
+/-- A root is patient salient when it is intransitive and entails a change without describing an
+action. -/
+abbrev IsPatientSalient : Prop := .internal ∉ v ∧ .manner ∉ s ∧ .result ∈ s
+
+/-- A root is positional when it describes a state and nothing else, whatever its valency. -/
+abbrev IsPositional : Prop := s = {.state}
+
+/-- The salience class of a root with kinds `s` and valency `v`: agent-patient salient when it
+introduces an internal argument, and otherwise agent or patient salient by its kinds; a root that
+is none of these has no class. -/
+def SalienceClass.ofKinds : Option SalienceClass :=
+  if .internal ∈ v then some .agentPatient
+  else if IsAgentSalient s v then some .agent
+  else if IsPatientSalient s v then some .patient
+  else none
+
+end Classifier
+
+/-- The valency of the underived stem of a class: the agent stem has the external argument, the
+patient stem the internal one, and the agent-patient stem both. -/
+def SalienceClass.stemValency : SalienceClass → Valency
+  | .agent => {.external}
+  | .agentPatient => {.internal, .external}
+  | .patient => {.internal}
+
+theorem SalienceClass.label_stemValency :
+    ∀ c : SalienceClass, (stemValency c).label = if c = .agentPatient then {.A, .P} else {.S} := by
+  decide
+
 /-- A sampled root, the meaning of a root with the form row that spells it. -/
 structure SampledRoot where
   /-- The kinds of entailment the root carries. -/
-  kinds : Root
+  kinds : Finset EventStructure.Kind
   /-- The form row that spells the root. -/
   form : Form Wordlist.Cell
   deriving DecidableEq
 
 /-- The root of the sample that a form spells, with its kind signature. -/
-def ofForm (f : Form Wordlist.Cell) (kinds : Root) : SampledRoot := { form := f, kinds }
+def ofForm (f : Form Wordlist.Cell) (kinds : Finset EventStructure.Kind) : SampledRoot :=
+  { form := f, kinds }
 
 /-! ### Agent-salient roots ((1a), p. 629) -/
 
@@ -353,11 +400,5 @@ paper's classes are diagnostics, not a partition. -/
 theorem positional_crosscuts_transitiviser_classes :
     IsPositional cin.kinds ∧ predictedClass cin = some .agentPatient ∧
     IsPositional cil.kinds ∧ predictedClass cil = none := by decide
-
-/-! ### Closure robustness -/
-
-theorem predictedClass_closure_invariant (r : SampledRoot) (h : Root.Kind.cause ∉ r.kinds) :
-    SalienceClass.ofKinds (Root.close r.kinds) (valency r) = predictedClass r :=
-  SalienceClass.ofKinds_close r.kinds (valency r) h
 
 end Lucy1994

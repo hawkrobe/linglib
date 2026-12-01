@@ -348,11 +348,11 @@ def leaveImplicit (i : ℕ) (a : Finset ImplicitInterp := Finset.univ) : Argumen
 verb before its infinitive or small clause in *persuade him to leave* or *make him leave*. -/
 def withObject : ArgumentFrame := { fr with complements := .nominal :: fr.complements }
 
-/-- A site of a frame, for a dependency between positions: one of its slots, or the subject of its
-`i`-th complement. -/
+/-- A site of a frame, for a dependency between positions: one of its slots, or the subject of
+the clause at one of its slots. -/
 inductive Site where
   | slot (s : Slot)
-  | subjectOf (i : ℕ)
+  | subjectOf (s : Slot)
   deriving DecidableEq, Repr
 
 /-- The indices of the frame's clausal complements. -/

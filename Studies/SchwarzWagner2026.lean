@@ -83,7 +83,7 @@ namespace SchwarzWagner2026
 
 open Examples (Case Excluded)
 
-open Set Exhaustification NeoGricean Aristotelian PhraseStructure Tree
+open Set Exhaustification Alternatives NeoGricean Aristotelian PhraseStructure Tree
 
 /-! ### The blocking constraint -/
 

@@ -16,18 +16,18 @@ of the polarity between worlds and alternatives.
 
 ## Main definitions
 
-* `Exhaustification.IsWeakeningRestriction`: the reading over all the alternatives entails the
+* `Alternatives.IsWeakeningRestriction`: the reading over all the alternatives entails the
   reading over the restriction.
-* `Exhaustification.IsIrredundantRestriction`: the reading over the restriction entails the
+* `Alternatives.IsIrredundantRestriction`: the reading over the restriction entails the
   reading over no larger one.
-* `Exhaustification.IsStrictlyWeakeningRestriction`: the reading over every larger restriction
+* `Alternatives.IsStrictlyWeakeningRestriction`: the reading over every larger restriction
   asymmetrically entails the reading over the restriction.
 
 ## Main results
 
-* `Exhaustification.isStrictlyWeakeningRestriction_iff`: strict weakening is irredundancy together
+* `Alternatives.isStrictlyWeakeningRestriction_iff`: strict weakening is irredundancy together
   with weakening against every larger restriction.
-* `Exhaustification.isIrredundantRestriction_iff_of_forall_eq`: for a conjunctive reading, a
+* `Alternatives.isIrredundantRestriction_iff_of_forall_eq`: for a conjunctive reading, a
   restriction is irredundant exactly when it contains every alternative whose condition its
   reading entails.
 
@@ -40,7 +40,7 @@ of the polarity between worlds and alternatives.
 
 @[expose] public section
 
-namespace Exhaustification
+namespace Alternatives
 
 variable {ι W : Type*} {m : Set ι → Set W} {F A : Set ι}
 
@@ -88,4 +88,4 @@ theorem isIrredundantRestriction_iff_of_forall_eq {r : W → ι → Prop} {p : S
   · obtain ⟨i, hiB, hiA⟩ := Set.exists_of_ssubset hlt
     exact hiA (h ⟨hB hiB, fun w hw ↦ (hm B hB ▸ hsub hw : w ∈ p ∩ lowerPolar r B).2 hiB⟩)
 
-end Exhaustification
+end Alternatives

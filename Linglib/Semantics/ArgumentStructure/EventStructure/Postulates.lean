@@ -1,38 +1,45 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.EventStructure.Model
-public import Linglib.Semantics.ArgumentStructure.Root.Basic
+public import Linglib.Semantics.ArgumentStructure.EventStructure.Position
 public import Linglib.Logic.Modal.Definability
 
 /-!
 # Meaning postulates of roots
 
-This file defines the entailments that the predicates of a root may carry in a model of the
-event-structure primitives, the meaning postulates of [beavers-koontz-garboden-2020]. They are
-stated for a state predicate `p` and a manner predicate `Q`.
+A root may entail more than the state it describes: that the state arises from a change, that
+the change is caused, that the cause is of a given manner. This file states such an entailment
+as a relation between the root and an event structure template. For a state predicate `p` and a
+manner `Q`, the root *entails the template `t` at a state position `π`* when every `p`-state is
+the state at `π` in some realization of `t`. Entailing the achievement `[BECOME [x ⟨STATE⟩]]` is
+entailing a change, `p ≤ ◇[become.inv] ⊤`; entailing the causative of an achievement is entailing
+a caused change, `p ≤ ◇[become.inv] (◇[cause.inv] ⊤)`; and entailing the accomplishment is
+entailing a change that a `Q`-event causes. A root that entails a template at a position inside
+a subterm entails the subterm, so a caused change is a change.
+
+The postulate that the manner of a root is that of the cause of its change says more than that
+the root entails the accomplishment, since it constrains every cause of the change. We state it
+as a modal formula and relate it to the templates.
 
 ## Main definitions
 
-* `Model.EntailsChange`: every `p`-state arises from a change, `p ≤ ◇[become.inv] ⊤`.
-* `Model.EntailsCause`: that change has a cause, `p ≤ ◇[become.inv] (◇[cause.inv] ⊤)`.
+* `Model.EntailsAt`: the state predicate `p` entails a template at a state position.
 * `Model.EntailsMannerOfCause`: the change has a cause and every cause of it is a `Q`-event,
   `p ≤ ◇[become.inv] (◇[cause.inv] ⊤ ⊓ □[cause.inv] Q)`.
-* `Model.EntailsCausedResult`: every `Q`-event causes a change into a `p`-state,
-  `Q ≤ ◇[cause] (◇[become] p)`.
-* `Model.Respects`: the postulates of the kinds in a signature hold.
 
 ## Main results
 
-* `Model.respects_close`: a model respects a signature iff it respects its closure.
+* `Model.entailsAt_achievement_iff`, `Model.entailsAt_causedState_effector_iff`,
+  `Model.entailsAt_causedState_act_iff`: what entailing each basic template says.
+* `Model.EntailsAt.of_become`, `Model.EntailsAt.of_causing`, `Model.EntailsAt.of_caused`: a root
+  that entails a template at a position inside a subterm entails the subterm there.
 * `Model.entailsMannerOfCause_iff`: where a state arises from at most one change, `Q` is the
-  manner of the cause of `p` iff `p` entails a cause and every event that causes a change into a
-  `p`-state is a `Q`-event.
+  manner of the cause of `p` iff `p` entails the causative of an achievement and every event
+  that causes a change into a `p`-state is a `Q`-event.
 
 ## Implementation notes
 
-* `Respects` reads a signature as the postulates of a root in the complement of `v`. For a root
-  adjoined to `v` the cause kind is `EntailsCausedResult` of a result the signature does not fix,
-  so a caller states that postulate of the result it means.
+* A template is realized with the trivial thematic relation on a one-element type of
+  individuals, since the postulates constrain eventualities and not their participants.
 * The postulates concern caused changes and are stated of `cause`, not of `causeState`.
 
 ## References
@@ -44,53 +51,86 @@ stated for a state predicate `p` and a manner predicate `Q`.
 
 namespace ArgumentStructure.EventStructure.Model
 
-open ModalLogic
+open ModalLogic Template
 open scoped SetRel
 
-variable {State Event : Type*} (M : Model State Event) (p : State → Prop)
-  (Q : Event → Prop) {ks ks' : Finset Root.Kind}
+universe u
 
-/-- `p` entails change when every `p`-state arises from a change. -/
-def EntailsChange : Prop := p ≤ ◇[M.become.inv] ⊤
+variable {State Event : Type u} (M : Model State Event) (p : State → Prop) (Q : Event → Prop)
+  {σ : Eventuality} {t : Template σ}
 
-/-- `p` entails a cause when every `p`-state arises from a change that some event causes. -/
-def EntailsCause : Prop := p ≤ ◇[M.become.inv] (◇[M.cause.inv] ⊤)
+/-- `p` entails the template `t` at the state position `π`, with manner `Q`, when every `p`-state
+is the state at `π` in some realization of `t`. -/
+def EntailsAt (π : Position t .state) : Prop :=
+  p ≤ denoteAt M (⊤ : Unit → Event → Prop) (fun _ ↦ p) Q π () ()
 
 /-- `Q` is the manner of the cause of `p` when every `p`-state arises from a change that has a cause
 and whose causes are all `Q`-events, as with √guillotine and √drown. -/
 def EntailsMannerOfCause : Prop :=
   p ≤ ◇[M.become.inv] (◇[M.cause.inv] ⊤ ⊓ □[M.cause.inv] Q)
 
-/-- `Q` entails the caused result `p` when every `Q`-event causes a change into a `p`-state, as with
-√hand. -/
-def EntailsCausedResult (M : Model State Event) (Q : Event → Prop)
-    (p : State → Prop) : Prop :=
-  Q ≤ ◇[M.cause] (◇[M.become] p)
-
-/-- A model respects the kind signature `ks` for a state predicate `p` and a manner `Q` when the
-postulate of each kind in `ks` holds. -/
-@[mk_iff]
-structure Respects (ks : Finset Root.Kind) : Prop where
-  /-- A state of a result root arises from a change. -/
-  change : .result ∈ ks → M.EntailsChange p
-  /-- A state of a root with a cause arises from a caused change. -/
-  cause : .cause ∈ ks → M.EntailsCause p
-  /-- The manner of a root with a manner and a cause is that of the cause of the change. -/
-  mannerOfCause : .manner ∈ ks → .cause ∈ ks → M.EntailsMannerOfCause p Q
-
 variable {M p Q}
 
-theorem EntailsCause.entailsChange (h : M.EntailsCause p) : M.EntailsChange p :=
-  h.trans (diamond_mono _ le_top)
+/-! ### Entailing a template -/
 
-theorem EntailsMannerOfCause.entailsCause (h : M.EntailsMannerOfCause p Q) : M.EntailsCause p :=
-  h.trans (diamond_mono _ inf_le_left)
+theorem entailsAt_here : M.EntailsAt p Q (.here state) := fun _ hs ↦ denoteAt_here.2 hs
 
-/-- If `Q` is the manner of the cause of `p`, every `p`-state arises from a change that a `Q`-event
-causes. -/
-theorem EntailsMannerOfCause.le_diamond_inv_diamond_inv (h : M.EntailsMannerOfCause p Q) :
-    p ≤ ◇[M.become.inv] (◇[M.cause.inv] Q) :=
-  h.trans <| diamond_mono _ fun _ ⟨⟨v, hv, _⟩, hQ⟩ ↦ ⟨v, hv, hQ v hv⟩
+/-- A root entails the achievement iff each of its states arises from a change. -/
+theorem entailsAt_achievement_iff :
+    M.EntailsAt p Q (t := achievement) (.become (.here state)) ↔ p ≤ ◇[M.become.inv] ⊤ := by
+  refine ⟨fun h s hs ↦ ?_, fun h s hs ↦ ?_⟩
+  · obtain ⟨e, _, he, hr, _⟩ := h s hs
+    exact ⟨e, hr ▸ he, trivial⟩
+  · obtain ⟨e, he, _⟩ := h s hs
+    exact ⟨e, s, he, rfl, hs⟩
+
+/-- A root entails the causative of an achievement iff each of its states arises from a change
+that some event causes. -/
+theorem entailsAt_causedState_effector_iff :
+    M.EntailsAt p Q (.causedState effector) ↔ p ≤ ◇[M.become.inv] (◇[M.cause.inv] ⊤) := by
+  refine ⟨fun h s hs ↦ ?_, fun h s hs ↦ ?_⟩
+  · obtain ⟨v, _, u, hvu, _, hus, hr, _⟩ := h s hs
+    exact ⟨u, hr ▸ hus, v, hvu, trivial⟩
+  · obtain ⟨u, hus, v, hvu, _⟩ := h s hs
+    exact ⟨v, trivial, u, hvu, s, hus, rfl, hs⟩
+
+/-- A root entails the accomplishment iff each of its states arises from a change that an event
+of its manner causes. -/
+theorem entailsAt_causedState_act_iff :
+    M.EntailsAt p Q (.causedState act) ↔ p ≤ ◇[M.become.inv] (◇[M.cause.inv] Q) := by
+  refine ⟨fun h s hs ↦ ?_, fun h s hs ↦ ?_⟩
+  · obtain ⟨v, ⟨_, hQ⟩, u, hvu, _, hus, hr, _⟩ := h s hs
+    exact ⟨u, hr ▸ hus, v, hvu, hQ⟩
+  · obtain ⟨u, hus, v, hvu, hQ⟩ := h s hs
+    exact ⟨v, ⟨trivial, hQ⟩, u, hvu, s, hus, rfl, hs⟩
+
+theorem EntailsAt.of_become {t : Template .state} {π : Position t .state}
+    (h : M.EntailsAt p Q (.become π)) : M.EntailsAt p Q π :=
+  h.trans (denoteAt_become_le π)
+
+theorem EntailsAt.of_causing {c : Template .event} {e : Template σ} {π : Position c .state}
+    (h : M.EntailsAt p Q (.causing (e := e) π)) : M.EntailsAt p Q π :=
+  h.trans (denoteAt_causing_le π)
+
+/-- A root that entails a causative at a position in its caused subevent entails the caused
+subevent there: a caused change is a change. -/
+theorem EntailsAt.of_caused {c : Template .event} {e : Template σ} {π : Position e .state}
+    (h : M.EntailsAt p Q (.caused (c := c) π)) : M.EntailsAt p Q π :=
+  h.trans (denoteAt_caused_le π)
+
+/-- A root that entails the accomplishment entails the causative of an achievement. -/
+theorem EntailsAt.causedState_effector (h : M.EntailsAt p Q (.causedState act)) :
+    M.EntailsAt p Q (.causedState effector) :=
+  entailsAt_causedState_effector_iff.2 <|
+    (entailsAt_causedState_act_iff.1 h).trans (diamond_mono _ (diamond_mono _ le_top))
+
+/-! ### The manner of the cause -/
+
+/-- If `Q` is the manner of the cause of `p`, then `p` entails the accomplishment. -/
+theorem EntailsMannerOfCause.entailsAt (h : M.EntailsMannerOfCause p Q) :
+    M.EntailsAt p Q (.causedState act) :=
+  entailsAt_causedState_act_iff.2 <|
+    h.trans <| diamond_mono _ fun _ ⟨⟨v, hv, _⟩, hQ⟩ ↦ ⟨v, hv, hQ v hv⟩
 
 /-- If `Q` is the manner of the cause of `p` and a state arises from at most one change, every event
 that causes a change into a `p`-state is a `Q`-event. -/
@@ -100,37 +140,21 @@ theorem EntailsMannerOfCause.diamond_cause_diamond_become_le (h : M.EntailsManne
   (diamond_box_gc M.cause _ _).2 <| (diamond_box_gc M.become _ _).2 <| h.trans <|
     (diamond_mono _ inf_le_right).trans (diamond_le_box_iff.2 hM _)
 
-/-- If `p` entails a cause and every event that causes a change into a `p`-state is a `Q`-event,
-then `Q` is the manner of the cause of `p`. -/
-theorem EntailsCause.entailsMannerOfCause (h : M.EntailsCause p)
+/-- If `p` entails the causative of an achievement and every event that causes a change into a
+`p`-state is a `Q`-event, then `Q` is the manner of the cause of `p`. -/
+theorem EntailsAt.entailsMannerOfCause (h : M.EntailsAt p Q (.causedState effector))
     (hQ : ◇[M.cause] (◇[M.become] p) ≤ Q) : M.EntailsMannerOfCause p Q :=
-  fun s hs ↦ let ⟨e, he, hc⟩ := h s hs; ⟨e, he, hc, fun v hv ↦ hQ v ⟨e, hv, s, he, hs⟩⟩
+  fun s hs ↦ let ⟨e, he, hc⟩ := entailsAt_causedState_effector_iff.1 h s hs
+    ⟨e, he, hc, fun v hv ↦ hQ v ⟨e, hv, s, he, hs⟩⟩
 
 /-- Where a state arises from at most one change, `Q` is the manner of the cause of `p` iff `p`
-entails a cause and every event that causes a change into a `p`-state is a `Q`-event. -/
+entails the causative of an achievement and every event that causes a change into a `p`-state is
+a `Q`-event. -/
 theorem entailsMannerOfCause_iff
     (hM : ∀ s ⦃e⦄, e ~[M.become] s → ∀ ⦃e'⦄, e' ~[M.become] s → e = e') :
-    M.EntailsMannerOfCause p Q ↔ M.EntailsCause p ∧ ◇[M.cause] (◇[M.become] p) ≤ Q :=
-  ⟨fun h ↦ ⟨h.entailsCause, h.diamond_cause_diamond_become_le hM⟩,
+    M.EntailsMannerOfCause p Q ↔
+      M.EntailsAt p Q (.causedState effector) ∧ ◇[M.cause] (◇[M.become] p) ≤ Q :=
+  ⟨fun h ↦ ⟨h.entailsAt.causedState_effector, h.diamond_cause_diamond_become_le hM⟩,
     fun h ↦ h.1.entailsMannerOfCause h.2⟩
-
-theorem Respects.mono (hks : ks ⊆ ks') (h : M.Respects p Q ks') : M.Respects p Q ks :=
-  ⟨fun hk ↦ h.change (hks hk), fun hk ↦ h.cause (hks hk),
-    fun hm hc ↦ h.mannerOfCause (hks hm) (hks hc)⟩
-
-/-- A model respects a signature iff it respects its closure. -/
-@[simp] theorem respects_close : M.Respects p Q (Root.close ks) ↔ M.Respects p Q ks := by
-  have hm := Root.mem_close_iff_of_isMax (r := ks) Root.Kind.isMax_manner
-  have hc := Root.mem_close_iff_of_isMax (r := ks) Root.Kind.isMax_cause
-  refine ⟨.mono (Root.close.le_closure ks), fun h ↦ ⟨fun hr ↦ ?_, fun hk ↦ h.cause (hc.1 hk),
-    fun hk hk' ↦ h.mannerOfCause (hm.1 hk) (hc.1 hk')⟩⟩
-  obtain ⟨j, hj, hrj⟩ := Root.mem_close.1 hr
-  cases hrj with
-  | refl => exact h.change hj
-  | result_cause => exact (h.cause hj).entailsChange
-
-theorem Respects.entailsChange (h : M.Respects p Q ks)
-    (hr : Root.Kind.result ∈ Root.close ks) : M.EntailsChange p :=
-  (respects_close.2 h).change hr
 
 end ArgumentStructure.EventStructure.Model

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.Voice.Basic
+public import Linglib.Syntax.Voice.Classification
 
 /-!
 # Japanese voice

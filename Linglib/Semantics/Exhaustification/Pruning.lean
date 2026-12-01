@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Disjunctive
-public import Linglib.Semantics.Exhaustification.Restriction
+public import Linglib.Semantics.Alternatives.Restriction
 public import Linglib.Semantics.Questions.Partition.Basic
 
 /-!
@@ -44,6 +44,8 @@ weaken together and pruning less gives a stronger reading.
 @[expose] public section
 
 namespace Exhaustification
+
+open Alternatives
 
 /-! ### The readings pruning derives -/
 
@@ -145,7 +147,7 @@ theorem exhII_eq_of_isWeakeningRestriction :
 include hB
 
 /-- Two weakening restrictions of the sub-disjunctions weaken together. -/
-theorem IsWeakeningRestriction.union :
+theorem _root_.Alternatives.IsWeakeningRestriction.union :
     IsWeakeningRestriction (exhII · (⋃ i ∈ I, p i)) (supClosure (p '' I)) (A ∪ B) :=
   (isWeakeningRestriction_iff h hne).2 ⟨Set.union_subset hA.1 hB.1,
     notMem_IE_union h.single hA.1 hB.1

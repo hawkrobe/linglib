@@ -6,7 +6,7 @@ public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 public import Linglib.Core.Relation.ReflTransGen
 public import Studies.Lucy1994
-public import Linglib.Syntax.Voice.Basic
+public import Linglib.Syntax.Voice.Classification
 
 /-!
 # Bohnemeyer 2004: split intransitivity, linking, and lexical representation
@@ -371,7 +371,7 @@ paper are compared where their rows name one concept. -/
 /-- The salience class of [lucy-1994] to which a stem class corresponds. Inchoative stems derive
 from adjectival roots, which Lucy holds outside the predicate-root cut, and positional roots form
 a separate cross-cutting class. -/
-def salienceClassOf : VerbStemClass → Option ArgumentStructure.SalienceClass
+def salienceClassOf : VerbStemClass → Option Lucy1994.SalienceClass
   | .active => some .agent
   | .inactive => some .patient
   | .transitiveActive => some .agentPatient
