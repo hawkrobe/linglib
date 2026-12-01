@@ -2,6 +2,7 @@ module
 
 public import Linglib.Data.Examples.Baker1985
 public import Linglib.Morphology.Morph.Attach
+public import Linglib.Syntax.Voice.Classification
 public import Linglib.Syntax.Voice.Derivation
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
@@ -25,15 +26,16 @@ Chi-Mwi:ni and in only in Kinyarwanda, whose passive reaches a second object ind
 Baker argues (§6) that the principle should not be stipulated but follow from an architecture
 in which the morphological and the syntactic effect of a process are one thing. A
 `Derivation` here is that one thing, a list of processes each with the affix it adds, from
-which the word (`word`, its morphs in order) and the grammatical functions (`outcomes`, a
-run of voices moving the participants) are both read. The word is built from the inside
+which the word (`word`, its morphs in order) and the grammatical functions (`runs`, the runs of
+voices moving the participants) are both read. The word is built from the inside
 outward (6a), each affix attached on its side to the form built so far. The order of its morphs
 determines the sequence of processes (7) when the affixes are all on one side of the root. A
 prefix and a suffix give one word in either order of attachment, so for a word with an
 agreement prefix and a passive suffix the order of derivation is claimed and not read off the
 order of the morphs (fn. 18). The universal restriction on
-agreement (27) holds by construction
-(`registered_agree_apply`, `registered_apply_agree`).
+agreement (27) holds by construction: agreement registers the subject of the stage at which it
+applies. The applied argument becomes the passive subject in one order of the two affixes and not
+the other because the two composite voices differ.
 
 ## Main definitions
 
@@ -41,8 +43,8 @@ agreement (27) holds by construction
   GF-rules as the voice of each frame, Baker's schemas with the remaining material carried
   along.
 * `Stage`: the substrate's `Voice.Stage` over the paper's participants.
-* `Process`, `Grammar`, `outcomes`: the paper's processes, a language's settings, and the stages
-  a sequence of processes reaches.
+* `Process`, `Grammar`, `runs`, `outcomes`: the paper's processes, a language's settings, and
+  the runs and stages a sequence of processes admits.
 * `Derivation`, `word`: a derivation and the word it builds.
 * `derivation`, `processes`, `initialOf`: a row's derivation, read off its segmentation.
 
@@ -182,14 +184,14 @@ by construction ([baker-1985] §6): agreement attached before a GF-rule register
 before the rule applied, and agreement attached after it the subject after. -/
 
 /-- Agreement inside the GF-rule morpheme registers the semantic subject (27a). -/
-theorem registered_agree_apply (s : Stage) (v : Voice) (a : Option Arg) :
-    (s.agree.apply v a).registered = s.registered ++ s.subjects :=
-  rfl
+theorem registered_agree_voice (s : Stage) (v : Voice) (a : Option Arg) :
+    s.registered [.agree, .voice v a] = s.subjects := by
+  simp [Voice.Stage.registered]
 
 /-- Agreement outside the GF-rule morpheme registers the surface subject (27d). -/
-theorem registered_apply_agree (s : Stage) (v : Voice) (a : Option Arg) :
-    (s.apply v a).agree.registered = s.registered ++ (s.apply v a).subjects :=
-  rfl
+theorem registered_voice_agree (s : Stage) (v : Voice) (a : Option Arg) :
+    s.registered [.voice v a, .agree] = (s.apply v a).subjects := by
+  simp [Voice.Stage.registered]
 
 /-! ### Processes and grammars -/
 
@@ -227,18 +229,23 @@ def Grammar.causativeOf : Grammar → ArgumentFrame → Voice
 def Grammar.passivesOf (g : Grammar) (fr : ArgumentFrame) : List Voice :=
   (passiveAt 0 fr).toList ++ if g.passiveSecond then (passiveAt 1 fr).toList else []
 
-/-- A process derives stages from a stage: the GF-rules apply their voices, the causative
+/-- The steps a process may take at a stage: the GF-rules apply their voices, the causative
 introducing the causer, and number agreement applies to a clause with no object (16). -/
-def Process.apply (g : Grammar) : Process → Stage → List Stage
-  | .passive, s => (g.passivesOf s.frame).map (s.apply · none)
-  | .causative, s => [s.apply (g.causativeOf s.frame) (some .causer)]
-  | .applicative, s => (applicativeOf s.frame).toList.map (s.apply · none)
-  | .reciprocal, s => (reciprocalOf s.frame).toList.map (s.apply · none)
-  | .agreement, s => if s.frame.HasNominal then [] else [s.agree]
+def Process.steps (g : Grammar) : Process → Stage → List (Voice.Step Arg)
+  | .passive, s => (g.passivesOf s.frame).map (.voice ·)
+  | .causative, s => [.voice (g.causativeOf s.frame) (some .causer)]
+  | .applicative, s => (applicativeOf s.frame).toList.map (.voice ·)
+  | .reciprocal, s => (reciprocalOf s.frame).toList.map (.voice ·)
+  | .agreement, s => if s.frame.HasNominal then [] else [.agree]
+
+/-- The runs a sequence of processes admits from a stage. -/
+def runs (g : Grammar) : List Process → Stage → List (List (Voice.Step Arg))
+  | [], _ => [[]]
+  | p :: ps, s => (p.steps g s).flatMap fun x ↦ (runs g ps (s.step x)).map (x :: ·)
 
 /-- The stages a sequence of processes can reach from a stage. -/
 def outcomes (g : Grammar) (ps : List Process) (s : Stage) : List Stage :=
-  ps.foldl (fun ss p ↦ ss.flatMap (p.apply g)) [s]
+  (runs g ps s).map s.run
 
 /-- The initial stage of a root has the agent as subject, the patient as object if transitive,
 and the oblique an applicative will promote. -/
@@ -248,18 +255,22 @@ def initial (transitive applied : Bool) : Stage where
   slots := (.agent, .external) :: (if transitive then [(.patient, .complement 0)] else []) ++
     if applied then [(.applied, .complement (if transitive then 1 else 0))] else []
 
-/-- An applied argument becomes subject only with the applicative affix inside the passive (§4.2).
--/
-theorem applied_subject_needs_applicative_first (g : Grammar) (transitive applied : Bool) :
-    ∀ st ∈ outcomes g [.passive, .applicative] (initial transitive applied),
-      .applied ∉ st.subjects := by
+/-- An applied argument becomes subject only with the applicative affix inside the passive
+(§4.2): the composite of a passive and then an applicative sends the oblique's slot to a slot
+other than the subject's. -/
+theorem applied_subject_needs_applicative_first (g : Grammar) (transitive : Bool) :
+    ∀ v ∈ g.passivesOf (initial transitive true).frame,
+      ∀ w ∈ applicativeOf v.derived.toArgumentFrame,
+        (v.comp w).image (.complement (if transitive then 1 else 0)) ≠ some .external := by
   rcases g with ⟨c, ps⟩
-  cases c <;> cases ps <;> cases transitive <;> cases applied <;> decide +kernel
+  cases c <;> cases ps <;> cases transitive <;> decide +kernel
 
-/-- With the applied affix inside the passive affix, the applied argument is the subject. -/
+/-- With the applied affix inside the passive affix, the applied argument is the subject: the
+composite of an applicative and then a passive sends the oblique's slot to the subject's. -/
 theorem applied_subject_of_applicative_first (g : Grammar) :
-    ∃ st ∈ outcomes g [.applicative, .passive] (initial true true),
-      st.subjects = [.applied] := by
+    ∃ v ∈ applicativeOf (initial true true).frame,
+      ∃ w ∈ g.passivesOf v.derived.toArgumentFrame,
+        (v.comp w).image (.complement 1) = some .external := by
   rcases g with ⟨c, ps⟩
   cases c <;> cases ps <;> decide +kernel
 
@@ -377,9 +388,9 @@ def level? (r : Datum) : Option Level :=
 
 /-- The level of a single registration is the surface subject, the semantic subject, or
 neither. -/
-def level (start final : Stage) : Option Level :=
-  match final.registered with
-  | [a] => some (if a ∈ final.subjects then .surface
+def level (start : Stage) (x : List (Voice.Step Arg)) : Option Level :=
+  match start.registered x with
+  | [a] => some (if a ∈ (start.run x).subjects then .surface
       else if a ∈ start.subjects then .semantic else .intermediate)
   | _ => none
 
@@ -388,7 +399,7 @@ subject outside the passive, the semantic subject inside the causative, and the 
 between passive and causative in their combination. -/
 theorem rows_agreement :
     ∀ r ∈ Examples.all, ∀ g ∈ grammar? r, ∀ w ∈ level? r,
-      ∀ st ∈ outcomes g (processes r) (initialOf r), level (initialOf r) st = some w := by
+      ∀ x ∈ runs g (processes r) (initialOf r), level (initialOf r) x = some w := by
   decide +kernel
 
 /-- The dependency a row's translation records. -/
@@ -402,7 +413,7 @@ def links? (r : Datum) : Option (Arg × Arg) :=
 causative, and the causer to the patient (Quechua) or the agent (Bemba) when after. -/
 theorem rows_links :
     ∀ r ∈ Examples.all, ∀ g ∈ grammar? r, ∀ l ∈ links? r,
-      ∀ st ∈ outcomes g (processes r) (initialOf r), st.links = [l] := by
+      ∀ x ∈ runs g (processes r) (initialOf r), (initialOf r).links x = [l] := by
   decide +kernel
 
 /-- The surface subject a row reports. -/

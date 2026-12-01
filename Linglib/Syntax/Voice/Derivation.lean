@@ -5,29 +5,39 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Voice.Classification
+public import Linglib.Syntax.Voice.Apply
 
 /-!
 # Voice derivations
 
-This file defines the stages of a derivation that applies voices one after another to a clause's
-participants. A `Stage` records where each participant sits in the current frame, the
-referential dependencies established and the agreements registered so far. Applying a voice
-moves each participant to the slot its own corresponds to (`Voice.image`), suppresses those
-without one, lets a fresh participant into the slot the voice adds (`Voice.newSlots`) and links
-a subject the voice cumulates (`Voice.fate`) to each participant cumulated with it. Agreement
-registers the subjects, the participants in the frame's external slot. Baker's single-process
-architecture reads a word's morphology and its grammatical functions off one such sequence.
+A derivation applies voices one after another to the participants of a clause. A *stage* records
+the current frame and the slot each participant occupies. A voice moves each participant to the
+slot its own corresponds to, suppresses those without one, and lets a fresh participant into the
+first slot it adds. Applying two voices that add no participant is applying their composite.
+
+A *run* is a list of steps from a stage, each a voice or an agreement. Two records are read off
+a run. The participants agreement *registers* are the subjects of the stages at which it applied.
+The participants a run *links* are those a voice moved into the slot of the subject, each with
+that subject: the referential dependencies of a reflexive or reciprocal. Both records of a run
+that continues another are the records of the first followed by those of the second from the
+stage the first reaches. Baker's single-process architecture reads a word's morphology and its
+grammatical functions off one such run.
 
 ## Main definitions
 
-* `Voice.Stage`: participants at the slots of a frame, with links and registrations.
+* `Voice.Stage`: participants at the slots of a frame.
 * `Voice.Stage.apply`: the stage a voice derives.
-* `Voice.Stage.agree`: agreement registration.
+* `Voice.Step`, `Voice.Stage.run`: a step of a derivation, and the stage a run reaches.
+* `Voice.Stage.registered`, `Voice.Stage.links`: the participants agreement registers along a
+  run, and the dependencies its voices establish.
 * `Voice.Stage.linking`: the slot each participant occupies.
 
 ## Main results
 
+* `Voice.Stage.apply_apply`: applying two voices that add no participant is applying their
+  composite.
+* `Voice.Stage.registered_append`, `Voice.Stage.links_append`: the records of a run that
+  continues another.
 * `Voice.Stage.extends_linking_apply`: the linking of the stage a voice derives extends the
   linking of the stage along the voice.
 
@@ -60,18 +70,20 @@ namespace Voice
 
 open ArgumentFrame (Slot)
 
-/-- A derivational stage over participants `α` records the current frame, the slot each
-participant occupies, the referential dependencies established and the agreements registered so
-far. -/
+/-- A derivational stage over participants `α` records the current frame and the slot each
+participant occupies. -/
 structure Stage (α : Type*) where
   /-- The current frame. -/
   frame : ArgumentFrame
   /-- The slot each participant occupies. -/
   slots : List (α × Slot)
-  /-- The referential dependencies established, a subject with each participant bound to it. -/
-  links : List (α × α) := []
-  /-- The participants agreement has registered, in order. -/
-  registered : List α := []
+  deriving DecidableEq, Repr
+
+/-- A step of a derivation applies a voice, with the participant it lets in if any, or applies
+agreement. -/
+inductive Step (α : Type*) where
+  | voice (v : Voice) (fresh : Option α := none)
+  | agree
   deriving DecidableEq, Repr
 
 namespace Stage
@@ -83,39 +95,82 @@ frame without one has none. -/
 def subjects : List α :=
   (s.slots.filter fun p ↦ p.2 = .external).map (·.1)
 
+theorem mem_subjects {a : α} : a ∈ s.subjects ↔ (a, .external) ∈ s.slots := by
+  simp [subjects]
+
 /-- In the stage a voice derives, each participant moves to the slot its own corresponds to or
-is suppressed if none, a fresh participant enters the first slot the voice adds, and a subject
-the voice cumulates is linked to each participant cumulated with it. -/
-def apply (v : Voice) (fresh : Option α) : Stage α where
+is suppressed if none, and a fresh participant enters the first slot the voice adds. -/
+def apply (v : Voice) (fresh : Option α := none) : Stage α where
   frame := v.derived.toArgumentFrame
   slots := (fresh.bind fun a ↦ v.newSlots.head?.map (a, ·)).toList ++
     s.slots.filterMap fun p ↦ (v.image p.2).map (p.1, ·)
-  links := s.links ++ s.slots.flatMap fun p ↦
-    if some p.2 = s.frame.coreSlots.head? ∧ v.fate p.2 = .cumulated then
-      s.slots.filterMap fun q ↦
-        if q.2 ≠ p.2 ∧ v.image q.2 = v.image p.2 then some (p.1, q.1) else none
-    else []
-  registered := s.registered
-
-/-- Agreement registers the subject. -/
-def agree : Stage α := { s with registered := s.registered ++ s.subjects }
 
 @[simp] theorem frame_apply (v : Voice) (a : Option α) :
     (s.apply v a).frame = v.derived.toArgumentFrame := rfl
 
-@[simp] theorem registered_apply (v : Voice) (a : Option α) :
-    (s.apply v a).registered = s.registered := rfl
+/-- Applying two voices that add no participant is applying their composite. -/
+theorem apply_apply (v w : Voice) : (s.apply v).apply w = s.apply (v.comp w) := by
+  simp only [apply, Option.bind_none, Option.toList_none, List.nil_append,
+    List.filterMap_filterMap, Stage.mk.injEq]
+  refine ⟨rfl, List.filterMap_congr fun p _ ↦ ?_⟩
+  rw [image_comp]
+  cases v.image p.2 <;> rfl
 
-@[simp] theorem frame_agree : s.agree.frame = s.frame := rfl
+/-! ### Runs -/
 
-@[simp] theorem slots_agree : s.agree.slots = s.slots := rfl
+/-- The stage a step derives; agreement leaves the stage as it is. -/
+def step : Step α → Stage α
+  | .voice v a => s.apply v a
+  | .agree => s
 
-@[simp] theorem registered_agree : s.agree.registered = s.registered ++ s.subjects := rfl
+/-- The stage a run reaches. -/
+def run (xs : List (Step α)) : Stage α := xs.foldl step s
 
-@[simp] theorem subjects_agree : s.agree.subjects = s.subjects := rfl
+@[simp] theorem run_nil : s.run [] = s := rfl
 
-theorem mem_subjects {a : α} : a ∈ s.subjects ↔ (a, .external) ∈ s.slots := by
-  simp [subjects]
+@[simp] theorem run_cons (x : Step α) (xs : List (Step α)) :
+    s.run (x :: xs) = (s.step x).run xs := rfl
+
+theorem run_append (xs ys : List (Step α)) : s.run (xs ++ ys) = (s.run xs).run ys :=
+  List.foldl_append ..
+
+/-- The dependencies a voice establishes at a stage: the subject with each participant the
+voice moves into the slot the subject moves to. -/
+def newLinks (v : Voice) : List (α × α) :=
+  s.slots.flatMap fun p ↦
+    if some p.2 = s.frame.coreSlots.head? ∧ (v.image p.2).isSome then
+      s.slots.filterMap fun q ↦
+        if q.2 ≠ p.2 ∧ v.image q.2 = v.image p.2 then some (p.1, q.1) else none
+    else []
+
+/-- The participants agreement registers along a run, the subjects of the stages at which it
+applied, in order. -/
+def registered : Stage α → List (Step α) → List α
+  | _, [] => []
+  | s, .agree :: xs => s.subjects ++ registered s xs
+  | s, .voice v a :: xs => registered (s.apply v a) xs
+
+/-- The dependencies the voices of a run establish, in order. -/
+def links : Stage α → List (Step α) → List (α × α)
+  | _, [] => []
+  | s, .agree :: xs => links s xs
+  | s, .voice v a :: xs => s.newLinks v ++ links (s.apply v a) xs
+
+/-- Agreement in a run that continues another registers what it registers in the first and
+then in the second from the stage the first reaches. -/
+theorem registered_append (xs ys : List (Step α)) :
+    s.registered (xs ++ ys) = s.registered xs ++ (s.run xs).registered ys := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons x xs ih => cases x <;> simp [registered, step, ih]
+
+/-- A run that continues another establishes the dependencies of the first and then those of
+the second from the stage the first reaches. -/
+theorem links_append (xs ys : List (Step α)) :
+    s.links (xs ++ ys) = s.links xs ++ (s.run xs).links ys := by
+  induction xs generalizing s with
+  | nil => rfl
+  | cons x xs ih => cases x <;> simp [links, step, ih]
 
 section Linking
 
