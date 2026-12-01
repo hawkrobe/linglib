@@ -63,6 +63,14 @@ the other because the two composite voices differ.
   `Voice.passive` records it as implicit; the two agree on the fate of every core term
   (`passiveAt_fateOfRole`). His applicative (53) promotes an initial oblique where
   `Voice.applicative` introduces the applied participant.
+* Reflexive-reciprocal formation (44) makes the object the new subject and binds the old
+  subject's role to it. Here both participants occupy the subject slot after the rule, and the
+  dependency is recorded between them.
+* The applicative (53) leaves the function of the old object open. Here it stays an object, after
+  the applied one, which is what lets a passive that reaches a second object promote it.
+* The paper attributes the absence of a patient subject under the order passive, then
+  applicative, to a condition on applicatives outside the Mirror Principle, relating the applied
+  role to agency. That condition is not formalized, so the order is derivable here.
 
 ## References
 
@@ -271,6 +279,21 @@ theorem applied_subject_of_applicative_first (g : Grammar) :
     ∃ v ∈ applicativeOf (initial true true).frame,
       ∃ w ∈ g.passivesOf v.derived.toArgumentFrame,
         (v.comp w).image (.complement 1) = some .external := by
+  rcases g with ⟨c, ps⟩
+  cases c <;> cases ps <;> decide +kernel
+
+-- §4.2: under the order applicative, then passive, the patient is the subject only where the
+-- passive reaches a second object
+theorem patient_subject_of_applicative_first_iff (g : Grammar) :
+    (∃ st ∈ outcomes g [.applicative, .passive] (initial true true), st.subjects = [.patient]) ↔
+      g.passiveSecond = true := by
+  rcases g with ⟨c, ps⟩
+  cases c <;> cases ps <;> decide +kernel
+
+-- §4.2: the order passive, then applicative, with the patient as subject is consistent with the
+-- Mirror Principle
+theorem patient_subject_of_passive_first (g : Grammar) :
+    ∃ st ∈ outcomes g [.passive, .applicative] (initial true true), st.subjects = [.patient] := by
   rcases g with ⟨c, ps⟩
   cases c <;> cases ps <;> decide +kernel
 
