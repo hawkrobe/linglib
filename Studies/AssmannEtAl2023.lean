@@ -16,13 +16,12 @@ public import Linglib.Data.Languages
 
 In languages that mark focus morphosyntactically, each focal marking marks one constituent,
 possibly the whole clause, which may realize any focus within it, and Blocking chooses the most
-specific marking available. [Each marking then realizes a continuous section of the
-tree](##ordConnected_usable), and [none of its node's daughters exactly when each has a marking
-of its own](##exocentric_iff), as Gùrùntùm's clausal marking does. English marks the clause by
-default prosody and each default-weak daughter by reversal, and [Büring's unalternative semantics
-is Blocking over that inventory](##target_mem_clause_iff), except that [a focus on subject and
-verb is marked like narrow verb focus](##subject_verb), where the languages whose domain of focal
-marking is the clause [mark it like the clause](##rows_marking).
+specific marking available. Each marking then realizes a continuous section of the tree, and
+none of its node's daughters exactly when each has a marking of its own, as Gùrùntùm's clausal
+marking does. English marks the clause by default prosody and each default-weak daughter by
+reversal, and Büring's unalternative semantics is Blocking over that inventory, except that a
+focus on subject and verb is marked like narrow verb focus, where the languages whose domain of
+focal marking is the clause mark it like the clause.
 
 ## Implementation notes
 
