@@ -28,6 +28,8 @@ over necessity and of necessity over possibility on frames with the correspondin
   denies the possibility of each innocently excludable alternative.
 * `Exhaustification.exhIE_image_preimage_subset`: that exclusion entails the possibility of the
   innocently exclusive prejacent.
+* `Exhaustification.exhIE_image_preimage_ssubset`: the entailment is proper when some world
+  accesses a point of the exclusive prejacent and a point of an excludable alternative.
 * `Exhaustification.mem_II_image_preimage_iff`, `Exhaustification.mem_exhII_image_preimage_iff`: a
   possibility alternative is innocently includable iff the alternative has a point outside every
   innocently excludable one, and exhaustification asserts the possibility of each such
@@ -96,6 +98,16 @@ theorem exhIE_image_preimage_subset (hR : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v = 
   intro w hw
   obtain ⟨⟨u, hu, hwu⟩, h⟩ := (mem_exhIE_image_preimage_iff R hR hfin).1 hw
   exact ⟨u, (mem_exhIE_iff _ _).2 ⟨hu, fun a ha hua ↦ h a ha ⟨u, hua, hwu⟩⟩, hwu⟩
+
+/-- The entailment is proper when some world accesses both a point of the innocently exclusive
+prejacent and a point of an innocently excludable alternative: the possibility of the exclusive
+prejacent holds there, and the possibility of that alternative is not denied. -/
+theorem exhIE_image_preimage_ssubset (hR : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v = u) (hfin : ALT.Finite)
+    {w : W} {u v : World} (ha : a ∈ IE ALT φ) (hu : u ∈ exhᴵᴱ ALT φ) (hwu : w ~[R] u)
+    (hv : v ∈ a) (hwv : w ~[R] v) :
+    exhᴵᴱ (R.preimage '' ALT) (R.preimage φ) ⊂ R.preimage (exhᴵᴱ ALT φ) :=
+  ⟨exhIE_image_preimage_subset R hR hfin, fun h ↦
+    ((mem_exhIE_image_preimage_iff R hR hfin).1 (h ⟨u, hu, hwu⟩)).2 a ha ⟨v, hv, hwv⟩⟩
 
 end Preimage
 
