@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Relevance
-public import Linglib.Semantics.Exhaustification.Restriction
+public import Linglib.Semantics.Alternatives.Restriction
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Focus.Particles
 public import Linglib.Semantics.Presupposition.Context
@@ -91,7 +91,7 @@ prejacent has others, with weaker presuppositions.
 
 namespace Crnic2026b
 
-open Exhaustification Set
+open Exhaustification Alternatives Set
 
 /-! ### The exhaustive inference -/
 

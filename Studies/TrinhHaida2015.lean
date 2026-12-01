@@ -68,7 +68,7 @@ alternatives of *not all*.
 
 namespace TrinhHaida2015
 
-open Exhaustification PhraseStructure Set
+open Exhaustification Alternatives PhraseStructure Set
 
 variable {W : Type*}
 
