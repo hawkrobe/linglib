@@ -35,9 +35,6 @@ neither a P nor an S.
 * `Voice.TransitiveCoding.role`: the role of a coding in a clause.
 * `Voice.TransitiveCoding.roles`: the construction of roles of a coded construction.
 * `Verb.CaseFrame.coded`: the coded construction of a diathesis, its terms labelled by case.
-* `Voice.TransitiveCoding.IsDApplicativization`,
-  `Voice.TransitiveCoding.IsDativeCumulation`: the voice alternations that refer to the coding
-  of recipients.
 
 ## Main results
 
@@ -219,22 +216,6 @@ theorem exists_eq_term_agent_of_isAntipassivization (ht : t.sole = t.agent)
   let ⟨⟨a, ha⟩, _⟩ := h.transitive
   (h.A_to_S_or_A a ha).elim (fun hS ↦ ⟨a, ht ▸ (roles_eq_term_S_iff.mp hS).1⟩)
     fun hA ↦ ⟨a, (roles_eq_term_A_iff.mp hA).1⟩
-
-variable (t c d)
-
-/-- In D-applicativization the applied phrase is a dative oblique, a term with the coding `dat`
-of the recipient of a verb of giving ([creissels-2024] §8.3.5). -/
-structure IsDApplicativization (dat : κ) (applied : ι) : Prop
-    extends (t.roles c).IsApplicativization (t.roles d) applied where
-  /-- The applied participant is a dative. -/
-  eq_dative : d applied = .term dat
-
-/-- In the reflexivization or reciprocalization of an intransitive construction, the roles
-expressed as S and as a dative oblique, a term with the coding `dat`, are cumulated by the S of
-the derived construction ([creissels-2024] §8.3.3). -/
-def IsDativeCumulation (dat : κ) : Prop :=
-  ∃ a p, a ≠ p ∧ t.roles c a = .term .S ∧ c p = .term dat ∧
-    t.roles d a = .term .S ∧ t.roles d p = .term .S
 
 end Roles
 

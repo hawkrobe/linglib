@@ -33,8 +33,6 @@ rest, are defined from these notions, after Creissels.
 
 ## Main statements
 
-* `Voice.Construction.valency_eq_of_nucleativized_of_denucleativized`: nucleativization is not
-  valency increase.
 * `Voice.Construction.fate_eq_denucleativized_iff`: a participant's fate is denucleativized
   exactly when it is denucleativized within participant structure.
 * `Voice.Construction.IsPassivization.not_isDecausativization`: passivization keeps the initial A
@@ -66,14 +64,6 @@ inductive ParticipantFate where
   /-- Not a core term of the initial construction. -/
   | na
   deriving DecidableEq, Repr
-
-/-- The fate removes the participant from core-term status. -/
-def ParticipantFate.RemovesFromCoreStatus : ParticipantFate → Prop
-  | .denucleativized | .suppressed => True
-  | _ => False
-
-instance : DecidablePred ParticipantFate.RemovesFromCoreStatus := fun f ↦ by
-  cases f <;> unfold ParticipantFate.RemovesFromCoreStatus <;> infer_instance
 
 /-! ### Constructions -/
 
@@ -134,10 +124,6 @@ def Transitive : Prop := (∃ i, c i = .term .A) ∧ ∃ i, c i = .term .P
 
 /-- An impersonal construction has neither an A term nor an S term. -/
 def Impersonal : Prop := ∀ i, c i ≠ .term .A ∧ c i ≠ .term .S
-
-open Finset in
-/-- The valency of a construction is its number of nuclear participants. -/
-def valency [Fintype ι] : ℕ := #{i | (c i).Nuclear}
 
 /-! Comparing an initial construction `c` with a derived construction `d` of the same verb. -/
 
@@ -257,19 +243,6 @@ theorem fate_eq_suppressed_iff (i : ι) : c.fate d i = .suppressed ↔ c.Suppres
   unfold fate Suppressed
   split_ifs <;> simp_all
 
-/-- An alternation may nucleativize one participant and denucleativize another, keeping the valency,
-so nucleativization is not valency increase ([creissels-2024] §8.1.3). -/
-theorem valency_eq_of_nucleativized_of_denucleativized {c d : Construction ι} {i j : ι}
-    (hi : c.Nucleativized d i) (hj : c.Denucleativized d j)
-    (h : ∀ k, k ≠ i → k ≠ j → ((c k).Nuclear ↔ (d k).Nuclear)) : c.valency = d.valency :=
-  Finset.card_equiv (Equiv.swap i j) fun k ↦ by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    by_cases hk : k = i
-    · subst hk; rw [Equiv.swap_apply_left]; exact iff_of_false hi.1 hj.2
-    by_cases hk' : k = j
-    · subst hk'; rw [Equiv.swap_apply_right]; exact iff_of_true hj.1 hi.2
-    rw [Equiv.swap_apply_of_ne_of_ne hk hk']; exact h k hk hk'
-
 end Fintype
 
 /-! ### The types of voice alternation -/
@@ -380,23 +353,6 @@ structure IsPApplicativization (applied : ι) : Prop extends c.IsApplicativizati
   /-- The initial A or S becomes A. -/
   A_or_S_to_A : ∀ j, (c j = .term .A ∨ c j = .term .S) → d j = .term .A
 
-/-- In X-applicativization the applied phrase is an ordinary oblique. -/
-structure IsXApplicativization (applied : ι) : Prop extends c.IsApplicativization d applied where
-  /-- The applied participant is an oblique. -/
-  eq_X : d applied = .term .X
-
-/-- In portative derivation an intransitive verb of motion becomes transitive, its S the A of the
-derived construction and a carried entity its P ([creissels-2024] §8.3.7). -/
-structure IsPortative (carried : ι) : Prop where
-  /-- The initial construction is intransitive. -/
-  not_transitive : ¬ c.Transitive
-  /-- The carried entity becomes a core term. -/
-  nucleativized : c.Nucleativized d carried
-  /-- The carried entity is the P. -/
-  eq_P : d carried = .term .P
-  /-- The initial S becomes A. -/
-  S_to_A : ∀ j, c j = .term .S → d j = .term .A
-
 section Types
 
 variable (i : ι)
@@ -441,14 +397,6 @@ theorem isPApplicativization_iff : c.IsPApplicativization d i ↔
       ∀ j, (c j = .term .A ∨ c j = .term .S) → d j = .term .A :=
   ⟨fun h ↦ ⟨h.toIsApplicativization, h.eq_P, h.A_or_S_to_A⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
 
-theorem isXApplicativization_iff :
-    c.IsXApplicativization d i ↔ c.IsApplicativization d i ∧ d i = .term .X :=
-  ⟨fun h ↦ ⟨h.toIsApplicativization, h.eq_X⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
-
-theorem isPortative_iff : c.IsPortative d i ↔
-    ¬ c.Transitive ∧ c.Nucleativized d i ∧ d i = .term .P ∧ ∀ j, c j = .term .S → d j = .term .A :=
-  ⟨fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩, fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
-
 variable [Fintype ι] [DecidableEq ι]
 
 instance : Decidable (c.PreservesStructure d) := inferInstanceAs (Decidable (∀ _, _))
@@ -468,9 +416,6 @@ instance : Decidable (c.IsApplicativization d i) :=
   decidable_of_iff _ (isApplicativization_iff c d i).symm
 instance : Decidable (c.IsPApplicativization d i) :=
   decidable_of_iff _ (isPApplicativization_iff c d i).symm
-instance : Decidable (c.IsXApplicativization d i) :=
-  decidable_of_iff _ (isXApplicativization_iff c d i).symm
-instance : Decidable (c.IsPortative d i) := decidable_of_iff _ (isPortative_iff c d i).symm
 
 end Types
 
@@ -491,13 +436,6 @@ theorem IsSDenucleativization.not_nuclear (h : c.IsSDenucleativization d)
   by_cases hi : (c i).Nuclear
   · exact (h.denucleativized_S i (hc i hi)).2 hd
   · exact h.not_nucleativizes ⟨i, hi, hd⟩
-
-theorem IsPortative.not_isASNucleativization {i : ι} (h : c.IsPortative d i)
-    (hS : ∃ s, c s = .term .S) (j : ι) : ¬ c.IsASNucleativization d j := fun h' ↦ by
-  obtain ⟨s, hs⟩ := hS
-  rcases h'.A_or_S_to_P s (.inr hs) with hP | hN
-  · simp [h.S_to_A s hs] at hP
-  · exact hN (by simp [h.S_to_A s hs, Status.Nuclear])
 
 /-- In an I-passivization the initial P is a P of the derived construction. -/
 theorem IsImpersonalPassivization.eq_term_P (h : c.IsImpersonalPassivization d) {i : ι}

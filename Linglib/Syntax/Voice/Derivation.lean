@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Voice.Basic
+public import Linglib.Syntax.Voice.Classification
 
 /-!
 # Voice derivations
