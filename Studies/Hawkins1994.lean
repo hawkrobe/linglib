@@ -3,6 +3,7 @@ module
 public import Linglib.Syntax.Tree.Cat
 public import Linglib.Syntax.Tree.Basic
 public import Linglib.Syntax.WordOrder
+public import Linglib.Syntax.WordOrder.Domain
 public import Linglib.Core.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Field.Basic
@@ -22,7 +23,8 @@ constituent to the word constructing its last, and Early Immediate Constituents 
 whose domains recognize the constituents in the fewest words.
 
 A constituent enters the domain of its mother as the pair of the words before and after its
-constructing word. The domain of constituents $c, c_1, \dots, c_n, d$ then holds every word of
+constructing word, and the domain is the interval of positions from the first constructing word
+to the last. The domain of constituents $c, c_1, \dots, c_n, d$ then holds every word of
 the mother but those before the constructing word of $c$ and after that of $d$, so among the
 orders of given constituents the ratio of constituents to words is highest where the first has
 the most words before its constructing word and the last the most after it. For constituents
@@ -170,6 +172,68 @@ theorem crd_mirror (l : List IC) : crd (mirror l) = (crd l).reverse := by
 theorem icToWord_mirror (l : List IC) : icToWord (mirror l) = icToWord l := by
   simp only [icToWord, length_mirror, crd_mirror, List.sum_reverse]
 
+/-! ### The domain as an interval of positions -/
+
+/-- The positions of the words constructing constituents of which the first starts at `k`. -/
+def constructors (k : ℕ) : List IC → List ℕ
+  | [] => []
+  | c :: l => (k + c.pre) :: constructors (k + c.words) l
+
+theorem constructors_concat (k : ℕ) (l : List IC) (d : IC) :
+    constructors k (l ++ [d]) = constructors k l ++ [k + (l.map IC.words).sum + d.pre] := by
+  induction l generalizing k with
+  | nil => simp [constructors]
+  | cons c l ih => simp [constructors, ih, add_assoc]
+
+theorem le_of_mem_constructors {k p : ℕ} {l : List IC} (h : p ∈ constructors k l) :
+    k ≤ p ∧ p < k + (l.map IC.words).sum := by
+  induction l generalizing k with
+  | nil => simp [constructors] at h
+  | cons c l ih =>
+    rw [constructors, List.mem_cons] at h
+    rw [List.map_cons, List.sum_cons, IC.words]
+    rcases h with rfl | h
+    · omega
+    · have := ih h
+      rw [IC.words] at this
+      omega
+
+/-- (3.2): the recognition domain holds the words from the one constructing the first constituent
+to the one constructing the last. -/
+theorem sum_crd_eq_card_domain (k : ℕ) (l : List IC) :
+    (crd l).sum = (WordOrder.domain (constructors k l).toFinset).card := by
+  rcases l with _ | ⟨c, l⟩
+  · rfl
+  rcases l.eq_nil_or_concat with rfl | ⟨l, d, rfl⟩
+  · simp [crd, constructors]
+  rw [List.concat_eq_append, constructors, constructors_concat]
+  set lo := k + c.pre
+  set hi := k + c.words + (l.map IC.words).sum + d.pre
+  have hlo : lo ≤ hi := by simp only [lo, hi, IC.words]; omega
+  have hsub : ((lo :: (constructors (k + c.words) l ++ [hi])).toFinset : Finset ℕ) ⊆
+      Finset.Icc lo hi := fun p hp ↦ by
+    simp only [List.toFinset_cons, List.toFinset_append, List.toFinset_nil, Finset.mem_insert,
+      Finset.mem_union, List.mem_toFinset, insert_empty_eq, Finset.mem_singleton] at hp
+    rw [Finset.mem_Icc]
+    rcases hp with rfl | hp | rfl
+    · exact ⟨le_rfl, hlo⟩
+    · have := le_of_mem_constructors hp
+      simp only [lo, hi, IC.words] at this ⊢
+      omega
+    · exact ⟨hlo, le_rfl⟩
+  have hsup : ({lo, hi} : Finset ℕ) ⊆ (lo :: (constructors (k + c.words) l ++ [hi])).toFinset := by
+    intro p hp
+    rcases Finset.mem_insert.1 hp with rfl | hp
+    · simp
+    · simp [Finset.mem_singleton.1 hp]
+  have h₁ := WordOrder.domain_mono hsub
+  have h₂ := WordOrder.domain_mono hsup
+  rw [WordOrder.domain_Icc] at h₁
+  rw [WordOrder.domain_pair, Finset.uIcc_of_le hlo] at h₂
+  rw [h₁.antisymm h₂, Nat.card_Icc, crd_cons_concat]
+  simp only [List.sum_cons, List.sum_append, List.sum_nil, lo, hi, IC.words]
+  omega
+
 /-! ### The best orders of given constituents -/
 
 section Perm
@@ -288,9 +352,7 @@ theorem leftToRight_pair (x y : IC) :
     leftToRight [x, y] = (1 / (x.post + 1) + 2 / (x.post + 1 + (y.pre + 1))) / 2 := by
   norm_num [leftToRight, wordsUpTo, crd, crdTail, Finset.sum_range_succ]
 
-/-- (3.16'): of three noun-phrase domains of six words with a four-word clause, the order with the
-single-word constituents first scores 83.3%, the clause between them 63.3%, and the clause first
-38.3%. -/
+-- (3.16′): three orders of two single words and a four-word clause score 83.3%, 63.3% and 38.3%
 theorem leftToRight_3_16 :
     leftToRight [⟨0, 0⟩, ⟨0, 0⟩, ⟨3, 0⟩] = 5 / 6 ∧ leftToRight [⟨0, 0⟩, ⟨3, 0⟩, ⟨0, 0⟩] = 19 / 30 ∧
       leftToRight [⟨0, 3⟩, ⟨0, 0⟩, ⟨0, 0⟩] = 23 / 60 := by
