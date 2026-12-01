@@ -4,7 +4,7 @@ public import Linglib.Semantics.Exhaustification.Environment.Basic
 public import Linglib.Semantics.Quantifier.Counting
 
 /-!
-# Innocent exclusion under *exactly one*
+# Innocent exclusion and inclusion under *exactly one*
 
 A prejacent `φ` about points is embedded under *exactly one* as the sets of points exactly one of
 which lies in `φ`, and each alternative likewise. When every alternative entails the prejacent,

@@ -3,33 +3,36 @@ module
 public import Linglib.Semantics.Exhaustification.InnocentInclusion
 
 /-!
-# Innocent exclusion and inclusion along a map of alternatives
+# Innocent exclusion and inclusion under an environment
 
-Let `ℓ` send the alternatives of a prejacent `φ` to propositions about a second kind of world, and
-let `φ'` be a prejacent there. Suppose that every world of `φ` has a counterpart in `φ'` verifying
-the images of exactly the alternatives it verifies, and that every world of `φ'` verifies the
-images of all the alternatives verified by some world of `φ`. Then, over finitely many
-alternatives, an alternative is innocently excludable for `φ` exactly when its image is innocently
-excludable for `φ'`. The same holds of innocent includability when the worlds of the two
-exhaustified prejacents match up, with the second condition reversed.
+An environment `ℓ` sends a proposition to the proposition that a larger constituent expresses
+when it contains the first. It embeds a prejacent `φ` as `ℓ φ` and each alternative `a` of `φ` as
+`ℓ a`. Suppose that every world of `φ` has a counterpart in the embedded prejacent verifying the
+images of exactly the alternatives it verifies, and that every world of the embedded prejacent
+verifies the images of all the alternatives verified by some world of `φ`. Then, over finitely
+many alternatives, an alternative is innocently excludable for `φ` exactly when its image is
+innocently excludable for the embedded prejacent. The same holds of innocent includability when
+the worlds of the two exhaustified prejacents match up, with the second condition reversed.
 
-A monotone map `ℓ` trivializes exclusion when some world verifies `ℓ φ` and only the alternatives
-`ℓ a` with `φ ⊆ a`: exhaustification is then consistent, an alternative is innocently excludable
-exactly when the prejacent does not entail it, and inclusion adds nothing.
+A monotone environment `ℓ` trivializes exclusion when some world verifies `ℓ φ` and only the
+alternatives `ℓ a` with `φ ⊆ a`: exhaustification is then consistent, an alternative is innocently
+excludable exactly when the prejacent does not entail it, and inclusion adds nothing.
 
 ## Main results
 
 * `Exhaustification.mem_IE_image_iff`, `Exhaustification.mem_II_image_iff`: innocent excludability
-  and innocent includability along a map of alternatives.
+  and innocent includability of an embedded alternative.
 * `Exhaustification.mem_IE_image_iff_not_subset`, `Exhaustification.exhII_image_eq_exh`: under a
-  monotone map with a world verifying only the entailed alternatives, an alternative is innocently
-  excludable iff the prejacent does not entail it, and inclusion adds nothing.
+  monotone environment with a world verifying only the entailed alternatives, an alternative is
+  innocently excludable iff the prejacent does not entail it, and inclusion adds nothing.
 
 ## Implementation notes
 
 * A proposition is embedded with its alternatives: the alternatives of `ℓ φ` are the `ℓ a` for `a`
-  an alternative of `φ`. Alternatives formed with a second operator, such as the possibility
+  an alternative of `φ`. Alternatives formed with a second environment, such as the possibility
   statements beside the necessity ones, are not covered.
+* The statements take the embedded prejacent as an arbitrary proposition `φ'` and the environment
+  as a bare function, with no hypothesis on its projectivity signature.
 
 ## References
 
