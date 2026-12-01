@@ -181,12 +181,11 @@ variable {n : ℕ} (c d : Diathesis n)
 /-- A voice relates two diatheses `c` and `d` of a verb when their frames are at most its initial
 and derived frames and each participant is placed as the voice says. A participant of an initial
 slot goes to the voice's image of that slot, or out of the construction if there is none; a
-participant that `c` leaves out goes, if anywhere, to a derived slot that is the image of no initial
-slot. -/
+participant that `c` leaves out goes, if anywhere, to a slot the voice adds. -/
 def Relates : Prop :=
   c.toArgumentFrame ≤ v.initial.toArgumentFrame ∧ d.toArgumentFrame ≤ v.derived.toArgumentFrame ∧
     ∀ i, (∀ s ∈ c.links.get i, d.links.get i = v.image s) ∧
-      (c.links.get i = none → ∀ t ∈ d.links.get i, v.preimages t = [])
+      (c.links.get i = none → ∀ t ∈ d.links.get i, t ∈ v.newSlots)
 
 instance : Decidable (v.Relates c d) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ ∀ _, _ ∧ _))
