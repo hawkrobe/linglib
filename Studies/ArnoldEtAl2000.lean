@@ -17,8 +17,8 @@ intercept, and the theme comes last with probability $\sigma(w_H h + w_N n - w_B
 differences $h$ in words and $n$ in newness. [Neither factor reduces to the
 other](##factorsThrough_heavyDiff_iff) and [they do not interact in the
 log-odds](##interaction_logit_eq_zero), yet [newness matters most where the rest predicts
-least](##themeLastProb_new_sub_given_lt_iff). [Hawkins's recognition domain grades the order as
-end weight does](##sum_crd_verbPhrase_sub), [as the paper counts](##crd_ex5_ex8).
+least](##themeLastProb_new_sub_given_lt_iff). Hawkins's recognition domain grades the order as
+end weight does, as the paper counts.
 
 ## Implementation notes
 
@@ -251,28 +251,33 @@ or a name. -/
 def verbPhrase (c : ℕ × ℕ) : List Hawkins1994.IC := [⟨0, 0⟩, ⟨0, c.1 - 1⟩, ⟨0, c.2 - 1⟩]
 
 -- the domain runs through the first constituent to the word constructing the second
-theorem sum_crd_verbPhrase {c : ℕ × ℕ} (h : 1 ≤ c.1) :
-    (Hawkins1994.crd (verbPhrase c)).sum = c.1 + 2 := by
-  simp [verbPhrase, Hawkins1994.crd, Hawkins1994.crdTail, Hawkins1994.IC.words]
+theorem card_recognitionDomain_verbPhrase {c : ℕ × ℕ} (h : 1 ≤ c.1) :
+    (Hawkins1994.recognitionDomain (verbPhrase c)).card = c.1 + 2 := by
+  have := Hawkins1994.card_recognitionDomain_add (l := verbPhrase c) (by simp [verbPhrase])
+  simp only [verbPhrase, List.head_cons, List.getLast_cons_cons, List.getLast_singleton,
+    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Hawkins1994.IC.words] at this ⊢
   omega
 
 /-- Hawkins's recognition domain of an order exceeds that of the reverse order by the end weight
 it violates beyond the reverse: early immediate constituents grades the order as end weight
 does. -/
-theorem sum_crd_verbPhrase_sub {c : ℕ × ℕ} (h₁ : 1 ≤ c.1) (h₂ : 1 ≤ c.2) :
-    ((Hawkins1994.crd (verbPhrase c)).sum : ℤ) - (Hawkins1994.crd (verbPhrase c.swap)).sum =
+theorem card_recognitionDomain_verbPhrase_sub {c : ℕ × ℕ} (h₁ : 1 ≤ c.1) (h₂ : 1 ≤ c.2) :
+    ((Hawkins1994.recognitionDomain (verbPhrase c)).card : ℤ) -
+        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).card =
       heavyFirst c - heavyFirst c.swap := by
-  rw [sum_crd_verbPhrase h₁, sum_crd_verbPhrase (c := c.swap) h₂]
+  rw [card_recognitionDomain_verbPhrase h₁, card_recognitionDomain_verbPhrase (c := c.swap) h₂]
   simp only [heavyFirst, Prod.fst_swap, Prod.snd_swap]
   omega
 
 /-- Hawkins's recognition domain covers four words in (5) and eleven in its unshifted order (4),
 and five in (8) against four in the unshifted *That brings Barry Bonds to the plate*. -/
-theorem crd_ex5_ex8 :
-    (constituents Examples.ex_5).map (fun c ↦ ((Hawkins1994.crd (verbPhrase c)).sum,
-      (Hawkins1994.crd (verbPhrase c.swap)).sum)) = some (4, 11) ∧
-    (constituents Examples.ex_8).map (fun c ↦ ((Hawkins1994.crd (verbPhrase c)).sum,
-      (Hawkins1994.crd (verbPhrase c.swap)).sum)) = some (5, 4) := by
+theorem recognitionDomain_ex5_ex8 :
+    (constituents Examples.ex_5).map (fun c ↦
+      ((Hawkins1994.recognitionDomain (verbPhrase c)).card,
+        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).card)) = some (4, 11) ∧
+    (constituents Examples.ex_8).map (fun c ↦
+      ((Hawkins1994.recognitionDomain (verbPhrase c)).card,
+        (Hawkins1994.recognitionDomain (verbPhrase c.swap)).card)) = some (5, 4) := by
   decide +kernel
 
 /-! ### The paper's examples -/

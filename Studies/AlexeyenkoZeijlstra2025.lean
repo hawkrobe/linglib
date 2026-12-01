@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Syntax.WordOrder
+public import Linglib.Syntax.WordOrder.HeadDirection
 public import Linglib.Languages.Slavic.Russian.Agreement
 public import Linglib.Languages.German.Agreement
 public import Linglib.Languages.Dutch.Agreement
