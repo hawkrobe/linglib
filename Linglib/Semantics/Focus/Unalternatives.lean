@@ -34,10 +34,18 @@ promotes. Focus Reset leaves a constituent only its literal meaning, as `unfeatu
 * `WithAlternatives.alternatives_node`: under a bijective composition, the targets of a node are
   the alternatives of the Roothian composition `map₂` of its daughters, minus what its
   restriction excludes; `WithAlternatives.alternatives_node_mk` is its form under pairing.
-* `WithAlternatives.not_wellFormed_node_strong`: a strong restriction excludes the literal
-  meaning of its node, against Rooth's containment constraint.
+* `WithAlternatives.node_flip`: exchanging the daughters of a node exchanges the edge its
+  restriction is on.
+* `WithAlternatives.wellFormed_node_iff`: a node allows its literal meaning exactly when its
+  restriction is weak and both daughters allow theirs, so a strong restriction anywhere below a
+  node is against Rooth's containment constraint.
+* `WithAlternatives.alternatives_node_left_strong`: the targets of a strong restriction vary the
+  promoted daughter among her targets and hold her sister at her literal meaning.
 * `WithAlternatives.alternatives_node_left_strong_eq_empty`: a strong restriction over a sister
   that excludes her own literal meaning leaves no target.
+* `WithAlternatives.given_node_left_iff`: a node allows only its literal meaning exactly when its
+  restriction is weak, the restricted daughter allows her literal meaning and her sister allows
+  nothing else.
 
 ## Implementation notes
 
@@ -94,6 +102,18 @@ variable {op a b}
 
 @[simp] theorem excluded_strong (e : Edge) : excluded op a b e .strong = (narrow op a b e)ᶜ := rfl
 
+theorem narrow_flip (e : Edge) : narrow (flip op) b a e.swap = narrow op a b e := by
+  cases e <;> exact image2_swap ..
+
+theorem excluded_flip (e : Edge) (r : Restriction) :
+    excluded (flip op) b a e.swap r = excluded op a b e r := by
+  cases r <;> simp only [excluded, narrow_flip]
+
+theorem propagated_flip (u : Set α) (v : Set β) :
+    propagated (flip op) v u = propagated op u v := by
+  rw [propagated, propagated, union_comm, image2_swap (flip op), image2_swap (flip op)]
+  rfl
+
 theorem notMem_narrow (hop : Injective2 op) (e : Edge) : op a b ∉ narrow op a b e := by
   cases e <;> rintro ⟨x, hx, y, hy, h⟩ <;> obtain ⟨rfl, rfl⟩ := hop h
   exacts [hx rfl, hy rfl]
@@ -140,6 +160,11 @@ def node (op : α → β → γ) (e : Edge) (r : Restriction) (d₁ : WithAltern
 
 @[simp] theorem ordinary_node : (node op e r d₁ d₂).ordinary = op d₁.ordinary d₂.ordinary := rfl
 
+/-- Exchanging the daughters of a node exchanges the edge its restriction is on. -/
+theorem node_flip : node (flip op) e.swap r d₂ d₁ = node op e r d₁ d₂ := by
+  simp only [node, propagated_flip, excluded_flip]
+  rfl
+
 theorem compl_alternatives_node :
     (node op e r d₁ d₂).alternativesᶜ = propagated op d₁.alternativesᶜ d₂.alternativesᶜ ∪
       excluded op d₁.ordinary d₂.ordinary e r :=
@@ -172,6 +197,11 @@ theorem disjoint_alternatives_node_weak_strong :
   simp only [node, excluded_weak, excluded_strong, compl_union, compl_compl]
   exact disjoint_compl_left.mono inter_subset_right inter_subset_right
 
+/-- A weak restriction on a daughter excludes narrow focus on her. -/
+theorem disjoint_alternatives_node_weak_narrow :
+    Disjoint (node op e .weak d₁ d₂).alternatives (narrow op d₁.ordinary d₂.ordinary e) :=
+  disjoint_compl_left.mono_left (compl_subset_compl.2 subset_union_right)
+
 theorem WellFormed.node_weak (hop : Injective2 op) (h₁ : d₁.WellFormed) (h₂ : d₂.WellFormed) :
     (node op e .weak d₁ d₂).WellFormed := by
   simp only [WellFormed, node, propagated, excluded_weak, mem_compl_iff, mem_union, not_or]
@@ -186,6 +216,51 @@ theorem not_wellFormed_node_strong (hop : Injective2 op) :
     ¬ (node op e .strong d₁ d₂).WellFormed :=
   fun h ↦ h (.inr (notMem_narrow hop e))
 
+theorem WellFormed.of_node (h : (node op e r d₁ d₂).WellFormed) :
+    d₁.WellFormed ∧ d₂.WellFormed := by
+  simp only [WellFormed, node, propagated, mem_compl_iff, mem_union, not_or] at h
+  exact ⟨of_not_not fun h₁ ↦ h.1.2 (mem_image2_of_mem h₁ (mem_univ _)),
+    of_not_not fun h₂ ↦ h.1.1 (mem_image2_of_mem (mem_univ _) h₂)⟩
+
+/-- A node allows its literal meaning exactly when its restriction is weak and both daughters
+allow theirs. -/
+theorem wellFormed_node_iff (hop : Injective2 op) :
+    (node op e r d₁ d₂).WellFormed ↔ r = .weak ∧ d₁.WellFormed ∧ d₂.WellFormed := by
+  refine ⟨fun h ↦ ⟨?_, h.of_node⟩, ?_⟩
+  · cases r
+    exacts [rfl, (not_wellFormed_node_strong hop h).elim]
+  · rintro ⟨rfl, h₁, h₂⟩
+    exact .node_weak hop h₁ h₂
+
+/-! ### Strong restrictions -/
+
+/-- The targets of a strong restriction on the left daughter vary her among her targets other
+than her literal meaning, and hold her sister at her literal meaning if she allows it. -/
+theorem alternatives_node_left_strong (hop : Injective2 op) :
+    (node op .left .strong d₁ d₂).alternatives =
+      image2 op (d₁.alternatives \ {d₁.ordinary}) (d₂.alternatives ∩ {d₂.ordinary}) := by
+  ext t
+  simp only [node, propagated, excluded_strong, narrow_left, compl_union, compl_compl,
+    mem_inter_iff, mem_compl_iff, mem_image2, mem_univ, true_and, mem_singleton_iff, mem_sdiff,
+    exists_eq_left]
+  constructor
+  · rintro ⟨⟨h₂, h₁⟩, x, hx, rfl⟩
+    exact ⟨x, ⟨of_not_not fun h ↦ h₁ ⟨x, h, _, rfl⟩, hx⟩, _,
+      ⟨of_not_not fun h ↦ h₂ ⟨x, _, h, rfl⟩, rfl⟩, rfl⟩
+  · rintro ⟨x, ⟨hx, hxa⟩, y, ⟨hy, rfl⟩, rfl⟩
+    refine ⟨⟨?_, ?_⟩, x, hxa, rfl⟩
+    · rintro ⟨x', y', hy', h⟩
+      exact hy' ((hop h).2 ▸ hy)
+    · rintro ⟨x', hx', y', h⟩
+      exact hx' ((hop h).1 ▸ hx)
+
+theorem alternatives_node_right_strong (hop : Injective2 op) :
+    (node op .right .strong d₁ d₂).alternatives =
+      image2 op (d₁.alternatives ∩ {d₁.ordinary}) (d₂.alternatives \ {d₂.ordinary}) := by
+  rw [← node_flip, Edge.swap_right,
+    alternatives_node_left_strong (op := flip op) fun _ _ _ _ h ↦ (hop h).symm]
+  exact (image2_swap op _ _).symm
+
 /-- A strong restriction on the left daughter leaves no target when her sister excludes her own
 literal meaning. -/
 theorem alternatives_node_left_strong_eq_empty (h : ¬ d₂.WellFormed) :
@@ -197,9 +272,45 @@ theorem alternatives_node_left_strong_eq_empty (h : ¬ d₂.WellFormed) :
 
 theorem alternatives_node_right_strong_eq_empty (h : ¬ d₁.WellFormed) :
     (node op .right .strong d₁ d₂).alternatives = ∅ := by
-  refine eq_empty_of_forall_notMem fun t ht ↦ ?_
-  simp only [node, excluded_strong, mem_compl_iff, mem_union, not_or, not_not] at ht
-  obtain ⟨hp, x, rfl, y, -, rfl⟩ := ht
-  exact hp (.inr (mem_image2_of_mem h (mem_univ y)))
+  rw [← node_flip]
+  exact alternatives_node_left_strong_eq_empty h
+
+/-! ### Nodes with only their literal meaning -/
+
+/-- A node with a restriction on its left daughter allows only its literal meaning exactly when
+the restriction is weak, the left daughter allows her literal meaning and her sister allows
+nothing else. -/
+theorem given_node_left_iff (hop : Bijective (uncurry op)) :
+    (node op .left r d₁ d₂).Given (op d₁.ordinary d₂.ordinary) ↔
+      r = .weak ∧ d₁.WellFormed ∧ d₂.Given d₂.ordinary := by
+  have hinj : Injective2 op := fun _ _ _ _ h ↦ Prod.mk.inj (hop.1 h)
+  constructor
+  · intro h
+    obtain ⟨rfl, h₁, h₂⟩ := (wellFormed_node_iff hinj).1 ((Set.ext_iff.1 h _).2 rfl)
+    refine ⟨rfl, h₁, Subset.antisymm (fun y hy ↦ ?_) (singleton_subset_iff.2 h₂)⟩
+    have : op d₁.ordinary y ∈ (node op .left .weak d₁ d₂).alternatives := by
+      rw [alternatives_node hop, alternatives_map₂]
+      refine ⟨mem_image2_of_mem h₁ hy, ?_⟩
+      rintro ⟨x, hx, _, rfl, h'⟩
+      exact hx (hinj h').1
+    rw [h] at this
+    exact (hinj this).2
+  · rintro ⟨rfl, h₁, h₂⟩
+    rw [Given, alternatives_node hop, alternatives_map₂, h₂]
+    ext t
+    simp only [mem_sdiff, mem_image2, mem_singleton_iff, exists_eq_left, excluded_weak,
+      narrow_left, mem_compl_iff]
+    constructor
+    · rintro ⟨⟨x, hx, rfl⟩, h⟩
+      by_contra hne
+      exact h ⟨x, fun hxa ↦ hne (hxa ▸ rfl), rfl⟩
+    · rintro rfl
+      exact ⟨⟨_, h₁, rfl⟩, fun ⟨x, hx, h'⟩ ↦ hx (hinj h').1⟩
+
+theorem given_node_right_iff (hop : Bijective (uncurry op)) :
+    (node op .right r d₁ d₂).Given (op d₁.ordinary d₂.ordinary) ↔
+      r = .weak ∧ d₁.Given d₁.ordinary ∧ d₂.WellFormed := by
+  rw [← node_flip, and_comm (a := d₁.Given _)]
+  exact given_node_left_iff (op := flip op) (hop.comp Prod.swap_bijective)
 
 end WithAlternatives

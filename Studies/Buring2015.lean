@@ -14,10 +14,14 @@ public import Linglib.Semantics.Focus.Unalternatives
 Büring derives focal targets from metrical structure, without F-markers. This file runs his
 calculus on a transitive clause such as *Smith ordered breakfast*, for any meanings of its words
 and any alternatives to them. Default stress on the object allows exactly the foci containing the
-object (Figure 2); reversal on the verb allows the foci containing the verb but not the object,
-and reversal on the subject only narrow subject focus (Figure 4). Reversal inside the demoted VP
-of a reversed clause leaves no target (Figure 5), and after Focus Reset at the VP the clause
-allows only its literal meaning (Figure 6).
+object; reversal on the verb allows the foci containing the verb but not the object, and reversal
+on the subject only narrow subject focus. Reversal inside the promoted subject of a reversed
+clause gives narrow focus on the promoted word, and reversal inside its demoted VP leaves no
+target.
+
+A root must allow only its literal meaning. After Focus Reset at the VP the clause does, and with
+no reset no prosody of the clause does, provided the object has an alternative. An F-marked VP
+has the targets of narrow focus on its verb, and default stress excludes them.
 
 ## References
 
@@ -41,6 +45,12 @@ def vp (r : Restriction) : WithAlternatives (R × O) :=
 `r'` on the verb. -/
 def clause (r r' : Restriction) : WithAlternatives (E × R × O) :=
   .node Prod.mk .left r (.focused s) (vp v o r')
+
+private theorem inj {α β : Type*} : Function.Injective2 (@Prod.mk α β) :=
+  fun _ _ _ _ ↦ Prod.mk.inj
+
+private theorem bij {α β : Type*} : Function.Bijective (Function.uncurry (@Prod.mk α β)) :=
+  Function.bijective_id
 
 /-! ### The VP -/
 
@@ -82,8 +92,7 @@ private theorem eq_singleton_subj_iff {F : Finset Word} :
   revert F; decide
 
 theorem wellFormed_clause_weak_weak : (clause s v o .weak .weak).WellFormed :=
-  .node_weak (fun _ _ _ _ ↦ Prod.mk.inj) (.focused _)
-    (.node_weak (fun _ _ _ _ ↦ Prod.mk.inj) (.focused _) (.focused _))
+  .node_weak inj (.focused _) (.node_weak inj (.focused _) (.focused _))
 
 -- Figure 2
 theorem compl_alternatives_clause_weak_weak :
@@ -94,7 +103,8 @@ theorem compl_alternatives_clause_weak_weak :
     mem_prod, mem_univ, mem_singleton_iff, mem_ofPred_eq, Prod.mk.injEq]
   tauto
 
--- Figure 2
+/-- Default stress allows exactly the foci containing the object, and the literal meaning
+(Figure 2). -/
 theorem target_mem_clause_weak_weak (hs : s' ≠ s) (hv : v' ≠ v) (ho : o' ≠ o) (F : Finset Word) :
     target (s, v, o) (s', v', o') F ∈ (clause s v o .weak .weak).alternatives ↔
       .obj ∈ F ∨ F = ∅ := by
@@ -112,7 +122,8 @@ theorem alternatives_clause_weak_strong :
     mem_sdiff, mem_prod, mem_univ, mem_compl_iff, mem_singleton_iff, Prod.mk.injEq]
   tauto
 
--- Figure 4
+/-- Reversal on the verb allows exactly the foci containing the verb and not the object
+(Figure 4). -/
 theorem target_mem_clause_weak_strong (hv : v' ≠ v) (ho : o' ≠ o) (F : Finset Word) :
     target (s, v, o) (s', v', o') F ∈ (clause s v o .weak .strong).alternatives ↔
       .verb ∈ F ∧ .obj ∉ F := by
@@ -138,19 +149,51 @@ theorem target_mem_clause_strong_weak (hs : s' ≠ s) (hv : v' ≠ v) (ho : o' �
   by_cases hS : Word.subj ∈ F <;> by_cases hV : Word.verb ∈ F <;> by_cases hO : Word.obj ∈ F <;>
     simp [target, hS, hV, hO, hs, hv, ho]
 
--- Figure 5
+/-- Reversal inside the demoted VP of a reversed clause leaves no target (Figure 5). -/
 theorem alternatives_clause_strong_strong : (clause s v o .strong .strong).alternatives = ∅ :=
-  alternatives_node_left_strong_eq_empty (not_wellFormed_node_strong fun _ _ _ _ ↦ Prod.mk.inj)
+  alternatives_node_left_strong_eq_empty (not_wellFormed_node_strong inj)
+
+-- Figure 5
+theorem alternatives_node_strong_node_strong {P C : Type*} (p : P) (c : C) :
+    (node Prod.mk .left .strong (node Prod.mk .left .strong (.focused p) (.focused c))
+      (vp v o .weak)).alternatives = ({p}ᶜ ×ˢ {c}) ×ˢ {(v, o)} := by
+  have hvp : (vp v o .weak).alternatives ∩ {(v, o)} = {(v, o)} :=
+    inter_eq_right.2 (singleton_subset_iff.2 (WellFormed.node_weak inj (.focused _) (.focused _)))
+  have hpc : Disjoint (({p}ᶜ : Set P) ×ˢ ({c} : Set C)) {(p, c)} :=
+    disjoint_singleton_right.2 fun h ↦ h.1 rfl
+  rw [alternatives_node_left_strong inj, alternatives_node_left_strong inj, image2_mk_eq_prod,
+    image2_mk_eq_prod]
+  simp only [ordinary_node, focused_alternatives, focused_ordinary, univ_inter,
+    ← compl_eq_univ_sdiff]
+  rw [sdiff_eq_left.2 hpc]
+  exact congrArg _ hvp
+
+/-! ### Use Focus! -/
 
 -- Figure 6
 theorem alternatives_reset_vp :
     (node Prod.mk .left .weak (.focused s) (.unfeatured (vp v o .weak).ordinary)).alternatives =
-      {(s, v, o)} := by
-  rw [alternatives_node_mk, focused_alternatives, unfeatured_alternatives]
-  ext ⟨x, y, z⟩
-  simp only [vp, ordinary_node, focused_ordinary, unfeatured_ordinary, excluded_weak,
-    narrow_left, image2_mk_eq_prod, mem_sdiff, mem_prod, mem_univ, mem_compl_iff,
-    mem_singleton_iff, Prod.mk.injEq]
-  tauto
+      {(s, v, o)} :=
+  (given_node_left_iff bij).2 ⟨rfl, .focused _, rfl⟩
+
+/-- With no Focus Reset, no prosody of the clause leaves it only its literal meaning, as (12)
+requires of a root. -/
+theorem not_given_clause [Nontrivial O] (r r' : Restriction) :
+    ¬ (clause s v o r r').Given (s, v, o) := fun h ↦
+  have h' : (vp v o r').Given (v, o) := ((given_node_left_iff bij).1 h).2.2
+  not_given_of_nontrivial nontrivial_univ o ((given_node_left_iff bij).1 h').2.2
+
+/-! ### Overfocussing -/
+
+/-- An F-marked VP has the targets of narrow focus on its verb, which default stress excludes
+(15), (16). -/
+theorem mem_alternatives_map₂_and_notMem_clause (hv : v' ≠ v) :
+    (s, v', o) ∈ (map₂ Prod.mk (.unfeatured s) (.focused (v, o))).alternatives ∧
+      (s, v', o) ∉ (clause s v o .weak .weak).alternatives := by
+  refine ⟨⟨s, rfl, _, mem_univ _, rfl⟩, fun h ↦ ?_⟩
+  have h' : (s, v', o) ∈ (clause s v o .weak .weak).alternativesᶜ := by
+    rw [compl_alternatives_clause_weak_weak]
+    exact ⟨rfl, fun h ↦ hv (Prod.mk.inj (Prod.mk.inj h).2).1⟩
+  exact h' h
 
 end Buring2015
