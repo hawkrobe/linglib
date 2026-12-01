@@ -15,6 +15,7 @@ public import Linglib.Languages.Bayso.Number
 public import Linglib.Languages.Teop.Nouns
 public import Studies.Corbett1991
 public import Linglib.Syntax.Clause.Basic
+public import Linglib.Syntax.Obligatoriness
 public import Linglib.Data.Examples.Corbett2000
 public import Linglib.Data.Statistics.Corbett2000
 public import Linglib.Data.Examples.Gloss
@@ -62,7 +63,7 @@ is a category apart. The book's examples are the rows of `Data/Examples/Corbett2
 * A range is a function from the positions of the Animacy Hierarchy, with the animate position
   split as Miya needs, to a three-way
   marking; constraint III of chapter 3 is monotonicity, the top-segment constraint I a
-  theorem of it, and constraints I–III of chapter 4 are read as a pointwise order between
+  theorem of it and the ranges that satisfy it those given by two cut-offs, and constraints I–III of chapter 4 are read as a pointwise order between
   successive choices, which is stronger than their letter. The optional marking of chapter 3,
   Kannada's or Comanche's, is the general number of a second system in chapter 4, not a
   facultative value: the profiles carry chapter 3's presentation, the second systems chapter
@@ -310,8 +311,17 @@ theorem Respects.isUpperSet {r : Range} (h : r.Respects) : IsUpperSet (Obligator
 def downTo (o f : AnimacyHierarchy) : Range :=
   fun p ↦ if o ≤ p then .obligatory else if f ≤ p then .optional else ⊥
 
-theorem downTo_respects (o f : AnimacyHierarchy) : (downTo o f).Respects := by
-  revert o f; decide
+theorem downTo_eq_cutoff (o f : AnimacyHierarchy) : downTo o f = Obligatoriness.cutoff o f := by
+  funext p; simp [downTo, Obligatoriness.cutoff]
+
+theorem downTo_respects (o f : AnimacyHierarchy) : (downTo o f).Respects :=
+  downTo_eq_cutoff o f ▸ Obligatoriness.monotone_cutoff
+
+-- Constraints I and III: the ranges that respect the hierarchy are those with a cut-off for
+-- obligatory marking and one for possible marking, either of which may lie above the speaker
+theorem respects_iff_exists_cutoff {r : Range} :
+    r.Respects ↔ ∃ o f : WithTop AnimacyHierarchy, r = Obligatoriness.cutoff o f :=
+  Obligatoriness.monotone_iff_exists_cutoff
 
 end Range
 

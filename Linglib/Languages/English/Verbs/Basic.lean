@@ -248,13 +248,12 @@ def put : Verb where
   past := "put"
   valency := .ofFrame ArgumentFrame.np_pp
 
-/-- "weigh" — measure predicate selecting for mass/weight. -/
+/-- "weigh" — measure predicate selecting for mass/weight. As a measure verb it has no passive
+([huddleston-pullum-2002] ch. 16 §10.1.2). -/
 def weigh : Verb where
   morphs := [.root "weigh"]
   levin := some Levin1993.Index.weigh
   valency := .ofFrame ArgumentFrame.np
-  -- as a measure verb it has no passive ([huddleston-pullum-2002] ch. 16 §10.1.2)
-  voices := [(passive, .excluded)]
 
 /-- "cover" — motion/extent predicate selecting for distance. -/
 def cover : Verb where

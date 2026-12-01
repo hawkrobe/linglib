@@ -9,8 +9,6 @@ public import Linglib.Syntax.Clause.Complementation
 public import Linglib.Semantics.Embedding.Defs
 public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
 public import Linglib.Syntax.Category.Verb.Diathesis
-public import Linglib.Syntax.Voice.Defs
-public import Linglib.Syntax.Obligatoriness
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Aspect.AspectualClass
@@ -26,9 +24,8 @@ public import Linglib.Morphology.Morph.Basic
 # Verb entries
 
 A verb entry records what a grammar and a dictionary say of one verb: the morphs of its citation
-form, its valency, the auxiliaries of its perfect and the voices its grammar mentions,
-the viewpoint, scale, direction of motion and phase it lexicalizes, and what it does with a
-clausal complement. A language with verbal inflection extends `Verb` with its paradigm. The
+form, its valency, the auxiliaries of its perfect, the viewpoint, scale, direction of motion and
+phase it lexicalizes, and what it does with a clausal complement. A language with verbal inflection extends `Verb` with its paradigm. The
 classifications of an entry, unaccusative, factive, control verb and so on, are not recorded:
 they are predicates the theories define on these fields.
 
@@ -118,10 +115,6 @@ structure Verb extends Clause.Embedding where
   /-- The auxiliaries the verb forms its perfect with, as its grammar gives them, both where it
   gives both; empty where the language has no choice or the entry records none. -/
   perfectAuxiliaries : Finset Verb.PerfectAuxiliary := ∅
-  /-- What the verb's grammar says of single voices for this verb: excluded, possible beside the
-  basic construction, or the verb's only construction. A voice the grammar does not mention
-  for the verb is absent. -/
-  voices : List (Voice × Obligatoriness) := []
   /-- The viewpoint the stem lexicalizes, in a language that encodes the opposition of perfective
   and imperfective on verb stems, as the Slavic languages do, at its dictionary value; `none`
   where the language does not. -/

@@ -7,7 +7,7 @@ module
 
 public import Linglib.Data.WALS.Features.F92A
 public import Linglib.Morphology.Morph.Basic
-public import Linglib.Syntax.Clause.Basic
+public import Linglib.Syntax.Clause.Distribution
 
 /-!
 # Clause markers
