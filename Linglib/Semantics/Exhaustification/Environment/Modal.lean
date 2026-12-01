@@ -10,11 +10,15 @@ Possibility along an accessibility relation `R` embeds a prejacent `φ` as `R.pr
 alternative `a` as `R.preimage a`. When every point is the only point some world accesses, the
 innocently excludable alternatives of the possibility statement are the images of those of `φ`.
 Relations with this property are closed under composition, so the same holds of iterated
-possibility. Necessity embeds `φ` as `R.core φ`. When some world accesses exactly the points of
-`φ`, that world verifies only the necessity alternatives that the necessity of `φ` entails, so
-exhaustification is consistent and every other alternative is innocently excludable. The same
-holds of possibility over necessity and of necessity over possibility on frames with the
-corresponding worlds.
+possibility. When every finite nonempty set of points is the set of points some world accesses,
+the innocently includable alternatives of the possibility statement are the images of the
+alternatives with a point outside every innocently excludable alternative, so exhaustification
+asserts the possibility of each of them.
+
+Necessity embeds `φ` as `R.core φ`. When some world accesses exactly the points of `φ`, that world
+verifies only the necessity alternatives that the necessity of `φ` entails, so exhaustification is
+consistent and every other alternative is innocently excludable. The same holds of possibility
+over necessity and of necessity over possibility on frames with the corresponding worlds.
 
 ## Main results
 
@@ -24,6 +28,10 @@ corresponding worlds.
   denies the possibility of each innocently excludable alternative.
 * `Exhaustification.exhIE_image_preimage_subset`: that exclusion entails the possibility of the
   innocently exclusive prejacent.
+* `Exhaustification.mem_II_image_preimage_iff`, `Exhaustification.mem_exhII_image_preimage_iff`: a
+  possibility alternative is innocently includable iff the alternative has a point outside every
+  innocently excludable one, and exhaustification asserts the possibility of each such
+  alternative.
 * `Exhaustification.exists_forall_comp_iff_eq`: the frame condition of the possibility case is
   closed under composition of relations.
 * `Exhaustification.mem_IE_image_core_iff`, `Exhaustification.mem_IE_image_preimage_core_iff`,
@@ -42,6 +50,7 @@ corresponding worlds.
 ## References
 
 * [fox-2007]
+* [bar-lev-fox-2020]
 -/
 
 @[expose] public section
@@ -99,6 +108,88 @@ theorem exists_forall_comp_iff_eq {R : SetRel W World'} {S : SetRel World' World
   obtain ⟨w, hw⟩ := hR w'
   exact ⟨w, fun v ↦ ⟨fun ⟨b, hb, hbv⟩ ↦ (hw' v).1 ((hw b).1 hb ▸ hbv),
     fun h ↦ ⟨w', (hw w').2 rfl, (hw' v).2 h⟩⟩⟩
+
+/-! ### Innocent inclusion under possibility -/
+
+section PreimageInclusion
+
+variable (R : SetRel W World)
+
+private theorem exists_forall_iff_eq (hR : ∀ s : Set World, s.Finite → s.Nonempty →
+    ∃ w, ∀ v, w ~[R] v ↔ v ∈ s) (u : World) : ∃ w, ∀ v, w ~[R] v ↔ v = u :=
+  hR {u} (finite_singleton u) (singleton_nonempty u)
+
+private theorem not_subset_sUnion_IE (hatom : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v = u) (hfin : ALT.Finite)
+    {v : W} (hv : v ∈ exhᴵᴱ (R.preimage '' ALT) (R.preimage φ)) (hva : v ∈ R.preimage a) :
+    ¬ a ⊆ ⋃₀ IE ALT φ := by
+  intro hsub
+  obtain ⟨x, hx, hvx⟩ := hva
+  obtain ⟨b, hb, hxb⟩ := hsub hx
+  exact ((mem_exhIE_image_preimage_iff R hatom hfin).1 hv).2 b hb ⟨x, hxb, hvx⟩
+
+private theorem exists_mem_exhIE_forall_mem (hR : ∀ s : Set World, s.Finite → s.Nonempty →
+    ∃ w, ∀ v, w ~[R] v ↔ v ∈ s) (hfin : ALT.Finite) (hφ : φ.Nonempty) :
+    ∃ w ∈ exhᴵᴱ (R.preimage '' ALT) (R.preimage φ),
+      ∀ a ∈ ALT, ¬ a ⊆ ⋃₀ IE ALT φ → w ∈ R.preimage a := by
+  classical
+  obtain ⟨u₀, hu₀⟩ := (exhMW_nonempty hfin hφ).mono (exhMW_subset_exhIE ALT φ)
+  obtain ⟨hu₀φ, hu₀IE⟩ := (mem_exhIE_iff _ _).1 hu₀
+  have hu₀U : u₀ ∉ ⋃₀ IE ALT φ := fun ⟨b, hb, hx⟩ ↦ hu₀IE b hb hx
+  let g : Set World → World := fun b ↦
+    if h : b ⊆ ⋃₀ IE ALT φ then u₀ else (not_subset.1 h).choose
+  have hgU : ∀ b, g b ∉ ⋃₀ IE ALT φ := fun b ↦ by
+    by_cases h : b ⊆ ⋃₀ IE ALT φ
+    · simpa [g, h] using hu₀U
+    · simpa [g, h] using (not_subset.1 h).choose_spec.2
+  have hg : ∀ b, ¬ b ⊆ ⋃₀ IE ALT φ → g b ∈ b := fun b h ↦ by
+    simpa [g, h] using (not_subset.1 h).choose_spec.1
+  obtain ⟨w, hw⟩ := hR (insert u₀ (g '' ALT)) ((hfin.image g).insert u₀) (insert_nonempty _ _)
+  have hwU : ∀ v, w ~[R] v → v ∉ ⋃₀ IE ALT φ := fun v hv ↦ by
+    rcases (hw v).1 hv with rfl | ⟨b, -, rfl⟩
+    exacts [hu₀U, hgU b]
+  exact ⟨w, (mem_exhIE_image_preimage_iff R (exists_forall_iff_eq R hR) hfin).2
+      ⟨⟨u₀, hu₀φ, (hw u₀).2 (mem_insert _ _)⟩, fun b hb ⟨x, hx, hwx⟩ ↦ hwU x hwx ⟨b, hb, hx⟩⟩,
+    fun b hb hnb ↦ ⟨g b, hg b hnb, (hw _).2 (mem_insert_of_mem _ (mem_image_of_mem g hb))⟩⟩
+
+/-- Where every finite nonempty set of points is the set of points some world accesses, a
+possibility alternative is innocently includable iff the alternative has a point outside every
+innocently excludable alternative. -/
+theorem mem_II_image_preimage_iff (hR : ∀ s : Set World, s.Finite → s.Nonempty →
+    ∃ w, ∀ v, w ~[R] v ↔ v ∈ s) (hfin : ALT.Finite) (hφ : φ.Nonempty) (ha : a ∈ ALT) :
+    R.preimage a ∈ II (R.preimage '' ALT) (R.preimage φ) ↔ ¬ a ⊆ ⋃₀ IE ALT φ := by
+  have hatom := exists_forall_iff_eq R hR
+  obtain ⟨w₀, hw₀, hw₀a⟩ := exists_mem_exhIE_forall_mem R hR hfin hφ
+  have hleast : ∀ v ∈ exhᴵᴱ (R.preimage '' ALT) (R.preimage φ),
+      w₀ ≤ₐ[compl '' (R.preimage '' ALT)] v := fun v hv ↦ altLE_iff.2 <| by
+    rintro _ ⟨_, ⟨b, hb, rfl⟩, rfl⟩ hw₀b hvb
+    exact hw₀b (hw₀a b hb (not_subset_sUnion_IE R hatom hfin hv hvb))
+  rw [mem_II_iff_exhMW_subset (mem_image_of_mem _ ha)]
+  refine ⟨fun h ↦ not_subset_sUnion_IE R hatom hfin hw₀
+    (h (mem_exhMW_iff_forall_le.2 ⟨hw₀, fun v hv _ ↦ hleast v hv⟩)), fun hna w hw ↦ ?_⟩
+  obtain ⟨hwE, hmin⟩ := mem_exhMW_iff_forall_le.1 hw
+  by_contra hwa
+  exact altLE_iff.1 (hmin w₀ hw₀ (hleast w hwE)) _
+    (mem_image_of_mem _ (mem_image_of_mem _ ha)) hwa (hw₀a a ha hna)
+
+/-- Exhaustification of a possibility statement with innocent inclusion denies the possibility of
+each innocently excludable alternative and asserts the possibility of every alternative with a
+point outside all of them. -/
+theorem mem_exhII_image_preimage_iff (hR : ∀ s : Set World, s.Finite → s.Nonempty →
+    ∃ w, ∀ v, w ~[R] v ↔ v ∈ s) (hfin : ALT.Finite) (hφ : φ.Nonempty) {w : W} :
+    w ∈ exhᴵᴱ⁺ᴵᴵ (R.preimage '' ALT) (R.preimage φ) ↔
+      w ∈ R.preimage φ ∧ (∀ a ∈ IE ALT φ, w ∉ R.preimage a) ∧
+        ∀ a ∈ ALT, ¬ a ⊆ ⋃₀ IE ALT φ → w ∈ R.preimage a := by
+  have hatom := exists_forall_iff_eq R hR
+  rw [mem_exhII_iff]
+  refine and_congr_right fun _ ↦ and_congr
+    ⟨fun h a ha ↦ h _ ((mem_IE_image_preimage_iff R hatom hfin ha.1).2 ha), fun h b hb ↦ ?_⟩
+    ⟨fun h a ha hna ↦ h _ ((mem_II_image_preimage_iff R hR hfin hφ ha).2 hna), fun h r hr ↦ ?_⟩
+  · obtain ⟨a, ha, rfl⟩ := hb.1
+    exact h a ((mem_IE_image_preimage_iff R hatom hfin ha).1 hb)
+  · obtain ⟨a, ha, rfl⟩ := hr.1
+    exact h a ha ((mem_II_image_preimage_iff R hR hfin hφ ha).1 hr)
+
+end PreimageInclusion
 
 /-! ### Necessity -/
 
