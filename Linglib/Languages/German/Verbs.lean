@@ -5,6 +5,8 @@ public import Linglib.Languages.German.Conjugation
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Syntax.Voice.Basic
+public import Linglib.Syntax.Clause.ParticipantCoding
+public import Linglib.Syntax.Voice.Alternation
 
 /-!
 # German verbs
@@ -458,6 +460,37 @@ theorem form_eq_infinitive : ∀ v ∈ allVerbs, v.form = v.stem.infinitive := b
 /-- The case frame of an entry gives a case to each core object of its basic diathesis. -/
 theorem length_objects_eq_length_coreObjects :
     ∀ v ∈ allVerbs, ∀ d ∈ v.valency.basic?, v.objects.length = d.coreObjects.length := by
+  decide
+
+/-! ### Roles from case
+
+German codes the sole argument of a monovalent verb like A, in the nominative, and P in the
+accusative. Read from case, a verb with a nominative subject and a dative object has an S and an
+oblique, where the number of its core arguments gives an A and a P. -/
+
+/-- German codes A and the sole argument of a monovalent verb in the nominative and P in the
+accusative. -/
+def coding : TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .nom, by decide⟩
+
+/-- Where every object of an entry is accusative, the roles its basic diathesis has by case are
+those it has by the number of its core arguments. -/
+theorem roles_coded_eq_construction :
+    ∀ v ∈ allVerbs, (∀ c ∈ v.objects, c = .acc) → ∀ d ∈ v.valency.diatheses.head?,
+      coding.roles (v.toCaseFrame.coded d) = d.codingFrame := by
+  decide
+
+/-- The basic diathesis of a verb with a dative object is intransitive by case and transitive by
+the number of its core arguments. -/
+theorem not_transitive_roles_coded_of_dative :
+    ∀ v ∈ [danken, gratulieren, helfen], ∀ d ∈ v.valency.diatheses.head?,
+      ¬ (coding.roles (v.toCaseFrame.coded d)).Transitive ∧ d.codingFrame.Transitive := by
+  decide
+
+/-- The diatheses of the entries with no nominative term are the impersonal ones, with an
+expletive subject. -/
+theorem impersonal_roles_coded_iff :
+    ∀ v ∈ allVerbs, ∀ d ∈ v.valency.diatheses,
+      (coding.roles (v.toCaseFrame.coded d)).Impersonal ↔ d.external = some .expletive := by
   decide
 
 /-- `kaufen` gives the present tense of *kaufen* 'buy'. -/

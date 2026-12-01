@@ -79,8 +79,8 @@ of its clausal complements depend on. -/
 structure Diathesis (n : ℕ) extends ArgumentFrame where
   /-- The slot each participant occupies. -/
   links : Vector (Option Slot) n
-  /-- Each pair `(s, i)` makes the subject of the `i`-th complement depend on the slot `s`. -/
-  control : List (Slot × ℕ) := []
+  /-- Each pair `(s, t)` makes the subject of the clause at slot `t` depend on the slot `s`. -/
+  control : List (Slot × Slot) := []
   /-- The verb's form in this diathesis, where it departs from the citation form, as Spanish
   *romperse* or the Sinhala involitive *kædennə*. -/
   form : Option (List Morphology.Morph) := none
@@ -98,7 +98,7 @@ def ofLinks (fr : ArgumentFrame) (ps : List (Option ℕ)) (s : Option Slot := no
     (f : Option (List Morphology.Morph) := none) : Diathesis n :=
   { fr with
     links := .ofFn fun i ↦ ((fr.slots.zip ps).find? (·.2 = some i.val)).map (·.1)
-    control := s.elim [] fun s ↦ fr.clausalIndices.map (s, ·)
+    control := s.elim [] fun s ↦ fr.clausalIndices.map (s, .complement ·)
     form := f }
 
 /-- `ofSlots fr ps c f` is the diathesis of `fr` whose slots, in order, all hold the participants
@@ -122,9 +122,9 @@ to the subject depending on it: Stiebels's control dependency, open as to how it
 def controlRel (d : Diathesis n) : SetRel ArgumentFrame.Site ArgumentFrame.Site :=
   {p | ∃ x ∈ d.control, p = (.slot x.1, .subjectOf x.2)}
 
-theorem slot_subjectOf_mem_controlRel {d : Diathesis n} {s : Slot} {i : ℕ} :
-    (ArgumentFrame.Site.slot s, ArgumentFrame.Site.subjectOf i) ∈ d.controlRel ↔
-      (s, i) ∈ d.control := by
+theorem slot_subjectOf_mem_controlRel {d : Diathesis n} {s t : Slot} :
+    (ArgumentFrame.Site.slot s, ArgumentFrame.Site.subjectOf t) ∈ d.controlRel ↔
+      (s, t) ∈ d.control := by
   simp [controlRel]
 
 /-- The slot a complement's subject depends on, the first if several do. -/

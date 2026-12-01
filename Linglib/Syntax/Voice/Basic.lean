@@ -5,36 +5,30 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Voice.Construction
+public import Linglib.Syntax.Category.Verb.Defs
 public import Linglib.Syntax.Voice.Defs
 public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Voice
 
-A *voice* relates an initial and a derived diathesis of a verb's participants, and so an initial
-and a derived construction (`Syntax/Voice/Construction.lean`). It also records its *pivot*, the
-syntactically privileged derived term, and its *marker*, the morphs coding it on the verb. A
-voice realizes a type of voice alternation when its two constructions do, and the voices defined
-here realize the types they are named for.
+A *voice* relates an initial and a derived diathesis of a verb's participants. It also records
+its *pivot*, the syntactically privileged derived term, and its *marker*, the morphs coding it on
+the verb. We define the voices by where they place each participant, and when a voice relates
+two diatheses of a verb. Classifying a voice by its type of voice alternation needs the
+constructions of its two diatheses and is done separately.
 
 ## Main definitions
 
 * `Voice.of`: the voice with given frames and links.
-* `Voice.IsPassivization`, `IsAntipassivization`, `IsDecausativization`, …: a voice realizing a
-  type of voice alternation.
-* `Voice.Relates`, `Verb.Alternates`: a voice relating two diatheses of a verb.
-* `Verb.formIn`, `Verb.Marks`: the verb's form in a diathesis, and a voice the verb's form marks.
+* `Voice.image`, `Voice.preimages`, `Voice.newSlots`: the participants of a voice.
+* `Voice.marked`: the voice with a marker.
+* `Voice.refl`: the trivial voice of a frame with itself.
 * `Voice.passive`, `antipassive`, `anticausative`, `causative`, `reflexive`, `applicative`,
   `patientVoice`, `obliqueVoice`, `leaveImplicit`: the voices.
-
-## Main statements
-
-* `Voice.isAntipassivization_antipassive_iff`: the antipassive is an antipassivization exactly
-  when it keeps the initial P in participant structure without making it a core term.
-* `Voice.passive_isPassivization`, `Voice.anticausative_isDecausativization`: the voices realize
-  their types.
-* `Voice.isSymmetrical_refl`: the trivial voice neither nucleativizes nor denucleativizes.
+* `Voice.Extends`: a linking of participants to slots extending another along a voice.
+* `Voice.Relates`, `Verb.Alternates`: a voice relating two diatheses of a verb.
+* `Verb.formIn`, `Verb.Marks`: the verb's form in a diathesis, and a voice the verb's form marks.
 
 ## Implementation notes
 
@@ -55,24 +49,6 @@ here realize the types they are named for.
 @[expose] public section
 
 namespace Voice
-
-/-! ### Coding -/
-
-/-- A voice is coded on the verb by verbal morphology, by an analytic construction, or not at
-all, like the unmarked voice of a system or a flexivalent alternation ([creissels-2024]
-§1.1.3). Equipollence is a property of a system, `Voice.System.IsEquipollent`. -/
-inductive Coding where
-  | synthetic
-  | analytic
-  | uncoded
-  deriving DecidableEq, Repr
-
-/-- A marker is uncoded when empty, synthetic when every morph is bound, and analytic
-otherwise. -/
-def Coding.ofMarker (ms : List Morphology.Morph) : Coding :=
-  if ms = [] then .uncoded
-  else if ms.all fun m ↦ m.kind.position?.isSome then .synthetic
-  else .analytic
 
 open ArgumentFrame (Slot)
 
@@ -99,100 +75,6 @@ def newSlots : List Slot :=
   (List.finRange v.arity).filterMap fun i ↦
     if v.initial.links.get i = none then v.derived.links.get i else none
 
-/-- The fate of the participant of an initial slot. -/
-def fate (s : Slot) : ParticipantFate :=
-  (v.initial.participantAt s).elim .na (v.initial.construction.fate v.derived.construction)
-
-/-- The fate of the initial core term with a transitivity-related role. -/
-def fateOfRole (r : TermRole) : ParticipantFate :=
-  (v.initial.coreSlots.find? fun s ↦
-    (v.initial.argumentRole s).map TermRole.ofArgumentRole == some r).elim .na v.fate
-
-/-- The role of the first participant the voice introduces, if one. -/
-def newParticipant : Option TermRole :=
-  ((List.finRange v.arity).find? fun i ↦
-      v.initial.construction.Introduced v.derived.construction i).bind
-    fun i ↦ (v.derived.construction i).role
-
-/-- The transitivity-related role of the pivot is S, A or P for a core term and X for an
-oblique. -/
-def pivotRole : Option TermRole := v.pivot.bind fun t ↦ (v.derived.status t).role
-
-/-! ### Classification -/
-
-/-- Some participant becomes a core term. -/
-abbrev Nucleativizes : Prop := v.initial.construction.Nucleativizes v.derived.construction
-
-/-- Some initial core term ceases to be one. -/
-abbrev Denucleativizes : Prop := v.initial.construction.Denucleativizes v.derived.construction
-
-/-- Two initial core terms are cumulated. -/
-abbrev Cumulates : Prop := v.initial.construction.Cumulates v.derived.construction
-
-/-- A voice is valency-increasing when it nucleativizes without denucleativizing. -/
-abbrev IsValencyIncreasing : Prop :=
-  v.initial.construction.IsValencyIncreasing v.derived.construction
-
-/-- A voice is valency-decreasing when it denucleativizes without nucleativizing. -/
-abbrev IsValencyDecreasing : Prop :=
-  v.initial.construction.IsValencyDecreasing v.derived.construction
-
-/-- A voice is symmetrical when it neither nucleativizes nor denucleativizes and keeps the
-transitivity of the construction. -/
-abbrev IsSymmetrical : Prop := v.initial.construction.IsSymmetrical v.derived.construction
-
-/-- A voice is a passivization when its two constructions are. -/
-abbrev IsPassivization : Prop := v.initial.construction.IsPassivization v.derived.construction
-
-/-- A voice is an I-passivization when its two constructions are. -/
-abbrev IsImpersonalPassivization : Prop :=
-  v.initial.construction.IsImpersonalPassivization v.derived.construction
-
-/-- A voice is an antipassivization when its two constructions are. -/
-abbrev IsAntipassivization : Prop :=
-  v.initial.construction.IsAntipassivization v.derived.construction
-
-/-- A voice is an S-denucleativization when its two constructions are. -/
-abbrev IsSDenucleativization : Prop :=
-  v.initial.construction.IsSDenucleativization v.derived.construction
-
-/-- A voice is a decausativization when its two constructions are. -/
-abbrev IsDecausativization : Prop :=
-  v.initial.construction.IsDecausativization v.derived.construction
-
-/-- A voice is a reflexivization or reciprocalization when its two constructions cumulate two
-roles in one S. -/
-abbrev IsCumulation : Prop := v.initial.construction.IsCumulation v.derived.construction
-
-/-- A voice is an A/S-nucleativization when its two constructions are, of some participant. -/
-abbrev IsASNucleativization : Prop :=
-  ∃ i, v.initial.construction.IsASNucleativization v.derived.construction i
-
-/-- A voice is a P-applicativization when its two constructions are, of some participant. -/
-abbrev IsPApplicativization : Prop :=
-  ∃ i, v.initial.construction.IsPApplicativization v.derived.construction i
-
-/-- The pivot is an oblique, which a binary system does not allow ([creissels-2024] §8.5.2). -/
-def SelectsOblique : Prop := v.pivotRole = some .X
-
-/-- A voice is impersonal when its derived construction privileges no term, so it has no pivot
-([creissels-2024] §8.3.2.2). A frame without a subject still codes its objects as core terms, so
-an impersonal construction keeps its P. -/
-def IsImpersonal : Prop := v.pivot = none
-
-/-- The coding type of the voice is synthetic if every morph of its marker is bound, analytic if a
-free morph (an auxiliary) is among them, and uncoded if the marker is empty ([creissels-2024]
-§1.1.3). -/
-def coding : Coding := .ofMarker v.marker
-
-/-- A voice is coded when it is marked on the verb, as against a flexivalent alternation
-([creissels-2024] §1.1.3). -/
-def IsCoded : Prop := v.marker ≠ []
-
-instance : Decidable v.SelectsOblique := inferInstanceAs (Decidable (_ = _))
-instance : Decidable v.IsImpersonal := inferInstanceAs (Decidable (_ = _))
-instance : Decidable v.IsCoded := inferInstanceAs (Decidable (_ ≠ _))
-
 /-! ### Marking -/
 
 /-- The voice with the given marker. A language file states a voice with its marker, as in
@@ -200,22 +82,6 @@ instance : Decidable v.IsCoded := inferInstanceAs (Decidable (_ ≠ _))
 def marked (ms : List Morphology.Morph) : Voice := { v with marker := ms }
 
 @[simp] theorem marker_marked (ms : List Morphology.Morph) : (v.marked ms).marker = ms := rfl
-
-@[simp] theorem coding_marked (ms : List Morphology.Morph) :
-    (v.marked ms).coding = .ofMarker ms := rfl
-
-@[simp] theorem fateOfRole_marked (ms : List Morphology.Morph) (r : TermRole) :
-    (v.marked ms).fateOfRole r = v.fateOfRole r := rfl
-
-@[simp] theorem newParticipant_marked (ms : List Morphology.Morph) :
-    (v.marked ms).newParticipant = v.newParticipant := rfl
-
-theorem coding_eq_uncoded_iff : v.coding = .uncoded ↔ v.marker = [] := by
-  unfold coding Coding.ofMarker
-  split_ifs <;> simp_all
-
-theorem isCoded_iff : v.IsCoded ↔ v.coding ≠ .uncoded := by
-  rw [IsCoded, Ne, Ne, coding_eq_uncoded_iff]
 
 variable {v}
 
@@ -229,11 +95,6 @@ theorem derived_refl (fr : ArgumentFrame) : (refl fr).derived = (refl fr).initia
   ext m hm
   simp only [List.length_map] at hm
   simp [List.getElem?_eq_getElem hm]
-
-theorem isSymmetrical_refl (fr : ArgumentFrame) : (refl fr).IsSymmetrical := by
-  show Construction.IsSymmetrical _ _
-  rw [derived_refl]
-  exact Construction.isSymmetrical_self _
 
 /-! ### The voices -/
 
@@ -313,99 +174,35 @@ def obliqueVoice (r : Case.Kind) : Voice :=
 /-- The locative voice is the oblique voice of a spatial oblique. -/
 abbrev locativeVoice : Voice := obliqueVoice .spatial
 
-/-! ### Properties of the voices -/
-
-theorem causative_isValencyIncreasing : causative.IsValencyIncreasing := by decide
-
-theorem anticausative_isValencyDecreasing : anticausative.IsValencyDecreasing := by decide
-
-theorem passive_isValencyDecreasing : passive.IsValencyDecreasing := by decide
-
-/-- The passive maintains the initial A in participant structure; the anticausative
-suppresses it ([creissels-2024] §8.3.2.1). -/
-theorem passive_anticausative_fate :
-    passive.fateOfRole .A = .denucleativized ∧ anticausative.fateOfRole .A = .suppressed := by
-  decide
-
-theorem impersonalPassive_isImpersonal (fr : ArgumentFrame) :
-    (impersonalPassive fr).IsImpersonal := rfl
-
-theorem passive_not_isImpersonal : ¬ passive.IsImpersonal := by decide
-
-theorem antipassive_isValencyDecreasing : antipassive.IsValencyDecreasing := by decide
-
-theorem passive_isPassivization : passive.IsPassivization := by decide
-
-theorem impersonalPassive_isImpersonalPassivization :
-    impersonalPassive.IsImpersonalPassivization := by
-  decide
-
-theorem impersonalPassive_intransitive_isSDenucleativization :
-    (impersonalPassive .intransitive).IsSDenucleativization := by
-  decide
-
-theorem anticausative_isDecausativization : anticausative.IsDecausativization := by decide
-
-theorem causative_isASNucleativization : causative.IsASNucleativization := by decide
-
-theorem reflexive_isCumulation : reflexive.IsCumulation := by decide
-
-theorem reciprocal_isCumulation : reciprocal.IsCumulation := by decide
-
-theorem applicative_isPApplicativization : applicative.IsPApplicativization := by decide
-
-/-- The antipassive is an antipassivization exactly when the derived construction keeps the
-initial P in participant structure without making it a core term. -/
-theorem isAntipassivization_antipassive_iff (p : ArgumentFrame.Position) :
-    (antipassive p).IsAntipassivization ↔ (antipassive p).fateOfRole .P = .denucleativized := by
-  cases p with
-  | implicit i => revert i; decide
-  | _ => exact of_decide_eq_true rfl
-
-/-- The antipassive is an antipassivization whether the derived construction encodes the initial
-P as an oblique, leaves it implicit or incorporates it ([creissels-2024] §10.2); when the implicit
-P is understood as the subject itself it is a reflexivization instead. -/
-theorem antipassive_isAntipassivization :
-    antipassive.IsAntipassivization ∧ (antipassive .implicit).IsAntipassivization ∧
-      (antipassive .incorporated).IsAntipassivization ∧
-      ¬ (antipassive (.implicit {.reflexive})).IsAntipassivization ∧
-      (antipassive (.implicit {.reflexive})).IsCumulation := by
-  decide
-
-theorem reflexive_cumulates : reflexive.Cumulates := by decide
-
-theorem reciprocal_cumulates : reciprocal.Cumulates := by decide
-
-theorem reflexive_not_isSymmetrical : ¬ reflexive.IsSymmetrical := by decide
-
-theorem applicative_isValencyIncreasing : applicative.IsValencyIncreasing := by decide
-
-theorem patientVoice_isSymmetrical : patientVoice.IsSymmetrical := isSymmetrical_refl _
-
-theorem obliqueVoice_isSymmetrical (r : Case.Kind) :
-    (obliqueVoice r).IsSymmetrical := isSymmetrical_refl _
-
-theorem obliqueVoice_selectsOblique (r : Case.Kind) :
-    (obliqueVoice r).SelectsOblique := by cases r <;> decide
-
 /-! ### Alternating verbs -/
+
+section Extends
+
+variable {α : Type*} (v) (l l' : α → Option Slot)
+
+/-- A linking `l'` of participants to slots extends the linking `l` along the voice when it
+moves each participant of `l` along the voice's map of slots, and puts a participant with no slot
+in `l`, if anywhere, at a slot the voice adds. -/
+def Extends : Prop :=
+  ∀ a, (∀ s ∈ l a, l' a = v.image s) ∧ (l a = none → ∀ t ∈ l' a, t ∈ v.newSlots)
+
+instance [Fintype α] : Decidable (v.Extends l l') :=
+  inferInstanceAs (Decidable (∀ _, _ ∧ _))
+
+end Extends
 
 section Relates
 
 variable {n : ℕ} (c d : Diathesis n)
 
 /-- A voice relates two diatheses `c` and `d` of a verb when their frames are at most its initial
-and derived frames and each participant is placed as the voice says. A participant of an initial
-slot goes to the voice's image of that slot, or out of the construction if there is none; a
-participant that `c` leaves out goes, if anywhere, to a derived slot that is the image of no initial
-slot. -/
+and derived frames and the linking of `d` extends that of `c` along the voice. -/
 def Relates : Prop :=
   c.toArgumentFrame ≤ v.initial.toArgumentFrame ∧ d.toArgumentFrame ≤ v.derived.toArgumentFrame ∧
-    ∀ i, (∀ s ∈ c.links.get i, d.links.get i = v.image s) ∧
-      (c.links.get i = none → ∀ t ∈ d.links.get i, v.preimages t = [])
+    v.Extends c.links.get d.links.get
 
 instance : Decidable (v.Relates c d) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ ∀ _, _ ∧ _))
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
 end Relates
 
@@ -436,16 +233,4 @@ instance (w : Verb) (v : Voice) : Decidable (w.Marks v) :=
 theorem _root_.Verb.Marks.alternates {w : Verb} {v : Voice} (h : w.Marks v) : w.Alternates v :=
   let ⟨c, hc, d, hd, hr, _⟩ := h
   ⟨c, hc, d, hd, hr⟩
-
-/-! ### Alignment -/
-
-/-- The alignment of the core terms of transitive and intransitive clauses codes S like A or
-like P ([creissels-2024] §1.3.4). -/
-inductive Alignment where
-  /-- S is coded like A, traditionally accusative. -/
-  | A_alignment
-  /-- S is coded like P, traditionally ergative. -/
-  | P_alignment
-  deriving DecidableEq, Repr
-
 end Voice

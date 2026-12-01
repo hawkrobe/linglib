@@ -61,7 +61,9 @@ def glossed_morphemes(word, gloss, decl=None):
     source segments without glossing it, its gloss empty, has its morphemes with empty glosses, as
     `pyigt.lgrmorphemes.split_morphemes` segments a word alone. A file that declares the
     boundary symbols of its source is segmented at those, and its marks are dropped from the
-    morphemes."""
+    morphemes. A gloss may write a declared boundary as the Leipzig separator the file declares
+    for it, so a word printed `a#b` is segmented as its gloss `A-B` when `#` is declared with
+    the Leipzig separator `-`."""
     seps, marks = boundary_symbols(decl)
     split = re.compile("([" + re.escape(seps) + "])")
     drop = PUNCT + marks
@@ -77,13 +79,15 @@ def glossed_morphemes(word, gloss, decl=None):
             out.append((form, "", sep))
             sep = None
         return out or None
-    mm, gg = split.split(word), split.split(gloss)
+    leipzig = {lv["symbol"]: lv["leipzig"] for lv in decl["levels"]} if decl else {}
+    gsplit = re.compile("([" + re.escape(seps + MORPHEME_SEPARATORS) + "])")
+    mm, gg = split.split(word), gsplit.split(gloss)
     if len(mm) != len(gg):
         return None
     out, sep = [], None
     for m, g in zip(mm, gg):
         if m in seps and len(m) == 1:
-            if m != g:
+            if leipzig.get(m, m) != leipzig.get(g, g):
                 return None
             sep = m
             continue
