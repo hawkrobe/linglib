@@ -43,7 +43,9 @@ leftmost.
 * A constituent enters a domain as the words before and after its constructing word (`IC`).
   Phrase-structure trees over `PhraseStructure.Cat` give these numbers through Mother Node
   Construction (`toIC`), with the constructing categories the book lists; its schematic orders,
-  printed as category strings, enter as constituents directly.
+  printed as category strings, enter as constituents directly. The mother a category constructs
+  is a partial function of the category, so that no category constructs two mothers; a category
+  the book does not list constructs none.
 * Ratios are exact rationals; the book prints them as rounded percentages.
 * The ratio of constituents to non-terminal nodes is not formalized: the book uses the ratio to
   words as its shorthand.
@@ -276,23 +278,24 @@ end
 
 /-! ### Mother Node Construction -/
 
-/-- The pairs of a word's category and the category of the mother it constructs (p. 61):
+/-- (3.6) The category of the mother that a word of a given category constructs, one at most:
 determiners and nouns construct noun phrases, verbs verb phrases, adpositions adpositional
 phrases, adjectives adjective phrases, complementizers the clause they introduce and auxiliaries
 the clause. -/
-def constructing : Finset (Cat × Cat) :=
-  {(.Det, .N), (.N, .N), (.V, .V), (.P, .P), (.Adj, .Adj), (.C, .C), (.Aux, .S)}
-
--- (3.6) MNCC Uniqueness: a constructing category constructs one mother
-theorem constructing_unique :
-    ∀ p ∈ constructing, ∀ q ∈ constructing, p.1 = q.1 → p.2 = q.2 := by
-  decide
+def mother : Cat → Option Cat
+  | .Det | .N => some .N
+  | .V => some .V
+  | .P => some .P
+  | .Adj => some .Adj
+  | .C => some .C
+  | .Aux => some .S
+  | _ => none
 
 variable {W : Type*}
 
 /-- A daughter is a word whose category constructs a mother of category `c`. -/
 def Constructs (c : Cat) (t : PhraseStructure.Tree Cat W) : Prop :=
-  ∃ x ∈ t.value.terminal?, (x.1, c) ∈ constructing
+  ∃ x ∈ t.value.terminal?, mother x.1 = some c
 
 instance (c : Cat) (t : PhraseStructure.Tree Cat W) : Decidable (Constructs c t) :=
   inferInstanceAs (Decidable (∃ x ∈ _, _))
