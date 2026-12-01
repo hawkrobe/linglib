@@ -270,8 +270,8 @@ structure IsPassivization : Prop where
   maintained_A : ∀ i, c i = .term .A → d i ≠ .absent
   /-- No participant becomes a core term. -/
   not_nucleativizes : ¬ c.Nucleativizes d
-  /-- The initial P remains a core term, as S in the canonical case and as P after a double-P
-  construction (footnote 1 of §8.1.3). -/
+  /-- The initial P remains a core term (footnote 1 of §8.1.3): the S of a canonical passive,
+  and still a P in an impersonal one (§8.3.2.2). -/
   nuclear_P : ∀ i, c i = .term .P → (d i).Nuclear
 
 /-- In I-passivization, the impersonal variant of passivization, the initial P keeps its coding,

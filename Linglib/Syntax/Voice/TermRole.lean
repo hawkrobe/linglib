@@ -10,11 +10,28 @@ public import Linglib.Syntax.Clause.ArgumentRole
 /-!
 # Transitivity-related roles
 
-This file defines the roles of nominal terms in Creissels' binary core-term system: S, A and P
-for the core terms of intransitive and transitive constructions, and X for an oblique. A role is
-a property of a term in a construction, so the coding slots of a voice's two constructions can
-give one participant different roles. The map from the comparative coding slots reads recipients
-and themes as P-like core terms.
+Creissels's transitivity-related roles classify the nominal terms of a clause by their coding in
+it. A and P are the terms of a transitive clause coded like the agent and the patient of a
+prototypical transitive verb, and S is the term of an intransitive clause coded like the sole
+argument of a monovalent verb. These are the core terms, and the three roles are the comparative
+concepts S, A and P of alignment typology in Comrie's sense. A nominal term that is none of the
+three is an oblique, written X.
+
+A role is a property of a term in a construction, not of a participant: the perceiver of *see*
+is the A of *the man saw the snake* and an oblique of *the snake was seen by the man*.
+
+## Main definitions
+
+* `Voice.TermRole`: the roles S, A, P and X.
+* `Voice.TermRole.ofArgumentRole`: the role of a core term with a given comparative role, where
+  both objects of a double-object construction are P.
+
+## Implementation notes
+
+`Voice.TermRole.ofArgumentRole` sends the recipient R and the theme T to P, which is Creissels's
+double-P coding of a trivalent verb. A recipient coded as a dative or another oblique is not a
+core term and has no image under the map; `ArgumentFrame.argumentRole` assigns R and T only to
+the two objects of a double-object frame, so the composite never meets one.
 
 ## References
 
@@ -25,8 +42,8 @@ and themes as P-like core terms.
 
 namespace Voice
 
-/-- The role of a nominal term in [creissels-2024]'s binary core-term system is one of the
-core roles S, A and P, or X for an oblique. -/
+/-- The transitivity-related role of a nominal term, after [creissels-2024]: one of the core
+roles S, A and P, or X for an oblique. -/
 inductive TermRole where
   /-- The sole core term of an intransitive clause. -/
   | S
@@ -38,8 +55,8 @@ inductive TermRole where
   | X
   deriving DecidableEq, Repr
 
-/-- The transitivity-related role of a comparative coding role, under which recipients and
-themes are P-like core terms. -/
+/-- The transitivity-related role of a core term with a given comparative role. The recipient
+and the theme of a double-object construction are both P. -/
 def TermRole.ofArgumentRole : ArgumentRole → TermRole
   | .S => .S
   | .A => .A
