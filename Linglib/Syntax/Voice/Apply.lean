@@ -27,9 +27,9 @@ We define two special cases.
 
 ## Implementation notes
 
-* A control dependency in a `Diathesis` names its clausal complement by index. So `relink` maps
-  both the slot depended on and the complement. It drops the dependency when the complement is
-  no longer a complement, as when a passive makes a clause the subject.
+* A control dependency in a `Diathesis` names the slot depended on and the slot of the clause, and
+  `relink` maps both, dropping the dependency when either has no image. Relinking is then an
+  action of the partial maps of slots under composition.
 * `restrict` takes `Open` as an argument because theories differ on which positions hold
   arguments of the verb's relation.
 
@@ -49,15 +49,29 @@ def Diathesis.relink {n : ℕ} (τ : Slot → Option Slot) (gr : ArgumentFrame) 
     Diathesis n :=
   { gr with
     links := d.links.map (·.bind τ)
-    control := d.control.filterMap fun p ↦
-      (τ p.1).bind fun s ↦ match τ (.complement p.2) with
-        | some (.complement j) => some (s, j)
-        | _ => none
+    control := d.control.filterMap fun p ↦ (τ p.1).bind fun s ↦ (τ p.2).map (s, ·)
     form := d.form }
 
 @[simp] theorem Diathesis.get_links_relink {n : ℕ} (τ : Slot → Option Slot) (gr : ArgumentFrame)
     (d : Diathesis n) (i : Fin n) : (d.relink τ gr).links.get i = (d.links.get i).bind τ := by
   simp [Diathesis.relink, Vector.get]
+
+/-- Relinking along `τ` and then along `σ` is relinking along their composite. -/
+@[simp] theorem Diathesis.relink_relink {n : ℕ} (τ σ : Slot → Option Slot) (gr hr : ArgumentFrame)
+    (d : Diathesis n) :
+    (d.relink τ gr).relink σ hr = d.relink (fun s ↦ (τ s).bind σ) hr := by
+  simp only [Diathesis.relink, Diathesis.mk.injEq, Vector.map_map, List.filterMap_filterMap,
+    true_and, and_true]
+  refine ⟨?_, ?_⟩
+  · congr 1; funext o; cases o <;> simp
+  · congr 1; funext ⟨s, t⟩
+    cases τ s <;> cases τ t <;> simp
+
+/-- Relinking along the identity into the same frame changes nothing. -/
+@[simp] theorem Diathesis.relink_some {n : ℕ} (d : Diathesis n) :
+    d.relink some d.toArgumentFrame = d := by
+  cases d
+  simp [Diathesis.relink]
 
 /-- The diathesis with the frame of `d` in which a participant keeps its slot only if its
 position satisfies `Open`. -/
