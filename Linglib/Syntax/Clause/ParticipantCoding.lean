@@ -7,7 +7,8 @@ module
 
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Syntax.Clause.Alignment
-public import Linglib.Syntax.Voice.Construction
+public import Linglib.Syntax.Category.Verb.Diathesis
+public import Linglib.Syntax.Clause.CodingFrame
 
 /-!
 # Roles from coding
@@ -24,33 +25,31 @@ intransitive clause coded like the sole argument of a monovalent verb. A *transi
   argument, and X otherwise.
 
 A language has A-alignment when the sole argument is coded like A and P-alignment when it is
-coded like P. A construction has the obligatory coding when one of its terms is coded like the
-sole argument. Under A-alignment the constructions without it are the impersonal ones, those
+coded like P. A frame has the obligatory coding when one of its terms is coded like the
+sole argument. Under A-alignment the frames without it are the impersonal ones, those
 with neither an A nor an S, and under P-alignment they are the anti-impersonal ones, with
 neither a P nor an S.
 
 ## Main definitions
 
-* `Voice.TransitiveCoding`: the codings of A, of P and of the sole argument.
-* `Voice.TransitiveCoding.role`: the role of a coding in a clause.
-* `Voice.TransitiveCoding.roles`: the construction of roles of a coded construction.
-* `Verb.CaseFrame.coded`: the coded construction of a diathesis, its terms labelled by case.
+* `TransitiveCoding`: the codings of A, of P and of the sole argument.
+* `TransitiveCoding.role`: the role of a coding in a clause.
+* `TransitiveCoding.roles`: the frame of roles of a coded frame.
+* `Verb.CaseFrame.coded`: the coded frame of a diathesis, its terms labelled by case.
 
 ## Main results
 
-* `Voice.TransitiveCoding.transitive_roles_iff`: the construction of roles is transitive exactly
-  when the coded construction has a term with the agent coding and one with the patient coding.
-* `Voice.TransitiveCoding.impersonal_roles_iff`: under A-alignment the construction of roles is
+* `TransitiveCoding.transitive_roles_iff`: the frame of roles is transitive exactly
+  when the coded frame has a term with the agent coding and one with the patient coding.
+* `TransitiveCoding.impersonal_roles_iff`: under A-alignment the frame of roles is
   impersonal exactly when no term has the agent coding.
-* `Voice.TransitiveCoding.exists_term_P_of_term_A`: under A-alignment a construction with an A
+* `TransitiveCoding.exists_term_P_of_term_A`: under A-alignment a frame with an A
   has a P.
-* `Voice.TransitiveCoding.not_isImpersonalPassivization`: under P-alignment no alternation is an
-  I-passivization.
 
 ## Implementation notes
 
 The role of a term depends on the rest of its clause only through whether the clause has a term
-with the agent coding and one with the patient coding, so `Voice.TransitiveCoding.role` takes
+with the agent coding and one with the patient coding, so `TransitiveCoding.role` takes
 these as two propositions. An argument frame can then supply them from its positions, where a
 term need not express a participant.
 
@@ -61,7 +60,7 @@ term need not express a participant.
 
 @[expose] public section
 
-namespace Voice
+open CodingFrame (Status)
 
 /-- A transitive coding gives the coding of the A and of the P of a language's transitive
 construction, which differ, and the coding of the sole argument of a monovalent verb. -/
@@ -129,8 +128,8 @@ section Roles
 
 variable [Fintype ι] [DecidableEq κ] (c d : ι → Status κ) {i : ι}
 
-/-- The construction of roles of a coded construction. -/
-def roles : Construction ι := fun i ↦
+/-- The frame of roles of a coded frame. -/
+def roles : CodingFrame ι TermRole := fun i ↦
   (c i).map (t.role (∃ j, c j = .term t.agent) (∃ j, c j = .term t.patient))
 
 variable {t c d}
@@ -157,40 +156,40 @@ theorem roles_eq_term_S_iff :
 @[simp] theorem roles_eq_absent_iff : t.roles c i = .absent ↔ c i = .absent := by
   simp [roles]
 
-/-- The construction of roles is transitive exactly when the coded construction has a term with
+/-- The frame of roles is transitive exactly when the coded frame has a term with
 the agent coding and a term with the patient coding. -/
 theorem transitive_roles_iff :
     (t.roles c).Transitive ↔ (∃ i, c i = .term t.agent) ∧ ∃ j, c j = .term t.patient := by
-  simp only [Construction.Transitive, roles_eq_term_A_iff, roles_eq_term_P_iff]
+  simp only [CodingFrame.Transitive, roles_eq_term_A_iff, roles_eq_term_P_iff]
   exact ⟨fun ⟨⟨i, hi, _⟩, j, hj, _⟩ ↦ ⟨⟨i, hi⟩, j, hj⟩,
     fun ⟨⟨i, hi⟩, j, hj⟩ ↦ ⟨⟨i, hi, .inl ⟨j, hj⟩⟩, j, hj, .inl ⟨i, hi⟩⟩⟩
 
-/-- Under A-alignment a construction with an A has a P. -/
+/-- Under A-alignment a frame with an A has a P. -/
 theorem exists_term_P_of_term_A (ht : t.sole = t.agent) (h : t.roles c i = .term .A) :
     ∃ j, t.roles c j = .term .P := by
   obtain ⟨hi, ⟨j, hj⟩ | hne⟩ := roles_eq_term_A_iff.mp h
   · exact ⟨j, roles_eq_term_P_iff.mpr ⟨hj, .inl ⟨i, hi⟩⟩⟩
   · exact absurd ht.symm hne
 
-/-- Under P-alignment a construction with a P has an A. -/
+/-- Under P-alignment a frame with a P has an A. -/
 theorem exists_term_A_of_term_P (ht : t.sole = t.patient) (h : t.roles c i = .term .P) :
     ∃ j, t.roles c j = .term .A := by
   obtain ⟨hi, ⟨j, hj⟩ | hne⟩ := roles_eq_term_P_iff.mp h
   · exact ⟨j, roles_eq_term_A_iff.mpr ⟨hj, .inl ⟨i, hi⟩⟩⟩
   · exact absurd ht.symm hne
 
-/-- Under A-alignment the construction of roles is impersonal exactly when no term has the agent
+/-- Under A-alignment the frame of roles is impersonal exactly when no term has the agent
 coding, the obligatory coding of the language. -/
 theorem impersonal_roles_iff (ht : t.sole = t.agent) :
     (t.roles c).Impersonal ↔ ∀ i, c i ≠ .term t.agent := by
   have hne := t.agent_ne_patient
-  simp only [Construction.Impersonal, ne_eq, roles_eq_term_A_iff, roles_eq_term_S_iff, ht]
+  simp only [CodingFrame.Impersonal, ne_eq, roles_eq_term_A_iff, roles_eq_term_S_iff, ht]
   refine forall_congr' fun i ↦ ⟨fun h hi ↦ ?_, fun h ↦ ⟨fun h' ↦ h h'.1, fun h' ↦ h h'.1⟩⟩
   by_cases hP : ∃ j, c j = .term t.patient
   · exact h.1 ⟨hi, .inl hP⟩
   · exact h.2 ⟨hi, fun _ ↦ hP, fun h' ↦ absurd h' hne⟩
 
-/-- Under P-alignment the construction of roles has neither a P nor an S, an anti-impersonal
+/-- Under P-alignment the frame of roles has neither a P nor an S, an anti-impersonal
 construction, exactly when no term has the patient coding. -/
 theorem forall_ne_term_P_and_ne_term_S_iff (ht : t.sole = t.patient) :
     (∀ i, t.roles c i ≠ .term .P ∧ t.roles c i ≠ .term .S) ↔ ∀ i, c i ≠ .term t.patient := by
@@ -201,30 +200,14 @@ theorem forall_ne_term_P_and_ne_term_S_iff (ht : t.sole = t.patient) :
   · exact h.1 ⟨hi, .inl hA⟩
   · exact h.2 ⟨hi, fun h' ↦ absurd h'.symm hne, fun _ ↦ hA⟩
 
-/-- Under P-alignment no alternation is an I-passivization: a P kept in the derived construction
-has an A beside it. -/
-theorem not_isImpersonalPassivization (ht : t.sole = t.patient) :
-    ¬ (t.roles c).IsImpersonalPassivization (t.roles d) := fun h ↦
-  let ⟨_, _, hp⟩ := h.transitive
-  let ⟨j, hj⟩ := exists_term_A_of_term_P ht (h.eq_term_P hp)
-  (h.impersonal j).1 hj
-
-/-- Under A-alignment the derived construction of an antipassivization has a term with the agent
-coding. -/
-theorem exists_eq_term_agent_of_isAntipassivization (ht : t.sole = t.agent)
-    (h : (t.roles c).IsAntipassivization (t.roles d)) : ∃ i, d i = .term t.agent :=
-  let ⟨⟨a, ha⟩, _⟩ := h.transitive
-  (h.A_to_S_or_A a ha).elim (fun hS ↦ ⟨a, ht ▸ (roles_eq_term_S_iff.mp hS).1⟩)
-    fun hA ↦ ⟨a, (roles_eq_term_A_iff.mp hA).1⟩
-
 end Roles
 
 end TransitiveCoding
 
-/-- The coded construction of a diathesis whose core arguments bear the cases of `a`. A nominal
+/-- The coded frame of a diathesis whose core arguments bear the cases of `a`. A nominal
 term is labelled with its case, the subject's or that of its place among the core objects, and
 an adpositional or clausal term with none, so that it has no core role. -/
-def _root_.Verb.CaseFrame.coded {C : Type*} (a : Verb.CaseFrame C) {n : ℕ} (d : Diathesis n) :
+def Verb.CaseFrame.coded {C : Type*} (a : Verb.CaseFrame C) {n : ℕ} (d : Diathesis n) :
     Fin n → Status (Option C) := fun i ↦
   match d.links.get i with
   | none => .absent
@@ -240,4 +223,3 @@ def _root_.Verb.CaseFrame.coded {C : Type*} (a : Verb.CaseFrame C) {n : ℕ} (d 
       else if p.IsExpressed then .term none else .absent
     | none => .absent
 
-end Voice

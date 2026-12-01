@@ -3,7 +3,7 @@ module
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Languages.Icelandic.Case
-public import Linglib.Syntax.Voice.ParticipantCoding
+public import Linglib.Syntax.Clause.ParticipantCoding
 
 /-!
 # Icelandic verbs
@@ -263,7 +263,7 @@ accusative, whichever is the subject, and impersonal when it has no nominative. 
 
 /-- Icelandic codes A and the sole argument of a monovalent verb in the nominative and P in the
 accusative. -/
-def coding : Voice.TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .nom, by decide⟩
+def coding : TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .nom, by decide⟩
 
 /-- The basic diathesis of an entry is transitive by case exactly when its case frame has a
 nominative and an accusative. -/

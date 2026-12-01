@@ -22,13 +22,13 @@ is the A of *the man saw the snake* and an oblique of *the snake was seen by the
 
 ## Main definitions
 
-* `Voice.TermRole`: the roles S, A, P and X.
-* `Voice.TermRole.ofArgumentRole`: the role of a core term with a given comparative role, where
+* `TermRole`: the roles S, A, P and X.
+* `TermRole.ofArgumentRole`: the role of a core term with a given comparative role, where
   both objects of a double-object construction are P.
 
 ## Implementation notes
 
-`Voice.TermRole.ofArgumentRole` sends the recipient R and the theme T to P, which is Creissels's
+`TermRole.ofArgumentRole` sends the recipient R and the theme T to P, which is Creissels's
 double-P coding of a trivalent verb. A recipient coded as a dative or another oblique is not a
 core term and has no image under the map; `ArgumentFrame.argumentRole` assigns R and T only to
 the two objects of a double-object frame, so the composite never meets one.
@@ -39,8 +39,6 @@ the two objects of a double-object frame, so the composite never meets one.
 -/
 
 @[expose] public section
-
-namespace Voice
 
 /-- The transitivity-related role of a nominal term, after [creissels-2024]: one of the core
 roles S, A and P, or X for an oblique. -/
@@ -61,5 +59,3 @@ def TermRole.ofArgumentRole : ArgumentRole → TermRole
   | .S => .S
   | .A => .A
   | .P | .R | .T => .P
-
-end Voice

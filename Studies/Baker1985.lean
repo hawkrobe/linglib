@@ -143,13 +143,13 @@ theorem causativeQuechua_intransitive : causativeQuechua .intransitive = Voice.c
 /-- Of a transitive, reflexive-reciprocal formation cumulates the A and the P as
 [creissels-2024]'s reflexive and reciprocal do, though it links both to the subject where they
 leave the object implicit. -/
-theorem reciprocalOf_np_fateOfRole (r : Voice.TermRole) :
+theorem reciprocalOf_np_fateOfRole (r : TermRole) :
     ∀ v ∈ reciprocalOf .np, v.fateOfRole r = Voice.reflexive.fateOfRole r ∧
       v.fateOfRole r = Voice.reciprocal.fateOfRole r := by
   cases r <;> decide
 
 /-- Baker's passive and [creissels-2024]'s agree on the fate of every core term. -/
-theorem passiveAt_fateOfRole (r : Voice.TermRole) :
+theorem passiveAt_fateOfRole (r : TermRole) :
     ∀ v ∈ passiveAt 0 .np, v.fateOfRole r = Voice.passive.fateOfRole r := by
   cases r <;> decide
 

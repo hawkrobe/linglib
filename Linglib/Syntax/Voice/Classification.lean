@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Voice.Basic
-public import Linglib.Syntax.Voice.Construction
+public import Linglib.Syntax.Voice.Alternation
 
 /-!
 # The classification of voices
@@ -49,7 +49,7 @@ variable (v : Voice)
 
 /-- The fate of the participant of an initial slot. -/
 def fate (s : Slot) : ParticipantFate :=
-  (v.initial.participantAt s).elim .na (v.initial.construction.fate v.derived.construction)
+  (v.initial.participantAt s).elim .na (v.initial.codingFrame.fate v.derived.codingFrame)
 
 /-- The fate of the initial core term with a transitivity-related role. -/
 def fateOfRole (r : TermRole) : ParticipantFate :=
@@ -59,8 +59,8 @@ def fateOfRole (r : TermRole) : ParticipantFate :=
 /-- The role of the first participant the voice introduces, if one. -/
 def newParticipant : Option TermRole :=
   ((List.finRange v.arity).find? fun i ↦
-      v.initial.construction.Introduced v.derived.construction i).bind
-    fun i ↦ (v.derived.construction i).role
+      v.initial.codingFrame.Introduced v.derived.codingFrame i).bind
+    fun i ↦ (v.derived.codingFrame i).role
 
 /-- The transitivity-related role of the pivot is S, A or P for a core term and X for an
 oblique. -/
@@ -69,56 +69,56 @@ def pivotRole : Option TermRole := v.pivot.bind fun t ↦ (v.derived.status t).r
 /-! ### Classification -/
 
 /-- Some participant becomes a core term. -/
-abbrev Nucleativizes : Prop := v.initial.construction.Nucleativizes v.derived.construction
+abbrev Nucleativizes : Prop := v.initial.codingFrame.Nucleativizes v.derived.codingFrame
 
 /-- Some initial core term ceases to be one. -/
-abbrev Denucleativizes : Prop := v.initial.construction.Denucleativizes v.derived.construction
+abbrev Denucleativizes : Prop := v.initial.codingFrame.Denucleativizes v.derived.codingFrame
 
 /-- Two initial core terms are cumulated. -/
-abbrev Cumulates : Prop := v.initial.construction.Cumulates v.derived.construction
+abbrev Cumulates : Prop := v.initial.codingFrame.Cumulates v.derived.codingFrame
 
 /-- A voice is valency-increasing when it nucleativizes without denucleativizing. -/
 abbrev IsValencyIncreasing : Prop :=
-  v.initial.construction.IsValencyIncreasing v.derived.construction
+  v.initial.codingFrame.IsValencyIncreasing v.derived.codingFrame
 
 /-- A voice is valency-decreasing when it denucleativizes without nucleativizing. -/
 abbrev IsValencyDecreasing : Prop :=
-  v.initial.construction.IsValencyDecreasing v.derived.construction
+  v.initial.codingFrame.IsValencyDecreasing v.derived.codingFrame
 
 /-- A voice is symmetrical when it neither nucleativizes nor denucleativizes and keeps the
 transitivity of the construction. -/
-abbrev IsSymmetrical : Prop := v.initial.construction.IsSymmetrical v.derived.construction
+abbrev IsSymmetrical : Prop := v.initial.codingFrame.IsSymmetrical v.derived.codingFrame
 
 /-- A voice is a passivization when its two constructions are. -/
-abbrev IsPassivization : Prop := v.initial.construction.IsPassivization v.derived.construction
+abbrev IsPassivization : Prop := v.initial.codingFrame.IsPassivization v.derived.codingFrame
 
 /-- A voice is an I-passivization when its two constructions are. -/
 abbrev IsImpersonalPassivization : Prop :=
-  v.initial.construction.IsImpersonalPassivization v.derived.construction
+  v.initial.codingFrame.IsImpersonalPassivization v.derived.codingFrame
 
 /-- A voice is an antipassivization when its two constructions are. -/
 abbrev IsAntipassivization : Prop :=
-  v.initial.construction.IsAntipassivization v.derived.construction
+  v.initial.codingFrame.IsAntipassivization v.derived.codingFrame
 
 /-- A voice is an S-denucleativization when its two constructions are. -/
 abbrev IsSDenucleativization : Prop :=
-  v.initial.construction.IsSDenucleativization v.derived.construction
+  v.initial.codingFrame.IsSDenucleativization v.derived.codingFrame
 
 /-- A voice is a decausativization when its two constructions are. -/
 abbrev IsDecausativization : Prop :=
-  v.initial.construction.IsDecausativization v.derived.construction
+  v.initial.codingFrame.IsDecausativization v.derived.codingFrame
 
 /-- A voice is a reflexivization or reciprocalization when its two constructions cumulate two
 roles in one S. -/
-abbrev IsCumulation : Prop := v.initial.construction.IsCumulation v.derived.construction
+abbrev IsCumulation : Prop := v.initial.codingFrame.IsCumulation v.derived.codingFrame
 
 /-- A voice is an A/S-nucleativization when its two constructions are, of some participant. -/
 abbrev IsASNucleativization : Prop :=
-  ∃ i, v.initial.construction.IsASNucleativization v.derived.construction i
+  ∃ i, v.initial.codingFrame.IsASNucleativization v.derived.codingFrame i
 
 /-- A voice is a P-applicativization when its two constructions are, of some participant. -/
 abbrev IsPApplicativization : Prop :=
-  ∃ i, v.initial.construction.IsPApplicativization v.derived.construction i
+  ∃ i, v.initial.codingFrame.IsPApplicativization v.derived.codingFrame i
 
 /-- The pivot is an oblique, which a binary system does not allow ([creissels-2024] §8.5.2). -/
 def SelectsOblique : Prop := v.pivotRole = some .X
@@ -134,9 +134,9 @@ instance : Decidable v.SelectsOblique := inferInstanceAs (Decidable (_ = _))
 variable {v}
 
 theorem isSymmetrical_refl (fr : ArgumentFrame) : (refl fr).IsSymmetrical := by
-  show Construction.IsSymmetrical _ _
+  show CodingFrame.IsSymmetrical _ _
   rw [derived_refl]
-  exact Construction.isSymmetrical_self _
+  exact CodingFrame.isSymmetrical_self _
 
 /-! ### Properties of the voices -/
 
