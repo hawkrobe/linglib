@@ -144,17 +144,15 @@ theorem Digraph.totalLength_le_totalLength_comap (h : ∀ v, ¬ G.Adj v v)
   rw [(Digraph.totalLength_eq_card_arcs_iff h).2 h₁, ← G.card_arcs_comap σ]
   exact Digraph.card_arcs_le_totalLength fun v hv ↦ h _ hv
 
-theorem Digraph.card_arcs_lt_totalLength (h : ∀ v, ¬ G.Adj v v) {d : HeadDirection}
-    {v w₁ w₂ : Fin n} (h₁ : G.Adj v w₁) (h₂ : G.Adj v w₂) (hne : w₁ ≠ w₂)
-    (o₁ : d.Orders v w₁) (o₂ : d.Orders v w₂) : #G.arcs < G.totalLength := by
+theorem Digraph.card_arcs_lt_totalLength (h : ∀ v, ¬ G.Adj v v) {v w₁ w₂ : Fin n}
+    (h₁ : G.Adj v w₁) (h₂ : G.Adj v w₂) (hne : w₁ ≠ w₂)
+    (o : v < w₁ ∧ v < w₂ ∨ w₁ < v ∧ w₂ < v) : #G.arcs < G.totalLength := by
   refine (Digraph.card_arcs_le_totalLength h).lt_of_ne fun e ↦ hne ?_
   have hd := (Digraph.totalLength_eq_card_arcs_iff h).1 e.symm
   have e₁ := hd h₁
   have e₂ := hd h₂
-  cases d <;>
-    simp only [HeadDirection.headInitial_orders, HeadDirection.headFinal_orders, Fin.lt_def,
-      Nat.dist] at o₁ o₂ e₁ e₂ <;>
-    exact Fin.ext (by omega)
+  simp only [Fin.lt_def, Nat.dist] at o e₁ e₂
+  exact Fin.ext (by omega)
 
 end LowerBound
 
