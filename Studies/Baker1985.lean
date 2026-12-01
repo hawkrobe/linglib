@@ -266,19 +266,32 @@ def initial (transitive applied : Bool) : Stage where
   slots := (.agent, .external) :: (if transitive then [(.patient, .complement 0)] else []) ++
     if applied then [(.applied, .complement (if transitive then 1 else 0))] else []
 
-/-- An applied argument becomes subject only with the applicative affix inside the passive
-(§4.2): the composite of a passive and then an applicative sends the oblique's slot to a slot
-other than the subject's. -/
-theorem applied_subject_needs_applicative_first (g : Grammar) (transitive : Bool) :
+/-- An applied argument becomes subject only with the applicative affix inside the passive (§4.2).
+-/
+theorem applied_subject_needs_applicative_first (g : Grammar) (transitive applied : Bool) :
+    ∀ st ∈ outcomes g [.passive, .applicative] (initial transitive applied),
+      .applied ∉ st.subjects := by
+  rcases g with ⟨c, ps⟩
+  cases c <;> cases ps <;> cases transitive <;> cases applied <;> decide +kernel
+
+/-- With the applied affix inside the passive affix, the applied argument is the subject. -/
+theorem applied_subject_of_applicative_first (g : Grammar) :
+    ∃ st ∈ outcomes g [.applicative, .passive] (initial true true),
+      st.subjects = [.applied] := by
+  rcases g with ⟨c, ps⟩
+  cases c <;> cases ps <;> decide +kernel
+
+-- the two orders differ as composite voices: a passive and then an applicative sends the
+-- oblique's slot to a slot other than the subject's
+theorem image_comp_passive_applicative_ne_external (g : Grammar) (transitive : Bool) :
     ∀ v ∈ g.passivesOf (initial transitive true).frame,
       ∀ w ∈ applicativeOf v.derived.toArgumentFrame,
         (v.comp w).image (.complement (if transitive then 1 else 0)) ≠ some .external := by
   rcases g with ⟨c, ps⟩
   cases c <;> cases ps <;> cases transitive <;> decide +kernel
 
-/-- With the applied affix inside the passive affix, the applied argument is the subject: the
-composite of an applicative and then a passive sends the oblique's slot to the subject's. -/
-theorem applied_subject_of_applicative_first (g : Grammar) :
+-- an applicative and then a passive sends the oblique's slot to the subject's
+theorem exists_image_comp_applicative_passive_eq_external (g : Grammar) :
     ∃ v ∈ applicativeOf (initial true true).frame,
       ∃ w ∈ g.passivesOf v.derived.toArgumentFrame,
         (v.comp w).image (.complement 1) = some .external := by
