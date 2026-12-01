@@ -3,6 +3,7 @@ module
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Languages.Icelandic.Case
+public import Linglib.Syntax.Voice.ParticipantCoding
 
 /-!
 # Icelandic verbs
@@ -252,6 +253,37 @@ theorem object_cases : (verbs.flatMap (·.objects)).toFinset = Finset.univ := by
 /-- A verb with two objects has a nominative subject. -/
 theorem subject_eq_nom_of_ditransitive :
     ∀ v ∈ verbs, v.objects.length = 2 → v.subject = .nom := by
+  decide
+
+/-! ### Roles from case
+
+Icelandic codes the sole argument of a monovalent verb like A, in the nominative, and P in the
+accusative. Read from case, a verb is transitive when its frame has a nominative and an
+accusative, whichever is the subject, and impersonal when it has no nominative. -/
+
+/-- Icelandic codes A and the sole argument of a monovalent verb in the nominative and P in the
+accusative. -/
+def coding : Voice.TransitiveCoding (Option Case) := ⟨some .nom, some .acc, some .nom, by decide⟩
+
+/-- The basic diathesis of an entry is transitive by case exactly when its case frame has a
+nominative and an accusative. -/
+theorem transitive_roles_coded_iff :
+    ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses.head?,
+      (coding.roles (v.toCaseFrame.coded d)).Transitive ↔ .nom ∈ v.cases ∧ .acc ∈ v.cases := by
+  decide
+
+/-- The basic diathesis of an entry is impersonal by case exactly when its case frame has no
+nominative. -/
+theorem impersonal_roles_coded_iff :
+    ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses.head?,
+      (coding.roles (v.toCaseFrame.coded d)).Impersonal ↔ .nom ∉ v.cases := by
+  decide
+
+/-- The dative recipient of *gefa* 'give' is an oblique by case, beside an A and a P. -/
+theorem roles_coded_gefa :
+    ∀ d ∈ gefa.valency.diatheses.head?, ∀ i, ∀ s ∈ d.links.get i,
+      coding.roles (gefa.toCaseFrame.coded d) i =
+        .term (match s with | .external => .A | .complement 0 => .X | _ => .P) := by
   decide
 
 end Icelandic.Verbs

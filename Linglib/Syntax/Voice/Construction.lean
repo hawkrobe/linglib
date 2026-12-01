@@ -12,9 +12,11 @@ public import Linglib.Syntax.Voice.TermRole
 # Constructions and the types of voice alternation
 
 A *construction* of a verb gives each potential participant a status: a nominal term with a
-transitivity-related role, a dative oblique, an incorporated noun, an implied participant, or
-absent. Comparing an initial and a derived construction of one verb, a participant is
-*nucleativized* when it becomes a core term and *denucleativized* when it ceases to be one, and a
+transitivity-related role, an incorporated noun, an implied participant, or absent. A status may
+also label its terms by their coding, from which the roles are read.
+
+Comparing an initial and a derived construction of one verb, a participant is *nucleativized*
+when it becomes a core term and *denucleativized* when it ceases to be one, and a
 denucleativized participant is maintained in participant structure or suppressed from it. The
 oriented types of voice alternation, passivization, antipassivization, decausativization and the
 rest, are defined from these notions, after Creissels.
@@ -75,12 +77,11 @@ instance : DecidablePred ParticipantFate.RemovesFromCoreStatus := fun f ↦ by
 
 /-! ### Constructions -/
 
-/-- A construction expresses a potential participant of its verb as a nominal term with a
-transitivity-related role, as a dative oblique or as an incorporated noun, leaves it implied but
-unexpressed, or has it outside participant structure. -/
-inductive Status where
-  | term (r : TermRole)
-  | dative
+/-- A construction expresses a potential participant of its verb as a nominal term, labelled in
+`κ` by its role or by its coding, or as an incorporated noun, leaves it implied but unexpressed,
+or has it outside participant structure. -/
+inductive Status (κ : Type*) where
+  | term (x : κ)
   | incorporated
   | implicit
   | absent
@@ -88,14 +89,31 @@ inductive Status where
 
 namespace Status
 
-/-- The role of the nominal term, datives counting as obliques. -/
-def role : Status → Option TermRole
+variable {κ κ' : Type*}
+
+/-- The status with the label of its term changed by `f`. -/
+def map (f : κ → κ') : Status κ → Status κ'
+  | term x => term (f x)
+  | incorporated => incorporated
+  | implicit => implicit
+  | absent => absent
+
+@[simp] theorem map_term (f : κ → κ') (x : κ) : (term x).map f = term (f x) := rfl
+
+theorem map_eq_term_iff {f : κ → κ'} {s : Status κ} {y : κ'} :
+    s.map f = term y ↔ ∃ x, s = term x ∧ f x = y := by
+  cases s <;> simp [map]
+
+@[simp] theorem map_eq_absent_iff {f : κ → κ'} {s : Status κ} : s.map f = absent ↔ s = absent := by
+  cases s <;> simp [map]
+
+/-- The label of the nominal term. -/
+def role : Status κ → Option κ
   | term r => some r
-  | dative => some .X
   | _ => none
 
 /-- A participant is nuclear when it is expressed as a core term. -/
-def Nuclear : Status → Prop
+def Nuclear : Status TermRole → Prop
   | term r => r ≠ .X
   | _ => False
 
@@ -103,8 +121,9 @@ instance : DecidablePred Nuclear := fun s ↦ by cases s <;> unfold Nuclear <;> 
 
 end Status
 
-/-- A construction of a verb gives each of its potential participants a status. -/
-abbrev Construction (ι : Type*) := ι → Status
+/-- A construction of a verb gives each of its potential participants a status, its terms
+labelled by their roles. -/
+abbrev Construction (ι : Type*) := ι → Status TermRole
 
 namespace Construction
 
@@ -335,12 +354,10 @@ structure IsASNucleativization (i : ι) : Prop where
   /-- The initial A or S becomes P or is denucleativized. -/
   A_or_S_to_P : ∀ j, (c j = .term .A ∨ c j = .term .S) → d j = .term .P ∨ ¬ (d j).Nuclear
 
-/-- In reflexivization and reciprocalization two participant roles expressed as A and P, or as S
-and a dative oblique, are cumulated by the S term of the derived construction ([creissels-2024]
-§8.3.3). -/
+/-- In reflexivization and reciprocalization two participant roles expressed as A and P are
+cumulated by the S term of the derived construction ([creissels-2024] §8.3.3). -/
 def IsCumulation : Prop :=
-  ∃ a p, a ≠ p ∧ ((c a = .term .A ∧ c p = .term .P) ∨ (c a = .term .S ∧ c p = .dative)) ∧
-    d a = .term .S ∧ d p = .term .S
+  ∃ a p, a ≠ p ∧ c a = .term .A ∧ c p = .term .P ∧ d a = .term .S ∧ d p = .term .S
 
 /-- In applicativization the initial A or S keeps the role of A or S, and the derived
 construction introduces, in a role other than A or S, an applied participant ([creissels-2024]
@@ -362,11 +379,6 @@ structure IsPApplicativization (applied : ι) : Prop extends c.IsApplicativizati
   eq_P : d applied = .term .P
   /-- The initial A or S becomes A. -/
   A_or_S_to_A : ∀ j, (c j = .term .A ∨ c j = .term .S) → d j = .term .A
-
-/-- In D-applicativization the applied phrase is a dative oblique. -/
-structure IsDApplicativization (applied : ι) : Prop extends c.IsApplicativization d applied where
-  /-- The applied participant is a dative. -/
-  eq_dative : d applied = .dative
 
 /-- In X-applicativization the applied phrase is an ordinary oblique. -/
 structure IsXApplicativization (applied : ι) : Prop extends c.IsApplicativization d applied where
@@ -429,10 +441,6 @@ theorem isPApplicativization_iff : c.IsPApplicativization d i ↔
       ∀ j, (c j = .term .A ∨ c j = .term .S) → d j = .term .A :=
   ⟨fun h ↦ ⟨h.toIsApplicativization, h.eq_P, h.A_or_S_to_A⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩⟩
 
-theorem isDApplicativization_iff :
-    c.IsDApplicativization d i ↔ c.IsApplicativization d i ∧ d i = .dative :=
-  ⟨fun h ↦ ⟨h.toIsApplicativization, h.eq_dative⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
-
 theorem isXApplicativization_iff :
     c.IsXApplicativization d i ↔ c.IsApplicativization d i ∧ d i = .term .X :=
   ⟨fun h ↦ ⟨h.toIsApplicativization, h.eq_X⟩, fun ⟨h₁, h₂⟩ ↦ ⟨h₁, h₂⟩⟩
@@ -460,8 +468,6 @@ instance : Decidable (c.IsApplicativization d i) :=
   decidable_of_iff _ (isApplicativization_iff c d i).symm
 instance : Decidable (c.IsPApplicativization d i) :=
   decidable_of_iff _ (isPApplicativization_iff c d i).symm
-instance : Decidable (c.IsDApplicativization d i) :=
-  decidable_of_iff _ (isDApplicativization_iff c d i).symm
 instance : Decidable (c.IsXApplicativization d i) :=
   decidable_of_iff _ (isXApplicativization_iff c d i).symm
 instance : Decidable (c.IsPortative d i) := decidable_of_iff _ (isPortative_iff c d i).symm
@@ -493,6 +499,15 @@ theorem IsPortative.not_isASNucleativization {i : ι} (h : c.IsPortative d i)
   · simp [h.S_to_A s hs] at hP
   · exact hN (by simp [h.S_to_A s hs, Status.Nuclear])
 
+/-- In an I-passivization the initial P is a P of the derived construction. -/
+theorem IsImpersonalPassivization.eq_term_P (h : c.IsImpersonalPassivization d) {i : ι}
+    (hi : c i = .term .P) : d i = .term .P := by
+  have hn := h.nuclear_P i hi
+  have hd := h.impersonal i
+  cases hdi : d i with
+  | term r => cases r <;> simp_all [Status.Nuclear]
+  | _ => simp [hdi, Status.Nuclear] at hn
+
 theorem IsSymmetrical.not_isPassivization (h : c.IsSymmetrical d) : ¬ c.IsPassivization d :=
   fun h' ↦
     let ⟨⟨a, ha⟩, _⟩ := h'.transitive
@@ -510,7 +525,8 @@ incorporated noun expresses its participant without a term ([creissels-2024] §1
 implicit slot leaves its participant implied, unless it is understood as the subject itself or as
 its members; then the subject's term cumulates the two roles ([creissels-2024] §8.3.3). Levin's
 understood reflexive and reciprocal objects are therefore cumulations, not implied participants. -/
-def _root_.ArgumentFrame.status (fr : ArgumentFrame) (s : ArgumentFrame.Slot) : Status :=
+def _root_.ArgumentFrame.status (fr : ArgumentFrame) (s : ArgumentFrame.Slot) :
+    Status TermRole :=
   match fr.argumentRole s, fr.get? s with
   | some r, _ => .term (.ofArgumentRole r)
   | none, some .incorporated => .incorporated
