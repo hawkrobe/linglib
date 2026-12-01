@@ -34,6 +34,8 @@ necessity over possibility on frames with the corresponding worlds.
   iff the alternative is.
 * `Exhaustification.mem_exhIE_image_preimage_iff`: innocent exclusion of a possibility statement
   denies the possibility of each innocently excludable alternative.
+* `Exhaustification.exhIE_image_preimage_subset`: that exclusion entails the possibility of the
+  innocently exclusive prejacent.
 * `Exhaustification.exists_forall_comp_iff_eq`: the frame condition of the possibility case is
   closed under composition of relations.
 * `Exhaustification.mem_IE_image_core_iff`, `Exhaustification.mem_IE_image_preimage_core_iff`,
@@ -148,6 +150,14 @@ theorem mem_exhIE_image_preimage_iff (hR : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v =
     ⟨fun h a ha ↦ h _ ((mem_IE_image_preimage_iff R hR hfin ha.1).2 ha), fun h b hb ↦ ?_⟩
   obtain ⟨a, ha, rfl⟩ := hb.1
   exact h a ((mem_IE_image_preimage_iff R hR hfin ha).1 hb)
+
+/-- Innocent exclusion of a possibility statement entails the possibility of the innocently
+exclusive prejacent. -/
+theorem exhIE_image_preimage_subset (hR : ∀ u, ∃ w, ∀ v, w ~[R] v ↔ v = u) (hfin : ALT.Finite) :
+    exhᴵᴱ (R.preimage '' ALT) (R.preimage φ) ⊆ R.preimage (exhᴵᴱ ALT φ) := by
+  intro w hw
+  obtain ⟨⟨u, hu, hwu⟩, h⟩ := (mem_exhIE_image_preimage_iff R hR hfin).1 hw
+  exact ⟨u, (mem_exhIE_iff _ _).2 ⟨hu, fun a ha hua ↦ h a ha ⟨u, hua, hwu⟩⟩, hwu⟩
 
 end Preimage
 
