@@ -26,6 +26,7 @@ constructions of its two diatheses and is done separately.
 * `Voice.refl`: the trivial voice of a frame with itself.
 * `Voice.passive`, `antipassive`, `anticausative`, `causative`, `reflexive`, `applicative`,
   `patientVoice`, `obliqueVoice`, `leaveImplicit`: the voices.
+* `Voice.Extends`: a linking of participants to slots extending another along a voice.
 * `Voice.Relates`, `Verb.Alternates`: a voice relating two diatheses of a verb.
 * `Verb.formIn`, `Verb.Marks`: the verb's form in a diathesis, and a voice the verb's form marks.
 
@@ -172,23 +173,36 @@ def obliqueVoice (r : Case.Kind) : Voice :=
 
 /-- The locative voice is the oblique voice of a spatial oblique. -/
 abbrev locativeVoice : Voice := obliqueVoice .spatial
+
 /-! ### Alternating verbs -/
+
+section Extends
+
+variable {α : Type*} (v) (l l' : α → Option Slot)
+
+/-- A linking `l'` of participants to slots extends the linking `l` along the voice when it
+moves each participant of `l` along the voice's map of slots, and puts a participant with no slot
+in `l`, if anywhere, at a slot the voice adds. -/
+def Extends : Prop :=
+  ∀ a, (∀ s ∈ l a, l' a = v.image s) ∧ (l a = none → ∀ t ∈ l' a, t ∈ v.newSlots)
+
+instance [Fintype α] : Decidable (v.Extends l l') :=
+  inferInstanceAs (Decidable (∀ _, _ ∧ _))
+
+end Extends
 
 section Relates
 
 variable {n : ℕ} (c d : Diathesis n)
 
 /-- A voice relates two diatheses `c` and `d` of a verb when their frames are at most its initial
-and derived frames and each participant is placed as the voice says. A participant of an initial
-slot goes to the voice's image of that slot, or out of the construction if there is none; a
-participant that `c` leaves out goes, if anywhere, to a slot the voice adds. -/
+and derived frames and the linking of `d` extends that of `c` along the voice. -/
 def Relates : Prop :=
   c.toArgumentFrame ≤ v.initial.toArgumentFrame ∧ d.toArgumentFrame ≤ v.derived.toArgumentFrame ∧
-    ∀ i, (∀ s ∈ c.links.get i, d.links.get i = v.image s) ∧
-      (c.links.get i = none → ∀ t ∈ d.links.get i, t ∈ v.newSlots)
+    v.Extends c.links.get d.links.get
 
 instance : Decidable (v.Relates c d) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ ∀ _, _ ∧ _))
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
 
 end Relates
 

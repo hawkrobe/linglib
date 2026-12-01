@@ -34,8 +34,8 @@ adds, moved along `w`, and those `w` adds.
 * `Diathesis.relink_relink`, `Diathesis.relink_some`: relinking is an action of the partial maps
   of slots.
 * `Voice.image_comp`, `Voice.apply_comp`: the map of slots of a composite, and its action.
-* `Voice.Relates.comp`: if `v` relates `c` to `d` and `w` relates `d` to `e`, and `w` brings back
-  no participant that `v` removed, the composite relates `c` to `e`.
+* `Voice.Extends.comp`, `Voice.Relates.comp`: if `v` relates `c` to `d` and `w` relates `d` to
+  `e`, and `w` brings back no participant that `v` removed, the composite relates `c` to `e`.
 
 ## Implementation notes
 
@@ -205,23 +205,30 @@ theorem mem_newSlots_comp {t : Slot} :
     · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ht
       exact ⟨Fin.natAdd _ ⟨j, hj⟩, comp_initial_get_natAdd v w _, comp_derived_get_natAdd v w _⟩
 
-variable {v w} {n : ℕ} {c d e : Diathesis n}
+variable {v w}
+
+/-- If `l'` extends `l` along `v` and `l''` extends `l'` along `w`, and `w` gives no slot to a
+participant that `v` removed, `l''` extends `l` along the composite. -/
+theorem Extends.comp {α : Type*} {l l' l'' : α → Option Slot} (hv : v.Extends l l')
+    (hw : w.Extends l' l'') (h : ∀ a, l a ≠ none → l' a = none → l'' a = none) :
+    (v.comp w).Extends l l'' := fun a ↦ by
+  refine ⟨fun s hs ↦ ?_, fun hl t ht ↦ ?_⟩
+  · rw [image_comp]
+    have hd := (hv a).1 s hs
+    cases hvs : v.image s with
+    | none => exact h a (by simp [Option.mem_def.mp hs]) (hd.trans hvs)
+    | some u => exact (hw a).1 u (hd.trans hvs)
+  · rw [mem_newSlots_comp]
+    cases hd : l' a with
+    | none => exact .inr ((hw a).2 hd t ht)
+    | some u => exact .inl ⟨u, (hv a).2 hl u hd, ((hw a).1 u hd).symm.trans ht⟩
 
 /-- If `v` relates `c` to `d` and `w` relates `d` to `e`, and no participant that `v` removes
 is brought back by `w`, their composite relates `c` to `e`. -/
-theorem Relates.comp (hv : v.Relates c d) (hw : w.Relates d e)
+theorem Relates.comp {n : ℕ} {c d e : Diathesis n} (hv : v.Relates c d) (hw : w.Relates d e)
     (h : ∀ i, c.links.get i ≠ none → d.links.get i = none → e.links.get i = none) :
-    (v.comp w).Relates c e := by
-  refine ⟨hv.1, hw.2.1, fun i ↦ ⟨fun s hs ↦ ?_, fun hc t ht ↦ ?_⟩⟩
-  · rw [image_comp]
-    have hd := (hv.2.2 i).1 s hs
-    cases hvs : v.image s with
-    | none => exact h i (by simp [Option.mem_def.mp hs]) (hd.trans hvs)
-    | some u => exact (hw.2.2 i).1 u (hd.trans hvs)
-  · rw [mem_newSlots_comp]
-    cases hd : d.links.get i with
-    | none => exact .inr ((hw.2.2 i).2 hd t ht)
-    | some u => exact .inl ⟨u, (hv.2.2 i).2 hc u hd, ((hw.2.2 i).1 u hd).symm.trans ht⟩
+    (v.comp w).Relates c e :=
+  ⟨hv.1, hw.2.1, hv.2.2.comp hw.2.2 h⟩
 
 /-- Applying a composite is applying `v` and then `w`. -/
 theorem apply_comp (v w : Voice) {n : ℕ} (d : Diathesis n) :
