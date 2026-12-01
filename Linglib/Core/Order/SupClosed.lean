@@ -79,38 +79,24 @@ section UpperClosure
 
 variable [SemilatticeSup α] {s : Set α} {a : α}
 
+@[to_dual]
 theorem supClosure_subset_upperClosure (s : Set α) : supClosure s ⊆ upperClosure s :=
   supClosure_min subset_upperClosure (upperClosure s).upper.supClosed
 
-@[simp]
-theorem upperClosure_supClosure (s : Set α) : upperClosure (supClosure s) = upperClosure s :=
-  (upperClosure_anti subset_supClosure).antisymm <| UpperSet.coe_subset_coe.1 <|
-    upperClosure_min (supClosure_subset_upperClosure s) (upperClosure s).upper
+@[to_dual (attr := simp)]
+theorem upperClosure_supClosure (s : Set α) : upperClosure (supClosure s) = upperClosure s := by
+  refine SetLike.ext fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
+  · obtain ⟨b, hb, hbx⟩ := mem_upperClosure.1 hx
+    obtain ⟨c, hc, hcb⟩ := mem_upperClosure.1 (supClosure_subset_upperClosure s hb)
+    exact mem_upperClosure.2 ⟨c, hc, hcb.trans hbx⟩
+  · obtain ⟨b, hb, hbx⟩ := mem_upperClosure.1 hx
+    exact mem_upperClosure.2 ⟨b, subset_supClosure hb, hbx⟩
 
-@[simp]
+@[to_dual (attr := simp)]
 theorem minimal_mem_supClosure_iff : Minimal (· ∈ supClosure s) a ↔ Minimal (· ∈ s) a := by
   rw [← minimal_mem_upperClosure_iff, upperClosure_supClosure, minimal_mem_upperClosure_iff]
 
 end UpperClosure
-
-section LowerClosure
-
-variable [SemilatticeInf α] {s : Set α} {a : α}
-
-theorem infClosure_subset_lowerClosure (s : Set α) : infClosure s ⊆ lowerClosure s :=
-  infClosure_min subset_lowerClosure (lowerClosure s).lower.infClosed
-
-@[simp]
-theorem lowerClosure_infClosure (s : Set α) : lowerClosure (infClosure s) = lowerClosure s :=
-  (LowerSet.coe_subset_coe.1 <|
-    lowerClosure_min (infClosure_subset_lowerClosure s) (lowerClosure s).lower).antisymm <|
-      lowerClosure_mono subset_infClosure
-
-@[simp]
-theorem maximal_mem_infClosure_iff : Maximal (· ∈ infClosure s) a ↔ Maximal (· ∈ s) a := by
-  rw [← maximal_mem_lowerClosure_iff, lowerClosure_infClosure, maximal_mem_lowerClosure_iff]
-
-end LowerClosure
 
 /-! ### Greatest elements of lower sets -/
 
