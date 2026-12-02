@@ -22,7 +22,8 @@ words as `l · u` and `v · r`, the cell output `ω : L → α → R → List β
 A bimachine with one right state is a subsequential transducer preceded by a fixed block, and
 reading a bimachine backwards exchanges its two automata. A letter-to-letter bimachine emits one
 symbol per letter and nothing at the ends, so that output `i` reads the two states around
-letter `i`. Composition is in `ElgotMezei.lean`.
+letter `i`. Composition is in `ElgotMezei.lean`, and the characterization of the letter-to-letter
+machines by residuals in `Bimachine/MyhillNerode.lean`.
 
 ## Main definitions
 
@@ -450,7 +451,9 @@ protected theorem IsBimachineComputable.revConj {f : List α → List β}
     IsBimachineComputable (List.revConj f) ↔ IsBimachineComputable f :=
   ⟨fun h ↦ List.revConj_revConj f ▸ h.revConj, .revConj⟩
 
-/-- Computability by a finite letter-to-letter bimachine. Such a function preserves length. -/
+/-- Computability by a finite letter-to-letter bimachine. Such a function preserves length, and
+over a finite alphabet these are the length-preserving bimachine-computable functions
+(`isLetterToLetterBimachineComputable_iff_isBimachineComputable`). -/
 def IsLetterToLetterBimachineComputable (f : List α → List β) : Prop :=
   ∃ (L : Type) (_ : Fintype L) (R : Type) (_ : Fintype R) (B : Bimachine L R α β),
     B.IsLetterToLetter ∧ B.run = f

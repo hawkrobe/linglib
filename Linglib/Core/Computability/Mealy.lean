@@ -59,6 +59,9 @@ machine as the singleton-output, empty-flush case.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Mealy`.
 
+The Myhill–Nerode characterization of the Mealy-computable functions by their
+residuals is in `Core/Computability/Mealy/MyhillNerode.lean`.
+
 ## TODO
 
 * Mealy machine homomorphisms in Holcombe's sense, with `reindex` as the
