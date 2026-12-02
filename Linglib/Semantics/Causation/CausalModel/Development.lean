@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Causation.CausalModel.Basic
+public import Linglib.Semantics.Causation.CausalModel.Observation
+public import Mathlib.Order.Closure
 
 /-!
 # Developing an observation through a causal model
@@ -28,6 +29,10 @@ an intervention settles, in every context under that intervention
 * `CausalModel.ForcedBy`: the value of an equation in Kleene's strong three-valued reading
 * `CausalModel.Forced`: the Kleene development of an observation
 * `CausalModel.CausallyEntails`: the strict development of an observation
+* `CausalModel.development`: the Kleene development as a map on situations
+* `CausalModel.IsConsistent`: an observation that does not contradict its own development
+* `CausalModel.developmentClosure`: the Kleene development as a closure operator on the
+  consistent observations
 
 ## Main results
 
@@ -35,14 +40,25 @@ an intervention settles, in every context under that intervention
 * `CausalModel.Forced.of_causallyEntails`: the strict development settles less
 * `CausalModel.Forced.solve_eq`, `CausalModel.Forced.solve_intervene_eq`: soundness for the
   observation holding and for an intervention, from the situation it settles
+* `CausalModel.Forced.unique`: the Kleene development forces at most one value
+* `CausalModel.le_development`, `CausalModel.development_development`: an observation is part of
+  its development, and developing twice settles nothing more
+* `CausalModel.Forced.entails`: the Kleene development is sound for entailment over contexts
+* `CausalModel.isConsistent_of_nonempty_contexts`: an observation that holds in some context is
+  consistent
+* `CausalModel.development_mono`: the Kleene development is monotone into a consistent
+  observation
+* `CausalModel.IsConsistent.development`: the development of a consistent observation is
+  consistent
 * `CausalModel.causallyEntails_congr`: the strict development of a variable reads the
   observation only at its ancestors
 * `CausalModel.CausallyEntails.parent_eq`: a settled variable settles each parent to the value
   its equation needs
 * `CausalModel.causallyEntails_solve`: when only the roots read the context, an observation
   whose development settles every root develops to the actual world of its contexts
-* `CausalModel.causallyEntails_iff_develop`: the strict development computed one value per
-  variable (`CausalModel.develop`), so that `decide` evaluates it in a finite model
+* `CausalModel.forced_iff_iterate_card`, `CausalModel.causallyEntails_iff_iterate_card`: in a
+  finite model each development is its round iterated once per variable, so that `decide`
+  evaluates it
 
 ## Implementation notes
 
@@ -51,7 +67,11 @@ equation reads the context is settled only when the equation gives the same valu
 context. A model whose root variables read the context therefore leaves them unsettled unless the
 observation settles them, as the strict development of Schulz leaves undetermined background
 variables. Both developments are families of predicates `∀ v, α v → Prop`, which spares choosing
-the value a variable is settled to.
+the value a variable is settled to. The Kleene development is also given as a map on situations,
+which is extensive and idempotent but monotone only into a consistent observation, one that
+settles no variable against the value its own development forces, since an observation may
+otherwise contradict what a smaller one forces. It is therefore a `ClosureOperator` on the
+subtype of consistent observations and not on all situations.
 
 Soundness has no converse. With `b := ¬ a` and `v := a ∧ b`, `v` is false in every context, but
 neither development settles it while `a` is unknown, since each looks only at what is settled
@@ -215,6 +235,9 @@ theorem Forced.solve_eq (h : M.Forced s v x) {u : U} (hu : u ∈ M.contexts s) :
     · rw [solve_apply]
       exact h u _ fun w hw _ hz ↦ ih w hw hz
 
+/-- What the Kleene development forces from an observation, the observation entails. -/
+theorem Forced.entails (h : M.Forced s v x) : M.Entails s v x := fun _ hu ↦ h.solve_eq hu
+
 /-- The strict development is sound for the observational reading. -/
 theorem CausallyEntails.solve_eq (h : M.CausallyEntails s v x) {u : U}
     (hu : u ∈ M.contexts s) : M.solve u v = x :=
@@ -262,22 +285,27 @@ theorem causallyEntails_solve [M.ContextAtRoots] {u : U}
     · obtain ⟨z, hz⟩ := hs v (not_exists.1 hpar)
       exact hz.solve_eq hu ▸ hz
 
-theorem CausallyEntails.unique [Nonempty U] {y : α v} (hx : M.CausallyEntails s v x)
-    (hy : M.CausallyEntails s v y) : x = y := by
+theorem Forced.unique [Nonempty U] {y : α v} (hx : M.Forced s v x) (hy : M.Forced s v y) :
+    x = y := by
   classical
   induction v using hM.induction with
   | _ v ih =>
-    rcases causallyEntails_iff.1 hx with hx | ⟨hv, hpar, hx⟩
-    · rcases causallyEntails_iff.1 hy with hy | ⟨hv, -, -⟩
+    rcases forced_iff.1 hx with hx | ⟨hv, hx⟩
+    · rcases forced_iff.1 hy with hy | ⟨hv, -⟩
       · exact Part.some_injective (hx.symm.trans hy)
       · rw [hv] at hx; exact absurd hx Part.bot_ne_some
-    · rcases causallyEntails_iff.1 hy with hy | ⟨-, -, hy⟩
+    · rcases forced_iff.1 hy with hy | ⟨-, hy⟩
       · rw [hv] at hy; exact absurd hy Part.bot_ne_some
-      · choose y₀ hy₀ using hpar
-        let z : ∀ w, α w := fun w ↦ if h : M.graph.Adj w v then y₀ w h else Classical.arbitrary _
-        have hz : ∀ w, M.graph.Adj w v → ∀ z', M.CausallyEntails s w z' → z w = z' :=
-          fun w hw z' hz' ↦ by simp only [z, hw, ↓reduceDIte]; exact ih w hw (hy₀ w hw) hz'
+      · let z : ∀ w, α w := fun w ↦
+          if h : ∃ z', M.Forced s w z' then h.choose else Classical.arbitrary _
+        have hz : ∀ w, M.graph.Adj w v → ∀ z', M.Forced s w z' → z w = z' := fun w hw z' hz' ↦ by
+          have h : ∃ z', M.Forced s w z' := ⟨z', hz'⟩
+          simp only [z, h, ↓reduceDIte]; exact ih w hw h.choose_spec hz'
         exact (hx (Classical.arbitrary U) z hz).symm.trans (hy _ z hz)
+
+theorem CausallyEntails.unique [Nonempty U] {y : α v} (hx : M.CausallyEntails s v x)
+    (hy : M.CausallyEntails s v y) : x = y :=
+  (Forced.of_causallyEntails hx).unique (.of_causallyEntails hy)
 
 theorem CausallyEntails.eqn_eq [Nonempty U] (h : M.CausallyEntails s v x) (hv : s v = ⊥)
     {y : ∀ w, α w} (hy : ∀ w, M.graph.Adj w v → M.CausallyEntails s w (y w)) (u : U) :
@@ -299,208 +327,171 @@ theorem CausallyEntails.parent_eq [Nonempty U] (h : M.CausallyEntails s v x) (hv
   rw [← hz (Classical.arbitrary U) y (h.eqn_eq hv hy _)]
   exact hy w hw
 
-section Develop
+section Development
 
-/-! ### Computing the strict development
-
-A variable the strict development settles has settled parents, so its value is its equation at
-their values, the same in every context. `develop` computes the development of an observation given
-as options, one value per variable, and in a finite model `decide` evaluates it by iteration; a
-situation whose domains are decidable is computed through its options (`Part.toOption`). -/
-
-variable (M) [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
-  [Fintype V] [DecidableRel M.graph.Adj]
-
-/-- `M.developStep s p` is one round of the strict development as options. A variable `s` settles
-keeps its value; one `s` leaves open is settled once `p` settles all its parents and its equation,
-at their values, gives the same value in every context. -/
-def developStep (s p : ∀ v, Option (α v)) : ∀ v, Option (α v) := fun v ↦
-  if s v = none then
-    if ∀ w, M.graph.Adj w v → p w ≠ none then
-      if ∀ u, M.eqn v u (fun w ↦ (p w).getD default) =
-          M.eqn v default (fun w ↦ (p w).getD default) then
-        some (M.eqn v default fun w ↦ (p w).getD default)
-      else none
-    else none
-  else s v
-
-variable {M}
-
-omit hM [∀ v, Nonempty (α v)] in
-theorem dependsOn_developStep (s : ∀ v, Option (α v)) (v : V) :
-    DependsOn (M.developStep s · v) {w | M.graph.Adj w v} := fun p q h ↦ by
-  have heqn : ∀ u, M.eqn v u (fun w ↦ (p w).getD default) =
-      M.eqn v u (fun w ↦ (q w).getD default) := fun u ↦
-    M.dependsOn_eqn v u fun w hw ↦ by simp only [h w hw]
-  have hpar : (∀ w, M.graph.Adj w v → p w ≠ none) ↔ ∀ w, M.graph.Adj w v → q w ≠ none :=
-    forall₂_congr fun w hw ↦ by rw [h w hw]
-  simp only [developStep, heqn, hpar]
+/-! ### The Kleene development as a situation -/
 
 variable (M) in
-/-- The strict development of the observation `s`, given as options. -/
-noncomputable def develop (s : ∀ v, Option (α v)) : ∀ v, Option (α v) :=
-  hM.fixedPoint (M.developStep s)
+/-- `M.development s` is the Kleene development of the observation `s` as a situation: it settles
+a variable to the value `s` forces it to, and leaves open the variables `s` forces to no value. -/
+noncomputable def development (s : ∀ v, Part (α v)) : ∀ v, Part (α v) := fun v ↦
+  ⟨∃ x, M.Forced s v x, fun h ↦ h.choose⟩
 
-theorem develop_apply (s : ∀ v, Option (α v)) (v : V) :
-    M.develop s v = M.developStep s (M.develop s) v :=
-  WellFounded.fixedPoint_apply (dependsOn_developStep s) v
+variable [Nonempty U] {t : ∀ v, Part (α v)}
 
-/-- The strict development settles `v` to `x` exactly when its computation does. -/
-theorem causallyEntails_iff_develop {s : ∀ v, Option (α v)} {v : V} {x : α v} :
-    M.CausallyEntails (fun v ↦ ↑(s v)) v x ↔ M.develop s v = some x := by
+theorem development_eq_some_iff : M.development s v = Part.some x ↔ M.Forced s v x := by
+  rw [Part.eq_some_iff]
+  exact ⟨fun ⟨h, hx⟩ ↦ hx ▸ h.choose_spec, fun h ↦ ⟨⟨x, h⟩, (Exists.choose_spec ⟨x, h⟩).unique h⟩⟩
+
+omit [∀ v, Nonempty (α v)] [Nonempty U] in
+theorem development_eq_bot_iff : M.development s v = ⊥ ↔ ∀ x, ¬ M.Forced s v x :=
+  Part.eq_bot_iff_not_dom.trans not_exists
+
+theorem le_development_iff : t ≤ M.development s ↔ ∀ v x, t v = Part.some x → M.Forced s v x :=
+  forall_congr' fun v ↦ forall_congr' fun x ↦ by
+    rw [Part.eq_some_iff, ← development_eq_some_iff, Part.eq_some_iff]
+
+theorem development_eq_iff :
+    M.development s = t ↔ ∀ v x, t v = Part.some x ↔ M.Forced s v x := by
+  refine funext_iff.trans (forall_congr' fun v ↦ Part.ext_iff.trans (forall_congr' fun x ↦ ?_))
+  rw [← Part.eq_some_iff, ← Part.eq_some_iff, development_eq_some_iff]
+  exact iff_comm
+
+/-- An observation is part of its development. -/
+theorem le_development (s : ∀ v, Part (α v)) : s ≤ M.development s :=
+  le_development_iff.2 fun _ _ h ↦ forced_iff.2 (.inl h)
+
+theorem forced_development : M.Forced (M.development s) v x ↔ M.Forced s v x := by
   induction v using hM.induction with
   | _ v ih =>
-    have hpar : (∀ w, M.graph.Adj w v → ∃ z, M.CausallyEntails (fun v ↦ ↑(s v)) w z) ↔
-        ∀ w, M.graph.Adj w v → M.develop s w ≠ none :=
-      forall₂_congr fun w hw ↦ by
-        simp only [ih w hw, Option.ne_none_iff_exists']
-    have hcons : ∀ y : ∀ w, α w,
-        (∀ w, M.graph.Adj w v → ∀ z, M.CausallyEntails (fun v ↦ ↑(s v)) w z → y w = z) ↔
-          ∀ w, M.graph.Adj w v → ∀ z : α w, M.develop s w = some z → y w = z :=
-      fun y ↦ forall₂_congr fun w hw ↦ forall_congr' fun z ↦ by rw [ih w hw]
-    rw [causallyEntails_iff, develop_apply, developStep]
-    simp only [ForcedBy, hcons]
-    cases hs : s v with
-    | some a => simp [Part.some_inj]
-    | none =>
-      simp only [Part.coe_none, ← Part.bot_eq_none, Part.bot_ne_some, false_or, true_and,
-        ↓reduceIte]
-      set y₀ : ∀ w, α w := fun w ↦ (M.develop s w).getD default
-      have hy₀ : ∀ w, M.graph.Adj w v → ∀ z : α w, M.develop s w = some z → y₀ w = z :=
-        fun w _ z hz ↦ by simp [y₀, hz]
-      rw [hpar]
-      by_cases hp : ∀ w, M.graph.Adj w v → M.develop s w ≠ none
-      · have hagree : ∀ u (y : ∀ w, α w),
-            (∀ w, M.graph.Adj w v → ∀ z : α w, M.develop s w = some z → y w = z) →
-              M.eqn v u y = M.eqn v u y₀ := fun u y hy ↦
-          M.dependsOn_eqn v u fun w (hw : M.graph.Adj w v) ↦ by
-            obtain ⟨z, hz⟩ := Option.ne_none_iff_exists'.1 (hp w hw)
-            rw [hy w hw z hz, hy₀ w hw z hz]
-        rw [ite_eq_left_of_eq_true (h := eq_true hp), and_iff_right hp]
-        constructor
-        · intro h
-          have hx : ∀ u, M.eqn v u y₀ = x := fun u ↦ h u y₀ hy₀
-          have hc : ∀ u, M.eqn v u y₀ = M.eqn v default y₀ := fun u ↦ (hx u).trans (hx default).symm
-          rw [ite_eq_left_of_eq_true (h := eq_true hc), hx default]
-        · intro h u y hy
-          split_ifs at h with hc
-          rw [hagree u y hy, hc u]
-          exact Option.some_inj.1 h
-      · simp [hp]
+    rw [forced_iff, development_eq_some_iff]
+    refine ⟨?_, .inl⟩
+    rintro (h | ⟨hbot, h⟩)
+    · exact h
+    · exact forced_iff.2 (.inr ⟨le_bot_iff.1 (hbot ▸ le_development s v),
+        h.mono fun w hw _ ↦ (ih w hw).1⟩)
+
+/-- Developing a development settles nothing more. -/
+@[simp]
+theorem development_development (s : ∀ v, Part (α v)) :
+    M.development (M.development s) = M.development s :=
+  development_eq_iff.2 fun _ _ ↦ development_eq_some_iff.trans forced_development.symm
+
+variable (M) in
+/-- An observation is consistent when it settles no variable against the value that its own
+development forces from the variable's parents. -/
+def IsConsistent (s : ∀ v, Part (α v)) : Prop :=
+  ∀ v y, s v = Part.some y → ∀ x, M.ForcedBy (M.Forced s) v x → x = y
+
+omit [∀ v, Nonempty (α v)] [Nonempty U] in
+theorem isConsistent_bot : M.IsConsistent ⊥ := fun _ _ h ↦ absurd h.symm (Part.some_ne_none _)
+
+omit [Nonempty U] in
+/-- An observation that holds in some context is consistent. -/
+theorem isConsistent_of_nonempty_contexts (h : (M.contexts s).Nonempty) : M.IsConsistent s :=
+  let ⟨u, hu⟩ := h
+  fun v y hy x hx ↦ by
+    rw [← mem_contexts_iff.1 hu v y hy, solve_apply]
+    exact (hx u _ fun w _ _ hz ↦ hz.solve_eq hu).symm
+
+/-- The development of a consistent observation is consistent. -/
+theorem IsConsistent.development (hs : M.IsConsistent s) : M.IsConsistent (M.development s) :=
+  fun v _ hy x hx ↦
+    have hx' : M.ForcedBy (M.Forced s) v x := hx.mono fun _ _ _ ↦ forced_development.1
+    (forced_iff.1 (development_eq_some_iff.1 hy)).elim (hs v _ · x hx')
+      fun h ↦ (forced_iff.2 (.inr ⟨h.1, hx'⟩)).unique (development_eq_some_iff.1 hy)
+
+omit [∀ v, Nonempty (α v)] [Nonempty U] in
+/-- The Kleene development is monotone into a consistent observation. -/
+theorem Forced.mono (hst : s ≤ t) (ht : M.IsConsistent t) (h : M.Forced s v x) :
+    M.Forced t v x := by
+  induction v using hM.induction with
+  | _ v ih =>
+    rcases forced_iff.1 h with hs | ⟨-, hf⟩
+    · exact forced_iff.2 (.inl (Part.eq_some_of_pi_le hst hs))
+    · have hf' : M.ForcedBy (M.Forced t) v x := hf.mono fun w hw _ ↦ ih w hw
+      rcases Part.eq_none_or_eq_some (t v) with h0 | ⟨y, hy⟩
+      · exact forced_iff.2 (.inr ⟨h0, hf'⟩)
+      · obtain rfl := ht v y hy x hf'
+        exact forced_iff.2 (.inl hy)
+
+theorem development_mono (hst : s ≤ t) (ht : M.IsConsistent t) :
+    M.development s ≤ M.development t :=
+  le_development_iff.2 fun _ _ hx ↦ (development_eq_some_iff.1 hx).mono hst ht
+
+variable (M) in
+/-- The Kleene development as a closure operator on the consistent observations, whose closed
+elements are the observations that settle everything they force. -/
+noncomputable def developmentClosure : ClosureOperator {s : ∀ v, Part (α v) // M.IsConsistent s} :=
+  .mk' (fun s ↦ ⟨M.development s, s.2.development⟩) (fun _ t h ↦ development_mono h t.2)
+    (fun s ↦ le_development s.1) fun s ↦ (development_development s.1).le
+
+@[simp]
+theorem coe_developmentClosure (s : {s : ∀ v, Part (α v) // M.IsConsistent s}) :
+    (M.developmentClosure s : ∀ v, Part (α v)) = M.development s :=
+  rfl
+
+end Development
 
 section Decidable
 
-variable {v : V} {x : α v}
+/-! ### Deciding the developments
 
-theorem causallyEntails_iff_iterate {s : ∀ v, Option (α v)} :
-    M.CausallyEntails (fun v ↦ ↑(s v)) v x ↔
-      (M.developStep s)^[Fintype.card V] (fun _ ↦ none) v = some x := by
-  rw [causallyEntails_iff_develop, develop,
-    WellFounded.fixedPoint_eq_iterate_card (dependsOn_developStep s) fun _ ↦ none]
+In a finite model each development is its round iterated once per variable, and a round is decided
+from the round before it. -/
 
-/-- In a finite model, causal entailment from a situation with decidable domains is decided by
-computing the strict development of its options. -/
-instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] :
-    Decidable (M.CausallyEntails s v x) :=
-  decidable_of_iff ((M.developStep fun v ↦ (s v).toOption)^[Fintype.card V] (fun _ ↦ none) v =
-    some x) <| by rw [← causallyEntails_iff_iterate]; simp only [Part.of_toOption]
-
-end Decidable
-
-end Develop
-
-section DevelopKleene
-
-/-! ### Computing the Kleene development
-
-A variable the Kleene development forces takes the value its equation gives at any completion of
-what is known about its parents, in any context. `developKleene` computes it by testing the value
-at one completion against every completion and context, one value per variable. -/
-
-variable (M) [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
-  [∀ v, Fintype (α v)] [Fintype V] [DecidableEq V] [DecidableRel M.graph.Adj]
-
-/-- `M.developKleeneStep s p` is one round of the Kleene development as options. A variable `s`
-settles keeps its value; one `s` leaves open is settled when its equation gives the same value in
-every context on every assignment extending what `p` settles about its parents. -/
-def developKleeneStep (s p : ∀ v, Option (α v)) : ∀ v, Option (α v) := fun v ↦
-  if s v = none then
-    if ∀ u (y : ∀ w, α w), (∀ w, M.graph.Adj w v → p w = none ∨ p w = some (y w)) →
-        M.eqn v u y = M.eqn v default fun w ↦ (p w).getD default then
-      some (M.eqn v default fun w ↦ (p w).getD default)
-    else none
-  else s v
-
-variable {M}
+variable [Fintype U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [∀ v, Fintype (α v)]
+  [Fintype V] [DecidableEq V] [DecidableRel M.graph.Adj]
+  (s t : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] [∀ v, Decidable (t v).Dom]
 
 omit hM [∀ v, Nonempty (α v)] in
-theorem dependsOn_developKleeneStep (s : ∀ v, Option (α v)) (v : V) :
-    DependsOn (M.developKleeneStep s · v) {w | M.graph.Adj w v} := fun p q h ↦ by
-  have heqn : ∀ u, M.eqn v u (fun w ↦ (p w).getD default) =
-      M.eqn v u (fun w ↦ (q w).getD default) := fun u ↦
-    M.dependsOn_eqn v u fun w hw ↦ by simp only [h w hw]
-  have hcond : ∀ y : ∀ w, α w, (∀ w, M.graph.Adj w v → p w = none ∨ p w = some (y w)) ↔
-      ∀ w, M.graph.Adj w v → q w = none ∨ q w = some (y w) :=
-    fun _ ↦ forall₂_congr fun w hw ↦ by rw [h w hw]
-  simp only [developKleeneStep, heqn, hcond]
+/-- A round of the Kleene development is decided from the round before it. -/
+@[instance_reducible]
+def decidableIterateForcedStep :
+    ∀ (n : ℕ) (v : V) (x : α v), Decidable ((M.forcedStep s)^[n] ⊥ v x)
+  | 0, _, _ => isFalse id
+  | n + 1, v, x =>
+    haveI : ∀ w z, Decidable ((M.forcedStep s)^[n] ⊥ w z) := decidableIterateForcedStep n
+    decidable_of_iff (s v = Part.some x ∨ s v = ⊥ ∧ M.ForcedBy ((M.forcedStep s)^[n] ⊥) v x)
+      (by rw [Function.iterate_succ_apply']; rfl)
 
-variable (M) in
-/-- The Kleene development of the observation `s`, given as options. -/
-noncomputable def developKleene (s : ∀ v, Option (α v)) : ∀ v, Option (α v) :=
-  hM.fixedPoint (M.developKleeneStep s)
-
-theorem developKleene_apply (s : ∀ v, Option (α v)) (v : V) :
-    M.developKleene s v = M.developKleeneStep s (M.developKleene s) v :=
-  WellFounded.fixedPoint_apply (dependsOn_developKleeneStep s) v
-
-theorem forced_iff_developKleene {s : ∀ v, Option (α v)} {v : V} {x : α v} :
-    M.Forced (fun v ↦ ↑(s v)) v x ↔ M.developKleene s v = some x := by
-  induction v using hM.induction with
-  | _ v ih =>
-    have hcons : ∀ y : ∀ w, α w,
-        (∀ w, M.graph.Adj w v → ∀ z, M.Forced (fun v ↦ ↑(s v)) w z → y w = z) ↔
-          ∀ w, M.graph.Adj w v → M.developKleene s w = none ∨
-            M.developKleene s w = some (y w) := fun y ↦
-      forall₂_congr fun w hw ↦ by
-        simp only [ih w hw]
-        cases M.developKleene s w with
-        | none => simp
-        | some a => simp [eq_comm]
-    rw [forced_iff, developKleene_apply, developKleeneStep]
-    simp only [ForcedBy, hcons]
-    set y₀ : ∀ w, α w := fun w ↦ (M.developKleene s w).getD default
-    have hy₀ : ∀ w, M.graph.Adj w v → M.developKleene s w = none ∨
-        M.developKleene s w = some (y₀ w) := fun w _ ↦ by
-      simp only [y₀]; cases M.developKleene s w with
-      | none => exact .inl rfl
-      | some a => exact .inr rfl
-    cases hs : s v with
-    | some a => simp [Part.some_inj]
-    | none =>
-      simp only [Part.coe_none, ← Part.bot_eq_none, Part.bot_ne_some, false_or, true_and,
-        ↓reduceIte]
-      constructor
-      · intro h
-        have hx : ∀ u, M.eqn v u y₀ = x := fun u ↦ h u y₀ hy₀
-        rw [ite_eq_left_of_eq_true (h := eq_true fun u y hy ↦ (h u y hy).trans (hx default).symm),
-          hx default]
-      · intro h u y hy
-        split_ifs at h with hc
-        exact (hc u y hy).trans (Option.some_inj.1 h)
-
-theorem forced_iff_iterate {s : ∀ v, Option (α v)} {v : V} {x : α v} :
-    M.Forced (fun v ↦ ↑(s v)) v x ↔
-      (M.developKleeneStep s)^[Fintype.card V] (fun _ ↦ none) v = some x := by
-  rw [forced_iff_developKleene, developKleene,
-    WellFounded.fixedPoint_eq_iterate_card (dependsOn_developKleeneStep s) fun _ ↦ none]
+omit hM [∀ v, Nonempty (α v)] in
+/-- A round of the strict development is decided from the round before it. -/
+@[instance_reducible]
+def decidableIterateEntailsStep :
+    ∀ (n : ℕ) (v : V) (x : α v), Decidable ((M.entailsStep s)^[n] ⊥ v x)
+  | 0, _, _ => isFalse id
+  | n + 1, v, x =>
+    haveI : ∀ w z, Decidable ((M.entailsStep s)^[n] ⊥ w z) := decidableIterateEntailsStep n
+    decidable_of_iff (s v = Part.some x ∨ s v = ⊥ ∧
+        (∀ w, M.graph.Adj w v → ∃ z, (M.entailsStep s)^[n] ⊥ w z) ∧
+          M.ForcedBy ((M.entailsStep s)^[n] ⊥) v x)
+      (by rw [Function.iterate_succ_apply']; rfl)
 
 /-- In a finite model, being forced from a situation with decidable domains is decided by
-computing the Kleene development of its options. -/
-instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (v : V) (x : α v) :
-    Decidable (M.Forced s v x) :=
-  decidable_of_iff ((M.developKleeneStep fun v ↦ (s v).toOption)^[Fintype.card V]
-    (fun _ ↦ none) v = some x) <| by rw [← forced_iff_iterate]; simp only [Part.of_toOption]
+iterating the Kleene development once per variable. -/
+instance (v : V) (x : α v) : Decidable (M.Forced s v x) :=
+  haveI := decidableIterateForcedStep (M := M) s (Fintype.card V) v x
+  decidable_of_iff _ forced_iff_iterate_card.symm
 
-end DevelopKleene
+/-- In a finite model, causal entailment from a situation with decidable domains is decided by
+iterating the strict development once per variable. -/
+instance (v : V) (x : α v) : Decidable (M.CausallyEntails s v x) :=
+  haveI := decidableIterateEntailsStep (M := M) s (Fintype.card V) v x
+  decidable_of_iff _ causallyEntails_iff_iterate_card.symm
+
+variable [Inhabited U]
+
+/-- In a finite model, whether a situation is part of a development is decided through what the
+development forces. -/
+instance : Decidable (t ≤ M.development s) :=
+  decidable_of_iff _ le_development_iff.symm
+
+instance : Decidable (M.development s = t) :=
+  decidable_of_iff _ development_eq_iff.symm
+
+instance : Decidable (M.IsConsistent s) := by unfold IsConsistent; infer_instance
+
+end Decidable
 
 end CausalModel

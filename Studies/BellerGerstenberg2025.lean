@@ -3,7 +3,7 @@ module
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Pragmatics.RSA.Literal
 public import Linglib.Pragmatics.RSA.Graded
-public import Linglib.Semantics.Causation.CausalModel.Basic
+public import Linglib.Semantics.Causation.CausalModel.Intervention
 public import Linglib.Core.Relation.ReflTransGen
 
 /-!

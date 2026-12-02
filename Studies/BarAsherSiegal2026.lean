@@ -3,30 +3,42 @@ module
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Semantics.Causation.CausalModel.Dependence
+public import Linglib.Core.Data.Part.Pi
+public import Linglib.Semantics.Causation.CausalModel.Development
 public import Linglib.Core.Relation.ReflTransGen
 
 /-!
 # Bar-Asher Siegal 2026: causation and causal relations
 
-A review of how natural language encodes causation, from causative constructions and
-conditionals to discourse coherence and the progressive, arguing that language is evidence
-for the architecture of causal cognition. Its central proposal takes causal knowledge to be a
-structural equation model in which several sets of conditions are each sufficient for an
-effect: the door of Figure 1 opens when the handle is turned with the lock off, or when the
-circuit is closed with the power on and the lock off. Causative constructions then differ in
-which condition they may select as the cause. A change-of-state verb selects the temporally
-final condition of a sufficient set, *cause* selects any of its conditions, and both select
-only from the one sufficient set completed in the world of evaluation. Fodor's entailment from
-*Sam opened the door* to *Sam caused the door to open* follows, its converse fails, and when
-two sufficient sets are completed at once neither construction applies.
+Causal knowledge is a structural equation model, and a sufficient set for an effect is a situation
+that leaves the effect open and whose Kleene development forces it. A sufficient set is minimal
+when it no longer forces the effect once any one of its conditions is dropped. The door opens when
+the handle is turned with the lock off, or when the circuit is closed with the power on and the
+lock off, and pressing the button closes the circuit. It has three minimal sufficient sets: the
+manual one, the automatic one, and the automatic one with the button in place of the circuit.
+
+A world has a completed sufficient set when the development of one minimal sufficient set that it
+realizes includes every minimal sufficient set that it realizes. The verb *cause* then selects any
+condition of a realized minimal sufficient set, and a change-of-state verb selects the temporally
+final condition of one. Selection by a change-of-state verb implies selection by *cause*, and not
+conversely: with the lock disengaged before the handle is turned, the lock and the handle both
+caused the door to open, and only the handle opened it. When the door opens by the button, the
+button and the circuit each open it, each being final in its own sufficient set, while the power
+only causes it to open. When the handle is turned and the button pressed on a powered door, the
+world has no completed sufficient set and neither construction selects a cause.
 
 ## Implementation notes
 
+The review states the selection constraints in prose and takes sufficient sets from Baglini and
+Bar-Asher Siegal. Their sufficient sets include, beside a set, the set enlarged by a condition that
+determines one of its members, and their uniqueness requirement exempts the sufficient sets
+included in the completed one. Here a condition is necessary within a set when the set without it
+no longer forces the effect, so only the minimal sets are sufficient sets, and an enlarged set is
+part of the development of a minimal one. The exemption is then inclusion in that development.
+
 The door is a causal model whose exogenous variables (handle, lock, power, button) read the
-context, and situations are observations. Sufficient sets and the two selection constraints are
-stated over the Kleene development of an observation (`CausalModel.Forced`), after
-[baglini-bar-asher-siegal-2025].
+context, a world is a situation settling every variable, and the times of a world's conditions
+are a map from the variables to a preorder.
 
 ## References
 
@@ -51,34 +63,37 @@ variable {U W : Type*} {α : W → Type*} [DecidableEq W] (M : CausalModel U W �
 def IsSufficientSet (S : ∀ v, Part (α v)) (effect : W) (xE : α effect) : Prop :=
   S effect = ⊥ ∧ M.Forced S effect xE
 
-/-- A sufficient set each of whose conditions is necessary within it. -/
+/-- A minimal sufficient set is a sufficient set that no longer forces the effect once any one of
+its conditions is dropped. -/
 def IsMinimalSufficientSet (S : ∀ v, Part (α v)) (effect : W) (xE : α effect) : Prop :=
   IsSufficientSet M S effect xE ∧ ∀ v, S v ≠ ⊥ → ¬ M.Forced (Function.update S v ⊥) effect xE
 
-/-- `S` is the only minimal sufficient set completed in the world `w`. -/
-def IsTheCompletedSet (w S : ∀ v, Part (α v)) (effect : W) (xE : α effect) : Prop :=
-  S ≤ w ∧ IsMinimalSufficientSet M S effect xE ∧
-    ∀ S', S' ≤ w → IsMinimalSufficientSet M S' effect xE → S' = S
+/-- The world `w` has a completed sufficient set: the development of some minimal sufficient set
+realized in `w` includes every minimal sufficient set realized in `w`. -/
+def HasCompletedSet (w : ∀ v, Part (α v)) (effect : W) (xE : α effect) : Prop :=
+  ∃ S, S ≤ w ∧ IsMinimalSufficientSet M S effect xE ∧
+    ∀ S', S' ≤ w → IsMinimalSufficientSet M S' effect xE → S' ≤ M.development S
 
-/-- The verb *cause* selects any condition of the completed sufficient set. -/
+/-- The verb *cause* selects any condition of a minimal sufficient set realized in a world with a
+completed sufficient set. -/
 def SelectsMember (w : ∀ v, Part (α v)) (c effect : W) (xE : α effect) : Prop :=
-  ∃ S, IsTheCompletedSet M w S effect xE ∧ S c ≠ ⊥
+  HasCompletedSet M w effect xE ∧ ∃ S, S ≤ w ∧ IsMinimalSufficientSet M S effect xE ∧ S c ≠ ⊥
 
-/-- A change-of-state verb selects the temporally final condition of the completed sufficient
-set, `time` ordering the world's realizations. -/
-def SelectsFinal (w : ∀ v, Part (α v)) (time : W → ℕ) (c effect : W) (xE : α effect) : Prop :=
-  ∃ S, IsTheCompletedSet M w S effect xE ∧ S c ≠ ⊥ ∧ ∀ v, S v ≠ ⊥ → time v ≤ time c
+variable {T : Type*} [Preorder T]
+
+/-- A change-of-state verb selects the temporally final condition of a minimal sufficient set
+realized in a world with a completed sufficient set, `time` ordering the world's conditions. -/
+def SelectsFinal (w : ∀ v, Part (α v)) (time : W → T) (c effect : W) (xE : α effect) : Prop :=
+  HasCompletedSet M w effect xE ∧ ∃ S, S ≤ w ∧ IsMinimalSufficientSet M S effect xE ∧ S c ≠ ⊥ ∧
+    ∀ v, S v ≠ ⊥ → time v ≤ time c
 
 variable {M} {effect : W} {xE : α effect}
 
-theorem SelectsFinal.selectsMember {w : ∀ v, Part (α v)} {time : W → ℕ} {c : W}
+/-- A condition that a change-of-state verb selects is one that *cause* selects, the entailment
+from *Sam opened the door* to *Sam caused the door to open*. -/
+theorem SelectsFinal.selectsMember {w : ∀ v, Part (α v)} {time : W → T} {c : W}
     (h : SelectsFinal M w time c effect xE) : SelectsMember M w c effect xE :=
-  let ⟨S, hS, hc, _⟩ := h; ⟨S, hS, hc⟩
-
-theorem not_selectsMember_of_two {w S₁ S₂ : ∀ v, Part (α v)} {c : W}
-    (h₁ : IsMinimalSufficientSet M S₁ effect xE) (h₂ : IsMinimalSufficientSet M S₂ effect xE)
-    (hne : S₁ ≠ S₂) (hw₁ : S₁ ≤ w) (hw₂ : S₂ ≤ w) : ¬ SelectsMember M w c effect xE :=
-  fun ⟨_, ⟨_, _, huniq⟩, _⟩ ↦ hne ((huniq S₁ hw₁ h₁).trans (huniq S₂ hw₂ h₂).symm)
+  let ⟨hw, S, hS, hmin, hc, _⟩ := h; ⟨hw, S, hS, hmin, hc⟩
 
 section Decidable
 
@@ -93,17 +108,17 @@ instance (S : ∀ v, Part (α v)) [∀ v, Decidable (S v).Dom] :
     Decidable (IsMinimalSufficientSet M S effect xE) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-instance (w S : ∀ v, Part (α v)) [∀ v, Decidable (w v).Dom] [∀ v, Decidable (S v).Dom] :
-    Decidable (IsTheCompletedSet M w S effect xE) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+instance (w : ∀ v, Part (α v)) [∀ v, Decidable (w v).Dom] :
+    Decidable (HasCompletedSet M w effect xE) :=
+  inferInstanceAs (Decidable (∃ _, _))
 
 instance (w : ∀ v, Part (α v)) [∀ v, Decidable (w v).Dom] (c : W) :
     Decidable (SelectsMember M w c effect xE) :=
-  inferInstanceAs (Decidable (∃ _, _))
+  inferInstanceAs (Decidable (_ ∧ ∃ _, _))
 
-instance (w : ∀ v, Part (α v)) [∀ v, Decidable (w v).Dom] (time : W → ℕ) (c : W) :
+instance [DecidableLE T] (w : ∀ v, Part (α v)) [∀ v, Decidable (w v).Dom] (time : W → T) (c : W) :
     Decidable (SelectsFinal M w time c effect xE) :=
-  inferInstanceAs (Decidable (∃ _, _))
+  inferInstanceAs (Decidable (_ ∧ ∃ _, _))
 
 end Decidable
 
@@ -152,9 +167,17 @@ abbrev manual : V → Part Bool := [.handle ← true, .lock ← false]
 /-- Sufficient set H: circuit and power on, lock off. -/
 abbrev automatic : V → Part Bool := [.circuit ← true, .electricity ← true, .lock ← false]
 
+/-- The automatic set with the button in place of the circuit that it closes. -/
+abbrev pressed : V → Part Bool := [.button ← true, .electricity ← true, .lock ← false]
+
 /-- The world in which the handle is turned on an unlocked, unpowered door. -/
 abbrev handleWorld : V → Part Bool :=
   [.handle ← true, .lock ← false, .button ← false, .electricity ← false, .circuit ← false,
+    .doorOpens ← true]
+
+/-- The world in which the button is pressed on an unlocked, powered door. -/
+abbrev buttonWorld : V → Part Bool :=
+  [.handle ← false, .lock ← false, .button ← true, .electricity ← true, .circuit ← true,
     .doorOpens ← true]
 
 /-- The overdetermined world: handle turned and button pressed on a powered, unlocked door. -/
@@ -165,25 +188,39 @@ abbrev bothWorld : V → Part Bool :=
 /-- The lock was disengaged first, the handle turned last. -/
 def time : V → ℕ | .lock => 0 | .handle => 2 | _ => 1
 
-theorem manual_minimal : IsMinimalSufficientSet model manual .doorOpens true := by
-  decide +kernel
+/-- The lock was disengaged and the power on first, then the button pressed, closing the
+circuit. -/
+def pressTime : V → ℕ | .button => 1 | .circuit => 2 | .doorOpens => 3 | _ => 0
 
-theorem automatic_minimal : IsMinimalSufficientSet model automatic .doorOpens true := by
+/-- The door's minimal sufficient sets are the manual set, the automatic set, and the automatic
+set with the button in place of the circuit. -/
+theorem isMinimalSufficientSet_iff {S : V → Part Bool} :
+    IsMinimalSufficientSet model S .doorOpens true ↔ S = manual ∨ S = automatic ∨ S = pressed := by
+  revert S
   decide +kernel
 
 theorem handle_selectsFinal : SelectsFinal model handleWorld time .handle .doorOpens true := by
   decide +kernel
 
-theorem handle_selectsMember : SelectsMember model handleWorld .handle .doorOpens true :=
-  handle_selectsFinal.selectsMember
-
-theorem lock_selectsMember : SelectsMember model handleWorld .lock .doorOpens true := by
+/-- *Cause* selects the lock disengaged before the handle was turned and a change-of-state verb
+does not, so the entailment from *open* to *cause to open* has no converse. -/
+theorem lock_selectsMember_and_not_selectsFinal :
+    SelectsMember model handleWorld .lock .doorOpens true ∧
+      ¬ SelectsFinal model handleWorld time .lock .doorOpens true := by
   decide +kernel
 
-theorem lock_not_selectsFinal : ¬ SelectsFinal model handleWorld time .lock .doorOpens true := by
+/-- When the door opens by the button, the button and the circuit it closes each open the door,
+and the power causes it to open without opening it. -/
+theorem button_circuit_selectsFinal :
+    SelectsFinal model buttonWorld pressTime .button .doorOpens true ∧
+      SelectsFinal model buttonWorld pressTime .circuit .doorOpens true ∧
+      SelectsMember model buttonWorld .electricity .doorOpens true ∧
+      ¬ SelectsFinal model buttonWorld pressTime .electricity .doorOpens true := by
   decide +kernel
 
-theorem overdetermined : ¬ SelectsMember model bothWorld .handle .doorOpens true :=
-  not_selectsMember_of_two manual_minimal automatic_minimal (by decide) (by decide) (by decide)
+/-- With the handle turned and the button pressed, neither construction selects any cause. -/
+theorem overdetermined (c : V) : ¬ SelectsMember model bothWorld c .doorOpens true := by
+  revert c
+  decide +kernel
 
 end BarAsherSiegal2026

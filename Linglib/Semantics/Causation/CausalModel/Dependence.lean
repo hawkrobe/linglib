@@ -39,8 +39,8 @@ Necessity takes the supersituations it quantifies over as a parameter: every sup
 `(· ≤ ·)`, for Nadathur and Lauer, and for the worked examples of [nadathur-2023-implicatives] the
 exogenous settlements, the extensions at the variables with no parents that the background leaves
 open. Over every supersituation, one settling a variable between cause and effect reaches the
-effect around the cause. In a finite model each relation is decided through the computed strict
-development (`CausalModel.causallyEntails_iff_develop`).
+effect around the cause. In a finite model each relation is decided by iterating the strict
+development.
 
 ## References
 
@@ -208,13 +208,11 @@ end Contexts
 section Decidable
 
 variable [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [Fintype V]
-  [DecidableRel M.graph.Adj]
+  [DecidableRel M.graph.Adj] [∀ v, Fintype (α v)]
 
 instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (c : V) (x : α c) (e : V) (y : α e) :
     Decidable (M.CausallySufficient s c x e y) :=
   inferInstanceAs (Decidable (_ ∧ _))
-
-variable [∀ v, Fintype (α v)]
 
 instance (s s' : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] [∀ v, Decidable (s' v).Dom] :
     Decidable (M.IsExogenousSettlement s s') :=
@@ -229,7 +227,7 @@ instance (r : (∀ v, Part (α v)) → (∀ v, Part (α v)) → Prop) (s : ∀ v
     [∀ g : ∀ v, Option (α v), Decidable (r (Function.update s c (Part.some x)) fun v ↦ ↑(g v))]
     [∀ g : ∀ v, Option (α v), Decidable (r s fun v ↦ ↑(g v))] :
     Decidable (M.CausallyNecessary r s c x e y) :=
-  inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+  @instDecidableAnd _ _ inferInstance (@instDecidableAnd _ _ inferInstance inferInstance)
 
 end Decidable
 

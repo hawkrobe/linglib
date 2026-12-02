@@ -3,6 +3,7 @@ module
 public import Linglib.Core.MeasureTheory.Measure.Tilted
 public import Linglib.Core.Probability.Independence.Basic
 public import Linglib.Semantics.Causation.CausalModel.Measurable
+public import Linglib.Semantics.Causation.CausalModel.Observation
 public import Linglib.Data.Examples.CaoWhiteLassiter2025
 public import Studies.NadathurLauer2020
 

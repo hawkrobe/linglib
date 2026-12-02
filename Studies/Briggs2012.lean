@@ -8,6 +8,7 @@ module
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Core.Data.Part
 public import Linglib.Semantics.Causation.CausalModel.Dependence
+public import Linglib.Semantics.Causation.CausalModel.PotentialResponse
 public import Linglib.Core.Data.Set.Sups
 public import Linglib.Semantics.Conditionals.Counterfactual.Transition
 

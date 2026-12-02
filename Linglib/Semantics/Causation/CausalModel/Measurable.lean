@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
-public import Linglib.Semantics.Causation.CausalModel.Defs
+public import Linglib.Semantics.Causation.CausalModel.Intervention
 
 /-!
 # Measurability of the solution of a causal model

@@ -81,14 +81,14 @@ theorem Make.solve_eq {s : ∀ v, Part (α v)} {u : U} {c : V} {x : α c} {e : V
   h.1.solve_eq (contexts_anti (update_le_self_iff.2 bot_le) hu) h.2
 
 variable [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [Fintype V]
-  [DecidableRel M.graph.Adj]
+  [DecidableRel M.graph.Adj] [∀ v, Fintype (α v)]
 
 instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (u : U) (c : V) (x : α c) (e : V)
     (y : α e) : Decidable (Make M s u c x e y) :=
   haveI : Decidable (M.solve u c = x) := decidableEqSolve u c x
   inferInstanceAs (Decidable (_ ∧ _))
 
-instance [∀ v, Fintype (α v)] (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (u : U) (c : V)
+instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (u : U) (c : V)
     (x : α c) (e : V) (y : α e) : Decidable (Cause M s u c x e y) :=
   haveI : Decidable (M.solve u c = x) := decidableEqSolve u c x
   haveI : Decidable (M.solve u e = y) := decidableEqSolve u e y
