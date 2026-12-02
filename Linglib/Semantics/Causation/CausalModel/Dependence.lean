@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Pi
 public import Linglib.Semantics.Causation.CausalModel.Development
-public import Linglib.Core.Data.Fintype.Part
+public import Linglib.Core.Data.Part.Pi
 
 /-!
 # Causal sufficiency and causal necessity

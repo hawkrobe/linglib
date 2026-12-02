@@ -10,36 +10,26 @@ public import Mathlib.Data.Fintype.Pi
 public import Linglib.Core.Data.Part
 
 /-!
-# Fintype instance for `Part`, and deciding claims about families of partial values
+# Deciding claims about finite families of partial values
 
-`Part α` is in bijection with `Option α` through `Part.ofOption`, so it is a `Fintype` when `α`
-is. This file declares that instance and, for families `∀ i, Part (β i)` over a finite index type,
-instances deciding the equality and order of two families with decidable domains and a universal or
-existential claim about all families. A claim about the families defined exactly where a predicate
-`p` holds is a claim about the dependent functions `∀ i, p i → β i`, and is decided over the total
-families.
+For families `∀ i, Part (β i)` over a finite index type, this file declares instances deciding the
+equality and order of two families with decidable domains and a universal or existential claim
+about all families, which runs over the families of options since `Part.ofOption` is surjective. A
+claim about the families defined exactly where a predicate `p` holds is a claim about the dependent
+functions `∀ i, p i → β i`, and is decided over the total families.
 
 ## Implementation notes
 
 Partial values have no computable `DecidableEq`, so a predicate on them is in general decidable
-only at particular values and `Fintype.decidableForallFintype` does not apply. The instances here
-ask for the predicate to be decidable at the images of families of options, or of total families,
-where domains are decidable; the classical step is in the proofs of the equivalences, and the
-decision procedures compute. [UPSTREAM]
+only at particular values, and `Fintype.decidableForallFintype` could not decide a quantifier over
+them. The instances here ask for the predicate to be decidable at the images of families of
+options, or of total families, where domains are decidable; the classical step is in the proofs of
+the equivalences, and the decision procedures compute.
 -/
 
 @[expose] public section
 
 open Function
-
-namespace Part
-
-variable {α : Type*}
-
-instance fintype [Fintype α] : Fintype (Part α) :=
-  .ofBijective _ ofOption_bijective
-
-end Part
 
 section Pi
 
