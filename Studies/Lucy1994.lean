@@ -92,9 +92,10 @@ def SalienceClass.stemValency : SalienceClass → Valency
   | .agentPatient => {.internal, .external}
   | .patient => {.internal}
 
-theorem SalienceClass.label_stemValency :
-    ∀ c : SalienceClass, (stemValency c).label = if c = .agentPatient then {.A, .P} else {.S} := by
-  decide
+-- the sole argument of the agent and patient stems bears S, those of the agent-patient stem A and P
+theorem SalienceClass.role_stemValency_eq_S_iff (c : SalienceClass) (p : ArgPosition) :
+    (stemValency c).role p = some .S ↔ p ∈ stemValency c ∧ c ≠ .agentPatient := by
+  rw [Valency.role_eq_some_S_iff]; decide +revert
 
 /-- A sampled root, the meaning of a root with the form row that spells it. -/
 structure SampledRoot where

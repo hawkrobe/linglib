@@ -1,42 +1,49 @@
 module
 
-public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Clause.Alignment
 
 /-!
 # Valency
 
-The two core-argument positions of a verbal clause — the internal
-argument (complement of the lexical core) and the external argument
-(specifier of Voice, after Kratzer) — and **valency**: the set of
-positions an argument-introducing locus (root, functional head,
-derivational operator) contributes. Valencies form the Boolean lattice
-`Finset ArgPosition`; introducers compose by `∪`, and valency-changing
-operations, after Creissels, are maps on the lattice.
+A verbal clause has two core-argument positions, the internal argument, complement of the lexical
+core, and the external argument, specifier of Voice. A valency is the set of positions a clause
+fills, or that a root, a functional head or a derivation contributes, so valencies form the Boolean
+algebra `Finset ArgPosition` and contributions compose by `∪`.
 
-Coon's division of labor is stated as predicates over valencies
-(`IsRootValency`, `IsVoiceValency`), not baked into a type: roots
-introduce at most the internal argument, v ~ Voice at most the
-external.
+The comparative role of a position is read off the valency of its clause: the position filled
+alone, internal or external, bears S, and in a clause filling both the external position bears A
+and the internal one P. The internal position therefore bears S or P and the external one S or A.
+The role and the position of an argument are independent classifications: a marking of the roles
+and a marking of the positions that agree on every argument of every clause are both constant. A
+marking that reads the position alone, as a split-S system does when its split follows the
+position, is then the marking of no assignment to S, A and P.
 
-`role` reads the comparative role (`ArgumentRole`) of a position off the clause's valency: a lone
-position, internal or external alike, is S, and the two positions of a transitive clause are A
-and P. The roles are relational, so `label`, the set of roles a valency's arguments bear, is not
-monotone: adding a co-argument turns S into A or P, which is why alignment typology needs S as a
-concept of its own.
+## Main definitions
 
-## Main declarations
+* `ArgumentStructure.ArgPosition`: the internal and external positions.
+* `ArgumentStructure.Valency`: a set of positions.
+* `ArgumentStructure.Valency.role`: the comparative role of a position in a clause.
 
-* `ArgPosition`, `Valency`
-* `Valency.IsRootValency`, `IsVoiceValency`, `IsTransitive`
-* `Valency.role`, `Valency.label`: the comparative role of a position, and the roles of a valency
+## Main results
+
+* `ArgumentStructure.Valency.role_eq_some_S_iff`: a position bears S exactly when it alone is
+  filled.
+* `ArgumentStructure.Valency.exists_role_internal_eq_some_iff`,
+  `ArgumentStructure.Valency.exists_role_external_eq_some_iff`: the roles each position bears.
+* `ArgumentStructure.Valency.isNeutral_of_role`: a marking of roles that is also a marking of
+  positions is neutral.
+
+## Implementation notes
+
+`Valency.role` is total with value `none` at an unfilled position, not a function on the filled
+positions of a valency, since its callers hold a valency and a position separately: a clause token
+whose argument is being replaced, and a list of positions filtered through the role.
 
 ## References
 
-* [coon-2019]
-* [creissels-2024]
+* [dixon-1994]
 * [kratzer-1996]
 -/
 
@@ -44,75 +51,82 @@ concept of its own.
 
 namespace ArgumentStructure
 
-/-- A core-argument position of the verbal clause: the internal argument
-    (complement of the lexical core) or the external argument (specifier
-    of Voice, [kratzer-1996]). -/
+/-- A core-argument position of the verbal clause: the internal argument, complement of the
+lexical core, or the external argument, specifier of Voice ([kratzer-1996]). -/
 inductive ArgPosition where
   | internal
   | external
   deriving DecidableEq, Fintype, Repr
 
-/-- The set of core-argument positions an argument-introducing locus
-    contributes; inherits the Boolean lattice of finite sets, and
-    introducers compose by `∪`. -/
+/-- A valency is a set of core-argument positions. -/
 abbrev Valency := Finset ArgPosition
 
 namespace Valency
 
-/-- [coon-2019]'s division of labor, root half: roots introduce at most
-    the internal argument. A thesis about the lexicon, stated as a
-    predicate rather than a type restriction. -/
-def IsRootValency (v : Valency) : Prop := v ≤ ({.internal} : Valency)
+variable {v : Valency} {p : ArgPosition} {r : ArgumentRole}
 
-instance (v : Valency) : Decidable v.IsRootValency :=
-  inferInstanceAs (Decidable (_ ≤ _))
-
-/-- [coon-2019]'s division of labor, functional half: v ~ Voice heads
-    introduce at most the external argument. -/
-def IsVoiceValency (v : Valency) : Prop := v ≤ ({.external} : Valency)
-
-instance (v : Valency) : Decidable v.IsVoiceValency :=
-  inferInstanceAs (Decidable (_ ≤ _))
-
-/-- A transitive clause realizes both core positions. -/
-def IsTransitive (v : Valency) : Prop := v = {.internal, .external}
-
-instance (v : Valency) : Decidable v.IsTransitive :=
-  inferInstanceAs (Decidable (_ = _))
-
-variable {v v' : Valency}
-
-/-- What a root introduces and what Voice introduces never overlap. -/
-theorem IsRootValency.disjoint (hv : v.IsRootValency) (hv' : v'.IsVoiceValency) :
-    Disjoint v v' :=
-  (Finset.disjoint_singleton.2 (by decide)).mono hv hv'
-
-theorem isTransitive_union_iff (hv : v.IsRootValency) (hv' : v'.IsVoiceValency) :
-    (v ∪ v').IsTransitive ↔ v = {.internal} ∧ v' = {.external} := by
-  revert v v'; decide
-
-/-! ### Comparative roles -/
-
-/-- The comparative role of position `p` in a clause realizing `v`. A lone position, internal or
-external alike, is the S of an intransitive clause; in a transitive clause the external position
-is A and the internal one P. A position outside `v` has no role. The clause, not the predicate,
-takes the classification. -/
+/-- The comparative role of position `p` in a clause filling the positions `v`: S when `p` alone
+is filled, and otherwise P for the internal position and A for the external one. An unfilled
+position has no role. -/
 def role (v : Valency) (p : ArgPosition) : Option ArgumentRole :=
-  if p ∉ v then none
-  else if v.IsTransitive then
-    match p with
-    | .internal => some .P
-    | .external => some .A
-  else some .S
+  if p ∈ v then
+    some (if v = Finset.univ then (match p with | .internal => .P | .external => .A) else .S)
+  else none
 
-/-- The roles a valency's arguments bear. -/
-def label (v : Valency) : Finset ArgumentRole := {r | ∃ p, v.role p = some r}
+@[simp] theorem role_eq_none_iff : v.role p = none ↔ p ∉ v := by simp [role]
 
-theorem s_mem_label_iff :
-    ∀ v : Valency, .S ∈ label v ↔
-      v = {.internal} ∨ v = {.external} := by decide
+@[simp] theorem isSome_role : (v.role p).isSome ↔ p ∈ v := by simp [role]
 
-theorem label_not_monotone : ¬ Monotone label := by decide
+theorem mem_of_role_eq_some (h : v.role p = some r) : p ∈ v :=
+  isSome_role.1 (h ▸ rfl)
+
+/-- A position bears S exactly when it alone is filled. -/
+theorem role_eq_some_S_iff : v.role p = some .S ↔ v = {p} := by decide +revert
+
+theorem role_eq_some_A_iff : v.role p = some .A ↔ p = .external ∧ v = Finset.univ := by
+  decide +revert
+
+theorem role_eq_some_P_iff : v.role p = some .P ↔ p = .internal ∧ v = Finset.univ := by
+  decide +revert
+
+@[simp] theorem role_singleton_self : role {p} p = some .S := role_eq_some_S_iff.2 rfl
+
+@[simp] theorem role_univ_internal : role Finset.univ .internal = some .P := rfl
+
+@[simp] theorem role_univ_external : role Finset.univ .external = some .A := rfl
+
+/-- The internal position bears S or P. -/
+theorem exists_role_internal_eq_some_iff :
+    (∃ v, role v .internal = some r) ↔ r = .S ∨ r = .P := by
+  decide +revert
+
+/-- The external position bears S or A. -/
+theorem exists_role_external_eq_some_iff :
+    (∃ v, role v .external = some r) ↔ r = .S ∨ r = .A := by
+  decide +revert
+
+/-! ### Markings of roles and of positions -/
+
+section Marking
+
+variable {κ : Type*} {m : ArgumentRole → κ} {g : ArgPosition → κ}
+
+/-- A marking of positions that agrees with a marking of roles on every argument of every clause
+marks the two positions alike. -/
+theorem apply_internal_eq_apply_external
+    (h : ∀ (v : Valency) (p : ArgPosition) (r : ArgumentRole), v.role p = some r → m r = g p) :
+    g .internal = g .external :=
+  (h {.internal} _ _ role_singleton_self).symm.trans (h {.external} _ _ role_singleton_self)
+
+/-- A marking of roles that agrees with a marking of positions on every argument of every clause
+is neutral. -/
+theorem isNeutral_of_role
+    (h : ∀ (v : Valency) (p : ArgPosition) (r : ArgumentRole), v.role p = some r → m r = g p) :
+    Alignment.IsNeutral m :=
+  ⟨(h {.external} _ _ role_singleton_self).trans (h _ _ _ role_univ_external).symm,
+    (h {.internal} _ _ role_singleton_self).trans (h _ _ _ role_univ_internal).symm⟩
+
+end Marking
 
 end Valency
 
