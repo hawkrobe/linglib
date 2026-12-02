@@ -12,14 +12,26 @@ public import Linglib.Core.Computability.ElgotMezei
 
 A function on strings over one alphabet is weakly deterministic, in Heinz and Lai's sense, when it
 is a right-subsequential function after a left-subsequential one that never lengthens its input.
-The length bound keeps the first pass from marking up its output: [every regular function factors
-into the two scans](##isBimachineComputable_iff_exists_comp), but through new symbols in between,
-and over an alphabet of two or more letters new symbols can be coded as longer strings.
-Subsequential functions that do not lengthen their input are weakly deterministic, and [a weakly
-deterministic function is regular](##IsWeaklyDeterministic.isBimachineComputable). The bound does
-not keep the first pass from moving symbols: [a right-subsequential function after the pass that
-writes the first symbol last](##IsRightSubsequential.isWeaklyDeterministic_comp_rotate) is weakly
-deterministic, so the second pass may begin with what stood at the far edge.
+The length bound keeps the first pass from marking up its output: every function of a generalized
+bimachine factors into the two scans, but through new symbols in between, and over an alphabet of
+two or more letters new symbols can be coded as longer strings.
+
+Subsequential functions that do not lengthen their input are weakly deterministic, and a weakly
+deterministic function is computed by a generalized bimachine. The bound does not keep the first
+pass from moving symbols: a right-subsequential function after the pass that writes the first
+symbol last is weakly deterministic, so the second pass may begin with what stood at the far edge.
+
+## Main definitions
+
+* `IsWeaklyDeterministic`: a right-subsequential function after a left-subsequential one that
+  never lengthens its input
+
+## Main results
+
+* `IsWeaklyDeterministic.isGeneralizedBimachineComputable`: a weakly deterministic function is
+  computed by a generalized bimachine
+* `IsRightSubsequential.isWeaklyDeterministic_comp_rotate`: the first pass may move a symbol
+  across the word
 
 ## Implementation notes
 
@@ -63,8 +75,8 @@ theorem IsRightSubsequential.isWeaklyDeterministic_comp_rotate [Finite α] {g : 
     (SubsequentialTransducer.rotate α).isLeftSubsequential,
     fun xs ↦ (xs.length_rotate 1).le, hg, rfl⟩
 
-/-- A weakly deterministic function is computed by a bimachine. -/
-theorem IsWeaklyDeterministic.isBimachineComputable (hf : IsWeaklyDeterministic f) :
-    IsBimachineComputable f := by
+/-- A weakly deterministic function is computed by a generalized bimachine. -/
+theorem IsWeaklyDeterministic.isGeneralizedBimachineComputable (hf : IsWeaklyDeterministic f) :
+    IsGeneralizedBimachineComputable f := by
   obtain ⟨L, R, hL, -, hR, rfl⟩ := hf
-  exact hR.isBimachineComputable.comp hL.isBimachineComputable
+  exact hR.isGeneralizedBimachineComputable.comp hL.isGeneralizedBimachineComputable

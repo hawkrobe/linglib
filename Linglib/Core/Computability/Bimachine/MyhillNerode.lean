@@ -8,7 +8,7 @@ module
 public import Mathlib.Basic.Finite.Set
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Data.Set.Finite.List
-public import Linglib.Core.Computability.Bimachine
+public import Linglib.Core.Computability.GeneralizedBimachine
 public import Linglib.Core.Computability.Mealy.MyhillNerode
 
 /-!
@@ -16,20 +16,21 @@ public import Linglib.Core.Computability.Mealy.MyhillNerode
 
 A length-preserving function whose output can depend on input unboundedly far to its right, as
 in bidirectional harmony, has infinitely many residuals. Cutting the output at the position of
-the cut in the input gives its synchronous residuals and coresiduals, and the function is computed
-by a letter-to-letter bimachine if and only if it has finitely many of each. Over a finite
-alphabet that is every length-preserving bimachine-computable function; over an infinite alphabet
-it is not, and reversal is computed by no finite bimachine at all.
+the cut in the input gives its synchronous residuals and coresiduals, and the function is
+bimachine-computable if and only if it has finitely many of each. Over a finite alphabet that is
+every length-preserving function of a generalized bimachine; over an infinite alphabet it is not,
+and reversal is computed by no finite generalized bimachine at all.
 
 ## Main results
 
-* `isLetterToLetterBimachineComputable_iff_syncResidual`: the Myhill–Nerode characterization of
-  the functions of letter-to-letter bimachines
-* `isLetterToLetterBimachineComputable_iff_isBimachineComputable`: over a finite alphabet, the
-  functions of letter-to-letter bimachines are the length-preserving bimachine-computable ones
-* `exists_isBimachineComputable_not_isLetterToLetterBimachineComputable`: the finite alphabet is
+* `isBimachineComputable_iff_syncResidual`: the Myhill–Nerode characterization of the
+  bimachine-computable functions
+* `isBimachineComputable_iff_isGeneralizedBimachineComputable`: over a finite alphabet, the
+  bimachine-computable functions are the length-preserving functions of generalized bimachines
+* `exists_isGeneralizedBimachineComputable_not_isBimachineComputable`: the finite alphabet is
   needed
-* `not_isBimachineComputable_reverse`: reversal is not bimachine-computable
+* `not_isGeneralizedBimachineComputable_reverse`: reversal is not computed by a generalized
+  bimachine
 
 ## References
 
@@ -48,38 +49,38 @@ section Bimachine
 
 variable {L R : Type*} (B : Bimachine L R α β)
 
-theorem Bimachine.syncResidual_run (w : B.LetterToLetter) (x : List α) :
-    syncResidual B.run x = (B.emitted (B.lState x) · B.rInit) :=
+theorem Bimachine.syncResidual_run (x : List α) :
+    syncResidual B.run x = (B.runFrom (B.lState x) · B.rInit) :=
   funext fun v ↦ by
-    rw [syncResidual, w.run_eq, B.emitted_append, List.drop_left' (w.length_emitted ..)]
+    rw [syncResidual, Bimachine.run, B.runFrom_append, List.drop_left' (B.length_runFrom ..)]
     rfl
 
-theorem Bimachine.syncCoresidual_run (w : B.LetterToLetter) (y : List α) :
-    syncCoresidual B.run y = (B.emitted B.lInit · (B.rState y)) :=
+theorem Bimachine.syncCoresidual_run (y : List α) :
+    syncCoresidual B.run y = (B.runFrom B.lInit · (B.rState y)) :=
   funext fun u ↦ by
-    rw [syncCoresidual, w.run_eq, B.emitted_append, List.take_left' (w.length_emitted ..)]
+    rw [syncCoresidual, Bimachine.run, B.runFrom_append, List.take_left' (B.length_runFrom ..)]
     rfl
 
 /-! ### Necessity -/
 
-theorem IsLetterToLetterBimachineComputable.finite_range_syncResidual {f : List α → List β}
-    (hf : IsLetterToLetterBimachineComputable f) : (Set.range (syncResidual f)).Finite := by
-  obtain ⟨L, _, R, _, B, ⟨w⟩, rfl⟩ := hf
-  exact Set.Finite.subset (Set.finite_range fun l v ↦ B.emitted l v B.rInit)
-    (Set.range_subset_iff.mpr fun x ↦ ⟨_, (B.syncResidual_run w x).symm⟩)
+theorem IsBimachineComputable.finite_range_syncResidual {f : List α → List β}
+    (hf : IsBimachineComputable f) : (Set.range (syncResidual f)).Finite := by
+  obtain ⟨L, _, R, _, B, rfl⟩ := hf
+  exact Set.Finite.subset (Set.finite_range fun l v ↦ B.runFrom l v B.rInit)
+    (Set.range_subset_iff.mpr fun x ↦ ⟨_, (B.syncResidual_run x).symm⟩)
 
-theorem IsLetterToLetterBimachineComputable.finite_range_syncCoresidual {f : List α → List β}
-    (hf : IsLetterToLetterBimachineComputable f) : (Set.range (syncCoresidual f)).Finite := by
-  obtain ⟨L, _, R, _, B, ⟨w⟩, rfl⟩ := hf
-  exact Set.Finite.subset (Set.finite_range fun r u ↦ B.emitted B.lInit u r)
-    (Set.range_subset_iff.mpr fun y ↦ ⟨B.rState y, (B.syncCoresidual_run w y).symm⟩)
+theorem IsBimachineComputable.finite_range_syncCoresidual {f : List α → List β}
+    (hf : IsBimachineComputable f) : (Set.range (syncCoresidual f)).Finite := by
+  obtain ⟨L, _, R, _, B, rfl⟩ := hf
+  exact Set.Finite.subset (Set.finite_range fun r u ↦ B.runFrom B.lInit u r)
+    (Set.range_subset_iff.mpr fun y ↦ ⟨B.rState y, (B.syncCoresidual_run y).symm⟩)
 
 /-! ### Sufficiency -/
 
 /-- A length-preserving `f` with finite left and right summaries, congruent in their
 respective scan directions and jointly determining each output cell, is
 bimachine-computable. -/
-theorem isLetterToLetterBimachineComputable_of_stateSummaries
+theorem isBimachineComputable_of_stateSummaries
     {f : List α → List β} {L R : Type*} [Fintype L] [Fintype R]
     (stateL : List α → L) (δL : L → α → L) (stateR : List α → R) (δR : R → α → R)
     (out : L → α → R → β)
@@ -87,12 +88,10 @@ theorem isLetterToLetterBimachineComputable_of_stateSummaries
     (hδR : ∀ x w, stateR (x :: w) = δR (stateR w) x)
     (hout : ∀ u x w, (f (u ++ x :: w))[u.length]? = some (out (stateL u) x (stateR w)))
     (hlen : ∀ xs, (f xs).length = xs.length) :
-    IsLetterToLetterBimachineComputable f := by
+    IsBimachineComputable f := by
   set B : Bimachine L R α β :=
-    { lInit := stateL [], lStep := δL, rInit := stateR [], rStep := δR,
-      output := fun l a r ↦ [out l a r] }
-  let w : B.LetterToLetter := { cell := out, output_eq := fun _ _ _ ↦ rfl }
-  suffices B.run = f from this ▸ B.isLetterToLetterBimachineComputable ⟨w⟩
+    { lInit := stateL [], lStep := δL, rInit := stateR [], rStep := δR, output := out }
+  suffices B.run = f from this ▸ B.isBimachineComputable
   have hL : ∀ u, B.lState u = stateL u := foldl_eq_of_append_singleton hδL []
   have hR : ∀ w, B.rState w = stateR w := fun w ↦ by
     induction w with
@@ -100,20 +99,20 @@ theorem isLetterToLetterBimachineComputable_of_stateSummaries
     | cons x w ih => rw [B.rState_cons, ih, hδR]
   funext xs
   refine List.ext_getElem? fun i ↦ ?_
-  rw [w.getElem?_run, getElem?_eq_of_append_cons hlen hout]
+  rw [B.getElem?_run, getElem?_eq_of_append_cons hlen hout]
   simp only [hL, hR]
   rfl
 
-theorem isLetterToLetterBimachineComputable_of_syncResidual {f : List α → List β}
+theorem isBimachineComputable_of_syncResidual {f : List α → List β}
     (hlen : ∀ xs, (f xs).length = xs.length)
     (hfinL : (Set.range (syncResidual f)).Finite)
     (hfinR : (Set.range (syncCoresidual f)).Finite) :
-    IsLetterToLetterBimachineComputable f := by
+    IsBimachineComputable f := by
   have := hfinL.fintype
   have := hfinR.fintype
   choose repL hrepL using fun r : Set.range (syncResidual f) ↦ r.prop
   choose repR hrepR using fun s : Set.range (syncCoresidual f) ↦ s.prop
-  refine isLetterToLetterBimachineComputable_of_stateSummaries
+  refine isBimachineComputable_of_stateSummaries
     (fun u ↦ ⟨syncResidual f u, Set.mem_range_self u⟩)
     (fun r x ↦ ⟨fun v ↦ (r.val (x :: v)).drop 1, by
       obtain ⟨u, hu⟩ := r.prop
@@ -145,15 +144,14 @@ theorem isLetterToLetterBimachineComputable_of_syncResidual {f : List α → Lis
 
 end Bimachine
 
-/-- A function is computed by a letter-to-letter bimachine iff it is length-preserving with finitely
-many synchronous residuals and finitely many coresiduals, which is the Myhill–Nerode theorem for
-bimachines. -/
-theorem isLetterToLetterBimachineComputable_iff_syncResidual {f : List α → List β} :
-    IsLetterToLetterBimachineComputable f
+/-- A function is bimachine-computable iff it is length-preserving with finitely many synchronous
+residuals and finitely many coresiduals, which is the Myhill–Nerode theorem for bimachines. -/
+theorem isBimachineComputable_iff_syncResidual {f : List α → List β} :
+    IsBimachineComputable f
       ↔ (∀ xs, (f xs).length = xs.length) ∧ (Set.range (syncResidual f)).Finite
         ∧ (Set.range (syncCoresidual f)).Finite :=
   ⟨fun hf ↦ ⟨hf.length_eq, hf.finite_range_syncResidual, hf.finite_range_syncCoresidual⟩,
-   fun h ↦ isLetterToLetterBimachineComputable_of_syncResidual h.1 h.2.1 h.2.2⟩
+   fun h ↦ isBimachineComputable_of_syncResidual h.1 h.2.1 h.2.2⟩
 
 
 /-! ### Resynchronization
@@ -164,9 +162,9 @@ state over `x`. When the function preserves length, how far the first part runs 
 fixed by those two states alone, so the synchronous residual of `x` is fixed by its left state and
 finitely many short words, and a letter-to-letter machine computes the function. -/
 
-namespace Bimachine
+namespace GeneralizedBimachine
 
-variable {L R : Type*} (B : Bimachine L R α β)
+variable {L R : Type*} (B : GeneralizedBimachine L R α β)
 
 /-- What `B` emits for the prefix `x` of a word whose suffix leaves the right automaton in `r`. -/
 private def leftPart (x : List α) (r : R) : List β :=
@@ -178,8 +176,8 @@ private def rightPart (l : L) (v : List α) : List β :=
 
 private theorem run_append_eq (x v : List α) :
     B.run (x ++ v) = leftPart B x (B.rState v) ++ rightPart B (B.lState x) v := by
-  simp [run, leftPart, rightPart, rState, lState, rStateFrom_append, lStateFrom_append,
-    emitted_append]
+  simp [run, leftPart, rightPart, Bimachine.rState, Bimachine.lState,
+    Bimachine.rStateFrom_append, Bimachine.lStateFrom_append, emitted_append]
 
 private theorem exists_mem_output {b : β} {l : L} {x : List α} {r : R} (h : b ∈ B.emitted l x r) :
     ∃ l a r, b ∈ B.output l a r := by
@@ -189,13 +187,13 @@ private theorem exists_mem_output {b : β} {l : L} {x : List α} {r : R} (h : b 
     rw [emitted_cons, List.mem_append] at h
     exact h.elim (fun h ↦ ⟨_, _, _, h⟩) ih
 
-end Bimachine
+end GeneralizedBimachine
 
-open Bimachine in
-/-- Over a finite alphabet, a length-preserving bimachine-computable function has finitely many
-synchronous residuals. -/
-theorem IsBimachineComputable.finite_range_syncResidual [Finite α] {f : List α → List β}
-    (hf : IsBimachineComputable f) (hlen : ∀ x, (f x).length = x.length) :
+open GeneralizedBimachine in
+/-- Over a finite alphabet, a length-preserving function of a generalized bimachine has finitely
+many synchronous residuals. -/
+theorem IsGeneralizedBimachineComputable.finite_range_syncResidual [Finite α] {f : List α → List β}
+    (hf : IsGeneralizedBimachineComputable f) (hlen : ∀ x, (f x).length = x.length) :
     (Set.range (syncResidual f)).Finite := by
   classical
   obtain ⟨L, _, R, _, B, rfl⟩ := hf
@@ -240,10 +238,11 @@ theorem IsBimachineComputable.finite_range_syncResidual [Finite α] {f : List α
     congr 2
     omega
 
-/-- Over a finite alphabet, a length-preserving bimachine-computable function has finitely many
-synchronous coresiduals. -/
-theorem IsBimachineComputable.finite_range_syncCoresidual [Finite α] {f : List α → List β}
-    (hf : IsBimachineComputable f) (hlen : ∀ x, (f x).length = x.length) :
+/-- Over a finite alphabet, a length-preserving function of a generalized bimachine has finitely
+many synchronous coresiduals. -/
+theorem IsGeneralizedBimachineComputable.finite_range_syncCoresidual [Finite α]
+    {f : List α → List β}
+    (hf : IsGeneralizedBimachineComputable f) (hlen : ∀ x, (f x).length = x.length) :
     (Set.range (syncCoresidual f)).Finite := by
   have hlen' (x : List α) : (List.revConj f x).length = x.length := by simp [List.revConj, hlen]
   refine ((hf.revConj.finite_range_syncResidual hlen').image
@@ -255,22 +254,23 @@ theorem IsBimachineComputable.finite_range_syncCoresidual [Finite α] {f : List 
   congr 1
   omega
 
-/-- Over a finite alphabet, a function is computed by a letter-to-letter bimachine exactly when it
-is bimachine-computable and preserves length ([eilenberg-1974] Th. XI.7.1). -/
-theorem isLetterToLetterBimachineComputable_iff_isBimachineComputable [Finite α]
+/-- Over a finite alphabet, a function is bimachine-computable exactly when it is computed by a
+generalized bimachine and preserves length ([eilenberg-1974] Th. XI.7.1). -/
+theorem isBimachineComputable_iff_isGeneralizedBimachineComputable [Finite α]
     {f : List α → List β} :
-    IsLetterToLetterBimachineComputable f ↔
-      IsBimachineComputable f ∧ ∀ x, (f x).length = x.length :=
-  ⟨fun h ↦ ⟨.of_letterToLetter h, h.length_eq⟩, fun ⟨hf, hlen⟩ ↦
-    isLetterToLetterBimachineComputable_of_syncResidual hlen (hf.finite_range_syncResidual hlen)
+    IsBimachineComputable f ↔
+      IsGeneralizedBimachineComputable f ∧ ∀ x, (f x).length = x.length :=
+  ⟨fun h ↦ ⟨h.isGeneralizedBimachineComputable, h.length_eq⟩, fun ⟨hf, hlen⟩ ↦
+    isBimachineComputable_of_syncResidual hlen (hf.finite_range_syncResidual hlen)
       (hf.finite_range_syncCoresidual hlen)⟩
 
-/-- The finite alphabet is needed: over `ℕ`, the shift `x :: xs ↦ xs ++ [0]` is bimachine-computable
-and preserves length, but a letter-to-letter machine would have to remember the second letter. -/
-theorem exists_isBimachineComputable_not_isLetterToLetterBimachineComputable :
-    ∃ f : List ℕ → List ℕ, IsBimachineComputable f ∧ (∀ x, (f x).length = x.length) ∧
-      ¬ IsLetterToLetterBimachineComputable f := by
-  let B : Bimachine Bool Unit ℕ ℕ :=
+/-- The finite alphabet is needed: over `ℕ`, the shift `x :: xs ↦ xs ++ [0]` is computed by a
+generalized bimachine and preserves length, but a bimachine would have to remember the second
+letter. -/
+theorem exists_isGeneralizedBimachineComputable_not_isBimachineComputable :
+    ∃ f : List ℕ → List ℕ, IsGeneralizedBimachineComputable f ∧ (∀ x, (f x).length = x.length) ∧
+      ¬ IsBimachineComputable f := by
+  let B : GeneralizedBimachine Bool Unit ℕ ℕ :=
     { lInit := false, lStep := fun _ _ ↦ true, rInit := (), rStep := fun _ _ ↦ (),
       output := fun l a _ ↦ if l then [a] else [], finalRight := fun l ↦ if l then [0] else [] }
   have hl (xs : List ℕ) : B.lStateFrom true xs = true := by
@@ -282,8 +282,8 @@ theorem exists_isBimachineComputable_not_isLetterToLetterBimachineComputable :
     | nil => rfl
     | cons a xs ih => simpa [B] using ih
   have hrun (a : ℕ) (xs : List ℕ) : B.run (a :: xs) = xs ++ [0] := by
-    simp [Bimachine.run, Bimachine.lState, B, hl, he]
-  refine ⟨B.run, B.isBimachineComputable, fun x ↦ ?_, fun h ↦ ?_⟩
+    simp [GeneralizedBimachine.run, Bimachine.lState, B, hl, he]
+  refine ⟨B.run, B.isGeneralizedBimachineComputable, fun x ↦ ?_, fun h ↦ ?_⟩
   · cases x <;> simp [hrun]
     rfl
   refine Set.infinite_range_of_injective (f := fun n : ℕ ↦ syncCoresidual B.run [n])
@@ -291,9 +291,10 @@ theorem exists_isBimachineComputable_not_isLetterToLetterBimachineComputable :
       (Set.range_subset_iff.mpr fun n ↦ ⟨[n], rfl⟩))
   simpa [Function.syncCoresidual, hrun] using congrFun hmn [0]
 
-/-- Reversal is not computed by any finite bimachine: its synchronous residuals are distinct. -/
-theorem not_isBimachineComputable_reverse :
-    ¬ IsBimachineComputable (List.reverse : List Bool → List Bool) := fun h ↦ by
+/-- Reversal is not computed by any finite generalized bimachine: its synchronous residuals are
+distinct. -/
+theorem not_isGeneralizedBimachineComputable_reverse :
+    ¬ IsGeneralizedBimachineComputable (List.reverse : List Bool → List Bool) := fun h ↦ by
   refine Set.infinite_range_of_injective
     (f := fun n : ℕ ↦ syncResidual List.reverse (List.replicate n true)) (fun m n hmn ↦ ?_)
     ((h.finite_range_syncResidual fun _ ↦ List.length_reverse).subset
