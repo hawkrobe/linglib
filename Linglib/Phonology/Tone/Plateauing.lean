@@ -434,7 +434,8 @@ theorem surfacesWith_plateauAR (w : List AssociationState) (j : ℕ) :
   refine and_congr_right fun hA => and_iff_left_of_imp fun _ => ?_
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero
     (List.count_pos_iff.mpr (List.take_subset _ _ hA)).ne'
-  simp [plateauAR, hn]
+  simpa [plateauAR, hn] using
+    OCP.getElem?_destutter_runIdx (xs := List.replicate (n + 1) TRN.H) (k := 0) (by simp)
 
 /-- What surfaces is the representation. `utp.Surfaces .H w i` is the H-linkedness of timing slot
 `i` in the output representation `plateauAR w`, the OCP-merged, hull-closed realization. -/
