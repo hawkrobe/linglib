@@ -39,12 +39,12 @@ variable {E R O : Type*} (s : E) (v : R) (o : O) {s' : E} {v' : R} {o' : O}
 /-- The VP of verb `v` and object `o` with restriction `r` on the verb, weak under default stress
 on the object and strong under reversal. -/
 def vp (r : Restriction) : WithAlternatives (R × O) :=
-  .node Prod.mk .left r (.focused v) (.focused o)
+  .node Prod.mk r (.focused v) (.focused o)
 
 /-- The clause of subject `s` and the VP of `v` and `o`, with restriction `r` on the subject and
 `r'` on the verb. -/
 def clause (r r' : Restriction) : WithAlternatives (E × R × O) :=
-  .node Prod.mk .left r (.focused s) (vp v o r')
+  .node Prod.mk r (.focused s) (vp v o r')
 
 private theorem inj {α β : Type*} : Function.Injective2 (@Prod.mk α β) :=
   fun _ _ _ _ ↦ Prod.mk.inj
@@ -58,13 +58,13 @@ private theorem bij {α β : Type*} : Function.Bijective (Function.uncurry (@Pro
 theorem compl_alternatives_vp_weak : (vp v o .weak).alternativesᶜ = {v}ᶜ ×ˢ {o} := by
   rw [vp, alternatives_node_mk, focused_alternatives, focused_alternatives, univ_prod_univ,
     ← compl_eq_univ_sdiff, compl_compl, focused_ordinary, focused_ordinary, excluded_weak,
-    narrow_left, image2_mk_eq_prod]
+    narrow, image2_mk_eq_prod]
 
 -- (10)
 theorem alternatives_vp_strong : (vp v o .strong).alternatives = {v}ᶜ ×ˢ {o} := by
   rw [vp, alternatives_node_mk, focused_alternatives, focused_alternatives, univ_prod_univ,
     ← compl_eq_univ_sdiff, focused_ordinary, focused_ordinary, excluded_strong, compl_compl,
-    narrow_left, image2_mk_eq_prod]
+    narrow, image2_mk_eq_prod]
 
 theorem isCompl_alternatives_vp :
     IsCompl (vp v o .weak).alternatives (vp v o .strong).alternatives := by
@@ -123,17 +123,17 @@ theorem mem_alternatives_clause_strong_weak : ∀ a b c : Bool,
 
 /-- Reversal inside the demoted VP of a reversed clause leaves no target (Figure 5). -/
 theorem alternatives_clause_strong_strong : (clause s v o .strong .strong).alternatives = ∅ :=
-  alternatives_node_left_strong_eq_empty (not_wellFormed_node_strong inj)
+  alternatives_node_strong_eq_empty (not_wellFormed_node_strong inj)
 
 -- Figure 5
 theorem alternatives_node_strong_node_strong {P C : Type*} (p : P) (c : C) :
-    (node Prod.mk .left .strong (node Prod.mk .left .strong (.focused p) (.focused c))
+    (node Prod.mk .strong (node Prod.mk .strong (.focused p) (.focused c))
       (vp v o .weak)).alternatives = ({p}ᶜ ×ˢ {c}) ×ˢ {(v, o)} := by
   have hvp : (vp v o .weak).alternatives ∩ {(v, o)} = {(v, o)} :=
     inter_eq_right.2 (singleton_subset_iff.2 (WellFormed.node_weak inj (.focused _) (.focused _)))
   have hpc : Disjoint (({p}ᶜ : Set P) ×ˢ ({c} : Set C)) {(p, c)} :=
     disjoint_singleton_right.2 fun h ↦ h.1 rfl
-  rw [alternatives_node_left_strong inj, alternatives_node_left_strong inj, image2_mk_eq_prod,
+  rw [alternatives_node_strong inj, alternatives_node_strong inj, image2_mk_eq_prod,
     image2_mk_eq_prod]
   simp only [ordinary_node, focused_alternatives, focused_ordinary, univ_inter,
     ← compl_eq_univ_sdiff]
@@ -144,16 +144,16 @@ theorem alternatives_node_strong_node_strong {P C : Type*} (p : P) (c : C) :
 
 -- Figure 6
 theorem alternatives_reset_vp :
-    (node Prod.mk .left .weak (.focused s) (.unfeatured (vp v o .weak).ordinary)).alternatives =
+    (node Prod.mk .weak (.focused s) (.unfeatured (vp v o .weak).ordinary)).alternatives =
       {(s, v, o)} :=
-  (given_node_left_iff bij).2 ⟨rfl, .focused _, rfl⟩
+  (given_node_iff bij).2 ⟨rfl, .focused _, rfl⟩
 
 /-- With no Focus Reset, no prosody of the clause leaves it only its literal meaning, as (12)
 requires of a root. -/
 theorem not_given_clause [Nontrivial O] (r r' : Restriction) :
     ¬ (clause s v o r r').Given (s, v, o) := fun h ↦
-  have h' : (vp v o r').Given (v, o) := ((given_node_left_iff bij).1 h).2.2
-  not_given_of_nontrivial nontrivial_univ o ((given_node_left_iff bij).1 h').2.2
+  have h' : (vp v o r').Given (v, o) := ((given_node_iff bij).1 h).2.2
+  not_given_of_nontrivial nontrivial_univ o ((given_node_iff bij).1 h').2.2
 
 /-! ### Overfocussing -/
 
