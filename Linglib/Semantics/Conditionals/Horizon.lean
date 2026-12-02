@@ -23,6 +23,10 @@ horizon, but it is valid wherever the conclusion's presupposition holds.
 
 * `Conditional.exists_mem_of_horizonCounterfactual_eq_true`: a true counterfactual has a
   horizon-world where antecedent and consequent hold together.
+* `Conditional.antitone_posExt_horizonCounterfactual_iff`: strengthening the antecedent is
+  classically valid only where no horizon meets the consequent.
+* `Conditional.isStrawsonUE_horizonCounterfactual_iff`: the antecedent is a Strawson upward
+  entailing position only where each horizon lies within the consequent or misses it.
 
 ## Implementation notes
 
