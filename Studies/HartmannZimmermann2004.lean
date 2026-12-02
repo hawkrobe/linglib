@@ -5,57 +5,45 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Tactic.FinCases
-public import Linglib.Phonology.OptimalityTheory.Filtration
-public import Linglib.Phonology.Prosody.Phrase
-public import Linglib.Phonology.Prosody.Match
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Syntax.Reflex
 public import Linglib.Languages.Tangale.TAM
 public import Linglib.Languages.Tangale.Focus
-public import Linglib.Languages.Tangale.Phonology
 public import Linglib.Data.Examples.HartmannZimmermann2004
 public import Linglib.Data.Examples.Readers
 
 /-!
 # Hartmann and Zimmermann (2004): Focus strategies in Chadic
 
-This file formalizes Hartmann and Zimmermann's account of Tangale, which marks focus by four
-devices conditioned on subjecthood, aspect and transitivity: obligatory postverbal movement for
-subjects, the suffix *-i* for intransitive predicate focus, a prosodic boundary, audible as
-blocked vowel elision and left-line delinking, for perfective transitive foci, and nothing at
-all in the progressive. `realize` gives each configuration its reflexes, so focus marking is not
-obligatory, and the boundary underdetermines the focus extent
-(`boundary_underdetermines_extent`): verb, VP and object focus are string- and pitch-identical,
-and the particle *núm* 'only' associates with any of the three from one fixed DP-adjacent
-position, three contrast-set resolutions of one string (`num_readings_injOn`). The boundary
-itself is derived: focus alignment dominating phrasal economy, after Truckenbrodt, places the
-φ-edge exactly in the focused cells (`focused_parse_separates`), and Kidda's elision cascade
-makes it audible.
+Tangale marks a focused subject by placing it after the verb, a focused intransitive predicate
+by the verbal suffix *-i*, and a focus on the verb, the verb phrase or the object of a transitive
+perfective clause by a prosodic boundary after the verb, which blocks vowel elision and left line
+delinking there. In the progressive, a focus that is not on the subject is not marked at all.
+We define `realize`, the marking of each focus configuration, and the paper's two models of what
+a marking says about the focus. The first, `model`, reads displacement as subject focus, the
+suffix as focus on an intransitive predicate, the boundary as focus on the verb, the verb phrase
+or the object, and no marking as no narrow focus. The second, `altModel`, reads displacement as
+subject focus and leaves every other focus to pragmatic resolution.
+
+A constituent is marked whenever it is focused exactly when it is the subject. Over perfective
+clauses the first model gives each marking the foci that are marked so and no others, and it
+excludes the focus of every progressive clause whose focus is not the subject; the second model
+admits the focus of every configuration. The particle *núm* 'only' stands before the object
+whether it associates with the object, the verb phrase or the verb, and the three readings of
+that one string are pairwise distinct.
 
 ## Implementation notes
 
-Realisation uses the shared `Reflex` vocabulary, and the paper's strategy
-labels are read off the reflex shape where `marking_matches_rows` pins the configurations to the
-data rows. Configurations carry the language file's tense–aspect type: the perfective rows are
-Kidda's singular perfective and the paper's progressive is the language file's continuous
-(preposed *né*, transcribed *n* by the paper), with the paradigm restriction in the
-well-formedness predicate. The paper's fn. 6 notes that *-i* does not occur with all
-intransitive verbs; the realisation idealises it as the intransitive perfective strategy. The
-example numbers and sections were checked against the journal version of the paper.
-
-## TODO
-
-* The interleaved elision-feeding-tone-shift derivations of Kidda's (34) on lexical forms.
-* The paper's two solutions (§6): the prosodic-boundary account against the subjects-versus-
-  non-subjects account as rival theories.
+A configuration carries the language file's tense–aspect category, the paper's progressive being
+its continuous, and `Config.WF` restricts configurations to the two aspects the paper documents.
+The paper notes that *-i* does not occur with every intransitive verb and is to a degree
+optional; `realize` gives it to every intransitive perfective predicate focus. The suffix and the
+boundary are hosted by the verb whatever the extent of the focus, so that configurations the
+paper reports as identical in form have equal markings.
 
 ## References
 
 * [hartmann-zimmermann-2004]
-* [hartmann-zimmermann-2007-tangale]
-* [truckenbrodt-1999]
-* [kidda-1985]
 -/
 
 @[expose] public section
@@ -63,227 +51,171 @@ example numbers and sections were checked against the journal version of the pap
 namespace HartmannZimmermann2004
 
 open Exhaustification Reflex
-open OptimalityTheory (Constraint)
 
-/-! ## The marking system (§4.1, §5.2, §6.2) -/
+/-! ### Marking -/
 
 /-- The focused constituent in the paper's paradigm. -/
 inductive Focused where
   | subject | verb | vp | object
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Fintype
 
 /-- A focus configuration of the paper's paradigm. -/
 structure Config where
   /-- The focused constituent. -/
   focused : Focused
-  /-- The tense–aspect frame, from [kidda-1985]'s inventory. -/
+  /-- The tense–aspect category of the clause. -/
   tam : Tangale.TAM
   /-- Whether the predicate is transitive. -/
   transitive : Bool
   deriving DecidableEq, Repr
 
 /-- A configuration is in the paper's paradigm when object focus has a transitive predicate and
-the frame is perfective or continuous (the paper's progressive), the only two documented. -/
+the aspect is perfective or continuous. -/
 def Config.WF (c : Config) : Prop :=
-  (c.focused = .object → c.transitive) ∧
-  (c.tam = .perfective ∨ c.tam = .continuous)
+  (c.focused = .object → c.transitive) ∧ (c.tam = .perfective ∨ c.tam = .continuous)
 
 instance (c : Config) : Decidable c.WF :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-/-- `realize c` is the set of overt reflexes of the configuration `c`. Subjects surface
-displaced ((17b)), intransitive predicate focus bears *-i* ((24b)), transitive perfective foci
-get the boundary after the verb ((25a–c)), and progressive foci receive nothing ((31)/(32a–c)).
-Untested frames fall to the unmarked default, guarded by `Config.WF`. -/
+/-- The marking of a configuration: a focused subject is displaced (17b), an intransitive
+perfective predicate bears *-i* (24b), a transitive perfective clause has the boundary after its
+verb (25a–c), and nothing else is marked (32a–c). -/
 def realize : Config → Finset (Reflex Focused)
-  | ⟨.subject, _, _⟩        => {.displacement .subject}
-  | ⟨f, .perfective, false⟩ => {.morpheme f [Tangale.focusSuffix]}
-  | ⟨_, .perfective, true⟩  => {.boundary .verb}
-  | _                       => ∅
-
--- §6
-theorem subject_always_marked :
-    ∀ c : Config, c.focused = .subject → (realize c).Nonempty
-  | ⟨_, _, _⟩, rfl => Finset.singleton_nonempty _
+  | ⟨.subject, _, _⟩ => {.displacement .subject}
+  | ⟨_, .perfective, false⟩ => {.morpheme .verb [Tangale.focusSuffix]}
+  | ⟨_, .perfective, true⟩ => {.boundary .verb}
+  | _ => ∅
 
 -- (31), (32a–c)
-theorem progressive_nonsubject_unmarked (c : Config)
-    (hs : c.focused ≠ .subject) (ha : c.tam = .continuous) :
-    realize c = ∅ := by
+theorem realize_eq_empty_of_continuous {c : Config} (hs : c.focused ≠ .subject)
+    (ha : c.tam = .continuous) : realize c = ∅ := by
   obtain ⟨f, a, t⟩ := c
   cases ha
   cases f <;> first | exact absurd rfl hs | rfl
 
--- (32a)
-theorem focus_marking_not_obligatory :
-    ∃ c : Config, c.WF ∧ ¬ (realize c).Nonempty :=
-  ⟨⟨.object, .continuous, true⟩, ⟨fun _ ↦ rfl, Or.inr rfl⟩, Finset.not_nonempty_empty⟩
+/-- (34): a constituent is marked in every configuration that focuses it exactly when it is the
+subject. -/
+theorem forall_realize_nonempty_iff (f : Focused) :
+    (∀ c : Config, c.WF → c.focused = f → (realize c).Nonempty) ↔ f = .subject := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · by_contra hf
+    have := h ⟨f, .continuous, true⟩ ⟨fun _ ↦ rfl, .inr rfl⟩ rfl
+    rw [realize_eq_empty_of_continuous hf rfl] at this
+    exact Finset.not_nonempty_empty this
+  · rintro rfl ⟨_, _, _⟩ - rfl
+    exact Finset.singleton_nonempty _
 
-theorem tangale_refutes_perceptibility : ¬ Perceptible realize :=
+theorem not_perceptible_realize : ¬ Perceptible realize :=
   fun h ↦ Finset.not_nonempty_empty (h ⟨.object, .continuous, true⟩)
 
-/-- The boundary underdetermines the focus extent. On the transitive perfective non-subject
-cells `focused` does not factor through the reflexes, since (25a–c) are string- and
-pitch-identical. -/
-theorem boundary_underdetermines_extent :
-    ¬ Function.FactorsThrough
-        (fun c : {c : Config // c.tam = .perfective ∧ c.transitive ∧ c.focused ≠ .subject} ↦
-          c.1.focused)
-        (fun c ↦ realize c.1) :=
-  fun h ↦ absurd (@h ⟨⟨.verb, .perfective, true⟩, rfl, rfl, nofun⟩
-    ⟨⟨.object, .perfective, true⟩, rfl, rfl, nofun⟩ rfl) nofun
+/-! ### What a marking says about the focus -/
 
-/-! ## Deriving the boundary ([truckenbrodt-1999]-style alignment)
+/-- The strategy a marking belongs to: postposing if it has a displaced constituent, otherwise
+suffixation if it has a morpheme, otherwise the boundary if it has one. -/
+def strategy (m : Finset (Reflex Focused)) : Examples.Strategy :=
+  if .displacement ∈ m.image modality then .postposing
+  else if .morpheme ∈ m.image modality then .suffixI
+  else if .boundary ∈ m.image modality then .boundary
+  else .unmarked
 
-The perfective boundary is not primitive. Candidate parses wrap the
-V–O string into one φ or separate the object into its own φ; a
-focus-alignment constraint (the focus's left edge coincides with a
-φ-edge) dominates phrasal economy exactly when the object is focused.
-The winning parse's φ-edge is the `Reflex.boundary` of `realize`, and
-its audibility is the blocked elision cascade
-(`prosodic_reflex_audible`). -/
+/-- (30): the focus model for Tangale reads postposing as subject focus, suffixation as focus on
+an intransitive verb or verb phrase, the boundary as focus on the verb, the verb phrase or the
+object, and no marking as no narrow focus. -/
+def model (m : Finset (Reflex Focused)) : Finset Focused :=
+  match strategy m with
+  | .postposing => {.subject}
+  | .suffixI => {.verb, .vp}
+  | .boundary => {.verb, .vp, .object}
+  | .unmarked => ∅
 
-/-- A minimal prosodic word. -/
-def ω : Prosody.Tree := .om [.σ]
+/-- (35): the alternative focus model reads postposing as subject focus and leaves any other
+focus to pragmatic resolution. -/
+def altModel (m : Finset (Reflex Focused)) : Finset Focused :=
+  match strategy m with
+  | .postposing => {.subject}
+  | _ => {.verb, .vp, .object}
 
-/-- V and O wrapped into one φ. -/
-def wrapped : Prosody.Tree := .iota [.ph [ω, ω]]
-
-/-- O separated into its own φ. -/
-def separated : Prosody.Tree :=
-  .iota [.ph [ω], .ph [ω]]
-
--- Both candidates are layered intonational phrases, and neither has a recursive φ.
-theorem candidates_isUtterance :
-    Prosody.IsUtterance wrapped ∧ Prosody.IsUtterance separated ∧
-      Prosody.nonrecursivity .ph wrapped = 0 ∧ Prosody.nonrecursivity .ph separated = 0 := by
+/-- Over perfective clauses the model (30) gives a marking exactly the foci that a clause with
+the same predicate marks so. -/
+theorem mem_model_realize_iff : ∀ (f f' : Focused) (t : Bool), Config.WF ⟨f', .perfective, t⟩ →
+    (f ∈ model (realize ⟨f', .perfective, t⟩) ↔ Config.WF ⟨f, .perfective, t⟩ ∧
+      realize ⟨f, .perfective, t⟩ = realize ⟨f', .perfective, t⟩) := by
   decide
 
-/-- ALIGN-Focus is violated when no φ begins at the focus's left edge, the object at leaf 1. -/
-def alignFocus : Constraint Prosody.Tree :=
-  fun t ↦ (OptimalityTheory.Correspondence.ofEdges .left .left [⟨(1, 2), by decide⟩]
-    (Prosody.levelSpans .ph t)).maxViol
+-- (30) on (32a–c)
+theorem model_realize_eq_empty_of_continuous {c : Config} (hs : c.focused ≠ .subject)
+    (ha : c.tam = .continuous) : model (realize c) = ∅ := by
+  rw [realize_eq_empty_of_continuous hs ha]
+  rfl
 
-/-- Phrasal economy assigns one violation per φ. -/
-def starPhi : Constraint Prosody.Tree := fun t ↦ (Prosody.levelSpans .ph t).length
+/-- The alternative model (35) admits the focus of every configuration. -/
+theorem focused_mem_altModel_realize (c : Config) : c.focused ∈ altModel (realize c) := by
+  obtain ⟨f, a, t⟩ := c
+  cases f <;> cases a <;> cases t <;> decide
 
-theorem focused_parse_separates :
-    Constraint.eval {wrapped, separated} [alignFocus, starPhi]
-      = {separated} := by decide
+/-! ### Association with *núm*
 
-theorem neutral_parse_wraps :
-    Constraint.eval {wrapped, separated} [starPhi]
-      = {wrapped} := by decide
+The particle *núm* 'only' combines only with nominal expressions, so (36a–c) are one string, and
+it associates with the object, the verb phrase or the verb. -/
 
-theorem separated_edge_wrapped_internal :
-    ⟨(0, 2), by decide⟩ ∉ Prosody.levelSpans .ph separated ∧
-      ⟨(0, 2), by decide⟩ ∈ Prosody.levelSpans .ph wrapped := by
+/-- The facts the continuations of (36a–c) deny. -/
+inductive Fact where
+  | boughtBook | boughtShirt | readBook
+  deriving DecidableEq, Repr, Fintype
+
+/-- The proposition that a fact holds, over worlds as sets of facts. -/
+def holds (x : Fact) : Set (Set Fact) := {w | x ∈ w}
+
+theorem irredundant_holds : Irredundant holds :=
+  fun x ↦ ⟨{x}, rfl, fun _ hy hyx ↦ hy hyx⟩
+
+/-- The alternatives *núm* quantifies over when it associates with a constituent of 'I bought
+the book': other things bought for the object (36a), anything else done for the verb phrase
+(36b), and other things done with the book for the verb (36c). Association with a subject, which
+needs the subject after the verb (37), is not modelled. -/
+def contrast : Focused → Option (Finset Fact)
+  | .object => some {.boughtBook, .boughtShirt}
+  | .vp => some {.boughtBook, .boughtShirt, .readBook}
+  | .verb => some {.boughtBook, .readBook}
+  | .subject => none
+
+/-- The reading of 'I bought only the book' on which *núm* associates with a constituent. -/
+def numReading (x : Focused) : Option (Set (Set Fact)) :=
+  (contrast x).map fun s ↦ excludes (holds '' ↑s) (holds .boughtBook)
+
+/-- The three readings of (36a–c) are pairwise distinct. -/
+theorem numReading_injOn : Set.InjOn numReading {.verb, .vp, .object} := by
+  have h := irredundant_holds.excludes_injOn .boughtBook
+  rintro a (rfl | rfl | rfl) b (rfl | rfl | rfl) hab <;> first
+    | rfl
+    | exact absurd (h (by decide) (by decide) (Option.some.inj hab)) (by decide)
+
+/-! ### The paper's examples -/
+
+/-- The focused constituent of a row with a narrow focus. -/
+def ofFocus : Examples.Focus → Option Focused
+  | .subject => some .subject
+  | .verb => some .verb
+  | .vp => some .vp
+  | .object => some .object
+  | .allNew => none
+
+/-- The tense–aspect category of a row's aspect. -/
+def ofAspect : Examples.Aspect → Tangale.TAM
+  | .perfective => .perfective
+  | .progressive => .continuous
+
+/-- The configuration of a row with a narrow focus. -/
+def config? (e : Datum) : Option Config := do
+  let f ← (Examples.focused e).bind ofFocus
+  let a ← Examples.aspect e
+  let p ← Examples.predicate e
+  pure ⟨f, ofAspect a, p == .transitive⟩
+
+-- (17b), (24b), (25a–c), (32a–c)
+theorem strategy_realize_eq :
+    ∀ e ∈ Examples.all, ∀ c ∈ config? e, c.WF ∧
+      ∀ s ∈ Examples.strategy e, strategy (realize c) = s := by
   decide
-
--- (25) [kidda-1985]
-theorem prosodic_reflex_audible :
-    Tangale.blockedForm ≠ Tangale.elidedForm :=
-  Tangale.boundary_audible.1
-
-/-! ## The *núm* readings (§6.3)
-
-*núm* 'only' is syntactically fixed to DP expressions, yet associates
-with object, VP, or verb focus — identical structure and identical
-pitch across (36a–c). Three contrast-set resolutions of one string,
-through the exclusion `Exhaustification.excludes`. -/
-
-/-- Worlds tracking what the speaker did with the book and the rest. -/
-structure NumWorld where
-  boughtBook  : Bool
-  boughtShirt : Bool
-  readBook    : Bool
-  deriving DecidableEq, Repr
-
-/-- 'I bought the book.' -/
-def boughtBookP : Set NumWorld := {w | w.boughtBook}
-/-- 'I bought the shirt.' -/
-def boughtShirtP : Set NumWorld := {w | w.boughtShirt}
-/-- 'I read the book.' -/
-def readBookP : Set NumWorld := {w | w.readBook}
-
-/-- The alternative facts, as an indexed family. -/
-def alt : Fin 3 → Set NumWorld := ![boughtBookP, boughtShirtP, readBookP]
-
-theorem alt_irredundant : Irredundant alt := by
-  intro i
-  fin_cases i
-  · exact ⟨⟨true, false, false⟩, rfl, fun j hj ↦ by
-      fin_cases j <;> first | exact absurd rfl hj | exact Bool.false_ne_true⟩
-  · exact ⟨⟨false, true, false⟩, rfl, fun j hj ↦ by
-      fin_cases j <;> first | exact absurd rfl hj | exact Bool.false_ne_true⟩
-  · exact ⟨⟨false, false, true⟩, rfl, fun j hj ↦ by
-      fin_cases j <;> first | exact absurd rfl hj | exact Bool.false_ne_true⟩
-
-/-- `extAlts x` is the contrast set of the association extent `x`, for the object ((36a),
-alternatives to the book), the VP ((36b), 'I did nothing else') and the verb ((36c), 'but I have
-not read it yet'). Subjects are outside the (36) paradigm; the arm shares the verb value and is
-never queried. -/
-def extAlts : Focused → Finset (Fin 3)
-  | .object => {0, 1}
-  | .vp     => {0, 1, 2}
-  | _       => {0, 2}
-
-/-- The (36) reading of an extent is the exclusion asserted by *only* over the resolved contrast
-set, with 'bought the book' as prejacent. -/
-def numReading (x : Focused) : Set NumWorld :=
-  excludes (alt '' ↑(extAlts x)) (alt 0)
-
-theorem num_readings_injOn : Set.InjOn numReading {.verb, .vp, .object} :=
-  (alt_irredundant.excludes_injOn 0).comp
-    (by rintro a (rfl | rfl | rfl) b (rfl | rfl | rfl) h <;>
-      first | rfl | exact absurd h (by decide))
-    (by rintro a (rfl | rfl | rfl) <;> decide)
-
-theorem vp_reading_strongest :
-    numReading .vp ⊆ numReading .object ∧ numReading .vp ⊆ numReading .verb :=
-  ⟨excludes_antitone (Set.image_mono (Finset.coe_subset.mpr (by decide))) _,
-   excludes_antitone (Set.image_mono (Finset.coe_subset.mpr (by decide))) _⟩
-
-/-! ## Data linkage
-
-`realize` is pinned to the `paperFeatures` of every focus row in
-`Data.Examples.HartmannZimmermann2004`; the paper's strategy label is
-read off the reflex shape. -/
-
-def strategyLabel (c : Config) : String :=
-  let modalities := (realize c).image Reflex.modality
-  if .displacement ∈ modalities then "postposing"
-  else if .morpheme ∈ modalities then "suffixI"
-  else if .boundary ∈ modalities then "boundary"
-  else "unmarked"
-
-def focusedLabel : Focused → String
-  | .subject => "subject"
-  | .verb    => "verb"
-  | .vp      => "vp"
-  | .object  => "object"
-
-def aspectLabel : Tangale.TAM → String
-  | .perfective => "perfective"
-  | .continuous => "progressive"
-  | _           => ""
-
-/-- The paradigm cells paired with their data rows. -/
-def configRows :
-    List (Config × Datum) :=
-  [(⟨.subject, .perfective, false⟩, Examples.ex17b),
-   (⟨.vp, .perfective, false⟩, Examples.ex24b),
-   (⟨.object, .perfective, true⟩, Examples.ex25a),
-   (⟨.vp, .perfective, true⟩, Examples.ex25b),
-   (⟨.verb, .perfective, true⟩, Examples.ex25c),
-   (⟨.object, .continuous, true⟩, Examples.ex32a),
-   (⟨.vp, .continuous, true⟩, Examples.ex32b),
-   (⟨.verb, .continuous, true⟩, Examples.ex32c)]
-
-theorem marking_matches_rows :
-    ∀ p ∈ configRows,
-      p.2.feature? "strategy" = some (strategyLabel p.1) ∧
-      p.2.feature? "focused" = some (focusedLabel p.1.focused) ∧
-      p.2.feature? "aspect" = some (aspectLabel p.1.tam) := by decide
 
 end HartmannZimmermann2004
