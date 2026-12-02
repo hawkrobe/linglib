@@ -30,7 +30,7 @@ additive probability `Pr` that gives a set `E` of accessible worlds probability 
 Kratzer's account validates V6–V10 for her necessity, possibility and restricted necessity. It
 validates the union property I1, hence I2 and complement transfer V12. Two tied worlds refute
 positive form transfer V11 and four worlds in two incomparable pairs refute E1, which holds
-whenever the ordering source ranks any two worlds. Every possibility measure with linearly ordered
+whenever the ordering source is a chain. Every possibility measure with linearly ordered
 values validates I1–I3, V12 and E1, and V6 and V7 for the quantifiers over worlds; three worlds
 refute V11. The probability space account validates V6–V10, with *must* and *might* quantifying
 over `E` and *if* restricting `E` to the antecedent, and a fair coin and fair dice refute I1–I3
@@ -76,10 +76,6 @@ comparative is Lewis's lift of it. -/
 section Kratzer
 
 variable {W : Type*} (O : Set (Set W))
-
-instance : IsPreorder W (≤[O]).le where
-  refl := (≤[O]).le_refl
-  trans _ _ _ := (≤[_]).le_trans _ _ _
 
 /-- On Kratzer's account `A` is at least as likely as `B` when every world of `B` is matched by
 an at least as high world of `A`. -/
@@ -156,16 +152,16 @@ theorem kratzer_V9 (w : W) : ChancyModusTollens (likelihood O) (ifThen O · · w
 
 theorem kratzer_I1 : RightUnion (likelihood O) := rightUnion_lewis
 
-theorem kratzer_I2 : EquiprobabilityCollapse (likelihood O) :=
-  equiprobabilityCollapse_of_rightUnion (kratzer_I1 O)
+theorem kratzer_I2 : EquiprobabilityCollapse (likelihood O) := equiprobabilityCollapse_lewis
 
 /-- Kratzer's account validates complement transfer V12 for every ordering source. -/
-theorem kratzer_V12 : ComplementTransfer (likelihood O) :=
-  complementTransfer_of_equiprobabilityCollapse (kratzer_I2 O)
+theorem kratzer_V12 : ComplementTransfer (likelihood O) := complementTransfer_lewis
 
-/-- Kratzer's account validates Conjunctivitis when the ordering source ranks any two worlds. -/
-theorem kratzer_E1 [Std.Total (≤[O]).le] : Conjunctivitis (likelihood O) :=
-  conjunctivitis_of_rightUnion (kratzer_I1 O)
+/-- Kratzer's account validates Conjunctivitis when the ordering source is a chain, so that it
+ranks any two worlds. -/
+theorem kratzer_E1 (h : IsChain (· ⊆ ·) O) : Conjunctivitis (likelihood O) :=
+  haveI := Preorder.total_ofLowerSets h
+  qualitative_lewis.conjunctivitis
 
 end Kratzer
 

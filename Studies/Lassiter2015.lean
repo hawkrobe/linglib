@@ -486,7 +486,7 @@ theorem bridge1_kratzer :
     funext₂ fun w z ↦ propext (Kratzer2012.Grades.atLeastAsGoodAs_ideal_iff 0 w z)
   intro A B h
   rw [hr] at h
-  exact (Kratzer2012.Grades.kratzer_iff_measure_le_iff.2
+  exact (kratzer_iff_measure_le_iff.2
     Kratzer2012.Grades.superincreasing_prob A B).1 h
 
 theorem not_bridge1_skewed : ¬Bridge1 (≤[onlyBest 0]).le skewed := fun h ↦ by
