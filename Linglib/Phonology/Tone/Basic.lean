@@ -129,7 +129,7 @@ def assimilate (f : Subtonal) (src tgt : TRN) : TRN :=
 /-- **Merger** of two nodes ([lionnet-2022] ex. 53–54): each feature from the left node
 where it is specified, else from the right — the fusion of two
 associated tones ([goldsmith-1976]); the tier-level merger of a run of identical tones is
-`OCP.collapse`. -/
+`List.destutter (· ≠ ·)`. -/
 def merge (t₁ t₂ : TRN) : TRN := ofBundle fun f ↦ (t₁.toBundle f).or (t₂.toBundle f)
 
 @[simp] theorem merge_self (t : TRN) : merge t t = t := by

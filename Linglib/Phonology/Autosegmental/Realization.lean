@@ -13,7 +13,7 @@ public import Linglib.Phonology.Autosegmental.Basic
 Each symbol denotes a primitive representation, and a string denotes the product of its
 symbols' primitives, `(w.map g₀).prod`. This is Jardine's mapping `g`, the monoid hom
 `FreeMonoid.lift g₀` out of the free monoid on the symbols, without the melody merge of
-`AR.collapse` and `MergeAR`.
+`AR.collapse` and `AR.WithMerge`.
 
 ## Main definitions
 
