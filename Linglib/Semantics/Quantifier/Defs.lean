@@ -113,16 +113,6 @@ def CoIntersective (d : Det α) : Prop :=
 `d A B ↔ d (A ∩ B) B`. For a conservative determiner denotation this is intersectivity. -/
 def IntersectionCondition (d : Det α) : Prop := ∀ A B, d A B ↔ d (A ∩ B) B
 
-/-! ### Strength -/
-
-/-- A determiner denotation is positive strong when `d A A` holds for every `A`, as for
-*every*. -/
-def PositiveStrong (d : Det α) : Prop := ∀ A, d A A
-
-/-- A determiner denotation is negative strong when `d A A` fails for every `A`, as for
-*neither*. -/
-def NegativeStrong (d : Det α) : Prop := ∀ A, ¬ d A A
-
 /-! ### Left monotonicity and smoothness
 
 Peters and Westerståhl's four left monotonicities enlarge or shrink the restrictor by elements
@@ -171,8 +161,10 @@ def RightAntiAdditive (d : Det α) : Prop := ∀ A B B', d A (B ∪ B') ↔ d A 
 /-! ### Relational properties
 
 A determiner denotation is a binary relation between sets, so the classical relational
-properties are the core relation classes: *all* is `IsTrans` and `Std.Antisymm`, *some* and *no*
-are `Std.Symm`, and *not all* is `Std.Trichotomous`. The properties below are the ones the
+properties are the core relation classes: *all* is `Std.Refl`, `IsTrans` and `Std.Antisymm`,
+*some* and *no* are `Std.Symm`, and *not all* is `Std.Trichotomous`. Barwise and Cooper's positive
+strong determiners are the reflexive ones, `Std.Refl`, and their negative strong determiners the
+irreflexive ones, `Std.Irrefl`. The properties below are the ones the
 theory of quantifiers adds. -/
 
 /-- A determiner denotation is quasi-reflexive when `d A B` gives `d A A`, as for *some*. -/
@@ -236,6 +228,14 @@ def dual (d : Det α) : Det α := (innerNeg d)ᶜ
 /-- The restriction of a determiner denotation by an adjective or relative clause `C` narrows the
 restrictor, so that *tall student* is *student* and *tall*. -/
 def adjRestrict (d : Det α) (C : Set α) : Det α := fun A B ↦ d (A ∩ C) B
+
+@[simp] theorem innerNeg_innerNeg (d : Det α) : d.innerNeg.innerNeg = d := by
+  funext A B; simp [innerNeg]
+
+@[simp] theorem dual_dual (d : Det α) : d.dual.dual = d := by
+  funext A B; simp [dual, innerNeg]
+
+theorem innerNeg_compl (d : Det α) : dᶜ.innerNeg = d.innerNegᶜ := rfl
 
 end Det
 

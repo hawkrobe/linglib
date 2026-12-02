@@ -73,10 +73,10 @@ theorem Conservative.symm_iff_intersective (h : d.Conservative) : Std.Symm d ↔
   ⟨fun _ A B A' B' hAB ↦ by rw [h.iff_inter_inter, h.iff_inter_inter (A := A'), hAB],
     Intersective.symm⟩
 
-theorem Conservative.not_positiveStrong (h : d.Conservative) [Std.Symm d]
-    (hd : ∃ A B, ¬ d A B) : ¬ d.PositiveStrong := fun hs ↦
+theorem Conservative.not_refl (h : d.Conservative) [Std.Symm d]
+    (hd : ∃ A B, ¬ d A B) : ¬ Std.Refl d := fun hs ↦
   let ⟨_, _, hn⟩ := hd
-  hn (h.iff_inter_inter.2 (hs _))
+  hn (h.iff_inter_inter.2 (hs.refl _))
 
 /-- A smooth conservative determiner denotation is scope monotone. -/
 theorem Smooth.scopeMonotone (h : d.Smooth) (hC : d.Conservative) : d.ScopeMonotone := by
@@ -166,25 +166,27 @@ theorem Conservative.adjRestrict (h : d.Conservative) (C : Set α) :
 
 /-- Inclusion is the only reflexive antisymmetric conservative determiner denotation
 ([van-benthem-1984], Theorem 3.1.1). -/
-theorem Conservative.iff_subset (h : d.Conservative) (hR : d.PositiveStrong)
+theorem Conservative.iff_subset (h : d.Conservative) [Std.Refl d]
     [Std.Antisymm d] : d A B ↔ A ⊆ B := by
   refine ⟨fun hd ↦ ?_, fun hAB ↦ ?_⟩
   · have h₂ : d (A ∩ B) A := by
-      rw [h, Set.inter_eq_left.2 Set.inter_subset_left]; exact hR _
+      rw [h, Set.inter_eq_left.2 Set.inter_subset_left]; exact Std.Refl.refl _
     exact Set.inter_eq_left.1 (Std.Antisymm.antisymm _ _ ((h A B).1 hd) h₂).symm
-  · rw [h, Set.inter_eq_left.2 hAB]; exact hR A
+  · rw [h, Set.inter_eq_left.2 hAB]; exact Std.Refl.refl A
 
 /-- A reflexive transitive conservative determiner denotation is scope monotone, Zwarts's
 theorem ([van-benthem-1984], Theorem 4.1.1). -/
-theorem Conservative.scopeMonotone_of_trans (h : d.Conservative) (hR : d.PositiveStrong)
+theorem Conservative.scopeMonotone_of_trans (h : d.Conservative) [Std.Refl d]
     [IsTrans _ d] : d.ScopeMonotone :=
-  fun A B _ hB hd ↦ IsTrans.trans A B _ hd (by rw [h, Set.inter_eq_left.2 hB]; exact hR B)
+  fun A B _ hB hd ↦
+    IsTrans.trans A B _ hd (by rw [h, Set.inter_eq_left.2 hB]; exact Std.Refl.refl B)
 
 /-- A reflexive transitive conservative determiner denotation is restrictor antitone,
 Zwarts's theorem ([van-benthem-1984], Theorem 4.1.1). -/
-theorem Conservative.restrictorAntitone_of_trans (h : d.Conservative) (hR : d.PositiveStrong)
+theorem Conservative.restrictorAntitone_of_trans (h : d.Conservative) [Std.Refl d]
     [IsTrans _ d] : d.RestrictorAntitone :=
-  fun _ A _ hA hd ↦ IsTrans.trans A _ _ (by rw [h, Set.inter_eq_left.2 hA]; exact hR A) hd
+  fun _ A _ hA hd ↦
+    IsTrans.trans A _ _ (by rw [h, Set.inter_eq_left.2 hA]; exact Std.Refl.refl A) hd
 
 theorem ScopeMonotone.quasiReflexive (h : d.ScopeMonotone) (hC : d.Conservative) :
     d.QuasiReflexive :=
@@ -203,25 +205,24 @@ theorem satisfiesUniversals_iff : d.SatisfiesUniversals ↔ d.Conservative ∧ d
 /-- An irreflexive almost-connected conservative determiner denotation is scope antitone
 ([van-benthem-1984], Theorem 4.1.2). -/
 theorem Conservative.scopeAntitone_of_almostConnected (h : d.Conservative)
-    (hI : d.NegativeStrong) (hA : d.AlmostConnected) : d.ScopeAntitone := by
+    [Std.Irrefl d] (hA : d.AlmostConnected) : d.ScopeAntitone := by
   have : IsTrans _ dᶜ := ⟨fun A B C h₁ h₂ h₃ ↦ (hA A C B h₃).elim h₁ h₂⟩
-  simpa using (h.compl.scopeMonotone_of_trans hI).compl
+  have : Std.Refl dᶜ := ⟨Std.Irrefl.irrefl (r := d)⟩
+  simpa using h.compl.scopeMonotone_of_trans.compl
 
 /-- An irreflexive almost-connected conservative determiner denotation is restrictor monotone
 ([van-benthem-1984], Theorem 4.1.2). -/
 theorem Conservative.restrictorMonotone_of_almostConnected (h : d.Conservative)
-    (hI : d.NegativeStrong) (hA : d.AlmostConnected) : d.RestrictorMonotone := by
+    [Std.Irrefl d] (hA : d.AlmostConnected) : d.RestrictorMonotone := by
   have : IsTrans _ dᶜ := ⟨fun A B C h₁ h₂ h₃ ↦ (hA A C B h₃).elim h₁ h₂⟩
-  simpa using (h.compl.restrictorAntitone_of_trans hI).compl
-
-theorem negativeStrong_of_asymm [Std.Asymm d] : d.NegativeStrong :=
-  fun A hd ↦ Std.Asymm.asymm A A hd hd
+  have : Std.Refl dᶜ := ⟨Std.Irrefl.irrefl (r := d)⟩
+  simpa using h.compl.restrictorAntitone_of_trans.compl
 
 theorem Circular.quasiReflexive (h : d.Circular) [Std.Symm d] : d.QuasiReflexive :=
   fun A B hd ↦ h A B A hd (Std.Symm.symm A B hd)
 
-theorem Circular.symm (h : d.Circular) (hR : d.PositiveStrong) : Std.Symm d :=
-  ⟨fun A B hd ↦ h A A B (hR A) hd⟩
+theorem Circular.symm (h : d.Circular) [Std.Refl d] : Std.Symm d :=
+  ⟨fun A B hd ↦ h A A B (Std.Refl.refl A) hd⟩
 
 end Det
 

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.Quantifier.Conservative
 public import Linglib.Semantics.Quantifier.Basic
 
 /-!

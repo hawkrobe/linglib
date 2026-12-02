@@ -1,8 +1,6 @@
 module
 
 public import Linglib.Semantics.Quantifier.Defs
-public import Linglib.Semantics.Quantifier.Conservative
-public import Linglib.Semantics.Quantifier.Monotone
 public import Linglib.Semantics.Reference.Iota
 public import Mathlib.Order.CompleteLattice.Basic
 
@@ -18,8 +16,7 @@ restrictor `A` and a scope `B`, both sets of individuals:
 * `the A B` means that `A` has exactly one member and that member is in `B`.
 
 We prove how the four are related by negation, how each depends on the restrictor and on the
-scope, and which of the properties of determiner denotations defined in `Quantifier/Defs.lean`
-each one has.
+scope, and that each is conservative.
 
 The counting determiners, such as *most* and *few*, are in `Quantifier/Counting.lean`. The square
 of opposition of `every`, `no`, `some` and *not every* is in `Quantifier/Square.lean`.
@@ -247,33 +244,6 @@ theorem leftAntiAdditive_every : (every : Det α).LeftAntiAdditive :=
 theorem leftAntiAdditive_no : (no : Det α).LeftAntiAdditive :=
   fun _ _ _ ↦ Set.union_subset_iff
 
-/-! ### Left monotonicity and smoothness -/
-
-theorem upSE_some : (Det.some : Det α).UpSEMon := restrictorMonotone_some.upSE
-
-theorem upSW_some : (Det.some : Det α).UpSWMon := restrictorMonotone_some.upSW
-
-theorem downNW_every : (every : Det α).DownNWMon := restrictorAntitone_every.downNW
-
-theorem downNE_every : (every : Det α).DownNEMon := restrictorAntitone_every.downNE
-
-theorem downNW_no : (no : Det α).DownNWMon := restrictorAntitone_no.downNW
-
-theorem downNE_no : (no : Det α).DownNEMon := restrictorAntitone_no.downNE
-
-theorem downNE_some : (Det.some : Det α).DownNEMon :=
-  fun _ _ _ _ h ⟨x, hx⟩ ↦ ⟨x, h hx, hx.2⟩
-
-theorem smooth_some : (Det.some : Det α).Smooth := ⟨downNE_some, upSE_some⟩
-
-theorem upSE_every : (every : Det α).UpSEMon :=
-  fun _ _ _ _ h₂ h _ hx ↦ Classical.byContradiction fun hB ↦ hB (h (h₂ ⟨hx, hB⟩))
-
-theorem smooth_every : (every : Det α).Smooth := ⟨downNE_every, upSE_every⟩
-
-theorem coSmooth_no : (no : Det α).CoSmooth :=
-  ⟨downNW_no, fun _ _ _ _ h₂ h _ hx hB ↦ h (h₂ ⟨hx, hB⟩) hB⟩
-
 /-! ### Dependence on the scope
 
 `every A` and `Det.some A` are monotone in the scope and `no A` is antitone. `every A` commutes
@@ -397,7 +367,7 @@ theorem conservative_no : (no : Det α).Conservative := fun A B ↦
 A determiner denotation is a relation between sets. `every` is reflexive, transitive and
 antisymmetric; `Det.some` and `no` are symmetric. -/
 
-theorem positiveStrong_every : (every : Det α).PositiveStrong := fun _ ↦ subset_rfl
+instance refl_every : Std.Refl (every : Det α) := ⟨fun _ ↦ subset_rfl⟩
 
 instance isTrans_every : IsTrans _ (every : Det α) := ⟨fun _ _ _ h₁ h₂ ↦ h₁.trans h₂⟩
 
@@ -422,17 +392,6 @@ theorem quasiReflexive_some : (Det.some : Det α).QuasiReflexive :=
   fun _ _ ⟨x, hx⟩ ↦ ⟨x, hx.1, hx.1⟩
 
 theorem quasiUniversal_no : (no : Det α).QuasiUniversal := fun _ _ h _ hx ↦ absurd hx (h hx)
-
-/-! ### Barwise and Cooper's universals -/
-
-theorem satisfiesUniversals_some : (Det.some : Det α).SatisfiesUniversals :=
-  satisfiesUniversals_iff.2 ⟨conservative_some, scopeMonotone_some.rightContinuous⟩
-
-theorem satisfiesUniversals_every : (every : Det α).SatisfiesUniversals :=
-  satisfiesUniversals_iff.2 ⟨conservative_every, scopeMonotone_every.rightContinuous⟩
-
-theorem satisfiesUniversals_no : (no : Det α).SatisfiesUniversals :=
-  satisfiesUniversals_iff.2 ⟨conservative_no, scopeAntitone_no.rightContinuous⟩
 
 /-! ### Existential import
 
