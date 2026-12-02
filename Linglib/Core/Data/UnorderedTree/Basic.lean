@@ -32,10 +32,7 @@ grafting `B⁺` of a multiset of trees is well defined.
 * `UnorderedTree.cons`: adjoin a tree as a further child of the root, the transport of the list
   cons on children; it is left-commutative, so `Multiset.foldr` builds the constructor
   `UnorderedTree.node` on a multiset of children computably.
-* `UnorderedTree.induction_on`, `UnorderedTree.fold`: induction and recursion on a tree as a
-  label over a multiset of trees.
-* `UnorderedTree.para`: recursion in which each step also sees the children themselves, so that
-  subtree-sensitive functions are defined on the quotient with no invariance proof.
+* `UnorderedTree.induction_on`: induction on a tree as a label over a multiset of trees.
 
 ## References
 
@@ -54,7 +51,7 @@ def UnorderedTree (α : Type*) : Type _ := Quotient (RoseTree.isSetoid : Setoid 
 
 namespace UnorderedTree
 
-variable {α β γ : Type*}
+variable {α : Type*}
 
 /-- The canonical projection from ordered to nonplanar trees. -/
 def mk (t : RoseTree α) : UnorderedTree α := Quotient.mk _ t
@@ -90,14 +87,6 @@ def numLeaves : UnorderedTree α → Nat :=
 
 @[simp] theorem numLeaves_leaf (a : α) : (leaf a : UnorderedTree α).numLeaves = 1 := by
   simp
-
-/-- The number of vertices on a longest root-to-leaf path. -/
-def height : UnorderedTree α → Nat :=
-  Quotient.lift RoseTree.height (fun _ _ ↦ RoseTree.height_perm)
-
-@[simp] theorem height_mk (t : RoseTree α) : (mk t).height = t.height := rfl
-
-@[simp] theorem height_leaf (a : α) : (leaf a : UnorderedTree α).height = 1 := by simp
 
 /-! ### Destructors and node injectivity
 
@@ -189,11 +178,7 @@ theorem forest_inductionOn {motive : Multiset (UnorderedTree α) → Prop}
       exact ⟨c :: cs, rfl⟩
   exact h cs
 
-/-! ### Structural induction and recursion
-
-An unordered tree is a label over a multiset of unordered trees. `induction_on`, `fold` and
-`para` are the induction, recursion and paramorphism principles of that description; a function
-defined through them needs no proof of invariance under `RoseTree.Perm`. -/
+/-! ### Structural induction -/
 
 /-- Induction on an unordered tree proves `motive t` for all `t` from `motive (node a F)` given
 `motive c` for every child `c ∈ F`. -/
@@ -209,37 +194,6 @@ theorem induction_on {motive : UnorderedTree α → Prop} (t : UnorderedTree α)
       refine node a _ fun c hc ↦ ?_
       obtain ⟨c', hc', rfl⟩ := List.mem_map.1 (Multiset.mem_coe.1 hc)
       exact ih c' hc'
-
-/-- The catamorphism replaces each `node a F` by `f a` of the multiset of folded children. -/
-def fold (f : α → Multiset β → β) : UnorderedTree α → β :=
-  Quotient.lift (RoseTree.fold fun a bs ↦ f a bs) fun _ _ ↦
-    RoseTree.fold_perm fun a _ _ h ↦ congrArg (f a) (Multiset.coe_eq_coe.2 h)
-
-theorem fold_mk (f : α → Multiset β → β) (t : RoseTree α) :
-    fold f (mk t) = t.fold fun a bs ↦ f a bs := rfl
-
-@[simp] theorem fold_node (f : α → Multiset β → β) (a : α) (F : Multiset (UnorderedTree α)) :
-    fold f (node a F) = f a (F.map (fold f)) := by
-  induction F using forest_inductionOn with
-  | h cs => rw [node_mk_tree_list, fold_mk, RoseTree.fold_node, Multiset.map_coe, List.map_map]; rfl
-
-/-- The paramorphism passes `f a` each child together with its value. It is the `fold` into
-pairs whose first component rebuilds the subtree. -/
-def para (f : α → Multiset (UnorderedTree α × β) → β) (t : UnorderedTree α) : β :=
-  (t.fold fun a ps ↦ (node a (ps.map Prod.fst), f a ps)).2
-
-private theorem fst_fold_para (f : α → Multiset (UnorderedTree α × β) → β) (t : UnorderedTree α) :
-    (t.fold fun a ps ↦ (node a (ps.map Prod.fst), f a ps)).1 = t := by
-  induction t with
-  | node a F ih =>
-    rw [fold_node, Multiset.map_map]
-    exact congrArg (node a) ((Multiset.map_congr rfl ih).trans F.map_id')
-
-@[simp] theorem para_node (f : α → Multiset (UnorderedTree α × β) → β) (a : α)
-    (F : Multiset (UnorderedTree α)) :
-    para f (node a F) = f a (F.map fun t ↦ (t, para f t)) := by
-  rw [para, fold_node]
-  exact congrArg (f a) (Multiset.map_congr rfl fun t _ ↦ Prod.ext (fst_fold_para f t) rfl)
 
 /-! ### The destructors of a `node` -/
 
@@ -275,70 +229,5 @@ theorem numNodes_pos (t : UnorderedTree α) : 0 < t.numNodes :=
     rw [node_mk_tree_list, numNodes_mk, RoseTree.numNodes_node, Multiset.map_coe,
       Multiset.sum_coe, List.map_map]
     rfl
-
-/-! ### Height of a `node` -/
-
-theorem height_lt_of_mem (T : UnorderedTree α) (F : Multiset (UnorderedTree α))
-    (hT : T ∈ F) (a : α) : T.height < (node a F).height := by
-  induction F using forest_inductionOn with
-  | h ps =>
-    obtain ⟨c, hc, rfl⟩ := List.mem_map.1 (Multiset.mem_coe.1 hT)
-    rw [node_mk_tree_list]
-    exact RoseTree.height_lt_of_mem (t := RoseTree.node a ps) hc
-
-/-! ### Functoriality -/
-
-/-- Relabel every vertex of a nonplanar tree. -/
-def map (f : α → β) : UnorderedTree α → UnorderedTree β :=
-  Quotient.map (RoseTree.map f)
-    (fun _ _ ↦ RoseTree.Perm.map f)
-
-theorem map_mk (f : α → β) (t : RoseTree α) :
-    map f (mk t) = mk (RoseTree.map f t) := rfl
-
-theorem map_leaf (f : α → β) (a : α) :
-    map f (leaf a) = leaf (f a) := by
-  show map f (mk (RoseTree.leaf a)) = mk (RoseTree.leaf (f a))
-  rw [map_mk, RoseTree.map_leaf]
-
-@[simp] theorem map_id (t : UnorderedTree α) : map id t = t :=
-  Quotient.inductionOn t fun p ↦ congrArg mk p.map_id
-
-theorem map_map (f : α → β) (g : β → γ) (t : UnorderedTree α) :
-    map g (map f t) = map (g ∘ f) t :=
-  Quotient.inductionOn t fun p ↦ congrArg mk (p.map_map g f)
-
-theorem map_node (f : α → β) (a : α) (cs : Multiset (UnorderedTree α)) :
-    map f (node a cs) = node (f a) (cs.map (map f)) := by
-  refine forest_inductionOn cs fun ps ↦ ?_
-  rw [node_mk_tree_list, map_mk, RoseTree.map_node,
-    show (Multiset.ofList (ps.map mk)).map (map f)
-        = Multiset.ofList ((ps.map (RoseTree.map f)).map mk) by
-      simp [List.map_map, Function.comp_def, map_mk],
-    node_mk_tree_list]
-
-@[simp] theorem value_map (f : α → β) (t : UnorderedTree α) : (map f t).value = f t.value :=
-  Quotient.inductionOn t fun p ↦ RoseTree.value_map f p
-
-theorem map_injective {f : α → β} (hf : Function.Injective f) : Function.Injective (map f) := by
-  cases isEmpty_or_nonempty α with
-  | inl h => exact fun t _ _ ↦ (h.false t.value).elim
-  | inr _ =>
-    obtain ⟨g, hg⟩ := hf.hasLeftInverse
-    exact Function.LeftInverse.injective (g := map g) fun t ↦ by
-      rw [map_map, hg.comp_eq_id, map_id]
-
-/-! ### Counting interactions -/
-
-@[simp] theorem numNodes_map (f : α → β) (t : UnorderedTree α) :
-    (map f t).numNodes = t.numNodes :=
-  Quotient.inductionOn t (RoseTree.numNodes_map f)
-
-@[simp] theorem height_map (f : α → β) (t : UnorderedTree α) : (map f t).height = t.height :=
-  Quotient.inductionOn t (RoseTree.height_map f)
-
-@[simp] theorem numLeaves_map (f : α → β) (t : UnorderedTree α) :
-    (map f t).numLeaves = t.numLeaves :=
-  Quotient.inductionOn t (RoseTree.numLeaves_map f)
 
 end UnorderedTree

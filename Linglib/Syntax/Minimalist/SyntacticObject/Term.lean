@@ -13,7 +13,6 @@ public import Mathlib.Algebra.Order.Monoid.Multiset
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Group.Nat
 public import Linglib.Core.Data.UnorderedTree.Basic
-public import Linglib.Core.Data.UnorderedTree.Subtree
 public import Linglib.Syntax.Minimalist.SyntacticObject.Tree
 public import Linglib.Syntax.Minimalist.SyntacticObject.Build
 
@@ -244,20 +243,23 @@ theorem immediatelyContains_iff_mem_children :
       Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
     exact (or_congr toUnorderedTree_inj toUnorderedTree_inj).symm
 
-@[simp] theorem map_toUnorderedTree_terms (s : SyntacticObject α) :
-    s.terms.map toUnorderedTree = UnorderedTree.subtrees s.toUnorderedTree := by
-  induction s using FreeCommMagma.inductionOn with
-  | of a => rw [terms_of, Multiset.map_singleton, toUnorderedTree_of, UnorderedTree.subtrees_leaf]
-  | mul l r ihl ihr =>
-    rw [terms_mul, Multiset.map_cons, Multiset.map_add, ihl, ihr, toUnorderedTree_mul,
-      UnorderedTree.subtrees_node_pair]
-
-theorem toUnorderedTree_mem_subtrees {S U : SyntacticObject α} :
-    S.toUnorderedTree ∈ U.toUnorderedTree.subtrees ↔ S ∈ U.terms := by
-  rw [← map_toUnorderedTree_terms, Multiset.mem_map_of_injective toUnorderedTree_injective]
+/-- The terms of a planar object, as trees, are the subtrees of its tree. -/
+theorem _root_.Minimalist.PlanarSyntacticObject.map_toUnorderedTree_terms
+    (p : PlanarSyntacticObject α) :
+    p.toSyntacticObject.terms.map toUnorderedTree =
+      ↑(p.toRoseTree.subtrees.map UnorderedTree.mk) := by
+  induction p using FreeMagma.recOnMul with
+  | ih1 a => rfl
+  | ih2 l r ihl ihr =>
+    rw [PlanarSyntacticObject.toSyntacticObject_mul, terms_mul, Multiset.map_cons,
+      Multiset.map_add, ihl, ihr, ← PlanarSyntacticObject.toSyntacticObject_mul,
+      PlanarSyntacticObject.toUnorderedTree_toSyntacticObject]
+    simp
 
 theorem card_terms (s : SyntacticObject α) : s.terms.card = s.toUnorderedTree.numNodes := by
-  rw [← UnorderedTree.card_subtrees, ← map_toUnorderedTree_terms, Multiset.card_map]
+  induction s using FreeCommMagma.inductionOn with
+  | of a => simp
+  | mul l r ihl ihr => simp [ihl, ihr, Multiset.insert_eq_cons]
 
 /-- The terms of a term, one per vertex, are among the terms of the object. -/
 theorem terms_le_terms (h : y ∈ x.terms) : y.terms ≤ x.terms := by

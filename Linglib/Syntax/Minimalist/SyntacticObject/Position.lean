@@ -147,10 +147,8 @@ theorem immediatelyContains_termAt :
 /-- The term at a position contains or equals the terms at the positions below it. -/
 theorem containsOrEq_termAt : ContainsOrEq (t.termAt p) y ↔ ∃ q, p ≤ q ∧ t.termAt q = y := by
   rw [← mem_terms, ← Multiset.mem_map_of_injective SyntacticObject.toUnorderedTree_injective,
-      map_toUnorderedTree_terms,
-    toUnorderedTree_termAt, UnorderedTree.subtrees_mk]
-  simp only [unorderedSubtrees_eq_map, Multiset.mem_coe, List.mem_map, mem_subtrees,
-    Positions.isSubtree_subtree]
+    termAt, PlanarSyntacticObject.map_toUnorderedTree_terms, toRoseTree_planarTermAt]
+  simp only [Multiset.mem_coe, List.mem_map, mem_subtrees, Positions.isSubtree_subtree]
   constructor
   · rintro ⟨s, ⟨q, hpq, rfl⟩, hsy⟩
     exact ⟨q, hpq, SyntacticObject.toUnorderedTree_injective (toUnorderedTree_termAt.trans hsy)⟩
@@ -166,11 +164,10 @@ variable (t) in
 theorem terms_eq_map_termAt :
     t.toSyntacticObject.terms = (Finset.univ : Finset t.toRoseTree.Positions).val.map t.termAt := by
   apply Multiset.map_injective SyntacticObject.toUnorderedTree_injective
-  rw [map_toUnorderedTree_terms, Multiset.map_map,
+  rw [PlanarSyntacticObject.map_toUnorderedTree_terms, Multiset.map_map,
     show SyntacticObject.toUnorderedTree ∘ t.termAt = UnorderedTree.mk ∘ Positions.subtree from
-      funext fun _ ↦ toUnorderedTree_termAt, toUnorderedTree_toSyntacticObject]
-  rw [← Multiset.map_map, Positions.map_subtree_univ, UnorderedTree.subtrees_mk,
-    unorderedSubtrees_eq_map, Multiset.map_coe]
+      funext fun _ ↦ toUnorderedTree_termAt,
+    ← Multiset.map_map, Positions.map_subtree_univ, Multiset.map_coe]
 
 variable (t) in
 theorem count_terms [DecidableEq α]
