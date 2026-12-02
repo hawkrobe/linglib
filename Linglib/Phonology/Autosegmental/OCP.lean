@@ -13,19 +13,27 @@ public import Linglib.Phonology.Autosegmental.TwoTier
 # OCP-merging collapse of autosegmental representations
 
 Merging melody nodes moves the positions of the melody tier along a monotone map.
-`X.repoint m w f` reads melody tier `m` as the word `w`, moves each of its positions `p` to
-`f p`, and [carries the links along](##Autosegmental.AR.link_repoint), so a merged node keeps
-every line of the nodes merged into it, and a monotone repointing
-[preserves the NCC](##Autosegmental.AR.NoCrossing.repoint). `AR.collapse m` is the repointing
-that destutters the tier word (`OCP.collapse`) through the run index `runIdx`, merging every run
-of identical melody nodes; a melody `Hⁿ` collapses to one `H` linked to `n` timing slots. The
-collapse [is OCP-clean](##Autosegmental.AR.isCleanAt_collapse), and collapsing a clean tier
-[changes nothing](##Autosegmental.AR.IsCleanAt.collapse_eq). On two tiers the collapse of the
-upper tier [repoints each line](##Autosegmental.AR.link_collapse_upper_lower) through the run
-index of that tier. Collapsing a realization `(w.map g₀).prod`
-merges every run of its melody. Jardine and Heinz instead merge only at the seam of each
-concatenation (`Autosegmental/MergeAR.lean`), and the two agree when the primitives are
-OCP-clean, as in Jardine's tonal realization.
+`X.repoint m w f` reads melody tier `m` as the word `w` and moves each of its positions `p` to
+`f p`, the lines following the positions they join, so a merged node keeps every line of the
+nodes merged into it, and a monotone repointing preserves the No-Crossing Constraint.
+`X.collapse m` is the repointing that destutters the tier word through its run index, merging
+every run of identical melody nodes; a melody `Hⁿ` collapses to one `H` linked to `n` timing
+slots.
+
+## Main definitions
+
+* `Autosegmental.AR.repoint`: a tier read as another word, its positions moved along a map.
+* `Autosegmental.AR.IsCleanAt`: the OCP at one tier of a representation.
+* `Autosegmental.AR.collapse`: the fusion of every run of identical nodes on one tier.
+
+## Main results
+
+* `Autosegmental.AR.NoCrossing.repoint`: a monotone repointing preserves the No-Crossing
+  Constraint.
+* `Autosegmental.AR.isCleanAt_collapse`, `Autosegmental.AR.IsCleanAt.collapse_eq`: the collapse
+  is clean at the collapsed tier, and collapsing a clean tier changes nothing.
+* `Autosegmental.AR.link_collapse_upper_lower`: on two tiers, collapsing the upper tier moves
+  each line through the run index of that tier.
 
 ## References
 
@@ -120,9 +128,9 @@ theorem IsCleanAt.repointIdx_runIdx (h : X.IsCleanAt m) {i : ι} {p : ℕ}
 /-- The **OCP-merging collapse** of melody tier `m` merges every run of identical melody nodes,
 repointing the tier through its run index. -/
 def collapse : AR τ :=
-  X.repoint m (OCP.collapse (X.word m)) fun _ hp ↦ runIdx_lt_collapse_length _ hp
+  X.repoint m ((X.word m).destutter (· ≠ ·)) fun _ hp ↦ runIdx_lt_length_destutter _ hp
 
-@[simp] theorem word_collapse_self : (X.collapse m).word m = OCP.collapse (X.word m) :=
+@[simp] theorem word_collapse_self : (X.collapse m).word m = (X.word m).destutter (· ≠ ·) :=
   word_repoint_self ..
 
 @[simp] theorem word_collapse_of_ne {i : ι} (h : i ≠ m) : (X.collapse m).word i = X.word i :=
@@ -138,7 +146,7 @@ theorem link_collapse {i j : ι} {r s : ℕ} :
 
 /-- The collapse is OCP-clean at the collapsed tier. -/
 theorem isCleanAt_collapse : (X.collapse m).IsCleanAt m := by
-  simpa [IsCleanAt] using isClean_collapse (X.word m)
+  simpa [IsCleanAt] using List.isChain_destutter (· ≠ ·) (X.word m)
 
 /-- The collapse preserves the NCC, since it repoints links monotonically. -/
 theorem NoCrossing.collapse (h : X.NoCrossing) : (X.collapse m).NoCrossing :=
@@ -148,7 +156,7 @@ theorem NoCrossing.collapse (h : X.NoCrossing) : (X.collapse m).NoCrossing :=
 theorem IsCleanAt.collapse_eq (h : X.IsCleanAt m) : X.collapse m = X := by
   refine ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
   · rcases eq_or_ne i m with rfl | hi
-    · exact (word_collapse_self X i).trans h.collapse_eq
+    · exact (word_collapse_self X i).trans (List.destutter_of_isChain _ _ h)
     · exact word_collapse_of_ne X m hi
   · rw [link_collapse]
     constructor

@@ -359,9 +359,7 @@ theorem isNonCrossing_lines_mul {i j : ι} (hX : IsNonCrossing (X.lines i j : Se
     · have := hY h₁ h₂ (by omega)
       omega
 
-/-- Concatenation preserves the No-Crossing Constraint. With `NoCrossing.repoint` under the
-merge this gives the inductive step of [jardine-heinz-2015]'s Theorem 4 for their merging
-concatenation, `MergeAR.noCrossing_toAR_mul`. -/
+/-- Concatenation preserves the No-Crossing Constraint. -/
 theorem NoCrossing.mul (hX : X.NoCrossing) (hY : Y.NoCrossing) : (X * Y).NoCrossing :=
   fun i j ↦ isNonCrossing_lines_mul (hX i j) (hY i j)
 

@@ -212,6 +212,23 @@ variable [DecidableEq α]
 theorem ocp_eq_zero_iff {w : List α} : ocp w = 0 ↔ OCP.IsClean w :=
   ofForbiddenPairs_eq_zero_iff
 
+/-- Fusing each run of identical elements removes one element for each violation of the OCP. -/
+theorem ocp_add_length_destutter (w : List α) :
+    ocp w + (w.destutter (· ≠ ·)).length = w.length := by
+  induction w with
+  | nil => simp
+  | cons a w ih =>
+    rcases w with _ | ⟨b, w⟩
+    · simp
+    · rw [List.destutter_cons'] at ih
+      rw [ocp_cons_cons, List.destutter_cons_cons]
+      by_cases h : a = b
+      · subst h
+        simp only [ne_eq, not_true_eq_false, ite_true, ite_false, List.length_cons] at ih ⊢
+        omega
+      · simp only [h, ne_eq, not_false_eq_true, ite_true, ite_false, List.length_cons] at ih ⊢
+        omega
+
 /-- An injective relabelling of the elements preserves the OCP's violations, as
 `List.map_destutter_ne` preserves the fusion of identical neighbours. -/
 theorem ocp_map_of_injective [DecidableEq β] {f : β → α} (hf : Function.Injective f)
