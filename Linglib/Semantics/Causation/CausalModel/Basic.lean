@@ -1,349 +1,177 @@
 module
 
-public import Linglib.Core.Relation.ReflTransGen
-public import Linglib.Core.Order.BoundedComplete
-public import Linglib.Semantics.Causation.CausalModel.Defs
-public import Mathlib.Order.Concept
+public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.Data.Finset.Update
+public import Linglib.Core.Data.Part
+public import Linglib.Core.Order.WellFoundedFixedPoint
 
 /-!
-# Counterfactuals in a causal model
+# Causal models
 
-This file develops the logic of interventions in an acyclic causal model. The solution of a
-submodel is the world an intervention brings about, and read as a counterfactual, the value a
-variable would have had, had the intervened variables been held at their values. Galles and Pearl
-show that these counterfactuals satisfy composition, effectiveness and reversibility, and that in
-a recursive model the first two are complete; all three hold here. Completeness is stated for
-potential responses, functions giving the values of the variables under each intervention in each
-context: one that satisfies effectiveness and composition, and in which a variable held against
-all the others reads only its parents in a well-founded graph, is the solution of the submodels
-of exactly one model on that graph (`CausalModel.potentialResponseEquiv`). A submodel is itself
-an acyclic model, so each law is stated once, for an arbitrary model. An observation is a
-situation, a partial assignment of values, and picks out the contexts whose actual world agrees
-with it; conditioning a counterfactual on evidence restricts it to them.
+This file defines causal models in the sense of Halpern and Pearl. A causal model has a type `U`
+of exogenous contexts, a value type `α v` for each endogenous variable `v`, a directed graph on
+the variables (mathlib's `Digraph`), and for each variable a structural equation that gives its
+value from the context and the values of its parents in the graph. When the graph is well founded,
+every context determines exactly one assignment that satisfies the equations, `CausalModel.solve`.
+
+The solution is characterized as the unique fixed point of one round of the equations, and it is
+reached by iterating that round from any assignment once per rank of a ranking of the graph, which
+is how a finite model computes it.
 
 ## Main definitions
 
-* `CausalModel.contexts`: the contexts in which an observation holds
-* `CausalModel.Entails`: what holds in every context in which an observation holds
+* `CausalModel U V α`: exogenous contexts `U`, a graph, and structural equations
+* `CausalModel.IsAcyclic`: the graph is well founded
+* `CausalModel.ContextAtRoots`: only the roots read the context
+* `CausalModel.step`: one round of the equations
+* `CausalModel.solve`: the solution in a context
+* `[c ← x, d ← y]`: the partial assignment settling `c` and `d`, an observation or an
+  intervention, scoped in `CausalModel`
 
 ## Main results
 
-* `CausalModel.solve_intervene_of_eq_some`: effectiveness
-* `CausalModel.solve_intervene_eq_iff`: consistency, which in a submodel is composition
-* `CausalModel.mem_contexts_iff_solve_intervene`: an observation holds in a context exactly when
-  holding it there changes nothing
-* `CausalModel.contexts_eq_lowerPolar`: the contexts of an observation are the lower polar of its
-  facts, so that entailment is the closure of the polar pair
-* `CausalModel.solve_intervene_of_not_reflTransGen`: an intervention leaves every variable that
-  no intervened variable is an ancestor of as it was
-* `CausalModel.solve_eq_of_solve_intervene_of_solve_intervene`: reversibility
+* `CausalModel.isFixedPt_solve`, `CausalModel.eq_solve_of_isFixedPt`: the solution is the unique
+  fixed point of `step`
+* `CausalModel.solve_eq_iterate`, `CausalModel.solve_eq_iterate_card`: iterating `step` past a
+  ranking of the graph reaches it, so in a finite model `decide` evaluates the solution
+  (`CausalModel.decidableEqSolve`)
 
 ## Implementation notes
 
-Galles and Pearl state composition as the claim that holding a variable at the value it takes
-under an intervention changes nothing. In the submodel of that intervention this is consistency,
-and it needs no statement of its own.
+An equation reads the whole assignment, and `dependsOn_eqn` says that it only reads the parents
+(mathlib's `DependsOn`), so equations are written without the parents' subtype. For a finite
+inductive type of variables the default proof of `dependsOn_eqn` discharges it. The graph is data,
+the edges a paper draws, and bounds what an equation may read rather than recording what it does
+read. The solution is `WellFounded.fixedPoint` of `step`, whose construction fills the
+coordinates an equation ignores arbitrarily, hence `[∀ v, Nonempty (α v)]`.
 
-An observation is a situation in the sense of Schulz and Nadathur, a function to values or the
-undetermined value, mathlib's partial values `∀ v, Part (α v)`, and one situation extends another
-(a supersituation) in the pointwise order of `Part`, `Part.pi_le_iff`. An intervention is a
-situation too, the facts it holds, and `[c ← x]` is its case for one variable. The contexts of an
-observation are the subteam of Barbero and Sandu: conditioning on it filters contexts, where an
-intervention changes the model.
+A concrete model in a study is written to one recipe. The exogenous context is a structure whose
+fields name what the paper leaves to the world (`structure Context where match : Bool`, with
+`deriving DecidableEq, Fintype, Inhabited, Repr`), never a positional tuple. The edges are a
+`Finset (V × V)` (`def edges : Finset (V × V) := {(.match, .fire)}`) with `graph :=
+⟨fun w v ↦ (w, v) ∈ edges⟩`, adjacency is decided by `fun w v ↦ inferInstanceAs (Decidable
+((w, v) ∈ edges))`, and acyclicity by `Finite.wellFounded_of_irrefl_transGen (by decide)`.
+Interventions are written `M[c ← x]`, partial assignments `[c ← x, d ← y]`, and updates of a named
+assignment `Function.update s c (Part.some x)`. A theorem quantifying over assignments or
+settlements (necessity, sufficient sets) is proved structurally through the equations rather than by
+`decide`, which enumerates them.
 
 ## References
 
-* [galles-pearl-1998]
-* [halpern-2000]
-* [schulz-2011]
-* [nadathur-2023-implicatives]
-* [barbero-sandu-2021]
+* [halpern-pearl-2005]
+* [pearl-2000]
+* [bongers-forre-peters-mooij-2021]
 -/
 
 @[expose] public section
 
+/-- A causal model is a directed graph on the variables `V` with a structural equation at each
+variable. The equation gives the variable's value in `α v` from an exogenous context in `U` and
+the values of the variable's parents, the sources of its incoming edges. -/
+structure CausalModel (U V : Type*) (α : V → Type*) where
+  /-- The causal graph, with an edge from `w` to `v` when `v`'s equation may read `w`. -/
+  graph : Digraph V
+  /-- The structural equation of each variable, read in a context. -/
+  eqn : ∀ v, U → (∀ w, α w) → α v
+  /-- Each equation reads only the variable's parents. For a finite inductive type of variables
+  whose equations match on the variable, the default proof rewrites each variable an equation
+  reads by the hypothesis, deciding that it is a parent. -/
+  dependsOn_eqn : ∀ v u, DependsOn (eqn v u) {w | graph.Adj w v} := by
+    intro v u x y h; cases v <;> simp (disch := decide) [h]
+
 namespace CausalModel
 
-open Relation
+variable {U V : Type*} {α : V → Type*} (M : CausalModel U V α)
 
-variable {U V : Type*} {α : V → Type*} {M : CausalModel U V α}
+/-- A model is acyclic, or recursive, when its graph is well founded. -/
+abbrev IsAcyclic : Prop := WellFounded M.graph.Adj
 
-section Intervention
+/-- The context reaches a model only at its roots when the equation of every variable with a
+parent gives the same value in every context, as in the dynamics of Schulz and Nadathur, whose
+inner variables are truth functions of their parents. -/
+class ContextAtRoots : Prop where
+  eqn_eq_of_adj {v w : V} : M.graph.Adj w v → ∀ u u' y, M.eqn v u y = M.eqn v u' y
 
-variable [∀ v, Nonempty (α v)] [hM : M.IsAcyclic] {s : ∀ v, Part (α v)}
-  [∀ v, Decidable (s v).Dom] {u : U} {v : V}
+theorem IsAcyclic.of_depth (depth : V → ℕ) (h : ∀ {w v}, M.graph.Adj w v → depth w < depth v) :
+    M.IsAcyclic :=
+  RelHomClass.wellFounded (⟨depth, h⟩ : M.graph.Adj →r (· < ·)) wellFounded_lt
 
-/-- Effectiveness: an intervention holds in the world it brings about. -/
-theorem solve_intervene_of_eq_some {x : α v} (h : s v = Part.some x) :
-    (M.intervene s).solve u v = x := by
-  rw [solve_apply, intervene_eqn_of_eq_some h]
+/-- `[c ← x]` is the partial assignment settling `c` to `x` and leaving every other variable
+open, in the notation of Halpern and Pearl; `[c ← x, d ← y]` settles both. It serves as an
+observation. -/
+scoped syntax (name := partialAssignment) "[" (term " ← " term),+ "]" : term
 
-theorem solve_intervene_of_eq_bot (h : s v = ⊥) :
-    (M.intervene s).solve u v = M.eqn v u ((M.intervene s).solve u) := by
-  rw [solve_apply, intervene_eqn_of_eq_bot h]
+macro_rules (kind := partialAssignment)
+  | `([$c ← $x]) => `(Function.update ⊥ $c (Part.some $x))
+  | `([$c ← $x, $[$cs ← $xs],*]) => `(Function.update [$[$cs ← $xs],*] $c (Part.some $x))
 
-@[simp] theorem solve_intervene_singleton_self [DecidableEq V] (c : V) (a : α c) :
-    M[c ← a].solve u c = a :=
-  solve_intervene_of_eq_some (Function.update_self ..)
+/-- `M.step u y` applies the equations once in the context `u`, each variable taking the value its
+equation gives to `y`. -/
+def step (u : U) (y : ∀ v, α v) : ∀ v, α v :=
+  fun v ↦ M.eqn v u y
 
-/-- Consistency: an intervention changes nothing exactly when the actual world already gives its
-variables their values. In the submodel of another intervention this is composition. -/
-theorem solve_intervene_eq_iff :
-    (M.intervene s).solve u = M.solve u ↔ s ≤ fun v ↦ Part.some (M.solve u v) := by
-  refine ⟨fun h ↦ Part.pi_le_iff.2 fun v hv ↦ ?_,
-    fun h ↦ (eq_solve_of_isFixedPt (funext fun v ↦ ?_)).symm⟩
-  · have hs : s v = Part.some ((s v).get hv) := (Part.some_get hv).symm
-    rw [hs, ← h, solve_intervene_of_eq_some hs]
-  · by_cases hv : (s v).Dom
-    · have hs : s v = Part.some (M.solve u v) := Part.pi_le_iff.1 h v hv
-      rw [step_apply, intervene_eqn_of_eq_some hs]
-    · rw [step_apply, intervene_eqn_of_eq_bot (Part.eq_none_iff'.2 hv), ← solve_apply]
+variable {M}
 
-theorem solve_intervene_singleton_eq_iff [DecidableEq V] {c : V} {a : α c} :
-    M[c ← a].solve u = M.solve u ↔ M.solve u c = a := by
-  rw [solve_intervene_eq_iff, update_le_iff]
-  exact ⟨fun h ↦ (Part.some_le_some.1 h.1).symm,
-    fun h ↦ ⟨Part.some_le_some.2 h.symm, fun _ _ ↦ bot_le⟩⟩
+theorem step_apply (u : U) (y : ∀ v, α v) (v : V) : M.step u y v = M.eqn v u y := rfl
 
-/-- Intervening only on variables that are not ancestors of `v` leaves `v` as it was, so every
-ordering of the variables along the graph is a causal ordering in the sense of Galles and
-Pearl. -/
-theorem solve_intervene_of_not_reflTransGen
-    (h : ∀ c, (s c).Dom → ¬ ReflTransGen M.graph.Adj c v) :
-    (M.intervene s).solve u v = M.solve u v :=
-  WellFounded.fixedPoint_congr (hr := hM) (dependsOn_step (M := M.intervene s) u)
-    (dependsOn_step u) fun w hw _ ↦
-      intervene_eqn_of_eq_bot (Part.eq_none_iff'.2 fun hd ↦ h w hd hw) _ _
+theorem dependsOn_step (u : U) (v : V) : DependsOn (M.step u · v) {w | M.graph.Adj w v} :=
+  M.dependsOn_eqn v u
 
-theorem solve_intervene_singleton_of_not_reflTransGen [DecidableEq V] {c : V}
-    (h : ¬ ReflTransGen M.graph.Adj c v) (a : α c) : M[c ← a].solve u v = M.solve u v :=
-  solve_intervene_of_not_reflTransGen fun w hw hwv ↦ by
-    obtain rfl | hne := eq_or_ne w c
-    · exact h hwv
-    · simp [Function.update_of_ne hne] at hw
+section Solve
 
-/-- Reversibility: if holding `w` at `b` gives `y` the value `a` and holding `y` at `a` gives `w`
-the value `b`, then `y` has the value `a` without either intervention. One of the two variables is
-not an ancestor of the other, so one intervention leaves the other variable as it was. -/
-theorem solve_eq_of_solve_intervene_of_solve_intervene [DecidableEq V] {y w : V} (hyw : y ≠ w)
-    {a : α y} {b : α w} (hy : M[w ← b].solve u y = a) (hw : M[y ← a].solve u w = b) :
-    M.solve u y = a := by
-  by_cases hwy : ReflTransGen M.graph.Adj w y
-  · have hyw' : ¬ ReflTransGen M.graph.Adj y w := fun h ↦
-      hyw (h.antisymm (fun _ h ↦ _root_.asymm h h) hwy)
-    rw [solve_intervene_singleton_of_not_reflTransGen hyw'] at hw
-    rwa [solve_intervene_singleton_eq_iff.2 hw] at hy
-  · rwa [solve_intervene_singleton_of_not_reflTransGen hwy] at hy
+variable (M) [∀ v, Nonempty (α v)] [hM : M.IsAcyclic]
 
-end Intervention
+/-- The solution of the model in the context `u`, the unique assignment satisfying every
+equation. -/
+noncomputable def solve (u : U) : ∀ v, α v :=
+  hM.fixedPoint (M.step u)
 
-section Observation
+/-- The solution satisfies the equations. -/
+theorem isFixedPt_solve (u : U) : Function.IsFixedPt (M.step u) (M.solve u) :=
+  hM.isFixedPt_fixedPoint (dependsOn_step u)
 
-variable [∀ v, Nonempty (α v)] [M.IsAcyclic] {s : ∀ v, Part (α v)} {u : U}
+variable {M}
 
-variable (M) in
-/-- `M.contexts s` is the set of contexts in which the observation `s` holds, those whose actual
-world gives every variable `s` settles the value `s` settles it to. A counterfactual conditioned
-on `s` is evaluated over these contexts. -/
-def contexts (s : ∀ v, Part (α v)) : Set U := {u | s ≤ fun v ↦ Part.some (M.solve u v)}
+/-- An assignment satisfying the equations is the solution. -/
+theorem eq_solve_of_isFixedPt {u : U} {x : ∀ v, α v} (hx : Function.IsFixedPt (M.step u) x) :
+    x = M.solve u :=
+  WellFounded.eq_fixedPoint_of_isFixedPt (dependsOn_step u) hx
 
-@[simp] theorem contexts_bot : M.contexts ⊥ = Set.univ :=
-  Set.eq_univ_of_forall fun _ _ ↦ bot_le
+theorem isFixedPt_iff_eq_solve {u : U} {x : ∀ v, α v} :
+    Function.IsFixedPt (M.step u) x ↔ x = M.solve u :=
+  WellFounded.isFixedPt_iff_eq_fixedPoint (dependsOn_step u)
 
-theorem contexts_anti : Antitone M.contexts := fun _ _ h _ hu ↦ h.trans hu
+theorem solve_apply (u : U) (v : V) : M.solve u v = M.eqn v u (M.solve u) :=
+  WellFounded.fixedPoint_apply (dependsOn_step u) v
 
-theorem mem_contexts_iff : u ∈ M.contexts s ↔ ∀ v x, s v = Part.some x → M.solve u v = x :=
-  ⟨fun h v _ hx ↦ (Part.some_le_some.1 (hx ▸ h v)).symm,
-    fun h v x hx ↦ Part.mem_some_iff.2 (h v x (Part.eq_some_iff.2 hx)).symm⟩
+/-- Iterating the equations from any assignment past a ranking of the graph reaches the
+solution. -/
+theorem solve_eq_iterate (r : M.graph.Adj →r ((· < ·) : ℕ → ℕ → Prop)) {n : ℕ}
+    (hn : ∀ v, r v < n) (u : U) (x : ∀ v, α v) : M.solve u = (M.step u)^[n] x :=
+  WellFounded.fixedPoint_eq_iterate (dependsOn_step u) r hn x
 
-/-- Holding and observing: an observation holds in a context exactly when holding it there changes
-nothing. -/
-theorem mem_contexts_iff_solve_intervene [∀ v, Decidable (s v).Dom] :
-    u ∈ M.contexts s ↔ (M.intervene s).solve u = M.solve u :=
-  solve_intervene_eq_iff.symm
+/-- In a finite model, iterating the equations once per variable reaches the solution. -/
+theorem solve_eq_iterate_card [Fintype V] (u : U) (x : ∀ v, α v) :
+    M.solve u = (M.step u)^[Fintype.card V] x :=
+  WellFounded.fixedPoint_eq_iterate_card (dependsOn_step u) x
 
-theorem mem_contexts_update [DecidableEq V] (hu : u ∈ M.contexts s) {c : V} {x : α c}
-    (hx : M.solve u c = x) : u ∈ M.contexts (Function.update s c (Part.some x)) :=
-  update_le_iff.2 ⟨by rw [hx], fun v _ ↦ hu v⟩
+/-- In a finite model the value of the solution at a variable is decided by iterating the
+equations. It takes priority over the value type's own decidable equality, which cannot evaluate
+`solve`. -/
+instance (priority := high) decidableEqSolve [Fintype V] [∀ v, Inhabited (α v)]
+    [∀ v, DecidableEq (α v)] (u : U) (v : V) (x : α v) : Decidable (M.solve u v = x) :=
+  decidable_of_iff ((M.step u)^[Fintype.card V] default v = x) <| by
+    rw [solve_eq_iterate_card u default]
 
-/-- Settling a variable the observation leaves open keeps the contexts whose actual world gives it
-that value. -/
-theorem contexts_update [DecidableEq V] {c : V} (hc : s c = ⊥) (x : α c) :
-    M.contexts (Function.update s c (Part.some x)) =
-      (fun u ↦ M.solve u c) ⁻¹' {x} ∩ M.contexts s := by
-  ext u
-  refine ⟨fun h ↦ ?_, fun h ↦ mem_contexts_update h.2 h.1⟩
-  obtain ⟨h₁, h₂⟩ := update_le_iff.1 h
-  exact ⟨(Part.some_le_some.1 h₁).symm, fun v ↦
-    if hv : v = c then by subst hv; exact hc ▸ bot_le else h₂ v hv⟩
+/-- In a finite model, whether the solutions of two models agree at a variable is decided by
+iterating the equations of both. -/
+instance (priority := high + 1) decidableEqSolveSolve [Fintype V] [∀ v, Inhabited (α v)]
+    [∀ v, DecidableEq (α v)] (N : CausalModel U V α) [N.IsAcyclic] (u u' : U) (v : V) :
+    Decidable (M.solve u v = N.solve u' v) :=
+  decidable_of_iff ((M.step u)^[Fintype.card V] default v =
+      (N.step u')^[Fintype.card V] default v) <| by
+    rw [solve_eq_iterate_card u default, solve_eq_iterate_card u' default]
 
-/-! ### Entailment over contexts -/
-
-variable (M) in
-/-- `M.Holds u p` says that the fact `p`, a variable with a value, holds in the actual world of the
-context `u`. -/
-def Holds (u : U) (p : Σ v, α v) : Prop := M.solve u p.1 = p.2
-
-omit [∀ v, Nonempty (α v)] [M.IsAcyclic] in
-variable (α) in
-/-- The facts that a situation settles. -/
-def facts (s : ∀ v, Part (α v)) : Set (Σ v, α v) := {p | p.2 ∈ s p.1}
-
-omit [∀ v, Nonempty (α v)] [M.IsAcyclic] in
-theorem facts_subset_facts {t : ∀ v, Part (α v)} : facts α s ⊆ facts α t ↔ s ≤ t :=
-  ⟨fun h v x hx ↦ @h ⟨v, x⟩ hx, fun h p hp ↦ h p.1 p.2 hp⟩
-
-/-- The contexts of an observation are the lower polar of its facts: the contexts in which each
-of them holds. -/
-theorem contexts_eq_lowerPolar : M.contexts s = lowerPolar M.Holds (facts α s) :=
-  Set.ext fun _ ↦ mem_contexts_iff.trans
-    ⟨fun h p hp ↦ h p.1 p.2 (Part.eq_some_iff.2 hp),
-      fun h v x hx ↦ @h ⟨v, x⟩ (Part.eq_some_iff.1 hx)⟩
-
-variable (M) in
-/-- `M.Entails s v x` says that the observation `s` entails `v = x`: the fact holds in every
-context in which `s` holds. The entailed facts are the upper polar of the contexts of `s`. -/
-def Entails (s : ∀ v, Part (α v)) (v : V) (x : α v) : Prop :=
-  (⟨v, x⟩ : Σ v, α v) ∈ upperPolar M.Holds (M.contexts s)
-
-variable {v : V} {x : α v}
-
-theorem entails_iff : M.Entails s v x ↔ ∀ u ∈ M.contexts s, M.solve u v = x := .rfl
-
-/-- An observation entails what it settles. -/
-theorem entails_of_eq_some (h : s v = Part.some x) : M.Entails s v x :=
-  fun _ hu ↦ mem_contexts_iff.1 hu v x h
-
-/-- A larger observation entails no less. -/
-theorem Entails.mono {t : ∀ v, Part (α v)} (hst : s ≤ t) (h : M.Entails s v x) :
-    M.Entails t v x :=
-  upperPolar_anti _ (contexts_anti hst) h
-
-/-- Adding what an observation entails leaves its contexts unchanged. -/
-theorem contexts_eq_of_entails {t : ∀ v, Part (α v)} (hst : s ≤ t)
-    (ht : ∀ v x, t v = Part.some x → M.Entails s v x) : M.contexts t = M.contexts s :=
-  (contexts_anti hst).antisymm fun _ hu ↦ mem_contexts_iff.2 fun v x hx ↦ ht v x hx hu
-
-instance [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [∀ v, Fintype (α v)]
-    [∀ v, Decidable (s v).Dom] : Decidable (u ∈ M.contexts s) :=
-  haveI (v : V) (x : α v) : Decidable (M.solve u v = x) := M.decidableEqSolve u v x
-  decidable_of_iff _ mem_contexts_iff.symm
-
-instance [Fintype U] [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
-    [∀ v, Fintype (α v)] [∀ v, Decidable (s v).Dom] : Decidable (M.Entails s v x) :=
-  haveI (u : U) : Decidable (M.solve u v = x) := M.decidableEqSolve u v x
-  decidable_of_iff _ entails_iff.symm
-
-end Observation
-
-/-! ### Potential responses -/
-
-section PotentialResponse
-
-variable [DecidableEq V]
-
-/-- A potential response on the graph `G` gives the values of the variables when a partial
-assignment is held in a context. What is held obtains (effectiveness), holding in addition
-values that obtain anyway changes nothing (composition), and the value of a variable when every
-other variable is held depends only on its parents in `G`. -/
-structure IsPotentialResponse (G : Digraph V) (f : (∀ v, Part (α v)) → U → ∀ v, α v) :
-    Prop where
-  effective (s : ∀ v, Part (α v)) (u : U) : s ≤ fun v ↦ Part.some (f s u v)
-  composition {s t r : ∀ v, Part (α v)} (u : U) : (t ≤ fun v ↦ Part.some (f s u v)) →
-    IsLUB {s, t} r → f r u = f s u
-  dependsOn (v : V) (u : U) :
-    DependsOn (fun y ↦ f (Function.update (fun w ↦ Part.some (y w)) v ⊥) u v) {w | G.Adj w v}
-
-/-- The model of a potential response: the equation of a variable gives its value when every
-other variable is held. -/
-def ofPotentialResponse (G : Digraph V) (f : (∀ v, Part (α v)) → U → ∀ v, α v)
-    (h : IsPotentialResponse G f) : CausalModel U V α where
-  graph := G
-  eqn v u y := f (Function.update (fun w ↦ Part.some (y w)) v ⊥) u v
-  dependsOn_eqn := h.dependsOn
-
-variable [∀ v, Nonempty (α v)]
-
-/-- Completeness of composition and effectiveness: a potential response on a well-founded graph
-is the solution of the submodels of its model. -/
-theorem solve_intervene_ofPotentialResponse {G : Digraph V}
-    {f : (∀ v, Part (α v)) → U → ∀ v, α v} (h : IsPotentialResponse G f)
-    (hG : WellFounded G.Adj) (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (u : U) :
-    have : (ofPotentialResponse G f h).IsAcyclic := hG
-    ((ofPotentialResponse G f h).intervene s).solve u = f s u := by
-  have : (ofPotentialResponse G f h).IsAcyclic := hG
-  refine (eq_solve_of_isFixedPt (funext fun v ↦ ?_)).symm
-  by_cases hv : (s v).Dom
-  · rw [step_apply, intervene_eqn_of_dom hv]
-    have e := Part.pi_le_iff.mp (h.effective s u) v hv
-    exact Part.get_eq_of_mem (by rw [e]; exact Part.mem_some _) hv
-  · rw [step_apply, intervene_eqn_of_eq_bot (Part.eq_bot_iff_not_dom.mpr hv)]
-    change f (Function.update (fun w ↦ Part.some (f s u w)) v ⊥) u v = f s u v
-    have hs : s ≤ Function.update (fun w ↦ Part.some (f s u w)) v ⊥ :=
-      le_update_iff.mpr ⟨(Part.eq_bot_iff_not_dom.mpr hv).le, fun w _ ↦ h.effective s u w⟩
-    rw [h.composition u (update_le_iff.mpr ⟨bot_le, fun _ _ ↦ le_rfl⟩)
-      (isLUB_pair_iff_forall_le.mpr ⟨hs, le_rfl, fun _ _ h ↦ h⟩)]
-
-open Classical in
-/-- The potential response of an acyclic model: the solution of the submodel holding `s`. -/
-noncomputable def potentialResponse (M : CausalModel U V α) [hM : M.IsAcyclic]
-    (s : ∀ v, Part (α v)) (u : U) : ∀ v, α v :=
-  (M.intervene s).solve u
-
-omit [DecidableEq V] in
-theorem potentialResponse_eq (M : CausalModel U V α) [M.IsAcyclic] (s : ∀ v, Part (α v))
-    [inst : ∀ v, Decidable (s v).Dom] (u : U) :
-    M.potentialResponse s u = (M.intervene s).solve u := by
-  have : (fun v ↦ Classical.propDecidable (s v).Dom) = inst := Subsingleton.elim _ _
-  subst this
-  rfl
-
-/-- Holding every variable but `v` gives `v` the value of its equation. -/
-theorem potentialResponse_update_bot (M : CausalModel U V α) [hM : M.IsAcyclic] (v : V) (u : U)
-    (y : ∀ w, α w) :
-    M.potentialResponse (Function.update (fun w ↦ Part.some (y w)) v ⊥) u v = M.eqn v u y := by
-  rw [potentialResponse_eq, solve_apply, intervene_eqn_of_eq_bot (Function.update_self ..)]
-  exact M.dependsOn_eqn v u fun w hw ↦ solve_intervene_of_eq_some (Function.update_of_ne
-    (fun e ↦ by subst e; exact WellFounded.asymmetric (h := hM) _ _ hw hw) ..)
-
-open Classical in
-/-- Soundness: the solutions of the submodels of an acyclic model are a potential response on
-its graph. -/
-theorem isPotentialResponse_potentialResponse (M : CausalModel U V α) [hM : M.IsAcyclic] :
-    IsPotentialResponse M.graph M.potentialResponse where
-  effective s u := Part.pi_le_iff.mpr fun v hv ↦
-    have hs : s v = Part.some ((s v).get hv) := (Part.some_get hv).symm
-    hs.trans (congrArg Part.some (solve_intervene_of_eq_some hs).symm)
-  composition {s t r} u ht hr := by
-    rw [potentialResponse_eq, potentialResponse_eq, ← solve_intervene_eq_iff.mpr ht]
-    congr 1
-    exact (intervene_intervene_of_isLUB hr).symm
-  dependsOn v u x y h := by
-    simp only [potentialResponse_update_bot]
-    exact M.dependsOn_eqn v u h
-
-theorem ofPotentialResponse_potentialResponse (M : CausalModel U V α) [hM : M.IsAcyclic] :
-    ofPotentialResponse M.graph M.potentialResponse (isPotentialResponse_potentialResponse M) =
-      M := by
-  obtain ⟨g, eqn, hdep⟩ := M
-  simp only [ofPotentialResponse, mk.injEq, true_and]
-  funext v u y
-  exact potentialResponse_update_bot _ v u y
-
-/-- The acyclic causal models on a well-founded graph are the potential responses on it. -/
-noncomputable def potentialResponseEquiv (G : Digraph V) (hG : WellFounded G.Adj) :
-    {M : CausalModel U V α // M.graph = G} ≃
-      {f : (∀ v, Part (α v)) → U → ∀ v, α v // IsPotentialResponse G f} where
-  toFun M := ⟨potentialResponse (hM := show WellFounded M.1.graph.Adj from M.2.symm ▸ hG) M.1, by
-    obtain ⟨M, rfl⟩ := M
-    exact isPotentialResponse_potentialResponse (hM := hG) M⟩
-  invFun f := ⟨ofPotentialResponse G f.1 f.2, rfl⟩
-  left_inv := by
-    rintro ⟨M, rfl⟩
-    exact Subtype.ext (ofPotentialResponse_potentialResponse (hM := hG) M)
-  right_inv f := Subtype.ext (funext fun s ↦ funext fun u ↦ by
-    classical exact solve_intervene_ofPotentialResponse f.2 hG s u)
-
-end PotentialResponse
+end Solve
 
 end CausalModel

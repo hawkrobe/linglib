@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Causation.CausalModel.Basic
+public import Linglib.Semantics.Causation.CausalModel.Observation
 public import Mathlib.Order.Closure
 
 /-!
