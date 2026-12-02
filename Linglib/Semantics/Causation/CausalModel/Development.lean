@@ -43,6 +43,9 @@ an intervention settles, in every context under that intervention
 * `CausalModel.Forced.unique`: the Kleene development forces at most one value
 * `CausalModel.le_development`, `CausalModel.development_development`: an observation is part of
   its development, and developing twice settles nothing more
+* `CausalModel.Forced.entails`: the Kleene development is sound for entailment over contexts
+* `CausalModel.isConsistent_of_nonempty_contexts`: an observation that holds in some context is
+  consistent
 * `CausalModel.development_mono`: the Kleene development is monotone into a consistent
   observation
 * `CausalModel.IsConsistent.development`: the development of a consistent observation is
@@ -232,6 +235,9 @@ theorem Forced.solve_eq (h : M.Forced s v x) {u : U} (hu : u ∈ M.contexts s) :
     · rw [solve_apply]
       exact h u _ fun w hw _ hz ↦ ih w hw hz
 
+/-- What the Kleene development forces from an observation, the observation entails. -/
+theorem Forced.entails (h : M.Forced s v x) : M.Entails s v x := fun _ hu ↦ h.solve_eq hu
+
 /-- The strict development is sound for the observational reading. -/
 theorem CausallyEntails.solve_eq (h : M.CausallyEntails s v x) {u : U}
     (hu : u ∈ M.contexts s) : M.solve u v = x :=
@@ -379,6 +385,14 @@ def IsConsistent (s : ∀ v, Part (α v)) : Prop :=
 
 omit [∀ v, Nonempty (α v)] [Nonempty U] in
 theorem isConsistent_bot : M.IsConsistent ⊥ := fun _ _ h ↦ absurd h.symm (Part.some_ne_none _)
+
+omit [Nonempty U] in
+/-- An observation that holds in some context is consistent. -/
+theorem isConsistent_of_nonempty_contexts (h : (M.contexts s).Nonempty) : M.IsConsistent s :=
+  let ⟨u, hu⟩ := h
+  fun v y hy x hx ↦ by
+    rw [← mem_contexts_iff.1 hu v y hy, solve_apply]
+    exact (hx u _ fun w _ _ hz ↦ hz.solve_eq hu).symm
 
 /-- The development of a consistent observation is consistent. -/
 theorem IsConsistent.development (hs : M.IsConsistent s) : M.IsConsistent (M.development s) :=

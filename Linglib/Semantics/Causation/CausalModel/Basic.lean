@@ -3,6 +3,7 @@ module
 public import Linglib.Core.Relation.ReflTransGen
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Semantics.Causation.CausalModel.Defs
+public import Mathlib.Order.Concept
 
 /-!
 # Counterfactuals in a causal model
@@ -16,13 +17,14 @@ potential responses, functions giving the values of the variables under each int
 context: one that satisfies effectiveness and composition, and in which a variable held against
 all the others reads only its parents in a well-founded graph, is the solution of the submodels
 of exactly one model on that graph (`CausalModel.potentialResponseEquiv`). A submodel is itself
-an acyclic model, so each law is stated once, for an arbitrary model. An observation is a situation, a
-partial assignment of values, and picks out the contexts whose actual world agrees with it;
-conditioning a counterfactual on evidence restricts it to them.
+an acyclic model, so each law is stated once, for an arbitrary model. An observation is a
+situation, a partial assignment of values, and picks out the contexts whose actual world agrees
+with it; conditioning a counterfactual on evidence restricts it to them.
 
 ## Main definitions
 
 * `CausalModel.contexts`: the contexts in which an observation holds
+* `CausalModel.Entails`: what holds in every context in which an observation holds
 
 ## Main results
 
@@ -30,6 +32,8 @@ conditioning a counterfactual on evidence restricts it to them.
 * `CausalModel.solve_intervene_eq_iff`: consistency, which in a submodel is composition
 * `CausalModel.mem_contexts_iff_solve_intervene`: an observation holds in a context exactly when
   holding it there changes nothing
+* `CausalModel.contexts_eq_lowerPolar`: the contexts of an observation are the lower polar of its
+  facts, so that entailment is the closure of the polar pair
 * `CausalModel.solve_intervene_of_not_reflTransGen`: an intervention leaves every variable that
   no intervened variable is an ancestor of as it was
 * `CausalModel.solve_eq_of_solve_intervene_of_solve_intervene`: reversibility
@@ -148,6 +152,10 @@ def contexts (s : ∀ v, Part (α v)) : Set U := {u | s ≤ fun v ↦ Part.some 
 
 theorem contexts_anti : Antitone M.contexts := fun _ _ h _ hu ↦ h.trans hu
 
+theorem mem_contexts_iff : u ∈ M.contexts s ↔ ∀ v x, s v = Part.some x → M.solve u v = x :=
+  ⟨fun h v _ hx ↦ (Part.some_le_some.1 (hx ▸ h v)).symm,
+    fun h v x hx ↦ Part.mem_some_iff.2 (h v x (Part.eq_some_iff.2 hx)).symm⟩
+
 /-- Holding and observing: an observation holds in a context exactly when holding it there changes
 nothing. -/
 theorem mem_contexts_iff_solve_intervene [∀ v, Decidable (s v).Dom] :
@@ -168,6 +176,63 @@ theorem contexts_update [DecidableEq V] {c : V} (hc : s c = ⊥) (x : α c) :
   obtain ⟨h₁, h₂⟩ := update_le_iff.1 h
   exact ⟨(Part.some_le_some.1 h₁).symm, fun v ↦
     if hv : v = c then by subst hv; exact hc ▸ bot_le else h₂ v hv⟩
+
+/-! ### Entailment over contexts -/
+
+variable (M) in
+/-- `M.Holds u p` says that the fact `p`, a variable with a value, holds in the actual world of the
+context `u`. -/
+def Holds (u : U) (p : Σ v, α v) : Prop := M.solve u p.1 = p.2
+
+omit [∀ v, Nonempty (α v)] [M.IsAcyclic] in
+variable (α) in
+/-- The facts that a situation settles. -/
+def facts (s : ∀ v, Part (α v)) : Set (Σ v, α v) := {p | p.2 ∈ s p.1}
+
+omit [∀ v, Nonempty (α v)] [M.IsAcyclic] in
+theorem facts_subset_facts {t : ∀ v, Part (α v)} : facts α s ⊆ facts α t ↔ s ≤ t :=
+  ⟨fun h v x hx ↦ @h ⟨v, x⟩ hx, fun h p hp ↦ h p.1 p.2 hp⟩
+
+/-- The contexts of an observation are the lower polar of its facts: the contexts in which each
+of them holds. -/
+theorem contexts_eq_lowerPolar : M.contexts s = lowerPolar M.Holds (facts α s) :=
+  Set.ext fun _ ↦ mem_contexts_iff.trans
+    ⟨fun h p hp ↦ h p.1 p.2 (Part.eq_some_iff.2 hp),
+      fun h v x hx ↦ @h ⟨v, x⟩ (Part.eq_some_iff.1 hx)⟩
+
+variable (M) in
+/-- `M.Entails s v x` says that the observation `s` entails `v = x`: the fact holds in every
+context in which `s` holds. The entailed facts are the upper polar of the contexts of `s`. -/
+def Entails (s : ∀ v, Part (α v)) (v : V) (x : α v) : Prop :=
+  (⟨v, x⟩ : Σ v, α v) ∈ upperPolar M.Holds (M.contexts s)
+
+variable {v : V} {x : α v}
+
+theorem entails_iff : M.Entails s v x ↔ ∀ u ∈ M.contexts s, M.solve u v = x := .rfl
+
+/-- An observation entails what it settles. -/
+theorem entails_of_eq_some (h : s v = Part.some x) : M.Entails s v x :=
+  fun _ hu ↦ mem_contexts_iff.1 hu v x h
+
+/-- A larger observation entails no less. -/
+theorem Entails.mono {t : ∀ v, Part (α v)} (hst : s ≤ t) (h : M.Entails s v x) :
+    M.Entails t v x :=
+  upperPolar_anti _ (contexts_anti hst) h
+
+/-- Adding what an observation entails leaves its contexts unchanged. -/
+theorem contexts_eq_of_entails {t : ∀ v, Part (α v)} (hst : s ≤ t)
+    (ht : ∀ v x, t v = Part.some x → M.Entails s v x) : M.contexts t = M.contexts s :=
+  (contexts_anti hst).antisymm fun _ hu ↦ mem_contexts_iff.2 fun v x hx ↦ ht v x hx hu
+
+instance [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [∀ v, Fintype (α v)]
+    [∀ v, Decidable (s v).Dom] : Decidable (u ∈ M.contexts s) :=
+  haveI (v : V) (x : α v) : Decidable (M.solve u v = x) := M.decidableEqSolve u v x
+  decidable_of_iff _ mem_contexts_iff.symm
+
+instance [Fintype U] [Fintype V] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
+    [∀ v, Fintype (α v)] [∀ v, Decidable (s v).Dom] : Decidable (M.Entails s v x) :=
+  haveI (u : U) : Decidable (M.solve u v = x) := M.decidableEqSolve u v x
+  decidable_of_iff _ entails_iff.symm
 
 end Observation
 
