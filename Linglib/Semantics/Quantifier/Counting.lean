@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.NumberTree
+public import Linglib.Semantics.Quantifier.NumberTree.Det
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.Linarith

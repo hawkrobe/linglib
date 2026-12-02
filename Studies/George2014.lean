@@ -7,7 +7,7 @@ module
 
 public import Linglib.Logic.Trivalent.UniversalInference
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.NumberTree
+public import Linglib.Semantics.Quantifier.NumberTree.DependsOn
 public import Studies.George2008
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
