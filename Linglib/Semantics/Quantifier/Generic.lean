@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Quantifier.Selection
+public import Linglib.Logic.Nonmonotonic.Selection.Basic
 public import Linglib.Semantics.Quantifier.Basic
 public import Mathlib.Order.Filter.Defs
 
@@ -13,17 +13,17 @@ consequence relation of `N` as a determiner denotation: `N.gen R S ↔ N.select 
 
 ## Main definitions
 
-* `Quantifier.Selection.gen`: the generic operator of a selection.
+* `Nonmonotonic.Selection.gen`: the generic operator of a selection.
 
 ## Main results
 
-* `Quantifier.Selection.conservative_gen`: GEN is conservative.
-* `Quantifier.Selection.gen_top`: GEN over the greatest selection is *every*.
-* `Quantifier.Selection.restrictorAntitone_gen_iff`: GEN is antitone in its restrictor if and
+* `Nonmonotonic.Selection.conservative_gen`: GEN is conservative.
+* `Nonmonotonic.Selection.gen_top`: GEN over the greatest selection is *every*.
+* `Nonmonotonic.Selection.restrictorAntitone_gen_iff`: GEN is antitone in its restrictor if and
   only if the selection is monotone.
-* `Quantifier.Selection.Unions.gen_union`: under the unions condition a generic that holds of
+* `Nonmonotonic.Selection.Unions.gen_union`: under the unions condition a generic that holds of
   two restrictors holds of their union.
-* `Quantifier.Selection.DisjunctivelyRational.gen_or`: under disjunctive rationality a generic
+* `Nonmonotonic.Selection.DisjunctivelyRational.gen_or`: under disjunctive rationality a generic
   that holds of a union of restrictors holds of one of them.
 
 ## Implementation notes
@@ -39,7 +39,7 @@ determiners as one determiner among others.
 
 @[expose] public section
 
-namespace Quantifier.Selection
+namespace Nonmonotonic.Selection
 
 open Quantifier Set
 
@@ -108,4 +108,4 @@ theorem DisjunctivelyRational.gen_or {N : Selection X} (h : N.DisjunctivelyRatio
     (hS : N.gen (R ∪ R') S) : N.gen R S ∨ N.gen R' S :=
   disjunctivelyRational_iff.1 h R R' S hS
 
-end Quantifier.Selection
+end Nonmonotonic.Selection

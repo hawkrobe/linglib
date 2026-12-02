@@ -16,25 +16,25 @@ Selections are ordered pointwise and form a monoid under composition.
 
 ## Main definitions
 
-* `Quantifier.Selection`: a function selecting, from each set of cases, some of its cases.
-* `Quantifier.Selection.restrict B`: the selection of a fixed set `B`, with `select R = B ∩ R`.
-* `Quantifier.Selection.minimals p`: the selection of a preorder `p`, which selects the minimal
+* `Nonmonotonic.Selection`: a function selecting, from each set of cases, some of its cases.
+* `Nonmonotonic.Selection.restrict B`: the selection of a fixed set `B`, with `select R = B ∩ R`.
+* `Nonmonotonic.Selection.minimals p`: the selection of a preorder `p`, which selects the minimal
   cases of each set.
-* `Quantifier.Selection.Unions`: the unions condition,
+* `Nonmonotonic.Selection.Unions`: the unions condition,
   `select (R ∪ R') ⊆ select R ∪ select R'`.
-* `Quantifier.Selection.DisjunctivelyRational`: `select R ⊆ select (R ∪ R')` or
+* `Nonmonotonic.Selection.DisjunctivelyRational`: `select R ⊆ select (R ∪ R')` or
   `select R' ⊆ select (R ∪ R')`.
 
 ## Main results
 
-* `Quantifier.Selection.exists_eq_restrict_iff`: a selection is the selection of a fixed set if
+* `Nonmonotonic.Selection.exists_eq_restrict_iff`: a selection is the selection of a fixed set if
   and only if it is monotone and a selected case of a set is a selected case of every subset it
   belongs to.
-* `Quantifier.Selection.unions_iff`: a selection satisfies the unions condition if and only if a
+* `Nonmonotonic.Selection.unions_iff`: a selection satisfies the unions condition if and only if a
   common consequence of two sets is a consequence of their union.
-* `Quantifier.Selection.disjunctivelyRational_iff`: a selection is disjunctively rational if and
+* `Nonmonotonic.Selection.disjunctivelyRational_iff`: a selection is disjunctively rational if and
   only if a consequence of a union is a consequence of one of its two parts.
-* `Quantifier.Selection.unions_minimals`: the selection of a preorder satisfies the unions
+* `Nonmonotonic.Selection.unions_minimals`: the selection of a preorder satisfies the unions
   condition.
 
 ## Implementation notes
@@ -66,7 +66,7 @@ Selections are ordered pointwise and form a monoid under composition.
 
 @[expose] public section
 
-namespace Quantifier
+namespace Nonmonotonic
 
 open Set
 
@@ -210,4 +210,4 @@ end Unions
 
 end Selection
 
-end Quantifier
+end Nonmonotonic

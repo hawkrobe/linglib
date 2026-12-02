@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Quantifier.Nonmonotonic
+public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Core.Probability.ConditionalProbability
 
 /-!
@@ -11,20 +11,20 @@ of cases: the selected cases of `R` are those to which `κ R` gives positive mas
 
 ## Main definitions
 
-* `Quantifier.Selection.ofMeasures κ`: the selection with
+* `Nonmonotonic.Selection.ofMeasures κ`: the selection with
   `select R = {x ∈ R | κ R {x} ≠ 0}`.
 
 ## Main results
 
-* `Quantifier.Selection.ofMeasures_cond`: the family `fun R ↦ μ[|R]` of one conditioned measure
+* `Nonmonotonic.Selection.ofMeasures_cond`: the family `fun R ↦ μ[|R]` of one conditioned measure
   has the selection of a fixed set, the cases of positive measure.
-* `Quantifier.Selection.exists_ofMeasures_eq_minimals`: a family with
+* `Nonmonotonic.Selection.exists_ofMeasures_eq_minimals`: a family with
   `κ (R ∩ B) = (κ R)[|B]` whenever `κ R B ≠ 0` that gives each nonempty set positive mass has the
   selection of a well-founded total preorder.
-* `Quantifier.Selection.select_subset_iff_cond_compl_eq_zero`: when every case has positive
+* `Nonmonotonic.Selection.select_subset_iff_cond_compl_eq_zero`: when every case has positive
   measure, `S` holds of every selected case of `R` if and only if `Sᶜ` has conditional
   probability zero among them.
-* `Quantifier.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of
+* `Nonmonotonic.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of
   `κ R` is the principal filter of the selected cases of `R`.
 
 ## Implementation notes
@@ -61,7 +61,7 @@ of cases: the selected cases of `R` are those to which `κ R` gives positive mas
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal
 
-namespace Quantifier.Selection
+namespace Nonmonotonic.Selection
 
 variable {X : Type*} [MeasurableSpace X]
 
@@ -127,4 +127,4 @@ theorem ae_eq_principal_select_ofMeasures [Countable X] (κ : Set X → Measure 
       (singleton_subset_iff.2 hxR) (hκ R)), hne⟩)
   rwa [biUnion_of_singleton] at h0
 
-end Quantifier.Selection
+end Nonmonotonic.Selection
