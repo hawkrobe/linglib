@@ -50,7 +50,7 @@ evidential sense is a lexical means, neither an evidential nor a strategy.
 
 @[expose] public section
 
-open Morphology (Features)
+open Word (Features)
 open Modality (ModalItem)
 
 /-- An auxiliary: a word form in the cells it is entered for, with the features those cells

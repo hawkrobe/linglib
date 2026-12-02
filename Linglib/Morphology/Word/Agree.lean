@@ -11,12 +11,12 @@ public import Linglib.Morphology.Word.Bundle
 /-!
 # φ-agreement between word tokens
 
-A word bears the agreement bundle of its features, `Morphology.Word.agreement`. Two words agree
+A word bears the agreement bundle of its features, `Word.agreement`. Two words agree
 in φ-features when the indices of their bundles (`Agreement.Bundle.index`) are compatible,
 compatibility and not identity of values: controller and target
 each contribute partial information, and a clash of values is a failure of unification
 [shieber-1986] [corbett-2006]. The relation is not transitive
-(`Morphology.Word.not_isTrans_compat_index`), since an unspecified dimension agrees with every
+(`Word.not_isTrans_compat_index`), since an unspecified dimension agrees with every
 value, and it does not compare case, so a pronoun agrees with an antecedent of another case.
 
 ## References
@@ -27,8 +27,6 @@ value, and it does not compare case, so a pronoun agrees with an antecedent of a
 
 @[expose] public section
 
-namespace Morphology
-
 /-- The agreement bundle of a word, that of its features. -/
 def Word.agreement (w : Word) : Agreement.Bundle := .ofFeatures w.features
 
@@ -37,10 +35,10 @@ def Word.agreement (w : Word) : Agreement.Bundle := .ofFeatures w.features
 theorem Word.not_isTrans_compat_index :
     ¬ IsTrans Word fun v w ↦ Compat v.agreement.index w.agreement.index := fun ⟨h⟩ ↦
   absurd
-    (h ⟨"she", .PRON, Features.of (person := some .third) (number := some .singular)
+    (h ⟨"she", .PRON, Word.Features.of (person := some .third) (number := some .singular)
           (gender := some .Fem)⟩
-       ⟨"they", .PRON, Features.of (person := some .third)⟩
-       ⟨"he", .PRON, Features.of (person := some .third) (number := some .singular)
+       ⟨"they", .PRON, Word.Features.of (person := some .third)⟩
+       ⟨"he", .PRON, Word.Features.of (person := some .third) (number := some .singular)
           (gender := some .Masc)⟩
        (by decide) (by decide))
     (by decide)
@@ -48,16 +46,14 @@ theorem Word.not_isTrans_compat_index :
 /-- Case is not a φ-feature: nominative *she* agrees with accusative *her*, which can be its
 antecedent. -/
 example : Compat
-    (⟨"she", .PRON, Features.of (person := some .third) (number := some .singular)
+    (⟨"she", .PRON, Word.Features.of (person := some .third) (number := some .singular)
       (gender := some .Fem) (case := some .nom)⟩ : Word).agreement.index
-    (⟨"her", .PRON, Features.of (person := some .third) (number := some .singular)
+    (⟨"her", .PRON, Word.Features.of (person := some .third) (number := some .singular)
       (gender := some .Fem) (case := some .acc)⟩ : Word).agreement.index := by
   decide
 
 /-- Reflexivity is not an agreement feature: a reflexive-marked token agrees with an unmarked
 one. -/
-example : Compat (⟨"sich", .PRON, Features.of (reflex := some ())⟩ : Word).agreement.index
+example : Compat (⟨"sich", .PRON, Word.Features.of (reflex := some ())⟩ : Word).agreement.index
     (⟨"Kind", .NOUN, .of⟩ : Word).agreement.index := by
   decide
-
-end Morphology

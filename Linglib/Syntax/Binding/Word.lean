@@ -40,7 +40,7 @@ instance : DecidablePred IsOperator :=
 /-- `bindingClassOf w` reads the binding class of `w` off its morphology and category.
 Reflexive marking makes a reflexive, the reciprocal pronoun type a reciprocal, any other pronoun
 that is not an operator a pronominal, and an operator or a noun an R-expression. -/
-def bindingClassOf (w : Morphology.Word) : Option BindingClass :=
+def bindingClassOf (w : Word) : Option BindingClass :=
   if (w.features .reflex).isSome then some .reflexive
   else match w.features .pronType with
     | some .Rcp => some .reciprocal

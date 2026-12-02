@@ -30,26 +30,26 @@ from the token's person and clusivity together, and forgets the other features.
 namespace Agreement.Bundle
 
 /-- The agreement bundle of a token's features keeps their values in the five dimensions. -/
-def ofFeatures (f : Morphology.Features) : Bundle
+def ofFeatures (f : Word.Features) : Bundle
   | .person => (f .person, f .clusivity)
   | .number => f .number
   | .gender => f .gender
   | .case => f .case
   | .definiteness => f .definiteness
 
-@[simp] theorem ofFeatures_person (f : Morphology.Features) :
+@[simp] theorem ofFeatures_person (f : Word.Features) :
     ofFeatures f .person = (f .person, f .clusivity) :=
   rfl
 
-@[simp] theorem ofFeatures_number (f : Morphology.Features) : ofFeatures f .number = f .number :=
+@[simp] theorem ofFeatures_number (f : Word.Features) : ofFeatures f .number = f .number :=
   rfl
 
-@[simp] theorem ofFeatures_gender (f : Morphology.Features) : ofFeatures f .gender = f .gender :=
+@[simp] theorem ofFeatures_gender (f : Word.Features) : ofFeatures f .gender = f .gender :=
   rfl
 
-@[simp] theorem ofFeatures_case (f : Morphology.Features) : ofFeatures f .case = f .case := rfl
+@[simp] theorem ofFeatures_case (f : Word.Features) : ofFeatures f .case = f .case := rfl
 
-@[simp] theorem ofFeatures_definiteness (f : Morphology.Features) :
+@[simp] theorem ofFeatures_definiteness (f : Word.Features) :
     ofFeatures f .definiteness = f .definiteness :=
   rfl
 

@@ -62,7 +62,7 @@ their
 
 namespace JingBlasiBickel2022
 
-open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset Morphology Relation
+open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset Relation
 open Stemma (node leaf)
 open scoped ENNReal Nat
 

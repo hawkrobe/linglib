@@ -55,7 +55,7 @@ preposition.
 
 @[expose] public section
 
-open Morphology (Features)
+open Word (Features)
 open _root_.Agreement (Dimension Target)
 open Function
 

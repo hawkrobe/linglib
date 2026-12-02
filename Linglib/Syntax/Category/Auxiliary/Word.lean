@@ -26,5 +26,5 @@ class `AUX`.
 @[expose] public section
 
 /-- The token of an auxiliary, an `AUX` word with its form and features. -/
-def Auxiliary.toWord (a : Auxiliary) : Morphology.Word :=
+def Auxiliary.toWord (a : Auxiliary) : Word :=
   { form := a.form, cat := .AUX, features := a.features }

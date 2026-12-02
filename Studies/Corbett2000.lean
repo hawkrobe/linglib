@@ -768,7 +768,7 @@ theorem resolveNumber_eq_resolve :
 
 /-- The features a conjunct's gloss marks, its number being singular where the gloss marks none,
 as in the Arabic examples. -/
-def conjunctFeatures (w : GlossedWord) : Morphology.Features :=
+def conjunctFeatures (w : GlossedWord) : Word.Features :=
   let f := w.features
   Function.update f .number (some ((f .number).getD .singular))
 
@@ -782,8 +782,8 @@ def sloveneGender (gs : List (Flat UD.Gender)) : Option UD.Gender :=
 
 section Fits
 
-variable (r : Morphology.Features) (d : HeadDirection) (cs : List Morphology.Features)
-  (t : Morphology.Features)
+variable (r : Word.Features) (d : HeadDirection) (cs : List Word.Features)
+  (t : Word.Features)
 
 /-- A target with the features `t` beside conjuncts `cs` that resolve to `r` fits the option `a`
 when it agrees with what the option gives it access to: the conjunct it picks, or the resolved
@@ -898,11 +898,11 @@ theorem bayso_rows : ∀ row ∈ Examples.all, row.language = .baiso →
   decide +kernel
 
 /-- `conjuncts? row` lists the features of a row's conjuncts, in order. -/
-def conjuncts? (row : Datum) : Option (List Morphology.Features) :=
+def conjuncts? (row : Datum) : Option (List Word.Features) :=
   (row.features "conjunct").mapM fun w ↦ (row.glossedWord? w).map conjunctFeatures
 
 /-- `target? row` is the features a row's target marks. -/
-def target? (row : Datum) : Option Morphology.Features :=
+def target? (row : Datum) : Option Word.Features :=
   ((row.feature? "targetForm").bind row.glossedWord?).map (·.features)
 
 /-- `targetSide? row` is the side of the conjuncts a row's target is on, read off the order of its
@@ -914,10 +914,10 @@ def targetSide? (row : Datum) : Option HeadDirection :=
 /-- `resolved? row` is what a row's conjuncts resolve to: their number by the rules of §6.5.2 in
 the language's system and, in Slovene, their gender. Cassubian and Moroccan Arabic are given the
 two values of Russian; no example of theirs has a dual. -/
-def resolved? (row : Datum) : Option Morphology.Features :=
+def resolved? (row : Datum) : Option Word.Features :=
   (conjuncts? row).bind fun cs ↦
     let number (c : Choices) := some (resolveNumber c (cs.filterMap fun x ↦ x .number))
-    row.byLanguage [(.slovenian, Morphology.Features.of (number := number slovene)
+    row.byLanguage [(.slovenian, Word.Features.of (number := number slovene)
         (gender := sloveneGender (cs.map (· .gender)))),
       (.russian, .of (number := number russian)), (.kashubian, .of (number := number russian)),
       (.moroccanArabic, .of (number := number russian))]

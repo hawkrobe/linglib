@@ -41,33 +41,33 @@ of its paradigm cell.
 reflexive marking and word class its kind supplies: a `PRON` unless the kind says otherwise, as
 for a pro-adverb. -/
 def Pronoun.toWord (p : Pronoun) (pronType : Option UD.PronType := none)
-    (reflex : Option Unit := none) (cat : UD.UPOS := .PRON) : Morphology.Word :=
+    (reflex : Option Unit := none) (cat : UD.UPOS := .PRON) : Word :=
   { form := p.form, cat := cat,
     features := .of (person := p.person) (clusivity := p.clusivity) (number := p.number)
       (gender := p.gender) (case := p.case) (reflex := reflex) (pronType := pronType) }
 
 /-- A personal pronoun's token bears the labels the pronoun agrees as, with its case, and is of
 UD pronoun type `Prs`. -/
-def PersonalPronoun.toWord (p : PersonalPronoun) : Morphology.Word :=
+def PersonalPronoun.toWord (p : PersonalPronoun) : Word :=
   { form := p.form, cat := .PRON,
     features := .of (person := p.agreement.person) (clusivity := p.agreement.clusivity)
       (number := p.agreement .number) (gender := p.agreement .gender) (case := p.case)
       (pronType := some .Prs) }
 
 /-- A reflexive's token is of UD pronoun type `Prs` and marked reflexive. -/
-def ReflexivePronoun.toWord (p : ReflexivePronoun) : Morphology.Word :=
+def ReflexivePronoun.toWord (p : ReflexivePronoun) : Word :=
   p.toPronoun.toWord (some .Prs) (some ())
 
 /-- A reciprocal's token is of UD pronoun type `Rcp`. -/
-def ReciprocalPronoun.toWord (p : ReciprocalPronoun) : Morphology.Word :=
+def ReciprocalPronoun.toWord (p : ReciprocalPronoun) : Word :=
   p.toPronoun.toWord (some .Rcp)
 
 /-- The token of a proform has its word class and the pronoun type `t` of its function. -/
-def ProForm.toWord (p : ProForm) (t : UD.PronType) : Morphology.Word :=
+def ProForm.toWord (p : ProForm) (t : UD.PronType) : Word :=
   p.toPronoun.toWord (some t) (cat := p.cat)
 
 /-- An interrogative's token is of UD pronoun type `Int`. -/
-def InterrogativePronoun.toWord (p : InterrogativePronoun) : Morphology.Word :=
+def InterrogativePronoun.toWord (p : InterrogativePronoun) : Word :=
   p.toProForm.toWord .Int
 
 /-- The token of an interrogative is wh-marked. -/
@@ -75,5 +75,5 @@ theorem InterrogativePronoun.isWh_toWord (p : InterrogativePronoun) : p.toWord.f
   .inl rfl
 
 /-- An indefinite's token is of UD pronoun type `Ind`. -/
-def IndefinitePronoun.toWord (p : IndefinitePronoun) : Morphology.Word :=
+def IndefinitePronoun.toWord (p : IndefinitePronoun) : Word :=
   p.toProForm.toWord .Ind

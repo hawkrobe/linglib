@@ -25,7 +25,7 @@ as features, which drops them.
 * `Person.fromUD`, `Number.fromUD`, `Case.fromUD`: ingestion of tags.
 * `Person.toUDPEquiv`, `Number.toUDPEquiv`: realization and ingestion of person and of number,
   partial equivalences.
-* `Morphology.Features.toUD`, `Morphology.Features.ofUD`: realization and ingestion of a token's
+* `Word.Features.toUD`, `Word.Features.ofUD`: realization and ingestion of a token's
   features.
 
 ## Main results
@@ -33,7 +33,7 @@ as features, which drops them.
 * `Person.fromUD_toUD`: ingestion after realization is the identity, clusivity included.
 * `Case.fromUD_toUD`: ingestion after realization is the identity except on the oblique and the
   purposive.
-* `Morphology.Features.ofUD_toUD`: for a token, ingestion after realization is the identity
+* `Word.Features.ofUD_toUD`: for a token, ingestion after realization is the identity
   except at case and number.
 
 ## References
@@ -224,7 +224,7 @@ end Case
 
 /-! ### Tokens -/
 
-namespace Morphology.Features
+namespace Word.Features
 
 /-- The annotation of a token's features; the foreign, abbreviation and typo flags of the
 written token are no features and stay unset. -/
@@ -294,4 +294,4 @@ theorem ofUD_toUD (f : Features) (t : Feature) :
   case reflex => rcases h : f .reflex with - | ⟨⟩ <;> simp only [ofUD, toUD, h] <;> rfl
   all_goals rfl
 
-end Morphology.Features
+end Word.Features

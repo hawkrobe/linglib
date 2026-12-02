@@ -26,10 +26,10 @@ token is the matter of `Morphology/Word/UD.lean`.
 
 ## Main declarations
 
-* `Morphology.Feature`, `Morphology.Feature.Value`: the features and their value types.
-* `Morphology.Features`: the bundle, with the constructor `Features.of` naming the values it
+* `Word.Feature`, `Word.Feature.Value`: the features and their value types.
+* `Word.Features`: the bundle, with the constructor `Features.of` naming the values it
   specifies.
-* `Morphology.Features.IsWh`: an interrogative or relative pro-form.
+* `Word.Features.IsWh`: an interrogative or relative pro-form.
 
 ## References
 
@@ -38,7 +38,7 @@ token is the matter of `Morphology/Word/UD.lean`.
 
 @[expose] public section
 
-namespace Morphology
+namespace Word
 
 /-- The morphosyntactic features of a token. -/
 inductive Feature where
@@ -125,4 +125,4 @@ instance (f : Features) : Decidable f.IsWh := inferInstanceAs (Decidable (_ ∨ 
 
 end Features
 
-end Morphology
+end Word

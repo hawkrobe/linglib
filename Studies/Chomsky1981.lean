@@ -67,7 +67,6 @@ excludes](##judgment_92v), as the book observes.
 
 namespace Chomsky1981
 
-open Morphology (Word)
 open PhraseStructure PhraseStructure.Tree Binding
 open RoseTree (CCommands)
 

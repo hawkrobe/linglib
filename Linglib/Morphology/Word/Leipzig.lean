@@ -22,8 +22,8 @@ names nothing.
 
 ## Main definitions
 
-* `Morphology.Feature.labels`: the standard abbreviations of the values of a feature.
-* `Morphology.Features.ofLabels`: the features a list of labels names.
+* `Word.Feature.labels`: the standard abbreviations of the values of a feature.
+* `Word.Features.ofLabels`: the features a list of labels names.
 * `GlossedWord.features`: the features the labels of a word of a row's gloss line name.
 
 ## Implementation notes
@@ -42,7 +42,7 @@ names nothing.
 
 @[expose] public section
 
-namespace Morphology
+namespace Word
 
 /-- The standard abbreviations of the Leipzig Glossing Rules that name a value of the feature,
 with the value each names. -/
@@ -82,7 +82,7 @@ def ofLabels (ls : List (List Char)) : Features
 
 end Features
 
-end Morphology
+end Word
 
 /-- The features the category labels of a glossed word name. -/
-def GlossedWord.features (w : GlossedWord) : Morphology.Features := .ofLabels w.labels
+def GlossedWord.features (w : GlossedWord) : Word.Features := .ofLabels w.labels
