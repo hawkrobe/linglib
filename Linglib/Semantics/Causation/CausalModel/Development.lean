@@ -39,6 +39,8 @@ an intervention settles, in every context under that intervention
 * `CausalModel.Forced.unique`: the Kleene development forces at most one value
 * `CausalModel.le_development`, `CausalModel.development_development`: an observation is part of
   its development, and developing twice settles nothing more
+* `CausalModel.Forced.mono`, `CausalModel.development_mono`: the Kleene development is monotone
+  into an observation that does not contradict its own development
 * `CausalModel.causallyEntails_congr`: the strict development of a variable reads the
   observation only at its ancestors
 * `CausalModel.CausallyEntails.parent_eq`: a settled variable settles each parent to the value
@@ -57,8 +59,9 @@ context. A model whose root variables read the context therefore leaves them uns
 observation settles them, as the strict development of Schulz leaves undetermined background
 variables. Both developments are families of predicates `∀ v, α v → Prop`, which spares choosing
 the value a variable is settled to. The Kleene development is also given as a map on situations,
-which is extensive and idempotent but is no `ClosureOperator`: it is not monotone, since an
-observation may settle a variable against the value that a smaller observation forces.
+which is extensive and idempotent but is no `ClosureOperator`: it is monotone only into an
+observation that settles no variable against the value its own development forces, since an
+observation may otherwise contradict what a smaller one forces.
 
 Soundness has no converse. With `b := ¬ a` and `v := a ∧ b`, `v` is false in every context, but
 neither development settles it while `a` is unknown, since each looks only at what is settled
@@ -360,6 +363,27 @@ theorem forced_development : M.Forced (M.development s) v x ↔ M.Forced s v x :
 theorem development_development (s : ∀ v, Part (α v)) :
     M.development (M.development s) = M.development s :=
   development_eq_iff.2 fun _ _ ↦ development_eq_some_iff.trans forced_development.symm
+
+omit [∀ v, Nonempty (α v)] [Nonempty U] in
+/-- The Kleene development is monotone into an observation that settles no variable against the
+value its own development forces from the variable's parents. -/
+theorem Forced.mono (hst : s ≤ t)
+    (ht : ∀ v y, t v = Part.some y → ∀ x, M.ForcedBy (M.Forced t) v x → x = y)
+    (h : M.Forced s v x) : M.Forced t v x := by
+  induction v using hM.induction with
+  | _ v ih =>
+    rcases forced_iff.1 h with hs | ⟨-, hf⟩
+    · exact forced_iff.2 (.inl (Part.eq_some_of_pi_le hst hs))
+    · have hf' : M.ForcedBy (M.Forced t) v x := hf.mono fun w hw _ ↦ ih w hw
+      rcases Part.eq_none_or_eq_some (t v) with h0 | ⟨y, hy⟩
+      · exact forced_iff.2 (.inr ⟨h0, hf'⟩)
+      · obtain rfl := ht v y hy x hf'
+        exact forced_iff.2 (.inl hy)
+
+theorem development_mono (hst : s ≤ t)
+    (ht : ∀ v y, t v = Part.some y → ∀ x, M.ForcedBy (M.Forced t) v x → x = y) :
+    M.development s ≤ M.development t :=
+  le_development_iff.2 fun _ _ hx ↦ (development_eq_some_iff.1 hx).mono hst ht
 
 end Development
 
