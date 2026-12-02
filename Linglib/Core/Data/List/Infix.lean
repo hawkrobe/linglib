@@ -9,20 +9,30 @@ public import Mathlib.Data.List.Infix
 public import Mathlib.Data.Set.Card
 
 /-!
-# Infixes of a three-part concatenation, and common prefixes
+# Infixes of a three-part concatenation, common prefixes and cylinders
 
-[An infix of `u ++ m ++ v` at most one longer than `m` lies in `u ++ m` or in
-`m ++ v`](##infix_append_append_iff): this is the fact about short windows behind pumping arguments,
-where `m` is a block of the pumped word that separates two others, and behind suffix substitution
-in strictly local languages, where `m` is the shared `k - 1` letters.
+An infix of `u ++ m ++ v` at most one longer than `m` lies in `u ++ m` or in `m ++ v`. This is the
+fact about short windows behind pumping arguments, where `m` is a block of the pumped word that
+separates two others, and behind suffix substitution in strictly local languages, where `m` is the
+shared `k - 1` letters.
 
-The longest common prefix `List.commonPrefix l₁ l₂`, the greatest list that is a prefix of both,
-is the meet of the prefix order.
+The longest common prefix of two lists is the greatest list that is a prefix of both, the meet of
+the prefix order. The cylinder of `x` is the set of lists beginning with `x`, the upper set of `x`
+in the prefix order.
 
-The cylinder `List.cylinder x` is the set of lists beginning with `x`, the upper set of `x` in the
-prefix order. Cylinders [shrink along prefixes](##cylinder_anti), and the lists of the cylinder of
-`x` whose remainder lies in the cylinder of `z` are
-[the cylinder of `x ++ z`](##cylinder_inter_drop).
+## Main definitions
+
+* `List.commonPrefix l₁ l₂`: the longest common prefix of `l₁` and `l₂`.
+* `List.cylinder x`: the lists beginning with `x`.
+
+## Main results
+
+* `List.infix_append_append_iff`: an infix of `u ++ m ++ v` at most one longer than `m` is an
+  infix of `u ++ m` or of `m ++ v`.
+* `List.prefix_commonPrefix`: a common prefix of two lists is a prefix of their longest one.
+* `List.cylinder_inter_drop`: the lists beginning with `x` whose remainder begins with `z` are
+  those beginning with `x ++ z`.
+* `List.encard_setOf_prefix`: a list has one prefix more than its length.
 
 ## Implementation notes
 

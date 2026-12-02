@@ -186,6 +186,11 @@ theorem isTight_iff_tendsto_survival : M.IsTight ↔ Tendsto M.survival atTop (�
   rw [isTight_iff_iInf_survival_eq_zero]
   exact ⟨fun h0 ↦ h0 ▸ h, tendsto_nhds_unique h⟩
 
+/-- A model whose prefix probabilities have a finite sum is tight. -/
+theorem isTight_of_tsum_prefixProb_ne_top (h : ∑' x, M.prefixProb x ≠ ∞) : M.IsTight :=
+  M.isTight_iff_tendsto_survival.2
+    (ENNReal.tendsto_atTop_zero_of_tsum_ne_top (M.tsum_prefixProb ▸ h))
+
 /-- A model whose strings all end within `n` symbols is tight. -/
 theorem isTight_of_survival_eq_zero {n : ℕ} (h : M.survival n = 0) : M.IsTight :=
   M.isTight_iff_tendsto_survival.2 (tendsto_atTop_of_eventually_const (i₀ := n) fun _ hm ↦
