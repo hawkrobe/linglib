@@ -81,7 +81,59 @@ def ex_27_3 : Datum :=
     readings := [("not all", .unacceptable)]
     paperFeatures := [] }
 
-def all : List Datum := [ex_18, ex_19, ex_21, ex_22, ex_27_3]
+def ex_4_62 : Datum :=
+  { id := "gazdar1979_4_62"
+    source := ⟨"gazdar-1979", "(4.62)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "John smokes or drinks or both."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [] }
+
+def ex_4_65 : Datum :=
+  { id := "gazdar1979_4_65"
+    source := ⟨"gazdar-1979", "(4.65)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Some or all of them were there."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [] }
+
+def ex_4_67 : Datum :=
+  { id := "gazdar1979_4_67"
+    source := ⟨"gazdar-1979", "(4.67)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "John is an American or a Californian."
+    glossedTokens := []
+    context := ""
+    judgment := .unacceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [] }
+
+def ex_4_68 : Datum :=
+  { id := "gazdar1979_4_68"
+    source := ⟨"gazdar-1979", "(4.68)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "That painting is of a man or a bachelor."
+    glossedTokens := []
+    context := ""
+    judgment := .unacceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [] }
+
+def all : List Datum := [ex_18, ex_19, ex_21, ex_22, ex_27_3, ex_4_62, ex_4_65, ex_4_67, ex_4_68]
 
 /-- The scalar readings the book judges a sentence for. -/
 inductive Reading where

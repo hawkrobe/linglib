@@ -30,6 +30,7 @@ entails.
 * `Gazdar1979.incr`: the satisfiable incrementation `X ∪! Y`.
 * `Gazdar1979.clausal`, `Gazdar1979.scalar`: the clausal and scalar implicatures of a sentence.
 * `Gazdar1979.update`: the context after an assertion.
+* `Gazdar1979.OrAcceptable`: the condition on joining two sentences by *or*.
 
 ## Implementation notes
 
@@ -39,6 +40,8 @@ entails.
 * Presuppositions are not modelled: their potential set is empty, and condition (iv) of (V), which
   refers to them, is dropped.
 * A scale gives the stronger alternatives of a part, `⟨and, or⟩` and `⟨all, some⟩`.
+* The potential implicature of (66), the negation of the entailing sentence, is taken as the
+  scalar one that the speaker knows it false.
 * Consistency of an incrementation is stated for a finite increment. An infinite increment can be
   inconsistent with every finite part of it consistent, and then has no maximal consistent subset.
 
@@ -46,6 +49,7 @@ entails.
 
 * [gazdar-1979]
 * [hintikka-1962]
+* [hurford-1974]
 -/
 
 @[expose] public section
@@ -248,6 +252,31 @@ theorem notMem_den_K_neg_xor {a b : Formula V Unit} {w : W} (h₁ : w ∈ den M 
   fun h ↦ h w ((M.epi_refl ()).refl w)
     ⟨h₁ w ((M.epi_refl ()).refl w), h₂ w ((M.epi_refl ()).refl w)⟩
 
+/-! ### Disjunctions of a sentence with one it entails -/
+
+/-- (52), the constraint of [hurford-1974]: two sentences are joined by *or* only if neither
+entails the other. -/
+def HurfordAcceptable (φ ψ : Formula V Unit) : Prop :=
+  ¬ den M φ ⊆ den M ψ ∧ ¬ den M ψ ⊆ den M φ
+
+/-- (66): two sentences are joined by *or* only if, where one entails the other, the entailed
+sentence has the scalar implicature that the speaker knows the entailing one false. -/
+def OrAcceptable (s : Formula V Unit → List (Formula V Unit)) (φ ψ : Formula V Unit) : Prop :=
+  (den M φ ⊆ den M ψ → den M (K () ∼φ) ∈ scalar M s ψ) ∧
+    (den M ψ ⊆ den M φ → den M (K () ∼ψ) ∈ scalar M s φ)
+
+theorem HurfordAcceptable.orAcceptable {ψ : Formula V Unit} (h : HurfordAcceptable M φ ψ) :
+    OrAcceptable M s φ ψ :=
+  ⟨fun h' ↦ (h.1 h').elim, fun h' ↦ (h.2 h').elim⟩
+
+theorem scalar_nil : scalar M (fun _ ↦ []) φ = ∅ :=
+  eq_empty_iff_forall_notMem.2 fun _ ⟨_, _, _, hχ, _⟩ ↦ List.not_mem_nil hχ
+
+-- without a scale (66) is the constraint (52)
+theorem orAcceptable_nil_iff {ψ : Formula V Unit} :
+    OrAcceptable M (fun _ ↦ []) φ ψ ↔ HurfordAcceptable M φ ψ := by
+  simp only [OrAcceptable, HurfordAcceptable, scalar_nil, mem_empty_iff_false, imp_false]
+
 end Implicatures
 
 /-! ### The examples
@@ -419,5 +448,25 @@ theorem rows_reading :
   ⟨iff_of_true (by decide) exclusive.2.1, iff_of_false (by decide) exclusive.2.2,
     iff_of_true (by decide) notAll.2.1, iff_of_false (by decide) notAll.2.2,
     iff_of_false (by decide) not_notAll_of_all⟩
+
+-- (62), (65), (67), (68) of Chapter 4: *or both* and *or all* are acceptable after a disjunct
+-- they entail, which implicates their negation on the scales `⟨and, or⟩` and `⟨all, some⟩`,
+-- and *an American or a Californian*, with no scale, is not, though (52) rules out all four
+theorem rows_or :
+    (Examples.ex_4_62.judgment = .acceptable ↔
+        OrAcceptable (info .univ) andOr (𝐚 ⋎ 𝐛) (𝐚 ⋏ 𝐛)) ∧
+      (Examples.ex_4_65.judgment = .acceptable ↔ OrAcceptable (info allToSome) allSome 𝐚 𝐛) ∧
+      (∀ e ∈ [Examples.ex_4_67, Examples.ex_4_68], (e.judgment = .acceptable ↔
+        OrAcceptable (info allToSome) (fun _ ↦ []) 𝐚 𝐛)) ∧
+      ¬ HurfordAcceptable (info .univ) (𝐚 ⋎ 𝐛) (𝐚 ⋏ 𝐛) ∧
+      ¬ HurfordAcceptable (info allToSome) 𝐚 𝐛 := by
+  have h₁ : ¬ HurfordAcceptable (info .univ) (𝐚 ⋎ 𝐛) (𝐚 ⋏ 𝐛) := fun h ↦ h.2 (by decide)
+  have h₂ : ¬ HurfordAcceptable (info allToSome) 𝐚 𝐛 := fun h ↦ h.2 (by decide)
+  refine ⟨iff_of_true (by decide) ⟨fun h ↦ absurd h (by decide),
+      fun _ ↦ ⟨𝐚 ⋎ 𝐛, by decide, 𝐚 ⋏ 𝐛, .head _, subset_rfl, rfl⟩⟩,
+    iff_of_true (by decide) ⟨fun h ↦ absurd h (by decide),
+      fun _ ↦ ⟨𝐚, by decide, 𝐛, .head _, subset_rfl, rfl⟩⟩, ?_, h₁, h₂⟩
+  rw [orAcceptable_nil_iff]
+  exact fun e he ↦ iff_of_false (by revert e he; decide) h₂
 
 end Gazdar1979
