@@ -374,6 +374,20 @@ variable {C : Set (Set W)} {p q q₁ q₂ : Set W} {w : W}
 [enguehard-2025] gives (25). A dominated member is never the strongest true one. -/
 def Dominated (C : Set (Set W)) (p : Set W) : Prop := p ⊆ ⋃₀ (C ∩ Set.Iio p)
 
+/-- Domination is unchanged when the alternatives are pulled back along a surjection. -/
+theorem dominated_image_preimage {V : Type*} {f : V → W} (hf : Function.Surjective f) :
+    Dominated ((f ⁻¹' ·) '' C) (f ⁻¹' p) ↔ Dominated C p := by
+  constructor
+  · intro h w hw
+    obtain ⟨v, rfl⟩ := hf w
+    obtain ⟨_, ⟨⟨q, hq, rfl⟩, hlt⟩, hv⟩ := h hw
+    exact ⟨q, ⟨hq, hf.preimage_subset_preimage_iff.1 hlt.1,
+      fun h' ↦ hlt.2 (Set.preimage_mono h')⟩, hv⟩
+  · intro h v hv
+    obtain ⟨q, ⟨hq, hlt⟩, hw⟩ := h hv
+    exact ⟨f ⁻¹' q, ⟨⟨q, hq, rfl⟩, Set.preimage_mono hlt.1,
+      fun h' ↦ hlt.2 (hf.preimage_subset_preimage_iff.1 h')⟩, hw⟩
+
 theorem mem_excludes_inter_Iio : w ∈ excludes (C ∩ Set.Iio p) p ↔ ∀ q ∈ C, q ⊂ p → w ∉ q :=
   ⟨fun h q hq hqp hw ↦ hqp.2 (h q ⟨hq, hqp⟩ hw), fun h q hq hw ↦ (h q hq.1 hq.2 hw).elim⟩
 

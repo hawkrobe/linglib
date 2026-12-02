@@ -141,6 +141,59 @@ theorem presupposition_pair_compl (p : Set W) : presupposition {p, pᶜ} = Set.u
   rintro a (rfl | rfl) b (rfl | rfl) hab
   exacts [absurd rfl hab, disjoint_compl_right, disjoint_compl_left, absurd rfl hab]
 
+/-! ### Pulling back along a map of worlds
+
+A map `f : V → W` of worlds pulls a Hamblin set over `W` back to one over `V`, with members the
+preimages. Its true members at `v` are the preimages of the true members at `f v`, and when `f` is
+surjective the preimage keeps the entailments among them, so strongest and minimal true members
+correspond. -/
+
+section Preimage
+
+variable {V : Type*} {H : Set (Set W)} {f : V → W} {v : V} {p : Set W}
+
+theorem karttunen_image_preimage (H : Set (Set W)) (f : V → W) (v : V) :
+    karttunen ((f ⁻¹' ·) '' H) v = (f ⁻¹' ·) '' karttunen H (f v) := by
+  ext p
+  constructor
+  · rintro ⟨⟨q, hq, rfl⟩, hv⟩
+    exact ⟨q, ⟨hq, hv⟩, rfl⟩
+  · rintro ⟨q, ⟨hq, hv⟩, rfl⟩
+    exact ⟨⟨q, hq, rfl⟩, hv⟩
+
+theorem isStrongestTrueAnswer_image_preimage (hf : Function.Surjective f) :
+    IsStrongestTrueAnswer ((f ⁻¹' ·) '' H) v (f ⁻¹' p) ↔ IsStrongestTrueAnswer H (f v) p := by
+  constructor
+  · rintro ⟨⟨⟨q, hq, hqp⟩, hv⟩, hmin⟩
+    obtain rfl := Set.preimage_injective.2 hf hqp
+    exact ⟨⟨hq, hv⟩, fun r hr ↦ hf.preimage_subset_preimage_iff.1 (hmin ⟨⟨r, hr.1, rfl⟩, hr.2⟩)⟩
+  · rintro ⟨⟨hp, hv⟩, hmin⟩
+    refine ⟨⟨⟨p, hp, rfl⟩, hv⟩, ?_⟩
+    rintro _ ⟨⟨r, hr, rfl⟩, hvr⟩
+    exact Set.preimage_mono (hmin ⟨hr, hvr⟩)
+
+/-- Dayal's presupposition holds of the pulled-back Hamblin set at `v` just in case it holds of
+the original at `f v`. -/
+theorem hasStrongestTrueAnswer_image_preimage (hf : Function.Surjective f) :
+    HasStrongestTrueAnswer ((f ⁻¹' ·) '' H) v ↔ HasStrongestTrueAnswer H (f v) := by
+  constructor
+  · rintro ⟨_, hp⟩
+    obtain ⟨⟨p, -, rfl⟩, -⟩ := id hp.1
+    exact ⟨p, (isStrongestTrueAnswer_image_preimage hf).1 hp⟩
+  · rintro ⟨p, hp⟩
+    exact ⟨_, (isStrongestTrueAnswer_image_preimage hf).2 hp⟩
+
+theorem minimal_mem_karttunen_image_preimage (hf : Function.Surjective f) :
+    Minimal (· ∈ karttunen ((f ⁻¹' ·) '' H) v) (f ⁻¹' p) ↔
+      Minimal (· ∈ karttunen H (f v)) p := by
+  rw [karttunen_image_preimage]
+  let e : Set W ↪o Set V :=
+    ⟨⟨(f ⁻¹' ·), Set.preimage_injective.2 hf⟩, hf.preimage_subset_preimage_iff⟩
+  exact ⟨fun h ↦ (e.minimal_mem_image_iff (e.injective.mem_set_image.1 h.1)).1 h,
+    fun h ↦ (e.minimal_mem_image_iff h.1).2 h⟩
+
+end Preimage
+
 /-! ### Topical properties
 
 A question as a topical property `P : α → Set W`, from short answers to propositions

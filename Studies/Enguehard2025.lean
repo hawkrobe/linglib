@@ -15,6 +15,11 @@ every member true there, and *bilaterally* strongly stable when the set `{φᶜ 
 is strongly stable too. It is *weakly stable* over a set of atoms when at every world it has such a
 strongest true member or every minimal true member is an atom.
 
+When the worlds are the valuations of atoms, the dual of a proposition holds at a valuation when
+the proposition fails at the complementary one. The duals of the alternatives are stable exactly
+when their negations are, and the dual of an atom is the atom, so each result on the weakest false
+alternative is the corresponding result on the strongest true one, read at the duals.
+
 Finitely many alternatives are strongly stable exactly when exhaustifying the ones that are not
 dominated yields the partition they induce. When the worlds are the valuations of atoms and the
 atoms are alternatives, stability restricts the Boolean functions that the other alternatives
@@ -112,6 +117,86 @@ def BilaterallyWeaklyStable (atoms A : Set (Set W)) : Prop :=
 theorem StronglyStable.weaklyStable {A : Set (Set W)} (h : StronglyStable A)
     (atoms : Set (Set W)) : WeaklyStable atoms A :=
   fun w ↦ .inl (h w)
+
+/-! ### Duality
+
+The dual of a proposition over the atoms holds at a valuation when the proposition fails at the
+complementary one. The duals of a set of alternatives are its negations with every valuation
+exchanged for its complement, so they are stable exactly when the negations are, and a result on
+the strongest true alternative, read at the duals, is a result on the weakest false one. -/
+
+section Dual
+
+variable {φ ψ : Set (Set ι)} {A : Set (Set (Set ι))} {I : Set ι}
+
+/-- The dual of a proposition over the atoms holds at a valuation when the proposition fails at
+the complementary one; as a quantifier over the atoms it is `Quantifier.dual`. -/
+def dual (φ : Set (Set ι)) : Set (Set ι) := {I | Quantifier.dual (· ∈ φ) I}
+
+@[simp] theorem mem_dual : I ∈ dual φ ↔ Iᶜ ∉ φ := Iff.rfl
+
+theorem dual_involutive : Function.Involutive (dual (ι := ι)) := fun φ ↦ by ext; simp
+
+@[simp] theorem dual_dual (φ : Set (Set ι)) : dual (dual φ) = φ := dual_involutive φ
+
+theorem dual_subset_dual : dual φ ⊆ dual ψ ↔ ψ ⊆ φ :=
+  ⟨fun h J hJ ↦ by_contra fun hJφ ↦
+      mem_dual.1 (h (mem_dual.2 (by rwa [compl_compl]))) (by rwa [compl_compl]),
+    fun h _ hI hIψ ↦ hI (h hIψ)⟩
+
+@[simp] theorem dual_atom (i : ι) : dual {I | i ∈ I} = {I | i ∈ I} := by ext; simp
+
+@[simp] theorem dual_empty : dual (∅ : Set (Set ι)) = univ := by ext; simp
+
+@[simp] theorem dual_univ : dual (univ : Set (Set ι)) = ∅ := by ext; simp
+
+theorem dual_singleton_univ : dual ({univ} : Set (Set ι)) = {∅}ᶜ := by ext; simp
+
+theorem dual_compl_singleton_empty : dual ({∅}ᶜ : Set (Set ι)) = {univ} := by
+  rw [← dual_singleton_univ, dual_dual]
+
+theorem dual_Ici (I : Set ι) : dual (Ici I) = (Iic Iᶜ)ᶜ :=
+  ext fun J ↦ show ¬ I ≤ Jᶜ ↔ ¬ J ≤ Iᶜ from not_congr le_compl_comm
+
+theorem isUpperSet_dual (h : IsUpperSet φ) : IsUpperSet (dual φ) :=
+  fun _ _ hIJ hI hJ ↦ hI (h (compl_subset_compl.2 hIJ) hJ)
+
+theorem mem_image_dual : φ ∈ dual '' A ↔ dual φ ∈ A :=
+  ⟨fun ⟨ψ, hψ, h⟩ ↦ h ▸ (dual_dual ψ).symm ▸ hψ, fun h ↦ ⟨dual φ, h, dual_dual φ⟩⟩
+
+theorem atom_mem_image_dual (hat : ∀ i, {I | i ∈ I} ∈ A) (i : ι) : {I | i ∈ I} ∈ dual '' A :=
+  ⟨_, hat i, dual_atom i⟩
+
+theorem image_dual_range_atom :
+    dual '' range (fun i ↦ {I : Set ι | i ∈ I}) = range fun i ↦ {I : Set ι | i ∈ I} :=
+  (range_comp _ _).symm.trans (congrArg range (funext dual_atom))
+
+theorem image_dual_eq (A : Set (Set (Set ι))) : dual '' A = (compl ⁻¹' ·) '' (compl '' A) := by
+  rw [image_image]; rfl
+
+-- the duals of a set of alternatives are strongly stable exactly when its negations are
+theorem stronglyStable_image_dual : StronglyStable (dual '' A) ↔ StronglyStable (compl '' A) := by
+  rw [image_dual_eq]
+  exact (forall_congr' fun _ ↦ hasStrongestTrueAnswer_image_preimage compl_surjective).trans
+    compl_surjective.forall.symm
+
+theorem weaklyStable_image_dual {atoms : Set (Set (Set ι))} :
+    WeaklyStable (dual '' atoms) (dual '' A) ↔ WeaklyStable (compl '' atoms) (compl '' A) := by
+  rw [image_dual_eq, image_dual_eq]
+  refine Iff.trans (forall_congr' fun v ↦ or_congr
+    (hasStrongestTrueAnswer_image_preimage compl_surjective) ⟨fun h p hp ↦ ?_, fun h φ hφ ↦ ?_⟩)
+    (compl_surjective.forall (p := fun w ↦ HasStrongestTrueAnswer (compl '' A) w ∨
+      ∀ φ, Minimal (· ∈ karttunen (compl '' A) w) φ → φ ∈ compl '' atoms)).symm
+  · exact (preimage_injective.2 compl_surjective).mem_set_image.1
+      (h _ ((minimal_mem_karttunen_image_preimage compl_surjective).2 hp))
+  · obtain ⟨⟨p, -, rfl⟩, -⟩ := id hφ.1
+    exact mem_image_of_mem _ (h p ((minimal_mem_karttunen_image_preimage compl_surjective).1 hφ))
+
+theorem dominated_image_dual : Dominated (dual '' A) (dual φ) ↔ Dominated (compl '' A) φᶜ := by
+  rw [image_dual_eq]
+  exact dominated_image_preimage (f := (compl : Set ι → Set ι)) (p := φᶜ) compl_surjective
+
+end Dual
 
 /-! ### Strong stability and exhaustification -/
 
@@ -337,12 +422,8 @@ theorem Ici_univ_mem_of_stronglyStable (hat : ∀ i, {I | i ∈ I} ∈ A) (h : S
 -- (32a): the disjunction of all atoms, at two atoms `∨`
 theorem compl_Iic_empty_mem_of_stronglyStable (hat : ∀ i, {I | i ∈ I} ∈ A)
     (h : StronglyStable (compl '' A)) : (Iic ∅)ᶜ ∈ A := by
-  obtain ⟨_, ⟨⟨χ, hχ, rfl⟩, h0⟩, hmin⟩ := h ∅
-  convert hχ using 1
-  refine subset_antisymm (fun I hI ↦ ?_) fun I hI hI0 ↦ h0 (subset_empty_iff.1 hI0 ▸ hI)
-  obtain ⟨i, hi, -⟩ := not_subset.1 (show ¬ I ⊆ ∅ from hI)
-  by_contra hIχ
-  exact hmin ⟨⟨_, hat i, rfl⟩, notMem_empty i⟩ hIχ hi
+  have := Ici_univ_mem_of_stronglyStable (atom_mem_image_dual hat) (stronglyStable_image_dual.2 h)
+  rwa [mem_image_dual, dual_Ici, compl_univ] at this
 
 private theorem Ici_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (hup : ∀ φ ∈ A, IsUpperSet φ)
     (h : StronglyStable A) (I : Set ι) : Ici I ∈ A := by
@@ -353,12 +434,9 @@ private theorem Ici_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (hup : ∀ φ ∈ A, 
 
 private theorem compl_Iic_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (hup : ∀ φ ∈ A, IsUpperSet φ)
     (h : StronglyStable (compl '' A)) (I : Set ι) : (Iic I)ᶜ ∈ A := by
-  obtain ⟨_, ⟨⟨χ, hχ, rfl⟩, hIχ⟩, hmin⟩ := h I
-  convert hχ using 1
-  refine subset_antisymm (fun J hJ ↦ ?_) fun J hJ hJI ↦ hIχ (hup χ hχ hJI hJ)
-  obtain ⟨j, hjJ, hjI⟩ := not_subset.1 (show ¬ J ⊆ I from hJ)
-  by_contra hJχ
-  exact hmin ⟨⟨_, hat j, rfl⟩, hjI⟩ hJχ hjJ
+  have := Ici_mem (atom_mem_image_dual hat)
+    (forall_mem_image.2 fun φ hφ ↦ isUpperSet_dual (hup φ hφ)) (stronglyStable_image_dual.2 h) Iᶜ
+  rwa [mem_image_dual, dual_Ici, compl_compl] at this
 
 -- a non-dominated atom is the strongest true member at its singleton
 private theorem atom_subset_of_singleton_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (h : StronglyStable A)
@@ -373,14 +451,11 @@ private theorem atom_subset_of_singleton_mem (hat : ∀ i, {I | i ∈ I} ∈ A) 
 -- complement of its singleton
 private theorem subset_atom_of_compl_singleton_notMem (hat : ∀ i, {I | i ∈ I} ∈ A)
     (h : StronglyStable (compl '' A)) {i : ι} (hdom : ¬ Dominated (compl '' A) {I | i ∈ I}ᶜ)
-    {χ : Set (Set ι)} (hχ : χ ∈ A) (hi : {i}ᶜ ∉ χ) : χ ⊆ {I | i ∈ I} := by
-  obtain ⟨w, hw⟩ := exists_isStrongestTrueAnswer_of_not_dominated h ⟨_, hat i, rfl⟩ hdom
-  obtain rfl : w = {i}ᶜ := by
-    ext j
-    refine ⟨fun hj hji ↦ hw.1.2 (hji ▸ hj), fun hj ↦ by_contra fun hjw ↦ ?_⟩
-    have := hw.2 ⟨⟨_, hat j, rfl⟩, hjw⟩ (show {j} ∈ {I | i ∈ I}ᶜ by simpa [eq_comm] using hj)
-    simp at this
-  exact fun I hI ↦ by_contra fun hIi ↦ hw.2 ⟨⟨χ, hχ, rfl⟩, hi⟩ hIi hI
+    {χ : Set (Set ι)} (hχ : χ ∈ A) (hi : {i}ᶜ ∉ χ) : χ ⊆ {I | i ∈ I} :=
+  dual_subset_dual.1 <| (dual_atom i).trans_subset <|
+    atom_subset_of_singleton_mem (atom_mem_image_dual hat) (stronglyStable_image_dual.2 h)
+      (fun hd ↦ hdom (dominated_image_dual.1 ((dual_atom i).symm ▸ hd)))
+      (mem_image_of_mem dual hχ) hi
 
 end Atoms
 
@@ -540,6 +615,28 @@ theorem not_stronglyStable_of_isSymmetric [Finite ι] (h3 : 2 < Nat.card ι)
   exact not_subset_atom (hsym σ hσ hna) hI a (show c ∉ ({a, b} : Set ι) by
     simp [hac.symm, hbc.symm]) hσa
 
+-- an alternative not an atom that holds where some but not all atoms do holds wherever some
+-- atom does
+private theorem mem_of_weaklyStable [Finite ι] (hat : ∀ i, {I | i ∈ I} ∈ A)
+    (hsym : ∀ φ ∈ A, φ ∉ range (fun i ↦ {I : Set ι | i ∈ I}) → QuantityInvariant (· ∈ φ))
+    (h : WeaklyStable (range fun i ↦ {I : Set ι | i ∈ I}) A) {φ : Set (Set ι)} (hφ : φ ∈ A)
+    (hφa : φ ∉ range fun i ↦ {I : Set ι | i ∈ I}) {I : Set ι} (hI : I ∈ φ) (hne : I.Nonempty)
+    (hIu : I ≠ univ) {J : Set ι} (hJ : J.Nonempty) : J ∈ φ := by
+  obtain ⟨a, ha⟩ := hne
+  obtain ⟨j, hj⟩ := hJ
+  by_contra hJ
+  have hna : ∀ k, ¬ {I | k ∈ I} ⊆ φ := fun k hk ↦ hJ (mem_of_atom_subset (hsym φ hφ hφa) hk hj)
+  obtain ⟨b, hb⟩ := (ne_univ_iff_exists_notMem I).1 hIu
+  obtain ⟨ψ, hψφ, hψ⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ karttunen A I) φ ⟨hφ, hI⟩
+  rcases h I with ⟨σ, hσ, hmin⟩ | hat'
+  · have hσφ : σ ⊆ φ := hmin ⟨hφ, hI⟩
+    have hσa : σ ∉ range fun i ↦ {I : Set ι | i ∈ I} := by
+      rintro ⟨k, rfl⟩
+      exact hna k hσφ
+    exact not_subset_atom (hsym σ hσ.1 hσa) hσ.2 a hb (hmin ⟨hat a, ha⟩)
+  · obtain ⟨k, rfl⟩ := hat' ψ hψ
+    exact hna k hψφ
+
 -- (34b): only the universal, the existential, the negated existential and the disjunction of the
 -- first and the last survive
 theorem mem_corners_of_weaklyStable [Finite ι] (hat : ∀ i, {I | i ∈ I} ∈ A)
@@ -548,21 +645,8 @@ theorem mem_corners_of_weaklyStable [Finite ι] (hat : ∀ i, {I | i ∈ I} ∈ 
     (hφa : φ ∉ range fun i ↦ {I : Set ι | i ∈ I}) :
     φ ∈ ({∅, univ, {B | Det.every univ B}, {B | Det.some univ B}, {B | Det.no univ B},
       {B | Det.every univ B} ∪ {B | Det.no univ B}} : Set (Set (Set ι))) := by
-  -- true where some but not all atoms hold, `φ` holds wherever some atom does
-  have hmid : ∀ I ∈ φ, I.Nonempty → I ≠ univ → ∀ J : Set ι, J.Nonempty → J ∈ φ := by
-    intro I hI ⟨a, ha⟩ hIu J ⟨j, hj⟩
-    by_contra hJ
-    have hna : ∀ k, ¬ {I | k ∈ I} ⊆ φ := fun k hk ↦ hJ (mem_of_atom_subset (hsym φ hφ hφa) hk hj)
-    obtain ⟨b, hb⟩ := (ne_univ_iff_exists_notMem I).1 hIu
-    obtain ⟨ψ, hψφ, hψ⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ karttunen A I) φ ⟨hφ, hI⟩
-    rcases h I with ⟨σ, hσ, hmin⟩ | hat'
-    · have hσφ : σ ⊆ φ := hmin ⟨hφ, hI⟩
-      have hσa : σ ∉ range fun i ↦ {I : Set ι | i ∈ I} := by
-        rintro ⟨k, rfl⟩
-        exact hna k hσφ
-      exact not_subset_atom (hsym σ hσ.1 hσa) hσ.2 a hb (hmin ⟨hat a, ha⟩)
-    · obtain ⟨k, rfl⟩ := hat' ψ hψ
-      exact hna k hψφ
+  have hmid : ∀ I ∈ φ, I.Nonempty → I ≠ univ → ∀ J : Set ι, J.Nonempty → J ∈ φ :=
+    fun I hI hne hu J hJ ↦ mem_of_weaklyStable hat hsym h hφ hφa hI hne hu hJ
   simp only [setOf_every_univ, setOf_some_univ, setOf_no_univ, mem_insert_iff, mem_singleton_iff]
   by_cases hm : ∃ I ∈ φ, I.Nonempty ∧ I ≠ univ
   · obtain ⟨I, hI, hne, hu⟩ := hm
@@ -590,35 +674,28 @@ theorem mem_every_some_of_bilaterallyWeaklyStable [Finite ι] [Nontrivial ι]
     (h : BilaterallyWeaklyStable (range fun i ↦ {I : Set ι | i ∈ I}) A) {φ : Set (Set ι)}
     (hφ : φ ∈ A) (hφa : φ ∉ range fun i ↦ {I : Set ι | i ∈ I}) :
     φ ∈ ({∅, univ, {B | Det.every univ B}, {B | Det.some univ B}} : Set (Set (Set ι))) := by
-  -- a member true where no atom holds is true wherever exactly one atom fails
-  have hco : ∀ χ ∈ A, ∅ ∈ χ → ∀ i : ι, {i}ᶜ ∈ χ := by
-    intro χ hχ h0 i
-    by_contra hiχ
-    obtain ⟨ψ, hψχ, hψ⟩ := exists_minimal_le_of_wellFoundedLT
-      (· ∈ karttunen (compl '' A) {i}ᶜ) χᶜ ⟨⟨χ, hχ, rfl⟩, hiχ⟩
-    rcases h.2 {i}ᶜ with ⟨_, ⟨⟨θ, hθ, rfl⟩, hiθ⟩, hmin⟩ | hat'
-    · have hχθ : χ ⊆ θ := fun I hI ↦ by_contra fun hIθ ↦ hmin ⟨⟨χ, hχ, rfl⟩, hiχ⟩ hIθ hI
-      have hiθ' : {I | i ∈ I} ⊆ θ := fun I hI ↦ by_contra fun hIθ ↦
-        hmin ⟨⟨_, hat i, rfl⟩, by simp⟩ hIθ hI
-      have hθa : θ ∉ range fun i ↦ {I : Set ι | i ∈ I} := by
-        rintro ⟨k, rfl⟩
-        exact notMem_empty k (hχθ h0)
-      obtain ⟨j, hj⟩ := exists_ne i
-      exact hiθ (mem_of_atom_subset (hsym θ hθ hθa) hiθ' (mem_compl_singleton_iff.2 hj))
-    · obtain ⟨_, ⟨k, rfl⟩, rfl⟩ := hat' ψ hψ
-      exact hψχ (show ∅ ∈ {I | k ∈ I}ᶜ from notMem_empty k) h0
+  obtain ⟨i, j, hij⟩ := exists_pair_ne ι
+  -- true where no atom holds, `φ` is true wherever exactly one atom fails: otherwise its dual
+  -- holds where exactly one atom does, so where all do
+  have hco : ∅ ∈ φ → {i}ᶜ ∈ φ := fun h0 ↦ by_contra fun hi ↦
+    mem_dual.1 (mem_of_weaklyStable (atom_mem_image_dual hat)
+      (forall_mem_image.2 fun χ hχ hχa ↦ (hsym χ hχ fun ⟨k, hk⟩ ↦
+        hχa ⟨k, (dual_atom k).symm.trans (congrArg dual hk)⟩).dual)
+      (image_dual_range_atom ▸ weaklyStable_image_dual.2 h.2) (mem_image_of_mem dual hφ)
+      (fun ⟨k, hk⟩ ↦ hφa ⟨k, dual_involutive.injective ((dual_atom k).trans hk)⟩) hi
+      (singleton_nonempty i) (fun hu ↦ hij (mem_singleton_iff.1 (hu ▸ mem_univ j)).symm)
+      univ_nonempty) (compl_univ ▸ h0)
   have h6 := mem_corners_of_weaklyStable hat hsym h.1 hφ hφa
   simp only [setOf_every_univ, setOf_some_univ, setOf_no_univ, mem_insert_iff,
     mem_singleton_iff] at h6 ⊢
-  obtain ⟨i, j, hij⟩ := exists_pair_ne ι
   have hj : j ∈ ({i}ᶜ : Set ι) := hij.symm
   rcases h6 with h6 | h6 | h6 | h6 | rfl | rfl
   · exact .inl h6
   · exact .inr (.inl h6)
   · exact .inr (.inr (.inl h6))
   · exact .inr (.inr (.inr h6))
-  · exact absurd ((mem_singleton_iff.1 (hco _ hφ rfl i)) ▸ hj) (notMem_empty j)
-  · rcases hco _ hφ (.inr rfl) i with h | h
+  · exact absurd ((mem_singleton_iff.1 (hco rfl)) ▸ hj) (notMem_empty j)
+  · rcases hco (.inr rfl) with h | h
     · exact absurd ((mem_singleton_iff.1 h).symm ▸ mem_univ i) (by simp)
     · exact absurd ((mem_singleton_iff.1 h) ▸ hj) (notMem_empty j)
 
@@ -664,33 +741,24 @@ theorem bilaterallyWeaklyStable_every_some [Nontrivial ι] :
     BilaterallyWeaklyStable (range fun i ↦ {I : Set ι | i ∈ I})
       (range (fun i ↦ {I : Set ι | i ∈ I}) ∪
         {∅, univ, {B | Det.every univ B}, {B | Det.some univ B}}) := by
-  refine ⟨weaklyStable_corners (union_subset_union_right _ (by simp [insert_subset_iff]))
-    (fun i ↦ .inl ⟨i, rfl⟩) (by simp) (by simp), fun w ↦ ?_⟩
-  simp only [setOf_every_univ, setOf_some_univ]
-  rcases w.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · refine .inl ⟨{∅}, ⟨⟨{∅}ᶜ, by simp, compl_compl _⟩, rfl⟩, fun _ ⟨_, h0⟩ I hI ↦ ?_⟩
-    exact (mem_singleton_iff.1 hI) ▸ h0
-  by_cases hw : w = univ
-  · subst hw
-    refine .inl ⟨univ, ⟨⟨∅, by simp, compl_empty⟩, mem_univ _⟩, ?_⟩
-    rintro _ ⟨⟨χ, hχ, rfl⟩, huχ⟩ I -
-    obtain ⟨i⟩ := (inferInstance : Nonempty ι)
-    rcases hχ with ⟨k, rfl⟩ | rfl | rfl | rfl | rfl <;> simp_all
-  refine .inr fun m ⟨⟨⟨χ, hχ, hm⟩, hwm⟩, hmin⟩ ↦ ?_
-  subst hm
-  obtain ⟨b, hb⟩ := (ne_univ_iff_exists_notMem w).1 hw
-  obtain ⟨c, hc⟩ := exists_ne b
-  have hbc : ({b} : Set ι) ≠ univ := fun h ↦ hc (mem_singleton_iff.1 (h ▸ mem_univ c))
-  rcases hχ with ⟨k, rfl⟩ | rfl | rfl | rfl | rfl
-  · exact ⟨_, ⟨k, rfl⟩, rfl⟩
-  · have := hmin ⟨⟨_, .inl ⟨b, rfl⟩, rfl⟩, hb⟩ (fun I _ ↦ notMem_empty I)
-      (show univ ∈ (∅ : Set (Set ι))ᶜ from notMem_empty _)
-    exact absurd this (by simp)
-  · exact absurd hwm (by simp)
-  · have := hmin ⟨⟨_, .inl ⟨b, rfl⟩, rfl⟩, hb⟩ (fun I hI hIu ↦ hI ((mem_singleton_iff.1 hIu) ▸
-      mem_univ b)) (show {b} ∈ ({univ}ᶜ : Set (Set ι)) from hbc)
-    exact absurd this (by simp)
-  · exact absurd hwm (by simpa using nonempty_iff_ne_empty.1 ⟨a, ha⟩)
+  have hw := weaklyStable_corners (ι := ι) (A := range (fun i ↦ {I : Set ι | i ∈ I}) ∪
+      {∅, univ, {B | Det.every univ B}, {B | Det.some univ B}})
+    (union_subset_union_right _ (by simp [insert_subset_iff])) (fun i ↦ .inl ⟨i, rfl⟩) (by simp)
+    (by simp)
+  -- the alternatives are their own duals, *every* and *some* exchanged
+  refine ⟨hw, weaklyStable_image_dual.1 ?_⟩
+  have hself : dual '' (range (fun i ↦ {I : Set ι | i ∈ I}) ∪
+      {∅, univ, {B | Det.every univ B}, {B | Det.some univ B}}) =
+      range (fun i ↦ {I : Set ι | i ∈ I}) ∪
+        {∅, univ, {B | Det.every univ B}, {B | Det.some univ B}} := by
+    simp only [setOf_every_univ, setOf_some_univ, image_union, image_dual_range_atom,
+      image_insert_eq, image_singleton, dual_empty, dual_univ, dual_singleton_univ,
+      dual_compl_singleton_empty]
+    congr 1
+    ext φ
+    simp only [mem_insert_iff, mem_singleton_iff]
+    tauto
+  rwa [image_dual_range_atom, hself]
 
 -- (34b) against (34c): *nobody* keeps the alternatives weakly stable but not their negations
 theorem weaklyStable_and_not_bilaterallyWeaklyStable_no [Finite ι] [Nontrivial ι] :
@@ -782,6 +850,11 @@ quantity-invariant determiner frozen to a restrictor. -/
 def IsProjectivelySymmetric (φ : Set (Set ι)) : Prop :=
   ∃ J, LivesOn (· ∈ φ) J ∧ ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ B, σ ⁻¹' B ∈ φ ↔ B ∈ φ
 
+theorem IsProjectivelySymmetric.dual {φ : Set (Set ι)} (h : IsProjectivelySymmetric φ) :
+    IsProjectivelySymmetric (dual φ) :=
+  let ⟨J, hJ, hinv⟩ := h
+  ⟨J, hJ.dual, fun σ hσ B ↦ not_congr (hinv σ hσ Bᶜ)⟩
+
 private theorem swap_preimage_eq [DecidableEq ι] {J : Set ι} {a b : ι} (ha : a ∈ J) (hb : b ∈ J) :
     Equiv.swap a b ⁻¹' J = J := by
   ext x
@@ -811,16 +884,10 @@ private theorem subset_of_subset_atom (hJ : LivesOn (· ∈ φ) J)
 -- dually, a projectively symmetric proposition entailed by an atom fails only where its domain does
 private theorem inter_eq_empty_of_atom_subset (hJ : LivesOn (· ∈ φ) J)
     (hinv : ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ I, σ ⁻¹' I ∈ φ ↔ I ∈ φ) {i : ι}
-    (hi : {I | i ∈ I} ⊆ φ) {B : Set ι} (hB : B ∉ φ) : J ∩ B = ∅ := by
-  classical
-  have hX : J ∩ B ∉ φ := fun h ↦ hB ((hJ B).2 h)
-  by_cases hiJ : i ∈ J
-  · refine eq_empty_of_forall_notMem fun a ha ↦ hX ?_
-    exact (hinv (Equiv.swap i a) (swap_preimage_eq hiJ ha.1) _).1 (hi (by simpa using ha))
-  · have h1 : insert i (J ∩ B) ∈ φ := hi (mem_insert i _)
-    have h2 : J ∩ insert i (J ∩ B) = J ∩ B := by
-      rw [inter_insert_of_notMem hiJ, ← inter_assoc, inter_self]
-    exact absurd (h2 ▸ (hJ _).1 h1) hX
+    (hi : {I | i ∈ I} ⊆ φ) {B : Set ι} (hB : B ∉ φ) : J ∩ B = ∅ :=
+  disjoint_iff_inter_eq_empty.1 <| subset_compl_iff_disjoint_right.1
+    (subset_of_subset_atom (φ := dual φ) hJ.dual (fun σ hσ I ↦ not_congr (hinv σ hσ Iᶜ))
+      ((dual_subset_dual.2 hi).trans_eq (dual_atom i)) (mem_dual.2 (by rwa [compl_compl]))).2
 
 end Projective
 
@@ -840,6 +907,20 @@ private theorem Ici_mem_of_isProjectivelySymmetric {A : Set (Set (Set ι))}
     fun B hB ↦ (hJ B).2 (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
   exact ⟨hσJ ▸ hσ, fun ψ hψ hJψ ↦ hσJ ▸ hmin ⟨hψ, hJψ⟩⟩
 
+-- dually, at `I ≠ univ` the weakest false member is the disjunction `(Iic I)ᶜ`
+private theorem compl_Iic_mem_of_isProjectivelySymmetric {A : Set (Set (Set ι))}
+    (hat : ∀ i, {I | i ∈ I} ∈ A) (hps : ∀ φ ∈ A, IsProjectivelySymmetric φ)
+    (h : StronglyStable (compl '' A)) (I : Set ι) (hI : I ≠ univ) :
+    (Iic I)ᶜ ∈ A ∧ ∀ ψ ∈ A, I ∉ ψ → ψ ⊆ (Iic I)ᶜ := by
+  obtain ⟨h1, h2⟩ := Ici_mem_of_isProjectivelySymmetric (atom_mem_image_dual hat)
+    (forall_mem_image.2 fun φ hφ ↦ (hps φ hφ).dual) (stronglyStable_image_dual.2 h) Iᶜ
+    (nonempty_compl.2 hI)
+  rw [mem_image_dual, dual_Ici, compl_compl] at h1
+  refine ⟨h1, fun ψ hψ hIψ ↦ ?_⟩
+  have := dual_subset_dual.2 (h2 (dual ψ) (mem_image_of_mem dual hψ)
+    (mem_dual.2 (by rwa [compl_compl])))
+  rwa [dual_dual, dual_Ici, compl_compl] at this
+
 -- (37a): the conjunctions of atoms are alternatives, and every alternative that entails the
 -- disjunction of all atoms is upward monotone
 theorem isUpperSet_of_stronglyStable {A : Set (Set (Set ι))}
@@ -857,22 +938,7 @@ theorem isUpperSet_of_bilaterallyStronglyStable [Nontrivial ι] {A : Set (Set (S
     (h : BilaterallyStronglyStable A) :
     (∀ I, Ici I ∈ A) ∧ (∀ I, (Iic I)ᶜ ∈ A) ∧ ∀ φ ∈ A, IsUpperSet φ := by
   have hsta := Ici_mem_of_isProjectivelySymmetric hat hps h.1
-  -- at `I ≠ univ` the weakest false member is the disjunction `(Iic I)ᶜ`
-  have hwfa : ∀ I : Set ι, I ≠ univ → (Iic I)ᶜ ∈ A ∧ ∀ ψ ∈ A, I ∉ ψ → ψ ⊆ (Iic I)ᶜ := by
-    intro I hI
-    obtain ⟨b, hb⟩ := (ne_univ_iff_exists_notMem I).1 hI
-    obtain ⟨_, ⟨⟨χ, hχ, rfl⟩, hIχ⟩, hmin⟩ := h.2 I
-    have hle : ∀ ψ ∈ A, I ∉ ψ → ψ ⊆ χ := fun ψ hψ hIψ B hB ↦
-      by_contra fun hBχ ↦ hmin ⟨⟨ψ, hψ, rfl⟩, hIψ⟩ hBχ hB
-    obtain ⟨J, hJ, hinv⟩ := hps χ hχ
-    have hχI : χ = (Iic I)ᶜ := by
-      refine subset_antisymm (fun B hB hBI ↦ hIχ ?_) fun B hB ↦ ?_
-      · have hJI := inter_eq_empty_of_atom_subset hJ hinv (hle _ (hat b) hb) hIχ
-        have hJB : J ∩ B = ∅ := subset_empty_iff.1 (hJI ▸ inter_subset_inter_right J hBI)
-        exact (hJ I).2 (hJI ▸ hJB ▸ (hJ B).1 hB)
-      · obtain ⟨j, hjB, hjI⟩ := not_subset.1 (show ¬ B ⊆ I from hB)
-        exact hle _ (hat j) hjI hjB
-    exact ⟨hχI ▸ hχ, fun ψ hψ hIψ ↦ hχI ▸ hle ψ hψ hIψ⟩
+  have hwfa := compl_Iic_mem_of_isProjectivelySymmetric hat hps h.2
   -- a member true where no atom holds is the tautology
   obtain ⟨a, b, hab⟩ := exists_pair_ne ι
   have htaut : ∀ ψ ∈ A, ∅ ∈ ψ → ψ = univ := by

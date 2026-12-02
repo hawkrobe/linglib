@@ -280,6 +280,15 @@ theorem dual_eq_innerNeg_compl (Q : Quantifier α) : Q.dual = Qᶜ.innerNeg := r
 theorem monotone_dual {Q : Quantifier α} (hQ : Monotone Q) : Monotone Q.dual :=
   fun _ _ h hB hB' ↦ hB (hQ (Set.compl_subset_compl.mpr h) hB')
 
+theorem LivesOn.innerNeg {Q : Quantifier α} {A : Set α} (h : Q.LivesOn A) :
+    Q.innerNeg.LivesOn A := fun B ↦ by
+  have : A ∩ (A ∩ B)ᶜ = A ∩ Bᶜ := by
+    ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff]; tauto
+  rw [innerNeg_apply, innerNeg_apply, h Bᶜ, h (A ∩ B)ᶜ, this]
+
+theorem LivesOn.dual {Q : Quantifier α} {A : Set α} (h : Q.LivesOn A) : Q.dual.LivesOn A :=
+  fun B ↦ not_congr (h.innerNeg B)
+
 theorem Det.innerNeg_apply' (d : Det α) (A : Set α) : d.innerNeg A = (d A).innerNeg := rfl
 
 theorem Det.dual_apply' (d : Det α) (A : Set α) : d.dual A = (d A).dual := rfl
