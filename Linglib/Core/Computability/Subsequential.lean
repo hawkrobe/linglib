@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Computability.NFA
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Linglib.Core.Computability.Mealy
@@ -34,7 +35,8 @@ say *sequential*. `Mealy` is the letter-to-letter case.
 
 `step` is total, so only the *total* subsequential functions are modelled, since a sink state
 does not recover partiality. Sakarovitch's initial-output function is omitted, which does not
-shrink the class (his Exer. V.1.10): a fresh start state can carry the block. As with `DFA`, a
+shrink the class (his Exer. V.1.10): a fresh start state carries the block, as in
+`SubsequentialTransducer.prepend`. As with `DFA`, a
 machine may have infinitely many states, and the classification predicates ask for a `Fintype`. The
 state run `evalFrom` and its lemmas are those of the underlying `Mealy` machine. There are two
 disjoint sets of simp lemmas, one for `run` and another for `runFrom`; switch from the former to
@@ -359,6 +361,34 @@ theorem SubsequentialTransducer.runFrom_rotate_some (b : α) (xs : List α) :
   cases xs with
   | nil => rfl
   | cons a xs => exact (runFrom_rotate_some a xs).trans (by simp)
+
+/-! ### Initial output -/
+
+/-- `T.prepend w` emits the block `w` before the output of `T`. Its fresh start state `none`
+records that nothing has been read, and every later state is a state of `T`. -/
+@[simps]
+def SubsequentialTransducer.prepend (w : List β) (T : SubsequentialTransducer σ α β) :
+    SubsequentialTransducer (Option σ) α β where
+  start := none
+  step s a := some (T.step (s.getD T.start) a)
+  output s a := s.elim w (fun _ ↦ []) ++ T.output (s.getD T.start) a
+  finalOutput s := s.elim w (fun _ ↦ []) ++ T.finalOutput (s.getD T.start)
+
+theorem SubsequentialTransducer.runFrom_prepend_some (w : List β)
+    (T : SubsequentialTransducer σ α β) (s : σ) (xs : List α) :
+    (T.prepend w).runFrom (some s) xs = T.runFrom s xs := by
+  induction xs generalizing s <;> simp [*]
+
+@[simp] theorem SubsequentialTransducer.run_prepend (w : List β)
+    (T : SubsequentialTransducer σ α β) (xs : List α) : (T.prepend w).run xs = w ++ T.run xs := by
+  cases xs <;> simp [run, runFrom_prepend_some]
+
+/-- A left-subsequential function preceded by a fixed block is left-subsequential, so an initial
+output adds nothing to the class. -/
+theorem IsLeftSubsequential.const_append (w : List β) (hf : IsLeftSubsequential f) :
+    IsLeftSubsequential fun xs ↦ w ++ f xs := by
+  obtain ⟨σ, _, T, rfl⟩ := hf
+  exact funext (T.run_prepend w) ▸ (T.prepend w).isLeftSubsequential
 
 /-! ### Closure under composition -/
 

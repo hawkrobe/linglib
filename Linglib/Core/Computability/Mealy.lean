@@ -59,9 +59,6 @@ machine as the singleton-output, empty-flush case.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Mealy`.
 
-The Myhill–Nerode characterization of the Mealy-computable functions by their
-residuals is in `Core/Computability/Mealy/MyhillNerode.lean`.
-
 ## TODO
 
 * Mealy machine homomorphisms in Holcombe's sense, with `reindex` as the
@@ -71,8 +68,8 @@ residuals is in `Core/Computability/Mealy/MyhillNerode.lean`.
   states one way, `σ × β` states the other, so the computable classes coincide.
 * The graph view: the zipped graph of a Mealy-computable map is a regular language
   over `α × β` (the synchronous rational relations). Residuals of the map correspond
-  to left quotients of the graph, so this would derive `isMealyComputable_iff_residual`
-  from the language Myhill–Nerode theorem.
+  to left quotients of the graph, so the language Myhill–Nerode theorem would characterize the
+  Mealy-computable functions by their residuals.
 
 ## References
 
