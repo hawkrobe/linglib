@@ -34,7 +34,6 @@ import Linglib.Core.Data.List.TakeDrop
 import Linglib.Core.Data.Multiset.Dominates
 import Linglib.Core.Data.RoseTree.Basic
 import Linglib.Core.Data.RoseTree.Get
-import Linglib.Core.Data.RoseTree.Perm
 import Linglib.Core.Data.Setoid.Basic
 import Linglib.Core.GroupTheory.Congruence.Hom
 import Linglib.Core.InformationTheory.KullbackLeibler.Cond
@@ -55,7 +54,6 @@ import Linglib.Logic.Modal.Basic
 import Linglib.Logic.Team.Closure
 import Linglib.Logic.Temporal.Basic
 import Linglib.Logic.Temporal.Defs
-import Linglib.Core.Data.UnorderedTree.Basic
 import Linglib.Core.Order.Argmax
 import Linglib.Core.Order.DeMorganAlgebra.Basic
 import Linglib.Core.Order.Monotone.Monovary

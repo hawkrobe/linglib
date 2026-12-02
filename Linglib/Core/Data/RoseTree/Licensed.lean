@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.RoseTree.ReplaceAt
-public import Linglib.Core.Data.RoseTree.Perm
 public import Mathlib.Data.Multiset.MapFold
 
 /-!
@@ -19,8 +18,7 @@ is a set of local trees, each a node's label with its daughters' labels. `R`
 tree of the tree is in `R`](##RoseTree.licensed_iff_forall_mem_localTrees), which decides
 licensing. The trees `R` licenses form a local tree language: the derivation trees of a
 context-free grammar are the trees its rules license. Licensing
-[passes to subtrees](##RoseTree.Licensed.of_isSubtree), and a relation that ignores the order of
-the daughters [licenses the permutations of a tree alike](##RoseTree.Perm.licensed_iff).
+[passes to subtrees](##RoseTree.Licensed.of_isSubtree).
 
 ## Implementation notes
 
@@ -139,25 +137,6 @@ theorem Licensed.replaceAt {t s new : RoseTree α} (ht : t.Licensed R) {p : List
       · rcases List.mem_or_eq_of_mem_set hd with hd | rfl
         · exact ht.of_mem hd
         · exact ih (ht.of_mem (List.mem_of_getElem? hc)) hcs
-
-/-- A relation that ignores the order of the children licenses a tree exactly when it licenses
-any permutation of it. -/
-theorem Perm.licensed_iff (hR : ∀ a {ks ls : List α}, ks.Perm ls → (R a ks ↔ R a ls))
-    {t s : RoseTree α} (h : t.Perm s) : t.Licensed R ↔ s.Licensed R := by
-  induction t generalizing s with
-  | node a cs ih =>
-    obtain ⟨b, ds⟩ := s
-    obtain ⟨rfl, hrel⟩ := perm_node_iff.mp h
-    rw [licensed_node_iff, licensed_node_iff]
-    have hval : (cs.map value).Perm (ds.map value) := by
-      have := Multiset.rel_eq.1 (Multiset.rel_map.2 (hrel.mono fun c _ d _ hcd ↦ hcd.value_eq))
-      rwa [Multiset.map_coe, Multiset.map_coe, Multiset.coe_eq_coe] at this
-    refine and_congr (hR a hval) ⟨fun hc d hd ↦ ?_, fun hd c hc ↦ ?_⟩
-    · obtain ⟨c, hc', hcd⟩ :=
-        Multiset.exists_mem_of_rel_of_mem (Multiset.rel_flip.mpr hrel) (Multiset.mem_coe.mpr hd)
-      exact (ih c (Multiset.mem_coe.mp hc') hcd).mp (hc c (Multiset.mem_coe.mp hc'))
-    · obtain ⟨d, hd', hcd⟩ := Multiset.exists_mem_of_rel_of_mem hrel (Multiset.mem_coe.mpr hc)
-      exact (ih c hc hcd).mpr (hd d (Multiset.mem_coe.mp hd'))
 
 /-- A relation licenses a relabelled tree when its pullback along the relabelling licenses the
 tree. -/
