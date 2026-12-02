@@ -3,45 +3,52 @@ module
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Semantics.Modality.ComparativeLikelihood
 public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.Nonmonotonic.Probability
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Modality.Necessity
 public import Linglib.Data.Examples.Yalcin2010
-public import Mathlib.Data.NNRat.Defs
+public import Mathlib.Order.Hom.BoundedLattice
+public import Mathlib.Order.CompleteLatticeIntervals
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.FinCases
 
 /-!
 # Yalcin (2010): Probability operators
 
-Yalcin asks what formal structure the semantics of *probably*, *likely* and the comparative
-*at least as likely as* requires, and runs three candidate semantics against a list of
-inference patterns: the intuitively valid V1–V12, the invalid I1–I3, and the questionable
-Conjunctivitis E1. Kratzer's relative likelihood account lifts the preorder an ordering source
-induces on worlds to propositions by Lewis's clause; Hamblin's possibility space account
-measures a proposition by its most possible world; the probability space account measures it
-by a finitely additive probability. In the paper's verdict Kratzer's account validates V1–V10
-but fails positive form transfer and validates Halpern's union property I1, whose special case
-I2 collapses equiprobability into certainty; Hamblin's validates I1–I3 and Conjunctivitis; and
-the probability space account validates V1–V12 and none of I1–I3 or E1.
+Yalcin compares three semantics for *probably*, *likely* and the comparative *at least as likely
+as* on a list of inference patterns: V1–V12, I1–I3 and Conjunctivitis E1. Each semantics measures
+a proposition and compares the measures. Kratzer's relative likelihood account lifts the preorder
+`v ≤[O] u` that an ordering source `O` induces on worlds, `v` at least as high as `u`, by Lewis's
+clause: `A` is at least as likely as `B` when every world of `B` is matched by an at least as high
+world of `A`. Hamblin's possibility space account measures a proposition by a possibility measure,
+a function `Poss` into `[0, 1]` with `Poss ∅ = 0`, `Poss W = 1` and
+`Poss (U ∪ V) = max (Poss U) (Poss V)`. The probability space account measures it by a finitely
+additive probability `Pr` that gives a set `E` of accessible worlds probability `1`.
+
+Kratzer's account validates V6–V10 for her necessity, possibility and restricted necessity. It
+validates the union property I1, hence I2 and complement transfer V12. Two tied worlds refute
+positive form transfer V11 and four worlds in two incomparable pairs refute E1, which holds
+whenever the ordering source is a chain. Every possibility measure with linearly ordered
+values validates I1–I3, V12 and E1, and V6 and V7 for the quantifiers over worlds; three worlds
+refute V11. The probability space account validates V6–V10, with *must* and *might* quantifying
+over `E` and *if* restricting `E` to the antecedent, and a fair coin and fair dice refute I1–I3
+and E1. When *probably* compares `Pr A` with a contextual threshold `n`, V1 holds on every space
+if `1 / 2 ≤ n` and fails on a fair coin otherwise.
 
 ## Implementation notes
 
 * Each account is a likelihood relation on `Set W` with the comparative probability mixins. A
   pattern that follows from the mixins alone is not restated: V1–V5 for all three accounts, and
-  V6–V12 for the probability space account, whose order is a qualitative probability. V6 and V7
-  take Kratzer's necessity and possibility for his account; V8–V10 take his restricted
-  necessity.
-* The refutations are the paper's: footnote 8's two tied worlds against V11, the coin against
-  I1 and I2, the twelve-sided die against E1.
-* Two of the paper's verdicts do not survive formalization. V12, which the paper counts among
-  Kratzer's failures, follows from I2, which the paper shows the account validates
-  (`kratzer_V12`); for the same reason it is no point of Hamblin's account over Kratzer's. And
-  Hamblin's account, which the paper credits with V11, refutes it (`hamblin_refutes_V11`). The
-  paper's claim that Kratzer's account does not validate Conjunctivitis is confirmed by a
-  four-world countermodel (`kratzer_refutes_E1`).
+  V11 and V12 for the probability space account, whose order is a qualitative probability.
+* Kratzer's modal base is the whole space and her ordering source is constant, so the world
+  argument of her modals is idle.
+* A possibility measure is a `SupBotHom (Set W) β`. The paper's are those with `β` the unit
+  interval that send `Set.univ` to `1`; only V6 reads the value at `Set.univ`.
+* The paper's conditional shifts the space `⟨E, Pr⟩` to `⟨E ∩ A, Pr (· | A)⟩`. The bare
+  conditional, with its tacit *must*, reads the first component only.
 * Section numbers and example labels follow the author's June 2010 draft in Zotero and are
   unverified against the Philosophy Compass pagination.
 
@@ -71,10 +78,6 @@ section Kratzer
 
 variable {W : Type*} (O : Set (Set W))
 
-instance : IsPreorder W (≤[O]).le where
-  refl := (≤[O]).le_refl
-  trans _ _ _ := (≤[_]).le_trans _ _ _
-
 /-- On Kratzer's account `A` is at least as likely as `B` when every world of `B` is matched by
 an at least as high world of `A`. -/
 abbrev likelihood : Set W → Set W → Prop := Lewis (≤[O]).le
@@ -102,18 +105,17 @@ theorem ifThen_iff (A B : Set W) (w : W) :
   simp only [ifThen, Background.mem_necessity, Background.mem_accessibleWorlds_restrict,
     Background.accessibleWorlds_bot, Set.mem_univ, true_and]
 
-theorem kratzer_V6 [Nonempty W] (w : W) : MustToProbably (likelihood O) (must O · w) := by
+theorem kratzer_V6 (w : W) : MustToProbably (likelihood O) (must O · w) := by
   intro A hA
   rw [must_iff] at hA
   refine ⟨fun u _ ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨v, hvu, hv⟩ := hA u
     exact ⟨v, hv v ((≤[O]).le_refl v), hvu⟩
-  · obtain ⟨w₀⟩ := ‹Nonempty W›
-    obtain ⟨v, -, hv⟩ := hA w₀
+  · obtain ⟨v, -, hv⟩ := hA w
     obtain ⟨u, hu, huv⟩ := h (hv v ((≤[O]).le_refl v))
     exact hu (hv u huv)
 
-theorem kratzer_V7 [Nonempty W] (w : W) : ProbablyToMight (likelihood O) (might O · w) :=
+theorem kratzer_V7 (w : W) : ProbablyToMight (likelihood O) (might O · w) :=
   fun A hA hmust ↦ hA.not_compl (kratzer_V6 O w Aᶜ hmust)
 
 theorem kratzer_V10 (w : W) : ConditionalToComparative (likelihood O) (ifThen O · · w) := by
@@ -151,16 +153,20 @@ theorem kratzer_V9 (w : W) : ChancyModusTollens (likelihood O) (ifThen O · · w
 
 theorem kratzer_I1 : RightUnion (likelihood O) := rightUnion_lewis
 
-theorem kratzer_I2 : EquiprobabilityCollapse (likelihood O) :=
-  equiprobabilityCollapse_of_rightUnion (kratzer_I1 O)
+theorem kratzer_I2 : EquiprobabilityCollapse (likelihood O) := equiprobabilityCollapse_lewis
 
-/-- Complement transfer V12 holds for the lift of every preorder, though the paper lists it with
-V11, which its footnote 8 refutes. -/
-theorem kratzer_V12 : ComplementTransfer (likelihood O) :=
-  complementTransfer_of_equiprobabilityCollapse (kratzer_I2 O)
+/-- Kratzer's account validates complement transfer V12 for every ordering source. -/
+theorem kratzer_V12 : ComplementTransfer (likelihood O) := complementTransfer_lewis
+
+/-- Kratzer's account validates Conjunctivitis when the ordering source is a chain, so that it
+ranks any two worlds. -/
+theorem kratzer_E1 (h : IsChain (· ⊆ ·) O) : Conjunctivitis (likelihood O) :=
+  haveI := Preorder.total_ofLowerSets h
+  qualitative_lewis.conjunctivitis
 
 end Kratzer
 
+-- footnote 8, with two tied worlds
 theorem kratzer_refutes_V11 : ¬PositiveFormTransfer (likelihood (∅ : Set (Set (Fin 2)))) := by
   intro h
   have hbot (a b : Fin 2) : a ≤[(∅ : Set (Set (Fin 2)))] b :=
@@ -170,221 +176,139 @@ theorem kratzer_refutes_V11 : ¬PositiveFormTransfer (likelihood (∅ : Set (Set
 
 theorem kratzer_refutes_E1 :
     ¬Conjunctivitis (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4)))) := by
-  intro h
-  have hle : ∀ v u : Fin 4, (v ≤[({{0, 1}, {2, 3}} : Set (Set (Fin 4)))] u)
-      ↔ (u ∈ ({0, 1} : Set (Fin 4)) → v ∈ ({0, 1} : Set (Fin 4))) ∧
-        (u ∈ ({2, 3} : Set (Fin 4)) → v ∈ ({2, 3} : Set (Fin 4))) := fun v u ↦ by
+  have hle (v u : Fin 4) : (v ≤[({{0, 1}, {2, 3}} : Set (Set (Fin 4)))] u) ↔
+      (u ∈ ({0, 1} : Set (Fin 4)) → v ∈ ({0, 1} : Set (Fin 4))) ∧
+        (u ∈ ({2, 3} : Set (Fin 4)) → v ∈ ({2, 3} : Set (Fin 4))) := by
     simp [Preorder.ofLowerSets_le_iff]
-  have hφ : Probably (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4))))
-      {0, 2, 3} := by
-    refine ⟨fun u hu ↦ ⟨0, by simp, ?_⟩, fun hc ↦ ?_⟩
-    · simp only [Set.mem_ofPred_eq]
-      rw [hle]
-      have : u = 1 := by
-        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-        omega
-      subst this; simp
-    · obtain ⟨u, hu, hu2⟩ := @hc 2 (by simp)
-      simp only [Set.mem_ofPred_eq] at hu2
-      rw [hle] at hu2
-      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-      have : u = 1 := by omega
-      subst this; simp at hu2
-  have hψ : Probably (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4))))
-      {1, 2, 3} := by
-    refine ⟨fun u hu ↦ ⟨1, by simp, ?_⟩, fun hc ↦ ?_⟩
-    · simp only [Set.mem_ofPred_eq]
-      rw [hle]
-      have : u = 0 := by
-        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-        omega
-      subst this; simp
-    · obtain ⟨u, hu, hu2⟩ := @hc 2 (by simp)
-      simp only [Set.mem_ofPred_eq] at hu2
-      rw [hle] at hu2
-      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-      have : u = 0 := by omega
-      subst this; simp at hu2
-  have hinter : ({0, 2, 3} : Set (Fin 4)) ∩ {1, 2, 3} = {2, 3} := by
-    ext x; fin_cases x <;> simp
-  have := (h _ _ hφ hψ).1
-  simp only [hinter] at this
-  obtain ⟨a, ha, ha0⟩ := @this 0 (by simp)
-  simp only [Set.mem_ofPred_eq] at ha0
-  rw [hle] at ha0
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl <;> simp at ha0
+  intro h
+  have := h {0, 2, 3} {1, 2, 3}
+  revert this
+  simp [Probably, AsymmRel, lewis_iff, hle, Fin.forall_fin_succ, Fin.exists_fin_succ]
 
 /-! ### §4: the possibility space approach -/
 
 section Hamblin
 
-variable {W : Type*} [Fintype W]
+variable {W β : Type*}
 
-/-- Hamblin's plausibility is a possibility measure on a finite epistemic space, given by values
-on worlds that are at most `1` and attain `1`, so that the whole space measures `1` and every
-proposition or its complement is fully possible. -/
-structure Possibility (W : Type*) where
-  /-- `poss w` is the possibility of the world `w`. -/
-  poss : W → ℚ≥0
-  le_one : ∀ w, poss w ≤ 1
-  exists_eq_one : ∃ w, poss w = 1
+section Linear
 
-namespace Possibility
+variable [LinearOrder β] [OrderBot β] (poss : SupBotHom (Set W) β)
 
-variable (m : Possibility W)
+instance : IsLikelihoodMono (poss ⁻¹'o (· ≥ ·)) :=
+  isLikelihoodMono_preimage_ge_iff.2 (OrderHomClass.mono poss)
 
-open scoped Classical in
-/-- The possibility of a proposition is the greatest possibility of its worlds. -/
-noncomputable def measure (A : Set W) : ℚ≥0 := (Finset.univ.filter (· ∈ A)).sup m.poss
+theorem hamblin_I1 : RightUnion (poss ⁻¹'o (· ≥ ·)) :=
+  (rightUnion_preimage_ge_iff (OrderHomClass.mono poss)).2 (map_sup poss)
 
-theorem measure_le_one (A : Set W) : m.measure A ≤ 1 :=
-  Finset.sup_le fun v _ ↦ m.le_one v
+theorem hamblin_I2 : EquiprobabilityCollapse (poss ⁻¹'o (· ≥ ·)) :=
+  equiprobabilityCollapse_of_rightUnion (hamblin_I1 poss)
 
-theorem measure_eq_one_iff (A : Set W) : m.measure A = 1 ↔ ∃ w ∈ A, m.poss w = 1 := by
-  classical
-  constructor
-  · intro h
-    by_cases hA : (Finset.univ.filter (· ∈ A)).Nonempty
-    · obtain ⟨w, hw, hsup⟩ := Finset.exists_mem_eq_sup' hA m.poss
-      refine ⟨w, (Finset.mem_filter.1 hw).2, ?_⟩
-      rw [← hsup, Finset.sup'_eq_sup hA]
-      exact h
-    · rw [Finset.not_nonempty_iff_eq_empty] at hA
-      simp [measure, hA] at h
-  · rintro ⟨w, hw, hw1⟩
-    refine le_antisymm (m.measure_le_one A) ?_
-    rw [← hw1]
-    exact Finset.le_sup (f := m.poss) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hw⟩)
+theorem hamblin_I3 : HamblinCollapse (poss ⁻¹'o (· ≥ ·)) :=
+  hamblinCollapse_of_equiprobabilityCollapse (hamblin_I2 poss)
 
-theorem measure_mono {A B : Set W} (h : A ⊆ B) : m.measure A ≤ m.measure B := by
-  classical
-  exact Finset.sup_mono fun x hx ↦
-    Finset.mem_filter.2 ⟨Finset.mem_univ _, h (Finset.mem_filter.1 hx).2⟩
+theorem hamblin_V12 : ComplementTransfer (poss ⁻¹'o (· ≥ ·)) :=
+  complementTransfer_of_equiprobabilityCollapse (hamblin_I2 poss)
 
-theorem measure_empty : m.measure ∅ = 0 := by simp [measure]
+/-- Hamblin's account validates Conjunctivitis for every possibility measure. -/
+theorem hamblin_E1 : Conjunctivitis (poss ⁻¹'o (· ≥ ·)) :=
+  conjunctivitis_of_rightUnion (hamblin_I1 poss)
 
-theorem measure_univ : m.measure Set.univ = 1 :=
-  (m.measure_eq_one_iff _).2 (let ⟨w, hw⟩ := m.exists_eq_one; ⟨w, Set.mem_univ w, hw⟩)
+theorem hamblin_V6 (h : poss ⊤ ≠ ⊥) : MustToProbably (poss ⁻¹'o (· ≥ ·)) (· = ⊤) :=
+  haveI : IsNontrivial (poss ⁻¹'o (· ≥ ·)) :=
+    isNontrivial_preimage_ge_iff.2 (map_bot poss ▸ bot_lt_iff_ne_bot.2 h)
+  mustToProbably_eq_top_iff.2 probably_top
 
-theorem measure_singleton (w : W) : m.measure {w} = m.poss w := by
-  rw [measure]
-  convert Finset.sup_singleton (f := m.poss) (b := w)
-  ext; simp
+theorem hamblin_V7 : ProbablyToMight (poss ⁻¹'o (· ≥ ·)) (· ≠ ⊥) :=
+  probablyToMight_ne_bot_iff.2 not_probably_bot
 
-theorem measure_union (A B : Set W) : m.measure (A ∪ B) = m.measure A ⊔ m.measure B := by
-  classical
-  simp only [measure]
-  rw [← Finset.sup_union]
-  congr 1
-  ext; simp
+end Linear
 
-theorem measure_eq_one_or_compl (A : Set W) : m.measure A = 1 ∨ m.measure Aᶜ = 1 := by
-  have h := m.measure_union A Aᶜ
-  rw [Set.union_compl_self, m.measure_univ] at h
-  rcases le_total (m.measure A) (m.measure Aᶜ) with hle | hle
-  · exact Or.inr (by rw [sup_eq_right.2 hle] at h; exact h.symm)
-  · exact Or.inl (by rw [sup_eq_left.2 hle] at h; exact h.symm)
-
-/-- On Hamblin's account `A` is at least as likely as `B` when it is at least as possible. -/
-def likelihood (A B : Set W) : Prop := m.measure B ≤ m.measure A
-
-instance : IsLikelihoodMono m.likelihood := ⟨fun _ _ h ↦ m.measure_mono h⟩
-instance : IsTrans (Set W) m.likelihood := ⟨fun _ _ _ hab hbc ↦ le_trans hbc hab⟩
-instance : Std.Refl m.likelihood := ⟨fun _ ↦ le_rfl⟩
-instance : IsNontrivial m.likelihood :=
-  ⟨fun h ↦ absurd (m.measure_univ ▸ m.measure_empty ▸ h : (1 : ℚ≥0) ≤ 0) (not_le.2 one_pos)⟩
-
-theorem measure_eq_one_of_probably {A : Set W} (h : Probably m.likelihood A) :
-    m.measure A = 1 ∧ m.measure Aᶜ < 1 := by
-  obtain ⟨hle, hnot⟩ := h
-  have hlt : m.measure Aᶜ < m.measure A := lt_of_le_not_ge hle hnot
-  rcases m.measure_eq_one_or_compl A with h1 | h1
-  · exact ⟨h1, h1 ▸ hlt⟩
-  · exact absurd (h1 ▸ hlt) (not_lt.2 (m.measure_le_one A))
-
-theorem hamblin_E1 : Conjunctivitis m.likelihood := by
-  intro A B hA hB
-  obtain ⟨hA1, hAc⟩ := m.measure_eq_one_of_probably hA
-  obtain ⟨hB1, hBc⟩ := m.measure_eq_one_of_probably hB
-  obtain ⟨w, hwA, hw⟩ := (m.measure_eq_one_iff A).1 hA1
-  have hwB : w ∈ B := by
-    by_contra hwB
-    have := m.measure_mono (Set.singleton_subset_iff.2 (Set.mem_compl hwB))
-    rw [m.measure_singleton, hw] at this
-    exact absurd (this.trans_lt hBc) (lt_irrefl _)
-  have hAB : m.measure (A ⊓ B) = 1 :=
-    (m.measure_eq_one_iff _).2 ⟨w, ⟨hwA, hwB⟩, hw⟩
-  have hABc : m.measure (A ⊓ B)ᶜ < 1 := by
-    show m.measure (A ∩ B)ᶜ < 1
-    rw [Set.compl_inter, m.measure_union]
-    exact max_lt hAc hBc
-  exact ⟨by rw [likelihood, hAB]; exact m.measure_le_one _,
-    fun h ↦ absurd (hAB ▸ h) (not_le.2 hABc)⟩
-
-theorem hamblin_I1 : RightUnion m.likelihood := fun A B C hAB hAC ↦ by
-  show m.measure (B ∪ C) ≤ m.measure A
-  rw [m.measure_union]; exact max_le hAB hAC
-
-theorem hamblin_I2 : EquiprobabilityCollapse m.likelihood :=
-  equiprobabilityCollapse_of_rightUnion m.hamblin_I1
-
-theorem hamblin_I3 : HamblinCollapse m.likelihood :=
-  hamblinCollapse_of_equiprobabilityCollapse m.hamblin_I2
-
-theorem hamblin_V12 : ComplementTransfer m.likelihood :=
-  complementTransfer_of_equiprobabilityCollapse m.hamblin_I2
-
-end Possibility
+/-- The possibility measure with possibility `p w` at the world `w`, on which a proposition is as
+possible as its most possible world. -/
+def possOfWorlds [CompleteLattice β] (p : W → β) : SupBotHom (Set W) β where
+  toFun A := ⨆ w ∈ A, p w
+  map_sup' _ _ := iSup_union
+  map_bot' := by simp
 
 /-- `threeWorlds` makes the first two of three worlds fully possible and the third half
-possible. Here `{0, 1}` is probable and `{0, 2}` is as possible as it, yet `{0, 2}` is not
-probable, since its complement `{1}` is fully possible. The paper credits Hamblin's account
-with positive form transfer; it fails. -/
-def threeWorlds : Possibility (Fin 3) :=
-  ⟨![1, 1, 1 / 2], fun w ↦ by fin_cases w <;> norm_num, ⟨0, rfl⟩⟩
+possible. -/
+noncomputable def threeWorlds : SupBotHom (Set (Fin 3)) unitInterval :=
+  possOfWorlds ![1, 1, ⟨2⁻¹, by norm_num, by norm_num⟩]
 
-theorem hamblin_refutes_V11 : ¬PositiveFormTransfer threeWorlds.likelihood := by
+/-- Hamblin's account refutes positive form transfer V11 on `threeWorlds`: `{0, 1}` is probable
+and `{0, 2}` is as possible, but the complement `{1}` of `{0, 2}` is fully possible. -/
+theorem hamblin_refutes_V11 : ¬PositiveFormTransfer (threeWorlds ⁻¹'o (· ≥ ·)) := by
   intro h
-  have hpair : ∀ a b : Fin 3, threeWorlds.measure {a, b} =
-      threeWorlds.poss a ⊔ threeWorlds.poss b := fun a b ↦ by
-    rw [Set.insert_eq, Possibility.measure_union, Possibility.measure_singleton,
-      Possibility.measure_singleton]
   have hc01 : ({0, 1} : Set (Fin 3))ᶜ = {2} := by ext x; fin_cases x <;> simp
   have hc02 : ({0, 2} : Set (Fin 3))ᶜ = {1} := by ext x; fin_cases x <;> simp
-  have half_lt : (1 / 2 : ℚ≥0) < 1 := by rw [← NNRat.coe_lt_coe]; push_cast; norm_num
-  have h0 : threeWorlds.poss 0 = 1 := rfl
-  have h1 : threeWorlds.poss 1 = 1 := rfl
-  have h2 : threeWorlds.poss 2 = 1 / 2 := rfl
-  have m01 : threeWorlds.measure {0, 1} = 1 := by rw [hpair, h0, h1, sup_idem]
-  have m02 : threeWorlds.measure {0, 2} = 1 := by rw [hpair, h0, h2, sup_eq_left.2 half_lt.le]
-  have m2 : threeWorlds.measure {2} = 1 / 2 := by rw [Possibility.measure_singleton, h2]
-  have m1 : threeWorlds.measure {1} = 1 := by rw [Possibility.measure_singleton, h1]
-  have hA : Probably threeWorlds.likelihood {0, 1} := by
-    refine ⟨?_, fun h ↦ ?_⟩
-    · show threeWorlds.measure ({0, 1} : Set (Fin 3))ᶜ ≤ threeWorlds.measure {0, 1}
-      rw [hc01, m2, m01]; exact half_lt.le
-    · have : threeWorlds.measure {0, 1} ≤ threeWorlds.measure ({0, 1} : Set (Fin 3))ᶜ := h
-      rw [hc01, m2, m01] at this
-      exact absurd this (not_le.2 half_lt)
-  have hBA : threeWorlds.likelihood {0, 2} {0, 1} := by
-    show threeWorlds.measure {0, 1} ≤ threeWorlds.measure {0, 2}
-    rw [m01, m02]
-  apply (h _ _ hBA hA).2
-  show threeWorlds.measure {0, 2} ≤ threeWorlds.measure ({0, 2} : Set (Fin 3))ᶜ
-  rw [hc02, m1, m02]
+  have hlt : (⟨2⁻¹, by norm_num, by norm_num⟩ : unitInterval) < 1 := by
+    rw [← Subtype.coe_lt_coe]; norm_num
+  refine (h {0, 1} {0, 2} ?_ ⟨?_, ?_⟩).2 ?_ <;>
+    simp [Order.Preimage, hc01, hc02, threeWorlds, possOfWorlds, hlt, hlt.le]
 
 end Hamblin
 
-/-! ### §5: semantics with probability spaces -/
+/-! ### §5: semantics with probability spaces
+
+An epistemic probability space is a measure `μ` with a set `E` of accessible worlds of probability
+`1`. *Must* and *might* quantify over `E`, and *if `A`* shifts the space to `E ∩ A` with `μ`
+conditioned on `A`. -/
+
+section Probability
+
+variable {W : Type*} [MeasurableSpace W] [DiscreteMeasurableSpace W] (μ : Measure W)
+  [IsProbabilityMeasure μ] {E A B : Set W}
+
+theorem prob_V6 (hE : μ E = 1) : MustToProbably (μ ⁻¹'o (· ≥ ·)) (E ⊆ ·) := fun A hA ↦ by
+  have h1 : μ A = 1 := le_antisymm prob_le_one (hE ▸ measure_mono hA)
+  have h0 : μ Aᶜ = 0 := (prob_compl_eq_zero_iff .of_discrete).2 h1
+  simp [Probably, AsymmRel, Order.Preimage, h0, h1]
+
+theorem prob_V7 (hE : μ E = 1) : ProbablyToMight (μ ⁻¹'o (· ≥ ·)) fun A ↦ (E ∩ A).Nonempty := by
+  intro A hA
+  by_contra hne
+  have hsub : A ⊆ Eᶜ := fun w hw hwE ↦ hne ⟨w, hwE, hw⟩
+  have h0 : μ A = 0 := measure_mono_null hsub ((prob_compl_eq_zero_iff .of_discrete).2 hE)
+  exact hA.2 (by simp [Order.Preimage, h0])
+
+theorem prob_V10 (hE : μ E = 1) :
+    ConditionalToComparative (μ ⁻¹'o (· ≥ ·)) fun A B ↦ E ∩ A ⊆ B := fun A B hAB ↦
+  calc μ A ≤ μ (B ∪ Eᶜ) := measure_mono fun w hw ↦ (em (w ∈ E)).imp (hAB ⟨·, hw⟩) id
+    _ ≤ μ B + μ Eᶜ := measure_union_le _ _
+    _ = μ B := by rw [(prob_compl_eq_zero_iff .of_discrete).2 hE, add_zero]
+
+theorem prob_V8 (hE : μ E = 1) :
+    ChancyModusPonens (μ ⁻¹'o (· ≥ ·)) fun A B ↦ E ∩ A ⊆ B :=
+  chancyModusPonens_of_conditionalToComparative (prob_V10 μ hE) positiveFormTransfer
+
+theorem prob_V9 (hE : μ E = 1) :
+    ChancyModusTollens (μ ⁻¹'o (· ≥ ·)) fun A B ↦ E ∩ A ⊆ B :=
+  chancyModusTollens_iff.2 (prob_V8 μ hE)
+
+theorem probably_cond_of_ifThen (hE : μ E = 1) (hA : μ A ≠ 0) (h : E ∩ A ⊆ B) :
+    Probably (μ[|A] ⁻¹'o (· ≥ ·)) B := by
+  have h0 : μ (A ∩ Bᶜ) = 0 :=
+    measure_mono_null (t := Eᶜ) (fun w hw hwE ↦ hw.2 (h ⟨hwE, hw.1⟩))
+      ((prob_compl_eq_zero_iff .of_discrete).2 hE)
+  refine (Nonmonotonic.default_preimage_ge_iff_probably_cond hA).1
+    (Nonmonotonic.default_preimage_ge_iff.2 (.inr ?_))
+  rw [h0, pos_iff_ne_zero]
+  refine fun h1 ↦ hA ?_
+  rw [← measure_inter_add_sdiff A (.of_discrete : MeasurableSet B), Set.sdiff_eq, h1, h0, add_zero]
+
+end Probability
+
+/-- The likelihood order of the fair `n`-sided die, which compares propositions by the uniform
+probability on `Fin n`. -/
+abbrev fair (n : ℕ) : Set (Fin n) → Set (Fin n) → Prop := uniformOn Set.univ ⁻¹'o (· ≥ ·)
 
 private theorem uniform_preimage_ge_iff {n : ℕ} [NeZero n] {A B : Set (Fin n)} :
-    (uniformOn (Set.univ : Set (Fin n)) ⁻¹'o (· ≥ ·)) A B ↔ B.ncard ≤ A.ncard :=
+    fair n A B ↔ B.ncard ≤ A.ncard :=
   uniformOn_univ_le_iff
 
 theorem prob_refutes_I1_I2 :
-    ¬RightUnion (uniformOn (Set.univ : Set (Fin 2)) ⁻¹'o (· ≥ ·)) ∧
-      ¬EquiprobabilityCollapse (uniformOn (Set.univ : Set (Fin 2)) ⁻¹'o (· ≥ ·)) := by
+    ¬RightUnion (fair 2) ∧ ¬EquiprobabilityCollapse (fair 2) := by
   have hc : ({0} : Set (Fin 2))ᶜ = {1} := by ext x; fin_cases x <;> simp
   have hu : ({1} : Set (Fin 2)) ⊔ {0} = Set.univ := by ext x; fin_cases x <;> simp
   constructor
@@ -397,7 +321,7 @@ theorem prob_refutes_I1_I2 :
     rw [uniform_preimage_ge_iff] at this
     simp at this
 
-theorem prob_refutes_I3 : ¬HamblinCollapse (uniformOn (Set.univ : Set (Fin 3)) ⁻¹'o (· ≥ ·)) := by
+theorem prob_refutes_I3 : ¬HamblinCollapse (fair 3) := by
   intro h
   have hA : ({0, 1} : Set (Fin 3)).ncard = 2 := Set.ncard_pair (by decide)
   have hc : ({0, 1} : Set (Fin 3))ᶜ = {2} := by ext x; fin_cases x <;> simp
@@ -406,57 +330,70 @@ theorem prob_refutes_I3 : ¬HamblinCollapse (uniformOn (Set.univ : Set (Fin 3)) 
   rw [uniform_preimage_ge_iff, hA] at this
   simp at this
 
--- §4
-theorem prob_refutes_E1 : ¬Conjunctivitis (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) := by
-  intro h
-  have hcard : ∀ A : Set (Fin 12), A.ncard + Aᶜ.ncard = 12 := fun A ↦ by
+/-! #### The twelve-sided die
+
+The face numbered `k + 1` is `k : Fin 12`, so *below 9* is `k < 8` and *above 4* is `4 ≤ k`. -/
+
+private theorem probably_die_iff (A : Set (Fin 12)) :
+    Probably (fair 12) A ↔ 6 < A.ncard := by
+  have : A.ncard + Aᶜ.ncard = 12 := by
     rw [Set.ncard_add_ncard_compl, Nat.card_eq_fintype_card, Fintype.card_fin]
-  have hprob : ∀ A : Set (Fin 12), 6 < A.ncard →
-      Probably (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) A := fun A hA ↦ by
-    have := hcard A
-    exact ⟨uniform_preimage_ge_iff.2 (by omega),
-      fun h ↦ by rw [uniform_preimage_ge_iff] at h; omega⟩
-  have hlow : ({n : Fin 12 | n.val < 8} : Set (Fin 12)).ncard = 8 := by
+  rw [Probably, AsymmRel, uniform_preimage_ge_iff, uniform_preimage_ge_iff]
+  omega
+
+/-- On the fair twelve-sided die (P1) and (P2) are true and (C) is false. -/
+theorem die_rows :
+    (Probably (fair 12) {k | k.val < 8} ↔
+      Examples.die_p1.verdict = some true) ∧
+    (Probably (fair 12) {k | 4 ≤ k.val} ↔
+      Examples.die_p2.verdict = some true) ∧
+    (Probably (fair 12) {k | 4 ≤ k.val ∧ k.val < 8} ↔
+      Examples.die_c.verdict = some true) := by
+  have h8 : ({k : Fin 12 | k.val < 8} : Set (Fin 12)).ncard = 8 := by
     rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
-  have hhigh : ({n : Fin 12 | 4 ≤ n.val} : Set (Fin 12)).ncard = 8 := by
+  have h8' : ({k : Fin 12 | 4 ≤ k.val} : Set (Fin 12)).ncard = 8 := by
     rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
-  have hint : ({n : Fin 12 | n.val < 8} ⊓ {n : Fin 12 | 4 ≤ n.val} : Set (Fin 12)) =
-      {n : Fin 12 | 4 ≤ n.val ∧ n.val < 8} := by
-    ext n; simp [and_comm]
-  have hmid : ({n : Fin 12 | n.val < 8} ⊓ {n : Fin 12 | 4 ≤ n.val} : Set (Fin 12)).ncard = 4 := by
-    rw [hint, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
-  have := hcard ({n : Fin 12 | n.val < 8} ⊓ {n : Fin 12 | 4 ≤ n.val})
-  exact (h {n | n.val < 8} {n | 4 ≤ n.val} (hprob _ (by omega)) (hprob _ (by omega))).2
-    (uniform_preimage_ge_iff.2 (by omega))
+  have h4 : ({k : Fin 12 | 4 ≤ k.val ∧ k.val < 8} : Set (Fin 12)).ncard = 4 := by
+    rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
+  simp [probably_die_iff, h8, h8', h4, Examples.die_p1, Examples.die_p2, Examples.die_c]
+
+theorem prob_refutes_E1 : ¬Conjunctivitis (fair 12) := by
+  intro h
+  have hint : ({k : Fin 12 | k.val < 8} ⊓ {k : Fin 12 | 4 ≤ k.val} : Set (Fin 12)) =
+      {k : Fin 12 | 4 ≤ k.val ∧ k.val < 8} := by
+    ext k; simp [and_comm]
+  have hc := h _ _ (die_rows.1.2 rfl) (die_rows.2.1.2 rfl)
+  rw [hint] at hc
+  exact absurd (die_rows.2.2.1 hc) (by decide)
 
 /-! ### §6: scales
 
-*Probably* as a relative adjective compares the probability with a contextual threshold
-`n`; V1 survives exactly the thresholds at or above one half. -/
+*Probably* as a relative adjective compares the probability with a contextual threshold `n`. -/
 
 section Threshold
 
 variable {W : Type*} [MeasurableSpace W] (P : Measure W)
 
-/-- *Probably* with threshold `n` holds when `Pr(A) > n`, the strict positive form of the
-probability scale. -/
-def probablyAt (n : ℝ) (A : Set W) : Prop := A ∈ P.real ⁻¹' Set.Ioi n
+/-- *Probably* with threshold `n` holds of `A` when `Pr A > n`. -/
+def probablyAt (n : ℝ) (A : Set W) : Prop := n < P.real A
 
 theorem probablyAt_V1 [DiscreteMeasurableSpace W] [IsProbabilityMeasure P] {n : ℝ}
     (hn : 1 / 2 ≤ n) (A : Set W) : probablyAt P n A → ¬probablyAt P n Aᶜ := by
   intro hA hAc
   have := probReal_add_probReal_compl (μ := P) (.of_discrete : MeasurableSet A)
-  simp only [probablyAt, Set.mem_preimage, Set.mem_Ioi] at hA hAc
+  simp only [probablyAt] at hA hAc
   linarith
 
 end Threshold
 
-theorem probablyAt_refutes_V1 :
-    probablyAt (uniformOn (Set.univ : Set (Fin 2))) (1 / 3) {0} ∧
-      probablyAt (uniformOn (Set.univ : Set (Fin 2))) (1 / 3) ({0} : Set (Fin 2))ᶜ := by
+theorem probablyAt_coin_V1_iff (n : ℝ) :
+    (∀ A : Set (Fin 2), probablyAt (uniformOn Set.univ) n A →
+      ¬probablyAt (uniformOn Set.univ) n Aᶜ) ↔ 1 / 2 ≤ n := by
+  refine ⟨fun h ↦ not_lt.1 fun hn ↦ ?_, fun hn ↦ probablyAt_V1 _ hn⟩
   have hc : ({0} : Set (Fin 2))ᶜ = {1} := by ext x; fin_cases x <;> simp
-  simp only [probablyAt, Set.mem_preimage, Set.mem_Ioi, hc,
-    uniformOn_univ_real_singleton, Fintype.card_fin]
-  norm_num
+  have h0 := h {0}
+  simp only [probablyAt, hc, uniformOn_univ_real_singleton, Fintype.card_fin] at h0
+  norm_num at h0
+  linarith [h0 hn]
 
 end Yalcin2010

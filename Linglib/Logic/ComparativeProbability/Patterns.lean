@@ -27,6 +27,8 @@ tautology always is; over a monotone transitive order *probably* is upward close
 * `RightUnion`: Halpern's union property `J`.
 * `DeterminedBySingletons`: comparisons with a single world reduce to comparisons of single
   worlds, Halpern's second property of Lewis's comparative possibility.
+* `Qualitative`: Halpern's condition Pl4, which makes the strict order concentrate likelihood
+  in the common part of two unions.
 
 ## Main statements
 
@@ -36,10 +38,15 @@ tautology always is; over a monotone transitive order *probably* is upward close
 * `strictDisjunctionIntro_iff`: over a monotone order, V13 says that an event at least as
   likely as a disjunction it is part of leaves the rest no more likely than `⊥`.
 * `chancyModusTollens_iff`: V9 is V8 by contraposition, whatever the conditional.
+* `chancyModusPonens_of_conditionalToComparative`: V10 and V11 give V8.
 * `equiprobabilityCollapse_of_rightUnion`, `hamblinCollapse_of_equiprobabilityCollapse`,
   `complementTransfer_of_equiprobabilityCollapse`: I1 gives I2, as Yalcin derives it, and I2
-  gives I3 and V12. This is why Holliday and Icard's Fact 1 finds V12 valid for the l-lifting
-  although Yalcin counts it among the failures of Kratzer's account.
+  gives I3 and V12, so V12 holds of the l-lifting, as in Holliday and Icard's Fact 1.
+* `Qualitative.asymmRel_sup`: in a qualitative order strict comparisons add over disjoint unions.
+* `Qualitative.conjunctivitis`: a qualitative order validates E1, so that what is probable is
+  closed under conjunction.
+* `qualitative_of_rightUnion`, `conjunctivitis_of_rightUnion`: over a total order, I1 makes the
+  order qualitative and so gives E1.
 
 ## References
 
@@ -117,8 +124,13 @@ premise is Figure 1's one-directional one, where Yalcin writes *as likely as*. -
 def EquiprobabilityCollapse : Prop := ∀ a b : α, r a aᶜ → r a b
 /-- I3, Hamblin's collapse, holds when `△a` gives `a ≽ b`. -/
 def HamblinCollapse : Prop := ∀ a b : α, Probably r a → r a b
-/-- E1, Conjunctivitis, holds when `△a` and `△b` give `△(a ⊓ b)`. -/
+/-- E1, Conjunctivitis, holds when `△a` and `△b` give `△(a ⊓ b)`. It is Halpern's condition
+for beliefs to be closed under conjunction. -/
 def Conjunctivitis : Prop := ∀ a b : α, Probably r a → Probably r b → Probably r (a ⊓ b)
+/-- A relation is qualitative when, for pairwise disjoint `a`, `b` and `c`, `(a ⊔ b) ≻ c` and
+`(a ⊔ c) ≻ b` give `a ≻ (b ⊔ c)`: Halpern's condition Pl4 on a plausibility measure. -/
+def Qualitative : Prop := ∀ a b c : α, Disjoint a b → Disjoint a c → Disjoint b c →
+  AsymmRel r (a ⊔ b) c → AsymmRel r (a ⊔ c) b → AsymmRel r a (b ⊔ c)
 
 variable {r}
 
@@ -126,6 +138,11 @@ variable {r}
 theorem chancyModusTollens_iff {ifThen : α → α → Prop} :
     ChancyModusTollens r ifThen ↔ ChancyModusPonens r ifThen :=
   ⟨fun h a b hab ha ↦ by_contra (h a b hab · ha), fun h a b hab hb ha ↦ hb (h a b hab ha)⟩
+
+/-- V10 and V11 give V8: the consequent is at least as likely as the probable antecedent. -/
+theorem chancyModusPonens_of_conditionalToComparative {ifThen : α → α → Prop}
+    (h₁₀ : ConditionalToComparative r ifThen) (h₁₁ : PositiveFormTransfer r) :
+    ChancyModusPonens r ifThen := fun a b hab ha ↦ h₁₁ a b (h₁₀ a b hab) ha
 
 /-- V6 for the necessity modal `a = ⊤` says exactly that the tautology is probable. -/
 theorem mustToProbably_eq_top_iff : MustToProbably r (· = ⊤) ↔ Probably r ⊤ :=
@@ -179,6 +196,60 @@ theorem complementTransfer_of_equiprobabilityCollapse (h : EquiprobabilityCollap
 theorem equiprobabilityCollapse_of_rightUnion [IsLikelihoodMono r] (hJ : RightUnion r) :
     EquiprobabilityCollapse r := fun a _ ha ↦
   _root_.trans (sup_compl_eq_top (x := a) ▸ hJ a a aᶜ (mono _ _ le_rfl) ha) (mono _ _ le_top)
+
+theorem _root_.AsymmRel.mono_of_le [IsLikelihoodMono r] {a a' b b' : α} (h : AsymmRel r a b)
+    (ha : a ≤ a') (hb : b' ≤ b) : AsymmRel r a' b' :=
+  ⟨_root_.trans (IsLikelihoodMono.mono a a' ha) (_root_.trans h.1 (IsLikelihoodMono.mono b' b hb)),
+    fun h' ↦ h.2 (_root_.trans (IsLikelihoodMono.mono b' b hb)
+      (_root_.trans h' (IsLikelihoodMono.mono a a' ha)))⟩
+
+/-- In a qualitative relation strict comparisons add over disjoint unions. -/
+theorem Qualitative.asymmRel_sup [IsLikelihoodMono r] {a b c d : α} (h : Qualitative r)
+    (hd : Disjoint (a ⊔ c) (b ⊔ d)) (hab : AsymmRel r a b) (hcd : AsymmRel r c d) :
+    AsymmRel r (a ⊔ c) (b ⊔ d) := by
+  have := h (a ⊔ c) (b \ d) d (hd.mono_right (sdiff_le.trans le_sup_left))
+    (hd.mono_right le_sup_right) disjoint_sdiff_self_left
+    (hcd.mono_of_le (le_sup_of_le_left le_sup_right) le_rfl)
+    (hab.mono_of_le (le_sup_of_le_left le_sup_left) sdiff_le)
+  rwa [sdiff_sup_self] at this
+
+/-- A qualitative relation validates Conjunctivitis: Halpern's Pl4 for `a ⊓ b`, `bᶜ` and
+`aᶜ ⊓ b`. -/
+theorem Qualitative.conjunctivitis [IsLikelihoodMono r] (h : Qualitative r) :
+    Conjunctivitis r := by
+  intro a b ha hb
+  have e₁ : a ⊓ b ⊔ aᶜ ⊓ b = b := by rw [← inf_sup_right, sup_compl_eq_top, top_inf_eq]
+  have e₂ : bᶜ ⊔ aᶜ ⊓ b = (a ⊓ b)ᶜ := by
+    rw [sup_inf_left, compl_sup_eq_top, inf_top_eq, compl_inf, sup_comm]
+  rw [Probably, ← e₂]
+  refine h _ _ _ (disjoint_compl_right.mono_left inf_le_right)
+    (disjoint_compl_right.mono inf_le_left inf_le_left)
+    (disjoint_compl_left.mono_right inf_le_right) ?_ (by rwa [e₁])
+  refine AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel (mono _ _ ?_) ha) (mono _ _ inf_le_left)
+  rw [sup_comm, sup_inf_left, compl_sup_eq_top, inf_top_eq]
+  exact le_sup_right
+
+/-- Over a total order the union property makes the relation qualitative, as Halpern notes of
+Lewis's comparative possibility. -/
+theorem qualitative_of_rightUnion [IsLikelihoodMono r] [Std.Total r] (hJ : RightUnion r) :
+    Qualitative r := by
+  intro a b c _ _ _ hab hac
+  have hrefl (x : α) : r x x := mono _ _ le_rfl
+  rcases total_of r a b with h | h
+  · have hc : r a c := trans_of r (hJ _ _ _ (hrefl a) h) hab.1
+    refine ⟨hJ _ _ _ h hc, fun hbc ↦ ?_⟩
+    rcases total_of r b c with h' | h'
+    · exact hac.2 (hJ _ _ _ (trans_of r (trans_of r (hJ _ _ _ (hrefl b) h') hbc) (hrefl a)) h')
+    · exact hab.2 (hJ _ _ _ (trans_of r (hJ _ _ _ h' (hrefl c)) hbc) h')
+  · have hbc : AsymmRel r b c := asymmRel_of_rel_of_asymmRel (hJ _ _ _ h (hrefl b)) hab
+    rcases total_of r a c with h' | h'
+    · exact absurd h (asymmRel_of_rel_of_asymmRel (hJ _ _ _ (hrefl a) h') hac).2
+    · exact absurd hbc.1 (asymmRel_of_rel_of_asymmRel (hJ _ _ _ h' (hrefl c)) hac).2
+
+/-- Over a total order the union property gives Conjunctivitis. -/
+theorem conjunctivitis_of_rightUnion [IsLikelihoodMono r] [Std.Total r] (hJ : RightUnion r) :
+    Conjunctivitis r :=
+  (qualitative_of_rightUnion hJ).conjunctivitis
 
 end Trans
 

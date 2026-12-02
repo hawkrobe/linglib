@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Logic.ComparativeProbability.Patterns
+public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.Nonmonotonic.Plausibility
 public import Linglib.Semantics.Modality.ComparativePossibility
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Set.Card
@@ -9,18 +11,21 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Comparative likelihood from an ordering of worlds
 
-This file reads comparative possibility as comparative likelihood. Lewis's comparative
-possibility is a monotone, transitive likelihood order with Halpern's two properties, right-union
-and determination by singletons, and a monotone, transitive relation on the subsets of a finite
-set is Lewis's comparative possibility of a reflexive relation on worlds exactly when it has both.
-Kratzer's revised notion is monotone and qualitatively additive. Holliday and Icard's m-lifting
-asks for an injective dominating map where Lewis's notion asks for any dominating map; the
-m-lifting of a preorder is a monotone, transitive likelihood order, and on a finite set it
-reverses complements.
+This file reads comparative possibility as comparative likelihood. Lewis's comparative possibility
+is a monotone, transitive likelihood order with Halpern's two properties, right-union and
+determination by singletons, and a monotone, transitive relation on the subsets of a finite set is
+Lewis's comparative possibility of a reflexive relation on worlds exactly when it has both.
+Kratzer's revised notion is monotone and qualitatively additive, and on a finite linear order the
+measures that compare propositions as it does are the superincreasing ones. Holliday and Icard's
+m-lifting asks for an injective dominating map where Lewis's notion asks for any dominating map; the
+m-lifting of a preorder is a monotone, transitive likelihood order, and on a finite set it reverses
+complements.
 
 ## Main definitions
 
 * `ComparativeProbability.MatchingLift`: the m-lifting.
+* `ComparativeProbability.Superincreasing`: a measure in which each world outweighs all worse
+  worlds together.
 
 ## Main statements
 
@@ -28,6 +33,11 @@ reverses complements.
 * `ComparativeProbability.MatchingLift.compl`: the m-lifting of a finite preorder reverses
   complements.
 * `ComparativeProbability.exists_eq_lewis_iff`: the representation for Halpern's logic WJR.
+* `ComparativeProbability.qualitative_lewis`: Lewis's notion over a total preorder is qualitative.
+* `ComparativeProbability.default_lewis_iff_mem_atBotOn`: over a total ranking its default
+  consequence is truth toward the bottom of the premise.
+* `ComparativeProbability.kratzer_iff_measure_le_iff`: on a finite linear order a measure
+  represents Kratzer's revised notion exactly when it is superincreasing.
 
 ## Implementation notes
 
@@ -47,7 +57,7 @@ leaves `A`, the chain construction of Harrison-Trainor, Holliday and Icard's mat
 
 namespace ComparativeProbability
 
-open ComparativePossibility
+open ComparativePossibility MeasureTheory
 
 variable {α : Type*} {r : α → α → Prop} {A A' B B' C : Set α} {b : α}
 
@@ -60,6 +70,38 @@ instance [Nonempty α] : IsNontrivial (Lewis r) :=
 
 /-- Lewis's comparative possibility is right-union closed, Halpern's axiom `J`. -/
 theorem rightUnion_lewis : RightUnion (Lewis r) := fun _ _ _ ↦ Lewis.union
+
+section Preorder
+
+variable [Std.Refl r] [IsTrans α r]
+
+theorem equiprobabilityCollapse_lewis : EquiprobabilityCollapse (Lewis r) :=
+  equiprobabilityCollapse_of_rightUnion rightUnion_lewis
+
+theorem hamblinCollapse_lewis : HamblinCollapse (Lewis r) :=
+  hamblinCollapse_of_equiprobabilityCollapse equiprobabilityCollapse_lewis
+
+theorem complementTransfer_lewis : ComplementTransfer (Lewis r) :=
+  complementTransfer_of_equiprobabilityCollapse equiprobabilityCollapse_lewis
+
+/-- Lewis's comparative possibility of a total preorder is qualitative. -/
+theorem qualitative_lewis [Std.Total r] : Qualitative (Lewis r) :=
+  qualitative_of_rightUnion rightUnion_lewis
+
+/-- The default consequence of Lewis's comparative possibility over a total preorder satisfies
+the rules of system P. -/
+theorem isPreferential_default_lewis [Std.Total r] :
+    Nonmonotonic.IsPreferential (Nonmonotonic.Default (Lewis r)) :=
+  Nonmonotonic.isPreferential_default_iff.2 ⟨qualitative_lewis, fun a b ha hb ↦ by
+    rw [lewis_empty_left_iff] at *; rw [ha, hb, Set.union_empty]⟩
+
+end Preorder
+
+/-- Over a total ranking, default consequence under Lewis's comparative possibility is truth
+toward the bottom of the premise. -/
+theorem default_lewis_iff_mem_atBotOn {β : Type*} [LinearOrder β] {f : α → β} {s t : Set α} :
+    Nonmonotonic.Default (Lewis fun a b ↦ f a ≤ f b) s t ↔ t ∈ Filter.atBotOn f s := by
+  rw [mem_atBotOn_iff_asymmRel_lewis, Nonmonotonic.Default, lewis_empty_left_iff, Set.sdiff_eq]
 
 theorem determinedBySingletons_lewis : DeterminedBySingletons (Lewis r) :=
   fun _ _ hAb ↦
@@ -82,6 +124,66 @@ instance : IsQualitativeAdditive (Kratzer r) := ⟨fun _ _ ↦ kratzer_sdiff_sdi
 
 instance [Nonempty α] : IsNontrivial (Kratzer r) :=
   ⟨fun h ↦ Set.univ_nonempty.ne_empty (kratzer_univ_iff.1 h).symm⟩
+
+/-! ### Measures that represent Kratzer's revised comparative possibility -/
+
+section Measures
+
+variable [MeasurableSpace α] {μ : Measure α}
+
+/-- A measure is superincreasing along a ranking when each world outweighs all worse worlds
+together, `μ (Set.Iio a) < μ {a}`. -/
+def Superincreasing [Preorder α] (μ : Measure α) : Prop := ∀ a, μ (Set.Iio a) < μ {a}
+
+theorem Superincreasing.measure_lt_iff [LinearOrder α] [Finite α] (hμ : Superincreasing μ)
+    {D E : Set α} (hDE : Disjoint D E) : μ D < μ E ↔ ∃ b ∈ E, ∀ a ∈ D, a < b := by
+  refine ⟨fun h ↦ ?_, fun ⟨b, hb, hD⟩ ↦ ?_⟩
+  · by_contra hn
+    push Not at hn
+    obtain ⟨b₀, hb₀⟩ := E.eq_empty_or_nonempty.resolve_left fun hE ↦ by simp [hE] at h
+    obtain ⟨a₀, ha₀, -⟩ := hn b₀ hb₀
+    obtain ⟨m, hm, hmax⟩ := Set.exists_max_image D id (Set.toFinite D) ⟨a₀, ha₀⟩
+    have hE : E ⊆ Set.Iio m := fun b hb ↦
+      let ⟨a, ha, hba⟩ := hn b hb
+      (hba.trans (hmax a ha)).lt_of_ne fun hbm ↦ Set.disjoint_left.mp hDE (hbm ▸ hm) hb
+    exact lt_asymm h ((measure_mono hE).trans_lt
+      ((hμ m).trans_le (measure_mono (Set.singleton_subset_iff.2 hm))))
+  · exact (measure_mono fun a ha ↦ hD a ha).trans_lt
+      ((hμ b).trans_le (measure_mono (Set.singleton_subset_iff.2 hb)))
+
+variable [MeasurableSingletonClass α] [IsFiniteMeasure μ]
+
+/-- No finite measure compares propositions as Kratzer's revised notion does once two worlds are
+unranked and a third world of positive measure is not above the first. -/
+theorem not_kratzer_iff_measure_le {r : α → α → Prop} {a b c : α}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (hab' : ¬ AsymmRel r a b)
+    (hba : ¬ AsymmRel r b a) (hca : ¬ AsymmRel r c a) (hc : μ {c} ≠ 0) :
+    ¬ ∀ A B : Set α, Kratzer r A B ↔ μ B ≤ μ A := by
+  intro h
+  have ha : a ∉ ({b, c} : Set α) := by simp [hab, hac]
+  have h₁ : μ {a} ≤ μ {b} :=
+    (h {b} {a}).1 fun ⟨x, ⟨hxa, _⟩, hall⟩ ↦ hab' (hxa ▸ hall b ⟨rfl, Ne.symm hab⟩)
+  have h₂ : μ {b, c} ≤ μ {a} := (h {a} {b, c}).1 fun ⟨x, ⟨hx, _⟩, hall⟩ ↦
+    hx.elim (fun hxb ↦ hba (hxb ▸ hall a ⟨rfl, ha⟩)) (fun hxc ↦ hca (hxc ▸ hall a ⟨rfl, ha⟩))
+  rw [Set.insert_eq, measure_union (Set.disjoint_singleton.2 hbc) (measurableSet_singleton c)]
+    at h₂
+  refine hc (le_zero_iff.1 ((ENNReal.add_le_add_iff_left (measure_ne_top μ {b})).1 ?_))
+  simpa using h₂.trans h₁
+
+variable [Finite α]
+
+/-- A finite measure on a finite linear order compares propositions as Kratzer's revised notion
+does exactly when it is superincreasing. -/
+theorem kratzer_iff_measure_le_iff [LinearOrder α] :
+    (∀ A B : Set α, Kratzer (· ≥ ·) A B ↔ μ B ≤ μ A) ↔ Superincreasing μ := by
+  refine ⟨fun h a ↦ not_le.1 fun hle ↦
+    (h _ _).2 hle ⟨a, ⟨rfl, lt_irrefl a⟩, fun x hx ↦ ⟨hx.1.le, not_le.2 hx.1⟩⟩, fun hμ A B ↦ ?_⟩
+  have key : ∀ a b : α, AsymmRel (· ≥ ·) b a ↔ a < b := fun _ _ ↦ lt_iff_le_not_ge.symm
+  rw [μ.measure_le_iff_sdiff_le (Set.toFinite B).measurableSet (Set.toFinite A).measurableSet,
+    ← not_lt, hμ.measure_lt_iff disjoint_sdiff_sdiff, Kratzer]
+  simp only [key]
+
+end Measures
 
 /-! ### The m-lifting -/
 

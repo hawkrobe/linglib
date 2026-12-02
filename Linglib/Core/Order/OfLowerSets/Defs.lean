@@ -73,6 +73,10 @@ theorem ofLowerSets_le_iff (A : Set (Set α)) (a b : α) :
     (a ≤[A] b) ↔ ∀ s ∈ A, b ∈ s → a ∈ s :=
   ⟨fun h _ hs hb ↦ (h ⟨hs, hb⟩).2, fun h _ hs ↦ ⟨hs.1, h _ hs.1 hs.2⟩⟩
 
+instance (A : Set (Set α)) : IsPreorder α (≤[A]).le where
+  refl := (≤[A]).le_refl
+  trans := (≤[A]).le_trans
+
 theorem ofLowerSets_lt_iff (A : Set (Set α)) (a b : α) :
     (a <[A] b) ↔ (a ≤[A] b) ∧ ¬ (b ≤[A] a) :=
   @lt_iff_le_not_ge _ (≤[A]) a b

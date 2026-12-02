@@ -77,12 +77,10 @@ since it is right-union closed. This is Fact 1's disjunction problem. -/
 theorem disjunction_problem :
     RightUnion (Lewis ge_w) ∧ EquiprobabilityCollapse (Lewis ge_w) ∧
       HamblinCollapse (Lewis ge_w) :=
-  have hI2 := equiprobabilityCollapse_of_rightUnion (rightUnion_lewis (r := ge_w))
-  ⟨rightUnion_lewis, hI2, hamblinCollapse_of_equiprobabilityCollapse hI2⟩
+  ⟨rightUnion_lewis, equiprobabilityCollapse_lewis, hamblinCollapse_lewis⟩
 
 /-- The l-lifting validates V12 (Fact 1), because it validates I2. -/
-theorem lLift_V12 : ComplementTransfer (Lewis ge_w) :=
-  complementTransfer_of_equiprobabilityCollapse (disjunction_problem ge_w).2.1
+theorem lLift_V12 : ComplementTransfer (Lewis ge_w) := complementTransfer_lewis
 
 end LLift
 

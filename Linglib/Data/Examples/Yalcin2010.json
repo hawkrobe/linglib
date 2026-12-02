@@ -9,6 +9,7 @@
     "translation": "",
     "context": "A fair twelve-sided die, with the sides numbered one to twelve, has been rolled.",
     "judgment": "acceptable",
+    "verdict": true,
     "contrasts": [],
     "readings": [],
     "paperFeatures": [
@@ -29,6 +30,7 @@
     "translation": "",
     "context": "A fair twelve-sided die, with the sides numbered one to twelve, has been rolled.",
     "judgment": "acceptable",
+    "verdict": true,
     "contrasts": [],
     "readings": [],
     "paperFeatures": [
@@ -49,6 +51,7 @@
     "translation": "",
     "context": "A fair twelve-sided die, with the sides numbered one to twelve, has been rolled.",
     "judgment": "acceptable",
+    "verdict": false,
     "contrasts": [],
     "readings": [],
     "paperFeatures": [
@@ -69,12 +72,12 @@
     "translation": "",
     "context": "A fair coin has been biased with a thin piece of tape, so that it is just slightly more likely to land heads than tails, and flipped.",
     "judgment": "acceptable",
+    "verdict": false,
     "contrasts": [],
     "readings": [],
     "paperFeatures": [
       ["section", "6"],
-      ["reading", "appreciably more likely than not"],
-      ["felicity", "infelicitous"]
+      ["reading", "appreciably more likely than not"]
     ],
     "comment": "Suggests that heads is appreciably more likely than not; the probability-space semantics with the threshold one half does not predict the judgment, motivating a relative-adjective threshold.",
     "verified": "page-image"
