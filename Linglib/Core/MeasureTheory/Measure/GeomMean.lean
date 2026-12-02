@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Pow.NNReal
+public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
@@ -123,8 +124,8 @@ the second. -/
 theorem geomMean_prod {β : Type*} [MeasurableSpace β] [Fintype β] (μ : Measure α) (ν : Measure β)
     [SFinite ν] (f : α × β → ℝ≥0∞) :
     (μ.prod ν).geomMean f = μ.geomMean fun a ↦ ν.geomMean fun b ↦ f (a, b) := by
-  simp only [geomMean, Fintype.prod_prod_type, ← Set.singleton_prod_singleton,
-    measureReal_prod_prod, ← ENNReal.prod_rpow_of_nonneg measureReal_nonneg, ← ENNReal.rpow_mul,
+  simp only [geomMean, Fintype.prod_prod_type, Measure.prod_real_singleton,
+    ← ENNReal.prod_rpow_of_nonneg measureReal_nonneg, ← ENNReal.rpow_mul,
     mul_comm]
 
 /-- Geometric means under two measures commute. -/

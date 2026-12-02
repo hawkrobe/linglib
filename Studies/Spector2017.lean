@@ -157,7 +157,7 @@ theorem L0_map_answer_eq_zero_iff (u : Message) (i : Interp) (w : World) (Q : QU
     ENNReal.div_eq_zero_iff, or_iff_left (measure_ne_top _ _),
     measure_null_iff_singleton (Set.to_countable _)]
   have hprod (p : World × QUD) : (μ.prod ρ) {p} ≠ 0 := by
-    rw [← Set.singleton_prod_singleton, Measure.prod_prod]
+    rw [Measure.prod_apply_singleton]
     exact mul_ne_zero (hμ p.1) (hρ p.2)
   simp only [hprod, imp_false]
   refine ⟨fun h v hv hvu ↦ h (v, Q) ⟨hvu, by simp [answer, hv]⟩, ?_⟩
@@ -199,8 +199,8 @@ theorem nonMaximality (w : World) :
 
 theorem L1_the_justSome_ne_zero_iff (Q : QUD) :
     L1 μ ρ ν α .the {(.justSome, Q)} ≠ 0 ↔ Q = .isSome := by
-  rw [L1, listener_apply_singleton_ne_zero_iff, ← Set.singleton_prod_singleton,
-    Measure.prod_prod, S1_apply_singleton_ne_zero_iff hμ hρ hα hν]
+  rw [L1, listener_apply_singleton_ne_zero_iff, Measure.prod_apply_singleton,
+    S1_apply_singleton_ne_zero_iff hμ hρ hα hν]
   simp only [ne_eq, mul_eq_zero, hμ, hρ, or_self, not_false_eq_true, true_and]
   revert Q; decide
 

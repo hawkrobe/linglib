@@ -329,7 +329,7 @@ theorem pairPrior_singleton [SFinite ν] (w : World) (A : Finset World) :
   split_ifs with h
   · rw [Set.inter_eq_self_of_subset_left (s := ({(w, A)} : Set (World × Finset World)))
         (Set.singleton_subset_iff.mpr h),
-      ← Set.singleton_prod_singleton, Measure.prod_prod]
+      Measure.prod_apply_singleton]
   · rw [(Set.singleton_inter_eq_empty (a := (w, A))
         (s := {p : World × Finset World | p.1 ∈ p.2})).mpr h, measure_empty]
 
@@ -380,8 +380,8 @@ private theorem sum_real :
     ∑ p, (pairPrior (β.prod γ) ν).real {p} * (S1 α k p.2 q p.1).real {u}
       = γ.real {true} * cWeight α k ν β q u true + γ.real {false} * cWeight α k ν β q u false := by
   rw [sum_pairs, Finset.sum_comm, Fintype.sum_bool]
-  simp only [pairPrior_real, Measure.prod_real_singleton, cWeight,
-    Finset.mul_sum, mul_ite, mul_zero, ite_mul, zero_mul]
+  simp_rw [pairPrior_real, Measure.prod_real_singleton]
+  simp only [cWeight, Finset.mul_sum, mul_ite, mul_zero, ite_mul, zero_mul]
   refine congrArg₂ (· + ·) ?_ ?_ <;>
     refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun A _ ↦ ?_ <;>
     split_ifs <;> first | rfl | ring
@@ -395,8 +395,8 @@ theorem L1_c_real :
   have hE : ({p : World × Finset World | p.1.complement = true} : Set _)
       = ↑(Finset.univ.filter fun p : World × Finset World ↦ p.1.complement = true) := by ext; simp
   rw [L1, hE, listener_real_finset, sum_real, sum_pairs_c]
-  simp only [pairPrior_real, Measure.prod_real_singleton, cWeight,
-    Finset.mul_sum, mul_ite, mul_zero, ite_mul, zero_mul]
+  simp_rw [pairPrior_real, Measure.prod_real_singleton]
+  simp only [cWeight, Finset.mul_sum, mul_ite, mul_zero, ite_mul, zero_mul]
   congr 1
   refine Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun A _ ↦ ?_
   split_ifs <;> first | rfl | ring

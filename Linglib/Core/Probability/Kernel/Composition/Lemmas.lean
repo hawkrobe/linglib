@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 
@@ -119,8 +120,8 @@ theorem parallelComp_id_comp_apply_singleton (ρ : Measure (α × β)) (η : Ker
   classical
   rw [comp_eq_sum_of_countable, Measure.sum_apply _ (.singleton _), tsum_fintype,
     Fintype.sum_prod_type]
-  simp only [smul_apply, Kernel.parallelComp_apply, Kernel.id_apply, ← Set.singleton_prod_singleton,
-    prod_prod, dirac_apply' _ (.singleton _), smul_eq_mul, Set.indicator_apply,
+  simp only [smul_apply, Kernel.parallelComp_apply, Kernel.id_apply,
+    Measure.prod_apply_singleton, dirac_apply' _ (.singleton _), smul_eq_mul, Set.indicator_apply,
     Set.mem_singleton_iff, Pi.one_apply, ite_mul, one_mul, zero_mul, mul_ite, mul_zero]
   rw [Finset.sum_comm]
   simp

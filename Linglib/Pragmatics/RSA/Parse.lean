@@ -74,10 +74,10 @@ omit [MeasurableSpace U] in
 theorem exists_prod_dirac_parseListener_eq_zero_iff :
     (∃ p, ν.prod (Measure.dirac w) {p} ≠ 0 ∧ parseListener L u {p} = 0) ↔
       ∃ i, ν {i} ≠ 0 ∧ L i u {w} = 0 := by
-  refine ⟨fun ⟨⟨i, v⟩, hp, hL⟩ ↦ ?_, fun ⟨i, hi, hL⟩ ↦
-    ⟨(i, w), (Measure.prod_dirac_apply_singleton_ne_zero_iff ν w _).2 ⟨hi, rfl⟩, by simpa⟩⟩
-  obtain ⟨hi, rfl⟩ := (Measure.prod_dirac_apply_singleton_ne_zero_iff ν w (i, v)).1 hp
-  exact ⟨i, hi, by simpa using hL⟩
+  have h (i : ι) (v : W) : ν.prod (Measure.dirac w) {(i, v)} ≠ 0 ↔ ν {i} ≠ 0 ∧ v = w := by
+    rw [Measure.prod_apply_singleton, Measure.dirac_apply]
+    by_cases hv : v = w <;> simp [hv, Ne.symm]
+  simp [h]
 
 variable [Fintype ι] [Fintype W] [Fintype U] [MeasurableSingletonClass U] [Countable O]
   [MeasurableSingletonClass O] {α : ℝ} {C : U → ℝ} [∀ i u, IsFiniteMeasure (L i u)] {o : O}

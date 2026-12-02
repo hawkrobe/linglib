@@ -252,17 +252,22 @@ theorem speaker_eq_ofWeights : speaker μ α C parse = Kernel.ofWeights fun w σ
     (⨅ i, literalListener μ (parse i) σ {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C σ))) := by
   simp [speaker, maximinSpeaker_eq_ofWeights, essInf_prod_dirac_parseListener]
 
+omit [Fintype ι] in
 theorem speaker_eq_maximinSpeaker (ν : Measure ι) (hν : ∀ i, ν {i} ≠ 0) :
     speaker μ α C parse = maximinSpeaker α C (parseListener fun i ↦ literalListener μ (parse i))
       fun w ↦ ν.prod (Measure.dirac w) := by
-  refine Kernel.ext fun w ↦ maximinSpeaker_congr_belief <| Filter.ext' fun _ ↦ ?_
-  simp [ae_iff_of_countable, Measure.prod_dirac_apply_singleton_ne_zero_iff, hν]
+  have h : ae (Measure.count : Measure ι) = ae ν := by
+    rw [ae_eq_top.2 hν, ae_eq_top.2 (by simp)]
+  exact Kernel.ext fun w ↦ maximinSpeaker_congr_belief <| le_antisymm
+    (Measure.AbsolutelyContinuous.prod h.le.absolutelyContinuous_of_ae .rfl).ae_le
+    (Measure.AbsolutelyContinuous.prod h.ge.absolutelyContinuous_of_ae .rfl).ae_le
 
 variable [IsFiniteMeasure μ]
 
 theorem speaker_apply_singleton_eq_zero (hα : 0 < α) {i : ι} (h : w ∉ parse i σ) :
     speaker μ α C parse w {σ} = 0 := by
-  rw [speaker, maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα ⟨i, by simp⟩]
+  have : Nonempty ι := ⟨i⟩
+  rw [speaker, maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα]
   exact ⟨i, by simp, not_not.1 fun hL ↦
     h ((literalListener_apply_singleton_ne_zero_iff μ (parse i) σ w).1 hL).1⟩
 
@@ -270,8 +275,7 @@ variable [Nonempty ι]
 
 theorem speaker_apply_singleton_ne_zero_iff (hα : 0 < α) (hw : μ {w} ≠ 0) :
     speaker μ α C parse w {σ} ≠ 0 ↔ ∀ i, w ∈ parse i σ := by
-  rw [speaker, ne_eq, maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα
-    ⟨Classical.arbitrary ι, by simp⟩]
+  rw [speaker, ne_eq, maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα]
   simp only [Measure.count_singleton, ne_eq, one_ne_zero, not_false_eq_true, true_and, not_exists]
   exact forall_congr' fun i ↦ by
     rw [← ne_eq, literalListener_apply_singleton_ne_zero_iff, and_iff_left hw]
@@ -318,11 +322,8 @@ theorem speaker_real_lt_iff (hα : 0 < α) (hw : μ {w} ≠ 0) (hσ : ∀ i, w �
     (speaker μ α C parse w).real {σ} < (speaker μ α C parse w).real {τ} ↔
       -Real.log (⨆ i, μ (parse i σ)).toReal - C σ <
         -Real.log (⨆ i, μ (parse i τ)).toReal - C τ := by
-  have hb : ∃ p, Measure.count.prod (Measure.dirac w) {p} ≠ 0 :=
-    ⟨(Classical.arbitrary ι, w), (Measure.prod_dirac_apply_singleton_ne_zero_iff _ _ _).2
-      ⟨by simp, rfl⟩⟩
   rw [speaker, maximinSpeaker_real_singleton_lt_iff
-    (b := fun w ↦ Measure.count.prod (Measure.dirac w)) hα.le hb]
+    (b := fun w ↦ Measure.count.prod (Measure.dirac w)) hα.le]
   simp only [essInf_prod_dirac_parseListener, essInf_count]
   rw [← ENNReal.toReal_lt_toReal (weight_ne_top hα.le w _) (weight_ne_top hα.le w _),
     weight_toReal hw hσ, weight_toReal hw hτ, Real.exp_lt_exp, mul_lt_mul_iff_of_pos_left hα]
@@ -346,7 +347,7 @@ theorem speaker_apply_singleton_eq_zero_iff_speaker (ν : Measure ι) [IsFiniteM
     speaker μ α C parse w {σ} = 0 ↔ RSA.speaker α C (parseListener fun i ↦
       literalListener μ (parse i)) (fun w ↦ ν.prod (Measure.dirac w)) w {σ} = 0 := by
   rw [speaker_parseListener_apply_singleton_eq_zero_iff _ hα, speaker,
-    maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα ⟨Classical.arbitrary ι, by simp⟩]
+    maximinSpeaker_parseListener_apply_singleton_eq_zero_iff _ hα]
   simp [hν]
 
 /-! #### The readings of a trivalent meaning as the parses -/

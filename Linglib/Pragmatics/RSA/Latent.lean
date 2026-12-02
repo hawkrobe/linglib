@@ -61,12 +61,14 @@ variable {A B : Type*} [MeasurableSpace A] [MeasurableSpace B] [Fintype A] [Fint
 
 theorem listener_fst_apply_singleton_ne_zero_iff (u : U) (a : A) :
     (listener μ S u).fst {a} ≠ 0 ↔ ∃ b, μ {(a, b)} ≠ 0 ∧ S (a, b) {u} ≠ 0 := by
-  rw [Measure.fst_apply_singleton, ne_eq, Finset.sum_eq_zero_iff]
+  rw [Measure.fst_apply (.singleton a), measure_preimage_fst_singleton_eq_sum, ne_eq,
+    Finset.sum_eq_zero_iff]
   simp only [Finset.mem_univ, true_implies, not_forall, listener_apply_singleton_ne_zero_iff]
 
 theorem listener_snd_apply_singleton_ne_zero_iff (u : U) (b : B) :
     (listener μ S u).snd {b} ≠ 0 ↔ ∃ a, μ {(a, b)} ≠ 0 ∧ S (a, b) {u} ≠ 0 := by
-  rw [Measure.snd_apply_singleton, ne_eq, Finset.sum_eq_zero_iff]
+  rw [Measure.snd_apply (.singleton b), measure_preimage_snd_singleton_eq_sum, ne_eq,
+    Finset.sum_eq_zero_iff]
   simp only [Finset.mem_univ, true_implies, not_forall, listener_apply_singleton_ne_zero_iff]
 
 theorem listener_fst_real_singleton (u : U) (a : A) :
@@ -243,8 +245,9 @@ theorem listener_prod_fst (μ : Measure A) (ν : Measure B) (S : A × B → Meas
   ext u : 1
   refine Measure.ext_of_singleton fun a ↦ ?_
   change (listener (μ.prod ν) S u).fst {a} = _
-  simp_rw [Measure.fst_apply_singleton, listener_apply_singleton, div_eq_mul_inv, ← Finset.sum_mul,
-    Fintype.sum_prod_type, ← Set.singleton_prod_singleton, Measure.prod_prod,
+  simp_rw [Measure.fst_apply (.singleton a), measure_preimage_fst_singleton_eq_sum,
+    listener_apply_singleton, div_eq_mul_inv, ← Finset.sum_mul,
+    Fintype.sum_prod_type, Measure.prod_apply_singleton,
     sum_apply, smul_apply, smul_eq_mul, Finset.sum_mul]
   refine Finset.sum_congr rfl fun _ _ ↦ ?_
   congr 1
@@ -258,8 +261,9 @@ theorem listener_prod_snd (μ : Measure A) (ν : Measure B) (S : A × B → Meas
   ext u : 1
   refine Measure.ext_of_singleton fun b ↦ ?_
   change (listener (μ.prod ν) S u).snd {b} = _
-  simp_rw [Measure.snd_apply_singleton, listener_apply_singleton, div_eq_mul_inv, ← Finset.sum_mul,
-    Fintype.sum_prod_type, ← Set.singleton_prod_singleton, Measure.prod_prod,
+  simp_rw [Measure.snd_apply (.singleton b), measure_preimage_snd_singleton_eq_sum,
+    listener_apply_singleton, div_eq_mul_inv, ← Finset.sum_mul,
+    Fintype.sum_prod_type, Measure.prod_apply_singleton,
     sum_apply, smul_apply, smul_eq_mul]
   congr 1
   · rw [Finset.sum_mul]
@@ -293,15 +297,15 @@ theorem listener_prod_fst_real_singleton :
   rw [listener_fst_real_singleton]
   congr 1
   rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun b _ ↦ by rw [Measure.prod_real_singleton, mul_assoc]
+  exact Finset.sum_congr rfl fun b _ ↦ by
+    rw [Measure.prod_real_singleton, mul_assoc]
 
 /-- Against a product prior, a state is possible after an utterance exactly when it has positive
 prior and the speaker produces the utterance there at some value of positive prior of the second
 coordinate. -/
 theorem listener_prod_fst_apply_singleton_ne_zero_iff :
     (listener (μ.prod ν) S u).fst {a} ≠ 0 ↔ μ {a} ≠ 0 ∧ ∃ b, ν {b} ≠ 0 ∧ S (a, b) {u} ≠ 0 := by
-  simp_rw [listener_fst_apply_singleton_ne_zero_iff, ← Set.singleton_prod_singleton,
-    Measure.prod_prod, mul_ne_zero_iff]
+  simp_rw [listener_fst_apply_singleton_ne_zero_iff, Measure.prod_apply_singleton, mul_ne_zero_iff]
   exact ⟨fun ⟨b, ⟨ha, hb⟩, h⟩ ↦ ⟨ha, b, hb, h⟩, fun ⟨ha, b, hb, h⟩ ↦ ⟨b, ⟨ha, hb⟩, h⟩⟩
 
 end Independent

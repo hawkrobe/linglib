@@ -763,11 +763,11 @@ theorem svSpeaker_coarse : svSpeaker s ρ ν (.wa, .coarse) = svSpeaker s ρ ν 
 
 theorem svJoint_apply_singleton (w : World) (q : QUD) :
     svJoint s ρ {(w, q)} = s.prior {w} * ρ {q} := by
-  rw [svJoint, ← Set.singleton_prod_singleton, Measure.prod_prod]
+  rw [svJoint, Measure.prod_apply_singleton]
 
 theorem svJoint_real_singleton (w : World) (q : QUD) :
-    (svJoint s ρ).real {(w, q)} = s.prior.real {w} * ρ.real {q} :=
-  Measure.prod_real_singleton _ _ _ _
+    (svJoint s ρ).real {(w, q)} = s.prior.real {w} * ρ.real {q} := by
+  rw [svJoint, Measure.prod_real_singleton]
 
 theorem exists_truth_and_exh (u : Message) : ∃ w, truth u w = true ∧ exh u w = true := by
   cases u
@@ -976,7 +976,8 @@ instance : IsFiniteKernel (liMessageSpeaker s) :=
 theorem liMessageSpeaker_apply_singleton (w : World) (u : Message) :
     liMessageSpeaker s w {u} = liSpeaker s w {(u, .lit)} + liSpeaker s w {(u, .exh)} := by
   rw [liMessageSpeaker, Kernel.map_apply _ measurable_fst]
-  exact (Measure.fst_apply_singleton (liSpeaker s w) u).trans (sum_interpretation _)
+  rw [Measure.map_apply measurable_fst (.singleton u), measure_preimage_fst_singleton_eq_sum,
+    sum_interpretation]
 
 theorem liMessageSpeaker_real_singleton (w : World) (u : Message) :
     (liMessageSpeaker s w).real {u} =
