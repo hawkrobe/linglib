@@ -92,7 +92,7 @@ theorem not_isStrawsonUE_conditionalAntecedent : ¬ ∀ p, IsStrawsonUE (conditi
     Conditional.not_isStrawsonUE_horizonCounterfactual⟩
 
 theorem not_isStrawsonUE_sinceTemporal : ¬ ∀ p, IsStrawsonUE (sinceTemporal p) :=
-  not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_isStrawsonUE_since⟩
+  not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_isStrawsonUE_since (t := 0) (by simp)⟩
 
 /-- The antecedent of a conditional is anti-additive with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_conditionalAntecedent :
@@ -119,6 +119,6 @@ theorem isStrawsonDE_sinceTemporal : ∀ p, IsStrawsonDE (sinceTemporal p) :=
 /-- With its presupposition counted, temporal *since* is not monotone decreasing. -/
 theorem not_hasStrength_sinceTemporal :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (sinceTemporal p x)) .monotoneDecreasing := fun h ↦
-  not_antitone_posExt_since ((h ⟨ℤ, (· - 5)⟩))
+  not_antitone_posExt_since _ (h ⟨ℤ, (· - 5)⟩)
 
 end PolarityItem.Context
