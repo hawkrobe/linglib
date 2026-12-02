@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Logic.Function.DependsOn
-public import Linglib.Syntax.Feature.Bundle
+public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Syntax.Agreement.Hierarchy
 
 /-!

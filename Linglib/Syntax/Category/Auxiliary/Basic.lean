@@ -50,7 +50,7 @@ evidential sense is a lexical means, neither an evidential nor a strategy.
 
 @[expose] public section
 
-open Morphology (Features)
+open Word (Features)
 open Modality (ModalItem)
 
 /-- An auxiliary: a word form in the cells it is entered for, with the features those cells
@@ -58,7 +58,7 @@ share. -/
 structure Auxiliary where
   form : String
   /-- The features the cells of the entry share. -/
-  features : Features := ⊥
+  features : Features := .of
   deriving DecidableEq
 
 /-- A modal auxiliary: an auxiliary that is a modal item, with the force–flavor pairs it

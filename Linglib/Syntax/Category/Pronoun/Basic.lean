@@ -7,11 +7,11 @@ module
 
 public import Mathlib.Data.Option.NAry
 public import Mathlib.Order.Nat
-public import Linglib.Syntax.Feature.Flat.Finset
+public import Mathlib.Data.Finset.Fold
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
-public import Linglib.Syntax.Feature.Bundle
+public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Feature.Number.Basic
 public import Linglib.Syntax.Feature.Person.Defs
@@ -33,7 +33,7 @@ categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its t
   bounded linear order by structural deficiency.
 * `Pronoun`: the form, person, number, cases and gender of a pronoun, with its script form
   and the strength class of its series.
-* `Pronoun.case`: the flat case of a pronoun, the meet of the cases it fills.
+* `Pronoun.case`: the case of a pronoun, the one case it fills if there is one.
 * `Pronoun.cell`: the paradigm cell that a pronoun's person, clusivity, number and gender
   name.
 * `Pronoun.ofTable table f`: the pronoun of the form `f`, filling every cell the table gives it.
@@ -114,15 +114,35 @@ instance : DecidableEq Pronoun := fun _ _ ↦ decidable_of_iff _ Pronoun.ext_iff
 
 namespace Pronoun
 
+section Shared
+
+variable {α ι : Type*} [DecidableEq α]
+
+/-- The value two options share, none where they differ. -/
+def shared₂ (x y : Option α) : Option α := if x = y then x else none
+
+instance : Std.Commutative (shared₂ (α := α)) :=
+  ⟨fun x y ↦ by unfold shared₂; split_ifs <;> simp_all⟩
+
+instance : Std.Associative (shared₂ (α := α)) :=
+  ⟨fun x y z ↦ by unfold shared₂; split_ifs <;> simp_all⟩
+
+/-- The value the options `v i` share over a finset `s` of indices, none where two of them differ
+or `s` is empty. -/
+def shared (s : Finset ι) (v : ι → Option α) : Option α :=
+  (s.fold (Option.merge shared₂) none fun i ↦ some (v i)).join
+
+end Shared
+
 variable (p : Pronoun)
 
-/-- The flat case of a pronoun: the meet of the cases it fills, `⊥` for a syncretic form and for
-one whose cases are unrecorded. -/
-def case : Flat Case := Flat.finsetInf p.cases (↑)
+/-- The case of a pronoun: the one case it fills, none for a syncretic form and for one whose
+cases are unrecorded. -/
+def case : Option Case := shared p.cases some
 
 /-- The paradigm cell that the pronoun's person, clusivity, number and gender name: the
 agreement bundle bearing them and nothing else. -/
-def cell : Agreement.Bundle :=
+def cell : Agreement.Features :=
   .of (person := p.person) (clusivity := p.clusivity) (number := p.number) (gender := p.gender)
 
 /-! ### The pronouns of a table -/
@@ -136,17 +156,17 @@ variable {C : Type*} (person : C → Person) (clusivity : C → Option Clusivity
 def cellNumbers (s : Finset C) : Finset Number := s.biUnion fun c ↦ (number c).toFinset
 
 /-- The pronoun `f` filling the cells `s`, where a cell has a person and may have a clusivity, a
-number, a gender and a case: the cases of the cells, the flat value of their person, clusivity
-and gender, and the number of the cells where they have one, `general` where they have several,
+number, a gender and a case: the cases of the cells, the person, clusivity
+and gender they share, and the number of the cells where they have one, `general` where they have several,
 the form then being noncommittal between them. -/
 def ofCells (s : Finset C) (f : String) : Pronoun :=
   { form := f,
-    person := Flat.finsetInf s fun c ↦ (person c : Flat Person),
-    clusivity := Flat.finsetInf s fun c ↦ (clusivity c : Flat Clusivity),
-    number := (Flat.finsetInf (cellNumbers number s) (↑) : Option Number).or
+    person := shared s fun c ↦ some (person c),
+    clusivity := shared s clusivity,
+    number := (shared (cellNumbers number s) some).or
       (if (cellNumbers number s).Nonempty then some .general else none),
     cases := s.biUnion fun c ↦ (case c).toFinset,
-    gender := Flat.finsetInf s fun c ↦ (gender c : Flat UD.Gender) }
+    gender := shared s gender }
 
 /-- The pronoun `f` of a table, filling every cell the table gives it. -/
 def ofTable [Fintype C] (table : C → Finset String) (f : String) : Pronoun :=

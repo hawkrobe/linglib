@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Flat
 public import Linglib.Data.UD.Features
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Feature.Number.Basic
@@ -22,26 +21,24 @@ analytical inventory, a language's genders being its own; the other tag-valued f
 tags until an analytical inventory exists. Clusivity is a feature beside person, valued in
 `Clusivity`, and the foreign-word, abbreviation and typo flags describe the written token rather
 than its morphosyntax and stay in the annotation record. A token's features give each feature a
-value or `⊥`, a slot of the flat order, so subsumption, unification and generalization are the
-pointwise order, partial join and meet; the Universal Dependencies annotation of a token is the
-matter of `Morphology/Word/UD.lean`.
+value or none, a partial function on the features; the Universal Dependencies annotation of a
+token is the matter of `Morphology/Word/UD.lean`.
 
 ## Main declarations
 
-* `Morphology.Feature`, `Morphology.Feature.Value`: the features and their value types.
-* `Morphology.Features`: the bundle, with the constructor `Features.of` naming the values it
+* `Word.Feature`, `Word.Feature.Value`: the features and their value types.
+* `Word.Features`: the bundle, with the constructor `Features.of` naming the values it
   specifies.
-* `Morphology.Features.IsWh`: an interrogative or relative pro-form.
+* `Word.Features.IsWh`: an interrogative or relative pro-form.
 
 ## References
 
 * [de-marneffe-zeman-2021]
-* [shieber-1986]
 -/
 
 @[expose] public section
 
-namespace Morphology
+namespace Word
 
 /-- The morphosyntactic features of a token. -/
 inductive Feature where
@@ -78,10 +75,8 @@ instance (t : Feature) : DecidableEq t.Value := by cases t <;> exact inferInstan
 
 instance (t : Feature) : Repr t.Value := by cases t <;> exact inferInstance
 
-/-- A token's features give each feature a value or `⊥`. -/
-abbrev Features := (f : Feature) → Flat f.Value
-
-instance : DecidableLT Features := decidableLTOfDecidableLE
+/-- A token's features give each feature a value or none. -/
+abbrev Features := (f : Feature) → Option f.Value
 
 namespace Features
 
@@ -130,4 +125,4 @@ instance (f : Features) : Decidable f.IsWh := inferInstanceAs (Decidable (_ ∨ 
 
 end Features
 
-end Morphology
+end Word

@@ -56,20 +56,20 @@ variable (p : Pronoun)
 @[simp]
 theorem bindingClassOf_toWord_reflex (t : Option UD.PronType) :
     Binding.bindingClassOf (p.toWord t (some ())) = some .reflexive := by
-  simp [Binding.bindingClassOf, toWord, Morphology.Features.of]
+  simp [Binding.bindingClassOf, toWord, Word.Features.of]
 
 /-- A token of reciprocal pronoun type classifies as a reciprocal anaphor. -/
 @[simp]
 theorem bindingClassOf_toWord_rcp :
     Binding.bindingClassOf (p.toWord (some .Rcp)) = some .reciprocal := by
-  simp [Binding.bindingClassOf, toWord, Morphology.Features.of]
+  simp [Binding.bindingClassOf, toWord, Word.Features.of]
 
 /-- Any other pronoun token that is not an operator's classifies as a pronominal. -/
 theorem bindingClassOf_toWord {t : Option UD.PronType} (ht : t ≠ some .Rcp)
     (hop : ∀ x, t = some x → ¬ Binding.IsOperator x) :
     Binding.bindingClassOf (p.toWord t) = some .pronoun := by
   rcases t with _ | t <;> (try cases t) <;>
-    simp_all +decide [Binding.bindingClassOf, toWord, Morphology.Features.of]
+    simp_all +decide [Binding.bindingClassOf, toWord, Word.Features.of]
 
 /-- The token of an operator, a wh-phrase or a quantifier expression, classifies as an
 R-expression where its word class is nominal, and falls outside the binding theory where it is
@@ -79,7 +79,7 @@ theorem bindingClassOf_toWord_of_isOperator {t : UD.PronType} (ht : Binding.IsOp
     Binding.bindingClassOf (p.toWord (some t) none c) =
       if Binding.IsNominal c then some .rExpression else none := by
   rcases ht with rfl | rfl | rfl | rfl | rfl <;>
-    simp +decide [Binding.bindingClassOf, toWord, Morphology.Features.of]
+    simp +decide [Binding.bindingClassOf, toWord, Word.Features.of]
 
 end Pronoun
 
@@ -87,17 +87,19 @@ namespace Binding
 
 /-- A candidate antecedent of a token is a nominal token that agrees with it in φ-features: a
 pro-form takes its antecedents from a fixed form-class ([bloomfield-1933]). -/
-def CandidateAntecedent (v w : Morphology.Word) : Prop :=
+def CandidateAntecedent (v w : Word) : Prop :=
   IsNominal w.cat ∧ Compat v.agreement.index w.agreement.index
 
-instance (v w : Morphology.Word) : Decidable (CandidateAntecedent v w) :=
+instance (v w : Word) : Decidable (CandidateAntecedent v w) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
 /-- A candidate antecedent has the token's number, where both mark one. -/
-theorem CandidateAntecedent.number_eq {v w : Morphology.Word} (h : CandidateAntecedent v w)
+theorem CandidateAntecedent.number_eq {v w : Word} (h : CandidateAntecedent v w)
     {n m : Number} (hv : v.features .number = some n) (hw : w.features .number = some m) :
-    n = m :=
-  Flat.compat_iff.mp (h.2.apply ⟨.number, by decide⟩) n hv m hw
+    n = m := by
+  have : v.features .number = none ∨ w.features .number = none ∨
+      v.features .number = w.features .number := Agreement.Features.compat_iff.1 h.2 .number
+  simpa [hv, hw] using this
 
 end Binding
 
@@ -121,7 +123,7 @@ namespace PersonalPronoun
 @[simp]
 theorem bindingClassOf_toWord (p : PersonalPronoun) :
     Binding.bindingClassOf p.toWord = some .pronoun := by
-  simp +decide [Binding.bindingClassOf, toWord, Morphology.Features.of]
+  simp +decide [Binding.bindingClassOf, toWord, Word.Features.of]
 
 end PersonalPronoun
 

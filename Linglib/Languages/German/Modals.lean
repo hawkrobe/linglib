@@ -40,7 +40,7 @@ unnamed, and the claim of *wollen* the quotative, its source the subject. The pr
 
 namespace German.Modals
 
-open Morphology (Features)
+open Word (Features)
 
 /-- The features of an infinitive, the form an entry cites. -/
 def infinitive : Features := Features.of (verbForm := some .Inf)

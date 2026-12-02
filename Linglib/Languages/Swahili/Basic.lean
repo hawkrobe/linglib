@@ -160,7 +160,7 @@ def negativeSubjectPrefix : Paradigm (List Morph) :=
 
 /-- A negative person prefix is *ha-* before the affirmative one exactly in the plural, the
 three persons singular changing. -/
-theorem negativeSubjectPrefix_eq_iff : ∀ c ∈ Bundle.personNumberCells,
+theorem negativeSubjectPrefix_eq_iff : ∀ c ∈ Features.personNumberCells,
     negativeSubjectPrefix.realize c = (subjectPrefix.realize c).map ([ha, ·]) ↔ c.IsPlural := by
   decide
 

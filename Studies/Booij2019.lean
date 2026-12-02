@@ -60,21 +60,23 @@ namespace Booij2019
 
 open ConstructionMorphology Pattern CLDF.Wordlist
 
-/-- The segments of a form read at `n` slots, with `⊥` past its end. -/
-def slots {C : Type*} (n : ℕ) (f : Form C) (i : Fin n) : Flat String :=
-  f.segments[i.val]?.elim ⊥ Flat.some
+/-- The segments of a form read at `n` slots, undefined past its end. -/
+def slots {C : Type*} (n : ℕ) (f : Form C) (i : Fin n) : Part String := ↑f.segments[i.val]?
+
+instance {C : Type*} (n : ℕ) (f : Form C) (i : Fin n) : Decidable (slots n f i).Dom :=
+  inferInstanceAs (Decidable (Part.ofOption _).Dom)
 
 /-! ### The occupation template `C₁aC₂C₂aaC₃` -/
 
 /-- (2): The occupation schema, three root consonants around two vowel constants, the second
 consonant written twice. -/
-abbrev occupation : Pattern (Fin 6) (Flat String) :=
+abbrev occupation : Pattern (Fin 6) (Part String) :=
   .ofTerms ![.inr 1, .inl "a", .inr 2, .inr 2, .inl "aa", .inr 3]
 
 /-- A word instantiates the occupation schema exactly when it is $C_1aC_2C_2aaC_3$ for some
 consonants $C_1$, $C_2$ and $C_3$. -/
 theorem occupation_le_iff {g : Fin 6 → String} :
-    occupation ≤ ofItem (Flat.some ∘ g) ↔ ∃ c₁ c₂ c₃, g = ![c₁, "a", c₂, c₂, "aa", c₃] := by
+    occupation ≤ ofItem (Part.some ∘ g) ↔ ∃ c₁ c₂ c₃, g = ![c₁, "a", c₂, c₂, "aa", c₃] := by
   refine ofTerms_le_ofItem_iff.trans ⟨fun ⟨x, hg⟩ ↦ ⟨x 1, x 2, x 3, ?_⟩,
     fun ⟨c₁, c₂, c₃, hg⟩ ↦ ⟨fun | 1 => c₁ | 2 => c₂ | _ => c₃, ?_⟩⟩ <;>
   · subst hg
@@ -88,29 +90,33 @@ theorem occupation_nouns :
   decide
 
 theorem not_occupation_of_ne_medial :
-    ¬ occupation ≤ ofItem ![↑"x", ↑"a", ↑"b", ↑"d", ↑"aa", ↑"z"] := by
+    ¬ occupation ≤ ofItem (Part.some ∘ !["x", "a", "b", "d", "aa", "z"]) := by
   decide
 
 /-! ### Javanese partial reduplication -/
 
 /-- (13): The reduplication schema pairs the reduplicant `C₁əC₁y` with the base `C₁y`. Its slots
 hold sequences of segments. -/
-abbrev reduplication : Pattern (Fin 4 ⊕ Fin 2) (Flat (List String)) :=
+abbrev reduplication : Pattern (Fin 4 ⊕ Fin 2) (Part (List String)) :=
   .ofTerms (Sum.elim ![.inr 1, .inl ["ə"], .inr 1, .inr 2] ![.inr 1, .inr 2])
 
 /-- A base read as `C₁y`, its initial segment and the rest. -/
-def baseOf {C : Type*} (f : Form C) : Fin 2 → Flat (List String) :=
-  ![↑(f.segments.take 1), ↑(f.segments.drop 1)]
+def baseOf {C : Type*} (f : Form C) : Fin 2 → Part (List String) :=
+  Part.some ∘ ![f.segments.take 1, f.segments.drop 1]
 
 /-- A reduplicant read as `C₁əC₁y`, its first three segments one by one and the rest. -/
-def reduplicantOf {C : Type*} (f : Form C) : Fin 4 → Flat (List String) :=
-  ![↑(f.segments.take 1), ↑((f.segments.drop 1).take 1), ↑((f.segments.drop 2).take 1),
-    ↑(f.segments.drop 3)]
+def reduplicantOf {C : Type*} (f : Form C) : Fin 4 → Part (List String) :=
+  Part.some ∘ ![f.segments.take 1, (f.segments.drop 1).take 1, (f.segments.drop 2).take 1,
+    f.segments.drop 3]
+
+instance {C : Type*} (f : Form C) (i : Fin 2) : Decidable (baseOf f i).Dom := isTrue trivial
+instance {C : Type*} (f : Form C) (i : Fin 4) : Decidable (reduplicantOf f i).Dom :=
+  isTrue trivial
 
 /-- A reduplicant and a base are paired by (13) exactly when they are $C_1\text{ə}C_1y$ and
 $C_1y$ for one consonant $C_1$ and one residue $y$. -/
 theorem reduplication_pairs_iff {r : Fin 4 → List String} {b : Fin 2 → List String} :
-    reduplication ≤ ofItem (Sum.elim (Flat.some ∘ r) (Flat.some ∘ b)) ↔
+    reduplication ≤ ofItem (Sum.elim (Part.some ∘ r) (Part.some ∘ b)) ↔
       ∃ c y, r = ![c, ["ə"], c, y] ∧ b = ![c, y] := by
   refine ofTerms_sumElim_le_ofItem_iff.trans ⟨fun ⟨x, hr, hb⟩ ↦ ⟨x 1, x 2, ?_, ?_⟩,
     fun ⟨c, y, hr, hb⟩ ↦ ⟨fun | 1 => c | _ => y, ?_, ?_⟩⟩ <;>
@@ -130,9 +136,9 @@ theorem reduplication_verbs :
 
 /-- No condition on reduplicants and bases separately pairs them as (13) does, since
 *tətamu* pairs with *tamu* and *jəjawah* with *jawah* but *tətamu* not with *jawah*. -/
-theorem reduplication_ne_prod (R : Set (Fin 4 → Flat (List String)))
-    (B : Set (Fin 2 → Flat (List String))) :
-    {(r, b) : (Fin 4 → Flat (List String)) × (Fin 2 → Flat (List String)) |
+theorem reduplication_ne_prod (R : Set (Fin 4 → Part (List String)))
+    (B : Set (Fin 2 → Part (List String))) :
+    {(r, b) : (Fin 4 → Part (List String)) × (Fin 2 → Part (List String)) |
       reduplication ≤ ofItem (Sum.elim r b)} ≠ R ×ˢ B :=
   setOf_le_ofItem_sumElim_ne_prod reduplication_verbs.1 reduplication_verbs.2.1
     (a := 0) (b := 0) (by decide) (by decide) R B
@@ -141,14 +147,14 @@ theorem reduplication_ne_prod (R : Set (Fin 4 → Flat (List String)))
 
 /-- (16): The comparative schema pairs the adjective `C₁VC₂VC₃` with the comparative
 `aC₁C₂aC₃` over the same three consonants. -/
-abbrev comparative : Pattern (Fin 5 ⊕ Fin 5) (Flat String) :=
+abbrev comparative : Pattern (Fin 5 ⊕ Fin 5) (Part String) :=
   .ofTerms (Sum.elim ![.inr 1, .inr 4, .inr 2, .inr 5, .inr 3]
     ![.inl "a", .inr 1, .inr 2, .inl "a", .inr 3])
 
 /-- An adjective and a comparative are paired by (16) exactly when they are $C_1VC_2VC_3$ and
 $aC_1C_2aC_3$ over the same three consonants. -/
 theorem comparative_pairs_iff {p q : Fin 5 → String} :
-    comparative ≤ ofItem (Sum.elim (Flat.some ∘ p) (Flat.some ∘ q)) ↔
+    comparative ≤ ofItem (Sum.elim (Part.some ∘ p) (Part.some ∘ q)) ↔
       ∃ c₁ c₂ c₃ v₁ v₂, p = ![c₁, v₁, c₂, v₂, c₃] ∧ q = !["a", c₁, c₂, "a", c₃] := by
   refine ofTerms_sumElim_le_ofItem_iff.trans
     ⟨fun ⟨x, hp, hq⟩ ↦ ⟨x 1, x 2, x 3, x 4, x 5, ?_, ?_⟩,
@@ -163,13 +169,13 @@ theorem comparative_pairs :
     comparative ≤ ofItem (Sum.elim (slots 5 Wordlist.kibiir) (slots 5 Wordlist.akbar)) ∧
       comparative ≤ ofItem (Sum.elim (slots 5 Wordlist.tixiin) (slots 5 Wordlist.atxan)) ∧
         ¬ comparative ≤
-          ofItem (Sum.elim (slots 5 Wordlist.kibiir) (slots 5 Wordlist.atxan)) := by
-  decide
+          ofItem (Sum.elim (slots 5 Wordlist.kibiir) (slots 5 Wordlist.atxan)) :=
+  ⟨by decide, by decide, by decide⟩
 
 /-- No condition on adjectives and comparatives separately pairs them as (16) does, so no schema
 dominating the two sisters states the correspondence of their consonants. -/
-theorem comparative_ne_prod (A B : Set (Fin 5 → Flat String)) :
-    {(p, q) : (Fin 5 → Flat String) × (Fin 5 → Flat String) |
+theorem comparative_ne_prod (A B : Set (Fin 5 → Part String)) :
+    {(p, q) : (Fin 5 → Part String) × (Fin 5 → Part String) |
       comparative ≤ ofItem (Sum.elim p q)} ≠ A ×ˢ B :=
   setOf_le_ofItem_sumElim_ne_prod comparative_pairs.1 comparative_pairs.2.1
     (a := 0) (b := 1) (by decide) (by decide) A B

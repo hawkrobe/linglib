@@ -10,7 +10,7 @@ public import Linglib.Syntax.Feature.Gender.AgreementClasses
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Configuration
 public import Linglib.Syntax.Agreement.ConjunctAgreement
-public import Linglib.Syntax.Feature.Bundle
+public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Languages.Bayso.Number
 public import Linglib.Languages.Teop.Nouns
 public import Studies.Corbett1991
@@ -20,7 +20,7 @@ public import Linglib.Data.Examples.Corbett2000
 public import Linglib.Data.Statistics.Corbett2000
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Morphology.Word.Leipzig
-public import Linglib.Morphology.Word.Bundle
+public import Linglib.Morphology.Word.Agree
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
@@ -74,7 +74,7 @@ is a category apart. The book's examples are the rows of `Data/Examples/Corbett2
 * The options for agreement with conjoined noun phrases (§6.5.1) are the substrate's
   `Agreement.ConjunctAgreement`; those found are agreement with the nearest conjunct, with the
   first and with all, which leaves out the last conjunct when it is the more distant. An
-  example fits an option when its target agrees in φ-features (`Agreement.Bundle.index`) with
+  example fits an option when its target agrees in φ-features (`Agreement.Features.index`) with
   the conjunct the option picks or with the resolved
   features, all read off the glosses' category labels (`GlossedWord.features`), a conjunct
   whose gloss marks no number being singular; the target's side is read off the order of the
@@ -768,13 +768,13 @@ theorem resolveNumber_eq_resolve :
 
 /-- The features a conjunct's gloss marks, its number being singular where the gloss marks none,
 as in the Arabic examples. -/
-def conjunctFeatures (w : GlossedWord) : Morphology.Features :=
+def conjunctFeatures (w : GlossedWord) : Word.Features :=
   let f := w.features
-  Function.update f .number ↑((f .number).unbotD .singular)
+  Function.update f .number (some ((f .number).getD .singular))
 
 /-- Slovene resolves the gender of conjuncts by its rules (`Corbett1991.Slovene.rules`): all
 feminines take the feminine and anything else the masculine. -/
-def sloveneGender (gs : List (Flat UD.Gender)) : Option UD.Gender :=
+def sloveneGender (gs : List (Option UD.Gender)) : Option UD.Gender :=
   ((gs.mapM fun (g : Option UD.Gender) ↦ g.bind fun
       | .Masc => some Slovenian.Gender.Value.masculine | .Fem => some .feminine
       | .Neut => some .neuter | .Com => none).bind (ResolutionRule.resolve Slovene.rules)).map fun
@@ -782,16 +782,16 @@ def sloveneGender (gs : List (Flat UD.Gender)) : Option UD.Gender :=
 
 section Fits
 
-variable (r : Morphology.Features) (d : HeadDirection) (cs : List Morphology.Features)
-  (t : Morphology.Features)
+variable (r : Word.Features) (d : HeadDirection) (cs : List Word.Features)
+  (t : Word.Features)
 
 /-- A target with the features `t` beside conjuncts `cs` that resolve to `r` fits the option `a`
 when it agrees with what the option gives it access to: the conjunct it picks, or the resolved
 features under agreement with all (§6.5.1). -/
 def Fits : ConjunctAgreement → Prop
-  | .all => Compat (Bundle.ofFeatures t).index (Bundle.ofFeatures r).index
+  | .all => Compat (Word.Features.agreement t).index (Word.Features.agreement r).index
   | .single e => ∃ x ∈ (ConjunctAgreement.single e).conjuncts cs,
-      Compat (Bundle.ofFeatures t).index (Bundle.ofFeatures x).index
+      Compat (Word.Features.agreement t).index (Word.Features.agreement x).index
 
 instance : DecidablePred (Fits r cs t)
   | .all => inferInstanceAs (Decidable (Compat _ _))
@@ -898,11 +898,11 @@ theorem bayso_rows : ∀ row ∈ Examples.all, row.language = .baiso →
   decide +kernel
 
 /-- `conjuncts? row` lists the features of a row's conjuncts, in order. -/
-def conjuncts? (row : Datum) : Option (List Morphology.Features) :=
+def conjuncts? (row : Datum) : Option (List Word.Features) :=
   (row.features "conjunct").mapM fun w ↦ (row.glossedWord? w).map conjunctFeatures
 
 /-- `target? row` is the features a row's target marks. -/
-def target? (row : Datum) : Option Morphology.Features :=
+def target? (row : Datum) : Option Word.Features :=
   ((row.feature? "targetForm").bind row.glossedWord?).map (·.features)
 
 /-- `targetSide? row` is the side of the conjuncts a row's target is on, read off the order of its
@@ -914,10 +914,10 @@ def targetSide? (row : Datum) : Option HeadDirection :=
 /-- `resolved? row` is what a row's conjuncts resolve to: their number by the rules of §6.5.2 in
 the language's system and, in Slovene, their gender. Cassubian and Moroccan Arabic are given the
 two values of Russian; no example of theirs has a dual. -/
-def resolved? (row : Datum) : Option Morphology.Features :=
+def resolved? (row : Datum) : Option Word.Features :=
   (conjuncts? row).bind fun cs ↦
     let number (c : Choices) := some (resolveNumber c (cs.filterMap fun x ↦ x .number))
-    row.byLanguage [(.slovenian, Morphology.Features.of (number := number slovene)
+    row.byLanguage [(.slovenian, Word.Features.of (number := number slovene)
         (gender := sloveneGender (cs.map (· .gender)))),
       (.russian, .of (number := number russian)), (.kashubian, .of (number := number russian)),
       (.moroccanArabic, .of (number := number russian))]

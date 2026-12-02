@@ -20,7 +20,7 @@ be a token of its own inside the prosodic word of its host.
 
 ## Main definitions
 
-* `Morphology.Word`: a word token.
+* `Word`: a word token.
 
 ## Implementation notes
 
@@ -36,8 +36,6 @@ derived from one.
 
 @[expose] public section
 
-namespace Morphology
-
 /-- A word token is a surface form with its category, in the Universal Dependencies
 inventory, and its features. -/
 structure Word where
@@ -46,7 +44,5 @@ structure Word where
   /-- The category. -/
   cat : UD.UPOS
   /-- The features. -/
-  features : Features := ⊥
+  features : Word.Features := .of
   deriving Repr, DecidableEq
-
-end Morphology

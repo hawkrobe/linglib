@@ -27,7 +27,7 @@ particle and not a preposition.
 
 @[expose] public section
 
-open Morphology
+open Word (Features)
 
 namespace English
 

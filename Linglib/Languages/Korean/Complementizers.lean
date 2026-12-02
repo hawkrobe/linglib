@@ -50,6 +50,6 @@ def complementizers : List Complementizer := [ta, nun, ko]
 /-! ### The light noun *kes* -/
 
 /-- *kes* 'thing', the light noun under adnominal clauses. -/
-def kes : Morphology.Word := { form := "kes", cat := .NOUN }
+def kes : Word := { form := "kes", cat := .NOUN }
 
 end Korean.Complementizers

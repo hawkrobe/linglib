@@ -217,7 +217,7 @@ structure Word where
   endings : List (Σ σ, Nominal.Exponent σ)
 
 /-- The agreement of a possessive suffix. -/
-def possessorOf : Wordlist.Possessor → Agreement.Bundle
+def possessorOf : Wordlist.Possessor → Agreement.Features
   | .sg1 => .personNumber .first .singular
   | .sg2 => .personNumber .second .singular
   | .sg3 => .personNumber .third .singular

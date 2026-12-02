@@ -5,7 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Flat
+public import Linglib.Core.Data.Part
+public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Syntax.Anaphora.Basic
 public import Linglib.Syntax.Minimalist.Category
 public import Linglib.Syntax.Spine.Label
@@ -284,11 +285,11 @@ theorem nondistinct_iff_eqOn {α : Type*} [PartialOrder α] {a t : Site → α}
 
 /-- A head whose content is one value of a multivalued feature has no proper extension, so with
 content of that kind nondistinctness is identity in the argument domain. -/
-theorem nondistinct_coe_iff {α : Type*} {a t : Site → α} :
-    e.Nondistinct (fun x ↦ (a x : Flat α)) (fun x ↦ (t x : Flat α)) ↔
+theorem nondistinct_some_iff {α : Type*} {a t : Site → α} :
+    e.Nondistinct (fun x ↦ Part.some (a x)) (fun x ↦ Part.some (t x)) ↔
       Set.EqOn a t e.argumentDomain :=
-  (nondistinct_iff_eqOn (fun _ _ ↦ Flat.isMax_coe _) fun _ _ ↦ Flat.isMax_coe _).trans <|
-    forall₂_congr fun _ _ ↦ Flat.coe_inj
+  (nondistinct_iff_eqOn (fun _ _ _ h ↦ (Part.some_le_iff.1 h).le)
+    fun _ _ _ h ↦ (Part.some_le_iff.1 h).le).trans <| forall₂_congr fun _ _ ↦ Part.some_inj
 
 end Ellipsis
 

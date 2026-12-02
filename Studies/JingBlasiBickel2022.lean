@@ -62,7 +62,7 @@ their
 
 namespace JingBlasiBickel2022
 
-open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset Morphology Relation
+open DependencyGrammar WordOrder MeasureTheory ProbabilityTheory Finset Relation
 open Stemma (node leaf)
 open scoped ENNReal Nat
 
@@ -282,12 +282,12 @@ instance (words : Fin n → Word) (G : Digraph (Fin n)) [DecidableRel G.Adj] :
 
 /-- Figure 1: *We certainly fit into certain parts of the article*. -/
 def fig1Stemma : Stemma UD.DepRel Word :=
-  node ⟨"fit", .VERB, ⊥⟩
-    [(.nsubj, leaf ⟨"We", .PRON, ⊥⟩), (.advmod, leaf ⟨"certainly", .ADV, ⊥⟩)]
-    [(.obl, node ⟨"parts", .NOUN, ⊥⟩
-      [(.case, leaf ⟨"into", .ADP, ⊥⟩), (.amod, leaf ⟨"certain", .ADJ, ⊥⟩)]
-      [(.nmod, node ⟨"article", .NOUN, ⊥⟩
-        [(.case, leaf ⟨"of", .ADP, ⊥⟩), (.det, leaf ⟨"the", .DET, ⊥⟩)] [])])]
+  node ⟨"fit", .VERB, .of⟩
+    [(.nsubj, leaf ⟨"We", .PRON, .of⟩), (.advmod, leaf ⟨"certainly", .ADV, .of⟩)]
+    [(.obl, node ⟨"parts", .NOUN, .of⟩
+      [(.case, leaf ⟨"into", .ADP, .of⟩), (.amod, leaf ⟨"certain", .ADJ, .of⟩)]
+      [(.nmod, node ⟨"article", .NOUN, .of⟩
+        [(.case, leaf ⟨"of", .ADP, .of⟩), (.det, leaf ⟨"the", .DET, .of⟩)] [])])]
 
 /-- The dependency graph of Figure 1. -/
 abbrev fig1 : Digraph (Fin 9) := fig1Stemma.toGraph.unlabelled

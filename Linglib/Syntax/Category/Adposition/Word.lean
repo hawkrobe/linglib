@@ -31,7 +31,7 @@ variable (a : Adposition)
 
 /-- The adposition as a word, UD category `ADP`. A circumposition's pieces are separate words, and
 its form joins them. -/
-def toWord : Morphology.Word := { form := a.form, cat := .ADP }
+def toWord : Word := { form := a.form, cat := .ADP }
 
 @[simp] theorem cat_toWord : a.toWord.cat = .ADP := rfl
 

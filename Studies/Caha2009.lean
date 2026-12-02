@@ -112,7 +112,7 @@ def slavicCase : Fin 6 → Case := ![.nom, .acc, .gen, .loc, .dat, .inst]
 /-- The row of the paradigm `p` at the place `i` of the Slavic sequence, the one in a cell of
 that case. -/
 def row (p : Paradigm Wordlist.Cell) (i : Fin 6) : Option (CLDF.Wordlist.Form Wordlist.Cell) :=
-  p.forms.find? (Morphology.Features.ofUD ·.cell.features .case = ↑(slavicCase i))
+  p.forms.find? (Word.Features.ofUD ·.cell.features .case = ↑(slavicCase i))
 
 /-- `form p i` is the form the paradigm `p` gives the case at the place `i` of the Slavic
 sequence. -/
@@ -135,7 +135,7 @@ theorem isSome_row : ∀ p ∈ Wordlist.paradigms, ∀ i, (row p i).isSome := by
 
 /-- `number p` is the number of the paradigm's cells. -/
 def number (p : Paradigm Wordlist.Cell) : Option Number :=
-  p.forms.head?.bind fun f ↦ Morphology.Features.ofUD f.cell.features .number
+  p.forms.head?.bind fun f ↦ Word.Features.ofUD f.cell.features .number
 
 /-! ### Contiguity -/
 

@@ -88,7 +88,7 @@ stabilizer surfaces. -/
 structure FocusConfig where
   tam : TAM
   pacTAM : TAM
-  cell : Bundle
+  cell : Features
   strategy : Focus.Strategy
   focusGender : Option Gender.Value
   hasStab : Bool
@@ -126,12 +126,12 @@ theorem pacTAM_ne_iff (h : c.Licensed) :
 end FocusConfig
 
 /-- A focus in place, with the clause's TAM. -/
-def mkInSitu (tam : TAM) (cell : Bundle) (g : Option Gender.Value) (hasStab : Bool := false) :
+def mkInSitu (tam : TAM) (cell : Features) (g : Option Gender.Value) (hasStab : Bool := false) :
     FocusConfig :=
   ⟨tam, tam, cell, .inSitu, g, hasStab⟩
 
 /-- A fronted focus, its PAC in the TAM `pacTAM`. -/
-def mkExSitu (tam pacTAM : TAM) (cell : Bundle) (g : Option Gender.Value) (hasStab : Bool := true) :
+def mkExSitu (tam pacTAM : TAM) (cell : Features) (g : Option Gender.Value) (hasStab : Bool := true) :
     FocusConfig :=
   ⟨tam, pacTAM, cell, .exSitu, g, hasStab⟩
 
@@ -139,14 +139,14 @@ def mkExSitu (tam pacTAM : TAM) (cell : Bundle) (g : Option Gender.Value) (hasSt
 preterite *ya* for the completive. -/
 example :
     let c := mkExSitu .completive .preterite
-      ((Bundle.personNumber .third .singular).set .gender .Masc) (some .masculine)
+      ((Features.personNumber .third .singular).set .gender .Masc) (some .masculine)
     c.Licensed ∧ c.pac = some "ya" ∧ c.stab? = some ne := by
   decide
 
 /-- The completive does not occur after a fronted focus. -/
 example :
     ¬ (mkExSitu .completive .completive
-        ((Bundle.personNumber .third .singular).set .gender .Masc)
+        ((Features.personNumber .third .singular).set .gender .Masc)
         (some .masculine)).Licensed := by
   decide
 
@@ -154,14 +154,14 @@ example :
 keeps its general form, and the stabilizer ends the clause. -/
 example :
     let c := mkInSitu .completive
-      ((Bundle.personNumber .third .singular).set .gender .Masc) (some .masculine) true
+      ((Features.personNumber .third .singular).set .gender .Masc) (some .masculine) true
     c.Licensed ∧ c.pac = some "yā" ∧ c.stab? = some ne := by
   decide
 
 /-- In *Hàdīzà cē ta ci lambā̀* 'It was Hadiza who won the prize', the stabilizer agrees with the
 feminine focus. -/
 example :
-    (mkExSitu .completive .preterite ((Bundle.personNumber .third .singular).set .gender .Fem)
+    (mkExSitu .completive .preterite ((Features.personNumber .third .singular).set .gender .Fem)
       (some .feminine)).stab? = some ce := by
   decide
 

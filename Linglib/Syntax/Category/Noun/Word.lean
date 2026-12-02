@@ -27,7 +27,7 @@ with the gender it restricts its referent to.
 
 /-- The word token of a name is a third-person `PROPN`, masculine or feminine by the gender it
 restricts its referent to. -/
-def ProperName.toWord (n : ProperName) : Morphology.Word :=
+def ProperName.toWord (n : ProperName) : Word :=
   { form := n.form, cat := .PROPN
-    features := Morphology.Features.of (person := some .third)
+    features := Word.Features.of (person := some .third)
       (gender := n.referentGender.map ReferentGender.toUD) }

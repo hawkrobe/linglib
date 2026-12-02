@@ -166,7 +166,7 @@ def konjunktivIEndings : Agreement.Paradigm Morphology.Morph :=
 
 /-- `konjunktivI inf c` is the Konjunktiv I of the verb with the infinitive `inf`, other than
 *sein*, in the cell `c`: the root of the infinitive with the ending of the cell. -/
-def konjunktivI (inf : String) (c : Agreement.Bundle) : Option String :=
+def konjunktivI (inf : String) (c : Agreement.Features) : Option String :=
   (konjunktivIEndings.realize c).map (root inf ++ ·.form)
 
 /-! ### Examples -/

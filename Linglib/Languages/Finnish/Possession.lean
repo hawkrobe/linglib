@@ -43,7 +43,7 @@ def endings : Paradigm (List Segment) :=
 /-- Two cells share an ending exactly when they are the same cell or both are third
 person. -/
 theorem realize_eq_realize_iff :
-    ∀ p ∈ Bundle.personNumberCells, ∀ q ∈ Bundle.personNumberCells,
+    ∀ p ∈ Features.personNumberCells, ∀ q ∈ Features.personNumberCells,
       endings.realize p = endings.realize q ↔
         p = q ∨ p.person = ↑Person.third ∧ q.person = ↑Person.third := by
   decide

@@ -126,7 +126,7 @@ def personal : Finset PersonalPronoun :=
 
 /-- Every person and number has a pronoun. -/
 theorem forms_nonempty :
-    ∀ c ∈ Agreement.Bundle.personNumberCells, (PersonalPronoun.forms personal c).Nonempty := by
+    ∀ c ∈ Agreement.Features.personNumberCells, (PersonalPronoun.forms personal c).Nonempty := by
   decide +kernel
 
 /-- Every grade distinguishes one addressee from several. -/

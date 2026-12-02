@@ -27,6 +27,6 @@ A determiner is realized as a bare word of the Universal Dependencies category `
 namespace Determiner
 
 /-- A determiner is realized as a bare word of category `DET`. -/
-def toWord (d : Determiner) : Morphology.Word := { form := d.form, cat := .DET }
+def toWord (d : Determiner) : Word := { form := d.form, cat := .DET }
 
 end Determiner

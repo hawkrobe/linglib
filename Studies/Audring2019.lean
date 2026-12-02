@@ -57,17 +57,23 @@ namespace Audring2019
 
 open ConstructionMorphology Pattern CLDF.Wordlist
 
-/-- The morphs of a form read as a base slot and an affix slot, with `⊥` where a morph is
+/-- The morphs of a form read as a base slot and an affix slot, undefined where a morph is
 missing. -/
-def slots (f : Form Wordlist.Cell) (i : Fin 2) : Flat String := f.morphs[i.val]?.elim ⊥ Flat.some
+def slots (f : Form Wordlist.Cell) (i : Fin 2) : Part String := ↑f.morphs[i.val]?
+
+instance (f : Form Wordlist.Cell) (i : Fin 2) : Decidable (slots f i).Dom :=
+  inferInstanceAs (Decidable (Part.ofOption _).Dom)
 
 /-! ### The *-ish* family: sister links and their mother -/
 
 /-- (8): The mother schema `[N -ish]A` has its affix pinned and its base an open variable. -/
-def ishSchema : Schema (Fin 2) (Flat String) := .productive ![⊥, ↑"ish"]
+def ishSchema : Schema (Fin 2) (Part String) := .productive fun i ↦ ↑(![none, some "ish"] i)
+
+instance (i : Fin 2) : Decidable (ishSchema.body i).Dom :=
+  inferInstanceAs (Decidable (Part.ofOption (![none, some "ish"] i)).Dom)
 
 /-- (8): The stored family. -/
-def ishFamily : Set (Fin 2 → Flat String) :=
+def ishFamily : Set (Fin 2 → Part String) :=
   {slots Wordlist.boyish, slots Wordlist.foolish, slots Wordlist.childish}
 
 /-- The sisters of the *-ish* family are the same at the affix and fill the base differently, so
@@ -103,32 +109,33 @@ theorem isGLB_ishFamily : IsGLB ishFamily ishSchema.body := by
     decide
   exact h ▸ isGLB_pair.insert _
 
-theorem ishSchema_relates {w : Fin 2 → Flat String} (hw : w ∈ ishFamily) :
+theorem ishSchema_relates {w : Fin 2 → Part String} (hw : w ∈ ishFamily) :
     ishSchema.Relates ishFamily w :=
   ⟨hw, isGLB_ishFamily.1 hw⟩
 
 -- §4.1: the open variable accepts the novel *Trumpish* with nothing stored
 theorem ishSchema_generates_trumpish : ishSchema.Generates ∅ (slots Wordlist.trumpish) :=
-  (Schema.isProductive_productive _).generates_iff.2 (by decide)
+  (Schema.isProductive_productive _).generates_iff.2
+    (show ishSchema.Instantiates _ by decide)
 
 /-- A stored word, taken as a schema, generates nothing but itself, so a systematically
 productive pattern needs a mother with a variable. -/
-theorem word_generates_iff {Λ : Set (Fin 2 → Flat String)} {u : Fin 2 → Flat String} :
+theorem word_generates_iff {Λ : Set (Fin 2 → Part String)} {u : Fin 2 → Part String} :
     ∀ f ∈ Wordlist.all, (Schema.nonproductive (slots f)).Generates Λ u ↔ u = slots f :=
-  fun f hf ↦ Schema.generates_iff_eq_of_forall_ne_bot
-    ((by decide : ∀ f ∈ Wordlist.all, ∀ v, slots f v ≠ ⊥) f hf)
+  fun f hf ↦ Schema.generates_iff_eq_of_forall_dom
+    ((by decide : ∀ f ∈ Wordlist.all, ∀ v, (slots f v).Dom) f hf)
 
 /-! ### The second-order schema `[N -ful]A ≈ [N -less]A` -/
 
 /-- (14): The second-order schema is the two schemas as one pattern, their base variables
 coindexed. -/
-abbrev fulLess : Pattern (Fin 2 ⊕ Fin 2) (Flat String) :=
+abbrev fulLess : Pattern (Fin 2 ⊕ Fin 2) (Part String) :=
   .ofTerms (Sum.elim ![.inr 1, .inl "ful"] ![.inr 1, .inl "less"])
 
 /-- The second-order schema pairs an *-ful* adjective with a *-less* adjective exactly when the
 two have the same base. -/
 theorem fulLess_pairs_iff {p q : Fin 2 → String} :
-    fulLess ≤ ofItem (Sum.elim (Flat.some ∘ p) (Flat.some ∘ q)) ↔
+    fulLess ≤ ofItem (Sum.elim (Part.some ∘ p) (Part.some ∘ q)) ↔
       ∃ b, p = ![b, "ful"] ∧ q = ![b, "less"] := by
   refine ofTerms_sumElim_le_ofItem_iff.trans
     ⟨fun ⟨x, hp, hq⟩ ↦ ⟨x 1, ?_, ?_⟩, fun ⟨b, hp, hq⟩ ↦ ⟨fun _ ↦ b, ?_, ?_⟩⟩ <;>
@@ -149,8 +156,8 @@ theorem not_careful_clueless_pairs :
 /-- No conditions on the *-ful* and the *-less* adjectives separately pair them as the
 second-order schema does, so neither a mother of the two schemas nor any other schema over single
 words states the pairing. -/
-theorem fulLess_ne_prod (A B : Set (Fin 2 → Flat String)) :
-    {(x, y) : (Fin 2 → Flat String) × (Fin 2 → Flat String) |
+theorem fulLess_ne_prod (A B : Set (Fin 2 → Part String)) :
+    {(x, y) : (Fin 2 → Part String) × (Fin 2 → Part String) |
       fulLess ≤ ofItem (Sum.elim x y)} ≠ A ×ˢ B :=
   setOf_le_ofItem_sumElim_ne_prod
     (w₁ := slots Wordlist.careful) (w₂ := slots Wordlist.careless)
@@ -163,7 +170,7 @@ theorem fulLess_mother_content :
     (fulLess.comap Sum.inl ⊓ fulLess.comap Sum.inr).content = ⊥ := by
   decide
 
-theorem fulLess_mother_le (w : Fin 2 → Flat String) :
+theorem fulLess_mother_le (w : Fin 2 → Part String) :
     fulLess.comap Sum.inl ⊓ fulLess.comap Sum.inr ≤ ofItem w :=
   ⟨fun i ↦ (congrFun fulLess_mother_content i).trans_le bot_le, fun p q h ↦ .inl
     ((by decide : ∀ p q : Fin 2,

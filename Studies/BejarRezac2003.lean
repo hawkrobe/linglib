@@ -74,44 +74,44 @@ structure Nominal where
 namespace Nominal
 
 /-- `Nominal.caseless c` is a nominal with φ-cell `c`, unvalued Case, and unlicensed person. -/
-def caseless (c : Bundle) : Nominal := ⟨.nominal c .unvalued, false⟩
+def caseless (c : Features) : Nominal := ⟨.nominal c .unvalued, false⟩
 
 /-- `Nominal.dat c` is a dative, whose Case and person its own preposition has valued and
 licensed (§4). -/
-def dat (c : Bundle) : Nominal := ⟨.nominal c (.valued .dat), true⟩
+def dat (c : Features) : Nominal := ⟨.nominal c (.valued .dat), true⟩
 
 /-- The nominal with its Case valued `c`. -/
 def valueCase (c : Case) (n : Nominal) : Nominal :=
   { n with features := (FeatureBundle.valueAt n.features .case c).untopD n.features }
 
 /-- A bundle bears a 1st/2nd person feature. -/
-def HasFirstOrSecond (b : Bundle) : Prop := ∃ p : Person, b.person = ↑p ∧ p ≠ .third
+def HasFirstOrSecond (b : Features) : Prop := ∃ p : Person, b.person = ↑p ∧ p ≠ .third
 
 instance : DecidablePred HasFirstOrSecond := fun b ↦
   inferInstanceAs (Decidable (∃ p : Person, b.person = ↑p ∧ p ≠ .third))
 
-@[simp] theorem hasFirstOrSecond_update_case {c : Bundle} {x : Flat Case} :
+@[simp] theorem hasFirstOrSecond_update_case {c : Features} {x : Option Case} :
     HasFirstOrSecond (Function.update c .case x) ↔ HasFirstOrSecond c := by
-  simp [HasFirstOrSecond, Agreement.Bundle.person]
+  simp [HasFirstOrSecond, Agreement.Features.person]
 
 /-- A nominal needs licensing when it bears an unlicensed 1st/2nd person feature (§3). -/
 def Needs (n : Nominal) : Prop := HasFirstOrSecond n.features.agreement ∧ n.licensed = false
 
 instance : DecidablePred Needs := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _))
 
-@[simp] theorem features_caseless (c : Bundle) : (caseless c).features = .nominal c .unvalued :=
+@[simp] theorem features_caseless (c : Features) : (caseless c).features = .nominal c .unvalued :=
   rfl
-@[simp] theorem features_dat (c : Bundle) : (dat c).features = .nominal c (.valued .dat) := rfl
-@[simp] theorem licensed_caseless (c : Bundle) : (caseless c).licensed = false := rfl
-@[simp] theorem licensed_dat (c : Bundle) : (dat c).licensed = true := rfl
+@[simp] theorem features_dat (c : Features) : (dat c).features = .nominal c (.valued .dat) := rfl
+@[simp] theorem licensed_caseless (c : Features) : (caseless c).licensed = false := rfl
+@[simp] theorem licensed_dat (c : Features) : (dat c).licensed = true := rfl
 
-@[simp] theorem valueCase_nominal (k : Case) (c : Bundle) (l : Bool) :
+@[simp] theorem valueCase_nominal (k : Case) (c : Features) (l : Bool) :
     valueCase k ⟨.nominal c .unvalued, l⟩ = ⟨.nominal c (.valued k), l⟩ := by
   rw [valueCase, FeatureBundle.valueAt,
-    FeatureBundle.unifyAt_of_eq_coe_bot (FeatureBundle.nominal_case ..), WithTop.untopD_coe]
+    FeatureBundle.unifyAt_of_eq_unvalued (FeatureBundle.nominal_case ..), WithTop.untopD_coe]
   exact congrArg (Nominal.mk · l) (FeatureBundle.update_case_nominal (c := c) (.valued k))
 
-@[simp] theorem valueCase_caseless (k : Case) (c : Bundle) :
+@[simp] theorem valueCase_caseless (k : Case) (c : Features) :
     valueCase k (caseless c) = ⟨.nominal c (.valued k), false⟩ :=
   valueCase_nominal k c false
 
@@ -216,7 +216,7 @@ private theorem hasFirstOrSecond_valueCase (k : Case) (n : Nominal) :
     HasFirstOrSecond (valueCase k n).features.agreement ↔
       HasFirstOrSecond n.features.agreement := by
   rw [valueCase, FeatureBundle.valueAt, FeatureBundle.unifyAt]
-  cases (n.features FeatureType.case).unifyWith _ _ <;> simp [FeatureBundle.agreement_update_agr]
+  cases (n.features FeatureType.case).unify _ <;> simp [FeatureBundle.agreement_update_agr]
 
 private theorem plc_cons {n : Nominal} {ns : List Nominal} :
     PLC (n :: ns) ↔ (HasFirstOrSecond n.features.agreement → n.licensed = true) ∧ PLC ns :=
@@ -291,19 +291,19 @@ def spanishT : Head := { case := .nom, epp := some fun _ ↦ true, agrX0 := true
 
 /-- A dative is the nominal its own preposition's derivation yields, inherent Case being
 structural Case valued under Agree with the preposition (§4). -/
-theorem applicative_derive (c : Bundle) : applicative.derive [caseless c] = [dat c] :=
+theorem applicative_derive (c : Features) : applicative.derive [caseless c] = [dat c] :=
   by simp [Head.derive, numAgree, piAgree, applicative, caseless, dat]
 
 /-! ### The double object and prepositional constructions -/
 
 -- (8), (10)
-theorem v_derive_doc (cd ca : Bundle) :
+theorem v_derive_doc (cd ca : Features) :
     v.derive [dat cd, caseless ca] = [dat cd, ⟨.nominal ca (.valued .acc), false⟩] :=
   by simp [Head.derive, numAgree, piAgree, v, caseless, dat]
 
 /-- The double object construction obeys the condition iff its theme is 3rd person, whatever the
 dative ((1), (7)). -/
-theorem doc_plc_iff (cd ca : Bundle) :
+theorem doc_plc_iff (cd ca : Features) :
     PLC (v.derive [dat cd, caseless ca]) ↔ ¬ HasFirstOrSecond ca := by
   rw [v_derive_doc]
   simp [PLC]
@@ -317,12 +317,12 @@ example :
   decide
 
 -- (11a)
-theorem v_derive_pp (ct cg : Bundle) :
+theorem v_derive_pp (ct cg : Features) :
     v.derive [caseless ct, dat cg] = [⟨.nominal ct (.valued .acc), true⟩, dat cg] :=
   by simp [Head.derive, numAgree, piAgree, v, caseless, dat]
 
 /-- The prepositional construction obeys the condition whatever the theme's person ((3)). -/
-theorem pp_plc (ct cg : Bundle) : PLC (v.derive [caseless ct, dat cg]) := by
+theorem pp_plc (ct cg : Features) : PLC (v.derive [caseless ct, dat cg]) := by
   rw [v_derive_pp]
   simp [PLC]
 
@@ -334,19 +334,19 @@ example : ¬ PLC (v.derive [caseless (.personNumber .first .singular),
 /-! ### Dative–nominative constructions -/
 
 -- (12), (25c)
-theorem icelandicT_derive (cd cn : Bundle) :
+theorem icelandicT_derive (cd cn : Features) :
     icelandicT.derive [dat cd, caseless cn] = [dat cd, ⟨.nominal cn (.valued .nom), false⟩] :=
   by simp [Head.derive, Head.reproject, numAgree, piAgree, raise, Probe.search, Probe.relativized,
       icelandicT, caseless, dat]
 
 -- (16), (17), (25b)
-theorem frenchT_derive (cd cn : Bundle) :
+theorem frenchT_derive (cd cn : Features) :
     frenchT.derive [dat cd, caseless cn] = [⟨.nominal cn (.valued .nom), true⟩, dat cd] :=
   by simp [Head.derive, Head.reproject, numAgree, piAgree, raise, Probe.search, Probe.relativized,
       frenchT, caseless, dat]
 
 -- (25a)
-theorem spanishT_derive (cd cn : Bundle) :
+theorem spanishT_derive (cd cn : Features) :
     spanishT.derive [dat cd, caseless cn] = [⟨.nominal cn (.valued .nom), true⟩, dat cd] :=
   by simp [Head.derive, Head.reproject, numAgree, piAgree, raise, Probe.search, Probe.relativized,
       spanishT, caseless, dat]
@@ -354,7 +354,7 @@ theorem spanishT_derive (cd cn : Bundle) :
 /-- A dative–nominative construction obeys the condition iff its nominative is 3rd person or its
 φ-features end up above the dative (§5, §6). -/
 theorem dnc_plc_iff (can : Nominal → Bool) (hcan : ∀ c, can (caseless c) = true) (x0 : Bool)
-    (cd cn : Bundle) :
+    (cd cn : Features) :
     PLC (({ case := .nom, epp := some can, agrX0 := x0 } : Head).derive [dat cd, caseless cn]) ↔
       (can (dat cd) = true ∧ x0 = false → ¬ HasFirstOrSecond cn) := by
   cases h : can (dat cd) <;> cases x0 <;>
