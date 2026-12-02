@@ -89,7 +89,7 @@ theorem not_monotone_beforeClause : ¬ ∀ p, Monotone (beforeClause p) :=
 
 theorem not_isStrawsonUE_conditionalAntecedent : ¬ ∀ p, IsStrawsonUE (conditionalAntecedent p) :=
   not_forall.2 ⟨⟨Unit, Bool, fun _ ↦ .univ, {true}⟩,
-    Conditional.not_isStrawsonUE_horizonCounterfactual⟩
+    Conditional.not_isStrawsonUE_horizonCounterfactual (i := ()) ⟨true, by simp⟩ (by simp)⟩
 
 theorem not_isStrawsonUE_sinceTemporal : ¬ ∀ p, IsStrawsonUE (sinceTemporal p) :=
   not_forall.2 ⟨⟨ℤ, (· - 5)⟩, not_isStrawsonUE_since (t := 0) (by simp)⟩
@@ -106,8 +106,8 @@ theorem isStrawsonDE_conditionalAntecedent : ∀ p, IsStrawsonDE (conditionalAnt
 theorem not_hasStrength_conditionalAntecedent :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (conditionalAntecedent p x))
       .monotoneDecreasing := fun h ↦
-  Conditional.not_antitone_posExt_horizonCounterfactual
-    ((h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩))
+  Conditional.not_antitone_posExt_horizonCounterfactual (i := ()) ⟨(), by simp⟩
+    (h ⟨Unit, Unit, fun _ ↦ .univ, .univ⟩)
 
 /-- Temporal *since* is anti-additive with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_sinceTemporal : ∀ p, IsStrawsonAntiAdditive (sinceTemporal p) :=

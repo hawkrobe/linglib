@@ -121,16 +121,27 @@ theorem isStrawsonAntiAdditive_trivalentSuperlative :
     IsStrawsonAntiAdditive (trivalentSuperlative (W := W) μ · x) :=
   .of_map_sup (trivalentSuperlative_assertion_sup μ x) fun _ _ ↦ condEvent_kLE
 
+variable {μ x}
+
 /-- *Emma is the tallest girl in her class* does not classically entail its restriction to girls who
 have learned the alphabet ([von-fintel-1999]'s (76)). -/
-theorem not_antitone_posExt_trivalentSuperlative :
-    ¬ Antitone fun C : Unit → Set Unit ↦
-      Trivalent.posExt (trivalentSuperlative (fun _ : Unit ↦ (0 : ℕ)) C ()) :=
-  not_antitone_posExt (p := ⊥) (q := fun _ ↦ .univ) (w := ()) bot_le (by simp) (by simp)
+theorem not_antitone_posExt_trivalentSuperlative [Nonempty W] :
+    ¬ Antitone fun C : W → Set α ↦ Trivalent.posExt (trivalentSuperlative μ C x) :=
+  let ⟨w⟩ := ‹Nonempty W›
+  not_antitone_posExt (p := ⊥) (q := fun _ ↦ {x}) (w := w) bot_le (by simp) (by simp)
 
 /-- *Emma is the tallest girl to have learned the alphabet* does not Strawson-entail *Emma is the
 tallest girl*, defined and false when a taller girl has not learned it. -/
-theorem not_isStrawsonUE_trivalentSuperlative :
-    ¬ IsStrawsonUE (trivalentSuperlative (W := Unit) (fun _ : Bool ↦ (0 : ℕ)) · Bool.true) :=
-  not_isStrawsonUE (p := fun _ ↦ {Bool.true}) (q := fun _ ↦ .univ) (w := ())
-    (fun _ ↦ Set.subset_univ _) (by simp) (by simp [trivalentSuperlative])
+theorem not_isStrawsonUE_trivalentSuperlative [Nonempty W] {y : α} (hy : y ≠ x)
+    (h : ¬ μ y < μ x) : ¬ IsStrawsonUE (trivalentSuperlative (W := W) μ · x) :=
+  let ⟨w⟩ := ‹Nonempty W›
+  not_isStrawsonUE (p := fun _ ↦ {x}) (q := fun _ ↦ {x, y}) (w := w) (fun _ ↦ by simp) (by simp)
+    (by simp [trivalentSuperlative, hy, h])
+
+/-- The superlative is Strawson upward entailing in its comparison class only when `x` measures
+above every other individual, whatever the class. -/
+theorem isStrawsonUE_trivalentSuperlative_iff [Nonempty W] :
+    IsStrawsonUE (trivalentSuperlative (W := W) μ · x) ↔ ∀ y, y ≠ x → μ y < μ x :=
+  ⟨fun h _ hy ↦ by_contra fun hlt ↦ not_isStrawsonUE_trivalentSuperlative hy hlt h,
+    fun h _ _ hCC' w hC _ ↦ trivalentSuperlative_eq_true_iff.2
+      ⟨hCC' w (trivalentSuperlative_eq_true_iff.1 hC).1, fun y _ hy ↦ h y hy⟩⟩

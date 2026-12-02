@@ -88,7 +88,8 @@ theorem not_monotone_exceeds : ¬ ∀ p, Monotone (exceeds p) :=
     lt_irrefl _ (h (bot_le (a := ⊤)) (fun _ hd ↦ hd.elim) (Set.mem_univ 1))⟩
 
 theorem not_isStrawsonUE_superlative : ¬ ∀ p, IsStrawsonUE (superlative p) :=
-  not_forall.2 ⟨⟨Bool, Unit, ℕ, fun _ ↦ 0, true⟩, not_isStrawsonUE_trivalentSuperlative⟩
+  not_forall.2 ⟨⟨Bool, Unit, ℕ, fun _ ↦ 0, true⟩,
+    not_isStrawsonUE_trivalentSuperlative (y := false) (by simp) (by simp)⟩
 
 /-- A superlative is anti-additive in its comparison class with its presupposition granted. -/
 theorem isStrawsonAntiAdditive_superlative : ∀ p, IsStrawsonAntiAdditive (superlative p) :=
@@ -100,6 +101,6 @@ theorem isStrawsonDE_superlative : ∀ p, IsStrawsonDE (superlative p) :=
 /-- With its presupposition counted, a superlative is not monotone decreasing. -/
 theorem not_hasStrength_superlative :
     ¬ ∀ p, HasStrength (fun x ↦ Trivalent.posExt (superlative p x)) .monotoneDecreasing := fun h ↦
-  not_antitone_posExt_trivalentSuperlative ((h ⟨Unit, Unit, ℕ, fun _ ↦ 0, ()⟩))
+  not_antitone_posExt_trivalentSuperlative (h ⟨Unit, Unit, ℕ, fun _ ↦ 0, ()⟩)
 
 end PolarityItem.Context
