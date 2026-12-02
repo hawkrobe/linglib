@@ -2,6 +2,7 @@ module
 
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.Nonmonotonic.Plausibility
 public import Linglib.Semantics.Modality.ComparativePossibility
 public import Mathlib.Data.Fintype.Pigeonhole
 public import Mathlib.Data.Set.Card
@@ -33,6 +34,8 @@ reverses complements.
   complements.
 * `ComparativeProbability.exists_eq_lewis_iff`: the representation for Halpern's logic WJR.
 * `ComparativeProbability.qualitative_lewis`: Lewis's notion over a total preorder is qualitative.
+* `ComparativeProbability.default_lewis_iff_mem_atBotOn`: over a total ranking its default
+  consequence is truth toward the bottom of the premise.
 * `ComparativeProbability.kratzer_iff_measure_le_iff`: on a finite linear order a measure
   represents Kratzer's revised notion exactly when it is superincreasing.
 
@@ -85,7 +88,20 @@ theorem complementTransfer_lewis : ComplementTransfer (Lewis r) :=
 theorem qualitative_lewis [Std.Total r] : Qualitative (Lewis r) :=
   qualitative_of_rightUnion rightUnion_lewis
 
+/-- The default consequence of Lewis's comparative possibility over a total preorder satisfies
+the rules of system P. -/
+theorem isPreferential_default_lewis [Std.Total r] :
+    Nonmonotonic.IsPreferential (Nonmonotonic.Default (Lewis r)) :=
+  Nonmonotonic.isPreferential_default_iff.2 ⟨qualitative_lewis, fun a b ha hb ↦ by
+    rw [lewis_empty_left_iff] at *; rw [ha, hb, Set.union_empty]⟩
+
 end Preorder
+
+/-- Over a total ranking, default consequence under Lewis's comparative possibility is truth
+toward the bottom of the premise. -/
+theorem default_lewis_iff_mem_atBotOn {β : Type*} [LinearOrder β] {f : α → β} {s t : Set α} :
+    Nonmonotonic.Default (Lewis fun a b ↦ f a ≤ f b) s t ↔ t ∈ Filter.atBotOn f s := by
+  rw [mem_atBotOn_iff_asymmRel_lewis, Nonmonotonic.Default, lewis_empty_left_iff, Set.sdiff_eq]
 
 theorem determinedBySingletons_lewis : DeterminedBySingletons (Lewis r) :=
   fun _ _ hAb ↦

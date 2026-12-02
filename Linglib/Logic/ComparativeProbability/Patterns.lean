@@ -42,6 +42,7 @@ tautology always is; over a monotone transitive order *probably* is upward close
 * `equiprobabilityCollapse_of_rightUnion`, `hamblinCollapse_of_equiprobabilityCollapse`,
   `complementTransfer_of_equiprobabilityCollapse`: I1 gives I2, as Yalcin derives it, and I2
   gives I3 and V12, so V12 holds of the l-lifting, as in Holliday and Icard's Fact 1.
+* `Qualitative.asymmRel_sup`: in a qualitative order strict comparisons add over disjoint unions.
 * `Qualitative.conjunctivitis`: a qualitative order validates E1, so that what is probable is
   closed under conjunction.
 * `qualitative_of_rightUnion`, `conjunctivitis_of_rightUnion`: over a total order, I1 makes the
@@ -195,6 +196,22 @@ theorem complementTransfer_of_equiprobabilityCollapse (h : EquiprobabilityCollap
 theorem equiprobabilityCollapse_of_rightUnion [IsLikelihoodMono r] (hJ : RightUnion r) :
     EquiprobabilityCollapse r := fun a _ ha ↦
   _root_.trans (sup_compl_eq_top (x := a) ▸ hJ a a aᶜ (mono _ _ le_rfl) ha) (mono _ _ le_top)
+
+theorem _root_.AsymmRel.mono_of_le [IsLikelihoodMono r] {a a' b b' : α} (h : AsymmRel r a b) (ha : a ≤ a')
+    (hb : b' ≤ b) : AsymmRel r a' b' :=
+  ⟨_root_.trans (IsLikelihoodMono.mono a a' ha) (_root_.trans h.1 (IsLikelihoodMono.mono b' b hb)),
+    fun h' ↦ h.2 (_root_.trans (IsLikelihoodMono.mono b' b hb)
+      (_root_.trans h' (IsLikelihoodMono.mono a a' ha)))⟩
+
+/-- In a qualitative relation strict comparisons add over disjoint unions. -/
+theorem Qualitative.asymmRel_sup [IsLikelihoodMono r] {a b c d : α} (h : Qualitative r)
+    (hd : Disjoint (a ⊔ c) (b ⊔ d)) (hab : AsymmRel r a b) (hcd : AsymmRel r c d) :
+    AsymmRel r (a ⊔ c) (b ⊔ d) := by
+  have := h (a ⊔ c) (b \ d) d (hd.mono_right (sdiff_le.trans le_sup_left))
+    (hd.mono_right le_sup_right) disjoint_sdiff_self_left
+    (hcd.mono_of_le (le_sup_of_le_left le_sup_right) le_rfl)
+    (hab.mono_of_le (le_sup_of_le_left le_sup_left) sdiff_le)
+  rwa [sdiff_sup_self] at this
 
 /-- A qualitative relation validates Conjunctivitis: Halpern's Pl4 for `a ⊓ b`, `bᶜ` and
 `aᶜ ⊓ b`. -/
