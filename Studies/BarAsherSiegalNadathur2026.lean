@@ -8,11 +8,12 @@ public import Studies.BarAsherSiegal2026
 An accomplishment predicate introduces a causal model with its culmination condition as a
 dependent variable, and its progressive says that the reference situation has begun a culmination
 procedure but completed neither a procedure nor a sufficient set for non-culmination. A sufficient
-set is [a consistent situation that its effect's value singles out](##isSufficient_iff); with the
-effect erased it [forces the effect](##IsSufficient.isSufficientSet), though the earlier minimal
-sufficient sets [drop the door's button](##electronic_differs). *Nur is opening the door* comes out
-[false when the door is realistically closed](##not_prog_realistic) and is
-[defined just when the lock is settled](##defined_iff).
+set is a consistent situation over ancestors of its effect that is the only consistent situation
+over its variables giving the effect its value. With the effect erased it forces the effect in the
+Kleene development, and the door's two culmination procedures are the developments of the earlier
+minimal sufficient sets that settle no dependent variable: the manual one, and the automatic one
+with the button in place of the circuit. *Nur is opening the door* comes out false when the door is
+realistically closed, and is defined just when the lock is settled.
 
 ## Implementation notes
 
@@ -261,7 +262,7 @@ end Lifschitz
 
 section Door
 
-open BarAsherSiegal2026 (V model manual automatic IsMinimalSufficientSet)
+open BarAsherSiegal2026 (V model manual automatic pressed)
 open BarAsherSiegal2026.V
 
 /-- The mechanical procedure (38a): handle turned, door unlocked, door open. -/
@@ -330,13 +331,11 @@ theorem button_dom_of_circuit {s : V → Part Bool} (hs : Consistent model s)
     exact absurd (hb ▸ hz) Part.bot_ne_some
   simp [model] at this
 
-/-- The two causal semantics agree on the mechanical route and part on the electronic one. The
-electronic procedure without its effect is no minimal sufficient set of Baglini and Bar-Asher
-Siegal, its button being redundant for forcing the door open, and their minimal set, which settles
-the circuit without the button, is no procedure. -/
-theorem electronic_differs :
-    Function.update sMech doorOpens ⊥ = manual ∧
-      ¬ IsMinimalSufficientSet model (Function.update sElec doorOpens ⊥) doorOpens true ∧
+/-- The door's culmination procedures are the Kleene developments of the manual set and of the
+automatic set with the button in place of the circuit; the automatic set itself, which settles the
+circuit without the button, is no procedure once the door is open. -/
+theorem procedures_eq_development :
+    model.development manual = sMech ∧ model.development pressed = sElec ∧
       ¬ IsSufficient model (Function.update automatic doorOpens (Part.some true)) doorOpens true :=
   ⟨by decide +kernel, by decide +kernel,
     fun h ↦ absurd (button_dom_of_circuit h.1 (by decide +kernel)) (by decide +kernel)⟩
