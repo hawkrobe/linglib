@@ -36,10 +36,11 @@ tautology always is; over a monotone transitive order *probably* is upward close
 * `strictDisjunctionIntro_iff`: over a monotone order, V13 says that an event at least as
   likely as a disjunction it is part of leaves the rest no more likely than `⊥`.
 * `chancyModusTollens_iff`: V9 is V8 by contraposition, whatever the conditional.
+* `chancyModusPonens_of_conditionalToComparative`: V10 and V11 give V8.
 * `equiprobabilityCollapse_of_rightUnion`, `hamblinCollapse_of_equiprobabilityCollapse`,
   `complementTransfer_of_equiprobabilityCollapse`: I1 gives I2, as Yalcin derives it, and I2
-  gives I3 and V12. This is why Holliday and Icard's Fact 1 finds V12 valid for the l-lifting
-  although Yalcin counts it among the failures of Kratzer's account.
+  gives I3 and V12, so V12 holds of the l-lifting, as in Holliday and Icard's Fact 1.
+* `conjunctivitis_of_rightUnion`: over a total order, I1 gives E1.
 
 ## References
 
@@ -127,6 +128,11 @@ theorem chancyModusTollens_iff {ifThen : α → α → Prop} :
     ChancyModusTollens r ifThen ↔ ChancyModusPonens r ifThen :=
   ⟨fun h a b hab ha ↦ by_contra (h a b hab · ha), fun h a b hab hb ha ↦ hb (h a b hab ha)⟩
 
+/-- V10 and V11 give V8: the consequent is at least as likely as the probable antecedent. -/
+theorem chancyModusPonens_of_conditionalToComparative {ifThen : α → α → Prop}
+    (h₁₀ : ConditionalToComparative r ifThen) (h₁₁ : PositiveFormTransfer r) :
+    ChancyModusPonens r ifThen := fun a b hab ha ↦ h₁₁ a b (h₁₀ a b hab) ha
+
 /-- V6 for the necessity modal `a = ⊤` says exactly that the tautology is probable. -/
 theorem mustToProbably_eq_top_iff : MustToProbably r (· = ⊤) ↔ Probably r ⊤ :=
   ⟨fun h ↦ h ⊤ rfl, fun h _ ha ↦ ha ▸ h⟩
@@ -179,6 +185,27 @@ theorem complementTransfer_of_equiprobabilityCollapse (h : EquiprobabilityCollap
 theorem equiprobabilityCollapse_of_rightUnion [IsLikelihoodMono r] (hJ : RightUnion r) :
     EquiprobabilityCollapse r := fun a _ ha ↦
   _root_.trans (sup_compl_eq_top (x := a) ▸ hJ a a aᶜ (mono _ _ le_rfl) ha) (mono _ _ le_top)
+
+/-- Over a total order the union property gives Conjunctivitis: a probable `a` is as likely as
+`⊤`, the union property passes this to `a ⊓ b` or to `a \ b`, and the second would make `bᶜ` as
+likely as `b`. -/
+theorem conjunctivitis_of_rightUnion [IsLikelihoodMono r] [Std.Total r] (hJ : RightUnion r) :
+    Conjunctivitis r := by
+  intro a b ha hb
+  have hI3 := hamblinCollapse_of_equiprobabilityCollapse (equiprobabilityCollapse_of_rightUnion hJ)
+  have hab : r (a ⊓ b) a := by
+    rcases total_of r (a ⊓ b) (a \ b) with h | h
+    · simpa [sup_inf_sdiff] using hJ _ _ _ (mono (r := r) _ _ le_rfl) h
+    · have h₂ : r (a \ b) a := by
+        simpa [sup_comm, sup_inf_sdiff] using hJ _ _ _ (mono (r := r) _ _ le_rfl) h
+      have h₃ : r bᶜ (a \ b) := mono _ _ (sdiff_eq (x := a) (y := b) ▸ inf_le_right)
+      exact absurd (trans_of r h₃ (trans_of r h₂ (hI3 a b ha))) hb.2
+  refine ⟨trans_of r hab (hI3 a _ ha), fun h ↦ ?_⟩
+  rw [compl_inf] at h
+  rcases total_of r aᶜ bᶜ with h' | h'
+  · exact ha.2 (trans_of r (trans_of r (hJ _ _ _ (mono (r := r) _ _ le_rfl) h') h) hab)
+  · have hba : r (a ⊓ b) b := trans_of r hab (hI3 a b ha)
+    exact hb.2 (trans_of r (trans_of r (hJ _ _ _ h' (mono (r := r) _ _ le_rfl)) h) hba)
 
 end Trans
 

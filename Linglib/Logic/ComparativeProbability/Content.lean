@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Order.Antisymmetrization
 public import Linglib.Logic.ComparativeProbability.Defs
+public import Linglib.Logic.ComparativeProbability.Patterns
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.Order.Hom.Basic
@@ -15,7 +16,9 @@ values: `a` is at least as likely as `b` when `f b ≤ f a`. This is the preimag
 of `≥` along `f`, transitive when the values are preordered and total when they are linearly
 ordered. Each axiom of comparative probability on the induced order is a condition on `f`: the
 order is monotone iff `f` is, non-trivial iff `f ⊥ < f ⊤`, and qualitatively additive iff `f`
-compares two events as it compares their differences.
+compares two events as it compares their differences. When `f` is monotone with linearly ordered
+values, the order has Halpern's union property iff `f (a ⊔ b) = f a ⊔ f b`, the defining equation
+of a possibility measure.
 
 A qualitatively additive measure is a function on the subsets of `W` with `m ∅ = 0`,
 `m Set.univ = 1` and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It induces a qualitative probability and
@@ -37,6 +40,8 @@ is pulled back along preimages by `Measure.map` and along images by `Measure.com
   a condition on the function.
 * `ComparativeProbability.isQualitativeProbability_preimage_ge_iff`: when the induced order is a
   qualitative probability.
+* `ComparativeProbability.rightUnion_preimage_ge_iff`: the induced order has the union property
+  iff the function sends joins to maxima.
 * `MeasureTheory.Measure.preimage_ge_map`, `MeasureTheory.Measure.preimage_ge_comap`: the orders
   induced by the image and by the preimage of a measure.
 
@@ -53,6 +58,7 @@ is not a measure, so it stays a structure valued in an ordered field.
 
 * [holliday-icard-2013]
 * [scott-1964]
+* [halpern-2003]
 -/
 
 @[expose] public section
@@ -81,6 +87,16 @@ theorem isQualitativeAdditive_preimage_ge_iff [LE β] :
 
 theorem isNontrivial_preimage_ge_iff [LinearOrder β] : IsNontrivial (f ⁻¹'o (· ≥ ·)) ↔ f ⊥ < f ⊤ :=
   ⟨fun h ↦ lt_of_not_ge h.bot_not_ge_top, fun h ↦ ⟨not_le.2 h⟩⟩
+
+/-- The order a monotone `f` with linearly ordered values induces has the union property iff `f`
+sends joins to maxima, as a possibility measure does. -/
+theorem rightUnion_preimage_ge_iff [LinearOrder β] (hf : Monotone f) :
+    RightUnion (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f (a ⊔ b) = f a ⊔ f b := by
+  refine ⟨fun h a b ↦ (sup_le (hf le_sup_left) (hf le_sup_right)).antisymm' ?_,
+    fun h a b c hb hc ↦ by simpa [Order.Preimage, h] using And.intro hb hc⟩
+  rcases le_total (f a) (f b) with hab | hab
+  · exact (h b a b hab le_rfl).trans le_sup_right
+  · exact (h a a b le_rfl hab).trans le_sup_left
 
 /-- The order a function `f` induces is a qualitative probability iff `f ⊥ < f ⊤`, `f ⊥ ≤ f a` for
 every `a`, and `f` compares two events as it compares their differences. These are de Finetti's
