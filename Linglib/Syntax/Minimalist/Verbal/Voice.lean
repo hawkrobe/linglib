@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.Feature.Basic
-public import Linglib.Syntax.Feature.Flat
 
 /-!
 # Voice heads
@@ -32,7 +31,6 @@ with one that has it](##Minimalist.Voice.Head.compat_iff), while two values do.
 * `Minimalist.Voice.agentive`, `Minimalist.Voice.anticausative`, `Minimalist.Voice.middle`,
   `Minimalist.Voice.passive`: the named cells.
 * `Minimalist.Voice.reflexive`: reflexive Voice, in the cell of `agentive` with its own value.
-* `Minimalist.Voice.Params`: the ±D/±λx cell with either coordinate left open.
 
 ## Implementation notes
 
@@ -42,8 +40,6 @@ with one that has it](##Minimalist.Voice.Head.compat_iff), while two values do.
 * Reflexive, reciprocal and antipassive voices are not cells of their own: they are what a
   θ-assigning head derives with its internal argument implicit, oblique or absent. A reflexive
   flavor of Voice, in the cell of `agentive`, differs from it in `value` ([beslin-2026]).
-* `Params` is the binary cell, for a morpheme that spells out several heads; ellipsis compares the
-  order on `Head`, where D is privative.
 * Phasehood is that of Chomsky's v*, a θ-assigning active head. A study that separates the phase
   head v from Voice reads its own v off the Voice head below it.
 * Cuervo's inchoatives have no Voice at all, and the event structure below Voice is
@@ -194,18 +190,6 @@ theorem compat_iff {v w : Head} : Compat v w ↔ v.value = w.value ∧ v.themati
 instance (v w : Head) : Decidable (Compat v w) := decidable_of_iff _ compat_iff.symm
 
 end Head
-
-/-! ### The underspecified cell -/
-
-/-- The ±D/±λx cell, whether a head projects a specifier and whether it is thematic, with either
-coordinate left open for a morpheme that spells out several heads
-([alexiadou-anagnostopoulou-schaefer-2015], [beavers-udayana-2022]). A coordinate is a
-`Flat Bool`, `⊥` when open, so cells are ordered by subsumption and are compatible (`Compat`)
-when they agree wherever both are specified. -/
-abbrev Params := Flat Bool × Flat Bool
-
-/-- The cell of a head, fully specified. -/
-def Head.params (v : Head) : Params := (v.hasD, v.thematic.isSome)
 
 /-! ### The named cells -/
 

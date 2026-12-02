@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Order.BoundedComplete
-public import Linglib.Syntax.Feature.Flat
+public import Linglib.Core.Data.Part
 public import Linglib.Syntax.Feature.Person.Participants
 public import Mathlib.Data.Fintype.Powerset
 
@@ -136,19 +136,22 @@ theorem sets_ofPersonClusivity {p : Option Person} {c : Option Clusivity} (h : C
 
 /-- The specification of a person and a clusivity is monotone where the more specific pair is
 coherent: specifying a person or a clusivity narrows what the form covers. -/
-theorem ofPersonClusivity_le_ofPersonClusivity {p p' : Flat Person} {c c' : Flat Clusivity}
-    (hp : p ≤ p') (hc : c ≤ c') (h : Coherent p' c') :
+theorem ofPersonClusivity_le_ofPersonClusivity {p p' : Option Person} {c c' : Option Clusivity}
+    (hp : (p : Part Person) ≤ p') (hc : (c : Part Clusivity) ≤ c') (h : Coherent p' c') :
     ofPersonClusivity p c ≤ ofPersonClusivity p' c' := by
   have key : Clusivity.restrict c' (Option.elim p' Finset.univ participantSets) ⊆
       Clusivity.restrict c (Option.elim p Finset.univ participantSets) := by
     intro s hs
     rw [Clusivity.mem_restrict] at hs ⊢
     refine ⟨?_, fun k hk ↦ hs.2 k ?_⟩
-    · rcases Flat.le_def.1 hp with rfl | ⟨a, rfl, rfl⟩
-      exacts [Finset.mem_univ s, hs.1]
-    · rcases Flat.le_def.1 hc with rfl | ⟨a, rfl, rfl⟩
+    · rcases p with _ | a
+      · exact Finset.mem_univ s
+      · obtain rfl : p' = some a := Part.ofOption_injective (Part.some_le_iff.1 hp)
+        exact hs.1
+    · rcases c with _ | a
       · cases hk
-      · exact hk
+      · obtain rfl : c' = some a := Part.ofOption_injective (Part.some_le_iff.1 hc)
+        exact hk
   rw [le_iff, sets_ofPersonClusivity h, sets_ofPersonClusivity (h.mono key)]
   exact key
 
