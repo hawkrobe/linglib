@@ -901,6 +901,18 @@ theorem dependsOn_toDet_compl_singleton_iff (A : Set α) (e : α) :
       rw [toDet_apply, toDet_apply]
       exact Iff.of_eq (congrArg₂ q (congrArg Set.ncard (hs Not)) (congrArg Set.ncard (hs id)))
 
+omit [Finite α] in
+/-- The determiner denotation of a tree depends on its restrictor, by conservativity. -/
+theorem dependsOn_toDet (q : NumberTree) (A : Set α) : Set.DependsOn (q.toDet A) A :=
+  fun B ↦ propext (conservative_toDet q A B).symm
+
+/-- The restrictor is the least set the determiner denotation of a tree depends on, when the tree
+is not constant on the restrictor's row. -/
+theorem isLeast_dependsOn_toDet {A : Set α} (hq : ¬ q.ConstantOnRow A.ncard) :
+    IsLeast {s | Set.DependsOn (q.toDet A) s} A :=
+  ⟨dependsOn_toDet q A, fun _ hs e he ↦ by_contra fun hes ↦ hq <|
+    (dependsOn_toDet_compl_singleton_iff A e).1 (hs.mono (Set.subset_compl_singleton_iff.2 hes)) he⟩
+
 theorem exists_not_dependsOn_toDet_restrictor_iff (e : α) :
     (∃ B, ¬ Set.DependsOn (fun A ↦ q.toDet A B) {e}ᶜ) ↔ ¬ q.ConstantBelow (Nat.card α) := by
   simp only [Set.dependsOn_iff_forall_mem]
