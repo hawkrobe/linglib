@@ -175,50 +175,14 @@ theorem kratzer_refutes_V11 : ¬PositiveFormTransfer (likelihood (∅ : Set (Set
 
 theorem kratzer_refutes_E1 :
     ¬Conjunctivitis (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4)))) := by
-  intro h
-  have hle : ∀ v u : Fin 4, (v ≤[({{0, 1}, {2, 3}} : Set (Set (Fin 4)))] u)
-      ↔ (u ∈ ({0, 1} : Set (Fin 4)) → v ∈ ({0, 1} : Set (Fin 4))) ∧
-        (u ∈ ({2, 3} : Set (Fin 4)) → v ∈ ({2, 3} : Set (Fin 4))) := fun v u ↦ by
+  have hle (v u : Fin 4) : (v ≤[({{0, 1}, {2, 3}} : Set (Set (Fin 4)))] u) ↔
+      (u ∈ ({0, 1} : Set (Fin 4)) → v ∈ ({0, 1} : Set (Fin 4))) ∧
+        (u ∈ ({2, 3} : Set (Fin 4)) → v ∈ ({2, 3} : Set (Fin 4))) := by
     simp [Preorder.ofLowerSets_le_iff]
-  have hφ : Probably (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4))))
-      {0, 2, 3} := by
-    refine ⟨fun u hu ↦ ⟨0, by simp, ?_⟩, fun hc ↦ ?_⟩
-    · simp only [Set.mem_ofPred_eq]
-      rw [hle]
-      have : u = 1 := by
-        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-        omega
-      subst this; simp
-    · obtain ⟨u, hu, hu2⟩ := @hc 2 (by simp)
-      simp only [Set.mem_ofPred_eq] at hu2
-      rw [hle] at hu2
-      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-      have : u = 1 := by omega
-      subst this; simp at hu2
-  have hψ : Probably (likelihood ({{0, 1}, {2, 3}} : Set (Set (Fin 4))))
-      {1, 2, 3} := by
-    refine ⟨fun u hu ↦ ⟨1, by simp, ?_⟩, fun hc ↦ ?_⟩
-    · simp only [Set.mem_ofPred_eq]
-      rw [hle]
-      have : u = 0 := by
-        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-        omega
-      subst this; simp
-    · obtain ⟨u, hu, hu2⟩ := @hc 2 (by simp)
-      simp only [Set.mem_ofPred_eq] at hu2
-      rw [hle] at hu2
-      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hu
-      have : u = 0 := by omega
-      subst this; simp at hu2
-  have hinter : ({0, 2, 3} : Set (Fin 4)) ∩ {1, 2, 3} = {2, 3} := by
-    ext x; fin_cases x <;> simp
-  have := (h _ _ hφ hψ).1
-  simp only [hinter] at this
-  obtain ⟨a, ha, ha0⟩ := @this 0 (by simp)
-  simp only [Set.mem_ofPred_eq] at ha0
-  rw [hle] at ha0
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl <;> simp at ha0
+  intro h
+  have := h {0, 2, 3} {1, 2, 3}
+  revert this
+  simp [Probably, AsymmRel, lewis_iff, hle, Fin.forall_fin_succ, Fin.exists_fin_succ]
 
 /-! ### §4: the possibility space approach -/
 
@@ -339,13 +303,16 @@ theorem probably_cond_of_ifThen (hE : μ E = 1) (hA : μ A ≠ 0) (h : E ∩ A �
 
 end Probability
 
+/-- The likelihood order of the fair `n`-sided die, which compares propositions by the uniform
+probability on `Fin n`. -/
+abbrev fair (n : ℕ) : Set (Fin n) → Set (Fin n) → Prop := uniformOn Set.univ ⁻¹'o (· ≥ ·)
+
 private theorem uniform_preimage_ge_iff {n : ℕ} [NeZero n] {A B : Set (Fin n)} :
-    (uniformOn (Set.univ : Set (Fin n)) ⁻¹'o (· ≥ ·)) A B ↔ B.ncard ≤ A.ncard :=
+    fair n A B ↔ B.ncard ≤ A.ncard :=
   uniformOn_univ_le_iff
 
 theorem prob_refutes_I1_I2 :
-    ¬RightUnion (uniformOn (Set.univ : Set (Fin 2)) ⁻¹'o (· ≥ ·)) ∧
-      ¬EquiprobabilityCollapse (uniformOn (Set.univ : Set (Fin 2)) ⁻¹'o (· ≥ ·)) := by
+    ¬RightUnion (fair 2) ∧ ¬EquiprobabilityCollapse (fair 2) := by
   have hc : ({0} : Set (Fin 2))ᶜ = {1} := by ext x; fin_cases x <;> simp
   have hu : ({1} : Set (Fin 2)) ⊔ {0} = Set.univ := by ext x; fin_cases x <;> simp
   constructor
@@ -358,7 +325,7 @@ theorem prob_refutes_I1_I2 :
     rw [uniform_preimage_ge_iff] at this
     simp at this
 
-theorem prob_refutes_I3 : ¬HamblinCollapse (uniformOn (Set.univ : Set (Fin 3)) ⁻¹'o (· ≥ ·)) := by
+theorem prob_refutes_I3 : ¬HamblinCollapse (fair 3) := by
   intro h
   have hA : ({0, 1} : Set (Fin 3)).ncard = 2 := Set.ncard_pair (by decide)
   have hc : ({0, 1} : Set (Fin 3))ᶜ = {2} := by ext x; fin_cases x <;> simp
@@ -372,7 +339,7 @@ theorem prob_refutes_I3 : ¬HamblinCollapse (uniformOn (Set.univ : Set (Fin 3)) 
 The face numbered `k + 1` is `k : Fin 12`, so *below 9* is `k < 8` and *above 4* is `4 ≤ k`. -/
 
 private theorem probably_die_iff (A : Set (Fin 12)) :
-    Probably (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) A ↔ 6 < A.ncard := by
+    Probably (fair 12) A ↔ 6 < A.ncard := by
   have : A.ncard + Aᶜ.ncard = 12 := by
     rw [Set.ncard_add_ncard_compl, Nat.card_eq_fintype_card, Fintype.card_fin]
   rw [Probably, AsymmRel, uniform_preimage_ge_iff, uniform_preimage_ge_iff]
@@ -380,11 +347,11 @@ private theorem probably_die_iff (A : Set (Fin 12)) :
 
 /-- On the fair twelve-sided die (P1) and (P2) are true and (C) is false. -/
 theorem die_rows :
-    (Probably (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) {k | k.val < 8} ↔
+    (Probably (fair 12) {k | k.val < 8} ↔
       Examples.die_p1.verdict = some true) ∧
-    (Probably (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) {k | 4 ≤ k.val} ↔
+    (Probably (fair 12) {k | 4 ≤ k.val} ↔
       Examples.die_p2.verdict = some true) ∧
-    (Probably (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) {k | 4 ≤ k.val ∧ k.val < 8} ↔
+    (Probably (fair 12) {k | 4 ≤ k.val ∧ k.val < 8} ↔
       Examples.die_c.verdict = some true) := by
   have h8 : ({k : Fin 12 | k.val < 8} : Set (Fin 12)).ncard = 8 := by
     rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
@@ -394,7 +361,7 @@ theorem die_rows :
     rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]; decide
   simp [probably_die_iff, h8, h8', h4, Examples.die_p1, Examples.die_p2, Examples.die_c]
 
-theorem prob_refutes_E1 : ¬Conjunctivitis (uniformOn (Set.univ : Set (Fin 12)) ⁻¹'o (· ≥ ·)) := by
+theorem prob_refutes_E1 : ¬Conjunctivitis (fair 12) := by
   intro h
   have hint : ({k : Fin 12 | k.val < 8} ⊓ {k : Fin 12 | 4 ≤ k.val} : Set (Fin 12)) =
       {k : Fin 12 | 4 ≤ k.val ∧ k.val < 8} := by
