@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
+public import Studies.Gazdar1979
 public import Linglib.Pragmatics.NeoGricean.Basic
 public import Linglib.Semantics.Questions.Hamblin.Closure
 public import Linglib.Core.Relation.SetRel
@@ -39,6 +40,7 @@ theorem.
 
 * [fox-2007]
 * [sauerland-2004]
+* [gazdar-1979]
 * [kratzer-shimoyama-2002]
 * [chierchia-2004]
 * [groenendijk-stokhof-1984]
@@ -759,9 +761,8 @@ theorem isSauerlandExcludable_of_mem_IE (hC : C.Finite) (hp : p.Nonempty)
     (h : q ∈ IE C p) : IsSauerlandExcludable C p q := by
   have extend (X : Set (Set W)) (hX : IsConsistentExclusion C p X) :
       (p \ ⋃₀ insert q X).Nonempty :=
-    let ⟨M, hXM, hM⟩ := Set.Finite.exists_le_maximal (s := {X | IsConsistentExclusion C p X})
-      (hC.finite_subsets.subset fun _ h ↦ h.1) hX
-    hM.1.2.mono (sdiff_subset_sdiff_right (sUnion_mono (insert_subset (h.2 M hM) hXM)))
+    hC.insert_of_mem_coloops (P := fun X ↦ (p \ ⋃₀ X).Nonempty)
+      (fun _ _ h hs ↦ h.mono (sdiff_subset_sdiff_right (sUnion_mono hs))) h hX.1 hX.2
   refine ⟨h.1, fun hpq ↦ ?_, fun r hr hpr hsub ↦ ?_⟩
   · obtain ⟨w, hw, hwq⟩ := extend ∅ ⟨empty_subset _, by rwa [sUnion_empty, sdiff_empty]⟩
     exact hwq ⟨q, mem_insert q _, hpq hw⟩
@@ -771,6 +772,53 @@ theorem isSauerlandExcludable_of_mem_IE (hC : C.Finite) (hp : p.Nonempty)
       hsub ⟨hw, fun hwq ↦ hwqr ⟨q, mem_insert q _, hwq⟩⟩⟩
 
 end Sauerland
+
+/-! ### Satisfiable incrementation -/
+
+section Incrementation
+
+variable {C : Set (Set W)} {p q : Set W}
+
+-- An alternative whose denial the satisfiable incrementation of [gazdar-1979] adds to the
+-- prejacent is innocently excludable
+theorem mem_IE_of_compl_mem_incr (hq : q ∈ C) (h : qᶜ ∈ Gazdar1979.incr {p} (compl '' C)) :
+    q ∈ IE C p :=
+  mem_coloops_of_forall_insert hq fun X hX ⟨w, hw, hwX⟩ ↦ by
+    have hZ : insert p (compl '' X) ⊆ {p} ∪ compl '' C :=
+      insert_subset (.inl rfl) ((image_mono hX).trans subset_union_right)
+    have hc : Gazdar1979.Con (insert p (compl '' X)) := ⟨w, mem_sInter.2 (by
+      rintro _ (rfl | ⟨a, ha, rfl⟩)
+      exacts [hw, fun hwa ↦ hwX ⟨a, ha, hwa⟩])⟩
+    obtain ⟨v, hv⟩ : Gazdar1979.Con (insert qᶜ (insert p (compl '' X))) := by
+      obtain rfl | h := Gazdar1979.mem_incr.1 h
+      · rwa [insert_eq_of_mem (mem_insert _ _)]
+      · exact h.2 _ hZ hc
+    change (p \ ⋃₀ insert q X).Nonempty
+    refine ⟨v, hv p (.inr (.inl rfl)), ?_⟩
+    rintro ⟨a, rfl | ha, hva⟩
+    · exact hv aᶜ (.inl rfl) hva
+    · exact hv aᶜ (.inr (.inr ⟨a, ha, rfl⟩)) hva
+
+-- The converse fails: the denial of an innocently excludable alternative is not added when the
+-- denial of another alternative, itself inconsistent with the prejacent, is inconsistent with it
+theorem exists_mem_IE_compl_notMem_incr :
+    ∃ (C : Set (Set (Bool × Bool))) (p q : Set (Bool × Bool)),
+      q ∈ IE C p ∧ qᶜ ∉ Gazdar1979.incr {p} (compl '' C) := by
+  let p : Set (Bool × Bool) := {w | w.1 = true}
+  let r : Set (Bool × Bool) := {w | w.1 = true ∧ w.2 = true}
+  refine ⟨{p, rᶜ}, p, rᶜ, mem_IE_of_forall_subset_or_notMem (w := (true, true)) (.inr rfl) rfl
+    (fun h ↦ h ⟨rfl, rfl⟩) ?_, ?_⟩
+  · rintro b (rfl | rfl)
+    exacts [.inl subset_rfl, .inr fun h ↦ h ⟨rfl, rfl⟩]
+  · rw [compl_compl]
+    refine Gazdar1979.notMem_incr (Z := {pᶜ}) (fun h ↦ ?_)
+      (singleton_subset_iff.2 (.inr ⟨p, .inl rfl, rfl⟩))
+      ⟨(false, true), mem_sInter.2 (by rintro _ rfl; exact Bool.false_ne_true)⟩ ?_
+    · exact Bool.false_ne_true ((Set.ext_iff.1 (h : r = p) (true, false)).2 rfl).2
+    · rintro ⟨w, hw⟩
+      exact hw pᶜ (.inr rfl) (hw r (.inl rfl)).1
+
+end Incrementation
 
 /-! ### Answers to a question -/
 

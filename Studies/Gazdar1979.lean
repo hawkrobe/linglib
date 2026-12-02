@@ -5,9 +5,8 @@ public import Linglib.Data.Examples.Gazdar1979
 public import Linglib.Core.Data.Fintype.Sets
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod
+public import Linglib.Core.Order.Coloops
 public import Mathlib.Data.Set.Finite.Lattice
-public import Mathlib.Data.Set.Finite.Powerset
-public import Mathlib.Order.Preorder.Finite
 
 /-!
 # Gazdar (1979): Pragmatics: Implicature, Presupposition, and Logical Form
@@ -15,7 +14,8 @@ public import Mathlib.Order.Preorder.Finite
 A context is a consistent set of propositions, the commitments of the speaker. The satisfiable
 incrementation `X ∪! Y` of a set of propositions `X` by a set `Y` is `X` with the members `y` of
 `Y` such that `insert y Z` is consistent for every consistent `Z ⊆ X ∪ Y`. When `X ∪ Y` is finite
-these are the members of `Y` in every maximal consistent subset of `X ∪ Y`.
+these are the members of `Y` in every maximal consistent subset of `X ∪ Y`, its coloops under
+consistency.
 
 Asserting a sentence `φ` adds to the context that the speaker knows `φ`, in Hintikka's logic of
 what the speaker knows and leaves possible, and increments the result by the clausal implicatures
@@ -120,16 +120,13 @@ theorem con_incr_iff (hY : Y.Finite) : Con (X ∪! Y) ↔ Con X := by
   exact ⟨fun h ↦ h.mono subset_incr, fun h ↦
     h.union_of_subset_incr subset_rfl subset_union_left hF subset_union_right⟩
 
-/-- Satisfiable incrementation by a finite set adds the members of the increment that belong to
+/-- Satisfiable incrementation of a finite union adds the members of the increment that belong to
 every maximal consistent subset of the union. -/
-theorem mem_incr_iff_forall_maximal (h : (X ∪ Y).Finite) :
-    y ∈ X ∪! Y ↔ y ∈ X ∨ y ∈ Y ∧ ∀ Z, Maximal (fun Z ↦ Z ⊆ X ∪ Y ∧ Con Z) Z → y ∈ Z := by
-  have hfin : {Z | Z ⊆ X ∪ Y ∧ Con Z}.Finite := h.finite_subsets.subset fun _ hZ ↦ hZ.1
-  refine mem_incr.trans (or_congr_right <| and_congr_right fun hy ↦ ⟨fun hf Z hZ ↦
-    hZ.mem_of_prop_insert ⟨insert_subset (.inr hy) hZ.prop.1, hf Z hZ.prop.1 hZ.prop.2⟩,
-    fun hm Z hZ hc ↦ ?_⟩)
-  obtain ⟨Z', hZZ', hZ'⟩ := hfin.exists_le_maximal (a := Z) ⟨hZ, hc⟩
-  exact hZ'.prop.2.mono (insert_subset (hm Z' hZ') hZZ')
+theorem incr_eq_union_inter_coloops (h : (X ∪ Y).Finite) :
+    X ∪! Y = X ∪ Y ∩ coloops Con (X ∪ Y) :=
+  Set.ext fun _ ↦ mem_incr.trans <| or_congr_right <| and_congr_right fun hy ↦
+    ((h.mem_coloops_iff_forall_insert fun _ _ hc hs ↦ hc.mono hs).trans
+      (and_iff_right (.inr hy))).symm
 
 end Context
 

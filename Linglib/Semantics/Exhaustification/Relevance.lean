@@ -143,7 +143,7 @@ theorem exhIE_mem_closure {S : Set W} (hfin : A.Finite) (hS : S ∈ A) :
     exact BooleanSubalgebra.sup_mem (BooleanSubalgebra.subset_closure ha.1) ih
   have heq : exhᴵᴱ A S = S \ ⋃₀ IE A S := by
     ext w
-    simp only [mem_exhIE_iff, Set.mem_sdiff, Set.mem_sUnion, Set.mem_ofPred_eq, not_exists,
+    simp only [mem_exhIE_iff, Set.mem_sdiff, Set.mem_sUnion, not_exists,
       not_and]
   exact heq ▸ BooleanSubalgebra.sdiff_mem (BooleanSubalgebra.subset_closure hS) hsup
 
