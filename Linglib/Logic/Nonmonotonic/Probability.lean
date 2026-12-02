@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Nonmonotonic.Threshold
+public import Linglib.Logic.Nonmonotonic.Plausibility
 public import Mathlib.Probability.ConditionalProbability
 
 /-!
@@ -8,7 +9,9 @@ public import Mathlib.Probability.ConditionalProbability
 
 A measure `μ` and a threshold `t` define a consequence relation: `ψ` follows from `φ` when `φ`
 has measure zero or the probability of `ψ` conditional on `φ` is at least `t`. Equivalently
-`t * μ φ ≤ μ (φ ∩ ψ)`. For a threshold at most one the relation satisfies the family O.
+`t * μ φ ≤ μ (φ ∩ ψ)`. For a threshold at most one the relation satisfies the family O. The
+default consequence of the order `μ` induces on sets is the strict form at threshold one half:
+`ψ` follows from `φ` when `φ` has measure zero or `μ (φ ∩ ψᶜ) < μ (φ ∩ ψ)`.
 
 Adams reads conditional assertions as demands for high conditional probability. A set of them
 probabilistically entails an assertion when for every `ε` there is a `δ` such that every
@@ -22,6 +25,8 @@ conclusion at least `1 - ε`.
 ## Main results
 
 * `Nonmonotonic.isSystemO_thresholdConsequence`: the relation satisfies the family O.
+* `Nonmonotonic.default_preimage_ge_iff_probably_cond`: the default consequence of the order a
+  measure induces is what is probable under the conditioned measure.
 
 ## Implementation notes
 
@@ -101,4 +106,26 @@ theorem isSystemO_thresholdConsequence (ht : t ≤ 1) : IsSystemO (thresholdCons
             rw [measure_mono_null hsub h0, add_zero]
         _ = μ (φ ∩ (ψ ∩ χ)) := by rw [Set.inter_assoc]
 
+/-! ### Default consequence -/
+
+open ComparativeProbability
+
+omit [DiscreteMeasurableSpace Ω] [IsFiniteMeasure μ] in
+theorem default_preimage_ge_iff :
+    Default (μ ⁻¹'o (· ≥ ·)) φ ψ ↔ μ φ = 0 ∨ μ (φ ∩ ψᶜ) < μ (φ ∩ ψ) := by
+  simp only [Default, AsymmRel, Order.Preimage, ge_iff_le, measure_empty, nonpos_iff_eq_zero,
+    not_le]
+  exact or_congr_right ⟨And.right, fun h ↦ ⟨h.le, h⟩⟩
+
+/-- The default consequences of a premise of positive measure are the sets that are probable
+once the measure is conditioned on the premise. -/
+theorem default_preimage_ge_iff_probably_cond (hφ : μ φ ≠ 0) :
+    Default (μ ⁻¹'o (· ≥ ·)) φ ψ ↔ Probably (μ[|φ] ⁻¹'o (· ≥ ·)) ψ := by
+  have h : μ[ψᶜ | φ] < μ[ψ | φ] ↔ μ (φ ∩ ψᶜ) < μ (φ ∩ ψ) := by
+    rw [cond_apply .of_discrete, cond_apply .of_discrete]
+    exact ENNReal.mul_lt_mul_iff_right (ENNReal.inv_ne_zero.2 (measure_ne_top μ φ))
+      (ENNReal.inv_ne_top.2 hφ)
+  rw [default_preimage_ge_iff, or_iff_right hφ, ← h]
+  simp only [Probably, AsymmRel, Order.Preimage, ge_iff_le, not_le]
+  exact ⟨fun h ↦ ⟨h.le, h⟩, And.right⟩
 end Nonmonotonic

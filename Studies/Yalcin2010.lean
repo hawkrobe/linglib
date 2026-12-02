@@ -3,6 +3,7 @@ module
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Semantics.Modality.ComparativeLikelihood
 public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.Nonmonotonic.Probability
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Modality.Necessity
 public import Linglib.Data.Examples.Yalcin2010
@@ -285,21 +286,16 @@ theorem prob_V9 (hE : μ E = 1) :
     ChancyModusTollens (μ ⁻¹'o (· ≥ ·)) fun A B ↦ E ∩ A ⊆ B :=
   chancyModusTollens_iff.2 (prob_V8 μ hE)
 
-theorem cond_inter_eq_one (hE : μ E = 1) (hA : μ A ≠ 0) : μ[E ∩ A | A] = 1 := by
-  have := cond_isProbabilityMeasure hA
-  refine le_antisymm prob_le_one ?_
-  calc (1 : ENNReal) = μ[A | A] := (cond_apply_self hA (measure_ne_top μ A)).symm
-    _ ≤ μ[E ∩ A | A] + μ[Eᶜ | A] := by
-        refine (measure_mono fun w hw ↦ ?_).trans (measure_union_le _ _)
-        exact (em (w ∈ E)).imp (⟨·, hw⟩) id
-    _ = μ[E ∩ A | A] := by
-        rw [(cond_absolutelyContinuous (μ := μ) (s := A))
-          ((prob_compl_eq_zero_iff .of_discrete).2 hE), add_zero]
-
 theorem probably_cond_of_ifThen (hE : μ E = 1) (hA : μ A ≠ 0) (h : E ∩ A ⊆ B) :
-    Probably (μ[|A] ⁻¹'o (· ≥ ·)) B :=
-  haveI := cond_isProbabilityMeasure hA
-  prob_V6 μ[|A] (cond_inter_eq_one μ hE hA) B h
+    Probably (μ[|A] ⁻¹'o (· ≥ ·)) B := by
+  have h0 : μ (A ∩ Bᶜ) = 0 :=
+    measure_mono_null (t := Eᶜ) (fun w hw hwE ↦ hw.2 (h ⟨hwE, hw.1⟩))
+      ((prob_compl_eq_zero_iff .of_discrete).2 hE)
+  refine (Nonmonotonic.default_preimage_ge_iff_probably_cond hA).1
+    (Nonmonotonic.default_preimage_ge_iff.2 (.inr ?_))
+  rw [h0, pos_iff_ne_zero]
+  refine fun h1 ↦ hA ?_
+  rw [← measure_inter_add_sdiff A (.of_discrete : MeasurableSet B), Set.sdiff_eq, h1, h0, add_zero]
 
 end Probability
 
