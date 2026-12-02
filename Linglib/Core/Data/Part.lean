@@ -125,8 +125,14 @@ variable {o o' : Part α}
 theorem toOption_inj [Decidable o.Dom] [Decidable o'.Dom] : o.toOption = o'.toOption ↔ o = o' :=
   ⟨fun h ↦ Part.ext fun a ↦ by rw [← mem_toOption, ← mem_toOption, h], fun h ↦ by subst h; congr⟩
 
-theorem ofOption_injective : Function.Injective (ofOption : Option α → Part α) := fun _ _ h ↦
-  Option.ext fun _ ↦ by rw [← Option.mem_def, ← Option.mem_def, ← mem_ofOption, h, mem_ofOption]
+theorem ofOption_bijective : Function.Bijective (ofOption : Option α → Part α) :=
+  equivOption.symm.bijective
+
+theorem ofOption_injective : Function.Injective (ofOption : Option α → Part α) :=
+  ofOption_bijective.injective
+
+theorem ofOption_surjective : Function.Surjective (ofOption : Option α → Part α) :=
+  ofOption_bijective.surjective
 
 /-- Partial values with decidable domains are decidably equal. -/
 instance decidableEqOfDom [DecidableEq α] (o o' : Part α) [Decidable o.Dom] [Decidable o'.Dom] :
