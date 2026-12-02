@@ -7,23 +7,19 @@ module
 
 public import Linglib.Core.Data.Multiset.ZeroCons
 public import Linglib.Core.Data.RoseTree.Get
-public import Linglib.Core.Data.UnorderedTree.Basic
 public import Linglib.Syntax.Minimalist.SyntacticObject.Basic
 
 /-!
-# The trees of syntactic objects
+# The trees of planar syntactic objects
 
-A planar syntactic object on the leaves `α` has an ordered tree and a syntactic object an unordered
-one, over `Option α`: a leaf carries its item and a Merge carries nothing. An object is [determined
-by its tree](##Minimalist.SyntacticObject.toUnorderedTree_injective), and the subtree at an address
-is [the tree of the planar object there](##Minimalist.PlanarSyntacticObject.getElem?_toRoseTree),
-so what is said of a subtree is said of an object. Dominance, precedence and command on the
+A planar syntactic object on the leaves `α` has an ordered tree over `Option α`: a leaf carries its
+item and a Merge carries nothing. A planar object is determined by its tree, and the subtree at an
+address is the tree of the planar object there, so dominance, precedence and command on the
 positions of `p.toRoseTree` are those of the tree.
 
 ## Main definitions
 
 * `Minimalist.PlanarSyntacticObject.toRoseTree`: the ordered tree of a planar object.
-* `Minimalist.SyntacticObject.toUnorderedTree`: the unordered tree of an object.
 * `Minimalist.PlanarSyntacticObject.daughters`: the two daughters of a Merge, in order.
 * `Minimalist.PlanarSyntacticObject.subAt?`: the planar object at an address.
 
@@ -31,6 +27,8 @@ positions of `p.toRoseTree` are those of the tree.
 
 * There is no map back from trees: a function on the trees of objects is written on the objects,
   by recursion on the free magma.
+* A syntactic object has no tree of its own. Its terms and their containment are defined on the
+  free commutative magma, and positions belong to a planar object.
 
 ## References
 
@@ -41,7 +39,7 @@ positions of `p.toRoseTree` are those of the tree.
 
 namespace Minimalist
 
-open RoseTree UnorderedTree
+open RoseTree
 
 variable {α : Type}
 
@@ -119,44 +117,5 @@ theorem getElem?_toRoseTree (p : PlanarSyntacticObject α) (q : List ℕ) :
       simp
 
 end PlanarSyntacticObject
-
-namespace SyntacticObject
-
-/-- The unordered tree of a syntactic object. -/
-def toUnorderedTree : SyntacticObject α → UnorderedTree (Option α) :=
-  FreeCommMagma.elim (fun a ↦ UnorderedTree.leaf (some a))
-    (fun _ _ l r ↦ UnorderedTree.node none {l, r})
-    fun _ _ l r ↦ congrArg _ (Multiset.pair_comm l r)
-
-@[simp] theorem toUnorderedTree_of (a : α) :
-    toUnorderedTree (FreeCommMagma.of a) = UnorderedTree.leaf (some a) := rfl
-
-@[simp] theorem toUnorderedTree_mul (l r : SyntacticObject α) :
-    (l * r).toUnorderedTree = UnorderedTree.node none {l.toUnorderedTree, r.toUnorderedTree} :=
-  FreeCommMagma.elim_mul ..
-
-@[simp] theorem _root_.Minimalist.PlanarSyntacticObject.toUnorderedTree_toSyntacticObject
-    (p : PlanarSyntacticObject α) :
-    p.toSyntacticObject.toUnorderedTree = UnorderedTree.mk p.toRoseTree := by
-  induction p using FreeMagma.recOnMul with
-  | ih1 x => rfl
-  | ih2 l r hl hr =>
-    refine (toUnorderedTree_mul (PlanarSyntacticObject.toSyntacticObject l)
-      (PlanarSyntacticObject.toSyntacticObject r)).trans ?_
-    rw [hl, hr]
-    exact UnorderedTree.node_pair_mk ..
-
-/-- A syntactic object is determined by its tree. -/
-theorem toUnorderedTree_injective :
-    Function.Injective (toUnorderedTree : SyntacticObject α → _) :=
-  FreeCommMagma.injective_of_mul_eq_mul
-    (fun _ _ h ↦ Option.some.inj (by simpa using congrArg UnorderedTree.value h))
-    (fun _ _ _ h ↦ by simpa using congrArg UnorderedTree.value h)
-    fun _ _ _ _ h ↦ Multiset.pair_eq_pair_iff.1 (by simpa using congrArg UnorderedTree.children h)
-
-@[simp] theorem toUnorderedTree_inj {s t : SyntacticObject α} :
-    s.toUnorderedTree = t.toUnorderedTree ↔ s = t := toUnorderedTree_injective.eq_iff
-
-end SyntacticObject
 
 end Minimalist

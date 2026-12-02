@@ -58,7 +58,7 @@ labeled, if at all, by the labeling algorithm.
 
 namespace Minimalist
 
-open RoseTree UnorderedTree SyntacticObject
+open RoseTree SyntacticObject
 
 /-! ### The stack rule -/
 

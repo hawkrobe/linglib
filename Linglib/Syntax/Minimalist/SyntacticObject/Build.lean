@@ -6,13 +6,11 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.SyntacticObject.Tree
-public import Linglib.Core.Data.RoseTree.Perm
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Data.Multiset.Bind
 public import Mathlib.Algebra.Order.Monoid.Multiset
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Group.Nat
-public import Linglib.Core.Data.UnorderedTree.Basic
 
 /-!
 # Building and reading syntactic objects
@@ -44,7 +42,7 @@ namespace Minimalist
 
 variable {α β : Type}
 
-open RoseTree UnorderedTree SyntacticObject
+open RoseTree SyntacticObject
 
 namespace SyntacticObject
 
@@ -137,7 +135,7 @@ theorem token?_map (f : α → β) (s : SyntacticObject α) : (s.map f).token? =
 instance [Repr α] : Repr (SyntacticObject α) where
   reprPrec s _ := match s.token? with
     | some a => f!"SyntacticObject.leaf {repr a}"
-    | none => f!"⟨SyntacticObject merge, {UnorderedTree.numLeaves s.toUnorderedTree} leaves⟩"
+    | none => "⟨SyntacticObject merge⟩"
 
 end SyntacticObject
 

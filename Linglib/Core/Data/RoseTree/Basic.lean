@@ -14,8 +14,7 @@ public import Mathlib.Order.Nat
 
 A rose tree over `α` is a root carrying a value in `α` with an ordered list of child subtrees, the
 n-ary counterpart of mathlib's `BinaryTree`. A leaf is `node a []`. The children are a `List`,
-which keeps the type computable. The unordered rooted tree, whose children form a multiset, is the
-quotient of this type by `RoseTree.Perm` (`UnorderedTree`).
+which keeps the type computable.
 
 The type is nested through `List`, so its recursor takes one motive for trees and one for lists.
 `RoseTree.rec'` is the induction principle with the single hypothesis `∀ c ∈ cs, motive c`, and

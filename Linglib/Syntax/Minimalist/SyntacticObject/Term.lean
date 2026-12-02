@@ -6,13 +6,11 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Logic.Relation
-public import Linglib.Core.Data.RoseTree.Perm
 public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 public import Mathlib.Data.Multiset.Bind
 public import Mathlib.Algebra.Order.Monoid.Multiset
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 public import Mathlib.Algebra.Order.Group.Nat
-public import Linglib.Core.Data.UnorderedTree.Basic
 public import Linglib.Syntax.Minimalist.SyntacticObject.Tree
 public import Linglib.Syntax.Minimalist.SyntacticObject.Build
 
@@ -61,7 +59,7 @@ daughters of `x * x` are not sisters.
 
 namespace Minimalist
 
-open Relation UnorderedTree
+open Relation
 
 namespace SyntacticObject
 
@@ -227,39 +225,11 @@ instance [DecidableEq α] (x y : SyntacticObject α) : Decidable (Contains x y) 
 
 end Leaves
 
-/-! ### Terms and the tree -/
+/-! ### Occurrences -/
 
 section Tree
 
 variable {α : Type} {x y l r : SyntacticObject α}
-
-/-- Immediate containment is membership among the children of the object's tree. -/
-theorem immediatelyContains_iff_mem_children :
-    ImmediatelyContains x y ↔ y.toUnorderedTree ∈ children x.toUnorderedTree := by
-  induction x using FreeCommMagma.inductionOn with
-  | of a => simp
-  | mul l r _ _ =>
-    simp only [immediatelyContains_mul, toUnorderedTree_mul, children_node,
-      Multiset.insert_eq_cons, Multiset.mem_cons, Multiset.mem_singleton]
-    exact (or_congr toUnorderedTree_inj toUnorderedTree_inj).symm
-
-/-- The terms of a planar object, as trees, are the subtrees of its tree. -/
-theorem _root_.Minimalist.PlanarSyntacticObject.map_toUnorderedTree_terms
-    (p : PlanarSyntacticObject α) :
-    p.toSyntacticObject.terms.map toUnorderedTree =
-      ↑(p.toRoseTree.subtrees.map UnorderedTree.mk) := by
-  induction p using FreeMagma.recOnMul with
-  | ih1 a => rfl
-  | ih2 l r ihl ihr =>
-    rw [PlanarSyntacticObject.toSyntacticObject_mul, terms_mul, Multiset.map_cons,
-      Multiset.map_add, ihl, ihr, ← PlanarSyntacticObject.toSyntacticObject_mul,
-      PlanarSyntacticObject.toUnorderedTree_toSyntacticObject]
-    simp
-
-theorem card_terms (s : SyntacticObject α) : s.terms.card = s.toUnorderedTree.numNodes := by
-  induction s using FreeCommMagma.inductionOn with
-  | of a => simp
-  | mul l r ihl ihr => simp [ihl, ihr, Multiset.insert_eq_cons]
 
 /-- The terms of a term, one per vertex, are among the terms of the object. -/
 theorem terms_le_terms (h : y ∈ x.terms) : y.terms ≤ x.terms := by
