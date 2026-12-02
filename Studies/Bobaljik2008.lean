@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Order.UpperLower.Basic
 public import Linglib.Data.Examples.Bobaljik2008
-public import Linglib.Semantics.ArgumentStructure.Valency
+public import Linglib.Syntax.Clause.Arguments
 public import Linglib.Syntax.Case.Dependent
 public import Linglib.Syntax.Minimalist.Probe.Basic
 public import Linglib.Languages.HindiUrdu.Case

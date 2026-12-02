@@ -20,16 +20,10 @@ the theme and the recipient of a physical-transfer verb such as 'give', together
 arguments are coded like them. Transitivity is defined from the roles, a transitive clause being
 one with an A and a P. Dixon's O is P.
 
-Role rank puts A above P and R above T, and Haspelmath's role-reference associations say that a
-role's usual referential prominence follows its rank.
-
 ## Main definitions
 
 * `ArgumentRole`: the five roles.
 * `ArgumentRole.core`: S, A and P, the roles monotransitive alignment compares.
-* `ArgumentRole.Outranks`, `ArgumentRole.IsHigherRanked`, `ArgumentRole.IsLowerRanked`: role
-  rank.
-* `ArgumentRole.MoreUsualFor`: the order of prominence values by how usual they are for a role.
 
 ## Implementation notes
 
@@ -47,7 +41,6 @@ the theme of *give a book to her* is P rather than T.
 * [comrie-1978]
 * [dixon-1994]
 * [haspelmath-2011]
-* [haspelmath-2021]
 -/
 
 @[expose] public section
@@ -77,46 +70,5 @@ def core : Finset ArgumentRole := {.S, .A, .P}
 
 @[simp] theorem mem_core {r : ArgumentRole} : r ∈ core ↔ r = .S ∨ r = .A ∨ r = .P := by
   simp [core]
-
-/-! ### Role rank -/
-
-/-- Role rank, [haspelmath-2021]'s (7): in a monotransitive construction A ranks above P, and in
-a ditransitive one R ranks above T. The sole argument S is unranked. -/
-inductive Outranks : ArgumentRole → ArgumentRole → Prop
-  | monotransitive : Outranks .A .P
-  | ditransitive : Outranks .R .T
-
-theorem outranks_iff {r s : ArgumentRole} : r.Outranks s ↔ r = .A ∧ s = .P ∨ r = .R ∧ s = .T :=
-  ⟨by rintro (_ | _) <;> simp, by rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> constructor⟩
-
-instance : DecidableRel Outranks := fun _ _ ↦ decidable_of_iff' _ outranks_iff
-
-/-- The role is the higher-ranked argument of its construction, A or R. -/
-def IsHigherRanked (r : ArgumentRole) : Prop := ∃ s, r.Outranks s
-
-/-- The role is the lower-ranked argument of its construction, P or T. -/
-def IsLowerRanked (r : ArgumentRole) : Prop := ∃ s : ArgumentRole, s.Outranks r
-
-instance : DecidablePred IsHigherRanked := fun _ ↦ inferInstanceAs (Decidable (∃ _, _))
-
-instance : DecidablePred IsLowerRanked := fun _ ↦ inferInstanceAs (Decidable (∃ _, _))
-
-theorem IsHigherRanked.not_isLowerRanked {r : ArgumentRole} :
-    r.IsHigherRanked → ¬ r.IsLowerRanked := by
-  decide +revert
-
-theorem IsLowerRanked.not_isHigherRanked {r : ArgumentRole} :
-    r.IsLowerRanked → ¬ r.IsHigherRanked :=
-  fun h h' ↦ h'.not_isLowerRanked h
-
-/-- Prominence `x` is a more usual association than `y` for role `r`, [haspelmath-2021]'s (9): a
-higher-ranked role tends to be referentially prominent and a lower-ranked one non-prominent, so
-nothing is more usual for S. -/
-def MoreUsualFor {α : Type*} [LT α] (r : ArgumentRole) (x y : α) : Prop :=
-  (r.IsHigherRanked ∧ y < x) ∨ (r.IsLowerRanked ∧ x < y)
-
-instance {α : Type*} [LT α] [DecidableLT α] (r : ArgumentRole) (x y : α) :
-    Decidable (r.MoreUsualFor x y) :=
-  inferInstanceAs (Decidable (_ ∨ _))
 
 end ArgumentRole

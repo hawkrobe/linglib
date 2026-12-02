@@ -161,31 +161,25 @@ theorem eq_internal_of_spellout_ne {c : Arguments Number} {p : ArgumentStructure
     p = .internal :=
   mem_of_dependsOn dependsOn_spellout h
 
-theorem conditions_S : Conditions spellout .S :=
-  ⟨unaccusative .singular, .internal, by decide, .singular, .plural,
-    fun h ↦ absurd (congrFun h run) (by decide)⟩
-
-theorem conditions_P : Conditions spellout .P :=
-  ⟨transitive .singular .singular, .internal, by decide, .singular, .plural,
-    fun h ↦ absurd (congrFun h kill) (by decide)⟩
-
-theorem not_conditions_A : ¬ Conditions spellout .A := by
-  rintro ⟨c, p, hr, n, n', h⟩
-  obtain rfl := eq_internal_of_spellout_ne h
-  generalize c.valency = v at hr
-  revert v; decide
+-- §3.3: the roles whose argument conditions suppletion are those the internal position bears
+theorem conditions_iff {r : ArgumentRole} : Conditions spellout r ↔ r = .S ∨ r = .P :=
+  (conditions_iff_of_dependsOn dependsOn_spellout (x := .singular) (y := .plural)
+    fun h ↦ absurd (congrFun h run) (by decide)).trans
+    ArgumentStructure.Valency.exists_role_internal_eq_some_iff
 
 /-- **Hiaki suppletion is conditioned ergatively** (§3.3): the number of the sole argument of an
 intransitive and of the object of a transitive conditions it, that of a transitive subject does
 not. -/
 theorem isErgative_conditions : Alignment.IsErgative (Conditions spellout) :=
-  ⟨propext (iff_of_true conditions_S conditions_P), fun h ↦ not_conditions_A (h ▸ conditions_S)⟩
+  Clause.Arguments.isErgative_conditions dependsOn_spellout
+    fun h ↦ run_two_forms (congrFun h run)
 
 -- (29)
 theorem suppletion_not_agreement (t : Bobaljik2008.CaseCategory) :
     ¬ ∀ r, (Bobaljik2008.controls .accusative t r ↔ Conditions spellout r) := fun h ↦
-  not_conditions_A <| (h .A).1 <|
-    (Bobaljik2008.isAccusative_controls_accusative t).1 ▸ (h .S).2 conditions_S
+  absurd (conditions_iff.1 <| (h .A).1 <|
+    (Bobaljik2008.isAccusative_controls_accusative t).1 ▸ (h .S).2 (conditions_iff.2 (.inl rfl)))
+    (by decide)
 
 /-! ### §2.3 Individuation is not semantic: the caboodle item -/
 
