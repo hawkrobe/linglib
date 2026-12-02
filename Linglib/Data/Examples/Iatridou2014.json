@@ -1,0 +1,94 @@
+{
+  "inferences": [
+    {
+      "id": "iatridou2014_inf129",
+      "source": {
+        "bibkey": "iatridou-2014",
+        "paperLabel": "(129)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "It has been two months since I had dessert."
+      ],
+      "hypothesis": "It has been two months since I had baklava.",
+      "label": "nonEntailment",
+      "comment": "The clause of the construction is not a downward entailing position.",
+      "verified": "page-image"
+    },
+    {
+      "id": "iatridou2014_inf130",
+      "source": {
+        "bibkey": "iatridou-2014",
+        "paperLabel": "(130)"
+      },
+      "language": "stan1293",
+      "premises": [
+        "It's been five years since I had dessert.",
+        "Five years ago I had baklava."
+      ],
+      "hypothesis": "It's been five years since I had baklava.",
+      "label": "entailment",
+      "comment": "The inference of (129) with the presupposition of its conclusion satisfied.",
+      "verified": "page-image"
+    }
+  ],
+  "examples": [
+    {
+      "id": "iatridou2014_ex26",
+      "source": {
+        "bibkey": "iatridou-2014",
+        "paperLabel": "(26)"
+      },
+      "language": "stan1293",
+      "primaryText": "It has been a year since I saw him.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "I saw him a year ago and again last week.",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The time span must be lacking in events of the kind the clause describes.",
+      "verified": "page-image"
+    },
+    {
+      "id": "iatridou2014_ex35b",
+      "source": {
+        "bibkey": "iatridou-2014",
+        "paperLabel": "(35b)"
+      },
+      "language": "stan1293",
+      "primaryText": "It has been five years since he got married.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "John got married in St. Patrick's Cathedral.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "One event fits the description of the clause.",
+      "verified": "page-image"
+    },
+    {
+      "id": "iatridou2014_ex46",
+      "source": {
+        "bibkey": "iatridou-2014",
+        "paperLabel": "(46)"
+      },
+      "language": "stan1293",
+      "primaryText": "It has been two years since I cut my hair, and I am still not used to my new look.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "The speaker long had very long hair and now has it very short; she has had haircuts within the last two years.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [],
+      "comment": "The clause picks out the uniquely salient event, and the span holds later events of its kind.",
+      "verified": "page-image"
+    }
+  ]
+}

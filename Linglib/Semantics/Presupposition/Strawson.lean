@@ -98,6 +98,14 @@ theorem isStrawsonUE_iff_exists_monotone :
       ⟨fun ht ↦ ⟨p, le_rfl, ht⟩, fun ⟨_, hq, hf⟩ ↦ h hq w hf hd⟩⟩,
     fun ⟨_, ha, hf⟩ ↦ .of_monotone ha hf⟩
 
+theorem IsStrawsonDE.comp_monotone {β : Type*} [Preorder β] {g : β → α} (hf : IsStrawsonDE f)
+    (hg : Monotone g) : IsStrawsonDE (f ∘ g) :=
+  fun _ _ h ↦ hf (hg h)
+
+theorem IsStrawsonUE.comp_monotone {β : Type*} [Preorder β] {g : β → α} (hf : IsStrawsonUE f)
+    (hg : Monotone g) : IsStrawsonUE (f ∘ g) :=
+  fun _ _ h ↦ hf (hg h)
+
 theorem IsStrawsonDE.of_antitone_posExt (h : Antitone fun p ↦ Trivalent.posExt (f p)) :
     IsStrawsonDE f :=
   fun _ _ hpq _ hq _ ↦ h hpq hq

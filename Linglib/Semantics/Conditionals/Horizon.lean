@@ -23,6 +23,10 @@ horizon, but it is valid wherever the conclusion's presupposition holds.
 
 * `Conditional.exists_mem_of_horizonCounterfactual_eq_true`: a true counterfactual has a
   horizon-world where antecedent and consequent hold together.
+* `Conditional.antitone_posExt_horizonCounterfactual_iff`: strengthening the antecedent is
+  classically valid only where no horizon meets the consequent.
+* `Conditional.isStrawsonUE_horizonCounterfactual_iff`: the antecedent is a Strawson upward
+  entailing position only where each horizon lies within the consequent or misses it.
 
 ## Implementation notes
 
@@ -92,23 +96,48 @@ theorem isStrawsonAntiAdditive_horizonCounterfactual :
       exact Iff.rfl)
     fun _ _ ↦ condEvent_kLE
 
-theorem isStrawsonDE_horizonCounterfactual :
-    IsStrawsonDE (horizonCounterfactual horizon · q) :=
-  (isStrawsonAntiAdditive_horizonCounterfactual horizon q).isStrawsonDE
+variable {horizon q} {i : I}
 
 /-- Strengthening the antecedent is not classically valid, since a strengthened antecedent can
 fall outside the horizon ([von-fintel-1999], §4.3). -/
-theorem not_antitone_posExt_horizonCounterfactual :
-    ¬ Antitone fun p : Set Unit ↦
-      Trivalent.posExt (horizonCounterfactual (fun _ : Unit ↦ (.univ : Set Unit)) p .univ) :=
-  not_antitone_posExt (p := ∅) (q := .univ) (w := ()) (Set.empty_subset _) (by simp) (by simp)
+theorem not_antitone_posExt_horizonCounterfactual (h : (horizon i ∩ q).Nonempty) :
+    ¬ Antitone fun p ↦ Trivalent.posExt (horizonCounterfactual horizon p q) :=
+  let ⟨w, hw⟩ := h
+  not_antitone_posExt (p := ∅) (q := {w}) (w := i) (Set.empty_subset _)
+    (by simpa [Set.inter_singleton_nonempty, hw.1] using hw.2) (by simp)
+
+/-- Strengthening the antecedent is classically valid only where the counterfactual is never
+true, no horizon meeting the consequent. -/
+theorem antitone_posExt_horizonCounterfactual_iff :
+    (Antitone fun p ↦ Trivalent.posExt (horizonCounterfactual horizon p q)) ↔
+      ∀ i, Disjoint (horizon i) q := by
+  refine ⟨fun h i ↦ Set.disjoint_iff_inter_eq_empty.2 <| Set.not_nonempty_iff_eq_empty.1 fun hn ↦
+    not_antitone_posExt_horizonCounterfactual hn h, fun h p p' _ i hi ↦ ?_⟩
+  obtain ⟨⟨w, hw⟩, hs⟩ := horizonCounterfactual_eq_true_iff.1 hi
+  exact ((h i).notMem_of_mem_left hw.1 (hs hw)).elim
 
 /-- Weakening the antecedent is not Strawson valid either, since the weaker antecedent can admit
 worlds the consequent excludes. -/
-theorem not_isStrawsonUE_horizonCounterfactual :
-    ¬ IsStrawsonUE fun p : Set Bool ↦
-      horizonCounterfactual (fun _ : Unit ↦ (.univ : Set Bool)) p {Bool.true} :=
-  not_isStrawsonUE (p := {Bool.true}) (q := .univ) (w := ()) (Set.subset_univ _) (by simp)
-    (by simp [Set.subset_def])
+theorem not_isStrawsonUE_horizonCounterfactual (h : (horizon i ∩ q).Nonempty)
+    (h' : ¬ horizon i ⊆ q) : ¬ IsStrawsonUE (horizonCounterfactual horizon · q) :=
+  let ⟨w, hw⟩ := h
+  let ⟨w', hw', hq'⟩ := Set.not_subset.1 h'
+  not_isStrawsonUE (p := {w}) (q := {w, w'}) (w := i) (by simp)
+    (by simpa [Set.inter_singleton_nonempty, hw.1] using hw.2)
+    (horizonCounterfactual_eq_false_iff.2
+      ⟨⟨w, hw.1, by simp⟩, fun hs ↦ hq' (hs ⟨hw', by simp⟩)⟩)
+
+/-- The counterfactual is Strawson upward entailing in its antecedent only where each horizon
+lies within the consequent or misses it. -/
+theorem isStrawsonUE_horizonCounterfactual_iff :
+    IsStrawsonUE (horizonCounterfactual horizon · q) ↔
+      ∀ i, horizon i ⊆ q ∨ Disjoint (horizon i) q := by
+  refine ⟨fun h i ↦ or_iff_not_imp_left.2 fun hs ↦ Set.disjoint_iff_inter_eq_empty.2 <|
+    Set.not_nonempty_iff_eq_empty.1 fun hn ↦ not_isStrawsonUE_horizonCounterfactual hn hs h,
+    fun h p p' hpp' i hi _ ↦ ?_⟩
+  obtain ⟨⟨w, hw⟩, hs⟩ := horizonCounterfactual_eq_true_iff.1 hi
+  have hsub := (h i).resolve_right fun hd ↦ hd.notMem_of_mem_left hw.1 (hs hw)
+  exact horizonCounterfactual_eq_true_iff.2
+    ⟨⟨w, hw.1, hpp' hw.2⟩, Set.inter_subset_left.trans hsub⟩
 
 end Conditional
