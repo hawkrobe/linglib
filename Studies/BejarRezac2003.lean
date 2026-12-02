@@ -90,7 +90,7 @@ def HasFirstOrSecond (b : Features) : Prop := ∃ p : Person, b.person = ↑p �
 instance : DecidablePred HasFirstOrSecond := fun b ↦
   inferInstanceAs (Decidable (∃ p : Person, b.person = ↑p ∧ p ≠ .third))
 
-@[simp] theorem hasFirstOrSecond_update_case {c : Features} {x : Flat Case} :
+@[simp] theorem hasFirstOrSecond_update_case {c : Features} {x : Option Case} :
     HasFirstOrSecond (Function.update c .case x) ↔ HasFirstOrSecond c := by
   simp [HasFirstOrSecond, Agreement.Features.person]
 
@@ -108,7 +108,7 @@ instance : DecidablePred Needs := fun _ ↦ inferInstanceAs (Decidable (_ ∧ _)
 @[simp] theorem valueCase_nominal (k : Case) (c : Features) (l : Bool) :
     valueCase k ⟨.nominal c .unvalued, l⟩ = ⟨.nominal c (.valued k), l⟩ := by
   rw [valueCase, FeatureBundle.valueAt,
-    FeatureBundle.unifyAt_of_eq_coe_bot (FeatureBundle.nominal_case ..), WithTop.untopD_coe]
+    FeatureBundle.unifyAt_of_eq_unvalued (FeatureBundle.nominal_case ..), WithTop.untopD_coe]
   exact congrArg (Nominal.mk · l) (FeatureBundle.update_case_nominal (c := c) (.valued k))
 
 @[simp] theorem valueCase_caseless (k : Case) (c : Features) :
@@ -216,7 +216,7 @@ private theorem hasFirstOrSecond_valueCase (k : Case) (n : Nominal) :
     HasFirstOrSecond (valueCase k n).features.agreement ↔
       HasFirstOrSecond n.features.agreement := by
   rw [valueCase, FeatureBundle.valueAt, FeatureBundle.unifyAt]
-  cases (n.features FeatureType.case).unifyWith _ _ <;> simp [FeatureBundle.agreement_update_agr]
+  cases (n.features FeatureType.case).unify _ <;> simp [FeatureBundle.agreement_update_agr]
 
 private theorem plc_cons {n : Nominal} {ns : List Nominal} :
     PLC (n :: ns) ↔ (HasFirstOrSecond n.features.agreement → n.licensed = true) ∧ PLC ns :=

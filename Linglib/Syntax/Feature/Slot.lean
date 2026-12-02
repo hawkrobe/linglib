@@ -5,42 +5,42 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Flat
-public import Mathlib.Order.GaloisConnection.Basic
+public import Mathlib.Order.WithBot
+public import Linglib.Core.Data.Part
+public import Linglib.Core.Order.BoundedComplete
 
 /-!
 # Feature-checking slots
 
-This file defines the checking slot of one feature dimension on an item. For a slot order `β`,
-the order of the information an item can hold in the dimension, the checking slot is
-`FeatureSlot β = WithBot β`: the new bottom element is the slot of an item that lacks the
-dimension, `absent`, and `↑x` is the slot of an item that bears the dimension and holds `x`,
-`unvalued` when `x = ⊥`. A probe bears an unvalued slot, and a nominal whose case has not been
-assigned bears an unvalued case slot.
+This file defines the checking slot of one feature dimension on an item, for a type `α` of
+values of the dimension. A slot is `absent`, the slot of an item that lacks the dimension,
+`unvalued`, the slot of an item that bears the dimension without a value, or `valued v`. A probe
+bears an unvalued slot, and a nominal whose case has not been assigned bears an unvalued case
+slot.
 
-Over a flat slot (`Syntax/Feature/Flat.lean`), a slot is `absent`, `unvalued`, or `valued v`, with
-`absent < unvalued < valued v` and distinct values incomparable. Over an order with more
-structure, a slot that holds some information can come to hold more.
+Slots are ordered by the information they hold: `absent < unvalued < valued v`, and distinct
+values are incomparable. The value of a slot, if it has one, is `FeatureSlot.value?`, which
+forgets whether an item without a value bears the dimension.
 
-Forgetting whether the dimension is borne is `WithBot.unbotD ⊥`, which sends the absent and the
-unvalued slot to `⊥`. Its left adjoint `FeatureSlot.ofSlot` sends `⊥` to the absent slot
-(`FeatureSlot.gc_ofSlot_unbotD`), and its right adjoint is the coercion (mathlib's
-`WithBot.giUnbotDBot`).
+Unifying a slot with a value or none is `FeatureSlot.unify`. An absent slot is unchanged, since
+an item that lacks a dimension cannot be valued in it, and unifying a borne slot is taking a
+join.
 
-Unifying a slot with `x` by a unification `u` of `β` is `FeatureSlot.unifyWith u x`. An absent
-slot is unchanged, since an item that lacks a dimension cannot be valued in it. Where `u`
-computes the joins of `β`, unifying a borne slot with `x` is their join
-(`FeatureSlot.unifyWith_eq_coe_iff`), and forgetting that the slot is borne gives the
-unification in `β` (`FeatureSlot.map_unbotD_unifyWith`).
+## Main definitions
+
+* `FeatureSlot α`: a checking slot over the values `α`.
+* `FeatureSlot.value?`: the value of a slot, if it is valued.
+* `FeatureSlot.offer`: the slot an unvalued item has once offered a value or none.
+* `FeatureSlot.unify`: a slot unified with a value or none.
+
+## Main results
+
+* `FeatureSlot.unify_eq_coe_iff`: unifying a slot the item bears is taking a join.
 
 ## Implementation notes
 
-`FeatureSlot (Flat α)` unfolds to `Option (Option α)`, so the literal `none` typechecks as a slot
-and denotes `absent`, not `unvalued`. Write the named slots.
-
-The slot takes its order as the parameter, not a type of values, so that a dimension whose
-information is not flat has a checking slot of the same kind. A flat dimension is the case
-`β = Flat α`.
+The order is that of `WithBot (Part α)`, where the new bottom element is the absent slot and a
+borne slot is the partial value it holds.
 
 ## References
 
@@ -49,213 +49,185 @@ information is not flat has a checking slot of the same kind. A flat dimension i
 
 @[expose] public section
 
-/-- A checking slot over the slot order `β`: absent, or borne with the information `x : β`,
-unvalued when `x = ⊥`. Over a flat slot it is `absent`, `unvalued`, or `valued v`. -/
-abbrev FeatureSlot (β : Type*) := WithBot β
+/-- A checking slot over the values `α`: absent, borne without a value, or borne with one. -/
+inductive FeatureSlot (α : Type*) where
+  /-- The slot of an item that lacks the dimension. -/
+  | absent
+  /-- The slot of an item that bears the dimension without a value. -/
+  | unvalued
+  /-- The slot of an item that bears the value `v`. -/
+  | valued (v : α)
+  deriving DecidableEq, Repr
 
 namespace FeatureSlot
 
-variable {α β : Type*}
+variable {α β : Type*} {s s' : FeatureSlot α} {v w : α} {o : Option α}
 
-/-- The slot of an item that lacks the dimension. -/
-@[match_pattern] abbrev absent : FeatureSlot β := none
+instance (priority := 100) decidableEqAbsent : (s : FeatureSlot α) → Decidable (s = absent)
+  | absent => isTrue rfl
+  | unvalued => isFalse nofun
+  | valued _ => isFalse nofun
 
-/-- The slot of an item that bears the dimension without a value. -/
-@[match_pattern] abbrev unvalued [Bot β] : FeatureSlot β := WithBot.some ⊥
-
-/-- The slot of an item that bears the value `v`. -/
-@[match_pattern] abbrev valued (v : α) : FeatureSlot (Flat α) := WithBot.some (Flat.some v)
-
-/-- Case analysis on a slot. -/
-@[elab_as_elim, cases_eliminator, induction_eliminator]
-def rec' {motive : FeatureSlot (Flat α) → Sort*} (absent : motive .absent)
-    (unvalued : motive .unvalued) (valued : ∀ v, motive (.valued v)) : ∀ s, motive s
-  | .absent => absent
-  | .unvalued => unvalued
-  | .valued v => valued v
-
-@[simp] theorem bot_eq_absent : (⊥ : FeatureSlot (Flat α)) = absent := rfl
-
-@[simp] theorem unvalued_ne_absent : (unvalued : FeatureSlot (Flat α)) ≠ absent := nofun
-
-@[simp] theorem valued_ne_absent (v : α) : valued v ≠ absent := nofun
-
-@[simp] theorem absent_ne_valued (v : α) : absent ≠ valued v := nofun
-
-@[simp] theorem valued_ne_unvalued (v : α) : valued v ≠ unvalued := nofun
-
-@[simp] theorem absent_ne_unvalued : (absent : FeatureSlot (Flat α)) ≠ unvalued := nofun
-
-@[simp] theorem unvalued_ne_valued (v : α) : unvalued ≠ valued v := nofun
-
-instance [DecidableEq α] : DecidableEq (FeatureSlot (Flat α)) :=
-  inferInstanceAs (DecidableEq (WithBot (Flat α)))
-
-instance (priority := 100) decidableEqAbsent : (s : FeatureSlot (Flat α)) → Decidable (s = absent)
-  | .absent => isTrue rfl
-  | .unvalued => isFalse unvalued_ne_absent
-  | .valued v => isFalse (valued_ne_absent v)
-
-instance (priority := 100) decidableEqUnvalued :
-    (s : FeatureSlot (Flat α)) → Decidable (s = unvalued)
-  | .absent => isFalse absent_ne_unvalued
-  | .unvalued => isTrue rfl
-  | .valued v => isFalse (valued_ne_unvalued v)
-
-@[simp] theorem valued_inj {v w : α} : valued v = valued w ↔ v = w :=
-  ⟨fun h ↦ Flat.coe_injective (WithBot.coe_injective h), fun h ↦ h ▸ rfl⟩
-
-@[simp] theorem valued_le_iff {v : α} {s : FeatureSlot (Flat α)} : valued v ≤ s ↔ s = valued v := by
-  cases s with
-  | absent => exact iff_of_false (WithBot.not_coe_le_bot _) (absent_ne_valued v)
-  | unvalued => exact iff_of_false (fun h ↦ Flat.not_coe_le_bot v (WithBot.coe_le_coe.1 h)) nofun
-  | valued w => simp [eq_comm]
+instance (priority := 100) decidableEqUnvalued : (s : FeatureSlot α) → Decidable (s = unvalued)
+  | absent => isFalse nofun
+  | unvalued => isTrue rfl
+  | valued _ => isFalse nofun
 
 /-- The value of a slot, if it is valued. -/
-def value? : FeatureSlot (Flat α) → Option α
-  | .valued v => some v
+def value? : FeatureSlot α → Option α
+  | valued v => some v
   | _ => none
 
-@[simp] theorem value?_absent : (absent : FeatureSlot (Flat α)).value? = none := rfl
-
-@[simp] theorem value?_unvalued : (unvalued : FeatureSlot (Flat α)).value? = none := rfl
-
+@[simp] theorem value?_absent : (absent : FeatureSlot α).value? = none := rfl
+@[simp] theorem value?_unvalued : (unvalued : FeatureSlot α).value? = none := rfl
 @[simp] theorem value?_valued (v : α) : (valued v).value? = some v := rfl
 
 /-- The slot an unvalued item has once offered `o`: valued if `o` is a value, unvalued otherwise. -/
-def offer (o : Option α) : FeatureSlot (Flat α) := o.elim .unvalued .valued
+def offer (o : Option α) : FeatureSlot α := o.elim unvalued valued
 
-@[simp] theorem offer_none : offer (none : Option α) = .unvalued := rfl
+@[simp] theorem offer_none : offer (none : Option α) = unvalued := rfl
+@[simp] theorem offer_some (v : α) : offer (some v) = valued v := rfl
 
-@[simp] theorem offer_some (v : α) : offer (some v) = .valued v := rfl
-
-@[simp] theorem offer_eq_valued_iff {o : Option α} {v : α} : offer o = .valued v ↔ o = some v := by
+@[simp] theorem offer_eq_valued_iff : offer o = valued v ↔ o = some v := by
   cases o <;> simp
 
-@[simp] theorem offer_ne_absent (o : Option α) : offer o ≠ .absent := by
+@[simp] theorem offer_ne_absent (o : Option α) : offer o ≠ absent := by
   cases o <;> simp
 
 @[simp] theorem value?_offer (o : Option α) : (offer o).value? = o := by
   cases o <;> rfl
 
-@[simp] theorem unvalued_le_valued (v : α) : (unvalued : FeatureSlot (Flat α)) ≤ valued v :=
-  WithBot.coe_le_coe.2 bot_le
+/-- The least slot with the value `o`, absent where there is none. -/
+def ofOption : Option α → FeatureSlot α
+  | none => absent
+  | some v => valued v
 
-theorem unvalued_le_offer (o : Option α) : (unvalued : FeatureSlot (Flat α)) ≤ offer o := by
-  cases o <;> simp
+@[simp] theorem value?_ofOption (o : Option α) : (ofOption o).value? = o := by
+  cases o <;> rfl
 
 /-- A slot with its value, if any, sent through `g`. -/
-def map (g : α → β) : FeatureSlot (Flat α) → FeatureSlot (Flat β)
-  | .absent => .absent
-  | .unvalued => .unvalued
-  | .valued v => .valued (g v)
+def map (g : α → β) : FeatureSlot α → FeatureSlot β
+  | absent => absent
+  | unvalued => unvalued
+  | valued v => valued (g v)
 
-@[simp] theorem map_absent (g : α → β) : (absent : FeatureSlot (Flat α)).map g = absent := rfl
+@[simp] theorem map_absent (g : α → β) : (absent : FeatureSlot α).map g = absent := rfl
+@[simp] theorem map_unvalued (g : α → β) : (unvalued : FeatureSlot α).map g = unvalued := rfl
+@[simp] theorem map_valued (g : α → β) (v : α) : (valued v).map g = valued (g v) := rfl
 
-@[simp] theorem map_unvalued (g : α → β) :
-    (unvalued : FeatureSlot (Flat α)).map g = unvalued := rfl
-
-@[simp] theorem map_valued (g : α → β) (v : α) : (valued v).map g = valued (g v) :=
-  rfl
-
-@[simp] theorem map_eq_valued_iff {g : α → β} {s : FeatureSlot (Flat α)} {w : β} :
+@[simp] theorem map_eq_valued_iff {g : α → β} {w : β} :
     s.map g = valued w ↔ ∃ v, s = valued v ∧ g v = w := by
   cases s <;> simp [map]
 
-@[simp] theorem map_eq_unvalued_iff {g : α → β} {s : FeatureSlot (Flat α)} :
-    s.map g = unvalued ↔ s = unvalued := by
+@[simp] theorem map_eq_unvalued_iff {g : α → β} : s.map g = unvalued ↔ s = unvalued := by
   cases s <;> simp [map]
 
-@[simp] theorem value?_map (g : α → β) (s : FeatureSlot (Flat α)) :
+@[simp] theorem value?_map (g : α → β) (s : FeatureSlot α) :
     (s.map g).value? = s.value?.map g := by
   cases s <;> rfl
 
-@[simp] theorem map_offer (g : α → β) (o : Option α) :
-    (offer o).map g = offer (o.map g) := by
+@[simp] theorem map_offer (g : α → β) (o : Option α) : (offer o).map g = offer (o.map g) := by
   cases o <;> rfl
 
-@[simp] theorem map_map {β γ : Type*} (g : α → β) (h : β → γ) (s : FeatureSlot (Flat α)) :
+@[simp] theorem map_map {γ : Type*} (g : α → β) (h : β → γ) (s : FeatureSlot α) :
     (s.map g).map h = s.map (h ∘ g) := by
   cases s <;> rfl
 
-/-! ### Slots over an arbitrary order -/
+/-! ### The order of slots -/
 
-section Order
+/-- A slot as a partial value or the bottom element: bottom when absent, and the partial value
+it holds when borne. -/
+def toPart : FeatureSlot α → WithBot (Part α)
+  | absent => ⊥
+  | unvalued => ↑(⊥ : Part α)
+  | valued v => ↑(Part.some v)
 
-/-- The least checking slot holding `x`, absent where `x` is `⊥`. -/
-def ofSlot [Bot β] [DecidableEq β] (x : β) : FeatureSlot β := if x = ⊥ then ⊥ else ↑x
+theorem toPart_injective : Function.Injective (toPart : FeatureSlot α → WithBot (Part α)) := by
+  rintro (_ | _ | v) (_ | _ | w) h <;> simp_all [toPart, Part.bot_eq_none]
 
-@[simp] theorem ofSlot_bot [Bot β] [DecidableEq β] : ofSlot (⊥ : β) = ⊥ := by simp [ofSlot]
+/-- Slots are ordered by the information they hold: `absent < unvalued < valued v`, and distinct
+values are incomparable. -/
+instance : PartialOrder (FeatureSlot α) := .lift toPart toPart_injective
 
-theorem ofSlot_of_ne_bot [Bot β] [DecidableEq β] {x : β} (h : x ≠ ⊥) : ofSlot x = ↑x := by
-  simp [ofSlot, h]
+theorem le_def : s ≤ s' ↔ s.toPart ≤ s'.toPart := .rfl
 
-@[simp] theorem unbotD_ofSlot [Bot β] [DecidableEq β] (x : β) :
-    (ofSlot x).unbotD ⊥ = x := by
-  by_cases h : x = ⊥
-  · rw [h, ofSlot_bot, WithBot.unbotD_bot]
-  · rw [ofSlot_of_ne_bot h, WithBot.unbotD_coe]
+instance : OrderBot (FeatureSlot α) where
+  bot := absent
+  bot_le _ := le_def.2 bot_le
 
-theorem gc_ofSlot_unbotD [PartialOrder β] [OrderBot β] [DecidableEq β] :
-    GaloisConnection (ofSlot : β → FeatureSlot β) (WithBot.unbotD ⊥) := by
-  intro x s
-  by_cases h : x = ⊥
-  · rw [h, ofSlot_bot]
-    exact iff_of_true bot_le bot_le
-  · rw [ofSlot_of_ne_bot h]
-    induction s using WithBot.recBotCoe with
-    | bot => exact iff_of_false (WithBot.not_coe_le_bot _) fun h' ↦ h (le_bot_iff.1 h')
-    | coe y => exact WithBot.coe_le_coe
+@[simp] theorem bot_eq_absent : (⊥ : FeatureSlot α) = absent := rfl
 
-/-- `ofSlot` and `WithBot.unbotD ⊥` form a Galois coinsertion. -/
-def gciOfSlot [PartialOrder β] [OrderBot β] [DecidableEq β] :
-    GaloisCoinsertion (ofSlot : β → FeatureSlot β) (WithBot.unbotD ⊥) :=
-  gc_ofSlot_unbotD.toGaloisCoinsertion fun x ↦ (unbotD_ofSlot x).le
+@[simp] theorem unvalued_le_iff : unvalued ≤ s ↔ s ≠ absent := by
+  cases s <;> simp [le_def, toPart]
 
-/-- The slot `s` unified with `x` by the unification `u` of `β`, `⊤` where it fails. An absent
-slot is unchanged. -/
-def unifyWith (u : β → β → WithTop β) (x : β) : FeatureSlot β → WithTop (FeatureSlot β)
-  | ⊥ => ((⊥ : FeatureSlot β) : WithTop (FeatureSlot β))
-  | (y : β) => (u y x).map (↑)
+@[simp] theorem valued_le_iff : valued v ≤ s ↔ s = valued v := by
+  cases s <;> simp [le_def, toPart, Part.some_le_iff, Part.bot_eq_none, eq_comm]
 
-variable {u : β → β → WithTop β} {x y : β} {s s' : FeatureSlot β}
+theorem unvalued_le_valued (v : α) : unvalued ≤ valued v := by simp
 
-@[simp] theorem unifyWith_bot : unifyWith u x ⊥ = ((⊥ : FeatureSlot β) : WithTop (FeatureSlot β)) :=
-  rfl
+theorem unvalued_le_offer (o : Option α) : unvalued ≤ offer o := by simp
 
-@[simp] theorem unifyWith_coe : unifyWith u x (y : FeatureSlot β) = (u y x).map (↑) := rfl
+instance [DecidableEq α] : DecidableLE (FeatureSlot α)
+  | absent, _ => isTrue bot_le
+  | unvalued, _ => decidable_of_iff _ unvalued_le_iff.symm
+  | valued _, _ => decidable_of_iff _ valued_le_iff.symm
 
-theorem isLUB_pair_coe_iff [Preorder β] {z : β} :
-    IsLUB ({↑y, ↑x} : Set (FeatureSlot β)) (z : FeatureSlot β) ↔ IsLUB {y, x} z := by
-  simp only [isLUB_pair_iff_forall_le, WithBot.coe_le_coe]
-  refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
-    ⟨fun h w hy hx ↦ WithBot.coe_le_coe.1 (h w (WithBot.coe_le_coe.2 hy) (WithBot.coe_le_coe.2 hx)),
-      fun h w hy hx ↦ ?_⟩
-  obtain ⟨w, rfl, -⟩ := WithBot.coe_le_iff.1 hy
-  exact WithBot.coe_le_coe.2 (h w (WithBot.coe_le_coe.1 hy) (WithBot.coe_le_coe.1 hx))
+/-- Two slots are compatible exactly when they are comparable. -/
+theorem compat_iff : Compat s s' ↔ s ≤ s' ∨ s' ≤ s := by
+  refine ⟨fun ⟨u, hu⟩ ↦ ?_, fun h ↦ h.elim (fun h ↦ .of_le h le_rfl) fun h ↦ .of_le le_rfl h⟩
+  obtain ⟨hs, hs'⟩ := mem_upperBounds_pair.1 hu
+  rcases s with _ | _ | v
+  · exact .inl bot_le
+  · rcases s' with _ | _ | w
+    · exact .inr bot_le
+    · exact .inl le_rfl
+    · exact .inl (unvalued_le_valued w)
+  · rcases s' with _ | _ | w
+    · exact .inr bot_le
+    · exact .inr (unvalued_le_valued v)
+    · exact .inl ((valued_le_iff.1 hs).symm.trans (valued_le_iff.1 hs')).le
 
-/-- Where `u` computes the joins of `β`, unifying a slot the item bears with `x` is their join. -/
-theorem unifyWith_eq_coe_iff [PartialOrder β]
-    (hu : ∀ a b, IsLUB ({↑a, ↑b} : Set (WithTop β)) (u a b)) (hs : s ≠ ⊥) :
-    unifyWith u x s = ↑s' ↔ IsLUB {s, (x : FeatureSlot β)} s' := by
-  induction s using WithBot.recBotCoe with
-  | bot => exact absurd rfl hs
-  | coe y =>
-    rw [unifyWith_coe, WithTop.map_eq_some_iff]
-    refine ⟨fun ⟨z, hz, hzs⟩ ↦
-      hzs ▸ isLUB_pair_coe_iff.2 ((WithTop.eq_coe_iff_of_isLUB (hu y x)).1 hz), fun h ↦ ?_⟩
-    obtain ⟨z, rfl, -⟩ := WithBot.coe_le_iff.1 (isLUB_pair_iff_forall_le.1 h).1
-    exact ⟨z, (WithTop.eq_coe_iff_of_isLUB (hu y x)).2 (isLUB_pair_coe_iff.1 h), rfl⟩
+instance [DecidableEq α] (s s' : FeatureSlot α) : Decidable (Compat s s') :=
+  decidable_of_iff _ compat_iff.symm
 
-/-- Unifying a slot the item bears, then forgetting that it is borne, is unifying in `β`. -/
-theorem map_unbotD_unifyWith [Bot β] (hs : s ≠ ⊥) :
-    (unifyWith u x s).map (WithBot.unbotD ⊥) = u (s.unbotD ⊥) x := by
-  induction s using WithBot.recBotCoe with
-  | bot => exact absurd rfl hs
-  | coe y =>
-    rw [unifyWith_coe, WithBot.unbotD_coe]
-    induction u y x using WithTop.recTopCoe <;> rfl
+/-! ### Unification -/
 
-end Order
+section Unify
+
+variable [DecidableEq α]
+
+/-- The slot `s` unified with the value `o` or none, `⊤` where a valued slot meets another
+value. An absent slot is unchanged. -/
+def unify : FeatureSlot α → Option α → WithTop (FeatureSlot α)
+  | absent, _ => ↑(absent : FeatureSlot α)
+  | unvalued, o => ↑(offer o)
+  | valued v, none => ↑(valued v)
+  | valued v, some w => if v = w then ↑(valued v) else ⊤
+
+@[simp] theorem unify_absent (o : Option α) : unify absent o = ↑(absent : FeatureSlot α) := rfl
+@[simp] theorem unify_unvalued (o : Option α) : unify unvalued o = ↑(offer o) := rfl
+
+@[simp] theorem unify_none (s : FeatureSlot α) : unify s none = ↑s := by
+  cases s <;> rfl
+
+/-- Unifying a slot the item bears with a value or none is their join. -/
+theorem unify_eq_coe_iff (hs : s ≠ absent) : unify s o = ↑s' ↔ IsLUB {s, offer o} s' := by
+  rw [isLUB_pair_iff_forall_le]
+  rcases s with _ | _ | v
+  · exact absurd rfl hs
+  · rw [unify_unvalued, WithTop.coe_inj]
+    refine ⟨fun h ↦ h ▸ ⟨unvalued_le_offer o, le_rfl, fun _ _ h ↦ h⟩, fun ⟨_, h₁, h₂⟩ ↦
+      le_antisymm h₁ (h₂ _ (unvalued_le_offer o) le_rfl)⟩
+  · rcases o with _ | w
+    · simp only [unify_none, WithTop.coe_inj, offer_none, valued_le_iff]
+      exact ⟨fun h ↦ h ▸ ⟨rfl, by simp, fun _ h _ ↦ h.ge⟩, fun h ↦ h.1.symm⟩
+    · by_cases hvw : v = w
+      · subst hvw
+        simp only [unify, ite_true, WithTop.coe_inj, offer_some, valued_le_iff]
+        exact ⟨fun h ↦ h ▸ ⟨rfl, rfl, fun _ h _ ↦ h.ge⟩, fun h ↦ h.1.symm⟩
+      · simp only [unify, hvw, ite_false, offer_some, valued_le_iff]
+        exact iff_of_false WithTop.top_ne_coe fun h ↦ hvw (valued.inj (h.1.symm.trans h.2.1))
+
+end Unify
 
 end FeatureSlot

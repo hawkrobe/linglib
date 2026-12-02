@@ -19,7 +19,7 @@ number features (`Person.Feature`, `Number.Feature`), or one of [±wh], [±tense
 the [E] of a head whose complement is elided. A dimension takes its values from the type that
 already defines them; Harbour's features take values in `Bool`, and [E] is privative, with the
 single value `()`. A feature bundle has a checking slot (`FeatureSlot`) at each dimension, over
-the flat slot of the dimension's values (`FeatureType.Slot`).
+the dimension's values.
 
 The agreement bundle of a checking bundle (`Agreement.Features`) keeps the value at each feature of
 the agreement bundle and drops the other dimensions; an agreement bundle is in turn a checking
@@ -35,8 +35,7 @@ the Valuation/Interpretability Biconditional of [chomsky-2001] as a hypothesis
 ## Main definitions
 
 * `Minimalist.FeatureType`: the dimensions.
-* `Minimalist.FeatureType.Value`, `Minimalist.FeatureType.Slot`: the values of a dimension and
-  its slot order.
+* `Minimalist.FeatureType.Value`: the values of a dimension.
 * `Minimalist.FeatureVal`: a dimension with a value.
 * `Minimalist.FeatureBundle`: a checking slot at each dimension.
 * `Minimalist.FeatureBundle.agreement`: the agreement bundle of a checking bundle.
@@ -123,22 +122,6 @@ instance (t : FeatureType) : Repr t.Value := by
   | agr d => cases d <;> exact inferInstance
   | _ => exact inferInstance
 
-/-- The slot order of a dimension: the flat slot of its values. -/
-abbrev Slot (t : FeatureType) : Type := Flat t.Value
-
-/-- A value of a dimension as a slot. -/
-def Slot.ofValue (t : FeatureType) (v : t.Value) : t.Slot := Flat.some v
-
-/-- The value a slot holds, if it holds one. -/
-def Slot.value? (t : FeatureType) (x : t.Slot) : Option t.Value := x
-
-/-- Unification in the slot order of a dimension, `⊤` where it fails. -/
-def Slot.unify (t : FeatureType) : t.Slot → t.Slot → WithTop t.Slot := Flat.unify
-
-theorem Slot.isLUB_unify (t : FeatureType) (a b : t.Slot) :
-    IsLUB ({↑a, ↑b} : Set (WithTop t.Slot)) (Slot.unify t a b) :=
-  Flat.isLUB_unify a b
-
 end FeatureType
 
 /-- A dimension with a value, written `⟨.number, .singular⟩`. -/
@@ -146,70 +129,68 @@ abbrev FeatureVal := Σ t : FeatureType, t.Value
 
 /-! ### Feature bundles -/
 
-/-- A checking slot at each dimension, over the dimension's slot order. -/
-abbrev FeatureBundle := (t : FeatureType) → FeatureSlot t.Slot
+/-- A checking slot at each dimension, over the dimension's values. -/
+abbrev FeatureBundle := (t : FeatureType) → FeatureSlot t.Value
 
 namespace FeatureBundle
 
 /-- The bundle valued `v` at `t` and absent elsewhere. -/
 def single (t : FeatureType) (v : t.Value) : FeatureBundle :=
-  Function.update (⊥ : FeatureBundle) t ↑(FeatureType.Slot.ofValue t v)
+  Function.update (⊥ : FeatureBundle) t (.valued v)
 
 @[simp] theorem single_self (t : FeatureType) (v : t.Value) :
-    single t v t = ↑(FeatureType.Slot.ofValue t v) := by
+    single t v t = .valued v := by
   simp [single]
 
 /-- The bundle with the slots in `l`, absent elsewhere. An earlier entry of `l` overrides a later
 one at the same dimension. -/
-def ofList (l : List (Σ t : FeatureType, FeatureSlot t.Slot)) : FeatureBundle :=
+def ofList (l : List (Σ t : FeatureType, FeatureSlot t.Value)) : FeatureBundle :=
   l.foldr (fun p b ↦ Function.update b p.1 p.2) ⊥
 
 @[simp] theorem ofList_nil : ofList [] = ⊥ := rfl
 
 /-- The valued features of a bundle, in the order of `FeatureType.all`. -/
 def valued (b : FeatureBundle) : List FeatureVal :=
-  FeatureType.all.filterMap fun t ↦ (FeatureType.Slot.value? t ((b t).unbotD ⊥)).map (⟨t, ·⟩)
+  FeatureType.all.filterMap fun t ↦ (b t).value?.map (⟨t, ·⟩)
 
 /-- The default bundle is absent everywhere. -/
 instance : Inhabited FeatureBundle := ⟨⊥⟩
 
 instance : DecidableEq FeatureBundle :=
-  inferInstanceAs (DecidableEq ((t : FeatureType) → FeatureSlot t.Slot))
+  inferInstanceAs (DecidableEq ((t : FeatureType) → FeatureSlot t.Value))
 
 /-- A bundle is printed as its slots that are not absent. Structures with a bundle field rely on
 this instance to derive `Repr`. -/
 instance : Repr FeatureBundle where
   reprPrec fb _ :=
     repr <| FeatureType.all.filterMap fun t ↦
-      if fb t = ⊥ then none
-      else some (reprStr t, reprStr (FeatureType.Slot.value? t ((fb t).unbotD ⊥)))
+      if fb t = .absent then none else some (reprStr t, reprStr (fb t).value?)
 
 /-! ### Agreement bundles -/
 
 /-- The agreement bundle of a checking bundle, with no value at a feature that is absent or
 unvalued. -/
-def agreement (b : FeatureBundle) : Agreement.Features :=
-  fun d ↦ (b (.agr d)).unbotD (⊥ : Flat d.Value)
+def agreement (b : FeatureBundle) : Agreement.Features := fun d ↦ (b (.agr d)).value?
 
 @[simp] theorem agreement_apply (b : FeatureBundle) (d : Agreement.Feature) :
-    b.agreement d = (b (.agr d)).unbotD (⊥ : Flat d.Value) := rfl
+    b.agreement d = (b (.agr d)).value? := rfl
 
 /-- An agreement bundle as a checking bundle, absent wherever it is unspecified. -/
 def ofAgreement (c : Agreement.Features) : FeatureBundle
-  | .agr d => FeatureSlot.ofSlot (β := Flat d.Value) (c d)
+  | .agr d => .ofOption (c d)
   | _ => ⊥
 
 @[simp] theorem ofAgreement_agr (c : Agreement.Features) (d : Agreement.Feature) :
-    ofAgreement c (.agr d) = FeatureSlot.ofSlot (β := Flat d.Value) (c d) := rfl
+    ofAgreement c (.agr d) = .ofOption (c d) := rfl
 
 /-- A checking bundle made from an agreement bundle has that agreement bundle. -/
 @[simp] theorem agreement_ofAgreement (c : Agreement.Features) : (ofAgreement c).agreement = c :=
-  funext fun d ↦ FeatureSlot.unbotD_ofSlot (β := Flat d.Value) (c d)
+  funext fun d ↦ FeatureSlot.value?_ofOption (c d)
 
 theorem agreement_update_agr (b : FeatureBundle) (d : Agreement.Feature)
-    (s : FeatureSlot (FeatureType.agr d).Slot) :
+    (s : FeatureSlot (FeatureType.agr d).Value) :
     agreement (Function.update b (.agr d) s) =
-      Function.update b.agreement d (s.unbotD (⊥ : Flat d.Value)) := by
+      Function.update b.agreement d s.value? := by
   funext d'
   rcases eq_or_ne d' d with rfl | hd
   · simp

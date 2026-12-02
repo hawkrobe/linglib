@@ -114,7 +114,7 @@ example : ¬ ∃ t, ({.dependent} : Set CaseCategory) = Set.Ici t := fun h ↦ b
 
 /-! ### The controller of agreement -/
 
-variable {α : Type*} (t : CaseCategory) (s : α → FeatureSlot (Flat (Case × Mechanism)))
+variable {α : Type*} (t : CaseCategory) (s : α → FeatureSlot (Case × Mechanism))
 
 /-- A noun phrase is accessible, in a language whose least accessible category is `t`, when the
 category of its case is at least `t`. -/

@@ -32,7 +32,7 @@ namespace Minimalist
 namespace FeatureBundle
 
 /-- The bundle of a nominal with φ-cell `c` and case slot `k`. -/
-def nominal (c : Agreement.Features) (k : FeatureSlot (Flat Case)) : FeatureBundle :=
+def nominal (c : Agreement.Features) (k : FeatureSlot Case) : FeatureBundle :=
   Function.update (ofAgreement c) .case k
 
 /-- A bundle is active when its case slot is unvalued. -/
@@ -40,7 +40,7 @@ def IsActive (b : FeatureBundle) : Prop := b .case = .unvalued
 
 instance (b : FeatureBundle) : Decidable b.IsActive := inferInstanceAs (Decidable (_ = _))
 
-variable {c : Agreement.Features} {k : FeatureSlot (Flat Case)}
+variable {c : Agreement.Features} {k : FeatureSlot Case}
 
 @[simp] theorem nominal_case : nominal c k .case = k := Function.update_self ..
 
@@ -48,10 +48,10 @@ variable {c : Agreement.Features} {k : FeatureSlot (Flat Case)}
   simp [IsActive]
 
 @[simp] theorem agreement_nominal :
-    (nominal c k).agreement = Function.update c .case (k.unbotD (⊥ : Flat Case)) := by
+    (nominal c k).agreement = Function.update c .case k.value? := by
   rw [nominal, agreement_update_agr, agreement_ofAgreement]
 
-theorem update_case_nominal (k' : FeatureSlot (Flat Case)) :
+theorem update_case_nominal (k' : FeatureSlot Case) :
     Function.update (nominal c k) .case k' = nominal c k' :=
   Function.update_idem ..
 
