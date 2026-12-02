@@ -100,6 +100,19 @@ theorem forall_hasStrongestTrueAnswer_iff_setOf_le_mem :
       ∀ w, {v | v ≤[H] w} ∈ H := by
   simp only [hasStrongestTrueAnswer_iff, weakAnswer_eq_setOf_le]
 
+/-- The weak answer of the negated members at `w` is the set of worlds at or above `w` in the order
+`H` induces. -/
+theorem weakAnswer_image_compl_eq_setOf_le : weakAnswer (compl '' H) w = {v | w ≤[H] v} := by
+  ext v
+  rw [mem_weakAnswer, Set.forall_mem_image]
+  exact (forall₂_congr fun p _ ↦ not_imp_not).trans (Preorder.ofLowerSets_le_iff H w v).symm
+
+/-- Dayal's presupposition holds of the negated members at every world just in case the complement
+of every principal upper set of the order `H` induces is a member of `H`. -/
+theorem forall_hasStrongestTrueAnswer_image_compl_iff :
+    (∀ w, HasStrongestTrueAnswer (compl '' H) w) ↔ ∀ w, {v | w ≤[H] v}ᶜ ∈ H := by
+  simp only [hasStrongestTrueAnswer_iff, weakAnswer_image_compl_eq_setOf_le, Set.mem_compl_image]
+
 /-- A Hamblin set is the family of principal lower sets of the order it induces just in case
 Dayal's presupposition holds everywhere and every member is the strongest true answer at some
 world. -/
@@ -140,6 +153,59 @@ theorem presupposition_pair_compl (p : Set W) : presupposition {p, pᶜ} = Set.u
   rw [presupposition_eq_sUnion, Set.sUnion_pair, Set.union_compl_self]
   rintro a (rfl | rfl) b (rfl | rfl) hab
   exacts [absurd rfl hab, disjoint_compl_right, disjoint_compl_left, absurd rfl hab]
+
+/-! ### Pulling back along a map of worlds
+
+A map `f : V → W` of worlds pulls a Hamblin set over `W` back to one over `V`, with members the
+preimages. Its true members at `v` are the preimages of the true members at `f v`, and when `f` is
+surjective the preimage keeps the entailments among them, so strongest and minimal true members
+correspond. -/
+
+section Preimage
+
+variable {V : Type*} {H : Set (Set W)} {f : V → W} {v : V} {p : Set W}
+
+theorem karttunen_image_preimage (H : Set (Set W)) (f : V → W) (v : V) :
+    karttunen ((f ⁻¹' ·) '' H) v = (f ⁻¹' ·) '' karttunen H (f v) := by
+  ext p
+  constructor
+  · rintro ⟨⟨q, hq, rfl⟩, hv⟩
+    exact ⟨q, ⟨hq, hv⟩, rfl⟩
+  · rintro ⟨q, ⟨hq, hv⟩, rfl⟩
+    exact ⟨⟨q, hq, rfl⟩, hv⟩
+
+theorem isStrongestTrueAnswer_image_preimage (hf : Function.Surjective f) :
+    IsStrongestTrueAnswer ((f ⁻¹' ·) '' H) v (f ⁻¹' p) ↔ IsStrongestTrueAnswer H (f v) p := by
+  constructor
+  · rintro ⟨⟨⟨q, hq, hqp⟩, hv⟩, hmin⟩
+    obtain rfl := Set.preimage_injective.2 hf hqp
+    exact ⟨⟨hq, hv⟩, fun r hr ↦ hf.preimage_subset_preimage_iff.1 (hmin ⟨⟨r, hr.1, rfl⟩, hr.2⟩)⟩
+  · rintro ⟨⟨hp, hv⟩, hmin⟩
+    refine ⟨⟨⟨p, hp, rfl⟩, hv⟩, ?_⟩
+    rintro _ ⟨⟨r, hr, rfl⟩, hvr⟩
+    exact Set.preimage_mono (hmin ⟨hr, hvr⟩)
+
+/-- Dayal's presupposition holds of the pulled-back Hamblin set at `v` just in case it holds of
+the original at `f v`. -/
+theorem hasStrongestTrueAnswer_image_preimage (hf : Function.Surjective f) :
+    HasStrongestTrueAnswer ((f ⁻¹' ·) '' H) v ↔ HasStrongestTrueAnswer H (f v) := by
+  constructor
+  · rintro ⟨_, hp⟩
+    obtain ⟨⟨p, -, rfl⟩, -⟩ := id hp.1
+    exact ⟨p, (isStrongestTrueAnswer_image_preimage hf).1 hp⟩
+  · rintro ⟨p, hp⟩
+    exact ⟨_, (isStrongestTrueAnswer_image_preimage hf).2 hp⟩
+
+theorem minimal_mem_karttunen_image_preimage (hf : Function.Surjective f) :
+    Minimal (· ∈ karttunen ((f ⁻¹' ·) '' H) v) (f ⁻¹' p) ↔
+      Minimal (· ∈ karttunen H (f v)) p := by
+  rw [karttunen_image_preimage]
+  let e : Set W ↪o Set V :=
+    ⟨⟨(f ⁻¹' ·), Set.preimage_injective.2 hf⟩, hf.preimage_subset_preimage_iff⟩
+  exact ⟨fun h ↦ (e.minimal_mem_image_iff (e.injective.mem_set_image.1 h.1)).1 h,
+    fun h ↦ (e.minimal_mem_image_iff h.1).2 h⟩
+
+end Preimage
 
 /-! ### Topical properties
 

@@ -52,6 +52,12 @@ variable {Q Q' : Quantifier α}
 theorem QuantityInvariant.compl (h : Q.QuantityInvariant) : Qᶜ.QuantityInvariant :=
   fun σ B ↦ not_congr (h σ B)
 
+theorem QuantityInvariant.innerNeg (h : Q.QuantityInvariant) : Q.innerNeg.QuantityInvariant :=
+  fun σ B ↦ h σ Bᶜ
+
+theorem QuantityInvariant.dual (h : Q.QuantityInvariant) : Q.dual.QuantityInvariant :=
+  h.innerNeg.compl
+
 theorem QuantityInvariant.inf (h : Q.QuantityInvariant) (h' : Q'.QuantityInvariant) :
     (Q ⊓ Q').QuantityInvariant :=
   fun σ B ↦ and_congr (h σ B) (h' σ B)
