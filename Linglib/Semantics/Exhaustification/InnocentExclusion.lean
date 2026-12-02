@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Coloops
 public import Linglib.Core.Order.Minimal
 public import Linglib.Semantics.Exhaustification.MinimalWorlds
 public import Linglib.Semantics.Exhaustification.Basic
@@ -62,7 +63,7 @@ def IsConsistentExclusion (X : Set (Set World)) : Prop :=
 
 /-- The innocently excludable alternatives are those in every maximal consistent exclusion. -/
 def IE : Set (Set World) :=
-  {a ∈ ALT | ∀ X, Maximal (IsConsistentExclusion ALT φ) X → a ∈ X}
+  coloops (fun X ↦ (φ \ ⋃₀ X).Nonempty) ALT
 
 /-- The innocent-exclusion exhaustifier asserts the prejacent and denies every innocently
 excludable alternative. -/

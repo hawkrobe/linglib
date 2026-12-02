@@ -57,7 +57,7 @@ def IsConsistentInclusion (R : Set (Set World)) : Prop :=
 
 /-- The innocently includable alternatives are those in every maximal consistent inclusion. -/
 def II : Set (Set World) :=
-  {a ∈ ALT | ∀ R, Maximal (IsConsistentInclusion ALT φ) R → a ∈ R}
+  Set.coloops (fun R ↦ (exhᴵᴱ ALT φ ∩ ⋂₀ R).Nonempty) ALT
 
 /-- `exhII ALT φ` asserts the prejacent, denies the innocently excludable alternatives and
 asserts the innocently includable ones. -/
@@ -94,34 +94,13 @@ section SecondRound
 
 variable {ALT φ} {R : Set (Set World)} {a : Set World}
 
-theorem isConsistentInclusion_iff :
-    IsConsistentInclusion ALT φ R ↔
-      IsConsistentExclusion (compl '' ALT) (exhᴵᴱ ALT φ) (compl '' R) := by
-  rw [IsConsistentInclusion, IsConsistentExclusion,
-    Set.image_subset_image_iff compl_injective, ← Set.compl_sInter, sdiff_compl]
-
-theorem maximal_isConsistentInclusion_iff :
-    Maximal (IsConsistentInclusion ALT φ) R ↔
-      Maximal (IsConsistentExclusion (compl '' ALT) (exhᴵᴱ ALT φ)) (compl '' R) := by
-  constructor
-  · refine fun h ↦ ⟨isConsistentInclusion_iff.1 h.prop, fun X hX hRX ↦ ?_⟩
-    have := h.le_of_ge (y := compl '' X)
-      (isConsistentInclusion_iff.2 (by rwa [Set.compl_compl_image]))
-      (by rw [← Set.compl_compl_image R]; exact Set.image_mono hRX)
-    rw [← Set.compl_compl_image X]
-    exact Set.image_mono this
-  · refine fun h ↦ ⟨isConsistentInclusion_iff.2 h.prop, fun S hS hRS ↦ ?_⟩
-    exact (Set.image_subset_image_iff compl_injective).1
-      (h.le_of_ge (isConsistentInclusion_iff.1 hS) (Set.image_mono hRS))
-
 /-- An alternative is innocently includable just in case its complement is innocently excludable
 in the second round, over the complemented alternatives and the exhaustified prejacent. -/
 theorem mem_II_iff_compl_mem_IE :
     a ∈ II ALT φ ↔ aᶜ ∈ IE (compl '' ALT) (exhᴵᴱ ALT φ) := by
-  refine and_congr (compl_injective.mem_set_image).symm ⟨fun h X hX ↦ ?_, fun h R hR ↦ ?_⟩
-  · exact (Set.mem_compl_image _ _).1
-      (h (compl '' X) (maximal_isConsistentInclusion_iff.2 (by rwa [Set.compl_compl_image])))
-  · exact (compl_injective.mem_set_image).1 (h _ (maximal_isConsistentInclusion_iff.1 hR))
+  rw [IE, Set.coloops_image compl_injective, compl_injective.mem_set_image]
+  simp only [← Set.compl_sInter, sdiff_compl]
+  rfl
 
 /-- Exhaustification with innocent inclusion is innocent exclusion applied twice, the second
 time over the complemented alternatives. -/
