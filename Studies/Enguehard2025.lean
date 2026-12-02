@@ -3,26 +3,28 @@ module
 public import Studies.Fox2018
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.Invariance
-public import Mathlib.Order.UpperLower.Basic
+public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Tactic.TFAE
 public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Enguehard (2025): Upward monotonicity and the strongest answer condition
 
-Enguehard traces the prevalence of upward-monotone logical words to exhaustification. A set of
-alternatives is strongly stable when every world has a strongest true member, which for finitely
-many alternatives holds exactly when [exhaustifying the non-dominated ones yields the partition
-they induce](##Enguehard2025.tfae_stronglyStable). Weak stability of symmetric alternatives and
-their negations [leaves only *every* and
-*some*](##Enguehard2025.mem_every_some_of_bilaterallyWeaklyStable), strong stability of a
-lexicon's determiner sentences and their negations [makes every determiner monotone in its
-scope](##Enguehard2025.scopeMonotone_of_bilaterallyStronglyStable), and among proper clones it
-[singles out the upward-monotone
-functions](##Enguehard2025.bilaterallyStronglyStable_iff_eq_isUpperSet).
-The messages a pragmatic speaker can choose as the prior varies [are the minimal true
-ones](##Enguehard2025.exists_prior_iff_minimal), so that weak stability [is Bar-Lev and Katzir's
-communicative stability](##Enguehard2025.weaklyStable_iff_isOptimal).
+A set `A` of alternatives is *strongly stable* when at every world some member true there entails
+every member true there, and *bilaterally* strongly stable when the set `{φᶜ | φ ∈ A}` of negations
+is strongly stable too. It is *weakly stable* over a set of atoms when at every world it has such a
+strongest true member or every minimal true member is an atom.
+
+Finitely many alternatives are strongly stable exactly when exhaustifying the ones that are not
+dominated yields the partition they induce. When the worlds are the valuations of atoms and the
+atoms are alternatives, stability restricts the Boolean functions that the other alternatives
+express. Symmetric functions that are bilaterally weakly stable are the universal and the
+existential quantifier over the atoms. Bilateral strong stability of the sentences of conservative,
+quantity-invariant determiners makes each determiner monotone in its scope, and among the proper
+clones it holds of the upward-monotone functions only. For a speaker who maximizes the literal
+listener's posterior, the messages optimal under some prior are those whose meaning is minimal
+among the true ones, so weak stability is Bar-Lev and Katzir's communicative stability: the choice
+of a non-atomic message does not depend on the prior.
 
 ## Implementation notes
 
@@ -40,8 +42,8 @@ communicative stability](##Enguehard2025.weaklyStable_iff_isOptimal).
 * The paper compares strong stability with the condition of a 2020 manuscript of Fox's, that
   exhaustification yield exactly the induced partition rather than contain it. Fox's 2018 paper
   states the same condition, Question Partition Matching, so the comparison runs through
-  `Fox2018.QPM`: the monotone propositions over two atoms are strongly stable but [fail
-  it](##Enguehard2025.not_qpm_isUpperSet).
+  `Fox2018.QPM`, taken with the basic exhaustifier: under it the monotone propositions over two
+  atoms are strongly stable and do not satisfy the matching condition.
 * A symmetric proposition is one that, read as a quantifier over the atoms, is
   `Quantifier.QuantityInvariant`, Mostowski's invariance and the counterpart of Keenan and Stavi's
   logicality for one argument. A projectively symmetric one lives on a set of atoms and is
@@ -290,15 +292,23 @@ theorem not_stronglyStable_pair :
   · exact absurd (hmin ⟨Or.inl rfl, mem_univ 0⟩ (show ({1} : Set (Fin 2)) ∈ {I | 1 ∈ I} from rfl))
       (by simp)
 
--- (27): the upward-monotone propositions are bilaterally strongly stable, `Ici w` the strongest
--- true and `(Iic w)ᶜ` the weakest false one at `w`
-theorem bilaterallyStronglyStable_isUpperSet {P : Type*} [Preorder P] :
-    BilaterallyStronglyStable {φ : Set P | IsUpperSet φ} := by
-  refine ⟨fun w ↦ ⟨Ici w, ⟨IsUpperSet.Ici w, mem_Ici.2 le_rfl⟩, fun φ ⟨hφ, hw⟩ v hv ↦ hφ hv hw⟩,
-    fun w ↦ ⟨(Iic w)ᶜᶜ, ⟨⟨(Iic w)ᶜ, (IsLowerSet.Iic w).compl, rfl⟩, by simp⟩, ?_⟩⟩
+-- upward-monotone alternatives that include every principal upper set and the complement of every
+-- principal lower set are bilaterally strongly stable, `Ici w` the strongest true and `(Iic w)ᶜ`
+-- the weakest false one at `w`
+theorem bilaterallyStronglyStable_of_Ici_mem {P : Type*} [Preorder P] {A : Set (Set P)}
+    (hup : ∀ φ ∈ A, IsUpperSet φ) (hI : ∀ w, Ici w ∈ A) (hD : ∀ w, (Iic w)ᶜ ∈ A) :
+    BilaterallyStronglyStable A := by
+  refine ⟨fun w ↦ ⟨Ici w, ⟨hI w, mem_Ici.2 le_rfl⟩, fun φ ⟨hφ, hw⟩ v hv ↦ hup φ hφ hv hw⟩,
+    fun w ↦ ⟨(Iic w)ᶜᶜ, ⟨⟨(Iic w)ᶜ, hD w, rfl⟩, by simp⟩, ?_⟩⟩
   rintro _ ⟨⟨φ, hφ, rfl⟩, hw⟩ v hv
   simp only [compl_compl, mem_Iic] at hv
-  exact fun hvφ ↦ hw (hφ hv hvφ)
+  exact fun hvφ ↦ hw (hup φ hφ hv hvφ)
+
+-- (27): the upward-monotone propositions are bilaterally strongly stable
+theorem bilaterallyStronglyStable_isUpperSet {P : Type*} [Preorder P] :
+    BilaterallyStronglyStable {φ : Set P | IsUpperSet φ} :=
+  bilaterallyStronglyStable_of_Ici_mem (fun _ h ↦ h) IsUpperSet.Ici
+    fun w ↦ (IsLowerSet.Iic w).compl
 
 -- fn. 24: the monotone propositions over two atoms fail [fox-2018]'s matching condition, since the
 -- dominated `p ∨ q` exhaustifies to no cell
@@ -814,24 +824,39 @@ private theorem inter_eq_empty_of_atom_subset (hJ : LivesOn (· ∈ φ) J)
 
 end Projective
 
+-- at a nonempty `I` the strongest true member is the conjunction `Ici I`
+private theorem Ici_mem_of_isProjectivelySymmetric {A : Set (Set (Set ι))}
+    (hat : ∀ i, {I | i ∈ I} ∈ A) (hps : ∀ φ ∈ A, IsProjectivelySymmetric φ)
+    (h : StronglyStable A) (I : Set ι) (hI : I.Nonempty) :
+    Ici I ∈ A ∧ ∀ ψ ∈ A, I ∈ ψ → Ici I ⊆ ψ := by
+  obtain ⟨k, hk⟩ := hI
+  obtain ⟨σ, ⟨hσ, hIσ⟩, hmin⟩ := h I
+  obtain ⟨J, hJ, hinv⟩ := hps σ hσ
+  obtain rfl : J = I := subset_antisymm
+    (subset_of_subset_atom hJ hinv (hmin ⟨hat k, hk⟩) hIσ).2
+    fun i hi ↦ (subset_of_subset_atom hJ hinv (hmin ⟨hat i, hi⟩) hIσ).1
+  have hσJ : σ = Ici J := subset_antisymm
+    (fun B hB ↦ mem_Ici.2 (subset_of_subset_atom hJ hinv (hmin ⟨hat k, hk⟩) hB).2)
+    fun B hB ↦ (hJ B).2 (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
+  exact ⟨hσJ ▸ hσ, fun ψ hψ hJψ ↦ hσJ ▸ hmin ⟨hψ, hJψ⟩⟩
+
+-- (37a): the conjunctions of atoms are alternatives, and every alternative that entails the
+-- disjunction of all atoms is upward monotone
+theorem isUpperSet_of_stronglyStable {A : Set (Set (Set ι))}
+    (hat : ∀ i, {I | i ∈ I} ∈ A) (hps : ∀ φ ∈ A, IsProjectivelySymmetric φ)
+    (h : StronglyStable A) :
+    (∀ I : Set ι, I.Nonempty → Ici I ∈ A) ∧ ∀ φ ∈ A, ∅ ∉ φ → IsUpperSet φ :=
+  ⟨fun I hI ↦ (Ici_mem_of_isProjectivelySymmetric hat hps h I hI).1, fun φ hφ h0 I _ hIJ hI ↦
+    (Ici_mem_of_isProjectivelySymmetric hat hps h I
+      (nonempty_iff_ne_empty.2 fun hI0 ↦ h0 (hI0 ▸ hI))).2 φ hφ hI hIJ⟩
+
 -- (37b), for at least two atoms: the conjunctions and disjunctions of atoms are
 -- alternatives, and every alternative is upward monotone
 theorem isUpperSet_of_bilaterallyStronglyStable [Nontrivial ι] {A : Set (Set (Set ι))}
     (hat : ∀ i, {I | i ∈ I} ∈ A) (hps : ∀ φ ∈ A, IsProjectivelySymmetric φ)
     (h : BilaterallyStronglyStable A) :
     (∀ I, Ici I ∈ A) ∧ (∀ I, (Iic I)ᶜ ∈ A) ∧ ∀ φ ∈ A, IsUpperSet φ := by
-  -- at a nonempty `I` the strongest true member is the conjunction `Ici I`
-  have hsta : ∀ I : Set ι, I.Nonempty → Ici I ∈ A ∧ ∀ ψ ∈ A, I ∈ ψ → Ici I ⊆ ψ := by
-    intro I ⟨k, hk⟩
-    obtain ⟨σ, ⟨hσ, hIσ⟩, hmin⟩ := h.1 I
-    obtain ⟨J, hJ, hinv⟩ := hps σ hσ
-    obtain rfl : J = I := subset_antisymm
-      (subset_of_subset_atom hJ hinv (hmin ⟨hat k, hk⟩) hIσ).2
-      fun i hi ↦ (subset_of_subset_atom hJ hinv (hmin ⟨hat i, hi⟩) hIσ).1
-    have hσJ : σ = Ici J := subset_antisymm
-      (fun B hB ↦ mem_Ici.2 (subset_of_subset_atom hJ hinv (hmin ⟨hat k, hk⟩) hB).2)
-      fun B hB ↦ (hJ B).2 (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
-    exact ⟨hσJ ▸ hσ, fun ψ hψ hJψ ↦ hσJ ▸ hmin ⟨hψ, hJψ⟩⟩
+  have hsta := Ici_mem_of_isProjectivelySymmetric hat hps h.1
   -- at `I ≠ univ` the weakest false member is the disjunction `(Iic I)ᶜ`
   have hwfa : ∀ I : Set ι, I ≠ univ → (Iic I)ᶜ ∈ A ∧ ∀ ψ ∈ A, I ∉ ψ → ψ ⊆ (Iic I)ᶜ := by
     intro I hI
@@ -925,11 +950,8 @@ theorem bilaterallyStronglyStable_of_scopeMonotone {D : Set (Det ι)} (he : Det.
       exact Det.scopeMonotone_iff_isUpperSet.1 (hM d hd) A
   have hsome : ∀ w : Set ι, {B | Det.some wᶜ B} = (Iic w)ᶜ := fun w ↦ ext fun B ↦ by
     simp [Det.some, not_subset, Set.Nonempty, and_comm]
-  refine ⟨fun w ↦ ⟨Ici w, ⟨.inr (mem_biUnion he ⟨w, rfl⟩), mem_Ici.2 le_rfl⟩,
-    fun ψ ⟨hψ, hwψ⟩ B hB ↦ hup ψ hψ hB hwψ⟩, fun w ↦ ⟨(Iic w)ᶜᶜ,
-    ⟨⟨(Iic w)ᶜ, .inr (mem_biUnion hs ⟨wᶜ, hsome w⟩), rfl⟩, by simp⟩, ?_⟩⟩
-  rintro _ ⟨⟨χ, hχ, rfl⟩, hwχ⟩ B hB hBχ
-  exact hwχ (hup χ hχ (by simpa using hB) hBχ)
+  exact bilaterallyStronglyStable_of_Ici_mem hup (fun w ↦ .inr (mem_biUnion he ⟨w, rfl⟩))
+    fun w ↦ .inr (mem_biUnion hs ⟨wᶜ, hsome w⟩)
 
 -- *no* breaks it
 theorem not_bilaterallyStronglyStable_every_some_no [Nontrivial ι] :
@@ -1167,10 +1189,7 @@ theorem bilaterallyStronglyStable_iff_eq_isUpperSet {F : ∀ n : ℕ, Set (Set (
     have := compl_Iic_mem (hF.atom_mem n) (hup n hn) (h n hn).2 univ
     rwa [show (Iic (univ : Set (Fin n)))ᶜ = ∅ from (congrArg compl Iic_top).trans compl_univ]
       at this
-  have hφ' : φ = ⋃₀ (Ici '' φ) := ext fun J ↦
-    ⟨fun hJ ↦ ⟨Ici J, mem_image_of_mem _ hJ, mem_Ici.2 le_rfl⟩,
-      fun ⟨_, ⟨I, hI, rfl⟩, hIJ⟩ ↦ hφ hIJ hI⟩
-  rw [hφ']
+  rw [← IsUpperSet.upperClosure hφ, coe_upperClosure, ← sUnion_image]
   exact sUnion_mem h0 hu (toFinite _) (image_subset_iff.2 fun I _ ↦
     Ici_mem (hF.atom_mem n) (hup n hn) (h n hn).1 I)
 
