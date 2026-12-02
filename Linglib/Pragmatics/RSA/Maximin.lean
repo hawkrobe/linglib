@@ -38,9 +38,9 @@ geometric mean. She produces the utterances that speaker produces, and is that
 speaker when her belief is a point mass, but she depends on her belief only through the states
 it entertains, not through their probabilities. -/
 
-private theorem essInf_ne_top [Countable W] {β ν : Measure W} [IsFiniteMeasure ν]
-    (hβ : ∃ w, β {w} ≠ 0) : essInf (fun w ↦ ν {w}) β ≠ ∞ :=
-  let ⟨w, hw⟩ := hβ
+private theorem essInf_ne_top [Countable W] (β ν : Measure W) [NeZero β] [IsFiniteMeasure ν] :
+    essInf (fun w ↦ ν {w}) β ≠ ∞ :=
+  let ⟨w, hw⟩ := β.exists_measure_singleton_ne_zero
   ne_top_of_le_ne_top (measure_ne_top ν {w}) (ae_iff_of_countable.1 ae_essInf_le w hw)
 
 /-- On a finite space the essential infimum is attained at a point of positive mass, so it
@@ -123,27 +123,28 @@ variable [Fintype W] [∀ u, IsFiniteMeasure (L u)]
 
 /-- The MaxiMin speaker never produces an utterance whose listener rules out a state she
 entertains. -/
-theorem maximinSpeaker_apply_singleton_eq_zero_iff (hα : 0 < α) (hb : ∃ w, b o {w} ≠ 0) :
+theorem maximinSpeaker_apply_singleton_eq_zero_iff [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
   rw [maximinSpeaker_apply_singleton, ENNReal.div_eq_zero_iff,
     or_iff_left (ENNReal.sum_ne_top.2 fun _ _ ↦
-      ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (essInf_ne_top hb) _),
+      ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (essInf_ne_top _ _) _),
     mul_eq_zero, or_iff_left (ENNReal.ofReal_exp_ne_zero _), ENNReal.rpow_eq_zero_iff_of_pos hα,
     essInf_eq_zero_iff]
 
 /-- The MaxiMin speaker produces exactly the utterances the expected-utility speaker produces. -/
-theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [IsFiniteMeasure (b o)] (hα : 0 < α)
-    (hb : ∃ w, b o {w} ≠ 0) : maximinSpeaker α C L b o {u} = 0 ↔ speaker α C L b o {u} = 0 := by
-  rw [maximinSpeaker_apply_singleton_eq_zero_iff hα hb, speaker_apply_singleton_eq_zero_iff hα]
+theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [IsFiniteMeasure (b o)]
+    [NeZero (b o)] (hα : 0 < α) :
+    maximinSpeaker α C L b o {u} = 0 ↔ speaker α C L b o {u} = 0 := by
+  rw [maximinSpeaker_apply_singleton_eq_zero_iff hα, speaker_apply_singleton_eq_zero_iff hα]
 
 /-- Of two utterances the MaxiMin speaker prefers the one of greater weight; the normalization
 cancels. -/
-theorem maximinSpeaker_real_singleton_lt_iff (hα : 0 ≤ α) (hb : ∃ w, b o {w} ≠ 0) {u u' : U} :
+theorem maximinSpeaker_real_singleton_lt_iff [NeZero (b o)] (hα : 0 ≤ α) {u u' : U} :
     (maximinSpeaker α C L b o).real {u} < (maximinSpeaker α C L b o).real {u'} ↔
       essInf (fun w ↦ L u {w}) (b o) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) <
         essInf (fun w ↦ L u' {w}) (b o) ^ α * ENNReal.ofReal (Real.exp (-(α * C u'))) :=
   maximinSpeaker_eq_ofWeights α C L b ▸ Kernel.ofWeights_real_singleton_lt_iff o
-    fun _ ↦ ENNReal.rpow_mul_ofReal_exp_ne_top hα (essInf_ne_top hb) _
+    fun _ ↦ ENNReal.rpow_mul_ofReal_exp_ne_top hα (essInf_ne_top _ _) _
 
 end MaxiMin
 
@@ -170,14 +171,11 @@ variable [Fintype ι] [Fintype W] [Fintype U] [MeasurableSingletonClass U] [Coun
 
 /-- The MaxiMin speaker never uses an utterance that a parse her prior allows rules out at her
 state. -/
-theorem maximinSpeaker_parseListener_apply_singleton_eq_zero_iff (f : O → W) (hα : 0 < α)
-    (hν : ∃ i, ν {i} ≠ 0) :
+theorem maximinSpeaker_parseListener_apply_singleton_eq_zero_iff [SFinite ν] [NeZero ν]
+    (f : O → W) (hα : 0 < α) :
     maximinSpeaker α C (parseListener L) (fun o ↦ ν.prod (Measure.dirac (f o))) o {u} = 0 ↔
       ∃ i, ν {i} ≠ 0 ∧ L i u {f o} = 0 := by
-  obtain ⟨i, hi⟩ := hν
-  rw [maximinSpeaker_apply_singleton_eq_zero_iff (b := fun o ↦ ν.prod (Measure.dirac (f o))) hα
-      ⟨(i, f o), by rwa [Measure.prod_apply_singleton,
-        Measure.dirac_apply_of_mem rfl, mul_one]⟩,
+  rw [maximinSpeaker_apply_singleton_eq_zero_iff (b := fun o ↦ ν.prod (Measure.dirac (f o))) hα,
     exists_prod_dirac_parseListener_eq_zero_iff]
 
 end Parse

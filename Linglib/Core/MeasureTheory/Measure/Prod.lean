@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Real
 
 The product measure at a pair is the product of the masses of its coordinates, in `ℝ≥0∞` and on
 reals: mathlib's formula for a rectangle, stated on `{(a, b)}`, the simp normal form of
-`{a} ×ˢ {b}`. For a finite measure on `α × β` with `β` finite, the real mass of the first
+`{a} ×ˢ {b}`. A product of nonzero measures is nonzero. For a finite measure on `α × β` with `β` finite, the real mass of the first
 marginal at a point is the sum of the real masses of the pairs in its row, which mathlib has in
 `ℝ≥0∞`, and symmetrically for the second marginal. A measure on a countable product is
 absolutely continuous with respect to the product of its marginals.
@@ -36,6 +36,11 @@ theorem prod_apply_singleton (μ : Measure α) (ν : Measure β) [SFinite ν] (a
 theorem prod_real_singleton (μ : Measure α) (ν : Measure β) [SFinite ν] (a : α) (b : β) :
     (μ.prod ν).real {(a, b)} = μ.real {a} * ν.real {b} := by
   rw [← Set.singleton_prod_singleton, measureReal_prod_prod]
+
+instance prod.instNeZero (μ : Measure α) (ν : Measure β) [SFinite ν] [NeZero μ] [NeZero ν] :
+    NeZero (μ.prod ν) :=
+  ⟨fun h ↦ mul_ne_zero (measure_univ_ne_zero.2 (NeZero.ne μ)) (measure_univ_ne_zero.2 (NeZero.ne ν))
+    (by rw [← prod_prod, Set.univ_prod_univ, h]; rfl)⟩
 
 variable [MeasurableSingletonClass α] [MeasurableSingletonClass β] (ρ : Measure (α × β))
 
