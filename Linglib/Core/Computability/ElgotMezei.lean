@@ -28,7 +28,8 @@ are the composites of the two subsequential scans.
 * `Bimachine.comp`: a bimachine after a Mealy machine
 * `Bimachine.leftPass`, `Bimachine.rightPass`: the two Mealy passes of a bimachine
 * `GeneralizedBimachine.comp`: a generalized bimachine after a subsequential transducer
-* `GeneralizedBimachine.rightPass`: the right-to-left pass of a generalized bimachine
+* `GeneralizedBimachine.rightScan`, `GeneralizedBimachine.rightPass`: the right-to-left pass of a
+  generalized bimachine, before and after the final right block is placed
 
 ## Main results
 
@@ -48,8 +49,10 @@ The composition is direct, through the map-valued right state, where Mihov and S
 of two bimachines goes through a subset construction; two bimachines compose here by decomposing
 the first. Sakarovitch's decomposition has `Q × A` and `Q` in its intermediate alphabet and a first
 pass with a final function; marking with `L × α` alone keeps the first pass a Mealy machine, and the
-second pass of a generalized bimachine then remembers whether it has read anything, for the final
-right block.
+second pass of a generalized bimachine then reads the final right block off the first marked
+letter it meets, through `SubsequentialTransducer.prependOn`. The decomposition of a generalized
+bimachine is thereby that of its underlying bimachine, with the blocks reversed and the two final
+blocks added.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Bimachine`.
 
@@ -143,6 +146,12 @@ theorem run_eq_comp : B.run = B.rightPass.runRight ∘ B.leftPass.run := by
   funext xs
   simp [run, Mealy.runRight, Mealy.run]
 
+/-- The left state over a word is read off the last letter of the left-to-right pass. -/
+theorem getLast?_run_leftPass (xs : List α) :
+    ((B.leftPass.run xs).getLast?.elim B.lInit fun p ↦ B.lStep p.1 p.2) = B.lState xs := by
+  rcases List.eq_nil_or_concat xs with rfl | ⟨ys, a, rfl⟩ <;>
+    simp [Mealy.run, Mealy.runFrom_append, lState, lStateFrom_append]
+
 end Decomposition
 
 end Bimachine
@@ -209,39 +218,30 @@ section Decomposition
 
 variable (B : GeneralizedBimachine L R α β)
 
-/-- The right-to-left pass of a generalized bimachine, reading letters marked by
-`Bimachine.leftPass`, runs the right automaton and emits each block reversed. Its state is `none`
-until it reads a letter, when it emits the final right block. -/
-@[simps]
-def rightPass : SubsequentialTransducer (Option R) (L × α) β where
-  start := none
-  step r p := some (B.rStep (r.getD B.rInit) p.2)
-  output r p := (r.elim (B.finalRight (B.lStep p.1 p.2)) fun _ ↦ []).reverse
-    ++ (B.output p.1 p.2 (r.getD B.rInit)).reverse
-  finalOutput r := r.elim (B.finalLeft B.rInit ++ B.finalRight B.lInit).reverse
-    fun r ↦ (B.finalLeft r).reverse
+/-- The right automaton of a generalized bimachine as a transducer on letters marked by
+`Bimachine.leftPass`, emitting each block reversed and, at the end, the final left block. -/
+@[simps toMealy finalOutput]
+def rightScan : SubsequentialTransducer R (L × α) β where
+  toMealy := B.rightPass.map List.reverse
+  finalOutput r := (B.finalLeft r).reverse
 
-private theorem evalFrom_rightPass (l : L) (r : R) (xs : List α) :
-    B.rightPass.evalFrom (some r) (B.leftPass.runFrom l xs).reverse
-      = some (B.rStateFrom r xs) := by
-  induction xs generalizing l <;> simp [Mealy.evalFrom_append, *]
+/-- The right-to-left pass of a generalized bimachine is its right scan after the final right
+block, which is read off the first marked letter it meets. -/
+def rightPass : SubsequentialTransducer (Option R) (L × α) β :=
+  B.rightScan.prependOn fun o ↦ (B.finalRight (o.elim B.lInit fun p ↦ B.lStep p.1 p.2)).reverse
 
-private theorem emitted_rightPass (l : L) (r : R) (xs : List α) :
-    B.rightPass.emitted (some r) (B.leftPass.runFrom l xs).reverse
-      = (B.emitted l xs r).reverse := by
-  induction xs generalizing l <;>
-    simp [SubsequentialTransducer.emitted_append, evalFrom_rightPass, *]
+theorem run_rightScan_reverse_run_leftPass (xs : List α) :
+    B.rightScan.run (B.leftPass.run xs).reverse
+      = (B.finalLeft (B.rState xs) ++ B.emitted B.lInit xs B.rInit).reverse := by
+  simp [SubsequentialTransducer.run, SubsequentialTransducer.runFrom,
+    SubsequentialTransducer.emitted, Mealy.run, emitted, Bimachine.rState, List.reverse_flatten]
 
 /-- A generalized bimachine is its right-to-left pass after its left-to-right pass
 ([sakarovitch-2009] Prop. V.2.7). -/
 theorem run_eq_comp : B.run = B.rightPass.runRight ∘ B.leftPass.run := by
   funext xs
-  rcases List.eq_nil_or_concat xs with rfl | ⟨ys, a, rfl⟩
-  · simp [run, SubsequentialTransducer.runRight, Mealy.run]
-  · simp [run, Bimachine.lState, Bimachine.rState, SubsequentialTransducer.runRight,
-      SubsequentialTransducer.run, SubsequentialTransducer.runFrom, Mealy.run,
-      Mealy.runFrom_append, emitted_append, Bimachine.rStateFrom_append,
-      Bimachine.lStateFrom_append, evalFrom_rightPass, emitted_rightPass, -Bimachine.rState_cons]
+  simp [run, rightPass, SubsequentialTransducer.runRight, run_rightScan_reverse_run_leftPass,
+    B.getLast?_run_leftPass]
 
 end Decomposition
 

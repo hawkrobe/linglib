@@ -28,6 +28,7 @@ instance must be supplied for the finite-state class `IsMealyComputable`.
 * `Mealy.evalFrom`, `Mealy.eval`: the state reached after reading a word
 * `Mealy.run`, `Mealy.runRight`: the left-to-right and right-to-left passes
 * `Mealy.comp`: the cascade connection, computing the composite function
+* `Mealy.map`: a machine with a function applied to each output symbol
 * `Mealy.ofFn`: the single-state machine applying a fixed symbol map letter-wise
 * `Mealy.ofFlag`: the one-bit machine tracking whether an earlier symbol satisfies `p`
 * `Mealy.reindex`: an equivalence on states lifted to machines
@@ -224,6 +225,31 @@ def comp : Mealy (σ' × σ) α γ where
   funext xs; simp [run]
 
 end Comp
+
+/-! ### Maps of the output alphabet -/
+
+section Map
+
+variable {γ : Type*} (g : β → γ)
+
+/-- `T.map g` applies `g` to each symbol `T` emits. -/
+@[simps]
+def map : Mealy σ α γ where
+  start := T.start
+  step := T.step
+  output s a := g (T.output s a)
+
+@[simp] theorem evalFrom_map (s : σ) (xs : List α) : (T.map g).evalFrom s xs = T.evalFrom s xs :=
+  rfl
+
+@[simp] theorem runFrom_map (s : σ) (xs : List α) :
+    (T.map g).runFrom s xs = (T.runFrom s xs).map g := by
+  induction xs generalizing s <;> simp [*]
+
+@[simp] theorem run_map (xs : List α) : (T.map g).run xs = (T.run xs).map g :=
+  T.runFrom_map g T.start xs
+
+end Map
 
 /-! ### Letter-wise machines -/
 
