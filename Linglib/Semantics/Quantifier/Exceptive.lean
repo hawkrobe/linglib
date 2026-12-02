@@ -10,8 +10,8 @@ public import Mathlib.Order.Bounds.Basic
 An exceptive, as in *every student but John*, subtracts a set `C` from the restrictor `A` of a
 determiner denotation `Q`. This file defines two conditions on the subtraction at a scope `B`. It is
 restrictive when `Q (A \ C) B` holds and `Q A B` does not. The set `C` is the exception set when it
-is the least set `S` such that `Q (A \ S) B` holds. These are the semantics of the free exceptive
-and of the *but*-phrase in [von-fintel-1993].
+is the least set `S` such that `Q (A \ S) B` holds. These are von Fintel's semantics of the free
+exceptive and of the *but*-phrase.
 
 ## Main results
 
@@ -28,15 +28,13 @@ and of the *but*-phrase in [von-fintel-1993].
 
 Restrictor, scope and exception set are sets, so subtraction is `\`, inclusion `≤` and
 disjointness `Disjoint` of the Boolean algebra of sets, and `every R S` is definitionally
-`R ≤ S` (`every_iff_le`) and `no R S` definitionally `R ≤ Sᶜ` (`no_iff_le_compl`). The
-disjointness formulation of the uniqueness condition is equivalent to the definition only for
-an exception set within the restrictor, which the definition entails
-(`IsExceptionSet.le_restrictor`) and the formulation does not.
+`R ≤ S` and `no R S` definitionally `R ≤ Sᶜ`. The disjointness formulation of the uniqueness
+condition is equivalent to the definition only for an exception set within the restrictor, which
+the definition entails and the formulation does not.
 
 `Exhaustification.exh` denies the alternatives its prejacent does not entail, so under a
-left-upward-monotone determiner, where every smaller subtraction is entailed
-(`subtraction_anti`), exhaustification against the smaller subtractions changes nothing while
-`Restrictive` is contradictory.
+left-upward-monotone determiner, where every smaller subtraction is entailed, exhaustification
+against the smaller subtractions changes nothing while `Restrictive` is contradictory.
 
 ## References
 
@@ -75,18 +73,14 @@ namespace Restrictive
 theorem not_of_restrictorMonotone (hQ : RestrictorMonotone Q) : ¬ Restrictive Q A C B :=
   fun h ↦ h.not_apply (hQ B sdiff_le h.apply_sdiff)
 
-/-- Under a left-downward-monotone determiner, a restrictive subtraction stays restrictive when the
-subtracted set is enlarged. -/
 theorem mono (hQ : RestrictorAntitone Q) (h : Restrictive Q A C B) {C' : Set α}
     (hC : C ≤ C') : Restrictive Q A C' B :=
   ⟨hQ B (sdiff_le_sdiff_left hC) h.apply_sdiff, h.not_apply⟩
 
-/-- Under an intersective determiner, the set of a restrictive subtraction meets `A ∩ B`. -/
 theorem inter_nonempty (hQ : Q.Intersective) (h : Restrictive Q A C B) : (A ∩ B ∩ C).Nonempty :=
   Set.not_disjoint_iff_nonempty_inter.1 fun hd ↦
     h.not_apply ((hQ.sdiff_iff hd).mp h.apply_sdiff)
 
-/-- Under a co-intersective determiner, the set of a restrictive subtraction meets `A \ B`. -/
 theorem sdiff_nonempty (hQ : Q.CoIntersective) (h : Restrictive Q A C B) :
     ((A \ B) ∩ C).Nonempty :=
   Set.not_disjoint_iff_nonempty_inter.1 fun hd ↦
@@ -100,7 +94,6 @@ theorem unique (h : IsExceptionSet Q A C B) {C' : Set α} (h' : IsExceptionSet Q
     C = C' :=
   IsLeast.unique h h'
 
-/-- The exception set is contained in the restrictor. -/
 theorem le_restrictor (h : IsExceptionSet Q A C B) : C ≤ A :=
   (le_inf_iff.1 (h.2 (show Q (A \ (C ⊓ A)) B by rw [sdiff_inf_self_right]; exact h.1))).2
 
@@ -170,12 +163,10 @@ theorem restrictive_singleton_iff_minimal {a : α} :
     h (Set.ssubset_singleton_iff.2 rfl) (by rwa [Set.sdiff_empty])⟩
   rwa [Set.ssubset_singleton_iff.1 hS, Set.sdiff_empty] at hQ
 
-/-- With *every* the minimal verifying subtraction is the least, the exception set. -/
 theorem minimal_every_iff :
     Minimal (fun S ↦ every (A \ S) B) C ↔ IsExceptionSet every A C B :=
   (isExceptionSet_every A B).minimal_iff.trans (eq_comm.trans isExceptionSet_every_iff.symm)
 
-/-- With *no* the minimal verifying subtraction is the least, the exception set. -/
 theorem minimal_no_iff : Minimal (fun S ↦ no (A \ S) B) C ↔ IsExceptionSet no A C B :=
   (isExceptionSet_no A B).minimal_iff.trans (eq_comm.trans isExceptionSet_no_iff.symm)
 
@@ -187,8 +178,8 @@ open Exhaustification
 
 variable {W : Type*} {A B : W → Set α} {w : W}
 
-/-- The proposition that the quantification holds with `C` subtracted from the restrictor, for a
-restrictor and a scope that vary with the world. -/
+/-- `subtraction Q A B C` is the proposition that the quantification holds with `C` subtracted
+from the restrictor, for a restrictor and a scope that vary with the world. -/
 def subtraction (Q : Det α) (A B : W → Set α) (C : Set α) : Set W := {w | Q (A w \ C) (B w)}
 
 @[simp] theorem mem_subtraction : w ∈ subtraction Q A B C ↔ Q (A w \ C) (B w) := Iff.rfl
@@ -196,11 +187,9 @@ def subtraction (Q : Det α) (A B : W → Set α) (C : Set α) : Set W := {w | Q
 @[simp] theorem subtraction_empty : subtraction Q A B ∅ = {w | Q (A w) (B w)} := by
   simp only [subtraction, Set.sdiff_empty]
 
-/-- Under a left-downward-monotone determiner a larger subtraction is a weaker proposition. -/
 theorem subtraction_mono (hQ : RestrictorAntitone Q) : Monotone (subtraction Q A B) :=
   fun _ _ h w ↦ hQ (B w) (sdiff_le_sdiff_left h)
 
-/-- Under a left-upward-monotone determiner a larger subtraction is a stronger proposition. -/
 theorem subtraction_anti (hQ : RestrictorMonotone Q) : Antitone (subtraction Q A B) :=
   fun _ _ h w ↦ hQ (B w) (sdiff_le_sdiff_left h)
 

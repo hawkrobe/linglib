@@ -6,49 +6,44 @@ public import Linglib.Core.Probability.ConditionalProbability
 /-!
 # The selection of a family of measures
 
-A family of measures `κ : Set X → Measure X`, one for each set of cases, gives a selection: the
-cases of `R` to which `κ R` gives positive mass. When the family comes from conditioning a single
-measure `μ`, `κ R = μ[|R]`, the selection is that of a fixed set, the cases of positive measure,
-and so is monotone. A family can also give mass to sets that a single measure would leave null.
-When such a family conditions coherently, `κ (R ∩ B) = (κ R)[|B]` whenever `κ R B ≠ 0`, and
-gives each nonempty set positive mass, its selection is that of a well-founded total preorder:
-the selected cases of a set are its minimal ones.
+This file defines the selection of a family of measures `κ : Set X → Measure X`, one for each set
+of cases: the selected cases of `R` are those to which `κ R` gives positive mass.
 
 ## Main definitions
 
-* `Quantifier.Selection.ofMeasures`: the cases of positive mass under a family of measures.
+* `Quantifier.Selection.ofMeasures κ`: the selection with
+  `select R = {x ∈ R | κ R {x} ≠ 0}`.
 
 ## Main results
 
-* `Quantifier.Selection.ofMeasures_cond`: one conditioned measure selects the cases in a fixed
-  set.
-* `Quantifier.Selection.exists_ofMeasures_eq_minimals`: a coherent family selects the minimal
-  cases of a ranking.
-* `Quantifier.Selection.select_subset_iff_cond_compl_eq_zero`: holding of every selected case
-  is having exceptions of probability zero among them.
-* `Quantifier.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of a
-  family's measure on a set is the principal filter of the selected cases.
+* `Quantifier.Selection.ofMeasures_cond`: the family `fun R ↦ μ[|R]` of one conditioned measure
+  has the selection of a fixed set, the cases of positive measure.
+* `Quantifier.Selection.exists_ofMeasures_eq_minimals`: a family with
+  `κ (R ∩ B) = (κ R)[|B]` whenever `κ R B ≠ 0` that gives each nonempty set positive mass has the
+  selection of a well-founded total preorder.
+* `Quantifier.Selection.select_subset_iff_cond_compl_eq_zero`: when every case has positive
+  measure, `S` holds of every selected case of `R` if and only if `Sᶜ` has conditional
+  probability zero among them.
+* `Quantifier.Selection.ae_eq_principal_select_ofMeasures`: the almost-everywhere filter of
+  `κ R` is the principal filter of the selected cases of `R`.
 
 ## Implementation notes
 
-* A coherent family that gives each nonempty set positive mass is, up to normalization, a
-  conditional probability space in the sense of [renyi-1956] in which every nonempty set is a
-  condition, a Popper space in the terminology of [van-fraassen-1976], and on a finite set a
-  conditional probability system of [myerson-1986]. The coherence condition is their product
-  rule, and applied to a set and itself it makes each measure a probability measure on its set.
-* The selection of such a family satisfies the intersection condition of [arrow-1959], and a
-  selection with that condition and a selected case in every nonempty set is, by [spohn-1988],
-  the selection of a well-ordered partition. The measure-level counterparts are the
-  representations of a conditional probability space by an ordered family of measures in
-  [renyi-1956] and [van-fraassen-1976].
+* A family that conditions coherently and gives each nonempty set positive mass is, up to
+  normalization, a conditional probability space in the sense of Rényi in which every nonempty
+  set is a condition, a Popper space in van Fraassen's terminology, and on a finite set a
+  conditional probability system of Myerson. The coherence condition is their product rule.
 * On a finite set of cases such a family is a list of probability measures with disjoint
-  supports, consulted in order, which [blume-brandenburger-dekel-1991] call a lexicographic
-  conditional probability system and derive from an agent's preferences over acts.
+  supports, consulted in order, a lexicographic conditional probability system of Blume,
+  Brandenburger and Dekel.
+* The selection of such a family satisfies Arrow's intersection condition, and by Spohn a
+  selection with that condition and a selected case in every nonempty set is the selection of a
+  well-ordered partition.
 * The cases are countable and every set is measurable, so that a set of positive mass has a case
-  of positive mass. The ranking is well-founded because every set of cases is a condition; the
-  ordered family of [renyi-1956] is not well-founded in general.
-* The ordering that [arrow-1959] derives ranks the chosen cases greatest, where the selected
-  cases here are the minimal ones.
+  of positive mass. The ranking is well-founded because every set of cases is a condition;
+  Rényi's ordered family of measures is not well-founded in general.
+* Arrow's ordering ranks the chosen cases greatest; the selected cases here are the minimal
+  ones.
 
 ## References
 

@@ -40,15 +40,16 @@ section Scope
 
 variable {α β γ : Type*}
 
-/-- The image of a quantifier under a function, which holds of the sets whose preimage it holds
-of. -/
+/-- The image `Q.map f` of a quantifier under a function holds of the sets whose preimage `Q`
+holds of. -/
 def map (f : α → β) (Q : Quantifier α) : Quantifier β := fun B ↦ Q (f ⁻¹' B)
 
 /-- `Q.bind m` takes scope over `m`: it holds of `B` when `Q` holds of the `a` whose quantifier
 `m a` holds of `B`. -/
 def bind (Q : Quantifier α) (m : α → Quantifier β) : Quantifier β := fun B ↦ Q {a | m a B}
 
-/-- The quantifier over pairs on which `Q₁` takes scope over `Q₂`, the iteration `Q₁x Q₂y`. -/
+/-- `Q₁.curry Q₂` is the quantifier over pairs in which `Q₁` takes scope over `Q₂`, the iteration
+`Q₁x Q₂y`. -/
 def curry (Q₁ : Quantifier α) (Q₂ : Quantifier β) : Quantifier (α × β) :=
   Q₁.bind fun a ↦ Q₂.map (a, ·)
 
@@ -95,8 +96,8 @@ universe u
 
 variable {α β : Type u}
 
-/-- A quantifier as a computation in the continuation monad at `Prop`: it applies to a predicate
-as it does to the set of what satisfies the predicate. -/
+/-- A quantifier is a computation in the continuation monad at `Prop`, which applies to a
+predicate as the quantifier does to the set of what satisfies the predicate. -/
 def toCont : Quantifier α ≃ Cont Prop α where
   toFun Q := fun k ↦ Q {x | k x}
   invFun m := fun B ↦ m (· ∈ B)

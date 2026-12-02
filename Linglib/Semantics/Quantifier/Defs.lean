@@ -13,9 +13,10 @@ public import Linglib.Core.Logic.Function.DependsOn
 
 A quantifier on a universe `α` is a property of its subsets, `Quantifier α := Set α → Prop`, the
 denotation of a noun phrase. A determiner denotation `Det α := Set α → Quantifier α` maps a
-restrictor `A` to the quantifier `d A` of the noun phrase it heads, as in Barwise and Cooper. These are the quantifiers of type ⟨1⟩
-that Mostowski introduced and their type ⟨1,1⟩ generalization, and both inherit the Boolean
-algebra of the Pi type, whose `ᶜ`, `⊓` and `⊔` are outer negation, conjunction and disjunction.
+restrictor `A` to the quantifier `d A` of the noun phrase it heads, as in Barwise and Cooper.
+These are the quantifiers of type ⟨1⟩ that Mostowski introduced and their type ⟨1,1⟩
+generalization, and both inherit the Boolean algebra of the Pi type, whose `ᶜ`, `⊓` and `⊔` are
+outer negation, conjunction and disjunction.
 
 The properties are stated in the lattice of sets: conservativity `d A B ↔ d A (A ∩ B)`, the
 monotonicities as `Monotone` and `Antitone` of the sections, the anti-additivities as

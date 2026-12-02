@@ -8,7 +8,7 @@ public import Mathlib.Order.UpperLower.Closure
 # Witness sets
 
 A witness set for a quantifier `Q` that lives on `A` is a subset of `A` that `Q` holds of, a notion
-of [barwise-cooper-1981]. Such a quantifier holds of `X` if and only if `A ∩ X` is a witness set. An
+of Barwise and Cooper. Such a quantifier holds of `X` if and only if `A ∩ X` is a witness set. An
 increasing quantifier holds of `X` if and only if `X` contains a witness set, and a decreasing one
 if and only if `X ∩ A` is contained in a witness set. The minimal witness sets of a quantifier
 living on `A` are its minimal sets: those of *some* `A` are the singletons of the members of `A`,

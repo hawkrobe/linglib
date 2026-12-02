@@ -54,8 +54,6 @@ theorem Conservative.iff_of_inter_eq (h : d.Conservative) {B' : Set α} (hB : A 
     d A B ↔ d A B' := by
   rw [h A B, h A B', hB]
 
-/-- A conservative determiner denotation does not distinguish scopes that agree on the
-restrictor. -/
 theorem Conservative.congr_scope (h : d.Conservative) {B' : Set α}
     (hB : ∀ x ∈ A, x ∈ B ↔ x ∈ B') : d A B ↔ d A B' :=
   h.iff_of_inter_eq <| Set.ext fun x ↦ and_congr_right (hB x)
@@ -75,8 +73,6 @@ theorem Conservative.symm_iff_intersective (h : d.Conservative) : Std.Symm d ↔
   ⟨fun _ A B A' B' hAB ↦ by rw [h.iff_inter_inter, h.iff_inter_inter (A := A'), hAB],
     Intersective.symm⟩
 
-/-- A conservative symmetric determiner denotation that fails somewhere is not positive
-strong. -/
 theorem Conservative.not_positiveStrong (h : d.Conservative) [Std.Symm d]
     (hd : ∃ A B, ¬ d A B) : ¬ d.PositiveStrong := fun hs ↦
   let ⟨_, _, hn⟩ := hd
@@ -127,20 +123,14 @@ theorem Intersective.iff_inter_univ (h : d.Intersective) : d A B ↔ d (A ∩ B)
 theorem intersective_iff : d.Intersective ↔ ∀ A B, d A B ↔ d (A ∩ B) Set.univ :=
   ⟨fun h _ _ ↦ h.iff_inter_univ, fun h A B A' B' e ↦ by rw [h A B, h A' B', e]⟩
 
-/-- An intersective determiner denotation is unchanged by removing from its restrictor a set
-disjoint from what the restrictor and the scope share. -/
 theorem Intersective.sdiff_iff (h : d.Intersective) {C : Set α} (hC : Disjoint (A ∩ B) C) :
     d (A \ C) B ↔ d A B :=
   h _ _ _ _ (by rw [← Set.inter_sdiff_right_comm, hC.sdiff_eq_left])
 
-/-- A co-intersective determiner denotation is unchanged by removing from its restrictor a set
-disjoint from the part of the restrictor outside the scope. -/
 theorem CoIntersective.sdiff_iff (h : d.CoIntersective) {C : Set α} (hC : Disjoint (A \ B) C) :
     d (A \ C) B ↔ d A B :=
   h _ _ _ _ (by rw [sdiff_right_comm, hC.sdiff_eq_left])
 
-/-- A determiner denotation is co-intersective if and only if `d A B ↔ d univ (Aᶜ ∪ B)` for all `A`
-and `B`. -/
 theorem coIntersective_iff : d.CoIntersective ↔ ∀ A B, d A B ↔ d Set.univ (Aᶜ ∪ B) := by
   have e (A B : Set α) : Set.univ \ (Aᶜ ∪ B) = A \ B := by ext; simp
   exact ⟨fun h A B ↦ h A B _ _ (e A B).symm,

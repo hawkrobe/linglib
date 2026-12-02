@@ -12,21 +12,20 @@ public import Linglib.Logic.Natural.ProjectivitySignature
 # Projectivity of the determiners
 
 This file places the argument positions of *every*, *some* and *no* in the function classes of
-natural logic. A determiner is a map of its scope for each restrictor and a map of its restrictor
-for each scope: *some* is additive in both arguments, *no* is anti-additive in both, and *every*
-is anti-additive in its restrictor and multiplicative in its scope, so that *not every* is additive
-and anti-multiplicative by composition with negation. The unit condition of each class holds when
-the other argument is not trivial, a nonempty restrictor or a scope that is neither empty nor
-everything. The scope of *most* is monotone and not multiplicative.
+natural logic. A determiner denotation is a map of its scope for each restrictor and a map of its
+restrictor for each scope. The unit condition of each class holds if the other argument is not
+trivial: a nonempty restrictor, or a scope that is neither empty nor everything.
 
 ## Main results
 
-* `holdsFor_antiAdd_every_left`, `holdsFor_mult_every`: *every* is anti-additive in its restrictor
-  and multiplicative in its scope.
-* `holdsFor_additive_some_left`, `holdsFor_additive_some`: *some* is additive in both arguments.
-* `holdsFor_antiAdd_no_left`, `holdsFor_antiAdd_no`: *no* is anti-additive in both arguments.
-* `holdsFor_additive_not_every_left`, `holdsFor_antiMult_not_every`: *not every* is additive in
-  its restrictor and anti-multiplicative in its scope, by composition with negation.
+* `holdsFor_antiAdd_every_left`: *every* is anti-additive in its restrictor.
+* `holdsFor_mult_every`: *every* is multiplicative in its scope.
+* `holdsFor_additive_some_left`: *some* is additive in its restrictor.
+* `holdsFor_additive_some`: *some* is additive in its scope.
+* `holdsFor_antiAdd_no_left`: *no* is anti-additive in its restrictor.
+* `holdsFor_antiAdd_no`: *no* is anti-additive in its scope.
+* `holdsFor_additive_not_every_left`: *not every* is additive in its restrictor.
+* `holdsFor_antiMult_not_every`: *not every* is anti-multiplicative in its scope.
 * `not_holdsFor_mult_most`: the scope of *most* is not multiplicative.
 
 ## References
@@ -64,14 +63,12 @@ theorem not_holdsFor_additive_every {a b : α} (ha : a ∈ A) (hb : b ∈ A) (ha
   by_cases hx : x = a
   exacts [.inr (hx ▸ hab), .inl hx]
 
-/-- The restrictor of *not every* with a scope that is not everything is additive: negation after
-an anti-additive map. -/
+/-- The restrictor of *not every* with a scope that is not everything is additive. -/
 theorem holdsFor_additive_not_every_left (hB : B ≠ Set.univ) :
     additive.HoldsFor fun A ↦ ¬ every A B :=
   holdsFor_compl_comp_iff.2 (holdsFor_antiAdd_every_left hB)
 
-/-- The scope of *not every* over a nonempty restrictor is anti-multiplicative: negation after a
-multiplicative map. -/
+/-- The scope of *not every* over a nonempty restrictor is anti-multiplicative. -/
 theorem holdsFor_antiMult_not_every (hA : A.Nonempty) :
     antiMult.HoldsFor fun B ↦ ¬ every A B :=
   holdsFor_compl_comp_iff.2 (holdsFor_mult_every hA)

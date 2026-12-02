@@ -24,9 +24,8 @@ the existential determiner denotation `Det.some`, Partee's `A`, which is a secti
 
 ## Implementation notes
 
-Fact 2 of [partee-1987], the uniqueness of `BE`, is stated for complete homomorphisms: on an
-infinite domain a Boolean homomorphism can agree with `BE` on the individuals and differ
-elsewhere (`Studies/Partee1987.lean`).
+Partee's Fact 2, the uniqueness of `BE`, is stated for complete homomorphisms: on an infinite
+domain a Boolean homomorphism can agree with `BE` on the individuals and differ elsewhere.
 
 ## References
 
@@ -84,8 +83,6 @@ theorem eq_some_of_leftInverse [Nonempty E] {D : Det E} (hc : D.Conservative) [S
     rwa [h ∅] at this
   · exact hm _ (Set.singleton_subset_iff.2 hx) ((h (A ∩ B)).symm ▸ hx : x ∈ BE (D (A ∩ B)))
 
-/-- For an intersective determiner denotation `D`, an entity `x` is in `BE (D A)` if and only if `D`
-holds of `A ∩ {x}` and `A ∩ {x}`. -/
 theorem Det.Intersective.mem_BE {D : Det E} (hD : D.Intersective) {A : Set E} {x : E} :
     x ∈ BE (D A) ↔ D (A ∩ {x}) (A ∩ {x}) :=
   hD _ _ _ _ (Set.inter_self _).symm

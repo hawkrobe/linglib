@@ -9,22 +9,22 @@ public import Mathlib.Order.Filter.Defs
 
 The generic operator GEN of characterizing sentences such as *a cat has a tail* relates a
 restrictor to a matrix. Over a selection `N` of the normal cases of each restrictor, GEN is the
-consequence relation of `N` read as a determiner: the matrix holds of every normal case of the
-restrictor. It is conservative and monotone in its matrix, it is *every* when every case is
-normal, and it weakens with its restrictor exactly when the normal cases grow with it.
+consequence relation of `N` as a determiner denotation: `N.gen R S ↔ N.select R ⊆ S`.
 
 ## Main definitions
 
-* `Quantifier.Selection.gen`: the generic operator of a selection, as a determiner.
+* `Quantifier.Selection.gen`: the generic operator of a selection.
 
 ## Main results
 
 * `Quantifier.Selection.conservative_gen`: GEN is conservative.
 * `Quantifier.Selection.gen_top`: GEN over the greatest selection is *every*.
-* `Quantifier.Selection.restrictorAntitone_gen_iff`: GEN is antitone in its restrictor exactly
-  when the selection is monotone.
-* `Quantifier.Selection.Unions.gen_union`, `Quantifier.Selection.DisjunctivelyRational.gen_or`:
-  a generic over a union of restrictors and the generics over its parts.
+* `Quantifier.Selection.restrictorAntitone_gen_iff`: GEN is antitone in its restrictor if and
+  only if the selection is monotone.
+* `Quantifier.Selection.Unions.gen_union`: under the unions condition a generic that holds of
+  two restrictors holds of their union.
+* `Quantifier.Selection.DisjunctivelyRational.gen_or`: under disjunctive rationality a generic
+  that holds of a union of restrictors holds of one of them.
 
 ## Implementation notes
 
@@ -60,25 +60,18 @@ theorem disjoint_select_of_disjoint (hS : N.gen R S) (hS' : N.gen R' S') (h : Di
     Disjoint (N.select R) (N.select R') :=
   h.mono hS hS'
 
-/-- Two generics with one restrictor whose matrices are disjoint on it leave the restrictor no
-normal case. -/
 theorem select_eq_empty_of_disjoint (hS : N.gen R S) (hS' : N.gen R S')
     (h : Disjoint (R ∩ S) S') : N.select R = ∅ :=
   disjoint_self.1 (h.mono (subset_inter (N.select_subset R) hS) hS')
 
-/-- GEN restricted to a single case with a selected case says that the matrix holds of it. -/
 theorem gen_singleton_iff {a : X} (h : (N.select {a}).Nonempty) : N.gen {a} S ↔ a ∈ S := by
   rw [gen_iff, N.select_singleton h, singleton_subset_iff]
 
-/-- Fewer normal cases make more generics true. -/
 theorem gen_anti (h : N₁ ≤ N₂) (hS : N₂.gen R S) : N₁.gen R S :=
   (h R).trans hS
 
-/-- GEN over the selected cases of the restrictor is GEN of the selection composed with itself. -/
 theorem gen_select : N.gen (N.select R) S ↔ (N.comp N).gen R S := Iff.rfl
 
-/-- Under an idempotent selection, GEN restricted to the selected cases of a restrictor is GEN
-restricted to it. -/
 theorem gen_select_iff (h : IsIdempotentElem N) : N.gen (N.select R) S ↔ N.gen R S := by
   rw [gen_select, ← mul_def, h.eq]
 

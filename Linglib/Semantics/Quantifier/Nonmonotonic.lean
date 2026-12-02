@@ -7,29 +7,29 @@ public import Linglib.Semantics.Quantifier.Defs
 /-!
 # Selections and consequence relations
 
-A selection `N` has the consequence relation that holds between `R` and `S` when
-`N.select R ⊆ S`. A consequence relation between sets has the type of a determiner denotation,
-and a preferential one is conservative with consequences that form a filter. The selections of
-the well-founded total preorders are those whose consequence relation is rational and gives no
-nonempty set the empty set as a consequence, and equivalently those with a selected case in every
-nonempty set that satisfy the intersection condition.
+A selection `N` has the consequence relation that holds between `R` and `S` if
+`N.select R ⊆ S`. A consequence relation between sets has the type of a determiner denotation.
+This file relates the preferential and the rational consequence relations to the properties of
+determiner denotations and to the selections of preorders.
 
 ## Main results
 
-* `Nonmonotonic.IsPreferential.conservative`, `Nonmonotonic.IsPreferential.filtrating`: a
-  preferential consequence relation as a determiner denotation.
-* `Quantifier.Selection.exists_eq_minimals_iff`,
-  `Quantifier.Selection.exists_eq_minimals_iff_forall_inter`: the selections of well-founded
-  total preorders.
-* `Quantifier.Selection.unions_of_isPreferential`,
-  `Quantifier.Selection.disjunctivelyRational_of_isRational`: the conditions on unions that a
-  preferential and a rational consequence relation give.
+* `Nonmonotonic.IsPreferential.conservative`: a preferential consequence relation is a
+  conservative determiner denotation.
+* `Nonmonotonic.IsPreferential.filtrating`: the consequences of a set under a preferential
+  consequence relation form a filter.
+* `Quantifier.Selection.exists_eq_minimals_iff`: a selection is the selection of a well-founded
+  total preorder if and only if its consequence relation is rational and no nonempty set has the
+  empty set as a consequence.
+* `Quantifier.Selection.exists_eq_minimals_iff_forall_inter`: a selection is the selection of a
+  well-founded total preorder if and only if every nonempty set has a selected case and
+  `select (R ∩ B) = select R ∩ B` whenever `select R ∩ B` is nonempty.
 
 ## Implementation notes
 
 A selection with a selected case in every nonempty set and the intersection condition is a simple
-conditional function in the sense of [spohn-1988], who proves that each is the selection of
-exactly one well-ordered partition. The intersection condition is (C4) of [arrow-1959].
+conditional function in the sense of Spohn, who proves that each is the selection of exactly one
+well-ordered partition. The intersection condition is Arrow's (C4).
 
 ## References
 

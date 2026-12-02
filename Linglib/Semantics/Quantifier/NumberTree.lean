@@ -15,23 +15,14 @@ public import Mathlib.Basic.Finite.Sum
 /-!
 # The tree of numbers
 
-This file defines quantifiers on van Benthem's tree of numbers. A conservative quantifier that is
-invariant under permutations of the universe holds of finite sets `A` and `B` according to the
-two numbers `a = |A \ B|` and `b = |A ∩ B|` alone, so it is a set of points `(a, b)`. The points
-with `a + b = n` form the `n`-th row of the tree, the ways of splitting an `n`-element `A`.
+This file defines quantifiers on van Benthem's tree of numbers. A conservative determiner
+denotation that is invariant under permutations of the universe holds of finite sets `A` and `B`
+according to `a = |A \ B|` and `b = |A ∩ B|` alone, so it is a relation between two numbers. The
+points `(a, b)` with `a + b = n` form the `n`-th row of the tree.
 
-On this representation inner negation, which negates the scope, swaps the two coordinates, and
-outer negation is the complement. The four corners of the square of opposition are *all*,
-*some*, *no* and *not all*, and the two negations carry each corner to its neighbours.
-
-Van Benthem's postulates of variety, continuity, absence of deadlock and uniformity are each
-invariant under both negations. That symmetry carries the verification of the postulates, and the
-proof that the corners are the only quantifiers satisfying them, from *all* to the other three.
-
-A tree is read as a determiner denotation on a universe by `toDet`, and the tree of a determiner
-denotation is read off by `ofDet`; the two form a Galois connection. The trees are exactly the
-conservative determiner denotations that are the same on every finite universe, which is proved
-in `Quantifier/Global.lean`.
+Inner negation exchanges the two coordinates and outer negation is the complement. The corners of
+the square of opposition, *all*, *some*, *no* and *not all*, are the only trees with variety that
+satisfy van Benthem's postulates of continuity, absence of deadlock and uniformity.
 
 ## Main definitions
 
@@ -103,7 +94,7 @@ theorem compl_apply : qᶜ a b ↔ ¬ q a b := Iff.rfl
 
 /-! ### Negations and the square of opposition -/
 
-/-- Inner negation negates the scope, which swaps `A \ B` with `A ∩ B`. -/
+/-- The inner negation of a tree exchanges `|A \ B|` and `|A ∩ B|`. -/
 def innerNeg (q : NumberTree) : NumberTree := fun a b ↦ q b a
 
 @[simp] theorem innerNeg_apply : q.innerNeg a b ↔ q b a := Iff.rfl
@@ -200,7 +191,7 @@ instance {c : ℕ → ℕ → Prop} [DecidableRel c] : DecidableRel (ofSizes c) 
 Row `n` of the tree lists the ways of splitting `n` members of `A` between `B` and its complement.
 A point of the row is given by the number of members inside `B`. -/
 
-/-- The points of row `n` at which a quantifier holds, each given by `|A ∩ B|`. -/
+/-- `q.row n` is the set of the points of row `n` at which `q` holds, each given by `|A ∩ B|`. -/
 def row (q : NumberTree) [DecidableRel q] (n : ℕ) : Finset (Fin (n + 1)) :=
   Finset.univ.filter fun b ↦ q (n - b) b
 
@@ -297,7 +288,6 @@ theorem Asymmetric.eq_bot (h : q.Asymmetric) : q = ⊥ :=
 theorem StronglyConnected.eq_top (h : q.StronglyConnected) : q = ⊤ :=
   funext₂ fun a c ↦ eq_true ((h a a c).elim id id)
 
-/-- An irreflexive quantifier for which `Q A B` and `Q B A` give `Q A A` is asymmetric. -/
 theorem Irreflexive.asymmetric (hI : q.Irreflexive)
     (hT : ∀ a b c, q a c → q b c → q 0 (a + c)) : q.Asymmetric :=
   fun a b c h₁ h₂ ↦ hI _ (hT a b c h₁ h₂)
@@ -704,8 +694,6 @@ theorem quantity_toDet (q : NumberTree) : (q.toDet : Det α).Quantity :=
 theorem quantityInvariant_toDet (q : NumberTree) : (q.toDet : Det α).QuantityInvariant :=
   (quantity_toDet q).quantityInvariant
 
-/-- The determiner denotation of a tree is unchanged by pulling back along an injection whose
-range contains the restrictor. -/
 theorem toDet_preimage {β : Type*} {f : α → β} (hf : f.Injective) {A : Set β} (B : Set β)
     (hA : A ⊆ Set.range f) (q : NumberTree) : q.toDet (f ⁻¹' A) (f ⁻¹' B) ↔ q.toDet A B := by
   rw [toDet_apply, toDet_apply, ← Set.preimage_sdiff, ← Set.preimage_inter,
@@ -756,8 +744,6 @@ theorem range_toDet :
   exact ⟨fun ⟨q, hq⟩ ↦ ⟨fun p ↦ q p.1 p.2, fun A B ↦ hq ▸ Iff.rfl⟩,
     fun ⟨p, hp⟩ ↦ ⟨fun a b ↦ p (a, b), funext₂ fun A B ↦ propext (hp A B).symm⟩⟩
 
-/-- Enlarging the scope from `B` to `B'` moves the `k` members of `A` in `B' \ B` from outside the
-scope to inside it. -/
 theorem exists_ncard_eq_add_of_subset [Finite α] (A : Set α) {B B' : Set α} (hB : B ⊆ B') :
     ∃ k, (A \ B).ncard = (A \ B').ncard + k ∧ (A ∩ B').ncard = (A ∩ B).ncard + k := by
   refine ⟨((A \ B) ∩ B').ncard, ?_, ?_⟩
@@ -787,7 +773,7 @@ end OfDet
 
 /-! ### Counting quantifiers -/
 
-/-- The points of rows `0` to `n` of the tree, each given with its row. -/
+/-- `points n` is the set of the points of rows `0` to `n` of the tree, each given with its row. -/
 def points (n : ℕ) : Finset (Σ _ : ℕ, ℕ × ℕ) := (Finset.range (n + 1)).sigma Finset.antidiagonal
 
 theorem card_points (n : ℕ) : (points n).card = (n + 1) * (n + 2) / 2 := by
@@ -902,7 +888,7 @@ theorem dependsOn_toDet_compl_singleton_iff (A : Set α) (e : α) :
       exact Iff.of_eq (congrArg₂ q (congrArg Set.ncard (hs Not)) (congrArg Set.ncard (hs id)))
 
 omit [Finite α] in
-/-- The determiner denotation of a tree depends on its restrictor, by conservativity. -/
+/-- The determiner denotation of a tree at a restrictor `A` lives on `A`. -/
 theorem dependsOn_toDet (q : NumberTree) (A : Set α) : Set.DependsOn (q.toDet A) A :=
   fun B ↦ propext (conservative_toDet q A B).symm
 

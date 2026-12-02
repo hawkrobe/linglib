@@ -8,21 +8,23 @@ public import Linglib.Semantics.Quantifier.Defs
 /-!
 # The restriction of a quantifier
 
-A quantifier lives on a set when only the part of its argument inside that set matters. Its
-restriction is the intersection of the sets it lives on, the individuals whose presence in the
-argument can make a difference; on a finite universe the quantifier lives on its restriction, so
-that the sets it lives on are exactly the supersets of the restriction. The restriction divides
-into a positive restriction, the individuals whose addition can make the quantifier apply, and a
-negative restriction, those whose removal can. On a finite universe a quantifier is monotone
-exactly when its negative restriction is empty, and antitone exactly when its positive one is.
-The complement and the inner negation of a quantifier have its restriction, with the positive and
-the negative restriction exchanged. Flipping the scope within a set `N`, which takes `Q` to
-`fun B ↦ Q (N ∆ B)`, keeps the restriction and exchanges the other two on `N`; inner negation
-is the flip by the whole universe.
+This file defines the restriction of a quantifier, the intersection of the sets it lives on,
+where a quantifier `Q` lives on `A` if `Q (A ∩ B) = Q B` for every `B`. It divides into a
+positive and a negative restriction.
+
+## Main definitions
+
+* `Quantifier.restriction`: the intersection of the sets a quantifier lives on.
+* `Quantifier.positiveRestriction`: the individuals `x` such that `Q (insert x S)` holds and
+  `Q S` does not, for some `S`.
+* `Quantifier.negativeRestriction`: the individuals `x` such that `Q (S \ {x})` holds and `Q S`
+  does not, for some `S`.
 
 ## Main results
 
-* `Quantifier.dependsOn_restriction`: on a finite universe a quantifier lives on its restriction.
+* `Set.DependsOn.restriction`: a quantifier that lives on a finite set lives on its restriction.
+* `Quantifier.positiveRestriction_union_negativeRestriction`: the positive and the negative
+  restriction make up the restriction.
 * `Quantifier.negativeRestriction_eq_empty_iff`: on a finite universe a quantifier is monotone if
   and only if its negative restriction is empty.
 * `Quantifier.positiveRestriction_symmDiff`: the positive restriction of `fun B ↦ Q (N ∆ B)` is
