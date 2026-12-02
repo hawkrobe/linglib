@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.Finset.Prod
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Syntax.Reflex
 public import Linglib.Languages.Tangale.TAM
@@ -20,17 +21,19 @@ by the verbal suffix *-i*, and a focus on the verb, the verb phrase or the objec
 perfective clause by a prosodic boundary after the verb, which blocks vowel elision and left line
 delinking there. In the progressive, a focus that is not on the subject is not marked at all.
 We define `realize`, the marking of each focus configuration, and the paper's two models of what
-a marking says about the focus. The first, `model`, reads displacement as subject focus, the
-suffix as focus on an intransitive predicate, the boundary as focus on the verb, the verb phrase
-or the object, and no marking as no narrow focus. The second, `altModel`, reads displacement as
-subject focus and leaves every other focus to pragmatic resolution.
+a marking says about the focus, each as the set of foci of the clauses so marked. The first,
+`model`, takes the perfective clauses with the same marking. The second, `altModel`, takes the
+clauses of either aspect with the same displaced constituents.
 
-A constituent is marked whenever it is focused exactly when it is the subject. Over perfective
-clauses the first model gives each marking the foci that are marked so and no others, and it
-excludes the focus of every progressive clause whose focus is not the subject; the second model
-admits the focus of every configuration. The particle *núm* 'only' stands before the object
-whether it associates with the object, the verb phrase or the verb, and the three readings of
-that one string are pairwise distinct.
+A constituent is marked whenever it is focused exactly when it is the subject, and the marking
+of a clause determines its focus exactly when the focus is the subject. The first model reads
+displacement as subject focus, the suffix as focus on the verb or the verb phrase, the boundary
+as focus on the verb, the verb phrase or the object, and no marking as no narrow focus, and it
+admits the focus of a clause exactly when the clause is perfective or its focus is the subject.
+The second reads displacement as subject focus and anything else as focus on the verb, the verb
+phrase or the object. The particle *núm* 'only' stands before the object whether it associates
+with the object, the verb phrase or the verb, and the foci of the boundary give that one string
+pairwise distinct readings.
 
 ## Implementation notes
 
@@ -108,7 +111,33 @@ theorem forall_realize_nonempty_iff (f : Focused) :
 theorem not_perceptible_realize : ¬ Perceptible realize :=
   fun h ↦ Finset.not_nonempty_empty (h ⟨.object, .continuous, true⟩)
 
-/-! ### What a marking says about the focus -/
+/-! ### What a marking says about the focus
+
+A marking says that the focus is one of the constituents so marked in some clause. Both of the
+paper's models are of this form: they differ in the clauses and in how much of the marking is
+read. -/
+
+/-- The configurations of the paradigm in the aspects `A`. -/
+def paradigm (A : Finset Tangale.TAM) : Finset Config :=
+  ((Finset.univ ×ˢ A ×ˢ Finset.univ).image fun (f, a, t) ↦ ⟨f, a, t⟩).filter (·.WF)
+
+/-- The foci of the clauses in the aspects `A` to which `r` gives the marking `m`. -/
+def foci {M : Type*} [DecidableEq M] (A : Finset Tangale.TAM) (r : Config → M) (m : M) :
+    Finset Focused :=
+  ((paradigm A).filter (r · = m)).image Config.focused
+
+/-- (30): the focus model for Tangale gives a marking the foci so marked in the perfective. -/
+def model : Finset (Reflex Focused) → Finset Focused :=
+  foci {.perfective} realize
+
+/-- The displaced constituents of a marking. -/
+def displaced (m : Finset (Reflex Focused)) : Finset (Reflex Focused) :=
+  m.filter (·.modality = .displacement)
+
+/-- (35): the alternative focus model reads only displacement, and gives a marking the foci of
+the clauses of either aspect with the same displaced constituents. -/
+def altModel (m : Finset (Reflex Focused)) : Finset Focused :=
+  foci {.perfective, .continuous} (displaced ∘ realize) (displaced m)
 
 /-- The strategy a marking belongs to: postposing if it has a displaced constituent, otherwise
 suffixation if it has a morpheme, otherwise the boundary if it has one. -/
@@ -118,40 +147,35 @@ def strategy (m : Finset (Reflex Focused)) : Examples.Strategy :=
   else if .boundary ∈ m.image modality then .boundary
   else .unmarked
 
-/-- (30): the focus model for Tangale reads postposing as subject focus, suffixation as focus on
-an intransitive verb or verb phrase, the boundary as focus on the verb, the verb phrase or the
-object, and no marking as no narrow focus. -/
-def model (m : Finset (Reflex Focused)) : Finset Focused :=
-  match strategy m with
-  | .postposing => {.subject}
-  | .suffixI => {.verb, .vp}
-  | .boundary => {.verb, .vp, .object}
-  | .unmarked => ∅
-
-/-- (35): the alternative focus model reads postposing as subject focus and leaves any other
-focus to pragmatic resolution. -/
-def altModel (m : Finset (Reflex Focused)) : Finset Focused :=
-  match strategy m with
-  | .postposing => {.subject}
-  | _ => {.verb, .vp, .object}
-
-/-- Over perfective clauses the model (30) gives a marking exactly the foci that a clause with
-the same predicate marks so. -/
-theorem mem_model_realize_iff : ∀ (f f' : Focused) (t : Bool), Config.WF ⟨f', .perfective, t⟩ →
-    (f ∈ model (realize ⟨f', .perfective, t⟩) ↔ Config.WF ⟨f, .perfective, t⟩ ∧
-      realize ⟨f, .perfective, t⟩ = realize ⟨f', .perfective, t⟩) := by
+/-- The model (30) reads postposing as subject focus, suffixation as focus on the verb or the
+verb phrase, the boundary as focus on the verb, the verb phrase or the object, and no marking
+as no narrow focus. -/
+theorem model_realize : ∀ c ∈ paradigm {.perfective, .continuous},
+    model (realize c) = match strategy (realize c) with
+      | .postposing => {.subject}
+      | .suffixI => {.verb, .vp}
+      | .boundary => {.verb, .vp, .object}
+      | .unmarked => ∅ := by
   decide
 
--- (30) on (32a–c)
-theorem model_realize_eq_empty_of_continuous {c : Config} (hs : c.focused ≠ .subject)
-    (ha : c.tam = .continuous) : model (realize c) = ∅ := by
-  rw [realize_eq_empty_of_continuous hs ha]
-  rfl
+/-- The alternative model (35) reads postposing as subject focus and any other marking as focus
+on the verb, the verb phrase or the object. -/
+theorem altModel_realize : ∀ c ∈ paradigm {.perfective, .continuous},
+    altModel (realize c) =
+      if strategy (realize c) = .postposing then {.subject} else {.verb, .vp, .object} := by
+  decide
 
-/-- The alternative model (35) admits the focus of every configuration. -/
-theorem focused_mem_altModel_realize (c : Config) : c.focused ∈ altModel (realize c) := by
-  obtain ⟨f, a, t⟩ := c
-  cases f <;> cases a <;> cases t <;> decide
+/-- The model (30) admits the focus of a clause exactly when the clause is perfective or its
+focus is the subject. -/
+theorem focused_mem_model_realize_iff : ∀ c ∈ paradigm {.perfective, .continuous},
+    (c.focused ∈ model (realize c) ↔ c.tam = .perfective ∨ c.focused = .subject) := by
+  decide
+
+-- (34)
+theorem foci_realize_eq_singleton_iff : ∀ c ∈ paradigm {.perfective, .continuous},
+    (foci {.perfective, .continuous} realize (realize c) = {c.focused} ↔
+      c.focused = .subject) := by
+  decide
 
 /-! ### Association with *núm*
 
@@ -183,9 +207,13 @@ def contrast : Focused → Option (Finset Fact)
 def numReading (x : Focused) : Option (Set (Set Fact)) :=
   (contrast x).map fun s ↦ excludes (holds '' ↑s) (holds .boughtBook)
 
-/-- The three readings of (36a–c) are pairwise distinct. -/
-theorem numReading_injOn : Set.InjOn numReading {.verb, .vp, .object} := by
+/-- The foci of the boundary after the verb give 'I bought only the book' pairwise distinct
+readings (36a–c). -/
+theorem numReading_injOn : Set.InjOn numReading ↑(model {.boundary .verb}) := by
   have h := irredundant_holds.excludes_injOn .boughtBook
+  have hm : model {.boundary .verb} = {.verb, .vp, .object} := by decide
+  rw [hm]
+  simp only [Finset.coe_insert, Finset.coe_singleton]
   rintro a (rfl | rfl | rfl) b (rfl | rfl | rfl) hab <;> first
     | rfl
     | exact absurd (h (by decide) (by decide) (Option.some.inj hab)) (by decide)
