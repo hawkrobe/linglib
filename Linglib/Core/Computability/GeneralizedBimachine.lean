@@ -11,49 +11,41 @@ public import Linglib.Core.Computability.Subsequential
 /-!
 # Generalized bimachines
 
-A generalized bimachine is a bimachine whose letters emit words, together with two final
-functions that emit a block at either end of the output. For left states `L` and right states `R`,
-with the automata acting on words as `l · u` and `v · r`, the output `ω : L → α → R → List β`
-extends to words by `ω (l, u ++ v, r) = ω (l, u, v · r) ++ ω (l · u, v, r)`, and the machine
-computes `w ↦ λ (w · r₀) ++ ω (l₀, w, r₀) ++ ρ (l₀ · w)`.
+A generalized bimachine is a bimachine whose letters emit words, together with two final functions
+which emit a block at either end of the output. The final left function reads the right state over
+the whole word, and the final right function reads the left state over the whole word.
 
 A generalized bimachine with one right state is a subsequential transducer preceded by a fixed
-block, and reading one backwards exchanges its two automata. Composition is in `ElgotMezei.lean`.
+block, and reading a generalized bimachine backwards exchanges its two automata. Composition is in
+`ElgotMezei.lean`.
 
 ## Main definitions
 
 * `GeneralizedBimachine L R α β`: a `Bimachine L R α (List β)` with two final functions
-* `GeneralizedBimachine.emitted`, `GeneralizedBimachine.run`: the output between two states, and
-  the function computed
-* `GeneralizedBimachine.reverse`: the mirror image
-* `Bimachine.toGeneralizedBimachine`: a bimachine as a generalized one emitting singletons
-* `GeneralizedBimachine.toSubsequentialTransducer`,
-  `SubsequentialTransducer.toGeneralizedBimachine`: the passage between generalized bimachines
-  with one right state and subsequential transducers
-* `IsGeneralizedBimachineComputable`: the functions computed by finite machines
+* `GeneralizedBimachine.run B`: the function computed by the generalized bimachine `B`
+* `GeneralizedBimachine.reverse B`: the mirror image of `B`
+* `IsGeneralizedBimachineComputable f`: `f` is computed by some finite generalized bimachine
 
-## Main results
+## Main theorems
 
-* `GeneralizedBimachine.emitted_append`: the output over a concatenation
+* `GeneralizedBimachine.emitted_append`: the word emitted over `xs ++ ys` is the word emitted over
+  `xs` followed by the word emitted over `ys`
 * `GeneralizedBimachine.run_reverse`: the mirror image computes the reverse conjugate
-* `isLeftSubsequential_iff_exists_generalizedBimachine`,
-  `isRightSubsequential_iff_exists_generalizedBimachine`: the subsequential functions of either
-  scan are those of finite generalized bimachines with one state on the other side
-* `isGeneralizedBimachineComputable_revConj_iff`: the class is closed under reverse conjugation
+* `isLeftSubsequential_iff_exists_generalizedBimachine`: the left-subsequential functions are those
+  of finite generalized bimachines with one right state
 
 ## Implementation notes
 
-The definition is that of Reutenauer and Schützenberger, who call these machines bimachines; their
+The definition is that of Reutenauer and Schützenberger, who call these machines bimachines. Their
 final functions give the empty word an arbitrary image and make the subsequential transducers the
 case of one right state. Eilenberg's generalized bimachines are those with empty final functions.
-They are the transducers of Schützenberger's semi-monomial representations, as Sakarovitch
-observes.
+They are the transducers of Schützenberger's semi-monomial representations, as Sakarovitch observes.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Bimachine`.
 
 ## TODO
 
-* The functions computed by finite generalized bimachines are the total rational functions, which
+* The functions computed by finite generalized bimachines are the total rational functions. This
   needs Schützenberger's semi-monomial construction and rational relations as objects.
 
 ## References
@@ -69,13 +61,15 @@ observes.
 
 variable {L R α β : Type*}
 
-/-- A generalized bimachine is a bimachine emitting a word at each letter, with two final
-functions for the ends of the output. -/
+/-- A generalized bimachine is a bimachine which emits a word at each letter, together with two
+final functions (`finalLeft`, `finalRight`) for the two ends of the output. -/
 @[ext]
 structure GeneralizedBimachine (L R α β : Type*) extends Bimachine L R α (List β) where
-  /-- The final left function emits the first block, from the right state over the whole word. -/
+    /-- The final left function gives the first block of the output, from the right state over the
+  whole word. -/
   finalLeft : R → List β := fun _ ↦ []
-  /-- The final right function emits the last block, from the left state over the whole word. -/
+    /-- The final right function gives the last block of the output, from the left state over the
+  whole word. -/
   finalRight : L → List β := fun _ ↦ []
 
 instance [Inhabited L] [Inhabited R] : Inhabited (GeneralizedBimachine L R α β) :=
@@ -85,13 +79,14 @@ namespace GeneralizedBimachine
 
 variable (B : GeneralizedBimachine L R α β)
 
-/-- `B.emitted l xs r` is the output over `xs` between the left state `l` and the right state `r`,
-the extension of the output function to words ([eilenberg-1974] (7.4) to (7.7),
-[reutenauer-schutzenberger-1991] (5)). -/
+-- [eilenberg-1974] (7.4) to (7.7), [reutenauer-schutzenberger-1991] (5)
+/-- `B.emitted l xs r` is the word emitted over `xs` between the left state `l` and the right state
+`r`. -/
 def emitted (l : L) (xs : List α) (r : R) : List β := (B.runFrom l xs r).flatten
 
-/-- `B.run` is the function `B` computes: the final left block, the letters, the final right block
-([reutenauer-schutzenberger-1991] (6)). -/
+-- [reutenauer-schutzenberger-1991] (6)
+/-- `B.run xs` is the output of `B` on the input `xs`: the final left block, the word emitted over
+`xs`, and the final right block. -/
 def run (xs : List α) : List β :=
   B.finalLeft (B.rState xs) ++ B.emitted B.lInit xs B.rInit ++ B.finalRight (B.lState xs)
 
@@ -137,8 +132,8 @@ def reindex (eL : L ≃ L') (eR : R ≃ R') :
 
 /-! ### Reversal -/
 
-/-- In the mirror image of `B` the two automata trade sides, as do the two final functions, and
-each block is emitted reversed. -/
+/-- `B.reverse` is the mirror image of `B`: the two automata and the two final functions are
+exchanged, and each block is reversed. -/
 @[simps toBimachine finalLeft finalRight]
 def reverse : GeneralizedBimachine R L α β where
   toBimachine := B.toBimachine.reverse.map List.reverse
@@ -152,16 +147,17 @@ def reverse : GeneralizedBimachine R L α β where
     B.reverse.emitted r xs l = (B.emitted l xs.reverse r).reverse := by
   simp [emitted, List.reverse_flatten]
 
-/-- The mirror machine computes the reverse conjugate. -/
+/-- The mirror image of a generalized bimachine computes the reverse conjugate of its function. -/
 @[simp] theorem run_reverse : B.reverse.run = List.revConj B.run :=
   funext fun xs ↦ by
     simp [run, Bimachine.rState, Bimachine.lState, List.revConj, List.append_assoc]
 
 /-! ### One right state -/
 
-/-- The left automaton of a generalized bimachine with the output read at the initial right state,
-a subsequential transducer. When there is one right state the machine computes its function after
-the block `B.finalLeft B.rInit`. -/
+/-- `B.toSubsequentialTransducer` is the subsequential transducer on the left automaton of `B` whose
+output is that of `B` at the initial right state and whose final output is the final right function.
+When `B` has one right state, `B` computes the function of this transducer preceded by the block
+`B.finalLeft B.rInit`. -/
 @[simps toMealy finalOutput]
 def toSubsequentialTransducer : SubsequentialTransducer L α β where
   toMealy := B.toMealy
@@ -178,7 +174,8 @@ theorem run_eq_append_run_toSubsequentialTransducer [Subsingleton R] (xs : List 
 
 end GeneralizedBimachine
 
-/-- A subsequential transducer as a generalized bimachine with one right state. -/
+/-- `T.toGeneralizedBimachine` is the subsequential transducer `T` as a generalized bimachine with
+one right state. -/
 @[simps toBimachine finalLeft finalRight]
 def SubsequentialTransducer.toGeneralizedBimachine {σ : Type*}
     (T : SubsequentialTransducer σ α β) : GeneralizedBimachine σ Unit α β where
@@ -201,8 +198,8 @@ variable {σ : Type*} (T : SubsequentialTransducer σ α β)
 
 end SubsequentialTransducer
 
-/-- A bimachine as a generalized bimachine emitting one symbol at each letter and nothing at the
-ends. -/
+/-- `B.toGeneralizedBimachine` is the bimachine `B` as a generalized bimachine which emits one
+symbol at each letter and nothing at the ends. -/
 @[simps toBimachine finalLeft finalRight]
 def Bimachine.toGeneralizedBimachine (B : Bimachine L R α β) : GeneralizedBimachine L R α β where
   toBimachine := B.map fun b ↦ [b]
@@ -217,8 +214,7 @@ def Bimachine.toGeneralizedBimachine (B : Bimachine L R α β) : GeneralizedBima
 
 variable {f : List α → List β}
 
-/-- Computability by a finite generalized bimachine: classically, the total rational
-functions. -/
+/-- `f` is computed by some finite generalized bimachine. -/
 def IsGeneralizedBimachineComputable (f : List α → List β) : Prop :=
   ∃ (L : Type) (_ : Fintype L) (R : Type) (_ : Fintype R) (B : GeneralizedBimachine L R α β),
     B.run = f
@@ -228,7 +224,8 @@ theorem GeneralizedBimachine.isGeneralizedBimachineComputable {L R : Type*} [Fin
   ⟨Shrink L, inferInstance, Shrink R, inferInstance,
     GeneralizedBimachine.reindex (equivShrink.{0} L) (equivShrink.{0} R) B, B.run_reindex _ _⟩
 
-/-- The reverse conjugate of a function computed by a generalized bimachine is one too. -/
+/-- The reverse conjugate of a function computed by a generalized bimachine is computed by a
+generalized bimachine. -/
 protected theorem IsGeneralizedBimachineComputable.revConj
     (h : IsGeneralizedBimachineComputable f) :
     IsGeneralizedBimachineComputable (List.revConj f) :=
@@ -244,20 +241,19 @@ theorem IsBimachineComputable.isGeneralizedBimachineComputable (h : IsBimachineC
   have ⟨L, _, R, _, B, hB⟩ := h
   ⟨L, ‹_›, R, ‹_›, B.toGeneralizedBimachine, B.run_toGeneralizedBimachine.trans hB⟩
 
-/-- A finite generalized bimachine with one right state computes a left-subsequential function. -/
 theorem GeneralizedBimachine.isLeftSubsequential_run [Fintype L] [Subsingleton R]
     (B : GeneralizedBimachine L R α β) : IsLeftSubsequential B.run :=
   funext B.run_eq_append_run_toSubsequentialTransducer ▸
     B.toSubsequentialTransducer.isLeftSubsequential.const_append _
 
-/-- A finite generalized bimachine with one left state computes a right-subsequential function. -/
 theorem GeneralizedBimachine.isRightSubsequential_run [Fintype R] [Subsingleton L]
     (B : GeneralizedBimachine L R α β) : IsRightSubsequential B.run :=
   show IsLeftSubsequential (List.revConj B.run) from
     B.run_reverse ▸ B.reverse.isLeftSubsequential_run
 
+-- [reutenauer-schutzenberger-1991] §4
 /-- The left-subsequential functions are those of finite generalized bimachines with one right
-state ([reutenauer-schutzenberger-1991] §4). -/
+state. -/
 theorem isLeftSubsequential_iff_exists_generalizedBimachine :
     IsLeftSubsequential f ↔
       ∃ (L : Type) (_ : Fintype L) (B : GeneralizedBimachine L Unit α β), B.run = f :=
@@ -273,13 +269,11 @@ theorem isRightSubsequential_iff_exists_generalizedBimachine :
     ⟨fun ⟨L, _, B, hB⟩ ↦ ⟨L, ‹_›, B.reverse, by rw [B.run_reverse, hB, List.revConj_revConj]⟩,
       fun ⟨R, _, B, hB⟩ ↦ ⟨R, ‹_›, B.reverse, hB ▸ B.run_reverse⟩⟩
 
-/-- A left-subsequential function is computed by a generalized bimachine with one right state. -/
 theorem IsLeftSubsequential.isGeneralizedBimachineComputable (hf : IsLeftSubsequential f) :
     IsGeneralizedBimachineComputable f :=
   have ⟨_, _, T, hT⟩ := hf
   hT ▸ T.run_toGeneralizedBimachine ▸ T.toGeneralizedBimachine.isGeneralizedBimachineComputable
 
-/-- A right-subsequential function is computed by a generalized bimachine. -/
 theorem IsRightSubsequential.isGeneralizedBimachineComputable (hf : IsRightSubsequential f) :
     IsGeneralizedBimachineComputable f :=
   isGeneralizedBimachineComputable_revConj_iff.mp

@@ -14,21 +14,22 @@ public import Linglib.Core.Computability.Mealy.MyhillNerode
 /-!
 # The Myhill–Nerode theorem for bimachines
 
-A length-preserving function whose output can depend on input unboundedly far to its right, as
-in bidirectional harmony, has infinitely many residuals. Cutting the output at the position of
-the cut in the input gives its synchronous residuals and coresiduals, and the function is
-bimachine-computable if and only if it has finitely many of each. Over a finite alphabet that is
-every length-preserving function of a generalized bimachine; over an infinite alphabet it is not,
-and reversal is computed by no finite generalized bimachine at all.
+This file proves the Myhill–Nerode theorem for bimachines, using synchronous residuals. For a
+length-preserving function `f` and a word `x`, the *synchronous residual* of `f` by `x` sends a
+suffix `v` to the part of `f (x ++ v)` that lies over `v`, and the *synchronous coresidual* by `v`
+sends a prefix `x` to the part that lies over `x`. A function is bimachine-computable if and only if
+it preserves length and has finitely many of each.
 
-## Main results
+Over a finite alphabet, every length-preserving function of a generalized bimachine is
+bimachine-computable. Over an infinite alphabet this fails, and reversal of words is not computed by
+any finite generalized bimachine.
 
-* `isBimachineComputable_iff_syncResidual`: the Myhill–Nerode characterization of the
-  bimachine-computable functions
-* `isBimachineComputable_iff_isGeneralizedBimachineComputable`: over a finite alphabet, the
-  bimachine-computable functions are the length-preserving functions of generalized bimachines
-* `exists_isGeneralizedBimachineComputable_not_isBimachineComputable`: the finite alphabet is
-  needed
+## Main theorems
+
+* `isBimachineComputable_iff_syncResidual`: the Myhill–Nerode theorem for bimachines
+* `isBimachineComputable_iff_isGeneralizedBimachineComputable`: over a finite alphabet, a function
+  is bimachine-computable if and only if it preserves length and is computed by a generalized
+  bimachine
 * `not_isGeneralizedBimachineComputable_reverse`: reversal is not computed by a generalized
   bimachine
 
@@ -77,9 +78,6 @@ theorem IsBimachineComputable.finite_range_syncCoresidual {f : List α → List 
 
 /-! ### Sufficiency -/
 
-/-- A length-preserving `f` with finite left and right summaries, congruent in their
-respective scan directions and jointly determining each output cell, is
-bimachine-computable. -/
 theorem isBimachineComputable_of_stateSummaries
     {f : List α → List β} {L R : Type*} [Fintype L] [Fintype R]
     (stateL : List α → L) (δL : L → α → L) (stateR : List α → R) (δR : R → α → R)
@@ -144,8 +142,8 @@ theorem isBimachineComputable_of_syncResidual {f : List α → List β}
 
 end Bimachine
 
-/-- A function is bimachine-computable iff it is length-preserving with finitely many synchronous
-residuals and finitely many coresiduals, which is the Myhill–Nerode theorem for bimachines. -/
+/-- A function is bimachine-computable if and only if it preserves length and has finitely many
+synchronous residuals and finitely many synchronous coresiduals. -/
 theorem isBimachineComputable_iff_syncResidual {f : List α → List β} :
     IsBimachineComputable f
       ↔ (∀ xs, (f xs).length = xs.length) ∧ (Set.range (syncResidual f)).Finite
@@ -156,21 +154,23 @@ theorem isBimachineComputable_iff_syncResidual {f : List α → List β} :
 
 /-! ### Resynchronization
 
-Cut the input of a bimachine as `x ++ v`. The output is what `x` and the final left block emit,
-given the right state over `v`, followed by what `v` and the final right block emit, given the left
-state over `x`. When the function preserves length, how far the first part runs ahead of `x` is
-fixed by those two states alone, so the synchronous residual of `x` is fixed by its left state and
-finitely many short words, and a letter-to-letter machine computes the function. -/
+Cut the input of a generalized bimachine as `x ++ v`. The output is what `x` and the final left
+block emit, given the right state over `v`, followed by what `v` and the final right block emit,
+given the left state over `x`. When the function preserves length, how far the first part runs
+ahead of `x` is fixed by those two states, so the synchronous residual by `x` is fixed by the left
+state over `x` and finitely many short words. -/
 
 namespace GeneralizedBimachine
 
 variable {L R : Type*} (B : GeneralizedBimachine L R α β)
 
-/-- What `B` emits for the prefix `x` of a word whose suffix leaves the right automaton in `r`. -/
+/-- `leftPart B x r` is what `B` emits for the prefix `x` of a word whose suffix leaves the right
+automaton in the state `r`. -/
 private def leftPart (x : List α) (r : R) : List β :=
   B.finalLeft (B.rStateFrom r x) ++ B.emitted B.lInit x r
 
-/-- What `B` emits for the suffix `v` of a word whose prefix leaves the left automaton in `l`. -/
+/-- `rightPart B l v` is what `B` emits for the suffix `v` of a word whose prefix leaves the left
+automaton in the state `l`. -/
 private def rightPart (l : L) (v : List α) : List β :=
   B.emitted l v B.rInit ++ B.finalRight (B.lStateFrom l v)
 
@@ -190,8 +190,6 @@ private theorem exists_mem_output {b : β} {l : L} {x : List α} {r : R} (h : b 
 end GeneralizedBimachine
 
 open GeneralizedBimachine in
-/-- Over a finite alphabet, a length-preserving function of a generalized bimachine has finitely
-many synchronous residuals. -/
 theorem IsGeneralizedBimachineComputable.finite_range_syncResidual [Finite α] {f : List α → List β}
     (hf : IsGeneralizedBimachineComputable f) (hlen : ∀ x, (f x).length = x.length) :
     (Set.range (syncResidual f)).Finite := by
@@ -238,8 +236,6 @@ theorem IsGeneralizedBimachineComputable.finite_range_syncResidual [Finite α] {
     congr 2
     omega
 
-/-- Over a finite alphabet, a length-preserving function of a generalized bimachine has finitely
-many synchronous coresiduals. -/
 theorem IsGeneralizedBimachineComputable.finite_range_syncCoresidual [Finite α]
     {f : List α → List β}
     (hf : IsGeneralizedBimachineComputable f) (hlen : ∀ x, (f x).length = x.length) :
@@ -254,8 +250,9 @@ theorem IsGeneralizedBimachineComputable.finite_range_syncCoresidual [Finite α]
   congr 1
   omega
 
-/-- Over a finite alphabet, a function is bimachine-computable exactly when it is computed by a
-generalized bimachine and preserves length ([eilenberg-1974] Th. XI.7.1). -/
+-- [eilenberg-1974] Th. XI.7.1
+/-- Over a finite alphabet, a function is bimachine-computable if and only if it is computed by a
+generalized bimachine and preserves length. -/
 theorem isBimachineComputable_iff_isGeneralizedBimachineComputable [Finite α]
     {f : List α → List β} :
     IsBimachineComputable f ↔
@@ -264,9 +261,8 @@ theorem isBimachineComputable_iff_isGeneralizedBimachineComputable [Finite α]
     isBimachineComputable_of_syncResidual hlen (hf.finite_range_syncResidual hlen)
       (hf.finite_range_syncCoresidual hlen)⟩
 
-/-- The finite alphabet is needed: over `ℕ`, the shift `x :: xs ↦ xs ++ [0]` is computed by a
-generalized bimachine and preserves length, but a bimachine would have to remember the second
-letter. -/
+/-- Over `ℕ`, the shift `x :: xs ↦ xs ++ [0]` preserves length and is computed by a generalized
+bimachine, but is not bimachine-computable. -/
 theorem exists_isGeneralizedBimachineComputable_not_isBimachineComputable :
     ∃ f : List ℕ → List ℕ, IsGeneralizedBimachineComputable f ∧ (∀ x, (f x).length = x.length) ∧
       ¬ IsBimachineComputable f := by
@@ -291,8 +287,7 @@ theorem exists_isGeneralizedBimachineComputable_not_isBimachineComputable :
       (Set.range_subset_iff.mpr fun n ↦ ⟨[n], rfl⟩))
   simpa [Function.syncCoresidual, hrun] using congrFun hmn [0]
 
-/-- Reversal is not computed by any finite generalized bimachine: its synchronous residuals are
-distinct. -/
+/-- Reversal of words is not computed by any finite generalized bimachine. -/
 theorem not_isGeneralizedBimachineComputable_reverse :
     ¬ IsGeneralizedBimachineComputable (List.reverse : List Bool → List Bool) := fun h ↦ by
   refine Set.infinite_range_of_injective

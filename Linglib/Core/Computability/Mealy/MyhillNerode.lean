@@ -10,9 +10,14 @@ public import Linglib.Core.Computability.Subsequential.MyhillNerode
 /-!
 # The Myhill–Nerode theorem for Mealy machines
 
-A function `f : List α → List β` is Mealy-computable if and only if it preserves length and
-prefixes and has finitely many residuals (`isMealyComputable_iff_residual`). The residual of the
-run of a machine by `u` is the run from the state reached on `u` (`Mealy.residual_run`).
+This file proves the Myhill–Nerode theorem for Mealy machines. A function `f : List α → List β` is
+Mealy-computable if and only if it preserves length and prefixes and has finitely many residuals.
+The residual of the run of a machine by a word `u` is the run from the state reached on `u`, so the
+residuals of a Mealy-computable function are the states of a machine computing it.
+
+## Main theorems
+
+* `isMealyComputable_iff_residual`: the Myhill–Nerode theorem for Mealy machines
 
 ## References
 
@@ -26,8 +31,6 @@ open Function
 
 variable {α β : Type*}
 
-/-- A length-preserving function whose output at each position is given by `c` on the input
-before, at and after the position is determined by `c`. -/
 theorem getElem?_eq_of_append_cons {f : List α → List β}
     (hlen : ∀ xs, (f xs).length = xs.length) {c : List α → α → List α → β}
     (hc : ∀ u x w, (f (u ++ x :: w))[u.length]? = some (c u x w)) (xs : List α) (i : ℕ) :
@@ -61,8 +64,6 @@ theorem IsMealyComputable.finite_range_residual {f : List α → List β}
     (hf : IsMealyComputable f) : (Set.range f.residual).Finite :=
   hf.isLeftSubsequential.finite_range_residual
 
-/-- A length-preserving `f` with a finite `state : List α → σ` that is left-congruent
-(`hδ`) and determines `f`'s output at each position (`hout`) is Mealy-computable. -/
 theorem isMealyComputable_of_stateSummary
     {f : List α → List β} {σ : Type*} [Fintype σ]
     (state : List α → σ) (δ : σ → α → σ) (out : σ → α → β)
@@ -100,8 +101,8 @@ theorem isMealyComputable_of_residual {f : List α → List β}
     show (f (u ++ [x])).drop (f u).length = f.residual u [x] by rw [residual_eq_drop (hpre u)],
     List.head?_eq_some_head]
 
-/-- A function is Mealy-computable iff it is length-preserving, prefix-preserving, and has finitely
-many residuals, which is the Myhill–Nerode theorem for Mealy machines. -/
+/-- A function is Mealy-computable if and only if it preserves length and prefixes and has finitely
+many residuals. -/
 theorem isMealyComputable_iff_residual {f : List α → List β} :
     IsMealyComputable f
       ↔ (∀ xs, (f xs).length = xs.length) ∧ (∀ u v, f u <+: f (u ++ v))

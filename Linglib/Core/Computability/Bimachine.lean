@@ -11,47 +11,44 @@ public import Linglib.Core.Computability.Edge
 /-!
 # Bimachines
 
-A bimachine reads its input in both directions. A left automaton scans the word from left to
-right and a right automaton scans it from right to left, and each letter emits one symbol, which
-depends on the left state before it and the right state after it. The function computed
-preserves length: on the word `a₁ ⋯ aₙ`, output `i` is `ω (l₀ · a₁ ⋯ aᵢ₋₁, aᵢ, aᵢ₊₁ ⋯ aₙ · r₀)`,
-for `ω` the output function and `l · u`, `v · r` the actions of words on the two kinds of state.
+A bimachine is a state machine which reads its input from both ends. A left automaton with states
+`L` scans the word from left to right, and a right automaton with states `R` scans it from right to
+left. Each letter emits one symbol, which depends on the left state before the letter and the right
+state after it. The function computed therefore preserves length.
 
-A bimachine with one right state is a Mealy machine, and reading a bimachine backwards exchanges
-its two automata. Machines whose letters emit words are in `GeneralizedBimachine.lean`, and
+A bimachine with one right state is a Mealy machine, and reading a bimachine backwards exchanges its
+two automata. Bimachines whose letters emit words are in `GeneralizedBimachine.lean`, and
 composition is in `ElgotMezei.lean`.
+
+Note that this definition allows for bimachines with infinitely many states; the class of
+bimachine-computable functions asks for finite state types.
 
 ## Main definitions
 
-* `Bimachine L R α β`: a bimachine with left states `L`, right states `R`, input alphabet `α`
-  and output alphabet `β`
-* `Bimachine.runFrom`, `Bimachine.run`: the output between two states, and the function computed
-* `Bimachine.map`: a bimachine with a function applied to each output symbol
-* `Bimachine.reverse`, `Bimachine.reverseEquiv`: the mirror image of a bimachine
-* `Mealy.toBimachine`, `Bimachine.toMealy`: the passage between Mealy machines and bimachines
-  with one right state
-* `IsBimachineComputable`: the functions computed by finite bimachines
+* `Bimachine L R α β`: bimachine with left states `L`, right states `R`, input alphabet `α` and
+  output alphabet `β`
+* `Bimachine.run B`: the function computed by the bimachine `B`
+* `Bimachine.reverse B`: the mirror image of `B`, with its two automata exchanged
+* `IsBimachineComputable f`: `f` is computed by some finite bimachine
 
-## Main results
+## Main theorems
 
-* `Bimachine.runFrom_append`: the output over a concatenation
-* `Bimachine.getElem?_run`: the output by position
+* `Bimachine.getElem?_run`: output `i` is the output function at letter `i`, the left state over
+  the letters before it and the right state over the letters after it
 * `Bimachine.run_reverse`: the mirror image computes the reverse conjugate
 * `isMealyComputable_iff_exists_bimachine`: the Mealy-computable functions are those of finite
   bimachines with one right state
-* `isBimachineComputable_revConj_iff`: the class is closed under reverse conjugation
 
 ## Implementation notes
 
-These are the bimachines of Eilenberg, whose output function is letter-valued; his are partial,
-and every map here is total, so only his complete bimachines are modelled. Reutenauer and
-Schützenberger give the name to the machines with word-valued output and two final functions,
-Eilenberg's generalized bimachines, which are `GeneralizedBimachine` here. That structure extends
-this one at the output alphabet `List β`, as `SubsequentialTransducer` extends `Mealy`.
+These are the bimachines of Eilenberg, whose output function is letter-valued. His machines are
+partial; every map here is total, so only his complete bimachines are modelled. Reutenauer and
+Schützenberger give the name to machines with word-valued output and two final functions, which are
+Eilenberg's generalized bimachines.
 
-The class existential pins state types at `Type`, as `Language.IsRegular` does;
-`Bimachine.isBimachineComputable` reaches the class from state types in any universes through
-`Shrink`.
+The class of bimachine-computable functions is defined with state types in `Type`, as regular
+languages are, and a finite bimachine with state types in any universes is shown to compute a
+function of the class.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Bimachine`.
 
@@ -66,8 +63,9 @@ The class existential pins state types at `Type`, as `Language.IsRegular` does;
 
 variable {L R α β : Type*}
 
-/-- A bimachine is a left automaton scanning left to right, a right automaton scanning right to
-left, and an output function reading both states and the current symbol. -/
+/-- A bimachine is a left automaton (`lInit`, `lStep`) scanning left to right, a right automaton
+(`rInit`, `rStep`) scanning right to left, and an output function (`output`) reading both states and
+the current symbol. -/
 @[ext]
 structure Bimachine (L R α β : Type*) where
   /-- The left automaton starts in this state. -/
@@ -78,7 +76,8 @@ structure Bimachine (L R α β : Type*) where
   rInit : R
   /-- The right automaton steps on each symbol, scanning right to left. -/
   rStep : R → α → R
-  /-- A letter emits a symbol from the left state before it and the right state after it. -/
+    /-- The output function gives the symbol emitted at a letter, from the left state before it and
+  the right state after it. -/
   output : L → α → R → β
 
 instance [Inhabited L] [Inhabited R] [Inhabited β] : Inhabited (Bimachine L R α β) :=
@@ -106,7 +105,7 @@ def runFrom : L → List α → R → List β
   | _, [], _ => []
   | l, x :: xs, r => B.output l x (B.rStateFrom r xs) :: runFrom (B.lStep l x) xs r
 
-/-- `B.run` is the function `B` computes. -/
+/-- `B.run xs` is the output of `B` on the input `xs`. -/
 def run (xs : List α) : List β := B.runFrom B.lInit xs B.rInit
 
 section
@@ -149,8 +148,8 @@ theorem getElem?_runFrom (i : ℕ) : (B.runFrom l xs r)[i]? = xs[i]?.map fun a �
     B.output (B.lStateFrom l (xs.take i)) a (B.rStateFrom r (xs.drop (i + 1))) := by
   induction xs generalizing l i <;> cases i <;> simp [*]
 
-/-- Output `i` reads the left state over the letters before position `i` and the right state over
-those after it. -/
+/-- Output coordinate `i` of `B.run` is the output function at letter `i`, the left state over the
+letters before it and the right state over the letters after it. -/
 theorem getElem?_run (i : ℕ) : (B.run xs)[i]? = xs[i]?.map fun a ↦
     B.output (B.lState (xs.take i)) a (B.rState (xs.drop (i + 1))) :=
   B.getElem?_runFrom ..
@@ -240,12 +239,12 @@ def reindex (eL : L ≃ L') (eR : R ≃ R') : Bimachine L R α β ≃ Bimachine 
 
 /-! ### Reversal
 
-Read backwards, a bimachine is again a bimachine: the two automata trade sides. The mirror
-computes the reverse conjugate, so the bimachine-computable functions are closed under
-`List.revConj`. -/
+Read backwards, a bimachine is again a bimachine, with its two automata exchanged. The mirror image
+computes the reverse conjugate, so the bimachine-computable functions are closed under reverse
+conjugation. -/
 
-/-- In the mirror image of `B` the right automaton scans left to right and the left one right to
-left. -/
+/-- `B.reverse` is the mirror image of `B`: its left automaton is the right automaton of `B`, and
+its right automaton the left one. -/
 @[simps]
 def reverse : Bimachine R L α β where
   lInit := B.rInit
@@ -256,7 +255,7 @@ def reverse : Bimachine R L α β where
 
 @[simp] theorem reverse_reverse : B.reverse.reverse = B := rfl
 
-/-- Reversal is an equivalence between the bimachines on `L` and `R` and those on `R` and `L`. -/
+/-- Reversal as an equivalence between the bimachines on `L` and `R` and those on `R` and `L`. -/
 @[simps]
 def reverseEquiv : Bimachine L R α β ≃ Bimachine R L α β where
   toFun := reverse
@@ -280,7 +279,7 @@ def reverseEquiv : Bimachine L R α β ≃ Bimachine R L α β where
     B.reverse.runFrom r xs l = (B.runFrom l xs.reverse r).reverse := by
   induction xs generalizing r <;> simp [runFrom_append, *]
 
-/-- The mirror bimachine computes the reverse conjugate. -/
+/-- The mirror image of a bimachine computes the reverse conjugate of its function. -/
 @[simp] theorem run_reverse : B.reverse.run = List.revConj B.run :=
   funext fun xs ↦ by simp [run, List.revConj]
 
@@ -288,8 +287,8 @@ theorem map_reverse {γ : Type*} (g : β → γ) : (B.map g).reverse = B.reverse
 
 /-! ### One right state -/
 
-/-- The left automaton of a bimachine with the output read at the initial right state, a Mealy
-machine. It computes the same function when there is one right state. -/
+/-- `B.toMealy` is the Mealy machine on the left automaton of `B` whose output is that of `B` at the
+initial right state. It computes the same function as `B` when `B` has one right state. -/
 @[simps]
 def toMealy : Mealy L α β where
   start := B.lInit
@@ -312,7 +311,7 @@ namespace Mealy
 
 variable {σ : Type*} (T : Mealy σ α β)
 
-/-- A Mealy machine as a bimachine with one right state. -/
+/-- `T.toBimachine` is the Mealy machine `T` as a bimachine with one right state. -/
 @[simps]
 def toBimachine : Bimachine σ Unit α β where
   lInit := T.start
@@ -339,7 +338,7 @@ end Mealy
 
 variable {f : List α → List β}
 
-/-- Computability by a finite bimachine. Such a function preserves length. -/
+/-- `f` is computed by some finite bimachine. -/
 def IsBimachineComputable (f : List α → List β) : Prop :=
   ∃ (L : Type) (_ : Fintype L) (R : Type) (_ : Fintype R) (B : Bimachine L R α β),
     B.run = f
@@ -364,7 +363,6 @@ protected theorem IsBimachineComputable.revConj (h : IsBimachineComputable f) :
     IsBimachineComputable (List.revConj f) ↔ IsBimachineComputable f :=
   ⟨fun h ↦ List.revConj_revConj f ▸ h.revConj, .revConj⟩
 
-/-- A finite bimachine with one right state computes a Mealy-computable function. -/
 theorem Bimachine.isMealyComputable_run [Fintype L] [Subsingleton R] (B : Bimachine L R α β) :
     IsMealyComputable B.run :=
   B.run_toMealy ▸ B.toMealy.isMealyComputable
