@@ -58,7 +58,7 @@ share. -/
 structure Auxiliary where
   form : String
   /-- The features the cells of the entry share. -/
-  features : Features := ⊥
+  features : Features := .of
   deriving DecidableEq
 
 /-- A modal auxiliary: an auxiliary that is a modal item, with the force–flavor pairs it

@@ -13,13 +13,11 @@ public import Linglib.Syntax.Feature.Bundle
 
 Five of a token's features are dimensions of agreement: person, number, gender, case and
 definiteness. The agreement bundle of a token's features keeps their values, the person slot
-from the token's person and clusivity together, and forgets the other features. The map is
-monotone: more specific features give a more specific bundle.
+from the token's person and clusivity together, and forgets the other features.
 
 ## Main definitions
 
 * `Agreement.Bundle.ofFeatures`: the agreement bundle of a token's features.
-* `Agreement.Bundle.ofFeaturesHom`: the same as an order homomorphism.
 
 ## References
 
@@ -54,15 +52,5 @@ def ofFeatures (f : Morphology.Features) : Bundle
 @[simp] theorem ofFeatures_definiteness (f : Morphology.Features) :
     ofFeatures f .definiteness = f .definiteness :=
   rfl
-
-/-- More specific features give a more specific bundle. -/
-theorem ofFeatures_mono : Monotone ofFeatures := fun _ _ h d ↦ by
-  cases d
-  · exact ⟨h .person, h .clusivity⟩
-  all_goals exact h _
-
-/-- `ofFeatures` as an order homomorphism. -/
-@[simps]
-def ofFeaturesHom : Morphology.Features →o Bundle := ⟨ofFeatures, ofFeatures_mono⟩
 
 end Agreement.Bundle

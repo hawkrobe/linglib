@@ -770,7 +770,7 @@ theorem resolveNumber_eq_resolve :
 as in the Arabic examples. -/
 def conjunctFeatures (w : GlossedWord) : Morphology.Features :=
   let f := w.features
-  Function.update f .number ↑((f .number).unbotD .singular)
+  Function.update f .number (some ((f .number).getD .singular))
 
 /-- Slovene resolves the gender of conjuncts by its rules (`Corbett1991.Slovene.rules`): all
 feminines take the feminine and anything else the masculine. -/

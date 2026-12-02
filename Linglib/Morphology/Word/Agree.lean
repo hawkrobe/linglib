@@ -57,7 +57,7 @@ example : Compat
 /-- Reflexivity is not an agreement feature: a reflexive-marked token agrees with an unmarked
 one. -/
 example : Compat (⟨"sich", .PRON, Features.of (reflex := some ())⟩ : Word).agreement.index
-    (⟨"Kind", .NOUN, ⊥⟩ : Word).agreement.index := by
+    (⟨"Kind", .NOUN, .of⟩ : Word).agreement.index := by
   decide
 
 end Morphology

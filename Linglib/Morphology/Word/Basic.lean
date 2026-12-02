@@ -46,7 +46,7 @@ structure Word where
   /-- The category. -/
   cat : UD.UPOS
   /-- The features. -/
-  features : Features := ⊥
+  features : Features := .of
   deriving Repr, DecidableEq
 
 end Morphology
