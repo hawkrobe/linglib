@@ -47,32 +47,33 @@ variable {α : Type*} {Q : Quantifier α} {A : Set α} {x : α}
 /-! ### The restriction -/
 
 variable (Q) in
-/-- The restriction of a quantifier is the intersection of the sets it lives on. -/
-def restriction : Set α := ⋂₀ {A | Set.DependsOn Q A}
+/-- The restriction of a quantifier is the set of the individuals `x` such that the quantifier
+does not live on `{x}ᶜ`. It is the intersection of the sets the quantifier lives on. -/
+def restriction : Set α := {x | ¬ Set.DependsOn Q {x}ᶜ}
+
+theorem notMem_restriction_iff : x ∉ Q.restriction ↔ Set.DependsOn Q {x}ᶜ := not_not
 
 theorem _root_.Set.DependsOn.restriction_subset (h : Set.DependsOn Q A) : Q.restriction ⊆ A :=
-  sInter_subset_of_mem h
+  fun _ hx ↦ by_contra fun hxA ↦ hx (h.mono (subset_compl_singleton_iff.2 hxA))
 
 theorem Det.Conservative.restriction_subset {d : Det α} (h : d.Conservative) (A : Set α) :
     (d A).restriction ⊆ A :=
   (h.dependsOn A).restriction_subset
 
-theorem notMem_restriction_iff : x ∉ Q.restriction ↔ Set.DependsOn Q {x}ᶜ := by
-  simp only [restriction, mem_sInter, mem_ofPred_eq, not_forall, exists_prop]
-  exact ⟨fun ⟨S, hS, hx⟩ ↦ hS.mono (subset_compl_singleton_iff.2 hx),
-    fun h ↦ ⟨_, h, fun h' ↦ h' (mem_singleton x)⟩⟩
+variable (Q) in
+theorem restriction_eq_sInter : Q.restriction = ⋂₀ {A | Set.DependsOn Q A} :=
+  subset_antisymm (subset_sInter fun _ h ↦ h.restriction_subset) fun x hx hd ↦
+    hx _ hd (mem_singleton x)
 
 theorem mem_restriction_iff : x ∈ Q.restriction ↔ ∃ S, ¬ (Q S ↔ Q (S \ {x})) := by
   rw [← not_iff_not, notMem_restriction_iff, not_exists, Set.dependsOn_compl_singleton_iff]
   exact forall_congr' fun S ↦ by rw [not_not, eq_comm, eq_iff_iff]
 
-/-- A quantifier that depends on a finite set depends on its restriction, the least set it
-depends on. -/
+/-- A quantifier that lives on a finite set lives on its restriction, the least set it lives
+on. -/
 theorem _root_.Set.DependsOn.restriction (h : Set.DependsOn Q A) (hA : A.Finite) :
-    Set.DependsOn Q Q.restriction := by
-  have e : Q.restriction = {x | ¬ Set.DependsOn Q {x}ᶜ} :=
-    Set.ext fun _ ↦ not_not.symm.trans (not_congr notMem_restriction_iff)
-  exact e ▸ (Set.isLeast_dependsOn hA h).1
+    Set.DependsOn Q Q.restriction :=
+  (Set.isLeast_dependsOn hA h).1
 
 variable (Q) in
 /-- On a finite universe a quantifier lives on its restriction. -/

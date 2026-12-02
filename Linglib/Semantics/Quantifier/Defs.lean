@@ -77,6 +77,12 @@ namespace Det
 the scope inside the restrictor matters. -/
 def Conservative (d : Det α) : Prop := ∀ A B, d A B ↔ d A (A ∩ B)
 
+/-- The quantifier `d A` of a conservative determiner denotation lives on `A`, in the terms of
+Barwise and Cooper: its value at `B` is its value at `A ∩ B`. -/
+theorem Conservative.dependsOn {d : Det α} (h : d.Conservative) (A : Set α) :
+    Set.DependsOn (d A) A :=
+  fun B ↦ propext (h A B).symm
+
 /-- A determiner denotation is scope monotone when every section `d A` is `Monotone`, so that
 `d A B` and `B ⊆ B'` give `d A B'`. -/
 def ScopeMonotone (d : Det α) : Prop := ∀ A, Monotone (d A)
@@ -232,14 +238,6 @@ restrictor, so that *tall student* is *student* and *tall*. -/
 def adjRestrict (d : Det α) (C : Set α) : Det α := fun A B ↦ d (A ∩ C) B
 
 end Det
-
-/-! ### Type ⟨1⟩ quantifiers -/
-
-/-- The quantifier a conservative determiner denotation makes of `A` depends on `A`: it lives on
-`A`, as Barwise and Cooper put it, its value at `B` being its value at `A ∩ B`. -/
-theorem _root_.Quantifier.Det.Conservative.dependsOn {d : Det α} (h : d.Conservative)
-    (A : Set α) : Set.DependsOn (d A) A :=
-  fun B ↦ propext (h A B).symm
 
 /-! ### The negations and the dual of a quantifier
 
