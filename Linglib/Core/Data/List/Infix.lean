@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.List.Infix
-public import Mathlib.Data.Set.Image
+public import Mathlib.Data.Set.Card
 
 /-!
 # Infixes of a three-part concatenation, and common prefixes
@@ -143,5 +143,15 @@ theorem cylinder_inter_drop (x z : List α) :
 theorem take_preimage_singleton (x : List α) : take x.length ⁻¹' {x} = cylinder x := by
   ext y
   simp [prefix_iff_eq_take, eq_comm]
+
+/-- A list has one prefix more than its length. -/
+theorem encard_setOf_prefix (y : List α) : {x | x <+: y}.encard = y.length + 1 := by
+  induction y with
+  | nil => simp
+  | cons a y ih =>
+    have h : {x | x <+: a :: y} = insert [] (cons a '' {x | x <+: y}) := by
+      ext x; cases x <;> simp [cons_prefix_cons, eq_comm, and_comm]
+    rw [h, Set.encard_insert_of_notMem (by simp), cons_injective.encard_image, ih]
+    simp
 
 end List

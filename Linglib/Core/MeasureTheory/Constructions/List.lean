@@ -6,16 +6,22 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.List.Infix
-public import Linglib.Core.MeasureTheory.Integral.Layercake
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 
 /-!
 # Measures on lists
 
-Lists carry the discrete σ-algebra. Under a measure on lists the cylinders `x.cylinder`, the lists
-beginning with `x`, are counted two ways: [the lists of length at least `n` are partitioned by
-their prefix of length `n`](##MeasureTheory.Measure.tsum_measure_cylinder_length), and a list has
-one prefix more than its length, so [the total measure of the cylinders is the integral of the
-length plus one](##MeasureTheory.Measure.tsum_measure_cylinder).
+Lists carry the discrete σ-algebra. Under a measure on lists the cylinders, the sets of lists
+beginning with a given list, are counted two ways. The lists of length at least `n` are partitioned
+by their prefix of length `n`. A list lies in the cylinder of each of its prefixes, one more than
+its length, so the total measure of the cylinders is the integral of the length plus one.
+
+## Main results
+
+* `MeasureTheory.Measure.tsum_measure_cylinder_length`: the cylinders of the lists of length `n`
+  have total measure the measure of the lists of length at least `n`.
+* `MeasureTheory.Measure.tsum_measure_cylinder`: the cylinders have total measure the integral of
+  the length plus one.
 
 ## Implementation notes
 
@@ -50,10 +56,12 @@ theorem tsum_measure_cylinder_length (n : ℕ) :
 one. -/
 theorem tsum_measure_cylinder :
     ∑' x : List α, μ x.cylinder = ∫⁻ y, (y.length : ℝ≥0∞) + 1 ∂μ := by
-  simp_rw [← Nat.cast_add_one]
-  rw [← (Equiv.sigmaFiberEquiv List.length).tsum_eq, tsum_sigma',
-    lintegral_natCast_eq_tsum_measure_lt (f := fun y : List α ↦ y.length + 1) .of_discrete]
-  exact tsum_congr fun n ↦ (tsum_measure_cylinder_length μ n).trans (by simp)
+  simp_rw [← lintegral_indicator_one (μ := μ) (MeasurableSet.of_discrete (s := List.cylinder _))]
+  rw [← lintegral_tsum fun x ↦ (measurable_one.indicator .of_discrete).aemeasurable]
+  refine lintegral_congr fun y ↦ ?_
+  rw [← Nat.cast_add_one, ← ENat.toENNReal_coe, Nat.cast_add_one, ← y.encard_setOf_prefix,
+    ← ENNReal.tsum_set_one]
+  exact (tsum_subtype {x | x <+: y} fun _ ↦ (1 : ℝ≥0∞)).symm
 
 end Cylinder
 
