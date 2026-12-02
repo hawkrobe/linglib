@@ -6,6 +6,7 @@ public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Order.Interval.Set.Defs
 public import Mathlib.Order.Monotone.Defs
+public import Linglib.Core.Logic.Function.DependsOn
 
 /-!
 # Quantifiers and determiner denotations
@@ -233,21 +234,11 @@ end Det
 
 /-! ### Type ⟨1⟩ quantifiers -/
 
-/-- A quantifier lives on `A` when `Q B ↔ Q (A ∩ B)` for every `B`. -/
-def LivesOn (Q : Quantifier α) (A : Set α) : Prop := ∀ B, Q B ↔ Q (A ∩ B)
-
-theorem livesOn_univ (Q : Quantifier α) : Q.LivesOn Set.univ := fun B ↦ by rw [Set.univ_inter]
-
-theorem LivesOn.mono {Q : Quantifier α} {A A' : Set α} (h : Q.LivesOn A) (hA : A ⊆ A') :
-    Q.LivesOn A' := fun B ↦ by
-  rw [h B, h (A' ∩ B), ← Set.inter_assoc, Set.inter_eq_left.2 hA]
-
-theorem LivesOn.inter {Q : Quantifier α} {A A' : Set α} (h : Q.LivesOn A) (h' : Q.LivesOn A') :
-    Q.LivesOn (A ∩ A') := fun B ↦ by rw [h B, h' (A ∩ B), Set.inter_left_comm, Set.inter_assoc]
-
-theorem _root_.Quantifier.Det.Conservative.livesOn {d : Det α} (h : d.Conservative)
-    (A : Set α) : (d A).LivesOn A :=
-  h A
+/-- The quantifier a conservative determiner denotation makes of `A` depends on `A`: it lives on
+`A`, as Barwise and Cooper put it, its value at `B` being its value at `A ∩ B`. -/
+theorem _root_.Quantifier.Det.Conservative.dependsOn {d : Det α} (h : d.Conservative)
+    (A : Set α) : Set.DependsOn (d A) A :=
+  fun B ↦ propext (h A B).symm
 
 /-! ### The negations and the dual of a quantifier
 
@@ -280,14 +271,14 @@ theorem dual_eq_innerNeg_compl (Q : Quantifier α) : Q.dual = Qᶜ.innerNeg := r
 theorem monotone_dual {Q : Quantifier α} (hQ : Monotone Q) : Monotone Q.dual :=
   fun _ _ h hB hB' ↦ hB (hQ (Set.compl_subset_compl.mpr h) hB')
 
-theorem LivesOn.innerNeg {Q : Quantifier α} {A : Set α} (h : Q.LivesOn A) :
-    Q.innerNeg.LivesOn A := fun B ↦ by
-  have : A ∩ (A ∩ B)ᶜ = A ∩ Bᶜ := by
-    ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff]; tauto
-  rw [innerNeg_apply, innerNeg_apply, h Bᶜ, h (A ∩ B)ᶜ, this]
+theorem _root_.Set.DependsOn.innerNeg {Q : Quantifier α} {A : Set α} (h : Set.DependsOn Q A) :
+    Set.DependsOn Q.innerNeg A := fun B ↦ by
+  rw [innerNeg_apply, innerNeg_apply]
+  exact h.congr (by ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff]; tauto)
 
-theorem LivesOn.dual {Q : Quantifier α} {A : Set α} (h : Q.LivesOn A) : Q.dual.LivesOn A :=
-  fun B ↦ not_congr (h.innerNeg B)
+theorem _root_.Set.DependsOn.dual {Q : Quantifier α} {A : Set α} (h : Set.DependsOn Q A) :
+    Set.DependsOn Q.dual A :=
+  fun B ↦ congrArg Not (h.innerNeg B)
 
 theorem Det.innerNeg_apply' (d : Det α) (A : Set α) : d.innerNeg A = (d A).innerNeg := rfl
 
@@ -306,7 +297,7 @@ def individual (a : α) : Quantifier α := fun B ↦ a ∈ B
 theorem individual_injective : Function.Injective (individual (α := α)) :=
   fun a b h ↦ (show b = a from (congrFun h {a}).mp rfl).symm
 
-theorem individual_livesOn {A : Set α} {a : α} (ha : a ∈ A) : (individual a).LivesOn A :=
-  fun _ ↦ ⟨fun h ↦ ⟨ha, h⟩, And.right⟩
+theorem dependsOn_individual {A : Set α} {a : α} (ha : a ∈ A) : Set.DependsOn (individual a) A :=
+  fun _ ↦ propext ⟨And.right, fun h ↦ ⟨ha, h⟩⟩
 
 end Quantifier

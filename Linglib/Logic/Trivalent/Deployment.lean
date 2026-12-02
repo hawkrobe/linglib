@@ -26,7 +26,7 @@ repairs of a trivalent predicate are [an interval of sets](##Trivalent.interval)
 deploying `∀` gives [the Strong Kleene universal](##Trivalent.deployQuantifier_eq_forallStrong).
 A deployed quantifier is [the greatest regular
 extension](##Trivalent.IsRegular.kLE_deployQuantifier) of the classical one, and one that lives on
-a set [takes its classical value](##Trivalent.deployQuantifier_of_livesOn) at a predicate defined
+a set [takes its classical value](##Trivalent.deployQuantifier_of_dependsOn) at a predicate defined
 throughout the set.
 
 ## Implementation notes
@@ -528,7 +528,7 @@ end Regular
 
 /-! ### Quantifiers that live on a set -/
 
-section LivesOn
+section DependsOn
 
 open Quantifier
 
@@ -555,15 +555,16 @@ theorem image_inter_interval (R : Set U) (A : U → Trivalent) :
       Set.union_eq_left.2 hX.1]
 
 /-- A quantifier that lives on `R` is deployed on the part of its argument inside `R`. -/
-theorem deployQuantifier_eq_supervaluationOn_inter {Q : Quantifier U} (hQ : Q.LivesOn R)
+theorem deployQuantifier_eq_supervaluationOn_inter {Q : Quantifier U} (hQ : Set.DependsOn Q R)
     (A : U → Trivalent) : deployQuantifier Q A =
       supervaluationOn (Set.Icc (R ∩ posExt A) (R ∩ (negExt A)ᶜ)) Q := by
-  rw [deployQuantifier_eq_supervaluationOn, supervaluationOn_congr fun X _ ↦ hQ X,
+  rw [deployQuantifier_eq_supervaluationOn,
+    supervaluationOn_congr fun X _ ↦ (Iff.of_eq (hQ X)).symm,
     ← image_inter_interval, supervaluationOn_image]
   rfl
 
 /-- A quantifier that lives on `R` is deployed on what its argument does on `R`. -/
-theorem deployQuantifier_congr_of_livesOn {Q : Quantifier U} (hQ : Q.LivesOn R)
+theorem deployQuantifier_congr_of_dependsOn {Q : Quantifier U} (hQ : Set.DependsOn Q R)
     (h : Set.EqOn A A' R) : deployQuantifier Q A = deployQuantifier Q A' := by
   rw [deployQuantifier_eq_supervaluationOn_inter hQ, deployQuantifier_eq_supervaluationOn_inter hQ]
   exact congrArg₂ (fun B C ↦ supervaluationOn (Set.Icc B C) Q)
@@ -572,15 +573,15 @@ theorem deployQuantifier_congr_of_livesOn {Q : Quantifier U} (hQ : Q.LivesOn R)
 open Classical in
 /-- A quantifier that lives on `R`, deployed on a predicate defined throughout `R`, has its
 classical value: the gaps of the argument outside `R` are filtered. -/
-theorem deployQuantifier_of_livesOn {Q : Quantifier U} (hQ : Q.LivesOn R)
+theorem deployQuantifier_of_dependsOn {Q : Quantifier U} (hQ : Set.DependsOn Q R)
     (h : ∀ u ∈ R, A u ≠ .undefined) : deployQuantifier Q A = ofProp (Q (posExt A)) := by
   have e : R ∩ (negExt A)ᶜ = R ∩ posExt A := Set.ext fun u ↦ and_congr_right fun hu ↦ by
     have := h u hu
     cases hA : A u <;> simp_all
   rw [deployQuantifier_eq_supervaluationOn_inter hQ, e, Set.Icc_self, supervaluationOn_singleton]
-  exact ofProp_congr (hQ _).symm
+  exact ofProp_congr (Iff.of_eq (hQ _))
 
-end LivesOn
+end DependsOn
 
 /-! ### Deployed determiners -/
 
@@ -620,6 +621,6 @@ theorem deployDeterminer_of_conservative {D : Quantifier.Det U} (hD : D.Conserva
     {A : U → Trivalent} (h : ∀ u ∈ R, A u ≠ .undefined) :
     deployDeterminer D (fun u ↦ ofProp (u ∈ R)) A = ofProp (D R (posExt A)) := by
   rw [deployDeterminer_ofProp_left]
-  exact deployQuantifier_of_livesOn (fun B ↦ hD R B) h
+  exact deployQuantifier_of_dependsOn (hD.dependsOn R) h
 
 end Trivalent

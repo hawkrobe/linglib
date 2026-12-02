@@ -83,15 +83,16 @@ section Restriction
 variable {T : Quantifier E}
 
 -- A4 on an infinite domain
-theorem not_livesOn_restriction_cofinite :
-    ¬ Quantifier.LivesOn (fun S : Set ℕ ↦ Sᶜ.Finite) (restriction fun S : Set ℕ ↦ Sᶜ.Finite) := by
+theorem not_dependsOn_restriction_cofinite :
+    ¬ Set.DependsOn (fun S : Set ℕ ↦ Sᶜ.Finite) (restriction fun S : Set ℕ ↦ Sᶜ.Finite) := by
   have hR : restriction (fun S : Set ℕ ↦ Sᶜ.Finite) = ∅ := by
     refine eq_empty_of_forall_notMem fun x ↦ notMem_restriction_iff.2 fun B ↦ ?_
+    refine propext ?_
     rw [compl_inter, compl_compl]
-    exact ⟨fun h ↦ (finite_singleton x).union h, fun h ↦ h.subset subset_union_right⟩
+    exact ⟨fun h ↦ h.subset subset_union_right, fun h ↦ (finite_singleton x).union h⟩
   rw [hR]
   intro h
-  exact infinite_univ (by simpa using (h univ).1 (by simp))
+  exact infinite_univ (by simpa using (h univ).mpr (by simp))
 
 variable (T) in
 /-- A quantifier is positively skewed when its restriction is its positive restriction ((2)). -/
@@ -204,7 +205,7 @@ theorem mem_exh_ltHybrid_iff_of_inter [Finite E] {w w' : W}
     (h : P w ∩ restriction T = P w' ∩ restriction T) :
     w ∈ exh P T (ltHybrid P T) ↔ w' ∈ exh P T (ltHybrid P T) := by
   have hT : T (P w) ↔ T (P w') := by
-    rw [livesOn_restriction T (P w), livesOn_restriction T (P w'), inter_comm, h,
+    rw [← dependsOn_restriction T (P w), ← dependsOn_restriction T (P w'), inter_comm, h,
       inter_comm]
   simp only [exh, mem_ofPred_eq, hT, ltHybrid_iff_of_inter_eq rfl h]
 
@@ -468,15 +469,15 @@ def allOrNone (L : Set E) : Quantifier E := Det.every L ⊔ Det.no L
 theorem allOrNone_apply {S : Set E} : allOrNone L S ↔ L ⊆ S ∨ Disjoint S L :=
   or_congr_right subset_compl_iff_disjoint_left
 
-theorem allOrNone_livesOn : (allOrNone L).LivesOn L := fun B ↦ by
+theorem dependsOn_allOrNone : Set.DependsOn (allOrNone L) L := fun B ↦ propext <| by
   simp only [allOrNone_apply, subset_inter_iff, subset_rfl, true_and]
-  exact or_congr_right ⟨fun h ↦ h.mono_left inter_subset_right,
-    fun h ↦ disjoint_left.2 fun z hzB hzL ↦ disjoint_left.1 h ⟨hzL, hzB⟩ hzL⟩
+  exact or_congr_right ⟨fun h ↦ disjoint_left.2 fun z hzB hzL ↦ disjoint_left.1 h ⟨hzL, hzB⟩ hzL,
+    fun h ↦ h.mono_left inter_subset_right⟩
 
 theorem positiveRestriction_allOrNone (hL : L.Nontrivial) :
     (allOrNone L).positiveRestriction = L := by
   refine (positiveRestriction_subset_restriction.trans
-    allOrNone_livesOn.restriction_subset).antisymm fun x hx ↦ ?_
+    dependsOn_allOrNone.restriction_subset).antisymm fun x hx ↦ ?_
   obtain ⟨z, hzL, hzx⟩ := hL.exists_ne x
   refine ⟨L \ {x}, fun h ↦ (allOrNone_apply.1 h).elim (fun h ↦ (h hx).2 (mem_singleton x))
     fun h ↦ disjoint_left.1 h ⟨hzL, hzx⟩ hzL, allOrNone_apply.2 (.inl ?_)⟩
@@ -486,7 +487,7 @@ theorem positiveRestriction_allOrNone (hL : L.Nontrivial) :
 theorem negativeRestriction_allOrNone (hL : L.Nontrivial) :
     (allOrNone L).negativeRestriction = L := by
   refine (negativeRestriction_subset_restriction.trans
-    allOrNone_livesOn.restriction_subset).antisymm fun x hx ↦ ?_
+    dependsOn_allOrNone.restriction_subset).antisymm fun x hx ↦ ?_
   obtain ⟨z, hzL, hzx⟩ := hL.exists_ne x
   refine ⟨{x}, fun h ↦ (allOrNone_apply.1 h).elim (fun h ↦ hzx (h hzL))
     fun h ↦ disjoint_left.1 h (mem_singleton x) hx, allOrNone_apply.2 (.inr ?_)⟩
@@ -512,7 +513,7 @@ theorem exh_selectedOrder_allOrNone (hL : L.Nontrivial) :
 -- (26): the default order does not preserve the restriction of *all or none of the `L`*
 theorem not_preservesRestriction_allOrNone [Finite E] {y : E} (hL : L.Nontrivial) (hy : y ∉ L) :
     ¬ PreservesRestriction (allOrNone L) (ltDefault id) := by
-  have hR : (allOrNone L).restriction = L := allOrNone_livesOn.restriction_subset.antisymm
+  have hR : (allOrNone L).restriction = L := dependsOn_allOrNone.restriction_subset.antisymm
     ((positiveRestriction_allOrNone hL).symm.subset.trans positiveRestriction_subset_restriction)
   rw [preservesRestriction_ltDefault_iff
     (by rw [hR]; exact (ne_univ_iff_exists_notMem L).2 ⟨y, hy⟩), hR]
@@ -536,7 +537,7 @@ theorem positivelySkewed_not_negativelySkewed_oneOf {a b c : E} (hab : a ≠ b) 
   have hpos : {a, b, c} ⊆ T.positiveRestriction :=
     insert_subset_iff.2 ⟨⟨{c}, hc, hT⟩, insert_subset_iff.2 ⟨⟨{c}, hc, by simp [T, hab, hca.symm]⟩,
       singleton_subset_iff.2 ⟨{a}, by simp [T, hca], by simp [T, hab.symm, hcb.symm]⟩⟩⟩
-  have hlive : T.LivesOn {a, b, c} := fun B ↦ by simp [T]
+  have hlive : Set.DependsOn T {a, b, c} := fun B ↦ by simp [T]
   refine ⟨fun h ↦ ?_, fun h ↦ ?_, positivelySkewed_iff.2
     (negativeRestriction_subset_restriction.trans (hlive.restriction_subset.trans hpos)),
     fun h ↦ ?_⟩

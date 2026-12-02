@@ -63,7 +63,7 @@ of a non-atomic message does not depend on the prior.
   logicality for one argument. A projectively symmetric one lives on a set of atoms and is
   invariant under the permutations fixing it, which makes it a conservative, quantity-invariant
   determiner frozen to a restrictor in Peters and Westerståhl's sense
-  (`Quantifier.exists_det_apply_eq_iff_livesOn`). Bar-Lev and Katzir's result on binary
+  (`Quantifier.exists_det_apply_eq_iff_dependsOn`). Bar-Lev and Katzir's result on binary
   connectives is the result on symmetric functions at two atoms.
 * A clone assigns propositions to every number of atoms, zero included; the paper's clones start
   at one atom, and the results quantify over positive numbers. Both halves of the clone result are
@@ -860,10 +860,10 @@ end Corners
 /-! ### Projectively symmetric functions -/
 
 /-- (35): a proposition is projectively symmetric when it lives on a set of atoms and is symmetric
-in them, which `Quantifier.exists_det_apply_eq_iff_livesOn` shows is being a conservative,
+in them, which `Quantifier.exists_det_apply_eq_iff_dependsOn` shows is being a conservative,
 quantity-invariant determiner frozen to a restrictor. -/
 def IsProjectivelySymmetric (φ : Set (Set ι)) : Prop :=
-  ∃ J, LivesOn (· ∈ φ) J ∧ ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ B, σ ⁻¹' B ∈ φ ↔ B ∈ φ
+  ∃ J, Set.DependsOn (· ∈ φ) J ∧ ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ B, σ ⁻¹' B ∈ φ ↔ B ∈ φ
 
 theorem IsProjectivelySymmetric.dual {φ : Set (Set ι)} (h : IsProjectivelySymmetric φ) :
     IsProjectivelySymmetric (dual φ) :=
@@ -885,11 +885,11 @@ variable {φ : Set (Set ι)} {J : Set ι}
 
 -- the appendix's lemma for (37): a projectively symmetric proposition entailing an atom entails
 -- the conjunction of its domain, which contains the atom
-private theorem subset_of_subset_atom (hJ : LivesOn (· ∈ φ) J)
+private theorem subset_of_subset_atom (hJ : Set.DependsOn (· ∈ φ) J)
     (hinv : ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ I, σ ⁻¹' I ∈ φ ↔ I ∈ φ) {i : ι}
     (hi : φ ⊆ {I | i ∈ I}) {B : Set ι} (hB : B ∈ φ) : i ∈ J ∧ J ⊆ B := by
   classical
-  have hX : J ∩ B ∈ φ := (hJ B).1 hB
+  have hX : J ∩ B ∈ φ := (hJ B).mpr hB
   have hiX : i ∈ J ∩ B := hi hX
   refine ⟨hiX.1, fun a ha ↦ by_contra fun haB ↦ ?_⟩
   have := hi ((hinv (Equiv.swap i a) (swap_preimage_eq hiX.1 ha) _).2 hX)
@@ -897,7 +897,7 @@ private theorem subset_of_subset_atom (hJ : LivesOn (· ∈ φ) J)
   exact haB this.2
 
 -- dually, a projectively symmetric proposition entailed by an atom fails only where its domain does
-private theorem inter_eq_empty_of_atom_subset (hJ : LivesOn (· ∈ φ) J)
+private theorem inter_eq_empty_of_atom_subset (hJ : Set.DependsOn (· ∈ φ) J)
     (hinv : ∀ σ : Equiv.Perm ι, σ ⁻¹' J = J → ∀ I, σ ⁻¹' I ∈ φ ↔ I ∈ φ) {i : ι}
     (hi : {I | i ∈ I} ⊆ φ) {B : Set ι} (hB : B ∉ φ) : J ∩ B = ∅ :=
   disjoint_iff_inter_eq_empty.1 <| subset_compl_iff_disjoint_right.1
@@ -919,7 +919,7 @@ private theorem Ici_mem_of_isProjectivelySymmetric {A : Set (Set (Set ι))}
     fun i hi ↦ (subset_of_subset_atom hJ hinv (hmin ⟨hat i, hi⟩) hIσ).1
   have hσJ : σ = Ici J := subset_antisymm
     (fun B hB ↦ mem_Ici.2 (subset_of_subset_atom hJ hinv (hmin ⟨hat k, hk⟩) hB).2)
-    fun B hB ↦ (hJ B).2 (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
+    fun B hB ↦ (hJ B).mp (by rwa [inter_eq_left.2 (mem_Ici.1 hB)])
   exact ⟨hσJ ▸ hσ, fun ψ hψ hJψ ↦ hσJ ▸ hmin ⟨hψ, hJψ⟩⟩
 
 -- dually, at `I ≠ univ` the weakest false member is the disjunction `(Iic I)ᶜ`
@@ -1012,10 +1012,10 @@ theorem scopeMonotone_of_bilaterallyStronglyStable [Nontrivial ι] {D : Set (Det
     (isUpperSet_of_bilaterallyStronglyStable (fun i ↦ Or.inl ⟨i, rfl⟩) ?_ h).2.2 _
       (.inr (mem_biUnion hd ⟨A, rfl⟩))
   rintro φ (⟨i, rfl⟩ | hφ)
-  · exact exists_det_apply_eq_iff_livesOn.1 ⟨Det.every, Det.conservative_every,
+  · exact exists_det_apply_eq_iff_dependsOn.1 ⟨Det.every, Det.conservative_every,
       Det.quantityInvariant_every, {i}, funext fun _ ↦ propext singleton_subset_iff⟩
   · obtain ⟨d', hd', A', rfl⟩ := mem_iUnion₂.1 hφ
-    exact exists_det_apply_eq_iff_livesOn.1 ⟨d', hC d' hd', hQ d' hd', A', rfl⟩
+    exact exists_det_apply_eq_iff_dependsOn.1 ⟨d', hC d' hd', hQ d' hd', A', rfl⟩
 
 -- conversely, a lexicon of scope-monotone determiners with *every* and *some* is bilaterally
 -- strongly stable: *every* with restrictor `w` is strongest true, *some* with `wᶜ` weakest false
@@ -1078,16 +1078,16 @@ theorem stronglyStable_and_not_bilaterallyStronglyStable_nobody [Nontrivial ι] 
       exact absurd (mem_singleton_iff.1 (hup (empty_subset univ) rfl)) (nonempty_iff_ne_empty.1
         ⟨i, mem_univ i⟩)
     rintro φ ((⟨i, rfl⟩ | hφ) | hφ)
-    · exact exists_det_apply_eq_iff_livesOn.1 ⟨Det.every, Det.conservative_every,
+    · exact exists_det_apply_eq_iff_dependsOn.1 ⟨Det.every, Det.conservative_every,
         Det.quantityInvariant_every, {i}, funext fun _ ↦ propext singleton_subset_iff⟩
     · obtain ⟨d, hd, A, rfl⟩ := mem_iUnion₂.1 hφ
       rcases hd with rfl | rfl
-      exacts [exists_det_apply_eq_iff_livesOn.1
+      exacts [exists_det_apply_eq_iff_dependsOn.1
           ⟨_, Det.conservative_every, Det.quantityInvariant_every, A, rfl⟩,
-        exists_det_apply_eq_iff_livesOn.1
+        exists_det_apply_eq_iff_dependsOn.1
           ⟨_, Det.conservative_some, Det.quantityInvariant_some, A, rfl⟩]
     · rw [mem_singleton_iff.1 hφ]
-      exact exists_det_apply_eq_iff_livesOn.1
+      exact exists_det_apply_eq_iff_dependsOn.1
         ⟨_, Det.conservative_no, Det.quantityInvariant_no, univ, rfl⟩
 
 /-! ### Closed classes of functions -/

@@ -178,15 +178,15 @@ theorem universalProjection_every_antecedent_clause_eq_true_iff :
 /-- The universal rule is below deployment: for a determiner that lives on its restrictor,
 universal projection has the deployed value wherever it is defined, so a presupposition
 satisfied under the universal rule is satisfied under deployment. -/
-theorem universalProjection_kLE_deployQuantifier (hQ : (Q (posExt p)).LivesOn (posExt p)) :
+theorem universalProjection_kLE_deployQuantifier (hQ : Set.DependsOn (Q (posExt p)) (posExt p)) :
     Q.universalProjection p q ≤ₖ deployQuantifier (Q (posExt p)) q :=
   Quantifier.universalProjection_kLE_deployQuantifier hQ
 
 theorem deployQuantifier_clause_ne_undefined {Q : Quantifier α}
-    (hQ : Q.LivesOn {y | (G (b y)).Nonempty}) :
+    (hQ : Set.DependsOn Q {y | (G (b y)).Nonempty}) :
     deployQuantifier Q (fun y ↦ clause G f VP (b y)) ≠ .undefined := by
   classical
-  rw [deployQuantifier_of_livesOn hQ fun y hy ↦ by simpa using hy]
+  rw [deployQuantifier_of_dependsOn hQ fun y hy ↦ by simpa using hy]
   exact ofProp_ne_undefined
 
 /-! ### Existential and universal readings

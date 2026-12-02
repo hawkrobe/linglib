@@ -22,7 +22,7 @@ properties as relations between sets.
 * `Quantifier.Det.Conservative.iff_disjoint`: *no* is the only conservative, quantity-invariant
   determiner denotation that is symmetric and quasi-universal and fails of a singleton but holds
   somewhere.
-* `Quantifier.exists_det_apply_eq_iff_livesOn`: the quantifiers `d A` of the conservative,
+* `Quantifier.exists_det_apply_eq_iff_dependsOn`: the quantifiers `d A` of the conservative,
   quantity-invariant determiner denotations are the quantifiers that live on a set and that the
   permutations fixing that set leave unchanged.
 
@@ -160,10 +160,10 @@ open Set in
 /-- The quantifiers `d A` that a conservative, quantity-invariant determiner denotation gives at a
 restrictor, [peters-westerstahl-2006]'s freezings of it, are the quantifiers that live on a set and
 that the permutations fixing that set leave unchanged. -/
-theorem exists_det_apply_eq_iff_livesOn {Q : Quantifier α} :
+theorem exists_det_apply_eq_iff_dependsOn {Q : Quantifier α} :
     (∃ d : Det α, d.Conservative ∧ d.QuantityInvariant ∧ ∃ A, d A = Q) ↔
-      ∃ A, Q.LivesOn A ∧ ∀ σ : Equiv.Perm α, σ ⁻¹' A = A → ∀ B, Q (σ ⁻¹' B) ↔ Q B := by
-  refine ⟨fun ⟨d, hC, hQ, A, hdQ⟩ ↦ hdQ ▸ ⟨A, hC.livesOn A, fun σ hσ B ↦ by
+      ∃ A, Set.DependsOn Q A ∧ ∀ σ : Equiv.Perm α, σ ⁻¹' A = A → ∀ B, Q (σ ⁻¹' B) ↔ Q B := by
+  refine ⟨fun ⟨d, hC, hQ, A, hdQ⟩ ↦ hdQ ▸ ⟨A, hC.dependsOn A, fun σ hσ B ↦ by
     simpa [hσ] using hQ σ A B⟩, fun ⟨J, hJ, hinv⟩ ↦ ?_⟩
   -- `d A B` when a permutation carries `J` onto `A` and `Q` holds of the part of `A ∩ B` it
   -- carries there
@@ -178,7 +178,7 @@ theorem exists_det_apply_eq_iff_livesOn {Q : Quantifier α} :
   refine ⟨d, fun A B ↦ ?_, fun σ A B ↦ ⟨fun h ↦ ?_, key σ A B⟩, J, funext fun B ↦ propext ?_⟩
   · simp only [d, ← inter_assoc, inter_self]
   · simpa only [e] using key σ.symm _ _ h
-  · exact ⟨fun ⟨τ, hτ, hB⟩ ↦ (hJ B).2 ((hinv τ hτ _).1 hB),
-      fun hB ↦ ⟨Equiv.refl α, rfl, (hJ B).1 hB⟩⟩
+  · exact ⟨fun ⟨τ, hτ, hB⟩ ↦ (hJ B).mp ((hinv τ hτ _).1 hB),
+      fun hB ↦ ⟨Equiv.refl α, rfl, (hJ B).mpr hB⟩⟩
 
 end Quantifier
