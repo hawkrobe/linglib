@@ -8,6 +8,7 @@ module
 public import Linglib.Logic.Trivalent.UniversalInference
 public import Linglib.Semantics.Quantifier.Basic
 public import Linglib.Semantics.Quantifier.NumberTree
+public import Studies.George2008
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -27,6 +28,11 @@ holds at no two neighbouring points](##George2014.Det.universalEntailment_iff_of
 quantifiers pass: a monotone one with a universal entailment is `∀` or trivially false, and one
 with a universal presupposition is [*an even number of things* or *an odd number of
 things*](##George2014.UniversalPresupposition.eq_even_or_eq_odd).
+
+George points to his 2008 rules for computing repairs as a revision that strengthens these
+universal entailments into presuppositions. Deployment with concern for disappointment gives
+*every* a universal presupposition over its restrictor, and gives *exactly n* no universal
+entailment.
 
 ## Implementation notes
 
@@ -50,6 +56,7 @@ invariance. The reading of universal entailments and presuppositions on the Hass
 ## References
 
 * [george-2014]
+* [george-2008]
 * [chemla-2009a]
 -/
 
@@ -412,5 +419,38 @@ theorem not_every_universalAntiEntailment [Nontrivial α] :
     exact hab this.symm
 
 end Det
+
+/-! ### The repairs of George (2008) -/
+
+section George2008
+
+variable [Finite α] {R : Set α}
+
+-- *every* with the 2008 repairs and concern for disappointment
+theorem universalPresupposition_deployWithConcern_all (R : Set α) :
+    Trivalent.UniversalPresupposition R
+      (George2008.deployWithConcern (NumberTree.all.toDet R)) := by
+  refine ⟨fun A h a ha hu ↦ ?_, fun A h a ha hu ↦ ?_⟩ <;>
+    simp [George2008.deployWithConcern_all_eq_undefined_iff.2 ⟨a, ha, hu⟩] at h
+
+-- *exactly n* with the 2008 repairs is true of a scope undefined outside the `n` it is true of
+theorem not_universalEntailment_deployWithConcern_cardinal {n : ℕ} (hn : 1 ≤ n)
+    (hnR : n < R.ncard) : ¬ Trivalent.UniversalEntailment R
+      (George2008.deployWithConcern ((NumberTree.cardinal {n}).toDet R)) := by
+  classical
+  obtain ⟨T, hT, hTn⟩ := Set.exists_subset_card_eq hnR.le
+  obtain ⟨a, haR, haT⟩ : ∃ a ∈ R, a ∉ T := by
+    by_contra h
+    push Not at h
+    have := Set.ncard_le_ncard (show R ⊆ T from h)
+    omega
+  refine fun h ↦ h (fun x ↦ if x ∈ T then .true else .undefined) ?_ a haR (by simp [haT])
+  rw [George2008.deployWithConcern_cardinal_eq_true_iff hn, ← hTn]
+  congr 1
+  ext x
+  simp only [Set.mem_inter_iff, mem_posExt]
+  exact ⟨fun ⟨_, hx⟩ ↦ by_contra fun hxT ↦ by simp [hxT] at hx, fun hx ↦ ⟨hT hx, by simp [hx]⟩⟩
+
+end George2008
 
 end George2014
