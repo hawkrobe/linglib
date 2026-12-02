@@ -92,10 +92,6 @@ theorem isStrawsonAntiAdditive_horizonCounterfactual :
       exact Iff.rfl)
     fun _ _ ↦ condEvent_kLE
 
-theorem isStrawsonDE_horizonCounterfactual :
-    IsStrawsonDE (horizonCounterfactual horizon · q) :=
-  (isStrawsonAntiAdditive_horizonCounterfactual horizon q).isStrawsonDE
-
 /-- Strengthening the antecedent is not classically valid, since a strengthened antecedent can
 fall outside the horizon ([von-fintel-1999], §4.3). -/
 theorem not_antitone_posExt_horizonCounterfactual :

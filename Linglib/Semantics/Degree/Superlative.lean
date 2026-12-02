@@ -121,9 +121,6 @@ theorem isStrawsonAntiAdditive_trivalentSuperlative :
     IsStrawsonAntiAdditive (trivalentSuperlative (W := W) μ · x) :=
   .of_map_sup (trivalentSuperlative_assertion_sup μ x) fun _ _ ↦ condEvent_kLE
 
-theorem isStrawsonDE_trivalentSuperlative : IsStrawsonDE (trivalentSuperlative (W := W) μ · x) :=
-  (isStrawsonAntiAdditive_trivalentSuperlative μ x).isStrawsonDE
-
 /-- *Emma is the tallest girl in her class* does not classically entail its restriction to girls who
 have learned the alphabet ([von-fintel-1999]'s (76)). -/
 theorem not_antitone_posExt_trivalentSuperlative :

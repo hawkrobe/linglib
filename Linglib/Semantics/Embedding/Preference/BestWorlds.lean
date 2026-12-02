@@ -215,9 +215,6 @@ theorem isStrawsonAntiAdditive_regret : IsStrawsonAntiAdditive (regret dox base 
       exact want_inter_iff)
     fun _ _ ↦ Bilattice.kLE_trans (transplication_kLE _ _) condEvent_kLE
 
-theorem isStrawsonDE_regret : IsStrawsonDE (regret dox base g) :=
-  (isStrawsonAntiAdditive_regret dox base g).isStrawsonDE
-
 /-- *Sorry that Robin bought a car* does not classically entail *sorry that Robin bought a Honda
 Civic* ([von-fintel-1999]'s (30)). -/
 theorem not_antitone_posExt_regret :
