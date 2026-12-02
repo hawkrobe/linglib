@@ -25,14 +25,6 @@ worlds with a family of its lower sets containing the principal ones. See
 `Question.forall_hasStrongestTrueAnswer_iff_setOf_le_mem`,
 `Preorder.ofLowerSets_eq_of_subset_lowerSets` and `Question.eq_range_setOf_le_iff`.
 
-Members of `H` are lower sets of the order `H` induces, and so are their unions and intersections.
-The presupposition holds everywhere just in case every lower set is a union of members, and it
-holds everywhere of the negated members just in case every lower set is an intersection of members.
-Both hold just in case the unions of members are the intersections of members. See
-`Question.forall_hasStrongestTrueAnswer_iff_image_sUnion`,
-`Question.forall_hasStrongestTrueAnswer_image_compl_iff_image_sInter` and
-`Question.forall_hasStrongestTrueAnswer_and_image_compl_iff`.
-
 ## TODO
 
 * A strongest true answer is a least element of the true answers under entailment. State beside
@@ -120,87 +112,6 @@ of every principal upper set of the order `H` induces is a member of `H`. -/
 theorem forall_hasStrongestTrueAnswer_image_compl_iff :
     (∀ w, HasStrongestTrueAnswer (compl '' H) w) ↔ ∀ w, {v | w ≤[H] v}ᶜ ∈ H := by
   simp only [hasStrongestTrueAnswer_iff, weakAnswer_image_compl_eq_setOf_le, Set.mem_compl_image]
-
-theorem sUnion_mem_lowerSets {S : Set (Set W)} (hS : S ⊆ H) : ⋃₀ S ∈ (≤[H]).lowerSets :=
-  fun _ _ hvu ⟨p, hp, hu⟩ ↦ ⟨p, hp, (Preorder.ofLowerSets_le_iff H _ _).1 hvu p (hS hp) hu⟩
-
-theorem sInter_mem_lowerSets {S : Set (Set W)} (hS : S ⊆ H) : ⋂₀ S ∈ (≤[H]).lowerSets :=
-  fun _ _ hvu hu p hp ↦ (Preorder.ofLowerSets_le_iff H _ _).1 hvu p (hS hp) (hu p hp)
-
-theorem setOf_le_mem_of_mem_image_sUnion (h : {v | v ≤[H] w} ∈ Set.sUnion '' 𝒫 H) :
-    {v | v ≤[H] w} ∈ H := by
-  obtain ⟨S, hS, hSw⟩ := h
-  obtain ⟨p, hp, hwp⟩ : w ∈ ⋃₀ S := by
-    rw [hSw]
-    exact (Preorder.ofLowerSets_le_iff H w w).2 fun _ _ h ↦ h
-  have hpw : p = {v | v ≤[H] w} := subset_antisymm
-    ((Set.subset_sUnion_of_mem hp).trans hSw.subset)
-    fun v hv ↦ (Preorder.ofLowerSets_le_iff H v w).1 hv p (hS hp) hwp
-  exact hpw ▸ hS hp
-
-theorem compl_setOf_le_mem_of_mem_image_sInter (h : {v | w ≤[H] v}ᶜ ∈ Set.sInter '' 𝒫 H) :
-    {v | w ≤[H] v}ᶜ ∈ H := by
-  obtain ⟨S, hS, hSw⟩ := h
-  obtain ⟨p, hp, hwp⟩ : ∃ p ∈ S, w ∉ p := by
-    by_contra hall
-    have hw : w ∈ ⋂₀ S := fun p hp ↦ by_contra fun hwp ↦ hall ⟨p, hp, hwp⟩
-    exact hSw.subset hw
-      ((Preorder.ofLowerSets_le_iff H w w).2 fun _ _ h ↦ h)
-  have hpw : p = {v | w ≤[H] v}ᶜ := subset_antisymm
-    (fun v hv hwv ↦ hwp ((Preorder.ofLowerSets_le_iff H w v).1 hwv p (hS hp) hv))
-    (hSw.symm.subset.trans (Set.sInter_subset_of_mem hp))
-  exact hpw ▸ hS hp
-
-/-- Dayal's presupposition holds at every world just in case the unions of members of `H` are
-exactly the lower sets of the order `H` induces. -/
-theorem forall_hasStrongestTrueAnswer_iff_image_sUnion :
-    (∀ w, HasStrongestTrueAnswer H w) ↔ Set.sUnion '' 𝒫 H = (≤[H]).lowerSets := by
-  rw [forall_hasStrongestTrueAnswer_iff_setOf_le_mem]
-  refine ⟨fun h ↦ subset_antisymm (Set.image_subset_iff.2 fun S hS ↦ sUnion_mem_lowerSets H hS)
-      fun s hs ↦ ⟨(fun w ↦ {v | v ≤[H] w}) '' s, Set.image_subset_iff.2 fun w _ ↦ h w, ?_⟩,
-    fun h w ↦ setOf_le_mem_of_mem_image_sUnion H w ?_⟩
-  · ext v
-    simp only [Set.sUnion_image, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
-    exact ⟨fun ⟨w, hw, hvw⟩ ↦ hs hvw hw,
-      fun hv ↦ ⟨v, hv, (Preorder.ofLowerSets_le_iff H v v).2 fun _ _ h ↦ h⟩⟩
-  · rw [h]
-    exact fun a b hba hab ↦ (≤[H]).le_trans b a w hba hab
-
-/-- Dayal's presupposition holds of the negated members at every world just in case the
-intersections of members of `H` are exactly the lower sets of the order `H` induces. -/
-theorem forall_hasStrongestTrueAnswer_image_compl_iff_image_sInter :
-    (∀ w, HasStrongestTrueAnswer (compl '' H) w) ↔ Set.sInter '' 𝒫 H = (≤[H]).lowerSets := by
-  rw [forall_hasStrongestTrueAnswer_image_compl_iff]
-  refine ⟨fun h ↦ subset_antisymm (Set.image_subset_iff.2 fun S hS ↦ sInter_mem_lowerSets H hS)
-      fun s hs ↦ ⟨(fun w ↦ {v | (≤[H]).le w v}ᶜ) '' sᶜ, Set.image_subset_iff.2 fun w _ ↦ h w, ?_⟩,
-    fun h w ↦ compl_setOf_le_mem_of_mem_image_sInter H w ?_⟩
-  · ext v
-    simp only [Set.sInter_image, Set.mem_iInter, Set.mem_compl_iff, Set.mem_ofPred_eq]
-    exact ⟨fun hv ↦ by_contra fun hvs ↦
-        hv v hvs ((Preorder.ofLowerSets_le_iff H v v).2 fun _ _ h ↦ h),
-      fun hv w hw hwv ↦ hw (hs hwv hv)⟩
-  · rw [h]
-    exact fun a b hba hab hwb ↦ hab ((≤[H]).le_trans w b a hwb hba)
-
-/-- Dayal's presupposition holds everywhere of a Hamblin set and of its negated members just in
-case the unions of members are the intersections of members. -/
-theorem forall_hasStrongestTrueAnswer_and_image_compl_iff :
-    ((∀ w, HasStrongestTrueAnswer H w) ∧ ∀ w, HasStrongestTrueAnswer (compl '' H) w) ↔
-      Set.sUnion '' 𝒫 H = Set.sInter '' 𝒫 H := by
-  refine ⟨fun h ↦ ((forall_hasStrongestTrueAnswer_iff_image_sUnion H).1 h.1).trans
-      ((forall_hasStrongestTrueAnswer_image_compl_iff_image_sInter H).1 h.2).symm, fun h ↦ ⟨?_, ?_⟩⟩
-  · rw [forall_hasStrongestTrueAnswer_iff_setOf_le_mem]
-    refine fun w ↦ setOf_le_mem_of_mem_image_sUnion H w ?_
-    rw [h, ← weakAnswer_eq_setOf_le]
-    exact ⟨karttunen H w, karttunen_subset H w, rfl⟩
-  · rw [forall_hasStrongestTrueAnswer_image_compl_iff]
-    refine fun w ↦ compl_setOf_le_mem_of_mem_image_sInter H w ?_
-    rw [← h]
-    refine ⟨{p ∈ H | w ∉ p}, Set.sep_subset _ _, ?_⟩
-    ext v
-    simp only [Set.mem_sUnion, Set.mem_ofPred_eq, Set.mem_compl_iff, Preorder.ofLowerSets_le_iff]
-    push Not
-    exact ⟨fun ⟨p, ⟨hp, hwp⟩, hv⟩ ↦ ⟨p, hp, hv, hwp⟩, fun ⟨p, hp, hv, hwp⟩ ↦ ⟨p, ⟨hp, hwp⟩, hv⟩⟩
 
 /-- A Hamblin set is the family of principal lower sets of the order it induces just in case
 Dayal's presupposition holds everywhere and every member is the strongest true answer at some
