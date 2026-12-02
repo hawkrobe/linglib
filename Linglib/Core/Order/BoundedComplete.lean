@@ -20,9 +20,7 @@ states joins their compatible points.
 Compatibility is `Compat`, mathlib's `BddAbove` at a pair, so it is pointwise on functions and
 componentwise on products, and it is decidable wherever it is on the components; `Compat` is an
 `abbrev`, so the `BddAbove` API applies. The unification of `a` and `b` is stated as `IsLUB {a, b}
-u`. In an `IsBoundedComplete` order joins of pairs reassociate (`IsLUB.pair_assoc`). An order whose
-joins are computed presents them as the join of `WithTop α`, with `⊤` the failure, through
-`WithTop.semilatticeSupOfIsLUB`.
+u`. In an `IsBoundedComplete` order joins of pairs reassociate (`IsLUB.pair_assoc`).
 
 ## References
 
@@ -193,169 +191,14 @@ instance {ι : Type*} {S : ι → Type*} [∀ i, Preorder (S i)] [∀ i, IsBound
       isLUB_pair_pi_iff.mpr fun i ↦ (IsBoundedComplete.exists_isLUB_of_bddAbove (a i) (b i)
         (compat_pi_iff.mp h i)).choose_spec⟩
 
-/-!
-### Joins with failure adjoined
-
-A procedure that unifies two elements returns their join or fails. Adding one new element above all
-the others, to stand for failure, makes unification defined everywhere: the join of two incompatible
-elements is the failure element, and joining anything with failure gives failure.
--/
-
 namespace WithTop
 
-variable {α : Type*}
-
-/-- Whether an element of an order with failure adjoined is the failure element can be decided
-without deciding equality among the other elements. -/
-instance decidableEqTop (x : WithTop α) : Decidable (x = ⊤) :=
+/-- Whether an element of an order with a top adjoined is the top can be decided without deciding
+equality among the other elements. -/
+instance decidableEqTop {α : Type*} (x : WithTop α) : Decidable (x = ⊤) :=
   recTopCoe (isTrue rfl) (fun _ ↦ isFalse coe_ne_top) x
 
-section Preorder
-
-variable [Preorder α] {s : Set α} {u a b c : α}
-
-theorem coe_mem_upperBounds_image_coe :
-    (u : WithTop α) ∈ upperBounds ((↑) '' s) ↔ u ∈ upperBounds s := by
-  simp only [mem_upperBounds, Set.forall_mem_image, coe_le_coe]
-
-theorem isLUB_image_coe_iff : IsLUB ((↑) '' s : Set (WithTop α)) u ↔ IsLUB s u := by
-  refine and_congr coe_mem_upperBounds_image_coe ⟨fun h v hv ↦ ?_, fun h x hx ↦ ?_⟩
-  · exact coe_le_coe.mp (h (coe_mem_upperBounds_image_coe.mpr hv))
-  · induction x using recTopCoe with
-    | top => exact le_top
-    | coe v => exact coe_le_coe.mpr (h (coe_mem_upperBounds_image_coe.mp hx))
-
-theorem isLUB_image_coe_top_iff : IsLUB ((↑) '' s : Set (WithTop α)) ⊤ ↔ ¬ BddAbove s :=
-  ⟨fun h ⟨v, hv⟩ ↦ absurd ((h.2 (coe_mem_upperBounds_image_coe.mpr hv)).trans_lt (coe_lt_top v))
-    (lt_irrefl _),
-   fun h ↦ ⟨fun _ _ ↦ le_top, fun x hx ↦ by
-     induction x using recTopCoe with
-     | top => exact le_rfl
-     | coe v => exact absurd ⟨v, coe_mem_upperBounds_image_coe.mp hx⟩ h⟩⟩
-
-theorem isLUB_pair_coe_iff :
-    IsLUB ({↑a, ↑b} : Set (WithTop α)) (c : WithTop α) ↔ IsLUB {a, b} c := by
-  simpa only [Set.image_pair] using isLUB_image_coe_iff (s := {a, b}) (u := c)
-
-theorem isLUB_pair_coe_top_iff :
-    IsLUB ({↑a, ↑b} : Set (WithTop α)) ⊤ ↔ ¬ BddAbove ({a, b} : Set α) := by
-  simpa only [Set.image_pair] using isLUB_image_coe_top_iff (s := {a, b})
-
-end Preorder
-
-variable [PartialOrder α]
-
-/-- A unification procedure for the elements of an order extends to the order with failure adjoined,
-where joining anything with failure gives failure. -/
-def supOfUnify (unify : α → α → WithTop α) : WithTop α → WithTop α → WithTop α
-  | (a : α), (b : α) => unify a b
-  | _, _ => ⊤
-
-/-- Suppose a procedure returns the join of any two elements in the order with failure adjoined, and
-so returns failure when they have no common upper bound. Then every two elements of that order have
-a join. -/
-@[instance_reducible]
-def semilatticeSupOfIsLUB (unify : α → α → WithTop α)
-    (h : ∀ a b : α, IsLUB {(a : WithTop α), (b : WithTop α)} (unify a b)) :
-    SemilatticeSup (WithTop α) :=
-  .ofIsLUB (supOfUnify unify) fun x y ↦ by
-    induction x using recTopCoe with
-    | top => exact IsGreatest.isLUB ⟨Set.mem_insert _ _, fun _ _ ↦ le_top⟩
-    | coe a =>
-      induction y using recTopCoe with
-      | top =>
-        exact IsGreatest.isLUB ⟨Set.mem_insert_of_mem _ (Set.mem_singleton _), fun _ _ ↦ le_top⟩
-      | coe b => exact h a b
-
-theorem eq_coe_iff_of_isLUB {a b c : α} {v : WithTop α}
-    (h : IsLUB ({↑a, ↑b} : Set (WithTop α)) v) : v = ↑c ↔ IsLUB {a, b} c :=
-  ⟨fun e ↦ isLUB_pair_coe_iff.1 (e ▸ h), fun hc ↦ h.unique (isLUB_pair_coe_iff.2 hc)⟩
-
-theorem eq_top_iff_of_isLUB {a b : α} {v : WithTop α}
-    (h : IsLUB ({↑a, ↑b} : Set (WithTop α)) v) : v = ⊤ ↔ ¬ Compat a b :=
-  ⟨fun e ↦ isLUB_pair_coe_top_iff.1 (e ▸ h), fun hc ↦ h.unique (isLUB_pair_coe_top_iff.2 hc)⟩
-
-/-!
-### Pointwise joins
-
-Functions are unified one argument at a time. The unification of two functions succeeds when it
-succeeds at every argument, and fails when it fails at one.
--/
-
-section Pi
-
-variable {F : Type*} {S : F → Type*} [∀ t, PartialOrder (S t)] [Fintype F]
-  {u : ∀ t, S t → S t → WithTop (S t)}
-
-/-- The **pointwise unification** of two functions unifies their values at each argument, and fails
-when the values at some argument do not unify. -/
-def piUnify (u : ∀ t, S t → S t → WithTop (S t)) (f g : ∀ t, S t) : WithTop (∀ t, S t) :=
-  if h : ∀ t, u t (f t) (g t) ≠ ⊤ then ↑(fun t ↦ (u t (f t) (g t)).untop (h t)) else ⊤
-
-theorem isLUB_piUnify
-    (hu : ∀ t (a b : S t), IsLUB ({↑a, ↑b} : Set (WithTop (S t))) (u t a b)) (f g : ∀ t, S t) :
-    IsLUB ({↑f, ↑g} : Set (WithTop (∀ t, S t))) (piUnify u f g) := by
-  unfold piUnify
-  split_ifs with h
-  · exact isLUB_pair_coe_iff.2 (isLUB_pair_pi_iff.2 fun t ↦
-      (eq_coe_iff_of_isLUB (hu t _ _)).1 (coe_untop _ (h t)).symm)
-  · exact isLUB_pair_coe_top_iff.2 fun hc ↦ h fun t ↦
-      (eq_top_iff_of_isLUB (hu t _ _)).not.2 (not_not.2 (compat_pi_iff.1 hc t))
-
-/-- Unifying a function with one that takes the value *x* at a single argument and the least value
-everywhere else unifies the two values at that argument, and leaves the function as it is
-elsewhere. -/
-theorem piUnify_update_bot [DecidableEq F] [∀ t, OrderBot (S t)]
-    (hu : ∀ t (a b : S t), IsLUB ({↑a, ↑b} : Set (WithTop (S t))) (u t a b)) (f : ∀ t, S t)
-    (t : F) (x : S t) :
-    piUnify u f (Function.update ⊥ t x) = (u t (f t) x).map (Function.update f t) := by
-  have H := isLUB_piUnify hu f (Function.update ⊥ t x)
-  cases h : u t (f t) x with
-  | top =>
-    rw [map_top]
-    exact (eq_top_iff_of_isLUB H).2 fun hc ↦
-      (eq_top_iff_of_isLUB (hu t _ _)).1 h (by simpa using compat_pi_iff.1 hc t)
-  | coe s =>
-    rw [map_coe]
-    exact (eq_coe_iff_of_isLUB H).2 (isLUB_pair_update_bot_iff.2
-      ⟨by simpa using (eq_coe_iff_of_isLUB (hu t _ _)).1 h, by simp⟩)
-
-end Pi
-
-/-! ### Componentwise joins -/
-
-section Prod
-
-variable {β : Type*} [PartialOrder β] {u : α → α → WithTop α} {v : β → β → WithTop β}
-
-/-- The join of two pairs computed componentwise by `u` and `v`, `⊤` when a component fails. -/
-def prodUnify (u : α → α → WithTop α) (v : β → β → WithTop β) (a b : α × β) : WithTop (α × β) :=
-  map₂ Prod.mk (u a.1 b.1) (v a.2 b.2)
-
-theorem isLUB_prodUnify (hu : ∀ a b : α, IsLUB ({↑a, ↑b} : Set (WithTop α)) (u a b))
-    (hv : ∀ a b : β, IsLUB ({↑a, ↑b} : Set (WithTop β)) (v a b)) (a b : α × β) :
-    IsLUB ({↑a, ↑b} : Set (WithTop (α × β))) (prodUnify u v a b) := by
-  unfold prodUnify
-  cases h₁ : u a.1 b.1 with
-  | top =>
-    rw [map₂_top_left]
-    exact isLUB_pair_coe_top_iff.2 fun hc ↦
-      (eq_top_iff_of_isLUB (hu _ _)).1 h₁ (compat_prod_iff.1 hc).1
-  | coe x =>
-    cases h₂ : v a.2 b.2 with
-    | top =>
-      rw [map₂_top_right]
-      exact isLUB_pair_coe_top_iff.2 fun hc ↦
-        (eq_top_iff_of_isLUB (hv _ _)).1 h₂ (compat_prod_iff.1 hc).2
-    | coe y =>
-      rw [map₂_coe_coe]
-      exact isLUB_pair_coe_iff.2 (isLUB_pair_prod_iff.2
-        ⟨(eq_coe_iff_of_isLUB (hu _ _)).1 h₁, (eq_coe_iff_of_isLUB (hv _ _)).1 h₂⟩)
-
-end Prod
-
 end WithTop
-
 
 /-!
 ### Adjoining a bottom
@@ -387,7 +230,7 @@ end WithBot
 ### Nonempty finite sets under reverse inclusion
 
 A nonempty finite set of alternatives says more the smaller it is, so these sets are ordered by
-reverse inclusion. Two of them are compatible when they overlap, and they unify to their
+reverse inclusion. Two of them are compatible when they overlap, and their join is their
 intersection.
 -/
 
@@ -413,21 +256,6 @@ theorem isLUB_pair_iff_eq_inter :
       inter_subset_left inter_subset_right
   · exact ⟨h.subset.trans inter_subset_left, h.subset.trans inter_subset_right, fun u hau hbu ↦
       show (OrderDual.ofDual u).1 ⊆ (OrderDual.ofDual c).1 from h ▸ subset_inter hau hbu⟩
-
-/-- The **unification** of two nonempty finite sets is their intersection when it is nonempty, and
-fails otherwise. -/
-protected def unify (a b : {s : Finset α // s.Nonempty}ᵒᵈ) :
-    WithTop {s : Finset α // s.Nonempty}ᵒᵈ :=
-  if h : ((OrderDual.ofDual a).1 ∩ (OrderDual.ofDual b).1).Nonempty then
-    ((OrderDual.toDual ⟨_, h⟩ : {s : Finset α // s.Nonempty}ᵒᵈ) : WithTop _)
-  else ⊤
-
-theorem isLUB_unify (a b : {s : Finset α // s.Nonempty}ᵒᵈ) :
-    IsLUB ({↑a, ↑b} : Set (WithTop {s : Finset α // s.Nonempty}ᵒᵈ)) (Finset.unify a b) := by
-  unfold Finset.unify
-  split_ifs with h
-  · exact WithTop.isLUB_pair_coe_iff.2 (isLUB_pair_iff_eq_inter.2 rfl)
-  · exact WithTop.isLUB_pair_coe_top_iff.2 (compat_iff_inter_nonempty.not.2 h)
 
 instance : Decidable (Compat a b) := decidable_of_iff _ compat_iff_inter_nonempty.symm
 

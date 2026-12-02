@@ -67,6 +67,13 @@ theorem Dom.mono (h : o ≤ o') (ho : o.Dom) : o'.Dom :=
 theorem eq_of_le (h : o ≤ o') (h' : o'.Dom → o.Dom) : o = o' :=
   ext' ⟨Dom.mono h, h'⟩ fun ho _ ↦ mem_unique (h _ (get_mem ho)) (get_mem _)
 
+theorem isMax_of_dom (h : o.Dom) : IsMax o := fun _ ho ↦ (eq_of_le ho fun _ ↦ h).ge
+
+/-- Over a nonempty type the maximal partial values are the defined ones. -/
+theorem isMax_iff_dom [Nonempty α] : IsMax o ↔ o.Dom :=
+  ⟨fun h ↦ by_contra fun ho ↦ ho <| Dom.mono
+    (h fun a ha ↦ absurd ha.fst ho : some (Classical.arbitrary α) ≤ o) trivial, isMax_of_dom⟩
+
 /-- A partial value is covered exactly by the defined values above it: the order has height one. -/
 theorem covBy_iff : o ⋖ o' ↔ ¬o.Dom ∧ o'.Dom := by
   refine ⟨fun h ↦ ⟨fun ho ↦ h.1.ne (eq_of_le h.1.le fun _ ↦ ho), ?_⟩, fun ⟨ho, ho'⟩ ↦ ⟨?_, ?_⟩⟩
@@ -150,6 +157,13 @@ instance decidableLEOfDom [DecidableEq α] (o o' : Part α) [Decidable o.Dom] [D
     Decidable (o ≤ o') :=
   decidable_of_iff _ le_iff_not_dom_or_eq.symm
 
+instance decidableLTOfDom [DecidableEq α] (o o' : Part α) [Decidable o.Dom] [Decidable o'.Dom] :
+    Decidable (o < o') :=
+  decidable_of_iff _ lt_iff_le_not_ge.symm
+
+instance decidableIsMaxOfDom [Nonempty α] (o : Part α) [Decidable o.Dom] : Decidable (IsMax o) :=
+  decidable_of_iff _ isMax_iff_dom.symm
+
 instance botDecidable : Decidable (⊥ : Part α).Dom :=
   noneDecidable
 
@@ -178,6 +192,10 @@ variable {ι : Type*} {β : ι → Type*}
 
 instance Pi.botPartDecidable (i : ι) : Decidable ((⊥ : ∀ i, Part (β i)) i).Dom :=
   Part.noneDecidable
+
+instance Pi.infPartDecidable [∀ i, DecidableEq (β i)] (f g : ∀ i, Part (β i)) (i : ι)
+    [Decidable (f i).Dom] [Decidable (g i).Dom] : Decidable ((f ⊓ g) i).Dom :=
+  Part.infDecidable _ _
 
 /-- One family extends another iff the two agree wherever the first is defined. -/
 theorem Part.pi_le_iff {s t : ∀ i, Part (β i)} : s ≤ t ↔ ∀ i, (s i).Dom → s i = t i :=

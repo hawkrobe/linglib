@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Flat
+public import Linglib.Core.Data.Part.Pi
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Set.Prod
 public import Mathlib.Data.Sum.Basic
@@ -46,18 +46,6 @@ The index type of a schema's notation is not part of a pattern: `Pattern.ofSubsc
 -/
 
 @[expose] public section
-
-namespace Flat
-variable {α : Type*} {x : Flat α}
-
-/-- Over a nonempty type the maximal slots are the committed ones. -/
-theorem isMax_iff_ne_bot [Nonempty α] : IsMax x ↔ x ≠ ⊥ :=
-  ⟨by rintro h rfl; exact not_coe_le_bot (Classical.arbitrary α) (h bot_le), isMax_of_ne_bot⟩
-
-instance [Nonempty α] [DecidableEq α] (x : Flat α) : Decidable (IsMax x) :=
-  decidable_of_iff _ isMax_iff_ne_bot.symm
-
-end Flat
 
 namespace ConstructionMorphology
 
@@ -128,8 +116,8 @@ theorem comap_ofItem (f : Q → P) (hf : f.Injective) (w : P → α) :
 end LE
 
 /-- A pattern written as a row of constants and named variables, as $C_1aC_2C_2aaC_3$. -/
-def ofTerms (t : P → β ⊕ X) : Pattern P (Flat β) :=
-  ofSubscript t (Sum.elim Flat.some fun _ ↦ ⊥)
+def ofTerms (t : P → β ⊕ X) : Pattern P (Part β) :=
+  ofSubscript t (Sum.elim Part.some fun _ ↦ ⊥)
 
 /-! ### Subsumption -/
 
@@ -199,18 +187,18 @@ instance [SemilatticeInf α] : SemilatticeInf (Pattern P α) where
 
 /-- The words that a row of constants and variables subsumes are its substitution instances. -/
 theorem ofTerms_le_ofItem_iff [Nonempty β] {t : P → β ⊕ X} {g : P → β} :
-    ofTerms t ≤ ofItem (Flat.some ∘ g) ↔ ∃ x : X → β, g = Sum.elim id x ∘ t := by
-  refine (le_ofItem_iff (w := Flat.some ∘ g) fun p ↦ Flat.isMax_coe _).trans ?_
+    ofTerms t ≤ ofItem (Part.some ∘ g) ↔ ∃ x : X → β, g = Sum.elim id x ∘ t := by
+  refine (le_ofItem_iff (w := Part.some ∘ g) fun p ↦ Part.isMax_of_dom trivial).trans ?_
   constructor
   · rintro ⟨hc, hk⟩
-    have hf : g.FactorsThrough t := fun p q e ↦ Flat.coe_injective (hk (.inl e))
+    have hf : g.FactorsThrough t := fun p q e ↦ Part.some_injective (hk (.inl e))
     refine ⟨fun v ↦ Function.extend t g (fun _ ↦ Classical.arbitrary β) (.inr v),
       funext fun p ↦ ?_⟩
     have hp := hc p
     simp only [ofTerms, ofSubscript, content_of, Function.comp_apply] at hp ⊢
     rcases e : t p with b | v
     · rw [e] at hp
-      exact (Flat.coe_le_coe.1 hp).symm
+      exact (Part.some_le_some.1 hp).symm
     · rw [Sum.elim_inr, ← e, hf.extend_apply]
   · rintro ⟨x, rfl⟩
     refine ⟨fun p ↦ ?_, fun p q hpq ↦ ?_⟩
@@ -219,15 +207,15 @@ theorem ofTerms_le_ofItem_iff [Nonempty β] {t : P → β ⊕ X} {g : P → β} 
       · exact le_rfl
       · exact bot_le
     · rcases hpq with hpq | ⟨he, hm⟩
-      · exact congrArg (fun y ↦ Flat.some (Sum.elim id x y)) hpq
+      · exact congrArg (fun y ↦ Part.some (Sum.elim id x y)) hpq
       · simp only [Function.comp_apply] at he hm
         simp only [Setoid.ker_def, Function.comp_apply]
         rcases ep : t p with b | v <;> rcases eq : t q with b' | v' <;> rw [ep] at he hm <;>
           rw [eq] at he
         · exact he
-        · exact absurd he Flat.coe_ne_bot
-        · exact absurd he.symm Flat.coe_ne_bot
-        · exact absurd rfl (Flat.isMax_iff_ne_bot.1 hm)
+        · exact absurd he (Part.some_ne_none _)
+        · exact absurd he.symm (Part.some_ne_none _)
+        · exact absurd (Part.isMax_iff_dom.1 hm) Part.not_none_dom
 
 /-- A row coindexes the positions that carry the same term. -/
 theorem coindex_ofTerms_iff [Nonempty β] {t : P → β ⊕ X} {p q : P} :
@@ -236,10 +224,10 @@ theorem coindex_ofTerms_iff [Nonempty β] {t : P → β ⊕ X} {p q : P} :
   simp only [Function.comp_apply] at he hm
   rcases ep : t p with b | v <;> rcases eq : t q with b' | v' <;> rw [ep] at he hm <;>
     rw [eq] at he
-  · exact congrArg Sum.inl (Flat.coe_injective he)
-  · exact absurd he Flat.coe_ne_bot
-  · exact absurd he.symm Flat.coe_ne_bot
-  · exact absurd rfl (Flat.isMax_iff_ne_bot.1 hm)
+  · exact congrArg Sum.inl (Part.some_injective he)
+  · exact absurd he (Part.some_ne_none _)
+  · exact absurd he.symm (Part.some_ne_none _)
+  · exact absurd (Part.isMax_iff_dom.1 hm) Part.not_none_dom
 
 /-- One row subsumes another exactly when the second is a substitution instance of the first. -/
 theorem ofTerms_le_ofTerms_iff [Nonempty β] {Y : Type*} {t : P → β ⊕ X} {u : P → β ⊕ Y} :
@@ -255,8 +243,8 @@ theorem ofTerms_le_ofTerms_iff [Nonempty β] {Y : Type*} {t : P → β ⊕ X} {u
     rcases e : t p with b | v
     · rw [e] at hp
       rcases e' : u p with b' | y <;> rw [e'] at hp
-      · exact congrArg Sum.inl (Flat.coe_le_coe.1 hp).symm
-      · exact absurd hp (Flat.not_coe_le_bot b)
+      · exact congrArg Sum.inl (Part.some_le_some.1 hp).symm
+      · exact absurd (Part.some_le_iff.1 hp).symm (Part.some_ne_none b)
     · rw [Sum.elim_inr, ← e, hf.extend_apply]
   · rintro ⟨x, rfl⟩
     refine ⟨fun p ↦ ?_, fun p q h ↦
@@ -270,29 +258,60 @@ theorem ofTerms_le_ofTerms_iff [Nonempty β] {Y : Type*} {t : P → β ⊕ X} {u
 substitution. -/
 theorem ofTerms_sumElim_le_ofItem_iff [Nonempty β] {t₁ : P₁ → β ⊕ X} {t₂ : P₂ → β ⊕ X}
     {g₁ : P₁ → β} {g₂ : P₂ → β} :
-    ofTerms (Sum.elim t₁ t₂) ≤ ofItem (Sum.elim (Flat.some ∘ g₁) (Flat.some ∘ g₂)) ↔
+    ofTerms (Sum.elim t₁ t₂) ≤ ofItem (Sum.elim (Part.some ∘ g₁) (Part.some ∘ g₂)) ↔
       ∃ x : X → β, g₁ = Sum.elim id x ∘ t₁ ∧ g₂ = Sum.elim id x ∘ t₂ := by
   rw [← Sum.comp_elim, ofTerms_le_ofItem_iff]
   simp only [Sum.comp_elim, Sum.elim_eq_iff]
 
-/-! ### Decidability -/
+/-! ### Decidability
 
-instance [LE α] [DecidableEq α] [∀ a : α, Decidable (IsMax a)] (c : P → α) (r : Setoid P) (h)
-    [DecidableRel r] : DecidableRel (of c r h).coindex :=
+Coindexation and subsumption are decided position by position, so that they are decidable for
+patterns over partial values, whose equality and order are decidable only between values with
+decidable domains. -/
+
+instance [LE α] (c : P → α) (r : Setoid P) (h) [DecidableRel r]
+    [∀ p q, Decidable (c p = c q)] [∀ p, Decidable (IsMax (c p))] :
+    DecidableRel (of c r h).coindex :=
   fun p q ↦ inferInstanceAs (Decidable (r p q ∨ c p = c q ∧ IsMax (c p)))
 
-instance [LE α] [DecidableEq P] [DecidableEq α] [∀ a : α, Decidable (IsMax a)] (w : P → α) :
-    DecidableRel (ofItem w).coindex :=
+instance [LE α] [DecidableEq P] (w : P → α) [∀ p q, Decidable (w p = w q)]
+    [∀ p, Decidable (IsMax (w p))] : DecidableRel (ofItem w).coindex :=
   fun p q ↦ inferInstanceAs (Decidable (p = q ∨ w p = w q ∧ IsMax (w p)))
 
-instance [LE α] [DecidableEq X] [DecidableEq α] [∀ a : α, Decidable (IsMax a)] (pos : P → X)
-    (body : X → α) : DecidableRel (ofSubscript pos body).coindex :=
+instance [LE α] [DecidableEq X] (pos : P → X) (body : X → α)
+    [∀ x y, Decidable (body x = body y)] [∀ x, Decidable (IsMax (body x))] :
+    DecidableRel (ofSubscript pos body).coindex :=
   fun p q ↦ inferInstanceAs
     (Decidable (pos p = pos q ∨ body (pos p) = body (pos q) ∧ IsMax (body (pos p))))
+
+/-- The content of a term, a constant or a variable, has a decidable domain. -/
+instance termDecidable : (x : β ⊕ X) → Decidable (Sum.elim Part.some (fun _ ↦ (⊥ : Part β)) x).Dom
+  | .inl _ => isTrue trivial
+  | .inr _ => isFalse Part.not_none_dom
 
 instance [Nonempty β] [DecidableEq β] [DecidableEq X] (t : P → β ⊕ X) :
     DecidableRel (ofTerms t).coindex :=
   inferInstanceAs (DecidableRel (ofSubscript t _).coindex)
+
+instance (t : P → β ⊕ X) (p : P) : Decidable ((ofTerms t).content p).Dom := termDecidable (t p)
+
+instance (w : P → Part β) (p : P) [Decidable (w p).Dom] : Decidable ((ofItem w).content p).Dom :=
+  ‹_›
+
+instance (g : P → β) (p : P) : Decidable ((Part.some ∘ g) p).Dom := isTrue trivial
+
+instance (w₁ : P₁ → Part β) (w₂ : P₂ → Part β) [∀ p, Decidable (w₁ p).Dom]
+    [∀ p, Decidable (w₂ p).Dom] : (p : P₁ ⊕ P₂) → Decidable (Sum.elim w₁ w₂ p).Dom
+  | .inl p => inferInstanceAs (Decidable (w₁ p).Dom)
+  | .inr p => inferInstanceAs (Decidable (w₂ p).Dom)
+
+instance (f : Q → P) (s : Pattern P (Part β)) (q : Q) [Decidable (s.content (f q)).Dom] :
+    Decidable ((s.comap f).content q).Dom :=
+  ‹_›
+
+instance [DecidableEq β] (s t : Pattern P (Part β)) (p : P) [Decidable (s.content p).Dom]
+    [Decidable (t.content p).Dom] : Decidable ((s ⊓ t).content p).Dom :=
+  inferInstanceAs (Decidable (s.content p ⊓ t.content p).Dom)
 
 instance [LE α] (f : Q → P) (s : Pattern P α) [DecidableRel s.coindex] :
     DecidableRel (s.comap f).coindex :=
@@ -302,9 +321,11 @@ instance [SemilatticeInf α] (s t : Pattern P α) [DecidableRel s.coindex]
     [DecidableRel t.coindex] : DecidableRel (s ⊓ t).coindex :=
   fun p q ↦ inferInstanceAs (Decidable (s.coindex p q ∧ t.coindex p q))
 
-instance [PartialOrder α] [Fintype P] [DecidableLE (P → α)] (s t : Pattern P α)
-    [DecidableRel s.coindex] [DecidableRel t.coindex] : Decidable (s ≤ t) :=
-  inferInstanceAs (Decidable (s.content ≤ t.content ∧ ∀ ⦃p q⦄, s.coindex p q → t.coindex p q))
+instance [PartialOrder α] [Fintype P] (s t : Pattern P α)
+    [∀ p, Decidable (s.content p ≤ t.content p)] [DecidableRel s.coindex]
+    [DecidableRel t.coindex] : Decidable (s ≤ t) :=
+  inferInstanceAs
+    (Decidable ((∀ p, s.content p ≤ t.content p) ∧ ∀ ⦃p q⦄, s.coindex p q → t.coindex p q))
 
 end Pattern
 end ConstructionMorphology

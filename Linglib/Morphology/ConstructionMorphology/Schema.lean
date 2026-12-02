@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.Fintype.Order
-public import Linglib.Syntax.Feature.Flat
+public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
 public import Mathlib.Order.Lattice
 
@@ -170,9 +170,9 @@ def Instantiates (s : Schema V α) (w : V → α) : Prop := s.body ≤ w
 
 theorem instantiates_iff : s.Instantiates w ↔ s.body ≤ w := Iff.rfl
 
-instance decidablePredInstantiates [DecidableLE (V → α)] (s : Schema V α) :
-    DecidablePred s.Instantiates :=
-  fun w ↦ inferInstanceAs (Decidable (s.body ≤ w))
+instance decidableInstantiates (s : Schema V α) (w : V → α) [Decidable (s.body ≤ w)] :
+    Decidable (s.Instantiates w) :=
+  ‹_›
 
 theorem instantiates_body (s : Schema V α) : s.Instantiates s.body := le_rfl
 
@@ -312,13 +312,13 @@ theorem isProductive_iff_forall_generates_iff :
   ⟨fun hs _ _ ↦ hs.generates_iff,
     fun h ↦ isProductive_iff_generates_empty.2 ((h ∅ _).2 s.instantiates_body)⟩
 
-/-- Over the flat order a schema without variables generates nothing but its own description,
+/-- Over partial values a schema without variables generates nothing but its own description,
 whatever is stored. -/
-theorem generates_iff_eq_of_forall_ne_bot {β : Type*} {s : Schema V (Flat β)}
-    {Λ : Set (V → Flat β)} {u : V → Flat β} (h : ∀ v, s.body v ≠ ⊥) :
+theorem generates_iff_eq_of_forall_dom {β : Type*} {s : Schema V (Part β)}
+    {Λ : Set (V → Part β)} {u : V → Part β} (h : ∀ v, (s.body v).Dom) :
     s.Generates Λ u ↔ u = s.body :=
-  ⟨fun hu ↦ (instantiates_iff_eq_of_forall_isMax fun v ↦ Flat.isMax_of_ne_bot (h v)).1 hu.1,
-    fun hu ↦ hu ▸ ⟨le_rfl, fun v hv ↦ absurd hv.1 (h v)⟩⟩
+  ⟨fun hu ↦ (instantiates_iff_eq_of_forall_isMax fun v ↦ Part.isMax_of_dom (h v)).1 hu.1,
+    fun hu ↦ hu ▸ ⟨le_rfl, fun v hv ↦ absurd (hv.1 ▸ h v) Part.not_none_dom⟩⟩
 
 end Roles
 
@@ -354,12 +354,12 @@ theorem Instantiation.eqOn {g' : P → α} (h : Instantiation f g S) (h' : Insta
     Set.EqOn g g' Sᶜ :=
   fun _ hp ↦ (h.1 hp).symm.trans (h'.1 hp)
 
-instance [Fintype P] [DecidableEq α] [DecidableLT α] [DecidablePred (· ∈ S)] :
-    Decidable (Instantiation f g S) :=
+instance [Fintype P] [∀ p, Decidable (f p = g p)] [∀ p, Decidable (f p < g p)]
+    [DecidablePred (· ∈ S)] : Decidable (Instantiation f g S) :=
   decidable_of_iff (∀ p, (p ∉ S → f p = g p) ∧ (p ∈ S → f p < g p))
     ⟨fun h ↦ ⟨fun p hp ↦ (h p).1 hp, fun p hp ↦ (h p).2 hp⟩, fun h p ↦ ⟨fun hp ↦ h.1 hp, h.2 p⟩⟩
 
-instance [Fintype P] [DecidableEq α] [∀ a b : α, Decidable (Compat a b)]
+instance [Fintype P] [∀ p, Decidable (f p = g p)] [∀ p, Decidable (Compat (f p) (g p))]
     [DecidablePred (· ∈ S)] : Decidable (Contrast f g S) :=
   decidable_of_iff (∀ p, (p ∉ S → f p = g p) ∧ (p ∈ S → ¬ Compat (f p) (g p)))
     ⟨fun h ↦ ⟨fun p hp ↦ (h p).1 hp, fun p hp ↦ (h p).2 hp⟩, fun h p ↦ ⟨fun hp ↦ h.1 hp, h.2 p⟩⟩
