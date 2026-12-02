@@ -12,7 +12,7 @@ public import Linglib.Phonology.Autosegmental.OCP
 
 Jardine and Heinz concatenate two representations by bridging them and merging the seam: on the
 melody tier, the last node of the first factor and the first node of the second become one node
-when they bear the same label, and that node keeps the lines of both. `MergeAR m τ` is `AR τ`
+when they bear the same label, and that node keeps the lines of both. `AR.WithMerge m τ` is `AR τ`
 with this concatenation at melody tier `m` as its multiplication, the repointing of the bridging
 concatenation along `OCP.mergeIdx`; a string realizes as the product of its symbols' primitives.
 
@@ -23,23 +23,27 @@ merging concatenation.
 
 ## Main definitions
 
-* `MergeAR m τ`: representations under merging concatenation at melody tier `m`, a monoid.
-* `MergeAR.collapseHom`: the collapse, as a monoid hom from bridging concatenation.
+* `AR.WithMerge m τ`: representations under merging concatenation at melody tier `m`, a monoid.
+* `AR.WithMerge.collapseHom`: the collapse, as a monoid hom from bridging concatenation.
 
 ## Main results
 
-* `MergeAR.link_toAR_mul`: a line of a merging concatenation is a line of the first factor, or
-  a shifted line of the second.
-* `MergeAR.noCrossing_toAR_mul`, `MergeAR.isCleanAt_toAR_mul`: merging concatenation preserves
-  the NCC, and the OCP of OCP-clean factors.
-* `MergeAR.prod_map_ofAR`: over OCP-clean primitives, the realization by merging
+* `AR.WithMerge.link_ofMerge_mul`: a line of a merging concatenation is a line of the first
+  factor, or a shifted line of the second.
+* `AR.WithMerge.noCrossing_ofMerge_mul`, `AR.WithMerge.isCleanAt_ofMerge_mul`: merging
+  concatenation preserves the NCC, and the OCP of OCP-clean factors.
+* `AR.WithMerge.prod_map_toMerge`: over OCP-clean primitives, the realization by merging
   concatenation is the collapsed realization.
 
 ## Implementation notes
 
-Jardine and Heinz merge at every melody tier; `MergeAR m τ` merges at one tier `m`, the two-tier
-case their primitives assume. They prove associativity for the graphs generated from primitives,
-whose tiers are strings; here the tiers are words, so it holds for all representations.
+`AR.WithMerge` is a one-field structure and not a definitional synonym of `AR τ`, as mathlib's
+`WithConv` is, so that the bridging and the merging product are never confused by unfolding.
+
+Jardine and Heinz merge at every melody tier; `AR.WithMerge m τ` merges at one tier `m`, the
+two-tier case their primitives assume. They prove associativity for the graphs generated from
+primitives, whose tiers are strings; here the tiers are words, so it holds for all
+representations.
 
 ## References
 
@@ -49,47 +53,57 @@ whose tiers are strings; here the tiers are words, so it holds for all represent
 
 @[expose] public section
 
-namespace Autosegmental
+namespace Autosegmental.AR
 
-/-- Representations under merging concatenation at melody tier `m`: a type synonym of `AR τ`
-whose multiplication merges the seam of tier `m`. -/
-def MergeAR {ι : Type*} (_m : ι) (τ : ι → Type*) : Type _ := AR τ
+/-- Representations under merging concatenation at melody tier `m`: a copy of `AR τ` whose
+multiplication merges the seam of tier `m`. -/
+@[ext]
+structure WithMerge {ι : Type*} (m : ι) (τ : ι → Type*) where
+  /-- A representation as an element of the merging monoid. -/ toMerge ::
+  /-- An element of the merging monoid as a representation. -/ ofMerge : AR τ
 
-namespace MergeAR
+namespace WithMerge
 
 variable {ι : Type*} {τ : ι → Type*} {m : ι}
 
-/-- A representation as an element of the merging monoid. -/
-def ofAR : AR τ ≃ MergeAR m τ := Equiv.refl _
+@[simp] theorem ofMerge_toMerge (X : AR τ) : ofMerge (toMerge X : WithMerge m τ) = X := rfl
 
-/-- An element of the merging monoid as a representation. -/
-def toAR : MergeAR m τ ≃ AR τ := ofAR.symm
+@[simp] theorem toMerge_ofMerge (X : WithMerge m τ) : toMerge (ofMerge X) = X := rfl
 
-@[simp] theorem toAR_ofAR (X : AR τ) : toAR (ofAR X : MergeAR m τ) = X := rfl
+theorem ofMerge_injective : Function.Injective (ofMerge : WithMerge m τ → AR τ) :=
+  fun _ _ ↦ WithMerge.ext
 
-@[simp] theorem ofAR_toAR (X : MergeAR m τ) : ofAR (toAR X) = X := rfl
+variable (m τ) in
+/-- `ofMerge` and `toMerge` as an equivalence. -/
+protected def equiv : WithMerge m τ ≃ AR τ where
+  toFun := ofMerge
+  invFun := toMerge
+  left_inv _ := rfl
+  right_inv _ := rfl
 
-instance [Fintype ι] [∀ i, DecidableEq (τ i)] : DecidableEq (MergeAR m τ) :=
-  inferInstanceAs (DecidableEq (AR τ))
+instance [Fintype ι] [∀ i, DecidableEq (τ i)] : DecidableEq (WithMerge m τ) :=
+  ofMerge_injective.decidableEq
 
 /-- The empty representation. -/
-instance : One (MergeAR m τ) := ⟨ofAR 1⟩
+instance : One (WithMerge m τ) := ⟨toMerge 1⟩
 
-@[simp] theorem toAR_one : toAR (1 : MergeAR m τ) = 1 := rfl
+@[simp] theorem ofMerge_one : ofMerge (1 : WithMerge m τ) = 1 := rfl
 
 section Mul
 
-variable [DecidableEq ι] [DecidableEq (τ m)] (X Y : MergeAR m τ)
+variable [DecidableEq ι] [DecidableEq (τ m)] (X Y : WithMerge m τ)
 
 /-- Where tier `i` of the second factor starts in a merging concatenation. -/
 def offset (i : ι) : ℕ :=
-  if i = m then OCP.mergeOffset ((toAR X).word m) ((toAR Y).word m) else ((toAR X).word i).length
+  if i = m then OCP.mergeOffset ((ofMerge X).word m) ((ofMerge Y).word m)
+  else ((ofMerge X).word i).length
 
 section
 variable {X Y}
 
-private theorem repointIdx_mergeIdx_of_lt {i : ι} {p : ℕ} (hp : p < ((toAR X).word i).length) :
-    repointIdx m (OCP.mergeIdx ((toAR X).word m) ((toAR Y).word m)) i p = p := by
+private theorem repointIdx_mergeIdx_of_lt {i : ι} {p : ℕ}
+    (hp : p < ((ofMerge X).word i).length) :
+    repointIdx m (OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m)) i p = p := by
   rcases eq_or_ne i m with rfl | hi
   · exact (repointIdx_self p).trans (OCP.mergeIdx_of_lt hp)
   · exact repointIdx_of_ne hi p
@@ -104,8 +118,8 @@ private theorem repointIdx_runIdx_append_left {X Y : AR τ} {i : ι} {p : ℕ}
   · simp [hi]
 
 private theorem repointIdx_mergeIdx_add (i : ι) (p : ℕ) :
-    repointIdx m (OCP.mergeIdx ((toAR X).word m) ((toAR Y).word m)) i
-      (((toAR X).word i).length + p) = offset X Y i + p := by
+    repointIdx m (OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m)) i
+      (((ofMerge X).word i).length + p) = offset X Y i + p := by
   rcases eq_or_ne i m with rfl | hi
   · rw [repointIdx_self, OCP.mergeIdx_length_add]
     simp [offset]
@@ -116,35 +130,35 @@ end
 /-- **Merging concatenation**: the bridging concatenation with the seam of melody tier `m`
 merged, the last node of `X` and the first node of `Y` becoming one node when they bear the
 same label. -/
-instance : Mul (MergeAR m τ) where
-  mul X Y := ofAR <| (toAR X * toAR Y).repoint m
-    (OCP.mergeAppend ((toAR X).word m) ((toAR Y).word m))
-    (f := OCP.mergeIdx ((toAR X).word m) ((toAR Y).word m))
+instance : Mul (WithMerge m τ) where
+  mul X Y := toMerge <| (ofMerge X * ofMerge Y).repoint m
+    (OCP.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m))
+    (f := OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m))
     fun _ hp ↦ OCP.mergeIdx_lt (by simpa using hp)
 
-theorem toAR_mul : toAR (X * Y) = (toAR X * toAR Y).repoint m
-    (OCP.mergeAppend ((toAR X).word m) ((toAR Y).word m))
-    (f := OCP.mergeIdx ((toAR X).word m) ((toAR Y).word m))
+theorem ofMerge_mul : ofMerge (X * Y) = (ofMerge X * ofMerge Y).repoint m
+    (OCP.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m))
+    (f := OCP.mergeIdx ((ofMerge X).word m) ((ofMerge Y).word m))
     (fun _ hp ↦ OCP.mergeIdx_lt (by simpa using hp)) := rfl
 
 variable {X Y}
 
-@[simp] theorem word_toAR_mul_self :
-    (toAR (X * Y)).word m = OCP.mergeAppend ((toAR X).word m) ((toAR Y).word m) := by
-  rw [toAR_mul]
+@[simp] theorem word_ofMerge_mul_self :
+    (ofMerge (X * Y)).word m = OCP.mergeAppend ((ofMerge X).word m) ((ofMerge Y).word m) := by
+  rw [ofMerge_mul]
   exact AR.word_repoint_self ..
 
-@[simp] theorem word_toAR_mul_of_ne {i : ι} (h : i ≠ m) :
-    (toAR (X * Y)).word i = (toAR X).word i ++ (toAR Y).word i := by
-  rw [toAR_mul]
+@[simp] theorem word_ofMerge_mul_of_ne {i : ι} (h : i ≠ m) :
+    (ofMerge (X * Y)).word i = (ofMerge X).word i ++ (ofMerge Y).word i := by
+  rw [ofMerge_mul]
   exact AR.word_repoint_of_ne _ _ _ _ h
 
 /-- A line of a merging concatenation is a line of the first factor, or a line of the second
 shifted to where that factor starts. -/
-theorem link_toAR_mul {i j : ι} {r s : ℕ} :
-    (toAR (X * Y)).Link i j r s ↔ (toAR X).Link i j r s ∨
-      ∃ p q, (toAR Y).Link i j p q ∧ offset X Y i + p = r ∧ offset X Y j + q = s := by
-  rw [toAR_mul, AR.link_repoint]
+theorem link_ofMerge_mul {i j : ι} {r s : ℕ} :
+    (ofMerge (X * Y)).Link i j r s ↔ (ofMerge X).Link i j r s ∨
+      ∃ p q, (ofMerge Y).Link i j p q ∧ offset X Y i + p = r ∧ offset X Y j + q = s := by
+  rw [ofMerge_mul, AR.link_repoint]
   constructor
   · rintro ⟨p, q, hl, rfl, rfl⟩
     rcases (AR.link_mul i j p q).mp hl with hX | ⟨hp, hq, hY⟩
@@ -156,14 +170,14 @@ theorem link_toAR_mul {i j : ι} {r s : ℕ} :
   · rintro (hX | ⟨p, q, hY, rfl, rfl⟩)
     · exact ⟨r, s, (AR.link_mul i j r s).mpr (.inl hX), repointIdx_mergeIdx_of_lt hX.lt_left,
         repointIdx_mergeIdx_of_lt hX.lt_right⟩
-    · exact ⟨((toAR X).word i).length + p, ((toAR X).word j).length + q,
+    · exact ⟨((ofMerge X).word i).length + p, ((ofMerge X).word j).length + q,
         (AR.link_mul i j _ _).mpr (.inr ⟨by omega, by omega, by simpa using hY⟩),
         repointIdx_mergeIdx_add i p, repointIdx_mergeIdx_add j q⟩
 
 /-! ### The theorems of Jardine and Heinz -/
 
 section Offset
-variable {Z : MergeAR m τ}
+variable {Z : WithMerge m τ}
 
 private theorem offset_mul_left (i : ι) :
     offset (X * Y) Z i = offset X (Y * Z) i + offset Y Z i := by
@@ -171,7 +185,7 @@ private theorem offset_mul_left (i : ι) :
   · simp [offset, OCP.mergeOffset_mergeAppend_left]
   · simp [offset, hi]
 
-private theorem offset_mul_right {i : ι} (h : 0 < ((toAR Y).word i).length) :
+private theorem offset_mul_right {i : ι} (h : 0 < ((ofMerge Y).word i).length) :
     offset X (Y * Z) i = offset X Y i := by
   rcases eq_or_ne i m with rfl | hi
   · simp [offset, OCP.mergeOffset_mergeAppend_right (List.length_pos_iff.mp h)]
@@ -185,23 +199,23 @@ variable [DecidableEq ι] [DecidableEq (τ m)]
 
 /-- Merging concatenation is a monoid with the empty representation as unit
 ([jardine-heinz-2015] Theorems 1 and 3). -/
-instance : Monoid (MergeAR m τ) where
-  one_mul X := toAR.injective <| AR.ext (funext fun i ↦ by
+instance : Monoid (WithMerge m τ) where
+  one_mul X := ofMerge_injective <| AR.ext (funext fun i ↦ by
     rcases eq_or_ne i m with rfl | hi
     · simp
     · simp [hi])
-    fun i j r s ↦ by simp [link_toAR_mul, offset]
-  mul_one X := toAR.injective <| AR.ext (funext fun i ↦ by
+    fun i j r s ↦ by simp [link_ofMerge_mul, offset]
+  mul_one X := ofMerge_injective <| AR.ext (funext fun i ↦ by
     rcases eq_or_ne i m with rfl | hi
     · simp
     · simp [hi])
-    fun i j r s ↦ by simp [link_toAR_mul]
+    fun i j r s ↦ by simp [link_ofMerge_mul]
   mul_assoc X Y Z := by
-    refine toAR.injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
+    refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
     · rcases eq_or_ne i m with rfl | hi
       · simp [OCP.mergeAppend_assoc]
       · simp [hi]
-    simp only [link_toAR_mul]
+    simp only [link_ofMerge_mul]
     constructor
     · rintro ((hX | ⟨p, q, hY, rfl, rfl⟩) | ⟨p, q, hZ, rfl, rfl⟩)
       · exact .inl hX
@@ -219,40 +233,42 @@ instance : Monoid (MergeAR m τ) where
           by rw [offset_mul_right (by omega)]⟩)
       · exact .inr ⟨p, q, hZ, by rw [offset_mul_left]; omega, by rw [offset_mul_left]; omega⟩
 
-variable {X Y : MergeAR m τ}
+variable {X Y : WithMerge m τ}
 
 /-- Merging concatenation preserves the NCC, the inductive step of [jardine-heinz-2015]
 Theorem 4. -/
-theorem noCrossing_toAR_mul (hX : (toAR X).NoCrossing) (hY : (toAR Y).NoCrossing) :
-    (toAR (X * Y)).NoCrossing := by
-  rw [toAR_mul]
+theorem noCrossing_ofMerge_mul (hX : (ofMerge X).NoCrossing) (hY : (ofMerge Y).NoCrossing) :
+    (ofMerge (X * Y)).NoCrossing := by
+  rw [ofMerge_mul]
   exact (hX.mul hY).repoint _ OCP.mergeIdx_monotone
 
 /-- Merging concatenation of OCP-clean factors is OCP-clean, the inductive step of
 [jardine-heinz-2015] Theorem 5. -/
-theorem isCleanAt_toAR_mul (hX : (toAR X).IsCleanAt m) (hY : (toAR Y).IsCleanAt m) :
-    (toAR (X * Y)).IsCleanAt m := by
+theorem isCleanAt_ofMerge_mul (hX : (ofMerge X).IsCleanAt m) (hY : (ofMerge Y).IsCleanAt m) :
+    (ofMerge (X * Y)).IsCleanAt m := by
   simpa [AR.IsCleanAt] using OCP.isClean_mergeAppend hX hY
 
 /-- Over primitives obeying the NCC, every realization by merging concatenation obeys it
 ([jardine-heinz-2015] Theorem 4). -/
-theorem noCrossing_toAR_prod {l : List (MergeAR m τ)} (h : ∀ X ∈ l, (toAR X).NoCrossing) :
-    (toAR l.prod).NoCrossing := by
+theorem noCrossing_ofMerge_prod {l : List (WithMerge m τ)}
+    (h : ∀ X ∈ l, (ofMerge X).NoCrossing) :
+    (ofMerge l.prod).NoCrossing := by
   induction l with
   | nil => exact AR.NoCrossing.one
   | cons X l ih =>
     rw [List.prod_cons]
-    exact noCrossing_toAR_mul (h X (by simp)) (ih fun Y hY ↦ h Y (by simp [hY]))
+    exact noCrossing_ofMerge_mul (h X (by simp)) (ih fun Y hY ↦ h Y (by simp [hY]))
 
 /-- Over OCP-clean primitives, every realization by merging concatenation is OCP-clean
 ([jardine-heinz-2015] Theorem 5). -/
-theorem isCleanAt_toAR_prod {l : List (MergeAR m τ)} (h : ∀ X ∈ l, (toAR X).IsCleanAt m) :
-    (toAR l.prod).IsCleanAt m := by
+theorem isCleanAt_ofMerge_prod {l : List (WithMerge m τ)}
+    (h : ∀ X ∈ l, (ofMerge X).IsCleanAt m) :
+    (ofMerge l.prod).IsCleanAt m := by
   induction l with
   | nil => simp [AR.IsCleanAt]
   | cons X l ih =>
     rw [List.prod_cons]
-    exact isCleanAt_toAR_mul (h X (by simp)) (ih fun Y hY ↦ h Y (by simp [hY]))
+    exact isCleanAt_ofMerge_mul (h X (by simp)) (ih fun Y hY ↦ h Y (by simp [hY]))
 
 /-! ### Collapse as a homomorphism -/
 
@@ -262,21 +278,22 @@ variable {X Y : AR τ}
 
 private theorem repointIdx_runIdx_append_right {i : ι} {p : ℕ} (hp : p < (Y.word i).length) :
     repointIdx m (OCP.runIdx (X.word m ++ Y.word m)) i ((X.word i).length + p) =
-      offset (ofAR (X.collapse m) : MergeAR m τ) (ofAR (Y.collapse m)) i +
+      offset (toMerge (X.collapse m) : WithMerge m τ) (toMerge (Y.collapse m)) i +
         repointIdx m (OCP.runIdx (Y.word m)) i p := by
   rcases eq_or_ne i m with rfl | hi
-  · simp only [repointIdx_self, offset, ↓reduceIte, toAR_ofAR, AR.word_collapse_self]
+  · simp only [repointIdx_self, offset, ↓reduceIte, AR.word_collapse_self]
     exact OCP.runIdx_append_right hp
   · simp [offset, hi]
 
 variable (X Y) in
 theorem collapse_mul :
-    ofAR ((X * Y).collapse m) = (ofAR (X.collapse m) * ofAR (Y.collapse m) : MergeAR m τ) := by
-  refine toAR.injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
+    toMerge ((X * Y).collapse m) =
+      (toMerge (X.collapse m) * toMerge (Y.collapse m) : WithMerge m τ) := by
+  refine ofMerge_injective <| AR.ext (funext fun i ↦ ?_) fun i j r s ↦ ?_
   · rcases eq_or_ne i m with rfl | hi
     · simp [OCP.destutter_append]
     · simp [hi]
-  simp only [toAR_ofAR, AR.link_collapse, link_toAR_mul, AR.word_mul]
+  simp only [AR.link_collapse, link_ofMerge_mul, AR.word_mul]
   constructor
   · rintro ⟨p, q, hl, rfl, rfl⟩
     rcases (AR.link_mul i j p q).mp hl with hX | ⟨hp, hq, hY⟩
@@ -296,24 +313,26 @@ end Collapse
 
 variable (m) in
 /-- The collapse at melody tier `m`, a monoid hom from bridging to merging concatenation. -/
-def collapseHom : AR τ →* MergeAR m τ where
-  toFun X := ofAR (X.collapse m)
-  map_one' := AR.IsCleanAt.collapse_eq (by simp [AR.IsCleanAt])
+def collapseHom : AR τ →* WithMerge m τ where
+  toFun X := toMerge (X.collapse m)
+  map_one' := congrArg toMerge (AR.IsCleanAt.collapse_eq (by simp [AR.IsCleanAt]))
   map_mul' := collapse_mul
 
-@[simp] theorem toAR_collapseHom (X : AR τ) : toAR (collapseHom m X) = X.collapse m := rfl
+@[simp] theorem ofMerge_collapseHom (X : AR τ) : ofMerge (collapseHom m X) = X.collapse m := rfl
 
 theorem collapseHom_of_isCleanAt {X : AR τ} (h : X.IsCleanAt m) :
-    collapseHom m X = (ofAR X : MergeAR m τ) :=
-  h.collapse_eq
+    collapseHom m X = (toMerge X : WithMerge m τ) :=
+  congrArg toMerge h.collapse_eq
 
 /-- Over OCP-clean primitives, the realization by merging concatenation is the collapsed
 realization. -/
-theorem prod_map_ofAR {S : Type*} {g₀ : S → AR τ} (hg : ∀ s, (g₀ s).IsCleanAt m) (w : List S) :
-    (w.map fun s ↦ (ofAR (g₀ s) : MergeAR m τ)).prod = ofAR ((w.map g₀).prod.collapse m) := by
-  rw [← toAR_collapseHom, ofAR_toAR, map_list_prod, List.map_map]
+theorem prod_map_toMerge {S : Type*} {g₀ : S → AR τ} (hg : ∀ s, (g₀ s).IsCleanAt m)
+    (w : List S) :
+    (w.map fun s ↦ (toMerge (g₀ s) : WithMerge m τ)).prod =
+      toMerge ((w.map g₀).prod.collapse m) := by
+  rw [← ofMerge_collapseHom, toMerge_ofMerge, map_list_prod, List.map_map]
   exact congrArg List.prod (List.map_congr_left fun s _ ↦ (collapseHom_of_isCleanAt (hg s)).symm)
 
-end MergeAR
+end WithMerge
 
-end Autosegmental
+end Autosegmental.AR
