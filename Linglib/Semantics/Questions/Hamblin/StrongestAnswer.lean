@@ -100,6 +100,19 @@ theorem forall_hasStrongestTrueAnswer_iff_setOf_le_mem :
       ∀ w, {v | v ≤[H] w} ∈ H := by
   simp only [hasStrongestTrueAnswer_iff, weakAnswer_eq_setOf_le]
 
+/-- The weak answer of the negated members at `w` is the set of worlds at or above `w` in the order
+`H` induces. -/
+theorem weakAnswer_image_compl_eq_setOf_le : weakAnswer (compl '' H) w = {v | w ≤[H] v} := by
+  ext v
+  rw [mem_weakAnswer, Set.forall_mem_image]
+  exact (forall₂_congr fun p _ ↦ not_imp_not).trans (Preorder.ofLowerSets_le_iff H w v).symm
+
+/-- Dayal's presupposition holds of the negated members at every world just in case the complement
+of every principal upper set of the order `H` induces is a member of `H`. -/
+theorem forall_hasStrongestTrueAnswer_image_compl_iff :
+    (∀ w, HasStrongestTrueAnswer (compl '' H) w) ↔ ∀ w, {v | w ≤[H] v}ᶜ ∈ H := by
+  simp only [hasStrongestTrueAnswer_iff, weakAnswer_image_compl_eq_setOf_le, Set.mem_compl_image]
+
 /-- A Hamblin set is the family of principal lower sets of the order it induces just in case
 Dayal's presupposition holds everywhere and every member is the strongest true answer at some
 world. -/

@@ -20,6 +20,11 @@ the proposition fails at the complementary one. The duals of the alternatives ar
 when their negations are, and the dual of an atom is the atom, so each result on the weakest false
 alternative is the corresponding result on the strongest true one, read at the duals.
 
+A set of alternatives orders the worlds, `v` below `w` when every alternative true at `w` is true
+at `v`, and its negations induce the reverse order. It is bilaterally strongly stable exactly when
+it includes every principal lower set of that order and the complement of every principal upper
+set. Upward-monotone alternatives that include the atoms induce reverse inclusion of valuations.
+
 Finitely many alternatives are strongly stable exactly when exhaustifying the ones that are not
 dominated yields the partition they induce. When the worlds are the valuations of atoms and the
 atoms are alternatives, stability restricts the Boolean functions that the other alternatives
@@ -90,6 +95,7 @@ of a non-atomic message does not depend on the prior.
 namespace Enguehard2025
 
 open Question Inquisitive Inquisitive.Proposition Exhaustification Set Quantifier
+open scoped PremiseOrdering
 
 variable {W ι : Type*}
 
@@ -157,9 +163,6 @@ theorem dual_compl_singleton_empty : dual ({∅}ᶜ : Set (Set ι)) = {univ} := 
 
 theorem dual_Ici (I : Set ι) : dual (Ici I) = (Iic Iᶜ)ᶜ :=
   ext fun J ↦ show ¬ I ≤ Jᶜ ↔ ¬ J ≤ Iᶜ from not_congr le_compl_comm
-
-theorem isUpperSet_dual (h : IsUpperSet φ) : IsUpperSet (dual φ) :=
-  fun _ _ hIJ hI hJ ↦ hI (h (compl_subset_compl.2 hIJ) hJ)
 
 theorem mem_image_dual : φ ∈ dual '' A ↔ dual φ ∈ A :=
   ⟨fun ⟨ψ, hψ, h⟩ ↦ h ▸ (dual_dual ψ).symm ▸ hψ, fun h ↦ ⟨dual φ, h, dual_dual φ⟩⟩
@@ -377,17 +380,30 @@ theorem not_stronglyStable_pair :
   · exact absurd (hmin ⟨Or.inl rfl, mem_univ 0⟩ (show ({1} : Set (Fin 2)) ∈ {I | 1 ∈ I} from rfl))
       (by simp)
 
--- upward-monotone alternatives that include every principal upper set and the complement of every
--- principal lower set are bilaterally strongly stable, `Ici w` the strongest true and `(Iic w)ᶜ`
--- the weakest false one at `w`
+-- alternatives are bilaterally strongly stable just in case they include every principal lower
+-- set of the order they induce on the worlds and the complement of every principal upper set
+theorem bilaterallyStronglyStable_iff_setOf_le_mem (A : Set (Set W)) :
+    BilaterallyStronglyStable A ↔ (∀ w, {v | v ≤[A] w} ∈ A) ∧ ∀ w, {v | w ≤[A] v}ᶜ ∈ A :=
+  and_congr (forall_hasStrongestTrueAnswer_iff_setOf_le_mem A)
+    (forall_hasStrongestTrueAnswer_image_compl_iff A)
+
+-- upper sets of a preorder that tell its elements apart induce the reverse of that order, and are
+-- bilaterally strongly stable just in case each `Ici w` and each `(Iic w)ᶜ` is among them, the
+-- strongest true and the weakest false alternative at `w`
+theorem bilaterallyStronglyStable_iff_Ici_mem {P : Type*} [Preorder P] {A : Set (Set P)}
+    (hup : ∀ φ ∈ A, IsUpperSet φ) (hsep : ∀ a b, (∀ φ ∈ A, a ∈ φ → b ∈ φ) → a ≤ b) :
+    BilaterallyStronglyStable A ↔ (∀ w, Ici w ∈ A) ∧ ∀ w, (Iic w)ᶜ ∈ A := by
+  have hle : ∀ a b : P, (b ≤[A] a) ↔ a ≤ b := fun a b ↦
+    (Preorder.ofLowerSets_le_iff A b a).trans ⟨hsep a b, fun hab φ hφ ha ↦ hup φ hφ hab ha⟩
+  rw [bilaterallyStronglyStable_iff_setOf_le_mem]
+  exact and_congr
+    (forall_congr' fun w ↦ by rw [show {v | v ≤[A] w} = Ici w from ext fun v ↦ hle w v])
+    (forall_congr' fun w ↦ by rw [show {v | w ≤[A] v} = Iic w from ext fun v ↦ hle v w])
+
 theorem bilaterallyStronglyStable_of_Ici_mem {P : Type*} [Preorder P] {A : Set (Set P)}
     (hup : ∀ φ ∈ A, IsUpperSet φ) (hI : ∀ w, Ici w ∈ A) (hD : ∀ w, (Iic w)ᶜ ∈ A) :
-    BilaterallyStronglyStable A := by
-  refine ⟨fun w ↦ ⟨Ici w, ⟨hI w, mem_Ici.2 le_rfl⟩, fun φ ⟨hφ, hw⟩ v hv ↦ hup φ hφ hv hw⟩,
-    fun w ↦ ⟨(Iic w)ᶜᶜ, ⟨⟨(Iic w)ᶜ, hD w, rfl⟩, by simp⟩, ?_⟩⟩
-  rintro _ ⟨⟨φ, hφ, rfl⟩, hw⟩ v hv
-  simp only [compl_compl, mem_Iic] at hv
-  exact fun hvφ ↦ hw (hup φ hφ hv hvφ)
+    BilaterallyStronglyStable A :=
+  (bilaterallyStronglyStable_iff_Ici_mem hup fun a _ h ↦ h _ (hI a) (mem_Ici.2 le_rfl)).2 ⟨hI, hD⟩
 
 -- (27): the upward-monotone propositions are bilaterally strongly stable
 theorem bilaterallyStronglyStable_isUpperSet {P : Type*} [Preorder P] :
@@ -424,19 +440,6 @@ theorem compl_Iic_empty_mem_of_stronglyStable (hat : ∀ i, {I | i ∈ I} ∈ A)
     (h : StronglyStable (compl '' A)) : (Iic ∅)ᶜ ∈ A := by
   have := Ici_univ_mem_of_stronglyStable (atom_mem_image_dual hat) (stronglyStable_image_dual.2 h)
   rwa [mem_image_dual, dual_Ici, compl_univ] at this
-
-private theorem Ici_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (hup : ∀ φ ∈ A, IsUpperSet φ)
-    (h : StronglyStable A) (I : Set ι) : Ici I ∈ A := by
-  obtain ⟨σ, ⟨hσ, hIσ⟩, hmin⟩ := h I
-  convert hσ using 1
-  exact subset_antisymm (fun J hJ ↦ hup σ hσ hJ hIσ)
-    fun J hJ ↦ mem_Ici.2 fun i hi ↦ hmin ⟨hat i, hi⟩ hJ
-
-private theorem compl_Iic_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (hup : ∀ φ ∈ A, IsUpperSet φ)
-    (h : StronglyStable (compl '' A)) (I : Set ι) : (Iic I)ᶜ ∈ A := by
-  have := Ici_mem (atom_mem_image_dual hat)
-    (forall_mem_image.2 fun φ hφ ↦ isUpperSet_dual (hup φ hφ)) (stronglyStable_image_dual.2 h) Iᶜ
-  rwa [mem_image_dual, dual_Ici, compl_compl] at this
 
 -- a non-dominated atom is the strongest true member at its singleton
 private theorem atom_subset_of_singleton_mem (hat : ∀ i, {I | i ∈ I} ∈ A) (h : StronglyStable A)
@@ -509,9 +512,11 @@ theorem eq_setOf_isUpperSet_of_bilaterallyStronglyStable {A : Set (Set (Set (Fin
     · exact hS 0 φ hφ hI (hIJ rfl)
     · exact hS 1 φ hφ hI (hIJ rfl)
     · exact univ_subset_iff.1 hIJ ▸ hI
+  obtain ⟨hI, hD⟩ :=
+    (bilaterallyStronglyStable_iff_Ici_mem hup fun _ _ h' i hi ↦ h' _ (hat i) hi).1 h
   refine subset_antisymm hup fun φ hφ ↦ ?_
   obtain ⟨I, rfl | rfl⟩ := isUpperSet_fin_two hφ
-  exacts [Ici_mem hat hup h.1 I, compl_Iic_mem hat hup h.2 I]
+  exacts [hI I, hD I]
 
 -- (32b) without that condition on the negations: neither atom is dominated, yet *if q then p*
 -- is not monotone
@@ -1246,18 +1251,19 @@ theorem bilaterallyStronglyStable_iff_eq_isUpperSet {F : ∀ n : ℕ, Set (Set (
     fun n hn ↦ ⟨(h n hn).1.weaklyStable _, (h n hn).2.weaklyStable _⟩
   have hor := compl_Iic_empty_mem_of_stronglyStable (hF.atom_mem 2) (h 2 two_pos).2
   intro n hn
+  obtain ⟨hI, hD⟩ := (bilaterallyStronglyStable_iff_Ici_mem (hup n hn)
+    fun _ _ h' i hi ↦ h' _ (hF.atom_mem n i) hi).1 (h n hn)
   refine subset_antisymm (hup n hn) fun φ hφ ↦ ?_
   have hu : ∀ a ∈ F n, ∀ b ∈ F n, a ∪ b ∈ F n := fun a ha b hb ↦ by
     convert hF.comp_mem n 2 _ ![a, b] hor (Fin.forall_fin_two.2 ⟨ha, hb⟩) using 1
     ext I
     simp [subset_empty_iff, eq_empty_iff_forall_notMem, or_iff_not_imp_left]
   have h0 : ∅ ∈ F n := by
-    have := compl_Iic_mem (hF.atom_mem n) (hup n hn) (h n hn).2 univ
+    have := hD univ
     rwa [show (Iic (univ : Set (Fin n)))ᶜ = ∅ from (congrArg compl Iic_top).trans compl_univ]
       at this
   rw [← IsUpperSet.upperClosure hφ, coe_upperClosure, ← sUnion_image]
-  exact sUnion_mem h0 hu (toFinite _) (image_subset_iff.2 fun I _ ↦
-    Ici_mem (hF.atom_mem n) (hup n hn) (h n hn).1 I)
+  exact sUnion_mem h0 hu (toFinite _) (image_subset_iff.2 fun I _ ↦ hI I)
 
 -- (40a) without that coverage: the falsity-preserving functions form a proper clone,
 -- bilaterally weakly stable, vacuously where no atom holds, that holds exclusive disjunction
