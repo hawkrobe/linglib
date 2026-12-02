@@ -1,102 +1,146 @@
-[
-  {
-    "id": "gazdar1979_18",
-    "source": {
-      "bibkey": "gazdar-1979",
-      "paperLabel": "(18)"
-    },
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "John did it or Mary did it.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
+{
+  "readings": {
+    "lean": "reading",
+    "type": "Reading",
+    "doc": "The scalar readings the book judges a sentence for.",
+    "levels": [
       {
-        "name": "not both",
-        "judgment": "acceptable"
+        "name": "notBoth",
+        "label": "not both",
+        "doc": "the disjunction is heard as exclusive"
+      },
+      {
+        "name": "notAll",
+        "label": "not all",
+        "doc": "*some* is heard as *not all*"
       }
-    ],
-    "paperFeatures": [],
-    "comment": "'can have the pragmatic exclusive disjunction interpretation induced by the scalar im-plicature K¬(20)' (p. 136).",
-    "verified": "page-image"
+    ]
   },
-  {
-    "id": "gazdar1979_19",
-    "source": {
-      "bibkey": "gazdar-1979",
-      "paperLabel": "(19)"
+  "examples": [
+    {
+      "id": "gazdar1979_18",
+      "source": {
+        "bibkey": "gazdar-1979",
+        "paperLabel": "(18)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "John did it or Mary did it.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "not both",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [],
+      "comment": "'can have the pragmatic exclusive disjunction interpretation induced by the scalar im-plicature K¬(20)' (p. 136).",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "John did it or Mary did it or both of them did it.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {
-        "name": "not both",
-        "judgment": "unacceptable"
-      }
-    ],
-    "paperFeatures": [],
-    "comment": "'never has this interpretation' (p. 136); truth-functionally equivalent to (18).",
-    "verified": "page-image"
-  },
-  {
-    "id": "gazdar1979_21",
-    "source": {
-      "bibkey": "gazdar-1979",
-      "paperLabel": "(21)"
+    {
+      "id": "gazdar1979_19",
+      "source": {
+        "bibkey": "gazdar-1979",
+        "paperLabel": "(19)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "John did it or Mary did it or both of them did it.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "not both",
+          "judgment": "unacceptable"
+        }
+      ],
+      "paperFeatures": [],
+      "comment": "'never has this interpretation' (p. 136); truth-functionally equivalent to (18).",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Some of the students were there.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {
-        "name": "not all",
-        "judgment": "acceptable"
-      }
-    ],
-    "paperFeatures": [],
-    "comment": "Carries the scalar implicature [K¬(23)], which (22) does not (p. 136).",
-    "verified": "page-image"
-  },
-  {
-    "id": "gazdar1979_22",
-    "source": {
-      "bibkey": "gazdar-1979",
-      "paperLabel": "(22)"
+    {
+      "id": "gazdar1979_21",
+      "source": {
+        "bibkey": "gazdar-1979",
+        "paperLabel": "(21)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Some of the students were there.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "not all",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [],
+      "comment": "Carries the scalar implicature [K¬(23)], which (22) does not (p. 136).",
+      "verified": "page-image"
     },
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Some, if not all, of the students were there.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {
-        "name": "not all",
-        "judgment": "unacceptable"
-      }
-    ],
-    "paperFeatures": [],
-    "comment": "'will not carry the scalar implicature [K¬(23)]' (p. 136); same truth conditions as (21).",
-    "verified": "page-image"
-  }
-]
+    {
+      "id": "gazdar1979_22",
+      "source": {
+        "bibkey": "gazdar-1979",
+        "paperLabel": "(22)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Some, if not all, of the students were there.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "not all",
+          "judgment": "unacceptable"
+        }
+      ],
+      "paperFeatures": [],
+      "comment": "'will not carry the scalar implicature [K¬(23)]' (p. 136); same truth conditions as (21).",
+      "verified": "page-image"
+    },
+    {
+      "id": "gazdar1979_27_3",
+      "source": {
+        "bibkey": "gazdar-1979",
+        "paperLabel": "(27.3)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Some of the cats talk.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "All of the cats talk. If some of the cats talk, then dogs are unhappy.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "not all",
+          "judgment": "unacceptable"
+        }
+      ],
+      "paperFeatures": [],
+      "comment": "Third line of the argument (27), after 'All of the cats talk' (27.1): the im-plicature that the speaker knows that not all of the cats talk is cancelled by the context, which includes [K(27.1)] (p. 137).",
+      "verified": "page-image"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Gazdar1979` — typed example data
@@ -67,6 +68,36 @@ def ex_22 : Datum :=
     readings := [("not all", .unacceptable)]
     paperFeatures := [] }
 
-def all : List Datum := [ex_18, ex_19, ex_21, ex_22]
+def ex_27_3 : Datum :=
+  { id := "gazdar1979_27_3"
+    source := ⟨"gazdar-1979", "(27.3)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Some of the cats talk."
+    glossedTokens := []
+    context := "All of the cats talk. If some of the cats talk, then dogs are unhappy."
+    judgment := .acceptable
+    contrasts := []
+    readings := [("not all", .unacceptable)]
+    paperFeatures := [] }
+
+def all : List Datum := [ex_18, ex_19, ex_21, ex_22, ex_27_3]
+
+/-- The scalar readings the book judges a sentence for. -/
+inductive Reading where
+  /-- not both: the disjunction is heard as exclusive -/
+  | notBoth
+  /-- not all: *some* is heard as *not all* -/
+  | notAll
+  deriving DecidableEq, Repr, Fintype
+
+/-- The name the rows give the reading. -/
+def Reading.label : Reading → String
+  | .notBoth => "not both"
+  | .notAll => "not all"
+
+/-- The judgment a row records for the reading, if it records one. -/
+def reading (e : Datum) (r : Reading) : Option Judgment :=
+  e.readings.lookup r.label
 
 end Gazdar1979.Examples
