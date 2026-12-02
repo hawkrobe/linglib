@@ -3,7 +3,8 @@ module
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Semantics.Causation.CausalModel.Dependence
+public import Linglib.Core.Data.Part.Pi
+public import Linglib.Semantics.Causation.CausalModel.Development
 public import Linglib.Core.Relation.ReflTransGen
 
 /-!
