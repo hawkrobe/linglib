@@ -14,10 +14,10 @@ public import Mathlib.MeasureTheory.Measure.Real
 
 The product measure at a pair is the product of the masses of its coordinates, in `ℝ≥0∞` and on
 reals: mathlib's formula for a rectangle, stated on `{(a, b)}`, the simp normal form of
-`{a} ×ˢ {b}`. A product of nonzero measures is nonzero. For a finite measure on `α × β` with `β` finite, the real mass of the first
-marginal at a point is the sum of the real masses of the pairs in its row, which mathlib has in
-`ℝ≥0∞`, and symmetrically for the second marginal. A measure on a countable product is
-absolutely continuous with respect to the product of its marginals.
+`{a} ×ˢ {b}`. A product of nonzero measures is nonzero. For a finite measure on `α × β` with `β`
+finite, the real mass of the first marginal at a point is the sum of the real masses of the pairs
+in its row, which mathlib has in `ℝ≥0∞`, and symmetrically for the second marginal. A measure on
+a countable product is absolutely continuous with respect to the product of its marginals.
 `[UPSTREAM]` candidate for `Mathlib/MeasureTheory/Measure/Prod.lean`.
 -/
 
