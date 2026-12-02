@@ -18,7 +18,8 @@ core, and the external argument, specifier of Voice. A valency is the set of pos
 fills, or that a root, a functional head or a derivation contributes, so valencies form the Boolean
 algebra `Finset ArgPosition` and contributions compose by `∪`.
 
-The comparative role of a position is read off the valency of its clause: the position filled
+The comparative role of an argument is read off its rank among the core arguments of its clause,
+`ArgumentRole.ofRank`. For a position that is its rank in the valency of the clause: the position filled
 alone, internal or external, bears S, and in a clause filling both the external position bears A
 and the internal one P. The internal position therefore bears S or P and the external one S or A.
 The role and the position of an argument are independent classifications: a marking of the roles
@@ -35,6 +36,7 @@ the internal position is conditioned by S and P, an ergative pattern.
 
 ## Main definitions
 
+* `ArgumentRole.ofRank`: the role of the argument of a given rank among a given number.
 * `ArgumentStructure.ArgPosition`: the internal and external positions.
 * `ArgumentStructure.Valency`: a set of positions.
 * `ArgumentStructure.Valency.role`: the comparative role of a position in a clause.
@@ -70,6 +72,17 @@ whose argument is being replaced, and a list of positions filtered through the r
 -/
 
 @[expose] public section
+
+/-- The comparative role of the argument of rank `k`, counted from the highest, among `n` core
+arguments: the one argument of an intransitive clause is S, the two of a transitive clause A and
+P, and the three of a ditransitive clause A, R and T. -/
+def ArgumentRole.ofRank : ℕ → ℕ → Option ArgumentRole
+  | 1, 0 => some .S
+  | _ + 2, 0 => some .A
+  | 2, 1 => some .P
+  | 3, 1 => some .R
+  | 3, 2 => some .T
+  | _, _ => none
 
 namespace ArgumentStructure
 
@@ -109,6 +122,13 @@ theorem role_eq_some_A_iff : v.role p = some .A ↔ p = .external ∧ v = Finset
   decide +revert
 
 theorem role_eq_some_P_iff : v.role p = some .P ↔ p = .internal ∧ v = Finset.univ := by
+  decide +revert
+
+/-- The role of a position is the role of its rank among the filled positions, the external
+position ranking above the internal one. -/
+theorem role_eq_ofRank : v.role p =
+    if p ∈ v then ArgumentRole.ofRank v.card (if p = .internal ∧ .external ∈ v then 1 else 0)
+    else none := by
   decide +revert
 
 @[simp] theorem role_singleton_self : role {p} p = some .S := role_eq_some_S_iff.2 rfl

@@ -7,7 +7,7 @@ module
 
 public import Linglib.Syntax.Clause.Basic
 public import Linglib.Syntax.Clause.Complementation
-public import Linglib.Syntax.Clause.ArgumentRole
+public import Linglib.Syntax.Clause.Arguments
 public import Linglib.Syntax.Category.Adposition.Basic
 public import Linglib.Core.Data.List.Forall2
 
@@ -295,17 +295,15 @@ instance : Decidable fr.IsTransitive := inferInstanceAs (Decidable (_ ≤ _))
 /-- The core objects are the core complements. -/
 def coreObjects : List Slot := fr.coreSlots.filter (· != .external)
 
-/-- The comparative argument role of a core slot, computed from the frame. A nominal subject is S
-without a core object and A with one; a sole core object is P; of two core objects, the first is R
-and the second T. -/
+/-- The comparative argument role of a core slot: the role of its rank, the subject first and the
+core objects after it in order, among the subject and the core objects. The subject slot counts
+whether or not a nominal fills it, so the sole core object of a frame with a clausal or expletive
+subject is P. -/
 def argumentRole : Slot → Option ArgumentRole
-  | .external => if .external ∈ fr.coreSlots then some (if fr.coreObjects = [] then .S else .A)
-      else none
-  | s => match fr.coreObjects.length, fr.coreObjects.idxOf? s with
-    | 1, some 0 => some .P
-    | 2, some 0 => some .R
-    | 2, some 1 => some .T
-    | _, _ => none
+  | .external =>
+    if .external ∈ fr.coreSlots then ArgumentRole.ofRank (fr.coreObjects.length + 1) 0 else none
+  | s => (fr.coreObjects.idxOf? s).bind fun i ↦
+    ArgumentRole.ofRank (fr.coreObjects.length + 1) (i + 1)
 
 /-! ### Shape predicates -/
 
