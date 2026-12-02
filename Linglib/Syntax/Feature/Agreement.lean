@@ -14,31 +14,32 @@ public import Linglib.Syntax.Feature.Number.Basic
 public import Linglib.Syntax.Feature.Person.Defs
 
 /-!
-# Feature bundles
+# Agreement features
 
-A feature bundle is a partial function on six features: person, clusivity, number, gender, case
-and definiteness. The features fall under the five dimensions in which the form of one element
-may covary with another, person, number, gender, case and definiteness, clusivity being a
-feature of the person dimension, and the first three dimensions are the φ-features. Bundles are
-ordered by extension, the order of partial values at each feature, so that the wholly
-unspecified bundle is least and a first person form with no clusivity is less specific than an
-inclusive or an exclusive one. Two bundles are compatible when no feature has a different value
-in each. The index of a bundle is its restriction to the features of the φ-dimensions, and two
-elements agree in φ-features when the indices of their bundles are compatible.
+The agreement features of an element are a partial function on six features, a feature bundle:
+person, clusivity, number, gender, case and definiteness. The features fall under the five
+dimensions in which the form of one element may covary with another, person, number, gender,
+case and definiteness, clusivity being a feature of the person dimension, and the first three
+dimensions are the φ-features. Bundles are ordered by extension, the order of partial values at
+each feature, so that the wholly unspecified bundle is least and a first person form with no
+clusivity is less specific than an inclusive or an exclusive one. Two bundles are compatible
+when no feature has a different value in each. The index of a bundle is its restriction to the
+features of the φ-dimensions, and two elements agree in φ-features when the indices of their
+bundles are compatible.
 
 ## Main definitions
 
 * `Dimension`: person, number, gender, case or definiteness.
 * `Feature`: a feature of a bundle, with its dimension `Feature.dimension`.
-* `Bundle`: a value or none for each feature.
-* `Bundle.index x`: the restriction of `x` to the φ-features.
-* `Bundle.of`: the bundle specifying the named values and nothing else.
-* `Bundle.personNumber p n`: the bundle valued `p` in person and `n` in number alone.
+* `Features`: the agreement features of an element, a value or none for each feature.
+* `Features.index x`: the restriction of `x` to the φ-features.
+* `Features.of`: the bundle specifying the named values and nothing else.
+* `Features.personNumber p n`: the bundle valued `p` in person and `n` in number alone.
 
 ## Main results
 
-* `Bundle.le_iff`: one bundle extends another when it has every value the other has.
-* `Bundle.compat_iff`: two bundles are compatible when they differ at no feature both value.
+* `Features.le_iff`: one bundle extends another when it has every value the other has.
+* `Features.compat_iff`: two bundles are compatible when they differ at no feature both value.
 
 ## Implementation notes
 
@@ -62,8 +63,8 @@ morphology directories. Its declarations keep the namespace `Agreement`.
 The features hold cross-linguistic values, so that bundles of different languages compare: the
 person, number and case values of the comparative inventories, and for gender and definiteness
 the Universal Dependencies tags. A language-particular system, such as a set of noun classes, is
-not a bundle; `Syntax/Feature/Gender/AgreementClasses.lean` treats those over an arbitrary
-feature type. The bundle of a token's features is the matter of `Morphology/Word/Bundle.lean`.
+not among them; `Syntax/Feature/Gender/AgreementClasses.lean` treats those over an arbitrary
+feature type. The bundle of a token's features is the matter of `Morphology/Word/Features.lean`.
 
 ## References
 
@@ -112,39 +113,39 @@ abbrev Feature.Value : Feature → Type
 instance (f : Feature) : DecidableEq f.Value := by cases f <;> exact inferInstance
 
 /-- A feature bundle gives each feature a value or none. -/
-def Bundle := (f : Feature) → Option f.Value
+def Features := (f : Feature) → Option f.Value
 
-namespace Bundle
+namespace Features
 
-variable {x y : Bundle}
+variable {x y : Features}
 
-instance : DecidableEq Bundle := inferInstanceAs (DecidableEq ((f : Feature) → Option f.Value))
+instance : DecidableEq Features := inferInstanceAs (DecidableEq ((f : Feature) → Option f.Value))
 
 /-- The bundle as a family of partial values. -/
-def toPart (x : Bundle) (f : Feature) : Part f.Value := ↑(x f)
+def toPart (x : Features) (f : Feature) : Part f.Value := ↑(x f)
 
 theorem toPart_injective : Function.Injective toPart := fun _ _ h ↦
   funext fun f ↦ Part.ofOption_injective (congrFun h f)
 
 /-- Bundles are ordered by extension, the order of the partial values they name. -/
-instance : PartialOrder Bundle := .lift toPart toPart_injective
+instance : PartialOrder Features := .lift toPart toPart_injective
 
 /-- One bundle extends another when it has every value the other has. -/
 theorem le_iff : x ≤ y ↔ ∀ f a, x f = some a → y f = some a :=
   show (∀ f a, a ∈ (x f : Part f.Value) → a ∈ (y f : Part f.Value)) ↔ _ by
     simp only [Part.mem_coe, Option.mem_def]
 
-instance : OrderBot Bundle where
+instance : OrderBot Features where
   bot := fun _ ↦ none
   bot_le _ := le_iff.2 fun _ _ h ↦ nomatch h
 
-@[simp] theorem bot_apply (f : Feature) : (⊥ : Bundle) f = none := rfl
+@[simp] theorem bot_apply (f : Feature) : (⊥ : Features) f = none := rfl
 
-instance (x : Bundle) (f : Feature) : Decidable (x.toPart f).Dom := Part.ofOptionDecidable _
+instance (x : Features) (f : Feature) : Decidable (x.toPart f).Dom := Part.ofOptionDecidable _
 
-instance : DecidableLE Bundle := fun x y ↦ inferInstanceAs (Decidable (x.toPart ≤ y.toPart))
+instance : DecidableLE Features := fun x y ↦ inferInstanceAs (Decidable (x.toPart ≤ y.toPart))
 
-instance : DecidableLT Bundle := decidableLTOfDecidableLE
+instance : DecidableLT Features := decidableLTOfDecidableLE
 
 /-- Two bundles are compatible when they differ at no feature both value. -/
 theorem compat_iff : Compat x y ↔ ∀ f, x f = none ∨ y f = none ∨ x f = y f := by
@@ -161,24 +162,24 @@ theorem compat_iff : Compat x y ↔ ∀ f, x f = none ∨ y f = none ∨ x f = y
     · exact absurd (h.symm.trans ha) nofun
     · simp [h, ha]
 
-instance (x y : Bundle) : Decidable (Compat x y) := decidable_of_iff _ compat_iff.symm
+instance (x y : Features) : Decidable (Compat x y) := decidable_of_iff _ compat_iff.symm
 
 /-- The index of a bundle, its φ-features: the restriction to the features of the φ-dimensions. -/
-def index (x : Bundle) : Bundle := fun f ↦ if f.dimension ∈ Dimension.phi then x f else none
+def index (x : Features) : Features := fun f ↦ if f.dimension ∈ Dimension.phi then x f else none
 
 /-- The person of a bundle, a value or none. -/
-def person (x : Bundle) : Option Person := x .person
+def person (x : Features) : Option Person := x .person
 
 /-- The clusivity of a bundle, a value or none. -/
-def clusivity (x : Bundle) : Option Clusivity := x .clusivity
+def clusivity (x : Features) : Option Clusivity := x .clusivity
 
 /-- The bundle with the feature `f` set to the value `v`. -/
-def set (f : Feature) (v : f.Value) (b : Bundle) : Bundle := Function.update b f (some v)
+def set (f : Feature) (v : f.Value) (b : Features) : Features := Function.update b f (some v)
 
 /-- The bundle specifying the named values and nothing else. -/
 def of (person : Option Person := none) (clusivity : Option Clusivity := none)
     (number : Option Number := none) (gender : Option UD.Gender := none)
-    (case : Option Case := none) (definiteness : Option UD.Definite := none) : Bundle
+    (case : Option Case := none) (definiteness : Option UD.Definite := none) : Features
   | .person => person
   | .clusivity => clusivity
   | .number => number
@@ -187,22 +188,22 @@ def of (person : Option Person := none) (clusivity : Option Clusivity := none)
   | .definiteness => definiteness
 
 /-- The bundle valued in person and number alone. -/
-def personNumber (p : Person) (n : Number) : Bundle := set .person p (set .number n ⊥)
+def personNumber (p : Person) (n : Number) : Features := set .person p (set .number n ⊥)
 
 /-- A bundle is plural when its number is. -/
-def IsPlural (b : Bundle) : Prop := b .number = some Number.plural
+def IsPlural (b : Features) : Prop := b .number = some Number.plural
 
-instance (b : Bundle) : Decidable b.IsPlural := inferInstanceAs (Decidable (_ = _))
+instance (b : Features) : Decidable b.IsPlural := inferInstanceAs (Decidable (_ = _))
 
 /-- The six bundles of the first, second and third persons in the singular and the plural, the
 cells of a paradigm without clusivity or a dual. -/
-def personNumberCells : List Bundle :=
+def personNumberCells : List Features :=
   [Number.singular, .plural].flatMap fun n ↦
     [Person.first, .second, .third].map (personNumber · n)
 
-end Bundle
+end Features
 
-instance : Repr Bundle where
+instance : Repr Features where
   reprPrec b _ := repr (b .person, b .clusivity, b .number, b .gender, b .case, b .definiteness)
 
 end Agreement

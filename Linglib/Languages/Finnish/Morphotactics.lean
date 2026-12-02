@@ -117,7 +117,7 @@ inductive Exponent : Slot → Type where
   /-- A case ending, the nominative's being empty. -/
   | case (c : Case) : Exponent .case
   /-- A possessive ending, a cell of `Finnish.Possession.endings`. -/
-  | possessive (p : Bundle) : Exponent .possession
+  | possessive (p : Features) : Exponent .possession
   /-- A clitic. -/
   | clitic (c : Clitic) : Exponent .clitic
   deriving DecidableEq
@@ -234,7 +234,7 @@ instance (c : Case) : Decidable (EndsInVowel c) := inferInstanceAs (Decidable (�
 /-- The forms of the possessive ending of the cell `p` after the word `w`, whose last case
 ending is of the case `c`: after a case ending in a short vowel the third person is -Vn or
 -nsA, except after a partitive -A that follows a stem-final A. -/
-def possessiveForms (p : Bundle) (c : Option Case) (w : List Segment) : List (List Segment) :=
+def possessiveForms (p : Features) (c : Option Case) (w : List Segment) : List (List Segment) :=
   if p.person = ↑Person.third ∧ (∃ c' ∈ c, EndsInVowel c') ∧
       ¬ (c = some .part ∧ (w.rtake 2 = [a, A] ∨ w.rtake 2 = [ä, A])) then
     [[V, n], [n, s, A]]
@@ -295,7 +295,7 @@ theorem continuations_third :
 
 /-- With a possessive ending the genitive is the nominative, as in *ove-mme* 'our door, of our
 door'. -/
-theorem realize_gen_possessive (w : List Segment) (p : Bundle) :
+theorem realize_gen_possessive (w : List Segment) (p : Features) :
     realize w [⟨_, .case .gen⟩, ⟨_, .possessive p⟩] =
       realize w [⟨_, .case .nom⟩, ⟨_, .possessive p⟩] := by
   have hn : ¬ n.IsVowel := by decide

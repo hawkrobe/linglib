@@ -90,13 +90,13 @@ before other consonants and before vowels. -/
 def thirdIndirect : Morph := .pref "h"
 
 /-- A direct object of the cell has a Set B prefix. -/
-def HasObjectPrefix (c : Bundle) : Prop := ∃ ms ∈ setB.realize c, ms ≠ []
+def HasObjectPrefix (c : Features) : Prop := ∃ ms ∈ setB.realize c, ms ≠ []
 
 instance : DecidablePred HasObjectPrefix := fun _ ↦ inferInstanceAs (Decidable (∃ _ ∈ _, _))
 
 /-- The direct objects with a Set B prefix are the first and second persons. -/
 theorem hasObjectPrefix_iff_person_ne_third :
-    ∀ c ∈ Bundle.personNumberCells, HasObjectPrefix c ↔ c.person ≠ ↑Person.third := by
+    ∀ c ∈ Features.personNumberCells, HasObjectPrefix c ↔ c.person ≠ ↑Person.third := by
   decide
 
 /-! ### Series and verb classes -/

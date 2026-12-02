@@ -57,16 +57,16 @@ namespace Hausa
 open Agreement
 
 /-- The impersonal 4p is plural with no person, and patterns with the plurals. -/
-def impersonal : Bundle := .set .number .plural ⊥
+def impersonal : Features := .set .number .plural ⊥
 
 /-- The nine cells of a PAC paradigm in [newman-2000]'s order: 1s, 2m, 2f, 3m, 3f, 1p, 2p, 3p
 and the impersonal 4p. -/
-def pacCells : List Bundle :=
+def pacCells : List Features :=
   [.personNumber .first .singular,
-    (Bundle.personNumber .second .singular).set .gender .Masc,
-    (Bundle.personNumber .second .singular).set .gender .Fem,
-    (Bundle.personNumber .third .singular).set .gender .Masc,
-    (Bundle.personNumber .third .singular).set .gender .Fem,
+    (Features.personNumber .second .singular).set .gender .Masc,
+    (Features.personNumber .second .singular).set .gender .Fem,
+    (Features.personNumber .third .singular).set .gender .Masc,
+    (Features.personNumber .third .singular).set .gender .Fem,
     .personNumber .first .plural, .personNumber .second .plural, .personNumber .third .plural,
     impersonal]
 
@@ -117,7 +117,7 @@ def paradigm : TAM → Paradigm String
   | .subjunctive => pacCells.zip ["ìn", "kà", "kì", "yà", "tà", "mù", "kù", "sù", "à"]
 
 /-- The PAC of a TAM in a subject cell. -/
-def form (t : TAM) (c : Bundle) : Option String := t.paradigm.realize c
+def form (t : TAM) (c : Features) : Option String := t.paradigm.realize c
 
 /-- The TAMs of general clauses are all but the rhetorical and the two Rel-continuous ones. -/
 def general : Finset TAM :=

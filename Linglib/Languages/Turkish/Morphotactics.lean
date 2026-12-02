@@ -268,7 +268,7 @@ inductive Exponent : Slot → Type where
   /-- -(y)sA, conditional copula. -/
   | conditionalCopula : Exponent .copula
   /-- A person marker, the cell of a group's paradigm (§8.4). -/
-  | person (group : PersonGroup) (cell : Agreement.Bundle) : Exponent .person
+  | person (group : PersonGroup) (cell : Agreement.Features) : Exponent .person
   /-- -DIr, generalizing modality (§8.3.3). -/
   | dir : Exponent .generalizing
   deriving DecidableEq
@@ -391,7 +391,7 @@ inductive Exponent : Slot → Type where
   /-- -lAr (§8.1.1). -/
   | plural : Exponent .number
   /-- A possessive suffix, a cell of `possessives` (§8.1.2). -/
-  | possessive (cell : Agreement.Bundle) : Exponent .possession
+  | possessive (cell : Agreement.Features) : Exponent .possession
   /-- -(y)I. -/
   | accusative : Exponent .case
   /-- -(y)A. -/

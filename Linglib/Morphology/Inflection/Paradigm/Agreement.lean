@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Feature.Bundle
+public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Morphology.Exponence.Select
 public import Mathlib.Order.Comparable
 
@@ -53,28 +53,28 @@ depend on the order of the entries wherever the cells a bundle extends include a
 namespace Agreement
 
 /-- An agreement paradigm, the table of a target's cells and the exponents realizing them. -/
-abbrev Paradigm (Exp : Type*) := List (Bundle × Exp)
+abbrev Paradigm (Exp : Type*) := List (Features × Exp)
 
 namespace Paradigm
 
 open Morphology
 
-variable {Exp : Type*} {p q : Paradigm Exp} {x y c : Bundle} {e : Exp}
+variable {Exp : Type*} {p q : Paradigm Exp} {x y c : Features} {e : Exp}
 
 /-- An entry is a rule of exponence applying at the bundles that extend its cell. -/
-instance : ExponenceRule (Bundle × Exp) Bundle Exp := ⟨Prod.snd, fun e x ↦ e.1 ≤ x⟩
+instance : ExponenceRule (Features × Exp) Features Exp := ⟨Prod.snd, fun e x ↦ e.1 ≤ x⟩
 
-@[simp] theorem applies_iff {e : Bundle × Exp} : Applies e x ↔ e.1 ≤ x := Iff.rfl
+@[simp] theorem applies_iff {e : Features × Exp} : Applies e x ↔ e.1 ≤ x := Iff.rfl
 
-instance : DecidableRel (Applies : Bundle × Exp → Bundle → Prop) :=
+instance : DecidableRel (Applies : Features × Exp → Features → Prop) :=
   fun e x ↦ inferInstanceAs (Decidable (e.1 ≤ x))
 
 /-- The exponent realizing a bundle, that of the first of the most specific cells it extends. -/
-def realize (p : Paradigm Exp) (x : Bundle) : Option Exp :=
+def realize (p : Paradigm Exp) (x : Features) : Option Exp :=
   RuleSet.realizeMinimal p (fun e ↦ OrderDual.toDual e.1) x
 
 /-- The cells of the paradigm, in the order of its entries. -/
-def cells (p : Paradigm Exp) : List Bundle := p.map (·.1)
+def cells (p : Paradigm Exp) : List Features := p.map (·.1)
 
 /-- A bundle has no form when it extends no cell, the outcome in which missing agreement
 morphology makes a construction ungrammatical rather than taking a default form
@@ -98,7 +98,7 @@ participle its number and gender ([corbett-1998] p. 201). -/
 theorem realize_congr (h : ∀ c ∈ p.cells, ∀ d, c d ≠ none → x d = y d) :
     p.realize x = p.realize y := by
   refine RuleSet.realizeMinimal_congr (List.filter_congr fun e he ↦ decide_eq_decide.2 ?_)
-  refine Bundle.le_iff.trans ((forall_congr' fun d ↦ ?_).trans Bundle.le_iff.symm)
+  refine Features.le_iff.trans ((forall_congr' fun d ↦ ?_).trans Features.le_iff.symm)
   by_cases hd : e.1 d = none
   · simp [hd]
   · rw [h e.1 (List.mem_map_of_mem he) d hd]

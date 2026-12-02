@@ -89,7 +89,7 @@ but it denotes the addressee, so it triggers PCC and Fancy Constraint effects an
 plural resolved agreement in coordination ([adamson-zompi-2025]). -/
 def lei_formal : PersonalPronoun :=
   { form := "Lei", person := some .second, number := some .singular, strength := some .strong,
-    agreement := (Agreement.Bundle.personNumber .third .singular).set .gender .Fem }
+    agreement := (Agreement.Features.personNumber .third .singular).set .gender .Fem }
 
 /-- *lui* — 3sg masculine. -/
 def lui : PersonalPronoun :=

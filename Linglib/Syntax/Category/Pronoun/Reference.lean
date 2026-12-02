@@ -28,7 +28,7 @@ and its referential categories the person-case constraint and resolved agreement
 
 ## Main definitions
 
-* `Bundle.categories b`: the referential categories the cell `b` covers.
+* `Features.categories b`: the referential categories the cell `b` covers.
 * `Pronoun.categories p`: the referential categories the person, clusivity and number of `p`
   cover.
 * `PersonalPronoun.referential p`: the referential categories of the cells `p` is used for.
@@ -48,7 +48,7 @@ and its referential categories the person-case constraint and resolved agreement
 /-- The referential categories of [cysouw-2003] that a cell covers, those its person, clusivity
 and number cover: none when the person or the number is unspecified, several for a syncretism
 such as the first person plural with no clusivity. -/
-def Agreement.Bundle.categories (b : Agreement.Bundle) : Finset Person.Category :=
+def Agreement.Features.categories (b : Agreement.Features) : Finset Person.Category :=
   (Option.map₂ (Person.Category.ofPersonNumber · b.clusivity ·) b.person (b .number)).getD ∅
 
 namespace Pronoun
@@ -67,7 +67,7 @@ variable {p : PersonalPronoun}
 for. Italian *Lei* denotes the addressee and German *Sie* the addressee alone or with others
 ([adamson-zompi-2025]). -/
 def referential (p : PersonalPronoun) : Finset Person.Category :=
-  p.cells.biUnion Agreement.Bundle.categories
+  p.cells.biUnion Agreement.Features.categories
 
 /-- The person a pronoun contributes to interpretation: the one its referential categories
 share. -/

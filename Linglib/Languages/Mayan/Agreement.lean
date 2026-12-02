@@ -37,7 +37,7 @@ survey the splits, which arose independently in Cholan, Q'anjob'alan and Yucatec
 
 ## Implementation notes
 
-A paradigm is an `Agreement.Paradigm` over `Agreement.Bundle.personNumberCells`, so a
+A paradigm is an `Agreement.Paradigm` over `Agreement.Features.personNumberCells`, so a
 controller's agreement bundle is realized by the cell of its person and number; an exponent is
 a list of `Morphology.Morph`, empty for zero exponence and of length two for a discontinuous
 marker such as a person prefix with a separate plural word. A cell whose only marker is a

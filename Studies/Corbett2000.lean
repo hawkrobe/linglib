@@ -10,7 +10,7 @@ public import Linglib.Syntax.Feature.Gender.AgreementClasses
 public import Linglib.Semantics.Plurality.Cardinality
 public import Linglib.Semantics.Plurality.Configuration
 public import Linglib.Syntax.Agreement.ConjunctAgreement
-public import Linglib.Syntax.Feature.Bundle
+public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Languages.Bayso.Number
 public import Linglib.Languages.Teop.Nouns
 public import Studies.Corbett1991
@@ -20,7 +20,7 @@ public import Linglib.Data.Examples.Corbett2000
 public import Linglib.Data.Statistics.Corbett2000
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Morphology.Word.Leipzig
-public import Linglib.Morphology.Word.Bundle
+public import Linglib.Morphology.Word.Agree
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Languages
 
@@ -74,7 +74,7 @@ is a category apart. The book's examples are the rows of `Data/Examples/Corbett2
 * The options for agreement with conjoined noun phrases (§6.5.1) are the substrate's
   `Agreement.ConjunctAgreement`; those found are agreement with the nearest conjunct, with the
   first and with all, which leaves out the last conjunct when it is the more distant. An
-  example fits an option when its target agrees in φ-features (`Agreement.Bundle.index`) with
+  example fits an option when its target agrees in φ-features (`Agreement.Features.index`) with
   the conjunct the option picks or with the resolved
   features, all read off the glosses' category labels (`GlossedWord.features`), a conjunct
   whose gloss marks no number being singular; the target's side is read off the order of the
@@ -789,9 +789,9 @@ variable (r : Word.Features) (d : HeadDirection) (cs : List Word.Features)
 when it agrees with what the option gives it access to: the conjunct it picks, or the resolved
 features under agreement with all (§6.5.1). -/
 def Fits : ConjunctAgreement → Prop
-  | .all => Compat (Bundle.ofFeatures t).index (Bundle.ofFeatures r).index
+  | .all => Compat (Word.Features.agreement t).index (Word.Features.agreement r).index
   | .single e => ∃ x ∈ (ConjunctAgreement.single e).conjuncts cs,
-      Compat (Bundle.ofFeatures t).index (Bundle.ofFeatures x).index
+      Compat (Word.Features.agreement t).index (Word.Features.agreement x).index
 
 instance : DecidablePred (Fits r cs t)
   | .all => inferInstanceAs (Decidable (Compat _ _))

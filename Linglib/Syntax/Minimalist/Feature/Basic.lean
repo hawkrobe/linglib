@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.Plurality.NumberFeatures
-public import Linglib.Syntax.Feature.Bundle
+public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Syntax.Feature.Slot
 public import Linglib.Syntax.Feature.Person.Decomposition
 
@@ -21,7 +21,7 @@ already defines them; Harbour's features take values in `Bool`, and [E] is priva
 single value `()`. A feature bundle has a checking slot (`FeatureSlot`) at each dimension, over
 the flat slot of the dimension's values (`FeatureType.Slot`).
 
-The agreement bundle of a checking bundle (`Agreement.Bundle`) keeps the value at each feature of
+The agreement bundle of a checking bundle (`Agreement.Features`) keeps the value at each feature of
 the agreement bundle and drops the other dimensions; an agreement bundle is in turn a checking
 bundle that is absent where it is unspecified.
 
@@ -188,22 +188,22 @@ instance : Repr FeatureBundle where
 
 /-- The agreement bundle of a checking bundle, with no value at a feature that is absent or
 unvalued. -/
-def agreement (b : FeatureBundle) : Agreement.Bundle :=
+def agreement (b : FeatureBundle) : Agreement.Features :=
   fun d ↦ (b (.agr d)).unbotD (⊥ : Flat d.Value)
 
 @[simp] theorem agreement_apply (b : FeatureBundle) (d : Agreement.Feature) :
     b.agreement d = (b (.agr d)).unbotD (⊥ : Flat d.Value) := rfl
 
 /-- An agreement bundle as a checking bundle, absent wherever it is unspecified. -/
-def ofAgreement (c : Agreement.Bundle) : FeatureBundle
+def ofAgreement (c : Agreement.Features) : FeatureBundle
   | .agr d => FeatureSlot.ofSlot (β := Flat d.Value) (c d)
   | _ => ⊥
 
-@[simp] theorem ofAgreement_agr (c : Agreement.Bundle) (d : Agreement.Feature) :
+@[simp] theorem ofAgreement_agr (c : Agreement.Features) (d : Agreement.Feature) :
     ofAgreement c (.agr d) = FeatureSlot.ofSlot (β := Flat d.Value) (c d) := rfl
 
 /-- A checking bundle made from an agreement bundle has that agreement bundle. -/
-@[simp] theorem agreement_ofAgreement (c : Agreement.Bundle) : (ofAgreement c).agreement = c :=
+@[simp] theorem agreement_ofAgreement (c : Agreement.Features) : (ofAgreement c).agreement = c :=
   funext fun d ↦ FeatureSlot.unbotD_ofSlot (β := Flat d.Value) (c d)
 
 theorem agreement_update_agr (b : FeatureBundle) (d : Agreement.Feature)

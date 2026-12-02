@@ -57,11 +57,11 @@ structure PersonalPronoun extends Pronoun where
   reflexive takes from it, by default its own. Italian *Lei*, used for the second person
   singular, is formally a third person feminine singular, and K'iche' *alaq*, used for the
   second person plural, a third person singular ([adamson-zompi-2025]). -/
-  agreement : Agreement.Bundle := toPronoun.cell
+  agreement : Agreement.Features := toPronoun.cell
   /-- The cells of the pronoun paradigm the form is used for, by default the cell of its own
   person, clusivity, number and gender. German *Sie* is used for the second person singular
   and plural. -/
-  cells : Finset Agreement.Bundle := {toPronoun.cell}
+  cells : Finset Agreement.Features := {toPronoun.cell}
 
 instance : DecidableEq PersonalPronoun := fun _ _ ↦ decidable_of_iff _ PersonalPronoun.ext_iff.symm
 
@@ -71,12 +71,12 @@ namespace PersonalPronoun
 
 section Forms
 
-variable {I : Finset PersonalPronoun} {c : Agreement.Bundle} {f : String}
+variable {I : Finset PersonalPronoun} {c : Agreement.Features} {f : String}
 
 /-- The forms an inventory offers for a cell: those of the pronouns used for a cell at least as
 specific, so that a third person singular masculine form is a form for the third person
 singular. A cell no pronoun is used for gets `∅`. -/
-def forms (I : Finset PersonalPronoun) (c : Agreement.Bundle) : Finset String :=
+def forms (I : Finset PersonalPronoun) (c : Agreement.Features) : Finset String :=
   (I.filter fun p ↦ ∃ b ∈ p.cells, c ≤ b).image (·.form)
 
 theorem mem_forms : f ∈ forms I c ↔ ∃ p ∈ I, (∃ b ∈ p.cells, c ≤ b) ∧ p.form = f := by
