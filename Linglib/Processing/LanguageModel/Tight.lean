@@ -69,6 +69,10 @@ theorem tsum_stringProb : ∑' x, M.stringProb x = ∑' n, M.stopProb n := by
   rw [← (Equiv.sigmaFiberEquiv List.length).tsum_eq, tsum_sigma']
   rfl
 
+theorem tsum_prefixProb : ∑' x, M.prefixProb x = ∑' n, M.survival n := by
+  rw [← (Equiv.sigmaFiberEquiv List.length).tsum_eq, tsum_sigma']
+  rfl
+
 /-- Strings of length `n + 1` are the strings of length `n` followed by a symbol. -/
 private def concatEquiv (n : ℕ) :
     {x : List α // x.length = n} × α ≃ {y : List α // y.length = n + 1} where
@@ -181,6 +185,11 @@ theorem isTight_iff_tendsto_survival : M.IsTight ↔ Tendsto M.survival atTop (�
   have h := tendsto_atTop_iInf M.survival_antitone
   rw [isTight_iff_iInf_survival_eq_zero]
   exact ⟨fun h0 ↦ h0 ▸ h, tendsto_nhds_unique h⟩
+
+/-- A model whose prefix probabilities have a finite sum is tight. -/
+theorem isTight_of_tsum_prefixProb_ne_top (h : ∑' x, M.prefixProb x ≠ ∞) : M.IsTight :=
+  M.isTight_iff_tendsto_survival.2
+    (ENNReal.tendsto_atTop_zero_of_tsum_ne_top (M.tsum_prefixProb ▸ h))
 
 /-- A model whose strings all end within `n` symbols is tight. -/
 theorem isTight_of_survival_eq_zero {n : ℕ} (h : M.survival n = 0) : M.IsTight :=
@@ -325,18 +334,21 @@ theorem IsTight.continuation_stringMeasure {M : AutoregressiveSequenceModel α} 
 
 /-! ### Expected length
 
-The law of the generated string is a sum of point masses, so an integral against it is a sum
-weighted by the string probabilities. Survival to `n` is at least the probability of a string of
-length at least `n`, with equality in a tight model, so the tail-sum formula bounds the expected
-length by the total survival after the first step. -/
+A string of length `n` is generated in `n + 1` steps, the last of them the end symbol, and it
+lies in the cylinder of each of its `n + 1` prefixes. The expected number of steps is therefore
+the total measure of the cylinders, which is at most the total prefix probability, with equality
+in a tight model. -/
+
+/-- The strings extending `x` have total probability at most its prefix probability. -/
+theorem stringMeasure_cylinder_le (x : List α) : M.stringMeasure x.cylinder ≤ M.prefixProb x := by
+  rw [M.stringMeasure_cylinder]
+  exact mul_le_of_le_one_right' (M.after x).tsum_stringProb_le_one
 
 /-- Survival to `n` is at least the probability of a string of length at least `n`. -/
 theorem stringMeasure_setOf_length_le (n : ℕ) :
     M.stringMeasure {y | n ≤ y.length} ≤ M.survival n := by
   rw [← Measure.tsum_measure_cylinder_length, survival]
-  refine tsum_le_tsum fun x ↦ ?_
-  rw [M.stringMeasure_cylinder]
-  exact mul_le_of_le_one_right' (M.after x.1).tsum_stringProb_le_one
+  exact tsum_le_tsum fun x ↦ M.stringMeasure_cylinder_le x
 
 /-- In a tight model survival to `n` is the probability of a string of length at least `n`. -/
 theorem IsTight.stringMeasure_setOf_length_le {M : AutoregressiveSequenceModel α}
@@ -344,18 +356,11 @@ theorem IsTight.stringMeasure_setOf_length_le {M : AutoregressiveSequenceModel �
   rw [← Measure.tsum_measure_cylinder_length, survival]
   exact tsum_congr fun x ↦ hM.stringMeasure_cylinder x.1
 
-/-- The expected length of the generated string is at most the total survival after the first
-step. -/
-theorem lintegral_length_le :
-    ∫⁻ x, (x.length : ℝ≥0∞) ∂M.stringMeasure ≤ ∑' n, M.survival (n + 1) := by
-  rw [lintegral_natCast_eq_tsum_measure_lt .of_discrete]
-  exact tsum_le_tsum fun n ↦ M.stringMeasure_setOf_length_le (n + 1)
-
-/-- In a tight model the expected length is the total survival after the first step. -/
-theorem IsTight.lintegral_length {M : AutoregressiveSequenceModel α} (hM : M.IsTight) :
-    ∫⁻ x, (x.length : ℝ≥0∞) ∂M.stringMeasure = ∑' n, M.survival (n + 1) := by
-  rw [lintegral_natCast_eq_tsum_measure_lt .of_discrete]
-  exact tsum_congr fun n ↦ hM.stringMeasure_setOf_length_le (n + 1)
+/-- The expected number of steps is at most the total survival. -/
+theorem lintegral_length_add_one_le :
+    ∫⁻ x, (x.length : ℝ≥0∞) + 1 ∂M.stringMeasure ≤ ∑' n, M.survival n := by
+  rw [← Measure.tsum_measure_cylinder, ← M.tsum_prefixProb]
+  exact tsum_le_tsum M.stringMeasure_cylinder_le
 
 /-- In a tight model the prefix probabilities sum to the expected length plus one, the
 normalizing constant of the prefix distribution ([opedal-chodroff-cotterell-wilcox-2024],
@@ -365,16 +370,24 @@ theorem IsTight.tsum_prefixProb {M : AutoregressiveSequenceModel α} (hM : M.IsT
   rw [← Measure.tsum_measure_cylinder]
   exact tsum_congr fun x ↦ (hM.stringMeasure_cylinder x).symm
 
-/-- An end probability of at least `c` after every prefix bounds the expected length by
-`(1 - c) / c`. -/
-theorem lintegral_length_le_div {c : ℝ≥0∞} (hc : ∀ x : List α, c ≤ M.next x {none}) :
-    ∫⁻ x, (x.length : ℝ≥0∞) ∂M.stringMeasure ≤ (1 - c) / c := by
-  have hc1 : c ≤ 1 := (hc []).trans prob_le_one
-  calc ∫⁻ x, (x.length : ℝ≥0∞) ∂M.stringMeasure
-      ≤ ∑' n, M.survival (n + 1) := M.lintegral_length_le
-    _ ≤ ∑' n, (1 - c) ^ (n + 1) := tsum_le_tsum fun n ↦ M.survival_le_pow hc (n + 1)
-    _ = (1 - c) / c := by
-        simp_rw [pow_succ', ENNReal.tsum_mul_left, ENNReal.tsum_geometric,
-          ENNReal.sub_sub_cancel ENNReal.one_ne_top hc1, div_eq_mul_inv]
+/-- In a tight model the expected length is the total survival after the first step. -/
+theorem IsTight.lintegral_length {M : AutoregressiveSequenceModel α} (hM : M.IsTight) :
+    ∫⁻ x, (x.length : ℝ≥0∞) ∂M.stringMeasure = ∑' n, M.survival (n + 1) := by
+  have := M.isTight_iff_isProbabilityMeasure.1 hM
+  have h := hM.tsum_prefixProb
+  rw [M.tsum_prefixProb, tsum_eq_zero_add' CompleteLattice.summable, survival_zero,
+    lintegral_add_right _ measurable_const, lintegral_one, measure_univ, add_comm] at h
+  exact ((ENNReal.add_left_inj ENNReal.one_ne_top).1 h).symm
+
+/-- An end probability of at least `c` after every prefix bounds the expected number of steps by
+`c⁻¹`. -/
+theorem lintegral_length_add_one_le_inv {c : ℝ≥0∞} (hc : ∀ x : List α, c ≤ M.next x {none}) :
+    ∫⁻ x, (x.length : ℝ≥0∞) + 1 ∂M.stringMeasure ≤ c⁻¹ :=
+  calc ∫⁻ x, (x.length : ℝ≥0∞) + 1 ∂M.stringMeasure
+      ≤ ∑' n, M.survival n := M.lintegral_length_add_one_le
+    _ ≤ ∑' n, (1 - c) ^ n := tsum_le_tsum fun n ↦ M.survival_le_pow hc n
+    _ = c⁻¹ := by
+        rw [ENNReal.tsum_geometric,
+          ENNReal.sub_sub_cancel ENNReal.one_ne_top ((hc []).trans prob_le_one)]
 
 end AutoregressiveSequenceModel
