@@ -18,10 +18,9 @@ A marking of the argument roles, by case, agreement or constituent order, is a f
 kernel of the marking on the core roles, as Comrie and Dixon define it. A three-element set has five
 partitions, so a marking has one of five alignments: neutral, accusative, with S marked like A,
 ergative, with S marked like P, horizontal, with A marked like P, and tripartite. Ditransitive
-alignment reads P, T and R the same way. A marking may also depend on a condition besides the role,
-and hierarchy effects are the fit of its overt coding to an order on the conditions; where coding
-may also be optional, a graded marking fits when the zone where coding is required and the zone
-where it may occur both fit.
+alignment reads P, T and R the same way. A marking may also depend on a condition besides the
+role, with coding obligatory under some conditions and optional under others, and a graded
+marking fits an order on the conditions when A's overtness falls along it and P's rises.
 
 ## Implementation notes
 
@@ -34,7 +33,6 @@ marking.
 ## References
 
 * [aissen-2003]
-* [bickel-et-al-2015]
 * [comrie-1978]
 * [comrie-2013]
 * [dixon-1994]
@@ -212,40 +210,12 @@ instance {κ : Type*} [DecidableEq κ] (m : ArgumentRole → κ) :
   | .tripartite => inferInstanceAs (Decidable (IsTripartite m))
   | .active => inferInstanceAs (Decidable False)
 
-/-! ### Conditioned marking
-
-A marking may depend on a condition besides the role, such as the referential properties of the
-argument or of its co-argument, or the tense of the clause. A conditioned marking
-`m : ArgumentRole → C → Option κ` codes role `r` under condition `c` by the marker `m r c`, or by
-none, and its alignment under `c` is that of `(m · c)`. Bickel, Witzlack-Makarevich and Zakharko
-represent a case as a relation between roles and conditions, and test hierarchy effects as the
-fit of a marking to an order on the conditions: A overtly coded on a lower set of them, P on an
-upper set, `Fits (overt m)`. The papers that posit a scale assert fit; the papers that test it
-count it. -/
-
-section Conditioned
-
-variable {C : Type*} (m : ArgumentRole → C → Option κ)
-
-/-- The conditions under which role `r` is overtly coded. -/
-def overt (r : ArgumentRole) : Set C := {c | m r c ≠ none}
-
-@[simp] theorem mem_overt {r : ArgumentRole} {c : C} : c ∈ overt m r ↔ m r c ≠ none := Iff.rfl
-
-end Conditioned
-
-/-- Overt coding, given by the conditions under which each role is overtly coded, fits an order on
-the conditions when A is overtly coded on a lower set of them and P on an upper set. -/
-def Fits {C : Type*} [Preorder C] (o : ArgumentRole → Set C) : Prop :=
-  IsLowerSet (o .A) ∧ IsUpperSet (o .P)
-
 /-! ### Graded overtness
 
 Coding may be obligatory under some conditions and optional under others, as in Aissen's three
 zones of overt case marking, so a graded marking gives the obligatoriness of a role's overt coding
 under each condition. It fits an order on the conditions when A's overtness falls along it and P's
-rises, which is for the zone where coding is required and the zone where it may occur each to
-fit. -/
+rises. -/
 
 section Graded
 
@@ -254,13 +224,6 @@ variable {C : Type*} [Preorder C] (μ : ArgumentRole → C → Obligatoriness)
 /-- A graded marking fits an order on its conditions when A's overtness falls along it and P's
 rises. -/
 def FitsGraded : Prop := Antitone (μ .A) ∧ Monotone (μ .P)
-
-/-- A graded marking fits exactly when its zone of required coding and its zone of possible coding
-both fit. -/
-theorem fitsGraded_iff : FitsGraded μ ↔
-    Fits (fun r ↦ Obligatoriness.required (μ r)) ∧ Fits fun r ↦ Obligatoriness.possible (μ r) := by
-  simp only [FitsGraded, Fits, Obligatoriness.antitone_iff, Obligatoriness.monotone_iff,
-    and_and_and_comm]
 
 end Graded
 
