@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Computability.NFA
+public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Linglib.Core.Computability.Mealy
@@ -15,40 +16,55 @@ public import Linglib.Core.Data.List.DropRight
 /-!
 # Subsequential functions and finite-state transducers
 
-A subsequential transducer is a sequential transducer, a `Mealy` machine over the output alphabet
-`List β`, together with a final block of output determined by the ending state. The functions so
-computed, scanning from either end of the word, form a proper subclass of the rational functions.
-Each class is [closed under composition](##IsLeftSubsequential.comp), and [reversal exchanges
-the two](##isRightSubsequential_revConj_iff). The left class contains the [Mealy-computable
-functions](##IsMealyComputable.isLeftSubsequential) and the right class their mirror images, yet
-[neither contains the other](##exists_isMealyComputable_not_isRightSubsequential). These functions
-[pull back regular languages](##IsLeftSubsequential.isRegular_preimage) and [withhold at most a
-bounded stretch of output](##IsLeftSubsequential.bounded_delay).
+A subsequential transducer is a Mealy machine whose output at each letter is a word, together with a
+final output determined by the last state. A function is *left-subsequential* if it is computed by a
+finite subsequential transducer scanning from the left, and *right-subsequential* if it is computed
+by one scanning from the right.
+
+Each of the two classes is closed under composition, and reverse conjugation exchanges them. The
+left class contains the Mealy-computable functions, and neither class contains the other.
+Subsequential functions pull back regular languages, and withhold at most a bounded stretch of
+output.
+
+## Main definitions
+
+* `SubsequentialTransducer σ α β`: a `Mealy σ α (List β)` with a final output for each state
+* `SubsequentialTransducer.run T`: the function computed by the transducer `T`
+* `IsLeftSubsequential f`: `f` is computed by some finite subsequential transducer
+* `IsRightSubsequential f`: the reverse conjugate of `f` is left-subsequential
+
+## Main theorems
+
+* `IsLeftSubsequential.comp`: the left-subsequential functions are closed under composition
+* `IsLeftSubsequential.isRegular_preimage`: the preimage of a regular language under a
+  left-subsequential function is regular
+* `IsLeftSubsequential.bounded_delay`: all but a bounded suffix of `f u` is a prefix of
+  `f (u ++ v)`
+* `exists_isMealyComputable_not_isRightSubsequential`: a Mealy-computable function need not be
+  right-subsequential
 
 ## Implementation notes
 
 The name follows Schützenberger, Choffrut and Mohri: *sequential* without state-final output,
-*subsequential* with. Sakarovitch calls this class *sequential* and the empty-flush case *pure
-sequential*, flagging his usage as unconventional (Rem. V.1.2, Def. V.1.4); Filiot and Reynier also
-say *sequential*. `Mealy` is the letter-to-letter case.
+*subsequential* with. Sakarovitch calls this class *sequential* and the case of empty final outputs
+*pure sequential*, and Filiot and Reynier also say *sequential*.
 
-`step` is total, so only the *total* subsequential functions are modelled, since a sink state
-does not recover partiality. Sakarovitch's initial-output function is omitted, which does not
-shrink the class (his Exer. V.1.10): a fresh start state can carry the block. As with `DFA`, a
-machine may have infinitely many states, and the classification predicates ask for a `Fintype`. The
-state run `evalFrom` and its lemmas are those of the underlying `Mealy` machine. There are two
-disjoint sets of simp lemmas, one for `run` and another for `runFrom`; switch from the former to
-the latter via `simp [run]`.
+The transition function is total, so only total subsequential functions are modelled; a sink state
+does not recover partiality. Sakarovitch's initial output is omitted. This does not shrink the
+class, since a fresh start state can carry the block.
+
+As for `DFA.eval`, there are two disjoint sets of simp lemmas, one for `run` and another for
+`runFrom`. You can switch from the former to the latter using `simp [run]`.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Subsequential`.
 
 ## TODO
 
-* Choffrut's theorem: over a finite alphabet, a rational function is subsequential iff it has
-  bounded variation (Sakarovitch's *uniformly bounded*, Def. V.4.2), decidably by the twinning
-  property. Bruyère and Reutenauer give a short proof.
-* Minimality of the residual machine of `IsLeftSubsequential.of_finite_range_residual`;
-  two-way transducers; Mohri's `p`-subsequential functions.
+* Choffrut's theorem: over a finite alphabet, a rational function is subsequential if and only if
+  it has bounded variation, decidably by the twinning property. Bruyère and Reutenauer give a short
+  proof.
+* Minimality of the transducer built from the residuals of a function; two-way transducers; Mohri's
+  `p`-subsequential functions.
 
 ## References
 
@@ -359,6 +375,35 @@ theorem SubsequentialTransducer.runFrom_rotate_some (b : α) (xs : List α) :
   cases xs with
   | nil => rfl
   | cons a xs => exact (runFrom_rotate_some a xs).trans (by simp)
+
+/-! ### Initial output -/
+
+/-- `T.prependOn g` emits, before the output of `T`, the block `g (some a)` when the input begins
+with the letter `a`, and the block `g none` on the empty word. Its start state `none` records that
+nothing has been read, and every later state is a state of `T`. -/
+@[simps]
+def SubsequentialTransducer.prependOn (g : Option α → List β) (T : SubsequentialTransducer σ α β) :
+    SubsequentialTransducer (Option σ) α β where
+  start := none
+  step s a := some (T.step (s.getD T.start) a)
+  output s a := s.elim (g (some a)) (fun _ ↦ []) ++ T.output (s.getD T.start) a
+  finalOutput s := s.elim (g none) (fun _ ↦ []) ++ T.finalOutput (s.getD T.start)
+
+theorem SubsequentialTransducer.runFrom_prependOn_some (g : Option α → List β)
+    (T : SubsequentialTransducer σ α β) (s : σ) (xs : List α) :
+    (T.prependOn g).runFrom (some s) xs = T.runFrom s xs := by
+  induction xs generalizing s <;> simp [*]
+
+@[simp] theorem SubsequentialTransducer.run_prependOn (g : Option α → List β)
+    (T : SubsequentialTransducer σ α β) (xs : List α) :
+    (T.prependOn g).run xs = g xs.head? ++ T.run xs := by
+  cases xs <;> simp [run, runFrom_prependOn_some]
+
+/-- A left-subsequential function preceded by a fixed block is left-subsequential. -/
+theorem IsLeftSubsequential.const_append (w : List β) (hf : IsLeftSubsequential f) :
+    IsLeftSubsequential fun xs ↦ w ++ f xs := by
+  obtain ⟨σ, _, T, rfl⟩ := hf
+  exact funext (T.run_prependOn fun _ ↦ w) ▸ (T.prependOn fun _ ↦ w).isLeftSubsequential
 
 /-! ### Closure under composition -/
 

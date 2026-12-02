@@ -5,58 +5,68 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Computability.Subsequential
-public import Mathlib.Data.Fintype.Shrink
+public import Linglib.Core.Computability.Mealy
+public import Linglib.Core.Computability.Edge
 
 /-!
 # Bimachines
 
-A `Bimachine` reads its input in both directions: a left automaton scans `→`, a right automaton
-scans `←`, each cell emits a word from the two states around it, and two final functions emit a
-block at either end of the output. [A single right state gives a subsequential
-transducer](##SubsequentialTransducer.run_toBimachine), and the functions computed by finite
-bimachines are the total rational functions. [Reversing a
-machine](##Bimachine.run_reverse) exchanges the two automata and computes the reverse conjugate,
-and [a letter-to-letter machine](##Bimachine.LetterToLetter.getElem?_run) computes a
-length-preserving function whose output `i` reads the two states around letter `i`. Composition is
-in `ElgotMezei.lean`.
+A bimachine is a state machine which reads its input from both ends. A left automaton with states
+`L` scans the word from left to right, and a right automaton with states `R` scans it from right to
+left. Each letter emits one symbol, which depends on the left state before the letter and the right
+state after it. The function computed therefore preserves length.
+
+A bimachine with one right state is a Mealy machine, and reading a bimachine backwards exchanges its
+two automata. Bimachines whose letters emit words are in `GeneralizedBimachine.lean`, and
+composition is in `ElgotMezei.lean`.
+
+Note that this definition allows for bimachines with infinitely many states; the class of
+bimachine-computable functions asks for finite state types.
+
+## Main definitions
+
+* `Bimachine L R α β`: bimachine with left states `L`, right states `R`, input alphabet `α` and
+  output alphabet `β`
+* `Bimachine.run B`: the function computed by the bimachine `B`
+* `Bimachine.reverse B`: the mirror image of `B`, with its two automata exchanged
+* `IsBimachineComputable f`: `f` is computed by some finite bimachine
+
+## Main theorems
+
+* `Bimachine.getElem?_run`: output `i` is the output function at letter `i`, the left state over
+  the letters before it and the right state over the letters after it
+* `Bimachine.run_reverse`: the mirror image computes the reverse conjugate
+* `isMealyComputable_iff_exists_bimachine`: the Mealy-computable functions are those of finite
+  bimachines with one right state
 
 ## Implementation notes
 
-The definition is that of Reutenauer and Schützenberger, whose final functions give the empty word
-an arbitrary image and make the subsequential transducers the case of one right state. Eilenberg's
-machines are those with empty final functions, which compute exactly the total rational functions
-preserving the empty word: his *generalized bimachine* is the word-output case, and his *bimachine*
-the letter-to-letter one. They are the transducers of Schützenberger's semi-monomial
-representations, as Sakarovitch observes.
+These are the bimachines of Eilenberg, whose output function is letter-valued. His machines are
+partial; every map here is total, so only his complete bimachines are modelled. Reutenauer and
+Schützenberger give the name to machines with word-valued output and two final functions, which are
+Eilenberg's generalized bimachines.
 
-The class existentials pin state types at `Type`, as `Language.IsRegular` does;
-`Bimachine.isBimachineComputable` reaches the class from state types in any universes through
-`Shrink`.
+The class of bimachine-computable functions is defined with state types in `Type`, as regular
+languages are, and a finite bimachine with state types in any universes is shown to compute a
+function of the class.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Bimachine`.
-
-## TODO
-
-* Every rational function is computed by a finite bimachine, which needs Schützenberger's
-  semi-monomial construction and rational relations as objects.
 
 ## References
 
 * [schutzenberger-1961]
 * [eilenberg-1974]
-* [schutzenberger-1976]
 * [reutenauer-schutzenberger-1991]
-* [sakarovitch-2009]
 -/
 
 @[expose] public section
 
 variable {L R α β : Type*}
 
-/-- A bimachine is a left automaton scanning left to right, a right automaton scanning right to
-left, a cell output reading both context states and the current symbol, and two final functions
-for the ends of the output. -/
+/-- A bimachine is a left automaton (`lInit`, `lStep`) scanning left to right, a right automaton
+(`rInit`, `rStep`) scanning right to left, and an output function (`output`) reading both states and
+the current symbol. -/
+@[ext]
 structure Bimachine (L R α β : Type*) where
   /-- The left automaton starts in this state. -/
   lInit : L
@@ -66,16 +76,12 @@ structure Bimachine (L R α β : Type*) where
   rInit : R
   /-- The right automaton steps on each symbol, scanning right to left. -/
   rStep : R → α → R
-  /-- A cell emits a word from the two context states and the current input symbol. -/
-  output : L → α → R → List β
-  /-- The final left function emits the first block, from the right state over the whole word. -/
-  finalLeft : R → List β := fun _ ↦ []
-  /-- The final right function emits the last block, from the left state over the whole word. -/
-  finalRight : L → List β := fun _ ↦ []
+    /-- The output function gives the symbol emitted at a letter, from the left state before it and
+  the right state after it. -/
+  output : L → α → R → β
 
-instance [Inhabited L] [Inhabited R] : Inhabited (Bimachine L R α β) :=
-  ⟨{ lInit := default, lStep := fun _ _ ↦ default, rInit := default, rStep := fun _ _ ↦ default,
-     output := fun _ _ _ ↦ [] }⟩
+instance [Inhabited L] [Inhabited R] [Inhabited β] : Inhabited (Bimachine L R α β) :=
+  ⟨⟨default, fun _ _ ↦ default, default, fun _ _ ↦ default, fun _ _ _ ↦ default⟩⟩
 
 namespace Bimachine
 
@@ -93,17 +99,14 @@ def rStateFrom (r : R) (xs : List α) : R := xs.foldr (fun a r ↦ B.rStep r a) 
 /-- `B.rState xs` is the right state after scanning `xs` right to left from the start. -/
 def rState : List α → R := B.rStateFrom B.rInit
 
-/-- `B.emitted l xs r` is the output over `xs` between the left state `l` and the right state `r`,
-the extension of the cell output to words ([eilenberg-1974] (7.4) to (7.7),
-[reutenauer-schutzenberger-1991] (5)). -/
-def emitted : L → List α → R → List β
+/-- `B.runFrom l xs r` is the output over `xs` between the left state `l` and the right
+state `r`. -/
+def runFrom : L → List α → R → List β
   | _, [], _ => []
-  | l, x :: xs, r => B.output l x (B.rStateFrom r xs) ++ emitted (B.lStep l x) xs r
+  | l, x :: xs, r => B.output l x (B.rStateFrom r xs) :: runFrom (B.lStep l x) xs r
 
-/-- `B.run` is the function `B` computes: the final left block, the cells, the final right block
-([reutenauer-schutzenberger-1991] (6)). -/
-def run (xs : List α) : List β :=
-  B.finalLeft (B.rState xs) ++ B.emitted B.lInit xs B.rInit ++ B.finalRight (B.lState xs)
+/-- `B.run xs` is the output of `B` on the input `xs`. -/
+def run (xs : List α) : List β := B.runFrom B.lInit xs B.rInit
 
 section
 variable (l : L) (r : R) (x : α) (xs ys : List α)
@@ -125,93 +128,83 @@ theorem rStateFrom_append : B.rStateFrom r (xs ++ ys) = B.rStateFrom (B.rStateFr
 theorem lState_append : B.lState (xs ++ ys) = B.lStateFrom (B.lState xs) ys :=
   B.lStateFrom_append _ xs ys
 
-@[simp] theorem emitted_nil : B.emitted l [] r = [] := rfl
-@[simp] theorem emitted_cons :
-    B.emitted l (x :: xs) r = B.output l x (B.rStateFrom r xs) ++ B.emitted (B.lStep l x) xs r :=
+@[simp] theorem runFrom_nil : B.runFrom l [] r = [] := rfl
+@[simp] theorem runFrom_cons :
+    B.runFrom l (x :: xs) r = B.output l x (B.rStateFrom r xs) :: B.runFrom (B.lStep l x) xs r :=
   rfl
 
-theorem emitted_append : B.emitted l (xs ++ ys) r =
-    B.emitted l xs (B.rStateFrom r ys) ++ B.emitted (B.lStateFrom l xs) ys r := by
+@[simp] theorem run_nil : B.run [] = [] := rfl
+
+theorem runFrom_append : B.runFrom l (xs ++ ys) r =
+    B.runFrom l xs (B.rStateFrom r ys) ++ B.runFrom (B.lStateFrom l xs) ys r := by
   induction xs generalizing l <;> simp [rStateFrom_append, *]
+
+@[simp] theorem length_runFrom : (B.runFrom l xs r).length = xs.length := by
+  induction xs generalizing l <;> simp [*]
+
+@[simp] theorem length_run : (B.run xs).length = xs.length := B.length_runFrom ..
+
+theorem getElem?_runFrom (i : ℕ) : (B.runFrom l xs r)[i]? = xs[i]?.map fun a ↦
+    B.output (B.lStateFrom l (xs.take i)) a (B.rStateFrom r (xs.drop (i + 1))) := by
+  induction xs generalizing l i <;> cases i <;> simp [*]
+
+/-- Output coordinate `i` of `B.run` is the output function at letter `i`, the left state over the
+letters before it and the right state over the letters after it. -/
+theorem getElem?_run (i : ℕ) : (B.run xs)[i]? = xs[i]?.map fun a ↦
+    B.output (B.lState (xs.take i)) a (B.rState (xs.drop (i + 1))) :=
+  B.getElem?_runFrom ..
 
 end
 
-/-! ### Letter-to-letter bimachines
+/-! ### Maps of the output alphabet -/
 
-A cell of a general bimachine emits a word, so the run is a concatenation and output positions need
-not track input positions. A **letter-to-letter** bimachine emits exactly one symbol per cell and
-nothing at either end ([sakarovitch-2009] §IV.6); the function it computes is then
-*length-preserving*, and the positional description below holds. -/
+section Map
 
-/-- A witness that `B` is *letter-to-letter* names, by `cell`, the one symbol every cell
-emits. -/
-structure LetterToLetter (B : Bimachine L R α β) where
-  /-- `cell l a r` is the symbol the cell emits. -/
-  cell : L → α → R → β
-  /-- Every cell emits exactly that one symbol. -/
-  output_eq : ∀ l a r, B.output l a r = [cell l a r]
-  /-- The final left function emits nothing. -/
-  finalLeft_eq : ∀ r, B.finalLeft r = [] := by intro; rfl
-  /-- The final right function emits nothing. -/
-  finalRight_eq : ∀ l, B.finalRight l = [] := by intro; rfl
+variable {γ : Type*} (g : β → γ)
 
-/-- `B` is letter-to-letter when it admits a `LetterToLetter` witness. -/
-def IsLetterToLetter (B : Bimachine L R α β) : Prop := Nonempty B.LetterToLetter
+/-- `B.map g` applies `g` to each symbol `B` emits. -/
+@[simps]
+def map : Bimachine L R α γ where
+  lInit := B.lInit
+  lStep := B.lStep
+  rInit := B.rInit
+  rStep := B.rStep
+  output l a r := g (B.output l a r)
 
-namespace LetterToLetter
+@[simp] theorem lStateFrom_map (l : L) (xs : List α) :
+    (B.map g).lStateFrom l xs = B.lStateFrom l xs := rfl
 
-variable {B}
+@[simp] theorem rStateFrom_map (r : R) (xs : List α) :
+    (B.map g).rStateFrom r xs = B.rStateFrom r xs := rfl
 
-/-- A letter-to-letter machine computes its cells alone. -/
-theorem run_eq (w : B.LetterToLetter) (xs : List α) : B.run xs = B.emitted B.lInit xs B.rInit := by
-  simp [run, w.finalLeft_eq, w.finalRight_eq]
+@[simp] theorem runFrom_map (l : L) (xs : List α) (r : R) :
+    (B.map g).runFrom l xs r = (B.runFrom l xs r).map g := by
+  induction xs generalizing l <;> simp [*]
 
-@[simp] theorem length_emitted (w : B.LetterToLetter) (l : L) (xs : List α) (r : R) :
-    (B.emitted l xs r).length = xs.length := by
-  induction xs generalizing l <;> simp [w.output_eq, *]
+@[simp] theorem run_map (xs : List α) : (B.map g).run xs = (B.run xs).map g :=
+  B.runFrom_map ..
 
-@[simp] theorem length_run (w : B.LetterToLetter) (xs : List α) :
-    (B.run xs).length = xs.length := by
-  rw [w.run_eq, w.length_emitted]
-
-theorem getElem?_emitted (w : B.LetterToLetter) (l : L) (xs : List α) (r : R) (i : ℕ) :
-    (B.emitted l xs r)[i]? = xs[i]?.map fun a ↦
-      w.cell (B.lStateFrom l (xs.take i)) a (B.rStateFrom r (xs.drop (i + 1))) := by
-  induction xs generalizing l i <;> cases i <;> simp [w.output_eq, *]
-
-/-- Output `i` is `cell (lState (x.take i)) (x i) (rState (x.drop (i+1)))`. -/
-theorem getElem?_run (w : B.LetterToLetter) (x : List α) (i : ℕ) :
-    (B.run x)[i]? = x[i]?.map fun a ↦
-      w.cell (B.lState (x.take i)) a (B.rState (x.drop (i + 1))) := by
-  rw [w.run_eq, w.getElem?_emitted]
-  rfl
-
-end LetterToLetter
+end Map
 
 /-! ### Reindexing along state equivalences -/
 
 variable {L' R' : Type*}
 
 /-- Lifts equivalences on the two state spaces to an equivalence on bimachines. -/
-@[simps apply_lInit apply_lStep apply_rInit apply_rStep apply_output apply_finalLeft
-  apply_finalRight]
+@[simps apply_lInit apply_lStep apply_rInit apply_rStep apply_output]
 def reindex (eL : L ≃ L') (eR : R ≃ R') : Bimachine L R α β ≃ Bimachine L' R' α β where
   toFun B :=
     { lInit := eL B.lInit
       lStep := fun l a ↦ eL (B.lStep (eL.symm l) a)
       rInit := eR B.rInit
       rStep := fun r a ↦ eR (B.rStep (eR.symm r) a)
-      output := fun l a r ↦ B.output (eL.symm l) a (eR.symm r)
-      finalLeft := fun r ↦ B.finalLeft (eR.symm r)
-      finalRight := fun l ↦ B.finalRight (eL.symm l) }
+      output := fun l a r ↦ B.output (eL.symm l) a (eR.symm r) }
   invFun B :=
     { lInit := eL.symm B.lInit
       lStep := fun l a ↦ eL.symm (B.lStep (eL l) a)
       rInit := eR.symm B.rInit
       rStep := fun r a ↦ eR.symm (B.rStep (eR r) a)
-      output := fun l a r ↦ B.output (eL l) a (eR r)
-      finalLeft := fun r ↦ B.finalLeft (eR r)
-      finalRight := fun l ↦ B.finalRight (eL l) }
+      output := fun l a r ↦ B.output (eL l) a (eR r) }
   left_inv B := by simp
   right_inv B := by simp
 
@@ -237,45 +230,42 @@ def reindex (eL : L ≃ L') (eR : R ≃ R') : Bimachine L R α β ≃ Bimachine 
     (reindex eL eR B).rState xs = eR (B.rState xs) := by
   simp [rState]
 
-@[simp] theorem emitted_reindex (eL : L ≃ L') (eR : R ≃ R') (l' : L') (xs : List α) (r' : R') :
-    (reindex eL eR B).emitted l' xs r' = B.emitted (eL.symm l') xs (eR.symm r') := by
+@[simp] theorem runFrom_reindex (eL : L ≃ L') (eR : R ≃ R') (l' : L') (xs : List α) (r' : R') :
+    (reindex eL eR B).runFrom l' xs r' = B.runFrom (eL.symm l') xs (eR.symm r') := by
   induction xs generalizing l' <;> simp [*]
 
-@[simp] theorem run_reindex (eL : L ≃ L') (eR : R ≃ R') :
-    (reindex eL eR B).run = B.run := by
+@[simp] theorem run_reindex (eL : L ≃ L') (eR : R ≃ R') : (reindex eL eR B).run = B.run := by
   funext xs; simp [run]
-
-theorem LetterToLetter.cell_inj {B : Bimachine L R α β} (w : B.LetterToLetter)
-    {l l' : L} {a a' : α} {r r' : R} :
-    w.cell l a r = w.cell l' a' r' ↔ B.output l a r = B.output l' a' r' := by
-  rw [w.output_eq, w.output_eq]; simp
-
-/-- Letter-to-letter-ness transports along state reindexing. -/
-def LetterToLetter.reindex {L' R' : Type*} {B : Bimachine L R α β} (w : B.LetterToLetter)
-    (eL : L ≃ L') (eR : R ≃ R') : (Bimachine.reindex eL eR B).LetterToLetter :=
-  ⟨fun l a r ↦ w.cell (eL.symm l) a (eR.symm r), fun _ _ _ ↦ w.output_eq _ _ _,
-    fun _ ↦ w.finalLeft_eq _, fun _ ↦ w.finalRight_eq _⟩
 
 /-! ### Reversal
 
-Read backwards, a bimachine is again a bimachine: the two automata trade sides, as do the two final
-functions, and everything emitted is reversed. The mirror computes the reverse conjugate, so the
-bimachine-computable functions are closed under `List.revConj`. -/
+Read backwards, a bimachine is again a bimachine, with its two automata exchanged. The mirror image
+computes the reverse conjugate, so the bimachine-computable functions are closed under reverse
+conjugation. -/
 
-/-- In the mirror image of `B` the right automaton scans left to right, the left one right to left,
-and each block is emitted reversed. -/
+/-- `B.reverse` is the mirror image of `B`: its left automaton is the right automaton of `B`, and
+its right automaton the left one. -/
 @[simps]
 def reverse : Bimachine R L α β where
   lInit := B.rInit
   lStep := B.rStep
   rInit := B.lInit
   rStep := B.lStep
-  output r a l := (B.output l a r).reverse
-  finalLeft l := (B.finalRight l).reverse
-  finalRight r := (B.finalLeft r).reverse
+  output r a l := B.output l a r
 
-@[simp] theorem reverse_reverse : B.reverse.reverse = B := by
-  simp [reverse]
+@[simp] theorem reverse_reverse : B.reverse.reverse = B := rfl
+
+/-- Reversal as an equivalence between the bimachines on `L` and `R` and those on `R` and `L`. -/
+@[simps]
+def reverseEquiv : Bimachine L R α β ≃ Bimachine R L α β where
+  toFun := reverse
+  invFun := reverse
+  left_inv := reverse_reverse
+  right_inv := reverse_reverse
+
+@[simp] theorem symm_reverseEquiv :
+    (reverseEquiv (L := L) (R := R) (α := α) (β := β)).symm = reverseEquiv :=
+  rfl
 
 @[simp] theorem lStateFrom_reverse (r : R) (xs : List α) :
     B.reverse.lStateFrom r xs = B.rStateFrom r xs.reverse := by
@@ -285,76 +275,43 @@ def reverse : Bimachine R L α β where
     B.reverse.rStateFrom l xs = B.lStateFrom l xs.reverse := by
   induction xs <;> simp [lStateFrom_append, *]
 
-@[simp] theorem emitted_reverse (r : R) (xs : List α) (l : L) :
-    B.reverse.emitted r xs l = (B.emitted l xs.reverse r).reverse := by
-  induction xs generalizing r <;> simp [emitted_append, *]
+@[simp] theorem runFrom_reverse (r : R) (xs : List α) (l : L) :
+    B.reverse.runFrom r xs l = (B.runFrom l xs.reverse r).reverse := by
+  induction xs generalizing r <;> simp [runFrom_append, *]
 
-/-- The mirror bimachine computes the reverse conjugate. -/
+/-- The mirror image of a bimachine computes the reverse conjugate of its function. -/
 @[simp] theorem run_reverse : B.reverse.run = List.revConj B.run :=
-  funext fun xs ↦ by simp [run, rState, lState, List.revConj, List.append_assoc]
+  funext fun xs ↦ by simp [run, List.revConj]
 
-/-- The mirror of a letter-to-letter machine is letter-to-letter. -/
-def LetterToLetter.reverse {B : Bimachine L R α β} (w : B.LetterToLetter) :
-    B.reverse.LetterToLetter :=
-  ⟨fun r a l ↦ w.cell l a r, fun _ _ _ ↦ by simp [w.output_eq], fun _ ↦ by simp [w.finalRight_eq],
-    fun _ ↦ by simp [w.finalLeft_eq]⟩
+theorem map_reverse {γ : Type*} (g : β → γ) : (B.map g).reverse = B.reverse.map g := rfl
 
-/-! ### Flag bimachines
+/-! ### One right state -/
 
-The recurring two-sided-trigger shape: each side's automaton is the one-bit "some symbol
-on my side satisfies `p`" flag, so `lState`/`rState` compute `List.any` and the cell sees
-exactly the two flags. -/
+/-- `B.toMealy` is the Mealy machine on the left automaton of `B` whose output is that of `B` at the
+initial right state. It computes the same function as `B` when `B` has one right state. -/
+@[simps]
+def toMealy : Mealy L α β where
+  start := B.lInit
+  step := B.lStep
+  output l a := B.output l a B.rInit
 
-variable (pL pR : α → Bool) (out : Bool → α → Bool → β)
+@[simp] theorem evalFrom_toMealy (l : L) (xs : List α) :
+    B.toMealy.evalFrom l xs = B.lStateFrom l xs := rfl
 
-/-- The bimachine whose side states are "a symbol satisfying `pL`/`pR` occurred on my
-side" flags. -/
-def ofFlags : Bimachine Bool Bool α β where
-  lInit := false
-  lStep l a := l || pL a
-  rInit := false
-  rStep r a := r || pR a
-  output l a r := [out l a r]
+theorem runFrom_toMealy [Subsingleton R] (l : L) (xs : List α) (r : R) :
+    B.toMealy.runFrom l xs = B.runFrom l xs r := by
+  induction xs generalizing l <;> simp [Subsingleton.elim (B.rStateFrom r _) B.rInit, *]
 
-@[simp] theorem ofFlags_lInit : (ofFlags pL pR out).lInit = false := rfl
-@[simp] theorem ofFlags_lStep (l : Bool) (a : α) :
-    (ofFlags pL pR out).lStep l a = (l || pL a) := rfl
-@[simp] theorem ofFlags_rInit : (ofFlags pL pR out).rInit = false := rfl
-@[simp] theorem ofFlags_rStep (r : Bool) (a : α) :
-    (ofFlags pL pR out).rStep r a = (r || pR a) := rfl
-@[simp] theorem ofFlags_output (l : Bool) (a : α) (r : Bool) :
-    (ofFlags pL pR out).output l a r = [out l a r] := rfl
-
-/-- A flag bimachine is letter-to-letter, with `out` as its cell. -/
-def ofFlags_letterToLetter : (ofFlags pL pR out).LetterToLetter where
-  cell := out
-  output_eq _ _ _ := rfl
-
-@[simp] theorem ofFlags_lStateFrom (l : Bool) (xs : List α) :
-    (ofFlags pL pR out).lStateFrom l xs = (l || xs.any pL) := by
-  induction xs generalizing l <;> simp [*, Bool.or_assoc]
-
-@[simp] theorem ofFlags_lState (xs : List α) : (ofFlags pL pR out).lState xs = xs.any pL := by
-  simp [lState]
-
-@[simp] theorem ofFlags_rState (xs : List α) : (ofFlags pL pR out).rState xs = xs.any pR := by
-  induction xs <;> simp [*, Bool.or_comm]
-
-theorem getElem?_ofFlags_run (x : List α) (i : ℕ) :
-    ((ofFlags pL pR out).run x)[i]?
-      = x[i]?.map fun a ↦ out ((x.take i).any pL) a ((x.drop (i + 1)).any pR) := by
-  simp [(ofFlags_letterToLetter pL pR out).getElem?_run, ofFlags_letterToLetter]
+theorem run_toMealy [Subsingleton R] : B.toMealy.run = B.run :=
+  funext fun xs ↦ B.runFrom_toMealy B.lInit xs B.rInit
 
 end Bimachine
 
-/-! ### Subsequential transducers as bimachines -/
+namespace Mealy
 
-namespace SubsequentialTransducer
+variable {σ : Type*} (T : Mealy σ α β)
 
-variable {σ : Type*} (T : SubsequentialTransducer σ α β)
-
-/-- A subsequential transducer is the bimachine with one right state
-([reutenauer-schutzenberger-1991] §4). -/
+/-- `T.toBimachine` is the Mealy machine `T` as a bimachine with one right state. -/
 @[simps]
 def toBimachine : Bimachine σ Unit α β where
   lInit := T.start
@@ -362,41 +319,26 @@ def toBimachine : Bimachine σ Unit α β where
   rInit := ()
   rStep _ _ := ()
   output s a _ := T.output s a
-  finalRight := T.finalOutput
 
-@[simp] theorem emitted_toBimachine (s : σ) (xs : List α) (r : Unit) :
-    T.toBimachine.emitted s xs r = T.emitted s xs := by
-  induction xs generalizing s <;> simp [*]
+@[simp] theorem toMealy_toBimachine : T.toBimachine.toMealy = T := rfl
 
 @[simp] theorem lStateFrom_toBimachine (s : σ) (xs : List α) :
     T.toBimachine.lStateFrom s xs = T.evalFrom s xs := rfl
 
+@[simp] theorem runFrom_toBimachine (s : σ) (xs : List α) (r : Unit) :
+    T.toBimachine.runFrom s xs r = T.runFrom s xs :=
+  (T.toBimachine.runFrom_toMealy s xs r).symm
+
 @[simp] theorem run_toBimachine : T.toBimachine.run = T.run :=
-  funext fun xs ↦ by simp [Bimachine.run, Bimachine.lState, run, runFrom]
-
-end SubsequentialTransducer
-
-section Mealy
-
-variable {σ : Type*} (T : Mealy σ α β)
-
-/-- A sequential machine is the bimachine of its block transducer, whose left automaton does all
-the work. -/
-def Mealy.toBimachine : Bimachine σ Unit α β := T.toSubsequentialTransducer.toBimachine
-
-@[simp] theorem Mealy.toBimachine_run : T.toBimachine.run = T.run := by
-  simp [Mealy.toBimachine]
-
-/-- A sequential machine is a letter-to-letter bimachine. -/
-def Mealy.toBimachine_letterToLetter : T.toBimachine.LetterToLetter where
-  cell l a _ := T.output l a
-  output_eq _ _ _ := rfl
+  funext fun xs ↦ T.runFrom_toBimachine T.start xs ()
 
 end Mealy
 
 /-! ### The bimachine-computable class -/
 
-/-- Computability by a finite bimachine — classically, the total rational functions. -/
+variable {f : List α → List β}
+
+/-- `f` is computed by some finite bimachine. -/
 def IsBimachineComputable (f : List α → List β) : Prop :=
   ∃ (L : Type) (_ : Fintype L) (R : Type) (_ : Fintype R) (B : Bimachine L R α β),
     B.run = f
@@ -406,65 +348,32 @@ theorem Bimachine.isBimachineComputable {L R : Type*} [Fintype L] [Fintype R]
   ⟨Shrink L, inferInstance, Shrink R, inferInstance,
     Bimachine.reindex (equivShrink.{0} L) (equivShrink.{0} R) B, B.run_reindex _ _⟩
 
+theorem IsBimachineComputable.length_eq (h : IsBimachineComputable f) (x : List α) :
+    (f x).length = x.length :=
+  have ⟨_, _, _, _, B, hB⟩ := h
+  hB ▸ B.length_run x
+
 /-- The reverse conjugate of a bimachine-computable function is bimachine-computable. -/
-protected theorem IsBimachineComputable.revConj {f : List α → List β}
-    (h : IsBimachineComputable f) : IsBimachineComputable (List.revConj f) :=
+protected theorem IsBimachineComputable.revConj (h : IsBimachineComputable f) :
+    IsBimachineComputable (List.revConj f) :=
   have ⟨L, _, R, _, B, hB⟩ := h
   ⟨R, ‹_›, L, ‹_›, B.reverse, hB ▸ B.run_reverse⟩
 
-@[simp] theorem isBimachineComputable_revConj_iff {f : List α → List β} :
+@[simp] theorem isBimachineComputable_revConj_iff :
     IsBimachineComputable (List.revConj f) ↔ IsBimachineComputable f :=
   ⟨fun h ↦ List.revConj_revConj f ▸ h.revConj, .revConj⟩
 
-/-- `f` is computed by a finite **letter-to-letter** bimachine, and so preserves length. Over a
-finite alphabet these are the length-preserving bimachine-computable functions
-(`isLetterToLetterBimachineComputable_iff_isBimachineComputable`); over an infinite one they are
-fewer. -/
-def IsLetterToLetterBimachineComputable (f : List α → List β) : Prop :=
-  ∃ (L : Type) (_ : Fintype L) (R : Type) (_ : Fintype R) (B : Bimachine L R α β),
-    B.IsLetterToLetter ∧ B.run = f
+theorem Bimachine.isMealyComputable_run [Fintype L] [Subsingleton R] (B : Bimachine L R α β) :
+    IsMealyComputable B.run :=
+  B.run_toMealy ▸ B.toMealy.isMealyComputable
 
-theorem Bimachine.isLetterToLetterBimachineComputable {L R : Type*} [Fintype L]
-    [Fintype R] (B : Bimachine L R α β) (h : B.IsLetterToLetter) :
-    IsLetterToLetterBimachineComputable B.run :=
-  have ⟨w⟩ := h
-  ⟨Shrink L, inferInstance, Shrink R, inferInstance,
-    Bimachine.reindex (equivShrink.{0} L) (equivShrink.{0} R) B, ⟨w.reindex _ _⟩, B.run_reindex _ _⟩
+/-- The Mealy-computable functions are those of finite bimachines with one right state. -/
+theorem isMealyComputable_iff_exists_bimachine :
+    IsMealyComputable f ↔ ∃ (L : Type) (_ : Fintype L) (B : Bimachine L Unit α β), B.run = f :=
+  ⟨fun ⟨σ, _, T, hT⟩ ↦ ⟨σ, ‹_›, T.toBimachine, T.run_toBimachine.trans hT⟩,
+    fun ⟨_, _, B, hB⟩ ↦ hB ▸ B.isMealyComputable_run⟩
 
-theorem IsBimachineComputable.of_letterToLetter {f : List α → List β}
-    (h : IsLetterToLetterBimachineComputable f) : IsBimachineComputable f :=
-  have ⟨L, _, R, _, B, _, hB⟩ := h
-  ⟨L, ‹_›, R, ‹_›, B, hB⟩
-
-theorem IsLetterToLetterBimachineComputable.length_eq {f : List α → List β}
-    (h : IsLetterToLetterBimachineComputable f) (x : List α) : (f x).length = x.length :=
-  have ⟨_, _, _, _, _, ⟨w⟩, hB⟩ := h
-  hB ▸ w.length_run x
-
-theorem IsLetterToLetterBimachineComputable.of_mealyComputable {f : List α → List β}
-    (h : IsMealyComputable f) : IsLetterToLetterBimachineComputable f :=
+theorem IsMealyComputable.isBimachineComputable (h : IsMealyComputable f) :
+    IsBimachineComputable f :=
   have ⟨_, _, T, hT⟩ := h
-  hT ▸ T.toBimachine_run ▸
-    T.toBimachine.isLetterToLetterBimachineComputable ⟨T.toBimachine_letterToLetter⟩
-
-/-- The reverse conjugate of a function computed by a letter-to-letter bimachine is one too. -/
-protected theorem IsLetterToLetterBimachineComputable.revConj {f : List α → List β}
-    (h : IsLetterToLetterBimachineComputable f) :
-    IsLetterToLetterBimachineComputable (List.revConj f) :=
-  have ⟨L, _, R, _, B, ⟨w⟩, hB⟩ := h
-  ⟨R, ‹_›, L, ‹_›, B.reverse, ⟨w.reverse⟩, hB ▸ B.run_reverse⟩
-
-theorem IsBimachineComputable.of_mealyComputable {f : List α → List β}
-    (h : IsMealyComputable f) : IsBimachineComputable f :=
-  .of_letterToLetter (.of_mealyComputable h)
-
-/-- A left-subsequential function is bimachine-computable, by a machine with one right state. -/
-theorem IsLeftSubsequential.isBimachineComputable {f : List α → List β}
-    (hf : IsLeftSubsequential f) : IsBimachineComputable f :=
-  have ⟨_, _, T, hT⟩ := hf
   hT ▸ T.run_toBimachine ▸ T.toBimachine.isBimachineComputable
-
-/-- A right-subsequential function is bimachine-computable. -/
-theorem IsRightSubsequential.isBimachineComputable {f : List α → List β}
-    (hf : IsRightSubsequential f) : IsBimachineComputable f :=
-  isBimachineComputable_revConj_iff.mp (IsLeftSubsequential.isBimachineComputable hf)

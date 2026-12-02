@@ -2,9 +2,6 @@
 Copyright (c) 2026 Robert Hawkins. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
-
-[UPSTREAM] candidate: transducer sections of `Mathlib.Computability.MyhillNerode`, with
-`Function.residual` beside `Language.leftQuotient`.
 -/
 module
 
@@ -17,18 +14,27 @@ public import Linglib.Core.Computability.Subsequential
 /-!
 # The Myhill–Nerode theorem for subsequential transducers
 
-A function `f : List α → List β` is left-subsequential if and only if it has finitely many
-residuals `f.residual u` (`isLeftSubsequential_iff_finite_range_residual`), as a language is
-regular if and only if it has finitely many left quotients. The residuals are the states of a
-transducer computing `f`, which emits on each symbol the prefix function of the current residual
-and at the end of the word what the residual leaves. In particular a function whose residuals
-factor through a summary with finitely many values is left-subsequential
-(`IsLeftSubsequential.of_factorsThrough_residual`).
+This file proves the Myhill–Nerode theorem for subsequential transducers, using residuals. A
+function `f : List α → List β` is left-subsequential if and only if it has finitely many residuals,
+as a language is regular if and only if it has finitely many left quotients. The residuals are the
+states of a transducer computing `f`, which emits at each letter the prefix function of the current
+residual, and at the end of the word what the residual leaves.
+
+## Main theorems
+
+* `isLeftSubsequential_iff_finite_range_residual`: the Myhill–Nerode theorem for subsequential
+  transducers
+* `IsLeftSubsequential.of_factorsThrough_residual`: a function whose residuals factor through a map
+  with finitely many values is left-subsequential
+
+## Implementation notes
+
+[UPSTREAM] candidate: transducer sections of `Mathlib.Computability.MyhillNerode`, with residuals of
+functions beside left quotients of languages.
 
 ## References
 
-* [J. Chandlee, R. Eyraud and J. Heinz, *Output Strictly Local Functions*
-  (2015)][chandlee-eyraud-heinz-2015]: recalls the characterization of Oncina and García
+* [chandlee-eyraud-heinz-2015]
 -/
 
 @[expose] public section
@@ -78,8 +84,8 @@ theorem IsLeftSubsequential.of_factorsThrough_residual {γ : Type*} {W : List α
   .of_finite_range_residual <| (hfin.image (Function.extend W f.residual fun _ _ ↦ [])).subset <|
     Set.range_subset_iff.mpr fun u ↦ ⟨_, Set.mem_range_self u, hW.extend_apply _ u⟩
 
-/-- A function is left-subsequential iff it has finitely many residuals, which is the Myhill–Nerode
-theorem for subsequential transducers ([chandlee-eyraud-heinz-2015], after Oncina and García). -/
+-- [chandlee-eyraud-heinz-2015], after Oncina and García
+/-- A function is left-subsequential if and only if it has finitely many residuals. -/
 theorem isLeftSubsequential_iff_finite_range_residual :
     IsLeftSubsequential f ↔ (Set.range f.residual).Finite :=
   ⟨IsLeftSubsequential.finite_range_residual, IsLeftSubsequential.of_finite_range_residual⟩

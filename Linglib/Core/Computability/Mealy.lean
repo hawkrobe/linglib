@@ -13,66 +13,49 @@ public import Mathlib.Data.Fintype.Shrink
 /-!
 # Mealy machines
 
-A Mealy machine is a deterministic transducer which reads its input left to
-right and emits exactly one output symbol per input symbol, so the function it computes
-is length-preserving by construction. Output coordinate `i` of the run is the output
-at the state reached after the length-`i` input prefix (`Mealy.getElem?_run`),
-so the run of a prefix is the prefix of the run (`Mealy.run_take`).
+A Mealy machine is a deterministic transducer which reads its input from left to right and emits one
+output symbol for each input symbol. The function it computes therefore preserves length, and output
+coordinate `i` depends only on the input symbols up to `i`, so the run of a prefix is the prefix of
+the run.
 
-Note that this definition allows for machines with infinite states; a `Fintype`
-instance must be supplied for the finite-state class `IsMealyComputable`.
+Note that this definition allows for machines with infinitely many states; the class of
+Mealy-computable functions asks for a finite state type. The characterization of that class by
+residuals is in `Mealy/MyhillNerode.lean`.
 
 ## Main definitions
 
-* `Mealy σ α β`: transducer with states `σ`, input alphabet `α`, output alphabet `β`
-* `Mealy.evalFrom`, `Mealy.eval`: the state reached after reading a word
-* `Mealy.run`, `Mealy.runRight`: the left-to-right and right-to-left passes
-* `Mealy.comp`: the cascade connection, computing the composite function
-* `Mealy.ofFn`: the single-state machine applying a fixed symbol map letter-wise
-* `Mealy.ofFlag`: the one-bit machine tracking whether an earlier symbol satisfies `p`
-* `Mealy.reindex`: an equivalence on states lifted to machines
-* `IsMealyComputable f`: `f` is computed by some finite-state `Mealy`
+* `Mealy σ α β`: transducer with states `σ`, input alphabet `α` and output alphabet `β`
+* `Mealy.run T`: the function computed by the machine `T`
+* `Mealy.runRight T`: the function computed by `T` when it scans from right to left
+* `Mealy.comp T₂ T₁`: the cascade of two machines, which computes the composite
+* `IsMealyComputable f`: `f` is computed by some finite Mealy machine
 
 ## Main theorems
 
-* `Mealy.getElem?_run`: output coordinate `i` is the output at the state reached
-  after the length-`i` input prefix
+* `Mealy.getElem?_run`: output coordinate `i` is the output at the state reached after the first
+  `i` input symbols
 * `Mealy.run_take`: the run of a prefix is the prefix of the run
-* `Mealy.getElem?_runRight`: output coordinate `i` of the right-to-left pass is the output at
-  the state reached over the reversed strict suffix
-* `Mealy.getElem?_ofFlag_run`, `Mealy.getElem?_ofFlag_runRight`: each coordinate of a
-  flag machine sees the flag over its strict prefix (its strict suffix, for the
-  right-to-left pass)
-* `Mealy.isMealyComputable`: a finite-state machine computes a Mealy-computable function,
-  whatever the universe of its state type
-* `IsMealyComputable.comp`: closure under composition
+* `IsMealyComputable.comp`: the Mealy-computable functions are closed under composition
 
 ## Implementation notes
 
-The functions computed by Mealy machines are the *sequential functions* of Holcombe's
-algebraic automata theory. `SubsequentialTransducer` generalizes to word-block outputs and
-a state-final output, after Mohri; `Mealy.toSubsequentialTransducer` exhibits a Mealy
-machine as the singleton-output, empty-flush case.
+The functions computed by Mealy machines are the *sequential functions* of Holcombe's algebraic
+automata theory. Subsequential transducers generalize them to word-valued outputs and a state-final
+output, after Mohri.
 
-`IsMealyComputable` pins the state type at `Type`, as `Language.IsRegular` does;
-`Mealy.isMealyComputable` reaches it from any universe through `Shrink`.
+The class of Mealy-computable functions is defined with the state type in `Type`, as regular
+languages are, and a finite machine with states in any universe is shown to compute a function of
+the class.
 
 [UPSTREAM] candidate: `Mathlib.Computability.Mealy`.
 
-The Myhill–Nerode characterization of the Mealy-computable functions by their
-residuals is in `Core/Computability/Mealy/MyhillNerode.lean`.
-
 ## TODO
 
-* Mealy machine homomorphisms in Holcombe's sense, with `reindex` as the
-  isomorphism case.
-* The right-scan mirror via reverse conjugation.
-* Moore machines (state-determined output) and the Mealy–Moore equivalence: same
-  states one way, `σ × β` states the other, so the computable classes coincide.
-* The graph view: the zipped graph of a Mealy-computable map is a regular language
-  over `α × β` (the synchronous rational relations). Residuals of the map correspond
-  to left quotients of the graph, so this would derive `isMealyComputable_iff_residual`
-  from the language Myhill–Nerode theorem.
+* Mealy machine homomorphisms in Holcombe's sense, with reindexing as the isomorphism case.
+* Moore machines, whose output is determined by the state, and the Mealy–Moore equivalence.
+* The graph view: the zipped graph of a Mealy-computable function is a regular language over
+  `α × β`. Residuals of the function correspond to left quotients of the graph, so the Myhill–Nerode
+  theorem for languages would give the one for Mealy machines.
 
 ## References
 
@@ -224,6 +207,31 @@ def comp : Mealy (σ' × σ) α γ where
   funext xs; simp [run]
 
 end Comp
+
+/-! ### Maps of the output alphabet -/
+
+section Map
+
+variable {γ : Type*} (g : β → γ)
+
+/-- `T.map g` applies `g` to each symbol `T` emits. -/
+@[simps]
+def map : Mealy σ α γ where
+  start := T.start
+  step := T.step
+  output s a := g (T.output s a)
+
+@[simp] theorem evalFrom_map (s : σ) (xs : List α) : (T.map g).evalFrom s xs = T.evalFrom s xs :=
+  rfl
+
+@[simp] theorem runFrom_map (s : σ) (xs : List α) :
+    (T.map g).runFrom s xs = (T.runFrom s xs).map g := by
+  induction xs generalizing s <;> simp [*]
+
+@[simp] theorem run_map (xs : List α) : (T.map g).run xs = (T.run xs).map g :=
+  T.runFrom_map g T.start xs
+
+end Map
 
 /-! ### Letter-wise machines -/
 
