@@ -100,28 +100,20 @@ the licenser as a function of the position of the item. A strong item counts the
 a scalar licenser, its exhaustification against the next stronger scale-mate, and the
 presupposition of a presupposing one. -/
 def Predicted : Licenser → Examples.Strength → Prop
-  | .no, .weak => LicensesWeak fun p : Predicate ↦ Det.no p.A
-  | .no, .strong => LicensesStrong (fun p : Predicate ↦ Det.no p.A) fun p ↦ Det.no p.A
-  | .atMostFive, .weak => LicensesWeak fun p : BoundedPredicate ↦ Det.atMost p.n p.A
-  | .atMostFive, .strong => LicensesStrong (fun p : BoundedPredicate ↦ Det.atMost p.n p.A)
-      fun p ↦ Det.exhaustified (Det.atMost p.n) {Det.atMost (p.n - 1)} p.A
-  | .few, .weak => LicensesWeak fun p : FinitePredicate ↦ Det.few p.A
-  | .few, .strong => LicensesStrong (fun p : FinitePredicate ↦ Det.few p.A)
-      fun p ↦ Det.exhaustified Det.few {Det.no} p.A
+  | .no, .weak => LicensesWeak nobody
+  | .no, .strong => LicensesStrong nobody nobody
+  | .atMostFive, .weak => LicensesWeak atMost
+  | .atMostFive, .strong => LicensesStrong atMost atMostEnriched
+  | .few, .weak => LicensesWeak few
+  | .few, .strong => LicensesStrong few fewEnriched
   | .some, .weak => LicensesWeak fun p : Predicate ↦ Det.some p.A
   | .some, .strong => LicensesStrong (fun p : Predicate ↦ Det.some p.A) fun p ↦ Det.some p.A
-  | .only, .weak => StrawsonLicensesWeak fun (p : Focus) (Q : p.ι → Set p.W) ↦
-      Focus.only (· = ·) Set.univ Q p.x
-  | .only, .strong => StrawsonLicensesStrong fun (p : Focus) (Q : p.ι → Set p.W) ↦
-      Focus.only (· = ·) Set.univ Q p.x
-  | .conditional, .weak => StrawsonLicensesWeak fun (p : Horizon) (A : Set p.W) ↦
-      Conditional.horizonCounterfactual p.horizon A p.q
-  | .conditional, .strong => StrawsonLicensesStrong fun (p : Horizon) (A : Set p.W) ↦
-      Conditional.horizonCounterfactual p.horizon A p.q
-  | .sorry, .weak => StrawsonLicensesWeak fun p : Attitude ↦
-      Desire.BestWorlds.regret p.dox p.base p.g
-  | .sorry, .strong => StrawsonLicensesStrong fun p : Attitude ↦
-      Desire.BestWorlds.regret p.dox p.base p.g
+  | .only, .weak => StrawsonLicensesWeak onlyFocus
+  | .only, .strong => StrawsonLicensesStrong onlyFocus
+  | .conditional, .weak => StrawsonLicensesWeak conditionalAntecedent
+  | .conditional, .strong => StrawsonLicensesStrong conditionalAntecedent
+  | .sorry, .weak => StrawsonLicensesWeak adversative
+  | .sorry, .strong => StrawsonLicensesStrong adversative
 
 section Cells
 
@@ -189,7 +181,7 @@ theorem few_attested :
 /-- With *no* left off its scale, (78), *few* has no direct implicature and licenses the strong
 items. -/
 theorem licensesStrong_few_truncated :
-    LicensesStrong (fun p : Context.FinitePredicate ↦ Det.few p.A) fun p ↦ Det.few p.A :=
+    LicensesStrong Context.few Context.few :=
   licensesStrong_self_iff.2 weak_few
 
 end Gajewski2011

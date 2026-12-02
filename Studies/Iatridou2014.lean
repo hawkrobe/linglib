@@ -3,7 +3,6 @@ module
 public import Linglib.Data.Examples.Iatridou2014
 public import Linglib.Semantics.Aspect.Perfect
 public import Linglib.Semantics.Polarity.Context.Clause
-public import Linglib.Semantics.Polarity.Licensing
 public import Linglib.Semantics.Reference.Description
 
 /-!
@@ -21,8 +20,8 @@ span is empty of them; with an anaphoric definite, whose referent is a salient t
 hold later ones. The uniqueness reading is true only where von Fintel's meaning for the
 construction is true, and wherever both are defined both are true: the two differ in what they
 presuppose. With the presupposition of the conclusion granted, the uniqueness reading reverses
-entailment in the clause, and it preserves entailment as well, so it fails the licensing condition
-on the weak negative polarity items that von Fintel's meaning satisfies.
+entailment in the clause, as von Fintel's meaning does, and unlike von Fintel's it preserves
+entailment as well.
 
 ## Implementation notes
 
@@ -121,13 +120,17 @@ theorem not_antitone_posExt_sinceUnique :
     (sinceConstruction_eq_true_iff.2 ⟨mem_unique.2 (by simp), by simp⟩)
     (sinceConstruction_eq_undefined_iff.2 (by simp [unique_dom]))
 
-/-- The licensing condition on the weak negative polarity items holds of the construction with
-von Fintel's meaning and fails with the clause a uniqueness definite. -/
-theorem strawsonLicensesWeak_sinceTemporal_and_not_sinceUnique :
-    StrawsonLicensesWeak Context.sinceTemporal ∧ ¬ StrawsonLicensesWeak sinceUnique :=
-  ⟨⟨Context.isStrawsonDE_sinceTemporal, Context.not_isStrawsonUE_sinceTemporal⟩, fun h ↦
-    h.2 fun m ↦ (isStrawsonUE_and_isStrawsonDE_sinceConstruction_unique m.ago ()).1.comp_monotone
-      fun _ _ h _ _ ↦ h⟩
+/-- On every time line the uniqueness reading is Strawson downward entailing and Strawson upward
+entailing in the clause, where von Fintel's meaning is Strawson downward entailing and on some
+time line not Strawson upward entailing. -/
+theorem isStrawsonDE_and_isStrawsonUE_sinceUnique :
+    ((∀ m, IsStrawsonDE (sinceUnique m)) ∧ ∀ m, IsStrawsonUE (sinceUnique m)) ∧
+      (∀ m, IsStrawsonDE (Context.sinceTemporal m)) ∧
+        ¬ ∀ m, IsStrawsonUE (Context.sinceTemporal m) :=
+  have h (m : Context.Ago) := isStrawsonUE_and_isStrawsonDE_sinceConstruction_unique m.ago ()
+  have hm (T : Type) : Monotone fun (p : Set T) (_ : Unit) (_ : T) ↦ p := fun _ _ h _ _ ↦ h
+  ⟨⟨fun m ↦ (h m).2.comp_monotone (hm _), fun m ↦ (h m).1.comp_monotone (hm _)⟩,
+    Context.isStrawsonDE_sinceTemporal, Context.not_isStrawsonUE_sinceTemporal⟩
 
 /-! ### The examples -/
 
