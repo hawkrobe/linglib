@@ -14,20 +14,16 @@ public import Linglib.Syntax.Feature.Person.Decomposition
 # Features for Minimalist Agree
 
 This file defines the feature dimensions that Agree checks and the feature bundles of lexical
-items. A dimension is an agreement dimension (`Agreement.Dimension`), one of Harbour's person or
+items. A dimension is a feature of the agreement bundle (`Agreement.Feature`), one of Harbour's person or
 number features (`Person.Feature`, `Number.Feature`), or one of [±wh], [±tense], [Infl], [obl] and
 the [E] of a head whose complement is elided. A dimension takes its values from the type that
 already defines them; Harbour's features take values in `Bool`, and [E] is privative, with the
 single value `()`. A feature bundle has a checking slot (`FeatureSlot`) at each dimension, over
-the slot order of the dimension (`FeatureType.Slot`): the slot of the agreement bundle at an
-agreement dimension, and the flat slot of the dimension's values elsewhere.
+the flat slot of the dimension's values (`FeatureType.Slot`).
 
-The agreement bundle of a checking bundle (`Agreement.Bundle`) keeps the slot at each agreement
-dimension and drops the other dimensions; an agreement bundle is in turn a checking bundle that is
-absent where it is unspecified. A checking bundle extends the checking bundle of an agreement
-bundle exactly when its own agreement bundle extends that one
-(`Minimalist.FeatureBundle.gc_ofAgreement_agreement`). The person slot holds a person and a
-clusivity, as that of the agreement bundle does.
+The agreement bundle of a checking bundle (`Agreement.Bundle`) keeps the value at each feature of
+the agreement bundle and drops the other dimensions; an agreement bundle is in turn a checking
+bundle that is absent where it is unspecified.
 
 A bundle records whether each feature is valued, not whether it is interpretable. Interpretability
 depends on the host as well as on the dimension: agreement features are interpretable on nouns and
@@ -72,7 +68,7 @@ inductive Infl where
 
 /-- The feature dimensions that Agree checks. -/
 inductive FeatureType where
-  | agr (d : Agreement.Dimension)
+  | agr (d : Agreement.Feature)
   | personFeature (f : Person.Feature)
   | numberFeature (f : Number.Feature)
   | wh | tense | infl | oblique
@@ -103,7 +99,7 @@ namespace FeatureType
 
 /-- The dimensions as a list, since `Finset.univ.toList` is noncomputable. -/
 def all : List FeatureType :=
-  [person, number, gender, case, agr .definiteness, participant, author, personFeature .addressee,
+  [person, agr .clusivity, number, gender, case, agr .definiteness, participant, author, personFeature .addressee,
    atomic, minimal, additive, wh, tense, infl, oblique, ellipsis]
 
 theorem mem_all (t : FeatureType) : t ∈ all := by
@@ -127,65 +123,21 @@ instance (t : FeatureType) : Repr t.Value := by
   | agr d => cases d <;> exact inferInstance
   | _ => exact inferInstance
 
-/-- The slot order of a dimension: that of the agreement bundle at an agreement dimension, so a
-person with a clusivity for person, and the flat slot of the dimension's values elsewhere. -/
-abbrev Slot : FeatureType → Type
-  | agr d => d.Slot
-  | t => Flat t.Value
+/-- The slot order of a dimension: the flat slot of its values. -/
+abbrev Slot (t : FeatureType) : Type := Flat t.Value
 
-instance (t : FeatureType) : DecidableEq t.Slot := by
-  cases t with
-  | agr d => exact inferInstanceAs (DecidableEq d.Slot)
-  | _ => exact inferInstanceAs (DecidableEq (Flat _))
+/-- A value of a dimension as a slot. -/
+def Slot.ofValue (t : FeatureType) (v : t.Value) : t.Slot := Flat.some v
 
-instance (t : FeatureType) : PartialOrder t.Slot := by
-  cases t with
-  | agr d => exact inferInstanceAs (PartialOrder d.Slot)
-  | _ => exact inferInstanceAs (PartialOrder (Flat _))
-
-instance (t : FeatureType) : OrderBot t.Slot := by
-  cases t with
-  | agr d => exact inferInstanceAs (OrderBot d.Slot)
-  | _ => exact inferInstanceAs (OrderBot (Flat _))
-
-instance (t : FeatureType) (x y : t.Slot) : Decidable (Compat x y) := by
-  cases t with
-  | agr d => exact inferInstanceAs (Decidable (Compat (α := d.Slot) x y))
-  | _ => exact inferInstanceAs (Decidable (Compat (α := Flat _) x y))
-
-/-- A value of a dimension as a slot, a person value with no clusivity. -/
-def Slot.ofValue : (t : FeatureType) → t.Value → t.Slot
-  | agr d, v => Agreement.Dimension.Slot.ofFlat d (v : Flat d.Value)
-  | personFeature _, v | numberFeature _, v => (v : Flat Bool)
-  | infl, v => (v : Flat Infl)
-  | wh, v | tense, v | oblique, v => (v : Flat Bool)
-  | ellipsis, v => (v : Flat Unit)
-
-/-- The value a slot holds, if it holds one: the person of a person slot. -/
-def Slot.value? : (t : FeatureType) → t.Slot → Option t.Value
-  | agr .person, x => x.1
-  | agr .number, x => x
-  | agr .gender, x => x
-  | agr .case, x => x
-  | agr .definiteness, x => x
-  | personFeature _, x | numberFeature _, x => x
-  | infl, x => x
-  | wh, x | tense, x | oblique, x => x
-  | ellipsis, x => x
+/-- The value a slot holds, if it holds one. -/
+def Slot.value? (t : FeatureType) (x : t.Slot) : Option t.Value := x
 
 /-- Unification in the slot order of a dimension, `⊤` where it fails. -/
-def Slot.unify : (t : FeatureType) → t.Slot → t.Slot → WithTop t.Slot
-  | agr d => Agreement.Dimension.Slot.unify d
-  | personFeature _ | numberFeature _ => Flat.unify (α := Bool)
-  | infl => Flat.unify (α := Infl)
-  | wh | tense | oblique => Flat.unify (α := Bool)
-  | ellipsis => Flat.unify (α := Unit)
+def Slot.unify (t : FeatureType) : t.Slot → t.Slot → WithTop t.Slot := Flat.unify
 
 theorem Slot.isLUB_unify (t : FeatureType) (a b : t.Slot) :
-    IsLUB ({↑a, ↑b} : Set (WithTop t.Slot)) (Slot.unify t a b) := by
-  cases t with
-  | agr d => exact Agreement.Dimension.Slot.isLUB_unify d a b
-  | _ => exact Flat.isLUB_unify a b
+    IsLUB ({↑a, ↑b} : Set (WithTop t.Slot)) (Slot.unify t a b) :=
+  Flat.isLUB_unify a b
 
 end FeatureType
 
@@ -234,41 +186,30 @@ instance : Repr FeatureBundle where
 
 /-! ### Agreement bundles -/
 
-/-- The agreement bundle of a checking bundle, `⊥` at an agreement dimension that is absent or
+/-- The agreement bundle of a checking bundle, with no value at a feature that is absent or
 unvalued. -/
-def agreement (b : FeatureBundle) : Agreement.Bundle := fun d ↦ (b (.agr d)).unbotD ⊥
+def agreement (b : FeatureBundle) : Agreement.Bundle :=
+  fun d ↦ (b (.agr d)).unbotD (⊥ : Flat d.Value)
 
-@[simp] theorem agreement_apply (b : FeatureBundle) (d : Agreement.Dimension) :
-    b.agreement d = (b (.agr d)).unbotD ⊥ := rfl
+@[simp] theorem agreement_apply (b : FeatureBundle) (d : Agreement.Feature) :
+    b.agreement d = (b (.agr d)).unbotD (⊥ : Flat d.Value) := rfl
 
 /-- An agreement bundle as a checking bundle, absent wherever it is unspecified. -/
 def ofAgreement (c : Agreement.Bundle) : FeatureBundle
-  | .agr d => FeatureSlot.ofSlot (c d)
+  | .agr d => FeatureSlot.ofSlot (β := Flat d.Value) (c d)
   | _ => ⊥
 
-@[simp] theorem ofAgreement_agr (c : Agreement.Bundle) (d : Agreement.Dimension) :
-    ofAgreement c (.agr d) = FeatureSlot.ofSlot (c d) := rfl
-
-/-- A checking bundle extends that of an agreement bundle exactly when its agreement bundle
-extends the agreement bundle. -/
-theorem gc_ofAgreement_agreement : GaloisConnection ofAgreement agreement := fun c b ↦
-  ⟨fun h d ↦ FeatureSlot.gc_ofSlot_unbotD.le_u (h (.agr d)), fun h t ↦ by
-    cases t with
-    | agr d => exact FeatureSlot.gc_ofSlot_unbotD.l_le (h d)
-    | _ => exact bot_le⟩
+@[simp] theorem ofAgreement_agr (c : Agreement.Bundle) (d : Agreement.Feature) :
+    ofAgreement c (.agr d) = FeatureSlot.ofSlot (β := Flat d.Value) (c d) := rfl
 
 /-- A checking bundle made from an agreement bundle has that agreement bundle. -/
 @[simp] theorem agreement_ofAgreement (c : Agreement.Bundle) : (ofAgreement c).agreement = c :=
-  funext fun d ↦ FeatureSlot.unbotD_ofSlot (c d)
+  funext fun d ↦ FeatureSlot.unbotD_ofSlot (β := Flat d.Value) (c d)
 
-theorem monotone_agreement : Monotone agreement := gc_ofAgreement_agreement.monotone_u
-
-theorem monotone_ofAgreement : Monotone ofAgreement := gc_ofAgreement_agreement.monotone_l
-
-theorem agreement_update_agr (b : FeatureBundle) (d : Agreement.Dimension)
+theorem agreement_update_agr (b : FeatureBundle) (d : Agreement.Feature)
     (s : FeatureSlot (FeatureType.agr d).Slot) :
     agreement (Function.update b (.agr d) s) =
-      Function.update b.agreement d (s.unbotD ⊥) := by
+      Function.update b.agreement d (s.unbotD (⊥ : Flat d.Value)) := by
   funext d'
   rcases eq_or_ne d' d with rfl | hd
   · simp

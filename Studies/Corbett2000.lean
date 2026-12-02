@@ -774,7 +774,7 @@ def conjunctFeatures (w : GlossedWord) : Word.Features :=
 
 /-- Slovene resolves the gender of conjuncts by its rules (`Corbett1991.Slovene.rules`): all
 feminines take the feminine and anything else the masculine. -/
-def sloveneGender (gs : List (Flat UD.Gender)) : Option UD.Gender :=
+def sloveneGender (gs : List (Option UD.Gender)) : Option UD.Gender :=
   ((gs.mapM fun (g : Option UD.Gender) ↦ g.bind fun
       | .Masc => some Slovenian.Gender.Value.masculine | .Fem => some .feminine
       | .Neut => some .neuter | .Com => none).bind (ResolutionRule.resolve Slovene.rules)).map fun

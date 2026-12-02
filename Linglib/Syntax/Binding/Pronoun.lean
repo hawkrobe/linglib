@@ -96,8 +96,10 @@ instance (v w : Word) : Decidable (CandidateAntecedent v w) :=
 /-- A candidate antecedent has the token's number, where both mark one. -/
 theorem CandidateAntecedent.number_eq {v w : Word} (h : CandidateAntecedent v w)
     {n m : Number} (hv : v.features .number = some n) (hw : w.features .number = some m) :
-    n = m :=
-  Flat.compat_iff.mp (h.2.apply ⟨.number, by decide⟩) n hv m hw
+    n = m := by
+  have : v.features .number = none ∨ w.features .number = none ∨
+      v.features .number = w.features .number := Agreement.Bundle.compat_iff.1 h.2 .number
+  simpa [hv, hw] using this
 
 end Binding
 

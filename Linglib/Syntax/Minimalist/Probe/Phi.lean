@@ -48,7 +48,7 @@ variable {c : Agreement.Bundle} {k : FeatureSlot (Flat Case)}
   simp [IsActive]
 
 @[simp] theorem agreement_nominal :
-    (nominal c k).agreement = Function.update c .case (k.unbotD ⊥) := by
+    (nominal c k).agreement = Function.update c .case (k.unbotD (⊥ : Flat Case)) := by
   rw [nominal, agreement_update_agr, agreement_ofAgreement]
 
 theorem update_case_nominal (k' : FeatureSlot (Flat Case)) :

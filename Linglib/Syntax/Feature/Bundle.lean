@@ -5,10 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Finset.Pi
 public import Mathlib.Tactic.DeriveFintype
+public import Linglib.Core.Data.Part.Pi
 public import Linglib.Core.Order.BoundedComplete
-public import Linglib.Syntax.Feature.Flat
 public import Linglib.Data.UD.Features
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Feature.Number.Basic
@@ -17,45 +16,50 @@ public import Linglib.Syntax.Feature.Person.Defs
 /-!
 # Feature bundles
 
-A feature bundle gives a slot to each of the five dimensions in which the form of one element
-may covary with another: person, number, gender, case and definiteness, the first three the
-φ-features. A slot is a value or nothing, in the flat order, and the person slot is a pair of
-them, a person and a clusivity, so that a first person form with no clusivity is less specific
-than an inclusive or an exclusive one. Bundles are ordered pointwise, the wholly unspecified
-bundle least, and they unify pointwise. The index of a bundle is its projection onto the
-φ-features and its concord its projection onto case, number and gender, and two elements agree
-in one of them when the projections of their bundles are compatible.
+A feature bundle is a partial function on six features: person, clusivity, number, gender, case
+and definiteness. The features fall under the five dimensions in which the form of one element
+may covary with another, person, number, gender, case and definiteness, clusivity being a
+feature of the person dimension, and the first three dimensions are the φ-features. Bundles are
+ordered by extension, the order of partial values at each feature, so that the wholly
+unspecified bundle is least and a first person form with no clusivity is less specific than an
+inclusive or an exclusive one. Two bundles are compatible when no feature has a different value
+in each. The index of a bundle is its restriction to the features of the φ-dimensions, and two
+elements agree in φ-features when the indices of their bundles are compatible.
 
 ## Main definitions
 
 * `Dimension`: person, number, gender, case or definiteness.
-* `Bundle`: a slot for each dimension.
-* `Bundle.index x`: the projection of `x` onto the φ-features.
-* `Bundle.concord x`: the projection of `x` onto case, number and gender.
+* `Feature`: a feature of a bundle, with its dimension `Feature.dimension`.
+* `Bundle`: a value or none for each feature.
+* `Bundle.index x`: the restriction of `x` to the φ-features.
 * `Bundle.of`: the bundle specifying the named values and nothing else.
 * `Bundle.personNumber p n`: the bundle valued `p` in person and `n` in number alone.
 
 ## Main results
 
-* `Bundle.coe_sup_coe_eq_top_iff`: two bundles fail to unify exactly when they are incompatible.
+* `Bundle.le_iff`: one bundle extends another when it has every value the other has.
+* `Bundle.compat_iff`: two bundles are compatible when they differ at no feature both value.
 
 ## Implementation notes
 
-The slots hold labels and nothing about what a label refers to. The person slot pairs any
-person with any clusivity, the second person with the exclusive among them: which pairs some
-referent satisfies is a fact about participant sets, stated where a person and a clusivity are
-read as the participant sets they cover (`Syntax/Feature/Person/Specification.lean`), and no
-rule of agreement consults it.
+A bundle holds labels and nothing about what a label refers to. It may pair any person with any
+clusivity, the second person with the exclusive among them: which pairs some referent satisfies
+is a fact about participant sets, stated where a person and a clusivity are read as the
+participant sets they cover (`Syntax/Feature/Person/Specification.lean`), and no rule of
+agreement consults it.
 
-Clusivity is a part of the person slot and not a sixth dimension, as the inclusive and the
-exclusive are values of person in the classification the dimensions follow, and a language
-distinguishes values in each dimension with no clusivity among them.
+Clusivity is a feature of the person dimension and not a sixth dimension, as the inclusive and
+the exclusive are values of person in the classification the dimensions follow. It is a feature
+of its own in the bundle so that a bundle is one partial function.
+
+A bundle stores an option at each feature, so that bundles are compared and printed, and its
+order is that of the partial values the options name.
 
 Bundles are borne by pronouns and nominals as well as by agreement targets, and are spelled out
 by morphology, so the file stands with the feature inventories, below the agreement and the
 morphology directories. Its declarations keep the namespace `Agreement`.
 
-The slots hold cross-linguistic values, so that bundles of different languages compare: the
+The features hold cross-linguistic values, so that bundles of different languages compare: the
 person, number and case values of the comparative inventories, and for gender and definiteness
 the Universal Dependencies tags. A language-particular system, such as a set of noun classes, is
 not a bundle; `Syntax/Feature/Gender/AgreementClasses.lean` treats those over an arbitrary
@@ -66,7 +70,6 @@ feature type. The bundle of a token's features is the matter of `Morphology/Word
 * [corbett-1998]
 * [corbett-2006]
 * [norris-2019]
-* [wechsler-zlatic-2000]
 -/
 
 @[expose] public section
@@ -83,135 +86,101 @@ inductive Dimension where
 ([corbett-2006]). -/
 def Dimension.phi : Finset Dimension := {.person, .number, .gender}
 
-/-- The concord features are case, number and gender, those in which the elements of a noun
-phrase covary ([wechsler-zlatic-2000]). -/
-def Dimension.concord : Finset Dimension := {.case, .number, .gender}
+/-- A feature of a bundle: one for each dimension, and clusivity beside person. -/
+inductive Feature where
+  | person | clusivity | number | gender | case | definiteness
+  deriving DecidableEq, Repr, Fintype
 
-/-- The values of a dimension: the comparative inventories of person, number and case, and the
-Universal Dependencies tags of gender and definiteness. -/
-abbrev Dimension.Value : Dimension → Type
+/-- The dimension of a feature, person for clusivity. -/
+def Feature.dimension : Feature → Dimension
+  | .person | .clusivity => .person
+  | .number => .number
+  | .gender => .gender
+  | .case => .case
+  | .definiteness => .definiteness
+
+/-- The values of a feature: the comparative inventories of person, clusivity, number and case,
+and the Universal Dependencies tags of gender and definiteness. -/
+abbrev Feature.Value : Feature → Type
   | .person => Person
+  | .clusivity => Clusivity
   | .number => Number
   | .gender => UD.Gender
   | .case => Case
   | .definiteness => UD.Definite
 
-instance (d : Dimension) : DecidableEq d.Value := by cases d <;> exact inferInstance
+instance (f : Feature) : DecidableEq f.Value := by cases f <;> exact inferInstance
 
-/-- The slot of a dimension: a person and a clusivity, each a value or `⊥`, for person, and a
-value or `⊥` for the others. -/
-abbrev Dimension.Slot : Dimension → Type
-  | .person => Flat Person × Flat Clusivity
-  | .number => Flat Number
-  | .gender => Flat UD.Gender
-  | .case => Flat Case
-  | .definiteness => Flat UD.Definite
-
-instance (d : Dimension) : DecidableEq d.Slot := by cases d <;> exact inferInstance
-
-instance (d : Dimension) : PartialOrder d.Slot := by cases d <;> exact inferInstance
-
-instance (d : Dimension) : OrderBot d.Slot := by cases d <;> exact inferInstance
-
-instance (d : Dimension) : DecidableLE d.Slot := by cases d <;> exact inferInstance
-
-instance (d : Dimension) (x y : d.Slot) : Decidable (Compat x y) := by
-  cases d <;> exact inferInstance
-
-/-- A value of a dimension or `⊥` as a slot, a person with no clusivity. -/
-def Dimension.Slot.ofFlat : (d : Dimension) → Flat d.Value → d.Slot
-  | .person, x => (x, ⊥)
-  | .number, x => x
-  | .gender, x => x
-  | .case, x => x
-  | .definiteness, x => x
-
-@[simp] theorem Dimension.Slot.ofFlat_bot (d : Dimension) : Dimension.Slot.ofFlat d ⊥ = ⊥ := by
-  cases d <;> rfl
-
-@[simp] theorem Dimension.Slot.ofFlat_person_bot :
-    Dimension.Slot.ofFlat .person (⊥ : Flat Person) = ⊥ :=
-  rfl
-
-theorem Dimension.Slot.ofFlat_person (x : Flat Person) :
-    Dimension.Slot.ofFlat .person x = (x, ⊥) :=
-  rfl
-
-/-- Unification of two slots, `⊤` when they are incompatible: two values unify when they are
-equal, and two person slots when their persons and their clusivities do. -/
-def Dimension.Slot.unify : (d : Dimension) → d.Slot → d.Slot → WithTop d.Slot
-  | .person => WithTop.prodUnify Flat.unify Flat.unify
-  | .number => Flat.unify
-  | .gender => Flat.unify
-  | .case => Flat.unify
-  | .definiteness => Flat.unify
-
-theorem Dimension.Slot.isLUB_unify (d : Dimension) (a b : d.Slot) :
-    IsLUB ({↑a, ↑b} : Set (WithTop d.Slot)) (Dimension.Slot.unify d a b) := by
-  cases d
-  · exact WithTop.isLUB_prodUnify Flat.isLUB_unify Flat.isLUB_unify a b
-  all_goals exact Flat.isLUB_unify a b
-
-/-- A feature bundle assigns each dimension a slot. -/
-abbrev Bundle := (d : Dimension) → d.Slot
-
-/-- With the failure of unification adjoined as `⊤`, bundles form a join-semilattice whose join
-unifies dimension by dimension. -/
-instance : SemilatticeSup (WithTop Bundle) :=
-  WithTop.semilatticeSupOfIsLUB (WithTop.piUnify Dimension.Slot.unify)
-    (WithTop.isLUB_piUnify Dimension.Slot.isLUB_unify)
-
-/-- Unifying with a bundle that bears one slot unifies at that dimension. -/
-theorem Bundle.coe_sup_coe_update_bot (b : Bundle) (d : Dimension) (x : d.Slot) :
-    (b : WithTop Bundle) ⊔ ↑(Function.update (⊥ : Bundle) d x) =
-      (Dimension.Slot.unify d (b d) x).map (Function.update b d) :=
-  WithTop.piUnify_update_bot Dimension.Slot.isLUB_unify b d x
-
-/-- Two bundles fail to unify exactly when they are incompatible. -/
-theorem Bundle.coe_sup_coe_eq_top_iff {x y : Bundle} :
-    (x : WithTop Bundle) ⊔ y = ⊤ ↔ ¬ Compat x y :=
-  WithTop.eq_top_iff_of_isLUB (WithTop.isLUB_piUnify Dimension.Slot.isLUB_unify x y)
+/-- A feature bundle gives each feature a value or none. -/
+def Bundle := (f : Feature) → Option f.Value
 
 namespace Bundle
 
-/-- The index of a bundle, its φ-features: the projection onto person, number and gender. -/
-def index (x : Bundle) : (d : Dimension.phi) → Dimension.Slot d := Dimension.phi.restrict x
+variable {x y : Bundle}
 
-/-- The concord of a bundle: the projection onto case, number and gender. -/
-def concord (x : Bundle) : (d : Dimension.concord) → Dimension.Slot d :=
-  Dimension.concord.restrict x
+instance : DecidableEq Bundle := inferInstanceAs (DecidableEq ((f : Feature) → Option f.Value))
 
-@[simp] theorem index_apply (x : Bundle) (d : Dimension.phi) : x.index d = x d := rfl
+/-- The bundle as a family of partial values. -/
+def toPart (x : Bundle) (f : Feature) : Part f.Value := ↑(x f)
 
-@[simp] theorem concord_apply (x : Bundle) (d : Dimension.concord) : x.concord d = x d := rfl
+theorem toPart_injective : Function.Injective toPart := fun _ _ h ↦
+  funext fun f ↦ Part.ofOption_injective (congrFun h f)
 
-/-- The person of a bundle, a value or `⊥`. -/
-def person (x : Bundle) : Flat Person := (x .person).1
+/-- Bundles are ordered by extension, the order of the partial values they name. -/
+instance : PartialOrder Bundle := .lift toPart toPart_injective
 
-/-- The clusivity of a bundle, a value or `⊥`. -/
-def clusivity (x : Bundle) : Flat Clusivity := (x .person).2
+/-- One bundle extends another when it has every value the other has. -/
+theorem le_iff : x ≤ y ↔ ∀ f a, x f = some a → y f = some a :=
+  show (∀ f a, a ∈ (x f : Part f.Value) → a ∈ (y f : Part f.Value)) ↔ _ by
+    simp only [Part.mem_coe, Option.mem_def]
 
-/-- The bundle with the dimension `d` set to the value `v`, a person with no clusivity. -/
-def set (d : Dimension) (v : d.Value) (b : Bundle) : Bundle :=
-  Function.update b d (Dimension.Slot.ofFlat d (v : Flat d.Value))
+instance : OrderBot Bundle where
+  bot := fun _ ↦ none
+  bot_le _ := le_iff.2 fun _ _ h ↦ nomatch h
 
-/-- The bundle with its clusivity set to `c` and its person kept. -/
-def setClusivity (c : Clusivity) (b : Bundle) : Bundle :=
-  Function.update b .person (b.person, ↑c)
+@[simp] theorem bot_apply (f : Feature) : (⊥ : Bundle) f = none := rfl
 
-@[simp] theorem person_setClusivity (c : Clusivity) (b : Bundle) :
-    (b.setClusivity c).person = b.person :=
-  rfl
+instance (x : Bundle) (f : Feature) : Decidable (x.toPart f).Dom := Part.ofOptionDecidable _
 
-@[simp] theorem clusivity_setClusivity (c : Clusivity) (b : Bundle) :
-    (b.setClusivity c).clusivity = c :=
-  rfl
+instance : DecidableLE Bundle := fun x y ↦ inferInstanceAs (Decidable (x.toPart ≤ y.toPart))
+
+instance : DecidableLT Bundle := decidableLTOfDecidableLE
+
+/-- Two bundles are compatible when they differ at no feature both value. -/
+theorem compat_iff : Compat x y ↔ ∀ f, x f = none ∨ y f = none ∨ x f = y f := by
+  refine ⟨fun ⟨u, hu⟩ f ↦ ?_, fun h ↦ ⟨fun f ↦ (x f).or (y f), mem_upperBounds_pair.2
+    ⟨le_iff.2 fun f a ha ↦ by simp [ha], le_iff.2 fun f a ha ↦ ?_⟩⟩⟩
+  · obtain ⟨hx, hy⟩ := mem_upperBounds_pair.1 hu
+    rcases hxf : x f with - | a
+    · exact .inl rfl
+    rcases hyf : y f with - | b
+    · exact .inr (.inl rfl)
+    · exact .inr (.inr ((le_iff.1 hx f a hxf).symm.trans (le_iff.1 hy f b hyf)))
+  · rcases h f with h | h | h
+    · simp [h, ha]
+    · exact absurd (h.symm.trans ha) nofun
+    · simp [h, ha]
+
+instance (x y : Bundle) : Decidable (Compat x y) := decidable_of_iff _ compat_iff.symm
+
+/-- The index of a bundle, its φ-features: the restriction to the features of the φ-dimensions. -/
+def index (x : Bundle) : Bundle := fun f ↦ if f.dimension ∈ Dimension.phi then x f else none
+
+/-- The person of a bundle, a value or none. -/
+def person (x : Bundle) : Option Person := x .person
+
+/-- The clusivity of a bundle, a value or none. -/
+def clusivity (x : Bundle) : Option Clusivity := x .clusivity
+
+/-- The bundle with the feature `f` set to the value `v`. -/
+def set (f : Feature) (v : f.Value) (b : Bundle) : Bundle := Function.update b f (some v)
 
 /-- The bundle specifying the named values and nothing else. -/
 def of (person : Option Person := none) (clusivity : Option Clusivity := none)
     (number : Option Number := none) (gender : Option UD.Gender := none)
     (case : Option Case := none) (definiteness : Option UD.Definite := none) : Bundle
-  | .person => (person, clusivity)
+  | .person => person
+  | .clusivity => clusivity
   | .number => number
   | .gender => gender
   | .case => case
@@ -220,47 +189,8 @@ def of (person : Option Person := none) (clusivity : Option Clusivity := none)
 /-- The bundle valued in person and number alone. -/
 def personNumber (p : Person) (n : Number) : Bundle := set .person p (set .number n ⊥)
 
-@[simp] theorem personNumber_person (p : Person) (n : Number) :
-    personNumber p n .person = (↑p, ⊥) :=
-  rfl
-
-@[simp] theorem person_personNumber (p : Person) (n : Number) : (personNumber p n).person = p :=
-  rfl
-
-@[simp] theorem clusivity_personNumber (p : Person) (n : Number) :
-    (personNumber p n).clusivity = ⊥ :=
-  rfl
-
-@[simp] theorem personNumber_number (p : Person) (n : Number) : personNumber p n .number = n :=
-  rfl
-
-@[simp] theorem personNumber_gender (p : Person) (n : Number) : personNumber p n .gender = ⊥ :=
-  rfl
-
-@[simp] theorem personNumber_case (p : Person) (n : Number) : personNumber p n .case = ⊥ :=
-  rfl
-
-@[simp] theorem personNumber_definiteness (p : Person) (n : Number) :
-    personNumber p n .definiteness = ⊥ :=
-  rfl
-
-instance : DecidableLE Bundle := fun x y ↦ inferInstanceAs (Decidable (∀ d, x d ≤ y d))
-
-instance : DecidableLT Bundle := decidableLTOfDecidableLE
-
-/-- A bundle extends the person–number bundle exactly when it has that person and that
-number. -/
-theorem personNumber_le_iff {p : Person} {n : Number} {x : Bundle} :
-    personNumber p n ≤ x ↔ x.person = p ∧ x .number = n := by
-  refine ⟨fun h ↦ ⟨Flat.coe_le_iff.1 (h .person).1, Flat.coe_le_iff.1 (h .number)⟩, ?_⟩
-  rintro ⟨hp, hn⟩ d
-  cases d
-  · exact ⟨Flat.coe_le_iff.2 hp, bot_le⟩
-  · exact Flat.coe_le_iff.2 hn
-  all_goals exact bot_le
-
 /-- A bundle is plural when its number is. -/
-def IsPlural (b : Bundle) : Prop := b .number = ↑Number.plural
+def IsPlural (b : Bundle) : Prop := b .number = some Number.plural
 
 instance (b : Bundle) : Decidable b.IsPlural := inferInstanceAs (Decidable (_ = _))
 
@@ -273,6 +203,6 @@ def personNumberCells : List Bundle :=
 end Bundle
 
 instance : Repr Bundle where
-  reprPrec b _ := repr (b.person, b.clusivity, b .number, b .gender, b .case, b .definiteness)
+  reprPrec b _ := repr (b .person, b .clusivity, b .number, b .gender, b .case, b .definiteness)
 
 end Agreement

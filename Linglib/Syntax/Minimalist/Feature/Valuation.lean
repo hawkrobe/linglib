@@ -17,9 +17,7 @@ in the slot order of its dimension. An absent slot is unchanged, since an item t
 dimension is not a probe for it.
 
 Valuing a bundle at a dimension it bears is unification with the bundle that bears only the
-value (`Minimalist.FeatureBundle.valueAt_eq_coe_iff`). At an agreement dimension, person
-included, unification followed by `FeatureBundle.agreement` is unification of agreement bundles
-(`Minimalist.FeatureBundle.map_agreement_unifyAt`). Agree with a goal that has no value at
+value (`Minimalist.FeatureBundle.valueAt_eq_coe_iff`). Agree with a goal that has no value at
 the dimension leaves the probe unchanged, so Agree can fail without causing a crash
 ([preminger-2014]). The goal a probe agrees with is found by search
 (`Minimalist.PlanarSyntacticObject.goals`).
@@ -35,8 +33,7 @@ halts the search without valuing: Chomsky's defective intervention is satisfacti
 interaction in the sense of [deal-2025a]. Valuation only adds features, so [a run of Agree
 extends the state](##Minimalist.FeatureState.le_agree_state), and [a slot holding a maximal
 element of its order, as a value of a flat slot is, keeps it
-](##Minimalist.FeatureState.apply_eq_coe_of_le). A person slot can grow, as one holding the first
-person comes to hold the first person inclusive.
+](##Minimalist.FeatureState.apply_eq_coe_of_le).
 
 ## Main definitions
 
@@ -109,17 +106,6 @@ value. -/
 theorem valueAt_eq_coe_iff (hb : b t ≠ ⊥) :
     b.valueAt t v = ↑b' ↔ IsLUB {b, single t v} b' :=
   unifyAt_eq_coe_iff hb
-
-/-- Unifying a checking bundle at an agreement dimension it bears is unifying its agreement
-bundle there. -/
-theorem map_agreement_unifyAt {d : Agreement.Dimension} {x : d.Slot} {b : FeatureBundle}
-    (hb : b (.agr d) ≠ ⊥) :
-    (b.unifyAt (.agr d) x).map agreement =
-      (b.agreement : WithTop Agreement.Bundle) ⊔ ↑(Function.update (⊥ : Agreement.Bundle) d x) := by
-  rw [Agreement.Bundle.coe_sup_coe_update_bot, agreement_apply, unifyAt, WithTop.map_map,
-    ← FeatureSlot.map_unbotD_unifyWith (u := Agreement.Dimension.Slot.unify d) hb,
-    WithTop.map_map]
-  exact congrArg (WithTop.map · _) (funext fun s' ↦ agreement_update_agr b d s')
 
 variable (t)
 

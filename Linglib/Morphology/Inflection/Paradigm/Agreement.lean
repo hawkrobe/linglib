@@ -95,11 +95,11 @@ theorem exists_mem_of_realize_eq_some (h : p.realize x = some e) :
 reads a controller only along the dimensions its cells specify, as in Upper Sorbian *wón je
 pisał* 'he wrote' the finite verb reads the person and number of its controller and the
 participle its number and gender ([corbett-1998] p. 201). -/
-theorem realize_congr (h : ∀ c ∈ p.cells, ∀ d, c d ≠ ⊥ → x d = y d) :
+theorem realize_congr (h : ∀ c ∈ p.cells, ∀ d, c d ≠ none → x d = y d) :
     p.realize x = p.realize y := by
   refine RuleSet.realizeMinimal_congr (List.filter_congr fun e he ↦ decide_eq_decide.2 ?_)
-  refine forall_congr' fun d ↦ ?_
-  by_cases hd : e.1 d = ⊥
+  refine Bundle.le_iff.trans ((forall_congr' fun d ↦ ?_).trans Bundle.le_iff.symm)
+  by_cases hd : e.1 d = none
   · simp [hd]
   · rw [h e.1 (List.mem_map_of_mem he) d hd]
 

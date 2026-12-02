@@ -11,9 +11,9 @@ public import Linglib.Syntax.Feature.Bundle
 /-!
 # The agreement bundle of token features
 
-Five of a token's features are dimensions of agreement: person, number, gender, case and
-definiteness. The agreement bundle of a token's features keeps their values, the person slot
-from the token's person and clusivity together, and forgets the other features.
+Six of a token's features are features of an agreement bundle: person, clusivity, number,
+gender, case and definiteness. The agreement bundle of a token's features keeps their values and
+forgets the other features.
 
 ## Main definitions
 
@@ -29,28 +29,14 @@ from the token's person and clusivity together, and forgets the other features.
 
 namespace Agreement.Bundle
 
-/-- The agreement bundle of a token's features keeps their values in the five dimensions. -/
+/-- The agreement bundle of a token's features is their restriction to the six features of a
+bundle. -/
 def ofFeatures (f : Word.Features) : Bundle
-  | .person => (f .person, f .clusivity)
+  | .person => f .person
+  | .clusivity => f .clusivity
   | .number => f .number
   | .gender => f .gender
   | .case => f .case
   | .definiteness => f .definiteness
-
-@[simp] theorem ofFeatures_person (f : Word.Features) :
-    ofFeatures f .person = (f .person, f .clusivity) :=
-  rfl
-
-@[simp] theorem ofFeatures_number (f : Word.Features) : ofFeatures f .number = f .number :=
-  rfl
-
-@[simp] theorem ofFeatures_gender (f : Word.Features) : ofFeatures f .gender = f .gender :=
-  rfl
-
-@[simp] theorem ofFeatures_case (f : Word.Features) : ofFeatures f .case = f .case := rfl
-
-@[simp] theorem ofFeatures_definiteness (f : Word.Features) :
-    ofFeatures f .definiteness = f .definiteness :=
-  rfl
 
 end Agreement.Bundle
