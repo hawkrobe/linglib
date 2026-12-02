@@ -110,7 +110,8 @@ theorem isPreferential_default_iff :
       fun hψ hχ ↦ hψ.and h hχ, fun {φ ψ χ} hφ hψ ↦ ?_, fun {φ ψ χ} hψ hχ ↦ ?_⟩
     · by_cases h₀ : r ∅ φ
       · exact .inl h₀
-      · exact .inr ⟨by simpa using IsLikelihoodMono.mono ∅ φ (Set.empty_subset φ), by simpa using h₀⟩
+      · exact .inr
+          ⟨by simpa using IsLikelihoodMono.mono ∅ φ (Set.empty_subset φ), by simpa using h₀⟩
     · by_cases hφ₀ : r ∅ φ <;> by_cases hψ₀ : r ∅ ψ
       · exact .inl (hbot _ _ hφ₀ hψ₀)
       · exact .inr (or_aux h hφ₀ hψ₀ (hψ.resolve_left hψ₀))

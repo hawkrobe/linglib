@@ -197,8 +197,8 @@ theorem equiprobabilityCollapse_of_rightUnion [IsLikelihoodMono r] (hJ : RightUn
     EquiprobabilityCollapse r := fun a _ ha ↦
   _root_.trans (sup_compl_eq_top (x := a) ▸ hJ a a aᶜ (mono _ _ le_rfl) ha) (mono _ _ le_top)
 
-theorem _root_.AsymmRel.mono_of_le [IsLikelihoodMono r] {a a' b b' : α} (h : AsymmRel r a b) (ha : a ≤ a')
-    (hb : b' ≤ b) : AsymmRel r a' b' :=
+theorem _root_.AsymmRel.mono_of_le [IsLikelihoodMono r] {a a' b b' : α} (h : AsymmRel r a b)
+    (ha : a ≤ a') (hb : b' ≤ b) : AsymmRel r a' b' :=
   ⟨_root_.trans (IsLikelihoodMono.mono a a' ha) (_root_.trans h.1 (IsLikelihoodMono.mono b' b hb)),
     fun h' ↦ h.2 (_root_.trans (IsLikelihoodMono.mono b' b hb)
       (_root_.trans h' (IsLikelihoodMono.mono a a' ha)))⟩

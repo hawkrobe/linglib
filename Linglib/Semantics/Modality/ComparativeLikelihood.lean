@@ -11,15 +11,15 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Comparative likelihood from an ordering of worlds
 
-This file reads comparative possibility as comparative likelihood. Lewis's comparative
-possibility is a monotone, transitive likelihood order with Halpern's two properties, right-union
-and determination by singletons, and a monotone, transitive relation on the subsets of a finite
-set is Lewis's comparative possibility of a reflexive relation on worlds exactly when it has both.
+This file reads comparative possibility as comparative likelihood. Lewis's comparative possibility
+is a monotone, transitive likelihood order with Halpern's two properties, right-union and
+determination by singletons, and a monotone, transitive relation on the subsets of a finite set is
+Lewis's comparative possibility of a reflexive relation on worlds exactly when it has both.
 Kratzer's revised notion is monotone and qualitatively additive, and on a finite linear order the
-measures that compare propositions as it does are the superincreasing ones. Holliday and Icard's m-lifting
-asks for an injective dominating map where Lewis's notion asks for any dominating map; the
-m-lifting of a preorder is a monotone, transitive likelihood order, and on a finite set it
-reverses complements.
+measures that compare propositions as it does are the superincreasing ones. Holliday and Icard's
+m-lifting asks for an injective dominating map where Lewis's notion asks for any dominating map; the
+m-lifting of a preorder is a monotone, transitive likelihood order, and on a finite set it reverses
+complements.
 
 ## Main definitions
 
