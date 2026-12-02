@@ -176,7 +176,8 @@ theorem maximinSpeaker_parseListener_apply_singleton_eq_zero_iff (f : O → W) (
       ∃ i, ν {i} ≠ 0 ∧ L i u {f o} = 0 := by
   obtain ⟨i, hi⟩ := hν
   rw [maximinSpeaker_apply_singleton_eq_zero_iff (b := fun o ↦ ν.prod (Measure.dirac (f o))) hα
-      ⟨(i, f o), (Measure.prod_dirac_apply_singleton_ne_zero_iff ν _ _).2 ⟨hi, rfl⟩⟩,
+      ⟨(i, f o), by rwa [Measure.prod_apply_singleton,
+        Measure.dirac_apply_of_mem rfl, mul_one]⟩,
     exists_prod_dirac_parseListener_eq_zero_iff]
 
 end Parse

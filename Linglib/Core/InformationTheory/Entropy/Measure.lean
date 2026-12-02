@@ -241,13 +241,11 @@ theorem measureMutualInfo_eq_toReal_klDiv : Im[μ] = (klDiv μ (μ.fst.prod μ.s
     · simp [hp]
     · have hpos : 0 < μ.real {(a, b)} := lt_of_le_of_ne measureReal_nonneg hp.symm
       have ha : μ.real {(a, b)} ≤ μ.fst.real {a} := by
-        rw [Measure.fst_real_singleton_eq_sum]
-        exact Finset.single_le_sum (f := fun b ↦ μ.real {(a, b)}) (fun _ _ ↦ measureReal_nonneg)
-          (Finset.mem_univ b)
+        rw [Measure.fst, map_measureReal_apply measurable_fst (.singleton a)]
+        exact measureReal_mono (by simp)
       have hb : μ.real {(a, b)} ≤ μ.snd.real {b} := by
-        rw [Measure.snd_real_singleton_eq_sum]
-        exact Finset.single_le_sum (f := fun a ↦ μ.real {(a, b)}) (fun _ _ ↦ measureReal_nonneg)
-          (Finset.mem_univ a)
+        rw [Measure.snd, map_measureReal_apply measurable_snd (.singleton b)]
+        exact measureReal_mono (by simp)
       rw [log_mul (hpos.trans_le ha).ne' (hpos.trans_le hb).ne', mul_add]
   have h1 : ∑ a, ∑ b, μ.real {(a, b)} * log (μ.fst.real {a})
       = ∑ a, μ.fst.real {a} * log (μ.fst.real {a}) := by

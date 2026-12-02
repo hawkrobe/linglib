@@ -252,11 +252,15 @@ theorem speaker_eq_ofWeights : speaker μ α C parse = Kernel.ofWeights fun w σ
     (⨅ i, literalListener μ (parse i) σ {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C σ))) := by
   simp [speaker, maximinSpeaker_eq_ofWeights, essInf_prod_dirac_parseListener]
 
+omit [Fintype ι] in
 theorem speaker_eq_maximinSpeaker (ν : Measure ι) (hν : ∀ i, ν {i} ≠ 0) :
     speaker μ α C parse = maximinSpeaker α C (parseListener fun i ↦ literalListener μ (parse i))
       fun w ↦ ν.prod (Measure.dirac w) := by
-  refine Kernel.ext fun w ↦ maximinSpeaker_congr_belief <| Filter.ext' fun _ ↦ ?_
-  simp [ae_iff_of_countable, Measure.prod_dirac_apply_singleton_ne_zero_iff, hν]
+  have h : ae (Measure.count : Measure ι) = ae ν := by
+    rw [ae_eq_top.2 hν, ae_eq_top.2 (by simp)]
+  exact Kernel.ext fun w ↦ maximinSpeaker_congr_belief <| le_antisymm
+    (Measure.AbsolutelyContinuous.prod h.le.absolutelyContinuous_of_ae .rfl).ae_le
+    (Measure.AbsolutelyContinuous.prod h.ge.absolutelyContinuous_of_ae .rfl).ae_le
 
 variable [IsFiniteMeasure μ]
 
@@ -319,8 +323,9 @@ theorem speaker_real_lt_iff (hα : 0 < α) (hw : μ {w} ≠ 0) (hσ : ∀ i, w �
       -Real.log (⨆ i, μ (parse i σ)).toReal - C σ <
         -Real.log (⨆ i, μ (parse i τ)).toReal - C τ := by
   have hb : ∃ p, Measure.count.prod (Measure.dirac w) {p} ≠ 0 :=
-    ⟨(Classical.arbitrary ι, w), (Measure.prod_dirac_apply_singleton_ne_zero_iff _ _ _).2
-      ⟨by simp, rfl⟩⟩
+    ⟨(Classical.arbitrary ι, w), by
+      rw [Measure.prod_apply_singleton, Measure.dirac_apply_of_mem rfl]
+      simp⟩
   rw [speaker, maximinSpeaker_real_singleton_lt_iff
     (b := fun w ↦ Measure.count.prod (Measure.dirac w)) hα.le hb]
   simp only [essInf_prod_dirac_parseListener, essInf_count]

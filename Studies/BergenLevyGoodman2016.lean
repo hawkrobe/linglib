@@ -930,7 +930,7 @@ private theorem L1_fst_real_freq_add_rare (hα : 0 < α) [IsFiniteMeasure μ] (h
     (L1 α C μ u.toUtterance).fst.real {.freq} + (L1 α C μ u.toUtterance).fst.real {.rare} = 1 := by
   have : IsProbabilityMeasure (L1 α C μ u.toUtterance) :=
     isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
-      (by rw [← Set.singleton_prod_singleton, Measure.prod_prod]
+      (by rw [Measure.prod_apply_singleton]
           exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
       ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
         ⟨by cases u <;> simp [sem, base, Refinement.den, Form.toUtterance], hf⟩)

@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Core.Probability.WeightOfEvidence
-public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Linglib.Semantics.Degree.Roundness
 public import Studies.Cummins2015
 public import Mathlib.Order.Interval.Finset.Nat
@@ -228,10 +227,12 @@ def assertable (n c : ℕ) : Set (ℕ × Interpretation) := {p | p.1 ∈ reading
 theorem real_cond_assertable (ρ : I) (s : Set ℕ) (n c : ℕ) :
     ((prior.prod (hearer ρ))[|Prod.fst ⁻¹' s]).real (assertable n c) =
       (prior[|s]).real (Ioc n c) * ρ + (prior[|s]).real (Ioi n) * (1 - ρ) := by
-  rw [cond_prod_preimage_fst, assertable,
-    Measure.prod_real_fibers _ _ fun _ ↦ .of_discrete,
-    Fintype.sum_eq_add .pragmatic .semantic (by decide) (by rintro (_ | _) <;> simp)]
-  simp [reading]
+  rw [cond_prod_preimage_fst, assertable, measureReal_def,
+    Measure.prod_apply_symm .of_discrete, lintegral_fintype,
+    Fintype.sum_eq_add .pragmatic .semantic (by decide) (by rintro (_ | _) <;> simp),
+    ENNReal.toReal_add (by finiteness) (by finiteness)]
+  simp [reading, measureReal_def]
+  rfl
 
 theorem real_assertable_of_failure (ρ : I) (n : ℕ) {c : ℕ} (hc : 120 ≤ c) :
     ((joint ρ)[|attendedᶜ]).real (assertable n c) =

@@ -10,98 +10,51 @@ public import Mathlib.MeasureTheory.Measure.Prod
 public import Mathlib.MeasureTheory.Measure.Real
 
 /-!
-# Measures on a product at atoms
+# Product measures and marginals at a point
 
-The product measure at a pair on reals, the atoms of a product with a point mass, and the
-product measure at a set given by its fibers over a finite second coordinate; the marginals
-`Measure.fst` and `Measure.snd` at a singleton, as sums over the other coordinate when it ranges
-over a finite type, in `ℝ≥0∞` and on reals; and absolute continuity of a joint with respect to
-the product of its marginals. `[UPSTREAM]` candidate for
-`Mathlib/MeasureTheory/Measure/Prod.lean`.
+The product measure at a pair is the product of the masses of its coordinates, in `ℝ≥0∞` and on
+reals: mathlib's formula for a rectangle, stated on `{(a, b)}`, the simp normal form of
+`{a} ×ˢ {b}`. For a finite measure on `α × β` with `β` finite, the real mass of the first
+marginal at a point is the sum of the real masses of the pairs in its row, which mathlib has in
+`ℝ≥0∞`, and symmetrically for the second marginal. A measure on a countable product is
+absolutely continuous with respect to the product of its marginals.
+`[UPSTREAM]` candidate for `Mathlib/MeasureTheory/Measure/Prod.lean`.
 -/
 
 public section
-
-open scoped ENNReal
 
 namespace MeasureTheory.Measure
 
 variable {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
 
+@[simp]
+theorem prod_apply_singleton (μ : Measure α) (ν : Measure β) [SFinite ν] (a : α) (b : β) :
+    μ.prod ν {(a, b)} = μ {a} * ν {b} := by
+  rw [← Set.singleton_prod_singleton, prod_prod]
+
+@[simp]
 theorem prod_real_singleton (μ : Measure α) (ν : Measure β) [SFinite ν] (a : α) (b : β) :
     (μ.prod ν).real {(a, b)} = μ.real {a} * ν.real {b} := by
   rw [← Set.singleton_prod_singleton, measureReal_prod_prod]
 
-/-- The atoms of `μ.prod (dirac b)` are the atoms of `μ` paired with `b`. -/
-theorem prod_dirac_apply_singleton_ne_zero_iff [MeasurableSingletonClass β] (μ : Measure α)
-    (b : β) (p : α × β) : μ.prod (dirac b) {p} ≠ 0 ↔ μ {p.1} ≠ 0 ∧ p.2 = b := by
-  obtain ⟨a, b'⟩ := p
-  rw [← Set.singleton_prod_singleton, prod_prod, dirac_apply]
-  by_cases h : b' = b <;> simp [h, Ne.symm]
+variable [MeasurableSingletonClass α] [MeasurableSingletonClass β] (ρ : Measure (α × β))
 
-/-! ### Sets given by their fibers over a finite coordinate -/
+theorem fst_real_singleton_eq_sum [Fintype β] [IsFiniteMeasure ρ] (a : α) :
+    ρ.fst.real {a} = ∑ b, ρ.real {(a, b)} := by
+  simp [measureReal_def, fst_apply, measure_preimage_fst_singleton_eq_sum, ENNReal.toReal_sum,
+    measure_ne_top]
 
-section Fibers
+theorem snd_real_singleton_eq_sum [Fintype α] [IsFiniteMeasure ρ] (b : β) :
+    ρ.snd.real {b} = ∑ a, ρ.real {(a, b)} := by
+  simp [measureReal_def, snd_apply, measure_preimage_snd_singleton_eq_sum, ENNReal.toReal_sum,
+    measure_ne_top]
 
-variable [MeasurableSingletonClass β] [Fintype β] (μ : Measure α) (ν : Measure β)
-  {f : β → Set α}
-
-theorem prod_apply_fibers [SFinite ν] (hf : ∀ b, MeasurableSet (f b)) :
-    (μ.prod ν) {p | p.1 ∈ f p.2} = ∑ b, μ (f b) * ν {b} := by
-  rw [show {p : α × β | p.1 ∈ f p.2} = ⋃ b, f b ×ˢ {b} by ext ⟨a, b⟩; simp,
-    measure_iUnion (fun b b' h ↦ Set.disjoint_prod.mpr (.inr (Set.disjoint_singleton.mpr h)))
-      fun b ↦ (hf b).prod (.singleton b), tsum_fintype]
-  simp only [prod_prod]
-
-theorem prod_real_fibers [IsFiniteMeasure μ] [IsFiniteMeasure ν] (hf : ∀ b, MeasurableSet (f b)) :
-    (μ.prod ν).real {p | p.1 ∈ f p.2} = ∑ b, μ.real (f b) * ν.real {b} := by
-  rw [measureReal_def, prod_apply_fibers μ ν hf,
-    ENNReal.toReal_sum fun b _ ↦ ENNReal.mul_ne_top (measure_ne_top μ _) (measure_ne_top ν _)]
-  simp only [ENNReal.toReal_mul, measureReal_def]
-
-end Fibers
-
-/-! ### Marginals at a singleton -/
-
-section Marginals
-
-variable [MeasurableSingletonClass α] [MeasurableSingletonClass β]
-
-theorem fst_apply_singleton [Fintype β] (ρ : Measure (α × β)) (a : α) :
-    ρ.fst {a} = ∑ b, ρ {(a, b)} := by
-  rw [fst_apply (.singleton a), measure_preimage_fst_singleton_eq_sum]
-
-theorem snd_apply_singleton [Fintype α] (ρ : Measure (α × β)) (b : β) :
-    ρ.snd {b} = ∑ a, ρ {(a, b)} := by
-  rw [snd_apply (.singleton b), measure_preimage_snd_singleton_eq_sum]
-
-theorem fst_real_singleton [Fintype β] (ρ : Measure (α × β)) (a : α) :
-    ρ.fst.real {a} = ρ.real ↑(({a} : Finset α) ×ˢ (Finset.univ : Finset β)) := by
-  rw [measureReal_def, measureReal_def, fst_apply_singleton, ← sum_measure_singleton,
-    Finset.sum_product, Finset.sum_singleton]
-
-theorem snd_real_singleton [Fintype α] (ρ : Measure (α × β)) (b : β) :
-    ρ.snd.real {b} = ρ.real ↑((Finset.univ : Finset α) ×ˢ ({b} : Finset β)) := by
-  rw [measureReal_def, measureReal_def, snd_apply_singleton, ← sum_measure_singleton,
-    Finset.sum_product]
-  exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ (Finset.sum_singleton _ _).symm)
-
-theorem fst_real_singleton_eq_sum [Fintype β] (ρ : Measure (α × β)) [IsFiniteMeasure ρ]
-    (a : α) : ρ.fst.real {a} = ∑ b, ρ.real {(a, b)} := by
-  simp [measureReal_def, fst_apply_singleton, ENNReal.toReal_sum, measure_ne_top]
-
-theorem snd_real_singleton_eq_sum [Fintype α] (ρ : Measure (α × β)) [IsFiniteMeasure ρ]
-    (b : β) : ρ.snd.real {b} = ∑ a, ρ.real {(a, b)} := by
-  simp [measureReal_def, snd_apply_singleton, ENNReal.toReal_sum, measure_ne_top]
-
-theorem absolutelyContinuous_fst_prod_snd [Countable α] [Countable β] (ρ : Measure (α × β))
-    [SFinite ρ] : ρ ≪ ρ.fst.prod ρ.snd := by
+theorem absolutelyContinuous_fst_prod_snd [Countable α] [Countable β] [SFinite ρ] :
+    ρ ≪ ρ.fst.prod ρ.snd := by
   refine absolutelyContinuous_of_forall_singleton fun ⟨a, b⟩ h ↦ ?_
-  rw [← Set.singleton_prod_singleton, prod_prod, mul_eq_zero, fst_apply (.singleton a),
+  rw [prod_apply_singleton, mul_eq_zero, fst_apply (.singleton a),
     snd_apply (.singleton b)] at h
   exact h.elim (measure_mono_null (Set.singleton_subset_iff.mpr rfl))
     (measure_mono_null (Set.singleton_subset_iff.mpr rfl))
-
-end Marginals
 
 end MeasureTheory.Measure

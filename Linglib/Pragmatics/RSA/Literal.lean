@@ -148,7 +148,7 @@ theorem ratioScale_prod {W₁ W₂ U₁ U₂ : Type*} [MeasurableSpace W₁] [Me
         (fun u ↦ sem₁ u.1 ×ˢ sem₂ u.2) =
       (ratioScale α C₁ μ₁ sem₁).prod (ratioScale α C₂ μ₂ sem₂) := by
   refine Measure.ext_of_singleton fun ⟨u₁, u₂⟩ ↦ ?_
-  rw [ratioScale_apply_singleton, ← Set.singleton_prod_singleton, Measure.prod_prod,
+  rw [ratioScale_apply_singleton, Measure.prod_apply_singleton,
     Measure.prod_prod, ratioScale_apply_singleton, ratioScale_apply_singleton,
     ENNReal.mul_inv (.inr (measure_ne_top _ _)) (.inl (measure_ne_top _ _)),
     ENNReal.mul_rpow_of_ne_zero (ENNReal.inv_ne_zero.2 (measure_ne_top _ _))
@@ -483,7 +483,7 @@ theorem speaker_literalListener_dirac_prod {W₁ W₂ U₁ U₂ : Type*}
       (speaker α C₁ (literalListener μ₁ sem₁) Measure.dirac w₁).prod
         (speaker α C₂ (literalListener μ₂ sem₂) Measure.dirac w₂) := by
   have hw : (μ₁.prod μ₂) {(w₁, w₂)} ≠ 0 := by
-    rw [← Set.singleton_prod_singleton, Measure.prod_prod]
+    rw [Measure.prod_apply_singleton]
     exact mul_ne_zero hw₁ hw₂
   rw [speaker_literalListener_dirac_eq_cond hα _ _ _ hw,
     speaker_literalListener_dirac_eq_cond hα C₁ μ₁ sem₁ hw₁,

@@ -590,7 +590,7 @@ theorem isProbabilityMeasure_wonkyListener (st : State) :
     IsProbabilityMeasure (s.wonkyListener ν s.standardSpeaker st.utterance) :=
   isProbabilityMeasure_listener_of_ne_zero (w := (st, true)) _ _
     (by
-      rw [← Set.singleton_prod_singleton, Measure.prod_prod]
+      rw [Measure.prod_apply_singleton]
       exact mul_ne_zero (s.prior_ne_zero st) hw)
     (by
       rw [standardSpeaker, speaker,
