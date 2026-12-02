@@ -7,7 +7,6 @@ public import Linglib.Semantics.Polarity.Context.Attitude
 public import Linglib.Semantics.Polarity.Context.Clause
 public import Linglib.Semantics.Polarity.Context.Focus
 public import Linglib.Semantics.Polarity.Context.Quantifier
-public import Linglib.Semantics.Polarity.Licensing
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Reference.Iota
 public import Mathlib.Order.SupClosed
@@ -29,8 +28,9 @@ An environment `f` is Strawson upward monotone (SUM) when `X₁, …, Xₙ ⊨ Y
 grammatical only in an environment that is not SUM. Without presuppositions an environment is SUM
 exactly when it sends meets to meets, which is to say when its inner negation is anti-additive,
 and in general exactly when it can be given values where it is undefined that make it do so. With
-one premise the condition is Strawson upward entailingness,
-so a family of environments in which the Strawson condition licenses the weak items is not SUM.
+one premise the condition is Strawson upward entailingness, so an environment that is SUM and
+Strawson downward entailing takes the same value at comparable arguments wherever both values are
+defined.
 
 Each row of the table of predictions is paired with the functions of its environment: *any* is
 ungrammatical in the row exactly when they are all SUM. Necessity and the scope of *every* are SUM
@@ -216,12 +216,11 @@ theorem isSUM_ofProp_iff_hasStrength {α : Type*} [BooleanAlgebra α] {g : α �
     IsSUM (fun x w ↦ Trivalent.ofProp (g x w)) ↔ HasStrength (g ∘ compl) .antiAdditive :=
   isSUM_ofProp_iff.trans hasStrength_comp_compl_antiAdditive.symm
 
-/-- A family of environments in which the Strawson condition licenses the weak items is not SUM
-([sbardolini-2026]'s footnote 7). -/
-theorem not_forall_isSUM_of_strawsonLicensesWeak {P : Type*} {α W : P → Type*}
-    [∀ p, BooleanAlgebra (α p)] {g : ∀ p, α p → W p → Trivalent} (h : StrawsonLicensesWeak g) :
-    ¬ ∀ p, IsSUM (g p) :=
-  fun hs ↦ h.2 fun p ↦ (hs p).isStrawsonUE
+/-- An environment that is SUM and Strawson downward entailing takes the same value at comparable
+arguments wherever both values are defined ([sbardolini-2026]'s footnote 7). -/
+theorem IsSUM.eq_of_isStrawsonDE (h : IsSUM f) (hd : IsStrawsonDE f) ⦃x y : α⦄ (hxy : x ≤ y)
+    (w : W) (hx : f x w ≠ .undefined) (hy : f y w ≠ .undefined) : f x w = f y w :=
+  isStrawsonUE_and_isStrawsonDE_iff.1 ⟨h.isStrawsonUE, hd⟩ hxy w hx hy
 
 end Licensing
 
@@ -498,12 +497,11 @@ theorem judgment_sorry : (∀ p, IsSUM (adversative p)) ↔
   iff_of_false (fun h ↦ not_isStrawsonUE_adversative fun p ↦ (h p).isStrawsonUE) (by decide)
 
 -- *Most professors who understand anything are very appreciative* (7c): the restrictor of *most*
--- is not Strawson downward entailing either, so the Strawson condition does not license the weak
--- items in it.
-theorem not_strawsonLicensesWeak_restrictor_most :
-    ¬ StrawsonLicensesWeak fun p : FinitePredicate ↦ restrictor Det.most p.A :=
+-- is not Strawson downward entailing either.
+theorem not_isStrawsonDE_restrictor_most :
+    ¬ ∀ p : FinitePredicate, IsStrawsonDE (restrictor Det.most p.A) :=
   fun h ↦ Det.not_restrictorAntitone_most fun B _ _ hFG hG ↦
-    isStrawsonDE_ofProp_iff.1 (h.1 ⟨⟨Fin 3, B⟩⟩) hFG () hG
+    isStrawsonDE_ofProp_iff.1 (h ⟨⟨Fin 3, B⟩⟩) hFG () hG
 
 end Table
 

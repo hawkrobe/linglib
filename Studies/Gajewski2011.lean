@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Data.Examples.Gajewski2011
-public import Linglib.Semantics.Polarity.Licensing
 public import Linglib.Semantics.Polarity.Context.Attitude
 public import Linglib.Semantics.Polarity.Context.Clause
 public import Linglib.Semantics.Polarity.Context.Focus
@@ -57,7 +56,7 @@ Zwarts's consistency.
 
 namespace Gajewski2011
 
-open PolarityItem Examples Negation Negation.Strength Quantifier
+open PolarityItem Examples Negation Negation.Strength Quantifier Presupposition
 
 /-! ### Intolerance -/
 
@@ -100,53 +99,56 @@ the licenser as a function of the position of the item. A strong item counts the
 a scalar licenser, its exhaustification against the next stronger scale-mate, and the
 presupposition of a presupposing one. -/
 def Predicted : Licenser → Examples.Strength → Prop
-  | .no, .weak => LicensesWeak nobody
-  | .no, .strong => LicensesStrong nobody nobody
-  | .atMostFive, .weak => LicensesWeak atMost
-  | .atMostFive, .strong => LicensesStrong atMost atMostEnriched
-  | .few, .weak => LicensesWeak few
-  | .few, .strong => LicensesStrong few fewEnriched
-  | .some, .weak => LicensesWeak fun p : Predicate ↦ Det.some p.A
-  | .some, .strong => LicensesStrong (fun p : Predicate ↦ Det.some p.A) fun p ↦ Det.some p.A
-  | .only, .weak => StrawsonLicensesWeak onlyFocus
-  | .only, .strong => StrawsonLicensesStrong onlyFocus
-  | .conditional, .weak => StrawsonLicensesWeak conditionalAntecedent
-  | .conditional, .strong => StrawsonLicensesStrong conditionalAntecedent
-  | .sorry, .weak => StrawsonLicensesWeak adversative
-  | .sorry, .strong => StrawsonLicensesStrong adversative
+  | .no, .weak => ∀ p, Antitone (nobody p)
+  | .no, .strong => ∀ p, Antitone (nobody p)
+  | .atMostFive, .weak => ∀ p, Antitone (atMost p)
+  | .atMostFive, .strong => (∀ p, Antitone (atMost p)) ∧ ∀ p, Antitone (atMostEnriched p)
+  | .few, .weak => ∀ p, Antitone (few p)
+  | .few, .strong => (∀ p, Antitone (few p)) ∧ ∀ p, Antitone (fewEnriched p)
+  | .some, .weak => ∀ p : Predicate, Antitone (Det.some p.A)
+  | .some, .strong => ∀ p : Predicate, Antitone (Det.some p.A)
+  | .only, .weak => ∀ p, IsStrawsonDE (onlyFocus p)
+  | .only, .strong =>
+    (∀ p, IsStrawsonDE (onlyFocus p)) ∧ ∀ p, Antitone fun x ↦ Trivalent.posExt (onlyFocus p x)
+  | .conditional, .weak => ∀ p, IsStrawsonDE (conditionalAntecedent p)
+  | .conditional, .strong => (∀ p, IsStrawsonDE (conditionalAntecedent p)) ∧
+    ∀ p, Antitone fun x ↦ Trivalent.posExt (conditionalAntecedent p x)
+  | .sorry, .weak => ∀ p, IsStrawsonDE (adversative p)
+  | .sorry, .strong =>
+    (∀ p, IsStrawsonDE (adversative p)) ∧ ∀ p, Antitone fun x ↦ Trivalent.posExt (adversative p x)
 
 section Cells
 
 open Context
 
 theorem weak_no : Predicted .no .weak :=
-  ⟨(hasStrength_nobody_iff (s := .monotoneDecreasing)).2 (by decide), not_monotone_nobody⟩
+  (hasStrength_nobody_iff (s := .monotoneDecreasing)).2 (by decide)
 
 theorem weak_atMost : Predicted .atMostFive .weak :=
-  ⟨(hasStrength_atMost_iff (s := .monotoneDecreasing)).2 le_rfl, not_monotone_atMost⟩
+  (hasStrength_atMost_iff (s := .monotoneDecreasing)).2 le_rfl
 
 theorem weak_few : Predicted .few .weak :=
-  ⟨(hasStrength_few_iff (s := .monotoneDecreasing)).2 le_rfl, not_monotone_few⟩
+  (hasStrength_few_iff (s := .monotoneDecreasing)).2 le_rfl
 
 theorem not_weak_some : ¬ Predicted .some .weak := fun h ↦ by
-  obtain ⟨x, -, hx⟩ := h.1 ⟨Bool, Set.univ⟩ (Set.empty_subset Set.univ) ⟨true, trivial, trivial⟩
+  obtain ⟨x, -, hx⟩ := h ⟨Bool, Set.univ⟩ (Set.empty_subset Set.univ) ⟨true, trivial, trivial⟩
   exact hx
 
 instance : ∀ ℓ s, Decidable (Predicted ℓ s)
   | .no, .weak => isTrue weak_no
-  | .no, .strong => isTrue ⟨weak_no, weak_no.1⟩
+  | .no, .strong => isTrue weak_no
   | .atMostFive, .weak => isTrue weak_atMost
   | .atMostFive, .strong => isFalse fun h ↦ not_hasStrength_atMostEnriched h.2
   | .few, .weak => isTrue weak_few
   | .few, .strong => isFalse fun h ↦ not_hasStrength_fewEnriched h.2
   | .some, .weak => isFalse not_weak_some
-  | .some, .strong => isFalse fun h ↦ not_weak_some h.1
-  | .only, .weak => isTrue ⟨isStrawsonDE_onlyFocus, not_isStrawsonUE_onlyFocus⟩
+  | .some, .strong => isFalse not_weak_some
+  | .only, .weak => isTrue isStrawsonDE_onlyFocus
   | .only, .strong => isFalse fun h ↦ not_hasStrength_onlyFocus h.2
   | .conditional, .weak =>
-    isTrue ⟨isStrawsonDE_conditionalAntecedent, not_isStrawsonUE_conditionalAntecedent⟩
+    isTrue isStrawsonDE_conditionalAntecedent
   | .conditional, .strong => isFalse fun h ↦ not_hasStrength_conditionalAntecedent h.2
-  | .sorry, .weak => isTrue ⟨isStrawsonDE_adversative, not_isStrawsonUE_adversative⟩
+  | .sorry, .weak => isTrue isStrawsonDE_adversative
   | .sorry, .strong => isFalse fun h ↦ not_hasStrength_adversative h.2
 
 end Cells
@@ -178,10 +180,11 @@ theorem few_attested :
       x.datum.judgment.band = .accepted ∧ Predicted .few .weak ∧ ¬ Predicted .few .strong := by
   decide +kernel
 
-/-- With *no* left off its scale, (78), *few* has no direct implicature and licenses the strong
-items. -/
-theorem licensesStrong_few_truncated :
-    LicensesStrong Context.few Context.few :=
-  licensesStrong_self_iff.2 weak_few
+-- With *no* left off its scale, (78), *few* has no direct implicature, and its enriched meaning
+-- is downward entailing.
+theorem antitone_few_truncated (p : Context.FinitePredicate) :
+    Antitone (Det.exhaustified Det.few ∅ p.A) := by
+  rw [Det.exhaustified_eq_of_forall_le (by simp)]
+  exact weak_few p
 
 end Gajewski2011

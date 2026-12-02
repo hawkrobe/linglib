@@ -22,10 +22,6 @@ sections = ["Linglib.Semantics.Negation.Strength.Hom",
             "Linglib.Semantics.Negation.Strength.Ideal"]
 
 [[article]]
-title = "Licensing conditions"
-sections = ["Linglib.Semantics.Polarity.Licensing"]
-
-[[article]]
 title = "The strength of each construction"
 sections = ["Linglib.Semantics.Polarity.Context.Boolean",
             "Linglib.Semantics.Polarity.Context.Quantifier",
