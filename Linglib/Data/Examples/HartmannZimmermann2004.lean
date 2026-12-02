@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `HartmannZimmermann2004` — typed example data
@@ -19,6 +21,7 @@ def ex17b : Datum :=
   { id := "hartmannzimmermann2004_ex17b"
     source := ⟨"hartmann-zimmermann-2004", "(17b)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "múdúd-gó nóŋ"
     glossedTokens := [("múdúd-gó", "die-PERF"), ("nóŋ", "who")]
@@ -28,12 +31,13 @@ def ex17b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "subject"), ("aspect", "perfective"), ("strategy", "postposing")] }
+    paperFeatures := [("focused", "subject"), ("aspect", "perfective"), ("strategy", "postposing"), ("predicate", "intransitive")] }
 
 def ex24a : Datum :=
   { id := "hartmannzimmermann2004_ex24a"
     source := ⟨"hartmann-zimmermann-2004", "(24a)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Fátíma wur-go."
     glossedTokens := [("Fátíma", "Fatima"), ("wur-go", "laugh-PERF")]
@@ -43,12 +47,13 @@ def ex24a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "allNew"), ("aspect", "perfective"), ("strategy", "unmarked")] }
+    paperFeatures := [("focused", "allNew"), ("aspect", "perfective"), ("strategy", "unmarked"), ("predicate", "intransitive")] }
 
 def ex24b : Datum :=
   { id := "hartmannzimmermann2004_ex24b"
     source := ⟨"hartmann-zimmermann-2004", "(24b)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Mbáastám wur-gó-i."
     glossedTokens := [("Mbáastám", "she"), ("wur-gó-i", "laugh-PERF-FOC")]
@@ -58,12 +63,13 @@ def ex24b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "vp"), ("aspect", "perfective"), ("strategy", "suffixI"), ("transitive", "false")] }
+    paperFeatures := [("focused", "vp"), ("aspect", "perfective"), ("strategy", "suffixI"), ("predicate", "intransitive")] }
 
 def ex25a : Datum :=
   { id := "hartmannzimmermann2004_ex25a"
     source := ⟨"hartmann-zimmermann-2004", "(25a)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lak wai-gó lánda"
     glossedTokens := [("Lak", "Laku"), ("wai-gó", "sell-PERF"), ("lánda", "dress")]
@@ -73,12 +79,13 @@ def ex25a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "object"), ("aspect", "perfective"), ("strategy", "boundary"), ("transitive", "true")] }
+    paperFeatures := [("focused", "object"), ("aspect", "perfective"), ("strategy", "boundary"), ("predicate", "transitive")] }
 
 def ex25b : Datum :=
   { id := "hartmannzimmermann2004_ex25b"
     source := ⟨"hartmann-zimmermann-2004", "(25b)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lak wai-gó lánda"
     glossedTokens := [("Lak", "Laku"), ("wai-gó", "sell-PERF"), ("lánda", "dress")]
@@ -88,12 +95,13 @@ def ex25b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "vp"), ("aspect", "perfective"), ("strategy", "boundary"), ("transitive", "true")] }
+    paperFeatures := [("focused", "vp"), ("aspect", "perfective"), ("strategy", "boundary"), ("predicate", "transitive")] }
 
 def ex25c : Datum :=
   { id := "hartmannzimmermann2004_ex25c"
     source := ⟨"hartmann-zimmermann-2004", "(25c)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lak wai-gó lánda"
     glossedTokens := [("Lak", "Laku"), ("wai-gó", "sell-PERF"), ("lánda", "dress")]
@@ -103,12 +111,13 @@ def ex25c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "verb"), ("aspect", "perfective"), ("strategy", "boundary"), ("transitive", "true")] }
+    paperFeatures := [("focused", "verb"), ("aspect", "perfective"), ("strategy", "boundary"), ("predicate", "transitive")] }
 
 def ex31 : Datum :=
   { id := "hartmannzimmermann2004_ex31"
     source := ⟨"hartmann-zimmermann-2004", "(31)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lakú n ball wasíika"
     glossedTokens := [("Lakú", "Laku"), ("n", "PROG"), ("ball", "writing"), ("wasíika", "letter")]
@@ -118,12 +127,13 @@ def ex31 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "allNew"), ("aspect", "progressive"), ("strategy", "unmarked")] }
+    paperFeatures := [("focused", "allNew"), ("aspect", "progressive"), ("strategy", "unmarked"), ("predicate", "transitive")] }
 
 def ex32a : Datum :=
   { id := "hartmannzimmermann2004_ex32a"
     source := ⟨"hartmann-zimmermann-2004", "(32a)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lakú n ball wasíika"
     glossedTokens := [("Lakú", "Laku"), ("n", "PROG"), ("ball", "writing"), ("wasíika", "letter")]
@@ -133,12 +143,13 @@ def ex32a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "object"), ("aspect", "progressive"), ("strategy", "unmarked")] }
+    paperFeatures := [("focused", "object"), ("aspect", "progressive"), ("strategy", "unmarked"), ("predicate", "transitive")] }
 
 def ex32b : Datum :=
   { id := "hartmannzimmermann2004_ex32b"
     source := ⟨"hartmann-zimmermann-2004", "(32b)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lakú n ball wasíika"
     glossedTokens := [("Lakú", "Laku"), ("n", "PROG"), ("ball", "writing"), ("wasíika", "letter")]
@@ -148,12 +159,13 @@ def ex32b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "vp"), ("aspect", "progressive"), ("strategy", "unmarked")] }
+    paperFeatures := [("focused", "vp"), ("aspect", "progressive"), ("strategy", "unmarked"), ("predicate", "transitive")] }
 
 def ex32c : Datum :=
   { id := "hartmannzimmermann2004_ex32c"
     source := ⟨"hartmann-zimmermann-2004", "(32c)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "Lakú n ball wasíika"
     glossedTokens := [("Lakú", "Laku"), ("n", "PROG"), ("ball", "writing"), ("wasíika", "letter")]
@@ -163,12 +175,13 @@ def ex32c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "verb"), ("aspect", "progressive"), ("strategy", "unmarked")] }
+    paperFeatures := [("focused", "verb"), ("aspect", "progressive"), ("strategy", "unmarked"), ("predicate", "transitive")] }
 
 def ex36a : Datum :=
   { id := "hartmannzimmermann2004_ex36a"
     source := ⟨"hartmann-zimmermann-2004", "(36a)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "N fad-go núm littáfi-i, n fad-ug wam gáayi-m"
     glossedTokens := [("N", "I"), ("fad-go", "buy-PERF"), ("núm", "only"), ("littáfi-i", "book-the"), ("n", "I"), ("fad-ug", "buy-PERF"), ("wam gáayi-m", "s.th.else-NEG")]
@@ -178,12 +191,13 @@ def ex36a : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "object"), ("aspect", "perfective"), ("association", "object")] }
+    paperFeatures := [("focused", "object"), ("aspect", "perfective"), ("predicate", "transitive")] }
 
 def ex36b : Datum :=
   { id := "hartmannzimmermann2004_ex36b"
     source := ⟨"hartmann-zimmermann-2004", "(36b)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "N fad-go núm littáfi-i, n yaa-g wamgáayi-m"
     glossedTokens := [("N", "I"), ("fad-go", "buy-PERF"), ("núm", "only"), ("littáfi-i", "book-the"), ("n", "I"), ("yaa-g", "do-PERF"), ("wamgáayi-m", "s.th.else-NEG")]
@@ -193,12 +207,13 @@ def ex36b : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "vp"), ("aspect", "perfective"), ("association", "vp")] }
+    paperFeatures := [("focused", "vp"), ("aspect", "perfective"), ("predicate", "transitive")] }
 
 def ex36c : Datum :=
   { id := "hartmannzimmermann2004_ex36c"
     source := ⟨"hartmann-zimmermann-2004", "(36c)"⟩
     reportedIn := none
+    method := some .elicitation
     language := "nucl1696"
     primaryText := "N fad-go núm littáfi-i, fon di n mad-go-m"
     glossedTokens := [("N", "I"), ("fad-go", "buy-PERF"), ("núm", "only"), ("littáfi-i", "book-the"), ("fon di", "but yet"), ("n", "I"), ("mad-go-m", "read-PERF-NEG")]
@@ -208,8 +223,68 @@ def ex36c : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("focused", "verb"), ("aspect", "perfective"), ("association", "verb")] }
+    paperFeatures := [("focused", "verb"), ("aspect", "perfective"), ("predicate", "transitive")] }
 
 def all : List Datum := [ex17b, ex24a, ex24b, ex25a, ex25b, ex25c, ex31, ex32a, ex32b, ex32c, ex36a, ex36b, ex36c]
+
+/-- The constituent in focus. -/
+inductive Focus where
+  /-- subject: the subject -/
+  | subject
+  /-- verb: the verb alone -/
+  | verb
+  /-- vp: the verb phrase -/
+  | vp
+  /-- object: the object -/
+  | object
+  /-- allNew: the whole sentence, in a neutral context -/
+  | allNew
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `focused`. -/
+def focused (e : Datum) : Option Focus :=
+  e.parse? "focused" [("subject", .subject), ("verb", .verb), ("vp", .vp), ("object", .object),
+    ("allNew", .allNew)]
+
+/-- The aspect of the clause. -/
+inductive Aspect where
+  /-- perfective: the perfective, with the suffix -go -/
+  | perfective
+  /-- progressive: the progressive, with a nominalized verb -/
+  | progressive
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `aspect`. -/
+def aspect (e : Datum) : Option Aspect :=
+  e.parse? "aspect" [("perfective", .perfective), ("progressive", .progressive)]
+
+/-- How the row marks its focus. -/
+inductive Strategy where
+  /-- postposing: the focused constituent stands after the verb -/
+  | postposing
+  /-- suffixI: the verb bears the suffix -i -/
+  | suffixI
+  /-- boundary: vowel elision and left line delinking are blocked after the verb -/
+  | boundary
+  /-- unmarked: no marking -/
+  | unmarked
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `strategy`. -/
+def strategy (e : Datum) : Option Strategy :=
+  e.parse? "strategy" [("postposing", .postposing), ("suffixI", .suffixI), ("boundary", .boundary),
+    ("unmarked", .unmarked)]
+
+/-- Whether the verb has an object. -/
+inductive Predicate where
+  /-- intransitive: no object -/
+  | intransitive
+  /-- transitive: an object -/
+  | transitive
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `predicate`. -/
+def predicate (e : Datum) : Option Predicate :=
+  e.parse? "predicate" [("intransitive", .intransitive), ("transitive", .transitive)]
 
 end HartmannZimmermann2004.Examples
