@@ -374,6 +374,11 @@ variable {C : Set (Set W)} {p q q₁ q₂ : Set W} {w : W}
 [enguehard-2025] gives (25). A dominated member is never the strongest true one. -/
 def Dominated (C : Set (Set W)) (p : Set W) : Prop := p ⊆ ⋃₀ (C ∩ Set.Iio p)
 
+/-- A member is dominated just in case it is the union of the members strictly stronger than
+it. -/
+theorem dominated_iff_eq_sUnion : Dominated C p ↔ p = ⋃₀ (C ∩ Set.Iio p) :=
+  ⟨fun h ↦ h.antisymm (Set.sUnion_subset fun _ hq ↦ hq.2.le), fun h ↦ h.subset⟩
+
 /-- Domination is unchanged when the alternatives are pulled back along a surjection. -/
 theorem dominated_image_preimage {V : Type*} {f : V → W} (hf : Function.Surjective f) :
     Dominated ((f ⁻¹' ·) '' C) (f ⁻¹' p) ↔ Dominated C p := by

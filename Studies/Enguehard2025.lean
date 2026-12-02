@@ -24,6 +24,9 @@ A set of alternatives orders the worlds, `v` below `w` when every alternative tr
 at `v`, and its negations induce the reverse order. It is bilaterally strongly stable exactly when
 it includes every principal lower set of that order and the complement of every principal upper
 set. Upward-monotone alternatives that include the atoms induce reverse inclusion of valuations.
+Equivalently, the unions of alternatives and the intersections of alternatives are the same family,
+the lower sets of the induced order, and an alternative is dominated when it is the union of the
+alternatives strictly stronger than it.
 
 Finitely many alternatives are strongly stable exactly when exhaustifying the ones that are not
 dominated yields the partition they induce. When the worlds are the valuations of atoms and the
@@ -386,6 +389,12 @@ theorem bilaterallyStronglyStable_iff_setOf_le_mem (A : Set (Set W)) :
     BilaterallyStronglyStable A ↔ (∀ w, {v | v ≤[A] w} ∈ A) ∧ ∀ w, {v | w ≤[A] v}ᶜ ∈ A :=
   and_congr (forall_hasStrongestTrueAnswer_iff_setOf_le_mem A)
     (forall_hasStrongestTrueAnswer_image_compl_iff A)
+
+-- alternatives are bilaterally strongly stable just in case their unions are their intersections,
+-- both families then being the lower sets of the order the alternatives induce
+theorem bilaterallyStronglyStable_iff_image_sUnion_eq (A : Set (Set W)) :
+    BilaterallyStronglyStable A ↔ sUnion '' 𝒫 A = sInter '' 𝒫 A :=
+  forall_hasStrongestTrueAnswer_and_image_compl_iff A
 
 -- upper sets of a preorder that tell its elements apart induce the reverse of that order, and are
 -- bilaterally strongly stable just in case each `Ici w` and each `(Iic w)ᶜ` is among them, the
