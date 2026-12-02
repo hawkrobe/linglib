@@ -45,8 +45,9 @@ an intervention settles, in every context under that intervention
   its equation needs
 * `CausalModel.causallyEntails_solve`: when only the roots read the context, an observation
   whose development settles every root develops to the actual world of its contexts
-* `CausalModel.causallyEntails_iff_develop`: the strict development computed one value per
-  variable (`CausalModel.develop`), so that `decide` evaluates it in a finite model
+* `CausalModel.forced_iff_iterate_card`, `CausalModel.causallyEntails_iff_iterate_card`: in a
+  finite model each development is its round iterated once per variable, so that `decide`
+  evaluates it
 
 ## Implementation notes
 
@@ -362,218 +363,63 @@ theorem development_development (s : ∀ v, Part (α v)) :
 
 end Development
 
-section Develop
-
-/-! ### Computing the strict development
-
-A variable the strict development settles has settled parents, so its value is its equation at
-their values, the same in every context. `develop` computes the development of an observation given
-as options, one value per variable, and in a finite model `decide` evaluates it by iteration; a
-situation whose domains are decidable is computed through its options (`Part.toOption`). -/
-
-variable (M) [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
-  [Fintype V] [DecidableRel M.graph.Adj]
-
-/-- `M.developStep s p` is one round of the strict development as options. A variable `s` settles
-keeps its value; one `s` leaves open is settled once `p` settles all its parents and its equation,
-at their values, gives the same value in every context. -/
-def developStep (s p : ∀ v, Option (α v)) : ∀ v, Option (α v) := fun v ↦
-  if s v = none then
-    if ∀ w, M.graph.Adj w v → p w ≠ none then
-      if ∀ u, M.eqn v u (fun w ↦ (p w).getD default) =
-          M.eqn v default (fun w ↦ (p w).getD default) then
-        some (M.eqn v default fun w ↦ (p w).getD default)
-      else none
-    else none
-  else s v
-
-variable {M}
-
-omit hM [∀ v, Nonempty (α v)] in
-theorem dependsOn_developStep (s : ∀ v, Option (α v)) (v : V) :
-    DependsOn (M.developStep s · v) {w | M.graph.Adj w v} := fun p q h ↦ by
-  have heqn : ∀ u, M.eqn v u (fun w ↦ (p w).getD default) =
-      M.eqn v u (fun w ↦ (q w).getD default) := fun u ↦
-    M.dependsOn_eqn v u fun w hw ↦ by simp only [h w hw]
-  have hpar : (∀ w, M.graph.Adj w v → p w ≠ none) ↔ ∀ w, M.graph.Adj w v → q w ≠ none :=
-    forall₂_congr fun w hw ↦ by rw [h w hw]
-  simp only [developStep, heqn, hpar]
-
-variable (M) in
-/-- The strict development of the observation `s`, given as options. -/
-noncomputable def develop (s : ∀ v, Option (α v)) : ∀ v, Option (α v) :=
-  hM.fixedPoint (M.developStep s)
-
-theorem develop_apply (s : ∀ v, Option (α v)) (v : V) :
-    M.develop s v = M.developStep s (M.develop s) v :=
-  WellFounded.fixedPoint_apply (dependsOn_developStep s) v
-
-/-- The strict development settles `v` to `x` exactly when its computation does. -/
-theorem causallyEntails_iff_develop {s : ∀ v, Option (α v)} {v : V} {x : α v} :
-    M.CausallyEntails (fun v ↦ ↑(s v)) v x ↔ M.develop s v = some x := by
-  induction v using hM.induction with
-  | _ v ih =>
-    have hpar : (∀ w, M.graph.Adj w v → ∃ z, M.CausallyEntails (fun v ↦ ↑(s v)) w z) ↔
-        ∀ w, M.graph.Adj w v → M.develop s w ≠ none :=
-      forall₂_congr fun w hw ↦ by
-        simp only [ih w hw, Option.ne_none_iff_exists']
-    have hcons : ∀ y : ∀ w, α w,
-        (∀ w, M.graph.Adj w v → ∀ z, M.CausallyEntails (fun v ↦ ↑(s v)) w z → y w = z) ↔
-          ∀ w, M.graph.Adj w v → ∀ z : α w, M.develop s w = some z → y w = z :=
-      fun y ↦ forall₂_congr fun w hw ↦ forall_congr' fun z ↦ by rw [ih w hw]
-    rw [causallyEntails_iff, develop_apply, developStep]
-    simp only [ForcedBy, hcons]
-    cases hs : s v with
-    | some a => simp [Part.some_inj]
-    | none =>
-      simp only [Part.coe_none, ← Part.bot_eq_none, Part.bot_ne_some, false_or, true_and,
-        ↓reduceIte]
-      set y₀ : ∀ w, α w := fun w ↦ (M.develop s w).getD default
-      have hy₀ : ∀ w, M.graph.Adj w v → ∀ z : α w, M.develop s w = some z → y₀ w = z :=
-        fun w _ z hz ↦ by simp [y₀, hz]
-      rw [hpar]
-      by_cases hp : ∀ w, M.graph.Adj w v → M.develop s w ≠ none
-      · have hagree : ∀ u (y : ∀ w, α w),
-            (∀ w, M.graph.Adj w v → ∀ z : α w, M.develop s w = some z → y w = z) →
-              M.eqn v u y = M.eqn v u y₀ := fun u y hy ↦
-          M.dependsOn_eqn v u fun w (hw : M.graph.Adj w v) ↦ by
-            obtain ⟨z, hz⟩ := Option.ne_none_iff_exists'.1 (hp w hw)
-            rw [hy w hw z hz, hy₀ w hw z hz]
-        rw [ite_eq_left_of_eq_true (h := eq_true hp), and_iff_right hp]
-        constructor
-        · intro h
-          have hx : ∀ u, M.eqn v u y₀ = x := fun u ↦ h u y₀ hy₀
-          have hc : ∀ u, M.eqn v u y₀ = M.eqn v default y₀ := fun u ↦ (hx u).trans (hx default).symm
-          rw [ite_eq_left_of_eq_true (h := eq_true hc), hx default]
-        · intro h u y hy
-          split_ifs at h with hc
-          rw [hagree u y hy, hc u]
-          exact Option.some_inj.1 h
-      · simp [hp]
-
 section Decidable
 
-variable {v : V} {x : α v}
+/-! ### Deciding the developments
 
-theorem causallyEntails_iff_iterate {s : ∀ v, Option (α v)} :
-    M.CausallyEntails (fun v ↦ ↑(s v)) v x ↔
-      (M.developStep s)^[Fintype.card V] (fun _ ↦ none) v = some x := by
-  rw [causallyEntails_iff_develop, develop,
-    WellFounded.fixedPoint_eq_iterate_card (dependsOn_developStep s) fun _ ↦ none]
+In a finite model each development is its round iterated once per variable, and a round is decided
+from the round before it. -/
 
-/-- In a finite model, causal entailment from a situation with decidable domains is decided by
-computing the strict development of its options. -/
-instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] :
-    Decidable (M.CausallyEntails s v x) :=
-  decidable_of_iff ((M.developStep fun v ↦ (s v).toOption)^[Fintype.card V] (fun _ ↦ none) v =
-    some x) <| by rw [← causallyEntails_iff_iterate]; simp only [Part.of_toOption]
-
-end Decidable
-
-end Develop
-
-section DevelopKleene
-
-/-! ### Computing the Kleene development
-
-A variable the Kleene development forces takes the value its equation gives at any completion of
-what is known about its parents, in any context. `developKleene` computes it by testing the value
-at one completion against every completion and context, one value per variable. -/
-
-variable (M) [Fintype U] [Inhabited U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)]
-  [∀ v, Fintype (α v)] [Fintype V] [DecidableEq V] [DecidableRel M.graph.Adj]
-
-/-- `M.developKleeneStep s p` is one round of the Kleene development as options. A variable `s`
-settles keeps its value; one `s` leaves open is settled when its equation gives the same value in
-every context on every assignment extending what `p` settles about its parents. -/
-def developKleeneStep (s p : ∀ v, Option (α v)) : ∀ v, Option (α v) := fun v ↦
-  if s v = none then
-    if ∀ u (y : ∀ w, α w), (∀ w, M.graph.Adj w v → p w = none ∨ p w = some (y w)) →
-        M.eqn v u y = M.eqn v default fun w ↦ (p w).getD default then
-      some (M.eqn v default fun w ↦ (p w).getD default)
-    else none
-  else s v
-
-variable {M}
+variable [Fintype U] [∀ v, Inhabited (α v)] [∀ v, DecidableEq (α v)] [∀ v, Fintype (α v)]
+  [Fintype V] [DecidableEq V] [DecidableRel M.graph.Adj]
+  (s t : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] [∀ v, Decidable (t v).Dom]
 
 omit hM [∀ v, Nonempty (α v)] in
-theorem dependsOn_developKleeneStep (s : ∀ v, Option (α v)) (v : V) :
-    DependsOn (M.developKleeneStep s · v) {w | M.graph.Adj w v} := fun p q h ↦ by
-  have heqn : ∀ u, M.eqn v u (fun w ↦ (p w).getD default) =
-      M.eqn v u (fun w ↦ (q w).getD default) := fun u ↦
-    M.dependsOn_eqn v u fun w hw ↦ by simp only [h w hw]
-  have hcond : ∀ y : ∀ w, α w, (∀ w, M.graph.Adj w v → p w = none ∨ p w = some (y w)) ↔
-      ∀ w, M.graph.Adj w v → q w = none ∨ q w = some (y w) :=
-    fun _ ↦ forall₂_congr fun w hw ↦ by rw [h w hw]
-  simp only [developKleeneStep, heqn, hcond]
+/-- A round of the Kleene development is decided from the round before it. -/
+@[instance_reducible]
+def decidableIterateForcedStep :
+    ∀ (n : ℕ) (v : V) (x : α v), Decidable ((M.forcedStep s)^[n] ⊥ v x)
+  | 0, _, _ => isFalse id
+  | n + 1, v, x =>
+    haveI : ∀ w z, Decidable ((M.forcedStep s)^[n] ⊥ w z) := decidableIterateForcedStep n
+    decidable_of_iff (s v = Part.some x ∨ s v = ⊥ ∧ M.ForcedBy ((M.forcedStep s)^[n] ⊥) v x)
+      (by rw [Function.iterate_succ_apply']; rfl)
 
-variable (M) in
-/-- The Kleene development of the observation `s`, given as options. -/
-noncomputable def developKleene (s : ∀ v, Option (α v)) : ∀ v, Option (α v) :=
-  hM.fixedPoint (M.developKleeneStep s)
-
-theorem developKleene_apply (s : ∀ v, Option (α v)) (v : V) :
-    M.developKleene s v = M.developKleeneStep s (M.developKleene s) v :=
-  WellFounded.fixedPoint_apply (dependsOn_developKleeneStep s) v
-
-theorem forced_iff_developKleene {s : ∀ v, Option (α v)} {v : V} {x : α v} :
-    M.Forced (fun v ↦ ↑(s v)) v x ↔ M.developKleene s v = some x := by
-  induction v using hM.induction with
-  | _ v ih =>
-    have hcons : ∀ y : ∀ w, α w,
-        (∀ w, M.graph.Adj w v → ∀ z, M.Forced (fun v ↦ ↑(s v)) w z → y w = z) ↔
-          ∀ w, M.graph.Adj w v → M.developKleene s w = none ∨
-            M.developKleene s w = some (y w) := fun y ↦
-      forall₂_congr fun w hw ↦ by
-        simp only [ih w hw]
-        cases M.developKleene s w with
-        | none => simp
-        | some a => simp [eq_comm]
-    rw [forced_iff, developKleene_apply, developKleeneStep]
-    simp only [ForcedBy, hcons]
-    set y₀ : ∀ w, α w := fun w ↦ (M.developKleene s w).getD default
-    have hy₀ : ∀ w, M.graph.Adj w v → M.developKleene s w = none ∨
-        M.developKleene s w = some (y₀ w) := fun w _ ↦ by
-      simp only [y₀]; cases M.developKleene s w with
-      | none => exact .inl rfl
-      | some a => exact .inr rfl
-    cases hs : s v with
-    | some a => simp [Part.some_inj]
-    | none =>
-      simp only [Part.coe_none, ← Part.bot_eq_none, Part.bot_ne_some, false_or, true_and,
-        ↓reduceIte]
-      constructor
-      · intro h
-        have hx : ∀ u, M.eqn v u y₀ = x := fun u ↦ h u y₀ hy₀
-        rw [ite_eq_left_of_eq_true (h := eq_true fun u y hy ↦ (h u y hy).trans (hx default).symm),
-          hx default]
-      · intro h u y hy
-        split_ifs at h with hc
-        exact (hc u y hy).trans (Option.some_inj.1 h)
-
-theorem forced_iff_iterate {s : ∀ v, Option (α v)} {v : V} {x : α v} :
-    M.Forced (fun v ↦ ↑(s v)) v x ↔
-      (M.developKleeneStep s)^[Fintype.card V] (fun _ ↦ none) v = some x := by
-  rw [forced_iff_developKleene, developKleene,
-    WellFounded.fixedPoint_eq_iterate_card (dependsOn_developKleeneStep s) fun _ ↦ none]
+omit hM [∀ v, Nonempty (α v)] in
+/-- A round of the strict development is decided from the round before it. -/
+@[instance_reducible]
+def decidableIterateEntailsStep :
+    ∀ (n : ℕ) (v : V) (x : α v), Decidable ((M.entailsStep s)^[n] ⊥ v x)
+  | 0, _, _ => isFalse id
+  | n + 1, v, x =>
+    haveI : ∀ w z, Decidable ((M.entailsStep s)^[n] ⊥ w z) := decidableIterateEntailsStep n
+    decidable_of_iff (s v = Part.some x ∨ s v = ⊥ ∧
+        (∀ w, M.graph.Adj w v → ∃ z, (M.entailsStep s)^[n] ⊥ w z) ∧
+          M.ForcedBy ((M.entailsStep s)^[n] ⊥) v x)
+      (by rw [Function.iterate_succ_apply']; rfl)
 
 /-- In a finite model, being forced from a situation with decidable domains is decided by
-computing the Kleene development of its options. -/
-instance (s : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] (v : V) (x : α v) :
-    Decidable (M.Forced s v x) :=
-  decidable_of_iff ((M.developKleeneStep fun v ↦ (s v).toOption)^[Fintype.card V]
-    (fun _ ↦ none) v = some x) <| by rw [← forced_iff_iterate]; simp only [Part.of_toOption]
+iterating the Kleene development once per variable. -/
+instance (v : V) (x : α v) : Decidable (M.Forced s v x) :=
+  haveI := decidableIterateForcedStep (M := M) s (Fintype.card V) v x
+  decidable_of_iff _ forced_iff_iterate_card.symm
+
+/-- In a finite model, causal entailment from a situation with decidable domains is decided by
+iterating the strict development once per variable. -/
+instance (v : V) (x : α v) : Decidable (M.CausallyEntails s v x) :=
+  haveI := decidableIterateEntailsStep (M := M) s (Fintype.card V) v x
+  decidable_of_iff _ causallyEntails_iff_iterate_card.symm
+
+variable [Inhabited U]
 
 /-- In a finite model, whether a situation is part of a development is decided through what the
 development forces. -/
-instance (s t : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] [∀ v, Decidable (t v).Dom] :
-    Decidable (t ≤ M.development s) :=
+instance : Decidable (t ≤ M.development s) :=
   decidable_of_iff _ le_development_iff.symm
 
-instance (s t : ∀ v, Part (α v)) [∀ v, Decidable (s v).Dom] [∀ v, Decidable (t v).Dom] :
-    Decidable (M.development s = t) :=
+instance : Decidable (M.development s = t) :=
   decidable_of_iff _ development_eq_iff.symm
 
-end DevelopKleene
+end Decidable
 
 end CausalModel

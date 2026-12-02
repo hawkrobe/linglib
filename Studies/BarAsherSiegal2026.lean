@@ -14,9 +14,8 @@ Causal knowledge is a structural equation model, and a sufficient set for an eff
 that leaves the effect open and whose Kleene development forces it. A sufficient set is minimal
 when it no longer forces the effect once any one of its conditions is dropped. The door opens when
 the handle is turned with the lock off, or when the circuit is closed with the power on and the
-lock off, and pressing the button closes the circuit. With everything on and the lock off, the
-minimal sufficient sets realized are three: the manual one, the automatic one, and the automatic
-one with the button in place of the circuit.
+lock off, and pressing the button closes the circuit. It has three minimal sufficient sets: the
+manual one, the automatic one, and the automatic one with the button in place of the circuit.
 
 A world has a completed sufficient set when the development of one minimal sufficient set that it
 realizes includes every minimal sufficient set that it realizes. The verb *cause* then selects any
@@ -40,12 +39,6 @@ part of the development of a minimal one. The exemption is then inclusion in tha
 The door is a causal model whose exogenous variables (handle, lock, power, button) read the
 context, a world is a situation settling every variable, and the times of a world's conditions
 are a map from the variables to a preorder.
-
-## TODO
-
-* That the three sets are the door's only minimal sufficient sets, among all situations, is
-  checked by evaluation and not proved; a proof needs the door's forced values characterized
-  through its equations.
 
 ## References
 
@@ -199,10 +192,9 @@ def time : V → ℕ | .lock => 0 | .handle => 2 | _ => 1
 circuit. -/
 def pressTime : V → ℕ | .button => 1 | .circuit => 2 | .doorOpens => 3 | _ => 0
 
-/-- Of the situations realized when the handle is turned and the button pressed on a powered,
-unlocked door, the minimal sufficient sets are the manual set, the automatic set, and the
-automatic set with the button in place of the circuit. -/
-theorem isMinimalSufficientSet_iff_of_le {S : V → Part Bool} (h : S ≤ bothWorld) :
+/-- The door's minimal sufficient sets are the manual set, the automatic set, and the automatic
+set with the button in place of the circuit. -/
+theorem isMinimalSufficientSet_iff {S : V → Part Bool} :
     IsMinimalSufficientSet model S .doorOpens true ↔ S = manual ∨ S = automatic ∨ S = pressed := by
   revert S
   decide +kernel
