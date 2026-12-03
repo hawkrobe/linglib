@@ -76,15 +76,16 @@ elisions. The first vowel elides where the first morph has more than its vowel, 
 the first morph is a single vowel and the second morph is not, and both where each morph is a
 single vowel. -/
 theorem optimal_of_bound_after (hl : c.leftKind = .bound .after a)
-    (hr : c.rightKind = .bound .after a') (hb : c.beforeKind.isSome)
+    (hr : c.rightKind = .bound .after a') (hb : c.before ≠ [])
     (r : Ranking (Option Prominence)) :
     optimal c r =
       if c.leftBody = [] then if c.rightBody = [] then {.first, .second} else {.second}
       else {.first} := by
-  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.1 hb
+  have hj : c.Joined .clitic :=
+    ⟨_, List.getLast?_eq_some_getLast hb, .inr ⟨.after, by decide, a, a.le_clitic, hl⟩⟩
   split_ifs with h₁ h₂
   · simp [optimal_eq_pair_iff, Set.Subset.antisymm_iff, violations_first_subset_second_iff,
-      violations_second_subset_first_iff, h₁, h₂, hl, hr, hb, Morph.Kind.JoinsAt]
+      violations_second_subset_first_iff, h₁, h₂, hl, hr, hj, Morph.Kind.JoinsAt]
   · refine optimal_eq_singleton_of_ssubset (e' := .first) (by decide) ?_ r
     simp [Set.ssubset_def, violations_first_subset_second_iff,
       violations_second_subset_first_iff, h₁, h₂, hl, hr, Morph.Kind.JoinsAt]
@@ -104,15 +105,15 @@ theorem exists_mem_optimal_second_iff_leftBody_eq_nil (hl : c.leftKind = .bound 
 /-- Two final-vowel suffixes after a root, as in (10): the first is a vowel, a consonant and a
 vowel, and its last vowel elides under every ranking. -/
 example (r : Ranking (Option Prominence)) :
-    optimal { schematic .suffixSuffix with beforeKind := some .root } r = {.first} :=
-  optimal_of_bound_after rfl rfl rfl r
+    optimal { schematic .suffixSuffix with before := [(.root, [C, V])] } r = {.first} :=
+  optimal_of_bound_after rfl rfl (by simp) r
 
 /-- The vowel of the applicative before a final vowel after a root, as in (11): each morph is a
 single vowel, and both elisions are optimal under every ranking. -/
 example (r : Ranking (Option Prominence)) :
     optimal { schematic .suffixSuffix with
-      leftBody := [], rightBody := [], beforeKind := some .root } r =
+      leftBody := [], rightBody := [], before := [(.root, [C, V])] } r =
         {.first, .second} :=
-  optimal_of_bound_after rfl rfl rfl r
+  optimal_of_bound_after rfl rfl (by simp) r
 
 end Mkochi2021

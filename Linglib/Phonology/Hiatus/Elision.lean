@@ -1,19 +1,29 @@
 module
 
 public import Linglib.Phonology.Hiatus
-public import Linglib.Morphology.Morph.Basic
+public import Linglib.Morphology.Morph.Segmentation
 
 /-!
-# Prominent positions at a juncture of two morphs
+# Hiatus between two morphs
 
-Where two vowels meet at the boundary of two morphs, eliding either removes the hiatus, and which
-one goes depends on the positions the two vowels occupy. Casali identifies the positions whose
-segments resist deletion as the beginning of a word, a lexical word or root, the beginning of a
-morph, and a morph of one segment. A `Phonology.Hiatus.Context`, a juncture whose two sides are
-adjacent morphs of known kinds, fixes all four: a morph is lexical when it is a root, and begins a
-word unless it is joined as an affix or clitic to the morph before it. So the
-[first](##protects_v1Idx) and [second vowel](##protects_v2Idx) lie in positions read off the kinds
-of the morphs and the length of each.
+Where the final vowel of one morph meets the initial vowel of the next, eliding either removes the
+hiatus, and which one goes depends on the positions the two vowels occupy in the segmented form:
+whether each lies in a root, begins a morph, begins a word, or is the whole of its morph. This file
+defines a hiatus between two adjacent morphs of a segmented form and reads these positions of its
+two vowels off the kinds and the lengths of the two morphs and the morph before them.
+
+## Main definitions
+
+* `Phonology.Hiatus.Context`: a hiatus between two adjacent morphs of a segmented form.
+* `Phonology.Hiatus.Context.morphs`: the segmented form.
+* `Phonology.Hiatus.Context.toJuncture`: the juncture at which the two vowels meet in the form.
+
+## Main results
+
+* `Phonology.Hiatus.Context.beginsWordAt_v1Idx`: the first vowel begins a word when it is the whole
+  of a morph that is not joined to the morph before it.
+* `Phonology.Hiatus.Context.beginsWordAt_v2Idx`: the second vowel begins a word when its morph is
+  not joined to the first.
 
 ## References
 
@@ -27,75 +37,121 @@ namespace Phonology.Hiatus
 
 open Morphology
 
-/-- A prominent position, whose segments a faithfulness constraint can protect from deletion. -/
-inductive Prominence where
-  /-- The beginning of a word. -/
-  | wordInitial
-  /-- A lexical word or a root. -/
-  | lexical
-  /-- The beginning of a morph. -/
-  | morphemeInitial
-  /-- A morph of one segment. -/
-  | soleSegment
-  deriving DecidableEq, Fintype, Repr
-
-theorem Prominence.forall {P : Prominence → Prop} :
-    (∀ p, P p) ↔ P .wordInitial ∧ P .lexical ∧ P .morphemeInitial ∧ P .soleSegment :=
-  ⟨fun h ↦ ⟨h _, h _, h _, h _⟩, by rintro ⟨h₁, h₂, h₃, h₄⟩ (_ | _ | _ | _) <;> assumption⟩
-
-/-- A context is a juncture whose two forms are those of two adjacent morphs, together with the
-kinds of the two morphs and of the morph before them, if there is one. -/
-structure Context extends Juncture where
-  /-- The kind of the morph before the first, if there is one. -/
-  beforeKind : Option Morph.Kind
+/-- A context is a hiatus between two adjacent morphs of a segmented form: a morph `leftBody ++ [v1]`
+that ends in a vowel, a morph `v2 :: rightBody` that begins with one, and the morphs before and
+after them. -/
+structure Context where
+  /-- The morphs before the first. -/
+  before : Segmentation Segment
   /-- The kind of the first morph. -/
   leftKind : Morph.Kind
+  /-- The first morph without its final vowel. -/
+  leftBody : List Segment
+  /-- The final vowel of the first morph. -/
+  v1 : Segment
+  /-- The initial vowel of the second morph. -/
+  v2 : Segment
+  /-- The second morph without its initial vowel. -/
+  rightBody : List Segment
   /-- The kind of the second morph. -/
   rightKind : Morph.Kind
+  /-- The morphs after the second. -/
+  after : Segmentation Segment
+  /-- The final segment of the first morph is a vowel. -/
+  v1_isVowel : v1.IsVowel
+  /-- The initial segment of the second morph is a vowel. -/
+  v2_isVowel : v2.IsVowel
 
 namespace Context
 
-variable (c : Context)
+variable (c : Context) {l : Morph.Attachment}
 
-/-- `c.Protects p k` holds when position `k` of the unrepaired concatenation lies in the prominent
-position `p`. The first position and the position of the second vowel each begin a morph, and
-begin a word unless that morph is joined as an affix or clitic to the morph before it. A position
-is lexical when its morph is a root, and is a sole segment when its morph has no other. -/
-def Protects : Prominence → ℕ → Prop
-  | .wordInitial, k => k = 0 ∧ (∀ b ∈ c.beforeKind, ¬ b.JoinsAt .clitic c.leftKind) ∨
-      k = c.v2Idx ∧ ¬ c.leftKind.JoinsAt .clitic c.rightKind
-  | .lexical, k => k ≤ c.v1Idx ∧ c.leftKind = .root ∨ c.v2Idx ≤ k ∧ c.rightKind = .root
-  | .morphemeInitial, k => k = 0 ∨ k = c.v2Idx
-  | .soleSegment, k => k = 0 ∧ c.leftBody = [] ∨ k = c.v2Idx ∧ c.rightBody = []
+/-- `c.morphs` is the segmented form in which the two vowels meet. -/
+def morphs : Segmentation Segment :=
+  c.before ++ (c.leftKind, c.leftBody ++ [c.v1]) :: (c.rightKind, c.v2 :: c.rightBody) :: c.after
 
-instance (p : Prominence) : DecidablePred (c.Protects p) := fun _ ↦ by
-  cases p <;> unfold Protects <;> infer_instance
+/-- `c.toJuncture` is the juncture at which the two vowels meet in the form. -/
+def toJuncture : Juncture where
+  leftBody := c.before.form ++ c.leftBody
+  v1 := c.v1
+  v2 := c.v2
+  rightBody := c.rightBody ++ c.after.form
+  v1_isVowel := c.v1_isVowel
+  v2_isVowel := c.v2_isVowel
+
+/-- `c.v1Idx` is the position of the first vowel in the form. -/
+abbrev v1Idx : ℕ := c.toJuncture.v1Idx
+
+/-- `c.v2Idx` is the position of the second vowel in the form. -/
+abbrev v2Idx : ℕ := c.toJuncture.v2Idx
+
+/-- `c.Joined l` holds when the first morph and the morph before it are in one word at the
+attachment `l`. -/
+def Joined (l : Morph.Attachment) : Prop := ∃ b ∈ c.before.getLast?, b.1.JoinsAt l c.leftKind
+
+instance : Decidable (c.Joined l) :=
+  inferInstanceAs (Decidable (∃ b ∈ c.before.getLast?, b.1.JoinsAt l c.leftKind))
 
 variable {c}
 
-local macro "protects_simp" : tactic =>
-  `(tactic| simp [Protects, Juncture.v1Idx, Juncture.v2Idx])
+@[simp] theorem form_morphs : c.morphs.form = c.toJuncture.input := by
+  simp [morphs, toJuncture, Juncture.input]
 
-/-- The first vowel begins a word when it is the whole of its morph and that morph begins a word,
-is lexical when its morph is a root, and begins a morph or makes it up when it is the whole of
-it. -/
-@[simp] theorem protects_v1Idx {p : Prominence} :
-    c.Protects p c.v1Idx ↔ match p with
-      | .wordInitial => c.leftBody = [] ∧ ∀ b ∈ c.beforeKind, ¬ b.JoinsAt .clitic c.leftKind
-      | .lexical => c.leftKind = .root
-      | .morphemeInitial | .soleSegment => c.leftBody = [] := by
-  cases p <;> protects_simp
+theorem start_morphs_length : c.morphs.start c.before.length = c.before.form.length :=
+  Segmentation.start_append_length ..
 
-/-- The second vowel always begins a morph, begins a word when its morph is not joined to the
-first, is lexical when its morph is a root, and makes up its morph when that has no other
-segment. -/
-@[simp] theorem protects_v2Idx {p : Prominence} :
-    c.Protects p c.v2Idx ↔ match p with
-      | .wordInitial => ¬ c.leftKind.JoinsAt .clitic c.rightKind
-      | .lexical => c.rightKind = .root
-      | .morphemeInitial => True
-      | .soleSegment => c.rightBody = [] := by
-  cases p <;> protects_simp
+theorem start_morphs_length_add_one : c.morphs.start (c.before.length + 1) = c.v2Idx := by
+  simp [morphs, toJuncture, Juncture.v2Idx, Nat.add_assoc]
+
+theorem start_morphs_length_add_two :
+    c.morphs.start (c.before.length + 2) = c.v2Idx + (c.rightBody.length + 1) := by
+  simp [morphs, toJuncture, Juncture.v2Idx, Nat.add_assoc]
+
+/-- The first vowel lies in the first of the two morphs. -/
+theorem inMorph_v1Idx : c.morphs.InMorph c.before.length c.v1Idx := by
+  simp [Segmentation.InMorph, start_morphs_length, start_morphs_length_add_one, toJuncture,
+    Juncture.v1Idx, Juncture.v2Idx]
+
+/-- The second vowel lies in the second of the two morphs. -/
+theorem inMorph_v2Idx : c.morphs.InMorph (c.before.length + 1) c.v2Idx := by
+  simp [Segmentation.InMorph, start_morphs_length_add_one, start_morphs_length_add_two]
+
+/-! ### The first vowel -/
+
+@[simp] theorem inRoot_v1Idx : c.morphs.InRoot c.v1Idx ↔ c.leftKind = .root := by
+  rw [inMorph_v1Idx.inRoot_iff]; simp [morphs]
+
+/-- The first vowel begins its morph when it is the whole of it. -/
+@[simp] theorem beginsMorph_v1Idx : c.morphs.BeginsMorph c.v1Idx ↔ c.leftBody = [] := by
+  rw [inMorph_v1Idx.beginsMorph_iff, start_morphs_length]; simp [toJuncture, Juncture.v1Idx]
+
+@[simp] theorem isSole_v1Idx : c.morphs.IsSole c.v1Idx ↔ c.leftBody = [] := by
+  rw [inMorph_v1Idx.isSole_iff, start_morphs_length, start_morphs_length_add_one]
+  simp [toJuncture, Juncture.v2Idx, Nat.add_assoc]
+
+/-- The first vowel begins a word when it is the whole of its morph and that morph is not joined
+to the morph before it. -/
+@[simp] theorem beginsWordAt_v1Idx :
+    c.morphs.BeginsWordAt l c.v1Idx ↔ c.leftBody = [] ∧ ¬ c.Joined l := by
+  rw [inMorph_v1Idx.beginsWordAt_iff, start_morphs_length]
+  simp [toJuncture, Juncture.v1Idx, morphs, Joined]
+
+/-! ### The second vowel -/
+
+@[simp] theorem inRoot_v2Idx : c.morphs.InRoot c.v2Idx ↔ c.rightKind = .root := by
+  rw [inMorph_v2Idx.inRoot_iff]; simp [morphs]
+
+@[simp] theorem beginsMorph_v2Idx : c.morphs.BeginsMorph c.v2Idx :=
+  inMorph_v2Idx.beginsMorph_iff.2 start_morphs_length_add_one.symm
+
+@[simp] theorem isSole_v2Idx : c.morphs.IsSole c.v2Idx ↔ c.rightBody = [] := by
+  rw [inMorph_v2Idx.isSole_iff, start_morphs_length_add_one, start_morphs_length_add_two]
+  simp
+
+/-- The second vowel begins a word when its morph is not joined to the first. -/
+@[simp] theorem beginsWordAt_v2Idx :
+    c.morphs.BeginsWordAt l c.v2Idx ↔ ¬ c.leftKind.JoinsAt l c.rightKind := by
+  rw [inMorph_v2Idx.beginsWordAt_iff, start_morphs_length_add_one]; simp [morphs]
 
 end Context
 
