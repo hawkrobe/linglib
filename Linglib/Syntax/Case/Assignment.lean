@@ -5,26 +5,64 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Data.List.Pairwise
 public import Linglib.Syntax.Feature.Case.Basic
 public import Linglib.Syntax.Clause.ArgumentRole
 public import Linglib.Syntax.Feature.Slot
-public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Fin.Basic
+import Mathlib.Data.List.FinRange
 
 /-!
 # Case assignment
 
-The state of a derivation gives each nominal the slot of its case: unvalued until a value is
-assigned, valued once one is, and absent for a nominal that bears no case, such as PRO. A nominal is
-*caseless* when its slot has no value, so PRO is caseless and competes for dependent case without
-receiving one. A *case rule* says what an unvalued nominal takes, given how many caseless nominals
-of its domain stand above it and how many below, and a [pass](##CaseRule.pass) applies a rule across
-a domain at once. A rule's cells for one and two nominals are [a marking of S, A and
-P](##CaseRule.marking), and on a chain [the values of a pass are a case
-array](##CaseRule.map_value?_passUnvalued). A pass [extends](##FeatureSlot.Extends) the state, so it
-is inflationary, but it is [not monotone](##CaseRule.not_monotone_pass): valuing one nominal can
-bleed the case of another, so no order-theoretic closure applies.
+This file defines the assignment of case to the nominals of a domain. The state of a derivation
+is a function `s : ι → FeatureSlot κ` giving each nominal the slot of its case: unvalued until a
+value is assigned, valued once one is, and absent for a nominal that bears no case. A nominal is
+*caseless* when its slot has no value.
+
+A case rule `r : CaseRule κ` says what an unvalued nominal takes, as a function of the number of
+caseless nominals of its domain above it and the number below it. A pass `r.pass lt D s` applies
+the rule to every unvalued nominal of the domain `D` at once, where `lt y x` says that `y` stands
+above `x`.
+
+A pass never changes a slot that is valued or absent, so it is inflationary. It is not monotone:
+valuing one nominal removes it from the caseless nominals another is counted against. A rule
+followed by a rule that offers the same thing everywhere is one rule, the first where it offers a
+value and the second elsewhere, which is how a disjunctive hierarchy of case realization ends in an
+elsewhere case. A rule of dependent case assigned downward gives the same state in one pass over a
+domain as when a lower part of the domain is passed over first, and dually for a rule assigned
+upward and an upper part. On a list ordered by `lt` the two numbers a nominal is counted against are
+counts over the list before it and after it.
+
+## Main definitions
+
+* `Case.Mechanism`: what valued a case, ordered as the disjunctive hierarchy of [marantz-1991].
+* `FeatureSlot.caseless`, `FeatureSlot.unvaluedIn`: the caseless and the unvalued nominals of a
+  domain.
+* `CaseRule`: a case rule.
+* `CaseRule.pass`: a pass of a rule over a domain.
+* `CaseRule.passUnvalued`: a pass in which a nominal bearing no case is not counted.
+* `CaseRule.inOrder`: the rule valuing by rank, as default case marking does in
+  [zaenen-maling-thrainsson-1985].
+* `CaseRule.downward`, `CaseRule.upward`: the rules of dependent case assigned downward and
+  upward.
+* `CaseRule.caseFrame`: the cases a rule gives a chain of `n` unvalued nominals.
+
+## Main results
+
+* `CaseRule.le_pass`: a pass is inflationary.
+* `CaseRule.not_monotone_pass`: a pass is not monotone.
+* `CaseRule.pass_const_pass`: a rule and then a constant rule are one rule.
+* `CaseRule.pass_swap`: reversing the relation is exchanging the two numbers a rule reads, so
+  the downward and the upward rule are dual.
+* `CaseRule.downward_pass_downward_pass`, `CaseRule.upward_pass_upward_pass`: a downward rule
+  absorbs an earlier pass over a part of the domain closed under standing below, and an upward
+  rule one over a part closed under standing above.
+* `CaseRule.pass_getElem`: a pass on a list ordered by `lt` counts before and after a nominal.
+* `CaseRule.pass_fin`: the same for positions `Fin n`, as counts over the list of their slots.
+* `CaseRule.map_value?_pass`: the values of a pass on a chain of unvalued nominals are the rule's
+  case frame.
 
 ## Implementation notes
 
@@ -34,6 +72,10 @@ hierarchy of functions in a lexical account. It is not an `LT` instance because 
 it domain by domain. A domain is a `Finset`, so restricting a pass to what a rule sees is
 restricting the domain. The values are of any type, since a language's cases are its own
 categories.
+
+A rule reads two numbers and not the caseless nominals themselves, so it cannot tell its
+competitors apart. A rule that asks only whether there is a competitor and a rule that values by
+rank are both of this form.
 
 ## References
 
@@ -50,18 +92,19 @@ open Finset
 
 namespace Case
 
-/-- What valued a case: a lexical head, a dependent rule, a functional head, or the elsewhere case
-of its domain. -/
+/-- What valued a case: a lexical head, a dependent rule, or the elsewhere case of its domain. -/
 inductive Mechanism
   /-- A lexical head. -/
   | lexical
   /-- A dependent rule. -/
   | dependent
-  /-- A functional head. -/
-  | functional
   /-- The elsewhere case of a domain. -/
   | unmarked
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Fintype
+
+/-- The order of the disjunctive hierarchy: a lexical head values before a dependent rule, and a
+dependent rule before the elsewhere case. -/
+instance : LinearOrder Mechanism := LinearOrder.lift' (·.ctorIdx) (by decide)
 
 variable {ι : Type*}
 
@@ -80,8 +123,7 @@ end Case
 
 namespace FeatureSlot
 
-variable {ι κ : Type*} {D : Finset ι} {S T : Set κ} {s t u : ι → FeatureSlot κ} {x : ι}
-  {v : κ}
+variable {ι κ : Type*} {D : Finset ι} {s : ι → FeatureSlot κ} {x : ι}
 
 /-- The caseless nominals of `D`: those without a value, whether unvalued or bearing no case. -/
 def caseless (D : Finset ι) (s : ι → FeatureSlot κ) : Finset ι :=
@@ -106,64 +148,6 @@ def unvaluedIn (D : Finset ι) (s : ι → FeatureSlot κ) : Finset ι :=
     unvaluedIn D (fun x ↦ (s x).map g) = unvaluedIn D s := by
   ext; simp
 
-/-- `t` extends `s` by values in `S`: each slot is as in `s`, or was unvalued there and is valued in
-`t` with a value in `S`. -/
-def Extends (S : Set κ) (s t : ι → FeatureSlot κ) : Prop :=
-  ∀ x, s x = t x ∨ s x = .unvalued ∧ ∃ v ∈ S, t x = .valued v
-
-namespace Extends
-
-@[refl] protected theorem refl (s : ι → FeatureSlot κ) : Extends S s s := fun _ ↦ .inl rfl
-
-theorem mono (hST : S ⊆ T) (h : Extends S s t) : Extends T s t :=
-  fun x ↦ (h x).imp_right fun ⟨hs, v, hv, ht⟩ ↦ ⟨hs, v, hST hv, ht⟩
-
-protected theorem trans (h₁ : Extends S s t) (h₂ : Extends S t u) : Extends S s u := fun x ↦ by
-  rcases h₁ x with e | ⟨hs, v, hv, ht⟩
-  · exact e ▸ h₂ x
-  · rcases h₂ x with e | ⟨ht', -⟩
-    · exact .inr ⟨hs, v, hv, e ▸ ht⟩
-    · simp [ht] at ht'
-
-/-- An extension is at least as valued. -/
-protected theorem le (h : Extends S s t) : s ≤ t := fun x ↦ by
-  rcases h x with e | ⟨hs, v, -, ht⟩
-  · exact e.le
-  · simp [hs, ht]
-
-/-- A nominal bears no case in an extension exactly when it bears none before. -/
-theorem eq_absent_iff (h : Extends S s t) : s x = .absent ↔ t x = .absent := by
-  rcases h x with e | ⟨hs, v, -, ht⟩ <;> simp_all
-
-/-- A value, once assigned, persists. -/
-theorem valued (h : Extends S s t) (hs : s x = .valued v) : t x = .valued v :=
-  FeatureSlot.valued_le_iff.1 (hs ▸ h.le x)
-
-/-- A nominal unvalued in the extension was unvalued before. -/
-theorem unvalued (h : Extends S s t) (ht : t x = .unvalued) : s x = .unvalued := by
-  rcases h x with e | ⟨hs, -⟩
-  · exact e.trans ht
-  · exact hs
-
-/-- A value of the extension was already assigned or lies in `S`. -/
-theorem of_valued (h : Extends S s t) (ht : t x = .valued v) : s x = .valued v ∨ v ∈ S := by
-  rcases h x with e | ⟨-, w, hw, ht'⟩
-  · exact .inl (e.trans ht)
-  · obtain rfl : v = w := FeatureSlot.valued.inj (ht.symm.trans ht')
-    exact .inr hw
-
-/-- A sequence of steps each extending by `S` extends by `S`. -/
-protected theorem foldl {γ : Type*}
-    {F : γ → (ι → FeatureSlot κ) → ι → FeatureSlot κ} :
-    ∀ (l : List γ), (∀ c ∈ l, ∀ s, Extends S s (F c s)) →
-      ∀ s : ι → FeatureSlot κ, Extends S s (l.foldl (fun s c ↦ F c s) s)
-  | [], _, s => .refl s
-  | c :: l, hF, s =>
-    (hF c List.mem_cons_self s).trans
-      (Extends.foldl l (fun c hc ↦ hF c (List.mem_cons_of_mem _ hc)) _)
-
-end Extends
-
 end FeatureSlot
 
 /-! ### Case rules -/
@@ -176,14 +160,25 @@ namespace CaseRule
 
 open FeatureSlot
 
-variable {ι κ : Type*} {D : Finset ι} {s : ι → FeatureSlot κ} {x : ι}
-
-/-- The values a rule can offer. -/
-def values (r : CaseRule κ) : Set κ := {v | ∃ a b, r a b = some v}
+variable {ι κ : Type*} {D : Finset ι} {s : ι → FeatureSlot κ} {x : ι} {v : κ}
 
 /-- The rule valuing with `vs` by rank: a nominal with `i` nominals above it takes the `i`th, so on
 a chain the highest takes the first and the next the second. -/
 def inOrder (vs : List κ) : CaseRule κ := fun a _ ↦ vs[a]?
+
+/-- The rule offering `o` to a nominal with a caseless nominal above it, the dependent case
+assigned downward of [marantz-1991]. -/
+def downward (o : Option κ) : CaseRule κ := fun a _ ↦ if 0 < a then o else none
+
+/-- The rule offering `o` to a nominal with a caseless nominal below it, the dependent case
+assigned upward of [marantz-1991]. -/
+def upward (o : Option κ) : CaseRule κ := fun _ b ↦ if 0 < b then o else none
+
+@[simp] theorem downward_apply (o : Option κ) (a b : ℕ) :
+    downward o a b = if 0 < a then o else none := rfl
+
+@[simp] theorem upward_apply (o : Option κ) (a b : ℕ) :
+    upward o a b = if 0 < b then o else none := rfl
 
 /-- The marking a rule gives the core roles, three of its cells: S alone in its domain, and A above
 P in theirs. -/
@@ -193,10 +188,13 @@ def marking (r : CaseRule κ) : ArgumentRole → Option κ
   | .P => r 1 0
   | .R | .T => none
 
-/-- The case array a rule gives `n` nominals, highest first: each takes what the rule says of those
-before it and those after it. -/
-def caseArray (r : CaseRule κ) (n : ℕ) : List (Option κ) :=
+/-- The case frame a rule gives a chain of `n` unvalued nominals, highest first: each takes what
+the rule says of those before it and those after it. -/
+def caseFrame (r : CaseRule κ) (n : ℕ) : List (Option κ) :=
   List.ofFn fun i : Fin n ↦ r i (n - 1 - i)
+
+@[simp] theorem length_caseFrame (r : CaseRule κ) (n : ℕ) : (r.caseFrame n).length = n :=
+  List.length_ofFn
 
 section Pass
 
@@ -229,6 +227,24 @@ theorem pass_of_notMem (hx : x ∉ D) : r.pass lt D s x = s x :=
 theorem pass_of_ne_unvalued (hs : s x ≠ .unvalued) : r.pass lt D s x = s x :=
   ite_eq_right fun h ↦ hs h.2
 
+/-- A value, once assigned, persists. -/
+theorem pass_of_valued (hs : s x = .valued v) : r.pass lt D s x = .valued v := by
+  rw [pass_of_ne_unvalued (by simp [hs]), hs]
+
+/-- A nominal bears no case after a pass exactly when it bore none before. -/
+@[simp] theorem pass_eq_absent_iff : r.pass lt D s x = .absent ↔ s x = .absent := by
+  by_cases h : x ∈ D ∧ s x = .unvalued
+  · simp [pass_of_mem h.1 h.2, h.2]
+  · rw [show r.pass lt D s x = s x from ite_eq_right h]
+
+/-- A pass is inflationary. -/
+theorem le_pass (r : CaseRule κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
+    s ≤ r.pass lt D s := fun x ↦ by
+  by_cases h : x ∈ D ∧ s x = .unvalued
+  · rw [pass_of_mem h.1 h.2, h.2]
+    exact FeatureSlot.unvalued_le_offer _
+  · exact (ite_eq_right h).ge
+
 theorem passUnvalued_of_mem (hx : x ∈ unvaluedIn D s) : r.passUnvalued lt D s x =
     .offer (r ((unvaluedIn D s).filter (lt · x)).card ((unvaluedIn D s).filter (lt x ·)).card) := by
   rw [passUnvalued, pass_of_mem hx (FeatureSlot.mem_unvaluedIn.1 hx).2,
@@ -237,6 +253,9 @@ theorem passUnvalued_of_mem (hx : x ∈ unvaluedIn D s) : r.passUnvalued lt D s 
 theorem passUnvalued_of_notMem (hx : x ∉ unvaluedIn D s) : r.passUnvalued lt D s x = s x :=
   pass_of_notMem hx
 
+theorem passUnvalued_of_valued (hs : s x = .valued v) : r.passUnvalued lt D s x = .valued v :=
+  pass_of_valued hs
+
 /-- A rule that offers nothing leaves the state as it is. -/
 theorem pass_of_forall_eq_none (hr : ∀ a b, r a b = none) : r.pass lt D s = s := by
   funext x
@@ -244,30 +263,28 @@ theorem pass_of_forall_eq_none (hr : ∀ a b, r a b = none) : r.pass lt D s = s 
   · rw [pass_of_mem h.1 h.2, hr, FeatureSlot.offer_none, h.2]
   · exact ite_eq_right h
 
-/-- A pass extends the state by what the rule can offer. -/
-theorem extends_pass (r : CaseRule κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
-    Extends r.values s (r.pass lt D s) := fun x ↦ by
+/-- A rule and then a rule offering `o` everywhere are one rule: the first where it offers a
+value, and `o` elsewhere. -/
+theorem pass_const_pass (r : CaseRule κ) (o : Option κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
+    pass lt (fun _ _ ↦ o) D (r.pass lt D s) = pass lt (fun a b ↦ (r a b).or o) D s := by
+  funext x
   by_cases h : x ∈ D ∧ s x = .unvalued
-  · rw [pass_of_mem h.1 h.2]
-    cases hr : r _ _ with
-    | none => exact .inl h.2
-    | some v => exact .inr ⟨h.2, v, ⟨_, _, hr⟩, rfl⟩
-  · exact .inl (ite_eq_right h).symm
-
-theorem extends_passUnvalued (r : CaseRule κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
-    Extends r.values s (r.passUnvalued lt D s) :=
-  extends_pass r _ s
-
-theorem extends_inOrder (vs : List κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
-    Extends {v | v ∈ vs} s ((inOrder vs).passUnvalued lt D s) :=
-  (extends_passUnvalued _ D s).mono fun _ hv ↦ by
-    obtain ⟨_, _, hw⟩ := hv
-    exact List.mem_of_getElem? hw
-
-/-- A pass is inflationary. -/
-theorem le_pass (r : CaseRule κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
-    s ≤ r.pass lt D s :=
-  (extends_pass r D s).le
+  · have hx := pass_of_mem (lt := lt) (r := r) h.1 h.2
+    rw [pass_of_mem (r := fun a b ↦ (r a b).or o) h.1 h.2]
+    cases hr : r ((caseless D s).filter (lt · x)).card ((caseless D s).filter (lt x ·)).card with
+    | some v =>
+      rw [hr] at hx
+      rw [pass_of_valued hx]
+      rfl
+    | none =>
+      rw [hr] at hx
+      rw [pass_of_mem h.1 hx]
+      rfl
+  · have hx : r.pass lt D s x = s x := ite_eq_right h
+    rw [show pass lt (fun a b ↦ (r a b).or o) D s x = s x from ite_eq_right h]
+    by_cases hD : x ∈ D
+    · rw [pass_of_ne_unvalued (by rw [hx]; exact fun e ↦ h ⟨hD, e⟩), hx]
+    · rw [pass_of_notMem hD, hx]
 
 /-- A pass commutes with renaming the values. -/
 theorem map_pass {κ' : Type*} (g : κ → κ') (r : CaseRule κ) (D : Finset ι)
@@ -275,68 +292,144 @@ theorem map_pass {κ' : Type*} (g : κ → κ') (r : CaseRule κ) (D : Finset ι
       pass lt (fun a b ↦ (r a b).map g) D (fun x ↦ (s x).map g) x := by
   by_cases h : x ∈ D ∧ s x = .unvalued <;> simp [pass, h]
 
+/-! ### Duality and domains -/
+
+section Domains
+
+variable {D' : Finset ι} {o : Option κ}
+
+/-- Reversing what stands above what is exchanging the two numbers a rule reads. -/
+theorem pass_swap (r : CaseRule κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
+    r.pass (fun x y ↦ lt y x) D s = pass lt (fun a b ↦ r b a) D s := rfl
+
+theorem value?_eq_none_of_pass (h : (r.pass lt D s x).value? = none) : (s x).value? = none := by
+  cases hs : s x with
+  | valued v => simp [pass_of_valued hs] at h
+  | _ => rfl
+
+theorem downward_pass_of_mem (hx : x ∈ D) (hs : s x = .unvalued) :
+    (downward o).pass lt D s x =
+      if ∃ y ∈ caseless D s, lt y x then .offer o else .unvalued := by
+  rw [pass_of_mem hx hs, downward]
+  simp only [card_pos, filter_nonempty_iff]
+  split_ifs <;> rfl
+
+/-- A downward rule absorbs an earlier pass of itself over a part of the domain closed under
+standing below: a derivation may run it domain by domain from the bottom. -/
+theorem downward_pass_downward_pass [IsTrans ι lt] (o : Option κ) (hD : D' ⊆ D)
+    (hlow : ∀ y ∈ D', ∀ x ∈ D, lt y x → x ∈ D') (s : ι → FeatureSlot κ) :
+    (downward o).pass lt D ((downward o).pass lt D' s) = (downward o).pass lt D s := by
+  rcases o with _ | c
+  · rw [pass_of_forall_eq_none (D := D') fun a b ↦ by simp [downward]]
+  funext x
+  by_cases hx : x ∈ D
+  swap
+  · rw [pass_of_notMem hx, pass_of_notMem hx, pass_of_notMem fun h ↦ hx (hD h)]
+  by_cases hs : s x = .unvalued
+  swap
+  · rw [pass_of_ne_unvalued (by rwa [pass_of_ne_unvalued hs]), pass_of_ne_unvalued hs,
+      pass_of_ne_unvalued hs]
+  by_cases hA : x ∈ D' ∧ ∃ y ∈ caseless D' s, lt y x
+  · obtain ⟨hx', y, hy, hyx⟩ := hA
+    have ht : (downward (some c)).pass lt D' s x = .valued c := by
+      rw [downward_pass_of_mem hx' hs, ite_eq_left ⟨y, hy, hyx⟩]
+      rfl
+    rw [pass_of_valued ht, downward_pass_of_mem hx hs,
+      ite_eq_left ⟨y, mem_caseless.2 ⟨hD (mem_caseless.1 hy).1, (mem_caseless.1 hy).2⟩, hyx⟩]
+    rfl
+  · have ht : (downward (some c)).pass lt D' s x = .unvalued := by
+      by_cases hx' : x ∈ D'
+      · rw [downward_pass_of_mem hx' hs, ite_eq_right fun h ↦ hA ⟨hx', h⟩]
+      · rw [pass_of_notMem hx', hs]
+    rw [downward_pass_of_mem hx ht, downward_pass_of_mem hx hs]
+    refine if_congr ⟨fun ⟨y, hy, hyx⟩ ↦ ⟨y, mem_caseless.2 ⟨(mem_caseless.1 hy).1,
+      value?_eq_none_of_pass (mem_caseless.1 hy).2⟩, hyx⟩, fun ⟨y, hy, hyx⟩ ↦ ?_⟩ rfl rfl
+    obtain ⟨hyD, hys⟩ := mem_caseless.1 hy
+    by_cases hty : ((downward (some c)).pass lt D' s y).value? = none
+    · exact ⟨y, mem_caseless.2 ⟨hyD, hty⟩, hyx⟩
+    · have hy' : y ∈ D' ∧ s y = .unvalued := by
+        by_contra h
+        exact hty ((show (downward (some c)).pass lt D' s y = s y from ite_eq_right h) ▸ hys)
+      rw [downward_pass_of_mem hy'.1 hy'.2] at hty
+      split_ifs at hty with hz
+      · obtain ⟨z, hz, hzy⟩ := hz
+        exact absurd ⟨hlow y hy'.1 x hx hyx, z, hz, _root_.trans hzy hyx⟩ hA
+      · exact absurd rfl hty
+
+/-- An upward rule absorbs an earlier pass of itself over a part of the domain closed under
+standing above: a derivation may run it domain by domain from the top. -/
+theorem upward_pass_upward_pass [IsTrans ι lt] (o : Option κ) (hD : D' ⊆ D)
+    (hup : ∀ y ∈ D', ∀ x ∈ D, lt x y → x ∈ D') (s : ι → FeatureSlot κ) :
+    (upward o).pass lt D ((upward o).pass lt D' s) = (upward o).pass lt D s :=
+  haveI : IsTrans ι fun x y ↦ lt y x := ⟨fun _ _ _ h₁ h₂ ↦ _root_.trans h₂ h₁⟩
+  downward_pass_downward_pass (lt := fun x y ↦ lt y x) o hD hup s
+end Domains
+
 /-! ### Chains -/
 
-variable [Std.Asymm lt]
+variable [Std.Asymm lt] {xs : List ι} {i : ℕ}
 
-/-- In a list ordered by `lt`, the number of members above one is its position. -/
-theorem card_filter_lt_getElem : ∀ {G : List ι}, G.Pairwise lt → ∀ (i : ℕ) (hi : i < G.length),
-    (G.toFinset.filter (lt · G[i])).card = i
-  | [], _, _, hi => absurd hi (by simp)
-  | g :: G, hG, 0, _ => by
-    obtain ⟨hg, -⟩ := List.pairwise_cons.1 hG
-    refine Finset.card_eq_zero.2 (Finset.filter_eq_empty_iff.2 fun y hy hyg ↦ ?_)
-    rcases List.mem_cons.1 (List.mem_toFinset.1 hy) with rfl | hy
-    · exact asymm hyg hyg
-    · exact asymm hyg (hg y hy)
-  | g :: G, hG, i + 1, hi => by
-    obtain ⟨hg, hG⟩ := List.pairwise_cons.1 hG
-    have hi' : i < G.length := Nat.lt_of_succ_lt_succ hi
-    have hnot : g ∉ G.toFinset.filter (lt · G[i]) := fun h ↦ by
-      have hm := List.mem_toFinset.1 (Finset.mem_filter.1 h).1
-      exact asymm (hg g hm) (hg g hm)
-    simp only [List.toFinset_cons, List.getElem_cons_succ, Finset.filter_insert,
-      hg _ (List.getElem_mem hi'), ↓reduceIte, Finset.card_insert_of_notMem hnot,
-      card_filter_lt_getElem hG i hi']
+/-- On a list ordered by `lt`, an unvalued nominal takes what the rule says of the caseless
+nominals before it and after it. -/
+theorem pass_getElem (r : CaseRule κ) (hxs : xs.Pairwise lt) (hi : i < xs.length)
+    (hs : s xs[i] = .unvalued) : r.pass lt xs.toFinset s xs[i] =
+      .offer (r ((xs.take i).countP fun y ↦ (s y).value? = none)
+        ((xs.drop (i + 1)).countP fun y ↦ (s y).value? = none)) := by
+  rw [pass_of_mem (List.mem_toFinset.2 (List.getElem_mem hi)) hs, caseless,
+    hxs.card_filter_rel_getElem _ hi, hxs.card_filter_getElem_rel _ hi]
 
-/-- In a list ordered by `lt`, the number of members below one is the number after it. -/
-theorem card_filter_getElem_lt : ∀ {G : List ι}, G.Pairwise lt → ∀ (i : ℕ) (hi : i < G.length),
-    (G.toFinset.filter (lt G[i] ·)).card = G.length - 1 - i
-  | [], _, _, hi => absurd hi (by simp)
-  | g :: G, hG, 0, _ => by
-    obtain ⟨hg, hG'⟩ := List.pairwise_cons.1 hG
-    have hnd : G.Nodup := List.Pairwise.imp (fun {a b} (h : lt a b) ↦ by
-      rintro rfl
-      exact asymm h h) hG'
-    have hself : ¬ lt g g := fun h ↦ asymm h h
-    simp only [List.toFinset_cons, List.getElem_cons_zero, Finset.filter_insert, hself, ↓reduceIte,
-      Finset.filter_true_of_mem fun y hy ↦ hg y (List.mem_toFinset.1 hy),
-      List.toFinset_card_of_nodup hnd, List.length_cons, Nat.add_sub_cancel, Nat.sub_zero]
-  | g :: G, hG, i + 1, hi => by
-    obtain ⟨hg, hG⟩ := List.pairwise_cons.1 hG
-    have hi' : i < G.length := Nat.lt_of_succ_lt_succ hi
-    have hnot : ¬ lt G[i] g := fun h ↦ asymm h (hg _ (List.getElem_mem hi'))
-    simp only [List.toFinset_cons, List.getElem_cons_succ, Finset.filter_insert, hnot, ↓reduceIte,
-      card_filter_getElem_lt hG i hi', List.length_cons]
-    omega
+/-- On a list ordered by `lt`, a pass over the unvalued nominals gives one of them what the rule
+says of the unvalued nominals before it and after it. -/
+theorem passUnvalued_getElem (r : CaseRule κ) (hxs : xs.Pairwise lt) (hi : i < xs.length)
+    (hs : s xs[i] = .unvalued) : r.passUnvalued lt xs.toFinset s xs[i] =
+      .offer (r ((xs.take i).countP fun y ↦ s y = .unvalued)
+        ((xs.drop (i + 1)).countP fun y ↦ s y = .unvalued)) := by
+  rw [passUnvalued_of_mem (mem_unvaluedIn.2 ⟨List.mem_toFinset.2 (List.getElem_mem hi), hs⟩),
+    unvaluedIn, hxs.card_filter_rel_getElem _ hi, hxs.card_filter_getElem_rel _ hi]
 
-/-- On a chain, a pass over the unvalued nominals is lookup by rank: the one with `i` above it, and
-so all the rest below it, takes what the rule says of those two numbers. -/
-theorem passUnvalued_getElem (r : CaseRule κ) {G : List ι} (hG : G.Pairwise lt)
-    (hD : unvaluedIn D s = G.toFinset) (i : ℕ) (hi : i < G.length) :
-    r.passUnvalued lt D s G[i] = .offer (r i (G.length - 1 - i)) := by
-  have hmem : G[i] ∈ unvaluedIn D s := hD ▸ List.mem_toFinset.2 (List.getElem_mem hi)
-  rw [passUnvalued_of_mem hmem, hD, card_filter_lt_getElem hG i hi, card_filter_getElem_lt hG i hi]
-
-/-- On a chain, the values of a pass over the unvalued nominals are the rule's case array. -/
-theorem map_value?_passUnvalued (r : CaseRule κ) {G : List ι} (hG : G.Pairwise lt)
-    (hD : unvaluedIn D s = G.toFinset) :
-    G.map (fun x ↦ (r.passUnvalued lt D s x).value?) = r.caseArray G.length := by
-  refine List.ext_getElem (by simp [caseArray]) fun i h₁ h₂ ↦ ?_
-  have hi : i < G.length := by simpa using h₁
-  simp [caseArray, passUnvalued_getElem r hG hD i hi]
+/-- On a chain of unvalued nominals, the values of a pass are the rule's case frame. -/
+theorem map_value?_pass (r : CaseRule κ) (hxs : xs.Pairwise lt)
+    (hs : ∀ x ∈ xs, s x = .unvalued) :
+    xs.map (fun x ↦ (r.pass lt xs.toFinset s x).value?) = r.caseFrame xs.length := by
+  refine List.ext_getElem (by simp) fun i h₁ h₂ ↦ ?_
+  have hi : i < xs.length := by simpa using h₁
+  have hc (l : List ι) (hl : ∀ x ∈ l, x ∈ xs) :
+      l.countP (fun y ↦ (s y).value? = none) = l.length :=
+    List.countP_eq_length.2 fun x hx ↦ by simp [hs x (hl x hx)]
+  simp only [List.getElem_map, pass_getElem r hxs hi (hs _ (List.getElem_mem hi)),
+    hc _ fun _ ↦ List.mem_of_mem_take, hc _ fun _ ↦ List.mem_of_mem_drop, caseFrame,
+    FeatureSlot.value?_offer, List.getElem_ofFn, List.length_take, List.length_drop]
+  congr 1 <;> omega
 
 end Pass
+
+/-! ### Positions -/
+
+section Fin
+
+variable {κ : Type*} {n : ℕ} (r : CaseRule κ) (s : Fin n → FeatureSlot κ) (i : Fin n)
+
+/-- Over the positions `Fin n`, an unvalued nominal takes what the rule says of the caseless slots
+before its own and after it. -/
+theorem pass_fin (hs : s i = .unvalued) : r.pass (· < ·) univ s i =
+    .offer (r (((List.ofFn s).take i).countP (·.value? = none))
+      (((List.ofFn s).drop (i + 1)).countP (·.value? = none))) := by
+  have h := pass_getElem (s := s) r (List.pairwise_lt_finRange n) (i := i) (by simp)
+    (by simpa using hs)
+  simpa [List.ofFn_eq_map, ← List.map_take, ← List.map_drop, List.countP_map,
+    Function.comp_def] using h
+
+/-- Over the positions `Fin n`, a pass over the unvalued nominals gives one of them what the rule
+says of the unvalued slots before its own and after it. -/
+theorem passUnvalued_fin (hs : s i = .unvalued) : r.passUnvalued (· < ·) univ s i =
+    .offer (r (((List.ofFn s).take i).countP (· = .unvalued))
+      (((List.ofFn s).drop (i + 1)).countP (· = .unvalued))) := by
+  have h := passUnvalued_getElem (s := s) r (List.pairwise_lt_finRange n) (i := i) (by simp)
+    (by simpa using hs)
+  simpa [List.ofFn_eq_map, ← List.map_take, ← List.map_drop, List.countP_map,
+    Function.comp_def] using h
+
+end Fin
 
 /-- A pass is not monotone in the state whenever the rule offers something to a nominal with a
 caseless nominal above it that it does not offer one alone: valuing the higher nominal bleeds the

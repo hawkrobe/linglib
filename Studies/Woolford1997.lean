@@ -178,22 +178,6 @@ def assign (cs : List AbstractCase) (args : List (Option LexicalCase)) : List Ab
     entering args j = .unvalued ↔ args[j] = none := by
   rcases h : args[j] with _ | l <;> simp [entering, h]
 
-private theorem card_filter_lt_getElem {α : Type*} (q : α → Prop) [DecidablePred q] :
-    ∀ (l : List α) (i : ℕ),
-      (Finset.univ.filter fun j : Fin l.length ↦ j.val < i ∧ q l[j]).card = (l.take i).countP (q ·)
-  | [], _ => by simp
-  | _ :: _, 0 => by simp
-  | a :: l, i + 1 => by
-    change (Finset.univ.filter fun j : Fin (l.length + 1) ↦ j.val < i + 1 ∧ q (a :: l)[j]).card = _
-    rw [Fin.card_filter_univ_succ]
-    simp only [Fin.val_zero, Nat.zero_lt_succ, true_and, Fin.val_succ, Nat.add_lt_add_iff_right,
-      Fin.getElem_fin, List.getElem_cons_zero, List.getElem_cons_succ, List.take_succ_cons,
-      List.countP_cons, decide_eq_true_eq]
-    have ih := card_filter_lt_getElem q l i
-    simp only [Fin.getElem_fin] at ih
-    rw [ih]
-    split_ifs <;> rfl
-
 theorem getElem?_assign (cs : List AbstractCase) (args : List (Option LexicalCase)) (i : ℕ) :
     (assign cs args)[i]? = args[i]?.map
       (Option.elim · (cs.getD ((args.take i).count none) .acc) AbstractCase.lexical) := by
@@ -202,20 +186,15 @@ theorem getElem?_assign (cs : List AbstractCase) (args : List (Option LexicalCas
   · rw [List.getElem?_eq_getElem hi, Option.map_some]
     congr 1
     rcases ho : args[i] with _ | l
-    · have hs : entering args ⟨i, hi⟩ = .unvalued := entering_eq_unvalued_iff.2 ho
-      have hcard : ((FeatureSlot.unvaluedIn .univ (entering args)).filter
-          (· < (⟨i, hi⟩ : Fin args.length))).card = (args.take i).count none := by
-        rw [List.count, ← List.countP_congr (p := fun o ↦ decide (o = none)) (by simp),
-          ← card_filter_lt_getElem (· = none) args i]
-        congr 1
-        ext j
-        simp [Fin.lt_def, and_comm]
-      rw [CaseRule.passUnvalued_of_mem (FeatureSlot.mem_unvaluedIn.2 ⟨Finset.mem_univ _, hs⟩),
-        hcard]
-      simp only [CaseRule.inOrder, FeatureSlot.value?_offer, Option.elim_none]
-      rfl
-    · have hs : entering args ⟨i, hi⟩ = .valued (.lexical l) := by simp [entering, ho]
-      rw [CaseRule.passUnvalued_of_notMem (by simp [hs]), hs]
+    · rw [CaseRule.passUnvalued_fin _ _ _ (entering_eq_unvalued_iff.2 ho), show
+        List.ofFn (entering args) = args.map fun o ↦ .offer (o.map .lexical) from
+          List.ofFn_getElem_eq_map args fun o ↦ FeatureSlot.offer (o.map AbstractCase.lexical)]
+      simp only [CaseRule.inOrder, ← List.map_take, List.countP_map, FeatureSlot.value?_offer,
+        Option.elim_none, List.getD_eq_getElem?_getD, List.count]
+      congr 3
+      funext o
+      cases o <;> simp
+    · rw [CaseRule.passUnvalued_of_valued (v := .lexical l) (by simp [entering, ho])]
       rfl
   · simp [List.getElem?_eq_none_iff.2 (by omega : args.length ≤ i)]
 
@@ -843,7 +822,7 @@ def AbstractCase.dependentValue : AbstractCase → Option (Case × Case.Mechanis
 def ruleValues (r : Rules) (args : List (Option LexicalCase)) :
     List (Option (Case × Case.Mechanism)) :=
   List.ofFn fun i : Fin args.length ↦
-    (r.pass (· < ·) .univ
+    (r.toCaseRule.pass (· < ·) .univ
       (Case.lexical fun j : Fin args.length ↦ .offer (lexicalValue args[j])) i).value?
 
 theorem ruleValues_accusative (args : List (Option LexicalCase)) :
@@ -852,30 +831,26 @@ theorem ruleValues_accusative (args : List (Option LexicalCase)) :
   refine List.ext_getElem? fun i ↦ ?_
   rw [ruleValues, List.getElem?_ofFn, List.getElem?_map, getElem?_assign]
   split_ifs with hi
-  · let s (j : Fin args.length) :=
-      Case.lexical (fun j : Fin args.length ↦ .offer (lexicalValue args[j])) j
-    have hmem (z : Fin args.length) (hz : z ∈ FeatureSlot.caseless .univ s) : args[z] = none := by
-      simpa [s, lexicalValue] using hz
-    rw [List.getElem?_eq_getElem hi, Option.map_some, Option.map_some]
+  · rw [List.getElem?_eq_getElem hi, Option.map_some, Option.map_some]
     rcases ho : args[i] with _ | l
-    · have hs : s ⟨i, hi⟩ = .unvalued := by simp [s, Case.lexical, lexicalValue, ho]
-      by_cases h : none ∈ args.take i
-      · obtain ⟨j, hj, hjn⟩ := List.mem_take_iff_getElem.1 h
-        have hjl : j < args.length := by omega
-        have hji : j < i := by omega
-        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (List.count_pos_iff.2 h).ne'
-        rw [Rules.pass_low (y := ⟨j, hjl⟩) (Finset.mem_univ _) hs
-          (by simpa [s, lexicalValue] using hjn) hji (.inl rfl) rfl]
-        simp [hk, AbstractCase.dependentValue]
-      · rw [Rules.pass_unmarked (c := .nom) (Finset.mem_univ _) hs (fun z hz hzi ↦ h ?_) (.inl rfl)
-          rfl]
-        · simp [List.count_eq_zero.2 h, AbstractCase.dependentValue]
-        · exact List.mem_iff_getElem?.2 ⟨z, by
-            rw [List.getElem?_take_of_lt hzi, List.getElem?_eq_getElem z.2]
-            exact congrArg some (hmem z hz)⟩
-    · have hs : s ⟨i, hi⟩ = .valued ((AbstractCase.lexical l).label, .lexical) := by
-        simp [s, Case.lexical, lexicalValue, ho]
-      rw [Rules.pass_of_valued hs]
+    · have hc (l : List (Option LexicalCase)) : l.countP (fun o ↦
+          ((FeatureSlot.offer (lexicalValue o)).map (·, Case.Mechanism.lexical)).value? = none) =
+            l.count none := by
+        rw [List.count]
+        congr 1
+        funext o
+        cases o <;> simp [lexicalValue]
+      rw [CaseRule.pass_fin _ _ ⟨i, hi⟩ (by simp [Case.lexical, lexicalValue, ho]), show
+        List.ofFn (Case.lexical fun j : Fin args.length ↦ .offer (lexicalValue args[j])) =
+          args.map fun o ↦ (FeatureSlot.offer (lexicalValue o)).map (·, Case.Mechanism.lexical)
+        from List.ofFn_getElem_eq_map args fun o ↦
+          (FeatureSlot.offer (lexicalValue o)).map (·, Case.Mechanism.lexical)]
+      simp only [← List.map_take, ← List.map_drop, List.countP_map, Function.comp_def, hc]
+      rcases (args.take i).count none with _ | k <;>
+        simp [Rules.toCaseRule, Rules.dependent, Rules.elsewhere, Rules.ofAlignment,
+          AbstractCase.dependentValue]
+    · rw [CaseRule.pass_of_valued (v := ((AbstractCase.lexical l).label, .lexical))
+        (by simp [Case.lexical, lexicalValue, ho])]
       rfl
   · simp [List.getElem?_eq_none_iff.2 (by omega : args.length ≤ i)]
 
@@ -898,7 +873,7 @@ theorem countP_dependent_ruleValues (args : List (Option LexicalCase)) :
 -- the count alone does not single out the accusative rule: the ergative rule marks as many
 -- arguments, though not the same ones, so the theorem that says which is the stronger
 example :
-    (Rules.ofAlignment .ergative).toCaseRule.caseArray 3 =
+    (Rules.ofAlignment .ergative).toCaseRule.caseFrame 3 =
         [some (.erg, .dependent), some (.erg, .dependent), some (.abs, .unmarked)] ∧
       (maxAcc [none, none, none]).toNat = 2 := by
   decide
