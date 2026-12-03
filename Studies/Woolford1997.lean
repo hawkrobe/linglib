@@ -898,7 +898,7 @@ theorem countP_dependent_ruleValues (args : List (Option LexicalCase)) :
 -- the count alone does not single out the accusative rule: the ergative rule marks as many
 -- arguments, though not the same ones, so the theorem that says which is the stronger
 example :
-    (Rules.ofAlignment .ergative).toCaseRule.caseArray 3 =
+    (Rules.ofAlignment .ergative).toCaseRule.caseFrame 3 =
         [some (.erg, .dependent), some (.erg, .dependent), some (.abs, .unmarked)] ∧
       (maxAcc [none, none, none]).toNat = 2 := by
   decide

@@ -78,23 +78,6 @@ elsewhere case. -/
 def Rules.toCaseRule (r : Rules) : CaseRule (Case × Mechanism) :=
   fun a b ↦ (r.dependent a b).or (r.elsewhere a b)
 
-theorem Rules.of_mem_values_dependent {r : Rules} {v : Case × Mechanism}
-    (h : v ∈ r.dependent.values) : v.2 = .dependent ∧ (r.high = some v.1 ∨ r.low = some v.1) := by
-  obtain ⟨a, b, hv⟩ := h
-  obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.1 hv
-  refine ⟨rfl, ?_⟩
-  rcases Option.or_eq_some_iff.1 hc with hh | ⟨-, hl⟩
-  · split_ifs at hh
-    exact .inl hh
-  · split_ifs at hl
-    exact .inr hl
-
-theorem Rules.of_mem_values_elsewhere {r : Rules} {v : Case × Mechanism}
-    (h : v ∈ r.elsewhere.values) : v.2 = .unmarked ∧ r.unmarked = some v.1 := by
-  obtain ⟨_, _, hv⟩ := h
-  obtain ⟨c, hc, rfl⟩ := Option.map_eq_some_iff.1 hv
-  exact ⟨rfl, hc⟩
-
 section Pass
 
 variable [DecidableEq ι] (lt : ι → ι → Prop) [DecidableRel lt]
@@ -111,34 +94,13 @@ variable {lt} {r : Rules} {D : Finset ι} {s : ι → FeatureSlot (Case × Mecha
 
 /-- The hierarchy as one pass is the dependent rules, then the elsewhere case. -/
 theorem Rules.elsewhere_pass_dependent_pass :
-    r.elsewhere.pass lt D (r.dependent.pass lt D s) = r.pass lt D s := by
-  funext x
-  by_cases h : x ∈ D ∧ s x = .unvalued
-  · rw [Rules.pass, pass_of_mem h.1 h.2, Rules.toCaseRule]
-    cases hd : r.dependent ((caseless D s).filter (lt · x)).card
-        ((caseless D s).filter (lt x ·)).card with
-    | some v =>
-      rw [pass_of_ne_unvalued (by rw [pass_of_mem h.1 h.2, hd]; simp), pass_of_mem h.1 h.2, hd]
-      rfl
-    | none =>
-      have hu : r.dependent.pass lt D s x = .unvalued := by
-        rw [pass_of_mem h.1 h.2, hd]
-        rfl
-      rw [pass_of_mem h.1 hu]
-      rfl
-  · have h₁ : r.dependent.pass lt D s x = s x := ite_eq_right h
-    rw [Rules.pass, show CaseRule.pass lt r.toCaseRule D s x = s x from ite_eq_right h]
-    by_cases hD : x ∈ D
-    · rw [pass_of_ne_unvalued (by rw [h₁]; exact fun e ↦ h ⟨hD, e⟩), h₁]
-    · rw [pass_of_notMem hD, h₁]
-
-theorem Rules.extends_pass : Extends r.toCaseRule.values s (r.pass lt D s) :=
-  CaseRule.extends_pass _ D s
+    r.elsewhere.pass lt D (r.dependent.pass lt D s) = r.pass lt D s :=
+  pass_const_pass r.dependent _ D s
 
 /-- Lexical case is kept, so it bleeds the dependent rules. -/
 theorem Rules.pass_of_valued {v : Case × Mechanism} (hs : s x = .valued v) :
     r.pass lt D s x = .valued v :=
-  Rules.extends_pass.valued hs
+  CaseRule.pass_of_valued hs
 
 /-! ### What the dependent rules do -/
 
@@ -187,7 +149,7 @@ theorem Rules.pass_low (hx : x ∈ D) (hs : s x = .unvalued) (hy : y ∈ caseles
     (hhigh : r.high = none ∨ ∀ z ∈ caseless D s, ¬ lt x z) (hc : r.low = some c) :
     r.pass lt D s x = .valued (c, .dependent) := by
   rw [← Rules.elsewhere_pass_dependent_pass]
-  exact (CaseRule.extends_pass _ D _).valued (Rules.dependent_pass_low hx hs hy hyx hhigh hc)
+  exact CaseRule.pass_of_valued (Rules.dependent_pass_low hx hs hy hyx hhigh hc)
 
 /-- The highest caseless NP, with none below it that the high rule could mark it for, takes the
 elsewhere case. -/

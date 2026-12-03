@@ -45,8 +45,8 @@ argument tested is assigned SUBJ.
   experiencers here, nor for *abhören*, whose roles follow *biðja*'s.
 * An association is an injective map from the arguments to the functions, functional
   uniqueness being injectivity. Default case marking is `CaseRule.inOrder` on the
-  arguments listed highest function first, so the persistence of idiosyncratic case is
-  `FeatureSlot.Extends`.
+  arguments listed highest function first, and a pass keeps a case already valued, which is the
+  persistence of idiosyncratic case.
 * Principle (61a) fixes no order among the objects, which gives *gefa* its two associations
   (63); it is read as giving SUBJ to the first role the language-specific principle leaves free,
   the order of the thematic structures in (58), (60) and (63).
@@ -189,13 +189,9 @@ not yet valued takes the nominative and the next the accusative. -/
 def defaultCase : ι → FeatureSlot C :=
   (CaseRule.inOrder [P.nom, P.acc]).passUnvalued lt D s
 
-theorem extends_defaultCase :
-    FeatureSlot.Extends {c | c ∈ [P.nom, P.acc]} s (P.defaultCase lt D s) :=
-  CaseRule.extends_inOrder _ D s
-
 theorem defaultCase_of_valued {x : ι} {c : C} (hs : s x = .valued c) :
     P.defaultCase lt D s x = .valued c :=
-  (P.extends_defaultCase lt D s).valued hs
+  CaseRule.passUnvalued_of_valued hs
 
 end DefaultCase
 
