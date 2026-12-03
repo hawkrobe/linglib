@@ -8,7 +8,6 @@ module
 public import Linglib.Core.Computability.Definite
 public import Linglib.Core.Computability.StarFree
 public import Linglib.Core.Data.List.Infix
-public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Locally testable languages
@@ -21,10 +20,9 @@ language or both outside it.
 
 The congruences refine one another as `k` grows, so the locally `k`-testable languages grow with
 `k`. A window of length `k` never spans a whole copy of a word `x` of length at least `k - 1`, so
-the congruence cannot tell `x ++ s ++ x ++ s ++ x` from `x ++ s ++ x`, nor `x ++ s ++ x ++ t ++ x`
-from `x ++ t ++ x ++ s ++ x`. A locally testable language therefore cannot count the occurrences
-of a letter: the words with exactly one occurrence of a given letter are not locally `k`-testable
-for any `k`.
+the congruence cannot tell `x ++ s ++ x ++ s ++ x` from `x ++ s ++ x`. A locally testable language
+therefore cannot count the occurrences of a letter: the words with exactly one occurrence of a
+given letter are not locally `k`-testable for any `k`.
 
 ## Main definitions
 
@@ -40,18 +38,14 @@ for any `k`.
   the same `k`-test vector.
 * `kTestCon_antitone`: words with the same `k`-test vector have the same `j`-test vector for
   `j ≤ k`.
-* `List.kTestVector_local_idem`, `List.kTestVector_local_comm`: for `x` of length at least `k - 1`,
-  the words `x ++ s ++ x ++ s ++ x` and `x ++ s ++ x` have the same `k`-test vector, and so do
-  `x ++ s ++ x ++ t ++ x` and `x ++ t ++ x ++ s ++ x`.
+* `List.kTestVector_local_idem`: for `x` of length at least `k - 1`, the words
+  `x ++ s ++ x ++ s ++ x` and `x ++ s ++ x` have the same `k`-test vector.
 * `Language.isLocallyTestable_iff_mem_languages`: the locally `k`-testable languages are those
   saturated by `kTestCon α k`.
 * `Language.IsLocallyTestable.mono`: a locally `k`-testable language is locally `k'`-testable for
   `k ≤ k'`.
 * `Language.IsLocallyTestable.isStarFree`: over a finite alphabet, locally testable languages are
   star-free, and with them the generalized definite and the finite or cofinite languages.
-* `Language.IsLocallyTestable.leftQuotient`, `Language.IsLocallyTestable.rightQuotient`,
-  `Language.IsLocallyTestable.preimage_map`: closure under quotients and under inverse images of
-  letter-to-letter maps.
 * `Language.not_isLocallyTestable_setOf_count_eq_one`: over an alphabet with two letters, the
   words with exactly one occurrence of a given letter are not locally `k`-testable.
 * `Language.isStarFree_setOf_infix`: the words containing a given factor form a star-free
@@ -186,20 +180,6 @@ theorem kTestVector_local_idem (hx : k ≤ x.length + 1) (s : List α) :
   rw [show x ++ s ++ x ++ s ++ x = x ++ s ++ x ++ (s ++ x) by simp, kTestVector_append_append hx]
   simp [kTestVector, append_assoc]
 
-/-- Between copies of a word `x` of length at least `k - 1`, exchanging `s` and `t` does not
-change the `k`-test vector. -/
-theorem kTestVector_local_comm (hx : k ≤ x.length + 1) (s t : List α) :
-    (x ++ s ++ x ++ t ++ x).kTestVector k = (x ++ t ++ x ++ s ++ x).kTestVector k := by
-  rw [show x ++ s ++ x ++ t ++ x = x ++ s ++ x ++ (t ++ x) by simp,
-    show x ++ t ++ x ++ s ++ x = x ++ t ++ x ++ (s ++ x) by simp,
-    kTestVector_append_append hx, kTestVector_append_append hx]
-  refine Prod.ext ?_ (Prod.ext ?_ ?_)
-  · simp only [append_assoc]
-    rw [take_append_of_le_length (by omega), take_append_of_le_length (by omega)]
-  · simp only [append_assoc, or_comm]
-  · simp only [← append_assoc]
-    rw [rtake_append_of_le_length (by omega), rtake_append_of_le_length (by omega)]
-
 theorem finite_range_kTestVector [Finite α] (k : ℕ) :
     (Set.range (kTestVector (α := α) k)).Finite :=
   ((finite_range_take (k - 1)).prod <| (List.finite_length_eq α k).finite_subsets.prod
@@ -262,19 +242,6 @@ theorem IsLocallyTestable.sup (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTest
 theorem isLocallyTestable_setOf_factors (k : ℕ) (P : Set (Set (List α))) :
     IsLocallyTestable {w | {f | f <:+: w ∧ f.length = k} ∈ P} k :=
   fun _ _ e ↦ (congrArg (fun p ↦ p.2.1 ∈ P) e).to_iff
-
-theorem IsLocallyTestable.leftQuotient (h : L.IsLocallyTestable k) (u : List α) :
-    (L.leftQuotient u).IsLocallyTestable k :=
-  fun _ _ e ↦ h (List.kTestVector_append_congr rfl e)
-
-theorem IsLocallyTestable.rightQuotient (h : L.IsLocallyTestable k) (u : List α) :
-    (L.rightQuotient u).IsLocallyTestable k :=
-  fun _ _ e ↦ h (List.kTestVector_append_congr e rfl)
-
-/-- Locally testable languages are closed under inverse images of letter-to-letter maps. -/
-theorem IsLocallyTestable.preimage_map {L : Language β} (h : L.IsLocallyTestable k) (g : α → β) :
-    IsLocallyTestable (List.map g ⁻¹' L) k :=
-  fun _ _ e ↦ h (by rw [List.kTestVector_map, List.kTestVector_map, e])
 
 /-- Over a finite alphabet locally testable languages are star-free. -/
 theorem IsLocallyTestable.isStarFree [Finite α] (h : L.IsLocallyTestable k) : L.IsStarFree :=
