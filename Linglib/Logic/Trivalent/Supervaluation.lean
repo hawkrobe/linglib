@@ -188,6 +188,24 @@ theorem supervaluationOn_kLE_exists (hs : s.Nonempty) :
     ofProp_eq_false_iff]
   exact ⟨fun h ↦ hs.imp fun a ha ↦ ⟨ha, h a ha⟩, fun ⟨_, h⟩ ⟨a, ha, hP⟩ ↦ h a ha hP⟩
 
+open Bilattice in
+/-- Over a nonempty set, a value is below the supervaluation in the knowledge order exactly when it
+is below the classical value at every member. -/
+theorem kLE_supervaluationOn_iff [DecidablePred P] (hs : s.Nonempty) {x : Trivalent} :
+    x ≤ₖ supervaluationOn s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
+  simp only [kLE_iff_eq_true_imp_eq_false_imp, supervaluationOn_eq_true_iff,
+    supervaluationOn_eq_false_iff, ofProp_eq_true_iff, ofProp_eq_false_iff]
+  exact ⟨fun h a ha ↦ ⟨fun ht ↦ h.1 ht a ha, fun hf ↦ (h.2 hf).2 a ha⟩,
+    fun h ↦ ⟨fun ht a ha ↦ (h a ha).1 ht, fun hf ↦ ⟨hs, fun a ha ↦ (h a ha).2 hf⟩⟩⟩
+
+open Bilattice in
+/-- Supervaluation over a smaller nonempty set has at least as much information. -/
+theorem supervaluationOn_kLE_supervaluationOn {t : Set α} (h : t ⊆ s) (ht : t.Nonempty) :
+    supervaluationOn s P ≤ₖ supervaluationOn t P := by
+  classical
+  exact (kLE_supervaluationOn_iff ht).2 fun a ha ↦
+    (kLE_supervaluationOn_iff (ht.mono h)).1 (kLE_refl _) a (h ha)
+
 /-- Over a nonempty set, a supervaluation is undefined exactly where the universal and the
 existential quantification differ. -/
 theorem supervaluationOn_eq_undefined_iff_not_forall_iff_exists (hs : s.Nonempty) :

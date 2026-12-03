@@ -459,13 +459,6 @@ theorem interval_le_interval {A A' : U → Trivalent} :
   exact ⟨fun h u ↦ ⟨fun ht ↦ h.1 ht, fun hf ↦ by_contra fun hn ↦ h.2 hn hf⟩,
     fun h ↦ ⟨fun u hu ↦ (h u).1 hu, fun u hu hn ↦ hu ((h u).2 hn)⟩⟩
 
-/-- Supervaluation over a smaller nonempty set has at least as much information. -/
-theorem supervaluationOn_kLE_supervaluationOn {α : Type*} {s t : Set α} {P : α → Prop}
-    (h : t ⊆ s) (ht : t.Nonempty) : supervaluationOn s P ≤ₖ supervaluationOn t P := by
-  simp only [kLE_iff_eq_true_imp_eq_false_imp, supervaluationOn_eq_true_iff,
-    supervaluationOn_eq_false_iff]
-  exact ⟨fun hs a ha ↦ hs a (h ha), fun hs ↦ ⟨ht, fun a ha ↦ hs.2 a (h ha)⟩⟩
-
 /-- The deployment of a quantifier agrees with the quantifier on two-valued predicates. -/
 theorem isExtensionOf_deployQuantifier (Q : Set U → Prop) : IsExtensionOf Q (deployQuantifier Q) :=
   fun R ↦ by classical exact deployQuantifier_ofProp Q R
@@ -483,15 +476,11 @@ regular extension has the deployed value wherever it is defined. -/
 theorem IsRegular.kLE_deployQuantifier (hT : IsRegular T) (hQ : IsExtensionOf Q T)
     (A : U → Trivalent) : T A ≤ₖ deployQuantifier Q A := by
   classical
-  have key (X : Set U) (hX : X ∈ Trivalent.interval A) : T A ≤ₖ ofProp (Q X) := by
-    have h := hT (A := A) (A' := fun u ↦ ofProp (u ∈ X))
-      (interval_le_interval.1 (by rw [interval_ofProp]; exact hX))
-    rwa [hQ X] at h
-  simp only [kLE_iff_eq_true_imp_eq_false_imp] at key ⊢
-  rw [deployQuantifier_eq_supervaluationOn, supervaluationOn_eq_true_iff,
-    supervaluationOn_eq_false_iff]
-  exact ⟨fun ht X hX ↦ ofProp_eq_true_iff.1 ((key X hX).1 ht), fun hf ↦
-    ⟨(Trivalent.interval A).coe_nonempty, fun X hX ↦ ofProp_eq_false_iff.1 ((key X hX).2 hf)⟩⟩
+  rw [deployQuantifier_eq_supervaluationOn]
+  refine (kLE_supervaluationOn_iff (Trivalent.interval A).coe_nonempty).2 fun X hX ↦ ?_
+  have h := hT (A := A) (A' := fun u ↦ ofProp (u ∈ X))
+    (interval_le_interval.1 (by rw [interval_ofProp]; exact hX))
+  rwa [hQ X] at h
 
 /-- The Weak Kleene universal quantifier is regular. -/
 theorem isRegular_forallWeak : IsRegular (forallWeak (ι := U)) := fun A A' h ↦ by
