@@ -5,143 +5,113 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Order.Hom.Basic
 public import Linglib.Core.Data.Part
 
 /-!
-# Tonal root nodes and subtonal features
+# Tonal root nodes
 
-Tone is paradigmatic: a **tonal root node** (TRN) bundles the two subtonal features
-`[±upper]` (which register half) and `[±raised]` (which target within it) of [yip-1980] and
-[pulleyblank-1986], each possibly unspecified, and links to a tone-bearing unit. Following
-[lionnet-2022], both are paradigmatic targets. `[±upper]` is Yip's and Pulleyblank's register
-feature, a choice of register half; the register features `h` and `l` of [snider-1999], which
-shift the register relative to the preceding one, are syntagmatic and a different object,
-`Tone.RegisterFeature` in `Tone/Register.lean`. The register-only systems of [lionnet-2025]
-have register features and no TRN.
+A tonal root node stands for one level tone. It has a value, or none, for each of two binary
+features: [upper], which divides the pitch range into an upper and a lower register, and
+[raised], which divides each register into a higher and a lower tone. The four full
+specifications are four tone heights. Root nodes are ordered by extension: `t ≤ t'` when `t'`
+has every value that `t` has, so the node with no values is the least and the four heights are
+the maximal ones.
 
 ## Main definitions
 
-* `Subtonal`, `TRN` — the two feature dimensions and the root node; `TRN.bundleEquiv`
-  identifies a root node with its feature bundle `Subtonal → Option Bool`, and root nodes are
-  ordered by subsumption of their bundles, `TRN.empty` least.
-* `TRN.H`, `TRN.M`, `TRN.L`, `TRN.superHigh` — the four full specifications;
-  `TRN.empty` — the unspecified node.
-* `TRN.assimilate`, `TRN.merge`, `TRN.dock` — the feature operations, through the bundle.
+* `Tone.TRN`: a tonal root node.
+* `Tone.TRN.superHigh`, `Tone.TRN.H`, `Tone.TRN.M`, `Tone.TRN.L`: the four tone heights.
+* `Tone.TRN.toProdHom`: the embedding of root nodes into pairs of partial values, which induces
+  their order.
+
+## Implementation notes
+
+The heights are named as a system of four level tones is transcribed, the three lower ones as
+high, mid and low. Which specification a tone of a given language has is an analysis of that
+language: a system of three tones lacks one of the four heights, and each choice of the missing
+one is a different analysis. Laal's is the one that lacks `superHigh`.
+
+A root node holds its feature values. A feature that two nodes share after spreading is two
+equal values here, not one feature linked to both.
+
+[upper] is a choice of register. The register features of register tier theory, which shift the
+register relative to the one before, are a different object and are not defined here.
 
 ## References
 
 * [yip-1980]
 * [pulleyblank-1986]
-* [lionnet-2022]
 * [snider-1999]
-* [lionnet-2025]
-* [goldsmith-1976]
+* [lionnet-2022]
 -/
 
 @[expose] public section
 
 namespace Tone
 
-/-- The two subtonal feature dimensions ([lionnet-2022] ex. 51, after [yip-1980],
-[pulleyblank-1986]): `upper`, which register half; `raised`, which target within it. A
-value is `some true` (`+`), `some false` (`-`), or `none` (unspecified). -/
-inductive Subtonal where
-  | upper
-  | raised
-  deriving DecidableEq, Repr, Inhabited
-
-/-- A **tonal root node**: a `[±upper]` and a `[±raised]` value, each possibly unspecified.
-A structure rather than the bundle `Subtonal → Option Bool`, so that `DecidableEq` derives
-and literals reduce; `TRN.bundleEquiv` is the bundle view. -/
+/-- A tonal root node has a value `+` (`some true`), `−` (`some false`) or none for each of the
+register feature [upper] of [yip-1980] and the feature [raised], [pulleyblank-1986]'s name for
+her [high]. The root node is [snider-1999]'s. -/
 structure TRN where
+  /-- The value for [upper], `+` in the upper register. -/
   upper : Option Bool
+  /-- The value for [raised], `+` for the higher tone of its register. -/
   raised : Option Bool
   deriving DecidableEq, Repr, Inhabited
 
 namespace TRN
 
-/-- The fully unspecified node. -/
+variable {t t' : TRN}
+
+/-- The node with no feature values. -/
 @[match_pattern] def empty : TRN := ⟨none, none⟩
 
-/-- High, `[+upper, -raised]` ([lionnet-2022] ex. 51). -/
-@[match_pattern] def H : TRN := ⟨some true, some false⟩
-
-/-- Mid, `[-upper, +raised]` ([lionnet-2022] ex. 51). -/
-@[match_pattern] def M : TRN := ⟨some false, some true⟩
-
-/-- Low, `[-upper, -raised]` ([lionnet-2022] ex. 51). -/
-@[match_pattern] def L : TRN := ⟨some false, some false⟩
-
-/-- The fourth specification `[+upper, +raised]`: the gap of Laal's three-tone system
-([lionnet-2022] ex. 51). -/
+/-- `[+upper, +raised]`, the highest of the four tone heights ([lionnet-2022] ex. 1), which
+Laal lacks (ex. 51). -/
 @[match_pattern] def superHigh : TRN := ⟨some true, some true⟩
 
-/-- The feature bundle of a node. -/
-def toBundle (t : TRN) : Subtonal → Option Bool
-  | .upper => t.upper
-  | .raised => t.raised
+/-- High, `[+upper, -raised]` ([lionnet-2022] ex. 1 and, for Laal, ex. 51). -/
+@[match_pattern] def H : TRN := ⟨some true, some false⟩
 
-/-- The node of a feature bundle. -/
-def ofBundle (b : Subtonal → Option Bool) : TRN := ⟨b .upper, b .raised⟩
+/-- Mid, `[-upper, +raised]` ([lionnet-2022] ex. 1 and, for Laal, ex. 51). -/
+@[match_pattern] def M : TRN := ⟨some false, some true⟩
 
-@[simp] theorem toBundle_upper (t : TRN) : t.toBundle .upper = t.upper := rfl
+/-- Low, `[-upper, -raised]` ([lionnet-2022] ex. 1 and, for Laal, ex. 51). -/
+@[match_pattern] def L : TRN := ⟨some false, some false⟩
 
-@[simp] theorem toBundle_raised (t : TRN) : t.toBundle .raised = t.raised := rfl
+/-! ### Extension -/
 
-@[simp] theorem ofBundle_toBundle (t : TRN) : ofBundle t.toBundle = t := rfl
+/-- The two feature values of a node as partial values, the injection that induces the order on
+root nodes. -/
+def toProd (t : TRN) : Part Bool × Part Bool := (t.upper, t.raised)
 
-@[simp] theorem toBundle_ofBundle (b : Subtonal → Option Bool) : (ofBundle b).toBundle = b := by
-  funext f; cases f <;> rfl
+theorem toProd_injective : Function.Injective toProd := fun ⟨_, _⟩ ⟨_, _⟩ h ↦ by
+  rw [TRN.mk.injEq]
+  exact ⟨Part.ofOption_injective (congrArg Prod.fst h),
+    Part.ofOption_injective (congrArg Prod.snd h)⟩
 
-/-- A root node is its feature bundle. -/
-def bundleEquiv : TRN ≃ (Subtonal → Option Bool) where
-  toFun := toBundle
-  invFun := ofBundle
-  left_inv := ofBundle_toBundle
-  right_inv := toBundle_ofBundle
+/-- Root nodes are ordered by extension: `t ≤ t'` when `t'` has every feature value that `t`
+has. -/
+instance : PartialOrder TRN := .lift toProd toProd_injective
 
-/-- Root nodes are ordered by subsumption, the order of their bundles as descriptions: `t ≤ t'`
-when `t'` has every feature value that `t` specifies. -/
-instance : PartialOrder TRN :=
-  PartialOrder.lift (fun t f ↦ (t.toBundle f : Part Bool)) fun _ _ h ↦
-    bundleEquiv.injective (funext fun f ↦ Part.ofOption_injective (congrFun h f))
-
-theorem le_iff {t t' : TRN} :
+theorem le_iff :
     t ≤ t' ↔ (t.upper : Part Bool) ≤ t'.upper ∧ (t.raised : Part Bool) ≤ t'.raised :=
-  ⟨fun h ↦ ⟨h .upper, h .raised⟩, fun h f ↦ by cases f; exacts [h.1, h.2]⟩
+  Iff.rfl
 
 instance : DecidableLE TRN := fun _ _ ↦ decidable_of_iff _ le_iff.symm
 
-/-- The unspecified node is the least. -/
+/-- `toProd` as an order embedding. -/
+@[simps!] def toProdHom : TRN ↪o Part Bool × Part Bool :=
+  OrderEmbedding.ofMapLEIff toProd fun _ _ ↦ Iff.rfl
+
+/-- The node with no feature values is the least. -/
 instance : OrderBot TRN where
   bot := empty
-  bot_le _ f := by cases f <;> exact bot_le (α := Part Bool)
+  bot_le _ := le_iff.2 ⟨bot_le, bot_le⟩
 
 theorem bot_eq_empty : (⊥ : TRN) = empty := rfl
 
-/-- **Subtonal assimilation** at `f`: the target takes its value at `f` from the source,
-its other feature untouched. Laal M-lowering ([lionnet-2022] §5.2) is `assimilate .raised`:
-a `[-raised]` value spreads onto M, `[-upper, +raised]`, giving L. -/
-def assimilate (f : Subtonal) (src tgt : TRN) : TRN :=
-  ofBundle (Function.update tgt.toBundle f (src.toBundle f))
-
-/-- **Merger** of two nodes ([lionnet-2022] ex. 53–54): each feature from the left node
-where it is specified, else from the right — the fusion of two
-associated tones ([goldsmith-1976]); the tier-level merger of a run of identical tones is
-`List.destutter (· ≠ ·)`. -/
-def merge (t₁ t₂ : TRN) : TRN := ofBundle fun f ↦ (t₁.toBundle f).or (t₂.toBundle f)
-
-@[simp] theorem merge_self (t : TRN) : merge t t = t := by
-  cases t with | mk u r => cases u <;> cases r <;> rfl
-
-/-- **Docking** of a floating feature ([lionnet-2022] §5.3): a free `[±f]` lands on a node,
-overwriting its value at `f`. -/
-def dock (f : Subtonal) (v : Bool) (t : TRN) : TRN :=
-  ofBundle (Function.update t.toBundle f (some v))
-
 end TRN
-
-/-! ### Tone-bearing units -/
 
 end Tone
