@@ -8,6 +8,7 @@ module
 public import Mathlib.Computability.Language
 public import Linglib.Phonology.Subregular.Stringset.Boundary
 public import Linglib.Core.Computability.LocallyTestable
+public import Linglib.Core.Order.GenerateCompleteBoolean
 public import Linglib.Core.Relation.SetRel
 
 /-!
@@ -56,6 +57,10 @@ members regenerate it (`Language.isStrictlyLocal_iff_language_image`).
   vector exactly when their padded forms have the same factors of length `k`, so a language is
   locally `k`-testable exactly when membership depends only on those factors.
 * `Language.IsStrictlyLocal.toIsLocallyTestable`: `SL_k ⊆ LT_k`.
+* `Language.isLocallyTestable_iff_generateCompleteBoolean`,
+  `Language.isLocallyTestable_iff_mem_closure`: the locally `k`-testable languages are generated
+  from the strictly `k`-local ones by complements and arbitrary unions, and over a finite alphabet
+  by the Boolean operations.
 * `Language.IsStrictlyLocal.isStarFree`: `SL_k ⊆ SF` over a finite alphabet.
 
 ## Implementation notes
@@ -378,6 +383,29 @@ theorem IsStrictlyLocal.toIsLocallyTestable {L : Language α} {k : ℕ} (h : L.I
   have := Set.ext_iff.1 e f
   simp only [Set.mem_ofPred_eq] at this
   tauto
+
+/-- The strictly `k`-local languages are those cut out by a set of permitted factors of the padded
+word. -/
+theorem setOf_isStrictlyLocal (k : ℕ) : {L : Language α | L.IsStrictlyLocal k} =
+    Set.range fun G ↦ {w : List α | {f | f <:+: boundary k w ∧ f.length = k} ⊆ G} :=
+  Set.ext fun _ ↦ exists_congr fun G ↦ by rw [StrictlyLocalGrammar.language_eq_core]; rfl
+
+/-- The locally `k`-testable languages are those generated from the strictly `k`-local ones by
+complements and arbitrary unions. -/
+theorem isLocallyTestable_iff_generateCompleteBoolean {L : Language α} {k : ℕ} :
+    L.IsLocallyTestable k ↔ GenerateCompleteBoolean {M : Language α | M.IsStrictlyLocal k} L := by
+  rw [setOf_isStrictlyLocal, isLocallyTestable_iff_forall_setOf_infix_boundary]
+  exact generateCompleteBoolean_range_setOf_subset_iff.symm
+
+/-- Over a finite alphabet the locally `k`-testable languages are the Boolean combinations of the
+strictly `k`-local ones. -/
+theorem isLocallyTestable_iff_mem_closure [Finite α] {L : Language α} {k : ℕ} :
+    L.IsLocallyTestable k ↔
+      L ∈ BooleanSubalgebra.closure {M : Language α | M.IsStrictlyLocal k} := by
+  rw [setOf_isStrictlyLocal, isLocallyTestable_iff_forall_setOf_infix_boundary]
+  refine (mem_closure_range_setOf_subset_iff ?_).symm
+  exact (List.finite_length_eq (Option α) k).finite_subsets.subset <|
+    Set.range_subset_iff.2 fun w _ hf ↦ hf.2
 
 /-- Over a finite alphabet strictly local languages are star-free. -/
 theorem IsStrictlyLocal.isStarFree [Finite α] {L : Language α} {k : ℕ}

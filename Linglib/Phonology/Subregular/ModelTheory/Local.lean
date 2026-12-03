@@ -213,6 +213,11 @@ theorem factors_eq_iff_forall_isStrictlyLocal :
     factors_subset_factors_iff_forall_isStrictlyLocal]
   exact ⟨fun h S hS ↦ ⟨h.2 S hS, h.1 S hS⟩, fun h ↦ ⟨fun S hS ↦ (h S hS).2, fun S hS ↦ (h S hS).1⟩⟩
 
+variable (L M k) in
+theorem setOf_isStrictlyLocal :
+    {S | L.IsStrictlyLocal M k S} = range fun G ↦ {i | L.factors k (M i) ⊆ G} :=
+  Set.ext fun _ ↦ exists_congr fun _ ↦ eq_comm
+
 /-! ### Locally testable sets -/
 
 theorem IsStrictlyLocal.isLocallyTestable (hS : L.IsStrictlyLocal M k S) :
@@ -298,11 +303,9 @@ def locallyTestable : BooleanSubalgebra (Set ι) where
 /-- The locally testable sets are those generated from the strictly local sets by complements and
 arbitrary unions. -/
 theorem isLocallyTestable_iff_generateCompleteBoolean :
-    L.IsLocallyTestable M k S ↔ GenerateCompleteBoolean {T | L.IsStrictlyLocal M k T} S :=
-  Iff.trans
-    ⟨fun h _ _ e ↦ h <| factors_eq_iff_forall_isStrictlyLocal.2 e,
-      fun h _ _ e ↦ h <| factors_eq_iff_forall_isStrictlyLocal.1 e⟩
-    (generateCompleteBoolean_iff_forall_mem_iff (OrderIso.refl (Set ι))).symm
+    L.IsLocallyTestable M k S ↔ GenerateCompleteBoolean {T | L.IsStrictlyLocal M k T} S := by
+  rw [setOf_isStrictlyLocal]
+  exact generateCompleteBoolean_range_setOf_subset_iff.symm
 
 /-- A Boolean combination of strictly local sets is locally testable. -/
 theorem closure_isStrictlyLocal_le :
@@ -313,8 +316,7 @@ theorem closure_isStrictlyLocal_le :
 strictly local sets. -/
 theorem finite_setOf_isStrictlyLocal (h : (range fun i ↦ L.factors k (M i)).Finite) :
     {S | L.IsStrictlyLocal M k S}.Finite :=
-  (h.finite_subsets.image ((fun i ↦ L.factors k (M i)) ⁻¹' ·)).subset fun _ hS ↦
-    ⟨_, image_subset_range _ _, hS.isLocallyTestable.preimage_image_eq⟩
+  setOf_isStrictlyLocal L M k ▸ h.range_setOf_subset
 
 /-- When the members have finitely many sets of factors among them, the strictly local sets
 generate the Boolean algebra of the locally testable sets. -/
