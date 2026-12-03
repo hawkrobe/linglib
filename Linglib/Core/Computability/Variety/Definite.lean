@@ -35,15 +35,15 @@ of a long word is the class of its suffix.
 
 universe u
 
+theorem FreeSemigroup.length_toList_toFreeMonoid {α : Type*} (u : FreeSemigroup α) :
+    u.toFreeMonoid.toList.length = u.length := by
+  cases u; rw [toFreeMonoid_mk_eq_cons]; rfl
+
 namespace Language
 
 open FreeSemigroup
 
 variable {α : Type*} {L : Language α} {k : ℕ}
-
-private theorem length_toList_toFreeMonoid (u : FreeSemigroup α) :
-    u.toFreeMonoid.toList.length = u.length := by
-  cases u; rw [toFreeMonoid_mk_eq_cons]; rfl
 
 private theorem exists_toList_toFreeMonoid_eq {w : List α} (hw : 0 < w.length) :
     ∃ u : FreeSemigroup α, u.toFreeMonoid.toList = w := by
