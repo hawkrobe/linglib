@@ -202,8 +202,8 @@ theorem map_seg_withTier : ∀ (h : List (TBU S T)) (tier : List (List T)), tier
     simp only [withTier, List.zipWith_cons_cons, List.map_cons]
     exact congrArg _ (map_seg_withTier h tier (by simpa using hl))
 
-theorem map_melody_withTier : ∀ (h : List (TBU S T)) (tier : List (List T)), tier.length = h.length →
-    (withTier h tier).map TBU.melody = tier
+theorem map_melody_withTier : ∀ (h : List (TBU S T)) (tier : List (List T)),
+    tier.length = h.length → (withTier h tier).map TBU.melody = tier
   | [], [], _ => rfl
   | [], _ :: _, hl | _ :: _, [], hl => by simp at hl
   | τ :: h, t :: tier, hl => by
