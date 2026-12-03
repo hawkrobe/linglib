@@ -65,6 +65,13 @@ theorem mem_supClosure_image :
   · rintro ⟨t, ht, hts, rfl⟩
     exact finsetSup'_mem_supClosure ht fun i hi ↦ Set.mem_image_of_mem f (hts hi)
 
+/-- A member of the sup-closure of a set is a join of members of the set that lie below it. -/
+theorem mem_supClosure_inter_Iic {s : Set α} :
+    a ∈ supClosure (s ∩ Set.Iic a) ↔ a ∈ supClosure s := by
+  refine ⟨fun h ↦ supClosure_mono Set.inter_subset_left h, ?_⟩
+  rintro ⟨t, ht, hts, rfl⟩
+  exact finsetSup'_mem_supClosure (f := id) ht fun i hi ↦ ⟨hts hi, Finset.le_sup' id hi⟩
+
 end SemilatticeSup
 
 @[to_dual]

@@ -5,7 +5,7 @@ public import Linglib.Semantics.Aspect.SubintervalProperty
 public import Linglib.Semantics.Degree.Comparison
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Data.Part
-public import Studies.Champollion2017
+public import Linglib.Semantics.Mereology.Stratified
 
 /-!
 # Zhao (2025): Cross-Linguistic and Cross-Domain Temporal Expressions
@@ -40,8 +40,8 @@ it.
 The presupposition is formalized as printed, so a quantifier that applies at no trace is
 atomically distributive and neither particle is defined of it. The library takes states and
 activities alike to have the subinterval property; here an activity fails it because of its
-minimal parts, as does [any predicate](##Zhao2025.le_dom_of_subintervalReferenceUniv) with the
-stratified subinterval reference of `Studies/Champollion2017.lean`. The first part of the
+minimal parts, as does [any predicate](##Zhao2025.le_dom_of_forall_mem_stratified) that stratifies
+each of its events along the run time at the times below it. The first part of the
 dissertation, the ⌜then⌝-present puzzle, is joint work with Tsilia, formalized in
 `Studies/TsiliaZhao2026.lean`.
 
@@ -228,14 +228,12 @@ theorem not_denote_le_pure (hP : ∀ e, P w e → ¬ (τ e).IsPoint) (t : T) :
 
 /-- A predicate with the stratified subinterval reference of [champollion-2017] has no event at a
 point, a point having no proper subinterval, so *le* is defined of its existential quantifier. -/
-theorem le_dom_of_subintervalReferenceUniv [SemilatticeSup E] {Q : E → Prop} (hne : ∃ e, Q e)
-    (h : Champollion2017.SubintervalReferenceUniv τ Q) :
+theorem le_dom_of_forall_mem_stratified [SemilatticeSup E] {Q : E → Prop} (hne : ∃ e, Q e)
+    (h : ∀ e, Q e → e ∈ Mereology.stratified τ (Set.Iio (τ e)) {e | Q e}) :
     (le τ (Det.some {e | Q e}) a).Dom :=
-  not_atomDist_some hne fun e he hp ↦ by
-    have hSR : e ∈ supClosure {y | Q y ∧ τ y < τ e} := h e he
-    rw [show {y | Q y ∧ τ y < τ e} = ∅ from
-      eq_empty_of_forall_notMem fun y hy ↦ hp.isMin.not_lt hy.2, supClosure_empty] at hSR
-    exact hSR
+  not_atomDist_some hne fun e he hp ↦
+    let ⟨_, _, hlt, _⟩ := Mereology.exists_le_of_mem_stratified (h e he)
+    hp.isMin.not_lt hlt
 
 end Time
 
