@@ -37,9 +37,9 @@ namespace Phonology.Hiatus
 
 open Morphology
 
-/-- A context is a hiatus between two adjacent morphs of a segmented form: a morph `leftBody ++ [v1]`
-that ends in a vowel, a morph `v2 :: rightBody` that begins with one, and the morphs before and
-after them. -/
+/-- A context is a hiatus between two adjacent morphs of a segmented form: a morph
+`leftBody ++ [v1]` that ends in a vowel, a morph `v2 :: rightBody` that begins with one, and the
+morphs before and after them. -/
 structure Context where
   /-- The morphs before the first. -/
   before : Segmentation Segment

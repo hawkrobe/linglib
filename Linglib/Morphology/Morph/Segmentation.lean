@@ -15,7 +15,9 @@ public import Mathlib.Algebra.Order.Group.Nat
 A segmentation of a form is the sequence of its morphs, each with its kind and its segments. It
 assigns every position of the form the morph it lies in, and so sorts the positions into classes
 that phonology refers to: the positions in a root, those that begin a morph, those that begin a
-word, and those that are the only segment of their morph.
+word, and those that are the only segment of their morph. The words of a segmentation are a
+coarser segmentation of the same form, and a position begins a word exactly when it begins a
+morph of that one.
 
 ## Main definitions
 
@@ -26,6 +28,7 @@ word, and those that are the only segment of their morph.
 * `Morphology.Segmentation.InRoot`, `Morphology.Segmentation.BeginsMorph`,
   `Morphology.Segmentation.IsSole`, `Morphology.Segmentation.BeginsWordAt`: the classes of
   positions.
+* `Morphology.Segmentation.wordsAt`: the segmentation of the form into its words.
 
 ## Main results
 
@@ -34,6 +37,8 @@ word, and those that are the only segment of their morph.
   morph.
 * `Morphology.Segmentation.BeginsWordAt.anti`: a position that begins a word at a looser
   attachment begins one at a tighter attachment.
+* `Morphology.Segmentation.beginsMorph_wordsAt`: where no morph is empty, the positions that
+  begin a morph of the segmentation into words are those that begin a word.
 
 ## Implementation notes
 
@@ -43,7 +48,9 @@ empty, and `start` is then mathlib's `Composition.sizeUpTo`; a morph is not requ
 nonempty, and an empty one contains no position.
 
 A morph begins a word at an attachment when it is the first or is not joined at that attachment
-to the morph before it, the relation `Morph.wordsAt` splits a sequence of morphs by.
+to the morph before it, the relation `Morph.wordsAt` splits a sequence of morphs by. A word of
+`wordsAt` has the kind of a root when it contains one and of a free form otherwise, so the
+positions in a root of the segmentation into words are those in a lexical word.
 
 ## References
 
@@ -91,8 +98,8 @@ theorem start_succ (h : ms[i]? = some m) : ms.start (i + 1) = ms.start i + m.2.l
   simp [start, List.sum_take_succ _ _ (show i < (ms.map (·.2.length)).length by simpa using hi)]
 
 theorem start_of_length_le (h : ms.length ≤ i) : ms.start i = ms.form.length := by
-  simp [start, form, List.take_of_length_le (show (ms.map (·.2.length)).length ≤ i by simpa using h),
-    List.length_flatMap]
+  have h' : (ms.map (·.2.length)).length ≤ i := by simpa using h
+  simp [start, form, List.take_of_length_le h', List.length_flatMap]
 
 @[simp] theorem start_length : ms.start ms.length = ms.form.length :=
   ms.start_of_length_le le_rfl
@@ -171,8 +178,9 @@ def IsSole (k : ℕ) : Prop := ∃ i, ms.InMorph i k ∧ ms.start (i + 1) = ms.s
 
 /-- `ms.JoinedAt l i` holds when the `i`th morph and the morph before it are in one word at the
 attachment `l`. -/
-def JoinedAt (l : Morph.Attachment) (i : ℕ) : Prop :=
-  ∃ a ∈ (ms.take i).getLast?, ∃ b ∈ ms[i]?, a.1.JoinsAt l b.1
+def JoinedAt (l : Morph.Attachment) : ℕ → Prop
+  | 0 => False
+  | i + 1 => ∃ a ∈ ms[i]?, ∃ b ∈ ms[i + 1]?, a.1.JoinsAt l b.1
 
 /-- `ms.BeginsWordAt l k` holds when position `k` is the first of a word at the attachment `l`:
 the first of a morph that is not joined at `l` to the morph before it. -/
@@ -189,26 +197,42 @@ instance : DecidablePred ms.IsSole := fun _ ↦
   decidable_of_iff _ exists_inMorph_and_iff_bounded.symm
 
 instance : Decidable (ms.JoinedAt l i) :=
-  inferInstanceAs (Decidable (∃ a ∈ (ms.take i).getLast?, ∃ b ∈ ms[i]?, a.1.JoinsAt l b.1))
+  match i with
+  | 0 => inferInstanceAs (Decidable False)
+  | i + 1 => inferInstanceAs (Decidable (∃ a ∈ ms[i]?, ∃ b ∈ ms[i + 1]?, a.1.JoinsAt l b.1))
 
 instance : DecidablePred (ms.BeginsWordAt l) := fun _ ↦
   decidable_of_iff _ exists_inMorph_and_iff_bounded.symm
 
 variable {ms}
 
-@[simp] theorem not_joinedAt_zero : ¬ ms.JoinedAt l 0 := by simp [JoinedAt]
+@[simp] theorem not_joinedAt_zero : ¬ ms.JoinedAt l 0 := id
 
-theorem JoinedAt.mono (h : l ≤ l') : ms.JoinedAt l i → ms.JoinedAt l' i :=
-  fun ⟨a, ha, b, hb, hj⟩ ↦ ⟨a, ha, b, hb, hj.mono h⟩
+theorem joinedAt_succ :
+    ms.JoinedAt l (i + 1) ↔ ∃ a ∈ ms[i]?, ∃ b ∈ ms[i + 1]?, a.1.JoinsAt l b.1 := Iff.rfl
+
+theorem JoinedAt.lt_length (h : ms.JoinedAt l i) : i < ms.length := by
+  cases i with
+  | zero => exact h.elim
+  | succ i =>
+    obtain ⟨_, _, b, hb, _⟩ := h
+    exact (List.getElem?_eq_some_iff.1 hb).1
+
+theorem JoinedAt.mono (h : l ≤ l') : ms.JoinedAt l i → ms.JoinedAt l' i := by
+  cases i with
+  | zero => exact id
+  | succ i => exact fun ⟨a, ha, b, hb, hj⟩ ↦ ⟨a, ha, b, hb, hj.mono h⟩
 
 @[simp] theorem joinedAt_append_length {ms ns : Segmentation α} :
     (ms ++ m :: ns).JoinedAt l ms.length ↔ ∃ a ∈ ms.getLast?, a.1.JoinsAt l m.1 := by
-  simp [JoinedAt]
+  induction ms using List.reverseRecOn with
+  | nil => simp
+  | append_singleton ms a _ => simp [joinedAt_succ]
 
 @[simp] theorem joinedAt_append_length_succ {ms ns : Segmentation α}
     {a b : Morph.Kind × List α} :
     (ms ++ a :: b :: ns).JoinedAt l (ms.length + 1) ↔ a.1.JoinsAt l b.1 := by
-  simp [JoinedAt, List.take_append]
+  simp [joinedAt_succ]
 
 theorem InMorph.inRoot_iff (h : ms.InMorph i k) : ms.InRoot k ↔ ∃ m ∈ ms[i]?, m.1 = .root :=
   h.exists_and_iff
@@ -236,6 +260,124 @@ theorem BeginsWordAt.anti (h : l ≤ l') : ms.BeginsWordAt l' k → ms.BeginsWor
 /-- A position that is the only one of its morph begins it. -/
 theorem IsSole.beginsMorph : ms.IsSole k → ms.BeginsMorph k :=
   fun ⟨i, h, hs⟩ ↦ ⟨i, h, by have := h.1; have := h.2; omega⟩
+
+
+/-! ### Words -/
+
+theorem start_lt_start_succ (h : ∀ m ∈ ms, m.2 ≠ []) (hi : i < ms.length) :
+    ms.start i < ms.start (i + 1) := by
+  have := List.length_pos_iff.2 (h _ (List.getElem_mem hi))
+  rw [ms.start_succ (List.getElem?_eq_getElem hi)]
+  omega
+
+/-- Where no morph is empty, the positions that begin a morph are those at which a morph
+begins. -/
+theorem beginsMorph_iff_exists_start (h : ∀ m ∈ ms, m.2 ≠ []) :
+    ms.BeginsMorph k ↔ ∃ i < ms.length, k = ms.start i :=
+  ⟨fun ⟨i, hi, hk⟩ ↦ ⟨i, hi.lt_length, hk⟩,
+    fun ⟨i, hi, hk⟩ ↦ ⟨i, hk ▸ inMorph_start (start_lt_start_succ h hi), hk⟩⟩
+
+theorem beginsWordAt_iff_exists_start (h : ∀ m ∈ ms, m.2 ≠ []) :
+    ms.BeginsWordAt l k ↔ ∃ i < ms.length, k = ms.start i ∧ ¬ ms.JoinedAt l i :=
+  ⟨fun ⟨i, hi, hk⟩ ↦ ⟨i, hi.lt_length, hk⟩,
+    fun ⟨i, hi, hk, hj⟩ ↦ ⟨i, hk ▸ inMorph_start (start_lt_start_succ h hi), hk, hj⟩⟩
+
+variable (ms)
+
+/-- The kind of a word: that of a root when one of its morphs is a root, and that of a free form
+otherwise. -/
+def wordKind (w : Segmentation α) : Morph.Kind := if ∃ m ∈ w, m.1 = .root then .root else .free
+
+/-- `ms.wordsAt l` is the segmentation of the form into its words at the attachment `l`, the
+maximal runs of morphs joined at `l`, a word with a root counting as a root. -/
+def wordsAt (l : Morph.Attachment) : Segmentation α :=
+  (ms.splitBy fun a b ↦ decide (a.1.JoinsAt l b.1)).map fun w ↦ (wordKind w, form w)
+
+variable {ms}
+
+private theorem form_map_form (L : List (Segmentation α)) (g : Segmentation α → Morph.Kind) :
+    form (L.map fun w ↦ (g w, form w)) = form L.flatten := by
+  induction L <;> simp_all
+
+@[simp] theorem form_wordsAt : (ms.wordsAt l).form = ms.form := by
+  rw [wordsAt, form_map_form, List.flatten_splitBy]
+
+/-- A block of a coarser segmentation begins where its first morph does. -/
+theorem start_map_form (L : List (Segmentation α)) (g : Segmentation α → Morph.Kind) (j : ℕ) :
+    start (L.map fun w ↦ (g w, form w)) j =
+      start L.flatten ((L.map List.length).take j).sum := by
+  induction L generalizing j with
+  | nil => simp
+  | cons w L ih => cases j <;> simp [ih]
+
+private theorem lt_length_and_not_joinedAt_iff {L : List (Segmentation α)} (hn : [] ∉ L)
+    (hc : ∀ w ∈ L, w.IsChain fun a b ↦ decide (a.1.JoinsAt l b.1) = true)
+    (hc' : L.IsChain fun v w ↦ ∃ hv hw, decide ((v.getLast hv).1.JoinsAt l (w.head hw).1) = false) :
+    i < L.flatten.length ∧ ¬ JoinedAt L.flatten l i ↔
+      ∃ j < L.length, i = ((L.map List.length).take j).sum := by
+  induction L generalizing i with
+  | nil => simp
+  | cons w L ih =>
+    have hw : w ≠ [] := fun h ↦ hn (h ▸ List.mem_cons_self)
+    have ih := fun i ↦ ih (i := i) (fun h ↦ hn (List.mem_cons_of_mem _ h))
+      (fun v hv ↦ hc v (List.mem_cons_of_mem _ hv)) hc'.tail
+    have hlen := List.length_pos_iff.2 hw
+    have key : ∀ i', (∃ j < (w :: L).length,
+          w.length + i' = (((w :: L).map List.length).take j).sum) ↔
+        ∃ j < L.length, i' = ((L.map List.length).take j).sum := fun i' ↦
+      ⟨by
+        rintro ⟨j, hj, e⟩
+        cases j with
+        | zero => rw [List.take_zero, List.sum_nil] at e; omega
+        | succ j => exact ⟨j, by simpa using hj, by simpa using e⟩,
+      fun ⟨j, hj, e⟩ ↦ ⟨j + 1, by simpa using hj, by simp [e]⟩⟩
+    rcases lt_or_ge i w.length with hi | hi
+    · cases i with
+      | zero => exact iff_of_true ⟨by simp; omega, not_joinedAt_zero⟩ ⟨0, by simp, by simp⟩
+      | succ i =>
+        refine iff_of_false (fun h ↦ h.2 ?_) ?_
+        · have := (List.isChain_iff_getElem.1 (hc w List.mem_cons_self)) i hi
+          exact ⟨w[i], by simp [List.getElem?_append_left (Nat.lt_of_succ_lt hi)], w[i + 1],
+            by simp [List.getElem?_append_left hi], by simpa using this⟩
+        · rintro ⟨j, hj, e⟩
+          cases j with
+          | zero => simp at e
+          | succ j => simp at e; omega
+    · obtain ⟨i', rfl⟩ : ∃ i', i = w.length + i' := ⟨i - w.length, by omega⟩
+      rw [key, ← ih]
+      cases i' with
+      | zero =>
+        refine and_congr (by simp) (iff_of_true ?_ not_joinedAt_zero)
+        cases L with
+        | nil => exact fun h ↦ absurd h.lt_length (by simp)
+        | cons v L =>
+          obtain ⟨hv, hv', h⟩ := (List.isChain_cons_cons.1 hc').1
+          obtain ⟨b, v, rfl⟩ := List.exists_cons_of_ne_nil hv'
+          simpa [List.getLast?_eq_some_getLast hv] using of_decide_eq_false h
+      | succ i' =>
+        refine and_congr (by simp) (not_congr ?_)
+        rw [← Nat.add_assoc, joinedAt_succ, joinedAt_succ, Nat.add_assoc]
+        simp [List.getElem?_append_right]
+
+
+/-- A position begins a morph of the segmentation into words exactly when it begins a word. -/
+theorem beginsMorph_wordsAt (h : ∀ m ∈ ms, m.2 ≠ []) :
+    (ms.wordsAt l).BeginsMorph k ↔ ms.BeginsWordAt l k := by
+  obtain ⟨L, hL⟩ : ∃ L, ms.splitBy (fun a b ↦ decide (a.1.JoinsAt l b.1)) = L := ⟨_, rfl⟩
+  obtain ⟨rfl, hn, hc, hc'⟩ := List.splitBy_eq_iff.1 hL
+  have hne : ∀ m ∈ L.map fun w ↦ (wordKind w, form w), m.2 ≠ [] := by
+    simp only [List.mem_map, forall_exists_index, and_imp]
+    rintro _ w hw rfl
+    obtain ⟨m, w, rfl⟩ := List.exists_cons_of_ne_nil (ne_of_mem_of_not_mem hw hn)
+    simpa using fun hm ↦ absurd hm (h m (List.mem_flatten.2 ⟨_, hw, List.mem_cons_self⟩))
+  rw [wordsAt, hL, beginsMorph_iff_exists_start hne, beginsWordAt_iff_exists_start h]
+  simp only [start_map_form, List.length_map]
+  exact ⟨fun ⟨j, hj, hk⟩ ↦
+      have := (lt_length_and_not_joinedAt_iff hn hc hc').2 ⟨j, hj, rfl⟩
+      ⟨_, this.1, hk, this.2⟩,
+    fun ⟨i, hi, hk, hj⟩ ↦
+      have ⟨j, hj, e⟩ := (lt_length_and_not_joinedAt_iff hn hc hc').1 ⟨hi, hj⟩
+      ⟨j, hj, e ▸ hk⟩⟩
 
 end Segmentation
 

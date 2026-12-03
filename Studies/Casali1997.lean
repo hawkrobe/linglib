@@ -30,8 +30,13 @@ proper superset of those the other elision violates.
   never decides between them, and the universal ranking of the positional constraints above it
   is not imposed.
 * The prominent positions are classes of positions of the segmented form. A segment is lexical
-  when its morph is a root, so affixes, clitics and free function words are not lexical, and
-  neither is an affix of a lexical word. A word is a host with its affixes and clitics.
+  when its morph is a root, so affixes, clitics and free function words are not lexical. A word
+  is a host with its affixes and clitics.
+* At a juncture between two words the two morphs of a context are the two words, the form as
+  `Segmentation.wordsAt` segments it, in which a lexical word is a root throughout. The morphs
+  inside a word then play no part, as the paper assumes for elision between words. `okpe` and
+  `okpeWords` are one form at the two levels: the constraints tie on the first and decide on the
+  second.
 * A position that begins a word begins a morph, so the second vowel violates the
   morpheme-initial constraint at a word boundary too. The paper's table of violations lists that
   constraint within words only.
@@ -321,6 +326,64 @@ theorem soleSegment_over_lexical {r : Ranking (Option Prominence)}
   · refine (optimal_eq_singleton_iff (e' := .first) (by decide) r).2
       ⟨some .lexical, by simpa using hl, by simp [hr], ?_⟩
     simp_all [Option.forall, Prominence.forall, Morph.Kind.JoinsAt]
+
+/-! ### Junctures between words -/
+
+-- (30), (46)
+theorem optimal_eq_first_iff_of_vowel_lexical (h : c.leftBody = []) (hs : c.rightBody ≠ [])
+    (hl : c.leftKind ≠ .root) (hr : c.rightKind = .root) (hw : ¬ c.Joined .clitic)
+    (hw' : ¬ c.leftKind.JoinsAt .clitic c.rightKind) (r : Ranking (Option Prominence)) :
+    optimal c r = {.first} ↔ r.Dominates (some .lexical) (some .soleSegment) := by
+  rw [optimal_eq_singleton_iff (e' := .second) (by decide)]
+  constructor
+  · rintro ⟨i, hi, hi', hd⟩
+    obtain rfl : i = some .lexical := by
+      rcases i with _ | _ | _ | _ | _ <;> simp_all
+    exact hd (some .soleSegment) (by simpa using h) (by simpa using hs)
+  · exact fun hd ↦ ⟨some .lexical, by simpa using hr, by simpa using hl, by
+      simp_all [Option.forall, Prominence.forall]⟩
+
+/-- The schematic form of Okpe (47), a pronoun of one vowel before a verb that begins with a
+prefix of one vowel, with its morphs. -/
+def okpe : Context where
+  before := []
+  leftKind := .free
+  leftBody := []
+  v1 := V
+  v2 := V
+  rightBody := []
+  rightKind := .bound .before .affix
+  after := [(.root, [C, V])]
+  v1_isVowel := by decide
+  v2_isVowel := by decide
+
+/-- The form of `okpe` with its words: the verb is one lexical word. -/
+def okpeWords : Context where
+  before := []
+  leftKind := .free
+  leftBody := []
+  v1 := V
+  v2 := V
+  rightBody := [C, V]
+  rightKind := .root
+  after := []
+  v1_isVowel := by decide
+  v2_isVowel := by decide
+
+theorem morphs_okpeWords : okpeWords.morphs = okpe.morphs.wordsAt .clitic := by
+  decide
+
+/-- On the morphs of the Okpe form the two elisions violate the same constraints and every ranking
+admits both, and on its words the pronoun's vowel elides exactly when the lexical constraint
+dominates the one protecting a morpheme of one segment, the ranking the paper gives Okpe. -/
+theorem optimal_okpe (r : Ranking (Option Prominence)) :
+    optimal okpe r = {.first, .second} ∧
+      (optimal okpeWords r = {.first} ↔ r.Dominates (some .lexical) (some .soleSegment)) := by
+  refine ⟨(optimal_eq_pair_iff r).2 (Set.Subset.antisymm ?_ ?_),
+    optimal_eq_first_iff_of_vowel_lexical rfl (by simp [okpeWords]) (by simp [okpeWords]) rfl
+      (by simp [Context.Joined, okpeWords]) (by decide) r⟩
+  · simp [violations_first_subset_second_iff, okpe, Context.Joined, Morph.Kind.JoinsAt]
+  · simp [violations_second_subset_first_iff, okpe, Context.Joined, Morph.Kind.JoinsAt]
 
 /-! ### The survey -/
 

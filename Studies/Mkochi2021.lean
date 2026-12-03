@@ -41,7 +41,9 @@ chooses between them.
 * The paper's forms are not rows. PHOIBLE has no inventory of Malawian CiTonga from which to
   transcribe them, so the contexts of the examples are given by their shapes alone.
 * Read on its underlying form, the vowel of the applicative begins its morph without being the
-  whole of it, which a `Context` cannot express: its left morph ends in the first vowel.
+  whole of it. A `Context` cannot express this, since its left morph ends in the first vowel;
+  a `Segmentation` with the applicative as *el* can, and the competing candidates then delete the
+  liquid as well as a vowel, which the theorems on single deletions do not cover.
 
 ## References
 
