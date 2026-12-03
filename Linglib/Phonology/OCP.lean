@@ -311,6 +311,15 @@ theorem runIdx_lt_length_destutter (xs : List α) (hk : k < xs.length) :
   rw [List.getElem?_eq_getElem hk] at h
   exact (List.getElem?_eq_some_iff.1 h).1
 
+theorem destutter_replicate_succ (n : ℕ) (a : α) :
+    (List.replicate (n + 1) a).destutter (· ≠ ·) = [a] := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [List.replicate_succ, List.replicate_succ, List.destutter_cons_cons]
+    simp only [ne_eq, not_true_eq_false, ↓reduceIte]
+    exact ih
+
 @[simp] theorem runIdx_replicate (n : ℕ) (a : α) (k : ℕ) :
     runIdx (List.replicate n a) k = 0 := by
   induction n generalizing k with

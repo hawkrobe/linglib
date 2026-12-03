@@ -324,7 +324,8 @@ end
 Jardine's string rendering has two letters. There a word is its length and its high positions,
 the plateauing rule takes the form of his three schemata, and the word reads back into a
 representation: plateauing is OCP-fusion followed by hull-closure of the association lines,
-Hyman and Katamba's rule as an operation on structures. -/
+Hyman and Katamba's rule as an operation on structures. The hull alone changes nothing, since
+before fusion each H is associated with a single unit. -/
 
 variable {w : List AssociationState}
 
@@ -413,20 +414,13 @@ def plateauAR (w : List AssociationState) : AR (TwoTier TRN Unit) :=
 
 theorem link_plateauAR (w : List AssociationState) (k j : ℕ) :
     (plateauAR w).Link .upper .lower k j ↔ k = 0 ∧ .H ∈ w.take (j + 1) ∧ .H ∈ w.drop j := by
-  by_cases hj : j < w.length
-  · unfold plateauAR
-    rw [AR.link_hull_left .upper _ (by decide)
-      (by simpa using hj :
-        j < (((w.map AssociationState.toAR).prod.collapse .upper).word .lower).length)]
-    simp only [AssociationState.link_collapse_prod_map_toAR, List.mem_take_iff_getElem?,
-      List.mem_drop_iff_getElem?, Nat.lt_succ_iff]
-    constructor
-    · rintro ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨-, h₂⟩, hle₁, hle₂⟩
-      exact ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
-    · rintro ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
-      exact ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨rfl, h₂⟩, hle₁, hle₂⟩
-  · refine iff_of_false (fun h => hj ?_) fun ⟨_, _, h⟩ => hj (List.lt_length_of_mem_drop h)
-    simpa [plateauAR] using h.lt_right
+  simp only [plateauAR, AR.link_hull_left, AssociationState.link_collapse_prod_map_toAR,
+    List.mem_take_iff_getElem?, List.mem_drop_iff_getElem?, Nat.lt_succ_iff]
+  constructor
+  · rintro ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨-, h₂⟩, hle₁, hle₂⟩
+    exact ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
+  · rintro ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
+    exact ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨rfl, h₂⟩, hle₁, hle₂⟩
 
 theorem surfacesWith_plateauAR (w : List AssociationState) (j : ℕ) :
     (plateauAR w).SurfacesWith TRN.H j ↔ .H ∈ w.take (j + 1) ∧ .H ∈ w.drop j := by
@@ -436,6 +430,38 @@ theorem surfacesWith_plateauAR (w : List AssociationState) (j : ℕ) :
     (List.count_pos_iff.mpr (List.take_subset _ _ hA)).ne'
   simpa [plateauAR, hn] using
     OCP.getElem?_destutter_runIdx (xs := List.replicate (n + 1) TRN.H) (k := 0) (by simp)
+
+/-- Plateauing commutes with reading a word as a representation: the fused representation of the
+plateaued word is the hull of the fused representation of the word. -/
+theorem plateauAR_eq_collapse_utp (w : List AssociationState) :
+    plateauAR w = ((utp .H w).map AssociationState.toAR).prod.collapse .upper := by
+  refine AR.ext_of_upper_lower ?_ (by simp [plateauAR]) fun k j ↦ ?_
+  · simp only [plateauAR, AR.word_hull, AssociationState.word_collapse_prod_map_toAR_upper,
+      mem_utp_iff]
+  · rw [link_plateauAR, AssociationState.link_collapse_prod_map_toAR, getElem?_utp_eq_iff]
+    rfl
+
+private theorem count_take_lt_of_getElem? {q₁ q₂ : ℕ} (h : w[q₁]? = some .H) (hlt : q₁ < q₂) :
+    (w.take q₁).count .H < (w.take q₂).count .H := by
+  have h₁ : (w.take (q₁ + 1)).count .H = (w.take q₁).count .H + 1 := by
+    rw [List.take_add_one, h]
+    simp
+  have h₂ := (List.take_sublist_take_left (l := w) (show q₁ + 1 ≤ q₂ from hlt)).count_le .H
+  omega
+
+/-- Before fusion the hull changes nothing, since each H is associated with one unit: the plateau
+is the hull of the fused melody. -/
+theorem hull_prod_map_toAR (w : List AssociationState) :
+    (w.map AssociationState.toAR).prod.hull .upper = (w.map AssociationState.toAR).prod := by
+  refine (AR.hull_eq_self_iff _ _).2 fun j p ↦ (Set.Subsingleton.isAntichain ?_ _).ordConnected
+  cases j
+  · exact fun q hq ↦ absurd rfl (AR.Link.ne hq)
+  · intro q₁ h₁ q₂ h₂
+    simp only [Set.mem_ofPred_eq, AssociationState.link_prod_map_toAR] at h₁ h₂
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
+    · exact (count_take_lt_of_getElem? h₁.2 hlt).ne (h₁.1.symm.trans h₂.1)
+    · exact (count_take_lt_of_getElem? h₂.2 hlt).ne (h₂.1.symm.trans h₁.1)
 
 /-- What surfaces is the representation. `utp.Surfaces .H w i` is the H-linkedness of timing slot
 `i` in the output representation `plateauAR w`, the OCP-merged, hull-closed realization. -/
