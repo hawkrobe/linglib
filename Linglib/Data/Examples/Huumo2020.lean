@@ -30,7 +30,8 @@ def ex_17 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "acc"), ("adverbial", "timeFrame")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_17_for : Datum :=
   { id := "huumo2020_17_for"
@@ -45,7 +46,8 @@ def ex_17_for : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "acc"), ("adverbial", "measure")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_18 : Datum :=
   { id := "huumo2020_18"
@@ -60,7 +62,8 @@ def ex_18 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "part"), ("adverbial", "measure")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_18_in : Datum :=
   { id := "huumo2020_18_in"
@@ -75,7 +78,8 @@ def ex_18_in : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "part"), ("adverbial", "timeFrame")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_19 : Datum :=
   { id := "huumo2020_19"
@@ -90,7 +94,8 @@ def ex_19 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "part"), ("adverbial", "measure")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_27 : Datum :=
   { id := "huumo2020_27"
@@ -105,7 +110,8 @@ def ex_27 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "mass"), ("case", "part"), ("adverbial", "timeFrame")] }
+    spans := [⟨2, 1, "object", none⟩, ⟨3, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "mass")] }
 
 def ex_27_for : Datum :=
   { id := "huumo2020_27_for"
@@ -120,7 +126,8 @@ def ex_27_for : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "mass"), ("case", "part"), ("adverbial", "measure")] }
+    spans := [⟨2, 1, "object", none⟩, ⟨3, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "mass")] }
 
 def ex_28 : Datum :=
   { id := "huumo2020_28"
@@ -135,7 +142,8 @@ def ex_28 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "part"), ("adverbial", "measure")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_28_in : Datum :=
   { id := "huumo2020_28_in"
@@ -150,7 +158,8 @@ def ex_28_in : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "none"), ("case", "part"), ("adverbial", "timeFrame")] }
+    spans := [⟨1, 1, "object", none⟩, ⟨2, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "none")] }
 
 def ex_34 : Datum :=
   { id := "huumo2020_34"
@@ -165,7 +174,8 @@ def ex_34 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "number"), ("case", "part"), ("adverbial", "timeFrame")] }
+    spans := [⟨2, 1, "object", none⟩, ⟨3, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "number")] }
 
 def ex_35 : Datum :=
   { id := "huumo2020_35"
@@ -180,7 +190,8 @@ def ex_35 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "number"), ("case", "part"), ("adverbial", "measure")] }
+    spans := [⟨2, 1, "object", none⟩, ⟨3, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "number")] }
 
 def ex_36 : Datum :=
   { id := "huumo2020_36"
@@ -195,7 +206,8 @@ def ex_36 : Datum :=
     judgment := .ungrammatical
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "number"), ("case", "acc"), ("adverbial", "measure")] }
+    spans := [⟨2, 1, "object", none⟩, ⟨3, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "number")] }
 
 def ex_37 : Datum :=
   { id := "huumo2020_37"
@@ -210,7 +222,8 @@ def ex_37 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "number"), ("case", "acc"), ("adverbial", "timeFrame")] }
+    spans := [⟨2, 1, "object", none⟩, ⟨3, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "number")] }
 
 def ex_38 : Datum :=
   { id := "huumo2020_38"
@@ -226,21 +239,10 @@ def ex_38 : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("quantifier", "number"), ("case", "part"), ("adverbial", "timeFrame")] }
+    spans := [⟨3, 1, "object", none⟩, ⟨1, 1, "adverbial", none⟩]
+    paperFeatures := [("quantifier", "number")] }
 
 def all : List Datum := [ex_17, ex_17_for, ex_18, ex_18_in, ex_19, ex_27, ex_27_for, ex_28, ex_28_in, ex_34, ex_35, ex_36, ex_37, ex_38]
-
-/-- The time adverbial of a clause: a time-frame adverbial in the inessive, 'in an hour', or a temporal measure phrase in the accusative, 'for an hour'. -/
-inductive Adverbial where
-  /-- timeFrame: timeFrame -/
-  | timeFrame
-  /-- measure: measure -/
-  | measure
-  deriving DecidableEq, Repr, Fintype
-
-/-- The value a row records under `adverbial`. -/
-def adverbial (e : Datum) : Option Adverbial :=
-  e.parse? "adverbial" [("timeFrame", .timeFrame), ("measure", .measure)]
 
 /-- The quantifier of the object noun phrase. -/
 inductive ObjectQuantifier where
@@ -255,5 +257,17 @@ inductive ObjectQuantifier where
 /-- The value a row records under `quantifier`. -/
 def objectQuantifier (e : Datum) : Option ObjectQuantifier :=
   e.parse? "quantifier" [("none", .none), ("mass", .mass), ("number", .number)]
+
+/-- The labels of the spans the rows mark. -/
+inductive SpanLabel where
+  /-- object: the noun heading the object -/
+  | object
+  /-- adverbial: the noun of the time adverbial -/
+  | adverbial
+  deriving DecidableEq, Repr, Fintype
+
+/-- The label of a span, where it is a declared one. -/
+def label? (p : Datum.Span) : Option SpanLabel :=
+  List.lookup p.label [("object", .object), ("adverbial", .adverbial)]
 
 end Huumo2020.Examples

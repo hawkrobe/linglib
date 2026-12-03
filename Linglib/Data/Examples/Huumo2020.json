@@ -1,24 +1,6 @@
 {
   "features": [
     {
-      "key": "adverbial",
-      "lean": "adverbial",
-      "type": "Adverbial",
-      "doc": "The time adverbial of a clause: a time-frame adverbial in the inessive, 'in an hour', or a temporal measure phrase in the accusative, 'for an hour'.",
-      "levels": [
-        {
-          "name": "timeFrame",
-          "label": "timeFrame",
-          "doc": "timeFrame"
-        },
-        {
-          "name": "measure",
-          "label": "measure",
-          "doc": "measure"
-        }
-      ]
-    },
-    {
       "key": "quantifier",
       "lean": "objectQuantifier",
       "type": "ObjectQuantifier",
@@ -42,6 +24,16 @@
       ]
     }
   ],
+  "spans": {
+    "labels": {
+      "type": "SpanLabel",
+      "doc": "The labels of the spans the rows mark.",
+      "levels": [
+        {"name": "object", "label": "object", "doc": "the noun heading the object"},
+        {"name": "adverbial", "label": "adverbial", "doc": "the noun of the time adverbial"}
+      ]
+    }
+  },
   "examples": [
     {
       "id": "huumo2020_17",
@@ -58,10 +50,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "acc"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "none"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -81,10 +72,9 @@
       "judgment": "ungrammatical",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "acc"],
-        ["adverbial", "measure"]
+        ["quantifier", "none"]
       ],
       "comment": "The variant the example marks in parentheses.",
       "verified": "page-image"
@@ -104,10 +94,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "part"],
-        ["adverbial", "measure"]
+        ["quantifier", "none"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -128,10 +117,9 @@
       "judgment": "ungrammatical",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "part"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "none"]
       ],
       "comment": "The variant the example marks in parentheses.",
       "verified": "page-image"
@@ -151,10 +139,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "part"],
-        ["adverbial", "measure"]
+        ["quantifier", "none"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -175,10 +162,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 2, "label": "object"}, {"start": 3, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "mass"],
-        ["case", "part"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "mass"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -199,10 +185,9 @@
       "judgment": "ungrammatical",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 2, "label": "object"}, {"start": 3, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "mass"],
-        ["case", "part"],
-        ["adverbial", "measure"]
+        ["quantifier", "mass"]
       ],
       "comment": "The variant the example marks in parentheses.",
       "verified": "page-image"
@@ -222,10 +207,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "part"],
-        ["adverbial", "measure"]
+        ["quantifier", "none"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -245,10 +229,9 @@
       "judgment": "ungrammatical",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 1, "label": "object"}, {"start": 2, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "none"],
-        ["case", "part"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "none"]
       ],
       "comment": "The variant the example marks in parentheses.",
       "verified": "page-image"
@@ -269,10 +252,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 2, "label": "object"}, {"start": 3, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "number"],
-        ["case", "part"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "number"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -293,10 +275,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 2, "label": "object"}, {"start": 3, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "number"],
-        ["case", "part"],
-        ["adverbial", "measure"]
+        ["quantifier", "number"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -317,10 +298,9 @@
       "judgment": "ungrammatical",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 2, "label": "object"}, {"start": 3, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "number"],
-        ["case", "acc"],
-        ["adverbial", "measure"]
+        ["quantifier", "number"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -341,10 +321,9 @@
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 2, "label": "object"}, {"start": 3, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "number"],
-        ["case", "acc"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "number"]
       ],
       "comment": "",
       "verified": "page-image"
@@ -363,13 +342,13 @@
       ],
       "translation": "I browse a number of blogs in a day.",
       "context": "",
+      "method": "corpus",
       "judgment": "acceptable",
       "contrasts": [],
       "readings": [],
+      "spans": [{"start": 3, "label": "object"}, {"start": 1, "label": "adverbial"}],
       "paperFeatures": [
-        ["quantifier", "number"],
-        ["case", "part"],
-        ["adverbial", "timeFrame"]
+        ["quantifier", "number"]
       ],
       "comment": "An attested Internet example; the context brackets it: (Oikein lukemalla luen vain muutamaa blogia, mutta) ... (ja laitan ylös mielenkiintoiset postaukset myöhemmin luettaviksi.)",
       "verified": "page-image"
