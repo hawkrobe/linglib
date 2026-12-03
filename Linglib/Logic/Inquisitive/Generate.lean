@@ -2,7 +2,8 @@ module
 
 public import Linglib.Logic.Inquisitive.Lattice
 public import Mathlib.Order.CompactlyGenerated.Basic
-import Linglib.Core.Order.UpperLower.Closure
+import Mathlib.Order.Minimal
+import Mathlib.Order.UpperLower.Closure
 
 /-!
 # Generated and normal questions
@@ -179,7 +180,8 @@ theorem alt_generate {S : Set (Set W)} (hS : S.Nonempty) :
   rw [mem_alt_iff_maximal]
   change Maximal (· ∈ (generate S : Set (Set W))) a ↔ _
   rw [coe_generate hS]
-  exact maximal_mem_lowerClosure_iff
+  exact maximal_iff_maximal_of_imp_of_forall (fun _ h ↦ subset_lowerClosure h)
+    fun _ ⟨a, ha, hxa⟩ ↦ ⟨a, hxa, ha⟩
 
 theorem alt_generate_of_isAntichain {S : Set (Set W)} (hS : S.Nonempty)
     (hA : IsAntichain (· ⊆ ·) S) : alt (generate S) = S :=
@@ -201,7 +203,9 @@ theorem alt_generate_subset (S : Set (Set W)) : alt (generate S) ⊆ insert ∅ 
 included in a maximal member. -/
 theorem isNormal_generate_iff {S : Set (Set W)} (hS : S.Nonempty) :
     (generate S).IsNormal ↔ IsCofinalFor S {a | Maximal (· ∈ S) a} := by
-  rw [IsNormal, alt_generate hS, coe_generate hS, isCofinalFor_lowerClosure_left]
+  rw [IsNormal, alt_generate hS, coe_generate hS]
+  exact ⟨fun h ↦ h.mono_left subset_lowerClosure, fun h _ ⟨a, ha, hsa⟩ ↦
+    (h ha).imp fun _ hm ↦ ⟨hm.1, hsa.trans hm.2⟩⟩
 
 theorem isNormal_generate {S : Set (Set W)} (hS : S.Finite) : (generate S).IsNormal := by
   rcases S.eq_empty_or_nonempty with rfl | hne

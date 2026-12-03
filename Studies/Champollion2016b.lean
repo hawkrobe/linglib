@@ -1,6 +1,8 @@
 module
 
-public import Linglib.Core.Order.UpperLower.Closure
+public import Mathlib.Data.Set.Sups
+public import Mathlib.Order.Minimal
+public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Semantics.Quantifier.Continuation
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Individual
@@ -20,7 +22,7 @@ public import Mathlib.Data.Set.Card
 This file derives the collective readings of noun coordination from the intersective *and*, on
 the paper's logical forms. A raised noun is a quantifier over pluralities, and Minimization keeps
 its minimal witness sets, which for the meet of two raised nouns are [the minimal elements of the
-set product of their generators](##minimal_mem_inter_upperClosure_iff), the collective *and* of
+set product of their generators](##minimal_some_inf_some_iff), the collective *and* of
 Heycock and Zamparelli. With Choice Closure above Minimization, [*a doctor and lawyer met* holds
 of any doctor–lawyer pair](##holds_lf56) and [*ten men and women got married* of ten-person
 man–woman mixtures](##holds_lf81); above *no* it [gives a reading the constraint on its scope
@@ -93,7 +95,9 @@ theorem minimal_some_inf_some_iff {N N' P : Set E} :
       (∃ x ∈ N ∩ N', P = {x}) ∨ ∃ x ∈ N \ N', ∃ y ∈ N' \ N, P = {x, y} := by
   show Minimal (· ∈ {Q | Det.some N Q} ∩ {Q | Det.some N' Q}) P ↔ _
   rw [Det.setOf_some_eq_upperClosure, Det.setOf_some_eq_upperClosure,
-    minimal_mem_inter_upperClosure_iff, image_singleton_sups]
+    ← UpperSet.coe_sup, ← upperClosure_sups, image_singleton_sups]
+  refine (minimal_iff_minimal_of_imp_of_forall (fun _ h ↦ subset_upperClosure h)
+    fun _ ⟨a, ha, hax⟩ ↦ ⟨a, hax, ha⟩).trans ?_
   refine ⟨?_, ?_⟩
   · rintro ⟨⟨x, hx, y, hy, rfl⟩, hmin⟩
     by_cases hxN' : x ∈ N'

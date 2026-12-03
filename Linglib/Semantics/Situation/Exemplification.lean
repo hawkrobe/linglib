@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Core.Logic.Function.DependsOn
-public import Linglib.Core.Order.UpperLower.Closure
+public import Mathlib.Order.Minimal
+public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Lattice
 public import Mathlib.Topology.DerivedSet
@@ -173,7 +174,8 @@ theorem exemplifies_upperClosure_iff :
     Exemplifies (upperClosure s : Set α) x ↔
       Iic x ⊆ upperClosure s ∨ Minimal (· ∈ s) x := by
   rw [exemplifies_iff]
-  exact or_congr_right minimal_mem_upperClosure_iff
+  exact or_congr_right (minimal_iff_minimal_of_imp_of_forall (fun _ h ↦ subset_upperClosure h)
+    fun _ ⟨a, ha, hax⟩ ↦ ⟨a, hax, ha⟩)
 
 /-- If no member of an antichain `s` is minimal, then the exemplifiers of the upper closure of `s`
 are the members of `s`. -/

@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.UpperLower.Closure
 public import Linglib.Semantics.Mereology.Classical
 public import Linglib.Semantics.Reference.Description
 public import Linglib.Semantics.Reference.Iota
@@ -30,7 +29,7 @@ The largest member is the sum of the set where the set contains its sum
 (`Kind.down_dom_iff_sSup_mem`), so the adjunction is the one between `sSup` and `Set.Iic`, cut
 down to the sets on which the sum is attained. Closing a set under sums or under parts keeps its
 upper bounds, so the value of `Kind.down` on either closure is the least upper bound of the set
-(`isGreatest_supClosure_iff`, `isGreatest_lowerClosure_iff`): the number of a nominal changes
+(`isGreatest_supClosure_iff`, `upperBounds_lowerClosure`): the number of a nominal changes
 where ∩ and the definite are defined, and not what they denote. Closure under sums gives the
 largest member, not closure downward: in a classical mereology `Kind.down` is defined on a
 nonempty set that contains its sum, where its value is that sum
@@ -140,8 +139,12 @@ theorem le_iff_subset_up {e : E} (hd : d ∈ down s) : d ≤ e ↔ s ⊆ up (Par
   exact isLUB_le_iff (mem_down.1 hd).isLUB
 
 /-- The value of ∩ is the generator of the lower closure of the set. -/
-theorem mem_down_iff_lowerClosure : d ∈ down s ↔ lowerClosure s = LowerSet.Iic d :=
-  mem_down.trans isGreatest_iff_lowerClosure_eq_Iic
+theorem mem_down_iff_lowerClosure : d ∈ down s ↔ lowerClosure s = LowerSet.Iic d := by
+  refine mem_down.trans ⟨fun h ↦ le_antisymm (lowerClosure_le.2 h.2)
+    (LowerSet.Iic_le.2 (subset_lowerClosure h.1)), fun h ↦ ?_⟩
+  have hs : s ⊆ Set.Iic d := lowerClosure_le.1 h.le
+  obtain ⟨a, ha, hda⟩ : d ∈ lowerClosure s := h ▸ LowerSet.mem_Iic_iff.2 le_rfl
+  exact ⟨hda.antisymm (hs ha) ▸ ha, hs⟩
 
 /-- ∪∩ is the lower closure wherever ∩ is defined. -/
 theorem up_down_eq_lowerClosure (h : (down s).Dom) : up (down s) = lowerClosure s := by

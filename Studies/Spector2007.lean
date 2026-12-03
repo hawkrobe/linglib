@@ -3,7 +3,8 @@ module
 public import Linglib.Semantics.Questions.Partition.Basic
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Insert
-public import Linglib.Core.Order.UpperLower.Closure
+public import Mathlib.Order.Minimal
+public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Pragmatics.Implicature.OptimalAssertion.Prior
 public import Linglib.Semantics.Questions.Partition.Answer
 
@@ -127,8 +128,8 @@ def Pos (P : Proposition Atom) : Proposition Atom := upperClosure P
 
 -- Fact 2 of the paper, with Fact 1.
 theorem Pos_setOf_minimal (P : Proposition Atom) : Pos {V | Minimal (· ∈ P) V} = Pos P :=
-  congrArg (fun U : UpperSet (Valuation Atom) ↦ (U : Set (Valuation Atom)))
-    (upperClosure_setOf_minimal P)
+  Set.Subset.antisymm (fun _ ⟨V, hV, h⟩ ↦ ⟨V, hV.prop, h⟩) fun _ ⟨V, hV, h⟩ ↦
+    let ⟨m, hmV, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ P) V hV; ⟨m, hm, hmV.trans h⟩
 
 variable [DecidableEq Atom]
 
