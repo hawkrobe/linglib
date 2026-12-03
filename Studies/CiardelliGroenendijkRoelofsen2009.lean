@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Logic.Team.Inquisitive.Proposition
-public import Linglib.Semantics.Questions.Hamblin.Unrestricted
+public import Linglib.Semantics.Questions.Hamblin.Possibility
+import Mathlib.Tactic.Ring
 
 /-!
 # Ciardelli, Groenendijk and Roelofsen (2009): Attention! 'Might' in inquisitive semantics
@@ -20,10 +21,14 @@ those a sentence draws attention to.
 *Might φ* is the formula `⊤ ∨ φ`. In the restricted semantics it is a tautology. In the
 unrestricted semantics its possibilities are the trivial one and the nonempty possibilities for
 `φ`, so it is neither informative nor inquisitive, and it is attentive just when `φ` has a
-nonempty possibility other than the trivial one. *Might* distributes over disjunction. The
-conjunction `◇φ ∧ ◇ψ` also draws attention to the overlaps of a possibility for `φ` with one for
-`ψ`, and it expresses the proposition of `◇φ ∨ ◇ψ` just when every nonempty overlap is already
-among their possibilities, as when `φ` and `ψ` exclude each other. Before a consequent with one
+nonempty possibility other than the trivial one.
+
+Modulo the empty possibility, sets of possibilities form an idempotent commutative semiring in
+which a disjunction is the sum of its disjuncts, a conjunction their product, and *might φ* is
+`1 + φ`. So *might* distributes over disjunction and is idempotent, and `◇φ ∧ ◇ψ`, whose
+expansion `1 + φ + ψ + φψ` also draws attention to the overlaps of a possibility for `φ` with one
+for `ψ`, expresses the proposition of `◇φ ∨ ◇ψ` just when every nonempty overlap is already among
+their possibilities, as when `φ` and `ψ` exclude each other. Before a consequent with one
 possibility an antecedent contributes only its informative content, so `◇φ → ψ` expresses the
 proposition of `ψ` and `¬◇φ` is a contradiction. The non-informative closure `?φ` is attentive
 just when `φ` is.
@@ -35,6 +40,8 @@ just when `φ` is.
   inquisitive logic assume `Inquisitive.Formula.IsModalFree`.
 * The two semantics are one recursion, `possibilities`, in the closure applied at each connective,
   where the paper gives two definitions that differ in it.
+* The semiring is `Inquisitive.Unrestricted.Possibility.con`'s quotient; implication is not one
+  of its operations, and the results about it are proved on sets of possibilities.
 * Worlds form a finite type where the alternative closure is involved, as the indices over
   finitely many proposition letters do.
 * A common ground is the type of worlds, so two sentences that exclude each other relative to a
@@ -292,8 +299,6 @@ theorem isAttentive_might_atom {a : Atom} (h₁ : {w | v a w}.Nonempty) (h₂ : 
     IsAttentive (unrestricted v (might (.atom a))) :=
   (isAttentive_might_iff v).2 ⟨_, rfl, h₁, h₂⟩
 
-/-! ### Might and the connectives (§4) -/
-
 -- (19): *might* in the antecedent of an implication with an assertive consequent is idle
 theorem unrestricted_might_impl {b : Set W} (hψ : unrestricted v ψ = {b}) :
     unrestricted v (.impl (might φ) ψ) = unrestricted v ψ := by
@@ -304,30 +309,69 @@ theorem unrestricted_might_impl {b : Set W} (hψ : unrestricted v ψ = {b}) :
 theorem unrestricted_neg_might : unrestricted v (might φ).neg = {∅} :=
   unrestricted_might_impl v rfl
 
-theorem unrestricted_inqDisj_might : unrestricted v (.inqDisj (might φ) (might ψ)) =
-    insert univ ((unrestricted v φ ∪ unrestricted v ψ) \ {∅}) := by
-  rw [unrestricted_inqDisj, unrestricted_might, unrestricted_might,
-    pro_of_univ_mem (mem_union_left _ (mem_insert _ _))]
-  ext p
-  constructor
-  · rintro ⟨(rfl | h) | (rfl | h), -⟩
-    exacts [.inl rfl, .inr ⟨.inl h.1, h.2⟩, .inl rfl, .inr ⟨.inr h.1, h.2⟩]
-  · rintro (rfl | ⟨h | h, h0⟩)
-    exacts [⟨.inl (.inl rfl), univ_nonempty.ne_empty⟩, ⟨.inl (.inr ⟨h, h0⟩), h0⟩,
-      ⟨.inr (.inr ⟨h, h0⟩), h0⟩]
+end Might
+
+/-! ### Might and the connectives (§4)
+
+Modulo the empty possibility, the possibilities for a disjunction are the sum of those for its
+disjuncts and the possibilities for a conjunction their product, in the semiring of
+possibilities. -/
+
+section Connectives
+
+variable (φ ψ : Formula Atom)
+
+theorem mk_unrestricted_inqDisj :
+    mk (unrestricted v (.inqDisj φ ψ)) = mk (unrestricted v φ) + mk (unrestricted v ψ) :=
+  mk_pro _
+
+theorem mk_unrestricted_conj :
+    mk (unrestricted v (.conj φ ψ)) = mk (unrestricted v φ) * mk (unrestricted v ψ) :=
+  mk_pro _
+
+theorem mk_unrestricted_bot : mk (unrestricted v (.bot : Formula Atom)) = 0 := mk_singleton_empty
+
+theorem mk_unrestricted_top : mk (unrestricted v (Formula.neg .bot : Formula Atom)) = 1 := by
+  rw [unrestricted_top, mk_singleton_univ]
+
+variable {φ ψ}
+
+theorem unrestricted_eq_iff :
+    unrestricted v φ = unrestricted v ψ ↔ mk (unrestricted v φ) = mk (unrestricted v ψ) :=
+  (mk_eq_mk_iff_of_isProposition (isProposition_unrestricted v φ)
+    (isProposition_unrestricted v ψ)).symm
 
 -- (10) and (11): *might* distributes over disjunction
 theorem unrestricted_might_inqDisj : unrestricted v (might (.inqDisj φ ψ)) =
     unrestricted v (.inqDisj (might φ) (might ψ)) := by
-  rw [unrestricted_inqDisj_might, unrestricted_might, unrestricted_inqDisj,
-    pro_diff_singleton_empty]
+  simp only [unrestricted_eq_iff, mk_unrestricted_inqDisj, mk_unrestricted_top]
+  rw [add_add_add_comm, Possibility.add_self]
 
--- Figure 3(a)
-theorem unrestricted_conj_might : unrestricted v (.conj (might φ) (might ψ)) =
-    image2 (· ∩ ·) (insert univ (unrestricted v φ \ {∅})) (insert univ (unrestricted v ψ \ {∅})) \
-      {∅} := by
-  rw [unrestricted_conj, unrestricted_might, unrestricted_might, pro_of_univ_mem]
-  exact ⟨univ, mem_insert _ _, univ, mem_insert _ _, inter_self _⟩
+theorem unrestricted_might_might : unrestricted v (might (might φ)) = unrestricted v (might φ) := by
+  simp only [unrestricted_eq_iff, mk_unrestricted_inqDisj, mk_unrestricted_top]
+  rw [← add_assoc, Possibility.add_self]
+
+-- Proposition 26: a disjunction with a conjecture is a conjecture
+theorem might_inqDisj_eq_of_might_eq (h : unrestricted v (might φ) = unrestricted v φ) :
+    unrestricted v (might (.inqDisj φ ψ)) = unrestricted v (.inqDisj φ ψ) := by
+  simp only [unrestricted_eq_iff, mk_unrestricted_inqDisj, mk_unrestricted_top] at h ⊢
+  rw [← add_assoc, h]
+
+-- Proposition 26: a conjunction of conjectures is a conjecture
+theorem might_conj_eq_of_might_eq (h₁ : unrestricted v (might φ) = unrestricted v φ)
+    (h₂ : unrestricted v (might ψ) = unrestricted v ψ) :
+    unrestricted v (might (.conj φ ψ)) = unrestricted v (.conj φ ψ) := by
+  simp only [unrestricted_eq_iff, mk_unrestricted_conj, mk_unrestricted_inqDisj,
+    mk_unrestricted_top] at h₁ h₂ ⊢
+  rw [← h₁, ← h₂, show (1 + mk (unrestricted v φ)) * (1 + mk (unrestricted v ψ)) =
+      1 + (mk (unrestricted v φ) + mk (unrestricted v ψ) +
+        mk (unrestricted v φ) * mk (unrestricted v ψ)) by ring,
+    ← add_assoc, Possibility.add_self]
+
+private theorem one_add_mul_one_add_eq_iff {R : Type*} [CommSemiring R] (h : ∀ x : R, x + x = x)
+    (a b : R) : (1 + a) * (1 + b) = 1 + a + (1 + b) ↔ 1 + a + b + a * b = 1 + a + b := by
+  rw [show 1 + a + (1 + b) = 1 + a + b by rw [add_add_add_comm, h, add_assoc],
+    show (1 + a) * (1 + b) = 1 + a + b + a * b by ring]
 
 /-- `◇φ ∧ ◇ψ` and `◇φ ∨ ◇ψ` express the same proposition just in case every nonempty overlap of
 a possibility for `φ` with one for `ψ` is the trivial possibility or a possibility for one of
@@ -336,29 +380,12 @@ theorem conj_might_eq_inqDisj_might_iff :
     unrestricted v (.conj (might φ) (might ψ)) = unrestricted v (.inqDisj (might φ) (might ψ)) ↔
       ∀ a ∈ unrestricted v φ, ∀ b ∈ unrestricted v ψ, (a ∩ b).Nonempty →
         a ∩ b ∈ insert univ (unrestricted v φ ∪ unrestricted v ψ) := by
-  rw [unrestricted_conj_might, unrestricted_inqDisj_might]
-  constructor
-  · intro h a ha b hb hab
-    have : a ∩ b ∈ insert univ ((unrestricted v φ ∪ unrestricted v ψ) \ {∅}) :=
-      h ▸ ⟨mem_image2_of_mem (.inr ⟨ha, hab.left.ne_empty⟩) (.inr ⟨hb, hab.right.ne_empty⟩),
-        hab.ne_empty⟩
-    exact this.imp_right fun h ↦ h.1
-  · intro h
-    ext p
-    constructor
-    · rintro ⟨⟨a, ha, b, hb, rfl⟩, hp⟩
-      have hp : (a ∩ b).Nonempty := nonempty_iff_ne_empty.2 hp
-      rcases ha with rfl | ⟨ha, -⟩
-      · simp only [univ_inter] at hp ⊢
-        exact hb.imp_right fun hb ↦ ⟨.inr hb.1, hb.2⟩
-      · rcases hb with rfl | ⟨hb, -⟩
-        · simp only [inter_univ] at hp ⊢
-          exact .inr ⟨.inl ha, hp.ne_empty⟩
-        · exact (h a ha b hb hp).imp_right fun h ↦ ⟨h, hp.ne_empty⟩
-    · rintro (rfl | ⟨ha | hb, h0⟩)
-      · exact ⟨⟨univ, .inl rfl, univ, .inl rfl, inter_self _⟩, univ_nonempty.ne_empty⟩
-      · exact ⟨⟨p, .inr ⟨ha, h0⟩, univ, .inl rfl, inter_univ _⟩, h0⟩
-      · exact ⟨⟨univ, .inl rfl, p, .inr ⟨hb, h0⟩, univ_inter _⟩, h0⟩
+  simp only [unrestricted_eq_iff, mk_unrestricted_conj, mk_unrestricted_inqDisj,
+    mk_unrestricted_top]
+  rw [one_add_mul_one_add_eq_iff Possibility.add_self]
+  refine (mk_add_eq_left_iff (S := ({univ} ∪ unrestricted v φ) ∪ unrestricted v ψ)
+    (T := image2 (· ∩ ·) (unrestricted v φ) (unrestricted v ψ))).trans ?_
+  rw [forall_mem_image2, singleton_union, insert_union]
 
 -- (10)-(12), Figure 3(c): sentences that exclude each other
 theorem conj_might_eq_inqDisj_might_of_disjoint
@@ -377,7 +404,7 @@ theorem conj_might_ne_inqDisj_might_atom {a b : Atom} (hab : ({w | v a w} ∩ {w
   · exact h₁ (inter_eq_left.1 hA)
   · exact h₂ (inter_eq_right.1 hB)
 
-end Might
+end Connectives
 
 /-! ### Questions and attentiveness (§3.3) -/
 
