@@ -27,6 +27,8 @@ the previous visible input, and the run is tier-based input strictly local.
   strictly local rule run on the tier is the left-to-right run.
 * `Phonology.SearchCopy.filter_scan`: the visible part of the run is the rule applied to the
   visible part of the word.
+* `Phonology.SearchCopy.scan_eq_toOSLRule_apply`: on a word whose segments are all visible the
+  run is the output strictly local rule with no projection.
 * `Phonology.SearchCopy.toISLRule_applyOnTier`: where the targets are invisible, the input
   strictly local rule run on the tier is the left-to-right run.
 
@@ -82,6 +84,27 @@ theorem filter_scan (hw : r.PreservesTier) (w : List α) :
   refine r.toOSLRule.filter_applyOnTier (fun _ s y hy ↦ ?_) w
   rw [toOSLRule_windowOutput, List.mem_singleton] at hy
   exact hy ▸ r.tier_emit_iff hw _ s
+
+theorem eval_toMealy_of_forall_tier {w : List α} (h : ∀ s ∈ w, r.tier s) :
+    r.toMealy.eval w = (r.scan w).getLast? := by
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w x _ =>
+    rw [Mealy.eval, Mealy.evalFrom_append, scan_eq_runFrom, Mealy.runFrom_append]
+    simp [h x (by simp)]
+
+/-- On a word whose segments are all visible the run is the 2-OSL rule with no projection: a
+rule over the whole alphabet as its tier is strictly local. -/
+theorem scan_eq_toOSLRule_apply {w : List α} (h : ∀ s ∈ w, r.tier s) :
+    r.scan w = r.toOSLRule.apply w := by
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w x ih =>
+    have hw : ∀ s ∈ w, r.tier s := fun s hs ↦ h s (List.mem_append_left _ hs)
+    rw [Subregular.OSLRule.apply_append_singleton, ← ih hw, toOSLRule_windowOutput,
+      List.getLast?_rtake, ← r.eval_toMealy_of_forall_tier hw, scan_eq_runFrom,
+      Mealy.runFrom_append]
+    rfl
 
 /-! ### Input strictly local -/
 
