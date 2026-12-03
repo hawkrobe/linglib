@@ -30,8 +30,10 @@ expansion `1 + φ + ψ + φψ` also draws attention to the overlaps of a possibi
 for `ψ`, expresses the proposition of `◇φ ∨ ◇ψ` just when every nonempty overlap is already among
 their possibilities, as when `φ` and `ψ` exclude each other. Before a consequent with one
 possibility an antecedent contributes only its informative content, so `◇φ → ψ` expresses the
-proposition of `ψ` and `¬◇φ` is a contradiction. The non-informative closure `?φ` is attentive
-just when `φ` is.
+proposition of `ψ` and `¬◇φ` is a contradiction. After an antecedent with one possibility,
+`φ → ◇ψ` expresses the proposition of `◇(φ → ψ)` when `ψ` is not a contradiction; when it is one
+and `φ` is contingent, `φ → ◇ψ` is a tautology and `◇(φ → ψ)` draws attention to `¬φ`. The
+non-informative closure `?φ` is attentive just when `φ` is.
 
 ## Implementation notes
 
@@ -403,6 +405,65 @@ theorem conj_might_ne_inqDisj_might_atom {a b : Atom} (hab : ({w | v a w} ∩ {w
   · exact h₁ fun w _ ↦ (hU ▸ mem_univ w : w ∈ {w | v a w} ∩ {w | v b w}).2
   · exact h₁ (inter_eq_left.1 hA)
   · exact h₂ (inter_eq_right.1 hB)
+
+/-! ### Might in the consequent (§4) -/
+
+section Consequent
+
+variable {a : Set W}
+
+-- an implication from one possibility `a` maps the consequent's possibilities under `aᶜ ∪ ·`
+theorem unrestricted_impl_of_eq_singleton_left (hφ : unrestricted v φ = {a}) :
+    unrestricted v (.impl φ ψ) = pro ((aᶜ ∪ ·) '' unrestricted v ψ) := by
+  have h : (range fun f : ({a} : Set (Set W)) → unrestricted v ψ ↦
+      ⋂ c : ({a} : Set (Set W)), (c : Set W)ᶜ ∪ f c) = (aᶜ ∪ ·) '' unrestricted v ψ := by
+    ext x
+    constructor
+    · rintro ⟨f, rfl⟩
+      exact ⟨f ⟨a, rfl⟩, (f ⟨a, rfl⟩).2, Set.ext fun w ↦
+        ⟨fun h ↦ mem_iInter.2 fun c ↦ by obtain ⟨c, rfl⟩ := c; exact h,
+          fun h ↦ mem_iInter.1 h ⟨a, rfl⟩⟩⟩
+    · rintro ⟨b, hb, rfl⟩
+      exact ⟨fun _ ↦ ⟨b, hb⟩, Set.ext fun w ↦ ⟨fun h ↦ mem_iInter.1 h ⟨a, rfl⟩,
+        fun h ↦ mem_iInter.2 fun c ↦ by obtain ⟨c, rfl⟩ := c; exact h⟩⟩
+  rw [unrestricted_impl, hφ, h]
+
+variable [Nonempty W]
+
+-- (18): with an assertive antecedent and a consequent that is not a contradiction,
+-- `φ → ◇ψ` and `◇(φ → ψ)` express the same proposition
+theorem unrestricted_impl_might (hφ : unrestricted v φ = {a}) (hψ : ∅ ∉ unrestricted v ψ) :
+    unrestricted v (.impl φ (might ψ)) = unrestricted v (might (.impl φ ψ)) := by
+  have h0 : ∅ ∉ ({univ} ∪ unrestricted v ψ : Set (Set W)) := by
+    rintro (h | h)
+    exacts [univ_nonempty.ne_empty h.symm, hψ h]
+  have hm : unrestricted v (might ψ) = {univ} ∪ unrestricted v ψ := by
+    rw [unrestricted_inqDisj, unrestricted_top]
+    exact IsProposition.pro_eq ⟨⟨univ, .inl rfl⟩, .inl h0⟩
+  rw [unrestricted_impl_of_eq_singleton_left v hφ, hm, image_union, image_singleton, union_univ,
+    unrestricted_inqDisj, unrestricted_top, unrestricted_impl_of_eq_singleton_left v hφ]
+  exact (mk_eq_mk_iff_of_isProposition (isProposition_pro ⟨univ, mem_union_left _ rfl⟩)
+    (isProposition_pro ⟨univ, mem_union_left _ rfl⟩)).1
+    (by rw [mk_pro, mk_pro, mk_union, mk_union, mk_pro])
+
+-- with a contradictory consequent and a contingent antecedent the two differ:
+-- `φ → ◇⊥` is a tautology and `◇(φ → ⊥)` draws attention to `¬φ`
+theorem unrestricted_impl_might_bot_ne (hφ : unrestricted v φ = {a}) (h₁ : a.Nonempty)
+    (h₂ : a ≠ univ) :
+    unrestricted v (.impl φ (might .bot)) ≠ unrestricted v (might (.impl φ .bot)) := by
+  have hL : unrestricted v (.impl φ (might .bot)) = {univ} := by
+    rw [unrestricted_impl_of_eq_singleton_left v hφ, unrestricted_might, unrestricted_bot,
+      sdiff_self, insert_empty_eq, image_singleton, union_univ,
+      (isProposition_singleton _).pro_eq]
+  have hR : aᶜ ∈ unrestricted v (might (.impl φ .bot)) := by
+    rw [unrestricted_might]
+    refine .inr ⟨?_, fun h ↦ h₂ (compl_empty_iff.1 h)⟩
+    rw [show Formula.impl φ .bot = φ.neg from rfl, unrestricted_neg, hφ, sUnion_singleton]
+    rfl
+  intro h
+  exact h₁.ne_empty (compl_univ_iff.1 (hL ▸ h ▸ hR : aᶜ ∈ ({univ} : Set (Set W))))
+
+end Consequent
 
 end Connectives
 
