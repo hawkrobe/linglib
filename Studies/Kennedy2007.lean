@@ -3,6 +3,7 @@ module
 public import Mathlib.Order.Hom.CompleteLattice
 public import Studies.RotsteinWinter2004
 public import Linglib.Syntax.Category.Adjective.Basic
+public import Linglib.Semantics.Negation.Antonym
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Data.Examples.Kennedy2007
 
@@ -70,6 +71,15 @@ theorem antonyms_isCompl [OrderBot D] (μ : Entity → D) :
     IsCompl (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤) :=
   (PositiveStandard.isCompl_of_mem_standards_minEndpoint (D := D) ⟨⊥, isBot_bot, rfl⟩
     ⟨⊤, isTop_top, rfl⟩).map (CompleteLatticeHom.setPreimage μ)
+
+-- (47) for each of the four forms: a negated form denotes what the simple form of the other pole
+-- does
+theorem denotation_simple [OrderBot D] (μ : Entity → D) (f : AntonymForm) :
+    AntonymForm.denotation
+        (Polarity.rec (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤)) f.simple =
+      AntonymForm.denotation
+        (Polarity.rec (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤)) f :=
+  AntonymForm.denotation_simple_of_isCompl (antonyms_isCompl μ) f
 
 /-! ### Comparatives (§3.2, (49)–(52)) -/
 

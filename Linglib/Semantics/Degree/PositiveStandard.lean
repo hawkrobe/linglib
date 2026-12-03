@@ -40,7 +40,13 @@ endpoint exists.
 * `Boundedness.admits_contextual`: a contextual standard is admitted exactly on an open scale.
 * `Boundedness.le_of_mem_standards_defaultStandard`: off the open scale, the default standard is
   the strongest admitted one.
+* `PositiveStandard.mem_standards_dual_iff`: the standards of the dual kind on the reversed scale
+  are the complements of the standards of the kind.
 * `PositiveStandard.complementary_iff`: only the minimum and the maximum are complementary.
+* `PositiveStandard.complementary_iff_dual`: two kinds are complementary exactly when the scale
+  fixes the standards of the one and the other is its dual.
+* `Boundedness.defaultStandard_dual_iff`: the default standard commutes with reversing the scale
+  except on a totally closed scale.
 * `PositiveStandard.isCompl_of_mem_standards_minEndpoint`: on any linear order a minimum standard
   and a maximum standard on the reversed order partition the degrees.
 
@@ -202,6 +208,57 @@ def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
 
 namespace PositiveStandard
 
+/-- The dual of a kind of standard exchanges the minimum and the maximum and fixes the kinds of
+threshold. -/
+def dual : PositiveStandard → PositiveStandard
+  | .minEndpoint => .maxEndpoint
+  | .maxEndpoint => .minEndpoint
+  | s => s
+
+theorem dual_involutive : Function.Involutive dual := fun s ↦ by cases s <;> rfl
+
+@[simp] theorem dual_dual (s : PositiveStandard) : s.dual.dual = s := dual_involutive s
+
+/-- The negative polarity acts on the kinds of standard by `dual`. -/
+instance : MulAction Polarity PositiveStandard :=
+  .ofEndHom (Polarity.lift ⟨dual, dual_involutive.comp_self⟩)
+
+@[simp] theorem negative_smul (s : PositiveStandard) : Polarity.negative • s = s.dual := rfl
+
+/-- The standards of the dual kind on the reversed scale are the complements of the standards of
+the kind. -/
+theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard}
+    {V : UpperSet Dᵒᵈ} :
+    V ∈ s.dual.standards Dᵒᵈ ↔
+      ∃ U ∈ s.standards D, IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
+  open OrderDual in
+  have key (U : UpperSet D) (V : UpperSet Dᵒᵈ) :
+      IsCompl (U : Set D) (toDual ⁻¹' V) ↔ (V : Set Dᵒᵈ) = ofDual ⁻¹' (U : Set D)ᶜ := by
+    rw [← compl_eq_iff_isCompl, eq_comm]
+    exact ⟨fun h ↦ by rw [← h]; rfl, fun h ↦ by rw [h]; rfl⟩
+  simp only [key]
+  cases s
+  case minEndpoint =>
+    constructor
+    · rintro ⟨m, hm, rfl⟩
+      exact ⟨.Ioi (ofDual m), ⟨_, fun x ↦ hm (toDual x), rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨m, hm, rfl⟩, h⟩
+      exact ⟨toDual m, fun x ↦ hm (ofDual x), SetLike.coe_injective (by rw [h]; ext x; simp)⟩
+  case maxEndpoint =>
+    constructor
+    · rintro ⟨m, hm, rfl⟩
+      exact ⟨.Ici (ofDual m), ⟨_, fun x ↦ hm (toDual x), rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨m, hm, rfl⟩, h⟩
+      exact ⟨toDual m, fun x ↦ hm (ofDual x), SetLike.coe_injective (by rw [h]; ext x; simp)⟩
+  all_goals
+    constructor
+    · rintro ⟨θ, rfl | rfl⟩
+      · exact ⟨.Ici (ofDual θ), ⟨_, .inr rfl⟩, by ext x; simp⟩
+      · exact ⟨.Ioi (ofDual θ), ⟨_, .inl rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨θ, rfl | rfl⟩, h⟩
+      · exact ⟨toDual θ, .inr (SetLike.coe_injective (by rw [h]; ext x; simp))⟩
+      · exact ⟨toDual θ, .inl (SetLike.coe_injective (by rw [h]; ext x; simp))⟩
+
 /-- A kind of standard requires a comparison class when some scale does not fix some standard of
 the kind, so that a domain of comparison must supply it ([kennedy-2007]). -/
 def RequiresComparisonClass (s : PositiveStandard) : Prop :=
@@ -297,6 +354,13 @@ theorem complementary_iff {s t : PositiveStandard} :
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) D _ U hU V hV
     exacts [isCompl_of_mem_standards_minEndpoint hU hV,
       isCompl_of_mem_standards_maxEndpoint hU hV]
+
+/-- Two kinds of standard are complementary exactly when the scale fixes the standards of the one
+and the other is its dual. -/
+theorem complementary_iff_dual {s t : PositiveStandard} :
+    s.Complementary t ↔ ¬ s.RequiresComparisonClass ∧ t = s.dual := by
+  rw [complementary_iff, requiresComparisonClass_iff]
+  cases s <;> cases t <;> simp [dual]
 
 instance : DecidableRel Complementary := fun _ _ ↦ decidable_of_iff _ complementary_iff.symm
 
@@ -409,6 +473,12 @@ theorem le_of_mem_standards_defaultStandard (hb : b ≠ .open_) (hs : b.Admits s
   · rw [le_antisymm (ht m) (hm t)]
   · exact UpperSet.Ioi_le_Ici ((hm t).lt_of_ne fun h ↦ hxb fun y ↦ (ht x).trans (h ▸ hm y))
   · rw [le_antisymm (ht m) (hm t)]
+
+/-- The default standard of the dual scale is the dual of the default standard except on a totally
+closed scale, where both poles default to the maximum. -/
+theorem defaultStandard_dual_iff :
+    b.dual.defaultStandard = b.defaultStandard.dual ↔ b ≠ .closed := by
+  cases b <;> decide
 
 /-- The default standards of a scale and its dual are complementary exactly when the scale has one
 endpoint. An open scale gives both poles a contextual standard and a totally closed one gives both
