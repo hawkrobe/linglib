@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.ModelTheory.ManySorted.Basic
+public import Linglib.Core.ModelTheory.ManySorted.LanguageMap
 public import Mathlib.Logic.Equiv.Defs
 
 /-!
@@ -25,6 +25,8 @@ into a term of the second by `substFunc`, as in `Mathlib/ModelTheory/Syntax.lean
 * `ManySorted.Language.Term.subst`: substitution of terms for variables.
 * `ManySorted.Language.Functions.term`: a function symbol as a term over its argument places.
 * `ManySorted.Language.Term.substFunc`: substitution of terms for function symbols.
+* `ManySorted.Language.LHom.onTerm`: the term of the second language that a term of the first
+  is, along a map of languages.
 
 ## Main results
 
@@ -165,5 +167,33 @@ def substFunc : {σ : Signature S} → L.Term α σ →
   | nil => rfl
 
 end Language.Term
+
+namespace Language.LHom
+
+variable {L'' : Language.{u, v} S}
+
+/-- Maps a term's symbols along a language map. -/
+def onTerm (φ : L →ᴸ L') : {σ : Signature S} → L.Term α σ → L'.Term α σ
+  | _, .var x => .var x
+  | _, .func f r => .func (φ.onFunction f) (φ.onTerm r)
+  | _, .prod a b => .prod (φ.onTerm a) (φ.onTerm b)
+  | _, .nil => .nil
+
+@[simp] theorem id_onTerm {σ : Signature S} (t : L.Term α σ) : (LHom.id L).onTerm t = t := by
+  induction t with
+  | var x => rfl
+  | func f r ih => simp only [onTerm, ih, id_onFunction, id_eq]
+  | prod a b iha ihb => simp only [onTerm, iha, ihb]
+  | nil => rfl
+
+@[simp] theorem comp_onTerm (ψ : L' →ᴸ L'') (φ : L →ᴸ L') {σ : Signature S} (t : L.Term α σ) :
+    (ψ ∘ᴸ φ).onTerm t = ψ.onTerm (φ.onTerm t) := by
+  induction t with
+  | var x => rfl
+  | func f r ih => simp only [onTerm, ih, comp_onFunction]
+  | prod a b iha ihb => simp only [onTerm, iha, ihb]
+  | nil => rfl
+
+end Language.LHom
 
 end ManySorted

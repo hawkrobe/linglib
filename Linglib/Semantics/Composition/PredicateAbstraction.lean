@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.ModelTheory.ManySorted.LogicalRelation
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
 

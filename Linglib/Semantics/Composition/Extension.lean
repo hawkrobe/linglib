@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.ModelTheory.ManySorted.LanguageMap
+public import Linglib.Core.ModelTheory.ManySorted.Semantics
 public import Linglib.Semantics.Composition.Interpret
 
 /-!

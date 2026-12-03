@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Core.ModelTheory.ManySorted.Semantics
+public import Linglib.Core.ModelTheory.ManySorted.Basic
+public import Mathlib.Tactic.ScopedNS
 public import Mathlib.Tactic.Simps.Basic
 
 /-!
@@ -8,22 +9,15 @@ public import Mathlib.Tactic.Simps.Basic
 
 A map between two languages over the same sorts sends each symbol to a symbol with arguments of
 the same shape and a result of the same sort, as `FirstOrder.Language.LHom` does for the
-first-order languages of mathlib. Along a map a term of the first language is a term of the
-second, and where a structure for the second expands one for the first, interpreting the image
-of each symbol as the symbol, a term keeps its value. The first of two languages maps into their
-sum, whose structure expands that of the first.
+first-order languages of mathlib. A structure for the second language expands one for the first
+along a map when it interprets the image of each symbol as the symbol. The first of two languages
+maps into their sum, whose structure expands that of the first.
 
 ## Main definitions
 
 * `ManySorted.Language.LHom`: a map of symbols that preserves argument shape and result sort.
-* `ManySorted.Language.LHom.onTerm`: the term of the second language that a term of the first
-  is.
 * `ManySorted.Language.LHom.IsExpansionOn`: a structure for the second language interprets the
   image of each symbol as a structure for the first interprets the symbol.
-
-## Main results
-
-* `ManySorted.Language.LHom.realize_onTerm`: along an expansion a term keeps its value.
 
 ## Implementation notes
 
@@ -37,11 +31,11 @@ a parameter being defined here.
 
 @[expose] public section
 
-universe u v w x
+universe u v x
 
 namespace ManySorted.Language
 
-variable {S : Type u} (L L' : Language.{u, v} S) {α : S → Type w} {D : S → Type x}
+variable {S : Type u} (L L' : Language.{u, v} S) {D : S → Type x}
 
 /-- A language homomorphism maps the symbols of one language to symbols of another, with
 arguments of the same shape and a result of the same sort. -/
@@ -135,39 +129,6 @@ theorem sumInl_isExpansionOn (M : L.Structure D) (M' : L'.Structure D) :
 theorem pi_isExpansionOn {M : L.Structure D} {M' : L'.Structure D} (h : φ.IsExpansionOn M M')
     (A : Type x) : φ.IsExpansionOn (M.pi A) (M'.pi A) :=
   ⟨fun _ _ f _ ↦ funext fun _ ↦ h.map_onFunction f _⟩
-
-/-! ### Terms -/
-
-/-- Maps a term's symbols along a language map. -/
-def onTerm (φ : L →ᴸ L') : {σ : Signature S} → L.Term α σ → L'.Term α σ
-  | _, .var x => .var x
-  | _, .func f r => .func (φ.onFunction f) (φ.onTerm r)
-  | _, .prod a b => .prod (φ.onTerm a) (φ.onTerm b)
-  | _, .nil => .nil
-
-@[simp] theorem id_onTerm {σ : Signature S} (t : L.Term α σ) : (LHom.id L).onTerm t = t := by
-  induction t with
-  | var x => rfl
-  | func f r ih => simp only [onTerm, ih, id_onFunction, id_eq]
-  | prod a b iha ihb => simp only [onTerm, iha, ihb]
-  | nil => rfl
-
-@[simp] theorem comp_onTerm (ψ : L' →ᴸ L'') (φ : L →ᴸ L') {σ : Signature S} (t : L.Term α σ) :
-    (ψ ∘ᴸ φ).onTerm t = ψ.onTerm (φ.onTerm t) := by
-  induction t with
-  | var x => rfl
-  | func f r ih => simp only [onTerm, ih, comp_onFunction]
-  | prod a b iha ihb => simp only [onTerm, iha, ihb]
-  | nil => rfl
-
-theorem realize_onTerm {M : L.Structure D} {M' : L'.Structure D}
-    (h : φ.IsExpansionOn M M') (ρ : ∀ {s : S}, α s → D s) {σ : Signature S} (t : L.Term α σ) :
-    (φ.onTerm t).realize M' ρ = t.realize M ρ := by
-  induction t with
-  | var x => rfl
-  | func f r ih => simp only [onTerm, Term.realize, ih, h.map_onFunction]
-  | prod a b iha ihb => simp only [onTerm, Term.realize, iha, ihb]
-  | nil => rfl
 
 end LHom
 
