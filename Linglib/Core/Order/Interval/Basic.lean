@@ -169,6 +169,11 @@ theorem precedes_of_le_of_precedes {i₃ : NonemptyInterval α} (h₁ : i₁ ≤
 theorem Precedes.not_overlaps (h : i₁.Precedes i₂) : ¬ i₁.Overlaps i₂ :=
   fun ⟨_, h₂⟩ ↦ lt_irrefl _ (h.trans_le h₂)
 
+/-- An interval that overlaps two intervals overlaps every interval between them. -/
+theorem Overlaps.of_precedes_of_precedes {i i₃ : NonemptyInterval α} (h₁ : i.Overlaps i₁)
+    (h₃ : i.Overlaps i₃) (h₁₂ : i₁.Precedes i₂) (h₂₃ : i₂.Precedes i₃) : i.Overlaps i₂ :=
+  ⟨h₁.1.trans (h₁₂.le.trans i₂.fst_le_snd), i₂.fst_le_snd.trans (h₂₃.le.trans h₃.2)⟩
+
 end Preorder
 
 /-- The intervals without a proper subinterval are the points. -/

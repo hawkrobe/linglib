@@ -35,6 +35,8 @@ lower intervals, a map is contiguous iff some monotone map to `ℕ` has the same
   to `ℕ`.
 * `Finset.eq_Icc_top_of_ordConnected_coe`: an order-connected finset containing `⊤` is
   `Icc a ⊤`.
+* `Set.ordConnectedHull_eq_Icc`: the hull of a set with a least and a greatest element is the
+  interval between them.
 * `Set.OrdConnected.isUpperSet_of_top_mem`: an order-connected set containing `⊤` is an upper
   set.
 * `isLowerSet_iff_ordConnected_and_bot_mem`: the nonempty lower sets are the order-connected
@@ -67,6 +69,35 @@ theorem Set.mem_ordConnectedHull {α : Type*} [Preorder α] {s : Set α} {a : α
 theorem Set.ordConnectedHull_eq_self_iff {α : Type*} [Preorder α] {s : Set α} :
     Set.ordConnectedHull s = s ↔ s.OrdConnected :=
   Set.ordConnectedHull.isClosed_iff.symm
+
+theorem Set.subset_ordConnectedHull {α : Type*} [Preorder α] (s : Set α) :
+    s ⊆ Set.ordConnectedHull s :=
+  Set.ordConnectedHull.le_closure s
+
+theorem Set.ordConnectedHull_min {α : Type*} [Preorder α] {s t : Set α} (h : s ⊆ t)
+    (ht : t.OrdConnected) : Set.ordConnectedHull s ⊆ t :=
+  Set.ordConnectedHull.closure_min h ht
+
+@[gcongr]
+theorem Set.ordConnectedHull_mono {α : Type*} [Preorder α] {s t : Set α} (h : s ⊆ t) :
+    Set.ordConnectedHull s ⊆ Set.ordConnectedHull t :=
+  Set.ordConnectedHull.monotone h
+
+@[simp] theorem Set.ordConnectedHull_empty {α : Type*} [Preorder α] :
+    Set.ordConnectedHull (∅ : Set α) = ∅ :=
+  Set.ordConnectedHull_eq_self_iff.2 Set.ordConnected_empty
+
+@[simp] theorem Set.ordConnectedHull_singleton {α : Type*} [PartialOrder α] (a : α) :
+    Set.ordConnectedHull ({a} : Set α) = {a} :=
+  Set.ordConnectedHull_eq_self_iff.2 Set.ordConnected_singleton
+
+/-- The hull of a set with a least and a greatest element is the closed interval between them. -/
+theorem Set.ordConnectedHull_eq_Icc {α : Type*} [Preorder α] {s : Set α} {a b : α}
+    (ha : IsLeast s a) (hb : IsGreatest s b) : Set.ordConnectedHull s = Set.Icc a b := by
+  ext x
+  rw [Set.mem_ordConnectedHull]
+  exact ⟨fun ⟨_, hy, _, hz, hyx, hxz⟩ ↦ ⟨(ha.2 hy).trans hyx, hxz.trans (hb.2 hz)⟩,
+    fun h ↦ ⟨a, ha.1, b, hb.1, h.1, h.2⟩⟩
 
 /-- An order-connected set containing the top element is an upper set. -/
 theorem Set.OrdConnected.isUpperSet_of_top_mem {α : Type*} [Preorder α] [OrderTop α]

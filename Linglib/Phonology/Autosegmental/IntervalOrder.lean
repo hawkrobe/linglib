@@ -7,7 +7,7 @@ module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
 public import Linglib.Core.Order.IntervalOrder
-public import Linglib.Phonology.Autosegmental.Basic
+public import Linglib.Phonology.Autosegmental.Hull
 
 /-!
 # Representations in time
@@ -38,6 +38,8 @@ order admits.
 * `AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`: on a forest of tiers the converse holds,
   and `AR.noCrossing_iff_hasIntervalOrder_of_card_le_two` on at most two tiers.
 * `AR.exists_noCrossing_not_hasIntervalOrder`: on a cycle of three tiers it fails.
+* `AR.IsReading.hull_eq`: a representation whose lines are exactly the overlaps of a reading in
+  intervals is its own hull at every tier.
 
 ## Implementation notes
 
@@ -46,6 +48,13 @@ slot can be ordered either way: a representation has interval orders, generally 
 not one. The least precedence it forces is not an interval order in general, since two tiers
 without lines form a `2 + 2`. The intervals for a forest of tiers are built one leaf tier at a
 time, each step passing to the lexicographic product of the previous line of time with `ℕ`.
+
+## TODO
+
+On two tiers the converse of `AR.IsReading.hull_eq` should hold: a representation that obeys the
+No-Crossing Constraint and is its own hull at both tiers has a reading in intervals whose
+overlaps between the tiers are exactly its lines. Every set of lines on two tiers of at most
+three positions each agrees.
 
 ## References
 
@@ -132,6 +141,37 @@ theorem IsReading.hasIntervalOrder {T : Type*} [LinearOrder T] {I : X.Pos → No
     (h : X.IsReading Precedes Overlaps I) : X.HasIntervalOrder :=
   ⟨InvImage Precedes I, isIntervalOrder_precedes.invImage I, h.prec_of_lt,
     fun _ _ hvw hp ↦ Precedes.not_overlaps hp (h.ov_of_adj hvw)⟩
+
+/-! ### Convexity -/
+
+section Convex
+
+variable {T : Type*} [LinearOrder T] {I : X.Pos → NonemptyInterval T}
+
+/-- When the lines of a representation are exactly the overlaps of a reading in intervals, each
+position is associated with an interval of each tier: an interval that overlaps two slots
+overlaps every slot between them ([bird-klein-1990]'s convexity). -/
+theorem IsReading.ordConnected_ofPred_link (h : X.IsReading Precedes Overlaps I)
+    (hov : ∀ ⦃v w : X.Pos⦄, v.1 ≠ w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w)
+    (i j : ι) (p : ℕ) : {q | X.Link i j p q}.OrdConnected := by
+  refine ⟨fun q₁ h₁ q₂ h₂ q ⟨hle₁, hle₂⟩ ↦ ?_⟩
+  rcases hle₁.eq_or_lt with rfl | hlt₁
+  · exact h₁
+  rcases hle₂.eq_or_lt with rfl | hlt₂
+  · exact h₂
+  exact hov (v := ⟨i, ⟨p, h₁.lt_left⟩⟩) (w := ⟨j, ⟨q, hlt₂.trans h₂.lt_right⟩⟩) (Link.ne h₁)
+    ((h.ov_of_adj h₁.adj).of_precedes_of_precedes (h.ov_of_adj h₂.adj)
+      (h.prec_of_lt j (show (⟨q₁, h₁.lt_right⟩ : Fin _) < ⟨q, _⟩ from hlt₁))
+      (h.prec_of_lt j (show (⟨q, _⟩ : Fin _) < ⟨q₂, h₂.lt_right⟩ from hlt₂)))
+
+/-- A representation whose lines are exactly the overlaps of a reading in intervals is its own
+hull at every tier. -/
+theorem IsReading.hull_eq [DecidableEq ι] (h : X.IsReading Precedes Overlaps I)
+    (hov : ∀ ⦃v w : X.Pos⦄, v.1 ≠ w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w) (m : ι) :
+    X.hull m = X :=
+  (hull_eq_self_iff m X).2 (h.ordConnected_ofPred_link hov m)
+
+end Convex
 
 /-- A representation with an interval order obeys the No-Crossing Constraint: two crossing
 lines would make the order of their tiers a `2 + 2`. -/
