@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Phonology.Tone.Basic
 public import Linglib.Phonology.Tone.Grammatical
 public import Linglib.Phonology.OptimalityTheory.Filtration
 
@@ -20,9 +21,10 @@ tune](##omxobm_stem_unvalued).
 
 ## Implementation notes
 
-* Candidates are read through `tier`, the tones of the target's units, compared unit by unit
-  under the subsumption order on root nodes; a target tone that coincides with the tune's on the
-  same unit is therefore not told apart from it, as Rolle's autosegmental correspondence does.
+* Candidates are read through `tier`, the set of tones on each of the target's units, compared
+  unit by unit by inclusion; a target tone that coincides with the tune's on the same unit is
+  therefore not told apart from it, as Rolle's autosegmental correspondence does, and the order
+  of the tones of a contour is not compared.
 * IO(T) and the docking constraint are not modelled, so `dominant` bounds the winner's tones by
   the tune's rather than fixing them.
 * Positions are the three of one configuration; a trigger–target pair on a larger spine is read
@@ -128,38 +130,39 @@ theorem Row.dominant_iff (r : Row) : r.DominantAttested ↔ ScopesOver r.trigger
 
 /-! ### Matrix–basemap correspondence -/
 
-variable {S C : Type*} {n : ℕ} {candidates : Finset C} {Fs : List (Constraint C)}
+variable {S T C : Type*} [DecidableEq T] {n : ℕ} {candidates : Finset C}
+  {Fs : List (Constraint C)}
 
-/-- The tonal tier of a string, the tone of each of its units. -/
-def tonalTier (w : List (TBU S)) (i : Fin w.length) : TRN := w[i].tone
+/-- The tonal tier of a string, the set of tones on each of its units. -/
+def tonalTier (w : List (TBU S T)) (i : Fin w.length) : Finset T := w[i].melody.toFinset
 
-theorem tonalTier_eq_bot_iff {w : List (TBU S)} : tonalTier w = ⊥ ↔ ∀ τ ∈ w, ¬ τ.IsValued := by
-  simp [funext_iff, tonalTier, TBU.IsValued, TRN.bot_eq_empty, List.forall_mem_iff_getElem,
-    Fin.forall_iff]
+theorem tonalTier_eq_bot_iff {w : List (TBU S T)} :
+    tonalTier w = ⊥ ↔ ∀ τ ∈ w, ¬ τ.IsValued := by
+  simp [funext_iff, tonalTier, TBU.IsValued, List.forall_mem_iff_getElem, Fin.forall_iff]
 
 /-- The units at which a tone of the tier `X` is not present in the tier `Y`. -/
-def absentViol (X Y : Fin n → TRN) : ℕ := (Finset.univ.filter fun i ↦ ¬ X i ≤ Y i).card
+def absentViol (X Y : Fin n → Finset T) : ℕ := (Finset.univ.filter fun i ↦ ¬ X i ≤ Y i).card
 
-theorem absentViol_eq_zero_iff {X Y : Fin n → TRN} : absentViol X Y = 0 ↔ X ≤ Y := by
+theorem absentViol_eq_zero_iff {X Y : Fin n → Finset T} : absentViol X Y = 0 ↔ X ≤ Y := by
   simp [absentViol, Finset.filter_eq_empty_iff, Pi.le_def]
 
 /-- OMxOBM(T), an output–output correspondence constraint in the sense of [benua-1997] directed
 from the matrix output to the basemap output: all tone of the matrix must be present in the
 basemap. -/
-def omxobm (tier : C → Fin n → TRN) (basemap : Fin n → TRN) : Constraint C :=
+def omxobm (tier : C → Fin n → Finset T) (basemap : Fin n → Finset T) : Constraint C :=
   fun c ↦ absentViol (tier c) basemap
 
 /-- OBMOMx(T), directed from the basemap output to the matrix output: all tone of the basemap
 must be present in the matrix. -/
-def obmomx (tier : C → Fin n → TRN) (basemap : Fin n → TRN) : Constraint C :=
+def obmomx (tier : C → Fin n → Finset T) (basemap : Fin n → Finset T) : Constraint C :=
   fun c ↦ absentViol basemap (tier c)
 
-/-- CULMINATIVITY for the toneme `t`: a candidate violates it at each occurrence of `t` beyond
+/-- CULMINATIVITY for the toneme `t`: a candidate violates it at each unit bearing `t` beyond
 the first. -/
-def culmin (tier : C → Fin n → TRN) (t : TRN) : Constraint C :=
-  fun c ↦ (Finset.univ.filter (tier c · = t)).card - 1
+def culmin (tier : C → Fin n → Finset T) (t : T) : Constraint C :=
+  fun c ↦ (Finset.univ.filter (t ∈ tier c ·)).card - 1
 
-theorem le_of_mem_eval_omxobm {tier : C → Fin n → TRN} {B : Fin n → TRN}
+theorem le_of_mem_eval_omxobm {tier : C → Fin n → Finset T} {B : Fin n → Finset T}
     (hB : ∃ c ∈ candidates, tier c ≤ B) :
     ∀ c ∈ Constraint.eval candidates (omxobm tier B :: Fs), tier c ≤ B :=
   fun c hc ↦ by
@@ -170,52 +173,55 @@ theorem le_of_mem_eval_omxobm {tier : C → Fin n → TRN} {B : Fin n → TRN}
 
 /-- The basemap output: the trigger's tune docked onto the target's deficient projection, the
 target with its tones unvalued. -/
-def basemapOutput (host : List (TBU S)) (u : Tune) : List (TBU S) :=
+def basemapOutput (host : List (TBU S T)) (u : Tune T) : List (TBU S T) :=
   overwrite (unvalue host) u
 
-theorem basemapOutput_eq_apply (host : List (TBU S)) (u : Tune) :
+omit [DecidableEq T] in
+theorem basemapOutput_eq_apply (host : List (TBU S T)) (u : Tune T) :
     basemapOutput host u = Dominance.replacive.apply u host :=
   overwrite_unvalue host u
 
-@[simp] theorem map_tone_basemapOutput (host : List (TBU S)) (u : Tune) :
-    (basemapOutput host u).map TBU.tone = u.realize host.length := by
+omit [DecidableEq T] in
+@[simp] theorem map_melody_basemapOutput (host : List (TBU S T)) (u : Tune T) :
+    (basemapOutput host u).map TBU.melody = u.realize host.length := by
   simp [basemapOutput_eq_apply]
 
-@[simp] theorem length_basemapOutput (host : List (TBU S)) (u : Tune) :
+omit [DecidableEq T] in
+@[simp] theorem length_basemapOutput (host : List (TBU S T)) (u : Tune T) :
     (basemapOutput host u).length = host.length := by
   simp [basemapOutput_eq_apply]
 
 /-- The basemap output's tonal tier, unit by unit of the target. -/
-def basemapTier (host : List (TBU S)) (u : Tune) : Fin host.length → TRN :=
+def basemapTier (host : List (TBU S T)) (u : Tune T) : Fin host.length → Finset T :=
   tonalTier (basemapOutput host u) ∘ Fin.cast (length_basemapOutput host u).symm
 
-theorem basemapTier_apply (host : List (TBU S)) (u : Tune) (i : Fin host.length) :
-    basemapTier host u i = (u.realize host.length)[i.1]'(by simp) := by
-  simp [basemapTier, tonalTier, ← List.getElem_map TBU.tone]
+theorem basemapTier_apply (host : List (TBU S T)) (u : Tune T) (i : Fin host.length) :
+    basemapTier host u i = ((u.realize host.length)[i.1]'(by simp)).toFinset := by
+  simp [basemapTier, tonalTier, ← List.getElem_map TBU.melody]
 
 /-- Under a ranking that puts OMxOBM(T) towards the induced basemap first, every
-winner bears at each unit of the target nothing or the tone the tune puts there, whatever the
+winner bears at each unit of the target no tone but the one the tune puts there, whatever the
 target's own tones (ch. 5, (22) and Tableau 5). -/
-theorem dominant (host : List (TBU S)) (u : Tune) (tier : C → Fin host.length → TRN)
+theorem dominant (host : List (TBU S T)) (u : Tune T) (tier : C → Fin host.length → Finset T)
     (hu : ∃ c ∈ candidates, tier c = basemapTier host u) :
     ∀ c ∈ Constraint.eval candidates (omxobm tier (basemapTier host u) :: Fs),
-      ∀ i, tier c i ≤ (u.realize host.length)[i.1]'(by simp) := fun c hc i ↦
+      ∀ i, tier c i ≤ ((u.realize host.length)[i.1]'(by simp)).toFinset := fun c hc i ↦
   basemapTier_apply host u i ▸ le_of_mem_eval_omxobm
     (hu.imp fun _ ↦ .imp_right le_of_eq) c hc i
 
 /-- A trigger with no tune is subtractive: under OMxOBM(T) towards the basemap induced from the
 target, every winner leaves the target unvalued (ch. 5, §5.3.3). -/
-theorem subtractive (host : List (TBU S)) (e : Edge) (tier : C → Fin host.length → TRN)
+theorem subtractive (host : List (TBU S T)) (e : Edge) (tier : C → Fin host.length → Finset T)
     (hu : ∃ c ∈ candidates, tier c = ⊥) :
     ∀ c ∈ Constraint.eval candidates (omxobm tier (basemapTier host ⟨[], e⟩) :: Fs),
       tier c = ⊥ := by
   have hB : basemapTier host ⟨[], e⟩ = ⊥ := funext fun i ↦ by
-    simp [basemapTier_apply, TRN.bot_eq_empty]
+    simp [basemapTier_apply]
   rw [hB]
   exact fun c hc ↦ le_bot_iff.1 <|
     le_of_mem_eval_omxobm (hu.imp fun _ ↦ .imp_right le_of_eq) c hc
 
-theorem omxobm_stem_unvalued (host : List (TBU S)) (tier : C → Fin host.length → TRN)
+theorem omxobm_stem_unvalued (host : List (TBU S T)) (tier : C → Fin host.length → Finset T)
     (h : ∀ τ ∈ host, ¬ τ.IsValued) (hu : ∃ c ∈ candidates, tier c = ⊥) :
     ∀ c ∈ Constraint.eval candidates (omxobm tier (tonalTier host) :: Fs), tier c = ⊥ := by
   rw [tonalTier_eq_bot_iff.2 h]
@@ -225,9 +231,9 @@ theorem omxobm_stem_unvalued (host : List (TBU S)) (tier : C → Fin host.length
 /-- In a privative culminative system with the toneme `t`, a ranking that puts OBMOMx(T)
 towards the stem and CULMINATIVITY first leaves a target bearing `t` once as it is:
 the tune does not apply (ch. 5, (32) and Tableau 8). -/
-theorem recessive (host : List (TBU S)) (tier : C → Fin host.length → TRN) {t : TRN}
-    (hhost : (Finset.univ.filter (tonalTier host · = t)).card = 1)
-    (hpriv : ∀ c ∈ candidates, ∀ i, tier c i = ⊥ ∨ tier c i = t)
+theorem recessive (host : List (TBU S T)) (tier : C → Fin host.length → Finset T) {t : T}
+    (hhost : (Finset.univ.filter (t ∈ tonalTier host ·)).card = 1)
+    (hpriv : ∀ c ∈ candidates, ∀ i, tier c i = ⊥ ∨ tier c i = {t})
     (hu : ∃ c ∈ candidates, tier c = tonalTier host) :
     ∀ c ∈ Constraint.eval candidates (obmomx tier (tonalTier host) :: culmin tier t :: Fs),
       tier c = tonalTier host := fun c hc ↦ by
@@ -240,23 +246,17 @@ theorem recessive (host : List (TBU S)) (tier : C → Fin host.length → TRN) {
   have hT := hpriv c (Constraint.eval_subset hc)
   have hH := hdt ▸ hpriv d hd
   -- Every unit bearing `t` in the target bears it in the winner, and the winner bears it once.
-  have hsub : Finset.univ.filter (tonalTier host · = t) ⊆ Finset.univ.filter (tier c · = t) :=
-    fun i hi ↦ by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi ⊢
-      exact (hT i).elim (fun h ↦ by rw [h, ← le_bot_iff.1 (h ▸ hi ▸ h0.1 i)]) id
+  have hsub : Finset.univ.filter (t ∈ tonalTier host ·) ⊆ Finset.univ.filter (t ∈ tier c ·) :=
+    Finset.monotone_filter_right _ fun i _ hi ↦ h0.1 i hi
   have heq := Finset.eq_of_subset_of_card_le hsub (by omega)
   funext i
-  have hi : tier c i = t ↔ tonalTier host i = t := by
+  have hi : t ∈ tier c i ↔ t ∈ tonalTier host i := by
     simpa using congrArg (i ∈ ·) heq.symm
-  rcases hT i with h | h
-  · rcases hH i with h' | h'
-    · rw [h, h']
-    · rw [h, h']; exact h.symm.trans (hi.2 h')
-  · rw [h, hi.1 h]
+  rcases hT i with h | h <;> rcases hH i with h' | h' <;> simp_all
 
 /-- On an unvalued target, OBMOMx(T) towards the stem rates every candidate alike, so it leaves
 the tune's docking to the rest of the ranking (ch. 5, Tableau 9). -/
-theorem recessive_unvalued (host : List (TBU S)) (tier : C → Fin host.length → TRN)
+theorem recessive_unvalued (host : List (TBU S T)) (tier : C → Fin host.length → Finset T)
     (h : ∀ τ ∈ host, ¬ τ.IsValued) :
     Constraint.eval candidates (obmomx tier (tonalTier host) :: Fs) =
       Constraint.eval candidates Fs :=
@@ -269,22 +269,25 @@ The candidates of Tableaux 5, 8 and 9 of ch. 5, read through the tones of the ta
 
 -- Kalabari *mí* 'this' with *námá* 'meat': OMxOBM(T) keeps the tune's L H and the toneless
 -- target and rejects the target's own H H, leaving the choice to IO(T).
-example : Constraint.eval ({![.L, .H], ![.H, .H], ⊥} : Finset (Fin 2 → TRN))
-    [omxobm id (basemapTier [⟨(), TRN.H⟩, ⟨(), TRN.H⟩] ⟨[.L, .H], .left⟩)] = {![.L, .H], ⊥} := by
+example : Constraint.eval ({![{.L}, {.H}], ![{.H}, {.H}], ⊥} : Finset (Fin 2 → Finset TRN))
+    [omxobm id (basemapTier [⟨(), [TRN.H]⟩, ⟨(), [TRN.H]⟩] ⟨[.L, .H], .left⟩)] =
+      {![{.L}, {.H}], ⊥} := by
   decide
 
 -- Japanese *múraki* with *-si* 'Mr.': the recessive ranking keeps the target as it is.
-example : Constraint.eval ({![.H, ⊥, ⊥], ![.H, ⊥, .H], ![⊥, ⊥, .H], ⊥} : Finset (Fin 3 → TRN))
-    [obmomx id ![.H, ⊥, ⊥], culmin id .H] = {![.H, ⊥, ⊥]} := by
+example : Constraint.eval
+    ({![{.H}, ⊥, ⊥], ![{.H}, ⊥, {.H}], ![⊥, ⊥, {.H}], ⊥} : Finset (Fin 3 → Finset TRN))
+    [obmomx id ![{.H}, ⊥, ⊥], culmin id .H] = {![{.H}, ⊥, ⊥]} := by
   decide
 
 -- Japanese *yosida* with *-si*: the same ranking lets the tune dock, while OMxOBM(T) towards the
 -- stem would not.
-example : Constraint.eval ({![⊥, ⊥, .H], ⊥} : Finset (Fin 3 → TRN))
-    [obmomx id ⊥, culmin id .H] = {![⊥, ⊥, .H], ⊥} := by
+example : Constraint.eval ({![⊥, ⊥, {.H}], ⊥} : Finset (Fin 3 → Finset TRN))
+    [obmomx id ⊥, culmin id .H] = {![⊥, ⊥, {.H}], ⊥} := by
   decide
 
-example : Constraint.eval ({![⊥, ⊥, .H], ⊥} : Finset (Fin 3 → TRN)) [omxobm id ⊥] = {⊥} := by
+example : Constraint.eval ({![⊥, ⊥, {.H}], ⊥} : Finset (Fin 3 → Finset TRN))
+    [omxobm id ⊥] = {⊥} := by
   decide
 
 end Rolle2018

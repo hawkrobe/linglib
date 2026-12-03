@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Phonology.Tone.Basic
 public import Linglib.Phonology.Tone.Grammatical
 public import Mathlib.Data.Finset.Insert
 
@@ -139,11 +140,11 @@ theorem polarAfter_fall : polarAfter [.H, .L] = polarAfter [.L] := rfl
 /-- The class 1 plural *-ōCī*, whose all-high tune replaces the tones of the whole word: a
 replacive-dominant grammatical tone accompanying a segmental suffix, [rolle-2018]'s auxiliary
 prosodic exponence. -/
-def pluralOCi : Tune := ⟨[.H], .left⟩
+def pluralOCi : Tune TRN := ⟨[.H], .left⟩
 
 /-- The plural makes the low tones of *gyàlè* 'shawl' high, *gyalōlī* 'shawls'. -/
 example :
-    (Tone.overwrite [⟨"gya", .L⟩, ⟨"le", .L⟩] pluralOCi).map (·.tone) = [.H, .H] :=
+    (Tone.overwrite [⟨"gya", [.L]⟩, ⟨"le", [.L]⟩] pluralOCi).map (·.melody) = [[.H], [.H]] :=
   rfl
 
 end Hausa
