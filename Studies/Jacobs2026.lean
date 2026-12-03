@@ -68,6 +68,7 @@ dissimilation](##dissimilate_glide).
 namespace Jacobs2026
 
 open Phonology Phonology.FeatureGeometry OptimalityTheory
+open Latin (L ofChar)
 
 /-! ### The geometry -/
 
@@ -148,9 +149,6 @@ theorem OnLateralTier.onLingualTier {s : Segment} (h : OnLateralTier s) : OnLing
 
 /-! ### Dissimilation -/
 
-/-- The suffix liquid, unspecified for [lateral]: what /l/ and /r/ share. -/
-def L : Segment := Latin.l ⊓ Latin.r
-
 /-- Dissimilation on a tier: the suffix liquid takes the opposite laterality of the closest
 segment on the tier before it, and is [l] when that segment has none. Only the suffix liquid
 alternates, as (18c) restricts the ban to the suffix and Latin has stem-internal [l]…[l] (fn. 7). -/
@@ -168,15 +166,6 @@ def dissimilate (T : Segment → Prop) [DecidablePred T] : SearchCopy Segment wh
 /-! ### The forms -/
 
 open Wordlist
-
-/-- A segment from its letter in the transcriptions. -/
-def ofChar : Char → Option Segment
-  | 'a' => some Latin.a | 'e' => some Latin.e | 'i' => some Latin.i | 'o' => some Latin.o
-  | 'u' => some Latin.u | 'p' => some Latin.p | 'b' => some Latin.b | 't' => some Latin.t
-  | 'd' => some Latin.d | 'k' => some Latin.k | 'g' => some Latin.g | 'f' => some Latin.f
-  | 's' => some Latin.s | 'm' => some Latin.m | 'n' => some Latin.n | 'l' => some Latin.l
-  | 'r' => some Latin.r | 'w' => some Latin.w | 'j' => some Latin.j
-  | _ => none
 
 /-- The underlying stem of an analysis, its underlying form up to the morpheme boundary, such as
 *glajb* for *glebalis* (p. 139). -/
@@ -228,8 +217,9 @@ theorem rivals_mispredict :
     Predicts OnLingualTier legalis.analysis ∧ ¬ Predicts OnLateralTier legalis.analysis ∧
       Predicts OnLingualTier lupanaris.analysis ∧
       ¬ Predicts (· ∈ mcMullinTier) lupanaris.analysis ∧
-      Belth2026.latinDissimRule.apply [.l, .u, .p, .a, .n, .a, .L, .i, .s] =
-        [.l, .u, .p, .a, .n, .a, .l, .i, .s] ∧
+      Belth2026.latinDissimRule.apply
+          [Latin.l, Latin.u, Latin.p, Latin.a, Latin.n, Latin.a, L, Latin.i, Latin.s] =
+        [Latin.l, Latin.u, Latin.p, Latin.a, Latin.n, Latin.a, Latin.l, Latin.i, Latin.s] ∧
       Predicts OnLingualTier limitaris.analysis ∧ ¬ Predicts (· ∈ cserTier) limitaris.analysis := by
   decide
 

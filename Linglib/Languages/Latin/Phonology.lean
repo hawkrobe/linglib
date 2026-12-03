@@ -17,6 +17,8 @@ chart entry, so the values are PHOIBLE's.
 
 * `Latin.a`, `Latin.p` and the like: the phonemes, as segments of their chart entries.
 * `Latin.inventory`: the set of them.
+* `Latin.L`: the liquid of the adjectival suffix, unspecified for [lateral].
+* `Latin.ofChar`: the phoneme that a letter of a phonemic transcription writes.
 
 ## Main results
 
@@ -109,6 +111,10 @@ def w : Segment := .ofChart .«w»
 /-- The palatal glide /j/, orthographic ⟨i⟩ before a vowel and ⟨e⟩ in ⟨ae⟩ and ⟨oe⟩. -/
 def j : Segment := .ofChart .«j»
 
+/-- `L` is the liquid of the adjectival suffix that surfaces as -alis or -aris. It is what `l`
+and `r` share, and so has no value for [lateral]. -/
+def L : Segment := l ⊓ r
+
 /-- The phonemes of Classical Latin, pairwise distinct. -/
 def inventory : Finset Segment :=
   ⟨↑[a, e, i, o, u, p, b, t, d, k, g, f, s, m, n, l, r, w, j], by decide⟩
@@ -127,5 +133,13 @@ theorem ofSegment_eq_liquid_iff :
 theorem ofSegment_eq_glide_iff :
     ∀ x ∈ inventory, Sonority.ofSegment x = .glide ↔ x = w ∨ x = j := by
   decide
+
+/-- `ofChar c` is the phoneme that the letter `c` of a phonemic transcription writes. -/
+def ofChar : Char → Option Segment
+  | 'a' => some a | 'e' => some e | 'i' => some i | 'o' => some o | 'u' => some u
+  | 'p' => some p | 'b' => some b | 't' => some t | 'd' => some d | 'k' => some k
+  | 'g' => some g | 'f' => some f | 's' => some s | 'm' => some m | 'n' => some n
+  | 'l' => some l | 'r' => some r | 'w' => some w | 'j' => some j
+  | _ => none
 
 end Latin
