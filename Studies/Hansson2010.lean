@@ -317,17 +317,17 @@ theorem sr_ex6a_ii_legal : sr Examples.ex6a_ii ∈ navajoSibilantHarmony.languag
 /-- Navajo sibilant harmony is the harmony `System` over segments with [anterior] as its
 feature, in which the sibilants are targets, all else is transparent, nothing blocks, and the
 direction is leftward. -/
-def navajo : System Segment := System.mk' .anterior OnTier (¬ OnTier ·) .leftward
+def navajo : System Segment := System.mk' .anterior OnTier (¬ OnTier ·) .right
 
 theorem pattern_onTier_iff (x : Segment) : navajo.pattern.OnTier x ↔ OnTier x := by
-  by_cases h : OnTier x <;> simp [navajo, System.mk', h]
+  by_cases h : OnTier x <;> simp [navajo, System.mk', System.ofFeature, h]
 
 theorem pattern_tier (w : List Segment) : navajo.pattern.tier w = sibilants w :=
   List.filter_congr fun x _ ↦ by simp [pattern_onTier_iff]
 
 theorem saturated : navajo.Saturated := fun x hx ↦ by
   rw [pattern_onTier_iff] at hx
-  refine ⟨hx, by simp [navajo, System.mk', Pattern.Participates], ?_⟩
+  refine ⟨hx, by simp [navajo, System.mk', System.ofFeature, Pattern.Participates], ?_⟩
   show (x .anterior).isSome
   rw [← sibilantClass_of_onTier hx]
   exact hx
@@ -355,13 +355,13 @@ theorem anticipatory_eq_apply (w : List Segment) :
     anticipatory w = navajo.searchCopy.apply w := by
   rw [navajo.apply_eq_map saturated preservesTier rfl, anticipatory]
   refine List.map_congr_left fun x _ ↦ ?_
-  have htrigger : (navajo.pattern.tier (navajo.pattern.direction.scanEdge.orient w)).head?.bind
+  have htrigger : (navajo.pattern.tier (navajo.pattern.direction.orient w)).head?.bind
       navajo.pattern.value = trigger w := by
-    rw [show navajo.pattern.direction.scanEdge = .right from rfl, Edge.orient_right,
+    rw [show navajo.pattern.direction = .right from rfl, Edge.orient_right,
       navajo.pattern.tier_reverse, pattern_tier, List.head?_reverse]
     rcases hl : (sibilants w).getLast? with _ | y
     · simp [trigger, hl]
-    · simp [trigger, hl, navajo, System.mk',
+    · simp [trigger, hl, navajo, System.mk', System.ofFeature,
         sibilantClass_of_onTier (onTier_of_mem_sibilants (List.mem_of_getLast? hl))]
   rw [htrigger, harmonize]
   simp only [pattern_onTier_iff]

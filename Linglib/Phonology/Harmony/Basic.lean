@@ -32,7 +32,7 @@ harmony without blocking and tier-based ones describe both.
 
 ## Main definitions
 
-* `Phonology.Harmony.Pattern`: a valuation, a tier, its triggers and undergoers, and a direction.
+* `Phonology.Harmony.Pattern`: a valuation, a tier, its triggers and undergoers, and an edge.
 * `Phonology.Harmony.Pattern.Harmonic`: the harmonic words of a pattern.
 * `Phonology.Harmony.Pattern.toTierStrictlyLocalGrammar`: the grammar a pattern presents.
 
@@ -75,20 +75,8 @@ universe u v
 
 variable {α : Type u} {V : Type v}
 
-/-- The direction in which the harmonic value spreads. -/
-inductive Direction where
-  | rightward
-  | leftward
-  deriving DecidableEq, Repr
-
-/-- The edge from which a word is read so that the value spreads from earlier segments to later
-ones. -/
-def Direction.scanEdge : Direction → Edge
-  | .rightward => .left
-  | .leftward => .right
-
 /-- A harmony pattern over segments `α` with harmonic values in `V` consists of a valuation, a
-tier, the triggers and the undergoers, and a direction of spreading. -/
+tier, the triggers and the undergoers, and the edge from which a word is read. -/
 structure Pattern (α : Type u) (V : Type v) where
   /-- The harmonic value of a segment, `none` for a segment without one. -/
   value : α → Option V
@@ -101,8 +89,9 @@ structure Pattern (α : Type u) (V : Type v) where
   /-- The undergoers, which take the value of the segment before them on the tier. -/
   IsUndergoer : α → Prop
   [decUndergoer : DecidablePred IsUndergoer]
-  /-- The direction of spreading. -/
-  direction : Direction
+  /-- The edge from which a word is read, so that the value spreads from earlier segments to
+  later ones: the left edge when it spreads rightward. -/
+  direction : Edge
 
 attribute [instance] Pattern.decOnTier Pattern.decTrigger Pattern.decUndergoer
 
@@ -137,20 +126,20 @@ def Pattern.Participates (p : Pattern α V) (s : α) : Prop :=
   p.IsTrigger s ∧ p.IsUndergoer s
 
 /-- The pair `a b`, in word order, is licit when its members are compatible read in the direction
-of spreading, which is right to left in a leftward pattern. -/
+of spreading, which is right to left when the word is read from the right edge. -/
 def Pattern.Licit (p : Pattern α V) (a b : α) : Prop :=
-  match p.direction.scanEdge with
+  match p.direction with
   | .left => p.Compatible a b
   | .right => p.Compatible b a
 
 instance [DecidableEq V] (p : Pattern α V) : DecidableRel p.Licit :=
   fun a b ↦ by unfold Pattern.Licit; split <;> infer_instance
 
-theorem Pattern.licit_eq_compatible {p : Pattern α V} (h : p.direction.scanEdge = .left) :
+theorem Pattern.licit_eq_compatible {p : Pattern α V} (h : p.direction = .left) :
     p.Licit = p.Compatible := by
   funext a b; simp [Pattern.Licit, h]
 
-theorem Pattern.licit_eq_flip_compatible {p : Pattern α V} (h : p.direction.scanEdge = .right) :
+theorem Pattern.licit_eq_flip_compatible {p : Pattern α V} (h : p.direction = .right) :
     p.Licit = flip p.Compatible := by
   funext a b; simp [Pattern.Licit, h, flip]
 
@@ -170,8 +159,8 @@ instance [DecidableEq V] (p : Pattern α V) (w : List α) :
   unfold Pattern.Harmonic; infer_instance
 
 theorem Pattern.harmonic_iff_isChain_orient (p : Pattern α V) (w : List α) :
-    p.Harmonic w ↔ (p.tier (p.direction.scanEdge.orient w)).IsChain p.Compatible := by
-  rcases h : p.direction.scanEdge with _ | _
+    p.Harmonic w ↔ (p.tier (p.direction.orient w)).IsChain p.Compatible := by
+  rcases h : p.direction with _ | _
   · rw [Pattern.Harmonic, Pattern.licit_eq_compatible h, Edge.orient_left]
   · rw [Pattern.Harmonic, Pattern.licit_eq_flip_compatible h, Edge.orient_right,
       p.tier_reverse, List.isChain_reverse]
@@ -228,7 +217,7 @@ theorem Pattern.not_isStrictlyPiecewise_of_not_isUndergoer (p : Pattern α V) {a
     (hbc : p.IsTrigger b → p.value b = p.value c) (hac : p.value a ≠ p.value c) {k : ℕ}
     (hk : 2 ≤ k) : ¬ (p.toTierStrictlyLocalGrammar.language 2).IsStrictlyPiecewise k := fun h ↦ by
   have ht := (p.isStrictlyPiecewise_iff hk).1 h
-  rcases hd : p.direction.scanEdge with _ | _
+  rcases hd : p.direction with _ | _
   · rw [Pattern.licit_eq_compatible hd] at ht
     exact hac ((Pattern.licit_eq_compatible hd ▸ p.licit_iff_of_participates ha hc).1
       (ht a b c hta htb htc (fun _ hu ↦ absurd hu hb) fun h _ ↦ hbc h))

@@ -21,25 +21,27 @@ A system is read as a search-and-copy rule: the pattern's tier gives the visible
 targets on it search, its triggers are the sources, and its direction is the direction of search.
 A blocker, on the tier and no trigger, halts the search, and the target takes the default.
 Without a default, and with targets that are undergoers, a harmonic word is a fixed point of the
-run. A system is saturated when every visible segment is a target that participates and has a
-value. On a saturated system without a default the fixed points are exactly the harmonic words,
-the run's output is harmonic, and the run writes the value of the first visible segment into
-every visible segment.
+run, and where moreover the targets on the tier are all the undergoers and every trigger has a
+value, the fixed points are exactly the harmonic words. A system is saturated when every visible
+segment is a target that participates and has a value. On a saturated system the run's output is
+harmonic, and without a default the run writes the value of the first visible segment into every
+visible segment.
 
 ## Main definitions
 
 * `Phonology.Harmony.System`: a pattern, the targets and a write.
 * `Phonology.Harmony.System.searchCopy`: the search-and-copy rule of a system.
-* `Phonology.Harmony.System.mk'`: the system over segments of a feature, its targets, its
-  transparent segments and its blockers.
+* `Phonology.Harmony.System.ofFeature`: the system over segments whose value is a feature's.
+* `Phonology.Harmony.System.mk'`: the system of a feature, its targets, its transparent segments
+  and its blockers.
 * `Phonology.Harmony.System.Saturated`: every visible segment is a participating target with a
   value.
 
 ## Main results
 
 * `Phonology.Harmony.System.apply_eq_self_of_harmonic`: a harmonic word is a fixed point.
-* `Phonology.Harmony.System.harmonic_iff_apply_eq_self`: on a saturated system the harmonic
-  words are the fixed points.
+* `Phonology.Harmony.System.harmonic_iff_apply_eq_self`: where the targets on the tier are the
+  undergoers and every trigger has a value, the harmonic words are the fixed points.
 * `Phonology.Harmony.System.apply_eq_map`: on a saturated system the run writes the value of
   the first visible segment into every visible segment.
 * `Phonology.Harmony.System.harmonic_apply`: on a saturated system the run's output is
@@ -48,8 +50,8 @@ every visible segment.
 ## Implementation notes
 
 A system commits to no mechanism: autosegmental spreading, Agreement by Correspondence and
-alignment are not derived here. A transparent target does not undergo. A leftward pattern is run
-and read right to left. A single tier is not always enough: Uyghur backness harmony is not
+alignment are not derived here. A transparent target does not undergo. A pattern read from the
+right edge is run from it. A single tier is not always enough: Uyghur backness harmony is not
 tier-based strictly local.
 
 ## References
@@ -106,12 +108,12 @@ def searchCopy : SearchCopy α where
   value_write v s h := sys.value_write v s h.1
   write_value v s h := sys.write_value v s h.1
   default := sys.default
-  direction := sys.pattern.direction.scanEdge
+  direction := sys.pattern.direction
 
 @[simp] theorem searchCopy_tier : sys.searchCopy.tier = sys.pattern.OnTier := rfl
 
 @[simp] theorem searchCopy_direction :
-    sys.searchCopy.direction = sys.pattern.direction.scanEdge := rfl
+    sys.searchCopy.direction = sys.pattern.direction := rfl
 
 theorem found_some_of_isTrigger {a : α} (h : sys.pattern.IsTrigger a) (t : α) :
     sys.searchCopy.found t (some a) = sys.pattern.value a :=
@@ -130,25 +132,33 @@ theorem emit_of_not_onTier {s : α} (h : ¬ sys.pattern.OnTier s) (w : Option α
     sys.searchCopy.emit w s = s :=
   sys.searchCopy.emit_of_not_isTarget (fun ht ↦ h ht.2) w
 
-/-- The system over `Phonology.Segment` whose harmonic value is the value of `feature`. The
-blockers and the segments that are not transparent are on the tier, and every segment but a
-blocker is a trigger and an undergoer. -/
-def mk' (feature : Feature) (IsTarget IsTransparent : Segment → Prop) [DecidablePred IsTarget]
-    [DecidablePred IsTransparent] (direction : Direction := .rightward)
-    (IsBlocker : Segment → Prop := fun _ ↦ False) [DecidablePred IsBlocker]
-    (default : Option Bool := none) : System Segment where
+/-- The system over `Phonology.Segment` whose harmonic value is the value of `feature`, with a
+given tier, triggers, undergoers and targets. -/
+def ofFeature (feature : Feature) (OnTier IsTrigger IsUndergoer IsTarget : Segment → Prop)
+    [DecidablePred OnTier] [DecidablePred IsTrigger] [DecidablePred IsUndergoer]
+    [DecidablePred IsTarget] (direction : Edge := .left) (default : Option Bool := none) :
+    System Segment where
   pattern :=
     { value := fun s ↦ s feature
-      OnTier := fun s ↦ IsBlocker s ∨ ¬ IsTransparent s
-      IsTrigger := fun s ↦ ¬ IsBlocker s
-      IsUndergoer := fun s ↦ ¬ IsBlocker s
+      OnTier := OnTier
+      IsTrigger := IsTrigger
+      IsUndergoer := IsUndergoer
       direction := direction }
   IsTarget := IsTarget
   write v s := s.setFeature feature v
-  value_write _ _ _ := Function.update_self ..
-  write_value v s _ h := Segment.ext <| by
-    rw [Segment.setFeature, ← show s.val feature = some v from h]; exact Function.update_eq_self ..
+  value_write _ s _ := Segment.setFeature_apply_self s feature _
+  write_value _ _ _ h := Segment.setFeature_eq_self_iff.2 h
   default := default
+
+/-- The system of a feature given by its targets, its transparent segments and its blockers. The
+blockers and the segments that are not transparent are on the tier, and every segment but a
+blocker is a trigger and an undergoer. -/
+def mk' (feature : Feature) (IsTarget IsTransparent : Segment → Prop) [DecidablePred IsTarget]
+    [DecidablePred IsTransparent] (direction : Edge := .left)
+    (IsBlocker : Segment → Prop := fun _ ↦ False) [DecidablePred IsBlocker]
+    (default : Option Bool := none) : System Segment :=
+  ofFeature feature (fun s ↦ IsBlocker s ∨ ¬ IsTransparent s) (¬ IsBlocker ·) (¬ IsBlocker ·)
+    IsTarget direction default
 
 /-! ### Fixed points and image -/
 
@@ -189,27 +199,31 @@ def Saturated : Prop :=
   ∀ s, sys.pattern.OnTier s →
     sys.IsTarget s ∧ sys.pattern.Participates s ∧ (sys.pattern.value s).isSome
 
-/-- On a saturated system a visible segment output unchanged after a visible segment is
-compatible with it. -/
-theorem compatible_of_emit_some_eq_self (hs : sys.Saturated) {a x : α}
-    (ha : sys.pattern.OnTier a) (hx : sys.pattern.OnTier x)
-    (h : sys.searchCopy.emit (some a) x = x) : sys.pattern.Compatible a x := by
-  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hs a ha).2.2
-  rw [sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
-    (by rw [sys.found_some_of_isTrigger (hs a ha).2.1.1, hv])] at h
+/-- Where the undergoers on the tier are targets and every trigger has a value, a visible
+segment output unchanged after a segment is compatible with it. -/
+theorem compatible_of_emit_some_eq_self
+    (ht : ∀ s, sys.pattern.OnTier s → sys.pattern.IsUndergoer s → sys.IsTarget s)
+    (hv : ∀ s, sys.pattern.IsTrigger s → (sys.pattern.value s).isSome) {a x : α}
+    (hx : sys.pattern.OnTier x) (h : sys.searchCopy.emit (some a) x = x) :
+    sys.pattern.Compatible a x := fun hta hux ↦ by
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hv a hta)
+  rw [sys.emit_eq_write_of_found_eq_some (ht x hx hux) hx
+    (by rw [sys.found_some_of_isTrigger hta, hv])] at h
   have hvx : sys.pattern.value x = some v := by
-    have := sys.value_write v x (hs x hx).1; rwa [h] at this
-  exact fun _ _ ↦ hv.trans hvx.symm
+    have := sys.value_write v x (ht x hx hux); rwa [h] at this
+  exact hv.trans hvx.symm
 
-/-- On a saturated system without a default the harmonic words are exactly the fixed points
-of the run. -/
-theorem harmonic_iff_apply_eq_self (hs : sys.Saturated) (hd : sys.default = none)
-    (w : List α) : sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w := by
+/-- Without a default, where the targets on the tier are the undergoers and every trigger has a
+value, the harmonic words are exactly the fixed points of the run. -/
+theorem harmonic_iff_apply_eq_self (hd : sys.default = none)
+    (ht : ∀ s, sys.pattern.OnTier s → (sys.IsTarget s ↔ sys.pattern.IsUndergoer s))
+    (hv : ∀ s, sys.pattern.IsTrigger s → (sys.pattern.value s).isSome) (w : List α) :
+    sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w := by
   rw [sys.pattern.harmonic_iff_isChain_orient,
     sys.searchCopy.apply_eq_self_iff_isChain (fun _ h ↦ h.2) hd]
-  exact List.IsChain.iff_of_mem_imp fun a b ha hb ↦
-    ⟨sys.emit_some_eq_self_of_compatible hd fun s _ h ↦ (hs s h).2.1.2,
-      sys.compatible_of_emit_some_eq_self hs (of_decide_eq_true (List.mem_filter.1 ha).2)
+  exact List.IsChain.iff_of_mem_imp fun a b _ hb ↦
+    ⟨sys.emit_some_eq_self_of_compatible hd fun s h hs ↦ (ht s hs).1 h,
+      sys.compatible_of_emit_some_eq_self (fun s hs ↦ (ht s hs).2) hv
         (of_decide_eq_true (List.mem_filter.1 hb).2)⟩
 
 private theorem runFrom_some_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
@@ -282,7 +296,7 @@ segment. -/
 theorem apply_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
     (hd : sys.default = none) (w : List α) : sys.searchCopy.apply w = w.map fun s ↦
       if sys.pattern.OnTier s then
-        ((sys.pattern.tier (sys.pattern.direction.scanEdge.orient w)).head?.bind
+        ((sys.pattern.tier (sys.pattern.direction.orient w)).head?.bind
           sys.pattern.value).elim s (sys.write · s)
       else s := by
   rw [SearchCopy.apply, searchCopy_direction, sys.scan_eq_map hs hw hd, ← Edge.map_orient,
