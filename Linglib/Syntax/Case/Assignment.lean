@@ -29,8 +29,10 @@ above `x`.
 A pass never changes a slot that is valued or absent, so it is inflationary. It is not monotone:
 valuing one nominal removes it from the caseless nominals another is counted against. A rule
 followed by a rule that offers the same thing everywhere is one rule, the first where it offers a
-value and the second elsewhere, which is how a disjunctive hierarchy of case realization ends in
-an elsewhere case. On a list ordered by `lt` the two numbers a nominal is counted against are
+value and the second elsewhere, which is how a disjunctive hierarchy of case realization ends in an
+elsewhere case. A rule of dependent case assigned downward gives the same state in one pass over a
+domain as when a lower part of the domain is passed over first, and dually for a rule assigned
+upward and an upper part. On a list ordered by `lt` the two numbers a nominal is counted against are
 counts over the list before it and after it.
 
 ## Main definitions
@@ -43,6 +45,8 @@ counts over the list before it and after it.
 * `CaseRule.passUnvalued`: a pass in which a nominal bearing no case is not counted.
 * `CaseRule.inOrder`: the rule valuing by rank, as default case marking does in
   [zaenen-maling-thrainsson-1985].
+* `CaseRule.downward`, `CaseRule.upward`: the rules of dependent case assigned downward and
+  upward.
 * `CaseRule.caseFrame`: the cases a rule gives a chain of `n` unvalued nominals.
 
 ## Main results
@@ -50,6 +54,11 @@ counts over the list before it and after it.
 * `CaseRule.le_pass`: a pass is inflationary.
 * `CaseRule.not_monotone_pass`: a pass is not monotone.
 * `CaseRule.pass_const_pass`: a rule and then a constant rule are one rule.
+* `CaseRule.pass_swap`: reversing the relation is exchanging the two numbers a rule reads, so
+  the downward and the upward rule are dual.
+* `CaseRule.downward_pass_downward_pass`, `CaseRule.upward_pass_upward_pass`: a downward rule
+  absorbs an earlier pass over a part of the domain closed under standing below, and an upward
+  rule one over a part closed under standing above.
 * `CaseRule.pass_getElem`: a pass on a list ordered by `lt` counts before and after a nominal.
 * `CaseRule.pass_fin`: the same for positions `Fin n`, as counts over the list of their slots.
 * `CaseRule.map_value?_pass`: the values of a pass on a chain of unvalued nominals are the rule's
@@ -156,6 +165,14 @@ variable {ι κ : Type*} {D : Finset ι} {s : ι → FeatureSlot κ} {x : ι} {v
 /-- The rule valuing with `vs` by rank: a nominal with `i` nominals above it takes the `i`th, so on
 a chain the highest takes the first and the next the second. -/
 def inOrder (vs : List κ) : CaseRule κ := fun a _ ↦ vs[a]?
+
+/-- The rule offering `o` to a nominal with a caseless nominal above it, the dependent case
+assigned downward of [marantz-1991]. -/
+def downward (o : Option κ) : CaseRule κ := fun a _ ↦ if 0 < a then o else none
+
+/-- The rule offering `o` to a nominal with a caseless nominal below it, the dependent case
+assigned upward of [marantz-1991]. -/
+def upward (o : Option κ) : CaseRule κ := fun _ b ↦ if 0 < b then o else none
 
 /-- The marking a rule gives the core roles, three of its cells: S alone in its domain, and A above
 P in theirs. -/
@@ -268,6 +285,79 @@ theorem map_pass {κ' : Type*} (g : κ → κ') (r : CaseRule κ) (D : Finset ι
     (s : ι → FeatureSlot κ) (x : ι) : (r.pass lt D s x).map g =
       pass lt (fun a b ↦ (r a b).map g) D (fun x ↦ (s x).map g) x := by
   by_cases h : x ∈ D ∧ s x = .unvalued <;> simp [pass, h]
+
+/-! ### Duality and domains -/
+
+section Domains
+
+variable {D' : Finset ι} {o : Option κ}
+
+/-- Reversing what stands above what is exchanging the two numbers a rule reads. -/
+theorem pass_swap (r : CaseRule κ) (D : Finset ι) (s : ι → FeatureSlot κ) :
+    r.pass (fun x y ↦ lt y x) D s = pass lt (fun a b ↦ r b a) D s := rfl
+
+theorem value?_eq_none_of_pass (h : (r.pass lt D s x).value? = none) : (s x).value? = none := by
+  cases hs : s x with
+  | valued v => simp [pass_of_valued hs] at h
+  | _ => rfl
+
+theorem downward_pass_of_mem (hx : x ∈ D) (hs : s x = .unvalued) :
+    (downward o).pass lt D s x =
+      if ∃ y ∈ caseless D s, lt y x then .offer o else .unvalued := by
+  rw [pass_of_mem hx hs, downward]
+  simp only [card_pos, filter_nonempty_iff]
+  split_ifs <;> rfl
+
+/-- A downward rule absorbs an earlier pass of itself over a part of the domain closed under
+standing below: a derivation may run it domain by domain from the bottom. -/
+theorem downward_pass_downward_pass [IsTrans ι lt] (o : Option κ) (hD : D' ⊆ D)
+    (hlow : ∀ y ∈ D', ∀ x ∈ D, lt y x → x ∈ D') (s : ι → FeatureSlot κ) :
+    (downward o).pass lt D ((downward o).pass lt D' s) = (downward o).pass lt D s := by
+  rcases o with _ | c
+  · rw [pass_of_forall_eq_none (D := D') fun a b ↦ by simp [downward]]
+  funext x
+  by_cases hx : x ∈ D
+  swap
+  · rw [pass_of_notMem hx, pass_of_notMem hx, pass_of_notMem fun h ↦ hx (hD h)]
+  by_cases hs : s x = .unvalued
+  swap
+  · rw [pass_of_ne_unvalued (by rwa [pass_of_ne_unvalued hs]), pass_of_ne_unvalued hs,
+      pass_of_ne_unvalued hs]
+  by_cases hA : x ∈ D' ∧ ∃ y ∈ caseless D' s, lt y x
+  · obtain ⟨hx', y, hy, hyx⟩ := hA
+    have ht : (downward (some c)).pass lt D' s x = .valued c := by
+      rw [downward_pass_of_mem hx' hs, ite_eq_left ⟨y, hy, hyx⟩]
+      rfl
+    rw [pass_of_valued ht, downward_pass_of_mem hx hs,
+      ite_eq_left ⟨y, mem_caseless.2 ⟨hD (mem_caseless.1 hy).1, (mem_caseless.1 hy).2⟩, hyx⟩]
+    rfl
+  · have ht : (downward (some c)).pass lt D' s x = .unvalued := by
+      by_cases hx' : x ∈ D'
+      · rw [downward_pass_of_mem hx' hs, ite_eq_right fun h ↦ hA ⟨hx', h⟩]
+      · rw [pass_of_notMem hx', hs]
+    rw [downward_pass_of_mem hx ht, downward_pass_of_mem hx hs]
+    refine if_congr ⟨fun ⟨y, hy, hyx⟩ ↦ ⟨y, mem_caseless.2 ⟨(mem_caseless.1 hy).1,
+      value?_eq_none_of_pass (mem_caseless.1 hy).2⟩, hyx⟩, fun ⟨y, hy, hyx⟩ ↦ ?_⟩ rfl rfl
+    obtain ⟨hyD, hys⟩ := mem_caseless.1 hy
+    by_cases hty : ((downward (some c)).pass lt D' s y).value? = none
+    · exact ⟨y, mem_caseless.2 ⟨hyD, hty⟩, hyx⟩
+    · have hy' : y ∈ D' ∧ s y = .unvalued := by
+        by_contra h
+        exact hty ((show (downward (some c)).pass lt D' s y = s y from ite_eq_right h) ▸ hys)
+      rw [downward_pass_of_mem hy'.1 hy'.2] at hty
+      split_ifs at hty with hz
+      · obtain ⟨z, hz, hzy⟩ := hz
+        exact absurd ⟨hlow y hy'.1 x hx hyx, z, hz, _root_.trans hzy hyx⟩ hA
+      · exact absurd rfl hty
+
+/-- An upward rule absorbs an earlier pass of itself over a part of the domain closed under
+standing above: a derivation may run it domain by domain from the top. -/
+theorem upward_pass_upward_pass [IsTrans ι lt] (o : Option κ) (hD : D' ⊆ D)
+    (hup : ∀ y ∈ D', ∀ x ∈ D, lt x y → x ∈ D') (s : ι → FeatureSlot κ) :
+    (upward o).pass lt D ((upward o).pass lt D' s) = (upward o).pass lt D s :=
+  haveI : IsTrans ι fun x y ↦ lt y x := ⟨fun _ _ _ h₁ h₂ ↦ _root_.trans h₂ h₁⟩
+  downward_pass_downward_pass (lt := fun x y ↦ lt y x) o hD hup s
+end Domains
 
 /-! ### Chains -/
 

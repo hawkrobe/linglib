@@ -71,6 +71,16 @@ def Rules.ofAlignment : Alignment.AlignmentType → Rules
 def Rules.dependent (r : Rules) : CaseRule (Case × Mechanism) := fun a b ↦
   ((if 0 < b then r.high else none).or (if 0 < a then r.low else none)).map (·, .dependent)
 
+theorem Rules.dependent_eq_downward {r : Rules} (h : r.high = none) :
+    r.dependent = downward (r.low.map (·, .dependent)) := by
+  funext a b
+  by_cases ha : 0 < a <;> simp [Rules.dependent, downward, h, ha]
+
+theorem Rules.dependent_eq_upward {r : Rules} (h : r.low = none) :
+    r.dependent = upward (r.high.map (·, .dependent)) := by
+  funext a b
+  by_cases hb : 0 < b <;> simp [Rules.dependent, upward, h, hb]
+
 /-- The elsewhere case, whatever surrounds the NP. -/
 def Rules.elsewhere (r : Rules) : CaseRule (Case × Mechanism) :=
   fun _ _ ↦ r.unmarked.map (·, .unmarked)
