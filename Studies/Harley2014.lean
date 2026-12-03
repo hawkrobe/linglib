@@ -175,7 +175,7 @@ theorem isErgative_conditions : Alignment.IsErgative (Conditions spellout) :=
     fun h ↦ run_two_forms (congrFun h run)
 
 -- (29)
-theorem suppletion_not_agreement (t : Bobaljik2008.CaseCategory) :
+theorem suppletion_not_agreement (t : Case.Mechanism) :
     ¬ ∀ r, (Bobaljik2008.controls .accusative t r ↔ Conditions spellout r) := fun h ↦
   absurd (conditions_iff.1 <| (h .A).1 <|
     (Bobaljik2008.isAccusative_controls_accusative t).1 ▸ (h .S).2 (conditions_iff.2 (.inl rfl)))
