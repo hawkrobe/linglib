@@ -24,6 +24,8 @@ below `d x` it is the condition a *for*-adverbial or a pseudopartitive puts on i
   of its members exactly when the operator fixes it.
 * `Mereology.QUA.mem_stratified_iff`: a quantized region stratifies a member exactly when the
   member is itself a stratum, so never at the granularity of the values below its own.
+* `Mereology.exists_notMem_stratified_Iio`: along a map into a well-founded order no nonempty
+  region stratifies each of its members at the values below its own.
 * `Mereology.mem_stratified_Iio_iff_of_strictMono`: along a strictly monotone map, being
   stratified at the values below one's own does not depend on the map.
 * `Mereology.exists_le_of_mem_stratified_isAtom`: the distributive inference, that an individual
@@ -120,6 +122,14 @@ not stratified at the values below its own. -/
 theorem notMem_stratified_Iio (h : ∀ y ∈ s, y ≤ x → ¬ d y < d x) :
     x ∉ stratified d (Set.Iio (d x)) s :=
   fun hx ↦ let ⟨y, hy, hlt, hle⟩ := exists_le_of_mem_stratified hx; h y hy hle hlt
+
+/-- Along a map into a well-founded order a nonempty region has a member that is not stratified
+at the values below its own, one of least value. A region can stratify each of its members this
+way only along a map whose values descend without end, as intervals of dense time do. -/
+theorem exists_notMem_stratified_Iio [WellFoundedLT β] (hs : s.Nonempty) :
+    ∃ x ∈ s, x ∉ stratified d (Set.Iio (d x)) s :=
+  let ⟨_, ⟨x, hx, rfl⟩, hmin⟩ := wellFounded_lt.has_min (d '' s) (hs.image d)
+  ⟨x, hx, notMem_stratified_Iio fun y hy _ ↦ hmin (d y) ⟨y, hy, rfl⟩⟩
 
 /-- An individual stratified at the values below its own is a sum of proper parts in the
 region. -/
