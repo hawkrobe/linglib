@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Phonology.Harmony.System
+public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Phonology.Segmental.NasalCompatibility
 
 /-!

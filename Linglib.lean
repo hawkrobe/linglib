@@ -139,7 +139,6 @@ import Linglib.Phonology.Autosegmental.Realization
 import Linglib.Phonology.FeatureGeometry
 import Linglib.Phonology.Hiatus
 import Linglib.Phonology.OptimalityTheory.PartiallyOrderedConstraints
-import Linglib.Phonology.Harmony.Basic
 import Linglib.Phonology.OCP
 import Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition
 import Linglib.Phonology.OptimalityTheory.Grammar

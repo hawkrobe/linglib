@@ -3,7 +3,8 @@ module
 public import Linglib.Phonology.Segmental.PHOIBLE
 public import Linglib.Phonology.Subregular.Stringset.Agree
 public import Linglib.Phonology.Subregular.Stringset.Multitier
-public import Linglib.Phonology.Harmony.System
+public import Linglib.Phonology.Harmony.Feature
+public import Linglib.Phonology.Harmony.Language
 public import Linglib.Data.Examples.Hansson2010
 public import Linglib.Data.Examples.Readers
 

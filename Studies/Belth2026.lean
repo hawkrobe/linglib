@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Linglib.Phonology.Harmony.System
+public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Languages.Finnish.Phonology
 public import Linglib.Languages.Turkish.Phonology
 public import Studies.Yang2016

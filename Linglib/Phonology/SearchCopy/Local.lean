@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.SearchCopy
+public import Linglib.Phonology.SearchCopy.Basic
 public import Linglib.Phonology.Subregular.Function.OSL
 
 /-!

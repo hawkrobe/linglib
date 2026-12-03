@@ -5,9 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Harmony.Basic
-public import Linglib.Phonology.Segmental.Basic
-public import Linglib.Phonology.SearchCopy
+public import Linglib.Phonology.Harmony.Pattern
+public import Linglib.Phonology.SearchCopy.Basic
 
 /-!
 # Harmony systems
@@ -31,9 +30,6 @@ visible segment.
 
 * `Phonology.Harmony.System`: a pattern, the targets and a write.
 * `Phonology.Harmony.System.searchCopy`: the search-and-copy rule of a system.
-* `Phonology.Harmony.System.ofFeature`: the system over segments whose value is a feature's.
-* `Phonology.Harmony.System.mk'`: the system of a feature, its targets, its transparent segments
-  and its blockers.
 * `Phonology.Harmony.System.Saturated`: every visible segment is a participating target with a
   value.
 
@@ -131,34 +127,6 @@ theorem emit_eq_write_of_found_eq_some {s : α} (h : sys.IsTarget s) (hs : sys.p
 theorem emit_of_not_onTier {s : α} (h : ¬ sys.pattern.OnTier s) (w : Option α) :
     sys.searchCopy.emit w s = s :=
   sys.searchCopy.emit_of_not_isTarget (fun ht ↦ h ht.2) w
-
-/-- The system over `Phonology.Segment` whose harmonic value is the value of `feature`, with a
-given tier, triggers, undergoers and targets. -/
-def ofFeature (feature : Feature) (OnTier IsTrigger IsUndergoer IsTarget : Segment → Prop)
-    [DecidablePred OnTier] [DecidablePred IsTrigger] [DecidablePred IsUndergoer]
-    [DecidablePred IsTarget] (direction : Edge := .left) (default : Option Bool := none) :
-    System Segment where
-  pattern :=
-    { value := fun s ↦ s feature
-      OnTier := OnTier
-      IsTrigger := IsTrigger
-      IsUndergoer := IsUndergoer
-      direction := direction }
-  IsTarget := IsTarget
-  write v s := s.setFeature feature v
-  value_write _ s _ := Segment.setFeature_apply_self s feature _
-  write_value _ _ _ h := Segment.setFeature_eq_self_iff.2 h
-  default := default
-
-/-- The system of a feature given by its targets, its transparent segments and its blockers. The
-blockers and the segments that are not transparent are on the tier, and every segment but a
-blocker is a trigger and an undergoer. -/
-def mk' (feature : Feature) (IsTarget IsTransparent : Segment → Prop) [DecidablePred IsTarget]
-    [DecidablePred IsTransparent] (direction : Edge := .left)
-    (IsBlocker : Segment → Prop := fun _ ↦ False) [DecidablePred IsBlocker]
-    (default : Option Bool := none) : System Segment :=
-  ofFeature feature (fun s ↦ IsBlocker s ∨ ¬ IsTransparent s) (¬ IsBlocker ·) (¬ IsBlocker ·)
-    IsTarget direction default
 
 /-! ### Fixed points and image -/
 
