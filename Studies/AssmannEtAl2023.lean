@@ -3,7 +3,7 @@ module
 public import Mathlib.Order.Atoms.Finite
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Relation.ReflTransGen
+public import Linglib.Core.Order.OfAcyclic
 public import Studies.Buring2015
 public import Studies.HartmannZimmermann2004
 public import Linglib.Languages.Hausa.Focus

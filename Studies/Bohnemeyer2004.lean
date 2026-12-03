@@ -4,7 +4,7 @@ public import Linglib.Data.Wordlist.Bohnemeyer2004
 public import Linglib.Languages.Mayan.Yukatek.Agreement
 public import Linglib.Languages.HindiUrdu.Case
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
-public import Linglib.Core.Relation.ReflTransGen
+public import Linglib.Core.Order.OfAcyclic
 public import Studies.Lucy1994
 public import Linglib.Syntax.Voice.Classification
 

@@ -4,7 +4,6 @@ public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.List.Pairwise
 public import Mathlib.Order.Max
-public import Linglib.Core.Relation.ReflTransGen
 
 /-!
 # RSRL signatures
