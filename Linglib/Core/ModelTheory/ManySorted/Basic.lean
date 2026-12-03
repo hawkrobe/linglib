@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Data.List.Basic
+public import Linglib.Core.ModelTheory.ManySorted.Signature
 
 /-!
 # Many-sorted algebraic languages and structures
@@ -13,26 +12,15 @@ gives each symbol a function from the product of domains that its shape describe
 
 ## Main definitions
 
-* `ManySorted.Signature`: the shape of a symbol's arguments.
-* `ManySorted.Signature.Interpret`: the arguments of a shape, over a family of domains.
-* `ManySorted.Signature.Place`: the argument places of a sort in a shape, with
-  `ManySorted.Signature.Place.val`, the argument at a place.
-* `ManySorted.Signature.LiftRel`: a relation between two families of domains, between the
-  arguments of a shape.
 * `ManySorted.Language`: function symbols by argument shape and result sort.
 * `ManySorted.Language.Structure`: a function for each symbol, over a family of domains.
 * `ManySorted.Language.mk₂`: the language of a family of unary and a family of binary symbols.
 * `ManySorted.Language.sum`: the sum of two languages, with
   [the function a symbol of one denotes in it](##ManySorted.Language.Structure.funMap_sum_inl).
 * `ManySorted.Language.Structure.pi`: the structure on values that depend on a parameter.
-* `ManySorted.Language.LocallyFinite`: the symbols that take given arguments can be listed.
 
 ## Main results
 
-* `ManySorted.Signature.Interpret.ext`: the arguments of a shape are determined by the argument
-  at each place.
-* `ManySorted.Signature.liftRel_iff`: a lifted relation holds between the arguments of a shape
-  exactly when the relation holds at each place.
 * `ManySorted.Language.mk₂Cases`: a statement about the symbols of a language of unary and binary
   symbols holds when it holds of each family.
 
@@ -46,74 +34,11 @@ development calls algebraic. The domains are a parameter of a structure.
 
 @[expose] public section
 
-universe u v w w' x
+universe u v w x
 
 namespace ManySorted
 
-/-- The shape of a symbol's arguments over sorts `S`: none, one of a sort, or a pair of shapes. -/
-inductive Signature (S : Type u) where
-  /-- No arguments. -/
-  | nil : Signature S
-  /-- One argument of a sort. -/
-  | of (s : S) : Signature S
-  /-- The arguments of one shape paired with those of another. -/
-  | prod (σ τ : Signature S) : Signature S
-
 variable {S : Type u}
-
-/-- The arguments of a shape over the domains `X`: a nested product. -/
-abbrev Signature.Interpret (X : S → Type w) : Signature S → Type w
-  | .nil => PUnit
-  | .of s => X s
-  | .prod σ τ => Interpret X σ × Interpret X τ
-
-/-! ### Argument places -/
-
-/-- The argument places of sort `s` in a shape. -/
-inductive Signature.Place : Signature S → S → Type u
-  /-- The place of a single argument. -/
-  | here {s : S} : Place (.of s) s
-  /-- A place in the left component. -/
-  | left {σ τ : Signature S} {s : S} (p : Place σ s) : Place (.prod σ τ) s
-  /-- A place in the right component. -/
-  | right {σ τ : Signature S} {s : S} (p : Place τ s) : Place (.prod σ τ) s
-
-namespace Signature
-
-variable {X : S → Type w} {Y : S → Type w'}
-
-/-- The argument at a place, among the arguments of a shape. -/
-def Place.val : {σ : Signature S} → {s : S} → σ.Place s → σ.Interpret X → X s
-  | _, _, .here, x => x
-  | _, _, .left p, x => p.val x.1
-  | _, _, .right p, x => p.val x.2
-
-/-- The arguments of a shape are determined by the argument at each place. -/
-theorem Interpret.ext : ∀ {σ : Signature S} {a b : σ.Interpret X},
-    (∀ {s : S} (p : σ.Place s), p.val a = p.val b) → a = b
-  | .nil, _, _, _ => rfl
-  | .of _, _, _, h => h .here
-  | .prod _ _, _, _, h => Prod.ext (ext fun p ↦ h (.left p)) (ext fun p ↦ h (.right p))
-
-/-- A relation between two families of domains holds between the arguments of a shape when it
-holds between them place by place. -/
-def LiftRel (R : ∀ s, X s → Y s → Prop) : (σ : Signature S) → σ.Interpret X → σ.Interpret Y → Prop
-  | .nil, _, _ => True
-  | .of s, a, b => R s a b
-  | .prod σ τ, a, b => LiftRel R σ a.1 b.1 ∧ LiftRel R τ a.2 b.2
-
-theorem liftRel_iff {R : ∀ s, X s → Y s → Prop} : ∀ {σ : Signature S} {a : σ.Interpret X}
-    {b : σ.Interpret Y}, σ.LiftRel R a b ↔ ∀ {s : S} (p : σ.Place s), R s (p.val a) (p.val b)
-  | .nil, _, _ => ⟨fun _ _ p ↦ (nomatch p), fun _ ↦ trivial⟩
-  | .of _, _, _ => ⟨fun h _ p ↦ (match p with | .here => h), fun h ↦ h .here⟩
-  | .prod _ _, _, _ => by
-    refine (and_congr liftRel_iff liftRel_iff).trans ⟨fun h _ p ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
-    · cases p with
-      | left p => exact h.1 p
-      | right p => exact h.2 p
-    exacts [fun p ↦ h (.left p), fun p ↦ h (.right p)]
-
-end Signature
 
 /-- A many-sorted algebraic language over sorts `S`: the function symbols with arguments of a
 given shape and a result of a given sort. -/
@@ -228,37 +153,11 @@ instance [M : L.Structure D] [M' : L'.Structure D] : (L.sum L').Structure D := M
 
 /-! ### Structures over a parameter -/
 
-/-- The arguments of a shape at one value of a parameter. -/
-def _root_.ManySorted.Signature.Interpret.app {A : Type x} :
-    {σ : Signature S} → σ.Interpret (fun s ↦ A → D s) → A → σ.Interpret D
-  | .nil, _, _ => ⟨⟩
-  | .of _, f, g => f g
-  | .prod _ _, p, g => (Signature.Interpret.app p.1 g, Signature.Interpret.app p.2 g)
-
-@[simp] theorem _root_.ManySorted.Signature.Interpret.app_of {A : Type x} {s : S}
-    (f : A → D s) (g : A) : Signature.Interpret.app (σ := .of s) f g = f g := rfl
-
-@[simp] theorem _root_.ManySorted.Signature.Interpret.app_prod {A : Type x} {σ τ : Signature S}
-    (p : (σ.prod τ).Interpret fun s ↦ A → D s) (g : A) :
-    Signature.Interpret.app p g =
-      (Signature.Interpret.app p.1 g, Signature.Interpret.app p.2 g) := rfl
-
-theorem _root_.ManySorted.Signature.Place.val_app {A : Type x} :
-    ∀ {σ : Signature S} {s : S} (p : σ.Place s) (x : σ.Interpret fun s ↦ A → D s) (g : A),
-      p.val (Signature.Interpret.app x g) = p.val x g
-  | _, _, .here, _, _ => rfl
-  | _, _, .left p, x, g => p.val_app x.1 g
-  | _, _, .right p, x, g => p.val_app x.2 g
-
 /-- The structure on values that depend on a parameter: each symbol applies at one value of the
 parameter. -/
 @[instance_reducible] def Structure.pi (A : Type x) (M : L.Structure D) :
     L.Structure fun s ↦ A → D s where
   funMap f p := fun g ↦ M.funMap f (Signature.Interpret.app p g)
-
-theorem Structure.funMap_pi {A : Type x} (M : L.Structure D) {σ : Signature S} {t : S}
-    (f : L.Functions σ t) (p : σ.Interpret fun s ↦ A → D s) :
-    (M.pi A).funMap f p = fun g ↦ M.funMap f (Signature.Interpret.app p g) := rfl
 
 @[simp] theorem Structure.funMap_pi_unary {A : Type x} (M : L.Structure D) {a b : S}
     (f : L.Unary a b) (x : A → D a) :
@@ -267,40 +166,6 @@ theorem Structure.funMap_pi {A : Type x} (M : L.Structure D) {σ : Signature S} 
 @[simp] theorem Structure.funMap_pi_binary {A : Type x} (M : L.Structure D) {a b c : S}
     (f : L.Binary a b c) (p : (A → D a) × (A → D b)) :
     (M.pi A).funMap (σ := .prod (.of a) (.of b)) f p = fun g ↦ M.funMap f (p.1 g, p.2 g) := rfl
-
-/-! ### Listing the symbols that apply -/
-
-/-- A language is locally finite when the symbols that take arguments of a given shape can be
-listed. -/
-class LocallyFinite (L : Language.{u, v} S) where
-  /-- The symbols that take arguments of shape `σ`. -/
-  symbols : (σ : Signature S) → List (Σ t, L.Functions σ t)
-  /-- Every symbol is listed. -/
-  mem_symbols {σ : Signature S} {t : S} (f : L.Functions σ t) : ⟨t, f⟩ ∈ symbols σ
-
-/-- A language of unary and binary symbols is locally finite when the symbols of each family
-that apply can be listed. -/
-@[instance_reducible] def LocallyFinite.mk₂ (us : ∀ a, List (Σ b, U a b))
-    (bs : ∀ a b, List (Σ c, B a b c)) (hu : ∀ {a b} (f : U a b), ⟨b, f⟩ ∈ us a)
-    (hb : ∀ {a b c} (f : B a b c), ⟨c, f⟩ ∈ bs a b) : (Language.mk₂ U B).LocallyFinite :=
-  let symbols : (σ : Signature S) → List (Σ t, (Language.mk₂ U B).Functions σ t)
-    | .of a => us a
-    | .prod (.of a) (.of b) => bs a b
-    | _ => []
-  ⟨symbols, fun f ↦ mk₂Cases (motive := fun σ _ f ↦ (⟨_, f⟩ : Sigma _) ∈ symbols σ) hu hb f⟩
-
-instance [L.LocallyFinite] [L'.LocallyFinite] : (L.sum L').LocallyFinite where
-  symbols σ := ((LocallyFinite.symbols (L := L) σ).map fun ⟨t, f⟩ ↦ ⟨t, .inl f⟩) ++
-    (LocallyFinite.symbols (L := L') σ).map fun ⟨t, f⟩ ↦ ⟨t, .inr f⟩
-  mem_symbols
-    | .inl f => List.mem_append_left _ (List.mem_map.2 ⟨_, LocallyFinite.mem_symbols f, rfl⟩)
-    | .inr f => List.mem_append_right _ (List.mem_map.2 ⟨_, LocallyFinite.mem_symbols f, rfl⟩)
-
-@[simp] theorem LocallyFinite.symbols_sum [L.LocallyFinite] [L'.LocallyFinite]
-    (σ : Signature S) :
-    LocallyFinite.symbols (L := L.sum L') σ =
-      ((LocallyFinite.symbols (L := L) σ).map fun ⟨t, f⟩ ↦ ⟨t, .inl f⟩) ++
-        (LocallyFinite.symbols (L := L') σ).map fun ⟨t, f⟩ ↦ ⟨t, .inr f⟩ := rfl
 
 end Language
 

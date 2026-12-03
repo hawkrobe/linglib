@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Core.ModelTheory.ManySorted.Simulation
+public import Linglib.Core.ModelTheory.ManySorted.Semantics
+public import Mathlib.Data.List.Basic
 public import Linglib.Syntax.Skeleton
 public import Mathlib.Data.Nat.Notation
 
@@ -21,8 +22,9 @@ derivations over a bare structure are found from the types alone.
 ## Main definitions
 
 * `ManySorted.Language.Deriv`: the derivations of a type over typed lexical items.
-* `ManySorted.Language.LocallyFinite.unaryRules`, `binaryRules`: the rules that apply to given
-  daughters, and `ManySorted.Language.motherTypes`, the types they give the mother.
+* `ManySorted.Language.LocallyFinite`: the symbols that take given arguments can be listed, with
+  `ManySorted.Language.LocallyFinite.unaryRules`, `binaryRules`, the rules that apply to given
+  daughters.
 * `Interpreter`: the rules a node admits by its label and its daughters' types, and
   `Interpreter.typeDriven`, the interpreter that admits every rule that applies.
 * `Interpreter.derivs`, `Interpreter.values`: the derivations over a bare structure, and their
@@ -52,6 +54,46 @@ open ManySorted
 
 namespace ManySorted.Language
 
+section LocallyFinite
+
+variable {S : Type u} {L L' : Language.{u, v} S} {U : S → S → Type v} {B : S → S → S → Type v}
+
+/-! ### Listing the symbols that apply -/
+
+/-- A language is locally finite when the symbols that take arguments of a given shape can be
+listed. -/
+class LocallyFinite (L : Language.{u, v} S) where
+  /-- The symbols that take arguments of shape `σ`. -/
+  symbols : (σ : Signature S) → List (Σ t, L.Functions σ t)
+  /-- Every symbol is listed. -/
+  mem_symbols {σ : Signature S} {t : S} (f : L.Functions σ t) : ⟨t, f⟩ ∈ symbols σ
+
+/-- A language of unary and binary symbols is locally finite when the symbols of each family
+that apply can be listed. -/
+@[instance_reducible] def LocallyFinite.mk₂ (us : ∀ a, List (Σ b, U a b))
+    (bs : ∀ a b, List (Σ c, B a b c)) (hu : ∀ {a b} (f : U a b), ⟨b, f⟩ ∈ us a)
+    (hb : ∀ {a b c} (f : B a b c), ⟨c, f⟩ ∈ bs a b) : (Language.mk₂ U B).LocallyFinite :=
+  let symbols : (σ : Signature S) → List (Σ t, (Language.mk₂ U B).Functions σ t)
+    | .of a => us a
+    | .prod (.of a) (.of b) => bs a b
+    | _ => []
+  ⟨symbols, fun f ↦ mk₂Cases (motive := fun σ _ f ↦ (⟨_, f⟩ : Sigma _) ∈ symbols σ) hu hb f⟩
+
+instance [L.LocallyFinite] [L'.LocallyFinite] : (L.sum L').LocallyFinite where
+  symbols σ := ((LocallyFinite.symbols (L := L) σ).map fun ⟨t, f⟩ ↦ ⟨t, .inl f⟩) ++
+    (LocallyFinite.symbols (L := L') σ).map fun ⟨t, f⟩ ↦ ⟨t, .inr f⟩
+  mem_symbols
+    | .inl f => List.mem_append_left _ (List.mem_map.2 ⟨_, LocallyFinite.mem_symbols f, rfl⟩)
+    | .inr f => List.mem_append_right _ (List.mem_map.2 ⟨_, LocallyFinite.mem_symbols f, rfl⟩)
+
+@[simp] theorem LocallyFinite.symbols_sum [L.LocallyFinite] [L'.LocallyFinite]
+    (σ : Signature S) :
+    LocallyFinite.symbols (L := L.sum L') σ =
+      ((LocallyFinite.symbols (L := L) σ).map fun ⟨t, f⟩ ↦ ⟨t, .inl f⟩) ++
+        (LocallyFinite.symbols (L := L') σ).map fun ⟨t, f⟩ ↦ ⟨t, .inr f⟩ := rfl
+
+end LocallyFinite
+
 variable {T : Type u} {L : Language.{u, v} T} {W : T → Type w} {D : T → Type x}
 
 /-- The unary rules that apply to a daughter of type `a`. -/
@@ -61,10 +103,6 @@ abbrev LocallyFinite.unaryRules [L.LocallyFinite] (a : T) : List (Σ b, L.Unary 
 /-- The binary rules that apply to daughters of types `l` and `r`. -/
 abbrev LocallyFinite.binaryRules [L.LocallyFinite] (l r : T) : List (Σ u, L.Binary l r u) :=
   LocallyFinite.symbols (.prod (.of l) (.of r))
-
-/-- The types of the mothers that the rules of a language give two daughters. -/
-def motherTypes (L : Language.{u, v} T) [L.LocallyFinite] (l r : T) : List T :=
-  (LocallyFinite.binaryRules (L := L) l r).map (·.1)
 
 /-- A derivation of a type from lexical items of the types `W` supplies. -/
 abbrev Deriv (L : Language.{u, v} T) (W : T → Type w) (a : T) : Type (max u v w) :=

@@ -10,8 +10,8 @@ A map between two languages over the same sorts sends each symbol to a symbol wi
 the same shape and a result of the same sort, as `FirstOrder.Language.LHom` does for the
 first-order languages of mathlib. Along a map a term of the first language is a term of the
 second, and where a structure for the second expands one for the first, interpreting the image
-of each symbol as the symbol, a term keeps its value. Each of two languages maps into their sum,
-whose structure expands both.
+of each symbol as the symbol, a term keeps its value. The first of two languages maps into their
+sum, whose structure expands that of the first.
 
 ## Main definitions
 
@@ -27,12 +27,12 @@ whose structure expands both.
 
 ## Implementation notes
 
-The declarations are those of `Mathlib/ModelTheory/LanguageMap.lean`, in its order and under its
-names, for function symbols typed by shape and sort. Two things differ. The structures are
-arguments of `IsExpansionOn`, where mathlib takes them as instances, since a language here has
-several structures over the same domains; the instances of mathlib are theorems here. And
-`pi_isExpansionOn` has no counterpart, the structure on values that depend on a parameter being
-defined here.
+The declarations follow `Mathlib/ModelTheory/LanguageMap.lean` under its names, for function
+symbols typed by shape and sort, and only those with a use here are stated. Two things differ.
+The structures are arguments of `IsExpansionOn`, where mathlib takes them as instances, since a
+language here has several structures over the same domains; the instances of mathlib are
+theorems here. And `pi_isExpansionOn` has no counterpart, the structure on values that depend on
+a parameter being defined here.
 -/
 
 @[expose] public section
@@ -63,9 +63,6 @@ variable (φ : L →ᴸ L')
 /-- The inclusion of the left factor into the sum of two languages. -/
 @[simps] protected def sumInl : L →ᴸ L.sum L' := ⟨fun _ _ ↦ .inl⟩
 
-/-- The inclusion of the right factor into the sum of two languages. -/
-@[simps] protected def sumInr : L' →ᴸ L.sum L' := ⟨fun _ _ ↦ .inr⟩
-
 variable {L'' : Language.{u, v} S}
 
 @[ext]
@@ -89,35 +86,6 @@ theorem comp_assoc {L3 : Language.{u, v} S} (F : L'' →ᴸ L3) (G : L' →ᴸ L
     F ∘ᴸ G ∘ᴸ H = F ∘ᴸ (G ∘ᴸ H) :=
   rfl
 
-section SumElim
-
-variable (ψ : L'' →ᴸ L')
-
-/-- A language map defined on two factors of a sum. -/
-protected def sumElim : L.sum L'' →ᴸ L' where
-  onFunction _ _
-    | .inl f => φ.onFunction f
-    | .inr f => ψ.onFunction f
-
-@[simp] theorem sumElim_onFunction_inl {σ : Signature S} {t : S} (f : L.Functions σ t) :
-    (φ.sumElim ψ).onFunction (.inl f) = φ.onFunction f := rfl
-
-@[simp] theorem sumElim_onFunction_inr {σ : Signature S} {t : S} (f : L''.Functions σ t) :
-    (φ.sumElim ψ).onFunction (.inr f) = ψ.onFunction f := rfl
-
-theorem sumElim_comp_inl : φ.sumElim ψ ∘ᴸ LHom.sumInl = φ := rfl
-
-theorem sumElim_comp_inr : φ.sumElim ψ ∘ᴸ LHom.sumInr = ψ := rfl
-
-theorem sumElim_inl_inr : LHom.sumInl.sumElim LHom.sumInr = LHom.id (L.sum L') :=
-  LHom.funext (funext fun _ ↦ funext fun _ ↦ funext fun f ↦ by cases f <;> rfl)
-
-theorem comp_sumElim {L3 : Language.{u, v} S} (θ : L' →ᴸ L3) :
-    θ ∘ᴸ φ.sumElim ψ = (θ ∘ᴸ φ).sumElim (θ ∘ᴸ ψ) :=
-  LHom.funext (funext fun _ ↦ funext fun _ ↦ funext fun f ↦ by cases f <;> rfl)
-
-end SumElim
-
 section SumMap
 
 variable {L₁ L₂ : Language.{u, v} S} (ψ : L₁ →ᴸ L₂)
@@ -136,8 +104,6 @@ def sumMap : L.sum L₁ →ᴸ L'.sum L₂ where
 
 @[simp] theorem sumMap_comp_inl : φ.sumMap ψ ∘ᴸ LHom.sumInl = LHom.sumInl ∘ᴸ φ := rfl
 
-@[simp] theorem sumMap_comp_inr : φ.sumMap ψ ∘ᴸ LHom.sumInr = LHom.sumInr ∘ᴸ ψ := rfl
-
 end SumMap
 
 /-! ### Expansions -/
@@ -153,13 +119,6 @@ variable {φ}
 theorem id_isExpansionOn (M : L.Structure D) : (LHom.id L).IsExpansionOn M M :=
   ⟨fun _ _ _ _ ↦ rfl⟩
 
-theorem sumElim_isExpansionOn {ψ : L'' →ᴸ L'} {M : L.Structure D} {M' : L'.Structure D}
-    {M'' : L''.Structure D} (hφ : φ.IsExpansionOn M M') (hψ : ψ.IsExpansionOn M'' M') :
-    (φ.sumElim ψ).IsExpansionOn (M.sum M'') M' :=
-  ⟨fun _ _ f x ↦ match f with
-    | .inl f => hφ.map_onFunction f x
-    | .inr f => hψ.map_onFunction f x⟩
-
 theorem sumMap_isExpansionOn {L₁ L₂ : Language.{u, v} S} {ψ : L₁ →ᴸ L₂} {M : L.Structure D}
     {M' : L'.Structure D} {M₁ : L₁.Structure D} {M₂ : L₂.Structure D}
     (hφ : φ.IsExpansionOn M M') (hψ : ψ.IsExpansionOn M₁ M₂) :
@@ -170,10 +129,6 @@ theorem sumMap_isExpansionOn {L₁ L₂ : Language.{u, v} S} {ψ : L₁ →ᴸ L
 
 theorem sumInl_isExpansionOn (M : L.Structure D) (M' : L'.Structure D) :
     (LHom.sumInl : L →ᴸ L.sum L').IsExpansionOn M (M.sum M') :=
-  ⟨fun _ _ _ _ ↦ rfl⟩
-
-theorem sumInr_isExpansionOn (M : L.Structure D) (M' : L'.Structure D) :
-    (LHom.sumInr : L' →ᴸ L.sum L').IsExpansionOn M' (M.sum M') :=
   ⟨fun _ _ _ _ ↦ rfl⟩
 
 /-- An expansion is one of the structures on values that depend on a parameter. -/

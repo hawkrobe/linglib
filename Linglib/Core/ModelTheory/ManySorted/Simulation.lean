@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.ModelTheory.ManySorted.LanguageMap
+import Mathlib.Tactic.Choose
 
 /-!
 # Simulation between many-sorted structures
