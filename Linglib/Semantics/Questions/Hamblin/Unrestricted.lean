@@ -206,6 +206,19 @@ theorem empty_mem_pro_iff : ∅ ∈ pro P ↔ P = {∅} := by
   · exact iff_of_true (by rw [h]; exact mem_singleton _) h
   · exact iff_of_false (fun h' ↦ h'.2 rfl) h
 
+theorem pro_of_ne (h : P ≠ {∅}) : pro P = P \ {∅} := by simp [pro, h]
+
+/-- The propositional closure of a set of possibilities that contains the trivial one removes the
+empty possibility. -/
+theorem pro_of_univ_mem [Nonempty W] (h : univ ∈ P) : pro P = P \ {∅} :=
+  pro_of_ne fun h' ↦ univ_nonempty.ne_empty (h' ▸ h)
+
+theorem pro_diff_singleton_empty : pro P \ {∅} = P \ {∅} := by
+  unfold pro
+  split_ifs
+  · rfl
+  · exact sdiff_idem
+
 theorem pro_subset : pro P ⊆ P := by
   unfold pro
   split_ifs
@@ -263,7 +276,7 @@ theorem nontrivial_restrict_iff :
     (restrict P k).Nontrivial ↔
       ∃ p ∈ P, ∃ q ∈ P, (k ∩ p).Nonempty ∧ (k ∩ q).Nonempty ∧ k ∩ p ≠ k ∩ q := by
   rw [← not_subsingleton_iff, subsingleton_restrict_iff]
-  push_neg
+  push Not
   rfl
 
 /-- Restricted to an information set that decides each of its possibilities, a proposition keeps
