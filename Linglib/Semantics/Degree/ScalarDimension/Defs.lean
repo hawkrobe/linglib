@@ -2,34 +2,23 @@ module
 
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Semantics.Degree.Boundedness.Defs
-public import Linglib.Semantics.Quantity.Dimension
 
 /-!
 # Scalar dimensions
 
 `ScalarDimension` lists the dimensions along which gradable adjectives and degree achievements
-measure, such as height, temperature and fullness. A dimension has the shape of its scale and, when
-it is a dimension of physical measurement, the physical dimension its degrees are measured in.
-Evaluative and psychological scales have none.
+measure, such as height, temperature and fullness. A dimension has the shape of its scale.
 
 ## Main definitions
 
 * `ScalarDimension`: the dimensions of measurement.
 * `ScalarDimension.boundedness`: the endpoints of a dimension's scale.
-* `ScalarDimension.dimension?`: the physical dimension of a dimension of physical measurement.
-
-## Implementation notes
-
-Speed is a primitive lexical scale although physically a quotient, in line with Bale and Schwarz's
-hypothesis that semantic composition has no quantity division.
 
 ## References
 
-* [cresswell-1976]
 * [kennedy-mcnally-2005]
 * [kennedy-2007]
 * [lassiter-2017]
-* [bale-schwarz-2026]
 -/
 
 @[expose] public section
@@ -74,19 +63,3 @@ abbrev ScalarDimension.boundedness : ScalarDimension → Boundedness
   | .importance | .intelligence | .wisdom | .expectation
   | .hardness | .color | .corrosion | .quantity
   | .unspecified => .open_
-
-/-! ### Bridges to the physical quantity algebra -/
-
-/-- The physical dimension a scalar dimension is measured in, if any. Spatial scales are
-    measured in length, weight in mass, age in time and temperature in thermodynamic temperature;
-    quantity counts, so it has dimension `1`; and *fast* lexicalizes speed, the quotient of length
-    by time, as a primitive scale. Evaluative, psychological and state scales, which reject ratio
-    measure phrases, have none. -/
-def ScalarDimension.dimension? : ScalarDimension → Option QuantityDimension
-  | .height | .width | .length | .depth | .thickness => some (.of .length)
-  | .weight => some (.of .mass)
-  | .age => some (.of .time)
-  | .temperature => some (.of .thermodynamicTemperature)
-  | .quantity => some 1
-  | .speed => some .speed
-  | _ => none
