@@ -178,17 +178,17 @@ theorem isExtensionOf_universalProjection (Q : Quantifier α) (R : Set α) :
 open Classical in
 /-- For a quantifier that lives on `R`, universal projection is deployment cut down to the
 predicates defined throughout `R`. -/
-theorem universalProjection_eq_transplication_deployQuantifier (hQ : Q.LivesOn R) :
+theorem universalProjection_eq_transplication_deployQuantifier (hQ : Set.DependsOn Q R) :
     Q.universalProjection R A =
       transplication (ofProp (∀ u ∈ R, A u ≠ .undefined)) (deployQuantifier Q A) := by
   by_cases h : ∀ u ∈ R, A u ≠ .undefined
-  · rw [universalProjection, deployQuantifier_of_livesOn hQ h]
+  · rw [universalProjection, deployQuantifier_of_dependsOn hQ h]
   · rw [universalProjection, ofProp_eq_false_iff.2 h]
     rfl
 
 /-- For a quantifier that lives on `R`, universal projection has the deployed value wherever it
 is defined. -/
-theorem universalProjection_kLE_deployQuantifier (hQ : Q.LivesOn R) :
+theorem universalProjection_kLE_deployQuantifier (hQ : Set.DependsOn Q R) :
     Q.universalProjection R A ≤ₖ deployQuantifier Q A := by
   classical
   rw [universalProjection_eq_transplication_deployQuantifier hQ, kLE_iff]
@@ -197,7 +197,7 @@ theorem universalProjection_kLE_deployQuantifier (hQ : Q.LivesOn R) :
   · exact .inl (by rw [ofProp_eq_false_iff.2 h]; rfl)
 
 /-- Universal projection of a quantifier that lives on `R` is regular. -/
-theorem isRegular_universalProjection (hQ : Q.LivesOn R) :
+theorem isRegular_universalProjection (hQ : Set.DependsOn Q R) :
     IsRegular (Q.universalProjection R) := fun A A' hAA' ↦ by
   classical
   rw [kLE_iff]
@@ -207,7 +207,7 @@ theorem isRegular_universalProjection (hQ : Q.LivesOn R) :
     refine .inr ?_
     rw [universalProjection_eq_transplication_deployQuantifier hQ,
       universalProjection_eq_transplication_deployQuantifier hQ, ofProp_eq_true_iff.2 h,
-      ofProp_eq_true_iff.2 h', deployQuantifier_congr_of_livesOn hQ hE]
+      ofProp_eq_true_iff.2 h', deployQuantifier_congr_of_dependsOn hQ hE]
   · exact .inl (universalProjection_eq_undefined_iff.2 h)
 
 end Quantifier

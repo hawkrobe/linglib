@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.NumberTree
+public import Linglib.Semantics.Quantifier.NumberTree.Det
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.Linarith
@@ -9,23 +9,29 @@ public import Mathlib.Tactic.Linarith
 /-!
 # Counting generalized quantifiers
 
-The counting quantifiers *most*, *few*, *half*, *both*, *neither*, *at least n*, *at most n*,
-*exactly n*, *all but n* and *between n and k* hold of `A` and `B` according to `|A \ B|` and
-`|A ∩ B|` alone, so each is the quantifier of a set of points on van Benthem's tree of numbers.
-Defined that way they are conservative and permutation invariant by construction, and their
-monotonicity, smoothness and proportionality are read off the tree. Sizes are `Set.ncard`,
-which asks for no decidability and is `0` on an infinite set, so on an infinite restrictor the
-counting quantifiers take junk values; the theorems that state what they mean assume a finite
-universe or finite arguments. The numerals are cardinal quantifiers of intervals of numbers. On
-a finite type with decidable arguments each quantifier is decidable through the `Finset` count
-of each size, so a concrete case closes by `decide`. A quantifier restricted to a finite set `s`
-of individuals is the quantifier with restrictor `s ∩ A`.
+This file defines the counting quantifiers *most*, *few*, *half*, *both*, *neither*, *at least n*,
+*at most n*, *exactly n*, *all but n* and *between n and k*. Each holds of `A` and `B` according
+to `|A \ B|` and `|A ∩ B|` alone, so each is defined as the determiner denotation of a tree of
+numbers, and is conservative and permutation invariant.
+
+## Main definitions
+
+* `Quantifier.Det.most`: *most* `A` are `B` if `|A \ B| < |A ∩ B|`.
+* `Quantifier.Det.atLeast n`: *at least `n`* `A` are `B` if `n ≤ |A ∩ B|`.
+* `Quantifier.Det.Proportional`: a determiner denotation is proportional if on nonempty
+  restrictors it depends only on the ratio of `|A ∩ B|` to `|A \ B|`.
 
 ## Main results
 
 * `Quantifier.NumberTree.thresholdGt_one_two`: *more than half* is *most*.
 * `Quantifier.Det.proportional_most`: *most* is proportional.
 * `Quantifier.Det.not_intersective_most`: *most* is not intersective.
+
+## Implementation notes
+
+Sizes are `Set.ncard`, which is `0` on an infinite set, so the theorems that state what the
+counting quantifiers mean assume a finite universe or finite arguments. On a finite type with
+decidable arguments each quantifier is decidable through the `Finset` count of each size.
 
 ## References
 
@@ -350,12 +356,10 @@ theorem proportional_half : (half : Det α).Proportional := NumberTree.proportio
 
 /-! ### Counterexamples on small universes
 
-The proportional quantifiers fail `Intersective`, [keenan-stavi-1986]'s condition for felicity
-in *there*-sentences, since their truth depends on `|A \ B|` and not just on `|A ∩ B|`; *few*
-already fails it on one individual, *most* and *half* on two. This is not the weakness of
-[barwise-cooper-1981], which means being neither positive nor negative strong: their Table II
-lists *few* as weak and does not classify *half*, and they allow a weak *many* or *few* to fail
-the intersection condition. -/
+The proportional quantifiers are not intersective, which is Keenan and Stavi's condition for
+felicity in *there*-sentences: *few* fails it on one individual, *most* and *half* on two.
+Barwise and Cooper's weakness, being neither positive nor negative strong, is a different
+condition. -/
 
 /-- *Most* is not intersective. -/
 theorem not_intersective_most : ¬ (most : Det (Fin 2)).Intersective := fun h ↦ by
@@ -415,15 +419,13 @@ theorem not_antitone_exactly [Fintype α] {n : ℕ} (hn : n ≠ 0) (h : n ≤ Fi
   simp [exactly_apply] at this
   omega
 
-/-- *Exactly n* satisfies Barwise and Cooper's universals, as the conjunction of *at least n* and
-*at most n*. -/
+/-- *Exactly n* satisfies Barwise and Cooper's universals. -/
 theorem satisfiesUniversals_exactly [Finite α] (n : ℕ) :
     (exactly n : Det α).SatisfiesUniversals :=
   ⟨conservative_exactly n, fun A ↦ ⟨atLeast n A, atMost n A, .inl (monotone_atLeast n A),
     .inr (antitone_atMost n A), by rw [exactly_eq_atLeast_inf_atMost]; rfl⟩⟩
 
-/-- *All but n* satisfies Barwise and Cooper's universals, as the conjunction of *all but at most n*
-and *at least n are not*. -/
+/-- *All but n* satisfies Barwise and Cooper's universals. -/
 theorem satisfiesUniversals_allBut [Finite α] (n : ℕ) : (allBut n : Det α).SatisfiesUniversals :=
   ⟨NumberTree.conservative_toDet _, fun A ↦ ⟨fun B ↦ (A \ B).ncard ≤ n, fun B ↦ n ≤ (A \ B).ncard,
     .inl fun _ _ h hB ↦ (Set.ncard_le_ncard (Set.sdiff_subset_sdiff_right h)).trans hB,

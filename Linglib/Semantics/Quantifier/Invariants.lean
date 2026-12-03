@@ -40,8 +40,8 @@ variable {α : Type*} {β γ : Type*} {f : Set α × Set α → β} {g : Set α 
 
 /-! ### The class of a function -/
 
-/-- The determiner denotations whose value at a restrictor and a scope depends only on `f` of them,
-a Boolean subalgebra of `Det α`. -/
+/-- The class `invariants f` consists of the determiner denotations whose value at a restrictor
+and a scope depends only on `f` of them. It is a Boolean subalgebra of `Det α`. -/
 def invariants (f : Set α × Set α → β) : BooleanSubalgebra (Det α) where
   carrier := {d | ∀ A B A' B', f (A, B) = f (A', B') → (d A B ↔ d A' B')}
   supClosed' _ hd _ hd' A B A' B' h := or_congr (hd A B A' B' h) (hd' A B A' B' h)
@@ -126,10 +126,10 @@ theorem generateCompleteBoolean_union_iff :
 
 /-! ### The conservative determiners -/
 
-/-- The pairs of a restrictor and a scope inside it. -/
+/-- A nested pair is a restrictor together with a scope inside it. -/
 abbrev Nested (α : Type*) := {p : Set α × Set α // p.2 ⊆ p.1}
 
-/-- A restrictor with the part of a scope inside it. -/
+/-- `nestedOf (A, B)` is the nested pair of `A` and `A ∩ B`. -/
 def nestedOf : Set α × Set α → Nested α
   | (A, B) => ⟨(A, A ∩ B), Set.inter_subset_left⟩
 
@@ -137,7 +137,7 @@ def nestedOf : Set α × Set α → Nested α
 and the part of the scope inside it. -/
 abbrev conservativeSubalgebra : BooleanSubalgebra (Det α) := invariants nestedOf
 
-/-- The conservative determiner denotations as a Boolean algebra under the pointwise operations. -/
+/-- `ConsDet α` is the Boolean algebra of the conservative determiner denotations on `α`. -/
 abbrev ConsDet (α : Type*) := conservativeSubalgebra (α := α)
 
 @[simp] theorem mem_conservativeSubalgebra : d ∈ conservativeSubalgebra ↔ d.Conservative :=

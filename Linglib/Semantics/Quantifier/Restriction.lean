@@ -8,21 +8,23 @@ public import Linglib.Semantics.Quantifier.Defs
 /-!
 # The restriction of a quantifier
 
-A quantifier lives on a set when only the part of its argument inside that set matters. Its
-restriction is the intersection of the sets it lives on, the individuals whose presence in the
-argument can make a difference; on a finite universe the quantifier lives on its restriction, so
-that the sets it lives on are exactly the supersets of the restriction. The restriction divides
-into a positive restriction, the individuals whose addition can make the quantifier apply, and a
-negative restriction, those whose removal can. On a finite universe a quantifier is monotone
-exactly when its negative restriction is empty, and antitone exactly when its positive one is.
-The complement and the inner negation of a quantifier have its restriction, with the positive and
-the negative restriction exchanged. Flipping the scope within a set `N`, which takes `Q` to
-`fun B ↦ Q (N ∆ B)`, keeps the restriction and exchanges the other two on `N`; inner negation
-is the flip by the whole universe.
+This file defines the restriction of a quantifier, the intersection of the sets it lives on,
+where a quantifier `Q` lives on `A` if `Q (A ∩ B) = Q B` for every `B`. It divides into a
+positive and a negative restriction.
+
+## Main definitions
+
+* `Quantifier.restriction`: the intersection of the sets a quantifier lives on.
+* `Quantifier.positiveRestriction`: the individuals `x` such that `Q (insert x S)` holds and
+  `Q S` does not, for some `S`.
+* `Quantifier.negativeRestriction`: the individuals `x` such that `Q (S \ {x})` holds and `Q S`
+  does not, for some `S`.
 
 ## Main results
 
-* `Quantifier.livesOn_restriction`: on a finite universe a quantifier lives on its restriction.
+* `Set.DependsOn.restriction`: a quantifier that lives on a finite set lives on its restriction.
+* `Quantifier.positiveRestriction_union_negativeRestriction`: the positive and the negative
+  restriction make up the restriction.
 * `Quantifier.negativeRestriction_eq_empty_iff`: on a finite universe a quantifier is monotone if
   and only if its negative restriction is empty.
 * `Quantifier.positiveRestriction_symmDiff`: the positive restriction of `fun B ↦ Q (N ∆ B)` is
@@ -45,43 +47,41 @@ variable {α : Type*} {Q : Quantifier α} {A : Set α} {x : α}
 /-! ### The restriction -/
 
 variable (Q) in
-/-- The restriction of a quantifier is the intersection of the sets it lives on. -/
-def restriction : Set α := ⋂₀ {A | Q.LivesOn A}
+/-- The restriction of a quantifier is the set of the individuals `x` such that the quantifier
+does not live on `{x}ᶜ`. It is the intersection of the sets the quantifier lives on. -/
+def restriction : Set α := {x | ¬ Set.DependsOn Q {x}ᶜ}
 
-theorem LivesOn.restriction_subset (h : Q.LivesOn A) : Q.restriction ⊆ A :=
-  sInter_subset_of_mem h
+theorem notMem_restriction_iff : x ∉ Q.restriction ↔ Set.DependsOn Q {x}ᶜ := not_not
+
+theorem _root_.Set.DependsOn.restriction_subset (h : Set.DependsOn Q A) : Q.restriction ⊆ A :=
+  fun _ hx ↦ by_contra fun hxA ↦ hx (h.mono (subset_compl_singleton_iff.2 hxA))
 
 theorem Det.Conservative.restriction_subset {d : Det α} (h : d.Conservative) (A : Set α) :
     (d A).restriction ⊆ A :=
-  (h.livesOn A).restriction_subset
+  (h.dependsOn A).restriction_subset
 
-theorem notMem_restriction_iff : x ∉ Q.restriction ↔ Q.LivesOn {x}ᶜ := by
-  simp only [restriction, mem_sInter, mem_ofPred_eq, not_forall, exists_prop]
-  exact ⟨fun ⟨S, hS, hx⟩ ↦ hS.mono (subset_compl_singleton_iff.2 hx),
-    fun h ↦ ⟨_, h, fun h' ↦ h' (mem_singleton x)⟩⟩
+variable (Q) in
+theorem restriction_eq_sInter : Q.restriction = ⋂₀ {A | Set.DependsOn Q A} :=
+  subset_antisymm (subset_sInter fun _ h ↦ h.restriction_subset) fun x hx hd ↦
+    hx _ hd (mem_singleton x)
 
 theorem mem_restriction_iff : x ∈ Q.restriction ↔ ∃ S, ¬ (Q S ↔ Q (S \ {x})) := by
-  rw [← not_iff_not, notMem_restriction_iff, not_exists]
-  simp only [not_not, LivesOn, ← sdiff_eq_compl_inter]
+  rw [← not_iff_not, notMem_restriction_iff, not_exists, Set.dependsOn_compl_singleton_iff]
+  exact forall_congr' fun S ↦ by rw [not_not, eq_comm, eq_iff_iff]
+
+/-- A quantifier that lives on a finite set lives on its restriction, the least set it lives
+on. -/
+theorem _root_.Set.DependsOn.restriction (h : Set.DependsOn Q A) (hA : A.Finite) :
+    Set.DependsOn Q Q.restriction :=
+  (Set.isLeast_dependsOn hA h).1
 
 variable (Q) in
 /-- On a finite universe a quantifier lives on its restriction. -/
-theorem livesOn_restriction [Finite α] : Q.LivesOn Q.restriction := by
-  classical
-  have key : ∀ F : Finset α, (∀ x ∈ F, Q.LivesOn {x}ᶜ) → Q.LivesOn (↑F)ᶜ := by
-    intro F
-    induction F using Finset.induction_on with
-    | empty => intro _; simpa using Q.livesOn_univ
-    | insert a F _ ih =>
-      intro h
-      rw [Finset.coe_insert, insert_eq, compl_union]
-      exact (h a (Finset.mem_insert_self a F)).inter
-        (ih fun x hx ↦ h x (Finset.mem_insert_of_mem hx))
-  simpa using key (Q.restriction)ᶜ.toFinite.toFinset
-    fun x hx ↦ notMem_restriction_iff.1 (by simpa using hx)
+theorem dependsOn_restriction [Finite α] : Set.DependsOn Q Q.restriction :=
+  (Set.dependsOn_univ Q).restriction Set.finite_univ
 
-theorem livesOn_iff_restriction_subset [Finite α] : Q.LivesOn A ↔ Q.restriction ⊆ A :=
-  ⟨LivesOn.restriction_subset, (Q.livesOn_restriction).mono⟩
+theorem dependsOn_iff_restriction_subset [Finite α] : Set.DependsOn Q A ↔ Q.restriction ⊆ A :=
+  ⟨Set.DependsOn.restriction_subset, fun h ↦ (Q.dependsOn_restriction).mono h⟩
 
 /-! ### Positive and negative restrictions -/
 
@@ -141,11 +141,11 @@ A quantifier and its complement live on the same sets, and so do a quantifier an
 negation. Each negation exchanges the positive and the negative restriction, so the dual has the
 same two restrictions as the quantifier. -/
 
-theorem livesOn_compl_iff : Qᶜ.LivesOn A ↔ Q.LivesOn A :=
-  forall_congr' fun _ ↦ not_iff_not
+theorem dependsOn_compl_iff : Set.DependsOn Qᶜ A ↔ Set.DependsOn Q A :=
+  forall_congr' fun _ ↦ by rw [eq_iff_iff, eq_iff_iff]; exact not_iff_not
 
 @[simp] theorem restriction_compl : Qᶜ.restriction = Q.restriction := by
-  simp only [restriction, livesOn_compl_iff]
+  simp only [restriction, dependsOn_compl_iff]
 
 @[simp] theorem positiveRestriction_compl : Qᶜ.positiveRestriction = Q.negativeRestriction := by
   ext x
@@ -195,18 +195,16 @@ private theorem symmDiff_insert_of_mem (hx : x ∈ N) (S : Set α) :
   · subst hy; tauto
   · tauto
 
-theorem livesOn_symmDiff_iff : LivesOn (fun B ↦ Q (N ∆ B)) A ↔ Q.LivesOn A := by
-  have key (Q : Quantifier α) (h : Q.LivesOn A) : LivesOn (fun B ↦ Q (N ∆ B)) A := fun B ↦ by
-    change Q (N ∆ B) ↔ Q (N ∆ (A ∩ B))
-    rw [h (N ∆ B), h (N ∆ (A ∩ B))]
-    congr! 1
-    ext y; simp only [mem_inter_iff, mem_symmDiff]; tauto
+theorem dependsOn_symmDiff_iff : Set.DependsOn (fun B ↦ Q (N ∆ B)) A ↔ Set.DependsOn Q A := by
+  have key (Q : Quantifier α) (h : Set.DependsOn Q A) :
+      Set.DependsOn (fun B ↦ Q (N ∆ B)) A := fun B ↦
+    h.congr (by ext y; simp only [mem_inter_iff, mem_symmDiff]; tauto)
   refine ⟨fun h ↦ ?_, key Q⟩
   have := key _ h
   simpa only [symmDiff_symmDiff_cancel_left] using this
 
 @[simp] theorem restriction_symmDiff : restriction (fun B ↦ Q (N ∆ B)) = Q.restriction := by
-  simp only [restriction, livesOn_symmDiff_iff]
+  simp only [restriction, dependsOn_symmDiff_iff]
 
 /-- Flipping the scope within `N` exchanges the positive and the negative restriction on `N`. -/
 theorem positiveRestriction_symmDiff :

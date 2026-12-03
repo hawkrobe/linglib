@@ -585,7 +585,7 @@ example : ¬ Language.italian.AdmitsBare .singular False True False := by decide
 
 section Generic
 
-open Quantifier
+open Quantifier Nonmonotonic
 
 variable {S E : Type*} [PartialOrder E]
 

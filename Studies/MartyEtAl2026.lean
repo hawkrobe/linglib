@@ -102,7 +102,7 @@ variable {Q A}
 
 theorem deployQuantifier_eq_true_iff (hQ : UniversalEntailment Set.univ (deployQuantifier Q)) :
     deployQuantifier Q A = .true ↔ Q.universalProjection Set.univ A = .true := by
-  have hle := Quantifier.universalProjection_kLE_deployQuantifier (A := A) Q.livesOn_univ
+  have hle := Quantifier.universalProjection_kLE_deployQuantifier (A := A) (Set.dependsOn_univ Q)
   refine ⟨fun h ↦ ?_, fun h ↦ (Trivalent.kLE_iff_eq_true_imp_eq_false_imp.1 hle).1 h⟩
   rcases Trivalent.kLE_iff.1 hle with hu | he
   · exact absurd (hQ A h) (Quantifier.universalProjection_eq_undefined_iff.1 hu)
@@ -202,8 +202,6 @@ theorem deployWithConcern_quantifier_eq_true_iff (s : Sentence) (A : Fin childre
     simp only [Sentence.quantifier, Sentence.tree,
       George2008.deployWithConcern_cardinal_eq_true_iff le_rfl, George2008.toDet_cardinal_iff,
       reduceCtorEq, false_implies, true_and]
-    have : {x | x ∈ Set.univ ∧ A x = .true} = Set.univ ∩ posExt A := Set.ext fun _ ↦ by simp
-    rw [this]
 
 theorem universalEntailment_quantifier (s : Sentence) :
     UniversalEntailment Set.univ (deployQuantifier s.quantifier) := by

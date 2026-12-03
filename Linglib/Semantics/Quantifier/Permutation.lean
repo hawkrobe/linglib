@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Polarity.Basic
-public import Linglib.Semantics.Quantifier.NumberTree
+public import Linglib.Semantics.Quantifier.NumberTree.Det
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.GroupTheory.GroupAction.Basic
 public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
@@ -10,16 +10,15 @@ public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
 # The permutations of the universe acting on quantifiers
 
 The permutations of a universe `α` act on its subsets, and so on the quantifiers `Set α → Prop`
-through the scope: `(DomMulAct.mk σ • Q) B = Q (σ • B)`. A quantifier is quantity invariant
-exactly when this action fixes it. Permuting the universe commutes with complementing a set. On a
-finite universe the orbits of the subsets are the sets of subsets with a given number of elements,
-so a quantifier is quantity invariant exactly when it depends only on the number of elements of
-its scope.
+through the scope: `(DomMulAct.mk σ • Q) B = Q (σ • B)`. A quantifier is quantity invariant if
+and only if this action fixes it.
 
 ## Main results
 
-* `Quantifier.quantityInvariant_iff_mem_fixedPoints`: quantity invariance as being a fixed point.
-* `Quantifier.mem_orbit_perm_iff_ncard_eq`: the orbits of the subsets of a finite universe.
+* `Quantifier.quantityInvariant_iff_mem_fixedPoints`: a quantifier is quantity invariant if and
+  only if the permutations of the universe fix it.
+* `Quantifier.mem_orbit_perm_iff_ncard_eq`: on a finite universe two sets are in the same orbit
+  if and only if they have the same number of elements.
 * `Quantifier.quantityInvariant_iff_forall_ncard_eq`: a quantifier on a finite universe is
   quantity invariant if and only if it depends only on the number of elements of its scope.
 
@@ -44,7 +43,6 @@ namespace Quantifier
 
 variable {α : Type*} {Q : Quantifier α}
 
-/-- A permutation of the universe acts on a quantifier through its scope. -/
 theorem mk_perm_smul_apply (σ : Equiv.Perm α) (Q : Quantifier α) (B : Set α) :
     (mk σ • Q) B = Q (σ • B) := rfl
 

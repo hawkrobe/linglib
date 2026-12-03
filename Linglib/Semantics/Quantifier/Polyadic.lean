@@ -8,22 +8,19 @@ public import Mathlib.Logic.Function.Basic
 /-!
 # Polyadic quantifiers
 
-This file defines three ways of building a quantifier over binary relations from generalized
-quantifiers over sets. Iteration nests one quantifier in the scope of another, as in
-*every student read some book*. Resumption applies one quantifier to pairs, binding both
-argument places at once, as in the reading of *men are usually taller than women* that counts
-pairs of a man and a woman; since it evaluates the quantifier on the universe of pairs, it takes
-a quantifier given on every universe. Branching evaluates two quantifiers
-independently, neither in the scope of the other, as Hintikka proposed for *some relative of
-each villager and some friend of each townsman hate each other*. Peters and Westerståhl treat
-all three, and de Swart and Sag analyse negative concord as the resumption of *no*.
+This file defines three ways of building a quantifier over binary relations from quantifiers over
+sets:
 
-A sentence with two quantifiers has two linear scope readings, which are the two orders of
-iteration.
+* iteration nests one quantifier in the scope of another, as in *every student read some book*;
+* resumption applies one quantifier to pairs, as in the reading of *men are usually taller than
+  women* that counts pairs of a man and a woman;
+* branching evaluates two quantifiers independently, neither in the scope of the other, as
+  Hintikka proposed for *some relative of each villager and some friend of each townsman hate
+  each other*.
 
 Iteration is composition with the accusative extension of a quantifier, which applies the
 quantifier to the rows of a relation. A function from relations to truth values is reducible, in
-the sense of Keenan's Frege boundary, when it is such a composition.
+the sense of Keenan's Frege boundary, if it is such a composition.
 
 ## Main definitions
 
@@ -42,6 +39,11 @@ the sense of Keenan's Frege boundary, when it is such a composition.
   the accusative extension of some quantifier refines it.
 * `Quantifier.Polyadic.Reducible.eq_of_forall_prod`: reducible functions that agree on the cross
   products are equal.
+
+## Implementation notes
+
+Resumption evaluates a quantifier on the universe of pairs, so it takes a global determiner
+denotation.
 
 ## TODO
 
@@ -117,8 +119,6 @@ theorem resume_no_iff : resume Det.Family.no A B R ↔ iterate no Det.some A B R
 theorem resume_no_iff_iterate_every_no : resume Det.Family.no A B R ↔ iterate every no A B R :=
   ⟨fun h _ hx _ hy ↦ h (Set.mk_mem_prod hx hy), fun h _ ⟨hx, hy⟩ ↦ h hx hy⟩
 
-/-- The resumption of a quantifier that is scope-upward-monotone on pairs is monotone in the
-relation. -/
 theorem resume_mono (h : (Q (α × α)).ScopeMonotone) (hR : ∀ x y, R x y → R' x y) :
     resume Q A B R → resume Q A B R' :=
   h _ fun (x, y) ↦ hR x y
@@ -140,7 +140,6 @@ theorem iterate_every_some_of_some_every (A B : Set α) (R : α → α → Prop)
 
 /-! ### Monotonicity -/
 
-/-- The iteration of two scope-upward-monotone quantifiers is monotone in the relation. -/
 theorem iterate_mono (h₁ : Q₁.ScopeMonotone) (h₂ : Q₂.ScopeMonotone)
     (hR : ∀ x y, R x y → R' x y) : iterate Q₁ Q₂ A B R → iterate Q₁ Q₂ A B R' :=
   h₁ A fun x ↦ h₂ B (hR x)
@@ -171,7 +170,6 @@ theorem reducible_iff_exists_factorsThrough :
   · obtain ⟨f, hf⟩ := (Function.factorsThrough_iff F).1 h
     exact ⟨f, g, fun R ↦ iff_of_eq (congrFun hf R)⟩
 
-/-- A reducible function has a positive right factor, false of the empty set. -/
 theorem Reducible.exists_positive (h : Reducible F) :
     ∃ f g : Quantifier α, ¬ g ∅ ∧ ∀ R, F R ↔ f (acc g R) := by
   obtain ⟨f, g, h⟩ := h
@@ -192,7 +190,6 @@ theorem acc_prod_of_neg {P Y : Set α} (h₀ : ¬ g ∅) (hY : ¬ g Y) :
   refine Set.eq_empty_of_forall_notMem fun x hx ↦ ?_
   by_cases hx' : x ∈ P <;> simp_all
 
-/-- Under a positive quantifier every relation has the accusative extension of a cross product. -/
 theorem exists_acc_prod_eq (h₀ : ¬ g ∅) (R : α → α → Prop) :
     ∃ P Y : Set α, acc g (fun x y ↦ (x, y) ∈ P ×ˢ Y) = acc g R := by
   obtain h | ⟨b, hb⟩ := (acc g R).eq_empty_or_nonempty

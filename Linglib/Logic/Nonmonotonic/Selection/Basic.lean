@@ -7,58 +7,52 @@ public import Mathlib.Order.BoundedOrder.Basic
 /-!
 # Selections
 
-A *selection* on a type `X` of cases is a function `select : Set X → Set X` with `select R ⊆ R`:
-from each set `R` of cases it selects some of them. Its consequence relation holds between `R` and
-`S` when `N.select R ⊆ S`, when `S` holds of every selected case of `R`. This is the one law shared
-by the selection functions of conditional logic, the choice functions of social choice and the
-normality operators of the semantics of generic sentences, and nothing more is assumed here.
+A *selection* on a type `X` of cases is a function `select : Set X → Set X` with `select R ⊆ R`.
+Its consequence relation holds between `R` and `S` if `select R ⊆ S`. The selection functions of
+conditional logic, the choice functions of social choice and the normality operators of the
+semantics of generic sentences are selections.
 
-Selections are ordered pointwise and compose, forming a monoid whose unit is the identity. Two
-families generate the ones in use. The selection of a fixed set keeps the cases in it, and such
-selections are the monotone ones that satisfy the contraction condition. The selection of a
-preorder keeps the minimal cases. Both families are idempotent.
-
-Between the bare law and a ranking lie two conditions on unions. Under the unions condition the
-selected cases of a union lie among those of its two parts, so a common consequence of the parts
-follows from the union. Under disjunctive rationality the selected cases of one part lie among
-those of the union, so a consequence of the union follows from one of the parts. The selection
-of a preorder has the first.
+Selections are ordered pointwise and form a monoid under composition.
 
 ## Main definitions
 
-* `Quantifier.Selection`: a function selecting, from each set of cases, some of its cases.
-* `Quantifier.Selection.restrict`, `Quantifier.Selection.minimals`: the selection of a fixed
-  set and of a preorder.
-* `Quantifier.Selection.Unions`, `Quantifier.Selection.DisjunctivelyRational`: the selected
-  cases of a union lie among those of its parts, and include those of one of them.
+* `Nonmonotonic.Selection`: a function selecting, from each set of cases, some of its cases.
+* `Nonmonotonic.Selection.restrict B`: the selection of a fixed set `B`, with `select R = B ∩ R`.
+* `Nonmonotonic.Selection.minimals p`: the selection of a preorder `p`, which selects the minimal
+  cases of each set.
+* `Nonmonotonic.Selection.Unions`: the unions condition,
+  `select (R ∪ R') ⊆ select R ∪ select R'`.
+* `Nonmonotonic.Selection.DisjunctivelyRational`: `select R ⊆ select (R ∪ R')` or
+  `select R' ⊆ select (R ∪ R')`.
 
 ## Main results
 
-* `Quantifier.Selection.exists_eq_restrict_iff`: the selections of fixed sets.
-* `Quantifier.Selection.unions_iff`, `Quantifier.Selection.disjunctivelyRational_iff`: the
-  two conditions on unions as rules of the consequence relation.
+* `Nonmonotonic.Selection.exists_eq_restrict_iff`: a selection is the selection of a fixed set if
+  and only if it is monotone and a selected case of a set is a selected case of every subset it
+  belongs to.
+* `Nonmonotonic.Selection.unions_iff`: a selection satisfies the unions condition if and only if a
+  common consequence of two sets is a consequence of their union.
+* `Nonmonotonic.Selection.disjunctivelyRational_iff`: a selection is disjunctively rational if and
+  only if a consequence of a union is a consequence of one of its two parts.
+* `Nonmonotonic.Selection.unions_minimals`: the selection of a preorder satisfies the unions
+  condition.
 
 ## Implementation notes
 
 * A selection carries no index. A family `N : I → Selection X` over worlds, times or contexts
   expresses the proposition `{i | (N i).select R ⊆ S}`.
-* A selection is the selection function of [asher-morreau-1995] and [pelletier-asher-1997] at a
-  world under Facticity, the one constraint [asher-morreau-1995] place on every frame.
-  [pelletier-asher-1997] also require the selected cases of a union to lie among those of its
-  parts, which [asher-morreau-1995] treat as an optional addition. It is also the typicality
-  operator of the prototype analysis in [krifka-etal-1995], applied to the restrictor. No
-  further law is assumed, and a selection is in general not monotone: the selected cases of a
-  set need not be selected cases of a larger one. [pelletier-asher-1997] state cut, cautious
-  monotonicity and rational monotonicity as the principles of a rational conditional and do not
-  impose them; with consistency preservation these are what selecting the minimal cases of a
-  well-founded total preorder adds.
-* The conditions on choice functions are those of [arrow-1959]: the contraction condition is his
-  (C3), and the intersection condition his (C4), from which he derives the ordering on finite
-  sets. [eckardt-2000] takes a normality on properties, sets of pairs of a world and an
-  individual, with the same two conditions as axioms.
+* A selection is the selection function of Asher and Morreau and of Pelletier and Asher at a
+  world under Facticity, the one constraint Asher and Morreau place on every frame. Pelletier
+  and Asher also require the unions condition, which Asher and Morreau treat as an optional
+  addition. It is also the typicality operator of the prototype analysis in Krifka et al.,
+  applied to the restrictor. No further law is assumed, and a selection is in general not
+  monotone.
+* The contraction condition, that a selected case of a set is a selected case of every subset
+  it belongs to, is Arrow's (C3), and the intersection condition is his (C4). Eckardt takes a
+  normality on properties with the same two conditions as axioms.
 * A consequence relation that depends on the consequent as well as the premise is a family of
-  selections: [nickel-2009] quantifies existentially over the ways of being normal in the
-  respect the matrix fixes.
+  selections: Nickel quantifies existentially over the ways of being normal in the respect the
+  matrix fixes.
 
 ## References
 
@@ -72,7 +66,7 @@ of a preorder has the first.
 
 @[expose] public section
 
-namespace Quantifier
+namespace Nonmonotonic
 
 open Set
 
@@ -88,7 +82,6 @@ namespace Selection
 
 variable {X : Type*} (N : Selection X) {N₁ N₂ : Selection X} {B R R' S S' : Set X}
 
-/-- A single case that has a selected case is its own selected case. -/
 theorem select_singleton {a : X} (h : (N.select {a}).Nonempty) : N.select {a} = {a} :=
   (subset_singleton_iff_eq.1 (N.select_subset {a})).resolve_left h.ne_empty
 
@@ -217,4 +210,4 @@ end Unions
 
 end Selection
 
-end Quantifier
+end Nonmonotonic

@@ -12,22 +12,21 @@ puts a requirement `c` on the prevalence, `freq μ c R S ↔ c (μ[S | R])`. The
 `· = 0`, `0 < ·` and `· = 1` give *never*, *sometimes* and *always*, and `θ < ·` gives the
 generic operator with a threshold `θ` on prevalence.
 
-Over disjoint restrictors a threshold determiner holds of the union when it holds of both, and
-holds of one of the two when it holds of the union.
-
 ## Main definitions
 
-* `Quantifier.freq`: the determiner that puts a requirement on the prevalence.
-* `Quantifier.raises`: the determiner that holds when the restrictor raises the probability of
-  the matrix.
+* `Quantifier.freq μ c`: the determiner that holds of `R` and `S` if `c (μ[S | R])`.
+* `Quantifier.raises μ`: the determiner that holds of `R` and `S` if `μ S < μ[S | R]`.
 
 ## Main results
 
-* `Quantifier.raises_comm`: raising is symmetric in restrictor and matrix.
-* `Quantifier.freq_lt_union`, `Quantifier.freq_lt_or_of_union`: a threshold on prevalence over
-  the union of two disjoint restrictors.
+* `Quantifier.raises_comm`: the restrictor raises the matrix if and only if the matrix raises
+  the restrictor.
+* `Quantifier.freq_lt_union`: a threshold on prevalence that holds of two disjoint restrictors
+  holds of their union.
+* `Quantifier.freq_lt_or_of_union`: a threshold on prevalence that holds of the union of two
+  disjoint restrictors holds of one of them.
 * `Quantifier.freq_lt_singleton_iff`: a threshold below one on a single case of positive measure
-  says that the matrix holds of it.
+  holds if and only if the matrix holds of the case.
 
 ## Implementation notes
 

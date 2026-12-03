@@ -243,12 +243,9 @@ def toFamily (q : NumberTree) : Det.Family.{u} := fun _ _ ↦ q.toDet
 theorem conservative_toFamily (q : NumberTree) : (q.toFamily : Det.Family.{u}).Conservative :=
   fun _ _ ↦ conservative_toDet q
 
-/-- The global determiner denotation of a tree is constant. -/
 theorem constant_toFamily (q : NumberTree) : (q.toFamily : Det.Family.{u}).Constant :=
   fun _ _ _ _ f _ B hA _ ↦ toDet_preimage f.injective B hA q
 
-/-- Some universe realizes any three sizes as `|X \ Y|`, `|X ∩ Y|` and `|Y \ X|`, with nothing
-outside `X` and `Y`. -/
 theorem exists_ncard_eq (a b c : ℕ) : ∃ (γ : Type u) (_ : Finite γ) (X Y : Set γ),
     (X \ Y).ncard = a ∧ (X ∩ Y).ncard = b ∧ (Y \ X).ncard = c ∧ (X ∪ Y)ᶜ = ∅ := by
   let e₁ : Fin a → ULift.{u} (Fin a ⊕ Fin b ⊕ Fin c) := fun i ↦ ⟨.inl i⟩
@@ -299,8 +296,6 @@ noncomputable def familyOrderIso :
     conv_rhs => rw [← toFamily_ofFamily Q.2.1 Q.2.2, ← toFamily_ofFamily Q'.2.1 Q'.2.2]
     exact toFamily_le_toFamily_iff.symm
 
-/-- The tree of a global determiner denotation that is asymmetric on every universe is
-asymmetric. -/
 theorem asymmetric_ofFamily (hC : Q.Conservative) (hK : Q.Constant)
     (h : ∀ (α : Type u) [Finite α], Std.Asymm (Q α)) : (ofFamily Q).Asymmetric := by
   intro a c b hac hbc
@@ -346,7 +341,7 @@ theorem _root_.Quantifier.Family.Isom.constant_rel (h : Q.Isom) : Q.rel.Constant
   obtain ⟨x, hx⟩ := hA y.2
   exact ⟨⟨x, show f x ∈ A from hx ▸ y.2⟩, Subtype.ext hx⟩
 
-/-- The quantifier of a global determiner denotation at the universe: the denotation with the
+/-- `D.atUniv` is the global quantifier that a global determiner denotation `D` gives with the
 whole universe as its restrictor. -/
 def _root_.Quantifier.Det.Family.atUniv (D : Det.Family.{u}) : Quantifier.Family.{u} :=
   fun α _ ↦ D α Set.univ
@@ -396,7 +391,6 @@ theorem _root_.Quantifier.Family.Isom.apply_iff (h : Q.Isom) (α : Type u) [Fini
   conv_lhs => rw [← h.atUniv_rel]
   rfl
 
-/-- Some finite universe has a set with `b` members and `a` individuals outside it. -/
 theorem exists_ncard_compl_eq (a b : ℕ) :
     ∃ (γ : Type u) (_ : Finite γ) (B : Set γ), Bᶜ.ncard = a ∧ B.ncard = b := by
   obtain ⟨γ, _, X, Y, ha, hb, hc, hu⟩ := exists_ncard_eq.{u} a b 0
@@ -407,8 +401,6 @@ theorem exists_ncard_compl_eq (a b : ℕ) :
   · rw [Set.compl_eq_univ_sdiff, ← hX]; exact ha
   · rw [← Set.inter_eq_right.2 hYX]; exact hb
 
-/-- An isomorphism-closed global quantifier is the global determiner denotation of the tree of
-its relativization, with the universe as the restrictor. -/
 theorem _root_.Quantifier.Family.Isom.eq_atUniv_toFamily (h : Q.Isom) :
     Q = (ofFamily Q.rel).toFamily.atUniv := by
   rw [toFamily_ofFamily Q.conservative_rel h.constant_rel, h.atUniv_rel]
@@ -551,7 +543,7 @@ end Family
 
 namespace Symbol
 
-/-- The tree of numbers a symbol denotes. -/
+/-- `s.numberTree` is the tree of numbers that the symbol `s` denotes. -/
 def numberTree : Symbol → NumberTree
   | .every => NumberTree.all
   | .some => NumberTree.some
@@ -562,8 +554,7 @@ def numberTree : Symbol → NumberTree
   | .both => NumberTree.both
   | .neither => NumberTree.neither
 
-/-- A symbol denotes its canonical denotation, the global denotation of its tree
-(`denote_eq_toFamily`). -/
+/-- A symbol denotes its canonical denotation, the global denotation of its tree. -/
 @[simp] def denote : Symbol → Family.{u}
   | .every => Family.every
   | .some => Family.some

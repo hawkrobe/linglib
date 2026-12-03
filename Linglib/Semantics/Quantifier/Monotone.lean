@@ -85,14 +85,6 @@ theorem RestrictorMonotone.compl (h : d.RestrictorMonotone) : dᶜ.RestrictorAnt
 theorem RestrictorAntitone.compl (h : d.RestrictorAntitone) : dᶜ.RestrictorMonotone :=
   fun B _ _ hA hn hd ↦ hn (h B hA hd)
 
-@[simp] theorem innerNeg_innerNeg (d : Det α) : d.innerNeg.innerNeg = d := by
-  funext A B; simp [innerNeg]
-
-@[simp] theorem dual_dual (d : Det α) : d.dual.dual = d := by
-  funext A B; simp [dual, innerNeg]
-
-theorem innerNeg_compl (d : Det α) : dᶜ.innerNeg = d.innerNegᶜ := rfl
-
 /-- A determiner denotation is scope antitone exactly when its inner negation is scope
 monotone. -/
 theorem scopeAntitone_iff_innerNeg : d.ScopeAntitone ↔ d.innerNeg.ScopeMonotone :=
