@@ -59,6 +59,16 @@ theorem optimal_eq_singleton_iff_profile_lt :
     σ.optimal T s = {c} ↔ c ∈ s ∧ ∀ d ∈ s, d ≠ c → σ.profile T c < σ.profile T d :=
   Finset.argmin_eq_singleton_iff
 
+/-- Marks that every candidate incurs alike do not affect which candidates are optimal. -/
+theorem optimal_congr_add {T' : Tableau C ι} {g : ι → ℕ} (h : ∀ c ∈ s, T' c = T c + g) :
+    σ.optimal T' s = σ.optimal T s := by
+  have hp : ∀ c ∈ s, σ.profile T' c = σ.profile T c + toLex fun p ↦ g (σ p) := fun c hc ↦ by
+    rw [profile, h c hc]; rfl
+  ext c
+  simp only [mem_optimal_iff]
+  refine and_congr_right fun hc ↦ forall₂_congr fun d hd ↦ ?_
+  rw [hp c hc, hp d hd, add_le_add_iff_right]
+
 /-- The optimal candidates are the survivors of filtration along the ranking. -/
 theorem optimal_eq_filtration : σ.optimal T s = filtration T s (List.ofFn σ) := by
   ext c
