@@ -5,6 +5,7 @@ public import Mathlib.Order.Closure
 public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Phonology.SearchCopy.Local
 public import Linglib.Languages.Finnish.Phonology
+public import Linglib.Languages.Latin.Phonology
 public import Linglib.Languages.Turkish.Phonology
 public import Studies.Yang2016
 public import Linglib.Data.Examples.Belth2026
@@ -734,67 +735,37 @@ theorem Toy.learn_tolerates : Toy.problem.learn .agree Yang2016.Tolerates = some
 
 /-! ### Latin liquid dissimilation (54) -/
 
-/-- The segments of the paper's Latin transcriptions; `L` is the affix liquid unspecified for
-laterality, `v` the semivowel. -/
-inductive LatSeg where
-  | a | e | i | o | u
-  | l | r | L
-  | n | v | s | g | f | p | b
-  deriving DecidableEq, Repr, Fintype
-
-namespace LatSeg
-
-/-- The `[+cons]` tier, every segment but the vowels, `L` included. -/
-def IsCons : LatSeg → Prop
-  | .a | .e | .i | .o | .u => False
-  | _ => True
-
-instance : DecidablePred IsCons := fun seg ↦ by cases seg <;> unfold IsCons <;> infer_instance
-
-/-- Laterality, on which `l` alone is `[+lat]` and `L` is unspecified. -/
-def isLat : LatSeg → Option Bool
-  | .l => some true
-  | .L => none
-  | _ => some false
-
-/-- A letter of the transcription. -/
-def ofChar : Char → Option LatSeg
-  | 'a' => some .a | 'e' => some .e | 'i' => some .i | 'o' => some .o | 'u' => some .u
-  | 'l' => some .l | 'r' => some .r | 'L' => some .L
-  | 'n' => some .n | 'v' => some .v | 's' => some .s | 'g' => some .g | 'f' => some .f
-  | 'p' => some .p | 'b' => some .b
-  | _ => none
-
-end LatSeg
-
 /-- The rule D2L learns under the `[+cons]` tier is rule (54),
-`Disagree([?lat], {lat}) / [+cons] __ ∘ proj(·, [+cons])`, the liquid `L` taking the opposite
-laterality of the tier-adjacent consonant. -/
-def latinDissimRule : SearchCopy LatSeg where
-  tier := LatSeg.IsCons
-  IsSource seg _ := LatSeg.IsCons seg
-  IsTarget seg := seg = .L
+`Disagree([?lat], {lat}) / [+cons] __ ∘ proj(·, [+cons])`, the suffix liquid taking the opposite
+laterality of the tier-adjacent consonant. The tier is every segment but the vowels. -/
+def latinDissimRule : SearchCopy Segment where
+  tier s := ¬ s.IsVowel
+  IsSource s _ := ¬ s.IsVowel
+  IsTarget s := s = Latin.L
   relation := .disagree
-  value := LatSeg.isLat
-  write v _ := if v then .l else .r
-  value_write := fun v _ _ ↦ by cases v <;> rfl
-  write_value := fun _ seg h hv ↦ by subst h; simp [LatSeg.isLat] at hv
+  value s := s .lateral
+  write v _ := if v then Latin.l else Latin.r
+  value_write v _ _ := by cases v <;> decide
+  write_value v _ hs hv := by subst hs; cases v <;> revert hv <;> decide
 
-theorem latinDissimRule_isSubsequential : IsSubsequential .left latinDissimRule.apply :=
-  latinDissimRule.apply_isSubsequential
+/-- `latinOfChar c` is the segment that the letter `c` of the paper's transcription writes, the
+language file's but for `v`, which writes the glide. -/
+def latinOfChar : Char → Option Segment
+  | 'v' => some Latin.w
+  | c => Latin.ofChar c
 
 /-- The segments of a transcription, the morpheme boundary dropped. -/
-def latinSegments (s : String) : List LatSeg := s.toList.filterMap LatSeg.ofChar
+def latinSegments (s : String) : List Segment := s.toList.filterMap latinOfChar
 
 /-- The stem of a transcription, before the morpheme boundary. -/
 def stem (s : String) : List Char := s.toList.takeWhile (· ≠ '-')
 
 /-- The underlying form of a row, its stem with the affix -aLis. -/
-def latinUR (e : Datum) : List LatSeg :=
-  (stem e.primaryText).filterMap LatSeg.ofChar ++ [.a, .L, .i, .s]
+def latinUR (e : Datum) : List Segment :=
+  (stem e.primaryText).filterMap latinOfChar ++ [Latin.a, Latin.L, Latin.i, Latin.s]
 
 /-- The surface form of a row. -/
-def latinSR (e : Datum) : List LatSeg := latinSegments e.primaryText
+def latinSR (e : Datum) : List Segment := latinSegments e.primaryText
 
 /-- The Latin rows, (53). -/
 def latinRows : List Datum := Examples.all.filter (·.language = .latin)
