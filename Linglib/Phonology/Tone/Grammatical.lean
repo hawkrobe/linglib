@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Computability.Edge
-public import Linglib.Phonology.Autosegmental.TierTree.TwoTier
 
 /-!
 # Grammatical tone
@@ -88,27 +87,6 @@ def IsValued (τ : TBU S T) : Prop := τ.melody ≠ []
 
 instance : DecidablePred (IsValued (S := S) (T := T)) := fun τ ↦
   decidable_of_iff (τ.melody.isEmpty = false) (by simp [IsValued])
-
-section Representation
-
-open Autosegmental
-
-variable {S T : Type}
-
-/-- A unit as an autosegmental representation: its content is the slot, and the tones of its
-melody are linked to it. -/
-def toAR (τ : TBU S T) : AR (TwoTier T S) := AR.primitive τ.melody τ.seg
-
-/-- A host as a representation, as a monoid homomorphism out of the free monoid on its units. -/
-def toARHom : FreeMonoid (TBU S T) →* AR (TwoTier T S) := FreeMonoid.lift toAR
-
-/-- A host bears at each unit the tones of that unit's melody. -/
-theorem mem_melody_prod_map_toAR {host : List (TBU S T)} {k : ℕ} {t : T} :
-    t ∈ (host.map toAR).prod.melody AR.twoTier k .upper ↔
-      ∃ hk : k < host.length, t ∈ host[k].melody :=
-  AR.mem_melody_prod_map_primitive TBU.melody TBU.seg
-
-end Representation
 
 end TBU
 
