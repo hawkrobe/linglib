@@ -9,33 +9,25 @@ public import Linglib.Semantics.Mereology.Unbounded
 # Kiparsky (1998): Partitive Case and Aspect
 
 The partitive object of Finnish licenses unboundedness of the verb phrase. A predicate is
-*unbounded* if it is divisive and cumulative and not diverse: each member that is not an atom has a
-proper part in the predicate, each member that is not its supremum is a proper part of a member,
-and some member is a proper part of another. A verb phrase is unbounded if its verb or its object
-is, and the object of an unbounded verb phrase is partitive.
-
-For a quantity of individuals, the pluralities whose number lies in a set of numbers, the three
-conditions are conditions on that set and on how many individuals there are. A bare plural on its
-inclusive reading is unbounded as soon as there are two individuals. The pluralities of at least
-`k`, for `k` at least two, are bounded however many there are. *Few*, the pluralities of at most
-`k`, is bounded except where there are between two and `k` individuals. In general a quantity is
-unbounded exactly when it holds of one individual and of all of them and not of none, and there
-are two individuals, whatever numbers lie in between.
+*unbounded* if it is divisive and cumulative and not diverse. A verb phrase is unbounded if its
+verb or its object is, and the object of an unbounded verb phrase is partitive.
 
 The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek* and *own* from
-the verbs' readings and the boundedness of the objects' denotations. It gives a partitive plural
-object a definite and an indefinite reading under an unbounded verb and only the indefinite one
-under a bounded verb. Classing the verbs by resultativity does not fit the paradigm, and neither
-does the exclusive reading of the bare plural. The failure of quantization fits it as unboundedness
-does.
+the verbs' readings exactly when the singular and the numeral object are bounded on both their
+readings and the plural object is unbounded on one and bounded on the other. The denotations of
+the objects among any number of individuals have this pattern under Kiparsky's boundedness exactly
+on the inclusive reading of the bare plural, where there are at least two individuals. Under the
+failure of quantization they have it on the exclusive reading as well. The rule gives a partitive
+plural object a definite and an indefinite reading under an unbounded verb and only the indefinite
+one under a bounded verb. Classing the verbs by resultativity does not fit the paradigm, whichever
+objects are unbounded.
 
 ## Implementation notes
 
-* A predicate of atoms is divisive and a predicate of one member cumulative, so the cardinal and
-  the definite quantities are bounded by diversity alone.
 * The verbs' boundedness is the paper's lexical classification, a function of the typed verb of
-  a row. The objects' boundedness is computed in a model of four individuals, where the definite
-  quantities are singletons.
+  a row.
+* A definite object denotes its referent alone, whatever the referent, so it is bounded by
+  diversity.
 * Example numbers are the paper's.
 
 ## TODO
@@ -57,17 +49,7 @@ open Mereology
 
 /-! ### The case of the object -/
 
-section Model
-
 open Finset Examples
-
-/-- The pluralities of four individuals whose number satisfies `p`. -/
-def ofCard (p : ℕ → Prop) [DecidablePred p] : Finset (Finset (Fin 4)) :=
-  univ.filter fun s ↦ p s.card
-
-theorem coe_ofCard (p : ℕ → Prop) [DecidablePred p] :
-    (ofCard p : Set (Finset (Fin 4))) = Finset.card ⁻¹' {k | p k} := by
-  ext; simp [ofCard]
 
 /-- A reading of a verb, bounded or unbounded ([+B] and [−B]). -/
 inductive Reading
@@ -86,89 +68,119 @@ def readings : Verb → Finset Reading
   | .saada | .omistaa => {.bounded}
   | .etsia => {.unbounded}
 
-/-- The denotation of an object on a reading, among four individuals: 'a bear' and 'the bear',
-'two bears' and 'the two bears', and 'bears', any plurality with the atoms included, and 'the
-bears'. -/
-def denote : Object → Definiteness → Finset (Finset (Fin 4))
-  | .singular, .indefinite => ofCard (· = 1)
-  | .singular, .definite => {{0}}
-  | .numeral, .indefinite => ofCard (· = 2)
-  | .numeral, .definite => {{0, 1}}
-  | .plural, .indefinite => ofCard (1 ≤ ·)
-  | .plural, .definite => {univ}
-
 /-- The case of the object as a Finnish case. -/
 def _root_.Kiparsky1998.Examples.ObjectCase.toCase : ObjectCase → Finnish.Case
   | .part => .part
   | .acc => .acc
 
-variable (unbounded : Finset (Finset (Fin 4)) → Prop)
+/-- (38) and (41): the object case `c` is licensed under the verb reading `r` if it is the
+partitive exactly when the verb phrase is unbounded, that is, when the verb or the object is. -/
+def Licenses (objectUnbounded : Prop) (r : Reading) (c : Finnish.Case) : Prop :=
+  c = .part ↔ r = .unbounded ∨ objectUnbounded
 
-/-- (38) and (41): the object case `c` is licensed under the verb reading `r` and the object
-denotation `d` if it is the partitive exactly when the verb phrase is unbounded, that is, when
-the verb or the object is. -/
-def Licenses (r : Reading) (d : Finset (Finset (Fin 4))) (c : Finnish.Case) : Prop :=
-  c = .part ↔ r = .unbounded ∨ unbounded d
-
-instance [DecidablePred unbounded] (r : Reading) (d : Finset (Finset (Fin 4)))
-    (c : Finnish.Case) : Decidable (Licenses unbounded r d c) :=
+instance (objectUnbounded : Prop) [Decidable objectUnbounded] (r : Reading) (c : Finnish.Case) :
+    Decidable (Licenses objectUnbounded r c) :=
   inferInstanceAs (Decidable (_ ↔ _))
 
 /-- The rows of (1)-(4), all 24 read, are acceptable exactly when a reading of the verb and a
-reading of the object license the case. -/
-def Fits [DecidablePred unbounded] (readings : Verb → Finset Reading)
-    (denote : Object → Definiteness → Finset (Finset (Fin 4))) : Prop :=
+reading of the object license the case, where `unbounded` says which readings of which objects
+are unbounded. -/
+def Fits (readings : Verb → Finset Reading) (unbounded : Object → Definiteness → Prop)
+    [∀ o δ, Decidable (unbounded o δ)] : Prop :=
   Datum.Checks (fun e ↦ do pure (← verb e, ← object e, ← objectCase e))
-    (fun x ↦ Judgment.Band.ofProp
-      (∃ r ∈ readings x.1, ∃ δ, Licenses unbounded r (denote x.2.1 δ) x.2.2.toCase))
+    (fun (v, o, c) ↦ .ofProp (∃ r ∈ readings v, ∃ δ, Licenses (unbounded o δ) r c.toCase))
     Examples.all 24
 
-instance [DecidablePred unbounded] (readings : Verb → Finset Reading)
-    (denote : Object → Definiteness → Finset (Finset (Fin 4))) :
-    Decidable (Fits unbounded readings denote) :=
+instance (readings : Verb → Finset Reading) (unbounded : Object → Definiteness → Prop)
+    [∀ o δ, Decidable (unbounded o δ)] : Decidable (Fits readings unbounded) :=
   inferInstanceAs (Decidable (Datum.Checks _ _ _ _))
 
-end Model
-
-/-- Kiparsky's unboundedness of a quantity among four individuals. -/
-abbrev Unbounded (d : Finset (Finset (Fin 4))) : Prop := IsUnbounded (d : Set (Finset (Fin 4)))
-
-open Examples in
-theorem unbounded_denote_plural_indefinite : Unbounded (denote .plural .indefinite) := by
-  rw [Unbounded, denote, coe_ofCard]
-  exact isUnbounded_card_preimage_Ici_one_iff.2 (by simp)
-
-open Examples in
-/-- A partitive plural object is read as definite or indefinite under an unbounded verb and as
-indefinite only under a bounded one, so that with *ampua* 'shoot' it has three readings. -/
-theorem licenses_plural_part_iff (r : Reading) (δ : Definiteness) :
-    Licenses Unbounded r (denote .plural δ) .part ↔ r = .unbounded ∨ δ = .indefinite := by
-  revert r δ; decide +kernel
+private theorem fits_congr {readings : Verb → Finset Reading} {U V : Object → Definiteness → Prop}
+    [iU : ∀ o δ, Decidable (U o δ)] [iV : ∀ o δ, Decidable (V o δ)] (h : ∀ o δ, U o δ ↔ V o δ) :
+    Fits readings U ↔ Fits readings V := by
+  obtain rfl : U = V := funext₂ fun o δ ↦ propext (h o δ)
+  obtain rfl : iU = iV := Subsingleton.elim _ _
+  rfl
 
 /-- The case rule derives the acceptability of the paradigm of *shoot*, *get*, *seek* and *own*
-from the verbs' readings and the boundedness of the objects' denotations. -/
-theorem paradigm_checks : Fits Unbounded readings denote := by
-  decide +kernel
+from the verbs' readings exactly when the singular and the numeral object are bounded on both
+readings and the plural object is unbounded on one reading and bounded on the other. -/
+theorem fits_iff (unbounded : Object → Definiteness → Prop) [∀ o δ, Decidable (unbounded o δ)] :
+    Fits readings unbounded ↔ (∀ δ, ¬ unbounded .singular δ) ∧ (∀ δ, ¬ unbounded .numeral δ) ∧
+      (∃ δ, unbounded .plural δ) ∧ ∃ δ, ¬ unbounded .plural δ := by
+  have key : ∀ b : Object → Definiteness → Bool, Fits readings (fun o δ ↦ b o δ = true) ↔
+      (∀ δ, ¬ b .singular δ = true) ∧ (∀ δ, ¬ b .numeral δ = true) ∧
+        (∃ δ, b .plural δ = true) ∧ ∃ δ, ¬ b .plural δ = true := by
+    decide +kernel
+  simpa using (fits_congr (by simp)).trans (key fun o δ ↦ decide (unbounded o δ))
 
-open Examples in
 /-- Resultativity is not the criterion: classing *omistaa* 'own', which is irresultative, with
-*etsiä* 'seek' rather than with *saada* 'get' fails the paradigm. -/
-theorem not_fits_resultativity :
-    ¬ Fits Unbounded (fun v ↦ if v = .omistaa then {.unbounded} else readings v) denote := by
-  decide +kernel
+*etsiä* 'seek' rather than with *saada* 'get' fails the paradigm, whichever objects are
+unbounded. -/
+theorem not_fits_resultativity (unbounded : Object → Definiteness → Prop)
+    [∀ o δ, Decidable (unbounded o δ)] :
+    ¬ Fits (fun v ↦ if v = .omistaa then {.unbounded} else readings v) unbounded := by
+  have key : ∀ b : Object → Definiteness → Bool,
+      ¬ Fits (fun v ↦ if v = .omistaa then {.unbounded} else readings v)
+        (fun o δ ↦ b o δ = true) := by
+    decide +kernel
+  exact fun h ↦ key (fun o δ ↦ decide (unbounded o δ)) ((fits_congr (by simp)).1 h)
 
-open Examples in
--- The paradigm needs the inclusive bare plural: on the exclusive reading *saa-n karhu-j-a* 'I'll
--- get bears' is predicted unacceptable.
-theorem not_fits_exclusive :
-    ¬ Fits Unbounded readings (fun o δ ↦
-      if o = .plural ∧ δ = .indefinite then ofCard (2 ≤ ·) else denote o δ) := by
-  decide +kernel
+/-! ### The denotations of the objects -/
 
--- The paradigm does not separate unboundedness from the failure of quantization: its six object
--- denotations are unbounded exactly when they are not quantized.
-theorem fits_not_qua :
-    Fits (fun d ↦ ¬ QUA (d : Set (Finset (Fin 4)))) readings denote := by
-  decide +kernel
+section Denote
+
+variable {ι : Type*} [Fintype ι] (k : ℕ) (ref : Object → Finset ι)
+
+/-- The denotation of an object on a reading. A definite object denotes its referent alone. An
+indefinite one denotes the single individuals, 'a bear', the pairs, 'two bears', or the
+pluralities of at least `k`, 'bears', where `k` is one on the inclusive reading of the bare plural
+and two on the exclusive one. -/
+def denote : Object → Definiteness → Set (Finset ι)
+  | o, .definite => {ref o}
+  | .singular, .indefinite => Finset.card ⁻¹' {1}
+  | .numeral, .indefinite => Finset.card ⁻¹' {2}
+  | .plural, .indefinite => Finset.card ⁻¹' Set.Ici k
+
+variable {k ref}
+
+theorem isUnbounded_denote_iff {o : Object} {δ : Definiteness} :
+    IsUnbounded (denote k ref o δ) ↔
+      o = .plural ∧ δ = .indefinite ∧ k = 1 ∧ 2 ≤ Fintype.card ι := by
+  cases o <;> cases δ <;>
+    simp [denote, isUnbounded_card_preimage_iff, not_isUnbounded_singleton] <;> omega
+
+-- The objects are unbounded exactly where they are not quantized, save that the exclusive bare
+-- plural is not quantized either.
+theorem not_qua_denote_iff {o : Object} {δ : Definiteness} :
+    ¬ QUA (denote k ref o δ) ↔ o = .plural ∧ δ = .indefinite ∧ k < Fintype.card ι := by
+  cases o <;> cases δ <;> simp [denote, qua_card_preimage_Ici_iff] <;>
+    simp [qua_card_preimage_iff]
+
+/-- A partitive plural object is read as definite or indefinite under an unbounded verb and as
+indefinite only under a bounded one, so that with *ampua* 'shoot' it has three readings. -/
+theorem licenses_plural_part_iff (h : 2 ≤ Fintype.card ι) (r : Reading) (δ : Definiteness) :
+    Licenses (IsUnbounded (denote 1 ref .plural δ)) r .part ↔
+      r = .unbounded ∨ δ = .indefinite := by
+  simp [Licenses, isUnbounded_denote_iff, h]
+
+/-- The case rule derives the paradigm from Kiparsky's boundedness of the objects' denotations
+exactly on the inclusive reading of the bare plural and among at least two individuals. -/
+theorem fits_isUnbounded_iff [∀ o δ, Decidable (IsUnbounded (denote k ref o δ))] :
+    Fits readings (fun o δ ↦ IsUnbounded (denote k ref o δ)) ↔
+      k = 1 ∧ 2 ≤ Fintype.card ι := by
+  simp only [fits_iff, isUnbounded_denote_iff]
+  exact ⟨fun ⟨_, _, ⟨_, _, _, h⟩, _⟩ ↦ h,
+    fun h ↦ ⟨by simp, by simp, ⟨.indefinite, trivial, rfl, h⟩, .definite, by simp⟩⟩
+
+/-- With the failure of quantization for unboundedness the case rule derives the paradigm on
+either reading of the bare plural, wherever more than `k` individuals exist. -/
+theorem fits_not_qua_iff [∀ o δ, Decidable (QUA (denote k ref o δ))] :
+    Fits readings (fun o δ ↦ ¬ QUA (denote k ref o δ)) ↔ k < Fintype.card ι := by
+  simp only [fits_iff, not_qua_denote_iff]
+  exact ⟨fun ⟨_, _, ⟨_, _, _, h⟩, _⟩ ↦ h,
+    fun h ↦ ⟨by simp, by simp, ⟨.indefinite, trivial, rfl, h⟩, .definite, by simp⟩⟩
+
+end Denote
 
 end Kiparsky1998

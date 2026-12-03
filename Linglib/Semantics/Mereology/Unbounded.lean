@@ -29,6 +29,8 @@ three conditions are conditions on `S` and on how many individuals there are.
   than the null individual is unbounded unless it is quantized.
 * `Mereology.isUnbounded_card_preimage_iff`: a quantity is unbounded iff it holds of one
   individual and of all of them and not of none, and there are two individuals.
+* `Mereology.not_isUnbounded_card_preimage_Ici`: the pluralities of at least `k` individuals, for
+  `k` at least two, are bounded.
 * `Mereology.isCumulative_card_preimage_Ici`, `Mereology.isDivisive_card_preimage_Ici_iff`,
   `Mereology.qua_card_preimage_Ici_iff`: the pluralities of at least `k` individuals are
   cumulative, divisive only if `k` is one or exceeds the number of individuals, and quantized
@@ -92,6 +94,10 @@ theorem isCumulative_iff : IsCumulative s ↔ ∀ x, Maximal (· ∈ s) x → x 
 theorem IsUnbounded.not_subsingleton (h : IsUnbounded s) : ¬ s.Subsingleton :=
   fun hs ↦ h.not_qua (hs.isAntichain _)
 
+@[simp]
+theorem not_isUnbounded_singleton (x : α) : ¬ IsUnbounded ({x} : Set α) :=
+  fun h ↦ h.not_subsingleton Set.subsingleton_singleton
+
 theorem IsDivisive.of_forall_le (h0 : ⊥ ∉ s) (hd : ∀ ⦃x y⦄, x ∈ s → y ≤ x → y ≠ ⊥ → y ∈ s) :
     IsDivisive s :=
   isDivisive_iff.2 fun _ hx ↦ ⟨fun h ↦ h0 (h ▸ hx.1), fun _ hb ↦ by_contra fun hb0 ↦
@@ -101,8 +107,8 @@ theorem IsCumulative.of_cum {α : Type*} [SemilatticeSup α] [OrderBot α] {s : 
     (hc : CUM s) : IsCumulative s :=
   isCumulative_iff.2 fun _ hx ↦ ((cum_maximal_iff_isGreatest hc).1 hx).2
 
--- Krifka's mass reference, cumulative and divisive but not quantized, is unbounded: here a
--- predicate of no null individual that holds of every part of a member that is not null.
+/-- A cumulative predicate that holds of every part of a member other than the null individual,
+and not of the null individual, is unbounded unless it is quantized. -/
 theorem isUnbounded_of_cum_of_forall_le {α : Type*} [SemilatticeSup α] [OrderBot α]
     {s : Set α} (hc : CUM s) (h0 : ⊥ ∉ s) (hd : ∀ ⦃x y⦄, x ∈ s → y ≤ x → y ≠ ⊥ → y ∈ s)
     (hq : ¬ QUA s) : IsUnbounded s :=
@@ -273,8 +279,8 @@ theorem qua_card_preimage_Ici_iff {k : ℕ} :
   refine ⟨fun h ↦ not_lt.1 fun hlt ↦ ?_, fun h a ha b hb han hbn ↦ by omega⟩
   exact hlt.ne (h k le_rfl _ hlt.le hlt.le le_rfl)
 
--- *Few*, the pluralities of at most `k`, is bounded except where there are between two and `k`
--- individuals.
+/-- The pluralities of at most `k` individuals are unbounded only where there are between two
+and `k` individuals. -/
 theorem isUnbounded_card_preimage_Icc_one_iff {k : ℕ} :
     IsUnbounded (Finset.card ⁻¹' Set.Icc 1 k : Set (Finset ι)) ↔
       2 ≤ Fintype.card ι ∧ Fintype.card ι ≤ k := by
@@ -282,8 +288,8 @@ theorem isUnbounded_card_preimage_Icc_one_iff {k : ℕ} :
   simp only [Set.mem_Icc]
   omega
 
--- A quantity of one individual or all of them is unbounded, though it is not closed under
--- parts: unboundedness reads only the two ends.
+/-- The quantity of one individual or all of them is unbounded, though it is not closed under
+parts. -/
 theorem isUnbounded_card_preimage_pair (h : 2 ≤ Fintype.card ι) :
     IsUnbounded (Finset.card ⁻¹' {1, Fintype.card ι} : Set (Finset ι)) :=
   isUnbounded_card_preimage_iff.2 ⟨by simp; omega, by simp, by simp, h⟩
