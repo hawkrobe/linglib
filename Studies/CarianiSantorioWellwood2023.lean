@@ -181,7 +181,8 @@ theorem image_Ici_subset_image_Ici_iff (h : holder.Injective) {u l : S} :
   (image_subset_image_iff h).trans Ici_subset_Ici
 
 -- (24): the language file puts *hot* and *warm* on one dimension.
-example : English.Adjectives.hot.dimension = English.Adjectives.warm.dimension := rfl
+example : English.Adjectives.hot.gradability.map (·.dimension) =
+    English.Adjectives.warm.gradability.map (·.dimension) := rfl
 
 /-! ### Thresholds as degree standards -/
 
