@@ -30,6 +30,8 @@ quotients by words.
   same ones after concatenation.
 * `subseqSet_flatten_replicate_succ`: `k + 1` copies of a word have the same subsequences of
   length at most `k` as `k` copies.
+* `isAperiodic_subseqCon`: the quotient by `subseqCon α k` is aperiodic, and finite over a finite
+  alphabet.
 * `Language.isPiecewiseTestable_iff_mem_languages`: the piecewise `k`-testable languages are those
   saturated by `subseqCon α k`.
 * `Language.IsPiecewiseTestable.isStarFree`: over a finite alphabet, piecewise testable languages
@@ -112,6 +114,21 @@ def subseqCon (k : ℕ) : Con (FreeMonoid α) where
   .rfl
 
 /-- Simon's congruences refine one another as the bound grows. -/
+instance [Finite α] {k : ℕ} : Finite (subseqCon α k).Quotient :=
+  have : Finite (Set.range fun u : FreeMonoid α ↦ subseqSet k u.toList) :=
+    ((finite_range_subseqSet k).subset
+      (Set.range_comp_subset_range FreeMonoid.toList _)).to_subtype
+  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ subseqSet k u.toList).symm
+
+theorem isAperiodic_subseqCon {k : ℕ} : Monoid.IsAperiodic (subseqCon α k).Quotient :=
+  fun x ↦ ⟨k, by
+    induction x using Con.induction_on with
+    | H w =>
+      change (subseqCon α k).mk' w ^ (k + 1) = (subseqCon α k).mk' w ^ k
+      rw [← map_pow, ← map_pow]
+      refine (Con.eq _).2 (subseqCon_iff.2 ?_)
+      simpa [FreeMonoid.toList_pow] using subseqSet_flatten_replicate_succ k w.toList⟩
+
 theorem subseqCon_antitone : Antitone (subseqCon α) := fun _ _ hk _ _ e ↦
   Set.ext fun _ ↦ and_congr_left fun hs ↦ subseqSet_eq_iff e (hs.trans hk)
 
@@ -170,8 +187,7 @@ theorem IsPiecewiseTestable.iSup {ι : Sort*} {f : ι → Language α}
 
 /-- Over a finite alphabet piecewise testable languages are star-free. -/
 theorem IsPiecewiseTestable.isStarFree [Finite α] (h : L.IsPiecewiseTestable k) : L.IsStarFree :=
-  .of_factorsThrough h (fun _ _ _ _ ↦ subseqSet_append_congr) (finite_range_subseqSet k)
-    (subseqSet_flatten_replicate_succ k)
+  Con.isStarFree_of_mem_languages isAperiodic_subseqCon (isPiecewiseTestable_iff_mem_languages.1 h)
 
 theorem IsPiecewiseTestable.isRegular [Finite α] (h : L.IsPiecewiseTestable k) : L.IsRegular :=
   h.isStarFree.isRegular

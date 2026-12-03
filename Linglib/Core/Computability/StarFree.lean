@@ -21,10 +21,8 @@ not proved here: the languages of the star-free regular expressions, built from 
 union, concatenation and complement without Kleene star, are exactly these. Star-free is the
 instance `Monoid.aperiodicVariety` of the languages of a pseudovariety, so its Boolean closure
 comes from `Monoid.Pseudovariety.languages`. A language is star-free when
-[a finite aperiodic monoid recognizes it](##Language.IsStarFree.of_recognizes), or when membership
-[factors through a finite invariant](##Language.IsStarFree.of_factorsThrough) that respects
-concatenation and stabilizes on powers, and the class is closed under
-[inverse homomorphisms](##Language.IsStarFree.comap).
+a finite aperiodic monoid recognizes it, or when a congruence of finite index with aperiodic
+quotient saturates it, and the class is closed under inverse homomorphisms.
 
 ## References
 
@@ -84,22 +82,10 @@ theorem IsStarFree.of_recognizes {M : Type*} [Monoid M] [Finite M]
   obtain ⟨N, f, hf⟩ := hL.syntacticMonoid_isSubquotient
   exact ⟨.of_surjective f hf, (hM.of_injective N.subtype_injective).of_surjective hf⟩
 
-/-- A language is star-free when membership factors through a map `g` with finite range that
-respects concatenation and takes the same value on `n + 1` copies of a word as on `n`. -/
-theorem IsStarFree.of_factorsThrough {β : Type*} {g : List α → β} {n : ℕ}
-    (hL : ∀ ⦃u v⦄, g u = g v → (u ∈ L ↔ v ∈ L))
-    (hg : ∀ ⦃u u' v v'⦄, g u = g u' → g v = g v' → g (u ++ v) = g (u' ++ v'))
-    (hfin : (Set.range g).Finite)
-    (hpow : ∀ w, g (List.replicate (n + 1) w).flatten = g (List.replicate n w).flatten) :
-    L.IsStarFree := by
-  have hcls : Function.FactorsThrough L.syntacticClass g := fun _ _ e ↦
-    syntacticClass_eq_iff.mpr fun _ _ ↦ hL (hg (hg rfl e) rfl)
-  refine ⟨Set.finite_univ_iff.mp ?_, fun x ↦ ⟨n, ?_⟩⟩
-  · refine (hfin.image (Function.extend g L.syntacticClass fun _ ↦ 1)).subset fun x _ ↦ ?_
-    obtain ⟨w, rfl⟩ := L.syntacticClass_surjective x
-    exact ⟨_, Set.mem_range_self w, hcls.extend_apply _ w⟩
-  · obtain ⟨w, rfl⟩ := L.syntacticClass_surjective x
-    simpa [syntacticClass_flatten] using hcls (hpow w)
+/-- A language saturated by a congruence of finite index with aperiodic quotient is star-free. -/
+theorem _root_.Con.isStarFree_of_mem_languages {c : Con (FreeMonoid α)} [Finite c.Quotient]
+    (hc : Monoid.IsAperiodic c.Quotient) (h : L ∈ c.languages) : L.IsStarFree :=
+  .of_recognizes hc (Con.mem_languages_iff_recognizes.1 h)
 
 theorem IsStarFree.exists_flatten_replicate_succ_mem_iff (h : L.IsStarFree) :
     ∃ n, ∀ w : List α,

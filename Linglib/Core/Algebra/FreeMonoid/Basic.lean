@@ -31,6 +31,10 @@ length-preserving, so it can send a nonempty word to `1`.
 
 namespace FreeMonoid
 
+theorem toList_pow {α : Type*} (w : FreeMonoid α) (n : ℕ) :
+    (w ^ n).toList = (List.replicate n w.toList).flatten := by
+  rw [← List.prod_replicate, toList_prod, List.map_replicate]
+
 variable {α : Type*} (p : α → Prop) [DecidablePred p]
 
 /-- The endomorphism of the free monoid keeping the letters that satisfy `p`. -/
