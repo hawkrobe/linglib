@@ -21,6 +21,7 @@ number of members of `l` satisfying `p` that stand before `l[i]` in the relation
 * `List.Pairwise.rel_getElem_iff_mem_take`, `List.Pairwise.getElem_rel_iff_mem_drop`: the members
   related to an entry are the earlier entries, and those it is related to are the later ones.
 * `List.Pairwise.card_filter_rel_getElem`, `List.Pairwise.card_filter_getElem_rel`: the two counts.
+* `List.Nodup.pairwise_idxOf_lt`: a list without duplicates is ordered by position in it.
 -/
 
 public section
@@ -79,5 +80,11 @@ theorem Pairwise.card_filter_getElem_rel (h : l.Pairwise R) (hi : i < l.length) 
   simp only [Finset.mem_filter, mem_toFinset]
   exact ⟨fun ⟨ha, hR⟩ ↦ (h.getElem_rel_iff_mem_drop hi ha).1 hR,
     fun ha ↦ ⟨mem_of_mem_drop ha, (h.getElem_rel_iff_mem_drop hi (mem_of_mem_drop ha)).2 ha⟩⟩
+
+omit [Std.Asymm R] [DecidableRel R] in
+/-- A list without duplicates is ordered by position in it. -/
+theorem Nodup.pairwise_idxOf_lt (h : l.Nodup) : l.Pairwise (l.idxOf ⁻¹'o (· < ·)) :=
+  pairwise_iff_getElem.2 fun i j hi hj hij ↦ by
+    simpa only [Order.Preimage, h.idxOf_getElem] using hij
 
 end List

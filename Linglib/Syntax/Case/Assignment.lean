@@ -11,6 +11,7 @@ public import Linglib.Syntax.Clause.ArgumentRole
 public import Linglib.Syntax.Feature.Slot
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Fin.Basic
+import Mathlib.Data.List.FinRange
 
 /-!
 # Case assignment
@@ -50,6 +51,7 @@ counts over the list before it and after it.
 * `CaseRule.not_monotone_pass`: a pass is not monotone.
 * `CaseRule.pass_const_pass`: a rule and then a constant rule are one rule.
 * `CaseRule.pass_getElem`: a pass on a list ordered by `lt` counts before and after a nominal.
+* `CaseRule.pass_fin`: the same for positions `Fin n`, as counts over the list of their slots.
 * `CaseRule.map_value?_pass`: the values of a pass on a chain of unvalued nominals are the rule's
   case frame.
 
@@ -304,6 +306,34 @@ theorem map_value?_pass (r : CaseRule κ) (hxs : xs.Pairwise lt)
   congr 1 <;> omega
 
 end Pass
+
+/-! ### Positions -/
+
+section Fin
+
+variable {κ : Type*} {n : ℕ} (r : CaseRule κ) (s : Fin n → FeatureSlot κ) (i : Fin n)
+
+/-- Over the positions `Fin n`, an unvalued nominal takes what the rule says of the caseless slots
+before its own and after it. -/
+theorem pass_fin (hs : s i = .unvalued) : r.pass (· < ·) univ s i =
+    .offer (r (((List.ofFn s).take i).countP (·.value? = none))
+      (((List.ofFn s).drop (i + 1)).countP (·.value? = none))) := by
+  have h := pass_getElem (s := s) r (List.pairwise_lt_finRange n) (i := i) (by simp)
+    (by simpa using hs)
+  simpa [List.ofFn_eq_map, ← List.map_take, ← List.map_drop, List.countP_map,
+    Function.comp_def] using h
+
+/-- Over the positions `Fin n`, a pass over the unvalued nominals gives one of them what the rule
+says of the unvalued slots before its own and after it. -/
+theorem passUnvalued_fin (hs : s i = .unvalued) : r.passUnvalued (· < ·) univ s i =
+    .offer (r (((List.ofFn s).take i).countP (· = .unvalued))
+      (((List.ofFn s).drop (i + 1)).countP (· = .unvalued))) := by
+  have h := passUnvalued_getElem (s := s) r (List.pairwise_lt_finRange n) (i := i) (by simp)
+    (by simpa using hs)
+  simpa [List.ofFn_eq_map, ← List.map_take, ← List.map_drop, List.countP_map,
+    Function.comp_def] using h
+
+end Fin
 
 /-- A pass is not monotone in the state whenever the rule offers something to a nominal with a
 caseless nominal above it that it does not offer one alone: valuing the higher nominal bleeds the

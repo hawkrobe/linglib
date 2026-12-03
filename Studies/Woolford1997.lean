@@ -178,22 +178,6 @@ def assign (cs : List AbstractCase) (args : List (Option LexicalCase)) : List Ab
     entering args j = .unvalued ↔ args[j] = none := by
   rcases h : args[j] with _ | l <;> simp [entering, h]
 
-private theorem card_filter_lt_getElem {α : Type*} (q : α → Prop) [DecidablePred q] :
-    ∀ (l : List α) (i : ℕ),
-      (Finset.univ.filter fun j : Fin l.length ↦ j.val < i ∧ q l[j]).card = (l.take i).countP (q ·)
-  | [], _ => by simp
-  | _ :: _, 0 => by simp
-  | a :: l, i + 1 => by
-    change (Finset.univ.filter fun j : Fin (l.length + 1) ↦ j.val < i + 1 ∧ q (a :: l)[j]).card = _
-    rw [Fin.card_filter_univ_succ]
-    simp only [Fin.val_zero, Nat.zero_lt_succ, true_and, Fin.val_succ, Nat.add_lt_add_iff_right,
-      Fin.getElem_fin, List.getElem_cons_zero, List.getElem_cons_succ, List.take_succ_cons,
-      List.countP_cons, decide_eq_true_eq]
-    have ih := card_filter_lt_getElem q l i
-    simp only [Fin.getElem_fin] at ih
-    rw [ih]
-    split_ifs <;> rfl
-
 theorem getElem?_assign (cs : List AbstractCase) (args : List (Option LexicalCase)) (i : ℕ) :
     (assign cs args)[i]? = args[i]?.map
       (Option.elim · (cs.getD ((args.take i).count none) .acc) AbstractCase.lexical) := by
@@ -202,20 +186,15 @@ theorem getElem?_assign (cs : List AbstractCase) (args : List (Option LexicalCas
   · rw [List.getElem?_eq_getElem hi, Option.map_some]
     congr 1
     rcases ho : args[i] with _ | l
-    · have hs : entering args ⟨i, hi⟩ = .unvalued := entering_eq_unvalued_iff.2 ho
-      have hcard : ((FeatureSlot.unvaluedIn .univ (entering args)).filter
-          (· < (⟨i, hi⟩ : Fin args.length))).card = (args.take i).count none := by
-        rw [List.count, ← List.countP_congr (p := fun o ↦ decide (o = none)) (by simp),
-          ← card_filter_lt_getElem (· = none) args i]
-        congr 1
-        ext j
-        simp [Fin.lt_def, and_comm]
-      rw [CaseRule.passUnvalued_of_mem (FeatureSlot.mem_unvaluedIn.2 ⟨Finset.mem_univ _, hs⟩),
-        hcard]
-      simp only [CaseRule.inOrder, FeatureSlot.value?_offer, Option.elim_none]
-      rfl
-    · have hs : entering args ⟨i, hi⟩ = .valued (.lexical l) := by simp [entering, ho]
-      rw [CaseRule.passUnvalued_of_notMem (by simp [hs]), hs]
+    · rw [CaseRule.passUnvalued_fin _ _ _ (entering_eq_unvalued_iff.2 ho), show
+        List.ofFn (entering args) = args.map fun o ↦ .offer (o.map .lexical) from
+          List.ofFn_getElem_eq_map args fun o ↦ FeatureSlot.offer (o.map AbstractCase.lexical)]
+      simp only [CaseRule.inOrder, ← List.map_take, List.countP_map, FeatureSlot.value?_offer,
+        Option.elim_none, List.getD_eq_getElem?_getD, List.count]
+      congr 3
+      funext o
+      cases o <;> simp
+    · rw [CaseRule.passUnvalued_of_valued (v := .lexical l) (by simp [entering, ho])]
       rfl
   · simp [List.getElem?_eq_none_iff.2 (by omega : args.length ≤ i)]
 

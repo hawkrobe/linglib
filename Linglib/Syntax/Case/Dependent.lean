@@ -16,9 +16,11 @@ lexical head has valued is kept; otherwise an NP above a distinct caseless NP in
 the domain's high case and one below such an NP its low case, the two rules reading the same
 configuration, so a domain with both marks the higher NP and the lower NP at once; whatever remains
 takes the domain's elsewhere case. The hierarchy is
-[one case rule](##DependentCase.Rules.toCaseRule). Which of the two dependent rules a clause has is its alignment: accusative, ergative, tripartite or
-neutral, and [the rules of an alignment mark the core roles with
-it](##DependentCase.Rules.classifies_marking_ofAlignment).
+one case rule, since a rule followed by a rule that offers the same thing everywhere is one rule.
+Which of the two dependent rules a clause has is its alignment: accusative, ergative, tripartite
+or neutral, and the rules of an alignment mark the core roles with it. Among NPs listed from the
+highest down, one without lexical case takes what the hierarchy says of the NPs without lexical
+case before it and after it.
 
 ## Implementation notes
 
@@ -192,6 +194,20 @@ variable [DecidableEq ι]
 def Rules.assign (r : Rules) (lex : ι → Option Case) (xs : List ι) :
     ι → FeatureSlot (Case × Mechanism) :=
   r.pass (xs.idxOf ⁻¹'o (· < ·)) xs.toFinset (lexical fun x ↦ .offer (lex x))
+
+/-- An NP a lexical head has valued keeps its case. -/
+theorem Rules.assign_of_lexical (r : Rules) {lex : ι → Option Case} (xs : List ι) {x : ι}
+    {c : Case} (hl : lex x = some c) : r.assign lex xs x = .valued (c, .lexical) :=
+  CaseRule.pass_of_valued (by simp [lexical, hl])
+
+/-- An NP no lexical head has valued takes what the hierarchy says of the NPs without lexical
+case before it and after it. -/
+theorem Rules.assign_getElem (r : Rules) {lex : ι → Option Case} {xs : List ι} (hxs : xs.Nodup)
+    {i : ℕ} (hi : i < xs.length) (hl : lex xs[i] = none) : r.assign lex xs xs[i] =
+      .offer (r.toCaseRule ((xs.take i).countP fun y ↦ lex y = none)
+        ((xs.drop (i + 1)).countP fun y ↦ lex y = none)) := by
+  rw [Rules.assign, Rules.pass, pass_getElem _ hxs.pairwise_idxOf_lt hi (by simp [lexical, hl])]
+  simp [lexical]
 
 /-- The valuation of an NP no dependent rule reaches: its lexical case, or the elsewhere case. -/
 def Rules.alone (r : Rules) (l : Option Case) : Option (Case × Mechanism) :=
