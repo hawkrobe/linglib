@@ -201,9 +201,7 @@ theorem alt_generate_subset (S : Set (Set W)) : alt (generate S) ⊆ insert ∅ 
 included in a maximal member. -/
 theorem isNormal_generate_iff {S : Set (Set W)} (hS : S.Nonempty) :
     (generate S).IsNormal ↔ IsCofinalFor S {a | Maximal (· ∈ S) a} := by
-  rw [IsNormal, alt_generate hS, coe_generate hS]
-  exact ⟨fun h ↦ h.mono_left subset_lowerClosure, fun h _ ⟨a, ha, hsa⟩ ↦
-    (h ha).imp fun _ hm ↦ ⟨hm.1, hsa.trans hm.2⟩⟩
+  rw [IsNormal, alt_generate hS, coe_generate hS, isCofinalFor_lowerClosure_left]
 
 theorem isNormal_generate {S : Set (Set W)} (hS : S.Finite) : (generate S).IsNormal := by
   rcases S.eq_empty_or_nonempty with rfl | hne
