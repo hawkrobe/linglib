@@ -3,6 +3,7 @@ module
 public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Examples.Huumo2020
 public import Linglib.Languages.Finnish.Case
+public import Linglib.Semantics.Aspect.AspectualClass
 public import Linglib.Semantics.Mereology.Unbounded
 
 /-!
@@ -12,22 +13,22 @@ A Finnish object with a quantifier describes events at two levels: the component
 with one entity, and the higher-order event they make up. The case of the object noun concerns the
 component events, which culminate when it is accusative. The quantifier concerns the higher-order
 event, which culminates when the quantity the quantifier delimits is bounded, whether or not the
-component events do. A time-frame adverbial, in the inessive, measures a culminating event and a
-temporal measure phrase, in the accusative, a non-culminating one, at the higher-order level or,
-with a number quantifier, at the level of the component events.
+component events do. A time-frame adverbial, in the inessive, measures a telic event and a temporal
+measure phrase, in the accusative, an atelic one, at the higher-order level or, with a number
+quantifier, at the level of the component events.
 
 The account derives which time adverbials the paper's clauses accept exactly when the quantity of
 *paljon* 'a lot of' and *usea* 'a number of' counts as bounded. That quantity, the pluralities of
 at least `k` individuals for some `k` of two or more, is bounded in Kiparsky's sense among any
 number of individuals, being cumulative but not divisive. It is quantized only where at most `k`
-individuals exist. No assignment of a single culmination to each kind of object derives the
+individuals exist. No assignment of a single telicity to each kind of object derives the
 adverbials, since a partitive object with a number quantifier accepts both.
 
 ## Implementation notes
 
 * Huumo's "bounded (quantized)" is formalized as the negation of `Mereology.IsUnbounded`.
-* The case of the object and the kind of the adverbial are read off the gloss line, at the nouns
-  the rows mark, through the paper's abbreviations. The class of the quantifier is a column of
+* The case of the object and of the adverbial are read off the gloss line, at the nouns the rows
+  mark, through the paper's abbreviations. The class of the quantifier is a column of
   the rows.
 * Only number quantifiers distribute an adverbial over the component events.
 
@@ -47,26 +48,22 @@ adverbials, since a partitive object with a number quantifier accepts both.
 namespace Huumo2020
 
 open Mereology Examples
+open Aspect (Telicity)
 
-/-- A time adverbial: a time-frame adverbial, 'in an hour', or a temporal measure phrase, 'for an
-hour'. -/
-inductive Adverbial
-  | timeFrame | measure
-  deriving DecidableEq, Repr
-
-/-- The kind of a time adverbial by the case of its noun: a time-frame adverbial is in the
-inessive and a temporal measure phrase in the accusative. -/
-def Adverbial.ofCase : Finnish.Case → Option Adverbial
-  | .ine => some .timeFrame
-  | .acc => some .measure
+/-- The telicity a time adverbial selects, by the case of its noun: a time-frame adverbial, 'in an
+hour', is in the inessive and measures a telic event, and a temporal measure phrase, 'for an
+hour', is in the accusative and measures an atelic one. -/
+def selected : Finnish.Case → Option Telicity
+  | .ine => some .telic
+  | .acc => some .atelic
   | _ => none
 
-/-- A clause by the class of its object's quantifier, the case of its object noun and its time
-adverbial. -/
+/-- A clause by the class of its object's quantifier, the case of its object noun and the
+telicity its time adverbial selects. -/
 structure Clause where
   quantifier : ObjectQuantifier
   case : Finnish.Case
-  adverbial : Adverbial
+  adverbial : Telicity
   deriving DecidableEq, Repr
 
 namespace Clause
@@ -81,16 +78,14 @@ delimits is bounded. Without a quantifier there is one level. -/
 def Culminates : Prop :=
   if c.quantifier = .none then c.ComponentCulminates else bounded
 
-/-- The adverbial fits the clause: a time-frame adverbial measures a culminating event and a
-measure phrase a non-culminating one, either the higher-order event or, under a number
-quantifier, each component event. -/
+/-- The adverbial fits the clause: it selects a telic event exactly when the event it measures
+culminates, either the higher-order event or, under a number quantifier, each component event. -/
 def Accepts : Prop :=
-  match c.adverbial with
-  | .timeFrame => c.Culminates bounded ∨ (c.quantifier = .number ∧ c.ComponentCulminates)
-  | .measure => ¬ c.Culminates bounded ∨ (c.quantifier = .number ∧ ¬ c.ComponentCulminates)
+  (c.adverbial = .telic ↔ c.Culminates bounded) ∨
+    (c.quantifier = .number ∧ (c.adverbial = .telic ↔ c.ComponentCulminates))
 
 instance [Decidable bounded] : Decidable (c.Accepts bounded) := by
-  unfold Accepts Culminates ComponentCulminates; split <;> infer_instance
+  unfold Accepts Culminates ComponentCulminates; infer_instance
 
 end Clause
 
@@ -106,7 +101,7 @@ def case? (e : Datum) (l : SpanLabel) : Option Finnish.Case := do
 
 /-- A row read through the paper's terms. -/
 def Clause.ofDatum (e : Datum) : Option Clause := do
-  pure ⟨← objectQuantifier e, ← case? e .object, ← (case? e .adverbial).bind Adverbial.ofCase⟩
+  pure ⟨← objectQuantifier e, ← case? e .object, ← (case? e .adverbial).bind selected⟩
 
 /-- The account fits the paper's diagnostics, all 14 read, when the quantity of a quantifier
 counts as bounded or not as `bounded` says. -/
@@ -149,17 +144,16 @@ theorem fits_qua_iff [Decidable (QUA (Finset.card ⁻¹' Set.Ici k : Set (Finset
 
 end Quantity
 
-/-- No single level of culmination derives the diagnostics: on no assignment of culmination to
-the quantifiers and cases is a clause acceptable exactly when its adverbial is a time-frame
-adverbial and it culminates or a measure phrase and it does not. A partitive object with a number
-quantifier accepts both adverbials. -/
-theorem not_exists_culminates :
-    ¬ ∃ culminates : ObjectQuantifier → Finnish.Case → Prop, ∀ e ∈ Examples.all,
-      ∀ c ∈ Clause.ofDatum e, (e.judgment.band = .accepted ↔
-        (c.adverbial = .timeFrame ↔ culminates c.quantifier c.case)) := by
-  rintro ⟨culminates, h⟩
-  have h34 := h ex_34 (by decide) ⟨.number, .part, .timeFrame⟩ (by decide +kernel)
-  have h35 := h ex_35 (by decide) ⟨.number, .part, .measure⟩ (by decide +kernel)
-  exact absurd ((h35.1 (by decide)).2 ((h34.1 (by decide)).1 rfl)) (by decide)
+/-- No single level derives the diagnostics: on no assignment of a telicity to the quantifiers
+and cases is a clause acceptable exactly when its adverbial selects that telicity. A partitive
+object with a number quantifier accepts both adverbials. -/
+theorem not_exists_telicity :
+    ¬ ∃ telicity : ObjectQuantifier → Finnish.Case → Telicity, ∀ e ∈ Examples.all,
+      ∀ c ∈ Clause.ofDatum e,
+        (e.judgment.band = .accepted ↔ c.adverbial = telicity c.quantifier c.case) := by
+  rintro ⟨telicity, h⟩
+  have h34 := h ex_34 (by decide) ⟨.number, .part, .telic⟩ (by decide +kernel)
+  have h35 := h ex_35 (by decide) ⟨.number, .part, .atelic⟩ (by decide +kernel)
+  exact absurd ((h34.1 (by decide)).trans (h35.1 (by decide)).symm) (by decide)
 
 end Huumo2020
