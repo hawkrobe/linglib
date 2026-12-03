@@ -106,6 +106,15 @@ theorem link_prod_map_toAR (w : List AssociationState) (p j : ℕ) :
   · rintro ⟨rfl, hj, h⟩
     exact ⟨hj, le_rfl, by simp [h]⟩
 
+theorem word_collapse_prod_map_toAR_upper (w : List AssociationState) :
+    ((w.map toAR).prod.collapse .upper).word .upper = if .H ∈ w then [TRN.H] else [] := by
+  rw [AR.word_collapse_self, word_prod_map_toAR_upper]
+  split_ifs with h
+  · obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (List.count_pos_iff.2 h).ne'
+    rw [hn, OCP.destutter_replicate_succ]
+  · rw [List.count_eq_zero_of_not_mem h]
+    rfl
+
 theorem link_collapse_prod_map_toAR (w : List AssociationState) (k j : ℕ) :
     ((w.map toAR).prod.collapse .upper).Link .upper .lower k j ↔ k = 0 ∧ w[j]? = some .H := by
   rw [AR.link_collapse]

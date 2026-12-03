@@ -78,10 +78,6 @@ theorem utp.surfaces_iff :
   rw [utp.surfaces_def, List.mem_take_iff_getElem?, List.mem_drop_iff_getElem?]
   simp
 
-theorem utp.surfaces_of_le_of_le (hi : utp.Surfaces a w i) (hk : utp.Surfaces a w k)
-    (hij : i ≤ j) (hjk : j ≤ k) : utp.Surfaces a w j :=
-  ⟨w.take_subset_take_left (by omega) hi.1, w.drop_subset_drop_left (by omega) hk.2⟩
-
 theorem utp.mem_of_surfaces (h : utp.Surfaces a w i) : a ∈ w :=
   List.take_subset _ _ h.1
 
@@ -127,39 +123,6 @@ theorem utp_reverse : utp a w.reverse = (utp a w).reverse := by
     simp only [utp.surfaces_reverse hi]
   · rw [List.getElem?_eq_none (by simp; omega), List.getElem?_eq_none (by simp; omega)]
 
-/-! ### The plateau set -/
-
-/-- The plateau of `w` is the set of positions that surface `a`. -/
-def plateau (a : α) (w : List α) : Finset ℕ :=
-  (Finset.range w.length).filter (utp.Surfaces a w)
-
-@[simp] theorem mem_plateau : j ∈ plateau a w ↔ utp.Surfaces a w j := by
-  simp only [plateau, Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
-  exact utp.Surfaces.lt_length
-
-@[simp] theorem plateau_nonempty : (plateau a w).Nonempty ↔ a ∈ w :=
-  ⟨fun ⟨_, hj⟩ => utp.mem_of_surfaces (mem_plateau.mp hj), fun hw =>
-    have ⟨i, hi⟩ := List.mem_iff_getElem?.mp hw
-    ⟨i, mem_plateau.mpr (utp.surfaces_of_getElem? hi)⟩⟩
-
-theorem plateau_eq_Icc_of {lo hi : ℕ} (hlo : w[lo]? = some a) (hhi : w[hi]? = some a)
-    (hb : ∀ j, w[j]? = some a → lo ≤ j ∧ j ≤ hi) : plateau a w = Finset.Icc lo hi := by
-  ext j
-  rw [mem_plateau, Finset.mem_Icc, utp.surfaces_iff]
-  constructor
-  · rintro ⟨⟨j₁, hj₁, h₁⟩, j₂, hj₂, h₂⟩
-    have hb₁ := hb j₁ h₁; have hb₂ := hb j₂ h₂; omega
-  · exact fun hj => ⟨⟨lo, hj.1, hlo⟩, hi, hj.2, hhi⟩
-
-/-- The plateau is an interval, from the first trigger to the last. -/
-theorem plateau_eq_Icc (hne : (plateau a w).Nonempty) :
-    plateau a w = Finset.Icc ((plateau a w).min' hne) ((plateau a w).max' hne) := by
-  ext j
-  rw [Finset.mem_Icc]
-  refine ⟨fun hj => ⟨(plateau a w).min'_le j hj, (plateau a w).le_max' j hj⟩, fun ⟨h₁, h₂⟩ =>
-    mem_plateau.mpr (utp.surfaces_of_le_of_le (mem_plateau.mp ((plateau a w).min'_mem hne))
-      (mem_plateau.mp ((plateau a w).max'_mem hne)) h₁ h₂)⟩
-
 /-! ### Plateauing as a hull
 
 The positions of `a` in the output are the order-connected hull of its positions in the input.
@@ -173,15 +136,9 @@ theorem highs_utp (a : α) (w : List α) :
   exact ⟨fun ⟨⟨x, hx, hxH⟩, y, hy, hyH⟩ ↦ ⟨x, hxH, y, hyH, hx, hy⟩,
     fun ⟨x, hxH, y, hyH, hx, hy⟩ ↦ ⟨⟨x, hx, hxH⟩, y, hy, hyH⟩⟩
 
-theorem coe_plateau (a : α) (w : List α) :
-    (plateau a w : Set ℕ) = Set.ordConnectedHull (highs a w) := by
-  rw [← highs_utp]
-  ext i
-  simp [getElem?_utp_eq_iff]
-
 /-- Every `a` survives plateauing. -/
 theorem highs_subset_highs_utp (a : α) (w : List α) : highs a w ⊆ highs a (utp a w) :=
-  highs_utp a w ▸ Set.ordConnectedHull.le_closure _
+  highs_utp a w ▸ Set.subset_ordConnectedHull _
 
 theorem getElem?_utp_of_getElem?_eq (h : w[i]? = some a) : (utp a w)[i]? = some a :=
   highs_subset_highs_utp a w h
@@ -190,7 +147,7 @@ theorem getElem?_utp_of_getElem?_eq (h : w[i]? = some a) : (utp a w)[i]? = some 
 theorem highs_utp_mono {w' : List α} (h : highs a w ⊆ highs a w') :
     highs a (utp a w) ⊆ highs a (utp a w') := by
   rw [highs_utp, highs_utp]
-  exact Set.ordConnectedHull.monotone h
+  exact Set.ordConnectedHull_mono h
 
 theorem utp.surfaces_mono {w' : List α} (hw : highs a w ⊆ highs a w')
     (h : utp.Surfaces a w i) : utp.Surfaces a w' i :=
@@ -205,10 +162,6 @@ theorem mem_utp_iff : a ∈ utp a w ↔ a ∈ w :=
 theorem utp.surfaces_utp : utp.Surfaces a (utp a w) i ↔ utp.Surfaces a w i := by
   rw [← getElem?_utp_eq_iff, ← mem_highs, highs_utp, highs_utp,
     Set.ordConnectedHull.idempotent, ← highs_utp, mem_highs, getElem?_utp_eq_iff]
-
-@[simp] theorem plateau_utp : plateau a (utp a w) = plateau a w := by
-  ext j
-  rw [mem_plateau, mem_plateau, utp.surfaces_utp]
 
 /-- Plateauing is idempotent, a plateau being already closed. -/
 @[simp] theorem utp_utp (w : List α) : utp a (utp a w) = utp a w := by
@@ -324,7 +277,8 @@ end
 Jardine's string rendering has two letters. There a word is its length and its high positions,
 the plateauing rule takes the form of his three schemata, and the word reads back into a
 representation: plateauing is OCP-fusion followed by hull-closure of the association lines,
-Hyman and Katamba's rule as an operation on structures. -/
+Hyman and Katamba's rule as an operation on structures. The hull alone changes nothing, since
+before fusion each H is associated with a single unit. -/
 
 variable {w : List AssociationState}
 
@@ -336,31 +290,6 @@ theorem eq_of_highs_eq {w w' : List AssociationState} (hl : w.length = w'.length
   rw [List.getElem?_eq_getElem h₁, List.getElem?_eq_getElem h₂] at hi
   cases hw : w[i] <;> cases hw' : w'[i] <;> simp_all
 
-theorem getElem?_utp_eq_O_iff :
-    (utp .H w)[j]? = some .O ↔ j < w.length ∧ ¬ utp.Surfaces .H w j := by
-  by_cases hs : utp.Surfaces .H w j
-  · simp [getElem?_utp_eq_iff.mpr hs, hs]
-  · rw [getElem?_utp_of_not_surfaces hs]
-    refine ⟨fun h ↦ ⟨(List.getElem?_eq_some_iff.mp h).1, hs⟩, fun ⟨hj, _⟩ ↦ ?_⟩
-    rw [List.getElem?_eq_getElem hj]
-    cases hw : w[j] with
-    | H => exact absurd (utp.surfaces_of_getElem? (by rw [List.getElem?_eq_getElem hj, hw])) hs
-    | O => rfl
-
-/-- Over H and Ø, `utp` writes the indicator word of its plateau. -/
-theorem utp_eq_plateau_indicator :
-    utp .H w
-      = (List.range w.length).map fun i =>
-          if i ∈ plateau .H w then AssociationState.H else AssociationState.O := by
-  refine List.ext_getElem? fun i ↦ ?_
-  rcases lt_or_ge i w.length with hi | hi
-  · by_cases hs : utp.Surfaces .H w i
-    · rw [getElem?_utp_eq_iff.mpr hs]
-      simp [hs, hi]
-    · rw [getElem?_utp_eq_O_iff.mpr ⟨hi, hs⟩]
-      simp [hs, hi]
-  · rw [List.getElem?_eq_none (by simpa using hi), List.getElem?_eq_none (by simpa using hi)]
-
 /-- A toneless word is unchanged. -/
 theorem utp_replicate_O (n : ℕ) : utp AssociationState.H (List.replicate n .O) = List.replicate n .O :=
   utp_of_notMem (by simp)
@@ -369,37 +298,29 @@ theorem utp_replicate_O (n : ℕ) : utp AssociationState.H (List.replicate n .O)
 theorem utp_single (m n : ℕ) :
     utp AssociationState.H (List.replicate m .O ++ .H :: List.replicate n .O)
       = List.replicate m .O ++ .H :: List.replicate n .O := by
-  have hH : ∀ j, (List.replicate m AssociationState.O ++ AssociationState.H ::
-      List.replicate n AssociationState.O)[j]? = some AssociationState.H ↔ j = m := fun j => by
-    simp only [List.getElem?_append, List.getElem?_cons, List.getElem?_replicate,
-      List.length_replicate]
+  have hH : highs .H (List.replicate m AssociationState.O ++ .H :: List.replicate n .O) = {m} := by
+    ext j
+    simp only [mem_highs, List.getElem?_append, List.getElem?_cons, List.getElem?_replicate,
+      List.length_replicate, Set.mem_singleton_iff]
     split_ifs <;> simp_all <;> omega
-  rw [utp_eq_plateau_indicator, plateau_eq_Icc_of ((hH m).mpr rfl) ((hH m).mpr rfl)
-    fun j hj => by rw [hH j] at hj; omega]
-  refine List.ext_getElem (by simp) fun i h₁ h₂ => ?_
-  simp only [List.getElem_map, List.getElem_range, List.getElem_append, List.getElem_cons,
-    List.getElem_replicate, List.length_replicate, Finset.mem_Icc]
-  split_ifs <;> first | rfl | omega
+  exact utp_eq_self_iff.2 (hH ▸ Set.ordConnected_singleton)
 
 /-- Everything between the outermost Hs surfaces H; the medial material `w` is
 arbitrary. -/
 theorem utp_plateau (m p : ℕ) (w : List AssociationState) :
     utp AssociationState.H (List.replicate m .O ++ .H :: (w ++ .H :: List.replicate p .O))
       = List.replicate m .O ++ (List.replicate (w.length + 2) .H ++ List.replicate p .O) := by
-  have hb : ∀ j, (List.replicate m AssociationState.O ++ AssociationState.H ::
-      (w ++ AssociationState.H :: List.replicate p AssociationState.O))[j]? =
-        some AssociationState.H → m ≤ j ∧ j ≤ m + 1 + w.length := fun j hj => by
-    simp only [List.getElem?_append, List.getElem?_cons, List.getElem?_replicate,
-      List.length_replicate] at hj
-    split_ifs at hj <;> first | omega | simp_all
-  rw [utp_eq_plateau_indicator, plateau_eq_Icc_of (by simp) (by
-      simp only [List.getElem?_append, List.getElem?_cons, List.getElem?_replicate,
-        List.length_replicate]
-      split_ifs <;> first | rfl | omega) hb]
-  refine List.ext_getElem (by simp; omega) fun i h₁ h₂ => ?_
-  simp only [List.getElem_map, List.getElem_range, List.getElem_append,
-    List.getElem_replicate, List.length_replicate, Finset.mem_Icc]
-  split_ifs <;> first | rfl | omega
+  refine eq_of_highs_eq (by simp; omega) ?_
+  rw [highs_utp, Set.ordConnectedHull_eq_Icc (a := m) (b := m + 1 + w.length)
+    ⟨by simp [mem_highs], fun j hj ↦ ?_⟩ ⟨?_, fun j hj ↦ ?_⟩]
+  · ext j
+    simp only [Set.mem_Icc, mem_highs, List.getElem?_append, List.getElem?_replicate,
+      List.length_replicate]
+    split_ifs <;> simp_all <;> omega
+  all_goals
+    simp only [mem_highs, List.getElem?_append, List.getElem?_cons, List.getElem?_replicate,
+      List.length_replicate] at *
+    split_ifs at * <;> first | omega | simp_all
 
 /-- No plateau without two Hs; `HØØH ↦ HHHH`. -/
 example : utp AssociationState.H [.O, .O, .O, .H] = [.O, .O, .O, .H] := by decide
@@ -413,20 +334,13 @@ def plateauAR (w : List AssociationState) : AR (TwoTier TRN Unit) :=
 
 theorem link_plateauAR (w : List AssociationState) (k j : ℕ) :
     (plateauAR w).Link .upper .lower k j ↔ k = 0 ∧ .H ∈ w.take (j + 1) ∧ .H ∈ w.drop j := by
-  by_cases hj : j < w.length
-  · unfold plateauAR
-    rw [AR.link_hull_left .upper _ (by decide)
-      (by simpa using hj :
-        j < (((w.map AssociationState.toAR).prod.collapse .upper).word .lower).length)]
-    simp only [AssociationState.link_collapse_prod_map_toAR, List.mem_take_iff_getElem?,
-      List.mem_drop_iff_getElem?, Nat.lt_succ_iff]
-    constructor
-    · rintro ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨-, h₂⟩, hle₁, hle₂⟩
-      exact ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
-    · rintro ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
-      exact ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨rfl, h₂⟩, hle₁, hle₂⟩
-  · refine iff_of_false (fun h => hj ?_) fun ⟨_, _, h⟩ => hj (List.lt_length_of_mem_drop h)
-    simpa [plateauAR] using h.lt_right
+  simp only [plateauAR, AR.link_hull_left, AssociationState.link_collapse_prod_map_toAR,
+    List.mem_take_iff_getElem?, List.mem_drop_iff_getElem?, Nat.lt_succ_iff]
+  constructor
+  · rintro ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨-, h₂⟩, hle₁, hle₂⟩
+    exact ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
+  · rintro ⟨rfl, ⟨q₁, hle₁, h₁⟩, q₂, hle₂, h₂⟩
+    exact ⟨q₁, q₂, ⟨rfl, h₁⟩, ⟨rfl, h₂⟩, hle₁, hle₂⟩
 
 theorem surfacesWith_plateauAR (w : List AssociationState) (j : ℕ) :
     (plateauAR w).SurfacesWith TRN.H j ↔ .H ∈ w.take (j + 1) ∧ .H ∈ w.drop j := by
@@ -436,6 +350,38 @@ theorem surfacesWith_plateauAR (w : List AssociationState) (j : ℕ) :
     (List.count_pos_iff.mpr (List.take_subset _ _ hA)).ne'
   simpa [plateauAR, hn] using
     OCP.getElem?_destutter_runIdx (xs := List.replicate (n + 1) TRN.H) (k := 0) (by simp)
+
+/-- Plateauing commutes with reading a word as a representation: the fused representation of the
+plateaued word is the hull of the fused representation of the word. -/
+theorem plateauAR_eq_collapse_utp (w : List AssociationState) :
+    plateauAR w = ((utp .H w).map AssociationState.toAR).prod.collapse .upper := by
+  refine AR.ext_of_upper_lower ?_ (by simp [plateauAR]) fun k j ↦ ?_
+  · simp only [plateauAR, AR.word_hull, AssociationState.word_collapse_prod_map_toAR_upper,
+      mem_utp_iff]
+  · rw [link_plateauAR, AssociationState.link_collapse_prod_map_toAR, getElem?_utp_eq_iff]
+    rfl
+
+private theorem count_take_lt_of_getElem? {q₁ q₂ : ℕ} (h : w[q₁]? = some .H) (hlt : q₁ < q₂) :
+    (w.take q₁).count .H < (w.take q₂).count .H := by
+  have h₁ : (w.take (q₁ + 1)).count .H = (w.take q₁).count .H + 1 := by
+    rw [List.take_add_one, h]
+    simp
+  have h₂ := (List.take_sublist_take_left (l := w) (show q₁ + 1 ≤ q₂ from hlt)).count_le .H
+  omega
+
+/-- Before fusion the hull changes nothing, since each H is associated with one unit: the plateau
+is the hull of the fused melody. -/
+theorem hull_prod_map_toAR (w : List AssociationState) :
+    (w.map AssociationState.toAR).prod.hull .upper = (w.map AssociationState.toAR).prod := by
+  refine (AR.hull_eq_self_iff _ _).2 fun j p ↦ (Set.Subsingleton.isAntichain ?_ _).ordConnected
+  cases j
+  · exact fun q hq ↦ absurd rfl (AR.Link.ne hq)
+  · intro q₁ h₁ q₂ h₂
+    simp only [Set.mem_ofPred_eq, AssociationState.link_prod_map_toAR] at h₁ h₂
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
+    · exact (count_take_lt_of_getElem? h₁.2 hlt).ne (h₁.1.symm.trans h₂.1)
+    · exact (count_take_lt_of_getElem? h₂.2 hlt).ne (h₂.1.symm.trans h₁.1)
 
 /-- What surfaces is the representation. `utp.Surfaces .H w i` is the H-linkedness of timing slot
 `i` in the output representation `plateauAR w`, the OCP-merged, hull-closed realization. -/

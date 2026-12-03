@@ -119,6 +119,26 @@ instance [Fintype ι] [∀ i, DecidableEq (τ i)] : DecidableEq (AR τ) :=
   fun X Y ↦ decidable_of_iff (X.word = Y.word ∧ X.lines = Y.lines)
     ⟨fun h ↦ lines_injective (Prod.ext h.1 h.2), fun h ↦ h ▸ ⟨rfl, rfl⟩⟩
 
+/-! ### The order -/
+
+/-- `X ≤ Y` when `X` and `Y` have the same words and every line of `X` is a line of `Y`. -/
+instance : PartialOrder (AR τ) where
+  le X Y := X.word = Y.word ∧ ∀ i j, X.lines i j ⊆ Y.lines i j
+  le_refl _ := ⟨rfl, fun _ _ ↦ subset_rfl⟩
+  le_trans _ _ _ h h' := ⟨h.1.trans h'.1, fun i j ↦ (h.2 i j).trans (h'.2 i j)⟩
+  le_antisymm _ _ h h' :=
+    lines_injective <| Prod.ext h.1 <| funext₂ fun i j ↦ (h.2 i j).antisymm (h'.2 i j)
+
+theorem le_iff_link :
+    X ≤ Y ↔ X.word = Y.word ∧ ∀ i j p q, X.Link i j p q → Y.Link i j p q :=
+  and_congr_right fun _ ↦
+    forall₂_congr fun _ _ ↦ ⟨fun h _ _ hl ↦ h hl, fun h ⟨p, q⟩ hl ↦ h p q hl⟩
+
+theorem word_eq_of_le (h : X ≤ Y) : X.word = Y.word := h.1
+
+theorem Link.mono {i j : ι} {p q : ℕ} (hl : X.Link i j p q) (h : X ≤ Y) : Y.Link i j p q :=
+  h.2 i j hl
+
 /-! ### The graph on the positions -/
 
 variable (X) in
@@ -343,6 +363,9 @@ theorem isNonCrossing_lines_comm {i j : ι} :
   simp only [isNonCrossing_lines_iff]
   exact ⟨fun h _ _ _ _ h₁ h₂ hlt ↦ le_of_not_gt fun hgt ↦ (h h₂.symm h₁.symm hgt).not_gt hlt,
     fun h _ _ _ _ h₁ h₂ hlt ↦ le_of_not_gt fun hgt ↦ (h h₂.symm h₁.symm hgt).not_gt hlt⟩
+
+theorem NoCrossing.anti (hY : Y.NoCrossing) (h : X ≤ Y) : X.NoCrossing :=
+  fun i j ↦ (hY i j).subset (Finset.coe_subset.2 (h.2 i j))
 
 /-- Concatenation keeps the lines between two tiers non-crossing. -/
 theorem isNonCrossing_lines_mul {i j : ι} (hX : IsNonCrossing (X.lines i j : SetRel ℕ ℕ))
