@@ -58,7 +58,6 @@ import Linglib.Core.Order.DeMorganAlgebra.Basic
 import Linglib.Core.Order.Monotone.Monovary
 import Linglib.Core.Order.PreorderLattice
 import Linglib.Core.Order.StrictBounds
-import Linglib.Core.Order.UpperLower.Closure
 import Linglib.Core.Order.UpperLower.Finset
 import Linglib.Core.Order.WellFoundedSet
 import Linglib.Core.Probability.ConditionalProbability

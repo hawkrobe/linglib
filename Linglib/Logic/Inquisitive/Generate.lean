@@ -2,7 +2,8 @@ module
 
 public import Linglib.Logic.Inquisitive.Lattice
 public import Mathlib.Order.CompactlyGenerated.Basic
-import Linglib.Core.Order.UpperLower.Closure
+import Mathlib.Order.Minimal
+import Mathlib.Order.UpperLower.Closure
 
 /-!
 # Generated and normal questions
@@ -179,7 +180,8 @@ theorem alt_generate {S : Set (Set W)} (hS : S.Nonempty) :
   rw [mem_alt_iff_maximal]
   change Maximal (· ∈ (generate S : Set (Set W))) a ↔ _
   rw [coe_generate hS]
-  exact maximal_mem_lowerClosure_iff
+  exact maximal_iff_maximal_of_imp_of_forall (fun _ h ↦ subset_lowerClosure h)
+    fun _ ⟨a, ha, hxa⟩ ↦ ⟨a, hxa, ha⟩
 
 theorem alt_generate_of_isAntichain {S : Set (Set W)} (hS : S.Nonempty)
     (hA : IsAntichain (· ⊆ ·) S) : alt (generate S) = S :=

@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Fintype.Lattice
 public import Mathlib.Order.Interval.Set.LinearOrder
 public import Mathlib.Order.Hom.CompleteLattice
-public import Linglib.Core.Order.UpperLower.Closure
+public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Quantifier.Basic
@@ -215,7 +215,9 @@ theorem highScope_maxIn_singleton_every {R : Set α} {m : D} :
 /-- Over `some R` the greatest degree some `R`-witness reaches is the greatest of their measures. -/
 theorem highScope_maxIn_singleton_some {R : Set α} {m : D} :
     HighScope (MaxIn {m}) (Det.some R) (Iic ∘ μ) ↔ IsGreatest (μ '' R) m := by
-  rw [HighScope, maxIn_singleton, scopeDegrees_some_Iic, isGreatest_lowerClosure_iff]
+  rw [HighScope, maxIn_singleton, scopeDegrees_some_Iic, IsGreatest, upperBounds_lowerClosure]
+  exact and_congr_left fun hm ↦
+    ⟨fun ⟨_, ha, hma⟩ ↦ hma.antisymm (hm ha) ▸ ha, (subset_lowerClosure ·)⟩
 
 theorem lowScope_some_of_highScope {R : Set α}
     (h : HighScope (MaxIn U) (Det.some R) (Iic ∘ μ)) :

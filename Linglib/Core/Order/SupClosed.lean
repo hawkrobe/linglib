@@ -3,7 +3,8 @@ module
 public import Mathlib.Order.SupClosed
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Order.CompleteLattice.Finset
-public import Linglib.Core.Order.UpperLower.Closure
+public import Mathlib.Order.Minimal
+public import Mathlib.Order.UpperLower.Closure
 
 /-!
 # The sup-closure of an indexed family
@@ -100,8 +101,9 @@ theorem upperClosure_supClosure (s : Set α) : upperClosure (supClosure s) = upp
     exact mem_upperClosure.2 ⟨b, subset_supClosure hb, hbx⟩
 
 @[to_dual (attr := simp)]
-theorem minimal_mem_supClosure_iff : Minimal (· ∈ supClosure s) a ↔ Minimal (· ∈ s) a := by
-  rw [← minimal_mem_upperClosure_iff, upperClosure_supClosure, minimal_mem_upperClosure_iff]
+theorem minimal_mem_supClosure_iff : Minimal (· ∈ supClosure s) a ↔ Minimal (· ∈ s) a :=
+  minimal_iff_minimal_of_imp_of_forall (fun _ h ↦ subset_supClosure h) fun _ h ↦
+    let ⟨b, hb, hba⟩ := supClosure_subset_upperClosure s h; ⟨b, hba, hb⟩
 
 end UpperClosure
 
