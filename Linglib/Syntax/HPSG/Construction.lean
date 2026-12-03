@@ -130,10 +130,11 @@ theorem Srt.rank_lt_of_mem_parents : ∀ σ : Srt, ∀ τ ∈ σ.parents, τ.ran
   decide +kernel
 
 instance : PartialOrder Srt :=
-  partialOrderOfCovers (fun σ τ : Srt ↦ τ ∈ σ.parents) Srt.rank Srt.rank_lt_of_mem_parents
+  partialOrderOfAcyclic (fun σ τ : Srt ↦ τ ∈ σ.parents)
+    (Relation.not_transGen_self_of_forall_lt Srt.rank_lt_of_mem_parents)
 
 instance : DecidableLE Srt :=
-  decidableLEOfRank (covers := fun σ τ : Srt ↦ τ ∈ σ.parents) Srt.parents Srt.rank
+  Relation.ReflTransGen.decidableOfRank (r := fun σ τ : Srt ↦ τ ∈ σ.parents) Srt.parents Srt.rank
     (fun _ _ ↦ Iff.rfl) Srt.rank_lt_of_mem_parents
 
 /-! ### Attributes and the signature -/

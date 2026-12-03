@@ -86,8 +86,12 @@ instance : DecidableRel Subevent.Causes := fun _ _ ↦ inferInstanceAs (Decidabl
 /-- Subevents in order of causal precedence, the causing subevent first. The thematic hierarchy
 (31) ranks the participant of a causing subevent above the participant of the subevent it causes,
 so a participant of `a` outranks a participant of `b` exactly when `a < b`. -/
-instance : LinearOrder Subevent :=
-  linearOrderOfCovers Subevent.Causes (OrderDual.toDual ∘ Subevent.ctorIdx) (by decide) (by decide)
+instance : LinearOrder Subevent where
+  __ := partialOrderOfAcyclic Subevent.Causes (by decide)
+  le_total := (by decide : ∀ a b : Subevent,
+    Relation.ReflTransGen Subevent.Causes a b ∨ Relation.ReflTransGen Subevent.Causes b a)
+  toDecidableLE := inferInstanceAs (DecidableRel (Relation.ReflTransGen Subevent.Causes))
+  toDecidableEq := inferInstance
 
 instance : BoundedOrder Subevent where
   bot := .causing

@@ -71,7 +71,7 @@ instance [Fintype α] [DecidableEq σ] : DecidableRel M.Succ :=
 def Reaches (s q : σ) : Prop := Relation.ReflTransGen M.Succ s q
 
 instance [Fintype σ] [DecidableEq σ] [Fintype α] (s q : σ) : Decidable (M.Reaches s q) :=
-  Relation.ReflTransGen.decidable_of_fintype s q
+  inferInstanceAs (Decidable (Relation.ReflTransGen M.Succ s q))
 
 variable {M} in
 @[refl] theorem Reaches.refl : M.Reaches s s := Relation.ReflTransGen.refl
