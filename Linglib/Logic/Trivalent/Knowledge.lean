@@ -180,6 +180,14 @@ theorem toKnow_supervaluation {α : Type*} {s : Finset α} (P : α → Prop) [De
     rw [Finset.inf'_congr hs rfl fun a ha ↦ by rw [ofProp_congr (iff_true_intro (this a ha)),
       ofProp_true], Finset.inf'_const]
 
+/-- Over a nonempty family, a value is below the supervaluation in the knowledge order exactly when
+it is below the classical value at every member. -/
+theorem kLE_supervaluation_iff {α : Type*} {s : Finset α} {P : α → Prop} [DecidablePred P]
+    (hs : s.Nonempty) {x : Trivalent} :
+    x ≤ₖ supervaluation s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
+  rw [kLE_def, toKnow_supervaluation P hs, Finset.le_inf'_iff]
+  rfl
+
 /-- Shrinking a family to a nonempty subfamily can only add information to a supervaluation. The
 subfamily must be nonempty, since the empty family counts as true by convention, and a larger family
 none of whose members has the property is false. -/

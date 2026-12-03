@@ -462,27 +462,26 @@ theorem deployWithConcern_cardinal_eq_undefined_iff (hn : 1 ≤ n) (hnR : n ≤ 
 
 end Predictions
 
-/-! ### Connectives: §2.1 and §2.3.1 -/
+/-! ### Connectives: §2.1 and §2.3.1
+
+Deployment on two truth values (Definition 1) is the supervaluation of a binary truth function over
+the pairs of their repairs, both `0` and `1` for `#` as note 11 has it for truth values. This is the
+strong extension of the function, so conjunction and disjunction deploy to their Strong Kleene
+tables. -/
 
 section Connectives
-
-/-- Deployment on two truth values (Definition 1): the supervaluation of a binary truth function
-over the pairs of their repairs, both `0` and `1` for `#` (`Trivalent.toFinset`), as note 11 has it
-for truth values. -/
-def deploy₂ (f : Bool → Bool → Bool) (a b : Trivalent) : Trivalent :=
-  supervaluation (a.toFinset ×ˢ b.toFinset) fun p ↦ f p.1 p.2
 
 /-- A first truth value is disappointing (Definition 6) when no value failing where it fails
 deploys the function to truth, whatever follows, though some pair of values does. -/
 def DisappointingLeft (f : Bool → Bool → Bool) (a : Trivalent) : Prop :=
-  (∀ a', (a' = .undefined ↔ a = .undefined) → ∀ c, deploy₂ f a' c ≠ .true) ∧
-    ∃ d₁ d₂, deploy₂ f d₁ d₂ = .true
+  (∀ a', (a' = .undefined ↔ a = .undefined) → ∀ c, strongExtension₂ f a' c ≠ .true) ∧
+    ∃ d₁ d₂, strongExtension₂ f d₁ d₂ = .true
 
 /-- A second truth value is disappointing after `a` when no value failing where it fails deploys
 the function to truth after `a`, though some value does. -/
 def DisappointingRight (f : Bool → Bool → Bool) (a b : Trivalent) : Prop :=
-  (∀ b', (b' = .undefined ↔ b = .undefined) → deploy₂ f a b' ≠ .true) ∧
-    ∃ d, deploy₂ f a d = .true
+  (∀ b', (b' = .undefined ↔ b = .undefined) → strongExtension₂ f a b' ≠ .true) ∧
+    ∃ d, strongExtension₂ f a d = .true
 
 instance (f : Bool → Bool → Bool) (a : Trivalent) : Decidable (DisappointingLeft f a) := by
   unfold DisappointingLeft; infer_instance
@@ -492,14 +491,7 @@ instance (f : Bool → Bool → Bool) (a b : Trivalent) : Decidable (Disappointi
 
 /-- Deployment on two truth values with concern for disappointment (Definition 7). -/
 def deployWithConcern₂ (f : Bool → Bool → Bool) (a b : Trivalent) : Trivalent :=
-  if DisappointingLeft f a ∨ DisappointingRight f a b then .undefined else deploy₂ f a b
-
--- §2.1
-theorem deploy₂_and : deploy₂ (· && ·) = (· ⊓ ·) := by
-  funext a b; revert a b; decide
-
-theorem deploy₂_or : deploy₂ (· || ·) = (· ⊔ ·) := by
-  funext a b; revert a b; decide
+  if DisappointingLeft f a ∨ DisappointingRight f a b then .undefined else strongExtension₂ f a b
 
 /-- With concern for disappointment conjunction becomes Peters' Middle Kleene conjunction, which
 filters a presupposition of its second conjunct and not of its first (§2.3.1). -/
