@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.PHOIBLE.Inventories.Turkish
-public import Linglib.Phonology.Harmony.System
+public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Phonology.Segmental.NaturalClass
 public import Linglib.Phonology.Segmental.PHOIBLE
 public import Linglib.Phonology.Segmental.Sonority.Basic
@@ -18,11 +18,9 @@ The eight vowels differ in [high], [back] and [round]. A suffix vowel is an arch
 meet of its alternants: `A` is what `a` and `e` share and lacks [back], and `I` is what the four
 high vowels share and lacks [back] and [round]. The suffix-initial `D` and `C` lack [voice].
 
-For a harmonized string `w` and a segment `x`, `fill w x` is `x` with [back], [round] and
-[voice] taken from `w` where `x` lacks them, and `harmonize` fills a word in from left to right.
-Before -(I)yor a stem-final `a` or `e` is raised (`raising`), and `surface` applies the raising
-and then harmonizes. `fronting`, `rounding` and `voicing` state the three alternations as
-harmony systems.
+`fronting`, `rounding` and `voicing` state the three alternations as harmony systems, and
+`harmonize` runs them in that order over a word. Before -(I)yor a stem-final `a` or `e` is raised
+(`raising`), and `surface` applies the raising and then harmonizes.
 
 ## Implementation notes
 
@@ -245,39 +243,19 @@ def raising : Rule where
 
 /-! ### Surface forms -/
 
-/-- `fill w x` is the segment `x` as it stands after the harmonized string `w`. A syllabic
-segment lacking [back] takes it from the last segment of `w` that is syllabic or bears [back],
-a high syllabic segment lacking [round] takes it from the last syllabic segment of `w`, and a
-segment lacking [voice] takes it from the last segment of `w` (§3.2, §6.1.2). -/
-def fill (w : List Segment) (x : Segment) : Segment :=
-  let x := if x.IsSyllabic ∧ x .back = none then
-    x.copy .back (w.filter fun s ↦ s.IsSyllabic ∨ s .back ≠ none).getLast? else x
-  let x := if x.IsSyllabic ∧ x .high = true ∧ x .round = none then
-    x.copy .round (w.filter (·.IsSyllabic)).getLast? else x
-  if x .voice = none then x.copy .voice w.getLast? else x
-
-/-- `harmonize w` supplies the features that the archiphonemes of `w` lack, each segment
-filled in after the harmonized segments before it. -/
-def harmonize (w : List Segment) : List Segment := w.foldl (fun h x ↦ h ++ [fill h x]) []
+/-- `harmonize w` supplies the features that the archiphonemes of `w` lack, by fronting
+harmony, then rounding harmony, then voicing (§3.2, §6.1.2). -/
+def harmonize (w : List Segment) : List Segment :=
+  voicing.searchCopy.apply (rounding.searchCopy.apply (fronting.searchCopy.apply w))
 
 /-- The surface form of an underlying word applies raising before -(I)yor and then harmonizes
 it. -/
 def surface (w : List Segment) : List Segment := harmonize (raising.apply w)
 
-@[simp] theorem harmonize_nil : harmonize [] = [] := rfl
-
-theorem harmonize_concat (w : List Segment) (x : Segment) :
-    harmonize (w ++ [x]) = harmonize w ++ [fill (harmonize w) x] := by
-  simp [harmonize, List.foldl_append]
-
-theorem harmonize_append (w t : List Segment) :
-    harmonize (w ++ t) = t.foldl (fun h x ↦ h ++ [fill h x]) (harmonize w) :=
-  List.foldl_append
+@[simp] theorem harmonize_nil : harmonize [] = [] := by simp [harmonize]
 
 @[simp] theorem length_harmonize (w : List Segment) : (harmonize w).length = w.length := by
-  induction w using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton w x ih => simp [harmonize_concat, ih]
+  simp [harmonize]
 
 /-- The surface form of a word has its length, since no rule deletes or inserts. -/
 @[simp] theorem length_surface (w : List Segment) : (surface w).length = w.length := by

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Phonology.SearchCopy
+public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Phonology.Segmental.NasalCompatibility
 
 /-!
@@ -12,18 +12,23 @@ triggers, by its targets, the segments nasality spreads through, and by its dire
 typology of [walker-2000] the targets are those of a cut `c` on the nasalization hierarchy,
 `c.IsTarget`, which separates the classes that undergo from the classes that block.
 
-The harmony is a search-and-copy rule in which every segment is visible. A target searches the
-adjacent segment on the side the scan comes from and takes [+nasal] from it when that segment
-is nasal and is a trigger or a target; any other segment halts the search.
+The harmony is a harmony system on [nasal] in which every segment is on the tier, the triggers of
+the pattern are the nasal triggers and nasal targets, and its undergoers are the targets. Under
+its search-and-copy rule a target searches the adjacent segment on the side the scan comes from
+and takes [+nasal] from it when that segment is nasal and is a trigger or a target; any other
+segment halts the search.
 
 ## Main definitions
 
 * `Phonology.Harmony.IsNasalSource`: the nasal segments that pass nasality on, the nasal
   triggers and the nasal targets.
-* `Phonology.Harmony.nasalSpread`: the harmony with given triggers, targets and direction.
+* `Phonology.Harmony.nasalHarmony`: the harmony system with given triggers, targets and edge.
+* `Phonology.Harmony.nasalSpread`: its search-and-copy rule.
 
 ## Main results
 
+* `Phonology.Harmony.nasalHarmony_harmonic_iff`: the harmonic words are the fixed points of the
+  rule.
 * `Phonology.Harmony.nasalSpread_apply_eq_self_iff`: a harmony fixes a word exactly when no
   target that is not nasal stands next to a nasal trigger or target on the side nasality comes
   from.
@@ -72,17 +77,15 @@ theorem isNasalSource_iff_of_isTarget {IsTrigger IsTarget : Segment → Prop} {s
     (h : IsTarget s) : IsNasalSource IsTrigger IsTarget s ↔ s .nasal = true :=
   and_iff_left (.inr h)
 
-/-- The nasal harmony with triggers `IsTrigger` and targets `IsTarget`, scanning from the edge
-`d`: a target takes [+nasal] from an adjacent nasal trigger or target on that side. -/
-def nasalSpread : SearchCopy Segment where
-  tier _ := True
-  IsTarget := IsTarget
-  IsSource a _ := IsNasalSource IsTrigger IsTarget a
-  value s := s .nasal
-  write v s := s.setFeature .nasal v
-  value_write v s _ := Segment.setFeature_apply_self s .nasal v
-  write_value _ _ _ h := Segment.setFeature_eq_self_iff.2 h
-  direction := d
+/-- The nasal harmony with triggers `IsTrigger` and targets `IsTarget`, read from the edge `d`,
+as a harmony system on [nasal]: every segment is on the tier, the nasal triggers and nasal
+targets pass their value on, and the targets take it. -/
+def nasalHarmony : System Segment :=
+  System.ofFeature .nasal (fun _ ↦ True) (IsNasalSource IsTrigger IsTarget) IsTarget IsTarget d
+
+/-- The search-and-copy rule of a nasal harmony: a target takes [+nasal] from an adjacent nasal
+trigger or target on the side the scan comes from. -/
+def nasalSpread : SearchCopy Segment := (nasalHarmony IsTrigger IsTarget d).searchCopy
 
 variable {IsTrigger IsTarget d}
 
@@ -91,32 +94,33 @@ theorem nasalSpread_emit (q : Option Segment) (s : Segment) :
       if IsTarget s ∧ ∃ a ∈ q, IsNasalSource IsTrigger IsTarget a then s.setFeature .nasal true
       else s := by
   cases q with
-  | none => simp [SearchCopy.emit, SearchCopy.copied, nasalSpread]
+  | none => simp [SearchCopy.emit, SearchCopy.copied, nasalSpread, nasalHarmony, System.searchCopy,
+      System.ofFeature]
   | some a =>
     by_cases ha : IsNasalSource IsTrigger IsTarget a
-    · simp [SearchCopy.emit, SearchCopy.copied, nasalSpread, ha, ha.1]
-    · simp [SearchCopy.emit, SearchCopy.copied, nasalSpread, ha]
+    · simp [SearchCopy.emit, SearchCopy.copied, nasalSpread, nasalHarmony, System.searchCopy,
+        System.ofFeature, ha, ha.1]
+    · simp [SearchCopy.emit, SearchCopy.copied, nasalSpread, nasalHarmony, System.searchCopy,
+        System.ofFeature, ha]
 
-/-- A target `s` stands unchanged after `a` exactly when it is nasal or `a` passes no nasality
-on. -/
-theorem nasalSpread_emit_eq_self_iff (a s : Segment) :
-    (nasalSpread IsTrigger IsTarget d).emit (some a) s = s ↔
-      ¬ (IsNasalSource IsTrigger IsTarget a ∧ IsTarget s ∧ s .nasal ≠ some true) := by
-  rw [nasalSpread_emit]
-  split_ifs with h
-  · obtain ⟨hs, b, hba, hb⟩ := h
-    obtain rfl : a = b := Option.some.inj hba
-    rw [Segment.setFeature_eq_self_iff]
-    exact ⟨fun hn hh ↦ hh.2.2 hn, fun hh ↦ by_contra fun hn ↦ hh ⟨hb, hs, hn⟩⟩
-  · exact iff_of_true rfl fun hh ↦ h ⟨hh.2.1, a, rfl, hh.1⟩
+/-- The harmonic words of a nasal harmony are the fixed points of its rule. -/
+theorem nasalHarmony_harmonic_iff (w : List Segment) :
+    (nasalHarmony IsTrigger IsTarget d).pattern.Harmonic w ↔
+      (nasalSpread IsTrigger IsTarget d).apply w = w :=
+  (nasalHarmony IsTrigger IsTarget d).harmonic_iff_apply_eq_self rfl (fun _ _ ↦ Iff.rfl)
+    (fun _ h ↦ Option.isSome_iff_exists.2 ⟨true, h.1⟩) w
 
 /-- A nasal harmony fixes a word exactly when, read in its direction, no target that is not
 nasal follows a nasal trigger or target. -/
 theorem nasalSpread_apply_eq_self_iff (w : List Segment) :
     (nasalSpread IsTrigger IsTarget d).apply w = w ↔ (d.orient w).IsChain fun a s ↦
       ¬ (IsNasalSource IsTrigger IsTarget a ∧ IsTarget s ∧ s .nasal ≠ some true) := by
-  rw [SearchCopy.apply_eq_self_iff_isChain _ (fun _ ↦ trivial) rfl]
-  exact List.IsChain.iff fun a s ↦ nasalSpread_emit_eq_self_iff a s
+  rw [← nasalHarmony_harmonic_iff, Pattern.harmonic_iff_isChain_orient,
+    show (nasalHarmony IsTrigger IsTarget d).pattern.direction = d from rfl,
+    show (nasalHarmony IsTrigger IsTarget d).pattern.tier (d.orient w) = d.orient w from
+      List.filter_eq_self.2 fun _ _ ↦ decide_eq_true trivial]
+  refine List.IsChain.iff fun a s ↦ ⟨fun h ⟨ha, hs, hn⟩ ↦ hn ((h ha hs).symm.trans ha.1),
+    fun h ha hs ↦ ha.1.trans (by_contra fun hn ↦ h ⟨ha, hs, fun h' ↦ hn h'.symm⟩)⟩
 
 /-- A harmony without targets changes no word. -/
 theorem nasalSpread_apply_of_forall_not (h : ∀ s, ¬ IsTarget s) (w : List Segment) :

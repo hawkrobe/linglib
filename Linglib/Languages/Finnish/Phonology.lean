@@ -4,7 +4,7 @@ public import Linglib.Data.PHOIBLE.Inventories.Finnish
 public import Linglib.Phonology.Segmental.NaturalClass
 public import Linglib.Phonology.Segmental.PHOIBLE
 public import Linglib.Phonology.Segmental.Sonority.Basic
-public import Linglib.Phonology.Harmony.System
+public import Linglib.Phonology.Harmony.Feature
 public import Linglib.Phonology.Subregular.Function.LocalRewrite
 
 /-!
@@ -232,7 +232,7 @@ def palatalHarmony : System Segment :=
   System.mk' (feature := .back)
     (IsTarget := fun s ↦ s.IsVowel ∧ s .back = none)
     (IsTransparent := fun s ↦ ¬ s.IsVowel ∨ IsNeutral s)
-    (direction := .rightward)
+    (direction := .left)
     (default := some false)
 
 /-- The copying of the feature `f` into `V` from the nearest vowel before it. Consonants are

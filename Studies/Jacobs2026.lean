@@ -6,7 +6,7 @@ public import Linglib.Languages.Latin.Phonology
 public import Linglib.Core.Order.SuccPred.Tree
 public import Linglib.Phonology.FeatureGeometry
 public import Linglib.Phonology.OptimalityTheory.Filtration
-public import Linglib.Phonology.SearchCopy
+public import Linglib.Phonology.SearchCopy.Basic
 public import Studies.Belth2026
 
 /-!

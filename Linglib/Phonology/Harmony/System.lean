@@ -5,41 +5,50 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Phonology.Harmony.Basic
-public import Linglib.Phonology.Segmental.Basic
-public import Linglib.Phonology.SearchCopy
+public import Linglib.Phonology.Harmony.Pattern
+public import Linglib.Phonology.SearchCopy.Basic
 
 /-!
 # Harmony systems
 
-A harmony system is the descriptive object of [rose-walker-2011]: a `Phonology.Harmony.Pattern`,
-whose participation classes are the triggers, blockers and transparent segments, together with
-the targets and a write of the harmonic value into them. `System.mk'` compiles these roles over
-`Phonology.Segment` from the harmonic feature.
+A harmony system is a harmony pattern together with the targets of the process and a write of the
+harmonic value into them. The pattern states which words are harmonic; the targets are the
+segments the process fills in, which a fully specified segment need not be even where it must
+agree with its neighbours.
 
-`System.searchCopy` reads a system as a search-and-copy rule after [nevins-2010]: the pattern's
-tier gives the visible segments, the targets on it search, its participating segments are the
-sources, and its direction is the direction of search. Under that reading a harmonic word is a
-fixed point of the run (`System.apply_eq_self_of_harmonic`). A system is `System.Saturated` when
-every visible segment is a participating target with a value. On such a system the fixed points
-are exactly the harmonic words (`System.harmonic_iff_apply_eq_self`), the run's output is
-harmonic (`System.harmonic_apply`), and the run writes the value of the first visible segment
-into every visible segment (`System.apply_eq_map`).
+A system is read as a search-and-copy rule: the pattern's tier gives the visible segments, the
+targets on it search, its triggers are the sources, and its direction is the direction of search.
+A blocker, on the tier and no trigger, halts the search, and the target takes the default.
+Without a default, and with targets that are undergoers, a harmonic word is a fixed point of the
+run, and where moreover the targets on the tier are all the undergoers and every trigger has a
+value, the fixed points are exactly the harmonic words. A system is saturated when every visible
+segment is a target that participates and has a value. On a saturated system the run's output is
+harmonic, and without a default the run writes the value of the first visible segment into every
+visible segment.
+
+## Main definitions
+
+* `Phonology.Harmony.System`: a pattern, the targets and a write.
+* `Phonology.Harmony.System.searchCopy`: the search-and-copy rule of a system.
+* `Phonology.Harmony.System.Saturated`: every visible segment is a participating target with a
+  value.
+
+## Main results
+
+* `Phonology.Harmony.System.apply_eq_self_of_harmonic`: a harmonic word is a fixed point.
+* `Phonology.Harmony.System.harmonic_iff_apply_eq_self`: where the targets on the tier are the
+  undergoers and every trigger has a value, the harmonic words are the fixed points.
+* `Phonology.Harmony.System.apply_eq_map`: on a saturated system the run writes the value of
+  the first visible segment into every visible segment.
+* `Phonology.Harmony.System.harmonic_apply`: on a saturated system the run's output is
+  harmonic.
 
 ## Implementation notes
 
-A system commits to no mechanism. The rival accounts, the autosegmental spreading of
-[goldsmith-1976], the Agreement by Correspondence of [rose-walker-2004] and alignment, are not
-derived here. Under the search-and-copy reading a blocker is a visible non-source: the search
-stops at it and the target takes the default, as in the Khalkha rule of [belth-2026]. On the
-reading of [ritter-vanderhulst-2024-themes] a blocker imposes its own value, which is the case
-where the blocker's pattern value is the default. `Pattern.Harmonic` follows that reading, so
-the fixed-point results assume no default and blockers that are not targets. A transparent
-target does not undergo. An icy target is a target that is not a source,
-which the reading expresses because participation is stored on the segment; on bare segments
-[burness-mcmullin-nevins-2024] show that search and copy cannot. A leftward pattern is run and
-read right to left, and a bidirectional one left to right. A single tier is not always enough:
-Uyghur backness harmony is not tier-based strictly local, as [mayer-major-2018] show.
+A system commits to no mechanism: autosegmental spreading, Agreement by Correspondence and
+alignment are not derived here. A transparent target does not undergo. A pattern read from the
+right edge is run from it. A single tier is not always enough: Uyghur backness harmony is not
+tier-based strictly local.
 
 ## References
 
@@ -48,7 +57,6 @@ Uyghur backness harmony is not tier-based strictly local, as [mayer-major-2018] 
 * [ritter-vanderhulst-2024-themes]
 * [burness-mcmullin-nevins-2024]
 * [belth-2026]
-* [jurgec-2011]
 * [goldsmith-1976]
 * [rose-walker-2004]
 * [mayer-major-2018]
@@ -84,49 +92,32 @@ namespace System
 
 variable {α : Type*} (sys : System α)
 
-/-- The search-and-copy reading of a system takes the pattern's tier as the visible segments,
-the targets on it as the needy segments, its participating segments as the sources, and its
-direction as the direction of search. -/
+/-- The search-and-copy rule of a system takes the pattern's tier as the visible segments, the
+targets on it as the needy segments, its triggers as the sources, and its direction as the
+direction of search. -/
 def searchCopy : SearchCopy α where
   tier := sys.pattern.OnTier
   IsTarget s := sys.IsTarget s ∧ sys.pattern.OnTier s
-  IsSource s _ := sys.pattern.participation s = .participating
+  IsSource s _ := sys.pattern.IsTrigger s
   value := sys.pattern.value
   write := sys.write
   value_write v s h := sys.value_write v s h.1
   write_value v s h := sys.write_value v s h.1
   default := sys.default
-  direction := sys.pattern.direction.scanEdge
+  direction := sys.pattern.direction
 
 @[simp] theorem searchCopy_tier : sys.searchCopy.tier = sys.pattern.OnTier := rfl
 
-@[simp] theorem searchCopy_isTarget (s : α) :
-    sys.searchCopy.IsTarget s ↔ sys.IsTarget s ∧ sys.pattern.OnTier s :=
-  Iff.rfl
-
-@[simp] theorem searchCopy_isSource (s t : α) :
-    sys.searchCopy.IsSource s t ↔ sys.pattern.participation s = .participating :=
-  Iff.rfl
-
-@[simp] theorem searchCopy_value : sys.searchCopy.value = sys.pattern.value := rfl
-
-@[simp] theorem searchCopy_write : sys.searchCopy.write = sys.write := rfl
-
-@[simp] theorem searchCopy_default : sys.searchCopy.default = sys.default := rfl
-
 @[simp] theorem searchCopy_direction :
-    sys.searchCopy.direction = sys.pattern.direction.scanEdge := rfl
+    sys.searchCopy.direction = sys.pattern.direction := rfl
 
-theorem found_some_of_participating {a : α} (h : sys.pattern.participation a = .participating)
-    (t : α) : sys.searchCopy.found t (some a) = sys.pattern.value a :=
+theorem found_some_of_isTrigger {a : α} (h : sys.pattern.IsTrigger a) (t : α) :
+    sys.searchCopy.found t (some a) = sys.pattern.value a :=
   sys.searchCopy.found_some_of_isSource h
 
-theorem found_some_of_not_participating {a : α}
-    (h : sys.pattern.participation a ≠ .participating) (t : α) :
+theorem found_some_of_not_isTrigger {a : α} (h : ¬ sys.pattern.IsTrigger a) (t : α) :
     sys.searchCopy.found t (some a) = none :=
   sys.searchCopy.found_some_of_not_isSource h
-
-@[simp] theorem searchCopy_relation : sys.searchCopy.relation = .agree := rfl
 
 theorem emit_eq_write_of_found_eq_some {s : α} (h : sys.IsTarget s) (hs : sys.pattern.OnTier s)
     {w : Option α} {v : Bool} (hf : sys.searchCopy.found s w = some v) :
@@ -137,52 +128,6 @@ theorem emit_of_not_onTier {s : α} (h : ¬ sys.pattern.OnTier s) (w : Option α
     sys.searchCopy.emit w s = s :=
   sys.searchCopy.emit_of_not_isTarget (fun ht ↦ h ht.2) w
 
-/-- Without a default, a target takes the value that a participating segment in the window
-has, and stands as it is where the window is empty or its segment has no value. -/
-theorem emit_eq_of_participating (hd : sys.default = none) {c? : Option α}
-    (hc : ∀ c ∈ c?, sys.pattern.participation c = .participating) (x : α) :
-    sys.searchCopy.emit c? x =
-      if sys.IsTarget x ∧ sys.pattern.OnTier x then
-        (c?.bind sys.pattern.value).elim x (sys.write · x) else x := by
-  have hf : sys.searchCopy.found x c? = c?.bind sys.pattern.value := by
-    cases c? with
-    | none => rfl
-    | some c => exact sys.found_some_of_participating (hc c rfl) x
-  unfold SearchCopy.emit SearchCopy.copied
-  rw [hf, searchCopy_default, hd]
-  simp [show SearchCopy.Relation.agree.act = id from funext fun _ ↦ rfl]
-
-/-- Compiles the [rose-walker-2011] roles over `Phonology.Segment` from the harmonic feature,
-the targets, the transparent segments, the direction, the blockers, and the default; every
-other segment is a trigger. -/
-def mk' (feature : Feature) (IsTarget IsTransparent : Segment → Prop) [DecidablePred IsTarget]
-    [DecidablePred IsTransparent] (direction : Direction := .rightward)
-    (IsBlocker : Segment → Prop := fun _ ↦ False) [DecidablePred IsBlocker]
-    (default : Option Bool := none) : System Segment where
-  pattern :=
-    { value := fun s ↦ s feature
-      participation := fun s ↦
-        if IsBlocker s then .opaque
-        else if IsTransparent s then .transparent
-        else .participating
-      direction := direction }
-  IsTarget := IsTarget
-  write v s := s.setFeature feature v
-  value_write _ _ _ := Function.update_self ..
-  write_value v s _ h := Segment.ext <| by
-    rw [Segment.setFeature, ← show s.val feature = some v from h]; exact Function.update_eq_self ..
-  default := default
-
-theorem _root_.Phonology.SearchCopy.emit_apply_of_ne {r : SearchCopy Segment} {f : Feature}
-    (hr : ∀ v s, r.write v s = s.setFeature f v) {g : Feature} (h : f ≠ g) (q : Option Segment)
-    (s : Segment) : (r.emit q s) g = s g := by
-  unfold SearchCopy.emit
-  split_ifs
-  · cases r.copied s q with
-    | none => rfl
-    | some v => simp [hr, Segment.setFeature_apply_of_ne h]
-  · rfl
-
 /-! ### Fixed points and image -/
 
 private theorem isChain_toList_append_cons {R : α → α → Prop} (a? : Option α) (x : α)
@@ -192,90 +137,62 @@ private theorem isChain_toList_append_cons {R : α → α → Prop} (a? : Option
   | none => simp
   | some a => simp [List.isChain_cons_cons]
 
-private theorem runFrom_eq_self (hd : sys.default = none)
-    (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) :
-    ∀ (w : List α) (a? : Option α),
-      (a?.toList ++ sys.pattern.tier w).IsChain sys.pattern.Compatible →
-        sys.searchCopy.toMealy.runFrom a? w = w
-  | [], _, _ => rfl
-  | x :: xs, a?, h => by
-    by_cases hx : sys.pattern.OnTier x
-    · rw [sys.pattern.tier_cons_of_onTier hx, isChain_toList_append_cons] at h
-      have hemit : sys.searchCopy.emit a? x = x := by
-        cases a? with
-        | none => exact sys.searchCopy.emit_of_found_eq_none hd (sys.searchCopy.found_none x)
-        | some a =>
-          by_cases ht : sys.IsTarget x
-          · by_cases hs : sys.pattern.participation a = .participating
-            · rcases h.1 a rfl with hicy | hop | hval
-              · rw [hicy] at hs; cases hs
-              · exact absurd ht (hb x hop)
-              · rcases hv : sys.pattern.value a with _ | v
-                · exact sys.searchCopy.emit_of_found_eq_none hd
-                    (by rw [sys.found_some_of_participating hs, hv])
-                · exact sys.searchCopy.emit_eq_self
-                    (by rw [sys.found_some_of_participating hs, hv]) (hval ▸ hv)
-            · exact sys.searchCopy.emit_of_found_eq_none hd
-                (sys.found_some_of_not_participating hs x)
-          · exact sys.searchCopy.emit_of_not_isTarget (fun h ↦ ht h.1) _
-      rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx, hemit]
-      exact congrArg _ (runFrom_eq_self hd hb xs (some x) (by simpa using h.2))
-    · rw [sys.pattern.tier_cons_of_not_onTier hx] at h
-      rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx]
-      exact congrArg _ (runFrom_eq_self hd hb xs a? h)
+/-- Without a default and with targets that are undergoers, a segment compatible with the one
+before it is output unchanged. -/
+theorem emit_some_eq_self_of_compatible (hd : sys.default = none)
+    (hu : ∀ s, sys.IsTarget s → sys.pattern.OnTier s → sys.pattern.IsUndergoer s) {a x : α}
+    (h : sys.pattern.Compatible a x) : sys.searchCopy.emit (some a) x = x := by
+  by_cases ht : sys.IsTarget x ∧ sys.pattern.OnTier x
+  · by_cases hs : sys.pattern.IsTrigger a
+    · have hval := h hs (hu x ht.1 ht.2)
+      rcases hv : sys.pattern.value a with _ | v
+      · exact sys.searchCopy.emit_of_found_eq_none hd (by rw [sys.found_some_of_isTrigger hs, hv])
+      · exact sys.searchCopy.emit_eq_self
+          (by rw [sys.found_some_of_isTrigger hs, hv]) (hval ▸ hv)
+    · exact sys.searchCopy.emit_of_found_eq_none hd (sys.found_some_of_not_isTrigger hs x)
+  · exact sys.searchCopy.emit_of_not_isTarget ht _
 
-/-- A harmonic word is a fixed point of the run, provided there is no default and blockers
-do not undergo. -/
+/-- A harmonic word is a fixed point of the run, provided there is no default and the targets
+are undergoers. -/
 theorem apply_eq_self_of_harmonic (hd : sys.default = none)
-    (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) {w : List α}
+    (hu : ∀ s, sys.IsTarget s → sys.pattern.OnTier s → sys.pattern.IsUndergoer s) {w : List α}
     (h : sys.pattern.Harmonic w) : sys.searchCopy.apply w = w := by
   rw [sys.pattern.harmonic_iff_isChain_orient] at h
-  rw [SearchCopy.apply_eq_self_iff, searchCopy_direction]
-  exact sys.runFrom_eq_self hd hb _ none h
+  rw [sys.searchCopy.apply_eq_self_iff_isChain (fun _ h ↦ h.2) hd]
+  exact h.imp fun _ _ ↦ sys.emit_some_eq_self_of_compatible hd hu
 
-/-- A system is saturated when every visible segment is a participating target with a value;
-on such a system the run decides the surface language. -/
+/-- A system is saturated when every visible segment is a target that participates and has a
+value; on such a system the run decides the surface language. -/
 def Saturated : Prop :=
   ∀ s, sys.pattern.OnTier s →
-    sys.IsTarget s ∧ sys.pattern.participation s = .participating ∧ (sys.pattern.value s).isSome
+    sys.IsTarget s ∧ sys.pattern.Participates s ∧ (sys.pattern.value s).isSome
 
-private theorem harmonic_of_runFrom_eq_self (hs : sys.Saturated) :
-    ∀ (w : List α) (a? : Option α), (∀ a ∈ a?, sys.pattern.OnTier a) →
-      sys.searchCopy.toMealy.runFrom a? w = w →
-        (a?.toList ++ sys.pattern.tier w).IsChain sys.pattern.Compatible
-  | [], none, _, _ => List.isChain_nil
-  | [], some _, _, _ => List.isChain_singleton _
-  | x :: xs, a?, ha, h => by
-    by_cases hx : sys.pattern.OnTier x
-    · rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx] at h
-      obtain ⟨hemit, hrest⟩ := List.cons.inj h
-      rw [hemit] at hrest
-      have ih := harmonic_of_runFrom_eq_self hs xs (some x)
-        (fun _ h ↦ Option.mem_some_iff.mp h ▸ hx) hrest
-      rw [sys.pattern.tier_cons_of_onTier hx, isChain_toList_append_cons]
-      refine ⟨fun a ha' ↦ ?_, by simpa using ih⟩
-      obtain ⟨_, hpa, hv⟩ := hs a (ha a ha')
-      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hv
-      rw [Option.mem_def] at ha'
-      subst ha'
-      rw [sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
-        (by rw [sys.found_some_of_participating hpa, hv])] at hemit
-      have hvx : sys.pattern.value x = some v := by
-        have := sys.value_write v x (hs x hx).1; rwa [hemit] at this
-      exact Or.inr (Or.inr (hv.trans hvx.symm))
-    · rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx] at h
-      rw [sys.pattern.tier_cons_of_not_onTier hx]
-      exact harmonic_of_runFrom_eq_self hs xs a? ha (List.cons.inj h).2
+/-- Where the undergoers on the tier are targets and every trigger has a value, a visible
+segment output unchanged after a segment is compatible with it. -/
+theorem compatible_of_emit_some_eq_self
+    (ht : ∀ s, sys.pattern.OnTier s → sys.pattern.IsUndergoer s → sys.IsTarget s)
+    (hv : ∀ s, sys.pattern.IsTrigger s → (sys.pattern.value s).isSome) {a x : α}
+    (hx : sys.pattern.OnTier x) (h : sys.searchCopy.emit (some a) x = x) :
+    sys.pattern.Compatible a x := fun hta hux ↦ by
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hv a hta)
+  rw [sys.emit_eq_write_of_found_eq_some (ht x hx hux) hx
+    (by rw [sys.found_some_of_isTrigger hta, hv])] at h
+  have hvx : sys.pattern.value x = some v := by
+    have := sys.value_write v x (ht x hx hux); rwa [h] at this
+  exact hv.trans hvx.symm
 
-/-- On a saturated system without a default the harmonic words are exactly the fixed points
-of the run. -/
-theorem harmonic_iff_apply_eq_self (hs : sys.Saturated) (hd : sys.default = none)
-    (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) (w : List α) :
-    sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w :=
-  ⟨sys.apply_eq_self_of_harmonic hd hb, fun h ↦ by
-    rw [SearchCopy.apply_eq_self_iff, searchCopy_direction] at h
-    rw [sys.pattern.harmonic_iff_isChain_orient]
-    exact sys.harmonic_of_runFrom_eq_self hs _ none (fun _ h ↦ by cases h) h⟩
+/-- Without a default, where the targets on the tier are the undergoers and every trigger has a
+value, the harmonic words are exactly the fixed points of the run. -/
+theorem harmonic_iff_apply_eq_self (hd : sys.default = none)
+    (ht : ∀ s, sys.pattern.OnTier s → (sys.IsTarget s ↔ sys.pattern.IsUndergoer s))
+    (hv : ∀ s, sys.pattern.IsTrigger s → (sys.pattern.value s).isSome) (w : List α) :
+    sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w := by
+  rw [sys.pattern.harmonic_iff_isChain_orient,
+    sys.searchCopy.apply_eq_self_iff_isChain (fun _ h ↦ h.2) hd]
+  exact List.IsChain.iff_of_mem_imp fun a b _ hb ↦
+    ⟨sys.emit_some_eq_self_of_compatible hd fun s h hs ↦ (ht s hs).1 h,
+      sys.compatible_of_emit_some_eq_self (fun s hs ↦ (ht s hs).2) hv
+        (of_decide_eq_true (List.mem_filter.1 hb).2)⟩
 
 private theorem runFrom_some_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
     (v : Bool) : ∀ (w : List α) (a : α), sys.pattern.OnTier a → sys.pattern.value a = some v →
@@ -287,7 +204,7 @@ private theorem runFrom_some_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.Pr
     by_cases hx : sys.pattern.OnTier x
     · have he : sys.searchCopy.emit (some a) x = sys.write v x :=
         sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
-          (by rw [sys.found_some_of_participating (hs a ha).2.1, hv])
+          (by rw [sys.found_some_of_isTrigger (hs a ha).2.1.1, hv])
       rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx, ite_eq_left hx, he,
         runFrom_some_eq_map hs hw v xs (sys.write v x) ((hw v x ⟨(hs x hx).1, hx⟩).2 hx)
           (sys.value_write v x (hs x hx).1)]
@@ -335,8 +252,8 @@ private theorem runFrom_harmonic (hs : sys.Saturated) (hw : sys.searchCopy.Prese
       rw [Option.mem_def] at ha'
       subst ha'
       rw [sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
-        (by rw [sys.found_some_of_participating hpa, hv])]
-      exact Or.inr (Or.inr (hv.trans (sys.value_write v x (hs x hx).1).symm))
+        (by rw [sys.found_some_of_isTrigger hpa.1, hv])]
+      exact fun _ _ ↦ hv.trans (sys.value_write v x (hs x hx).1).symm
     · rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx,
         sys.pattern.tier_cons_of_not_onTier hx]
       exact runFrom_harmonic hs hw xs a? ha
@@ -347,7 +264,7 @@ segment. -/
 theorem apply_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
     (hd : sys.default = none) (w : List α) : sys.searchCopy.apply w = w.map fun s ↦
       if sys.pattern.OnTier s then
-        ((sys.pattern.tier (sys.pattern.direction.scanEdge.orient w)).head?.bind
+        ((sys.pattern.tier (sys.pattern.direction.orient w)).head?.bind
           sys.pattern.value).elim s (sys.write · s)
       else s := by
   rw [SearchCopy.apply, searchCopy_direction, sys.scan_eq_map hs hw hd, ← Edge.map_orient,
