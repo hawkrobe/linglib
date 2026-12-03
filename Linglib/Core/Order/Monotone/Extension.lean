@@ -6,26 +6,52 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
-# Monotone functions taking prescribed values on finitely many sets
+# Extension of a monotone function with finitely many values
 
-`[UPSTREAM]` A function on a preorder can be required to take the value `k i` throughout the set
-`s i`, for each `i` in a finset. A monotone such function exists exactly when the prescriptions
-agree with the order, `k i ≤ k j` whenever some point of `s i` lies below some point of `s j`. The
-condition is necessary since a monotone function preserves the order of the two points, and
-sufficient into a join-semilattice with a bottom, the value at `x` being the join of the `k i`
-whose set reaches below `x`.
+`[UPSTREAM]` A function monotone on a set `s` of a preorder, taking finitely many values on `s` in
+a join-semilattice with a bottom, admits a monotone extension to the whole space: the value at `x`
+is the join of the values at the points of `s` below `x`, the least such extension.
+
+A function can also be required to take the value `k i` throughout the set `s i`, for each `i` in
+a finset. A monotone such function exists exactly when the prescriptions agree with the order,
+`k i ≤ k j` whenever some point of `s i` lies below some point of `s j`.
 
 Upstream home: beside `MonotoneOn.exists_monotone_extension` in
-`Mathlib/Order/Monotone/Extension.lean`, which extends a single function from a bounded set into a
-conditionally complete linear order.
+`Mathlib/Order/Monotone/Extension.lean`, which asks for a conditionally complete linear order and
+bounds in place of finitely many values.
 -/
 
 @[expose] public section
 
-variable {ι α β : Type*} [Preorder α] [SemilatticeSup β] [OrderBot β] {t : Finset ι}
-  {s : ι → Set α} {k : ι → β}
+open Set
+
+variable {ι α β : Type*} [Preorder α] [SemilatticeSup β] [OrderBot β] {f : α → β} {s : Set α}
+
+/-- If a function is monotone on a set `s` and takes finitely many values there, then it admits a
+monotone extension to the whole space. -/
+theorem MonotoneOn.exists_monotone_extension_of_finite (h : MonotoneOn f s)
+    (hf : (f '' s).Finite) : ∃ g : α → β, Monotone g ∧ EqOn f g s := by
+  classical
+  refine ⟨fun x ↦ (hf.toFinset.filter fun b ↦ ∃ y ∈ s, y ≤ x ∧ f y = b).sup id,
+    fun x x' hx ↦ ?_, fun x hx ↦ ?_⟩
+  · exact Finset.sup_mono <| Finset.monotone_filter_right _ fun _ _ ⟨y, hy, hyx, e⟩ ↦
+      ⟨y, hy, hyx.trans hx, e⟩
+  · refine le_antisymm (Finset.le_sup (f := id) (Finset.mem_filter.2
+      ⟨hf.mem_toFinset.2 ⟨x, hx, rfl⟩, x, hx, le_rfl, rfl⟩)) (Finset.sup_le fun b hb ↦ ?_)
+    obtain ⟨-, y, hy, hyx, rfl⟩ := Finset.mem_filter.1 hb
+    exact h hy hx hyx
+
+/-- If a function is antitone on a set `s` and takes finitely many values there, then it admits an
+antitone extension to the whole space. -/
+theorem AntitoneOn.exists_antitone_extension_of_finite (h : AntitoneOn f s)
+    (hf : (f '' s).Finite) : ∃ g : α → β, Antitone g ∧ EqOn f g s :=
+  let ⟨g, hg, hfg⟩ := MonotoneOn.exists_monotone_extension_of_finite (α := αᵒᵈ) h.dual_left hf
+  ⟨g ∘ OrderDual.toDual, hg.dual_left, hfg⟩
+
+variable {t : Finset ι} {s : ι → Set α} {k : ι → β}
 
 /-- A monotone function takes the value `k i` on each `s i` exactly when `k i ≤ k j` whenever a
 point of `s i` lies below a point of `s j`. -/
@@ -34,14 +60,22 @@ theorem exists_monotone_forall_eq_iff :
       ∀ i ∈ t, ∀ j ∈ t, (∃ x ∈ s i, ∃ y ∈ s j, x ≤ y) → k i ≤ k j := by
   classical
   refine ⟨fun ⟨f, hf, hk⟩ i hi j hj ⟨x, hx, y, hy, hxy⟩ ↦ hk i hi x hx ▸ hk j hj y hy ▸ hf hxy,
-    fun h ↦ ⟨fun x ↦ (t.filter fun i ↦ ∃ y ∈ s i, y ≤ x).sup k, fun x x' hx ↦ ?_,
-      fun j hj y hy ↦ ?_⟩⟩
-  · exact Finset.sup_mono <| Finset.monotone_filter_right t fun _ _ ⟨z, hz, hzx⟩ ↦
-      ⟨z, hz, hzx.trans hx⟩
-  · refine le_antisymm (Finset.sup_le fun i hi ↦ ?_)
-      (Finset.le_sup (f := k) (Finset.mem_filter.2 ⟨hj, y, hy, le_rfl⟩))
-    obtain ⟨hi, z, hz, hzy⟩ := Finset.mem_filter.1 hi
-    exact h i hi j hj ⟨z, hz, y, hy, hzy⟩
+    fun h ↦ ?_⟩
+  let f x := (t.filter (x ∈ s ·)).sup k
+  have hf : ∀ i ∈ t, ∀ x ∈ s i, f x = k i := fun i hi x hx ↦
+    le_antisymm (Finset.sup_le fun j hj ↦ h j (Finset.mem_filter.1 hj).1 i hi
+      ⟨x, (Finset.mem_filter.1 hj).2, x, hx, le_rfl⟩)
+      (Finset.le_sup (f := k) (Finset.mem_filter.2 ⟨hi, hx⟩))
+  have hmono : MonotoneOn f (⋃ i ∈ t, s i) := fun x _ y hy hxy ↦ by
+    obtain ⟨j, hj, hyj⟩ := mem_iUnion₂.1 hy
+    exact hf j hj y hyj ▸ Finset.sup_le fun i hi ↦ h i (Finset.mem_filter.1 hi).1 j hj
+      ⟨x, (Finset.mem_filter.1 hi).2, y, hyj, hxy⟩
+  obtain ⟨g, hg, hfg⟩ := hmono.exists_monotone_extension_of_finite <|
+    (t.finite_toSet.image k).subset <| by
+      rintro _ ⟨x, hx, rfl⟩
+      obtain ⟨i, hi, hxi⟩ := mem_iUnion₂.1 hx
+      exact ⟨i, hi, (hf i hi x hxi).symm⟩
+  exact ⟨g, hg, fun i hi x hx ↦ (hfg (mem_biUnion hi hx)).symm.trans (hf i hi x hx)⟩
 
 /-- An antitone function takes the value `k i` on each `s i` exactly when `k i ≤ k j` whenever a
 point of `s j` lies below a point of `s i`. -/
