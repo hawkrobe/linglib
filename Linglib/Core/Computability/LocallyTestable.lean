@@ -40,6 +40,8 @@ given letter are not locally `k`-testable for any `k`.
   `j ≤ k`.
 * `List.kTestVector_local_idem`: for `x` of length at least `k - 1`, the words
   `x ++ s ++ x ++ s ++ x` and `x ++ s ++ x` have the same `k`-test vector.
+* `isAperiodic_kTestCon`: the quotient by `kTestCon α k` is aperiodic, and finite over a finite
+  alphabet.
 * `Language.isLocallyTestable_iff_mem_languages`: the locally `k`-testable languages are those
   saturated by `kTestCon α k`.
 * `Language.IsLocallyTestable.mono`: a locally `k`-testable language is locally `k'`-testable for
@@ -199,6 +201,21 @@ def kTestCon (k : ℕ) : Con (FreeMonoid α) where
   .rfl
 
 /-- The `k`-test congruences refine one another as `k` grows. -/
+instance {α : Type*} [Finite α] {k : ℕ} : Finite (kTestCon α k).Quotient :=
+  have : Finite (Set.range fun u : FreeMonoid α ↦ u.toList.kTestVector k) :=
+    ((List.finite_range_kTestVector k).subset
+      (Set.range_comp_subset_range FreeMonoid.toList _)).to_subtype
+  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ u.toList.kTestVector k).symm
+
+theorem isAperiodic_kTestCon {α : Type*} {k : ℕ} : Monoid.IsAperiodic (kTestCon α k).Quotient :=
+  fun x ↦ ⟨k, by
+    induction x using Con.induction_on with
+    | H w =>
+      change (kTestCon α k).mk' w ^ (k + 1) = (kTestCon α k).mk' w ^ k
+      rw [← map_pow, ← map_pow]
+      refine (Con.eq _).2 (kTestCon_iff.2 ?_)
+      simpa [FreeMonoid.toList_pow] using List.kTestVector_flatten_replicate_succ k w.toList⟩
+
 theorem kTestCon_antitone {α : Type*} : Antitone (kTestCon α) := fun _ _ hk _ _ e ↦
   List.kTestVector_eq_kTestVector_of_le e hk
 
@@ -245,8 +262,7 @@ theorem isLocallyTestable_setOf_factors (k : ℕ) (P : Set (Set (List α))) :
 
 /-- Over a finite alphabet locally testable languages are star-free. -/
 theorem IsLocallyTestable.isStarFree [Finite α] (h : L.IsLocallyTestable k) : L.IsStarFree :=
-  .of_factorsThrough h (fun _ _ _ _ ↦ List.kTestVector_append_congr)
-    (List.finite_range_kTestVector k) (List.kTestVector_flatten_replicate_succ k)
+  Con.isStarFree_of_mem_languages isAperiodic_kTestCon (isLocallyTestable_iff_mem_languages.1 h)
 
 theorem IsLocallyTestable.isRegular [Finite α] (h : L.IsLocallyTestable k) : L.IsRegular :=
   h.isStarFree.isRegular
