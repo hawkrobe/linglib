@@ -320,14 +320,14 @@ direction is leftward. -/
 def navajo : System Segment := System.mk' .anterior OnTier (¬ OnTier ·) .leftward
 
 theorem pattern_onTier_iff (x : Segment) : navajo.pattern.OnTier x ↔ OnTier x := by
-  by_cases h : OnTier x <;> simp [navajo, System.mk', Pattern.OnTier, h]
+  by_cases h : OnTier x <;> simp [navajo, System.mk', h]
 
 theorem pattern_tier (w : List Segment) : navajo.pattern.tier w = sibilants w :=
   List.filter_congr fun x _ ↦ by simp [pattern_onTier_iff]
 
 theorem saturated : navajo.Saturated := fun x hx ↦ by
   rw [pattern_onTier_iff] at hx
-  refine ⟨hx, by simp [navajo, System.mk', hx], ?_⟩
+  refine ⟨hx, by simp [navajo, System.mk', Pattern.Participates], ?_⟩
   show (x .anterior).isSome
   rw [← sibilantClass_of_onTier hx]
   exact hx

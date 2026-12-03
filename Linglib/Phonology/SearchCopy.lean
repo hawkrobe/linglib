@@ -7,7 +7,8 @@ module
 
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.List.DropRight
-public import Linglib.Phonology.Subregular.Function.OSL
+public import Linglib.Core.Computability.Subsequential
+public import Linglib.Core.Data.List.DropRight
 
 /-!
 # Search and copy
@@ -24,14 +25,14 @@ it is a Mealy machine whose state is the output of the closest visible segment r
 the run in the rule's direction. Every target searches, visible or not, and the tier decides
 only what the search can see.
 
-Where no write changes a target's visibility (`SearchCopy.PreservesTier`), the run is a
-tier-based output strictly 2-local function (`SearchCopy.toOSLRule_applyOnTier`), and the run of
-a word with one more segment is the run of the word followed by one output
-(`SearchCopy.scan_concat`), or preceded by one when the rule scans from the right
-(`SearchCopy.apply_cons`). Where the targets are invisible, the run is a tier-based input
-strictly 2-local function (`SearchCopy.toISLRule_applyOnTier`). Over a finite alphabet every
-rule is subsequential in its direction (`SearchCopy.apply_isSubsequential`). A rule whose writes
-add to their targets changes no value that a segment has (`SearchCopy.forall₂_le_scan`).
+Where no write changes a target's visibility (`SearchCopy.PreservesTier`), the run of a word
+with one more segment is the run of the word followed by one output (`SearchCopy.scan_concat`),
+or preceded by one when the rule scans from the right (`SearchCopy.apply_cons`). With the targets
+visible and no default, a rule fixes a word exactly when each visible segment is output unchanged
+after the visible segment before it (`SearchCopy.apply_eq_self_iff_isChain`). Over a finite
+alphabet every rule is subsequential in its direction (`SearchCopy.apply_isSubsequential`). A
+rule whose writes add to their targets changes no value that a segment has
+(`SearchCopy.forall₂_le_scan`).
 
 ## Implementation notes
 
@@ -42,12 +43,10 @@ application: on the tier a written target donates onward. A source unspecified f
 yields the default, and a default of `none` leaves a failed target unspecified. The lens laws
 hold on targets only, since only targets are written.
 
-The output-local reading is that of [burness-mcmullin-2019], to which [belth-2026] relates his
-rules, and the input-local one that of [andersson-dolatian-hao-2020]. [gainor-lai-heinz-2012]
-found the patterns of Nevins's typology subsequential. The SEARCH and COPY components of
-[mailhot-reiss-2007] are a sibling formulation. Search in both directions at once, sonority
-hurdles, distance parameters, more than one feature per search, and the patterns that
-[burness-mcmullin-nevins-2024] place beyond the procedure are not modelled.
+[gainor-lai-heinz-2012] found the patterns of Nevins's typology subsequential. The SEARCH and
+COPY components of [mailhot-reiss-2007] are a sibling formulation. Search in both directions at
+once, sonority hurdles, distance parameters, more than one feature per search, and the patterns
+that [burness-mcmullin-nevins-2024] place beyond the procedure are not modelled.
 
 ## References
 
@@ -55,11 +54,8 @@ hurdles, distance parameters, more than one feature per search, and the patterns
 * [mailhot-reiss-2007]
 * [bale-reiss-2018]
 * [belth-2026]
-* [burness-mcmullin-2019]
-* [andersson-dolatian-hao-2020]
 * [burness-mcmullin-nevins-2024]
 * [gainor-lai-heinz-2012]
-* [chandlee-eyraud-heinz-2015]
 * [rose-walker-2011]
 -/
 
@@ -410,78 +406,6 @@ theorem forall₂_le_apply (h : ∀ v s, r.IsTarget s → s ≤ r.write v s) (w 
       List.rel_reverse (r.forall₂_le_scan h w.reverse)
 
 end Preorder
-
-/-! ### The run as a tier-based OSL rule -/
-
-/-- The rule as a 2-OSL rule ([chandlee-eyraud-heinz-2015]) in which each target copies from
-the previous output segment. -/
-def toOSLRule : Subregular.OSLRule 2 α α where
-  windowOutput window s := [r.emit window.getLast? s]
-
-@[simp] theorem toOSLRule_windowOutput (window : List α) (s : α) :
-    r.toOSLRule.windowOutput window s = [r.emit window.getLast? s] :=
-  rfl
-
-/-- When writes preserve visibility, the OSL rule run with its window over the visible output
-([burness-mcmullin-2019]) is the Mealy run, the last visible output segment being the machine's
-state. -/
-theorem toOSLRule_applyOnTier (hw : r.PreservesTier) :
-    r.toOSLRule.applyOnTier r.tier = r.scan := by
-  funext w
-  induction w using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton w x ih =>
-    have hv : ((r.scan w).filter (r.tier ·)).getLast? = r.toMealy.evalFrom none w :=
-      r.getLast?_filter_scan hw w
-    rw [Subregular.OSLRule.applyOnTier_append_singleton, ih, toOSLRule_windowOutput,
-      List.getLast?_rtake]
-    simp only [Nat.reduceSub, one_ne_zero, ↓reduceIte, hv]
-    rw [scan_eq_runFrom, scan_eq_runFrom, Mealy.runFrom_append]
-    simp
-
-/-- When writes preserve visibility, the run restricted to the visible segments is the 2-OSL
-rule on their projection, Belth's composition of a local rule with a tier projection. -/
-theorem filter_scan (hw : r.PreservesTier) (w : List α) :
-    (r.scan w).filter (decide <| r.tier ·) = r.toOSLRule.apply (w.filter (decide <| r.tier ·)) := by
-  rw [← toOSLRule_applyOnTier r hw]
-  refine r.toOSLRule.filter_applyOnTier (fun _ s y hy ↦ ?_) w
-  rw [toOSLRule_windowOutput, List.mem_singleton] at hy
-  exact hy ▸ r.tier_emit_iff hw _ s
-
-/-! ### The run as a tier-based ISL rule -/
-
-/-- The rule as a 2-ISL rule in which each target copies from the previous input segment. -/
-def toISLRule : Subregular.ISLRule 2 α α where
-  windowOutput window s := [r.emit window.getLast? s]
-
-@[simp] theorem toISLRule_windowOutput (window : List α) (s : α) :
-    r.toISLRule.windowOutput window s = [r.emit window.getLast? s] :=
-  rfl
-
-/-- When the targets are invisible, the ISL rule run with its window over the visible input
-([andersson-dolatian-hao-2020]) is the Mealy run, a visible segment being emitted as read. -/
-theorem toISLRule_applyOnTier (h : ∀ s, r.IsTarget s → ¬ r.tier s) :
-    r.toISLRule.applyOnTier r.tier = r.scan := by
-  have he : ∀ w s, r.tier s → r.emit w s = s := fun w s hs ↦
-    r.emit_of_not_isTarget (fun ht ↦ h s ht hs) w
-  funext w
-  induction w using List.reverseRecOn with
-  | nil => rfl
-  | append_singleton w x ih =>
-    have hv : (w.filter (r.tier ·)).getLast? = r.toMealy.evalFrom none w := by
-      clear ih
-      induction w using List.reverseRecOn with
-      | nil => rfl
-      | append_singleton w y ihw =>
-        rw [Mealy.evalFrom_append, List.filter_append]
-        by_cases hy : r.tier y
-        · simp [hy, he _ y hy]
-        · simp [hy, ihw]
-    rw [Subregular.ISLRule.applyOnTier_append_singleton, ih, toISLRule_windowOutput,
-      List.getLast?_rtake]
-    simp only [Nat.reduceSub, one_ne_zero, ↓reduceIte, hv]
-    rw [scan_eq_runFrom, scan_eq_runFrom, Mealy.runFrom_append]
-    simp
 
 end SearchCopy
 
