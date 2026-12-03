@@ -23,7 +23,8 @@ morph of that one.
 
 * `Morphology.Segmentation`: the kinds and the segments of the morphs of a form, in order.
 * `Morphology.Segmentation.form`: the form, the concatenation of the segments of the morphs.
-* `Morphology.Segmentation.start`: the position at which a morph begins.
+* `Morphology.Segmentation.start`, `Morphology.Segmentation.last`: the positions at which a morph
+  begins and ends.
 * `Morphology.Segmentation.InMorph`: a position lies in a morph.
 * `Morphology.Segmentation.InRoot`, `Morphology.Segmentation.BeginsMorph`,
   `Morphology.Segmentation.IsSole`, `Morphology.Segmentation.BeginsWordAt`: the classes of
@@ -96,6 +97,14 @@ theorem start_mono : Monotone ms.start := List.monotone_sum_take _
 theorem start_succ (h : ms[i]? = some m) : ms.start (i + 1) = ms.start i + m.2.length := by
   obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.1 h
   simp [start, List.sum_take_succ _ _ (show i < (ms.map (·.2.length)).length by simpa using hi)]
+
+variable {ms} in
+/-- A nonempty morph ends after it begins. -/
+theorem start_lt_start_succ (hm : ms[i]? = some m) (hne : m.2 ≠ []) :
+    ms.start i < ms.start (i + 1) := by
+  have := List.length_pos_iff.2 hne
+  rw [ms.start_succ hm]
+  omega
 
 theorem start_of_length_le (h : ms.length ≤ i) : ms.start i = ms.form.length := by
   have h' : (ms.map (·.2.length)).length ≤ i := by simpa using h
@@ -211,6 +220,10 @@ variable {ms}
 theorem joinedAt_succ :
     ms.JoinedAt l (i + 1) ↔ ∃ a ∈ ms[i]?, ∃ b ∈ ms[i + 1]?, a.1.JoinsAt l b.1 := Iff.rfl
 
+theorem joinedAt_succ_of_getElem? {m₁ m₂ : Morph.Kind × List α} (h₁ : ms[i]? = some m₁)
+    (h₂ : ms[i + 1]? = some m₂) : ms.JoinedAt l (i + 1) ↔ m₁.1.JoinsAt l m₂.1 := by
+  simp [joinedAt_succ, h₁, h₂]
+
 theorem JoinedAt.lt_length (h : ms.JoinedAt l i) : i < ms.length := by
   cases i with
   | zero => exact h.elim
@@ -262,25 +275,73 @@ theorem IsSole.beginsMorph : ms.IsSole k → ms.BeginsMorph k :=
   fun ⟨i, h, hs⟩ ↦ ⟨i, h, by have := h.1; have := h.2; omega⟩
 
 
-/-! ### Words -/
+/-! ### The first and the last position of a morph -/
 
-theorem start_lt_start_succ (h : ∀ m ∈ ms, m.2 ≠ []) (hi : i < ms.length) :
-    ms.start i < ms.start (i + 1) := by
-  have := List.length_pos_iff.2 (h _ (List.getElem_mem hi))
-  rw [ms.start_succ (List.getElem?_eq_getElem hi)]
-  omega
+variable (ms) in
+/-- `ms.last i` is the position of the last segment of the `i`th morph. -/
+def last (i : ℕ) : ℕ := ms.start (i + 1) - 1
+
+section Ends
+
+variable (hm : ms[i]? = some m) (hne : m.2 ≠ [])
+include hm hne
+
+theorem inMorph_start_of_ne_nil : ms.InMorph i (ms.start i) :=
+  inMorph_start (start_lt_start_succ hm hne)
+
+theorem inMorph_last : ms.InMorph i (ms.last i) :=
+  inMorph_start_succ_sub_one (start_lt_start_succ hm hne)
+
+theorem inRoot_start : ms.InRoot (ms.start i) ↔ m.1 = .root := by
+  rw [(inMorph_start_of_ne_nil hm hne).inRoot_iff]; simp [hm]
+
+theorem beginsMorph_start : ms.BeginsMorph (ms.start i) :=
+  (inMorph_start_of_ne_nil hm hne).beginsMorph_iff.2 rfl
+
+theorem isSole_start : ms.IsSole (ms.start i) ↔ m.2.length = 1 := by
+  rw [(inMorph_start_of_ne_nil hm hne).isSole_iff, ms.start_succ hm]; simp
+
+/-- The first position of a morph begins a word when the morph is not joined to the one before
+it. -/
+theorem beginsWordAt_start : ms.BeginsWordAt l (ms.start i) ↔ ¬ ms.JoinedAt l i := by
+  rw [(inMorph_start_of_ne_nil hm hne).beginsWordAt_iff]; simp
+
+theorem inRoot_last : ms.InRoot (ms.last i) ↔ m.1 = .root := by
+  rw [(inMorph_last hm hne).inRoot_iff]; simp [hm]
+
+/-- The last position of a morph begins it when the morph has one segment. -/
+theorem beginsMorph_last : ms.BeginsMorph (ms.last i) ↔ m.2.length = 1 := by
+  have := List.length_pos_iff.2 hne
+  rw [(inMorph_last hm hne).beginsMorph_iff, last, ms.start_succ hm]; omega
+
+theorem isSole_last : ms.IsSole (ms.last i) ↔ m.2.length = 1 := by
+  rw [(inMorph_last hm hne).isSole_iff, ms.start_succ hm]; simp
+
+/-- The last position of a morph begins a word when the morph has one segment and is not joined
+to the one before it. -/
+theorem beginsWordAt_last :
+    ms.BeginsWordAt l (ms.last i) ↔ m.2.length = 1 ∧ ¬ ms.JoinedAt l i := by
+  have := List.length_pos_iff.2 hne
+  rw [(inMorph_last hm hne).beginsWordAt_iff, last, ms.start_succ hm]
+  exact and_congr_left fun _ ↦ by omega
+
+end Ends
+
+/-! ### Words -/
 
 /-- Where no morph is empty, the positions that begin a morph are those at which a morph
 begins. -/
 theorem beginsMorph_iff_exists_start (h : ∀ m ∈ ms, m.2 ≠ []) :
     ms.BeginsMorph k ↔ ∃ i < ms.length, k = ms.start i :=
   ⟨fun ⟨i, hi, hk⟩ ↦ ⟨i, hi.lt_length, hk⟩,
-    fun ⟨i, hi, hk⟩ ↦ ⟨i, hk ▸ inMorph_start (start_lt_start_succ h hi), hk⟩⟩
+    fun ⟨i, hi, hk⟩ ↦ ⟨i, hk ▸ inMorph_start (start_lt_start_succ (List.getElem?_eq_getElem hi)
+      (h _ (List.getElem_mem hi))), hk⟩⟩
 
 theorem beginsWordAt_iff_exists_start (h : ∀ m ∈ ms, m.2 ≠ []) :
     ms.BeginsWordAt l k ↔ ∃ i < ms.length, k = ms.start i ∧ ¬ ms.JoinedAt l i :=
   ⟨fun ⟨i, hi, hk⟩ ↦ ⟨i, hi.lt_length, hk⟩,
-    fun ⟨i, hi, hk, hj⟩ ↦ ⟨i, hk ▸ inMorph_start (start_lt_start_succ h hi), hk, hj⟩⟩
+    fun ⟨i, hi, hk, hj⟩ ↦ ⟨i, hk ▸ inMorph_start (start_lt_start_succ (List.getElem?_eq_getElem hi)
+      (h _ (List.getElem_mem hi))), hk, hj⟩⟩
 
 variable (ms)
 

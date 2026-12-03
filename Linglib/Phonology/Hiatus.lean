@@ -2,24 +2,44 @@ module
 
 public import Linglib.Phonology.OptimalityTheory.Constraint.ForbiddenFactors
 public import Linglib.Phonology.Segmental.Defs
+public import Linglib.Core.Data.List.InsertIdx
 public import Mathlib.Data.List.Chain
 
 /-!
 # Vowel hiatus
 
-This file defines the [constraint against vowel hiatus](##count), the adjacency of two vowels in
-separate syllables, which many languages repair where a vowel-final morph meets a vowel-initial one
-by elision, glide formation, merger, diphthongization or epenthesis. A form is
-[free of hiatus](##Free) when no two adjacent segments are both vowels, and
-[has a hiatus exactly when it has a juncture](##not_free_iff_exists_input), a seam at which two
-vowels meet. Merger, elision and epenthesis [all leave the same count](##count_coalesce), one below
-the unrepaired form's, so the choice among them falls to the other constraints.
+Hiatus is the adjacency of two vowels in separate syllables, which many languages repair where a
+vowel-final morph meets a vowel-initial one by elision, glide formation, merger, diphthongization
+or epenthesis. A form has a hiatus at a position when that position and the next both hold vowels.
+Eliding either vowel, merging the two into one, and inserting a consonant between them each remove
+that hiatus and no other, so the constraint against hiatus does not choose among these repairs.
+
+## Main definitions
+
+* `Phonology.Hiatus.Free`: no two adjacent segments of a form are both vowels.
+* `Phonology.Hiatus.count`: the number of adjacent vowel pairs of a form, the violations of the
+  constraint against hiatus.
+* `Phonology.Hiatus.At`: a form has a hiatus at a position.
+
+## Main results
+
+* `Phonology.Hiatus.not_free_iff_exists_at`: a form is not free of hiatus exactly when it has a
+  hiatus at some position.
+* `Phonology.Hiatus.At.count_eraseIdx`, `Phonology.Hiatus.At.count_eraseIdx_succ`,
+  `Phonology.Hiatus.At.count_set_eraseIdx`, `Phonology.Hiatus.At.count_insertIdx`: elision of
+  the first vowel, elision of the second, merger and epenthesis each lower the count by one.
 
 ## Implementation notes
 
 Forms carry no syllable boundaries, so `Hiatus.count` also counts a vowel sequence within one
 syllable, such as a diphthong. Glide formation and diphthong formation, which turn on
 syllabification, are not defined.
+
+A repair is the operation on lists that it performs at the position of the hiatus: elision of
+the first vowel is `List.eraseIdx k`, elision of the second `List.eraseIdx (k + 1)`, epenthesis
+`List.insertIdx (k + 1)`, and merger into `v` the form `(fm.eraseIdx k).set k v`. Merger into the
+second vowel has the form of elision of the first; the two remain different correspondences,
+which violate UNIFORMITY and MAX respectively.
 
 ## References
 
@@ -47,146 +67,89 @@ abbrev count : Constraint (List Segment) :=
 theorem free_iff_count_eq_zero (fm : List Segment) : Free fm ↔ count fm = 0 :=
   Constraint.ofForbiddenPairs_eq_zero_iff.symm
 
-/-! ### Hiatus at a juncture -/
+/-! ### Hiatus at a position -/
 
-/-- A juncture is a seam at which a vowel-final form `leftBody ++ [v1]` meets a vowel-initial form
-`v2 :: rightBody`, whether a stem and a suffix, a prefix and a root, or two words. The repairs
-below resolve the adjacency of `v1` and `v2`. -/
-structure Juncture where
-  /-- The form on the left without its final vowel. -/
-  leftBody : List Segment
-  /-- The final vowel of the form on the left. -/
-  v1 : Segment
-  /-- The initial vowel of the form on the right. -/
-  v2 : Segment
-  /-- The form on the right without its initial vowel. -/
-  rightBody : List Segment
-  /-- The final segment of the form on the left is a vowel. -/
-  v1_isVowel : v1.IsVowel
-  /-- The initial segment of the form on the right is a vowel. -/
-  v2_isVowel : v2.IsVowel
+/-- `At fm k` holds when the form `fm` has a hiatus at position `k`: the segments at `k` and at
+`k + 1` are both vowels. -/
+def At (fm : List Segment) (k : ℕ) : Prop :=
+  ∃ a ∈ fm[k]?, ∃ b ∈ fm[k + 1]?, a.IsVowel ∧ b.IsVowel
 
-namespace Juncture
+instance (fm : List Segment) (k : ℕ) : Decidable (At fm k) :=
+  inferInstanceAs (Decidable (∃ a ∈ fm[k]?, ∃ b ∈ fm[k + 1]?, a.IsVowel ∧ b.IsVowel))
 
-variable (j : Juncture)
+variable {fm l r : List Segment} {a b c v : Segment} {k : ℕ}
 
-/-- `j.left` is the form on the left of the juncture. -/
-def left : List Segment := j.leftBody ++ [j.v1]
+@[simp] theorem at_append_cons_cons :
+    At (l ++ a :: b :: r) l.length ↔ a.IsVowel ∧ b.IsVowel := by
+  simp [At]
 
-/-- `j.right` is the form on the right of the juncture. -/
-def right : List Segment := j.v2 :: j.rightBody
+/-- A form has a hiatus at `k` exactly when it is `l ++ a :: b :: r` with `l` of length `k` and
+`a` and `b` vowels. -/
+theorem at_iff_exists_append :
+    At fm k ↔ ∃ l a b r, fm = l ++ a :: b :: r ∧ l.length = k ∧ a.IsVowel ∧ b.IsVowel := by
+  constructor
+  · rintro ⟨a, ha, b, hb, hab⟩
+    obtain ⟨hk, rfl⟩ := List.getElem?_eq_some_iff.1 hb
+    refine ⟨fm.take k, a, fm[k + 1], fm.drop (k + 2), ?_, by simp; omega, hab⟩
+    obtain ⟨hk', rfl⟩ := List.getElem?_eq_some_iff.1 ha
+    rw [← List.drop_eq_getElem_cons hk, ← List.drop_eq_getElem_cons hk', List.take_append_drop]
+  · rintro ⟨l, a, b, r, rfl, rfl, hab⟩
+    exact at_append_cons_cons.2 hab
 
-/-- `j.input` is the unrepaired concatenation, with `v1` and `v2` in hiatus. -/
-def input : List Segment := j.leftBody ++ j.v1 :: j.v2 :: j.rightBody
+theorem At.lt_length (h : At fm k) : k + 1 < fm.length := by
+  obtain ⟨_, _, b, hb, _⟩ := h
+  exact (List.getElem?_eq_some_iff.1 hb).1
 
-theorem left_append_right : j.left ++ j.right = j.input := by
-  simp [left, right, input]
-
-/-- `j.epenthesize c` inserts the consonant `c` between the two vowels. -/
-def epenthesize (c : Segment) : List Segment :=
-  j.leftBody ++ j.v1 :: c :: j.v2 :: j.rightBody
-
-/-- `j.elideV1` elides the first vowel. -/
-def elideV1 : List Segment := j.leftBody ++ j.right
-
-/-- `j.elideV2` elides the second vowel. -/
-def elideV2 : List Segment := j.left ++ j.rightBody
-
-/-- `j.coalesce v` merges the two vowels into `v`. -/
-def coalesce (v : Segment) : List Segment := j.leftBody ++ v :: j.rightBody
-
-/-- Merger into the second vowel has the form of elision of the first. The two remain different
-correspondences, which violate UNIFORMITY and MAX respectively ([casali-2011]). -/
-theorem coalesce_v2 : j.coalesce j.v2 = j.elideV1 := rfl
-
-/-- Merger into the first vowel has the form of elision of the second. -/
-theorem coalesce_v1 : j.coalesce j.v1 = j.elideV2 := by simp [coalesce, elideV2, left]
-
-theorem input_ne_left : j.input ≠ j.left := by simp [input, left]
-
-theorem epenthesize_ne_left (c : Segment) : j.epenthesize c ≠ j.left := by
-  simp [epenthesize, left]
-
-/-- Elision of the second vowel merges the form with the one on the left exactly when the form on
-the right has one segment. -/
-@[simp] theorem elideV2_eq_left_iff : j.elideV2 = j.left ↔ j.rightBody = [] := by
-  simp [elideV2]
-
-/-! ### The repairs as deletion and insertion -/
-
-@[simp] theorem length_input : j.input.length = j.leftBody.length + j.rightBody.length + 2 := by
-  simp [input]; omega
-
-/-- `j.v1Idx` is the position of the first vowel in the unrepaired concatenation. -/
-def v1Idx : ℕ := j.leftBody.length
-
-/-- `j.v2Idx` is the position of the second vowel in the unrepaired concatenation. -/
-def v2Idx : ℕ := j.leftBody.length + 1
-
-theorem v1Idx_lt_length_input : j.v1Idx < j.input.length := by
-  simp only [v1Idx, length_input]; omega
-
-theorem v2Idx_lt_length_input : j.v2Idx < j.input.length := by
-  simp only [v2Idx, length_input]; omega
-
-/-- Elision of the first vowel deletes its position from the unrepaired concatenation. -/
-theorem elideV1_eq_eraseIdx : j.elideV1 = j.input.eraseIdx j.v1Idx := by
-  simp [elideV1, right, input, v1Idx, List.eraseIdx_append_of_length_le]
-
-/-- Elision of the second vowel deletes its position from the unrepaired concatenation. -/
-theorem elideV2_eq_eraseIdx : j.elideV2 = j.input.eraseIdx j.v2Idx := by
-  simp [elideV2, left, input, v2Idx, List.eraseIdx_append_of_length_le]
-
-private theorem insertIdx_append_cons {α : Type*} (l : List α) (x c : α) (r : List α) :
-    (l ++ x :: r).insertIdx (l.length + 1) c = l ++ x :: c :: r := by
-  induction l with
-  | nil => simp [List.insertIdx_succ_cons]
-  | cons a l ih => simp [List.insertIdx_succ_cons, ih]
-
-/-- Insertion of a consonant puts it at the position of the second vowel. -/
-theorem epenthesize_eq_insertIdx (c : Segment) :
-    j.epenthesize c = j.input.insertIdx j.v2Idx c :=
-  (insertIdx_append_cons _ _ _ _).symm
-
-/-! ### The repairs remove the hiatus -/
-
-/-- The juncture adds one hiatus to those of the two forms. -/
-theorem count_input : count j.input = count j.left + 1 + count j.right := by
-  simp [input, left, right, Constraint.ofForbiddenPairs_append_cons_cons, j.v1_isVowel,
-    j.v2_isVowel]
-
-/-- Merger into a vowel removes the hiatus at the juncture and no other. Each elision and epenthesis
-leave the same count, so the constraint against hiatus does not choose among these repairs, and in
-tableau (30) of [casali-2011] each satisfies NOHIATUS and violates a constraint of its own. -/
-theorem count_coalesce {v : Segment} (hv : v.IsVowel) :
-    count (j.coalesce v) = count j.left + count j.right := by
-  unfold coalesce left right count
-  rw [Constraint.ofForbiddenPairs_split,
-    Constraint.ofForbiddenPairs_congr_last _ (a := v) (b := j.v1) (by simp [hv, j.v1_isVowel]),
-    Constraint.ofForbiddenPairs_congr_head _ (a := v) (b := j.v2) (by simp [hv, j.v2_isVowel])]
-
-theorem count_elideV1 : count j.elideV1 = count j.left + count j.right :=
-  j.coalesce_v2 ▸ j.count_coalesce j.v2_isVowel
-
-theorem count_elideV2 : count j.elideV2 = count j.left + count j.right :=
-  j.coalesce_v1 ▸ j.count_coalesce j.v1_isVowel
-
-theorem count_epenthesize {c : Segment} (hc : ¬ c.IsVowel) :
-    count (j.epenthesize c) = count j.left + count j.right := by
-  simp [epenthesize, left, right, Constraint.ofForbiddenPairs_append_cons_cons, hc]
-
-end Juncture
-
-/-- A form has a hiatus exactly when it is the unrepaired concatenation at a juncture. -/
-theorem not_free_iff_exists_input {fm : List Segment} :
-    ¬ Free fm ↔ ∃ j : Juncture, j.input = fm := by
+/-- A form is not free of hiatus exactly when it has a hiatus at some position. -/
+theorem not_free_iff_exists_at : ¬ Free fm ↔ ∃ k, At fm k := by
   rw [Free, List.isChain_iff_forall_rel_of_append_cons_cons]
   constructor
   · intro h
     push Not at h
     obtain ⟨a, b, l₁, l₂, rfl, ha, hb⟩ := h
-    exact ⟨⟨l₁, a, b, l₂, ha, hb⟩, rfl⟩
-  · rintro ⟨j, rfl⟩ h
-    exact h rfl ⟨j.v1_isVowel, j.v2_isVowel⟩
+    exact ⟨l₁.length, at_append_cons_cons.2 ⟨ha, hb⟩⟩
+  · rintro ⟨k, hk⟩ h
+    obtain ⟨l, a, b, r, rfl, -, hab⟩ := at_iff_exists_append.1 hk
+    exact h rfl hab
+
+/-! ### The repairs remove the hiatus -/
+
+private theorem count_append_cons_cons (l r : List Segment) (ha : a.IsVowel) (hb : b.IsVowel) :
+    count (l ++ a :: b :: r) = count (l ++ [a]) + count (b :: r) + 1 := by
+  simp [Constraint.ofForbiddenPairs_append_cons_cons, ha, hb, Nat.add_right_comm]
+
+private theorem count_append_cons (l r : List Segment) (ha : a.IsVowel) (hb : b.IsVowel)
+    (hv : v.IsVowel) : count (l ++ v :: r) = count (l ++ [a]) + count (b :: r) := by
+  unfold count
+  rw [Constraint.ofForbiddenPairs_split,
+    Constraint.ofForbiddenPairs_congr_last _ (a := v) (b := a) (by simp [hv, ha]),
+    Constraint.ofForbiddenPairs_congr_head _ (a := v) (b := b) (by simp [hv, hb])]
+
+/-- Merger of the two vowels into a vowel removes the hiatus and no other. -/
+theorem At.count_set_eraseIdx (h : At fm k) (hv : v.IsVowel) :
+    count ((fm.eraseIdx k).set k v) + 1 = count fm := by
+  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
+  rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb hv]
+  simp [List.eraseIdx_append_of_length_le]
+
+/-- Elision of the first vowel removes the hiatus and no other. -/
+theorem At.count_eraseIdx (h : At fm k) : count (fm.eraseIdx k) + 1 = count fm := by
+  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
+  rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb hb]
+  simp [List.eraseIdx_append_of_length_le]
+
+/-- Elision of the second vowel removes the hiatus and no other. -/
+theorem At.count_eraseIdx_succ (h : At fm k) : count (fm.eraseIdx (k + 1)) + 1 = count fm := by
+  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
+  rw [count_append_cons_cons l r ha hb, ← count_append_cons l r ha hb ha]
+  simp [List.eraseIdx_append_of_length_le]
+
+/-- Insertion of a consonant between the two vowels removes the hiatus and no other. -/
+theorem At.count_insertIdx (h : At fm k) (hc : ¬ c.IsVowel) :
+    count (fm.insertIdx (k + 1) c) + 1 = count fm := by
+  obtain ⟨l, a, b, r, rfl, rfl, ha, hb⟩ := at_iff_exists_append.1 h
+  rw [count_append_cons_cons l r ha hb]
+  simp [List.insertIdx_append_of_length_le, List.insertIdx_succ_cons,
+    Constraint.ofForbiddenPairs_append_cons_cons, hc]
 
 end Phonology.Hiatus

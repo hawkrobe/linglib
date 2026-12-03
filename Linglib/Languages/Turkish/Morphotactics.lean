@@ -92,34 +92,35 @@ theorem attach_concat_alternates {s : Suffix} {b h : Segment} {t : List Segment}
   · exact ⟨b, h :: t, by simp [attach, initial_concat hb, hbl, hs], fun hlb ↦ hbl hlb.symm⟩
 
 /-- After a vowel-final stem a bracketed vowel is lost, so attachment is the elision of the
-second vowel of the juncture. -/
-theorem attach_eq_elideV2 (j : Hiatus.Juncture) {s : Suffix} (hb : s.bracketed = some j.v2)
-    (hs : s.segments = j.rightBody) : s.attach j.left = j.elideV2 := by
-  simp [attach, Hiatus.Juncture.left, Hiatus.Juncture.elideV2, initial_concat hb, hs,
-    j.v1_isVowel, j.v2_isVowel]
+second of the two vowels that meet. -/
+theorem attach_concat_eq_eraseIdx {s : Suffix} {b l : Segment} (hb : s.bracketed = some b)
+    (hl : l.IsVowel) (hbv : b.IsVowel) (w : List Segment) :
+    s.attach (w ++ [l]) = (w ++ l :: b :: s.segments).eraseIdx (w.length + 1) := by
+  simp [attach, initial_concat hb, hl, hbv, List.eraseIdx_append_of_length_le]
 
 /-- After a vowel-final stem a bracketed consonant appears before the vowel of the suffix, so
-attachment is the insertion of that consonant at the juncture. -/
-theorem attach_eq_epenthesize (j : Hiatus.Juncture) {s : Suffix} {c : Segment}
-    (hb : s.bracketed = some c) (hc : ¬ c.IsVowel) (hs : s.segments = j.right) :
-    s.attach j.left = j.epenthesize c := by
-  simp [attach, Hiatus.Juncture.left, Hiatus.Juncture.epenthesize, Hiatus.Juncture.right,
-    initial_concat hb, hs, j.v1_isVowel, hc]
+attachment is the insertion of that consonant between the two vowels. -/
+theorem attach_concat_eq_insertIdx {s : Suffix} {c l : Segment} (hb : s.bracketed = some c)
+    (hl : l.IsVowel) (hc : ¬ c.IsVowel) (w : List Segment) :
+    s.attach (w ++ [l]) = (w ++ l :: s.segments).insertIdx (w.length + 1) c := by
+  simp [attach, initial_concat hb, hl, hc, List.insertIdx_append_of_length_le,
+    List.insertIdx_succ_cons]
 
 /-- After a vowel-final stem the attachment of a bracketed suffix is a repair of hiatus. If the
-bracketed segment is a vowel it is elided, and if it is a consonant it is inserted before the
-suffix's vowel. -/
+bracketed segment is a vowel it is in hiatus with the stem's and is elided, and if it is a
+consonant it is inserted into the hiatus of the stem's vowel and the suffix's. -/
 theorem attach_concat_eq_repair {s : Suffix} {b h : Segment} {t : List Segment}
     (hb : s.bracketed = some b) (hs : s.segments = h :: t) (hbh : ¬ (b.IsVowel ↔ h.IsVowel))
     (w : List Segment) {l : Segment} (hl : l.IsVowel) :
-    (∃ j : Hiatus.Juncture, j.left = w ++ [l] ∧ s.attach (w ++ [l]) = j.elideV2) ∨
-      ∃ j : Hiatus.Juncture, j.left = w ++ [l] ∧ s.attach (w ++ [l]) = j.epenthesize b := by
+    (Hiatus.At (w ++ l :: b :: s.segments) w.length ∧
+        s.attach (w ++ [l]) = (w ++ l :: b :: s.segments).eraseIdx (w.length + 1)) ∨
+      (Hiatus.At (w ++ l :: s.segments) w.length ∧
+        s.attach (w ++ [l]) = (w ++ l :: s.segments).insertIdx (w.length + 1) b) := by
   by_cases hbv : b.IsVowel
-  · exact .inl ⟨⟨w, l, b, s.segments, hl, hbv⟩, rfl,
-      attach_eq_elideV2 ⟨w, l, b, s.segments, hl, hbv⟩ hb rfl⟩
-  · have hh : h.IsVowel := by tauto
-    exact .inr ⟨⟨w, l, h, t, hl, hh⟩, rfl,
-      attach_eq_epenthesize ⟨w, l, h, t, hl, hh⟩ hb hbv hs⟩
+  · exact .inl ⟨Hiatus.at_append_cons_cons.2 ⟨hl, hbv⟩, attach_concat_eq_eraseIdx hb hl hbv w⟩
+  · refine .inr ⟨?_, attach_concat_eq_insertIdx hb hl hbv w⟩
+    rw [hs]
+    exact Hiatus.at_append_cons_cons.2 ⟨hl, by tauto⟩
 
 end Suffix
 
