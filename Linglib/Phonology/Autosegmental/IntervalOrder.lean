@@ -21,7 +21,8 @@ positions incomparable. The `2 + 2` condition of an
 interval order is the No-Crossing Constraint between two tiers, and when lines join only tiers
 adjacent in a forest, every non-crossing representation has an interval order. Around a cycle
 of three tiers, lines that cross none pairwise can chain into a precedence that no interval
-order admits.
+order admits. A reading in intervals does not tell a representation from its hull: a position
+that overlaps two slots overlaps every slot between them, whether or not a line says so.
 
 ## Main definitions
 
@@ -38,6 +39,7 @@ order admits.
 * `AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`: on a forest of tiers the converse holds,
   and `AR.noCrossing_iff_hasIntervalOrder_of_card_le_two` on at most two tiers.
 * `AR.exists_noCrossing_not_hasIntervalOrder`: on a cycle of three tiers it fails.
+* `AR.IsReading.hull`: a reading in intervals of a representation is a reading of its hull.
 * `AR.IsReading.hull_eq`: a representation whose lines are exactly the overlaps of a reading in
   intervals is its own hull at every tier.
 
@@ -148,28 +150,44 @@ section Convex
 
 variable {T : Type*} [LinearOrder T] {I : X.Pos → NonemptyInterval T}
 
-/-- When the lines of a representation are exactly the overlaps of a reading in intervals, each
-position is associated with an interval of each tier: an interval that overlaps two slots
-overlaps every slot between them ([bird-klein-1990]'s convexity). -/
-theorem IsReading.ordConnected_ofPred_link (h : X.IsReading Precedes Overlaps I)
-    (hov : ∀ ⦃v w : X.Pos⦄, v.1 ≠ w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w)
-    (i j : ι) (p : ℕ) : {q | X.Link i j p q}.OrdConnected := by
-  refine ⟨fun q₁ h₁ q₂ h₂ q ⟨hle₁, hle₂⟩ ↦ ?_⟩
+/-- In a reading in intervals, a position that is associated with two slots overlaps every slot
+between them. -/
+theorem IsReading.overlaps_of_link_of_link (h : X.IsReading Precedes Overlaps I) {i j : ι}
+    {p q₁ q q₂ : ℕ} (h₁ : X.Link i j p q₁) (h₂ : X.Link i j p q₂) (hle₁ : q₁ ≤ q)
+    (hle₂ : q ≤ q₂) :
+    (I ⟨i, ⟨p, h₁.lt_left⟩⟩).Overlaps (I ⟨j, ⟨q, hle₂.trans_lt h₂.lt_right⟩⟩) := by
   rcases hle₁.eq_or_lt with rfl | hlt₁
-  · exact h₁
+  · exact h.ov_of_adj h₁.adj
   rcases hle₂.eq_or_lt with rfl | hlt₂
-  · exact h₂
-  exact hov (v := ⟨i, ⟨p, h₁.lt_left⟩⟩) (w := ⟨j, ⟨q, hlt₂.trans h₂.lt_right⟩⟩) (Link.ne h₁)
-    ((h.ov_of_adj h₁.adj).of_precedes_of_precedes (h.ov_of_adj h₂.adj)
-      (h.prec_of_lt j (show (⟨q₁, h₁.lt_right⟩ : Fin _) < ⟨q, _⟩ from hlt₁))
-      (h.prec_of_lt j (show (⟨q, _⟩ : Fin _) < ⟨q₂, h₂.lt_right⟩ from hlt₂)))
+  · exact h.ov_of_adj h₂.adj
+  exact (h.ov_of_adj h₁.adj).of_precedes_of_precedes (h.ov_of_adj h₂.adj)
+    (h.prec_of_lt j (show (⟨q₁, h₁.lt_right⟩ : Fin _) < ⟨q, _⟩ from hlt₁))
+    (h.prec_of_lt j (show (⟨q, _⟩ : Fin _) < ⟨q₂, h₂.lt_right⟩ from hlt₂))
+
+/-- A reading in intervals of a representation is a reading of its hull. A position associated
+with two slots and not with one between them has a reading ([sagey-1988]), and in it the
+position overlaps the slot between ([bird-klein-1990]'s convexity). -/
+theorem IsReading.hull [DecidableEq ι] (h : X.IsReading Precedes Overlaps I) (m : ι) :
+    (X.hull m).IsReading Precedes Overlaps I where
+  prec_of_lt := h.prec_of_lt
+  ov_of_adj := by
+    rintro ⟨i, p⟩ ⟨j, q⟩ (hl : (X.hull m).Link i j p q)
+    rcases eq_or_ne i m with rfl | hi
+    · obtain ⟨q₁, q₂, h₁, h₂, hle₁, hle₂⟩ := link_hull_left.1 hl
+      exact h.overlaps_of_link_of_link h₁ h₂ hle₁ hle₂
+    · rcases eq_or_ne j m with rfl | hj
+      · obtain ⟨p₁, p₂, h₁, h₂, hle₁, hle₂⟩ := link_hull_left.1 hl.symm
+        exact overlaps_symm (h.overlaps_of_link_of_link h₁ h₂ hle₁ hle₂)
+      · exact h.ov_of_adj ((link_hull_of_ne hi hj).1 hl)
 
 /-- A representation whose lines are exactly the overlaps of a reading in intervals is its own
 hull at every tier. -/
 theorem IsReading.hull_eq [DecidableEq ι] (h : X.IsReading Precedes Overlaps I)
     (hov : ∀ ⦃v w : X.Pos⦄, v.1 ≠ w.1 → (I v).Overlaps (I w) → X.assoc.Adj v w) (m : ι) :
     X.hull m = X :=
-  (hull_eq_self_iff m X).2 (h.ordConnected_ofPred_link hov m)
+  ((hullClosure m).le_closure X).antisymm' <| le_iff_link.2 ⟨rfl, fun i j p q hl ↦
+    hov (v := ⟨i, ⟨p, hl.lt_left⟩⟩) (w := ⟨j, ⟨q, hl.lt_right⟩⟩) hl.ne
+      ((h.hull m).ov_of_adj hl.adj)⟩
 
 end Convex
 
