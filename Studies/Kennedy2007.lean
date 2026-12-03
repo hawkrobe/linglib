@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Order.Hom.CompleteLattice
 public import Studies.RotsteinWinter2004
 public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Languages.English.Adjectives
@@ -66,14 +67,9 @@ theorem sorites_minimum [OrderBot D] (μ : Entity → D) (x : Entity) :
 /-- A minimum standard and its antonym's maximum standard on the dual scale partition the domain, so
 *the door is not open* entails *the door is closed* (47). -/
 theorem antonyms_isCompl [OrderBot D] (μ : Entity → D) :
-    IsCompl (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤) := by
-  have : (OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤ = (μ ⁻¹' Set.Ioi ⊥)ᶜ := by
-    ext x
-    simp only [Set.mem_preimage, Function.comp_apply, Set.mem_Ici, top_le_iff,
-      Set.mem_compl_iff, Set.mem_Ioi, not_lt, le_bot_iff]
-    exact OrderDual.toDual.injective.eq_iff
-  rw [this]
-  exact isCompl_compl
+    IsCompl (μ ⁻¹' Set.Ioi ⊥) ((OrderDual.toDual ∘ μ) ⁻¹' Set.Ici ⊤) :=
+  (PositiveStandard.isCompl_of_mem_standards_minEndpoint (D := D) ⟨⊥, isBot_bot, rfl⟩
+    ⟨⊤, isTop_top, rfl⟩).map (CompleteLatticeHom.setPreimage μ)
 
 /-! ### Comparatives (§3.2, (49)–(52)) -/
 

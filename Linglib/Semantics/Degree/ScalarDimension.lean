@@ -96,16 +96,6 @@ def ScalarDimension.dimension? : ScalarDimension → Option QuantityDimension
   | .speed => some .speed
   | _ => none
 
-/-- A comparison scale is what two adjectives must share to be compared: a physical dimension, or
-for an adjective without one its own dimension. -/
-abbrev ComparisonScale := QuantityDimension ⊕ ScalarDimension
-
-/-- The comparison scale of a dimension is its physical dimension where it has one, so *tall* and
-*wide* share a scale of linear extent, and otherwise the dimension itself, as *clever* induces its
-own scale of cleverness in [cresswell-1976] (2.4). -/
-def ScalarDimension.comparisonScale (d : ScalarDimension) : ComparisonScale :=
-  d.dimension?.elim (.inr d) .inl
-
 /-! ### Degrees -/
 
 /-- The degrees of a dimension are the canonical linear order of its scale's shape. -/

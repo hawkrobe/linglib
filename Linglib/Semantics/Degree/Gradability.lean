@@ -1,18 +1,29 @@
 module
 
 public import Linglib.Semantics.Degree.ScalarDimension
-public import Linglib.Semantics.Degree.Boundedness
-public import Linglib.Semantics.Degree.Comparison
 
 /-!
 # Gradability
 
-`Gradability` is the degree semantics of a gradable predicate of any category: the dimension it
-measures, the pole it measures towards, and any lexically fixed standard. The scale and the positive
-standard are derived from these, the standard by Interpretive Economy unless the lexicon fixes it,
-so that *wet* and the verb *believe* get theirs by one definition. Two poles of one dimension [take
-contradictory standards exactly when its scale has one
-endpoint](##Gradability.complementary_standard_iff).
+A scale is a set of degrees with a total order and a dimension, and the two members of an antonym
+pair measure on the same degrees and dimension under inverse orders. The degree semantics of a
+gradable predicate of any category is therefore given by the dimension it measures and the pole it
+measures towards, together with the positive standard its lexicon fixes, if any. The scale of the
+predicate is the scale of its dimension, with the ends exchanged at the negative pole. Its
+positive standard is the lexical one if there is one and otherwise the standard that Interpretive
+Economy prefers on its scale, so that the adjective *wet* and the verb *believe* get their
+standards by one definition.
+
+## Main definitions
+
+* `Gradability`: the dimension, the pole and the lexical standard of a gradable predicate.
+* `Gradability.boundedness`: the endpoints of the scale the predicate measures on.
+* `Gradability.standard`: the positive standard of the predicate.
+
+## Main results
+
+* `Gradability.complementary_standard_iff`: two predicates without lexical standards that measure
+  on dual scales take complementary standards exactly when the scale has one endpoint.
 
 ## References
 
@@ -21,11 +32,6 @@ endpoint](##Gradability.complementary_standard_iff).
 -/
 
 @[expose] public section
-
-/-- A directed scale is a comparison scale with a polarity. [cresswell-1976] reads it as a relation
-ordering degrees upward or, for *short*, downward; for [kennedy-1999] it is the ordered set of the
-positive or the negative extents on the scale. Comparison is defined only within one. -/
-abbrev DirectedScale := ComparisonScale × Polarity
 
 /-- The degree semantics of a gradable predicate is the dimension it measures, the pole it
 measures towards, and the standard its lexicon fixes, `none` taking the scale's default. -/
@@ -41,9 +47,6 @@ structure Gradability where
 namespace Gradability
 
 variable (g : Gradability)
-
-/-- The directed scale of a gradable predicate is its comparison scale with its polarity. -/
-def directedScale : DirectedScale := (g.dimension.comparisonScale, g.polarity)
 
 /-- The scale is the dimension's, dualized at the negative pole. -/
 def boundedness : Boundedness := g.polarity • g.dimension.boundedness
@@ -61,15 +64,14 @@ theorem standard_of_lexicalStandard_eq_none (h : g.lexicalStandard = none) :
 theorem admits_standard (h : g.lexicalStandard = none) : g.boundedness.Admits g.standard :=
   standard_of_lexicalStandard_eq_none h ▸ Boundedness.admits_defaultStandard _
 
-/-- Two poles of one dimension without lexical standards take complementary standards, so that
-they are contradictory, exactly when the dimension's scale has one endpoint. -/
-theorem complementary_standard_iff {g h : Gradability} (hd : g.dimension = h.dimension)
-    (hg : g.polarity = .positive) (hh : h.polarity = .negative)
-    (hgl : g.lexicalStandard = none) (hhl : h.lexicalStandard = none) :
+/-- Two predicates without lexical standards that measure on dual scales, as the two poles of one
+dimension do, take complementary standards, so that they are contradictory, exactly when the
+scale has one endpoint. -/
+theorem complementary_standard_iff {g h : Gradability} (hb : h.boundedness = g.boundedness.dual)
+    (hg : g.lexicalStandard = none) (hh : h.lexicalStandard = none) :
     g.standard.Complementary h.standard ↔
-      g.dimension.boundedness = .lowerClosed ∨ g.dimension.boundedness = .upperClosed := by
-  rw [standard_of_lexicalStandard_eq_none hgl, standard_of_lexicalStandard_eq_none hhl,
-    boundedness, boundedness, hg, hh, ← hd, Boundedness.negative_smul]
+      g.boundedness = .lowerClosed ∨ g.boundedness = .upperClosed := by
+  rw [standard_of_lexicalStandard_eq_none hg, standard_of_lexicalStandard_eq_none hh, hb]
   exact Boundedness.complementary_defaultStandard_dual_iff
 
 end Gradability

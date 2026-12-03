@@ -41,6 +41,8 @@ endpoint exists.
 * `Boundedness.le_of_mem_standards_defaultStandard`: off the open scale, the default standard is
   the strongest admitted one.
 * `PositiveStandard.complementary_iff`: only the minimum and the maximum are complementary.
+* `PositiveStandard.isCompl_of_mem_standards_minEndpoint`: on any linear order a minimum standard
+  and a maximum standard on the reversed order partition the degrees.
 
 ## Implementation notes
 
@@ -235,6 +237,31 @@ def Complementary (s t : PositiveStandard) : Prop :=
   ∀ (D : Type) [LinearOrder D], ∀ U ∈ s.standards D, ∀ V ∈ t.standards Dᵒᵈ,
     IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V)
 
+section IsCompl
+variable {D : Type*} [LinearOrder D] {U : UpperSet D} {V : UpperSet Dᵒᵈ}
+
+/-- A minimum standard and a maximum standard on the reversed scale partition the degrees. -/
+theorem isCompl_of_mem_standards_minEndpoint (hU : U ∈ minEndpoint.standards D)
+    (hV : V ∈ maxEndpoint.standards Dᵒᵈ) : IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
+  obtain ⟨m, hm, rfl⟩ := hU
+  obtain ⟨m', hm', rfl⟩ := hV
+  obtain rfl : OrderDual.ofDual m' = m := le_antisymm (OrderDual.toDual_le.1 (hm' _)) (hm _)
+  have hV : OrderDual.toDual ⁻¹' (UpperSet.Ici m' : Set _) = Set.Iic (OrderDual.ofDual m') := rfl
+  rw [hV, UpperSet.coe_Ioi, ← Set.compl_Ioi]
+  exact isCompl_compl
+
+/-- A maximum standard and a minimum standard on the reversed scale partition the degrees. -/
+theorem isCompl_of_mem_standards_maxEndpoint (hU : U ∈ maxEndpoint.standards D)
+    (hV : V ∈ minEndpoint.standards Dᵒᵈ) : IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
+  obtain ⟨m, hm, rfl⟩ := hU
+  obtain ⟨m', hm', rfl⟩ := hV
+  obtain rfl : OrderDual.ofDual m' = m := le_antisymm (hm _) (OrderDual.le_toDual.1 (hm' _))
+  have hV : OrderDual.toDual ⁻¹' (UpperSet.Ioi m' : Set _) = Set.Iio (OrderDual.ofDual m') := rfl
+  rw [hV, UpperSet.coe_Ici, ← Set.compl_Ici]
+  exact isCompl_compl
+
+end IsCompl
+
 /-- Only the minimum and the maximum standards are complementary: any other pair leaves a gap or
 an overlap on some scale. -/
 theorem complementary_iff {s t : PositiveStandard} :
@@ -267,17 +294,9 @@ theorem complementary_iff {s t : PositiveStandard} :
       simp only [rep, drep, UpperSet.coe_Ioi, UpperSet.coe_Ici, Set.mem_Ioi, Set.mem_Ici,
         Set.mem_compl_iff, Set.mem_preimage] at h0 h1 h2 <;>
       first | (exfalso; revert h0 h1 h2; decide) | simp
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) D _ U ⟨m, hm, rfl⟩ V ⟨m', hm', rfl⟩
-    · have : OrderDual.ofDual m' = m := le_antisymm (OrderDual.toDual_le.1 (hm' _)) (hm _)
-      have hV : OrderDual.toDual ⁻¹' (UpperSet.Ici m' : Set _) = Set.Iic m := by
-        ext x; simp [← this, OrderDual.le_toDual]
-      rw [hV, UpperSet.coe_Ioi, ← Set.compl_Ioi]
-      exact isCompl_compl
-    · have : OrderDual.ofDual m' = m := le_antisymm (hm _) (OrderDual.le_toDual.1 (hm' _))
-      have hV : OrderDual.toDual ⁻¹' (UpperSet.Ioi m' : Set _) = Set.Iio m := by
-        ext x; simp [← this, OrderDual.lt_toDual]
-      rw [hV, UpperSet.coe_Ici, ← Set.compl_Ici]
-      exact isCompl_compl
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) D _ U hU V hV
+    exacts [isCompl_of_mem_standards_minEndpoint hU hV,
+      isCompl_of_mem_standards_maxEndpoint hU hV]
 
 instance : DecidableRel Complementary := fun _ _ ↦ decidable_of_iff _ complementary_iff.symm
 

@@ -56,8 +56,8 @@ structure Adjective.Comparison where
 
 /-- An adjective lexeme records the syntactic core every adjective shares, its surface form, its
     scalar dimension and pole, its comparison morphology and its lexical antonym. It carries no
-    denotation of its own; its degree semantics is `Adjective.gradability?`. Gradability is the
-    derived predicate `IsGradable`, and a non-gradable adjective has no dimension. -/
+    denotation of its own; its degree semantics is `Adjective.gradability?`. A gradable adjective
+    is one with a dimension. -/
 structure Adjective where
   /-- Surface form (citation/positive-grade). -/
   form : String
@@ -87,11 +87,6 @@ structure Adjective where
 
 namespace Adjective
 
-/-- An adjective is gradable when it has a scalar dimension. -/
-def IsGradable (a : Adjective) : Prop := a.dimension.isSome = true
-
-instance (a : Adjective) : Decidable a.IsGradable := by unfold IsGradable; infer_instance
-
 /-- The degree semantics of an adjective, `none` for a non-gradable one. -/
 def gradability? (a : Adjective) : Option Gradability :=
   a.dimension.map fun d ↦ ⟨d, a.polarity, a.lexicalStandard⟩
@@ -101,10 +96,6 @@ def boundedness (a : Adjective) : Option Boundedness := a.gradability?.map (·.b
 
 /-- The positive standard of a gradable adjective. -/
 def standard (a : Adjective) : Option PositiveStandard := a.gradability?.map (·.standard)
-
-/-- The directed scale of a gradable adjective. -/
-def directedScale? (a : Adjective) : Option DirectedScale :=
-  a.gradability?.map (·.directedScale)
 
 end Adjective
 
@@ -183,6 +174,6 @@ theorem complementaryStandards_iff_of_lexicalStandard_none (p : AntonymPair)
     p.ComplementaryStandards ↔
       p.dimension.boundedness = .lowerClosed ∨ p.dimension.boundedness = .upperClosed :=
   Gradability.complementary_standard_iff (g := ⟨p.dimension, .positive, p.posLexicalStandard⟩)
-    (h := ⟨p.dimension, .negative, p.negLexicalStandard⟩) rfl rfl rfl hp hn
+    (h := ⟨p.dimension, .negative, p.negLexicalStandard⟩) rfl hp hn
 
 end AntonymPair
