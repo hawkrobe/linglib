@@ -192,37 +192,23 @@ private theorem isChain_toList_append_cons {R : α → α → Prop} (a? : Option
   | none => simp
   | some a => simp [List.isChain_cons_cons]
 
-private theorem runFrom_eq_self (hd : sys.default = none)
-    (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) :
-    ∀ (w : List α) (a? : Option α),
-      (a?.toList ++ sys.pattern.tier w).IsChain sys.pattern.Compatible →
-        sys.searchCopy.toMealy.runFrom a? w = w
-  | [], _, _ => rfl
-  | x :: xs, a?, h => by
-    by_cases hx : sys.pattern.OnTier x
-    · rw [sys.pattern.tier_cons_of_onTier hx, isChain_toList_append_cons] at h
-      have hemit : sys.searchCopy.emit a? x = x := by
-        cases a? with
-        | none => exact sys.searchCopy.emit_of_found_eq_none hd (sys.searchCopy.found_none x)
-        | some a =>
-          by_cases ht : sys.IsTarget x
-          · by_cases hs : sys.pattern.participation a = .participating
-            · rcases h.1 a rfl with hicy | hop | hval
-              · rw [hicy] at hs; cases hs
-              · exact absurd ht (hb x hop)
-              · rcases hv : sys.pattern.value a with _ | v
-                · exact sys.searchCopy.emit_of_found_eq_none hd
-                    (by rw [sys.found_some_of_participating hs, hv])
-                · exact sys.searchCopy.emit_eq_self
-                    (by rw [sys.found_some_of_participating hs, hv]) (hval ▸ hv)
-            · exact sys.searchCopy.emit_of_found_eq_none hd
-                (sys.found_some_of_not_participating hs x)
-          · exact sys.searchCopy.emit_of_not_isTarget (fun h ↦ ht h.1) _
-      rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx, hemit]
-      exact congrArg _ (runFrom_eq_self hd hb xs (some x) (by simpa using h.2))
-    · rw [sys.pattern.tier_cons_of_not_onTier hx] at h
-      rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx]
-      exact congrArg _ (runFrom_eq_self hd hb xs a? h)
+/-- Without a default and with blockers that do not undergo, a segment compatible with the one
+before it is output unchanged. -/
+theorem emit_some_eq_self_of_compatible (hd : sys.default = none)
+    (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) {a x : α}
+    (h : sys.pattern.Compatible a x) : sys.searchCopy.emit (some a) x = x := by
+  by_cases ht : sys.IsTarget x
+  · by_cases hs : sys.pattern.participation a = .participating
+    · rcases h with hicy | hop | hval
+      · rw [hicy] at hs; cases hs
+      · exact absurd ht (hb x hop)
+      · rcases hv : sys.pattern.value a with _ | v
+        · exact sys.searchCopy.emit_of_found_eq_none hd
+            (by rw [sys.found_some_of_participating hs, hv])
+        · exact sys.searchCopy.emit_eq_self
+            (by rw [sys.found_some_of_participating hs, hv]) (hval ▸ hv)
+    · exact sys.searchCopy.emit_of_found_eq_none hd (sys.found_some_of_not_participating hs x)
+  · exact sys.searchCopy.emit_of_not_isTarget (fun h ↦ ht h.1) _
 
 /-- A harmonic word is a fixed point of the run, provided there is no default and blockers
 do not undergo. -/
@@ -230,8 +216,8 @@ theorem apply_eq_self_of_harmonic (hd : sys.default = none)
     (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) {w : List α}
     (h : sys.pattern.Harmonic w) : sys.searchCopy.apply w = w := by
   rw [sys.pattern.harmonic_iff_isChain_orient] at h
-  rw [SearchCopy.apply_eq_self_iff, searchCopy_direction]
-  exact sys.runFrom_eq_self hd hb _ none h
+  rw [sys.searchCopy.apply_eq_self_iff_isChain (fun _ h ↦ h.2) hd]
+  exact h.imp fun _ _ ↦ sys.emit_some_eq_self_of_compatible hd hb
 
 /-- A system is saturated when every visible segment is a participating target with a value;
 on such a system the run decides the surface language. -/
@@ -239,43 +225,34 @@ def Saturated : Prop :=
   ∀ s, sys.pattern.OnTier s →
     sys.IsTarget s ∧ sys.pattern.participation s = .participating ∧ (sys.pattern.value s).isSome
 
-private theorem harmonic_of_runFrom_eq_self (hs : sys.Saturated) :
-    ∀ (w : List α) (a? : Option α), (∀ a ∈ a?, sys.pattern.OnTier a) →
-      sys.searchCopy.toMealy.runFrom a? w = w →
-        (a?.toList ++ sys.pattern.tier w).IsChain sys.pattern.Compatible
-  | [], none, _, _ => List.isChain_nil
-  | [], some _, _, _ => List.isChain_singleton _
-  | x :: xs, a?, ha, h => by
-    by_cases hx : sys.pattern.OnTier x
-    · rw [sys.searchCopy.toMealy_runFrom_cons_of_tier hx] at h
-      obtain ⟨hemit, hrest⟩ := List.cons.inj h
-      rw [hemit] at hrest
-      have ih := harmonic_of_runFrom_eq_self hs xs (some x)
-        (fun _ h ↦ Option.mem_some_iff.mp h ▸ hx) hrest
-      rw [sys.pattern.tier_cons_of_onTier hx, isChain_toList_append_cons]
-      refine ⟨fun a ha' ↦ ?_, by simpa using ih⟩
-      obtain ⟨_, hpa, hv⟩ := hs a (ha a ha')
-      obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hv
-      rw [Option.mem_def] at ha'
-      subst ha'
-      rw [sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
-        (by rw [sys.found_some_of_participating hpa, hv])] at hemit
-      have hvx : sys.pattern.value x = some v := by
-        have := sys.value_write v x (hs x hx).1; rwa [hemit] at this
-      exact Or.inr (Or.inr (hv.trans hvx.symm))
-    · rw [sys.searchCopy.toMealy_runFrom_cons_of_not_tier hx, sys.emit_of_not_onTier hx] at h
-      rw [sys.pattern.tier_cons_of_not_onTier hx]
-      exact harmonic_of_runFrom_eq_self hs xs a? ha (List.cons.inj h).2
+theorem Saturated.not_isTarget_of_opaque {sys : System α} (hs : sys.Saturated) {s : α}
+    (h : sys.pattern.participation s = .opaque) : ¬ sys.IsTarget s := by
+  have := (hs s (by simp [Pattern.OnTier, h])).2.1
+  rw [h] at this
+  cases this
+
+/-- On a saturated system a visible segment output unchanged after a visible segment is
+compatible with it. -/
+theorem compatible_of_emit_some_eq_self (hs : sys.Saturated) {a x : α}
+    (ha : sys.pattern.OnTier a) (hx : sys.pattern.OnTier x)
+    (h : sys.searchCopy.emit (some a) x = x) : sys.pattern.Compatible a x := by
+  obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp (hs a ha).2.2
+  rw [sys.emit_eq_write_of_found_eq_some (hs x hx).1 hx
+    (by rw [sys.found_some_of_participating (hs a ha).2.1, hv])] at h
+  have hvx : sys.pattern.value x = some v := by
+    have := sys.value_write v x (hs x hx).1; rwa [h] at this
+  exact .inr (.inr (hv.trans hvx.symm))
 
 /-- On a saturated system without a default the harmonic words are exactly the fixed points
 of the run. -/
 theorem harmonic_iff_apply_eq_self (hs : sys.Saturated) (hd : sys.default = none)
-    (hb : ∀ s, sys.pattern.participation s = .opaque → ¬ sys.IsTarget s) (w : List α) :
-    sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w :=
-  ⟨sys.apply_eq_self_of_harmonic hd hb, fun h ↦ by
-    rw [SearchCopy.apply_eq_self_iff, searchCopy_direction] at h
-    rw [sys.pattern.harmonic_iff_isChain_orient]
-    exact sys.harmonic_of_runFrom_eq_self hs _ none (fun _ h ↦ by cases h) h⟩
+    (w : List α) : sys.pattern.Harmonic w ↔ sys.searchCopy.apply w = w := by
+  rw [sys.pattern.harmonic_iff_isChain_orient,
+    sys.searchCopy.apply_eq_self_iff_isChain (fun _ h ↦ h.2) hd]
+  exact List.IsChain.iff_of_mem_imp fun a b ha hb ↦
+    ⟨sys.emit_some_eq_self_of_compatible hd fun _ ↦ hs.not_isTarget_of_opaque,
+      sys.compatible_of_emit_some_eq_self hs (of_decide_eq_true (List.mem_filter.1 ha).2)
+        (of_decide_eq_true (List.mem_filter.1 hb).2)⟩
 
 private theorem runFrom_some_eq_map (hs : sys.Saturated) (hw : sys.searchCopy.PreservesTier)
     (v : Bool) : ∀ (w : List α) (a : α), sys.pattern.OnTier a → sys.pattern.value a = some v →

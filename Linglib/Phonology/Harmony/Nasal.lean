@@ -115,7 +115,10 @@ nasal follows a nasal trigger or target. -/
 theorem nasalSpread_apply_eq_self_iff (w : List Segment) :
     (nasalSpread IsTrigger IsTarget d).apply w = w ↔ (d.orient w).IsChain fun a s ↦
       ¬ (IsNasalSource IsTrigger IsTarget a ∧ IsTarget s ∧ s .nasal ≠ some true) := by
-  rw [SearchCopy.apply_eq_self_iff_isChain _ (fun _ ↦ trivial) rfl]
+  set r := nasalSpread IsTrigger IsTarget d
+  have h : (d.orient w).filter (r.tier ·) = d.orient w :=
+    List.filter_eq_self.2 fun _ _ ↦ decide_eq_true trivial
+  rw [r.apply_eq_self_iff_isChain (fun _ _ ↦ trivial) rfl, show r.direction = d from rfl, h]
   exact List.IsChain.iff fun a s ↦ nasalSpread_emit_eq_self_iff a s
 
 /-- A harmony without targets changes no word. -/
