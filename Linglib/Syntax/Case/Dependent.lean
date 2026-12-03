@@ -69,17 +69,7 @@ def Rules.ofAlignment : Alignment.AlignmentType → Rules
 /-- The dependent rules: the high case for an NP with a caseless NP below it, otherwise the low
     case for one with a caseless NP above it; an NP in both positions takes the high case. -/
 def Rules.dependent (r : Rules) : CaseRule (Case × Mechanism) := fun a b ↦
-  ((if 0 < b then r.high else none).or (if 0 < a then r.low else none)).map (·, .dependent)
-
-theorem Rules.dependent_eq_downward {r : Rules} (h : r.high = none) :
-    r.dependent = downward (r.low.map (·, .dependent)) := by
-  funext a b
-  by_cases ha : 0 < a <;> simp [Rules.dependent, downward, h, ha]
-
-theorem Rules.dependent_eq_upward {r : Rules} (h : r.low = none) :
-    r.dependent = upward (r.high.map (·, .dependent)) := by
-  funext a b
-  by_cases hb : 0 < b <;> simp [Rules.dependent, upward, h, hb]
+  ((upward r.high a b).or (downward r.low a b)).map (·, .dependent)
 
 /-- The elsewhere case, whatever surrounds the NP. -/
 def Rules.elsewhere (r : Rules) : CaseRule (Case × Mechanism) :=
@@ -94,11 +84,6 @@ section Pass
 
 variable [DecidableEq ι] (lt : ι → ι → Prop) [DecidableRel lt]
 
-/-- One domain: the hierarchy as one pass. -/
-def Rules.pass (r : Rules) (D : Finset ι) (s : ι → FeatureSlot (Case × Mechanism)) :
-    ι → FeatureSlot (Case × Mechanism) :=
-  r.toCaseRule.pass lt D s
-
 variable {lt} {r : Rules} {D : Finset ι} {s : ι → FeatureSlot (Case × Mechanism)} {x y : ι}
   {c : Case}
 
@@ -106,13 +91,8 @@ variable {lt} {r : Rules} {D : Finset ι} {s : ι → FeatureSlot (Case × Mecha
 
 /-- The hierarchy as one pass is the dependent rules, then the elsewhere case. -/
 theorem Rules.elsewhere_pass_dependent_pass :
-    r.elsewhere.pass lt D (r.dependent.pass lt D s) = r.pass lt D s :=
+    r.elsewhere.pass lt D (r.dependent.pass lt D s) = r.toCaseRule.pass lt D s :=
   pass_const_pass r.dependent _ D s
-
-/-- Lexical case is kept, so it bleeds the dependent rules. -/
-theorem Rules.pass_of_valued {v : Case × Mechanism} (hs : s x = .valued v) :
-    r.pass lt D s x = .valued v :=
-  CaseRule.pass_of_valued hs
 
 /-! ### What the dependent rules do -/
 
@@ -140,7 +120,7 @@ theorem Rules.dependent_pass_low (hx : x ∈ D) (hs : s x = .unvalued) (hy : y �
       simp [this]
   have ha := card_filter_pos (P := (lt · x)) hy hyx
   rw [pass_of_mem hx hs, Rules.dependent]
-  simp only [hn, Option.none_or, ite_eq_left ha, hc]
+  simp only [upward_apply, downward_apply, hn, Option.none_or, ite_eq_left ha, hc]
   rfl
 
 /-- A caseless NP alone in its domain is untouched by the dependent rules. -/
@@ -152,34 +132,6 @@ theorem Rules.dependent_pass_alone (hx : x ∈ D) (hs : s x = .unvalued)
     Finset.filter_eq_empty_iff.2 fun z hz ↦ (halone z hz).1
   rw [pass_of_mem hx hs, ha, hb]
   simp [Rules.dependent]
-
-/-! ### Domains of any size without a high case -/
-
-/-- A caseless NP below another caseless NP, with none below it that the high rule could mark it
-for, takes the low case. -/
-theorem Rules.pass_low (hx : x ∈ D) (hs : s x = .unvalued) (hy : y ∈ caseless D s) (hyx : lt y x)
-    (hhigh : r.high = none ∨ ∀ z ∈ caseless D s, ¬ lt x z) (hc : r.low = some c) :
-    r.pass lt D s x = .valued (c, .dependent) := by
-  rw [← Rules.elsewhere_pass_dependent_pass]
-  exact CaseRule.pass_of_valued (Rules.dependent_pass_low hx hs hy hyx hhigh hc)
-
-/-- The highest caseless NP, with none below it that the high rule could mark it for, takes the
-elsewhere case. -/
-theorem Rules.pass_unmarked (hx : x ∈ D) (hs : s x = .unvalued)
-    (hi : ∀ z ∈ caseless D s, ¬ lt z x) (hhigh : r.high = none ∨ ∀ z ∈ caseless D s, ¬ lt x z)
-    (hc : r.unmarked = some c) : r.pass lt D s x = .valued (c, .unmarked) := by
-  have ha : (caseless D s).filter (lt · x) = ∅ := Finset.filter_eq_empty_iff.2 hi
-  have hn : (if 0 < ((caseless D s).filter (lt x ·)).card then r.high else none) = none := by
-    rcases hhigh with h | h
-    · simp [h]
-    · have : (caseless D s).filter (lt x ·) = ∅ := Finset.filter_eq_empty_iff.2 fun z hz ↦ h z hz
-      simp [this]
-  have hd : r.dependent.pass lt D s x = .unvalued := by
-    rw [pass_of_mem hx hs, ha]
-    simp only [Rules.dependent, hn, Option.none_or]
-    simp
-  rw [← Rules.elsewhere_pass_dependent_pass, pass_of_mem hx hd, Rules.elsewhere, hc]
-  rfl
 
 /-- Rules with no dependent case leave the state as it is. -/
 theorem Rules.dependent_pass_of_eq_none (hh : r.high = none) (hl : r.low = none)
@@ -203,7 +155,7 @@ variable [DecidableEq ι]
     head has valued: the dependent rules, then the elsewhere case. -/
 def Rules.assign (r : Rules) (lex : ι → Option Case) (xs : List ι) :
     ι → FeatureSlot (Case × Mechanism) :=
-  r.pass (xs.idxOf ⁻¹'o (· < ·)) xs.toFinset (lexical fun x ↦ .offer (lex x))
+  r.toCaseRule.pass (xs.idxOf ⁻¹'o (· < ·)) xs.toFinset (lexical fun x ↦ .offer (lex x))
 
 /-- An NP a lexical head has valued keeps its case. -/
 theorem Rules.assign_of_lexical (r : Rules) {lex : ι → Option Case} (xs : List ι) {x : ι}
@@ -216,7 +168,7 @@ theorem Rules.assign_getElem (r : Rules) {lex : ι → Option Case} {xs : List �
     {i : ℕ} (hi : i < xs.length) (hl : lex xs[i] = none) : r.assign lex xs xs[i] =
       .offer (r.toCaseRule ((xs.take i).countP fun y ↦ lex y = none)
         ((xs.drop (i + 1)).countP fun y ↦ lex y = none)) := by
-  rw [Rules.assign, Rules.pass, pass_getElem _ hxs.pairwise_idxOf_lt hi (by simp [lexical, hl])]
+  rw [Rules.assign, pass_getElem _ hxs.pairwise_idxOf_lt hi (by simp [lexical, hl])]
   simp [lexical]
 
 /-- The valuation of an NP no dependent rule reaches: its lexical case, or the elsewhere case. -/
@@ -226,11 +178,11 @@ def Rules.alone (r : Rules) (l : Option Case) : Option (Case × Mechanism) :=
 /-- A sole NP is never reached by a dependent rule. -/
 theorem Rules.assign_singleton (r : Rules) (lex : ι → Option Case) (x : ι) :
     r.assign lex [x] x = .offer (r.alone (lex x)) := by
-  obtain ⟨hi, lo, un⟩ := r
-  cases hx : lex x <;> cases hi <;> cases lo <;> cases un <;>
-    simp [Rules.assign, Rules.pass, Rules.toCaseRule, CaseRule.pass, Rules.dependent,
-      Rules.elsewhere, Rules.alone,
-      lexical, hx, caseless, Finset.filter_singleton, Order.Preimage]
+  cases hx : lex x with
+  | some c => simp [r.assign_of_lexical [x] hx, Rules.alone]
+  | none =>
+    simpa [Rules.toCaseRule, Rules.dependent, Rules.elsewhere, Rules.alone] using
+      r.assign_getElem (xs := [x]) (List.nodup_singleton x) (i := 0) (by simp) hx
 
 /-- Of two NPs the dependent rules reach both or neither: when neither has lexical case, the
     higher takes the high case and the lower the low case, where the rules have one. -/
@@ -241,13 +193,20 @@ theorem Rules.assign_pair (r : Rules) (lex : ι → Option Case) {x y : ι} (hxy
       r.assign lex [x, y] y =
         .offer (if lex x = none ∧ lex y = none
           then (r.low.map (·, .dependent)).or (r.alone (lex y)) else r.alone (lex y)) := by
-  obtain ⟨hi, lo, un⟩ := r
-  have hyx : y ≠ x := hxy.symm
-  cases hx : lex x <;> cases hy : lex y <;> cases hi <;> cases lo <;> cases un <;>
-    simp [Rules.assign, Rules.pass, Rules.toCaseRule, CaseRule.pass, Rules.dependent,
-      Rules.elsewhere, Rules.alone,
-      lexical, hx, hy, hxy, hyx, caseless, Finset.filter_insert, Finset.filter_singleton,
-      List.idxOf_cons, Finset.filter_true_of_mem, Order.Preimage]
+  have hnd : [x, y].Nodup := by simp [hxy]
+  refine ⟨?_, ?_⟩
+  · cases hx : lex x with
+    | some c => simp [r.assign_of_lexical [x, y] hx, Rules.alone]
+    | none =>
+      have h := r.assign_getElem hnd (i := 0) (by simp) hx
+      cases hy : lex y <;>
+        simpa [Rules.toCaseRule, Rules.dependent, Rules.elsewhere, Rules.alone, hy] using h
+  · cases hy : lex y with
+    | some c => simp [r.assign_of_lexical [x, y] hy, Rules.alone]
+    | none =>
+      have h := r.assign_getElem hnd (i := 1) (by simp) hy
+      cases hx : lex x <;>
+        simpa [Rules.toCaseRule, Rules.dependent, Rules.elsewhere, Rules.alone, hx] using h
 
 end Assign
 

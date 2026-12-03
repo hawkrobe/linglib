@@ -174,6 +174,12 @@ def downward (o : Option κ) : CaseRule κ := fun a _ ↦ if 0 < a then o else n
 assigned upward of [marantz-1991]. -/
 def upward (o : Option κ) : CaseRule κ := fun _ b ↦ if 0 < b then o else none
 
+@[simp] theorem downward_apply (o : Option κ) (a b : ℕ) :
+    downward o a b = if 0 < a then o else none := rfl
+
+@[simp] theorem upward_apply (o : Option κ) (a b : ℕ) :
+    upward o a b = if 0 < b then o else none := rfl
+
 /-- The marking a rule gives the core roles, three of its cells: S alone in its domain, and A above
 P in theirs. -/
 def marking (r : CaseRule κ) : ArgumentRole → Option κ
