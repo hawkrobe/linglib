@@ -2,7 +2,7 @@ module
 
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Logic.Trivalent.Powerset
+public import Linglib.Logic.Trivalent.Regular
 public import Linglib.Semantics.Quantifier.NumberTree.DependsOn
 public import Linglib.Core.Logic.Function.DependsOn
 

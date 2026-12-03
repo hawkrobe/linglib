@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Trivalent.Connectives
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Semantics.Quantifier.Generic
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Data.Examples.KadmonLandman1993

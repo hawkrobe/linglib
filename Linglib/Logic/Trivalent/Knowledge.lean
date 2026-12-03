@@ -5,9 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.Connectives
+public import Linglib.Logic.Trivalent.Basic
 public import Linglib.Logic.Bilattice.Involution
-public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # The knowledge order on three-valued truth
@@ -17,10 +16,8 @@ They can also be ordered by how much they say. In the **knowledge order** undefi
 true and false, since it says nothing, and true and false are incomparable, since neither says more
 than the other. Kleene's negation and his strong conjunction and disjunction respect this order: a
 compound with better-informed parts is at least as well informed. This is Kleene's regularity
-condition. The Weak Kleene connectives are regular too, but they are not monotone for the truth
-order. The
-knowledge order has meets and a bottom but no top, since no value says both true and false; Belnap's
-four values add one, and Kleene's three are their consistent part.
+condition. The knowledge order has meets and a bottom but no top, since no value says both true and
+false; Belnap's four values add one, and Kleene's three are their consistent part.
 
 ## Main definitions
 
@@ -33,12 +30,6 @@ four values add one, and Kleene's three are their consistent part.
 * the `Negation Trivalent` instance, `Trivalent.inf_kLE_inf_left`, `Trivalent.sup_kLE_sup_left`: the
   Strong Kleene connectives are knowledge-monotone.
 * `Trivalent.kLE_ofProp_eq_true`: Bochvar's assertion operator only adds information.
-* `Trivalent.transplication_kLE`: transplication only removes it.
-* `Trivalent.meetWeak_not_truthMono`, `Trivalent.joinWeak_not_truthMono`: the Weak Kleene ones are
-  not truth-monotone.
-* `Trivalent.toKnow_supervaluation`: over a nonempty family, the supervaluation is the knowledge
-  meet of the classical values, so shrinking the family can only add information
-  (`Trivalent.supervaluation_kLE_supervaluation`).
 
 ## Implementation notes
 
@@ -143,58 +134,5 @@ is defined, it is true just in case the proposition holds. -/
 theorem kLE_ofProp_iff {a : Trivalent} {P : Prop} [Decidable P] :
     a ≤ₖ ofProp P ↔ (a ≠ .undefined → (a = .true ↔ P)) := by
   rw [kLE_iff]; by_cases h : P <;> cases a <;> simp [h]
-
-/-- *φ* presupposing *π* carries at most the information of *φ*, so adding a presupposition only
-removes information. -/
-theorem transplication_kLE (a b : Trivalent) : transplication a b ≤ₖ b := by
-  cases a <;> first | exact kLE_refl b | exact undefined_kLE b
-
-/-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, yet the
-weak conjunction of undefined with false is undefined, which is not below the weak conjunction of
-true with false, namely false. So Weak Kleene conjunction is not the meet of the truth order. -/
-theorem meetWeak_not_truthMono :
-    ¬ ∀ a a' b : Trivalent, a ≤ a' → meetWeak a b ≤ meetWeak a' b :=
-  fun h ↦ absurd (h .undefined .true .false (by decide)) (by decide)
-
-/-- Weak Kleene disjunction is not monotone in the truth order either. -/
-theorem joinWeak_not_truthMono :
-    ¬ ∀ a a' b : Trivalent, a ≤ a' → joinWeak a b ≤ joinWeak a' b :=
-  fun h ↦ absurd (h .false .undefined .true (by decide)) (by decide)
-
-/-- Over a nonempty family, the supervaluation of a property is the meet, in the knowledge order, of
-the classical truth values the property has at the members. -/
-theorem toKnow_supervaluation {α : Type*} {s : Finset α} (P : α → Prop) [DecidablePred P]
-    (hs : s.Nonempty) :
-    toKnow (supervaluation s P) = s.inf' hs fun a ↦ toKnow (ofProp (P a)) := by
-  cases h : supervaluation s P
-  · have := ((supervaluation_eq_false_iff ..).1 h).2
-    rw [Finset.inf'_congr hs rfl fun a ha ↦ by rw [ofProp_congr (iff_false_intro (this a ha)),
-      ofProp_false], Finset.inf'_const]
-  · obtain ⟨⟨a, ha, hp⟩, b, hb, hn⟩ := (supervaluation_eq_undefined_iff ..).1 h
-    refine (le_bot_iff.1 ?_).symm
-    calc s.inf' hs (fun a ↦ toKnow (ofProp (P a)))
-        ≤ toKnow (ofProp (P a)) ⊓ toKnow (ofProp (P b)) :=
-          le_inf (Finset.inf'_le _ ha) (Finset.inf'_le _ hb)
-      _ = ⊥ := by rw [ofProp_congr (iff_true_intro hp), ofProp_congr (iff_false_intro hn)]; rfl
-  · have := (supervaluation_eq_true_iff ..).1 h
-    rw [Finset.inf'_congr hs rfl fun a ha ↦ by rw [ofProp_congr (iff_true_intro (this a ha)),
-      ofProp_true], Finset.inf'_const]
-
-/-- Over a nonempty family, a value is below the supervaluation in the knowledge order exactly when
-it is below the classical value at every member. -/
-theorem kLE_supervaluation_iff {α : Type*} {s : Finset α} {P : α → Prop} [DecidablePred P]
-    (hs : s.Nonempty) {x : Trivalent} :
-    x ≤ₖ supervaluation s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
-  rw [kLE_def, toKnow_supervaluation P hs, Finset.le_inf'_iff]
-  rfl
-
-/-- Shrinking a family to a nonempty subfamily can only add information to a supervaluation. The
-subfamily must be nonempty, since the empty family counts as true by convention, and a larger family
-none of whose members has the property is false. -/
-theorem supervaluation_kLE_supervaluation {α : Type*} {s t : Finset α} (P : α → Prop)
-    [DecidablePred P] (h : s ⊆ t) (hs : s.Nonempty) :
-    supervaluation t P ≤ₖ supervaluation s P := by
-  rw [kLE_def, toKnow_supervaluation P hs, toKnow_supervaluation P (hs.mono h)]
-  exact Finset.inf'_mono _ h hs
 
 end Trivalent

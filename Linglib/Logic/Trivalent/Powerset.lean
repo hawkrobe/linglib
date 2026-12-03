@@ -5,8 +5,7 @@ Authors: Patrick Elliott
 -/
 module
 
-public import Linglib.Logic.Trivalent.Knowledge
-public import Mathlib.Data.Finset.NAry
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Data.Fintype.Powerset
 
 /-!
@@ -17,33 +16,20 @@ only false, and undefined both. A classical value is left open by a truth value 
 least as much, so the knowledge order is reverse inclusion of these sets, and a truth value is the
 supervaluation of the classical values it leaves open.
 
-The strong extension of a Boolean operation is its supervaluation over the classical values its
-arguments leave open. It agrees with the operation on classical values, it is regular, that is,
-monotone for the knowledge order, and every regular operation that agrees with the Boolean one says
-at most as much. Kleene's strong tables are the strong extensions of the classical ones, and his
-weak conjunction and disjunction are the strong extension of no Boolean operation.
-
 ## Main definitions
 
 * `Trivalent.toFinset`: the set of classical values a truth value leaves open.
 * `Trivalent.orderIsoNonemptyFinset`: the truth values in the knowledge order are the nonempty sets
   of classical values under reverse inclusion.
-* `Trivalent.strongExtension₂`: the strong extension of a binary Boolean operation.
 
 ## Main results
 
+* `Trivalent.mem_toFinset`: a classical value is left open exactly when it says at least as much.
 * `Trivalent.toFinset_supervaluation`: over a nonempty family, the supervaluation leaves open the
   classical values taken on the family.
-* `Trivalent.kLE_strongExtension₂`: the strong extension is the greatest regular extension.
-* `Trivalent.strongExtension₂_and`, `Trivalent.strongExtension₂_or`,
-  `Trivalent.strongExtension₂_imp`, `Trivalent.strongExtension₂_beq`: the Strong Kleene
-  connectives are the strong extensions of `&&`, `||`, the material conditional and `==`.
-* `Trivalent.meetWeak_kLE_inf`, `Trivalent.joinWeak_kLE_sup`: the Weak Kleene connectives say at
-  most what the strong ones do.
 
 ## References
 
-* [kleene-1952]
 * [van-fraassen-1966]
 -/
 
@@ -131,95 +117,5 @@ def orderIsoNonemptyFinset : Know Trivalent ≃o {s : Finset Bool // s.Nonempty}
 
 @[simp] theorem coe_orderIsoNonemptyFinset (a : Know Trivalent) :
     (orderIsoNonemptyFinset a).ofDual.1 = toFinset (ofKnow a) := rfl
-
-/-! ### Strong extensions -/
-
-section StrongExtension
-
-variable {f : Bool → Bool → Bool} {a a' b b' : Trivalent}
-
-/-- The **strong extension** of a binary Boolean operation is its supervaluation over the classical
-values its arguments leave open: true or false where every way of settling the arguments gives that
-value, and undefined otherwise. -/
-def strongExtension₂ (f : Bool → Bool → Bool) (a b : Trivalent) : Trivalent :=
-  supervaluation (toFinset a ×ˢ toFinset b) fun p ↦ f p.1 p.2
-
-/-- The strong extension leaves open the values of the operation on the classical values its
-arguments leave open. -/
-theorem toFinset_strongExtension₂ (f : Bool → Bool → Bool) (a b : Trivalent) :
-    toFinset (strongExtension₂ f a b) = Finset.image₂ f (toFinset a) (toFinset b) := by
-  rw [strongExtension₂,
-    toFinset_supervaluation _ ((toFinset_nonempty a).product (toFinset_nonempty b))]
-  simp [Finset.image₂, Function.uncurry_def]
-
-/-- The strong extension agrees with the operation on classical values. -/
-@[simp] theorem strongExtension₂_ofProp (f : Bool → Bool → Bool) (P Q : Prop) [Decidable P]
-    [Decidable Q] :
-    strongExtension₂ f (ofProp P) (ofProp Q) = ofProp (f (decide P) (decide Q)) := by
-  simp [strongExtension₂]
-
-/-- The strong extension is regular: more information about the arguments gives more information
-about the value. -/
-theorem strongExtension₂_kLE_strongExtension₂ (f : Bool → Bool → Bool) (ha : a ≤ₖ a')
-    (hb : b ≤ₖ b') : strongExtension₂ f a b ≤ₖ strongExtension₂ f a' b' :=
-  supervaluation_kLE_supervaluation _
-    (Finset.product_subset_product (kLE_iff_toFinset_subset.1 ha) (kLE_iff_toFinset_subset.1 hb))
-    ((toFinset_nonempty a').product (toFinset_nonempty b'))
-
-/-- The strong extension is the greatest regular extension: a regular operation that agrees with a
-Boolean operation on classical values has the strong extension's value wherever it is defined.
-This is the sense in which [kleene-1952] calls the strong tables the strongest regular extensions
-of the classical ones. -/
-theorem kLE_strongExtension₂ {g : Trivalent → Trivalent → Trivalent}
-    (hg : ∀ ⦃a a' b b'⦄, a ≤ₖ a' → b ≤ₖ b' → g a b ≤ₖ g a' b')
-    (hf : ∀ x y : Bool, g (ofProp x) (ofProp y) = ofProp (f x y)) (a b : Trivalent) :
-    g a b ≤ₖ strongExtension₂ f a b := by
-  refine (kLE_supervaluation_iff ((toFinset_nonempty a).product (toFinset_nonempty b))).2
-    fun p hp ↦ ?_
-  rw [Finset.mem_product, mem_toFinset, mem_toFinset] at hp
-  exact hf p.1 p.2 ▸ hg hp.1 hp.2
-
-/-- Strong Kleene conjunction is the strong extension of `&&`. -/
-@[simp] theorem strongExtension₂_and (a b : Trivalent) :
-    strongExtension₂ (· && ·) a b = a ⊓ b := by
-  revert a b; decide
-
-/-- Strong Kleene disjunction is the strong extension of `||`. -/
-@[simp] theorem strongExtension₂_or (a b : Trivalent) :
-    strongExtension₂ (· || ·) a b = a ⊔ b := by
-  revert a b; decide
-
-/-- The Strong Kleene conditional is the strong extension of the material conditional. -/
-@[simp] theorem strongExtension₂_imp (a b : Trivalent) :
-    strongExtension₂ (fun x y ↦ !x || y) a b = aᶜ ⊔ b := by
-  revert a b; decide
-
-/-- The Strong Kleene biconditional is the strong extension of `==`. -/
-@[simp] theorem strongExtension₂_beq (a b : Trivalent) :
-    strongExtension₂ (· == ·) a b = (aᶜ ⊔ b) ⊓ (a ⊔ bᶜ) := by
-  revert a b; decide
-
-/-- Weak Kleene conjunction is a regular extension of `&&`, so it says at most what the strong
-conjunction does. -/
-theorem meetWeak_kLE_inf (a b : Trivalent) : meetWeak a b ≤ₖ a ⊓ b :=
-  strongExtension₂_and a b ▸ kLE_strongExtension₂ (by decide) (by decide) a b
-
-/-- Weak Kleene disjunction is a regular extension of `||`, so it says at most what the strong
-disjunction does. -/
-theorem joinWeak_kLE_sup (a b : Trivalent) : joinWeak a b ≤ₖ a ⊔ b :=
-  strongExtension₂_or a b ▸ kLE_strongExtension₂ (by decide) (by decide) a b
-
-/-- Weak Kleene conjunction is the strong extension of no Boolean operation, since an undefined
-operand makes it undefined even where every way of settling the operand gives the same value. -/
-theorem meetWeak_ne_strongExtension₂ (f : Bool → Bool → Bool) :
-    meetWeak ≠ strongExtension₂ f := by
-  revert f; decide
-
-/-- Weak Kleene disjunction is the strong extension of no Boolean operation. -/
-theorem joinWeak_ne_strongExtension₂ (f : Bool → Bool → Bool) :
-    joinWeak ≠ strongExtension₂ f := by
-  revert f; decide
-
-end StrongExtension
 
 end Trivalent

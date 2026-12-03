@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Bilattice.Guard
-public import Linglib.Logic.Trivalent.Knowledge
+public import Linglib.Logic.Trivalent.Connectives
 public import Mathlib.Order.Hom.BoundedLattice
 
 /-!

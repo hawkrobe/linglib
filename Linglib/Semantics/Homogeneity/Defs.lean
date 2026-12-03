@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Trivalent.Proposition
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Order.SetNotation
 
 /-!

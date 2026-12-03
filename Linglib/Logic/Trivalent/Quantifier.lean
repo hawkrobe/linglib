@@ -6,6 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Proposition
+public import Linglib.Logic.Trivalent.Supervaluation
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Trivalent quantifiers
@@ -35,8 +37,6 @@ and is regular when it is monotone for the knowledge order.
 * `Trivalent.forallWeak`, `Trivalent.existsWeak`: the Weak Kleene quantifiers.
 * `Trivalent.forallStrong`, `Trivalent.existsStrong`: the Strong Kleene quantifiers.
 * `Trivalent.forallHaug`, `Trivalent.existsHaug`: Haug's quantifiers.
-* `Trivalent.IsExtensionOf`, `Trivalent.IsRegular`: a three-valued quantifier extends a classical
-  one, and is regular.
 
 ## Main results
 
@@ -46,6 +46,9 @@ and is regular when it is monotone for the knowledge order.
   with the same definedness condition.
 * `Trivalent.existsHaug_meetWeak_presuppose`: under Haug's existential a presupposition projects
   as an existentially quantified presupposition.
+* `Trivalent.forallStrong_eq_supervaluation`, `Trivalent.existsStrong_eq_supervaluation`: the
+  Strong Kleene quantifiers are supervaluations over the readings of their instances, each at a
+  standard of its own.
 
 ## Implementation notes
 
@@ -384,23 +387,60 @@ theorem existsHaug_meetWeak_presuppose {φ ψ : W → Trivalent} (hφ : IsBivale
   · simp only [existsHaug_eq_true_iff, meetWeak_eq_true_iff, sup_undefined_eq_true_iff]
     exact ⟨fun ⟨w, h⟩ => ⟨⟨w, h.1⟩, w, h⟩, fun h => h.2⟩
 
-/-! ### Regular extensions of a quantifier -/
+/-! ### Strong Kleene quantifiers as supervaluations -/
 
-section Regular
+section Supervaluation
 
-variable {U : Type*}
+variable {α ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → Finset α} (R : ι → α → Prop)
+  [∀ i, DecidablePred (R i)]
 
-open Classical in
-/-- A trivalent quantifier is an extension of `Q` when it has the value of `Q` at every classical
-predicate. -/
-def IsExtensionOf (Q : Set U → Prop) (T : (U → Trivalent) → Trivalent) : Prop :=
-  ∀ R : Set U, T (fun u ↦ ofProp (u ∈ R)) = ofProp (Q R)
+/-- Over the choice functions of nonempty families, the supervaluation of independent conditions
+on the choices, all holding, is the Strong Kleene universal over their supervaluations. -/
+theorem supervaluation_piFinset_forall (hS : ∀ i, (S i).Nonempty) :
+    supervaluation (Fintype.piFinset S) (fun c ↦ ∀ i, R i (c i)) =
+      Trivalent.forallStrong fun i ↦ supervaluation (S i) (R i) := by
+  choose c₀ hc₀ using hS
+  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
+  · simp only [supervaluation_eq_true_iff, Trivalent.forallStrong_eq_true_iff,
+      Fintype.mem_piFinset]
+    refine ⟨fun h i a ha ↦ ?_, fun h c hc i ↦ h i (c i) (hc i)⟩
+    simpa using h (Function.update c₀ i a) (fun j ↦ by
+      rcases eq_or_ne j i with rfl | hj <;> simp [*]) i
+  · simp only [supervaluation_eq_false_iff, Trivalent.forallStrong_eq_false_iff,
+      Fintype.mem_piFinset, Fintype.piFinset_nonempty, not_forall]
+    refine ⟨fun ⟨_, h⟩ ↦ ?_, fun ⟨i, hi, h⟩ ↦ ⟨fun j ↦ ⟨c₀ j, hc₀ j⟩, fun c hc ↦ ⟨i, h _ (hc i)⟩⟩⟩
+    by_contra! hc
+    choose c hcS hcR using fun i ↦ hc i ⟨c₀ i, hc₀ i⟩
+    obtain ⟨i, hi⟩ := h c hcS
+    exact hi (hcR i)
 
-/-- A trivalent quantifier is regular when more information about its argument gives more
-information about its value ([kleene-1952]). -/
-def IsRegular (T : (U → Trivalent) → Trivalent) : Prop :=
-  ∀ ⦃A A' : U → Trivalent⦄, (∀ u, A u ≤ₖ A' u) → T A ≤ₖ T A'
+/-- Over the choice functions of nonempty families, the supervaluation of independent conditions
+on the choices, one holding, is the Strong Kleene existential over their supervaluations. -/
+theorem supervaluation_piFinset_exists (hS : ∀ i, (S i).Nonempty) :
+    supervaluation (Fintype.piFinset S) (fun c ↦ ∃ i, R i (c i)) =
+      Trivalent.existsStrong fun i ↦ supervaluation (S i) (R i) := by
+  have h : (fun i ↦ supervaluation (S i) (R i)) = fun i ↦ (supervaluation (S i) (¬R i ·))ᶜ :=
+    funext fun i ↦ by rw [supervaluation_not _ (hS i), compl_compl]
+  rw [h, ← Trivalent.compl_forallStrong, ← supervaluation_piFinset_forall _ hS,
+    ← supervaluation_not _ (Fintype.piFinset_nonempty.2 hS)]
+  exact supervaluation_congr fun _ _ ↦ by simp [not_forall_not]
 
-end Regular
+/-- The Strong Kleene universal is the supervaluation over the readings of its instances, each
+at a standard of its own. -/
+theorem forallStrong_eq_supervaluation (p : ι → Trivalent) :
+    forallStrong p = supervaluation Finset.univ fun c : ι → Designation ↦
+      ∀ i, (c i).threshold ≤ p i := by
+  simpa using (supervaluation_piFinset_forall (S := fun _ ↦ Finset.univ)
+    (fun i (d : Designation) ↦ d.threshold ≤ p i) fun _ ↦ Finset.univ_nonempty).symm
+
+/-- The Strong Kleene existential is the supervaluation over the readings of its instances, each
+at a standard of its own. -/
+theorem existsStrong_eq_supervaluation (p : ι → Trivalent) :
+    existsStrong p = supervaluation Finset.univ fun c : ι → Designation ↦
+      ∃ i, (c i).threshold ≤ p i := by
+  simpa using (supervaluation_piFinset_exists (S := fun _ ↦ Finset.univ)
+    (fun i (d : Designation) ↦ d.threshold ≤ p i) fun _ ↦ Finset.univ_nonempty).symm
+
+end Supervaluation
 
 end Trivalent
