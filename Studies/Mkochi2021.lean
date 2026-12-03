@@ -24,13 +24,17 @@ as between two final-vowel suffixes and between two enclitics, so that the secon
 [only after a morph of one vowel](##exists_mem_optimal_second_iff_length_eq_one).
 That is the shape of the applicative before a final vowel once its liquid has deleted, where both
 morphs are a single vowel: the two elisions then violate the same constraints, and no ranking
-chooses between them.
+chooses between them. Read instead on its underlying form *el*, with the liquid deleted by both
+candidates, the applicative [loses its own vowel under every ranking](##optimal_marksWithLiquid),
+the opposite of the reported elision of the final vowel.
 
 ## Implementation notes
 
 * A juncture is a form segmented into morphs as they stand where the vowels meet. Before a final
   vowel the hiatus arises once the liquid of the applicative *el* has deleted, and the applicative
   is read as the vowel that remains, as the paper's intermediate forms segment it.
+  `marksWithLiquid` reads the same juncture on the underlying form, where the applicative is a
+  vowel and a liquid and each candidate deletes the liquid with one of the two vowels.
 * The rows record the junctures by the kinds of Casali's survey, at which the first vowel begins
   no morph, so the applicative before a final vowel is of none of them.
 * A root that ends in a high vowel resolves the hiatus by turning that vowel into a glide, a
@@ -40,9 +44,6 @@ chooses between them.
 
 * The paper's forms are not rows. PHOIBLE has no inventory of Malawian CiTonga from which to
   transcribe them, so the contexts of the examples are given by their shapes alone.
-* Read on its underlying form *el*, the vowel of the applicative begins its morph without being
-  the whole of it. The competing candidates then delete the liquid as well as a vowel, which the
-  theorems on single deletions do not cover.
 
 ## References
 
@@ -127,5 +128,58 @@ example (r : Ranking (Option Prominence)) :
   (optimal_of_bound_after (i := 0) (m₁ := (_, [V])) (m₂ := (_, [V])) (a := .affix)
     (a' := .affix) rfl rfl rfl (List.cons_ne_nil _ _) (List.cons_ne_nil _ _) rfl rfl r).trans
     (by simp)
+
+/-! ### The applicative on its underlying form -/
+
+/-- Casali's constraints on the two candidates for the applicative before a final vowel as in
+(11), each of which deletes the liquid that ends the `i`th morph together with one of the vowels
+on either side of it: the vowel that begins that morph, or the vowel of the next. -/
+def marksWithLiquid (ms : Segmentation Segment) (i : ℕ) : ElidedVowel → Option Prominence → ℕ :=
+  positionalMax (protects ms) fun e ↦
+    {match e with | .first => ms.start i | .second => ms.start (i + 1)} ∪ {ms.last i}
+
+/-- Where the applicative is a vowel and a liquid, after another morph and before a final vowel,
+every ranking of Casali's constraints deletes the vowel of the applicative with the liquid, and
+none the final vowel that (11) reports. The applicative's vowel begins a morph of two segments,
+and the final vowel is the whole of its morph. -/
+theorem optimal_marksWithLiquid (h₀ : ms[i]? = some m₀) (h₁ : ms[i + 1]? = some m₁)
+    (h₂ : ms[i + 1 + 1]? = some m₂) (hlen₁ : m₁.2.length = 2) (hlen₂ : m₂.2.length = 1)
+    (hl : m₁.1 = .bound .after a) (hr : m₂.1 = .bound .after a')
+    (r : Ranking (Option Prominence)) :
+    r.optimal (marksWithLiquid ms (i + 1)) {.first, .second} = {.first} := by
+  have hne₁ : m₁.2 ≠ [] := by rintro h; simp [h] at hlen₁
+  have hne₂ : m₂.2 ≠ [] := by rintro h; simp [h] at hlen₂
+  have hlast : ms.last (i + 1) = ms.start (i + 1) + 1 := by
+    rw [Segmentation.last, ms.start_succ h₁, hlen₁]; rfl
+  have hstart : ms.start (i + 1 + 1) = ms.start (i + 1) + 2 := by
+    rw [ms.start_succ h₁, hlen₁]
+  have hj : ms.JoinedAt .clitic (i + 1) :=
+    (Segmentation.joinedAt_succ_of_getElem? h₀ h₁).2
+      (.inr ⟨.after, by decide, a, a.le_clitic, hl⟩)
+  have hj' : ms.JoinedAt .clitic (i + 1 + 1) :=
+    (Segmentation.joinedAt_succ_of_getElem? h₁ h₂).2
+      (.inr ⟨.after, by decide, a', a'.le_clitic, hr⟩)
+  refine (optimal_positionalMax_union (P := protects ms) (D := {ms.last (i + 1)})
+    (del := fun e : ElidedVowel ↦
+      {match e with | .first => ms.start (i + 1) | .second => ms.start (i + 1 + 1)})
+    (by rintro (_ | _) - <;> simp [hlast, hstart]) r).trans ?_
+  refine optimal_eq_singleton_positionalMax_of_ssubset (P := protects ms) (c := ElidedVowel.first)
+    (d := ElidedVowel.second) (k := ms.start (i + 1)) (k' := ms.start (i + 1 + 1)) rfl rfl rfl ?_ r
+  rw [Set.ssubset_def]
+  simp [Set.subset_def, Option.forall, Prominence.forall, protects,
+    Segmentation.inRoot_start h₁ hne₁, Segmentation.beginsMorph_start h₁ hne₁,
+    Segmentation.isSole_start h₁ hne₁, Segmentation.beginsWordAt_start h₁ hne₁,
+    Segmentation.inRoot_start h₂ hne₂, Segmentation.beginsMorph_start h₂ hne₂,
+    Segmentation.isSole_start h₂ hne₂, Segmentation.beginsWordAt_start h₂ hne₂,
+    hlen₁, hlen₂, hl, hr, hj, hj']
+
+/-- The underlying form of (11), a root, the applicative as a vowel and a liquid, and a final
+vowel: the applicative's vowel is deleted under every ranking. -/
+example (r : Ranking (Option Prominence)) :
+    r.optimal (marksWithLiquid
+      [(.root, [C, V, C]), (.bound .after .affix, [V, C]), (.bound .after .affix, [V])] 1)
+      {.first, .second} = {.first} :=
+  optimal_marksWithLiquid (i := 0) (m₁ := (_, [V, C])) (m₂ := (_, [V])) (a := .affix)
+    (a' := .affix) rfl rfl rfl rfl rfl rfl rfl r
 
 end Mkochi2021

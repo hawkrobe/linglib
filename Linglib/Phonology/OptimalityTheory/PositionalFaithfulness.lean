@@ -15,6 +15,8 @@ Single deletions compete through the sets of constraints protecting their positi
 [One is optimal under some ranking exactly when its set is minimal among
 them](##exists_mem_optimal_positionalMax_iff), and [two are both optimal under a ranking exactly
 when the same constraints protect both positions](##optimal_eq_pair_positionalMax_iff).
+[A deletion that every candidate shares](##optimal_positionalMax_union) leaves the optimal
+candidates unchanged, so deletions that differ in one position compete as single deletions do.
 
 ## References
 
@@ -132,6 +134,21 @@ theorem optimal_eq_pair_positionalMax_iff (hcand : cands = {c, d}) (hc : del c =
   refine forall_congr' fun i ↦ ?_
   simp only [positionalMax_apply, hc, hd, Constraint.maxAt_singleton]
   split_ifs <;> simp_all
+
+omit [DecidableEq C] in
+theorem positionalMax_union_of_disjoint {D : Finset ℕ} (h : Disjoint (del c) D) :
+    positionalMax P (fun c ↦ del c ∪ D) c =
+      positionalMax P del c + fun i ↦ Constraint.maxAt (P i) D := by
+  funext i
+  simp only [positionalMax_apply, Pi.add_apply, Constraint.maxAt, Finset.filter_union]
+  exact Finset.card_union_of_disjoint (Finset.disjoint_filter_filter h)
+
+omit [DecidableEq C] in
+/-- A deletion that every candidate shares does not affect which candidates are optimal. -/
+theorem optimal_positionalMax_union {D : Finset ℕ} (h : ∀ c ∈ cands, Disjoint (del c) D)
+    (r : Ranking.Enumeration ι n) :
+    r.optimal (positionalMax P fun c ↦ del c ∪ D) cands = r.optimal (positionalMax P del) cands :=
+  Ranking.Enumeration.optimal_congr_add fun c hc ↦ positionalMax_union_of_disjoint (h c hc)
 
 variable [Fintype ι] (hn : Fintype.card ι = n)
 include hn
