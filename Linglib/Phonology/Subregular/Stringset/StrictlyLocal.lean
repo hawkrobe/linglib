@@ -51,6 +51,10 @@ members regenerate it (`Language.isStrictlyLocal_iff_language_image`).
   whose factors are licensed (`Language.SuffixSubstitutionClosed.mem_of_exists_infix`), the
   argument the word models of `Subregular.WordModel` share.
 
+* `List.kTestVector_eq_iff_setOf_infix_boundary`,
+  `Language.isLocallyTestable_iff_forall_setOf_infix_boundary`: two words have the same `k`-test
+  vector exactly when their padded forms have the same factors of length `k`, so a language is
+  locally `k`-testable exactly when membership depends only on those factors.
 * `Language.IsStrictlyLocal.toIsLocallyTestable`: `SL_k ⊆ LT_k`.
 * `Language.IsStrictlyLocal.isStarFree`: `SL_k ⊆ SF` over a finite alphabet.
 
@@ -269,17 +273,111 @@ theorem isStrictlyLocal_iff_suffixSubstitutionClosed {L : Language α} {k : ℕ}
     (hk : 2 ≤ k) : L.IsStrictlyLocal k ↔ L.SuffixSubstitutionClosed k :=
   ⟨IsStrictlyLocal.suffixSubstitutionClosed, fun hL ↦ hL.isStrictlyLocal hk⟩
 
-/-! ### Local testability -/
+/-! ### Local testability
 
-/-- A strictly `k`-local language is locally `k`-testable. Padding a word with boundary markers
-pulls it back from the words over the augmented alphabet whose factors of length `k` are all
-permitted, and that language is locally `k`-testable outright. -/
+The factors of length `k` of a word padded with `k - 1` boundary markers on each side carry the
+same information as its `k`-test vector: a factor that begins with a marker is a prefix of the
+word, one that ends with a marker is a suffix, and one with markers at both ends is the whole
+word. -/
+
+section KTestVector
+
+open List
+
+variable {u v : List α} {k : ℕ}
+
+private theorem setOf_infix_boundary_eq_of_kTestVector_eq
+    (h : u.kTestVector k = v.kTestVector k) :
+    {f | f <:+: boundary k u ∧ f.length = k} = {f | f <:+: boundary k v ∧ f.length = k} := by
+  have hm : (u.map some).kTestVector k = (v.map some).kTestVector k := by
+    rw [kTestVector_map, kTestVector_map, h]
+  exact congrArg (·.2.1) (kTestVector_append_congr
+    (kTestVector_append_congr (u := replicate (k - 1) none) rfl hm)
+    (v := replicate (k - 1) none) rfl)
+
+variable (h : {f | f <:+: boundary k u ∧ f.length = k} ⊆ {f | f <:+: boundary k v ∧ f.length = k})
+include h
+
+private theorem infix_of_setOf_infix_boundary_subset {f : List α} (hf : f <:+: u)
+    (hk : f.length = k) : f <:+: v :=
+  infix_of_map_some_infix_boundary
+    (h ⟨(hf.map some).trans (map_some_infix_boundary k u), by simpa⟩).1
+
+private theorem take_prefix_of_setOf_infix_boundary_subset (hu : k ≤ u.length + 1) :
+    u.take (k - 1) <+: v := by
+  obtain _ | _ | m := k
+  · simp
+  · simp
+  have hne : u.take (m + 1) ≠ [] := by
+    rw [ne_eq, take_eq_nil_iff]; rintro (h | rfl) <;> simp at h hu
+  refine prefix_of_cons_none_infix_boundary (k := m + 2) hne (h ⟨?_, by simp; omega⟩).1
+  refine ⟨replicate m none, (u.drop (m + 1)).map some ++ replicate (m + 1) none, ?_⟩
+  conv_rhs => rw [boundary, ← take_append_drop (m + 1) u]
+  simp [replicate_succ', append_assoc]
+  rw [← append_assoc, take_append_drop]
+
+private theorem eq_of_setOf_infix_boundary_subset (hu : u.length + 1 < k) : u = v := by
+  rcases eq_or_ne u [] with rfl | hne
+  · refine (eq_nil_of_replicate_none_infix_boundary (k := k) (by omega) (h ⟨?_, by simp⟩).1).symm
+    exact ⟨[], replicate (k - 2) none, by simp [boundary]; omega⟩
+  · obtain ⟨f, hf, hfk, hsf⟩ := exists_infix_length_eq (k := k)
+      (boundary_two_infix_boundary (k := k) (by omega) u) (by rw [length_boundary]; omega)
+      (by rw [length_boundary]; omega)
+    exact eq_of_boundary_two_infix_boundary hne (hsf.trans (h ⟨hf, hfk⟩).1)
+
+omit h
+
+private theorem take_eq_take_of_setOf_infix_boundary_eq
+    (h : {f | f <:+: boundary k u ∧ f.length = k} = {f | f <:+: boundary k v ∧ f.length = k}) :
+    u.take (k - 1) = v.take (k - 1) := by
+  rcases lt_or_ge (u.length + 1) k with hu | hu
+  · rw [eq_of_setOf_infix_boundary_subset h.subset hu]
+  rcases lt_or_ge (v.length + 1) k with hv | hv
+  · rw [eq_of_setOf_infix_boundary_subset h.superset hv]
+  · rw [prefix_iff_eq_take.1 (take_prefix_of_setOf_infix_boundary_subset h.subset hu),
+      length_take, min_eq_left (by omega)]
+
+/-- Two words have the same `k`-test vector exactly when their forms padded with `k - 1` boundary
+markers have the same factors of length `k`. -/
+theorem _root_.List.kTestVector_eq_iff_setOf_infix_boundary :
+    u.kTestVector k = v.kTestVector k ↔
+      {f | f <:+: boundary k u ∧ f.length = k} = {f | f <:+: boundary k v ∧ f.length = k} := by
+  refine ⟨setOf_infix_boundary_eq_of_kTestVector_eq, fun h ↦ ?_⟩
+  have hr : {f | f <:+: boundary k u.reverse ∧ f.length = k} =
+      {f | f <:+: boundary k v.reverse ∧ f.length = k} := Set.ext fun f ↦ by
+    have := Set.ext_iff.1 h f.reverse
+    simp only [Set.mem_ofPred_eq, List.length_reverse] at this
+    simp only [Set.mem_ofPred_eq, ← boundary_reverse]
+    rwa [← reverse_infix, List.reverse_reverse, ← reverse_infix (l₂ := boundary k v),
+      List.reverse_reverse] at this
+  refine Prod.ext (take_eq_take_of_setOf_infix_boundary_eq h) (Prod.ext
+    (Set.ext fun f ↦ and_congr_left fun hk ↦
+      ⟨fun hf ↦ infix_of_setOf_infix_boundary_subset h.subset hf hk,
+        fun hf ↦ infix_of_setOf_infix_boundary_subset h.superset hf hk⟩) ?_)
+  have := take_eq_take_of_setOf_infix_boundary_eq hr
+  rwa [← reverse_rtake, ← reverse_rtake, reverse_inj] at this
+
+end KTestVector
+
+/-- A language is locally `k`-testable exactly when membership of a word depends only on the
+factors of length `k` of its form padded with `k - 1` boundary markers on each side. -/
+theorem isLocallyTestable_iff_forall_setOf_infix_boundary {L : Language α} {k : ℕ} :
+    L.IsLocallyTestable k ↔ ∀ ⦃a b : List α⦄,
+      {f | f <:+: boundary k a ∧ f.length = k} = {f | f <:+: boundary k b ∧ f.length = k} →
+        (a ∈ L ↔ b ∈ L) :=
+  forall₂_congr fun _ _ ↦ imp_congr_left List.kTestVector_eq_iff_setOf_infix_boundary
+
+/-- A strictly `k`-local language is locally `k`-testable, since membership asks only whether the
+factors of the padded word are all permitted. -/
 theorem IsStrictlyLocal.toIsLocallyTestable {L : Language α} {k : ℕ} (h : L.IsStrictlyLocal k) :
     L.IsLocallyTestable k := by
   obtain ⟨G, rfl⟩ := h
-  rw [StrictlyLocalGrammar.language_eq_core]
-  exact (((isLocallyTestable_setOf_factors k {S | S ⊆ G}).rightQuotient
-    (List.replicate (k - 1) none)).leftQuotient (List.replicate (k - 1) none)).preimage_map some
+  refine isLocallyTestable_iff_forall_setOf_infix_boundary.2 fun a b e ↦ ?_
+  simp only [StrictlyLocalGrammar.mem_language]
+  refine forall_congr' fun f ↦ ?_
+  have := Set.ext_iff.1 e f
+  simp only [Set.mem_ofPred_eq] at this
+  tauto
 
 /-- Over a finite alphabet strictly local languages are star-free. -/
 theorem IsStrictlyLocal.isStarFree [Finite α] {L : Language α} {k : ℕ}
