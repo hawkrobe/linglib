@@ -9,10 +9,9 @@ public import Mathlib.Tactic.Simps.Basic
 A map between two languages over the same sorts sends each symbol to a symbol with arguments of
 the same shape and a result of the same sort, as `FirstOrder.Language.LHom` does for the
 first-order languages of mathlib. Along a map a term of the first language is a term of the
-second, a structure for the second restricts to one for the first, and where a structure for the
-second expands one for the first, interpreting the image of each symbol as the symbol, [a term
-keeps its value](##ManySorted.Language.LHom.realize_onTerm). Each of two languages maps into
-their sum, whose structure expands both.
+second, and where a structure for the second expands one for the first, interpreting the image
+of each symbol as the symbol, a term keeps its value. Each of two languages maps into their sum,
+whose structure expands both.
 
 ## Main definitions
 
@@ -21,6 +20,10 @@ their sum, whose structure expands both.
   is.
 * `ManySorted.Language.LHom.IsExpansionOn`: a structure for the second language interprets the
   image of each symbol as a structure for the first interprets the symbol.
+
+## Main results
+
+* `ManySorted.Language.LHom.realize_onTerm`: along an expansion a term keeps its value.
 
 ## Implementation notes
 
@@ -202,7 +205,7 @@ def onTerm (φ : L →ᴸ L') : {σ : Signature S} → L.Term α σ → L'.Term 
   | prod a b iha ihb => simp only [onTerm, iha, ihb]
   | nil => rfl
 
-@[simp] theorem realize_onTerm {M : L.Structure D} {M' : L'.Structure D}
+theorem realize_onTerm {M : L.Structure D} {M' : L'.Structure D}
     (h : φ.IsExpansionOn M M') (ρ : ∀ {s : S}, α s → D s) {σ : Signature S} (t : L.Term α σ) :
     (φ.onTerm t).realize M' ρ = t.realize M ρ := by
   induction t with

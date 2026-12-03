@@ -38,28 +38,14 @@ variable {M : L.Structure D} {M' : L'.Structure D}
 
 /-- A structure simulates itself. -/
 protected theorem refl (M : L.Structure D) : Simulates M M where
-  funMap {σ _} f := ⟨.func f (.places σ), fun args ↦
-    congrArg (M.funMap f) (Term.realize_places M σ args)⟩
+  funMap f := ⟨f.term, Term.realize_function_term M f⟩
 
 /-- Whatever term the simulated language has, the simulating one has a term with its value,
 whatever the values of the variables. -/
 theorem exists_term (h : Simulates M' M) {σ : Signature S} (t : L.Term α σ) :
     ∃ t' : L'.Term α σ, ∀ ρ : ∀ {s : S}, α s → D s, t'.realize M' ρ = t.realize M ρ := by
-  induction t with
-  | var x => exact ⟨.var x, fun _ ↦ rfl⟩
-  | nil => exact ⟨.nil, fun _ ↦ rfl⟩
-  | prod a b iha ihb =>
-    obtain ⟨a', ha'⟩ := iha
-    obtain ⟨b', hb'⟩ := ihb
-    exact ⟨.prod a' b', fun ρ ↦ Prod.ext (ha' ρ) (hb' ρ)⟩
-  | func f r ih =>
-    obtain ⟨r', hr'⟩ := ih
-    obtain ⟨u, hu⟩ := h.funMap f
-    refine ⟨u.bind fun p ↦ Term.proj p r', fun ρ ↦ ?_⟩
-    rw [Term.realize_bind, Term.realize, ← hr' ρ, ← hu]
-    congr 1
-    funext s p
-    exact Term.realize_proj M' ρ r' p
+  choose c hc using @h.funMap
+  exact ⟨t.substFunc c, fun ρ ↦ Term.realize_substFunc hc ρ t⟩
 
 /-- Simulation is transitive. -/
 protected theorem trans {M'' : L''.Structure D} (h' : Simulates M'' M') (h : Simulates M' M) :

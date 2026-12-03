@@ -217,18 +217,20 @@ theorem simulates_predicateModification {B : Type} (D : B → Type) :
       (inferInstance : (application.sum lifting).Structure (Ty.Dom D))
       (inferInstance :
         (application.sum predicateModification).Structure (Ty.Dom D)) where
-  funMap {σ _} f := by
+  funMap f := by
     obtain m | m := f
-    · rcases σ with _ | _ | ⟨_ | _ | _, _ | _ | _⟩ <;> first
-        | (cases m; done)
-        | exact ⟨ManySorted.Language.Deriv.binary (.inl m) (.leaf (.left .here))
-            (.leaf (.right .here)), fun _ ↦ rfl⟩
-    · rcases σ with _ | _ | ⟨_ | _ | _, _ | _ | _⟩ <;> first
-        | (cases m; done)
-        | (obtain ⟨⟩ := m
-           exact ⟨ManySorted.Language.Deriv.binary (.inl .fa)
-            (ManySorted.Language.Deriv.unary (.inr .lift) (.leaf (.left .here)))
-            (.leaf (.right .here)), fun _ ↦ rfl⟩)
+    · induction m using ManySorted.Language.mk₂Cases with
+      | unary m => exact nomatch m
+      | binary m =>
+        exact ⟨ManySorted.Language.Deriv.binary (.inl m) (.leaf (.left .here))
+          (.leaf (.right .here)), fun _ ↦ rfl⟩
+    · induction m using ManySorted.Language.mk₂Cases with
+      | unary m => exact nomatch m
+      | binary m =>
+        obtain ⟨⟩ := m
+        exact ⟨ManySorted.Language.Deriv.binary (.inl .fa)
+          (ManySorted.Language.Deriv.unary (.inr .lift) (.leaf (.left .here)))
+          (.leaf (.right .here)), fun _ ↦ rfl⟩
 
 end Composition
 
