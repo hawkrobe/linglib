@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.Monotone.Extension
 public import Mathlib.Algebra.Order.Ring.Unbundled.Rat
 public import Mathlib.Data.Rat.Defs
 public import Mathlib.Tactic.DeriveFintype
@@ -582,6 +583,12 @@ Hierarchy where it is recorded. -/
 theorem hybrids_monotoneOn : ∀ h ∈ hybridNames,
     MonotoneOn (fun i ↦ (h.2 i).getD .syntacticOnly) {i | (h.2 i).isSome} := by
   simp only [MonotoneOn, Set.mem_ofPred_eq]; decide
+
+-- Each record is part of one with a value at every position along which the likelihood of
+-- semantic agreement never decreases.
+theorem hybrids_exists_monotone : ∀ h ∈ hybridNames, ∃ g : Position → Availability,
+    Monotone g ∧ Set.EqOn (fun i ↦ (h.2 i).getD .syntacticOnly) g {i | (h.2 i).isSome} :=
+  fun h hh ↦ (hybrids_monotoneOn h hh).exists_monotone_extension_of_finite (Set.toFinite _)
 
 /-- At the corpus level, 16.9 per cent of 3,835 of Panov's respondents favour feminine
 agreement with *vrač* for the attributive and 51.7 per cent of 3,806 for the predicate. -/

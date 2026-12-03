@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Order.Basic
+public import Mathlib.Order.BoundedOrder.Basic
 public import Mathlib.Order.Monotone.Defs
 public import Mathlib.Tactic.DeriveFintype
 
@@ -92,6 +93,12 @@ namespace Availability
 
 /-- Availabilities are ordered by the likelihood of semantic agreement. -/
 instance : LinearOrder Availability := LinearOrder.lift' Availability.ctorIdx (by decide)
+
+instance : BoundedOrder Availability where
+  bot := .syntacticOnly
+  bot_le a := by cases a <;> decide
+  top := .semanticOnly
+  le_top a := by cases a <;> decide
 
 /-- Which agreement an availability admits: each, unless only the other is found. -/
 def Allows (a : Availability) : Kind → Prop
