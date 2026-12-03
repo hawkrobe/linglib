@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Trivalent.Basic
+public import Linglib.Logic.Trivalent.Knowledge
 
 /-!
 # Three-valued connectives
@@ -17,8 +17,7 @@ conjunct is false and true if neither is. They differ in when they are defined. 
 conjunction is undefined only when nothing settles its value, and Weak Kleene conjunction whenever a
 conjunct is undefined. Middle Kleene conjunction reads from left to right, and Belnap's skips an
 undefined conjunct. Blamey's **transplication** is the binary presupposition operator, *φ*
-presupposing *π*. **Conditional assertion** asserts its consequent where its antecedent holds, and a
-**supervaluation** gives the verdict of a family of classical valuations.
+presupposing *π*. **Conditional assertion** asserts its consequent where its antecedent holds.
 
 ## Main definitions
 
@@ -29,7 +28,6 @@ presupposing *π*. **Conditional assertion** asserts its consequent where its an
 * `Trivalent.meetBelnap`, `Trivalent.joinBelnap`: Belnap's connectives.
 * `Trivalent.transplication`: Blamey's binary presupposition operator.
 * `Trivalent.condAssert`: conditional assertion at a designation standard.
-* `Trivalent.supervaluation`: the supervaluation of a property over a finite family.
 * `Trivalent.Connectives`: an interpretation of the binary connectives by truth tables.
 
 ## Main results
@@ -42,6 +40,9 @@ presupposing *π*. **Conditional assertion** asserts its consequent where its an
 * `Trivalent.condAssert_k3`: at K3 conditional assertion is transplication.
 * `Trivalent.compl_condAssert`, `Trivalent.condAssert_condAssert`: conditional assertion commutes
   with negation and satisfies Import-Export.
+* `Trivalent.transplication_kLE`: transplication only removes information.
+* `Trivalent.meetWeak_not_truthMono`, `Trivalent.joinWeak_not_truthMono`: the Weak Kleene
+  connectives are not monotone for the truth order.
 
 ## Implementation notes
 
@@ -58,7 +59,6 @@ Every connective keeps a pattern-matched definition, so that it evaluates by com
 * [beaver-1992]
 * [beaver-krahmer-2001]
 * [blamey-1986]
-* [van-fraassen-1966]
 * [george-2014]
 -/
 
@@ -547,90 +547,30 @@ theorem condAssert_joinBelnap :
 
 end CondAssert
 
-/-!
-### Supervaluation
+/-! ### The two orders -/
 
-A supervaluation, van Fraassen's notion, gives the verdict of a family of classical valuations: true
-if all make the sentence true, false if all make it false, and undefined if they disagree. An empty
-family does both vacuously, and here it counts as true.
--/
+section Knowledge
 
-section Supervaluation
+open Bilattice
 
-variable {α : Type*} (s : Finset α) (P : α → Prop) [DecidablePred P]
+/-- *φ* presupposing *π* carries at most the information of *φ*, so adding a presupposition only
+removes information. -/
+theorem transplication_kLE (a b : Trivalent) : transplication a b ≤ₖ b := by
+  cases a <;> first | exact kLE_refl b | exact undefined_kLE b
 
-/-- The **supervaluation** of a property over a finite family is true if every member has the
-property, false if the family is nonempty and no member has it, and undefined otherwise. -/
-def supervaluation : Trivalent :=
-  if ∀ a ∈ s, P a then .true else if ∃ a ∈ s, P a then .undefined else .false
+/-- Weak Kleene conjunction is not monotone in the truth order. Undefined is below true, yet the
+weak conjunction of undefined with false is undefined, which is not below the weak conjunction of
+true with false, namely false. So Weak Kleene conjunction is not the meet of the truth order. -/
+theorem meetWeak_not_truthMono :
+    ¬ ∀ a a' b : Trivalent, a ≤ a' → meetWeak a b ≤ meetWeak a' b :=
+  fun h ↦ absurd (h .undefined .true .false (by decide)) (by decide)
 
-theorem supervaluation_eq_true_iff : supervaluation s P = .true ↔ ∀ a ∈ s, P a := by
-  unfold supervaluation
-  split_ifs with h
-  · exact iff_of_true rfl h
-  all_goals exact iff_of_false (by decide) h
+/-- Weak Kleene disjunction is not monotone in the truth order either. -/
+theorem joinWeak_not_truthMono :
+    ¬ ∀ a a' b : Trivalent, a ≤ a' → joinWeak a b ≤ joinWeak a' b :=
+  fun h ↦ absurd (h .false .undefined .true (by decide)) (by decide)
 
-theorem supervaluation_eq_false_iff :
-    supervaluation s P = .false ↔ s.Nonempty ∧ ∀ a ∈ s, ¬ P a := by
-  unfold supervaluation
-  split_ifs with h₁ h₂
-  · simp only [false_iff, not_and, not_forall, not_not]
-    exact fun ⟨a, ha⟩ ↦ ⟨a, ha, h₁ a ha⟩
-  · simp only [false_iff, not_and, not_forall, not_not]
-    exact fun _ ↦ let ⟨a, ha, hp⟩ := h₂; ⟨a, ha, hp⟩
-  · push Not at h₁ h₂
-    obtain ⟨a, ha, -⟩ := h₁
-    exact iff_of_true rfl ⟨⟨a, ha⟩, h₂⟩
-
-theorem supervaluation_eq_undefined_iff :
-    supervaluation s P = .undefined ↔ (∃ a ∈ s, P a) ∧ ∃ a ∈ s, ¬ P a := by
-  unfold supervaluation; split_ifs <;> simp_all
-
-@[simp] theorem supervaluation_empty : supervaluation ∅ P = .true := by simp [supervaluation]
-
-@[simp] theorem supervaluation_singleton (a : α) : supervaluation {a} P = ofProp (P a) := by
-  by_cases h : P a <;> simp [supervaluation, ofProp, h]
-
-variable {s P} in
-theorem supervaluation_congr {Q : α → Prop} [DecidablePred Q] (h : ∀ a ∈ s, P a ↔ Q a) :
-    supervaluation s P = supervaluation s Q := by
-  refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
-  · simp only [supervaluation_eq_undefined_iff]
-    exact and_congr (exists_congr fun a ↦ and_congr_right (h a))
-      (exists_congr fun a ↦ and_congr_right fun ha ↦ not_congr (h a ha))
-  · simp only [supervaluation_eq_true_iff]
-    exact forall₂_congr h
-
-theorem supervaluation_image {β : Type*} [DecidableEq β] (f : α → β) (Q : β → Prop)
-    [DecidablePred Q] : supervaluation (s.image f) Q = supervaluation s (Q ∘ f) := by
-  refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_ <;>
-    simp [supervaluation_eq_undefined_iff, supervaluation_eq_true_iff]
-
-variable {s} in
-theorem supervaluation_const (hs : s.Nonempty) (q : Prop) [Decidable q] :
-    supervaluation s (fun _ ↦ q) = ofProp q := by
-  by_cases h : q <;> simp [supervaluation, ofProp, h]
-  exact hs
-
-variable {s} in
-/-- Over a nonempty family, the supervaluation of the negated property is the negation of the
-supervaluation. -/
-theorem supervaluation_not (hs : s.Nonempty) :
-    supervaluation s (¬ P ·) = (supervaluation s P)ᶜ := by
-  cases h : supervaluation s P
-  · exact (supervaluation_eq_true_iff ..).2 ((supervaluation_eq_false_iff ..).1 h).2
-  · obtain ⟨⟨a, ha, hp⟩, b, hb, hn⟩ := (supervaluation_eq_undefined_iff ..).1 h
-    exact (supervaluation_eq_undefined_iff ..).2 ⟨⟨b, hb, hn⟩, a, ha, not_not.2 hp⟩
-  · exact (supervaluation_eq_false_iff ..).2
-      ⟨hs, fun a ha hn ↦ hn ((supervaluation_eq_true_iff ..).1 h a ha)⟩
-
-/-- Every truth value is the supervaluation, over the two designation standards, of whether it is
-designated. True is designated at both standards, false at neither, and undefined at LP alone. -/
-@[simp] theorem supervaluation_threshold_le (a : Trivalent) :
-    supervaluation Finset.univ (fun d : Designation ↦ d.threshold ≤ a) = a := by
-  cases a <;> decide
-
-end Supervaluation
+end Knowledge
 
 /-!
 ### Truth-table interpretations

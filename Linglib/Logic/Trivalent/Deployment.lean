@@ -7,6 +7,7 @@ module
 
 public import Linglib.Logic.Trivalent.Part
 public import Linglib.Logic.Trivalent.Powerset
+public import Linglib.Logic.Trivalent.Quantifier
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Order.Interval.Basic
 public import Linglib.Semantics.Quantifier.Defs
@@ -24,9 +25,8 @@ Peters](##Trivalent.Connectives.middleKleene_eq_deploy), also called the Kleene-
 repairs of a trivalent predicate are [an interval of sets](##Trivalent.interval), got by
 [reading each instance at a standard of its own](##Trivalent.coe_interval_eq_range), and
 deploying `∀` gives [the Strong Kleene universal](##Trivalent.deployQuantifier_eq_forallStrong).
-A deployed quantifier is [the greatest regular
-extension](##Trivalent.IsRegular.kLE_deployQuantifier) of the classical one, and one that lives on
-a set [takes its classical value](##Trivalent.deployQuantifier_of_dependsOn) at a predicate defined
+A deployed quantifier that lives on a set
+[takes its classical value](##Trivalent.deployQuantifier_of_dependsOn) at a predicate defined
 throughout the set.
 
 ## Implementation notes
@@ -441,90 +441,6 @@ theorem deployQuantifier_eq_existsStrong (A : U → Trivalent) :
       hX.2 hu (mem_negExt.2 (h u))⟩⟩
     by_contra hu
     exact h _ ⟨posExt_subset A, le_rfl⟩ ⟨u, hu⟩
-
-/-! ### Regular extensions -/
-
-section Regular
-
-open Bilattice
-
-variable {T : (U → Trivalent) → Trivalent}
-
-/-- The interval of one predicate is contained in that of another exactly when the first is at
-least as informative as the second at every individual. -/
-theorem interval_le_interval {A A' : U → Trivalent} :
-    Trivalent.interval A' ≤ Trivalent.interval A ↔ ∀ u, A u ≤ₖ A' u := by
-  simp only [NonemptyInterval.le_def, fst_interval, snd_interval,
-    kLE_iff_eq_true_imp_eq_false_imp]
-  exact ⟨fun h u ↦ ⟨fun ht ↦ h.1 ht, fun hf ↦ by_contra fun hn ↦ h.2 hn hf⟩,
-    fun h ↦ ⟨fun u hu ↦ (h u).1 hu, fun u hu hn ↦ hu ((h u).2 hn)⟩⟩
-
-/-- Supervaluation over a smaller nonempty set has at least as much information. -/
-theorem supervaluationOn_kLE_supervaluationOn {α : Type*} {s t : Set α} {P : α → Prop}
-    (h : t ⊆ s) (ht : t.Nonempty) : supervaluationOn s P ≤ₖ supervaluationOn t P := by
-  simp only [kLE_iff_eq_true_imp_eq_false_imp, supervaluationOn_eq_true_iff,
-    supervaluationOn_eq_false_iff]
-  exact ⟨fun hs a ha ↦ hs a (h ha), fun hs ↦ ⟨ht, fun a ha ↦ hs.2 a (h ha)⟩⟩
-
-/-- The deployment of a quantifier agrees with the quantifier on two-valued predicates. -/
-theorem isExtensionOf_deployQuantifier (Q : Set U → Prop) : IsExtensionOf Q (deployQuantifier Q) :=
-  fun R ↦ by classical exact deployQuantifier_ofProp Q R
-
-/-- The deployment of a quantifier is regular. -/
-theorem isRegular_deployQuantifier (Q : Set U → Prop) : IsRegular (deployQuantifier Q) :=
-  fun A A' h ↦ by
-    rw [deployQuantifier_eq_supervaluationOn, deployQuantifier_eq_supervaluationOn]
-    exact supervaluationOn_kLE_supervaluationOn
-      (NonemptyInterval.coe_subset_coe.2 (interval_le_interval.2 h))
-      (Trivalent.interval A').coe_nonempty
-
-/-- The deployment of a quantifier is its greatest regular extension in the knowledge order: a
-regular extension has the deployed value wherever it is defined. -/
-theorem IsRegular.kLE_deployQuantifier (hT : IsRegular T) (hQ : IsExtensionOf Q T)
-    (A : U → Trivalent) : T A ≤ₖ deployQuantifier Q A := by
-  classical
-  have key (X : Set U) (hX : X ∈ Trivalent.interval A) : T A ≤ₖ ofProp (Q X) := by
-    have h := hT (A := A) (A' := fun u ↦ ofProp (u ∈ X))
-      (interval_le_interval.1 (by rw [interval_ofProp]; exact hX))
-    rwa [hQ X] at h
-  simp only [kLE_iff_eq_true_imp_eq_false_imp] at key ⊢
-  rw [deployQuantifier_eq_supervaluationOn, supervaluationOn_eq_true_iff,
-    supervaluationOn_eq_false_iff]
-  exact ⟨fun ht X hX ↦ ofProp_eq_true_iff.1 ((key X hX).1 ht), fun hf ↦
-    ⟨(Trivalent.interval A).coe_nonempty, fun X hX ↦ ofProp_eq_false_iff.1 ((key X hX).2 hf)⟩⟩
-
-/-- The Weak Kleene universal quantifier is regular. -/
-theorem isRegular_forallWeak : IsRegular (forallWeak (ι := U)) := fun A A' h ↦ by
-  rw [kLE_iff]
-  by_cases hd : ∀ u, A u ≠ .undefined
-  · exact .inr (congrArg _ (funext fun u ↦ (kLE_iff.1 (h u)).resolve_left (hd u)))
-  · exact .inl (by simpa using hd)
-
-/-- The Weak Kleene universal quantifier agrees with the classical universal on two-valued
-predicates. -/
-theorem isExtensionOf_forallWeak : IsExtensionOf (· = Set.univ) (forallWeak (ι := U)) := fun R ↦ by
-  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_ <;> simp [Set.eq_univ_iff_forall]
-
-/-- Haug's universal is not regular: over an undefined instance and a true one it is true, and
-making the undefined instance false makes it false. -/
-theorem not_isRegular_forallHaug [Nontrivial U] : ¬ IsRegular (forallHaug (W := U)) := by
-  classical
-  obtain ⟨a, b, hab⟩ := exists_pair_ne U
-  intro h
-  have := h (A := fun u ↦ if u = a then .undefined else .true)
-    (A' := fun u ↦ if u = a then .false else .true) fun u ↦ by
-      split_ifs
-      exacts [undefined_kLE _, kLE_iff.2 (.inr rfl)]
-  have h₁ : forallHaug (fun u ↦ if u = a then Trivalent.undefined else .true) = .true := by
-    rw [forallHaug_eq_true_iff]
-    exact ⟨⟨b, by simp [hab.symm]⟩, fun w ↦ by split_ifs <;> decide⟩
-  have h₂ : forallHaug (fun u ↦ if u = a then Trivalent.false else .true) = .false := by
-    rw [forallHaug_eq_false_iff]
-    exact ⟨a, by simp⟩
-  rw [h₁, h₂] at this
-  exact absurd this (by decide)
-
-end Regular
 
 /-! ### Quantifiers that live on a set -/
 

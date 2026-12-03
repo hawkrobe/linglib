@@ -6,41 +6,30 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Trivalent.Knowledge
-public import Linglib.Logic.Trivalent.Quantifier
-public import Linglib.Logic.Propositional.Trivalent
 public import Mathlib.Data.Finset.NAry
-public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
-# Strong Kleene logic as supervaluation
+# Supervaluation
 
-A trivalent value is the supervaluation of its two bivalent readings, true where it is `true` and
-true where it is not `false`, its designation at K3 and at LP. Reading each occurrence of an atom at
-a standard of its own, independently of its other occurrences, gives the bivalent variants of a
-formula, and the Strong Kleene value of the formula is the supervaluation of its bivalent
-variants. The same holds of the Strong Kleene quantifiers, each instance read at its own
-standard. Spector states the propositional case and uses it to read an occurrence of
-presuppositional exhaustification as underspecified between a parse with an exhaustivity operator
-and one without.
-
-Uniform supervaluation, which reads every occurrence of an atom at the same standard, is not
-Strong Kleene: `p ∨ ¬p` is supertrue where `p` is `undefined`, and Strong Kleene leaves it
-undefined.
+A supervaluation, van Fraassen's notion, gives the verdict of a family of classical valuations: true
+if all make the sentence true, false if all make it false, and undefined if they disagree. Over a
+nonempty family it is the infimum, in the knowledge order, of the classical values at the members,
+so shrinking the family can only add information. Over a product of families the supervaluation of
+independent conditions is their Strong Kleene conjunction or disjunction.
 
 ## Main definitions
 
-* `Propositional.Formula.bivalentVariants`: the formulas over atoms paired with standards that read
-  each occurrence of an atom at a standard.
+* `Trivalent.supervaluation`: the supervaluation of a property over a finite family.
 * `Trivalent.supervaluationOn`: the supervaluation of a predicate over a set.
 
 ## Main results
 
+* `Trivalent.toKnow_supervaluation`, `Trivalent.kLE_supervaluation_iff`,
+  `Trivalent.kLE_supervaluationOn_iff`: over a nonempty family, the supervaluation is the infimum of
+  the classical values in the knowledge order.
 * `Trivalent.supervaluation_product_and`, `Trivalent.supervaluation_product_or`: over a product of
   families, supervaluation takes independent conjunctions and disjunctions to `⊓` and `⊔`.
-* `Propositional.Formula.eval_strongKleene_eq_supervaluation`: the Strong Kleene value of a formula
-  is the supervaluation of its bivalent variants.
-* `Trivalent.forallStrong_eq_supervaluation`, `Trivalent.existsStrong_eq_supervaluation`: the
-  Strong Kleene quantifiers are supervaluations over the readings of their instances.
 * `Trivalent.supervaluationOn_kLE_forall`, `Trivalent.supervaluationOn_kLE_exists`: over a nonempty
   set, the supervaluation of a predicate has at most the information of its universal and of its
   existential quantification, and it is undefined exactly where the two differ.
@@ -49,15 +38,144 @@ undefined.
 
 ## References
 
-* [spector-2025]
-* [lobner-2000]
-* [kleene-1952]
 * [van-fraassen-1966]
+* [lobner-2000]
 -/
 
 @[expose] public section
 
 namespace Trivalent
+
+/-!
+### Supervaluation over a finite family
+
+A supervaluation, van Fraassen's notion, gives the verdict of a family of classical valuations: true
+if all make the sentence true, false if all make it false, and undefined if they disagree. An empty
+family does both vacuously, and here it counts as true.
+-/
+
+section Supervaluation
+
+variable {α : Type*} (s : Finset α) (P : α → Prop) [DecidablePred P]
+
+/-- The **supervaluation** of a property over a finite family is true if every member has the
+property, false if the family is nonempty and no member has it, and undefined otherwise. -/
+def supervaluation : Trivalent :=
+  if ∀ a ∈ s, P a then .true else if ∃ a ∈ s, P a then .undefined else .false
+
+theorem supervaluation_eq_true_iff : supervaluation s P = .true ↔ ∀ a ∈ s, P a := by
+  unfold supervaluation
+  split_ifs with h
+  · exact iff_of_true rfl h
+  all_goals exact iff_of_false (by decide) h
+
+theorem supervaluation_eq_false_iff :
+    supervaluation s P = .false ↔ s.Nonempty ∧ ∀ a ∈ s, ¬ P a := by
+  unfold supervaluation
+  split_ifs with h₁ h₂
+  · simp only [false_iff, not_and, not_forall, not_not]
+    exact fun ⟨a, ha⟩ ↦ ⟨a, ha, h₁ a ha⟩
+  · simp only [false_iff, not_and, not_forall, not_not]
+    exact fun _ ↦ let ⟨a, ha, hp⟩ := h₂; ⟨a, ha, hp⟩
+  · push Not at h₁ h₂
+    obtain ⟨a, ha, -⟩ := h₁
+    exact iff_of_true rfl ⟨⟨a, ha⟩, h₂⟩
+
+theorem supervaluation_eq_undefined_iff :
+    supervaluation s P = .undefined ↔ (∃ a ∈ s, P a) ∧ ∃ a ∈ s, ¬ P a := by
+  unfold supervaluation; split_ifs <;> simp_all
+
+@[simp] theorem supervaluation_empty : supervaluation ∅ P = .true := by simp [supervaluation]
+
+@[simp] theorem supervaluation_singleton (a : α) : supervaluation {a} P = ofProp (P a) := by
+  by_cases h : P a <;> simp [supervaluation, ofProp, h]
+
+variable {s P} in
+theorem supervaluation_congr {Q : α → Prop} [DecidablePred Q] (h : ∀ a ∈ s, P a ↔ Q a) :
+    supervaluation s P = supervaluation s Q := by
+  refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_
+  · simp only [supervaluation_eq_undefined_iff]
+    exact and_congr (exists_congr fun a ↦ and_congr_right (h a))
+      (exists_congr fun a ↦ and_congr_right fun ha ↦ not_congr (h a ha))
+  · simp only [supervaluation_eq_true_iff]
+    exact forall₂_congr h
+
+theorem supervaluation_image {β : Type*} [DecidableEq β] (f : α → β) (Q : β → Prop)
+    [DecidablePred Q] : supervaluation (s.image f) Q = supervaluation s (Q ∘ f) := by
+  refine eq_of_eq_undefined_iff_of_eq_true_iff ?_ ?_ <;>
+    simp [supervaluation_eq_undefined_iff, supervaluation_eq_true_iff]
+
+variable {s} in
+theorem supervaluation_const (hs : s.Nonempty) (q : Prop) [Decidable q] :
+    supervaluation s (fun _ ↦ q) = ofProp q := by
+  by_cases h : q <;> simp [supervaluation, ofProp, h]
+  exact hs
+
+variable {s} in
+/-- Over a nonempty family, the supervaluation of the negated property is the negation of the
+supervaluation. -/
+theorem supervaluation_not (hs : s.Nonempty) :
+    supervaluation s (¬ P ·) = (supervaluation s P)ᶜ := by
+  cases h : supervaluation s P
+  · exact (supervaluation_eq_true_iff ..).2 ((supervaluation_eq_false_iff ..).1 h).2
+  · obtain ⟨⟨a, ha, hp⟩, b, hb, hn⟩ := (supervaluation_eq_undefined_iff ..).1 h
+    exact (supervaluation_eq_undefined_iff ..).2 ⟨⟨b, hb, hn⟩, a, ha, not_not.2 hp⟩
+  · exact (supervaluation_eq_false_iff ..).2
+      ⟨hs, fun a ha hn ↦ hn ((supervaluation_eq_true_iff ..).1 h a ha)⟩
+
+/-- Every truth value is the supervaluation, over the two designation standards, of whether it is
+designated. True is designated at both standards, false at neither, and undefined at LP alone. -/
+@[simp] theorem supervaluation_threshold_le (a : Trivalent) :
+    supervaluation Finset.univ (fun d : Designation ↦ d.threshold ≤ a) = a := by
+  cases a <;> decide
+
+end Supervaluation
+
+/-! ### The infimum of the knowledge order -/
+
+section Knowledge
+
+open Bilattice
+
+/-- Over a nonempty family, the supervaluation of a property is the meet, in the knowledge order, of
+the classical truth values the property has at the members. -/
+theorem toKnow_supervaluation {α : Type*} {s : Finset α} (P : α → Prop) [DecidablePred P]
+    (hs : s.Nonempty) :
+    toKnow (supervaluation s P) = s.inf' hs fun a ↦ toKnow (ofProp (P a)) := by
+  cases h : supervaluation s P
+  · have := ((supervaluation_eq_false_iff ..).1 h).2
+    rw [Finset.inf'_congr hs rfl fun a ha ↦ by rw [ofProp_congr (iff_false_intro (this a ha)),
+      ofProp_false], Finset.inf'_const]
+  · obtain ⟨⟨a, ha, hp⟩, b, hb, hn⟩ := (supervaluation_eq_undefined_iff ..).1 h
+    refine (le_bot_iff.1 ?_).symm
+    calc s.inf' hs (fun a ↦ toKnow (ofProp (P a)))
+        ≤ toKnow (ofProp (P a)) ⊓ toKnow (ofProp (P b)) :=
+          le_inf (Finset.inf'_le _ ha) (Finset.inf'_le _ hb)
+      _ = ⊥ := by rw [ofProp_congr (iff_true_intro hp), ofProp_congr (iff_false_intro hn)]; rfl
+  · have := (supervaluation_eq_true_iff ..).1 h
+    rw [Finset.inf'_congr hs rfl fun a ha ↦ by rw [ofProp_congr (iff_true_intro (this a ha)),
+      ofProp_true], Finset.inf'_const]
+
+/-- Over a nonempty family, a value is below the supervaluation in the knowledge order exactly when
+it is below the classical value at every member. -/
+theorem kLE_supervaluation_iff {α : Type*} {s : Finset α} {P : α → Prop} [DecidablePred P]
+    (hs : s.Nonempty) {x : Trivalent} :
+    x ≤ₖ supervaluation s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
+  rw [kLE_def, toKnow_supervaluation P hs, Finset.le_inf'_iff]
+  rfl
+
+/-- Shrinking a family to a nonempty subfamily can only add information to a supervaluation. The
+subfamily must be nonempty, since the empty family counts as true by convention, and a larger family
+none of whose members has the property is false. -/
+theorem supervaluation_kLE_supervaluation {α : Type*} {s t : Finset α} (P : α → Prop)
+    [DecidablePred P] (h : s ⊆ t) (hs : s.Nonempty) :
+    supervaluation t P ≤ₖ supervaluation s P := by
+  rw [kLE_def, toKnow_supervaluation P hs, toKnow_supervaluation P (hs.mono h)]
+  exact Finset.inf'_mono _ h hs
+
+end Knowledge
+
+/-! ### Products of families -/
 
 variable {α β ι : Type*} {s : Finset α} {t : Finset β} (P : α → Prop) [DecidablePred P]
   (Q : β → Prop) [DecidablePred Q]
@@ -90,40 +208,6 @@ theorem supervaluation_product_or (hs : s.Nonempty) (ht : t.Nonempty) :
     ← supervaluation_not _ ht, ← supervaluation_product_and _ _ hs ht,
     ← supervaluation_not _ (hs.product ht)]
   exact supervaluation_congr fun _ _ ↦ by tauto
-
-variable [Fintype ι] [DecidableEq ι] {S : ι → Finset α} (R : ι → α → Prop)
-  [∀ i, DecidablePred (R i)]
-
-/-- Over the choice functions of nonempty families, the supervaluation of independent conditions
-on the choices, all holding, is the Strong Kleene universal over their supervaluations. -/
-theorem supervaluation_piFinset_forall (hS : ∀ i, (S i).Nonempty) :
-    supervaluation (Fintype.piFinset S) (fun c ↦ ∀ i, R i (c i)) =
-      Trivalent.forallStrong fun i ↦ supervaluation (S i) (R i) := by
-  choose c₀ hc₀ using hS
-  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · simp only [supervaluation_eq_true_iff, Trivalent.forallStrong_eq_true_iff,
-      Fintype.mem_piFinset]
-    refine ⟨fun h i a ha ↦ ?_, fun h c hc i ↦ h i (c i) (hc i)⟩
-    simpa using h (Function.update c₀ i a) (fun j ↦ by
-      rcases eq_or_ne j i with rfl | hj <;> simp [*]) i
-  · simp only [supervaluation_eq_false_iff, Trivalent.forallStrong_eq_false_iff,
-      Fintype.mem_piFinset, Fintype.piFinset_nonempty, not_forall]
-    refine ⟨fun ⟨_, h⟩ ↦ ?_, fun ⟨i, hi, h⟩ ↦ ⟨fun j ↦ ⟨c₀ j, hc₀ j⟩, fun c hc ↦ ⟨i, h _ (hc i)⟩⟩⟩
-    by_contra! hc
-    choose c hcS hcR using fun i ↦ hc i ⟨c₀ i, hc₀ i⟩
-    obtain ⟨i, hi⟩ := h c hcS
-    exact hi (hcR i)
-
-/-- Over the choice functions of nonempty families, the supervaluation of independent conditions
-on the choices, one holding, is the Strong Kleene existential over their supervaluations. -/
-theorem supervaluation_piFinset_exists (hS : ∀ i, (S i).Nonempty) :
-    supervaluation (Fintype.piFinset S) (fun c ↦ ∃ i, R i (c i)) =
-      Trivalent.existsStrong fun i ↦ supervaluation (S i) (R i) := by
-  have h : (fun i ↦ supervaluation (S i) (R i)) = fun i ↦ (supervaluation (S i) (¬R i ·))ᶜ :=
-    funext fun i ↦ by rw [supervaluation_not _ (hS i), compl_compl]
-  rw [h, ← Trivalent.compl_forallStrong, ← supervaluation_piFinset_forall _ hS,
-    ← supervaluation_not _ (Fintype.piFinset_nonempty.2 hS)]
-  exact supervaluation_congr fun _ _ ↦ by simp [not_forall_not]
 
 /-! ### Supervaluation over a set
 
@@ -187,6 +271,24 @@ theorem supervaluationOn_kLE_exists (hs : s.Nonempty) :
   simp only [supervaluationOn_eq_true_iff, supervaluationOn_eq_false_iff, ofProp_eq_true_iff,
     ofProp_eq_false_iff]
   exact ⟨fun h ↦ hs.imp fun a ha ↦ ⟨ha, h a ha⟩, fun ⟨_, h⟩ ⟨a, ha, hP⟩ ↦ h a ha hP⟩
+
+open Bilattice in
+/-- Over a nonempty set, a value is below the supervaluation in the knowledge order exactly when it
+is below the classical value at every member. -/
+theorem kLE_supervaluationOn_iff [DecidablePred P] (hs : s.Nonempty) {x : Trivalent} :
+    x ≤ₖ supervaluationOn s P ↔ ∀ a ∈ s, x ≤ₖ ofProp (P a) := by
+  simp only [kLE_iff_eq_true_imp_eq_false_imp, supervaluationOn_eq_true_iff,
+    supervaluationOn_eq_false_iff, ofProp_eq_true_iff, ofProp_eq_false_iff]
+  exact ⟨fun h a ha ↦ ⟨fun ht ↦ h.1 ht a ha, fun hf ↦ (h.2 hf).2 a ha⟩,
+    fun h ↦ ⟨fun ht a ha ↦ (h a ha).1 ht, fun hf ↦ ⟨hs, fun a ha ↦ (h a ha).2 hf⟩⟩⟩
+
+open Bilattice in
+/-- Supervaluation over a smaller nonempty set has at least as much information. -/
+theorem supervaluationOn_kLE_supervaluationOn {t : Set α} (h : t ⊆ s) (ht : t.Nonempty) :
+    supervaluationOn s P ≤ₖ supervaluationOn t P := by
+  classical
+  exact (kLE_supervaluationOn_iff ht).2 fun a ha ↦
+    (kLE_supervaluationOn_iff (ht.mono h)).1 (kLE_refl _) a (h ha)
 
 /-- Over a nonempty set, a supervaluation is undefined exactly where the universal and the
 existential quantification differ. -/
@@ -319,72 +421,5 @@ theorem supervaluationOn_pi_eq_const_of_antitone (hQ : Antitone Q) :
 
 end Standards
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- The Strong Kleene universal is the supervaluation over the readings of its instances, each
-at a standard of its own. -/
-theorem forallStrong_eq_supervaluation (p : ι → Trivalent) :
-    forallStrong p = supervaluation Finset.univ fun c : ι → Designation ↦
-      ∀ i, (c i).threshold ≤ p i := by
-  simpa using (supervaluation_piFinset_forall (S := fun _ ↦ Finset.univ)
-    (fun i (d : Designation) ↦ d.threshold ≤ p i) fun _ ↦ Finset.univ_nonempty).symm
-
-/-- The Strong Kleene existential is the supervaluation over the readings of its instances, each
-at a standard of its own. -/
-theorem existsStrong_eq_supervaluation (p : ι → Trivalent) :
-    existsStrong p = supervaluation Finset.univ fun c : ι → Designation ↦
-      ∃ i, (c i).threshold ≤ p i := by
-  simpa using (supervaluation_piFinset_exists (S := fun _ ↦ Finset.univ)
-    (fun i (d : Designation) ↦ d.threshold ≤ p i) fun _ ↦ Finset.univ_nonempty).symm
-
 end Trivalent
 
-namespace Propositional.Formula
-
-open Trivalent
-
-variable {Atom : Type*} [DecidableEq Atom]
-
-/-- The bivalent variants of a formula ([spector-2025]) read each occurrence of an atom at a
-standard, independently of its other occurrences. -/
-def bivalentVariants : Formula Connective Atom → Finset (Formula Connective (Atom × Designation))
-  | atom a => Finset.univ.image fun d ↦ atom (a, d)
-  | neg φ => φ.bivalentVariants.image neg
-  | bin b φ ψ => Finset.image₂ (bin b) φ.bivalentVariants ψ.bivalentVariants
-
-theorem bivalentVariants_nonempty (φ : Formula Connective Atom) : φ.bivalentVariants.Nonempty := by
-  induction φ with
-  | atom => exact Finset.univ_nonempty.image _
-  | neg _ ih => exact ih.image _
-  | bin _ _ _ ihφ ihψ => exact ihφ.image₂ ihψ
-
-/-- The Strong Kleene value of a formula is the supervaluation of its bivalent variants, each
-occurrence of an atom designated at its standard ([spector-2025], §5). -/
-theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Connective Atom) :
-    eval .strongKleene M φ = supervaluation φ.bivalentVariants
-      fun ψ ↦ evalBool (fun x ↦ decide (x.2.threshold ≤ M x.1)) ψ = Bool.true := by
-  induction φ with
-  | atom a =>
-    simp only [bivalentVariants, supervaluation_image]
-    exact (supervaluation_threshold_le (M a)).symm.trans (supervaluation_congr fun _ _ ↦ by simp)
-  | neg φ ih =>
-    rw [eval_compl, ih, ← supervaluation_not _ φ.bivalentVariants_nonempty]
-    simp only [bivalentVariants, supervaluation_image]
-    exact supervaluation_congr fun _ _ ↦ by simp
-  | bin b φ ψ ihφ ihψ =>
-    cases b
-    · simp only [eval_conj, Connectives.strongKleene_conj, ihφ, ihψ]
-      rw [← supervaluation_product_and _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
-      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
-    · simp only [eval_disj, Connectives.strongKleene_disj, ihφ, ihψ]
-      rw [← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
-      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
-    · simp only [eval_cond, Connectives.strongKleene_cond, ihφ, ihψ]
-      rw [← supervaluation_not _ φ.bivalentVariants_nonempty,
-        ← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
-      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
-      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
-
-end Propositional.Formula

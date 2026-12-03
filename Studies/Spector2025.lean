@@ -3,6 +3,7 @@ module
 public import Studies.CremersWilcoxSpector2023
 public import Studies.Spector2017
 public import Linglib.Logic.Trivalent.Deployment
+public import Linglib.Logic.Propositional.Trivalent
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Semantics.Presupposition.Context
 public import Linglib.Semantics.Composition.PredicateAbstraction

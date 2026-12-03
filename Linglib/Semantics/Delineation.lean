@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Trivalent.Connectives
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Order.Antisymmetrization
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Order.UpperLower.CompleteLattice

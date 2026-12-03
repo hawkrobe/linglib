@@ -7,6 +7,8 @@ module
 
 public import Linglib.Logic.Propositional.Basic
 public import Linglib.Logic.Trivalent.Connectives
+public import Linglib.Logic.Trivalent.Supervaluation
+public import Mathlib.Data.Finset.NAry
 public import Mathlib.Logic.Function.DependsOn
 
 /-!
@@ -19,6 +21,12 @@ connectives, and the value is `Propositional.Formula.eval` under it. The Middle 
 tables are terms in the Strong Kleene one, and under the Weak Kleene tables a formula is undefined
 exactly when one of its atoms is, so the Strong Kleene conjunction is not a Weak Kleene term.
 
+Reading each occurrence of an atom at a designation standard of its own, independently of its other
+occurrences, gives the bivalent variants of a formula, and the Strong Kleene value of the formula is
+the supervaluation of its bivalent variants. Uniform supervaluation, which reads every occurrence of
+an atom at the same standard, is not Strong Kleene: `p ∨ ¬p` is supertrue where `p` is undefined,
+and Strong Kleene leaves it undefined.
+
 ## Main definitions
 
 * `Propositional.Connective.table`: the table of a connective under trivalent connectives.
@@ -27,6 +35,8 @@ exactly when one of its atoms is, so the Strong Kleene conjunction is not a Weak
 * `Propositional.Model.ofBool`: the Boolean model of a classical valuation of the atoms.
 * `Propositional.Connective.middleTerm`, `Propositional.Connective.weakTerm`: the Middle and Weak
   Kleene connectives as Strong Kleene terms.
+* `Propositional.Formula.bivalentVariants`: the formulas over atoms paired with standards that read
+  each occurrence of an atom at a standard.
 
 ## Main results
 
@@ -40,10 +50,13 @@ exactly when one of its atoms is, so the Strong Kleene conjunction is not a Weak
   Strong Kleene value of its translation.
 * `Propositional.Formula.not_exists_eval_weakKleene_eq_inf`: the Weak Kleene tables do not define
   Strong Kleene conjunction.
+* `Propositional.Formula.eval_strongKleene_eq_supervaluation`: the Strong Kleene value of a formula
+  is the supervaluation of its bivalent variants.
 
 ## References
 
 * [kleene-1952]
+* [spector-2025]
 -/
 
 @[expose] public section
@@ -216,3 +229,53 @@ theorem eval_weakKleene (M : Model Atom) (φ : Formula Connective Atom) :
 end Formula
 
 end Propositional
+
+namespace Propositional.Formula
+
+open Trivalent
+
+variable {Atom : Type*} [DecidableEq Atom]
+
+/-- The bivalent variants of a formula ([spector-2025]) read each occurrence of an atom at a
+standard, independently of its other occurrences. -/
+def bivalentVariants : Formula Connective Atom → Finset (Formula Connective (Atom × Designation))
+  | atom a => Finset.univ.image fun d ↦ atom (a, d)
+  | neg φ => φ.bivalentVariants.image neg
+  | bin b φ ψ => Finset.image₂ (bin b) φ.bivalentVariants ψ.bivalentVariants
+
+theorem bivalentVariants_nonempty (φ : Formula Connective Atom) : φ.bivalentVariants.Nonempty := by
+  induction φ with
+  | atom => exact Finset.univ_nonempty.image _
+  | neg _ ih => exact ih.image _
+  | bin _ _ _ ihφ ihψ => exact ihφ.image₂ ihψ
+
+/-- The Strong Kleene value of a formula is the supervaluation of its bivalent variants, each
+occurrence of an atom designated at its standard ([spector-2025], §5). -/
+theorem eval_strongKleene_eq_supervaluation (M : Model Atom) (φ : Formula Connective Atom) :
+    eval .strongKleene M φ = supervaluation φ.bivalentVariants
+      fun ψ ↦ evalBool (fun x ↦ decide (x.2.threshold ≤ M x.1)) ψ = Bool.true := by
+  induction φ with
+  | atom a =>
+    simp only [bivalentVariants, supervaluation_image]
+    exact (supervaluation_threshold_le (M a)).symm.trans (supervaluation_congr fun _ _ ↦ by simp)
+  | neg φ ih =>
+    rw [eval_compl, ih, ← supervaluation_not _ φ.bivalentVariants_nonempty]
+    simp only [bivalentVariants, supervaluation_image]
+    exact supervaluation_congr fun _ _ ↦ by simp
+  | bin b φ ψ ihφ ihψ =>
+    cases b
+    · simp only [eval_conj, Connectives.strongKleene_conj, ihφ, ihψ]
+      rw [← supervaluation_product_and _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
+      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+    · simp only [eval_disj, Connectives.strongKleene_disj, ihφ, ihψ]
+      rw [← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
+      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+    · simp only [eval_cond, Connectives.strongKleene_cond, ihφ, ihψ]
+      rw [← supervaluation_not _ φ.bivalentVariants_nonempty,
+        ← supervaluation_product_or _ _ φ.bivalentVariants_nonempty ψ.bivalentVariants_nonempty]
+      simp only [bivalentVariants, ← Finset.image_uncurry_product, supervaluation_image]
+      exact supervaluation_congr fun _ _ ↦ by simp [Function.uncurry_def]
+
+end Propositional.Formula
