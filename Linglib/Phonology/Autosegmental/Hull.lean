@@ -14,11 +14,17 @@ public import Linglib.Phonology.Autosegmental.Basic
 `AR.hull m` replaces the set of positions that each node of the melody tier `m` is associated
 with, on every other tier, by its order-connected hull: in `X.hull m` a melody node is associated
 with a position iff that position lies between two positions it is associated with in `X`. The
-hull is extensive and idempotent, its fixed points are the representations in which every melody
-node is associated with an interval of each tier, and it preserves the No-Crossing Constraint,
-since the positions of an earlier melody node all precede those of a later one. Applied after OCP
+hull is a closure operator on representations ordered by inclusion of lines, its closed elements
+are the representations in which every melody node is associated with an interval of each tier,
+and it preserves the No-Crossing Constraint, since the positions of an earlier melody node all
+precede those of a later one. Applied after OCP
 fusion, the hull of the fused H is the plateau of Hyman and Katamba's plateauing rule
 (`Phonology/Tone/Plateauing`).
+
+## Main definitions
+
+* `AR.hull`: the hull of a representation at a melody tier.
+* `AR.hullClosure`: the hull as a closure operator.
 
 ## Main results
 
@@ -93,18 +99,6 @@ theorem ordConnected_ofPred_link_hull (j : ι) (p : ℕ) :
     {q | (X.hull m).Link m j p q}.OrdConnected :=
   ofPred_link_hull m X j p ▸ Set.ordConnected_ordConnectedHull _
 
-omit [DecidableEq ι] in
-private theorem ext_of_ofPred_link {Y : AR τ} (hw : Y.word = X.word)
-    (hne : ∀ ⦃i j⦄, i ≠ m → j ≠ m → ∀ p q, Y.Link i j p q ↔ X.Link i j p q)
-    (h : ∀ j p, {q | Y.Link m j p q} = {q | X.Link m j p q}) : Y = X := by
-  have key {j : ι} {p q : ℕ} : Y.Link m j p q ↔ X.Link m j p q := Set.ext_iff.1 (h j p) q
-  refine ext hw fun i j p q ↦ ?_
-  rcases eq_or_ne i m with rfl | hi
-  · exact key
-  · rcases eq_or_ne j m with rfl | hj
-    · exact link_comm.trans (key.trans link_comm)
-    · exact hne hi hj p q
-
 /-- The hull extends the link relation. -/
 theorem Link.hull {i j : ι} {p q : ℕ} (h : X.Link i j p q) : (X.hull m).Link i j p q := by
   rcases eq_or_ne i m with rfl | hi
@@ -113,16 +107,41 @@ theorem Link.hull {i j : ι} {p q : ℕ} (h : X.Link i j p q) : (X.hull m).Link 
     · exact (link_hull_left.2 ⟨p, p, h.symm, h.symm, le_rfl, le_rfl⟩).symm
     · exact (link_hull_of_ne hi hj).2 h
 
+variable (m) in
+/-- The hull as a closure operator on representations ordered by inclusion of lines. Its closed
+elements are the representations in which each melody node is associated with an interval of
+each tier. -/
+def hullClosure : ClosureOperator (AR τ) :=
+  .ofPred (hull m) (fun X ↦ ∀ j p, {q | X.Link m j p q}.OrdConnected)
+    (fun _ ↦ le_iff_link.2 ⟨rfl, fun _ _ _ _ h ↦ h.hull⟩) (ordConnected_ofPred_link_hull m)
+    fun X Y h hY ↦ le_iff_link.2 ⟨(word_hull m X).trans (word_eq_of_le h), fun i j p q hl ↦ by
+      have key {j p q} (hl : (X.hull m).Link m j p q) : Y.Link m j p q := by
+        obtain ⟨q₁, q₂, h₁, h₂, hle⟩ := link_hull_left.1 hl
+        exact (hY j p).out (h₁.mono h) (h₂.mono h) hle
+      rcases eq_or_ne i m with rfl | hi
+      · exact key hl
+      · rcases eq_or_ne j m with rfl | hj
+        · exact (key hl.symm).symm
+        · exact ((link_hull_of_ne hi hj).1 hl).mono h⟩
+
+variable (m X) in
+@[simp] theorem hullClosure_apply : hullClosure m X = X.hull m := rfl
+
+variable (m X) in
+theorem isClosed_hullClosure_iff :
+    (hullClosure m).IsClosed X ↔ ∀ j p, {q | X.Link m j p q}.OrdConnected := .rfl
+
 variable (m X) in
 /-- The hull fixes a representation iff each melody node is associated with an interval of each
 tier. -/
-theorem hull_eq_self_iff : X.hull m = X ↔ ∀ j p, {q | X.Link m j p q}.OrdConnected := by
-  simp_rw [← Set.ordConnectedHull_eq_self_iff, ← ofPred_link_hull]
-  exact ⟨fun h _ _ ↦ by rw [h], ext_of_ofPred_link rfl fun _ _ hi hj _ _ ↦ link_hull_of_ne hi hj⟩
+theorem hull_eq_self_iff : X.hull m = X ↔ ∀ j p, {q | X.Link m j p q}.OrdConnected :=
+  (hullClosure m).isClosed_iff.symm
 
 variable (m X) in
-@[simp] theorem hull_hull : (X.hull m).hull m = X.hull m :=
-  (hull_eq_self_iff ..).2 (ordConnected_ofPred_link_hull m X)
+@[simp] theorem hull_hull : (X.hull m).hull m = X.hull m := (hullClosure m).idempotent X
+
+variable (m) in
+theorem hull_mono : Monotone (hull m : AR τ → AR τ) := (hullClosure m).monotone
 
 /-- The hull preserves the No-Crossing Constraint: the positions of an earlier melody node all
 precede those of a later one, and so do their hulls. -/

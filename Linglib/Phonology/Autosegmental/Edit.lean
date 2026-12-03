@@ -174,6 +174,12 @@ theorem link_filterLines {P : ℕ × ℕ → Prop} [DecidablePred P] :
     · rw [ite_eq_right h₂]
       exact ⟨fun h ↦ ⟨h, fun a b ↦ absurd ⟨a, b⟩ h₁, fun a b ↦ absurd ⟨a, b⟩ h₂⟩, fun h ↦ h.1⟩
 
+theorem le_addLines {L : Finset (ℕ × ℕ)} : X ≤ X.addLines i j L :=
+  le_iff_link.2 ⟨rfl, fun _ _ _ _ h ↦ link_addLines.2 (.inl h)⟩
+
+theorem filterLines_le {P : ℕ × ℕ → Prop} [DecidablePred P] : X.filterLines i j P ≤ X :=
+  le_iff_link.2 ⟨rfl, fun _ _ _ _ h ↦ (link_filterLines.1 h).1⟩
+
 /-! ### One line -/
 
 variable (X i j) (p q : ℕ)
