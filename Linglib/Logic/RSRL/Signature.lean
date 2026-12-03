@@ -4,7 +4,6 @@ public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.List.Pairwise
 public import Mathlib.Order.Max
-public import Linglib.Core.Relation.ReflTransGen
 
 /-!
 # RSRL signatures
@@ -21,8 +20,7 @@ minimal sort. A *path* is a list of attributes.
 The sort hierarchy is a `PartialOrder` instance on the type of sorts, not a field of the
 signature, so mathlib's order lemmas apply to sorts. Richter's requirements that arities be
 positive and relation symbols finitely many are not imposed, and chains are not formalized. A
-large hierarchy is declared by its immediate-subsort edges and a rank that every edge decreases
-(`partialOrderOfCovers`).
+large hierarchy is declared by its immediate-subsort edges and a rank that every edge decreases.
 
 ## References
 

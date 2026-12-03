@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Pragmatics.BidirectionalOT.Basic
+public import Linglib.Core.Dynamics.FixedPoints
 
 /-!
 # Strong and weak bidirection on finite generators
@@ -109,33 +110,6 @@ fixed, which happens within `pairs.card` steps. Equality with a literal `Finset`
 `decide`. -/
 def superoptimal : Finset (F × M) := superoptimalAux pairs P pairs pairs.card
 
-private theorem isFixedPt_iterate_card {β : Type*} {g : Finset β → Finset β} (hg : Monotone g)
-    {s : Finset β} (hs : g s ⊆ s) : IsFixedPt g (g^[s.card] s) := by
-  have hdesc : ∀ n, g^[n + 1] s ⊆ g^[n] s := fun n ↦ by
-    induction n with
-    | zero => exact hs
-    | succ n ih =>
-      have := hg ih
-      rwa [← iterate_succ_apply' g, ← iterate_succ_apply' g] at this
-  have key : ∀ n, IsFixedPt g (g^[n] s) ∨ (g^[n] s).card + n ≤ s.card := fun n ↦ by
-    induction n with
-    | zero => exact .inr (by simp)
-    | succ n ih =>
-      by_cases hfix : IsFixedPt g (g^[n] s)
-      · exact .inl (by rw [iterate_succ_apply', hfix.eq]; exact hfix)
-      · have hlt : (g^[n + 1] s).card < (g^[n] s).card :=
-          Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨hdesc n,
-            fun h ↦ hfix (by show g (g^[n] s) = g^[n] s; rw [← iterate_succ_apply' g, h])⟩)
-        exact .inr (by have := ih.resolve_left hfix; omega)
-  rcases key s.card with h | h
-  · exact h
-  · have hempty : g^[s.card] s = ∅ := Finset.card_eq_zero.1 (by omega)
-    have hsub := hdesc s.card
-    rw [iterate_succ_apply', hempty] at hsub
-    show g (g^[s.card] s) = g^[s.card] s
-    rw [hempty]
-    exact Finset.subset_empty.1 hsub
-
 theorem coe_superoptimal : (↑(superoptimal pairs P) : Set (F × M)) = superoptimalSet ↑pairs P := by
   have hcoe : ∀ n,
       (↑((undominatedFinset pairs P ∘ undominatedFinset pairs P)^[n] pairs) : Set (F × M)) =
@@ -156,9 +130,12 @@ theorem coe_superoptimal : (↑(superoptimal pairs P) : Set (F × M)) = superopt
       (superoptimal pairs P) :=
     hfix.elim id fun hk ↦ by
       rw [superoptimal, hT, hk]
-      exact isFixedPt_iterate_card
-        ((undominatedFinset_antitone pairs P).comp (undominatedFinset_antitone pairs P))
-        (undominatedFinset_subset pairs P (S := undominatedFinset pairs P pairs))
+      exact isFixedPt_iterate_of_forall_lt (φ := Finset.card)
+        (s := {T | (undominatedFinset pairs P ∘ undominatedFinset pairs P) T ⊆ T})
+        (fun _ hT ↦ (undominatedFinset_antitone pairs P).comp
+          (undominatedFinset_antitone pairs P) hT)
+        (fun _ hT hfix ↦ Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨hT, hfix⟩))
+        (undominatedFinset_subset pairs P (S := undominatedFinset pairs P pairs)) le_rfl
   have hΦ : undominatedSq P.any ↑pairs ↑(superoptimal pairs P) = ↑(superoptimal pairs P) := by
     simpa using congrArg (fun s : Finset (F × M) ↦ (↑s : Set (F × M))) hfix.eq
   refine le_antisymm (le_gfp _ hΦ.ge) ?_

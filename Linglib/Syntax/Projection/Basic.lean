@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Relation.ReflTransGen
 public import Linglib.Syntax.Command.Basic
 
 /-!
@@ -296,8 +297,6 @@ theorem leftUnique_of_covBy [IsForestOrder α] : Relator.LeftUnique A :=
 
 theorem mem_segments_iff [IsForestOrder α] (hU : Relator.RightUnique A) {x y : α} :
     y ∈ segments A x ↔ Relation.ReflTransGen A x y ∨ Relation.ReflTransGen A y x := by
-  have hL : Relator.RightUnique (Function.swap A) := fun _ _ _ h h' ↦
-    leftUnique_of_covBy hA h h'
   constructor
   · intro h
     induction h with
@@ -307,10 +306,7 @@ theorem mem_segments_iff [IsForestOrder α] (hU : Relator.RightUnique A) {x y : 
     | trans a b c _ _ ih₁ ih₂ =>
       rcases ih₁ with h₁ | h₁ <;> rcases ih₂ with h₂ | h₂
       · exact .inl (h₁.trans h₂)
-      · rcases Relation.ReflTransGen.total_of_right_unique hL
-          (Relation.reflTransGen_swap.2 h₁) (Relation.reflTransGen_swap.2 h₂) with h | h
-        · exact .inr (Relation.reflTransGen_swap.1 h)
-        · exact .inl (Relation.reflTransGen_swap.1 h)
+      · exact Relation.ReflTransGen.total_of_left_unique (leftUnique_of_covBy hA) h₁ h₂
       · exact Relation.ReflTransGen.total_of_right_unique hU h₁ h₂
       · exact .inr (h₂.trans h₁)
   · rintro (h | h)
@@ -320,8 +316,6 @@ theorem mem_segments_iff [IsForestOrder α] (hU : Relator.RightUnique A) {x y : 
 /-- The segments of a category form a chain. -/
 theorem isChain_segments [IsForestOrder α] (hU : Relator.RightUnique A) (x : α) :
     IsChain (· ≤ ·) (segments A x) := by
-  have hL : Relator.RightUnique (Function.swap A) := fun _ _ _ h h' ↦
-    leftUnique_of_covBy hA h h'
   intro y hy z hz _
   rcases (mem_segments_iff hA hU).1 hy with hy | hy <;>
     rcases (mem_segments_iff hA hU).1 hz with hz | hz
@@ -329,10 +323,8 @@ theorem isChain_segments [IsForestOrder α] (hU : Relator.RightUnique A) (x : α
       (IsProjectionOf.le hA ·) (IsProjectionOf.le hA ·)
   · exact .inr ((IsProjectionOf.le hA hz).trans (IsProjectionOf.le hA hy))
   · exact .inl ((IsProjectionOf.le hA hy).trans (IsProjectionOf.le hA hz))
-  · exact (Relation.ReflTransGen.total_of_right_unique hL (Relation.reflTransGen_swap.2 hy)
-      (Relation.reflTransGen_swap.2 hz)).symm.imp
-      (fun h ↦ IsProjectionOf.le hA (Relation.reflTransGen_swap.1 h))
-      (fun h ↦ IsProjectionOf.le hA (Relation.reflTransGen_swap.1 h))
+  · exact (Relation.ReflTransGen.total_of_left_unique (leftUnique_of_covBy hA) hy hz).imp
+      (IsProjectionOf.le hA ·) (IsProjectionOf.le hA ·)
 
 /-- A category includes what the segments at or below `x` dominate, since those above dominate
 whatever `x` does. -/

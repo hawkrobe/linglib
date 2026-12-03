@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Combinatorics.Digraph.Finite
 public import Linglib.Core.Combinatorics.Digraph.Reachable
+public import Linglib.Core.Order.OfAcyclic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
@@ -24,6 +25,7 @@ vertices neither of which reaches the other therefore have disjoint reach sets.
 
 * `Digraph.IsBranching`: no directed cycle, and at most one in-neighbour for each vertex.
 * `Digraph.IsArborescence`: a branching all of whose vertices are reachable from a root.
+* `Digraph.IsBranching.partialOrder`: the reachability order of a branching, which is a forest.
 
 ## Main statements
 
@@ -45,6 +47,7 @@ the notion is a predicate on a digraph.
 ## TODO
 
 * The reachability order of a branching as a `PredOrder`, with the in-neighbour as predecessor.
+  `Digraph.IsBranching.partialOrder` is the order, and it is a forest.
 -/
 
 @[expose] public section
@@ -88,10 +91,15 @@ theorem wellFounded_transGen [Finite V] : WellFounded (TransGen G.Adj) :=
   haveI : Std.Irrefl (TransGen G.Adj) := ⟨hB.not_transGen_self⟩
   Finite.wellFounded_of_trans_of_irrefl _
 
-theorem reachable_antisymm (hvw : G.Reachable v w) (hwv : G.Reachable w v) : v = w := by
-  obtain rfl | ⟨u, hvu, huw⟩ := ReflTransGen.cases_head hvw
-  · rfl
-  · exact absurd (huw.trans hwv) (hB.not_reachable_of_adj hvu)
+/-- The reachability order of a branching: `v ≤ w` when `w` is reachable from `v`. -/
+@[reducible] def partialOrder : PartialOrder V := partialOrderOfAcyclic G.Adj hB.not_transGen_self
+
+/-- The reachability order of a branching is a forest. -/
+theorem isForestOrder : @IsForestOrder V hB.partialOrder.toLE :=
+  isForestOrder_partialOrderOfAcyclic hB.leftUnique_adj
+
+theorem reachable_antisymm (hvw : G.Reachable v w) (hwv : G.Reachable w v) : v = w :=
+  hB.partialOrder.le_antisymm v w hvw hwv
 
 theorem reachable_of_reachable_of_adj (hvw : G.Reachable v w) (hne : v ≠ w) (hu : G.Adj u w) :
     G.Reachable v u := by
@@ -101,12 +109,12 @@ theorem reachable_of_reachable_of_adj (hvw : G.Reachable v w) (hne : v ≠ w) (h
 
 theorem reachable_total (hv : G.Reachable v x) (hw : G.Reachable w x) :
     G.Reachable v w ∨ G.Reachable w v :=
-  ReflTransGen.total_of_left_unique hB.leftUnique_adj hv hw
+  hB.isForestOrder.le_total_of_le_of_le hv hw
 
 /-- Vertices of a branching neither of which reaches the other have disjoint reach sets. -/
 theorem disjoint_reachSet (hvw : ¬ G.Reachable v w) (hwv : ¬ G.Reachable w v) :
     Disjoint (G.reachSet v) (G.reachSet w) :=
-  Set.disjoint_left.2 fun _ hv hw ↦ (hB.reachable_total hv hw).elim hvw hwv
+  (@IsForestOrder.disjoint_Ici_iff V hB.partialOrder.toPreorder hB.isForestOrder v w).2 ⟨hvw, hwv⟩
 
 theorem disjoint_reachSet_of_adj (hw : G.Adj v w) (hu : G.Adj v u) (hne : w ≠ u) :
     Disjoint (G.reachSet w) (G.reachSet u) :=

@@ -3,7 +3,7 @@ module
 public import Mathlib.Order.Atoms.Finite
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Relation.ReflTransGen
+public import Linglib.Core.Order.OfAcyclic
 public import Studies.Buring2015
 public import Studies.HartmannZimmermann2004
 public import Linglib.Languages.Hausa.Focus
@@ -169,14 +169,13 @@ instance : PartialOrder Node :=
   partialOrderOfAcyclic (fun a b : Node ↦ a.parent = some b) (by decide)
 
 instance : DecidableLE Node :=
-  decidableLEOfCovers (covers := fun a b : Node ↦ a.parent = some b) [.s, .vp] (by decide)
+  inferInstanceAs (DecidableRel (Relation.ReflTransGen fun a b : Node ↦ a.parent = some b))
 
 instance : DecidableLT Node := decidableLTOfDecidableLE
 
-theorem Node.covBy_iff {a b : Node} : a ⋖ b ↔ a.parent = some b := by
-  simp only [CovBy]
-  revert a b
-  decide
+theorem Node.covBy_iff {a b : Node} : a ⋖ b ↔ a.parent = some b :=
+  covBy_partialOrderOfAcyclic_iff (h := by decide) fun _ _ _ h h' ↦
+    Option.some.inj (h.symm.trans h')
 
 /-! ### Inventories -/
 
