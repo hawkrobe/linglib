@@ -227,7 +227,7 @@ theorem row_factors :
     ∀ row ∈ Examples.all, ∀ a ∈ (row.feature? "adjective").bind lookup,
       (row.feature? "strength" = some "strong" ↔ a.standard = some .extreme) ∧
         (row.feature? "adjectiveType" = some "relative" ↔ ∃ b ∈ a.boundedness, b.IsRelative) ∧
-        (row.feature? "polarity" = some "positive" ↔ a.polarity = .positive) := by
+        (row.feature? "polarity" = some "positive" ↔ a.gradability.map (·.polarity) = some .positive) := by
   decide
 
 theorem negated_iff_not :

@@ -111,24 +111,25 @@ def heid (a : Adjective) : String := a.form ++ "heid"
 /-! ### The grammar's examples -/
 
 /-- *oud* 'old' is the adjective of the grammar's tables of the ending. -/
-def oud : Adjective := { form := "oud", dimension := some .age, inflected := some "oude" }
+def oud : Adjective :=
+  { form := "oud", gradability := some { dimension := .age }, inflected := some "oude" }
 
 /-- *lekker* 'tasty' is the adjective of the grammar's table for non-count nouns. -/
 def lekker : Adjective :=
-  { form := "lekker", dimension := some .taste, inflected := some "lekkere" }
+  { form := "lekker", gradability := some { dimension := .taste }, inflected := some "lekkere" }
 
 /-- *oranje* 'orange' ends in a schwa and does not decline, *een oranje jas* 'an orange
 coat'. -/
-def oranje : Adjective := { form := "oranje", dimension := some .color }
+def oranje : Adjective := { form := "oranje", gradability := some { dimension := .color } }
 
 /-- *prima* 'excellent' ends in the long vowel written *a* and does not decline. -/
-def prima : Adjective := { form := "prima", dimension := some .quality }
+def prima : Adjective := { form := "prima", gradability := some { dimension := .quality } }
 
 /-- *albino* 'albino' ends in the long vowel written *o* and does not decline. -/
 def albino : Adjective := { form := "albino" }
 
 /-- *kaki* 'khaki' ends in the long vowel written *i* and does not decline. -/
-def kaki : Adjective := { form := "kaki", dimension := some .color }
+def kaki : Adjective := { form := "kaki", gradability := some { dimension := .color } }
 
 /-- *houten* 'wooden' is a substance adjective in *-en*, attributive-only and non-gradable, *de
 houten kom* 'the wooden bowl' but not *de kom is houten*. -/
@@ -170,69 +171,78 @@ roodheid* 'the redness', the paper compares, and the evaluative and concrete adj
 which it contrasts the availability of the inflected nominal. -/
 
 /-- *rood* 'red'. -/
-def rood : Adjective := { form := "rood", dimension := some .color, inflected := some "rode" }
+def rood : Adjective :=
+  { form := "rood", gradability := some { dimension := .color }, inflected := some "rode" }
 
 /-- *wit* 'white'. -/
-def wit : Adjective := { form := "wit", dimension := some .color, inflected := some "witte" }
+def wit : Adjective :=
+  { form := "wit", gradability := some { dimension := .color }, inflected := some "witte" }
 
 /-- *groen* 'green'. -/
 def groen : Adjective :=
-  { form := "groen", dimension := some .color, inflected := some "groene" }
+  { form := "groen", gradability := some { dimension := .color }, inflected := some "groene" }
 
 /-- *geel* 'yellow'. -/
-def geel : Adjective := { form := "geel", dimension := some .color, inflected := some "gele" }
+def geel : Adjective :=
+  { form := "geel", gradability := some { dimension := .color }, inflected := some "gele" }
 
 /-- *blauw* 'blue'. -/
 def blauw : Adjective :=
-  { form := "blauw", dimension := some .color, inflected := some "blauwe" }
+  { form := "blauw", gradability := some { dimension := .color }, inflected := some "blauwe" }
 
 /-- *zwart* 'black'. -/
 def zwart : Adjective :=
-  { form := "zwart", dimension := some .color, inflected := some "zwarte" }
+  { form := "zwart", gradability := some { dimension := .color }, inflected := some "zwarte" }
 
 /-- *roze* 'pink' ends in a schwa and does not decline. -/
-def roze : Adjective := { form := "roze", dimension := some .color }
+def roze : Adjective := { form := "roze", gradability := some { dimension := .color } }
 
 /-- *mauve* 'mauve' ends in a schwa and does not decline. -/
-def mauve : Adjective := { form := "mauve", dimension := some .color }
+def mauve : Adjective := { form := "mauve", gradability := some { dimension := .color } }
 
 /-- *lila* 'lilac' ends in the long vowel written *a* and does not decline. -/
-def lila : Adjective := { form := "lila", dimension := some .color }
+def lila : Adjective := { form := "lila", gradability := some { dimension := .color } }
 
 /-- *bitter* 'bitter'. -/
 def bitter : Adjective :=
-  { form := "bitter", dimension := some .taste, inflected := some "bittere" }
+  { form := "bitter", gradability := some { dimension := .taste }, inflected := some "bittere" }
 
 /-- *zoet* 'sweet'. -/
-def zoet : Adjective := { form := "zoet", dimension := some .taste, inflected := some "zoete" }
+def zoet : Adjective :=
+  { form := "zoet", gradability := some { dimension := .taste }, inflected := some "zoete" }
 
 /-- *zuur* 'sour'. -/
-def zuur : Adjective := { form := "zuur", dimension := some .taste, inflected := some "zure" }
+def zuur : Adjective :=
+  { form := "zuur", gradability := some { dimension := .taste }, inflected := some "zure" }
 
 /-- *zout* 'salty'. -/
-def zout : Adjective := { form := "zout", dimension := some .taste, inflected := some "zoute" }
+def zout : Adjective :=
+  { form := "zout", gradability := some { dimension := .taste }, inflected := some "zoute" }
 
 /-- *vreemd* 'strange', an evaluative adjective whose inflected nominal is frequent, *het
 vreemde van dit boek* 'the strange thing about this book'. -/
 def vreemd : Adjective :=
-  { form := "vreemd", dimension := some .unspecified, inflected := some "vreemde" }
+  { form := "vreemd", gradability := some { dimension := .unspecified },
+    inflected := some "vreemde" }
 
 /-- *gezond* 'healthy', an evaluative adjective like *vreemd*. -/
 def gezond : Adjective :=
-  { form := "gezond", dimension := some .unspecified, inflected := some "gezonde" }
+  { form := "gezond", gradability := some { dimension := .unspecified },
+    inflected := some "gezonde" }
 
 /-- *leuk* 'nice'. -/
 def leuk : Adjective :=
-  { form := "leuk", dimension := some .quality, inflected := some "leuke" }
+  { form := "leuk", gradability := some { dimension := .quality }, inflected := some "leuke" }
 
 /-- *bijzonder* 'special'. -/
 def bijzonder : Adjective :=
-  { form := "bijzonder", dimension := some .unspecified, inflected := some "bijzondere" }
+  { form := "bijzonder", gradability := some { dimension := .unspecified },
+    inflected := some "bijzondere" }
 
 /-- *dicht* 'closed', the negative pole of openness, whose inflected nominal is marginal, *het
 dichte van deze doos* 'the closed thing about this box'. -/
 def dicht : Adjective :=
-  { form := "dicht", dimension := some .openness, polarity := .negative,
+  { form := "dicht", gradability := some { dimension := .openness, polarity := .negative },
     antonymForm := some "open", inflected := some "dichte" }
 
 /-- `inventory` lists the entries. -/

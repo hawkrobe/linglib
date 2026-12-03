@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Degree.PositiveStandard
+public import Linglib.Semantics.Degree.PositiveStandard.Basic
 public import Mathlib.Algebra.Order.Group.PosPart
 public import Mathlib.Order.Interval.Set.ProjIcc
 public import Studies.HayKennedyLevin1999

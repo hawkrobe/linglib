@@ -117,6 +117,20 @@ pole, so double negation eliminates and *not unhappy* is *happy*. -/
   rw [denotation_smul, denotation_smul]
   exact congrArg (· • U) (one_mul _)
 
+/-- The extensions of the poles are complements exactly when the polarity acts on one set. -/
+theorem isCompl_iff_eq_smul (ext : Polarity → Set D) :
+    IsCompl (ext .positive) (ext .negative) ↔ ext = (· • ext .positive) := by
+  refine ⟨fun h ↦ funext fun p ↦ ?_, fun h ↦ ?_⟩
+  · cases p
+    exacts [rfl, h.compl_eq.symm]
+  · rw [h]; exact isCompl_compl
+
+theorem denotation_simple_of_isCompl {ext : Polarity → Set D}
+    (h : IsCompl (ext .positive) (ext .negative)) (f : AntonymForm) :
+    denotation ext f.simple = denotation ext f := by
+  cases f
+  exacts [rfl, h.compl_eq.symm, rfl, h.symm.compl_eq.symm]
+
 /-- *Neither happy nor unhappy* literally denotes the extension gap. -/
 theorem denotation_notPositive_inter_notNegative (ext : Polarity → Set D) :
     denotation ext .notPositive ∩ denotation ext .notNegative =

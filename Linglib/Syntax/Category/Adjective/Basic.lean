@@ -5,23 +5,31 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Degree.Gradability
+public import Linglib.Semantics.Degree.Gradability.Basic
 public import Linglib.Morphology.Morph.Basic
 
 /-!
 # Adjectives
 
-An adjective lexeme has a surface form, the scalar dimension it measures with the pole it
-lexicalizes, any lexically fixed standard, a comparison paradigm and a lexical antonym. Gradability
-is not a split of the type: a gradable adjective is one with a dimension, and *wooden* or *former*
-is the same type without one, so that its [degree semantics](##Adjective.gradability?), scale and
-positive standard are optional, as a verb's are. An `AntonymPair` is the positive and the negative
-adjective of one scale, stored once. It is contradictory when [its poles take complementary
-standards](##AntonymPair.ComplementaryStandards), the minimum and the maximum of one scale, as
-Kennedy and McNally explain for *open* and *closed*; an extreme pair such as *pristine* and *filthy*
-leaves a gap even on a closed scale, as Alexandropoulou and Gotzner observe. Without lexical
-standards the poles are complementary [exactly on a half-closed
-scale](##AntonymPair.complementaryStandards_iff_of_lexicalStandard_none).
+An adjective lexeme has a surface form, its degree semantics if it is gradable, a comparison
+paradigm and a lexical antonym. Gradability is not a split of the type: *wooden* or *former* is
+the same type without a degree semantics, so that the scale and the positive standard of an
+adjective are optional, as a verb's are. An `AntonymPair` is the positive and the negative
+adjective of one scale, stored once. It is contradictory when its poles take complementary
+standards, the minimum and the maximum of one scale, as Kennedy and McNally explain for *open*
+and *closed*; an extreme pair such as *pristine* and *filthy* leaves a gap even on a closed scale,
+as Alexandropoulou and Gotzner observe.
+
+## Main definitions
+
+* `Adjective`: an adjective lexeme.
+* `AntonymPair`: the two polar adjectives of one scale.
+* `AntonymPair.ComplementaryStandards`: the poles take complementary standards.
+
+## Main results
+
+* `AntonymPair.complementaryStandards_iff_of_lexicalStandard_none`: without lexical standards
+  the poles are complementary exactly on a scale with one endpoint.
 
 ## References
 
@@ -55,26 +63,18 @@ structure Adjective.Comparison where
 /-! ### The adjective object -/
 
 /-- An adjective lexeme records the syntactic core every adjective shares, its surface form, its
-    scalar dimension and pole, its comparison morphology and its lexical antonym. It carries no
-    denotation of its own; its degree semantics is `Adjective.gradability?`. Gradability is the
-    derived predicate `IsGradable`, and a non-gradable adjective has no dimension. -/
+    degree semantics, its comparison morphology and its lexical antonym. It carries no denotation
+    of its own, and a non-gradable adjective has no degree semantics. -/
 structure Adjective where
   /-- Surface form (citation/positive-grade). -/
   form : String
   /-- Native script form, when distinct. -/
   script : Option String := none
-  /-- The scalar dimension measured, as a `ScalarDimension` key.
-      `none` for classifying/relational adjectives (*wooden*, *former*, *medical*)
-      and other non-gradables. -/
-  dimension : Option ScalarDimension := none
-  /-- The direction of the ordering the adjective imposes on its `dimension`. Antonyms share a
-      dimension and reverse the ordering (*tall* positive, *short* negative), so the negative
-      member measures on the dual scale. -/
-  polarity : Polarity := .positive
-  /-- The lexically fixed positive standard, for a partial adjective on a closed scale or for an
-      adjective on an open scale whose standard its lexicon fixes, such as the necessity standard
-      of *decent* ([beltrama-2025]); `none` takes the scale's default. -/
-  lexicalStandard : Option PositiveStandard := none
+  /-- The degree semantics of a gradable adjective: the dimension it measures, the pole it
+      measures towards and any lexically fixed standard. Antonyms share a dimension and differ in
+      pole (*tall* positive, *short* negative). It is `none` for classifying and relational
+      adjectives (*wooden*, *former*, *medical*) and other non-gradables. -/
+  gradability : Option Gradability := none
   /-- The evaluative valence of an evaluative adjective, the polarity of the value judgement it
       expresses, positive for *good* and negative for *bad* ([nouwen-2024]). An adjective that
       expresses no value judgement, as a mirative or modal one, has none. -/
@@ -87,24 +87,11 @@ structure Adjective where
 
 namespace Adjective
 
-/-- An adjective is gradable when it has a scalar dimension. -/
-def IsGradable (a : Adjective) : Prop := a.dimension.isSome = true
-
-instance (a : Adjective) : Decidable a.IsGradable := by unfold IsGradable; infer_instance
-
-/-- The degree semantics of an adjective, `none` for a non-gradable one. -/
-def gradability? (a : Adjective) : Option Gradability :=
-  a.dimension.map fun d ↦ ⟨d, a.polarity, a.lexicalStandard⟩
-
 /-- The scale of a gradable adjective. -/
-def boundedness (a : Adjective) : Option Boundedness := a.gradability?.map (·.boundedness)
+def boundedness (a : Adjective) : Option Boundedness := a.gradability.map (·.boundedness)
 
 /-- The positive standard of a gradable adjective. -/
-def standard (a : Adjective) : Option PositiveStandard := a.gradability?.map (·.standard)
-
-/-- The directed scale of a gradable adjective. -/
-def directedScale? (a : Adjective) : Option DirectedScale :=
-  a.gradability?.map (·.directedScale)
+def standard (a : Adjective) : Option PositiveStandard := a.gradability.map (·.standard)
 
 end Adjective
 
@@ -139,25 +126,24 @@ namespace AntonymPair
 /-- `p.pos` is the positive pole of the pair. -/
 def pos (p : AntonymPair) : Adjective where
   form := p.posForm
-  dimension := some p.dimension
+  gradability := some ⟨p.dimension, .positive, p.posLexicalStandard⟩
   comparison := p.posComparison
-  lexicalStandard := p.posLexicalStandard
   antonymForm := some p.negForm
   evaluativeValence := p.evaluativeValence
 
 /-- `p.neg` is the negative pole of the pair, which measures on the dual scale. -/
 def neg (p : AntonymPair) : Adjective where
   form := p.negForm
-  polarity := .negative
-  dimension := some p.dimension
+  gradability := some ⟨p.dimension, .negative, p.negLexicalStandard⟩
   comparison := p.negComparison
-  lexicalStandard := p.negLexicalStandard
   antonymForm := some p.posForm
   evaluativeValence := p.evaluativeValence.map (Polarity.negative * ·)
 
-@[simp] theorem pos_polarity (p : AntonymPair) : p.pos.polarity = .positive := rfl
+@[simp] theorem pos_gradability (p : AntonymPair) :
+    p.pos.gradability = some ⟨p.dimension, .positive, p.posLexicalStandard⟩ := rfl
 
-@[simp] theorem neg_polarity (p : AntonymPair) : p.neg.polarity = .negative := rfl
+@[simp] theorem neg_gradability (p : AntonymPair) :
+    p.neg.gradability = some ⟨p.dimension, .negative, p.negLexicalStandard⟩ := rfl
 
 @[simp] theorem pos_antonymForm (p : AntonymPair) : p.pos.antonymForm = some p.neg.form := rfl
 
@@ -183,6 +169,6 @@ theorem complementaryStandards_iff_of_lexicalStandard_none (p : AntonymPair)
     p.ComplementaryStandards ↔
       p.dimension.boundedness = .lowerClosed ∨ p.dimension.boundedness = .upperClosed :=
   Gradability.complementary_standard_iff (g := ⟨p.dimension, .positive, p.posLexicalStandard⟩)
-    (h := ⟨p.dimension, .negative, p.negLexicalStandard⟩) rfl rfl rfl hp hn
+    (h := ⟨p.dimension, .negative, p.negLexicalStandard⟩) rfl hp hn
 
 end AntonymPair

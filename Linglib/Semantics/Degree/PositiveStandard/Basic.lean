@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Core.Order.UpperLower.Principal
-public import Linglib.Semantics.Degree.Boundedness
+public import Linglib.Semantics.Degree.Boundedness.Order
+public import Linglib.Semantics.Degree.PositiveStandard.Defs
 public import Mathlib.Order.UpperLower.CompleteLattice
 public import Mathlib.Order.UpperLower.Principal
 
@@ -25,13 +26,11 @@ endpoint exists.
 ## Main definitions
 
 * `UpperSet.IsInvariant`: a standard every order automorphism maps to itself.
-* `PositiveStandard`: the kinds of standard, with `PositiveStandard.standards` the standards of
-  a kind on a scale.
+* `PositiveStandard.standards`: the standards of a kind on a scale.
 * `PositiveStandard.RequiresComparisonClass`: some scale does not fix some standard of the kind.
 * `PositiveStandard.Complementary`: on every scale a standard of one kind and a standard of the
   other on the reversed scale partition the degrees.
 * `Boundedness.Admits`: Interpretive Economy, on the canonical scale of a boundedness.
-* `Boundedness.defaultStandard`: the kind of standard a scale takes by default.
 
 ## Main results
 
@@ -40,7 +39,14 @@ endpoint exists.
 * `Boundedness.admits_contextual`: a contextual standard is admitted exactly on an open scale.
 * `Boundedness.le_of_mem_standards_defaultStandard`: off the open scale, the default standard is
   the strongest admitted one.
+* `PositiveStandard.mem_standards_dual_iff`: the standards of the dual kind on the reversed scale
+  are the complements of the standards of the kind.
 * `PositiveStandard.complementary_iff`: only the minimum and the maximum are complementary.
+* `PositiveStandard.complementary_iff_dual`: two kinds are complementary exactly when the scale
+  fixes the standards of the one and the other is its dual.
+* `Boundedness.admits_defaultStandard`: Interpretive Economy admits the default standard.
+* `PositiveStandard.isCompl_of_mem_standards_minEndpoint`: on any linear order a minimum standard
+  and a maximum standard on the reversed order partition the degrees.
 
 ## Implementation notes
 
@@ -170,23 +176,6 @@ end UpperSet
 
 /-! ### Kinds of standard -/
 
-/-- A positive standard is a kind of standard for the positive form: the contextual norm of a
-relative adjective, an endpoint of the scale for an absolute one ([kennedy-2007]), or a threshold
-an adjective fixes lexically. -/
-inductive PositiveStandard where
-  /-- The norm of a comparison class, as for *tall*. -/
-  | contextual
-  /-- The minimum of the scale, as for *bent* and *wet*. -/
-  | minEndpoint
-  /-- The maximum of the scale, as for *full* and *dry*. -/
-  | maxEndpoint
-  /-- The minimum degree for pursuit ([beltrama-2025]). -/
-  | necessity
-  /-- A standard beyond that of the weak adjective on the same pole, as for *gigantic* and
-  *pristine* ([morzycki-2012]). -/
-  | extreme
-  deriving DecidableEq, Repr
-
 /-- The standards of a kind on a scale. A minimum standard is the set of degrees above a least
 degree and a maximum standard the set from a greatest one; a contextual, necessity or extreme
 standard is a threshold, the degrees above or from some degree, which the context or the lexicon
@@ -199,6 +188,40 @@ def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
   | .contextual | .necessity | .extreme => {U | ∃ θ, U = .Ioi θ ∨ U = .Ici θ}
 
 namespace PositiveStandard
+
+/-- The standards of the dual kind on the reversed scale are the complements of the standards of
+the kind. -/
+theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard}
+    {V : UpperSet Dᵒᵈ} :
+    V ∈ s.dual.standards Dᵒᵈ ↔
+      ∃ U ∈ s.standards D, IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
+  open OrderDual in
+  have key (U : UpperSet D) (V : UpperSet Dᵒᵈ) :
+      IsCompl (U : Set D) (toDual ⁻¹' V) ↔ (V : Set Dᵒᵈ) = ofDual ⁻¹' (U : Set D)ᶜ := by
+    rw [← compl_eq_iff_isCompl, eq_comm]
+    exact ⟨fun h ↦ by rw [← h]; rfl, fun h ↦ by rw [h]; rfl⟩
+  simp only [key]
+  cases s
+  case minEndpoint =>
+    constructor
+    · rintro ⟨m, hm, rfl⟩
+      exact ⟨.Ioi (ofDual m), ⟨_, fun x ↦ hm (toDual x), rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨m, hm, rfl⟩, h⟩
+      exact ⟨toDual m, fun x ↦ hm (ofDual x), SetLike.coe_injective (by rw [h]; ext x; simp)⟩
+  case maxEndpoint =>
+    constructor
+    · rintro ⟨m, hm, rfl⟩
+      exact ⟨.Ici (ofDual m), ⟨_, fun x ↦ hm (toDual x), rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨m, hm, rfl⟩, h⟩
+      exact ⟨toDual m, fun x ↦ hm (ofDual x), SetLike.coe_injective (by rw [h]; ext x; simp)⟩
+  all_goals
+    constructor
+    · rintro ⟨θ, rfl | rfl⟩
+      · exact ⟨.Ici (ofDual θ), ⟨_, .inr rfl⟩, by ext x; simp⟩
+      · exact ⟨.Ioi (ofDual θ), ⟨_, .inl rfl⟩, by ext x; simp⟩
+    · rintro ⟨_, ⟨θ, rfl | rfl⟩, h⟩
+      · exact ⟨toDual θ, .inr (SetLike.coe_injective (by rw [h]; ext x; simp))⟩
+      · exact ⟨toDual θ, .inl (SetLike.coe_injective (by rw [h]; ext x; simp))⟩
 
 /-- A kind of standard requires a comparison class when some scale does not fix some standard of
 the kind, so that a domain of comparison must supply it ([kennedy-2007]). -/
@@ -235,6 +258,31 @@ def Complementary (s t : PositiveStandard) : Prop :=
   ∀ (D : Type) [LinearOrder D], ∀ U ∈ s.standards D, ∀ V ∈ t.standards Dᵒᵈ,
     IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V)
 
+section IsCompl
+variable {D : Type*} [LinearOrder D] {U : UpperSet D} {V : UpperSet Dᵒᵈ}
+
+/-- A minimum standard and a maximum standard on the reversed scale partition the degrees. -/
+theorem isCompl_of_mem_standards_minEndpoint (hU : U ∈ minEndpoint.standards D)
+    (hV : V ∈ maxEndpoint.standards Dᵒᵈ) : IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
+  obtain ⟨m, hm, rfl⟩ := hU
+  obtain ⟨m', hm', rfl⟩ := hV
+  obtain rfl : OrderDual.ofDual m' = m := le_antisymm (OrderDual.toDual_le.1 (hm' _)) (hm _)
+  have hV : OrderDual.toDual ⁻¹' (UpperSet.Ici m' : Set _) = Set.Iic (OrderDual.ofDual m') := rfl
+  rw [hV, UpperSet.coe_Ioi, ← Set.compl_Ioi]
+  exact isCompl_compl
+
+/-- A maximum standard and a minimum standard on the reversed scale partition the degrees. -/
+theorem isCompl_of_mem_standards_maxEndpoint (hU : U ∈ maxEndpoint.standards D)
+    (hV : V ∈ minEndpoint.standards Dᵒᵈ) : IsCompl (U : Set D) (OrderDual.toDual ⁻¹' V) := by
+  obtain ⟨m, hm, rfl⟩ := hU
+  obtain ⟨m', hm', rfl⟩ := hV
+  obtain rfl : OrderDual.ofDual m' = m := le_antisymm (hm _) (OrderDual.le_toDual.1 (hm' _))
+  have hV : OrderDual.toDual ⁻¹' (UpperSet.Ioi m' : Set _) = Set.Iio (OrderDual.ofDual m') := rfl
+  rw [hV, UpperSet.coe_Ici, ← Set.compl_Ici]
+  exact isCompl_compl
+
+end IsCompl
+
 /-- Only the minimum and the maximum standards are complementary: any other pair leaves a gap or
 an overlap on some scale. -/
 theorem complementary_iff {s t : PositiveStandard} :
@@ -267,17 +315,16 @@ theorem complementary_iff {s t : PositiveStandard} :
       simp only [rep, drep, UpperSet.coe_Ioi, UpperSet.coe_Ici, Set.mem_Ioi, Set.mem_Ici,
         Set.mem_compl_iff, Set.mem_preimage] at h0 h1 h2 <;>
       first | (exfalso; revert h0 h1 h2; decide) | simp
-  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) D _ U ⟨m, hm, rfl⟩ V ⟨m', hm', rfl⟩
-    · have : OrderDual.ofDual m' = m := le_antisymm (OrderDual.toDual_le.1 (hm' _)) (hm _)
-      have hV : OrderDual.toDual ⁻¹' (UpperSet.Ici m' : Set _) = Set.Iic m := by
-        ext x; simp [← this, OrderDual.le_toDual]
-      rw [hV, UpperSet.coe_Ioi, ← Set.compl_Ioi]
-      exact isCompl_compl
-    · have : OrderDual.ofDual m' = m := le_antisymm (hm _) (OrderDual.le_toDual.1 (hm' _))
-      have hV : OrderDual.toDual ⁻¹' (UpperSet.Ioi m' : Set _) = Set.Iio m := by
-        ext x; simp [← this, OrderDual.lt_toDual]
-      rw [hV, UpperSet.coe_Ici, ← Set.compl_Ici]
-      exact isCompl_compl
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) D _ U hU V hV
+    exacts [isCompl_of_mem_standards_minEndpoint hU hV,
+      isCompl_of_mem_standards_maxEndpoint hU hV]
+
+/-- Two kinds of standard are complementary exactly when the scale fixes the standards of the one
+and the other is its dual. -/
+theorem complementary_iff_dual {s t : PositiveStandard} :
+    s.Complementary t ↔ ¬ s.RequiresComparisonClass ∧ t = s.dual := by
+  rw [complementary_iff, requiresComparisonClass_iff]
+  cases s <;> cases t <;> simp [dual]
 
 instance : DecidableRel Complementary := fun _ _ ↦ decidable_of_iff _ complementary_iff.symm
 
@@ -359,20 +406,7 @@ theorem not_admits_contextual_of_ne_open (h : b ≠ .open_) :
     ¬ b.Admits .contextual :=
   mt admits_contextual.1 h
 
-/-- The default standard of a scale is the kind Interpretive Economy admits where it admits one,
-and the maximum on a totally closed scale. -/
-def defaultStandard : Boundedness → PositiveStandard
-  | .open_        => .contextual
-  | .lowerClosed => .minEndpoint
-  | .upperClosed => .maxEndpoint
-  | .closed       => .maxEndpoint
-
 theorem admits_defaultStandard (b : Boundedness) : b.Admits b.defaultStandard := by
-  cases b <;> decide
-
-/-- The default standard is the maximum exactly when the scale has one. -/
-theorem defaultStandard_eq_maxEndpoint_iff :
-    b.defaultStandard = .maxEndpoint ↔ b.HasMax := by
   cases b <;> decide
 
 /-- Off the open scale the default standard is the strongest admitted one: every standard of an
@@ -415,9 +449,5 @@ original scale has one ([kennedy-levin-2008] (23), (25)). -/
 theorem admits_withMin_iff :
     b.withMin.Admits s ↔ s = .minEndpoint ∨ s = .maxEndpoint ∧ b.HasMax := by
   cases b <;> cases s <;> simp [withMin, HasMin, HasMax]
-
-theorem defaultStandard_withMin (b : Boundedness) :
-    b.withMin.defaultStandard = if b.HasMax then .maxEndpoint else .minEndpoint := by
-  cases b <;> rfl
 
 end Boundedness

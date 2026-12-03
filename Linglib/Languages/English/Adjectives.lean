@@ -86,7 +86,7 @@ abbrev happy := happiness.pos
 abbrev unhappy := happiness.neg
 
 def sad : Adjective :=
-  { form := "sad", polarity := .negative, dimension := some .happiness
+  { form := "sad", gradability := some { dimension := .happiness, polarity := .negative }
   , comparison := inflectional "sad"
   , antonymForm := some "happy" }
 
@@ -143,7 +143,7 @@ abbrev straight := straightness.pos
 abbrev bent := straightness.neg
 
 def flat : Adjective :=
-  { form := "flat", dimension := some .flatness, antonymForm := some "bumpy" }
+  { form := "flat", gradability := some { dimension := .flatness }, antonymForm := some "bumpy" }
 
 /-- *open* takes the minimum standard, any amount of opening ([kennedy-2007] (68)); *closed* the
 maximum. -/
@@ -156,17 +156,18 @@ abbrev open_ := openness.pos
 abbrev closed_ := openness.neg
 
 def shut : Adjective :=
-  { form := "shut", polarity := .negative, dimension := some .openness, antonymForm := some "open" }
+  { form := "shut", gradability := some { dimension := .openness, polarity := .negative },
+    antonymForm := some "open" }
 
 def free_ : Adjective :=
-  { form := "free", dimension := some .freedom, antonymForm := some "stuck" }
+  { form := "free", gradability := some { dimension := .freedom }, antonymForm := some "stuck" }
 
 def loose : Adjective :=
-  { form := "loose", polarity := .negative, dimension := some .tightness
+  { form := "loose", gradability := some { dimension := .tightness, polarity := .negative }
   , antonymForm := some "tight" }
 
 def tight : Adjective :=
-  { form := "tight", dimension := some .tightness, antonymForm := some "loose" }
+  { form := "tight", gradability := some { dimension := .tightness }, antonymForm := some "loose" }
 
 def smoothness : AntonymPair :=
   { dimension := .smoothness, posForm := "smooth", negForm := "rough" }
@@ -183,7 +184,7 @@ abbrev hard := hardness.pos
 abbrev soft := hardness.neg
 
 def pure_ : Adjective :=
-  { form := "pure", dimension := some .purity, antonymForm := some "impure" }
+  { form := "pure", gradability := some { dimension := .purity }, antonymForm := some "impure" }
 
 /-- *dead* takes the maximum standard and is rarely used imprecisely ([kennedy-mcnally-2005]);
 *alive* the minimum. -/
@@ -315,20 +316,23 @@ scale, with *certain* at its maximum and *doubtful*, *unsure* and *uncertain*
 on its negative pole. -/
 
 def smart : Adjective :=
-  { form := "smart", dimension := some .intelligence, comparison := inflectional "smart"
+  { form := "smart", gradability := some { dimension := .intelligence },
+    comparison := inflectional "smart"
   , antonymForm := some "dumb" }
 
 /-- *Tragic* measures tragedy, which no other entry does. -/
 def tragic : Adjective :=
-  { form := "tragic", dimension := some .tragedy, comparison := analytic "tragic" }
+  { form := "tragic", gradability := some { dimension := .tragedy },
+    comparison := analytic "tragic" }
 
 /-- *Clever* measures intelligence, as *smart* does. -/
 def clever : Adjective :=
-  { form := "clever", dimension := some .intelligence, comparison := inflectional "clever" }
+  { form := "clever", gradability := some { dimension := .intelligence },
+    comparison := inflectional "clever" }
 
 /-- *Wise* measures wisdom, which *clever* does not: *clever but not wise* is consistent. -/
 def wise : Adjective :=
-  { form := "wise", dimension := some .wisdom, comparison := inflectional "wise"
+  { form := "wise", gradability := some { dimension := .wisdom }, comparison := inflectional "wise"
   , antonymForm := some "foolish" }
 
 /-- *Confident* is relative on the upper-closed confidence scale. [cariani-santorio-wellwood-2024]
@@ -339,7 +343,8 @@ threshold non-maximal in many ordinary contexts, on the evidence of *confident t
 more confident that p or q* (3). Interpretive Economy ([kennedy-2007] (66)) would give it the
 maximum of the scale, so the standard is lexical. -/
 def confident : Adjective :=
-  { form := "confident", dimension := some .confidence, lexicalStandard := some .contextual
+  { form := "confident",
+    gradability := some { dimension := .confidence, lexicalStandard := some .contextual }
   , comparison := analytic "confident" }
 
 /-- *certain* and *uncertain* measure on an upper-closed scale, *certain* with the maximum standard
@@ -365,7 +370,7 @@ abbrev sure := sureness.pos
 abbrev unsure := sureness.neg
 
 def doubtful : Adjective :=
-  { form := "doubtful", polarity := .negative, dimension := some .confidence
+  { form := "doubtful", gradability := some { dimension := .confidence, polarity := .negative }
   , comparison := analytic "doubtful" }
 
 /-! ## Evaluative adjectives -/
@@ -392,7 +397,7 @@ abbrev beautiful := beauty.pos
 abbrev ugly := beauty.neg
 
 def important : Adjective :=
-  { form := "important", dimension := some .importance }
+  { form := "important", gradability := some { dimension := .importance } }
 
 /-- *safe* and *dangerous* measure on an upper-closed scale, so *completely safe* is fine but
 *??completely dangerous* is not ([kennedy-mcnally-2005] (27c)), and the pair is weak and
@@ -421,19 +426,22 @@ dented*), compatible with *completely* and *partially*. Contra
     NOT a two-point scale: accepts *more cracked*, *completely cracked*,
     *partially cracked*, *badly cracked* ([tham-2025] §2.3–2.4). -/
 def cracked : Adjective :=
-  { form := "cracked", dimension := some .cracking, lexicalStandard := some .minEndpoint }
+  { form := "cracked",
+    gradability := some { dimension := .cracking, lexicalStandard := some .minEndpoint } }
 
 /-- "dented" — closed scale.
     Deverbal adjective from *dent*. Accepts *more dented*, *completely dented*,
     *badly dented* ([tham-2025] (11a), (20b)). -/
 def dented : Adjective :=
-  { form := "dented", dimension := some .denting, lexicalStandard := some .minEndpoint }
+  { form := "dented",
+    gradability := some { dimension := .denting, lexicalStandard := some .minEndpoint } }
 
 /-- "scratched" — closed scale.
     Deverbal adjective from *scratch*. Accepts *more scratched*, *completely
     scratched*, *badly scratched* ([tham-2025] (11b), (20c)). -/
 def scratched : Adjective :=
-  { form := "scratched", dimension := some .scratching, lexicalStandard := some .minEndpoint }
+  { form := "scratched",
+    gradability := some { dimension := .scratching, lexicalStandard := some .minEndpoint } }
 
 /-- "shattered" — closed scale, NON-GRADABLE.
     Deverbal adjective from *shatter* (Levin 45.1 Break verbs).
@@ -452,7 +460,8 @@ compatible) predicates. -/
 /-- "nice" — open scale, positive evaluative ([nouwen-2024]).
     Base for M-degree intensifier *nicely*. -/
 def nice : Adjective :=
-  { form := "nice", dimension := some .value, evaluativeValence := some .positive }
+  { form := "nice", gradability := some { dimension := .value },
+    evaluativeValence := some .positive }
 
 /-- "pleasant" — open scale, positive evaluative ([nouwen-2024]).
     Base for M-degree intensifier *pleasantly*. -/
@@ -467,21 +476,21 @@ abbrev unpleasant := pleasantness.neg
 /-- *decent* is a mildly positive adjective, on the open value scale with a functional
     (necessity) standard ([beltrama-2025]) recorded as its `lexicalStandard`. -/
 def decent : Adjective :=
-  { form := "decent", dimension := some .value, evaluativeValence := some .positive
-  , lexicalStandard := some .necessity }
+  { form := "decent", evaluativeValence := some .positive,
+    gradability := some { dimension := .value, lexicalStandard := some .necessity } }
 
 /-- "acceptable" — mildly-positive adjective; open `.value` scale, functional
     standard ([beltrama-2025]). Deverbal *-able* form: the modal suffix
     contributes the functional standard. -/
 def acceptable : Adjective :=
-  { form := "acceptable", dimension := some .value, evaluativeValence := some .positive
-  , lexicalStandard := some .necessity }
+  { form := "acceptable", evaluativeValence := some .positive,
+    gradability := some { dimension := .value, lexicalStandard := some .necessity } }
 
 /-- "adequate" — mildly-positive adjective; open `.value` scale, functional
     (necessity) standard ([beltrama-2025]). -/
 def adequate : Adjective :=
-  { form := "adequate", dimension := some .value, evaluativeValence := some .positive
-  , lexicalStandard := some .necessity }
+  { form := "adequate", evaluativeValence := some .positive,
+    gradability := some { dimension := .value, lexicalStandard := some .necessity } }
 
 /-! ## Deadjectival intensifier bases ([nouwen-2024])
 
@@ -494,49 +503,60 @@ impossible) bases follow Zwicky's generalization. -/
 
 /-- "horrible" — open scale, negative evaluative. Base for H-degree *horribly*. -/
 def horrible : Adjective :=
-  { form := "horrible", dimension := some .quality, evaluativeValence := some .negative }
+  { form := "horrible", gradability := some { dimension := .quality },
+    evaluativeValence := some .negative }
 
 /-- "terrible" — open scale, negative evaluative. Base for H-degree *terribly*. -/
 def terrible : Adjective :=
-  { form := "terrible", dimension := some .quality, evaluativeValence := some .negative }
+  { form := "terrible", gradability := some { dimension := .quality },
+    evaluativeValence := some .negative }
 
 /-- "awful" — open scale, negative evaluative. Base for H-degree *awfully*. -/
 def awful : Adjective :=
-  { form := "awful", dimension := some .quality, evaluativeValence := some .negative }
+  { form := "awful", gradability := some { dimension := .quality },
+    evaluativeValence := some .negative }
 
 /-- "dreadful" — open scale, negative evaluative. Base for H-degree *dreadfully*. -/
 def dreadful : Adjective :=
-  { form := "dreadful", dimension := some .quality, evaluativeValence := some .negative }
+  { form := "dreadful", gradability := some { dimension := .quality },
+    evaluativeValence := some .negative }
 
 /-- "frightening" — open scale, negative evaluative. Base for H-degree *frighteningly*. -/
 def frightening : Adjective :=
-  { form := "frightening", dimension := some .danger, evaluativeValence := some .negative }
+  { form := "frightening", gradability := some { dimension := .danger },
+    evaluativeValence := some .negative }
 
 /-- "disgusting" — open scale, negative evaluative. Base for H-degree *disgustingly*. -/
 def disgusting : Adjective :=
-  { form := "disgusting", dimension := some .quality, evaluativeValence := some .negative }
+  { form := "disgusting", gradability := some { dimension := .quality },
+    evaluativeValence := some .negative }
 
 /-- "annoying" — open scale, negative evaluative. Base for H-degree *annoyingly*. -/
 def annoying : Adjective :=
-  { form := "annoying", dimension := some .quality, evaluativeValence := some .negative }
+  { form := "annoying", gradability := some { dimension := .quality },
+    evaluativeValence := some .negative }
 
 /-- "scary" — open scale, negative evaluative. Base for H-degree *scarily*. -/
 def scary : Adjective :=
-  { form := "scary", dimension := some .danger, evaluativeValence := some .negative }
+  { form := "scary", gradability := some { dimension := .danger },
+    evaluativeValence := some .negative }
 
 /-! ### Positive-evaluative bases: M-degree intensifiers -/
 
 /-- "wonderful" — open scale, positive evaluative. Base for M-degree *wonderfully*. -/
 def wonderful : Adjective :=
-  { form := "wonderful", dimension := some .quality, evaluativeValence := some .positive }
+  { form := "wonderful", gradability := some { dimension := .quality },
+    evaluativeValence := some .positive }
 
 /-- "delightful" — open scale, positive evaluative. Base for M-degree *delightfully*. -/
 def delightful : Adjective :=
-  { form := "delightful", dimension := some .quality, evaluativeValence := some .positive }
+  { form := "delightful", gradability := some { dimension := .quality },
+    evaluativeValence := some .positive }
 
 /-- "gorgeous" — open scale, positive evaluative. Base for M-degree *gorgeously*. -/
 def gorgeous : Adjective :=
-  { form := "gorgeous", dimension := some .beauty, evaluativeValence := some .positive }
+  { form := "gorgeous", gradability := some { dimension := .beauty },
+    evaluativeValence := some .positive }
 
 /-! ### Mirative bases: H-degree intensifiers, not evaluative -/
 
@@ -549,23 +569,25 @@ abbrev unusual := expectation.neg
 
 /-- "surprising" — open scale, mirative. Base for H-degree *surprisingly*. -/
 def surprising : Adjective :=
-  { form := "surprising", dimension := some .expectation }
+  { form := "surprising", gradability := some { dimension := .expectation } }
 
 /-- "remarkable" — open scale, positive evaluative (§2.4.1). Extreme positive
     evaluation: H-degree *remarkably* despite positive valence (Goldilocks exception). -/
 def remarkable : Adjective :=
-  { form := "remarkable", dimension := some .quality, evaluativeValence := some .positive }
+  { form := "remarkable", gradability := some { dimension := .quality },
+    evaluativeValence := some .positive }
 
 /-- "stunning" — open scale, positive evaluative (Figure 2, upper-right quadrant).
     Extreme positive evaluation: H-degree *stunningly* (Goldilocks exception). -/
 def stunning : Adjective :=
-  { form := "stunning", dimension := some .quality, evaluativeValence := some .positive }
+  { form := "stunning", gradability := some { dimension := .quality },
+    evaluativeValence := some .positive }
 
 /-! ### Modal bases: Zwicky's generalization -/
 
 /-- "expected" — open scale, modal. Unattested as intensifier (*expectedly). -/
 def expected : Adjective :=
-  { form := "expected", dimension := some .expectation }
+  { form := "expected", gradability := some { dimension := .expectation } }
 
 /-- *possible* and *impossible* are contradictories, since *possible* takes the minimum standard of
 the lower-closed possibility scale and *impossible* the maximum of its dual, as *wet* and *dry* do.

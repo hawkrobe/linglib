@@ -4,6 +4,7 @@ public import Mathlib.Order.Hom.Bounded
 public import Mathlib.Order.LatticeIntervals
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
+public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Embedding.Preference.ExpectedValue
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Languages.English.Adjectives

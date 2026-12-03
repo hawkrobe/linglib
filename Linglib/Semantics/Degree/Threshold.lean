@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Degree.PositiveStandard
+public import Linglib.Semantics.Degree.PositiveStandard.Basic
 public import Linglib.Semantics.Quantifier.Basic
 
 /-!
