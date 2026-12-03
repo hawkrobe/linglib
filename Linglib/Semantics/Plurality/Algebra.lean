@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Mereology.Atomic
 public import Linglib.Semantics.Mereology.Classical
+public import Linglib.Semantics.Mereology.Stratified
 public import Linglib.Semantics.Plurality.Number
 
 /-!
@@ -27,6 +28,9 @@ individuals, `*` reduces to distribution over members.
 * `Mereology.mem_supClosure_iff_of_isAtom`: on an atom, `*P` and `P` agree.
 * `Mereology.IsDistr.of_mem_supClosure_of_isAtom_le`: Link's distributive inference, in a
   distributive lattice.
+* `Mereology.D_of_mem_stratified`, `Mereology.mem_stratified_id_isAtom_iff`: an individual that
+  is a sum of atoms of `P` satisfies `D P`, and on finite sets of individuals `D P` holds of
+  exactly those and of the empty set.
 * `Mereology.IsDistr.properPlural_sup`, `Mereology.cum_properPlural`: the sum
   of two distinct atoms of a distributive predicate is a proper plural, and proper plurals are
   closed under sum.
@@ -85,7 +89,8 @@ def IsDistr (P : E → Prop) : Prop :=
 def Inv {M : Type*} (h : E → M) (P : E → Prop) : Prop :=
   ∀ x y, h x = h y → (P x ↔ P y)
 
-/-- The distributive operator `D P` holds of `x` when every atomic part of `x` satisfies `P`. -/
+/-- The distributive operator `D P` holds of `x` when every atomic part of `x` satisfies `P`, so
+it holds of the null individual and of any individual with no atomic part. -/
 def D (P : E → Prop) (x : E) : Prop :=
   ∀ y ≤ x, IsAtom y → P y
 
@@ -153,14 +158,20 @@ theorem cum_properPlural : CUM (properPlural s) := by
     exact hy' h
   · exact hx' ((h.le_iff_eq hx0).1 le_sup_left ▸ h)
 
+/-- In a distributive lattice, an individual that is a sum of atoms of `P` satisfies `D P`: the
+operator of [champollion-2017] built on the closure entails the operator of [link-1987]. -/
+theorem D_of_mem_stratified {L : Type*} [DistribLattice L] [OrderBot L] {s : Set L} {x : L}
+    (h : x ∈ stratified (SupHom.id L) {a | IsAtom a} s) : D (· ∈ s) x := fun _ hle hy ↦
+  let ⟨_, hz, _, hzy⟩ := exists_le_of_mem_stratified_isAtom h hy hle
+  hzy ▸ hz
+
 /-- In a distributive lattice, every atomic part of an element of `*P` satisfies a distributive
 `P`. -/
 theorem IsDistr.of_mem_supClosure_of_isAtom_le {L : Type*} [DistribLattice L] [OrderBot L]
     {P : L → Prop} {x y : L} (hP : IsDistr P) (h : x ∈ supClosure {x | P x}) (hy : IsAtom y)
-    (hle : y ≤ x) : P y := by
-  induction h using supClosure_induction with
-  | mem a hp => exact ((hP _ hp).le_iff_eq hy.1).1 hle ▸ hp
-  | sup a b _ _ iha ihb => exact (hy.le_sup_iff.1 hle).elim iha ihb
+    (hle : y ≤ x) : P y :=
+  have hs : {x | P x} ⊆ {x | P x} ∩ SupHom.id L ⁻¹' {a | IsAtom a} := fun a ha ↦ ⟨ha, hP a ha⟩
+  D_of_mem_stratified (supClosure_mono hs h) y hle hy
 
 /-! ### Sets of individuals
 
@@ -203,6 +214,20 @@ theorem mem_supClosure_iff_of_subset_range_singleton {s : Set (Finset α)}
   conv_lhs => rw [this]
   rw [mem_supClosure_image_singleton]
   exact Iff.rfl
+
+/-- On finite sets of individuals, the sums of atoms of a region are the nonempty sets that
+satisfy `D`. -/
+theorem mem_stratified_id_isAtom_iff {s : Set (Finset α)} {x : Finset α} :
+    x ∈ stratified id {a | IsAtom a} s ↔ x.Nonempty ∧ D (· ∈ s) x := by
+  have hs : s ∩ {a | IsAtom a} ⊆ Set.range ({·} : α → Finset α) := fun _ ht ↦
+    let ⟨a, ha⟩ := Finset.isAtom_iff.1 ht.2
+    ⟨a, ha.symm⟩
+  rw [stratified, Set.preimage_id, mem_supClosure_iff_of_subset_range_singleton hs]
+  refine and_congr_right fun _ ↦ ⟨fun h y hle hy ↦ ?_, fun h a ha ↦ ?_⟩
+  · obtain ⟨a, rfl⟩ := Finset.isAtom_iff.1 hy
+    exact (h a (Finset.singleton_subset_iff.1 hle)).1
+  · exact ⟨h _ (Finset.singleton_subset_iff.2 ha) (Finset.isAtom_singleton a),
+      Finset.isAtom_singleton a⟩
 
 /-- `×` of a set of individuals, taken as singletons, holds of exactly its subsets, the empty one
 among them. -/
