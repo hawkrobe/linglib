@@ -5,7 +5,7 @@ public import Linglib.Semantics.Aspect.SubintervalProperty
 public import Linglib.Semantics.Degree.Comparison
 public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.Data.Part
-public import Studies.Champollion2017
+public import Linglib.Semantics.Mereology.Stratified
 
 /-!
 # Zhao (2025): Cross-Linguistic and Cross-Domain Temporal Expressions
@@ -40,8 +40,9 @@ it.
 The presupposition is formalized as printed, so a quantifier that applies at no trace is
 atomically distributive and neither particle is defined of it. The library takes states and
 activities alike to have the subinterval property; here an activity fails it because of its
-minimal parts, as does [any predicate](##Zhao2025.le_dom_of_subintervalReferenceUniv) with the
-stratified subinterval reference of `Studies/Champollion2017.lean`. The first part of the
+minimal parts, as does [any predicate](##Zhao2025.le_dom_of_forall_mem_stratified) that stratifies
+each of its events along the run time at the times below it, which a nonempty predicate can do
+over dense time and not over discrete time. The first part of the
 dissertation, the ⌜then⌝-present puzzle, is joint work with Tsilia, formalized in
 `Studies/TsiliaZhao2026.lean`.
 
@@ -226,16 +227,39 @@ theorem not_denote_le_pure (hP : ∀ e, P w e → ¬ (τ e).IsPoint) (t : T) :
   have hle := NonemptyInterval.le_def.1 (ViewpointType.relation_mem_perfective.1 hle)
   hP e he <| le_antisymm (τ e).fst_le_snd (hle.2.trans hle.1)
 
-/-- A predicate with the stratified subinterval reference of [champollion-2017] has no event at a
-point, a point having no proper subinterval, so *le* is defined of its existential quantifier. -/
-theorem le_dom_of_subintervalReferenceUniv [SemilatticeSup E] {Q : E → Prop} (hne : ∃ e, Q e)
-    (h : Champollion2017.SubintervalReferenceUniv τ Q) :
+-- an event stratified along its run time at the times below it is not at a point
+theorem not_isPoint_of_mem_stratified [SemilatticeSup E] {A : Set E} {e : E}
+    (h : e ∈ Mereology.stratified τ (Set.Iio (τ e)) A) : ¬ (τ e).IsPoint := fun hp ↦
+  let ⟨_, _, hlt, _⟩ := Mereology.exists_le_of_mem_stratified h
+  hp.isMin.not_lt hlt
+
+/-- A predicate with the stratified subinterval reference of [champollion-2017] at each of its
+events has no event at a point, a point having no proper subinterval, so *le* is defined of its
+existential quantifier. -/
+theorem le_dom_of_forall_mem_stratified [SemilatticeSup E] {Q : E → Prop} (hne : ∃ e, Q e)
+    (h : ∀ e, Q e → e ∈ Mereology.stratified τ (Set.Iio (τ e)) {e | Q e}) :
     (le τ (Det.some {e | Q e}) a).Dom :=
-  not_atomDist_some hne fun e he hp ↦ by
-    have hSR : e ∈ supClosure {y | Q y ∧ τ y < τ e} := h e he
-    rw [show {y | Q y ∧ τ y < τ e} = ∅ from
-      eq_empty_of_forall_notMem fun y hy ↦ hp.isMin.not_lt hy.2, supClosure_empty] at hSR
-    exact hSR
+  not_atomDist_some hne fun e he ↦ not_isPoint_of_mem_stratified (h e he)
+
+-- over dense time the intervals longer than a point stratify each of their members, each being
+-- the sum of its two halves about a point strictly inside it
+theorem mem_stratified_id_of_fst_lt_snd [DenselyOrdered T] {i : NonemptyInterval T}
+    (hi : i.fst < i.snd) :
+    i ∈ Mereology.stratified id (Set.Iio i) {j : NonemptyInterval T | j.fst < j.snd} := by
+  obtain ⟨m, ham, hmb⟩ := exists_between hi
+  have h : (⟨(i.fst, m), ham.le⟩ ⊔ ⟨(m, i.snd), hmb.le⟩ : NonemptyInterval T) = i :=
+    NonemptyInterval.ext (Prod.ext (min_eq_left ham.le) (max_eq_right hmb.le))
+  have hl : (⟨(i.fst, m), ham.le⟩ : NonemptyInterval T) < i :=
+    lt_of_le_of_ne (NonemptyInterval.le_def.2 ⟨le_rfl, hmb.le⟩) fun h ↦
+      hmb.ne (congrArg (fun j : NonemptyInterval T ↦ j.snd) h)
+  have hr : (⟨(m, i.snd), hmb.le⟩ : NonemptyInterval T) < i :=
+    lt_of_le_of_ne (NonemptyInterval.le_def.2 ⟨ham.le, le_rfl⟩) fun h ↦
+      ham.ne' (congrArg (fun j : NonemptyInterval T ↦ j.fst) h)
+  have := Mereology.supClosed_stratified (d := id) (g := Set.Iio i)
+    (s := {j : NonemptyInterval T | j.fst < j.snd})
+    (Mereology.inter_preimage_subset_stratified ⟨ham, hl⟩)
+    (Mereology.inter_preimage_subset_stratified ⟨hmb, hr⟩)
+  rwa [h] at this
 
 end Time
 
