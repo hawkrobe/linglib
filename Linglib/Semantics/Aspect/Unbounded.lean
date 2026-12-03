@@ -21,10 +21,10 @@ quantization carries over along a relation that maps to subevents.
 
 ## Main results
 
-* `Mereology.IsCumulative.vp`, `Mereology.IsCumulative.of_vp`: cumulativity of the object
-  predicate and of the verb phrase.
-* `Mereology.IsDivisive.vp`, `Mereology.IsDivisive.of_vp`: divisiveness of the object predicate
-  and of the verb phrase.
+* `Mereology.Boundedness.IsCumulative.vp`, `Mereology.Boundedness.IsCumulative.of_vp`:
+  cumulativity of the object predicate and of the verb phrase.
+* `Mereology.Boundedness.IsDivisive.vp`, `Mereology.Boundedness.IsDivisive.of_vp`: divisiveness
+  of the object predicate and of the verb phrase.
 * `Aspect.not_qua_vp`: an object predicate that is not quantized gives a verb phrase that is not.
 * `Aspect.isUnbounded_vp_iff`, `Aspect.SINC.isUnbounded_vp_iff`: the verb phrase is unbounded iff
   the object predicate is.
@@ -48,7 +48,7 @@ general form of it is stated.
 
 namespace Aspect
 
-open Mereology
+open Mereology Mereology.Boundedness
 open scoped SetRel
 
 variable {α β : Type*} {θ : SetRel α β} {OBJ : Set α}
@@ -72,8 +72,8 @@ theorem qua_vp_iff (hU : UP θ) (hE : MSE θ) (hO : MSO θ) (hdom : OBJ ⊆ θ.d
 
 /-- A relation with unique participants that maps to subobjects carries cumulativity from the
 verb phrase back to an object predicate whose members all take part in an event. -/
-theorem _root_.Mereology.IsCumulative.of_vp (hU : UP θ) (hO : MSO θ) (hdom : OBJ ⊆ θ.dom)
-    (h : IsCumulative (VP θ OBJ)) : IsCumulative OBJ := by
+theorem _root_.Mereology.Boundedness.IsCumulative.of_vp (hU : UP θ) (hO : MSO θ)
+    (hdom : OBJ ⊆ θ.dom) (h : IsCumulative (VP θ OBJ)) : IsCumulative OBJ := by
   intro x hx hub
   obtain ⟨y, hy, hyx⟩ : ∃ y ∈ OBJ, ¬ y ≤ x := by simpa [upperBounds] using hub
   obtain ⟨e, hxe⟩ := hdom hx
@@ -93,7 +93,7 @@ variable [SemilatticeSup α] [SemilatticeSup β]
 
 /-- A summative relation with unique participants carries cumulativity from an object predicate
 whose members all take part in an event to the verb phrase. -/
-theorem _root_.Mereology.IsCumulative.vp (hs : SUM θ) (hU : UP θ) (hdom : OBJ ⊆ θ.dom)
+theorem _root_.Mereology.Boundedness.IsCumulative.vp (hs : SUM θ) (hU : UP θ) (hdom : OBJ ⊆ θ.dom)
     (h : IsCumulative OBJ) : IsCumulative (VP θ OBJ) := by
   rintro e ⟨x, hx, hxe⟩ hub
   by_cases hxub : x ∈ upperBounds OBJ
@@ -117,8 +117,9 @@ variable [PartialOrder α] [PartialOrder β] [OrderBot α] [OrderBot β]
 
 /-- A relation that maps to subevents and relates atomic objects to atomic events only carries
 divisiveness from the object predicate to the verb phrase. -/
-theorem _root_.Mereology.IsDivisive.vp (hE : MSE θ) (hat : ∀ ⦃x e⦄, x ~[θ] e → IsAtom x → IsAtom e)
-    (h : IsDivisive OBJ) : IsDivisive (VP θ OBJ) := by
+theorem _root_.Mereology.Boundedness.IsDivisive.vp (hE : MSE θ)
+    (hat : ∀ ⦃x e⦄, x ~[θ] e → IsAtom x → IsAtom e) (h : IsDivisive OBJ) :
+    IsDivisive (VP θ OBJ) := by
   rintro e ⟨x, hx, hxe⟩ he
   obtain ⟨y, hyx, hy⟩ := h x hx (mt (hat hxe) he)
   obtain ⟨e', hlt, hye⟩ := hE hxe hyx
@@ -127,7 +128,7 @@ theorem _root_.Mereology.IsDivisive.vp (hE : MSE θ) (hat : ∀ ⦃x e⦄, x ~[�
 /-- A relation with unique participants that maps to subobjects and relates atomic events to
 atomic objects only carries divisiveness from the verb phrase back to an object predicate whose
 members all take part in an event. -/
-theorem _root_.Mereology.IsDivisive.of_vp (hU : UP θ) (hO : MSO θ)
+theorem _root_.Mereology.Boundedness.IsDivisive.of_vp (hU : UP θ) (hO : MSO θ)
     (hat : ∀ ⦃x e⦄, x ~[θ] e → IsAtom e → IsAtom x) (hdom : OBJ ⊆ θ.dom)
     (h : IsDivisive (VP θ OBJ)) : IsDivisive OBJ := by
   intro x hx hna

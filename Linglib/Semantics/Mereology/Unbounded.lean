@@ -18,30 +18,36 @@ three conditions are conditions on `S` and on how many individuals there are.
 
 ## Main definitions
 
-* `Mereology.IsDivisive`, `Mereology.IsCumulative`: Kiparsky's divisive and cumulative reference.
+* `Mereology.Boundedness.IsDivisive`, `Mereology.Boundedness.IsCumulative`: Kiparsky's divisive
+  and cumulative reference.
 * `Mereology.IsUnbounded`: a predicate that is divisive, cumulative and not quantized.
 
 ## Main results
 
-* `Mereology.isDivisive_iff`, `Mereology.isCumulative_iff`: a predicate is divisive iff its
-  minimal members are atoms, and cumulative iff its maximal members are upper bounds of it.
+* `Mereology.Boundedness.isDivisive_iff`, `Mereology.Boundedness.isCumulative_iff`: a predicate
+  is divisive iff its minimal members are atoms, and cumulative iff its maximal members are upper
+  bounds of it.
 * `Mereology.isUnbounded_of_cum_of_forall_le`: a cumulative predicate closed under parts other
   than the null individual is unbounded unless it is quantized.
 * `Mereology.isUnbounded_card_preimage_iff`: a quantity is unbounded iff it holds of one
   individual and of all of them and not of none, and there are two individuals.
 * `Mereology.not_isUnbounded_card_preimage_Ici`: the pluralities of at least `k` individuals, for
   `k` at least two, are bounded.
-* `Mereology.isCumulative_card_preimage_Ici`, `Mereology.isDivisive_card_preimage_Ici_iff`,
+* `Mereology.Boundedness.isCumulative_card_preimage_Ici`,
+  `Mereology.Boundedness.isDivisive_card_preimage_Ici_iff`,
   `Mereology.qua_card_preimage_Ici_iff`: the pluralities of at least `k` individuals are
   cumulative, divisive only if `k` is one or exceeds the number of individuals, and quantized
   only if at most `k` individuals exist.
 
 ## Implementation notes
 
-`IsDivisive` and `IsCumulative` are not `DIV` and `CUM`, which ask for every part of a member and
-for every sum of two members. `IsDivisive.of_forall_le` and `IsCumulative.of_cum` derive
-Kiparsky's conditions from those. Diversity, that no member is a proper part of another, is
-`QUA`, so `IsUnbounded` has its negation as a field and diversity no predicate of its own.
+Kiparsky's divisive and cumulative reference are named in `Mereology.Boundedness`, since they are
+not `DIV` and `CUM`, which ask for every part of a member and for every sum of two members. A
+cumulative predicate is cumulative in Kiparsky's sense (`Boundedness.IsCumulative.of_cum`). A
+divisive predicate is not divisive in his sense, since it holds of the null individual, which has
+no proper part; `Boundedness.IsDivisive.of_forall_le` covers a predicate closed under parts
+other than the null individual. Diversity, that no member is a proper part of another, is `QUA`,
+so `IsUnbounded` has its negation as a field and diversity no predicate of its own.
 
 ## References
 
@@ -60,11 +66,13 @@ variable {α : Type*} [PartialOrder α] [OrderBot α] (s : Set α)
 
 /-- (35a): a predicate is *divisive* if each of its members that is not an atom has a proper part
 in it. -/
-def IsDivisive : Prop := ∀ x ∈ s, ¬ IsAtom x → ∃ y < x, y ∈ s
+def Boundedness.IsDivisive : Prop := ∀ x ∈ s, ¬ IsAtom x → ∃ y < x, y ∈ s
 
 /-- (35b): a predicate is *cumulative* if each of its members that is not its supremum is a proper
 part of a member. -/
-def IsCumulative : Prop := ∀ x ∈ s, x ∉ upperBounds s → ∃ y, x < y ∧ y ∈ s
+def Boundedness.IsCumulative : Prop := ∀ x ∈ s, x ∉ upperBounds s → ∃ y, x < y ∧ y ∈ s
+
+open Boundedness
 
 /-- (36): a predicate is *unbounded* if it is divisive and cumulative and not diverse, where by
 (35c) a predicate is diverse if no member is a proper part of another, Krifka's quantization. -/
@@ -76,7 +84,7 @@ structure IsUnbounded : Prop where
 
 variable {s}
 
-theorem isDivisive_iff : IsDivisive s ↔ ∀ x, Minimal (· ∈ s) x → IsAtom x := by
+theorem Boundedness.isDivisive_iff : IsDivisive s ↔ ∀ x, Minimal (· ∈ s) x → IsAtom x := by
   refine ⟨fun h x hx ↦ by_contra fun ha ↦ ?_, fun h x hx ha ↦ ?_⟩
   · obtain ⟨y, hyx, hy⟩ := h x hx.1 ha
     exact hyx.not_ge (hx.2 hy hyx.le)
@@ -84,7 +92,8 @@ theorem isDivisive_iff : IsDivisive s ↔ ∀ x, Minimal (· ∈ s) x → IsAtom
     exact ⟨y, lt_of_le_not_ge hyx hxy, hy⟩
 
 omit [OrderBot α] in
-theorem isCumulative_iff : IsCumulative s ↔ ∀ x, Maximal (· ∈ s) x → x ∈ upperBounds s := by
+theorem Boundedness.isCumulative_iff :
+    IsCumulative s ↔ ∀ x, Maximal (· ∈ s) x → x ∈ upperBounds s := by
   refine ⟨fun h x hx ↦ by_contra fun hg ↦ ?_, fun h x hx hg ↦ ?_⟩
   · obtain ⟨y, hxy, hy⟩ := h x hx.1 hg
     exact hxy.not_ge (hx.2 hy hxy.le)
@@ -98,12 +107,12 @@ theorem IsUnbounded.not_subsingleton (h : IsUnbounded s) : ¬ s.Subsingleton :=
 theorem not_isUnbounded_singleton (x : α) : ¬ IsUnbounded ({x} : Set α) :=
   fun h ↦ h.not_subsingleton Set.subsingleton_singleton
 
-theorem IsDivisive.of_forall_le (h0 : ⊥ ∉ s) (hd : ∀ ⦃x y⦄, x ∈ s → y ≤ x → y ≠ ⊥ → y ∈ s) :
-    IsDivisive s :=
+theorem Boundedness.IsDivisive.of_forall_le (h0 : ⊥ ∉ s)
+    (hd : ∀ ⦃x y⦄, x ∈ s → y ≤ x → y ≠ ⊥ → y ∈ s) : IsDivisive s :=
   isDivisive_iff.2 fun _ hx ↦ ⟨fun h ↦ h0 (h ▸ hx.1), fun _ hb ↦ by_contra fun hb0 ↦
     hb.not_ge (hx.2 (hd hx.1 hb.le hb0) hb.le)⟩
 
-theorem IsCumulative.of_cum {α : Type*} [SemilatticeSup α] [OrderBot α] {s : Set α}
+theorem Boundedness.IsCumulative.of_cum {α : Type*} [SemilatticeSup α] [OrderBot α] {s : Set α}
     (hc : CUM s) : IsCumulative s :=
   isCumulative_iff.2 fun _ hx ↦ ((cum_maximal_iff_isGreatest hc).1 hx).2
 
@@ -138,7 +147,9 @@ section Card
 
 variable {ι : Type*} [Fintype ι] {S : Set ℕ}
 
-theorem isDivisive_card_preimage_iff :
+open Boundedness
+
+theorem Boundedness.isDivisive_card_preimage_iff :
     IsDivisive (Finset.card ⁻¹' S : Set (Finset ι)) ↔
       (∀ k ∈ S, Fintype.card ι < k) ∨ (0 ∉ S ∧ 1 ∈ S) := by
   classical
@@ -164,7 +175,7 @@ theorem isDivisive_card_preimage_iff :
       obtain ⟨y, hyx, hy⟩ := Finset.exists_subset_card_eq (s := x) (n := 1) (by omega)
       exact ⟨y, Finset.ssubset_iff_subset_ne.2 ⟨hyx, fun h ↦ ha (h ▸ hy)⟩, by simpa [hy] using h1⟩
 
-theorem isCumulative_card_preimage_iff :
+theorem Boundedness.isCumulative_card_preimage_iff :
     IsCumulative (Finset.card ⁻¹' S : Set (Finset ι)) ↔
       Fintype.card ι ∈ S ∨ ∀ k ∈ S, k ≤ Fintype.card ι → k = 0 := by
   classical
@@ -255,12 +266,12 @@ theorem not_isUnbounded_card_preimage_Ici {k : ℕ} (hk : 2 ≤ k) :
   simp only [Set.mem_Ici]
   omega
 
-theorem isCumulative_card_preimage_Ici (k : ℕ) :
+theorem Boundedness.isCumulative_card_preimage_Ici (k : ℕ) :
     IsCumulative (Finset.card ⁻¹' Set.Ici k : Set (Finset ι)) :=
   isCumulative_card_preimage_iff.2 <| (le_or_gt k (Fintype.card ι)).imp_right
     fun h _ hm hmn ↦ absurd (hm.trans hmn) h.not_ge
 
-theorem isDivisive_card_preimage_Ici_iff {k : ℕ} :
+theorem Boundedness.isDivisive_card_preimage_Ici_iff {k : ℕ} :
     IsDivisive (Finset.card ⁻¹' Set.Ici k : Set (Finset ι)) ↔ Fintype.card ι < k ∨ k = 1 := by
   rw [isDivisive_card_preimage_iff]
   simp only [Set.mem_Ici]
