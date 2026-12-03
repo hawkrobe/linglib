@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.UpperLower.Principal
-public import Linglib.Semantics.Degree.PositiveStandard
+public import Linglib.Semantics.Degree.PositiveStandard.Basic
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Order.Bounds.Defs

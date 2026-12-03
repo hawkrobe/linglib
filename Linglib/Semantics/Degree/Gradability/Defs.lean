@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Degree.ScalarDimension
+public import Linglib.Semantics.Degree.PositiveStandard.Defs
+public import Linglib.Semantics.Degree.ScalarDimension.Defs
 
 /-!
 # Gradability
@@ -19,11 +20,6 @@ standards by one definition.
 * `Gradability`: the dimension, the pole and the lexical standard of a gradable predicate.
 * `Gradability.boundedness`: the endpoints of the scale the predicate measures on.
 * `Gradability.standard`: the positive standard of the predicate.
-
-## Main results
-
-* `Gradability.complementary_standard_iff`: two predicates without lexical standards that measure
-  on dual scales take complementary standards exactly when the scale has one endpoint.
 
 ## References
 
@@ -60,18 +56,5 @@ variable {g}
 theorem standard_of_lexicalStandard_eq_none (h : g.lexicalStandard = none) :
     g.standard = g.boundedness.defaultStandard := by
   simp [standard, h]
-
-theorem admits_standard (h : g.lexicalStandard = none) : g.boundedness.Admits g.standard :=
-  standard_of_lexicalStandard_eq_none h ▸ Boundedness.admits_defaultStandard _
-
-/-- Two predicates without lexical standards that measure on dual scales, as the two poles of one
-dimension do, take complementary standards, so that they are contradictory, exactly when the
-scale has one endpoint. -/
-theorem complementary_standard_iff {g h : Gradability} (hb : h.boundedness = g.boundedness.dual)
-    (hg : g.lexicalStandard = none) (hh : h.lexicalStandard = none) :
-    g.standard.Complementary h.standard ↔
-      g.boundedness = .lowerClosed ∨ g.boundedness = .upperClosed := by
-  rw [standard_of_lexicalStandard_eq_none hg, standard_of_lexicalStandard_eq_none hh, hb]
-  exact Boundedness.complementary_defaultStandard_dual_iff
 
 end Gradability

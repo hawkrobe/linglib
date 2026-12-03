@@ -1,7 +1,8 @@
 module
 
 public import Linglib.Core.Order.UpperLower.Principal
-public import Linglib.Semantics.Degree.Boundedness
+public import Linglib.Semantics.Degree.Boundedness.Order
+public import Linglib.Semantics.Degree.PositiveStandard.Defs
 public import Mathlib.Order.UpperLower.CompleteLattice
 public import Mathlib.Order.UpperLower.Principal
 
@@ -25,13 +26,11 @@ endpoint exists.
 ## Main definitions
 
 * `UpperSet.IsInvariant`: a standard every order automorphism maps to itself.
-* `PositiveStandard`: the kinds of standard, with `PositiveStandard.standards` the standards of
-  a kind on a scale.
+* `PositiveStandard.standards`: the standards of a kind on a scale.
 * `PositiveStandard.RequiresComparisonClass`: some scale does not fix some standard of the kind.
 * `PositiveStandard.Complementary`: on every scale a standard of one kind and a standard of the
   other on the reversed scale partition the degrees.
 * `Boundedness.Admits`: Interpretive Economy, on the canonical scale of a boundedness.
-* `Boundedness.defaultStandard`: the kind of standard a scale takes by default.
 
 ## Main results
 
@@ -45,8 +44,7 @@ endpoint exists.
 * `PositiveStandard.complementary_iff`: only the minimum and the maximum are complementary.
 * `PositiveStandard.complementary_iff_dual`: two kinds are complementary exactly when the scale
   fixes the standards of the one and the other is its dual.
-* `Boundedness.defaultStandard_dual_iff`: the default standard commutes with reversing the scale
-  except on a totally closed scale.
+* `Boundedness.admits_defaultStandard`: Interpretive Economy admits the default standard.
 * `PositiveStandard.isCompl_of_mem_standards_minEndpoint`: on any linear order a minimum standard
   and a maximum standard on the reversed order partition the degrees.
 
@@ -178,23 +176,6 @@ end UpperSet
 
 /-! ### Kinds of standard -/
 
-/-- A positive standard is a kind of standard for the positive form: the contextual norm of a
-relative adjective, an endpoint of the scale for an absolute one ([kennedy-2007]), or a threshold
-an adjective fixes lexically. -/
-inductive PositiveStandard where
-  /-- The norm of a comparison class, as for *tall*. -/
-  | contextual
-  /-- The minimum of the scale, as for *bent* and *wet*. -/
-  | minEndpoint
-  /-- The maximum of the scale, as for *full* and *dry*. -/
-  | maxEndpoint
-  /-- The minimum degree for pursuit ([beltrama-2025]). -/
-  | necessity
-  /-- A standard beyond that of the weak adjective on the same pole, as for *gigantic* and
-  *pristine* ([morzycki-2012]). -/
-  | extreme
-  deriving DecidableEq, Repr
-
 /-- The standards of a kind on a scale. A minimum standard is the set of degrees above a least
 degree and a maximum standard the set from a greatest one; a contextual, necessity or extreme
 standard is a threshold, the degrees above or from some degree, which the context or the lexicon
@@ -207,23 +188,6 @@ def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
   | .contextual | .necessity | .extreme => {U | ∃ θ, U = .Ioi θ ∨ U = .Ici θ}
 
 namespace PositiveStandard
-
-/-- The dual of a kind of standard exchanges the minimum and the maximum and fixes the kinds of
-threshold. -/
-def dual : PositiveStandard → PositiveStandard
-  | .minEndpoint => .maxEndpoint
-  | .maxEndpoint => .minEndpoint
-  | s => s
-
-theorem dual_involutive : Function.Involutive dual := fun s ↦ by cases s <;> rfl
-
-@[simp] theorem dual_dual (s : PositiveStandard) : s.dual.dual = s := dual_involutive s
-
-/-- The negative polarity acts on the kinds of standard by `dual`. -/
-instance : MulAction Polarity PositiveStandard :=
-  .ofEndHom (Polarity.lift ⟨dual, dual_involutive.comp_self⟩)
-
-@[simp] theorem negative_smul (s : PositiveStandard) : Polarity.negative • s = s.dual := rfl
 
 /-- The standards of the dual kind on the reversed scale are the complements of the standards of
 the kind. -/
@@ -442,20 +406,7 @@ theorem not_admits_contextual_of_ne_open (h : b ≠ .open_) :
     ¬ b.Admits .contextual :=
   mt admits_contextual.1 h
 
-/-- The default standard of a scale is the kind Interpretive Economy admits where it admits one,
-and the maximum on a totally closed scale. -/
-def defaultStandard : Boundedness → PositiveStandard
-  | .open_        => .contextual
-  | .lowerClosed => .minEndpoint
-  | .upperClosed => .maxEndpoint
-  | .closed       => .maxEndpoint
-
 theorem admits_defaultStandard (b : Boundedness) : b.Admits b.defaultStandard := by
-  cases b <;> decide
-
-/-- The default standard is the maximum exactly when the scale has one. -/
-theorem defaultStandard_eq_maxEndpoint_iff :
-    b.defaultStandard = .maxEndpoint ↔ b.HasMax := by
   cases b <;> decide
 
 /-- Off the open scale the default standard is the strongest admitted one: every standard of an
@@ -473,12 +424,6 @@ theorem le_of_mem_standards_defaultStandard (hb : b ≠ .open_) (hs : b.Admits s
   · rw [le_antisymm (ht m) (hm t)]
   · exact UpperSet.Ioi_le_Ici ((hm t).lt_of_ne fun h ↦ hxb fun y ↦ (ht x).trans (h ▸ hm y))
   · rw [le_antisymm (ht m) (hm t)]
-
-/-- The default standard of the dual scale is the dual of the default standard except on a totally
-closed scale, where both poles default to the maximum. -/
-theorem defaultStandard_dual_iff :
-    b.dual.defaultStandard = b.defaultStandard.dual ↔ b ≠ .closed := by
-  cases b <;> decide
 
 /-- The default standards of a scale and its dual are complementary exactly when the scale has one
 endpoint. An open scale gives both poles a contextual standard and a totally closed one gives both
@@ -504,9 +449,5 @@ original scale has one ([kennedy-levin-2008] (23), (25)). -/
 theorem admits_withMin_iff :
     b.withMin.Admits s ↔ s = .minEndpoint ∨ s = .maxEndpoint ∧ b.HasMax := by
   cases b <;> cases s <;> simp [withMin, HasMin, HasMax]
-
-theorem defaultStandard_withMin (b : Boundedness) :
-    b.withMin.defaultStandard = if b.HasMax then .maxEndpoint else .minEndpoint := by
-  cases b <;> rfl
 
 end Boundedness

@@ -93,7 +93,7 @@ degrees and on the positive extensions. For finite sets a biorder is represented
 scales, with `u` related to `X` when the scale value of `u` exceeds that of `X`; here the
 threshold of a class is an upper set of degrees, which needs no finiteness.
 
-A standard is an upper set of degrees, as in `Semantics/Degree/PositiveStandard.lean`, and the
+A standard is an upper set of degrees, as in `Semantics/Degree/PositiveStandard/Basic.lean`, and the
 class-relative standard `σ : Set E → UpperSet D` is Klein's shape. A standard an adjective fixes
 whatever the class is a constant `σ`, and a standard fixed from the measure on the class, as
 Kennedy's standard-fixing function is, is a `σ` that depends on `C` through the restriction of

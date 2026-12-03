@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Semantics.Degree.Gradability
+public import Linglib.Semantics.Degree.Gradability.Basic
 public import Linglib.Morphology.Morph.Basic
 
 /-!
