@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Data.List.Basic
+public import Linglib.Core.ModelTheory.ManySorted.Signature
 
 /-!
 # Many-sorted algebraic languages and structures
@@ -13,15 +12,17 @@ gives each symbol a function from the product of domains that its shape describe
 
 ## Main definitions
 
-* `ManySorted.Signature`: the shape of a symbol's arguments.
-* `ManySorted.Signature.Interpret`: the arguments of a shape, over a family of domains.
 * `ManySorted.Language`: function symbols by argument shape and result sort.
 * `ManySorted.Language.Structure`: a function for each symbol, over a family of domains.
 * `ManySorted.Language.mk₂`: the language of a family of unary and a family of binary symbols.
 * `ManySorted.Language.sum`: the sum of two languages, with
   [the function a symbol of one denotes in it](##ManySorted.Language.Structure.funMap_sum_inl).
 * `ManySorted.Language.Structure.pi`: the structure on values that depend on a parameter.
-* `ManySorted.Language.LocallyFinite`: the symbols that take given arguments can be listed.
+
+## Main results
+
+* `ManySorted.Language.mk₂Cases`: a statement about the symbols of a language of unary and binary
+  symbols holds when it holds of each family.
 
 ## Implementation notes
 
@@ -37,22 +38,7 @@ universe u v w x
 
 namespace ManySorted
 
-/-- The shape of a symbol's arguments over sorts `S`: none, one of a sort, or a pair of shapes. -/
-inductive Signature (S : Type u) where
-  /-- No arguments. -/
-  | nil : Signature S
-  /-- One argument of a sort. -/
-  | of (s : S) : Signature S
-  /-- The arguments of one shape paired with those of another. -/
-  | prod (σ τ : Signature S) : Signature S
-
 variable {S : Type u}
-
-/-- The arguments of a shape over the domains `X`: a nested product. -/
-abbrev Signature.Interpret (X : S → Type w) : Signature S → Type w
-  | .nil => PUnit
-  | .of s => X s
-  | .prod σ τ => Interpret X σ × Interpret X τ
 
 /-- A many-sorted algebraic language over sorts `S`: the function symbols with arguments of a
 given shape and a result of a given sort. -/
@@ -87,18 +73,40 @@ abbrev Binary (L : Language.{u, v} S) (a b c : S) : Type v :=
 
 variable {U : S → S → Type v} {B : S → S → S → Type v}
 
+/-- A language of unary and binary symbols has no others: what is given for each symbol of the
+two families is given for every symbol. -/
+@[elab_as_elim] def mk₂Cases {motive : ∀ σ t, (Language.mk₂ U B).Functions σ t → Sort x}
+    (unary : ∀ {a b : S} (f : U a b), motive (.of a) b f)
+    (binary : ∀ {a b c : S} (f : B a b c), motive (.prod (.of a) (.of b)) c f) :
+    ∀ {σ : Signature S} {t : S} (f : (Language.mk₂ U B).Functions σ t), motive σ t f
+  | .of _, _, f => unary f
+  | .prod (.of _) (.of _), _, f => binary f
+  | .nil, _, f => nomatch f
+  | .prod .nil _, _, f => nomatch f
+  | .prod (.prod _ _) _, _, f => nomatch f
+  | .prod (.of _) .nil, _, f => nomatch f
+  | .prod (.of _) (.prod _ _), _, f => nomatch f
+
+section
+
+variable {motive : ∀ σ t, (Language.mk₂ U B).Functions σ t → Sort x}
+  (unary : ∀ {a b : S} (f : U a b), motive (.of a) b f)
+  (binary : ∀ {a b c : S} (f : B a b c), motive (.prod (.of a) (.of b)) c f)
+
+@[simp] theorem mk₂Cases_unary {a b : S} (f : U a b) :
+    mk₂Cases (motive := motive) unary binary (σ := .of a) (t := b) f = unary f := rfl
+
+@[simp] theorem mk₂Cases_binary {a b c : S} (f : B a b c) :
+    mk₂Cases (motive := motive) unary binary (σ := .prod (.of a) (.of b)) (t := c) f =
+      binary f := rfl
+
+end
+
 /-- A structure for a language of unary and binary symbols, from a function for each. -/
 @[instance_reducible] def Structure.mk₂ (unary : ∀ {a b : S}, U a b → D a → D b)
     (binary : ∀ {a b c : S}, B a b c → D a → D b → D c) : (Language.mk₂ U B).Structure D where
-  funMap {σ _} f x :=
-    match σ, f, x with
-    | .of _, f, x => unary f x
-    | .prod (.of _) (.of _), f, x => binary f x.1 x.2
-    | .nil, f, _ => nomatch f
-    | .prod .nil _, f, _ => nomatch f
-    | .prod (.prod _ _) _, f, _ => nomatch f
-    | .prod (.of _) .nil, f, _ => nomatch f
-    | .prod (.of _) (.prod _ _), f, _ => nomatch f
+  funMap f := mk₂Cases (motive := fun σ t _ ↦ σ.Interpret D → D t) (fun f x ↦ unary f x)
+    (fun f x ↦ binary f x.1 x.2) f
 
 @[simp] theorem Structure.funMap_mk₂_unary (unary : ∀ {a b : S}, U a b → D a → D b)
     (binary : ∀ {a b c : S}, B a b c → D a → D b → D c) {a b : S} (f : U a b) (x : D a) :
@@ -145,30 +153,11 @@ instance [M : L.Structure D] [M' : L'.Structure D] : (L.sum L').Structure D := M
 
 /-! ### Structures over a parameter -/
 
-/-- The arguments of a shape at one value of a parameter. -/
-def _root_.ManySorted.Signature.Interpret.app {A : Type x} :
-    {σ : Signature S} → σ.Interpret (fun s ↦ A → D s) → A → σ.Interpret D
-  | .nil, _, _ => ⟨⟩
-  | .of _, f, g => f g
-  | .prod _ _, p, g => (Signature.Interpret.app p.1 g, Signature.Interpret.app p.2 g)
-
-@[simp] theorem _root_.ManySorted.Signature.Interpret.app_of {A : Type x} {s : S}
-    (f : A → D s) (g : A) : Signature.Interpret.app (σ := .of s) f g = f g := rfl
-
-@[simp] theorem _root_.ManySorted.Signature.Interpret.app_prod {A : Type x} {σ τ : Signature S}
-    (p : (σ.prod τ).Interpret fun s ↦ A → D s) (g : A) :
-    Signature.Interpret.app p g =
-      (Signature.Interpret.app p.1 g, Signature.Interpret.app p.2 g) := rfl
-
 /-- The structure on values that depend on a parameter: each symbol applies at one value of the
 parameter. -/
 @[instance_reducible] def Structure.pi (A : Type x) (M : L.Structure D) :
     L.Structure fun s ↦ A → D s where
   funMap f p := fun g ↦ M.funMap f (Signature.Interpret.app p g)
-
-theorem Structure.funMap_pi {A : Type x} (M : L.Structure D) {σ : Signature S} {t : S}
-    (f : L.Functions σ t) (p : σ.Interpret fun s ↦ A → D s) :
-    (M.pi A).funMap f p = fun g ↦ M.funMap f (Signature.Interpret.app p g) := rfl
 
 @[simp] theorem Structure.funMap_pi_unary {A : Type x} (M : L.Structure D) {a b : S}
     (f : L.Unary a b) (x : A → D a) :
@@ -177,48 +166,6 @@ theorem Structure.funMap_pi {A : Type x} (M : L.Structure D) {σ : Signature S} 
 @[simp] theorem Structure.funMap_pi_binary {A : Type x} (M : L.Structure D) {a b c : S}
     (f : L.Binary a b c) (p : (A → D a) × (A → D b)) :
     (M.pi A).funMap (σ := .prod (.of a) (.of b)) f p = fun g ↦ M.funMap f (p.1 g, p.2 g) := rfl
-
-/-! ### Listing the symbols that apply -/
-
-/-- A language is locally finite when the symbols that take arguments of a given shape can be
-listed. -/
-class LocallyFinite (L : Language.{u, v} S) where
-  /-- The symbols that take arguments of shape `σ`. -/
-  symbols : (σ : Signature S) → List (Σ t, L.Functions σ t)
-  /-- Every symbol is listed. -/
-  mem_symbols {σ : Signature S} {t : S} (f : L.Functions σ t) : ⟨t, f⟩ ∈ symbols σ
-
-/-- A language of unary and binary symbols is locally finite when the symbols of each family
-that apply can be listed. -/
-@[instance_reducible] def LocallyFinite.mk₂ (us : ∀ a, List (Σ b, U a b))
-    (bs : ∀ a b, List (Σ c, B a b c)) (hu : ∀ {a b} (f : U a b), ⟨b, f⟩ ∈ us a)
-    (hb : ∀ {a b c} (f : B a b c), ⟨c, f⟩ ∈ bs a b) : (Language.mk₂ U B).LocallyFinite where
-  symbols
-    | .of a => us a
-    | .prod (.of a) (.of b) => bs a b
-    | _ => []
-  mem_symbols {σ _} f :=
-    match σ, f with
-    | .of _, f => hu f
-    | .prod (.of _) (.of _), f => hb f
-    | .nil, f => nomatch f
-    | .prod .nil _, f => nomatch f
-    | .prod (.prod _ _) _, f => nomatch f
-    | .prod (.of _) .nil, f => nomatch f
-    | .prod (.of _) (.prod _ _), f => nomatch f
-
-instance [L.LocallyFinite] [L'.LocallyFinite] : (L.sum L').LocallyFinite where
-  symbols σ := ((LocallyFinite.symbols (L := L) σ).map fun ⟨t, f⟩ ↦ ⟨t, .inl f⟩) ++
-    (LocallyFinite.symbols (L := L') σ).map fun ⟨t, f⟩ ↦ ⟨t, .inr f⟩
-  mem_symbols
-    | .inl f => List.mem_append_left _ (List.mem_map.2 ⟨_, LocallyFinite.mem_symbols f, rfl⟩)
-    | .inr f => List.mem_append_right _ (List.mem_map.2 ⟨_, LocallyFinite.mem_symbols f, rfl⟩)
-
-@[simp] theorem LocallyFinite.symbols_sum [L.LocallyFinite] [L'.LocallyFinite]
-    (σ : Signature S) :
-    LocallyFinite.symbols (L := L.sum L') σ =
-      ((LocallyFinite.symbols (L := L) σ).map fun ⟨t, f⟩ ↦ ⟨t, .inl f⟩) ++
-        (LocallyFinite.symbols (L := L') σ).map fun ⟨t, f⟩ ↦ ⟨t, .inr f⟩ := rfl
 
 end Language
 

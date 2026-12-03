@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.ModelTheory.ManySorted.LogicalRelation
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
 
@@ -23,7 +24,7 @@ type changes nothing](##ManySorted.Language.withAbstraction.realize_raise).
   values and are modified, and the total ones.
 * `ManySorted.Language.withAbstraction.structure`: values relative to an assignment.
 * `Interpreter.withAbstraction`: an interpreter that admits abstraction at an index.
-* `ManySorted.Language.withAbstraction.realize_bind`: substitution for a trace is evaluation at
+* `ManySorted.Language.withAbstraction.realize_subst`: substitution for a trace is evaluation at
   a modified assignment.
 
 ## References
@@ -50,14 +51,8 @@ inductive PredicateAbstraction (Γ : ℕ → Ty B) : Ty B → Ty B → Type
   .mk₂ (PredicateAbstraction Γ) fun _ _ _ ↦ PEmpty
 
 /-- The index a symbol of abstraction abstracts over. -/
-def abstraction.index : {σ : Signature (Ty B)} → {u : Ty B} → (abstraction Γ).Functions σ u → ℕ
-  | .of _, _, .index n _ => n
-  | .nil, _, f => nomatch f
-  | .prod .nil _, _, f => nomatch f
-  | .prod (.prod _ _) _, _, f => nomatch f
-  | .prod (.of _) .nil, _, f => nomatch f
-  | .prod (.of _) (.prod _ _), _, f => nomatch f
-  | .prod (.of _) (.of _), _, f => nomatch f
+def abstraction.index {σ : Signature (Ty B)} {u : Ty B} (f : (abstraction Γ).Functions σ u) : ℕ :=
+  Language.mk₂Cases (motive := fun _ _ _ ↦ ℕ) (fun | .index n _ => n) nofun f
 
 end Interpreter
 
@@ -164,13 +159,13 @@ variable [M : L.Structure D] (E : Assignments A D Γ) (ρ : ∀ {a : Ty B}, W a 
 substitute has the value the item has once the assignment gives the index `n` the value `val`,
 and the derivation abstracts over no index that is `n` or that `val` depends on, the derivation
 has, with the substitutes for its items, the value it has at the assignment so modified. -/
-theorem realize_bind
+theorem realize_subst
     (hθ : ∀ {a : Ty B} (w : W a) (g : A),
       (θ w).realize (withAbstraction.structure (M := M) E) ρ g = ρ w (E.set g n (val g)))
     (hcomm : ∀ g m u v, m ≠ n → E.set (E.set g n v) m u = E.set (E.set g m u) n v)
     {σ : Signature (Ty B)} (d : (L.withAbstraction Γ).Term W σ)
     (hd : ∀ m ∈ binders d, m ≠ n ∧ ∀ g u, val (E.set g m u) = val g) (g : A) :
-    Signature.Interpret.app ((d.bind θ).realize (withAbstraction.structure (M := M) E) ρ) g =
+    Signature.Interpret.app ((d.subst θ).realize (withAbstraction.structure (M := M) E) ρ) g =
       Signature.Interpret.app (d.realize (withAbstraction.structure (M := M) E) ρ)
         (E.set g n (val g)) := by
   induction d generalizing g with
@@ -191,7 +186,7 @@ theorem realize_bind
         cases f with
         | index m b =>
           have hm := hd m (Set.mem_insert _ _)
-          show E.lam (fun v ↦ (r.bind θ).realize _ ρ (E.set g m v)) =
+          show E.lam (fun v ↦ (r.subst θ).realize _ ρ (E.set g m v)) =
             E.lam fun v ↦ r.realize _ ρ (E.set (E.set g n (val g)) m v)
           congr 1
           funext v
@@ -216,9 +211,9 @@ theorem realize_raise {b : Ty B} (ba : L.Binary (Γ n) (Γ n ⇒ b) b)
     (Deriv.binary (L := L.withAbstraction Γ) (.inl ba) a
       (Deriv.unary (Language.Sum.inr (PredicateAbstraction.index n b)) d)).realize
         (withAbstraction.structure (M := M) E) ρ =
-      (d.bind θ).realize (withAbstraction.structure (M := M) E) ρ := by
+      (d.subst θ).realize (withAbstraction.structure (M := M) E) ρ := by
   funext g
-  have := realize_bind E ρ θ n _ hθ hcomm d hd g
+  have := realize_subst E ρ θ n _ hθ hcomm d hd g
   rw [Signature.Interpret.app_of, Signature.Interpret.app_of] at this
   rw [this]
   exact hβ _ _
