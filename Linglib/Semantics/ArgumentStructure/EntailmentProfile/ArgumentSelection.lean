@@ -10,20 +10,43 @@ public import Mathlib.Order.RelClasses
 Dowty's argument selection principle compares two arguments of a predicate by counting. The one
 with more Proto-Agent entailments is lexicalized as subject, and on a tie the one with fewer
 Proto-Patient entailments; arguments with equal counts may be lexicalized either way. The
-principle is thus the lexicographic order on a pair of counts, `EntailmentProfile.selectionRank`,
-and `EntailmentProfile.Outranks` inherits what that order has: it is a
-[strict weak order](##ArgumentStructure.EntailmentProfile.isStrictWeakOrder_outranks), so role
-hierarchies are chains, and two arguments
-[alternate when neither outranks the other](##ArgumentStructure.EntailmentProfile.alternates_iff).
-Of two nonsubject arguments, the one with more Proto-Patient entailments is lexicalized as direct
-object and the other as oblique, again a strict weak order. The principle counts entailments, so a
-profile whose entailments of a cluster strictly include another's is selected over it, though a
-profile may be selected over another without including its entailments.
+principle is thus the lexicographic order on a pair of counts, so it is a strict weak order, role
+hierarchies are chains, and two arguments alternate exactly when neither outranks the other. Of
+two nonsubject arguments, the one with more Proto-Patient entailments is lexicalized as direct
+object and the other as oblique, again a strict weak order.
+
+The principle counts entailments, so it is monotone in them: a further Proto-Agent entailment
+raises an argument and a further Proto-Patient entailment lowers it. Of two arguments that
+alternate, as the experiencer and the stimulus of a stative psychological predicate do, the one
+that acquires a Proto-Patient entailment is therefore outranked, which is how the experiencer of
+an inchoative psychological predicate comes to be its object. A profile may nevertheless be
+selected over another without including its entailments.
+
+## Main definitions
+
+* `EntailmentProfile.selectionRank`: the pair of counts the principle compares.
+* `EntailmentProfile.Outranks`, `EntailmentProfile.Alternates`: selection as subject, and the
+  tie.
+* `EntailmentProfile.DirectObjectOver`, `EntailmentProfile.EitherObject`: selection as direct
+  object among nonsubjects, and the tie.
+
+## Main results
+
+* `EntailmentProfile.isStrictWeakOrder_outranks`: selection as subject is a strict weak order.
+* `EntailmentProfile.alternates_iff`: two arguments alternate iff neither outranks the other.
+* `EntailmentProfile.selectionRank_mono`: more Proto-Agent and fewer Proto-Patient entailments
+  never lower an argument.
+* `EntailmentProfile.insert_outranks`, `EntailmentProfile.outranks_insert`: one further
+  Proto-Agent entailment raises an argument, one further Proto-Patient entailment lowers it.
+* `EntailmentProfile.Alternates.outranks_insert`: a Proto-Patient entailment added to one of two
+  alternating arguments breaks the tie against it.
 
 ## Implementation notes
 
 `selectionRank` reads the Proto-Agent clause of the principle first and lets the Proto-Patient
-clause decide ties, and "approximately equal" in the corollaries is read as equal.
+clause decide ties, as Dowty does for the inchoative psychological predicates, whose arguments
+are equal in Proto-Agent entailments and unequal in Proto-Patient ones. "Approximately equal" in
+the corollaries is read as equal.
 
 ## References
 
@@ -36,7 +59,7 @@ namespace ArgumentStructure.EntailmentProfile
 
 open scoped Finset
 
-variable (p q r : EntailmentProfile)
+variable (p q r : EntailmentProfile) {f : ProtoRoleFeature}
 
 /-! ### Subject selection -/
 
@@ -97,6 +120,54 @@ theorem outranks_of_protoAgent_ssubset (h : q.protoAgent ⊂ p.protoAgent) : Out
 theorem outranks_of_protoAgent_nonempty (hp : p.protoAgent.Nonempty) (hq : q.protoAgent = ∅) :
     Outranks p q :=
   outranks_iff.2 (.inl (by simpa [hq] using hp.card_pos))
+
+/-! ### Monotonicity -/
+
+/-- A profile with at least the Proto-Agent and at most the Proto-Patient entailments of another
+ranks at least as high. -/
+theorem selectionRank_mono (ha : q.protoAgent ⊆ p.protoAgent)
+    (hp : p.protoPatient ⊆ q.protoPatient) : q.selectionRank ≤ p.selectionRank :=
+  Prod.Lex.toLex_mono
+    ⟨Finset.card_le_card ha, OrderDual.toDual_le_toDual.2 (Finset.card_le_card hp)⟩
+
+theorem outranks_of_protoPatient_ssubset (ha : q.protoAgent ⊆ p.protoAgent)
+    (hp : p.protoPatient ⊂ q.protoPatient) : Outranks p q :=
+  Prod.Lex.toLex_strictMono <| Prod.mk_lt_mk.2 <| .inr
+    ⟨Finset.card_le_card ha, OrderDual.toDual_lt_toDual.2 (Finset.card_lt_card hp)⟩
+
+/-- A further Proto-Agent entailment raises an argument. -/
+theorem insert_outranks (hf : f ∈ ProtoRoleFeature.agentCluster) (hfp : f ∉ p) :
+    Outranks (insert f p) p :=
+  outranks_of_protoAgent_ssubset <| by
+    rw [protoAgent_insert_of_mem hf]
+    exact Finset.ssubset_insert fun h ↦ hfp (mem_protoAgent.1 h).1
+
+/-- A further Proto-Patient entailment lowers an argument. -/
+theorem outranks_insert (hf : f ∈ ProtoRoleFeature.patientCluster) (hfp : f ∉ p) :
+    Outranks p (insert f p) :=
+  outranks_of_protoPatient_ssubset
+    (protoAgent_insert_of_notMem (ProtoRoleFeature.notMem_agentCluster hf) p).subset <| by
+    rw [protoPatient_insert_of_mem hf]
+    exact Finset.ssubset_insert fun h ↦ hfp (mem_protoPatient.1 h).1
+
+/-- Of two arguments that alternate, one that acquires a Proto-Patient entailment is outranked
+by the other. -/
+theorem Alternates.outranks_insert (h : Alternates p q)
+    (hf : f ∈ ProtoRoleFeature.patientCluster) (hfq : f ∉ q) : Outranks p (insert f q) :=
+  (EntailmentProfile.outranks_insert hf hfq).of_alternates_left (alternates_equivalence.symm h)
+
+/-- Of two arguments that alternate, one that acquires a Proto-Agent entailment outranks the
+other. -/
+theorem Alternates.insert_outranks (h : Alternates p q)
+    (hf : f ∈ ProtoRoleFeature.agentCluster) (hfp : f ∉ p) : Outranks (insert f p) q :=
+  (EntailmentProfile.insert_outranks hf hfp).of_alternates_right h
+
+-- The experiencer and the stimulus of a stative psychological predicate alternate, and the
+-- experiencer of an inchoative one, which changes state, is outranked ([dowty-1991] pp. 579–580).
+example : Alternates {.sentience} {.causation} := by decide
+
+example : Outranks {.causation} (insert .changeOfState {.sentience}) :=
+  Alternates.outranks_insert (q := {.sentience}) (by decide) (by decide) (by decide)
 
 /-! ### Object selection -/
 

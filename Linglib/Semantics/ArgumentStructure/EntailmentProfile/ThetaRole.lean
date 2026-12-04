@@ -10,19 +10,30 @@ public import Mathlib.Order.Interval.Set.OrdConnected
 A traditional thematic-role label names a class of arguments, and [dowty-1991] says which: each
 label stands for a combination of proto-role entailments, an Experiencer being sentient without
 volition or causation and an Instrument a moving cause without volition or sentience. A label is
-therefore the set of entailment profiles it applies to, `ThetaRole.profiles`, and the labels of a
-profile, `EntailmentProfile.roles`, are derived from the entailments a verb imposes and never
-stored.
+therefore the set of entailment profiles it applies to, and the labels of a profile are derived
+from the entailments a verb imposes and never stored.
 
 The classes are not the disjoint roles of the tradition but broader and narrower ones. The four
-labels defined by Proto-Agent entailments
-[exclude one another](##ArgumentStructure.ThetaRole.pairwiseDisjoint_profiles), whereas a Patient
-is a Theme that is causally affected, so that
-[every Patient is a Theme](##ArgumentStructure.ThetaRole.profiles_patient_subset_theme), and an
-argument that acts volitionally and changes state is both an Agent and a Theme. Every class is
-[convex](##ArgumentStructure.ThetaRole.ordConnected_profiles) in the order of profiles by
+labels defined by Proto-Agent entailments exclude one another, whereas a Patient is a Theme that
+is causally affected, so that every Patient is a Theme, and an argument that acts volitionally and
+changes state is both an Agent and a Theme. Every class is convex in the order of profiles by
 inclusion. Source, Goal and Recipient are not defined by proto-role entailments and apply to no
 profile.
+
+## Main definitions
+
+* `ThetaRole`: the traditional labels.
+* `ThetaRole.canonicalProfile`: the entailments an argument bearing a label most typically has.
+* `ThetaRole.profiles`: the class of profiles a label applies to.
+* `EntailmentProfile.roles`: the labels that apply to a profile.
+
+## Main results
+
+* `ThetaRole.profiles_patient_subset_theme`: every Patient is a Theme.
+* `ThetaRole.pairwiseDisjoint_profiles`: Agent, Experiencer, Instrument and Stimulus exclude one
+  another.
+* `ThetaRole.ordConnected_profiles`: every class is convex.
+* `ThetaRole.canonicalProfile_mem_profiles`: a label applies to its typical profile.
 
 ## Implementation notes
 
@@ -31,12 +42,11 @@ a function makes the classes disjoint and has to order its tests, which the sour
 A class that requires some entailments and excludes others is the interval `Set.Icc s tᶜ` of
 profiles between the required `s` and the complement of the excluded `t`.
 
-Of Dowty's four senses of Agent the class is that of volition alone; the typical profile
-`ThetaRole.canonicalProfile` is the fullest sense. Dowty gives Theme no criterion and treats it as
-a cluster concept, so its class is the profiles with at least one of the entailments he lists for
-it, and movement, a Proto-Agent entailment that Agents and Instruments share, is not one of them.
-Independent existence, which Dowty parenthesizes, decides no label. Dowty's role hierarchies follow
-from the selection principle over the typical profiles in `Studies/Dowty1991.lean`.
+Of Dowty's four senses of Agent the class is that of volition alone; the typical profile is the
+fullest sense. Dowty gives Theme no criterion and treats it as a cluster concept, so its class is
+the profiles with at least one of the entailments he lists for it, and movement, a Proto-Agent
+entailment that Agents and Instruments share, is not one of them. Independent existence, which
+Dowty parenthesizes, decides no label.
 
 ## References
 
