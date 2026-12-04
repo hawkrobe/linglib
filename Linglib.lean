@@ -156,8 +156,6 @@ import Linglib.Pragmatics.SocialMeaning.IndexicalField
 import Linglib.Processing.DiscriminativeLexicon.Training
 import Linglib.Semantics.Alternatives.Structural
 import Linglib.Semantics.ArgumentStructure.Affectedness
-import Linglib.Semantics.ArgumentStructure.AuxiliarySelection
-import Linglib.Semantics.ArgumentStructure.RoleList
 import Linglib.Semantics.Aspect.SubintervalProperty
 import Linglib.Semantics.Conditionals.Basic
 import Linglib.Semantics.Conditionals.Counterfactual.Alternatives

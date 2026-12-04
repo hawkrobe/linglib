@@ -4,7 +4,7 @@ public import Linglib.Data.Statistics.SolstadBott2022
 public import Linglib.Discourse.Coherence
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Nucleus
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Position
-public import Linglib.Semantics.ArgumentStructure.RoleList
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 public import Mathlib.Logic.Equiv.Defs
 
 /-!

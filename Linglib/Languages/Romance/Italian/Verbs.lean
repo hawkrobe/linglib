@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.AuxiliarySelection
+public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
 public import Linglib.Syntax.Voice.Basic

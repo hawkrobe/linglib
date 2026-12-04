@@ -17,7 +17,7 @@ public import Linglib.Syntax.Feature.Case.Spatial
 public import Linglib.Semantics.Aspect.Phasal
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 public import Linglib.Semantics.Degree.Gradability.Defs
-public import Linglib.Semantics.ArgumentStructure.RoleList
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 public import Linglib.Morphology.Morph.Basic
 
 /-!
