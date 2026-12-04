@@ -7,7 +7,7 @@ module
 
 public import Linglib.Syntax.Category.Verb.CaseFrame
 public import Linglib.Syntax.Clause.Alignment
-public import Linglib.Syntax.Category.Verb.Diathesis
+public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Syntax.Clause.CodingFrame
 
 /-!

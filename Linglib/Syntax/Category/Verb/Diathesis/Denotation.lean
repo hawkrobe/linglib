@@ -18,10 +18,20 @@ We define `d.denote R : A → (Slot → E) → Ψ` as `mapIndex d.links.get R`. 
 the supremum of `R a x` over the tuples of participants `x` such that `x i = y s` whenever
 participant `i` is at slot `s`. A participant at no slot is existentially quantified.
 
-We show how `denote` interacts with `Diathesis.relink`. In general,
-`mapIndex τ (d.denote R) ≤ (d.relink τ gr).denote R` (`Diathesis.denote_relink_le`). The two are
-equal when no two participants of `d` share a slot that `τ` sends to `none`
-(`Diathesis.denote_relink`).
+We show how the denotation interacts with relinking the slots of a diathesis along a partial map
+`τ` of slots. Mapping the slots of the denoted relation along `τ` gives a relation below the one
+the relinked diathesis denotes, and the two are equal when no two participants share a slot that
+`τ` sends to no slot.
+
+## Main definitions
+
+* `Diathesis.denote`: the relation of the slots of a diathesis given by a relation of its
+  participants.
+
+## Main results
+
+* `Diathesis.denote_relink_le`: `mapIndex τ (d.denote R) ≤ (d.relink τ gr).denote R`.
+* `Diathesis.denote_relink`: equality when no two participants share a slot that `τ` drops.
 
 ## References
 

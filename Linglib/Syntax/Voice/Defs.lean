@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Syntax.Category.Verb.Diathesis
+public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 
 /-!
 # Voices

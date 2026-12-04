@@ -8,7 +8,7 @@ module
 public import Linglib.Syntax.Clause.Complementation
 public import Linglib.Semantics.Embedding.Defs
 public import Linglib.Syntax.Category.Verb.ArgumentFrame.Basic
-public import Linglib.Syntax.Category.Verb.Diathesis
+public import Linglib.Syntax.Category.Verb.Diathesis.Basic
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.Basic
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Aspect.AspectualClass
