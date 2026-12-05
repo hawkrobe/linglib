@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.Order.Grade
 public import Linglib.Morphology.Exponence.Select
-public import Mathlib.Order.Closure
 public import Mathlib.Order.Extension.Linear
 
 /-!
@@ -17,7 +16,8 @@ specification, such as the number of features, which is the grade of the bundle.
 Contiguity and the exclusion of ABA hold under every score, because selection keeps its choice when
 the competition shrinks around it. Under inclusion of contexts a Pāṇinian rule set realizes more:
 the specification of the rule realized at a context is the greatest specification below it, which
-makes selection a kernel operator. A score that counts features also decides between incomparable
+makes selection a kernel operator, a monotone map $\kappa$ on contexts with $\kappa(c) \le c$ and
+$\kappa(\kappa(c)) = \kappa(c)$. A score that counts features also decides between incomparable
 specifications, and its selection is then not a kernel operator.
 
 ## Main definitions
@@ -188,10 +188,10 @@ variable [PartialOrder P] {p : P → E}
 
 /-- The paradigm of a Pāṇinian rule set under inclusion of contexts has the fibres of a kernel
 operator on contexts, which sends a context to the specification of the rule realized there. -/
-theorem exists_closureOperator_of_realizes {v : RuleSet (SubsetRule P E)}
+theorem exists_orderHom_of_realizes {v : RuleSet (SubsetRule P E)}
     (hv : v.Antihomophonous) (hco : v.Coherent applySet) (hP : ∀ c, v.IsPaninian applySet c)
     (h : ∀ c, v.Realizes applySet c (p c)) :
-    ∃ k : ClosureOperator Pᵒᵈ, ∀ c d, p c = p d ↔ k (.toDual c) = k (.toDual d) := by
+    ∃ κ : P →o P, (∀ c, κ c ≤ c) ∧ (∀ c, κ (κ c) = κ c) ∧ ∀ c d, p c = p d ↔ κ c = κ d := by
   choose r hr hexp using h
   have hle (c : P) (s : SubsetRule P E) (hs : s ∈ v) (hsc : s.features ≤ c) :
       s.features ≤ (r c).features := by
@@ -199,11 +199,9 @@ theorem exists_closureOperator_of_realizes {v : RuleSet (SubsetRule P E)}
     exact (applySet_subset_iff.1 hws).trans (applySet_subset_iff.1 (hP c (hr c) hw))
   have hmem (c : P) : r c ∈ v := (hr c).prop.1
   have hrc (c : P) : (r c).features ≤ c := (hr c).prop.2
-  refine ⟨.mk' (fun x ↦ .toDual (r x.ofDual).features)
-    (fun x y hxy ↦ hle _ _ (hmem _) ((hrc _).trans hxy)) (fun x ↦ hrc _)
-    (fun x ↦ hle _ _ (hmem _) le_rfl), fun c d ↦ ⟨fun hcd ↦ ?_, fun hcd ↦ ?_⟩⟩
-  · exact congrArg (fun t ↦ OrderDual.toDual t.features)
-      (hv (hmem c) (hmem d) ((hexp c).trans (hcd.trans (hexp d).symm)))
+  refine ⟨⟨fun c ↦ (r c).features, fun c d hcd ↦ hle _ _ (hmem _) ((hrc _).trans hcd)⟩, hrc,
+    fun c ↦ (hrc _).antisymm (hle _ _ (hmem _) le_rfl), fun c d ↦ ⟨fun hcd ↦ ?_, fun hcd ↦ ?_⟩⟩
+  · exact congrArg features (hv (hmem c) (hmem d) ((hexp c).trans (hcd.trans (hexp d).symm)))
   · have hf : (r c).features = (r d).features := hcd
     rw [← hexp c, ← hexp d]
     exact hco _ (hmem c) _ (hmem d)
@@ -215,20 +213,14 @@ open Classical in
 /-- A paradigm of finitely many forms with the fibres of a kernel operator on contexts is realized,
 under any score strictly monotone in the specification, by the rules that specify each form for the
 least context showing it. -/
-theorem exists_realize_eq (hg : StrictMono g) (hp : (Set.range p).Finite)
-    (k : ClosureOperator Pᵒᵈ) (hk : ∀ c d, p c = p d ↔ k (.toDual c) = k (.toDual d)) :
+theorem exists_realize_eq (hg : StrictMono g) (hp : (Set.range p).Finite) (κ : P →o P)
+    (hκle : ∀ c, κ c ≤ c) (hκκ : ∀ c, κ (κ c) = κ c) (hκ : ∀ c d, p c = p d ↔ κ c = κ d) :
     ∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧ v.Coherent applySet ∧
       (∀ c, v.IsPaninian applySet c) ∧ ∀ c, v.realize (g ∘ features) c = some (p c) := by
   rcases isEmpty_or_nonempty P with hP | hP
   · exact ⟨[], by simp [RuleSet.Antihomophonous, Set.InjOn], by simp [RuleSet.Coherent],
       fun c ↦ isEmptyElim c, fun c ↦ isEmptyElim c⟩
-  let κ : P → P := fun c ↦ (k (.toDual c)).ofDual
-  have hκ (c d : P) : p c = p d ↔ κ c = κ d :=
-    (hk c d).trans ⟨congrArg OrderDual.ofDual, congrArg OrderDual.toDual⟩
-  have hκle (c : P) : κ c ≤ c := k.le_closure (.toDual c)
-  have hκmono {c d : P} (h : κ d ≤ c) : κ d ≤ κ c := by
-    have := k.monotone (OrderDual.toDual_le_toDual.2 h)
-    rwa [show k (.toDual (κ d)) = k (.toDual d) from k.idempotent _] at this
+  have hκmono {c d : P} (h : κ d ≤ c) : κ d ≤ κ c := hκκ d ▸ κ.monotone h
   let rule : E → SubsetRule P E := fun e ↦ ⟨κ (Function.invFun p e), e⟩
   have hinv (e : E) (he : e ∈ hp.toFinset.toList) : p (Function.invFun p e) = e :=
     Function.invFun_eq (by simpa using he)
@@ -271,13 +263,13 @@ form. -/
 theorem exists_realizes_iff (hp : (Set.range p).Finite) :
     (∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧ v.Coherent applySet ∧
         (∀ c, v.IsPaninian applySet c) ∧ ∀ c, v.Realizes applySet c (p c)) ↔
-      ∃ k : ClosureOperator Pᵒᵈ, ∀ c d, p c = p d ↔ k (.toDual c) = k (.toDual d) := by
-  refine ⟨fun ⟨v, hv, hco, hP, h⟩ ↦ exists_closureOperator_of_realizes hv hco hP h,
-    fun ⟨k, hk⟩ ↦ ?_⟩
+      ∃ κ : P →o P, (∀ c, κ c ≤ c) ∧ (∀ c, κ (κ c) = κ c) ∧ ∀ c d, p c = p d ↔ κ c = κ d := by
+  refine ⟨fun ⟨v, hv, hco, hP, h⟩ ↦ exists_orderHom_of_realizes hv hco hP h,
+    fun ⟨κ, hκle, hκκ, hκ⟩ ↦ ?_⟩
   classical
   have hlin : StrictMono (toLinearExtension : P → LinearExtension P) := fun a b hab ↦
     lt_of_le_of_ne (toLinearExtension.monotone hab.le) fun h ↦ hab.ne h
-  obtain ⟨v, hv, hco, hP, h⟩ := exists_realize_eq hlin hp k hk
+  obtain ⟨v, hv, hco, hP, h⟩ := exists_realize_eq hlin hp κ hκle hκκ hκ
   exact ⟨v, hv, hco, hP, fun c ↦ RuleSet.realize_realizes
     (fun _ _ _ _ hlt ↦ hlin (applySet_ssubset_iff.1 hlt)) (h c)⟩
 
