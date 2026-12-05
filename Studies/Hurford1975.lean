@@ -206,6 +206,8 @@ theorem M.value_mk_eq_calculate (n : Number) (m : M) :
   rw [calculate_eq_hyperoperation (by decide) n.value_pos.ne' m.value_pos.ne',
     hyperoperation_three, value]
 
+/-! ### Digits and powers of ten -/
+
 /-- `tally n` is the NUMBER `[one [one ... one]]` of `n + 1` marks, the structure of the digits
 *one* to *nine* ([hurford-1975], p. 23). -/
 def Number.tally : ℕ → Number
