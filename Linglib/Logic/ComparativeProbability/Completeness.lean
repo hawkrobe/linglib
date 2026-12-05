@@ -86,9 +86,9 @@ theorem kps_not_representable : ¬Representable kpsGe := by
   let B : Fin 4 → Finset (Fin 5) := ![{1, 3}, {2, 4}, {0, 1}, {0, 3}]
   have hlt (i : Fin 4) : AsymmRel (μ ⁻¹'o (· ≥ ·)) (A i) (B i) := by
     rw [hμ, AsymmRel, kpsGe_coe, kpsGe_coe]; fin_cases i <;> decide
-  refine μ.not_asymmRel_of_balanced (A := fun i ↦ A i) (B := fun i ↦ B i) (fun s ↦ ?_)
+  refine μ.not_asymmRel_of_balanced (A := fun i ↦ A i) (B := fun i ↦ B i) (funext fun s ↦ ?_)
     (fun i ↦ (hlt i).1) 0 (hlt 0)
-  simp only [Set.indicator_apply, Finset.mem_coe]; revert s; decide
+  simp only [Finset.sum_apply, Set.indicator_apply, Finset.mem_coe]; revert s; decide
 
 end KPS
 

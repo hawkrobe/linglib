@@ -14,9 +14,8 @@ public import Mathlib.RingTheory.Localization.Integer
 # Scott's theorem
 
 This file proves Scott's theorem: a relation on the subsets of a finite `W` is
-[induced by a probability measure](##ComparativeProbability.representable_iff) iff `W` is strictly
-more likely than `∅`, every set is at least as likely as `∅`, any two sets compare, and
-cancellation holds. The proof restricts cancellation to comparisons of disjoint sets, written as
+induced by a probability measure iff `W` is strictly more likely than `∅`, every set is at least
+as likely as `∅`, any two sets compare, and cancellation holds. The proof restricts cancellation to comparisons of disjoint sets, written as
 sign vectors: a comparison `A ≿ B` is a vector `v : W → SignType` with positive support `A` and
 negative support `B`, and the sign-vector form of cancellation says that when valid comparisons
 sum to zero as integer vectors, each holds reversed.
@@ -120,7 +119,7 @@ theorem Cancellation.signCancellation {r : Set W → Set W → Prop} (h : Cancel
     rw [← Multiset.cons_coe, Multiset.coe_toList, Multiset.cons_erase hv]
   set L := (M.erase v).toList
   refine h L.length (Fin.cons (posSupport v) fun i ↦ posSupport L[i.1])
-    (Fin.cons (negSupport v) fun i ↦ negSupport L[i.1]) (fun s ↦ ?_) fun i ↦ ?_
+    (Fin.cons (negSupport v) fun i ↦ negSupport L[i.1]) (funext fun s ↦ ?_) fun i ↦ ?_
   · have := congrFun hsum s
     rw [hM, comparisonSum_coe_eq, Pi.zero_apply] at this
     simp only [List.map_cons, List.sum_cons] at this
@@ -130,7 +129,7 @@ theorem Cancellation.signCancellation {r : Set W → Set W → Prop} (h : Cancel
     have hn : ∑ i : Fin L.length, (negSupport L[i.1]).indicator (1 : W → ℕ) s =
         (L.map fun w ↦ (negSupport w).indicator 1 s).sum :=
       Fin.sum_univ_fun_getElem L fun w ↦ (negSupport w).indicator 1 s
-    simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, hp, hn]
+    simp only [Finset.sum_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, hp, hn]
     omega
   · simpa using hge _ (Multiset.mem_of_mem_erase (Multiset.mem_toList.mp (List.getElem_mem _)))
 

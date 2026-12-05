@@ -295,7 +295,7 @@ their more likely sides as less likely sides. -/
 theorem worldCup_not_finitelyAdditive (μ : Measure (Fin 5)) [IsFiniteMeasure μ] :
     ¬WorldCup (μ ⁻¹'o (· ≥ ·)) := fun ⟨h₁, h₂, h₃, h₄⟩ ↦
   μ.not_asymmRel_of_balanced (A := ![{0, 4}, {1, 2}, {3}, {0, 2, 3}])
-    (B := ![{2, 3}, {0, 3}, {0, 2}, {1, 4}]) (fun s ↦ by fin_cases s <;> simp [Fin.sum_univ_four])
+    (B := ![{2, 3}, {0, 3}, {0, 2}, {1, 4}]) (funext fun s ↦ by fin_cases s <;> simp [Fin.sum_univ_four])
     (fun i ↦ by fin_cases i; exacts [h₁.1, h₂.1, h₃.1, h₄.1]) 0 h₁
 
 /-- The World Cup teams as Kraft, Pratt and Seidenberg's atoms `p, q, r, s, t` (`0`–`4`), with
