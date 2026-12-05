@@ -1,15 +1,43 @@
 module
 
-public import Linglib.Morphology.Exponence.SpanRule
+public import Linglib.Core.Order.OrdConnected
+public import Linglib.Morphology.Exponence.SubsetRule
+public import Mathlib.Data.Set.Finite.Range
+public import Mathlib.Order.Closure
 
 /-!
-# Lexical entries over a containment hierarchy
+# Lexical entries of the Superset Principle
 
-A `SupersetRule` is a nanosyntax lexical entry over an `n`-grade containment hierarchy, storing
-an initial span. By the Superset Principle it spells out every grade its span contains, and
-spellout (`SupersetRule.spellout`) selects the matching entry storing the least structure.
-Over an antihomophonous lexicon it realizes contiguous patterns. Spellout gaps propagate upward,
-where the gaps of Elsewhere insertion propagate downward.
+A lexical entry stores a syntactic structure and matches every structure that its stored structure
+contains, so that where it matches is the principal ideal of what it stores. Structures live in any
+type ordered by containment. Among the matching entries the Elsewhere Condition prefers one that
+matches fewer structures, the one with the least unused material; competition selects on a score
+strictly antitone in what is stored. An entry is a rule of the Subset Principle over the dual order,
+and the two realize alike.
+
+Over a chain of structures, each containing the ones below it, spellout selects the matching entry
+that stores the least. Its gaps propagate upward, where the gaps of Elsewhere insertion propagate
+downward, and the paradigms it spells out in full from entries with distinct exponents are the
+contiguous ones.
+
+## Main definitions
+
+* `SupersetRule`: a stored structure with an exponent, matching the structures it contains.
+* `SupersetRule.equivSubsetRule`: an entry as a rule of the Subset Principle over the dual order.
+* `SupersetRule.spellout`: over a chain, the exponent of the matching entry that stores the least.
+* `SupersetRule.Generable`: a paradigm spelled out in full by entries with distinct exponents.
+
+## Main results
+
+* `SupersetRule.exists_realize_eq`: a paradigm of finitely many forms with the fibres of a closure
+  operator on structures is realized by the entries that store, for each form, the greatest
+  structure showing it.
+* `SupersetRule.isContiguous_iff_generable`: over a finite chain the generable paradigms are the
+  contiguous ones.
+
+## Implementation notes
+
+Entries carry no pointers and no condition on the lowest feature of the stored structure.
 
 ## References
 
@@ -23,136 +51,160 @@ where the gaps of Elsewhere insertion propagate downward.
 
 namespace Morphology
 
-variable {n : ℕ} {F : Type*}
-
-/-- A nanosyntax lexical entry over an `n`-grade containment hierarchy stores the constituent
-`[0, spans]`, with no contextual condition, in the pointer-free idealization of [caha-2009]. -/
-structure SupersetRule (n : ℕ) (F : Type*) where
+/-- A lexical entry storing a structure: by the Superset Principle ([starke-2009]) it matches the
+structures that the stored one contains. -/
+structure SupersetRule (P E : Type*) where
+  /-- The structure the entry stores. -/
+  stored : P
   /-- The exponent the entry spells out. -/
-  exponent : F
-  /-- The upper end of the stored constituent `[0, spans]`. -/
-  spans : Fin n
+  exponent : E
   deriving DecidableEq, Repr
-
-/-- An entry spells out every grade its stored constituent contains, the Superset Principle
-([starke-2009]). -/
-instance : ExponenceRule (SupersetRule n F) (Fin n) F :=
-  ⟨SupersetRule.exponent, fun e g ↦ g ≤ e.spans⟩
-
-instance : DecidableRel (Applies : SupersetRule n F → Fin n → Prop) :=
-  fun e g ↦ inferInstanceAs (Decidable (g ≤ e.spans))
 
 namespace SupersetRule
 
-variable {e e' : SupersetRule n F} {g g' : Fin n} {φ : F}
+variable {P E : Type*}
 
-@[simp] theorem applies_iff : Applies e g ↔ g ≤ e.spans := Iff.rfl
+section LE
 
-@[simp] theorem exponent_eq : ExponenceRule.exponent e = e.exponent := rfl
+variable [LE P] {e : SupersetRule P E} {c : P}
 
-/-- An entry is more specific than another iff it stores the smaller constituent, the nanosyntax
-principle Minimize Junk. -/
-theorem applySet_subset_iff : applySet e ⊆ applySet e' ↔ e.spans ≤ e'.spans := Set.Iic_subset_Iic
+instance : ExponenceRule (SupersetRule P E) P E := ⟨exponent, fun e c ↦ c ≤ e.stored⟩
 
-theorem applySet_ssubset_iff : applySet e ⊂ applySet e' ↔ e.spans < e'.spans := Set.Iic_ssubset_Iic
+@[simp] theorem applies_iff : Applies e c ↔ c ≤ e.stored := Iff.rfl
 
-/-! ### Superset spellout -/
+@[simp] theorem rule_exponent : ExponenceRule.exponent e = e.exponent := rfl
 
-/-- Superset spellout realizes at each grade the exponent of the matching entry storing the least
-structure, the first listed on ties, and `none` where no entry matches. -/
-abbrev spellout (v : RuleSet (SupersetRule n F)) : Paradigm n (Option F) :=
-  v.realize fun e : SupersetRule n F ↦ OrderDual.toDual e.spans
+instance [DecidableLE P] : DecidableRel (Applies : SupersetRule P E → P → Prop) :=
+  fun e c ↦ inferInstanceAs (Decidable (c ≤ e.stored))
 
-variable {v : RuleSet (SupersetRule n F)}
+/-- An entry as a rule of the Subset Principle over the dual order, specified for what it
+stores. -/
+@[simps] def equivSubsetRule : SupersetRule P E ≃ SubsetRule Pᵒᵈ E where
+  toFun e := ⟨.toDual e.stored, e.exponent⟩
+  invFun r := ⟨r.features.ofDual, r.exponent⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
-/-- Spellout gaps propagate upward, since an entry matching a higher grade matches the lower one
-too, [dekier-2021]'s paradigm-gap monotonicity for indefinites. -/
-theorem spellout_eq_none_of_le (h : spellout v g = none) (hg : g ≤ g') : spellout v g' = none :=
+variable [DecidableLE P] {α : Type*} [LinearOrder α]
+
+/-- Rules of the Subset Principle over the dual order realize as the entries they are. -/
+theorem realize_map_symm (v : RuleSet (SubsetRule Pᵒᵈ E)) (f : SupersetRule P E → α) (c : P) :
+    RuleSet.realize (v.map equivSubsetRule.symm) f c =
+      v.realize (f ∘ equivSubsetRule.symm) (.toDual c) := by
+  simp only [RuleSet.realize]
+  rw [RuleSet.selectBy_map (g := equivSubsetRule.symm) (f := f ∘ equivSubsetRule.symm) (f' := f)
+    (c := OrderDual.toDual c) (c' := c) (fun _ _ ↦ Iff.rfl) (fun _ _ _ _ ↦ Iff.rfl),
+    Option.map_map]
+  rfl
+
+end LE
+
+section Preorder
+
+variable [Preorder P] {e e' : SupersetRule P E}
+
+theorem applySet_eq_Iic (e : SupersetRule P E) : applySet e = Set.Iic e.stored := rfl
+
+theorem antitone_applies (e : SupersetRule P E) : Antitone (Applies e) :=
+  fun _ _ h he ↦ le_trans h he
+
+/-- An entry matches fewer structures than another exactly when it stores less. -/
+theorem applySet_subset_iff : applySet e ⊆ applySet e' ↔ e.stored ≤ e'.stored :=
+  Set.Iic_subset_Iic
+
+theorem applySet_ssubset_iff : applySet e ⊂ applySet e' ↔ e.stored < e'.stored :=
+  Set.Iic_ssubset_Iic
+
+variable [DecidableLE P] {α : Type*} [LinearOrder α] {g : P → α} {f : SupersetRule P E → α}
+  {v : RuleSet (SupersetRule P E)} {c c' : P}
+
+/-- Selection on a score strictly antitone in what is stored returns an Elsewhere winner under
+inclusion of the structures matched, the Elsewhere Condition of [caha-2009]. -/
+theorem selectBy_isElsewhereWinner (hg : StrictAnti g) (h : v.selectBy (g ∘ stored) c = some e) :
+    v.IsElsewhereWinner applySet c e :=
+  RuleSet.selectBy_isElsewhereWinner (fun _ _ _ _ hlt ↦ hg (applySet_ssubset_iff.1 hlt)) h
+
+/-- A lexicon of entries with distinct exponents realizes a contiguous paradigm along the order of
+structures, whatever the score. -/
+theorem isContiguous_realize (hv : v.Antihomophonous) : IsContiguous (v.realize f) :=
+  RuleSet.isContiguous_realize_of_antitone hv fun e _ ↦ antitone_applies e
+
+/-- Gaps propagate upward, since an entry matching a structure matches the ones it contains,
+[dekier-2021]'s paradigm-gap monotonicity for indefinites. -/
+theorem realize_eq_none_of_le (h : v.realize f c = none) (hc : c ≤ c') : v.realize f c' = none :=
   Option.map_eq_none_iff.mpr <| RuleSet.selectBy_eq_none_of_applies
-    (fun _ _ hs ↦ le_trans hg hs) (Option.map_eq_none_iff.mp h)
+    (fun _ _ hs ↦ le_trans hc hs) (Option.map_eq_none_iff.mp h)
 
-theorem spellout_eq_of_le_spans (h : v.selectBy (fun e ↦ OrderDual.toDual e.spans) g = some e)
-    (hg : g ≤ g') (he : g' ≤ e.spans) : spellout v g' = spellout v g :=
+end Preorder
+
+/-! ### Generable paradigms -/
+
+section Generable
+
+variable [PartialOrder P] [DecidableLE P] {α : Type*} [LinearOrder α] {g : P → α} {p : P → E}
+
+/-- A paradigm of finitely many forms with the fibres of a closure operator on structures is
+realized, under any score strictly antitone in what is stored, by the entries that store for each
+form the greatest structure showing it. -/
+theorem exists_realize_eq (hg : StrictAnti g) (hp : (Set.range p).Finite)
+    (k : ClosureOperator P) (hk : ∀ c d, p c = p d ↔ k c = k d) :
+    ∃ v : RuleSet (SupersetRule P E), v.Antihomophonous ∧
+      ∀ c, v.realize (g ∘ stored) c = some (p c) := by
+  obtain ⟨v, hv, -, -, h⟩ := SubsetRule.exists_realize_eq (P := Pᵒᵈ) (p := p ∘ OrderDual.ofDual)
+    (g := g ∘ OrderDual.ofDual) (fun _ _ hab ↦ hg hab)
+    ((OrderDual.ofDual.surjective.range_comp p).symm ▸ hp) (OrderHom.dual k.toOrderHom)
+    (fun c ↦ k.le_closure c.ofDual) (fun c ↦ congrArg OrderDual.toDual (k.idempotent c.ofDual))
+    fun c d ↦ (hk c.ofDual d.ofDual).trans
+      ⟨congrArg OrderDual.toDual, congrArg OrderDual.ofDual⟩
+  exact ⟨v.map equivSubsetRule.symm, hv.map fun _ ↦ rfl, fun c ↦
+    (realize_map_symm v _ c).trans (h (.toDual c))⟩
+
+end Generable
+
+/-! ### Spellout over a chain -/
+
+section LinearOrder
+
+variable [LinearOrder P] {v : RuleSet (SupersetRule P E)} {e : SupersetRule P E} {c c' : P} {φ : E}
+
+/-- Over a chain of structures, spellout realizes at each structure the exponent of the matching
+entry storing the least, the first listed on ties, and `none` where no entry matches. -/
+abbrev spellout (v : RuleSet (SupersetRule P E)) : P → Option E :=
+  v.realize (OrderDual.toDual ∘ stored)
+
+theorem spellout_eq_of_le_stored (h : v.selectBy (OrderDual.toDual ∘ stored) c = some e)
+    (hc : c ≤ c') (he : c' ≤ e.stored) : spellout v c' = spellout v c :=
   congrArg (Option.map _) <|
-    (RuleSet.selectBy_eq_some_of_applies (fun _ _ hs ↦ le_trans hg hs) h he).trans h.symm
+    (RuleSet.selectBy_eq_some_of_applies (fun _ _ hs ↦ le_trans hc hs) h he).trans h.symm
 
-/-- The loss of entries extends a form downward only. If an antihomophonous lexicon spells out a
-form at a grade and, after losing entries, still spells it out at a higher grade, it spelled it
-out there before ([bubnov-2026]). -/
-theorem spellout_eq_some_of_filter_of_le (hv : v.Antihomophonous) {p : SupersetRule n F → Bool}
-    (h : spellout v g = some φ) (h' : spellout (v.filter p) g' = some φ) (hg : g ≤ g') :
-    spellout v g' = some φ := by
+/-- The loss of entries extends a form downward only. If a lexicon of entries with distinct
+exponents spells out a form at a structure and, after losing entries, still spells it out at a
+larger one, it spelled it out there before ([bubnov-2026]). -/
+theorem spellout_eq_some_of_filter_of_le (hv : v.Antihomophonous) {q : SupersetRule P E → Bool}
+    (h : spellout v c = some φ) (h' : spellout (v.filter q) c' = some φ) (hc : c ≤ c') :
+    spellout v c' = some φ := by
   obtain ⟨e, he, rfl⟩ := Option.map_eq_some_iff.mp h
   obtain ⟨e', he', hφ⟩ := Option.map_eq_some_iff.mp h'
   obtain rfl := hv (List.mem_filter.mp (RuleSet.selectBy_mem he')).1 (RuleSet.selectBy_mem he) hφ
-  rw [spellout_eq_of_le_spans he hg (RuleSet.selectBy_applies he'), h]
+  rw [spellout_eq_of_le_stored he hc (RuleSet.selectBy_applies he'), h]
 
-/-- Superset spellout over an antihomophonous lexicon is contiguous ([caha-2009]). -/
-theorem isContiguous_spellout (hv : v.Antihomophonous) : IsContiguous (spellout v) :=
-  RuleSet.isContiguous_realize_of_antitone hv fun _ _ _ _ hg hs ↦ le_trans hg hs
-
-/-! ### Generative capacity -/
-
-section OfPattern
-
-variable [DecidableEq F] {p : Paradigm n F}
-
-variable (p) in
-/-- The canonical lexicon of a pattern has one entry per form, storing the constituent up to the
-greatest grade of the form. -/
-def ofPattern : RuleSet (SupersetRule n F) :=
-  ((List.finRange n).filter fun s ↦ ∀ j, s < j → p j ≠ p s).map fun s ↦ ⟨p s, s⟩
-
-theorem mem_ofPattern :
-    e ∈ ofPattern p ↔ ∃ s, (∀ j, s < j → p j ≠ p s) ∧ e = ⟨p s, s⟩ := by
-  simp [ofPattern, eq_comm]
-
-variable (p) in
-theorem antihomophonous_ofPattern : RuleSet.Antihomophonous (ofPattern p) := by
-  intro e he e' he' hexp
-  obtain ⟨s, hs, rfl⟩ := mem_ofPattern.mp he
-  obtain ⟨t, ht, rfl⟩ := mem_ofPattern.mp he'
-  replace hexp : p s = p t := hexp
-  obtain rfl : s = t := le_antisymm (not_lt.1 fun h ↦ ht s h hexp)
-    (not_lt.1 fun h ↦ hs t h hexp.symm)
-  rfl
-
-/-- The canonical lexicon of a contiguous pattern spells the pattern out. -/
-theorem spellout_ofPattern (hp : IsContiguous p) (g : Fin n) :
-    spellout (ofPattern p) g = some (p g) := by
-  obtain ⟨s, hgs, hs⟩ := exists_maximal_ge_of_wellFoundedGT (p · = p g) g rfl
-  have hsg : p s = p g := hs.prop
-  have hmax : ∀ j, s < j → p j ≠ p s := fun j hj hjs ↦
-    hj.not_ge (hs.le_of_ge (hjs.trans hsg) hj.le)
-  rw [← hsg]
-  refine RuleSet.realize_eq_of_forall_le (r := (⟨p s, s⟩ : SupersetRule n F))
-    (f := fun e : SupersetRule n F ↦ OrderDual.toDual e.spans)
-    (mem_ofPattern.mpr ⟨s, hmax, rfl⟩) hgs (fun e' he' hg' ↦ ?_) fun e' he' _ hτ ↦ ?_
-  · obtain ⟨t, ht, rfl⟩ := mem_ofPattern.mp he'
-    have hst : s ≤ t := not_lt.1 fun hts ↦
-      ht s hts (hsg.trans (hp hg' hts.le hsg.symm))
-    exact OrderDual.toDual_le_toDual.2 hst
-  · obtain ⟨t, -, rfl⟩ := mem_ofPattern.mp he'
-    obtain rfl : t = s := hτ
-    rfl
-
-end OfPattern
-
-/-- A pattern is *generable* when some lexicon without homophonous entries spells it out in
+/-- A paradigm is *generable* when some lexicon of entries with distinct exponents spells it out in
 full. -/
-def Generable (p : Paradigm n F) : Prop :=
-  ∃ v : RuleSet (SupersetRule n F), v.Antihomophonous ∧ ∀ g, spellout v g = some (p g)
+def Generable (p : P → E) : Prop :=
+  ∃ v : RuleSet (SupersetRule P E), v.Antihomophonous ∧ ∀ c, spellout v c = some (p c)
 
-/-- A fully realized pattern is spelled out by a lexicon without homophonous entries exactly when
-it is contiguous. -/
-theorem isContiguous_iff_generable (p : Paradigm n F) : IsContiguous p ↔ Generable p := by
-  classical
-  exact ⟨fun hp ↦ ⟨ofPattern p, antihomophonous_ofPattern p, spellout_ofPattern hp⟩,
-    fun ⟨_, hv, hreal⟩ ↦ (isContiguous_comp_iff (Option.some_injective F)).1 <|
-      (funext hreal : _ = some ∘ p) ▸ isContiguous_spellout hv⟩
+/-- Over a finite chain of structures, a paradigm is spelled out in full by a lexicon of entries
+with distinct exponents exactly when it is contiguous ([caha-2009]). -/
+theorem isContiguous_iff_generable [Finite P] (p : P → E) : IsContiguous p ↔ Generable p := by
+  refine ⟨fun hp ↦ ?_, fun ⟨_, hv, h⟩ ↦ (isContiguous_comp_iff (Option.some_injective E)).1 <|
+    (funext h : _ = some ∘ p) ▸ isContiguous_realize hv⟩
+  obtain ⟨k, hk⟩ := hp.exists_closureOperator
+  exact exists_realize_eq (fun _ _ h ↦ OrderDual.toDual_lt_toDual.2 h) (Set.finite_range p) k hk
 
-instance [DecidableEq F] : DecidablePred (Generable : Paradigm n F → Prop) :=
+instance [Fintype P] [DecidableEq E] : DecidablePred (Generable : (P → E) → Prop) :=
   fun p ↦ decidable_of_iff _ (isContiguous_iff_generable p)
+
+end LinearOrder
 
 end SupersetRule
 

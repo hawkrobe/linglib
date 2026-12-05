@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Exponence.SpanRule
 public import Linglib.Morphology.Exponence.SupersetRule
 public import Linglib.Generalizations.ComparativeSuperlativeGeneralization
 public import Linglib.Morphology.DistributedMorphology.PhrasalLocality
@@ -847,7 +848,7 @@ lexicon does it with context-free entries storing successively larger
 constituents, competing under the Superset Principle. -/
 
 /-- The Latin entries as a nanosyntax lexicon. -/
-def latinBonusNS : RuleSet (SupersetRule 3 String) := [⟨"bon", 0⟩, ⟨"mel", 1⟩, ⟨"opt", 2⟩]
+def latinBonusNS : RuleSet (SupersetRule (Fin 3) String) := [⟨0, "bon"⟩, ⟨1, "mel"⟩, ⟨2, "opt"⟩]
 
 theorem latin_ns_spellout : spellout latinBonusNS = ![some "bon", some "mel", some "opt"] := by
   decide

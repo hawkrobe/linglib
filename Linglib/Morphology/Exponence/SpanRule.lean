@@ -139,7 +139,7 @@ abbrev realize (v : RuleSet (SpanRule n F)) : Paradigm n (Option F) :=
 variable {v : RuleSet (SpanRule n F)}
 
 /-- Elsewhere gaps propagate downward, since a rule applying at a grade applies at every higher
-one; spellout gaps propagate the other way (`SupersetRule.spellout_eq_none_of_le`). -/
+one; spellout gaps propagate the other way (`SupersetRule.realize_eq_none_of_le`). -/
 theorem realize_eq_none_of_le (h : realize v g' = none) (hg : g ≤ g') : realize v g = none :=
   Option.map_eq_none_iff.mpr <| RuleSet.selectBy_eq_none_of_applies
     (fun _ _ hs ↦ le_trans hs hg) (Option.map_eq_none_iff.mp h)
