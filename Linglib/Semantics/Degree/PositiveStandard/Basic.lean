@@ -195,11 +195,6 @@ theorem standards_minEndpoint {D : Type*} [PartialOrder D] [OrderBot D] :
   Set.ext fun _ ↦ ⟨fun ⟨_, hm, hU⟩ ↦ hU.trans (congrArg _ (isBot_iff_eq_bot.1 hm)),
     fun hU ↦ ⟨⊥, isBot_bot, hU⟩⟩
 
-/-- A scale with no least degree has no minimum standard. -/
-theorem standards_minEndpoint_eq_empty {D : Type*} [Preorder D] [NoMinOrder D] :
-    minEndpoint.standards D = ∅ :=
-  Set.eq_empty_of_forall_notMem fun _ ⟨m, hm, _⟩ ↦ not_isBot m hm
-
 /-- The standards of the dual kind on the reversed scale are the complements of the standards of
 the kind. -/
 theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard}

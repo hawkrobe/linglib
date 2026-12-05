@@ -2,6 +2,7 @@ module
 
 public import Linglib.Data.Examples.Grano2026
 public import Linglib.Data.Examples.Readers
+public import Linglib.Core.Order.UpperLower.Principal
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Semantics.Degree.PositiveStandard.Basic
 public import Linglib.Semantics.Modality.Typology
@@ -37,7 +38,7 @@ implying `□(p ∧ q)`. A threshold on a measure does not deliver agglomeration
 measure of a conjunction is the lesser measure, which delivers it at every threshold, delivers it
 for possibility too, so that the *could* continuations would be odd as well. The argument needs
 only that two propositions meeting the weak necessity threshold be jointly permissible, which a
-counting measure has exactly above half of the permissible worlds.
+counting measure has above half of the permissible worlds; at half the model here lacks it.
 
 The silent modal is printed with `μ p = d`, and the paraphrase of the reading in which Gen binds
 the subject of the relative under matrix existential closure of the degree reads it as `d ≤ μ p`.
@@ -71,6 +72,46 @@ namespace Grano2026
 
 open Modality
 
+/-! ### Forces as standards -/
+
+section Standard
+variable {D : Type*} [LinearOrder D] [OrderBot D] {θ θ' : D}
+
+/-- The standard a force sets on the deontic scale: possibility asks for a degree above the
+least, and weak necessity and necessity for degrees from their thresholds `θ` and `θ'`. -/
+def standard (θ θ' : D) : ModalForce → UpperSet D
+  | .possibility => .Ioi ⊥
+  | .weakNecessity => .Ici θ
+  | .necessity => .Ici θ'
+
+-- possibility and weak necessity are scale-mates: a stronger force sets a stronger standard
+theorem monotone_standard (hθ : ⊥ < θ) (hθθ' : θ ≤ θ') : Monotone (standard θ θ') := by
+  intro f g hfg
+  cases f <;> cases g <;> first
+    | exact le_rfl
+    | exact absurd hfg (by decide)
+    | exact UpperSet.Ioi_le_Ici hθ
+    | exact UpperSet.Ioi_le_Ici (hθ.trans_le hθθ')
+    | exact (UpperSet.Ici_strictMono D).monotone hθθ'
+
+/-- `standard` as an order homomorphism from the forces to the standards. -/
+def standardHom (hθ : ⊥ < θ) (hθθ' : θ ≤ θ') : ModalForce →o UpperSet D :=
+  ⟨standard θ θ', monotone_standard hθ hθθ'⟩
+
+@[simp] theorem coe_standardHom (hθ : ⊥ < θ) (hθθ' : θ ≤ θ') :
+    ⇑(standardHom hθ hθθ') = standard θ θ' := rfl
+
+theorem strictMono_standard [DenselyOrdered D] (hθ : ⊥ < θ) (hθθ' : θ < θ') :
+    StrictMono (standard θ θ') := by
+  obtain ⟨x, hx, hxθ⟩ := exists_between hθ
+  refine (monotone_standard hθ hθθ'.le).strictMono_of_injective fun f g h ↦ ?_
+  have hx' := SetLike.ext_iff.1 h x
+  have hθ'' := SetLike.ext_iff.1 h θ
+  cases f <;> cases g <;>
+    simp [standard, hx, hxθ.not_ge, (hxθ.trans hθθ').not_ge, hθθ'.not_ge] at hx' hθ'' ⊢
+
+end Standard
+
 /-! ### Binders of the degree argument -/
 
 /-- The binders of the silent modal's degree argument: the positive morpheme, existential
@@ -82,7 +123,7 @@ inductive Binder
   deriving DecidableEq, Fintype
 
 /-- The force a binder gives: weak necessity for the positive morpheme, possibility for
-existential closure and an unselective binder (`Binder.standard_force`). -/
+existential closure and an unselective binder (`pos_iff`, `closure_iff`, `unselective_iff`). -/
 def Binder.force : Binder → ModalForce
   | .pos => .weakNecessity
   | .closure | .unselective => .possibility
@@ -90,36 +131,26 @@ def Binder.force : Binder → ModalForce
 section Binders
 variable {α D : Type*} [LinearOrder D] [OrderBot D] {θ θ' : D}
 
-/-- The standard a binder sets on a scale: the positive morpheme the degrees from its threshold
-`θ`, existential closure and an unselective binder the degrees above the least. -/
-def Binder.standard (θ : D) : Binder → UpperSet D
-  | .pos => .Ici θ
-  | .closure | .unselective => .Ioi ⊥
-
-theorem Binder.standard_force (b : Binder) :
-    ModalForce.standard θ θ' b.force = b.standard θ := by
-  cases b <;> rfl
-
 -- (32), (33)
 theorem pos_iff (μ : α → D) (x : α) :
-    (∃ d, μ x = d ∧ θ ≤ d) ↔ μ x ∈ Binder.standard θ .pos := by
-  simp [Binder.standard]
+    (∃ d, μ x = d ∧ θ ≤ d) ↔ μ x ∈ standard θ θ' Binder.pos.force := by
+  simp [standard, Binder.force]
 
 -- (48)
 theorem closure_iff (μ : α → D) (x : α) :
-    (∃ d, μ x = d ∧ ⊥ < d) ↔ μ x ∈ Binder.standard θ .closure := by
-  simp [Binder.standard]
+    (∃ d, μ x = d ∧ ⊥ < d) ↔ μ x ∈ standard θ θ' Binder.closure.force := by
+  simp [standard, Binder.force]
 
 -- p. 729: existential closure above the least degree only just escapes triviality
-theorem closure_covBy : (⊥ : UpperSet D) ⋖ Binder.standard θ .closure := by
+theorem closure_covBy : (⊥ : UpperSet D) ⋖ standard θ θ' Binder.closure.force := by
   rw [← UpperSet.Ici_bot]
   exact UpperSet.Ici_covBy_Ioi ⊥
 
 -- (62) is local existential closure, (63)–(65)
 theorem unselective_iff (μ : α → D) (A B : α → Prop) :
     (∀ x d, A x ∧ μ x = d ∧ ⊥ < d → B x) ↔
-      ∀ x, A x ∧ μ x ∈ Binder.standard θ .unselective → B x := by
-  simp [Binder.standard]
+      ∀ x, A x ∧ μ x ∈ standard θ θ' Binder.unselective.force → B x := by
+  simp [standard, Binder.force]
 
 omit [OrderBot D] in
 -- the paraphrase of (72): a degree relation read as "at least" under an upper set of degrees
@@ -179,15 +210,12 @@ theorem weakNecessity_mem_readings_silent (p : Position) :
     .weakNecessity ∈ readings .silent p := by
   cases p <;> decide
 
-/-- The weakest force a modal item expresses, the lexical force of an item of one force. -/
-def lexicalForce (m : ModalItem) : ModalForce := m.forces.inf id
-
 -- §4.5
 theorem exists_possibility_scalemate :
     ∃ m ∈ English.Auxiliaries.modals.map (·.toModalItem),
-      ModalItem.Scalemates (lexicalForce · |>.quantificational)
+      ModalItem.Scalemates (fun m ↦ (m.forces.inf id).quantificational)
           English.Auxiliaries.should.toModalItem m ∧
-        lexicalForce m = .possibility := by
+        m.forces.inf id = .possibility := by
   decide
 
 /-- The positions at which a nominal is interpreted. A strong determiner puts it outside the verb
@@ -226,8 +254,8 @@ threshold, at most one cat meets the standard of a force other than possibility:
 continuations of (9) assert two. -/
 theorem subsingleton_standard (h : JointlyPermissible μ θ) (hθθ' : θ ≤ θ')
     (hf : f ≠ .possibility) (hm : AtMostOne μ adopt) :
-    {a | μ (adopt a) ∈ ModalForce.standard θ θ' f}.Subsingleton := by
-  have key : ∀ x, μ x ∈ ModalForce.standard θ θ' f → θ ≤ μ x := by
+    {a | μ (adopt a) ∈ standard θ θ' f}.Subsingleton := by
+  have key : ∀ x, μ x ∈ standard θ θ' f → θ ≤ μ x := by
     cases f
     exacts [fun x hx ↦ hθθ'.trans hx, fun x hx ↦ hx, absurd rfl hf]
   exact fun a ha b hb ↦ by_contra fun hab ↦ (h _ _ (key _ ha) (key _ hb)).ne' (hm hab)
@@ -235,7 +263,7 @@ theorem subsingleton_standard (h : JointlyPermissible μ θ) (hθθ' : θ ≤ θ
 -- (8): a measure taking a conjunction to the lesser degree leaves possibility one cat as well
 theorem subsingleton_standard_of_inf (hμ : ∀ p q, μ (p ⊓ q) = min (μ p) (μ q))
     (hm : AtMostOne μ adopt) :
-    {a | μ (adopt a) ∈ ModalForce.standard θ θ' .possibility}.Subsingleton :=
+    {a | μ (adopt a) ∈ standard θ θ' .possibility}.Subsingleton :=
   fun a ha b hb ↦ by_contra fun hab ↦ (lt_min ha hb).ne' (by rw [← hμ]; exact hm hab)
 
 end Preamble
@@ -271,12 +299,12 @@ theorem atMostOne_adoptCat : AtMostOne (count permissible) adoptCat := by
   unfold AtMostOne Pairwise; decide
 
 theorem nontrivial_possibility :
-    {a | count permissible (adoptCat a) ∈ ModalForce.standard 2 2 .possibility}.Nontrivial :=
+    {a | count permissible (adoptCat a) ∈ standard 2 2 .possibility}.Nontrivial :=
   ⟨false, show 0 < count _ _ by decide, true, show 0 < count _ _ by decide, by decide⟩
 
 -- at half of the permissible worlds, two cats meet weak necessity under the preamble
 theorem nontrivial_weakNecessity_one :
-    {a | count permissible (adoptCat a) ∈ ModalForce.standard 1 1 .weakNecessity}.Nontrivial :=
+    {a | count permissible (adoptCat a) ∈ standard 1 1 .weakNecessity}.Nontrivial :=
   ⟨false, show 1 ≤ count _ _ by decide, true, show 1 ≤ count _ _ by decide, by decide⟩
 
 /-- Two cats meet a force's standard consistently with the preamble, on a counting scale where
@@ -284,7 +312,7 @@ propositions meeting the weak necessity threshold are jointly permissible, exact
 force is possibility (p. 716) ((8), (10)). -/
 theorem consistent_iff (f : ModalForce) :
     (∃ θ : ℕ, JointlyPermissible (count permissible) θ ∧ AtMostOne (count permissible) adoptCat ∧
-      {a | count permissible (adoptCat a) ∈ ModalForce.standard θ θ f}.Nontrivial) ↔
+      {a | count permissible (adoptCat a) ∈ standard θ θ f}.Nontrivial) ↔
         f = .possibility := by
   refine ⟨fun ⟨θ, hj, ha, ht⟩ ↦ by_contra fun hf ↦
     Set.not_subsingleton_iff.2 ht (subsingleton_standard hj le_rfl hf ha), ?_⟩
@@ -337,15 +365,19 @@ theorem not_admits_contextual [OrderBot D] : ¬ (Boundedness.ofOrder D).Admits .
     simpa [h, Boundedness.HasMin] using Boundedness.hasMin_ofOrder_of_orderBot (D := D)
 
 -- (77), (78): the positive form of *bent* and existential closure give one standard
-theorem eq_standard_possibility [OrderBot D] {θ θ' : D} {U : UpperSet D}
-    (hU : U ∈ PositiveStandard.minEndpoint.standards D) :
-    U = ModalForce.standard θ θ' .possibility := by
-  rwa [PositiveStandard.standards_minEndpoint] at hU
+theorem mem_standards_minEndpoint_iff [OrderBot D] {θ θ' : D} {U : UpperSet D} :
+    U ∈ PositiveStandard.minEndpoint.standards D ↔ U = standard θ θ' .possibility := by
+  rw [PositiveStandard.standards_minEndpoint]; rfl
+
+-- weak necessity's standard is a threshold, which the scale does not fix
+theorem standard_weakNecessity_mem [OrderBot D] {θ θ' : D} :
+    standard θ θ' .weakNecessity ∈ PositiveStandard.contextual.standards D :=
+  ⟨θ, .inr rfl⟩
 
 -- (76): existential closure has no standard on the scale of *tall*
 theorem not_mem_standards_minEndpoint [NoMinOrder D] (U : UpperSet D) :
-    U ∉ PositiveStandard.minEndpoint.standards D := by
-  simp [PositiveStandard.standards_minEndpoint_eq_empty]
+    U ∉ PositiveStandard.minEndpoint.standards D :=
+  fun ⟨m, hm, _⟩ ↦ not_isBot m hm
 
 end ScaleStructure
 
