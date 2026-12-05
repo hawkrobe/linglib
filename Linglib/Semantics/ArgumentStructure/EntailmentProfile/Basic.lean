@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Data.Fintype.Powerset
-public import Mathlib.Order.Hom.Lattice
 public import Mathlib.Order.UpperLower.Basic
 public import Mathlib.Tactic.DeriveFintype
 
@@ -21,8 +20,7 @@ when it is closed under entailment, a lower set.
 * `ProtoRoleFeature.agentCluster`, `ProtoRoleFeature.patientCluster`: the two proto-roles.
 * `EntailmentProfile`: the entailments a verb imposes on an argument.
 * `EntailmentProfile.protoAgent`, `EntailmentProfile.protoPatient`: its parts in the two
-  clusters, and `EntailmentProfile.protoAgentHom`, `EntailmentProfile.protoPatientHom`, the same
-  maps as lattice homomorphisms.
+  clusters.
 * `EntailmentProfile.IsComplexRole`: entailments from both clusters.
 
 ## Main results
@@ -112,13 +110,6 @@ def patientCluster : Finset ProtoRoleFeature :=
 theorem isCompl_agentCluster_patientCluster : IsCompl agentCluster patientCluster :=
   ⟨by decide, codisjoint_iff.2 (by decide)⟩
 
-theorem notMem_agentCluster {f : ProtoRoleFeature} (hf : f ∈ patientCluster) : f ∉ agentCluster :=
-  Finset.disjoint_right.1 isCompl_agentCluster_patientCluster.disjoint hf
-
-theorem notMem_patientCluster {f : ProtoRoleFeature} (hf : f ∈ agentCluster) :
-    f ∉ patientCluster :=
-  Finset.disjoint_left.1 isCompl_agentCluster_patientCluster.disjoint hf
-
 end ProtoRoleFeature
 
 open ProtoRoleFeature
@@ -157,45 +148,9 @@ theorem protoPatient_union (p q : EntailmentProfile) :
     (p ∪ q).protoPatient = p.protoPatient ∪ q.protoPatient :=
   Finset.union_inter_distrib_right ..
 
-theorem protoAgent_inter (p q : EntailmentProfile) :
-    (p ∩ q).protoAgent = p.protoAgent ∩ q.protoAgent :=
-  Finset.inter_inter_distrib_right ..
+theorem protoAgent_mono : Monotone protoAgent := fun _ _ h ↦ Finset.inter_subset_inter_right h
 
-theorem protoPatient_inter (p q : EntailmentProfile) :
-    (p ∩ q).protoPatient = p.protoPatient ∩ q.protoPatient :=
-  Finset.inter_inter_distrib_right ..
-
-/-- `EntailmentProfile.protoAgent` as a lattice homomorphism. -/
-def protoAgentHom : LatticeHom EntailmentProfile (Finset ProtoRoleFeature) :=
-  ⟨⟨protoAgent, protoAgent_union⟩, protoAgent_inter⟩
-
-/-- `EntailmentProfile.protoPatient` as a lattice homomorphism. -/
-def protoPatientHom : LatticeHom EntailmentProfile (Finset ProtoRoleFeature) :=
-  ⟨⟨protoPatient, protoPatient_union⟩, protoPatient_inter⟩
-
-@[simp] theorem coe_protoAgentHom : ⇑protoAgentHom = protoAgent := rfl
-
-@[simp] theorem coe_protoPatientHom : ⇑protoPatientHom = protoPatient := rfl
-
-theorem protoAgent_mono : Monotone protoAgent := OrderHomClass.mono protoAgentHom
-
-theorem protoPatient_mono : Monotone protoPatient := OrderHomClass.mono protoPatientHom
-
-theorem protoAgent_insert_of_mem (hf : f ∈ agentCluster) (p : EntailmentProfile) :
-    (insert f p).protoAgent = insert f p.protoAgent :=
-  Finset.insert_inter_of_mem hf
-
-theorem protoPatient_insert_of_mem (hf : f ∈ patientCluster) (p : EntailmentProfile) :
-    (insert f p).protoPatient = insert f p.protoPatient :=
-  Finset.insert_inter_of_mem hf
-
-theorem protoAgent_insert_of_notMem (hf : f ∉ agentCluster) (p : EntailmentProfile) :
-    (insert f p).protoAgent = p.protoAgent :=
-  Finset.insert_inter_of_notMem hf
-
-theorem protoPatient_insert_of_notMem (hf : f ∉ patientCluster) (p : EntailmentProfile) :
-    (insert f p).protoPatient = p.protoPatient :=
-  Finset.insert_inter_of_notMem hf
+theorem protoPatient_mono : Monotone protoPatient := fun _ _ h ↦ Finset.inter_subset_inter_right h
 
 theorem disjoint_protoAgent_protoPatient (p : EntailmentProfile) :
     Disjoint p.protoAgent p.protoPatient :=
