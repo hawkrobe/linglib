@@ -95,8 +95,8 @@ and the verbs found with an omission or quality subject are the thin verbs other
   intransitive
   with the patient as subject.
 * The verb types the survey takes from Levin's catalogue are sections of it
-  (`LevinType.number`), and each is a class of the language file's entry for the verb
-  (`survey_levin`), except that the catalogue lists *cut* and *stretch* in other classes.
+  (`LevinType.number`), and each is a class the catalogue lists the verb of the language file's
+  entry in (`survey_levin`), except that the catalogue lists *cut* and *stretch* in other classes.
 
 ## TODO
 
@@ -442,9 +442,9 @@ def LevinType.number : LevinType → List ℕ
   | .mix => [22, 1]
   | .spatialConfiguration => [47, 6]
 
--- the verb types of Table 3 are catalogue classes of the language file's entries
+-- the verb types of Table 3 are classes the catalogue lists the entries' verbs in
 theorem survey_levin : ∀ v, v ∉ [SurveyVerb.cut, .stretch] →
-    (∀ t ∈ (survey v).levin, ∃ c ∈ v.entry.levinClasses, t.number <+: c.number) ∧
+    (∀ t ∈ (survey v).levin, ∃ e ∈ v.entry.levin, ∃ c ∈ e.classes, t.number <+: c.number) ∧
       ((survey v).levin.isSome ↔ v.entry.levin.isSome) := by
   decide
 

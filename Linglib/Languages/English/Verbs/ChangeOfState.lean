@@ -185,7 +185,7 @@ verbs; Levin also lists *flood* among the fill verbs (9.8), which do not alterna
 def flood : Verb where
   morphs := [.root "flood"]
   levin := some Levin1993.Index.flood
-  levinExcluded := {LevinClass.fill}
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.intransitive, [1]),
@@ -313,7 +313,7 @@ def turn : Verb where
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.into) (some .translative), [0, 1, 2])]
-  levinExcluded := {LevinClass.crane, .hurt, .meander, .roll}
+  levinClasses := {LevinClass.turn}
 
 /-- "wake up" — the particle verb of awakening; Levin lists *waken* but not *wake*. -/
 def wakeUp : Verb where

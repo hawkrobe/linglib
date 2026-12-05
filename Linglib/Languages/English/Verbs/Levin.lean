@@ -387,14 +387,13 @@ def hiccup : Verb where
 
 /-- "blink" — a semelfactive, a single instantaneous eye movement by [smith-1997]'s
     characterization of the class. Levin lists *blink (eye)* among the wink verbs (§40.3.1)
-    and *blink* among the light-emission verbs (§43.1); this entry is the eye movement, a
-    class the library does not name. -/
+    and *blink* among the light-emission verbs (§43.1); this entry is the eye movement. -/
 def blink : Verb where
   morphs := [.root "blink"]
   levin := some Levin1993.Index.blink
   valency := .ofFrames
     [ArgumentFrame.intransitive, ArgumentFrame.np, ArgumentFrame.objectDrop {.bodyPart}]
-  levinExcluded := {LevinClass.lightEmission}
+  levinClasses := {LevinClass.wink}
 
 /-- "knock" — Levin 18.1 Hit verbs (intransitive use).
     Semelfactive: single percussive contact event, [smith-1997]'s standard

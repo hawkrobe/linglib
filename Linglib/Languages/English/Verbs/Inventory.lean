@@ -81,6 +81,10 @@ example :
       have_caus.realize .thirdSg = "has" ∧ go.realize .thirdSg = "goes" := by
   decide
 
+/-- An entry states only classes that list its verb. -/
+theorem levinClasses_subset : ∀ v ∈ verbs, ∀ c ∈ v.levinClasses, ∃ e ∈ v.levin, c ∈ e.classes := by
+  decide +kernel
+
 /-! ### Voice -/
 
 /-- The active and the passive. -/
