@@ -13,9 +13,10 @@ public import Mathlib.Data.Set.Basic
 
 This file formalizes the deep structures of Hurford's numeral grammar and their interpretation.
 A NUMBER is *one* or a PHRASE, optionally followed by another NUMBER, and denotes the sum of its
-parts. A PHRASE is a NUMBER followed by an M and denotes their product. An M is a lexical base
-*ten*, or a NUMBER followed by an M, and denotes the second raised to the power of the
-first, so that *hundred* is `[two ten]`. A digit is a tally of marks.
+parts. A PHRASE is a NUMBER followed by an M and denotes their product. An M is *ten*, or a
+NUMBER followed by an M, which denotes the second raised to the power of the first, so that
+*hundred* is `[two ten]` and [the Ms denote the powers of ten](##M.range_value). A digit is a
+tally of marks.
 
 The three rules of interpretation are one operation, CALCULATE, at three depths. At depth `d` it
 starts from the second value `y` and applies itself at depth `d - 1` to the running value and `y`,
