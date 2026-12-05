@@ -187,11 +187,19 @@ def Licit (t : Rep) (v : ℕ) : Prop := (configuration t).Satisfies (Coindexed v
 instance : Decidable (Licit t v) :=
   inferInstanceAs (Decidable ((configuration t).Satisfies (Coindexed v) ∅ _))
 
+-- pp. 30, 32: the clauses are among the spell-out domains and among the predicates, so both
+-- domains of a position lie in its clause.
+theorem configuration_le_clause : configuration t ≤ t.clauseConfiguration.comap (·.1.1) := by
+  have h : t.configuration (spellout t) (fun _ ↦ predicates t) ≤ t.clauseConfiguration :=
+    t.configuration_anti (fun _ _ hm ↦ Or.inl (t.labeled_mono (by simp) hm))
+      fun _ ↦ t.labeled_mono (by simp)
+  have h := Configuration.comap_mono (fun x : Nominal t ↦ x.1.1) h
+  exact ⟨h.1, h.2.1, fun b _ ha ↦ h.2.2 b ha.1⟩
+
 -- pp. 30, 32: a binder in the smallest spell-out domain is a binder in the clause.
 theorem LocallyBound.clause {b : Nominal t} (h : (configuration t).LocallyBound (Coindexed v) b) :
     (t.clauseConfiguration.comap (·.1.1)).LocallyBound (Coindexed v) b :=
-  let ⟨a, ha, hab⟩ := h
-  ⟨a, upperPolar_anti _ (fun _ hm ↦ Set.mem_union_left _ (t.labeled_mono (by simp) hm)) ha, hab⟩
+  h.of_le configuration_le_clause
 
 /-! ### The silent pronoun
 
