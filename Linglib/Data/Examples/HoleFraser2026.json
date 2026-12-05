@@ -58,6 +58,29 @@
           "doc": "wait a minute"
         }
       ]
+    },
+    {
+      "key": "modifier",
+      "lean": "modifier",
+      "type": "Modifier",
+      "doc": "A modifier that asks for an unusually high degree, added to the alternant.",
+      "levels": [
+        {
+          "name": "extremeDegree",
+          "label": "extreme degree",
+          "doc": "An extreme degree modifier, *flat-out*, *outright*, *full-on*."
+        },
+        {
+          "name": "nurSo",
+          "label": "nur so",
+          "doc": "German *nur so*."
+        },
+        {
+          "name": "noLessThan",
+          "label": "no less than",
+          "doc": "*no less than* in its litotes use."
+        }
+      ]
     }
   ],
   "examples": [
@@ -131,6 +154,65 @@
     "verified": "page-image"
   },
   {
+    "id": "holefraser2026_27a",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(27a)"},
+    "language": "stan1293",
+    "primaryText": "Ants are flat-out crawling on the sidewalk!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "unacceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "base"],
+      ["modifier", "extreme degree"]
+    ],
+    "comment": "The paper prints flat-out, outright and full-on as alternatives, with one mark each.",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_27b",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(27b)"},
+    "language": "stan1293",
+    "primaryText": "The sidewalk is flat-out crawling with ants!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "nonBase"],
+      ["modifier", "extreme degree"]
+    ],
+    "comment": "The paper prints flat-out, outright and full-on as alternatives, with one mark each.",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_30a",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(30a)"},
+    "language": "stan1295",
+    "primaryText": "Fische schwammen heute nur so im Teich!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Today fish were just swimming in the pond!",
+    "context": "There are normally a few fish swimming in the pond.",
+    "judgment": "unacceptable",
+    "contrasts": [
+      {"form": "Fische schwammen heute im Teich!", "judgment": "acceptable"}
+    ],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "base"],
+      ["modifier", "nur so"]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
     "id": "holefraser2026_30b",
     "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(30b)"},
     "language": "stan1295",
@@ -149,6 +231,46 @@
       ["diagnostic", "nur so"]
     ],
     "comment": "The paper prints nur so in parentheses; without it the sentence is the alternant's in the printed context.",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_30b_nurSo",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(30b)"},
+    "language": "stan1295",
+    "primaryText": "Der Teich schwamm heute nur so vor Fischen!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Today the pond was just swimming with fish!",
+    "context": "There are normally a few fish swimming in the pond.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "nonBase"],
+      ["modifier", "nur so"]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_31a",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(31a)"},
+    "language": "stan1295",
+    "primaryText": "Kakerlaken krabbelten heute nur so im Gleisbett!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Today cockroaches were just crawling on the tracks!",
+    "context": "There are normally a few cockroaches crawling on the underground tracks.",
+    "judgment": "unacceptable",
+    "contrasts": [
+      {"form": "Kakerlaken krabbelten heute im Gleisbett!", "judgment": "acceptable"}
+    ],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "base"],
+      ["modifier", "nur so"]
+    ],
+    "comment": "",
     "verified": "page-image"
   },
   {
@@ -173,6 +295,46 @@
     "verified": "page-image"
   },
   {
+    "id": "holefraser2026_31b_nurSo",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(31b)"},
+    "language": "stan1295",
+    "primaryText": "Das Gleisbett krabbelte heute nur so vor Kakerlaken!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Today the tracks were just crawling with cockroaches!",
+    "context": "There are normally a few cockroaches crawling on the underground tracks.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "nonBase"],
+      ["modifier", "nur so"]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_32a",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(32a)"},
+    "language": "stan1295",
+    "primaryText": "Maschinen haben heute wie immer in der Werkshalle nur so gesummt.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "Machines were just humming in the workshop today, as always.",
+    "context": "There's usually a subdued sound of industriousness in the factory.",
+    "judgment": "unacceptable",
+    "contrasts": [
+      {"form": "Maschinen haben heute wie immer in der Werkshalle gesummt.", "judgment": "acceptable"}
+    ],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "base"],
+      ["modifier", "nur so"]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
     "id": "holefraser2026_32b",
     "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(32b)"},
     "language": "stan1295",
@@ -191,6 +353,67 @@
       ["diagnostic", "nur so"]
     ],
     "comment": "The paper prints nur so in parentheses; without it the sentence is the alternant's in the printed context.",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_32b_nurSo",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(32b)"},
+    "language": "stan1295",
+    "primaryText": "Die Werkshalle hat heute vor Maschinen nur so gesummt!",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "The workshop was just humming with (the sound of) machines today!",
+    "context": "There's usually a subdued sound of industriousness in the factory.",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "nonBase"],
+      ["modifier", "nur so"]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_35a",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(35a)"},
+    "language": "stan1293",
+    "primaryText": "Today 3 ducks were no less than swimming in the pond.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "Usually there are some ducks in this pond.",
+    "judgment": "unacceptable",
+    "contrasts": [
+      {"form": "Today 3 ducks were swimming in the pond.", "judgment": "acceptable"}
+    ],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "base"],
+      ["modifier", "no less than"]
+    ],
+    "comment": "",
+    "verified": "page-image"
+  },
+  {
+    "id": "holefraser2026_35b",
+    "source": {"bibkey": "hole-fraser-2026", "paperLabel": "(35b)"},
+    "language": "stan1293",
+    "primaryText": "Today the pond was no less than swimming with ducks.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "",
+    "judgment": "acceptable",
+    "contrasts": [
+      {"form": "Today the pond was swimming with ducks.", "judgment": "acceptable"}
+    ],
+    "readings": [],
+    "paperFeatures": [
+      ["alternant", "nonBase"],
+      ["modifier", "no less than"]
+    ],
+    "comment": "",
     "verified": "page-image"
   },
   {

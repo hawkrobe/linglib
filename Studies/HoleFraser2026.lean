@@ -21,10 +21,13 @@ true of every part of its events with enough atomic subevents and of no atom, an
 while the alternant's scalarity and mirativity (71) are not at issue. Granting that they project,
 their judgments in neutral contexts and in belief reports put them in the class of projective
 content with obligatory local effect and no strong contextual felicity constraint. Scalarity
-clashes with *even* under negation, which presupposes a low value, (38)–(40). The two contents
-need heads above tense, so a non-base gerund projects to mirativity where a base one stops at
-tense, and the adverbs only the former admits are those of the heads in between (§4). Levin's
-class pages attest the alternation for six of the seven verb classes of (11).
+(71a) admits only values above the upper threshold of normalcy, so modifiers that ask for an
+unusually high degree need no licensing context in the non-base alternant, (27), (30)–(32), (35),
+and *even* under negation, which presupposes a low value, clashes with it, (38)–(40). The two
+contents need heads above tense, so a non-base gerund projects to mirativity where a base one
+stops at tense, and the adverbs only the former admits are those of the heads in between (§4).
+Levin's class pages attest the alternation for six of the seven verb classes of (11) and star it
+for the verbs of modes of being involving motion, which her list of alternating verbs includes.
 
 ## Implementation notes
 
@@ -60,7 +63,7 @@ class pages attest the alternation for six of the seven verb classes of (11).
 
 namespace HoleFraser2026
 
-open Examples (Alternant Content Response)
+open Examples (Alternant Content Response Modifier)
 
 open Mereology Aspect
 
@@ -137,7 +140,6 @@ def Examples.Content.IsAtIssue (c : Content) : Prop := c = .abundance
 
 instance : DecidablePred Content.IsAtIssue := fun c ↦ inferInstanceAs (Decidable (c = _))
 
-/-- A plain *no* denies locatum abundance but not scalarity or mirativity. -/
 theorem denial_rows : ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀ c ∈ Examples.content d,
     (d.judgment = .acceptable ↔ (r = .denial ↔ c.IsAtIssue)) := by
   decide +kernel
@@ -177,29 +179,51 @@ theorem exists_speaker_consistent :
 
 end Evaluator
 
-/-! ### *Not even*, §3.3.4 -/
+/-! ### Scalarity, §3.3 -/
 
-/-- The presuppositions of *even* under negation, a value below the low threshold `lo` (36), and
-of the non-base alternant's scalarity, a value above the upper threshold of normalcy `hi` (71a),
-can be met together. -/
-def BeneathSatisfiable {α : Type*} [Preorder α] (lo hi : α) (a : Alternant) : Prop :=
-  ∃ v, v < lo ∧ (a = .nonBase → hi < v)
+section Scalarity
 
-theorem beneathSatisfiable_iff {α : Type*} [Preorder α] {lo hi : α} (h : lo ≤ hi)
-    (hv : ∃ v, v < lo) (a : Alternant) : BeneathSatisfiable lo hi a ↔ a = .base := by
+variable {α : Type*} [Preorder α] {lo hi : α}
+
+/-- The scalar values an alternant admits: the scalarity of the non-base alternant (71a) asks for
+one above the upper threshold of normalcy `hi`, and the base alternant asks for nothing. -/
+def intensity (hi : α) : Alternant → Set α
+  | .base => Set.univ
+  | .nonBase => Set.Ioi hi
+
+theorem intensity_subset_Ioi_iff (a : Alternant) : intensity hi a ⊆ Set.Ioi hi ↔ a = .nonBase := by
   cases a
-  · simpa [BeneathSatisfiable] using hv
-  · simp only [BeneathSatisfiable, forall_const, reduceCtorEq, iff_false, not_exists, not_and]
-    exact fun v hlo hhi ↦ lt_irrefl v ((hlo.trans_le h).trans hhi)
+  · simpa [intensity, Set.univ_subset_iff, Set.ext_iff] using ⟨hi, lt_irrefl hi⟩
+  · simp [intensity]
 
-/-- *not even* is good exactly with the base alternant, (38)–(40). -/
-theorem even_rows {α : Type*} [Preorder α] {lo hi : α} (h : lo ≤ hi) (hv : ∃ v, v < lo) :
+theorem intensity_inter_Iio_nonempty_iff (h : lo ≤ hi) (hv : (Set.Iio lo).Nonempty)
+    (a : Alternant) : (intensity hi a ∩ Set.Iio lo).Nonempty ↔ a = .base := by
+  cases a
+  · simpa [intensity] using hv
+  · simpa [intensity, Set.not_nonempty_iff_eq_empty, Set.ext_iff] using
+      fun v hhi hlo ↦ lt_irrefl v ((hlo.trans_le h).trans hhi)
+
+/-- A modifier that asks for an unusually high degree is good without a licensing context exactly
+with the non-base alternant, whose values are all above the threshold, (27), (30)–(32), (35). -/
+theorem modifier_rows (hi : α) :
+    ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
+      (d.judgment = .acceptable ↔ intensity hi a ⊆ Set.Ioi hi) := by
+  have key : ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
+      (d.judgment = .acceptable ↔ a = .nonBase) := by
+    decide +kernel
+  simpa only [intensity_subset_Ioi_iff] using key
+
+/-- *not even* presupposes a value below a low threshold `lo` (36), so it is good exactly with
+the base alternant, the only one that admits such a value, (38)–(40). -/
+theorem even_rows (h : lo ≤ hi) (hv : (Set.Iio lo).Nonempty) :
     ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" → ∀ a ∈ Examples.alternant d,
-      (d.judgment = .acceptable ↔ BeneathSatisfiable lo hi a) := by
+      (d.judgment = .acceptable ↔ (intensity hi a ∩ Set.Iio lo).Nonempty) := by
   have key : ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" →
       ∀ a ∈ Examples.alternant d, (d.judgment = .acceptable ↔ a = .base) := by
     decide +kernel
-  simpa only [beneathSatisfiable_iff h hv] using key
+  simpa only [intensity_inter_Iio_nonempty_iff h hv] using key
+
+end Scalarity
 
 /-! ### The size of a gerund, §4 -/
 
