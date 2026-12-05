@@ -24,6 +24,11 @@ least `n` came, and the worth of an answer at a world is the probability the inq
 world after it. From the answer `n` the inquirer infers that exactly `n` came, under any prior
 that gives every world positive probability, such as the uniform one of the paper's table.
 
+With two kinds of world, a costless plain form true in both and a costly form specific to each,
+the inquirer guesses the usual world after the plain form. The plain form is then read as the
+usual world and the costly form for the unusual world as that world, and the costly form for the
+usual world is optimal nowhere.
+
 ## Implementation notes
 
 The worlds of the wine example are left abstract, with the propositions that each place sells
@@ -32,8 +37,7 @@ meaning, as the paper assumes.
 
 ## TODO
 
-The petrol example and the stereotypical readings and division of pragmatic labour with costly
-answers are not formalized.
+The petrol example is not formalized.
 
 ## References
 
@@ -149,5 +153,89 @@ theorem prag_numerals (hμ : ∀ w, μ {w} ≠ 0) (n : Fin 4) :
     exact ⟨Set.self_mem_Ici, fun m hm ↦ measure_mono (Set.Ici_subset_Ici.2 hm)⟩
 
 end Numerals
+
+/-! ### The division of pragmatic labour -/
+
+/-- The two kinds of world of the example: the usual one and the unusual one. -/
+inductive World
+  | usual
+  | unusual
+  deriving DecidableEq
+
+/-- The three forms: a plain one true in both worlds, and one specific to each. -/
+inductive Form
+  | plain
+  | usual
+  | unusual
+
+instance : MeasurableSpace World := ⊤
+
+instance : DiscreteMeasurableSpace World := ⟨fun _ ↦ trivial⟩
+
+section Labour
+
+variable (μ : Measure World) (c : ℝ)
+
+/-- The support problem of the example: the inquirer guesses the world, the plain form is
+costless and each specific form costs `c`. -/
+noncomputable def labour : SupportProblem World Form World where
+  expert := μ
+  inquirer := μ
+  meaning
+    | .plain => Set.univ
+    | .usual => {.usual}
+    | .unusual => {.unusual}
+  utility w a := ({a} : Set World).indicator 1 w
+  cost
+    | .plain => 0
+    | _ => c
+
+/-- The inquirer's guess after each form. -/
+def response : Form → World
+  | .plain => .usual
+  | .usual => .usual
+  | .unusual => .unusual
+
+variable {μ c}
+
+theorem isResponse_response [IsFiniteMeasure μ] (h : μ {.unusual} ≤ μ {.usual}) :
+    (labour μ c).IsResponse response := fun f a ↦ by
+  simp only [SupportProblem.value, labour, integral_indicator_one MeasurableSet.of_discrete,
+    measureReal_def]
+  refine ENNReal.toReal_mono (measure_ne_top _ _) ?_
+  rw [cond_apply .of_discrete, cond_apply .of_discrete]
+  refine mul_le_mul' le_rfl ?_
+  cases f <;> cases a <;> simp [response, h]
+
+/-- With a cost between `0` and `1` for the specific forms, the plain form is read as the usual
+world and the form specific to the unusual world as that world, and the form specific to the
+usual world is never optimal. -/
+theorem prag_labour (h0 : 0 < c) (h1 : c < 1) :
+    (labour μ c).prag response .plain = {.usual} ∧
+      (labour μ c).prag response .unusual = {.unusual} ∧
+      (labour μ c).prag response .usual = ∅ := by
+  refine ⟨?_, ?_, ?_⟩ <;> ext w
+  · refine ⟨fun hw ↦ ?_, ?_⟩
+    · obtain ⟨-, h⟩ := hw
+      cases w
+      · rfl
+      · have := h .unusual rfl
+        simp [labour, response, Set.indicator] at this
+        linarith
+    · rintro rfl
+      refine ⟨trivial, fun f' _ ↦ ?_⟩
+      cases f' <;> simp [labour, response, Set.indicator] <;> linarith
+  · refine ⟨fun hw ↦ hw.1, ?_⟩
+    rintro rfl
+    refine ⟨rfl, fun f' _ ↦ ?_⟩
+    cases f' <;> simp [labour, response, Set.indicator, h1.le]
+  · simp only [Set.mem_empty_iff_false, iff_false]
+    rintro ⟨hw, h⟩
+    obtain rfl : w = .usual := hw
+    have := h .plain trivial
+    simp [labour, response, Set.indicator] at this
+    linarith
+
+end Labour
 
 end BenzVanRooij2007
