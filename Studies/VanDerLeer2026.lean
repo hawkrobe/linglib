@@ -691,17 +691,8 @@ variable {a b}
 
 -- a formula in which the pair's commitments do not occur is `C_{a,b}`-free
 theorem isFree_realize {φ : Formula P (A × A)} (h : φ.IFree (a, b)) :
-    IsFree a b fun c : Frame W A ↦ φ.realize (toModel c val) := by
-  intro c c' hb hc
-  induction φ with
-  | top | atom => rfl
-  | neg φ ih => exact congrArg (·ᶜ) (ih h)
-  | and φ ψ ihφ ihψ => exact congrArg₂ (· ∩ ·) (ihφ h.1) (ihψ h.2)
-  | cmt k j φ ih =>
-    simp only [Formula.realize, toModel] at ih ⊢
-    rw [ih h.2]
-    simp only [hc j h.1]
-  | afterAssert | afterConcede => exact h.elim
+    IsFree a b fun c : Frame W A ↦ φ.realize (toModel c val) :=
+  fun _ _ _ hc ↦ realize_congr_of_iFree h rfl fun j _ hj ↦ hc j hj
 
 end Yamada
 
