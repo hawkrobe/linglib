@@ -3,6 +3,8 @@ module
 public import Linglib.Data.Examples.Snyder2026
 public import Mathlib.Data.Set.Card
 public import Linglib.Semantics.Reference.Iota
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Data.Set.List
 
 /-!
 # Snyder (2026): Numbers as Kinds
@@ -22,6 +24,11 @@ names a number system refers to the subkind of that system, appositives naming d
 refer to different subkinds, so that both answers to Benacerraf's question can be true, and with
 several subkinds salient and no system named the numeral has no referent.
 
+A count is the number of atoms of the lexical predicate that a context makes salient. With the
+tokens on a board salient it is the number of tokens that fall under the kind, and with the
+subkinds they instantiate salient it is the number of those subkinds, so *how many twos are in the
+equation* has the answers three and one.
+
 ## Implementation notes
 
 * The atoms are the tokens, subkinds and kinds of any three types, with a map `inst` from a
@@ -33,6 +40,11 @@ several subkinds salient and no system named the numeral has no referent.
   value, so a system and a kind determine a subkind.
 * The rivals' close appositive is stated for any referent, so one theorem covers the number of
   Substantivalism and the nominalized cardinality predicate of Adjectivalism.
+* A board is the list of what its marks represent; a token is a position in the list and
+  instantiates the entry there. The equation of (25) and (85) has one number system in play, so
+  each of its numbers is its own kind.
+* The count theorems give a correct answer under one choice of atoms and do not say that the
+  answers are the only ones.
 * The cardinal uses, which every account derives from a number by the same shifts, and the
   specificational sentences are not formalized.
 
@@ -146,6 +158,26 @@ theorem ncard_image_inst_eq_one {X : Set T} (hX : X.Nonempty)
   Set.ncard_eq_one.2 ⟨inst a, Set.eq_singleton_iff_unique_mem.2
     ⟨⟨a, ha, rfl⟩, by rintro _ ⟨x, hx, rfl⟩; exact h x hx a ha⟩⟩
 
+/-! ### Counting (sections 4.2 and 5.1) -/
+
+/-- With tokens salient, the atoms of the lexical predicate are the tokens that fall under its
+kind. -/
+theorem ncard_lex_inter_image_token (X : Set T) :
+    (lex inst sup v ∩ Atom.token '' X).ncard = (X ∩ (sup ∘ inst) ⁻¹' {v}).ncard := by
+  have : lex inst sup v ∩ Atom.token '' X = Atom.token '' (X ∩ (sup ∘ inst) ⁻¹' {v}) := by
+    ext a
+    cases a <;> simp [lex, Atom.kindOf, and_comm]
+  rw [this, Set.ncard_image_of_injective _ fun _ _ h ↦ Atom.token.inj h]
+
+/-- With subkinds salient, the atoms of the lexical predicate are the subkinds that fall under
+its kind. -/
+theorem ncard_lex_inter_image_subkind (M : Set N) :
+    (lex inst sup v ∩ Atom.subkind '' M).ncard = (M ∩ sup ⁻¹' {v}).ncard := by
+  have : lex inst sup v ∩ Atom.subkind '' M = Atom.subkind '' (M ∩ sup ⁻¹' {v}) := by
+    ext a
+    cases a <;> simp [lex, Atom.kindOf, and_comm]
+  rw [this, Set.ncard_image_of_injective _ fun _ _ h ↦ Atom.subkind.inj h]
+
 end Kinds
 
 /-! ### The numbers of the board (section 4.3) -/
@@ -165,5 +197,67 @@ theorem subkind_mem_iota_lex_inter_system_board (s : MathSystem) :
     (Atom.subkind (s, Value.two) : Atom ((MathSystem × Value) × ℕ) (MathSystem × Value) Value) ∈
       iota (lex Prod.fst Prod.snd Value.two ∩ Atom.subkind '' (Prod.fst ⁻¹' {s})) :=
   subkind_mem_iota_lex_inter_system Prod.fst Prod.snd Prod.fst (fun _ _ h ↦ h) (s, Value.two)
+
+/-! ### The boards of (25), (68) and (85) -/
+
+/-- The numerals of the equation `2 × (3 + 5) = (2 × 3) + (2 × 5)`, in order. -/
+def equation : List ℕ := [2, 3, 5, 2, 3, 2, 5]
+
+/-- The board of (68): two natural ones, a rational and a real one, a natural two, two rational
+twos and a real two. -/
+def board : List (MathSystem × Value) :=
+  [(.nat, .one), (.nat, .one), (.rat, .one), (.real, .one),
+    (.nat, .two), (.rat, .two), (.rat, .two), (.real, .two)]
+
+theorem ncard_range_get_equation : (Set.range equation.get).ncard = 3 := by
+  rw [Set.range_list_get, ← List.coe_toFinset, Set.ncard_coe_finset]
+  decide
+
+theorem ncard_range_get_board : (Set.range board.get).ncard = 6 := by
+  rw [Set.range_list_get, ← List.coe_toFinset, Set.ncard_coe_finset]
+  decide
+
+theorem ncard_lex_inter_range_token_equation :
+    (lex equation.get id 2 ∩ Set.range Atom.token).ncard = 3 := by
+  have : (Set.univ ∩ (id ∘ equation.get) ⁻¹' {2} : Set (Fin equation.length)) =
+      ↑(Finset.univ.filter fun i ↦ equation.get i = 2) := by
+    ext i
+    simp
+  rw [← Set.image_univ, ncard_lex_inter_image_token, this, Set.ncard_coe_finset]
+  decide
+
+theorem ncard_lex_inter_image_subkind_equation :
+    (lex equation.get id 2 ∩ Atom.subkind '' Set.range equation.get).ncard = 1 := by
+  have : ({x | x ∈ equation} ∩ id ⁻¹' {2} : Set ℕ) = {2} := by
+    ext x
+    simp [equation]
+  rw [ncard_lex_inter_image_subkind, Set.range_list_get, this, Set.ncard_singleton]
+
+/-! ### The examples -/
+
+/-- (25): the numbers in the equation are seven as tokens and three as the numbers the tokens
+represent. -/
+theorem count_numbers_equation :
+    Examples.ex_25b.nat? "count" = some (Nat.card (Fin equation.length)) ∧
+      Examples.ex_25c.nat? "count" = some (Set.range equation.get).ncard := by
+  rw [Nat.card_fin, ncard_range_get_equation]
+  decide
+
+-- (68)
+theorem count_numbers_board :
+    Examples.ex_68b.nat? "count" = some (Nat.card (Fin board.length)) ∧
+      Examples.ex_68c.nat? "count" = some (Set.range board.get).ncard := by
+  rw [Nat.card_fin, ncard_range_get_board]
+  decide
+
+/-- (85): the twos in the equation are three with its tokens salient and one with the numbers
+they represent salient. -/
+theorem count_twos_equation :
+    Examples.ex_85b.nat? "count" =
+        some (lex equation.get id 2 ∩ Set.range Atom.token).ncard ∧
+      Examples.ex_85c.nat? "count" =
+        some (lex equation.get id 2 ∩ Atom.subkind '' Set.range equation.get).ncard := by
+  rw [ncard_lex_inter_range_token_equation, ncard_lex_inter_image_subkind_equation]
+  decide
 
 end Snyder2026

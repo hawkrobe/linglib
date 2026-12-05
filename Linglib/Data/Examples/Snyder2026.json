@@ -382,5 +382,173 @@
     ],
     "comment": "Reference to a concrete colour token by the colour name or its close appositive.",
     "verified": "page-image"
+  },
+  {
+    "id": "snyder2026_25b",
+    "source": {
+      "bibkey": "snyder-2026",
+      "paperLabel": "(25b)"
+    },
+    "language": "stan1293",
+    "primaryText": "Seven: 2 occurs three times, 3 occurs twice, ...",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (25a): How many numbers are in the equation on the board?",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "count",
+        "7"
+      ],
+      [
+        "atoms",
+        "token"
+      ]
+    ],
+    "comment": "A correct answer, counting numeral tokens.",
+    "verified": "page-image"
+  },
+  {
+    "id": "snyder2026_25c",
+    "source": {
+      "bibkey": "snyder-2026",
+      "paperLabel": "(25c)"
+    },
+    "language": "stan1293",
+    "primaryText": "Three: the numbers 2, 3, and 5.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (25a): How many numbers are in the equation on the board?",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "count",
+        "3"
+      ],
+      [
+        "atoms",
+        "type"
+      ]
+    ],
+    "comment": "A correct answer, counting the numbers the tokens represent.",
+    "verified": "page-image"
+  },
+  {
+    "id": "snyder2026_68b",
+    "source": {
+      "bibkey": "snyder-2026",
+      "paperLabel": "(68b)"
+    },
+    "language": "stan1293",
+    "primaryText": "Eight: the natural number one occurs twice, ...",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "On the board is written: \"1 1 1/1 1.000 2 2/1 2/1 2.000\", the fractions stacked and the decimals with a bar over the zeros. (68a): How many numbers are on the board?",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "count",
+        "8"
+      ],
+      [
+        "atoms",
+        "token"
+      ]
+    ],
+    "comment": "A correct answer, counting numeral tokens.",
+    "verified": "page-image"
+  },
+  {
+    "id": "snyder2026_68c",
+    "source": {
+      "bibkey": "snyder-2026",
+      "paperLabel": "(68c)"
+    },
+    "language": "stan1293",
+    "primaryText": "Six: the natural number one, the rational number one, ...",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "On the board is written: \"1 1 1/1 1.000 2 2/1 2/1 2.000\", the fractions stacked and the decimals with a bar over the zeros. (68a): How many numbers are on the board?",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "count",
+        "6"
+      ],
+      [
+        "atoms",
+        "type"
+      ]
+    ],
+    "comment": "A correct answer, counting the numbers the tokens represent.",
+    "verified": "page-image"
+  },
+  {
+    "id": "snyder2026_85b",
+    "source": {
+      "bibkey": "snyder-2026",
+      "paperLabel": "(85b)"
+    },
+    "language": "stan1293",
+    "primaryText": "Three: one on the left side of the equality, ...",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (85a): How many twos are in the equation on the board?",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "count",
+        "3"
+      ],
+      [
+        "atoms",
+        "token"
+      ]
+    ],
+    "comment": "A correct answer, counting tokens of two.",
+    "verified": "page-image"
+  },
+  {
+    "id": "snyder2026_85c",
+    "source": {
+      "bibkey": "snyder-2026",
+      "paperLabel": "(85c)"
+    },
+    "language": "stan1293",
+    "primaryText": "One: the same number is multiplied three times.",
+    "discourseSegments": [],
+    "glossedTokens": [],
+    "translation": "",
+    "context": "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (85a): How many twos are in the equation on the board?",
+    "judgment": "acceptable",
+    "contrasts": [],
+    "readings": [],
+    "paperFeatures": [
+      [
+        "count",
+        "1"
+      ],
+      [
+        "atoms",
+        "type"
+      ]
+    ],
+    "comment": "A correct answer, counting the number those tokens represent.",
+    "verified": "page-image"
   }
 ]
