@@ -2,7 +2,7 @@ module
 
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Linglib.Semantics.Modality.ComparativeLikelihood
-public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.Nonmonotonic.Probability
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Modality.Necessity

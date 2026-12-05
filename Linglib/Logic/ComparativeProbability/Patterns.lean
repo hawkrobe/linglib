@@ -23,30 +23,34 @@ tautology always is; over a monotone transitive order *probably* is upward close
 
 ## Main definitions
 
-* `Probably`: `a` is strictly more likely than its complement.
-* `RightUnion`: Halpern's union property `J`.
-* `DeterminedBySingletons`: comparisons with a single world reduce to comparisons of single
-  worlds, Halpern's second property of Lewis's comparative possibility.
-* `Qualitative`: Halpern's condition Pl4, which makes the strict order concentrate likelihood
-  in the common part of two unions.
+* `ComparativeProbability.Probably`: `a` is strictly more likely than its complement.
+* `ComparativeProbability.RightUnion`: Halpern's union property `J`.
+* `ComparativeProbability.DeterminedBySingletons`: comparisons with a single world reduce to
+  comparisons of single worlds, Halpern's second property of Lewis's comparative possibility.
+* `ComparativeProbability.Qualitative`: Halpern's condition Pl4, which makes the strict order
+  concentrate likelihood in the common part of two unions.
 
-## Main statements
+## Main results
 
-* `mustToProbably_eq_top_iff`, `probablyToMight_ne_bot_iff`: for the quantifiers `a = ⊤` and
-  `a ≠ ⊥` over the epistemic space, V6 says that the tautology is probable and V7 that the
-  contradiction is not.
-* `strictDisjunctionIntro_iff`: over a monotone order, V13 says that an event at least as
-  likely as a disjunction it is part of leaves the rest no more likely than `⊥`.
-* `chancyModusTollens_iff`: V9 is V8 by contraposition, whatever the conditional.
-* `chancyModusPonens_of_conditionalToComparative`: V10 and V11 give V8.
-* `equiprobabilityCollapse_of_rightUnion`, `hamblinCollapse_of_equiprobabilityCollapse`,
-  `complementTransfer_of_equiprobabilityCollapse`: I1 gives I2, as Yalcin derives it, and I2
-  gives I3 and V12, so V12 holds of the l-lifting, as in Holliday and Icard's Fact 1.
-* `Qualitative.asymmRel_sup`: in a qualitative order strict comparisons add over disjoint unions.
-* `Qualitative.conjunctivitis`: a qualitative order validates E1, so that what is probable is
-  closed under conjunction.
-* `qualitative_of_rightUnion`, `conjunctivitis_of_rightUnion`: over a total order, I1 makes the
-  order qualitative and so gives E1.
+* `ComparativeProbability.mustToProbably_eq_top_iff`,
+  `ComparativeProbability.probablyToMight_ne_bot_iff`: for the quantifiers `a = ⊤` and `a ≠ ⊥` over
+  the epistemic space, V6 says that the tautology is probable and V7 that the contradiction is not.
+* `ComparativeProbability.strictDisjunctionIntro_iff`: over a monotone order, V13 says that an event
+  at least as likely as a disjunction it is part of leaves the rest no more likely than `⊥`.
+* `ComparativeProbability.chancyModusTollens_iff`: V9 is V8 by contraposition, whatever the
+  conditional.
+* `ComparativeProbability.chancyModusPonens_of_conditionalToComparative`: V10 and V11 give V8.
+* `ComparativeProbability.equiprobabilityCollapse_of_rightUnion`,
+  `ComparativeProbability.hamblinCollapse_of_equiprobabilityCollapse`,
+  `complementTransfer_of_equiprobabilityCollapse`: I1 gives I2, as Yalcin derives it, and I2 gives
+  I3 and V12, so V12 holds of the l-lifting, as in Holliday and Icard's Fact 1.
+* `ComparativeProbability.Qualitative.asymmRel_sup`: in a qualitative order strict comparisons add
+  over disjoint unions.
+* `ComparativeProbability.Qualitative.conjunctivitis`: a qualitative order validates E1, so that
+  what is probable is closed under conjunction.
+* `ComparativeProbability.qualitative_of_rightUnion`,
+  `ComparativeProbability.conjunctivitis_of_rightUnion`: over a total order, I1 makes the order
+  qualitative and so gives E1.
 
 ## References
 
@@ -78,6 +82,16 @@ def RightUnion {β : Type*} [SemilatticeSup β] (r : β → β → Prop) : Prop 
 with `r {a} {b}`. With `RightUnion` it characterizes Lewis's comparative possibility. -/
 def DeterminedBySingletons {β : Type*} (r : Set β → Set β → Prop) : Prop :=
   ∀ (A : Set β) (b : β), r A {b} → ∃ a ∈ A, r {a} {b}
+
+/-- The order a monotone `f` with linearly ordered values induces has the union property iff `f`
+sends joins to maxima, as a possibility measure does. -/
+theorem rightUnion_preimage_ge_iff {β : Type*} [LinearOrder β] {f : α → β} (hf : Monotone f) :
+    RightUnion (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f (a ⊔ b) = f a ⊔ f b := by
+  refine ⟨fun h a b ↦ (sup_le (hf le_sup_left) (hf le_sup_right)).antisymm' ?_,
+    fun h a b c hb hc ↦ by simpa [Order.Preimage, h] using And.intro hb hc⟩
+  rcases le_total (f a) (f b) with hab | hab
+  · exact (h b a b hab le_rfl).trans le_sup_right
+  · exact (h a a b le_rfl hab).trans le_sup_left
 
 theorem Probably.mono [IsLikelihoodMono r] [IsTrans α r] (hab : a ≤ b) (ha : Probably r a) :
     Probably r b :=
@@ -171,7 +185,7 @@ theorem strictDisjunctionIntro_iff :
 
 theorem strictDisjunctionIntro [IsQualitativeAdditive r] : StrictDisjunctionIntro r :=
   strictDisjunctionIntro_iff.2 fun a b hb ↦ by
-    have := (qadd b (a ⊔ b)).1 hb
+    have := (rel_iff_sdiff b (a ⊔ b)).1 hb
     rwa [sdiff_eq_bot_iff.2 le_sup_right, sup_sdiff_right_self] at this
 
 end Mono
@@ -181,10 +195,10 @@ section Trans
 variable [IsTrans α r]
 
 theorem positiveFormTransfer [IsComplementReversing r] : PositiveFormTransfer r :=
-  fun _ _ hba ha ↦ AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel hba ha) (complRev _ _ hba)
+  fun _ _ hba ha ↦ AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel hba ha) (rel_compl_compl _ _ hba)
 
 theorem complementTransfer [IsComplementReversing r] : ComplementTransfer r :=
-  fun _ _ hba ha ↦ _root_.trans (_root_.trans hba ha) (complRev _ _ hba)
+  fun _ _ hba ha ↦ _root_.trans (_root_.trans hba ha) (rel_compl_compl _ _ hba)
 
 /-- I2 makes V12 trivial, since `a ≽ aᶜ` already gives `a ≽ bᶜ`. -/
 theorem complementTransfer_of_equiprobabilityCollapse (h : EquiprobabilityCollapse r) :
