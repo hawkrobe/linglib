@@ -194,13 +194,6 @@ theorem numNodes_pos (t : RoseTree α) : 0 < numNodes t := by
   cases t with
   | node a cs => rw [numNodes_node]; omega
 
-theorem numNodes_lt_of_mem {t c : RoseTree α} (h : c ∈ t.children) : c.numNodes < t.numNodes := by
-  cases t with
-  | node a cs =>
-    obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem (children_node a cs ▸ h)
-    simp only [numNodes_node, List.map_append, List.map_cons, List.sum_append, List.sum_cons]
-    omega
-
 /-- The node values in preorder list the root first, then each child's values left to right. -/
 def values : RoseTree α → List α :=
   fold fun a ls ↦ a :: ls.flatten
@@ -230,11 +223,11 @@ theorem subtreesList_eq (cs : List (RoseTree α)) : subtreesList cs = cs.flatMap
     (node a cs).subtrees = node a cs :: cs.flatMap subtrees := by
   rw [subtrees, subtreesList_eq]
 
-theorem subtrees_ne_nil (t : RoseTree α) : t.subtrees ≠ [] := by
+@[simp] theorem head?_subtrees (t : RoseTree α) : t.subtrees.head? = some t := by
   cases t; simp
 
-@[simp] theorem head_subtrees (t : RoseTree α) : t.subtrees.head t.subtrees_ne_nil = t := by
-  cases t; simp
+theorem subtrees_injective : Function.Injective (subtrees : RoseTree α → List (RoseTree α)) :=
+  fun s t h ↦ by simpa using congrArg List.head? h
 
 @[simp] theorem length_subtrees (t : RoseTree α) : t.subtrees.length = t.numNodes := by
   induction t with

@@ -120,13 +120,8 @@ theorem IsSubtree.height_le (h : IsSubtree s t) : s.height ≤ t.height := by
   | refl => exact le_rfl
   | tail _ hc ih => exact ih.trans (height_lt_of_mem hc).le
 
-theorem IsSubtree.eq_of_numNodes_le (h : IsSubtree s t) (hn : t.numNodes ≤ s.numNodes) : s = t := by
-  rcases Relation.ReflTransGen.cases_tail h with rfl | ⟨c, hsc, hc⟩
-  · rfl
-  · exact absurd ((IsSubtree.numNodes_le hsc).trans_lt (numNodes_lt_of_mem hc)) (not_lt.2 hn)
-
 theorem IsSubtree.antisymm (h₁ : IsSubtree s t) (h₂ : IsSubtree t s) : s = t :=
-  h₁.eq_of_numNodes_le h₂.numNodes_le
+  subtrees_injective (List.infix_antisymm h₁.subtrees_isInfix h₂.subtrees_isInfix)
 
 instance : IsPartialOrder (RoseTree α) IsSubtree where
   refl := .refl
