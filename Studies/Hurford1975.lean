@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.Data.Nat.Hyperoperation
+public import Linglib.Core.Data.Nat.Hyperoperation
 public import Mathlib.Data.Set.Basic
 
 /-!
@@ -14,7 +14,7 @@ public import Mathlib.Data.Set.Basic
 This file formalizes the deep structures of Hurford's numeral grammar and their interpretation.
 A NUMBER is *one* or a PHRASE, optionally followed by another NUMBER, and denotes the sum of its
 parts. A PHRASE is a NUMBER followed by an M and denotes their product. An M is a lexical base
-such as *ten*, or a NUMBER followed by an M, and denotes the second raised to the power of the
+*ten*, or a NUMBER followed by an M, and denotes the second raised to the power of the
 first, so that *hundred* is `[two ten]`. A digit is a tally of marks.
 
 The three rules of interpretation are one operation, CALCULATE, at three depths. At depth `d` it
@@ -26,7 +26,8 @@ an M.
 
 ## Implementation notes
 
-A base is a row of any number of marks above one. CALCULATE takes a sign as its first argument,
+The first constituent of a NUMBER, a mark or a PHRASE, is a `Summand`, a category the grammar
+does not name. The only lexical M is *ten*, as in the grammar of English. CALCULATE takes a sign as its first argument,
 which is `+` throughout the interpretation of these structures and is left out here. Above depth
 1 the procedure counts its first value down to one, and at zero, which no constituent has for a
 value, `calculate` returns the second value.
@@ -46,14 +47,18 @@ mutual
 /-- A NUMBER is *one* or a PHRASE, optionally followed by another NUMBER, rule (2a) of
 [hurford-1975], p. 19. -/
 inductive Number where
-  /-- *one*, a single mark, is a NUMBER. -/
-  | one : Number
-  /-- *one* followed by a NUMBER is a NUMBER. -/
-  | oneAnd (rest : Number) : Number
-  /-- A PHRASE is a NUMBER. -/
-  | phrase (p : Phrase) : Number
-  /-- A PHRASE followed by a NUMBER is a NUMBER, as in *twenty-three*. -/
-  | phraseAnd (p : Phrase) (rest : Number) : Number
+  /-- *one* or a PHRASE alone is a NUMBER. -/
+  | single (s : Summand) : Number
+  /-- *one* or a PHRASE followed by a NUMBER is a NUMBER, as in *twenty-three*. -/
+  | cons (s : Summand) (rest : Number) : Number
+  deriving DecidableEq, Repr
+
+/-- The first constituent of a NUMBER is *one* or a PHRASE. -/
+inductive Summand where
+  /-- *one*, a single mark. -/
+  | one : Summand
+  /-- A PHRASE. -/
+  | phrase (p : Phrase) : Summand
   deriving DecidableEq, Repr
 
 /-- A PHRASE is a NUMBER followed by an M, as in *two hundred*, rule (2b). -/
@@ -61,11 +66,10 @@ inductive Phrase where
   | mk (n : Number) (m : M) : Phrase
   deriving DecidableEq, Repr
 
-/-- An M is a lexical base or a NUMBER followed by an M, as *hundred* is `[two ten]`, rule (2c). -/
+/-- An M is *ten* or a NUMBER followed by an M, as *hundred* is `[two ten]`, rule (2c). -/
 inductive M where
-  /-- A lexical base is a row of `b` marks, *ten* in English and 2, 5 or 20 in some other
-  languages ([hurford-1975], p. 21). -/
-  | base (b : ℕ) (hb : 1 < b := by decide) : M
+  /-- *ten*, a row of ten marks. -/
+  | ten : M
   /-- A NUMBER followed by an M is an M. -/
   | mk (n : Number) (m : M) : M
   deriving DecidableEq, Repr
@@ -77,10 +81,13 @@ mutual
 /-- The value of a NUMBER is the sum of its immediate constituents, (23) of [hurford-1975],
 pp. 29–30. -/
 def Number.value : Number → ℕ
+  | .single s => s.value
+  | .cons s rest => s.value + rest.value
+
+/-- The value of *one* is 1 and that of a PHRASE its own. -/
+def Summand.value : Summand → ℕ
   | .one => 1
-  | .oneAnd rest => 1 + rest.value
   | .phrase p => p.value
-  | .phraseAnd p rest => p.value + rest.value
 
 /-- The value of a PHRASE is the product of its immediate constituents. -/
 def Phrase.value : Phrase → ℕ
@@ -88,35 +95,28 @@ def Phrase.value : Phrase → ℕ
 
 /-- The value of an M is its second constituent raised to the power of its first. -/
 def M.value : M → ℕ
-  | .base b _ => b
+  | .ten => 10
   | .mk n m => m.value ^ n.value
 end
-
-/-- *ten* is the base of ten marks. -/
-def M.ten : M := .base 10
-
-@[simp] theorem M.value_ten : M.ten.value = 10 := rfl
 
 /-! ### Values -/
 
 theorem M.value_pos : ∀ m : M, 0 < m.value
-  | .base _ hb => Nat.zero_lt_of_lt hb
+  | .ten => by decide
   | .mk _ m => Nat.pow_pos m.value_pos
 
 mutual
 theorem Number.value_pos : ∀ n : Number, 0 < n.value
+  | .single s => s.value_pos
+  | .cons s _ => Nat.add_pos_left s.value_pos _
+
+theorem Summand.value_pos : ∀ s : Summand, 0 < s.value
   | .one => Nat.one_pos
-  | .oneAnd _ => Nat.add_pos_left Nat.one_pos _
   | .phrase p => p.value_pos
-  | .phraseAnd p _ => Nat.add_pos_left p.value_pos _
 
 theorem Phrase.value_pos : ∀ p : Phrase, 0 < p.value
   | .mk n m => Nat.mul_pos n.value_pos m.value_pos
 end
-
-theorem M.one_lt_value : ∀ m : M, 1 < m.value
-  | .base _ hb => hb
-  | .mk n m => m.one_lt_value.trans_le (Nat.le_self_pow n.value_pos.ne' _)
 
 /-! ### One operation at three depths
 
@@ -147,18 +147,6 @@ theorem calculate_add_two_add_two (d x y : ℕ) :
     calculate (d + 2) (x + 2) y = calculate (d + 1) (calculate (d + 2) (x + 1) y) y :=
   Function.iterate_succ_apply' ..
 
-theorem hyperoperation_add_two_ne_zero (n : ℕ) {m : ℕ} (hm : m ≠ 0) (k : ℕ) :
-    hyperoperation (n + 2) m (k + 1) ≠ 0 := by
-  induction n generalizing k with
-  | zero => rw [hyperoperation_two]; exact Nat.mul_ne_zero hm k.succ_ne_zero
-  | succ n ih =>
-    induction k with
-    | zero => rwa [hyperoperation_ge_two_eq_self]
-    | succ k ihk =>
-      obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero ihk
-      rw [hyperoperation_recursion, hj]
-      exact ih j
-
 /-- On positive values CALCULATE at a positive depth `d` is the hyperoperation of level `d`,
 with the first value as the count. -/
 theorem calculate_eq_hyperoperation {d x y : ℕ} (hd : d ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0) :
@@ -172,7 +160,7 @@ theorem calculate_eq_hyperoperation {d x y : ℕ} (hd : d ≠ 0) (hx : x ≠ 0) 
     induction x with
     | zero => exact (hyperoperation_ge_two_eq_self d y).symm
     | succ x ihx =>
-      obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero (hyperoperation_add_two_ne_zero d hy x)
+      obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero (hyperoperation_ge_two_ne_zero d hy x)
       exact (calculate_add_two_add_two d x y).trans <|
         (congrArg (calculate (d + 1) · y) (ihx.trans hj)).trans <| (ih j).trans <|
           (congrArg (hyperoperation (d + 1) y) hj).symm.trans
@@ -182,14 +170,10 @@ theorem calculate_eq_hyperoperation {d x y : ℕ} (hd : d ≠ 0) (hx : x ≠ 0) 
 example : calculate 4 2 0 = 0 ∧ hyperoperation 4 0 2 = 1 :=
   ⟨by decide, (hyperoperation_ge_four_zero 0 2).trans (ite_eq_left ⟨1, rfl⟩)⟩
 
-theorem Number.value_oneAnd_eq_calculate (rest : Number) :
-    (oneAnd rest).value = calculate 1 1 rest.value := by
-  rw [calculate_one, value, add_comm]
-
 /-- The value of a NUMBER is CALCULATE at depth 1 of the values of its constituents, which is
 their sum. -/
-theorem Number.value_phraseAnd_eq_calculate (p : Phrase) (rest : Number) :
-    (phraseAnd p rest).value = calculate 1 p.value rest.value := by
+theorem Number.value_cons_eq_calculate (s : Summand) (rest : Number) :
+    (cons s rest).value = calculate 1 s.value rest.value := by
   rw [calculate_one, value, add_comm]
 
 /-- The value of a PHRASE is CALCULATE at depth 2 of the values of its constituents, which is
@@ -211,13 +195,13 @@ theorem M.value_mk_eq_calculate (n : Number) (m : M) :
 /-- `tally n` is the NUMBER `[one [one ... one]]` of `n + 1` marks, the structure of the digits
 *one* to *nine* ([hurford-1975], p. 23). -/
 def Number.tally : ℕ → Number
-  | 0 => .one
-  | n + 1 => .oneAnd (tally n)
+  | 0 => .single .one
+  | n + 1 => .cons .one (tally n)
 
 @[simp] theorem Number.value_tally (n : ℕ) : (tally n).value = n + 1 := by
   induction n with
   | zero => rfl
-  | succ n ih => simp [tally, value, ih, add_comm]
+  | succ n ih => simp [tally, value, Summand.value, ih, add_comm]
 
 theorem Number.range_value : Set.range value = {n | 0 < n} := by
   ext n
@@ -225,8 +209,7 @@ theorem Number.range_value : Set.range value = {n | 0 < n} := by
   simp only [value_tally]
   exact Nat.sub_add_cancel hn
 
-/-- `tenPow k` is the M of value `10 ^ (k + 1)`, *ten* or `[k + 1 ten]`, *thousand* being
-`[three ten]` ([hurford-1975], p. 23). -/
+/-- `tenPow k` is the M of value `10 ^ (k + 1)`, *ten* or `[k + 1 ten]`. -/
 def M.tenPow : ℕ → M
   | 0 => .ten
   | k + 1 => .mk (.tally (k + 1)) .ten
@@ -236,18 +219,36 @@ def M.tenPow : ℕ → M
   | zero => rfl
   | succ k => simp [tenPow, value]
 
+theorem M.exists_value_eq : ∀ m : M, ∃ k, m.value = 10 ^ (k + 1)
+  | .ten => ⟨0, rfl⟩
+  | .mk n m => by
+    obtain ⟨k, hk⟩ := m.exists_value_eq
+    obtain ⟨j, hj⟩ := Nat.exists_eq_add_one_of_ne_zero n.value_pos.ne'
+    exact ⟨k + (k + 1) * j, by rw [value, hk, hj, ← pow_mul, Nat.mul_succ]; congr 1; ac_rfl⟩
+
+/-- The values of the Ms are the positive powers of ten, so that 100, 1,000 and 1,000,000 need
+no place in the terminal vocabulary ([hurford-1975], p. 22). -/
+theorem M.range_value : Set.range value = {n | ∃ k, n = 10 ^ (k + 1)} := by
+  ext n
+  exact ⟨fun ⟨m, hm⟩ ↦ hm ▸ m.exists_value_eq, fun ⟨k, hk⟩ ↦ ⟨tenPow k, hk ▸ value_tenPow k⟩⟩
+
 /-! ### The structures of the book -/
 
 /-- The structure (20) of [hurford-1975], p. 29, underlying *twenty three*. -/
-def twentyThree : Number := .phraseAnd ⟨.tally 1, .ten⟩ (.tally 2)
+def twentyThree : Number := .cons (.phrase ⟨.tally 1, .ten⟩) (.tally 2)
+
+/-- The structure (22) of [hurford-1975], p. 29, underlying *thousand*, `[three ten]`. -/
+def thousand : M := .tenPow 2
 
 /-- The structure (8) of [hurford-1975], p. 23, underlying *one thousand, one hundred and twenty
 one*. -/
 def oneThousandOneHundredTwentyOne : Number :=
-  .phraseAnd ⟨.one, .mk (.tally 2) .ten⟩ <|
-    .phraseAnd ⟨.one, .mk (.tally 1) .ten⟩ <| .phraseAnd ⟨.tally 1, .ten⟩ .one
+  .cons (.phrase ⟨.tally 0, thousand⟩) <| .cons (.phrase ⟨.tally 0, .tenPow 1⟩) <|
+    .cons (.phrase ⟨.tally 1, .ten⟩) (.tally 0)
 
 theorem value_twentyThree : twentyThree.value = 23 := by decide
+
+theorem value_thousand : thousand.value = 1000 := by decide
 
 theorem value_oneThousandOneHundredTwentyOne : oneThousandOneHundredTwentyOne.value = 1121 := by
   decide
