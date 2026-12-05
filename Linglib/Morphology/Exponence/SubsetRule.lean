@@ -117,10 +117,15 @@ theorem realize_eq_of_inf_le_of_le (hv : v.Antihomophonous) (hxz : x ⊓ z ≤ y
   (RuleSet.realize_eq_of_applies hv (fun _ _ hx hz ↦ applies_of_inf_le hx hz hxz)
     (fun _ _ hy ↦ le_trans hy hyz) h).symm
 
+theorem realize_ne_of_inf_le_of_le {φ : E} (hv : v.Antihomophonous) (hxz : x ⊓ z ≤ y)
+    (hyz : y ≤ z) (hz : v.realize f z = some φ) (hy : v.realize f y ≠ some φ) :
+    v.realize f x ≠ some φ :=
+  fun hx ↦ hy ((realize_eq_of_inf_le_of_le hv hxz hyz (hx.trans hz.symm)).symm.trans hx)
+
 variable [OrderBot P] {g : P → α}
 
 /-- A rule for `s` beside an elsewhere rule decides on whether the context extends `s`. -/
-private theorem realize_pair (hg : StrictMono g) {s : P} (hs : ⊥ < s) (a b : E) (c : P) :
+theorem realize_pair_bot (hg : StrictMono g) {s : P} (hs : ⊥ < s) (a b : E) (c : P) :
     RuleSet.realize [⟨s, a⟩, ⟨⊥, b⟩] (g ∘ features) c = some (if s ≤ c then a else b) := by
   have hlt : (g ∘ features) (⟨⊥, b⟩ : SubsetRule P E) < (g ∘ features) ⟨s, a⟩ := hg hs
   split_ifs with hc
@@ -151,9 +156,9 @@ theorem forall_realize_eq_iff [Nontrivial E] (hg : StrictMono g) :
     have key (s : P) (hs : ⊥ < s) (hxz : s ≤ x ↔ s ≤ z) : s ≤ x ↔ s ≤ y := by
       have hanti : RuleSet.Antihomophonous ([⟨s, a⟩, ⟨⊥, b⟩] : RuleSet (SubsetRule P E)) := by
         simp [RuleSet.Antihomophonous, Set.InjOn, hab, hab.symm]
-      have := h _ hanti (fun c ↦ by rw [realize_pair hg hs]; rfl)
-        (by simp only [realize_pair hg hs, hxz])
-      simp only [realize_pair hg hs, Option.some.injEq] at this
+      have := h _ hanti (fun c ↦ by rw [realize_pair_bot hg hs]; rfl)
+        (by simp only [realize_pair_bot hg hs, hxz])
+      simp only [realize_pair_bot hg hs, Option.some.injEq] at this
       split_ifs at this <;> simp_all
     refine ⟨by_contra fun hn ↦ ?_, by_contra fun hn ↦ ?_⟩
     · exact hn ((key _ (bot_lt_iff_ne_bot.2 fun h0 : x ⊓ z = ⊥ ↦ hn (h0 ▸ bot_le))
