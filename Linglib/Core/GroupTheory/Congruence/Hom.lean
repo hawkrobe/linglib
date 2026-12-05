@@ -16,13 +16,24 @@ public import Mathlib.GroupTheory.Congruence.Hom
 
 Mathlib states the homomorphisms out of a congruence quotient, `Con.lift`, `Con.kerLift` and
 `Con.map`, for `MulOneClass` and `MonoidHom`, although their construction never uses the unit. This
-file states them for a bare multiplication. A `MulHom` constant on the classes of `c`
-[lifts](##Con.liftMulHom) to `c.Quotient`, and uniquely, since homomorphisms out of the quotient
-are [determined](##Con.mulHom_ext) by their composite with the quotient map. The lift is
-[surjective](##Con.liftMulHom_surjective_iff) exactly when the homomorphism is, and
-[injective](##Con.liftMulHom_injective_iff) exactly when `c` is its kernel. The
-[kernel lift](##Con.kerLiftMulHom) and the [map induced by a coarsening](##Con.mapMulHom) are
-special cases.
+file states them for a bare multiplication and `MulHom`.
+
+## Main definitions
+
+* `Con.liftMulHom`: the homomorphism on the quotient by `c` induced by a homomorphism constant on
+  the classes of `c`.
+* `Con.kerLiftMulHom`: the homomorphism induced on the quotient by the kernel of a homomorphism.
+* `Con.mapMulHom`: the homomorphism from the quotient by `c` to the quotient by a coarser
+  congruence.
+
+## Main results
+
+* `Con.mulHom_ext`: homomorphisms out of a quotient are equal if their composites with the
+  quotient map are equal.
+* `Con.liftMulHom_surjective_iff`: the induced homomorphism is surjective exactly when the
+  homomorphism is.
+* `Con.liftMulHom_injective_iff`: the induced homomorphism is injective exactly when `c` is the
+  kernel of the homomorphism.
 -/
 
 @[expose] public section

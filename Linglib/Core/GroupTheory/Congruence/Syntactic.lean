@@ -15,21 +15,30 @@ public import Mathlib.Order.PFilter
 /-!
 # The syntactic congruence of a subset
 
-The *syntactic congruence* of a subset `S` of a magma is
-[the greatest congruence](##Con.le_syntactic_iff) of which `S` is a union of classes, so the kernel
-of a homomorphism lies below it exactly when `S` is
-[the preimage of a set](##Con.ker_le_syntactic_iff). In a monoid it identifies `u` and `v` when
-[no two-sided context tells them apart](##Con.syntactic_iff), that is when
-$xuy \in S \iff xvy \in S$ for all `x` and `y`. It
-[commutes with inverse images](##Con.comap_syntactic) along a homomorphism whose range and `1`
-cover the target, as a surjection's does and as the embedding of a semigroup in the monoid with an
-identity adjoined does. Over a free monoid or a free semigroup it is the syntactic congruence of a
-language.
+The *syntactic congruence* of a subset `S` of a magma is the greatest congruence of which `S` is a
+union of classes. In a monoid it relates `u` and `v` when no two-sided context distinguishes them,
+that is when $xuy \in S \iff xvy \in S$ for all `x` and `y`. Over a free monoid or a free
+semigroup it is the syntactic congruence of a language.
 
-The sets whose syntactic congruence lies in a filter of congruences form
-[a Boolean algebra](##Con.saturated). For a principal filter these are the unions of classes of
-one congruence, and for the filter of congruences with quotient in a pseudovariety they are the
-sets the pseudovariety recognizes.
+A set is *saturated* by a filter of congruences when its syntactic congruence lies in the filter,
+that is when it is a union of classes of some member of the filter. The saturated sets form a
+Boolean algebra.
+
+## Main definitions
+
+* `Con.syntactic`: the syntactic congruence of a subset of a magma.
+* `Con.saturated`: the Boolean algebra of sets saturated by a filter of congruences.
+
+## Main results
+
+* `Con.le_syntactic_iff`: a congruence lies below the syntactic congruence of `S` exactly when `S`
+  is a union of its classes.
+* `Con.ker_le_syntactic_iff`: the kernel of a homomorphism lies below the syntactic congruence of
+  `S` exactly when `S` is the inverse image of a set.
+* `Con.syntactic_iff`: in a monoid, two elements are syntactically congruent exactly when no
+  two-sided context distinguishes them.
+* `Con.comap_syntactic`: the syntactic congruence of an inverse image is the inverse image of the
+  syntactic congruence, along a homomorphism whose range together with `1` is the whole target.
 
 ## Implementation notes
 

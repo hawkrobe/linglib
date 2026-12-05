@@ -14,18 +14,31 @@ public import Mathlib.Order.BooleanSubalgebra
 /-!
 # Languages of a pseudovariety of semigroups
 
-The languages of a pseudovariety `V` of finite semigroups over `α` are those whose syntactic
+The *languages* of a pseudovariety `V` of finite semigroups over `α` are those whose syntactic
 semigroup lies in `V`, equivalently those whose syntactic congruence on the free semigroup contains
 the kernel of a homomorphism into a member of `V`. They form a Boolean algebra of regular languages
 closed under quotients by words. These are Eilenberg's languages of nonempty words.
 
+## Main definitions
+
+* `Semigroup.Pseudovariety.languages`: the Boolean algebra of languages over `α` whose syntactic
+  semigroup lies in `V`.
+
+## Main results
+
+* `Semigroup.Pseudovariety.mem_languages_iff_exists_ker_le`: the languages of `V` are those whose
+  syntactic congruence contains the kernel of a homomorphism into a member of `V`.
+* `Semigroup.Pseudovariety.insert_nil_mem_languages_iff`: adjoining the empty word to a language
+  does not change whether it is a language of `V`.
+* `Semigroup.Pseudovariety.comap_mem_languages`: the languages of `V` are closed under inverse
+  images of homomorphisms of free semigroups.
+
 ## Implementation notes
 
 A language of nonempty words is represented by any language with the same nonempty words, since
-the syntactic semigroup
-[does not see the empty word](##Semigroup.Pseudovariety.insert_nil_mem_languages_iff). A free
-semigroup has no erasing homomorphisms, so the languages are closed only under inverse images of
-homomorphisms between free semigroups.
+the syntactic semigroup does not see the empty word. A free semigroup has no erasing
+homomorphisms, so the languages are closed only under inverse images of homomorphisms between free
+semigroups.
 
 ## References
 

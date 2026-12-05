@@ -15,19 +15,37 @@ public import Mathlib.Algebra.FreeMonoid.FreeSemigroup
 # The syntactic semigroup of a language
 
 The *syntactic semigroup* of a language `L` is the quotient of the free semigroup, whose elements
-are the nonempty words, by the syntactic congruence `Con.syntactic` of the nonempty words of `L`.
-That congruence is [the restriction](##Language.syntacticSemigroupCon_eq_comap) of the syntactic
-congruence of the free monoid, so the syntactic semigroup
-[embeds in the syntactic monoid](##Language.syntacticSemigroupToMonoid_injective), which adds to it
-at most the class of the empty word, and is finite
-[exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticSemigroup). The syntactic
-semigroup of the reversal of `L` is [the opposite](##Language.syntacticSemigroupReverseEquiv) of
-that of `L`.
-[Adjoining the empty word](##Language.syntacticSemigroupCon_insert_nil) to `L` changes nothing.
+are the nonempty words, by the syntactic congruence of the set of nonempty words of `L`. That
+congruence is the restriction of the syntactic congruence of the free monoid, so the syntactic
+semigroup embeds in the syntactic monoid, which has at most one more element, the class of the
+empty word.
 
 The definite, reverse definite and locally trivial pseudovarieties consist of semigroups, since a
 monoid satisfying any of the three conditions is trivial, so their languages are read off the
 syntactic semigroup.
+
+## Main definitions
+
+* `Language.nonemptyWords`, `Language.nonemptyWordsHom`: the nonempty words of a language as a
+  subset of the free semigroup, and as a homomorphism of Boolean algebras.
+* `Language.syntacticSemigroupCon`: the syntactic congruence of a language on the free semigroup.
+* `Language.SyntacticSemigroup`, `Language.toSyntacticSemigroup`: the syntactic semigroup and the
+  homomorphism from the free semigroup onto it.
+* `Language.syntacticSemigroupToMonoid`: the embedding of the syntactic semigroup in the syntactic
+  monoid.
+* `Language.syntacticSemigroupReverseEquiv`: the syntactic semigroup of the reversal of `L` is the
+  opposite of the syntactic semigroup of `L`.
+
+## Main results
+
+* `Language.syntacticSemigroupCon_eq_comap`: the syntactic congruence on the free semigroup is the
+  restriction of the syntactic congruence on the free monoid.
+* `Language.syntacticSemigroupToMonoid_injective`: the syntactic semigroup embeds in the syntactic
+  monoid.
+* `Language.isRegular_iff_finite_syntacticSemigroup`: a language is regular exactly when its
+  syntactic semigroup is finite.
+* `Language.syntacticSemigroupCon_insert_nil`: adjoining the empty word to a language leaves its
+  syntactic congruence on the free semigroup unchanged.
 
 ## References
 

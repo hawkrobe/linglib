@@ -13,17 +13,31 @@ public import Linglib.Core.Computability.Variety.Semigroup
 /-!
 # The varieties of definite languages
 
-Over a finite alphabet, a language is definite for some window exactly when its syntactic semigroup
-is finite and definite, so the definite languages are the languages of the pseudovariety of definite
-semigroups. In the same way the reverse definite languages are those of the reverse definite
-semigroups, and the generalized definite languages those of the locally trivial semigroups. The
-languages of the semigroups that are both definite and reverse definite, the nilpotent ones, are
-the finite and the cofinite languages.
+Over a finite alphabet, a language is `k`-definite for some `k` exactly when its syntactic
+semigroup is finite and definite, so the definite languages are the languages of the pseudovariety
+of definite semigroups. In the same way the reverse definite languages are those of the reverse
+definite semigroups, and the generalized definite languages those of the locally trivial
+semigroups. The languages of the semigroups that are both definite and reverse definite, the
+nilpotent ones, are the finite and the cofinite languages.
 
 In one direction, a product of at least `k` letters in the syntactic semigroup of a `k`-definite
 language is a right zero, since a word of length `k` or more hides everything to its left from the
 window. In the other, a long product in a finite definite semigroup is a right zero, so the class
-of a long word is the class of its suffix.
+of a long word is the class of its suffix. The reverse definite case follows from the definite one,
+since the syntactic semigroup of the reversal of a language is the opposite semigroup.
+
+## Main results
+
+* `Language.IsDefinite.syntacticSemigroup`: the syntactic semigroup of a definite language is
+  definite.
+* `Language.isDefinite_of_syntacticSemigroup`: a language whose syntactic semigroup `S` is finite
+  and definite is `(|S| + 1)`-definite.
+* `Semigroup.mem_languages_definiteVariety`, `Semigroup.mem_languages_reverseDefiniteVariety`,
+  `Semigroup.mem_languages_locallyTrivialVariety`: over a finite alphabet, the languages of the
+  definite, reverse definite and locally trivial pseudovarieties are the definite, reverse
+  definite and generalized definite languages.
+* `Semigroup.mem_languages_definiteVariety_inf_reverseDefiniteVariety`: over a finite alphabet, the
+  languages of the nilpotent semigroups are the finite and the cofinite languages.
 
 ## References
 
