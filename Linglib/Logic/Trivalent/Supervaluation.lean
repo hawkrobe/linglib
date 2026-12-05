@@ -8,6 +8,7 @@ module
 public import Linglib.Logic.Trivalent.Knowledge
 public import Mathlib.Data.Finset.NAry
 public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Order.SetNotation
 
 /-!
 # Supervaluation
@@ -18,10 +19,16 @@ nonempty family it is the infimum, in the knowledge order, of the classical valu
 so shrinking the family can only add information. Over a product of families the supervaluation of
 independent conditions is their Strong Kleene conjunction or disjunction.
 
+A family of propositions is homogeneous at a world when its members are all true there or all
+false there, which is where the supervaluation of truth over the family is defined. A homogeneous
+predication, in Križ's sense, is such a supervaluation, and presuppositional exhaustification
+presupposes homogeneity of its includable alternatives.
+
 ## Main definitions
 
 * `Trivalent.supervaluation`: the supervaluation of a property over a finite family.
 * `Trivalent.supervaluationOn`: the supervaluation of a predicate over a set.
+* `Homogeneity.Homogeneous`: the members of a family of propositions agree at a world.
 
 ## Main results
 
@@ -35,11 +42,16 @@ independent conditions is their Strong Kleene conjunction or disjunction.
   existential quantification, and it is undefined exactly where the two differ.
 * `Trivalent.supervaluationOn_pi_eq_const_of_monotone`: for a monotone `Q`, reading each index at
   a standard of its own gives the supervaluation of reading every index at one.
+* `Homogeneity.homogeneous_iff`: a family is homogeneous at a world exactly where the
+  supervaluation of truth over it is defined.
 
 ## References
 
 * [van-fraassen-1966]
 * [lobner-2000]
+* [kriz-2016]
+* [kriz-2015]
+* [delpinal-bassi-sauerland-2024]
 -/
 
 @[expose] public section
@@ -423,3 +435,48 @@ end Standards
 
 end Trivalent
 
+/-! ### Homogeneous families of propositions -/
+
+namespace Homogeneity
+
+variable {W : Type*}
+
+/-- The propositions of `S` are homogeneous at `w` when they are all true there or all false
+there. -/
+def Homogeneous (S : Set (Set W)) (w : W) : Prop :=
+  (∀ α ∈ S, w ∈ α) ∨ ∀ α ∈ S, w ∉ α
+
+section Homogeneous
+
+variable {S : Set (Set W)} {φ : Set W} {w : W}
+
+@[simp] theorem homogeneous_empty : Homogeneous (∅ : Set (Set W)) w :=
+  .inl fun _ h ↦ h.elim
+
+@[simp] theorem homogeneous_pair {p q : Set W} : Homogeneous {p, q} w ↔ (w ∈ p ↔ w ∈ q) := by
+  grind [Homogeneous]
+
+/-- Homogeneity at `w` is definedness at `w` of the supervaluation of truth over the family. -/
+theorem homogeneous_iff :
+    Homogeneous S w ↔ Trivalent.supervaluationOn S (w ∈ ·) ≠ .undefined := by
+  rw [Trivalent.supervaluationOn_ne_undefined_iff]
+  grind [Homogeneous]
+
+/-- On a finite family, homogeneity at `w` is definedness at `w` of the supervaluation of truth
+over the family. -/
+theorem homogeneous_coe_iff (s : Finset (Set W)) [DecidablePred fun α : Set W ↦ w ∈ α] :
+    Homogeneous (s : Set (Set W)) w ↔ Trivalent.supervaluation s (w ∈ ·) ≠ .undefined := by
+  rw [Ne, Trivalent.supervaluation_eq_undefined_iff]
+  grind [Homogeneous]
+
+theorem Homogeneous.mem_iff (h : Homogeneous S w) (hl : ⋂₀ S ⊆ φ) (hu : φ ⊆ ⋃₀ S) :
+    w ∈ φ ↔ ∀ α ∈ S, w ∈ α := by
+  grind [Homogeneous]
+
+theorem Homogeneous.notMem_iff (h : Homogeneous S w) (hl : ⋂₀ S ⊆ φ) (hu : φ ⊆ ⋃₀ S) :
+    w ∉ φ ↔ ∀ α ∈ S, w ∉ α := by
+  grind [Homogeneous]
+
+end Homogeneous
+
+end Homogeneity

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Logic.Trivalent.Homogeneous
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Semantics.Exhaustification.InnocentInclusion
 

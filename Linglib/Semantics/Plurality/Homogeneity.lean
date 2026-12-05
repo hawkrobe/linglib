@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Trivalent.Homogeneous
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Logic.Trivalent.Proposition
 public import Mathlib.Order.Atoms
 public import Mathlib.Order.UpperLower.Principal
