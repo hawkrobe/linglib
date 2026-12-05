@@ -177,21 +177,23 @@ variable {α : Type u} [Finite α] {L : Language α}
 definite languages. -/
 theorem mem_languages_definiteVariety :
     L ∈ definiteVariety.languages α ↔ ∃ k, L.IsDefinite k :=
-  ⟨fun h ↦ have := h.1; ⟨_, isDefinite_of_syntacticSemigroup h.2⟩,
+  ⟨fun h ↦ have : Finite L.SyntacticSemigroup := h.1; ⟨_, isDefinite_of_syntacticSemigroup h.2⟩,
     fun ⟨_, h⟩ ↦ ⟨h.isRegular.finite_syntacticSemigroup, h.syntacticSemigroup⟩⟩
 
 /-- Over a finite alphabet the languages of the pseudovariety of reverse definite semigroups are
 the reverse definite languages. -/
 theorem mem_languages_reverseDefiniteVariety :
     L ∈ reverseDefiniteVariety.languages α ↔ ∃ k, L.IsReverseDefinite k :=
-  ⟨fun h ↦ have := h.1; ⟨_, isReverseDefinite_of_syntacticSemigroup h.2⟩,
+  ⟨fun h ↦ have : Finite L.SyntacticSemigroup := h.1
+      ⟨_, isReverseDefinite_of_syntacticSemigroup h.2⟩,
     fun ⟨_, h⟩ ↦ ⟨h.isRegular.finite_syntacticSemigroup, h.syntacticSemigroup⟩⟩
 
 /-- Over a finite alphabet the languages of the pseudovariety of locally trivial semigroups are
 the generalized definite languages. -/
 theorem mem_languages_locallyTrivialVariety :
     L ∈ locallyTrivialVariety.languages α ↔ ∃ k, L.IsGeneralizedDefinite k :=
-  ⟨fun h ↦ have := h.1; ⟨_, isGeneralizedDefinite_of_syntacticSemigroup h.2⟩,
+  ⟨fun h ↦ have : Finite L.SyntacticSemigroup := h.1
+      ⟨_, isGeneralizedDefinite_of_syntacticSemigroup h.2⟩,
     fun ⟨_, h⟩ ↦ ⟨h.isRegular.finite_syntacticSemigroup, h.syntacticSemigroup⟩⟩
 
 /-- Over a finite alphabet the languages of the pseudovariety of nilpotent semigroups, the meet of

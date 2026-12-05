@@ -46,16 +46,8 @@ variable {V : Pseudovariety.{u}} {α β : Type u} {L : Language α}
 variable (V) in
 /-- The *languages* of a pseudovariety `V` of finite semigroups over `α` are those whose syntactic
 semigroup lies in `V`. They form a Boolean subalgebra of `Language α`. -/
-def languages (α : Type u) : BooleanSubalgebra (Language α) where
-  carrier := {L | V.mem L.SyntacticSemigroup}
-  supClosed' _ hL _ hM := V.mem_quotient_of_le
-    inf_syntacticSemigroupCon_le_syntacticSemigroupCon_sup (V.mem_quotient_inf hL hM)
-  infClosed' _ hL _ hM := V.mem_quotient_of_le
-    inf_syntacticSemigroupCon_le_syntacticSemigroupCon_inf (V.mem_quotient_inf hL hM)
-  compl_mem' h := V.mem_quotient_of_le syntacticSemigroupCon_compl.ge h
-  bot_mem' := V.mem_quotient_of_le
-    (Con.ker_le_syntactic_iff (f := (1 : FreeSemigroup α →ₙ* PUnit)).2 ⟨∅, rfl⟩)
-    (V.mem_quotient_ker _ V.memUnit)
+def languages (α : Type u) : BooleanSubalgebra (Language α) :=
+  (Con.saturated (V.conFilter (FreeSemigroup α))).comap nonemptyWordsHom
 
 @[simp] theorem mem_languages : L ∈ V.languages α ↔ V.mem L.SyntacticSemigroup := Iff.rfl
 

@@ -90,7 +90,7 @@ theorem _root_.Con.isStarFree_of_mem_languages {c : Con (FreeMonoid α)} [Finite
 theorem IsStarFree.exists_flatten_replicate_succ_mem_iff (h : L.IsStarFree) :
     ∃ n, ∀ w : List α,
       (List.replicate (n + 1) w).flatten ∈ L ↔ (List.replicate n w).flatten ∈ L := by
-  have := h.1
+  have : Finite L.SyntacticMonoid := h.1
   obtain ⟨n, hn⟩ := h.isAperiodic.exists_forall_pow_succ_eq
   exact ⟨n, fun w ↦ mem_iff_of_syntacticClass_eq <| by
     simpa [syntacticClass_flatten] using hn (L.syntacticClass w)⟩

@@ -44,12 +44,8 @@ variable {α β : Type*} {c d : Con (FreeMonoid α)} {L : Language α}
 
 /-- The languages a congruence `c` of the free monoid saturates, the unions of classes of `c`.
 They form a Boolean subalgebra of `Language α`. -/
-def languages (c : Con (FreeMonoid α)) : BooleanSubalgebra (Language α) where
-  carrier := {L | c ≤ L.syntacticCon}
-  supClosed' _ hL _ hM := (le_inf hL hM).trans inf_syntacticCon_le_syntacticCon_sup
-  infClosed' _ hL _ hM := (le_inf hL hM).trans inf_syntacticCon_le_syntacticCon_inf
-  compl_mem' h := h.trans syntacticCon_compl.ge
-  bot_mem' := le_syntactic_iff.2 fun _ _ _ ↦ iff_of_false (Set.notMem_empty _) (Set.notMem_empty _)
+def languages (c : Con (FreeMonoid α)) : BooleanSubalgebra (Language α) :=
+  (saturated (.principal c)).comap wordsHom
 
 @[simp] theorem mem_languages : L ∈ c.languages ↔ c ≤ L.syntacticCon := .rfl
 
@@ -105,16 +101,8 @@ variable {V : Pseudovariety.{u}} {α β : Type u} {L : Language α}
 variable (V) in
 /-- The *languages* of a pseudovariety `V` over `α` are those whose syntactic monoid lies in `V`.
 They form a Boolean subalgebra of `Language α`. -/
-def languages (α : Type u) : BooleanSubalgebra (Language α) where
-  carrier := {L | V.mem L.SyntacticMonoid}
-  supClosed' _ hL _ hM :=
-    V.mem_quotient_of_le inf_syntacticCon_le_syntacticCon_sup (V.mem_quotient_inf hL hM)
-  infClosed' _ hL _ hM :=
-    V.mem_quotient_of_le inf_syntacticCon_le_syntacticCon_inf (V.mem_quotient_inf hL hM)
-  compl_mem' h := V.mem_quotient_of_le syntacticCon_compl.ge h
-  bot_mem' := V.mem_of_isSubquotient
-    (Recognizes.syntacticMonoid_isSubquotient (φ := (1 : FreeMonoid α →* PUnit)) ⟨∅, rfl⟩)
-    V.memUnit
+def languages (α : Type u) : BooleanSubalgebra (Language α) :=
+  (Con.saturated (V.conFilter (FreeMonoid α))).comap wordsHom
 
 @[simp] theorem mem_languages : L ∈ V.languages α ↔ V.mem L.SyntacticMonoid := Iff.rfl
 

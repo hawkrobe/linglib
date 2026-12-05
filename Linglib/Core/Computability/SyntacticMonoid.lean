@@ -239,18 +239,7 @@ theorem IsRegular.of_finite_syntacticMonoid (h : Finite L.SyntacticMonoid) : L.I
 theorem isRegular_iff_finite_syntacticMonoid : L.IsRegular ↔ Finite L.SyntacticMonoid :=
   ⟨IsRegular.finite_syntacticMonoid, IsRegular.of_finite_syntacticMonoid⟩
 
-/-! ### Boolean combinations -/
-
-theorem syntacticCon_compl : Lᶜ.syntacticCon = L.syntacticCon :=
-  Con.syntactic_compl (S := FreeMonoid.toList ⁻¹' L)
-
-theorem inf_syntacticCon_le_syntacticCon_inf {L' : Language α} :
-    L.syntacticCon ⊓ L'.syntacticCon ≤ (L ⊓ L').syntacticCon :=
-  Con.inf_le_syntactic_inter
-
-theorem inf_syntacticCon_le_syntacticCon_sup {L' : Language α} :
-    L.syntacticCon ⊓ L'.syntacticCon ≤ (L ⊔ L').syntacticCon :=
-  Con.inf_le_syntactic_union
+/-! ### The trivial syntactic monoid -/
 
 /-- The syntactic monoid of `L` is trivial exactly when `L` is empty or full. -/
 theorem subsingleton_syntacticMonoid_iff : Subsingleton L.SyntacticMonoid ↔ L = ⊥ ∨ L = ⊤ := by

@@ -56,6 +56,17 @@ def nonemptyWords (L : Language α) : Set (FreeSemigroup α) :=
   Set.ext fun u ↦ Set.mem_insert_iff.trans <|
     or_iff_right (FreeMonoid.toListEquiv.injective.ne u.toFreeMonoid_ne_one)
 
+/-- The nonempty words of a language, as a homomorphism of Boolean algebras. -/
+def nonemptyWordsHom : BoundedLatticeHom (Language α) (Set (FreeSemigroup α)) where
+  toFun := nonemptyWords
+  map_sup' _ _ := rfl
+  map_inf' _ _ := rfl
+  map_top' := rfl
+  map_bot' := rfl
+
+@[simp] theorem nonemptyWordsHom_apply (L : Language α) :
+    nonemptyWordsHom L = L.nonemptyWords := rfl
+
 /-- The *syntactic congruence* of `L` on the free semigroup is the syntactic congruence of the
 nonempty words of `L`. -/
 def syntacticSemigroupCon (L : Language α) : Con (FreeSemigroup α) :=
@@ -192,19 +203,6 @@ theorem IsRegular.of_finite_syntacticSemigroup (h : Finite L.SyntacticSemigroup)
 theorem isRegular_iff_finite_syntacticSemigroup :
     L.IsRegular ↔ Finite L.SyntacticSemigroup :=
   ⟨IsRegular.finite_syntacticSemigroup, IsRegular.of_finite_syntacticSemigroup⟩
-
-/-! ### Boolean combinations -/
-
-theorem syntacticSemigroupCon_compl : Lᶜ.syntacticSemigroupCon = L.syntacticSemigroupCon :=
-  Con.syntactic_compl (S := L.nonemptyWords)
-
-theorem inf_syntacticSemigroupCon_le_syntacticSemigroupCon_inf {L' : Language α} :
-    L.syntacticSemigroupCon ⊓ L'.syntacticSemigroupCon ≤ (L ⊓ L').syntacticSemigroupCon :=
-  Con.inf_le_syntactic_inter
-
-theorem inf_syntacticSemigroupCon_le_syntacticSemigroupCon_sup {L' : Language α} :
-    L.syntacticSemigroupCon ⊓ L'.syntacticSemigroupCon ≤ (L ⊔ L').syntacticSemigroupCon :=
-  Con.inf_le_syntactic_union
 
 /-! ### Quotients -/
 

@@ -49,6 +49,16 @@ def equivSetSemiring : Language α ≃+* SetSemiring (FreeMonoid α) where
       fun ⟨a, ha, b, hb, h⟩ ↦ ⟨a.toList, ha, b.toList, hb, congrArg FreeMonoid.toList h⟩⟩
   map_add' _ _ := rfl
 
+/-- A language as a set of elements of the free monoid, as a homomorphism of Boolean algebras. -/
+def wordsHom : BoundedLatticeHom (Language α) (Set (FreeMonoid α)) where
+  toFun L := FreeMonoid.toList ⁻¹' L
+  map_sup' _ _ := rfl
+  map_inf' _ _ := rfl
+  map_top' := rfl
+  map_bot' := rfl
+
+@[simp] theorem wordsHom_apply (L : Language α) : wordsHom L = FreeMonoid.toList ⁻¹' L := rfl
+
 /-- The image of a language under a string homomorphism `φ`: `SetSemiring.imageHom φ` read through
 `Language.equivSetSemiring`. -/
 noncomputable def stringMap (φ : FreeMonoid α →* FreeMonoid β) : Language α →+* Language β :=

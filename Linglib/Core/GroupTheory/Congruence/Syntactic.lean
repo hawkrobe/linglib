@@ -9,6 +9,8 @@ module
 
 public import Linglib.Core.GroupTheory.Congruence.Defs
 public import Mathlib.GroupTheory.Congruence.Hom
+public import Mathlib.Order.BooleanSubalgebra
+public import Mathlib.Order.PFilter
 
 /-!
 # The syntactic congruence of a subset
@@ -23,6 +25,11 @@ $xuy \in S \iff xvy \in S$ for all `x` and `y`. It
 cover the target, as a surjection's does and as the embedding of a semigroup in the monoid with an
 identity adjoined does. Over a free monoid or a free semigroup it is the syntactic congruence of a
 language.
+
+The sets whose syntactic congruence lies in a filter of congruences form
+[a Boolean algebra](##Con.saturated). For a principal filter these are the unions of classes of
+one congruence, and for the filter of congruences with quotient in a pseudovariety they are the
+sets the pseudovariety recognizes.
 
 ## Implementation notes
 
@@ -98,6 +105,32 @@ theorem syntactic_le_syntactic_preimage_mul_right (a : M) :
     syntactic S ≤ syntactic ((· * a) ⁻¹' S) :=
   le_syntactic_iff.2 fun _ _ h ↦
     mem_iff_of_syntactic (S := S) ((syntactic S).mul h ((syntactic S).refl a))
+
+@[to_additive (attr := simp)]
+theorem syntactic_empty : syntactic (∅ : Set M) = ⊤ :=
+  top_le_iff.1 <| le_syntactic_iff.2 fun _ _ _ ↦ Iff.rfl
+
+/-! ### Saturated sets -/
+
+/-- The sets *saturated* by a filter `F` of congruences are those whose syntactic congruence lies
+in `F`, the unions of classes of some member of `F`. They form a Boolean subalgebra of `Set M`. For
+the principal filter of `c` they are the unions of classes of `c`. -/
+@[to_additive /-- The sets *saturated* by a filter `F` of additive congruences are those whose
+syntactic congruence lies in `F`. They form a Boolean subalgebra of `Set M`. -/]
+def saturated (F : Order.PFilter (Con M)) : BooleanSubalgebra (Set M) where
+  carrier := {S | syntactic S ∈ F}
+  supClosed' _ hS _ hT := F.mem_of_le inf_le_syntactic_union (F.inf_mem hS hT)
+  infClosed' _ hS _ hT := F.mem_of_le inf_le_syntactic_inter (F.inf_mem hS hT)
+  compl_mem' h := by simpa using h
+  bot_mem' := by simp
+
+variable {F : Order.PFilter (Con M)}
+
+@[to_additive (attr := simp)]
+theorem mem_saturated : S ∈ saturated F ↔ syntactic S ∈ F := .rfl
+
+@[to_additive]
+theorem mem_saturated_principal : S ∈ saturated (.principal c) ↔ c ≤ syntactic S := .rfl
 
 end Mul
 
