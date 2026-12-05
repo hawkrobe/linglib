@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.InformationTheory.KullbackLeibler.Cond
 public import Linglib.Core.MeasureTheory.Measure.Dirac
-public import Linglib.Pragmatics.Gricean.Basic
+public import Linglib.Pragmatics.OptimalAssertion.Basic
 public import Mathlib.MeasureTheory.Measure.Count
 
 /-!
@@ -22,16 +22,16 @@ the alternatives of least divergence are the least probable ones the speaker is 
 
 ## Main results
 
-* `Gricean.IsOptimalAssertion.of_forall_measure_le`: under a prior that gives every world
+* `OptimalAssertion.IsOptimal.of_forall_measure_le`: under a prior that gives every world
   positive probability, a least probable alternative the speaker is certain of is optimal.
-* `Gricean.isOptimalAssertion_iff_exists_measure`: over finitely many worlds, an assertion is
+* `OptimalAssertion.isOptimal_iff_exists_measure`: over finitely many worlds, an assertion is
   optimal exactly when it is least probable under some such prior.
-* `Gricean.isOptimalAssertion_iff_forall_measure`: with the alternatives closed under
+* `OptimalAssertion.isOptimal_iff_forall_measure`: with the alternatives closed under
   intersection, an alternative is optimal exactly when it is least probable under every prior.
-* `Gricean.klDiv_cond_cond_ne_top_iff`, `Gricean.klDiv_cond_cond_le_iff`: the divergence
+* `OptimalAssertion.klDiv_cond_cond_ne_top_iff`, `OptimalAssertion.klDiv_cond_cond_le_iff`: the divergence
   from a literal reading is finite exactly for the propositions the speaker is certain of, and
   among them is ordered as their probabilities are.
-* `Gricean.isOptimalAssertion_iff_forall_klDiv`: with the alternatives closed under
+* `OptimalAssertion.isOptimal_iff_forall_klDiv`: with the alternatives closed under
   intersection, an alternative is optimal exactly when it minimizes the divergence under every
   prior that gives every world positive probability.
 
@@ -50,7 +50,7 @@ many worlds.
 
 @[expose] public section
 
-namespace Gricean
+namespace OptimalAssertion
 
 open MeasureTheory Set
 
@@ -60,17 +60,17 @@ variable {W : Type*} [MeasurableSpace W] {alts : Set (Set W)} {φ s : Set W}
 certain of is optimal when it is at most as probable as every alternative she is certain of, as
 are the admissible answers of highest expected utility of [benz-vanrooij-2007] when the utility
 of an answer is its surprisal. -/
-theorem IsOptimalAssertion.of_forall_measure_le [MeasurableSingletonClass W] {μ : Measure W}
+theorem IsOptimal.of_forall_measure_le [MeasurableSingletonClass W] {μ : Measure W}
     [IsFiniteMeasure μ] (hμ : ∀ w, μ {w} ≠ 0) (hs : s ⊆ φ)
-    (h : ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ) : IsOptimalAssertion alts φ s :=
+    (h : ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ) : IsOptimal alts φ s :=
   ⟨hs, fun ψ hψ hsψ hlt ↦
     (measure_lt_measure_of_ssubset hμ (measure_ne_top μ ψ) hlt).not_ge (h ψ hψ hsψ)⟩
 
 /-- Over finitely many worlds, asserting what the speaker is certain of is optimal exactly when it
 is at most as probable as every alternative she is certain of under some prior that gives every
 world positive probability. -/
-theorem isOptimalAssertion_iff_exists_measure [Fintype W] [DiscreteMeasurableSpace W] (hs : s ⊆ φ) :
-    IsOptimalAssertion alts φ s ↔ ∃ μ : Measure W, IsFiniteMeasure μ ∧ (∀ w, μ {w} ≠ 0) ∧
+theorem isOptimal_iff_exists_measure [Fintype W] [DiscreteMeasurableSpace W] (hs : s ⊆ φ) :
+    IsOptimal alts φ s ↔ ∃ μ : Measure W, IsFiniteMeasure μ ∧ (∀ w, μ {w} ≠ 0) ∧
       ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ := by
   refine ⟨fun h ↦ ?_, fun ⟨_, _, hμ, h⟩ ↦ .of_forall_measure_le hμ hs h⟩
   refine ⟨(Measure.count + (Fintype.card W : NNReal) • Measure.count.restrict φᶜ : Measure W),
@@ -93,10 +93,10 @@ theorem isOptimalAssertion_iff_exists_measure [Fintype W] [DiscreteMeasurableSpa
 /-- With the alternatives closed under intersection, asserting an alternative is optimal exactly
 when it is at most as probable as every alternative the speaker is certain of, whatever the
 prior. -/
-theorem isOptimalAssertion_iff_forall_measure [MeasurableSingletonClass W] (hinf : InfClosed alts)
+theorem isOptimal_iff_forall_measure [MeasurableSingletonClass W] (hinf : InfClosed alts)
     (hφ : φ ∈ alts) (hs : s ⊆ φ) :
-    IsOptimalAssertion alts φ s ↔ ∀ μ : Measure W, ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ :=
-  (isOptimalAssertion_iff_isLeast hinf hφ).trans
+    IsOptimal alts φ s ↔ ∀ μ : Measure W, ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ :=
+  (isOptimal_iff_isLeast hinf hφ).trans
     ⟨fun h _ _ hψ hsψ ↦ measure_mono (h.2 ⟨hψ, hsψ⟩), fun h ↦ ⟨⟨hφ, hs⟩, fun ψ hψ ↦
       subset_iff_forall_measure_le.2 fun μ ↦ h μ ψ hψ.1 hψ.2⟩⟩
 
@@ -150,13 +150,13 @@ omit [IsFiniteMeasure μ] in
 consistent speaker exactly when, under every prior that gives every world positive probability,
 her beliefs are at a finite divergence from its literal reading, and at no greater a divergence
 than from the literal reading of any alternative. -/
-theorem isOptimalAssertion_iff_forall_klDiv [Fintype W] (hinf : InfClosed alts) (hφ : φ ∈ alts)
+theorem isOptimal_iff_forall_klDiv [Fintype W] (hinf : InfClosed alts) (hφ : φ ∈ alts)
     (hne : s.Nonempty) :
-    IsOptimalAssertion alts φ s ↔ ∀ μ : Measure W, IsFiniteMeasure μ → (∀ w, μ {w} ≠ 0) →
+    IsOptimal alts φ s ↔ ∀ μ : Measure W, IsFiniteMeasure μ → (∀ w, μ {w} ≠ 0) →
       klDiv μ[|s] μ[|φ] ≠ ⊤ ∧ ∀ ψ ∈ alts, klDiv μ[|s] μ[|φ] ≤ klDiv μ[|s] μ[|ψ] := by
   refine ⟨fun h μ _ hμ ↦ ⟨(klDiv_cond_cond_ne_top_iff hμ).2 h.admissible,
     (forall_klDiv_cond_cond_le_iff hμ hne h.admissible).2
-      ((isOptimalAssertion_iff_forall_measure hinf hφ h.admissible).1 h μ)⟩, fun h ↦ ?_⟩
+      ((isOptimal_iff_forall_measure hinf hφ h.admissible).1 h μ)⟩, fun h ↦ ?_⟩
   have hc : ∀ w : W, (Measure.count : Measure W) {w} ≠ 0 := fun w ↦ by simp
   obtain ⟨hfin, hle⟩ := h Measure.count inferInstance hc
   have hs := (klDiv_cond_cond_ne_top_iff hc).1 hfin
@@ -164,4 +164,4 @@ theorem isOptimalAssertion_iff_forall_klDiv [Fintype W] (hinf : InfClosed alts) 
 
 end KullbackLeibler
 
-end Gricean
+end OptimalAssertion

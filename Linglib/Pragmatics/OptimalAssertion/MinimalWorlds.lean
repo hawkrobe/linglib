@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.Gricean.Basic
+public import Linglib.Pragmatics.OptimalAssertion.Basic
 public import Linglib.Semantics.Exhaustification.MinimalWorlds
 
 /-!
@@ -14,13 +14,13 @@ which `φ` is optimal.
 
 ## Main results
 
-* `Gricean.isOptimalAssertion_exhMW`: where every world of the assertion lies above a minimal
+* `OptimalAssertion.isOptimal_exhMW`: where every world of the assertion lies above a minimal
   one, as over finitely many alternatives, the assertion is optimal in the state of its minimal
   worlds.
-* `Gricean.IsOptimalAssertion.exists_sep_eq`: when the alternatives include the assertion and are
+* `OptimalAssertion.IsOptimal.exists_sep_eq`: when the alternatives include the assertion and are
   closed under intersection and nonempty unions, every consistent state in which the assertion is
   optimal contains a world making the same alternatives true as each minimal world.
-* `Gricean.IsOptimalAssertion.exhMW_subset`, `Gricean.IsOptimalAssertion.exhMW_subset_compl`: the
+* `OptimalAssertion.IsOptimal.exhMW_subset`, `OptimalAssertion.IsOptimal.exhMW_subset_compl`: the
   minimal worlds then entail every alternative such a state entails, and exclude every alternative
   it excludes.
 
@@ -32,7 +32,7 @@ which `φ` is optimal.
 
 @[expose] public section
 
-namespace Gricean
+namespace OptimalAssertion
 
 open Set Exhaustification
 
@@ -40,21 +40,21 @@ variable {W : Type*} {s φ ψ : Set W} {alts : Set (Set W)}
 
 /-- Where every world of the assertion lies above a minimal one, as over finitely many
 alternatives, the assertion is optimal in the state of its minimal worlds. -/
-theorem isOptimalAssertion_exhMW (h : ∀ w ∈ φ, ∃ u ∈ exhᵐʷ alts φ,
+theorem isOptimal_exhMW (h : ∀ w ∈ φ, ∃ u ∈ exhᵐʷ alts φ,
     (u ≤ₐ[alts] w)) :
-    IsOptimalAssertion alts φ (exhᵐʷ alts φ) :=
+    IsOptimal alts φ (exhᵐʷ alts φ) :=
   ⟨exhMW_subset, fun _ hψ hsub hψφ ↦ hψφ.2 fun w hw ↦
     let ⟨_, hu, huw⟩ := h w hw
     (huw ⟨hψ, hsub hu⟩).2⟩
 
 variable (hinf : InfClosed alts) (hsup : ∀ A ⊆ alts, A.Nonempty → ⋃₀ A ∈ alts) (hφ : φ ∈ alts)
-  (hne : s.Nonempty) (hs : IsOptimalAssertion alts φ s)
+  (hne : s.Nonempty) (hs : IsOptimal alts φ s)
 include hinf hsup hφ hne hs
 
 /-- When the alternatives include the assertion and are closed under intersection and nonempty
 unions, a consistent state in which the assertion is optimal contains, for each minimal world of
 the assertion, a world making the same alternatives true. -/
-theorem IsOptimalAssertion.exists_sep_eq {u : W} (hu : u ∈ exhᵐʷ alts φ) :
+theorem IsOptimal.exists_sep_eq {u : W} (hu : u ∈ exhᵐʷ alts φ) :
     ∃ w ∈ s, {a ∈ alts | w ∈ a} = {a ∈ alts | u ∈ a} := by
   by_contra hcon
   have hA : ∀ w ∈ s, ∃ a ∈ alts, w ∈ a ∧ u ∉ a := fun w hw ↦ by
@@ -74,15 +74,15 @@ theorem IsOptimalAssertion.exists_sep_eq {u : W} (hu : u ∈ exhᵐʷ alts φ) :
 
 /-- Under the same closure conditions the minimal worlds are the most informed state in which the
 assertion is optimal: they entail every alternative that a consistent such state entails. -/
-theorem IsOptimalAssertion.exhMW_subset (hψ : ψ ∈ alts) (hsψ : s ⊆ ψ) :
+theorem IsOptimal.exhMW_subset (hψ : ψ ∈ alts) (hsψ : s ⊆ ψ) :
     exhᵐʷ alts φ ⊆ ψ := fun _ hu ↦
   let ⟨_, hw, h⟩ := hs.exists_sep_eq hinf hsup hφ hne hu
   (h.subset ⟨hψ, hsψ hw⟩).2
 
 /-- And they exclude every alternative that such a state excludes. -/
-theorem IsOptimalAssertion.exhMW_subset_compl (hψ : ψ ∈ alts) (hsψ : s ⊆ ψᶜ) :
+theorem IsOptimal.exhMW_subset_compl (hψ : ψ ∈ alts) (hsψ : s ⊆ ψᶜ) :
     exhᵐʷ alts φ ⊆ ψᶜ := fun _ hu huψ ↦
   let ⟨_, hw, h⟩ := hs.exists_sep_eq hinf hsup hφ hne hu
   hsψ hw (h.superset ⟨hψ, huψ⟩).2
 
-end Gricean
+end OptimalAssertion

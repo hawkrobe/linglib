@@ -20,14 +20,14 @@ assertion is optimal are those Sauerland's hearer infers from it.
 
 ## Main definitions
 
-* `Gricean.IsOptimalAssertion`: the speaker is certain of the assertion and of no stronger
+* `OptimalAssertion.IsOptimal`: the speaker is certain of the assertion and of no stronger
   alternative.
 
 ## Main results
 
-* `Gricean.isOptimalAssertion_iff_minimal`: an alternative is optimal exactly when it is
+* `OptimalAssertion.isOptimal_iff_minimal`: an alternative is optimal exactly when it is
   minimal among the alternatives the speaker is certain of.
-* `Gricean.isOptimalAssertion_iff_isLeast`: with the alternatives closed under intersection,
+* `OptimalAssertion.isOptimal_iff_isLeast`: with the alternatives closed under intersection,
   it is optimal exactly when it is the least of them.
 
 ## References
@@ -40,7 +40,7 @@ assertion is optimal are those Sauerland's hearer infers from it.
 
 @[expose] public section
 
-namespace Gricean
+namespace OptimalAssertion
 
 open Set
 
@@ -49,7 +49,7 @@ variable {W : Type*} {s φ ψ : Set W} {alts : Set (Set W)}
 /-- `φ` is an optimal assertion for a speaker in the state `s`, against the alternatives `alts`:
 she is certain of `φ` and of no alternative that asymmetrically entails it ([spector-2007]'s
 optimal answer, at the question that separates every two worlds). -/
-@[mk_iff] structure IsOptimalAssertion (alts : Set (Set W)) (φ s : Set W) : Prop where
+@[mk_iff] structure IsOptimal (alts : Set (Set W)) (φ s : Set W) : Prop where
   /-- Quality: the assertion is admissible, in that the speaker is certain of it
   ([benz-vanrooij-2007]). -/
   admissible : s ⊆ φ
@@ -58,17 +58,17 @@ optimal answer, at the question that separates every two worlds). -/
 
 /-- An alternative is optimal exactly when it is minimal among the alternatives the speaker is
 certain of. -/
-theorem isOptimalAssertion_iff_minimal (hφ : φ ∈ alts) :
-    IsOptimalAssertion alts φ s ↔ Minimal (· ∈ {ψ ∈ alts | s ⊆ ψ}) φ :=
+theorem isOptimal_iff_minimal (hφ : φ ∈ alts) :
+    IsOptimal alts φ s ↔ Minimal (· ∈ {ψ ∈ alts | s ⊆ ψ}) φ :=
   ⟨fun h ↦ ⟨⟨hφ, h.admissible⟩, fun ψ hψ hle ↦
       by_contra fun hn ↦ h.not_ssubset ψ hψ.1 hψ.2 ⟨hle, hn⟩⟩,
     fun h ↦ ⟨h.1.2, fun _ hψ hsψ hlt ↦ hlt.2 (h.2 ⟨hψ, hsψ⟩ hlt.1)⟩⟩
 
 /-- With the alternatives closed under intersection, an alternative is optimal exactly when it
 entails every alternative the speaker is certain of. -/
-theorem isOptimalAssertion_iff_isLeast (hinf : InfClosed alts) (hφ : φ ∈ alts) :
-    IsOptimalAssertion alts φ s ↔ IsLeast {ψ ∈ alts | s ⊆ ψ} φ :=
-  (isOptimalAssertion_iff_minimal hφ).trans <| DirectedOn.minimal_iff_isLeast fun _ ha _ hb ↦
+theorem isOptimal_iff_isLeast (hinf : InfClosed alts) (hφ : φ ∈ alts) :
+    IsOptimal alts φ s ↔ IsLeast {ψ ∈ alts | s ⊆ ψ} φ :=
+  (isOptimal_iff_minimal hφ).trans <| DirectedOn.minimal_iff_isLeast fun _ ha _ hb ↦
     ⟨_, ⟨hinf ha.1 hb.1, subset_inter ha.2 hb.2⟩, inter_subset_left, inter_subset_right⟩
 
-end Gricean
+end OptimalAssertion
