@@ -15,8 +15,8 @@ public import Mathlib.Order.SuccPred.LinearLocallyFinite
 
 For a graph `G` on `V` and a set `s : Set V` we study when `(G.induce s).Connected`. The sets
 with this property determine `G`, since two distinct vertices induce a connected graph exactly
-when they are adjacent. Under the complete graph they are the nonempty sets, and under the Hasse
-diagram of a locally finite linear order they are the nonempty intervals.
+when they are adjacent. Under the Hasse diagram of a locally finite linear order they are the
+nonempty intervals.
 
 `[UPSTREAM]` candidates for `Mathlib/Combinatorics/SimpleGraph/Connectivity/Subgraph.lean` and
 `Mathlib/Combinatorics/SimpleGraph/Hasse.lean`.
@@ -29,8 +29,6 @@ diagram of a locally finite linear order they are the nonempty intervals.
   every vertex has a neighbour in the set.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
-* `SimpleGraph.Connected.induce_insert`: adding a vertex adjacent to a vertex of the set keeps
-  the induced graph connected.
 * `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a locally finite linear
   order, the sets that induce a connected graph are the nonempty intervals.
 -/
@@ -73,17 +71,6 @@ theorem mem_of_induce_preconnected_of_forall_adj_eq (hs : (G.induce s).Preconnec
   obtain ⟨w, hw, huw⟩ := exists_adj_mem_of_induce_preconnected hs hs' hu
   exact h w huw ▸ hw
 
-theorem induce_singleton_connected (v : V) : (G.induce {v}).Connected :=
-  have : Nonempty ({v} : Set V) := ⟨⟨v, rfl⟩⟩
-  .of_subsingleton
-
-/-- Adding a vertex adjacent to a vertex of the set keeps the induced graph connected. -/
-theorem Connected.induce_insert (hs : (G.induce s).Connected) {u v : V} (hu : u ∈ s)
-    (h : G.Adj v u) : (G.induce (insert v s)).Connected := by
-  rw [← Set.union_singleton]
-  exact connected_induce_union hs.preconnected (induce_singleton_connected v).preconnected hu rfl
-    h.symm
-
 /-- Two distinct vertices induce a connected graph exactly when they are adjacent. -/
 theorem induce_pair_connected_iff {u v : V} (h : u ≠ v) :
     (G.induce {u, v}).Connected ↔ G.Adj u v := by
@@ -91,10 +78,6 @@ theorem induce_pair_connected_iff {u v : V} (h : u ≠ v) :
   obtain ⟨a, -, b, hb, rfl, hba, hab⟩ := exists_adj_of_induce_preconnected hc.preconnected
     (t := {u}) (Set.mem_insert _ _) rfl (by simp) h.symm
   exact hb.resolve_left hba ▸ hab
-
-/-- Under the complete graph every nonempty set induces a connected graph. -/
-theorem induce_top_connected_iff : ((⊤ : SimpleGraph V).induce s).Connected ↔ s.Nonempty := by
-  rw [induce_top, connected_top_iff, Set.nonempty_coe_sort]
 
 /-! ### Hasse diagrams -/
 
