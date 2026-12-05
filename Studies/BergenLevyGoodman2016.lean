@@ -3,8 +3,6 @@ module
 public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
-public import Linglib.Core.Algebra.Order.Field.LinearFractional
-public import Linglib.Core.Analysis.Calculus.Deriv.Div
 public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.RSA.Literal
 
@@ -479,348 +477,123 @@ private theorem L1_fst_real_rare_add_freq (hα : 0 < α) [IsFiniteMeasure μ] (h
 Write `s`, `l` and `m` for the cost weights `exp (-(α * C u))` of the cheap, the costly and the null
 utterance, and `t` for the weight `(μ {w} / μ univ) ^ α` that the speaker at `w` gives the
 unrefined meaning against her own. Her production of the cheap utterance, summed over the lexica,
-is `s * A s l m ε (t * m)` with `ε = (1 - t) ^ 2 / (2 * t * (s + l + m))`, and her production of the
-costly one is `l * A l s m ε (t * m)`, the same with the two cost weights exchanged. The four
-lexica that refine exactly one utterance to the speaker's meaning depend on `t` only through `ε`,
-the others only through the null utterance's weight `t * m`. In `ε` the ratio of the two
-productions is a Möbius map with positive determinant, so it rises; in `t * m` it falls along the
-model's curve, by a bound on its derivative; and so it falls as `t` grows. -/
+is `s * B s l m t`, and her production of the costly one is `l * B l s m t`, the same with the two
+cost weights exchanged. The two differ by `B l s m t = B s l m t + (s - l) * E s l m t`, so the
+ratio of the productions is `l / s * (1 + (s - l) * E s l m t / B s l m t)`. As `t` grows,
+`(s + t * m) * E s l m t` falls and `(s + t * m) * B s l m t` rises, term by term, and so the
+ratio falls. -/
 
 section Inequality
 
-/-- The part of `A` that does not depend on `ε`. -/
-private noncomputable def A₀ (s l m n : ℝ) : ℝ :=
-  2 / (s + l + m) + (s + m)⁻¹ + (n + s + l)⁻¹ + (n + s)⁻¹
+/-- A production at a meaning of weight `t`, summed over the lexica and divided by the cost weight
+`s` of its utterance, whose rival has cost weight `l`. -/
+private noncomputable def B (s l m t : ℝ) : ℝ :=
+  (s + m)⁻¹ + (s + l + m)⁻¹ + (s + t * m)⁻¹ + (s + l + t * m)⁻¹ + (s + t * (l + m))⁻¹ +
+    t * (l + t * (s + m))⁻¹
 
-/-- The cheap utterance's production at a meaning, summed over the lexica and divided by its cost
-weight, in terms of `ε` and the null utterance's weight `n`. -/
-private noncomputable def A (s l m ε n : ℝ) : ℝ :=
-  A₀ s l m n + (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹
+/-- The difference of the two productions' `B`, divided by `s - l`. -/
+private noncomputable def E (s l m t : ℝ) : ℝ :=
+  ((l + m) * (s + m))⁻¹ + ((l + t * m) * (s + t * m))⁻¹ +
+    (1 - t) ^ 2 * ((l + t * (s + m)) * (s + t * (l + m)))⁻¹
 
-variable {s l m : ℝ}
+variable {s l m x y : ℝ}
 
-private theorem A_eq (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε) (hn : 0 < n) :
-    A s l m ε n = (A₀ s l m n * (n + s + l) + 1 +
-      ε * (2 * s * l * A₀ s l m n + 2 * l * (l + m) / (s + l + m))) /
-        (n + s + l + 2 * s * l * ε) := by
-  have h1 : (n + s + l + 2 * s * l * ε) ≠ 0 := by positivity
-  rw [eq_div_iff h1, A]
+private theorem B_swap (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) (hx : 0 < x) :
+    B l s m x = B s l m x + (s - l) * E s l m x := by
+  unfold B E
   field_simp
   ring
 
-private theorem ratio_eq (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) :
-    A l s m ε n / A s l m ε n =
-      (A₀ l s m n * (n + s + l) + 1 +
-          ε * (2 * s * l * A₀ l s m n + 2 * s * (s + m) / (s + l + m))) /
-        (A₀ s l m n * (n + s + l) + 1 +
-          ε * (2 * s * l * A₀ s l m n + 2 * l * (l + m) / (s + l + m))) := by
-  rw [A_eq hs hl hm hε hn, A_eq hl hs hm hε hn]
-  have h1 : (n + s + l + 2 * s * l * ε) ≠ 0 := by positivity
-  have h2 : (n + l + s + 2 * l * s * ε) = n + s + l + 2 * s * l * ε := by ring
-  rw [h2, div_div_div_cancel_right₀ h1]
-  congr 1
-  ring
-
-private theorem A₀_pos (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {n : ℝ} (hn : 0 < n) :
-    0 < A₀ s l m n := by
-  unfold A₀
-  positivity
-
-private theorem A₀_swap_sub (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {n : ℝ} (hn : 0 < n) :
-    A₀ l s m n - A₀ s l m n = (s - l) * ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) := by
-  unfold A₀
-  field_simp
-  ring
-
-private theorem key_le (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {n : ℝ} (hn : 0 < n) :
-    l * ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) * (n * (l + m) + l * m) ≤
-      (s + l + m) * (n + s + l) * A₀ s l m n := by
-  have hK : n * (l + m) + l * m ≤ (l + m) * (n + l) := by nlinarith
-  have hK₁ : l * (n * (l + m) + l * m) ≤ (s + l + m) * (n + s + l) * (l + m) := by
-    have : l * (n + l) ≤ (s + l + m) * (n + s + l) := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left hK hl.le, mul_le_mul_of_nonneg_left this
-      (show 0 ≤ l + m by positivity)]
-  have hK₂ : l * (n * (l + m) + l * m) ≤ (s + l + m) * (n + s + l) * (n + l) := by
-    have : l * (l + m) ≤ (s + l + m) * (n + s + l) := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left hK hl.le, mul_le_mul_of_nonneg_left this
-      (show 0 ≤ n + l by positivity)]
-  have hX : (s + m)⁻¹ + (n + s)⁻¹ ≤ A₀ s l m n := by
-    unfold A₀
-    have : 0 < (n + s + l)⁻¹ := by positivity
-    have : 0 < 2 / (s + l + m) := by positivity
-    linarith
-  calc l * ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) * (n * (l + m) + l * m)
-      = (s + m)⁻¹ * (l * (n * (l + m) + l * m) / (l + m)) +
-          (n + s)⁻¹ * (l * (n * (l + m) + l * m) / (n + l)) := by field_simp
-    _ ≤ (s + m)⁻¹ * ((s + l + m) * (n + s + l)) + (n + s)⁻¹ * ((s + l + m) * (n + s + l)) := by
-        gcongr
-        · rw [div_le_iff₀ (by positivity)]; exact hK₁
-        · rw [div_le_iff₀ (by positivity)]; exact hK₂
-    _ = (s + l + m) * (n + s + l) * ((s + m)⁻¹ + (n + s)⁻¹) := by ring
-    _ ≤ (s + l + m) * (n + s + l) * A₀ s l m n := by gcongr
-
-private theorem ratio_lt_of_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) {n ε₁ ε₂ : ℝ} (hn : 0 < n)
-    (h₁ : 0 ≤ ε₁) (h₁₂ : ε₁ < ε₂) :
-    A l s m ε₁ n / A s l m ε₁ n < A l s m ε₂ n / A s l m ε₂ n := by
+private theorem mul_E_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) (hx : 0 < x) (hxy : x ≤ y)
+    (hy : y ≤ 1) :
+    (s + y * m) * E s l m y ≤ (s + x * m) * E s l m x := by
   have hs : 0 < s := hl.trans hls
-  rw [ratio_eq hs hl hm h₁ hn, ratio_eq hs hl hm (h₁.trans h₁₂.le) hn]
-  have hX := A₀_pos hs hl hm hn
-  have hY := A₀_pos hl hs hm hn
-  have hsub := A₀_swap_sub hs hl hm hn
-  have hkey := key_le hs hl hm hn
-  refine add_mul_div_add_mul_lt (by positivity) (by positivity) ?_ h₁ h₁₂
-  set Δ := (l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹
-  have hΔ : 0 ≤ Δ := by positivity
-  have hY' : A₀ l s m n = A₀ s l m n + (s - l) * Δ := by linarith
-  rw [hY', ← sub_pos]
-  have hc : 0 < s + l + m := by positivity
-  have hdet : (2 * s * l * (A₀ s l m n + (s - l) * Δ) + 2 * s * (s + m) / (s + l + m)) *
-      (A₀ s l m n * (n + s + l) + 1) -
-      ((A₀ s l m n + (s - l) * Δ) * (n + s + l) + 1) *
-        (2 * s * l * A₀ s l m n + 2 * l * (l + m) / (s + l + m)) =
-      2 * (s - l) / (s + l + m) * ((s + l + m) * (A₀ s l m n * (n + s + l) + 1) +
-        l * Δ * (s ^ 2 - l ^ 2) - l * Δ * (n * (l + m) + l * m)) := by
-    field_simp
-    ring
-  rw [hdet]
-  have : 0 ≤ l * Δ * (s ^ 2 - l ^ 2) := by
-    have : 0 ≤ s ^ 2 - l ^ 2 := by nlinarith
-    positivity
-  have : 0 < 2 * (s - l) / (s + l + m) := div_pos (by linarith) hc
-  have : 0 < (s + l + m) * (A₀ s l m n * (n + s + l) + 1) + l * Δ * (s ^ 2 - l ^ 2) -
-      l * Δ * (n * (l + m) + l * m) := by nlinarith
-  positivity
-
-/-- Minus the derivative of `A s l m ε` in the weight of the null utterance. -/
-private noncomputable def negDerivA (s l m ε n : ℝ) : ℝ :=
-  (n + s + l)⁻¹ ^ 2 + (n + s)⁻¹ ^ 2 +
-    (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2
-
-private theorem A_swap (s l m ε n : ℝ) :
-    A l s m ε n = 2 / (s + l + m) + (l + m)⁻¹ + (n + s + l)⁻¹ + (n + l)⁻¹ +
-      (1 + 2 * s * (s + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ := by
-  unfold A A₀
-  ring
-
-private theorem negDerivA_swap (s l m ε n : ℝ) :
-    negDerivA l s m ε n = (n + s + l)⁻¹ ^ 2 + (n + l)⁻¹ ^ 2 +
-      (1 + 2 * s * (s + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2 := by
-  unfold negDerivA
-  ring
-
-private theorem hasDerivAt_A (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) :
-    HasDerivAt (fun n ↦ A s l m ε n) (-negDerivA s l m ε n) n := by
-  have h₁ := ((hasDerivAt_id' n).add_const s |>.add_const l).fun_inv (by positivity)
-  have h₂ := ((hasDerivAt_id' n).add_const s).fun_inv (by positivity)
-  have h₃ := (((hasDerivAt_id' n).add_const s |>.add_const l).add_const
-    (2 * s * l * ε)).fun_inv (by positivity)
-  have := (((hasDerivAt_const n (2 / (s + l + m) + (s + m)⁻¹)).add h₁).add h₂).add
-    (h₃.const_mul (1 + 2 * l * (l + m) * ε / (s + l + m)))
-  convert this using 1
-  · ext x
-    simp only [A, A₀, Pi.add_apply]
-  · simp only [negDerivA]
-    field_simp
-    ring
-
-private theorem refined_le (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) (hεn : 2 * n * (s + l + m) * ε ≤ m) :
-    (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2 ≤
-      (n + s + l)⁻¹ * (n + s)⁻¹ := by
-  have hc : 0 < s + l + m := by positivity
-  have h1 : 2 * (l + m) * ε * n ≤ s + l + m := by nlinarith
-  have h2 : 2 * (l + m) * ε * s ≤ 4 * (s + l + m) * s * ε := by
-    nlinarith [mul_nonneg (mul_nonneg hs.le hε) (show 0 ≤ 2 * s + l + m by positivity)]
-  have key : (s + l + m + 2 * l * (l + m) * ε) * ((n + s + l) * (n + s)) ≤
-      (s + l + m) * (n + s + l + 2 * s * l * ε) ^ 2 := by
-    nlinarith [mul_nonneg (mul_nonneg hl.le (show 0 ≤ n + s + l by positivity))
-      (show 0 ≤ s + l + m + 4 * (s + l + m) * s * ε - 2 * (l + m) * ε * (n + s) by nlinarith),
-      mul_nonneg (mul_nonneg hc.le (sq_nonneg (s * l))) (sq_nonneg ε)]
-  rw [show (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2 =
-      (s + l + m + 2 * l * (l + m) * ε) / ((s + l + m) * (n + s + l + 2 * s * l * ε) ^ 2) by
-        field_simp,
-    show (n + s + l)⁻¹ * (n + s)⁻¹ = 1 / ((n + s + l) * (n + s)) by field_simp,
-    div_le_div_iff₀ (by positivity) (by positivity)]
-  linarith [key]
-
-private theorem swap_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) {n : ℝ} (hn : 0 < n) (hnm : n ≤ m) :
-    ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) *
-        ((n + s + l)⁻¹ ^ 2 + (n + s + l)⁻¹ * (n + s)⁻¹ + (n + s)⁻¹ ^ 2) ≤
-      (1 / (s + l + m) + (s + m)⁻¹ + (n + s + l)⁻¹ + (n + s)⁻¹) *
-        ((n + s)⁻¹ * (n + l)⁻¹ * ((n + s)⁻¹ + (n + l)⁻¹)) := by
-  obtain ⟨E, hE, rfl⟩ : ∃ E, 0 < E ∧ s = l + E := ⟨s - l, by linarith, by ring⟩
-  obtain ⟨d, hd, rfl⟩ : ∃ d, 0 ≤ d ∧ m = n + d := ⟨m - n, by linarith, by ring⟩
-  rw [← sub_nonneg]
-  field_simp
-  ring_nf
-  positivity
-
-private theorem refined_swap_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) (hεn : 2 * n * (s + l + m) * ε ≤ m) :
-    (l + n) * (1 / (s + l + m) + (1 + 2 * s * (s + m) * ε / (s + l + m)) *
-      (n + s + l + 2 * s * l * ε)⁻¹) ≤ (s + n) * (1 / (s + l + m) +
-        (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹) := by
-  have hs : 0 < s := hl.trans hls
-  have hc : 0 < s + l + m := by positivity
-  have hL : 0 < n + s + l + 2 * s * l * ε := by positivity
-  rw [← sub_nonneg]
-  have : (s + n) * (1 / (s + l + m) + (1 + 2 * l * (l + m) * ε / (s + l + m)) *
-      (n + s + l + 2 * s * l * ε)⁻¹) - (l + n) * (1 / (s + l + m) +
-        (1 + 2 * s * (s + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹) =
-      (s - l) * (n + s + l + 2 * s * l * ε)⁻¹ *
-        (n + s + l + (s + l + m) - 2 * ε * n * (s + l + m)) / (s + l + m) := by
-    field_simp
-    ring
-  rw [this]
-  have : 0 ≤ n + s + l + (s + l + m) - 2 * ε * n * (s + l + m) := by nlinarith
-  have : 0 ≤ s - l := by linarith
-  positivity
-
-private theorem rest_swap_le (hl : 0 < l) (hls : l < s) {n : ℝ} (hn : 0 < n) :
-    (s + n) * ((n + s + l)⁻¹ ^ 2 + (n + s)⁻¹ ^ 2) ≤
-      (l + n) * ((n + s + l)⁻¹ ^ 2 + (n + l)⁻¹ ^ 2) := by
-  have hs : 0 < s := hl.trans hls
-  rw [← sub_nonneg]
-  have : (l + n) * ((n + s + l)⁻¹ ^ 2 + (n + l)⁻¹ ^ 2) -
-      (s + n) * ((n + s + l)⁻¹ ^ 2 + (n + s)⁻¹ ^ 2) =
-      (s - l) * ((n + s)⁻¹ * (n + l)⁻¹ - (n + s + l)⁻¹ ^ 2) := by
-    field_simp
-    ring
-  rw [this]
-  have h1 : (n + s + l)⁻¹ ≤ (n + s)⁻¹ := inv_anti₀ (by positivity) (by linarith)
-  have h2 : (n + s + l)⁻¹ ≤ (n + l)⁻¹ := inv_anti₀ (by positivity) (by linarith)
-  have h3 : (n + s + l)⁻¹ ^ 2 ≤ (n + s)⁻¹ * (n + l)⁻¹ := by
-    rw [sq]
-    exact mul_le_mul h1 h2 (by positivity) (by positivity)
-  exact mul_nonneg (by linarith) (sub_nonneg.2 h3)
-
-private theorem negDerivA_combine {s l n c e gA gB a b γA γB lam : ℝ} (hls : l < s) (hc : 0 < c)
-    (he : 0 < e) (hgA : 0 < gA) (hgB : 0 < gB) (ha : 0 < a) (hb : 0 < b) (hγA : 0 < γA)
-    (hlam : 0 < lam) (hln : 0 < l + n)
-    (q1 : gB ^ 2 - gA ^ 2 = (s - l) * (gA * gB * (gA + gB)))
-    (q2 : (a - b) + (gB - gA) = (s - l) * (a * b + gB * gA))
-    (q3 : γA * lam ^ 2 ≤ e * gA)
-    (q4 : (a * b + gB * gA) * (e ^ 2 + e * gA + gA ^ 2) ≤
-      (1 / c + b + e + gA) * (gA * gB * (gA + gB)))
-    (q5 : γA ≤ γB)
-    (q6 : (l + n) * (1 / c + γB * lam) ≤ (s + n) * (1 / c + γA * lam))
-    (q7 : (s + n) * (e ^ 2 + gA ^ 2) ≤ (l + n) * (e ^ 2 + gB ^ 2)) :
-    (2 / c + a + e + gB + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) ≤
-      (2 / c + b + e + gA + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) := by
-  have hsl : 0 ≤ s - l := by linarith
-  have hY : 0 ≤ (a - b) + (gB - gA) := by rw [q2]; positivity
-  have hT1 : 0 ≤ (1 / c + b + e + gA) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-      (1 / c + a + e + gB) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) := by
-    have h2 : ((a - b) + (gB - gA)) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) ≤
-        ((a - b) + (gB - gA)) * (e ^ 2 + e * gA + gA ^ 2) :=
-      mul_le_mul_of_nonneg_left (by linarith) hY
-    have h3 : ((a - b) + (gB - gA)) * (e ^ 2 + e * gA + gA ^ 2) ≤
-        (1 / c + b + e + gA) * (gB ^ 2 - gA ^ 2) := by
-      rw [q2, q1, mul_assoc, mul_left_comm (1 / c + b + e + gA)]
-      exact mul_le_mul_of_nonneg_left q4 hsl
-    have h4 : 0 ≤ (1 / c + b + e + gA) * lam ^ 2 * (γB - γA) :=
-      mul_nonneg (by positivity) (sub_nonneg.2 q5)
-    have : (1 / c + b + e + gA) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + a + e + gB) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) =
-        (1 / c + b + e + gA) * (gB ^ 2 - gA ^ 2) + (1 / c + b + e + gA) * lam ^ 2 * (γB - γA) -
-          ((a - b) + (gB - gA)) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) := by ring
-    linarith
-  have hT2 : 0 ≤ (1 / c + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-      (1 / c + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) := by
-    have k1 := mul_le_mul_of_nonneg_left q7 (show 0 ≤ 1 / c + γA * lam by positivity)
-    have k2 := mul_le_mul_of_nonneg_right q6 (show 0 ≤ e ^ 2 + gA ^ 2 by positivity)
-    have h2 : 0 ≤ (1 / c + γA * lam) * (e ^ 2 + gB ^ 2) -
-        (1 / c + γB * lam) * (e ^ 2 + gA ^ 2) := by
-      refine nonneg_of_mul_nonneg_right ?_ hln
-      have : (l + n) * ((1 / c + γA * lam) * (e ^ 2 + gB ^ 2) -
-          (1 / c + γB * lam) * (e ^ 2 + gA ^ 2)) =
-          (1 / c + γA * lam) * ((l + n) * (e ^ 2 + gB ^ 2)) -
-            (l + n) * (1 / c + γB * lam) * (e ^ 2 + gA ^ 2) := by ring
-      have : (1 / c + γA * lam) * ((s + n) * (e ^ 2 + gA ^ 2)) =
-          (s + n) * (1 / c + γA * lam) * (e ^ 2 + gA ^ 2) := by ring
-      linarith
-    have h3 : 0 ≤ lam ^ 2 * (γB - γA) * (1 / c) :=
-      mul_nonneg (mul_nonneg (by positivity) (sub_nonneg.2 q5)) (by positivity)
-    have : (1 / c + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) =
-        ((1 / c + γA * lam) * (e ^ 2 + gB ^ 2) - (1 / c + γB * lam) * (e ^ 2 + gA ^ 2)) +
-          lam ^ 2 * (γB - γA) * (1 / c) := by ring
-    linarith
-  have : (2 / c + b + e + gA + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-      (2 / c + a + e + gB + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) =
-      ((1 / c + b + e + gA) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + a + e + gB) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2)) +
-      ((1 / c + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2)) := by ring
+  have hy0 : 0 < y := hx.trans_le hxy
+  have h₁ : (s + y * m) * (((l + m) * (s + m))⁻¹ + ((l + y * m) * (s + y * m))⁻¹) ≤
+      (s + x * m) * (((l + m) * (s + m))⁻¹ + ((l + x * m) * (s + x * m))⁻¹) := by
+    have h : (s + x * m) * (((l + m) * (s + m))⁻¹ + ((l + x * m) * (s + x * m))⁻¹) -
+        (s + y * m) * (((l + m) * (s + m))⁻¹ + ((l + y * m) * (s + y * m))⁻¹) =
+        (y - x) * m * (((l + x * m) * (l + y * m))⁻¹ - ((l + m) * (s + m))⁻¹) := by
+      field_simp
+      ring
+    have : ((l + m) * (s + m))⁻¹ ≤ ((l + x * m) * (l + y * m))⁻¹ :=
+      inv_anti₀ (by positivity) (by gcongr <;> nlinarith)
+    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hxy) hm.le) (sub_nonneg.2 this)]
+  have h₂ : (s + y * m) * ((1 - y) ^ 2 * ((l + y * (s + m)) * (s + y * (l + m)))⁻¹) ≤
+      (s + x * m) * ((1 - x) ^ 2 * ((l + x * (s + m)) * (s + x * (l + m)))⁻¹) := by
+    have ha : (s + y * m) / (l + y * (s + m)) ≤ (s + x * m) / (l + x * (s + m)) := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_nonneg (sub_nonneg.2 hxy) (show 0 ≤ s * (s + m) - m * l by nlinarith)]
+    have hb : (s + y * (l + m))⁻¹ ≤ (s + x * (l + m))⁻¹ :=
+      inv_anti₀ (by positivity) (by gcongr)
+    have hc : (1 - y) ^ 2 ≤ (1 - x) ^ 2 := by nlinarith
+    calc _ = (1 - y) ^ 2 * ((s + y * m) / (l + y * (s + m)) * (s + y * (l + m))⁻¹) := by
+          field_simp
+      _ ≤ (1 - x) ^ 2 * ((s + x * m) / (l + x * (s + m)) * (s + x * (l + m))⁻¹) := by
+          gcongr
+      _ = _ := by field_simp
+  unfold E
   linarith
 
-private theorem A_mul_negDerivA_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n : ℝ}
-    (hε : 0 ≤ ε) (hn : 0 < n) (hnm : n ≤ m) (hεn : 2 * n * (s + l + m) * ε ≤ m) :
-    A l s m ε n * negDerivA s l m ε n ≤ A s l m ε n * negDerivA l s m ε n := by
+private theorem mul_B_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) (hx : 0 < x) (hxy : x < y)
+    (hy : y ≤ 1) :
+    (s + x * m) * B s l m x < (s + y * m) * B s l m y := by
   have hs : 0 < s := hl.trans hls
-  rw [A_swap s l m ε n, negDerivA_swap s l m ε n]
-  unfold A A₀ negDerivA
-  refine negDerivA_combine (s := s) (l := l) (n := n) (c := s + l + m) (e := (n + s + l)⁻¹)
-    (gA := (n + s)⁻¹) (gB := (n + l)⁻¹) (a := (l + m)⁻¹) (b := (s + m)⁻¹)
-    (γA := 1 + 2 * l * (l + m) * ε / (s + l + m)) (γB := 1 + 2 * s * (s + m) * ε / (s + l + m))
-    (lam := (n + s + l + 2 * s * l * ε)⁻¹) hls (by positivity) (by positivity) (by positivity)
-    (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
-    (by positivity) ?_ ?_
-    (refined_le hs hl hm hε hn (by nlinarith)) ?_ ?_ (refined_swap_le hl hls hm hε hn hεn)
-    (rest_swap_le hl hls hn)
-  · field_simp
-    ring
-  · field_simp
-    ring
-  · refine Eq.trans_le ?_ (swap_le hl hls hm hn hnm)
-    ring
-  · have : l * (l + m) ≤ s * (s + m) := by nlinarith
-    gcongr 1 + ?_ / _
-    nlinarith
-
-private theorem ratio_antitoneOn (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n₁ n₂ : ℝ} (hε : 0 ≤ ε)
-    (hn₁ : 0 < n₁) (hn₂ : n₂ ≤ m) (hεn : 2 * n₂ * (s + l + m) * ε ≤ m) :
-    AntitoneOn (fun n ↦ A l s m ε n / A s l m ε n) (Set.Icc n₁ n₂) := by
-  have hs : 0 < s := hl.trans hls
-  refine antitoneOn_div_of_deriv_mul_le (convex_Icc _ _)
-    (f' := fun n ↦ -negDerivA l s m ε n) (g' := fun n ↦ -negDerivA s l m ε n)
-    (fun x hx ↦ hasDerivAt_A hl hs hm hε (hn₁.trans_le hx.1))
-    (fun x hx ↦ hasDerivAt_A hs hl hm hε (hn₁.trans_le hx.1))
-    (fun x hx ↦ by have := hn₁.trans_le hx.1; unfold A A₀; positivity) fun x hx ↦ ?_
-  rw [interior_Icc] at hx
-  have hc : 0 ≤ (s + l + m) * ε := by positivity
-  have := A_mul_negDerivA_le hl hls hm hε (hn₁.trans hx.1) (hx.2.le.trans hn₂)
-    (by nlinarith [mul_le_mul_of_nonneg_right hx.2.le hc])
+  have hy0 : 0 < y := hx.trans hxy
+  have h₁ : (s + x * m) * ((s + m)⁻¹ + (s + l + m)⁻¹) < (s + y * m) * ((s + m)⁻¹ + (s + l + m)⁻¹) :=
+    mul_lt_mul_of_pos_right (by nlinarith) (by positivity)
+  have h₂ : (s + x * m) * (s + x * m)⁻¹ = (s + y * m) * (s + y * m)⁻¹ := by
+    rw [mul_inv_cancel₀ (by positivity), mul_inv_cancel₀ (by positivity)]
+  have h₃ : (s + x * m) * (s + l + x * m)⁻¹ ≤ (s + y * m) * (s + l + y * m)⁻¹ := by
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hxy.le) hm.le) hl.le]
+  have hP (t : ℝ) (ht : t ≤ 1) : l + t * (s + m) ≤ s + t * (l + m) := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hls.le) (sub_nonneg.2 ht)]
+  have h₄ : (s + x * m) * ((s + x * (l + m))⁻¹ + x * (l + x * (s + m))⁻¹) ≤
+      (s + y * m) * ((s + y * (l + m))⁻¹ + y * (l + y * (s + m))⁻¹) := by
+    have h : (s + y * m) * ((s + y * (l + m))⁻¹ + y * (l + y * (s + m))⁻¹) -
+        (s + x * m) * ((s + x * (l + m))⁻¹ + x * (l + x * (s + m))⁻¹) =
+        (y - x) * ((l * s + l * m * (x + y) + x * y * m * (s + m)) /
+            ((l + x * (s + m)) * (l + y * (s + m))) -
+          l * s / ((s + x * (l + m)) * (s + y * (l + m)))) := by
+      field_simp
+      ring
+    have : l * s / ((s + x * (l + m)) * (s + y * (l + m))) ≤
+        (l * s + l * m * (x + y) + x * y * m * (s + m)) /
+          ((l + x * (s + m)) * (l + y * (s + m))) :=
+      div_le_div₀ (by positivity)
+        (le_add_of_le_of_nonneg (le_add_of_nonneg_right (by positivity)) (by positivity))
+        (by positivity)
+        (mul_le_mul (hP x (hxy.le.trans hy)) (hP y hy) (by positivity) (by positivity))
+    nlinarith [mul_nonneg (sub_nonneg.2 hxy.le) (sub_nonneg.2 this)]
+  unfold B
   linarith
+
+private theorem B_pos (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) (hx : 0 < x) : 0 < B s l m x := by
+  unfold B; positivity
+
+private theorem E_pos (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) (hx : 0 < x) : 0 < E s l m x := by
+  have : 0 ≤ (1 - x) ^ 2 := sq_nonneg _
+  unfold E; positivity
 
 -- the ratio of the two productions falls as the meaning's weight grows
 private theorem ratio_strictAntiOn (hl : 0 < l) (hls : l < s) (hm : 0 < m) :
-    StrictAntiOn (fun t ↦ A l s m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) /
-      A s l m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m)) (Set.Ioc 0 1) := by
-  intro t₁ ⟨ht₁, _⟩ t₂ ⟨_, ht₂⟩ h₁₂
-  beta_reduce
+    StrictAntiOn (fun t ↦ B l s m t / B s l m t) (Set.Ioc 0 1) := by
+  intro x ⟨hx, _⟩ y ⟨hy0, hy⟩ hxy
   have hs : 0 < s := hl.trans hls
-  have hc : 0 < s + l + m := by positivity
-  have ht₂0 : 0 < t₂ := ht₁.trans h₁₂
-  have hε₂ : 0 ≤ (1 - t₂) ^ 2 / (2 * t₂ * (s + l + m)) := by positivity
-  have hε : (1 - t₂) ^ 2 / (2 * t₂ * (s + l + m)) < (1 - t₁) ^ 2 / (2 * t₁ * (s + l + m)) := by
-    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-    have h1 : (1 - t₂) ^ 2 ≤ (1 - t₁) ^ 2 := by nlinarith
-    have h2 : 0 < (1 - t₁) ^ 2 := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 * t₁ * (s + l + m) by positivity),
-      mul_lt_mul_of_pos_left h₁₂ (show 0 < 2 * (s + l + m) * (1 - t₁) ^ 2 by positivity)]
-  have hεn : 2 * (t₂ * m) * (s + l + m) * ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) ≤ m := by
-    rw [show 2 * (t₂ * m) * (s + l + m) * ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) =
-      m * (1 - t₂) ^ 2 by field_simp]
-    have : (1 - t₂) ^ 2 ≤ 1 := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left this hm.le]
-  calc _ ≤ A l s m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₁ * m) /
-        A s l m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₁ * m) :=
-      ratio_antitoneOn hl hls hm hε₂ (by positivity) (by nlinarith) hεn
-        ⟨le_rfl, by nlinarith⟩ ⟨by nlinarith, le_rfl⟩ (by nlinarith)
-    _ < _ := ratio_lt_of_lt hl hls hm (by positivity) hε₂ hε
+  have hBx := B_pos hs hl hm hx
+  have hBy := B_pos hs hl hm hy0
+  have hK := mul_E_le hl hls hm hx hxy.le hy
+  have hM := mul_B_lt hl hls hm hx hxy hy
+  have key : E s l m y * B s l m x < E s l m x * B s l m y := by
+    have h := mul_lt_mul_of_pos_of_nonneg hK hM (mul_pos (by positivity) (E_pos hs hl hm hy0))
+      (mul_pos (by positivity) hBy).le
+    have h' : (s + y * m) * (s + x * m) * (E s l m y * B s l m x) <
+        (s + y * m) * (s + x * m) * (E s l m x * B s l m y) := by convert h using 1 <;> ring
+    exact lt_of_mul_lt_mul_left h' (by positivity)
+  beta_reduce
+  rw [div_lt_div_iff₀ hBy hBx, B_swap hs hl hm hx, B_swap hs hl hm hy0]
+  nlinarith [mul_pos (sub_pos.2 hls) (sub_pos.2 key)]
 
 end Inequality
 
@@ -836,8 +609,7 @@ private theorem real_univ_pos [IsFiniteMeasure μ] {w : Meaning} (hw : μ {w} �
 private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} (hw : μ {w} ≠ 0)
     {s l m t : ℝ} (hs : Real.exp (-(α * C .short)) = s) (hl : Real.exp (-(α * C .long)) = l)
     (hm : Real.exp (-(α * C .null)) = m) (ht : weight α μ w Set.univ = t) :
-    production α C μ w .short = s * A s l m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) ∧
-      production α C μ w .long = l * A l s m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) := by
+    production α C μ w .short = s * B s l m t ∧ production α C μ w .long = l * B l s m t := by
   have hs0 : 0 < s := hs ▸ Real.exp_pos _
   have hl0 : 0 < l := hl ▸ Real.exp_pos _
   have hm0 : 0 < m := hm ▸ Real.exp_pos _
@@ -850,14 +622,14 @@ private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} 
       weight_singleton_of_ne α μ (by decide : Meaning.freq ≠ .rare), zero_mul, zero_div, add_zero,
       zero_add, one_mul]
     constructor <;>
-    · unfold A A₀
+    · unfold B
       field_simp
       ring
   · simp only [weight_singleton_self α μ hw,
       weight_singleton_of_ne α μ (by decide : Meaning.rare ≠ .freq), zero_mul, zero_div, add_zero,
       zero_add, one_mul]
     constructor <;>
-    · unfold A A₀
+    · unfold B
       field_simp
       ring
 
@@ -895,15 +667,8 @@ theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFini
   beta_reduce at key
   set tF := weight α μ .freq Set.univ
   set tr := weight α μ .rare Set.univ
-  have hApos : ∀ {s l : ℝ}, 0 < s → 0 < l → ∀ {t : ℝ}, 0 < t →
-      0 < A s l m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) := by
-    intro s l hs hl t ht
-    unfold A A₀
-    positivity
-  rw [div_lt_div_iff₀ (hApos hs hl (htr.trans htrF)) (hApos hs hl htr)] at key
-  have := mul_lt_mul_of_pos_left key (mul_pos hs hl)
-  rw [show s + l + m = l + s + m by ring] at *
-  nlinarith [this]
+  rw [div_lt_div_iff₀ (B_pos hs hl hm (htr.trans htrF)) (B_pos hs hl hm htr)] at key
+  nlinarith [mul_lt_mul_of_pos_left key (mul_pos hs hl)]
 
 /-- Under lexical uncertainty the listener who hears the costly utterance takes the rare meaning
 to be likelier than the listener who hears the cheap one, at every rationality, every prior
