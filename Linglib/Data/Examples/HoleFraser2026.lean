@@ -825,4 +825,36 @@ inductive Modifier where
 def modifier (e : Datum) : Option Modifier :=
   e.parse? "modifier" [("extreme degree", .extremeDegree), ("nur so", .nurSo), ("no less than", .noLessThan)]
 
+/-- The projection the paper names for the adverb a gerund row tests. -/
+inductive Projection where
+  /-- speech-act: Speech-act adverbs, *frankly*. -/
+  | speechAct
+  /-- evaluation: Adverbs of evaluation, *fortunately*. -/
+  | evaluation
+  /-- mirativity: Mirative adverbs, *surprisingly*. -/
+  | mirativity
+  /-- epistemic modality: Epistemic adverbs, *certainly*. -/
+  | epistemicModality
+  /-- scalar evaluation: Scalar *just*. -/
+  | scalarEvaluation
+  /-- deictic tense: Adverbs of deictic tense, *once*. -/
+  | deicticTense
+  /-- habitual aspect: Habitual adverbs, *habitually*. -/
+  | habitualAspect
+  /-- continuative aspect I: Continuative adverbs, *still*. -/
+  | continuativeAspectI
+  /-- durative aspect: Durative adverbs, *briefly*. -/
+  | durativeAspect
+  /-- prospective aspect: Prospective adverbs, *almost*. -/
+  | prospectiveAspect
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `projection`. -/
+def projection (e : Datum) : Option Projection :=
+  e.parse? "projection" [("speech-act", .speechAct), ("evaluation", .evaluation), ("mirativity", .mirativity),
+    ("epistemic modality", .epistemicModality), ("scalar evaluation", .scalarEvaluation),
+    ("deictic tense", .deicticTense), ("habitual aspect", .habitualAspect),
+    ("continuative aspect I", .continuativeAspectI), ("durative aspect", .durativeAspect),
+    ("prospective aspect", .prospectiveAspect)]
+
 end HoleFraser2026.Examples

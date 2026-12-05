@@ -8,6 +8,7 @@ public import Studies.TonhauserEtAl2013
 public import Linglib.Data.Examples.HoleFraser2026
 public import Mathlib.Data.Set.Card
 public import Linglib.Data.Examples.Readers
+public import Linglib.Semantics.Presupposition.Basic
 
 /-!
 # Hole and Fraser (2026): Syntax and semantics of the *swarm* alternation
@@ -35,6 +36,10 @@ for the verbs of modes of being involving motion, which her list of alternating 
   threshold of one. Quasi-homogeneity takes the swarming to be quasi-homogeneous, the states of
   central coincidence (64) and the landmark relation to be divisive, and the parts of a causing
   event to cause parts of its state, as hypotheses; *with* is where the paper places homogeneity.
+* The sentence of (71) is the proposition of (70) restricted to the two definedness conditions,
+  and (69) entails locatum abundance through the threshold of (66). The paper gives no semantics
+  for the replies: a plain denial is taken to say that the sentence is false, and *Hey, wait a
+  minute* to reject something the sentence is undefined without.
 * Tonhauser, Beaver, Roberts and Simons classify projective contents, and the paper does not test
   projection, so the class is this file's inference. The contexts of (30)–(32), a normal count,
   are neutral about an unusually high one, and the sentences are read without *nur so*; (50a)'s
@@ -96,6 +101,11 @@ theorem not_nonBase_of_atom (hθ : 1 ≤ θ) {e : E} (he : IsAtom e) :
   rw [atomsBelow_of_isAtom he, Set.encard_singleton] at h
   exact (hθ.trans_lt h).false
 
+theorem exists_pluract_of_exists_nonBase {W : Type*} {occurs : W → E → Prop} {w : W}
+    (h : ∃ e, occurs w e ∧ nonBase θ swarm cause coincident landmark g y e) :
+    ∃ e, occurs w e ∧ pluract θ swarm e :=
+  let ⟨e, ho, he⟩ := h; ⟨e, ho, he.1⟩
+
 theorem isQuasiHomogeneous_nonBase [Preorder S] (hs : IsQuasiHomogeneous θ swarm)
     (hw : DIV {s | coincident g y s}) (hc : ∀ ⦃s e e'⦄, cause s e → e' ≤ e → ∃ s' ≤ s, cause s' e')
     (hl : DIV {e | landmark g e}) :
@@ -134,15 +144,54 @@ theorem exists_nonBase_atom :
 
 open TonhauserEtAl2013
 
-/-- A content is at issue when (69) asserts it, as it does locatum abundance through the threshold
-of (66); scalarity and mirativity are the definedness conditions of (71). -/
-def Examples.Content.IsAtIssue (c : Content) : Prop := c = .abundance
+section Sentence
 
-instance : DecidablePred Content.IsAtIssue := fun c ↦ inferInstanceAs (Decidable (c = _))
+variable {W : Type*} (A S M p : W → Prop) [DecidablePred S] [DecidablePred M] [DecidablePred p]
 
-theorem denial_rows : ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀ c ∈ Examples.content d,
-    (d.judgment = .acceptable ↔ (r = .denial ↔ c.IsAtIssue)) := by
-  decide +kernel
+/-- The non-base sentence (71): the proposition `p` of (70), defined where the scalarity condition
+`S` and the mirativity condition `M` hold. -/
+def sentence : W → Trivalent :=
+  Trivalent.restrict M (Trivalent.restrict S fun w ↦ Trivalent.ofProp (p w))
+
+/-- The proposition a content of the alternant is, `A` that of locatum abundance. -/
+def Examples.Content.prop : Content → W → Prop
+  | .abundance => A
+  | .scalarity => S
+  | .mirativity => M
+
+/-- A reply that rejects the content `c` of a sentence: a plain denial is coherent when the
+sentence can be false where `c` fails, and *Hey, wait a minute* when the sentence is undefined
+wherever `c` fails. -/
+def Examples.Response.Coherent (φ : W → Trivalent) (c : W → Prop) : Response → Prop
+  | .denial => ∃ w, φ w = .false ∧ ¬ c w
+  | .waitAMinute => ∀ w, ¬ c w → φ w = .undefined
+
+variable {A S M p}
+
+theorem coherent_iff (hp : ∀ w, p w → A w) (h : ∃ w, S w ∧ M w ∧ ¬ A w) (r : Response)
+    (c : Content) :
+    r.Coherent (sentence S M p) (c.prop A S M) ↔ (r = .denial ↔ c = .abundance) := by
+  obtain ⟨w, hS, hM, hA⟩ := h
+  cases r <;> cases c <;> simp only [Response.Coherent, Content.prop, sentence,
+    Trivalent.restrict_eq_false_iff, Trivalent.restrict_eq_undefined_iff, reduceCtorEq]
+  · simpa using ⟨w, ⟨hM, hS, fun h ↦ hA (hp w h)⟩, hA⟩
+  · simpa using fun _ _ hS _ ↦ hS
+  · simpa using fun _ hM _ _ ↦ hM
+  · simpa using ⟨w, hA, hM, hS⟩
+  · simpa using fun _ h ↦ Or.inr h
+  · simpa using fun _ h ↦ Or.inl h
+
+/-- A plain *no* denies locatum abundance, which the sentence entails, and not scalarity or
+mirativity, where it is defined; *Hey, wait a minute* rejects those two, (17)–(19), (45)–(47). -/
+theorem denial_rows (hp : ∀ w, p w → A w) (h : ∃ w, S w ∧ M w ∧ ¬ A w) :
+    ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀ c ∈ Examples.content d,
+      (d.judgment = .acceptable ↔ r.Coherent (sentence S M p) (c.prop A S M)) := by
+  have key : ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀ c ∈ Examples.content d,
+      (d.judgment = .acceptable ↔ (r = .denial ↔ c = .abundance)) := by
+    decide +kernel
+  simpa only [coherent_iff hp h] using key
+
+end Sentence
 
 /-- The diagnostic a row answers: an unembedded sentence in a context neutral about the content,
 or a belief report whose holder's state denies it. -/
@@ -170,6 +219,17 @@ theorem not_subset_compl_of_image_subset {R : SetRel W W} {m c : Set W}
   obtain ⟨w, hw⟩ := hc
   obtain ⟨v, hv⟩ := hR w
   exact hm w (hcm hw) hv (hloc (SetRel.image_mono (Set.singleton_subset_iff.2 hw) hv))
+
+theorem not_subset_of_image_subset_compl_gapExt {R : SetRel W W} {S M p : W → Prop}
+    [DecidablePred S] [DecidablePred M] [DecidablePred p] {c : Set W}
+    (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w, ¬ M w → R.image {w} ⊆ {v | ¬ M v})
+    (hc : c.Nonempty) (hloc : R.image c ⊆ (Trivalent.gapExt (sentence S M p))ᶜ) :
+    ¬ c ⊆ {w | ¬ M w} :=
+  not_subset_compl_of_image_subset (m := {w | M w}) hR hm hc fun v hv ↦ by
+    have := hloc hv
+    simp only [sentence, Set.mem_compl_iff, Trivalent.mem_gapExt,
+      Trivalent.restrict_eq_undefined_iff, not_or, not_not] at this
+    exact this.1
 
 theorem exists_speaker_consistent :
     ∃ (R : SetRel Bool Bool) (speaker holder c : Set Bool), (∀ w, (R.image {w}).Nonempty) ∧
@@ -213,8 +273,7 @@ theorem modifier_rows (hi : α) :
     decide +kernel
   simpa only [intensity_subset_Ioi_iff] using key
 
-/-- *not even* presupposes a value below a low threshold `lo` (36), so it is good exactly with
-the base alternant, the only one that admits such a value, (38)–(40). -/
+-- (36), (38)–(40)
 theorem even_rows (h : lo ≤ hi) (hv : (Set.Iio lo).Nonempty) :
     ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" → ∀ a ∈ Examples.alternant d,
       (d.judgment = .acceptable ↔ (intensity hi a ∩ Set.Iio lo).Nonempty) := by
@@ -271,19 +330,23 @@ theorem size_base : size .base = cinque .tPast := by decide
 
 theorem size_nonBase : size .nonBase = mirative := by decide
 
-/-- The head of the adverb class a row tests, by the projection the paper names. -/
-def projectionOf (d : Datum) : Option Head :=
-  d.parse? "projection"
-    [("speech-act", cinque .moodSpeechAct), ("evaluation", cinque .moodEvaluative),
-      ("mirativity", mirative), ("epistemic modality", cinque .modEpistemic),
-      ("scalar evaluation", scalarity), ("deictic tense", cinque .tPast),
-      ("habitual aspect", cinque .aspHabitual), ("continuative aspect I", cinque .aspContinuative),
-      ("durative aspect", cinque .aspDurative), ("prospective aspect", cinque .aspProspective)]
+/-- The head of a projection the paper names. -/
+def Examples.Projection.head : Examples.Projection → Head
+  | .speechAct => cinque .moodSpeechAct
+  | .evaluation => cinque .moodEvaluative
+  | .mirativity => mirative
+  | .epistemicModality => cinque .modEpistemic
+  | .scalarEvaluation => scalarity
+  | .deicticTense => cinque .tPast
+  | .habitualAspect => cinque .aspHabitual
+  | .continuativeAspectI => cinque .aspContinuative
+  | .durativeAspect => cinque .aspDurative
+  | .prospectiveAspect => cinque .aspProspective
 
 /-- An adverb is good in a gerund exactly when its head is no higher than the gerund projects,
 (51)–(60). -/
-theorem gerund_rows : ∀ d ∈ Examples.all, ∀ a ∈ Examples.alternant d, ∀ h ∈ projectionOf d,
-    (d.judgment = .acceptable ↔ h ≤ size a) := by
+theorem gerund_rows : ∀ d ∈ Examples.all, ∀ a ∈ Examples.alternant d,
+    ∀ p ∈ Examples.projection d, (d.judgment = .acceptable ↔ p.head ≤ size a) := by
   decide +kernel
 
 theorem mem_Ioc_size_iff (h : Head) : h ∈ Set.Ioc (size .base) (size .nonBase) ↔

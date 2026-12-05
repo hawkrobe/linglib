@@ -81,6 +81,64 @@
           "doc": "*no less than* in its litotes use."
         }
       ]
+    },
+    {
+      "key": "projection",
+      "lean": "projection",
+      "type": "Projection",
+      "doc": "The projection the paper names for the adverb a gerund row tests.",
+      "levels": [
+        {
+          "name": "speechAct",
+          "label": "speech-act",
+          "doc": "Speech-act adverbs, *frankly*."
+        },
+        {
+          "name": "evaluation",
+          "label": "evaluation",
+          "doc": "Adverbs of evaluation, *fortunately*."
+        },
+        {
+          "name": "mirativity",
+          "label": "mirativity",
+          "doc": "Mirative adverbs, *surprisingly*."
+        },
+        {
+          "name": "epistemicModality",
+          "label": "epistemic modality",
+          "doc": "Epistemic adverbs, *certainly*."
+        },
+        {
+          "name": "scalarEvaluation",
+          "label": "scalar evaluation",
+          "doc": "Scalar *just*."
+        },
+        {
+          "name": "deicticTense",
+          "label": "deictic tense",
+          "doc": "Adverbs of deictic tense, *once*."
+        },
+        {
+          "name": "habitualAspect",
+          "label": "habitual aspect",
+          "doc": "Habitual adverbs, *habitually*."
+        },
+        {
+          "name": "continuativeAspectI",
+          "label": "continuative aspect I",
+          "doc": "Continuative adverbs, *still*."
+        },
+        {
+          "name": "durativeAspect",
+          "label": "durative aspect",
+          "doc": "Durative adverbs, *briefly*."
+        },
+        {
+          "name": "prospectiveAspect",
+          "label": "prospective aspect",
+          "doc": "Prospective adverbs, *almost*."
+        }
+      ]
     }
   ],
   "examples": [
