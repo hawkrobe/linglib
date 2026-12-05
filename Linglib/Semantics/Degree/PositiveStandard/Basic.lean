@@ -189,6 +189,12 @@ def PositiveStandard.standards (s : PositiveStandard) (D : Type*) [Preorder D] :
 
 namespace PositiveStandard
 
+/-- A scale with a least degree has one minimum standard, the degrees above it. -/
+theorem standards_minEndpoint {D : Type*} [PartialOrder D] [OrderBot D] :
+    minEndpoint.standards D = {UpperSet.Ioi ⊥} :=
+  Set.ext fun _ ↦ ⟨fun ⟨_, hm, hU⟩ ↦ hU.trans (congrArg _ (isBot_iff_eq_bot.1 hm)),
+    fun hU ↦ ⟨⊥, isBot_bot, hU⟩⟩
+
 /-- The standards of the dual kind on the reversed scale are the complements of the standards of
 the kind. -/
 theorem mem_standards_dual_iff {D : Type*} [LinearOrder D] {s : PositiveStandard}
