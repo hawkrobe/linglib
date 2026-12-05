@@ -209,6 +209,16 @@ theorem isTelic_precedes_iff [PartialOrder β] {T : Type*} [LinearOrder T]
     IsTelic (Precedes τ) s ↔ ∀ ⦃e e'⦄, e ∈ s → e' ∈ s → e' ≤ e → τ e' = τ e :=
   ⟨fun h _ _ he he' hle ↦ h.runTime_eq hτ hpt he he' hle, isTelic_of_runTime_eq hτ⟩
 
+/-- When an event has a part at each of its times and a proper part of an event has a shorter run
+time, a predicate is telic under precedence of run times if and only if it is quantized. -/
+theorem isTelic_precedes_iff_qua [PartialOrder β] {T : Type*} [LinearOrder T]
+    {τ : β → NonemptyInterval T} (hτ : StrictMono τ)
+    (hpt : ∀ e, ∀ t ∈ τ e, ∃ e'' ≤ e, τ e'' = NonemptyInterval.pure t) {s : Set β} :
+    IsTelic (Precedes τ) s ↔ QUA s :=
+  (isTelic_precedes_iff hτ.monotone hpt).trans
+    ⟨fun h _ he' _ he hne hle ↦ (hτ (hle.lt_of_ne hne)).ne (h he he' hle),
+      fun h _ _ he he' hle ↦ congrArg τ (h.eq he' he hle)⟩
+
 end Precedence
 
 /-- A cumulative predicate true of two events, a part of one following the other, is not

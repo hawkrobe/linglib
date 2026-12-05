@@ -51,13 +51,19 @@ ball rolled further* are not.
   theme and a scale and events: an event has one pair, a proper part of a pair has a proper
   subevent, and a proper subevent has a proper part of the pair.
 * A scale is a path with parts in the Figure/Path Relation, as in (45)–(47), and a measure
-  function in the result relation.
+  function in the result relation. The intervals of degrees are the parts of a measure function's
+  scale, with the degrees as atoms, and an event covers the interval from its source to its goal.
+* Telicity here is Krifka's, under precedence of run times. Beavers's is quantization, a predicate
+  that describes no proper part of its events. The two agree when an event has a part at each of
+  its times and a proper part of an event has a shorter run time.
 
 ## TODO
 
-* Relate the two models of a scale: the stretch of a scale that an event covers along a measure
-  function is the interval from its source to its goal, and it is open under what conditions on
-  the parts of events the relation of an event to that stretch has the three properties.
+* The stretch of a scale that an event covers along a measure function is the interval from its
+  source to its goal, and a proper part of the event covers a proper part of it. Whether a proper
+  part of the stretch is always covered by a proper part of the event, the other half of the
+  Figure/Path Relation for a measure function, is open: it needs the measure to pass through every
+  degree between the source and the goal and the event to have a part for each.
 * The remaining diagnostics of (63)–(66) and the result-phrase data of §5.
 
 ## References
@@ -125,6 +131,18 @@ theorem isTelic_result [PartialOrder E] (hτ : Monotone τ) {x : α} {s : S}
     (hm : (m s x).Injective) (g : D) :
     Aspect.IsTelic (Event.Precedes τ) {e | Result τ m b x s g e} :=
   (Aspect.isTelic_of_injective hτ hm b g).subset fun _ h ↦ ⟨h.1, h.2.2⟩
+
+/-- A change to a fixed goal is quantized when a proper part of an event has a shorter run time
+and the measure is strictly increasing: a proper part of the event covers a proper part of the
+stretch of the scale from the source to the goal, the argument from the Figure/Path Relation for
+(54). -/
+theorem qua_setOf_result [PartialOrder E] (hτ : StrictMono τ) {x : α} {s : S}
+    (hm : StrictMono (m s x)) (g : D) : Mereology.QUA {e | Result τ m b x s g e} :=
+  have ht : Mereology.QUA {I : NonemptyInterval D | I.toProd = (b, g)} :=
+    fun I (hI : I.toProd = (b, g)) J (hJ : J.toProd = (b, g)) hne _ ↦
+      hne (NonemptyInterval.ext (hI.trans hJ.symm))
+  (ht.preimage (Event.strictMono_stretch (γ := ⟨m s x, hm.monotone⟩) hτ hm)).subset
+    fun _ h ↦ Prod.ext h.1 h.2.2
 
 /-- A change to some goal is atelic when events have a part at each of their times, the first row
 of (63) for non-quantized change: a part of a change to one goal that is a change to another goal

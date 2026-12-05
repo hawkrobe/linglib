@@ -22,6 +22,8 @@ an event's path enters an upper set exactly when its ends lie on opposite sides 
 
 * `Event.source`, `Event.goal`: where the trajectory is when an event starts and when it ends.
 * `Event.path`: the trajectory over the run time of an event.
+* `Event.stretch`: the interval from the source of an event to its goal, along a monotone
+  trajectory.
 
 ## Main results
 
@@ -101,5 +103,36 @@ source is outside the set and its goal inside it. -/
 theorem enters_path_iff_of_monotone [Preorder P] (hγ : Monotone γ) {R : Set P}
     (hR : IsUpperSet R) : Enters (path τ γ e) R ↔ source τ γ e ∉ R ∧ goal τ γ e ∈ R :=
   enters_iff_of_monotone (monotone_path hγ) hR
+
+/-! ### The stretch of an event -/
+
+section Stretch
+
+variable [Preorder P] (τ) (γ : T →o P)
+
+/-- The stretch of the event `e` along the monotone trajectory `γ`: the interval from its source
+to its goal, the run time of `e` pushed forward along `γ`. -/
+def stretch (e : E) : NonemptyInterval P := (τ e).map γ
+
+variable {τ γ}
+
+@[simp] theorem fst_stretch (e : E) : (stretch τ γ e).fst = source τ γ e := rfl
+
+@[simp] theorem snd_stretch (e : E) : (stretch τ γ e).snd = goal τ γ e := rfl
+
+/-- A part of an event covers a part of the stretch that the event covers. -/
+theorem monotone_stretch [Preorder E] (hτ : Monotone τ) : Monotone (stretch τ γ) := fun _ _ h ↦
+  NonemptyInterval.le_def.2 ⟨γ.mono (NonemptyInterval.le_def.1 (hτ h)).1,
+    γ.mono (NonemptyInterval.le_def.1 (hτ h)).2⟩
+
+/-- When a proper part of an event has a shorter run time and the trajectory is strictly
+monotone, a proper part of an event covers a proper part of its stretch. -/
+theorem strictMono_stretch [PartialOrder E] (hτ : StrictMono τ) (hγ : StrictMono γ) :
+    StrictMono (stretch τ γ) := fun _ _ h ↦
+  lt_of_le_not_ge (monotone_stretch hτ.monotone h.le) fun h' ↦ (hτ h).not_ge
+    (NonemptyInterval.le_def.2 ⟨hγ.le_iff_le.1 (NonemptyInterval.le_def.1 h').1,
+      hγ.le_iff_le.1 (NonemptyInterval.le_def.1 h').2⟩)
+
+end Stretch
 
 end Event
