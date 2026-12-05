@@ -8,6 +8,7 @@ public import Mathlib.Algebra.Order.Group.Indicator
 public import Mathlib.Basic.Sign.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
 /-!
@@ -22,6 +23,10 @@ balanced and `xᵢ ≿ yᵢ` for every `i > 0`, then `y₀ ≿ x₀`.
 A relation satisfying cancellation is reflexive, transitive and qualitatively additive, so a
 nontrivial total one that puts every set above `∅` satisfies de Finetti's axioms.
 
+Generalized cancellation lets the concluding pair be repeated: when the families `x` and `y`,
+with `xᵢ ≿ yᵢ` for every `i`, are balanced once `k + 1` copies of `X` join the first and of `Y`
+the second, then `Y ≿ X`. It implies cancellation, and the two agree for a total relation.
+
 A comparison `A ≿ B` of disjoint sets is a sign vector `v : W → SignType` with positive support
 `A` and negative support `B`. The sign-vector form of cancellation says that when valid
 comparisons sum to zero as integer vectors, each holds reversed. Cancellation implies it.
@@ -29,6 +34,7 @@ comparisons sum to zero as integer vectors, each holds reversed. Cancellation im
 ## Main definitions
 
 * `ComparativeProbability.Cancellation`: Scott's cancellation condition.
+* `ComparativeProbability.GeneralizedCancellation`: generalized finite cancellation.
 * `ComparativeProbability.comparisonSum`: the sum of a multiset of comparisons as an integer
   vector.
 * `ComparativeProbability.SignCancellation`: cancellation in sign-vector form.
@@ -40,6 +46,8 @@ comparisons sum to zero as integer vectors, each holds reversed. Cancellation im
   qualitatively additive preorder.
 * `ComparativeProbability.Cancellation.isQualitativeProbability`: cancellation gives de Finetti's
   axioms.
+* `ComparativeProbability.generalizedCancellation_iff_cancellation`: for a total relation
+  generalized cancellation is cancellation.
 * `ComparativeProbability.Cancellation.signCancellation`: cancellation gives its sign-vector
   form.
 
@@ -56,6 +64,9 @@ carrier, are in `Scott.lean`.
 
 * [scott-1964]
 * [kraft-pratt-seidenberg-1959]
+* [rios-insua-1992]
+* [alon-lehrer-2014]
+* [harrison-trainor-holliday-icard-2016]
 -/
 
 @[expose] public section
@@ -99,6 +110,66 @@ theorem Cancellation.isQualitativeProbability [IsNontrivial r] [Std.Total r]
   have := h.isPreorder
   have := h.isQualitativeAdditive
   { rel_bot' := hnn }
+
+/-! ### Generalized cancellation -/
+
+/-- **Generalized finite cancellation**: if families `x` and `y` with `x i ≿ y i` for every `i`
+are balanced once `k + 1` copies of `X` are added to the first and of `Y` to the second, then
+`Y ≿ X`. This is the axiom of [rios-insua-1992] and [alon-lehrer-2014] for relations that need not
+be total, as stated in [harrison-trainor-holliday-icard-2016] (p. 160). -/
+def GeneralizedCancellation (r : Set W → Set W → Prop) : Prop :=
+  ∀ (n k : ℕ) (x y : Fin n → Set W) (X Y : Set W),
+    ∑ i, (x i).indicator 1 + (k + 1) • X.indicator 1 =
+        ∑ i, (y i).indicator 1 + (k + 1) • Y.indicator (1 : W → ℕ) →
+      (∀ i, r (x i) (y i)) → r Y X
+
+/-- Generalized cancellation with one copy of the concluding comparison is cancellation. -/
+theorem GeneralizedCancellation.cancellation {r : Set W → Set W → Prop}
+    (h : GeneralizedCancellation r) : Cancellation r := by
+  intro n x y hbal hprem
+  refine h n 0 (fun i ↦ x i.succ) (fun i ↦ y i.succ) (x 0) (y 0) (funext fun s ↦ ?_) hprem
+  have := congrFun hbal s
+  simp only [Fin.sum_univ_succ, Finset.sum_apply] at this
+  simp only [Finset.sum_apply, Pi.add_apply, zero_add, one_smul]
+  omega
+
+/-- A total relation satisfying cancellation satisfies generalized cancellation: if `Y ≿ X`
+failed, `X ≿ Y` would hold, and its copies join the premises. -/
+theorem Cancellation.generalizedCancellation {r : Set W → Set W → Prop} [Std.Total r]
+    (h : Cancellation r) : GeneralizedCancellation r := by
+  intro n k x y X Y hbal hprem
+  by_contra hYX
+  have hXY : r X Y := (total_of r X Y).resolve_right hYX
+  refine hYX (h (n + k) (Fin.cons X (Fin.append x fun _ ↦ X))
+    (Fin.cons Y (Fin.append y fun _ ↦ Y)) (funext fun s ↦ ?_) fun i ↦ ?_)
+  · have := congrFun hbal s
+    simp only [Finset.sum_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at this
+    simp only [Finset.sum_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      Fin.sum_univ_add, Fin.append_left, Fin.append_right, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, smul_eq_mul]
+    linarith
+  · simp only [Fin.cons_succ]
+    induction i using Fin.addCases with
+    | left i => simpa using hprem i
+    | right i => simpa using hXY
+
+theorem generalizedCancellation_iff_cancellation {r : Set W → Set W → Prop} [Std.Total r] :
+    GeneralizedCancellation r ↔ Cancellation r :=
+  ⟨GeneralizedCancellation.cancellation, Cancellation.generalizedCancellation⟩
+
+/-- Generalized cancellation for families indexed by any finite type. -/
+theorem GeneralizedCancellation.of_fintype {r : Set W → Set W → Prop}
+    (h : GeneralizedCancellation r) {ι : Type*} [Fintype ι] (k : ℕ) (x y : ι → Set W)
+    (X Y : Set W)
+    (hbal : ∑ i, (x i).indicator 1 + (k + 1) • X.indicator 1 =
+      ∑ i, (y i).indicator 1 + (k + 1) • Y.indicator (1 : W → ℕ))
+    (hprem : ∀ i, r (x i) (y i)) : r Y X := by
+  let e := Fintype.equivFin ι
+  have hsum (z : ι → Set W) : ∑ i, (z (e.symm i)).indicator (1 : W → ℕ) =
+      ∑ i, (z i).indicator (1 : W → ℕ) := Equiv.sum_comp e.symm fun i ↦ (z i).indicator 1
+  refine h _ k (fun i ↦ x (e.symm i)) (fun i ↦ y (e.symm i)) X Y ?_ fun i ↦ hprem _
+  rw [hsum x, hsum y]
+  exact hbal
 
 /-! ### Sign vectors as comparisons -/
 

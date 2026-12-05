@@ -213,6 +213,24 @@ theorem SignCancellation.exists_weights {r : Set W → Set W → Prop} [Std.Tota
   · exact ⟨x, rel_iff_of_feasible r hx hxS⟩
   · exact absurd h (not_signCancellation_of_certificate r hm hv hmv)
 
+/-- Nonnegative weights on the atoms of a finite carrier with positive total normalize to a
+probability measure. -/
+theorem exists_measure_real_eq_sum_indicator_div [MeasurableSpace W] [DiscreteMeasurableSpace W]
+    {x : W → ℚ} (hnn : ∀ j, 0 ≤ x j) (hσ : 0 < ∑ j, x j) :
+    ∃ μ : Measure W, IsProbabilityMeasure μ ∧ ∀ A : Set W,
+      μ.real A = ((∑ j, A.indicator x j : ℚ) : ℝ) / ((∑ j, x j : ℚ) : ℝ) := by
+  have hσR : (0 : ℝ) < ∑ j, (x j : ℝ) := by exact_mod_cast hσ
+  have hw (j : W) : 0 ≤ (x j : ℝ) / ∑ j, (x j : ℝ) :=
+    div_nonneg (by exact_mod_cast hnn j) hσR.le
+  have hw1 : ∑ j, (x j : ℝ) / ∑ j, (x j : ℝ) = 1 := by rw [← Finset.sum_div, div_self hσR.ne']
+  refine ⟨∑ j, ENNReal.ofReal ((x j : ℝ) / ∑ j, (x j : ℝ)) • Measure.dirac j,
+    Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac hw hw1, fun A ↦ ?_⟩
+  rw [Measure.finsetSum_ofReal_smul_dirac_real_apply hw]
+  push_cast
+  rw [Finset.sum_div]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  by_cases hj : j ∈ A <;> simp [hj]
+
 /-- **Scott's theorem**, hard direction. A qualitative probability on a finite carrier
 satisfying sign-vector cancellation is represented by a probability measure, the normalization
 of its weighting of the atoms. -/
@@ -220,24 +238,10 @@ theorem SignCancellation.representable [MeasurableSpace W] [DiscreteMeasurableSp
     {r : Set W → Set W → Prop} [IsQualitativeProbability r] (h : SignCancellation r) :
     Representable r := by
   obtain ⟨x, hx⟩ := h.exists_weights
-  have hnn (j : W) : 0 ≤ x j := by simpa using (hx {j} ∅).1 (rel_empty _)
   have hσ : 0 < ∑ j, x j := by simpa using (hx ∅ Set.univ).not.1 not_rel_empty_univ
-  have hσR : (0 : ℝ) < ∑ j, (x j : ℝ) := by exact_mod_cast hσ
-  have hw (j : W) : 0 ≤ (x j : ℝ) / ∑ j, (x j : ℝ) :=
-    div_nonneg (by exact_mod_cast hnn j) hσR.le
-  have hw1 : ∑ j, (x j : ℝ) / ∑ j, (x j : ℝ) = 1 := by rw [← Finset.sum_div, div_self hσR.ne']
-  set μ : Measure W :=
-    ∑ j, ENNReal.ofReal ((x j : ℝ) / ∑ j, (x j : ℝ)) • Measure.dirac j with hμ
-  have : IsProbabilityMeasure μ :=
-    Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac hw hw1
-  have hm (A : Set W) :
-      μ.real A = ((∑ j, A.indicator x j : ℚ) : ℝ) / ((∑ j, x j : ℚ) : ℝ) := by
-    rw [hμ, Measure.finsetSum_ofReal_smul_dirac_real_apply hw]
-    push_cast
-    rw [Finset.sum_div]
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    by_cases hj : j ∈ A <;> simp [hj]
-  refine ⟨μ, this, funext₂ fun A B ↦ propext ?_⟩
+  obtain ⟨μ, hμ, hm⟩ := exists_measure_real_eq_sum_indicator_div
+    (fun j ↦ by simpa using (hx {j} ∅).1 (rel_empty _)) hσ
+  refine ⟨μ, hμ, funext₂ fun A B ↦ propext ?_⟩
   rw [μ.preimage_ge_iff_real, hm, hm, div_le_div_iff_of_pos_right (by exact_mod_cast hσ),
     Rat.cast_le, hx]
 
