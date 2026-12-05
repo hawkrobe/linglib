@@ -344,6 +344,24 @@ theorem speaker_literalListener_dirac_real_singleton_eq_zero (hα : 0 < α)
   rw [measureReal_def, speaker_literalListener_dirac_apply_singleton_eq_zero hα C μ sem h,
     ENNReal.toReal_zero]
 
+/-- A speaker who knows the state weighs an utterance true there by the literal listener's
+probability of the state to the power of her rationality, discounted by its cost. -/
+theorem speaker_literalListener_dirac_real_singleton (hα : 0 < α) (C : U → ℝ) (μ : Measure W)
+    [IsFiniteMeasure μ] (sem : U → Set W) (w : W) (u : U) :
+    (speaker α C (literalListener μ sem) Measure.dirac w).real {u} =
+      (sem u).indicator (fun _ ↦ (μ.real {w} / μ.real (sem u)) ^ α) w * Real.exp (-(α * C u)) /
+        ∑ u', (sem u').indicator (fun _ ↦ (μ.real {w} / μ.real (sem u')) ^ α) w *
+          Real.exp (-(α * C u')) := by
+  have h (u : U) : (literalListener μ sem u {w} ^ α).toReal =
+      (sem u).indicator (fun _ ↦ (μ.real {w} / μ.real (sem u)) ^ α) w := by
+    by_cases h : w ∈ sem u
+    · rw [literalListener_apply_singleton μ _ h, Set.indicator_of_mem h, ← ENNReal.toReal_rpow,
+        ENNReal.toReal_mul, ENNReal.toReal_inv, div_eq_inv_mul, measureReal_def, measureReal_def]
+    · rw [literalListener_apply_singleton_of_notMem μ _ h, ENNReal.zero_rpow_of_pos hα,
+        Set.indicator_of_notMem h, ENNReal.toReal_zero]
+  rw [speaker_dirac_real_singleton hα.le]
+  simp only [h]
+
 section SingletonUniv
 
 variable (hα : 0 < α) (C : U → ℝ) (μ : Measure W) [IsProbabilityMeasure μ] (sem : U → Set W)

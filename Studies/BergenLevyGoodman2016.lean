@@ -3,8 +3,8 @@ module
 public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Linglib.Core.Algebra.Order.Field.LinearFractional
+public import Linglib.Core.Analysis.Calculus.Deriv.Div
 public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.RSA.Literal
 
@@ -406,21 +406,11 @@ probability of `w`, to the power of the rationality. -/
 noncomputable def weight (w : Meaning) (D : Set Meaning) : ℝ :=
   D.indicator (fun _ ↦ (μ.real {w} / μ.real D) ^ α) w
 
-private theorem toReal_L0_rpow (hα : 0 < α) [IsFiniteMeasure μ] (ℒ : Lexicon) (u : Utterance)
-    (w : Meaning) : (L0 μ ℒ u {w} ^ α).toReal = weight α μ w (sem ℒ u) := by
-  by_cases h : w ∈ sem ℒ u
-  · rw [L0, literalListener_apply_singleton μ _ h, weight, Set.indicator_of_mem h,
-      ← ENNReal.toReal_rpow, ENNReal.toReal_mul, ENNReal.toReal_inv, div_eq_inv_mul,
-      measureReal_def, measureReal_def]
-  · rw [L0, literalListener_apply_singleton_of_notMem μ _ h, ENNReal.zero_rpow_of_pos hα,
-      weight, Set.indicator_of_notMem h, ENNReal.toReal_zero]
-
 theorem S1_real_singleton (hα : 0 < α) [IsFiniteMeasure μ] (ℒ : Lexicon) (w : Meaning)
     (u : Utterance) :
     (S1 α C μ ℒ w).real {u} = weight α μ w (sem ℒ u) * Real.exp (-(α * C u)) /
-      ∑ u', weight α μ w (sem ℒ u') * Real.exp (-(α * C u')) := by
-  rw [S1, speaker_dirac_real_singleton hα.le]
-  simp only [toReal_L0_rpow α μ hα]
+      ∑ u', weight α μ w (sem ℒ u') * Real.exp (-(α * C u')) :=
+  speaker_literalListener_dirac_real_singleton hα C μ (sem ℒ) w u
 
 theorem weight_univ (w : Meaning) :
     weight α μ w Set.univ = (μ.real {w} / μ.real Set.univ) ^ α :=
@@ -507,11 +497,6 @@ weight, in terms of `ε` and the null utterance's weight `n`. -/
 private noncomputable def A (s l m ε n : ℝ) : ℝ :=
   A₀ s l m n + (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹
 
-private theorem mobius_lt {a b c d x y : ℝ} (hc : 0 < c) (hd : 0 ≤ d) (hdet : a * d < b * c)
-    (hx : 0 ≤ x) (hxy : x < y) : (a + x * b) / (c + x * d) < (a + y * b) / (c + y * d) := by
-  rw [div_lt_div_iff₀ (by positivity) (by nlinarith)]
-  nlinarith [mul_pos (sub_pos.2 hdet) (sub_pos.2 hxy)]
-
 variable {s l m : ℝ}
 
 private theorem A_eq (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε) (hn : 0 < n) :
@@ -584,7 +569,7 @@ private theorem ratio_lt_of_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) {n ε₁ 
   have hY := A₀_pos hl hs hm hn
   have hsub := A₀_swap_sub hs hl hm hn
   have hkey := key_le hs hl hm hn
-  refine mobius_lt (by positivity) (by positivity) ?_ h₁ h₁₂
+  refine add_mul_div_add_mul_lt (by positivity) (by positivity) ?_ h₁ h₁₂
   set Δ := (l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹
   have hΔ : 0 ≤ Δ := by positivity
   have hY' : A₀ l s m n = A₀ s l m n + (s - l) * Δ := by linarith
@@ -799,32 +784,23 @@ private theorem ratio_antitoneOn (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n�
     (hn₁ : 0 < n₁) (hn₂ : n₂ ≤ m) (hεn : 2 * n₂ * (s + l + m) * ε ≤ m) :
     AntitoneOn (fun n ↦ A l s m ε n / A s l m ε n) (Set.Icc n₁ n₂) := by
   have hs : 0 < s := hl.trans hls
-  have hD : ∀ n, 0 < n → 0 < A s l m ε n := fun n hn ↦ by unfold A A₀; positivity
-  have hder : ∀ n, 0 < n → HasDerivAt (fun n ↦ A l s m ε n / A s l m ε n)
-      ((-negDerivA l s m ε n * A s l m ε n - A l s m ε n * -negDerivA s l m ε n) /
-        A s l m ε n ^ 2) n :=
-    fun n hn ↦ (hasDerivAt_A hl hs hm hε hn).fun_div (hasDerivAt_A hs hl hm hε hn) (hD n hn).ne'
-  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc _ _)
-    (f' := fun n ↦ (-negDerivA l s m ε n * A s l m ε n - A l s m ε n * -negDerivA s l m ε n) /
-      A s l m ε n ^ 2)
-    (fun x hx ↦ (hder x (hn₁.trans_le hx.1)).continuousAt.continuousWithinAt)
-    (fun x hx ↦ ?_) (fun x hx ↦ ?_)
-  · rw [interior_Icc] at hx
-    exact (hder x (hn₁.trans hx.1)).hasDerivWithinAt
-  · rw [interior_Icc] at hx
-    have hx0 : 0 < x := hn₁.trans hx.1
-    refine div_nonpos_of_nonpos_of_nonneg ?_ (sq_nonneg _)
-    have hc : 0 ≤ (s + l + m) * ε := by positivity
-    have := A_mul_negDerivA_le hl hls hm hε hx0 (hx.2.le.trans hn₂)
-      (by nlinarith [mul_le_mul_of_nonneg_right hx.2.le hc])
-    linarith
+  refine antitoneOn_div_of_deriv_mul_le (convex_Icc _ _)
+    (f' := fun n ↦ -negDerivA l s m ε n) (g' := fun n ↦ -negDerivA s l m ε n)
+    (fun x hx ↦ hasDerivAt_A hl hs hm hε (hn₁.trans_le hx.1))
+    (fun x hx ↦ hasDerivAt_A hs hl hm hε (hn₁.trans_le hx.1))
+    (fun x hx ↦ by have := hn₁.trans_le hx.1; unfold A A₀; positivity) fun x hx ↦ ?_
+  rw [interior_Icc] at hx
+  have hc : 0 ≤ (s + l + m) * ε := by positivity
+  have := A_mul_negDerivA_le hl hls hm hε (hn₁.trans hx.1) (hx.2.le.trans hn₂)
+    (by nlinarith [mul_le_mul_of_nonneg_right hx.2.le hc])
+  linarith
 
-private theorem ratio_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) {t₁ t₂ : ℝ} (ht₁ : 0 < t₁)
-    (h₁₂ : t₁ < t₂) (ht₂ : t₂ ≤ 1) :
-    A l s m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₂ * m) /
-        A s l m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₂ * m) <
-      A l s m ((1 - t₁) ^ 2 / (2 * t₁ * (s + l + m))) (t₁ * m) /
-        A s l m ((1 - t₁) ^ 2 / (2 * t₁ * (s + l + m))) (t₁ * m) := by
+-- the ratio of the two productions falls as the meaning's weight grows
+private theorem ratio_strictAntiOn (hl : 0 < l) (hls : l < s) (hm : 0 < m) :
+    StrictAntiOn (fun t ↦ A l s m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) /
+      A s l m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m)) (Set.Ioc 0 1) := by
+  intro t₁ ⟨ht₁, _⟩ t₂ ⟨_, ht₂⟩ h₁₂
+  beta_reduce
   have hs : 0 < s := hl.trans hls
   have hc : 0 < s + l + m := by positivity
   have ht₂0 : 0 < t₂ := ht₁.trans h₁₂
@@ -915,7 +891,8 @@ theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFini
     rw [weight_univ]
     exact Real.rpow_le_one (div_pos (hr0.trans hfr) hU).le
       ((div_le_one hU).2 (measureReal_mono (Set.subset_univ _))) hα.le
-  have key := ratio_lt hl hls hm htr htrF htF
+  have key := ratio_strictAntiOn hl hls hm ⟨htr, htrF.le.trans htF⟩ ⟨htr.trans htrF, htF⟩ htrF
+  beta_reduce at key
   set tF := weight α μ .freq Set.univ
   set tr := weight α μ .rare Set.univ
   have hApos : ∀ {s l : ℝ}, 0 < s → 0 < l → ∀ {t : ℝ}, 0 < t →
