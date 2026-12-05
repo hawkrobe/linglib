@@ -17,9 +17,10 @@ Bayes' rule; the two alternate from a literal listener, who conditions the prior
 meaning.
 
 With *all* true of one world and *some* of both, a uniform prior and no cost, a listener who gives
-the *all* world probability $p$ after *some* becomes one who gives it $p^α / (2 p^α + 1)$. At
-rationality one this is $1 / (2 (n + 1))$ at level $n$. The probability tends to zero with the
-level when $α ≥ 1$, and stays above $3^{-1 / (1 - α)}$ at every level when $α < 1$.
+the *all* world probability $p$ after *some* becomes one who gives it $p^α / (2 p^α + 1)$, so the
+reciprocal $r = 1 / p$ becomes $r^α + 2$, starting from $2$. At rationality one it is
+$2 (n + 1)$ at level $n$. When $α ≥ 1$ it grows by at least two a level, so the probability tends
+to zero; when $α < 1$ it stays below $3^{1 / (1 - α)}$ at every level.
 
 In the Horn game a cheap and a costly utterance are both true of a frequent and a rare meaning.
 Two utterances the literal listener reads alike are read alike at every level of the recursion,
@@ -205,77 +206,77 @@ theorem scalarListener_one_some_all :
     (scalarListener α 1 .some).real {.all} = (1 / 2 : ℝ) ^ α / (2 * (1 / 2 : ℝ) ^ α + 1) := by
   rw [scalarListener_succ_some_all hα 0, scalarListener_zero_some_all]
 
-omit hα in
--- at rationality one the table gives a harmonic sequence
-theorem scalarListener_some_all : (scalarListener 1 n .some).real {.all} = 1 / (2 * (n + 1)) := by
-  induction n with
-  | zero => simpa using scalarListener_zero_some_all
-  | succ n ih =>
-    rw [scalarListener_succ_some_all one_pos, ih, Real.rpow_one]
-    push_cast
-    field_simp
-    ring
+-- the table in reciprocal form
+theorem inv_scalarListener_succ_some_all :
+    ((scalarListener α (n + 1) .some).real {.all})⁻¹ =
+      ((scalarListener α n .some).real {.all})⁻¹ ^ α + 2 := by
+  have hx := Real.rpow_pos_of_pos (some_all_pos hα n) α
+  rw [scalarListener_succ_some_all hα n, Real.inv_rpow (some_all_pos hα n).le, inv_div, add_div,
+    mul_div_assoc, div_self hx.ne', mul_one, one_div, add_comm]
 
 omit hα in
--- the inequality closing the table of (8)–(11), p. 20:16
-theorem scalarListener_succ_some_all_lt :
-    (scalarListener 1 (n + 1) .some).real {.all} < (scalarListener 1 n .some).real {.all} := by
-  rw [scalarListener_some_all, scalarListener_some_all]
-  push_cast
-  exact one_div_lt_one_div_of_lt (by positivity) (by linarith)
-
--- at a rationality of at least one the recursion is no slower than at one
-theorem scalarListener_some_all_le (hα1 : 1 ≤ α) :
-    (scalarListener α n .some).real {.all} ≤ 1 / (2 * (n + 1)) := by
+-- at rationality one the reciprocal grows by two a level
+theorem inv_scalarListener_some_all :
+    ((scalarListener 1 n .some).real {.all})⁻¹ = 2 * (n + 1) := by
   induction n with
   | zero => rw [scalarListener_zero_some_all]; norm_num
   | succ n ih =>
-    have hp := some_all_pos hα n
-    have hx0 := Real.rpow_pos_of_pos hp α
-    have hx : (scalarListener α n .some).real {.all} ^ α ≤ 1 / (2 * (n + 1)) :=
-      ((Real.rpow_le_rpow_of_exponent_ge hp (some_all_lt_one hα n).le hα1).trans_eq
-        (Real.rpow_one _)).trans ih
-    rw [le_div_iff₀ (by positivity)] at hx
-    rw [scalarListener_succ_some_all hα n, div_le_div_iff₀ (by positivity) (by positivity)]
+    rw [inv_scalarListener_succ_some_all one_pos, ih, Real.rpow_one]
     push_cast
-    nlinarith
+    ring
+
+-- the inequality closing the table of (8)–(11), p. 20:16, at a rationality of at least one
+theorem scalarListener_succ_some_all_lt (hα1 : 1 ≤ α) :
+    (scalarListener α (n + 1) .some).real {.all} < (scalarListener α n .some).real {.all} := by
+  refine (inv_lt_inv₀ (some_all_pos hα n) (some_all_pos hα (n + 1))).1 ?_
+  rw [inv_scalarListener_succ_some_all hα n]
+  linarith [Real.self_le_rpow_of_one_le
+    ((one_le_inv₀ (some_all_pos hα n)).2 (some_all_lt_one hα n).le) hα1]
+
+-- at a rationality of at least one the reciprocal grows by at least two a level
+theorem le_inv_scalarListener_some_all (hα1 : 1 ≤ α) :
+    2 * ((n : ℝ) + 1) ≤ ((scalarListener α n .some).real {.all})⁻¹ := by
+  induction n with
+  | zero => rw [scalarListener_zero_some_all]; norm_num
+  | succ n ih =>
+    have h1 : 1 ≤ ((scalarListener α n .some).real {.all})⁻¹ := by
+      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    rw [inv_scalarListener_succ_some_all hα n]
+    push_cast
+    linarith [Real.self_le_rpow_of_one_le h1 hα1]
 
 open Filter Topology in
 /-- The specificity implicature is categorical in the limit at a rationality of at least one: the
 probability that *some* means *all* tends to zero with the level. -/
 theorem tendsto_scalarListener_some_all (hα1 : 1 ≤ α) :
     Tendsto (fun n ↦ (scalarListener α n .some).real {.all}) atTop (𝓝 0) := by
-  refine squeeze_zero (fun _ ↦ measureReal_nonneg)
-    (fun n ↦ scalarListener_some_all_le hα n hα1) ?_
-  simp_rw [one_div, mul_inv]
-  simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2⁻¹ : ℝ)
+  refine squeeze_zero (g := fun n : ℕ ↦ (2 * ((n : ℝ) + 1))⁻¹) (fun _ ↦ measureReal_nonneg)
+    (fun n ↦ ?_) ?_
+  · simpa using inv_anti₀ (by positivity) (le_inv_scalarListener_some_all hα n hα1)
+  · simp_rw [mul_inv]
+    simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2⁻¹ : ℝ)
 
--- below rationality one the implicature is categorical at no level and not in the limit
-theorem le_scalarListener_some_all (hα1 : α < 1) :
-    (3 : ℝ) ^ (-(1 - α)⁻¹) ≤ (scalarListener α n .some).real {.all} := by
+-- below rationality one the reciprocal is bounded: categorical at no level and not in the limit
+theorem inv_scalarListener_some_all_le (hα1 : α < 1) :
+    ((scalarListener α n .some).real {.all})⁻¹ ≤ 3 ^ (1 - α)⁻¹ := by
   have h1 : 0 < 1 - α := sub_pos.2 hα1
-  have hc : ((3 : ℝ) ^ (-(1 - α)⁻¹)) ^ α / 3 = 3 ^ (-(1 - α)⁻¹) := by
-    rw [← Real.rpow_mul (by norm_num), div_eq_iff (by norm_num),
-      ← Real.rpow_add_one (by norm_num)]
+  have hc1 : 1 ≤ ((3 : ℝ) ^ (1 - α)⁻¹) ^ α := by
+    rw [← Real.rpow_mul (by norm_num)]
+    exact Real.one_le_rpow (by norm_num) (by positivity)
+  have hc : 3 * ((3 : ℝ) ^ (1 - α)⁻¹) ^ α = 3 ^ (1 - α)⁻¹ := by
+    rw [← Real.rpow_mul (by norm_num), mul_comm, ← Real.rpow_add_one (by norm_num)]
     congr 1
     field_simp
     ring
   induction n with
   | zero =>
     rw [scalarListener_zero_some_all]
-    calc (3 : ℝ) ^ (-(1 - α)⁻¹) ≤ 3 ^ (-1 : ℝ) :=
-          Real.rpow_le_rpow_of_exponent_le (by norm_num)
-            (neg_le_neg ((one_le_inv₀ h1).2 (by linarith)))
-      _ ≤ 1 / 2 := by rw [Real.rpow_neg_one]; norm_num
+    calc ((1 : ℝ) / 2)⁻¹ ≤ 3 ^ (1 : ℝ) := by norm_num
+      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by norm_num) ((one_le_inv₀ h1).2 (by linarith))
   | succ n ih =>
-    have hp := some_all_pos hα n
-    have hx1 : (scalarListener α n .some).real {.all} ^ α ≤ 1 :=
-      Real.rpow_le_one hp.le (some_all_lt_one hα n).le hα.le
-    rw [scalarListener_succ_some_all hα n]
-    calc (3 : ℝ) ^ (-(1 - α)⁻¹) = ((3 : ℝ) ^ (-(1 - α)⁻¹)) ^ α / 3 := hc.symm
-      _ ≤ (scalarListener α n .some).real {.all} ^ α / 3 :=
-          div_le_div_of_nonneg_right (Real.rpow_le_rpow (by positivity) ih hα.le) (by norm_num)
-      _ ≤ _ := div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
+    rw [inv_scalarListener_succ_some_all hα n]
+    have := Real.rpow_le_rpow (inv_nonneg.2 (some_all_pos hα n).le) ih hα.le
+    linarith
 
 end Specificity
 
