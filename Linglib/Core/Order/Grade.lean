@@ -15,11 +15,13 @@ public import Mathlib.Order.SuccPred.Nat
 
 In an order graded by `ℕ` every element below `a` lies below an element that `a` covers, so the
 grades of the elements below `a` are all the numbers up to the grade of `a`. With a least element,
-the atoms are the elements of grade one.
+the atoms are the elements of grade one. A product of orders graded by `ℕ` is graded by the sum of
+the grades.
 
 ## Main results
 
 * `GradeOrder.isStronglyCoatomic`: an element below `a` lies below one that `a` covers.
+* `Prod.gradeOrderNat`: the grade of a pair is the sum of the grades of its components.
 * `exists_le_grade_eq`: below an element there is an element of each smaller grade.
 * `isAtom_grade_iff`: an element is an atom exactly when its grade is.
 * `Nat.isAtom_iff_eq_one`: the atom of `ℕ` is one.
@@ -40,6 +42,29 @@ instance GradeOrder.isStronglyCoatomic {α : Type*} [Preorder α] [GradeOrder �
         have h₂ : grade ℕ z < grade ℕ a := grade_strictMono hza
         obtain ⟨c, hzc, hca⟩ := ih (grade ℕ a - grade ℕ z) (by omega) z hza rfl
         exact ⟨c, hbz.le.trans hzc, hca⟩
+
+/-- A product of orders graded by `ℕ` is graded by the sum of the grades, each covering step lying
+in one factor. -/
+instance Prod.gradeOrderNat {α β : Type*} [PartialOrder α] [PartialOrder β]
+    [GradeOrder ℕ α] [GradeOrder ℕ β] : GradeOrder ℕ (α × β) where
+  grade p := grade ℕ p.1 + grade ℕ p.2
+  grade_strictMono p q h := by
+    obtain h | h := Prod.lt_iff.1 h
+    · exact add_lt_add_of_lt_of_le (grade_strictMono h.1) (grade_mono h.2)
+    · exact add_lt_add_of_le_of_lt (grade_mono h.1) (grade_strictMono h.2)
+  covBy_grade := by
+    rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ h
+    rw [Order.covBy_iff_add_one_eq]
+    show grade ℕ a₁ + grade ℕ a₂ + 1 = grade ℕ b₁ + grade ℕ b₂
+    obtain ⟨hc, rfl⟩ | ⟨hc, rfl⟩ := Prod.mk_covBy_mk_iff.1 h
+    · have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
+      omega
+    · have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
+      omega
+
+theorem Prod.grade_nat {α β : Type*} [PartialOrder α] [PartialOrder β] [GradeOrder ℕ α]
+    [GradeOrder ℕ β] (p : α × β) : grade ℕ p = grade ℕ p.1 + grade ℕ p.2 :=
+  rfl
 
 variable {α : Type*} [PartialOrder α] [GradeMinOrder ℕ α] {a b : α} {k : ℕ}
 

@@ -71,7 +71,7 @@ instance [∀ b, DecidablePred (· ∈ Q b)] (b : GornAddress) :
   fun a ↦ inferInstanceAs (Decidable (b ~[C[Q b]] a))
 
 /-- More bounding nodes give smaller domains and the same command. -/
-theorem configuration_anti (h : ∀ b, P b ⊆ P' b) (h' : ∀ b, Q b ⊆ Q' b) :
+theorem configuration_anti (h : P ≤ P') (h' : Q ≤ Q') :
     t.configuration P' Q' ≤ t.configuration P Q :=
   ⟨le_rfl, fun b _ ha ↦ upperPolar_anti _ (h b) ha, fun b _ ha ↦ upperPolar_anti _ (h' b) ha⟩
 

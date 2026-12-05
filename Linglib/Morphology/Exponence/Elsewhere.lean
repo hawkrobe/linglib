@@ -83,6 +83,14 @@ theorem exists_isElsewhereWinner (h : ∃ r ∈ v, Applies r c) :
     ∃ r, v.IsElsewhereWinner key c r :=
   (v.finite_toSet.sep _).exists_minimalFor key _ h
 
+/-- Every applicable rule has an Elsewhere winner at least as specific. -/
+theorem exists_isElsewhereWinner_le (hs : s ∈ v) (hsc : Applies s c) :
+    ∃ w, v.IsElsewhereWinner key c w ∧ key w ≤ key s := by
+  obtain ⟨w, hw⟩ := (v.finite_toSet.sep fun t ↦ Applies t c ∧ key t ≤ key s).exists_minimalFor
+    key _ ⟨s, hs, hsc, le_rfl⟩
+  exact ⟨w, ⟨⟨hw.prop.1, hw.prop.2.1⟩, fun t ht htw ↦
+    hw.le_of_le ⟨ht.1, ht.2, htw.trans hw.prop.2.2⟩ htw⟩, hw.prop.2.2⟩
+
 /-! ### The prediction relation -/
 
 /-- `φ` is realized at `c` when some Elsewhere winner carries it. -/

@@ -1,20 +1,41 @@
 module
 
+public import Linglib.Core.Order.Grade
 public import Linglib.Morphology.Exponence.Select
-public import Mathlib.Data.Finset.Grade
+public import Mathlib.Order.Extension.Linear
 
 /-!
 # Rules of the Subset Principle
 
-A rule specified for a bundle of features applies in the contexts extending its bundle, the first
-clause of the Subset Principle, so that where it applies is the principal filter of its bundle.
-Bundles live in any ordered type: a privative decomposition of a paradigm is a map into `Finset K`,
-and of a multidimensional paradigm a map into a product of such orders. Competition selects on a
-score strictly monotone in the specification, Halle's greatest number of features being the grade.
-Any such score selects an Elsewhere winner, so counting refines Kiparsky's inclusion of contexts.
-Over a meet-semilattice with a least element, a triple $x, y, z$ escapes ABA under every
-antihomophonous rule set [exactly when](##forall_realize_eq_iff) $x \sqcap z \le y$ and $y$ lies
-below $x$ or $z$: $y$ sits on the path from $x$ down to $x \sqcap z$ and up to $z$.
+A rule specified for a bundle of features applies in the contexts extending its bundle, so that
+where it applies is the principal filter of its bundle. Bundles live in any ordered type: a
+privative decomposition of a paradigm is a map into `Finset K`, and of a multidimensional paradigm a
+map into a product of such orders. Competition selects on a score strictly monotone in the
+specification, such as the number of features, which is the grade of the bundle.
+
+Contiguity and the exclusion of ABA hold under every score, because selection keeps its choice when
+the competition shrinks around it. Under inclusion of contexts a Pāṇinian rule set realizes more:
+the specification of the rule realized at a context is the greatest specification below it, which
+makes selection a kernel operator, a monotone map $\kappa$ on contexts with $\kappa(c) \le c$ and
+$\kappa(\kappa(c)) = \kappa(c)$. A score that counts features also decides between incomparable
+specifications, and its selection is then not a kernel operator.
+
+## Main definitions
+
+* `SubsetRule`: a bundle of features with an exponent, applying in the contexts above the bundle.
+* `SubsetRule.card`: the number of features of a rule, the grade of its bundle.
+
+## Main results
+
+* `SubsetRule.selectBy_isElsewhereWinner`: selection on a score strictly monotone in the
+  specification returns an Elsewhere winner under inclusion of contexts.
+* `SubsetRule.isContiguous_realize`: an antihomophonous rule set realizes a contiguous paradigm.
+* `SubsetRule.exists_realizes_iff`: a paradigm of finitely many forms is that of a Pāṇinian rule
+  set under inclusion of contexts exactly when it has the fibres of a kernel operator on contexts.
+* `SubsetRule.forall_realize_eq_iff`: over a meet-semilattice with a least element, a triple
+  $x, y, z$ escapes ABA under every antihomophonous rule set without gaps exactly when
+  $x \sqcap z \le y$ and $y$ lies below $x$ or $z$, so that $y$ sits on the path from $x$ down to
+  $x \sqcap z$ and up to $z$.
 
 ## References
 
@@ -24,25 +45,6 @@ below $x$ or $z$: $y$ sits on the path from $x$ down to $x \sqcap z$ and up to $
 -/
 
 @[expose] public section
-
-/-- A product of `ℕ`-graded orders is graded by the sum of the grades, each covering step lying in
-one factor. `[UPSTREAM]` candidate for `Mathlib/Order/Grade.lean`. -/
-instance {α β : Type*} [PartialOrder α] [PartialOrder β] [GradeOrder ℕ α] [GradeOrder ℕ β] :
-    GradeOrder ℕ (α × β) where
-  grade p := grade ℕ p.1 + grade ℕ p.2
-  grade_strictMono p q h := by
-    obtain h | h := Prod.lt_iff.1 h
-    · exact add_lt_add_of_lt_of_le (grade_strictMono h.1) (grade_mono h.2)
-    · exact add_lt_add_of_le_of_lt (grade_mono h.1) (grade_strictMono h.2)
-  covBy_grade := by
-    rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ h
-    rw [Order.covBy_iff_add_one_eq]
-    show grade ℕ a₁ + grade ℕ a₂ + 1 = grade ℕ b₁ + grade ℕ b₂
-    obtain ⟨hc, rfl⟩ | ⟨hc, rfl⟩ := Prod.mk_covBy_mk_iff.1 h
-    · have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
-      omega
-    · have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
-      omega
 
 namespace Morphology
 
@@ -78,6 +80,11 @@ section Preorder
 
 variable [Preorder P] {r s : SubsetRule P E}
 
+theorem applySet_eq_Ici (r : SubsetRule P E) : applySet r = Set.Ici r.features := rfl
+
+theorem monotone_applies (r : SubsetRule P E) : Monotone (Applies r) :=
+  fun _ _ h hr ↦ le_trans hr h
+
 /-- A rule applies in fewer contexts than another exactly when its specification is higher. -/
 theorem applySet_subset_iff : applySet r ⊆ applySet s ↔ s.features ≤ r.features :=
   Set.Ici_subset_Ici
@@ -86,13 +93,19 @@ theorem applySet_ssubset_iff : applySet r ⊂ applySet s ↔ s.features < r.feat
   Set.Ici_ssubset_Ici
 
 variable [DecidableLE P] {α : Type*} [LinearOrder α] {g : P → α}
-  {v : RuleSet (SubsetRule P E)} {c : P} {φ : E}
+  {v : RuleSet (SubsetRule P E)} {c : P}
+
+/-- Selection on a score strictly monotone in the specification returns an Elsewhere winner under
+inclusion of contexts, so counting features refines the Elsewhere Condition of [kiparsky-1973]. -/
+theorem selectBy_isElsewhereWinner (hg : StrictMono g) (h : v.selectBy (g ∘ features) c = some r) :
+    v.IsElsewhereWinner applySet c r :=
+  RuleSet.selectBy_isElsewhereWinner (fun _ _ _ _ hlt ↦ hg (applySet_ssubset_iff.1 hlt)) h
 
 /-- An antihomophonous rule set realizes a contiguous paradigm along the order of bundles, whatever
 the score. -/
 theorem isContiguous_realize {f : SubsetRule P E → α} (hv : v.Antihomophonous) :
     IsContiguous (v.realize f) :=
-  RuleSet.isContiguous_realize_of_monotone hv fun _ _ _ _ h hs ↦ le_trans hs h
+  RuleSet.isContiguous_realize_of_monotone hv fun r _ ↦ monotone_applies r
 
 end Preorder
 
@@ -114,10 +127,15 @@ theorem realize_eq_of_inf_le_of_le (hv : v.Antihomophonous) (hxz : x ⊓ z ≤ y
   (RuleSet.realize_eq_of_applies hv (fun _ _ hx hz ↦ applies_of_inf_le hx hz hxz)
     (fun _ _ hy ↦ le_trans hy hyz) h).symm
 
+theorem realize_ne_of_inf_le_of_le {φ : E} (hv : v.Antihomophonous) (hxz : x ⊓ z ≤ y)
+    (hyz : y ≤ z) (hz : v.realize f z = some φ) (hy : v.realize f y ≠ some φ) :
+    v.realize f x ≠ some φ :=
+  fun hx ↦ hy ((realize_eq_of_inf_le_of_le hv hxz hyz (hx.trans hz.symm)).symm.trans hx)
+
 variable [OrderBot P] {g : P → α}
 
 /-- A rule for `s` beside an elsewhere rule decides on whether the context extends `s`. -/
-private theorem realize_pair (hg : StrictMono g) {s : P} (hs : ⊥ < s) (a b : E) (c : P) :
+theorem realize_pair_bot (hg : StrictMono g) {s : P} (hs : ⊥ < s) (a b : E) (c : P) :
     RuleSet.realize [⟨s, a⟩, ⟨⊥, b⟩] (g ∘ features) c = some (if s ≤ c then a else b) := by
   have hlt : (g ∘ features) (⟨⊥, b⟩ : SubsetRule P E) < (g ∘ features) ⟨s, a⟩ := hg hs
   split_ifs with hc
@@ -132,23 +150,25 @@ private theorem realize_pair (hg : StrictMono g) {s : P} (hs : ⊥ < s) (a b : E
     · exact ⟨fun h ↦ absurd h hc, fun _ _ ↦ trivial⟩
 
 /-- **The ABA characterization.** Under a score strictly monotone in the specification, a triple
-escapes ABA under every antihomophonous rule set exactly when its middle takes in what the outer two
-share and lies below one of them. Failing the first, a rule for `x ⊓ z` beside an elsewhere rule
-realizes ABA; failing the second, a rule for `y` itself does, as a rule for the accusative
-features does under No Case Containment ([christopoulos-zompi-2023]). -/
+escapes ABA under every antihomophonous rule set without gaps exactly when its middle takes in what
+the outer two share and lies below one of them. Failing the first, a rule for `x ⊓ z` beside an
+elsewhere rule realizes ABA; failing the second, a rule for `y` itself does, as a rule for the
+accusative features does under No Case Containment ([christopoulos-zompi-2023]). -/
 theorem forall_realize_eq_iff [Nontrivial E] (hg : StrictMono g) :
     (∀ v : RuleSet (SubsetRule P E), v.Antihomophonous →
+        (∀ c, (v.realize (g ∘ features) c).isSome) →
         v.realize (g ∘ features) x = v.realize (g ∘ features) z →
           v.realize (g ∘ features) x = v.realize (g ∘ features) y) ↔
       x ⊓ z ≤ y ∧ (y ≤ x ∨ y ≤ z) := by
-  refine ⟨fun h ↦ ?_, fun ⟨hxz, hy⟩ v hv he ↦ hy.elim (fun hyx ↦ ?_) fun hyz ↦
+  refine ⟨fun h ↦ ?_, fun ⟨hxz, hy⟩ v hv _ he ↦ hy.elim (fun hyx ↦ ?_) fun hyz ↦
     realize_eq_of_inf_le_of_le hv hxz hyz he⟩
   · obtain ⟨a, b, hab⟩ := exists_pair_ne E
     have key (s : P) (hs : ⊥ < s) (hxz : s ≤ x ↔ s ≤ z) : s ≤ x ↔ s ≤ y := by
       have hanti : RuleSet.Antihomophonous ([⟨s, a⟩, ⟨⊥, b⟩] : RuleSet (SubsetRule P E)) := by
         simp [RuleSet.Antihomophonous, Set.InjOn, hab, hab.symm]
-      have := h _ hanti (by simp only [realize_pair hg hs, hxz])
-      simp only [realize_pair hg hs, Option.some.injEq] at this
+      have := h _ hanti (fun c ↦ by rw [realize_pair_bot hg hs]; rfl)
+        (by simp only [realize_pair_bot hg hs, hxz])
+      simp only [realize_pair_bot hg hs, Option.some.injEq] at this
       split_ifs at this <;> simp_all
     refine ⟨by_contra fun hn ↦ ?_, by_contra fun hn ↦ ?_⟩
     · exact hn ((key _ (bot_lt_iff_ne_bot.2 fun h0 : x ⊓ z = ⊥ ↦ hn (h0 ▸ bot_le))
@@ -160,33 +180,107 @@ theorem forall_realize_eq_iff [Nontrivial E] (hg : StrictMono g) :
 
 end SemilatticeInf
 
-section Prod
+/-! ### Generable paradigms -/
 
-variable {Q α : Type*} [Preorder P] [Preorder Q] [DecidableLE (P × Q)] [LinearOrder α]
-  {v : RuleSet (SubsetRule (P × Q) E)} {f : SubsetRule (P × Q) E → α}
-  {r s : SubsetRule (P × Q) E} {a b : P} {o : Q}
+section Generable
 
-/-- Where two cells differ in one dimension, one below the other, and have different winners, the
-winner of the larger is not below the smaller in that dimension, whatever the other dimensions and
-whatever the score: were it below, it would apply at the smaller cell, and selection would keep it
-there. -/
-theorem not_le_of_selectBy_ne (hab : a ≤ b) (hr : v.selectBy f (a, o) = some r)
-    (hs : v.selectBy f (b, o) = some s) (hne : r ≠ s) : ¬ s.features.1 ≤ a := fun h ↦
-  hne <| Option.some.inj <| hr.symm.trans <| RuleSet.selectBy_eq_some_of_applies
-    (fun _ _ ht ↦ le_trans ht (Prod.mk_le_mk.2 ⟨hab, le_rfl⟩)) hs
-    (Prod.mk_le_mk.2 ⟨h, (RuleSet.selectBy_applies hs : s.features ≤ (b, o)).2⟩)
+variable [PartialOrder P] {p : P → E}
 
-end Prod
+/-- The paradigm of a Pāṇinian rule set under inclusion of contexts has the fibres of a kernel
+operator on contexts, which sends a context to the specification of the rule realized there. -/
+theorem exists_orderHom_of_realizes {v : RuleSet (SubsetRule P E)}
+    (hv : v.Antihomophonous) (hco : v.Coherent applySet) (hP : ∀ c, v.IsPaninian applySet c)
+    (h : ∀ c, v.Realizes applySet c (p c)) :
+    ∃ κ : P →o P, (∀ c, κ c ≤ c) ∧ (∀ c, κ (κ c) = κ c) ∧ ∀ c d, p c = p d ↔ κ c = κ d := by
+  choose r hr hexp using h
+  have hle (c : P) (s : SubsetRule P E) (hs : s ∈ v) (hsc : s.features ≤ c) :
+      s.features ≤ (r c).features := by
+    obtain ⟨w, hw, hws⟩ := RuleSet.exists_isElsewhereWinner_le (key := applySet) hs hsc
+    exact (applySet_subset_iff.1 hws).trans (applySet_subset_iff.1 (hP c (hr c) hw))
+  have hmem (c : P) : r c ∈ v := (hr c).prop.1
+  have hrc (c : P) : (r c).features ≤ c := (hr c).prop.2
+  refine ⟨⟨fun c ↦ (r c).features, fun c d hcd ↦ hle _ _ (hmem _) ((hrc _).trans hcd)⟩, hrc,
+    fun c ↦ (hrc _).antisymm (hle _ _ (hmem _) le_rfl), fun c d ↦ ⟨fun hcd ↦ ?_, fun hcd ↦ ?_⟩⟩
+  · exact congrArg features (hv (hmem c) (hmem d) ((hexp c).trans (hcd.trans (hexp d).symm)))
+  · have hf : (r c).features = (r d).features := hcd
+    rw [← hexp c, ← hexp d]
+    exact hco _ (hmem c) _ (hmem d)
+      ⟨applySet_subset_iff.2 hf.ge, applySet_subset_iff.2 hf.le⟩
 
-section Grade
+variable [DecidableLE P] {α : Type*} [LinearOrder α] {g : P → α}
+
+open Classical in
+/-- A paradigm of finitely many forms with the fibres of a kernel operator on contexts is realized,
+under any score strictly monotone in the specification, by the rules that specify each form for the
+least context showing it. -/
+theorem exists_realize_eq (hg : StrictMono g) (hp : (Set.range p).Finite) (κ : P →o P)
+    (hκle : ∀ c, κ c ≤ c) (hκκ : ∀ c, κ (κ c) = κ c) (hκ : ∀ c d, p c = p d ↔ κ c = κ d) :
+    ∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧ v.Coherent applySet ∧
+      (∀ c, v.IsPaninian applySet c) ∧ ∀ c, v.realize (g ∘ features) c = some (p c) := by
+  rcases isEmpty_or_nonempty P with hP | hP
+  · exact ⟨[], by simp [RuleSet.Antihomophonous, Set.InjOn], by simp [RuleSet.Coherent],
+      fun c ↦ isEmptyElim c, fun c ↦ isEmptyElim c⟩
+  have hκmono {c d : P} (h : κ d ≤ c) : κ d ≤ κ c := hκκ d ▸ κ.monotone h
+  let rule : E → SubsetRule P E := fun e ↦ ⟨κ (Function.invFun p e), e⟩
+  have hinv (e : E) (he : e ∈ hp.toFinset.toList) : p (Function.invFun p e) = e :=
+    Function.invFun_eq (by simpa using he)
+  have hmem (c : P) : rule (p c) ∈ hp.toFinset.toList.map rule :=
+    List.mem_map.2 ⟨p c, by simp, rfl⟩
+  have hfeat (c : P) : (rule (p c)).features = κ c := (hκ _ _).1 (Function.invFun_eq ⟨c, rfl⟩)
+  refine ⟨hp.toFinset.toList.map rule, ?_, ?_, fun c w hw u hu ↦ ?_, fun c ↦ ?_⟩
+  · rintro _ hr _ hs h
+    obtain ⟨e, -, rfl⟩ := List.mem_map.1 hr
+    obtain ⟨e', -, rfl⟩ := List.mem_map.1 hs
+    exact congrArg rule h
+  · rintro _ hr _ hs ⟨h₁, h₂⟩
+    obtain ⟨e, he, rfl⟩ := List.mem_map.1 hr
+    obtain ⟨e', he', rfl⟩ := List.mem_map.1 hs
+    have := (hκ _ _).2 ((applySet_subset_iff.1 h₂).antisymm (applySet_subset_iff.1 h₁))
+    rwa [hinv e he, hinv e' he'] at this
+  · have key (t : SubsetRule P E)
+        (ht : RuleSet.IsElsewhereWinner (hp.toFinset.toList.map rule) applySet c t) :
+        t.features = κ c := by
+      obtain ⟨e, -, rfl⟩ := List.mem_map.1 ht.prop.1
+      refine (hκmono ht.prop.2).antisymm ?_
+      have := ht.le_of_le ⟨hmem c, (hfeat c).trans_le (hκle c)⟩
+        (applySet_subset_iff.2 ((hκmono ht.prop.2).trans (hfeat c).ge))
+      exact (hfeat c).ge.trans (applySet_subset_iff.1 this)
+    exact applySet_subset_iff.2 ((key u hu).trans (key w hw).symm).le
+  · refine RuleSet.realize_eq_of_forall_le (hmem c) ((hfeat c).trans_le (hκle c))
+      (fun s hs hsc ↦ ?_) fun s hs hsc hgs ↦ ?_
+    · obtain ⟨e, -, rfl⟩ := List.mem_map.1 hs
+      exact hg.monotone ((hκmono hsc).trans (hfeat c).ge)
+    · obtain ⟨e, he, rfl⟩ := List.mem_map.1 hs
+      have hle : κ (Function.invFun p e) ≤ κ c := hκmono hsc
+      have : κ (Function.invFun p e) = κ c :=
+        hle.eq_of_not_lt fun hlt ↦ (hg hlt).ne (hgs.trans (congrArg g (hfeat c)))
+      exact (hinv e he).symm.trans ((hκ _ _).2 this)
+
+omit [DecidableLE P] in
+/-- **Generability.** A paradigm of finitely many forms is the paradigm of a Pāṇinian rule set
+under inclusion of contexts exactly when it has the fibres of a kernel operator on contexts: each
+form has a least context, and the least contexts below a context lie below the least context of its
+form. -/
+theorem exists_realizes_iff (hp : (Set.range p).Finite) :
+    (∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧ v.Coherent applySet ∧
+        (∀ c, v.IsPaninian applySet c) ∧ ∀ c, v.Realizes applySet c (p c)) ↔
+      ∃ κ : P →o P, (∀ c, κ c ≤ c) ∧ (∀ c, κ (κ c) = κ c) ∧ ∀ c d, p c = p d ↔ κ c = κ d := by
+  refine ⟨fun ⟨v, hv, hco, hP, h⟩ ↦ exists_orderHom_of_realizes hv hco hP h,
+    fun ⟨κ, hκle, hκκ, hκ⟩ ↦ ?_⟩
+  classical
+  have hlin : StrictMono (toLinearExtension : P → LinearExtension P) := fun a b hab ↦
+    lt_of_le_of_ne (toLinearExtension.monotone hab.le) fun h ↦ hab.ne h
+  obtain ⟨v, hv, hco, hP, h⟩ := exists_realize_eq hlin hp κ hκle hκκ hκ
+  exact ⟨v, hv, hco, hP, fun c ↦ RuleSet.realize_realizes
+    (fun _ _ _ _ hlt ↦ hlin (applySet_ssubset_iff.1 hlt)) (h c)⟩
+
+end Generable
 
 /-- The number of features a rule is specified for, the score of the competition in which "only
 the rule specified for the greatest number of features applies" ([christopoulos-zompi-2023]'s
 (1b), after [halle-1997]). It is the grade of the bundle: `Finset.card` over one dimension, and over
 several the sum across them. -/
 abbrev card [Preorder P] [GradeOrder ℕ P] : SubsetRule P E → ℕ := grade ℕ ∘ features
-
-end Grade
 
 end SubsetRule
 

@@ -109,20 +109,8 @@ joined at question and conditional and at indirect negation and comparative.
                       (5) conditional — (8) comparative — (9) free choice
 ```
 -/
-def implicationalMap : SimpleGraph HaspelmathFunction :=
+abbrev implicationalMap : SimpleGraph HaspelmathFunction :=
   .fromEdgeSet ↑mapEdges
-
-instance : DecidableRel implicationalMap.Adj := fun f g ↦
-  inferInstanceAs (Decidable (s(f, g) ∈ (↑mapEdges : Set (Sym2 HaspelmathFunction)) ∧ f ≠ g))
-
-@[simp]
-theorem implicationalMap_adj {f g : HaspelmathFunction} :
-    implicationalMap.Adj f g ↔ s(f, g) ∈ mapEdges ∧ f ≠ g := by
-  rw [implicationalMap, SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
-
-/-- The ten pairs of `mapEdges` are exactly the map's edges: none is a loop and none repeats. -/
-theorem edgeFinset_implicationalMap : implicationalMap.edgeFinset = mapEdges := by
-  decide
 
 /-! ### The specificity functions -/
 
@@ -144,8 +132,6 @@ namespace SpecificityFunction
 
 instance : LinearOrder SpecificityFunction :=
   LinearOrder.lift' SpecificityFunction.ctorIdx (by decide)
-
-instance : LocallyFiniteOrder SpecificityFunction := Fintype.toLocallyFiniteOrder
 
 /-- A set of specificity functions is an interval exactly when it does not have the two ends
 without the middle. -/

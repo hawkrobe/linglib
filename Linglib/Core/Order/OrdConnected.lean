@@ -226,6 +226,23 @@ theorem isContiguous_iff_exists_monotone (p : ι → F) :
 
 end LinearOrder
 
+/-- Over a linear order with no infinite ascending chain, a contiguous map has the kernel of a
+closure operator, which sends an index to the greatest index with the same value. -/
+theorem IsContiguous.exists_closureOperator {ι F : Type*} [LinearOrder ι] [WellFoundedGT ι]
+    {p : ι → F} (hp : IsContiguous p) :
+    ∃ k : ClosureOperator ι, ∀ i j, p i = p j ↔ k i = k j := by
+  choose k hle hmax using fun i ↦ exists_maximal_ge_of_wellFoundedGT (p · = p i) i rfl
+  have hk (i : ι) : p (k i) = p i := (hmax i).prop
+  have hge (i j : ι) (h : p j = p i) : j ≤ k i :=
+    (le_total j (k i)).elim id fun hkj ↦ (hmax i).le_of_ge h hkj
+  have hker (i j : ι) : p i = p j ↔ k i = k j :=
+    ⟨fun h ↦ (hge j _ ((hk i).trans h)).antisymm (hge i _ ((hk j).trans h.symm)),
+      fun h ↦ (hk i).symm.trans ((congrArg p h).trans (hk j))⟩
+  refine ⟨.mk' k (fun i j hij ↦ ?_) hle fun i ↦ ((hker _ _).1 (hk i)).le, hker⟩
+  rcases le_total j (k i) with h | h
+  · exact ((hker i j).1 (hp hij h (hk i).symm)).le
+  · exact h.trans (hle j)
+
 /-- A block of copies of `a` before a contiguous list that does not contain `a` is contiguous. -/
 theorem List.isContiguous_get_replicate_append {α : Type*} {a : α} {L : List α} (n : ℕ)
     (hL : IsContiguous L.get) (ha : a ∉ L) : IsContiguous (List.replicate n a ++ L).get := by
