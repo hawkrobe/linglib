@@ -229,13 +229,18 @@ theorem not_isTelic_of_cum [SemilatticeSup β] {precedes : β → β → Prop}
     (hp : precedes e' e'') : ¬ IsTelic precedes s :=
   fun hT ↦ (isTelic_iff.mp hT (hP he he') he' le_sup_right (h''.trans le_sup_left)).right hp
 
+theorem not_isTelic_of_precedes [PartialOrder β] {precedes : β → β → Prop}
+    [IsStrictOrder β precedes] {s : Set β} {e e' e'' : β} (he : e ∈ s) (he' : e' ∈ s)
+    (h' : e' ≤ e) (h'' : e'' ≤ e) (hp : precedes e' e'') : ¬ IsTelic precedes s :=
+  fun hT ↦ (isTelic_iff.mp hT he he' h' h'').right hp
+
 /-- A divisive predicate true of an event with a part preceding another part is not telic, as
 the divisive reference of activities makes them atelic ([champollion-krifka-2016]). -/
 theorem not_isTelic_of_div [PartialOrder β] {precedes : β → β → Prop}
     [IsStrictOrder β precedes] {s : Set β}
     (hP : DIV s) {e e' e'' : β} (he : e ∈ s) (h' : e' ≤ e) (h'' : e'' ≤ e)
     (hp : precedes e' e'') : ¬ IsTelic precedes s :=
-  fun hT ↦ (isTelic_iff.mp hT he (hP h' he) h' h'').right hp
+  not_isTelic_of_precedes he (hP h' he) h' h'' hp
 
 end InitialFinal
 

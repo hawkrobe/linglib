@@ -1,53 +1,52 @@
 module
 
 public import Linglib.Data.Examples.Snyder2026
-public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Set.Card
 public import Linglib.Semantics.Reference.Iota
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.Composition.Sorts
+public import Mathlib.Data.Set.List
 
 /-!
 # Snyder (2026): Numbers as Kinds
 
 Polymorphic Contextualism takes the lexical meaning of *two* to be an atomic predicate, true of
-whatever falls under the kind TWO, whether a numeral token, a subkind such as the two of the
-naturals, or TWO itself, and derives every other meaning by type-shifting. Its rivals start from a
-numeral (Substantivalism) or from a cardinality predicate (Adjectivalism). The three are derivation
-maps through the type-shifters CARD, PM, A, NOM, IOTA and IDENT, each of which [composes to the type
-of the function it derives](##analyses_well_typed), and only Contextualism [reaches the token, kind
-and taxonomic uses](##contextualism_strictly_extends). The numeral is the definite of the lexical
-predicate among the atoms a context makes salient. A close appositive whose modifier names a number
-system [refers to the subkind of that system](##subkind_mem_iota_lex_inter_system), appositives
-naming different systems [refer to different subkinds](##ne_of_mem_iota_lex_inter_system), so that
-both answers to Benacerraf's question can be true, and with no system in play [nothing is referred
-to](##iota_lex_inter_range_subkind_eq_none).
+whatever falls under the kind TWO: a numeral token, a subkind such as the two of the naturals, or
+TWO itself. The numeral is the definite of that predicate among the atoms a context makes salient,
+and a close appositive *the N two* is the definite of its intersection with the noun. Its rivals
+give the numeral one referent in every context, a number for Substantivalism and a nominalized
+cardinality predicate for Adjectivalism, and build the close appositive from the identity
+predicate of that referent.
+
+A close appositive built on a numeral with one referent refers to that referent whatever its
+noun, so *the natural number two* and *the real number two* corefer, and so do *the von Neumann
+ordinal two* and *the Zermelo ordinal two*. On the lexical predicate a close appositive whose noun
+names a number system refers to the subkind of that system, appositives naming different systems
+refer to different subkinds, so that both answers to Benacerraf's question can be true, and with
+several subkinds salient and no system named the numeral has no referent.
+
+A count is the number of atoms of the lexical predicate that a context makes salient. With the
+tokens on a board salient it is the number of tokens that fall under the kind, and with the
+subkinds they instantiate salient it is the number of those subkinds, so *how many twos are in the
+equation* has the answers three and one.
 
 ## Implementation notes
 
-* Types are the fragment e, ⟨e,t⟩ and ⟨⟨e,t⟩,t⟩; PM is monadic, its second predicate supplied
-  by the syntax. Rothstein's schematic equation is a meta-level identification and not a
-  type-shifter, so the adjectivalist numeral is the nominalized cardinality predicate with the
-  equation read off it.
-* In the contextualist diagram the token, kind and taxonomic uses (76h), (76j) and (76f) are
-  the lexical predicate itself, applied to tokens or kinds, and the numeral, kind-referring
-  and token-referring uses (76e), (76i) and (76g) are IOTA over it; the taxonomic use is
-  predicate-typed, the others entity-typed.
 * The atoms are the tokens, subkinds and kinds of any three types, with a map `inst` from a
   token to the subkind it instantiates and a map `sup` from a subkind to its kind. A context is
-  the set of atoms it makes salient, and the definite of (16) and (74) is `iota`, undefined when
-  no atom or several are salient.
-* The partitions of section 4.3, of tokens by the number they represent and of numbers by their
-  system, are the kernels of `inst` and of the system map. On the board a number is a pair of a
-  system and a value, so a system and a kind determine a subkind.
-* The colour words of the conclusion are the same theorems at other types, the shades of red in
-  place of the subkinds of TWO.
-
-## TODO
-
-* The derivation maps transcribe the paper's diagrams, and the rivals' gaps are read off them.
-  Deriving the gaps from the context-invariant referent the rivals assign to the numeral is not
-  done.
+  the set of atoms it makes salient, and the definite is `iota`, undefined when no atom or several
+  are salient.
+* The partitions of tokens by the number they represent and of numbers by their system are the
+  kernels of `inst` and of the system map. On the board a number is a pair of a system and a
+  value, so a system and a kind determine a subkind.
+* The rivals' close appositive is stated for any referent, so one theorem covers the number of
+  Substantivalism and the nominalized cardinality predicate of Adjectivalism.
+* A board is the list of what its marks represent; a token is a position in the list and
+  instantiates the entry there. The equation of (25) and (85) has one number system in play, so
+  each of its numbers is its own kind.
+* The count theorems give a correct answer under one choice of atoms and do not say that the
+  answers are the only ones.
+* The cardinal uses, which every account derives from a number by the same shifts, and the
+  specificational sentences are not formalized.
 
 ## References
 
@@ -62,132 +61,23 @@ to](##iota_lex_inter_range_subkind_eq_none).
 
 namespace Snyder2026
 
-open Interpreter
+/-! ### Numerals with one referent (section 3.1) -/
 
-/-! ### The three polymorphic analyses and the semantic functions -/
+section Invariant
 
-/-- The three polymorphic analyses: the lexical meaning of *two* is a numeral (5), a
-cardinality predicate (9), or an atomic predicate over relativized atoms (73). -/
-inductive PolymorphicAnalysis
-  | substantivalism | adjectivalism | contextualism
-  deriving DecidableEq
+variable {E : Type*} {N₁ N₂ : Set E} {n a a₁ a₂ : E}
 
-/-- The lexical type of *two* under each analysis. -/
-def PolymorphicAnalysis.lexicalType : PolymorphicAnalysis → Ty Base
-  | .substantivalism => .e
-  | .adjectivalism => .et
-  | .contextualism => .et
+/-- The close appositive *the N₁ two* of (18), built from the identity predicate of the numeral's
+referent `n`, refers to `n` if to anything. -/
+theorem eq_of_mem_iota_inter_singleton (h : a ∈ iota (N₁ ∩ {n})) : a = n :=
+  (mem_iota.1 h).1.2
 
-/-- The semantic functions of *two*: the six of (1) and the token, kind and taxonomic uses of
-(76g) to (76j). -/
-inductive SemanticFunction
-  | predicative | attributive | quantificational | specificational | numeral | closeAppositive
-  | tokenRef | tokenPredicate | kindRef | taxonomic
-  deriving DecidableEq
+-- (19), (20): *the natural number two* and *the real number two* corefer
+theorem eq_of_mem_iota_inter_singleton_of_mem_iota_inter_singleton
+    (h₁ : a₁ ∈ iota (N₁ ∩ {n})) (h₂ : a₂ ∈ iota (N₂ ∩ {n})) : a₁ = a₂ :=
+  (eq_of_mem_iota_inter_singleton h₁).trans (eq_of_mem_iota_inter_singleton h₂).symm
 
-/-- The type at which each function is used. -/
-def SemanticFunction.targetType : SemanticFunction → Ty Base
-  | .predicative | .attributive | .tokenPredicate | .taxonomic => .et
-  | .quantificational => .ett
-  | .specificational | .numeral | .closeAppositive | .tokenRef | .kindRef => .e
-
-/-- The label of a function in the example rows. -/
-def SemanticFunction.label : SemanticFunction → String
-  | .predicative => "predicative"
-  | .attributive => "attributive"
-  | .quantificational => "quantificational"
-  | .specificational => "specificational"
-  | .numeral => "numeral"
-  | .closeAppositive => "closeAppositive"
-  | .tokenRef => "tokenRef"
-  | .tokenPredicate => "tokenPredicate"
-  | .kindRef => "kindRef"
-  | .taxonomic => "taxonomic"
-
-/-- The type-shifters of the diagrams: CARD (6a), Predicate Modification (7a), A (8a), NOM
-(10a), IOTA (74a) and IDENT (17a). -/
-inductive Operator
-  | card | pm | a | nom | iota | ident
-  deriving DecidableEq
-
-/-- The input type of a type-shifter. -/
-def Operator.input : Operator → Ty Base
-  | .card | .ident => .e
-  | .pm | .a | .nom | .iota => .et
-
-/-- The output type of a type-shifter. -/
-def Operator.output : Operator → Ty Base
-  | .card | .pm | .ident => .et
-  | .a => .ett
-  | .nom | .iota => .e
-
-/-- The type a chain of type-shifters reaches from a type, if each composes with the last. -/
-def wellTyped (τ : Ty Base) (ops : List Operator) : Option (Ty Base) :=
-  ops.foldlM (fun τ op ↦ if τ = op.input then some op.output else none) τ
-
-/-- The derivation map of each analysis, the diagrams of sections 2 and 5: the chain of
-type-shifters from the lexical meaning to a function, or none where the analysis does not
-derive it. Substantivalism derives the cardinal uses by CARD and the close appositive by IDENT
-and IOTA; Adjectivalism nominalizes the cardinality predicate for the numeral and passes
-through it for the close appositive; Contextualism reaches the numeral, kind and token
-references by IOTA, the taxonomic and token predications by the lexical predicate itself, the
-cardinal uses through the numeral, and the close appositive by PM with *number* and IOTA (87). -/
-def PolymorphicAnalysis.path : PolymorphicAnalysis → SemanticFunction → Option (List Operator)
-  | .substantivalism, .numeral => some []
-  | .substantivalism, .predicative => some [.card]
-  | .substantivalism, .attributive => some [.card, .pm]
-  | .substantivalism, .quantificational => some [.card, .a]
-  | .substantivalism, .specificational => some [.card, .nom]
-  | .substantivalism, .closeAppositive => some [.ident, .iota]
-  | .substantivalism, _ => none
-  | .adjectivalism, .predicative => some []
-  | .adjectivalism, .attributive => some [.pm]
-  | .adjectivalism, .quantificational => some [.a]
-  | .adjectivalism, .specificational => some [.nom]
-  | .adjectivalism, .numeral => some [.nom]
-  | .adjectivalism, .closeAppositive => some [.nom, .ident, .iota]
-  | .adjectivalism, _ => none
-  | .contextualism, .taxonomic => some []
-  | .contextualism, .tokenPredicate => some []
-  | .contextualism, .numeral => some [.iota]
-  | .contextualism, .kindRef => some [.iota]
-  | .contextualism, .tokenRef => some [.iota]
-  | .contextualism, .predicative => some [.iota, .card]
-  | .contextualism, .attributive => some [.iota, .card, .pm]
-  | .contextualism, .quantificational => some [.iota, .card, .a]
-  | .contextualism, .specificational => some [.iota, .card, .nom]
-  | .contextualism, .closeAppositive => some [.pm, .iota]
-
-/-- An analysis covers a function when it derives it. -/
-def PolymorphicAnalysis.Covers (a : PolymorphicAnalysis) (sf : SemanticFunction) : Prop :=
-  (a.path sf).isSome
-
-instance (a : PolymorphicAnalysis) (sf : SemanticFunction) : Decidable (a.Covers sf) :=
-  inferInstanceAs (Decidable (_ = true))
-
-theorem analyses_well_typed (a : PolymorphicAnalysis) (sf : SemanticFunction) :
-    ∀ ops ∈ a.path sf, wellTyped a.lexicalType ops = some sf.targetType := by
-  cases a <;> cases sf <;> decide
-
-theorem contextualism_covers_all (sf : SemanticFunction) :
-    PolymorphicAnalysis.contextualism.Covers sf := by
-  cases sf <;> decide
-
-theorem substantivalism_gap :
-    ∀ sf ∈ [SemanticFunction.tokenRef, .tokenPredicate, .kindRef, .taxonomic],
-      ¬ PolymorphicAnalysis.substantivalism.Covers sf := by
-  decide
-
-theorem adjectivalism_gap :
-    ∀ sf ∈ [SemanticFunction.tokenRef, .tokenPredicate, .kindRef, .taxonomic],
-      ¬ PolymorphicAnalysis.adjectivalism.Covers sf := by
-  decide
-
-theorem contextualism_strictly_extends (a : PolymorphicAnalysis) :
-    (∀ sf, a.Covers sf → PolymorphicAnalysis.contextualism.Covers sf) ∧
-      (a ≠ .contextualism → ∃ sf, PolymorphicAnalysis.contextualism.Covers sf ∧ ¬ a.Covers sf) :=
-  ⟨fun sf _ ↦ contextualism_covers_all sf, fun h ↦ ⟨.taxonomic, contextualism_covers_all _,
-    by cases a <;> first | exact absurd rfl h | decide⟩⟩
+end Invariant
 
 /-! ### Numbers as kinds (sections 4 and 5) -/
 
@@ -268,6 +158,22 @@ theorem ncard_image_inst_eq_one {X : Set T} (hX : X.Nonempty)
   Set.ncard_eq_one.2 ⟨inst a, Set.eq_singleton_iff_unique_mem.2
     ⟨⟨a, ha, rfl⟩, by rintro _ ⟨x, hx, rfl⟩; exact h x hx a ha⟩⟩
 
+/-! ### Counting (sections 4.2 and 5.1) -/
+
+theorem ncard_lex_inter_image_token (X : Set T) :
+    (lex inst sup v ∩ Atom.token '' X).ncard = (X ∩ (sup ∘ inst) ⁻¹' {v}).ncard := by
+  have : lex inst sup v ∩ Atom.token '' X = Atom.token '' (X ∩ (sup ∘ inst) ⁻¹' {v}) := by
+    ext a
+    cases a <;> simp [lex, Atom.kindOf, and_comm]
+  rw [this, Set.ncard_image_of_injective _ fun _ _ h ↦ Atom.token.inj h]
+
+theorem ncard_lex_inter_image_subkind (M : Set N) :
+    (lex inst sup v ∩ Atom.subkind '' M).ncard = (M ∩ sup ⁻¹' {v}).ncard := by
+  have : lex inst sup v ∩ Atom.subkind '' M = Atom.subkind '' (M ∩ sup ⁻¹' {v}) := by
+    ext a
+    cases a <;> simp [lex, Atom.kindOf, and_comm]
+  rw [this, Set.ncard_image_of_injective _ fun _ _ h ↦ Atom.subkind.inj h]
+
 end Kinds
 
 /-! ### The numbers of the board (section 4.3) -/
@@ -288,10 +194,65 @@ theorem subkind_mem_iota_lex_inter_system_board (s : MathSystem) :
       iota (lex Prod.fst Prod.snd Value.two ∩ Atom.subkind '' (Prod.fst ⁻¹' {s})) :=
   subkind_mem_iota_lex_inter_system Prod.fst Prod.snd Prod.fst (fun _ _ h ↦ h) (s, Value.two)
 
+/-! ### The boards of (25), (68) and (85) -/
+
+/-- The numerals of the equation `2 × (3 + 5) = (2 × 3) + (2 × 5)`, in order. -/
+def equation : List ℕ := [2, 3, 5, 2, 3, 2, 5]
+
+/-- The board of (68): two natural ones, a rational and a real one, a natural two, two rational
+twos and a real two. -/
+def board : List (MathSystem × Value) :=
+  [(.nat, .one), (.nat, .one), (.rat, .one), (.real, .one),
+    (.nat, .two), (.rat, .two), (.rat, .two), (.real, .two)]
+
+theorem ncard_range_get_equation : (Set.range equation.get).ncard = 3 := by
+  rw [Set.range_list_get, ← List.coe_toFinset, Set.ncard_coe_finset]
+  decide
+
+theorem ncard_range_get_board : (Set.range board.get).ncard = 6 := by
+  rw [Set.range_list_get, ← List.coe_toFinset, Set.ncard_coe_finset]
+  decide
+
+theorem ncard_lex_inter_range_token_equation :
+    (lex equation.get id 2 ∩ Set.range Atom.token).ncard = 3 := by
+  have : (Set.univ ∩ (id ∘ equation.get) ⁻¹' {2} : Set (Fin equation.length)) =
+      ↑(Finset.univ.filter fun i ↦ equation.get i = 2) := by
+    ext i
+    simp
+  rw [← Set.image_univ, ncard_lex_inter_image_token, this, Set.ncard_coe_finset]
+  decide
+
+theorem ncard_lex_inter_image_subkind_equation :
+    (lex equation.get id 2 ∩ Atom.subkind '' Set.range equation.get).ncard = 1 := by
+  have : ({x | x ∈ equation} ∩ id ⁻¹' {2} : Set ℕ) = {2} := by
+    ext x
+    simp [equation]
+  rw [ncard_lex_inter_image_subkind, Set.range_list_get, this, Set.ncard_singleton]
+
 /-! ### The examples -/
 
-theorem functions_attested (sf : SemanticFunction) :
-    ∃ ex ∈ Examples.all, ex.feature? "function" = some sf.label := by
-  cases sf <;> decide
+-- (25)
+theorem count_numbers_equation :
+    Examples.ex_25b.nat? "count" = some (Nat.card (Fin equation.length)) ∧
+      Examples.ex_25c.nat? "count" = some (Set.range equation.get).ncard := by
+  rw [Nat.card_fin, ncard_range_get_equation]
+  decide
+
+-- (68)
+theorem count_numbers_board :
+    Examples.ex_68b.nat? "count" = some (Nat.card (Fin board.length)) ∧
+      Examples.ex_68c.nat? "count" = some (Set.range board.get).ncard := by
+  rw [Nat.card_fin, ncard_range_get_board]
+  decide
+
+/-- (85): the twos in the equation are three with its tokens salient and one with the numbers
+they represent salient. -/
+theorem count_twos_equation :
+    Examples.ex_85b.nat? "count" =
+        some (lex equation.get id 2 ∩ Set.range Atom.token).ncard ∧
+      Examples.ex_85c.nat? "count" =
+        some (lex equation.get id 2 ∩ Atom.subkind '' Set.range equation.get).ncard := by
+  rw [ncard_lex_inter_range_token_equation, ncard_lex_inter_image_subkind_equation]
+  decide
 
 end Snyder2026

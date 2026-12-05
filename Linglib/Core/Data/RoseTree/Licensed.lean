@@ -111,22 +111,22 @@ theorem Licensed.of_isSubtree {s t : RoseTree α} (ht : t.Licensed R) (hs : IsSu
     s.Licensed R :=
   fun r hr ↦ ht r (hr.trans hs)
 
-theorem Licensed.of_getElem? {t s : RoseTree α} (ht : t.Licensed R) {p : List ℕ}
+theorem Licensed.of_getElem? {t s : RoseTree α} (ht : t.Licensed R) {p : GornAddress}
     (hs : t[p]? = some s) : s.Licensed R :=
   ht.of_isSubtree (isSubtree_iff_exists_getElem?.mpr ⟨p, hs⟩)
 
 /-- Replacing a subtree by a licensed tree with the same root value keeps a tree licensed. -/
-theorem Licensed.replaceAt {t s new : RoseTree α} (ht : t.Licensed R) {p : List ℕ}
+theorem Licensed.replaceAt {t s new : RoseTree α} (ht : t.Licensed R) {p : GornAddress}
     (hs : t[p]? = some s) (hnew : new.Licensed R) (hv : new.value = s.value) :
     (t.replaceAt p new).Licensed R := by
   induction p generalizing t with
-  | nil => rw [replaceAt_nil]; exact hnew
-  | cons i p ih =>
-    obtain ⟨c, hc, hcs⟩ := getElem?_cons_eq_some_iff.mp hs
+  | one => rw [replaceAt_one]; exact hnew
+  | of_mul i p ih =>
+    obtain ⟨c, hc, hcs⟩ := getElem?_of_mul_eq_some_iff.mp hs
     cases t with
     | node a cs =>
       rw [children_node] at hc
-      rw [replaceAt_cons_of_getElem? (by simpa using hc), value_node, children_node]
+      rw [replaceAt_of_mul_of_getElem? (by simpa using hc), value_node, children_node]
       have hval : (c.replaceAt p new).value = c.value := value_replaceAt hcs hv
       refine licensed_node_iff.mpr ⟨?_, fun d hd ↦ ?_⟩
       · obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp hc

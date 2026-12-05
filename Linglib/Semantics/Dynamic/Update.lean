@@ -4,6 +4,7 @@ public import Linglib.Core.Algebra.AntidomainMonoid.Test
 import Linglib.Core.Data.Set.Lattice.Order
 public import Linglib.Core.Relation.SetRel
 public import Linglib.Core.Data.Set.Functor
+import Linglib.Core.Order.BooleanAlgebra
 public import Mathlib.Tactic.TypeStar
 public import Mathlib.Tactic.ByContra
 public import Mathlib.Tactic.Use
@@ -50,6 +51,10 @@ inspects the state as a whole, as *might* does, need not be among them.
 * `CCP.isClassical_iff_up_down_eq`, `CCP.exists_eq_image_test_iff`: the classical transformers are
   exactly the static ones, `up` of their own content and the
   images of tests; `CCP.might_not_isDistributive` separates.
+* `CCP.isClassical_iff_isEliminative_and_map_union`: an eliminative transformer is classical once
+  it preserves binary unions.
+* `Update.isEliminative_image_iff`: the image of an update is eliminative exactly when the update
+  is a test.
 
 ## Implementation notes
 
@@ -693,9 +698,13 @@ predicate logic does the reverse ([groenendijk-stokhof-1990], §4).
 theorem CCP.up_eq_image_test (C : Condition S) : CCP.up C = (test C).image :=
   funext fun σ ↦ (image_test C σ).symm
 
+/-- The image of an update is eliminative exactly when the update is a test. -/
+theorem Update.isEliminative_image_iff : CCP.IsEliminative R.image ↔ IsTest R :=
+  image_le_id_iff
+
 theorem Update.image_test_isEliminative (C : Condition S) :
     CCP.IsEliminative (test C).image :=
-  CCP.up_eq_image_test C ▸ (CCP.isClassical_up C).1
+  isEliminative_image_iff.2 (isTest_test C)
 
 /-- A context change potential is the image of a test exactly when it is classical. -/
 theorem CCP.exists_eq_image_test_iff {φ : CCP S} :
@@ -714,6 +723,17 @@ theorem CCP.isClassical_iff_up_down_eq {φ : CCP S} :
       obtain ⟨C, rfl⟩ := exists_eq_image_test_iff.mpr h
       rw [← up_eq_image_test, down_up],
     fun h ↦ h ▸ CCP.isClassical_up _⟩
+
+/-- A context change potential is classical exactly when it is eliminative and preserves binary
+unions, so that among eliminative potentials finite additivity already gives distributivity. -/
+theorem CCP.isClassical_iff_isEliminative_and_map_union {φ : CCP S} :
+    CCP.IsClassical φ ↔ CCP.IsEliminative φ ∧ ∀ s t, φ (s ∪ t) = φ s ∪ φ t := by
+  refine ⟨fun h ↦ ⟨h.1, fun s t ↦ ?_⟩, fun h ↦ ?_⟩
+  · rw [← isClassical_iff_up_down_eq.1 h]
+    exact Set.union_inter_distrib_right s t _
+  · have key : φ = CCP.up (φ Set.univ) :=
+      funext fun s ↦ (forall_eq_map_top_inf_iff.2 h s).trans (Set.inter_comm _ _)
+    exact key ▸ CCP.isClassical_up _
 
 end RelationalBridge
 

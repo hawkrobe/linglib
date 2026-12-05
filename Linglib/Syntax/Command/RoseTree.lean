@@ -54,13 +54,8 @@ open RoseTree
 theorem mem_commandRelation_iff_inits (P : Set GornAddress) (a b : GornAddress) :
     a ~[C[P]] b ↔
       ∀ x ∈ a.inits, x ≠ a → x ∈ P → x ≤ b := by
-  constructor
-  · intro h x hx hne hP
-    obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hx
-    exact h hP (lt_of_le_of_ne (GornAddress.le_def.mpr ((List.mem_inits _ _).mp hl)) hne)
-  · intro h x hP hxa
-    exact h x (List.mem_map.mpr
-      ⟨x.toList, (List.mem_inits _ _).mpr (GornAddress.le_def.mp hxa.le), rfl⟩) hxa.ne hP
+  exact ⟨fun h x hx hne hP ↦ h hP (lt_of_le_of_ne (GornAddress.mem_inits.1 hx) hne),
+    fun h x hP hxa ↦ h x (GornAddress.mem_inits.2 hxa.le) hxa.ne hP⟩
 
 instance (P : Set GornAddress) [DecidablePred (· ∈ P)] (a b : GornAddress) :
     Decidable (a ~[C[P]] b) :=
@@ -88,7 +83,7 @@ reading of [reinhart-1976]'s "first branching node", and the generators of c-com
 def branching (t : RoseTree β) : Set GornAddress := positionsWhere (fun s ↦ 2 ≤ s.arity) t
 
 theorem mem_branching {t : RoseTree β} {p : GornAddress} :
-    p ∈ t.branching ↔ ∃ s ∈ t[p.toList]?, 2 ≤ s.arity := Iff.rfl
+    p ∈ t.branching ↔ ∃ s ∈ t[p]?, 2 ≤ s.arity := Iff.rfl
 
 instance (t : RoseTree β) : DecidablePred (· ∈ t.branching) :=
   inferInstanceAs (DecidablePred (· ∈ positionsWhere _ t))
@@ -98,7 +93,7 @@ positions with at least two children. -/
 theorem isBranching_iff_mem_branching {t : RoseTree β} (p : t.Positions) :
     IsBranching p ↔ p.val ∈ t.branching := by
   have hv : ∀ i < p.subtree.arity, p.val * .of i ∈ t.validPaths := fun i hi ↦
-    mem_validPaths_append_singleton_iff.2 ⟨_, p.getElem?_eq, hi⟩
+    mul_of_mem_validPaths.2 ⟨_, p.getElem?_eq, hi⟩
   rw [mem_branching, p.getElem?_eq]
   simp only [Option.mem_def, Option.some.injEq, exists_eq_left']
   constructor
@@ -188,17 +183,15 @@ variable {t s : RoseTree β} {p q : GornAddress} {i j : ℕ}
 
 theorem mul_mem_branching_iff (h : t[p]? = some s) {x : GornAddress} :
     p * x ∈ t.branching ↔ x ∈ s.branching := by
-  rw [getElem?_gornAddress] at h
-  simp [mem_branching, getElem?_append, h]
+  simp [mem_branching, getElem?_mul, h]
 
 /-- C-command between two positions of a subtree is c-command in the tree. -/
 theorem cCommands_mul_iff (h : t[p]? = some s) {a b : GornAddress} :
     t.CCommands (p * a) (p * b) ↔ s.CCommands a b := by
   have hf : ∀ a, ∀ y < GornAddress.mulLeft p a, y ∈ Set.range (GornAddress.mulLeft p) ∨
       y ∈ lowerBounds (Set.range (GornAddress.mulLeft p)) := fun a y hy ↦ by
-    rcases GornAddress.le_mul_iff.1 hy.le with hyp | ⟨q, -, rfl⟩
-    · exact .inr fun _ ⟨z, hz⟩ ↦ hz ▸ hyp.trans (GornAddress.le_mul_right p z)
-    · exact .inl ⟨q, rfl⟩
+    rw [GornAddress.range_mulLeft, lowerBounds_Ici]
+    exact (IsForestOrder.le_total_of_le_of_le (GornAddress.le_mul_right p a) hy.le).imp id id
   rw [CCommands, CCommands, ← GornAddress.mulLeft_apply, ← GornAddress.mulLeft_apply,
     ← commands_preimage_iff _ hf]
   congr! 1
@@ -235,18 +228,17 @@ end Subtree
 /-- In a binary node a daughter c-commands exactly the positions below its sister. -/
 theorem cCommands_iff_sister_le {t s : RoseTree β} {m q : GornAddress} {i : ℕ}
     (hm : t[m]? = some s) (hs : s.arity = 2) (hi : i < 2) (hq : q ∈ t.validPaths) :
-    t.CCommands (m * .of i) q ↔ (m * .of i).sister ≤ q := by
+    t.CCommands (m * .of i) q ↔ m * .of (1 - i) ≤ q := by
   have hb : (m * .of i).parent ∈ t.branching := by
     rw [GornAddress.parent_mul_of]
     exact mem_branching.2 ⟨s, hm, hs.ge⟩
   rw [cCommands_iff_parent_lt (ne_bot_of_gt (GornAddress.lt_mul_of m i)) hb,
-    GornAddress.parent_mul_of, GornAddress.sister_mul_of]
+    GornAddress.parent_mul_of]
   constructor
   · rintro ⟨hlt, hnl⟩
     obtain ⟨e, hme, heq⟩ := exists_covBy_le_of_lt hlt
     obtain ⟨j, rfl⟩ := GornAddress.covBy_iff.1 hme
-    obtain ⟨s', hs', hj⟩ := mem_validPaths_append_singleton_iff.1 (validPaths_prefix_closed hq heq)
-    rw [getElem?_gornAddress] at hm
+    obtain ⟨s', hs', hj⟩ := mul_of_mem_validPaths.1 (validPaths_prefix_closed hq heq)
     obtain rfl : s = s' := Option.some.inj (hm.symm.trans hs')
     have hji : j ≠ i := fun h ↦ hnl (h ▸ heq)
     rw [arity] at hs

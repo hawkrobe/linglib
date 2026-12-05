@@ -223,6 +223,84 @@ def ex_98 : Datum :=
     readings := []
     paperFeatures := [("function", "tokenRef")] }
 
-def all : List Datum := [ex_1a, ex_1b, ex_1c, ex_1d, ex_1e, ex_1f, ex_4a, ex_4b, ex_20a, ex_20b, ex_76g, ex_76h, ex_83, ex_94a, ex_94b, ex_98]
+def ex_25b : Datum :=
+  { id := "snyder2026_25b"
+    source := ⟨"snyder-2026", "(25b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Seven: 2 occurs three times, 3 occurs twice, ..."
+    glossedTokens := []
+    context := "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (25a): How many numbers are in the equation on the board?"
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("count", "7"), ("atoms", "token")] }
+
+def ex_25c : Datum :=
+  { id := "snyder2026_25c"
+    source := ⟨"snyder-2026", "(25c)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Three: the numbers 2, 3, and 5."
+    glossedTokens := []
+    context := "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (25a): How many numbers are in the equation on the board?"
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("count", "3"), ("atoms", "type")] }
+
+def ex_68b : Datum :=
+  { id := "snyder2026_68b"
+    source := ⟨"snyder-2026", "(68b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Eight: the natural number one occurs twice, ..."
+    glossedTokens := []
+    context := "On the board is written: \"1 1 1/1 1.000 2 2/1 2/1 2.000\", the fractions stacked and the decimals with a bar over the zeros. (68a): How many numbers are on the board?"
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("count", "8"), ("atoms", "token")] }
+
+def ex_68c : Datum :=
+  { id := "snyder2026_68c"
+    source := ⟨"snyder-2026", "(68c)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Six: the natural number one, the rational number one, ..."
+    glossedTokens := []
+    context := "On the board is written: \"1 1 1/1 1.000 2 2/1 2/1 2.000\", the fractions stacked and the decimals with a bar over the zeros. (68a): How many numbers are on the board?"
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("count", "6"), ("atoms", "type")] }
+
+def ex_85b : Datum :=
+  { id := "snyder2026_85b"
+    source := ⟨"snyder-2026", "(85b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Three: one on the left side of the equality, ..."
+    glossedTokens := []
+    context := "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (85a): How many twos are in the equation on the board?"
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("count", "3"), ("atoms", "token")] }
+
+def ex_85c : Datum :=
+  { id := "snyder2026_85c"
+    source := ⟨"snyder-2026", "(85c)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "One: the same number is multiplied three times."
+    glossedTokens := []
+    context := "On the blackboard is written: \"2 × (3 + 5) = (2 × 3) + (2 × 5)\". (85a): How many twos are in the equation on the board?"
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("count", "1"), ("atoms", "type")] }
+
+def all : List Datum := [ex_1a, ex_1b, ex_1c, ex_1d, ex_1e, ex_1f, ex_4a, ex_4b, ex_20a, ex_20b, ex_76g, ex_76h, ex_83, ex_94a, ex_94b, ex_98, ex_25b, ex_25c, ex_68b, ex_68c, ex_85b, ex_85c]
 
 end Snyder2026.Examples

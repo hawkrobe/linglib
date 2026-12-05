@@ -101,11 +101,11 @@ def context (L : Shell W) : RoseTree.Context (Label Cat W) :=
 @[simp] theorem plug_context (L : Shell W) (x : Tree Cat W) : L.context.plug x = L.over x := by
   rcases L with ⟨c, s, h, _ | d⟩ <;> rfl
 
-theorem path_context (L : Shell W) : L.context.path = L.compPos.toList := by
+theorem path_context (L : Shell W) : L.context.path = L.compPos := by
   rcases L with ⟨c, s, h, _ | d⟩ <;> rfl
 
 theorem getElem?_compPos (L : Shell W) (x : Tree Cat W) : (L.over x)[L.compPos]? = some x := by
-  rw [← plug_context, RoseTree.getElem?_gornAddress, ← path_context]
+  rw [← plug_context, ← path_context]
   exact RoseTree.Context.getElem?_plug_path _ _
 
 theorem one_mem_branching (L : Shell W) (x : Tree Cat W) :
@@ -199,7 +199,7 @@ theorem getElem?_pos (x : Tree Cat W) (ls : List (Shell W)) (k : ℕ) :
     (stack ls x)[pos ls k]? = some (stack (ls.drop k) x) := by
   have h : stack ls x = (stackContext (ls.take k)).plug (stack (ls.drop k) x) := by
     rw [plug_stackContext, ← stack_append, List.take_append_drop]
-  rw [h, RoseTree.getElem?_gornAddress]
+  rw [h]
   exact RoseTree.Context.getElem?_plug_path _ _
 
 theorem stack_drop (x : Tree Cat W) (hk : k < ls.length) :
@@ -287,8 +287,7 @@ def argEmbedding (ls : List (Shell W)) (x : Tree Cat W) :
 theorem getElem?_specPos (x : Tree Cat W) (hk : k < ls.length) :
     (stack ls x)[specPos ls k]? = some ls[k].spec := by
   have := getElem?_pos x ls k
-  simp only [RoseTree.getElem?_gornAddress] at this ⊢
-  simp [RoseTree.getElem?_append, this, stack_drop x hk, Shell.over]
+  simp [specPos, RoseTree.getElem?_mul, this, stack_drop x hk, Shell.over]
 
 theorem cCommands_specPos_adjunctPos (x : Tree Cat W) (hk : k < ls.length) :
     (stack ls x).CCommands (specPos ls k) (adjunctPos ls k) ∧
@@ -316,8 +315,7 @@ theorem getElem?_headPos (x : Tree Cat W) (hk : k < ls.length) :
   have h₁ := getElem?_pos x ls k
   have h₂ := ls[k].getElem?_barPos_mul_of_zero (stack (ls.drop (k + 1)) x)
   rw [headPos_eq hk, mul_assoc]
-  simp only [RoseTree.getElem?_gornAddress] at h₁ h₂ ⊢
-  simp only [GornAddress.toList_mul, RoseTree.getElem?_append] at h₂ ⊢
+  simp only [RoseTree.getElem?_mul] at h₂ ⊢
   simpa [h₁, stack_drop x hk] using h₂
 
 theorem pos_le_pos (hij : i ≤ j) (hj : j ≤ ls.length) : pos ls i ≤ pos ls j := by

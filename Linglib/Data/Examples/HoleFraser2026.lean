@@ -56,6 +56,45 @@ def ex_19 : Datum :=
     readings := []
     paperFeatures := [("alternant", "nonBase"), ("content", "abundance"), ("response", "denial")] }
 
+def ex_27a : Datum :=
+  { id := "holefraser2026_27a"
+    source := ⟨"hole-fraser-2026", "(27a)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Ants are flat-out crawling on the sidewalk!"
+    glossedTokens := []
+    context := ""
+    judgment := .unacceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("alternant", "base"), ("modifier", "extreme degree")] }
+
+def ex_27b : Datum :=
+  { id := "holefraser2026_27b"
+    source := ⟨"hole-fraser-2026", "(27b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "The sidewalk is flat-out crawling with ants!"
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("alternant", "nonBase"), ("modifier", "extreme degree")] }
+
+def ex_30a : Datum :=
+  { id := "holefraser2026_30a"
+    source := ⟨"hole-fraser-2026", "(30a)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Fische schwammen heute nur so im Teich!"
+    glossedTokens := []
+    context := "There are normally a few fish swimming in the pond."
+    judgment := .unacceptable
+    contrasts := [("Fische schwammen heute im Teich!", .acceptable)]
+    readings := []
+    paperFeatures := [("alternant", "base"), ("modifier", "nur so")] }
+
 def ex_30b : Datum :=
   { id := "holefraser2026_30b"
     source := ⟨"hole-fraser-2026", "(30b)"⟩
@@ -68,6 +107,32 @@ def ex_30b : Datum :=
     contrasts := [("Der Teich schwamm heute nur so vor Fischen!", .acceptable)]
     readings := []
     paperFeatures := [("alternant", "nonBase"), ("diagnostic", "nur so")] }
+
+def ex_30b_nurSo : Datum :=
+  { id := "holefraser2026_30b_nurSo"
+    source := ⟨"hole-fraser-2026", "(30b)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Der Teich schwamm heute nur so vor Fischen!"
+    glossedTokens := []
+    context := "There are normally a few fish swimming in the pond."
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("alternant", "nonBase"), ("modifier", "nur so")] }
+
+def ex_31a : Datum :=
+  { id := "holefraser2026_31a"
+    source := ⟨"hole-fraser-2026", "(31a)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Kakerlaken krabbelten heute nur so im Gleisbett!"
+    glossedTokens := []
+    context := "There are normally a few cockroaches crawling on the underground tracks."
+    judgment := .unacceptable
+    contrasts := [("Kakerlaken krabbelten heute im Gleisbett!", .acceptable)]
+    readings := []
+    paperFeatures := [("alternant", "base"), ("modifier", "nur so")] }
 
 def ex_31b : Datum :=
   { id := "holefraser2026_31b"
@@ -82,6 +147,32 @@ def ex_31b : Datum :=
     readings := []
     paperFeatures := [("alternant", "nonBase"), ("diagnostic", "nur so")] }
 
+def ex_31b_nurSo : Datum :=
+  { id := "holefraser2026_31b_nurSo"
+    source := ⟨"hole-fraser-2026", "(31b)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Das Gleisbett krabbelte heute nur so vor Kakerlaken!"
+    glossedTokens := []
+    context := "There are normally a few cockroaches crawling on the underground tracks."
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("alternant", "nonBase"), ("modifier", "nur so")] }
+
+def ex_32a : Datum :=
+  { id := "holefraser2026_32a"
+    source := ⟨"hole-fraser-2026", "(32a)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Maschinen haben heute wie immer in der Werkshalle nur so gesummt."
+    glossedTokens := []
+    context := "There's usually a subdued sound of industriousness in the factory."
+    judgment := .unacceptable
+    contrasts := [("Maschinen haben heute wie immer in der Werkshalle gesummt.", .acceptable)]
+    readings := []
+    paperFeatures := [("alternant", "base"), ("modifier", "nur so")] }
+
 def ex_32b : Datum :=
   { id := "holefraser2026_32b"
     source := ⟨"hole-fraser-2026", "(32b)"⟩
@@ -94,6 +185,45 @@ def ex_32b : Datum :=
     contrasts := [("Die Werkshalle hat heute vor Maschinen nur so gesummt!", .acceptable)]
     readings := []
     paperFeatures := [("alternant", "nonBase"), ("diagnostic", "nur so")] }
+
+def ex_32b_nurSo : Datum :=
+  { id := "holefraser2026_32b_nurSo"
+    source := ⟨"hole-fraser-2026", "(32b)"⟩
+    reportedIn := none
+    language := "stan1295"
+    primaryText := "Die Werkshalle hat heute vor Maschinen nur so gesummt!"
+    glossedTokens := []
+    context := "There's usually a subdued sound of industriousness in the factory."
+    judgment := .acceptable
+    contrasts := []
+    readings := []
+    paperFeatures := [("alternant", "nonBase"), ("modifier", "nur so")] }
+
+def ex_35a : Datum :=
+  { id := "holefraser2026_35a"
+    source := ⟨"hole-fraser-2026", "(35a)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Today 3 ducks were no less than swimming in the pond."
+    glossedTokens := []
+    context := "Usually there are some ducks in this pond."
+    judgment := .unacceptable
+    contrasts := [("Today 3 ducks were swimming in the pond.", .acceptable)]
+    readings := []
+    paperFeatures := [("alternant", "base"), ("modifier", "no less than")] }
+
+def ex_35b : Datum :=
+  { id := "holefraser2026_35b"
+    source := ⟨"hole-fraser-2026", "(35b)"⟩
+    reportedIn := none
+    language := "stan1293"
+    primaryText := "Today the pond was no less than swimming with ducks."
+    glossedTokens := []
+    context := ""
+    judgment := .acceptable
+    contrasts := [("Today the pond was swimming with ducks.", .acceptable)]
+    readings := []
+    paperFeatures := [("alternant", "nonBase"), ("modifier", "no less than")] }
 
 def ex_38a : Datum :=
   { id := "holefraser2026_38a"
@@ -641,7 +771,7 @@ def ex_60b : Datum :=
     readings := []
     paperFeatures := [("alternant", "nonBase"), ("projection", "prospective aspect")] }
 
-def all : List Datum := [ex_17, ex_18, ex_19, ex_30b, ex_31b, ex_32b, ex_38a, ex_38b, ex_39a, ex_39b, ex_40a, ex_40b, ex_45B_mirativity, ex_45Bprime_mirativity, ex_45B_scalarity, ex_45Bprime_scalarity, ex_46B_mirativity, ex_46Bprime_mirativity, ex_46B_scalarity, ex_46Bprime_scalarity, ex_47B_mirativity, ex_47Bprime_mirativity, ex_47B_scalarity, ex_47Bprime_scalarity, ex_49a, ex_49b, ex_50a, ex_50b, ex_51a, ex_51b, ex_52a, ex_52b, ex_53a, ex_53b, ex_54a, ex_54b, ex_55a, ex_55b, ex_56a, ex_56b, ex_57a, ex_57b, ex_58a, ex_58b, ex_59a, ex_59b, ex_60a, ex_60b]
+def all : List Datum := [ex_17, ex_18, ex_19, ex_27a, ex_27b, ex_30a, ex_30b, ex_30b_nurSo, ex_31a, ex_31b, ex_31b_nurSo, ex_32a, ex_32b, ex_32b_nurSo, ex_35a, ex_35b, ex_38a, ex_38b, ex_39a, ex_39b, ex_40a, ex_40b, ex_45B_mirativity, ex_45Bprime_mirativity, ex_45B_scalarity, ex_45Bprime_scalarity, ex_46B_mirativity, ex_46Bprime_mirativity, ex_46B_scalarity, ex_46Bprime_scalarity, ex_47B_mirativity, ex_47Bprime_mirativity, ex_47B_scalarity, ex_47Bprime_scalarity, ex_49a, ex_49b, ex_50a, ex_50b, ex_51a, ex_51b, ex_52a, ex_52b, ex_53a, ex_53b, ex_54a, ex_54b, ex_55a, ex_55b, ex_56a, ex_56b, ex_57a, ex_57b, ex_58a, ex_58b, ex_59a, ex_59b, ex_60a, ex_60b]
 
 /-- The two alternants. -/
 inductive Alternant where
@@ -680,5 +810,51 @@ inductive Response where
 /-- The value a row records under `response`. -/
 def response (e : Datum) : Option Response :=
   e.parse? "response" [("denial", .denial), ("wait a minute", .waitAMinute)]
+
+/-- A modifier that asks for an unusually high degree, added to the alternant. -/
+inductive Modifier where
+  /-- extreme degree: An extreme degree modifier, *flat-out*, *outright*, *full-on*. -/
+  | extremeDegree
+  /-- nur so: German *nur so*. -/
+  | nurSo
+  /-- no less than: *no less than* in its litotes use. -/
+  | noLessThan
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `modifier`. -/
+def modifier (e : Datum) : Option Modifier :=
+  e.parse? "modifier" [("extreme degree", .extremeDegree), ("nur so", .nurSo), ("no less than", .noLessThan)]
+
+/-- The projection the paper names for the adverb a gerund row tests. -/
+inductive Projection where
+  /-- speech-act: Speech-act adverbs, *frankly*. -/
+  | speechAct
+  /-- evaluation: Adverbs of evaluation, *fortunately*. -/
+  | evaluation
+  /-- mirativity: Mirative adverbs, *surprisingly*. -/
+  | mirativity
+  /-- epistemic modality: Epistemic adverbs, *certainly*. -/
+  | epistemicModality
+  /-- scalar evaluation: Scalar *just*. -/
+  | scalarEvaluation
+  /-- deictic tense: Adverbs of deictic tense, *once*. -/
+  | deicticTense
+  /-- habitual aspect: Habitual adverbs, *habitually*. -/
+  | habitualAspect
+  /-- continuative aspect I: Continuative adverbs, *still*. -/
+  | continuativeAspectI
+  /-- durative aspect: Durative adverbs, *briefly*. -/
+  | durativeAspect
+  /-- prospective aspect: Prospective adverbs, *almost*. -/
+  | prospectiveAspect
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `projection`. -/
+def projection (e : Datum) : Option Projection :=
+  e.parse? "projection" [("speech-act", .speechAct), ("evaluation", .evaluation), ("mirativity", .mirativity),
+    ("epistemic modality", .epistemicModality), ("scalar evaluation", .scalarEvaluation),
+    ("deictic tense", .deicticTense), ("habitual aspect", .habitualAspect),
+    ("continuative aspect I", .continuativeAspectI), ("durative aspect", .durativeAspect),
+    ("prospective aspect", .prospectiveAspect)]
 
 end HoleFraser2026.Examples

@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Modification.Image
+public import Linglib.Core.Relation.SetRel
+public import Linglib.Semantics.Modification.Basic
 public import Linglib.Semantics.Polarity.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.UpperLower.Closure
@@ -143,7 +144,7 @@ theorem modifier_eq : (Comparison.eq.modifier : Modifier (Set α)) = id :=
 
 theorem isExtensive_modifier_iff [Nonempty α] (c : Comparison) :
     Modifier.IsExtensive (c.modifier : Modifier (Set α)) ↔ ¬ c.IsStrict := by
-  rw [modifier, Modifier.isExtensive_image_iff]
+  rw [modifier, Modifier.isExtensive_iff_id_le, SetRel.id_le_image_iff]
   exact ⟨fun h ↦ (c.self_mem_interval_iff (Classical.arbitrary α)).1 (h.refl _),
     fun h ↦ ⟨fun n ↦ (c.self_mem_interval_iff n).2 h⟩⟩
 

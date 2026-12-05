@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.BooleanAlgebra
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.BooleanAlgebra.Basic
@@ -188,12 +189,7 @@ end SemilatticeInf
 /-- Over a Boolean algebra a modifier is intersective exactly when it is subsective and
 distributes over joins, so that a gray cat or dog is a gray cat or a gray dog. -/
 theorem isIntersective_iff_isSubsective_and_map_sup [BooleanAlgebra α] {m : Modifier α} :
-    IsIntersective m ↔ IsSubsective m ∧ ∀ x y, m (x ⊔ y) = m x ⊔ m y := by
-  refine ⟨fun h ↦ ⟨h.isSubsective, fun x y ↦ ?_⟩,
-    fun ⟨hs, hm⟩ ↦ isIntersective_iff_forall_eq_map_top_inf.2 fun x ↦ ?_⟩
-  · obtain ⟨q, hq⟩ := h
-    simp only [hq, inf_sup_left]
-  · rw [← sup_compl_eq_top (x := x), hm, inf_sup_right, inf_eq_left.2 (hs x),
-      (disjoint_compl_left.mono_left (hs xᶜ)).eq_bot, sup_bot_eq]
+    IsIntersective m ↔ IsSubsective m ∧ ∀ x y, m (x ⊔ y) = m x ⊔ m y :=
+  isIntersective_iff_forall_eq_map_top_inf.trans forall_eq_map_top_inf_iff
 
 end Modifier

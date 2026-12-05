@@ -175,21 +175,21 @@ end SyntacticObject
 nothing for a specifier and looks for the head in the right daughter, takes a left leaf that
 selects for the head, and otherwise looks in the right daughter. This is the head path it
 assigns. -/
-def conventionHeadPos? : PlanarSyntacticObject TokenLeaf → Option (List ℕ)
-  | .of _ => some []
+def conventionHeadPos? : PlanarSyntacticObject TokenLeaf → Option GornAddress
+  | .of _ => some 1
   | .mul (.of tok) r =>
-      if tok.item.sel = [] then (conventionHeadPos? r).map (1 :: ·) else some [0]
-  | .mul _ r => (conventionHeadPos? r).map (1 :: ·)
+      if tok.item.sel = [] then (conventionHeadPos? r).map (.of 1 * ·) else some (.of 0)
+  | .mul _ r => (conventionHeadPos? r).map (.of 1 * ·)
 
 /-- The head daughter of a planar object is the daughter that projects under raising, and where
 neither does, the first step of the drawing convention's head path. -/
 def headIndex? (s : PlanarSyntacticObject TokenLeaf) : Option ℕ :=
-  headDaughter SyntacticObject.RaisingProjects s <|> (conventionHeadPos? s).bind List.head?
+  headDaughter SyntacticObject.RaisingProjects s <|> (conventionHeadPos? s).bind (·.toList.head?)
 
 /-- The head daughters under [marcolli-chomsky-berwick-2025]'s raising head, extended by the
 drawing convention where an object has no raising head: the head daughter of the planar object at
 each address, `none` off the object. -/
-def HeadDaughter.raising : HeadDaughter TokenLeaf := fun t q ↦ (t.subAt? q.toList).bind headIndex?
+def HeadDaughter.raising : HeadDaughter TokenLeaf := fun t q ↦ (t.subAt? q).bind headIndex?
 
 /-- Where a Merge has a raising head, its head daughter carries it. -/
 theorem exists_headIndex?_of_raisingHead {l r : PlanarSyntacticObject TokenLeaf}

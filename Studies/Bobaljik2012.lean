@@ -244,12 +244,12 @@ theorem cat_spine (m : ℕ) : ∀ j, (spine m j).cat = m + j
   | _ + 1 => rfl
 
 theorem getElem?_spine {m j i : ℕ} (h : i ≤ j) :
-    (spine m j)[List.replicate i 1]? = some (spine m (j - i)) := by
+    (spine m j)[(⟨List.replicate i 1⟩ : GornAddress)]? = some (spine m (j - i)) := by
   induction i generalizing j with
-  | zero => simp
+  | zero => simp [GornAddress.mk_nil]
   | succ i ih =>
     obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-    rw [List.replicate_succ, RoseTree.getElem?_cons]
+    rw [List.replicate_succ, GornAddress.mk_cons, RoseTree.getElem?_of_mul]
     simpa [spine] using ih (j := j) (by omega)
 
 theorem not_isHead_spine (m j : ℕ) : ¬ (spine m j).IsHead := by
@@ -257,8 +257,7 @@ theorem not_isHead_spine (m j : ℕ) : ¬ (spine m j).IsHead := by
 
 theorem isHeadAt_spine_word (m j : ℕ) :
     IsHeadAt (spine m j) ⟨List.replicate j 1 ++ [0]⟩ := fun s hs ↦ by
-  rw [RoseTree.getElem?_gornAddress, RoseTree.getElem?_append, getElem?_spine le_rfl,
-    Nat.sub_self] at hs
+  rw [GornAddress.mk_append, RoseTree.getElem?_mul, getElem?_spine le_rfl, Nat.sub_self] at hs
   cases hs
   exact isHead_word m
 
@@ -272,14 +271,14 @@ theorem mayCondition_spine_iff {m j k : ℕ} (hk : 0 < k) (hkj : k ≤ m + j) :
     obtain ⟨l, i, rfl, rfl⟩ : ∃ l i, j = l + (i + 1) ∧ k = m + i + 1 :=
       ⟨m + j - k, k - m - 1, by omega, by omega⟩
     have hl : m + (l + (i + 1)) - (m + i + 1) = l := by omega
-    have hmother : (spine m (l + (i + 1)))[List.replicate l 1]? =
+    have hmother : (spine m (l + (i + 1)))[(⟨List.replicate l 1⟩ : GornAddress)]? =
         some (Tree.node (m + i + 1) [Tree.terminal (m + i + 1) (), spine m i] : Tree ℕ Unit) := by
       rw [getElem?_spine (by omega), show l + (i + 1) - l = i + 1 by omega]
       rfl
     have hp := mayCondition_iff.mp h ⟨List.replicate l 1 ++ [1]⟩ ?_ ?_
     · refine hp.elim (fun hh ↦ ?_) fun hmax ↦ hmax ?_
       · refine not_isHead_spine m i (hh _ ?_)
-        rw [RoseTree.getElem?_gornAddress, RoseTree.getElem?_append, hmother]
+        rw [GornAddress.mk_append, RoseTree.getElem?_mul, hmother]
         rfl
       · refine isMaximalCategory_append_singleton _ _ (m := ⟨_⟩) ?_ ?_
         · simp [IsSegmentAt, RoseTree.mem_positionsWhere, hmother, Tree.Label.IsSegment]

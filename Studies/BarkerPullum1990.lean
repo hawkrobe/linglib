@@ -79,11 +79,8 @@ theorem treePath_isTree :
     (∀ a : GornAddress, ⊥ ≤ a) ∧ IsStrictOrder GornAddress GornAddress.Precedes ∧
       (∀ a b : GornAddress, (a ≤ b ∨ b ≤ a) ↔ ¬ (a.Precedes b ∨ b.Precedes a)) ∧
       ∀ ⦃a b c d : GornAddress⦄, a.Precedes b → a ≤ c → b ≤ d → c.Precedes d := by
-  refine ⟨fun _ ↦ bot_le, inferInstance, fun a b ↦ ⟨?_, fun h ↦ ?_⟩, fun _ _ _ _ h ↦ h.mono⟩
-  · rintro (h | h) (hp | hp)
-    exacts [hp.not_le h, hp.not_ge h, hp.not_ge h, hp.not_le h]
-  · rcases GornAddress.Precedes.trichotomy a b with h' | h' | h' | h'
-    exacts [.inl h', .inr h', absurd (.inl h') h, absurd (.inr h') h]
+  refine ⟨fun _ ↦ bot_le, inferInstance, fun a b ↦ ?_, fun _ _ _ _ h ↦ h.mono⟩
+  rw [GornAddress.precedes_or_precedes_iff, IncompRel, ← not_or, not_not]
 
 -- The ancestors of a position are linearly ordered: the Connected Ancestor Condition of
 -- Definition 15, under which command relations obey Constituency.

@@ -52,16 +52,16 @@ variable {C W : Type*}
 
 /-- Quantifier Raising of the constituent at `p`: it adjoins to the tree, leaving a trace of index
 `n` that a binder of the same index abstracts over. -/
-def raise (n : ℕ) (p : List ℕ) (t : Tree C W) : Tree C W :=
+def raise (n : ℕ) (p : GornAddress) (t : Tree C W) : Tree C W :=
   match t[p]? with
   | some a => adjoin t.cat [a, bind n t.cat (t.replaceAt p (trace n (Tree.cat a)))]
   | none => t
 
-theorem raise_of_getElem? {t a : Tree C W} {p : List ℕ} (h : t[p]? = some a) (n : ℕ) :
+theorem raise_of_getElem? {t a : Tree C W} {p : GornAddress} (h : t[p]? = some a) (n : ℕ) :
     t.raise n p = adjoin t.cat [a, bind n t.cat (t.replaceAt p (trace n (Tree.cat a)))] := by
   simp [raise, h]
 
-theorem raise_of_getElem?_eq_none {t : Tree C W} {p : List ℕ} (h : t[p]? = none) (n : ℕ) :
+theorem raise_of_getElem?_eq_none {t : Tree C W} {p : GornAddress} (h : t[p]? = none) (n : ℕ) :
     t.raise n p = t := by
   simp [raise, h]
 
@@ -71,13 +71,13 @@ def raiseOf [DecidableEq C] [DecidableEq W] (t : Tree C W) (n : ℕ) (a : Tree C
   | some p => t.raise n p
   | none => t
 
-theorem raiseOf_of_addressOf? [DecidableEq C] [DecidableEq W] {t a : Tree C W} {p : List ℕ}
+theorem raiseOf_of_addressOf? [DecidableEq C] [DecidableEq W] {t a : Tree C W} {p : GornAddress}
     (h : t.addressOf? a = some p) (n : ℕ) : t.raiseOf n a = t.raise n p := by
   simp [raiseOf, h]
 
 /-- Raising permutes the terminals: the raised constituent is fronted and nothing is added or
 lost. -/
-theorem terminals_raise_perm (n : ℕ) (p : List ℕ) (t : Tree C W) :
+theorem terminals_raise_perm (n : ℕ) (p : GornAddress) (t : Tree C W) :
     (t.raise n p).terminals.Perm t.terminals := by
   rcases h : t[p]? with _ | a
   · rw [raise_of_getElem?_eq_none h]
@@ -92,7 +92,7 @@ theorem terminals_raise_perm (n : ℕ) (p : List ℕ) (t : Tree C W) :
     rw [this, List.append_nil, List.append_assoc]
     exact List.perm_append_comm_assoc _ _ _
 
-theorem yield_raise_perm (n : ℕ) (p : List ℕ) (t : Tree C W) :
+theorem yield_raise_perm (n : ℕ) (p : GornAddress) (t : Tree C W) :
     (t.raise n p).yield.Perm t.yield :=
   (terminals_raise_perm n p t).map _
 
@@ -104,25 +104,25 @@ step of raising is restricted by the islands it would cross, and the unrestricte
 
 /-- The constituent at `p` passes no island of `I` on its way to the edge of `t`: no subtree
 properly between the root and the constituent is an island for it. -/
-def PassesNoIsland (I : Tree C W → Tree C W → Prop) (t : Tree C W) (p : List ℕ) : Prop :=
-  ∀ a ∈ t[p]?, ∀ k < p.length, 0 < k → ∀ b ∈ t[p.take k]?, ¬ I a b
+def PassesNoIsland (I : Tree C W → Tree C W → Prop) (t : Tree C W) (p : GornAddress) : Prop :=
+  ∀ a ∈ t[p]?, ∀ k < p.depth, 0 < k → ∀ b ∈ t[p.take k]?, ¬ I a b
 
 instance (I : Tree C W → Tree C W → Prop) [∀ a b, Decidable (I a b)] (t : Tree C W)
-    (p : List ℕ) : Decidable (t.PassesNoIsland I p) := by
+    (p : GornAddress) : Decidable (t.PassesNoIsland I p) := by
   unfold PassesNoIsland; infer_instance
 
-@[simp] theorem passesNoIsland_bot (t : Tree C W) (p : List ℕ) : t.PassesNoIsland ⊥ p :=
+@[simp] theorem passesNoIsland_bot (t : Tree C W) (p : GornAddress) : t.PassesNoIsland ⊥ p :=
   fun _ _ _ _ _ _ _ h ↦ h
 
 /-- With more islands, fewer constituents pass. -/
 theorem PassesNoIsland.mono {I I' : Tree C W → Tree C W → Prop} (h : I ≤ I') {t : Tree C W}
-    {p : List ℕ} (hp : t.PassesNoIsland I' p) : t.PassesNoIsland I p :=
+    {p : GornAddress} (hp : t.PassesNoIsland I' p) : t.PassesNoIsland I p :=
   fun a ha k hk hk' b hb hI ↦ hp a ha k hk hk' b hb (h a b hI)
 
 /-- One step of covert movement under the islands `I`: a constituent of a subtree raises to that
 subtree's edge, passing no island. -/
 inductive Raises (I : Tree C W → Tree C W → Prop) : Tree C W → Tree C W → Prop
-  | intro {t s a : Tree C W} {q p : List ℕ} (n : ℕ) : t[q]? = some s → s[p]? = some a →
+  | intro {t s a : Tree C W} {q p : GornAddress} (n : ℕ) : t[q]? = some s → s[p]? = some a →
       s.PassesNoIsland I p → Raises I t (t.replaceAt q (s.raise n p))
 
 /-- `t'` is a logical form of `t` under the islands `I` when covert movement derives it. -/
@@ -132,9 +132,9 @@ def IsLogicalForm (I : Tree C W → Tree C W → Prop) : Tree C W → Tree C W �
 variable {I I' : Tree C W → Tree C W → Prop}
 
 /-- Raising to the edge of the whole tree is a step. -/
-theorem raises_raise {t a : Tree C W} {p : List ℕ} (h : t[p]? = some a)
+theorem raises_raise {t a : Tree C W} {p : GornAddress} (h : t[p]? = some a)
     (hI : t.PassesNoIsland I p) (n : ℕ) : Raises I t (t.raise n p) :=
-  .intro (q := []) n rfl h hI
+  .intro (q := 1) n rfl h hI
 
 theorem Raises.mono (h : I ≤ I') {t t' : Tree C W} (ht : Raises I' t t') : Raises I t t' := by
   cases ht with | intro n hq hp hI => exact .intro n hq hp (hI.mono h)
@@ -148,13 +148,13 @@ namespace IsLogicalForm
   Relation.ReflTransGen.trans h h'
 
 /-- A tree with a constituent raised to its edge is a logical form of it. -/
-protected theorem raise {t t' a : Tree C W} {p : List ℕ} (h : IsLogicalForm I t t')
+protected theorem raise {t t' a : Tree C W} {p : GornAddress} (h : IsLogicalForm I t t')
     (ha : t'[p]? = some a) (hI : t'.PassesNoIsland I p) (n : ℕ) :
     IsLogicalForm I t (t'.raise n p) :=
   .tail h (raises_raise ha hI n)
 
 /-- A tree with a given constituent raised to its edge is a logical form of it. -/
-protected theorem raiseOf [DecidableEq C] [DecidableEq W] {t t' a : Tree C W} {p : List ℕ}
+protected theorem raiseOf [DecidableEq C] [DecidableEq W] {t t' a : Tree C W} {p : GornAddress}
     (h : IsLogicalForm I t t') (ha : t'.addressOf? a = some p) (hI : t'.PassesNoIsland I p)
     (n : ℕ) : IsLogicalForm I t (t'.raiseOf n a) := by
   rw [raiseOf_of_addressOf? ha]

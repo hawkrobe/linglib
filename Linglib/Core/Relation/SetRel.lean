@@ -78,6 +78,17 @@ theorem preimage_le_preimage_iff : R₁.preimage ≤ R₂.preimage ↔ R₁ ⊆ 
   (image_le_image_iff (R₁ := R₁.inv) (R₂ := R₂.inv)).trans
     ⟨fun h ↦ by simpa using inv_mono h, inv_mono⟩
 
+private theorem image_id_eq : (SetRel.id : SetRel α α).image = id := funext SetRel.image_id
+
+/-- The image of a relation contains every set exactly when the relation is reflexive. -/
+theorem id_le_image_iff {R : SetRel α α} : id ≤ R.image ↔ R.IsRefl := by
+  rw [← id_subset_iff, ← image_le_image_iff, image_id_eq]
+
+/-- The image of a relation lies within every set exactly when the relation relates nothing to
+anything else. -/
+theorem image_le_id_iff {R : SetRel α α} : R.image ≤ id ↔ R ⊆ .id := by
+  rw [← image_le_image_iff, image_id_eq]
+
 /-! ### Decidability over finite types -/
 
 instance [Fintype β] (R : SetRel α β) (t : Set β) (a : α) [∀ b, Decidable (a ~[R] b)]

@@ -97,24 +97,28 @@ theorem length_children_toRoseTree (p : PlanarSyntacticObject α) :
   · exact .inr rfl
 
 /-- The planar object at an address of a planar object. -/
-def subAt? : PlanarSyntacticObject α → List ℕ → Option (PlanarSyntacticObject α)
+def subAt? (p : PlanarSyntacticObject α) (q : GornAddress) : Option (PlanarSyntacticObject α) :=
+  go p q.toList
+where
+  /-- The planar object reached by following a list of daughter indices. -/
+  go : PlanarSyntacticObject α → List ℕ → Option (PlanarSyntacticObject α)
   | p, [] => some p
-  | .mul l _, 0 :: q => subAt? l q
-  | .mul _ r, 1 :: q => subAt? r q
+  | .mul l _, 0 :: q => go l q
+  | .mul _ r, 1 :: q => go r q
   | _, _ => none
 
 /-- The subtree at an address is the tree of the planar object there. -/
-theorem getElem?_toRoseTree (p : PlanarSyntacticObject α) (q : List ℕ) :
+theorem getElem?_toRoseTree (p : PlanarSyntacticObject α) (q : GornAddress) :
     p.toRoseTree[q]? = (p.subAt? q).map toRoseTree := by
+  obtain ⟨q⟩ := q
   induction p generalizing q with
-  | of a => cases q <;> simp [toRoseTree, subAt?]
+  | of a => rcases q with _ | ⟨_ | _ | n, q⟩ <;> rfl
   | mul l r ihl ihr =>
     rcases q with _ | ⟨_ | _ | n, q⟩
     · rfl
     · exact (ihl q).trans rfl
     · exact (ihr q).trans rfl
-    · show (RoseTree.node none [toRoseTree l, toRoseTree r])[(n + 2) :: q]? = none
-      simp
+    · rfl
 
 end PlanarSyntacticObject
 
