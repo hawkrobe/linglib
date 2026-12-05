@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Pragmatics.OptimalAssertion.Game
 public import Linglib.Pragmatics.OptimalAssertion.Interpretation
 
 /-!
@@ -14,7 +15,9 @@ Asked where Italian wine can be bought, the expert may answer that it can be bou
 station, at the Bijenkorf, or at both, and the inquirer goes to one of the two places and
 succeeds if it sells the wine. Each of the three answers resolves her decision problem, so
 whichever of them the expert is certain of is optimal: the mention-some answers are as good as
-the exhaustive one.
+the exhaustive one. When the expert's prior is the inquirer's conditioned on what he has learned,
+his optimal answers and her response are a perfect Bayesian equilibrium of the signaling game
+whose states are what he may have learned.
 
 For the numerals, the worlds are the numbers of children who came, the answer `n` means that at
 least `n` came, and the worth of an answer at a world is the probability the inquirer gives the
@@ -29,8 +32,8 @@ meaning, as the paper assumes.
 
 ## TODO
 
-The petrol example, the stereotypical readings and the division of pragmatic labour with costly
-answers, and the comparison with signalling games are not formalized.
+The petrol example and the stereotypical readings and division of pragmatic labour with costly
+answers are not formalized.
 
 ## References
 
@@ -96,6 +99,20 @@ theorem isOptimal_wine [Finite W] [DiscreteMeasurableSpace W] [IsFiniteMeasure p
     (hr : (wine sells pE pI).IsResponse r) {f : Answer} (hf : (wine sells pE pI).Admissible f) :
     (wine sells pE pI).IsOptimal r f :=
   isOptimal_of_isResolved (S := wine sells pE pI) hac hr hf (isResolved_wine f) fun _ _ ↦ le_rfl
+
+/-- Whatever the expert may have learned, a strategy that gives an optimal answer at each of his
+information states is, with the inquirer's response, a perfect Bayesian equilibrium of the
+signaling game. -/
+theorem isPerfectBayesian_wine [Finite W] [DiscreteMeasurableSpace W] [IsFiniteMeasure pI]
+    {T : Type*} [MeasurableSpace T] [Finite T] [DiscreteMeasurableSpace T] {info : T → Set W}
+    {p : Measure T} [IsFiniteMeasure p] {r : Answer → Place}
+    (hr : (wine sells pI pI).IsResponse r) {σ : T → Answer}
+    (hσ : ∀ t, ((wine sells pI pI).cond (info t)).IsOptimal r (σ t)) :
+    ((wine sells pI pI).game info p).IsPerfectBayesian
+      (fun t ↦ {f | ((wine sells pI pI).cond (info t)).Admissible f}) σ r :=
+  isPerfectBayesian_game (fun t ↦ ⟨σ t, (hσ t).admissible, fun _ _ ↦ le_rfl,
+    Admissible.integral_utility_le (S := (wine sells pI pI).cond (info t))
+      (cond_expert_absolutelyContinuous _ _) hr (hσ t).admissible (isResolved_wine (σ t))⟩) hσ
 
 end Wine
 

@@ -137,13 +137,19 @@ theorem Admissible.ae_mem_optimalityRegion (hac : S.expert ≪ S.inquirer) (hr :
   filter_upwards [hac.ae_le heq, hf] with w hw hwf b
   exact (ha b w hwf).trans (sub_eq_zero.1 (hw hwf)).le
 
-/-- Such an answer is worth at least as much to the expert as any other, costs apart. -/
+/-- Such an answer induces an action of greatest expected utility for the expert. -/
+theorem Admissible.integral_utility_le (hac : S.expert ≪ S.inquirer) (hr : S.IsResponse r)
+    (hf : S.Admissible f) (hres : IsResolved S.utility (S.meaning f)) (a : A) :
+    ∫ w, S.utility w a ∂S.expert ≤ ∫ w, S.utility w (r f) ∂S.expert := by
+  refine integral_mono_ae .of_finite .of_finite ?_
+  filter_upwards [hf.ae_mem_optimalityRegion hac hr hres] with w hw using hw a
+
+/-- So it is worth at least as much to the expert as any other answer, costs apart. -/
 theorem Admissible.expectedUtility_add_cost_le (hac : S.expert ≪ S.inquirer)
     (hr : S.IsResponse r) (hf : S.Admissible f) (hres : IsResolved S.utility (S.meaning f))
     (f' : F) : S.expectedUtility r f' + S.cost f' ≤ S.expectedUtility r f + S.cost f := by
   simp only [expectedUtility, sub_add_cancel]
-  refine integral_mono_ae .of_finite .of_finite ?_
-  filter_upwards [hf.ae_mem_optimalityRegion hac hr hres] with w hw using hw (r f')
+  exact hf.integral_utility_le hac hr hres (r f')
 
 /-- In a well-behaved support problem, an admissible answer that resolves the decision problem
 and costs no more than any admissible answer is optimal. -/
