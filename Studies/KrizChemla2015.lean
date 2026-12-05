@@ -4,7 +4,7 @@ public import Linglib.Data.Examples.KrizChemla2015
 public import Linglib.Data.Statistics.KrizChemla2015
 public import Linglib.Logic.Trivalent.Knowledge
 public import Linglib.Logic.Trivalent.Supervaluation
-public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Semantics.Quantifier.NumberTree.DependsOn
 public import Studies.Magri2014
 public import Mathlib.Data.List.Sections
@@ -71,14 +71,14 @@ abbrev Display := List Trivalent
 /-- A cell in which `n` of the nine objects are found or target-colored has the value of the
 bare plural over the nine, true when all are, false when none are, and a gap otherwise. -/
 def cell (n : ℕ) : Trivalent :=
-  Homogeneity.barePlural (fun j m ↦ j < m) (Finset.range 9) n
+  Plurality.barePlural (fun j m ↦ j < m) (Finset.range 9) n
 
 theorem designated_k3_cell (n : ℕ) : cell n = .true ↔ 9 ≤ n := by
-  rw [cell, Homogeneity.barePlural, Trivalent.supervaluation_eq_true_iff]
+  rw [cell, Plurality.barePlural, Trivalent.supervaluation_eq_true_iff]
   exact ⟨fun h ↦ h 8 (by simp), fun h j hj ↦ by simp at hj; omega⟩
 
 theorem designated_lp_cell (n : ℕ) : .undefined ≤ cell n ↔ 1 ≤ n := by
-  rw [Trivalent.undefined_le_iff_ne_false, Ne, cell, Homogeneity.barePlural,
+  rw [Trivalent.undefined_le_iff_ne_false, Ne, cell, Plurality.barePlural,
     Trivalent.supervaluation_eq_false_iff]
   simp only [Finset.mem_range, not_and, not_forall, not_not, exists_prop]
   exact ⟨fun h ↦ by obtain ⟨j, -, hj⟩ := h ⟨0, by simp⟩; omega,

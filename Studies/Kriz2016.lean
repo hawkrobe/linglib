@@ -1,6 +1,7 @@
 module
 
-public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Plurality.Homogeneity
+public import Linglib.Pragmatics.Addressing
 
 /-!
 # Križ (2016): Homogeneity, Non-Maximality, and All
@@ -44,7 +45,7 @@ supervaluation over the atoms (`generalisedTruthValue_distributive`).
 
 namespace Kriz2016
 
-open Homogeneity
+open Trivalent Plurality
 
 /-! ### Finite model
 
@@ -139,35 +140,29 @@ theorem bare_noneSmiled :
 /-! #### End-to-end predictions -/
 
 theorem smithNeutral_usable_coarse :
-    usable coarseQ (barePlural smiled profs) .smithNeutral := by decide
+    Usable coarseQ (barePlural smiled profs) .smithNeutral := by decide
 
 theorem smithNeutral_not_usable_fine :
-    ¬usable fineQ (barePlural smiled profs) .smithNeutral := by decide
+    ¬ Usable fineQ (barePlural smiled profs) .smithNeutral := by decide
 
 theorem all_not_usable_smithNeutral (q : Setoid ProfWorld)
-    (h : usable q (allPlural smiled profs) .smithNeutral) : False :=
-  absurd (allPlural_prevents_nonmax smiled profs q .smithNeutral h) (by decide)
-
-theorem smith_exception_unmentionable (q : Setoid ProfWorld) (w : ProfWorld)
-    (h : usable q (allPlural smiled profs) w) :
-    smiled .smith w :=
-  allPlural_exceptions_unmentionable smiled profs q w .smith (by decide) h
+    (h : Usable q (allPlural smiled profs) .smithNeutral) : False :=
+  absurd (Usable.eq_true_of_ofProp (p := barePlural smiled profs) h) (by decide)
 
 theorem coarse_communicates_gap :
-    .smithNeutral ∈ communicatedContent coarseQ (barePlural smiled profs) :=
-  ⟨.allSmiled, by decide, by decide⟩
+    .smithNeutral ∈ coarseQ.saturation (Trivalent.posExt (barePlural smiled profs)) := by
+  decide
 
 theorem fine_does_not_communicate_gap :
-    .smithNeutral ∉ communicatedContent fineQ (barePlural smiled profs) := by
-  intro ⟨w', hEq, hTrue⟩
-  revert hEq hTrue; cases w' <;> decide
+    .smithNeutral ∉ fineQ.saturation (Trivalent.posExt (barePlural smiled profs)) := by
+  decide
 
 /-! #### Unmentionability of exceptions (§4.1)
 
 "#The professors smiled, but one of them didn't" is infelicitous even where
 the non-maximal reading is licensed — the paper's (25a-b), with the
 *although* diagnostic traced to [kroch-1974] via [lasersohn-1999]. The
-derivation is pure Addressing (the substrate's `exception_unaddressable`):
+derivation is pure Addressing:
 non-maximal use requires a cell containing both a true-world and the
 gap-world, and the exception-mentioning continuation straddles it. -/
 
@@ -178,9 +173,9 @@ def smithDidntSmile : (ProfWorld → Trivalent) :=
 /-- Under the coarse issue licensing the non-maximal use at `smithNeutral`,
     "…but Smith didn't" cannot address the issue (§4.1). -/
 theorem smith_exception_unaddressable :
-    ¬ addressesIssue coarseQ smithDidntSmile :=
-  exception_unaddressable coarseQ (barePlural smiled profs) smithDidntSmile
-    .smithNeutral smithNeutral_usable_coarse (by decide) (by decide)
+    ¬ AddressesIssue coarseQ smithDidntSmile :=
+  not_addressesIssue_of_mem_saturation smithNeutral_usable_coarse.mem_saturation (by decide)
+    (by intro w; revert w; decide)
 
 /-! #### What exceptions do (§4.2)
 
@@ -195,13 +190,13 @@ theorem bare_smithAngry :
     barePlural smiled profs .smithAngry = .undefined := by decide
 
 theorem bare_smithAngry_not_usable_coarse :
-    ¬ usable coarseQ (barePlural smiled profs) .smithAngry := by decide
+    ¬ Usable coarseQ (barePlural smiled profs) .smithAngry := by decide
 
 /-- The same sentence under the same QUD is usable at one gap-world and not at
     the other, the contrast of §4.2. -/
 theorem bare_usable_neutral_not_angry :
-    usable coarseQ (barePlural smiled profs) .smithNeutral ∧
-    ¬ usable coarseQ (barePlural smiled profs) .smithAngry :=
+    Usable coarseQ (barePlural smiled profs) .smithNeutral ∧
+    ¬ Usable coarseQ (barePlural smiled profs) .smithAngry :=
   ⟨smithNeutral_usable_coarse, bare_smithAngry_not_usable_coarse⟩
 
 end FiniteModel
@@ -259,7 +254,7 @@ theorem conj_dorasMissing_gap :
     barePlural wentThere threeCoworkers .dorasMissing = .undefined := by decide
 
 theorem conj_modeled_as_plural_predicts_nonmax :
-    usable coarseConjQ (barePlural wentThere threeCoworkers) .dorasMissing := by
+    Usable coarseConjQ (barePlural wentThere threeCoworkers) .dorasMissing := by
   decide
 
 end ConjunctionOvergeneration

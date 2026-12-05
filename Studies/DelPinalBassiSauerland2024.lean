@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Exhaustification.Presuppositional
 public import Linglib.Logic.Trivalent.Quantifier
 public import Linglib.Semantics.Presupposition.TwoDimensional
-public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Plurality.Homogeneity
 public import Studies.BarLevFox2020
 
 /-!
@@ -45,7 +45,7 @@ presupposition universally, as the Weak Kleene quantifiers over the subtype of `
 
 namespace DelPinalBassiSauerland2024
 
-open Exhaustification Homogeneity BarLevFox2020 ModalLogic SetRel ConventionalImplicature
+open Exhaustification Plurality BarLevFox2020 ModalLogic SetRel ConventionalImplicature
 open scoped ModalLogic
 
 variable {W : Type*}
@@ -84,8 +84,8 @@ variable {R a b} {w : W}
 (16). -/
 theorem double_prohibition :
     pexPossOr R a b w = .false ↔ w ∉ R.preimage a ∧ w ∉ R.preimage b := by
-  simp only [pexPossOr, pexII_eq_false_iff, pexII_ne_undefined_iff, preimage_union, Homogeneous,
-    Set.mem_sep_iff]
+  simp only [pexPossOr, pexII_eq_false_iff, pexII_ne_undefined_iff, preimage_union,
+    Trivalent.Homogeneous, Set.mem_sep_iff]
   grind
 
 variable (hF : FreeChoiceWitnesses R a b)
@@ -118,7 +118,7 @@ private theorem relevant_fcAlts :
 theorem pexPossOr_ne_undefined_iff :
     pexPossOr R a b w ≠ .undefined ↔ (w ∈ R.preimage a ↔ w ∈ R.preimage b) := by
   refine pexII_ne_undefined_iff.trans <| (and_iff_right fun ψ hψ hR ↦ ?_).trans
-    (by rw [relevant_fcAlts hF, homogeneous_pair])
+    (by rw [relevant_fcAlts hF, Trivalent.homogeneous_pair])
   obtain rfl := (mem_IE_fcAlts_iff hF).1 hψ
   obtain ⟨w₀, ⟨hw₀a, hw₀b⟩, hw₀⟩ := hF.not_both
   grind [preimage_mono Set.subset_union_left hw₀a]
@@ -184,7 +184,7 @@ theorem pex_and_exh_agree :
     rw [Set.mem_sep_iff, mem_II_fcAlts_ne_iff hF]
     exact ⟨And.right, fun h ↦ ⟨by rcases h with rfl | rfl <;> simp [fcAlts], h⟩⟩
   have hc : R.preimage (a ∩ b) ∈ fcAlts R a b := by simp [fcAlts]
-  rw [freeChoice hF, pexII_eq_true_iff, pexII_ne_undefined_iff, hII, homogeneous_pair]
+  rw [freeChoice hF, pexII_eq_true_iff, pexII_ne_undefined_iff, hII, Trivalent.homogeneous_pair]
   grind [mem_IE_fcAlts_iff hF, preimage_union]
 
 end FreeChoice
@@ -298,7 +298,7 @@ theorem pexNecAnd_ne_undefined_iff :
     pexNecAnd R T B w ≠ .undefined ↔ (w ∈ R.core T ↔ w ∈ R.core B) :=
   pexII_ne_undefined_iff.trans <|
     (and_iff_right fun ψ hψ _ ↦ absurd hψ (notMem_IE_necAlts h ψ)).trans
-      (by rw [relevant_necAlts h₁ h₂ h, homogeneous_pair])
+      (by rw [relevant_necAlts h₁ h₂ h, Trivalent.homogeneous_pair])
 
 /-- `pex^{IE+II}[□(T ∧ B)]` is false, and its negation true, exactly where negative free choice
 holds (20). -/

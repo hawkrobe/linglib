@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
-public import Linglib.Semantics.Homogeneity.Usable
+public import Linglib.Pragmatics.Addressing
 public import Linglib.Semantics.Plurality.Multiplicity
 public import Linglib.Semantics.Presupposition.PhiFeatures
 public import Linglib.Languages.English.Nouns
@@ -46,7 +46,7 @@ of Sauerland and colleagues, `strengthen_plural_eq_preimage_strong`. *Emily fed 
 giraffes* has the literal meaning `weak` and the alternative `{k}`. The Strongest Meaning
 Hypothesis is `IsLeast` over the readings consistent with the context. The homogeneity value is
 the supervaluation of the two readings, and the pragmatic use of an undefined sentence is
-`Homogeneity.usable` relative to the issue of whether Emily fed more than one.
+`Trivalent.Usable` relative to the issue of whether Emily fed more than one.
 
 Of the experiments, only the modal responses of the ternary judgment task enter: adults gave the
 positive plural in a singular context the intermediate reward and the negative plural the minimal
@@ -71,7 +71,7 @@ inference with the *not all* inference are not formalized.
 
 namespace TieuEtAl2020
 
-open Exhaustification Trivalent Homogeneity
+open Exhaustification Trivalent
 
 /-! ### Readings of the plural -/
 
@@ -238,21 +238,21 @@ theorem compl_homogeneous (n : ℕ) :
 
 -- (25), (26): usable when all that matters is whether Emily fed more than one
 theorem usable_compl_homogeneous_one :
-    usable (Setoid.ker (· ∈ strong)) (fun n ↦ (homogeneous n)ᶜ) 1 := by
-  refine ⟨⟨0, ?_, compl_eq_true_iff.2 (homogeneous_eq_false_iff.2 rfl)⟩, ?_⟩
-  · show (1 ∈ strong) = (0 ∈ strong)
+    Usable (Setoid.ker (· ∈ strong)) (fun n ↦ (homogeneous n)ᶜ) 1 := by
+  refine ⟨⟨0, compl_eq_true_iff.2 (homogeneous_eq_false_iff.2 rfl), ?_⟩,
+    addressesIssue_iff.2 fun a b hab ha hb ↦ ?_⟩
+  · show (0 ∈ strong) = (1 ∈ strong)
     simp
-  · rintro ⟨a, b, hab, ha, hb⟩
-    obtain rfl := homogeneous_eq_false_iff.1 (compl_eq_true_iff.1 ha)
+  · obtain rfl := homogeneous_eq_false_iff.1 (compl_eq_true_iff.1 ha)
     have hb' : b ∈ strong := mem_strong.2 (homogeneous_eq_true_iff.1 (compl_eq_false_iff.1 hb))
     have h0 : (0 ∈ strong) = (b ∈ strong) := hab
     exact absurd (h0 ▸ hb') (by simp)
 
 theorem not_usable_compl_homogeneous_one :
-    ¬ usable (Setoid.ker (· ∈ weak)) (fun n ↦ (homogeneous n)ᶜ) 1 := by
-  rintro ⟨⟨m, hm, ht⟩, -⟩
+    ¬ Usable (Setoid.ker (· ∈ weak)) (fun n ↦ (homogeneous n)ᶜ) 1 := by
+  rintro ⟨⟨m, ht, hm⟩, -⟩
   obtain rfl := homogeneous_eq_false_iff.1 (compl_eq_true_iff.1 ht)
-  have h0 : (1 ∈ weak) = (0 ∈ weak) := hm
+  have h0 : (0 ∈ weak) = (1 ∈ weak) := hm
   simp at h0
 
 /-! ### Predictions -/

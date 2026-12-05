@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Beck2001
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Quantifier.Defs
 public import Linglib.Semantics.Reference.Iota
@@ -37,7 +37,7 @@ asserted distinctness [is trivial or idle](##inSitu_dichotomy).
   coverage form of `***` agree. The paper gives (153) no situation analysis; `AdjacentAt` extends
   (181) to a circle.
 * (115) and (225) are different trivalent operators: on a sum with a true and a false part
-  `pluralize` is false and `Homogeneity.barePlural` undefined. The paper tries (225) only for
+  `pluralize` is false and `Plurality.barePlural` undefined. The paper tries (225) only for
   section 6.4 and does not reconcile them.
 
 ## TODO
@@ -980,13 +980,13 @@ open Classical in
 -- (225), (229), (230b), (230c)
 theorem compl_barePlural_offDiag_iff {W : Type*} (R : α → α → W → Prop) (w : W) :
     (∀ X ⊆ A, X.Nontrivial →
-        (Homogeneity.barePlural (fun p w ↦ R p.1 p.2 w) X.offDiag w)ᶜ = .true) ↔
+        (Plurality.barePlural (fun p w ↦ R p.1 p.2 w) X.offDiag w)ᶜ = .true) ↔
       ∀ a ∈ A, ∀ b ∈ A, a ≠ b → ¬ R a b w := by
   have hX {X : Finset α} (hX : X.Nontrivial) :
-      (Homogeneity.barePlural (fun p w ↦ R p.1 p.2 w) X.offDiag w)ᶜ = .true ↔
+      (Plurality.barePlural (fun p w ↦ R p.1 p.2 w) X.offDiag w)ᶜ = .true ↔
         ∀ a ∈ X, ∀ b ∈ X, a ≠ b → ¬ R a b w := by
     obtain ⟨c, hc, d, hd, hcd⟩ := id hX
-    rw [Trivalent.compl_eq_true_iff, Homogeneity.barePlural, Trivalent.supervaluation_eq_false_iff,
+    rw [Trivalent.compl_eq_true_iff, Plurality.barePlural, Trivalent.supervaluation_eq_false_iff,
       and_iff_right ⟨(c, d), Finset.mem_offDiag.2 ⟨hc, hd, hcd⟩⟩]
     simp only [Finset.mem_offDiag, Prod.forall, and_imp]
     exact ⟨fun h a ha b hb ↦ h a b ha hb, fun h a b ha hb ↦ h a ha b hb⟩

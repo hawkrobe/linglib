@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Trivalent.Proposition
-public import Linglib.Semantics.Homogeneity.Defs
+public import Linglib.Logic.Trivalent.Supervaluation
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Linglib.Semantics.Exhaustification.InnocentInclusion
 
@@ -56,7 +56,7 @@ their negative free choice under negation, `¬pex^{IE+II}[□(T ∧ B)]`, has th
 
 namespace Exhaustification
 
-open Homogeneity
+open Trivalent
 
 variable {World : Type*}
 

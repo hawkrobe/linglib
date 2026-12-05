@@ -2,7 +2,7 @@ module
 
 public import Studies.BarLevFox2020
 public import Linglib.Semantics.Exhaustification.Pruning
-public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Data.Statistics.KrizChemla2015
 
 /-!
@@ -79,17 +79,17 @@ instance [∀ a w, Decidable (P a w)] (w : W) (a : Atom) : Decidable (w ∈ atom
 
 -- Each subdomain alternative is one of Križ and Spector's candidate meanings.
 theorem supClosure_subset_readings :
-    supClosure (atom P '' ↑x) ⊆ Homogeneity.readings (fun z ↦ {w | ∀ a ∈ z, P a w}) x := by
+    supClosure (atom P '' ↑x) ⊆ Plurality.readings (fun z ↦ {w | ∀ a ∈ z, P a w}) x := by
   intro q hq
   obtain ⟨S, ⟨a, ha⟩, hS, -⟩ := Set.mem_supClosure_image.1 hq
-  rw [Homogeneity.readings_eq_latticeClosure ⟨a, hS ha⟩]
+  rw [Plurality.readings_eq_latticeClosure ⟨a, hS ha⟩]
   exact supClosure_min subset_latticeClosure isSublattice_latticeClosure.supClosed hq
 
 -- So is each reading that pruning derives.
 theorem prunedReadings_subset_readings (h : Separating x (atom P)) (hne : x.Nonempty) :
     prunedReadings (supClosure (atom P '' ↑x)) (⋃ a ∈ x, atom P a) ⊆
-      Homogeneity.readings (fun z ↦ {w | ∀ a ∈ z, P a w}) x := by
-  rw [Homogeneity.readings_eq_latticeClosure hne]
+      Plurality.readings (fun z ↦ {w | ∀ a ∈ z, P a w}) x := by
+  rw [Plurality.readings_eq_latticeClosure hne]
   exact (prunedReadings_subset_infClosure h hne).trans (infClosure_min (supClosure_min
     subset_latticeClosure isSublattice_latticeClosure.supClosed)
     isSublattice_latticeClosure.infClosed)
@@ -155,21 +155,21 @@ variable [∀ a w, Decidable (P a w)]
 /-- A plain positive definite plural is gappy exactly where [kriz-2016]'s trivalent plural
 predication is undefined, where the accounts agree. -/
 theorem gappy_iff_barePlural_eq_undefined (h : Separating x (atom P)) (hne : x.Nonempty)
-    (w : W) : Gappy x P w ↔ Homogeneity.barePlural P x w = .undefined := by
-  rw [gappy_iff h hne, Homogeneity.barePlural, Trivalent.supervaluation_eq_undefined_iff]
+    (w : W) : Gappy x P w ↔ Plurality.barePlural P x w = .undefined := by
+  rw [gappy_iff h hne, Plurality.barePlural, Trivalent.supervaluation_eq_undefined_iff]
 
 -- Trivalent plural predication is true where the exhaustified sentence is, and false where
 -- the unexhaustified one is.
 theorem barePlural_eq_true_iff_mem_exhII (h : Separating x (atom P)) (hne : x.Nonempty)
-    (w : W) : Homogeneity.barePlural P x w = .true ↔
+    (w : W) : Plurality.barePlural P x w = .true ↔
       w ∈ exhᴵᴱ⁺ᴵᴵ (supClosure (atom P '' ↑x)) (⋃ b ∈ x, atom P b) := by
-  rw [exhII_supClosure h hne, Homogeneity.barePlural, Trivalent.supervaluation_eq_true_iff,
+  rw [exhII_supClosure h hne, Plurality.barePlural, Trivalent.supervaluation_eq_true_iff,
     Set.mem_iInter₂]
   rfl
 
 theorem barePlural_eq_false_iff_notMem_biUnion (hne : x.Nonempty) (w : W) :
-    Homogeneity.barePlural P x w = .false ↔ w ∉ ⋃ b ∈ x, atom P b := by
-  rw [Homogeneity.barePlural, Trivalent.supervaluation_eq_false_iff, Set.mem_iUnion₂]
+    Plurality.barePlural P x w = .false ↔ w ∉ ⋃ b ∈ x, atom P b := by
+  rw [Plurality.barePlural, Trivalent.supervaluation_eq_false_iff, Set.mem_iUnion₂]
   simp [hne, atom]
 
 -- At a gappy world the trivalent negation is still undefined, while the negative sentence with
@@ -177,7 +177,7 @@ theorem barePlural_eq_false_iff_notMem_biUnion (hne : x.Nonempty) (w : W) :
 -- accounts part.
 theorem compl_barePlural_eq_undefined_and_notMem_exhII_compl (h : Separating x (atom P))
     (hne : x.Nonempty) {w : W} (hw : Gappy x P w) (C : Set (Set W)) :
-    (Homogeneity.barePlural P x w)ᶜ = .undefined ∧ w ∉ exhᴵᴱ⁺ᴵᴵ C (⋃ b ∈ x, atom P b)ᶜ := by
+    (Plurality.barePlural P x w)ᶜ = .undefined ∧ w ∉ exhᴵᴱ⁺ᴵᴵ C (⋃ b ∈ x, atom P b)ᶜ := by
   refine ⟨Trivalent.compl_eq_undefined_iff.2
     ((gappy_iff_barePlural_eq_undefined h hne w).1 hw), ?_⟩
   obtain ⟨a, ha, hPa⟩ := ((gappy_iff h hne w).1 hw).1
