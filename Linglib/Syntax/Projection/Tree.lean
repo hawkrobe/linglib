@@ -121,8 +121,8 @@ theorem cat_eq_of_isProjectionOf {t : Tree C W} {h p : GornAddress}
     simp only [headIndexAt, Option.bind_eq_some_iff] at hi
     obtain ⟨u, hu, hiu⟩ := hi
     obtain ⟨d, hd, hcat⟩ := cat_eq_of_headIndex? hiu
-    rw [RoseTree.getElem?_gornAddress, hc, RoseTree.getElem?_append, ←
-        RoseTree.getElem?_gornAddress,
+    rw [RoseTree.getElem?_gornAddress, hc, GornAddress.toList_mul, GornAddress.toList_of,
+      RoseTree.getElem?_append, ← RoseTree.getElem?_gornAddress,
       hu, Option.bind_some, RoseTree.getElem?_cons, hd, Option.bind_some, RoseTree.getElem?_nil,
       Option.some.injEq] at hs'
     rw [← hs', hcat, ih hu]

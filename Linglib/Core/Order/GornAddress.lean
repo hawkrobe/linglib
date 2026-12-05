@@ -16,40 +16,49 @@ public import Linglib.Core.Order.ForestOrder
 /-!
 # Gorn addresses
 
-A `GornAddress` is a position in a tree, written as in [gorn-1967]: the list of daughter indices
-on the way down from the root. Addresses chain, with the root address as identity, so they form
-the free monoid on `ℕ`, and his partial ordering of addresses puts an address below those it is a
-head of: [`p ≤ q` exactly when `q = p * r` for some `r`](##GornAddress.le_iff_exists_mul), which
-is divisibility. Under it the addresses form the rooted tree in which every node has a daughter for
-each natural number, with the order structure of `Mathlib/Order/SuccPred/Tree.lean`: the root `1`
-is least, `Order.pred` drops the last index, `p ⊓ q` is the longest common head, and strict
-dominance is well founded. An address
-[is covered exactly by its immediate successors `p * of i`](##GornAddress.covBy_iff), and
-[lies below at most one of them](##GornAddress.of_inj_of_mul_of_le). Chaining on the left is an
-order embedding and the depth of an address is additive. The addresses of a concrete tree form a
-set closed under predecessors (`RoseTree.validPaths`); [gorn-1967] calls a finite such set, closed
-also under earlier sisters, a tree domain.
+A Gorn address is a position in a tree: the list of daughter indices on the way down from the
+root. Addresses chain, with the root address as identity, so they form the free monoid on `ℕ`. An
+address dominates the addresses it is a head of, `p ≤ q ↔ ∃ r, q = p * r`, which is divisibility.
+Under this order the addresses form the rooted tree in which every node has a daughter for each
+natural number, with the order structure of `Mathlib/Order/SuccPred/Tree.lean`: the root `1` is
+least, `Order.pred` drops the last index, `p ⊓ q` is the longest common head, and strict dominance
+is well founded. Chaining on the left embeds the tree onto the addresses below an address. The
+addresses of a concrete tree form a set closed under predecessors; a finite such set that is also
+closed under earlier sisters is a tree domain.
 
-`p` precedes `q` when the two part at some address with `p` taking the earlier daughter.
-[Precedence is lexicographic order between addresses neither of which dominates the
-other](##GornAddress.precedes_iff_lt_and_not_le). It is a decidable strict order, it passes to
-dominated addresses, and [any two addresses are related by dominance or by
-precedence](##GornAddress.Precedes.trichotomy).
+`p` precedes `q` when the two part at some address with `p` taking the earlier daughter. Two
+addresses are left-aligned when they differ only in trailing first-daughter steps, so that the
+subtrees at them begin with the same leaf.
 
-Two addresses are left-aligned when they differ only in trailing first-daughter steps, so that the
-subtrees at them begin with the same leaf, which is to say that
-[descending through first daughters from each reaches a common
-address](##GornAddress.leftAligned_iff_exists). Left-alignment is a decidable equivalence relation,
-and left-aligned addresses lie on one branch.
+## Main definitions
+
+* `GornAddress`: an address, with `1` the root, `p * q` chaining and `GornAddress.of i` the `i`th
+  daughter of the root.
+* `GornAddress.toFreeMonoid`: the isomorphism with `FreeMonoid ℕ`.
+* `GornAddress.mulLeft`: chaining on the left, as an order embedding.
+* `GornAddress.depth`, `GornAddress.parent`, `GornAddress.inits`: the number of steps from the
+  root, the address one step up, and the addresses on the way down.
+* `GornAddress.Precedes`: linear precedence.
+* `GornAddress.LeftAligned`: equality up to trailing first-daughter steps.
+
+## Main results
+
+* `GornAddress.le_iff_exists_mul`: dominance is divisibility.
+* `GornAddress.covBy_iff`: an address is covered exactly by its daughters `p * of i`.
+* `GornAddress.range_mulLeft`: the addresses chained from `r` are those `r` dominates.
+* `GornAddress.precedes_iff_lt_and_not_le`: precedence is lexicographic order between addresses
+  the first of which does not dominate the second.
+* `GornAddress.precedes_or_precedes_iff`: two addresses stand in precedence exactly when neither
+  dominates the other.
+* `GornAddress.leftAligned_iff_exists`: addresses are left-aligned exactly when descending
+  through first daughters from each reaches a common address.
 
 ## Implementation notes
 
 The type is a structure over `List ℕ`, not a synonym of `FreeMonoid ℕ`, because lists carry the
-lexicographic order that precedence compares against dominance; `GornAddress.toFreeMonoid` is the
-isomorphism. Dominance unfolds to the prefix relation on the lists, and is divisibility by
-`GornAddress.le_iff_dvd`. The order is one-sided: chaining on the left is monotone, chaining on the
-right is
-not, so the addresses are not a canonically ordered monoid.
+lexicographic order that precedence compares against dominance. Dominance unfolds to the prefix
+relation on the lists. The order is one-sided: chaining on the left is monotone, chaining on the
+right is not, so the addresses are not an ordered monoid.
 
 ## References
 
@@ -102,6 +111,10 @@ def of (i : ℕ) : GornAddress := ⟨[i]⟩
 
 theorem of_injective : Function.Injective of := fun _ _ h ↦ by
   simpa using congrArg toList h
+
+theorem mul_of_inj {i j : ℕ} : p * of i = q * of j ↔ p = q ∧ i = j :=
+  ⟨fun h ↦ (List.append_inj' (congrArg toList h) rfl).imp GornAddress.ext List.singleton_inj.1,
+    fun ⟨hp, hi⟩ ↦ hp ▸ hi ▸ rfl⟩
 
 /-- Addresses are the free monoid on the daughter indices. -/
 def toFreeMonoid : GornAddress ≃* FreeMonoid ℕ where
@@ -169,6 +182,14 @@ def mulLeft (r : GornAddress) : GornAddress ↪o GornAddress where
   map_rel_iff' := mul_le_mul_iff_left r
 
 @[simp] theorem mulLeft_apply (r p : GornAddress) : mulLeft r p = r * p := rfl
+
+/-- The addresses chained from an address are those it dominates. -/
+theorem range_mulLeft (r : GornAddress) : Set.range (mulLeft r) = Set.Ici r :=
+  Set.ext fun _ ↦ (exists_congr fun _ ↦ eq_comm).trans GornAddress.le_iff_exists_mul.symm
+
+/-- Chaining on the right is not monotone. -/
+theorem not_mulRightMono : ¬ MulRightMono GornAddress := fun h ↦
+  absurd (mul_le_mul_left (GornAddress.le_mul_right (of 0) (of 0)) (of 1)) (by decide)
 
 /-- An address above a chained one is above the first part or is itself chained from it. -/
 theorem le_mul_iff {s : GornAddress} : r ≤ s * p ↔ r ≤ s ∨ ∃ q, q ≤ p ∧ s * q = r := by
@@ -247,14 +268,6 @@ def parent (p : GornAddress) : GornAddress := ⟨p.toList.dropLast⟩
 theorem parent_mul (s : GornAddress) (hp : p ≠ 1) : (s * p).parent = s * p.parent :=
   GornAddress.ext (List.dropLast_append_of_ne_nil fun e ↦ hp (GornAddress.ext e))
 
-/-- The last index of an address: which daughter of its parent it is. The root has none. -/
-def last? (p : GornAddress) : Option ℕ := p.toList.getLast?
-
-@[simp] theorem last?_one : last? 1 = none := rfl
-
-@[simp] theorem last?_mul_of (p : GornAddress) (i : ℕ) : (p * of i).last? = some i :=
-  List.getLast?_concat ..
-
 /-- An address other than the root is a daughter of its parent. -/
 theorem exists_eq_parent_mul_of (hp : p ≠ 1) : ∃ i, p = p.parent * of i :=
   have h : p.toList ≠ [] := fun e ↦ hp (GornAddress.ext e)
@@ -293,10 +306,8 @@ theorem covBy_mul_of (p : GornAddress) (i : ℕ) : p ⋖ p * of i := by
 /-- An address is covered exactly by its immediate successors. -/
 theorem covBy_iff : p ⋖ q ↔ ∃ i, q = p * of i := by
   refine ⟨fun h ↦ ?_, ?_⟩
-  · have hq : q.toList ≠ [] := fun hq ↦ ne_bot_of_gt h.lt (GornAddress.ext hq)
-    refine ⟨q.toList.getLast hq, GornAddress.ext ?_⟩
-    rw [← Order.pred_eq_of_covBy h]
-    exact (List.dropLast_concat_getLast hq).symm
+  · obtain ⟨i, hi⟩ := exists_eq_parent_mul_of (ne_bot_of_gt h.lt)
+    exact ⟨i, by rwa [← pred_eq_parent, Order.pred_eq_of_covBy h] at hi⟩
   · rintro ⟨i, rfl⟩
     exact covBy_mul_of p i
 
@@ -309,25 +320,6 @@ theorem of_inj_of_mul_of_le {i j : ℕ} (hi : p * of i ≤ q) (hj : p * of j ≤
 theorem disjoint_Ici_mul_of (p : GornAddress) {i j : ℕ} (h : i ≠ j) :
     Disjoint (Set.Ici (p * of i)) (Set.Ici (p * of j)) :=
   Set.disjoint_left.2 fun _ hi hj ↦ h (of_inj_of_mul_of_le hi hj)
-
-/-! ### Sisters -/
-
-/-- The sister of an address in a binary node: the other daughter of its parent. -/
-def sister (p : GornAddress) : GornAddress := p.parent * of (1 - p.last?.getD 0)
-
-@[simp] theorem sister_mul_of (p : GornAddress) (i : ℕ) : (p * of i).sister = p * of (1 - i) := by
-  simp [sister]
-
-theorem parent_covBy_sister (p : GornAddress) : p.parent ⋖ p.sister := covBy_iff.2 ⟨_, rfl⟩
-
-@[simp] theorem parent_sister (p : GornAddress) : p.sister.parent = p.parent :=
-  GornAddress.ext (by simp [sister])
-
-theorem sister_sister_mul_of (p : GornAddress) {i : ℕ} (hi : i < 2) :
-    (p * of i).sister.sister = p * of i := by
-  rw [sister_mul_of, sister_mul_of]
-  congr 2
-  omega
 
 /-! ### Least common ancestors -/
 
@@ -436,6 +428,11 @@ protected theorem trichotomy (p q : GornAddress) :
   · exact .inr (.inr (.inr (precedes_iff_lt_and_not_le.mpr ⟨h, hqp⟩)))
 
 end Precedes
+
+/-- Two addresses stand in precedence exactly when neither dominates the other. -/
+theorem precedes_or_precedes_iff : Precedes p q ∨ Precedes q p ↔ IncompRel (· ≤ ·) p q :=
+  ⟨fun h ↦ h.elim (fun h ↦ ⟨h.not_le, h.not_ge⟩) fun h ↦ ⟨h.not_ge, h.not_le⟩,
+    fun h ↦ (Precedes.trichotomy p q).resolve_left h.1 |>.resolve_left h.2⟩
 
 /-- Two daughters of an address stand in precedence exactly as their indices are ordered. -/
 theorem precedes_mul_of_iff {p : GornAddress} {i j : ℕ} :
