@@ -1,7 +1,7 @@
 module
 
 public import Studies.GeurtsPouscoulous2009
-public import Linglib.Pragmatics.NeoGricean.Basic
+public import Linglib.Pragmatics.Gricean.EpistemicStep
 public import Linglib.Semantics.Exhaustification.Basic
 public import Linglib.Data.Examples.Geurts2010
 public import Linglib.Logic.Modal.Definability
@@ -61,7 +61,7 @@ namespace Geurts2010
 
 open Examples (Item)
 
-open Set NeoGricean Inquisitive Inquisitive.Proposition
+open Set Gricean Inquisitive Inquisitive.Proposition
 
 variable {W : Type*} {s φ ψ : Set W}
 

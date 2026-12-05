@@ -1,10 +1,10 @@
 module
 
-public import Linglib.Pragmatics.Implicature.OptimalAssertion
+public import Linglib.Pragmatics.Gricean.Basic
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 
 /-!
-# Neo-Gricean pragmatics: primary and secondary implicatures
+# The epistemic step: primary and secondary implicatures
 
 The epistemic step of neo-Gricean scalar reasoning, after Sauerland's primary and secondary
 implicatures and Geurts's Standard Recipe. A speaker's epistemic state is a set of worlds `s : Set
@@ -17,19 +17,19 @@ every `Set.Iic`, is the inconsistent speaker.
 Asserting `φ` implicates `Kφ` by Quality and the primary implicature `¬Kψ` of each alternative
 `ψ` that asymmetrically entails `φ`; for such a `ψ`, `K¬ψ` is a secondary implicature iff it is
 consistent with `Kφ` and all the primary implicatures. The states satisfying `Kφ` and the primary
-implicatures are those in which `φ` is an optimal assertion, `Implicature.IsOptimalAssertion`.
+implicatures are those in which `φ` is an optimal assertion, `Gricean.IsOptimalAssertion`.
 
 ## Main definitions
 
-* `NeoGricean.primaryImplicatures`: the primary implicatures of the stronger alternatives,
+* `Gricean.primaryImplicatures`: the primary implicatures of the stronger alternatives,
   conjoined.
-* `NeoGricean.IsSecondaryImplicature`: the consistency condition on `K¬ψ`.
+* `Gricean.IsSecondaryImplicature`: the consistency condition on `K¬ψ`.
 
 ## Main statements
 
-* `NeoGricean.isSecondaryImplicature_iff`: `K¬ψ` is a secondary implicature iff `φ \ ψ` entails
+* `Gricean.isSecondaryImplicature_iff`: `K¬ψ` is a secondary implicature iff `φ \ ψ` entails
   no stronger alternative.
-* `NeoGricean.compl_Iic_inter_polar`: the Standard Recipe.
+* `Gricean.compl_Iic_inter_polar`: the Standard Recipe.
 
 ## Implementation notes
 
@@ -55,7 +55,7 @@ turns the speaker's commitment to the asserted `φ` into the belief `Kφ`.
 
 open Inquisitive
 
-namespace NeoGricean
+namespace Gricean
 
 open Set
 
@@ -118,9 +118,9 @@ theorem compl_Iic_inter_polar (ψ : Set W) :
 /-- `φ` is an optimal assertion in the states that satisfy Quality and the primary
 implicatures. -/
 theorem isOptimalAssertion_iff_mem :
-    Implicature.IsOptimalAssertion alts φ s ↔ s ∈ Iic φ ∩ primaryImplicatures alts φ := by
-  rw [Implicature.isOptimalAssertion_iff, mem_inter_iff, mem_primaryImplicatures]
+    IsOptimalAssertion alts φ s ↔ s ∈ Iic φ ∩ primaryImplicatures alts φ := by
+  rw [isOptimalAssertion_iff, mem_inter_iff, mem_primaryImplicatures]
   exact and_congr_right fun _ ↦ ⟨fun h ψ hψ hlt hsub ↦ h ψ hψ hsub hlt,
     fun h ψ hψ hsub hlt ↦ h ψ hψ hlt hsub⟩
 
-end NeoGricean
+end Gricean

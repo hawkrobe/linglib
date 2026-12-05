@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.InformationTheory.KullbackLeibler.Cond
 public import Linglib.Core.MeasureTheory.Measure.Dirac
-public import Linglib.Pragmatics.Implicature.OptimalAssertion
+public import Linglib.Pragmatics.Gricean.Basic
 public import Mathlib.MeasureTheory.Measure.Count
 
 /-!
@@ -22,16 +22,16 @@ the alternatives of least divergence are the least probable ones the speaker is 
 
 ## Main results
 
-* `Implicature.IsOptimalAssertion.of_forall_measure_le`: under a prior that gives every world
+* `Gricean.IsOptimalAssertion.of_forall_measure_le`: under a prior that gives every world
   positive probability, a least probable alternative the speaker is certain of is optimal.
-* `Implicature.isOptimalAssertion_iff_exists_measure`: over finitely many worlds, an assertion is
+* `Gricean.isOptimalAssertion_iff_exists_measure`: over finitely many worlds, an assertion is
   optimal exactly when it is least probable under some such prior.
-* `Implicature.isOptimalAssertion_iff_forall_measure`: with the alternatives closed under
+* `Gricean.isOptimalAssertion_iff_forall_measure`: with the alternatives closed under
   intersection, an alternative is optimal exactly when it is least probable under every prior.
-* `Implicature.klDiv_cond_cond_ne_top_iff`, `Implicature.klDiv_cond_cond_le_iff`: the divergence
+* `Gricean.klDiv_cond_cond_ne_top_iff`, `Gricean.klDiv_cond_cond_le_iff`: the divergence
   from a literal reading is finite exactly for the propositions the speaker is certain of, and
   among them is ordered as their probabilities are.
-* `Implicature.isOptimalAssertion_iff_forall_klDiv`: with the alternatives closed under
+* `Gricean.isOptimalAssertion_iff_forall_klDiv`: with the alternatives closed under
   intersection, an alternative is optimal exactly when it minimizes the divergence under every
   prior that gives every world positive probability.
 
@@ -50,7 +50,7 @@ many worlds.
 
 @[expose] public section
 
-namespace Implicature
+namespace Gricean
 
 open MeasureTheory Set
 
@@ -164,4 +164,4 @@ theorem isOptimalAssertion_iff_forall_klDiv [Fintype W] (hinf : InfClosed alts) 
 
 end KullbackLeibler
 
-end Implicature
+end Gricean
