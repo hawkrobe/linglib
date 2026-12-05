@@ -26,9 +26,9 @@ The *syntactic monoid* of a language `L : Language α` is the quotient of the fr
 `FreeMonoid α` by the *syntactic congruence* `Con.syntactic` of `L`, which identifies two words
 when [no two-sided context distinguishes them](##Language.syntacticCon_iff) as members of `L`. It
 is the coarsest congruence saturating `L`: a homomorphism recognizes `L` exactly when
-[its kernel refines the syntactic congruence](##Language.recognizes_iff_ker_le), so the syntactic
-monoid [divides every recognizer](##Language.Recognizes.syntacticMonoid_isSubquotient). The
-syntactic monoid is
+[its kernel refines the syntactic congruence](##Language.recognizes_iff_ker_le), and a monoid
+recognizes `L` exactly when the syntactic monoid
+[divides it](##Language.exists_recognizes_iff_isSubquotient). The syntactic monoid is
 [the transition monoid of the minimal automaton](##Language.syntacticMonoidEquivTransitionMonoid),
 and it is finite [exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticMonoid).
 
@@ -140,6 +140,9 @@ noncomputable def syntacticMonoidReverseEquiv (L : Language α) :
     obtain ⟨u, hu⟩ := L.syntacticClass_surjective x.unop
     exact ⟨FreeMonoid.ofList u.reverse, by simp [reverseSyntacticHom, hu]⟩
 
+@[simp] theorem syntacticMonoidReverseEquiv_apply (L : Language α) (w : FreeMonoid α) :
+    L.syntacticMonoidReverseEquiv (L.reverse.toSyntacticMonoid w) = L.reverseSyntacticHom w := rfl
+
 /-! ### Universal property -/
 
 /-- `φ` *recognizes* `L` when `L` is the inverse image of a set under `φ`. -/
@@ -160,15 +163,25 @@ theorem Recognizes.comap {β : Type*} (hrec : Recognizes φ L) (ψ : FreeMonoid 
 
 theorem Recognizes.syntacticMonoid_isSubquotient (hrec : Recognizes φ L) :
     Monoid.IsSubquotient L.SyntacticMonoid M :=
-  ((Monoid.IsSubquotient.of_surjective _ <| Con.lift_surjective_of_surjective
-      ((recognizes_iff_ker_le.1 hrec).trans L.ker_toSyntacticMonoid.ge)
-      L.syntacticCon.mk'_surjective).trans (Con.quotientKerEquivRange φ).isSubquotient).trans
-    (Submonoid.isSubquotient _)
+  Con.isSubquotient_quotient_of_ker_le (recognizes_iff_ker_le.1 hrec)
 
 end
 
 theorem recognizes_toSyntacticMonoid (L : Language α) : Recognizes L.toSyntacticMonoid L :=
   recognizes_iff_ker_le.2 L.ker_toSyntacticMonoid.le
+
+/-- A monoid recognizes `L` exactly when the syntactic monoid of `L` divides it. A division lifts
+to a recognizing homomorphism because the monoid of words is free. -/
+theorem exists_recognizes_iff_isSubquotient {M : Type*} [Monoid M] :
+    (∃ φ : FreeMonoid α →* M, Recognizes φ L) ↔ Monoid.IsSubquotient L.SyntacticMonoid M := by
+  refine ⟨fun ⟨_, h⟩ ↦ h.syntacticMonoid_isSubquotient, fun ⟨N, β, hβ⟩ ↦ ?_⟩
+  let ψ : FreeMonoid α →* N :=
+    FreeMonoid.lift fun a ↦ Function.surjInv hβ (L.toSyntacticMonoid (.of a))
+  have hψ : β.comp ψ = L.toSyntacticMonoid :=
+    FreeMonoid.hom_eq fun a ↦ by simp [ψ, Function.surjInv_eq]
+  refine ⟨N.subtype.comp ψ, recognizes_iff_ker_le.2 fun u v h ↦ ?_⟩
+  rw [← toSyntacticMonoid_eq_iff, ← hψ]
+  exact congrArg β (N.subtype_injective h)
 
 /-! ### Connection to the minimal DFA -/
 
@@ -198,18 +211,6 @@ theorem syntacticClass_accepts_eq_one_iff (hacc : Function.Surjective M.eval)
 
 end DFA
 
-@[simp] theorem evalFrom_toDFA (s : Set.range L.leftQuotient) (w : List α) :
-    (L.toDFA.evalFrom s w).val = s.val.leftQuotient w := by
-  induction w using List.reverseRecOn <;> simp_all [leftQuotient_append]
-
-theorem eval_toDFA_surjective (L : Language α) : Function.Surjective L.toDFA.eval := by
-  rintro ⟨_, x, rfl⟩
-  exact ⟨x, Subtype.ext (by simp [DFA.eval])⟩
-
-theorem acceptsFrom_toDFA (s : Set.range L.leftQuotient) : L.toDFA.acceptsFrom s = s.val := by
-  ext w
-  simp [DFA.mem_acceptsFrom, mem_leftQuotient]
-
 theorem syntacticCon_eq_ker_transitionHom : L.syntacticCon = Con.ker L.toDFA.transitionHom := by
   simpa using syntacticCon_accepts_eq_ker_transitionHom L.eval_toDFA_surjective
     fun s t h ↦ Subtype.ext (by simpa only [acceptsFrom_toDFA] using h)
@@ -218,6 +219,11 @@ theorem syntacticCon_eq_ker_transitionHom : L.syntacticCon = Con.ker L.toDFA.tra
 noncomputable def syntacticMonoidEquivTransitionMonoid (L : Language α) :
     L.SyntacticMonoid ≃* L.toDFA.transitionMonoid :=
   (Con.congr (.refl _) syntacticCon_eq_ker_transitionHom).trans (Con.quotientKerEquivRange _)
+
+@[simp] theorem coe_syntacticMonoidEquivTransitionMonoid_apply (L : Language α)
+    (w : FreeMonoid α) :
+    (L.syntacticMonoidEquivTransitionMonoid (L.toSyntacticMonoid w) : (Function.End _)ᵐᵒᵖ) =
+      L.toDFA.transitionHom w := rfl
 
 /-! ### Myhill–Nerode -/
 
@@ -261,23 +267,6 @@ theorem subsingleton_syntacticMonoid_iff : Subsingleton L.SyntacticMonoid ↔ L 
       exact h hL u v⟩
 
 /-! ### Quotients -/
-
-/-- The *right quotient* of `L` by `u` is the set of prefixes `w` such that `w ++ u` is in `L`. -/
-def rightQuotient (L : Language α) (u : List α) : Language α := {w | w ++ u ∈ L}
-
-@[simp] theorem mem_rightQuotient {u w : List α} :
-    w ∈ L.rightQuotient u ↔ w ++ u ∈ L := Iff.rfl
-
-@[simp] theorem rightQuotient_nil (L : Language α) : L.rightQuotient [] = L := by
-  ext w; simp
-
-theorem rightQuotient_append (L : Language α) (u v : List α) :
-    L.rightQuotient (u ++ v) = (L.rightQuotient v).rightQuotient u := by
-  ext w; simp [List.append_assoc]
-
-theorem rightQuotient_eq_reverse_leftQuotient (L : Language α) (u : List α) :
-    L.rightQuotient u = (L.reverse.leftQuotient u.reverse).reverse := by
-  ext w; simp [List.reverse_append]
 
 theorem syntacticCon_le_leftQuotient (L : Language α) (u : List α) :
     L.syntacticCon ≤ (L.leftQuotient u).syntacticCon :=

@@ -18,7 +18,13 @@ public import Mathlib.Data.Set.Finite.Basic
 This file adds two consequences of the Myhill–Nerode theorem for languages. A language is regular
 when membership is decided by an invariant of the word that takes finitely many values and is
 preserved by appending on the right, and a regular language has only finitely many pairwise
-distinguishable words.
+distinguishable words. It also shows that the automaton of left quotients is accessible and
+reduced, and defines the right quotient of a language by a word, the mirror image of the left
+quotient.
+
+## Main definitions
+
+* `Language.rightQuotient`: the words `w` with `w ++ u` in the language.
 
 ## Main results
 
@@ -28,6 +34,10 @@ distinguishable words.
   finite range, compatible with appending on the right, is regular.
 * `Language.IsRegular.finite_of_injective_leftQuotient`: a family of words with pairwise distinct
   left quotients by a regular language is finite.
+* `Language.eval_toDFA_surjective`, `Language.acceptsFrom_toDFA`: every state of the automaton of
+  left quotients is reached by a word, and the language accepted from a state is that state.
+* `Language.rightQuotient_eq_reverse_leftQuotient`: a right quotient is the reversal of a left
+  quotient of the reversal.
 
 ## References
 
@@ -60,5 +70,38 @@ theorem IsRegular.finite_of_injective_leftQuotient (h : L.IsRegular) {ι : Type*
     {f : ι → List α} (hf : (L.leftQuotient ∘ f).Injective) : Finite ι :=
   have := (h.finite_range_leftQuotient.subset (Set.range_comp_subset_range f _)).to_subtype
   Finite.of_injective_finite_range hf
+
+/-! ### The automaton of left quotients -/
+
+@[simp] theorem evalFrom_toDFA (s : Set.range L.leftQuotient) (w : List α) :
+    (L.toDFA.evalFrom s w).val = s.val.leftQuotient w := by
+  induction w using List.reverseRecOn <;> simp_all [leftQuotient_append]
+
+theorem eval_toDFA_surjective (L : Language α) : Function.Surjective L.toDFA.eval := by
+  rintro ⟨_, x, rfl⟩
+  exact ⟨x, Subtype.ext (by simp [DFA.eval])⟩
+
+theorem acceptsFrom_toDFA (s : Set.range L.leftQuotient) : L.toDFA.acceptsFrom s = s.val := by
+  ext w
+  simp [DFA.mem_acceptsFrom, mem_leftQuotient]
+
+/-! ### Right quotients -/
+
+/-- The *right quotient* of `L` by `u` is the set of prefixes `w` such that `w ++ u` is in `L`. -/
+@[expose] def rightQuotient (L : Language α) (u : List α) : Language α := {w | w ++ u ∈ L}
+
+@[simp] theorem mem_rightQuotient {u w : List α} :
+    w ∈ L.rightQuotient u ↔ w ++ u ∈ L := Iff.rfl
+
+@[simp] theorem rightQuotient_nil (L : Language α) : L.rightQuotient [] = L := by
+  ext w; simp
+
+theorem rightQuotient_append (L : Language α) (u v : List α) :
+    L.rightQuotient (u ++ v) = (L.rightQuotient v).rightQuotient u := by
+  ext w; simp [List.append_assoc]
+
+theorem rightQuotient_eq_reverse_leftQuotient (L : Language α) (u : List α) :
+    L.rightQuotient u = (L.reverse.leftQuotient u.reverse).reverse := by
+  ext w; simp [List.reverse_append]
 
 end Language
