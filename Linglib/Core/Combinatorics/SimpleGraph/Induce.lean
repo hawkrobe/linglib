@@ -16,8 +16,7 @@ public import Mathlib.Order.SuccPred.LinearLocallyFinite
 For a graph `G` on `V` and a set `s : Set V` we study when `(G.induce s).Connected`. The sets
 with this property determine `G`, since two distinct vertices induce a connected graph exactly
 when they are adjacent. Under the complete graph they are the nonempty sets, and under the Hasse
-diagram of a locally finite linear order they are the nonempty intervals. A finite set is shown
-to be one by adding its vertices one at a time, each adjacent to one already there.
+diagram of a locally finite linear order they are the nonempty intervals.
 
 `[UPSTREAM]` candidates for `Mathlib/Combinatorics/SimpleGraph/Connectivity/Subgraph.lean` and
 `Mathlib/Combinatorics/SimpleGraph/Hasse.lean`.
@@ -30,8 +29,8 @@ to be one by adding its vertices one at a time, each adjacent to one already the
   every vertex has a neighbour in the set.
 * `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
   when they are adjacent.
-* `SimpleGraph.induce_coe_insert_connected`: adding to a finite set a vertex adjacent to one of
-  its vertices keeps the induced graph connected.
+* `SimpleGraph.Connected.induce_insert`: adding a vertex adjacent to a vertex of the set keeps
+  the induced graph connected.
 * `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a locally finite linear
   order, the sets that induce a connected graph are the nonempty intervals.
 -/
@@ -96,22 +95,6 @@ theorem induce_pair_connected_iff {u v : V} (h : u ≠ v) :
 /-- Under the complete graph every nonempty set induces a connected graph. -/
 theorem induce_top_connected_iff : ((⊤ : SimpleGraph V).induce s).Connected ↔ s.Nonempty := by
   rw [induce_top, connected_top_iff, Set.nonempty_coe_sort]
-
-/-! ### Finite sets -/
-
-theorem induce_coe_singleton_connected (v : V) :
-    (G.induce (↑({v} : Finset V) : Set V)).Connected := by
-  rw [Finset.coe_singleton]
-  exact induce_singleton_connected v
-
-/-- Adding to a finite set a vertex adjacent to one of its vertices keeps the induced graph
-connected. -/
-theorem induce_coe_insert_connected [DecidableEq V] {s : Finset V} {v : V}
-    (hs : (G.induce (↑s : Set V)).Connected) (h : ∃ u ∈ s, G.Adj v u) :
-    (G.induce (↑(insert v s) : Set V)).Connected := by
-  obtain ⟨u, hu, h⟩ := h
-  rw [Finset.coe_insert]
-  exact hs.induce_insert (Finset.mem_coe.2 hu) h
 
 /-! ### Hasse diagrams -/
 

@@ -5,7 +5,7 @@ public import Linglib.Core.Order.OrdConnected
 public import Linglib.Syntax.Feature.Case.Function
 public import Studies.Blake1994
 public import Linglib.Languages.Japanese.Case
-public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 
 /-!
 # Haspelmath (2003): semantic maps of dative and instrumental functions
@@ -32,8 +32,8 @@ or the source.
 ## Implementation notes
 
 A map has its own functions, at the grain at which some language tells them apart, so each map is
-a graph on its own type of nodes, and `toFunction` gives the function of a case or adposition
-each node stands for. Direction is motion to a goal in any configuration, and the source of the
+a graph on its own type of nodes, and `ofFunction` gives the node a function of a case or
+adposition belongs to. Direction is motion to a goal in any configuration, and the source of the
 instrumental map covers the giver of *a pension from the government* with the place of *aus
 Paris*.
 
@@ -88,18 +88,6 @@ inductive DativeFunction where
 
 namespace DativeFunction
 
-/-- The function of a case or adposition a node stands for, direction as the goal with no
-configuration. -/
-def toFunction : DativeFunction → Case.Function
-  | direction => .spatial none .goal
-  | purpose => .purpose
-  | recipient => .argument .R
-  | experiencer => .experiencer
-  | predicativePossessor => .predicativePossessor
-  | externalPossessor => .externalPossessor
-  | beneficiary => .beneficiary
-  | judicantis => .judicantis
-
 /-- The node a function belongs to, a goal in any configuration to direction. -/
 def ofFunction : Case.Function → Option DativeFunction
   | .spatial _ .goal => some direction
@@ -111,9 +99,6 @@ def ofFunction : Case.Function → Option DativeFunction
   | .beneficiary => some beneficiary
   | .judicantis => some judicantis
   | _ => none
-
-theorem ofFunction_toFunction (n : DativeFunction) : ofFunction n.toFunction = some n := by
-  cases n <;> rfl
 
 /-- The functions of the map among the functions of a case or adposition. -/
 def area (fs : Finset Case.Function) : Finset DativeFunction :=
@@ -138,10 +123,7 @@ direction ——— recipient ——————————— beneficiary —�
  purpose        experiencer
 ```
 -/
-def dativeMap : SimpleGraph DativeFunction := .fromEdgeSet ↑dativeEdges
-
-instance : DecidableRel dativeMap.Adj :=
-  inferInstanceAs (DecidableRel (fromEdgeSet (↑dativeEdges : Set (Sym2 DativeFunction))).Adj)
+abbrev dativeMap : SimpleGraph DativeFunction := .fromEdgeSet ↑dativeEdges
 
 section
 open DativeFunction
@@ -167,11 +149,7 @@ end
 area of the map of dative functions. -/
 theorem connected_dativeGrams :
     ∀ g ∈ [englishTo, frenchÀ, frenchDative, germanZu], (dativeMap.induce ↑g).Connected := by
-  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;>
-    repeat' first
-      | exact induce_coe_singleton_connected _
-      | refine induce_coe_insert_connected ?_ (by decide)
+  decide +kernel
 
 /-! ### The map of instrumental and related functions -/
 
@@ -190,19 +168,6 @@ inductive InstrumentalFunction where
 
 namespace InstrumentalFunction
 
-/-- The function of a case or adposition a node stands for, source as the source with no
-configuration. -/
-def toFunction : InstrumentalFunction → Case.Function
-  | recipient => .argument .R
-  | beneficiary => .beneficiary
-  | cause => .cause
-  | coAgent => .coAgent
-  | conjunctive => .conjunctive
-  | comitative => .comitative
-  | instrumental => .instrumental
-  | passiveAgent => .passiveAgent
-  | source => .spatial none .source
-
 /-- The node a function belongs to, a source in any configuration to source. -/
 def ofFunction : Case.Function → Option InstrumentalFunction
   | .argument .R => some recipient
@@ -215,9 +180,6 @@ def ofFunction : Case.Function → Option InstrumentalFunction
   | .passiveAgent => some passiveAgent
   | .spatial _ .source => some source
   | _ => none
-
-theorem ofFunction_toFunction (n : InstrumentalFunction) : ofFunction n.toFunction = some n := by
-  cases n <;> rfl
 
 /-- The functions of the map among the functions of a case or adposition. -/
 def area (fs : Finset Case.Function) : Finset InstrumentalFunction :=
@@ -243,11 +205,7 @@ def instrumentalEdges : Finset (Sym2 InstrumentalFunction) :=
 conjunctive —— comitative —— instrumental —— passive agent —— source
 ```
 -/
-def instrumentalMap : SimpleGraph InstrumentalFunction := .fromEdgeSet ↑instrumentalEdges
-
-instance : DecidableRel instrumentalMap.Adj :=
-  inferInstanceAs
-    (DecidableRel (fromEdgeSet (↑instrumentalEdges : Set (Sym2 InstrumentalFunction))).Adj)
+abbrev instrumentalMap : SimpleGraph InstrumentalFunction := .fromEdgeSet ↑instrumentalEdges
 
 section
 open InstrumentalFunction
@@ -282,11 +240,7 @@ theorem connected_instrumentalGrams :
     ∀ g ∈ [englishWith, frenchPar, germanAus, germanVon, seychellesEk, russianS,
         russianInstrumental],
       (instrumentalMap.induce ↑g).Connected := by
-  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    repeat' first
-      | exact induce_coe_singleton_connected _
-      | refine induce_coe_insert_connected ?_ (by decide)
+  decide +kernel
 
 /-! ### What the maps predict -/
 
@@ -313,12 +267,8 @@ theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd 
   exact key a b ha hb' hab ▸ hb
 
 /-- The chain of three functions with `b` in the middle. -/
-def chain (a b c : DativeFunction) : SimpleGraph DativeFunction :=
+abbrev chain (a b c : DativeFunction) : SimpleGraph DativeFunction :=
   .fromEdgeSet ↑({s(a, b), s(b, c)} : Finset (Sym2 DativeFunction))
-
-instance (a b c : DativeFunction) : DecidableRel (chain a b c).Adj :=
-  inferInstanceAs (DecidableRel (fromEdgeSet
-    (↑({s(a, b), s(b, c)} : Finset (Sym2 DativeFunction)) : Set (Sym2 DativeFunction))).Adj)
 
 /-- Of the three orders of purpose, direction and recipient, *à*, with direction and recipient
 but not purpose, is not a contiguous area on the one with purpose in the middle, nor *zu*, with
@@ -331,29 +281,15 @@ theorem arrangement :
       ((chain purpose direction recipient).induce
         ↑(frenchÀ ∩ {purpose, direction, recipient})).Connected ∧
       ((chain purpose direction recipient).induce ↑germanZu).Connected ∧
-      chain purpose direction recipient ≤ dativeMap := by
-  have hà : frenchÀ ∩ {purpose, direction, recipient} = {recipient, direction} := by decide
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · rw [hà, Finset.coe_insert, Finset.coe_singleton, induce_pair_connected_iff (by decide)]
-    decide
-  · rw [germanZu, Finset.coe_insert, Finset.coe_singleton, induce_pair_connected_iff (by decide)]
-    decide
-  · rw [hà, Finset.coe_insert, Finset.coe_singleton]
-    exact induce_pair_connected_of_adj (by decide)
-  · rw [germanZu, Finset.coe_insert, Finset.coe_singleton]
-    exact induce_pair_connected_of_adj (by decide)
-  · intro a b; revert a b; decide
+      dativeMap.Adj purpose direction ∧ dativeMap.Adj direction recipient := by
+  decide
 
 -- With a line added from recipient to purpose, any two of purpose, direction and recipient are
 -- a contiguous area, so the map excludes no gram (Fig. 8.4).
 theorem vacuous : ∀ a ∈ [purpose, direction, recipient], ∀ b ∈ [purpose, direction, recipient],
     a ≠ b → ((chain purpose direction recipient ⊔ fromEdgeSet {s(recipient, purpose)}).induce
       {a, b}).Connected := by
-  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
-  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ?_, ?_, ?_⟩ <;> intro h <;>
-    first
-      | exact absurd rfl h
-      | exact induce_pair_connected_of_adj (by simp [chain])
+  decide
 
 end Predictions
 
@@ -406,27 +342,17 @@ theorem latin_dative :
         ↑((DativeFunction.area (Latin.Case.functions .dat)).erase .purpose)).Connected := by
   have h : DativeFunction.area (Latin.Case.functions .dat) = Finset.univ.erase .direction := by
     decide
-  have h' : (Finset.univ.erase DativeFunction.direction).erase .purpose =
-      {.judicantis, .externalPossessor, .predicativePossessor, .experiencer, .beneficiary,
-        .recipient} := by decide
   refine ⟨h, fun t hc ht ↦ ?_, ?_⟩
   · rw [h] at ht
     exact direction_mem_of_purpose_mem hc
       ⟨.purpose, ht (by decide), .recipient, ht (by decide), by decide⟩ (ht (by decide))
-  · rw [h, h']
-    repeat' first
-      | exact induce_coe_singleton_connected _
-      | refine induce_coe_insert_connected ?_ (by decide)
+  · rw [h]; decide
 
 -- The functions stated for *ni* on the map of dative functions are direction and recipient.
 theorem japanese_ni :
     DativeFunction.area (Japanese.Case.functions .dat) = {.direction, .recipient} ∧
       (dativeMap.induce ↑(DativeFunction.area (Japanese.Case.functions .dat))).Connected := by
-  have h : DativeFunction.area (Japanese.Case.functions .dat) = {.direction, .recipient} := by
-    decide
-  refine ⟨h, ?_⟩
-  rw [h, Finset.coe_insert, Finset.coe_singleton]
-  exact induce_pair_connected_of_adj (by decide)
+  decide
 
 /-- The Latin dative and Japanese *ni* are stated to mark the recipient and the passive agent
 and none of the instrumental, the cause and the source, one of which every contiguous area with

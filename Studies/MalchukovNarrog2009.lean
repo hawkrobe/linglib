@@ -23,8 +23,7 @@ as drawn. The Latin dative's use for purpose is infrequent and confined to gerun
 clauses, and the dative of an abstract noun that the tradition calls a dative of purpose is for
 [pinkster-2015] a use of the dative of the beneficiary. The general map
 has no S, which the chapter does not take for a single role, and leaves out the experiencer and
-the spatial functions but goal and source. The material or means of *load the cart with bricks*
-has no function of a case or adposition in `Case.Function`.
+the spatial functions but goal and source.
 
 ## TODO
 
@@ -63,20 +62,6 @@ inductive Role where
   | P
   deriving DecidableEq, Fintype, Repr
 
-/-- The function of a case or adposition a role stands for, none for the material. -/
-def Role.toFunction : Role → Option Case.Function
-  | .A => some (.argument .A)
-  | .COM => some .comitative
-  | .INS => some .instrumental
-  | .POS => some .possessor
-  | .SO => some (.spatial none .source)
-  | .MAT => none
-  | .BEN => some .beneficiary
-  | .T => some (.argument .T)
-  | .R => some (.argument .R)
-  | .G => some (.spatial none .goal)
-  | .P => some (.argument .P)
-
 open Role in
 /-- The twelve lines of the general map (Fig. 34.8). -/
 def generalEdges : Finset (Sym2 Role) :=
@@ -98,10 +83,7 @@ COM —— INS       POS
              P
 ```
 -/
-def generalMap : SimpleGraph Role := .fromEdgeSet ↑generalEdges
-
-instance : DecidableRel generalMap.Adj :=
-  inferInstanceAs (DecidableRel (fromEdgeSet (↑generalEdges : Set (Sym2 Role))).Adj)
+abbrev generalMap : SimpleGraph Role := .fromEdgeSet ↑generalEdges
 
 section
 open Role
@@ -125,12 +107,7 @@ end
 map. -/
 theorem connected_systems :
     ∀ g ∈ westGreenlandic ++ imbaburaQuechua, (generalMap.induce ↑g).Connected := by
-  simp only [westGreenlandic, imbaburaQuechua, List.cons_append, List.nil_append,
-    List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    repeat' first
-      | exact induce_coe_singleton_connected _
-      | refine induce_coe_insert_connected ?_ (by decide)
+  decide +kernel
 
 /-- The upper part of the map, the agent with the comitative, the instrument, the possessor and
 the source, has no line to the lower part, the theme, the patient, the recipient and the goal:
@@ -155,32 +132,21 @@ def russianDative : Finset DativeFunction :=
 of dative functions: English *to* has goal and recipient without beneficiary, and the Russian
 dative recipient and beneficiary without goal (p. 520). -/
 theorem goal_recipient_beneficiary :
-    chain direction recipient beneficiary ≤ dativeMap ∧
+    (dativeMap.Adj direction recipient ∧ dativeMap.Adj recipient beneficiary) ∧
       (direction ∈ englishTo ∧ recipient ∈ englishTo ∧ beneficiary ∉ englishTo) ∧
       recipient ∈ russianDative ∧ beneficiary ∈ russianDative ∧ direction ∉ russianDative := by
-  refine ⟨?_, by decide, by decide, by decide, by decide⟩
-  intro a b; revert a b; decide
+  decide
 
 /-- The map of dative functions with the line from beneficiary to purpose that the chapter
 suggests might be posited (p. 528, n. 14). -/
-def dativeMapWithPurpose : SimpleGraph DativeFunction :=
+abbrev dativeMapWithPurpose : SimpleGraph DativeFunction :=
   .fromEdgeSet ↑(insert s(beneficiary, purpose) dativeEdges)
-
-instance : DecidableRel dativeMapWithPurpose.Adj :=
-  inferInstanceAs (DecidableRel (fromEdgeSet
-    (↑(insert s(beneficiary, purpose) dativeEdges) : Set (Sym2 DativeFunction))).Adj)
 
 /-- With a line from beneficiary to purpose the Latin dative, which has purpose without
 direction, covers a contiguous area of the map of dative functions. -/
 theorem latin_dative_connected :
     (dativeMapWithPurpose.induce ↑(DativeFunction.area (Latin.Case.functions .dat))).Connected := by
-  have h : Finset.univ.erase DativeFunction.direction =
-      {purpose, judicantis, externalPossessor, predicativePossessor, experiencer, beneficiary,
-        recipient} := by decide
-  rw [latin_dative.1, h]
-  repeat' first
-    | exact induce_coe_singleton_connected _
-    | refine induce_coe_insert_connected ?_ (by decide)
+  rw [latin_dative.1]; decide
 
 end Dative
 
