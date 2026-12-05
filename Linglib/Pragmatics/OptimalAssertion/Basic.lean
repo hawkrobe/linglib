@@ -16,8 +16,8 @@ intersection.
 
 This is Spector's optimal answer at the question that separates every two worlds, and the states
 in which an assertion is optimal are those Sauerland's hearer infers from it. Benz and van Rooij's
-optimal assertions maximize an expected utility in a decision problem; the comparison of
-alternatives by entailment alone is the case with no decision problem.
+optimal answers maximize the expert's expected utility in a support problem,
+`SupportProblem.IsOptimal`; this predicate compares the alternatives by entailment alone.
 
 ## Main definitions
 

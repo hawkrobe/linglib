@@ -57,9 +57,7 @@ open MeasureTheory Set
 variable {W : Type*} [MeasurableSpace W] {alts : Set (Set W)} {φ s : Set W}
 
 /-- Under a finite prior that gives every world positive probability, an assertion the speaker is
-certain of is optimal when it is at most as probable as every alternative she is certain of, as
-are the admissible answers of highest expected utility of [benz-vanrooij-2007] when the utility
-of an answer is its surprisal. -/
+certain of is optimal when it is at most as probable as every alternative she is certain of. -/
 theorem IsOptimal.of_forall_measure_le [MeasurableSingletonClass W] {μ : Measure W}
     [IsFiniteMeasure μ] (hμ : ∀ w, μ {w} ≠ 0) (hs : s ⊆ φ)
     (h : ∀ ψ ∈ alts, s ⊆ ψ → μ φ ≤ μ ψ) : IsOptimal alts φ s :=
