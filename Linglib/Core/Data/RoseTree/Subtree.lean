@@ -18,8 +18,8 @@ closure of "is a child of" and show that the preorder list `t.subtrees` enumerat
 
 Listing the subtrees carries the subtree relation to the infix relation on lists: `s` is a
 subtree of `t` exactly when `s.subtrees` is a contiguous block of `t.subtrees`. The relation is
-therefore a partial order, and the node count, the node values and the frontier of a subtree are
-bounded by, or are blocks of, those of the tree. The subtrees are also the trees found at the
+therefore a partial order, the node count of a subtree is bounded by that of the tree, and the
+frontier of a subtree is a block of the frontier of the tree. The subtrees are also the trees found at the
 addresses of the tree, as `RoseTree/Get.lean` shows.
 
 ## Main definitions
@@ -32,8 +32,8 @@ addresses of the tree, as `RoseTree/Get.lean` shows.
 * `RoseTree.isSubtree_iff_subtrees_isInfix`: `s` is a subtree of `t` if and only if `s.subtrees`
   is an infix of `t.subtrees`.
 * `RoseTree.isSubtree_map_iff`: the subtrees of a relabelled tree are the relabelled subtrees.
-* `RoseTree.IsSubtree.values_isInfix`, `RoseTree.IsSubtree.leafList_isInfix`: the node values and
-  the frontier of a subtree are infixes of those of the tree.
+* `RoseTree.IsSubtree.leafList_isInfix`: the frontier of a subtree is an infix of the frontier of
+  the tree.
 
 ## Implementation notes
 
@@ -133,11 +133,7 @@ instance : IsPartialOrder (RoseTree α) IsSubtree where
   trans _ _ _ := .trans
   antisymm _ _ := IsSubtree.antisymm
 
-/-! ### Values and the frontier -/
-
-/-- The node values of a subtree are a contiguous block of the node values of the tree. -/
-theorem IsSubtree.values_isInfix (h : IsSubtree s t) : s.values <:+: t.values := by
-  simpa using h.subtrees_isInfix.map value
+/-! ### The frontier -/
 
 /-- The frontier lists the values of the subtrees that are leaves. -/
 theorem leafList_eq_map_filter_subtrees (t : RoseTree α) :

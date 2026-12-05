@@ -149,7 +149,7 @@ theorem mul_of_mem_validPaths_of_le {t : RoseTree α} {p : GornAddress} {i j : �
   obtain ⟨s, hs, hj⟩ := mul_of_mem_validPaths.1 h
   exact mul_of_mem_validPaths.2 ⟨s, hs, hij.trans_lt hj⟩
 
-/-! ### Height and size along addresses -/
+/-! ### Height along addresses -/
 
 theorem exists_mem_children_height_add_one {t : RoseTree α} (h : 1 < t.height) :
     ∃ c ∈ t.children, c.height + 1 = t.height := by
@@ -204,19 +204,6 @@ theorem isSubtree_iff_exists_getElem? {s t : RoseTree α} :
 theorem IsSubtree.of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
     IsSubtree s t :=
   isSubtree_iff_exists_getElem?.2 ⟨p, h⟩
-
-theorem height_le_of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
-    s.height ≤ t.height :=
-  (IsSubtree.of_getElem? h).height_le
-
-theorem numNodes_le_of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
-    s.numNodes ≤ t.numNodes :=
-  (IsSubtree.of_getElem? h).numNodes_le
-
-theorem numNodes_lt_of_getElem?_of_mul {t s : RoseTree α} {i : ℕ} {p : GornAddress}
-    (h : t[.of i * p]? = some s) : s.numNodes < t.numNodes := by
-  obtain ⟨c, hc, hcs⟩ := getElem?_of_mul_eq_some_iff.mp h
-  exact (numNodes_le_of_getElem? hcs).trans_lt (numNodes_lt_of_mem (List.mem_of_getElem? hc))
 
 /-- Trees with the same node value at every address are equal. -/
 theorem ext_of_getElem? {t t' : RoseTree α}
