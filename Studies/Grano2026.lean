@@ -249,8 +249,7 @@ variable {W : Type*} [DecidableEq W] {s : Finset W} {θ : ℕ}
 worlds where it holds. -/
 def count (s p : Finset W) : ℕ := (p ∩ s).card
 
-/-- On a counting scale two propositions that each hold in more than half of the permissible
-worlds are jointly permissible. -/
+-- above half of the permissible worlds, two propositions share a permissible world
 theorem jointlyPermissible_count (h : s.card < 2 * θ) : JointlyPermissible (count s) θ :=
   fun p q hp hq ↦ by
     rw [count, Finset.inter_inter_distrib_right, Nat.bot_eq_zero, Finset.card_pos]
