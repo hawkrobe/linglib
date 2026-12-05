@@ -4,7 +4,6 @@ public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Linglib.Core.Probability.Kernel.Basic
 public import Linglib.Core.Probability.Kernel.OfDensity
 public import Linglib.Core.Probability.Kernel.Posterior
-public import Linglib.Core.Probability.OddsRatio
 public import Linglib.Core.Probability.UniformOn
 
 /-!
@@ -297,16 +296,15 @@ theorem listener_real_singleton_div (u : U) (w₁ w₂ : W) :
 /-- Bayes' rule keeps odds ratios: the listener associates an utterance with a state as strongly
 as her speaker associates the state with the utterance. -/
 theorem oddsRatio_listener {u u' : U} {w w' : W} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) :
-    oddsRatio (listener μ S) u u' w w' = oddsRatio S w w' u u' := by
-  have hsum {u : U} {w : W} (hw : μ {w} ≠ 0) (h : ∑ v, μ.real {v} * (S v).real {u} = 0) :
-      (S w).real {u} = 0 :=
-    (mul_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun v _ ↦ mul_nonneg measureReal_nonneg
-      measureReal_nonneg).1 h w (Finset.mem_univ w))).resolve_left
-        (ENNReal.toReal_pos hw (measure_ne_top _ _)).ne'
-  rw [oddsRatio_eq_of_real_singleton_eq (a := fun u w ↦ (S w).real {u})
-    (listener_real_singleton μ S) (ENNReal.toReal_pos hw (measure_ne_top _ _)).ne'
-    (ENNReal.toReal_pos hw' (measure_ne_top _ _)).ne' (hsum hw) (hsum hw'), oddsRatio,
-    mul_comm ((S w').real {u})]
+    oddsRatio (fun u w ↦ (listener μ S u).real {w}) u u' w w' =
+      oddsRatio (fun w u ↦ (S w).real {u}) w w' u u' := by
+  rw [listener, Kernel.ofDensity_eq_ofWeights, Kernel.oddsRatio_ofWeights fun _ _ ↦
+    ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)]
+  simp only [ENNReal.toReal_mul, ← measureReal_def]
+  exact (oddsRatio_mul_right (f := fun u w ↦ (S w).real {u}) (fun w ↦ μ.real {w})
+    (ENNReal.toReal_pos hw (measure_ne_top _ _)).ne'
+    (ENNReal.toReal_pos hw' (measure_ne_top _ _)).ne').trans
+      (oddsRatio_flip (f := fun w u ↦ (S w).real {u}))
 
 /-- The listener prefers the event with the greater prior-weighted production probability, at
 every utterance, heard or not. -/

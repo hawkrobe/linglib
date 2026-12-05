@@ -389,22 +389,17 @@ noncomputable def production (w : Meaning) (u : Utterance) : ℝ :=
 -- (29): the first listener's odds ratio is that of the productions
 theorem oddsRatio_L1_fst [IsFiniteMeasure μ] {w w' : Meaning} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0)
     (u u' : Utterance) :
-    oddsRatio (L1 α C μ).fst u u' w w' =
-      production α C μ w u * production α C μ w' u' /
-        (production α C μ w u' * production α C μ w' u) := by
+    oddsRatio (fun u w ↦ ((L1 α C μ).fst u).real {w}) u u' w w' =
+      oddsRatio (production α C μ) w w' u u' := by
   have hc : (Fintype.card Lexicon : ℝ)⁻¹ ≠ 0 :=
     inv_ne_zero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
   have hp (w : Meaning) (u : Utterance) :
       ∑ ℒ, (uniformOn (Set.univ : Set Lexicon)).real {ℒ} * (S1 α C μ ℒ w).real {u} =
         (Fintype.card Lexicon : ℝ)⁻¹ * production α C μ w u := by
     simp only [uniformOn_univ_real_singleton, production, Finset.mul_sum]
-  have key (c p₁ p₂ p₃ p₄ : ℝ) (hc : c ≠ 0) :
-      c * p₁ * (c * p₂) / (c * p₃ * (c * p₄)) = p₁ * p₂ / (p₄ * p₃) := by
-    rw [mul_mul_mul_comm, mul_mul_mul_comm c p₃, mul_div_mul_left _ _ (mul_ne_zero hc hc),
-      mul_comm p₃]
   rw [L1, oddsRatio_listener_prod_fst μ _ _ hw hw']
   simp only [hp]
-  exact key _ _ _ _ _ hc
+  exact oddsRatio_mul_left (f := production α C μ) (fun _ ↦ (Fintype.card Lexicon : ℝ)⁻¹) hc hc
 
 /-- The weight the speaker at `w` gives an utterance meaning `D`: the literal listener's
 probability of `w`, to the power of the rationality. -/
@@ -893,10 +888,10 @@ private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} 
 -- the M-implicature as an odds ratio
 theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
     (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
-    1 < oddsRatio (L1 α C μ).fst .long .short .rare .freq := by
+    1 < oddsRatio (fun u w ↦ ((L1 α C μ).fst u).real {w}) .long .short .rare .freq := by
   have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  rw [oddsRatio_L1_fst α C μ hr hf, one_lt_div (mul_pos (production_pos α C μ hα hr .short)
-    (production_pos α C μ hα hf .long))]
+  rw [oddsRatio_L1_fst α C μ hr hf, oddsRatio,
+    one_lt_div (mul_pos (production_pos α C μ hα hr .short) (production_pos α C μ hα hf .long))]
   obtain ⟨hFS, hFL⟩ := production_eq α C μ hα hf rfl rfl rfl rfl
   obtain ⟨hrS, hrL⟩ := production_eq α C μ hα hr rfl rfl rfl rfl
   rw [hFS, hFL, hrS, hrL]
@@ -940,13 +935,13 @@ theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure
     (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
     (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} := by
   have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  have h : ((L1 α C μ).fst .short).real {.rare} < ((L1 α C μ).fst .long).real {.rare} := by
-    refine (one_lt_oddsRatio_iff ?_ ?_ ?_ ?_).1 (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr)
-    all_goals simp only [Kernel.fst_apply]
-    exacts [L1_fst_real_rare_add_freq α C μ hα hf .long,
-      L1_fst_real_rare_add_freq α C μ hα hf .short, (L1_fst_real_pos α C μ hα hf .long).ne',
-      (L1_fst_real_pos α C μ hα hr .short).ne']
-  rw [Kernel.fst_apply, Kernel.fst_apply] at h
+  have h := (one_lt_oddsRatio_iff (f := fun u w ↦ ((L1 α C μ).fst u).real {w})
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_rare_add_freq α C μ hα hf .long)
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_rare_add_freq α C μ hα hf .short)
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_pos α C μ hα hf .long)
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_pos α C μ hα hr .short)).1
+      (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr)
+  simp only [Kernel.fst_apply] at h
   exact h
 
 /-! ### Further levels
@@ -961,8 +956,9 @@ rare meaning against the frequent one after the costly utterance, over the same 
 cheap one, tend to infinity with the level. -/
 theorem tendsto_oddsRatio_iterate_recurse (hα : 1 < α) (hC : C .short < C .long)
     [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
-    Tendsto (fun n ↦ oddsRatio ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst)
-      .long .short .rare .freq) atTop atTop := by
+    Tendsto (fun n ↦ oddsRatio (fun u w ↦
+      ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst u).real {w})
+        .long .short .rare .freq) atTop atTop := by
   have h1 := one_lt_oddsRatio_L1_fst α C μ (one_pos.trans hα) hC hμ hr
   simp_rw [oddsRatio_iterate_recurse_id_dirac (one_pos.trans hα).le hr
     (zero_le.trans_lt hμ).ne', Real.rpow_def_of_pos (one_pos.trans h1)]
@@ -972,8 +968,10 @@ theorem tendsto_oddsRatio_iterate_recurse (hα : 1 < α) (hC : C .short < C .lon
 -- at rationality one or below no level strengthens the first listener's association
 theorem oddsRatio_iterate_recurse_le (hα : 0 < α) (hα1 : α ≤ 1) (hC : C .short < C .long)
     [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) (n : ℕ) :
-    oddsRatio ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst) .long .short .rare
-      .freq ≤ oddsRatio (L1 α C μ).fst .long .short .rare .freq := by
+    oddsRatio (fun u w ↦
+      ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst u).real {w})
+        .long .short .rare .freq ≤
+        oddsRatio (fun u w ↦ ((L1 α C μ).fst u).real {w}) .long .short .rare .freq := by
   rw [oddsRatio_iterate_recurse_id_dirac hα.le hr (zero_le.trans_lt hμ).ne']
   exact Real.rpow_le_self_of_one_le (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr).le
     (pow_le_one₀ hα.le hα1)

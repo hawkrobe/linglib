@@ -5,84 +5,79 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Odds ratios
 
-For a family of measures `κ : X → Measure Y`, we define the odds ratio at two indices `x`, `x'` and
-two points `y`, `y'` as `κ x {y} * κ x' {y'} / (κ x {y'} * κ x' {y})`: the odds of `y` against `y'`
-under `κ x`, over the same odds under `κ x'`. It measures how strongly the family associates `x`
-with `y` and `x'` with `y'`.
+For a table `f : X → Y → ℝ`, we define the odds ratio at two rows `x`, `x'` and two columns `y`,
+`y'` as `f x y * f x' y' / (f x y' * f x' y)`: the odds of `y` against `y'` in row `x`, over the
+same odds in row `x'`. It measures how strongly the table associates `x` with `y` and `x'` with
+`y'`.
 
-The odds ratio is unchanged when the rows or the columns of the table `κ x {y}` are rescaled, so
-it is the same for a family and for any family obtained from it by reweighting points and
-normalizing.
+The odds ratio is unchanged when the rows or the columns of the table are multiplied by nonzero
+factors and when the table is transposed, and raising every entry to a power raises it to that
+power.
 
 ## Main definitions
 
-* `ProbabilityTheory.oddsRatio`: the odds ratio of a family of measures.
+* `ProbabilityTheory.oddsRatio`: the odds ratio of a table.
 
 ## Main results
 
-* `ProbabilityTheory.oddsRatio_eq_of_real_singleton_eq`: the odds ratio of a family whose table is
-  a table `a` with rescaled rows and columns is the odds ratio of `a`.
-* `ProbabilityTheory.one_lt_oddsRatio_iff`: for two probability measures on a pair of points, the
-  odds ratio exceeds one exactly when the first gives the first point more mass.
+* `ProbabilityTheory.oddsRatio_mul_left`, `ProbabilityTheory.oddsRatio_mul_right`: rescaling rows
+  or columns keeps the odds ratio.
+* `ProbabilityTheory.oddsRatio_rpow`: the odds ratio of the entrywise power is the power of the
+  odds ratio.
+* `ProbabilityTheory.one_lt_oddsRatio_iff`: for two rows that sum to one on a pair of columns, the
+  odds ratio exceeds one exactly when the first row has the larger entry in the first column.
 -/
 
 @[expose] public section
 
-open MeasureTheory
-
 namespace ProbabilityTheory
 
-variable {X Y : Type*} [MeasurableSpace Y] {κ : X → Measure Y} {x x' : X} {y y' : Y}
+variable {X Y : Type*} {f : X → Y → ℝ} {x x' : X} {y y' : Y}
 
-/-- The odds ratio of a family of measures: the odds of `y` against `y'` under `κ x`, over the
-odds of `y` against `y'` under `κ x'`. -/
-noncomputable def oddsRatio (κ : X → Measure Y) (x x' : X) (y y' : Y) : ℝ :=
-  (κ x).real {y} * (κ x').real {y'} / ((κ x).real {y'} * (κ x').real {y})
+/-- The odds ratio of a table: the odds of `y` against `y'` in row `x`, over the odds of `y`
+against `y'` in row `x'`. -/
+noncomputable def oddsRatio (f : X → Y → ℝ) (x x' : X) (y y' : Y) : ℝ :=
+  f x y * f x' y' / (f x y' * f x' y)
 
-theorem oddsRatio_nonneg : 0 ≤ oddsRatio κ x x' y y' := by
-  unfold oddsRatio
-  positivity
+theorem oddsRatio_nonneg (hf : ∀ x y, 0 ≤ f x y) : 0 ≤ oddsRatio f x x' y y' :=
+  div_nonneg (mul_nonneg (hf _ _) (hf _ _)) (mul_nonneg (hf _ _) (hf _ _))
 
-theorem oddsRatio_swap_left (κ : X → Measure Y) (x x' : X) (y y' : Y) :
-    oddsRatio κ x' x y y' = (oddsRatio κ x x' y y')⁻¹ := by
-  rw [oddsRatio, oddsRatio, inv_div, mul_comm, mul_comm ((κ x').real {y'})]
+/-- The odds ratio of the transposed table. -/
+theorem oddsRatio_flip : oddsRatio (flip f) y y' x x' = oddsRatio f x x' y y' := by
+  simp only [oddsRatio, flip, mul_comm (f x' y)]
 
-theorem oddsRatio_swap_right (κ : X → Measure Y) (x x' : X) (y y' : Y) :
-    oddsRatio κ x x' y' y = (oddsRatio κ x x' y y')⁻¹ := by
-  rw [oddsRatio, oddsRatio, inv_div]
+/-- Rescaling the rows keeps the odds ratio. -/
+theorem oddsRatio_mul_left (c : X → ℝ) (hx : c x ≠ 0) (hx' : c x' ≠ 0) :
+    oddsRatio (fun x y ↦ c x * f x y) x x' y y' = oddsRatio f x x' y y' := by
+  simp only [oddsRatio]
+  rw [mul_mul_mul_comm (c x) (f x y), mul_mul_mul_comm (c x) (f x y'),
+    mul_div_mul_left _ _ (mul_ne_zero hx hx')]
 
-/-- The odds ratio is unchanged by rescaling rows and columns: if the mass `κ x` gives `y` is
-`e y * a x y / N x`, with `a` vanishing wherever the row factor `N` does, the odds ratio of `κ` is
-that of the table `a`. -/
-theorem oddsRatio_eq_of_real_singleton_eq {a : X → Y → ℝ} {e : Y → ℝ} {N : X → ℝ}
-    (h : ∀ x y, (κ x).real {y} = e y * a x y / N x) (hy : e y ≠ 0) (hy' : e y' ≠ 0)
-    (hx : N x = 0 → a x y = 0) (hx' : N x' = 0 → a x' y' = 0) :
-    oddsRatio κ x x' y y' = a x y * a x' y' / (a x y' * a x' y) := by
-  simp only [oddsRatio, h]
-  rcases eq_or_ne (N x) 0 with h0 | h0
-  · simp [hx h0]
-  rcases eq_or_ne (N x') 0 with h0' | h0'
-  · simp [hx' h0']
-  rw [show e y * a x y / N x * (e y' * a x' y' / N x') =
-        a x y * a x' y' * (e y * e y') / (N x * N x') by ring,
-    show e y' * a x y' / N x * (e y * a x' y / N x') =
-        a x y' * a x' y * (e y * e y') / (N x * N x') by ring,
-    div_div_div_cancel_right₀ (mul_ne_zero h0 h0'), mul_div_mul_right _ _ (mul_ne_zero hy hy')]
+/-- Rescaling the columns keeps the odds ratio. -/
+theorem oddsRatio_mul_right (e : Y → ℝ) (hy : e y ≠ 0) (hy' : e y' ≠ 0) :
+    oddsRatio (fun x y ↦ f x y * e y) x x' y y' = oddsRatio f x x' y y' := by
+  simp only [oddsRatio]
+  rw [mul_mul_mul_comm (f x y) (e y), mul_mul_mul_comm (f x y') (e y'), mul_comm (e y') (e y),
+    mul_div_mul_right _ _ (mul_ne_zero hy hy')]
 
-/-- Two measures that are probability measures on the pair `y`, `y'` have an odds ratio above one
-exactly when the first gives `y` more mass than the second. -/
-theorem one_lt_oddsRatio_iff (h : (κ x).real {y} + (κ x).real {y'} = 1)
-    (h' : (κ x').real {y} + (κ x').real {y'} = 1) (hy' : (κ x).real {y'} ≠ 0)
-    (hy : (κ x').real {y} ≠ 0) :
-    1 < oddsRatio κ x x' y y' ↔ (κ x').real {y} < (κ x).real {y} := by
-  have h₁ : 0 < (κ x).real {y'} := measureReal_nonneg.lt_of_ne' hy'
-  have h₂ : 0 < (κ x').real {y} := measureReal_nonneg.lt_of_ne' hy
-  rw [oddsRatio, one_lt_div (mul_pos h₁ h₂), eq_sub_of_add_eq' h, eq_sub_of_add_eq' h']
+/-- The odds ratio of the entrywise power of a nonnegative table is the power of its odds
+ratio. -/
+theorem oddsRatio_rpow (hf : ∀ x y, 0 ≤ f x y) (α : ℝ) :
+    oddsRatio (fun x y ↦ f x y ^ α) x x' y y' = oddsRatio f x x' y y' ^ α := by
+  simp only [oddsRatio]
+  rw [Real.div_rpow (mul_nonneg (hf _ _) (hf _ _)) (mul_nonneg (hf _ _) (hf _ _)),
+    Real.mul_rpow (hf _ _) (hf _ _), Real.mul_rpow (hf _ _) (hf _ _)]
+
+/-- Two rows that sum to one on the columns `y`, `y'` have an odds ratio above one exactly when
+the first has the larger entry at `y`. -/
+theorem one_lt_oddsRatio_iff (h : f x y + f x y' = 1) (h' : f x' y + f x' y' = 1)
+    (hy' : 0 < f x y') (hy : 0 < f x' y) : 1 < oddsRatio f x x' y y' ↔ f x' y < f x y := by
+  rw [oddsRatio, one_lt_div (mul_pos hy' hy), eq_sub_of_add_eq' h, eq_sub_of_add_eq' h']
   constructor <;> intro <;> nlinarith
 
 end ProbabilityTheory

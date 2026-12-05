@@ -172,20 +172,21 @@ theorem iterate_recurse_literalListener_apply_singleton_ne_zero_iff {sem : U →
 power of her rationality. -/
 theorem oddsRatio_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α) (hw : μ {w} ≠ 0)
     (hw' : μ {w'} ≠ 0) :
-    oddsRatio (recurse μ Kernel.id Measure.dirac α C L) u u' w w' = oddsRatio L u u' w w' ^ α := by
+    oddsRatio (fun u w ↦ (recurse μ Kernel.id Measure.dirac α C L u).real {w}) u u' w w' =
+      oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α := by
   rw [recurse_id_dirac, oddsRatio_listener μ _ hw hw', oddsRatio_speaker_dirac hα]
 
 /-- When the speaker knows the state, `n` levels of the recursion raise every odds ratio to the
 power `α ^ n`. -/
 theorem oddsRatio_iterate_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α)
     (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) (n : ℕ) :
-    oddsRatio ((recurse μ Kernel.id Measure.dirac α C)^[n] L) u u' w w' =
-      oddsRatio L u u' w w' ^ α ^ n := by
+    oddsRatio (fun u w ↦ ((recurse μ Kernel.id Measure.dirac α C)^[n] L u).real {w}) u u' w w' =
+      oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α ^ n := by
   induction n with
   | zero => rw [pow_zero, Real.rpow_one, Function.iterate_zero, id]
   | succ n ih =>
     rw [Function.iterate_succ_apply', oddsRatio_recurse_id_dirac hα hw hw', ih,
-      ← Real.rpow_mul oddsRatio_nonneg, pow_succ]
+      ← Real.rpow_mul (oddsRatio_nonneg fun _ _ ↦ measureReal_nonneg), pow_succ]
 
 end Support
 

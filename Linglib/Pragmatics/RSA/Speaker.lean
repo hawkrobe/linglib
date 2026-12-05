@@ -7,7 +7,6 @@ public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.MeasureTheory.Measure.GeomMean
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.Probability.Kernel.Softmax
-public import Linglib.Core.Probability.OddsRatio
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 public import Mathlib.Data.EReal.BigOperators
 
@@ -355,18 +354,16 @@ theorem speaker_dirac_real_singleton_div [IsFiniteKernel L] (hα : 0 ≤ α) (h 
 listener associates the utterance with the state, to the power of her rationality; the costs
 cancel. -/
 theorem oddsRatio_speaker_dirac [IsFiniteKernel L] (hα : 0 ≤ α) (C : U → ℝ) {w' : W} {u' : U} :
-    oddsRatio (speaker α C L Measure.dirac) w w' u u' = oddsRatio L u u' w w' ^ α := by
-  have hsum {u : U} {w : W}
-      (h : ∑ v, (L v {w} ^ α).toReal * Real.exp (-(α * C v)) = 0) : (L u {w} ^ α).toReal = 0 :=
-    (mul_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun v _ ↦ mul_nonneg ENNReal.toReal_nonneg
-      (Real.exp_pos _).le).1 h u (Finset.mem_univ u))).resolve_right (Real.exp_pos _).ne'
-  rw [oddsRatio_eq_of_real_singleton_eq (a := fun w u ↦ (L u {w} ^ α).toReal)
-    (fun w u ↦ (speaker_dirac_real_singleton hα u).trans (by rw [mul_comm]))
-    (Real.exp_pos _).ne' (Real.exp_pos _).ne' hsum hsum]
-  simp only [← ENNReal.toReal_rpow, ← measureReal_def]
-  rw [oddsRatio, Real.div_rpow (by positivity) (by positivity), Real.mul_rpow measureReal_nonneg
-    measureReal_nonneg, Real.mul_rpow measureReal_nonneg measureReal_nonneg,
-    mul_comm ((L u).real {w'} ^ α)]
+    oddsRatio (fun w u ↦ (speaker α C L Measure.dirac w).real {u}) w w' u u' =
+      oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α := by
+  rw [speaker_dirac_eq_ofWeights, Kernel.oddsRatio_ofWeights fun _ _ ↦
+    ENNReal.rpow_mul_ofReal_exp_ne_top hα (measure_ne_top _ _) _]
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le,
+    ← ENNReal.toReal_rpow, ← measureReal_def]
+  exact ((oddsRatio_mul_right (f := fun w u ↦ (L u).real {w} ^ α)
+    (fun u ↦ Real.exp (-(α * C u))) (Real.exp_pos _).ne' (Real.exp_pos _).ne').trans
+      (oddsRatio_flip (f := fun u w ↦ (L u).real {w} ^ α))).trans
+        (oddsRatio_rpow (f := fun u w ↦ (L u).real {w}) (fun _ _ ↦ measureReal_nonneg) α)
 
 /-- Of two utterances with listener mass at the state, the speaker prefers the one of greater
 utility, the log of the listener's mass less the cost. -/
