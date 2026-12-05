@@ -10,18 +10,24 @@ public import Mathlib.Combinatorics.SimpleGraph.Maps
 /-!
 # Haspelmath (2003): semantic maps of dative and instrumental functions
 
-A semantic map arranges the functions of grammatical morphemes as a graph on which each gram of
-each language covers a contiguous area, a set of functions that induces a connected graph.
-Haspelmath draws one for the functions datives typically have and one for the instrumental and its
-neighbours, and [the datives](##connected_dativeGrams) and [the instrumentals and
-comitatives](##connected_instrumentalGrams) he places on them are such areas. A map predicts by
-the lines it lacks: with no line from purpose to anything but direction, [a gram with purpose and
-another function has direction](##direction_mem_of_purpose_mem), the arrangement that [French *à*
-and German *zu* select among the three orders of purpose, direction and recipient](##arrangement),
-while on the map with all three lines [any two of them are a contiguous area](##vacuous).
-Of the cases of the language files, [the Latin dative covers a contiguous area of the first map
-but for its infrequent use for purpose](##latin_dative), and [Japanese *ni* does not of the
-second](##japanese_ni).
+A semantic map is a graph whose vertices are the functions of grammatical morphemes, drawn so
+that each gram of each language covers a contiguous area: a set `g` of functions for which
+`(G.induce g).Connected`. We define [haspelmath-2003]'s map of the functions datives typically
+have and his map of the instrumental and its neighbours, with the grams he places on them, and
+show that each gram covers a contiguous area.
+
+A map predicts by the lines it lacks. Purpose is linked to direction only, so a contiguous area
+with purpose and another function has direction. Of the three orders of purpose, direction and
+recipient, French *à* is a contiguous area on two and German *zu* on two, and the map has the
+one order on which both are; with all three lines any two of the functions are a contiguous
+area. The passive agent is linked to the instrumental, the cause and the source only, so a
+contiguous area with the passive agent and another function has one of them.
+
+The Latin dative and Japanese *ni* are read from the language files. The functions stated for
+the Latin dative are those of the first map but direction, and are a contiguous area once
+purpose is set aside. Those stated for *ni* are a contiguous area of the first map. Both mark
+the recipient and the passive agent, and neither is stated to mark the instrumental, the cause
+or the source.
 
 ## Implementation notes
 
@@ -34,11 +40,15 @@ Paris*.
 The chapter's universal for a chain of three functions, that a gram with the outer two has the
 middle one, is formalized where the map has no other way round: for purpose behind direction and
 for direction behind recipient. Both maps have a circle, and on each a gram of the chapter has
-two functions without one between them: [the French dative clitics and *ek*](##around).
+two functions of the circle without one between them.
 
 The areas are the closed curves of the figures. An implicational hierarchy is the stronger
 statement that a pattern reaches back to the start of a chain, the lower sets among the areas of
-a linear map, as [in the case hierarchy](##conforms_iff_connected).
+a linear map.
+
+A language file states functions of a case and is silent on the rest, and a set of functions
+that is not a contiguous area may be part of one. The theorems on the Latin dative and *ni*
+therefore state what every contiguous area containing the stated functions contains.
 
 ## TODO
 
@@ -288,12 +298,9 @@ variable {t : Set DativeFunction} {f : DativeFunction}
 
 /-- A gram with purpose and another function has direction: with no line from purpose to
 recipient, no gram expresses the two without direction (p. 218). -/
-theorem direction_mem_of_purpose_mem (h : (dativeMap.induce t).Connected) (hp : purpose ∈ t)
-    (hf : f ∈ t) (hne : f ≠ purpose) : direction ∈ t := by
-  obtain ⟨a, -, b, hb, rfl, -, hab⟩ :=
-    exists_adj_of_induce_preconnected h.preconnected (t := {purpose}) hp rfl hf hne
-  have key : ∀ b, dativeMap.Adj purpose b → b = direction := by decide
-  exact key b hab ▸ hb
+theorem direction_mem_of_purpose_mem (h : (dativeMap.induce t).Connected) (ht : t.Nontrivial)
+    (hp : purpose ∈ t) : direction ∈ t :=
+  mem_of_induce_preconnected_of_forall_adj_eq h.preconnected ht hp (by decide)
 
 -- p. 233, the chain of direction, recipient and predicative possessor
 theorem recipient_mem_of_direction_mem (h : (dativeMap.induce t).Connected) (hd : direction ∈ t)
@@ -315,17 +322,26 @@ instance (a b c : DativeFunction) : DecidableRel (chain a b c).Adj :=
 
 /-- Of the three orders of purpose, direction and recipient, *à*, with direction and recipient
 but not purpose, is not a contiguous area on the one with purpose in the middle, nor *zu*, with
-purpose and direction but not recipient, on the one with recipient in the middle; the map has
-the third ((4), p. 217). -/
+purpose and direction but not recipient, on the one with recipient in the middle; both are on
+the third, which the map has ((4), p. 217). -/
 theorem arrangement :
-    ¬ ((chain direction purpose recipient).induce {direction, recipient}).Connected ∧
-      ¬ ((chain direction recipient purpose).induce {purpose, direction}).Connected ∧
-      chain purpose direction recipient ≤ dativeMap ∧
-      direction ∈ frenchÀ ∧ recipient ∈ frenchÀ ∧ purpose ∉ frenchÀ ∧
-      germanZu = {purpose, direction} := by
-  refine ⟨?_, ?_, ?_, by decide, by decide, by decide, rfl⟩
-  · rw [induce_pair_connected_iff (by decide)]; decide
-  · rw [induce_pair_connected_iff (by decide)]; decide
+    ¬ ((chain direction purpose recipient).induce
+        ↑(frenchÀ ∩ {purpose, direction, recipient})).Connected ∧
+      ¬ ((chain direction recipient purpose).induce ↑germanZu).Connected ∧
+      ((chain purpose direction recipient).induce
+        ↑(frenchÀ ∩ {purpose, direction, recipient})).Connected ∧
+      ((chain purpose direction recipient).induce ↑germanZu).Connected ∧
+      chain purpose direction recipient ≤ dativeMap := by
+  have hà : frenchÀ ∩ {purpose, direction, recipient} = {recipient, direction} := by decide
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [hà, Finset.coe_insert, Finset.coe_singleton, induce_pair_connected_iff (by decide)]
+    decide
+  · rw [germanZu, Finset.coe_insert, Finset.coe_singleton, induce_pair_connected_iff (by decide)]
+    decide
+  · rw [hà, Finset.coe_insert, Finset.coe_singleton]
+    exact induce_pair_connected_of_adj (by decide)
+  · rw [germanZu, Finset.coe_insert, Finset.coe_singleton]
+    exact induce_pair_connected_of_adj (by decide)
   · intro a b; revert a b; decide
 
 -- With a line added from recipient to purpose, any two of purpose, direction and recipient are
@@ -359,18 +375,33 @@ theorem around :
 
 The chapter places no Latin or Japanese gram on its maps. In the prose of the grammar the Latin
 dative has every function of the first map but direction, which is left to the poets. Its use
-for purpose is confined to gerund and gerundive clauses and is not frequent; with it the dative
-has purpose without the one function purpose is linked to, and without it the dative has the
-recipient with the five functions linked to it or to beneficiary. The Japanese dative particle
-*ni* has recipient and passive agent, which the second map joins only through functions *ni*
-does not have. -/
+for purpose is confined to gerund and gerundive clauses and is not frequent; a contiguous area
+with it has direction, and without it the functions stated are the recipient with the five
+functions linked to it or to beneficiary. The Japanese dative particle *ni* marks the goal and
+the recipient, which the first map joins. Both datives mark the recipient and the passive agent,
+which the second map joins only through other functions. -/
 
-/-- The Latin dative marks every function of the map of dative functions but direction. With
-its infrequent use for purpose it does not cover a contiguous area of the map; its other
-functions are one. -/
+section Languages
+
+open InstrumentalFunction
+
+variable {t : Set InstrumentalFunction}
+
+-- The passive agent is linked to the instrumental, the cause and the source only (Fig. 8.12).
+theorem instrumental_or_cause_or_source_mem_of_passiveAgent_mem
+    (h : (instrumentalMap.induce t).Connected) (ht : t.Nontrivial) (hp : passiveAgent ∈ t) :
+    instrumental ∈ t ∨ cause ∈ t ∨ source ∈ t := by
+  obtain ⟨b, hb, hab⟩ := exists_adj_mem_of_induce_preconnected h.preconnected ht hp
+  have key : ∀ b, instrumentalMap.Adj passiveAgent b →
+      b = instrumental ∨ b = cause ∨ b = source := by decide
+  rcases key b hab with rfl | rfl | rfl <;> simp [hb]
+
+-- The functions stated for the Latin dative are those of the map but direction; every contiguous
+-- area containing them has direction, and without purpose they are a contiguous area.
 theorem latin_dative :
     DativeFunction.area (Latin.Case.functions .dat) = Finset.univ.erase .direction ∧
-      ¬ (dativeMap.induce ↑(DativeFunction.area (Latin.Case.functions .dat))).Connected ∧
+      (∀ t : Set DativeFunction, (dativeMap.induce t).Connected →
+        ↑(DativeFunction.area (Latin.Case.functions .dat)) ⊆ t → .direction ∈ t) ∧
       (dativeMap.induce
         ↑((DativeFunction.area (Latin.Case.functions .dat)).erase .purpose)).Connected := by
   have h : DativeFunction.area (Latin.Case.functions .dat) = Finset.univ.erase .direction := by
@@ -378,25 +409,42 @@ theorem latin_dative :
   have h' : (Finset.univ.erase DativeFunction.direction).erase .purpose =
       {.judicantis, .externalPossessor, .predicativePossessor, .experiencer, .beneficiary,
         .recipient} := by decide
-  refine ⟨h, fun hc ↦ ?_, ?_⟩
-  · have := direction_mem_of_purpose_mem (f := .recipient) hc (by rw [h]; decide)
-      (by rw [h]; decide) (by decide)
-    rw [h] at this
-    exact absurd this (by decide)
+  refine ⟨h, fun t hc ht ↦ ?_, ?_⟩
+  · rw [h] at ht
+    exact direction_mem_of_purpose_mem hc
+      ⟨.purpose, ht (by decide), .recipient, ht (by decide), by decide⟩ (ht (by decide))
   · rw [h, h']
     repeat' first
       | exact induce_coe_singleton_connected _
       | refine induce_coe_insert_connected ?_ (by decide)
 
+-- The functions stated for *ni* on the map of dative functions are direction and recipient.
 theorem japanese_ni :
-    InstrumentalFunction.area (Japanese.Case.functions .dat) = {.recipient, .passiveAgent} ∧
-      ¬ (instrumentalMap.induce
-        ↑(InstrumentalFunction.area (Japanese.Case.functions .dat))).Connected := by
-  have h : InstrumentalFunction.area (Japanese.Case.functions .dat) =
-      {.recipient, .passiveAgent} := by decide
+    DativeFunction.area (Japanese.Case.functions .dat) = {.direction, .recipient} ∧
+      (dativeMap.induce ↑(DativeFunction.area (Japanese.Case.functions .dat))).Connected := by
+  have h : DativeFunction.area (Japanese.Case.functions .dat) = {.direction, .recipient} := by
+    decide
   refine ⟨h, ?_⟩
-  rw [h, Finset.coe_insert, Finset.coe_singleton, induce_pair_connected_iff (by decide)]
-  decide
+  rw [h, Finset.coe_insert, Finset.coe_singleton]
+  exact induce_pair_connected_of_adj (by decide)
+
+/-- The Latin dative and Japanese *ni* are stated to mark the recipient and the passive agent
+and none of the instrumental, the cause and the source, one of which every contiguous area with
+the two has. -/
+theorem dative_passiveAgent :
+    ∀ fs ∈ [Latin.Case.functions .dat, Japanese.Case.functions .dat],
+      (recipient ∈ area fs ∧ passiveAgent ∈ area fs) ∧
+        (instrumental ∉ area fs ∧ cause ∉ area fs ∧ source ∉ area fs) ∧
+        ∀ t : Set InstrumentalFunction, (instrumentalMap.induce t).Connected → ↑(area fs) ⊆ t →
+          instrumental ∈ t ∨ cause ∈ t ∨ source ∈ t := by
+  simp only [List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true]
+  refine ⟨⟨?_, by decide, ?_⟩, ?_, by decide, ?_⟩
+  all_goals first
+    | decide
+    | exact fun t hc ht ↦ instrumental_or_cause_or_source_mem_of_passiveAgent_mem hc
+        ⟨recipient, ht (by decide), passiveAgent, ht (by decide), by decide⟩ (ht (by decide))
+
+end Languages
 
 /-! ### Hierarchies
 

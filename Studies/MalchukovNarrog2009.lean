@@ -6,14 +6,14 @@ public import Studies.Haspelmath2003
 # Malchukov & Narrog (2009): case polysemy
 
 Malchukov and Narrog survey the semantic maps proposed for case functions and join them in a
-general map of the major roles, on which [the cases of West Greenlandic and of Imbabura Quechua
-each cover a contiguous area](##connected_systems). Its upper part, around the agent, and its
-lower part, around the objects, [are joined by two routes only](##routes), through the material
-and through the beneficiary. Of [haspelmath-2003]'s map of dative functions they take [the chain
-of goal, recipient and beneficiary](##goal_recipient_beneficiary), which English *to* and the
-Russian dative divide differently, and they note that the map may want a line from beneficiary
-to purpose. With that line [the Latin dative covers a contiguous
-area](##latin_dative_connected), which on the map as [haspelmath-2003] draws it it does not.
+general map of the major roles, on which the cases of West Greenlandic and of Imbabura Quechua
+each cover a contiguous area. Its upper part, around the agent, and its lower part, around the
+objects, are joined by two routes only, through the material and through the beneficiary. Of
+[haspelmath-2003]'s map of dative functions they take the chain of goal, recipient and
+beneficiary, which English *to* and the Russian dative divide differently, and they note that
+the map may want a line from beneficiary to purpose. With that line the functions stated for the
+Latin dative are a contiguous area; on the map as [haspelmath-2003] draws it every contiguous
+area containing them has direction.
 
 ## Implementation notes
 

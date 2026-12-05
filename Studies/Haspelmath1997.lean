@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Combinatorics.SimpleGraph.Induce
 public import Linglib.Semantics.Reference.Definiteness
 public import Linglib.Semantics.Reference.Indefinite
 public import Mathlib.Data.Finset.Grade
@@ -43,7 +44,7 @@ occur, and the series of nineteen languages of the 40-language sample as Appendi
 `Principle1` and `Principle2` are the restrictions of §4.5, which `excluded_connected` shows to be
 independent of adjacency. A connected region with a second function contains a neighbour of each of
 its functions, so a series covering a leaf of the map (specific known, direct negation, free choice)
-covers the leaf's only neighbour (`mem_of_neighborFinset_eq_singleton`); the specific-known case
+covers the leaf's only neighbour; the specific-known case
 is the ban on the ABA syncretism, so a connected region covers an interval of the three
 specificity functions (`ordConnected_specificityFunctions`).
 
@@ -115,18 +116,9 @@ open Indefinite
 
 variable {s : Finset HaspelmathFunction} {f g : HaspelmathFunction}
 
-theorem mem_of_neighborFinset_eq_singleton (h : (implicationalMap.induce ↑s).Connected)
-    (hs : s.Nontrivial) (hf : f ∈ s) (hfg : implicationalMap.neighborFinset f = {g}) : g ∈ s := by
-  have := hs.coe_sort
-  obtain ⟨⟨g', hg'⟩, hadj⟩ := h.preconnected.exists_adj_of_nontrivial ⟨f, hf⟩
-  have hmem : g' ∈ implicationalMap.neighborFinset f :=
-    SimpleGraph.mem_neighborFinset .. |>.2 (SimpleGraph.induce_adj.1 hadj)
-  rw [hfg, Finset.mem_singleton] at hmem
-  exact hmem ▸ hg'
-
 theorem specificUnknown_mem_of_specificKnown_mem (h : (implicationalMap.induce ↑s).Connected)
     (hs : s.Nontrivial) (hf : .specificKnown ∈ s) : .specificUnknown ∈ s :=
-  mem_of_neighborFinset_eq_singleton h hs hf (by decide)
+  SimpleGraph.mem_of_induce_preconnected_of_forall_adj_eq h.preconnected hs hf (by decide)
 
 theorem specificUnknown_mem_of_irrealis_mem (h : (implicationalMap.induce ↑s).Connected)
     (hk : .specificKnown ∈ s) (hi : .irrealis ∈ s) : .specificUnknown ∈ s :=
@@ -140,11 +132,11 @@ theorem ordConnected_specificityFunctions (h : (implicationalMap.induce ↑s).Co
 
 theorem indirectNeg_mem_of_directNeg_mem (h : (implicationalMap.induce ↑s).Connected)
     (hs : s.Nontrivial) (hf : .directNeg ∈ s) : .indirectNeg ∈ s :=
-  mem_of_neighborFinset_eq_singleton h hs hf (by decide)
+  SimpleGraph.mem_of_induce_preconnected_of_forall_adj_eq h.preconnected hs hf (by decide)
 
 theorem comparative_mem_of_freeChoice_mem (h : (implicationalMap.induce ↑s).Connected)
     (hs : s.Nontrivial) (hf : .freeChoice ∈ s) : .comparative ∈ s :=
-  mem_of_neighborFinset_eq_singleton h hs hf (by decide)
+  SimpleGraph.mem_of_induce_preconnected_of_forall_adj_eq h.preconnected hs hf (by decide)
 
 /-! ### The specificity functions on the definiteness continuum
 

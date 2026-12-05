@@ -13,14 +13,27 @@ public import Mathlib.Order.SuccPred.LinearLocallyFinite
 /-!
 # Vertex sets that induce a connected graph
 
+For a graph `G` on `V` and a set `s : Set V` we study when `(G.induce s).Connected`. The sets
+with this property determine `G`, since two distinct vertices induce a connected graph exactly
+when they are adjacent. Under the complete graph they are the nonempty sets, and under the Hasse
+diagram of a locally finite linear order they are the nonempty intervals. A finite set is shown
+to be one by adding its vertices one at a time, each adjacent to one already there.
+
 `[UPSTREAM]` candidates for `Mathlib/Combinatorics/SimpleGraph/Connectivity/Subgraph.lean` and
-`Mathlib/Combinatorics/SimpleGraph/Hasse.lean`. The sets `s` with `(G.induce s).Connected`
-determine `G`, as [two distinct vertices induce a connected graph exactly when they are
-adjacent](##SimpleGraph.induce_pair_connected_iff). Under the complete graph they are all the
-nonempty sets, and under the Hasse diagram of a linear order [the nonempty
-intervals](##SimpleGraph.induce_hasse_connected_iff). A finite set is shown to be one by
-[adding its vertices one at a time](##SimpleGraph.induce_coe_insert_connected), each adjacent to
-one already there.
+`Mathlib/Combinatorics/SimpleGraph/Hasse.lean`.
+
+## Main results
+
+* `SimpleGraph.exists_adj_of_induce_preconnected`: a set that induces a preconnected graph and
+  meets both `t` and its complement has an edge from `t` to the complement.
+* `SimpleGraph.exists_adj_mem_of_induce_preconnected`: in such a set with more than one element,
+  every vertex has a neighbour in the set.
+* `SimpleGraph.induce_pair_connected_iff`: two distinct vertices induce a connected graph exactly
+  when they are adjacent.
+* `SimpleGraph.induce_coe_insert_connected`: adding to a finite set a vertex adjacent to one of
+  its vertices keeps the induced graph connected.
+* `SimpleGraph.induce_hasse_connected_iff`: under the Hasse diagram of a locally finite linear
+  order, the sets that induce a connected graph are the nonempty intervals.
 -/
 
 public section
@@ -45,6 +58,21 @@ theorem exists_adj_of_induce_preconnected (hs : (G.induce s).Preconnected) {t : 
   obtain ⟨a, ha, b, hb, hab⟩ :=
     hs.exists_adj_of_mem_of_notMem (t := Subtype.val ⁻¹' t) (u := ⟨u, hu⟩) (w := ⟨w, hw⟩) hut hwt
   exact ⟨a, a.2, b, b.2, ha, hb, hab⟩
+
+/-- In a set with more than one element that induces a preconnected graph, every vertex has a
+neighbour in the set. -/
+theorem exists_adj_mem_of_induce_preconnected (hs : (G.induce s).Preconnected)
+    (hs' : s.Nontrivial) {u : V} (hu : u ∈ s) : ∃ v ∈ s, G.Adj u v := by
+  have := hs'.coe_sort
+  obtain ⟨v, h⟩ := hs.exists_adj_of_nontrivial ⟨u, hu⟩
+  exact ⟨v, v.2, h⟩
+
+/-- A set with more than one element that induces a preconnected graph contains, with a vertex
+whose only neighbour is `v`, the vertex `v`. -/
+theorem mem_of_induce_preconnected_of_forall_adj_eq (hs : (G.induce s).Preconnected)
+    (hs' : s.Nontrivial) {u v : V} (hu : u ∈ s) (h : ∀ w, G.Adj u w → w = v) : v ∈ s := by
+  obtain ⟨w, hw, huw⟩ := exists_adj_mem_of_induce_preconnected hs hs' hu
+  exact h w huw ▸ hw
 
 theorem induce_singleton_connected (v : V) : (G.induce {v}).Connected :=
   have : Nonempty ({v} : Set V) := ⟨⟨v, rfl⟩⟩
