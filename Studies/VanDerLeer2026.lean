@@ -676,13 +676,13 @@ variable {P : Type*} (c : Frame W A) (val : P → Set W) (a b : A) (σ : Set W)
 commitment relation for both kinds of commitment. -/
 def toModel : Model W P (A × A) where
   acc k := c.commitment k.1
-  conceded_subset _ := subset_rfl
+  acc_anti _ _ _ _ := subset_rfl
   val := val
 
 -- Definition 4 is the act of asserting
 theorem toModel_restrictCommitment :
-    toModel (c.restrictCommitment a b σ) val = (toModel c val).assert (a, b) σ := by
-  simp only [toModel, Model.assert, Model.mk.injEq, and_true]
+    toModel (c.restrictCommitment a b σ) val = (toModel c val).update .asserted (a, b) σ := by
+  simp only [toModel, Model.update, Model.mk.injEq, and_true]
   funext ⟨k, kind⟩
   ext p
   cases kind <;> simp [Prod.ext_iff]
