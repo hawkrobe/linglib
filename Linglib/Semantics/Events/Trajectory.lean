@@ -14,9 +14,11 @@ of `Core/Order/Crossing.lean` apply to it: an event's path enters a region when 
 outside the region when the event starts, inside when it ends, and stays inside once in.
 
 The source of an event is where the object is when the event starts and its goal where the object
-is when the event ends, and the path runs from the one to the other. The ground that an event covers is the range of its path, and a part of an event covers a
-part of what the event covers, Krifka's mapping to objects. Along a monotone trajectory on a scale
-an event's path enters an upper set exactly when its ends lie on opposite sides of it.
+is when the event ends, and the path runs from the one to the other. The ground that an event
+covers is the range of its path, and a part of an event covers a part of what the event covers,
+Krifka's mapping to objects. Along a monotone trajectory on a scale an event's path enters an
+upper set exactly when its ends lie on opposite sides of it, and the stretch of the event is the
+interval from its source to its goal.
 
 ## Main definitions
 
