@@ -84,31 +84,21 @@ theorem isDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
 
 theorem IsReverseDefinite.syntacticSemigroup (h : L.IsReverseDefinite k) :
     Semigroup.IsReverseDefinite L.SyntacticSemigroup :=
-  .of_isLeftZero_map (k := k) L.toSyntacticSemigroup_surjective fun w hw s ↦ by
-    obtain ⟨u, rfl⟩ := L.toSyntacticSemigroup_surjective s
-    rw [← map_mul, toSyntacticSemigroup_eq_iff, syntacticSemigroupCon_iff, syntacticCon_iff]
-    refine fun x y ↦ h ?_
-    have hk : k ≤ (x ++ w.toFreeMonoid.toList).length := by
-      rw [List.length_append, length_toList_toFreeMonoid]; omega
-    simp only [map_mul, FreeMonoid.toList_mul, List.append_assoc]
-    rw [← List.append_assoc x, List.take_append_of_le_length hk, ← List.append_assoc x,
-      List.take_append_of_le_length hk]
+  Semigroup.isDefinite_mulOpposite.1 <|
+    (isReverseDefinite_iff_isDefinite_reverse.1 h).syntacticSemigroup.of_injective
+      (f := L.syntacticSemigroupReverseEquiv.symm.toMulHom)
+      L.syntacticSemigroupReverseEquiv.symm.injective
 
 theorem isReverseDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup]
     (h : Semigroup.IsReverseDefinite L.SyntacticSemigroup) :
     L.IsReverseDefinite (Nat.card L.SyntacticSemigroup + 1) := by
-  refine isReverseDefinite_iff_mem_take.2 fun w ↦ ?_
-  rcases le_or_gt w.length (Nat.card L.SyntacticSemigroup + 1) with hw | hw
-  · rw [List.take_of_length_le hw]
-  · obtain ⟨p, hp⟩ := exists_toList_toFreeMonoid_eq
-      (w := w.take (Nat.card L.SyntacticSemigroup + 1)) (by simp; omega)
-    obtain ⟨s, hs⟩ := exists_toList_toFreeMonoid_eq
-      (w := w.drop (Nat.card L.SyntacticSemigroup + 1)) (by simp; omega)
-    have hz := h.isLeftZero_map L.toSyntacticSemigroup (w := p)
-      (by rw [← length_toList_toFreeMonoid, hp]; simp; omega) (L.toSyntacticSemigroup s)
-    rw [← map_mul, toSyntacticSemigroup_eq_iff] at hz
-    simpa [mem_nonemptyWords, map_mul, FreeMonoid.toList_mul, hs, hp] using
-      Con.mem_iff_of_syntactic hz
+  have e := L.syntacticSemigroupReverseEquiv
+  have : Finite L.reverse.SyntacticSemigroup :=
+    .of_equiv _ (MulOpposite.opEquiv.trans e.symm.toEquiv)
+  rw [isReverseDefinite_iff_isDefinite_reverse,
+    ← Nat.card_congr (e.toEquiv.trans MulOpposite.opEquiv.symm)]
+  exact isDefinite_of_syntacticSemigroup <|
+    (Semigroup.isDefinite_mulOpposite.2 h).of_injective (f := e.toMulHom) e.injective
 
 /-! ### Generalized definite languages -/
 

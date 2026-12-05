@@ -20,7 +20,9 @@ That congruence is [the restriction](##Language.syntacticSemigroupCon_eq_comap) 
 congruence of the free monoid, so the syntactic semigroup
 [embeds in the syntactic monoid](##Language.syntacticSemigroupToMonoid_injective), which adds to it
 at most the class of the empty word, and is finite
-[exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticSemigroup).
+[exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticSemigroup). The syntactic
+semigroup of the reversal of `L` is [the opposite](##Language.syntacticSemigroupReverseEquiv) of
+that of `L`.
 [Adjoining the empty word](##Language.syntacticSemigroupCon_insert_nil) to `L` changes nothing.
 
 The definite, reverse definite and locally trivial pseudovarieties consist of semigroups, since a
@@ -127,6 +129,55 @@ theorem finite_syntacticMonoid_of_finite_syntacticSemigroup (L : Language α)
     [Finite L.SyntacticSemigroup] : Finite L.SyntacticMonoid :=
   Set.finite_univ_iff.mp <| ((Set.finite_range L.syntacticSemigroupToMonoid).insert 1).subset
     fun s _ ↦ L.eq_one_or_mem_range_syntacticSemigroupToMonoid s
+
+/-! ### Reversal -/
+
+/-- Sending a nonempty word to the syntactic class of its reversal is a homomorphism to the
+opposite of the syntactic semigroup. -/
+def reverseSyntacticSemigroupHom (L : Language α) :
+    FreeSemigroup α →ₙ* L.SyntacticSemigroupᵐᵒᵖ :=
+  FreeSemigroup.lift fun a ↦ .op (L.toSyntacticSemigroup (.of a))
+
+theorem syntacticSemigroupToMonoid_unop_reverseSyntacticSemigroupHom (L : Language α)
+    (u : FreeSemigroup α) :
+    L.syntacticSemigroupToMonoid (L.reverseSyntacticSemigroupHom u).unop =
+      L.syntacticClass u.toFreeMonoid.toList.reverse := by
+  induction u using FreeSemigroup.recOnMul with
+  | ih1 a => rfl
+  | ih2 x y hx hy => simp [map_mul, hx, hy, FreeMonoid.toList_mul]
+
+theorem ker_reverseSyntacticSemigroupHom (L : Language α) :
+    Con.ker L.reverseSyntacticSemigroupHom = L.reverse.syntacticSemigroupCon :=
+  Con.ext fun u v ↦ by
+    rw [Con.ker_rel, ← MulOpposite.unop_inj, ← L.syntacticSemigroupToMonoid_injective.eq_iff,
+      syntacticSemigroupToMonoid_unop_reverseSyntacticSemigroupHom,
+      syntacticSemigroupToMonoid_unop_reverseSyntacticSemigroupHom,
+      ← syntacticClass_reverse_eq_iff, syntacticSemigroupCon_iff, ← toSyntacticMonoid_eq_iff]
+    rfl
+
+theorem reverseSyntacticSemigroupHom_surjective (L : Language α) :
+    Function.Surjective L.reverseSyntacticSemigroupHom := fun x ↦ by
+  obtain ⟨u, hu⟩ := L.toSyntacticSemigroup_surjective x.unop
+  rw [← MulOpposite.op_unop x, ← hu]
+  clear hu
+  induction u using FreeSemigroup.recOnMul with
+  | ih1 a => exact ⟨.of a, rfl⟩
+  | ih2 x y hx hy =>
+    obtain ⟨⟨a, ha⟩, b, hb⟩ := hx, hy
+    exact ⟨b * a, by rw [map_mul, map_mul, MulOpposite.op_mul, ha, hb]⟩
+
+/-- The syntactic semigroup of the reversal of a language is the opposite of its syntactic
+semigroup. -/
+noncomputable def syntacticSemigroupReverseEquiv (L : Language α) :
+    L.reverse.SyntacticSemigroup ≃* L.SyntacticSemigroupᵐᵒᵖ :=
+  .ofBijective (L.reverse.syntacticSemigroupCon.liftMulHom L.reverseSyntacticSemigroupHom
+      L.ker_reverseSyntacticSemigroupHom.ge)
+    ⟨Con.liftMulHom_injective_iff.2 L.ker_reverseSyntacticSemigroupHom.symm,
+      Con.liftMulHom_surjective_of_surjective _ L.reverseSyntacticSemigroupHom_surjective⟩
+
+@[simp] theorem syntacticSemigroupReverseEquiv_apply (L : Language α) (u : FreeSemigroup α) :
+    L.syntacticSemigroupReverseEquiv (L.reverse.toSyntacticSemigroup u) =
+      L.reverseSyntacticSemigroupHom u := rfl
 
 /-! ### Myhill–Nerode -/
 
