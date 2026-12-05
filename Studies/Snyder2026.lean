@@ -160,8 +160,6 @@ theorem ncard_image_inst_eq_one {X : Set T} (hX : X.Nonempty)
 
 /-! ### Counting (sections 4.2 and 5.1) -/
 
-/-- With tokens salient, the atoms of the lexical predicate are the tokens that fall under its
-kind. -/
 theorem ncard_lex_inter_image_token (X : Set T) :
     (lex inst sup v ∩ Atom.token '' X).ncard = (X ∩ (sup ∘ inst) ⁻¹' {v}).ncard := by
   have : lex inst sup v ∩ Atom.token '' X = Atom.token '' (X ∩ (sup ∘ inst) ⁻¹' {v}) := by
@@ -169,8 +167,6 @@ theorem ncard_lex_inter_image_token (X : Set T) :
     cases a <;> simp [lex, Atom.kindOf, and_comm]
   rw [this, Set.ncard_image_of_injective _ fun _ _ h ↦ Atom.token.inj h]
 
-/-- With subkinds salient, the atoms of the lexical predicate are the subkinds that fall under
-its kind. -/
 theorem ncard_lex_inter_image_subkind (M : Set N) :
     (lex inst sup v ∩ Atom.subkind '' M).ncard = (M ∩ sup ⁻¹' {v}).ncard := by
   have : lex inst sup v ∩ Atom.subkind '' M = Atom.subkind '' (M ∩ sup ⁻¹' {v}) := by
@@ -235,8 +231,7 @@ theorem ncard_lex_inter_image_subkind_equation :
 
 /-! ### The examples -/
 
-/-- (25): the numbers in the equation are seven as tokens and three as the numbers the tokens
-represent. -/
+-- (25)
 theorem count_numbers_equation :
     Examples.ex_25b.nat? "count" = some (Nat.card (Fin equation.length)) ∧
       Examples.ex_25c.nat? "count" = some (Set.range equation.get).ncard := by
