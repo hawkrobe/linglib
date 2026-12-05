@@ -18,9 +18,9 @@ order is monotone iff `f` is, non-trivial iff `f ⊥ < f ⊤`, and qualitatively
 compares two events as it compares their differences.
 
 A qualitatively additive measure is a function on the subsets of `W` with `m ∅ = 0`,
-`m Set.univ = 1` and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It induces a qualitative probability and
-is monotone. A probability measure is one through its real values, and the order a measure induces
-is pulled back along preimages by `Measure.map` and along images by `Measure.comap`.
+`m Set.univ = 1` and `m A ≤ m B ↔ m (A \ B) ≤ m (B \ A)`. It induces a qualitative probability. A
+probability measure is one through its real values, and the order a measure induces is pulled back
+along preimages by `Measure.map` and along images by `Measure.comap`.
 
 ## Main definitions
 
@@ -74,11 +74,11 @@ theorem isLikelihoodMono_preimage_ge_iff [Preorder β] :
 
 theorem isComplementReversing_preimage_ge_iff [LE β] :
     IsComplementReversing (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f a ≤ f b → f bᶜ ≤ f aᶜ :=
-  ⟨fun h a b ↦ h.complRev b a, fun h ↦ ⟨fun a b ↦ h b a⟩⟩
+  ⟨fun h a b ↦ h.rel_compl_compl b a, fun h ↦ ⟨fun a b ↦ h b a⟩⟩
 
 theorem isQualitativeAdditive_preimage_ge_iff [LE β] :
     IsQualitativeAdditive (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f a ≤ f b ↔ f (a \ b) ≤ f (b \ a) :=
-  ⟨fun h a b ↦ h.qadd b a, fun h ↦ ⟨fun a b ↦ h b a⟩⟩
+  ⟨fun h a b ↦ h.rel_iff_sdiff b a, fun h ↦ ⟨fun a b ↦ h b a⟩⟩
 
 theorem isNontrivial_preimage_ge_iff [LinearOrder β] : IsNontrivial (f ⁻¹'o (· ≥ ·)) ↔ f ⊥ < f ⊤ :=
   ⟨fun h ↦ lt_of_not_ge h.bot_not_ge_top, fun h ↦ ⟨not_le.2 h⟩⟩
@@ -123,9 +123,6 @@ instance : FunLike (QualAddMeasure K W) (Set W) K where
   coe := toFun
   coe_injective m m' _ := by cases m; cases m'; congr
 
-@[simp] theorem coe_mk (f : Set W → K) (h₁ h₂ h₃ h₄) :
-    ⇑(⟨f, h₁, h₂, h₃, h₄⟩ : QualAddMeasure K W) = f := rfl
-
 @[ext] theorem ext {m m' : QualAddMeasure K W} (h : ∀ A, m A = m' A) : m = m' :=
   DFunLike.ext m m' h
 
@@ -143,13 +140,6 @@ theorem qualAdd (A B : Set W) : m A ≤ m B ↔ m (A \ B) ≤ m (B \ A) := m.qua
 instance : IsQualitativeProbability (m ⁻¹'o (· ≥ ·)) :=
   isQualitativeProbability_preimage_ge_iff.2 ⟨by simp, fun A ↦ by simpa using m.nonneg A, m.qualAdd⟩
 
-protected theorem monotone : Monotone m := isLikelihoodMono_preimage_ge_iff.1 inferInstance
-
-instance : OrderHomClass (QualAddMeasure K W) (Set W) K where
-  map_rel m _ _ h := m.monotone h
-
-theorem apply_le_one (A : Set W) : m A ≤ 1 := m.apply_univ ▸ m.monotone (Set.subset_univ A)
-
 /-- A function with `f ∅ = 0` and `f Set.univ = 1` whose induced order is a qualitative
 probability is a qualitatively additive measure. -/
 def ofInduced (f : Set W → K) [h : IsQualitativeProbability (f ⁻¹'o (· ≥ ·))] (h0 : f ∅ = 0)
@@ -159,9 +149,6 @@ def ofInduced (f : Set W → K) [h : IsQualitativeProbability (f ⁻¹'o (· ≥
   empty' := h0
   univ' := h1
   qualAdd' := (isQualitativeProbability_preimage_ge_iff.1 h).2.2
-
-@[simp] theorem coe_ofInduced (f : Set W → K) [IsQualitativeProbability (f ⁻¹'o (· ≥ ·))]
-    (h0 : f ∅ = 0) (h1 : f Set.univ = 1) : ⇑(ofInduced f h0 h1) = f := rfl
 
 end QualAddMeasure
 

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.ComparativeProbability.Patterns
-public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.Nonmonotonic.Plausibility
 public import Linglib.Semantics.Modality.ComparativePossibility
 public import Mathlib.Data.Fintype.Pigeonhole

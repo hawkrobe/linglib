@@ -137,7 +137,7 @@ private lemma merge_valid [IsQualitativeProbability r] (hv : r (posSupport v) (n
     (hw : r (posSupport w) (negSupport w)) (h : Mergeable v w) :
     r (posSupport (merge v w)) (negSupport (merge v w)) := by
   have hmerge := rel_sup_sup hv hw h.1 h.2
-  rw [qadd (r := r)] at hmerge
+  rw [rel_iff_sdiff (r := r)] at hmerge
   rwa [posSupport_merge h, negSupport_merge h]
 
 private lemma merge_comm (v w : Fin n → SignType) : merge v w = merge w v :=

@@ -84,7 +84,7 @@ theorem Cancellation.isPreorder (h : Cancellation r) : IsPreorder (Set W) r wher
 
 /-- A relation satisfying cancellation is qualitatively additive. -/
 theorem Cancellation.isQualitativeAdditive (h : Cancellation r) : IsQualitativeAdditive r where
-  qadd A B :=
+  rel_iff_sdiff A B :=
     ⟨fun hab ↦ h 1 ![B \ A, A] ![A \ B, B] (funext fun s ↦ by
         by_cases hA : s ∈ A <;> by_cases hB : s ∈ B <;> simp [Fin.sum_univ_succ, hA, hB])
         (fun i ↦ by fin_cases i; exact hab),

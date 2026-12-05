@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.ComparativeProbability.Basic
-public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.ComparativeProbability.Induced
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!

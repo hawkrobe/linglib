@@ -17,9 +17,8 @@ V13; Kratzer's later k-lifting does no better for disjoint propositions. Finitel
 measures validate exactly the intended patterns, but so do the paper's two qualitative
 alternatives, qualitatively additive measures and the m-lifting. What separates the two kinds
 of additivity is Kraft, Pratt and Seidenberg's ordering on five worlds: the paper's World Cup
-comparisons (3)–(6) are [consistent with FA](##HollidayIcard2013.worldCup_kpsGe) but
-[no finitely additive measure satisfies them](##HollidayIcard2013.worldCup_not_finitelyAdditive),
-and the paper doubts speakers find them inconsistent.
+comparisons (3)–(6) are consistent with FA but no finitely additive measure satisfies them, and
+the paper doubts speakers find them inconsistent.
 
 
 ## Implementation notes
@@ -295,24 +294,26 @@ their more likely sides as less likely sides. -/
 theorem worldCup_not_finitelyAdditive (μ : Measure (Fin 5)) [IsFiniteMeasure μ] :
     ¬WorldCup (μ ⁻¹'o (· ≥ ·)) := fun ⟨h₁, h₂, h₃, h₄⟩ ↦
   μ.not_asymmRel_of_balanced (A := ![{0, 4}, {1, 2}, {3}, {0, 2, 3}])
-    (B := ![{2, 3}, {0, 3}, {0, 2}, {1, 4}]) (funext fun s ↦ by fin_cases s <;> simp [Fin.sum_univ_four])
+    (B := ![{2, 3}, {0, 3}, {0, 2}, {1, 4}])
+    (funext fun s ↦ by fin_cases s <;> simp [Fin.sum_univ_four])
     (fun i ↦ by fin_cases i; exacts [h₁.1, h₂.1, h₃.1, h₄.1]) 0 h₁
 
 /-- The World Cup teams as Kraft, Pratt and Seidenberg's atoms `p, q, r, s, t` (`0`–`4`), with
 Argentina `q`, Brazil `r`, China `s`, Denmark `p` and England `t`. -/
-def worldCupToKps : Fin 5 ≃ Fin 5 := ⟨![1, 2, 3, 0, 4], ![3, 0, 1, 2, 4], by decide, by decide⟩
+def worldCupEquiv : Fin 5 ≃ Fin 5 := ⟨![1, 2, 3, 0, 4], ![3, 0, 1, 2, 4], by decide, by decide⟩
 
 /-- The World Cup comparisons are consistent with FA (Theorem 8): Kraft, Pratt and Seidenberg's
 order, with the teams as its atoms, makes them strict. -/
-theorem worldCup_kpsGe : WorldCup (Set.preimage worldCupToKps.symm ⁻¹'o kpsGe) := by
-  have key (s t : Finset (Fin 5)) : (Set.preimage worldCupToKps.symm ⁻¹'o kpsGe) ↑s ↑t ↔
-      kpsRank (t.map worldCupToKps.toEmbedding) ≤ kpsRank (s.map worldCupToKps.toEmbedding) := by
-    rw [← kpsGe_coe, Finset.coe_map, Finset.coe_map, Equiv.coe_toEmbedding,
+theorem worldCup_kraftPrattSeidenberg :
+    WorldCup (Set.preimage worldCupEquiv.symm ⁻¹'o KraftPrattSeidenberg.Rel) := by
+  let rank (s : Finset (Fin 5)) : ℕ := KraftPrattSeidenberg.rank (s.map worldCupEquiv.toEmbedding)
+  have key (s t : Finset (Fin 5)) :
+      (Set.preimage worldCupEquiv.symm ⁻¹'o KraftPrattSeidenberg.Rel) ↑s ↑t ↔ rank t ≤ rank s := by
+    rw [← KraftPrattSeidenberg.rel_coe, Finset.coe_map, Finset.coe_map, Equiv.coe_toEmbedding,
       Equiv.image_eq_preimage_symm, Equiv.image_eq_preimage_symm]
     rfl
-  have hr (s t : Finset (Fin 5))
-      (h : kpsRank (t.map worldCupToKps.toEmbedding) < kpsRank (s.map worldCupToKps.toEmbedding)) :
-      AsymmRel (Set.preimage worldCupToKps.symm ⁻¹'o kpsGe) ↑s ↑t :=
+  have hr (s t : Finset (Fin 5)) (h : rank t < rank s) :
+      AsymmRel (Set.preimage worldCupEquiv.symm ⁻¹'o KraftPrattSeidenberg.Rel) ↑s ↑t :=
     ⟨(key s t).2 h.le, fun h' ↦ absurd ((key t s).1 h') (not_le.2 h)⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · simpa using hr {0, 4} {2, 3} (by decide)

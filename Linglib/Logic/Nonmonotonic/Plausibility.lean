@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Nonmonotonic.Preferential
-public import Linglib.Logic.ComparativeProbability.Content
+public import Linglib.Logic.ComparativeProbability.Induced
 public import Linglib.Logic.ComparativeProbability.Patterns
 public import Mathlib.Order.Hom.BoundedLattice
 public import Mathlib.Tactic.TautoSet

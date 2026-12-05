@@ -181,7 +181,7 @@ private theorem rel_iff_of_feasible [Std.Total r] [IsQualitativeAdditive r] {x :
     rw [← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     by_cases hC : j ∈ C <;> by_cases hD : j ∈ D <;> simp [hC, hD]
-  rw [qadd (r := r) A B, hdisj _ _ disjoint_sdiff_sdiff, hsplit A B, hsplit B A,
+  rw [rel_iff_sdiff (r := r) A B, hdisj _ _ disjoint_sdiff_sdiff, hsplit A B, hsplit B A,
     Set.inter_comm B A, add_le_add_iff_right]
 
 private theorem not_signCancellation_of_certificate {m : (W → SignType) → ℕ}

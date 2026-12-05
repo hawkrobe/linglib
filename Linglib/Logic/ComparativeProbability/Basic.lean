@@ -9,23 +9,19 @@ public import Mathlib.Order.RelClasses
 /-!
 # Basic API for qualitative probabilities
 
-This file proves the basic API of qualitative probabilities. On a Boolean algebra, qualitative
-additivity is equivalent to cancelling a common context disjoint from both sides, the form in
-which Kraft, Pratt and Seidenberg and Scott print additivity; with it, comparisons with
-disjoint sides merge and removing a null event changes no comparison. A qualitative probability
-pulls back along any map that preserves differences and does not send `⊤` to a null event, so
-along preimages of sets and along images of an injection whose range is not null.
+This file proves the basic API of qualitative probabilities. On a Boolean algebra, a qualitatively
+additive relation cancels a common context disjoint from both sides, the form in which Kraft,
+Pratt and Seidenberg and Scott print additivity; with it, comparisons with disjoint sides merge
+and removing a null event changes no comparison. A qualitative probability pulls back along any
+map that preserves differences and does not send `⊤` to a null event, so along preimages of sets.
 
 ## Main results
 
-* `ComparativeProbability.isQualitativeAdditive_iff`: qualitative additivity is context
-  cancellation.
+* `ComparativeProbability.rel_sup_sup_right_iff`: a common context disjoint from both sides
+  cancels.
 * `ComparativeProbability.rel_sup_sup`: comparisons with disjoint sides merge.
 * `ComparativeProbability.rel_sdiff_sdiff_iff`: removing a null event changes no comparison.
-* `ComparativeProbability.isQualitativeProbability_preimage`,
-  `ComparativeProbability.isQualitativeProbability_image`: pulling back along maps.
-* `ComparativeProbability.exists_not_rel_empty_singleton`: a finite carrier has an atom that is not
-  null.
+* `ComparativeProbability.isQualitativeProbability_preimage`: pulling back along maps.
 
 ## References
 
@@ -41,31 +37,24 @@ section Context
 
 variable {α : Type*} [BooleanAlgebra α] {r : α → α → Prop}
 
-/-- A common context `c` disjoint from both sides cancels, so `a ⊔ c ≿ b ⊔ c ↔ a ≿ b`. -/
+/-- A common context `c` disjoint from both sides cancels, so `a ⊔ c ≿ b ⊔ c ↔ a ≿ b`. This is
+the additivity axiom (A) of [kraft-pratt-seidenberg-1959] (p. 408) and axiom (v) of de Finetti's
+in [scott-1964] (p. 246). -/
 theorem rel_sup_sup_right_iff [IsQualitativeAdditive r] {a b c : α} (hca : Disjoint c a)
     (hcb : Disjoint c b) : r (a ⊔ c) (b ⊔ c) ↔ r a b := by
-  rw [qadd (r := r) a b, qadd (r := r) (a ⊔ c) (b ⊔ c), sup_comm b c, ← sdiff_sdiff_left,
-    sup_sdiff_right_self, sdiff_eq_left.mpr hca.symm, sup_comm a c, ← sdiff_sdiff_left,
-    sup_sdiff_left_self, sdiff_eq_left.mpr hcb.symm]
+  rw [rel_iff_sdiff (r := r) a b, rel_iff_sdiff (r := r) (a ⊔ c) (b ⊔ c), sup_comm b c,
+    ← sdiff_sdiff_left, sup_sdiff_right_self, sdiff_eq_left.mpr hca.symm, sup_comm a c,
+    ← sdiff_sdiff_left, sup_sdiff_left_self, sdiff_eq_left.mpr hcb.symm]
 
 theorem rel_sup_sup_right [IsQualitativeAdditive r] {a b c : α} (h : r a b)
     (hca : Disjoint c a) (hcb : Disjoint c b) : r (a ⊔ c) (b ⊔ c) :=
   (rel_sup_sup_right_iff hca hcb).mpr h
 
-/-- A relation is qualitatively additive iff every common context disjoint from both sides
-cancels, the additivity axiom (A) of [kraft-pratt-seidenberg-1959] (p. 408) and axiom (v)
-of de Finetti's in [scott-1964] (p. 246). -/
-theorem isQualitativeAdditive_iff : IsQualitativeAdditive r ↔
-    ∀ a b c : α, Disjoint c a → Disjoint c b → (r (a ⊔ c) (b ⊔ c) ↔ r a b) := by
-  refine ⟨fun _ _ _ _ ↦ rel_sup_sup_right_iff, fun h ↦ ⟨fun a b ↦ ?_⟩⟩
-  have := h (a \ b) (b \ a) (a ⊓ b) disjoint_inf_sdiff (inf_comm b a ▸ disjoint_inf_sdiff)
-  rwa [sup_sdiff_inf, inf_comm, sup_sdiff_inf] at this
-
 /-- Removing an event `n` at most as likely as `⊥` changes no comparison. -/
 theorem rel_sdiff_sdiff_iff [IsLikelihoodMono r] [IsQualitativeAdditive r] [IsTrans α r]
     {n : α} (hn : r ⊥ n) {a b : α} : r (a \ n) (b \ n) ↔ r a b := by
   have h (x : α) : r (x \ n) x := by
-    rw [qadd (r := r), sdiff_eq_bot_iff.mpr sdiff_le, sdiff_sdiff_right_self]
+    rw [rel_iff_sdiff (r := r), sdiff_eq_bot_iff.mpr sdiff_le, sdiff_sdiff_right_self]
     exact trans_of r hn (mono _ _ inf_le_right)
   exact ⟨fun hab ↦ trans_of r (mono _ _ sdiff_le) (trans_of r hab (h b)),
     fun hab ↦ trans_of r (h a) (trans_of r hab (mono _ _ sdiff_le))⟩
@@ -97,7 +86,7 @@ theorem isQualitativeProbability_preimage {β : Type*} [BooleanAlgebra β]
   exact
     { bot_not_ge_top := by rwa [Order.Preimage, hbot]
       rel_bot' a := by rw [Order.Preimage, hbot]; exact rel_bot _
-      qadd a b := by rw [Order.Preimage, Order.Preimage, hf, hf]; exact qadd _ _ }
+      rel_iff_sdiff a b := by rw [Order.Preimage, Order.Preimage, hf, hf]; exact rel_iff_sdiff _ _ }
 
 end Context
 
@@ -114,34 +103,5 @@ theorem not_rel_empty_univ [IsNontrivial r] : ¬r ∅ Set.univ :=
 instance [IsQualitativeProbability r] (f : W → α) :
     IsQualitativeProbability (Set.preimage f ⁻¹'o r) :=
   isQualitativeProbability_preimage (Set.preimage_sdiff f) not_rel_empty_univ
-
-/-- A qualitative probability pulls back along the image of an injection `f`, comparing sets by
-their images, when the range of `f` is not null. -/
-theorem isQualitativeProbability_image [IsQualitativeProbability r] {f : α → W}
-    (hf : Function.Injective f) (hnt : ¬r ∅ (Set.range f)) :
-    IsQualitativeProbability (Set.image f ⁻¹'o r) :=
-  isQualitativeProbability_preimage (Set.image_sdiff hf)
-    (by rwa [Set.top_eq_univ, Set.image_univ])
-
-/-- An empty carrier has no qualitative probability. -/
-theorem not_isQualitativeProbability_of_isEmpty [IsEmpty W] (r : Set W → Set W → Prop) :
-    ¬IsQualitativeProbability r := fun _ ↦
-  not_rel_empty_univ (by rw [Set.eq_empty_of_isEmpty (Set.univ : Set W)]; exact refl_of r ∅)
-
-/-- On a finite carrier some atom is not null. -/
-theorem exists_not_rel_empty_singleton [Finite W] (r : Set W → Set W → Prop)
-    [IsQualitativeProbability r] : ∃ i, ¬r ∅ {i} := by
-  by_contra hall
-  push Not at hall
-  cases nonempty_fintype W
-  suffices h : ∀ S : Finset W, r ∅ ↑S from
-    not_rel_empty_univ (by simpa using h Finset.univ)
-  intro S
-  classical
-  induction S using Finset.induction_on with
-  | empty => rw [Finset.coe_empty]; exact refl_of r _
-  | insert a S ha ih =>
-    rw [Finset.coe_insert, Set.insert_eq]
-    simpa using rel_sup_sup (hall a) ih disjoint_bot_left (by simpa using ha)
 
 end ComparativeProbability

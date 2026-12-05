@@ -185,7 +185,7 @@ theorem strictDisjunctionIntro_iff :
 
 theorem strictDisjunctionIntro [IsQualitativeAdditive r] : StrictDisjunctionIntro r :=
   strictDisjunctionIntro_iff.2 fun a b hb ↦ by
-    have := (qadd b (a ⊔ b)).1 hb
+    have := (rel_iff_sdiff b (a ⊔ b)).1 hb
     rwa [sdiff_eq_bot_iff.2 le_sup_right, sup_sdiff_right_self] at this
 
 end Mono
@@ -195,10 +195,10 @@ section Trans
 variable [IsTrans α r]
 
 theorem positiveFormTransfer [IsComplementReversing r] : PositiveFormTransfer r :=
-  fun _ _ hba ha ↦ AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel hba ha) (complRev _ _ hba)
+  fun _ _ hba ha ↦ AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel hba ha) (rel_compl_compl _ _ hba)
 
 theorem complementTransfer [IsComplementReversing r] : ComplementTransfer r :=
-  fun _ _ hba ha ↦ _root_.trans (_root_.trans hba ha) (complRev _ _ hba)
+  fun _ _ hba ha ↦ _root_.trans (_root_.trans hba ha) (rel_compl_compl _ _ hba)
 
 /-- I2 makes V12 trivial, since `a ≽ aᶜ` already gives `a ≽ bᶜ`. -/
 theorem complementTransfer_of_equiprobabilityCollapse (h : EquiprobabilityCollapse r) :
