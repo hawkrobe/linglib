@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Computability.Edge
+public import Linglib.Core.Data.List.Edge
 public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.Prosody.Word
 public import Linglib.Phonology.OptimalityTheory.Filtration

@@ -8,7 +8,7 @@ module
 public import Mathlib.Basic.Finite.Set
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Data.Set.Finite.List
-public import Linglib.Core.Computability.GeneralizedBimachine
+public import Linglib.Core.Computability.Bimachine.Generalized
 public import Linglib.Core.Computability.Mealy.MyhillNerode
 
 /-!

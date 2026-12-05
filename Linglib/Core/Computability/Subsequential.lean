@@ -10,7 +10,7 @@ public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Linglib.Core.Computability.Mealy
-public import Linglib.Core.Computability.Edge
+public import Linglib.Core.Data.List.Edge
 public import Linglib.Core.Data.List.DropRight
 
 /-!

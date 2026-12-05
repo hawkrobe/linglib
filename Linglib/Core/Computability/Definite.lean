@@ -10,6 +10,7 @@ module
 public import Linglib.Core.Computability.MyhillNerode
 public import Linglib.Core.Data.List.DropRight
 public import Linglib.Core.Data.List.Infix
+public import Linglib.Core.Data.Set.Finite.List
 public import Linglib.Core.Data.List.TakeDrop
 public import Linglib.Core.Data.Setoid.Basic
 public import Mathlib.Basic.Finite.Prod
@@ -89,18 +90,6 @@ of Ginzburg's expressions is not proved.
 -/
 
 @[expose] public section
-
-namespace List
-
-variable {α : Type*} [Finite α]
-
-theorem finite_range_take (k : ℕ) : (Set.range (take k : List α → List α)).Finite :=
-  (finite_length_le α k).subset (Set.range_subset_iff.2 fun w ↦ by simp)
-
-theorem finite_range_rtake (k : ℕ) : (Set.range fun w : List α ↦ w.rtake k).Finite :=
-  (finite_length_le α k).subset (Set.range_subset_iff.2 fun w ↦ by simp)
-
-end List
 
 namespace Language
 

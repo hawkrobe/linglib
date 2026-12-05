@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Computability.ElgotMezei
+public import Linglib.Core.Computability.Bimachine.ElgotMezei
 
 /-!
 # Weak determinism

@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Computability.Bimachine
+public import Linglib.Core.Computability.Bimachine.Basic
 public import Linglib.Core.Computability.Subsequential
 
 /-!

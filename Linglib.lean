@@ -12,9 +12,7 @@ import Linglib.Core.Analysis.SpecialFunctions.Sigmoid
 import Linglib.Core.Analysis.SpecialFunctions.Softmax
 import Linglib.Core.Combinatorics.Antimatroid
 import Linglib.Core.Combinatorics.Enumerative.PermutationPattern
-import Linglib.Core.Computability.Bimachine
 import Linglib.Core.Computability.Definite
-import Linglib.Core.Computability.ElgotMezei
 import Linglib.Core.Computability.Mealy
 import Linglib.Core.Computability.MyhillNerode
 import Linglib.Core.Computability.PiecewiseTestable

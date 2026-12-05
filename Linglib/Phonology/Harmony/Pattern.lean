@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.List.Chain
-public import Linglib.Core.Computability.Edge
+public import Linglib.Core.Data.List.Edge
 
 /-!
 # Harmony patterns
