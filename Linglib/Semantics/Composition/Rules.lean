@@ -55,10 +55,12 @@ inductive PredicateModification : Ty B → Ty B → Ty B → Type
   | _, _, _, .fa, f, x => f x
   | _, _, _, .ba, x, f => f x
 
-/-- The meaning of predicate modification. -/
+/-- The meaning of predicate modification, the intersective modifier that the first predicate is
+applied to the second. -/
 @[simp] def PredicateModification.eval (D : B → Type) :
     {l r u : Ty B} → PredicateModification l r u → l.Dom D → r.Dom D → u.Dom D
-  | _, _, _, .pm, p, q => fun x ↦ p x ∧ q x
+  | _, _, _, @PredicateModification.pm _ a, p, q =>
+    Modifier.intersective (α := a.Dom D → Prop) p q
 
 /-- Whichever daughter is a function of the other's type applies to it. -/
 def Application.rules [DecidableEq B] (l r : Ty B) : List (Σ u, Application l r u) :=
