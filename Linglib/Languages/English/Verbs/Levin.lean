@@ -85,7 +85,7 @@ def clean : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_spatialPP, [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
-  baseAdjective := some Adjectives.clean
+  gradability := Adjectives.clean.gradability
 
 /-- "steal" — Levin 10.5 Steal verbs. -/
 def steal : Verb where

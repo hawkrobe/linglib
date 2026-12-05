@@ -425,7 +425,7 @@ def perfectAuxiliary (v : Verb) (fr : ArgumentFrame)
     (p : Option Locative := none) : PerfectAuxiliary :=
   if fr.HasNominal then .have
   else if (∃ d ∈ v.direction, d ≠ .place) ∨ v.phasal = some .continuation ∨
-      v.degreeSemantics.isSome ∨
+      v.gradability.isSome ∨
       (∃ θ ∈ v.slotProfile? .external, .volition ∉ θ ∧ .causation ∉ θ) ∨
       v.valency.TakesSpatial ∧ ∃ r ∈ p, r.mode.IsBounded then .be
   else .have

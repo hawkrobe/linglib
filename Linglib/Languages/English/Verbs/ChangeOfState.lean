@@ -288,7 +288,7 @@ def dry : Verb where
   levin := some Levin1993.Index.dry
   levinClasses := {LevinClass.otherChangeOfState}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
-  baseAdjective := some Adjectives.dry
+  gradability := Adjectives.dry.gradability
 
 /-- "enhance" — improvement in quality; not listed by Levin. -/
 def enhance : Verb where
@@ -308,7 +308,7 @@ def lower : Verb where
   morphs := [.root "lower"]
   levin := some Levin1993.Index.lower
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
-  baseAdjective := some Adjectives.low
+  gradability := Adjectives.low.gradability
 
 /-- "slow" — Levin 45.4 other change-of-state verbs, zero-related to the adjective. -/
 def slow : Verb where
@@ -316,7 +316,7 @@ def slow : Verb where
   levin := some Levin1993.Index.slow
   levinClasses := {LevinClass.otherChangeOfState}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
-  baseAdjective := some Adjectives.slow
+  gradability := Adjectives.slow.gradability
 
 /-- "turn" — Levin 26.6 turn verbs (*turn the prince into a frog*). -/
 def turn : Verb where
@@ -419,7 +419,7 @@ def straighten : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
      (ArgumentFrame.np, [2, 1])]
-  baseAdjective := some Adjectives.straight
+  gradability := Adjectives.straight.gradability
 
 /-- "flatten" — Closed-scale degree achievement (base adj: flat).
     Accomplishment: "flattened the dough in 2 minutes." -/
@@ -431,7 +431,7 @@ def flatten : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
      (ArgumentFrame.np, [2, 1])]
-  baseAdjective := some Adjectives.flat
+  gradability := Adjectives.flat.gradability
 
 /-- "open" — Closed-scale degree achievement (base adj: open, closed scale).
     Accomplishment: "opened the door in 3 seconds." -/
@@ -443,7 +443,7 @@ def open_ : Verb where
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2])]
-  baseAdjective := some Adjectives.open_
+  gradability := Adjectives.open_.gradability
 
 /-- "lengthen" — Open-scale degree achievement (base adj: long, open scale).
     Activity: "lengthened the rope for hours." -/
@@ -455,7 +455,7 @@ def lengthen : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
      (ArgumentFrame.np, [2, 1])]
-  baseAdjective := some Adjectives.long
+  gradability := Adjectives.long.gradability
 
 /-- "widen" — Open-scale degree achievement (base adj: wide, open scale).
     Activity: "widened the road for months." -/
@@ -467,7 +467,7 @@ def widen : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
      (ArgumentFrame.np, [2, 1])]
-  baseAdjective := some Adjectives.wide
+  gradability := Adjectives.wide.gradability
 
 /-- "cool" — Open-scale degree achievement (base adj: cool, open scale).
     Activity: "cooled for an hour." -/
@@ -480,7 +480,7 @@ def cool : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
      (ArgumentFrame.np, [2, 1])]
-  baseAdjective := some Adjectives.cool
+  gradability := Adjectives.cool.gradability
 
 /-- "warm" — Open-scale degree achievement (base adj: warm, open scale).
     Activity: "warmed for an hour." -/
@@ -492,6 +492,6 @@ def warm : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
      (ArgumentFrame.np, [2, 1])]
-  baseAdjective := some Adjectives.warm
+  gradability := Adjectives.warm.gradability
 
 end English.Verbs

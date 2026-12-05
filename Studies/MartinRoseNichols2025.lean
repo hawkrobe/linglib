@@ -108,7 +108,7 @@ and the verbs found with an omission or quality subject are the thin verbs other
   for the transference cause fails production.
 * The paper counts six deadjectival verbs in the survey, all of them thin and all but *lower*
   zero-derived, without listing them. The entries of *cool*, *dry*, *open*, *slow* and *lower*
-  name an adjective; the sixth is not identified, and the catalogue lists *shut*, a thick verb of
+  take their scale from an adjective; the sixth is not identified, and the catalogue lists *shut*, a thick verb of
   the survey, among the verbs zero-related to an adjective.
 * The survey's thick verbs are not assigned roots: no theorem joins a verb of the survey to
   `ProductionModel.mannerCausative` or to the postulate of
