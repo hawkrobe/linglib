@@ -676,13 +676,13 @@ variable {P : Type*} (c : Frame W A) (val : P → Set W) (a b : A) (σ : Set W)
 commitment relation for both kinds of commitment. -/
 def toModel : Model W P (A × A) where
   acc k := c.commitment k.1
-  conceded_subset _ := subset_rfl
+  acc_anti _ _ _ _ := subset_rfl
   val := val
 
 -- Definition 4 is the act of asserting
 theorem toModel_restrictCommitment :
-    toModel (c.restrictCommitment a b σ) val = (toModel c val).assert (a, b) σ := by
-  simp only [toModel, Model.assert, Model.mk.injEq, and_true]
+    toModel (c.restrictCommitment a b σ) val = (toModel c val).update .asserted (a, b) σ := by
+  simp only [toModel, Model.update, Model.mk.injEq, and_true]
   funext ⟨k, kind⟩
   ext p
   cases kind <;> simp [Prod.ext_iff]
@@ -690,18 +690,9 @@ theorem toModel_restrictCommitment :
 variable {a b}
 
 -- a formula in which the pair's commitments do not occur is `C_{a,b}`-free
-theorem isFree_realize {φ : Formula P (A × A)} (h : φ.IFree (a, b)) :
-    IsFree a b fun c : Frame W A ↦ φ.realize (toModel c val) := by
-  intro c c' hb hc
-  induction φ with
-  | top | atom => rfl
-  | neg φ ih => exact congrArg (·ᶜ) (ih h)
-  | and φ ψ ihφ ihψ => exact congrArg₂ (· ∩ ·) (ihφ h.1) (ihψ h.2)
-  | cmt k j φ ih =>
-    simp only [Formula.realize, toModel] at ih ⊢
-    rw [ih h.2]
-    simp only [hc j h.1]
-  | afterAssert | afterConcede => exact h.elim
+theorem isFree_realize {φ : Formula P (A × A)} (h : φ.IsFree (a, b)) :
+    IsFree a b fun c : Frame W A ↦ φ.realize (toModel c val) :=
+  fun _ _ _ hc ↦ realize_congr_of_isFree h rfl fun j _ hj ↦ hc j hj
 
 end Yamada
 

@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
+public import Linglib.Logic.Modal.Definability
 public import Linglib.Discourse.Commitment.Space.Basic
 public import Linglib.Discourse.Table.Basic
 
@@ -208,7 +209,7 @@ state is inconsistent. -/
 theorem eq_bot_of_mem_current_no_monopolar [IsSerial (O a)]
     (h : (a ⊢[O] φᶜ) ∉ ofDual D.current.root)
     (hd : d ∈ ((D.monopolar O s a φ).no O a φ).current) : ofDual d = ⊥ :=
-  empty_mem_iff_bot.1 <| (disjoint_committed_compl (O := O) (k := a) (φ := φ)).inter_eq ▸ inter_mem
+  empty_mem_iff_bot.1 <| (disjoint_core_compl (R := O a) (s := φ)).inter_eq ▸ inter_mem
     (stateOf_le.1 (D.stateOf_committed_le_of_mem_current_no_monopolar O s a φ h hd))
     (stateOf_le.1 (le_of_mem_update _ hd))
 
@@ -235,7 +236,7 @@ theorem current_monopolar_compl_le_current_highNegation [IsSerial (O a)] :
   rcases (mem_question _).1 hd with rfl | ⟨hd, p, rfl, hle⟩
   · exact root_mem _
   · exact (mem_question _).2 (.inr ⟨hd, _, rfl, le_trans (stateOf_le_stateOf.2
-      (Set.subset_compl_iff_disjoint_left.2 disjoint_committed_compl)) hle⟩)
+      (Set.subset_compl_iff_disjoint_left.2 disjoint_core_compl)) hle⟩)
 
 end Development
 

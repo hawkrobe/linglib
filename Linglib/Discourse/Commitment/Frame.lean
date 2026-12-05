@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Modal.Systems
+public import Linglib.Discourse.Commitment.Basic
 public import Linglib.Discourse.Commitment.Proposition
 
 /-!
@@ -86,6 +87,11 @@ variable (c : Frame W A) (a b : A) (π τ : Set W) (w : W)
 instance (a : A) : IsKD45Frame (c.belief a) := c.belief_kd45 a
 
 instance (k : A × A) : IsK45Frame (c.commitment k) := c.commitment_k45 k
+
+instance {κ : Type*} {O : κ → SetRel W W} {k k' : κ} {φ : Set W} [IsK45Frame (O k')] :
+    IsK45Frame (Commitment.perform O k φ k') where
+  trans _ _ _ h₁ h₂ := ⟨(O k').trans h₁.1 h₂.1, h₂.2⟩
+  eucl _ _ _ h₁ h₂ := ⟨ModalLogic.IsEuclidean.eucl _ _ _ h₁.1 h₂.1, h₂.2⟩
 
 /-- Every world is accessible from every world. -/
 instance : Inhabited (Frame W A) :=

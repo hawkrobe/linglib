@@ -142,6 +142,11 @@ theorem box_disjoint_compl [IsSerial R] : Disjoint (□[R] p) (□[R] pᶜ) :=
   Pi.disjoint_iff.mpr fun _ ↦ Prop.disjoint_iff.mpr fun ⟨hp, hnp⟩ ↦
     let ⟨v, hwv, hv⟩ := box_D hp; hnp v hwv hv
 
+theorem disjoint_core_compl {s : Set W} [IsSerial R] : Disjoint (R.core s) (R.core sᶜ) :=
+  Set.disjoint_left.2 fun w h h' ↦
+    let ⟨_, hv⟩ := IsSerial.serial (R := R) w
+    h' hv (h hv)
+
 /-- If `w` accesses some world along both `R` and `S`, then necessity along `R` at `w` entails
 possibility along `S`; `box_D` is the case `S = R`. -/
 theorem diamond_of_box {S : SetRel W W} (h : ◇[R] (w ~[S] ·) w) (hp : □[R] p w) : ◇[S] p w :=
