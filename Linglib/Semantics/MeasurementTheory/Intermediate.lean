@@ -34,6 +34,8 @@ the order a measure induces, so it is invariant under every strictly increasing 
 * `MeasurementTheory.IsIntermediate.mem_of_sup_mem`: a disjoint join in the preimage of an upper
   set has a part in it.
 * `MeasurementTheory.IsIntermediate.inf_mem`: agglomeration for an exhaustive pair.
+* `MeasurementTheory.IsIntermediate.compl_notMem`: an upper set that misses the degree of the top
+  element does not hold the degrees of both an element and its complement.
 * `MeasurementTheory.invariant_univ_isIntermediate`: intermediacy is invariant under strictly
   increasing changes of scale.
 
@@ -117,5 +119,12 @@ theorem IsIntermediate.inf_mem [BooleanAlgebra β] {m : β → α} {s : Set α} 
   refine hm.mem_of_sup_mem hs (disjoint_compl_left.mono_right inf_le_right) ?_ hb
   rwa [sup_inf_left, compl_sup_eq_top, inf_top_eq,
     sup_eq_right.2 (codisjoint_iff_compl_le_left.1 (codisjoint_iff.2 h))]
+
+/-- When the degree of the top element is not in an upper set, the degrees of an element and of
+its complement are not both in it. -/
+theorem IsIntermediate.compl_notMem [BooleanAlgebra β] {m : β → α} {s : Set α} {a : β}
+    (hm : IsIntermediate m) (hs : IsUpperSet s) (htop : m ⊤ ∉ s) (ha : m a ∈ s) : m aᶜ ∉ s :=
+  fun h ↦ htop <| sup_compl_eq_top (x := a) ▸
+    (have := hs.ordConnected; hm.sup_mem disjoint_compl_right ha h)
 
 end MeasurementTheory

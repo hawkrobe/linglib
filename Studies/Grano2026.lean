@@ -27,8 +27,8 @@ beside it, which block existential closure.
 A binder thus sets a standard on the deontic scale, and the judgments follow from the standards
 available where the nominal is interpreted. The continuations of *you may adopt at most one cat*
 test for possibility: on a scale on which two propositions meeting the threshold of *should* are
-jointly permissible, two cats meet a force's standard consistently with the preamble exactly when
-the force is possibility.
+jointly permissible, the preamble leaves at most one cat meeting the standard of weak necessity,
+and two cats meet a force's standard consistently with it exactly when the force is possibility.
 
 ## Implementation notes
 
@@ -73,32 +73,56 @@ open Modality
 
 /-! ### Binders of the degree argument -/
 
+/-- The binders of the silent modal's degree argument: the positive morpheme, existential
+closure, and an unselective binder of a restriction. -/
+inductive Binder
+  | pos
+  | closure
+  | unselective
+  deriving DecidableEq, Fintype
+
+/-- The force a binder gives: weak necessity for the positive morpheme, possibility for
+existential closure and an unselective binder (`Binder.standard_force`). -/
+def Binder.force : Binder → ModalForce
+  | .pos => .weakNecessity
+  | .closure | .unselective => .possibility
+
 section Binders
 variable {α D : Type*} [LinearOrder D] [OrderBot D] {θ θ' : D}
 
+/-- The standard a binder sets on a scale: the positive morpheme the degrees from its threshold
+`θ`, existential closure and an unselective binder the degrees above the least. -/
+def Binder.standard (θ : D) : Binder → UpperSet D
+  | .pos => .Ici θ
+  | .closure | .unselective => .Ioi ⊥
+
+theorem Binder.standard_force (b : Binder) :
+    ModalForce.standard θ θ' b.force = b.standard θ := by
+  cases b <;> rfl
+
 -- (32), (33)
 theorem pos_iff (μ : α → D) (x : α) :
-    (∃ d, μ x = d ∧ θ ≤ d) ↔ μ x ∈ ModalForce.standard θ θ' .weakNecessity := by
-  simp [ModalForce.standard]
+    (∃ d, μ x = d ∧ θ ≤ d) ↔ μ x ∈ Binder.standard θ .pos := by
+  simp [Binder.standard]
 
 -- (48)
 theorem closure_iff (μ : α → D) (x : α) :
-    (∃ d, μ x = d ∧ ⊥ < d) ↔ μ x ∈ ModalForce.standard θ θ' .possibility := by
-  simp [ModalForce.standard]
+    (∃ d, μ x = d ∧ ⊥ < d) ↔ μ x ∈ Binder.standard θ .closure := by
+  simp [Binder.standard]
 
 -- p. 729: existential closure above the least degree only just escapes triviality
-theorem closure_covBy : (⊥ : UpperSet D) ⋖ ModalForce.standard θ θ' .possibility := by
+theorem closure_covBy : (⊥ : UpperSet D) ⋖ Binder.standard θ .closure := by
   rw [← UpperSet.Ici_bot]
   exact UpperSet.Ici_covBy_Ioi ⊥
 
 -- (62) is local existential closure, (63)–(65)
 theorem unselective_iff (μ : α → D) (A B : α → Prop) :
     (∀ x d, A x ∧ μ x = d ∧ ⊥ < d → B x) ↔
-      ∀ x, A x ∧ μ x ∈ ModalForce.standard θ θ' .possibility → B x := by
-  simp [ModalForce.standard]
+      ∀ x, A x ∧ μ x ∈ Binder.standard θ .unselective → B x := by
+  simp [Binder.standard]
 
--- the paraphrase of (72): a degree relation read as "at least" under an upper set of degrees
 omit [OrderBot D] in
+-- the paraphrase of (72): a degree relation read as "at least" under an upper set of degrees
 theorem exists_le_and_mem_iff (μ : α → D) (x : α) (U : UpperSet D) :
     (∃ d, d ≤ μ x ∧ d ∈ U) ↔ μ x ∈ U :=
   ⟨fun ⟨_, h, hd⟩ ↦ U.upper h hd, fun h ↦ ⟨_, le_rfl, h⟩⟩
@@ -118,20 +142,6 @@ theorem ncard_pairs (μ : α → D) (A : α → Prop) :
   rw [this, Set.ncard_image_of_injective _ fun x y h ↦ (Prod.mk.inj h).1]
 
 end Binders
-
-/-- The binders of the silent modal's degree argument: the positive morpheme, existential
-closure, and an unselective binder of a restriction. -/
-inductive Binder
-  | pos
-  | closure
-  | unselective
-  deriving DecidableEq, Fintype
-
-/-- The force a binder gives: weak necessity for the positive morpheme (`pos_iff`), possibility
-for existential closure and an unselective binder (`closure_iff`, `unselective_iff`). -/
-def Binder.force : Binder → ModalForce
-  | .pos => .weakNecessity
-  | .closure | .unselective => .possibility
 
 /-! ### The determiner-modal generalization -/
 
@@ -199,31 +209,34 @@ section Preamble
 variable {P C D : Type*} [Min P] [LinearOrder D] [OrderBot D] (μ : P → D) (adopt : C → P)
 
 /-- The preamble *you may adopt at most one cat*: adopting two cats is impermissible. -/
-def AtMostOne : Prop := ∀ a b, a ≠ b → μ (adopt a ⊓ adopt b) = ⊥
-
-/-- Two cats meet a standard, as a continuation asserting cats that meet its relative's modal
-does. -/
-def TwoMeet (U : UpperSet D) : Prop := ∃ a b, a ≠ b ∧ μ (adopt a) ∈ U ∧ μ (adopt b) ∈ U
+def AtMostOne : Prop := Pairwise fun a b ↦ μ (adopt a ⊓ adopt b) = ⊥
 
 /-- Two propositions meeting the weak necessity threshold are jointly permissible. -/
 def JointlyPermissible (θ : D) : Prop := ∀ p q, θ ≤ μ p → θ ≤ μ q → ⊥ < μ (p ⊓ q)
 
 variable {μ adopt} {θ θ' : D} {f : ModalForce}
 
--- (9)
-theorem not_atMostOne (h : JointlyPermissible μ θ) (hθθ' : θ ≤ θ') (hf : f ≠ .possibility)
-    (h2 : TwoMeet μ adopt (ModalForce.standard θ θ' f)) : ¬ AtMostOne μ adopt := by
-  obtain ⟨a, b, hab, ha, hb⟩ := h2
+-- p. 716: agglomeration at a threshold above the least degree
+theorem jointlyPermissible_of_agglomeration (hθ : ⊥ < θ)
+    (h : ∀ p q, θ ≤ μ p → θ ≤ μ q → θ ≤ μ (p ⊓ q)) : JointlyPermissible μ θ :=
+  fun p q hp hq ↦ hθ.trans_le (h p q hp hq)
+
+/-- Under the preamble, on a scale with jointly permissible propositions at the weak necessity
+threshold, at most one cat meets the standard of a force other than possibility: the
+continuations of (9) assert two. -/
+theorem subsingleton_standard (h : JointlyPermissible μ θ) (hθθ' : θ ≤ θ')
+    (hf : f ≠ .possibility) (hm : AtMostOne μ adopt) :
+    {a | μ (adopt a) ∈ ModalForce.standard θ θ' f}.Subsingleton := by
   have key : ∀ x, μ x ∈ ModalForce.standard θ θ' f → θ ≤ μ x := by
     cases f
     exacts [fun x hx ↦ hθθ'.trans hx, fun x hx ↦ hx, absurd rfl hf]
-  exact fun hm ↦ (h _ _ (key _ ha) (key _ hb)).ne' (hm a b hab)
+  exact fun a ha b hb ↦ by_contra fun hab ↦ (h _ _ (key _ ha) (key _ hb)).ne' (hm hab)
 
--- (8)
-theorem not_atMostOne_of_inf (hμ : ∀ p q, μ (p ⊓ q) = min (μ p) (μ q))
-    (h2 : TwoMeet μ adopt (ModalForce.standard θ θ' .possibility)) : ¬ AtMostOne μ adopt := by
-  obtain ⟨a, b, hab, ha, hb⟩ := h2
-  exact fun hm ↦ (lt_min ha hb).ne' (by rw [← hμ]; exact hm a b hab)
+-- (8): a measure taking a conjunction to the lesser degree leaves possibility one cat as well
+theorem subsingleton_standard_of_inf (hμ : ∀ p q, μ (p ⊓ q) = min (μ p) (μ q))
+    (hm : AtMostOne μ adopt) :
+    {a | μ (adopt a) ∈ ModalForce.standard θ θ' .possibility}.Subsingleton :=
+  fun a ha b hb ↦ by_contra fun hab ↦ (lt_min ha hb).ne' (by rw [← hμ]; exact hm hab)
 
 end Preamble
 
@@ -256,28 +269,28 @@ def adoptCat : Bool → Finset (Fin 4)
   | true => {2, 3}
 
 theorem atMostOne_adoptCat : AtMostOne (count permissible) adoptCat := by
-  unfold AtMostOne; decide
+  unfold AtMostOne Pairwise; decide
 
-theorem countingModel :
-    JointlyPermissible (count permissible) 2 ∧ AtMostOne (count permissible) adoptCat ∧
-      TwoMeet (count permissible) adoptCat (ModalForce.standard 2 2 .possibility) :=
-  ⟨jointlyPermissible_count (by decide), atMostOne_adoptCat, false, true, by decide,
-    show 0 < count _ _ by decide, show 0 < count _ _ by decide⟩
+theorem nontrivial_possibility :
+    {a | count permissible (adoptCat a) ∈ ModalForce.standard 2 2 .possibility}.Nontrivial :=
+  ⟨false, show 0 < count _ _ by decide, true, show 0 < count _ _ by decide, by decide⟩
 
--- at half of the permissible worlds or below, weak necessity is consistent with the preamble
-theorem twoMeet_weakNecessity_one :
-    TwoMeet (count permissible) adoptCat (ModalForce.standard 1 1 .weakNecessity) :=
-  ⟨false, true, by decide, show 1 ≤ count _ _ by decide, show 1 ≤ count _ _ by decide⟩
+-- at half of the permissible worlds, two cats meet weak necessity under the preamble
+theorem nontrivial_weakNecessity_one :
+    {a | count permissible (adoptCat a) ∈ ModalForce.standard 1 1 .weakNecessity}.Nontrivial :=
+  ⟨false, show 1 ≤ count _ _ by decide, true, show 1 ≤ count _ _ by decide, by decide⟩
 
 /-- Two cats meet a force's standard consistently with the preamble, on a counting scale where
 propositions meeting the weak necessity threshold are jointly permissible, exactly when the
 force is possibility (p. 716) ((8), (10)). -/
 theorem consistent_iff (f : ModalForce) :
     (∃ θ : ℕ, JointlyPermissible (count permissible) θ ∧ AtMostOne (count permissible) adoptCat ∧
-      TwoMeet (count permissible) adoptCat (ModalForce.standard θ θ f)) ↔ f = .possibility := by
-  refine ⟨fun ⟨θ, hj, ha, ht⟩ ↦ by_contra fun hf ↦ not_atMostOne hj le_rfl hf ht ha, ?_⟩
+      {a | count permissible (adoptCat a) ∈ ModalForce.standard θ θ f}.Nontrivial) ↔
+        f = .possibility := by
+  refine ⟨fun ⟨θ, hj, ha, ht⟩ ↦ by_contra fun hf ↦
+    Set.not_subsingleton_iff.2 ht (subsingleton_standard hj le_rfl hf ha), ?_⟩
   rintro rfl
-  exact ⟨2, countingModel⟩
+  exact ⟨2, jointlyPermissible_count (by decide), atMostOne_adoptCat, nontrivial_possibility⟩
 
 /-! ### The judgments -/
 
