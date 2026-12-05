@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.RSA.Recursion
+public import Linglib.Pragmatics.RSA.OddsRatio
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -11,43 +11,56 @@ public import Linglib.Pragmatics.RSA.Literal
 /-!
 # Bergen, Levy and Goodman (2016): Pragmatic reasoning through semantic inference
 
-The recursion strengthens *some* toward *some but not all*: at rationality one under a uniform
-prior, [the probability that *some* means *all* is `1 / (2 (n + 1))` at level
-`n`](##scalarListener_some_all), [zero in the limit](##tendsto_scalarListener_some_all) and at no
-level before it. An M-implicature pairs the costlier of two synonymous utterances with the less
-probable meaning: *John has the ability to finish the homework* suggests he will not. In the Horn
-game a cheap and a costly utterance are both true of a frequent and a rare meaning. The Rational
-Speech Act model cannot pair them with meanings: [two utterances its literal listener reads alike
-are read alike at every level of the recursion](##iterate_recurse_short_eq_long), whatever their
-costs. Under lexical uncertainty the speaker uses one of the lexica that refine each utterance's
-meaning, and the listener, unsure which, inverts the speaker of each.
-[She then finds the rare meaning likelier after the costly utterance than after the cheap
-one](##L1_fst_rare_lt), and so associates each form with the meaning of its markedness, [the pairs
-weak bidirection takes to be super-optimal](##setOf_associates_eq_superoptimalSet).
+In the Rational Speech Act model a speaker of rationality `α` chooses an utterance by a softmax of
+the listener's log probability of her meaning, less a cost, and a listener inverts the speaker by
+Bayes' rule; the two alternate from a literal listener, who conditions the prior on the utterance's
+meaning.
+
+With *all* true of one world and *some* of both, a uniform prior and no cost, a listener who gives
+the *all* world probability $p$ after *some* becomes one who gives it $p^α / (2 p^α + 1)$. At
+rationality one this is $1 / (2 (n + 1))$ at level $n$. The probability tends to zero with the
+level when $α ≥ 1$, and stays above $3^{-1 / (1 - α)}$ at every level when $α < 1$.
+
+In the Horn game a cheap and a costly utterance are both true of a frequent and a rare meaning.
+Two utterances the literal listener reads alike are read alike at every level of the recursion,
+whatever their costs, so the model pairs neither with a meaning. Under lexical uncertainty the
+speaker uses one of the lexica that refine each utterance's meaning, and the listener, unsure
+which, inverts the speaker of each. She then finds the rare meaning likelier after the costly
+utterance than after the cheap one, at every positive rationality. Each further level raises the
+odds ratio of this association to the power `α`: the levels amplify it without bound when
+$α > 1$, and no level strengthens it when $α ≤ 1$. The pairs of a form and a meaning that the
+listener associates are the pairs weak bidirectional optimality takes to be super-optimal, the
+unmarked form with the unmarked meaning and the marked form with the marked one.
 
 ## Implementation notes
 
 The lexica are the nine pairs of refinements of the cheap and the costly utterance, each a
 nonempty set of meanings, under a uniform prior; every lexicon keeps the null utterance true of
-both meanings, so the speaker can always speak. The speaker knows the meaning, the simplification
-of the paper's Section 4.4. The paper simulates the M-implicature at one setting (Figure 6) and
-calls it robust for every rationality above one; here it holds at every positive rationality,
-every prior favouring the frequent meaning and every cost of the null utterance. The implicature
-is stated across utterances, as the rare meaning's probability after the costly utterance against
-its probability after the cheap one, not as the rare meaning's being the likelier one after the
-costly utterance. The proof reduces the listener to the speakers' productions summed over the
-lexica and shows that the ratio of the costly to the cheap utterance's production falls as the
-meaning's prior rises.
+both meanings, so the speaker can always speak. The speaker knows the meaning. The paper simulates
+the Horn game at one setting and reports the same behaviour at every rationality above one. Here
+the first listener's association holds at every positive rationality, every prior favouring the
+frequent meaning and every cost of the null utterance, and rationality one is the threshold for
+its amplification by the further levels. The association is stated across utterances, as the rare
+meaning's probability after the costly utterance against its probability after the cheap one, not
+as the rare meaning's being the likelier one after the costly utterance. The proof reduces the
+listener to the speakers' productions summed over the lexica and shows that the ratio of the
+costly to the cheap utterance's production falls as the meaning's prior rises.
+
+The paper does not mention bidirectional optimality; it relates the Horn game to the division of
+pragmatic labour of [horn-1984], which [blutner-2000] derives. The orders on forms and meanings
+are given by markedness, not computed from the costs and the prior.
 
 ## TODO
 
-* The lexica the paper credits with the effect (p. 20:33), those refining exactly one utterance,
-  do not carry it alone: with only them and the semantic lexicon the inequality reverses at a
+* The lexica the paper credits with the effect, those refining exactly one utterance, do not
+  carry it alone: with only them and the semantic lexicon the inequality reverses at a
   rationality near 0.12 and a prior near 0.62 for the frequent meaning, numerically. A theorem
   should state this.
 * Numerically the ratio also falls with the prior for more meanings and, between the cheapest and
   the costliest, for more synonyms; neither is proved.
-* The ignorance implicature (Section 4.6) and compositional lexical uncertainty (Section 5).
+* An odds ratio that tends to infinity does not by itself make either reading categorical; the
+  limits of the listener's probabilities above rationality one are not proved.
+* The ignorance implicature and compositional lexical uncertainty.
 
 ## References
 
@@ -193,8 +206,7 @@ theorem scalarListener_one_some_all :
   rw [scalarListener_succ_some_all hα 0, scalarListener_zero_some_all]
 
 omit hα in
-/-- At rationality one the probability that *some* means *all* is `1 / (2 * (n + 1))` at recursion
-level `n`. -/
+-- at rationality one the table gives a harmonic sequence
 theorem scalarListener_some_all : (scalarListener 1 n .some).real {.all} = 1 / (2 * (n + 1)) := by
   induction n with
   | zero => simpa using scalarListener_zero_some_all
@@ -212,14 +224,58 @@ theorem scalarListener_succ_some_all_lt :
   push_cast
   exact one_div_lt_one_div_of_lt (by positivity) (by linarith)
 
-omit hα in
+-- at a rationality of at least one the recursion is no slower than at one
+theorem scalarListener_some_all_le (hα1 : 1 ≤ α) :
+    (scalarListener α n .some).real {.all} ≤ 1 / (2 * (n + 1)) := by
+  induction n with
+  | zero => rw [scalarListener_zero_some_all]; norm_num
+  | succ n ih =>
+    have hp := some_all_pos hα n
+    have hx0 := Real.rpow_pos_of_pos hp α
+    have hx : (scalarListener α n .some).real {.all} ^ α ≤ 1 / (2 * (n + 1)) :=
+      ((Real.rpow_le_rpow_of_exponent_ge hp (some_all_lt_one hα n).le hα1).trans_eq
+        (Real.rpow_one _)).trans ih
+    rw [le_div_iff₀ (by positivity)] at hx
+    rw [scalarListener_succ_some_all hα n, div_le_div_iff₀ (by positivity) (by positivity)]
+    push_cast
+    nlinarith
+
 open Filter Topology in
-/-- The specificity implicature is categorical only in the limit: at rationality one the probability
-that *some* means *all* tends to zero with the level, and reaches it at no level. -/
-theorem tendsto_scalarListener_some_all :
-    Tendsto (fun n ↦ (scalarListener 1 n .some).real {.all}) atTop (𝓝 0) := by
-  simp_rw [scalarListener_some_all, one_div, mul_inv]
+/-- The specificity implicature is categorical in the limit at a rationality of at least one: the
+probability that *some* means *all* tends to zero with the level. -/
+theorem tendsto_scalarListener_some_all (hα1 : 1 ≤ α) :
+    Tendsto (fun n ↦ (scalarListener α n .some).real {.all}) atTop (𝓝 0) := by
+  refine squeeze_zero (fun _ ↦ measureReal_nonneg)
+    (fun n ↦ scalarListener_some_all_le hα n hα1) ?_
+  simp_rw [one_div, mul_inv]
   simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2⁻¹ : ℝ)
+
+-- below rationality one the implicature is categorical at no level and not in the limit
+theorem le_scalarListener_some_all (hα1 : α < 1) :
+    (3 : ℝ) ^ (-(1 - α)⁻¹) ≤ (scalarListener α n .some).real {.all} := by
+  have h1 : 0 < 1 - α := sub_pos.2 hα1
+  have hc : ((3 : ℝ) ^ (-(1 - α)⁻¹)) ^ α / 3 = 3 ^ (-(1 - α)⁻¹) := by
+    rw [← Real.rpow_mul (by norm_num), div_eq_iff (by norm_num),
+      ← Real.rpow_add_one (by norm_num)]
+    congr 1
+    field_simp
+    ring
+  induction n with
+  | zero =>
+    rw [scalarListener_zero_some_all]
+    calc (3 : ℝ) ^ (-(1 - α)⁻¹) ≤ 3 ^ (-1 : ℝ) :=
+          Real.rpow_le_rpow_of_exponent_le (by norm_num)
+            (neg_le_neg ((one_le_inv₀ h1).2 (by linarith)))
+      _ ≤ 1 / 2 := by rw [Real.rpow_neg_one]; norm_num
+  | succ n ih =>
+    have hp := some_all_pos hα n
+    have hx1 : (scalarListener α n .some).real {.all} ^ α ≤ 1 :=
+      Real.rpow_le_one hp.le (some_all_lt_one hα n).le hα.le
+    rw [scalarListener_succ_some_all hα n]
+    calc (3 : ℝ) ^ (-(1 - α)⁻¹) = ((3 : ℝ) ^ (-(1 - α)⁻¹)) ^ α / 3 := hc.symm
+      _ ≤ (scalarListener α n .some).real {.all} ^ α / 3 :=
+          div_le_div_of_nonneg_right (Real.rpow_le_rpow (by positivity) ih hα.le) (by norm_num)
+      _ ≤ _ := div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
 
 end Specificity
 
@@ -310,9 +366,11 @@ prior over meanings and a uniform prior over the lexica. -/
 noncomputable def L1 : Kernel Utterance (Meaning × Lexicon) :=
   listener (μ.prod (uniformOn Set.univ)) fun p ↦ S1 α C μ p.2 p.1
 
+instance : IsFiniteKernel (L1 α C μ) := inferInstanceAs (IsFiniteKernel (listener _ _))
+
 /-! ### Without lexical uncertainty -/
 
-/-- **Lemma 2.** Without lexical uncertainty the cheap and the costly utterance are interpreted
+/-- Without lexical uncertainty the cheap and the costly utterance are interpreted
 alike at every level of the recursion, whatever their costs, the rationality and the prior. -/
 theorem iterate_recurse_short_eq_long (n : ℕ) :
     (RSA.recurse μ Kernel.id Measure.dirac α C)^[n] (L0 μ base) .short =
@@ -832,7 +890,7 @@ private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} 
       field_simp
       ring
 
-/-- **M-implicature.** Under lexical uncertainty the listener who hears the costly utterance
+/-- Under lexical uncertainty the listener who hears the costly utterance
 takes the rare meaning to be likelier than the listener who hears the cheap one, at every
 rationality, every prior favouring the frequent meaning and every cost of the null utterance. -/
 theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
@@ -875,6 +933,67 @@ theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure
   have := mul_lt_mul_of_pos_left key (mul_pos hs hl)
   rw [show s + l + m = l + s + m by ring] at *
   nlinarith [this]
+
+/-! ### Further levels
+
+Above the first listener the levels are those of the model without lexical uncertainty, (30)–(32),
+so each raises the odds ratio of the first listener's association to the power of the
+rationality. -/
+
+private theorem L1_fst_real_pos (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
+    (hr : μ {.rare} ≠ 0) (u : Utterance) (w : Meaning) : 0 < (L1 α C μ u).fst.real {w} := by
+  have hf' : 0 < μ.real {.freq} := ENNReal.toReal_pos hf (measure_ne_top _ _)
+  have hr' : 0 < μ.real {.rare} := ENNReal.toReal_pos hr (measure_ne_top _ _)
+  have hfu := production_pos α C μ hα hf u
+  have hru := production_pos α C μ hα hr u
+  rw [L1_fst_real_singleton, sum_meaning]
+  cases w <;> positivity
+
+private theorem L1_fst_real_rare_add_freq (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
+    (u : Utterance) : (L1 α C μ u).fst.real {.rare} + (L1 α C μ u).fst.real {.freq} = 1 := by
+  have : IsProbabilityMeasure (L1 α C μ u) :=
+    isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
+      (by rw [Measure.prod_apply_singleton]
+          exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
+      ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
+        ⟨by cases u <;> simp [sem, base, Refinement.den], hf⟩)
+  have h : ∑ m, (L1 α C μ u).fst.real {m} = 1 := by simp
+  rwa [sum_meaning, add_comm] at h
+
+-- the M-implicature as an odds ratio
+theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
+    (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
+    1 < oddsRatio (L1 α C μ).fst .long .short .rare .freq := by
+  have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
+  refine (one_lt_oddsRatio_iff ?_ ?_ ?_ ?_).2 ?_
+  all_goals simp only [Kernel.fst_apply]
+  exacts [L1_fst_real_rare_add_freq α C μ hα hf .long,
+    L1_fst_real_rare_add_freq α C μ hα hf .short,
+    (L1_fst_real_pos α C μ hα hf hr .long .freq).ne',
+    (L1_fst_real_pos α C μ hα hf hr .short .rare).ne', L1_fst_rare_lt α C μ hα hC hμ hr]
+
+open Filter in
+/-- Above rationality one the recursion amplifies the M-implicature without bound: the odds of the
+rare meaning against the frequent one after the costly utterance, over the same odds after the
+cheap one, tend to infinity with the level. -/
+theorem tendsto_oddsRatio_iterate_recurse (hα : 1 < α) (hC : C .short < C .long)
+    [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
+    Tendsto (fun n ↦ oddsRatio ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst)
+      .long .short .rare .freq) atTop atTop := by
+  have h1 := one_lt_oddsRatio_L1_fst α C μ (one_pos.trans hα) hC hμ hr
+  simp_rw [oddsRatio_iterate_recurse_id_dirac (one_pos.trans hα).le hr
+    (zero_le.trans_lt hμ).ne', Real.rpow_def_of_pos (one_pos.trans h1)]
+  exact Real.tendsto_exp_atTop.comp
+    (Tendsto.const_mul_atTop (Real.log_pos h1) (tendsto_pow_atTop_atTop_of_one_lt hα))
+
+-- at rationality one or below no level strengthens the first listener's association
+theorem oddsRatio_iterate_recurse_le (hα : 0 < α) (hα1 : α ≤ 1) (hC : C .short < C .long)
+    [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) (n : ℕ) :
+    oddsRatio ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst) .long .short .rare
+      .freq ≤ oddsRatio (L1 α C μ).fst .long .short .rare .freq := by
+  rw [oddsRatio_iterate_recurse_id_dirac hα.le hr (zero_le.trans_lt hμ).ne']
+  exact Real.rpow_le_self_of_one_le (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr).le
+    (pow_le_one₀ hα.le hα1)
 
 /-! ### Weak bidirection
 
@@ -925,20 +1044,7 @@ it, she finds the meaning likelier than she does having heard the competing form
 def Associates (p : Form × Meaning) : Prop :=
   (L1 α C μ p.1.other.toUtterance).fst.real {p.2} < (L1 α C μ p.1.toUtterance).fst.real {p.2}
 
-private theorem L1_fst_real_freq_add_rare (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
-    (u : Form) :
-    (L1 α C μ u.toUtterance).fst.real {.freq} + (L1 α C μ u.toUtterance).fst.real {.rare} = 1 := by
-  have : IsProbabilityMeasure (L1 α C μ u.toUtterance) :=
-    isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
-      (by rw [Measure.prod_apply_singleton]
-          exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
-      ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
-        ⟨by cases u <;> simp [sem, base, Refinement.den, Form.toUtterance], hf⟩)
-  have h : ∑ m, (L1 α C μ u.toUtterance).fst.real {m} = 1 := by simp
-  rwa [Fintype.sum_eq_add Meaning.freq Meaning.rare (by decide)
-    fun m hm ↦ by cases m <;> simp at hm] at h
-
-/-- **The division of pragmatic labour.** Under lexical uncertainty the listener associates each
+/-- Under lexical uncertainty the listener associates each
 form with the meaning of the same markedness, exactly the pairs that weak bidirection takes to be
 super-optimal under every harmony strictly monotone in markedness. -/
 theorem setOf_associates_eq_superoptimalSet (hα : 0 < α) (hC : C .short < C .long)
@@ -949,8 +1055,8 @@ theorem setOf_associates_eq_superoptimalSet (hα : 0 < α) (hC : C .short < C .l
     (Set.subset_univ _)]
   have h := L1_fst_rare_lt α C μ hα hC hμ hr
   have hf0 : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  have hS := L1_fst_real_freq_add_rare α C μ hα hf0 .short
-  have hL := L1_fst_real_freq_add_rare α C μ hα hf0 .long
+  have hS := L1_fst_real_rare_add_freq α C μ hα hf0 .short
+  have hL := L1_fst_real_rare_add_freq α C μ hα hf0 .long
   ext ⟨a, b⟩
   simp only [Set.mem_ofPred_eq, Set.mem_graphOn, Set.mem_univ, true_and, Associates]
   cases a <;> cases b <;> simp only [Form.other, Form.toUtterance] at hS hL ⊢ <;>
