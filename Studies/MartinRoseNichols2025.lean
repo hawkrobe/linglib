@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Semantics.ArgumentStructure.LevinClass.Properties
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Denotation
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Postulates
@@ -447,6 +448,20 @@ theorem survey_levin : ∀ v, v ∉ [SurveyVerb.cut, .stretch] →
     (∀ t ∈ (survey v).levin, ∃ e ∈ v.entry.levin, ∃ c ∈ e.classes, t.number <+: c.number) ∧
       ((survey v).levin.isSome ↔ v.entry.levin.isSome) := by
   decide
+
+-- a class the language file states for a verb of the survey falls under its verb type
+theorem survey_levinClasses : ∀ v, ∀ c ∈ v.entry.levinClasses,
+    ∃ t ∈ (survey v).levin, t.number <+: c.number := by
+  decide +kernel
+
+-- and the entry has the anticausative frame where the catalogue gives the class the
+-- causative alternation, and lacks it where the catalogue stars the alternation for the class
+theorem survey_levinClasses_alternates : ∀ v : SurveyVerb, ∀ c ∈ v.entry.levinClasses,
+    (ArgumentStructure.LevinClass.Participates c .causativeInchoative →
+        v.entry.Alternates .anticausative) ∧
+      (ArgumentStructure.LevinClass.Stars c .causativeInchoative →
+        ¬ v.entry.Alternates .anticausative) := by
+  decide +kernel
 
 /-! ### The judged statements -/
 

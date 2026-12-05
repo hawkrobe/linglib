@@ -94,6 +94,7 @@ def burn : Verb where
 def destroy : Verb where
   morphs := [.root "destroy"]
   levin := some Levin1993.Index.destroy
+  levinClasses := {LevinClass.destroy}
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 2]),
@@ -105,6 +106,7 @@ def destroy : Verb where
 def melt : Verb where
   morphs := [.root "melt"]
   levin := some Levin1993.Index.melt
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.objectDrop {.indef}, [0, 1]),
@@ -128,12 +130,14 @@ def activate : Verb where
 def affect : Verb where
   morphs := [.root "affect"]
   levin := some Levin1993.Index.affect
+  levinClasses := {LevinClass.amuse}
   valency := .ofFrame ArgumentFrame.np
 
 /-- "change" — transformation; Levin 26.6 turn verbs. -/
 def change : Verb where
   morphs := [.root "change"]
   levin := some Levin1993.Index.change
+  levinClasses := {LevinClass.turn}
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.intransitive, [1]),
@@ -158,6 +162,7 @@ def eliminate : Verb where
 def hurt : Verb where
   morphs := [.root "hurt"]
   levin := some Levin1993.Index.hurt
+  levinClasses := {LevinClass.hurt}
   past := "hurt"
   valency := .ofFrame ArgumentFrame.np
 
@@ -165,6 +170,7 @@ def hurt : Verb where
 def restore : Verb where
   morphs := [.root "restore"]
   levin := some Levin1993.Index.restore
+  levinClasses := {LevinClass.contribute}
   valency := .ofFrame ArgumentFrame.np
 
 /-- "trigger" — sets a process off; not listed by Levin. -/
@@ -217,6 +223,7 @@ def drop : Verb where
 def lift : Verb where
   morphs := [.root "lift"]
   levin := some Levin1993.Index.lift
+  levinClasses := {LevinClass.putDirection}
   valency := .ofFrame ArgumentFrame.np
 
 /-- "lock" — securing with a lock; Levin lists *lock* only among the tape verbs (§22.4). -/
@@ -230,6 +237,7 @@ def lock : Verb where
 def shut : Verb where
   morphs := [.root "shut"]
   levin := some Levin1993.Index.shut
+  levinClasses := {LevinClass.otherChangeOfState}
   past := "shut"
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
@@ -270,12 +278,14 @@ def switch : Verb where
 def close : Verb where
   morphs := [.root "close"]
   levin := some Levin1993.Index.close
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
 
 /-- "dry" — Levin 45.4 other change-of-state verbs, zero-related to the adjective. -/
 def dry : Verb where
   morphs := [.root "dry"]
   levin := some Levin1993.Index.dry
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
   gradability := some { dimension := .wetness, polarity := .negative }
 
@@ -302,6 +312,7 @@ def lower : Verb where
 def slow : Verb where
   morphs := [.root "slow"]
   levin := some Levin1993.Index.slow
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
   gradability := some { dimension := .speed }
 
@@ -425,6 +436,7 @@ def flatten : Verb where
 def open_ : Verb where
   morphs := [.root "open"]
   levin := some Levin1993.Index.«open»
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.intransitive, [1]),
@@ -460,6 +472,7 @@ def widen : Verb where
 def cool : Verb where
   morphs := [.root "cool"]
   levin := some Levin1993.Index.cool
+  levinClasses := {LevinClass.otherChangeOfState}
   valency := .of
     [(ArgumentFrame.np, [0, 1]),
      (ArgumentFrame.intransitive, [1]),

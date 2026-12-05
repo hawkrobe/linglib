@@ -238,6 +238,7 @@ def chop : Verb where
 def mix : Verb where
   morphs := [.root "mix"]
   levin := some Levin1993.Index.mix
+  levinClasses := {LevinClass.mix}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
 
 /-- "separate" — Levin 23.1 Separate verbs. -/

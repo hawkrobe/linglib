@@ -237,6 +237,7 @@ def give : Verb where
 def put : Verb where
   morphs := [.root "put"]
   levin := some Levin1993.Index.put
+  levinClasses := {LevinClass.put}
   past := "put"
   valency := .ofFrame ArgumentFrame.np_pp
 
@@ -281,6 +282,7 @@ def meet : Verb where
 def set_ : Verb where
   morphs := [.root "set"]
   levin := some Levin1993.Index.set
+  levinClasses := {LevinClass.put}
   past := "set"
   valency := .ofFrame ArgumentFrame.np
 
