@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Homogeneity.Usable
 
 /-!
 # Križ (2016): Homogeneity, Non-Maximality, and All
@@ -146,7 +147,7 @@ theorem smithNeutral_not_usable_fine :
 
 theorem all_not_usable_smithNeutral (q : Setoid ProfWorld)
     (h : Usable q (allPlural smiled profs) .smithNeutral) : False :=
-  absurd (allPlural_prevents_nonmax smiled profs h) (by decide)
+  absurd (Usable.eq_true_of_ofProp (p := barePlural smiled profs) h) (by decide)
 
 theorem coarse_communicates_gap :
     .smithNeutral ∈ coarseQ.saturation (Trivalent.posExt (barePlural smiled profs)) := by

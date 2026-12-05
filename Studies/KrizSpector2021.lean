@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Homogeneity.Usable
 public import Studies.Beck2001
 public import Studies.Kriz2016
 public import Studies.KrizChemla2015

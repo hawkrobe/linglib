@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Homogeneity.Defs
+public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Questions.Partition.Answer
 
 /-!
