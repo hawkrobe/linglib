@@ -690,9 +690,9 @@ theorem toModel_restrictCommitment :
 variable {a b}
 
 -- a formula in which the pair's commitments do not occur is `C_{a,b}`-free
-theorem isFree_realize {φ : Formula P (A × A)} (h : φ.IFree (a, b)) :
+theorem isFree_realize {φ : Formula P (A × A)} (h : φ.IsFree (a, b)) :
     IsFree a b fun c : Frame W A ↦ φ.realize (toModel c val) :=
-  fun _ _ _ hc ↦ realize_congr_of_iFree h rfl fun j _ hj ↦ hc j hj
+  fun _ _ _ hc ↦ realize_congr_of_isFree h rfl fun j _ hj ↦ hc j hj
 
 end Yamada
 

@@ -153,12 +153,12 @@ def Static : Formula P I → Prop
   | afterAssert .. | afterConcede .. => False
 
 /-- A formula is `i`-free when neither of `i`'s commitment modalities occurs in it. -/
-def IFree (i : I) : Formula P I → Prop
+def IsFree (i : I) : Formula P I → Prop
   | top | atom _ => True
-  | neg φ => φ.IFree i
-  | and φ ψ => φ.IFree i ∧ ψ.IFree i
-  | cmt _ j φ => j ≠ i ∧ φ.IFree i
-  | afterAssert _ χ φ | afterConcede _ χ φ => χ.IFree i ∧ φ.IFree i
+  | neg φ => φ.IsFree i
+  | and φ ψ => φ.IsFree i ∧ ψ.IsFree i
+  | cmt _ j φ => j ≠ i ∧ φ.IsFree i
+  | afterAssert _ χ φ | afterConcede _ χ φ => χ.IsFree i ∧ φ.IsFree i
 
 end Formula
 
@@ -214,7 +214,7 @@ variable {X : Set W}
 
 /-- Two models with the same valuation and the same relations for every agent other than `i` make
 an `i`-free formula true at the same worlds. -/
-theorem realize_congr_of_iFree {M' : Model W P I} (h : φ.IFree i) (hval : M.val = M'.val)
+theorem realize_congr_of_isFree {M' : Model W P I} (h : φ.IsFree i) (hval : M.val = M'.val)
     (hacc : ∀ j k, j ≠ i → M.acc (j, k) = M'.acc (j, k)) : φ.realize M = φ.realize M' := by
   induction φ generalizing M M' with
   | top => rfl
@@ -230,38 +230,38 @@ theorem realize_congr_of_iFree {M' : Model W P I} (h : φ.IFree i) (hval : M.val
     exact ihφ h.2 hval fun j' k hj ↦ by simp only [Model.concede, perform, hacc j' k hj]
 
 -- Corollary 2
-theorem realize_assert_of_iFree (h : φ.IFree i) : φ.realize (M.assert i X) = φ.realize M :=
-  realize_congr_of_iFree h rfl fun _ _ hj ↦ assert_acc_of_ne hj
+theorem realize_assert_of_isFree (h : φ.IsFree i) : φ.realize (M.assert i X) = φ.realize M :=
+  realize_congr_of_isFree h rfl fun _ _ hj ↦ assert_acc_of_ne hj
 
 -- Corollary 2
-theorem realize_concede_of_iFree (h : φ.IFree i) : φ.realize (M.concede i X) = φ.realize M :=
-  realize_congr_of_iFree h rfl fun _ _ hj ↦ concede_acc_of_ne fun e ↦ hj (Prod.ext_iff.1 e).1
+theorem realize_concede_of_isFree (h : φ.IsFree i) : φ.realize (M.concede i X) = φ.realize M :=
+  realize_congr_of_isFree h rfl fun _ _ hj ↦ concede_acc_of_ne fun e ↦ hj (Prod.ext_iff.1 e).1
 
 /-- Asserting a formula that does not mention one's own commitments commits one to it, in both
 kinds (Proposition 2). -/
-theorem realize_afterAssert_cmt_of_iFree (h : φ.IFree i) :
+theorem realize_afterAssert_cmt_of_isFree (h : φ.IsFree i) :
     (afterAssert i φ (cmt k i φ)).realize M = Set.univ := by
-  simp only [realize, committed_assert_self, realize_assert_of_iFree h, Set.compl_union_self,
+  simp only [realize, committed_assert_self, realize_assert_of_isFree h, Set.compl_union_self,
     SetRel.core_univ]
 
 -- Proposition 2
-theorem realize_afterConcede_cmt_of_iFree (h : φ.IFree i) :
+theorem realize_afterConcede_cmt_of_isFree (h : φ.IsFree i) :
     (afterConcede i φ (cmt .conceded i φ)).realize M = Set.univ := by
-  simp only [realize, committed_concede_self, realize_concede_of_iFree h, Set.compl_union_self,
+  simp only [realize, committed_concede_self, realize_concede_of_isFree h, Set.compl_union_self,
     SetRel.core_univ]
 
 -- incompatible assertions by two agents commit each to their own
-theorem realize_afterAssert_afterAssert_neg (hij : i ≠ j) (hi : φ.IFree i) (hj : φ.IFree j) :
+theorem realize_afterAssert_afterAssert_neg (hij : i ≠ j) (hi : φ.IsFree i) (hj : φ.IsFree j) :
     (afterAssert i φ (afterAssert j (neg φ)
       (and (cmt .asserted i φ) (cmt .asserted j (neg φ))))).realize M = Set.univ := by
   simp only [realize, committed_assert_self, committed_assert_of_ne hij,
-    realize_assert_of_iFree hi, realize_assert_of_iFree hj, compl_compl, Set.compl_union_self,
+    realize_assert_of_isFree hi, realize_assert_of_isFree hj, compl_compl, Set.compl_union_self,
     Set.union_compl_self, SetRel.core_univ, Set.inter_self]
 
 -- an agent who asserts a formula and its negation is committed to every formula
-theorem realize_afterAssert_afterAssert_neg_cmt_self (h : φ.IFree i) :
+theorem realize_afterAssert_afterAssert_neg_cmt_self (h : φ.IsFree i) :
     (afterAssert i φ (afterAssert i (neg φ) (cmt k i ψ))).realize M = Set.univ := by
-  simp only [realize, committed_assert_self, realize_assert_of_iFree h, compl_compl,
+  simp only [realize, committed_assert_self, realize_assert_of_isFree h, compl_compl,
     ← Set.union_assoc, Set.compl_union_self, Set.univ_union, SetRel.core_univ]
 
 /-- An assertion need not commit its author to its content: asserting "`p`, and I am not

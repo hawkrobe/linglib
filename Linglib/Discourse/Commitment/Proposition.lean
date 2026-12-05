@@ -1,8 +1,6 @@
 module
 
 public import Linglib.Core.Relation.SetRel
-public import Linglib.Logic.Modal.Systems
-public import Linglib.Discourse.Commitment.Basic
 
 /-!
 # Commitment as a proposition
@@ -15,24 +13,22 @@ is a proposition, a common ground can contain `k ⊢[O] φ` without containing `
 The *performative update* by `k`'s commitment to `φ` removes from `O k` the pairs whose second
 world is outside `φ`. After the update `k ⊢[O] φ` holds at every world.
 
-When commitments do not vary from world to world they are given by a commitment set `P k` for
-each holder, and `k ⊢[O] φ` then holds at every world or at none.
-
 ## Main definitions
 
 * `k ⊢[O] φ`: the worlds all of whose `O k`-successors are in `φ`.
 * `perform O k φ`: the relations `O`, with `O k` restricted to the pairs whose second world is in
   `φ`.
-* `ofSets P`: the relations in which every world is related by `k` to exactly the worlds in
-  `P k`.
 
 ## Main results
 
 * `committed_perform`: `k ⊢[perform O k φ] ψ = k ⊢[O] (φᶜ ∪ ψ)`.
-* `disjoint_committed_compl`: if `O k` is serial, then `k ⊢[O] φ` and `k ⊢[O] φᶜ` are disjoint.
-* `committed_ofSets`: `k ⊢[ofSets P] φ` holds at every world if `P k ⊆ φ` and at none otherwise.
-* `ofSets_commitmentSet_insert`: adding a commitment to a commitment state is the performative
-  update of the relations given by its commitment sets.
+* `le_perform_iff`: the performative update is the greatest family of relations inside `O` in
+  which `k` is committed to `φ` at every world.
+
+## Implementation notes
+
+No condition on the relations is assumed. Results that need one take it as a hypothesis in the
+file that states them.
 
 ## References
 
@@ -46,7 +42,6 @@ each holder, and `k ⊢[O] φ` then holds at every world or at none.
 
 namespace Commitment
 
-open ModalLogic (IsSerial IsEuclidean IsK45Frame)
 open scoped SetRel
 
 variable {κ W : Type*} (O : κ → SetRel W W) (k : κ) (φ ψ : Set W)
@@ -61,12 +56,6 @@ asserting, [van-der-leer-2026] Definition 4). -/
 def perform : κ → SetRel W W := fun k' ↦ {p | p ∈ O k' ∧ (k' = k → p.2 ∈ φ)}
 
 variable {O k φ ψ} {k' : κ}
-
-theorem disjoint_committed_compl [IsSerial (O k)] :
-    Disjoint (k ⊢[O] φ) (k ⊢[O] φᶜ) :=
-  Set.disjoint_left.2 fun w h h' ↦
-    let ⟨_, hv⟩ := IsSerial.serial (R := O k) w
-    h' hv (h hv)
 
 @[simp] theorem mem_perform {p : W × W} :
     p ∈ perform O k φ k' ↔ p ∈ O k' ∧ (k' = k → p.2 ∈ φ) := .rfl
@@ -115,40 +104,5 @@ theorem le_perform_iff {O' : κ → SetRel W W} :
 theorem perform_eq_self_iff : perform O k φ = O ↔ (k ⊢[O] φ) = Set.univ :=
   ⟨fun h ↦ (le_perform_iff.1 h.ge).2,
     fun h ↦ le_antisymm (fun k' ↦ perform_subset k') (le_perform_iff.2 ⟨le_rfl, h⟩)⟩
-
-instance [IsK45Frame (O k')] : IsK45Frame (perform O k φ k') where
-  trans _ _ _ h₁ h₂ := ⟨(O k').trans h₁.1 h₂.1, h₂.2⟩
-  eucl _ _ _ h₁ h₂ := ⟨IsEuclidean.eucl _ _ _ h₁.1 h₂.1, h₂.2⟩
-
-/-! ### Public commitment sets -/
-
-variable (P : κ → Set W)
-
-/-- `ofSets P` is the family of relations in which every world is related by `k` to exactly the
-worlds in `P k`. -/
-def ofSets : κ → SetRel W W := fun k ↦ SetRel.cgraph fun _ ↦ P k
-
-instance : IsK45Frame (ofSets P k) where
-  trans _ _ _ _ h := h
-  eucl _ _ _ _ h := h
-
-theorem committed_ofSets : (k ⊢[ofSets P] φ) = {_w | P k ⊆ φ} := rfl
-
-theorem perform_ofSets : perform (ofSets P) k φ = ofSets fun k' ↦ {v ∈ P k' | k' = k → v ∈ φ} :=
-  rfl
-
-theorem ofSets_commitmentSet_insert (K : State κ W) (k : κ) (φ : Set W) :
-    ofSets (insert (k, φ) K).commitmentSet = perform (ofSets K.commitmentSet) k φ := by
-  rw [perform_ofSets]
-  congr 1
-  funext k'
-  by_cases h : k' = k
-  · subst h
-    rw [State.commitmentSet_insert_self]
-    ext
-    simp [and_comm]
-  · rw [State.commitmentSet_insert_of_ne h]
-    ext
-    simp [h]
 
 end Commitment

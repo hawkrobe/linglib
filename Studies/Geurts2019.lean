@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Discourse.Commitment.Proposition
+public import Linglib.Logic.Modal.Definability
 
 /-!
 # Geurts (2019): Communication as commitment sharing
