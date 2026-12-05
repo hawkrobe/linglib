@@ -308,6 +308,7 @@ def lower : Verb where
   morphs := [.root "lower"]
   levin := some Levin1993.Index.lower
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
+  baseAdjective := some Adjectives.low
 
 /-- "slow" — Levin 45.4 other change-of-state verbs, zero-related to the adjective. -/
 def slow : Verb where

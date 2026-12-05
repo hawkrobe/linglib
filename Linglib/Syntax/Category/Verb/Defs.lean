@@ -58,6 +58,8 @@ they are predicates the theories define on these fields.
 
 * [dowty-1991]
 * [grimm-2011]
+* [hay-kennedy-levin-1999]
+* [levin-1993]
 * [levin-2019]
 * [levin-hovav-1995]
 * [noonan-2007]
@@ -126,7 +128,9 @@ structure Verb extends Clause.Embedding where
   perfectivity : Option Perfectivity := none
   /-- The adjective a deadjectival verb is derived from, *dry* for *dry*, *wide* for *widen* and
   *flat* for *flatten*; `none` for a verb that is not deadjectival and where the entry records
-  none. -/
+  none. For a pair with one form, such as *dry*, that the verb is the derived member is the
+  assumption of the work on degree achievements ([hay-kennedy-levin-1999]); [levin-1993] calls
+  such pairs zero-related and leaves the direction open. -/
   baseAdjective : Option Adjective := none
   /-- The degree semantics of a gradable verb with a scale of its own, one that is not
   deadjectival: the dimension along which a degree achievement
