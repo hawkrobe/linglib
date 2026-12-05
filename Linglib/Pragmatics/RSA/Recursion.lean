@@ -15,7 +15,11 @@ When the speaker knows the state, a listener keeps [exactly the states the liste
 from allows](##RSA.iterate_recurse_id_dirac_apply_singleton_ne_zero_iff), so that [no finite level
 excludes a state where an utterance is
 true](##RSA.iterate_recurse_literalListener_apply_singleton_ne_zero_iff): the recursion sharpens
-preferences among those states without making any of them impossible.
+preferences among those states without making any of them impossible. Each level raises every
+odds ratio of the listener to the power of the rationality `α`: Bayes' rule keeps an odds ratio,
+and the speaker's softmax raises it to the power `α`. The recursion therefore strengthens an
+association of utterances with states when `α` exceeds one, keeps it when `α` is one, and weakens
+it otherwise.
 
 ## The files of this directory
 
@@ -163,6 +167,25 @@ theorem iterate_recurse_literalListener_apply_singleton_ne_zero_iff {sem : U →
   rw [iterate_recurse_id_dirac_apply_singleton_ne_zero_iff hα fun u w h ↦
     ((literalListener_apply_singleton_ne_zero_iff μ sem u w).1 h).2,
     literalListener_apply_singleton_ne_zero_iff]
+
+/-- When the speaker knows the state, one level of the recursion raises every odds ratio to the
+power of her rationality. -/
+theorem oddsRatio_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α) (hw : μ {w} ≠ 0)
+    (hw' : μ {w'} ≠ 0) :
+    oddsRatio (recurse μ Kernel.id Measure.dirac α C L) u u' w w' = oddsRatio L u u' w w' ^ α := by
+  rw [recurse_id_dirac, oddsRatio_listener μ _ hw hw', oddsRatio_speaker_dirac hα]
+
+/-- When the speaker knows the state, `n` levels of the recursion raise every odds ratio to the
+power `α ^ n`. -/
+theorem oddsRatio_iterate_recurse_id_dirac [IsFiniteKernel L] {w' : W} (hα : 0 ≤ α)
+    (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) (n : ℕ) :
+    oddsRatio ((recurse μ Kernel.id Measure.dirac α C)^[n] L) u u' w w' =
+      oddsRatio L u u' w w' ^ α ^ n := by
+  induction n with
+  | zero => rw [pow_zero, Real.rpow_one, Function.iterate_zero, id]
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', oddsRatio_recurse_id_dirac hα hw hw', ih,
+      ← Real.rpow_mul oddsRatio_nonneg, pow_succ]
 
 end Support
 

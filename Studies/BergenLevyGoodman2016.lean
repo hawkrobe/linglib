@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Pragmatics.RSA.OddsRatio
+public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -385,24 +385,25 @@ lexica. -/
 noncomputable def production (w : Meaning) (u : Utterance) : ℝ :=
   ∑ ℒ : Lexicon, (S1 α C μ ℒ w).real {u}
 
--- (29)
-theorem L1_fst_real_singleton [IsFiniteMeasure μ] (u : Utterance) (w : Meaning) :
-    (L1 α C μ u).fst.real {w} =
-      μ.real {w} * production α C μ w u / ∑ m, μ.real {m} * production α C μ m u := by
-  have hν (ℒ : Lexicon) : (uniformOn (Set.univ : Set Lexicon)).real {ℒ} =
-      (Fintype.card Lexicon : ℝ)⁻¹ := uniformOn_univ_real_singleton ℒ
+-- (29): the first listener's odds ratio is that of the productions
+theorem oddsRatio_L1_fst [IsFiniteMeasure μ] {w w' : Meaning} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0)
+    (u u' : Utterance) :
+    oddsRatio (L1 α C μ).fst u u' w w' =
+      production α C μ w u * production α C μ w' u' /
+        (production α C μ w u' * production α C μ w' u) := by
   have hc : (Fintype.card Lexicon : ℝ)⁻¹ ≠ 0 :=
     inv_ne_zero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
-  have hden : ∑ p : Meaning × Lexicon, (μ.prod (uniformOn Set.univ)).real {p} *
-      (S1 α C μ p.2 p.1).real {u} =
-        (Fintype.card Lexicon : ℝ)⁻¹ * ∑ m, μ.real {m} * production α C μ m u := by
-    rw [Fintype.sum_prod_type, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun m _ ↦ ?_
-    simp only [Measure.prod_real_singleton, hν, production, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  rw [L1, listener_prod_fst_real_singleton, hden]
-  simp only [hν, ← Finset.mul_sum, production]
-  rw [mul_left_comm, mul_div_mul_left _ _ hc]
+  have hp (w : Meaning) (u : Utterance) :
+      ∑ ℒ, (uniformOn (Set.univ : Set Lexicon)).real {ℒ} * (S1 α C μ ℒ w).real {u} =
+        (Fintype.card Lexicon : ℝ)⁻¹ * production α C μ w u := by
+    simp only [uniformOn_univ_real_singleton, production, Finset.mul_sum]
+  have key (c p₁ p₂ p₃ p₄ : ℝ) (hc : c ≠ 0) :
+      c * p₁ * (c * p₂) / (c * p₃ * (c * p₄)) = p₁ * p₂ / (p₄ * p₃) := by
+    rw [mul_mul_mul_comm, mul_mul_mul_comm c p₃, mul_div_mul_left _ _ (mul_ne_zero hc hc),
+      mul_comm p₃]
+  rw [L1, oddsRatio_listener_prod_fst μ _ _ hw hw']
+  simp only [hp]
+  exact key _ _ _ _ _ hc
 
 /-- The weight the speaker at `w` gives an utterance meaning `D`: the literal listener's
 probability of `w`, to the power of the rationality. -/
@@ -469,25 +470,23 @@ theorem production_pos (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} (hw : �
     ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
       ⟨by cases u <;> exact Set.mem_univ w, hw⟩) (measure_ne_top _ _)⟩
 
-theorem L1_fst_rare_lt_iff (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
-    (hr : μ {.rare} ≠ 0) :
-    (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} ↔
-      production α C μ .rare .short * production α C μ .freq .long <
-        production α C μ .rare .long * production α C μ .freq .short := by
-  have hf' : 0 < μ.real {.freq} := ENNReal.toReal_pos hf (measure_ne_top _ _)
-  have hr' : 0 < μ.real {.rare} := ENNReal.toReal_pos hr (measure_ne_top _ _)
-  have hfS := production_pos α C μ hα hf .short
-  have hfL := production_pos α C μ hα hf .long
-  have hrS := production_pos α C μ hα hr .short
-  have hrL := production_pos α C μ hα hr .long
-  rw [L1_fst_real_singleton, L1_fst_real_singleton, sum_meaning, sum_meaning,
-    div_lt_div_iff₀ (by nlinarith) (by nlinarith), ← sub_pos, ← sub_pos (b := _ * _)]
-  constructor <;> intro h
-  · have h' : 0 < μ.real {.rare} * μ.real {.freq} *
-        (production α C μ .rare .long * production α C μ .freq .short -
-          production α C μ .rare .short * production α C μ .freq .long) := by linarith
-    exact (pos_iff_pos_of_mul_pos h').1 (mul_pos hr' hf')
-  · nlinarith [mul_pos hr' hf']
+private theorem L1_fst_real_pos (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} (hw : μ {w} ≠ 0)
+    (u : Utterance) : 0 < (L1 α C μ u).fst.real {w} :=
+  ENNReal.toReal_pos ((listener_prod_fst_apply_singleton_ne_zero_iff μ _ _ u w).2
+    ⟨hw, base, uniformOn_univ_singleton_ne_zero _,
+      (speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
+        ⟨by cases u <;> exact Set.mem_univ w, hw⟩⟩) (measure_ne_top _ _)
+
+private theorem L1_fst_real_rare_add_freq (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
+    (u : Utterance) : (L1 α C μ u).fst.real {.rare} + (L1 α C μ u).fst.real {.freq} = 1 := by
+  have : IsProbabilityMeasure (L1 α C μ u) :=
+    isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
+      (by rw [Measure.prod_apply_singleton]
+          exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
+      ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
+        ⟨by cases u <;> simp [sem, base, Refinement.den], hf⟩)
+  have h : ∑ m, (L1 α C μ u).fst.real {m} = 1 := by simp
+  rwa [sum_meaning, add_comm] at h
 
 /-! ### The inequality
 
@@ -890,14 +889,13 @@ private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} 
       field_simp
       ring
 
-/-- Under lexical uncertainty the listener who hears the costly utterance
-takes the rare meaning to be likelier than the listener who hears the cheap one, at every
-rationality, every prior favouring the frequent meaning and every cost of the null utterance. -/
-theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
+-- the M-implicature as an odds ratio
+theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
     (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
-    (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} := by
+    1 < oddsRatio (L1 α C μ).fst .long .short .rare .freq := by
   have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  rw [L1_fst_rare_lt_iff α C μ hα hf hr]
+  rw [oddsRatio_L1_fst α C μ hr hf, one_lt_div (mul_pos (production_pos α C μ hα hr .short)
+    (production_pos α C μ hα hf .long))]
   obtain ⟨hFS, hFL⟩ := production_eq α C μ hα hf rfl rfl rfl rfl
   obtain ⟨hrS, hrL⟩ := production_eq α C μ hα hr rfl rfl rfl rfl
   rw [hFS, hFL, hrS, hrL]
@@ -934,43 +932,27 @@ theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure
   rw [show s + l + m = l + s + m by ring] at *
   nlinarith [this]
 
+/-- Under lexical uncertainty the listener who hears the costly utterance takes the rare meaning
+to be likelier than the listener who hears the cheap one, at every rationality, every prior
+favouring the frequent meaning and every cost of the null utterance. -/
+theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
+    (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
+    (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} := by
+  have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
+  have h : ((L1 α C μ).fst .short).real {.rare} < ((L1 α C μ).fst .long).real {.rare} := by
+    refine (one_lt_oddsRatio_iff ?_ ?_ ?_ ?_).1 (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr)
+    all_goals simp only [Kernel.fst_apply]
+    exacts [L1_fst_real_rare_add_freq α C μ hα hf .long,
+      L1_fst_real_rare_add_freq α C μ hα hf .short, (L1_fst_real_pos α C μ hα hf .long).ne',
+      (L1_fst_real_pos α C μ hα hr .short).ne']
+  rw [Kernel.fst_apply, Kernel.fst_apply] at h
+  exact h
+
 /-! ### Further levels
 
 Above the first listener the levels are those of the model without lexical uncertainty, (30)–(32),
 so each raises the odds ratio of the first listener's association to the power of the
 rationality. -/
-
-private theorem L1_fst_real_pos (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
-    (hr : μ {.rare} ≠ 0) (u : Utterance) (w : Meaning) : 0 < (L1 α C μ u).fst.real {w} := by
-  have hf' : 0 < μ.real {.freq} := ENNReal.toReal_pos hf (measure_ne_top _ _)
-  have hr' : 0 < μ.real {.rare} := ENNReal.toReal_pos hr (measure_ne_top _ _)
-  have hfu := production_pos α C μ hα hf u
-  have hru := production_pos α C μ hα hr u
-  rw [L1_fst_real_singleton, sum_meaning]
-  cases w <;> positivity
-
-private theorem L1_fst_real_rare_add_freq (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
-    (u : Utterance) : (L1 α C μ u).fst.real {.rare} + (L1 α C μ u).fst.real {.freq} = 1 := by
-  have : IsProbabilityMeasure (L1 α C μ u) :=
-    isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
-      (by rw [Measure.prod_apply_singleton]
-          exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
-      ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
-        ⟨by cases u <;> simp [sem, base, Refinement.den], hf⟩)
-  have h : ∑ m, (L1 α C μ u).fst.real {m} = 1 := by simp
-  rwa [sum_meaning, add_comm] at h
-
--- the M-implicature as an odds ratio
-theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
-    (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
-    1 < oddsRatio (L1 α C μ).fst .long .short .rare .freq := by
-  have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  refine (one_lt_oddsRatio_iff ?_ ?_ ?_ ?_).2 ?_
-  all_goals simp only [Kernel.fst_apply]
-  exacts [L1_fst_real_rare_add_freq α C μ hα hf .long,
-    L1_fst_real_rare_add_freq α C μ hα hf .short,
-    (L1_fst_real_pos α C μ hα hf hr .long .freq).ne',
-    (L1_fst_real_pos α C μ hα hf hr .short .rare).ne', L1_fst_rare_lt α C μ hα hC hμ hr]
 
 open Filter in
 /-- Above rationality one the recursion amplifies the M-implicature without bound: the odds of the

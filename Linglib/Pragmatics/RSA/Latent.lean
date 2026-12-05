@@ -300,6 +300,27 @@ theorem listener_prod_fst_real_singleton :
   exact Finset.sum_congr rfl fun b _ ↦ by
     rw [Measure.prod_real_singleton, mul_assoc]
 
+/-- Against a product prior, the listener's odds ratio for two states is that of the speaker
+averaged over the second coordinate by its prior. -/
+theorem oddsRatio_listener_prod_fst {u u' : U} {a a' : A} (ha : μ {a} ≠ 0) (ha' : μ {a'} ≠ 0) :
+    oddsRatio (listener (μ.prod ν) S).fst u u' a a' =
+      (∑ b, ν.real {b} * (S (a, b)).real {u}) * (∑ b, ν.real {b} * (S (a', b)).real {u'}) /
+        ((∑ b, ν.real {b} * (S (a', b)).real {u}) * ∑ b, ν.real {b} * (S (a, b)).real {u'}) := by
+  have hsum {u : U} {a : A} (ha : μ {a} ≠ 0)
+      (h : ∑ p, (μ.prod ν).real {p} * (S p).real {u} = 0) :
+      ∑ b, ν.real {b} * (S (a, b)).real {u} = 0 :=
+    Finset.sum_eq_zero fun b _ ↦ by
+      have := (Finset.sum_eq_zero_iff_of_nonneg fun p _ ↦ mul_nonneg measureReal_nonneg
+        measureReal_nonneg).1 h (a, b) (Finset.mem_univ _)
+      rw [Measure.prod_real_singleton, mul_assoc] at this
+      exact (mul_eq_zero.1 this).resolve_left (ENNReal.toReal_pos ha (measure_ne_top _ _)).ne'
+  exact oddsRatio_eq_of_real_singleton_eq
+    (a := fun u a ↦ ∑ b, ν.real {b} * (S (a, b)).real {u}) (e := fun a ↦ μ.real {a})
+    (N := fun u ↦ ∑ p, (μ.prod ν).real {p} * (S p).real {u})
+    (fun u a ↦ by rw [Kernel.fst_apply]; exact listener_prod_fst_real_singleton μ ν S u a)
+    (ENNReal.toReal_pos ha (measure_ne_top _ _)).ne'
+    (ENNReal.toReal_pos ha' (measure_ne_top _ _)).ne' (hsum ha) (hsum ha')
+
 /-- Against a product prior, a state is possible after an utterance exactly when it has positive
 prior and the speaker produces the utterance there at some value of positive prior of the second
 coordinate. -/

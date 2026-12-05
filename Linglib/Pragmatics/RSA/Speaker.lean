@@ -7,6 +7,7 @@ public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.MeasureTheory.Measure.GeomMean
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.Probability.Kernel.Softmax
+public import Linglib.Core.Probability.OddsRatio
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 public import Mathlib.Data.EReal.BigOperators
 
@@ -349,6 +350,23 @@ theorem speaker_dirac_real_singleton_div [IsFiniteKernel L] (hα : 0 ≤ α) (h 
   simpa only [Measure.geomMean_dirac] using speaker_real_singleton_div (C := C) (L := L)
     (b := Measure.dirac) (o := w) hα
     (fun _ hw' ↦ Measure.eq_of_dirac_apply_singleton_ne_zero hw' ▸ h) u'
+
+/-- The speaker who knows the state associates a state with an utterance as strongly as her
+listener associates the utterance with the state, to the power of her rationality; the costs
+cancel. -/
+theorem oddsRatio_speaker_dirac [IsFiniteKernel L] (hα : 0 ≤ α) (C : U → ℝ) {w' : W} {u' : U} :
+    oddsRatio (speaker α C L Measure.dirac) w w' u u' = oddsRatio L u u' w w' ^ α := by
+  have hsum {u : U} {w : W}
+      (h : ∑ v, (L v {w} ^ α).toReal * Real.exp (-(α * C v)) = 0) : (L u {w} ^ α).toReal = 0 :=
+    (mul_eq_zero.1 ((Finset.sum_eq_zero_iff_of_nonneg fun v _ ↦ mul_nonneg ENNReal.toReal_nonneg
+      (Real.exp_pos _).le).1 h u (Finset.mem_univ u))).resolve_right (Real.exp_pos _).ne'
+  rw [oddsRatio_eq_of_real_singleton_eq (a := fun w u ↦ (L u {w} ^ α).toReal)
+    (fun w u ↦ (speaker_dirac_real_singleton hα u).trans (by rw [mul_comm]))
+    (Real.exp_pos _).ne' (Real.exp_pos _).ne' hsum hsum]
+  simp only [← ENNReal.toReal_rpow, ← measureReal_def]
+  rw [oddsRatio, Real.div_rpow (by positivity) (by positivity), Real.mul_rpow measureReal_nonneg
+    measureReal_nonneg, Real.mul_rpow measureReal_nonneg measureReal_nonneg,
+    mul_comm ((L u).real {w'} ^ α)]
 
 /-- Of two utterances with listener mass at the state, the speaker prefers the one of greater
 utility, the log of the listener's mass less the cost. -/
