@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Semantics.Aspect.Telicity
-public import Linglib.Semantics.Aspect.AspectualClass
 public import Linglib.Semantics.ArgumentStructure.LevinClass.Properties
 public import Linglib.Syntax.Cartography.Clause
 public import Studies.TonhauserEtAl2013
@@ -21,14 +20,17 @@ true of every part of its events with enough atomic subevents and of no atom, an
 *in* and *for* adverbials of (14) show. Locatum abundance is asserted and denied by a plain *no*,
 while the alternant's scalarity and mirativity (71) are not at issue. Granting that they project,
 their judgments in neutral contexts and in belief reports put them in the class of projective
-content with obligatory local effect and no strong contextual felicity constraint. Scalarity
-(71a) admits only values above the upper threshold of normalcy, so modifiers that ask for an
-unusually high degree need no licensing context in the non-base alternant, (27), (30)–(32), (35),
-and *even* under negation, which presupposes a low value, clashes with it, (38)–(40). The two
-contents need heads above tense, so a non-base gerund projects to mirativity where a base one
-stops at tense, and the adverbs only the former admits are those of the heads in between (§4).
-Levin's class pages attest the alternation for six of the seven verb classes of (11) and star it
-for the verbs of modes of being involving motion, which her list of alternating verbs includes.
+content with obligatory local effect and no strong contextual felicity constraint. The sentence
+of an alternant is the proposition of (70) under the heads the alternant projects, of which the
+scalarity head (71a) leaves it defined where its intensity is above the upper threshold of
+normalcy and the mirative head (71b) where it is found remarkable. The non-base sentence
+presupposes a high degree, so modifiers that ask for one need no licensing context, (27),
+(30)–(32), (35), and *even* under negation, which presupposes a low one, leaves it nowhere
+defined, (38)–(40). The spine of a gerund is the hierarchy up to the highest projected head, so a
+non-base gerund reaches mirativity where a base one stops at tense, and the adverbs only the
+former admits are those of the heads in between (§4). Levin's class pages attest the alternation
+for six of the seven verb classes of (11) and star it for the verbs of modes of being involving
+motion, which her list of alternating verbs includes.
 
 ## Implementation notes
 
@@ -36,10 +38,12 @@ for the verbs of modes of being involving motion, which her list of alternating 
   threshold of one. Quasi-homogeneity takes the swarming to be quasi-homogeneous, the states of
   central coincidence (64) and the landmark relation to be divisive, and the parts of a causing
   event to cause parts of its state, as hypotheses; *with* is where the paper places homogeneity.
-* The sentence of (71) is the proposition of (70) restricted to the two definedness conditions,
-  and (69) entails locatum abundance through the threshold of (66). The paper gives no semantics
+* (70) abstracts away from tense, and the heads of Cinque's hierarchy leave the proposition as it
+  is. (69) entails locatum abundance through the threshold of (66). The paper gives no semantics
   for the replies: a plain denial is taken to say that the sentence is false, and *Hey, wait a
-  minute* to reject something the sentence is undefined without.
+  minute* to reject something the sentence presupposes.
+* *even* under negation is the paper's (36), a presupposition of a value below a low threshold,
+  and not a comparison of likelihood with the focus alternatives.
 * Tonhauser, Beaver, Roberts and Simons classify projective contents, and the paper does not test
   projection, so the class is this file's inference. The contexts of (30)–(32), a normal count,
   are neutral about an unusually high one, and the sentences are read without *nur so*; (50a)'s
@@ -48,7 +52,8 @@ for the verbs of modes of being involving motion, which her list of alternating 
   scalarity just above his past tense (§4.1); "continuative aspect I" is his continuative. Cinque
   pairs *surprisingly* with the evaluative mood, so (52)–(53) split his class. Future tense,
   irrealis mood and the alethic modals are below past tense, so *then*, *perhaps*, *possibly* and
-  *necessarily* are predicted good in both gerunds.
+  *necessarily* are predicted good in both gerunds, and evidential adverbs in the non-base one
+  alone.
 
 ## TODO
 
@@ -68,7 +73,7 @@ for the verbs of modes of being involving motion, which her list of alternating 
 
 namespace HoleFraser2026
 
-open Examples (Alternant Content Response Modifier)
+open Examples (Alternant Content Response)
 
 open Mereology Aspect
 
@@ -119,7 +124,7 @@ theorem IsQuasiHomogeneous.not_isTelic {precedes : E → E → Prop} [IsStrictOr
     (hP : IsQuasiHomogeneous θ P) {e e' e'' : E} (he : P e) (h' : e' ≤ e)
     (hθ : θ < (atomsBelow e').encard) (h'' : e'' ≤ e) (hp : precedes e' e'') :
     ¬ IsTelic precedes {e | P e} :=
-  fun hT ↦ (hT.isFinalPart he (hP he h' hθ) h').not_precedes h'' hp
+  not_isTelic_of_precedes he (hP he h' hθ) h' h'' hp
 
 /-- (14), (21): the non-base alternant is atelic, by its quasi-homogeneity (§3.2.2). -/
 theorem not_isTelic_nonBase [Preorder S] {precedes : E → E → Prop} [IsStrictOrder E precedes]
@@ -140,58 +145,195 @@ theorem exists_nonBase_atom :
   rw [atomsBelow_finset, (Finset.singleton_injective.injOn).encard_image]
   simp [Set.encard_pair]
 
-/-! ### At-issue and projective content, §3.1 and §3.3 -/
+/-! ### The size of a gerund, §4 -/
 
-open TonhauserEtAl2013
+/-- The heads of the paper's hierarchy: Cinque's, a mirative head and a scalarity head. -/
+inductive Head
+  | cinque (h : Cartography.Head)
+  | mirative
+  | scalarity
+  deriving DecidableEq
+
+open Head
+
+/-- The paper's hierarchy, from the lowest head to the highest: Cinque's, with scalarity just
+above his past tense and mirativity just below his evaluative mood. -/
+def hierarchy : Spine Head :=
+  ((Cartography.Head.hierarchy.below .modEpistemic).map cinque).append
+    [scalarity, cinque .modEpistemic, cinque .moodEvidential, mirative, cinque .moodEvaluative,
+      cinque .moodSpeechAct]
+
+theorem map_cinque_sublist_hierarchy :
+    (Cartography.Head.hierarchy.map cinque).heads.Sublist hierarchy.heads := by
+  decide +kernel
+
+/-- The heads an alternant projects above its verb phrase: tense, and the scalarity and mirativity
+of the non-base alternant (§4.1). -/
+def projected : Alternant → List Head
+  | .base => [cinque .tPast]
+  | .nonBase => [cinque .tPast, scalarity, mirative]
+
+/-- The spine of a gerund, the hierarchy up to the highest head the alternant projects (§4.1). -/
+def gerund (a : Alternant) : Spine Head :=
+  hierarchy.take (((projected a).map fun h ↦ hierarchy.height h + 1).foldr max 0)
+
+theorem gerund_base : gerund .base = hierarchy.below scalarity := by decide +kernel
+
+theorem gerund_nonBase : gerund .nonBase = hierarchy.below (cinque .moodEvaluative) := by
+  decide +kernel
+
+theorem filter_notMem_gerund_base : (gerund .nonBase).heads.filter (· ∉ gerund .base) =
+    [scalarity, cinque .modEpistemic, cinque .moodEvidential, mirative] := by
+  decide +kernel
+
+/-- The head of a projection the paper names. -/
+def Examples.Projection.head : Examples.Projection → Head
+  | .speechAct => cinque .moodSpeechAct
+  | .evaluation => cinque .moodEvaluative
+  | .mirativity => mirative
+  | .epistemicModality => cinque .modEpistemic
+  | .scalarEvaluation => scalarity
+  | .deicticTense => cinque .tPast
+  | .habitualAspect => cinque .aspHabitual
+  | .continuativeAspectI => cinque .aspContinuative
+  | .durativeAspect => cinque .aspDurative
+  | .prospectiveAspect => cinque .aspProspective
+
+/-- An adverb is good in a gerund exactly when its head is on the gerund's spine, (51)–(60). -/
+theorem gerund_rows : ∀ d ∈ Examples.all, ∀ a ∈ Examples.alternant d,
+    ∀ p ∈ Examples.projection d, (d.judgment = .acceptable ↔ p.head ∈ gerund a) := by
+  decide +kernel
+
+/-! ### The sentence, (70)–(71), and its diagnostics, §3 -/
+
+open TonhauserEtAl2013 Trivalent
 
 section Sentence
 
-variable {W : Type*} (A S M p : W → Prop) [DecidablePred S] [DecidablePred M] [DecidablePred p]
+variable {W α : Type*} [Preorder α] [DecidableLT α] (v : W → α) (lo hi : α) (A M : W → Prop)
+  [DecidablePred M] (p : Alternant → W → Prop) [∀ a, DecidablePred (p a)]
 
-/-- The non-base sentence (71): the proposition `p` of (70), defined where the scalarity condition
-`S` and the mirativity condition `M` hold. -/
-def sentence : W → Trivalent :=
-  Trivalent.restrict M (Trivalent.restrict S fun w ↦ Trivalent.ofProp (p w))
+/-- What a head does to a proposition: the scalarity head (71a) leaves it defined where the
+intensity `v` is above the upper threshold of normalcy `hi`, and the mirative head (71b) where
+the mirativity condition `M` holds. -/
+def Head.denote : Head → (W → Trivalent) → W → Trivalent
+  | .scalarity => Trivalent.restrict fun w ↦ hi < v w
+  | .mirative => Trivalent.restrict M
+  | .cinque _ => id
+
+/-- The sentence of an alternant: the proposition `p` of (70) under the heads the alternant
+projects. -/
+def sentence (a : Alternant) : W → Trivalent :=
+  (projected a).foldl (fun φ h ↦ h.denote v hi M φ) fun w ↦ ofProp (p a w)
+
+theorem sentence_base : sentence v hi M p .base = fun w ↦ ofProp (p .base w) := rfl
+
+theorem sentence_nonBase : sentence v hi M p .nonBase =
+    Trivalent.restrict M (Trivalent.restrict (fun w ↦ hi < v w) fun w ↦ ofProp (p .nonBase w)) :=
+  rfl
 
 /-- The proposition a content of the alternant is, `A` that of locatum abundance. -/
 def Examples.Content.prop : Content → W → Prop
   | .abundance => A
-  | .scalarity => S
+  | .scalarity => fun w ↦ hi < v w
   | .mirativity => M
 
 /-- A reply that rejects the content `c` of a sentence: a plain denial is coherent when the
-sentence can be false where `c` fails, and *Hey, wait a minute* when the sentence is undefined
-wherever `c` fails. -/
+sentence can be false where `c` fails, and *Hey, wait a minute* when the sentence presupposes
+`c`. -/
 def Examples.Response.Coherent (φ : W → Trivalent) (c : W → Prop) : Response → Prop
   | .denial => ∃ w, φ w = .false ∧ ¬ c w
-  | .waitAMinute => ∀ w, ¬ c w → φ w = .undefined
+  | .waitAMinute => (gapExt φ)ᶜ ⊆ {w | c w}
 
-variable {A S M p}
+variable {v lo hi A M p}
 
-theorem coherent_iff (hp : ∀ w, p w → A w) (h : ∃ w, S w ∧ M w ∧ ¬ A w) (r : Response)
-    (c : Content) :
-    r.Coherent (sentence S M p) (c.prop A S M) ↔ (r = .denial ↔ c = .abundance) := by
+theorem coherent_iff (hp : ∀ w, p .nonBase w → A w) (h : ∃ w, hi < v w ∧ M w ∧ ¬ A w)
+    (r : Response) (c : Content) :
+    r.Coherent (sentence v hi M p .nonBase) (c.prop v hi A M) ↔
+      (r = .denial ↔ c = .abundance) := by
   obtain ⟨w, hS, hM, hA⟩ := h
-  cases r <;> cases c <;> simp only [Response.Coherent, Content.prop, sentence,
-    Trivalent.restrict_eq_false_iff, Trivalent.restrict_eq_undefined_iff, reduceCtorEq]
+  cases r <;> cases c <;> simp only [Response.Coherent, Content.prop, sentence_nonBase,
+    restrict_eq_false_iff, gapExt_restrict, Set.compl_union, reduceCtorEq]
   · simpa using ⟨w, ⟨hM, hS, fun h ↦ hA (hp w h)⟩, hA⟩
   · simpa using fun _ _ hS _ ↦ hS
   · simpa using fun _ hM _ _ ↦ hM
-  · simpa using ⟨w, hA, hM, hS⟩
-  · simpa using fun _ h ↦ Or.inr h
-  · simpa using fun _ h ↦ Or.inl h
+  · simpa [Set.subset_def] using ⟨w, hM, hS, hA⟩
+  · simp [Set.subset_def]
+  · simp [Set.subset_def]
 
 /-- A plain *no* denies locatum abundance, which the sentence entails, and not scalarity or
-mirativity, where it is defined; *Hey, wait a minute* rejects those two, (17)–(19), (45)–(47). -/
-theorem denial_rows (hp : ∀ w, p w → A w) (h : ∃ w, S w ∧ M w ∧ ¬ A w) :
+mirativity, which it presupposes; *Hey, wait a minute* rejects those two, (17)–(19), (45)–(47). -/
+theorem denial_rows (hp : ∀ w, p .nonBase w → A w) (h : ∃ w, hi < v w ∧ M w ∧ ¬ A w) :
     ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀ c ∈ Examples.content d,
-      (d.judgment = .acceptable ↔ r.Coherent (sentence S M p) (c.prop A S M)) := by
+      (d.judgment = .acceptable ↔
+        r.Coherent (sentence v hi M p .nonBase) (c.prop v hi A M)) := by
   have key : ∀ d ∈ Examples.all, ∀ r ∈ Examples.response d, ∀ c ∈ Examples.content d,
       (d.judgment = .acceptable ↔ (r = .denial ↔ c = .abundance)) := by
     decide +kernel
   simpa only [coherent_iff hp h] using key
 
+theorem compl_gapExt_sentence_subset_iff (h : ∃ w, ¬ hi < v w) (a : Alternant) :
+    (gapExt (sentence v hi M p a))ᶜ ⊆ {w | hi < v w} ↔ a = .nonBase := by
+  obtain ⟨w, hw⟩ := h
+  cases a
+  · simpa [sentence_base, Set.subset_def] using ⟨w, hw⟩
+  · simp [sentence_nonBase, Set.subset_def]
+
+/-- A modifier that asks for an unusually high degree is good without a licensing context exactly
+with the non-base alternant, whose sentence presupposes one, (27), (30)–(32), (35). -/
+theorem modifier_rows (h : ∃ w, ¬ hi < v w) :
+    ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
+      (d.judgment = .acceptable ↔ (gapExt (sentence v hi M p a))ᶜ ⊆ {w | hi < v w}) := by
+  have key : ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
+      (d.judgment = .acceptable ↔ a = .nonBase) := by
+    decide +kernel
+  simpa only [compl_gapExt_sentence_subset_iff h] using key
+
+theorem compl_gapExt_restrict_sentence_nonempty_iff (h : lo ≤ hi) (hv : ∃ w, v w < lo)
+    (a : Alternant) :
+    (gapExt (Trivalent.restrict (fun w ↦ v w < lo) (sentence v hi M p a)))ᶜ.Nonempty ↔
+      a = .base := by
+  obtain ⟨w, hw⟩ := hv
+  cases a
+  · simpa [sentence_base, Set.Nonempty] using ⟨w, hw⟩
+  · simpa [sentence_nonBase, Set.Nonempty] using
+      fun w hlo _ hhi ↦ lt_irrefl _ ((hlo.trans_le h).trans hhi)
+
+-- (36), (38)–(40)
+theorem even_rows (h : lo ≤ hi) (hv : ∃ w, v w < lo) :
+    ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" → ∀ a ∈ Examples.alternant d,
+      (d.judgment = .acceptable ↔
+        (gapExt (Trivalent.restrict (fun w ↦ v w < lo) (sentence v hi M p a)))ᶜ.Nonempty) := by
+  have key : ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" →
+      ∀ a ∈ Examples.alternant d, (d.judgment = .acceptable ↔ a = .base) := by
+    decide +kernel
+  simpa only [compl_gapExt_restrict_sentence_nonempty_iff h hv] using key
+
+theorem not_subset_compl_of_image_subset {R : SetRel W W} {m c : Set W}
+    (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w ∉ m, R.image {w} ⊆ mᶜ) (hc : c.Nonempty)
+    (hloc : R.image c ⊆ m) : ¬ c ⊆ mᶜ := by
+  intro hcm
+  obtain ⟨w, hw⟩ := hc
+  obtain ⟨v, hv⟩ := hR w
+  exact hm w (hcm hw) hv (hloc (SetRel.image_mono (Set.singleton_subset_iff.2 hw) hv))
+
+theorem not_subset_of_image_subset_compl_gapExt {R : SetRel W W} {c : Set W}
+    (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w, ¬ M w → R.image {w} ⊆ {v | ¬ M v})
+    (hc : c.Nonempty) (hloc : R.image c ⊆ (gapExt (sentence v hi M p .nonBase))ᶜ) :
+    ¬ c ⊆ {w | ¬ M w} :=
+  not_subset_compl_of_image_subset (m := {w | M w}) hR hm hc fun w hw ↦ by
+    have := hloc hw
+    simp only [sentence_nonBase, Set.mem_compl_iff, mem_gapExt, restrict_eq_undefined_iff,
+      not_or, not_not] at this
+    exact this.1
+
 end Sentence
+
+theorem exists_speaker_consistent :
+    ∃ (R : SetRel Bool Bool) (speaker holder c : Set Bool), (∀ w, (R.image {w}).Nonempty) ∧
+      (∀ w ∉ holder, R.image {w} ⊆ holderᶜ) ∧ c.Nonempty ∧ R.image c ⊆ speaker ∧ c ⊆ holderᶜ :=
+  ⟨SetRel.id, .univ, ∅, .univ, fun w ↦ ⟨w, by simp⟩, fun _ _ _ _ h ↦ h, ⟨true, trivial⟩,
+    Set.subset_univ _, fun _ _ h ↦ h⟩
 
 /-- The diagnostic a row answers: an unembedded sentence in a context neutral about the content,
 or a belief report whose holder's state denies it. -/
@@ -207,153 +349,6 @@ theorem nonBase_class_eq_C (k : TonhauserEtAl2013.Examples.ProjectiveClass) :
       (d.judgment = .acceptable ↔ ¬ k.Excludes t.1 t.2)) ↔ k = .c := by
   revert k
   decide +kernel
-
-section Evaluator
-
-variable {W : Type*}
-
-theorem not_subset_compl_of_image_subset {R : SetRel W W} {m c : Set W}
-    (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w ∉ m, R.image {w} ⊆ mᶜ) (hc : c.Nonempty)
-    (hloc : R.image c ⊆ m) : ¬ c ⊆ mᶜ := by
-  intro hcm
-  obtain ⟨w, hw⟩ := hc
-  obtain ⟨v, hv⟩ := hR w
-  exact hm w (hcm hw) hv (hloc (SetRel.image_mono (Set.singleton_subset_iff.2 hw) hv))
-
-theorem not_subset_of_image_subset_compl_gapExt {R : SetRel W W} {S M p : W → Prop}
-    [DecidablePred S] [DecidablePred M] [DecidablePred p] {c : Set W}
-    (hR : ∀ w, (R.image {w}).Nonempty) (hm : ∀ w, ¬ M w → R.image {w} ⊆ {v | ¬ M v})
-    (hc : c.Nonempty) (hloc : R.image c ⊆ (Trivalent.gapExt (sentence S M p))ᶜ) :
-    ¬ c ⊆ {w | ¬ M w} :=
-  not_subset_compl_of_image_subset (m := {w | M w}) hR hm hc fun v hv ↦ by
-    have := hloc hv
-    simp only [sentence, Set.mem_compl_iff, Trivalent.mem_gapExt,
-      Trivalent.restrict_eq_undefined_iff, not_or, not_not] at this
-    exact this.1
-
-theorem exists_speaker_consistent :
-    ∃ (R : SetRel Bool Bool) (speaker holder c : Set Bool), (∀ w, (R.image {w}).Nonempty) ∧
-      (∀ w ∉ holder, R.image {w} ⊆ holderᶜ) ∧ c.Nonempty ∧ R.image c ⊆ speaker ∧ c ⊆ holderᶜ :=
-  ⟨SetRel.id, .univ, ∅, .univ, fun w ↦ ⟨w, by simp⟩, fun _ _ _ _ h ↦ h, ⟨true, trivial⟩,
-    Set.subset_univ _, fun _ _ h ↦ h⟩
-
-end Evaluator
-
-/-! ### Scalarity, §3.3 -/
-
-section Scalarity
-
-variable {α : Type*} [Preorder α] {lo hi : α}
-
-/-- The scalar values an alternant admits: the scalarity of the non-base alternant (71a) asks for
-one above the upper threshold of normalcy `hi`, and the base alternant asks for nothing. -/
-def intensity (hi : α) : Alternant → Set α
-  | .base => Set.univ
-  | .nonBase => Set.Ioi hi
-
-theorem intensity_subset_Ioi_iff (a : Alternant) : intensity hi a ⊆ Set.Ioi hi ↔ a = .nonBase := by
-  cases a
-  · simpa [intensity, Set.univ_subset_iff, Set.ext_iff] using ⟨hi, lt_irrefl hi⟩
-  · simp [intensity]
-
-theorem intensity_inter_Iio_nonempty_iff (h : lo ≤ hi) (hv : (Set.Iio lo).Nonempty)
-    (a : Alternant) : (intensity hi a ∩ Set.Iio lo).Nonempty ↔ a = .base := by
-  cases a
-  · simpa [intensity] using hv
-  · simpa [intensity, Set.not_nonempty_iff_eq_empty, Set.ext_iff] using
-      fun v hhi hlo ↦ lt_irrefl v ((hlo.trans_le h).trans hhi)
-
-/-- A modifier that asks for an unusually high degree is good without a licensing context exactly
-with the non-base alternant, whose values are all above the threshold, (27), (30)–(32), (35). -/
-theorem modifier_rows (hi : α) :
-    ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
-      (d.judgment = .acceptable ↔ intensity hi a ⊆ Set.Ioi hi) := by
-  have key : ∀ d ∈ Examples.all, Examples.modifier d ≠ none → ∀ a ∈ Examples.alternant d,
-      (d.judgment = .acceptable ↔ a = .nonBase) := by
-    decide +kernel
-  simpa only [intensity_subset_Ioi_iff] using key
-
--- (36), (38)–(40)
-theorem even_rows (h : lo ≤ hi) (hv : (Set.Iio lo).Nonempty) :
-    ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" → ∀ a ∈ Examples.alternant d,
-      (d.judgment = .acceptable ↔ (intensity hi a ∩ Set.Iio lo).Nonempty) := by
-  have key : ∀ d ∈ Examples.all, d.feature? "diagnostic" = some "not even" →
-      ∀ a ∈ Examples.alternant d, (d.judgment = .acceptable ↔ a = .base) := by
-    decide +kernel
-  simpa only [intensity_inter_Iio_nonempty_iff h hv] using key
-
-end Scalarity
-
-/-! ### The size of a gerund, §4 -/
-
-/-- The heads of the paper's hierarchy: Cinque's, a mirative head and a scalarity head. -/
-inductive Head
-  | cinque (h : Cartography.Head)
-  | mirative
-  | scalarity
-  deriving DecidableEq, Fintype
-
-namespace Head
-
-/-- The place of a head, three to each of Cinque's: mirativity just below his evaluative mood,
-scalarity just above his past tense. -/
-def rank : Head → ℕ
-  | cinque h => 3 * h.ctorIdx + 1
-  | mirative => 3 * Cartography.Head.moodEvaluative.ctorIdx
-  | scalarity => 3 * Cartography.Head.tPast.ctorIdx + 2
-
-instance : LinearOrder Head := LinearOrder.lift' rank (by decide)
-
-/-- Cinque's hierarchy embeds in the paper's. -/
-def ofCinque : Cartography.Head ↪o Head := OrderEmbedding.ofStrictMono cinque (by decide)
-
-theorem covBy_mirative_scalarity :
-    cinque .moodEvidential ⋖ mirative ∧ mirative ⋖ cinque .moodEvaluative ∧
-      cinque .tPast ⋖ scalarity ∧ scalarity ⋖ cinque .modEpistemic := by
-  simp only [CovBy]
-  decide
-
-end Head
-
-open Head
-
-/-- The heads a gerund of an alternant requires: tense, and the scalarity and mirativity of the
-non-base alternant (§4.1). -/
-def required : Alternant → Finset Head
-  | .base => {cinque .tPast}
-  | .nonBase => {cinque .tPast, scalarity, mirative}
-
-/-- A gerund projects as high as its highest required head (§4.1). -/
-def size (a : Alternant) : Head := (required a).max' (by cases a <;> simp [required])
-
-theorem size_base : size .base = cinque .tPast := by decide
-
-theorem size_nonBase : size .nonBase = mirative := by decide
-
-/-- The head of a projection the paper names. -/
-def Examples.Projection.head : Examples.Projection → Head
-  | .speechAct => cinque .moodSpeechAct
-  | .evaluation => cinque .moodEvaluative
-  | .mirativity => mirative
-  | .epistemicModality => cinque .modEpistemic
-  | .scalarEvaluation => scalarity
-  | .deicticTense => cinque .tPast
-  | .habitualAspect => cinque .aspHabitual
-  | .continuativeAspectI => cinque .aspContinuative
-  | .durativeAspect => cinque .aspDurative
-  | .prospectiveAspect => cinque .aspProspective
-
-/-- An adverb is good in a gerund exactly when its head is no higher than the gerund projects,
-(51)–(60). -/
-theorem gerund_rows : ∀ d ∈ Examples.all, ∀ a ∈ Examples.alternant d,
-    ∀ p ∈ Examples.projection d, (d.judgment = .acceptable ↔ p.head ≤ size a) := by
-  decide +kernel
-
-theorem mem_Ioc_size_iff (h : Head) : h ∈ Set.Ioc (size .base) (size .nonBase) ↔
-    h ∈ ({scalarity, cinque .modEpistemic, cinque .moodEvidential, mirative} : Finset Head) := by
-  rw [size_base, size_nonBase, Set.mem_Ioc]
-  revert h
-  decide
 
 /-! ### The participating verb classes, §2 -/
 
