@@ -312,7 +312,8 @@ variable {α β : Type*} {c d : Con (FreeMonoid α)} {L : Language α}
 /-- The languages a congruence `c` of the free monoid saturates, the unions of classes of `c`.
 They form a Boolean subalgebra of `Language α`. -/
 def languages (c : Con (FreeMonoid α)) : BooleanSubalgebra (Language α) :=
-  (saturated (.principal c)).comap wordsHom
+  (saturated (.principal c)).comap
+    (CompleteLatticeHom.setPreimage FreeMonoid.toList).toBoundedLatticeHom
 
 @[simp] theorem mem_languages : L ∈ c.languages ↔ c ≤ L.syntacticCon := .rfl
 

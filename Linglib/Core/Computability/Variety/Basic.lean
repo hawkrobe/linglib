@@ -41,7 +41,7 @@ languages.
 
 ## Implementation notes
 
-The languages of `V` over `α` are the inverse image, under `Language.wordsHom`, of the sets
+The languages of `V` over `α` are the inverse image, under `FreeMonoid.toList ⁻¹' ·`, of the sets
 saturated by the filter `V.conFilter (FreeMonoid α)` of congruences with quotient in `V`. The
 Boolean operations come from `Con.saturated`.
 
@@ -65,7 +65,8 @@ variable (V) in
 /-- The *languages* of a pseudovariety `V` over `α` are those whose syntactic monoid lies in `V`.
 They form a Boolean subalgebra of `Language α`. -/
 def languages (α : Type u) : BooleanSubalgebra (Language α) :=
-  (Con.saturated (V.conFilter (FreeMonoid α))).comap wordsHom
+  (Con.saturated (V.conFilter (FreeMonoid α))).comap
+    (CompleteLatticeHom.setPreimage FreeMonoid.toList).toBoundedLatticeHom
 
 @[simp] theorem mem_languages : L ∈ V.languages α ↔ V.mem L.SyntacticMonoid := Iff.rfl
 

@@ -26,8 +26,7 @@ syntactic semigroup.
 
 ## Main definitions
 
-* `Language.nonemptyWords`, `Language.nonemptyWordsHom`: the nonempty words of a language as a
-  subset of the free semigroup, and as a homomorphism of Boolean algebras.
+* `Language.nonemptyWords`: the nonempty words of a language, as a subset of the free semigroup.
 * `Language.syntacticSemigroupCon`: the syntactic congruence of a language on the free semigroup.
 * `Language.SyntacticSemigroup`, `Language.toSyntacticSemigroup`: the syntactic semigroup and the
   homomorphism from the free semigroup onto it.
@@ -73,17 +72,6 @@ def nonemptyWords (L : Language α) : Set (FreeSemigroup α) :=
 @[simp] theorem nonemptyWords_insert_nil : (insert [] L).nonemptyWords = L.nonemptyWords :=
   Set.ext fun u ↦ Set.mem_insert_iff.trans <|
     or_iff_right (FreeMonoid.toListEquiv.injective.ne u.toFreeMonoid_ne_one)
-
-/-- The nonempty words of a language, as a homomorphism of Boolean algebras. -/
-def nonemptyWordsHom : BoundedLatticeHom (Language α) (Set (FreeSemigroup α)) where
-  toFun := nonemptyWords
-  map_sup' _ _ := rfl
-  map_inf' _ _ := rfl
-  map_top' := rfl
-  map_bot' := rfl
-
-@[simp] theorem nonemptyWordsHom_apply (L : Language α) :
-    nonemptyWordsHom L = L.nonemptyWords := rfl
 
 /-- The *syntactic congruence* of `L` on the free semigroup is the syntactic congruence of the
 nonempty words of `L`. -/

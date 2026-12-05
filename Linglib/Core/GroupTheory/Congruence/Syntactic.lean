@@ -10,6 +10,7 @@ module
 public import Linglib.Core.GroupTheory.Congruence.Defs
 public import Mathlib.GroupTheory.Congruence.Hom
 public import Mathlib.Order.BooleanSubalgebra
+public import Mathlib.Order.Hom.CompleteLattice
 public import Mathlib.Order.PFilter
 
 /-!
@@ -137,9 +138,6 @@ variable {F : Order.PFilter (Con M)}
 
 @[to_additive (attr := simp)]
 theorem mem_saturated : S ∈ saturated F ↔ syntactic S ∈ F := .rfl
-
-@[to_additive]
-theorem mem_saturated_principal : S ∈ saturated (.principal c) ↔ c ≤ syntactic S := .rfl
 
 end Mul
 

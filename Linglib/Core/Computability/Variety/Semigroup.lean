@@ -60,7 +60,9 @@ variable (V) in
 /-- The *languages* of a pseudovariety `V` of finite semigroups over `α` are those whose syntactic
 semigroup lies in `V`. They form a Boolean subalgebra of `Language α`. -/
 def languages (α : Type u) : BooleanSubalgebra (Language α) :=
-  (Con.saturated (V.conFilter (FreeSemigroup α))).comap nonemptyWordsHom
+  (Con.saturated (V.conFilter (FreeSemigroup α))).comap
+    (CompleteLatticeHom.setPreimage fun u : FreeSemigroup α ↦
+      u.toFreeMonoid.toList).toBoundedLatticeHom
 
 @[simp] theorem mem_languages : L ∈ V.languages α ↔ V.mem L.SyntacticSemigroup := Iff.rfl
 
