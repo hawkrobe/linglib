@@ -224,14 +224,12 @@ def worry_eventive : Verb where
   morphs := [.root "worry"]
   levin := some Levin1993.Index.worry
   valency := .ofFrame ArgumentFrame.np
-  levinClasses := {LevinClass.amuse}
 
 /-- "worry" (stative) — Class II. "The situation worries John." -/
 def worry_stative : Verb where
   morphs := [.root "worry"]
   levin := some Levin1993.Index.worry
   valency := .ofFrame ArgumentFrame.np
-  levinClasses := {LevinClass.amuse}
 
 /-- "please" — stative Class II. "The idea pleases John." Related to B&R Class III It.
     *piacere*. -/

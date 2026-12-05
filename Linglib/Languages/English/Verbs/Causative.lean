@@ -89,7 +89,6 @@ def prevent : Verb where
 def kill : Verb where
   morphs := [.root "kill"]
   levin := some Levin1993.Index.kill
-  levinClasses := {LevinClass.murder}
   valency := .ofFrame ArgumentFrame.np
 
 /-- "break" — Levin 45.1 break verbs, a change in "material integrity" with no specification
@@ -97,7 +96,6 @@ def kill : Verb where
 def break_ : Verb where
   morphs := [.root "break"]
   levin := some Levin1993.Index.«break»
-  levinClasses := {LevinClass.break_}
   past := "broke"
   pastPart := "broken"
   valency := .of

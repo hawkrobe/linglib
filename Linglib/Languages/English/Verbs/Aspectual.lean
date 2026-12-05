@@ -26,7 +26,6 @@ open ArgumentStructure Aspect Data.VerbClasses
 def stop : Verb where
   morphs := [.root "stop"]
   levin := some Levin1993.Index.stop
-  levinClasses := {LevinClass.begin}
   valency := .of
     [(ArgumentFrame.gerund, [0, 1]),
      (ArgumentFrame.np, [0, 1]),
@@ -50,7 +49,6 @@ def quit : Verb where
 def start : Verb where
   morphs := [.root "start"]
   levin := some Levin1993.Index.start
-  levinClasses := {LevinClass.begin}
   valency := .of
     [(ArgumentFrame.gerund, [0, 1]),
      (ArgumentFrame.np, [0, 1]),

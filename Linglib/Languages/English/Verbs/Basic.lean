@@ -22,8 +22,8 @@ that the studies reach for first, *sleep*, *kick*, *give* and the like, and a fe
 consumption and creation; the other classes are in the sibling files and `Verbs/Inventory.lean`
 lists them all. A citation form with several entries is a polysemous lexeme told apart by
 `senseTag`. An entry names the record of its verb in Levin's catalogue (`levin`), which lists every
-class the spelling belongs to in any sense, and states the classes of its own sense
-(`levinClasses`); an entry that states none is assigned none.
+class the spelling belongs to in any sense and assigns the entry none of them; the class of the
+sense an entry is, where one is stated, is a row of the table in `Verbs/Inventory.lean`.
 
 ## References
 
@@ -65,9 +65,6 @@ structure Verb extends _root_.Verb where
   catalogue does not list. Every entry states it, so a listed verb is not left out by omission;
   it lists the classes of every sense of the spelling and assigns the entry none of them. -/
   levin : Option (Data.VerbClasses.IndexEntry LevinClass)
-  /-- The [levin-1993] classes of the sense the entry is, among those that list its verb; empty
-  where the entry states none, which assigns it no class. -/
-  levinClasses : Finset LevinClass := ∅
   deriving BEq
 
 /-- The inflectional cells of an entry. -/
@@ -165,7 +162,6 @@ def go : Verb where
   past := "went"
   pastPart := "gone"
   valency := .ofFrame ArgumentFrame.intransitive
-  levinClasses := {LevinClass.inherentlyDirectedMotion}
 
 /-- In *run into the room* the spatial function *into* marks, the goal in the interior, makes a
 verb of manner of motion directed, while *run in the house* leaves it as it is, and
@@ -237,7 +233,6 @@ def give : Verb where
 def put : Verb where
   morphs := [.root "put"]
   levin := some Levin1993.Index.put
-  levinClasses := {LevinClass.put}
   past := "put"
   valency := .ofFrame ArgumentFrame.np_pp
 
@@ -282,7 +277,6 @@ def meet : Verb where
 def set_ : Verb where
   morphs := [.root "set"]
   levin := some Levin1993.Index.set
-  levinClasses := {LevinClass.put}
   past := "set"
   valency := .ofFrame ArgumentFrame.np
 

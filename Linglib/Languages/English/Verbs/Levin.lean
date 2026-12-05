@@ -239,7 +239,6 @@ def chop : Verb where
 def mix : Verb where
   morphs := [.root "mix"]
   levin := some Levin1993.Index.mix
-  levinClasses := {LevinClass.mix}
   valency := .of [(ArgumentFrame.np, [0, 1]), (ArgumentFrame.intransitive, [1])]
 
 /-- "separate" — Levin 23.1 Separate verbs. -/
@@ -395,7 +394,6 @@ def blink : Verb where
   levin := some Levin1993.Index.blink
   valency := .ofFrames
     [ArgumentFrame.intransitive, ArgumentFrame.np, ArgumentFrame.objectDrop {.bodyPart}]
-  levinClasses := {LevinClass.wink}
 
 /-- "knock" — Levin 18.1 Hit verbs (intransitive use).
     Semelfactive: single percussive contact event, [smith-1997]'s standard

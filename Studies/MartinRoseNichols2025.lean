@@ -454,17 +454,18 @@ theorem survey_levin : ∀ v, v ∉ [SurveyVerb.cut, .stretch] →
   decide
 
 -- a class the language file states for a verb of the survey falls under its verb type
-theorem survey_levinClasses : ∀ v, ∀ c ∈ v.entry.levinClasses,
-    ∃ t ∈ (survey v).levin, t.number <+: c.number := by
+theorem survey_levinClasses : ∀ v : SurveyVerb, ∀ p ∈ English.Verbs.levinClasses,
+    p.1 == v.entry → ∃ t ∈ (survey v).levin, t.number <+: p.2.number := by
   decide +kernel
 
 -- and the entry has the anticausative frame where the catalogue gives the class the
 -- causative alternation, and lacks it where the catalogue stars the alternation for the class
-theorem survey_levinClasses_alternates : ∀ v : SurveyVerb, ∀ c ∈ v.entry.levinClasses,
-    (ArgumentStructure.LevinClass.Participates c .causativeInchoative →
-        v.entry.Alternates .anticausative) ∧
-      (ArgumentStructure.LevinClass.Stars c .causativeInchoative →
-        ¬ v.entry.Alternates .anticausative) := by
+theorem survey_levinClasses_alternates : ∀ v : SurveyVerb, ∀ p ∈ English.Verbs.levinClasses,
+    p.1 == v.entry →
+      (ArgumentStructure.LevinClass.Participates p.2 .causativeInchoative →
+          v.entry.Alternates .anticausative) ∧
+        (ArgumentStructure.LevinClass.Stars p.2 .causativeInchoative →
+          ¬ v.entry.Alternates .anticausative) := by
   decide +kernel
 
 /-! ### The judged statements -/
