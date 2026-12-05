@@ -45,7 +45,8 @@ presupposition universally, as the Weak Kleene quantifiers over the subtype of `
 
 namespace DelPinalBassiSauerland2024
 
-open Exhaustification Homogeneity BarLevFox2020 ModalLogic SetRel ConventionalImplicature
+open Exhaustification Plurality BarLevFox2020 ModalLogic SetRel ConventionalImplicature
+open Trivalent (Homogeneous homogeneous_pair)
 open scoped ModalLogic
 
 variable {W : Type*}

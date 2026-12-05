@@ -40,7 +40,7 @@ footnote proof by disjunctive normal form).
 
 The comparison with Križ's earlier account is the paper's own (§4): Križ's Addressing condition has
 strong relevance as its special case on bivalent propositions
-(`Homogeneity.addressesIssue_iff_determines`), and on the exam issue of the paper's (36) Križ's
+(`Trivalent.addressesIssue_iff_determines`), and on the exam issue of the paper's (36) Križ's
 account communicates that Mary passed while no candidate is strongly relevant on the
 present account (`saturation_solvedMath`, `not_felicitous_solvedMath`). The
 appendix's candidates with superpluralities (`CandUp`) yield the upward-homogeneity falsity
@@ -101,7 +101,8 @@ gloss of (25); the union of all the cells counts as determined. The reading-list
 
 namespace KrizSpector2021
 
-open Homogeneity
+open Plurality
+open Trivalent (AddressesIssue addressesIssue_iff)
 variable {Atom W : Type*}
 
 section Candidates

@@ -46,7 +46,7 @@ of Sauerland and colleagues, `strengthen_plural_eq_preimage_strong`. *Emily fed 
 giraffes* has the literal meaning `weak` and the alternative `{k}`. The Strongest Meaning
 Hypothesis is `IsLeast` over the readings consistent with the context. The homogeneity value is
 the supervaluation of the two readings, and the pragmatic use of an undefined sentence is
-`Homogeneity.Usable` relative to the issue of whether Emily fed more than one.
+`Trivalent.Usable` relative to the issue of whether Emily fed more than one.
 
 Of the experiments, only the modal responses of the ternary judgment task enter: adults gave the
 positive plural in a singular context the intermediate reward and the negative plural the minimal
@@ -71,7 +71,7 @@ inference with the *not all* inference are not formalized.
 
 namespace TieuEtAl2020
 
-open Exhaustification Trivalent Homogeneity
+open Exhaustification Trivalent
 
 /-! ### Readings of the plural -/
 

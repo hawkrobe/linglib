@@ -71,7 +71,8 @@ thus a presupposition, and a plural definite is odd
 
 namespace GuerriniWehbe2025
 
-open Exhaustification Homogeneity BarLev2021 Presupposition
+open Exhaustification Plurality BarLev2021 Presupposition
+open Trivalent (Homogeneous)
 
 /-! ### Presuppositional exhaustification of plural predication (§4) -/
 

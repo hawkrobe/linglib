@@ -56,7 +56,7 @@ their negative free choice under negation, `¬pex^{IE+II}[□(T ∧ B)]`, has th
 
 namespace Exhaustification
 
-open Homogeneity
+open Trivalent
 
 variable {World : Type*}
 

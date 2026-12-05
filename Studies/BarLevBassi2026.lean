@@ -76,8 +76,9 @@ answers, and accommodating it gives [their sentence](##BarLevBassi2026.pexPlural
 
 namespace BarLevBassi2026
 
-open Exhaustification Homogeneity BarLev2021 GuerriniWehbe2025 Presupposition Focus Question
+open Exhaustification Plurality BarLev2021 GuerriniWehbe2025 Presupposition Focus Question
   Inquisitive Inquisitive.Proposition
+open Trivalent (Homogeneous)
 
 /-! ### The homogeneity presupposition and informativity (§2, §3) -/
 

@@ -56,7 +56,7 @@ the vacuous truth of a distributive predicate at the empty plurality yields no r
 
 @[expose] public section
 
-namespace Homogeneity
+namespace Plurality
 
 /-! ### The readings of a plural predication -/
 
@@ -216,11 +216,11 @@ variable {P x} in
 are homogeneous. -/
 theorem barePlural_ne_undefined_iff (hx : x.Nonempty) (w : W) :
     barePlural P x w ≠ .undefined ↔
-      Homogeneous (readings (fun z ↦ {w | ∀ a ∈ z, P a w}) x) w := by
+      Trivalent.Homogeneous (readings (fun z ↦ {w | ∀ a ∈ z, P a w}) x) w := by
   have ht := barePlural_eq_true_iff (P := P) hx w
   have hf := barePlural_eq_false_iff (P := P) hx w
   simp only [Set.mem_sInter, Set.mem_sUnion, not_exists, not_and] at ht hf
-  rw [Homogeneous, ← ht, ← hf]
+  rw [Trivalent.Homogeneous, ← ht, ← hf]
   rcases Trivalent.trichotomy (barePlural P x w) with h | h | h <;> simp [h]
 
-end Homogeneity
+end Plurality

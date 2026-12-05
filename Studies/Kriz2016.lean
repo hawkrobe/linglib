@@ -45,7 +45,8 @@ supervaluation over the atoms (`generalisedTruthValue_distributive`).
 
 namespace Kriz2016
 
-open Homogeneity
+open Plurality
+open Trivalent (AddressesIssue Usable not_addressesIssue_of_mem_saturation)
 
 /-! ### Finite model
 

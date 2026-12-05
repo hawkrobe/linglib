@@ -20,19 +20,19 @@ between the positive extension of `p` and the complement of its negative extensi
 
 ## Main definitions
 
-* `Homogeneity.AddressesIssue`: no cell of the issue meets both extensions of the proposition.
-* `Homogeneity.Usable`: the proposition is true enough at the world and addresses the issue.
+* `Trivalent.AddressesIssue`: no cell of the issue meets both extensions of the proposition.
+* `Trivalent.Usable`: the proposition is true enough at the world and addresses the issue.
 
 ## Main results
 
-* `Homogeneity.addressesIssue_iff_disjoint_saturation`: a proposition addresses an issue when what
+* `Trivalent.addressesIssue_iff_disjoint_saturation`: a proposition addresses an issue when what
   it communicates is disjoint from what its negation communicates.
-* `Homogeneity.addressesIssue_iff_exists_determines`: a proposition addresses an issue when the
+* `Trivalent.addressesIssue_iff_exists_determines`: a proposition addresses an issue when the
   issue determines a set between its two extensions.
-* `Homogeneity.addressesIssue_iff_determines`: a bivalent proposition addresses exactly the issues
+* `Trivalent.addressesIssue_iff_determines`: a bivalent proposition addresses exactly the issues
   that determine it.
-* `Homogeneity.Usable.ne_false`: a usable proposition is not false.
-* `Homogeneity.not_addressesIssue_of_mem_saturation`: where a proposition is true enough without
+* `Trivalent.Usable.ne_false`: a usable proposition is not false.
+* `Trivalent.not_addressesIssue_of_mem_saturation`: where a proposition is true enough without
   being true, a proposition stating the exception does not address the issue.
 
 ## References
@@ -42,9 +42,7 @@ between the positive extension of `p` and the complement of its negative extensi
 
 @[expose] public section
 
-namespace Homogeneity
-
-open Trivalent
+namespace Trivalent
 
 variable {W : Type*} {q q' : Setoid W} {p e : W → Trivalent} {w : W}
 
@@ -134,4 +132,4 @@ theorem not_addressesIssue_of_mem_saturation (hw : w ∈ q.saturation (posExt p)
   fun h ↦ let ⟨v, hv, hvw⟩ := hw
     addressesIssue_iff.1 h w v (q.symm' hvw) he (hpe hv)
 
-end Homogeneity
+end Trivalent

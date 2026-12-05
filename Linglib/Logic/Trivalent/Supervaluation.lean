@@ -28,7 +28,7 @@ presupposes homogeneity of its includable alternatives.
 
 * `Trivalent.supervaluation`: the supervaluation of a property over a finite family.
 * `Trivalent.supervaluationOn`: the supervaluation of a predicate over a set.
-* `Homogeneity.Homogeneous`: the members of a family of propositions agree at a world.
+* `Trivalent.Homogeneous`: the members of a family of propositions agree at a world.
 
 ## Main results
 
@@ -42,7 +42,7 @@ presupposes homogeneity of its includable alternatives.
   existential quantification, and it is undefined exactly where the two differ.
 * `Trivalent.supervaluationOn_pi_eq_const_of_monotone`: for a monotone `Q`, reading each index at
   a standard of its own gives the supervaluation of reading every index at one.
-* `Homogeneity.homogeneous_iff`: a family is homogeneous at a world exactly where the
+* `Trivalent.homogeneous_iff`: a family is homogeneous at a world exactly where the
   supervaluation of truth over it is defined.
 
 ## References
@@ -433,11 +433,7 @@ theorem supervaluationOn_pi_eq_const_of_antitone (hQ : Antitone Q) :
 
 end Standards
 
-end Trivalent
-
 /-! ### Homogeneous families of propositions -/
-
-namespace Homogeneity
 
 variable {W : Type*}
 
@@ -479,4 +475,4 @@ theorem Homogeneous.notMem_iff (h : Homogeneous S w) (hl : ⋂₀ S ⊆ φ) (hu 
 
 end Homogeneous
 
-end Homogeneity
+end Trivalent
