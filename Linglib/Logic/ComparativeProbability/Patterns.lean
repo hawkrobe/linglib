@@ -79,6 +79,16 @@ with `r {a} {b}`. With `RightUnion` it characterizes Lewis's comparative possibi
 def DeterminedBySingletons {β : Type*} (r : Set β → Set β → Prop) : Prop :=
   ∀ (A : Set β) (b : β), r A {b} → ∃ a ∈ A, r {a} {b}
 
+/-- The order a monotone `f` with linearly ordered values induces has the union property iff `f`
+sends joins to maxima, as a possibility measure does. -/
+theorem rightUnion_preimage_ge_iff {β : Type*} [LinearOrder β] {f : α → β} (hf : Monotone f) :
+    RightUnion (f ⁻¹'o (· ≥ ·)) ↔ ∀ a b, f (a ⊔ b) = f a ⊔ f b := by
+  refine ⟨fun h a b ↦ (sup_le (hf le_sup_left) (hf le_sup_right)).antisymm' ?_,
+    fun h a b c hb hc ↦ by simpa [Order.Preimage, h] using And.intro hb hc⟩
+  rcases le_total (f a) (f b) with hab | hab
+  · exact (h b a b hab le_rfl).trans le_sup_right
+  · exact (h a a b le_rfl hab).trans le_sup_left
+
 theorem Probably.mono [IsLikelihoodMono r] [IsTrans α r] (hab : a ≤ b) (ha : Probably r a) :
     Probably r b :=
   AsymmRel.trans_le (asymmRel_of_rel_of_asymmRel (IsLikelihoodMono.mono _ _ hab) ha)

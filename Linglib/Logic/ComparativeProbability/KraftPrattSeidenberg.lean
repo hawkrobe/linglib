@@ -1,11 +1,12 @@
 module
 
-public import Linglib.Logic.ComparativeProbability.CancellationFin4
+public import Linglib.Logic.ComparativeProbability.FourAtoms
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.FinCases
 
-/-! # Representation theorems for qualitative probability
+/-!
+# The Kraft–Pratt–Seidenberg theorems
 
 This file defines Kraft, Pratt and Seidenberg's order on the subsets of five atoms and proves the
 representation theorems for qualitative probabilities on a finite set. Below five atoms every
@@ -16,13 +17,13 @@ qualitatively additive measure.
 
 ## Main statements
 
-* `ComparativeProbability.kps_not_representable`: the Kraft–Pratt–Seidenberg order is not
+* `ComparativeProbability.not_representable_kpsGe`: the Kraft–Pratt–Seidenberg order is not
   representable.
 * `ComparativeProbability.representable_of_card_lt_five`: below five atoms every qualitative
   probability is representable.
 * `ComparativeProbability.exists_not_representable_of_five_le_card`: from five atoms on, some
   qualitative probability is not representable.
-* `ComparativeProbability.exists_qualAddMeasure_repr`: every qualitative probability on a finite
+* `ComparativeProbability.exists_qualAddMeasure_preimage_ge_eq`: every qualitative probability on a finite
   set is induced by a qualitatively additive measure.
 
 ## References
@@ -80,7 +81,7 @@ instance : IsQualitativeProbability kpsGe where
 /-- **The Kraft–Pratt–Seidenberg order is not representable.** It makes the comparisons
     `p ≻ qs`, `pqs ≻ rt`, `rs ≻ pq` and `qt ≻ ps` strict, yet each atom lies on as many of their
     left sides as right sides, which no probability measure allows (p. 414). -/
-theorem kps_not_representable : ¬Representable kpsGe := by
+theorem not_representable_kpsGe : ¬Representable kpsGe := by
   rintro ⟨μ, _, hμ⟩
   let A : Fin 4 → Finset (Fin 5) := ![{0}, {0, 1, 3}, {2, 3}, {1, 4}]
   let B : Fin 4 → Finset (Fin 5) := ![{1, 3}, {2, 4}, {0, 1}, {0, 3}]
@@ -108,7 +109,7 @@ theorem exists_not_representable_of_five_le_card {W : Type*} [Fintype W] [Measur
     ∃ r : Set W → Set W → Prop, IsQualitativeProbability r ∧ ¬Representable r := by
   obtain ⟨f⟩ := Function.Embedding.nonempty_of_card_le (α := Fin 5) (by simpa using hcard)
   exact ⟨Set.preimage f ⁻¹'o kpsGe, inferInstance, fun h ↦
-    kps_not_representable (h.of_preimage f.injective)⟩
+    not_representable_kpsGe (h.of_preimage f.injective)⟩
 
 /-! ### Qualitatively additive representation -/
 
@@ -128,7 +129,7 @@ private theorem ncard_lt_le_ncard_lt_iff (A B : Set W) :
     induced by a qualitatively additive measure: the number of sets strictly less likely than a
     set, divided by the number strictly less likely than the whole space. Holliday and Icard's
     logic FA is complete over these measures (Theorem 6, p. 523). -/
-theorem exists_qualAddMeasure_repr : ∃ m : QualAddMeasure ℚ W, m ⁻¹'o (· ≥ ·) = r := by
+theorem exists_qualAddMeasure_preimage_ge_eq : ∃ m : QualAddMeasure ℚ W, m ⁻¹'o (· ≥ ·) = r := by
   let g : Set W → ℚ := fun A ↦ {S | AsymmRel r A S}.ncard
   have hg (A B : Set W) : r A B ↔ g B ≤ g A := by
     rw [Nat.cast_le, ncard_lt_le_ncard_lt_iff]

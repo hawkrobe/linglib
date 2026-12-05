@@ -22,9 +22,9 @@ additive (`a ≿ b ↔ a \ b ≿ b \ a`). Monotonicity follows from these axioms
 
 ## Main statements
 
-* `instComplementReversingOfQualitativeAdditive`: qualitative additivity implies complement
+* `IsQualitativeAdditive.toIsComplementReversing`: qualitative additivity implies complement
   reversal, via `bᶜ \ aᶜ = a \ b` (`compl_sdiff_compl`).
-* `IsQualitativeProbability.isLikelihoodMono`: a qualitative probability is monotone.
+* `IsQualitativeProbability.toIsLikelihoodMono`: a qualitative probability is monotone.
 
 ## References
 
@@ -64,7 +64,7 @@ export IsQualitativeAdditive (qadd)
 
 /-- Qualitative additivity implies complement reversal, since `bᶜ \ aᶜ = a \ b` and
 `aᶜ \ bᶜ = b \ a` turn the additivity equivalence for `bᶜ, aᶜ` into the one for `a, b`. -/
-instance (priority := 100) instComplementReversingOfQualitativeAdditive
+instance (priority := 100) IsQualitativeAdditive.toIsComplementReversing
     {r : α → α → Prop} [h : IsQualitativeAdditive r] : IsComplementReversing r where
   complRev a b hab := by
     rw [h.qadd bᶜ aᶜ, compl_sdiff_compl, compl_sdiff_compl]
@@ -78,8 +78,8 @@ least as likely as `b`", satisfying de Finetti's axioms as [scott-1964] lists th
 compare, `r` is transitive, and `r` is qualitatively additive, which is axiom (v) with the
 common part of the two sides cancelled (`isQualitativeAdditive_iff`). Every qualitative
 probability on a finite carrier is represented by a qualitatively additive measure
-(`exists_qualAddMeasure_repr`), but by a probability measure only below five atoms
-(`Completeness.lean`). -/
+(`exists_qualAddMeasure_preimage_ge_eq`), but by a probability measure only below five atoms
+(`KraftPrattSeidenberg.lean`). -/
 class IsQualitativeProbability (r : α → α → Prop) : Prop
     extends IsNontrivial r, Std.Total r, IsTrans α r, IsQualitativeAdditive r where
   /-- Every event is at least as likely as `⊥`. Use the lemma `rel_bot`. -/
@@ -87,12 +87,12 @@ class IsQualitativeProbability (r : α → α → Prop) : Prop
 
 /-- A qualitative probability is monotone: for `a ≤ b`, qualitative additivity reduces `b ≽ a`
 to `b \ a ≽ ⊥`. -/
-instance (priority := 100) IsQualitativeProbability.isLikelihoodMono {r : α → α → Prop}
+instance (priority := 100) IsQualitativeProbability.toIsLikelihoodMono {r : α → α → Prop}
     [IsQualitativeProbability r] : IsLikelihoodMono r where
   mono a b h := by
     rw [qadd (r := r), sdiff_eq_bot_iff.mpr h]; exact IsQualitativeProbability.rel_bot' _
 
-instance (priority := 100) IsQualitativeProbability.isPreorder {r : α → α → Prop}
+instance (priority := 100) IsQualitativeProbability.toIsPreorder {r : α → α → Prop}
     [IsQualitativeProbability r] : IsPreorder α r where
 
 variable {r : α → α → Prop}

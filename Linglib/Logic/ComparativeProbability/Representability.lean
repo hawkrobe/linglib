@@ -8,16 +8,14 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 # Representability of qualitative probability orders
 
 This file defines representability: a relation on events is representable when a probability
-measure induces it. Agreement on disjoint comparisons suffices, a null complement can be
-dropped, and representability descends along any injection of carriers.
-`CancellationFin4.lean` derives representability up to four atoms from Scott cancellation, and
-`Completeness.lean` holds Kraft, Pratt and Seidenberg's five-atom order, which is not
+measure induces it. A null complement can be dropped, and representability descends along any
+injection of carriers. `FourAtoms.lean` derives representability up to four atoms from Scott
+cancellation, and `KraftPrattSeidenberg.lean` holds Kraft, Pratt and Seidenberg's five-atom order, which is not
 representable.
 
 ## Main statements
 
 * `Representable`: the representability predicate on relations.
-* `reduce_to_disjoint`: agreement on disjoint comparisons suffices.
 * `Representable.of_image`: representability ascends past a null complement.
 * `Representable.of_preimage`: representability descends along an injection.
 
@@ -37,18 +35,6 @@ def Representable {W : Type*} [MeasurableSpace W] (r : Set W → Set W → Prop)
   ∃ μ : Measure W, IsProbabilityMeasure μ ∧ μ ⁻¹'o (· ≥ ·) = r
 
 attribute [local instance] Classical.propDecidable
-
-/-! ### Reductions -/
-
-/-- Agreement on disjoint pairs suffices for full representability, since additivity reduces
-    every comparison to a disjoint one. -/
-theorem reduce_to_disjoint {W : Type*} [MeasurableSpace W] [DiscreteMeasurableSpace W]
-    {r : Set W → Set W → Prop} [IsQualitativeAdditive r] (μ : Measure W) [IsFiniteMeasure μ]
-    (h : ∀ C D : Set W, Disjoint C D → (r C D ↔ μ D ≤ μ C)) : μ ⁻¹'o (· ≥ ·) = r := by
-  funext A B
-  rw [qadd (r := r) A B]
-  exact propext ((μ.measure_le_iff_sdiff_le .of_discrete .of_discrete).trans
-    (h _ _ disjoint_sdiff_sdiff).symm)
 
 /-! ### Transport along maps -/
 

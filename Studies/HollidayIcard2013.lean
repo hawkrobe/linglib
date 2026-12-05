@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Modality.ComparativeLikelihood
 public import Linglib.Logic.ComparativeProbability.Patterns
-public import Linglib.Logic.ComparativeProbability.Completeness
+public import Linglib.Logic.ComparativeProbability.KraftPrattSeidenberg
 public import Linglib.Logic.ComparativeProbability.Defs
 public import Linglib.Core.Probability.UniformOn
 
@@ -153,7 +153,7 @@ theorem qualAddMeasures_refute_I_patterns :
 -- Theorem 6
 theorem fa_qualAdd_complete [Fintype W] (r : Set W → Set W → Prop) [IsQualitativeProbability r] :
     ∃ m : QualAddMeasure ℚ W, m ⁻¹'o (· ≥ ·) = r :=
-  exists_qualAddMeasure_repr r
+  exists_qualAddMeasure_preimage_ge_eq r
 
 end Measures
 
