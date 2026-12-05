@@ -1,13 +1,12 @@
 module
 
 public import Linglib.Data.Examples.Grano2026
+public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.English.Auxiliaries
 public import Linglib.Semantics.Degree.PositiveStandard.Basic
 public import Linglib.Semantics.Modality.Typology
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Set.Card
-public import Linglib.Data.Examples.Readers
+public import Mathlib.Data.Set.Finite.Lemmas
 
 /-!
 # Grano (2026): Variable-force modality in English infinitival relatives
@@ -15,37 +14,47 @@ public import Linglib.Data.Examples.Readers
 An infinitival relative such as *a book for you to read* has a deontic modal whose force varies
 between possibility (*could*) and weak necessity (*should*), and the possibility reading needs a
 weakly interpreted weak quantifier: *there is a book for you to read* has both readings, *every
-book for you to read* only the second (the determiner-modal generalization, §2). Grano puts
-possibility and weak necessity on one deontic scale and gives the relative a silent gradable
-modal, a counterpart of *should* relating a degree to the measure of a proposition (31). The
-positive morpheme binds its degree argument at *should*'s threshold, giving weak necessity (33),
-and existential closure strengthened above the scale's least degree gives possibility (48). By
-Diesing's Mapping Hypothesis existential closure applies only inside the verb phrase, where only
-weakly interpreted weak quantifiers are interpreted (§5), and Gen or an adverb of quantification
-binding the degree in its restriction has the same effect (§6). Overt *should* has dedicated
-possibility modals beside it, which block existential closure (§4.5).
+book for you to read* only the second. Grano puts possibility and weak necessity on one deontic
+scale with a least degree, impermissibility, and gives the relative a silent gradable modal
+relating a degree `d` to a proposition `p` when `μ p = d`. The positive morpheme binds the degree
+at the threshold `θ` of *should*, `∃ d, μ p = d ∧ θ ≤ d`, which is weak necessity. Existential
+closure strengthened above the least degree, `∃ d, μ p = d ∧ ⊥ < d`, is possibility. By Diesing's
+Mapping Hypothesis existential closure applies only inside the verb phrase, where only weakly
+interpreted weak quantifiers are interpreted, and Gen or an adverb of quantification binding the
+degree in its restriction has the same effect. Overt *should* has dedicated possibility modals
+beside it, which block existential closure.
 
-Here a binder sets a standard on the deontic scale, the positive morpheme that of weak necessity
-and the other two that of possibility. On a scale on which two propositions meeting *should*'s
-threshold are jointly permissible, two cats meet a force's standard consistently with *you may
-adopt at most one cat* exactly when the force is possibility, and the judgments of (8)–(10)
-follow from the readings the binders at each position give.
+A binder thus sets a standard on the deontic scale, and the judgments follow from the standards
+available where the nominal is interpreted. The continuations of *you may adopt at most one cat*
+test for possibility: on a scale on which two propositions meeting the threshold of *should* are
+jointly permissible, two cats meet a force's standard consistently with the preamble exactly when
+the force is possibility.
 
 ## Implementation notes
 
-The paper derives the oddness of (9) from agglomeration, `□p ∧ □q` implying `□(p ∧ q)` (p. 716).
-The degree semantics (33) does not deliver agglomeration, and a scale whose measure of a
-conjunction is the lesser measure, which delivers it at every threshold, delivers it for
-possibility too, so that (8) would be odd as well (`not_atMostOne_of_inf`). The argument needs
-only that two propositions meeting the weak necessity threshold be jointly permissible
-(`JointlyPermissible`), which a counting measure with a threshold above half has
-(`countingModel`). Gen and the adverbs of quantification are universal binders, as in (63).
+The paper derives the oddness of the *should* continuations from agglomeration, `□p ∧ □q`
+implying `□(p ∧ q)`. A threshold on a measure does not deliver agglomeration, and a scale whose
+measure of a conjunction is the lesser measure, which delivers it at every threshold, delivers it
+for possibility too, so that the *could* continuations would be odd as well. The argument needs
+only that two propositions meeting the weak necessity threshold be jointly permissible, which a
+counting measure has exactly above half of the permissible worlds.
+
+The silent modal is printed with `μ p = d`, and the paraphrase of the reading in which Gen binds
+the subject of the relative under matrix existential closure of the degree reads it as `d ≤ μ p`.
+A binder whose standard is an upper set does not tell the two apart. Under Gen they differ: the
+first puts every firefighter at one degree, the second is, over finitely many firefighters,
+possibility for each.
+
+Gen and the adverbs of quantification are universal binders. The positions of a nominal are a
+function of its determiner and its frame, the strong determiners being *the*, *each*, *every* and
+the partitive.
 
 ## TODO
 
-* The overgeneration of (73), matrix existential closure binding the subject of the relative,
-  which the paper leaves open (§6.2).
-* The adjacency account of (35), the comparatives (39)–(44), and predicate infinitives (fn. 22).
+* The overgeneration the paper leaves open, matrix existential closure binding the subject of the
+  relative.
+* The adjacency account of degree modification, the comparatives, and predicate infinitives.
+* The strength of a determiner is typed here; the English determiners do not record it.
 
 ## References
 
@@ -62,7 +71,7 @@ namespace Grano2026
 
 open Modality
 
-/-! ### Binders of the degree argument (§4, §6) -/
+/-! ### Binders of the degree argument -/
 
 section Binders
 variable {α D : Type*} [LinearOrder D] [OrderBot D] {θ θ' : D}
@@ -77,18 +86,22 @@ theorem closure_iff (μ : α → D) (x : α) :
     (∃ d, μ x = d ∧ ⊥ < d) ↔ μ x ∈ ModalForce.standard θ θ' .possibility := by
   simp [ModalForce.standard]
 
-/-- Existential closure above the least degree only just escapes triviality: the standard of
-possibility covers the one every degree meets (p. 729). -/
+-- p. 729: existential closure above the least degree only just escapes triviality
 theorem closure_covBy : (⊥ : UpperSet D) ⋖ ModalForce.standard θ θ' .possibility := by
   rw [← UpperSet.Ici_bot]
   exact UpperSet.Ici_covBy_Ioi ⊥
 
-/-- An unselective universal binding the degree in its restriction, (62), is local existential
-closure, (63)–(65). -/
+-- (62) is local existential closure, (63)–(65)
 theorem unselective_iff (μ : α → D) (A B : α → Prop) :
     (∀ x d, A x ∧ μ x = d ∧ ⊥ < d → B x) ↔
       ∀ x, A x ∧ μ x ∈ ModalForce.standard θ θ' .possibility → B x := by
   simp [ModalForce.standard]
+
+-- the paraphrase of (72): a degree relation read as "at least" under an upper set of degrees
+omit [OrderBot D] in
+theorem exists_le_and_mem_iff (μ : α → D) (x : α) (U : UpperSet D) :
+    (∃ d, d ≤ μ x ∧ d ∈ U) ↔ μ x ∈ U :=
+  ⟨fun ⟨_, h, hd⟩ ↦ U.upper h hd, fun h ↦ ⟨_, le_rfl, h⟩⟩
 
 -- (62), (66)
 theorem ncard_pairs (μ : α → D) (A : α → Prop) :
@@ -120,7 +133,7 @@ def Binder.force : Binder → ModalForce
   | .pos => .weakNecessity
   | .closure | .unselective => .possibility
 
-/-! ### The determiner-modal generalization (§2, §5) -/
+/-! ### The determiner-modal generalization -/
 
 /-- Where the nominal holding the relative is interpreted: inside the verb phrase, as a weakly
 interpreted weak quantifier; in the restriction of Gen or an adverb of quantification; or under
@@ -139,33 +152,25 @@ def available : Position → Finset Binder
   | .restriction => {.pos, .unselective}
   | .strong => {.pos}
 
-/-- The modals of (8)–(10): overt *could* and *should*, and the silent modal of the relative. -/
-inductive Modal
-  | could
-  | should
-  | null
-  deriving DecidableEq
-
 /-- The deontic forces a modal has at a position: an overt modal its own, its degree argument
 never existentially closed (`exists_possibility_scalemate`), and the silent modal those of the
 binders available there. -/
-def readings : Modal → Position → Finset ModalForce
+def readings : Examples.Modal → Position → Finset ModalForce
   | .could, _ => English.Auxiliaries.could.forcesOf .deontic
   | .should, _ => English.Auxiliaries.should.forcesOf .deontic
-  | .null, p => (available p).image Binder.force
+  | .silent, p => (available p).image Binder.force
 
-theorem possibility_mem_readings_null_iff {p : Position} :
-    .possibility ∈ readings .null p ↔ p ≠ .strong := by
+theorem possibility_mem_readings_silent_iff {p : Position} :
+    .possibility ∈ readings .silent p ↔ p ≠ .strong := by
   cases p <;> decide
 
 -- p. 739
-theorem weakNecessity_mem_readings_null (p : Position) : .weakNecessity ∈ readings .null p := by
+theorem weakNecessity_mem_readings_silent (p : Position) :
+    .weakNecessity ∈ readings .silent p := by
   cases p <;> decide
 
 /-- The weakest force a modal item expresses, the lexical force of an item of one force. -/
-def lexicalForce (m : ModalItem) : ModalForce :=
-  if .possibility ∈ m.forces then .possibility
-  else if .weakNecessity ∈ m.forces then .weakNecessity else .necessity
+def lexicalForce (m : ModalItem) : ModalForce := m.forces.inf id
 
 -- §4.5
 theorem exists_possibility_scalemate :
@@ -175,7 +180,20 @@ theorem exists_possibility_scalemate :
         lexicalForce m = .possibility := by
   decide
 
-/-! ### The preamble of (8)–(10) -/
+/-- The positions at which a nominal is interpreted. A strong determiner puts it outside the verb
+phrase, and so does an individual-level predicate, whose subject Gen or an adverb binds if it is
+a bare plural or an indefinite ([diesing-1992]). The pivot of a *there*-construction and a bare
+plural subject of a stage-level predicate are inside it, and any other weak subject of a
+stage-level predicate has either interpretation (p. 717). -/
+def positions : Examples.Determiner → Examples.Frame → Finset Position
+  | .the, _ | .each, _ | .every, _ | .severalOfThe, _ => {.strong}
+  | _, .there => {.insideVP}
+  | .several, .individualLevel | .several, .adverb => {.strong}
+  | _, .individualLevel | _, .adverb => {.restriction}
+  | .barePlural, .stageLevel => {.insideVP}
+  | _, .stageLevel => {.insideVP, .strong}
+
+/-! ### The preamble -/
 
 section Preamble
 variable {P C D : Type*} [Min P] [LinearOrder D] [OrderBot D] (μ : P → D) (adopt : C → P)
@@ -209,102 +227,133 @@ theorem not_atMostOne_of_inf (hμ : ∀ p q, μ (p ⊓ q) = min (μ p) (μ q))
 
 end Preamble
 
+/-! ### Counting scales -/
+
+section Count
+variable {W : Type*} [DecidableEq W] {s : Finset W} {θ : ℕ}
+
+/-- The degree of permission of a proposition on a counting scale, the number of permissible
+worlds where it holds. -/
+def count (s p : Finset W) : ℕ := (p ∩ s).card
+
+/-- On a counting scale two propositions that each hold in more than half of the permissible
+worlds are jointly permissible. -/
+theorem jointlyPermissible_count (h : s.card < 2 * θ) : JointlyPermissible (count s) θ :=
+  fun p q hp hq ↦ by
+    rw [count, Finset.inter_inter_distrib_right, Nat.bot_eq_zero, Finset.card_pos]
+    exact Finset.inter_nonempty_of_card_lt_card_add_card Finset.inter_subset_right
+      Finset.inter_subset_right (by unfold count at hp hq; omega)
+
+end Count
+
 /-- The permissible worlds of a model with two cats, worlds `1` and `2` adopting one of them,
 `3` both and `0` neither: those where at most one cat is adopted. -/
 def permissible : Finset (Fin 4) := {0, 1, 2}
-
-/-- The degree of permission of a proposition, the number of permissible worlds where it
-holds. -/
-def count (p : Finset (Fin 4)) : ℕ := (p ∩ permissible).card
 
 /-- Adopting either cat. -/
 def adoptCat : Bool → Finset (Fin 4)
   | false => {1, 3}
   | true => {2, 3}
 
+theorem atMostOne_adoptCat : AtMostOne (count permissible) adoptCat := by
+  unfold AtMostOne; decide
+
 theorem countingModel :
-    JointlyPermissible count 2 ∧ AtMostOne count adoptCat ∧
-      TwoMeet count adoptCat (ModalForce.standard 2 2 .possibility) :=
-  ⟨by unfold JointlyPermissible; decide, by unfold AtMostOne; decide, false, true, by decide,
-    show 0 < count _ by decide, show 0 < count _ by decide⟩
+    JointlyPermissible (count permissible) 2 ∧ AtMostOne (count permissible) adoptCat ∧
+      TwoMeet (count permissible) adoptCat (ModalForce.standard 2 2 .possibility) :=
+  ⟨jointlyPermissible_count (by decide), atMostOne_adoptCat, false, true, by decide,
+    show 0 < count _ _ by decide, show 0 < count _ _ by decide⟩
+
+-- at half of the permissible worlds or below, weak necessity is consistent with the preamble
+theorem twoMeet_weakNecessity_one :
+    TwoMeet (count permissible) adoptCat (ModalForce.standard 1 1 .weakNecessity) :=
+  ⟨false, true, by decide, show 1 ≤ count _ _ by decide, show 1 ≤ count _ _ by decide⟩
 
 /-- Two cats meet a force's standard consistently with the preamble, on a counting scale where
 propositions meeting the weak necessity threshold are jointly permissible, exactly when the
 force is possibility (p. 716) ((8), (10)). -/
 theorem consistent_iff (f : ModalForce) :
-    (∃ θ : ℕ, JointlyPermissible count θ ∧ AtMostOne count adoptCat ∧
-      TwoMeet count adoptCat (ModalForce.standard θ θ f)) ↔ f = .possibility := by
+    (∃ θ : ℕ, JointlyPermissible (count permissible) θ ∧ AtMostOne (count permissible) adoptCat ∧
+      TwoMeet (count permissible) adoptCat (ModalForce.standard θ θ f)) ↔ f = .possibility := by
   refine ⟨fun ⟨θ, hj, ha, ht⟩ ↦ by_contra fun hf ↦ not_atMostOne hj le_rfl hf ht ha, ?_⟩
   rintro rfl
   exact ⟨2, countingModel⟩
 
 /-! ### The judgments -/
 
-/-- The modals the rows name. -/
-def modalTable : List (String × Modal) := [("could", .could), ("should", .should), ("for", .null)]
+/-- The force a reading of a row names. -/
+def force : Examples.Reading → ModalForce
+  | .possibility => .possibility
+  | .weakNecessity => .weakNecessity
 
-/-- The positions of a row's nominal, by the interpretation the paper gives its quantifier: weak,
-strong, either for *several cats* in subject position (p. 717), or in the restriction of Gen or an
-adverb of quantification. -/
-def interpretationTable : List (String × Finset Position) :=
-  [("weak", {.insideVP}), ("strong", {.strong}), ("either", {.insideVP, .strong}),
-    ("generic", {.restriction}), ("adverb", {.restriction})]
-
-/-- The forces the readings of a row name. -/
-def forceTable : List (String × ModalForce) :=
-  [("possibility", .possibility), ("weakNecessity", .weakNecessity)]
+/-- The modal of a row and the positions of its nominal. -/
+def nominal? (e : Datum) : Option (Examples.Modal × Finset Position) := do
+  let m ← Examples.modal e
+  let d ← Examples.determiner e
+  let fr ← Examples.frame e
+  pure (m, positions d fr)
 
 /-- A continuation of the preamble is accepted when its modal has the possibility reading on every
 parse, rejected when on none, and divides speakers otherwise (`consistent_iff`). -/
-def band (m : Modal) (ps : Finset Position) : Judgment.Band :=
+def band (m : Examples.Modal) (ps : Finset Position) : Judgment.Band :=
   if ∀ p ∈ ps, .possibility ∈ readings m p then .accepted
   else if ∀ p ∈ ps, .possibility ∉ readings m p then .rejected else .divided
 
-theorem rows_resolve :
-    ∀ e ∈ Examples.all, (e.parse? "modal" modalTable).isSome ∧
-      (e.parse? "interpretation" interpretationTable).isSome := by
-  decide
-
 /-- The continuations of (8)–(10) are judged as the readings of their modals predict. -/
 theorem cat_rows :
-    ∀ e ∈ Examples.all.filter (·.readings.isEmpty), ∀ m ∈ e.parse? "modal" modalTable,
-      ∀ ps ∈ e.parse? "interpretation" interpretationTable, e.judgment.band = band m ps := by
+    Datum.Checks (fun e ↦ if e.readings.isEmpty then nominal? e else none)
+      (fun x ↦ band x.1 x.2) Examples.all 15 := by
   decide
 
 /-- A reading of (1), (2), (61), (66) or (67) is available exactly when a binder available at
 the nominal's position gives it. -/
 theorem reading_rows :
-    ∀ e ∈ Examples.all, ∀ m ∈ e.parse? "modal" modalTable,
-      ∀ ps ∈ e.parse? "interpretation" interpretationTable, ∀ r ∈ e.readings,
-        ∀ f ∈ forceTable.lookup r.1, (r.2 = .acceptable ↔ ∃ p ∈ ps, f ∈ readings m p) := by
+    ∀ e ∈ Examples.all, ∀ x ∈ nominal? e, ∀ r, ∀ j ∈ Examples.reading e r,
+      (j = .acceptable ↔ ∃ p ∈ x.2, force r ∈ readings x.1 p) := by
   decide
 
-/-! ### Interpretive Economy (§7) -/
+/-! ### Scale structure -/
+
+section ScaleStructure
+variable {D : Type*} [LinearOrder D]
 
 /-- The silent modal's scale has a least degree, impermissibility (p. 728), so Interpretive
 Economy admits no contextual standard on it: the relative standard of the positive morpheme is
 a counterexample, as *likely* is ([kennedy-2007], [lassiter-2017]) (§7). -/
-theorem not_admits_contextual {D : Type*} [LinearOrder D] [OrderBot D] :
-    ¬ (Boundedness.ofOrder D).Admits .contextual :=
+theorem not_admits_contextual [OrderBot D] : ¬ (Boundedness.ofOrder D).Admits .contextual :=
   Boundedness.not_admits_contextual_of_ne_open fun h ↦ by
     simpa [h, Boundedness.HasMin] using Boundedness.hasMin_ofOrder_of_orderBot (D := D)
 
-/-! ### The degree binder of (72) -/
+-- (77), (78): the positive form of *bent* and existential closure give one standard
+theorem eq_standard_possibility [OrderBot D] {θ θ' : D} {U : UpperSet D}
+    (hU : U ∈ PositiveStandard.minEndpoint.standards D) :
+    U = ModalForce.standard θ θ' .possibility := by
+  rwa [PositiveStandard.standards_minEndpoint] at hU
+
+-- (76): existential closure has no standard on the scale of *tall*
+theorem not_mem_standards_minEndpoint [NoMinOrder D] (U : UpperSet D) :
+    U ∉ PositiveStandard.minEndpoint.standards D := by
+  simp [PositiveStandard.standards_minEndpoint_eq_empty]
+
+end ScaleStructure
+
+/-! ### Gen under existential closure of the degree -/
 
 section DegreeBinder
-variable {β D : Type*} [LinearOrder D] [OrderBot D]
+variable {β D : Type*} [LinearOrder D] [OrderBot D] {F : β → Prop} {ν : β → D}
 
--- (72)
-theorem eq72_uniform {F : β → Prop} {ν : β → D} (h : ∃ d, ⊥ < d ∧ ∀ y, F y → ν y = d)
+-- (72) as printed
+theorem apply_eq_of_exists_forall_eq (h : ∃ d, ⊥ < d ∧ ∀ y, F y → ν y = d)
     {y y' : β} (hy : F y) (hy' : F y') : ν y = ν y' := by
   obtain ⟨d, -, hd⟩ := h
   rw [hd y hy, hd y' hy']
 
--- (72)
-theorem eq72_gloss_weaker :
-    (∃ d : ℕ, ⊥ < d ∧ ∀ y : Fin 2, d ≤ ![1, 2] y) ∧
-      ¬ ∃ d : ℕ, ⊥ < d ∧ ∀ y : Fin 2, ![1, 2] y = d :=
-  ⟨⟨1, by decide, by decide⟩, fun ⟨_, _, hd⟩ ↦ absurd ((hd 0).trans (hd 1).symm) (by decide)⟩
+-- (72) as paraphrased
+theorem exists_forall_le_iff (hF : {y | F y}.Finite) (hne : ∃ y, F y) :
+    (∃ d, ⊥ < d ∧ ∀ y, F y → d ≤ ν y) ↔ ∀ y, F y → ⊥ < ν y := by
+  refine ⟨fun ⟨d, hd, h⟩ y hy ↦ hd.trans_le (h y hy), fun h ↦ ?_⟩
+  obtain ⟨y₀, hy₀, hmin⟩ := Set.exists_min_image {y | F y} ν hF hne
+  exact ⟨ν y₀, h y₀ hy₀, fun y hy ↦ hmin y hy⟩
 
 end DegreeBinder
 

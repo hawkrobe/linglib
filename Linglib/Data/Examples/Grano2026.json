@@ -1,668 +1,1179 @@
-[
-  {
-    "id": "grano2026_1",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(1)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "There is a book for you to read on the table.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "a"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "The there-construction forces a weak reading of the weak quantifier (p. 712).",
-    "verified": "page-image"
+{
+  "features": [
+    {
+      "key": "modal",
+      "lean": "modal",
+      "type": "Modal",
+      "doc": "The modals of the relative clauses.",
+      "levels": [
+        {
+          "name": "could",
+          "label": "could",
+          "doc": "overt *could* in a finite relative"
+        },
+        {
+          "name": "should",
+          "label": "should",
+          "doc": "overt *should* in a finite relative"
+        },
+        {
+          "name": "silent",
+          "label": "for",
+          "doc": "the silent modal of an infinitival relative"
+        }
+      ]
+    },
+    {
+      "key": "determiner",
+      "lean": "determiner",
+      "type": "Determiner",
+      "doc": "The determiners of the nominals holding the relatives.",
+      "levels": [
+        {
+          "name": "a",
+          "label": "a",
+          "doc": "the indefinite article"
+        },
+        {
+          "name": "barePlural",
+          "label": "bare plural",
+          "doc": "no determiner, with a plural noun"
+        },
+        {
+          "name": "several",
+          "label": "several",
+          "doc": "*several*"
+        },
+        {
+          "name": "severalOfThe",
+          "label": "several of the",
+          "doc": "the partitive *several of the*"
+        },
+        {
+          "name": "the",
+          "label": "the",
+          "doc": "the definite article"
+        },
+        {
+          "name": "each",
+          "label": "each",
+          "doc": "*each*"
+        },
+        {
+          "name": "every",
+          "label": "every",
+          "doc": "*every*"
+        }
+      ]
+    },
+    {
+      "key": "frame",
+      "lean": "frame",
+      "type": "Frame",
+      "doc": "The frames the nominal holding the relative occurs in.",
+      "levels": [
+        {
+          "name": "there",
+          "label": "there",
+          "doc": "the pivot of a *there*-construction"
+        },
+        {
+          "name": "stageLevel",
+          "label": "stage-level",
+          "doc": "the subject of a stage-level predicate, as *is on the table*"
+        },
+        {
+          "name": "individualLevel",
+          "label": "individual-level",
+          "doc": "the subject of an individual-level predicate, as *are not heavy*"
+        },
+        {
+          "name": "adverb",
+          "label": "adverb",
+          "doc": "the subject of an individual-level predicate under an adverb of quantification"
+        }
+      ]
+    }
+  ],
+  "readings": {
+    "lean": "reading",
+    "type": "Reading",
+    "doc": "The readings of the relative's modal.",
+    "levels": [
+      {
+        "name": "possibility",
+        "label": "possibility",
+        "doc": "the modal is read as *could*"
+      },
+      {
+        "name": "weakNecessity",
+        "label": "weakNecessity",
+        "doc": "the modal is read as *should*"
+      }
+    ]
   },
-  {
-    "id": "grano2026_2_the",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(2)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "The book for you to read is on the table.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "unacceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "the"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "The source prints the three determiners as one line, The/Each/Every.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_2_each",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(2)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Each book for you to read is on the table.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "unacceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "each"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "The source prints the three determiners as one line, The/Each/Every.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_2_every",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(2)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Every book for you to read is on the table.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "unacceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "every"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "The source prints the three determiners as one line, The/Each/Every.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_8a",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(8a)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Cats that you could adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Cats that you could adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "could"],
-      ["determiner", "bare plural"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_8b",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(8b)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... There are several cats that you could adopt in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "There are several cats that you could adopt in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "could"],
-      ["determiner", "several"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_8c",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(8c)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Several cats that you could adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Several cats that you could adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "could"],
-      ["determiner", "several"],
-      ["interpretation", "either"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_8d",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(8d)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Several of the cats that you could adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Several of the cats that you could adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "could"],
-      ["determiner", "several of the"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_8e",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(8e)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Every cat that you could adopt is in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Every cat that you could adopt is in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "could"],
-      ["determiner", "every"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_9a",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(9a)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Cats that you should adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Cats that you should adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "should"],
-      ["determiner", "bare plural"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_9b",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(9b)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... There are several cats that you should adopt in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "There are several cats that you should adopt in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "should"],
-      ["determiner", "several"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_9c",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(9c)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Several cats that you should adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Several cats that you should adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "should"],
-      ["determiner", "several"],
-      ["interpretation", "either"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_9d",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(9d)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Several of the cats that you should adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Several of the cats that you should adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "should"],
-      ["determiner", "several of the"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_9e",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(9e)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Every cat that you should adopt is in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Every cat that you should adopt is in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "should"],
-      ["determiner", "every"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_10a",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(10a)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Cats for you to adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Cats for you to adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_10b",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(10b)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... There are several cats for you to adopt in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "There are several cats for you to adopt in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "several"],
-      ["interpretation", "weak"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_10c",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(10c)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Several cats for you to adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Several cats for you to adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "variable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "several"],
-      ["interpretation", "either"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_10d",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(10d)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Several of the cats for you to adopt are in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Several of the cats for you to adopt are in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "several of the"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_10e",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(10e)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "You may adopt at most one cat... Every cat for you to adopt is in the next room.",
-    "discourseSegments": [
-      "You may adopt at most one cat...",
-      "Every cat for you to adopt is in the next room."
-    ],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
-    "judgment": "questionable",
-    "contrasts": [],
-    "readings": [],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "every"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_61a",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(61a)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Books for my first grader to read are not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "generic"]
-    ],
-    "comment": "Salient reading: books that my first grader is allowed to read are not heavy (p. 733).",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_61b",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(61b)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Snacks for you to eat before dinner are low in calories.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "generic"]
-    ],
-    "comment": "Salient reading: snacks that you are allowed to eat before dinner are low in calories (p. 733).",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_66_1",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(66)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Always, books for my first grader to read are not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "adverb"]
-    ],
-    "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_66_2",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(66)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "In general, books for my first grader to read are not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "adverb"]
-    ],
-    "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_66_3",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(66)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "For the most part, books for my first grader to read are not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "adverb"]
-    ],
-    "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_66_4",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(66)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Sometimes, books for my first grader to read are not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "bare plural"],
-      ["interpretation", "adverb"]
-    ],
-    "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_67_the",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(67)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "The book for my first grader to read is not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "unacceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "the"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "The source prints the three determiners as one line, The/Each/Every.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_67_each",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(67)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Each book for my first grader to read is not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "unacceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "each"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "The source prints the three determiners as one line, The/Each/Every.",
-    "verified": "page-image"
-  },
-  {
-    "id": "grano2026_67_every",
-    "source": {"bibkey": "grano-2026", "paperLabel": "(67)"},
-    "reportedIn": null,
-    "language": "stan1293",
-    "primaryText": "Every book for my first grader to read is not heavy.",
-    "discourseSegments": [],
-    "glossedTokens": [],
-    "translation": "",
-    "context": "",
-    "judgment": "acceptable",
-    "contrasts": [],
-    "readings": [
-      {"name": "possibility", "judgment": "unacceptable"},
-      {"name": "weakNecessity", "judgment": "acceptable"}
-    ],
-    "paperFeatures": [
-      ["modal", "for"],
-      ["determiner", "every"],
-      ["interpretation", "strong"]
-    ],
-    "comment": "The source prints the three determiners as one line, The/Each/Every.",
-    "verified": "page-image"
-  }
-]
+  "examples": [
+    {
+      "id": "grano2026_1",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(1)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "There is a book for you to read on the table.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "a"
+        ],
+        [
+          "frame",
+          "there"
+        ]
+      ],
+      "comment": "The there-construction forces a weak reading of the weak quantifier (p. 712).",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_2_the",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(2)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "The book for you to read is on the table.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "unacceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "the"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "The source prints the three determiners as one line, The/Each/Every.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_2_each",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(2)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Each book for you to read is on the table.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "unacceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "each"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "The source prints the three determiners as one line, The/Each/Every.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_2_every",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(2)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Every book for you to read is on the table.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "unacceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "every"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "The source prints the three determiners as one line, The/Each/Every.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_8a",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(8a)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Cats that you could adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Cats that you could adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "could"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_8b",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(8b)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... There are several cats that you could adopt in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "There are several cats that you could adopt in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "could"
+        ],
+        [
+          "determiner",
+          "several"
+        ],
+        [
+          "frame",
+          "there"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_8c",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(8c)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Several cats that you could adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Several cats that you could adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "could"
+        ],
+        [
+          "determiner",
+          "several"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_8d",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(8d)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Several of the cats that you could adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Several of the cats that you could adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "could"
+        ],
+        [
+          "determiner",
+          "several of the"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_8e",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(8e)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Every cat that you could adopt is in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Every cat that you could adopt is in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "could"
+        ],
+        [
+          "determiner",
+          "every"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_9a",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(9a)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Cats that you should adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Cats that you should adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "should"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_9b",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(9b)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... There are several cats that you should adopt in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "There are several cats that you should adopt in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "should"
+        ],
+        [
+          "determiner",
+          "several"
+        ],
+        [
+          "frame",
+          "there"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_9c",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(9c)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Several cats that you should adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Several cats that you should adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "should"
+        ],
+        [
+          "determiner",
+          "several"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_9d",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(9d)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Several of the cats that you should adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Several of the cats that you should adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "should"
+        ],
+        [
+          "determiner",
+          "several of the"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_9e",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(9e)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Every cat that you should adopt is in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Every cat that you should adopt is in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "should"
+        ],
+        [
+          "determiner",
+          "every"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_10a",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(10a)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Cats for you to adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Cats for you to adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_10b",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(10b)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... There are several cats for you to adopt in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "There are several cats for you to adopt in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "several"
+        ],
+        [
+          "frame",
+          "there"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_10c",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(10c)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Several cats for you to adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Several cats for you to adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "variable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "several"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_10d",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(10d)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Several of the cats for you to adopt are in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Several of the cats for you to adopt are in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "several of the"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_10e",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(10e)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "You may adopt at most one cat... Every cat for you to adopt is in the next room.",
+      "discourseSegments": [
+        "You may adopt at most one cat...",
+        "Every cat for you to adopt is in the next room."
+      ],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "At an animal shelter whose policy allows only one cat adoption per family, the speaker says the preamble and one of the continuations.",
+      "judgment": "questionable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "every"
+        ],
+        [
+          "frame",
+          "stage-level"
+        ]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_61a",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(61a)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Books for my first grader to read are not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "individual-level"
+        ]
+      ],
+      "comment": "Salient reading: books that my first grader is allowed to read are not heavy (p. 733).",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_61b",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(61b)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Snacks for you to eat before dinner are low in calories.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "individual-level"
+        ]
+      ],
+      "comment": "Salient reading: snacks that you are allowed to eat before dinner are low in calories (p. 733).",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_66_1",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(66)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Always, books for my first grader to read are not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "adverb"
+        ]
+      ],
+      "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_66_2",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(66)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "In general, books for my first grader to read are not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "adverb"
+        ]
+      ],
+      "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_66_3",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(66)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "For the most part, books for my first grader to read are not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "adverb"
+        ]
+      ],
+      "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_66_4",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(66)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Sometimes, books for my first grader to read are not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "bare plural"
+        ],
+        [
+          "frame",
+          "adverb"
+        ]
+      ],
+      "comment": "The source prints the four adverbs as one line, {Always/In general/For the most part/Sometimes}.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_67_the",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(67)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "The book for my first grader to read is not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "unacceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "the"
+        ],
+        [
+          "frame",
+          "individual-level"
+        ]
+      ],
+      "comment": "The source prints the three determiners as one line, The/Each/Every.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_67_each",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(67)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Each book for my first grader to read is not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "unacceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "each"
+        ],
+        [
+          "frame",
+          "individual-level"
+        ]
+      ],
+      "comment": "The source prints the three determiners as one line, The/Each/Every.",
+      "verified": "page-image"
+    },
+    {
+      "id": "grano2026_67_every",
+      "source": {
+        "bibkey": "grano-2026",
+        "paperLabel": "(67)"
+      },
+      "reportedIn": null,
+      "language": "stan1293",
+      "primaryText": "Every book for my first grader to read is not heavy.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [
+        {
+          "name": "possibility",
+          "judgment": "unacceptable"
+        },
+        {
+          "name": "weakNecessity",
+          "judgment": "acceptable"
+        }
+      ],
+      "paperFeatures": [
+        [
+          "modal",
+          "for"
+        ],
+        [
+          "determiner",
+          "every"
+        ],
+        [
+          "frame",
+          "individual-level"
+        ]
+      ],
+      "comment": "The source prints the three determiners as one line, The/Each/Every.",
+      "verified": "page-image"
+    }
+  ]
+}
