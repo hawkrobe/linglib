@@ -2,6 +2,8 @@ module
 
 public import Linglib.Core.Order.Grade
 public import Linglib.Morphology.Exponence.Select
+public import Mathlib.Order.Closure
+public import Mathlib.Order.Extension.Linear
 
 /-!
 # Rules of the Subset Principle
@@ -11,6 +13,12 @@ where it applies is the principal filter of its bundle. Bundles live in any orde
 privative decomposition of a paradigm is a map into `Finset K`, and of a multidimensional paradigm a
 map into a product of such orders. Competition selects on a score strictly monotone in the
 specification, such as the number of features, which is the grade of the bundle.
+
+Contiguity and the exclusion of ABA hold under every score, because selection keeps its choice when
+the competition shrinks around it. Under inclusion of contexts a Pāṇinian rule set realizes more:
+the specification of the rule realized at a context is the greatest specification below it, which
+makes selection a kernel operator. A score that counts features also decides between incomparable
+specifications, and its selection is then not a kernel operator.
 
 ## Main definitions
 
@@ -22,6 +30,8 @@ specification, such as the number of features, which is the grade of the bundle.
 * `SubsetRule.selectBy_isElsewhereWinner`: selection on a score strictly monotone in the
   specification returns an Elsewhere winner under inclusion of contexts.
 * `SubsetRule.isContiguous_realize`: an antihomophonous rule set realizes a contiguous paradigm.
+* `SubsetRule.exists_realizes_iff`: a paradigm of finitely many forms is that of a Pāṇinian rule
+  set under inclusion of contexts exactly when it has the fibres of a kernel operator on contexts.
 * `SubsetRule.forall_realize_eq_iff`: over a meet-semilattice with a least element, a triple
   $x, y, z$ escapes ABA under every antihomophonous rule set without gaps exactly when
   $x \sqcap z \le y$ and $y$ lies below $x$ or $z$, so that $y$ sits on the path from $x$ down to
@@ -169,6 +179,109 @@ theorem forall_realize_eq_iff [Nontrivial E] (hg : StrictMono g) :
   · exact he.trans (realize_eq_of_inf_le_of_le hv (inf_comm x z ▸ hxz) hyx he.symm)
 
 end SemilatticeInf
+
+/-! ### Generable paradigms -/
+
+section Generable
+
+variable [PartialOrder P] {p : P → E}
+
+/-- The paradigm of a Pāṇinian rule set under inclusion of contexts has the fibres of a kernel
+operator on contexts, which sends a context to the specification of the rule realized there. -/
+theorem exists_closureOperator_of_realizes {v : RuleSet (SubsetRule P E)}
+    (hv : v.Antihomophonous) (hco : v.Coherent applySet) (hP : ∀ c, v.IsPaninian applySet c)
+    (h : ∀ c, v.Realizes applySet c (p c)) :
+    ∃ k : ClosureOperator Pᵒᵈ, ∀ c d, p c = p d ↔ k (.toDual c) = k (.toDual d) := by
+  choose r hr hexp using h
+  have hle (c : P) (s : SubsetRule P E) (hs : s ∈ v) (hsc : s.features ≤ c) :
+      s.features ≤ (r c).features := by
+    obtain ⟨w, hw, hws⟩ := RuleSet.exists_isElsewhereWinner_le (key := applySet) hs hsc
+    exact (applySet_subset_iff.1 hws).trans (applySet_subset_iff.1 (hP c (hr c) hw))
+  have hmem (c : P) : r c ∈ v := (hr c).prop.1
+  have hrc (c : P) : (r c).features ≤ c := (hr c).prop.2
+  refine ⟨.mk' (fun x ↦ .toDual (r x.ofDual).features)
+    (fun x y hxy ↦ hle _ _ (hmem _) ((hrc _).trans hxy)) (fun x ↦ hrc _)
+    (fun x ↦ hle _ _ (hmem _) le_rfl), fun c d ↦ ⟨fun hcd ↦ ?_, fun hcd ↦ ?_⟩⟩
+  · exact congrArg (fun t ↦ OrderDual.toDual t.features)
+      (hv (hmem c) (hmem d) ((hexp c).trans (hcd.trans (hexp d).symm)))
+  · have hf : (r c).features = (r d).features := hcd
+    rw [← hexp c, ← hexp d]
+    exact hco _ (hmem c) _ (hmem d)
+      ⟨applySet_subset_iff.2 hf.ge, applySet_subset_iff.2 hf.le⟩
+
+variable [DecidableLE P] {α : Type*} [LinearOrder α] {g : P → α}
+
+open Classical in
+/-- A paradigm of finitely many forms with the fibres of a kernel operator on contexts is realized,
+under any score strictly monotone in the specification, by the rules that specify each form for the
+least context showing it. -/
+theorem exists_realize_eq (hg : StrictMono g) (hp : (Set.range p).Finite)
+    (k : ClosureOperator Pᵒᵈ) (hk : ∀ c d, p c = p d ↔ k (.toDual c) = k (.toDual d)) :
+    ∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧ v.Coherent applySet ∧
+      (∀ c, v.IsPaninian applySet c) ∧ ∀ c, v.realize (g ∘ features) c = some (p c) := by
+  rcases isEmpty_or_nonempty P with hP | hP
+  · exact ⟨[], by simp [RuleSet.Antihomophonous, Set.InjOn], by simp [RuleSet.Coherent],
+      fun c ↦ isEmptyElim c, fun c ↦ isEmptyElim c⟩
+  let κ : P → P := fun c ↦ (k (.toDual c)).ofDual
+  have hκ (c d : P) : p c = p d ↔ κ c = κ d :=
+    (hk c d).trans ⟨congrArg OrderDual.ofDual, congrArg OrderDual.toDual⟩
+  have hκle (c : P) : κ c ≤ c := k.le_closure (.toDual c)
+  have hκmono {c d : P} (h : κ d ≤ c) : κ d ≤ κ c := by
+    have := k.monotone (OrderDual.toDual_le_toDual.2 h)
+    rwa [show k (.toDual (κ d)) = k (.toDual d) from k.idempotent _] at this
+  let rule : E → SubsetRule P E := fun e ↦ ⟨κ (Function.invFun p e), e⟩
+  have hinv (e : E) (he : e ∈ hp.toFinset.toList) : p (Function.invFun p e) = e :=
+    Function.invFun_eq (by simpa using he)
+  have hmem (c : P) : rule (p c) ∈ hp.toFinset.toList.map rule :=
+    List.mem_map.2 ⟨p c, by simp, rfl⟩
+  have hfeat (c : P) : (rule (p c)).features = κ c := (hκ _ _).1 (Function.invFun_eq ⟨c, rfl⟩)
+  refine ⟨hp.toFinset.toList.map rule, ?_, ?_, fun c w hw u hu ↦ ?_, fun c ↦ ?_⟩
+  · rintro _ hr _ hs h
+    obtain ⟨e, -, rfl⟩ := List.mem_map.1 hr
+    obtain ⟨e', -, rfl⟩ := List.mem_map.1 hs
+    exact congrArg rule h
+  · rintro _ hr _ hs ⟨h₁, h₂⟩
+    obtain ⟨e, he, rfl⟩ := List.mem_map.1 hr
+    obtain ⟨e', he', rfl⟩ := List.mem_map.1 hs
+    have := (hκ _ _).2 ((applySet_subset_iff.1 h₂).antisymm (applySet_subset_iff.1 h₁))
+    rwa [hinv e he, hinv e' he'] at this
+  · have key (t : SubsetRule P E) (ht : RuleSet.IsElsewhereWinner (hp.toFinset.toList.map rule) applySet c t) :
+        t.features = κ c := by
+      obtain ⟨e, -, rfl⟩ := List.mem_map.1 ht.prop.1
+      refine (hκmono ht.prop.2).antisymm ?_
+      have := ht.le_of_le ⟨hmem c, (hfeat c).trans_le (hκle c)⟩
+        (applySet_subset_iff.2 ((hκmono ht.prop.2).trans (hfeat c).ge))
+      exact (hfeat c).ge.trans (applySet_subset_iff.1 this)
+    exact applySet_subset_iff.2 ((key u hu).trans (key w hw).symm).le
+  · refine RuleSet.realize_eq_of_forall_le (hmem c) ((hfeat c).trans_le (hκle c))
+      (fun s hs hsc ↦ ?_) fun s hs hsc hgs ↦ ?_
+    · obtain ⟨e, -, rfl⟩ := List.mem_map.1 hs
+      exact hg.monotone ((hκmono hsc).trans (hfeat c).ge)
+    · obtain ⟨e, he, rfl⟩ := List.mem_map.1 hs
+      have hle : κ (Function.invFun p e) ≤ κ c := hκmono hsc
+      have : κ (Function.invFun p e) = κ c :=
+        hle.eq_of_not_lt fun hlt ↦ (hg hlt).ne (hgs.trans (congrArg g (hfeat c)))
+      exact (hinv e he).symm.trans ((hκ _ _).2 this)
+
+omit [DecidableLE P] in
+/-- **Generability.** A paradigm of finitely many forms is the paradigm of a Pāṇinian rule set
+under inclusion of contexts exactly when it has the fibres of a kernel operator on contexts: each
+form has a least context, and the least contexts below a context lie below the least context of its
+form. -/
+theorem exists_realizes_iff (hp : (Set.range p).Finite) :
+    (∃ v : RuleSet (SubsetRule P E), v.Antihomophonous ∧ v.Coherent applySet ∧
+        (∀ c, v.IsPaninian applySet c) ∧ ∀ c, v.Realizes applySet c (p c)) ↔
+      ∃ k : ClosureOperator Pᵒᵈ, ∀ c d, p c = p d ↔ k (.toDual c) = k (.toDual d) := by
+  refine ⟨fun ⟨v, hv, hco, hP, h⟩ ↦ exists_closureOperator_of_realizes hv hco hP h,
+    fun ⟨k, hk⟩ ↦ ?_⟩
+  classical
+  have hlin : StrictMono (toLinearExtension : P → LinearExtension P) := fun a b hab ↦
+    lt_of_le_of_ne (toLinearExtension.monotone hab.le) fun h ↦ hab.ne h
+  obtain ⟨v, hv, hco, hP, h⟩ := exists_realize_eq hlin hp k hk
+  exact ⟨v, hv, hco, hP, fun c ↦ RuleSet.realize_realizes
+    (fun _ _ _ _ hlt ↦ hlin (applySet_ssubset_iff.1 hlt)) (h c)⟩
+
+end Generable
 
 /-- The number of features a rule is specified for, the score of the competition in which "only
 the rule specified for the greatest number of features applies" ([christopoulos-zompi-2023]'s
