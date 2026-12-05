@@ -183,6 +183,16 @@ theorem AffectednessDegree.holds_antitone : Antitone (AffectednessDegree.Holds �
     | exact NonQuantizedChange.potentialChange
     | exact fun ⟨_, hq⟩ ↦ hq.nonQuantizedChange.potentialChange
 
+/-- The conditions of the degrees, as a monotone map into the propositions under reverse
+entailment. -/
+def AffectednessDegree.holdsOrderHom : AffectednessDegree →o Propᵒᵈ :=
+  ⟨OrderDual.toDual ∘ AffectednessDegree.Holds θ R φ,
+    (AffectednessDegree.holds_antitone θ R φ).dual_right⟩
+
+@[simp] theorem AffectednessDegree.holdsOrderHom_apply (d : AffectednessDegree) :
+    AffectednessDegree.holdsOrderHom θ R φ d = OrderDual.toDual (d.Holds θ R φ) :=
+  rfl
+
 variable {θ R φ} in
 theorem AffectednessDegree.Holds.of_le {ψ : α → β → Prop} (h : φ ≤ ψ) :
     ∀ {d}, AffectednessDegree.Holds θ R ψ d → AffectednessDegree.Holds θ R φ d
@@ -216,6 +226,16 @@ variable (θ R) in
 /-- A predicate that entails another has at least its entailments. -/
 theorem affectednessRole_antitone : Antitone (affectednessRole θ R) :=
   fun _ _ h _ ↦ AffectednessDegree.Holds.of_le h
+
+variable (θ R) in
+/-- The role of a predicate, as a monotone map from predicates under entailment into the sets of
+entailments under reverse inclusion. -/
+def affectednessRoleOrderHom : (α → β → Prop) →o (LowerSet AffectednessEntailment)ᵒᵈ :=
+  ⟨OrderDual.toDual ∘ affectednessRole θ R, (affectednessRole_antitone θ R).dual_right⟩
+
+@[simp] theorem affectednessRoleOrderHom_apply :
+    affectednessRoleOrderHom θ R φ = OrderDual.toDual (affectednessRole θ R φ) :=
+  rfl
 
 theorem affectednessRole_eq_entailments_iff {d : AffectednessDegree} :
     affectednessRole θ R φ = d.entailments ↔
