@@ -12,7 +12,8 @@ public import Linglib.Languages.English.Verbs.Ditransitive
 /-!
 # The English verb inventory
 
-This file collects every English verb entry into one list, in the order of the class files, and
+This file collects every English verb entry into one list, in the order of the class files,
+tabulates the Levin class of the entries whose sense has been classified, and
 defines the two voices, the active and the periphrastic passive, the auxiliary *be* with the
 past participle, the patient the subject and the agent demoted to an optional *by*-phrase.
 
@@ -80,6 +81,26 @@ example :
       run.realize .presentParticiple = "running" ∧ sleep.realize .pastParticiple = "slept" ∧
       have_caus.realize .thirdSg = "has" ∧ go.realize .thirdSg = "goes" := by
   decide
+
+/-! ### Levin classes -/
+
+/-- The [levin-1993] class of the sense an entry is, for the entries where it has been stated. An
+entry with no row is assigned no class, whatever classes the catalogue lists its spelling in. -/
+def levinClasses : List (Verb × LevinClass) :=
+  [(stop, .begin), (start, .begin), (go, .inherentlyDirectedMotion),
+   (put, .put), (set_, .put), (kill, .murder),
+   (break_, .break_), (destroy, .destroy), (melt, .otherChangeOfState),
+   (affect, .amuse), (change, .turn), (hurt, .hurt),
+   (restore, .contribute), (flood, .otherChangeOfState), (lift, .putDirection),
+   (shut, .otherChangeOfState), (close, .otherChangeOfState), (dry, .otherChangeOfState),
+   (slow, .otherChangeOfState), (turn, .turn), (open_, .otherChangeOfState),
+   (cool, .otherChangeOfState), (mix, .mix), (blink, .wink),
+   (worry_eventive, .amuse), (worry_stative, .amuse)]
+
+/-- A row states a class that lists the entry's verb. -/
+theorem mem_classes_of_mem_levinClasses :
+    ∀ p ∈ levinClasses, ∃ e ∈ p.1.levin, p.2 ∈ e.classes := by
+  decide +kernel
 
 /-! ### Voice -/
 

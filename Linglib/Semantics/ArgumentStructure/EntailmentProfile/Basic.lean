@@ -9,12 +9,15 @@ public import Mathlib.Tactic.DeriveFintype
 
 An `EntailmentProfile` is the set of Dowty's ten proto-role entailments a verb imposes on one of
 its arguments. Proto-Agent and Proto-Patient are cluster concepts: each is a set of five
-entailments, and an argument's agenthood and patienthood are the parts of its profile that fall in
-each cluster, `protoAgent` and `protoPatient`. The entailments are ordered by entailment, volition
-entailing sentience, and a profile is well formed when it is closed under entailment, a lower set.
+entailments, the two sets are complementary, and an argument's agenthood and patienthood are the
+parts of its profile that fall in each, `p ∩ agentCluster` and `p ∩ patientCluster`. The
+entailments are ordered by entailment, volition entailing sentience, and a profile is well formed
+when it is closed under entailment, a lower set.
 
 ## Main definitions
 
+* `ProtoRoleFeature`: the ten entailments, ordered by entailment.
+* `ProtoRoleFeature.agentCluster`, `ProtoRoleFeature.patientCluster`: the two proto-roles.
 * `EntailmentProfile`: the entailments a verb imposes on an argument.
 * `EntailmentProfile.protoAgent`, `EntailmentProfile.protoPatient`: its parts in the two
   clusters.
@@ -22,15 +25,20 @@ entailing sentience, and a profile is well formed when it is closed under entail
 
 ## Main results
 
+* `ProtoRoleFeature.isCompl_agentCluster_patientCluster`: every entailment belongs to exactly one
+  proto-role.
+* `EntailmentProfile.protoAgent_union_protoPatient`: a profile is the disjoint union of its two
+  parts.
 * `EntailmentProfile.isLowerSet_iff`: a profile is closed under entailment iff it imposes sentience
   wherever it imposes volition.
 
 ## Implementation notes
 
-Since profiles are sets, `p ⊆ q` is entailment inclusion and `p ∪ q` imposes both profiles'
-entailments, Reinhart and Siloni's role bundling. Dowty's argument selection principle is
-`EntailmentProfile.Outranks`, the traditional labels are `ThetaRole`, the class templates are
-`RoleList`, and the projection to Grimm's agentivity lattice is `EntailmentProfile.toAgentivity`.
+A profile is a finite set and not a lower set of the entailment order, because the classes of
+profiles a role label names are intervals of sets whose bounds, such as the set holding volition
+alone, are not closed under entailment. Since profiles are sets, `p ⊆ q` is entailment inclusion
+and `p ∪ q` imposes both profiles' entailments, Reinhart and Siloni's role bundling; the two parts
+of a profile commute with it.
 
 ## References
 
@@ -43,7 +51,7 @@ entailments, Reinhart and Siloni's role bundling. Dowty's argument selection pri
 
 namespace ArgumentStructure
 
-/-- The ten entailments defining the proto-roles ([dowty-1991] pp.572–573): the first five are
+/-- The ten entailments defining the proto-roles ([dowty-1991] p. 572): the first five are
 Proto-Agent, the last five Proto-Patient. -/
 inductive ProtoRoleFeature where
   /-- Volitional involvement in the event. -/
@@ -69,8 +77,8 @@ inductive ProtoRoleFeature where
   deriving DecidableEq, Repr, Fintype
 
 /-- One entailment is below another when an argument with the second has the first: volition
-entails sentience, since only sentient entities act volitionally ([dowty-1991] p.607,
-[levin-2019] §2.1), and the other entailments are independent. -/
+entails sentience, since only sentient entities act volitionally ([dowty-1991] p. 607,
+[levin-2019]), and the other entailments are independent. -/
 instance : PartialOrder ProtoRoleFeature where
   le a b := a = b ∨ a = .sentience ∧ b = .volition
   le_refl _ := .inl rfl
@@ -98,11 +106,9 @@ def agentCluster : Finset ProtoRoleFeature :=
 def patientCluster : Finset ProtoRoleFeature :=
   {.changeOfState, .incrementalTheme, .causallyAffected, .stationary, .dependentExistence}
 
-theorem disjoint_agentCluster_patientCluster : Disjoint agentCluster patientCluster := by
-  decide
-
-theorem agentCluster_union_patientCluster : agentCluster ∪ patientCluster = Finset.univ := by
-  decide
+/-- Every entailment belongs to exactly one of the two proto-roles. -/
+theorem isCompl_agentCluster_patientCluster : IsCompl agentCluster patientCluster :=
+  ⟨by decide, codisjoint_iff.2 (by decide)⟩
 
 end ProtoRoleFeature
 
@@ -119,7 +125,9 @@ instance : Repr EntailmentProfile where
 
 namespace EntailmentProfile
 
-variable {p q : EntailmentProfile}
+variable {p q : EntailmentProfile} {f : ProtoRoleFeature}
+
+/-! ### The two parts of a profile -/
 
 /-- The Proto-Agent entailments of a profile. -/
 def protoAgent (p : EntailmentProfile) : Finset ProtoRoleFeature := p ∩ agentCluster
@@ -127,9 +135,35 @@ def protoAgent (p : EntailmentProfile) : Finset ProtoRoleFeature := p ∩ agentC
 /-- The Proto-Patient entailments of a profile. -/
 def protoPatient (p : EntailmentProfile) : Finset ProtoRoleFeature := p ∩ patientCluster
 
+@[simp] theorem mem_protoAgent : f ∈ p.protoAgent ↔ f ∈ p ∧ f ∈ agentCluster := Finset.mem_inter
+
+@[simp] theorem mem_protoPatient : f ∈ p.protoPatient ↔ f ∈ p ∧ f ∈ patientCluster :=
+  Finset.mem_inter
+
+theorem protoAgent_union (p q : EntailmentProfile) :
+    (p ∪ q).protoAgent = p.protoAgent ∪ q.protoAgent :=
+  Finset.union_inter_distrib_right ..
+
+theorem protoPatient_union (p q : EntailmentProfile) :
+    (p ∪ q).protoPatient = p.protoPatient ∪ q.protoPatient :=
+  Finset.union_inter_distrib_right ..
+
 theorem protoAgent_mono : Monotone protoAgent := fun _ _ h ↦ Finset.inter_subset_inter_right h
 
 theorem protoPatient_mono : Monotone protoPatient := fun _ _ h ↦ Finset.inter_subset_inter_right h
+
+theorem disjoint_protoAgent_protoPatient (p : EntailmentProfile) :
+    Disjoint p.protoAgent p.protoPatient :=
+  isCompl_agentCluster_patientCluster.disjoint.mono Finset.inter_subset_right
+    Finset.inter_subset_right
+
+/-- A profile is the union of its Proto-Agent and its Proto-Patient entailments. -/
+theorem protoAgent_union_protoPatient (p : EntailmentProfile) :
+    p.protoAgent ∪ p.protoPatient = p := by
+  rw [protoAgent, protoPatient, ← Finset.inter_union_distrib_left,
+    isCompl_agentCluster_patientCluster.sup_eq_top, Finset.top_eq_univ, Finset.inter_univ]
+
+/-! ### Complex roles -/
 
 /-- The profile imposes entailments from both proto-role clusters, [reinhart-siloni-2005]'s
 complex role. -/
@@ -143,11 +177,7 @@ theorem isComplexRole_union (ha : p.protoAgent.Nonempty) (hp : q.protoPatient.No
   ⟨ha.mono (protoAgent_mono Finset.subset_union_left),
     hp.mono (protoPatient_mono Finset.subset_union_right)⟩
 
-end EntailmentProfile
-
 /-! ### Well-formedness -/
-
-namespace EntailmentProfile
 
 /-- A profile is closed under entailment exactly when it imposes sentience wherever it imposes
 volition. -/

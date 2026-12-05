@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Syntax.Category.Verb.Basic
-public import Linglib.Semantics.ArgumentStructure.RoleList
+public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 
 /-!
 # Chuj verbs

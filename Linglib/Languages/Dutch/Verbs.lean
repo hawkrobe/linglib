@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.ArgumentStructure.AuxiliarySelection
+public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 
 /-!

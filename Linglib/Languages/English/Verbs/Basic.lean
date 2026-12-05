@@ -21,9 +21,9 @@ on its root where no form is listed, and `Verb.realize` their spelling by the ru
 that the studies reach for first, *sleep*, *kick*, *give* and the like, and a few verbs of
 consumption and creation; the other classes are in the sibling files and `Verbs/Inventory.lean`
 lists them all. A citation form with several entries is a polysemous lexeme told apart by
-`senseTag`. An entry names the record of its verb in Levin's catalogue (`levin`), and its classes
-are those of the record less the classes that list the verb in a sense the entry is not
-(`levinExcluded`).
+`senseTag`. An entry names the record of its verb in Levin's catalogue (`levin`), which lists every
+class the spelling belongs to in any sense and assigns the entry none of them; the class of the
+sense an entry is, where one is stated, is a row of the table in `Verbs/Inventory.lean`.
 
 ## References
 
@@ -61,22 +61,11 @@ structure Verb extends _root_.Verb where
   /-- A base of more than one syllable doubles its final consonant letter before *-ed* and
   *-ing*, as one stressed on its last syllable does, *regretted* against *visited*. -/
   doubling : Bool := false
-  /-- The record of the verb in the [levin-1993] catalogue, or `none` for a verb the catalogue
-  does not list. Every entry states it, so a listed verb is not left out by omission. -/
+  /-- The record of the verb's spelling in the [levin-1993] catalogue, or `none` for a verb the
+  catalogue does not list. Every entry states it, so a listed verb is not left out by omission;
+  it lists the classes of every sense of the spelling and assigns the entry none of them. -/
   levin : Option (Data.VerbClasses.IndexEntry LevinClass)
-  /-- The [levin-1993] classes that list the verb in a sense this entry is not. -/
-  levinExcluded : Finset LevinClass := ∅
   deriving BEq
-
-/-- The [levin-1993] classes of an entry: those whose member lists carry its verb, less those that
-list it in a sense the entry is not. A verb Levin cross-lists has every class, and a study chooses a
-sense by membership. -/
-def Verb.levinClasses (v : Verb) : Finset LevinClass :=
-  (v.levin.map (·.classes.toFinset)).getD ∅ \ v.levinExcluded
-
-@[simp] theorem Verb.mem_levinClasses {v : Verb} {c : LevinClass} :
-    c ∈ v.levinClasses ↔ (∃ e ∈ v.levin, c ∈ e.classes) ∧ c ∉ v.levinExcluded := by
-  cases h : v.levin <;> simp [Verb.levinClasses, h]
 
 /-- The inflectional cells of an entry. -/
 inductive Verb.Cell where
@@ -173,7 +162,6 @@ def go : Verb where
   past := "went"
   pastPart := "gone"
   valency := .ofFrame ArgumentFrame.intransitive
-  levinExcluded := {LevinClass.meander}
 
 /-- In *run into the room* the spatial function *into* marks, the goal in the interior, makes a
 verb of manner of motion directed, while *run in the house* leaves it as it is, and
@@ -338,7 +326,6 @@ among the verbs of entity-specific modes of being, a different sense. -/
 def smoke : Verb where
   morphs := [.root "smoke"]
   levin := some Levin1993.Index.smoke
-  levinExcluded := {LevinClass.entitySpecificModeOfBeing}
   valency := .ofFrames [ArgumentFrame.np, ArgumentFrame.objectDrop {.indef}]
 
 /-! ### Other -/

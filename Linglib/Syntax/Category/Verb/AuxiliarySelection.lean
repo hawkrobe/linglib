@@ -11,26 +11,20 @@ public import Linglib.Syntax.Category.Verb.Basic
 # Perfect-auxiliary selection (be/have)
 
 Many Romance and Germanic languages form the perfect with either *be* or *have*, and the choice
-tracks split intransitivity. The binary account, Burzio's for Italian, has unaccusatives and
-reflexives take *be* (Italian *è arrivato*, French *est arrivé*) and unergatives and transitives
-*have* (Italian *ha mangiato*); German and Dutch reflexives take *have* (Sorace §1). Sorace
-refines the intransitives into the Auxiliary Selection
-Hierarchy, a chain of seven aspectual and thematic verb types along which the preference for
-*be* falls: the verbs at the two ends choose their auxiliary categorically and in every language,
-the verbs between them vary, and each language draws its cutoff between *be* and *have* at its
-own point. The inflectional typology of auxiliary verb constructions is in
+tracks split intransitivity. Sorace's Auxiliary Selection Hierarchy is a chain of seven aspectual
+and thematic types of intransitive verb along which the preference for *be* falls: the verbs at
+the two ends choose their auxiliary categorically and in every language, the verbs between them
+vary, and each language draws its cutoff between *be* and *have* at its own point. The
+inflectional typology of auxiliary verb constructions is in
 `Studies/Anderson2006a.lean`.
 
 ## Main definitions
 
-* `TransitivityClass` and its `selection`, `canonicalSelection` and `SelectsBe`: the binary
-  account.
 * `AuxiliarySelectionHierarchy`: the verb types of the Auxiliary Selection Hierarchy, a bounded
   linear order with the type most consistent in taking *be* at the bottom.
 
 ## References
 
-* [burzio-1986]
 * [sorace-2000]
 * [levin-hovav-1995]
 -/
@@ -38,43 +32,6 @@ own point. The inflectional typology of auxiliary verb constructions is in
 @[expose] public section
 
 namespace ArgumentStructure
-
-/-- Transitivity class relevant to auxiliary selection. -/
-inductive TransitivityClass where
-  /-- The subject is the theme, as of *arrive*, *fall* and *die*. -/
-  | unaccusative
-  /-- The subject is an agent and there is no object, as with *run* and *laugh*. -/
-  | unergative
-  /-- The subject is an agent and the object a theme, as with *eat* and *build*. -/
-  | transitive
-  /-- A reflexive clitic, which selects *be* in Romance and *have* in
-      German. -/
-  | reflexive
-  deriving DecidableEq, Repr, Fintype
-
-namespace TransitivityClass
-
-/-- In the binary account of auxiliary selection, given the auxiliary of reflexives,
-unaccusatives select *be*, unergatives and transitives *have*, and reflexives are the locus of
-variation, *be* in Romance and *have* in German ([burzio-1986] for the Italian
-generalization). -/
-def selection (refl : Verb.PerfectAuxiliary) : TransitivityClass → Verb.PerfectAuxiliary
-  | unaccusative => .be
-  | reflexive    => refl
-  | unergative   => .have
-  | transitive   => .have
-
-/-- Canonical (Romance) auxiliary selection gives reflexives *be*. -/
-def canonicalSelection : TransitivityClass → Verb.PerfectAuxiliary := selection .be
-
-/-- Does this transitivity class canonically select *be*? -/
-def SelectsBe (c : TransitivityClass) : Prop :=
-  c.canonicalSelection = .be
-
-instance : DecidablePred SelectsBe := fun c =>
-  inferInstanceAs (Decidable (c.canonicalSelection = .be))
-
-end TransitivityClass
 
 /-- The Auxiliary Selection Hierarchy ([sorace-2000], Table 1) orders the aspectual and thematic
 types of monadic intransitive verbs from the type most consistent in taking *be* to the type most

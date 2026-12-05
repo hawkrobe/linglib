@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Languages.English.Verbs.Basic
+public import Linglib.Languages.English.Adjectives
 
 /-!
 # English verbs by Levin class
@@ -84,7 +85,7 @@ def clean : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_spatialPP, [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
-  gradability := some { dimension := .cleanliness }
+  gradability := Adjectives.clean.gradability
 
 /-- "steal" — Levin 10.5 Steal verbs. -/
 def steal : Verb where
@@ -387,14 +388,12 @@ def hiccup : Verb where
 
 /-- "blink" — a semelfactive, a single instantaneous eye movement by [smith-1997]'s
     characterization of the class. Levin lists *blink (eye)* among the wink verbs (§40.3.1)
-    and *blink* among the light-emission verbs (§43.1); this entry is the eye movement, a
-    class the library does not name. -/
+    and *blink* among the light-emission verbs (§43.1); this entry is the eye movement. -/
 def blink : Verb where
   morphs := [.root "blink"]
   levin := some Levin1993.Index.blink
   valency := .ofFrames
     [ArgumentFrame.intransitive, ArgumentFrame.np, ArgumentFrame.objectDrop {.bodyPart}]
-  levinExcluded := {LevinClass.lightEmission}
 
 /-- "knock" — Levin 18.1 Hit verbs (intransitive use).
     Semelfactive: single percussive contact event, [smith-1997]'s standard

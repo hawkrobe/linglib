@@ -41,7 +41,6 @@ def make : Verb where
   past := "made"
   valency := .ofFrame ArgumentFrame.smallClause.withObject (controller := some 1)
   implicative := ⟨.some .positive, none⟩
-  levinExcluded := {LevinClass.build, .dub}
 
 /-- *let* is the permissive causative, *let him leave*. -/
 def let_ : Verb where
@@ -69,7 +68,6 @@ def get_caus : Verb where
   pastPart := "gotten"
   valency := .ofFrame toInfinitive.withObject (controller := some 1)
   senseTag := .causative
-  levinExcluded := {LevinClass.get}
 
 /-- *force* takes an object and an infinitive, *force him to leave*. -/
 def force : Verb where
