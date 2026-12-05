@@ -2,6 +2,7 @@ module
 
 public import Linglib.Core.Order.Minimals
 public import Linglib.Semantics.Events.Precedence
+public import Linglib.Semantics.Events.Trajectory
 public import Linglib.Semantics.Mereology.Relation
 public import Mathlib.Order.Comparable
 
@@ -174,13 +175,39 @@ theorem isTelic_runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]
     IsTelic (Precedes τ) {e | τ e = I} :=
   isTelic_of_runTime_eq hτ fun _ _ he he' _ ↦ he'.trans he.symm
 
-/-- Along an injective trajectory `γ` of times, a predicate that fixes where its events start and
-where they end is telic, as *walk from the university to the capitol* is. -/
+/-- Along an injective trajectory `γ` of times, a predicate that fixes the source and the goal of
+its events is telic, as *walk from the university to the capitol* is. -/
 theorem isTelic_of_injective [PartialOrder β] {T G : Type*} [LinearOrder T]
     {τ : β → NonemptyInterval T} (hτ : Monotone τ) {γ : T → G} (hγ : Function.Injective γ)
-    (u v : G) : IsTelic (Precedes τ) {e | γ (τ e).fst = u ∧ γ (τ e).snd = v} :=
+    (u v : G) : IsTelic (Precedes τ) {e | source τ γ e = u ∧ goal τ γ e = v} :=
   isTelic_of_runTime_eq hτ fun _ _ he he' _ ↦
-    NonemptyInterval.ext (Prod.ext (hγ (he'.1.trans he.1.symm)) (hγ (he'.2.trans he.2.symm)))
+    runTime_eq_of_source_eq_of_goal_eq hγ (he'.1.trans he.1.symm) (he'.2.trans he.2.symm)
+
+/-- When an event has a part at each of its times, a part of an event of a telic predicate that
+the predicate also applies to has the run time of the event: a shorter part would precede or
+follow the part at a time it leaves out. -/
+theorem IsTelic.runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]
+    {τ : β → NonemptyInterval T} (hτ : Monotone τ)
+    (hpt : ∀ e, ∀ t ∈ τ e, ∃ e'' ≤ e, τ e'' = NonemptyInterval.pure t) {s : Set β}
+    (h : IsTelic (Precedes τ) s) {e e' : β} (he : e ∈ s) (he' : e' ∈ s) (hle : e' ≤ e) :
+    τ e' = τ e := by
+  have hi := isTelic_iff.mp h he he' hle
+  have hsub := NonemptyInterval.le_def.1 (hτ hle)
+  refine NonemptyInterval.ext (Prod.ext (hsub.1.antisymm' (not_lt.1 fun hlt ↦ ?_))
+    (hsub.2.antisymm (not_lt.1 fun hlt ↦ ?_)))
+  · obtain ⟨e'', h'', ht⟩ := hpt e (τ e).fst ⟨le_rfl, (τ e).fst_le_snd⟩
+    exact (hi h'').left (show (τ e'').snd < (τ e').fst by rwa [ht])
+  · obtain ⟨e'', h'', ht⟩ := hpt e (τ e).snd ⟨(τ e).fst_le_snd, le_rfl⟩
+    exact (hi h'').right (show (τ e').snd < (τ e'').fst by rwa [ht])
+
+/-- When an event has a part at each of its times, a predicate is telic under precedence of run
+times if and only if the parts of its events that it also applies to have the run times of those
+events. -/
+theorem isTelic_precedes_iff [PartialOrder β] {T : Type*} [LinearOrder T]
+    {τ : β → NonemptyInterval T} (hτ : Monotone τ)
+    (hpt : ∀ e, ∀ t ∈ τ e, ∃ e'' ≤ e, τ e'' = NonemptyInterval.pure t) {s : Set β} :
+    IsTelic (Precedes τ) s ↔ ∀ ⦃e e'⦄, e ∈ s → e' ∈ s → e' ≤ e → τ e' = τ e :=
+  ⟨fun h _ _ he he' hle ↦ h.runTime_eq hτ hpt he he' hle, isTelic_of_runTime_eq hτ⟩
 
 end Precedence
 

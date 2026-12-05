@@ -35,8 +35,8 @@ some goal is not, since an initial part of a rise that has already risen is itse
   papers define telicity differently, as a bounded difference value and as a predicate that
   describes no proper part of its events.
 * Telicity is stated of one theme on one scale, with the parts of an event ordered by their run
-  times. The atelicity of a change to some goal takes the parts as given: an initial part that has
-  risen and a later part that follows it.
+  times. The atelicity of a change to some goal assumes that an event has a part at each of its
+  times.
 
 ## TODO
 
@@ -74,7 +74,7 @@ variable [LinearOrder D]
 `b` on the scale `s` and ends it at the higher goal `g`, the result relation of (48). -/
 def Result (τ : E → NonemptyInterval T) (m : S → α → T → D) (b : D) (x : α) (s : S) (g : D)
     (e : E) : Prop :=
-  m s x (τ e).fst = b ∧ b < g ∧ m s x (τ e).snd = g
+  Event.source τ (m s x) e = b ∧ b < g ∧ Event.goal τ (m s x) e = g
 
 variable {m : S → α → T → D} {b : D} {θ : α → S → E → Prop} {φ : α → E → Prop}
 
@@ -82,7 +82,7 @@ variable {m : S → α → T → D} {b : D} {θ : α → S → E → Prop} {φ :
 theorem exists_lt_of_nonQuantizedChange (h : NonQuantizedChange θ (Result τ m b) φ) {x : α}
     {e : E} (hx : φ x e) : ∃ s, θ x s e ∧ m s x (τ e).fst < m s x (τ e).snd :=
   let ⟨s, hs, _, h₁, h₂, h₃⟩ := h x e hx
-  ⟨s, hs, h₁ ▸ h₃ ▸ h₂⟩
+  ⟨s, hs, (h₁.trans_lt h₂).trans_eq h₃.symm⟩
 
 theorem snd_eq_of_quantizedChange {s₀ : S} {g : D} (hθ : ∀ x s e, θ x s e → s = s₀)
     (h : QuantizedChange θ (Result τ m b) φ g) {x : α} {e : E} (hx : φ x e) :
@@ -111,14 +111,17 @@ theorem isTelic_result [PartialOrder E] (hτ : Monotone τ) {x : α} {s : S}
     Aspect.IsTelic (Event.Precedes τ) {e | Result τ m b x s g e} :=
   (Aspect.isTelic_of_injective hτ hm b g).subset fun _ h ↦ ⟨h.1, h.2.2⟩
 
-/-- A change to some goal is atelic, the first row of (63) for non-quantized change: when an
-initial part of such an event has already raised the theme and a later part of the event follows
-it, that part is such a change too, as a part of *the ball rolled further* is ((55b)). -/
-theorem not_isTelic_exists_result [PartialOrder E] {x : α} {s : S} {g : D} {e e' e'' : E}
-    (he : Result τ m b x s g e) (h' : e' ≤ e) (hfst : (τ e').fst = (τ e).fst)
-    (hlt : b < m s x (τ e').snd) (h'' : e'' ≤ e) (hp : Event.Precedes τ e' e'') :
+/-- A change to some goal is atelic when events have a part at each of their times, the first row
+of (63) for non-quantized change: a part of a change to one goal that is a change to another goal
+is again a change to some goal, as a part of *the ball rolled further* is ((55b)). -/
+theorem not_isTelic_exists_result [PartialOrder E] (hτ : Monotone τ)
+    (hpt : ∀ e, ∀ t ∈ τ e, ∃ e'' ≤ e, τ e'' = NonemptyInterval.pure t) {x : α} {s : S}
+    {g g' : D} {e e' : E} (he : Result τ m b x s g e) (he' : Result τ m b x s g' e')
+    (hle : e' ≤ e) (hne : g' ≠ g) :
     ¬ Aspect.IsTelic (Event.Precedes τ) {e | ∃ g, Result τ m b x s g e} := fun hT ↦
-  (Aspect.isTelic_iff.mp hT ⟨g, he⟩ ⟨_, hfst ▸ he.1, hlt, rfl⟩ h' h'').right hp
+  have h : Event.goal τ (m s x) e' = Event.goal τ (m s x) e :=
+    congrArg (fun I : NonemptyInterval T ↦ m s x I.snd) (hT.runTime_eq hτ hpt ⟨g, he⟩ ⟨g', he'⟩ hle)
+  hne (he'.2.2.symm.trans (h.trans he.2.2))
 
 -- On the intervals of natural numbers, with the time as the theme's degree, rising from 0 to 2
 -- is telic and rising from 0 is not: the rise over `[0, 1]` is a part of the rise over `[0, 2]`.
@@ -128,9 +131,9 @@ example : Aspect.IsTelic (Event.Precedes id)
 
 example : ¬ Aspect.IsTelic (Event.Precedes id)
     {e : NonemptyInterval ℕ | ∃ g, Result id (fun (_ _ : Unit) t ↦ t) 0 () () g e} :=
-  not_isTelic_exists_result (e := ⟨(0, 2), by decide⟩) (e' := ⟨(0, 1), by decide⟩)
-    (e'' := .pure 2) ⟨rfl, by decide, rfl⟩ (by decide) rfl (by decide) (by decide)
-    (show (1 : ℕ) < 2 by decide)
+  not_isTelic_exists_result monotone_id (fun _ t ht ↦ ⟨.pure t, ht, rfl⟩)
+    (e := ⟨(0, 2), by decide⟩) (e' := ⟨(0, 1), by decide⟩) (g := 2) (g' := 1)
+    ⟨rfl, by decide, rfl⟩ ⟨rfl, by decide, rfl⟩ (by decide) (by decide)
 
 end Result
 
@@ -147,7 +150,7 @@ theorem quantizedChange_iff_describes_measurePhrase {n : D} (hn : 0 < n) :
       ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧
         Describes (m s₀) x (measurePhrase n) (τ e).fst (τ e).snd := by
   refine forall₂_congr fun x e ↦ imp_congr_right fun _ ↦ ?_
-  simp only [Result, exists_eq_left, describes_iff_sub_mem, measurePhrase,
+  simp only [Result, Event.source, Event.goal, exists_eq_left, describes_iff_sub_mem, measurePhrase,
     Comparison.mem_interval, Comparison.rel_eq, lt_add_iff_pos_right, hn, true_and]
   constructor
   · rintro ⟨h₁, h₂⟩
@@ -169,7 +172,7 @@ theorem nonQuantizedChange_iff_describes_someAmount :
         Describes (m s₀) x someAmount (τ e).fst (τ e).snd := by
   refine ⟨fun h x e hx ↦ ?_, nonQuantizedChange_of_describes subset_rfl⟩
   obtain ⟨_, rfl, g, h₁, h₂, h₃⟩ := h x e hx
-  exact ⟨h₁, describes_iff_sub_mem.2 (sub_pos.2 (h₁ ▸ h₃ ▸ h₂))⟩
+  exact ⟨h₁, describes_iff_sub_mem.2 (sub_pos.2 ((h₁.trans_lt h₂).trans_eq h₃.symm))⟩
 
 end HayKennedyLevin
 
@@ -187,7 +190,7 @@ theorem quantizedChange_top_iff_maxStandard [OrderTop D] (hb : b ≠ ⊤) :
       ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧
         (τ e).snd ∈ measureOfChange (m s₀) x (τ e).fst ⁻¹' Set.Ici ⊤ := by
   refine forall₂_congr fun x e ↦ imp_congr_right fun _ ↦ ?_
-  simp only [Result, exists_eq_left, hb.lt_top, true_and]
+  simp only [Result, Event.source, Event.goal, exists_eq_left, hb.lt_top, true_and]
   exact and_congr_right fun h ↦ by rw [preimage_measureOfChange_Ici_top (h ▸ hb)]; simp
 
 -- [kennedy-levin-2008]
@@ -196,8 +199,8 @@ theorem nonQuantizedChange_iff_minStandard :
       ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧
         (τ e).snd ∈ measureOfChange (m s₀) x (τ e).fst ⁻¹' Set.Ioi ⊥ := by
   refine forall₂_congr fun x e ↦ imp_congr_right fun _ ↦ ?_
-  simp only [Result, exists_eq_left, preimage_measureOfChange_Ioi_bot, Set.mem_preimage,
-    Set.mem_Ioi, exists_and_left, exists_eq_right']
+  simp only [Result, Event.source, Event.goal, exists_eq_left, preimage_measureOfChange_Ioi_bot,
+    Set.mem_preimage, Set.mem_Ioi, exists_and_left, exists_eq_right']
   exact and_congr_right fun h ↦ by rw [h]
 
 end KennedyLevin

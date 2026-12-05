@@ -91,11 +91,11 @@ variable {Entity State I E : Type*} [LinearOrder I] {τ : E → NonemptyInterval
 
 /-- (64): `res τ k x e` is the state of `x` at the right boundary of `e`. -/
 def res (τ : E → NonemptyInterval I) (k : Entity → I → State) (x : Entity) (e : E) : State :=
-  k x (τ e).snd
+  Event.goal τ (k x) e
 
 /-- (65): `pre τ k x e` is the state of `x` at the left boundary of `e`. -/
 def pre (τ : E → NonemptyInterval I) (k : Entity → I → State) (x : Entity) (e : E) : State :=
-  k x (τ e).fst
+  Event.source τ (k x) e
 
 /-- (82a): `e` reverses `e'` when `e'` leaves `x` in the state `e` starts from and `e` leaves `x`
 in the state `e'` started from. -/
@@ -109,7 +109,7 @@ theorem reversal_comm : e ~[reversal τ k x] e' ↔ e' ~[reversal τ k x] e := a
 
 theorem pre_eq_res_of_reversal [PartialOrder State] (hk : Monotone (k x))
     (h : e ~[reversal τ k x] e') : pre τ k x e' = res τ k x e' :=
-  (hk (τ e').fst_le_snd).antisymm <| h.1.trans_le <| (hk (τ e).fst_le_snd).trans h.2.le
+  (Event.source_le_goal hk e').antisymm <| h.1.trans_le <| (Event.source_le_goal hk e).trans h.2.le
 
 /-! ### Reversative *un-* -/
 
