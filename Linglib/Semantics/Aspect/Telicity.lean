@@ -124,6 +124,9 @@ theorem isFinalPart_self (h : NoPartPrecedes precedes) (e : β) : IsFinalPart pr
 theorem IsTelic.swap (h : IsTelic precedes s) : IsTelic (Function.swap precedes) s :=
   fun _ _ he he' hle ↦ ⟨h.isFinalPart he he' hle, h.isInitialPart he he' hle⟩
 
+theorem IsTelic.subset {t : Set β} (h : IsTelic precedes s) (hts : t ⊆ s) : IsTelic precedes t :=
+  fun _ _ he he' hle ↦ h (hts he) (hts he') hle
+
 /-- Quantized predicates are telic. -/
 theorem isTelic_of_qua (h : NoPartPrecedes precedes) (hP : QUA s) :
     IsTelic precedes s := fun e e' he he' hle ↦ by

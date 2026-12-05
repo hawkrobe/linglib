@@ -18,9 +18,9 @@ telic reading that Kennedy and Levin derive for a degree achievement on a scale 
 quantized change to the maximum, and the atelic reading a non-quantized change.
 
 Each degree of affectedness is an existential generalization of the one above it, so the
-entailments a predicate has about its theme form one of four sets. These are exactly the four
-contentful thematic roles of patienthood in Beavers's earlier work, [each the entailment set of some
-predicate](##ArgumentStructure.exists_affectednessRole_eq).
+entailments a predicate has about its theme form one of four sets, the four contentful thematic
+roles of patienthood in Beavers's earlier work. A change to a fixed goal is telic and a change to
+some goal is not, since an initial part of a rise that has already risen is itself a rise.
 
 ## Implementation notes
 
@@ -30,16 +30,19 @@ predicate](##ArgumentStructure.exists_affectednessRole_eq).
 * The goal of the measure-phrase reading is `b + n`, fixed only relative to the contextual source,
   whereas Beavers's exemplars of quantized change such as *break* have a lexical goal.
 * Hay, Kennedy and Levin judge *broaden the investigation significantly* telic, since its
-  difference value has a lower bound (`HayKennedyLevin1999.isBounded_significantly`). A
-  lower-bounded change is non-quantized, and the diagnostics of (63) count only quantized change
-  as telic. The two papers define telicity differently, as a bounded difference value and as a
-  predicate that describes no proper part of its events.
+  difference value has a positive lower bound. Any set of positive difference values gives a
+  non-quantized change, and the diagnostics of (63) count only quantized change as telic. The two
+  papers define telicity differently, as a bounded difference value and as a predicate that
+  describes no proper part of its events.
+* Telicity is stated of one theme on one scale, with the parts of an event ordered by their run
+  times. The atelicity of a change to some goal takes the parts as given: an initial part that has
+  risen and a later part that follows it.
 
 ## TODO
 
 * Derive the telicity of quantized change, the first row of (63), from the Figure/Path Relation
-  (53), with scales as Krifka's paths (`Krifka1998.isTelic_sourceGoal`). `isTelic_result` assumes
-  instead that the measure increases strictly with time.
+  (53), with scales as Krifka's paths, on which a movement with a source and a goal is telic. The
+  telicity proved here assumes instead that the theme is at each degree at most once.
 * The remaining diagnostics of (63)–(66) and the result-phrase data of §5.
 
 ## References
@@ -101,14 +104,33 @@ theorem result_iff_enters {x : α} {s : S} {g : D} {e : E} (hm : Monotone (m s x
   exact ⟨fun ⟨h₁, h₂, h₃⟩ ↦ ⟨h₁, h₃, not_le.2 (h₁ ▸ h₂), h₃.ge⟩,
     fun ⟨h₁, h₃, h₂, _⟩ ↦ ⟨h₁, h₁ ▸ not_le.1 h₂, h₃⟩⟩
 
-/-- A change to a fixed goal along a strictly increasing measure is telic: a part of such an event
-that is such a change has its run time. -/
+/-- A change to a fixed goal along an injective measure, such as a strictly increasing one, is
+telic, the first row of (63) for quantized change. -/
 theorem isTelic_result [PartialOrder E] (hτ : Monotone τ) {x : α} {s : S}
-    (hm : StrictMono (m s x)) (g : D) :
+    (hm : (m s x).Injective) (g : D) :
     Aspect.IsTelic (Event.Precedes τ) {e | Result τ m b x s g e} :=
-  Aspect.isTelic_of_runTime_eq hτ fun _ _ he he' _ ↦
-    NonemptyInterval.ext (Prod.ext (hm.injective (he'.1.trans he.1.symm))
-      (hm.injective (he'.2.2.trans he.2.2.symm)))
+  (Aspect.isTelic_of_injective hτ hm b g).subset fun _ h ↦ ⟨h.1, h.2.2⟩
+
+/-- A change to some goal is atelic, the first row of (63) for non-quantized change: when an
+initial part of such an event has already raised the theme and a later part of the event follows
+it, that part is such a change too, as a part of *the ball rolled further* is ((55b)). -/
+theorem not_isTelic_exists_result [PartialOrder E] {x : α} {s : S} {g : D} {e e' e'' : E}
+    (he : Result τ m b x s g e) (h' : e' ≤ e) (hfst : (τ e').fst = (τ e).fst)
+    (hlt : b < m s x (τ e').snd) (h'' : e'' ≤ e) (hp : Event.Precedes τ e' e'') :
+    ¬ Aspect.IsTelic (Event.Precedes τ) {e | ∃ g, Result τ m b x s g e} := fun hT ↦
+  (Aspect.isTelic_iff.mp hT ⟨g, he⟩ ⟨_, hfst ▸ he.1, hlt, rfl⟩ h' h'').right hp
+
+-- On the intervals of natural numbers, with the time as the theme's degree, rising from 0 to 2
+-- is telic and rising from 0 is not: the rise over `[0, 1]` is a part of the rise over `[0, 2]`.
+example : Aspect.IsTelic (Event.Precedes id)
+    {e : NonemptyInterval ℕ | Result id (fun (_ _ : Unit) t ↦ t) 0 () () 2 e} :=
+  isTelic_result monotone_id Function.injective_id 2
+
+example : ¬ Aspect.IsTelic (Event.Precedes id)
+    {e : NonemptyInterval ℕ | ∃ g, Result id (fun (_ _ : Unit) t ↦ t) 0 () () g e} :=
+  not_isTelic_exists_result (e := ⟨(0, 2), by decide⟩) (e' := ⟨(0, 1), by decide⟩)
+    (e'' := .pure 2) ⟨rfl, by decide, rfl⟩ (by decide) rfl (by decide) (by decide)
+    (show (1 : ℕ) < 2 by decide)
 
 end Result
 
@@ -133,19 +155,21 @@ theorem quantizedChange_iff_describes_measurePhrase {n : D} (hn : 0 < n) :
   · rintro ⟨h₁, h₂⟩
     exact ⟨h₁, by rw [← h₂, h₁, add_sub_cancel]⟩
 
+-- A positive difference value gives a non-quantized change, as *significantly* does.
+theorem nonQuantizedChange_of_describes {A : Set D} (hA : A ⊆ someAmount)
+    (h : ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧ Describes (m s₀) x A (τ e).fst (τ e).snd) :
+    NonQuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b) φ := fun x e hx ↦
+  let ⟨h₁, h₂⟩ := h x e hx
+  ⟨s₀, rfl, _, h₁, h₁ ▸ sub_pos.1 (hA (describes_iff_sub_mem.1 h₂)), rfl⟩
+
 -- (58b) [hay-kennedy-levin-1999]
 theorem nonQuantizedChange_iff_describes_someAmount :
     NonQuantizedChange (fun _ s _ ↦ s = s₀) (Result τ m b) φ ↔
       ∀ x e, φ x e → m s₀ x (τ e).fst = b ∧
         Describes (m s₀) x someAmount (τ e).fst (τ e).snd := by
-  refine forall₂_congr fun x e ↦ imp_congr_right fun _ ↦ ?_
-  simp only [Result, exists_eq_left, describes_iff_sub_mem, someAmount,
-    Comparison.mem_interval, Comparison.rel_gt, sub_pos]
-  constructor
-  · rintro ⟨g, h₁, h₂, h₃⟩
-    exact ⟨h₁, by rw [h₁, h₃]; exact h₂⟩
-  · rintro ⟨h₁, h₂⟩
-    exact ⟨_, h₁, h₁ ▸ h₂, rfl⟩
+  refine ⟨fun h x e hx ↦ ?_, nonQuantizedChange_of_describes subset_rfl⟩
+  obtain ⟨_, rfl, g, h₁, h₂, h₃⟩ := h x e hx
+  exact ⟨h₁, describes_iff_sub_mem.2 (sub_pos.2 (h₁ ▸ h₃ ▸ h₂))⟩
 
 end HayKennedyLevin
 
