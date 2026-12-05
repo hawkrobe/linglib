@@ -10,7 +10,7 @@ probability measures, `A ≿ B ↔ ∀ μ ∈ P, μ B ≤ μ A`, iff it satisfie
 cancellation, every set is at least as likely as `∅`, and `∅` is not at least as likely as the
 whole set. Totality is not assumed. Without the last two conditions generalized cancellation
 characterizes the unanimity orders of sets of weightings of the atoms, whose weights may be
-negative.
+negative. The set of measures can be taken finite, one measure for each comparison that fails.
 
 ## Main results
 
@@ -18,8 +18,9 @@ negative.
   refuted by a weighting of the atoms that respects every comparison that holds.
 * `ComparativeProbability.generalizedCancellation_iff_exists_weights`: generalized cancellation
   characterizes the unanimity orders of sets of weightings.
-* `ComparativeProbability.exists_set_measure_iff`: the representation by a set of probability
-  measures.
+* `ComparativeProbability.GeneralizedCancellation.exists_finite_set_measure`: the representation
+  by a finite set of probability measures.
+* `ComparativeProbability.exists_set_measure_iff`: the relations with such a representation.
 
 ## Implementation notes
 
@@ -28,6 +29,10 @@ The separation step is Motzkin's transposition theorem for the integer matrix wi
 `A ≿ B` that fails. A rational solution is the weighting. The alternative is a list of valid
 comparisons, with repetitions, that is balanced against some number of copies of `(B, A)`, from
 which generalized cancellation concludes `A ≿ B`.
+
+Generalized cancellation is stated for families of any length, including none, so it contains
+reflexivity, which [alon-lehrer-2014] assume as a separate axiom; [rios-insua-1992] requires at
+least one premise and obtains reflexivity from `∅ ≿ ∅`.
 
 ## References
 
@@ -133,9 +138,27 @@ theorem GeneralizedCancellation.exists_measure_lt (h : GeneralizedCancellation r
     rw [μ.preimage_ge_iff_real, hm, hm, div_le_div_iff_of_pos_right hσR, Rat.cast_le] at hle
     exact hle.not_gt hlt
 
+/-- Under generalized cancellation, positivity and non-triviality a relation on the subsets of a
+finite set is the unanimity order of a nonempty finite set of probability measures, one refuting
+each comparison that fails. This is Proposition 4 of [rios-insua-1992] (p. 89). -/
+theorem GeneralizedCancellation.exists_finite_set_measure (h : GeneralizedCancellation r)
+    (hpos : ∀ A, r A ∅) (hnt : ¬r ∅ Set.univ) :
+    ∃ P : Set (Measure W), P.Finite ∧ P.Nonempty ∧ (∀ μ ∈ P, IsProbabilityMeasure μ) ∧
+      ∀ A B, r A B ↔ ∀ μ ∈ P, μ B ≤ μ A := by
+  choose f hf using fun p : {p : Set W × Set W // ¬r p.1 p.2} ↦ h.exists_measure_lt hpos p.2
+  refine ⟨Set.range f, Set.finite_range f, ⟨_, Set.mem_range_self ⟨(∅, Set.univ), hnt⟩⟩, ?_,
+    fun A B ↦ ⟨?_, fun hP ↦ ?_⟩⟩
+  · rintro _ ⟨p, rfl⟩
+    exact (hf p).1
+  · rintro hAB _ ⟨p, rfl⟩
+    exact (hf p).2.1 A B hAB
+  · by_contra hAB
+    exact (hP _ (Set.mem_range_self ⟨(A, B), hAB⟩)).not_gt (hf ⟨(A, B), hAB⟩).2.2
+
 /-- A relation on the subsets of a finite set is the unanimity order of a nonempty set of
 probability measures iff it satisfies generalized cancellation, every set is at least as likely
-as `∅`, and `∅` is not at least as likely as the whole set. -/
+as `∅`, and `∅` is not at least as likely as the whole set. This is Theorem 1 of
+[alon-lehrer-2014] (p. 481). -/
 theorem exists_set_measure_iff :
     (∃ P : Set (Measure W), P.Nonempty ∧ (∀ μ ∈ P, IsProbabilityMeasure μ) ∧
         ∀ A B, r A B ↔ ∀ μ ∈ P, μ B ≤ μ A) ↔
@@ -151,13 +174,8 @@ theorem exists_set_measure_iff :
     · have := hprob ν hν
       simpa using (hP ∅ Set.univ).1 h0 ν hν
   · rintro ⟨h, hpos, hnt⟩
-    refine ⟨{μ | IsProbabilityMeasure μ ∧ ∀ X Y, r X Y → μ Y ≤ μ X}, ?_, fun μ hμ ↦ hμ.1,
-      fun A B ↦ ⟨fun hAB μ hμ ↦ hμ.2 A B hAB, fun hP ↦ ?_⟩⟩
-    · obtain ⟨μ, hμ, hle, -⟩ := h.exists_measure_lt hpos hnt
-      exact ⟨μ, hμ, hle⟩
-    · by_contra hAB
-      obtain ⟨μ, hμ, hle, hlt⟩ := h.exists_measure_lt hpos hAB
-      exact (hP μ ⟨hμ, hle⟩).not_gt hlt
+    obtain ⟨P, -, hP⟩ := h.exists_finite_set_measure hpos hnt
+    exact ⟨P, hP⟩
 
 end Fintype
 

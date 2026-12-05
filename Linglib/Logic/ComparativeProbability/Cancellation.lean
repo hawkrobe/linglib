@@ -115,8 +115,9 @@ theorem Cancellation.isQualitativeProbability [IsNontrivial r] [Std.Total r]
 
 /-- **Generalized finite cancellation**: if families `x` and `y` with `x i ≿ y i` for every `i`
 are balanced once `k + 1` copies of `X` are added to the first and of `Y` to the second, then
-`Y ≿ X`. This is the axiom of [rios-insua-1992] and [alon-lehrer-2014] for relations that need not
-be total, as stated in [harrison-trainor-holliday-icard-2016] (p. 160). -/
+`Y ≿ X`. This is property P of [rios-insua-1992] (p. 89) and axiom P4 of [alon-lehrer-2014]
+(p. 480) for relations that need not be total, in the form of
+[harrison-trainor-holliday-icard-2016] (p. 160). -/
 def GeneralizedCancellation (r : Set W → Set W → Prop) : Prop :=
   ∀ (n k : ℕ) (x y : Fin n → Set W) (X Y : Set W),
     ∑ i, (x i).indicator 1 + (k + 1) • X.indicator 1 =
