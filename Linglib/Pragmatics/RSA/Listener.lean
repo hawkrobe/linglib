@@ -293,6 +293,19 @@ theorem listener_real_singleton_div (u : U) (w₁ w₂ : W) :
     simp only [h0, zero_div]
   · exact div_div_div_cancel_right₀ h _ _
 
+/-- Bayes' rule keeps odds ratios: the listener associates an utterance with a state as strongly
+as her speaker associates the state with the utterance. -/
+theorem oddsRatio_listener {u u' : U} {w w' : W} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0) :
+    oddsRatio (fun u w ↦ (listener μ S u).real {w}) u u' w w' =
+      oddsRatio (fun w u ↦ (S w).real {u}) w w' u u' := by
+  rw [listener, Kernel.ofDensity_eq_ofWeights, Kernel.oddsRatio_ofWeights fun _ _ ↦
+    ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _)]
+  simp only [ENNReal.toReal_mul, ← measureReal_def]
+  exact (oddsRatio_mul_right (f := fun u w ↦ (S w).real {u}) (fun w ↦ μ.real {w})
+    (ENNReal.toReal_pos hw (measure_ne_top _ _)).ne'
+    (ENNReal.toReal_pos hw' (measure_ne_top _ _)).ne').trans
+      (oddsRatio_flip (f := fun w u ↦ (S w).real {u}))
+
 /-- The listener prefers the event with the greater prior-weighted production probability, at
 every utterance, heard or not. -/
 theorem listener_real_finset_lt_iff (u : U) (E₁ E₂ : Finset W) :

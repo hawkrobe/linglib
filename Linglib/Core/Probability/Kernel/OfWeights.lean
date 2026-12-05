@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.Kernel.Basic
+public import Linglib.Core.Probability.OddsRatio
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Probability.UniformOn
 
@@ -179,6 +180,20 @@ theorem ofWeights_real_finset (w : α → β → ℝ≥0∞) (a : α) (hw : ∀ 
 theorem ofWeights_real_singleton (w : α → β → ℝ≥0∞) (a : α) (hw : ∀ b, w a b ≠ ∞) (b : β) :
     (ofWeights w a).real {b} = (w a b).toReal / ∑ b', (w a b').toReal := by
   rw [← Finset.coe_singleton, ofWeights_real_finset w a hw, Finset.sum_singleton]
+
+/-- Normalizing the rows keeps the odds ratio: the kernel of finite weights has the odds ratios of
+its weights. -/
+theorem oddsRatio_ofWeights {w : α → β → ℝ≥0∞} (hw : ∀ a b, w a b ≠ ∞) {a a' : α} {b b' : β} :
+    oddsRatio (fun a b ↦ (ofWeights w a).real {b}) a a' b b' =
+      oddsRatio (fun a b ↦ (w a b).toReal) a a' b b' := by
+  have h0 (a : α) (h : ∑ c, (w a c).toReal = 0) (b : β) : (w a b).toReal = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg).1 h b (Finset.mem_univ b)
+  simp only [oddsRatio, ofWeights_real_singleton w _ (hw _)]
+  rcases eq_or_ne (∑ c, (w a c).toReal) 0 with h | h
+  · simp [h0 a h]
+  rcases eq_or_ne (∑ c, (w a' c).toReal) 0 with h' | h'
+  · simp [h0 a' h']
+  rw [div_mul_div_comm, div_mul_div_comm, div_div_div_cancel_right₀ (mul_ne_zero h h')]
 
 /-- With finite weights, the real mass of a decidable event is the total weight of its points over
 the total weight. -/

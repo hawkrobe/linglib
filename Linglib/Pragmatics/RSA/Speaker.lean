@@ -350,6 +350,21 @@ theorem speaker_dirac_real_singleton_div [IsFiniteKernel L] (hα : 0 ≤ α) (h 
     (b := Measure.dirac) (o := w) hα
     (fun _ hw' ↦ Measure.eq_of_dirac_apply_singleton_ne_zero hw' ▸ h) u'
 
+/-- The speaker who knows the state associates a state with an utterance as strongly as her
+listener associates the utterance with the state, to the power of her rationality; the costs
+cancel. -/
+theorem oddsRatio_speaker_dirac [IsFiniteKernel L] (hα : 0 ≤ α) (C : U → ℝ) {w' : W} {u' : U} :
+    oddsRatio (fun w u ↦ (speaker α C L Measure.dirac w).real {u}) w w' u u' =
+      oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α := by
+  rw [speaker_dirac_eq_ofWeights, Kernel.oddsRatio_ofWeights fun _ _ ↦
+    ENNReal.rpow_mul_ofReal_exp_ne_top hα (measure_ne_top _ _) _]
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le,
+    ← ENNReal.toReal_rpow, ← measureReal_def]
+  exact ((oddsRatio_mul_right (f := fun w u ↦ (L u).real {w} ^ α)
+    (fun u ↦ Real.exp (-(α * C u))) (Real.exp_pos _).ne' (Real.exp_pos _).ne').trans
+      (oddsRatio_flip (f := fun u w ↦ (L u).real {w} ^ α))).trans
+        (oddsRatio_rpow (f := fun u w ↦ (L u).real {w}) (fun _ _ ↦ measureReal_nonneg) α)
+
 /-- Of two utterances with listener mass at the state, the speaker prefers the one of greater
 utility, the log of the listener's mass less the cost. -/
 theorem speaker_dirac_real_singleton_lt_iff_log [IsFiniteKernel L] (hα : 0 < α) {u' : U}

@@ -3,51 +3,63 @@ module
 public import Linglib.Pragmatics.RSA.Recursion
 public import Linglib.Pragmatics.BidirectionalOT.DivisionOfLabour
 public import Linglib.Core.Probability.UniformOn
-public import Mathlib.Analysis.Calculus.Deriv.Inv
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.RSA.Literal
 
 /-!
 # Bergen, Levy and Goodman (2016): Pragmatic reasoning through semantic inference
 
-The recursion strengthens *some* toward *some but not all*: at rationality one under a uniform
-prior, [the probability that *some* means *all* is `1 / (2 (n + 1))` at level
-`n`](##scalarListener_some_all), [zero in the limit](##tendsto_scalarListener_some_all) and at no
-level before it. An M-implicature pairs the costlier of two synonymous utterances with the less
-probable meaning: *John has the ability to finish the homework* suggests he will not. In the Horn
-game a cheap and a costly utterance are both true of a frequent and a rare meaning. The Rational
-Speech Act model cannot pair them with meanings: [two utterances its literal listener reads alike
-are read alike at every level of the recursion](##iterate_recurse_short_eq_long), whatever their
-costs. Under lexical uncertainty the speaker uses one of the lexica that refine each utterance's
-meaning, and the listener, unsure which, inverts the speaker of each.
-[She then finds the rare meaning likelier after the costly utterance than after the cheap
-one](##L1_fst_rare_lt), and so associates each form with the meaning of its markedness, [the pairs
-weak bidirection takes to be super-optimal](##setOf_associates_eq_superoptimalSet).
+In the Rational Speech Act model a speaker of rationality `α` chooses an utterance by a softmax of
+the listener's log probability of her meaning, less a cost, and a listener inverts the speaker by
+Bayes' rule; the two alternate from a literal listener, who conditions the prior on the utterance's
+meaning.
+
+With *all* true of one world and *some* of both, a uniform prior and no cost, a listener who gives
+the *all* world probability $p$ after *some* becomes one who gives it $p^α / (2 p^α + 1)$, so the
+reciprocal $r = 1 / p$ becomes $r^α + 2$, starting from $2$. At rationality one it is
+$2 (n + 1)$ at level $n$. When $α ≥ 1$ it grows by at least two a level, so the probability tends
+to zero; when $α < 1$ it stays below $3^{1 / (1 - α)}$ at every level.
+
+In the Horn game a cheap and a costly utterance are both true of a frequent and a rare meaning.
+Two utterances the literal listener reads alike are read alike at every level of the recursion,
+whatever their costs, so the model pairs neither with a meaning. Under lexical uncertainty the
+speaker uses one of the lexica that refine each utterance's meaning, and the listener, unsure
+which, inverts the speaker of each. She then finds the rare meaning likelier after the costly
+utterance than after the cheap one, at every positive rationality. Each further level raises the
+odds ratio of this association to the power `α`: the levels amplify it without bound when
+$α > 1$, and no level strengthens it when $α ≤ 1$. The pairs of a form and a meaning that the
+listener associates are the pairs weak bidirectional optimality takes to be super-optimal, the
+unmarked form with the unmarked meaning and the marked form with the marked one.
 
 ## Implementation notes
 
 The lexica are the nine pairs of refinements of the cheap and the costly utterance, each a
 nonempty set of meanings, under a uniform prior; every lexicon keeps the null utterance true of
-both meanings, so the speaker can always speak. The speaker knows the meaning, the simplification
-of the paper's Section 4.4. The paper simulates the M-implicature at one setting (Figure 6) and
-calls it robust for every rationality above one; here it holds at every positive rationality,
-every prior favouring the frequent meaning and every cost of the null utterance. The implicature
-is stated across utterances, as the rare meaning's probability after the costly utterance against
-its probability after the cheap one, not as the rare meaning's being the likelier one after the
-costly utterance. The proof reduces the listener to the speakers' productions summed over the
-lexica and shows that the ratio of the costly to the cheap utterance's production falls as the
-meaning's prior rises.
+both meanings, so the speaker can always speak. The speaker knows the meaning. The paper simulates
+the Horn game at one setting and reports the same behaviour at every rationality above one. Here
+the first listener's association holds at every positive rationality, every prior favouring the
+frequent meaning and every cost of the null utterance, and rationality one is the threshold for
+its amplification by the further levels. The association is stated across utterances, as the rare
+meaning's probability after the costly utterance against its probability after the cheap one, not
+as the rare meaning's being the likelier one after the costly utterance. The proof reduces the
+listener to the speakers' productions summed over the lexica and shows that the ratio of the
+costly to the cheap utterance's production falls as the meaning's prior rises.
+
+The paper does not mention bidirectional optimality; it relates the Horn game to the division of
+pragmatic labour of [horn-1984], which [blutner-2000] derives. The orders on forms and meanings
+are given by markedness, not computed from the costs and the prior.
 
 ## TODO
 
-* The lexica the paper credits with the effect (p. 20:33), those refining exactly one utterance,
-  do not carry it alone: with only them and the semantic lexicon the inequality reverses at a
+* The lexica the paper credits with the effect, those refining exactly one utterance, do not
+  carry it alone: with only them and the semantic lexicon the inequality reverses at a
   rationality near 0.12 and a prior near 0.62 for the frequent meaning, numerically. A theorem
   should state this.
 * Numerically the ratio also falls with the prior for more meanings and, between the cheapest and
   the costliest, for more synonyms; neither is proved.
-* The ignorance implicature (Section 4.6) and compositional lexical uncertainty (Section 5).
+* An odds ratio that tends to infinity does not by itself make either reading categorical; the
+  limits of the listener's probabilities above rationality one are not proved.
+* The ignorance implicature and compositional lexical uncertainty.
 
 ## References
 
@@ -192,34 +204,77 @@ theorem scalarListener_one_some_all :
     (scalarListener α 1 .some).real {.all} = (1 / 2 : ℝ) ^ α / (2 * (1 / 2 : ℝ) ^ α + 1) := by
   rw [scalarListener_succ_some_all hα 0, scalarListener_zero_some_all]
 
+-- the table in reciprocal form
+theorem inv_scalarListener_succ_some_all :
+    ((scalarListener α (n + 1) .some).real {.all})⁻¹ =
+      ((scalarListener α n .some).real {.all})⁻¹ ^ α + 2 := by
+  have hx := Real.rpow_pos_of_pos (some_all_pos hα n) α
+  rw [scalarListener_succ_some_all hα n, Real.inv_rpow (some_all_pos hα n).le, inv_div, add_div,
+    mul_div_assoc, div_self hx.ne', mul_one, one_div, add_comm]
+
 omit hα in
-/-- At rationality one the probability that *some* means *all* is `1 / (2 * (n + 1))` at recursion
-level `n`. -/
-theorem scalarListener_some_all : (scalarListener 1 n .some).real {.all} = 1 / (2 * (n + 1)) := by
+-- at rationality one the reciprocal grows by two a level
+theorem inv_scalarListener_some_all :
+    ((scalarListener 1 n .some).real {.all})⁻¹ = 2 * (n + 1) := by
   induction n with
-  | zero => simpa using scalarListener_zero_some_all
+  | zero => rw [scalarListener_zero_some_all]; norm_num
   | succ n ih =>
-    rw [scalarListener_succ_some_all one_pos, ih, Real.rpow_one]
+    rw [inv_scalarListener_succ_some_all one_pos, ih, Real.rpow_one]
     push_cast
-    field_simp
     ring
 
-omit hα in
--- the inequality closing the table of (8)–(11), p. 20:16
-theorem scalarListener_succ_some_all_lt :
-    (scalarListener 1 (n + 1) .some).real {.all} < (scalarListener 1 n .some).real {.all} := by
-  rw [scalarListener_some_all, scalarListener_some_all]
-  push_cast
-  exact one_div_lt_one_div_of_lt (by positivity) (by linarith)
+-- the inequality closing the table of (8)–(11), p. 20:16, at a rationality of at least one
+theorem scalarListener_succ_some_all_lt (hα1 : 1 ≤ α) :
+    (scalarListener α (n + 1) .some).real {.all} < (scalarListener α n .some).real {.all} := by
+  refine (inv_lt_inv₀ (some_all_pos hα n) (some_all_pos hα (n + 1))).1 ?_
+  rw [inv_scalarListener_succ_some_all hα n]
+  linarith [Real.self_le_rpow_of_one_le
+    ((one_le_inv₀ (some_all_pos hα n)).2 (some_all_lt_one hα n).le) hα1]
 
-omit hα in
+-- at a rationality of at least one the reciprocal grows by at least two a level
+theorem le_inv_scalarListener_some_all (hα1 : 1 ≤ α) :
+    2 * ((n : ℝ) + 1) ≤ ((scalarListener α n .some).real {.all})⁻¹ := by
+  induction n with
+  | zero => rw [scalarListener_zero_some_all]; norm_num
+  | succ n ih =>
+    have h1 : 1 ≤ ((scalarListener α n .some).real {.all})⁻¹ := by
+      linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]
+    rw [inv_scalarListener_succ_some_all hα n]
+    push_cast
+    linarith [Real.self_le_rpow_of_one_le h1 hα1]
+
 open Filter Topology in
-/-- The specificity implicature is categorical only in the limit: at rationality one the probability
-that *some* means *all* tends to zero with the level, and reaches it at no level. -/
-theorem tendsto_scalarListener_some_all :
-    Tendsto (fun n ↦ (scalarListener 1 n .some).real {.all}) atTop (𝓝 0) := by
-  simp_rw [scalarListener_some_all, one_div, mul_inv]
-  simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2⁻¹ : ℝ)
+/-- The specificity implicature is categorical in the limit at a rationality of at least one: the
+probability that *some* means *all* tends to zero with the level. -/
+theorem tendsto_scalarListener_some_all (hα1 : 1 ≤ α) :
+    Tendsto (fun n ↦ (scalarListener α n .some).real {.all}) atTop (𝓝 0) := by
+  refine squeeze_zero (g := fun n : ℕ ↦ (2 * ((n : ℝ) + 1))⁻¹) (fun _ ↦ measureReal_nonneg)
+    (fun n ↦ ?_) ?_
+  · simpa using inv_anti₀ (by positivity) (le_inv_scalarListener_some_all hα n hα1)
+  · simp_rw [mul_inv]
+    simpa [one_div] using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (2⁻¹ : ℝ)
+
+-- below rationality one the reciprocal is bounded: categorical at no level and not in the limit
+theorem inv_scalarListener_some_all_le (hα1 : α < 1) :
+    ((scalarListener α n .some).real {.all})⁻¹ ≤ 3 ^ (1 - α)⁻¹ := by
+  have h1 : 0 < 1 - α := sub_pos.2 hα1
+  have hc1 : 1 ≤ ((3 : ℝ) ^ (1 - α)⁻¹) ^ α := by
+    rw [← Real.rpow_mul (by norm_num)]
+    exact Real.one_le_rpow (by norm_num) (by positivity)
+  have hc : 3 * ((3 : ℝ) ^ (1 - α)⁻¹) ^ α = 3 ^ (1 - α)⁻¹ := by
+    rw [← Real.rpow_mul (by norm_num), mul_comm, ← Real.rpow_add_one (by norm_num)]
+    congr 1
+    field_simp
+    ring
+  induction n with
+  | zero =>
+    rw [scalarListener_zero_some_all]
+    calc ((1 : ℝ) / 2)⁻¹ ≤ 3 ^ (1 : ℝ) := by norm_num
+      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le (by norm_num) ((one_le_inv₀ h1).2 (by linarith))
+  | succ n ih =>
+    rw [inv_scalarListener_succ_some_all hα n]
+    have := Real.rpow_le_rpow (inv_nonneg.2 (some_all_pos hα n).le) ih hα.le
+    linarith
 
 end Specificity
 
@@ -310,9 +365,11 @@ prior over meanings and a uniform prior over the lexica. -/
 noncomputable def L1 : Kernel Utterance (Meaning × Lexicon) :=
   listener (μ.prod (uniformOn Set.univ)) fun p ↦ S1 α C μ p.2 p.1
 
+instance : IsFiniteKernel (L1 α C μ) := inferInstanceAs (IsFiniteKernel (listener _ _))
+
 /-! ### Without lexical uncertainty -/
 
-/-- **Lemma 2.** Without lexical uncertainty the cheap and the costly utterance are interpreted
+/-- Without lexical uncertainty the cheap and the costly utterance are interpreted
 alike at every level of the recursion, whatever their costs, the rationality and the prior. -/
 theorem iterate_recurse_short_eq_long (n : ℕ) :
     (RSA.recurse μ Kernel.id Measure.dirac α C)^[n] (L0 μ base) .short =
@@ -327,45 +384,31 @@ lexica. -/
 noncomputable def production (w : Meaning) (u : Utterance) : ℝ :=
   ∑ ℒ : Lexicon, (S1 α C μ ℒ w).real {u}
 
--- (29)
-theorem L1_fst_real_singleton [IsFiniteMeasure μ] (u : Utterance) (w : Meaning) :
-    (L1 α C μ u).fst.real {w} =
-      μ.real {w} * production α C μ w u / ∑ m, μ.real {m} * production α C μ m u := by
-  have hν (ℒ : Lexicon) : (uniformOn (Set.univ : Set Lexicon)).real {ℒ} =
-      (Fintype.card Lexicon : ℝ)⁻¹ := uniformOn_univ_real_singleton ℒ
+-- (29): the first listener's odds ratio is that of the productions
+theorem oddsRatio_L1_fst [IsFiniteMeasure μ] {w w' : Meaning} (hw : μ {w} ≠ 0) (hw' : μ {w'} ≠ 0)
+    (u u' : Utterance) :
+    oddsRatio (fun u w ↦ ((L1 α C μ).fst u).real {w}) u u' w w' =
+      oddsRatio (production α C μ) w w' u u' := by
   have hc : (Fintype.card Lexicon : ℝ)⁻¹ ≠ 0 :=
     inv_ne_zero (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
-  have hden : ∑ p : Meaning × Lexicon, (μ.prod (uniformOn Set.univ)).real {p} *
-      (S1 α C μ p.2 p.1).real {u} =
-        (Fintype.card Lexicon : ℝ)⁻¹ * ∑ m, μ.real {m} * production α C μ m u := by
-    rw [Fintype.sum_prod_type, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun m _ ↦ ?_
-    simp only [Measure.prod_real_singleton, hν, production, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  rw [L1, listener_prod_fst_real_singleton, hden]
-  simp only [hν, ← Finset.mul_sum, production]
-  rw [mul_left_comm, mul_div_mul_left _ _ hc]
+  have hp (w : Meaning) (u : Utterance) :
+      ∑ ℒ, (uniformOn (Set.univ : Set Lexicon)).real {ℒ} * (S1 α C μ ℒ w).real {u} =
+        (Fintype.card Lexicon : ℝ)⁻¹ * production α C μ w u := by
+    simp only [uniformOn_univ_real_singleton, production, Finset.mul_sum]
+  rw [L1, oddsRatio_listener_prod_fst μ _ _ hw hw']
+  simp only [hp]
+  exact oddsRatio_mul_left (f := production α C μ) (fun _ ↦ (Fintype.card Lexicon : ℝ)⁻¹) hc hc
 
 /-- The weight the speaker at `w` gives an utterance meaning `D`: the literal listener's
 probability of `w`, to the power of the rationality. -/
 noncomputable def weight (w : Meaning) (D : Set Meaning) : ℝ :=
   D.indicator (fun _ ↦ (μ.real {w} / μ.real D) ^ α) w
 
-private theorem toReal_L0_rpow (hα : 0 < α) [IsFiniteMeasure μ] (ℒ : Lexicon) (u : Utterance)
-    (w : Meaning) : (L0 μ ℒ u {w} ^ α).toReal = weight α μ w (sem ℒ u) := by
-  by_cases h : w ∈ sem ℒ u
-  · rw [L0, literalListener_apply_singleton μ _ h, weight, Set.indicator_of_mem h,
-      ← ENNReal.toReal_rpow, ENNReal.toReal_mul, ENNReal.toReal_inv, div_eq_inv_mul,
-      measureReal_def, measureReal_def]
-  · rw [L0, literalListener_apply_singleton_of_notMem μ _ h, ENNReal.zero_rpow_of_pos hα,
-      weight, Set.indicator_of_notMem h, ENNReal.toReal_zero]
-
 theorem S1_real_singleton (hα : 0 < α) [IsFiniteMeasure μ] (ℒ : Lexicon) (w : Meaning)
     (u : Utterance) :
     (S1 α C μ ℒ w).real {u} = weight α μ w (sem ℒ u) * Real.exp (-(α * C u)) /
-      ∑ u', weight α μ w (sem ℒ u') * Real.exp (-(α * C u')) := by
-  rw [S1, speaker_dirac_real_singleton hα.le]
-  simp only [toReal_L0_rpow α μ hα]
+      ∑ u', weight α μ w (sem ℒ u') * Real.exp (-(α * C u')) :=
+  speaker_literalListener_dirac_real_singleton hα C μ (sem ℒ) w u
 
 theorem weight_univ (w : Meaning) :
     weight α μ w Set.univ = (μ.real {w} / μ.real Set.univ) ^ α :=
@@ -411,387 +454,146 @@ theorem production_pos (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} (hw : �
     ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
       ⟨by cases u <;> exact Set.mem_univ w, hw⟩) (measure_ne_top _ _)⟩
 
-theorem L1_fst_rare_lt_iff (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
-    (hr : μ {.rare} ≠ 0) :
-    (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} ↔
-      production α C μ .rare .short * production α C μ .freq .long <
-        production α C μ .rare .long * production α C μ .freq .short := by
-  have hf' : 0 < μ.real {.freq} := ENNReal.toReal_pos hf (measure_ne_top _ _)
-  have hr' : 0 < μ.real {.rare} := ENNReal.toReal_pos hr (measure_ne_top _ _)
-  have hfS := production_pos α C μ hα hf .short
-  have hfL := production_pos α C μ hα hf .long
-  have hrS := production_pos α C μ hα hr .short
-  have hrL := production_pos α C μ hα hr .long
-  rw [L1_fst_real_singleton, L1_fst_real_singleton, sum_meaning, sum_meaning,
-    div_lt_div_iff₀ (by nlinarith) (by nlinarith), ← sub_pos, ← sub_pos (b := _ * _)]
-  constructor <;> intro h
-  · have h' : 0 < μ.real {.rare} * μ.real {.freq} *
-        (production α C μ .rare .long * production α C μ .freq .short -
-          production α C μ .rare .short * production α C μ .freq .long) := by linarith
-    exact (pos_iff_pos_of_mul_pos h').1 (mul_pos hr' hf')
-  · nlinarith [mul_pos hr' hf']
+private theorem L1_fst_real_pos (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} (hw : μ {w} ≠ 0)
+    (u : Utterance) : 0 < (L1 α C μ u).fst.real {w} :=
+  ENNReal.toReal_pos ((listener_prod_fst_apply_singleton_ne_zero_iff μ _ _ u w).2
+    ⟨hw, base, uniformOn_univ_singleton_ne_zero _,
+      (speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
+        ⟨by cases u <;> exact Set.mem_univ w, hw⟩⟩) (measure_ne_top _ _)
+
+private theorem L1_fst_real_rare_add_freq (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
+    (u : Utterance) : (L1 α C μ u).fst.real {.rare} + (L1 α C μ u).fst.real {.freq} = 1 := by
+  have : IsProbabilityMeasure (L1 α C μ u) :=
+    isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
+      (by rw [Measure.prod_apply_singleton]
+          exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
+      ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
+        ⟨by cases u <;> simp [sem, base, Refinement.den], hf⟩)
+  have h : ∑ m, (L1 α C μ u).fst.real {m} = 1 := by simp
+  rwa [sum_meaning, add_comm] at h
 
 /-! ### The inequality
 
 Write `s`, `l` and `m` for the cost weights `exp (-(α * C u))` of the cheap, the costly and the null
 utterance, and `t` for the weight `(μ {w} / μ univ) ^ α` that the speaker at `w` gives the
 unrefined meaning against her own. Her production of the cheap utterance, summed over the lexica,
-is `s * A s l m ε (t * m)` with `ε = (1 - t) ^ 2 / (2 * t * (s + l + m))`, and her production of the
-costly one is `l * A l s m ε (t * m)`, the same with the two cost weights exchanged. The four
-lexica that refine exactly one utterance to the speaker's meaning depend on `t` only through `ε`,
-the others only through the null utterance's weight `t * m`. In `ε` the ratio of the two
-productions is a Möbius map with positive determinant, so it rises; in `t * m` it falls along the
-model's curve, by a bound on its derivative; and so it falls as `t` grows. -/
+is `s * B s l m t`, and her production of the costly one is `l * B l s m t`, the same with the two
+cost weights exchanged. The two differ by `B l s m t = B s l m t + (s - l) * E s l m t`, so the
+ratio of the productions is `l / s * (1 + (s - l) * E s l m t / B s l m t)`. As `t` grows,
+`(s + t * m) * E s l m t` falls and `(s + t * m) * B s l m t` rises, term by term, and so the
+ratio falls. -/
 
 section Inequality
 
-/-- The part of `A` that does not depend on `ε`. -/
-private noncomputable def A₀ (s l m n : ℝ) : ℝ :=
-  2 / (s + l + m) + (s + m)⁻¹ + (n + s + l)⁻¹ + (n + s)⁻¹
+/-- A production at a meaning of weight `t`, summed over the lexica and divided by the cost weight
+`s` of its utterance, whose rival has cost weight `l`. -/
+private noncomputable def B (s l m t : ℝ) : ℝ :=
+  (s + m)⁻¹ + (s + l + m)⁻¹ + (s + t * m)⁻¹ + (s + l + t * m)⁻¹ + (s + t * (l + m))⁻¹ +
+    t * (l + t * (s + m))⁻¹
 
-/-- The cheap utterance's production at a meaning, summed over the lexica and divided by its cost
-weight, in terms of `ε` and the null utterance's weight `n`. -/
-private noncomputable def A (s l m ε n : ℝ) : ℝ :=
-  A₀ s l m n + (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹
+/-- The difference of the two productions' `B`, divided by `s - l`. -/
+private noncomputable def E (s l m t : ℝ) : ℝ :=
+  ((l + m) * (s + m))⁻¹ + ((l + t * m) * (s + t * m))⁻¹ +
+    (1 - t) ^ 2 * ((l + t * (s + m)) * (s + t * (l + m)))⁻¹
 
-private theorem mobius_lt {a b c d x y : ℝ} (hc : 0 < c) (hd : 0 ≤ d) (hdet : a * d < b * c)
-    (hx : 0 ≤ x) (hxy : x < y) : (a + x * b) / (c + x * d) < (a + y * b) / (c + y * d) := by
-  rw [div_lt_div_iff₀ (by positivity) (by nlinarith)]
-  nlinarith [mul_pos (sub_pos.2 hdet) (sub_pos.2 hxy)]
+variable {s l m x y : ℝ}
 
-variable {s l m : ℝ}
-
-private theorem A_eq (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε) (hn : 0 < n) :
-    A s l m ε n = (A₀ s l m n * (n + s + l) + 1 +
-      ε * (2 * s * l * A₀ s l m n + 2 * l * (l + m) / (s + l + m))) /
-        (n + s + l + 2 * s * l * ε) := by
-  have h1 : (n + s + l + 2 * s * l * ε) ≠ 0 := by positivity
-  rw [eq_div_iff h1, A]
+private theorem B_swap (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) (hx : 0 < x) :
+    B l s m x = B s l m x + (s - l) * E s l m x := by
+  unfold B E
   field_simp
   ring
 
-private theorem ratio_eq (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) :
-    A l s m ε n / A s l m ε n =
-      (A₀ l s m n * (n + s + l) + 1 +
-          ε * (2 * s * l * A₀ l s m n + 2 * s * (s + m) / (s + l + m))) /
-        (A₀ s l m n * (n + s + l) + 1 +
-          ε * (2 * s * l * A₀ s l m n + 2 * l * (l + m) / (s + l + m))) := by
-  rw [A_eq hs hl hm hε hn, A_eq hl hs hm hε hn]
-  have h1 : (n + s + l + 2 * s * l * ε) ≠ 0 := by positivity
-  have h2 : (n + l + s + 2 * l * s * ε) = n + s + l + 2 * s * l * ε := by ring
-  rw [h2, div_div_div_cancel_right₀ h1]
-  congr 1
-  ring
-
-private theorem A₀_pos (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {n : ℝ} (hn : 0 < n) :
-    0 < A₀ s l m n := by
-  unfold A₀
-  positivity
-
-private theorem A₀_swap_sub (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {n : ℝ} (hn : 0 < n) :
-    A₀ l s m n - A₀ s l m n = (s - l) * ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) := by
-  unfold A₀
-  field_simp
-  ring
-
-private theorem key_le (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {n : ℝ} (hn : 0 < n) :
-    l * ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) * (n * (l + m) + l * m) ≤
-      (s + l + m) * (n + s + l) * A₀ s l m n := by
-  have hK : n * (l + m) + l * m ≤ (l + m) * (n + l) := by nlinarith
-  have hK₁ : l * (n * (l + m) + l * m) ≤ (s + l + m) * (n + s + l) * (l + m) := by
-    have : l * (n + l) ≤ (s + l + m) * (n + s + l) := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left hK hl.le, mul_le_mul_of_nonneg_left this
-      (show 0 ≤ l + m by positivity)]
-  have hK₂ : l * (n * (l + m) + l * m) ≤ (s + l + m) * (n + s + l) * (n + l) := by
-    have : l * (l + m) ≤ (s + l + m) * (n + s + l) := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left hK hl.le, mul_le_mul_of_nonneg_left this
-      (show 0 ≤ n + l by positivity)]
-  have hX : (s + m)⁻¹ + (n + s)⁻¹ ≤ A₀ s l m n := by
-    unfold A₀
-    have : 0 < (n + s + l)⁻¹ := by positivity
-    have : 0 < 2 / (s + l + m) := by positivity
-    linarith
-  calc l * ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) * (n * (l + m) + l * m)
-      = (s + m)⁻¹ * (l * (n * (l + m) + l * m) / (l + m)) +
-          (n + s)⁻¹ * (l * (n * (l + m) + l * m) / (n + l)) := by field_simp
-    _ ≤ (s + m)⁻¹ * ((s + l + m) * (n + s + l)) + (n + s)⁻¹ * ((s + l + m) * (n + s + l)) := by
-        gcongr
-        · rw [div_le_iff₀ (by positivity)]; exact hK₁
-        · rw [div_le_iff₀ (by positivity)]; exact hK₂
-    _ = (s + l + m) * (n + s + l) * ((s + m)⁻¹ + (n + s)⁻¹) := by ring
-    _ ≤ (s + l + m) * (n + s + l) * A₀ s l m n := by gcongr
-
-private theorem ratio_lt_of_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) {n ε₁ ε₂ : ℝ} (hn : 0 < n)
-    (h₁ : 0 ≤ ε₁) (h₁₂ : ε₁ < ε₂) :
-    A l s m ε₁ n / A s l m ε₁ n < A l s m ε₂ n / A s l m ε₂ n := by
+private theorem mul_E_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) (hx : 0 < x) (hxy : x ≤ y)
+    (hy : y ≤ 1) :
+    (s + y * m) * E s l m y ≤ (s + x * m) * E s l m x := by
   have hs : 0 < s := hl.trans hls
-  rw [ratio_eq hs hl hm h₁ hn, ratio_eq hs hl hm (h₁.trans h₁₂.le) hn]
-  have hX := A₀_pos hs hl hm hn
-  have hY := A₀_pos hl hs hm hn
-  have hsub := A₀_swap_sub hs hl hm hn
-  have hkey := key_le hs hl hm hn
-  refine mobius_lt (by positivity) (by positivity) ?_ h₁ h₁₂
-  set Δ := (l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹
-  have hΔ : 0 ≤ Δ := by positivity
-  have hY' : A₀ l s m n = A₀ s l m n + (s - l) * Δ := by linarith
-  rw [hY', ← sub_pos]
-  have hc : 0 < s + l + m := by positivity
-  have hdet : (2 * s * l * (A₀ s l m n + (s - l) * Δ) + 2 * s * (s + m) / (s + l + m)) *
-      (A₀ s l m n * (n + s + l) + 1) -
-      ((A₀ s l m n + (s - l) * Δ) * (n + s + l) + 1) *
-        (2 * s * l * A₀ s l m n + 2 * l * (l + m) / (s + l + m)) =
-      2 * (s - l) / (s + l + m) * ((s + l + m) * (A₀ s l m n * (n + s + l) + 1) +
-        l * Δ * (s ^ 2 - l ^ 2) - l * Δ * (n * (l + m) + l * m)) := by
-    field_simp
-    ring
-  rw [hdet]
-  have : 0 ≤ l * Δ * (s ^ 2 - l ^ 2) := by
-    have : 0 ≤ s ^ 2 - l ^ 2 := by nlinarith
-    positivity
-  have : 0 < 2 * (s - l) / (s + l + m) := div_pos (by linarith) hc
-  have : 0 < (s + l + m) * (A₀ s l m n * (n + s + l) + 1) + l * Δ * (s ^ 2 - l ^ 2) -
-      l * Δ * (n * (l + m) + l * m) := by nlinarith
-  positivity
-
-/-- Minus the derivative of `A s l m ε` in the weight of the null utterance. -/
-private noncomputable def negDerivA (s l m ε n : ℝ) : ℝ :=
-  (n + s + l)⁻¹ ^ 2 + (n + s)⁻¹ ^ 2 +
-    (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2
-
-private theorem A_swap (s l m ε n : ℝ) :
-    A l s m ε n = 2 / (s + l + m) + (l + m)⁻¹ + (n + s + l)⁻¹ + (n + l)⁻¹ +
-      (1 + 2 * s * (s + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ := by
-  unfold A A₀
-  ring
-
-private theorem negDerivA_swap (s l m ε n : ℝ) :
-    negDerivA l s m ε n = (n + s + l)⁻¹ ^ 2 + (n + l)⁻¹ ^ 2 +
-      (1 + 2 * s * (s + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2 := by
-  unfold negDerivA
-  ring
-
-private theorem hasDerivAt_A (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) :
-    HasDerivAt (fun n ↦ A s l m ε n) (-negDerivA s l m ε n) n := by
-  have h₁ := ((hasDerivAt_id' n).add_const s |>.add_const l).fun_inv (by positivity)
-  have h₂ := ((hasDerivAt_id' n).add_const s).fun_inv (by positivity)
-  have h₃ := (((hasDerivAt_id' n).add_const s |>.add_const l).add_const
-    (2 * s * l * ε)).fun_inv (by positivity)
-  have := (((hasDerivAt_const n (2 / (s + l + m) + (s + m)⁻¹)).add h₁).add h₂).add
-    (h₃.const_mul (1 + 2 * l * (l + m) * ε / (s + l + m)))
-  convert this using 1
-  · ext x
-    simp only [A, A₀, Pi.add_apply]
-  · simp only [negDerivA]
-    field_simp
-    ring
-
-private theorem refined_le (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) (hεn : 2 * n * (s + l + m) * ε ≤ m) :
-    (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2 ≤
-      (n + s + l)⁻¹ * (n + s)⁻¹ := by
-  have hc : 0 < s + l + m := by positivity
-  have h1 : 2 * (l + m) * ε * n ≤ s + l + m := by nlinarith
-  have h2 : 2 * (l + m) * ε * s ≤ 4 * (s + l + m) * s * ε := by
-    nlinarith [mul_nonneg (mul_nonneg hs.le hε) (show 0 ≤ 2 * s + l + m by positivity)]
-  have key : (s + l + m + 2 * l * (l + m) * ε) * ((n + s + l) * (n + s)) ≤
-      (s + l + m) * (n + s + l + 2 * s * l * ε) ^ 2 := by
-    nlinarith [mul_nonneg (mul_nonneg hl.le (show 0 ≤ n + s + l by positivity))
-      (show 0 ≤ s + l + m + 4 * (s + l + m) * s * ε - 2 * (l + m) * ε * (n + s) by nlinarith),
-      mul_nonneg (mul_nonneg hc.le (sq_nonneg (s * l))) (sq_nonneg ε)]
-  rw [show (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹ ^ 2 =
-      (s + l + m + 2 * l * (l + m) * ε) / ((s + l + m) * (n + s + l + 2 * s * l * ε) ^ 2) by
-        field_simp,
-    show (n + s + l)⁻¹ * (n + s)⁻¹ = 1 / ((n + s + l) * (n + s)) by field_simp,
-    div_le_div_iff₀ (by positivity) (by positivity)]
-  linarith [key]
-
-private theorem swap_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) {n : ℝ} (hn : 0 < n) (hnm : n ≤ m) :
-    ((l + m)⁻¹ * (s + m)⁻¹ + (n + l)⁻¹ * (n + s)⁻¹) *
-        ((n + s + l)⁻¹ ^ 2 + (n + s + l)⁻¹ * (n + s)⁻¹ + (n + s)⁻¹ ^ 2) ≤
-      (1 / (s + l + m) + (s + m)⁻¹ + (n + s + l)⁻¹ + (n + s)⁻¹) *
-        ((n + s)⁻¹ * (n + l)⁻¹ * ((n + s)⁻¹ + (n + l)⁻¹)) := by
-  obtain ⟨E, hE, rfl⟩ : ∃ E, 0 < E ∧ s = l + E := ⟨s - l, by linarith, by ring⟩
-  obtain ⟨d, hd, rfl⟩ : ∃ d, 0 ≤ d ∧ m = n + d := ⟨m - n, by linarith, by ring⟩
-  rw [← sub_nonneg]
-  field_simp
-  ring_nf
-  positivity
-
-private theorem refined_swap_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n : ℝ} (hε : 0 ≤ ε)
-    (hn : 0 < n) (hεn : 2 * n * (s + l + m) * ε ≤ m) :
-    (l + n) * (1 / (s + l + m) + (1 + 2 * s * (s + m) * ε / (s + l + m)) *
-      (n + s + l + 2 * s * l * ε)⁻¹) ≤ (s + n) * (1 / (s + l + m) +
-        (1 + 2 * l * (l + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹) := by
-  have hs : 0 < s := hl.trans hls
-  have hc : 0 < s + l + m := by positivity
-  have hL : 0 < n + s + l + 2 * s * l * ε := by positivity
-  rw [← sub_nonneg]
-  have : (s + n) * (1 / (s + l + m) + (1 + 2 * l * (l + m) * ε / (s + l + m)) *
-      (n + s + l + 2 * s * l * ε)⁻¹) - (l + n) * (1 / (s + l + m) +
-        (1 + 2 * s * (s + m) * ε / (s + l + m)) * (n + s + l + 2 * s * l * ε)⁻¹) =
-      (s - l) * (n + s + l + 2 * s * l * ε)⁻¹ *
-        (n + s + l + (s + l + m) - 2 * ε * n * (s + l + m)) / (s + l + m) := by
-    field_simp
-    ring
-  rw [this]
-  have : 0 ≤ n + s + l + (s + l + m) - 2 * ε * n * (s + l + m) := by nlinarith
-  have : 0 ≤ s - l := by linarith
-  positivity
-
-private theorem rest_swap_le (hl : 0 < l) (hls : l < s) {n : ℝ} (hn : 0 < n) :
-    (s + n) * ((n + s + l)⁻¹ ^ 2 + (n + s)⁻¹ ^ 2) ≤
-      (l + n) * ((n + s + l)⁻¹ ^ 2 + (n + l)⁻¹ ^ 2) := by
-  have hs : 0 < s := hl.trans hls
-  rw [← sub_nonneg]
-  have : (l + n) * ((n + s + l)⁻¹ ^ 2 + (n + l)⁻¹ ^ 2) -
-      (s + n) * ((n + s + l)⁻¹ ^ 2 + (n + s)⁻¹ ^ 2) =
-      (s - l) * ((n + s)⁻¹ * (n + l)⁻¹ - (n + s + l)⁻¹ ^ 2) := by
-    field_simp
-    ring
-  rw [this]
-  have h1 : (n + s + l)⁻¹ ≤ (n + s)⁻¹ := inv_anti₀ (by positivity) (by linarith)
-  have h2 : (n + s + l)⁻¹ ≤ (n + l)⁻¹ := inv_anti₀ (by positivity) (by linarith)
-  have h3 : (n + s + l)⁻¹ ^ 2 ≤ (n + s)⁻¹ * (n + l)⁻¹ := by
-    rw [sq]
-    exact mul_le_mul h1 h2 (by positivity) (by positivity)
-  exact mul_nonneg (by linarith) (sub_nonneg.2 h3)
-
-private theorem negDerivA_combine {s l n c e gA gB a b γA γB lam : ℝ} (hls : l < s) (hc : 0 < c)
-    (he : 0 < e) (hgA : 0 < gA) (hgB : 0 < gB) (ha : 0 < a) (hb : 0 < b) (hγA : 0 < γA)
-    (hlam : 0 < lam) (hln : 0 < l + n)
-    (q1 : gB ^ 2 - gA ^ 2 = (s - l) * (gA * gB * (gA + gB)))
-    (q2 : (a - b) + (gB - gA) = (s - l) * (a * b + gB * gA))
-    (q3 : γA * lam ^ 2 ≤ e * gA)
-    (q4 : (a * b + gB * gA) * (e ^ 2 + e * gA + gA ^ 2) ≤
-      (1 / c + b + e + gA) * (gA * gB * (gA + gB)))
-    (q5 : γA ≤ γB)
-    (q6 : (l + n) * (1 / c + γB * lam) ≤ (s + n) * (1 / c + γA * lam))
-    (q7 : (s + n) * (e ^ 2 + gA ^ 2) ≤ (l + n) * (e ^ 2 + gB ^ 2)) :
-    (2 / c + a + e + gB + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) ≤
-      (2 / c + b + e + gA + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) := by
-  have hsl : 0 ≤ s - l := by linarith
-  have hY : 0 ≤ (a - b) + (gB - gA) := by rw [q2]; positivity
-  have hT1 : 0 ≤ (1 / c + b + e + gA) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-      (1 / c + a + e + gB) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) := by
-    have h2 : ((a - b) + (gB - gA)) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) ≤
-        ((a - b) + (gB - gA)) * (e ^ 2 + e * gA + gA ^ 2) :=
-      mul_le_mul_of_nonneg_left (by linarith) hY
-    have h3 : ((a - b) + (gB - gA)) * (e ^ 2 + e * gA + gA ^ 2) ≤
-        (1 / c + b + e + gA) * (gB ^ 2 - gA ^ 2) := by
-      rw [q2, q1, mul_assoc, mul_left_comm (1 / c + b + e + gA)]
-      exact mul_le_mul_of_nonneg_left q4 hsl
-    have h4 : 0 ≤ (1 / c + b + e + gA) * lam ^ 2 * (γB - γA) :=
-      mul_nonneg (by positivity) (sub_nonneg.2 q5)
-    have : (1 / c + b + e + gA) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + a + e + gB) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) =
-        (1 / c + b + e + gA) * (gB ^ 2 - gA ^ 2) + (1 / c + b + e + gA) * lam ^ 2 * (γB - γA) -
-          ((a - b) + (gB - gA)) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) := by ring
-    linarith
-  have hT2 : 0 ≤ (1 / c + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-      (1 / c + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) := by
-    have k1 := mul_le_mul_of_nonneg_left q7 (show 0 ≤ 1 / c + γA * lam by positivity)
-    have k2 := mul_le_mul_of_nonneg_right q6 (show 0 ≤ e ^ 2 + gA ^ 2 by positivity)
-    have h2 : 0 ≤ (1 / c + γA * lam) * (e ^ 2 + gB ^ 2) -
-        (1 / c + γB * lam) * (e ^ 2 + gA ^ 2) := by
-      refine nonneg_of_mul_nonneg_right ?_ hln
-      have : (l + n) * ((1 / c + γA * lam) * (e ^ 2 + gB ^ 2) -
-          (1 / c + γB * lam) * (e ^ 2 + gA ^ 2)) =
-          (1 / c + γA * lam) * ((l + n) * (e ^ 2 + gB ^ 2)) -
-            (l + n) * (1 / c + γB * lam) * (e ^ 2 + gA ^ 2) := by ring
-      have : (1 / c + γA * lam) * ((s + n) * (e ^ 2 + gA ^ 2)) =
-          (s + n) * (1 / c + γA * lam) * (e ^ 2 + gA ^ 2) := by ring
-      linarith
-    have h3 : 0 ≤ lam ^ 2 * (γB - γA) * (1 / c) :=
-      mul_nonneg (mul_nonneg (by positivity) (sub_nonneg.2 q5)) (by positivity)
-    have : (1 / c + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) =
-        ((1 / c + γA * lam) * (e ^ 2 + gB ^ 2) - (1 / c + γB * lam) * (e ^ 2 + gA ^ 2)) +
-          lam ^ 2 * (γB - γA) * (1 / c) := by ring
-    linarith
-  have : (2 / c + b + e + gA + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-      (2 / c + a + e + gB + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2) =
-      ((1 / c + b + e + gA) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + a + e + gB) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2)) +
-      ((1 / c + γA * lam) * (e ^ 2 + gB ^ 2 + γB * lam ^ 2) -
-        (1 / c + γB * lam) * (e ^ 2 + gA ^ 2 + γA * lam ^ 2)) := by ring
+  have hy0 : 0 < y := hx.trans_le hxy
+  have h₁ : (s + y * m) * (((l + m) * (s + m))⁻¹ + ((l + y * m) * (s + y * m))⁻¹) ≤
+      (s + x * m) * (((l + m) * (s + m))⁻¹ + ((l + x * m) * (s + x * m))⁻¹) := by
+    have h : (s + x * m) * (((l + m) * (s + m))⁻¹ + ((l + x * m) * (s + x * m))⁻¹) -
+        (s + y * m) * (((l + m) * (s + m))⁻¹ + ((l + y * m) * (s + y * m))⁻¹) =
+        (y - x) * m * (((l + x * m) * (l + y * m))⁻¹ - ((l + m) * (s + m))⁻¹) := by
+      field_simp
+      ring
+    have : ((l + m) * (s + m))⁻¹ ≤ ((l + x * m) * (l + y * m))⁻¹ :=
+      inv_anti₀ (by positivity) (by gcongr <;> nlinarith)
+    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hxy) hm.le) (sub_nonneg.2 this)]
+  have h₂ : (s + y * m) * ((1 - y) ^ 2 * ((l + y * (s + m)) * (s + y * (l + m)))⁻¹) ≤
+      (s + x * m) * ((1 - x) ^ 2 * ((l + x * (s + m)) * (s + x * (l + m)))⁻¹) := by
+    have ha : (s + y * m) / (l + y * (s + m)) ≤ (s + x * m) / (l + x * (s + m)) := by
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith [mul_nonneg (sub_nonneg.2 hxy) (show 0 ≤ s * (s + m) - m * l by nlinarith)]
+    have hb : (s + y * (l + m))⁻¹ ≤ (s + x * (l + m))⁻¹ :=
+      inv_anti₀ (by positivity) (by gcongr)
+    have hc : (1 - y) ^ 2 ≤ (1 - x) ^ 2 := by nlinarith
+    calc _ = (1 - y) ^ 2 * ((s + y * m) / (l + y * (s + m)) * (s + y * (l + m))⁻¹) := by
+          field_simp
+      _ ≤ (1 - x) ^ 2 * ((s + x * m) / (l + x * (s + m)) * (s + x * (l + m))⁻¹) := by
+          gcongr
+      _ = _ := by field_simp
+  unfold E
   linarith
 
-private theorem A_mul_negDerivA_le (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n : ℝ}
-    (hε : 0 ≤ ε) (hn : 0 < n) (hnm : n ≤ m) (hεn : 2 * n * (s + l + m) * ε ≤ m) :
-    A l s m ε n * negDerivA s l m ε n ≤ A s l m ε n * negDerivA l s m ε n := by
+private theorem mul_B_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) (hx : 0 < x) (hxy : x < y)
+    (hy : y ≤ 1) :
+    (s + x * m) * B s l m x < (s + y * m) * B s l m y := by
   have hs : 0 < s := hl.trans hls
-  rw [A_swap s l m ε n, negDerivA_swap s l m ε n]
-  unfold A A₀ negDerivA
-  refine negDerivA_combine (s := s) (l := l) (n := n) (c := s + l + m) (e := (n + s + l)⁻¹)
-    (gA := (n + s)⁻¹) (gB := (n + l)⁻¹) (a := (l + m)⁻¹) (b := (s + m)⁻¹)
-    (γA := 1 + 2 * l * (l + m) * ε / (s + l + m)) (γB := 1 + 2 * s * (s + m) * ε / (s + l + m))
-    (lam := (n + s + l + 2 * s * l * ε)⁻¹) hls (by positivity) (by positivity) (by positivity)
-    (by positivity) (by positivity) (by positivity) (by positivity) (by positivity)
-    (by positivity) ?_ ?_
-    (refined_le hs hl hm hε hn (by nlinarith)) ?_ ?_ (refined_swap_le hl hls hm hε hn hεn)
-    (rest_swap_le hl hls hn)
-  · field_simp
-    ring
-  · field_simp
-    ring
-  · refine Eq.trans_le ?_ (swap_le hl hls hm hn hnm)
-    ring
-  · have : l * (l + m) ≤ s * (s + m) := by nlinarith
-    gcongr 1 + ?_ / _
-    nlinarith
+  have hy0 : 0 < y := hx.trans hxy
+  have h₁ : (s + x * m) * ((s + m)⁻¹ + (s + l + m)⁻¹) < (s + y * m) * ((s + m)⁻¹ + (s + l + m)⁻¹) :=
+    mul_lt_mul_of_pos_right (by nlinarith) (by positivity)
+  have h₂ : (s + x * m) * (s + x * m)⁻¹ = (s + y * m) * (s + y * m)⁻¹ := by
+    rw [mul_inv_cancel₀ (by positivity), mul_inv_cancel₀ (by positivity)]
+  have h₃ : (s + x * m) * (s + l + x * m)⁻¹ ≤ (s + y * m) * (s + l + y * m)⁻¹ := by
+    rw [← div_eq_mul_inv, ← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.2 hxy.le) hm.le) hl.le]
+  have hP (t : ℝ) (ht : t ≤ 1) : l + t * (s + m) ≤ s + t * (l + m) := by
+    nlinarith [mul_nonneg (sub_nonneg.2 hls.le) (sub_nonneg.2 ht)]
+  have h₄ : (s + x * m) * ((s + x * (l + m))⁻¹ + x * (l + x * (s + m))⁻¹) ≤
+      (s + y * m) * ((s + y * (l + m))⁻¹ + y * (l + y * (s + m))⁻¹) := by
+    have h : (s + y * m) * ((s + y * (l + m))⁻¹ + y * (l + y * (s + m))⁻¹) -
+        (s + x * m) * ((s + x * (l + m))⁻¹ + x * (l + x * (s + m))⁻¹) =
+        (y - x) * ((l * s + l * m * (x + y) + x * y * m * (s + m)) /
+            ((l + x * (s + m)) * (l + y * (s + m))) -
+          l * s / ((s + x * (l + m)) * (s + y * (l + m)))) := by
+      field_simp
+      ring
+    have : l * s / ((s + x * (l + m)) * (s + y * (l + m))) ≤
+        (l * s + l * m * (x + y) + x * y * m * (s + m)) /
+          ((l + x * (s + m)) * (l + y * (s + m))) :=
+      div_le_div₀ (by positivity)
+        (le_add_of_le_of_nonneg (le_add_of_nonneg_right (by positivity)) (by positivity))
+        (by positivity)
+        (mul_le_mul (hP x (hxy.le.trans hy)) (hP y hy) (by positivity) (by positivity))
+    nlinarith [mul_nonneg (sub_nonneg.2 hxy.le) (sub_nonneg.2 this)]
+  unfold B
+  linarith
 
-private theorem ratio_antitoneOn (hl : 0 < l) (hls : l < s) (hm : 0 < m) {ε n₁ n₂ : ℝ} (hε : 0 ≤ ε)
-    (hn₁ : 0 < n₁) (hn₂ : n₂ ≤ m) (hεn : 2 * n₂ * (s + l + m) * ε ≤ m) :
-    AntitoneOn (fun n ↦ A l s m ε n / A s l m ε n) (Set.Icc n₁ n₂) := by
-  have hs : 0 < s := hl.trans hls
-  have hD : ∀ n, 0 < n → 0 < A s l m ε n := fun n hn ↦ by unfold A A₀; positivity
-  have hder : ∀ n, 0 < n → HasDerivAt (fun n ↦ A l s m ε n / A s l m ε n)
-      ((-negDerivA l s m ε n * A s l m ε n - A l s m ε n * -negDerivA s l m ε n) /
-        A s l m ε n ^ 2) n :=
-    fun n hn ↦ (hasDerivAt_A hl hs hm hε hn).fun_div (hasDerivAt_A hs hl hm hε hn) (hD n hn).ne'
-  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc _ _)
-    (f' := fun n ↦ (-negDerivA l s m ε n * A s l m ε n - A l s m ε n * -negDerivA s l m ε n) /
-      A s l m ε n ^ 2)
-    (fun x hx ↦ (hder x (hn₁.trans_le hx.1)).continuousAt.continuousWithinAt)
-    (fun x hx ↦ ?_) (fun x hx ↦ ?_)
-  · rw [interior_Icc] at hx
-    exact (hder x (hn₁.trans hx.1)).hasDerivWithinAt
-  · rw [interior_Icc] at hx
-    have hx0 : 0 < x := hn₁.trans hx.1
-    refine div_nonpos_of_nonpos_of_nonneg ?_ (sq_nonneg _)
-    have hc : 0 ≤ (s + l + m) * ε := by positivity
-    have := A_mul_negDerivA_le hl hls hm hε hx0 (hx.2.le.trans hn₂)
-      (by nlinarith [mul_le_mul_of_nonneg_right hx.2.le hc])
-    linarith
+private theorem B_pos (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) (hx : 0 < x) : 0 < B s l m x := by
+  unfold B; positivity
 
-private theorem ratio_lt (hl : 0 < l) (hls : l < s) (hm : 0 < m) {t₁ t₂ : ℝ} (ht₁ : 0 < t₁)
-    (h₁₂ : t₁ < t₂) (ht₂ : t₂ ≤ 1) :
-    A l s m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₂ * m) /
-        A s l m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₂ * m) <
-      A l s m ((1 - t₁) ^ 2 / (2 * t₁ * (s + l + m))) (t₁ * m) /
-        A s l m ((1 - t₁) ^ 2 / (2 * t₁ * (s + l + m))) (t₁ * m) := by
+private theorem E_pos (hs : 0 < s) (hl : 0 < l) (hm : 0 < m) (hx : 0 < x) : 0 < E s l m x := by
+  have : 0 ≤ (1 - x) ^ 2 := sq_nonneg _
+  unfold E; positivity
+
+-- the ratio of the two productions falls as the meaning's weight grows
+private theorem ratio_strictAntiOn (hl : 0 < l) (hls : l < s) (hm : 0 < m) :
+    StrictAntiOn (fun t ↦ B l s m t / B s l m t) (Set.Ioc 0 1) := by
+  intro x ⟨hx, _⟩ y ⟨hy0, hy⟩ hxy
   have hs : 0 < s := hl.trans hls
-  have hc : 0 < s + l + m := by positivity
-  have ht₂0 : 0 < t₂ := ht₁.trans h₁₂
-  have hε₂ : 0 ≤ (1 - t₂) ^ 2 / (2 * t₂ * (s + l + m)) := by positivity
-  have hε : (1 - t₂) ^ 2 / (2 * t₂ * (s + l + m)) < (1 - t₁) ^ 2 / (2 * t₁ * (s + l + m)) := by
-    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-    have h1 : (1 - t₂) ^ 2 ≤ (1 - t₁) ^ 2 := by nlinarith
-    have h2 : 0 < (1 - t₁) ^ 2 := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left h1 (show 0 ≤ 2 * t₁ * (s + l + m) by positivity),
-      mul_lt_mul_of_pos_left h₁₂ (show 0 < 2 * (s + l + m) * (1 - t₁) ^ 2 by positivity)]
-  have hεn : 2 * (t₂ * m) * (s + l + m) * ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) ≤ m := by
-    rw [show 2 * (t₂ * m) * (s + l + m) * ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) =
-      m * (1 - t₂) ^ 2 by field_simp]
-    have : (1 - t₂) ^ 2 ≤ 1 := by nlinarith
-    nlinarith [mul_le_mul_of_nonneg_left this hm.le]
-  calc _ ≤ A l s m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₁ * m) /
-        A s l m ((1 - t₂) ^ 2 / (2 * t₂ * (s + l + m))) (t₁ * m) :=
-      ratio_antitoneOn hl hls hm hε₂ (by positivity) (by nlinarith) hεn
-        ⟨le_rfl, by nlinarith⟩ ⟨by nlinarith, le_rfl⟩ (by nlinarith)
-    _ < _ := ratio_lt_of_lt hl hls hm (by positivity) hε₂ hε
+  have hBx := B_pos hs hl hm hx
+  have hBy := B_pos hs hl hm hy0
+  have hK := mul_E_le hl hls hm hx hxy.le hy
+  have hM := mul_B_lt hl hls hm hx hxy hy
+  have key : E s l m y * B s l m x < E s l m x * B s l m y := by
+    have h := mul_lt_mul_of_pos_of_nonneg hK hM (mul_pos (by positivity) (E_pos hs hl hm hy0))
+      (mul_pos (by positivity) hBy).le
+    have h' : (s + y * m) * (s + x * m) * (E s l m y * B s l m x) <
+        (s + y * m) * (s + x * m) * (E s l m x * B s l m y) := by convert h using 1 <;> ring
+    exact lt_of_mul_lt_mul_left h' (by positivity)
+  beta_reduce
+  rw [div_lt_div_iff₀ hBy hBx, B_swap hs hl hm hx, B_swap hs hl hm hy0]
+  nlinarith [mul_pos (sub_pos.2 hls) (sub_pos.2 key)]
 
 end Inequality
 
@@ -807,8 +609,7 @@ private theorem real_univ_pos [IsFiniteMeasure μ] {w : Meaning} (hw : μ {w} �
 private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} (hw : μ {w} ≠ 0)
     {s l m t : ℝ} (hs : Real.exp (-(α * C .short)) = s) (hl : Real.exp (-(α * C .long)) = l)
     (hm : Real.exp (-(α * C .null)) = m) (ht : weight α μ w Set.univ = t) :
-    production α C μ w .short = s * A s l m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) ∧
-      production α C μ w .long = l * A l s m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) := by
+    production α C μ w .short = s * B s l m t ∧ production α C μ w .long = l * B l s m t := by
   have hs0 : 0 < s := hs ▸ Real.exp_pos _
   have hl0 : 0 < l := hl ▸ Real.exp_pos _
   have hm0 : 0 < m := hm ▸ Real.exp_pos _
@@ -821,25 +622,24 @@ private theorem production_eq (hα : 0 < α) [IsFiniteMeasure μ] {w : Meaning} 
       weight_singleton_of_ne α μ (by decide : Meaning.freq ≠ .rare), zero_mul, zero_div, add_zero,
       zero_add, one_mul]
     constructor <;>
-    · unfold A A₀
+    · unfold B
       field_simp
       ring
   · simp only [weight_singleton_self α μ hw,
       weight_singleton_of_ne α μ (by decide : Meaning.rare ≠ .freq), zero_mul, zero_div, add_zero,
       zero_add, one_mul]
     constructor <;>
-    · unfold A A₀
+    · unfold B
       field_simp
       ring
 
-/-- **M-implicature.** Under lexical uncertainty the listener who hears the costly utterance
-takes the rare meaning to be likelier than the listener who hears the cheap one, at every
-rationality, every prior favouring the frequent meaning and every cost of the null utterance. -/
-theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
+-- the M-implicature as an odds ratio
+theorem one_lt_oddsRatio_L1_fst (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
     (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
-    (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} := by
+    1 < oddsRatio (fun u w ↦ ((L1 α C μ).fst u).real {w}) .long .short .rare .freq := by
   have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  rw [L1_fst_rare_lt_iff α C μ hα hf hr]
+  rw [oddsRatio_L1_fst α C μ hr hf, oddsRatio,
+    one_lt_div (mul_pos (production_pos α C μ hα hr .short) (production_pos α C μ hα hf .long))]
   obtain ⟨hFS, hFL⟩ := production_eq α C μ hα hf rfl rfl rfl rfl
   obtain ⟨hrS, hrL⟩ := production_eq α C μ hα hr rfl rfl rfl rfl
   rw [hFS, hFL, hrS, hrL]
@@ -863,18 +663,60 @@ theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure
     rw [weight_univ]
     exact Real.rpow_le_one (div_pos (hr0.trans hfr) hU).le
       ((div_le_one hU).2 (measureReal_mono (Set.subset_univ _))) hα.le
-  have key := ratio_lt hl hls hm htr htrF htF
+  have key := ratio_strictAntiOn hl hls hm ⟨htr, htrF.le.trans htF⟩ ⟨htr.trans htrF, htF⟩ htrF
+  beta_reduce at key
   set tF := weight α μ .freq Set.univ
   set tr := weight α μ .rare Set.univ
-  have hApos : ∀ {s l : ℝ}, 0 < s → 0 < l → ∀ {t : ℝ}, 0 < t →
-      0 < A s l m ((1 - t) ^ 2 / (2 * t * (s + l + m))) (t * m) := by
-    intro s l hs hl t ht
-    unfold A A₀
-    positivity
-  rw [div_lt_div_iff₀ (hApos hs hl (htr.trans htrF)) (hApos hs hl htr)] at key
-  have := mul_lt_mul_of_pos_left key (mul_pos hs hl)
-  rw [show s + l + m = l + s + m by ring] at *
-  nlinarith [this]
+  rw [div_lt_div_iff₀ (B_pos hs hl hm (htr.trans htrF)) (B_pos hs hl hm htr)] at key
+  nlinarith [mul_lt_mul_of_pos_left key (mul_pos hs hl)]
+
+/-- Under lexical uncertainty the listener who hears the costly utterance takes the rare meaning
+to be likelier than the listener who hears the cheap one, at every rationality, every prior
+favouring the frequent meaning and every cost of the null utterance. -/
+theorem L1_fst_rare_lt (hα : 0 < α) (hC : C .short < C .long) [IsFiniteMeasure μ]
+    (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
+    (L1 α C μ .short).fst.real {.rare} < (L1 α C μ .long).fst.real {.rare} := by
+  have hf : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
+  have h := (one_lt_oddsRatio_iff (f := fun u w ↦ ((L1 α C μ).fst u).real {w})
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_rare_add_freq α C μ hα hf .long)
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_rare_add_freq α C μ hα hf .short)
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_pos α C μ hα hf .long)
+    (by simp only [Kernel.fst_apply]; exact L1_fst_real_pos α C μ hα hr .short)).1
+      (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr)
+  simp only [Kernel.fst_apply] at h
+  exact h
+
+/-! ### Further levels
+
+Above the first listener the levels are those of the model without lexical uncertainty, (30)–(32),
+so each raises the odds ratio of the first listener's association to the power of the
+rationality. -/
+
+open Filter in
+/-- Above rationality one the recursion amplifies the M-implicature without bound: the odds of the
+rare meaning against the frequent one after the costly utterance, over the same odds after the
+cheap one, tend to infinity with the level. -/
+theorem tendsto_oddsRatio_iterate_recurse (hα : 1 < α) (hC : C .short < C .long)
+    [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) :
+    Tendsto (fun n ↦ oddsRatio (fun u w ↦
+      ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst u).real {w})
+        .long .short .rare .freq) atTop atTop := by
+  have h1 := one_lt_oddsRatio_L1_fst α C μ (one_pos.trans hα) hC hμ hr
+  simp_rw [oddsRatio_iterate_recurse_id_dirac (one_pos.trans hα).le hr
+    (zero_le.trans_lt hμ).ne', Real.rpow_def_of_pos (one_pos.trans h1)]
+  exact Real.tendsto_exp_atTop.comp
+    (Tendsto.const_mul_atTop (Real.log_pos h1) (tendsto_pow_atTop_atTop_of_one_lt hα))
+
+-- at rationality one or below no level strengthens the first listener's association
+theorem oddsRatio_iterate_recurse_le (hα : 0 < α) (hα1 : α ≤ 1) (hC : C .short < C .long)
+    [IsFiniteMeasure μ] (hμ : μ {.rare} < μ {.freq}) (hr : μ {.rare} ≠ 0) (n : ℕ) :
+    oddsRatio (fun u w ↦
+      ((recurse μ Kernel.id Measure.dirac α C)^[n] (L1 α C μ).fst u).real {w})
+        .long .short .rare .freq ≤
+        oddsRatio (fun u w ↦ ((L1 α C μ).fst u).real {w}) .long .short .rare .freq := by
+  rw [oddsRatio_iterate_recurse_id_dirac hα.le hr (zero_le.trans_lt hμ).ne']
+  exact Real.rpow_le_self_of_one_le (one_lt_oddsRatio_L1_fst α C μ hα hC hμ hr).le
+    (pow_le_one₀ hα.le hα1)
 
 /-! ### Weak bidirection
 
@@ -925,20 +767,7 @@ it, she finds the meaning likelier than she does having heard the competing form
 def Associates (p : Form × Meaning) : Prop :=
   (L1 α C μ p.1.other.toUtterance).fst.real {p.2} < (L1 α C μ p.1.toUtterance).fst.real {p.2}
 
-private theorem L1_fst_real_freq_add_rare (hα : 0 < α) [IsFiniteMeasure μ] (hf : μ {.freq} ≠ 0)
-    (u : Form) :
-    (L1 α C μ u.toUtterance).fst.real {.freq} + (L1 α C μ u.toUtterance).fst.real {.rare} = 1 := by
-  have : IsProbabilityMeasure (L1 α C μ u.toUtterance) :=
-    isProbabilityMeasure_listener_of_ne_zero _ _ (w := (.freq, base))
-      (by rw [Measure.prod_apply_singleton]
-          exact mul_ne_zero hf (uniformOn_univ_singleton_ne_zero _))
-      ((speaker_literalListener_dirac_apply_singleton_ne_zero_iff hα C μ _ _ _).2
-        ⟨by cases u <;> simp [sem, base, Refinement.den, Form.toUtterance], hf⟩)
-  have h : ∑ m, (L1 α C μ u.toUtterance).fst.real {m} = 1 := by simp
-  rwa [Fintype.sum_eq_add Meaning.freq Meaning.rare (by decide)
-    fun m hm ↦ by cases m <;> simp at hm] at h
-
-/-- **The division of pragmatic labour.** Under lexical uncertainty the listener associates each
+/-- Under lexical uncertainty the listener associates each
 form with the meaning of the same markedness, exactly the pairs that weak bidirection takes to be
 super-optimal under every harmony strictly monotone in markedness. -/
 theorem setOf_associates_eq_superoptimalSet (hα : 0 < α) (hC : C .short < C .long)
@@ -949,8 +778,8 @@ theorem setOf_associates_eq_superoptimalSet (hα : 0 < α) (hC : C .short < C .l
     (Set.subset_univ _)]
   have h := L1_fst_rare_lt α C μ hα hC hμ hr
   have hf0 : μ {.freq} ≠ 0 := (zero_le.trans_lt hμ).ne'
-  have hS := L1_fst_real_freq_add_rare α C μ hα hf0 .short
-  have hL := L1_fst_real_freq_add_rare α C μ hα hf0 .long
+  have hS := L1_fst_real_rare_add_freq α C μ hα hf0 .short
+  have hL := L1_fst_real_rare_add_freq α C μ hα hf0 .long
   ext ⟨a, b⟩
   simp only [Set.mem_ofPred_eq, Set.mem_graphOn, Set.mem_univ, true_and, Associates]
   cases a <;> cases b <;> simp only [Form.other, Form.toUtterance] at hS hL ⊢ <;>
