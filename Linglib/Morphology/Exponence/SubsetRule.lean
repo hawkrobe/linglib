@@ -237,7 +237,8 @@ theorem exists_realize_eq (hg : StrictMono g) (hp : (Set.range p).Finite) (κ : 
     obtain ⟨e', he', rfl⟩ := List.mem_map.1 hs
     have := (hκ _ _).2 ((applySet_subset_iff.1 h₂).antisymm (applySet_subset_iff.1 h₁))
     rwa [hinv e he, hinv e' he'] at this
-  · have key (t : SubsetRule P E) (ht : RuleSet.IsElsewhereWinner (hp.toFinset.toList.map rule) applySet c t) :
+  · have key (t : SubsetRule P E)
+        (ht : RuleSet.IsElsewhereWinner (hp.toFinset.toList.map rule) applySet c t) :
         t.features = κ c := by
       obtain ⟨e, -, rfl⟩ := List.mem_map.1 ht.prop.1
       refine (hκmono ht.prop.2).antisymm ?_
