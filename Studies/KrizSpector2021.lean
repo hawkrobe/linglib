@@ -102,7 +102,6 @@ gloss of (25); the union of all the cells counts as determined. The reading-list
 namespace KrizSpector2021
 
 open Plurality
-open Trivalent (AddressesIssue addressesIssue_iff)
 variable {Atom W : Type*}
 
 section Candidates
@@ -561,8 +560,8 @@ theorem solvedMath_eq_false_iff [Nonempty Math] (w : ExamWorld Math) :
     Finset.eq_empty_iff_forall_notMem]
 
 theorem addressesIssue_solvedMath [Nonempty Math] :
-    AddressesIssue passFail (solvedMath (Math := Math)) := by
-  refine addressesIssue_iff.2 fun w₁ w₂ hr h₁ h₂ ↦ ?_
+    Trivalent.AddressesIssue passFail (solvedMath (Math := Math)) := by
+  refine Trivalent.addressesIssue_iff.2 fun w₁ w₂ hr h₁ h₂ ↦ ?_
   rw [solvedMath_eq_true_iff] at h₁
   rw [solvedMath_eq_false_iff] at h₂
   have hp : Pass w₂ := ((passFail_r w₁ w₂).1 hr).1 (Or.inl h₁)

@@ -78,7 +78,6 @@ namespace BarLevBassi2026
 
 open Exhaustification Plurality BarLev2021 GuerriniWehbe2025 Presupposition Focus Question
   Inquisitive Inquisitive.Proposition
-open Trivalent (Homogeneous)
 
 /-! ### The homogeneity presupposition and informativity (§2, §3) -/
 
@@ -342,10 +341,10 @@ section Questions
 -- The question whether all or none presupposes homogeneity.
 theorem presupposition_pair (hne : x.Nonempty) :
     presupposition {⋂ a ∈ x, atom P a, (⋃ a ∈ x, atom P a)ᶜ} =
-      {w | Homogeneous (atom P '' ↑x) w} := by
+      {w | Trivalent.Homogeneous (atom P '' ↑x) w} := by
   rw [presupposition_eq_sUnion]
   · ext w
-    simp [Homogeneous]
+    simp [Trivalent.Homogeneous]
   · have hd : Disjoint (⋂ a ∈ x, atom P a) (⋃ a ∈ x, atom P a)ᶜ :=
       Set.disjoint_left.2 fun w hall hnone ↦
         let ⟨a, ha⟩ := hne; hnone (Set.mem_biUnion ha (Set.mem_iInter₂.1 hall a ha))

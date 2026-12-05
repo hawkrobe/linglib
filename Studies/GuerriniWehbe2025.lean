@@ -72,7 +72,6 @@ thus a presupposition, and a plural definite is odd
 namespace GuerriniWehbe2025
 
 open Exhaustification Plurality BarLev2021 Presupposition
-open Trivalent (Homogeneous)
 
 /-! ### Presuppositional exhaustification of plural predication (§4) -/
 
@@ -90,7 +89,8 @@ noncomputable abbrev pexPlural (R : Set (Set W)) : W → Trivalent :=
 -- (19b)
 theorem pexPlural_ne_undefined_iff (h : Separating (x ∩ D) (atom P)) (hne : (x ∩ D).Nonempty) :
     pexPlural D x P R w ≠ .undefined ↔
-      Homogeneous (supClosure (atom P '' ↑(x ∩ D)) \ {(⋃ b ∈ x ∩ D, atom P b)} ∩ R) w := by
+      Trivalent.Homogeneous
+        (supClosure (atom P '' ↑(x ∩ D)) \ {(⋃ b ∈ x ∩ D, atom P b)} ∩ R) w := by
   have hset : {a ∈ R | a ∈ II (supClosure (atom P '' ↑(x ∩ D))) (⋃ b ∈ x ∩ D, atom P b) ∧
         a ≠ ⋃ b ∈ x ∩ D, atom P b} =
         supClosure (atom P '' ↑(x ∩ D)) \ {⋃ b ∈ x ∩ D, atom P b} ∩ R := by
