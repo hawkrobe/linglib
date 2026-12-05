@@ -278,7 +278,7 @@ structure Case where
   mover : Tree Cat Word
 
 /-- The address of the embedded quantifier in the sentence. -/
-def Case.address (c : Case) : List ℕ := (c.tree.addressOf? c.mover).getD []
+def Case.address (c : Case) : GornAddress := (c.tree.addressOf? c.mover).getD 1
 
 /-- The embedded quantifier can raise to the edge of the sentence, where it outscopes the
 subject. -/

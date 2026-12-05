@@ -69,17 +69,17 @@ open RoseTree SyntacticObject
 variable {t : PlanarSyntacticObject α} {p : t.toRoseTree.Positions}
     {y : SyntacticObject α}
 
-theorem isSome_subAt? (p : t.toRoseTree.Positions) : (t.subAt? p.val.toList).isSome := by
+theorem isSome_subAt? (p : t.toRoseTree.Positions) : (t.subAt? p.val).isSome := by
   have h := p.getElem?_eq
   rw [getElem?_toRoseTree] at h
-  cases hs : t.subAt? p.val.toList with
+  cases hs : t.subAt? p.val with
   | none => rw [hs] at h; cases h
   | some x => rfl
 
 variable (t) in
 /-- The planar object at a position, with the order of daughters it has in `t`. -/
 def planarTermAt (p : t.toRoseTree.Positions) : PlanarSyntacticObject α :=
-  (t.subAt? p.val.toList).get (isSome_subAt? p)
+  (t.subAt? p.val).get (isSome_subAt? p)
 
 /-- The subtree at a position is the tree of the planar object there. -/
 @[simp] theorem toRoseTree_planarTermAt : (t.planarTermAt p).toRoseTree = p.subtree := by
@@ -130,7 +130,7 @@ theorem eq_or_eq_of_covBy (hc : a ⋖ c) (hd : a ⋖ d) (hcd : c ≠ d) (he : a 
     intro r m hm
     have hr := r.2
     rw [hm] at hr
-    obtain ⟨s, hs, hms⟩ := mem_validPaths_append_singleton_iff.1 hr
+    obtain ⟨s, hs, hms⟩ := mul_of_mem_validPaths.1 hr
     rw [a.getElem?_eq, Option.some.injEq] at hs
     exact hlen ▸ hs ▸ hms
   obtain ⟨i, hi⟩ := GornAddress.covBy_iff.1 (Positions.covBy_iff.1 hc)

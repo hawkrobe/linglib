@@ -67,27 +67,27 @@ theorem headDaughter_mul (l r : PlanarSyntacticObject α) :
 /-- The head daughters a projection relation on objects gives: at each position, the daughter
 that projects over its sister. -/
 def HeadDaughter.ofProjects : HeadDaughter α :=
-  fun t q ↦ (t.subAt? q.toList).bind (headDaughter P)
+  fun t q ↦ (t.subAt? q).bind (headDaughter P)
 
 /-- The address of the leaf that heads a planar object: from the root, the daughter that projects,
 down to a leaf, and `none` where neither daughter of a Merge on the way projects. -/
-def headPath : PlanarSyntacticObject α → Option (List ℕ)
-  | .of _ => some []
+def headPath : PlanarSyntacticObject α → Option GornAddress
+  | .of _ => some 1
   | .mul l r =>
-    if P (toSO l) (toSO r) then (headPath l).map (0 :: ·)
-    else if P (toSO r) (toSO l) then (headPath r).map (1 :: ·) else none
+    if P (toSO l) (toSO r) then (headPath l).map (.of 0 * ·)
+    else if P (toSO r) (toSO l) then (headPath r).map (.of 1 * ·) else none
 
-@[simp] theorem headPath_of (a : α) : headPath P (FreeMagma.of a) = some [] := rfl
+@[simp] theorem headPath_of (a : α) : headPath P (FreeMagma.of a) = some 1 := rfl
 
 theorem headPath_mul (l r : PlanarSyntacticObject α) :
     headPath P (l * r) =
-      if P (toSO l) (toSO r) then (headPath P l).map (0 :: ·)
-      else if P (toSO r) (toSO l) then (headPath P r).map (1 :: ·)
+      if P (toSO l) (toSO r) then (headPath P l).map (.of 0 * ·)
+      else if P (toSO r) (toSO l) then (headPath P r).map (.of 1 * ·)
       else none := rfl
 
 /-- The head path of a Merge starts at its head daughter. -/
-theorem head?_headPath_mul {l r : PlanarSyntacticObject α} {q : List ℕ}
-    (h : headPath P (l * r) = some q) : q.head? = headDaughter P (l * r) := by
+theorem head?_headPath_mul {l r : PlanarSyntacticObject α} {q : GornAddress}
+    (h : headPath P (l * r) = some q) : q.toList.head? = headDaughter P (l * r) := by
   rw [headPath_mul] at h
   rw [headDaughter_mul]
   split_ifs at h ⊢

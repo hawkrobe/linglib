@@ -507,7 +507,7 @@ theorem getElem?_of_mem_positionedTerminals {t : Tree C W} {x : GornAddress × (
     exact RoseTree.mem_positionedLeaves.mp hl
   | _ => simp [Label.terminal?] at hx
 
-theorem mem_positionedTerminals_of_getElem? {t : Tree C W} {p : List ℕ} {c : C} {w : W}
+theorem mem_positionedTerminals_of_getElem? {t : Tree C W} {p : GornAddress} {c : C} {w : W}
     (h : t[p]? = some (terminal c w)) :
     (⟨p⟩, (c, w)) ∈ t.positionedTerminals :=
   List.mem_filterMap.mpr ⟨_, RoseTree.mem_positionedLeaves.mpr h, rfl⟩

@@ -7,7 +7,7 @@ public import Mathlib.Order.Minimal
 /-!
 # Positions of a rose tree
 
-`RoseTree.vertices` lists the addresses inside a tree in preorder, which is lexicographic order,
+`RoseTree.vertices` lists the positions of a tree in preorder, which is lexicographic order,
 and `RoseTree.positionedLeaves` lists the leaf addresses in the order of the frontier, which is
 precedence. The positions of a rose tree `t` form `RoseTree.Positions t`, a subtype of
 `GornAddress`. Since
@@ -47,28 +47,36 @@ variable {α : Type*}
 
 /-! ### Enumerating the addresses -/
 
+/-- The address with its first index raised by one: the address a node of a forest has once a
+tree is added in front of the forest. -/
+def _root_.GornAddress.succHead (p : GornAddress) : GornAddress :=
+  ⟨p.toList.modifyHead (· + 1)⟩
+
+@[simp] theorem _root_.GornAddress.succHead_of_mul (i : ℕ) (p : GornAddress) :
+    (GornAddress.of i * p).succHead = .of (i + 1) * p := rfl
+
 mutual
-/-- `vertices t` lists the addresses of the vertices of `t` in preorder, the root `[]` first. -/
-def vertices : RoseTree α → List (List ℕ)
-  | node _ cs => [] :: verticesList cs
-/-- `verticesList cs` lists the addresses of the vertices of the forest `cs`, each starting with
+/-- `vertices t` lists the positions of `t` in preorder, the root first. -/
+def vertices : RoseTree α → List GornAddress
+  | node _ cs => 1 :: verticesList cs
+/-- `verticesList cs` lists the positions of the trees of the forest `cs`, each starting with
 the index of its tree. -/
-def verticesList : List (RoseTree α) → List (List ℕ)
+def verticesList : List (RoseTree α) → List GornAddress
   | [] => []
-  | c :: cs => (vertices c).map (0 :: ·) ++ (verticesList cs).map (List.modifyHead (· + 1))
+  | c :: cs => (vertices c).map (.of 0 * ·) ++ (verticesList cs).map GornAddress.succHead
 end
 
 @[simp] theorem vertices_node (a : α) (cs : List (RoseTree α)) :
-    vertices (node a cs) = [] :: verticesList cs := rfl
+    vertices (node a cs) = 1 :: verticesList cs := rfl
 
 @[simp] theorem verticesList_nil : verticesList ([] : List (RoseTree α)) = [] := rfl
 
 @[simp] theorem verticesList_cons (c : RoseTree α) (cs : List (RoseTree α)) :
     verticesList (c :: cs) =
-      (vertices c).map (0 :: ·) ++ (verticesList cs).map (List.modifyHead (· + 1)) := rfl
+      (vertices c).map (.of 0 * ·) ++ (verticesList cs).map GornAddress.succHead := rfl
 
-theorem mem_verticesList {cs : List (RoseTree α)} {p : List ℕ} :
-    p ∈ verticesList cs ↔ ∃ j q c, p = j :: q ∧ cs[j]? = some c ∧ q ∈ vertices c := by
+theorem mem_verticesList {cs : List (RoseTree α)} {p : GornAddress} :
+    p ∈ verticesList cs ↔ ∃ j q c, p = .of j * q ∧ cs[j]? = some c ∧ q ∈ vertices c := by
   induction cs generalizing p with
   | nil => simp
   | cons c cs ih =>
@@ -80,22 +88,22 @@ theorem mem_verticesList {cs : List (RoseTree α)} {p : List ℕ} :
         exact ⟨j + 1, q, d, rfl, hd, hq⟩
     · rintro ⟨_ | j, q, d, rfl, hd, hq⟩
       · exact .inl ⟨q, Option.some.inj hd ▸ hq, rfl⟩
-      · exact .inr ⟨j :: q, ih.mpr ⟨j, q, d, rfl, hd, hq⟩, rfl⟩
+      · exact .inr ⟨.of j * q, ih.mpr ⟨j, q, d, rfl, hd, hq⟩, rfl⟩
 
-theorem exists_cons_of_mem_verticesList {cs : List (RoseTree α)} {p : List ℕ}
-    (hp : p ∈ verticesList cs) : ∃ j q, p = j :: q := by
+theorem exists_of_mul_of_mem_verticesList {cs : List (RoseTree α)} {p : GornAddress}
+    (hp : p ∈ verticesList cs) : ∃ j q, p = .of j * q := by
   obtain ⟨j, q, -, rfl, -⟩ := mem_verticesList.mp hp
   exact ⟨j, q, rfl⟩
 
 /-- The addresses listed by `vertices t` are exactly the addresses inside `t`. -/
-theorem mem_vertices {t : RoseTree α} {p : List ℕ} :
+theorem mem_vertices {t : RoseTree α} {p : GornAddress} :
     p ∈ t.vertices ↔ t[p]?.isSome := by
   induction t generalizing p with
   | node a cs ih =>
-    rcases p with _ | ⟨j, q⟩
+    obtain rfl | ⟨j, q, rfl⟩ := p.eq_one_or_exists_of_mul
     · simp
-    · simp only [vertices_node, List.mem_cons, reduceCtorEq, false_or, mem_verticesList,
-        List.cons.injEq, getElem?_cons, children_node]
+    · simp only [vertices_node, List.mem_cons, GornAddress.of_mul_ne_one, false_or,
+        mem_verticesList, GornAddress.of_mul_inj, getElem?_of_mul, children_node]
       constructor
       · rintro ⟨_, _, c, ⟨rfl, rfl⟩, hc, hq⟩
         rw [hc, Option.bind_some]
@@ -110,7 +118,7 @@ theorem filterMap_getElem?_vertices (t : RoseTree α) :
     t.vertices.filterMap (t[·]?) = t.subtrees := by
   induction t with
   | node a cs ih =>
-    rw [vertices_node, List.filterMap_cons_some (getElem?_nil _), subtrees_node]
+    rw [vertices_node, List.filterMap_cons_some (getElem?_one _), subtrees_node]
     congr 1
     induction cs with
     | nil => rfl
@@ -120,7 +128,7 @@ theorem filterMap_getElem?_vertices (t : RoseTree α) :
         ← ihcs fun d hd ↦ ih d (List.mem_cons_of_mem _ hd)]
       congr 1
       refine List.filterMap_congr fun p hp ↦ ?_
-      obtain ⟨j, q, rfl⟩ := exists_cons_of_mem_verticesList hp
+      obtain ⟨j, q, rfl⟩ := exists_of_mul_of_mem_verticesList hp
       rfl
 
 mutual
@@ -136,39 +144,43 @@ end
 
 mutual
 /-- The addresses in preorder increase lexicographically. -/
-theorem pairwise_lt_vertices : ∀ t : RoseTree α, t.vertices.Pairwise (· < ·)
+theorem pairwise_lt_vertices :
+    ∀ t : RoseTree α, t.vertices.Pairwise fun p q ↦ p.toList < q.toList
   | node _ cs => by
     rw [vertices_node, List.pairwise_cons]
     refine ⟨fun p hp ↦ ?_, pairwise_lt_verticesList cs⟩
-    obtain ⟨j, q, rfl⟩ := exists_cons_of_mem_verticesList hp
+    obtain ⟨j, q, rfl⟩ := exists_of_mul_of_mem_verticesList hp
     exact List.nil_lt_cons _ _
-theorem pairwise_lt_verticesList : ∀ cs : List (RoseTree α), (verticesList cs).Pairwise (· < ·)
+theorem pairwise_lt_verticesList :
+    ∀ cs : List (RoseTree α), (verticesList cs).Pairwise fun p q ↦ p.toList < q.toList
   | [] => List.Pairwise.nil
   | c :: cs => by
     rw [verticesList_cons, List.pairwise_append, List.pairwise_map, List.pairwise_map]
     refine ⟨(pairwise_lt_vertices c).imp fun h ↦ List.cons_lt_cons_iff.2 (.inr ⟨rfl, h⟩),
       (pairwise_lt_verticesList cs).imp_of_mem fun hp hq h ↦ ?_, ?_⟩
-    · obtain ⟨_, _, rfl⟩ := exists_cons_of_mem_verticesList hp
-      obtain ⟨_, _, rfl⟩ := exists_cons_of_mem_verticesList hq
+    · obtain ⟨j, p, rfl⟩ := exists_of_mul_of_mem_verticesList hp
+      obtain ⟨k, q, rfl⟩ := exists_of_mul_of_mem_verticesList hq
+      change j :: p.toList < k :: q.toList at h
+      change (j + 1) :: p.toList < (k + 1) :: q.toList
       simpa [List.cons_lt_cons_iff] using h
     · simp only [List.mem_map]
       rintro _ ⟨p, -, rfl⟩ _ ⟨q, hq, rfl⟩
-      obtain ⟨j, q, rfl⟩ := exists_cons_of_mem_verticesList hq
+      obtain ⟨j, q, rfl⟩ := exists_of_mul_of_mem_verticesList hq
       exact List.cons_lt_cons_iff.2 (.inl (Nat.succ_pos j))
 end
 
 theorem nodup_vertices (t : RoseTree α) : t.vertices.Nodup :=
-  (pairwise_lt_vertices t).nodup
+  (pairwise_lt_vertices t).imp fun {_ _} h e ↦ by subst e; exact lt_irrefl _ h
 
 /-- The subtrees of `t` with their positions, in preorder. -/
 def positionedSubtrees (t : RoseTree α) : List (GornAddress × RoseTree α) :=
-  t.vertices.filterMap fun p ↦ t[p]?.map (⟨p⟩, ·)
+  t.vertices.filterMap fun p ↦ t[p]?.map (p, ·)
 
 theorem mem_positionedSubtrees {t s : RoseTree α} {p : GornAddress} :
     (p, s) ∈ t.positionedSubtrees ↔ t[p]? = some s := by
   simp only [positionedSubtrees, List.mem_filterMap, Option.map_eq_some_iff, Prod.mk.injEq]
   refine ⟨fun ⟨_, _, _, hs, rfl, rfl⟩ ↦ hs, fun hs ↦ ?_⟩
-  exact ⟨p.toList, mem_vertices.mpr (by rw [← getElem?_gornAddress, hs]; rfl), s, hs, rfl, rfl⟩
+  exact ⟨p, mem_vertices.mpr (by rw [hs]; rfl), s, hs, rfl, rfl⟩
 
 theorem pairwise_lt_positionedSubtrees (t : RoseTree α) :
     t.positionedSubtrees.Pairwise fun x y ↦ x.1.toList < y.1.toList :=
@@ -184,23 +196,21 @@ theorem nodup_map_fst_positionedSubtrees (t : RoseTree α) :
 
 /-- The subtrees of the subtree at `p` are the subtrees at the positions that `p` dominates. -/
 theorem isSubtree_iff_exists_le_getElem? {t s r : RoseTree α} {p : GornAddress}
-    (hp : t[p.toList]? = some s) :
-    IsSubtree r s ↔ ∃ q : GornAddress, p ≤ q ∧ t[q.toList]? = some r := by
+    (hp : t[p]? = some s) :
+    IsSubtree r s ↔ ∃ q : GornAddress, p ≤ q ∧ t[q]? = some r := by
   rw [isSubtree_iff_exists_getElem?]
   constructor
   · rintro ⟨l, hl⟩
-    exact ⟨⟨p.toList ++ l⟩, List.prefix_append _ _, by simp [getElem?_append, hp, hl]⟩
+    exact ⟨p * l, GornAddress.le_mul_right _ _, by simp [getElem?_mul, hp, hl]⟩
   · rintro ⟨q, hle, hq⟩
-    obtain ⟨l, hl⟩ := GornAddress.le_def.1 hle
-    refine ⟨l, ?_⟩
-    rw [← hl, getElem?_append, hp] at hq
-    simpa using hq
+    obtain ⟨l, rfl⟩ := GornAddress.le_iff_exists_mul.1 hle
+    exact ⟨l, by simpa [getElem?_mul, hp] using hq⟩
 
 /-- The address of the first subtree of `t`, in preorder, equal to `s`. -/
-def addressOf? [DecidableEq α] (t s : RoseTree α) : Option (List ℕ) :=
-  (t.positionedSubtrees.find? (·.2 = s)).map (·.1.toList)
+def addressOf? [DecidableEq α] (t s : RoseTree α) : Option GornAddress :=
+  (t.positionedSubtrees.find? (·.2 = s)).map (·.1)
 
-theorem getElem?_of_addressOf? [DecidableEq α] {t s : RoseTree α} {p : List ℕ}
+theorem getElem?_of_addressOf? [DecidableEq α] {t s : RoseTree α} {p : GornAddress}
     (h : t.addressOf? s = some p) : t[p]? = some s := by
   obtain ⟨⟨q, s'⟩, hf, rfl⟩ := Option.map_eq_some_iff.mp h
   obtain rfl : s' = s := by simpa using List.find?_some hf
@@ -212,14 +222,14 @@ theorem getElem?_of_addressOf? [DecidableEq α] {t s : RoseTree α} {p : List �
 def positionedLeaves : RoseTree α → List (GornAddress × α) :=
   fold fun a ps ↦ match ps with
     | [] => [(⊥, a)]
-    | ps => ps.zipIdx.flatMap fun (qs, i) ↦ qs.map fun x ↦ (⟨i :: x.1.toList⟩, x.2)
+    | ps => ps.zipIdx.flatMap fun (qs, i) ↦ qs.map fun x ↦ (.of i * x.1, x.2)
 
 @[simp] theorem positionedLeaves_leaf (a : α) : positionedLeaves (node a []) = [(⊥, a)] := by
   simp only [positionedLeaves, fold_node, List.map_nil]
 
 theorem positionedLeaves_node_of_ne_nil (a : α) {cs : List (RoseTree α)} (h : cs ≠ []) :
     positionedLeaves (node a cs) = cs.zipIdx.flatMap fun (c, i) ↦
-      c.positionedLeaves.map fun x ↦ (⟨i :: x.1.toList⟩, x.2) := by
+      c.positionedLeaves.map fun x ↦ (.of i * x.1, x.2) := by
   obtain ⟨c, cs, rfl⟩ := List.exists_cons_of_ne_nil h
   rw [positionedLeaves, fold_node, List.map_cons]
   simp only [← List.map_cons, List.zipIdx_map, List.flatMap_map]
@@ -241,23 +251,22 @@ theorem map_snd_positionedLeaves (t : RoseTree α) :
 /-- The listed addresses are exactly the addresses of the leaves. -/
 theorem mem_positionedLeaves {t : RoseTree α} {p : GornAddress} {a : α} :
     (p, a) ∈ t.positionedLeaves ↔ t[p]? = some (leaf a) := by
-  obtain ⟨p⟩ := p
   induction t generalizing p with
   | node b cs ih =>
     rcases eq_or_ne cs [] with rfl | hcs
-    · rcases p with _ | ⟨i, p⟩ <;> simp [GornAddress.ext_iff, eq_comm]
-    rcases p with _ | ⟨i, p⟩
+    · obtain rfl | ⟨i, p, rfl⟩ := p.eq_one_or_exists_of_mul <;> simp [bot_eq_one, eq_comm]
+    obtain rfl | ⟨i, p, rfl⟩ := p.eq_one_or_exists_of_mul
     · simp [positionedLeaves_node_of_ne_nil b hcs, hcs]
     simp only [positionedLeaves_node_of_ne_nil b hcs, List.mem_flatMap, List.mem_map,
-      getElem?_gornAddress, getElem?_cons, children_node, Option.bind_eq_some_iff, Prod.mk.injEq,
-      GornAddress.mk.injEq, List.cons.injEq]
+      getElem?_of_mul, children_node, Option.bind_eq_some_iff, Prod.mk.injEq,
+      GornAddress.of_mul_inj]
     constructor
-    · rintro ⟨⟨c, j⟩, hc, ⟨⟨q⟩, x⟩, hx, ⟨rfl, rfl⟩, rfl⟩
+    · rintro ⟨⟨c, j⟩, hc, ⟨q, x⟩, hx, ⟨⟨rfl, rfl⟩, rfl⟩⟩
       have hc := List.mem_zipIdx_iff_getElem?.mp hc
-      exact ⟨c, hc, (ih c (List.mem_of_getElem? hc) _).mp hx⟩
+      exact ⟨c, hc, (ih c (List.mem_of_getElem? hc)).mp hx⟩
     · rintro ⟨c, hc, h⟩
-      exact ⟨(c, i), List.mem_zipIdx_iff_getElem?.mpr hc, (⟨p⟩, a),
-        (ih c (List.mem_of_getElem? hc) p).mpr h, ⟨rfl, rfl⟩, rfl⟩
+      exact ⟨(c, i), List.mem_zipIdx_iff_getElem?.mpr hc, (p, a),
+        (ih c (List.mem_of_getElem? hc)).mpr h, ⟨rfl, rfl⟩, rfl⟩
 
 /-- The leaf addresses, in the order of the frontier, ascend in precedence. -/
 theorem pairwise_precedes_positionedLeaves (t : RoseTree α) :
@@ -272,10 +281,11 @@ theorem pairwise_precedes_positionedLeaves (t : RoseTree α) :
     rw [positionedLeaves_node_of_ne_nil a hcs, List.pairwise_flatMap]
     refine ⟨fun ⟨c, i⟩ hc ↦ ?_, hlt.imp fun hij x hx y hy ↦ ?_⟩
     · rw [List.pairwise_map]
-      exact (ih c (List.fst_mem_of_mem_zipIdx hc)).imp fun h ↦ h.cons i
+      exact (ih c (List.fst_mem_of_mem_zipIdx hc)).imp fun h ↦ h.mul_left (.of i)
     · obtain ⟨x, -, rfl⟩ := List.mem_map.mp hx
       obtain ⟨y, -, rfl⟩ := List.mem_map.mp hy
-      exact GornAddress.precedes_cons_of_lt hij _ _
+      exact GornAddress.precedes_of_mul_of_lt hij _ _
+
 /-! ### The positions as a rooted tree -/
 
 /-- The valid positions of `t`, as a subtype of `GornAddress`, form a rooted tree under the prefix
@@ -284,9 +294,9 @@ abbrev Positions (t : RoseTree α) : Type := {p : GornAddress // p ∈ t.validPa
 
 /-- A tree has finitely many positions, those listed by `vertices`. -/
 instance (t : RoseTree α) : Fintype t.Positions :=
-  Fintype.subtype (t.vertices.map GornAddress.mk).toFinset fun p ↦ by
-    simp only [List.mem_toFinset, List.mem_map, mem_vertices]
-    exact ⟨fun ⟨_, h, e⟩ ↦ e ▸ h, fun h ↦ ⟨_, h, rfl⟩⟩
+  Fintype.subtype t.vertices.toFinset fun p ↦ by
+    rw [List.mem_toFinset, mem_vertices]
+    rfl
 
 namespace Positions
 
@@ -340,13 +350,13 @@ variable {p : Positions t} {c s : RoseTree α}
 /-- The subtree of `t` at a position. -/
 def subtree (p : Positions t) : RoseTree α := t[p.val]'p.2
 
-theorem getElem?_eq (p : Positions t) : t[p.val.toList]? = some p.subtree :=
+theorem getElem?_eq (p : Positions t) : t[p.val]? = some p.subtree :=
   (Option.some_get p.2).symm
 
 /-- The subtrees at the positions are the subtrees, one per position. -/
 theorem map_subtree_univ (t : RoseTree α) :
     (Finset.univ : Finset t.Positions).val.map subtree = (t.subtrees : Multiset (RoseTree α)) := by
-  have hs : ∀ l : List (List ℕ), (∀ p ∈ l, t[p]?.isSome) →
+  have hs : ∀ l : List GornAddress, (∀ p ∈ l, t[p]?.isSome) →
       (l.filterMap (t[·]?)).map some = l.map (t[·]?) := by
     intro l hl
     induction l with
@@ -355,69 +365,64 @@ theorem map_subtree_univ (t : RoseTree α) :
       obtain ⟨s, hp⟩ := Option.isSome_iff_exists.1 (hl p List.mem_cons_self)
       rw [List.filterMap_cons_some hp, List.map_cons, List.map_cons, hp,
         ih fun q hq ↦ hl q (List.mem_cons_of_mem _ hq)]
-  have hv : (Finset.univ : Finset t.Positions).val.map Subtype.val =
-      ↑(t.vertices.map GornAddress.mk) := by
+  have hv : (Finset.univ : Finset t.Positions).val.map Subtype.val = ↑t.vertices := by
     refine (Multiset.Nodup.ext (Multiset.Nodup.map Subtype.val_injective Finset.univ.nodup)
-      (Multiset.coe_nodup.2 ((nodup_vertices t).map fun _ _ h ↦ congrArg GornAddress.toList h))).2
-      fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
+      (Multiset.coe_nodup.2 (nodup_vertices t))).2 fun x ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
     · obtain ⟨q, -, rfl⟩ := Multiset.mem_map.1 hx
-      exact Multiset.mem_coe.2 (List.mem_map.2 ⟨_, mem_vertices.2 q.2, rfl⟩)
-    · obtain ⟨p, hp, rfl⟩ := List.mem_map.1 (Multiset.mem_coe.1 hx)
-      exact Multiset.mem_map.2 ⟨⟨_, mem_vertices.1 hp⟩, by simp, rfl⟩
+      exact Multiset.mem_coe.2 (mem_vertices.2 q.2)
+    · exact Multiset.mem_map.2 ⟨⟨x, mem_vertices.1 (Multiset.mem_coe.1 hx)⟩, by simp, rfl⟩
   apply Multiset.map_injective (Option.some_injective _)
   rw [Multiset.map_map, show (some ∘ subtree : t.Positions → _) =
-      ((t[·]?) ∘ GornAddress.toList) ∘ Subtype.val from funext fun q ↦ (getElem?_eq q).symm,
+      (t[·]?) ∘ Subtype.val from funext fun q ↦ (getElem?_eq q).symm,
     ← Multiset.map_map, hv, ← filterMap_getElem?_vertices, Multiset.map_coe, Multiset.map_coe,
-    List.map_map, hs _ fun p hp ↦ mem_vertices.1 hp]
-  rfl
+    hs _ fun p hp ↦ mem_vertices.1 hp]
 
 @[simp] theorem subtree_bot : (⊥ : Positions t).subtree = t := rfl
 
-theorem subtree_eq_iff : p.subtree = s ↔ t[p.val.toList]? = some s := by
+theorem subtree_eq_iff : p.subtree = s ↔ t[p.val]? = some s := by
   rw [getElem?_eq, Option.some_inj]
 
 theorem isSubtree_subtree : IsSubtree s p.subtree ↔ ∃ q, p ≤ q ∧ q.subtree = s := by
   rw [isSubtree_iff_exists_getElem?]
   constructor
   · rintro ⟨r, hr⟩
-    have hq : t[p.val.toList ++ r]? = some s := by
-      rw [getElem?_append, getElem?_eq]; exact hr
-    exact ⟨⟨⟨p.val.toList ++ r⟩, (getElem?_eq_some_iff.mp hq).1⟩,
-      GornAddress.le_def.2 (List.prefix_append _ _), subtree_eq_iff.2 hq⟩
+    have hq : t[p.val * r]? = some s := by
+      rw [getElem?_mul, getElem?_eq]; exact hr
+    exact ⟨⟨p.val * r, (getElem?_eq_some_iff.mp hq).1⟩,
+      GornAddress.le_mul_right _ _, subtree_eq_iff.2 hq⟩
   · rintro ⟨q, hpq, rfl⟩
-    obtain ⟨r, hr⟩ := GornAddress.le_def.1 hpq
+    obtain ⟨r, hr⟩ := GornAddress.le_iff_exists_mul.1 (show p.val ≤ q.val from hpq)
     refine ⟨r, ?_⟩
     have := q.getElem?_eq
-    rwa [← hr, getElem?_append, getElem?_eq, Option.bind_some] at this
+    rwa [hr, getElem?_mul, getElem?_eq, Option.bind_some] at this
 
 theorem isSubtree_subtree_self (p : Positions t) : IsSubtree p.subtree t :=
   isSubtree_iff_exists_getElem?.2 ⟨_, p.getElem?_eq⟩
 
 theorem exists_subtree_eq (h : IsSubtree s t) : ∃ p : Positions t, p.subtree = s := by
   obtain ⟨l, hl⟩ := isSubtree_iff_exists_getElem?.1 h
-  exact ⟨⟨⟨l⟩, (getElem?_eq_some_iff.mp hl).1⟩, subtree_eq_iff.2 hl⟩
+  exact ⟨⟨l, (getElem?_eq_some_iff.mp hl).1⟩, subtree_eq_iff.2 hl⟩
 
 theorem mem_children_subtree : c ∈ p.subtree.children ↔ ∃ q, p ⋖ q ∧ q.subtree = c := by
   simp only [covBy_iff, GornAddress.covBy_iff]
   constructor
   · intro hc
     obtain ⟨i, hi⟩ := List.mem_iff_getElem?.1 hc
-    have hq : t[p.val.toList ++ [i]]? = some c := by
-      simp [getElem?_append, getElem?_eq, hi]
+    have hq : t[p.val * .of i]? = some c := by
+      rw [getElem?_mul, getElem?_eq, Option.bind_some, getElem?_of, hi]
     exact ⟨⟨p.val * .of i, (getElem?_eq_some_iff.mp hq).1⟩, ⟨i, rfl⟩,
       subtree_eq_iff.2 hq⟩
   · rintro ⟨q, ⟨i, hi⟩, rfl⟩
     have := q.getElem?_eq
-    rw [hi, GornAddress.toList_mul, GornAddress.toList_of, getElem?_append, getElem?_eq,
-      Option.bind_some] at this
-    exact List.mem_of_getElem? (by simpa using this)
+    rw [hi, getElem?_mul, getElem?_eq, Option.bind_some, getElem?_of] at this
+    exact List.mem_of_getElem? this
 
 /-- The positions covering a position are its numbered daughters. -/
 theorem covBy_iff_exists_lt {q : Positions t} :
     p ⋖ q ↔ ∃ i < p.subtree.arity, q.val = p.val * .of i := by
   rw [covBy_iff, GornAddress.covBy_iff]
   refine exists_congr fun i ↦ ⟨fun h ↦ ⟨?_, h⟩, And.right⟩
-  obtain ⟨s, hs, hi⟩ := mem_validPaths_append_singleton_iff.1 (h ▸ q.2)
+  obtain ⟨s, hs, hi⟩ := mul_of_mem_validPaths.1 (h ▸ q.2)
   rw [p.getElem?_eq, Option.some.injEq] at hs
   exact hs ▸ hi
 
@@ -425,11 +430,12 @@ theorem isMax_iff : IsMax p ↔ p.subtree.children = [] := by
   refine ⟨fun h ↦ List.eq_nil_iff_forall_not_mem.2 fun c hc ↦ ?_, fun h q hpq ↦ ?_⟩
   · obtain ⟨q, hq, -⟩ := mem_children_subtree.1 hc
     exact hq.lt.not_ge (h hq.le)
-  · obtain ⟨s, hs⟩ := GornAddress.le_def.1 hpq
-    rcases s with _ | ⟨i, s⟩
-    · exact (Subtype.ext (GornAddress.ext (by simpa using hs.symm)) : q = p).le
-    · obtain ⟨u, hu, hi⟩ := mem_validPaths_append_singleton_iff.1
-        (validPaths_prefix_closed q.2 (GornAddress.le_def.2 ⟨s, by simp [← hs]⟩) :
+  · obtain ⟨s, hs⟩ := GornAddress.le_iff_exists_mul.1 (show p.val ≤ q.val from hpq)
+    obtain rfl | ⟨i, s, rfl⟩ := s.eq_one_or_exists_of_mul
+    · exact (Subtype.ext (by simpa using hs) : q = p).le
+    · obtain ⟨u, hu, hi⟩ := mul_of_mem_validPaths.1
+        (validPaths_prefix_closed q.2
+          (by rw [hs, ← mul_assoc]; exact GornAddress.le_mul_right _ _) :
           p.val * .of i ∈ t.validPaths)
       obtain rfl := Option.some.inj (p.getElem?_eq.symm.trans hu)
       simp [h] at hi
@@ -483,12 +489,12 @@ private theorem val_apply_mul_of {q : t.Positions} (hq : (f q).val = q.val) (i :
 fixes every address. -/
 theorem val_apply_of_precedes_iff (p : t.Positions) :
     (f p).val = p.val := by
-  obtain ⟨⟨l⟩, hp⟩ := p
-  induction l using List.reverseRecOn with
-  | nil => exact congrArg Subtype.val f.map_bot
-  | append_singleton l i ih =>
-    exact val_apply_mul_of f hf (q := ⟨⟨l⟩, validPaths_prefix_closed hp
-      (GornAddress.le_def.2 (List.prefix_append _ _))⟩) (ih _) i hp
+  obtain ⟨p, hp⟩ := p
+  induction p using GornAddress.mul_of_induction_on with
+  | one => exact congrArg Subtype.val f.map_bot
+  | mul_of l i ih =>
+    exact val_apply_mul_of f hf (q := ⟨l, validPaths_prefix_closed hp
+      (GornAddress.le_mul_right _ _)⟩) (ih _) i hp
 
 end OrderIso
 
@@ -502,9 +508,9 @@ variable {P Q : RoseTree α → Prop} {t : RoseTree α} {p : GornAddress}
 
 /-- The positions of `t` whose subtree satisfies `P`. -/
 def positionsWhere (P : RoseTree α → Prop) (t : RoseTree α) : Set GornAddress :=
-  {p | ∃ s ∈ t[p.toList]?, P s}
+  {p | ∃ s ∈ t[p]?, P s}
 
-theorem mem_positionsWhere : p ∈ positionsWhere P t ↔ ∃ s ∈ t[p.toList]?, P s := Iff.rfl
+theorem mem_positionsWhere : p ∈ positionsWhere P t ↔ ∃ s ∈ t[p]?, P s := Iff.rfl
 
 instance [DecidablePred P] (t : RoseTree α) : DecidablePred (· ∈ positionsWhere P t) := fun _ ↦
   inferInstanceAs (Decidable (∃ _ ∈ _, _))
@@ -535,17 +541,16 @@ theorem positionsWhere_map {β : Type*} (f : α → β) (P : RoseTree β → Pro
   simp [positionsWhere, getElem?_map, Option.mem_def]
 
 theorem mem_positionsWhere_replaceAt
-    (hP : ∀ s i q (new : RoseTree α), P (s.replaceAt (i :: q) new) ↔ P s) {c : GornAddress}
+    (hP : ∀ s i q (new : RoseTree α), P (s.replaceAt (.of i * q) new) ↔ P s) {c : GornAddress}
     (h : ¬ c ≤ p) (new : RoseTree α) :
-    p ∈ positionsWhere P (t.replaceAt c.toList new) ↔ p ∈ positionsWhere P t := by
+    p ∈ positionsWhere P (t.replaceAt c new) ↔ p ∈ positionsWhere P t := by
   by_cases hpc : p ≤ c
-  · obtain ⟨_ | ⟨i, q⟩, hq⟩ := GornAddress.le_def.1 hpc
-    · exact absurd (GornAddress.le_def.mpr (by simp [← hq])) h
-    rw [mem_positionsWhere, mem_positionsWhere, getElem?_replaceAt_of_prefix ⟨_, hq⟩, ← hq,
-      List.drop_left]
+  · obtain ⟨r, rfl⟩ := GornAddress.le_iff_exists_mul.1 hpc
+    obtain rfl | ⟨i, q, rfl⟩ := r.eq_one_or_exists_of_mul
+    · exact absurd (by simp) h
+    rw [mem_positionsWhere, mem_positionsWhere, getElem?_replaceAt_mul_left]
     simp [hP]
-  · rw [mem_positionsWhere, mem_positionsWhere, getElem?_replaceAt_of_not_prefix
-      (mt GornAddress.le_def.2 h) (mt GornAddress.le_def.2 hpc)]
+  · rw [mem_positionsWhere, mem_positionsWhere, getElem?_replaceAt_of_incomp h hpc]
 
 theorem minimal_mem_positionsWhere_iff :
     Minimal (· ∈ positionsWhere P t) p ↔
@@ -560,10 +565,10 @@ instance [DecidablePred P] : Decidable (Minimal (· ∈ positionsWhere P t) p) :
 
 theorem maximal_mem_positionsWhere_iff :
     Maximal (· ∈ positionsWhere P t) p ↔
-      p ∈ positionsWhere P t ∧ ∀ q ∈ t.vertices, p < ⟨q⟩ → ⟨q⟩ ∉ positionsWhere P t := by
+      p ∈ positionsWhere P t ∧ ∀ q ∈ t.vertices, p < q → q ∉ positionsWhere P t := by
   rw [maximal_iff_forall_gt]
   refine and_congr_right fun _ ↦ ⟨fun h q _ hpq ↦ h hpq, fun h q hpq hq ↦ ?_⟩
-  refine h q.toList (mem_vertices.mpr ?_) hpq hq
+  refine h q (mem_vertices.mpr ?_) hpq hq
   obtain ⟨s, hs, -⟩ := hq
   rw [Option.mem_def.mp hs]
   rfl

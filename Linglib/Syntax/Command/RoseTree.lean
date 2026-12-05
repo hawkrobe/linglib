@@ -83,7 +83,7 @@ reading of [reinhart-1976]'s "first branching node", and the generators of c-com
 def branching (t : RoseTree β) : Set GornAddress := positionsWhere (fun s ↦ 2 ≤ s.arity) t
 
 theorem mem_branching {t : RoseTree β} {p : GornAddress} :
-    p ∈ t.branching ↔ ∃ s ∈ t[p.toList]?, 2 ≤ s.arity := Iff.rfl
+    p ∈ t.branching ↔ ∃ s ∈ t[p]?, 2 ≤ s.arity := Iff.rfl
 
 instance (t : RoseTree β) : DecidablePred (· ∈ t.branching) :=
   inferInstanceAs (DecidablePred (· ∈ positionsWhere _ t))
@@ -93,7 +93,7 @@ positions with at least two children. -/
 theorem isBranching_iff_mem_branching {t : RoseTree β} (p : t.Positions) :
     IsBranching p ↔ p.val ∈ t.branching := by
   have hv : ∀ i < p.subtree.arity, p.val * .of i ∈ t.validPaths := fun i hi ↦
-    mem_validPaths_append_singleton_iff.2 ⟨_, p.getElem?_eq, hi⟩
+    mul_of_mem_validPaths.2 ⟨_, p.getElem?_eq, hi⟩
   rw [mem_branching, p.getElem?_eq]
   simp only [Option.mem_def, Option.some.injEq, exists_eq_left']
   constructor
@@ -183,8 +183,7 @@ variable {t s : RoseTree β} {p q : GornAddress} {i j : ℕ}
 
 theorem mul_mem_branching_iff (h : t[p]? = some s) {x : GornAddress} :
     p * x ∈ t.branching ↔ x ∈ s.branching := by
-  rw [getElem?_gornAddress] at h
-  simp [mem_branching, getElem?_append, h]
+  simp [mem_branching, getElem?_mul, h]
 
 /-- C-command between two positions of a subtree is c-command in the tree. -/
 theorem cCommands_mul_iff (h : t[p]? = some s) {a b : GornAddress} :
@@ -239,8 +238,7 @@ theorem cCommands_iff_sister_le {t s : RoseTree β} {m q : GornAddress} {i : ℕ
   · rintro ⟨hlt, hnl⟩
     obtain ⟨e, hme, heq⟩ := exists_covBy_le_of_lt hlt
     obtain ⟨j, rfl⟩ := GornAddress.covBy_iff.1 hme
-    obtain ⟨s', hs', hj⟩ := mem_validPaths_append_singleton_iff.1 (validPaths_prefix_closed hq heq)
-    rw [getElem?_gornAddress] at hm
+    obtain ⟨s', hs', hj⟩ := mul_of_mem_validPaths.1 (validPaths_prefix_closed hq heq)
     obtain rfl : s = s' := Option.some.inj (hm.symm.trans hs')
     have hji : j ≠ i := fun h ↦ hnl (h ▸ heq)
     rw [arity] at hs

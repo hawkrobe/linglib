@@ -121,9 +121,7 @@ theorem cat_eq_of_isProjectionOf {t : Tree C W} {h p : GornAddress}
     simp only [headIndexAt, Option.bind_eq_some_iff] at hi
     obtain ⟨u, hu, hiu⟩ := hi
     obtain ⟨d, hd, hcat⟩ := cat_eq_of_headIndex? hiu
-    rw [RoseTree.getElem?_gornAddress, hc, GornAddress.toList_mul, GornAddress.toList_of,
-      RoseTree.getElem?_append, ← RoseTree.getElem?_gornAddress,
-      hu, Option.bind_some, RoseTree.getElem?_cons, hd, Option.bind_some, RoseTree.getElem?_nil,
+    rw [hc, RoseTree.getElem?_mul, hu, Option.bind_some, RoseTree.getElem?_of, hd,
       Option.some.injEq] at hs'
     rw [← hs', hcat, ih hu]
 
@@ -160,9 +158,9 @@ instance (t : Tree C W) : Decidable t.IsHead := inferInstanceAs (Decidable (t.Li
   fun h ↦ h.rel_root
 
 /-- A tree put in place of a subtree of a head-level node is head-level. -/
-theorem IsHead.of_replaceAt {s t : Tree C W} {q : List ℕ} (hq : s[q]?.isSome)
+theorem IsHead.of_replaceAt {s t : Tree C W} {q : GornAddress} (hq : s[q]?.isSome)
     (h : Tree.IsHead (s.replaceAt q t)) : t.IsHead :=
-  RoseTree.Licensed.of_getElem? h (by simpa using RoseTree.getElem?_replaceAt_append hq [])
+  RoseTree.Licensed.of_getElem? h (by simpa using RoseTree.getElem?_replaceAt_mul hq 1)
 
 /-- The node at position `p` of `t` is head-level. -/
 def IsHeadAt (t : Tree C W) (p : GornAddress) : Prop := ∀ s ∈ t[p]?, Tree.IsHead s
@@ -173,8 +171,8 @@ instance (t : Tree C W) (p : GornAddress) : Decidable (IsHeadAt t p) :=
 /-- The nodes below a head-level node are head-level. -/
 theorem IsHeadAt.mono {t : Tree C W} {h p : GornAddress} (hh : IsHeadAt t h) (hp : h ≤ p) :
     IsHeadAt t p := fun s hs ↦ by
-  obtain ⟨q, hq⟩ := hp
-  rw [RoseTree.getElem?_gornAddress, ← hq, RoseTree.getElem?_append] at hs
+  obtain ⟨q, rfl⟩ := GornAddress.le_iff_exists_mul.1 hp
+  rw [RoseTree.getElem?_mul] at hs
   obtain ⟨u, hu, hs⟩ := Option.bind_eq_some_iff.mp hs
   exact RoseTree.Licensed.of_getElem? (hh u hu) hs
 

@@ -114,7 +114,7 @@ theorem mayCondition'_of_isHeadAt {t : Tree C W} {h α β : GornAddress} (hh : I
 
 /-- A proform of category `X` may stand for the node at `p` when it is a phrase of category `X`. -/
 def Replaceable (X : C) (t : Tree C W) (p : GornAddress) : Prop :=
-  ∃ s ∈ t[p.toList]?, ¬ Tree.IsHead s ∧ s.value.cat = X
+  ∃ s ∈ t[p]?, ¬ Tree.IsHead s ∧ s.value.cat = X
 
 /-- A proform of category `X` strands the node at `β` from the node at `α` when it may stand for a
 phrase that contains `α` and not `β`. -/
@@ -176,7 +176,7 @@ theorem mayCondition'_iff_forall_not_strands {t : Tree C W} {α β : GornAddress
 /-- The labels of the terminals that may condition the head at `α` under the refined
 formulation. -/
 def localSet (t : Tree C W) (α : GornAddress) : Set (C × W) :=
-  {l | ∃ p : GornAddress, t[p.toList]? = some (terminal l.1 l.2) ∧ MayCondition' t α p}
+  {l | ∃ p : GornAddress, t[p]? = some (terminal l.1 l.2) ∧ MayCondition' t α p}
 
 /-- The labels of the terminals that may condition the head at `α`, in the order of the yield. -/
 def localLabels (t : Tree C W) (α : GornAddress) : List (C × W) :=
@@ -194,16 +194,13 @@ theorem mem_localSet_iff {t : Tree C W} {α : GornAddress} {l : C × W} :
 
 /-- The complex head containing the node at `α`, its highest head-level ancestor. -/
 def x0At (t : Tree C W) (α : GornAddress) : Option (Tree C W) :=
-  (α.toList.inits.find? fun p ↦ decide (∀ s ∈ t[p]?, Tree.IsHead s)).bind (t[·]?)
+  (α.inits.find? fun p ↦ decide (∀ s ∈ t[p]?, Tree.IsHead s)).bind (t[·]?)
 
 /-! ### Embedding -/
 
 section Embedding
 
 variable {t : Tree C W} (c : RoseTree.Context (Tree.Label C W))
-
-private theorem inits_eq_nil_cons (α : List ℕ) : α.inits = [] :: α.inits.tail := by
-  cases α <;> rfl
 
 /-- A tree plugged into a context that makes a head-level node of it is head-level. -/
 theorem _root_.PhraseStructure.Tree.IsHead.of_plug (h : Tree.IsHead (c.plug t)) : t.IsHead :=
@@ -243,29 +240,29 @@ theorem localSet_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) :
   · rintro ⟨p, hp, hm⟩
     by_cases hhp : c.embed ⊥ ≤ p
     · obtain ⟨γ, rfl⟩ := RoseTree.Context.embed_bot_le_iff.mp hhp
-      exact ⟨γ, (c.getElem?_plug_append t γ.toList).symm.trans hp,
+      exact ⟨γ, (c.getElem?_plug_mul t γ).symm.trans hp,
         (mayCondition'_plug c α γ).mp hm⟩
     · exact absurd hm (not_mayCondition'_plug c ht α hhp)
   · rintro ⟨γ, hp, hm⟩
-    exact ⟨c.embed γ, (c.getElem?_plug_append t γ.toList).trans hp,
+    exact ⟨c.embed γ, (c.getElem?_plug_mul t γ).trans hp,
       (mayCondition'_plug c α γ).mpr hm⟩
 
 /-- Embedding a phrase with a phrasal root leaves the complex heads of its nodes unchanged. -/
 theorem x0At_plug (ht : ¬ Tree.IsHead t) (α : GornAddress) :
     x0At (c.plug t) (c.embed α) = x0At t α := by
-  simp only [x0At, RoseTree.Context.toList_embed]
+  simp only [x0At, RoseTree.Context.embed_apply]
   have hnone : c.path.inits.find? (fun p ↦ decide (∀ s ∈ (c.plug t)[p]?, Tree.IsHead s)) = none :=
-    List.find?_eq_none.mpr fun r hr h ↦ not_isHeadAt_plug_of_le c ht (r := ⟨r⟩)
-      (GornAddress.le_def.mpr (by simpa using (List.mem_inits _ _).mp hr)) (of_decide_eq_true h)
-  rw [List.inits_append, List.find?_append, hnone, Option.none_or, List.find?_map,
-    inits_eq_nil_cons α.toList, List.find?_cons]
-  have h0 : ¬ ∀ s ∈ t[([] : List ℕ)]?, Tree.IsHead s := by simpa using ht
+    List.find?_eq_none.mpr fun r hr h ↦ not_isHeadAt_plug_of_le c ht (r := r)
+      (by simpa [bot_eq_one] using GornAddress.mem_inits.1 hr) (of_decide_eq_true h)
+  rw [GornAddress.inits_mul, List.find?_append, hnone, Option.none_or, List.find?_map,
+    GornAddress.inits_eq_cons α, List.find?_cons]
+  have h0 : ¬ ∀ s ∈ t[(1 : GornAddress)]?, Tree.IsHead s := by simpa using ht
   simp only [h0, decide_false, List.tail_cons, Function.comp_def,
-    RoseTree.Context.getElem?_plug_append, Option.bind_map]
+    RoseTree.Context.getElem?_plug_mul, Option.bind_map]
 
 private theorem replaceable_iff {X : C} {t : Tree C W} {p : GornAddress} :
     Replaceable X t p ↔
-      t[p.toList]?.map (fun s ↦ (decide (Tree.IsHead s), s.value.cat)) =
+      t[p]?.map (fun s ↦ (decide (Tree.IsHead s), s.value.cat)) =
         some (false, X) := by
   simp [Replaceable]
 
@@ -295,12 +292,11 @@ theorem Includes.plug {X : C} {α β : GornAddress} (h : Includes X t α β) :
 
 private theorem sig_plug_of_le {t₁ t₂ : Tree C W} (h₁ : ¬ Tree.IsHead t₁)
     (h₂ : ¬ Tree.IsHead t₂) (hv : t₁.value = t₂.value) {r : GornAddress} (hr : r ≤ c.embed ⊥) :
-    (c.plug t₁)[r.toList]?.map (fun s ↦ (decide (Tree.IsHead s), s.value.cat)) =
-      (c.plug t₂)[r.toList]?.map (fun s ↦ (decide (Tree.IsHead s), s.value.cat)) := by
+    (c.plug t₁)[r]?.map (fun s ↦ (decide (Tree.IsHead s), s.value.cat)) =
+      (c.plug t₂)[r]?.map (fun s ↦ (decide (Tree.IsHead s), s.value.cat)) := by
   obtain ⟨c₁, c₂, rfl, hs⟩ := RoseTree.Context.exists_getElem?_plug_of_le hr
   have e₁ := hs t₁
   have e₂ := hs t₂
-  rw [RoseTree.getElem?_gornAddress] at e₁ e₂
   rw [e₁, e₂]
   simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq]
   refine ⟨decide_eq_decide.mpr (iff_of_false (fun h ↦ h₁ (Tree.IsHead.of_plug c₂ h))
@@ -321,8 +317,8 @@ theorem strands_plug_congr {t₁ t₂ : Tree C W} (h₁ : ¬ Tree.IsHead t₁) (
   · rw [sig_plug_of_le c h₁ h₂ hv hr]
   · rcases eq_or_ne p ⊥ with rfl | hp0
     · rw [sig_plug_of_le c h₁ h₂ hv le_rfl]
-    · simp only [RoseTree.Context.toList_embed, RoseTree.Context.getElem?_plug_append]
-      rw [show t₁[p.toList]? = t₂[p.toList]? from hα p hp hp0]
+    · simp only [RoseTree.Context.embed_apply, RoseTree.Context.getElem?_plug_mul]
+      rw [show t₁[p]? = t₂[p]? from hα p hp hp0]
 
 end Embedding
 

@@ -93,7 +93,7 @@ theorem yield_node_of_ne_nil (s : Symbol T N) {cs : List (RoseTree (Symbol T N))
   simp only [yield, leafList_map, List.filterMap_map, Function.comp_def,
     Symbol.terminal?_mapNonterminal]
 
-theorem yield_replaceAt {t s : RoseTree (Symbol T N)} {p : List ℕ} (h : t[p]? = some s) :
+theorem yield_replaceAt {t s : RoseTree (Symbol T N)} {p : GornAddress} (h : t[p]? = some s) :
     ∃ pre post : List T, t.yield = pre ++ s.yield ++ post ∧
       ∀ new : RoseTree (Symbol T N), (t.replaceAt p new).yield = pre ++ new.yield ++ post := by
   refine ⟨(t.leafList.take (t.leafIndex p)).filterMap Symbol.terminal?,

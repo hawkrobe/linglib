@@ -51,7 +51,7 @@ subtrees at them begin with the same leaf.
 * `GornAddress.precedes_or_precedes_iff`: two addresses stand in precedence exactly when neither
   dominates the other.
 * `GornAddress.leftAligned_iff_exists`: addresses are left-aligned exactly when descending
-  through first daughters from each reaches a common address.
+  through first daughters from each reaches a common address, `p * of 0 ^ j = q * of 0 ^ k`.
 
 ## Implementation notes
 
@@ -109,12 +109,56 @@ def of (i : ℕ) : GornAddress := ⟨[i]⟩
 
 @[simp] theorem toList_of (i : ℕ) : (of i).toList = [i] := rfl
 
+@[simp] theorem toList_of_pow (i k : ℕ) : (of i ^ k).toList = List.replicate k i := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [pow_succ', toList_mul, ih, toList_of, List.singleton_append, List.replicate_succ]
+
 theorem of_injective : Function.Injective of := fun _ _ h ↦ by
   simpa using congrArg toList h
 
 theorem mul_of_inj {i j : ℕ} : p * of i = q * of j ↔ p = q ∧ i = j :=
   ⟨fun h ↦ (List.append_inj' (congrArg toList h) rfl).imp GornAddress.ext List.singleton_inj.1,
     fun ⟨hp, hi⟩ ↦ hp ▸ hi ▸ rfl⟩
+
+theorem mk_nil : (⟨[]⟩ : GornAddress) = 1 := rfl
+
+theorem mk_cons (i : ℕ) (l : List ℕ) : (⟨i :: l⟩ : GornAddress) = of i * ⟨l⟩ := rfl
+
+theorem mk_append (l m : List ℕ) : (⟨l ++ m⟩ : GornAddress) = ⟨l⟩ * ⟨m⟩ := rfl
+
+/-- Induction on an address from the root down: a property that holds of the root address, and
+of `of i * p` whenever it holds of `p`, holds of every address. -/
+@[elab_as_elim, induction_eliminator]
+theorem induction_on {C : GornAddress → Prop} (p : GornAddress) (one : C 1)
+    (of_mul : ∀ i p, C p → C (of i * p)) : C p := by
+  obtain ⟨l⟩ := p
+  induction l with
+  | nil => exact one
+  | cons i l ih => exact of_mul i ⟨l⟩ ih
+
+/-- Induction on an address from the bottom up: a property that holds of the root address, and
+of `p * of i` whenever it holds of `p`, holds of every address. -/
+@[elab_as_elim]
+theorem mul_of_induction_on {C : GornAddress → Prop} (p : GornAddress) (one : C 1)
+    (mul_of : ∀ p i, C p → C (p * of i)) : C p := by
+  obtain ⟨l⟩ := p
+  induction l using List.reverseRecOn with
+  | nil => exact one
+  | append_singleton l i ih => exact mul_of ⟨l⟩ i ih
+
+/-- An address is the root or the daughter `of i * p` of an address. -/
+theorem eq_one_or_exists_of_mul (p : GornAddress) : p = 1 ∨ ∃ i q, p = of i * q := by
+  induction p with
+  | one => exact .inl rfl
+  | of_mul i p => exact .inr ⟨i, p, rfl⟩
+
+@[simp] theorem of_mul_ne_one (i : ℕ) (p : GornAddress) : of i * p ≠ 1 := fun h ↦ by
+  simpa using congrArg toList h
+
+@[simp] theorem of_mul_inj {i j : ℕ} : of i * p = of j * q ↔ i = j ∧ p = q := by
+  simp [GornAddress.ext_iff]
 
 /-- Addresses are the free monoid on the daughter indices. -/
 def toFreeMonoid : GornAddress ≃* FreeMonoid ℕ where
@@ -174,6 +218,12 @@ instance : MulLeftReflectLT GornAddress :=
     exact lt_of_le_of_ne (le_of_mul_le_mul_left' h.le) fun e ↦ h.ne (by rw [e])⟩
 
 protected theorem le_mul_right (p q : GornAddress) : p ≤ p * q := List.prefix_append _ _
+
+@[simp] theorem of_mul_le_of_mul {i j : ℕ} : of i * p ≤ of j * q ↔ i = j ∧ p ≤ q :=
+  List.cons_prefix_cons
+
+@[simp] theorem of_mul_le_one (i : ℕ) (p : GornAddress) : ¬ of i * p ≤ 1 := fun h ↦
+  of_mul_ne_one i p (le_bot_iff.1 h)
 
 /-- Chaining an address on the left is an order embedding of addresses. -/
 def mulLeft (r : GornAddress) : GornAddress ↪o GornAddress where
@@ -235,6 +285,17 @@ def inits (p : GornAddress) : List GornAddress := p.toList.inits.map GornAddress
   simp only [inits, List.mem_map, List.mem_inits]
   exact ⟨fun ⟨l, hl, e⟩ ↦ e ▸ le_def.2 hl, fun h ↦ ⟨q.toList, le_def.1 h, rfl⟩⟩
 
+theorem inits_eq_cons (p : GornAddress) : p.inits = 1 :: p.inits.tail := by
+  obtain ⟨l⟩ := p
+  cases l <;> rfl
+
+/-- The heads of a chained address are the heads of its first part, then the chainings of the
+first part with the heads of the second other than the root. -/
+theorem inits_mul (p q : GornAddress) :
+    (p * q).inits = p.inits ++ q.inits.tail.map (p * ·) := by
+  simp only [inits, toList_mul, List.inits_append, List.map_append, List.map_tail, List.map_map]
+  rfl
+
 /-- The addresses at or above an address are its heads, finitely many. -/
 instance : LocallyFiniteOrderBot GornAddress :=
   .ofIic GornAddress (fun p ↦ p.inits.toFinset) fun a p ↦ by
@@ -244,6 +305,13 @@ instance : LocallyFiniteOrderBot GornAddress :=
 def take (n : ℕ) (p : GornAddress) : GornAddress := ⟨p.toList.take n⟩
 
 @[simp] theorem take_toList (n : ℕ) (p : GornAddress) : (p.take n).toList = p.toList.take n := rfl
+
+@[simp] theorem take_zero (p : GornAddress) : p.take 0 = 1 := rfl
+
+@[simp] theorem take_one (n : ℕ) : take n 1 = 1 := GornAddress.ext List.take_nil
+
+@[simp] theorem take_succ_of_mul (n i : ℕ) (p : GornAddress) :
+    (of i * p).take (n + 1) = of i * p.take n := rfl
 
 theorem take_le (n : ℕ) (p : GornAddress) : p.take n ≤ p := List.take_prefix n p.toList
 
@@ -365,14 +433,13 @@ theorem mul_left (s : GornAddress) (h : Precedes p q) : Precedes (s * p) (s * q)
   ⟨s * r, a, b, hab, mul_assoc s r _ ▸ mul_le_mul_right ha s,
     mul_assoc s r _ ▸ mul_le_mul_right hb s⟩
 
-theorem cons (i : ℕ) (h : Precedes p q) : Precedes ⟨i :: p.toList⟩ ⟨i :: q.toList⟩ :=
-  h.mul_left (of i)
-
 end Precedes
 
-theorem precedes_cons_of_lt {i j : ℕ} (hij : i < j) (p q : GornAddress) :
-    Precedes ⟨i :: p.toList⟩ ⟨j :: q.toList⟩ :=
-  ⟨1, i, j, hij, le_def.2 (by simp), le_def.2 (by simp)⟩
+/-- An address under an earlier daughter of the root precedes one under a later daughter. -/
+theorem precedes_of_mul_of_lt {i j : ℕ} (hij : i < j) (p q : GornAddress) :
+    Precedes (of i * p) (of j * q) :=
+  ⟨1, i, j, hij, by rw [one_mul]; exact GornAddress.le_mul_right _ _,
+    by rw [one_mul]; exact GornAddress.le_mul_right _ _⟩
 
 /-- `p` precedes `q` exactly when `p` comes lexicographically before `q` without dominating it. -/
 theorem precedes_iff_lt_and_not_le :
@@ -484,8 +551,8 @@ private theorem exists_eq_reverse_dropWhile_append (l : List ℕ) :
 /-- Positions are left-aligned exactly when descending through first daughters from each reaches
 a common position. -/
 theorem leftAligned_iff_exists {p q : GornAddress} :
-    LeftAligned p q ↔
-      ∃ j k, p.toList ++ List.replicate j 0 = q.toList ++ List.replicate k 0 := by
+    LeftAligned p q ↔ ∃ j k, p * of 0 ^ j = q * of 0 ^ k := by
+  simp only [GornAddress.ext_iff, toList_mul, toList_of_pow]
   constructor
   · intro h
     obtain ⟨j, hj⟩ := exists_eq_reverse_dropWhile_append p.toList
@@ -499,7 +566,7 @@ theorem leftAligned_iff_exists {p q : GornAddress} :
 
 theorem LeftAligned.le_or_ge {p q : GornAddress} (h : LeftAligned p q) : p ≤ q ∨ q ≤ p := by
   obtain ⟨j, k, h⟩ := leftAligned_iff_exists.1 h
-  have hq : q.toList <+: p.toList ++ List.replicate j 0 := h ▸ List.prefix_append _ _
-  exact (List.prefix_or_prefix_of_prefix (List.prefix_append _ _) hq).imp le_def.2 le_def.2
+  exact IsForestOrder.le_total_of_le_of_le (GornAddress.le_mul_right p _)
+    (h ▸ GornAddress.le_mul_right q _)
 
 end GornAddress

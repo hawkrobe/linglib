@@ -167,7 +167,7 @@ theorem yield_stack_sLayers (v s x : Tree Cat W) (ss : List (Tree Cat W)) :
 /-- Move α: the phrase at `src` takes the empty position `dst` and leaves the trace `i`. -/
 def move (i : ℕ) (src dst : GornAddress) (t : Tree Cat W) : Tree Cat W :=
   t[src]?.elim t fun a ↦
-    (t.replaceAt src.toList (trace i (Tree.cat a) : Tree Cat W)).replaceAt dst.toList a
+    (t.replaceAt src (trace i (Tree.cat a) : Tree Cat W)).replaceAt dst a
 
 /-! ### The oblique dative -/
 
@@ -182,8 +182,9 @@ abbrev oblique (v agent theme pp : Tree Cat W) : Tree Cat W := stack (sLayers v 
 theorem move_obliqueD (hv : Tree.cat v = .V) :
     move 0 ⟨[1, 1, 1, 0]⟩ ⟨[1, 0]⟩ (obliqueD v agent theme x) =
       oblique v agent theme x := by
-  simp [move, obliqueD, oblique, dLayers, sLayers, Shell.over, Shell.bar, RoseTree.replaceAt_cons,
-    hv]
+  simp [move, obliqueD, oblique, dLayers, sLayers, Shell.over, Shell.bar, GornAddress.mk_cons,
+    GornAddress.mk_nil, RoseTree.replaceAt_of_mul, RoseTree.replaceAt_of,
+    RoseTree.getElem?_of_mul, hv]
 
 /-! ### The structures the paper rejects -/
 
@@ -241,7 +242,8 @@ theorem move_move_shiftedD (hv : Tree.cat v = .V) (hg : Tree.cat goal = .N) :
       (move 1 ⟨[1, 1, 1, 0, 1]⟩ ⟨[1, 1, 0]⟩ (shiftedD v agent goal theme)) =
       doubleObject v agent goal theme := by
   simp [move, shiftedD, doubleObject, shiftedLayers, dLayers, Shell.demote, Shell.over, Shell.bar,
-    RoseTree.replaceAt_cons, hv, hg]
+    GornAddress.mk_cons, GornAddress.mk_nil, RoseTree.replaceAt_of_mul, RoseTree.replaceAt_of,
+    RoseTree.getElem?_of_mul, hv, hg]
 
 -- (40): the dative passive is one movement of the goal out of the D-Structure of the oblique
 -- dative, whose subject is empty.
@@ -251,7 +253,8 @@ theorem move_move_obliqueD (hv : Tree.cat v = .V) (hg : Tree.cat goal = .N) :
         (obliqueD v (empty .N) theme goal))) =
       indirectPassive infl v goal theme := by
   simp [move, obliqueD, indirectPassive, dLayers, sLayers, Shell.over, Shell.bar,
-    RoseTree.replaceAt_cons, hv, hg]
+    GornAddress.mk_cons, GornAddress.mk_nil, RoseTree.replaceAt_of_mul, RoseTree.replaceAt_of,
+    RoseTree.getElem?_of_mul, hv, hg]
 
 theorem yield_doubleObject (v agent goal theme : Tree Cat W) :
     (doubleObject v agent goal theme).yield =

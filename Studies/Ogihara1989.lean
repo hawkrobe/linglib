@@ -299,7 +299,7 @@ abbrev TenseFeatureDeletable (t : LF) : GornAddress → Prop :=
 /-- The LFs one application of the rule of chapter 3 gives, each with an empty tense. -/
 def deletions (t : LF) : List LF :=
   ((wordPositions t Word.IsTense).filter (TenseFeatureDeletable t)).map fun b ↦
-    t.replaceAt b.toList (Tree.terminal .Aux .null)
+    t.replaceAt b (Tree.terminal .Aux .null)
 
 /-- One application of the rule of chapter 3, which is optional and may apply again. -/
 abbrev Deletes (t t' : LF) : Prop := t' ∈ deletions t

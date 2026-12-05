@@ -149,7 +149,7 @@ def plug (k : Configuration W) (c : RoseTree.Context (Tree.Label Cat W)) : Confi
 
 theorem plug_plug (k : Configuration W) (c d : RoseTree.Context (Tree.Label Cat W)) :
     (k.plug d).plug c = k.plug (c ++ d) := by
-  simp [plug, RoseTree.Context.embed_append]
+  simp [plug, mul_assoc]
 
 /-- The configuration among the daughters of a phrase of category `x`, between those `before`
 it and those `after` it. -/

@@ -176,12 +176,12 @@ abbrev NoLevelRecursion (ℓ : L) (t : RoseTree (Constituent L M)) : Prop :=
   IsAntichain (· ≤ ·) (levelPositions ℓ t)
 
 instance (ℓ : L) (t : RoseTree (Constituent L M)) : Decidable (NoLevelRecursion ℓ t) :=
-  decidable_of_iff (∀ p ∈ t.vertices, ∀ q ∈ t.vertices, (⟨p⟩ : GornAddress) ∈ levelPositions ℓ t →
-      (⟨q⟩ : GornAddress) ∈ levelPositions ℓ t → p <+: q → p = q)
-    ⟨fun h _ hp _ hq hne hle ↦ hne <| congrArg GornAddress.mk <| h _
+  decidable_of_iff (∀ p ∈ t.vertices, ∀ q ∈ t.vertices, p ∈ levelPositions ℓ t →
+      q ∈ levelPositions ℓ t → p ≤ q → p = q)
+    ⟨fun h _ hp _ hq hne hle ↦ hne <| h _
         (RoseTree.mem_vertices.2 (Option.isSome_iff_exists.2 ⟨_, hp.choose_spec.1⟩)) _
         (RoseTree.mem_vertices.2 (Option.isSome_iff_exists.2 ⟨_, hq.choose_spec.1⟩)) hp hq hle,
-      fun h _ _ _ _ hp hq hle ↦ congrArg GornAddress.toList (h.eq hp hq hle)⟩
+      fun h _ _ _ _ hp hq hle ↦ h.eq hp hq hle⟩
 
 omit [LinearOrder L] in
 /-- **The absence of recursion collapses the projections**: where no `ℓ`-node dominates another,
@@ -198,7 +198,8 @@ without recursion therefore stacks no more nodes over a terminal than there are 
 theorem NoLevelRecursion.subsingleton_inter_Iic (h : NoLevelRecursion ℓ t) (q : GornAddress) :
     (levelPositions ℓ t ∩ Set.Iic q).Subsingleton :=
   subsingleton_of_isChain_of_isAntichain
-    (fun _ hp _ hr _ ↦ List.prefix_or_prefix_of_prefix hp.2 hr.2) (h.subset Set.inter_subset_left)
+    (fun _ hp _ hr _ ↦ IsForestOrder.le_total_of_le_of_le hp.2 hr.2)
+    (h.subset Set.inter_subset_left)
 
 /-- A tree in which no `ℓ`-node dominates another satisfies Nonrecursivity at `ℓ`. -/
 theorem NoLevelRecursion.nonrecursivity_eq_zero (h : NoLevelRecursion ℓ t) :
@@ -206,9 +207,9 @@ theorem NoLevelRecursion.nonrecursivity_eq_zero (h : NoLevelRecursion ℓ t) :
   refine nonrecursivity_eq_zero_iff.2 fun s hs hsℓ c hc hcℓ ↦ ?_
   obtain ⟨p, hp⟩ := isSubtree_iff_exists_getElem?.1 hs
   obtain ⟨i, hi⟩ := List.getElem?_of_mem hc
-  have hq : t[p ++ [i]]? = some c := by simp [getElem?_append, hp, hi]
-  have e := h.eq (a := ⟨p⟩) (b := ⟨p ++ [i]⟩) ⟨s, hp, hsℓ⟩ ⟨c, hq, hcℓ⟩ (List.prefix_append p [i])
-  simpa using congrArg GornAddress.toList e
+  have hq : t[p * .of i]? = some c := by simp [getElem?_mul, hp, hi]
+  exact (GornAddress.lt_mul_of p i).ne <|
+    h.eq (a := p) (b := p * .of i) ⟨s, hp, hsℓ⟩ ⟨c, hq, hcℓ⟩ (GornAddress.le_mul_right _ _)
 
 /-- **Nonrecursivity is local under Layeredness**: in a layered tree, no `ℓ`-node dominates
 another at any depth exactly when none immediately dominates another, since every node between
@@ -217,12 +218,12 @@ theorem noLevelRecursion_iff (h : layeredness t = 0) :
     NoLevelRecursion ℓ t ↔ nonrecursivity ℓ t = 0 := by
   refine ⟨NoLevelRecursion.nonrecursivity_eq_zero,
     fun hn p ⟨s, hs, hsℓ⟩ q ⟨u, hu, huℓ⟩ hne hle ↦ ?_⟩
-  obtain ⟨l, hl⟩ := hle
-  rcases l with _ | ⟨i, l⟩
-  · exact hne (GornAddress.ext (by simpa using hl))
-  have hs : t[p.toList]? = some s := hs
-  rw [Option.mem_def, ← hl, getElem?_append, hs, Option.bind_some,
-    getElem?_cons_eq_some_iff] at hu
+  obtain ⟨l, rfl⟩ := GornAddress.le_iff_exists_mul.1 hle
+  obtain rfl | ⟨i, l, rfl⟩ := l.eq_one_or_exists_of_mul
+  · exact hne (mul_one p).symm
+  have hs : t[p]? = some s := hs
+  rw [Option.mem_def, getElem?_mul, hs, Option.bind_some,
+    getElem?_of_mul_eq_some_iff] at hu
   obtain ⟨c, hc, hcu⟩ := hu
   have hst := isSubtree_iff_exists_getElem?.2 ⟨_, hs⟩
   have hcs : c ∈ s.children := List.mem_of_getElem? hc
@@ -295,7 +296,7 @@ def parseInto (ℓ : L) : Constraint (RoseTree (Constituent L M)) :=
 
 omit [DecidableRel (α := L) (· ⋖ ·)] in
 theorem parseInto_eq_zero_iff : parseInto ℓ t = 0 ↔ ∀ (q : GornAddress) (s : _),
-    t[q.toList]? = some s → s.value.level = ⊥ → s.children = [] →
+    t[q]? = some s → s.value.level = ⊥ → s.children = [] →
       ∃ p ∈ levelPositions ℓ t, p ≤ q := by
   rw [parseInto, Correspondence.maxViol_ofRel_get_eq_zero_iff]
   constructor
