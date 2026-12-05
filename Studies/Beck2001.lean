@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Beck2001
 public import Linglib.Data.Examples.Readers
-public import Linglib.Semantics.Homogeneity.Plural
+public import Linglib.Semantics.Plurality.Homogeneity
 public import Linglib.Semantics.Presupposition.Basic
 public import Linglib.Semantics.Quantifier.Defs
 public import Linglib.Semantics.Reference.Iota

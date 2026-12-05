@@ -175,9 +175,6 @@ import Linglib.Semantics.Focus.Control
 import Linglib.Semantics.Focus.Marking
 import Linglib.Semantics.Focus.Particles
 import Linglib.Semantics.Focus.Unalternatives
-import Linglib.Semantics.Homogeneity.Defs
-import Linglib.Semantics.Homogeneity.Plural
-import Linglib.Semantics.Homogeneity.Usable
 import Linglib.Semantics.Modality.BranchingTime
 import Linglib.Semantics.Modality.EventRelativity
 import Linglib.Semantics.Modality.HistoricalAlternatives

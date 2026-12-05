@@ -1,28 +1,27 @@
 module
 
-public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Logic.Trivalent.Supervaluation
 public import Mathlib.Order.SetNotation
 
 /-!
-# Homogeneity
+# Homogeneous families of propositions
 
-A homogeneous predication, in Križ's sense, is trivalent: true when the predicate holds throughout
-its specification points, false when it fails throughout, and undefined in between, at the worlds of
-its extension gap `Trivalent.gapExt`. Instantiations differ in the specification points: the parts
-of a plurality (`Homogeneity.readings`), closest antecedent worlds
-(`Conditional.selectionalCounterfactual`), overlapping pluralities
-(`Kriz2016.generalisedTruthValue`), best modal worlds (`Studies/AghaJeretic2022`). Homogeneity
-removers such as *all*, *necessarily* and *completely* denote the Beaver–Krahmer assertion operator
-applied pointwise, `fun w ↦ ofProp (p w = 1)`, which collapses the gap into the negative extension
-(`Trivalent.isBivalent_ofProp_eq_true`). A family of propositions is `Homogeneous` at a world when
-its members are all true there or all false there, which is where the supervaluation over them is
-defined; presuppositional exhaustification presupposes this of its includable alternatives.
+A family of propositions is homogeneous at a world when its members are all true there or all
+false there. This is the condition under which the supervaluation of truth over the family is
+defined. A homogeneous predication, in Križ's sense, is such a supervaluation: true when the
+predicate holds at every specification point, false when it holds at none, and undefined in
+between. Presuppositional exhaustification presupposes homogeneity of its includable
+alternatives.
 
-## Main declarations
+## Main definitions
 
-* `Homogeneous`: the members of a family of propositions agree at a world.
-* `homogeneous_coe_iff`: on a finite family, agreement is definedness of the supervaluation.
+* `Homogeneity.Homogeneous`: the members of a family of propositions agree at a world.
+
+## Main results
+
+* `Homogeneity.homogeneous_iff`: agreement is definedness of the supervaluation over the family.
+* `Homogeneity.Homogeneous.mem_iff`: where a family is homogeneous, a proposition between its
+  intersection and its union is true exactly where every member is.
 
 ## References
 
@@ -50,6 +49,12 @@ variable {S : Set (Set W)} {φ : Set W} {w : W}
   .inl fun _ h ↦ h.elim
 
 @[simp] theorem homogeneous_pair {p q : Set W} : Homogeneous {p, q} w ↔ (w ∈ p ↔ w ∈ q) := by
+  grind [Homogeneous]
+
+/-- Homogeneity at `w` is definedness at `w` of the supervaluation of truth over the family. -/
+theorem homogeneous_iff :
+    Homogeneous S w ↔ Trivalent.supervaluationOn S (w ∈ ·) ≠ .undefined := by
+  rw [Trivalent.supervaluationOn_ne_undefined_iff]
   grind [Homogeneous]
 
 /-- On a finite family, homogeneity at `w` is definedness at `w` of the supervaluation of truth

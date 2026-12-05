@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
-public import Linglib.Semantics.Homogeneity.Usable
+public import Linglib.Pragmatics.Addressing
 public import Linglib.Semantics.Plurality.Multiplicity
 public import Linglib.Semantics.Presupposition.PhiFeatures
 public import Linglib.Languages.English.Nouns

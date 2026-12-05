@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Semantics.Homogeneity.Plural
-public import Linglib.Semantics.Homogeneity.Usable
+public import Linglib.Semantics.Plurality.Homogeneity
+public import Linglib.Pragmatics.Addressing
 
 /-!
 # Križ (2016): Homogeneity, Non-Maximality, and All
