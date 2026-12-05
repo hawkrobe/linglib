@@ -315,7 +315,7 @@ transition, and *zijn* for *blijven*, whose state continues. -/
 def perfectAuxiliary (v : Verb) (fr : ArgumentFrame) : PerfectAuxiliary :=
   if v.phasal = some .continuation then .be
   else if fr.IsIntransitive ∧ ((∃ d ∈ v.direction, d ≠ .place) ∨ v ∈ unaccusatives ∧
-      ((∃ θ ∈ v.slotProfile? .external, .changeOfState ∈ θ) ∨ v.gradability.isSome)) then .be
+      ((∃ θ ∈ v.slotProfile? .external, .changeOfState ∈ θ) ∨ v.degreeSemantics.isSome)) then .be
   else .have
 
 /-- A directional phrase gives an intransitive verb that selects it *zijn*, as in *De jongen is

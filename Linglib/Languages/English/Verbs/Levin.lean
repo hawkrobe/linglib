@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Languages.English.Verbs.Basic
+public import Linglib.Languages.English.Adjectives
 
 /-!
 # English verbs by Levin class
@@ -84,7 +85,7 @@ def clean : Verb where
      (ArgumentFrame.intransitive, [1]),
      (ArgumentFrame.np_spatialPP, [0, 2, 1]),
      (ArgumentFrame.np_pp (some Adpositions.with_) (some .instrumental), [0, 1, 3])]
-  gradability := some { dimension := .cleanliness }
+  baseAdjective := some Adjectives.clean
 
 /-- "steal" — Levin 10.5 Steal verbs. -/
 def steal : Verb where

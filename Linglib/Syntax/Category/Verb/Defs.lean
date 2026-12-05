@@ -17,6 +17,7 @@ public import Linglib.Syntax.Feature.Case.Spatial
 public import Linglib.Semantics.Aspect.Phasal
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
 public import Linglib.Semantics.Degree.Gradability.Defs
+public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Semantics.ArgumentStructure.EntailmentProfile.RoleList
 public import Linglib.Morphology.Morph.Basic
 
@@ -33,6 +34,8 @@ they are predicates the theories define on these fields.
 
 * `Verb`: the verb entry.
 * `Verb.form`: the citation form.
+* `Verb.degreeSemantics`: the degree semantics of a gradable verb, its base adjective's where it
+  has one.
 * `Verb.changeScale`: the scale along which a degree achievement measures change.
 * `Verb.IsTrigger`: the verb triggers a presupposition by its complement or its phase.
 
@@ -42,7 +45,9 @@ they are predicates the theories define on these fields.
   Its other fields are flat: a group of fields with no declaration stated about the group is
   not a parent structure.
 * The degree semantics of a verb is one optional `Gradability` and not a dimension with a pole
-  and a standard beside it, so an entry without a scale records no pole.
+  and a standard beside it, so an entry without a scale records no pole. A deadjectival verb
+  records the adjective it is derived from and no scale: its scale is the adjective's, read off
+  the adjective and not typed again.
 * The citation form is the list `morphs`, and `Verb.form` is its surface string, so a language
   file builds a derived form, a converb or a causative, by attaching morphs to `v.morphs`.
 * An entry stores no classification of the verb, unaccusative, factive or otherwise. A class that
@@ -119,7 +124,12 @@ structure Verb extends Clause.Embedding where
   and imperfective on verb stems, as the Slavic languages do, at its dictionary value; `none`
   where the language does not. -/
   perfectivity : Option Perfectivity := none
-  /-- The degree semantics of a gradable verb: the dimension along which a degree achievement
+  /-- The adjective a deadjectival verb is derived from, *dry* for *dry*, *wide* for *widen* and
+  *flat* for *flatten*; `none` for a verb that is not deadjectival and where the entry records
+  none. -/
+  baseAdjective : Option Adjective := none
+  /-- The degree semantics of a gradable verb with a scale of its own, one that is not
+  deadjectival: the dimension along which a degree achievement
   measures change and on which a gradable state such as *believe* measures its holder, with the
   pole measured towards, negative for *dry*, a decrease in wetness, and for *doubt*, the antonym
   of *believe*. -/
@@ -140,10 +150,15 @@ structure Verb extends Clause.Embedding where
 /-- The citation form of a verb is the surface form of its morphs, in boundary notation. -/
 def Verb.form (v : Verb) : String := Morph.surface v.morphs
 
+/-- The degree semantics of a gradable verb is that of its base adjective where it has one, and
+otherwise the one the entry records. -/
+def Verb.degreeSemantics (v : Verb) : Option Gradability :=
+  (v.baseAdjective.bind (·.gradability)).or v.gradability
+
 /-- The scale along which a degree achievement measures change is the scale of a verb that is not
 a verb of attitude, since the scale of *believe* measures its holder's attitude and no change. -/
 def Verb.changeScale (v : Verb) : Option Boundedness :=
-  if v.attitude.isSome then none else v.gradability.map (·.boundedness)
+  if v.attitude.isSome then none else v.degreeSemantics.map (·.boundedness)
 
 /-- The verb triggers a presupposition when what it does with its complement does
 (`Clause.Embedding.IsTrigger`) or when it is phasal, presupposing the prior state
