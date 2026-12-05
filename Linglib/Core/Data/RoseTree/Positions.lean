@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.Data.RoseTree.ReplaceAt
+public import Linglib.Core.Data.RoseTree.SubtreeAt
 public import Mathlib.Data.List.Nodup
 public import Mathlib.Order.Minimal
 

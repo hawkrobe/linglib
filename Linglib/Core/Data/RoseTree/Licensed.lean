@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.RoseTree.ReplaceAt
+public import Linglib.Core.Data.RoseTree.SubtreeAt
 public import Mathlib.Data.Multiset.MapFold
 public import Mathlib.Algebra.Order.BigOperators.Group.List
 

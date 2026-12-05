@@ -20,7 +20,7 @@ Listing the subtrees carries the subtree relation to the infix relation on lists
 subtree of `t` exactly when `s.subtrees` is a contiguous block of `t.subtrees`. The relation is
 therefore a partial order, the node count of a subtree is bounded by that of the tree, and the
 frontier of a subtree is a block of the frontier of the tree. The subtrees are also the trees found at the
-addresses of the tree, as `RoseTree/Get.lean` shows.
+addresses of the tree, as `RoseTree/SubtreeAt.lean` shows.
 
 ## Main definitions
 
