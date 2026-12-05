@@ -16,13 +16,34 @@ public import Mathlib.Order.BooleanSubalgebra
 # Varieties of languages
 
 A *variety of languages* assigns to each alphabet a Boolean algebra of regular languages, closed
-under quotients by words and under inverse images of homomorphisms of free monoids. The languages
+under quotients by words and under inverse images of homomorphisms of free monoids. The *languages*
 of a pseudovariety `V` of finite monoids over `α` are those whose syntactic monoid lies in `V`,
-equivalently those
-[recognized by a member of `V`](##Monoid.Pseudovariety.mem_languages_iff_exists_recognizes), and
-they form [a variety of languages](##Monoid.Pseudovariety.toLanguageVariety). The pseudovariety of
-all finite monoids gives the [regular languages](##Monoid.Pseudovariety.mem_languages_top), and the
-trivial one [only the empty and the full language](##Monoid.Pseudovariety.languages_bot).
+equivalently those recognized by a member of `V`. This file shows that they form a variety of
+languages.
+
+## Main definitions
+
+* `Monoid.Pseudovariety.languages`: the Boolean algebra of languages over `α` whose syntactic
+  monoid lies in `V`.
+* `Monoid.LanguageVariety`: a variety of languages.
+* `Monoid.Pseudovariety.toLanguageVariety`: the variety of languages of a pseudovariety.
+
+## Main results
+
+* `Monoid.Pseudovariety.mem_languages_iff_exists_recognizes`: the languages of `V` are those
+  recognized by a member of `V`.
+* `Monoid.Pseudovariety.mem_languages_top`: the languages of the pseudovariety of all finite
+  monoids are the regular languages.
+* `Monoid.Pseudovariety.languages_bot`: the languages of the trivial pseudovariety are the empty
+  and the full language.
+* `Monoid.Pseudovariety.comap_mem_languages`: the languages of `V` are closed under inverse images
+  of homomorphisms of free monoids.
+
+## Implementation notes
+
+The languages of `V` over `α` are the inverse image, under `FreeMonoid.toList ⁻¹' ·`, of the sets
+saturated by the filter `V.conFilter (FreeMonoid α)` of congruences with quotient in `V`. The
+Boolean operations come from `Con.saturated`.
 
 ## References
 
@@ -34,68 +55,6 @@ trivial one [only the empty and the full language](##Monoid.Pseudovariety.langua
 
 universe u
 
-/-! ### The languages a congruence saturates -/
-
-namespace Con
-
-open Language
-
-variable {α β : Type*} {c d : Con (FreeMonoid α)} {L : Language α}
-
-/-- The languages a congruence `c` of the free monoid saturates, the unions of classes of `c`.
-They form a Boolean subalgebra of `Language α`. -/
-def languages (c : Con (FreeMonoid α)) : BooleanSubalgebra (Language α) where
-  carrier := {L | c ≤ L.syntacticCon}
-  supClosed' _ hL _ hM := (le_inf hL hM).trans inf_syntacticCon_le_syntacticCon_sup
-  infClosed' _ hL _ hM := (le_inf hL hM).trans inf_syntacticCon_le_syntacticCon_inf
-  compl_mem' h := h.trans syntacticCon_compl.ge
-  bot_mem' := le_syntactic_iff.2 fun _ _ _ ↦ iff_of_false (Set.notMem_empty _) (Set.notMem_empty _)
-
-@[simp] theorem mem_languages : L ∈ c.languages ↔ c ≤ L.syntacticCon := .rfl
-
-/-- A congruence saturates a language exactly when congruent words are both in it or both out. -/
-theorem mem_languages_iff_forall :
-    L ∈ c.languages ↔ ∀ ⦃u v : FreeMonoid α⦄, c u v → (u.toList ∈ L ↔ v.toList ∈ L) :=
-  le_syntactic_iff
-
-/-- A congruence saturates a language exactly when its quotient map recognizes the language. -/
-theorem mem_languages_iff_recognizes : L ∈ c.languages ↔ Recognizes c.mk' L := by
-  rw [recognizes_iff_ker_le, mk'_ker, mem_languages]
-
-/-- A language is saturated by its syntactic congruence, the coarsest that saturates it. -/
-theorem _root_.Language.mem_languages_syntacticCon (L : Language α) :
-    L ∈ L.syntacticCon.languages :=
-  mem_languages.2 le_rfl
-
-/-- A finer congruence saturates more languages. -/
-theorem languages_antitone : Antitone (languages (α := α)) := fun _ _ h _ hL ↦ h.trans hL
-
-theorem leftQuotient_mem_languages (h : L ∈ c.languages) (u : List α) :
-    L.leftQuotient u ∈ c.languages :=
-  h.trans (L.syntacticCon_le_leftQuotient u)
-
-theorem rightQuotient_mem_languages (h : L ∈ c.languages) (u : List α) :
-    L.rightQuotient u ∈ c.languages :=
-  h.trans (L.syntacticCon_le_rightQuotient u)
-
-/-- The inverse image of a language a congruence saturates, under a homomorphism of free monoids,
-is saturated by the inverse image of the congruence. -/
-theorem comap_mem_languages {d : Con (FreeMonoid β)} {L : Language β} (h : L ∈ d.languages)
-    (φ : FreeMonoid α →* FreeMonoid β) :
-    stringComap φ L ∈ (d.comap φ (map_mul φ)).languages :=
-  mem_languages_iff_forall.2 fun _ _ huv ↦ mem_languages_iff_forall.1 h huv
-
-/-- A language saturated by a congruence of finite index is regular. -/
-theorem isRegular_of_mem_languages [Finite c.Quotient] (h : L ∈ c.languages) : L.IsRegular :=
-  .of_factorsThrough (g := fun w ↦ c.mk' (FreeMonoid.ofList w))
-    (fun _ _ e ↦ mem_languages_iff_forall.1 h ((Con.eq c).1 e))
-    (fun _ _ x e ↦ by
-      simp only [FreeMonoid.ofList_append, map_mul]
-      rw [e])
-    (Set.toFinite _)
-
-end Con
-
 namespace Monoid.Pseudovariety
 
 open Language
@@ -105,16 +64,9 @@ variable {V : Pseudovariety.{u}} {α β : Type u} {L : Language α}
 variable (V) in
 /-- The *languages* of a pseudovariety `V` over `α` are those whose syntactic monoid lies in `V`.
 They form a Boolean subalgebra of `Language α`. -/
-def languages (α : Type u) : BooleanSubalgebra (Language α) where
-  carrier := {L | V.mem L.SyntacticMonoid}
-  supClosed' _ hL _ hM :=
-    V.mem_quotient_of_le inf_syntacticCon_le_syntacticCon_sup (V.mem_quotient_inf hL hM)
-  infClosed' _ hL _ hM :=
-    V.mem_quotient_of_le inf_syntacticCon_le_syntacticCon_inf (V.mem_quotient_inf hL hM)
-  compl_mem' h := V.mem_quotient_of_le syntacticCon_compl.ge h
-  bot_mem' := V.mem_of_isSubquotient
-    (Recognizes.syntacticMonoid_isSubquotient (φ := (1 : FreeMonoid α →* PUnit)) ⟨∅, rfl⟩)
-    V.memUnit
+def languages (α : Type u) : BooleanSubalgebra (Language α) :=
+  (Con.saturated (V.conFilter (FreeMonoid α))).comap
+    (CompleteLatticeHom.setPreimage FreeMonoid.toList).toBoundedLatticeHom
 
 @[simp] theorem mem_languages : L ∈ V.languages α ↔ V.mem L.SyntacticMonoid := Iff.rfl
 

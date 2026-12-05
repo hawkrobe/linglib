@@ -66,6 +66,11 @@ copies of it, `e * s * e = e`. -/
 def IsLocallyTrivial (S : Type*) [Semigroup S] : Prop :=
   ∀ e : S, IsIdempotentElem e → ∀ s : S, e * s * e = e
 
+/-- A semigroup is reverse definite exactly when its opposite is definite. -/
+theorem isDefinite_mulOpposite : IsDefinite Sᵐᵒᵖ ↔ IsReverseDefinite S :=
+  ⟨fun h e he ↦ isRightZero_op.1 (h (.op e) (congrArg MulOpposite.op he)),
+    fun h e he ↦ isRightZero_op.2 (h e.unop (congrArg MulOpposite.unop he))⟩
+
 /-! ### Closure properties -/
 
 theorem IsDefinite.of_injective {f : S →ₙ* T} (hf : Function.Injective f) (h : IsDefinite T) :

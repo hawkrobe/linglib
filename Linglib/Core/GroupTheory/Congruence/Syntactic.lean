@@ -9,20 +9,37 @@ module
 
 public import Linglib.Core.GroupTheory.Congruence.Defs
 public import Mathlib.GroupTheory.Congruence.Hom
+public import Mathlib.Order.BooleanSubalgebra
+public import Mathlib.Order.Hom.CompleteLattice
+public import Mathlib.Order.PFilter
 
 /-!
 # The syntactic congruence of a subset
 
-The *syntactic congruence* of a subset `S` of a magma is
-[the greatest congruence](##Con.le_syntactic_iff) of which `S` is a union of classes, so the kernel
-of a homomorphism lies below it exactly when `S` is
-[the preimage of a set](##Con.ker_le_syntactic_iff). In a monoid it identifies `u` and `v` when
-[no two-sided context tells them apart](##Con.syntactic_iff), that is when
-$xuy \in S \iff xvy \in S$ for all `x` and `y`. It
-[commutes with inverse images](##Con.comap_syntactic) along a homomorphism whose range and `1`
-cover the target, as a surjection's does and as the embedding of a semigroup in the monoid with an
-identity adjoined does. Over a free monoid or a free semigroup it is the syntactic congruence of a
-language.
+The *syntactic congruence* of a subset `S` of a magma is the greatest congruence of which `S` is a
+union of classes. In a monoid it relates `u` and `v` when no two-sided context distinguishes them,
+that is when $xuy \in S \iff xvy \in S$ for all `x` and `y`. Over a free monoid or a free
+semigroup it is the syntactic congruence of a language.
+
+A set is *saturated* by a filter of congruences when its syntactic congruence lies in the filter,
+that is when it is a union of classes of some member of the filter. The saturated sets form a
+Boolean algebra.
+
+## Main definitions
+
+* `Con.syntactic`: the syntactic congruence of a subset of a magma.
+* `Con.saturated`: the Boolean algebra of sets saturated by a filter of congruences.
+
+## Main results
+
+* `Con.le_syntactic_iff`: a congruence lies below the syntactic congruence of `S` exactly when `S`
+  is a union of its classes.
+* `Con.ker_le_syntactic_iff`: the kernel of a homomorphism lies below the syntactic congruence of
+  `S` exactly when `S` is the inverse image of a set.
+* `Con.syntactic_iff`: in a monoid, two elements are syntactically congruent exactly when no
+  two-sided context distinguishes them.
+* `Con.comap_syntactic`: the syntactic congruence of an inverse image is the inverse image of the
+  syntactic congruence, along a homomorphism whose range together with `1` is the whole target.
 
 ## Implementation notes
 
@@ -98,6 +115,29 @@ theorem syntactic_le_syntactic_preimage_mul_right (a : M) :
     syntactic S ≤ syntactic ((· * a) ⁻¹' S) :=
   le_syntactic_iff.2 fun _ _ h ↦
     mem_iff_of_syntactic (S := S) ((syntactic S).mul h ((syntactic S).refl a))
+
+@[to_additive (attr := simp)]
+theorem syntactic_empty : syntactic (∅ : Set M) = ⊤ :=
+  top_le_iff.1 <| le_syntactic_iff.2 fun _ _ _ ↦ Iff.rfl
+
+/-! ### Saturated sets -/
+
+/-- The sets *saturated* by a filter `F` of congruences are those whose syntactic congruence lies
+in `F`, the unions of classes of some member of `F`. They form a Boolean subalgebra of `Set M`. For
+the principal filter of `c` they are the unions of classes of `c`. -/
+@[to_additive /-- The sets *saturated* by a filter `F` of additive congruences are those whose
+syntactic congruence lies in `F`. They form a Boolean subalgebra of `Set M`. -/]
+def saturated (F : Order.PFilter (Con M)) : BooleanSubalgebra (Set M) where
+  carrier := {S | syntactic S ∈ F}
+  supClosed' _ hS _ hT := F.mem_of_le inf_le_syntactic_union (F.inf_mem hS hT)
+  infClosed' _ hS _ hT := F.mem_of_le inf_le_syntactic_inter (F.inf_mem hS hT)
+  compl_mem' h := by simpa using h
+  bot_mem' := by simp
+
+variable {F : Order.PFilter (Con M)}
+
+@[to_additive (attr := simp)]
+theorem mem_saturated : S ∈ saturated F ↔ syntactic S ∈ F := .rfl
 
 end Mul
 

@@ -14,12 +14,22 @@ public import Mathlib.Order.Hom.BoundedLattice
 # Languages as sets of words, and string homomorphisms
 
 Mirror of `Mathlib/Computability/Language.lean`. A language over `α` is a subset of the free
-monoid on `α`, added by union and multiplied by concatenation, so [`Language α` is
-`SetSemiring (FreeMonoid α)`](##Language.equivSetSemiring). A string homomorphism
-`φ : FreeMonoid α →* FreeMonoid β` then [acts on languages](##Language.stringMap) by
-`SetSemiring.imageHom φ` read through that identification. It inherits the functor laws of
-`imageHom`, and on a map of letters it is `Language.map`. The inverse image of a language under `φ`
-is [a homomorphism of Boolean algebras](##Language.stringComap) in the other direction. [UPSTREAM]
+monoid on `α`, added by union and multiplied by concatenation. A homomorphism
+`φ : FreeMonoid α →* FreeMonoid β` acts on languages by direct image, which is a homomorphism of
+semirings, and by inverse image, which is a homomorphism of Boolean algebras. [UPSTREAM]
+
+## Main definitions
+
+* `Language.equivSetSemiring`: `Language α` is `SetSemiring (FreeMonoid α)`.
+* `Language.stringMap`: the image of a language under a homomorphism of free monoids, as a
+  homomorphism of semirings.
+* `Language.stringComap`: the inverse image of a language under a homomorphism of free monoids, as
+  a homomorphism of Boolean algebras.
+
+## Main results
+
+* `Language.stringMap_comp`: the image under a composite is the composite of the images.
+* `Language.stringMap_map`: on a map of letters, `Language.stringMap` is `Language.map`.
 
 ## References
 

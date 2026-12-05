@@ -1,0 +1,159 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
+module
+
+public import Linglib.Core.Data.List.DropRight
+public import Linglib.Core.Data.List.Infix
+public import Linglib.Core.Data.List.TakeDrop
+public import Linglib.Core.Data.Set.Finite.List
+
+/-!
+# The `k`-test vector of a list
+
+The *`k`-test vector* of a list is its prefix of length `k - 1`, the set of its factors of length
+`k`, and its suffix of length `k - 1`. Lists with the same `k`-test vectors have concatenations
+with the same `k`-test vector, and the `k`-test vector determines the `j`-test vector for `j ≤ k`.
+
+## Main definitions
+
+* `List.kTestVector k w`: the prefix of `w` of length `k - 1`, the set of its factors of length
+  `k`, and its suffix of length `k - 1`.
+
+## Main results
+
+* `List.kTestVector_append_congr`: lists with the same `k`-test vectors have concatenations with
+  the same `k`-test vector.
+* `List.kTestVector_local_idem`: for `x` of length at least `k - 1`, the lists
+  `x ++ s ++ x ++ s ++ x` and `x ++ s ++ x` have the same `k`-test vector.
+
+## References
+
+* [mcnaughton-papert-1971]
+* [pin-mfa]
+-/
+
+@[expose] public section
+
+namespace List
+
+variable {α β : Type*} {k k' : ℕ} {u u' v v' x : List α}
+
+/-- The *`k`-test vector* of `w` is its prefix of length `k - 1`, the set of its factors of length
+`k`, and its suffix of length `k - 1`. -/
+def kTestVector (k : ℕ) (w : List α) : List α × Set (List α) × List α :=
+  (w.take (k - 1), {f | f <:+: w ∧ f.length = k}, w.rtake (k - 1))
+
+/-- A factor of `u ++ v` is a factor of `u` or `v`, or crosses the seam in the suffix of `u`
+followed by the prefix of `v`, each of length at most `k - 1`, so words with the same `k`-test
+vectors share it. -/
+private theorem infix_append_of_kTestVector_eq (hu : u.kTestVector k = u'.kTestVector k)
+    (hv : v.kTestVector k = v'.kTestVector k) {f : List α} (hf : f <:+: u ++ v)
+    (hk : f.length = k) : f <:+: u' ++ v' := by
+  simp only [kTestVector, Prod.mk.injEq, Set.ext_iff,
+    Set.mem_ofPred_eq] at hu hv
+  obtain ⟨-, huf, hur⟩ := hu
+  obtain ⟨hvl, hvf, -⟩ := hv
+  rcases infix_append_iff_ne_nil.1 hf with h | h | ⟨l₁, l₂, h₁, h₂, rfl, h₃, h₄⟩
+  · exact ((huf f).1 ⟨h, hk⟩).1.trans (prefix_append _ _).isInfix
+  · exact ((hvf f).1 ⟨h, hk⟩).1.trans (suffix_append _ _).isInfix
+  · have := length_pos_iff.2 h₁
+    have := length_pos_iff.2 h₂
+    rw [length_append] at hk
+    exact infix_append_iff.2 (.inr (.inr ⟨l₁, l₂, rfl,
+      (suffix_rtake_iff.1 (hur ▸ suffix_rtake_iff.2 ⟨h₃, by omega⟩)).1,
+      (prefix_take_iff.1 (hvl ▸ prefix_take_iff.2 ⟨h₄, by omega⟩)).1⟩))
+
+/-- Words with the same `k`-test vectors have concatenations with the same `k`-test vector. -/
+theorem kTestVector_append_congr (hu : u.kTestVector k = u'.kTestVector k)
+    (hv : v.kTestVector k = v'.kTestVector k) :
+    (u ++ v).kTestVector k = (u' ++ v').kTestVector k := by
+  have hu' := hu
+  have hv' := hv
+  simp only [kTestVector, Prod.mk.injEq] at hu' hv' ⊢
+  exact ⟨take_append_congr hu'.1 hv'.1,
+    Set.ext fun f ↦ and_congr_left fun hk ↦ ⟨fun hf ↦ infix_append_of_kTestVector_eq hu hv hf hk,
+      fun hf ↦ infix_append_of_kTestVector_eq hu.symm hv.symm hf hk⟩,
+    rtake_append_congr hu'.2.2 hv'.2.2⟩
+
+theorem kTestVector_map (g : α → β) (w : List α) :
+    (w.map g).kTestVector k =
+      Prod.map (map g) (Prod.map (Set.image (map g)) (map g)) (w.kTestVector k) := by
+  ext <;> simp [kTestVector, rtake, map_take, map_drop, infix_map_iff]
+  grind
+
+theorem kTestVector_flatten_replicate_succ (k : ℕ) (w : List α) :
+    (replicate (k + 1) w).flatten.kTestVector k = (replicate k w).flatten.kTestVector k := by
+  rcases eq_or_ne w [] with rfl | hw
+  · simp
+  obtain _ | n := k
+  · simp [kTestVector, Set.ext_iff]
+  have hlen (m : ℕ) : m ≤ (replicate m w).flatten.length := by
+    simpa using Nat.le_mul_of_pos_right m (length_pos_iff.mpr hw)
+  have hl (m : ℕ) : (replicate (m + 1) w).flatten = (replicate m w).flatten ++ w := by
+    rw [replicate_succ', flatten_append, flatten_singleton]
+  have hr (m : ℕ) : (replicate (m + 1) w).flatten = w ++ (replicate m w).flatten := by
+    rw [replicate_succ, flatten_cons]
+  simp only [kTestVector, Nat.add_sub_cancel, Prod.mk.injEq,
+    Set.ext_iff, Set.mem_ofPred_eq]
+  refine ⟨?_, fun f ↦ and_congr_left fun hf ↦ ⟨fun h ↦ ?_, fun h ↦ h.trans ?_⟩, ?_⟩
+  · rw [hl, take_append_of_le_length ((Nat.le_succ n).trans (hlen _))]
+  · rw [hl, hr, infix_append_append_iff (by have := hlen n; omega), ← hr, ← hl] at h
+    exact h.elim id id
+  · rw [hl (n + 1)]
+    exact (prefix_append _ _).isInfix
+  · rw [hr, rtake_append_of_le_length ((Nat.le_succ n).trans (hlen _))]
+
+/-- A factor of length `k` extends to one of length `k + 1` unless the word has length `k`, and
+then the factor is the whole word and its prefix of length `k`. -/
+private theorem infix_of_kTestVector_succ_eq (h : u.kTestVector (k + 1) = v.kTestVector (k + 1))
+    {f : List α} (hf : f <:+: u) (hk : f.length = k) : f <:+: v := by
+  simp only [kTestVector, Nat.add_sub_cancel, Prod.mk.injEq, Set.ext_iff, Set.mem_ofPred_eq] at h
+  obtain ⟨hl, hF, -⟩ := h
+  rcases le_or_gt (k + 1) u.length with hu | hu
+  · obtain ⟨g, hg, hgk, hfg⟩ := exists_infix_length_eq hf (by omega) hu
+    exact hfg.trans ((hF g).1 ⟨hg, hgk⟩).1
+  · obtain rfl : f = u := hf.eq_of_length_le (by omega)
+    rw [take_of_length_le hk.le] at hl
+    exact (hl ▸ take_prefix k v).isInfix
+
+/-- Words with the same `k'`-test vector have the same `k`-test vector for `k ≤ k'`. -/
+theorem kTestVector_eq_kTestVector_of_le (h : u.kTestVector k' = v.kTestVector k') (hk : k ≤ k') :
+    u.kTestVector k = v.kTestVector k := by
+  induction k', hk using Nat.le_induction with
+  | base => exact h
+  | succ n hn ih =>
+    refine ih ?_
+    have h' := h
+    simp only [kTestVector, Nat.add_sub_cancel, Prod.mk.injEq] at h' ⊢
+    exact ⟨take_eq_take_of_le h'.1 (Nat.sub_le n 1), Set.ext fun f ↦ and_congr_left fun hf ↦
+      ⟨fun hu ↦ infix_of_kTestVector_succ_eq h hu hf,
+        fun hv ↦ infix_of_kTestVector_succ_eq h.symm hv hf⟩,
+      rtake_eq_rtake_of_le h'.2.2 (Nat.sub_le n 1)⟩
+
+/-- Around a block `x` of length at least `k - 1` the `k`-test vector splits: the factors of
+`u ++ x ++ v` of length `k` are those of `u ++ x` and those of `x ++ v`. -/
+theorem kTestVector_append_append (hx : k ≤ x.length + 1) (u v : List α) :
+    (u ++ x ++ v).kTestVector k = ((u ++ x).take (k - 1),
+      {f | (f <:+: u ++ x ∨ f <:+: x ++ v) ∧ f.length = k}, (x ++ v).rtake (k - 1)) := by
+  refine Prod.ext (take_append_of_le_length (by simp; omega)) (Prod.ext
+    (Set.ext fun f ↦ and_congr_left fun hf ↦ infix_append_append_iff (by omega)) ?_)
+  simp only [kTestVector, append_assoc]
+  exact rtake_append_of_le_length (by simp; omega)
+
+/-- Between copies of a word `x` of length at least `k - 1`, repeating `s` does not change the
+`k`-test vector. -/
+theorem kTestVector_local_idem (hx : k ≤ x.length + 1) (s : List α) :
+    (x ++ s ++ x ++ s ++ x).kTestVector k = (x ++ s ++ x).kTestVector k := by
+  rw [show x ++ s ++ x ++ s ++ x = x ++ s ++ x ++ (s ++ x) by simp, kTestVector_append_append hx]
+  simp [kTestVector, append_assoc]
+
+theorem finite_range_kTestVector [Finite α] (k : ℕ) :
+    (Set.range (kTestVector (α := α) k)).Finite :=
+  ((finite_range_take (k - 1)).prod <| (List.finite_length_eq α k).finite_subsets.prod
+    (finite_range_rtake (k - 1))).subset <| Set.range_subset_iff.2 fun w ↦
+      ⟨⟨w, rfl⟩, fun _ hf ↦ hf.2, ⟨w, rfl⟩⟩
+
+end List

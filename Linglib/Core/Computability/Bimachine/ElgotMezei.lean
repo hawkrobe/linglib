@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Pi
-public import Linglib.Core.Computability.GeneralizedBimachine
+public import Linglib.Core.Computability.Bimachine.Generalized
 
 /-!
 # Elgot–Mezei composition and decomposition

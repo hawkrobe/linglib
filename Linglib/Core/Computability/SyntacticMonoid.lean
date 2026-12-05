@@ -22,15 +22,47 @@ public import Linglib.Core.Computability.MyhillNerode
 /-!
 # The syntactic monoid of a language
 
-The *syntactic monoid* of a language `L : Language α` is the quotient of the free monoid
-`FreeMonoid α` by the *syntactic congruence* `Con.syntactic` of `L`, which identifies two words
-when [no two-sided context distinguishes them](##Language.syntacticCon_iff) as members of `L`. It
-is the coarsest congruence saturating `L`: a homomorphism recognizes `L` exactly when
-[its kernel refines the syntactic congruence](##Language.recognizes_iff_ker_le), so the syntactic
-monoid [divides every recognizer](##Language.Recognizes.syntacticMonoid_isSubquotient). The
-syntactic monoid is
-[the transition monoid of the minimal automaton](##Language.syntacticMonoidEquivTransitionMonoid),
-and it is finite [exactly when `L` is regular](##Language.isRegular_iff_finite_syntacticMonoid).
+The *syntactic congruence* of a language `L` over `α` relates two words `u` and `v` of the free
+monoid when no two-sided context distinguishes them, that is when
+`x ++ u ++ y ∈ L ↔ x ++ v ++ y ∈ L` for all words `x` and `y`. The *syntactic monoid* of `L` is the
+quotient of `FreeMonoid α` by this congruence. A homomorphism `φ` from the free monoid *recognizes*
+`L` when `L` is the inverse image of a set under `φ`.
+
+This file shows that the syntactic monoid is the smallest monoid recognizing `L`, that it is the
+transition monoid of the automaton of left quotients of `L`, and that it is finite exactly when
+`L` is regular.
+
+A congruence `c` of the free monoid *saturates* `L` when `L` is a union of classes of `c`. The
+languages that `c` saturates form a Boolean algebra closed under quotients by words.
+
+## Main definitions
+
+* `Language.syntacticCon`: the syntactic congruence of a language.
+* `Language.SyntacticMonoid`, `Language.toSyntacticMonoid`: the syntactic monoid and the
+  homomorphism from the free monoid onto it.
+* `Language.syntacticClass`: the class of a word in the syntactic monoid.
+* `Language.Recognizes`: a homomorphism from the free monoid recognizes a language.
+* `Language.syntacticMonoidEquivTransitionMonoid`: the syntactic monoid of `L` is the transition
+  monoid of the automaton of left quotients of `L`.
+* `Con.languages`: the Boolean algebra of languages that a congruence saturates.
+
+## Main results
+
+* `Language.syntacticCon_iff`: two words are syntactically congruent exactly when no two-sided
+  context distinguishes them.
+* `Language.recognizes_iff_ker_le`: a homomorphism recognizes `L` exactly when its kernel is
+  contained in the syntactic congruence of `L`.
+* `Language.exists_recognizes_iff_isSubquotient`: a monoid recognizes `L` exactly when the
+  syntactic monoid of `L` is a subquotient of it.
+* `Language.syntacticCon_accepts_eq_ker_transitionHom`: in a DFA whose states are all reachable
+  and pairwise distinguishable, two words are syntactically congruent exactly when they induce the
+  same transformation of the states.
+* `Language.isRegular_iff_finite_syntacticMonoid`: a language is regular exactly when its
+  syntactic monoid is finite.
+* `Language.subsingleton_syntacticMonoid_iff`: the syntactic monoid is trivial exactly when the
+  language is empty or full.
+* `Con.isRegular_of_mem_languages`: a language saturated by a congruence of finite index is
+  regular.
 
 ## References
 
@@ -121,25 +153,6 @@ theorem syntacticClass_reverse_eq_iff {u v : List α} :
   rw [syntacticClass_eq_iff, syntacticClass_eq_iff]
   refine ⟨fun h x y ↦ ?_, fun h x y ↦ ?_⟩ <;> simpa using h y.reverse x.reverse
 
-/-- Sending a word to the syntactic class of its reversal is a homomorphism to the opposite of the
-syntactic monoid. -/
-def reverseSyntacticHom (L : Language α) : FreeMonoid α →* L.SyntacticMonoidᵐᵒᵖ where
-  toFun w := .op (L.syntacticClass w.toList.reverse)
-  map_one' := by simp
-  map_mul' u v := by simp [FreeMonoid.toList_mul, List.reverse_append]
-
-/-- The syntactic monoid of the reversal of a language is the opposite of its syntactic monoid. -/
-noncomputable def syntacticMonoidReverseEquiv (L : Language α) :
-    L.reverse.SyntacticMonoid ≃* L.SyntacticMonoidᵐᵒᵖ :=
-  (Con.congr (d := Con.ker L.reverseSyntacticHom) (MulEquiv.refl _) <| Con.ext fun u v ↦ by
-    change L.reverse.syntacticCon u v ↔
-      MulOpposite.op (L.syntacticClass u.toList.reverse) = .op (L.syntacticClass v.toList.reverse)
-    rw [MulOpposite.op_inj, ← syntacticClass_reverse_eq_iff, ← toSyntacticMonoid_eq_iff]
-    rfl).trans <|
-  Con.quotientKerEquivOfSurjective L.reverseSyntacticHom fun x ↦ by
-    obtain ⟨u, hu⟩ := L.syntacticClass_surjective x.unop
-    exact ⟨FreeMonoid.ofList u.reverse, by simp [reverseSyntacticHom, hu]⟩
-
 /-! ### Universal property -/
 
 /-- `φ` *recognizes* `L` when `L` is the inverse image of a set under `φ`. -/
@@ -160,15 +173,25 @@ theorem Recognizes.comap {β : Type*} (hrec : Recognizes φ L) (ψ : FreeMonoid 
 
 theorem Recognizes.syntacticMonoid_isSubquotient (hrec : Recognizes φ L) :
     Monoid.IsSubquotient L.SyntacticMonoid M :=
-  ((Monoid.IsSubquotient.of_surjective _ <| Con.lift_surjective_of_surjective
-      ((recognizes_iff_ker_le.1 hrec).trans L.ker_toSyntacticMonoid.ge)
-      L.syntacticCon.mk'_surjective).trans (Con.quotientKerEquivRange φ).isSubquotient).trans
-    (Submonoid.isSubquotient _)
+  Con.isSubquotient_quotient_of_ker_le (recognizes_iff_ker_le.1 hrec)
 
 end
 
 theorem recognizes_toSyntacticMonoid (L : Language α) : Recognizes L.toSyntacticMonoid L :=
   recognizes_iff_ker_le.2 L.ker_toSyntacticMonoid.le
+
+/-- A monoid recognizes `L` exactly when the syntactic monoid of `L` divides it. A division lifts
+to a recognizing homomorphism because the monoid of words is free. -/
+theorem exists_recognizes_iff_isSubquotient {M : Type*} [Monoid M] :
+    (∃ φ : FreeMonoid α →* M, Recognizes φ L) ↔ Monoid.IsSubquotient L.SyntacticMonoid M := by
+  refine ⟨fun ⟨_, h⟩ ↦ h.syntacticMonoid_isSubquotient, fun ⟨N, β, hβ⟩ ↦ ?_⟩
+  let ψ : FreeMonoid α →* N :=
+    FreeMonoid.lift fun a ↦ Function.surjInv hβ (L.toSyntacticMonoid (.of a))
+  have hψ : β.comp ψ = L.toSyntacticMonoid :=
+    FreeMonoid.hom_eq fun a ↦ by simp [ψ, Function.surjInv_eq]
+  refine ⟨N.subtype.comp ψ, recognizes_iff_ker_le.2 fun u v h ↦ ?_⟩
+  rw [← toSyntacticMonoid_eq_iff, ← hψ]
+  exact congrArg β (N.subtype_injective h)
 
 /-! ### Connection to the minimal DFA -/
 
@@ -198,18 +221,6 @@ theorem syntacticClass_accepts_eq_one_iff (hacc : Function.Surjective M.eval)
 
 end DFA
 
-@[simp] theorem evalFrom_toDFA (s : Set.range L.leftQuotient) (w : List α) :
-    (L.toDFA.evalFrom s w).val = s.val.leftQuotient w := by
-  induction w using List.reverseRecOn <;> simp_all [leftQuotient_append]
-
-theorem eval_toDFA_surjective (L : Language α) : Function.Surjective L.toDFA.eval := by
-  rintro ⟨_, x, rfl⟩
-  exact ⟨x, Subtype.ext (by simp [DFA.eval])⟩
-
-theorem acceptsFrom_toDFA (s : Set.range L.leftQuotient) : L.toDFA.acceptsFrom s = s.val := by
-  ext w
-  simp [DFA.mem_acceptsFrom, mem_leftQuotient]
-
 theorem syntacticCon_eq_ker_transitionHom : L.syntacticCon = Con.ker L.toDFA.transitionHom := by
   simpa using syntacticCon_accepts_eq_ker_transitionHom L.eval_toDFA_surjective
     fun s t h ↦ Subtype.ext (by simpa only [acceptsFrom_toDFA] using h)
@@ -218,6 +229,11 @@ theorem syntacticCon_eq_ker_transitionHom : L.syntacticCon = Con.ker L.toDFA.tra
 noncomputable def syntacticMonoidEquivTransitionMonoid (L : Language α) :
     L.SyntacticMonoid ≃* L.toDFA.transitionMonoid :=
   (Con.congr (.refl _) syntacticCon_eq_ker_transitionHom).trans (Con.quotientKerEquivRange _)
+
+@[simp] theorem coe_syntacticMonoidEquivTransitionMonoid_apply (L : Language α)
+    (w : FreeMonoid α) :
+    (L.syntacticMonoidEquivTransitionMonoid (L.toSyntacticMonoid w) : (Function.End _)ᵐᵒᵖ) =
+      L.toDFA.transitionHom w := rfl
 
 /-! ### Myhill–Nerode -/
 
@@ -233,18 +249,7 @@ theorem IsRegular.of_finite_syntacticMonoid (h : Finite L.SyntacticMonoid) : L.I
 theorem isRegular_iff_finite_syntacticMonoid : L.IsRegular ↔ Finite L.SyntacticMonoid :=
   ⟨IsRegular.finite_syntacticMonoid, IsRegular.of_finite_syntacticMonoid⟩
 
-/-! ### Boolean combinations -/
-
-theorem syntacticCon_compl : Lᶜ.syntacticCon = L.syntacticCon :=
-  Con.syntactic_compl (S := FreeMonoid.toList ⁻¹' L)
-
-theorem inf_syntacticCon_le_syntacticCon_inf {L' : Language α} :
-    L.syntacticCon ⊓ L'.syntacticCon ≤ (L ⊓ L').syntacticCon :=
-  Con.inf_le_syntactic_inter
-
-theorem inf_syntacticCon_le_syntacticCon_sup {L' : Language α} :
-    L.syntacticCon ⊓ L'.syntacticCon ≤ (L ⊔ L').syntacticCon :=
-  Con.inf_le_syntactic_union
+/-! ### The trivial syntactic monoid -/
 
 /-- The syntactic monoid of `L` is trivial exactly when `L` is empty or full. -/
 theorem subsingleton_syntacticMonoid_iff : Subsingleton L.SyntacticMonoid ↔ L = ⊥ ∨ L = ⊤ := by
@@ -262,23 +267,6 @@ theorem subsingleton_syntacticMonoid_iff : Subsingleton L.SyntacticMonoid ↔ L 
 
 /-! ### Quotients -/
 
-/-- The *right quotient* of `L` by `u` is the set of prefixes `w` such that `w ++ u` is in `L`. -/
-def rightQuotient (L : Language α) (u : List α) : Language α := {w | w ++ u ∈ L}
-
-@[simp] theorem mem_rightQuotient {u w : List α} :
-    w ∈ L.rightQuotient u ↔ w ++ u ∈ L := Iff.rfl
-
-@[simp] theorem rightQuotient_nil (L : Language α) : L.rightQuotient [] = L := by
-  ext w; simp
-
-theorem rightQuotient_append (L : Language α) (u v : List α) :
-    L.rightQuotient (u ++ v) = (L.rightQuotient v).rightQuotient u := by
-  ext w; simp [List.append_assoc]
-
-theorem rightQuotient_eq_reverse_leftQuotient (L : Language α) (u : List α) :
-    L.rightQuotient u = (L.reverse.leftQuotient u.reverse).reverse := by
-  ext w; simp [List.reverse_append]
-
 theorem syntacticCon_le_leftQuotient (L : Language α) (u : List α) :
     L.syntacticCon ≤ (L.leftQuotient u).syntacticCon :=
   Con.syntactic_le_syntactic_preimage_mul_left (FreeMonoid.ofList u)
@@ -288,3 +276,62 @@ theorem syntacticCon_le_rightQuotient (L : Language α) (u : List α) :
   Con.syntactic_le_syntactic_preimage_mul_right (FreeMonoid.ofList u)
 
 end Language
+
+/-! ### The languages a congruence saturates -/
+
+namespace Con
+
+open Language
+
+variable {α β : Type*} {c d : Con (FreeMonoid α)} {L : Language α}
+
+/-- The languages a congruence `c` of the free monoid saturates, the unions of classes of `c`.
+They form a Boolean subalgebra of `Language α`. -/
+def languages (c : Con (FreeMonoid α)) : BooleanSubalgebra (Language α) :=
+  (saturated (.principal c)).comap
+    (CompleteLatticeHom.setPreimage FreeMonoid.toList).toBoundedLatticeHom
+
+@[simp] theorem mem_languages : L ∈ c.languages ↔ c ≤ L.syntacticCon := .rfl
+
+/-- A congruence saturates a language exactly when congruent words are both in it or both out. -/
+theorem mem_languages_iff_forall :
+    L ∈ c.languages ↔ ∀ ⦃u v : FreeMonoid α⦄, c u v → (u.toList ∈ L ↔ v.toList ∈ L) :=
+  le_syntactic_iff
+
+/-- A congruence saturates a language exactly when its quotient map recognizes the language. -/
+theorem mem_languages_iff_recognizes : L ∈ c.languages ↔ Recognizes c.mk' L := by
+  rw [recognizes_iff_ker_le, mk'_ker, mem_languages]
+
+/-- A language is saturated by its syntactic congruence, the coarsest that saturates it. -/
+theorem _root_.Language.mem_languages_syntacticCon (L : Language α) :
+    L ∈ L.syntacticCon.languages :=
+  mem_languages.2 le_rfl
+
+/-- A finer congruence saturates more languages. -/
+theorem languages_antitone : Antitone (languages (α := α)) := fun _ _ h _ hL ↦ h.trans hL
+
+theorem leftQuotient_mem_languages (h : L ∈ c.languages) (u : List α) :
+    L.leftQuotient u ∈ c.languages :=
+  h.trans (L.syntacticCon_le_leftQuotient u)
+
+theorem rightQuotient_mem_languages (h : L ∈ c.languages) (u : List α) :
+    L.rightQuotient u ∈ c.languages :=
+  h.trans (L.syntacticCon_le_rightQuotient u)
+
+/-- The inverse image of a language a congruence saturates, under a homomorphism of free monoids,
+is saturated by the inverse image of the congruence. -/
+theorem comap_mem_languages {d : Con (FreeMonoid β)} {L : Language β} (h : L ∈ d.languages)
+    (φ : FreeMonoid α →* FreeMonoid β) :
+    stringComap φ L ∈ (d.comap φ (map_mul φ)).languages :=
+  mem_languages_iff_forall.2 fun _ _ huv ↦ mem_languages_iff_forall.1 h huv
+
+/-- A language saturated by a congruence of finite index is regular. -/
+theorem isRegular_of_mem_languages [Finite c.Quotient] (h : L ∈ c.languages) : L.IsRegular :=
+  .of_factorsThrough (g := fun w ↦ c.mk' (FreeMonoid.ofList w))
+    (fun _ _ e ↦ mem_languages_iff_forall.1 h ((Con.eq c).1 e))
+    (fun _ _ x e ↦ by
+      simp only [FreeMonoid.ofList_append, map_mul]
+      rw [e])
+    (Set.toFinite _)
+
+end Con

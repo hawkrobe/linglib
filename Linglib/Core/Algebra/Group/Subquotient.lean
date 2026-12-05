@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Submonoid.Operations
 public import Mathlib.Algebra.Group.Prod
-public import Mathlib.GroupTheory.Congruence.Hom
+public import Mathlib.GroupTheory.Congruence.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
@@ -88,6 +88,16 @@ theorem IsSubquotient.trans (hTS : IsSubquotient T S) (hSR : IsSubquotient S R) 
 theorem IsSubquotient.of_injective (f : T →* S) (hf : Function.Injective f) :
     IsSubquotient T S :=
   (MulEquiv.ofLeftInverse' f (Function.leftInverse_invFun hf)).isSubquotient.trans
+    (MonoidHom.mrange f).isSubquotient
+
+/-- The quotient by a congruence containing the kernel of a homomorphism is a subquotient of the
+target, as an image of the range. -/
+@[to_additive /-- The quotient by an additive congruence containing the kernel of a homomorphism
+is a subquotient of the target, as an image of the range. -/]
+theorem _root_.Con.isSubquotient_quotient_of_ker_le {c : Con S} {f : S →* T}
+    (h : Con.ker f ≤ c) : IsSubquotient c.Quotient T :=
+  ((IsSubquotient.of_surjective _ <| Con.lift_surjective_of_surjective (h.trans c.mk'_ker.ge)
+      c.mk'_surjective).trans (Con.quotientKerEquivRange f).isSubquotient).trans
     (MonoidHom.mrange f).isSubquotient
 
 @[to_additive isSubquotient_prod_left]

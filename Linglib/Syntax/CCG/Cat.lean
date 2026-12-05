@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Computability.Edge
+public import Linglib.Core.Data.List.Edge
 public import Mathlib.Logic.Equiv.Defs
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Tactic.DeriveFintype

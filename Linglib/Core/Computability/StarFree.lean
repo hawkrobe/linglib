@@ -15,14 +15,29 @@ public import Linglib.Core.Computability.Variety.Basic
 /-!
 # Star-free languages
 
-This file defines the [star-free languages](##Language.IsStarFree) as the regular languages with
-[an aperiodic syntactic monoid](##Language.isStarFree_iff). The name is Schützenberger's theorem,
-not proved here: the languages of the star-free regular expressions, built from finite sets by
-union, concatenation and complement without Kleene star, are exactly these. Star-free is the
-instance `Monoid.aperiodicVariety` of the languages of a pseudovariety, so its Boolean closure
-comes from `Monoid.Pseudovariety.languages`. A language is star-free when
-a finite aperiodic monoid recognizes it, or when a congruence of finite index with aperiodic
-quotient saturates it, and the class is closed under inverse homomorphisms.
+A language is *star-free* when it is regular and its syntactic monoid is aperiodic. The name comes
+from Schützenberger's theorem, not proved here: these are the languages of the star-free regular
+expressions, built from finite sets by union, concatenation and complement without Kleene star.
+
+The star-free languages are the languages of the pseudovariety of aperiodic monoids, so they form
+a Boolean algebra closed under inverse images of homomorphisms of free monoids.
+
+## Main definitions
+
+* `Language.IsStarFree`: a language of the pseudovariety of aperiodic monoids.
+
+## Main results
+
+* `Language.isStarFree_iff`: a language is star-free exactly when it is regular with an aperiodic
+  syntactic monoid.
+* `Language.IsStarFree.of_recognizes`: a language recognized by a finite aperiodic monoid is
+  star-free.
+* `Con.isStarFree_of_mem_languages`: a language saturated by a congruence of finite index with
+  aperiodic quotient is star-free.
+* `Language.IsStarFree.comap`: star-free languages are closed under inverse images of
+  homomorphisms of free monoids.
+* `Language.not_isStarFree_setOf_even_length`: the words of even length do not form a star-free
+  language.
 
 ## References
 
@@ -90,7 +105,7 @@ theorem _root_.Con.isStarFree_of_mem_languages {c : Con (FreeMonoid α)} [Finite
 theorem IsStarFree.exists_flatten_replicate_succ_mem_iff (h : L.IsStarFree) :
     ∃ n, ∀ w : List α,
       (List.replicate (n + 1) w).flatten ∈ L ↔ (List.replicate n w).flatten ∈ L := by
-  have := h.1
+  have : Finite L.SyntacticMonoid := h.1
   obtain ⟨n, hn⟩ := h.isAperiodic.exists_forall_pow_succ_eq
   exact ⟨n, fun w ↦ mem_iff_of_syntacticClass_eq <| by
     simpa [syntacticClass_flatten] using hn (L.syntacticClass w)⟩

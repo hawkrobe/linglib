@@ -13,8 +13,12 @@ public import Mathlib.GroupTheory.Congruence.Hom
 /-!
 # Kernels of paired homomorphisms
 
-The kernel of the pairing `x ↦ (f x, g x)` of two homomorphisms is the meet of their kernels, for
-[magma](##Con.ker_prodMulHom) and for [monoid](##Con.ker_prod) homomorphisms.
+The kernel of the pairing `x ↦ (f x, g x)` of two homomorphisms is the meet of their kernels.
+
+## Main results
+
+* `Con.ker_prodMulHom`, `Con.ker_prod`: the kernel of a paired homomorphism is the meet of the
+  kernels, for magma and for monoid homomorphisms.
 -/
 
 @[expose] public section
