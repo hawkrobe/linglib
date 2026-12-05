@@ -5,6 +5,7 @@ public import Linglib.Data.Examples.Readers
 public import Linglib.Languages.Dutch.Pronouns
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Morphology.Exponence.SubsetRule
+public import Mathlib.Data.Finset.Grade
 public import Linglib.Morphology.Word.Leipzig
 public import Linglib.Semantics.Plurality.Configuration
 public import Linglib.Syntax.Feature.Person.Configuration

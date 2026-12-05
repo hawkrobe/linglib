@@ -1,20 +1,31 @@
 module
 
+public import Linglib.Core.Order.Grade
 public import Linglib.Morphology.Exponence.Select
-public import Mathlib.Data.Finset.Grade
 
 /-!
 # Rules of the Subset Principle
 
-A rule specified for a bundle of features applies in the contexts extending its bundle, the first
-clause of the Subset Principle, so that where it applies is the principal filter of its bundle.
-Bundles live in any ordered type: a privative decomposition of a paradigm is a map into `Finset K`,
-and of a multidimensional paradigm a map into a product of such orders. Competition selects on a
-score strictly monotone in the specification, Halle's greatest number of features being the grade.
-Any such score selects an Elsewhere winner, so counting refines Kiparsky's inclusion of contexts.
-Over a meet-semilattice with a least element, a triple $x, y, z$ escapes ABA under every
-antihomophonous rule set [exactly when](##forall_realize_eq_iff) $x \sqcap z \le y$ and $y$ lies
-below $x$ or $z$: $y$ sits on the path from $x$ down to $x \sqcap z$ and up to $z$.
+A rule specified for a bundle of features applies in the contexts extending its bundle, so that
+where it applies is the principal filter of its bundle. Bundles live in any ordered type: a
+privative decomposition of a paradigm is a map into `Finset K`, and of a multidimensional paradigm a
+map into a product of such orders. Competition selects on a score strictly monotone in the
+specification, such as the number of features, which is the grade of the bundle.
+
+## Main definitions
+
+* `SubsetRule`: a bundle of features with an exponent, applying in the contexts above the bundle.
+* `SubsetRule.card`: the number of features of a rule, the grade of its bundle.
+
+## Main results
+
+* `SubsetRule.selectBy_isElsewhereWinner`: selection on a score strictly monotone in the
+  specification returns an Elsewhere winner under inclusion of contexts.
+* `SubsetRule.isContiguous_realize`: an antihomophonous rule set realizes a contiguous paradigm.
+* `SubsetRule.forall_realize_eq_iff`: over a meet-semilattice with a least element, a triple
+  $x, y, z$ escapes ABA under every antihomophonous rule set without gaps exactly when
+  $x \sqcap z \le y$ and $y$ lies below $x$ or $z$, so that $y$ sits on the path from $x$ down to
+  $x \sqcap z$ and up to $z$.
 
 ## References
 
@@ -24,25 +35,6 @@ below $x$ or $z$: $y$ sits on the path from $x$ down to $x \sqcap z$ and up to $
 -/
 
 @[expose] public section
-
-/-- A product of `ℕ`-graded orders is graded by the sum of the grades, each covering step lying in
-one factor. `[UPSTREAM]` candidate for `Mathlib/Order/Grade.lean`. -/
-instance {α β : Type*} [PartialOrder α] [PartialOrder β] [GradeOrder ℕ α] [GradeOrder ℕ β] :
-    GradeOrder ℕ (α × β) where
-  grade p := grade ℕ p.1 + grade ℕ p.2
-  grade_strictMono p q h := by
-    obtain h | h := Prod.lt_iff.1 h
-    · exact add_lt_add_of_lt_of_le (grade_strictMono h.1) (grade_mono h.2)
-    · exact add_lt_add_of_le_of_lt (grade_mono h.1) (grade_strictMono h.2)
-  covBy_grade := by
-    rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ h
-    rw [Order.covBy_iff_add_one_eq]
-    show grade ℕ a₁ + grade ℕ a₂ + 1 = grade ℕ b₁ + grade ℕ b₂
-    obtain ⟨hc, rfl⟩ | ⟨hc, rfl⟩ := Prod.mk_covBy_mk_iff.1 h
-    · have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
-      omega
-    · have := Order.covBy_iff_add_one_eq.1 (hc.grade ℕ)
-      omega
 
 namespace Morphology
 
@@ -78,6 +70,11 @@ section Preorder
 
 variable [Preorder P] {r s : SubsetRule P E}
 
+theorem applySet_eq_Ici (r : SubsetRule P E) : applySet r = Set.Ici r.features := rfl
+
+theorem monotone_applies (r : SubsetRule P E) : Monotone (Applies r) :=
+  fun _ _ h hr ↦ le_trans hr h
+
 /-- A rule applies in fewer contexts than another exactly when its specification is higher. -/
 theorem applySet_subset_iff : applySet r ⊆ applySet s ↔ s.features ≤ r.features :=
   Set.Ici_subset_Ici
@@ -86,13 +83,19 @@ theorem applySet_ssubset_iff : applySet r ⊂ applySet s ↔ s.features < r.feat
   Set.Ici_ssubset_Ici
 
 variable [DecidableLE P] {α : Type*} [LinearOrder α] {g : P → α}
-  {v : RuleSet (SubsetRule P E)} {c : P} {φ : E}
+  {v : RuleSet (SubsetRule P E)} {c : P}
+
+/-- Selection on a score strictly monotone in the specification returns an Elsewhere winner under
+inclusion of contexts, so counting features refines the Elsewhere Condition of [kiparsky-1973]. -/
+theorem selectBy_isElsewhereWinner (hg : StrictMono g) (h : v.selectBy (g ∘ features) c = some r) :
+    v.IsElsewhereWinner applySet c r :=
+  RuleSet.selectBy_isElsewhereWinner (fun _ _ _ _ hlt ↦ hg (applySet_ssubset_iff.1 hlt)) h
 
 /-- An antihomophonous rule set realizes a contiguous paradigm along the order of bundles, whatever
 the score. -/
 theorem isContiguous_realize {f : SubsetRule P E → α} (hv : v.Antihomophonous) :
     IsContiguous (v.realize f) :=
-  RuleSet.isContiguous_realize_of_monotone hv fun _ _ _ _ h hs ↦ le_trans hs h
+  RuleSet.isContiguous_realize_of_monotone hv fun r _ ↦ monotone_applies r
 
 end Preorder
 
@@ -132,22 +135,24 @@ private theorem realize_pair (hg : StrictMono g) {s : P} (hs : ⊥ < s) (a b : E
     · exact ⟨fun h ↦ absurd h hc, fun _ _ ↦ trivial⟩
 
 /-- **The ABA characterization.** Under a score strictly monotone in the specification, a triple
-escapes ABA under every antihomophonous rule set exactly when its middle takes in what the outer two
-share and lies below one of them. Failing the first, a rule for `x ⊓ z` beside an elsewhere rule
-realizes ABA; failing the second, a rule for `y` itself does, as a rule for the accusative
-features does under No Case Containment ([christopoulos-zompi-2023]). -/
+escapes ABA under every antihomophonous rule set without gaps exactly when its middle takes in what
+the outer two share and lies below one of them. Failing the first, a rule for `x ⊓ z` beside an
+elsewhere rule realizes ABA; failing the second, a rule for `y` itself does, as a rule for the
+accusative features does under No Case Containment ([christopoulos-zompi-2023]). -/
 theorem forall_realize_eq_iff [Nontrivial E] (hg : StrictMono g) :
     (∀ v : RuleSet (SubsetRule P E), v.Antihomophonous →
+        (∀ c, (v.realize (g ∘ features) c).isSome) →
         v.realize (g ∘ features) x = v.realize (g ∘ features) z →
           v.realize (g ∘ features) x = v.realize (g ∘ features) y) ↔
       x ⊓ z ≤ y ∧ (y ≤ x ∨ y ≤ z) := by
-  refine ⟨fun h ↦ ?_, fun ⟨hxz, hy⟩ v hv he ↦ hy.elim (fun hyx ↦ ?_) fun hyz ↦
+  refine ⟨fun h ↦ ?_, fun ⟨hxz, hy⟩ v hv _ he ↦ hy.elim (fun hyx ↦ ?_) fun hyz ↦
     realize_eq_of_inf_le_of_le hv hxz hyz he⟩
   · obtain ⟨a, b, hab⟩ := exists_pair_ne E
     have key (s : P) (hs : ⊥ < s) (hxz : s ≤ x ↔ s ≤ z) : s ≤ x ↔ s ≤ y := by
       have hanti : RuleSet.Antihomophonous ([⟨s, a⟩, ⟨⊥, b⟩] : RuleSet (SubsetRule P E)) := by
         simp [RuleSet.Antihomophonous, Set.InjOn, hab, hab.symm]
-      have := h _ hanti (by simp only [realize_pair hg hs, hxz])
+      have := h _ hanti (fun c ↦ by rw [realize_pair hg hs]; rfl)
+        (by simp only [realize_pair hg hs, hxz])
       simp only [realize_pair hg hs, Option.some.injEq] at this
       split_ifs at this <;> simp_all
     refine ⟨by_contra fun hn ↦ ?_, by_contra fun hn ↦ ?_⟩
@@ -160,33 +165,11 @@ theorem forall_realize_eq_iff [Nontrivial E] (hg : StrictMono g) :
 
 end SemilatticeInf
 
-section Prod
-
-variable {Q α : Type*} [Preorder P] [Preorder Q] [DecidableLE (P × Q)] [LinearOrder α]
-  {v : RuleSet (SubsetRule (P × Q) E)} {f : SubsetRule (P × Q) E → α}
-  {r s : SubsetRule (P × Q) E} {a b : P} {o : Q}
-
-/-- Where two cells differ in one dimension, one below the other, and have different winners, the
-winner of the larger is not below the smaller in that dimension, whatever the other dimensions and
-whatever the score: were it below, it would apply at the smaller cell, and selection would keep it
-there. -/
-theorem not_le_of_selectBy_ne (hab : a ≤ b) (hr : v.selectBy f (a, o) = some r)
-    (hs : v.selectBy f (b, o) = some s) (hne : r ≠ s) : ¬ s.features.1 ≤ a := fun h ↦
-  hne <| Option.some.inj <| hr.symm.trans <| RuleSet.selectBy_eq_some_of_applies
-    (fun _ _ ht ↦ le_trans ht (Prod.mk_le_mk.2 ⟨hab, le_rfl⟩)) hs
-    (Prod.mk_le_mk.2 ⟨h, (RuleSet.selectBy_applies hs : s.features ≤ (b, o)).2⟩)
-
-end Prod
-
-section Grade
-
 /-- The number of features a rule is specified for, the score of the competition in which "only
 the rule specified for the greatest number of features applies" ([christopoulos-zompi-2023]'s
 (1b), after [halle-1997]). It is the grade of the bundle: `Finset.card` over one dimension, and over
 several the sum across them. -/
 abbrev card [Preorder P] [GradeOrder ℕ P] : SubsetRule P E → ℕ := grade ℕ ∘ features
-
-end Grade
 
 end SubsetRule
 
