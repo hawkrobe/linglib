@@ -28,7 +28,7 @@ is pulled back along preimages by `Measure.map` and along images by `Measure.com
   `m A`.
 * `MeasureTheory.Measure.toQualAdd`: a probability measure as a qualitatively additive measure.
 
-## Main statements
+## Main results
 
 * `ComparativeProbability.isLikelihoodMono_preimage_ge_iff`,
   `ComparativeProbability.isQualitativeAdditive_preimage_ge_iff`,

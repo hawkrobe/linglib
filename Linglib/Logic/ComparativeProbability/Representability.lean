@@ -9,15 +9,15 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 This file defines representability: a relation on events is representable when a probability
 measure induces it. A null complement can be dropped, and representability descends along any
-injection of carriers. `FourAtoms.lean` derives representability up to four atoms from Scott
-cancellation, and `KraftPrattSeidenberg.lean` holds Kraft, Pratt and Seidenberg's five-atom order, which is not
+injection of carriers. `KraftPrattSeidenberg.lean` derives representability below five atoms
+from Scott cancellation and holds Kraft, Pratt and Seidenberg's five-atom order, which is not
 representable.
 
-## Main statements
+## Main results
 
-* `Representable`: the representability predicate on relations.
-* `Representable.of_image`: representability ascends past a null complement.
-* `Representable.of_preimage`: representability descends along an injection.
+* `ComparativeProbability.Representable`: the representability predicate on relations.
+* `ComparativeProbability.Representable.of_image`: representability ascends past a null complement.
+* `ComparativeProbability.Representable.of_preimage`: representability descends along an injection.
 
 ## References
 
@@ -38,9 +38,8 @@ attribute [local instance] Classical.propDecidable
 
 /-! ### Transport along maps -/
 
-/-- Representability ascends along a map `f` whose range has a null complement: if comparing
-    sets by their images under `f` is represented by `μ`, then `r` is represented by `μ.map f`,
-    since removing the null complement changes no comparison. -/
+/-- Representability ascends along a map `f` whose range has a null complement: if the relation
+comparing sets by their images under `f` is representable, so is `r`. -/
 theorem Representable.of_image {W α : Type*} [MeasurableSpace W] [DiscreteMeasurableSpace W]
     [MeasurableSpace α] [DiscreteMeasurableSpace α] {r : Set W → Set W → Prop}
     [IsQualitativeProbability r] {f : α → W} (hnull : r ∅ (Set.range f)ᶜ)
@@ -51,9 +50,8 @@ theorem Representable.of_image {W α : Type*} [MeasurableSpace W] [DiscreteMeasu
     ← Set.image_preimage_eq_inter_range, ← Set.image_preimage_eq_inter_range]
   rfl
 
-/-- Representability descends along an injection `f`: if comparing sets by their preimages under
-    `f` is represented by `μ`, then `r` is represented by `μ.comap f`, which weights each set by
-    its image. The sets outside the range of `f` are null for `μ`, as `r` is reflexive. -/
+/-- Representability descends along an injection `f`: if the relation comparing sets by their
+preimages under `f` is representable, so is `r`. -/
 theorem Representable.of_preimage {W α : Type*} [MeasurableSpace W] [DiscreteMeasurableSpace W]
     [MeasurableSpace α] [DiscreteMeasurableSpace α] {r : Set W → Set W → Prop} [Std.Refl r]
     {f : W → α} (hf : Function.Injective f) (h : Representable (Set.preimage f ⁻¹'o r)) :

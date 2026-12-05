@@ -1,10 +1,14 @@
 module
 
-public import Linglib.Logic.ComparativeProbability.Representability
+public import Linglib.Core.Basic.Sign
+public import Linglib.Logic.ComparativeProbability.Defs
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Pi
+public import Mathlib.Algebra.Order.Group.Indicator
+public import Mathlib.Basic.Sign.Basic
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.Ring
 
 /-!
 # Scott's cancellation condition
@@ -16,14 +20,18 @@ indicator functions of the two families have the same sum,
 balanced and `xᵢ ≿ yᵢ` for every `i > 0`, then `y₀ ≿ x₀`.
 
 A relation satisfying cancellation is reflexive, transitive and qualitatively additive, so a
-nontrivial total one that puts every set above `∅` satisfies de Finetti's axioms. Balanced
-families of measurable sets have the same total measure, so the order a finite measure induces
-on a discrete measurable space satisfies cancellation. On a finite carrier these conditions
-characterize representability (`Scott.lean`).
+nontrivial total one that puts every set above `∅` satisfies de Finetti's axioms.
+
+A comparison `A ≿ B` of disjoint sets is a sign vector `v : W → SignType` with positive support
+`A` and negative support `B`. The sign-vector form of cancellation says that when valid
+comparisons sum to zero as integer vectors, each holds reversed. Cancellation implies it.
 
 ## Main definitions
 
 * `ComparativeProbability.Cancellation`: Scott's cancellation condition.
+* `ComparativeProbability.comparisonSum`: the sum of a multiset of comparisons as an integer
+  vector.
+* `ComparativeProbability.SignCancellation`: cancellation in sign-vector form.
 
 ## Main results
 
@@ -32,17 +40,17 @@ characterize representability (`Scott.lean`).
   qualitatively additive preorder.
 * `ComparativeProbability.Cancellation.isQualitativeProbability`: cancellation gives de Finetti's
   axioms.
-* `MeasureTheory.sum_measure_eq_of_balanced`: balanced families have equal total measure.
-* `MeasureTheory.Measure.cancellation`, `ComparativeProbability.Representable.cancellation`:
-  soundness.
-* `MeasureTheory.Measure.not_asymmRel_of_balanced`: a balanced family of comparisons is never
-  satisfied with one strict.
+* `ComparativeProbability.Cancellation.signCancellation`: cancellation gives its sign-vector
+  form.
 
 ## Implementation notes
 
 Balance is an equation in `W → ℕ`, the form in which [scott-1964] states it for vectors of the
 space of real functions on the atoms. Natural-number coefficients lose nothing, since each side
 counts sets, and leave instances to `decide` and `omega`.
+
+This file mentions no measure. That measures satisfy cancellation, and the converse on a finite
+carrier, are in `Scott.lean`.
 
 ## References
 
@@ -92,59 +100,77 @@ theorem Cancellation.isQualitativeProbability [IsNontrivial r] [Std.Total r]
   have := h.isQualitativeAdditive
   { rel_bot' := hnn }
 
-/-! ### Measures satisfy cancellation -/
+/-! ### Sign vectors as comparisons -/
 
-section
+private theorem signCast_eq_ite (s : SignType) :
+    (s : ℤ) = (if s = 1 then 1 else 0) - (if s = -1 then 1 else 0) := by
+  cases s <;> rfl
 
-open MeasureTheory
+/-- `comparisonSum M` sums a multiset of sign vectors as an integer vector. -/
+def comparisonSum (M : Multiset (W → SignType)) (i : W) : ℤ := (M.map fun v ↦ (v i : ℤ)).sum
 
-variable [MeasurableSpace W] (μ : Measure W) {ι : Type*} [Fintype ι] {A B : ι → Set W}
+@[simp] theorem comparisonSum_zero (i : W) : comparisonSum (0 : Multiset (W → SignType)) i = 0 :=
+  rfl
 
-/-- Balanced families of measurable sets have equal total measure. -/
-theorem _root_.MeasureTheory.sum_measure_eq_of_balanced (hA : ∀ i, MeasurableSet (A i))
-    (hB : ∀ i, MeasurableSet (B i))
-    (hbal : ∑ i, (A i).indicator 1 = ∑ i, (B i).indicator (1 : W → ℕ)) :
-    ∑ i, μ (A i) = ∑ i, μ (B i) := by
-  have key {C : ι → Set W} (hC : ∀ i, MeasurableSet (C i)) :
-      ∑ i, μ (C i) = ∫⁻ s, ((∑ i, (C i).indicator (1 : W → ℕ)) s : ℕ) ∂μ := by
-    simp_rw [← lintegral_indicator_one (hC _)]
-    rw [← lintegral_finsetSum _ fun i _ ↦ measurable_one.indicator (hC i)]
-    exact lintegral_congr fun s ↦ by simp [Set.indicator]
-  rw [key hA, key hB, hbal]
+@[simp] theorem comparisonSum_cons (v : W → SignType) (M : Multiset (W → SignType)) (i : W) :
+    comparisonSum (v ::ₘ M) i = v i + comparisonSum M i := by
+  simp [comparisonSum]
 
-variable [DiscreteMeasurableSpace W] [IsFiniteMeasure μ]
+@[simp] theorem comparisonSum_add (M N : Multiset (W → SignType)) (i : W) :
+    comparisonSum (M + N) i = comparisonSum M i + comparisonSum N i := by
+  simp [comparisonSum]
 
-private lemma sum_measureReal_eq_of_balanced
-    (hbal : ∑ i, (A i).indicator 1 = ∑ i, (B i).indicator (1 : W → ℕ)) :
-    ∑ i, μ.real (A i) = ∑ i, μ.real (B i) := by
-  simp_rw [measureReal_def, ← ENNReal.toReal_sum fun i _ ↦ measure_ne_top μ _,
-    sum_measure_eq_of_balanced μ (fun _ ↦ .of_discrete) (fun _ ↦ .of_discrete) hbal]
+theorem comparisonSum_coe (L : List (W → SignType)) (i : W) :
+    comparisonSum (L : Multiset (W → SignType)) i = (L.map fun v ↦ (v i : ℤ)).sum := by
+  simp [comparisonSum]
 
-/-- The order a finite measure induces satisfies cancellation, since a balanced pair of families
-has equal total measure on its two sides. -/
-theorem _root_.MeasureTheory.Measure.cancellation : Cancellation (μ ⁻¹'o (· ≥ ·)) := by
-  intro n x y hbal hprem
-  have hsum := sum_measureReal_eq_of_balanced μ hbal
-  rw [Fin.sum_univ_succ, Fin.sum_univ_succ] at hsum
-  have := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) ↦ μ.preimage_ge_iff_real.mp (hprem i)
-  rw [μ.preimage_ge_iff_real]
-  linarith
+/-! ### Scott's condition -/
 
-/-- In the order a finite measure induces, the comparisons `A i ≿ B i` of a balanced family, every
-state lying in as many `A i` as `B i`, cannot all hold with one strict. -/
-theorem _root_.MeasureTheory.Measure.not_asymmRel_of_balanced
-    (hbal : ∑ i, (A i).indicator 1 = ∑ i, (B i).indicator (1 : W → ℕ))
-    (hle : ∀ i, (μ ⁻¹'o (· ≥ ·)) (A i) (B i)) (i : ι) : ¬AsymmRel (μ ⁻¹'o (· ≥ ·)) (A i) (B i) :=
-  fun h ↦ (Finset.sum_lt_sum (fun j _ ↦ μ.preimage_ge_iff_real.mp (hle j))
-    ⟨i, Finset.mem_univ _, μ.asymmRel_preimage_ge_iff_real.mp h⟩).ne'
-    (sum_measureReal_eq_of_balanced μ hbal)
+/-- Cancellation in **sign-vector form** says that when a multiset of valid comparisons of
+disjoint sets sums to zero as integer vectors, every comparison in it also holds reversed. -/
+def SignCancellation (ge : Set W → Set W → Prop) : Prop :=
+  ∀ M : Multiset (W → SignType), (∀ v ∈ M, ge (posSupport v) (negSupport v)) →
+    comparisonSum M = 0 → ∀ v ∈ M, ge (negSupport v) (posSupport v)
 
-end
+section Bridge
 
-/-- A representable relation satisfies cancellation, the soundness half of Scott's theorem. -/
-theorem Representable.cancellation [MeasurableSpace W] [DiscreteMeasurableSpace W]
-    (h : Representable r) : Cancellation r := by
-  obtain ⟨μ, _, rfl⟩ := h
-  exact μ.cancellation
+private theorem comparisonSum_coe_eq (L : List (W → SignType)) (s : W) :
+    comparisonSum (L : Multiset (W → SignType)) s =
+      ((L.map fun w ↦ (posSupport w).indicator (1 : W → ℕ) s).sum : ℤ) -
+        (L.map fun w ↦ (negSupport w).indicator (1 : W → ℕ) s).sum := by
+  classical
+  induction L with
+  | nil => simp
+  | cons w L ih =>
+    simp only [← Multiset.cons_coe, comparisonSum_cons, ih, List.map_cons, List.sum_cons,
+      Set.indicator_apply, mem_posSupport, mem_negSupport, Pi.one_apply, signCast_eq_ite (w s)]
+    push_cast
+    split_ifs <;> ring
+
+/-- Cancellation gives its sign-vector form, listing the comparisons of a multiset with the
+chosen one first. -/
+theorem Cancellation.signCancellation {r : Set W → Set W → Prop} (h : Cancellation r) :
+    SignCancellation r := by
+  classical
+  intro M hge hsum v hv
+  have hM : M = ((v :: (M.erase v).toList : List (W → SignType)) : Multiset (W → SignType)) := by
+    rw [← Multiset.cons_coe, Multiset.coe_toList, Multiset.cons_erase hv]
+  set L := (M.erase v).toList
+  refine h L.length (Fin.cons (posSupport v) fun i ↦ posSupport L[i.1])
+    (Fin.cons (negSupport v) fun i ↦ negSupport L[i.1]) (funext fun s ↦ ?_) fun i ↦ ?_
+  · have := congrFun hsum s
+    rw [hM, comparisonSum_coe_eq, Pi.zero_apply] at this
+    simp only [List.map_cons, List.sum_cons] at this
+    have hp : ∑ i : Fin L.length, (posSupport L[i.1]).indicator (1 : W → ℕ) s =
+        (L.map fun w ↦ (posSupport w).indicator 1 s).sum :=
+      Fin.sum_univ_fun_getElem L fun w ↦ (posSupport w).indicator 1 s
+    have hn : ∑ i : Fin L.length, (negSupport L[i.1]).indicator (1 : W → ℕ) s =
+        (L.map fun w ↦ (negSupport w).indicator 1 s).sum :=
+      Fin.sum_univ_fun_getElem L fun w ↦ (negSupport w).indicator 1 s
+    simp only [Finset.sum_apply, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, hp, hn]
+    omega
+  · simpa using hge _ (Multiset.mem_of_mem_erase (Multiset.mem_toList.mp (List.getElem_mem _)))
+
+end Bridge
 
 end ComparativeProbability

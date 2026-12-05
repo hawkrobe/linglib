@@ -16,13 +16,16 @@ disjoint sides merge and removing a null event changes no comparison. A qualitat
 pulls back along any map that preserves differences and does not send `⊤` to a null event, so
 along preimages of sets and along images of an injection whose range is not null.
 
-## Main statements
+## Main results
 
-* `isQualitativeAdditive_iff`: qualitative additivity is context cancellation.
-* `rel_sup_sup`: comparisons with disjoint sides merge.
-* `rel_sdiff_sdiff_iff`: removing a null event changes no comparison.
-* `isQualitativeProbability_preimage`, `isQualitativeProbability_image`: pulling back along maps.
-* `exists_not_rel_empty_singleton`: a finite carrier has an atom that is not null.
+* `ComparativeProbability.isQualitativeAdditive_iff`: qualitative additivity is context
+  cancellation.
+* `ComparativeProbability.rel_sup_sup`: comparisons with disjoint sides merge.
+* `ComparativeProbability.rel_sdiff_sdiff_iff`: removing a null event changes no comparison.
+* `ComparativeProbability.isQualitativeProbability_preimage`,
+  `ComparativeProbability.isQualitativeProbability_image`: pulling back along maps.
+* `ComparativeProbability.exists_not_rel_empty_singleton`: a finite carrier has an atom that is not
+  null.
 
 ## References
 
@@ -50,8 +53,8 @@ theorem rel_sup_sup_right [IsQualitativeAdditive r] {a b c : α} (h : r a b)
   (rel_sup_sup_right_iff hca hcb).mpr h
 
 /-- A relation is qualitatively additive iff every common context disjoint from both sides
-    cancels, the additivity axiom (A) of [kraft-pratt-seidenberg-1959] (p. 408) and axiom (v)
-    of de Finetti's in [scott-1964] (p. 246). -/
+cancels, the additivity axiom (A) of [kraft-pratt-seidenberg-1959] (p. 408) and axiom (v)
+of de Finetti's in [scott-1964] (p. 246). -/
 theorem isQualitativeAdditive_iff : IsQualitativeAdditive r ↔
     ∀ a b c : α, Disjoint c a → Disjoint c b → (r (a ⊔ c) (b ⊔ c) ↔ r a b) := by
   refine ⟨fun _ _ _ _ ↦ rel_sup_sup_right_iff, fun h ↦ ⟨fun a b ↦ ?_⟩⟩
@@ -68,7 +71,7 @@ theorem rel_sdiff_sdiff_iff [IsLikelihoodMono r] [IsQualitativeAdditive r] [IsTr
     fun hab ↦ trans_of r (h a) (trans_of r hab (mono _ _ sdiff_le))⟩
 
 /-- Two comparisons with disjoint left sides and disjoint right sides merge into their joins,
-    even when a left side overlaps a right side. -/
+even when a left side overlaps a right side. -/
 theorem rel_sup_sup [IsQualitativeAdditive r] [IsTrans α r] {a₁ b₁ a₂ b₂ : α} (h₁ : r a₁ b₁)
     (h₂ : r a₂ b₂) (ha : Disjoint a₁ a₂) (hb : Disjoint b₁ b₂) : r (a₁ ⊔ a₂) (b₁ ⊔ b₂) := by
   -- add context to each side, pass through `b₂ ⊔ a₁`, and restore the pivot `a₁ ⊓ b₂`
@@ -86,7 +89,7 @@ theorem rel_sup_sup [IsQualitativeAdditive r] [IsTrans α r] {a₁ b₁ a₂ b�
     rwa [sup_sdiff_self_right, sup_comm a₁ b₂] at h
 
 /-- A qualitative probability pulls back along a map `f` that preserves differences, comparing
-    events by their images under `f`, provided `f ⊤` is not at most as likely as `⊥`. -/
+events by their images under `f`, provided `f ⊤` is not at most as likely as `⊥`. -/
 theorem isQualitativeProbability_preimage {β : Type*} [BooleanAlgebra β]
     [IsQualitativeProbability r] {f : β → α} (hf : ∀ a b, f (a \ b) = f a \ f b)
     (htop : ¬r ⊥ (f ⊤)) : IsQualitativeProbability (f ⁻¹'o r) := by
@@ -113,20 +116,19 @@ instance [IsQualitativeProbability r] (f : W → α) :
   isQualitativeProbability_preimage (Set.preimage_sdiff f) not_rel_empty_univ
 
 /-- A qualitative probability pulls back along the image of an injection `f`, comparing sets by
-    their images, when the range of `f` is not null. -/
+their images, when the range of `f` is not null. -/
 theorem isQualitativeProbability_image [IsQualitativeProbability r] {f : α → W}
     (hf : Function.Injective f) (hnt : ¬r ∅ (Set.range f)) :
     IsQualitativeProbability (Set.image f ⁻¹'o r) :=
   isQualitativeProbability_preimage (Set.image_sdiff hf)
     (by rwa [Set.top_eq_univ, Set.image_univ])
 
-/-- An empty carrier has no qualitative probability, since there `∅ = Set.univ`. -/
+/-- An empty carrier has no qualitative probability. -/
 theorem not_isQualitativeProbability_of_isEmpty [IsEmpty W] (r : Set W → Set W → Prop) :
     ¬IsQualitativeProbability r := fun _ ↦
   not_rel_empty_univ (by rw [Set.eq_empty_of_isEmpty (Set.univ : Set W)]; exact refl_of r ∅)
 
-/-- On a finite carrier some atom is not null, since were every singleton at most as likely
-    as `∅`, so would be `Set.univ`. -/
+/-- On a finite carrier some atom is not null. -/
 theorem exists_not_rel_empty_singleton [Finite W] (r : Set W → Set W → Prop)
     [IsQualitativeProbability r] : ∃ i, ¬r ∅ {i} := by
   by_contra hall

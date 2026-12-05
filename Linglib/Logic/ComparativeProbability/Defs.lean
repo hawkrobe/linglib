@@ -16,15 +16,17 @@ additive (`a ≿ b ↔ a \ b ≿ b \ a`). Monotonicity follows from these axioms
 
 ## Main definitions
 
-* `IsLikelihoodMono`, `IsQualitativeAdditive`, `IsNontrivial`, `IsComplementReversing`: the
-  axiom mixins on a relation.
-* `IsQualitativeProbability`: de Finetti's axioms on a relation.
+* `ComparativeProbability.IsLikelihoodMono`, `ComparativeProbability.IsQualitativeAdditive`,
+  `ComparativeProbability.IsNontrivial`, `ComparativeProbability.IsComplementReversing`: the axiom
+  mixins on a relation.
+* `ComparativeProbability.IsQualitativeProbability`: de Finetti's axioms on a relation.
 
-## Main statements
+## Main results
 
-* `IsQualitativeAdditive.toIsComplementReversing`: qualitative additivity implies complement
-  reversal, via `bᶜ \ aᶜ = a \ b` (`compl_sdiff_compl`).
-* `IsQualitativeProbability.toIsLikelihoodMono`: a qualitative probability is monotone.
+* `ComparativeProbability.IsQualitativeAdditive.toIsComplementReversing`: qualitative additivity
+  implies complement reversal, via `bᶜ \ aᶜ = a \ b` (`compl_sdiff_compl`).
+* `ComparativeProbability.IsQualitativeProbability.toIsLikelihoodMono`: a qualitative probability is
+  monotone.
 
 ## References
 
@@ -62,8 +64,7 @@ export IsLikelihoodMono (mono)
 export IsComplementReversing (complRev)
 export IsQualitativeAdditive (qadd)
 
-/-- Qualitative additivity implies complement reversal, since `bᶜ \ aᶜ = a \ b` and
-`aᶜ \ bᶜ = b \ a` turn the additivity equivalence for `bᶜ, aᶜ` into the one for `a, b`. -/
+/-- Qualitative additivity implies complement reversal. -/
 instance (priority := 100) IsQualitativeAdditive.toIsComplementReversing
     {r : α → α → Prop} [h : IsQualitativeAdditive r] : IsComplementReversing r where
   complRev a b hab := by
@@ -76,17 +77,13 @@ instance (priority := 100) IsQualitativeAdditive.toIsComplementReversing
 least as likely as `b`", satisfying de Finetti's axioms as [scott-1964] lists them (p. 246):
 `⊥` is not at least as likely as `⊤`, every event is at least as likely as `⊥`, any two events
 compare, `r` is transitive, and `r` is qualitatively additive, which is axiom (v) with the
-common part of the two sides cancelled (`isQualitativeAdditive_iff`). Every qualitative
-probability on a finite carrier is represented by a qualitatively additive measure
-(`exists_qualAddMeasure_preimage_ge_eq`), but by a probability measure only below five atoms
-(`KraftPrattSeidenberg.lean`). -/
+common part of the two sides cancelled (`isQualitativeAdditive_iff`). -/
 class IsQualitativeProbability (r : α → α → Prop) : Prop
     extends IsNontrivial r, Std.Total r, IsTrans α r, IsQualitativeAdditive r where
   /-- Every event is at least as likely as `⊥`. Use the lemma `rel_bot`. -/
   rel_bot' : ∀ a, r a ⊥
 
-/-- A qualitative probability is monotone: for `a ≤ b`, qualitative additivity reduces `b ≽ a`
-to `b \ a ≽ ⊥`. -/
+/-- A qualitative probability is monotone. -/
 instance (priority := 100) IsQualitativeProbability.toIsLikelihoodMono {r : α → α → Prop}
     [IsQualitativeProbability r] : IsLikelihoodMono r where
   mono a b h := by

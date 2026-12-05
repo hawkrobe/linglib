@@ -1,17 +1,18 @@
 module
 
-public import Linglib.Logic.ComparativeProbability.Scott
-public import Mathlib.Data.Fin.Tuple.Sort
+public import Linglib.Logic.ComparativeProbability.Basic
+public import Linglib.Logic.ComparativeProbability.Cancellation
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.Linarith
 
-/-! # Cancellation on at most four atoms
+/-!
+# Cancellation on four atoms
 
-This file proves that every qualitative probability on at most four atoms satisfies Scott
-cancellation, hence is induced by a probability measure. Kraft, Pratt and Seidenberg state the
-result without proof and show that it fails on five atoms.
+This file proves that every qualitative probability on four atoms listed in decreasing order
+satisfies Scott cancellation in sign-vector form. Kraft, Pratt and Seidenberg state without proof
+that such an order is induced by a probability measure, and show that this fails on five atoms.
 
 A comparison of two disjoint events is a sign vector, positive on the event held at least as
 likely. Two comparisons *merge* when no atom carries the same nonzero sign in both: their sum as
@@ -32,7 +33,6 @@ family of these six that sums to zero in which no two members merge.
   that is nonnegative on a multiset of comparisons summing to zero vanishes on it.
 * `ComparativeProbability.signCancellation_of_sorted`: cancellation on four atoms in decreasing
   order.
-* `ComparativeProbability.representable_of_card_le_four`: representability on at most four atoms.
 
 ## Implementation notes
 
@@ -48,8 +48,7 @@ and four integer functionals in turn show that it is empty.
 
 The induction proves that every member of the family holds reversed, where Fishburn derives a
 contradiction from a strict member. Each reduction recovers the reversed members of the larger
-family from those of the smaller, so ties and null atoms need no separate treatment. Fewer than
-four atoms are embedded in four as the first atoms of the list.
+family from those of the smaller, so ties and null atoms need no separate treatment.
 
 ## References
 
@@ -544,9 +543,8 @@ private lemma eq_zero_of_mixed (hsum : comparisonSum M = 0) (hmix : ∀ v ∈ M,
 
 /-! ### Cancellation on four atoms -/
 
-/-- A qualitative probability on four atoms in decreasing order satisfies cancellation: a family
-of valid comparisons that sums to zero shrinks to nothing, by dropping zeros, merging two
-members, or moving a piece out of a member that is forced. -/
+/-- A qualitative probability on four atoms listed in decreasing order satisfies sign-vector
+cancellation. -/
 theorem signCancellation_of_sorted (r : Set (Fin 4) → Set (Fin 4) → Prop)
     [IsQualitativeProbability r] (hsort : ∀ i j : Fin 4, i ≤ j → r {i} {j}) :
     SignCancellation r := by
@@ -629,55 +627,5 @@ theorem signCancellation_of_sorted (r : Set (Fin 4) → Set (Fin 4) → Prop)
   simp [hM]
 
 end Four
-
-/-! ### At most four atoms -/
-
-section Sorting
-
-open MeasureTheory
-
-variable {W : Type*} [Fintype W] (r : Set W → Set W → Prop) [IsQualitativeProbability r]
-
-/-- The atoms of a qualitative probability on a finite type can be listed in decreasing order. -/
-private lemma exists_equiv_fin_sorted :
-    ∃ e : Fin (Fintype.card W) ≃ W, ∀ i j, i ≤ j → r {e i} {e j} := by
-  classical
-  let κ : W → ℕ := fun w ↦ #{u | r {u} {w}}
-  have hκ (w w' : W) (h : κ w ≤ κ w') : r {w} {w'} := by
-    by_contra hn
-    have hw : r {w'} {w} := (total_of r {w'} {w}).resolve_right hn
-    refine h.not_gt (card_lt_card ⟨fun u hu ↦ ?_, fun hsub ↦ ?_⟩)
-    · simp only [mem_filter, mem_univ, true_and] at hu ⊢
-      exact trans_of r hu hw
-    · have := hsub (show w ∈ ({u | r {u} {w}} : Finset W) by simpa using refl_of r {w})
-      exact hn (by simpa using this)
-  let e₀ := (Fintype.equivFin W).symm
-  exact ⟨(Tuple.sort (κ ∘ e₀)).trans e₀, fun i j hij ↦ hκ _ _ (Tuple.monotone_sort (κ ∘ e₀) hij)⟩
-
-/-- Every qualitative probability on at most four atoms is induced by a probability measure. -/
-theorem representable_of_card_le_four [MeasurableSpace W] [DiscreteMeasurableSpace W]
-    (hcard : Fintype.card W ≤ 4) : Representable r := by
-  obtain ⟨e, he⟩ := exists_equiv_fin_sorted r
-  let f : W → Fin 4 := fun w ↦ Fin.castLE hcard (e.symm w)
-  have hf : Function.Injective f := (Fin.castLE_injective hcard).comp e.symm.injective
-  have hpre (i : Fin (Fintype.card W)) : f ⁻¹' {Fin.castLE hcard i} = {e i} := by
-    ext w
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, f, (Fin.castLE_injective hcard).eq_iff,
-      Equiv.symm_apply_eq]
-  have hsort (i j : Fin 4) (hij : i ≤ j) : (Set.preimage f ⁻¹'o r) {i} {j} := by
-    change r (f ⁻¹' {i}) (f ⁻¹' {j})
-    by_cases hj : (j : ℕ) < Fintype.card W
-    · have hi : (i : ℕ) < Fintype.card W := lt_of_le_of_lt hij hj
-      have := he ⟨i, hi⟩ ⟨j, hj⟩ hij
-      rwa [← hpre, ← hpre] at this
-    · have hempty : f ⁻¹' {j} = ∅ := by
-        ext w
-        simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false, f]
-        rintro rfl
-        exact hj (e.symm w).2
-      rw [hempty]; exact rel_empty _
-  exact (signCancellation_of_sorted _ hsort).representable.of_preimage hf
-
-end Sorting
 
 end ComparativeProbability
