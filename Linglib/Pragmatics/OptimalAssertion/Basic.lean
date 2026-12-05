@@ -14,9 +14,10 @@ asymmetrically entails it. An optimal alternative is a minimal element of the al
 speaker is certain of, and their least element when the alternatives are closed under
 intersection.
 
-This is Spector's optimal answer at the question that separates every two worlds, and Benz and
-van Rooij's optimal assertion with informativity as the only utility. The states in which an
-assertion is optimal are those Sauerland's hearer infers from it.
+This is Spector's optimal answer at the question that separates every two worlds, and the states
+in which an assertion is optimal are those Sauerland's hearer infers from it. Benz and van Rooij's
+optimal assertions maximize an expected utility in a decision problem; the comparison of
+alternatives by entailment alone is the case with no decision problem.
 
 ## Main definitions
 
