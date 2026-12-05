@@ -3,7 +3,7 @@ module
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.Examples.SchwarzWagner2026
 public import Linglib.Logic.Aristotelian.Square.Hom
-public import Linglib.Pragmatics.NeoGricean.Basic
+public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
 public import Linglib.Semantics.Composition.Rules
@@ -36,7 +36,7 @@ the paper does not discuss.
   satisfiable strengthening is one, and what the constraint reads is the output `s` and the set `F`
   of simplex meanings. Trees enter only through `F` (`simplex`). The paper's (5) negates all of
   `Excl`, `exh` only what the assertion does not entail; they differ only on contradictions.
-* `Blocked` is a `lowerClosure` rather than `NeoGricean.primaryImplicatures`, its complement,
+* `Blocked` is a `lowerClosure` rather than `OptimalAssertion.primaryImplicatures`, its complement,
   because the paper declines to choose between Gricean and grammatical strengthening.
 * One grammar covers the examples. Its clauses compose by Functional Application in the reader of
   worlds, to the hub's determiners at a restrictor and a predicate's extension in each world, the
@@ -83,7 +83,7 @@ namespace SchwarzWagner2026
 
 open Examples (Case Excluded)
 
-open Set Exhaustification Alternatives NeoGricean Aristotelian PhraseStructure Tree
+open Set Exhaustification Alternatives OptimalAssertion Aristotelian PhraseStructure Tree
 
 /-! ### The blocking constraint -/
 

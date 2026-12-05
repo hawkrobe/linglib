@@ -15,8 +15,9 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.ZeroOne
 # Dirac measures and their sums
 
 A Dirac measure is a zero-one measure, and a measure concentrated at a point is a multiple of the
-Dirac measure there. Inclusion of sets is comparison of their measures under every measure. A
-nonzero measure on a countable space charges some point. The measure
+Dirac measure there. Inclusion of sets is comparison of their measures under every measure, and a
+measure that charges every point is strictly monotone on the sets of finite measure. A nonzero
+measure on a countable space charges some point. The measure
 `∑ b, w b • dirac b` on a finite type gives a set the total weight of its points.
 `[UPSTREAM]` candidate for `Mathlib/MeasureTheory/Measure/Dirac/Basic.lean`.
 -/
@@ -40,6 +41,15 @@ theorem _root_.MeasureTheory.subset_iff_forall_measure_le [MeasurableSingletonCl
     {s t : Set α} : s ⊆ t ↔ ∀ μ : Measure α, μ s ≤ μ t := by
   refine ⟨fun h μ ↦ measure_mono h, fun h a ha ↦ by_contra fun hat ↦ ?_⟩
   simpa [dirac_apply, ha, hat] using h (dirac a)
+
+/-- A measure that charges every point is strictly monotone on the sets of finite measure. -/
+theorem _root_.MeasureTheory.measure_lt_measure_of_ssubset [MeasurableSingletonClass α]
+    {μ : Measure α} {s t : Set α} (hμ : ∀ a, μ {a} ≠ 0) (hs : μ s ≠ ∞) (h : s ⊂ t) :
+    μ s < μ t := by
+  obtain ⟨a, hat, has⟩ := Set.exists_of_ssubset h
+  calc μ s < μ s + μ {a} := ENNReal.lt_add_right hs (hμ a)
+    _ = μ (s ∪ {a}) := (measure_union (Set.disjoint_singleton_right.2 has) (.singleton a)).symm
+    _ ≤ μ t := measure_mono (Set.union_subset h.subset (Set.singleton_subset_iff.2 hat))
 
 /-- A nonzero measure on a countable space charges some point. -/
 theorem exists_measure_singleton_ne_zero [Countable α] (μ : Measure α) [NeZero μ] :

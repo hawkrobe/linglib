@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Exhaustification.InnocentExclusion
 public import Studies.Gazdar1979
-public import Linglib.Pragmatics.NeoGricean.Basic
+public import Linglib.Pragmatics.OptimalAssertion.EpistemicStep
 public import Linglib.Semantics.Questions.Hamblin.Closure
 public import Linglib.Core.Relation.SetRel
 public import Linglib.Data.Examples.Fox2007
@@ -747,11 +747,11 @@ def IsSauerlandExcludable (C : Set (Set W)) (p q : Set W) : Prop :=
 whose denial is a secondary implicature in Sauerland's system as (42) states it: (57b) replicates
 Sauerland's results. -/
 theorem isSauerlandExcludable_iff_isSecondaryImplicature (hC : ∀ r ∈ C, r ⊆ p) :
-    IsSauerlandExcludable C p q ↔ NeoGricean.IsSecondaryImplicature C p q := by
+    IsSauerlandExcludable C p q ↔ OptimalAssertion.IsSecondaryImplicature C p q := by
   have key : ∀ r ∈ C, ¬ p ⊆ r ↔ r ⊂ p := fun r hr ↦
     ⟨fun h ↦ ssubset_iff_subset_not_subset.2 ⟨hC r hr, h⟩,
       fun h ↦ (ssubset_iff_subset_not_subset.1 h).2⟩
-  rw [NeoGricean.isSecondaryImplicature_iff, IsSauerlandExcludable]
+  rw [OptimalAssertion.isSecondaryImplicature_iff, IsSauerlandExcludable]
   exact ⟨fun ⟨hq, hpq, h⟩ ↦ ⟨hq, (key q hq).1 hpq, fun r hr hrp ↦ h r hr ((key r hr).2 hrp)⟩,
     fun ⟨hq, hqp, h⟩ ↦ ⟨hq, (key q hq).2 hqp, fun r hr hpr ↦ h r hr ((key r hr).1 hpr)⟩⟩
 

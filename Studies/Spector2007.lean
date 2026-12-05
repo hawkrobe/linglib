@@ -5,7 +5,8 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Insert
 public import Mathlib.Order.Minimal
 public import Mathlib.Order.UpperLower.Closure
-public import Linglib.Pragmatics.Implicature.OptimalAssertion.Prior
+public import Linglib.Pragmatics.OptimalAssertion.MinimalWorlds
+public import Linglib.Pragmatics.OptimalAssertion.Prior
 public import Linglib.Semantics.Questions.Partition.Answer
 
 /-!
@@ -30,7 +31,7 @@ entails", `Pos i = P`, and `maximalStates_eq` its theorem: the unique maximal st
 the minimal valuations of `P` (`Minimal`), so a positive answer implicates its
 exhaustification in the sense of Groenendijk and Stokhof. The theorem is an instance of the
 general one about optimal assertions: at the finest question the optimal answer is
-`Implicature.IsOptimalAssertion` (`isOptimal_bot_iff`), the minimal valuations are the minimal
+`OptimalAssertion.IsOptimal` (`isOptimal_bot_iff`), the minimal valuations are the minimal
 worlds against the positive propositions (`exhMW_positives`), and the positive propositions are
 closed under intersection and nonempty unions. Closure under intersection also makes the optimal
 answer the least probable positive proposition the state entails under every prior
@@ -206,10 +207,10 @@ theorem Pos_isPositive {i : Proposition Atom} (hi : i.Nonempty) (hnu : Pos i ≠
 
 omit [DecidableEq Atom] in
 /-- At the question that separates every two worlds, the paper's optimal answer is the optimal
-assertion `Implicature.IsOptimalAssertion`. -/
+assertion `OptimalAssertion.IsOptimal`. -/
 theorem isOptimal_bot_iff {W : Type*} {S : Set (Set W)} {α i : Set W} :
-    IsOptimal ⊥ S α i ↔ Implicature.IsOptimalAssertion S α i := by
-  simp only [IsOptimal, Setoid.saturation_bot, Implicature.isOptimalAssertion_iff]
+    IsOptimal ⊥ S α i ↔ OptimalAssertion.IsOptimal S α i := by
+  simp only [IsOptimal, Setoid.saturation_bot, OptimalAssertion.isOptimal_iff]
 
 theorem IsPositive.empty_notMem {P : Proposition Atom} (hP : IsPositive P) : ∅ ∉ P := fun h ↦
   hP.ne_univ (Set.eq_univ_of_forall fun V ↦ hP.mem_of_subset h (Finset.empty_subset V))
@@ -281,7 +282,7 @@ theorem maximalStates_eq {P : Proposition Atom} (hP : IsPositive P) :
     maximalStates ⊥ positives P = {{V | Minimal (· ∈ P) V}} := by
   have hExh : {V | Minimal (· ∈ P) V} ∈ optimalStates ⊥ positives P :=
     ⟨exists_minimal_of_wellFoundedLT _ hP.nonempty, isOptimal_bot_iff.2 <|
-      exhMW_positives P ▸ Implicature.isOptimalAssertion_exhMW fun w hw ↦
+      exhMW_positives P ▸ OptimalAssertion.isOptimal_exhMW fun w hw ↦
         let ⟨m, hmw, hm⟩ := exists_minimal_le_of_wellFoundedLT (· ∈ P) w hw
         ⟨m, exhMW_positives P ▸ hm, sep_positives_subset_iff.2 hmw⟩⟩
   have hent : ∀ i ∈ optimalStates ⊥ positives P, {V | Minimal (· ∈ P) V} ⊆ i := fun i hi V hV ↦ by
@@ -307,7 +308,7 @@ theorem isOptimal_iff_forall_measure [MeasurableSpace (Valuation Atom)]
     IsOptimal ⊥ positives P i ↔ ∀ μ : MeasureTheory.Measure (Valuation Atom),
       ∀ Q ∈ positives, i ⊆ Q → μ P ≤ μ Q :=
   isOptimal_bot_iff.trans
-    (Implicature.isOptimalAssertion_iff_forall_measure infClosed_positives hP hi)
+    (OptimalAssertion.isOptimal_iff_forall_measure infClosed_positives hP hi)
 
 -- The same in terms of divergence: over finitely many atoms, a positive answer is optimal in a
 -- consistent state exactly when the state's beliefs are closest to its literal reading.
@@ -321,7 +322,7 @@ theorem isOptimal_iff_forall_klDiv [Fintype Atom] [MeasurableSpace (Valuation At
           (ProbabilityTheory.cond μ P) ≤
             InformationTheory.klDiv (ProbabilityTheory.cond μ i) (ProbabilityTheory.cond μ Q) :=
   isOptimal_bot_iff.trans
-    (Implicature.isOptimalAssertion_iff_forall_klDiv infClosed_positives hP hi)
+    (OptimalAssertion.isOptimal_iff_forall_klDiv infClosed_positives hP hi)
 
 theorem implicates_setOf_minimal {P : Proposition Atom} (hP : IsPositive P) :
     Implicates ⊥ positives P {V | Minimal (· ∈ P) V} := by
