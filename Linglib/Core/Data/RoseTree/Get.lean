@@ -181,28 +181,6 @@ theorem exists_getElem?_height_sub (t : RoseTree α) (k : ℕ) (hk : k < t.heigh
       exact ⟨s, by simp only [GornAddress.take_succ_of_mul, getElem?_of_mul, hj,
         Option.bind_some, hs], by omega⟩
 
-theorem height_le_of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
-    s.height ≤ t.height := by
-  induction p generalizing t with
-  | one => exact (Option.some.inj h).symm ▸ Nat.le_refl _
-  | of_mul i p ih =>
-    obtain ⟨c, hc, hcs⟩ := getElem?_of_mul_eq_some_iff.mp h
-    exact (ih hcs).trans (height_lt_of_mem (List.mem_of_getElem? hc)).le
-
-theorem numNodes_le_of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
-    s.numNodes ≤ t.numNodes := by
-  induction p generalizing t with
-  | one => exact (Option.some.inj h).symm ▸ Nat.le_refl _
-  | of_mul i p ih =>
-    obtain ⟨c, hc, hcs⟩ := getElem?_of_mul_eq_some_iff.mp h
-    exact Nat.le_trans (ih hcs) (Nat.le_of_lt (numNodes_lt_of_mem (List.mem_of_getElem? hc)))
-
-theorem numNodes_lt_of_getElem?_of_mul {t s : RoseTree α} {i : ℕ} {p : GornAddress}
-    (h : t[.of i * p]? = some s) : s.numNodes < t.numNodes := by
-  obtain ⟨c, hc, hcs⟩ := getElem?_of_mul_eq_some_iff.mp h
-  exact Nat.lt_of_le_of_lt (numNodes_le_of_getElem? hcs)
-    (numNodes_lt_of_mem (List.mem_of_getElem? hc))
-
 /-! ### Subtrees at addresses -/
 
 /-- The subtrees of `t` are exactly the trees found at addresses inside `t`. -/
@@ -222,6 +200,23 @@ theorem isSubtree_iff_exists_getElem? {s t : RoseTree α} :
     | of_mul i p ih =>
       obtain ⟨c, hc, hp⟩ := getElem?_of_mul_eq_some_iff.1 hp
       exact (ih hp).tail (List.mem_of_getElem? hc)
+
+theorem IsSubtree.of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
+    IsSubtree s t :=
+  isSubtree_iff_exists_getElem?.2 ⟨p, h⟩
+
+theorem height_le_of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
+    s.height ≤ t.height :=
+  (IsSubtree.of_getElem? h).height_le
+
+theorem numNodes_le_of_getElem? {t s : RoseTree α} {p : GornAddress} (h : t[p]? = some s) :
+    s.numNodes ≤ t.numNodes :=
+  (IsSubtree.of_getElem? h).numNodes_le
+
+theorem numNodes_lt_of_getElem?_of_mul {t s : RoseTree α} {i : ℕ} {p : GornAddress}
+    (h : t[.of i * p]? = some s) : s.numNodes < t.numNodes := by
+  obtain ⟨c, hc, hcs⟩ := getElem?_of_mul_eq_some_iff.mp h
+  exact (numNodes_le_of_getElem? hcs).trans_lt (numNodes_lt_of_mem (List.mem_of_getElem? hc))
 
 /-- Trees with the same node value at every address are equal. -/
 theorem ext_of_getElem? {t t' : RoseTree α}

@@ -7,18 +7,28 @@ module
 
 public import Linglib.Core.Data.RoseTree.ReplaceAt
 public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # Licensed trees
 
 A relation `R a ks` says that a node labelled `a` may have daughters labelled `ks`, in order: it
-is a set of local trees, each a node's label with its daughters' labels. `R`
-[licenses](##RoseTree.Licensed) a tree when every subtree satisfies it at its root, which is when
-[the root does and `R` licenses each child](##RoseTree.licensed_node_iff), and when [each local
-tree of the tree is in `R`](##RoseTree.licensed_iff_forall_mem_localTrees), which decides
-licensing. The trees `R` licenses form a local tree language: the derivation trees of a
-context-free grammar are the trees its rules license. Licensing
-[passes to subtrees](##RoseTree.Licensed.of_isSubtree).
+is a set of local trees, each a node's label with its daughters' labels. `R` licenses a tree when
+every subtree satisfies it at its root. The trees `R` licenses form a local tree language: the
+derivation trees of a context-free grammar are the trees its rules license.
+
+## Main definitions
+
+* `RoseTree.Licensed`: the trees a relation licenses.
+
+## Main results
+
+* `RoseTree.licensed_node_iff`: a tree is licensed when its root is and each child is.
+* `RoseTree.licensed_iff_forall_mem_localTrees`: a tree is licensed when each of its local trees
+  is in the relation, which decides licensing.
+* `RoseTree.Licensed.of_isSubtree`: licensing passes to subtrees.
+* `RoseTree.Licensed.replaceAt`: replacing a subtree by a licensed tree with the same root value
+  keeps a tree licensed.
 
 ## Implementation notes
 
@@ -46,23 +56,16 @@ theorem licensed_node_iff {a : α} {cs : List (RoseTree α)} :
 @[simp] theorem licensed_leaf_iff {a : α} : (leaf a).Licensed R ↔ R a [] := by
   simp [leaf, licensed_node_iff]
 
-theorem licensed_iff_forall_mem_localTrees {t : RoseTree α} :
-    t.Licensed R ↔ ∀ e ∈ t.localTrees, R e.1 e.2 := by
-  induction t with
-  | node a cs ih =>
-    simp only [licensed_node_iff, localTrees_node, List.mem_cons, forall_eq_or_imp,
-      List.mem_flatten, List.mem_map, forall_exists_index, and_imp]
-    refine and_congr_right fun _ ↦ ⟨fun h e l c hc hl he ↦ ?_, fun h c hc ↦ ?_⟩
-    · subst hl
-      exact (ih c hc).mp (h c hc) e he
-    · exact (ih c hc).mpr fun e he ↦ h e _ c hc rfl he
-
-instance [∀ a ks, Decidable (R a ks)] (t : RoseTree α) : Decidable (t.Licensed R) :=
-  decidable_of_iff _ licensed_iff_forall_mem_localTrees.symm
-
 theorem licensed_iff_forall_mem_subtrees {t : RoseTree α} :
     t.Licensed R ↔ ∀ s ∈ t.subtrees, R s.value (s.children.map value) :=
   forall_congr' fun _ ↦ imp_congr_left mem_subtrees.symm
+
+theorem licensed_iff_forall_mem_localTrees {t : RoseTree α} :
+    t.Licensed R ↔ ∀ e ∈ t.localTrees, R e.1 e.2 := by
+  rw [licensed_iff_forall_mem_subtrees, localTrees, List.forall_mem_map]
+
+instance [∀ a ks, Decidable (R a ks)] (t : RoseTree α) : Decidable (t.Licensed R) :=
+  decidable_of_iff _ licensed_iff_forall_mem_localTrees.symm
 
 theorem Licensed.rel_root {a : α} {cs : List (RoseTree α)} (h : (node a cs).Licensed R) :
     R a (cs.map value) :=
@@ -113,7 +116,7 @@ theorem Licensed.of_isSubtree {s t : RoseTree α} (ht : t.Licensed R) (hs : IsSu
 
 theorem Licensed.of_getElem? {t s : RoseTree α} (ht : t.Licensed R) {p : GornAddress}
     (hs : t[p]? = some s) : s.Licensed R :=
-  ht.of_isSubtree (isSubtree_iff_exists_getElem?.mpr ⟨p, hs⟩)
+  ht.of_isSubtree (.of_getElem? hs)
 
 /-- Replacing a subtree by a licensed tree with the same root value keeps a tree licensed. -/
 theorem Licensed.replaceAt {t s new : RoseTree α} (ht : t.Licensed R) {p : GornAddress}
