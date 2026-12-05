@@ -191,29 +191,18 @@ theorem allPlural_eq_false_iff (w : W) :
 
 /-- If an *all*-sentence is usable at `w`, all atoms satisfy `P` at `w`, since a usable sentence
 is not false and the *all*-sentence has no gap. -/
-theorem allPlural_prevents_nonmax (q : Setoid W) (w : W)
-    (h : usable q (allPlural P x) w) : ∀ a ∈ x, P a w :=
-  (allPlural_eq_true_iff P x w).mp
-    (((usable_iff_of_isBivalent (isBivalent_allPlural P x) q w).mp h).1)
+theorem allPlural_prevents_nonmax {q : Setoid W} {w : W} (h : Usable q (allPlural P x) w) :
+    ∀ a ∈ x, P a w :=
+  (allPlural_eq_true_iff P x w).1 ((usable_iff_of_isBivalent (isBivalent_allPlural P x)).1 h).1
 
-/-- An *all*-sentence cannot address a "wide" issue — one with a cell
-    straddling the *all*/not-*all* boundary ([kriz-2016] §3.4). -/
-theorem allPlural_blocked_by_wide_issue (q : Setoid W)
-    (hWide : ∃ w₁ w₂, q w₁ w₂ ∧ (∀ a ∈ x, P a w₁) ∧ ¬ ∀ a ∈ x, P a w₂) :
-    ¬ addressesIssue q (allPlural P x) := by
-  intro hAddr
-  obtain ⟨w₁, w₂, hEq, h1, h2⟩ := hWide
-  have h2' : allPlural P x w₂ = .false := by
-    cases isBivalent_allPlural P x w₂ with
-    | inl h => exact absurd ((allPlural_eq_true_iff P x w₂).mp h) h2
-    | inr h => exact h
-  exact hAddr ⟨w₁, w₂, hEq, (allPlural_eq_true_iff P x w₁).mpr h1, h2'⟩
-
-/-- A usable *all*-sentence leaves no exceptions to mention, and `exception_unaddressable` is the
-bare-plural result ([kriz-2016] §4.1). -/
-theorem allPlural_exceptions_unmentionable (q : Setoid W) (w : W) (a : Atom)
-    (ha : a ∈ x) (h : usable q (allPlural P x) w) : P a w :=
-  allPlural_prevents_nonmax P x q w h a ha
+/-- An *all*-sentence does not address an issue with a cell that contains both a world where all
+atoms satisfy `P` and a world where some do not. -/
+theorem not_addressesIssue_allPlural {q : Setoid W}
+    (h : ∃ w₁ w₂, q w₁ w₂ ∧ (∀ a ∈ x, P a w₁) ∧ ¬ ∀ a ∈ x, P a w₂) :
+    ¬ AddressesIssue q (allPlural P x) :=
+  fun hq ↦ let ⟨w₁, w₂, hw, h₁, h₂⟩ := h
+    addressesIssue_iff.1 hq w₁ w₂ hw ((allPlural_eq_true_iff P x w₁).2 h₁)
+      ((allPlural_eq_false_iff P x w₂).2 h₂)
 
 theorem allPlural_ne_undefined (w : W) : allPlural P x w ≠ .undefined := by
   rcases isBivalent_allPlural P x w with h | h <;> simp [h]

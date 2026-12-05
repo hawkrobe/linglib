@@ -1,158 +1,137 @@
 module
 
 public import Linglib.Semantics.Homogeneity.Defs
-public import Linglib.Semantics.Questions.Partition.Basic
+public import Linglib.Semantics.Questions.Partition.Answer
 
 /-!
 # Pragmatic usability of trivalent propositions
 
-Križ evaluates a trivalent proposition `W → Trivalent` relative to an issue, a partition
-`Setoid W` of the worlds. A proposition is `sufficientlyTrue` at a world when the world's cell
-contains a world where it is true, `addressesIssue` when no cell contains both a true and a false
-world, and `usable` at a world when it is sufficiently true there and addresses the issue. A
-usable proposition is not false (`usable.ne_false`), and one used where it is not literally
-true is in its extension gap there, so non-maximal readings are usability at gap-worlds
-(`usable.eq_undefined_of_ne_true`). Gap removal blocks them (`metaAssert_prevents_nonmax`), and
-tolerated exceptions cannot be mentioned (`exception_unaddressable`). Strong relevance, after Križ and Spector, is the bivalent counterpart
-of addressing, holding when the issue determines the proposition (`Setoid.Determines`).
+Križ evaluates a trivalent proposition `p : W → Trivalent` relative to an issue, a partition
+`q : Setoid W` of the worlds. The proposition is true enough at a world `w` when some world in the
+cell of `w` makes it true, that is, when `w ∈ q.saturation (posExt p)`; this saturation, the union
+of the cells that meet the positive extension, is what an utterance of `p` communicates. The
+proposition addresses the issue when no cell contains both a world where it is true and a world
+where it is false, and it is usable at `w` when it is true enough there and addresses the issue.
+
+A usable proposition is not false, so it is used where it is not true only in its extension gap,
+and a proposition without a gap is used only where it is true. Addressing an issue generalizes
+being determined by it: `p` addresses `q` exactly when `q` determines some set of worlds lying
+between the positive extension of `p` and the complement of its negative extension.
 
 ## Main definitions
 
-* `sufficientlyTrue`, `addressesIssue`, `usable`: Križ's weakened Quality.
-* `communicatedContent`: worlds compatible with what is communicated.
-* `stronglyRelevantSet`: the candidates that an issue determines.
+* `Homogeneity.AddressesIssue`: no cell of the issue meets both extensions of the proposition.
+* `Homogeneity.Usable`: the proposition is true enough at the world and addresses the issue.
+
+## Main results
+
+* `Homogeneity.addressesIssue_iff_disjoint_saturation`: a proposition addresses an issue when what
+  it communicates is disjoint from what its negation communicates.
+* `Homogeneity.addressesIssue_iff_exists_determines`: a proposition addresses an issue when the
+  issue determines a set between its two extensions.
+* `Homogeneity.addressesIssue_iff_determines`: a bivalent proposition addresses exactly the issues
+  that determine it.
+* `Homogeneity.Usable.ne_false`: a usable proposition is not false.
+* `Homogeneity.not_addressesIssue_of_mem_saturation`: where a proposition is true enough without
+  being true, a proposition stating the exception does not address the issue.
 
 ## References
 
 * [kriz-2016]
-* [kriz-spector-2021]
 -/
 
 @[expose] public section
 
 namespace Homogeneity
 
-variable {W : Type*}
+open Trivalent
 
-/-- `p` is true enough at `w` relative to the issue `q` when some `q`-equivalent world makes
-`p` literally true. This weakens the maxim of Quality, so that a speaker need only assert
-something equivalent, for current purposes, to something true. -/
-def sufficientlyTrue (q : Setoid W) (p : W → Trivalent) (w : W) : Prop :=
-  ∃ w', q w w' ∧ p w' = .true
+variable {W : Type*} {q q' : Setoid W} {p e : W → Trivalent} {w : W}
 
-instance sufficientlyTrue.instDecidable [Fintype W] (q : Setoid W) [DecidableRel q]
-    (p : W → Trivalent) (w : W) : Decidable (sufficientlyTrue q p w) :=
-  inferInstanceAs (Decidable (∃ w', q w w' ∧ p w' = .true))
+/-! ### Addressing an issue -/
 
-theorem literal_imp_sufficient (q : Setoid W) (p : W → Trivalent) (w : W)
-    (h : p w = .true) : sufficientlyTrue q p w :=
-  ⟨w, q.refl' w, h⟩
+/-- `p` addresses the issue `q` when no cell of `q` contains both a world where `p` is true and a
+world where it is false. Worlds in the extension gap do not count. -/
+def AddressesIssue (q : Setoid W) (p : W → Trivalent) : Prop :=
+  Disjoint (q.saturation (posExt p)) (negExt p)
 
-/-- `p` addresses issue `q` when no cell of `q` overlaps both the positive and the negative
-extension. Gap-worlds do not count, since only cells straddling the true/false boundary
-disqualify. -/
-def addressesIssue (q : Setoid W) (p : W → Trivalent) : Prop :=
-  ¬∃ w₁ w₂, q w₁ w₂ ∧ p w₁ = .true ∧ p w₂ = .false
+theorem addressesIssue_iff :
+    AddressesIssue q p ↔ ∀ w v, q w v → p w = .true → p v ≠ .false := by
+  simp only [AddressesIssue, Set.disjoint_left, Setoid.mem_saturation, mem_posExt, mem_negExt]
+  exact ⟨fun h w v hwv hw ↦ h ⟨w, hw, hwv⟩, fun h v ⟨w, hw, hwv⟩ ↦ h w v hwv hw⟩
 
-instance addressesIssue.instDecidable [Fintype W] (q : Setoid W) [DecidableRel q]
-    (p : W → Trivalent) : Decidable (addressesIssue q p) :=
-  inferInstanceAs (Decidable (¬∃ w₁ w₂, q w₁ w₂ ∧ p w₁ = .true ∧ p w₂ = .false))
+instance [Fintype W] [DecidableRel q] : Decidable (AddressesIssue q p) :=
+  decidable_of_iff _ addressesIssue_iff.symm
 
-/-- `p` may be used at `w` when it is sufficiently true at `w` and addresses the issue. -/
-def usable (q : Setoid W) (p : W → Trivalent) (w : W) : Prop :=
-  sufficientlyTrue q p w ∧ addressesIssue q p
+/-- A proposition addresses an issue when what it communicates is disjoint from what its negation
+communicates. -/
+theorem addressesIssue_iff_disjoint_saturation :
+    AddressesIssue q p ↔ Disjoint (q.saturation (posExt p)) (q.saturation (negExt p)) :=
+  Setoid.disjoint_saturation_right.symm
 
-instance usable.instDecidable [Fintype W] (q : Setoid W) [DecidableRel q] (p : W → Trivalent)
-    (w : W) : Decidable (usable q p w) :=
-  inferInstanceAs (Decidable (sufficientlyTrue q p w ∧ addressesIssue q p))
+/-- A proposition addresses an issue when the issue determines some set of worlds that contains
+its positive extension and is disjoint from its negative extension. -/
+theorem addressesIssue_iff_exists_determines :
+    AddressesIssue q p ↔ ∃ X, posExt p ⊆ X ∧ Disjoint X (negExt p) ∧ q.Determines X :=
+  ⟨fun h ↦ ⟨_, q.subset_saturation _, h, q.determines_saturation _⟩,
+    fun ⟨_, hpos, hneg, hX⟩ ↦ hneg.mono_left (hX.saturation_subset hpos)⟩
 
-/-- A usable proposition is not false: a true world in the cell of a false one would straddle the
-true/false boundary ([kriz-2016] §3.4). -/
-theorem usable.ne_false {q : Setoid W} {p : W → Trivalent} {w : W} (h : usable q p w) :
-    p w ≠ .false := fun hf ↦
-  let ⟨⟨w', hq, ht⟩, hAddr⟩ := h
-  hAddr ⟨w', w, q.symm' hq, ht, hf⟩
+/-- A bivalent proposition addresses exactly the issues that determine it. -/
+theorem addressesIssue_iff_determines (hp : IsBivalent p) :
+    AddressesIssue q p ↔ q.Determines (posExt p) := by
+  have hc : (negExt p)ᶜ = posExt p := Set.ext fun w ↦ by
+    rcases hp w with h | h <;> simp [h]
+  refine ⟨fun h ↦ ?_, fun h ↦ addressesIssue_iff_exists_determines.2
+    ⟨_, subset_rfl, disjoint_posExt_negExt p, h⟩⟩
+  have hsub : q.saturation (posExt p) ⊆ posExt p := hc ▸ h.subset_compl_right
+  rw [← (q.subset_saturation _).antisymm' hsub]
+  exact q.determines_saturation _
 
-theorem usable_iff_of_isBivalent {p : W → Trivalent} (hbiv : Trivalent.IsBivalent p)
-    (q : Setoid W) (w : W) :
-    usable q p w ↔ p w = .true ∧ addressesIssue q p := by
-  constructor
-  · intro h
-    exact ⟨(hbiv w).resolve_right h.ne_false, h.2⟩
-  · intro ⟨hTrue, hAddr⟩
-    exact ⟨literal_imp_sufficient q p w hTrue, hAddr⟩
+/-- A proposition that addresses an issue addresses every finer one. -/
+theorem AddressesIssue.mono (h : AddressesIssue q p) (hq : q' ≤ q) : AddressesIssue q' p :=
+  Disjoint.mono_left (Setoid.saturation_mono_left hq _) h
 
-/-! ### Usability at gap-worlds -/
+theorem addressesIssue_bot : AddressesIssue ⊥ p := by
+  simpa [AddressesIssue] using disjoint_posExt_negExt p
 
-/-- A proposition used where it is not literally true is in its extension gap there, so a
-proposition without gaps can be used only where it is true ([kriz-2016] §3.4). -/
-theorem usable.eq_undefined_of_ne_true {q : Setoid W} {p : W → Trivalent} {w : W} (h : usable q p w)
-    (hne : p w ≠ .true) : p w = .undefined :=
-  ((Trivalent.trichotomy (p w)).resolve_left h.ne_false).resolve_right hne
+/-! ### Usability -/
 
-theorem metaAssert_prevents_nonmax (q : Setoid W) (p : W → Trivalent) (w : W)
-    (h : usable q ((fun v ↦ Trivalent.ofProp (v = .true)) ∘ p) w) :
-    Trivalent.ofProp (p w = .true) = .true :=
-  ((usable_iff_of_isBivalent (Trivalent.isBivalent_ofProp_eq_true p) q w).mp h).1
+/-- `p` may be used at `w` under the issue `q` when it is true enough there and addresses the
+issue. -/
+@[mk_iff]
+structure Usable (q : Setoid W) (p : W → Trivalent) (w : W) : Prop where
+  /-- Some world in the cell of `w` makes `p` true. -/
+  mem_saturation : w ∈ q.saturation (posExt p)
+  /-- No cell of `q` contains both a world where `p` is true and a world where it is false. -/
+  addressesIssue : AddressesIssue q p
 
-/-- When `p` is used at `w` under the issue `q`, a sentence mentioning an exception cannot address
-`q` ([kriz-2016] §4.1). -/
-theorem exception_unaddressable (q : Setoid W) (p e : W → Trivalent) (w : W)
-    (hUse : usable q p w) (hEw : e w = .true)
-    (hEfalse : ∀ w', p w' = .true → e w' = .false) :
-    ¬ addressesIssue q e := by
-  obtain ⟨⟨w', hEq, hTrue⟩, -⟩ := hUse
-  exact fun hAddr ↦ hAddr ⟨w, w', hEq, hEw, hEfalse w' hTrue⟩
+instance [Fintype W] [DecidableRel q] : Decidable (Usable q p w) :=
+  decidable_of_iff' _ (usable_iff ..)
 
-/-! ### Communicated content -/
+/-- A usable proposition is not false. -/
+theorem Usable.ne_false (h : Usable q p w) : p w ≠ .false :=
+  Set.disjoint_left.1 h.addressesIssue h.mem_saturation
 
-/-- The worlds the hearer considers possible after hearing `p` under issue `q` are those
-indistinguishable, for current purposes, from a world where `p` is literally true. -/
-def communicatedContent (q : Setoid W) (p : W → Trivalent) : Set W :=
-  {w | sufficientlyTrue q p w}
+/-- A proposition used where it is not true is in its extension gap there. -/
+theorem Usable.eq_undefined_of_ne_true (h : Usable q p w) (hne : p w ≠ .true) :
+    p w = .undefined :=
+  ((trichotomy (p w)).resolve_left h.ne_false).resolve_right hne
 
-@[simp] theorem mem_communicatedContent {q : Setoid W} {p : W → Trivalent} {w : W} :
-    w ∈ communicatedContent q p ↔ sufficientlyTrue q p w :=
-  Iff.rfl
+theorem usable_iff_of_isBivalent (hp : IsBivalent p) :
+    Usable q p w ↔ p w = .true ∧ AddressesIssue q p :=
+  ⟨fun h ↦ ⟨(hp w).resolve_right h.ne_false, h.addressesIssue⟩,
+    fun ⟨hw, h⟩ ↦ ⟨q.subset_saturation _ hw, h⟩⟩
 
-instance communicatedContent.instDecidableMem [Fintype W] (q : Setoid W) [DecidableRel q]
-    (p : W → Trivalent) (w : W) : Decidable (w ∈ communicatedContent q p) :=
-  inferInstanceAs (Decidable (sufficientlyTrue q p w))
+/-- Once the gap of `p` is removed, the result is usable only where `p` is true. -/
+theorem Usable.eq_true_of_ofProp (h : Usable q (fun v ↦ ofProp (p v = .true)) w) :
+    p w = .true :=
+  ofProp_eq_true_iff.1 ((usable_iff_of_isBivalent (isBivalent_ofProp_eq_true p)).1 h).1
 
-theorem posExt_subset_communicated (q : Setoid W) (p : W → Trivalent) :
-    Trivalent.posExt p ⊆ communicatedContent q p :=
-  fun _ hw ↦ literal_imp_sufficient q p _ hw
-
-theorem communicatedContent_eq_posExt {p : W → Trivalent} (hbiv : Trivalent.IsBivalent p)
-    (q : Setoid W) (hAddr : addressesIssue q p) :
-    communicatedContent q p = Trivalent.posExt p := by
-  ext w
-  constructor
-  · intro ⟨w', hEq, hTrue⟩
-    cases hbiv w with
-    | inl h => exact h
-    | inr hFalse =>
-      exact absurd ⟨w', w, q.symm' hEq, hTrue, hFalse⟩ hAddr
-  · exact literal_imp_sufficient q p w
-
-theorem communicatedContent_antitone {q q' : Setoid W} (p : W → Trivalent) (hRef : q' ≤ q) :
-    communicatedContent q' p ⊆ communicatedContent q p :=
-  fun _ ⟨w', hEq, hTrue⟩ ↦ ⟨w', Setoid.le_def.1 hRef hEq, hTrue⟩
-
-/-! ### Strong relevance
-
-Bivalent counterpart of `addressesIssue`, from [kriz-spector-2021]: a `W → Prop` is *strongly
-relevant* to an issue when it is constant on each cell, that is, when the issue determines it
-(`Setoid.Determines`);
-Addressing has it as its special case on bivalent propositions
-(`KrizSpector2021.addressesIssue_iff_stronglyRelevant`). -/
-
-/-- Filter a set of propositions to those strongly relevant to `q`. -/
-def stronglyRelevantSet (q : Setoid W) (candidates : Set (W → Prop)) : Set (W → Prop) :=
-  { p ∈ candidates | q.Determines {w | p w} }
-
-theorem exact_stronglyRelevantSet_eq (candidates : Set (W → Prop)) :
-    stronglyRelevantSet ⊥ candidates = candidates :=
-  Set.sep_eq_self_iff_mem_true.2 fun _ _ ↦ Setoid.bot_determines
+/-- Where `p` is true enough at `w`, a proposition `e` that is true at `w` and false wherever `p`
+is true does not address the issue. -/
+theorem not_addressesIssue_of_mem_saturation (hw : w ∈ q.saturation (posExt p))
+    (he : e w = .true) (hpe : posExt p ⊆ negExt e) : ¬ AddressesIssue q e :=
+  fun h ↦ let ⟨v, hv, hvw⟩ := hw
+    addressesIssue_iff.1 h w v (q.symm' hvw) he (hpe hv)
 
 end Homogeneity

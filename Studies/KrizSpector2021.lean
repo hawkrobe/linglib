@@ -39,9 +39,9 @@ footnote proof by disjunctive normal form).
 
 The comparison with Križ's earlier account is the paper's own (§4): Križ's Addressing condition has
 strong relevance as its special case on bivalent propositions
-(`addressesIssue_iff_stronglyRelevant`), and on the exam issue of the paper's (36) Križ's
+(`Homogeneity.addressesIssue_iff_determines`), and on the exam issue of the paper's (36) Križ's
 account communicates that Mary passed while no candidate is strongly relevant on the
-present account (`communicatedContent_solvedMath`, `not_felicitous_solvedMath`). The
+present account (`saturation_solvedMath`, `not_felicitous_solvedMath`). The
 appendix's candidates with superpluralities (`CandUp`) yield the upward-homogeneity falsity
 condition and coincide with Križ's generalised homogeneity (`valueUp_eq_generalisedTruthValue`).
 
@@ -73,7 +73,7 @@ existential quantifier over `D` applied to the predicate `P` on pluralities. Sen
 frames take the domain as an argument (`TrueOnAll x φ`), which covers negation and
 non-monotonic embeddings such as the paper's (22). Strong relevance is the substrate's
 `Setoid.Determines`, constancy on the cells of the issue, the paper's
-gloss of (25). The reading-list example (26)–(28) is stated for any thresholds
+gloss of (25); the union of all the cells counts as determined. The reading-list example (26)–(28) is stated for any thresholds
 `0 < lo ≤ hi ≤ |books|` in place of the paper's 3, 8, and 10.
 
 ## TODO
@@ -521,24 +521,6 @@ end ReadingList
 
 /-! ### Comparison with Križ (2016) (§4) -/
 
-/-- Križ's Addressing condition, the paper's (34a), has strong relevance as its special case
-on bivalent propositions. -/
-theorem addressesIssue_iff_stronglyRelevant {S : W → Trivalent}
-    (hbiv : Trivalent.IsBivalent S) (q : Setoid W) :
-    addressesIssue q S ↔ q.Determines (Trivalent.posExt S) := by
-  constructor
-  · intro h
-    refine Setoid.determines_iff.2 fun w₁ w₂ hr ↦ ?_
-    show S w₁ = .true ↔ S w₂ = .true
-    constructor
-    · intro h₁
-      exact (hbiv w₂).resolve_right fun h₂ ↦ h ⟨w₁, w₂, hr, h₁, h₂⟩
-    · intro h₂
-      exact (hbiv w₁).resolve_right fun h₁ ↦ h ⟨w₂, w₁, q.symm' hr, h₂, h₁⟩
-  · rintro h ⟨w₁, w₂, hr, h₁, h₂⟩
-    have h₂' : S w₂ = .true := (Setoid.determines_iff.1 h w₁ w₂ hr).1 h₁
-    simp [h₂] at h₂'
-
 /-! The paper's (36): to pass, Mary must solve all of the math problems, or some of them and
 a physics problem, and the issue is whether she passed. On Križ's account *Mary solved the
 math problems* addresses the issue and communicates that she passed; on the present account
@@ -577,8 +559,8 @@ theorem solvedMath_eq_false_iff [Nonempty Math] (w : ExamWorld Math) :
     Finset.eq_empty_iff_forall_notMem]
 
 theorem addressesIssue_solvedMath [Nonempty Math] :
-    addressesIssue passFail (solvedMath (Math := Math)) := by
-  rintro ⟨w₁, w₂, hr, h₁, h₂⟩
+    AddressesIssue passFail (solvedMath (Math := Math)) := by
+  refine addressesIssue_iff.2 fun w₁ w₂ hr h₁ h₂ ↦ ?_
   rw [solvedMath_eq_true_iff] at h₁
   rw [solvedMath_eq_false_iff] at h₂
   have hp : Pass w₂ := ((passFail_r w₁ w₂).1 hr).1 (Or.inl h₁)
@@ -586,16 +568,16 @@ theorem addressesIssue_solvedMath [Nonempty Math] :
   · exact Finset.univ_nonempty.ne_empty (hp ▸ h₂)
   · exact hp.1.ne_empty h₂
 
-theorem communicatedContent_solvedMath [Nonempty Math] :
-    communicatedContent passFail (solvedMath (Math := Math)) = {w | Pass w} := by
+theorem saturation_solvedMath [Nonempty Math] :
+    passFail.saturation (Trivalent.posExt (solvedMath (Math := Math))) = {w | Pass w} := by
   ext w
-  simp only [mem_communicatedContent, sufficientlyTrue, Set.mem_ofPred_eq, passFail_r,
+  simp only [Setoid.mem_saturation, Trivalent.mem_posExt, Set.mem_ofPred_eq, passFail_r,
     solvedMath_eq_true_iff]
   constructor
-  · rintro ⟨w', hr, h⟩
-    exact hr.2 (Or.inl h)
+  · rintro ⟨w', h, hr⟩
+    exact hr.1 (Or.inl h)
   · intro h
-    exact ⟨(Finset.univ, w.2), iff_of_true h (Or.inl rfl), rfl⟩
+    exact ⟨(Finset.univ, w.2), rfl, iff_of_true (Or.inl rfl) h⟩
 
 theorem not_felicitous_solvedMath (h : 1 < Fintype.card Math) :
     ¬ Felicitous passFail (Finset.univ : Finset Math)
@@ -703,6 +685,10 @@ def all (I : Finset ℕ) (φ : HParam Atom → Finset Atom → W → Prop) (H : 
 parameter. -/
 def interpretations (φ : HParam Atom → W → Prop) : Set (W → Prop) :=
   {p | ∃ H : HParam Atom, H.Admissible ∧ p = φ H}
+
+/-- (25): the candidates that are strongly relevant to the issue `q`, those it determines. -/
+def stronglyRelevantSet (q : Setoid W) (candidates : Set (W → Prop)) : Set (W → Prop) :=
+  {p ∈ candidates | q.Determines {w | p w}}
 
 section All
 
