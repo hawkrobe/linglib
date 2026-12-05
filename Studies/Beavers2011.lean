@@ -4,6 +4,8 @@ public import Linglib.Semantics.ArgumentStructure.Affectedness
 public import Linglib.Semantics.Events.Basic
 public import Studies.KennedyLevin2008
 public import Linglib.Semantics.Aspect.Telicity
+public import Linglib.Semantics.Aspect.Unbounded
+public import Linglib.Core.Order.Antichain
 public import Linglib.Semantics.Events.Trajectory
 
 /-!
@@ -22,6 +24,12 @@ entailments a predicate has about its theme form one of four sets, the four cont
 roles of patienthood in Beavers's earlier work. A change to a fixed goal is telic and a change to
 some goal is not, since an initial part of a rise that has already risen is itself a rise.
 
+An event is related to its theme and its scale together, and a part of the event to a part of the
+theme or a part of the scale. A predicate is then telic exactly when all of the theme crosses all
+of the scale: its description of the theme and its description of the scale must both be
+quantized, so *the ball rolled to the bottom* is telic, and *balls rolled to the bottom* and *the
+ball rolled further* are not.
+
 ## Implementation notes
 
 * A scale `s` indexes a measure function `m s`. An event's result on `s` is where its theme ends,
@@ -38,11 +46,18 @@ some goal is not, since an initial part of a rise that has already risen is itse
   times. The atelicity of a change to some goal assumes that an event has a part at each of its
   times.
 
+* The paper states the Figure/Path Relation (53) informally. The double telicity theorems assume
+  the three properties of it that the paper's argument uses, for a relation between pairs of a
+  theme and a scale and events: an event has one pair, a proper part of a pair has a proper
+  subevent, and a proper subevent has a proper part of the pair.
+* A scale is a path with parts in the Figure/Path Relation, as in (45)–(47), and a measure
+  function in the result relation.
+
 ## TODO
 
-* Derive the telicity of quantized change, the first row of (63), from the Figure/Path Relation
-  (53), with scales as Krifka's paths, on which a movement with a source and a goal is telic. The
-  telicity proved here assumes instead that the theme is at each degree at most once.
+* Relate the two models of a scale: the stretch of a scale that an event covers along a measure
+  function is the interval from its source to its goal, and it is open under what conditions on
+  the parts of events the relation of an event to that stretch has the three properties.
 * The remaining diagnostics of (63)–(66) and the result-phrase data of §5.
 
 ## References
@@ -204,5 +219,51 @@ theorem nonQuantizedChange_iff_minStandard :
   exact and_congr_right fun h ↦ by rw [h]
 
 end KennedyLevin
+
+/-! ### Double telicity ((53)–(57)) -/
+
+section FigurePath
+
+open Mereology Aspect
+
+variable {H : Type*} [PartialOrder α] [PartialOrder H] [PartialOrder E] {θ : SetRel (α × H) E}
+  {X : Set α} {P : Set H}
+
+-- (54), (56a), (57a)
+theorem qua_vp_prod (hU : UP θ) (hO : MSO θ) (hX : QUA X) (hP : QUA P) : QUA (VP θ (X ×ˢ P)) :=
+  vp_qua hU hO (hX.prod hP)
+
+/-- A predicate is quantized exactly when its description of the theme and its description of
+the scale both are, so that all of the theme crosses all of the scale: *the ball rolled to the
+bottom* is telic, and *balls rolled to the bottom* and *the ball rolled further* are not
+((54)–(57)). -/
+theorem qua_vp_prod_iff (hU : UP θ) (hE : MSE θ) (hO : MSO θ) (hdom : X ×ˢ P ⊆ θ.dom)
+    (hX : X.Nonempty) (hP : P.Nonempty) : QUA (VP θ (X ×ˢ P)) ↔ QUA X ∧ QUA P :=
+  (qua_vp_iff hU hE hO hdom).trans (isAntichain_prod_iff hX hP)
+
+/-- A quantized predicate of theme and scale is telic. -/
+theorem isTelic_vp_prod {precedes : E → E → Prop} [IsStrictOrder E precedes]
+    (hax : NoPartPrecedes precedes) (hU : UP θ) (hO : MSO θ) (hX : QUA X) (hP : QUA P) :
+    IsTelic precedes (VP θ (X ×ˢ P)) :=
+  isTelic_of_qua hax (qua_vp_prod hU hO hX hP)
+
+-- With an event for each amount of the theme along each stretch of the scale, two pints to the
+-- third mark is quantized, and some amount to the third mark and two pints to some mark are not.
+example : let θ : SetRel (ℕ × ℕ) (ℕ × ℕ) := SetRel.id
+    QUA (VP θ ({2} ×ˢ {3})) ∧ ¬ QUA (VP θ (Set.Ici 1 ×ˢ {3})) ∧
+      ¬ QUA (VP θ ({2} ×ˢ Set.Ici 1)) := by
+  intro θ
+  have hU : UP θ := up_iff.2 fun _ _ _ h₁ h₂ ↦ h₁.trans h₂.symm
+  have hE : MSE θ := fun _ _ h y hy ↦ ⟨y, h ▸ hy, rfl⟩
+  have hO : MSO θ := fun x e h y hy ↦ ⟨y, (show e = x from h) ▸ hy, rfl⟩
+  have hd (OBJ : Set (ℕ × ℕ)) : OBJ ⊆ θ.dom := fun x _ ↦ ⟨x, rfl⟩
+  have hn : ¬ QUA (Set.Ici 1 : Set ℕ) := fun h ↦
+    h (x := 1) (Set.mem_Ici.2 le_rfl) (y := 2) (Set.mem_Ici.2 (by decide)) (by decide) (by decide)
+  exact ⟨qua_vp_prod hU hO (Set.subsingleton_singleton.isAntichain _)
+      (Set.subsingleton_singleton.isAntichain _),
+    fun h ↦ hn ((qua_vp_prod_iff hU hE hO (hd _) ⟨1, Set.mem_Ici.2 le_rfl⟩ ⟨3, rfl⟩).1 h).1,
+    fun h ↦ hn ((qua_vp_prod_iff hU hE hO (hd _) ⟨2, rfl⟩ ⟨1, Set.mem_Ici.2 le_rfl⟩).1 h).2⟩
+
+end FigurePath
 
 end Beavers2011
