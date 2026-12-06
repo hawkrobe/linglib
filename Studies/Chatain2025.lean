@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Logic.Equiv.Basic
+public import Linglib.Data.Examples.Chatain2025
 public import Linglib.Logic.Trivalent.UniversalInference
 public import Linglib.Semantics.Presupposition.QuantifiedLocalContext
 public import Linglib.Semantics.Reference.ChoiceFunction
@@ -9,27 +10,44 @@ public import Linglib.Semantics.Reference.ChoiceFunction
 # Chatain (2025): Reducing pronoun accessibility to presupposition satisfaction
 
 A discourse pronoun denotes the pick of a choice function from a witness set and is undefined
-where the set is empty (`pro`), and an indexed indefinite asserts that its witness set is
-nonempty (`antecedent`), so a pronoun is accessible where an existence presupposition is
-satisfied. Under Middle Kleene connectives and universally projecting determiners the
+where the set is empty, and an indexed indefinite asserts that its witness set is nonempty, so a
+pronoun is accessible where an existence presupposition is satisfied. Under Middle Kleene
+connectives, a *but* that filters in both directions and universally projecting determiners, the
 presupposition is filtered after the antecedent, in a bathroom disjunction and in a donkey
-sentence, and projects when the pronoun comes first. Quantifying over the choice function gives
-the universal and existential readings, and restricting the witness set to the local context of
-its indefinite gives the subordination constraint.
+sentence, and projects when the pronoun comes first or follows a disjunct that asserts its
+antecedent.
+
+A sentence is judged true where it is true under every choice function and false where it is false
+under every one. The judgment of a donkey sentence is the Strong Kleene universal, over its
+restrictor, of the supervaluation of its scope over each witness set: true on the universal
+reading, false where the existential reading fails, and undefined in between. Restricting the
+witness set to the local context of its indefinite gives the subordination constraint: after
+*every tourist bought a ticket*, a pronoun under a second quantifier is defined exactly where that
+quantifier's restrictor lies within the tourists.
 
 ## Implementation notes
 
 A point of evaluation `S` is a world, or a world with an assignment once binders are present, and
 a binder is the family `b : α → S` of points at which its variable takes each value. The
-constraint on indexing fixes the witness set of an indefinite's index, so the definitions take a
-witness set and a choice function rather than an index (`forall_isExpressive_iff`). The paper's
-examples are the rows of `Data.Examples.Chatain2025`.
+constraint on indexing fixes the witness set of an indefinite's index and the expressivity
+constraint leaves its choice function free, so the definitions take a witness set and a choice
+function rather than an index, and a judgment over the admissible parameters at an index is a
+supervaluation over choice functions. The sentences judged here are defined under every choice
+function, so their judgment is the supervaluation of their truth.
+
+The paper's *but* lets either conjunct filter the presupposition of the other. It agrees with
+Strong Kleene conjunction wherever a conjunct is defined.
+
+An example is acceptable where its sentence is defined at every point whatever the witness set,
+that is, where the pronoun's presupposition is filtered. The paper gives no denotation for *if*,
+and its generalization is silent on a pronoun without an antecedent, so the conditional examples
+and the marble example are not derived.
 
 ## TODO
 
 * The constraint on choice-function variation, which bars a choice function from varying with a
   binder that its witness set is constant in, and the expressivity constraint weakened to match
-  are not formalized: `IsExpressive` and the two readings quantify over unrestricted families.
+  are not formalized: `IsExpressive` and the judgment quantify over unrestricted families.
 
 ## References
 
@@ -97,9 +115,10 @@ theorem antecedent_ne_undefined : antecedent G s ≠ .undefined := by
 /-! ### Filtering by the connectives
 
 The pronoun's presupposition is filtered after its antecedent (*there is a phone-book and it is in
-the cabinet*) and by a `but` that filters in both directions; it projects when the pronoun comes
-first, where the antecedent is then redundant; and after a negated antecedent the conjunction is
-defined only where it is false. -/
+the cabinet*), in a bathroom disjunction and by a *but* in either order. It projects when the
+pronoun comes first, where the antecedent is then redundant, and when the antecedent is a first
+disjunct, which is then settled; after a negated antecedent the conjunction is defined only where
+it is false. -/
 
 theorem meetMiddle_antecedent_clause_ne_undefined :
     meetMiddle (antecedent G s) (clause G f VP s) ≠ .undefined := by
@@ -133,6 +152,15 @@ theorem joinMiddle_compl_antecedent_clause_eq_true_iff :
     antecedent_eq_false_iff, antecedent_eq_true_iff, clause_eq_true_iff]
   tauto
 
+theorem joinMiddle_antecedent_clause_eq_undefined_iff :
+    joinMiddle (antecedent G s) (clause G f VP s) = .undefined ↔ ¬ (G s).Nonempty := by
+  simp
+
+theorem antecedent_eq_true_of_joinMiddle_antecedent_clause_ne_undefined
+    (h : joinMiddle (antecedent G s) (clause G f VP s) ≠ .undefined) :
+    antecedent G s = .true := by
+  simpa using h
+
 theorem meetMiddle_clause_antecedent_eq_undefined_iff :
     meetMiddle (clause G f VP s) (antecedent G s) = .undefined ↔ ¬ (G s).Nonempty := by
   simp
@@ -142,15 +170,29 @@ theorem antecedent_eq_true_of_meetMiddle_clause_ne_undefined
     antecedent G s = .true := by
   simpa using h
 
-theorem clause_inf_antecedent_ne_undefined : clause G f VP s ⊓ antecedent G s ≠ .undefined := by
-  simp
+/-- *But*: the conjunction that is undefined where one conjunct is true and the other undefined,
+and is otherwise true where both conjuncts are true. -/
+def but (a b : Trivalent) : Trivalent :=
+  transplication (ofProp ((b = .true → a ≠ .undefined) ∧ (a = .true → b ≠ .undefined)))
+    (ofProp (a = .true ∧ b = .true))
+
+example : ∀ a b : Trivalent, a ≠ .undefined ∨ b ≠ .undefined → but a b = a ⊓ b := by decide
+
+/-- *It's not available at the library now but there is a phone-book*: a *but* filters the
+presupposition of a pronoun in its first conjunct by the antecedent in its second. -/
+theorem but_clause_antecedent_ne_undefined :
+    but (clause G f VP s) (antecedent G s) ≠ .undefined := by
+  simp [but]
 
 /-! ### Pronouns under quantifiers
 
-Determiners are read by universal projection (`Quantifier.Det.universalProjection`): undefined
-unless the scope is defined wherever the restrictor is true. -/
+Determiners project universally: a quantified sentence is undefined unless its scope is defined
+wherever its restrictor is true. This is the strongest rule of projection, and under deployment
+the pronoun's presupposition is filtered as well. After *every tourist bought a ticket*, a
+pronoun under a second quantifier over the tourists presupposes what the first sentence asserts.
+-/
 
-variable {Q : Det α} {p q : α → Trivalent} {b : α → S}
+variable {Q : Det α} {p : α → Trivalent} {b : α → S}
 
 theorem universalProjection_clause_eq_undefined_iff :
     Det.universalProjection Q p (fun y ↦ clause G f VP (b y)) = .undefined ↔
@@ -175,13 +217,6 @@ theorem universalProjection_every_antecedent_clause_eq_true_iff :
     clause_eq_true_iff]
   exact ⟨fun h y hy hG ↦ (h.2 y hy hG).2, fun h ↦ ⟨fun _ _ hG ↦ hG, fun y hy hG ↦ ⟨hG, h y hy hG⟩⟩⟩
 
-/-- The universal rule is below deployment: for a determiner that lives on its restrictor,
-universal projection has the deployed value wherever it is defined, so a presupposition
-satisfied under the universal rule is satisfied under deployment. -/
-theorem universalProjection_kLE_deployQuantifier (hQ : Set.DependsOn (Q (posExt p)) (posExt p)) :
-    Q.universalProjection p q ≤ₖ deployQuantifier (Q (posExt p)) q :=
-  Quantifier.universalProjection_kLE_deployQuantifier hQ
-
 theorem deployQuantifier_clause_ne_undefined {Q : Quantifier α}
     (hQ : Set.DependsOn Q {y | (G (b y)).Nonempty}) :
     deployQuantifier Q (fun y ↦ clause G f VP (b y)) ≠ .undefined := by
@@ -189,10 +224,17 @@ theorem deployQuantifier_clause_ne_undefined {Q : Quantifier α}
   rw [deployQuantifier_of_dependsOn hQ fun y hy ↦ by simpa using hy]
   exact ofProp_ne_undefined
 
+theorem meetMiddle_every_antecedent_clause_ne_undefined :
+    meetMiddle (Det.universalProjection Det.every p fun y ↦ antecedent G (b y))
+      (Det.universalProjection Q p fun y ↦ clause G f VP (b y)) ≠ .undefined := by
+  classical
+  simp [Det.every, Set.subset_def]
+
 /-! ### Existential and universal readings
 
 Quantifying universally over the choice function gives the universal reading of a conjunction and
-of a donkey sentence, and quantifying existentially the existential one. -/
+of a donkey sentence, and quantifying existentially the existential one. The choice function
+varies with the point of evaluation, so each value of a bound variable gets its own pick. -/
 
 theorem forall_meetMiddle_eq_true_iff [Nonempty E] :
     (∀ f : S → ChoiceFunction E, meetMiddle (antecedent G s) (clause G f VP s) = .true) ↔
@@ -220,9 +262,6 @@ theorem forall_donkey_eq_true_iff [Nonempty E] :
   obtain ⟨g, hg⟩ := ChoiceFunction.exists_apply_eq (A := G (b y)) hx
   exact hg ▸ h (fun _ ↦ g) y hy ⟨x, hx⟩
 
-/-- Existential quantification over the choice function gives the existential reading of a
-donkey sentence. The choice function varies with the point of evaluation, so each value of the
-bound variable gets its own pick. -/
 theorem exists_donkey_eq_true_iff [Nonempty E] :
     (∃ f : S → ChoiceFunction E, Det.universalProjection Det.every
         (fun y ↦ p y ⊓ antecedent G (b y)) (fun y ↦ clause G f VP (b y)) = .true) ↔
@@ -262,6 +301,88 @@ theorem forall_isExpressive_iff
     hφ (G ∘ Equiv.swap i j) (f ∘ Equiv.swap i j) (hGf.comp (Equiv.swap i j).surjective)
       (by simp [hi, hG])
 
+/-! ### The judgment
+
+A sentence is judged true where it is true under every admissible witness set and choice function,
+and false where it is false under every one. At an index whose witness set the constraint on
+indexing fixes, the admissible choice functions are all of them. A conjunction or a bathroom
+disjunction is then judged with its pronoun's clause replaced by the supervaluation of the
+predicate over the witness set: true where every witness satisfies it, false where none does, and
+undefined where only some do. A donkey sentence is judged by the Strong Kleene universal of these
+supervaluations over its restrictor, which is false as soon as one of them is. -/
+
+theorem supervaluationOn_isExpressive
+    (h : ∃ (G : ι → S → Set E) (f : ι → S → ChoiceFunction E), IsExpressive G f) (i : ι)
+    (W : S → Set E) (φ : (S → ChoiceFunction E) → Prop) :
+    supervaluationOn {Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) |
+        IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W} (fun Gf ↦ φ (Gf.2 i)) =
+      supervaluationOn Set.univ φ := by
+  have key (ψ : (S → ChoiceFunction E) → Prop) :
+      (∀ Gf ∈ {Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) |
+        IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W}, ψ (Gf.2 i)) ↔ ∀ γ ∈ Set.univ, ψ γ := by
+    simpa [Prod.forall] using forall_isExpressive_iff h i W ψ
+  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
+  · rw [supervaluationOn_eq_true_iff, supervaluationOn_eq_true_iff, key]
+  · rw [supervaluationOn_eq_false_iff, supervaluationOn_eq_false_iff, key fun γ ↦ ¬ φ γ]
+    refine and_congr_left fun _ ↦ ?_
+    simpa [Set.Nonempty] using not_congr (key fun _ ↦ False)
+
+theorem supervaluationOn_clause [Nonempty E] (hG : (G s).Nonempty) :
+    supervaluationOn Set.univ (fun f ↦ clause G f VP s = .true) =
+      supervaluationOn (G s) (VP s) := by
+  have key (P : E → Prop) : (∀ f : S → ChoiceFunction E, P (f s (G s))) ↔ ∀ x ∈ G s, P x :=
+    ⟨fun h x hx ↦ let ⟨g, hg⟩ := ChoiceFunction.exists_apply_eq hx; hg ▸ h fun _ ↦ g,
+      fun h f ↦ h _ ((f s).apply_mem hG)⟩
+  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
+  · simp only [supervaluationOn_eq_true_iff, Set.mem_univ, forall_const, clause_eq_true_iff, hG,
+      true_and, key]
+  · simp only [supervaluationOn_eq_false_iff, Set.univ_nonempty, Set.mem_univ, forall_const,
+      clause_eq_true_iff, hG, true_and, key fun x ↦ ¬ VP s x]
+
+theorem supervaluationOn_meetMiddle [Nonempty E] :
+    supervaluationOn Set.univ
+        (fun f ↦ meetMiddle (antecedent G s) (clause G f VP s) = .true) =
+      meetMiddle (antecedent G s) (supervaluationOn (G s) (VP s)) := by
+  by_cases hG : (G s).Nonempty
+  · simp only [antecedent_eq_true_iff.2 hG, meetMiddle_true_left, supervaluationOn_clause hG]
+  · simp only [antecedent_eq_false_iff.2 hG, meetMiddle_false_left, supervaluationOn_eq_false_iff]
+    simp
+
+theorem supervaluationOn_joinMiddle [Nonempty E] :
+    supervaluationOn Set.univ
+        (fun f ↦ joinMiddle (antecedent G s)ᶜ (clause G f VP s) = .true) =
+      joinMiddle (antecedent G s)ᶜ (supervaluationOn (G s) (VP s)) := by
+  by_cases hG : (G s).Nonempty
+  · simp only [compl_eq_false_iff.2 (antecedent_eq_true_iff.2 hG), joinMiddle_false_left,
+      supervaluationOn_clause hG]
+  · simp only [compl_eq_true_iff.2 (antecedent_eq_false_iff.2 hG), joinMiddle_true_left,
+      supervaluationOn_eq_true_iff]
+    simp
+
+/-- *Every tourist who bought a ticket has already used it*, judged: the Strong Kleene universal,
+over the tourists, of the supervaluation of *used* over each tourist's tickets. -/
+theorem supervaluationOn_donkey [Nonempty E] :
+    supervaluationOn Set.univ (fun f ↦ Det.universalProjection Det.every
+        (fun y ↦ p y ⊓ antecedent G (b y)) (fun y ↦ clause G f VP (b y)) = .true) =
+      forallStrong fun y : {y // p y = .true} ↦ supervaluationOn (G (b y)) (VP (b y)) := by
+  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
+  · rw [supervaluationOn_eq_true_iff, forallStrong_eq_true_iff]
+    simp only [Set.mem_univ, forall_const, forall_donkey_eq_true_iff,
+      supervaluationOn_eq_true_iff, Subtype.forall]
+  · rw [supervaluationOn_eq_false_iff, forallStrong_eq_false_iff]
+    have := (exists_donkey_eq_true_iff (p := p) (G := G) (b := b) (VP := VP)).not
+    simp only [not_exists] at this
+    simp only [Set.univ_nonempty, Set.mem_univ, forall_const, true_and, this,
+      supervaluationOn_eq_false_iff, Subtype.exists, not_forall, not_exists, not_and, exists_prop]
+
+theorem supervaluationOn_donkey_eq_undefined_iff [Nonempty E] :
+    supervaluationOn Set.univ (fun f ↦ Det.universalProjection Det.every
+        (fun y ↦ p y ⊓ antecedent G (b y)) (fun y ↦ clause G f VP (b y)) = .true) = .undefined ↔
+      (∀ y, p y = .true → (G (b y)).Nonempty → ∃ x ∈ G (b y), VP (b y) x) ∧
+        ¬ ∀ y, p y = .true → ∀ x ∈ G (b y), VP (b y) x := by
+  rw [supervaluationOn_eq_undefined_iff, ← exists_donkey_eq_true_iff, ← forall_donkey_eq_true_iff]
+  simp
+
 /-! ### The subordination constraint
 
 With the witness set restricted to the local context of its indefinite, a pronoun under a second
@@ -282,18 +403,135 @@ theorem universalProjection_clause_restrict_eq_undefined_iff {R : Set S} :
       ¬ ∀ y, p y = .true → b y ∈ R ∧ (G (b y)).Nonempty := by
   simp
 
-/-- *Every tourist bought a ticket. # Most locals have already used it*: when the witness set is
-restricted to the local context that the first quantifier gives its scope, the pronoun under a
-second quantifier is defined only where the second restrictor lies within the first. -/
-theorem subordination_constraint {W : Type*} [Finite E]
-    {q : NumberTree} {A : W → Set E} {C : Set W} {R : Set (W × E)}
-    (hR : IsLocalContext C {scopeTruth q A} R) {G : W × E → Set E}
-    {f : W × E → ChoiceFunction E} {VP : W × E → E → Prop} {Q : Det E} {p : E → Trivalent} {w : W}
-    (h : Det.universalProjection Q p (fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined)
-    {y : E} (hy : p y = .true) : y ∈ A w := by
-  rw [ne_eq, universalProjection_clause_restrict_eq_undefined_iff, not_not] at h
-  have hw := (h y hy).1
-  rw [hR.unique (isLocalContext_scopeTruth q A C)] at hw
-  exact hw.2.1
+section Subordination
+
+variable {W : Type*} [Finite E] {A : W → Set E} {C : Set W} {R : Set (W × E)}
+  {G : W × E → Set E} {f : W × E → ChoiceFunction E} {VP : W × E → E → Prop} {Q : Det E}
+  {p : E → Trivalent} {w : W}
+
+/-- *Every tourist bought a ticket. # Most locals have already used it*: with the witness set
+restricted to the local context that *every* gives its scope, a pronoun under a second quantifier
+is defined at a world of the context exactly where every member of the second restrictor is in
+the first and has a nonempty witness set. -/
+theorem subordination_constraint (hR : IsLocalContext C {scopeTruth NumberTree.all A} R)
+    (hw : w ∈ C) :
+    Det.universalProjection Q p (fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
+      ∀ y, p y = .true → y ∈ A w ∧ (G (w, y)).Nonempty := by
+  rw [ne_eq, universalProjection_clause_restrict_eq_undefined_iff, not_not,
+    hR.unique (isLocalContext_scopeTruth _ A C)]
+  refine forall₂_congr fun y _ ↦ ?_
+  simp only [Set.mem_ofPred_eq, NumberTree.not_constantOnRow_all_iff, hw, true_and]
+  exact ⟨fun ⟨⟨hy, _⟩, hG⟩ ↦ ⟨hy, hG⟩, fun ⟨hy, hG⟩ ↦ ⟨⟨hy, Set.ncard_ne_zero_of_mem hy⟩, hG⟩⟩
+
+open Classical in
+theorem meetMiddle_restrict_ne_undefined_iff
+    (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C) :
+    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
+        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
+      (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty} → ∀ y, p y = .true → y ∈ A w) := by
+  have hT : w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty} ↔
+      ∀ y ∈ A w, (G (w, y)).Nonempty := by
+    simp [scopeTruth, NumberTree.toDet_all_iff, Set.subset_def]
+  have hc := subordination_constraint (G := G) (Q := Q) (p := p) (f := f) (VP := VP) hR hw
+  rw [ne_eq] at hc
+  rw [ne_eq, meetMiddle_eq_undefined_iff, ofProp_eq_true_iff]
+  simp only [ofProp_ne_undefined, false_or, not_and, hc]
+  exact ⟨fun h hw' y hy ↦ (h hw' y hy).1, fun h hw' y hy ↦ ⟨h hw' y hy, hT.1 hw' y (h hw' y hy)⟩⟩
+
+end Subordination
+
+/-! ### The examples
+
+An example is acceptable where its sentence is defined at every point, whatever the witness set,
+the choice function and the predicate; an unacceptable one is undefined where the witness set is
+empty. -/
+
+section Examples
+
+open Examples
+
+theorem rows_conjunction : ∀ d ∈ [ex_3a, ex_3b],
+    ((∀ (G : S → Set E) f VP s, meetMiddle (antecedent G s) (clause G f VP s) ≠ .undefined) ↔
+      d.judgment = .acceptable) :=
+  fun d hd ↦ iff_of_true (fun _ _ _ _ ↦ meetMiddle_antecedent_clause_ne_undefined)
+    (by revert d; decide)
+
+theorem row_bathroom :
+    (∀ (G : S → Set E) f VP s, joinMiddle (antecedent G s)ᶜ (clause G f VP s) ≠ .undefined) ↔
+      ex_3c.judgment = .acceptable :=
+  iff_of_true (fun _ _ _ _ ↦ joinMiddle_compl_antecedent_clause_ne_undefined) rfl
+
+theorem row_but :
+    (∀ (G : S → Set E) f VP s, but (clause G f VP s) (antecedent G s) ≠ .undefined) ↔
+      ex_55d.judgment = .acceptable :=
+  iff_of_true (fun _ _ _ _ ↦ but_clause_antecedent_ne_undefined) rfl
+
+theorem row_modalSubordination :
+    (∀ (R : S → Trivalent) (G : S → Set E) f VP, Det.universalProjection Det.every
+        (fun s ↦ R s ⊓ antecedent G s) (fun s ↦ clause G f VP s) ≠ .undefined) ↔
+      ex_55c.judgment = .acceptable :=
+  iff_of_true (fun _ _ _ _ ↦ universalProjection_antecedent_clause_ne_undefined (b := id)) rfl
+
+theorem row_donkey :
+    (∀ (Q : Det α) (p : α → Trivalent) (b : α → S) (G : S → Set E) f VP,
+      Det.universalProjection Q (fun y ↦ p y ⊓ antecedent G (b y))
+        (fun y ↦ clause G f VP (b y)) ≠ .undefined) ↔
+      ex_79b.judgment = .acceptable :=
+  iff_of_true (fun _ _ _ _ _ _ ↦ universalProjection_antecedent_clause_ne_undefined) rfl
+
+theorem row_quantificationalSubordination :
+    (∀ (Q : Det α) (p : α → Trivalent) (b : α → S) (G : S → Set E) f VP,
+      meetMiddle (Det.universalProjection Det.every p fun y ↦ antecedent G (b y))
+        (Det.universalProjection Q p fun y ↦ clause G f VP (b y)) ≠ .undefined) ↔
+      ex_79a.judgment = .acceptable :=
+  iff_of_true (fun _ _ _ _ _ _ ↦ meetMiddle_every_antecedent_clause_ne_undefined) rfl
+
+variable [Nonempty S] [Nonempty E]
+
+theorem row_negatedAntecedent :
+    (∀ (G : S → Set E) f VP s, meetMiddle (antecedent G s)ᶜ (clause G f VP s) ≠ .undefined) ↔
+      ex_2a.judgment = .acceptable :=
+  iff_of_false (fun h ↦ h (fun _ ↦ ∅) (fun _ ↦ .epsilon) (fun _ _ ↦ True) (Classical.arbitrary S)
+    (by simp)) (by decide)
+
+theorem row_cataphora :
+    (∀ (G : S → Set E) f VP s, meetMiddle (clause G f VP s) (antecedent G s) ≠ .undefined) ↔
+      ex_3e.judgment = .acceptable :=
+  iff_of_false (fun h ↦ h (fun _ ↦ ∅) (fun _ ↦ .epsilon) (fun _ _ ↦ True) (Classical.arbitrary S)
+    (by simp)) (by decide)
+
+theorem row_disjunction :
+    (∀ (G : S → Set E) f VP s, joinMiddle (antecedent G s) (clause G f VP s) ≠ .undefined) ↔
+      ex_3f.judgment = .acceptable :=
+  iff_of_false (fun h ↦ h (fun _ ↦ ∅) (fun _ ↦ .epsilon) (fun _ _ ↦ True) (Classical.arbitrary S)
+    (by simp)) (by decide)
+
+end Examples
+
+section SubordinationExamples
+
+open Examples Classical
+
+variable {W : Type*} [Finite E] {A : W → Set E} {C : Set W} {R : Set (W × E)}
+  {G : W × E → Set E} {f : W × E → ChoiceFunction E} {VP : W × E → E → Prop} {Q : Det E}
+  {p : E → Trivalent} {w : W}
+
+theorem row_subordinate (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C)
+    (hp : ∀ y, p y = .true → y ∈ A w) :
+    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
+        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
+      ex_113b.judgment = .acceptable :=
+  iff_of_true ((meetMiddle_restrict_ne_undefined_iff hR hw).2 fun _ ↦ hp) rfl
+
+theorem row_notSubordinate (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C)
+    (h : w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}) {y : E} (hy : p y = .true)
+    (hyA : y ∉ A w) :
+    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
+        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
+      ex_113c.judgment = .acceptable :=
+  iff_of_false (fun hd ↦ hyA ((meetMiddle_restrict_ne_undefined_iff hR hw).1 hd h y hy))
+    (by decide)
+
+end SubordinationExamples
 
 end Chatain2025
