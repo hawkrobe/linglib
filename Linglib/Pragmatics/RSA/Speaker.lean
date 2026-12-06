@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Pow.NNReal
 public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid
 public import Linglib.Core.MeasureTheory.Measure.AbsolutelyContinuous
 public import Linglib.Core.MeasureTheory.Measure.Dirac
@@ -18,7 +17,9 @@ softmax of her [utility](##RSA.utility), the expected log of the listener's mass
 less a cost. Written without logarithms, [her weight for an utterance](##RSA.speaker_eq_ofWeights)
 is the geometric mean of the listener's mass over her belief, to the power of the rationality,
 times the cost weight. A speaker who knows the state believes the point mass there and [weighs an
-utterance by the listener's mass at the state](##RSA.speaker_dirac_eq_ofWeights).
+utterance by the listener's mass at the state](##RSA.speaker_dirac_eq_ofWeights). Her utility is `⊥`
+exactly when the listener rules out a state she entertains, and those are the utterances she never
+produces.
 
 ## Implementation notes
 
@@ -26,6 +27,9 @@ utterance by the listener's mass at the state](##RSA.speaker_dirac_eq_ofWeights)
 * The decision rule is `Kernel.softmax`, so a speaker whose utility is not an expected
   log-probability, such as a question- or politeness-weighted one, is that rule at her own score,
   with `⊥` marking the utterances she cannot use.
+* Which utterances she produces and how she ranks them are proved as facts about the softmax at
+  the score `α * utility` and about the utility. The weight form, without logarithms, is the
+  exponential of the score and is kept for statements that compute.
 
 ## References
 
@@ -55,8 +59,9 @@ of the listener's mass over her belief, to the power of the rationality, times t
 `exp (-(α * C u))`. -/
 
 private theorem geomMean_weight_ne_top [Fintype W] {β ν : Measure W} [IsFiniteMeasure ν] {α : ℝ}
-    (hα : 0 ≤ α) (c : ℝ) : β.geomMean (fun w ↦ ν {w}) ^ α * ENNReal.ofReal (Real.exp c) ≠ ∞ :=
-  ENNReal.rpow_mul_ofReal_exp_ne_top hα (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _) c
+    (hα : 0 ≤ α) (c : ℝ) : β.geomMean (fun w ↦ ν {w}) ^ α * ENNReal.ofReal (Real.exp c) ≠ ∞ := by
+  have := Measure.geomMean_ne_top (μ := β) (f := fun w ↦ ν {w}) fun _ _ ↦ measure_ne_top _ _
+  finiteness
 
 section Speaker
 
@@ -75,14 +80,28 @@ noncomputable def speaker (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : 
     Kernel O U :=
   Kernel.softmax fun o u ↦ α * utility C L (b o) u
 
+omit [MeasurableSpace U] [Fintype U] in
+/-- The exponential of the utility scaled by `α` is the geometric mean of the listener's mass over
+the belief, to the power `α`, times the cost weight `exp (-(α * C u))`. -/
+theorem exp_mul_utility (α : ℝ) (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
+    EReal.exp (α * utility C L β u) =
+      β.geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) := by
+  rw [utility, ← Measure.log_geomMean, EReal.coe_mul_sub_coe, sub_eq_add_neg, EReal.exp_add,
+    ← ENNReal.rpow_eq_exp_mul_log, ← EReal.coe_neg, EReal.exp_coe]
+
+omit [MeasurableSpace U] [Fintype U] in
+theorem exp_utility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
+    EReal.exp (utility C L β u) =
+      β.geomMean (fun w ↦ L u {w}) * ENNReal.ofReal (Real.exp (-C u)) := by
+  simpa using exp_mul_utility 1 C L β u
+
 /-- Her weight for an utterance is the geometric mean of its listener's mass over her belief, to the
 power `α`, times the cost weight. -/
 theorem speaker_eq_ofWeights (α : ℝ) (C : U → ℝ) (L : U → Measure W) (b : O → Measure W) :
     speaker α C L b = Kernel.ofWeights fun o u ↦
       (b o).geomMean (fun w ↦ L u {w}) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) := by
-  rw [Kernel.ofWeights_rpow_mul_eq_softmax]
-  simp_rw [speaker, utility, ← Measure.log_geomMean, EReal.coe_mul_sub_coe, sub_eq_add_neg,
-    EReal.coe_neg]
+  simp_rw [← exp_mul_utility]
+  rfl
 
 section
 
@@ -143,7 +162,28 @@ theorem speaker_apply_singleton_eq_mul_of_apply_eq [MeasurableSingletonClass U] 
   simp only [div_eq_mul_inv]
   ring
 
+omit [MeasurableSpace U] [Fintype U] in
+theorem utility_ne_bot {β : Measure W} (h : ∀ w, β {w} ≠ 0 → L u {w} ≠ 0) :
+    utility C L β u ≠ ⊥ := by
+  have := Measure.geomMean_ne_zero h
+  rw [ne_eq, ← EReal.exp_eq_zero_iff, exp_utility]
+  positivity
+
+omit [MeasurableSpace U] [Fintype U] in
+/-- The utility to a finite belief is `⊥` exactly when the listener rules out a state the belief
+entertains. -/
+theorem utility_eq_bot_iff {β : Measure W} [IsFiniteMeasure β] :
+    utility C L β u = ⊥ ↔ ∃ w, β {w} ≠ 0 ∧ L u {w} = 0 := by
+  rw [← EReal.exp_eq_zero_iff, exp_utility, mul_eq_zero, or_iff_left (by positivity),
+    Measure.geomMean_eq_zero_iff]
+
 variable [∀ u, IsFiniteMeasure (L u)]
+
+omit [MeasurableSpace U] [Fintype U] in
+theorem utility_ne_top {β : Measure W} : utility C L β u ≠ ⊤ := by
+  have := Measure.geomMean_ne_top (μ := β) (f := fun w ↦ L u {w}) fun _ _ ↦ measure_ne_top _ _
+  rw [ne_eq, ← EReal.exp_eq_top_iff, exp_utility]
+  finiteness
 
 omit [MeasurableSpace U] [Fintype U] in
 /-- When the listener dominates the belief, the utility is real. -/
@@ -164,9 +204,9 @@ theorem speaker_eq_softmax_sum_log (h : ∀ o u, b o ≪ L u) :
 
 theorem isProbabilityMeasure_speaker (hα : 0 ≤ α)
     (h0 : ∃ u, ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) : IsProbabilityMeasure (speaker α C L b o) :=
-  speaker_eq_ofWeights α C L b ▸ Kernel.isProbabilityMeasure_ofWeights
-    (h0.imp fun _ hu ↦ ENNReal.rpow_mul_ofReal_exp_ne_zero hα (Measure.geomMean_ne_zero hu) _)
-    fun _ ↦ geomMean_weight_ne_top hα _
+  Kernel.isProbabilityMeasure_softmax
+    (h0.imp fun _ hu ↦ EReal.coe_mul_ne_bot_of_nonneg hα (utility_ne_bot hu))
+    fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα utility_ne_top
 
 theorem isMarkovKernel_speaker (hα : 0 ≤ α)
     (h0 : ∀ o, ∃ u, ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) : IsMarkovKernel (speaker α C L b) :=
@@ -176,9 +216,8 @@ variable [MeasurableSingletonClass U]
 
 theorem speaker_apply_singleton_ne_zero (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) :
     speaker α C L b o {u} ≠ 0 :=
-  speaker_eq_ofWeights α C L b ▸ Kernel.ofWeights_apply_singleton_ne_zero
-    (ENNReal.rpow_mul_ofReal_exp_ne_zero hα (Measure.geomMean_ne_zero h) _)
-    fun _ ↦ geomMean_weight_ne_top hα _
+  Kernel.softmax_apply_singleton_ne_zero (EReal.coe_mul_ne_bot_of_nonneg hα (utility_ne_bot h))
+    fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα utility_ne_top
 
 /-- Of two utterances the speaker prefers the one of greater weight; the normalization cancels. -/
 theorem speaker_real_singleton_lt_iff (hα : 0 ≤ α) {u u' : U} :
@@ -201,8 +240,7 @@ theorem speaker_real_singleton_div (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 �
   have hZ : (0 : ℝ) < ∑ v, ((b o).geomMean (fun w ↦ L v {w}) ^ α *
       ENNReal.ofReal (Real.exp (-(α * C v)))).toReal :=
     Finset.sum_pos' (fun _ _ ↦ ENNReal.toReal_nonneg) ⟨u, Finset.mem_univ u,
-      ENNReal.toReal_pos (ENNReal.rpow_mul_ofReal_exp_ne_zero hα hu _)
-        (geomMean_weight_ne_top hα _)⟩
+      ENNReal.toReal_pos (by positivity) (geomMean_weight_ne_top hα _)⟩
   rw [speaker_eq_ofWeights,
     Kernel.ofWeights_real_singleton _ _ (fun _ ↦ geomMean_weight_ne_top hα _),
     Kernel.ofWeights_real_singleton _ _ (fun _ ↦ geomMean_weight_ne_top hα _),
@@ -217,10 +255,9 @@ theorem speaker_real_singleton_div (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 �
 /-- The speaker never produces an utterance whose listener rules out a state she entertains. -/
 theorem speaker_apply_singleton_eq_zero_iff [IsFiniteMeasure (b o)] (hα : 0 < α) :
     speaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
-  rw [speaker_apply_singleton, ENNReal.div_eq_zero_iff,
-    or_iff_left (ENNReal.sum_ne_top.2 fun _ _ ↦ geomMean_weight_ne_top hα.le _),
-    mul_eq_zero, or_iff_left (ENNReal.ofReal_exp_ne_zero _), ENNReal.rpow_eq_zero_iff_of_pos hα,
-    Measure.geomMean_eq_zero_iff]
+  rw [speaker, Kernel.softmax_apply_singleton_eq_zero_iff (w := o)
+      fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top,
+    EReal.coe_mul_eq_bot_iff_of_pos hα, utility_eq_bot_iff]
 
 theorem speaker_apply_singleton_eq_zero_iff_not_ac [IsFiniteMeasure (b o)] (hα : 0 < α) :
     speaker α C L b o {u} = 0 ↔ ¬ b o ≪ L u := by
@@ -252,6 +289,23 @@ omit [MeasurableSpace U] [Fintype U] in
 theorem utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
     utility C L (Measure.dirac w) u = ENNReal.log (L u {w}) - (C u : EReal) := by
   rw [utility, ← Measure.log_geomMean, Measure.geomMean_dirac]
+
+omit [MeasurableSpace U] [Fintype U] in
+private theorem exp_utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
+    EReal.exp (utility C L (Measure.dirac w) u) = L u {w} * ENNReal.ofReal (Real.exp (-C u)) := by
+  rw [exp_utility, Measure.geomMean_dirac]
+
+omit [Fintype U] in
+/-- The utility to the speaker who knows the state is `⊥` exactly when the listener rules the
+state out. -/
+theorem utility_dirac_eq_bot_iff : utility C L (Measure.dirac w) u = ⊥ ↔ L u {w} = 0 := by
+  rw [← EReal.exp_eq_zero_iff, exp_utility_dirac, mul_eq_zero, or_iff_left (by positivity)]
+
+omit [Fintype U] in
+theorem toReal_utility_dirac [IsFiniteKernel L] (h : L u {w} ≠ 0) :
+    (utility C L (Measure.dirac w) u).toReal = Real.log ((L u).real {w}) - C u := by
+  rw [utility_dirac, ENNReal.log_pos_real h (measure_ne_top _ _), ← EReal.coe_sub, EReal.toReal_coe,
+    measureReal_def]
 
 theorem speaker_dirac_eq_softmax (α : ℝ) (C : U → ℝ) (L : U → Measure W) :
     speaker α C L Measure.dirac = Kernel.softmax fun w u ↦
@@ -315,15 +369,14 @@ theorem speaker_dirac_apply_singleton_eq_one [IsFiniteKernel L] (hα : 0 < α) (
   rw [speaker_dirac_apply_singleton, Finset.sum_eq_single u
     (fun u' _ hu' ↦ by rw [hother u' hu', ENNReal.zero_rpow_of_pos hα, zero_mul])
     (fun hu ↦ absurd (Finset.mem_univ u) hu)]
-  exact ENNReal.div_self (ENNReal.rpow_mul_ofReal_exp_ne_zero hα.le h _)
-    (ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (measure_ne_top _ _) _)
+  exact ENNReal.div_self (by positivity) (by finiteness)
 
 theorem speaker_dirac_real_singleton [IsFiniteKernel L] (hα : 0 ≤ α) (u : U) :
     (speaker α C L Measure.dirac w).real {u}
       = (L u {w} ^ α).toReal * Real.exp (-(α * C u))
         / ∑ u', (L u' {w} ^ α).toReal * Real.exp (-(α * C u')) := by
   rw [measureReal_def, speaker_dirac_apply_singleton, ENNReal.toReal_div, ENNReal.toReal_mul,
-    ENNReal.toReal_sum fun u' _ ↦ ENNReal.rpow_mul_ofReal_exp_ne_top hα (measure_ne_top _ _) _]
+    ENNReal.toReal_sum fun u' _ ↦ by finiteness]
   simp_rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le]
 
 theorem speaker_dirac_zero_real_singleton [IsFiniteKernel L] (hα : 0 ≤ α) (u : U) :
@@ -356,8 +409,7 @@ cancel. -/
 theorem oddsRatio_speaker_dirac [IsFiniteKernel L] (hα : 0 ≤ α) (C : U → ℝ) {w' : W} {u' : U} :
     oddsRatio (fun w u ↦ (speaker α C L Measure.dirac w).real {u}) w w' u u' =
       oddsRatio (fun u w ↦ (L u).real {w}) u u' w w' ^ α := by
-  rw [speaker_dirac_eq_ofWeights, Kernel.oddsRatio_ofWeights fun _ _ ↦
-    ENNReal.rpow_mul_ofReal_exp_ne_top hα (measure_ne_top _ _) _]
+  rw [speaker_dirac_eq_ofWeights, Kernel.oddsRatio_ofWeights fun _ _ ↦ by finiteness]
   simp only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le,
     ← ENNReal.toReal_rpow, ← measureReal_def]
   exact ((oddsRatio_mul_right (f := fun w u ↦ (L u).real {w} ^ α)
@@ -371,35 +423,26 @@ theorem speaker_dirac_real_singleton_lt_iff_log [IsFiniteKernel L] (hα : 0 < α
     (hu : L u {w} ≠ 0) (hu' : L u' {w} ≠ 0) :
     (speaker α C L Measure.dirac w).real {u} < (speaker α C L Measure.dirac w).real {u'} ↔
       Real.log (L u {w}).toReal - C u < Real.log (L u' {w}).toReal - C u' := by
-  rw [speaker_dirac_real_singleton_lt_iff hα.le,
-    ← ENNReal.toReal_lt_toReal (ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (measure_ne_top _ _) _)
-      (ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (measure_ne_top _ _) _),
-    ENNReal.toReal_rpow_mul_ofReal_exp hu (measure_ne_top _ _),
-    ENNReal.toReal_rpow_mul_ofReal_exp hu' (measure_ne_top _ _),
-    Real.exp_lt_exp, mul_lt_mul_iff_of_pos_left hα]
+  rw [speaker, Kernel.softmax_real_singleton_lt_iff (w := w)
+      fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top,
+    utility_dirac, utility_dirac, ENNReal.log_pos_real hu (measure_ne_top _ _),
+    ENNReal.log_pos_real hu' (measure_ne_top _ _)]
+  norm_cast
+  exact mul_lt_mul_iff_of_pos_left hα
 
 theorem speaker_dirac_real_singleton_of_pair [IsFiniteKernel L] (hα : 0 < α) {u' : U}
     (huu' : u ≠ u') (hu : L u {w} ≠ 0) (hu' : L u' {w} ≠ 0)
     (hsupp : ∀ v, L v {w} ≠ 0 → v = u ∨ v = u') :
     (speaker α C L Measure.dirac w).real {u} = Real.sigmoid
       (α * ((Real.log (L u {w}).toReal - C u) - (Real.log (L u' {w}).toReal - C u'))) := by
-  rw [speaker_dirac_eq_ofWeights, Kernel.ofWeights_real_singleton_of_pair w huu'
-      (fun v ↦ ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (measure_ne_top _ _) _)
-      (fun v hv ↦ hsupp v fun h ↦ hv (by rw [h, ENNReal.zero_rpow_of_pos hα, zero_mul])),
-    ENNReal.toReal_rpow_mul_ofReal_exp hu (measure_ne_top _ _),
-    ENNReal.toReal_rpow_mul_ofReal_exp hu' (measure_ne_top _ _),
-    Real.exp_div_add_exp_eq_sigmoid, ← mul_sub]
-omit [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U] in
-private theorem exp_utility_dirac (C : U → ℝ) (L : U → Measure W) (w : W) (u : U) :
-    EReal.exp (utility C L (Measure.dirac w) u) = L u {w} * ENNReal.ofReal (Real.exp (-C u)) := by
-  rw [utility_dirac, sub_eq_add_neg, EReal.exp_add, ENNReal.exp_log, ← EReal.coe_neg,
-    EReal.exp_coe]
-
-omit [Fintype U] [MeasurableSingletonClass U] in
-theorem utility_dirac_ne_top [IsFiniteKernel L] (C : U → ℝ) (w : W) (u : U) :
-    utility C L (Measure.dirac w) u ≠ ⊤ := by
-  rw [ne_eq, ← EReal.exp_eq_top_iff, exp_utility_dirac]
-  exact ENNReal.mul_ne_top (measure_ne_top _ _) ENNReal.ofReal_ne_top
+  have hbot (v : U) : (α : EReal) * utility C L (Measure.dirac w) v = ⊥ ↔ L v {w} = 0 := by
+    rw [EReal.coe_mul_eq_bot_iff_of_pos hα, utility_dirac_eq_bot_iff]
+  rw [speaker, Kernel.softmax_real_singleton_of_pair (w := w) huu' (mt (hbot u).1 hu)
+      (mt (hbot u').1 hu') (fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top)
+      fun v hv ↦ hsupp v (mt (hbot v).2 hv),
+    utility_dirac, utility_dirac, ENNReal.log_pos_real hu (measure_ne_top _ _),
+    ENNReal.log_pos_real hu' (measure_ne_top _ _), mul_sub]
+  norm_cast
 
 open Filter Topology in
 /-- As rationality grows, the speaker puts all her mass on the utterance whose listener mass,
@@ -408,10 +451,9 @@ theorem tendsto_speaker_dirac_real_singleton_atTop [IsFiniteKernel L] (hu : L u 
     (hmax : ∀ u' ≠ u, (L u' {w}).toReal * Real.exp (-C u') < (L u {w}).toReal * Real.exp (-C u)) :
     Tendsto (fun α ↦ (speaker α C L Measure.dirac w).real {u}) atTop (𝓝 1) := by
   refine Kernel.tendsto_softmax_mul_real_singleton_atTop
-    (V := fun w u ↦ utility C L (Measure.dirac w) u) (w := w) ?_ (utility_dirac_ne_top C w u)
+    (V := fun w u ↦ utility C L (Measure.dirac w) u) (w := w) ?_ utility_ne_top
     fun v hv ↦ ?_
-  · rw [ne_eq, ← EReal.exp_eq_zero_iff, exp_utility_dirac]
-    exact mul_ne_zero hu (ENNReal.ofReal_exp_ne_zero _)
+  · exact mt utility_dirac_eq_bot_iff.1 hu
   · have hne (x : U) : L x {w} * ENNReal.ofReal (Real.exp (-C x)) ≠ ∞ :=
       ENNReal.mul_ne_top (measure_ne_top _ _) ENNReal.ofReal_ne_top
     rw [← EReal.exp_lt_exp_iff, exp_utility_dirac, exp_utility_dirac,
@@ -425,13 +467,11 @@ her listener can interpret there, whatever their costs. -/
 theorem tendsto_speaker_dirac_real_singleton_nhdsGT_zero [IsFiniteKernel L] (C : U → ℝ) (w : W)
     (u : U) : Tendsto (fun α ↦ (speaker α C L Measure.dirac w).real {u}) (𝓝[>] 0)
       (𝓝 ((uniformOn {v | L v {w} ≠ 0}).real {u})) := by
-  have hset : {v | utility C L (Measure.dirac w) v ≠ ⊥} = {v | L v {w} ≠ 0} := Set.ext fun v ↦ by
-    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ne_eq, ← EReal.exp_eq_zero_iff, exp_utility_dirac,
-      mul_eq_zero, not_or]
-    exact and_iff_left (ENNReal.ofReal_exp_ne_zero _)
+  have hset : {v | utility C L (Measure.dirac w) v ≠ ⊥} = {v | L v {w} ≠ 0} :=
+    Set.ext fun _ ↦ utility_dirac_eq_bot_iff.not
   rw [← hset]
   exact Kernel.tendsto_softmax_mul_real_singleton_nhdsGT_zero
-    (V := fun w u ↦ utility C L (Measure.dirac w) u) (utility_dirac_ne_top C w) u
+    (V := fun w u ↦ utility C L (Measure.dirac w) u) (fun _ ↦ utility_ne_top) u
 
 end Dirac
 

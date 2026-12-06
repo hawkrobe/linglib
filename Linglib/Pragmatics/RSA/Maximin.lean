@@ -104,6 +104,30 @@ theorem maximinSpeaker_dirac [Fintype W] [MeasurableSingletonClass W] (α : ℝ)
     (L : U → Measure W) : maximinSpeaker α C L Measure.dirac = speaker α C L Measure.dirac := by
   simp only [maximinSpeaker, speaker, maximinUtility_dirac]
 
+omit [MeasurableSpace U] [Fintype U] in
+theorem exp_maximinUtility (C : U → ℝ) (L : U → Measure W) (β : Measure W) (u : U) :
+    EReal.exp (maximinUtility C L β u) =
+      essInf (fun w ↦ L u {w}) β * ENNReal.ofReal (Real.exp (-C u)) := by
+  have h : ENNReal.log (essInf (fun w ↦ L u {w}) β) = essInf (fun w ↦ ENNReal.log (L u {w})) β :=
+    ENNReal.logOrderIso.essInf_apply _ _
+  rw [maximinUtility, ← h, sub_eq_add_neg, EReal.exp_add, ENNReal.exp_log, ← EReal.coe_neg,
+    EReal.exp_coe]
+
+omit [MeasurableSpace U] [Fintype U] in
+/-- The MaxiMin utility is `⊥` exactly when the listener rules out a state the belief
+entertains. -/
+theorem maximinUtility_eq_bot_iff [Finite W] {C : U → ℝ} {L : U → Measure W} {β : Measure W}
+    {u : U} : maximinUtility C L β u = ⊥ ↔ ∃ w, β {w} ≠ 0 ∧ L u {w} = 0 := by
+  rw [← EReal.exp_eq_zero_iff, exp_maximinUtility, mul_eq_zero, or_iff_left (by positivity),
+    essInf_eq_zero_iff]
+
+omit [MeasurableSpace U] [Fintype U] in
+theorem maximinUtility_ne_top [Countable W] {C : U → ℝ} {L : U → Measure W} {β : Measure W}
+    [NeZero β] [∀ u, IsFiniteMeasure (L u)] {u : U} : maximinUtility C L β u ≠ ⊤ := by
+  have := essInf_ne_top β (L u)
+  rw [ne_eq, ← EReal.exp_eq_top_iff, exp_maximinUtility]
+  finiteness
+
 variable [MeasurableSingletonClass U] {α : ℝ} {C : U → ℝ} {L : U → Measure W} {b : O → Measure W}
   {o : O} {u : U}
 
@@ -125,11 +149,9 @@ variable [Fintype W] [∀ u, IsFiniteMeasure (L u)]
 entertains. -/
 theorem maximinSpeaker_apply_singleton_eq_zero_iff [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
-  rw [maximinSpeaker_apply_singleton, ENNReal.div_eq_zero_iff,
-    or_iff_left (ENNReal.sum_ne_top.2 fun _ _ ↦
-      ENNReal.rpow_mul_ofReal_exp_ne_top hα.le (essInf_ne_top _ _) _),
-    mul_eq_zero, or_iff_left (ENNReal.ofReal_exp_ne_zero _), ENNReal.rpow_eq_zero_iff_of_pos hα,
-    essInf_eq_zero_iff]
+  rw [maximinSpeaker, Kernel.softmax_apply_singleton_eq_zero_iff (w := o)
+      fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le maximinUtility_ne_top,
+    EReal.coe_mul_eq_bot_iff_of_pos hα, maximinUtility_eq_bot_iff]
 
 /-- The MaxiMin speaker produces exactly the utterances the expected-utility speaker produces. -/
 theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [IsFiniteMeasure (b o)]
@@ -143,8 +165,9 @@ theorem maximinSpeaker_real_singleton_lt_iff [NeZero (b o)] (hα : 0 ≤ α) {u 
     (maximinSpeaker α C L b o).real {u} < (maximinSpeaker α C L b o).real {u'} ↔
       essInf (fun w ↦ L u {w}) (b o) ^ α * ENNReal.ofReal (Real.exp (-(α * C u))) <
         essInf (fun w ↦ L u' {w}) (b o) ^ α * ENNReal.ofReal (Real.exp (-(α * C u'))) :=
-  maximinSpeaker_eq_ofWeights α C L b ▸ Kernel.ofWeights_real_singleton_lt_iff o
-    fun _ ↦ ENNReal.rpow_mul_ofReal_exp_ne_top hα (essInf_ne_top _ _) _
+  maximinSpeaker_eq_ofWeights α C L b ▸ Kernel.ofWeights_real_singleton_lt_iff o fun v ↦ by
+    have := essInf_ne_top (b o) (L v)
+    finiteness
 
 end MaxiMin
 

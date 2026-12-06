@@ -82,16 +82,6 @@ private theorem sum_coe_mul_eq_bot (s : Finset ι) {c : ι → ℝ} {x : ι → 
   classical
   rw [← Finset.add_sum_erase s _ hj, hx, EReal.coe_mul_bot_of_pos hc, EReal.bot_add]
 
-private theorem coe_mul_ne_top {α : ℝ} (hα : 0 ≤ α) {x : EReal} (hx : x ≠ ⊤) :
-    (α : EReal) * x ≠ ⊤ := by
-  induction x with
-  | bot =>
-    rcases hα.eq_or_lt with rfl | h
-    · simp
-    · rw [EReal.coe_mul_bot_of_pos h]; exact bot_ne_top
-  | coe r => rw [← EReal.coe_mul]; exact EReal.coe_ne_top _
-  | top => exact absurd rfl hx
-
 private theorem coe_mul_ne_bot {α : ℝ} {x : EReal} (hx : x ≠ ⊤) (hx' : x ≠ ⊥) :
     (α : EReal) * x ≠ ⊥ := by
   lift x to ℝ using ⟨hx, hx'⟩
@@ -105,23 +95,6 @@ variable {M U : Type*} [MeasurableSpace M] [MeasurableSpace U] [Fintype M] [Fint
 /-! ### The tradeoff -/
 
 section Tradeoff
-
-section Utility
-
-variable {C : U → ℝ} {L : Kernel U M} {m : M} {u : U}
-
-omit [Fintype U] [MeasurableSingletonClass U] in
-theorem utility_dirac_eq_bot_iff : utility C L (Measure.dirac m) u = ⊥ ↔ L u {m} = 0 := by
-  rw [utility_dirac, sub_eq_add_neg, ← EReal.coe_neg, EReal.add_eq_bot_iff]
-  simp
-
-omit [Fintype U] [MeasurableSingletonClass U] in
-theorem toReal_utility_dirac [IsFiniteKernel L] (h : L u {m} ≠ 0) :
-    (utility C L (Measure.dirac m) u).toReal = Real.log ((L u).real {m}) - C u := by
-  rw [utility_dirac, ENNReal.log_pos_real h (measure_ne_top _ _), ← EReal.coe_sub, EReal.toReal_coe,
-    measureReal_def]
-
-end Utility
 
 variable (P : Measure M) (C : U → ℝ) (α : ℝ)
 
@@ -146,7 +119,7 @@ theorem expectedUtility_eq_bot (hw : P.real {m} * (S m).real {u} ≠ 0)
   rw [expectedUtility, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ m),
     sum_coe_mul_eq_bot Finset.univ (Finset.mem_univ u) hpos hV, EReal.bot_add]
 
-omit [MeasurableSingletonClass U] in
+omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
 theorem expectedUtility_eq [IsFiniteKernel L]
     (hbot : ∀ m u, P.real {m} * (S m).real {u} ≠ 0 → utility C L (Measure.dirac m) u ≠ ⊥) :
     expectedUtility P C S L =
@@ -154,7 +127,7 @@ theorem expectedUtility_eq [IsFiniteKernel L]
         (utility C L (Measure.dirac m) u).toReal : ℝ) : EReal) := by
   rw [expectedUtility, EReal.coe_finsetSum]
   exact Finset.sum_congr rfl fun m _ ↦
-    sum_coe_mul_of_ne _ (fun u _ h ↦ hbot m u h) fun u _ _ ↦ (utility_dirac_ne_top _ _ _)
+    sum_coe_mul_of_ne _ (fun u _ h ↦ hbot m u h) fun u _ _ ↦ utility_ne_top
 
 omit [MeasurableSingletonClass M] [MeasurableSingletonClass U] in
 theorem tradeoff_eq_bot (hα : 0 < α) (hw : P.real {m} * (S m).real {u} ≠ 0)
@@ -200,7 +173,7 @@ theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel 
   rcases eq_or_ne (P.real {m}) 0 with hm | hm
   · simp [hm]
   have htop : ∀ u, (α : EReal) * utility C L (Measure.dirac m) u ≠ ⊤ := fun u ↦
-    coe_mul_ne_top hα.le (utility_dirac_ne_top _ _ _)
+    EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top
   have hac : S m ≪ Kernel.softmax (fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) m := by
     rw [Measure.absolutelyContinuous_iff_forall_singleton]
     intro u hu
@@ -209,7 +182,7 @@ theorem tradeoff_le [IsProbabilityMeasure P] [IsFiniteKernel L] [IsMarkovKernel 
       ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 hS))
     exact Kernel.softmax_apply_singleton_ne_zero
       (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) (w := m) (u := u)
-      (coe_mul_ne_bot (utility_dirac_ne_top _ _ _) hV) htop hu
+      (coe_mul_ne_bot utility_ne_top hV) htop hu
   have key := integral_toReal_add_measureEntropy_le_log_sum_exp
     (score := fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u) htop hac
   rw [integral_fintype .of_finite] at key
@@ -231,7 +204,7 @@ theorem tradeoff_speaker [IsProbabilityMeasure P] [IsFiniteKernel L] (hα : 0 < 
   refine Finset.sum_congr rfl fun m _ ↦ ?_
   congr 1
   have htop : ∀ u, (α : EReal) * utility C L (Measure.dirac m) u ≠ ⊤ := fun u ↦
-    coe_mul_ne_top hα.le (utility_dirac_ne_top _ _ _)
+    EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top
   have hS : speaker α C L Measure.dirac =
       Kernel.softmax fun m u ↦ (α : EReal) * utility C L (Measure.dirac m) u := rfl
   have key := toReal_klDiv_softmax_add_measureEntropy
