@@ -54,18 +54,6 @@ theorem coe_mul_sub_coe (r c : ℝ) (x : EReal) :
     · rw [top_sub_coe, coe_mul_top_of_pos h, top_sub_coe]
   | coe x => norm_cast; ring_nf
 
-theorem coe_mul_ne_top_of_nonneg {r : ℝ} (hr : 0 ≤ r) {x : EReal} (hx : x ≠ ⊤) :
-    (r : EReal) * x ≠ ⊤ := by
-  simp [mul_ne_top, hr, hx]
-
-theorem coe_mul_ne_bot_of_nonneg {r : ℝ} (hr : 0 ≤ r) {x : EReal} (hx : x ≠ ⊥) :
-    (r : EReal) * x ≠ ⊥ := by
-  simp [mul_ne_bot, hr, hx]
-
-theorem coe_mul_eq_bot_iff_of_pos {r : ℝ} (hr : 0 < r) {x : EReal} :
-    (r : EReal) * x = ⊥ ↔ x = ⊥ := by
-  simp [mul_eq_bot, hr, hr.not_gt]
-
 /-- The logarithm of the exponential is the real part, also at `⊥` and `⊤`, where both are `0`. -/
 theorem log_toReal_exp (x : EReal) : Real.log (exp x).toReal = x.toReal := by
   induction x with

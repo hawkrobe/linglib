@@ -149,9 +149,9 @@ variable [Fintype W] [∀ u, IsFiniteMeasure (L u)]
 entertains. -/
 theorem maximinSpeaker_apply_singleton_eq_zero_iff [NeZero (b o)] (hα : 0 < α) :
     maximinSpeaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
-  rw [maximinSpeaker, Kernel.softmax_apply_singleton_eq_zero_iff (w := o)
-      fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le maximinUtility_ne_top,
-    EReal.coe_mul_eq_bot_iff_of_pos hα, maximinUtility_eq_bot_iff]
+  rw [maximinSpeaker, Kernel.softmax_apply_singleton_eq_zero_iff]
+  · simp [EReal.mul_eq_bot, hα, hα.not_gt, maximinUtility_eq_bot_iff]
+  · simp [EReal.mul_ne_top, hα.le, maximinUtility_ne_top]
 
 /-- The MaxiMin speaker produces exactly the utterances the expected-utility speaker produces. -/
 theorem maximinSpeaker_apply_singleton_eq_zero_iff_speaker [IsFiniteMeasure (b o)]

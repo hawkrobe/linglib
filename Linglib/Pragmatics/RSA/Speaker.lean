@@ -205,8 +205,8 @@ theorem speaker_eq_softmax_sum_log (h : ∀ o u, b o ≪ L u) :
 theorem isProbabilityMeasure_speaker (hα : 0 ≤ α)
     (h0 : ∃ u, ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) : IsProbabilityMeasure (speaker α C L b o) :=
   Kernel.isProbabilityMeasure_softmax
-    (h0.imp fun _ hu ↦ EReal.coe_mul_ne_bot_of_nonneg hα (utility_ne_bot hu))
-    fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα utility_ne_top
+    (h0.imp fun _ hu ↦ by simp [EReal.mul_ne_bot, hα, utility_ne_bot hu])
+    fun _ ↦ by simp [EReal.mul_ne_top, hα, utility_ne_top]
 
 theorem isMarkovKernel_speaker (hα : 0 ≤ α)
     (h0 : ∀ o, ∃ u, ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) : IsMarkovKernel (speaker α C L b) :=
@@ -216,8 +216,8 @@ variable [MeasurableSingletonClass U]
 
 theorem speaker_apply_singleton_ne_zero (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 → L u {w} ≠ 0) :
     speaker α C L b o {u} ≠ 0 :=
-  Kernel.softmax_apply_singleton_ne_zero (EReal.coe_mul_ne_bot_of_nonneg hα (utility_ne_bot h))
-    fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα utility_ne_top
+  Kernel.softmax_apply_singleton_ne_zero (by simp [EReal.mul_ne_bot, hα, utility_ne_bot h])
+    fun _ ↦ by simp [EReal.mul_ne_top, hα, utility_ne_top]
 
 /-- Of two utterances the speaker prefers the one of greater weight; the normalization cancels. -/
 theorem speaker_real_singleton_lt_iff (hα : 0 ≤ α) {u u' : U} :
@@ -255,9 +255,9 @@ theorem speaker_real_singleton_div (hα : 0 ≤ α) (h : ∀ w, b o {w} ≠ 0 �
 /-- The speaker never produces an utterance whose listener rules out a state she entertains. -/
 theorem speaker_apply_singleton_eq_zero_iff [IsFiniteMeasure (b o)] (hα : 0 < α) :
     speaker α C L b o {u} = 0 ↔ ∃ w, b o {w} ≠ 0 ∧ L u {w} = 0 := by
-  rw [speaker, Kernel.softmax_apply_singleton_eq_zero_iff (w := o)
-      fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top,
-    EReal.coe_mul_eq_bot_iff_of_pos hα, utility_eq_bot_iff]
+  rw [speaker, Kernel.softmax_apply_singleton_eq_zero_iff]
+  · simp [EReal.mul_eq_bot, hα, hα.not_gt, utility_eq_bot_iff]
+  · simp [EReal.mul_ne_top, hα.le, utility_ne_top]
 
 theorem speaker_apply_singleton_eq_zero_iff_not_ac [IsFiniteMeasure (b o)] (hα : 0 < α) :
     speaker α C L b o {u} = 0 ↔ ¬ b o ≪ L u := by
@@ -423,12 +423,11 @@ theorem speaker_dirac_real_singleton_lt_iff_log [IsFiniteKernel L] (hα : 0 < α
     (hu : L u {w} ≠ 0) (hu' : L u' {w} ≠ 0) :
     (speaker α C L Measure.dirac w).real {u} < (speaker α C L Measure.dirac w).real {u'} ↔
       Real.log (L u {w}).toReal - C u < Real.log (L u' {w}).toReal - C u' := by
-  rw [speaker, Kernel.softmax_real_singleton_lt_iff (w := w)
-      fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top,
-    utility_dirac, utility_dirac, ENNReal.log_pos_real hu (measure_ne_top _ _),
-    ENNReal.log_pos_real hu' (measure_ne_top _ _)]
-  norm_cast
-  exact mul_lt_mul_iff_of_pos_left hα
+  rw [speaker, Kernel.softmax_real_singleton_lt_iff, utility_dirac, utility_dirac,
+    ENNReal.log_pos_real hu (measure_ne_top _ _), ENNReal.log_pos_real hu' (measure_ne_top _ _)]
+  · norm_cast
+    exact mul_lt_mul_iff_of_pos_left hα
+  · simp [EReal.mul_ne_top, hα.le, utility_ne_top]
 
 theorem speaker_dirac_real_singleton_of_pair [IsFiniteKernel L] (hα : 0 < α) {u' : U}
     (huu' : u ≠ u') (hu : L u {w} ≠ 0) (hu' : L u' {w} ≠ 0)
@@ -436,9 +435,9 @@ theorem speaker_dirac_real_singleton_of_pair [IsFiniteKernel L] (hα : 0 < α) {
     (speaker α C L Measure.dirac w).real {u} = Real.sigmoid
       (α * ((Real.log (L u {w}).toReal - C u) - (Real.log (L u' {w}).toReal - C u'))) := by
   have hbot (v : U) : (α : EReal) * utility C L (Measure.dirac w) v = ⊥ ↔ L v {w} = 0 := by
-    rw [EReal.coe_mul_eq_bot_iff_of_pos hα, utility_dirac_eq_bot_iff]
+    simp [EReal.mul_eq_bot, hα, hα.not_gt, utility_dirac_eq_bot_iff]
   rw [speaker, Kernel.softmax_real_singleton_of_pair (w := w) huu' (mt (hbot u).1 hu)
-      (mt (hbot u').1 hu') (fun _ ↦ EReal.coe_mul_ne_top_of_nonneg hα.le utility_ne_top)
+      (mt (hbot u').1 hu') (fun _ ↦ by simp [EReal.mul_ne_top, hα.le, utility_ne_top])
       fun v hv ↦ hsupp v (mt (hbot v).2 hv),
     utility_dirac, utility_dirac, ENNReal.log_pos_real hu (measure_ne_top _ _),
     ENNReal.log_pos_real hu' (measure_ne_top _ _), mul_sub]
