@@ -15,19 +15,20 @@ the partition scheme of those intervals. Its unit is equality, and with the join
 elements form an idempotent semiring.
 
 On any linear order the composite of the relations of two elements lies in the relation of their
-product, and on a dense order without endpoints the two are equal: the middle interval of a
-configuration of endpoints can be placed between any two intervals that stand as its outer ones
-do. Reading elements as relations on the rationals is then faithful and exact, so each law of
-composition is a law of relations: the product is associative and distributes over joins, the
-converse reverses it, containment is transitive, and precedence and the relation of a nonfinal
-subinterval are closed under shrinking an interval. The embedding of the point algebra preserves
-products. The product of a list of elements holds between two intervals when a path of intervals
-realizes the list, each standing to the one before it as the next element says, and on dense time
-without endpoints only then.
+product, and the two are equal for all elements exactly when the order is dense without
+endpoints, where the middle interval of a configuration of endpoints can be placed between any two
+intervals that stand as its outer ones do. Reading elements as relations on the rationals is then
+faithful and exact, so each law of composition is a law of relations: the product is associative
+and distributes over joins, the converse reverses it, containment is transitive, and precedence
+and the relation of a nonfinal subinterval are closed under shrinking an interval. The embedding
+of the point algebra preserves products. The product of a list of elements holds between two
+intervals when a path of intervals realizes the list, each standing to the one before it as the
+next element says, and on dense time without endpoints only then.
 
 ## Main definitions
 
 * `IntervalAlgebra.mul`: the product, read off the intervals of six points.
+* `IntervalAlgebra.pureHom`: the embedding of the point algebra, preserving sums and products.
 * `IntervalAlgebra.HoldsAlong`: a path of intervals realizing a list of elements.
 
 ## Main results
@@ -38,6 +39,8 @@ without endpoints only then.
   the relation of their product.
 * `IntervalAlgebra.toSetRel_mul`: on dense time without endpoints the relation of a product is the
   composite of the relations.
+* `IntervalAlgebra.toSetRel_mul_iff`: the relation of every product is the composite of the
+  relations exactly on dense time without endpoints.
 * `IntervalAlgebra.pure_mul`: the embedding of the point algebra preserves products.
 * `IntervalAlgebra.mem_toSetRel_prod_iff`: on dense time without endpoints the product of a list
   holds of two intervals exactly when a path realizes it.
@@ -267,9 +270,57 @@ theorem mul_inv_rev (C D : IntervalAlgebra) : (C * D)⁻¹ = D⁻¹ * C⁻¹ := 
   apply eq_of_toSetRel_rat
   simp only [toSetRel_inv, toSetRel_mul, SetRel.inv_comp]
 
+/-- The embedding of the point algebra, as a map preserving sums and products. -/
+def pureHom : PointAlgebra →ₙ+* IntervalAlgebra where
+  toFun := pure
+  map_zero' := by
+    ext t
+    simp [mem_pure, PointAlgebra.zero_eq_bot, zero_eq_bot, notMem_bot]
+  map_add' R S := by
+    ext t
+    simp [mem_pure, PointAlgebra.add_eq_sup, add_eq_sup, and_or_left]
+  map_mul' := pure_mul
+
+@[simp] theorem coe_pureHom : ⇑pureHom = pure := rfl
+
 /-- Precedence composed with itself is precedence, as on dense time. -/
 theorem precedes_mul_precedes : precedes * precedes = precedes :=
   eq_of_toSetRel_rat (by rw [toSetRel_mul, toSetRel_precedes_comp_self])
+
+/-- Any two intervals precede a third. -/
+theorem precedes_inv_mul_precedes : precedes⁻¹ * precedes = ⊤ :=
+  top_le_iff.1 <| le_of_toSetRel_rat fun ⟨k, i⟩ _ ↦ mem_toSetRel.2 <| relation_mem_mul_iff.2
+    ⟨.pure (max i.snd k.snd + 1),
+      relation_mem_precedes.2 ((le_max_left _ _).trans_lt (lt_add_one _)), by
+        rw [mem_inv, inv_relation, relation_mem_precedes]
+        exact (le_max_right _ _).trans_lt (lt_add_one _)⟩
+
+/-- Any two intervals follow a third. -/
+theorem precedes_mul_precedes_inv : precedes * precedes⁻¹ = ⊤ :=
+  top_le_iff.1 <| le_of_toSetRel_rat fun ⟨k, i⟩ _ ↦ mem_toSetRel.2 <| relation_mem_mul_iff.2
+    ⟨.pure (min i.fst k.fst - 1), by
+        rw [mem_inv, inv_relation, relation_mem_precedes]
+        exact (sub_one_lt _).trans_le (min_le_left _ _),
+      relation_mem_precedes.2 ((sub_one_lt _).trans_le (min_le_right _ _))⟩
+
+/-- The relation of a product is the composite of the relations for all elements exactly when
+the order is dense and has no least or greatest point: density comes from precedence composed
+with itself, and an interval before and after each point from the products of precedence with
+its converse, which are `⊤`. -/
+theorem toSetRel_mul_iff {T : Type*} [LinearOrder T] :
+    (∀ C D : IntervalAlgebra,
+        (toSetRel (C * D) : SetRel (NonemptyInterval T) _) = toSetRel C ○ toSetRel D) ↔
+      DenselyOrdered T ∧ NoMinOrder T ∧ NoMaxOrder T := by
+  refine ⟨fun h ↦ ⟨?_, ⟨fun t ↦ ?_⟩, ⟨fun t ↦ ?_⟩⟩, fun ⟨_, _, _⟩ ↦ toSetRel_mul⟩
+  · exact toSetRel_precedes_subset_comp_self_iff.1 (precedes_mul_precedes ▸ h _ _).subset
+  · obtain ⟨j, h₁, -⟩ := (h precedes precedes⁻¹).subset <| show (_, _) ∈ _ by
+      rw [precedes_mul_precedes_inv, toSetRel_top]
+      exact Set.mem_univ (NonemptyInterval.pure t, NonemptyInterval.pure t)
+    exact ⟨j.fst, j.fst_le_snd.trans_lt (mem_toSetRel_precedes.1 h₁)⟩
+  · obtain ⟨j, -, h₂⟩ := (h precedes⁻¹ precedes).subset <| show (_, _) ∈ _ by
+      rw [precedes_inv_mul_precedes, toSetRel_top]
+      exact Set.mem_univ (NonemptyInterval.pure t, NonemptyInterval.pure t)
+    exact ⟨j.fst, mem_toSetRel_precedes.1 h₂⟩
 
 theorem one_le_le : 1 ≤ le :=
   le_of_toSetRel_rat <| by
