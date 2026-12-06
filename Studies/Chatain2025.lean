@@ -11,8 +11,8 @@ public import Linglib.Semantics.Reference.ChoiceFunction
 
 A discourse pronoun denotes the pick of a choice function from a witness set and is undefined
 where the set is empty, and an indexed indefinite asserts that its witness set is nonempty, so a
-pronoun is accessible where an existence presupposition is satisfied. Under Middle Kleene
-connectives, a *but* that filters in both directions and universally projecting determiners, the
+pronoun is accessible where an existence presupposition is satisfied. Under Middle Kleene *and*
+and *or*, Strong Kleene *but* and universally projecting determiners, the
 presupposition is filtered after the antecedent, in a bathroom disjunction and in a donkey
 sentence, and projects when the pronoun comes first or follows a disjunct that asserts its
 antecedent.
@@ -35,8 +35,8 @@ function rather than an index, and a judgment over the admissible parameters at 
 supervaluation over choice functions. The sentences judged here are defined under every choice
 function, so their judgment is the supervaluation of their truth.
 
-The paper's *but* lets either conjunct filter the presupposition of the other. It agrees with
-Strong Kleene conjunction wherever a conjunct is defined.
+*But* is Strong Kleene conjunction, so either conjunct may filter the presupposition of the
+other.
 
 An example is acceptable where its sentence is defined at every point whatever the witness set,
 that is, where the pronoun's presupposition is filtered. The paper gives no denotation for *if*,
@@ -170,27 +170,19 @@ theorem antecedent_eq_true_of_meetMiddle_clause_ne_undefined
     antecedent G s = .true := by
   simpa using h
 
-/-- *But*: the conjunction that is undefined where one conjunct is true and the other undefined,
-and is otherwise true where both conjuncts are true. -/
-def but (a b : Trivalent) : Trivalent :=
-  transplication (ofProp ((b = .true → a ≠ .undefined) ∧ (a = .true → b ≠ .undefined)))
-    (ofProp (a = .true ∧ b = .true))
-
-example : ∀ a b : Trivalent, a ≠ .undefined ∨ b ≠ .undefined → but a b = a ⊓ b := by decide
-
-/-- *It's not available at the library now but there is a phone-book*: a *but* filters the
-presupposition of a pronoun in its first conjunct by the antecedent in its second. -/
-theorem but_clause_antecedent_ne_undefined :
-    but (clause G f VP s) (antecedent G s) ≠ .undefined := by
-  simp [but]
+/-- *It's not available at the library now but there is a phone-book*: *but*, Strong Kleene
+conjunction, filters the presupposition of a pronoun in its first conjunct by the antecedent in its
+second. -/
+theorem clause_inf_antecedent_ne_undefined : clause G f VP s ⊓ antecedent G s ≠ .undefined := by
+  simp
 
 /-! ### Pronouns under quantifiers
 
 Determiners project universally: a quantified sentence is undefined unless its scope is defined
-wherever its restrictor is true. This is the strongest rule of projection, and under deployment
-the pronoun's presupposition is filtered as well. After *every tourist bought a ticket*, a
-pronoun under a second quantifier over the tourists presupposes what the first sentence asserts.
--/
+wherever its restrictor is true. This is the strongest rule of projection, so a presupposition it
+lets through is let through by the weaker rules as well, deployment among them. After *every
+tourist bought a ticket*, a pronoun under a second quantifier over the tourists presupposes what
+the first sentence asserts. -/
 
 variable {Q : Det α} {p : α → Trivalent} {b : α → S}
 
@@ -232,26 +224,9 @@ theorem meetMiddle_every_antecedent_clause_ne_undefined :
 
 /-! ### Existential and universal readings
 
-Quantifying universally over the choice function gives the universal reading of a conjunction and
-of a donkey sentence, and quantifying existentially the existential one. The choice function
-varies with the point of evaluation, so each value of a bound variable gets its own pick. -/
-
-theorem forall_meetMiddle_eq_true_iff [Nonempty E] :
-    (∀ f : S → ChoiceFunction E, meetMiddle (antecedent G s) (clause G f VP s) = .true) ↔
-      (G s).Nonempty ∧ ∀ x ∈ G s, VP s x := by
-  simp only [meetMiddle_antecedent_clause_eq_true_iff]
-  refine ⟨fun h ↦ ⟨(h fun _ ↦ .epsilon).1, fun x hx ↦ ?_⟩, fun h f ↦
-    ⟨h.1, h.2 _ ((f s).apply_mem h.1)⟩⟩
-  obtain ⟨g, hg⟩ := ChoiceFunction.exists_apply_eq (A := G s) hx
-  exact hg ▸ (h fun _ ↦ g).2
-
-theorem exists_meetMiddle_eq_true_iff :
-    (∃ f : S → ChoiceFunction E, meetMiddle (antecedent G s) (clause G f VP s) = .true) ↔
-      ∃ x ∈ G s, VP s x := by
-  simp only [meetMiddle_antecedent_clause_eq_true_iff]
-  refine ⟨fun ⟨f, h⟩ ↦ ⟨_, (f s).apply_mem h.1, h.2⟩, fun ⟨x, hx, hVP⟩ ↦ ?_⟩
-  obtain ⟨g, hg⟩ := ChoiceFunction.exists_apply_eq (A := G s) hx
-  exact ⟨fun _ ↦ g, ⟨x, hx⟩, hg ▸ hVP⟩
+Quantifying universally over the choice function gives the universal reading of a donkey
+sentence, and quantifying existentially the existential one. The choice function varies with the
+point of evaluation, so each value of a bound variable gets its own pick. -/
 
 theorem forall_donkey_eq_true_iff [Nonempty E] :
     (∀ f : S → ChoiceFunction E, Det.universalProjection Det.every
@@ -286,20 +261,19 @@ def IsExpressive (G : ι → S → Set E) (f : ι → S → ChoiceFunction E) : 
 example : IsExpressive (ι := (S → Set E) × (S → ChoiceFunction E)) Prod.fst Prod.snd :=
   fun x ↦ ⟨x, rfl⟩
 
-theorem forall_isExpressive_iff
+theorem image_isExpressive
     (h : ∃ (G : ι → S → Set E) (f : ι → S → ChoiceFunction E), IsExpressive G f) (i : ι)
-    (W : S → Set E) (φ : (S → ChoiceFunction E) → Prop) :
-    (∀ (G : ι → S → Set E) (f : ι → S → ChoiceFunction E),
-      IsExpressive G f → G i = W → φ (f i)) ↔ ∀ γ, φ γ := by
+    (W : S → Set E) :
+    (fun Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) ↦ Gf.2 i) ''
+      {Gf | IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W} = Set.univ := by
   classical
-  refine ⟨fun hφ γ ↦ ?_, fun hφ _ f _ _ ↦ hφ (f i)⟩
+  refine Set.eq_univ_of_forall fun γ ↦ ?_
   obtain ⟨G, f, hGf⟩ := h
   obtain ⟨j, hj⟩ := hGf (W, γ)
   obtain ⟨hG, hf⟩ : G j = W ∧ f j = γ := Prod.mk.inj hj
   have hi : Equiv.swap i j i = j := Equiv.swap_apply_left i j
-  simpa [hi, hf] using
-    hφ (G ∘ Equiv.swap i j) (f ∘ Equiv.swap i j) (hGf.comp (Equiv.swap i j).surjective)
-      (by simp [hi, hG])
+  exact ⟨(G ∘ Equiv.swap i j, f ∘ Equiv.swap i j),
+    ⟨hGf.comp (Equiv.swap i j).surjective, by simp [hi, hG]⟩, by simp [hi, hf]⟩
 
 /-! ### The judgment
 
@@ -317,27 +291,16 @@ theorem supervaluationOn_isExpressive
     supervaluationOn {Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) |
         IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W} (fun Gf ↦ φ (Gf.2 i)) =
       supervaluationOn Set.univ φ := by
-  have key (ψ : (S → ChoiceFunction E) → Prop) :
-      (∀ Gf ∈ {Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) |
-        IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W}, ψ (Gf.2 i)) ↔ ∀ γ ∈ Set.univ, ψ γ := by
-    simpa [Prod.forall] using forall_isExpressive_iff h i W ψ
-  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · rw [supervaluationOn_eq_true_iff, supervaluationOn_eq_true_iff, key]
-  · rw [supervaluationOn_eq_false_iff, supervaluationOn_eq_false_iff, key fun γ ↦ ¬ φ γ]
-    refine and_congr_left fun _ ↦ ?_
-    simpa [Set.Nonempty] using not_congr (key fun _ ↦ False)
+  rw [← image_isExpressive h i W, supervaluationOn_image]
+  rfl
 
-theorem supervaluationOn_clause [Nonempty E] (hG : (G s).Nonempty) :
+theorem supervaluationOn_clause (hG : (G s).Nonempty) :
     supervaluationOn Set.univ (fun f ↦ clause G f VP s = .true) =
-      supervaluationOn (G s) (VP s) := by
-  have key (P : E → Prop) : (∀ f : S → ChoiceFunction E, P (f s (G s))) ↔ ∀ x ∈ G s, P x :=
-    ⟨fun h x hx ↦ let ⟨g, hg⟩ := ChoiceFunction.exists_apply_eq hx; hg ▸ h fun _ ↦ g,
-      fun h f ↦ h _ ((f s).apply_mem hG)⟩
-  refine eq_of_eq_true_iff_of_eq_false_iff ?_ ?_
-  · simp only [supervaluationOn_eq_true_iff, Set.mem_univ, forall_const, clause_eq_true_iff, hG,
-      true_and, key]
-  · simp only [supervaluationOn_eq_false_iff, Set.univ_nonempty, Set.mem_univ, forall_const,
-      clause_eq_true_iff, hG, true_and, key fun x ↦ ¬ VP s x]
+      supervaluationOn (G s) (VP s) := calc
+  _ = supervaluationOn Set.univ (VP s ∘ fun F : S → ChoiceFunction E ↦ F s (G s)) :=
+    supervaluationOn_congr fun f _ ↦ by simp [hG]
+  _ = _ := by
+    rw [← supervaluationOn_image, Set.image_univ, ChoiceFunction.range_pi_apply_of_nonempty s hG]
 
 theorem supervaluationOn_meetMiddle [Nonempty E] :
     supervaluationOn Set.univ
@@ -348,7 +311,7 @@ theorem supervaluationOn_meetMiddle [Nonempty E] :
   · simp only [antecedent_eq_false_iff.2 hG, meetMiddle_false_left, supervaluationOn_eq_false_iff]
     simp
 
-theorem supervaluationOn_joinMiddle [Nonempty E] :
+theorem supervaluationOn_joinMiddle :
     supervaluationOn Set.univ
         (fun f ↦ joinMiddle (antecedent G s)ᶜ (clause G f VP s) = .true) =
       joinMiddle (antecedent G s)ᶜ (supervaluationOn (G s) (VP s)) := by
@@ -438,6 +401,24 @@ theorem meetMiddle_restrict_ne_undefined_iff
   simp only [ofProp_ne_undefined, false_or, not_and, hc]
   exact ⟨fun h hw' y hy ↦ (h hw' y hy).1, fun h hw' y hy ↦ ⟨h hw' y hy, hT.1 hw' y (h hw' y hy)⟩⟩
 
+open Classical Examples in
+theorem row_subordinate (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C)
+    (hp : ∀ y, p y = .true → y ∈ A w) :
+    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
+        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
+      ex_113b.judgment = .acceptable :=
+  iff_of_true ((meetMiddle_restrict_ne_undefined_iff hR hw).2 fun _ ↦ hp) rfl
+
+open Classical Examples in
+theorem row_notSubordinate (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C)
+    (h : w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}) {y : E} (hy : p y = .true)
+    (hyA : y ∉ A w) :
+    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
+        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
+      ex_113c.judgment = .acceptable :=
+  iff_of_false (fun hd ↦ hyA ((meetMiddle_restrict_ne_undefined_iff hR hw).1 hd h y hy))
+    (by decide)
+
 end Subordination
 
 /-! ### The examples
@@ -462,9 +443,9 @@ theorem row_bathroom :
   iff_of_true (fun _ _ _ _ ↦ joinMiddle_compl_antecedent_clause_ne_undefined) rfl
 
 theorem row_but :
-    (∀ (G : S → Set E) f VP s, but (clause G f VP s) (antecedent G s) ≠ .undefined) ↔
+    (∀ (G : S → Set E) f VP s, clause G f VP s ⊓ antecedent G s ≠ .undefined) ↔
       ex_55d.judgment = .acceptable :=
-  iff_of_true (fun _ _ _ _ ↦ but_clause_antecedent_ne_undefined) rfl
+  iff_of_true (fun _ _ _ _ ↦ clause_inf_antecedent_ne_undefined) rfl
 
 theorem row_modalSubordination :
     (∀ (R : S → Trivalent) (G : S → Set E) f VP, Det.universalProjection Det.every
@@ -507,31 +488,5 @@ theorem row_disjunction :
     (by simp)) (by decide)
 
 end Examples
-
-section SubordinationExamples
-
-open Examples Classical
-
-variable {W : Type*} [Finite E] {A : W → Set E} {C : Set W} {R : Set (W × E)}
-  {G : W × E → Set E} {f : W × E → ChoiceFunction E} {VP : W × E → E → Prop} {Q : Det E}
-  {p : E → Trivalent} {w : W}
-
-theorem row_subordinate (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C)
-    (hp : ∀ y, p y = .true → y ∈ A w) :
-    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
-        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
-      ex_113b.judgment = .acceptable :=
-  iff_of_true ((meetMiddle_restrict_ne_undefined_iff hR hw).2 fun _ ↦ hp) rfl
-
-theorem row_notSubordinate (hR : IsLocalContext C {scopeTruth NumberTree.all A} R) (hw : w ∈ C)
-    (h : w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}) {y : E} (hy : p y = .true)
-    (hyA : y ∉ A w) :
-    meetMiddle (ofProp (w ∈ scopeTruth NumberTree.all A {x | (G x).Nonempty}))
-        (Det.universalProjection Q p fun y ↦ clause (restrict R G) f VP (w, y)) ≠ .undefined ↔
-      ex_113c.judgment = .acceptable :=
-  iff_of_false (fun hd ↦ hyA ((meetMiddle_restrict_ne_undefined_iff hR hw).1 hd h y hy))
-    (by decide)
-
-end SubordinationExamples
 
 end Chatain2025
