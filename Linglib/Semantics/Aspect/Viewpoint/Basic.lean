@@ -15,7 +15,9 @@ stand to another are the elements of the interval algebra, and a viewpoint denot
 a tense denotes an element of the point algebra. The viewpoint operator along an element takes a
 predicate of events to an interval property: it holds at a topic time to which the run time of
 some event of the predicate stands in one of the relations of the element. It is possibility along
-the relation of the element, applied to the run times of the predicate.
+the relation of the element, applied to the run times of the predicate. On dense time without
+endpoints, possibility along a second element over a viewpoint operator is the viewpoint operator
+along the product of the two, so a relative tense over an aspect composes as their elements do.
 
 The perfective is the operator along containment of the run time in the topic time, and the
 non-strict imperfective the operator along the converse. Klein's imperfective has the topic time
@@ -36,6 +38,8 @@ imperfectives under subintervals.
 
 * `Aspect.viewpoint_perfective`, `Aspect.unbounded_eq_viewpoint`: the perfective and the non-strict
   imperfective are the viewpoint operators along containment and its converse.
+* `Aspect.diamond_toSetRel_viewpoint`: possibility along an element over a viewpoint operator is
+  the viewpoint operator along the product.
 * `Aspect.viewpoint_imperfective_le_unbounded`: Klein's imperfective entails the non-strict one.
 * `Aspect.unbounded_le_iff`: the non-strict imperfective entails an interval property exactly when
   the run times entail its durative reading.
@@ -133,6 +137,12 @@ def viewpoint (C : IntervalAlgebra) (τ : E → NonemptyInterval T) (P : E → P
 theorem viewpoint_iff {C : IntervalAlgebra} :
     viewpoint C τ P t ↔ ∃ e, relation (τ e) t ∈ C ∧ P e := by
   simp [viewpoint, diamond_runTimes_iff]
+
+/-- On dense time without endpoints, possibility along one element of the interval algebra over
+the viewpoint operator along another is the viewpoint operator along their product. -/
+theorem diamond_toSetRel_viewpoint [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T]
+    (C D : IntervalAlgebra) : ◇[toSetRel D] (viewpoint C τ P) = viewpoint (D * C) τ P := by
+  rw [viewpoint, viewpoint, ← diamond_comp, toSetRel_mul]
 
 /-- The perfective holds where the run time of an event of the predicate lies within the
 reference time. -/

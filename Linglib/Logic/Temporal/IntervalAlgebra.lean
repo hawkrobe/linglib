@@ -21,7 +21,8 @@ which the `IdemSemiring` instance records. Each element is a
 relations [order as the elements do](##IntervalAlgebra.toSetRel_subset_toSetRel_iff), and on a
 dense order without endpoints the relation of a product
 [is the composite of the relations](##IntervalAlgebra.toSetRel_mul), so the laws of composition
-are those of relations on the rationals. In the terms of Ligozat and Renz the Allen relations
+are those of relations on the rationals: containment is transitive, and precedence and the
+relation of a nonfinal subinterval are closed under shrinking an interval. In the terms of Ligozat and Renz the Allen relations
 are the basic relations of the partition scheme of intervals (`IntervalAlgebra.scheme`), and the
 product is weak composition among the intervals of six points
 (`IntervalAlgebra.mul_eq_weakComp`). The relation of an element is its preimage under the
@@ -279,6 +280,10 @@ theorem toSetRel_comp_subset (C D : IntervalAlgebra) :
   · rw [hr 0 1 2 3 i.fst_le_snd j.fst_le_snd]; exact mem_toSetRel.1 hji
   · rw [hr 2 3 4 5 j.fst_le_snd k.fst_le_snd]; exact mem_toSetRel.1 hkj
 
+theorem relation_mem_mul {i j k : NonemptyInterval T} (h₁ : relation i j ∈ D)
+    (h₂ : relation j k ∈ C) : relation i k ∈ C * D :=
+  mem_toSetRel.1 <| toSetRel_comp_subset C D ⟨j, mem_toSetRel.2 h₂, mem_toSetRel.2 h₁⟩
+
 /-- On dense time without endpoints the relation of a product is the composite of the relations:
 the middle interval of a configuration of endpoints can be placed between any two intervals that
 stand as its outer ones do. -/
@@ -297,6 +302,12 @@ theorem toSetRel_mul [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] (C D : Int
       (hf₂ (hf₁ h₄)) ▸ hC
   · exact relation_eq_of_mem_partialIso f₂ (j := ⟨(a, b), hab⟩) (hf₂ (hf₁ h₁)) (hf₂ (hf₁ h₂))
       (hf₂ ha) hb ▸ hD
+
+theorem relation_mem_mul_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T]
+    {i k : NonemptyInterval T} :
+    relation i k ∈ C * D ↔ ∃ j, relation i j ∈ D ∧ relation j k ∈ C := by
+  rw [← mem_toSetRel, toSetRel_mul]
+  exact ⟨fun ⟨j, h₂, h₁⟩ ↦ ⟨j, h₁, h₂⟩, fun ⟨j, h₁, h₂⟩ ↦ ⟨j, h₂, h₁⟩⟩
 
 /-- The image under one element of the image under another lies in the image under their
 product, so a complex aspect relates its outer interval to the run time as the product says. -/
@@ -561,6 +572,11 @@ theorem eq_of_toSetRel_rat
     (h : (toSetRel C : SetRel (NonemptyInterval ℚ) _) = toSetRel D) : C = D :=
   toSetRel_injective ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding) h
 
+/-- One element lies in another when its relation on the rationals lies in the other's. -/
+theorem le_of_toSetRel_rat
+    (h : (toSetRel C : SetRel (NonemptyInterval ℚ) _) ⊆ toSetRel D) : C ≤ D :=
+  (toSetRel_subset_toSetRel_iff ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding)).1 h
+
 instance : Add IntervalAlgebra := ⟨(· ⊔ ·)⟩
 
 instance : Zero IntervalAlgebra := ⟨⊥⟩
@@ -608,6 +624,50 @@ theorem mul_inv_rev (C D : IntervalAlgebra) : (C * D)⁻¹ = D⁻¹ * C⁻¹ := 
 /-- Precedence composed with itself is precedence, as on dense time. -/
 theorem precedes_mul_precedes : precedes * precedes = precedes :=
   eq_of_toSetRel_rat (by rw [toSetRel_mul, toSetRel_precedes_comp_self])
+
+theorem one_le_le : 1 ≤ le :=
+  le_of_toSetRel_rat <| by
+    rw [toSetRel_one]
+    rintro ⟨_, _⟩ rfl
+    exact mem_toSetRel_le.2 le_rfl
+
+theorem one_le_inv_le : 1 ≤ le⁻¹ :=
+  le_of_toSetRel_rat <| by
+    rw [toSetRel_one, toSetRel_inv]
+    rintro ⟨_, _⟩ rfl
+    exact mem_toSetRel_le.2 le_rfl
+
+/-- Containment is transitive. -/
+theorem le_mul_le : le * le = le := by
+  refine le_antisymm (le_of_toSetRel_rat ?_) (le_mul_of_one_le_right' one_le_le)
+  rw [toSetRel_mul]
+  rintro ⟨_, _⟩ ⟨_, hkj, hji⟩
+  exact mem_toSetRel_le.2 ((mem_toSetRel_le.1 hji).trans (mem_toSetRel_le.1 hkj))
+
+/-- What lies within an interval that precedes a second precedes the second. -/
+theorem precedes_mul_le : precedes * le = precedes := by
+  refine le_antisymm (le_of_toSetRel_rat ?_) (le_mul_of_one_le_right' one_le_le)
+  rw [toSetRel_mul]
+  rintro ⟨_, _⟩ ⟨_, hkj, hji⟩
+  exact mem_toSetRel_precedes.2 <| NonemptyInterval.precedes_of_le_of_precedes
+    (mem_toSetRel_le.1 hji) (mem_toSetRel_precedes.1 hkj)
+
+/-- An interval that precedes a second precedes what lies within the second. -/
+theorem le_inv_mul_precedes : le⁻¹ * precedes = precedes := by
+  refine le_antisymm (le_of_toSetRel_rat ?_) (le_mul_of_one_le_left' one_le_inv_le)
+  rw [toSetRel_mul, toSetRel_inv]
+  rintro ⟨_, _⟩ ⟨_, hkj, hji⟩
+  exact mem_toSetRel_precedes.2 <| (mem_toSetRel_precedes.1 hji).trans_le
+    (NonemptyInterval.le_def.1 (mem_toSetRel_le.1 hkj)).1
+
+/-- What lies within a nonfinal subinterval of a second is a nonfinal subinterval of it. -/
+theorem nonfinalSubinterval_mul_le : nonfinalSubinterval * le = nonfinalSubinterval := by
+  refine le_antisymm (le_of_toSetRel_rat ?_) (le_mul_of_one_le_right' one_le_le)
+  rw [toSetRel_mul]
+  rintro ⟨_, _⟩ ⟨_, hkj, hji⟩
+  obtain ⟨h₁, h₂⟩ := NonemptyInterval.le_def.1 (mem_toSetRel_le.1 hji)
+  obtain ⟨h₃, h₄⟩ := relation_mem_nonfinalSubinterval.1 (mem_toSetRel.1 hkj)
+  exact mem_toSetRel.2 (relation_mem_nonfinalSubinterval.2 ⟨h₃.trans h₁, h₂.trans_lt h₄⟩)
 
 /-! ### Chains
 

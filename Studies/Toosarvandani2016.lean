@@ -9,22 +9,33 @@ public import Linglib.Data.Examples.Readers
 
 Northern Paiute chains clauses by asyndetic coordination: a marked clause carries the simultaneous
 suffix *-na* or the sequential suffix *-si*, relative tenses placing its reference time around its
-evaluation time (38) or before it (46), and the coordinator binds that evaluation time to the
-reference time of the unmarked clause (§4). The progressive places a reference time within a
-nonfinal subpart of the event time (35) and the perfective around it (36), and *-na* selects the
-imperfective, which in a marked clause is the progressive (40). A sequential chain of perfectives
-thus holds just in case the marked event precedes the unmarked one (59), and a simultaneous chain
-of progressives just in case the two overlap (57); linear order plays no part (§4.2), and two
-sequential marked clauses are not ordered at all (§4.3).
+evaluation time or before it, and the coordinator binds that evaluation time to the reference time
+of the unmarked clause. The progressive places a reference time within a nonfinal subpart of the
+event time and the perfective around it, and *-na* selects the imperfective, which in a marked
+clause is the progressive.
+
+Aspects and relative tenses are elements of the interval algebra, and a marked clause, its
+evaluation time abstracted, is the viewpoint operator along the product of its tense and its
+aspect. The event of a marked clause with suffix `s` and aspect `a` stands to the event of an
+unmarked clause of aspect `b` in the element `(cell b)⁻¹ * s.timing * cell a`, so each truth
+condition is a computation in the algebra: a sequential chain of perfectives holds just in case the
+marked event precedes the unmarked one, and a simultaneous chain of progressives just in case the
+two events share a nonfinal subinterval. Linear order plays no part. When the unmarked clause is
+perfective its run time can serve as the evaluation time, and a chain holds just in case each
+marked event stands to the unmarked one as its element says, the marked clauses unrelated to one
+another; when it is imperfective, the evaluation time the marked clauses share relates them.
+Relative past over the perfective is the perfect, and the simultaneous suffix over the progressive
+is the progressive.
 
 ## Implementation notes
 
-Each marked clause is evaluated against the unmarked clause rather than the next one. The aspects
-are `Aspect.Perfectivity`, the opposition the simultaneous suffix selects on, and the imperfective
-has the progressive's meaning, overt (35) or null (41), which the unmarked clause of (39), glossed
-IPFV, is taken to share. The contexts are configurations of run times on the natural numbers; the
-truth conditions compare endpoints, so they hold there as on any dense copy. Narrative progression
-(§5) is not formalized.
+Time is dense without endpoints, where the product of the interval algebra is the composite of
+relations. The context gives each marked clause its reference time. The aspects are
+`Aspect.Perfectivity`, the opposition the simultaneous suffix selects on, and the imperfective has
+the progressive's meaning, overt or null, which the unmarked clause of (39), glossed IPFV, is taken
+to share. The contexts are configurations of run times on the natural numbers, read on dense time
+through an order embedding, which preserves the relation of two intervals. Narrative progression
+is not formalized.
 
 ## References
 
@@ -36,10 +47,8 @@ truth conditions compare endpoints, so they hold there as on any dense copy. Nar
 namespace Toosarvandani2016
 
 open Examples (Suffix)
-
-open Aspect (Perfectivity)
-open scoped SetRel
-open scoped Denotes
+open Aspect IntervalAlgebra Allen
+open scoped SetRel Denotes
 
 /-! ### Aspect and relative tense -/
 
@@ -65,44 +74,82 @@ instance : ∀ s p, Decidable (Suffix.Selects s p)
   | .sim, _ => inferInstanceAs (Decidable (_ = _))
   | .seq, _ => instDecidableTrue
 
+/-- The element of a chain: how the event of a marked clause with suffix `s` and aspect `a` may
+stand to the event of an unmarked clause of aspect `b`, through the reference time of the marked
+clause and its evaluation time, the reference time of the unmarked clause. -/
+def Examples.Suffix.chain (s : Suffix) (a b : Perfectivity) : IntervalAlgebra :=
+  (cell b)⁻¹ * s.timing * cell a
+
 section
 
 variable {T : Type*} [LinearOrder T] {t₁ t s : NonemptyInterval T}
 
 @[simp] theorem relation_mem_cell_imperfective :
-    Allen.relation s t ∈ cell .imperfective ↔ s.fst ≤ t.fst ∧ t.snd < s.snd := by
+    relation s t ∈ cell .imperfective ↔ s.fst ≤ t.fst ∧ t.snd < s.snd := by
   simp [cell, NonemptyInterval.NonfinalSubinterval]
 
 @[simp] theorem relation_mem_cell_perfective :
-    Allen.relation s t ∈ cell .perfective ↔ t.fst ≤ s.fst ∧ s.snd ≤ t.snd := by
+    relation s t ∈ cell .perfective ↔ t.fst ≤ s.fst ∧ s.snd ≤ t.snd := by
   rw [show cell .perfective = ⟦Aspect.ViewpointType.perfective⟧ from rfl,
     Aspect.ViewpointType.relation_mem_perfective]
   exact NonemptyInterval.le_def
 
 @[simp] theorem mem_timing_sim :
-    (t, t₁) ∈ IntervalAlgebra.toSetRel Suffix.sim.timing ↔ t₁.fst ≤ t.fst ∧ t.snd ≤ t₁.snd := by
+    t ~[toSetRel Suffix.sim.timing] t₁ ↔ t₁.fst ≤ t.fst ∧ t.snd ≤ t₁.snd := by
   rw [Suffix.timing]
   simp [NonemptyInterval.le_def]
 
-@[simp] theorem mem_timing_seq :
-    (t, t₁) ∈ IntervalAlgebra.toSetRel Suffix.seq.timing ↔ t₁.snd < t.fst := by
+@[simp] theorem mem_timing_seq : t ~[toSetRel Suffix.seq.timing] t₁ ↔ t₁.snd < t.fst := by
   rw [Suffix.timing]
   simp [NonemptyInterval.Precedes]
 
 end
 
+theorem le_inv_mul_timing : ∀ s : Suffix, IntervalAlgebra.le⁻¹ * s.timing = s.timing
+  | .sim => by rw [Suffix.timing, ← mul_inv_rev, le_mul_le]
+  | .seq => le_inv_mul_precedes
+
+theorem Examples.Suffix.chain_perfective (s : Suffix) (a : Perfectivity) :
+    s.chain a .perfective = s.timing * cell a := by
+  change IntervalAlgebra.le⁻¹ * s.timing * cell a = _
+  rw [le_inv_mul_timing]
+
+-- (51): relative past over the perfective places the event before the evaluation time as the
+-- perfect does; an adverbial fixing the reference time tells them apart
+theorem timing_seq_mul_cell_perfective :
+    Suffix.seq.timing * cell .perfective = ⟦Aspect.ViewpointType.perfect⟧ :=
+  precedes_mul_le
+
+-- the simultaneous suffix over the progressive is the progressive
+theorem timing_sim_mul_cell_imperfective :
+    Suffix.sim.timing * cell .imperfective = cell .imperfective := by
+  change IntervalAlgebra.le⁻¹ * IntervalAlgebra.nonfinalSubinterval⁻¹ = _
+  rw [← mul_inv_rev, nonfinalSubinterval_mul_le]
+  rfl
+
+theorem chain_seq_perfective_perfective :
+    Suffix.seq.chain .perfective .perfective = IntervalAlgebra.precedes := by
+  rw [Suffix.chain_perfective]
+  exact precedes_mul_le
+
+theorem chain_sim_imperfective_perfective :
+    Suffix.sim.chain .imperfective .perfective = IntervalAlgebra.nonfinalSubinterval⁻¹ := by
+  rw [Suffix.chain_perfective, timing_sim_mul_cell_imperfective]
+  rfl
+
+theorem chain_seq_perfective_imperfective : Suffix.seq.chain .perfective .imperfective =
+    IntervalAlgebra.nonfinalSubinterval * IntervalAlgebra.precedes := by
+  change IntervalAlgebra.nonfinalSubinterval⁻¹⁻¹ * IntervalAlgebra.precedes *
+    IntervalAlgebra.le = _
+  rw [inv_inv, mul_assoc, precedes_mul_le]
+
+theorem chain_sim_imperfective_imperfective : Suffix.sim.chain .imperfective .imperfective =
+    IntervalAlgebra.nonfinalSubinterval * IntervalAlgebra.nonfinalSubinterval⁻¹ := by
+  change IntervalAlgebra.nonfinalSubinterval⁻¹⁻¹ * IntervalAlgebra.le⁻¹ *
+    IntervalAlgebra.nonfinalSubinterval⁻¹ = _
+  rw [inv_inv, mul_assoc, ← mul_inv_rev, nonfinalSubinterval_mul_le]
+
 /-! ### Clause chains -/
-
-section
-
-variable {T : Type*} [LinearOrder T] {W E : Type*} {τ : E → NonemptyInterval T}
-
-open ModalLogic in
-/-- The operator of an aspect: the reference times at which it places an event of the
-predicate. -/
-def denote (τ : E → NonemptyInterval T) (p : Perfectivity) (P : E → Prop) :
-    NonemptyInterval T → Prop :=
-  ◇[IntervalAlgebra.toSetRel (cell p)] (Event.runTimes τ P)
 
 /-- A marked clause: its suffix, its aspect and its predicate of events. -/
 structure Marked (W E : Type*) where
@@ -113,165 +160,87 @@ structure Marked (W E : Type*) where
   /-- The predicate of events. -/
   pred : W → E → Prop
 
-/-- A chain holds at world `w` and time `t` when its unmarked clause, of aspect `b` and predicate
-`Q`, holds at `t`, and each marked clause holds at the reference time the context gives it, which
-stands to `t` as the clause's suffix says (56). -/
-def Holds (τ : E → NonemptyInterval T) (cs : List (Marked W E × NonemptyInterval T))
-    (b : Perfectivity) (Q : W → E → Prop) (w : W) (t : NonemptyInterval T) : Prop :=
-  (∀ c ∈ cs, denote τ c.1.aspect (c.1.pred w) c.2 ∧
-    (t, c.2) ∈ IntervalAlgebra.toSetRel c.1.suffix.timing) ∧ denote τ b (Q w) t
+section
 
-/-- The truth of a chain does not depend on the order of its marked clauses. -/
-theorem holds_perm {cs cs' : List (Marked W E × NonemptyInterval T)} (h : cs.Perm cs')
-    {b : Perfectivity} {Q : W → E → Prop} {w : W} {t : NonemptyInterval T} :
-    Holds τ cs b Q w t ↔ Holds τ cs' b Q w t := by
+variable {T : Type*} [LinearOrder T] {W E : Type*} {τ : E → NonemptyInterval T}
+  {cs : List (Marked W E)} {ref : Marked W E → NonemptyInterval T} {b : Perfectivity}
+  {P Q : W → E → Prop} {w : W} {t : NonemptyInterval T}
+
+/-- A chain holds at world `w` and time `t` when its unmarked clause, of aspect `b` and predicate
+`Q`, holds at `t`, and each marked clause holds at the reference time `ref` gives it, which stands
+to `t` as the clause's suffix says (56). -/
+def Holds (τ : E → NonemptyInterval T) (cs : List (Marked W E))
+    (ref : Marked W E → NonemptyInterval T) (b : Perfectivity) (Q : W → E → Prop) (w : W)
+    (t : NonemptyInterval T) : Prop :=
+  (∀ m ∈ cs, viewpoint (cell m.aspect) τ (m.pred w) (ref m) ∧
+    t ~[toSetRel m.suffix.timing] ref m) ∧ viewpoint (cell b) τ (Q w) t
+
+theorem holds_perm {cs' : List (Marked W E)} (h : cs.Perm cs') :
+    Holds τ cs ref b Q w t ↔ Holds τ cs' ref b Q w t := by
   simp only [Holds, h.mem_iff]
 
-end
-
-section
-
-variable {T : Type*} [LinearOrder T]
-
-/-- How the event of a marked clause with suffix `s` and aspect `a` may stand to the event of an
-unmarked clause of aspect `b`: through the reference times of the two clauses. -/
-def eventRel (s : Suffix) (a b : Perfectivity) :
-    SetRel (NonemptyInterval T) (NonemptyInterval T) :=
-  (IntervalAlgebra.toSetRel (cell a)).inv ○ (IntervalAlgebra.toSetRel s.timing).inv ○
-    IntervalAlgebra.toSetRel (cell b)
-
-/-- The truth condition of a chain with one marked clause on the run times `i` of its marked event
-and `j` of its unmarked event. -/
-def TruthCondition (i j : NonemptyInterval T) : Suffix → Perfectivity → Perfectivity → Prop
-  | .sim, .imperfective, .imperfective =>
-    i.fst < j.snd ∧ j.fst < i.snd ∧ i.fst < i.snd ∧ j.fst < j.snd
-  | .sim, .imperfective, .perfective => i.fst ≤ j.fst ∧ j.snd < i.snd
-  | .sim, .perfective, .imperfective => j.fst < j.snd
-  | .sim, .perfective, .perfective => True
-  | .seq, .imperfective, .imperfective => i.fst < j.snd ∧ i.fst < i.snd ∧ j.fst < j.snd
-  | .seq, .imperfective, .perfective => i.fst < j.fst ∧ i.fst < i.snd
-  | .seq, .perfective, .imperfective => i.snd < j.snd ∧ j.fst < j.snd
-  | .seq, .perfective, .perfective => i.Precedes j
-
-instance (i j : NonemptyInterval T) :
-    ∀ s a b, Decidable (TruthCondition i j s a b)
-  | .sim, .imperfective, .imperfective | .sim, .imperfective, .perfective
-  | .sim, .perfective, .imperfective | .seq, .imperfective, .imperfective
-  | .seq, .imperfective, .perfective | .seq, .perfective, .imperfective
-  | .seq, .perfective, .perfective => by unfold TruthCondition; infer_instance
-  | .sim, .perfective, .perfective => instDecidableTrue
-
-theorem mem_eventRel_iff [DenselyOrdered T] {i j : NonemptyInterval T} {s : Suffix}
-    {a b : Perfectivity} : (i, j) ∈ eventRel s a b ↔ TruthCondition i j s a b := by
-  have hi := i.fst_le_snd
-  have hj := j.fst_le_snd
-  cases s <;> cases a <;> cases b <;>
-    simp only [eventRel, SetRel.mem_comp, SetRel.mem_inv, mem_timing_sim, mem_timing_seq] <;>
-    simp only [IntervalAlgebra.mem_toSetRel, relation_mem_cell_imperfective,
-      relation_mem_cell_perfective, TruthCondition, NonemptyInterval.Precedes]
-  · exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨j, ⟨i ⊔ j, NonemptyInterval.le_def.1 le_sup_left,
-      NonemptyInterval.le_def.1 le_sup_right⟩, le_rfl, le_rfl⟩⟩
-  · constructor
-    · rintro ⟨t, -, h₅, h₆⟩
-      exact h₅.trans_lt (t.fst_le_snd.trans_lt h₆)
-    · intro h
-      exact ⟨.pure j.fst, ⟨i ⊔ .pure j.fst, NonemptyInterval.le_def.1 le_sup_left,
-        NonemptyInterval.le_def.1 le_sup_right⟩, le_rfl, h⟩
-  · constructor
-    · rintro ⟨t, ⟨t₁, ⟨h₁, h₂⟩, h₃, h₄⟩, h₅, h₆⟩
-      exact ⟨(h₁.trans h₃).trans h₅, (h₆.trans h₄).trans_lt h₂⟩
-    · rintro ⟨h₁, h₂⟩
-      exact ⟨j, ⟨j, ⟨h₁, h₂⟩, le_rfl, le_rfl⟩, le_rfl, le_rfl⟩
-  · constructor
-    · rintro ⟨t, ⟨t₁, ⟨h₁, h₂⟩, h₃, h₄⟩, h₅, h₆⟩
-      have ht := t.fst_le_snd
-      exact ⟨(h₁.trans h₃).trans_lt (ht.trans_lt h₆), h₅.trans_lt (ht.trans_lt (h₄.trans_lt h₂)),
-        h₁.trans_lt (t₁.fst_le_snd.trans_lt h₂), h₅.trans_lt (ht.trans_lt h₆)⟩
-    · rintro ⟨h₁, h₂, h₃, h₄⟩
-      exact ⟨.pure (max i.fst j.fst), ⟨.pure (max i.fst j.fst),
-        ⟨le_max_left _ _, max_lt h₃ h₂⟩, le_rfl, le_rfl⟩, le_max_right _ _, max_lt h₁ h₄⟩
-  · constructor
-    · rintro ⟨t, ⟨t₁, ⟨h₁, h₂⟩, h₃⟩, h₅, h₆⟩
-      exact h₂.trans_lt (h₃.trans_le h₅)
-    · intro h
-      exact ⟨j, ⟨i, ⟨le_rfl, le_rfl⟩, h⟩, le_rfl, le_rfl⟩
-
-  · constructor
-    · rintro ⟨t, ⟨t₁, ⟨h₁, h₂⟩, h₃⟩, h₅, h₆⟩
-      exact ⟨h₂.trans_lt (h₃.trans_le (t.fst_le_snd.trans h₆.le)),
-        h₅.trans_lt (t.fst_le_snd.trans_lt h₆)⟩
-    · rintro ⟨h₁, h₂⟩
-      obtain ⟨b, hb, hjb, hbj⟩ : ∃ b, i.snd < b ∧ j.fst ≤ b ∧ b < j.snd := by
-        rcases lt_or_ge i.snd j.fst with h | h
-        · exact ⟨j.fst, h, le_rfl, h₂⟩
-        · obtain ⟨b, hb₁, hb₂⟩ := exists_between h₁
-          exact ⟨b, hb₁, h.trans hb₁.le, hb₂⟩
-      exact ⟨.pure b, ⟨i, ⟨le_rfl, le_rfl⟩, hb⟩, hjb, hbj⟩
-  · constructor
-    · rintro ⟨t, ⟨t₁, ⟨h₁, h₂⟩, h₃⟩, h₅, h₆⟩
-      exact ⟨(h₁.trans t₁.fst_le_snd).trans_lt (h₃.trans_le h₅),
-        h₁.trans_lt (t₁.fst_le_snd.trans_lt h₂)⟩
-    · rintro ⟨h₁, h₂⟩
-      exact ⟨j, ⟨.pure i.fst, ⟨le_rfl, h₂⟩, h₁⟩, le_rfl, le_rfl⟩
-  · constructor
-    · rintro ⟨t, ⟨t₁, ⟨h₁, h₂⟩, h₃⟩, h₅, h₆⟩
-      have ht := t.fst_le_snd
-      exact ⟨(h₁.trans t₁.fst_le_snd).trans_lt (h₃.trans_le (ht.trans h₆.le)),
-        h₁.trans_lt (t₁.fst_le_snd.trans_lt h₂), h₅.trans_lt (ht.trans_lt h₆)⟩
-    · rintro ⟨h₁, h₂, h₃⟩
-      obtain ⟨b, hb, hjb, hbj⟩ : ∃ b, i.fst < b ∧ j.fst ≤ b ∧ b < j.snd := by
-        rcases lt_or_ge i.fst j.fst with h | h
-        · exact ⟨j.fst, h, le_rfl, h₃⟩
-        · obtain ⟨b, hb₁, hb₂⟩ := exists_between h₁
-          exact ⟨b, hb₁, h.trans hb₁.le, hb₂⟩
-      exact ⟨.pure b, ⟨.pure i.fst, ⟨le_rfl, h₂⟩, hb⟩, hjb, hbj⟩
-end
-
-section
-
-variable {T : Type*} [LinearOrder T] {W E : Type*} {τ : E → NonemptyInterval T} {s : Suffix}
-  {a b : Perfectivity} {P Q : W → E → Prop} {w : W}
-
-/-- A chain with one marked clause holds for some reference times exactly when its events satisfy
-the truth condition of its suffix and aspects. -/
-theorem exists_holds_iff :
-    (∃ t₁ t : NonemptyInterval T, Holds τ [(⟨s, a, P⟩, t₁)] b Q w t) ↔
-      ∃ e e' : E, P w e ∧ Q w e' ∧ (τ e, τ e') ∈ eventRel s a b := by
-  simp only [Holds, eventRel, denote, List.mem_singleton, forall_eq, Event.diamond_runTimes_iff,
-    SetRel.mem_comp, SetRel.mem_inv]
+theorem exists_holds_singleton_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T]
+    {m : Marked W E} : (∃ ref t, Holds τ [m] ref b Q w t) ↔
+      ∃ e e', m.pred w e ∧ Q w e' ∧ relation (τ e) (τ e') ∈ m.suffix.chain m.aspect b := by
+  simp only [Holds, Suffix.chain, List.mem_singleton, forall_eq, viewpoint_iff,
+    relation_mem_mul_iff, IntervalAlgebra.mem_inv, Allen.inv_relation, IntervalAlgebra.mem_toSetRel]
   constructor
-  · rintro ⟨t₁, t, ⟨⟨e, h₁, hP⟩, h₂⟩, e', h₃, hQ⟩
-    exact ⟨e, e', hP, hQ, t, ⟨t₁, h₁, h₂⟩, h₃⟩
-  · rintro ⟨e, e', hP, hQ, t, ⟨t₁, h₁, h₂⟩, h₃⟩
-    exact ⟨t₁, t, ⟨⟨e, h₁, hP⟩, h₂⟩, e', h₃, hQ⟩
+  · rintro ⟨ref, t, ⟨⟨e, h₁, hP⟩, h₂⟩, e', h₃, hQ⟩
+    exact ⟨e, e', hP, hQ, ref m, h₁, t, h₂, h₃⟩
+  · rintro ⟨e, e', hP, hQ, t₁, h₁, t, h₂, h₃⟩
+    exact ⟨fun _ ↦ t₁, t, ⟨⟨e, h₁, hP⟩, h₂⟩, e', h₃, hQ⟩
 
-variable [DenselyOrdered T]
+theorem exists_holds_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
+    (∃ ref, Holds τ cs ref b Q w t) ↔
+      (∀ m ∈ cs, viewpoint (m.suffix.timing * cell m.aspect) τ (m.pred w) t) ∧
+        viewpoint (cell b) τ (Q w) t := by
+  simp only [Holds, ← Aspect.diamond_toSetRel_viewpoint, ModalLogic.diamond_iff]
+  refine ⟨fun ⟨ref, h, hb⟩ ↦ ⟨fun m hm ↦ ⟨ref m, (h m hm).2, (h m hm).1⟩, hb⟩,
+    fun ⟨h, hb⟩ ↦ ?_⟩
+  classical
+  refine ⟨fun m ↦ if hm : m ∈ cs then (h m hm).choose else t, fun m hm ↦ ?_, hb⟩
+  simp only [hm, dite_true]
+  exact ⟨(h m hm).choose_spec.2, (h m hm).choose_spec.1⟩
+
+/-- A chain whose unmarked clause is perfective holds for some reference and evaluation times
+exactly when there is an event of the unmarked clause to which an event of each marked clause
+stands in the chain's element; the marked clauses are not related to one another. -/
+theorem exists_holds_perfective_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
+    (∃ ref t, Holds τ cs ref .perfective Q w t) ↔
+      ∃ e', Q w e' ∧ ∀ m ∈ cs, ∃ e, m.pred w e ∧
+        relation (τ e) (τ e') ∈ m.suffix.chain m.aspect .perfective := by
+  rw [exists_comm]
+  simp only [exists_holds_iff, Suffix.chain_perfective, viewpoint_iff,
+    relation_mem_cell_perfective]
+  constructor
+  · rintro ⟨t, h, e', ⟨h₁, h₂⟩, hQ⟩
+    refine ⟨e', hQ, fun m hm ↦ ?_⟩
+    obtain ⟨e, he, hP⟩ := h m hm
+    refine ⟨e, hP, ?_⟩
+    rw [← le_inv_mul_timing, mul_assoc]
+    exact relation_mem_mul he (by simpa [NonemptyInterval.le_def] using And.intro h₁ h₂)
+  · rintro ⟨e', hQ, h⟩
+    exact ⟨τ e', fun m hm ↦ (h m hm).imp fun _ ⟨hP, he⟩ ↦ ⟨he, hP⟩, e', ⟨le_rfl, le_rfl⟩, hQ⟩
 
 /-- A sequential chain of perfectives holds just in case the marked event precedes the unmarked
 one (59). -/
-theorem sequential_iff :
-    (∃ t₁ t : NonemptyInterval T, Holds τ [(⟨.seq, .perfective, P⟩, t₁)] .perfective Q w t) ↔
-      ∃ e e' : E, P w e ∧ Q w e' ∧ (τ e).Precedes (τ e') := by
-  simp only [exists_holds_iff, mem_eventRel_iff, TruthCondition]
+theorem sequential_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
+    (∃ ref t, Holds τ [⟨.seq, .perfective, P⟩] ref .perfective Q w t) ↔
+      ∃ e e', P w e ∧ Q w e' ∧ (τ e).Precedes (τ e') := by
+  rw [exists_holds_singleton_iff, chain_seq_perfective_perfective]
+  simp only [IntervalAlgebra.relation_mem_precedes]
 
-/-- A simultaneous chain of progressives holds just in case the two events, neither a point,
-overlap in more than a point (57). -/
-theorem simultaneous_iff :
-    (∃ t₁ t : NonemptyInterval T, Holds τ [(⟨.sim, .imperfective, P⟩, t₁)] .imperfective Q w t) ↔
-      ∃ e e' : E, P w e ∧ Q w e' ∧ (τ e).fst < (τ e').snd ∧ (τ e').fst < (τ e).snd ∧
-        (τ e).fst < (τ e).snd ∧ (τ e').fst < (τ e').snd := by
-  simp only [exists_holds_iff, mem_eventRel_iff, TruthCondition]
+/-- A simultaneous chain of progressives holds just in case the two events share a nonfinal
+subinterval (57). -/
+theorem simultaneous_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
+    (∃ ref t, Holds τ [⟨.sim, .imperfective, P⟩] ref .imperfective Q w t) ↔
+      ∃ e e', P w e ∧ Q w e' ∧ ∃ t : NonemptyInterval T,
+        t.NonfinalSubinterval (τ e) ∧ t.NonfinalSubinterval (τ e') := by
+  rw [exists_holds_singleton_iff, chain_sim_imperfective_imperfective]
+  simp only [relation_mem_mul_iff, IntervalAlgebra.mem_inv, Allen.inv_relation,
+    IntervalAlgebra.relation_mem_nonfinalSubinterval]
 
 end
-
-/-- Any two times precede a common later one. -/
-theorem sequential_unordered {T : Type*} [LinearOrder T] [NoMaxOrder T]
-    (t₁ t₂ : NonemptyInterval T) :
-    ∃ t, (t, t₁) ∈ IntervalAlgebra.toSetRel Suffix.seq.timing ∧
-      (t, t₂) ∈ IntervalAlgebra.toSetRel Suffix.seq.timing := by
-  obtain ⟨b, hb⟩ := exists_gt (max t₁.snd t₂.snd)
-  exact ⟨.pure b, mem_timing_seq.2 ((le_max_left _ _).trans_lt hb),
-    mem_timing_seq.2 ((le_max_right _ _).trans_lt hb)⟩
 
 /-! ### The verdicts -/
 
@@ -300,13 +269,26 @@ def Ev.time : Ev → NonemptyInterval ℕ
   | .dance => ⟨(0, 3), by decide⟩
   | .enter => ⟨(4, 5), by decide⟩
 
-/-- What a row's verdict depends on: the suffix and aspect of its marked clauses and their events,
-and the aspect and event of its unmarked clause. -/
-structure Config where
+/-- A marked clause of a row: its suffix, its aspect and its event. -/
+structure Clause where
+  /-- The suffix. -/
   suffix : Suffix
+  /-- The aspect. -/
   aspect : Perfectivity
-  marked : List Ev
+  /-- The event. -/
+  event : Ev
+
+/-- The marked clause whose predicate holds of its event alone. -/
+def Clause.toMarked (c : Clause) : Marked Unit Ev := ⟨c.suffix, c.aspect, fun _ ↦ (· = c.event)⟩
+
+/-- What a row's verdict depends on: its marked clauses, and the aspect and event of its unmarked
+clause. -/
+structure Config where
+  /-- The marked clauses. -/
+  marked : List Clause
+  /-- The aspect of the unmarked clause. -/
   unmarkedAspect : Perfectivity
+  /-- The event of the unmarked clause. -/
   unmarked : Ev
 
 /-- The aspect columns of the rows. -/
@@ -325,21 +307,83 @@ def config (e : Datum) : Option Config := do
   let b ← e.parse? "unmarkedAspect" aspects
   let u ← e.parse? "unmarkedEvent" events
   let ms ← e.parseAll? "markedEvent" events
-  pure ⟨s, a, ms, b, u⟩
+  pure ⟨ms.map (⟨s, a, ·⟩), b, u⟩
 
-/-- The predicted verdict: each marked event and the unmarked event meet the truth condition. -/
+/-- The chain of a configuration holds on the time `T`, read through `f`, for some reference and
+evaluation times. -/
+def Config.Holds {T : Type*} [LinearOrder T] (c : Config) (f : ℕ ↪o T) : Prop :=
+  ∃ ref t, Toosarvandani2016.Holds (fun x ↦ x.time.map f.toOrderHom)
+    (c.marked.map Clause.toMarked) ref c.unmarkedAspect (fun _ ↦ (· = c.unmarked)) () t
+
+/-- The predicted verdict: each marked event stands to the unmarked event in the chain's
+element. -/
 def Config.verdict (c : Config) : Bool :=
   decide (∀ m ∈ c.marked,
-    TruthCondition m.time c.unmarked.time c.suffix c.aspect c.unmarkedAspect)
+    relation m.event.time c.unmarked.time ∈ m.suffix.chain m.aspect c.unmarkedAspect)
+
+theorem Config.holds_iff {T : Type*} [LinearOrder T] [DenselyOrdered T] [NoMinOrder T]
+    [NoMaxOrder T] (c : Config) (f : ℕ ↪o T)
+    (hc : c.unmarkedAspect = .perfective ∨ c.marked.length = 1) :
+    c.Holds f ↔ c.verdict = true := by
+  simp only [Config.verdict, decide_eq_true_iff]
+  rcases hc with hc | hc
+  · rw [Config.Holds, hc, exists_holds_perfective_iff]
+    simp [Clause.toMarked, Allen.relation_map]
+  · obtain ⟨m, hm⟩ := List.length_eq_one_iff.1 hc
+    rw [Config.Holds, hm, List.map_singleton, exists_holds_singleton_iff]
+    simp [Clause.toMarked, Allen.relation_map]
+
+private theorem chain_eq : Suffix.chain = fun s a b ↦ match s, a, b with
+    | .seq, .perfective, .perfective => IntervalAlgebra.precedes
+    | .sim, .imperfective, .perfective => IntervalAlgebra.nonfinalSubinterval⁻¹
+    | .seq, .perfective, .imperfective =>
+      IntervalAlgebra.nonfinalSubinterval * IntervalAlgebra.precedes
+    | .sim, .imperfective, .imperfective =>
+      IntervalAlgebra.nonfinalSubinterval * IntervalAlgebra.nonfinalSubinterval⁻¹
+    | s, a, b => s.chain a b := by
+  funext s a b
+  cases s <;> cases a <;> cases b
+  all_goals first
+    | rfl | exact chain_seq_perfective_perfective | exact chain_sim_imperfective_perfective
+    | exact chain_seq_perfective_imperfective | exact chain_sim_imperfective_imperfective
 
 /-- The verdicts of (39), (47), (66) and (71) are those the truth conditions predict. -/
-theorem rows_agree : ∀ e ∈ Examples.all, e.FitsVerdict config Config.verdict := by
+theorem rows_agree : Datum.ChecksVerdict config Config.verdict Examples.all 10 := by
+  unfold Config.verdict
+  rw [chain_eq]
+  decide +kernel
+
+/-- When the unmarked clause is imperfective, the evaluation time the marked clauses share relates
+them: a sequential perfective and a simultaneous progressive each stand to an unmarked progressive
+in their chain's element, and the chain holds at no times. -/
+theorem holds_imperfective_not_pairwise :
+    let c : Config := ⟨[⟨.seq, .perfective, .play⟩, ⟨.sim, .imperfective, .escape⟩],
+      .imperfective, .bathe⟩
+    c.verdict = true ∧ ∀ (T : Type) [LinearOrder T] (f : ℕ ↪o T), ¬ c.Holds f := by
+  refine ⟨by rw [Config.verdict, chain_eq]; decide +kernel, fun T _ f ⟨ref, t, h, _⟩ ↦ ?_⟩
+  simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false,
+    forall_eq_or_imp, forall_eq, Clause.toMarked, viewpoint_iff, relation_mem_cell_perfective,
+    relation_mem_cell_imperfective, mem_timing_seq, mem_timing_sim] at h
+  obtain ⟨⟨⟨_, ⟨-, h₁⟩, rfl⟩, h₂⟩, ⟨_, ⟨-, h₃⟩, rfl⟩, -, h₄⟩ := h
+  have h₁ : f 3 ≤ _ := h₁
+  have h₃ : _ < f 1 := h₃
+  exact lt_irrefl _ <| (((h₁.trans_lt h₂).trans_le t.fst_le_snd).trans_le h₄).trans <|
+    h₃.trans (f.lt_iff_lt.2 (by decide))
+
+-- (71): the marked events stand in no sequential chain's element to each other, so a semantics
+-- relating each marked clause to the next would make (71a) false
+theorem play_not_chain_dance : Examples.ex_71a.verdict = some true ∧
+    relation Ev.play.time Ev.dance.time ∉ Suffix.seq.chain .perfective .perfective := by
+  rw [chain_seq_perfective_perfective, IntervalAlgebra.relation_mem_precedes]
   decide
+
+/-- The suffix and the aspect of the marked clause of a row. -/
+def marking (e : Datum) : Option (Suffix × Perfectivity) := do
+  pure (← Examples.suffix e, ← e.parse? "aspect" aspects)
 
 -- (40b), (40c)
 theorem selection :
-    (Examples.ex_40b.judgment = .acceptable ↔ Suffix.sim.Selects .imperfective) ∧
-      (Examples.ex_40c.judgment = .ungrammatical ↔ ¬ Suffix.sim.Selects .perfective) := by
-  decide
+    Datum.Checks marking (fun p ↦ .ofProp (p.1.Selects p.2)) Examples.all 12 := by
+  decide +kernel
 
 end Toosarvandani2016
