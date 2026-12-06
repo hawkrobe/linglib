@@ -22,9 +22,9 @@ relations [order as the elements do](##IntervalAlgebra.toSetRel_subset_toSetRel_
 dense order without endpoints the relation of a product
 [is the composite of the relations](##IntervalAlgebra.toSetRel_mul), so the laws of composition
 are those of relations on the rationals: containment is transitive, and precedence and the
-relation of a nonfinal subinterval are closed under shrinking an interval. In the terms of Ligozat and Renz the Allen relations
-are the basic relations of the partition scheme of intervals (`IntervalAlgebra.scheme`), and the
-product is weak composition among the intervals of six points
+relation of a nonfinal subinterval are closed under shrinking an interval. In the terms of Ligozat
+and Renz the Allen relations are the basic relations of the partition scheme of intervals
+(`IntervalAlgebra.scheme`), and the product is weak composition among the intervals of six points
 (`IntervalAlgebra.mul_eq_weakComp`). The relation of an element is its preimage under the
 map sending two intervals to their Allen relation, so reading elements as relations preserves the
 Boolean operations (`IntervalAlgebra.toSetRelHom`) and is faithful where that map is surjective,
@@ -636,6 +636,21 @@ theorem one_le_inv_le : 1 ≤ le⁻¹ :=
     rw [toSetRel_one, toSetRel_inv]
     rintro ⟨_, _⟩ rfl
     exact mem_toSetRel_le.2 le_rfl
+
+/-- An interval that contains a second overlaps it. -/
+theorem le_inv_le_overlaps : le⁻¹ ≤ overlaps :=
+  le_of_toSetRel_rat <| by
+    rw [toSetRel_inv]
+    rintro ⟨_, _⟩ h
+    exact mem_toSetRel_overlaps.2 (NonemptyInterval.overlaps_symm
+      (NonemptyInterval.overlaps_of_le (mem_toSetRel_le.1 h)))
+
+/-- Any two intervals lie within a third. -/
+theorem le_inv_mul_le : le⁻¹ * le = ⊤ :=
+  top_le_iff.1 <| le_of_toSetRel_rat <| by
+    rw [toSetRel_mul, toSetRel_inv]
+    rintro ⟨k, i⟩ -
+    exact ⟨k ⊔ i, mem_toSetRel_le.2 le_sup_left, mem_toSetRel_le.2 le_sup_right⟩
 
 /-- Containment is transitive. -/
 theorem le_mul_le : le * le = le := by

@@ -2,15 +2,18 @@ module
 
 public import Linglib.Data.Examples.Toosarvandani2016
 public import Linglib.Semantics.Aspect.Viewpoint.Basic
+public import Linglib.Semantics.Tense.Defs
 public import Linglib.Data.Examples.Readers
 
 /-!
 # Toosarvandani (2016): The Temporal Interpretation of Clause Chaining in Northern Paiute
 
 Northern Paiute chains clauses by asyndetic coordination: a marked clause carries the simultaneous
-suffix *-na* or the sequential suffix *-si*, relative tenses placing its reference time around its
-evaluation time or before it, and the coordinator binds that evaluation time to the reference time
-of the unmarked clause. The progressive places a reference time within a nonfinal subpart of the
+suffix *-na* or the sequential suffix *-si*, relative tenses relating its reference time to an
+evaluation time, and the coordinator binds that evaluation time to the reference time of the
+unmarked clause. The sequential suffix is the past, its reference time before its evaluation time;
+the simultaneous suffix is a present whose reference time contains its evaluation time, and so
+overlaps it. The progressive places a reference time within a nonfinal subpart of the
 event time and the perfective around it, and *-na* selects the imperfective, which in a marked
 clause is the progressive.
 
@@ -25,14 +28,17 @@ perfective its run time can serve as the evaluation time, and a chain holds just
 marked event stands to the unmarked one as its element says, the marked clauses unrelated to one
 another; when it is imperfective, the evaluation time the marked clauses share relates them.
 Relative past over the perfective is the perfect, and the simultaneous suffix over the progressive
-is the progressive.
+is the progressive. Each suffix selects just the aspects over which its tense is informative: over
+the perfective, the present of the simultaneous suffix leaves the event in no relation to the
+evaluation time.
 
 ## Implementation notes
 
 Time is dense without endpoints, where the product of the interval algebra is the composite of
-relations. The context gives each marked clause its reference time. The aspects are
-`Aspect.Perfectivity`, the opposition the simultaneous suffix selects on, and the imperfective has
-the progressive's meaning, overt or null, which the unmarked clause of (39), glossed IPFV, is taken
+relations. The context gives each marked clause its reference time. The past is the past tense of
+the point algebra carried to intervals by position. The aspects are the perfective and the
+imperfective, the opposition the simultaneous suffix selects on, and the imperfective has the
+progressive's meaning, overt or null, which the unmarked clause of (39), glossed IPFV, is taken
 to share. The contexts are configurations of run times on the natural numbers, read on dense time
 through an order embedding, which preserves the relation of two intervals. Narrative progression
 is not formalized.
@@ -59,11 +65,18 @@ def cell : Perfectivity → IntervalAlgebra
   | .imperfective => IntervalAlgebra.nonfinalSubinterval⁻¹
   | .perfective => ⟦Aspect.ViewpointType.perfective⟧
 
-/-- The relative tense of a suffix, the reference time of the marked clause first: around its
-evaluation time (38) or before it (46). -/
+/-- The relative tense of a suffix, the reference time of the marked clause first: a present
+whose reference time contains its evaluation time (38), or the past (46). -/
 def Examples.Suffix.timing : Suffix → IntervalAlgebra
   | .sim => IntervalAlgebra.le⁻¹
-  | .seq => IntervalAlgebra.precedes
+  | .seq => .ofPosition ⟦Tense.past⟧
+
+theorem timing_seq : Suffix.seq.timing = IntervalAlgebra.precedes := ofPosition_lt
+
+-- (38): the simultaneous suffix is a present, its reference time overlapping its evaluation time
+theorem timing_sim_le_present : Suffix.sim.timing ≤ .ofPosition ⟦Tense.present⟧ := by
+  rw [show (⟦Tense.present⟧ : PointAlgebra) = 1 from rfl, ofPosition_one]
+  exact le_inv_le_overlaps
 
 /-- The simultaneous suffix selects the imperfective, the sequential suffix either aspect (40). -/
 def Examples.Suffix.Selects : Suffix → Perfectivity → Prop
@@ -100,14 +113,14 @@ variable {T : Type*} [LinearOrder T] {t₁ t s : NonemptyInterval T}
   simp [NonemptyInterval.le_def]
 
 @[simp] theorem mem_timing_seq : t ~[toSetRel Suffix.seq.timing] t₁ ↔ t₁.snd < t.fst := by
-  rw [Suffix.timing]
+  rw [timing_seq]
   simp [NonemptyInterval.Precedes]
 
 end
 
 theorem le_inv_mul_timing : ∀ s : Suffix, IntervalAlgebra.le⁻¹ * s.timing = s.timing
   | .sim => by rw [Suffix.timing, ← mul_inv_rev, le_mul_le]
-  | .seq => le_inv_mul_precedes
+  | .seq => by rw [timing_seq, le_inv_mul_precedes]
 
 theorem Examples.Suffix.chain_perfective (s : Suffix) (a : Perfectivity) :
     s.chain a .perfective = s.timing * cell a := by
@@ -117,8 +130,9 @@ theorem Examples.Suffix.chain_perfective (s : Suffix) (a : Perfectivity) :
 -- (51): relative past over the perfective places the event before the evaluation time as the
 -- perfect does; an adverbial fixing the reference time tells them apart
 theorem timing_seq_mul_cell_perfective :
-    Suffix.seq.timing * cell .perfective = ⟦Aspect.ViewpointType.perfect⟧ :=
-  precedes_mul_le
+    Suffix.seq.timing * cell .perfective = ⟦Aspect.ViewpointType.perfect⟧ := by
+  rw [timing_seq]
+  exact precedes_mul_le
 
 -- the simultaneous suffix over the progressive is the progressive
 theorem timing_sim_mul_cell_imperfective :
@@ -129,7 +143,7 @@ theorem timing_sim_mul_cell_imperfective :
 
 theorem chain_seq_perfective_perfective :
     Suffix.seq.chain .perfective .perfective = IntervalAlgebra.precedes := by
-  rw [Suffix.chain_perfective]
+  rw [Suffix.chain_perfective, timing_seq]
   exact precedes_mul_le
 
 theorem chain_sim_imperfective_perfective :
@@ -139,6 +153,7 @@ theorem chain_sim_imperfective_perfective :
 
 theorem chain_seq_perfective_imperfective : Suffix.seq.chain .perfective .imperfective =
     IntervalAlgebra.nonfinalSubinterval * IntervalAlgebra.precedes := by
+  rw [Suffix.chain, timing_seq]
   change IntervalAlgebra.nonfinalSubinterval⁻¹⁻¹ * IntervalAlgebra.precedes *
     IntervalAlgebra.le = _
   rw [inv_inv, mul_assoc, precedes_mul_le]
@@ -148,6 +163,31 @@ theorem chain_sim_imperfective_imperfective : Suffix.sim.chain .imperfective .im
   change IntervalAlgebra.nonfinalSubinterval⁻¹⁻¹ * IntervalAlgebra.le⁻¹ *
     IntervalAlgebra.nonfinalSubinterval⁻¹ = _
   rw [inv_inv, mul_assoc, ← mul_inv_rev, nonfinalSubinterval_mul_le]
+
+private theorem ne_top_of_notMem {C : IntervalAlgebra} {i j : NonemptyInterval ℚ}
+    (h : relation i j ∉ C) : C ≠ ⊤ := fun hC ↦ h (by rw [hC]; exact Finset.mem_univ _)
+
+/-- Each suffix selects just the aspects over which its tense is informative, the product of the
+tense with the aspect's cell not being the whole algebra (40). -/
+theorem selects_iff_ne_top : ∀ s a, Suffix.Selects s a ↔ s.timing * cell a ≠ ⊤
+  | .sim, .perfective => iff_of_false (by decide) (not_not.2 le_inv_mul_le)
+  | .sim, .imperfective => iff_of_true (by decide) <| by
+    rw [timing_sim_mul_cell_imperfective]
+    exact ne_top_of_notMem (i := .pure 0) (j := .pure 0) (by simp)
+  | .seq, .perfective => iff_of_true (by decide) <| by
+    rw [timing_seq]
+    change IntervalAlgebra.precedes * IntervalAlgebra.le ≠ ⊤
+    rw [precedes_mul_le]
+    exact ne_top_of_notMem (i := .pure 0) (j := .pure 0) (by simp [NonemptyInterval.Precedes])
+  | .seq, .imperfective => iff_of_true (by decide) fun h ↦ by
+    have hm : relation (NonemptyInterval.pure (1 : ℚ)) (.pure 0) ∈
+        Suffix.seq.timing * cell .imperfective := by
+      rw [h]
+      exact Finset.mem_univ _
+    rw [timing_seq, relation_mem_mul_iff] at hm
+    obtain ⟨j, h₁, h₂⟩ := hm
+    simp [NonemptyInterval.Precedes] at h₁ h₂
+    exact absurd ((h₁.1.trans j.fst_le_snd).trans_lt h₂) (not_lt.2 zero_le_one)
 
 /-! ### Clause chains -/
 
@@ -347,7 +387,7 @@ private theorem chain_eq : Suffix.chain = fun s a b ↦ match s, a, b with
     | rfl | exact chain_seq_perfective_perfective | exact chain_sim_imperfective_perfective
     | exact chain_seq_perfective_imperfective | exact chain_sim_imperfective_imperfective
 
-/-- The verdicts of (39), (47), (66) and (71) are those the truth conditions predict. -/
+-- (39), (47), (66), (71)
 theorem rows_agree : Datum.ChecksVerdict config Config.verdict Examples.all 10 := by
   unfold Config.verdict
   rw [chain_eq]
