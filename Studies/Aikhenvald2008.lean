@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Group.Idempotent
 public import Linglib.Languages.Manambu.Clause
-public import Linglib.Logic.Temporal.IntervalAlgebra
+public import Linglib.Logic.Temporal.IntervalAlgebra.Composition
 
 /-!
 # Aikhenvald (2008): The Manambu Language of East Sepik, Papua New Guinea

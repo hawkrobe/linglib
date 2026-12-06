@@ -49,8 +49,6 @@ import Linglib.Logic.PIP.Felicity
 import Linglib.Logic.PIP.Intensional
 import Linglib.Logic.Modal.Basic
 import Linglib.Logic.Team.Closure
-import Linglib.Logic.Temporal.Basic
-import Linglib.Logic.Temporal.Defs
 import Linglib.Core.Order.Argmax
 import Linglib.Core.Order.DeMorganAlgebra.Basic
 import Linglib.Core.Order.Monotone.Monovary

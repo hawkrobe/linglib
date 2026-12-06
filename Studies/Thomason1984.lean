@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Temporal.Basic
+public import Linglib.Logic.Temporal.HistoricalNecessity.Basic
 public import Linglib.Logic.Modal.Definability
 public import Linglib.Semantics.Modality.BranchingTime
 public import Linglib.Semantics.Modality.HistoricalAlternatives

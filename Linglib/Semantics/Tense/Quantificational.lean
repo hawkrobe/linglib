@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Temporal.TenseLogic
+public import Linglib.Logic.Temporal.Tense.PointAlgebra
 public import Linglib.Semantics.Tense.Defs
 
 /-!
@@ -10,7 +10,7 @@ Read quantificationally, a tense quantifies over the times its denotation admits
 `◇[toSetRel ⟦past⟧] P t`, possibility along the relation of the element of the point algebra that
 the past denotes, says that `P` held at some time before `t`, and `□` that it held at all of them.
 The past denotes `{.lt}`, the present the unit and the future `{.gt}`, so the laws of tense logic
-(`Logic/Temporal/TenseLogic.lean`) hold of the tenses: sometime in the past is left adjoint to
+(`Logic/Temporal/Tense/PointAlgebra.lean`) hold of the tenses: sometime in the past is left adjoint to
 always in the future, a future is a future of a future exactly when time is dense, and every time
 has a future exactly when time has no last moment.
 

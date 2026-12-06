@@ -5,7 +5,7 @@ public import Mathlib.Order.Interval.Set.Disjoint
 public import Mathlib.Order.Interval.Set.LinearOrder
 public import Linglib.Logic.Modal.Index.Defs
 public import Linglib.Semantics.Tense.Defs
-public import Linglib.Logic.Temporal.Basic
+public import Linglib.Logic.Temporal.HistoricalNecessity.Basic
 public import Linglib.Logic.Modal.Index
 
 /-!
