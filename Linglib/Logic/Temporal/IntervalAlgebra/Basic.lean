@@ -1,43 +1,59 @@
 module
 
 public import Linglib.Core.Relation.SetRel
-public import Mathlib.Algebra.Order.Kleene
 public import Linglib.Logic.Temporal.PartitionScheme
 public import Linglib.Logic.Temporal.Allen
 public import Linglib.Logic.Temporal.PointAlgebra
-public import Mathlib.Algebra.Group.Hom.Defs
-public import Mathlib.Algebra.Order.Field.Basic
-public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Algebra.Order.Kleene
 
 /-!
 # The interval algebra
 
-An element of the interval algebra is a set of Allen's relations, in which one interval
-of a linear order may stand to another, read as their disjunction. Elements form a Boolean algebra
-with a converse and a composition whose unit is equality; composition distributes over joins,
-which the `IdemSemiring` instance records. Each element is a
-[relation](##IntervalAlgebra.toSetRel) between intervals. On an order with four points the
-relations [order as the elements do](##IntervalAlgebra.toSetRel_subset_toSetRel_iff), and on a
-dense order without endpoints the relation of a product
-[is the composite of the relations](##IntervalAlgebra.toSetRel_mul), so the laws of composition
-are those of relations on the rationals. In the terms of Ligozat and Renz the Allen relations
-are the basic relations of the partition scheme of intervals (`IntervalAlgebra.scheme`), and the
-product is weak composition among the intervals of six points
-(`IntervalAlgebra.mul_eq_weakComp`). The relation of an element is its preimage under the
-map sending two intervals to their Allen relation, so reading elements as relations preserves the
-Boolean operations (`IntervalAlgebra.toSetRelHom`) and is faithful where that map is surjective,
-and on dense time without endpoints it carries the product to composition
-(`IntervalAlgebra.toSetRel_mul`). The point algebra
-[embeds](##IntervalAlgebra.pure) as the relations between point intervals.
+An element of the interval algebra is a set of Allen's relations, the ways in which one interval
+of a linear order may stand to another, read as their disjunction. The elements form a Boolean
+algebra with a converse, which reads each relation from the second interval to the first, and a
+reversal, which reads it on reversed time.
+
+Each element is a relation between intervals, holding of two intervals when their Allen relation
+is one of its members. Reading elements as relations preserves the Boolean operations and takes
+the converse to the converse relation, and on an order with four points it is faithful: the
+relations of two elements are ordered as the elements are. In the terms of Ligozat and Renz the
+Allen relations are the basic relations of the partition scheme of intervals, and the relation of
+an element is its reading in that scheme.
+
+The elements that tense and aspect use are defined by comparisons of endpoints: precedence,
+containment, overlap, and the relations of a final and of a nonfinal subinterval. The point
+algebra gives elements in two ways: by the position of one interval relative to another, before
+it, after it or overlapping it, and as the relations between point intervals whose points compare
+as an element of the point algebra allows.
+
+## Main definitions
+
+* `IntervalAlgebra`: sets of Allen relations.
+* `IntervalAlgebra.toSetRel`: the relation of an element.
+* `IntervalAlgebra.toSetRelHom`: reading as relations, as a bounded lattice homomorphism.
+* `IntervalAlgebra.scheme`: the partition scheme of the intervals of a linear order.
+* `IntervalAlgebra.dual`: an element on reversed time.
+* `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
+  `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap and the relation of a
+  nonfinal subinterval, among the named elements.
+* `IntervalAlgebra.ofPosition`: the relations whose position is one of an element of the point
+  algebra.
+* `IntervalAlgebra.pure`: the relations between point intervals that an element of the point
+  algebra allows.
+
+## Main results
+
+* `IntervalAlgebra.toSetRel_subset_toSetRel_iff`: on an order with four points the relations of
+  two elements are ordered as the elements are.
+* `IntervalAlgebra.toSetRel_inv`: the relation of the converse is the converse relation.
+* `IntervalAlgebra.toSetRel_eq_rel`: the relation of an element is its reading in the partition
+  scheme.
 
 ## Implementation notes
 
-The sum of the semiring is the join. The composite of two elements is read off the intervals
-among six points, placing a second interval only beside first intervals that stand to it in the
-second element, which keeps it small enough for `decide +kernel`. The named elements are
-irreducible, so that elaboration, which never needs their values, does not compute them, and are
-built by `IntervalAlgebra.ofPred` from a predicate on relations.
+The named elements are irreducible, so that elaboration, which never needs their values, does not
+compute them. Each is the set of relations satisfying a predicate on the comparisons of their
+endpoints.
 
 ## References
 
@@ -220,97 +236,6 @@ def dual (C : IntervalAlgebra) : IntervalAlgebra :=
 theorem mem_toSetRel_dual {T : Type*} [LinearOrder T] {i j : NonemptyInterval T} :
     (j.dual, i.dual) ∈ toSetRel C ↔ (j, i) ∈ toSetRel (dual C) := by
   simp
-
-/-! ### Composition -/
-
-/-- The unit is equality of intervals. -/
-instance : One IntervalAlgebra :=
-  ⟨ofPred fun r ↦ r.fstFst = .eq ∧ r.sndSnd = .eq⟩
-
-/-- The product of two elements: the relations of an interval to a third compatible with its
-standing in `D` to a second that stands in `C` to the third, read off the intervals among six
-points. -/
-@[irreducible] protected def mul (C D : IntervalAlgebra) : IntervalAlgebra :=
-  ((Finset.univ : Finset (NonemptyInterval (Fin 6) × NonemptyInterval (Fin 6))).filter
-      fun x ↦ relation x.fst x.snd ∈ D).biUnion fun x ↦
-    ((Finset.univ : Finset (NonemptyInterval (Fin 6))).filter fun y ↦ relation x.snd y ∈ C).image
-      (relation x.fst)
-
-/-- `C * D` holds of an interval and a third when the third stands to some second in `D` and the
-second to the interval in `C`. -/
-instance : Mul IntervalAlgebra := ⟨IntervalAlgebra.mul⟩
-
-theorem mem_mul : r ∈ C * D ↔ ∃ i j k : NonemptyInterval (Fin 6),
-    relation i j ∈ D ∧ relation j k ∈ C ∧ relation i k = r := by
-  rw [show C * D = IntervalAlgebra.mul C D from rfl, IntervalAlgebra.mul]
-  change r ∈ Finset.biUnion _ _ ↔ _
-  simp only [Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
-    Finset.mem_univ, true_and, Prod.exists]
-  exact ⟨fun ⟨i, j, hC, k, hD, h⟩ ↦ ⟨i, j, k, hC, hD, h⟩,
-    fun ⟨i, j, k, hC, hD, h⟩ ↦ ⟨i, j, hC, k, hD, h⟩⟩
-
-/-- The product of two elements is their weak composition among the intervals of six points, in
-the partition scheme of [ligozat-renz-2004]. -/
-theorem mul_eq_weakComp (C D : IntervalAlgebra) :
-    {r | r ∈ C * D} = (scheme (Fin 6)).weakComp {r | r ∈ C} {r | r ∈ D} := by
-  ext r
-  rw [Set.mem_ofPred_eq, mem_mul, PartitionScheme.mem_weakComp]
-  exact ⟨fun ⟨i, j, k, hD, hC, h⟩ ↦ ⟨k, j, i, hC, hD, h⟩,
-    fun ⟨k, j, i, hC, hD, h⟩ ↦ ⟨i, j, k, hD, hC, h⟩⟩
-
-section LinearOrder
-
-variable {T : Type*} [LinearOrder T] 
-
-theorem toSetRel_comp_subset (C D : IntervalAlgebra) :
-    (toSetRel C ○ toSetRel D : SetRel (NonemptyInterval T) _) ⊆ toSetRel (C * D) := by
-  rintro ⟨k, i⟩ ⟨j, hkj, hji⟩
-  let f : Fin 6 → T := ![i.fst, i.snd, j.fst, j.snd, k.fst, k.snd]
-  obtain ⟨g, hg⟩ := Ordering.exists_fin_compare_eq f
-  have hle (a b : Fin 6) (h : f a ≤ f b) : g a ≤ g b :=
-    compare_le_iff_le.1 (by rw [hg]; exact compare_le_iff_le.2 h)
-  have hr (a b c d : Fin 6) (hab : f a ≤ f b) (hcd : f c ≤ f d) :
-      relation ⟨(g a, g b), hle a b hab⟩ ⟨(g c, g d), hle c d hcd⟩ =
-        relation ⟨(f a, f b), hab⟩ ⟨(f c, f d), hcd⟩ :=
-    Relation.ext (ofEndpoints_eq hg a b c d)
-  refine mem_toSetRel.2 <| mem_mul.2 ⟨⟨(g 0, g 1), hle 0 1 i.fst_le_snd⟩,
-    ⟨(g 2, g 3), hle 2 3 j.fst_le_snd⟩, ⟨(g 4, g 5), hle 4 5 k.fst_le_snd⟩, ?_, ?_,
-    hr 0 1 4 5 i.fst_le_snd k.fst_le_snd⟩
-  · rw [hr 0 1 2 3 i.fst_le_snd j.fst_le_snd]; exact mem_toSetRel.1 hji
-  · rw [hr 2 3 4 5 j.fst_le_snd k.fst_le_snd]; exact mem_toSetRel.1 hkj
-
-/-- On dense time without endpoints the relation of a product is the composite of the relations:
-the middle interval of a configuration of endpoints can be placed between any two intervals that
-stand as its outer ones do. -/
-theorem toSetRel_mul [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] (C D : IntervalAlgebra) :
-    (toSetRel (C * D) : SetRel (NonemptyInterval T) _) = toSetRel C ○ toSetRel D := by
-  refine le_antisymm (fun ⟨k, i⟩ h ↦ ?_) (toSetRel_comp_subset C D)
-  have : Nonempty T := ⟨i.fst⟩
-  obtain ⟨I, J, K, hD, hC, hik⟩ := mem_mul.1 (mem_toSetRel.1 h)
-  -- pair the endpoints of `I` and `K` with those of `i` and `k`, then extend to those of `J`
-  obtain ⟨f, h₁, h₂, h₃, h₄⟩ := exists_partialIso_of_relation_eq hik
-  obtain ⟨f₁, ⟨a, ha⟩, hf₁⟩ := (Order.PartialIso.definedAtLeft T J.fst).isCofinal f
-  obtain ⟨f₂, ⟨b, hb⟩, hf₂⟩ := (Order.PartialIso.definedAtLeft T J.snd).isCofinal f₁
-  have hab : a ≤ b := (le_iff_le_of_cmp_eq_cmp (f₂.prop _ (hf₂ ha) _ hb)).1 J.fst_le_snd
-  refine ⟨⟨(a, b), hab⟩, mem_toSetRel.2 ?_, mem_toSetRel.2 ?_⟩
-  · exact relation_eq_of_mem_partialIso f₂ (i := ⟨(a, b), hab⟩) (hf₂ ha) hb (hf₂ (hf₁ h₃))
-      (hf₂ (hf₁ h₄)) ▸ hC
-  · exact relation_eq_of_mem_partialIso f₂ (j := ⟨(a, b), hab⟩) (hf₂ (hf₁ h₁)) (hf₂ (hf₁ h₂))
-      (hf₂ ha) hb ▸ hD
-
-/-- The image under one element of the image under another lies in the image under their
-product, so a complex aspect relates its outer interval to the run time as the product says. -/
-theorem image_toSetRel_subset_mul (s : Set (NonemptyInterval T)) :
-    (toSetRel C).image ((toSetRel D).image s) ⊆ (toSetRel (D * C)).image s := by
-  rw [← SetRel.image_comp]
-  exact fun _ ⟨k, hk, hik⟩ ↦ ⟨k, hk, toSetRel_comp_subset D C hik⟩
-
-theorem image_toSetRel_mul [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T]
-    (s : Set (NonemptyInterval T)) :
-    (toSetRel C).image ((toSetRel D).image s) = (toSetRel (D * C)).image s := by
-  rw [← SetRel.image_comp, toSetRel_mul]
-
-end LinearOrder
 
 /-! ### Named elements -/
 
@@ -504,168 +429,9 @@ section LinearOrder
 
 variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 
-@[simp] theorem relation_mem_one : relation i j ∈ (1 : IntervalAlgebra) ↔ i = j := by
-  change relation i j ∈ ofPred _ ↔ _
-  rw [mem_ofPred]
-  simp [relation, ofEndpoints, NonemptyInterval.ext_iff, Prod.ext_iff]
-
 @[simp] theorem relation_mem_pure {C : PointAlgebra} :
     relation i j ∈ pure C ↔ i.IsPoint ∧ j.IsPoint ∧ compare i.fst j.fst ∈ C := by
   simp [mem_pure, relation, ofEndpoints, NonemptyInterval.IsPoint]
-
-end LinearOrder
-
-private theorem exists_fin_of_mem_comp :
-    ∀ r s o : Ordering, o ∈ r.comp s →
-      ∃ x y z : Fin 6, compare x y = r ∧ compare y z = s ∧ compare x z = o := by
-  decide
-
-private theorem toComparisons_eq_of_shapes (t : Relation) (h₁ : t.firstShape = .eq)
-    (h₂ : t.secondShape = .eq) :
-    t.toComparisons = ⟨t.fstFst, t.fstFst, t.fstFst, t.fstFst, .eq, .eq⟩ := by
-  obtain ⟨i, j, rfl⟩ := exists_relation_eq t
-  have hi : i.fst = i.snd := compare_eq_iff_eq.1 h₁
-  have hj : j.fst = j.snd := compare_eq_iff_eq.1 h₂
-  simp [ofEndpoints, ← hi, ← hj]
-
-/-- The embedding of the point algebra preserves products. -/
-theorem pure_mul (R S : PointAlgebra) : pure (R * S) = pure R * pure S := by
-  symm
-  ext t
-  simp only [mem_mul, mem_pure]
-  constructor
-  · rintro ⟨i, j, k, ⟨h1, -, hS⟩, ⟨-, h2, hR⟩, rfl⟩
-    exact ⟨h1, h2, PointAlgebra.compare_mem_mul hS hR⟩
-  · rintro ⟨h1, h2, hc⟩
-    obtain ⟨s, hs, r, hr, ho⟩ := PointAlgebra.mem_mul.1 hc
-    obtain ⟨x, y, z, hxy, hyz, hxz⟩ := exists_fin_of_mem_comp s r _ ho
-    have hself (a : Fin 6) : compare a a = .eq := compare_eq_iff_eq.2 rfl
-    refine ⟨.pure x, .pure y, .pure z, ⟨hself x, hself y, show compare x y ∈ S from hxy ▸ hs⟩,
-      ⟨hself y, hself z, show compare y z ∈ R from hyz ▸ hr⟩, Relation.ext ?_⟩
-    rw [toComparisons_eq_of_shapes t h1 h2]
-    simp [ofEndpoints, hxz]
-
-/-! ### The laws of composition
-
-The relations of the elements on the rationals are faithful and exact, so each law of composition
-is the law of relations it names. -/
-
-@[simp] theorem toSetRel_one {T : Type*} [LinearOrder T] :
-    (toSetRel 1 : SetRel (NonemptyInterval T) _) = SetRel.id := by
-  ext ⟨j, i⟩
-  rw [mem_toSetRel, relation_mem_one]
-  exact eq_comm
-
-/-- Two elements are equal when they relate the same intervals of the rationals. -/
-theorem eq_of_toSetRel_rat
-    (h : (toSetRel C : SetRel (NonemptyInterval ℚ) _) = toSetRel D) : C = D :=
-  toSetRel_injective ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding) h
-
-instance : Add IntervalAlgebra := ⟨(· ⊔ ·)⟩
-
-instance : Zero IntervalAlgebra := ⟨⊥⟩
-
-theorem add_eq_sup (C D : IntervalAlgebra) : C + D = C ⊔ D := rfl
-
-theorem zero_eq_bot : (0 : IntervalAlgebra) = ⊥ := rfl
-
-instance : IdemSemiring IntervalAlgebra where
-  __ := (inferInstance : SemilatticeSup IntervalAlgebra)
-  __ := (inferInstance : OrderBot IntervalAlgebra)
-  nsmul := nsmulRec
-  nsmul_zero := fun _ ↦ rfl
-  nsmul_succ := fun _ _ ↦ rfl
-  add_assoc := sup_assoc
-  zero_add := bot_sup_eq
-  add_zero := sup_bot_eq
-  add_comm := sup_comm
-  mul_assoc _ _ _ := by
-    apply eq_of_toSetRel_rat
-    simp only [toSetRel_mul, SetRel.comp_assoc]
-  one_mul _ := by
-    apply eq_of_toSetRel_rat
-    rw [toSetRel_mul, toSetRel_one, SetRel.id_comp]
-  mul_one _ := by
-    apply eq_of_toSetRel_rat
-    rw [toSetRel_mul, toSetRel_one, SetRel.comp_id]
-  left_distrib _ _ _ := by
-    apply eq_of_toSetRel_rat
-    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup, comp_union]
-  right_distrib _ _ _ := by
-    apply eq_of_toSetRel_rat
-    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup, union_comp]
-  zero_mul _ := by
-    apply eq_of_toSetRel_rat
-    rw [zero_eq_bot, toSetRel_mul, toSetRel_bot, SetRel.empty_comp]
-  mul_zero _ := by
-    apply eq_of_toSetRel_rat
-    rw [zero_eq_bot, toSetRel_mul, toSetRel_bot, SetRel.comp_empty]
-
-theorem mul_inv_rev (C D : IntervalAlgebra) : (C * D)⁻¹ = D⁻¹ * C⁻¹ := by
-  apply eq_of_toSetRel_rat
-  simp only [toSetRel_inv, toSetRel_mul, SetRel.inv_comp]
-
-/-- Precedence composed with itself is precedence, as on dense time. -/
-theorem precedes_mul_precedes : precedes * precedes = precedes :=
-  eq_of_toSetRel_rat (by rw [toSetRel_mul, toSetRel_precedes_comp_self])
-
-/-! ### Chains
-
-A clause's times form a chain, each related to the one before it by a head's element. -/
-
-section LinearOrder
-
-variable {T : Type*} [LinearOrder T]
-
-/-- The intervals `tos` stand along the elements `cs` from `b`: the first stands to `b` as the
-first element says, and each later one to the one before it as the next element says. -/
-def HoldsAlong : List (IntervalAlgebra) → NonemptyInterval T → List (NonemptyInterval T) → Prop
-  | [], _, [] => True
-  | C :: cs, y, x :: xs => (y, x) ∈ toSetRel C ∧ HoldsAlong cs x xs
-  | _, _, _ => False
-
-instance instDecidableHoldsAlong :
-    ∀ (cs : List (IntervalAlgebra)) (b : NonemptyInterval T) tos,
-      Decidable (HoldsAlong cs b tos)
-  | [], _, [] => isTrue trivial
-  | [], _, _ :: _ => isFalse id
-  | _ :: _, _, [] => isFalse id
-  | C :: cs, y, x :: xs =>
-    have := instDecidableHoldsAlong cs x xs
-    inferInstanceAs (Decidable ((y, x) ∈ toSetRel C ∧ HoldsAlong cs x xs))
-
-end LinearOrder
-section LinearOrder
-
-variable {T : Type*} [LinearOrder T]
-
-theorem HoldsAlong.mem_toSetRel_prod :
-    ∀ {cs : List (IntervalAlgebra)} {b : NonemptyInterval T} {tos : List (NonemptyInterval T)},
-      HoldsAlong cs b tos →
-        (b, (b :: tos).getLast (List.cons_ne_nil _ _)) ∈ toSetRel cs.prod
-  | [], b, [], _ => by simp
-  | C :: cs, b, x :: xs, ⟨hx, h⟩ => by
-    rw [List.prod_cons, List.getLast_cons (List.cons_ne_nil _ _)]
-    exact toSetRel_comp_subset _ _ (SetRel.mem_comp.2 ⟨x, hx, h.mem_toSetRel_prod⟩)
-
-/-- On dense time without endpoints, two times stand in a chain's composite exactly when the chain
-can be realized from the first to the second. -/
-theorem mem_toSetRel_prod_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
-    ∀ {cs : List (IntervalAlgebra)} {b x : NonemptyInterval T},
-      (b, x) ∈ toSetRel cs.prod ↔
-        ∃ tos, HoldsAlong cs b tos ∧ (b :: tos).getLast (List.cons_ne_nil _ _) = x
-  | [], b, x => by
-    rw [List.prod_nil, mem_toSetRel, relation_mem_one]
-    refine ⟨fun h ↦ ⟨[], trivial, h.symm⟩, ?_⟩
-    rintro ⟨_ | _, h, rfl⟩
-    · rfl
-    · exact absurd h id
-  | C :: cs, b, x => by
-    refine ⟨fun h ↦ ?_, fun ⟨tos, h, hx⟩ ↦ hx ▸ h.mem_toSetRel_prod⟩
-    rw [List.prod_cons, toSetRel_mul] at h
-    obtain ⟨j, hbj, hjx⟩ := h
-    obtain ⟨tos, htos, rfl⟩ := mem_toSetRel_prod_iff.1 hjx
-    exact ⟨j :: tos, ⟨hbj, htos⟩, by simp⟩
 
 end LinearOrder
 
