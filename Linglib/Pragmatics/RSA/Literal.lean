@@ -76,7 +76,8 @@ theorem speaker_ofDensity_apply_singleton (hα : 0 ≤ α) [IsProbabilityMeasure
         ∑ u', (b o).geomMean (m u') ^ α * ((∑ w, m u' w * μ {w})⁻¹ ^ α *
           ENNReal.ofReal (Real.exp (-(α * C u')))) := by
   have h0 : (b o).geomMean (fun w ↦ μ {w}) ^ α ≠ 0 :=
-    ENNReal.rpow_ne_zero_of_ne_zero hα (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))
+    (ENNReal.rpow_pos_of_nonneg
+      (pos_iff_ne_zero.2 (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))) hα).ne'
   have htop : (b o).geomMean (fun w ↦ μ {w}) ^ α ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hα
     (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _)
   simp only [speaker_apply_singleton, geomMean_ofDensity,
@@ -212,7 +213,8 @@ theorem speaker_literalListener_apply_singleton (hα : 0 < α) [IsProbabilityMea
         zero_mul, mul_zero, ENNReal.zero_rpow_of_pos hα, zero_mul, mul_zero]
   rw [speaker_apply_singleton, key, Finset.sum_congr rfl fun v _ ↦ key v, ← Finset.mul_sum,
     ENNReal.mul_div_mul_left _ _
-      (ENNReal.rpow_ne_zero_of_ne_zero hα.le (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ)))
+      (ENNReal.rpow_pos_of_nonneg
+        (pos_iff_ne_zero.2 (Measure.geomMean_ne_zero fun _ hw hμ ↦ hw (hb hμ))) hα.le).ne'
       (ENNReal.rpow_ne_top_of_nonneg hα.le (Measure.geomMean_ne_top fun _ _ ↦ measure_ne_top _ _))]
 
 /-- Against the literal listener the speaker is the ratio scale of the utterances conditioned on

@@ -5,19 +5,21 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Pow.NNReal
 public import Linglib.Core.MeasureTheory.Measure.Prod
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.Data.EReal.BigOperators
 
 /-!
 # Geometric means under a measure on a finite type
 
 The geometric mean of a function `f` under a measure `μ` on a finite type is the product of the
-values of `f`, each to the power of the mass of its atom. Under a probability measure it is the
+values of `f`, each to the power of the mass of its atom. It is multiplicative and monotone in `f`,
+a monotone monoid homomorphism. Under a probability measure it is the
 exponential of the expected logarithm of `f`, so it is the value itself when `f` is constant on
 the atoms of positive mass, and evaluation at a point under a point mass. Geometric means under two
 measures commute, and the mean of the exponential of minus a function is the exponential of minus
@@ -26,6 +28,7 @@ its integral.
 ## Main definitions
 
 * `MeasureTheory.Measure.geomMean`: the geometric mean `∏ a, f a ^ μ.real {a}`.
+* `MeasureTheory.Measure.geomMeanHom`: the geometric mean as a monotone monoid homomorphism.
 
 ## Main results
 
@@ -63,6 +66,15 @@ theorem geomMean_rpow (μ : Measure α) (f : α → ℝ≥0∞) {r : ℝ} (hr : 
 
 theorem geomMean_mono (h : ∀ a, f a ≤ g a) : μ.geomMean f ≤ μ.geomMean g :=
   Finset.prod_le_prod fun a _ ↦ ENNReal.rpow_le_rpow (h a) measureReal_nonneg
+
+/-- The geometric mean under `μ` as a monotone monoid homomorphism. -/
+noncomputable def geomMeanHom (μ : Measure α) : (α → ℝ≥0∞) →*o ℝ≥0∞ where
+  toFun := μ.geomMean
+  map_one' := by simp [geomMean]
+  map_mul' := geomMean_mul μ
+  monotone' _ _ h := geomMean_mono h
+
+@[simp] theorem coe_geomMeanHom (μ : Measure α) : ⇑μ.geomMeanHom = μ.geomMean := rfl
 
 theorem geomMean_congr (h : ∀ a, μ {a} ≠ 0 → f a = g a) : μ.geomMean f = μ.geomMean g :=
   Finset.prod_congr rfl fun a _ ↦ by
@@ -140,8 +152,9 @@ variable [MeasurableSingletonClass α]
 
 @[simp] theorem geomMean_const (μ : Measure α) [IsProbabilityMeasure μ] (c : ℝ≥0∞) :
     μ.geomMean (fun _ ↦ c) = c := by
-  rw [geomMean, ← ENNReal.rpow_sum_of_nonneg c fun _ _ ↦ measureReal_nonneg,
-    sum_measureReal_singleton, Finset.coe_univ, probReal_univ, ENNReal.rpow_one]
+  rw [← ENNReal.log_eq_iff, log_geomMean, ← EReal.sum_mul_of_nonneg fun _ _ ↦ by positivity,
+    ← EReal.coe_finsetSum, sum_measureReal_singleton]
+  simp
 
 /-- The geometric mean under a probability measure of a function constant on the atoms of
 positive mass is that constant. -/

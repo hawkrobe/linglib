@@ -110,16 +110,9 @@ probability. -/
 theorem policy_apply_singleton_ne_zero_iff [MeasurableSingletonClass A] {β : ℝ} (hβ : 0 < β)
     (o : O) (x : A) : a.policy β o {x} ≠ 0 ↔ a.Feasible o x := by
   classical
-  have htop (y : A) : (β : EReal) * (if a.Feasible o y then (a.value o y : EReal) else ⊥) ≠ ⊤ := by
-    split_ifs
-    · rw [← EReal.coe_mul]; exact EReal.coe_ne_top _
-    · rw [EReal.coe_mul_bot_of_pos hβ]; exact bot_ne_top
-  refine ⟨fun h ↦ by_contra fun hx ↦ h ?_, fun hx ↦ ?_⟩
-  · refine Kernel.softmax_apply_singleton_eq_zero ?_
-    simp only [hx, ite_false, EReal.coe_mul_bot_of_pos hβ]
-  · refine Kernel.softmax_apply_singleton_ne_zero ?_ htop
-    simp only [hx, ite_true, ← EReal.coe_mul]
-    exact EReal.coe_ne_bot _
+  rw [policy, Ne, Kernel.softmax_apply_singleton_eq_zero_iff]
+  · split_ifs with hx <;> simp [hx, EReal.mul_eq_bot, hβ, hβ.not_gt]
+  · intro y; split_ifs <;> simp [EReal.mul_ne_top, hβ.le]
 
 /-- The policy of an unconstrained agent is the softmax of its scaled values. -/
 theorem policy_eq_softmax [a.IsUnconstrained] :

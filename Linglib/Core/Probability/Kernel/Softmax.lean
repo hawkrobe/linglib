@@ -82,10 +82,14 @@ instance (score : α → β → EReal) : IsFiniteKernel (softmax score) :=
 instance (score : α → β → EReal) (a : α) : IsZeroOrProbabilityMeasure (softmax score a) :=
   inferInstanceAs (IsZeroOrProbabilityMeasure (ofWeights _ a))
 
+theorem isProbabilityMeasure_softmax {w : α} (h0 : ∃ u, score w u ≠ ⊥)
+    (htop : ∀ u, score w u ≠ ⊤) : IsProbabilityMeasure (softmax score w) :=
+  isProbabilityMeasure_ofWeights (h0.imp fun _ hu ↦ mt EReal.exp_eq_zero_iff.mp hu)
+    fun u ↦ mt EReal.exp_eq_top_iff.mp (htop u)
+
 theorem isMarkovKernel_softmax (h0 : ∀ w, ∃ u, score w u ≠ ⊥)
     (htop : ∀ w u, score w u ≠ ⊤) : IsMarkovKernel (softmax score) :=
-  isMarkovKernel_ofWeights (fun w ↦ (h0 w).imp fun _ hu ↦ mt EReal.exp_eq_zero_iff.mp hu)
-    fun w u ↦ mt EReal.exp_eq_top_iff.mp (htop w u)
+  ⟨fun w ↦ isProbabilityMeasure_softmax (h0 w) (htop w)⟩
 
 /-- Normalizing powers of weights, each scaled by the exponential of a real offset, is the softmax
 of the scaled logarithms of the weights plus the offsets. -/
@@ -129,6 +133,12 @@ theorem softmax_apply_singleton_ne_zero {w : α} {u : β} (h : score w u ≠ ⊥
     (htop : ∀ u', score w u' ≠ ⊤) : softmax score w {u} ≠ 0 :=
   ofWeights_apply_singleton_ne_zero (mt EReal.exp_eq_zero_iff.mp h)
     fun u' ↦ mt EReal.exp_eq_top_iff.mp (htop u')
+
+/-- When no score in the row is `⊤`, a point gets no mass exactly when its score is `⊥`. -/
+theorem softmax_apply_singleton_eq_zero_iff {w : α} (htop : ∀ u, score w u ≠ ⊤) {u : β} :
+    softmax score w {u} = 0 ↔ score w u = ⊥ :=
+  ⟨fun h ↦ by_contra fun hu ↦ softmax_apply_singleton_ne_zero hu htop h,
+    softmax_apply_singleton_eq_zero⟩
 
 theorem softmax_apply_eq_of_add {w₁ w₂ : α} {k : ℝ} (h : ∀ u, score w₂ u = score w₁ u + k) :
     softmax score w₂ = softmax score w₁ :=
@@ -294,8 +304,7 @@ theorem softmax_eq_tilted (htop : ∀ u, score w u ≠ ⊤) (h0 : ∃ u, score w
   set S : Set β := {u | score w u ≠ ⊥}
   have := isProbabilityMeasure_uniformOn S.toFinite h0
   have hw (u : β) : EReal.exp (score w u) ≠ ⊤ := mt EReal.exp_eq_top_iff.mp (htop u)
-  have : IsProbabilityMeasure (softmax score w) :=
-    isProbabilityMeasure_ofWeights (h0.imp fun _ hu ↦ mt EReal.exp_eq_zero_iff.mp hu) hw
+  have : IsProbabilityMeasure (softmax score w) := isProbabilityMeasure_softmax h0 htop
   have he (u : β) : (EReal.exp (score w u)).toReal =
       S.indicator (fun u ↦ Real.exp (score w u).toReal) u := by
     by_cases hu : score w u = ⊥
