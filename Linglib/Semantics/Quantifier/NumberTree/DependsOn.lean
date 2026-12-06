@@ -62,6 +62,11 @@ theorem not_constantOnRow_iff {n : ℕ} :
   intro a b a' b' h h'
   rw [show a = n - b by omega, show a' = n - b' by omega, key b (by omega), key b' (by omega)]
 
+theorem not_constantOnRow_all_iff {n : ℕ} : ¬ NumberTree.all.ConstantOnRow n ↔ n ≠ 0 := by
+  refine not_constantOnRow_iff.trans
+    ⟨fun ⟨_, _, h, _⟩ ↦ by omega, fun hn ↦ ⟨0, n - 1, by omega, ?_⟩⟩
+  simp [NumberTree.all]
+
 theorem not_constantBelow_iff {n : ℕ} :
     ¬ q.ConstantBelow n ↔
       ∃ a b, a + b + 1 ≤ n ∧ (¬ (q (a + 1) b ↔ q a b) ∨ ¬ (q a (b + 1) ↔ q a b)) := by

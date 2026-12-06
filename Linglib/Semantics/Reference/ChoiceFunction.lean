@@ -10,12 +10,13 @@ A choice function sends every nonempty set to one of its members; its value at t
 unconstrained. Analyses of the exceptional scope of indefinites let an indefinite denote the pick
 of a choice function from its restrictor and scope where the function variable is closed, and
 give the function further arguments (a world, a situation, the value of a bound variable), which
-makes it a family `S → ChoiceFunction E`. The values of a choice function at distinct sets are
-independent (`ChoiceFunction.skolem`), so closing the variable existentially over a nonempty
-restrictor gives the existential reading, and closing it above a binder gives the reading with
-the existential below the binder when the restrictors differ with the bound variable. At an
-empty restrictor existential closure holds whenever anything satisfies the scope
-(`ChoiceFunction.exists_apply_iff`).
+makes it a family `S → ChoiceFunction E`. The picks of the choice functions from a nonempty set
+are its members, and so are the picks at one index of any set of families that contains the
+constant ones, so closing the variable over a nonempty restrictor quantifies over the
+restrictor; the picks from the empty set are all the individuals, so existential closure there
+holds whenever anything satisfies the scope. The values of a choice function at distinct sets are
+independent, so closing the variable above a binder gives the reading with the existential below
+the binder when the restrictors differ with the bound variable.
 
 ## Implementation notes
 
@@ -96,6 +97,26 @@ theorem exists_apply_empty_eq (x : E) : ∃ f : ChoiceFunction E, f ∅ = x := b
   exact ⟨⟨fun B ↦ if B = ∅ then x else epsilon B, fun B hB ↦ by
     rw [ite_eq_right hB.ne_empty]; exact epsilon.apply_mem hB⟩, ite_eq_left rfl⟩
 
+/-- The picks of the choice functions from a nonempty set are its members. -/
+theorem range_apply_of_nonempty (hA : A.Nonempty) :
+    Set.range (fun f : ChoiceFunction E ↦ f A) = A :=
+  (Set.range_subset_iff.2 fun f ↦ f.apply_mem hA).antisymm fun _ hx ↦ exists_apply_eq hx
+
+/-- The picks from the empty set are all the individuals. -/
+theorem range_apply_empty : Set.range (fun f : ChoiceFunction E ↦ f ∅) = Set.univ :=
+  Set.eq_univ_of_forall exists_apply_empty_eq
+
+/-- The picks from a nonempty set, at one index, of the families of choice functions in a set that
+contains the constant families are the set's members. -/
+theorem image_pi_apply_of_nonempty {Γ : Set (S → ChoiceFunction E)} (hΓ : ∀ f, (fun _ ↦ f) ∈ Γ)
+    (s : S) (hA : A.Nonempty) : (fun F : S → ChoiceFunction E ↦ F s A) '' Γ = A :=
+  (Set.image_subset_iff.2 fun F _ ↦ (F s).apply_mem hA).antisymm <|
+    (range_apply_of_nonempty hA).symm.subset.trans <| Set.range_subset_iff.2 fun f ↦ ⟨_, hΓ f, rfl⟩
+
+theorem range_pi_apply_of_nonempty (s : S) (hA : A.Nonempty) :
+    Set.range (fun F : S → ChoiceFunction E ↦ F s A) = A := by
+  rw [← Set.image_univ, image_pi_apply_of_nonempty (fun _ ↦ trivial) s hA]
+
 /-- A choice function can take prescribed values on a family of sets, as long as the values at
 the nonempty ones are members. -/
 theorem exists_eqOn {T : Set (Set E)} (g : Set E → E) (hg : ∀ A ∈ T, A.Nonempty → g A ∈ A) :
@@ -114,22 +135,21 @@ section One
 
 /-- Existential closure over a nonempty restrictor is existential quantification over it. -/
 theorem exists_apply_iff_of_nonempty (hA : A.Nonempty) (p : E → Prop) :
-    (∃ f : ChoiceFunction E, p (f A)) ↔ ∃ x ∈ A, p x :=
-  ⟨fun ⟨f, h⟩ ↦ ⟨_, f.apply_mem hA, h⟩, fun ⟨_, hx, h⟩ ↦
-    let ⟨f, hf⟩ := exists_apply_eq hx; ⟨f, hf ▸ h⟩⟩
+    (∃ f : ChoiceFunction E, p (f A)) ↔ ∃ x ∈ A, p x := by
+  rw [← Set.exists_range_iff, range_apply_of_nonempty hA]
 
 /-- Universal closure over a nonempty restrictor is universal quantification over it. -/
 theorem forall_apply_iff_of_nonempty (hA : A.Nonempty) (p : E → Prop) :
-    (∀ f : ChoiceFunction E, p (f A)) ↔ ∀ x ∈ A, p x :=
-  ⟨fun h _ hx ↦ let ⟨f, hf⟩ := exists_apply_eq hx; hf ▸ h f, fun h f ↦ h _ (f.apply_mem hA)⟩
+    (∀ f : ChoiceFunction E, p (f A)) ↔ ∀ x ∈ A, p x := by
+  rw [← Set.forall_mem_range, range_apply_of_nonempty hA]
 
 variable {p : E → Prop}
 
-theorem exists_apply_empty_iff : (∃ f : ChoiceFunction E, p (f ∅)) ↔ ∃ x, p x :=
-  ⟨fun ⟨_, h⟩ ↦ ⟨_, h⟩, fun ⟨x, h⟩ ↦ let ⟨f, hf⟩ := exists_apply_empty_eq x; ⟨f, hf ▸ h⟩⟩
+theorem exists_apply_empty_iff : (∃ f : ChoiceFunction E, p (f ∅)) ↔ ∃ x, p x := by
+  simp [← Set.exists_range_iff, range_apply_empty]
 
-theorem forall_apply_empty_iff : (∀ f : ChoiceFunction E, p (f ∅)) ↔ ∀ x, p x :=
-  ⟨fun h x ↦ let ⟨f, hf⟩ := exists_apply_empty_eq x; hf ▸ h f, fun h _ ↦ h _⟩
+theorem forall_apply_empty_iff : (∀ f : ChoiceFunction E, p (f ∅)) ↔ ∀ x, p x := by
+  simp [← Set.forall_mem_range, range_apply_empty]
 
 /-- Existential closure with no assumption on the restrictor: over the empty set it holds as soon
 as anything satisfies the scope. -/
@@ -215,7 +235,7 @@ theorem exists_pi_apply_iff {N : S → Set E} (hN : ∀ s, (N s).Nonempty) (p : 
 restrictor. -/
 theorem forall_pi_apply_iff {N : S → Set E} (hN : ∀ s, (N s).Nonempty) (p : S → E → Prop) :
     (∀ F : S → ChoiceFunction E, ∀ s, p s (F s (N s))) ↔ ∀ s, ∀ x ∈ N s, p s x :=
-  ⟨fun h s _ hx ↦ let ⟨f, hf⟩ := exists_apply_eq hx; hf ▸ h (fun _ ↦ f) s,
-    fun h F s ↦ h s _ ((F s).apply_mem (hN s))⟩
+  forall_comm.trans <| forall_congr' fun s ↦ by
+    rw [← Set.forall_mem_range, range_pi_apply_of_nonempty s (hN s)]
 
 end ChoiceFunction

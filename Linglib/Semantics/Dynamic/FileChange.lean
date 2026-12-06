@@ -15,12 +15,15 @@ where `F` entails an update that removes no point of `F` (`File.Entails`). For a
 content at the definite's own card, the condition is that the file lies below the content's file
 (`FCP.admits_definite_ofFile_atomAt`). Negation is `PartialUpdate.neg` at the difference of
 files, the negation of [heim-1983] where the update adds no card, and the cards introduced under
-it are forgotten (`FCP.dom_eq_of_mem_neg`).
+it are forgotten (`FCP.dom_eq_of_mem_neg`). So a pronoun after a negated indefinite, as in a
+bathroom sentence, finds no card.
 
 The update by a file, negation and the conditional descend in the information order, and an
 indefinite or a definite does when its content does (`PartialUpdate.IsEliminative`). Under such
 an update no card is removed, no point is added, and a file false in a world stays false in it,
-since `File.dom` is antitone and `File.sat` and `File.worlds` are monotone.
+since `File.dom` is antitone and `File.sat` and `File.worlds` are monotone. So a pronoun cannot
+precede its antecedent in a conjunction: the pronoun needs the card in the file, and the
+indefinite after it needs the card to be new.
 
 ## References
 
@@ -141,12 +144,23 @@ theorem _root_.DynamicSemantics.PartialUpdate.IsEliminative.definite (h : φ.IsE
     (x : V) : (definite x φ).IsEliminative :=
   fun F F' hF' ↦ let ⟨_, _, h'⟩ := mem_definite.mp hF'; h F F' h'
 
+/-- An eliminative update removes no card, so after it an indefinite at a card of its input is not
+felicitous. -/
+theorem _root_.DynamicSemantics.PartialUpdate.IsEliminative.not_admits_indefinite
+    (h : φ.IsEliminative) (hx : x ∈ F.dom) (hF' : F' ∈ φ F) : ¬ (indefinite x ψ).Admits F' :=
+  fun hi ↦ (admits_indefinite.1 hi).1 (File.dom_anti (h F F' hF') hx)
+
 /-! ### Negation and the conditional -/
 
 /-- Negation adds no card. -/
 theorem dom_eq_of_mem_neg (h : F' ∈ PartialUpdate.neg φ F) : F'.dom = F.dom := by
   obtain ⟨_, -, rfl⟩ := PartialUpdate.mem_neg.mp h
   rfl
+
+/-- Negation adds no card, so after it a definite at a card its input lacks is not felicitous. -/
+theorem not_admits_definite_of_mem_neg (hx : x ∉ F.dom) (h : F' ∈ PartialUpdate.neg φ F) :
+    ¬ (definite x ψ).Admits F' :=
+  fun hd ↦ hx (dom_eq_of_mem_neg h ▸ (admits_definite.1 hd).1)
 
 theorem isEliminative_neg (φ : FCP W V M) : (PartialUpdate.neg φ).IsEliminative := fun F _ h ↦ by
   obtain ⟨G, -, rfl⟩ := PartialUpdate.mem_neg.mp h
