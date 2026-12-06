@@ -17,13 +17,16 @@ and *or*, Strong Kleene *but* and universally projecting determiners, the presup
 filtered after the antecedent, in a bathroom disjunction and in a donkey sentence, and projects
 when the pronoun comes first or follows a disjunct that asserts its antecedent.
 
-A sentence is judged true where it is true under every choice function and false where it is false
-under every one. The judgment of a donkey sentence is the Strong Kleene universal, over its
-restrictor, of the supervaluation of its scope over each witness set: true on the universal
-reading, false where the existential reading fails, and undefined in between. Restricting the
-witness set to the local context of its indefinite gives the subordination constraint: after
-*every tourist bought a ticket*, a pronoun under a second quantifier is defined exactly where that
-quantifier's restrictor lies within the tourists.
+A sentence is judged true where it is true under every admissible choice function and false where it
+is false under every one. A choice function may vary only with the variables that its witness set
+varies with. The judgment of a donkey sentence, whose witness set varies with the bound variable, is
+the Strong Kleene universal, over its restrictor, of the supervaluation of its scope over each
+witness set: true on the universal reading, false where the existential reading fails, and undefined
+in between. Under a quantifier that the witness set is constant in, one pick serves every value of
+the bound variable, so *there is a phone-book; everyone is using it* is false where no phone-book is
+used by everyone. Restricting the witness set to the local context of its indefinite gives the
+subordination constraint: after *every tourist bought a ticket*, a pronoun under a second quantifier
+is defined exactly where that quantifier's restrictor lies within the tourists.
 
 File change semantics instead lets a pronoun use a card that an indefinite has added to the file.
 Negation adds no card, and conjunction, *and* or *but*, updates from left to right. So the pronoun
@@ -33,13 +36,16 @@ every point here.
 
 ## Implementation notes
 
-A point of evaluation `S` is a world, or a world with an assignment once binders are present, and
-a binder is the family `b : α → S` of points at which its variable takes each value. The
-constraint on indexing fixes the witness set of an indefinite's index and the expressivity
-constraint leaves its choice function free, so the definitions take a witness set and a choice
-function rather than an index, and a judgment over the admissible parameters at an index is a
-supervaluation over choice functions. The sentences judged here are defined under every choice
-function, so their judgment is the supervaluation of their truth.
+A point of evaluation `S` is a world, or a world with an assignment once binders are present, and a
+binder is the family `b : α → S` of points at which its variable takes each value. The constraint on
+choice-function variation is stated on pairs of a world and an assignment, where the binder of a
+variable is its update. The constraint on indexing fixes the witness set of an indefinite's index
+and the expressivity constraint leaves its choice function free among those that vary only with the
+witness set, so the definitions take a witness set and a choice function rather than an index, and a
+judgment over the admissible parameters at an index is a supervaluation over those choice functions.
+They include the constant ones, so a sentence that evaluates its pronoun at one point is judged as
+over all choice functions. The sentences judged here are defined under every choice function, so
+their judgment is the supervaluation of their truth.
 
 *But* is Strong Kleene conjunction, so either conjunct may filter the presupposition of the
 other.
@@ -48,12 +54,6 @@ An example is acceptable where its sentence is defined at every point whatever t
 that is, where the pronoun's presupposition is filtered. The paper gives no denotation for *if*,
 and its generalization is silent on a pronoun without an antecedent, so the conditional examples
 and the marble example are not derived.
-
-## TODO
-
-* The constraint on choice-function variation, which bars a choice function from varying with a
-  binder that its witness set is constant in, and the expressivity constraint weakened to match
-  are not formalized: `IsExpressive` and the judgment quantify over unrestricted families.
 
 ## References
 
@@ -194,8 +194,6 @@ theorem universalProjection_clause_eq_undefined_iff :
       ¬ ∀ y, p y = .true → (G (b y)).Nonempty := by
   simp
 
-/-- *Every tourist who bought a ticket has already used it*: the indefinite in the restrictor
-filters the presupposition of the pronoun in the scope, whatever the determiner. -/
 theorem universalProjection_antecedent_clause_ne_undefined :
     Det.universalProjection Q (fun y ↦ p y ⊓ antecedent G (b y)) (fun y ↦ clause G f VP (b y)) ≠
       .undefined := by
@@ -228,8 +226,8 @@ theorem meetMiddle_every_antecedent_clause_ne_undefined :
 /-! ### Existential and universal readings
 
 Quantifying universally over the choice function gives the universal reading of a donkey
-sentence, and quantifying existentially the existential one. The choice function varies with the
-point of evaluation, so each value of a bound variable gets its own pick. -/
+sentence, and quantifying existentially the existential one. A choice function that varies with
+the point of evaluation gives each value of a bound variable its own pick. -/
 
 theorem forall_donkey_eq_true_iff [Nonempty E] :
     (∀ f : S → ChoiceFunction E, Det.universalProjection Det.every
@@ -254,79 +252,120 @@ theorem exists_donkey_eq_true_iff [Nonempty E] :
         fun hs ↦ ⟨.epsilon, fun h ↦ (hs h).elim⟩
   exact ⟨F, fun y hy hG ↦ hF (b y) (h y hy hG)⟩
 
-/-! ### Indices -/
+/-! ### Indices
 
-/-- The expressivity constraint: every witness set and choice function is named by an index. -/
-def IsExpressive (G : ι → S → Set E) (f : ι → S → ChoiceFunction E) : Prop :=
-  Function.Surjective fun i ↦ (G i, f i)
+At a world and an assignment, an index gives a witness set and a choice function. One of them is
+constant in a variable where, at every world, it takes one value at any two assignments that differ
+only in that variable. A choice function may vary only with the variables its witness set varies
+with, and the indices name exactly the witness sets and choice functions that meet this
+constraint. -/
 
-/-- The pairs of a witness set and a choice function index themselves expressively. -/
-example : IsExpressive (ι := (S → Set E) × (S → ChoiceFunction E)) Prod.fst Prod.snd :=
-  fun x ↦ ⟨x, rfl⟩
+section Indices
+
+variable {W V : Type*}
+
+/-- A witness set or a choice function is constant in the variable `a` where, at every world, its
+value does not depend on the value of `a`. -/
+def ConstantIn {β : Type*} (a : V) (X : W × (V → α) → β) : Prop :=
+  ∀ w, DependsOn (fun g ↦ X (w, g)) {a}ᶜ
+
+/-- The constraint on choice-function variation: the choice function is constant in every variable
+that its witness set is constant in. -/
+def VariesOnlyWith (f : W × (V → α) → ChoiceFunction E) (G : W × (V → α) → Set E) : Prop :=
+  ∀ a, ConstantIn a G → ConstantIn a f
+
+/-- The expressivity constraint: the indices name exactly the witness sets and choice functions that
+meet the constraint on choice-function variation. -/
+def IsExpressive (G : ι → W × (V → α) → Set E) (f : ι → W × (V → α) → ChoiceFunction E) : Prop :=
+  Set.range (fun i ↦ (G i, f i)) = {Gf | VariesOnlyWith Gf.2 Gf.1}
+
+/-- The pairs that meet the constraint on choice-function variation index themselves
+expressively. -/
+example : IsExpressive (ι := {Gf : (W × (V → α) → Set E) × (W × (V → α) → ChoiceFunction E) //
+    VariesOnlyWith Gf.2 Gf.1}) (·.1.1) (·.1.2) :=
+  Subtype.range_coe_subtype
+
+theorem ConstantIn.apply_update [DecidableEq V] {β : Type*} {a : V} {X : W × (V → α) → β}
+    (hX : ConstantIn a X) (w : W) (g : V → α) (y : α) : X (w, Function.update g a y) = X (w, g) :=
+  hX w fun _ hk ↦ Function.update_of_ne (Set.mem_compl_singleton_iff.1 hk) _ _
+
+theorem constantIn_const {β : Type*} (a : V) (c : β) : ConstantIn a fun _ : W × (V → α) ↦ c :=
+  fun _ _ _ _ ↦ rfl
+
+theorem variesOnlyWith_const (c : ChoiceFunction E) (G : W × (V → α) → Set E) :
+    VariesOnlyWith (fun _ ↦ c) G :=
+  fun a _ ↦ constantIn_const a c
 
 theorem image_isExpressive
-    (h : ∃ (G : ι → S → Set E) (f : ι → S → ChoiceFunction E), IsExpressive G f) (i : ι)
-    (W : S → Set E) :
-    (fun Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) ↦ Gf.2 i) ''
-      {Gf | IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W} = Set.univ := by
+    (h : ∃ (G : ι → W × (V → α) → Set E) (f : ι → W × (V → α) → ChoiceFunction E),
+      IsExpressive G f) (i : ι) (H : W × (V → α) → Set E) :
+    (fun Gf : (ι → W × (V → α) → Set E) × (ι → W × (V → α) → ChoiceFunction E) ↦ Gf.2 i) ''
+      {Gf | IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = H} = {γ | VariesOnlyWith γ H} := by
   classical
-  refine Set.eq_univ_of_forall fun γ ↦ ?_
-  obtain ⟨G, f, hGf⟩ := h
-  obtain ⟨j, hj⟩ := hGf (W, γ)
-  obtain ⟨hG, hf⟩ : G j = W ∧ f j = γ := Prod.mk.inj hj
-  have hi : Equiv.swap i j i = j := Equiv.swap_apply_left i j
-  exact ⟨(G ∘ Equiv.swap i j, f ∘ Equiv.swap i j),
-    ⟨hGf.comp (Equiv.swap i j).surjective, by simp [hi, hG]⟩, by simp [hi, hf]⟩
+  ext γ
+  constructor
+  · rintro ⟨⟨G, f⟩, ⟨hGf, rfl⟩, rfl⟩
+    have : (G i, f i) ∈ Set.range fun j ↦ (G j, f j) := ⟨i, rfl⟩
+    rw [hGf] at this
+    exact this
+  · intro hγ
+    obtain ⟨G, f, hGf⟩ := h
+    obtain ⟨j, hj⟩ : (H, γ) ∈ Set.range fun j ↦ (G j, f j) := by rw [hGf]; exact hγ
+    obtain ⟨hG, hf⟩ : G j = H ∧ f j = γ := Prod.mk.inj hj
+    have hi : Equiv.swap i j i = j := Equiv.swap_apply_left i j
+    exact ⟨(G ∘ Equiv.swap i j, f ∘ Equiv.swap i j),
+      ⟨((Equiv.swap i j).surjective.range_comp fun k ↦ (G k, f k)).trans hGf, by simp [hi, hG]⟩,
+      by simp [hi, hf]⟩
+
+theorem supervaluationOn_isExpressive
+    (h : ∃ (G : ι → W × (V → α) → Set E) (f : ι → W × (V → α) → ChoiceFunction E),
+      IsExpressive G f) (i : ι) (H : W × (V → α) → Set E)
+    (φ : (W × (V → α) → ChoiceFunction E) → Prop) :
+    supervaluationOn {Gf : (ι → W × (V → α) → Set E) × (ι → W × (V → α) → ChoiceFunction E) |
+        IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = H} (fun Gf ↦ φ (Gf.2 i)) =
+      supervaluationOn {γ | VariesOnlyWith γ H} φ := by
+  rw [← image_isExpressive h i H, supervaluationOn_image]
+  rfl
+
+end Indices
 
 /-! ### The judgment
 
 A sentence is judged true where it is true under every admissible witness set and choice function,
 and false where it is false under every one. At an index whose witness set the constraint on
-indexing fixes, the admissible choice functions are all of them. A conjunction or a bathroom
-disjunction is then judged with its pronoun's clause replaced by the supervaluation of the
-predicate over the witness set: true where every witness satisfies it, false where none does, and
-undefined where only some do. A donkey sentence is judged by the Strong Kleene universal of these
+indexing fixes, the admissible choice functions vary only with the witness set, and the constant
+ones are among them. A conjunction or a bathroom disjunction is then judged with its pronoun's
+clause replaced by the supervaluation of the predicate over the witness set: true where every
+witness satisfies it, false where none does, and undefined where only some do. Where the choice
+function is free, a donkey sentence is judged by the Strong Kleene universal of these
 supervaluations over its restrictor, which is false as soon as one of them is. -/
 
-theorem supervaluationOn_isExpressive
-    (h : ∃ (G : ι → S → Set E) (f : ι → S → ChoiceFunction E), IsExpressive G f) (i : ι)
-    (W : S → Set E) (φ : (S → ChoiceFunction E) → Prop) :
-    supervaluationOn {Gf : (ι → S → Set E) × (ι → S → ChoiceFunction E) |
-        IsExpressive Gf.1 Gf.2 ∧ Gf.1 i = W} (fun Gf ↦ φ (Gf.2 i)) =
-      supervaluationOn Set.univ φ := by
-  rw [← image_isExpressive h i W, supervaluationOn_image]
-  rfl
+variable {Γ : Set (S → ChoiceFunction E)}
 
-theorem supervaluationOn_clause (hG : (G s).Nonempty) :
-    supervaluationOn Set.univ (fun f ↦ clause G f VP s = .true) =
-      supervaluationOn (G s) (VP s) := calc
-  _ = supervaluationOn Set.univ (VP s ∘ fun F : S → ChoiceFunction E ↦ F s (G s)) :=
+theorem supervaluationOn_clause (hΓ : ∀ c, (fun _ ↦ c) ∈ Γ) (hG : (G s).Nonempty) :
+    supervaluationOn Γ (fun f ↦ clause G f VP s = .true) = supervaluationOn (G s) (VP s) := calc
+  _ = supervaluationOn Γ (VP s ∘ fun F : S → ChoiceFunction E ↦ F s (G s)) :=
     supervaluationOn_congr fun f _ ↦ by simp [hG]
-  _ = _ := by
-    rw [← supervaluationOn_image, Set.image_univ, ChoiceFunction.range_pi_apply_of_nonempty s hG]
+  _ = _ := by rw [← supervaluationOn_image, ChoiceFunction.image_pi_apply_of_nonempty hΓ s hG]
 
-theorem supervaluationOn_meetMiddle [Nonempty E] :
-    supervaluationOn Set.univ
-        (fun f ↦ meetMiddle (antecedent G s) (clause G f VP s) = .true) =
+theorem supervaluationOn_meetMiddle [Nonempty E] (hΓ : ∀ c, (fun _ ↦ c) ∈ Γ) :
+    supervaluationOn Γ (fun f ↦ meetMiddle (antecedent G s) (clause G f VP s) = .true) =
       meetMiddle (antecedent G s) (supervaluationOn (G s) (VP s)) := by
   by_cases hG : (G s).Nonempty
-  · simp only [antecedent_eq_true_iff.2 hG, meetMiddle_true_left, supervaluationOn_clause hG]
+  · simp only [antecedent_eq_true_iff.2 hG, meetMiddle_true_left, supervaluationOn_clause hΓ hG]
   · simp only [antecedent_eq_false_iff.2 hG, meetMiddle_false_left, supervaluationOn_eq_false_iff]
-    simp
+    exact ⟨⟨_, hΓ .epsilon⟩, by simp⟩
 
-theorem supervaluationOn_joinMiddle :
-    supervaluationOn Set.univ
-        (fun f ↦ joinMiddle (antecedent G s)ᶜ (clause G f VP s) = .true) =
+theorem supervaluationOn_joinMiddle (hΓ : ∀ c, (fun _ ↦ c) ∈ Γ) :
+    supervaluationOn Γ (fun f ↦ joinMiddle (antecedent G s)ᶜ (clause G f VP s) = .true) =
       joinMiddle (antecedent G s)ᶜ (supervaluationOn (G s) (VP s)) := by
   by_cases hG : (G s).Nonempty
   · simp only [compl_eq_false_iff.2 (antecedent_eq_true_iff.2 hG), joinMiddle_false_left,
-      supervaluationOn_clause hG]
+      supervaluationOn_clause hΓ hG]
   · simp only [compl_eq_true_iff.2 (antecedent_eq_false_iff.2 hG), joinMiddle_true_left,
       supervaluationOn_eq_true_iff]
     simp
 
-/-- *Every tourist who bought a ticket has already used it*, judged: the Strong Kleene universal,
-over the tourists, of the supervaluation of *used* over each tourist's tickets. -/
 theorem supervaluationOn_donkey [Nonempty E] :
     supervaluationOn Set.univ (fun f ↦ Det.universalProjection Det.every
         (fun y ↦ p y ⊓ antecedent G (b y)) (fun y ↦ clause G f VP (b y)) = .true) =
@@ -348,6 +387,98 @@ theorem supervaluationOn_donkey_eq_undefined_iff [Nonempty E] :
         ¬ ∀ y, p y = .true → ∀ x ∈ G (b y), VP (b y) x := by
   rw [supervaluationOn_eq_undefined_iff, ← exists_donkey_eq_true_iff, ← forall_donkey_eq_true_iff]
   simp
+
+/-! ### Variation of the choice function
+
+The constraint on choice-function variation matters only under a binder. Where the witness set
+varies with the bound variable, the admissible choice functions pick independently for each of its
+values, and a donkey sentence is judged as when the choice function is free. Where the witness set
+is constant in the bound variable, the choice function is too, so one pick serves every value. -/
+
+section Variation
+
+open Function
+
+variable {W V : Type*} [DecidableEq V] {G : W × (V → α) → Set E} {VP : W × (V → α) → E → Prop}
+  {w : W} {g : V → α} {a : V}
+
+/-- *Every person who has access to a computer uses it*, judged: the witness set varies with the
+person, so the choice function may too, and the sentence is judged by the Strong Kleene universal,
+over the people, of the supervaluation of *uses* over each person's computers. -/
+theorem supervaluationOn_variesOnlyWith_donkey [Nonempty E] (hG : ¬ ConstantIn a G) :
+    supervaluationOn {f | VariesOnlyWith f G} (fun f ↦ Det.universalProjection Det.every
+        (fun y ↦ p y ⊓ antecedent G (w, update g a y))
+        (fun y ↦ clause G f VP (w, update g a y)) = .true) =
+      forallStrong fun y : {y // p y = .true} ↦
+        supervaluationOn (G (w, update g a y)) (VP (w, update g a y)) := by
+  refine Eq.trans ?_ (supervaluationOn_donkey (b := fun y ↦ (w, update g a y)))
+  let π (f : W × (V → α) → ChoiceFunction E) (y : α) : ChoiceFunction E := f (w, update g a y)
+  let D (φ : α → ChoiceFunction E) : Prop := Det.universalProjection Det.every
+    (fun y ↦ p y ⊓ antecedent G (w, update g a y))
+    (fun y ↦ clause G (fun _ ↦ φ y) VP (w, update g a y)) = .true
+  have h₁ : π '' {f | VariesOnlyWith f G} = Set.univ := Set.eq_univ_of_forall fun φ ↦ by
+    refine ⟨fun q ↦ φ (q.2 a), fun a' ha' ↦ ?_, funext fun y ↦ by simp [π]⟩
+    obtain rfl | hne := eq_or_ne a' a
+    · exact absurd ha' hG
+    · exact fun _ _ _ h ↦ congrArg φ (h a (Set.mem_compl_singleton_iff.2 hne.symm))
+  have h₂ : π '' Set.univ = Set.univ :=
+    Set.eq_univ_of_univ_subset (h₁ ▸ Set.image_mono (Set.subset_univ _))
+  exact ((supervaluationOn_image π D).symm.trans (by rw [h₁, h₂])).trans
+    (supervaluationOn_image π D)
+
+/-- *There is a phone-book. Everyone is using it.*, judged: the witness set is constant in the
+binder, so the choice function is too, and the sentence is true where everyone uses every
+phone-book and false where there is none or no phone-book is used by everyone. -/
+theorem supervaluationOn_variesOnlyWith_everyone [Nonempty E] (hG : ConstantIn a G) :
+    supervaluationOn {f | VariesOnlyWith f G} (fun f ↦ meetMiddle (antecedent G (w, g))
+        (Det.universalProjection Det.every p fun y ↦ clause G f VP (w, update g a y)) = .true) =
+      meetMiddle (antecedent G (w, g))
+        (supervaluationOn (G (w, g)) fun x ↦ ∀ y, p y = .true → VP (w, update g a y) x) := by
+  by_cases hA : (G (w, g)).Nonempty
+  · rw [antecedent_eq_true_iff.2 hA, meetMiddle_true_left]
+    simp only [meetMiddle_true_left]
+    calc _ = supervaluationOn {f | VariesOnlyWith f G}
+          ((fun x ↦ ∀ y, p y = .true → VP (w, update g a y) x) ∘ fun f ↦ f (w, g) (G (w, g))) :=
+          supervaluationOn_congr fun f hf ↦ by
+            classical
+            simp [Det.universalProjection_eq_true_iff, Det.every, Set.subset_def,
+              (hf a hG).apply_update, hG.apply_update, hA]
+      _ = _ := by
+        rw [← supervaluationOn_image,
+          ChoiceFunction.image_pi_apply_of_nonempty (fun c ↦ variesOnlyWith_const c G) _ hA]
+  · simp only [antecedent_eq_false_iff.2 hA, meetMiddle_false_left, supervaluationOn_eq_false_iff]
+    exact ⟨⟨_, variesOnlyWith_const .epsilon G⟩, by simp⟩
+
+theorem supervaluationOn_everyone [Nonempty E] (hG : ConstantIn a G) :
+    supervaluationOn Set.univ (fun f ↦ meetMiddle (antecedent G (w, g))
+        (Det.universalProjection Det.every p fun y ↦ clause G f VP (w, update g a y)) = .true) =
+      meetMiddle (antecedent G (w, g)) (forallStrong fun y : {y // p y = .true} ↦
+        supervaluationOn (G (w, g)) (VP (w, update g a y))) := by
+  by_cases hA : (G (w, g)).Nonempty
+  · have ha : ∀ y, antecedent G (w, update g a y) = .true := fun y ↦
+      antecedent_eq_true_iff.2 (by rwa [hG.apply_update])
+    have := supervaluationOn_donkey (p := p) (G := G) (VP := VP) (b := fun y ↦ (w, update g a y))
+    simp only [ha, inf_true, hG.apply_update] at this
+    rw [antecedent_eq_true_iff.2 hA]
+    simpa only [meetMiddle_true_left] using this
+  · simp only [antecedent_eq_false_iff.2 hA, meetMiddle_false_left, supervaluationOn_eq_false_iff]
+    exact ⟨Set.univ_nonempty, by simp⟩
+
+theorem supervaluationOn_everyone_eq_false_and_undefined (g : Unit → Bool) :
+    let G : Unit × (Unit → Bool) → Set Bool := fun _ ↦ Set.univ
+    let VP : Unit × (Unit → Bool) → Bool → Prop := fun q x ↦ x = q.2 ()
+    supervaluationOn {f | VariesOnlyWith f G} (fun f ↦ meetMiddle (antecedent G ((), g))
+        (Det.universalProjection Det.every (fun _ ↦ .true) fun y ↦
+          clause G f VP ((), update g () y)) = .true) = .false ∧
+      supervaluationOn Set.univ (fun f ↦ meetMiddle (antecedent G ((), g))
+        (Det.universalProjection Det.every (fun _ ↦ .true) fun y ↦
+          clause G f VP ((), update g () y)) = .true) = .undefined := by
+  intro G VP
+  rw [supervaluationOn_variesOnlyWith_everyone (constantIn_const () _),
+    supervaluationOn_everyone (constantIn_const () _)]
+  simp [VP, antecedent, supervaluationOn_eq_false_iff, supervaluationOn_eq_undefined_iff]
+
+end Variation
 
 /-! ### The subordination constraint
 

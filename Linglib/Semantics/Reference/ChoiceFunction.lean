@@ -11,7 +11,8 @@ unconstrained. Analyses of the exceptional scope of indefinites let an indefinit
 of a choice function from its restrictor and scope where the function variable is closed, and
 give the function further arguments (a world, a situation, the value of a bound variable), which
 makes it a family `S → ChoiceFunction E`. The picks of the choice functions from a nonempty set
-are its members, so closing the variable over a nonempty restrictor quantifies over the
+are its members, and so are the picks at one index of any set of families that contains the
+constant ones, so closing the variable over a nonempty restrictor quantifies over the
 restrictor; the picks from the empty set are all the individuals, so existential closure there
 holds whenever anything satisfies the scope. The values of a choice function at distinct sets are
 independent, so closing the variable above a binder gives the reading with the existential below
@@ -105,13 +106,16 @@ theorem range_apply_of_nonempty (hA : A.Nonempty) :
 theorem range_apply_empty : Set.range (fun f : ChoiceFunction E ↦ f ∅) = Set.univ :=
   Set.eq_univ_of_forall exists_apply_empty_eq
 
-/-- The picks from a nonempty set of a family of choice functions at one index are the set's
-members. -/
+/-- The picks from a nonempty set, at one index, of the families of choice functions in a set that
+contains the constant families are the set's members. -/
+theorem image_pi_apply_of_nonempty {Γ : Set (S → ChoiceFunction E)} (hΓ : ∀ f, (fun _ ↦ f) ∈ Γ)
+    (s : S) (hA : A.Nonempty) : (fun F : S → ChoiceFunction E ↦ F s A) '' Γ = A :=
+  (Set.image_subset_iff.2 fun F _ ↦ (F s).apply_mem hA).antisymm <|
+    (range_apply_of_nonempty hA).symm.subset.trans <| Set.range_subset_iff.2 fun f ↦ ⟨_, hΓ f, rfl⟩
+
 theorem range_pi_apply_of_nonempty (s : S) (hA : A.Nonempty) :
     Set.range (fun F : S → ChoiceFunction E ↦ F s A) = A := by
-  have : Nonempty E := ⟨hA.some⟩
-  have h := (surjective_eval (β := fun _ : S ↦ ChoiceFunction E) s).range_comp (· A)
-  exact h.trans (range_apply_of_nonempty hA)
+  rw [← Set.image_univ, image_pi_apply_of_nonempty (fun _ ↦ trivial) s hA]
 
 /-- A choice function can take prescribed values on a family of sets, as long as the values at
 the nonempty ones are members. -/
