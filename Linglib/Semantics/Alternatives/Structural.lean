@@ -66,13 +66,17 @@ variable {C W : Type*}
 the subtrees of `φ`, so that a complex constituent of `φ` can replace a simpler one
 elsewhere in it. -/
 def substitutionSource (lex : Finset (Tree C W)) (φ : Tree C W) : Set (Tree C W) :=
-  ↑lex ∪ {t | t ∈ φ.subtrees}
+  ↑lex ∪ {t | RoseTree.IsSubtree t φ}
 
+theorem mem_substitutionSource {lex : Finset (Tree C W)} {φ t : Tree C W} :
+    t ∈ substitutionSource lex φ ↔ t ∈ lex ∨ RoseTree.IsSubtree t φ := Iff.rfl
+
+/-- A property holds of the substitution source when it holds of the lexicon and of the listed
+subtrees of the host, which decides it. -/
 theorem forall_mem_substitutionSource {lex : Finset (Tree C W)} {φ : Tree C W}
     {P : Tree C W → Prop} :
     (∀ t ∈ substitutionSource lex φ, P t) ↔ (∀ t ∈ lex, P t) ∧ ∀ t ∈ φ.subtrees, P t := by
-  simp only [substitutionSource, Set.mem_union, Finset.mem_coe, Set.mem_ofPred_eq, or_imp,
-    forall_and]
+  simp only [mem_substitutionSource, ← RoseTree.mem_subtrees, or_imp, forall_and]
 
 /-- A structural operation on a parse tree substitutes it by a same-category item of the source,
 deletes one of its children, or contracts it to one of its same-category children, the last two
@@ -238,15 +242,10 @@ end Licensed
 /-- If neither the host nor any source item has a phrase (a node or adjunction structure) of
 category `c`, no structural alternative has one. -/
 theorem phrase_preservation (source : Set (Tree C W)) (c : C)
-    (h_source : ∀ s ∈ source, ∀ t ∈ s.subtrees, ¬ (t.value.IsPhrase ∧ Tree.cat t = c))
-    {φ ψ : Tree C W} (h_φ : ∀ t ∈ φ.subtrees, ¬ (t.value.IsPhrase ∧ Tree.cat t = c))
-    (h_reach : atMostAsComplex source ψ φ) :
-    ∀ t ∈ ψ.subtrees, ¬ (t.value.IsPhrase ∧ Tree.cat t = c) := by
-  have key {t : Tree C W} : t.Licensed (fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = c)) ↔
-      ∀ s ∈ t.subtrees, ¬ (s.value.IsPhrase ∧ Tree.cat s = c) :=
-    RoseTree.licensed_iff_forall_mem_subtrees
-  exact key.1 (licensed_of_atMostAsComplex (fun s hs ↦ key.2 (h_source s hs))
-    (fun _ _ _ _ ↦ id) (fun _ _ _ _ _ _ ↦ id) (key.2 h_φ) h_reach)
+    (h_source : ∀ s ∈ source, s.Licensed fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = c))
+    {φ ψ : Tree C W} (h_φ : φ.Licensed fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = c))
+    (h_reach : atMostAsComplex source ψ φ) : ψ.Licensed fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = c) :=
+  licensed_of_atMostAsComplex h_source (fun _ _ _ _ ↦ id) (fun _ _ _ _ _ _ ↦ id) h_φ h_reach
 
 /-- Over a source of terminals, at most as complex a tree has no more nodes: the plain notion of
 complexity bounds size, where a source holding the tree itself does not. -/
