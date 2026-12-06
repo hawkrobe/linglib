@@ -2,7 +2,7 @@ module
 
 public import Linglib.Data.Examples.Hofmann2025
 public import Linglib.Semantics.Dynamic.ICDRT
-public import Linglib.Semantics.Dynamic.RegisterStructure
+public import Linglib.Semantics.Dynamic.RegisterStructure.Basic
 
 /-!
 # Hofmann (2025): Anaphoric Accessibility with Flat Update
