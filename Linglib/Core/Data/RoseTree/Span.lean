@@ -7,6 +7,7 @@ module
 
 public import Linglib.Core.Data.RoseTree.Positions
 public import Mathlib.Order.Interval.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.List
 
 /-!
 # Spans of subtrees in the frontier
@@ -155,11 +156,6 @@ theorem getElem?_leafList_leafIndex {a : α} (h : t[p]? = some (leaf a)) :
     t.leafList[t.leafIndex p]? = some a := by
   obtain ⟨pre, post, hlen, hy, -⟩ := exists_leafList_eq h
   simp [hy, ← hlen]
-
-theorem IsSubtree.leafList_isInfix (h : IsSubtree s t) : s.leafList <:+: t.leafList :=
-  let ⟨_, hp⟩ := isSubtree_iff_exists_getElem?.1 h
-  let ⟨pre, post, _, hy, _⟩ := exists_leafList_eq hp
-  ⟨pre, post, hy.symm⟩
 
 @[simp] theorem leafIndex_map {β : Type*} (f : α → β) (t : RoseTree α) (p : GornAddress) :
     (t.map f).leafIndex p = t.leafIndex p := by

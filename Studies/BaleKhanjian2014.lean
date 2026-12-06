@@ -244,7 +244,7 @@ def numeralIndefinite (n : NumberHead) : Tree Cat Morpheme :=
 determiner phrase, and neither the singular nor the lexicon has one (p. 16). -/
 theorem pluralIndefinite_not_mem_structuralAlternatives :
     pluralIndefinite ∉ structuralAlternatives lexicon singularIndefinite := fun h ↦
-  (by decide : ¬ ∀ s ∈ pluralIndefinite.subtrees, ¬ (s.value.IsPhrase ∧ Tree.cat s = .D))
+  (by decide : ¬ pluralIndefinite.Licensed fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = .D))
     (phrase_preservation _ .D (forall_mem_substitutionSource.2 ⟨by decide, by decide⟩)
       (by decide) h)
 

@@ -390,7 +390,7 @@ theorem notMem_formalAlternatives_run :
       formalAlternatives runSource (clause .john (tense goForARun)) := by
   constructor <;>
     simp [clause, conj, tense, neg, goForARun, smoke, ranAndDidntSmoke,
-      FoxKatzir2011.contextualSource, Tree.substitutionSource,
+      FoxKatzir2011.contextualSource, Tree.substitutionSource, ← RoseTree.mem_subtrees,
       mem_formalAlternatives_node]
 
 /-- The VP *the committee pass `q` of my students* of (55). -/
@@ -423,7 +423,7 @@ theorem formalAlternatives_pass :
         (subset_formalAlternatives _ (by decide)) (.cons (self_mem_formalAlternatives _) .nil))),
       rfl⟩)) .nil), rfl⟩)), ?_⟩
   simp [tense, neg, pass, FoxKatzir2011.contextualSource, Tree.substitutionSource,
-    mem_formalAlternatives_node]
+    ← RoseTree.mem_subtrees, mem_formalAlternatives_node]
 
 end Derivations
 

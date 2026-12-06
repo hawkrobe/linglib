@@ -104,12 +104,12 @@ theorem some_all_equalComplexity :
 
 -- (25a)
 theorem source_lacks_conjP : ∀ t ∈ substitutionSource lexicon someSentence,
-    ∀ s ∈ t.subtrees, ¬ (s.value.IsPhrase ∧ Tree.cat s = Cat.Conj) :=
+    t.Licensed fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = Cat.Conj) :=
   forall_mem_substitutionSource.2 ⟨by decide, by decide⟩
 
 theorem someButNotAll_not_mem_alternatives :
     someButNotAllSentence ∉ structuralAlternatives lexicon someSentence := fun h ↦
-  (by decide : ¬ ∀ s ∈ someButNotAllSentence.subtrees, ¬ (s.value.IsPhrase ∧ Tree.cat s = Cat.Conj))
+  (by decide : ¬ someButNotAllSentence.Licensed fun l _ ↦ ¬ (l.IsPhrase ∧ l.cat = Cat.Conj))
     (phrase_preservation _ Cat.Conj source_lacks_conjP (by decide) h)
 
 /-- The alternatives of (21) are the structural alternatives that are weakly assertable. -/
@@ -217,7 +217,7 @@ def tallTallMan : Tree Cat Word := .node .N [.terminal .Adj .tall, tallMan]
 theorem tallTallMan_mem_alternatives : tallTallMan ∈ structuralAlternatives lexicon tallMan :=
   Relation.ReflTransGen.single (RoseTree.Rewrites.set _ ⟨1, by simp⟩
     (.here (StructuralOp.subst (ψ := tallMan) rfl
-      (Set.mem_union_right _ (by simp [tallMan, RoseTree.subtrees_node])))))
+      (Set.mem_union_right _ (RoseTree.IsSubtree.refl tallMan)))))
 
 
 /-- *a little bit more than warm*, an adjective phrase. -/
