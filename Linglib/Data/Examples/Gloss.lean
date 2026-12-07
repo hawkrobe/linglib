@@ -32,8 +32,8 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
   without separators, as printed and decapitalized.
 * `GlossedWord.labels`, `GlossedWord.lexicalGloss?`, `GlossedWord.lexicalMorph?`: the word's
   category labels, and its first lexical gloss with the morpheme it glosses.
-* `Datum.glossedWord?`, `Datum.glossStream`: the glossed word of a row printed as a given form,
-  and the row's words as a stream of tokens.
+* `Datum.glossedWord?`, `Datum.glossStream`, `Datum.morphStream`: the glossed word of a row
+  printed as a given form, and the row's words and its morphemes as streams.
 
 ## Implementation notes
 
@@ -226,6 +226,12 @@ end GlossedWord
 /-- The glossed word of the row printed as `w`, the first if there are several. -/
 def Datum.glossedWord? (e : Datum) (w : String) : Option GlossedWord :=
   ((e.glossedTokens.map (·.1)).zip e.glossedWords).lookup w
+
+/-- The row's morphemes as a stream, decapitalized, a word that is not valid counting as one
+morpheme: the stream in which an affix or a clitic of a language file occurs. -/
+def Datum.morphStream (e : Datum) : List (List Char) :=
+  e.glossedWords.flatMap fun w ↦
+    if w.IsValid then w.morphs.map (·.map Gloss.toLower) else [w.wordform]
 
 /-- The row's gloss-line stream: each glossed word's form, split at its internal spaces, the
 stream that declared forms are matched against. -/

@@ -188,10 +188,24 @@ theorem isDefective_transpose_exponence_iff {l : Language} {s : Sentence} :
     (exponence l).transpose.IsDefective s ↔ s ≠ .jMu := by
   revert l s; decide
 
-/-- The particles a row marks as pronouncing a head. -/
-def marked (e : Datum) (h : Head) : Finset Coordinator :=
-  (e.spans.filterMap fun p ↦ (Examples.label? p).bind fun k ↦
-    if k.head = h then (Examples.lexeme? p).map (·.coordinator) else none).toFinset
+/-- The forms of the two particles of a test language, each with whether it is the J particle
+and with the coordinator of the language file. -/
+def particles (l : Language) : List (String × Bool × Coordinator) :=
+  [((exponent l .j).morph.form, true, exponent l .j),
+    ((exponent l (.mu 0)).morph.form, false, exponent l (.mu 0))]
+
+/-- The particles of a row's language that the row prints, in order: the occurrences of their
+forms among the morphemes of the row. -/
+def printedParticles (e : Datum) : List (Bool × Coordinator) :=
+  [Language.georgian, .hungarian].flatMap fun l ↦
+    if e.language = l.glottocode then Gloss.occurrences (particles l) e.morphStream else []
+
+/-- The particles a row prints as pronouncing a head: its J particles for J, and its first and
+its second μ particle for the μ of the first and of the second conjunct. -/
+def marked (e : Datum) : Head → Finset Coordinator
+  | .j => ((printedParticles e).filterMap fun p ↦ if p.1 then some p.2 else none).toFinset
+  | .mu i =>
+    (((printedParticles e).filterMap fun p ↦ if p.1 then none else some p.2)[i.val]?).toFinset
 
 /-- A word is written as a coordinator when it is the coordinator's form, if that is a free word,
 and when it ends in the form after other morphs, if it is bound. -/
@@ -213,6 +227,19 @@ theorem exists_example_realizing (l : Language) (s : Sentence) :
     ∃ e ∈ Examples.all, e.language = l.glottocode ∧
       ∀ h, marked e h = (exponence l).realize h s := by
   revert l s; decide
+
+-- the particles a row prints are the lexemes its spans name, in order
+theorem printedParticles_eq_spans :
+    ∀ e ∈ Examples.all, (printedParticles e).map (·.2) =
+      (e.spans.filterMap Examples.lexeme?).map (·.coordinator) := by
+  decide
+
+-- a printed particle is the J particle exactly where the gloss line glosses its morpheme J
+theorem printedParticles_eq_glossed :
+    ∀ e ∈ Examples.all, (printedParticles e).map (·.1) =
+      (e.glossedWords.flatMap (·.glosses)).filterMap fun g ↦
+        if g = "J".toList then some true else if g = "MU".toList then some false else none := by
+  decide
 
 -- each marked word is written as the particle it names
 theorem printed :
