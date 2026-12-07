@@ -3,9 +3,8 @@
 A page's template carries four placeholders, which `render` fills: `<!--SITE_HEAD-->` (favicon,
 the stylesheet `site.css`), `<!--SITE_HEADER-->` (the logo and the menu with the current page
 marked), `<!--SITE_FOOTER-->` (build date and commit, back-to-top link) and `<!--SITE_SCRIPT-->`
-(back-to-top, and the offer to open an issue about a selected passage or edit its file). A page added to the site
-is added to `MENU`. Light or dark follows the reader's
-system setting.
+(back-to-top, and the offer to open an issue about a selected passage or edit its file). A page
+added to the site is added to `MENU`. Light or dark follows the reader's system setting.
 `scripts/SITE.md` says what a page may add to this chrome.
 """
 
