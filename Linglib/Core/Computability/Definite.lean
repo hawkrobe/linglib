@@ -103,14 +103,12 @@ namespace FreeMonoid
 variable (α : Type*)
 
 /-- The *prefix congruence* of window `k` relates two words with the same prefix of length `k`. -/
-def takeCon (k : ℕ) : Con (FreeMonoid α) where
-  toSetoid := Setoid.ker fun u : FreeMonoid α ↦ u.toList.take k
-  mul' h₁ h₂ := List.take_append_congr h₁ h₂
+def takeCon (k : ℕ) : Con (FreeMonoid α) :=
+  kerCon (List.take k) List.take_append_congr
 
 /-- The *suffix congruence* of window `k` relates two words with the same suffix of length `k`. -/
-def rtakeCon (k : ℕ) : Con (FreeMonoid α) where
-  toSetoid := Setoid.ker fun u : FreeMonoid α ↦ u.toList.rtake k
-  mul' h₁ h₂ := List.rtake_append_congr h₁ h₂
+def rtakeCon (k : ℕ) : Con (FreeMonoid α) :=
+  kerCon (List.rtake · k) List.rtake_append_congr
 
 variable {α} {k : ℕ} {u v : FreeMonoid α}
 
@@ -119,15 +117,10 @@ variable {α} {k : ℕ} {u v : FreeMonoid α}
 @[simp] theorem rtakeCon_iff : rtakeCon α k u v ↔ u.toList.rtake k = v.toList.rtake k := .rfl
 
 instance [Finite α] : Finite (takeCon α k).Quotient :=
-  have : Finite (Set.range fun u : FreeMonoid α ↦ u.toList.take k) :=
-    ((List.finite_range_take k).subset (Set.range_comp_subset_range toList _)).to_subtype
-  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ u.toList.take k).symm
+  finite_quotient_kerCon (List.finite_range_take k)
 
 instance [Finite α] : Finite (rtakeCon α k).Quotient :=
-  have : Finite (Set.range fun u : FreeMonoid α ↦ u.toList.rtake k) :=
-    ((List.finite_range_rtake k).subset
-      (Set.range_comp_subset_range toList fun w ↦ w.rtake k)).to_subtype
-  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ u.toList.rtake k).symm
+  finite_quotient_kerCon (List.finite_range_rtake k)
 
 /-- The prefix congruences refine one another as the window grows. -/
 theorem takeCon_antitone : Antitone (takeCon α) := fun _ _ hk _ _ e ↦
@@ -175,8 +168,7 @@ lemma isReverseDefinite_iff_mem_take : L.IsReverseDefinite k ↔ ∀ w, w ∈ L 
 
 /-- The `k`-definite languages are those the suffix congruence of window `k` saturates. -/
 theorem isDefinite_iff_mem_languages : L.IsDefinite k ↔ L ∈ (rtakeCon α k).languages :=
-  Con.mem_languages_iff_forall.trans
-    ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
+  FreeMonoid.mem_languages_kerCon.symm
 
 alias ⟨IsDefinite.mem_languages, IsDefinite.of_mem_languages⟩ :=
   isDefinite_iff_mem_languages
@@ -184,8 +176,7 @@ alias ⟨IsDefinite.mem_languages, IsDefinite.of_mem_languages⟩ :=
 /-- The reverse `k`-definite languages are those the prefix congruence of window `k` saturates. -/
 theorem isReverseDefinite_iff_mem_languages :
     L.IsReverseDefinite k ↔ L ∈ (takeCon α k).languages :=
-  Con.mem_languages_iff_forall.trans
-    ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
+  FreeMonoid.mem_languages_kerCon.symm
 
 alias ⟨IsReverseDefinite.mem_languages, IsReverseDefinite.of_mem_languages⟩ :=
   isReverseDefinite_iff_mem_languages

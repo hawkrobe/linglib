@@ -65,20 +65,15 @@ word shorter than `k` is alone in its class, which is what makes the classes gro
 
 variable (α : Type*) in
 /-- The *`k`-test congruence* relates two words with the same `k`-test vector. -/
-def kTestCon (k : ℕ) : Con (FreeMonoid α) where
-  toSetoid := Setoid.ker fun u : FreeMonoid α ↦ u.toList.kTestVector k
-  mul' h₁ h₂ := List.kTestVector_append_congr h₁ h₂
+def kTestCon (k : ℕ) : Con (FreeMonoid α) :=
+  FreeMonoid.kerCon (List.kTestVector k) List.kTestVector_append_congr
 
 @[simp] theorem kTestCon_iff {α : Type*} {k : ℕ} {u v : FreeMonoid α} :
     kTestCon α k u v ↔ u.toList.kTestVector k = v.toList.kTestVector k :=
   .rfl
 
-/-- The `k`-test congruences refine one another as `k` grows. -/
 instance {α : Type*} [Finite α] {k : ℕ} : Finite (kTestCon α k).Quotient :=
-  have : Finite (Set.range fun u : FreeMonoid α ↦ u.toList.kTestVector k) :=
-    ((List.finite_range_kTestVector k).subset
-      (Set.range_comp_subset_range FreeMonoid.toList _)).to_subtype
-  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ u.toList.kTestVector k).symm
+  FreeMonoid.finite_quotient_kerCon (List.finite_range_kTestVector k)
 
 theorem isAperiodic_kTestCon {α : Type*} {k : ℕ} : Monoid.IsAperiodic (kTestCon α k).Quotient :=
   fun x ↦ ⟨k, by
@@ -89,6 +84,7 @@ theorem isAperiodic_kTestCon {α : Type*} {k : ℕ} : Monoid.IsAperiodic (kTestC
       refine (Con.eq _).2 (kTestCon_iff.2 ?_)
       simpa [FreeMonoid.toList_pow] using List.kTestVector_flatten_replicate_succ k w.toList⟩
 
+/-- The `k`-test congruences refine one another as `k` grows. -/
 theorem kTestCon_antitone {α : Type*} : Antitone (kTestCon α) := fun _ _ hk _ _ e ↦
   List.kTestVector_eq_kTestVector_of_le e hk
 
@@ -105,8 +101,7 @@ def IsLocallyTestable (L : Language α) (k : ℕ) : Prop :=
 /-- The locally `k`-testable languages are those the `k`-test congruence saturates. -/
 theorem isLocallyTestable_iff_mem_languages :
     L.IsLocallyTestable k ↔ L ∈ (kTestCon α k).languages :=
-  Con.mem_languages_iff_forall.trans
-    ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
+  FreeMonoid.mem_languages_kerCon.symm
 
 alias ⟨IsLocallyTestable.mem_languages, IsLocallyTestable.of_mem_languages⟩ :=
   isLocallyTestable_iff_mem_languages
