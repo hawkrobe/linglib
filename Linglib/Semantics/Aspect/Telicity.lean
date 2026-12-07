@@ -24,8 +24,8 @@ originates are in `Semantics/Aspect/Incremental.lean`.
 Temporal precedence is a parameter of the telicity notions. The proofs use only that parts of an
 event neither precede nor follow it, `NoPartPrecedes`, which follows from Krifka's axiom that
 overlapping events do not precede each other (`noPartPrecedes_of_overlap`) and holds of any
-temporal precedence on a part structure of events
-(`IsTemporalPrecedence.noPartPrecedes`). A final part is an
+temporal precedence on a part structure of events (`IsTemporalPrecedence.noPartPrecedes`) and of
+precedence by the run times of a monotone trace (`noPartPrecedes_precedes`). A final part is an
 initial part under the converse precedence, so results about final parts are transported, and
 an initial part is a minimal part in the order of precedence, which is why precedence is a strict
 order.
@@ -147,26 +147,24 @@ theorem _root_.IsTemporalPrecedence.noPartPrecedes [SemilatticeSup β] (r : β �
     [IsTemporalPrecedence β r] : NoPartPrecedes r :=
   noPartPrecedes_of_overlap fun _ _ ↦ IsTemporalPrecedence.not_of_overlap
 
-/-- Quantized predicates are telic under a temporal precedence on the part structure of
-events. -/
-theorem _root_.IsTemporalPrecedence.isTelic_of_qua [SemilatticeSup β] (r : β → β → Prop)
-    [IsTemporalPrecedence β r] {s : Set β} (hP : QUA s) : IsTelic r s :=
-  Aspect.isTelic_of_qua (IsTemporalPrecedence.noPartPrecedes r) hP
+/-- Under a monotone trace, parts of an event neither precede nor follow it by run times. -/
+theorem noPartPrecedes_precedes [PartialOrder β] {T : Type*} [Preorder T]
+    {τ : β → NonemptyInterval T} (hτ : Monotone τ) : NoPartPrecedes (Precedes τ) := fun a b hp ↦
+  ⟨fun hle ↦ hp.not_ge ((NonemptyInterval.le_def.1 (hτ hle)).1.trans (τ a).fst_le_snd),
+    fun hle ↦ hp.not_ge ((τ b).fst_le_snd.trans (NonemptyInterval.le_def.1 (hτ hle)).2)⟩
 
 /-- A predicate is telic if the parts of its events that it also applies to have the run times of
 those events: such a part runs as long as the event, so it neither precedes nor follows a part of
 it. -/
 theorem isTelic_of_runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]
     {τ : β → NonemptyInterval T} (hτ : Monotone τ) {s : Set β}
-    (h : ∀ ⦃e e'⦄, e ∈ s → e' ∈ s → e' ≤ e → τ e' = τ e) : IsTelic (Precedes τ) s := by
-  refine isTelic_iff.mpr fun e e' he he' hle e'' h'' ↦ ⟨fun hp ↦ ?_, fun hp ↦ ?_⟩ <;>
+    (h : ∀ ⦃e e'⦄, e ∈ s → e' ∈ s → e' ≤ e → τ e' = τ e) : IsTelic (Precedes τ) s :=
+  isTelic_iff.mpr fun e e' he he' hle e'' h'' ↦ by
     have hτe : τ e' = τ e := h he he' hle
-  · change (τ e'').snd < (τ e').fst at hp
-    rw [hτe] at hp
-    exact hp.not_ge ((NonemptyInterval.le_def.1 (hτ h'')).1.trans (τ e'').fst_le_snd)
-  · change (τ e').snd < (τ e'').fst at hp
-    rw [hτe] at hp
-    exact hp.not_ge ((τ e'').fst_le_snd.trans (NonemptyInterval.le_def.1 (hτ h'')).2)
+    exact ⟨fun hp ↦ (noPartPrecedes_precedes hτ
+        (show Precedes τ e'' e by rwa [precedes_iff, ← hτe])).not_le h'',
+      fun hp ↦ (noPartPrecedes_precedes hτ
+        (show Precedes τ e e'' by rwa [precedes_iff, ← hτe])).not_ge h''⟩
 
 /-- A predicate that fixes the run time is telic. -/
 theorem isTelic_runTime_eq [PartialOrder β] {T : Type*} [LinearOrder T]

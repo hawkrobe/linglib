@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
-public import Linglib.Core.Order.IntervalOrder
+public import Linglib.Core.Order.IntervalOrder.Representation
 public import Linglib.Phonology.Autosegmental.Hull
 
 /-!

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Core.Order.IntervalOrder.Representation
 public import Linglib.Semantics.Events.Basic
 public import Linglib.Semantics.Mereology.Overlap
 public import Mathlib.Order.Hom.Lattice
@@ -81,29 +82,24 @@ theorem not_of_overlap (h : Overlap a b) : ¬ r a b := fun hr ↦
 variable (r) in
 /-- The trace of a temporal precedence sends each event to the interval between its start and its
 end, in the line of the starts and ends of events, and preserves sums. -/
-noncomputable def trace :
-    SupHom E (NonemptyInterval (Antisymmetrization (Endpoint r) (· ≤ ·))) where
+noncomputable def trace : SupHom E (NonemptyInterval (Line r)) where
   toFun := toInterval r
   map_sup' a b := by
     refine NonemptyInterval.toProd_injective (Prod.ext ?_ ?_)
-    · refine (le_antisymm (le_inf ?_ ?_) (inf_le_iff.2 ?_)).trans
-        (NonemptyInterval.fst_sup _ _).symm
-      · exact fst_toInterval_le_iff.2 fun x hx ↦ (sup_right_iff.1 hx).1
-      · exact fst_toInterval_le_iff.2 fun x hx ↦ (sup_right_iff.1 hx).2
-      · exact (le_total (toInterval r a).fst (toInterval r b).fst).imp
-          (fun h ↦ fst_toInterval_le_iff.2 fun x hx ↦
-            sup_right_iff.2 ⟨hx, fst_toInterval_le_iff.1 h x hx⟩)
-          (fun h ↦ fst_toInterval_le_iff.2 fun x hx ↦
-            sup_right_iff.2 ⟨fst_toInterval_le_iff.1 h x hx, hx⟩)
-    · refine (le_antisymm (le_sup_iff.2 ?_) (sup_le ?_ ?_)).trans
-        (NonemptyInterval.snd_sup _ _).symm
-      · exact (le_total (toInterval r a).snd (toInterval r b).snd).symm.imp
-          (fun h ↦ snd_toInterval_le_iff.2 fun y hy ↦
-            sup_left_iff.2 ⟨hy, snd_toInterval_le_iff.1 h y hy⟩)
-          (fun h ↦ snd_toInterval_le_iff.2 fun y hy ↦
-            sup_left_iff.2 ⟨snd_toInterval_le_iff.1 h y hy, hy⟩)
-      · exact snd_toInterval_le_iff.2 fun y hy ↦ (sup_left_iff.1 hy).1
-      · exact snd_toInterval_le_iff.2 fun y hy ↦ (sup_left_iff.1 hy).2
+    · refine (eq_of_forall_le_iff fun c ↦ ?_).trans (NonemptyInterval.fst_sup _ _).symm
+      rw [le_inf_iff]
+      induction c using Line.ind with
+      | fst d => exact ⟨fun h ↦ ⟨fun x hx ↦ (sup_right_iff.1 (h x hx)).1,
+          fun x hx ↦ (sup_right_iff.1 (h x hx)).2⟩,
+          fun h x hx ↦ sup_right_iff.2 ⟨h.1 x hx, h.2 x hx⟩⟩
+      | snd d => exact sup_right_iff
+    · refine (eq_of_forall_ge_iff fun c ↦ ?_).trans (NonemptyInterval.snd_sup _ _).symm
+      rw [sup_le_iff]
+      induction c using Line.ind with
+      | fst d => exact sup_left_iff
+      | snd d => exact ⟨fun h ↦ ⟨fun y hy ↦ (sup_left_iff.1 (h y hy)).1,
+          fun y hy ↦ (sup_left_iff.1 (h y hy)).2⟩,
+          fun h y hy ↦ sup_left_iff.2 ⟨h.1 y hy, h.2 y hy⟩⟩
 
 @[simp]
 theorem trace_apply (a : E) : trace r a = toInterval r a := rfl

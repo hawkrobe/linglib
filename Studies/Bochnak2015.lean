@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.IntervalOrder
+public import Linglib.Core.Order.IntervalOrder.Basic
 public import Linglib.Semantics.Degree.Sorites
 public import Linglib.Semantics.Delineation
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic

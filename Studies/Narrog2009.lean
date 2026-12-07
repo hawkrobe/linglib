@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Data.Statistics.Narrog2009
-public import Linglib.Core.Order.IntervalOrder
+public import Linglib.Core.Order.IntervalOrder.Basic
 
 /-!
 # Narrog (2009): Modality in Japanese
