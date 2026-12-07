@@ -49,9 +49,9 @@ A directional phrase moves Dutch and German verbs of motion to *be* and leaves F
 An example marks its auxiliary and its participle, each with the lexeme it is a form of. The
 auxiliary is the one whose finite form, in the paradigm of the language file, is printed at the
 marked word, and the verb is read through the typed readers of `Examples.Example`. A verb with
-an entry in its language's language file is mapped to it. Where the paper accepts an auxiliary that the language
-file's entry
-does not record for the verb, the verb is at neither end of the hierarchy
+an entry in its language's language file is mapped to it. Where the paper accepts an auxiliary
+that the language file's entry does not record for the verb, the verb is at neither end of the
+hierarchy
 (`position_mem_Ioo_of_not_mem_perfectAuxiliaries`).
 
 ## Implementation notes
