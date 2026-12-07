@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Morphology.Word.Agree
 public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Morphology.Exponence.Select
 public import Mathlib.Order.Comparable
@@ -72,6 +73,11 @@ instance : DecidableRel (Applies : Features × Exp → Features → Prop) :=
 /-- The exponent realizing a bundle, that of the first of the most specific cells it extends. -/
 def realize (p : Paradigm Exp) (x : Features) : Option Exp :=
   RuleSet.realizeMinimal p (fun e ↦ OrderDual.toDual e.1) x
+
+/-- The tokens of a paradigm of forms: each form with the category `cat` and with the features
+`f` beside the agreement features of its cell. -/
+def words (p : Paradigm String) (cat : UD.UPOS) (f : Word.Features) : List Word :=
+  p.map fun c ↦ { form := c.2, cat, features := f.withAgreement c.1 }
 
 /-- The cells of the paradigm, in the order of its entries. -/
 def cells (p : Paradigm Exp) : List Features := p.map (·.1)

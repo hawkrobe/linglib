@@ -64,6 +64,11 @@ structure Verb extends _root_.Verb, _root_.Verb.CaseFrame Case where
 lexical information. -/
 def Verb.ofStem (s : Conjugation.Stem) : Verb := { morphs := [.root s.infinitive], stem := s }
 
+/-- The token of the past participle, which does not agree as part of the perfect. -/
+def Verb.participleWords (v : Verb) : List Word :=
+  [{ form := v.stem.pastParticiple, cat := .VERB
+     features := .of (verbForm := some .Part) (tense := some .Past) }]
+
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
   { v with toVerb := v.toVerb.withPath p }
@@ -471,6 +476,12 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
     ["bin", "bist", "ist", "sind", "seid", "sind"]
   | .have => Agreement.Features.personNumberCells.zip
     ["habe", "hast", "hat", "haben", "habt", "haben"]
+
+/-- The finite tokens of an auxiliary of the perfect in the present indicative, one in each
+person and number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  (auxiliaryPresent a).words .AUX
+    (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres))
 
 /-! ### Roles from case
 

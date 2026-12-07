@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Morphology.Word.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
@@ -106,10 +105,7 @@ def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
 
 /-- The tokens of the past participle of a verb, one in each gender and number. -/
 def Verb.participleWords (v : Verb) : List Word :=
-  v.pastParticiples.map fun c ↦
-    { form := c.2, cat := .VERB
-      features := Word.Features.of (verbForm := some .Part) (tense := some .Past)
-        (number := c.1 .number) (gender := c.1 .gender) }
+  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .Past))
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -304,14 +300,10 @@ def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm S
 /-- The finite tokens of an auxiliary of the perfect, in the present indicative and the present
 conditional, one in each person and number. -/
 def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
-  ((auxiliaryPresent a).map fun c ↦
-    { form := c.2, cat := .AUX
-      features := Word.Features.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres)
-        (person := c.1 .person) (number := c.1 .number) }) ++
-  (auxiliaryConditional a).map fun c ↦
-    { form := c.2, cat := .AUX
-      features := Word.Features.of (verbForm := some .Fin) (mood := some .Cnd) (tense := some .Pres)
-        (person := c.1 .person) (number := c.1 .number) }
+  (auxiliaryPresent a).words .AUX
+      (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres)) ++
+    (auxiliaryConditional a).words .AUX
+      (.of (verbForm := some .Fin) (mood := some .Cnd) (tense := some .Pres))
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
 indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/

@@ -87,6 +87,10 @@ def participleEndings : Agreement.Paradigm Morphology.Morph :=
 def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
   v.pastParticiple.toList.flatMap fun p ↦ participleEndings.map fun c ↦ (c.1, p ++ c.2.form)
 
+/-- The tokens of the past participle of a verb, one in each gender and number. -/
+def Verb.participleWords (v : Verb) : List Word :=
+  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .Past))
+
 end French
 
 namespace French.Verbs
@@ -433,6 +437,12 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
     ["suis", "es", "est", "sommes", "êtes", "sont"]
   | .have => Agreement.Features.personNumberCells.zip
     ["ai", "as", "a", "avons", "avez", "ont"]
+
+/-- The finite tokens of an auxiliary of the perfect in the present indicative, one in each
+person and number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  (auxiliaryPresent a).words .AUX
+    (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres))
 
 /-! ### Attitude verbs
 
