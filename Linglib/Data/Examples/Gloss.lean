@@ -23,8 +23,8 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
   data.
 * `Gloss.split`: a list of characters split at separators.
 * `Gloss.tokens`: the words of a text, decapitalized.
-* `Gloss.occurrences`: what the forms of a lexicon that occur in a stream of words are forms
-  of.
+* `Gloss.occurrencesIdx`, `Gloss.occurrences`: what the forms of a lexicon that occur in a
+  stream of words are forms of, with and without the positions.
 * `Gloss.elements`, `Gloss.IsLabel`: the elements of a morpheme's gloss, an element being a
   category label when written without lower-case letters.
 * `GlossedWord.IsValid`, `GlossedWord.morphs`, `GlossedWord.glosses`, `GlossedWord.form`,
@@ -135,14 +135,23 @@ example : tokens "don't re-do" = ["don't".toList, "re-do".toList] := by decide
 
 /-- The occurrences of a lexicon in a stream of words. The lexicon lists forms, each with what it
 is a form of: an entry of a language file, or an entry with the cell of its paradigm that the
-form fills. Each is returned once for every position at which the words of its form begin, in
+form fills. Each is returned with the position, once for every position at which the words of
+its form begin, in
 the order of the stream and, at one position, of the lexicon, so a form that fills two cells
 occurs twice where it is printed once. A form with no word occurs nowhere. -/
-def occurrences {α : Type*} (lex : List (String × α)) : List (List Char) → List α
-  | [] => []
-  | ts@(_ :: rest) =>
-    ((lex.filter fun p ↦ tokens p.1 ≠ [] ∧ (tokens p.1).isPrefixOf ts).map (·.2)) ++
-      occurrences lex rest
+def occurrencesIdx {α : Type*} (lex : List (String × α)) :
+    List (List Char) → (i : ℕ := 0) → List (α × ℕ)
+  | [], _ => []
+  | ts@(_ :: rest), i =>
+    ((lex.filter fun p ↦ tokens p.1 ≠ [] ∧ (tokens p.1).isPrefixOf ts).map (·.2, i)) ++
+      occurrencesIdx lex rest (i + 1)
+
+/-- The occurrences of a lexicon in a stream of words, without their positions. -/
+def occurrences {α : Type*} (lex : List (String × α)) (ts : List (List Char)) : List α :=
+  (occurrencesIdx lex ts).map (·.1)
+
+example : occurrencesIdx [("too", 1), ("late", 2)] (tokens "Too late, too.") =
+    [(1, 0), (2, 1), (1, 2)] := by decide
 
 example : occurrences [("fyrr en", 1), ("til", 2)] (tokens "svaf fyrr en fimm, til") = [1, 2] := by
   decide

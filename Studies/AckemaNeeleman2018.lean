@@ -814,6 +814,17 @@ def structures (person : Option Person) (number : Option Number) : List Pronoun 
 /-- The pronouns analysed as bare `N_Π`, with no person feature and no number node. -/
 def featureless : List Lexeme := [.men]
 
+/-- The forms of the subject pronouns in the language files, each with its pronoun. -/
+def pronouns : List (String × Lexeme) := [Lexeme.it, .i, .you, .men].map fun l ↦ (l.entry.form, l)
+
+/-- The subject pronouns of an example: the pronouns of its language printed at the words that
+its subject spans mark. -/
+def subjects (x : Example) : List Lexeme :=
+  let found := Gloss.occurrencesIdx (pronouns.filter (·.2.language = x.datum.language))
+    (x.datum.glossedWords.map (·.wordform))
+  (x.datum.spans.filter (Examples.label? · = some .subject)).flatMap fun s ↦
+    (found.filter (·.2 = s.start)).map (·.1)
+
 /-- A subject pronoun can be an expletive when a structure it realizes can be one, and a
 featureless pronoun when the structure with no feature can be empty. -/
 def Examples.Lexeme.CanBeExpletive (l : Lexeme) : Prop :=
@@ -826,22 +837,16 @@ instance : DecidablePred Lexeme.CanBeExpletive := fun l ↦ by
 -- an expletive subject is acceptable iff its pronoun can be an expletive, and default agreement
 -- iff a pronoun with its person and number can be
 theorem acceptable_iff_canBeExpletive :
-    (∀ x : Example, x.phenomenon = some .expletive → x.lexemes .subject ≠ [] ∧
-      ∀ l ∈ x.lexemes .subject, (x.datum.judgment = .acceptable ↔ l.CanBeExpletive)) ∧
+    (∀ x : Example, x.phenomenon = some .expletive → subjects x ≠ [] ∧
+      ∀ l ∈ subjects x, (x.datum.judgment = .acceptable ↔ l.CanBeExpletive)) ∧
     ∀ x : Example, x.phenomenon = some .defaultAgreement →
       ∃ s ∈ x.datum.spans, Examples.label? s = some .agreement ∧ ∃ w ∈ (s.words x.datum).head?,
         (x.datum.judgment = .acceptable ↔ ∃ p ∈ structures (w.features .person)
           (w.features .number), p.CanBeExpletive augNodes) := by
   decide +kernel
 
-theorem lexeme_language :
-    ∀ x : Example, ∀ l ∈ x.lexemes .subject, x.datum.language = l.language := by
-  decide +kernel
-
--- each subject span is printed as its entry is written
-theorem subject_forms :
-    ∀ x : Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
-      (s.words x.datum).map (·.wordform) = Gloss.tokens l.entry.form := by
+-- the pronouns printed at the subject spans are the lexemes the spans name
+theorem subjects_eq_lexemes : ∀ x : Example, subjects x = x.lexemes .subject := by
   decide +kernel
 
 /-! ### Spell-out and Maximal Encoding -/
