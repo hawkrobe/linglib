@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Probability.Distributions.Uniform
 public import Linglib.Core.Data.Finset.Sort
 public import Linglib.Semantics.Degree.CresswellDegree
 public import Linglib.Semantics.MeasurementTheory.Scale
@@ -34,6 +35,8 @@ same set compare by universal degree as they compare directly.
 
 * `Finset.relativeRank_coe`: the relative rank of a member is its rank plus one, over the number
   of members.
+* `Finset.relativeRank_eq_uniformOfFinset_real`: the relative rank is the cumulative distribution
+  function of the uniform measure on the finite set.
 * `universalDegree_lt_iff`: on a comparison class, universal degrees are ordered as the measure
   orders its members.
 * `factorsThrough_universalDegree`, `universalDegree_comp`: universal degrees depend only on the
@@ -54,7 +57,11 @@ counted. The primary scale, the quotient of the restricted quasi-order, is read 
 the values of the measure, which are its degrees in their order.
 
 The relative rank is defined at every point of the order and not only at the members of the set,
-so that a universal degree takes no proof of membership. It is rational and not a nonnegative
+so that a universal degree takes no proof of membership. It is the measure of `Set.Iic d` under
+the uniform measure on the set, and a universal degree is that measure under the uniform measure
+on the classes of the comparison class. The count is the definition and the measure a theorem
+about it, so that a universal degree is computed by counting and carries no measurable structure
+on the scale. It is rational and not a nonnegative
 rational, as mathlib's `Finset.dens` is, since comparisons of universal degrees subtract and
 divide them.
 
@@ -121,6 +128,13 @@ theorem relativeRank_of_forall_ge (hd : d ∈ S) (h : ∀ x ∈ S, d ≤ x) :
 
 theorem relativeRank_Icc {N n : ℕ} (hn : n ∈ Icc 1 N) : relativeRank (Icc 1 N) n = n / N := by
   rw [relativeRank, show (Icc 1 N).filter (· ≤ n) = Icc 1 n by ext k; grind]
+  simp
+
+theorem relativeRank_eq_uniformOfFinset_real [MeasurableSpace D] [MeasurableSingletonClass D]
+    (S : Finset D) (d : D) :
+    (relativeRank S d : ℝ) = (MeasureTheory.Measure.uniformOfFinset S).real (Set.Iic d) := by
+  rw [MeasureTheory.Measure.real, MeasureTheory.Measure.uniformOfFinset_apply,
+    ENNReal.toReal_div, relativeRank]
   simp
 
 end Finset
