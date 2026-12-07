@@ -147,6 +147,9 @@ theorem isPiecewiseTestable_iff_mem_languages :
   Con.mem_languages_iff_forall.trans
     ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
 
+alias ⟨IsPiecewiseTestable.mem_languages, IsPiecewiseTestable.of_mem_languages⟩ :=
+  isPiecewiseTestable_iff_mem_languages
+
 theorem IsPiecewiseTestable.mono {k' : ℕ} (h : L.IsPiecewiseTestable k) (hk : k ≤ k') :
     L.IsPiecewiseTestable k' :=
   isPiecewiseTestable_iff_mem_languages.2 <|
@@ -161,25 +164,6 @@ theorem IsPiecewiseTestable.rightQuotient (h : L.IsPiecewiseTestable k) (u : Lis
     (L.rightQuotient u).IsPiecewiseTestable k :=
   isPiecewiseTestable_iff_mem_languages.2 <|
     Con.rightQuotient_mem_languages (isPiecewiseTestable_iff_mem_languages.1 h) u
-
-protected theorem IsPiecewiseTestable.compl (h : L.IsPiecewiseTestable k) :
-    Lᶜ.IsPiecewiseTestable k :=
-  fun _ _ e ↦ not_congr (h e)
-
-theorem IsPiecewiseTestable.of_compl (h : Lᶜ.IsPiecewiseTestable k) : L.IsPiecewiseTestable k :=
-  compl_compl L ▸ h.compl
-
-@[simp] theorem isPiecewiseTestable_compl :
-    Lᶜ.IsPiecewiseTestable k ↔ L.IsPiecewiseTestable k :=
-  ⟨.of_compl, .compl⟩
-
-theorem IsPiecewiseTestable.inf (hL : L.IsPiecewiseTestable k)
-    (hM : M.IsPiecewiseTestable k) : (L ⊓ M).IsPiecewiseTestable k :=
-  fun _ _ e ↦ and_congr (hL e) (hM e)
-
-theorem IsPiecewiseTestable.sup (hL : L.IsPiecewiseTestable k)
-    (hM : M.IsPiecewiseTestable k) : (L ⊔ M).IsPiecewiseTestable k :=
-  fun _ _ e ↦ or_congr (hL e) (hM e)
 
 theorem IsPiecewiseTestable.iSup {ι : Sort*} {f : ι → Language α}
     (h : ∀ i, (f i).IsPiecewiseTestable k) : (⨆ i, f i).IsPiecewiseTestable k :=

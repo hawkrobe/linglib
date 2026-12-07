@@ -371,12 +371,15 @@ theorem exists_isPiecewiseTestable_onTier (T : α → Prop) [DecidablePred T]
     fun s hs ↦ Set.Finite.induction_on
       (motive := fun s _ ↦ ∃ k, (onTier T (s : Language α)).IsPiecewiseTestable k) s hs
       ⟨0, fun _ _ _ ↦ .rfl⟩ fun {u} _ _ _ ⟨k, hk⟩ ↦ ⟨max (u.length + 1) k,
-        ((isPiecewiseTestable_onTier_singleton T u).mono (le_max_left _ _)).sup
-          (hk.mono (le_max_right _ _))⟩
+        .of_mem_languages <| BooleanSubalgebra.sup_mem
+          ((isPiecewiseTestable_onTier_singleton T u).mono (le_max_left _ _)).mem_languages
+          (hk.mono (le_max_right _ _)).mem_languages⟩
   rcases h with h | h
   · exact fin L h
   · obtain ⟨k, hk⟩ := fin Lᶜ h
-    exact ⟨k, by simpa [map_compl'] using hk.compl⟩
+    exact ⟨k, by
+      simpa [map_compl'] using
+        IsPiecewiseTestable.of_mem_languages (BooleanSubalgebra.compl_mem hk.mem_languages)⟩
 
 /-- Every multitier co/finite language is piecewise testable. -/
 theorem exists_isPiecewiseTestable_of_mem_multitierFiniteOrCofinite
@@ -390,7 +393,9 @@ theorem exists_isPiecewiseTestable_of_mem_multitierFiniteOrCofinite
   | sup _ _ _ _ ih₁ ih₂ =>
     obtain ⟨k, hk⟩ := ih₁
     obtain ⟨k', hk'⟩ := ih₂
-    exact ⟨max k k', (hk.mono (le_max_left _ _)).sup (hk'.mono (le_max_right _ _))⟩
-  | compl _ _ ih => exact ih.imp fun _ ↦ IsPiecewiseTestable.compl
+    exact ⟨max k k', .of_mem_languages <| BooleanSubalgebra.sup_mem
+      (hk.mono (le_max_left _ _)).mem_languages (hk'.mono (le_max_right _ _)).mem_languages⟩
+  | compl _ _ ih =>
+    exact ih.imp fun _ h ↦ .of_mem_languages (BooleanSubalgebra.compl_mem h.mem_languages)
 
 end Language

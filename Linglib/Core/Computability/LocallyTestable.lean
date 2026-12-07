@@ -108,26 +108,12 @@ theorem isLocallyTestable_iff_mem_languages :
   Con.mem_languages_iff_forall.trans
     ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
 
+alias ⟨IsLocallyTestable.mem_languages, IsLocallyTestable.of_mem_languages⟩ :=
+  isLocallyTestable_iff_mem_languages
+
 theorem IsLocallyTestable.mono (h : L.IsLocallyTestable k) (hk : k ≤ k') :
     L.IsLocallyTestable k' :=
   fun _ _ e ↦ h (List.kTestVector_eq_kTestVector_of_le e hk)
-
-protected theorem IsLocallyTestable.compl (h : L.IsLocallyTestable k) : Lᶜ.IsLocallyTestable k :=
-  fun _ _ e ↦ not_congr (h e)
-
-theorem IsLocallyTestable.of_compl (h : Lᶜ.IsLocallyTestable k) : L.IsLocallyTestable k :=
-  compl_compl L ▸ h.compl
-
-@[simp] theorem isLocallyTestable_compl : Lᶜ.IsLocallyTestable k ↔ L.IsLocallyTestable k :=
-  ⟨.of_compl, .compl⟩
-
-theorem IsLocallyTestable.inf (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTestable k) :
-    (L ⊓ M).IsLocallyTestable k :=
-  fun _ _ e ↦ and_congr (hL e) (hM e)
-
-theorem IsLocallyTestable.sup (hL : L.IsLocallyTestable k) (hM : M.IsLocallyTestable k) :
-    (L ⊔ M).IsLocallyTestable k :=
-  fun _ _ e ↦ or_congr (hL e) (hM e)
 
 theorem isLocallyTestable_setOf_factors (k : ℕ) (P : Set (Set (List α))) :
     IsLocallyTestable {w | {f | f <:+: w ∧ f.length = k} ∈ P} k :=

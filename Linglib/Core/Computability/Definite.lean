@@ -26,9 +26,9 @@ A language is *`k`-definite* when membership of a word is decided by its last `k
 words with the same suffix of length `k` are both in the language or both outside it. A *reverse
 `k`-definite* language is decided in the same way by the prefix of length `k`, and a *generalized
 `k`-definite* language by the prefix and the suffix together. For each `k` the languages of each
-kind are closed under the Boolean operations, and they grow with `k`. Over a finite alphabet the
-generalized `k`-definite languages are the Boolean combinations of the `k`-definite and the
-reverse `k`-definite ones.
+kind are those saturated by a congruence of the free monoid, so they form a Boolean algebra, and
+they grow with `k`. Over a finite alphabet the generalized `k`-definite languages are the Boolean
+combinations of the `k`-definite and the reverse `k`-definite ones.
 
 A language is both `k`-definite and reverse `k`-definite exactly when it or its complement has
 only words shorter than `k`. Over a finite alphabet these are, as `k` varies, the finite and the
@@ -178,11 +178,17 @@ theorem isDefinite_iff_mem_languages : L.IsDefinite k ↔ L ∈ (rtakeCon α k).
   Con.mem_languages_iff_forall.trans
     ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
 
+alias ⟨IsDefinite.mem_languages, IsDefinite.of_mem_languages⟩ :=
+  isDefinite_iff_mem_languages
+
 /-- The reverse `k`-definite languages are those the prefix congruence of window `k` saturates. -/
 theorem isReverseDefinite_iff_mem_languages :
     L.IsReverseDefinite k ↔ L ∈ (takeCon α k).languages :=
   Con.mem_languages_iff_forall.trans
     ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
+
+alias ⟨IsReverseDefinite.mem_languages, IsReverseDefinite.of_mem_languages⟩ :=
+  isReverseDefinite_iff_mem_languages
 
 /-- The generalized `k`-definite languages are those the meet of the prefix and the suffix
 congruence of window `k` saturates. -/
@@ -192,6 +198,9 @@ theorem isGeneralizedDefinite_iff_mem_languages :
     ⟨fun h _ _ el er ↦ h (u := .ofList _) (v := .ofList _) (Con.inf_iff_and.2 ⟨el, er⟩),
       fun h _ _ e ↦ h (Con.inf_iff_and.1 e).1 (Con.inf_iff_and.1 e).2⟩ |>.symm
 
+alias ⟨IsGeneralizedDefinite.mem_languages, IsGeneralizedDefinite.of_mem_languages⟩ :=
+  isGeneralizedDefinite_iff_mem_languages
+
 theorem isDefinite_setOf_rtake_mem (k : ℕ) (P : Set (List α)) :
     IsDefinite {w | w.rtake k ∈ P} k :=
   fun _ _ hab ↦ (congrArg (· ∈ P) hab).to_iff
@@ -199,61 +208,6 @@ theorem isDefinite_setOf_rtake_mem (k : ℕ) (P : Set (List α)) :
 theorem isReverseDefinite_setOf_take_mem (k : ℕ) (P : Set (List α)) :
     IsReverseDefinite {w | w.take k ∈ P} k :=
   fun _ _ hab ↦ (congrArg (· ∈ P) hab).to_iff
-
-/-! ### Boolean operations -/
-
-protected theorem IsDefinite.compl (h : L.IsDefinite k) : Lᶜ.IsDefinite k :=
-  fun _ _ e ↦ not_congr (h e)
-
-theorem IsDefinite.of_compl (h : Lᶜ.IsDefinite k) : L.IsDefinite k :=
-  compl_compl L ▸ h.compl
-
-@[simp] theorem isDefinite_compl : Lᶜ.IsDefinite k ↔ L.IsDefinite k :=
-  ⟨.of_compl, .compl⟩
-
-theorem IsDefinite.inf (hL : L.IsDefinite k) (hM : M.IsDefinite k) : (L ⊓ M).IsDefinite k :=
-  fun _ _ e ↦ and_congr (hL e) (hM e)
-
-theorem IsDefinite.sup (hL : L.IsDefinite k) (hM : M.IsDefinite k) : (L ⊔ M).IsDefinite k :=
-  fun _ _ e ↦ or_congr (hL e) (hM e)
-
-protected theorem IsReverseDefinite.compl (h : L.IsReverseDefinite k) :
-    Lᶜ.IsReverseDefinite k :=
-  fun _ _ e ↦ not_congr (h e)
-
-theorem IsReverseDefinite.of_compl (h : Lᶜ.IsReverseDefinite k) : L.IsReverseDefinite k :=
-  compl_compl L ▸ h.compl
-
-@[simp] theorem isReverseDefinite_compl : Lᶜ.IsReverseDefinite k ↔ L.IsReverseDefinite k :=
-  ⟨.of_compl, .compl⟩
-
-theorem IsReverseDefinite.inf (hL : L.IsReverseDefinite k) (hM : M.IsReverseDefinite k) :
-    (L ⊓ M).IsReverseDefinite k :=
-  fun _ _ e ↦ and_congr (hL e) (hM e)
-
-theorem IsReverseDefinite.sup (hL : L.IsReverseDefinite k) (hM : M.IsReverseDefinite k) :
-    (L ⊔ M).IsReverseDefinite k :=
-  fun _ _ e ↦ or_congr (hL e) (hM e)
-
-protected theorem IsGeneralizedDefinite.compl (h : L.IsGeneralizedDefinite k) :
-    Lᶜ.IsGeneralizedDefinite k :=
-  fun _ _ el er ↦ not_congr (h el er)
-
-theorem IsGeneralizedDefinite.of_compl (h : Lᶜ.IsGeneralizedDefinite k) :
-    L.IsGeneralizedDefinite k :=
-  compl_compl L ▸ h.compl
-
-@[simp] theorem isGeneralizedDefinite_compl :
-    Lᶜ.IsGeneralizedDefinite k ↔ L.IsGeneralizedDefinite k :=
-  ⟨.of_compl, .compl⟩
-
-theorem IsGeneralizedDefinite.inf (hL : L.IsGeneralizedDefinite k)
-    (hM : M.IsGeneralizedDefinite k) : (L ⊓ M).IsGeneralizedDefinite k :=
-  fun _ _ el er ↦ and_congr (hL el er) (hM el er)
-
-theorem IsGeneralizedDefinite.sup (hL : L.IsGeneralizedDefinite k)
-    (hM : M.IsGeneralizedDefinite k) : (L ⊔ M).IsGeneralizedDefinite k :=
-  fun _ _ el er ↦ or_congr (hL el er) (hM el er)
 
 /-! ### The window -/
 
@@ -391,8 +345,10 @@ theorem isDefinite_and_isReverseDefinite_iff :
     · exact .inl fun w hw ↦ lt_of_not_ge fun hwk ↦ h ⟨w, hw, hwk⟩
   · rintro (h | h)
     · exact ⟨isDefinite_of_forall_length_lt h, isReverseDefinite_of_forall_length_lt h⟩
-    · exact ⟨(isDefinite_of_forall_length_lt h).of_compl,
-        (isReverseDefinite_of_forall_length_lt h).of_compl⟩
+    · exact ⟨.of_mem_languages <| BooleanSubalgebra.compl_mem_iff.1
+          (isDefinite_of_forall_length_lt h).mem_languages,
+        .of_mem_languages <| BooleanSubalgebra.compl_mem_iff.1
+          (isReverseDefinite_of_forall_length_lt h).mem_languages⟩
 
 /-- A language is *finite or cofinite* when it or its complement is finite. -/
 def IsFiniteOrCofinite (L : Language α) : Prop :=
