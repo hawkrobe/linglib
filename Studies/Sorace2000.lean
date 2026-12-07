@@ -141,15 +141,15 @@ def auxiliary? : Lexeme → Option PerfectAuxiliary
 end Examples.Lexeme
 
 /-- The finite forms of a perfect auxiliary that the language file of a language records. -/
-def Language.auxiliaryParadigm : Language → PerfectAuxiliary → Agreement.Paradigm String
-  | .italian, a => Italian.Verbs.auxiliaryPresent a ++ Italian.Verbs.auxiliaryConditional a
-  | .french, a => French.Verbs.auxiliaryPresent a
-  | .dutch, a => Dutch.Verbs.auxiliaryPresent a
-  | .german, a => German.Verbs.auxiliaryPresent a
+def Language.auxiliaryParadigm : Language → PerfectAuxiliary → List String
+  | .italian, a => (Italian.Verbs.auxiliaryWords a).map (·.form)
+  | .french, a => (French.Verbs.auxiliaryPresent a).map (·.2)
+  | .dutch, a => (Dutch.Verbs.auxiliaryPresent a).map (·.2)
+  | .german, a => (German.Verbs.auxiliaryPresent a).map (·.2)
 
 /-- The finite forms of the perfect auxiliaries of a language, each with its auxiliary. -/
 def Language.auxiliaryForms (l : Language) : List (String × PerfectAuxiliary) :=
-  [PerfectAuxiliary.be, .have].flatMap fun a ↦ (l.auxiliaryParadigm a).map (·.2, a)
+  [PerfectAuxiliary.be, .have].flatMap fun a ↦ (l.auxiliaryParadigm a).map (·, a)
 
 /-! ### The examples -/
 
@@ -383,7 +383,7 @@ def Examples.Lexeme.german? : Examples.Lexeme → Option German.Verb
 /-- The forms of the past participle that the language file gives a verb with an entry: the four
 agreeing forms in Italian and French, and the one form in Dutch and German. -/
 def Examples.Lexeme.participles (l : Examples.Lexeme) : List String :=
-  ((l.italian?.map (·.pastParticiples)).getD []).map (·.2) ++
+  ((l.italian?.map (·.participleWords)).getD []).map (·.form) ++
     ((l.french?.map (·.pastParticiples)).getD []).map (·.2) ++
     (l.dutch?.map (·.pastParticiple)).toList ++ (l.german?.map (·.stem.pastParticiple)).toList
 
@@ -401,6 +401,22 @@ theorem entry?_form : ∀ x : Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Exampl
 theorem participle_mem_participles : ∀ x : Example, ∀ l ∈ x.verb?, l.entry?.isSome →
     ∀ s ∈ x.datum.spans, Examples.label? s = some .participle →
       ∃ p ∈ l.participles, (s.words x.datum).map (·.wordform) = Gloss.tokens p := by
+  decide +kernel
+
+/-- The tokens of a list that an example prints at the words its spans labelled `lab` mark. -/
+def Examples.Example.printedAt (x : Example) (lab : Examples.SpanLabel) (ws : List Word) :
+    List Word :=
+  let found := Gloss.occurrencesIdx (ws.map fun w ↦ (w.form, w))
+    (x.datum.glossedWords.map (·.wordform))
+  (x.datum.spans.filter (Examples.label? · = some lab)).flatMap fun s ↦
+    (found.filter (·.2 = s.start)).map (·.1)
+
+-- in an Italian perfect with *essere*, the auxiliary and the participle agree in number
+theorem italian_be_number_agreement : ∀ x : Example, x.In .italian → x.auxiliary? = some .be →
+    ∀ v ∈ x.verb?.bind (·.italian?),
+      ∃ a ∈ x.printedAt .auxiliary (Italian.Verbs.auxiliaryWords .be),
+        ∃ p ∈ x.printedAt .participle v.participleWords,
+          a.features .number = p.features .number := by
   decide +kernel
 
 -- each entry's basic frame, the first, has no complement

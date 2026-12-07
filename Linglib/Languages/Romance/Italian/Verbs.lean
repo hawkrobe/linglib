@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Word.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
@@ -102,6 +103,13 @@ without *-o*, with the ending of the cell. -/
 def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
   v.pastParticiple.toList.flatMap fun p ↦
     participleEndings.map fun c ↦ (c.1, String.ofList p.toList.dropLast ++ c.2.form)
+
+/-- The tokens of the past participle of a verb, one in each gender and number. -/
+def Verb.participleWords (v : Verb) : List Word :=
+  v.pastParticiples.map fun c ↦
+    { form := c.2, cat := .VERB
+      features := Word.Features.of (verbForm := some .Part) (tense := some .Past)
+        (number := c.1 .number) (gender := c.1 .gender) }
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -292,6 +300,18 @@ def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm S
     ["sarei", "saresti", "sarebbe", "saremmo", "sareste", "sarebbero"]
   | .have => Agreement.Features.personNumberCells.zip
     ["avrei", "avresti", "avrebbe", "avremmo", "avreste", "avrebbero"]
+
+/-- The finite tokens of an auxiliary of the perfect, in the present indicative and the present
+conditional, one in each person and number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  ((auxiliaryPresent a).map fun c ↦
+    { form := c.2, cat := .AUX
+      features := Word.Features.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres)
+        (person := c.1 .person) (number := c.1 .number) }) ++
+  (auxiliaryConditional a).map fun c ↦
+    { form := c.2, cat := .AUX
+      features := Word.Features.of (verbForm := some .Fin) (mood := some .Cnd) (tense := some .Pres)
+        (person := c.1 .person) (number := c.1 .number) }
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
 indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/
@@ -490,6 +510,14 @@ example :
     perfectAuxiliary correre .intransitive (some (.ofCase .ill)) = .be ∧
     perfectAuxiliary correre .intransitive (some { mode := .directional .approximative }) = .have ∧
     perfectAuxiliary nuotare .intransitive (some (.ofCase .ill)) = .have := by
+  decide
+
+example : venire.participleWords.map (·.form) = ["venuto", "venuta", "venuti", "venute"] := by
+  decide
+
+example : (auxiliaryWords .be).filterMap
+    (fun w ↦ if w.form = "sono" then some (w.features .person, w.features .number) else none) =
+      [(some .first, some .singular), (some .third, some .plural)] := by
   decide
 
 end Italian.Verbs
