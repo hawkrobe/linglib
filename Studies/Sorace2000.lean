@@ -315,6 +315,44 @@ theorem italian_directional_split :
 
 /-! ### The language files -/
 
+/-- The entry of an Italian verb, where the language file has one. -/
+def Examples.Lexeme.italian? : Examples.Lexeme → Option Italian.Verb
+  | .venire => some Italian.Verbs.venire
+  | .arrivare => some Italian.Verbs.arrivare
+  | .cadere => some Italian.Verbs.cadere
+  | .salire => some Italian.Verbs.salire
+  | .marcire => some Italian.Verbs.marcire
+  | .fiorire => some Italian.Verbs.fiorire
+  | .rimanere => some Italian.Verbs.rimanere
+  | .durare => some Italian.Verbs.durare
+  | .esistere => some Italian.Verbs.esistere
+  | .bastare => some Italian.Verbs.bastare
+  | .sembrare => some Italian.Verbs.sembrare
+  | .appartenere => some Italian.Verbs.appartenere
+  | .chiacchierare => some Italian.Verbs.chiacchierare
+  | .lavorare => some Italian.Verbs.lavorare
+  | .correre => some Italian.Verbs.correre
+  | .saltare => some Italian.Verbs.saltare
+  | .nuotare => some Italian.Verbs.nuotare
+  | .tossire => some Italian.Verbs.tossire
+  | .squillare => some Italian.Verbs.squillare
+  | _ => none
+
+/-- The entry of a French verb, where the language file has one. -/
+def Examples.Lexeme.french? : Examples.Lexeme → Option Verb
+  | .arriver => some French.Verbs.arriver
+  | .naitre => some French.Verbs.naitre
+  | .devenir => some French.Verbs.devenir
+  | .rougir => some French.Verbs.rougir
+  | .paraitre => some French.Verbs.paraitre
+  | .survivre => some French.Verbs.survivre
+  | .rester => some French.Verbs.rester
+  | .exister => some French.Verbs.exister
+  | .travailler => some French.Verbs.travailler
+  | .nager => some French.Verbs.nager
+  | .courir => some French.Verbs.courir
+  | _ => none
+
 /-- The entry of a Dutch verb, where the language file has one. -/
 def Examples.Lexeme.dutch? : Examples.Lexeme → Option Dutch.Verbs.Verb
   | .komen => some Dutch.Verbs.komen
@@ -342,54 +380,27 @@ def Examples.Lexeme.german? : Examples.Lexeme → Option German.Verb
   | .tanzen => some German.Verbs.tanzen
   | _ => none
 
-/-- The past participle that the language file forms for a Dutch or German verb with an
-entry. -/
-def Examples.Lexeme.participle? (l : Examples.Lexeme) : Option String :=
-  (l.dutch?.map (·.pastParticiple)).or (l.german?.map (·.stem.pastParticiple))
+/-- The forms of the past participle that the language file gives a verb with an entry: the four
+agreeing forms in Italian and French, and the one form in Dutch and German. -/
+def Examples.Lexeme.participles (l : Examples.Lexeme) : List String :=
+  (l.italian?.map (·.pastParticiples)).getD [] ++
+    (l.french?.map French.Verbs.pastParticiples).getD [] ++
+    (l.dutch?.map (·.pastParticiple)).toList ++ (l.german?.map (·.stem.pastParticiple)).toList
 
 /-- The entry of a verb in its language's language file, where the language file has one. -/
-def Examples.Lexeme.entry? : Examples.Lexeme → Option Verb
-  | .venire => some Italian.Verbs.venire.toVerb
-  | .arrivare => some Italian.Verbs.arrivare.toVerb
-  | .cadere => some Italian.Verbs.cadere.toVerb
-  | .salire => some Italian.Verbs.salire.toVerb
-  | .marcire => some Italian.Verbs.marcire.toVerb
-  | .fiorire => some Italian.Verbs.fiorire.toVerb
-  | .rimanere => some Italian.Verbs.rimanere.toVerb
-  | .durare => some Italian.Verbs.durare.toVerb
-  | .esistere => some Italian.Verbs.esistere.toVerb
-  | .bastare => some Italian.Verbs.bastare.toVerb
-  | .sembrare => some Italian.Verbs.sembrare.toVerb
-  | .appartenere => some Italian.Verbs.appartenere.toVerb
-  | .chiacchierare => some Italian.Verbs.chiacchierare.toVerb
-  | .lavorare => some Italian.Verbs.lavorare.toVerb
-  | .correre => some Italian.Verbs.correre.toVerb
-  | .saltare => some Italian.Verbs.saltare.toVerb
-  | .nuotare => some Italian.Verbs.nuotare.toVerb
-  | .tossire => some Italian.Verbs.tossire.toVerb
-  | .squillare => some Italian.Verbs.squillare.toVerb
-  | .arriver => some French.Verbs.arriver
-  | .naitre => some French.Verbs.naitre
-  | .devenir => some French.Verbs.devenir
-  | .rougir => some French.Verbs.rougir
-  | .paraitre => some French.Verbs.paraitre
-  | .survivre => some French.Verbs.survivre
-  | .rester => some French.Verbs.rester
-  | .exister => some French.Verbs.exister
-  | .travailler => some French.Verbs.travailler
-  | .nager => some French.Verbs.nager
-  | .courir => some French.Verbs.courir
-  | l => (l.dutch?.map (·.toVerb)).or (l.german?.map (·.toVerb))
+def Examples.Lexeme.entry? (l : Examples.Lexeme) : Option Verb :=
+  (l.italian?.map (·.toVerb)).or <| l.french?.or <|
+    (l.dutch?.map (·.toVerb)).or (l.german?.map (·.toVerb))
 
 -- each entry is written as the example names the lexeme of its span
 theorem entry?_form : ∀ x : Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
     ∀ v ∈ l.entry?, s.lexeme = some v.form := by
   decide +kernel
 
--- the participle of a Dutch or German example is the one the language file forms for its verb
-theorem participle?_printed : ∀ x : Example, ∀ l ∈ x.verb?, ∀ p ∈ l.participle?,
+-- the participle of an example is a form the language file gives its verb, where it has an entry
+theorem participle_mem_participles : ∀ x : Example, ∀ l ∈ x.verb?, l.entry?.isSome →
     ∀ s ∈ x.datum.spans, Examples.label? s = some .participle →
-      (s.words x.datum).map (·.wordform) = Gloss.tokens p := by
+      ∃ p ∈ l.participles, (s.words x.datum).map (·.wordform) = Gloss.tokens p := by
   decide +kernel
 
 -- each entry's basic frame, the first, has no complement

@@ -75,6 +75,25 @@ frames cannot record, since *di* and *a* both introduce an infinitive. -/
 structure Verb extends _root_.Verb where
   /-- The complementizers of the verb's complements; a bare infinitive contributes none. -/
   clauseTypers : List Complementizer := []
+  /-- The masculine singular past participle, where it is not the root of the infinitive with
+  *-ato* or *-ito*: that of a verb in *-ere*, which no other form predicts, and of the exceptions
+  in *-ire*, as *venuto* ([maiden-robustelli-2007]). -/
+  participle : Option String := none
+
+/-- The masculine singular past participle: the listed one, or the root of an infinitive in *-are*
+or *-ire* with *-ato* or *-ito*. A verb in *-ere* that lists none has none. -/
+def Verb.pastParticiple (v : Verb) : Option String :=
+  v.participle.or <|
+    match v.form.toList.reverse with
+    | 'e' :: 'r' :: 'a' :: r => some (String.ofList (r.reverse ++ "ato".toList))
+    | 'e' :: 'r' :: 'i' :: r => some (String.ofList (r.reverse ++ "ito".toList))
+    | _ => none
+
+/-- The forms of the past participle, which agrees in gender and number as an adjective in *-o*
+does: masculine and feminine singular, masculine and feminine plural. -/
+def Verb.pastParticiples (v : Verb) : List String :=
+  v.pastParticiple.toList.flatMap fun p ↦
+    ["o", "a", "i", "e"].map fun e ↦ String.ofList (p.toList.dropLast ++ e.toList)
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -299,6 +318,7 @@ both for the verbs [maiden-robustelli-2007] §14.20 lists as taking either. -/
 /-- *venire* 'come', a verb of change of location. -/
 def venire : Verb where
   morphs := [.root "venire"]
+  participle := "venuto"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
   direction := some .goal
@@ -313,6 +333,7 @@ def arrivare : Verb where
 /-- *cadere* 'fall', a verb of change with a direction ([levin-hovav-1995] p. 147). -/
 def cadere : Verb where
   morphs := [.root "cadere"]
+  participle := "caduto"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
   direction := some .goal
@@ -339,6 +360,7 @@ def fiorire : Verb where
 /-- *rimanere* 'remain', the persistence of a state. -/
 def rimanere : Verb where
   morphs := [.root "rimanere"]
+  participle := "rimasto"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
   phasal := some .continuation
@@ -353,6 +375,7 @@ def durare : Verb where
 /-- *esistere* 'exist', existence in a state. -/
 def esistere : Verb where
   morphs := [.root "esistere"]
+  participle := "esistito"
   valency := .ofFrame ArgumentFrame.intransitive [some {.independentExistence}]
   perfectAuxiliaries := {.be}
 
@@ -372,6 +395,7 @@ def sembrare : Verb where
 Vittoria*, and *avere* where the subject controls it, *Non ho mai appartenuto al PCI*. -/
 def appartenere : Verb where
   morphs := [.root "appartenere"]
+  participle := "appartenuto"
   valency := .ofFrame ArgumentFrame.intransitive [some {.independentExistence}]
   perfectAuxiliaries := {.be, .have}
 
@@ -390,6 +414,7 @@ def chiacchierare : Verb where
 /-- *correre* 'run', a verb of manner of motion that selects a directional phrase. -/
 def correre : Verb where
   morphs := [.root "correre"]
+  participle := "corso"
   valency := .ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP]
   perfectAuxiliaries := {.be, .have}
   direction := some .place

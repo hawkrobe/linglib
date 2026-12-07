@@ -394,6 +394,27 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
   | .have => Agreement.Features.personNumberCells.zip
     ["ai", "as", "a", "avons", "avez", "ont"]
 
+/-! ### The past participle -/
+
+/-- The past participles of the entries whose infinitive does not end in *-er*, masculine
+singular ([grevisse-goosse-2008]). -/
+def listedParticiples : List (String × String) :=
+  [("rougir", "rougi"), ("devenir", "devenu"), ("naître", "né"), ("paraître", "paru"),
+    ("survivre", "survécu"), ("courir", "couru")]
+
+/-- The masculine singular past participle of an entry: the listed one, or the root of an
+infinitive in *-er* with *-é*. Another entry that lists none has none. -/
+def pastParticiple (v : Verb) : Option String :=
+  (listedParticiples.lookup v.form).or <|
+    match v.form.toList.reverse with
+    | 'r' :: 'e' :: r => some (String.ofList (r.reverse ++ "é".toList))
+    | _ => none
+
+/-- The forms of the past participle, which agrees in gender and number: masculine and feminine
+singular, masculine and feminine plural. -/
+def pastParticiples (v : Verb) : List String :=
+  (pastParticiple v).toList.flatMap fun p ↦ ["", "e", "s", "es"].map (p ++ ·)
+
 /-! ### Attitude verbs
 
 The attitude verbs record the mood of the finite complement each selects in an affirmative
