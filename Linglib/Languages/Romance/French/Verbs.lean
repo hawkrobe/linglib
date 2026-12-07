@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.Basic
 
 /-!
@@ -384,6 +385,14 @@ express the state that results; and *avoir* for the others (§811). -/
 /-- In *Marie a couru jusqu'à la maison* ([sorace-2000] (42b)) the directional phrase is an
 adjunct to *courir*, which it leaves as it is. -/
 example : courir.withPath (.ofCase .ill) = courir := rfl
+
+/-- The present indicative of the auxiliaries *être* and *avoir*, *suis* and *ai* in the first
+person singular. -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["suis", "es", "est", "sommes", "êtes", "sont"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["ai", "as", "a", "avons", "avez", "ont"]
 
 /-! ### Attitude verbs
 

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Languages.German.Case
 public import Linglib.Languages.German.Conjugation
 public import Linglib.Syntax.Category.Verb.Basic
@@ -460,6 +461,16 @@ theorem form_eq_infinitive : ∀ v ∈ allVerbs, v.form = v.stem.infinitive := b
 theorem length_objects_eq_length_coreObjects :
     ∀ v ∈ allVerbs, ∀ d ∈ v.valency.basic?, v.objects.length = d.coreObjects.length := by
   decide
+
+/-! ### The auxiliaries of the perfect -/
+
+/-- The present indicative of the auxiliaries *sein* and *haben*, *bin* and *habe* in the first
+person singular. -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["bin", "bist", "ist", "sind", "seid", "sind"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["habe", "hast", "hat", "haben", "habt", "haben"]
 
 /-! ### Roles from case
 

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 
@@ -332,6 +333,14 @@ example : perfectAuxiliary wandelen .intransitive = .have ∧
     perfectAuxiliary (wandelen.withPath (.ofCase .ill)) .intransitive = .be ∧
     perfectAuxiliary (wandelen.withPath (.ofCase .ine)) .intransitive = .have := by
   decide
+
+/-- The present of the auxiliaries *zijn* and *hebben*, *ben* and *heb* in the first person
+singular. -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["ben", "bent", "is", "zijn", "zijn", "zijn"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["heb", "hebt", "heeft", "hebben", "hebben", "hebben"]
 
 /-! ### Verbs with a bare infinitival
 

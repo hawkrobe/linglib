@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
@@ -248,6 +249,20 @@ def essere : Verb where
 def auxiliary : PerfectAuxiliary → Verb
   | .have => avere
   | .be => essere
+
+/-- The present indicative of the auxiliaries, *sono* and *ho* in the first person singular. -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["sono", "sei", "è", "siamo", "siete", "sono"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["ho", "hai", "ha", "abbiamo", "avete", "hanno"]
+
+/-- The present conditional of the auxiliaries, *sarei* and *avrei* in the first person singular. -/
+def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["sarei", "saresti", "sarebbe", "saremmo", "sareste", "sarebbero"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["avrei", "avresti", "avrebbe", "avremmo", "avreste", "avrebbero"]
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
 indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/

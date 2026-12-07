@@ -4,6 +4,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Order.Monotone.Defs
 public import Linglib.Data.Examples.Sorace2000
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Languages
 public import Linglib.Languages.Dutch.Verbs
 public import Linglib.Languages.German.Verbs
@@ -45,9 +46,10 @@ exclude a type whose verbs consistently take *have* while change of location var
 A directional phrase moves Dutch and German verbs of motion to *be* and leaves French ones with
 *have* (`directional_motionalProcess`).
 
-An example marks its auxiliary and its participle, each with the lexeme it is a form of, and the
-study reads it through the typed readers of `Examples.Example`. A verb with an entry in its
-language's language file is mapped to it. Where the paper accepts an auxiliary that the language
+An example marks its auxiliary and its participle, each with the lexeme it is a form of. The
+auxiliary is the one whose finite form, in the paradigm of the language file, is printed at the
+marked word, and the verb is read through the typed readers of `Examples.Example`. A verb with
+an entry in its language's language file is mapped to it. Where the paper accepts an auxiliary that the language
 file's entry
 does not record for the verb, the verb is at neither end of the hierarchy
 (`position_mem_Ioo_of_not_mem_perfectAuxiliaries`).
@@ -138,13 +140,36 @@ def auxiliary? : Lexeme → Option PerfectAuxiliary
 
 end Examples.Lexeme
 
+/-- The finite forms of a perfect auxiliary that the language file of a language records. -/
+def Language.auxiliaryParadigm : Language → PerfectAuxiliary → Agreement.Paradigm String
+  | .italian, a => Italian.Verbs.auxiliaryPresent a ++ Italian.Verbs.auxiliaryConditional a
+  | .french, a => French.Verbs.auxiliaryPresent a
+  | .dutch, a => Dutch.Verbs.auxiliaryPresent a
+  | .german, a => German.Verbs.auxiliaryPresent a
+
+/-- The finite forms of the perfect auxiliaries of a language, each with its auxiliary. -/
+def Language.auxiliaryForms (l : Language) : List (String × PerfectAuxiliary) :=
+  [PerfectAuxiliary.be, .have].flatMap fun a ↦ (l.auxiliaryParadigm a).map (·.2, a)
+
 /-! ### The examples -/
 
 namespace Examples.Example
 
-/-- The auxiliary of the example's perfect. -/
+/-- The example is a sentence of the language `l`. -/
+def In (x : Example) (l : Language) : Prop := x.datum.language = l.glottocode
+
+instance (x : Example) (l : Language) : Decidable (x.In l) :=
+  inferInstanceAs (Decidable (_ = _))
+
+/-- The auxiliary of the example's perfect: the one whose form in the example's language is
+printed at the word that the auxiliary span marks. -/
 def auxiliary? (x : Example) : Option PerfectAuxiliary :=
-  (x.lexemes .auxiliary).head?.bind (·.auxiliary?)
+  let found := [Language.italian, .french, .dutch, .german].flatMap fun l ↦
+    if x.In l then
+      Gloss.occurrencesIdx l.auxiliaryForms (x.datum.glossedWords.map (·.wordform))
+    else []
+  (x.datum.spans.filter (Examples.label? · = some .auxiliary)).head?.bind fun s ↦
+    (found.filter (·.2 = s.start)).head?.map (·.1)
 
 /-- The verb of the example, the lexeme of its participle. -/
 def verb? (x : Example) : Option Lexeme := (x.lexemes .participle).head?
@@ -156,12 +181,6 @@ def position? (x : Example) : Option AuxiliarySelectionHierarchy := x.verb?.bind
 def judgment? (x : Example) (a : PerfectAuxiliary) : Option Judgment :=
   if x.auxiliary? = some a then some x.datum.judgment else x.datum.contrasts.head?.map (·.2)
 
-/-- The example is a sentence of the language `l`. -/
-def In (x : Example) (l : Language) : Prop := x.datum.language = l.glottocode
-
-instance (x : Example) (l : Language) : Decidable (x.In l) :=
-  inferInstanceAs (Decidable (_ = _))
-
 /-- The example selects `a` when the paper judges it acceptable with `a` and with no other
 auxiliary it prints, and does not merely attest it or cite it from a grammar. -/
 def Selects (x : Example) (a : PerfectAuxiliary) : Prop :=
@@ -172,6 +191,11 @@ instance (x : Example) (a : PerfectAuxiliary) : Decidable (x.Selects a) := by
   unfold Selects; infer_instance
 
 end Examples.Example
+
+-- the auxiliary an example prints is the one its span names
+theorem auxiliary?_eq_lexemes :
+    ∀ x : Example, x.auxiliary? = (x.lexemes .auxiliary).head?.bind (·.auxiliary?) := by
+  decide
 
 -- every example has an auxiliary, a verb on the hierarchy and one of the four languages
 theorem example_complete :
