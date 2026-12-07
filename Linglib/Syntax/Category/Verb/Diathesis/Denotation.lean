@@ -49,7 +49,6 @@ slots.
 
 * [melcuk-1993]
 * [chierchia-1984]
-* [dowty-1985]
 -/
 
 @[expose] public section
