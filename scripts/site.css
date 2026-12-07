@@ -72,14 +72,16 @@ code {
 .top-link.on { visibility: visible; opacity: 1; }
 .top-link svg { display: block; width: 18px; height: 9px; margin: 4px auto 0; }
 
-/* The offer to open an issue about a selected passage, set under the selection */
+/* The offers made for a selected passage, to open an issue or edit the file, set under it */
 .report {
-  position: absolute; z-index: 4; padding: 3px 10px; border: 1px solid var(--border); border-radius: 6px;
-  background: var(--theme); color: var(--primary); font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  position: absolute; z-index: 4; display: flex; gap: 14px; padding: 3px 10px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--theme);
+  font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); white-space: nowrap;
 }
-.report:hover { border-color: var(--secondary); }
-.report[hidden] { display: none; }
+.report a { color: var(--primary); }
+.report a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.report[hidden], .report a[hidden] { display: none; }
 
 @media (max-width: 768px) {
   :root { --gap: 16px; }
