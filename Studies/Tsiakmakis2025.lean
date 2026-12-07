@@ -232,7 +232,7 @@ def _root_.Tsiakmakis2025.Examples.Lexeme.entry :
 their forms among the words of the row. -/
 def entries (e : Datum) : List Greek.StandardModern.Negation.Negator :=
   if e.language = .modernGreek then
-    Gloss.occurrences (·.marker.form) Greek.StandardModern.Negation.negators
+    Gloss.occurrences (Greek.StandardModern.Negation.negators.map fun n ↦ (n.marker.form, n))
       (Gloss.tokens e.primaryText)
   else []
 

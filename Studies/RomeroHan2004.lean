@@ -276,7 +276,7 @@ def studied : List (PolarityItem × Polarity) :=
 occurrences of their forms among the words of the row. -/
 def occurring (e : Datum) : List (PolarityItem × Polarity) :=
   if e.language = .english then
-    Gloss.occurrences (·.1.form) studied (Gloss.tokens e.primaryText)
+    Gloss.occurrences (studied.map fun p ↦ (p.1.form, p)) (Gloss.tokens e.primaryText)
   else []
 
 /-- The polarities that the polarity items of a row's question require. -/

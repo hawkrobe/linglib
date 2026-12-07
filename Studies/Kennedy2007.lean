@@ -131,7 +131,8 @@ def Examples.Modifier.endpoint : Examples.Modifier → EndpointModifier
 /-- The adjectives of the English adjectives file a row prints, in order: the occurrences of
 their forms among the words of the row. -/
 def adjectives (e : Datum) : List Adjective :=
-  Gloss.occurrences (·.form) English.Adjectives.allEntries (Gloss.tokens e.primaryText)
+  Gloss.occurrences (English.Adjectives.allEntries.map fun a ↦ (a.form, a))
+    (Gloss.tokens e.primaryText)
 
 /-- The adjective entry and the endpoint modifier a row tests. -/
 def test? (e : Datum) : Option (Adjective × EndpointModifier) := do

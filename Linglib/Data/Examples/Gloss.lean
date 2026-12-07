@@ -23,7 +23,8 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
   data.
 * `Gloss.split`: a list of characters split at separators.
 * `Gloss.tokens`: the words of a text, decapitalized.
-* `Gloss.occurrences`: the entries of a lexicon whose forms occur in a stream of words.
+* `Gloss.occurrences`: what the forms of a lexicon that occur in a stream of words are forms
+  of.
 * `Gloss.elements`, `Gloss.IsLabel`: the elements of a morpheme's gloss, an element being a
   category label when written without lower-case letters.
 * `GlossedWord.IsValid`, `GlossedWord.morphs`, `GlossedWord.glosses`, `GlossedWord.form`,
@@ -132,19 +133,22 @@ example : tokens "He will tell." = ["he".toList, "will".toList, "tell".toList] :
 example : tokens "¿Dónde? (aquí)" = ["dónde".toList, "aquí".toList] := by decide
 example : tokens "don't re-do" = ["don't".toList, "re-do".toList] := by decide
 
-/-- The occurrences of the entries of `lex` in a stream of words: each entry once for every
-position at which the words of its form begin, in the order of the stream and, at one position,
-of `lex`. An entry whose form has no word occurs nowhere. -/
-def occurrences {α : Type*} (form : α → String) (lex : List α) : List (List Char) → List α
+/-- The occurrences of a lexicon in a stream of words. The lexicon lists forms, each with what it
+is a form of: an entry of a language file, or an entry with the cell of its paradigm that the
+form fills. Each is returned once for every position at which the words of its form begin, in
+the order of the stream and, at one position, of the lexicon, so a form that fills two cells
+occurs twice where it is printed once. A form with no word occurs nowhere. -/
+def occurrences {α : Type*} (lex : List (String × α)) : List (List Char) → List α
   | [] => []
   | ts@(_ :: rest) =>
-    (lex.filter fun a ↦ tokens (form a) ≠ [] ∧ (tokens (form a)).isPrefixOf ts) ++
-      occurrences form lex rest
+    ((lex.filter fun p ↦ tokens p.1 ≠ [] ∧ (tokens p.1).isPrefixOf ts).map (·.2)) ++
+      occurrences lex rest
 
-example : occurrences Prod.fst [("fyrr en", 1), ("til", 2)] (tokens "svaf fyrr en fimm, til") =
-    [("fyrr en", 1), ("til", 2)] := by decide
-example : occurrences id ["til"] (tokens "svaf fyrr en fimm") = [] := by decide
-example : occurrences id ["too"] (tokens "Too late, too.") = ["too", "too"] := by decide
+example : occurrences [("fyrr en", 1), ("til", 2)] (tokens "svaf fyrr en fimm, til") = [1, 2] := by
+  decide
+example : occurrences [("til", 2)] (tokens "svaf fyrr en fimm") = [] := by decide
+example : occurrences [("too", ())] (tokens "Too late, too.") = [(), ()] := by decide
+example : occurrences [("sheep", 1), ("sheep", 2)] (tokens "a sheep") = [1, 2] := by decide
 
 /-- A gloss is a category label, as the Leipzig rules write `PST` or `3SG`, when it has no
 lower-case letter; otherwise it is a lexical gloss. -/
