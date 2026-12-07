@@ -43,6 +43,13 @@ theorem rank_strictMono : StrictMono s.rank := fun c d hcd ↦ by
     (monotone_filter_right _ fun _ _ he ↦ lt_trans he hcd')).2
     ⟨c, mem_filter.2 ⟨c.2, hcd'⟩, by simp⟩)
 
+theorem card_filter_le_coe (c : s) : #{d ∈ s | d ≤ (c : α)} = s.rank c + 1 := by
+  rw [rank, ← card_insert_of_notMem (a := (c : α)) (by simp)]
+  congr 1
+  ext x
+  simp only [mem_filter, mem_insert, le_iff_lt_or_eq]
+  grind
+
 /-- The rank as an order isomorphism from a finite set onto `Fin #s`. -/
 noncomputable def rankOrderIso : s ≃o Fin #s where
   toEquiv := Equiv.ofBijective s.rank
