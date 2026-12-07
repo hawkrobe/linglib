@@ -339,7 +339,7 @@ def Examples.Lexeme.italian? : Examples.Lexeme → Option Italian.Verb
   | _ => none
 
 /-- The entry of a French verb, where the language file has one. -/
-def Examples.Lexeme.french? : Examples.Lexeme → Option Verb
+def Examples.Lexeme.french? : Examples.Lexeme → Option French.Verb
   | .arriver => some French.Verbs.arriver
   | .naitre => some French.Verbs.naitre
   | .devenir => some French.Verbs.devenir
@@ -383,13 +383,13 @@ def Examples.Lexeme.german? : Examples.Lexeme → Option German.Verb
 /-- The forms of the past participle that the language file gives a verb with an entry: the four
 agreeing forms in Italian and French, and the one form in Dutch and German. -/
 def Examples.Lexeme.participles (l : Examples.Lexeme) : List String :=
-  (l.italian?.map (·.pastParticiples)).getD [] ++
-    (l.french?.map French.Verbs.pastParticiples).getD [] ++
+  ((l.italian?.map (·.pastParticiples)).getD []).map (·.2) ++
+    ((l.french?.map (·.pastParticiples)).getD []).map (·.2) ++
     (l.dutch?.map (·.pastParticiple)).toList ++ (l.german?.map (·.stem.pastParticiple)).toList
 
 /-- The entry of a verb in its language's language file, where the language file has one. -/
 def Examples.Lexeme.entry? (l : Examples.Lexeme) : Option Verb :=
-  (l.italian?.map (·.toVerb)).or <| l.french?.or <|
+  (l.italian?.map (·.toVerb)).or <| (l.french?.map (·.toVerb)).or <|
     (l.dutch?.map (·.toVerb)).or (l.german?.map (·.toVerb))
 
 -- each entry is written as the example names the lexeme of its span

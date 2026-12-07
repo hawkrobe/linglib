@@ -89,11 +89,19 @@ def Verb.pastParticiple (v : Verb) : Option String :=
     | 'e' :: 'r' :: 'i' :: r => some (String.ofList (r.reverse ++ "ito".toList))
     | _ => none
 
-/-- The forms of the past participle, which agrees in gender and number as an adjective in *-o*
-does: masculine and feminine singular, masculine and feminine plural. -/
-def Verb.pastParticiples (v : Verb) : List String :=
+/-- The endings of a past participle, which agrees in gender and number as an adjective in *-o*
+does. -/
+def participleEndings : Agreement.Paradigm Morphology.Morph :=
+  [(.of (number := some .singular) (gender := some .Masc), .suff "o"),
+    (.of (number := some .singular) (gender := some .Fem), .suff "a"),
+    (.of (number := some .plural) (gender := some .Masc), .suff "i"),
+    (.of (number := some .plural) (gender := some .Fem), .suff "e")]
+
+/-- The forms of the past participle in each gender and number: its stem, the masculine singular
+without *-o*, with the ending of the cell. -/
+def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
   v.pastParticiple.toList.flatMap fun p ↦
-    ["o", "a", "i", "e"].map fun e ↦ String.ofList (p.toList.dropLast ++ e.toList)
+    participleEndings.map fun c ↦ (c.1, String.ofList p.toList.dropLast ++ c.2.form)
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
