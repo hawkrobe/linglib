@@ -3,13 +3,14 @@
 A page's template carries four placeholders, which `render` fills: `<!--SITE_HEAD-->` (favicon,
 the stylesheet `site.css`), `<!--SITE_HEADER-->` (the logo and the menu with the current page
 marked), `<!--SITE_FOOTER-->` (build date and commit, back-to-top link) and `<!--SITE_SCRIPT-->`
-(back-to-top). A page added to the site is added to `MENU`. Light or dark follows the reader's
-system setting.
+(back-to-top, and the offer to open an issue about a selected passage or edit its file). A page
+added to the site is added to `MENU`. Light or dark follows the reader's system setting.
 `scripts/SITE.md` says what a page may add to this chrome.
 """
 
 import datetime
 import html
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -27,10 +28,89 @@ MARK = ('<svg class="mark" viewBox="0 0 180 210" aria-hidden="true">'
         '<rect x="48" y="120" width="132" height="42" rx="12" fill="#669469"/>'
         '<rect x="48" y="0" width="42" height="114" rx="12" fill="#D9903A"/></svg>')
 
-SCRIPT = """<script>
+SCRIPT = r"""<script>
 const topLink = document.getElementById("top-link");
 addEventListener("scroll", () => topLink.classList.toggle("on", scrollY > 800), { passive: true });
+
+// Selecting a passage of the page offers to open an issue about it: the new-issue form of the
+// repository, with the passage quoted and the place and the build it was read at under it. On a
+// page that is one Lean file, the one with a Source link, it also offers to edit that file, at
+// the lines of the declaration the passage is in where the page gives them.
+(function () {
+  const main = document.querySelector("main");
+  if (!main) return;
+  const report = document.createElement("span");
+  report.className = "report";
+  report.hidden = true;
+  const offered = (label) => {
+    const a = document.createElement("a");
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = label;
+    report.append(a);
+    return a;
+  };
+  const issue = offered("Open an issue"), edit = offered("Edit this file");
+  document.body.append(report);
+  const blob = /*REPO*/"" + "/blob/";
+  const source = [...main.querySelectorAll(".links a")].find((a) =>
+    a.textContent.trim() === "Source" && a.href.startsWith(blob) && a.href.endsWith(".lean"));
+  // The file's path, without the branch or commit the page links it at: an edit is made on main.
+  const file = source && source.href.slice(blob.length).replace(/^[^/]+\//, "");
+  // Pressing the link must not clear the selection it was placed for.
+  report.addEventListener("pointerdown", (e) => e.preventDefault());
+  report.addEventListener("click", () => { report.hidden = true; });
+  const elem = (node) => node && (node.nodeType === 1 ? node : node.parentElement);
+  const LIMIT = 1200;   // of the quoted passage, so the address stays within what browsers send
+  function offer() {
+    const sel = getSelection();
+    const text = sel && !sel.isCollapsed ? sel.toString().trim() : "";
+    const start = sel && elem(sel.anchorNode);
+    if (!text || !start || !main.contains(start) || !main.contains(sel.focusNode)
+        || start.closest("input, textarea, select, [contenteditable]")) {
+      report.hidden = true;
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const first = elem(range.startContainer);
+    const at = first
+      .closest("article[id], section[id], li[id], h1[id], h2[id], h3[id], h4[id]");
+    const place = location.origin + location.pathname
+      + (at ? "#" + encodeURIComponent(at.id) : location.hash);
+    const passage = text.length > LIMIT ? text.slice(0, LIMIT).trimEnd() + " […]" : text;
+    const quote = passage.split(/\n/).map((line) => ("> " + line).trimEnd()).join("\n");
+    const title = document.title.replace(/ \| Linglib$/, "") + ": ";
+    const body = quote + "\n\n" + place + /*BUILD*/"" + "\n\n";
+    issue.href = /*REPO*/"" + "/issues/new?title=" + encodeURIComponent(title)
+      + "&body=" + encodeURIComponent(body);
+    edit.hidden = !file;
+    if (file) {
+      const decl = first.closest("article");
+      const lines = decl && [...decl.querySelectorAll("a")].find((a) =>
+        a.href.startsWith(blob) && /^#L\d+/.test(a.hash));
+      edit.href = /*REPO*/"" + "/edit/main/" + file + (lines ? lines.hash : "");
+    }
+    report.hidden = false;
+    const box = range.getBoundingClientRect();
+    const room = document.documentElement.clientWidth - report.offsetWidth - 8;
+    const left = Math.min(Math.max(8, box.left), room);
+    report.style.left = left + scrollX + "px";
+    report.style.top = box.bottom + scrollY + 6 + "px";
+  }
+  let timer;
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(timer);
+    timer = setTimeout(offer, 200);
+  });
+})();
 </script>"""
+
+
+def script(sha):
+    """The script of every page, with the repository and the build filled in."""
+    build = f" (built from {sha[:9]})" if sha else ""
+    return (SCRIPT.replace('/*BUILD*/""', json.dumps(build))
+            .replace('/*REPO*/""', json.dumps(REPO)))
 
 
 def git_commit():
@@ -88,4 +168,4 @@ def render(template, root, current, sha):
     return (template.replace("<!--SITE_HEAD-->", head(root))
             .replace("<!--SITE_HEADER-->", header(root, current))
             .replace("<!--SITE_FOOTER-->", footer(sha))
-            .replace("<!--SITE_SCRIPT-->", SCRIPT))
+            .replace("<!--SITE_SCRIPT-->", script(sha)))

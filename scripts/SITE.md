@@ -18,6 +18,16 @@ The look is that of Hugo's PaperMod theme, which the site began on:
   no uppercase or eyebrow labels, badges, pills, cards or rows of counts.
 - The build date and commit in the footer only.
 
+Selecting a passage of any page's main column sets an *Open an issue* link under it
+(`site_shell.SCRIPT`). The link leads to the repository's new-issue form with the passage quoted,
+the address of the nearest item, declaration or heading, and the commit the page was built from;
+the reader writes the title and submits it under their own account. On a page that is one Lean
+file, which is a page whose links include *Source*, an *Edit this file* link beside it opens the
+file in GitHub's editor on `main`, at the declaration's lines where the page gives them. A
+source's page has no *Source* link and so no edit link: a claim of a check record is its author's
+text, and a reader's correction to it is an issue. A page gets this from the shared script and
+adds nothing for it.
+
 Mockups are read for structure and copy, not for type or color. Check a page at 1440px and 390px
 wide, in light and dark mode, before opening a PR.
 
