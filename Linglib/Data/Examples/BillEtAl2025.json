@@ -48,6 +48,10 @@
       ]
     }
   },
+  "index": {
+    "type": "Example",
+    "doc": "The conjunctions of the experimental items, one per sentence."
+  },
   "examples": [
     {
       "id": "billetal2025_1a",

@@ -212,7 +212,7 @@ def Language.glottocode : Language → Glottocode
 
 /-- A word of the row is glossed with the label. -/
 def Glossed (e : Datum) (label : String) : Prop :=
-  ∃ w ∈ e.glossedWords, label.toList <:+: w.gloss
+  ∃ w ∈ e.glossedWords, label.toList ∈ w.labels
 
 instance (e : Datum) (label : String) : Decidable (Glossed e label) :=
   inferInstanceAs (Decidable (∃ w ∈ e.glossedWords, _))

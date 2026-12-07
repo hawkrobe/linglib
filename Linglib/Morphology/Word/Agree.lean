@@ -37,6 +37,21 @@ def Word.Features.agreement (f : Word.Features) : Agreement.Features
   | .case => f .case
   | .definiteness => f .definiteness
 
+/-- The features that are `c` in the agreement features and `f` in the others: those of a form in
+the cell `c` of a paradigm whose forms share `f`. -/
+def Word.Features.withAgreement (f : Word.Features) (c : Agreement.Features) : Word.Features
+  | .person => c .person
+  | .clusivity => c .clusivity
+  | .number => c .number
+  | .gender => c .gender
+  | .case => c .case
+  | .definiteness => c .definiteness
+  | t => f t
+
+@[simp] theorem Word.Features.agreement_withAgreement (f : Word.Features)
+    (c : Agreement.Features) : (f.withAgreement c).agreement = c := by
+  funext t; cases t <;> rfl
+
 /-- The agreement features of a word, those among its features. -/
 def Word.agreement (w : Word) : Agreement.Features := Word.Features.agreement w.features
 

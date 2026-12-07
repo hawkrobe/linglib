@@ -132,6 +132,10 @@
       ]
     }
   },
+  "index": {
+    "type": "Example",
+    "doc": "The questions and answers of the paper, one per sentence."
+  },
   "examples": [
     {
       "id": "romerohan2004_doesnt_john_drink",

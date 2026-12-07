@@ -328,9 +328,9 @@ def links : List (Datum × Link) :=
     (ex_128, ⟨until_, .negation⟩), (ex_130, ⟨until_, .notThink⟩),
     (ex_160, ⟨until_, .noOneThinks⟩)]
 
--- The words of each link's item occur in its example, so a link to the wrong item fails.
+-- The form of each link's item occurs in its example, so a link to the wrong item fails.
 theorem links_attested :
-    ∀ p ∈ links, ∀ w ∈ Datum.wordsOf p.2.item.form, w ∈ Datum.wordsOf p.1.primaryText := by
+    ∀ p ∈ links, Gloss.tokens p.2.item.form <:+: Gloss.tokens p.1.primaryText := by
   decide +kernel
 
 /-- The condition is necessary: a strict NPI is acceptable only where its environment is still

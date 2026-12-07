@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
@@ -74,6 +75,37 @@ frames cannot record, since *di* and *a* both introduce an infinitive. -/
 structure Verb extends _root_.Verb where
   /-- The complementizers of the verb's complements; a bare infinitive contributes none. -/
   clauseTypers : List Complementizer := []
+  /-- The masculine singular past participle, where it is not the root of the infinitive with
+  *-ato* or *-ito*: that of a verb in *-ere*, which no other form predicts, and of the exceptions
+  in *-ire*, as *venuto* ([maiden-robustelli-2007]). -/
+  participle : Option String := none
+
+/-- The masculine singular past participle: the listed one, or the root of an infinitive in *-are*
+or *-ire* with *-ato* or *-ito*. A verb in *-ere* that lists none has none. -/
+def Verb.pastParticiple (v : Verb) : Option String :=
+  v.participle.or <|
+    match v.form.toList.reverse with
+    | 'e' :: 'r' :: 'a' :: r => some (String.ofList (r.reverse ++ "ato".toList))
+    | 'e' :: 'r' :: 'i' :: r => some (String.ofList (r.reverse ++ "ito".toList))
+    | _ => none
+
+/-- The endings of a past participle, which agrees in gender and number as an adjective in *-o*
+does. -/
+def participleEndings : Agreement.Paradigm Morphology.Morph :=
+  [(.of (number := some .singular) (gender := some .Masc), .suff "o"),
+    (.of (number := some .singular) (gender := some .Fem), .suff "a"),
+    (.of (number := some .plural) (gender := some .Masc), .suff "i"),
+    (.of (number := some .plural) (gender := some .Fem), .suff "e")]
+
+/-- The forms of the past participle in each gender and number: its stem, the masculine singular
+without *-o*, with the ending of the cell. -/
+def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
+  v.pastParticiple.toList.flatMap fun p ↦
+    participleEndings.map fun c ↦ (c.1, String.ofList p.toList.dropLast ++ c.2.form)
+
+/-- The tokens of the past participle of a verb, one in each gender and number. -/
+def Verb.participleWords (v : Verb) : List Word :=
+  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .Past))
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -249,6 +281,30 @@ def auxiliary : PerfectAuxiliary → Verb
   | .have => avere
   | .be => essere
 
+/-- The present indicative of the auxiliaries, *sono* and *ho* in the first person singular
+([maiden-robustelli-2007]). -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["sono", "sei", "è", "siamo", "siete", "sono"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["ho", "hai", "ha", "abbiamo", "avete", "hanno"]
+
+/-- The present conditional of the auxiliaries, *sarei* and *avrei* in the first person singular
+([maiden-robustelli-2007]). -/
+def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["sarei", "saresti", "sarebbe", "saremmo", "sareste", "sarebbero"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["avrei", "avresti", "avrebbe", "avremmo", "avreste", "avrebbero"]
+
+/-- The finite tokens of an auxiliary of the perfect, in the present indicative and the present
+conditional, one in each person and number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  (auxiliaryPresent a).words .AUX
+      (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres)) ++
+    (auxiliaryConditional a).words .AUX
+      (.of (verbForm := some .Fin) (mood := some .Cnd) (tense := some .Pres))
+
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
 indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/
 def reflexiveAuxiliary : PerfectAuxiliary := .be
@@ -282,6 +338,7 @@ both for the verbs [maiden-robustelli-2007] §14.20 lists as taking either. -/
 /-- *venire* 'come', a verb of change of location. -/
 def venire : Verb where
   morphs := [.root "venire"]
+  participle := "venuto"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
   direction := some .goal
@@ -296,6 +353,7 @@ def arrivare : Verb where
 /-- *cadere* 'fall', a verb of change with a direction ([levin-hovav-1995] p. 147). -/
 def cadere : Verb where
   morphs := [.root "cadere"]
+  participle := "caduto"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
   direction := some .goal
@@ -322,6 +380,7 @@ def fiorire : Verb where
 /-- *rimanere* 'remain', the persistence of a state. -/
 def rimanere : Verb where
   morphs := [.root "rimanere"]
+  participle := "rimasto"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
   phasal := some .continuation
@@ -336,6 +395,7 @@ def durare : Verb where
 /-- *esistere* 'exist', existence in a state. -/
 def esistere : Verb where
   morphs := [.root "esistere"]
+  participle := "esistito"
   valency := .ofFrame ArgumentFrame.intransitive [some {.independentExistence}]
   perfectAuxiliaries := {.be}
 
@@ -355,6 +415,7 @@ def sembrare : Verb where
 Vittoria*, and *avere* where the subject controls it, *Non ho mai appartenuto al PCI*. -/
 def appartenere : Verb where
   morphs := [.root "appartenere"]
+  participle := "appartenuto"
   valency := .ofFrame ArgumentFrame.intransitive [some {.independentExistence}]
   perfectAuxiliaries := {.be, .have}
 
@@ -373,6 +434,7 @@ def chiacchierare : Verb where
 /-- *correre* 'run', a verb of manner of motion that selects a directional phrase. -/
 def correre : Verb where
   morphs := [.root "correre"]
+  participle := "corso"
   valency := .ofFrames [ArgumentFrame.intransitive, ArgumentFrame.spatialPP]
   perfectAuxiliaries := {.be, .have}
   direction := some .place
@@ -440,6 +502,14 @@ example :
     perfectAuxiliary correre .intransitive (some (.ofCase .ill)) = .be ∧
     perfectAuxiliary correre .intransitive (some { mode := .directional .approximative }) = .have ∧
     perfectAuxiliary nuotare .intransitive (some (.ofCase .ill)) = .have := by
+  decide
+
+example : venire.participleWords.map (·.form) = ["venuto", "venuta", "venuti", "venute"] := by
+  decide
+
+example : (auxiliaryWords .be).filterMap
+    (fun w ↦ if w.form = "sono" then some (w.features .person, w.features .number) else none) =
+      [(some .first, some .singular), (some .third, some .plural)] := by
   decide
 
 end Italian.Verbs

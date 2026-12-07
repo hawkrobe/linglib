@@ -490,4 +490,181 @@ inductive Lexeme where
 def lexeme? (p : Datum.Span) : Option Lexeme :=
   p.lexeme.bind (List.lookup · [("dhen", .dhen), ("min", .min)])
 
+/-- The examples of the paper, one per sentence. -/
+inductive Example where
+  | ex_6
+  | ex_8
+  | ex_14
+  | ex_15
+  | ex_16
+  | ex_28
+  | ex_38
+  | ex_39
+  | ex_40
+  | ex_44a
+  | ex_45
+  | ex_49b
+  | ex_51a
+  | ex_53a
+  | ex_59
+  | ex_61
+  | ex_62
+  | ex_65
+  | ex_67
+  | ex_69a
+  | ex_71
+  | ex_75
+  | ex_77
+  | ex_84
+  | ex_87
+  | ex_90
+  | ex_92b
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_6, .ex_8, .ex_14, .ex_15, .ex_16, .ex_28, .ex_38, .ex_39, .ex_40, .ex_44a, .ex_45,
+    .ex_49b, .ex_51a, .ex_53a, .ex_59, .ex_61, .ex_62, .ex_65, .ex_67, .ex_69a, .ex_71, .ex_75,
+    .ex_77, .ex_84, .ex_87, .ex_90, .ex_92b]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_6 => _root_.Tsiakmakis2025.Examples.ex_6
+  | .ex_8 => _root_.Tsiakmakis2025.Examples.ex_8
+  | .ex_14 => _root_.Tsiakmakis2025.Examples.ex_14
+  | .ex_15 => _root_.Tsiakmakis2025.Examples.ex_15
+  | .ex_16 => _root_.Tsiakmakis2025.Examples.ex_16
+  | .ex_28 => _root_.Tsiakmakis2025.Examples.ex_28
+  | .ex_38 => _root_.Tsiakmakis2025.Examples.ex_38
+  | .ex_39 => _root_.Tsiakmakis2025.Examples.ex_39
+  | .ex_40 => _root_.Tsiakmakis2025.Examples.ex_40
+  | .ex_44a => _root_.Tsiakmakis2025.Examples.ex_44a
+  | .ex_45 => _root_.Tsiakmakis2025.Examples.ex_45
+  | .ex_49b => _root_.Tsiakmakis2025.Examples.ex_49b
+  | .ex_51a => _root_.Tsiakmakis2025.Examples.ex_51a
+  | .ex_53a => _root_.Tsiakmakis2025.Examples.ex_53a
+  | .ex_59 => _root_.Tsiakmakis2025.Examples.ex_59
+  | .ex_61 => _root_.Tsiakmakis2025.Examples.ex_61
+  | .ex_62 => _root_.Tsiakmakis2025.Examples.ex_62
+  | .ex_65 => _root_.Tsiakmakis2025.Examples.ex_65
+  | .ex_67 => _root_.Tsiakmakis2025.Examples.ex_67
+  | .ex_69a => _root_.Tsiakmakis2025.Examples.ex_69a
+  | .ex_71 => _root_.Tsiakmakis2025.Examples.ex_71
+  | .ex_75 => _root_.Tsiakmakis2025.Examples.ex_75
+  | .ex_77 => _root_.Tsiakmakis2025.Examples.ex_77
+  | .ex_84 => _root_.Tsiakmakis2025.Examples.ex_84
+  | .ex_87 => _root_.Tsiakmakis2025.Examples.ex_87
+  | .ex_90 => _root_.Tsiakmakis2025.Examples.ex_90
+  | .ex_92b => _root_.Tsiakmakis2025.Examples.ex_92b
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Tsiakmakis2025.Examples.all := rfl
+
+/-- The value the example records under `host`. -/
+def Example.host : Example → Option Host
+  | .ex_6 => none
+  | .ex_8 => some .imperative
+  | .ex_14 => some .negativeExclamative
+  | .ex_15 => some .preposedNegationQuestion
+  | .ex_16 => some .rhetoricalQuestion
+  | .ex_28 => some .rhetoricalQuestion
+  | .ex_38 => some .fearPredicateComplement
+  | .ex_39 => some .fearPredicateComplement
+  | .ex_40 => some .fearPredicateComplement
+  | .ex_44a => some .fearPredicateComplement
+  | .ex_45 => some .conditional
+  | .ex_49b => some .conditional
+  | .ex_51a => some .polarQuestion
+  | .ex_53a => some .polarQuestion
+  | .ex_59 => some .fearPredicateComplement
+  | .ex_61 => some .fearPredicateComplement
+  | .ex_62 => some .negativePredicate
+  | .ex_65 => some .dubitativePredicate
+  | .ex_67 => some .dubitativePredicate
+  | .ex_69a => some .temporalExpression
+  | .ex_71 => some .negativeAdverbial
+  | .ex_75 => some .unlessConditional
+  | .ex_77 => some .comparative
+  | .ex_84 => some .polarQuestion
+  | .ex_87 => some .rhetoricalQuestion
+  | .ex_90 => some .negativeExclamative
+  | .ex_92b => some .freeRelative
+
+theorem Example.host_datum :
+    ∀ x : Example, _root_.Tsiakmakis2025.Examples.host x.datum = x.host := by
+  decide +kernel
+
+/-- The value the example records under `use`. -/
+def Example.use : Example → Option Use
+  | .ex_6 => some .negative
+  | .ex_8 => some .negative
+  | .ex_14 => some .expletive
+  | .ex_15 => some .expletive
+  | .ex_16 => some .expletive
+  | .ex_28 => some .negative
+  | .ex_38 => some .expletive
+  | .ex_39 => some .expletiveWithCanonical
+  | .ex_40 => some .expletive
+  | .ex_44a => some .expletive
+  | .ex_45 => some .expletive
+  | .ex_49b => none
+  | .ex_51a => some .expletive
+  | .ex_53a => some .expletiveWithCanonical
+  | .ex_59 => some .expletive
+  | .ex_61 => some .expletiveWithCanonical
+  | .ex_62 => some .expletive
+  | .ex_65 => some .expletive
+  | .ex_67 => some .expletiveWithCanonical
+  | .ex_69a => some .negative
+  | .ex_71 => some .expletive
+  | .ex_75 => some .expletive
+  | .ex_77 => some .expletive
+  | .ex_84 => some .expletiveWithCanonical
+  | .ex_87 => none
+  | .ex_90 => some .expletive
+  | .ex_92b => some .expletive
+
+theorem Example.use_datum :
+    ∀ x : Example, _root_.Tsiakmakis2025.Examples.use x.datum = x.use := by
+  decide +kernel
+
+/-- The lexemes the spans of the example name, each with the span's label, in order. -/
+def Example.labelledLexemes : Example → List (SpanLabel × Lexeme)
+  | .ex_6 => [(.negator, .dhen)]
+  | .ex_8 => [(.negator, .min)]
+  | .ex_14 => [(.negator, .dhen)]
+  | .ex_15 => [(.negator, .dhen)]
+  | .ex_16 => [(.negator, .dhen)]
+  | .ex_28 => [(.negator, .dhen), (.negator, .dhen)]
+  | .ex_38 => [(.negator, .min)]
+  | .ex_39 => [(.negator, .min), (.negator, .dhen)]
+  | .ex_40 => [(.negator, .min)]
+  | .ex_44a => [(.negator, .min)]
+  | .ex_45 => [(.negator, .min)]
+  | .ex_49b => []
+  | .ex_51a => [(.negator, .min)]
+  | .ex_53a => [(.negator, .min), (.negator, .dhen)]
+  | .ex_59 => []
+  | .ex_61 => []
+  | .ex_62 => []
+  | .ex_65 => []
+  | .ex_67 => []
+  | .ex_69a => []
+  | .ex_71 => []
+  | .ex_75 => []
+  | .ex_77 => []
+  | .ex_84 => []
+  | .ex_87 => []
+  | .ex_90 => []
+  | .ex_92b => []
+
+/-- The lexemes the spans of the example labelled `l` name, in order. -/
+def Example.lexemes (x : Example) (l : SpanLabel) : List Lexeme :=
+  (x.labelledLexemes.filter (·.1 = l)).map (·.2)
+
+theorem Example.lexemes_datum : ∀ (x : Example) (l : SpanLabel),
+    (x.datum.spans.filter (_root_.Tsiakmakis2025.Examples.label? · = some l)).filterMap _root_.Tsiakmakis2025.Examples.lexeme? =
+      x.lexemes l := by
+  decide +kernel
+
 end Tsiakmakis2025.Examples

@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Languages.German.Case
 public import Linglib.Languages.German.Conjugation
 public import Linglib.Syntax.Category.Verb.Basic
@@ -62,6 +63,11 @@ structure Verb extends _root_.Verb, _root_.Verb.CaseFrame Case where
 /-- `Verb.ofStem s` is the entry cited by the infinitive of `s`, with its forms and no further
 lexical information. -/
 def Verb.ofStem (s : Conjugation.Stem) : Verb := { morphs := [.root s.infinitive], stem := s }
+
+/-- The token of the past participle, which does not agree as part of the perfect. -/
+def Verb.participleWords (v : Verb) : List Word :=
+  [{ form := v.stem.pastParticiple, cat := .VERB
+     features := .of (verbForm := some .Part) (tense := some .Past) }]
 
 /-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
 def Verb.withPath (v : Verb) (p : Locative) : Verb :=
@@ -460,6 +466,22 @@ theorem form_eq_infinitive : ∀ v ∈ allVerbs, v.form = v.stem.infinitive := b
 theorem length_objects_eq_length_coreObjects :
     ∀ v ∈ allVerbs, ∀ d ∈ v.valency.basic?, v.objects.length = d.coreObjects.length := by
   decide
+
+/-! ### The auxiliaries of the perfect -/
+
+/-- The present indicative of the auxiliaries *sein* and *haben*, *bin* and *habe* in the first
+person singular ([durrell-2011]). -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["bin", "bist", "ist", "sind", "seid", "sind"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["habe", "hast", "hat", "haben", "habt", "haben"]
+
+/-- The finite tokens of an auxiliary of the perfect in the present indicative, one in each
+person and number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  (auxiliaryPresent a).words .AUX
+    (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres))
 
 /-! ### Roles from case
 

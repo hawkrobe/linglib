@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 
@@ -103,6 +104,11 @@ def pastParticiple (v : Verb) : String :=
   | .simplex => "ge" ++ v.participle
   | .particle p => p ++ "ge" ++ v.participle
   | .prefix p => p ++ v.participle
+
+/-- The token of the past participle, which does not agree. -/
+def participleWords (v : Verb) : List Word :=
+  [{ form := v.pastParticiple, cat := .VERB
+     features := .of (verbForm := some .Part) (tense := some .Past) }]
 
 /-- A verb is separable when it is formed with a particle. -/
 def IsSeparable (v : Verb) : Prop := ∃ p, v.formation = .particle p
@@ -332,6 +338,20 @@ example : perfectAuxiliary wandelen .intransitive = .have ∧
     perfectAuxiliary (wandelen.withPath (.ofCase .ill)) .intransitive = .be ∧
     perfectAuxiliary (wandelen.withPath (.ofCase .ine)) .intransitive = .have := by
   decide
+
+/-- The present of the auxiliaries *zijn* and *hebben*, *ben* and *heb* in the first person
+singular ([broekhuis-corver-2026e]). -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["ben", "bent", "is", "zijn", "zijn", "zijn"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["heb", "hebt", "heeft", "hebben", "hebben", "hebben"]
+
+/-- The finite tokens of an auxiliary of the perfect in the present, one in each person and
+number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  (auxiliaryPresent a).words .AUX
+    (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres))
 
 /-! ### Verbs with a bare infinitival
 

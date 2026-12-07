@@ -7,6 +7,7 @@ public import Linglib.Semantics.Focus.Marking
 public import Linglib.Semantics.Focus.Polarity
 public import Linglib.Discourse.QUD.Basic
 public import Linglib.Data.Examples.Readers
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Syntax.Clause.Basic
 public import Linglib.Languages.English.Verbs.Attitude
 public import Linglib.Languages.English.Verbs.Levin
@@ -484,9 +485,9 @@ instance (h : Host) (ws : List (List Char)) : Decidable (h.Attested ws) := by
 /-- The items a link names occur in the row: those of its host and its answer particle in the
 sentence, and the interrogative word of its context's question in the context. -/
 def Link.Attested (l : Link) (ex : Datum) : Prop :=
-  l.host.Attested (Datum.wordsOf ex.primaryText) ∧
-    (∀ p ∈ l.particle, p.form.toList ∈ Datum.wordsOf ex.primaryText) ∧
-    ∀ w ∈ l.contextWh, w.form.toList ∈ Datum.wordsOf ex.context
+  l.host.Attested (Gloss.tokens ex.primaryText) ∧
+    (∀ p ∈ l.particle, p.form.toList ∈ Gloss.tokens ex.primaryText) ∧
+    ∀ w ∈ l.contextWh, w.form.toList ∈ Gloss.tokens ex.context
 
 instance (l : Link) (ex : Datum) : Decidable (l.Attested ex) :=
   inferInstanceAs (Decidable (_ ∧ _ ∧ _))

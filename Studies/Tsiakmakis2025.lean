@@ -228,9 +228,13 @@ def _root_.Tsiakmakis2025.Examples.Lexeme.entry :
   | .dhen => Greek.StandardModern.Negation.dhen
   | .min => Greek.StandardModern.Negation.min
 
-/-- The language file entries of the negators a row's spans name, in order. -/
+/-- The negators of the Greek language file a Greek row prints, in order: the occurrences of
+their forms among the words of the row. -/
 def entries (e : Datum) : List Greek.StandardModern.Negation.Negator :=
-  (e.spans.filterMap Examples.lexeme?).map (·.entry)
+  if e.language = .modernGreek then
+    Gloss.occurrences (Greek.StandardModern.Negation.negators.map fun n ↦ (n.marker.form, n))
+      (Gloss.tokens e.primaryText)
+  else []
 
 /-- The negators of a row's sentence, in order, classed by the mood they negate. -/
 def negators (e : Datum) : List Negator := (entries e).filterMap (Negator.ofMood ·.mood)
@@ -243,14 +247,12 @@ theorem entry_mem_negators :
 -- every span that names a lexeme is one word, printed as its entry is written
 theorem span_printed :
     ∀ e ∈ Examples.all, ∀ s ∈ e.spans, ∀ l ∈ Examples.lexeme? s,
-      (s.words e).map (·.wordform) = [l.entry.marker.form.toList] := by
+      (s.words e).map (·.wordform) = Gloss.tokens l.entry.marker.form := by
   decide
 
--- a Greek sentence has as many words written as a negator as it has spans naming that negator
-theorem count_written_eq_count_entries :
-    ∀ e ∈ Examples.all, e.language = .modernGreek →
-      ∀ n ∈ Greek.StandardModern.Negation.negators,
-        (Datum.wordsOf e.primaryText).count n.marker.form.toList = (entries e).count n := by
+-- the negators an example prints are the lexemes its spans name, in order
+theorem entries_eq_spans :
+    ∀ x : Examples.Example, entries x.datum = x.labelledLexemes.map (·.2.entry) := by
   decide
 
 /-- Each Greek host of expletive negation spells out the negator of its class, *dhen* in the

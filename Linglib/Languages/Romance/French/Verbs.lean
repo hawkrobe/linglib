@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Syntax.Category.Verb.Basic
 
 /-!
@@ -52,6 +53,45 @@ inflectional forms.
 -/
 
 @[expose] public section
+
+namespace French
+
+/-- A French verb is a verb entry with its past participle, where the infinitive does not end in
+*-er*. -/
+structure Verb extends _root_.Verb where
+  /-- The masculine singular past participle of a verb whose infinitive does not end in *-er*
+  ([grevisse-goosse-2008]). -/
+  participle : Option String := none
+
+/-- The predicate the entry `v` forms with a path phrase of reading `p`. -/
+def Verb.withPath (v : Verb) (p : Locative) : Verb :=
+  { v with toVerb := v.toVerb.withPath p }
+
+/-- The masculine singular past participle: the listed one, or the root of an infinitive in *-er*
+with *-é*. Another verb that lists none has none. -/
+def Verb.pastParticiple (v : Verb) : Option String :=
+  v.participle.or <|
+    match v.form.toList.reverse with
+    | 'r' :: 'e' :: r => some (String.ofList (r.reverse ++ "é".toList))
+    | _ => none
+
+/-- The endings of a past participle, which agrees in gender and number: none in the masculine
+singular, *-e* in the feminine and *-s* in the plural. -/
+def participleEndings : Agreement.Paradigm Morphology.Morph :=
+  [(.of (number := some .singular) (gender := some .Masc), .suff ""),
+    (.of (number := some .singular) (gender := some .Fem), .suff "e"),
+    (.of (number := some .plural) (gender := some .Masc), .suff "s"),
+    (.of (number := some .plural) (gender := some .Fem), .suff "es")]
+
+/-- The forms of the past participle in each gender and number. -/
+def Verb.pastParticiples (v : Verb) : Agreement.Paradigm String :=
+  v.pastParticiple.toList.flatMap fun p ↦ participleEndings.map fun c ↦ (c.1, p ++ c.2.form)
+
+/-- The tokens of the past participle of a verb, one in each gender and number. -/
+def Verb.participleWords (v : Verb) : List Word :=
+  v.pastParticiples.words .VERB (.of (verbForm := some .Part) (tense := some .Past))
+
+end French
 
 namespace French.Verbs
 
@@ -106,7 +146,7 @@ def palir : Verb := anticausative "pâlir"
 def rajeunir : Verb := { anticausative "rajeunir" with perfectAuxiliaries := {.be, .have} }
 
 /-- *rougir* 'redden, blush' ([martin-schaefer-kastner-2025] (31)). -/
-def rougir : Verb := anticausative "rougir"
+def rougir : Verb := { anticausative "rougir" with participle := "rougi" }
 
 /-- *approcher (de)* 'get close(r) to', whose undergoer moves
 ([martin-schaefer-kastner-2025] (40)). -/
@@ -288,6 +328,7 @@ def deceder : Verb where
 /-- *devenir* 'become', a change of state. -/
 def devenir : Verb where
   morphs := [.root "devenir"]
+  participle := "devenu"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
 
@@ -300,6 +341,7 @@ def mourir : Verb where
 /-- *naître* 'be born', a change of state. -/
 def naitre : Verb where
   morphs := [.root "naître"]
+  participle := "né"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be}
 
@@ -332,6 +374,7 @@ def disparaitre : Verb where
 /-- *paraître* 'appear, come out'. -/
 def paraitre : Verb where
   morphs := [.root "paraître"]
+  participle := "paru"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.be, .have}
 
@@ -345,6 +388,7 @@ def grandir : Verb where
 /-- *survivre* 'survive', stative. -/
 def survivre : Verb where
   morphs := [.root "survivre"]
+  participle := "survécu"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.have}
 
@@ -363,6 +407,7 @@ def travailler : Verb where
 /-- *courir* 'run', a verb of manner of motion, which selects no directional phrase. -/
 def courir : Verb where
   morphs := [.root "courir"]
+  participle := "couru"
   valency := .ofFrame ArgumentFrame.intransitive
   perfectAuxiliaries := {.have}
   direction := some .place
@@ -384,6 +429,20 @@ express the state that results; and *avoir* for the others (§811). -/
 /-- In *Marie a couru jusqu'à la maison* ([sorace-2000] (42b)) the directional phrase is an
 adjunct to *courir*, which it leaves as it is. -/
 example : courir.withPath (.ofCase .ill) = courir := rfl
+
+/-- The present indicative of the auxiliaries *être* and *avoir*, *suis* and *ai* in the first
+person singular ([grevisse-goosse-2008]). -/
+def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
+  | .be => Agreement.Features.personNumberCells.zip
+    ["suis", "es", "est", "sommes", "êtes", "sont"]
+  | .have => Agreement.Features.personNumberCells.zip
+    ["ai", "as", "a", "avons", "avez", "ont"]
+
+/-- The finite tokens of an auxiliary of the perfect in the present indicative, one in each
+person and number. -/
+def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
+  (auxiliaryPresent a).words .AUX
+    (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres))
 
 /-! ### Attitude verbs
 

@@ -4,6 +4,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Interval.Set.Basic
 public import Mathlib.Order.Monotone.Defs
 public import Linglib.Data.Examples.Sorace2000
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Data.Languages
 public import Linglib.Languages.Dutch.Verbs
 public import Linglib.Languages.German.Verbs
@@ -45,11 +46,12 @@ exclude a type whose verbs consistently take *have* while change of location var
 A directional phrase moves Dutch and German verbs of motion to *be* and leaves French ones with
 *have* (`directional_motionalProcess`).
 
-An example marks its auxiliary and its participle, each with the lexeme it is a form of, and the
-study reads it through the typed readers of `Examples.Example`. A verb with an entry in its
-language's language file is mapped to it. Where the paper accepts an auxiliary that the language
-file's entry
-does not record for the verb, the verb is at neither end of the hierarchy
+An example marks its auxiliary and its participle, each with the lexeme it is a form of. The
+auxiliary is the one whose finite form, in the paradigm of the language file, is printed at the
+marked word, and the verb is read through the typed readers of `Examples.Example`. A verb with
+an entry in its language's language file is mapped to it. Where the paper accepts an auxiliary
+that the language file's entry does not record for the verb, the verb is at neither end of the
+hierarchy
 (`position_mem_Ioo_of_not_mem_perfectAuxiliaries`).
 
 ## Implementation notes
@@ -138,13 +140,36 @@ def auxiliary? : Lexeme → Option PerfectAuxiliary
 
 end Examples.Lexeme
 
+/-- The finite tokens of a perfect auxiliary that the language file of a language records. -/
+def Language.auxiliaryWords : Language → PerfectAuxiliary → List Word
+  | .italian => Italian.Verbs.auxiliaryWords
+  | .french => French.Verbs.auxiliaryWords
+  | .dutch => Dutch.Verbs.auxiliaryWords
+  | .german => German.Verbs.auxiliaryWords
+
+/-- The finite forms of the perfect auxiliaries of a language, each with its auxiliary. -/
+def Language.auxiliaryForms (l : Language) : List (String × PerfectAuxiliary) :=
+  [PerfectAuxiliary.be, .have].flatMap fun a ↦ (l.auxiliaryWords a).map (·.form, a)
+
 /-! ### The examples -/
 
 namespace Examples.Example
 
-/-- The auxiliary of the example's perfect. -/
+/-- The example is a sentence of the language `l`. -/
+def In (x : Example) (l : Language) : Prop := x.datum.language = l.glottocode
+
+instance (x : Example) (l : Language) : Decidable (x.In l) :=
+  inferInstanceAs (Decidable (_ = _))
+
+/-- The auxiliary of the example's perfect: the one whose form in the example's language is
+printed at the word that the auxiliary span marks. -/
 def auxiliary? (x : Example) : Option PerfectAuxiliary :=
-  (x.lexemes .auxiliary).head?.bind (·.auxiliary?)
+  let found := [Language.italian, .french, .dutch, .german].flatMap fun l ↦
+    if x.In l then
+      Gloss.occurrencesIdx l.auxiliaryForms (x.datum.glossedWords.map (·.wordform))
+    else []
+  (x.datum.spans.filter (Examples.label? · = some .auxiliary)).head?.bind fun s ↦
+    (found.filter (·.2 = s.start)).head?.map (·.1)
 
 /-- The verb of the example, the lexeme of its participle. -/
 def verb? (x : Example) : Option Lexeme := (x.lexemes .participle).head?
@@ -156,12 +181,6 @@ def position? (x : Example) : Option AuxiliarySelectionHierarchy := x.verb?.bind
 def judgment? (x : Example) (a : PerfectAuxiliary) : Option Judgment :=
   if x.auxiliary? = some a then some x.datum.judgment else x.datum.contrasts.head?.map (·.2)
 
-/-- The example is a sentence of the language `l`. -/
-def In (x : Example) (l : Language) : Prop := x.datum.language = l.glottocode
-
-instance (x : Example) (l : Language) : Decidable (x.In l) :=
-  inferInstanceAs (Decidable (_ = _))
-
 /-- The example selects `a` when the paper judges it acceptable with `a` and with no other
 auxiliary it prints, and does not merely attest it or cite it from a grammar. -/
 def Selects (x : Example) (a : PerfectAuxiliary) : Prop :=
@@ -172,6 +191,11 @@ instance (x : Example) (a : PerfectAuxiliary) : Decidable (x.Selects a) := by
   unfold Selects; infer_instance
 
 end Examples.Example
+
+-- the auxiliary an example prints is the one its span names
+theorem auxiliary?_eq_lexemes :
+    ∀ x : Example, x.auxiliary? = (x.lexemes .auxiliary).head?.bind (·.auxiliary?) := by
+  decide
 
 -- every example has an auxiliary, a verb on the hierarchy and one of the four languages
 theorem example_complete :
@@ -291,63 +315,96 @@ theorem italian_directional_split :
 
 /-! ### The language files -/
 
-/-- The entry of a verb in its language's language file, where the language file has one. -/
-def Examples.Lexeme.entry? : Examples.Lexeme → Option Verb
-  | .venire => some Italian.Verbs.venire.toVerb
-  | .arrivare => some Italian.Verbs.arrivare.toVerb
-  | .cadere => some Italian.Verbs.cadere.toVerb
-  | .salire => some Italian.Verbs.salire.toVerb
-  | .marcire => some Italian.Verbs.marcire.toVerb
-  | .fiorire => some Italian.Verbs.fiorire.toVerb
-  | .rimanere => some Italian.Verbs.rimanere.toVerb
-  | .durare => some Italian.Verbs.durare.toVerb
-  | .esistere => some Italian.Verbs.esistere.toVerb
-  | .bastare => some Italian.Verbs.bastare.toVerb
-  | .sembrare => some Italian.Verbs.sembrare.toVerb
-  | .appartenere => some Italian.Verbs.appartenere.toVerb
-  | .chiacchierare => some Italian.Verbs.chiacchierare.toVerb
-  | .lavorare => some Italian.Verbs.lavorare.toVerb
-  | .correre => some Italian.Verbs.correre.toVerb
-  | .saltare => some Italian.Verbs.saltare.toVerb
-  | .nuotare => some Italian.Verbs.nuotare.toVerb
-  | .tossire => some Italian.Verbs.tossire.toVerb
-  | .squillare => some Italian.Verbs.squillare.toVerb
-  | .arriver => some French.Verbs.arriver
-  | .naitre => some French.Verbs.naitre
-  | .devenir => some French.Verbs.devenir
-  | .rougir => some French.Verbs.rougir
-  | .paraitre => some French.Verbs.paraitre
-  | .survivre => some French.Verbs.survivre
-  | .rester => some French.Verbs.rester
-  | .exister => some French.Verbs.exister
-  | .travailler => some French.Verbs.travailler
-  | .nager => some French.Verbs.nager
-  | .courir => some French.Verbs.courir
-  | .komen => some Dutch.Verbs.komen.toVerb
-  | .sterven => some Dutch.Verbs.sterven.toVerb
-  | .groeien => some Dutch.Verbs.groeien.toVerb
-  | .stijgen => some Dutch.Verbs.stijgen.toVerb
-  | .blijven => some Dutch.Verbs.blijven.toVerb
-  | .overblijven => some Dutch.Verbs.overblijven.toVerb
-  | .duren => some Dutch.Verbs.duren.toVerb
-  | .staan => some Dutch.Verbs.staan.toVerb
-  | .bestaan => some Dutch.Verbs.bestaan.toVerb
-  | .blazen => some Dutch.Verbs.blazen.toVerb
-  | .lopen => some Dutch.Verbs.lopen.toVerb
-  | .rollen => some Dutch.Verbs.rollen.toVerb
-  | .ankommen => some German.Verbs.ankommen.toVerb
-  | .bleiben => some German.Verbs.bleiben.toVerb
-  | .liegen => some German.Verbs.liegen.toVerb
-  | .arbeiten => some German.Verbs.arbeiten.toVerb
-  | .rennen => some German.Verbs.rennen.toVerb
-  | .laufen => some German.Verbs.laufen.toVerb
-  | .tanzen => some German.Verbs.tanzen.toVerb
+/-- The entry of a verb in its language's language file with the tokens of its past participle,
+where the language file has one. -/
+def Examples.Lexeme.lexical? : Examples.Lexeme → Option (Verb × List Word)
+  | .venire => some (Italian.Verbs.venire.toVerb, Italian.Verbs.venire.participleWords)
+  | .arrivare => some (Italian.Verbs.arrivare.toVerb, Italian.Verbs.arrivare.participleWords)
+  | .cadere => some (Italian.Verbs.cadere.toVerb, Italian.Verbs.cadere.participleWords)
+  | .salire => some (Italian.Verbs.salire.toVerb, Italian.Verbs.salire.participleWords)
+  | .marcire => some (Italian.Verbs.marcire.toVerb, Italian.Verbs.marcire.participleWords)
+  | .fiorire => some (Italian.Verbs.fiorire.toVerb, Italian.Verbs.fiorire.participleWords)
+  | .rimanere => some (Italian.Verbs.rimanere.toVerb, Italian.Verbs.rimanere.participleWords)
+  | .durare => some (Italian.Verbs.durare.toVerb, Italian.Verbs.durare.participleWords)
+  | .esistere => some (Italian.Verbs.esistere.toVerb, Italian.Verbs.esistere.participleWords)
+  | .bastare => some (Italian.Verbs.bastare.toVerb, Italian.Verbs.bastare.participleWords)
+  | .sembrare => some (Italian.Verbs.sembrare.toVerb, Italian.Verbs.sembrare.participleWords)
+  | .appartenere =>
+    some (Italian.Verbs.appartenere.toVerb, Italian.Verbs.appartenere.participleWords)
+  | .chiacchierare =>
+    some (Italian.Verbs.chiacchierare.toVerb, Italian.Verbs.chiacchierare.participleWords)
+  | .lavorare => some (Italian.Verbs.lavorare.toVerb, Italian.Verbs.lavorare.participleWords)
+  | .correre => some (Italian.Verbs.correre.toVerb, Italian.Verbs.correre.participleWords)
+  | .saltare => some (Italian.Verbs.saltare.toVerb, Italian.Verbs.saltare.participleWords)
+  | .nuotare => some (Italian.Verbs.nuotare.toVerb, Italian.Verbs.nuotare.participleWords)
+  | .tossire => some (Italian.Verbs.tossire.toVerb, Italian.Verbs.tossire.participleWords)
+  | .squillare => some (Italian.Verbs.squillare.toVerb, Italian.Verbs.squillare.participleWords)
+  | .arriver => some (French.Verbs.arriver.toVerb, French.Verbs.arriver.participleWords)
+  | .naitre => some (French.Verbs.naitre.toVerb, French.Verbs.naitre.participleWords)
+  | .devenir => some (French.Verbs.devenir.toVerb, French.Verbs.devenir.participleWords)
+  | .rougir => some (French.Verbs.rougir.toVerb, French.Verbs.rougir.participleWords)
+  | .paraitre => some (French.Verbs.paraitre.toVerb, French.Verbs.paraitre.participleWords)
+  | .survivre => some (French.Verbs.survivre.toVerb, French.Verbs.survivre.participleWords)
+  | .rester => some (French.Verbs.rester.toVerb, French.Verbs.rester.participleWords)
+  | .exister => some (French.Verbs.exister.toVerb, French.Verbs.exister.participleWords)
+  | .travailler => some (French.Verbs.travailler.toVerb, French.Verbs.travailler.participleWords)
+  | .nager => some (French.Verbs.nager.toVerb, French.Verbs.nager.participleWords)
+  | .courir => some (French.Verbs.courir.toVerb, French.Verbs.courir.participleWords)
+  | .komen => some (Dutch.Verbs.komen.toVerb, Dutch.Verbs.komen.participleWords)
+  | .sterven => some (Dutch.Verbs.sterven.toVerb, Dutch.Verbs.sterven.participleWords)
+  | .groeien => some (Dutch.Verbs.groeien.toVerb, Dutch.Verbs.groeien.participleWords)
+  | .stijgen => some (Dutch.Verbs.stijgen.toVerb, Dutch.Verbs.stijgen.participleWords)
+  | .blijven => some (Dutch.Verbs.blijven.toVerb, Dutch.Verbs.blijven.participleWords)
+  | .overblijven => some (Dutch.Verbs.overblijven.toVerb, Dutch.Verbs.overblijven.participleWords)
+  | .duren => some (Dutch.Verbs.duren.toVerb, Dutch.Verbs.duren.participleWords)
+  | .staan => some (Dutch.Verbs.staan.toVerb, Dutch.Verbs.staan.participleWords)
+  | .bestaan => some (Dutch.Verbs.bestaan.toVerb, Dutch.Verbs.bestaan.participleWords)
+  | .blazen => some (Dutch.Verbs.blazen.toVerb, Dutch.Verbs.blazen.participleWords)
+  | .lopen => some (Dutch.Verbs.lopen.toVerb, Dutch.Verbs.lopen.participleWords)
+  | .rollen => some (Dutch.Verbs.rollen.toVerb, Dutch.Verbs.rollen.participleWords)
+  | .ankommen => some (German.Verbs.ankommen.toVerb, German.Verbs.ankommen.participleWords)
+  | .bleiben => some (German.Verbs.bleiben.toVerb, German.Verbs.bleiben.participleWords)
+  | .liegen => some (German.Verbs.liegen.toVerb, German.Verbs.liegen.participleWords)
+  | .arbeiten => some (German.Verbs.arbeiten.toVerb, German.Verbs.arbeiten.participleWords)
+  | .rennen => some (German.Verbs.rennen.toVerb, German.Verbs.rennen.participleWords)
+  | .laufen => some (German.Verbs.laufen.toVerb, German.Verbs.laufen.participleWords)
+  | .tanzen => some (German.Verbs.tanzen.toVerb, German.Verbs.tanzen.participleWords)
   | _ => none
+
+/-- The entry of a verb in its language's language file, where the language file has one. -/
+def Examples.Lexeme.entry? (l : Examples.Lexeme) : Option Verb := l.lexical?.map (·.1)
+
+/-- The tokens of the past participle that the language file gives a verb with an entry: one in
+each gender and number in Italian and French, and one in Dutch and German. -/
+def Examples.Lexeme.participleWords (l : Examples.Lexeme) : List Word :=
+  (l.lexical?.map (·.2)).getD []
 
 -- each entry is written as the example names the lexeme of its span
 theorem entry?_form : ∀ x : Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
     ∀ v ∈ l.entry?, s.lexeme = some v.form := by
   decide +kernel
+
+-- the participle of an example is a form the language file gives its verb, where it has an entry
+theorem participle_mem_participles : ∀ x : Example, ∀ l ∈ x.verb?, l.entry?.isSome →
+    ∀ s ∈ x.datum.spans, Examples.label? s = some .participle →
+      ∃ p ∈ l.participleWords, (s.words x.datum).map (·.wordform) = Gloss.tokens p.form := by
+  decide +kernel
+
+/-- The tokens of a list that an example prints at the words its spans labelled `lab` mark. -/
+def Examples.Example.printedAt (x : Example) (lab : Examples.SpanLabel) (ws : List Word) :
+    List Word :=
+  let found := Gloss.occurrencesIdx (ws.map fun w ↦ (w.form, w))
+    (x.datum.glossedWords.map (·.wordform))
+  (x.datum.spans.filter (Examples.label? · = some lab)).flatMap fun s ↦
+    (found.filter (·.2 = s.start)).map (·.1)
+
+-- in a perfect with *be*, the auxiliary and the participle agree
+theorem be_agreement (l : Language) : ∀ x : Example, x.In l → x.auxiliary? = some .be →
+    ∀ v ∈ x.verb?, v.entry?.isSome →
+      ∃ a ∈ x.printedAt .auxiliary (l.auxiliaryWords .be),
+        ∃ p ∈ x.printedAt .participle v.participleWords,
+          Compat a.agreement.index p.agreement.index := by
+  revert l; decide +kernel
 
 -- each entry's basic frame, the first, has no complement
 theorem entry?_intransitive : ∀ l : Examples.Lexeme, ∀ v ∈ l.entry?,

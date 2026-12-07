@@ -10,6 +10,7 @@ public import Linglib.Semantics.Presupposition.TwoDimensional
 public import Linglib.Logic.Modal.Basic
 public import Linglib.Data.Examples.Gajewski2007
 public import Linglib.Data.Examples.Readers
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Logic.Trivalent.Quantifier
 
 /-!
@@ -460,11 +461,12 @@ def links : List (Datum × Link) :=
     (ex_132a, ⟨inYears, .superlative⟩), (ex_132b, ⟨until_, .superlative⟩),
     (fn7ii, ⟨inYears, .notThinkStressed⟩)]
 
--- Every example is linked, and the words of each link's item occur in its example, so a link to
--- the wrong item fails.
+-- Every example is linked, and the words of each link's item occur in its example in order, so
+-- a link to the wrong item fails; *in years* is printed around a numeral, as *in at least 2
+-- years*.
 theorem links_attested :
-    links.map (·.1) = Examples.all ∧ ∀ p ∈ links, ∀ w ∈ Datum.wordsOf p.2.item.form,
-      w ∈ Datum.wordsOf p.1.primaryText := by
+    links.map (·.1) = Examples.all ∧ ∀ p ∈ links,
+      (Gloss.tokens p.2.item.form).Sublist (Gloss.tokens p.1.primaryText) := by
   decide +kernel
 
 private theorem links_admits :
