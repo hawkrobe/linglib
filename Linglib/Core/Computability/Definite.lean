@@ -40,7 +40,7 @@ least `k + 2` states.
 
 * `Language.IsDefinite`, `Language.IsReverseDefinite`, `Language.IsGeneralizedDefinite`: membership
   is decided by the suffix of length `k`, by the prefix, by both.
-* `FreeMonoid.takeCon`, `FreeMonoid.rtakeCon`: the congruences relating two words with the same
+* `FreeMonoid.prefixCon`, `FreeMonoid.suffixCon`: the congruences relating two words with the same
   prefix, or the same suffix, of length `k`.
 * `Language.IsFiniteOrCofinite`: the language or its complement is finite.
 * `Language.ofPrefix`, `Language.ofSuffix`: the words beginning with, or ending in, a given word.
@@ -103,38 +103,38 @@ namespace FreeMonoid
 variable (α : Type*)
 
 /-- The *prefix congruence* of window `k` relates two words with the same prefix of length `k`. -/
-def takeCon (k : ℕ) : Con (FreeMonoid α) :=
+def prefixCon (k : ℕ) : Con (FreeMonoid α) :=
   kerCon (List.take k) List.take_append_congr
 
 /-- The *suffix congruence* of window `k` relates two words with the same suffix of length `k`. -/
-def rtakeCon (k : ℕ) : Con (FreeMonoid α) :=
+def suffixCon (k : ℕ) : Con (FreeMonoid α) :=
   kerCon (List.rtake · k) List.rtake_append_congr
 
 variable {α} {k : ℕ} {u v : FreeMonoid α}
 
-@[simp] theorem takeCon_iff : takeCon α k u v ↔ u.toList.take k = v.toList.take k := .rfl
+@[simp] theorem prefixCon_iff : prefixCon α k u v ↔ u.toList.take k = v.toList.take k := .rfl
 
-@[simp] theorem rtakeCon_iff : rtakeCon α k u v ↔ u.toList.rtake k = v.toList.rtake k := .rfl
+@[simp] theorem suffixCon_iff : suffixCon α k u v ↔ u.toList.rtake k = v.toList.rtake k := .rfl
 
-instance [Finite α] : Finite (takeCon α k).Quotient :=
+instance [Finite α] : Finite (prefixCon α k).Quotient :=
   finite_quotient_kerCon (List.finite_range_take k)
 
-instance [Finite α] : Finite (rtakeCon α k).Quotient :=
+instance [Finite α] : Finite (suffixCon α k).Quotient :=
   finite_quotient_kerCon (List.finite_range_rtake k)
 
 /-- The prefix congruences refine one another as the window grows. -/
-theorem takeCon_antitone : Antitone (takeCon α) := fun _ _ hk _ _ e ↦
+theorem prefixCon_antitone : Antitone (prefixCon α) := fun _ _ hk _ _ e ↦
   List.take_eq_take_of_le e hk
 
 /-- The suffix congruences refine one another as the window grows. -/
-theorem rtakeCon_antitone : Antitone (rtakeCon α) := fun _ _ hk _ _ e ↦
+theorem suffixCon_antitone : Antitone (suffixCon α) := fun _ _ hk _ _ e ↦
   List.rtake_eq_rtake_of_le e hk
 
 end FreeMonoid
 
 namespace Language
 
-open FreeMonoid (takeCon rtakeCon)
+open FreeMonoid (prefixCon suffixCon)
 
 variable {α : Type*} {L M : Language α} {k k' : ℕ}
 
@@ -167,7 +167,7 @@ lemma isReverseDefinite_iff_mem_take : L.IsReverseDefinite k ↔ ∀ w, w ∈ L 
     fun h a b hab ↦ (h a).trans (hab ▸ (h b).symm)⟩
 
 /-- The `k`-definite languages are those the suffix congruence of window `k` saturates. -/
-theorem isDefinite_iff_mem_languages : L.IsDefinite k ↔ L ∈ (rtakeCon α k).languages :=
+theorem isDefinite_iff_mem_languages : L.IsDefinite k ↔ L ∈ (suffixCon α k).languages :=
   FreeMonoid.mem_languages_kerCon.symm
 
 alias ⟨IsDefinite.mem_languages, IsDefinite.of_mem_languages⟩ :=
@@ -175,7 +175,7 @@ alias ⟨IsDefinite.mem_languages, IsDefinite.of_mem_languages⟩ :=
 
 /-- The reverse `k`-definite languages are those the prefix congruence of window `k` saturates. -/
 theorem isReverseDefinite_iff_mem_languages :
-    L.IsReverseDefinite k ↔ L ∈ (takeCon α k).languages :=
+    L.IsReverseDefinite k ↔ L ∈ (prefixCon α k).languages :=
   FreeMonoid.mem_languages_kerCon.symm
 
 alias ⟨IsReverseDefinite.mem_languages, IsReverseDefinite.of_mem_languages⟩ :=
@@ -184,7 +184,7 @@ alias ⟨IsReverseDefinite.mem_languages, IsReverseDefinite.of_mem_languages⟩ 
 /-- The generalized `k`-definite languages are those the meet of the prefix and the suffix
 congruence of window `k` saturates. -/
 theorem isGeneralizedDefinite_iff_mem_languages :
-    L.IsGeneralizedDefinite k ↔ L ∈ (takeCon α k ⊓ rtakeCon α k).languages :=
+    L.IsGeneralizedDefinite k ↔ L ∈ (prefixCon α k ⊓ suffixCon α k).languages :=
   Con.mem_languages_iff_forall.trans
     ⟨fun h _ _ el er ↦ h (u := .ofList _) (v := .ofList _) (Con.inf_iff_and.2 ⟨el, er⟩),
       fun h _ _ e ↦ h (Con.inf_iff_and.1 e).1 (Con.inf_iff_and.1 e).2⟩ |>.symm
@@ -281,8 +281,8 @@ theorem isGeneralizedDefinite_iff_mem_closure [Finite α] :
   · exact fun L h ↦ subset_closure (.inr (isReverseDefinite_iff_mem_languages.2 h))
   · exact fun L h ↦ subset_closure (.inl (isDefinite_iff_mem_languages.2 h))
   · exact Set.union_subset
-      (fun L h ↦ le_sup_right (a := (takeCon α k).languages) (isDefinite_iff_mem_languages.1 h))
-      fun L h ↦ le_sup_left (b := (rtakeCon α k).languages)
+      (fun L h ↦ le_sup_right (a := (prefixCon α k).languages) (isDefinite_iff_mem_languages.1 h))
+      fun L h ↦ le_sup_left (b := (suffixCon α k).languages)
         (isReverseDefinite_iff_mem_languages.1 h)
 
 /-! ### Regularity -/
@@ -298,7 +298,7 @@ theorem IsReverseDefinite.isRegular [Finite α] (h : L.IsReverseDefinite k) : L.
 /-- A generalized definite language over a finite alphabet is regular. -/
 theorem IsGeneralizedDefinite.isRegular [Finite α] (h : L.IsGeneralizedDefinite k) :
     L.IsRegular :=
-  Con.isRegular_of_mem_languages (isGeneralizedDefinite_iff_mem_languages.1 h)
+  Con.isRegular_of_mem_languages h.mem_languages
 
 /-! ### Definite and reverse definite languages
 
