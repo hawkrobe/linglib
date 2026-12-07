@@ -250,14 +250,16 @@ def auxiliary : PerfectAuxiliary → Verb
   | .have => avere
   | .be => essere
 
-/-- The present indicative of the auxiliaries, *sono* and *ho* in the first person singular. -/
+/-- The present indicative of the auxiliaries, *sono* and *ho* in the first person singular
+([maiden-robustelli-2007]). -/
 def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
   | .be => Agreement.Features.personNumberCells.zip
     ["sono", "sei", "è", "siamo", "siete", "sono"]
   | .have => Agreement.Features.personNumberCells.zip
     ["ho", "hai", "ha", "abbiamo", "avete", "hanno"]
 
-/-- The present conditional of the auxiliaries, *sarei* and *avrei* in the first person singular. -/
+/-- The present conditional of the auxiliaries, *sarei* and *avrei* in the first person singular
+([maiden-robustelli-2007]). -/
 def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
   | .be => Agreement.Features.personNumberCells.zip
     ["sarei", "saresti", "sarebbe", "saremmo", "sareste", "sarebbero"]

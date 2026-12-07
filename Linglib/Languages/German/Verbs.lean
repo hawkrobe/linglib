@@ -465,7 +465,7 @@ theorem length_objects_eq_length_coreObjects :
 /-! ### The auxiliaries of the perfect -/
 
 /-- The present indicative of the auxiliaries *sein* and *haben*, *bin* and *habe* in the first
-person singular. -/
+person singular ([durrell-2011]). -/
 def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
   | .be => Agreement.Features.personNumberCells.zip
     ["bin", "bist", "ist", "sind", "seid", "sind"]

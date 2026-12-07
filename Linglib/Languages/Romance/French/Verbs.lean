@@ -387,7 +387,7 @@ adjunct to *courir*, which it leaves as it is. -/
 example : courir.withPath (.ofCase .ill) = courir := rfl
 
 /-- The present indicative of the auxiliaries *être* and *avoir*, *suis* and *ai* in the first
-person singular. -/
+person singular ([grevisse-goosse-2008]). -/
 def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
   | .be => Agreement.Features.personNumberCells.zip
     ["suis", "es", "est", "sommes", "êtes", "sont"]

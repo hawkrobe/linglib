@@ -335,7 +335,7 @@ example : perfectAuxiliary wandelen .intransitive = .have ∧
   decide
 
 /-- The present of the auxiliaries *zijn* and *hebben*, *ben* and *heb* in the first person
-singular. -/
+singular ([broekhuis-corver-2026e]). -/
 def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm String
   | .be => Agreement.Features.personNumberCells.zip
     ["ben", "bent", "is", "zijn", "zijn", "zijn"]

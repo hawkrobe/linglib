@@ -315,6 +315,38 @@ theorem italian_directional_split :
 
 /-! ### The language files -/
 
+/-- The entry of a Dutch verb, where the language file has one. -/
+def Examples.Lexeme.dutch? : Examples.Lexeme → Option Dutch.Verbs.Verb
+  | .komen => some Dutch.Verbs.komen
+  | .sterven => some Dutch.Verbs.sterven
+  | .groeien => some Dutch.Verbs.groeien
+  | .stijgen => some Dutch.Verbs.stijgen
+  | .blijven => some Dutch.Verbs.blijven
+  | .overblijven => some Dutch.Verbs.overblijven
+  | .duren => some Dutch.Verbs.duren
+  | .staan => some Dutch.Verbs.staan
+  | .bestaan => some Dutch.Verbs.bestaan
+  | .blazen => some Dutch.Verbs.blazen
+  | .lopen => some Dutch.Verbs.lopen
+  | .rollen => some Dutch.Verbs.rollen
+  | _ => none
+
+/-- The entry of a German verb, where the language file has one. -/
+def Examples.Lexeme.german? : Examples.Lexeme → Option German.Verb
+  | .ankommen => some German.Verbs.ankommen
+  | .bleiben => some German.Verbs.bleiben
+  | .liegen => some German.Verbs.liegen
+  | .arbeiten => some German.Verbs.arbeiten
+  | .rennen => some German.Verbs.rennen
+  | .laufen => some German.Verbs.laufen
+  | .tanzen => some German.Verbs.tanzen
+  | _ => none
+
+/-- The past participle that the language file forms for a Dutch or German verb with an
+entry. -/
+def Examples.Lexeme.participle? (l : Examples.Lexeme) : Option String :=
+  (l.dutch?.map (·.pastParticiple)).or (l.german?.map (·.stem.pastParticiple))
+
 /-- The entry of a verb in its language's language file, where the language file has one. -/
 def Examples.Lexeme.entry? : Examples.Lexeme → Option Verb
   | .venire => some Italian.Verbs.venire.toVerb
@@ -347,30 +379,17 @@ def Examples.Lexeme.entry? : Examples.Lexeme → Option Verb
   | .travailler => some French.Verbs.travailler
   | .nager => some French.Verbs.nager
   | .courir => some French.Verbs.courir
-  | .komen => some Dutch.Verbs.komen.toVerb
-  | .sterven => some Dutch.Verbs.sterven.toVerb
-  | .groeien => some Dutch.Verbs.groeien.toVerb
-  | .stijgen => some Dutch.Verbs.stijgen.toVerb
-  | .blijven => some Dutch.Verbs.blijven.toVerb
-  | .overblijven => some Dutch.Verbs.overblijven.toVerb
-  | .duren => some Dutch.Verbs.duren.toVerb
-  | .staan => some Dutch.Verbs.staan.toVerb
-  | .bestaan => some Dutch.Verbs.bestaan.toVerb
-  | .blazen => some Dutch.Verbs.blazen.toVerb
-  | .lopen => some Dutch.Verbs.lopen.toVerb
-  | .rollen => some Dutch.Verbs.rollen.toVerb
-  | .ankommen => some German.Verbs.ankommen.toVerb
-  | .bleiben => some German.Verbs.bleiben.toVerb
-  | .liegen => some German.Verbs.liegen.toVerb
-  | .arbeiten => some German.Verbs.arbeiten.toVerb
-  | .rennen => some German.Verbs.rennen.toVerb
-  | .laufen => some German.Verbs.laufen.toVerb
-  | .tanzen => some German.Verbs.tanzen.toVerb
-  | _ => none
+  | l => (l.dutch?.map (·.toVerb)).or (l.german?.map (·.toVerb))
 
 -- each entry is written as the example names the lexeme of its span
 theorem entry?_form : ∀ x : Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
     ∀ v ∈ l.entry?, s.lexeme = some v.form := by
+  decide +kernel
+
+-- the participle of a Dutch or German example is the one the language file forms for its verb
+theorem participle?_printed : ∀ x : Example, ∀ l ∈ x.verb?, ∀ p ∈ l.participle?,
+    ∀ s ∈ x.datum.spans, Examples.label? s = some .participle →
+      (s.words x.datum).map (·.wordform) = Gloss.tokens p := by
   decide +kernel
 
 -- each entry's basic frame, the first, has no complement
