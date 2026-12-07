@@ -228,10 +228,10 @@ theorem exists_example_realizing (l : Language) (s : Sentence) :
       ∀ h, marked e h = (exponence l).realize h s := by
   revert l s; decide
 
--- the particles a row prints are the lexemes its spans name, in order
+-- the particles an example prints are the lexemes its spans name, in order
 theorem printedParticles_eq_spans :
-    ∀ e ∈ Examples.all, (printedParticles e).map (·.2) =
-      (e.spans.filterMap Examples.lexeme?).map (·.coordinator) := by
+    ∀ x : Examples.Example, (printedParticles x.datum).map (·.2) =
+      x.labelledLexemes.map (·.2.coordinator) := by
   decide
 
 -- a printed particle is the J particle exactly where the gloss line glosses its morpheme J

@@ -289,10 +289,10 @@ def entries (e : Datum) : List PolarityItem := (occurring e).map (·.1)
 theorem studied_subset_items : ∀ p ∈ studied, p.1 ∈ English.PolarityItems.items := by
   simp [studied, English.PolarityItems.items]
 
--- the items a row prints are the lexemes its spans name, in order
+-- the items an example prints are the lexemes its spans name, in order
 theorem entries_eq_spans :
-    ∀ e ∈ all, (entries e).map (·.form) =
-      (e.spans.filterMap Examples.lexeme?).map (·.entry.form) := by
+    ∀ x : Examples.Example, (entries x.datum).map (·.form) =
+      x.labelledLexemes.map (·.2.entry.form) := by
   decide
 
 -- every span that names a lexeme is one word, printed as its entry is written

@@ -150,10 +150,10 @@ theorem entry_mem_allEntries :
     ∀ l : Examples.Lexeme, ∃ a ∈ English.Adjectives.allEntries, a = l.entry := by
   decide
 
--- the adjectives a row prints are the lexemes its spans name, in order
+-- the adjectives an example prints are the lexemes its spans name, in order
 theorem adjectives_eq_spans :
-    ∀ e ∈ Examples.all, (adjectives e).map (·.form) =
-      (e.spans.filterMap Examples.lexeme?).map (·.entry.form) := by
+    ∀ x : Examples.Example, (adjectives x.datum).map (·.form) =
+      x.labelledLexemes.map (·.2.entry.form) := by
   decide
 
 -- every span that names a lexeme is printed as its entry is written

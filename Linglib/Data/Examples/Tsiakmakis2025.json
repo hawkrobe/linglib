@@ -131,6 +131,10 @@
       ]
     }
   },
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the paper, one per sentence."
+  },
   "examples": [
     {
       "id": "tsiakmakis2025_6",

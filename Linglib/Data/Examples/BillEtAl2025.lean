@@ -240,4 +240,66 @@ inductive Lexeme where
 def lexeme? (p : Datum.Span) : Option Lexeme :=
   p.lexeme.bind (List.lookup · [("da", .da), ("c", .c), ("es", .es), ("is", .is)])
 
+/-- The conjunctions of the experimental items, one per sentence. -/
+inductive Example where
+  | ex_1a
+  | ex_1b
+  | ex_1c
+  | ex_2a
+  | ex_2b
+  | ex_2c
+  | ex_5a
+  | ex_5b
+  | ex_5c
+  | ex_6a
+  | ex_6b
+  | ex_6c
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_1a, .ex_1b, .ex_1c, .ex_2a, .ex_2b, .ex_2c, .ex_5a, .ex_5b, .ex_5c, .ex_6a, .ex_6b, .ex_6c]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_1a => _root_.BillEtAl2025.Examples.ex_1a
+  | .ex_1b => _root_.BillEtAl2025.Examples.ex_1b
+  | .ex_1c => _root_.BillEtAl2025.Examples.ex_1c
+  | .ex_2a => _root_.BillEtAl2025.Examples.ex_2a
+  | .ex_2b => _root_.BillEtAl2025.Examples.ex_2b
+  | .ex_2c => _root_.BillEtAl2025.Examples.ex_2c
+  | .ex_5a => _root_.BillEtAl2025.Examples.ex_5a
+  | .ex_5b => _root_.BillEtAl2025.Examples.ex_5b
+  | .ex_5c => _root_.BillEtAl2025.Examples.ex_5c
+  | .ex_6a => _root_.BillEtAl2025.Examples.ex_6a
+  | .ex_6b => _root_.BillEtAl2025.Examples.ex_6b
+  | .ex_6c => _root_.BillEtAl2025.Examples.ex_6c
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.BillEtAl2025.Examples.all := rfl
+
+/-- The lexemes the spans of the example name, each with the span's label, in order. -/
+def Example.labelledLexemes : Example → List (SpanLabel × Lexeme)
+  | .ex_1a => [(.j, .es)]
+  | .ex_1b => [(.muFirst, .is), (.muSecond, .is)]
+  | .ex_1c => [(.muFirst, .is), (.j, .es), (.muSecond, .is)]
+  | .ex_2a => [(.j, .da)]
+  | .ex_2b => [(.muFirst, .c), (.muSecond, .c)]
+  | .ex_2c => [(.muFirst, .c), (.j, .da), (.muSecond, .c)]
+  | .ex_5a => [(.j, .da)]
+  | .ex_5b => [(.muFirst, .c), (.muSecond, .c)]
+  | .ex_5c => [(.muFirst, .c), (.j, .da), (.muSecond, .c)]
+  | .ex_6a => [(.j, .es)]
+  | .ex_6b => [(.muFirst, .is), (.muSecond, .is)]
+  | .ex_6c => [(.muFirst, .is), (.j, .es), (.muSecond, .is)]
+
+/-- The lexemes the spans of the example labelled `l` name, in order. -/
+def Example.lexemes (x : Example) (l : SpanLabel) : List Lexeme :=
+  (x.labelledLexemes.filter (·.1 = l)).map (·.2)
+
+theorem Example.lexemes_datum : ∀ (x : Example) (l : SpanLabel),
+    (x.datum.spans.filter (_root_.BillEtAl2025.Examples.label? · = some l)).filterMap _root_.BillEtAl2025.Examples.lexeme? =
+      x.lexemes l := by
+  decide +kernel
+
 end BillEtAl2025.Examples

@@ -250,9 +250,9 @@ theorem span_printed :
       (s.words e).map (·.wordform) = Gloss.tokens l.entry.marker.form := by
   decide
 
--- the negators a row prints are the lexemes its spans name, in order
+-- the negators an example prints are the lexemes its spans name, in order
 theorem entries_eq_spans :
-    ∀ e ∈ Examples.all, entries e = (e.spans.filterMap Examples.lexeme?).map (·.entry) := by
+    ∀ x : Examples.Example, entries x.datum = x.labelledLexemes.map (·.2.entry) := by
   decide
 
 /-- Each Greek host of expletive negation spells out the negator of its class, *dhen* in the

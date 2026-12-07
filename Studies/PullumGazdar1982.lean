@@ -627,11 +627,11 @@ def numbers (lex : List (String × Number)) (r : Datum) : List Number :=
 number with the subject in the same position. -/
 def Langendoen (r : Datum) : Prop := numbers nounForms r = numbers verbForms r
 
--- an English row prints as many nouns and verbs of the lexicons as its spans mark
-theorem length_numbers_eq_length_spansOf :
-    ∀ r ∈ Examples.all, r.language = Glottocode.english →
-      (numbers nounForms r).length = (spansOf r .subject).length ∧
-        (numbers verbForms r).length = (spansOf r .verb).length := by
+-- an English example prints as many nouns and verbs of the lexicons as its spans name
+theorem length_numbers_eq_length_lexemes :
+    ∀ x : Examples.Example, x.datum.language = Glottocode.english →
+      (numbers nounForms x.datum).length = (x.lexemes .subject).length ∧
+        (numbers verbForms x.datum).length = (x.lexemes .verb).length := by
   decide
 
 instance : DecidablePred Langendoen := fun _ ↦ inferInstanceAs (Decidable (_ = _))

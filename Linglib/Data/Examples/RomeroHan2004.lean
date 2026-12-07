@@ -540,4 +540,276 @@ inductive Lexeme where
 def lexeme? (p : Datum.Span) : Option Lexeme :=
   p.lexeme.bind (List.lookup · [("too", .too), ("either", .either), ("already", .already), ("yet", .yet)])
 
+/-- The questions and answers of the paper, one per sentence. -/
+inductive Example where
+  | doesnt_john_drink
+  | does_john_not_drink
+  | does_john_drink
+  | does_john_really_drink
+  | isnt_jane_coming
+  | isnt_jane_coming_too
+  | isnt_jane_coming_either
+  | is_jane_really_coming_too
+  | is_jane_really_coming_either
+  | is_jane_not_coming_too
+  | is_jane_not_coming_either
+  | greek_preposed
+  | greek_nonpreposed
+  | spanish_preposed
+  | spanish_nonpreposed
+  | bulgarian_preposed
+  | bulgarian_nonpreposed
+  | german_preposed
+  | german_nonpreposed
+  | korean_preposed
+  | korean_nonpreposed_short
+  | korean_nonpreposed_long
+  | isnt_jane_coming_either_95
+  | isnt_jane_coming_too_100
+  | hasnt_frege_already_reviewed
+  | hasnt_frege_reviewed_yet
+  | is_jane_really_coming
+  | has_frege_really_reviewed
+  | is_jane_not_coming_117
+  | has_frege_not_reviewed_yet
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.doesnt_john_drink, .does_john_not_drink, .does_john_drink, .does_john_really_drink,
+    .isnt_jane_coming, .isnt_jane_coming_too, .isnt_jane_coming_either,
+    .is_jane_really_coming_too, .is_jane_really_coming_either, .is_jane_not_coming_too,
+    .is_jane_not_coming_either, .greek_preposed, .greek_nonpreposed, .spanish_preposed,
+    .spanish_nonpreposed, .bulgarian_preposed, .bulgarian_nonpreposed, .german_preposed,
+    .german_nonpreposed, .korean_preposed, .korean_nonpreposed_short, .korean_nonpreposed_long,
+    .isnt_jane_coming_either_95, .isnt_jane_coming_too_100, .hasnt_frege_already_reviewed,
+    .hasnt_frege_reviewed_yet, .is_jane_really_coming, .has_frege_really_reviewed,
+    .is_jane_not_coming_117, .has_frege_not_reviewed_yet]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .doesnt_john_drink => _root_.RomeroHan2004.Examples.doesnt_john_drink
+  | .does_john_not_drink => _root_.RomeroHan2004.Examples.does_john_not_drink
+  | .does_john_drink => _root_.RomeroHan2004.Examples.does_john_drink
+  | .does_john_really_drink => _root_.RomeroHan2004.Examples.does_john_really_drink
+  | .isnt_jane_coming => _root_.RomeroHan2004.Examples.isnt_jane_coming
+  | .isnt_jane_coming_too => _root_.RomeroHan2004.Examples.isnt_jane_coming_too
+  | .isnt_jane_coming_either => _root_.RomeroHan2004.Examples.isnt_jane_coming_either
+  | .is_jane_really_coming_too => _root_.RomeroHan2004.Examples.is_jane_really_coming_too
+  | .is_jane_really_coming_either => _root_.RomeroHan2004.Examples.is_jane_really_coming_either
+  | .is_jane_not_coming_too => _root_.RomeroHan2004.Examples.is_jane_not_coming_too
+  | .is_jane_not_coming_either => _root_.RomeroHan2004.Examples.is_jane_not_coming_either
+  | .greek_preposed => _root_.RomeroHan2004.Examples.greek_preposed
+  | .greek_nonpreposed => _root_.RomeroHan2004.Examples.greek_nonpreposed
+  | .spanish_preposed => _root_.RomeroHan2004.Examples.spanish_preposed
+  | .spanish_nonpreposed => _root_.RomeroHan2004.Examples.spanish_nonpreposed
+  | .bulgarian_preposed => _root_.RomeroHan2004.Examples.bulgarian_preposed
+  | .bulgarian_nonpreposed => _root_.RomeroHan2004.Examples.bulgarian_nonpreposed
+  | .german_preposed => _root_.RomeroHan2004.Examples.german_preposed
+  | .german_nonpreposed => _root_.RomeroHan2004.Examples.german_nonpreposed
+  | .korean_preposed => _root_.RomeroHan2004.Examples.korean_preposed
+  | .korean_nonpreposed_short => _root_.RomeroHan2004.Examples.korean_nonpreposed_short
+  | .korean_nonpreposed_long => _root_.RomeroHan2004.Examples.korean_nonpreposed_long
+  | .isnt_jane_coming_either_95 => _root_.RomeroHan2004.Examples.isnt_jane_coming_either_95
+  | .isnt_jane_coming_too_100 => _root_.RomeroHan2004.Examples.isnt_jane_coming_too_100
+  | .hasnt_frege_already_reviewed => _root_.RomeroHan2004.Examples.hasnt_frege_already_reviewed
+  | .hasnt_frege_reviewed_yet => _root_.RomeroHan2004.Examples.hasnt_frege_reviewed_yet
+  | .is_jane_really_coming => _root_.RomeroHan2004.Examples.is_jane_really_coming
+  | .has_frege_really_reviewed => _root_.RomeroHan2004.Examples.has_frege_really_reviewed
+  | .is_jane_not_coming_117 => _root_.RomeroHan2004.Examples.is_jane_not_coming_117
+  | .has_frege_not_reviewed_yet => _root_.RomeroHan2004.Examples.has_frege_not_reviewed_yet
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.RomeroHan2004.Examples.all := rfl
+
+/-- The value the example records under `negation`. -/
+def Example.negation : Example → Option NegationPlacement
+  | .doesnt_john_drink => some .preposed
+  | .does_john_not_drink => some .nonPreposed
+  | .does_john_drink => some .absent
+  | .does_john_really_drink => some .absent
+  | .isnt_jane_coming => some .preposed
+  | .isnt_jane_coming_too => some .preposed
+  | .isnt_jane_coming_either => some .preposed
+  | .is_jane_really_coming_too => some .absent
+  | .is_jane_really_coming_either => some .absent
+  | .is_jane_not_coming_too => some .nonPreposed
+  | .is_jane_not_coming_either => some .nonPreposed
+  | .greek_preposed => some .preposed
+  | .greek_nonpreposed => some .nonPreposed
+  | .spanish_preposed => some .preposed
+  | .spanish_nonpreposed => some .nonPreposed
+  | .bulgarian_preposed => some .preposed
+  | .bulgarian_nonpreposed => some .nonPreposed
+  | .german_preposed => some .preposed
+  | .german_nonpreposed => some .nonPreposed
+  | .korean_preposed => some .preposed
+  | .korean_nonpreposed_short => some .nonPreposed
+  | .korean_nonpreposed_long => some .nonPreposed
+  | .isnt_jane_coming_either_95 => some .preposed
+  | .isnt_jane_coming_too_100 => some .preposed
+  | .hasnt_frege_already_reviewed => some .preposed
+  | .hasnt_frege_reviewed_yet => some .preposed
+  | .is_jane_really_coming => some .absent
+  | .has_frege_really_reviewed => some .absent
+  | .is_jane_not_coming_117 => some .nonPreposed
+  | .has_frege_not_reviewed_yet => some .nonPreposed
+
+theorem Example.negation_datum :
+    ∀ x : Example, _root_.RomeroHan2004.Examples.negation x.datum = x.negation := by
+  decide +kernel
+
+/-- The value the example records under `bias`. -/
+def Example.bias : Example → Option Bias
+  | .doesnt_john_drink => some .positive
+  | .does_john_not_drink => some .absent
+  | .does_john_drink => some .absent
+  | .does_john_really_drink => some .negative
+  | .isnt_jane_coming => some .positive
+  | .isnt_jane_coming_too => some .positive
+  | .isnt_jane_coming_either => some .positive
+  | .is_jane_really_coming_too => none
+  | .is_jane_really_coming_either => none
+  | .is_jane_not_coming_too => none
+  | .is_jane_not_coming_either => none
+  | .greek_preposed => some .positive
+  | .greek_nonpreposed => some .absent
+  | .spanish_preposed => some .positive
+  | .spanish_nonpreposed => some .absent
+  | .bulgarian_preposed => some .positive
+  | .bulgarian_nonpreposed => some .absent
+  | .german_preposed => some .positive
+  | .german_nonpreposed => some .absent
+  | .korean_preposed => some .positive
+  | .korean_nonpreposed_short => some .absent
+  | .korean_nonpreposed_long => some .absent
+  | .isnt_jane_coming_either_95 => none
+  | .isnt_jane_coming_too_100 => none
+  | .hasnt_frege_already_reviewed => none
+  | .hasnt_frege_reviewed_yet => none
+  | .is_jane_really_coming => some .negative
+  | .has_frege_really_reviewed => none
+  | .is_jane_not_coming_117 => some .positive
+  | .has_frege_not_reviewed_yet => none
+
+theorem Example.bias_datum :
+    ∀ x : Example, _root_.RomeroHan2004.Examples.bias x.datum = x.bias := by
+  decide +kernel
+
+/-- The value the example records under `emphasis`. -/
+def Example.emphasis : Example → Option Emphasis
+  | .doesnt_john_drink => none
+  | .does_john_not_drink => none
+  | .does_john_drink => none
+  | .does_john_really_drink => some .really
+  | .isnt_jane_coming => none
+  | .isnt_jane_coming_too => none
+  | .isnt_jane_coming_either => none
+  | .is_jane_really_coming_too => some .really
+  | .is_jane_really_coming_either => some .really
+  | .is_jane_not_coming_too => some .stressedNot
+  | .is_jane_not_coming_either => some .stressedNot
+  | .greek_preposed => none
+  | .greek_nonpreposed => none
+  | .spanish_preposed => none
+  | .spanish_nonpreposed => none
+  | .bulgarian_preposed => none
+  | .bulgarian_nonpreposed => none
+  | .german_preposed => none
+  | .german_nonpreposed => none
+  | .korean_preposed => none
+  | .korean_nonpreposed_short => none
+  | .korean_nonpreposed_long => none
+  | .isnt_jane_coming_either_95 => none
+  | .isnt_jane_coming_too_100 => none
+  | .hasnt_frege_already_reviewed => none
+  | .hasnt_frege_reviewed_yet => none
+  | .is_jane_really_coming => some .really
+  | .has_frege_really_reviewed => some .really
+  | .is_jane_not_coming_117 => some .stressedNot
+  | .has_frege_not_reviewed_yet => some .stressedNot
+
+theorem Example.emphasis_datum :
+    ∀ x : Example, _root_.RomeroHan2004.Examples.emphasis x.datum = x.emphasis := by
+  decide +kernel
+
+/-- The value the example records under `scenario`. -/
+def Example.scenario : Example → Option Scenario
+  | .doesnt_john_drink => none
+  | .does_john_not_drink => none
+  | .does_john_drink => none
+  | .does_john_really_drink => none
+  | .isnt_jane_coming => none
+  | .isnt_jane_coming_too => some .contradictionP
+  | .isnt_jane_coming_either => some .contradictionP
+  | .is_jane_really_coming_too => none
+  | .is_jane_really_coming_either => none
+  | .is_jane_not_coming_too => none
+  | .is_jane_not_coming_either => none
+  | .greek_preposed => none
+  | .greek_nonpreposed => none
+  | .spanish_preposed => none
+  | .spanish_nonpreposed => none
+  | .bulgarian_preposed => none
+  | .bulgarian_nonpreposed => none
+  | .german_preposed => none
+  | .german_nonpreposed => none
+  | .korean_preposed => none
+  | .korean_nonpreposed_short => none
+  | .korean_nonpreposed_long => none
+  | .isnt_jane_coming_either_95 => some .contradictionNotP
+  | .isnt_jane_coming_too_100 => some .contradictionNotP
+  | .hasnt_frege_already_reviewed => some .suggestionP
+  | .hasnt_frege_reviewed_yet => some .suggestionNotP
+  | .is_jane_really_coming => some .contradictionNotP
+  | .has_frege_really_reviewed => some .suggestionP
+  | .is_jane_not_coming_117 => some .contradictionP
+  | .has_frege_not_reviewed_yet => some .suggestionNotP
+
+theorem Example.scenario_datum :
+    ∀ x : Example, _root_.RomeroHan2004.Examples.scenario x.datum = x.scenario := by
+  decide +kernel
+
+/-- The lexemes the spans of the example name, each with the span's label, in order. -/
+def Example.labelledLexemes : Example → List (SpanLabel × Lexeme)
+  | .doesnt_john_drink => []
+  | .does_john_not_drink => []
+  | .does_john_drink => []
+  | .does_john_really_drink => []
+  | .isnt_jane_coming => []
+  | .isnt_jane_coming_too => [(.polarityItem, .too)]
+  | .isnt_jane_coming_either => [(.polarityItem, .either)]
+  | .is_jane_really_coming_too => [(.polarityItem, .too)]
+  | .is_jane_really_coming_either => [(.polarityItem, .either)]
+  | .is_jane_not_coming_too => [(.polarityItem, .too)]
+  | .is_jane_not_coming_either => [(.polarityItem, .either)]
+  | .greek_preposed => []
+  | .greek_nonpreposed => []
+  | .spanish_preposed => []
+  | .spanish_nonpreposed => []
+  | .bulgarian_preposed => []
+  | .bulgarian_nonpreposed => []
+  | .german_preposed => []
+  | .german_nonpreposed => []
+  | .korean_preposed => []
+  | .korean_nonpreposed_short => []
+  | .korean_nonpreposed_long => []
+  | .isnt_jane_coming_either_95 => [(.polarityItem, .either)]
+  | .isnt_jane_coming_too_100 => [(.polarityItem, .too)]
+  | .hasnt_frege_already_reviewed => [(.polarityItem, .already)]
+  | .hasnt_frege_reviewed_yet => [(.polarityItem, .yet)]
+  | .is_jane_really_coming => []
+  | .has_frege_really_reviewed => [(.polarityItem, .already)]
+  | .is_jane_not_coming_117 => [(.polarityItem, .either)]
+  | .has_frege_not_reviewed_yet => [(.polarityItem, .yet)]
+
+/-- The lexemes the spans of the example labelled `l` name, in order. -/
+def Example.lexemes (x : Example) (l : SpanLabel) : List Lexeme :=
+  (x.labelledLexemes.filter (·.1 = l)).map (·.2)
+
+theorem Example.lexemes_datum : ∀ (x : Example) (l : SpanLabel),
+    (x.datum.spans.filter (_root_.RomeroHan2004.Examples.label? · = some l)).filterMap _root_.RomeroHan2004.Examples.lexeme? =
+      x.lexemes l := by
+  decide +kernel
+
 end RomeroHan2004.Examples

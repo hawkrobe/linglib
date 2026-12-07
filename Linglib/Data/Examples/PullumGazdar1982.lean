@@ -434,4 +434,97 @@ inductive Lexeme where
 def lexeme? (p : Datum.Span) : Option Lexeme :=
   p.lexeme.bind (List.lookup · [("woman", .woman), ("man", .man), ("smoke", .smoke), ("drink", .drink), ("Marie", .marie), ("Pieter", .pieter), ("Arabisch", .arabisch), ("Hans", .hans), ("laten", .laten), ("zien", .zien), ("willen", .willen), ("schrijven", .schrijven), ("liegen", .liegen), ("nuhs", .nuhs), ("hnek", .hnek), ("tsiʔts", .tsits), ("seleht", .seleht), ("bike", .bike), ("liʔw", .liw), ("sawatis", .sawatis)])
 
+/-- The English, Dutch and Mohawk sentences of the paper, one per sentence. -/
+inductive Example where
+  | ex18a
+  | ex18b
+  | ex18c
+  | ex18d
+  | ex19a
+  | ex19b
+  | ex25
+  | ex26
+  | ex27
+  | ex28
+  | ex31
+  | ex38
+  | ex39
+  | ex40
+  | ex41a
+  | ex41b
+  | ex42
+  | ex43a
+  | ex43b
+  | ex43c
+  | ex43d
+  | ex43e
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex18a, .ex18b, .ex18c, .ex18d, .ex19a, .ex19b, .ex25, .ex26, .ex27, .ex28, .ex31, .ex38,
+    .ex39, .ex40, .ex41a, .ex41b, .ex42, .ex43a, .ex43b, .ex43c, .ex43d, .ex43e]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex18a => _root_.PullumGazdar1982.Examples.ex18a
+  | .ex18b => _root_.PullumGazdar1982.Examples.ex18b
+  | .ex18c => _root_.PullumGazdar1982.Examples.ex18c
+  | .ex18d => _root_.PullumGazdar1982.Examples.ex18d
+  | .ex19a => _root_.PullumGazdar1982.Examples.ex19a
+  | .ex19b => _root_.PullumGazdar1982.Examples.ex19b
+  | .ex25 => _root_.PullumGazdar1982.Examples.ex25
+  | .ex26 => _root_.PullumGazdar1982.Examples.ex26
+  | .ex27 => _root_.PullumGazdar1982.Examples.ex27
+  | .ex28 => _root_.PullumGazdar1982.Examples.ex28
+  | .ex31 => _root_.PullumGazdar1982.Examples.ex31
+  | .ex38 => _root_.PullumGazdar1982.Examples.ex38
+  | .ex39 => _root_.PullumGazdar1982.Examples.ex39
+  | .ex40 => _root_.PullumGazdar1982.Examples.ex40
+  | .ex41a => _root_.PullumGazdar1982.Examples.ex41a
+  | .ex41b => _root_.PullumGazdar1982.Examples.ex41b
+  | .ex42 => _root_.PullumGazdar1982.Examples.ex42
+  | .ex43a => _root_.PullumGazdar1982.Examples.ex43a
+  | .ex43b => _root_.PullumGazdar1982.Examples.ex43b
+  | .ex43c => _root_.PullumGazdar1982.Examples.ex43c
+  | .ex43d => _root_.PullumGazdar1982.Examples.ex43d
+  | .ex43e => _root_.PullumGazdar1982.Examples.ex43e
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.PullumGazdar1982.Examples.all := rfl
+
+/-- The lexemes the spans of the example name, each with the span's label, in order. -/
+def Example.labelledLexemes : Example → List (SpanLabel × Lexeme)
+  | .ex18a => [(.subject, .woman), (.subject, .man), (.verb, .smoke), (.verb, .drink)]
+  | .ex18b => [(.subject, .woman), (.subject, .man), (.verb, .smoke), (.verb, .drink)]
+  | .ex18c => [(.subject, .woman), (.subject, .man), (.verb, .smoke), (.verb, .drink)]
+  | .ex18d => [(.subject, .woman), (.subject, .man), (.verb, .smoke), (.verb, .drink)]
+  | .ex19a => [(.subject, .man), (.subject, .woman), (.verb, .smoke), (.verb, .drink)]
+  | .ex19b => [(.subject, .man), (.subject, .woman), (.verb, .smoke), (.verb, .drink)]
+  | .ex25 => [(.word, .marie), (.word, .pieter), (.word, .arabisch), (.word, .laten), (.word, .zien), (.word, .schrijven)]
+  | .ex26 => [(.word, .marie), (.word, .pieter), (.word, .arabisch), (.word, .laten), (.word, .zien), (.word, .liegen)]
+  | .ex27 => [(.word, .marie), (.word, .pieter), (.word, .arabisch), (.word, .hans), (.word, .laten), (.word, .zien), (.word, .schrijven)]
+  | .ex28 => [(.word, .marie), (.word, .pieter), (.word, .arabisch), (.word, .willen), (.word, .laten), (.word, .zien), (.word, .schrijven)]
+  | .ex31 => [(.word, .marie), (.word, .arabisch), (.word, .pieter), (.word, .willen), (.word, .laten), (.word, .zien), (.word, .schrijven)]
+  | .ex38 => [(.incorporated, .nuhs), (.external, .nuhs)]
+  | .ex39 => [(.incorporated, .hnek), (.external, .tsits)]
+  | .ex40 => [(.incorporated, .seleht), (.external, .bike)]
+  | .ex41a => [(.incorporated, .nuhs), (.external, .nuhs)]
+  | .ex41b => [(.incorporated, .nuhs)]
+  | .ex42 => [(.incorporated, .liw)]
+  | .ex43a => [(.external, .nuhs)]
+  | .ex43b => [(.external, .nuhs)]
+  | .ex43c => [(.incorporated, .nuhs), (.external, .nuhs)]
+  | .ex43d => [(.incorporated, .nuhs), (.external, .sawatis)]
+  | .ex43e => [(.external, .nuhs)]
+
+/-- The lexemes the spans of the example labelled `l` name, in order. -/
+def Example.lexemes (x : Example) (l : SpanLabel) : List Lexeme :=
+  (x.labelledLexemes.filter (·.1 = l)).map (·.2)
+
+theorem Example.lexemes_datum : ∀ (x : Example) (l : SpanLabel),
+    (x.datum.spans.filter (_root_.PullumGazdar1982.Examples.label? · = some l)).filterMap _root_.PullumGazdar1982.Examples.lexeme? =
+      x.lexemes l := by
+  decide +kernel
+
 end PullumGazdar1982.Examples

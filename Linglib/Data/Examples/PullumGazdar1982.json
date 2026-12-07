@@ -143,6 +143,10 @@
       ]
     }
   },
+  "index": {
+    "type": "Example",
+    "doc": "The English, Dutch and Mohawk sentences of the paper, one per sentence."
+  },
   "examples": [
     {
       "id": "pullumgazdar1982_ex18a",
