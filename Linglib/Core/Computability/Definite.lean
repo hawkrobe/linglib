@@ -43,7 +43,6 @@ least `k + 2` states.
 * `FreeMonoid.prefixCon`, `FreeMonoid.suffixCon`: the congruences relating two words with the same
   prefix, or the same suffix, of length `k`.
 * `Language.IsFiniteOrCofinite`: the language or its complement is finite.
-* `Language.ofPrefix`, `Language.ofSuffix`: the words beginning with, or ending in, a given word.
 
 ## Main results
 
@@ -226,23 +225,16 @@ theorem isDefinite_zero_iff : L.IsDefinite 0 ↔ L = ⊥ ∨ L = ⊤ := by
 
 /-! ### Affix languages -/
 
-/-- The words beginning with `xs`. -/
-def ofPrefix (xs : List α) : Language α := xs.cylinder
-
-/-- The words ending in `xs`. -/
-def ofSuffix (xs : List α) : Language α := {w | xs <:+ w}
-
-@[simp] theorem mem_ofPrefix {xs w : List α} : w ∈ ofPrefix xs ↔ xs <+: w := Iff.rfl
-
-@[simp] theorem mem_ofSuffix {xs w : List α} : w ∈ ofSuffix xs ↔ xs <:+ w := Iff.rfl
-
-theorem isReverseDefinite_ofPrefix (xs : List α) : (ofPrefix xs).IsReverseDefinite xs.length :=
+theorem isReverseDefinite_cylinder (xs : List α) :
+    IsReverseDefinite (xs.cylinder : Language α) xs.length :=
   fun a b hab ↦ by
-    simp only [mem_ofPrefix, List.prefix_iff_eq_take, hab]
+    change xs <+: a ↔ xs <+: b
+    simp only [List.prefix_iff_eq_take, hab]
 
-theorem isDefinite_ofSuffix (xs : List α) : (ofSuffix xs).IsDefinite xs.length :=
+theorem isDefinite_setOf_suffix (xs : List α) : IsDefinite {w | xs <:+ w} xs.length :=
   fun a b hab ↦ by
-    simp only [mem_ofSuffix, List.suffix_iff_eq_drop]
+    change xs <:+ a ↔ xs <:+ b
+    simp only [List.suffix_iff_eq_drop]
     exact (congrArg (xs = ·) hab).to_iff
 
 /-! ### Reverse duality -/

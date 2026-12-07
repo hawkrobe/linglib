@@ -26,18 +26,18 @@ given letter are not locally `k`-testable for any `k`.
 
 ## Main definitions
 
-* `kTestCon α k`: the congruence relating words with the same `List.kTestVector k`.
+* `FreeMonoid.kTestCon α k`: the congruence relating words with the same `List.kTestVector k`.
 * `Language.IsLocallyTestable`: words with the same `List.kTestVector k` are both in the language
   or both outside it.
 
 ## Main results
 
-* `kTestCon_antitone`: words with the same `k`-test vector have the same `j`-test vector for
-  `j ≤ k`.
-* `isAperiodic_kTestCon`: the quotient by `kTestCon α k` is aperiodic, and finite over a finite
-  alphabet.
+* `FreeMonoid.kTestCon_antitone`: words with the same `k`-test vector have the same `j`-test
+  vector for `j ≤ k`.
+* `FreeMonoid.isAperiodic_kTestCon`: the quotient by `FreeMonoid.kTestCon α k` is aperiodic, and
+  finite over a finite alphabet.
 * `Language.isLocallyTestable_iff_mem_languages`: the locally `k`-testable languages are those
-  saturated by `kTestCon α k`.
+  saturated by `FreeMonoid.kTestCon α k`.
 * `Language.IsLocallyTestable.mono`: a locally `k`-testable language is locally `k'`-testable for
   `k ≤ k'`.
 * `Language.IsLocallyTestable.isStarFree`: over a finite alphabet, locally testable languages are
@@ -62,6 +62,8 @@ word shorter than `k` is alone in its class, which is what makes the classes gro
 -/
 
 @[expose] public section
+
+namespace FreeMonoid
 
 variable (α : Type*) in
 /-- The *`k`-test congruence* relates two words with the same `k`-test vector. -/
@@ -88,7 +90,11 @@ theorem isAperiodic_kTestCon {α : Type*} {k : ℕ} : Monoid.IsAperiodic (kTestC
 theorem kTestCon_antitone {α : Type*} : Antitone (kTestCon α) := fun _ _ hk _ _ e ↦
   List.kTestVector_eq_kTestVector_of_le e hk
 
+end FreeMonoid
+
 namespace Language
+
+open FreeMonoid
 
 variable {α β : Type*} {L M : Language α} {k k' : ℕ}
 

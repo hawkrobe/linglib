@@ -20,7 +20,7 @@ quotients by words.
 ## Main definitions
 
 * `subseqSet k w`: the subsequences of `w` of length at most `k`.
-* `subseqCon α k`: Simon's congruence, relating words with the same `subseqSet k`.
+* `FreeMonoid.subseqCon α k`: Simon's congruence, relating words with the same `subseqSet k`.
 * `Language.IsPiecewiseTestable`: words with the same `subseqSet k` are both in the language or
   both outside it.
 
@@ -30,10 +30,10 @@ quotients by words.
   same ones after concatenation.
 * `subseqSet_flatten_replicate_succ`: `k + 1` copies of a word have the same subsequences of
   length at most `k` as `k` copies.
-* `isAperiodic_subseqCon`: the quotient by `subseqCon α k` is aperiodic, and finite over a finite
-  alphabet.
+* `FreeMonoid.isAperiodic_subseqCon`: the quotient by `FreeMonoid.subseqCon α k` is aperiodic,
+  and finite over a finite alphabet.
 * `Language.isPiecewiseTestable_iff_mem_languages`: the piecewise `k`-testable languages are those
-  saturated by `subseqCon α k`.
+  saturated by `FreeMonoid.subseqCon α k`.
 * `Language.IsPiecewiseTestable.isStarFree`: over a finite alphabet, piecewise testable languages
   are star-free.
 
@@ -103,10 +103,12 @@ theorem finite_range_subseqSet [Finite α] (k : ℕ) :
   ((List.finite_length_le α k).finite_subsets).subset
     (by rintro _ ⟨w, rfl⟩; exact fun s hs ↦ hs.2)
 
+namespace FreeMonoid
+
 variable (α) in
 /-- *Simon's congruence* relates two words with the same subsequences of length at most `k`. -/
 def subseqCon (k : ℕ) : Con (FreeMonoid α) :=
-  FreeMonoid.kerCon (subseqSet k) subseqSet_append_congr
+  kerCon (subseqSet k) subseqSet_append_congr
 
 @[simp] theorem subseqCon_iff {k : ℕ} {u v : FreeMonoid α} :
     subseqCon α k u v ↔ subseqSet k u.toList = subseqSet k v.toList :=
@@ -128,7 +130,11 @@ theorem isAperiodic_subseqCon {k : ℕ} : Monoid.IsAperiodic (subseqCon α k).Qu
 theorem subseqCon_antitone : Antitone (subseqCon α) := fun _ _ hk _ _ e ↦
   Set.ext fun _ ↦ and_congr_left fun hs ↦ subseqSet_eq_iff e (hs.trans hk)
 
+end FreeMonoid
+
 namespace Language
+
+open FreeMonoid
 
 /-- A language is *piecewise `k`-testable* when two words with the same set `subseqSet k` of
 subsequences of length at most `k` are both in it or both outside it. -/

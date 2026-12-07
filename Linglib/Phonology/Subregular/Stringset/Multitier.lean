@@ -235,7 +235,7 @@ theorem reverse_mem_multitierReverseDefinite_iff :
 /-! ### Tier affixes
 
 Lambert's propositional logic has as literals the words whose projection to a tier `T` is exactly
-`xs`, begins with `xs`, or ends in `xs`: the languages `{xs}`, `ofPrefix xs` and `ofSuffix xs`
+`xs`, begins with `xs`, or ends in `xs`: the languages `{xs}`, `xs.cylinder` and `{w | xs <:+ w}`
 read on `T`. Each lies in the multitier extension of the class its affix belongs to, with a window
 at least the length of the affix, strictly more for a whole word. -/
 
@@ -243,21 +243,21 @@ section Affixes
 
 variable {T : α → Prop} [DecidablePred T] {xs : List α}
 
-theorem ofSuffix_mem_multitierDefinite (hk : xs.length ≤ k) :
-    ofSuffix xs ∈ multitierDefinite k :=
-  subset_multitier ((isDefinite_ofSuffix xs).mono hk)
+theorem setOf_suffix_mem_multitierDefinite (hk : xs.length ≤ k) :
+    ({w | xs <:+ w} : Language α) ∈ multitierDefinite k :=
+  subset_multitier ((isDefinite_setOf_suffix xs).mono hk)
 
-theorem ofPrefix_mem_multitierReverseDefinite (hk : xs.length ≤ k) :
-    ofPrefix xs ∈ multitierReverseDefinite k :=
-  subset_multitier ((isReverseDefinite_ofPrefix xs).mono hk)
+theorem cylinder_mem_multitierReverseDefinite (hk : xs.length ≤ k) :
+    (xs.cylinder : Language α) ∈ multitierReverseDefinite k :=
+  subset_multitier ((isReverseDefinite_cylinder xs).mono hk)
 
-theorem onTier_ofSuffix_mem_multitierDefinite (hk : xs.length ≤ k) :
-    onTier T (ofSuffix xs) ∈ multitierDefinite k :=
-  onTier_mem_multitier T ((isDefinite_ofSuffix xs).mono hk)
+theorem onTier_setOf_suffix_mem_multitierDefinite (hk : xs.length ≤ k) :
+    onTier T {w | xs <:+ w} ∈ multitierDefinite k :=
+  onTier_mem_multitier T ((isDefinite_setOf_suffix xs).mono hk)
 
-theorem onTier_ofPrefix_mem_multitierReverseDefinite (hk : xs.length ≤ k) :
-    onTier T (ofPrefix xs) ∈ multitierReverseDefinite k :=
-  onTier_mem_multitier T ((isReverseDefinite_ofPrefix xs).mono hk)
+theorem onTier_cylinder_mem_multitierReverseDefinite (hk : xs.length ≤ k) :
+    onTier T xs.cylinder ∈ multitierReverseDefinite k :=
+  onTier_mem_multitier T ((isReverseDefinite_cylinder xs).mono hk)
 
 theorem onTier_singleton_mem_multitierDefinite (hk : xs.length < k) :
     onTier T {xs} ∈ multitierDefinite k :=
