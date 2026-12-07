@@ -36,7 +36,8 @@ We show that `mapIndex` along a total map is `comapArgs` (`mapIndex_some_comp`),
 `mapIndex` along the partial inverse of an injection is `mapArgs` (`mapIndex_partialInv`).
 Applying `mapIndex` twice entails applying it once along the composite (`mapIndex_mapIndex_le`).
 The two are equal when no two indices share an image that the second map sends to `none`
-(`mapIndex_mapIndex`).
+(`mapIndex_mapIndex`). The value of `mapIndex f R a` at `y` does not depend on `y j` when no index
+has image `j` (`mapIndex_apply_eq_of_forall_ne`).
 
 ## Implementation notes
 
@@ -139,6 +140,16 @@ theorem mapIndex_partialInv (ι : J → I) (f : I → Option J)
     ⟨fun h ↦ funext fun j ↦ h (ι j) j ((hf _ _).2 rfl), fun h i j hj ↦ by
       rw [← (hf i j).1 hj, ← h]; rfl⟩
   simp only [mapIndex, mapArgs, h]
+
+/-- `mapIndex f R a` takes the same value at two tuples that differ only at an index `s` that no
+index has as its image. -/
+theorem mapIndex_apply_eq_of_forall_ne (f : I → Option J) (R : A → (I → E) → Ψ) {s : J}
+    (hs : ∀ i, f i ≠ some s) (a : A) {y y' : J → E} (h : ∀ j, j ≠ s → y j = y' j) :
+    mapIndex f R a y = mapIndex f R a y' := by
+  have key (x : I → E) : (∀ i, ∀ j ∈ f i, x i = y j) ↔ ∀ i, ∀ j ∈ f i, x i = y' j :=
+    forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun hj ↦ by
+      rw [h j fun hjs ↦ hs i (hjs ▸ hj)]
+  simp only [mapIndex, key]
 
 /-- Applying `mapIndex` twice entails applying it once along the composite map. -/
 theorem mapIndex_mapIndex_le (f : I → Option J) (g : J → Option K) (R : A → (I → E) → Ψ) :
