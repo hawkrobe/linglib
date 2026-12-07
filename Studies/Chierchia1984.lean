@@ -52,6 +52,10 @@ We write the result as `mapArgs σ α`, where `σ` forgets the removed argument.
 verb whose object controls has no intransitive use. If only `α` obeys the principle, then
 `mapArgs σ α P y` holds exactly when some value of the removed argument is a controller with the
 property (`ControlPrinciple.mem_mapArgs_iff`). This is the case of *it was decided to leave*.
+The source states the principle in two versions, one required of a verb and of its passive and
+other transforms, and one required of the verb only, and takes the choice between them to
+separate obligatory control from the control of verbs like *decide*. The two results are the two
+versions.
 
 For a diathesis `d` of a verb with relation `R`, the hypothesis of the first result is computed.
 If `d` leaves participant `i` at no slot and `d.denote R` obeys the principle with the role of
