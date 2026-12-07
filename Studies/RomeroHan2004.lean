@@ -266,24 +266,34 @@ def _root_.RomeroHan2004.Examples.Lexeme.entry : Examples.Lexeme → PolarityIte
   | .already => English.PolarityItems.already
   | .yet => English.PolarityItems.yet
 
-/-- The polarity of the clause that a lexeme of the data requires: *too* and *already* a positive
-clause, and *either* and *yet* a negative one. -/
-def _root_.RomeroHan2004.Examples.Lexeme.requires : Examples.Lexeme → Polarity
-  | .too | .already => .positive
-  | .either | .yet => .negative
+/-- The polarity items the paper discusses, each with the polarity of the clause it requires:
+*too* and *already* a positive clause, and *either* and *yet* a negative one. -/
+def studied : List (PolarityItem × Polarity) :=
+  [(English.PolarityItems.too, .positive), (English.PolarityItems.already, .positive),
+    (English.PolarityItems.either, .negative), (English.PolarityItems.yet, .negative)]
 
-/-- The polarities that the polarity items of a row's question require, by the lexemes its spans
-name. -/
-def items (e : Datum) : List Polarity :=
-  (e.spans.filterMap Examples.lexeme?).map (·.requires)
+/-- The polarity items an English row prints, each with the polarity it requires: the
+occurrences of their forms among the words of the row. -/
+def occurring (e : Datum) : List (PolarityItem × Polarity) :=
+  if e.language = .english then
+    Gloss.occurrences (·.1.form) studied (Gloss.tokens e.primaryText)
+  else []
+
+/-- The polarities that the polarity items of a row's question require. -/
+def items (e : Datum) : List Polarity := (occurring e).map (·.2)
 
 /-- The entries of the polarity items of a row's question. -/
-def entries (e : Datum) : List PolarityItem :=
-  (e.spans.filterMap Examples.lexeme?).map (·.entry)
+def entries (e : Datum) : List PolarityItem := (occurring e).map (·.1)
 
--- every lexeme a row names is a polarity item of the English language file
-theorem entry_mem_items (l : Examples.Lexeme) : l.entry ∈ English.PolarityItems.items := by
-  cases l <;> simp [Examples.Lexeme.entry, English.PolarityItems.items]
+-- every item the paper discusses is a polarity item of the English language file
+theorem studied_subset_items : ∀ p ∈ studied, p.1 ∈ English.PolarityItems.items := by
+  simp [studied, English.PolarityItems.items]
+
+-- the items a row prints are the lexemes its spans name, in order
+theorem entries_eq_spans :
+    ∀ e ∈ all, (entries e).map (·.form) =
+      (e.spans.filterMap Examples.lexeme?).map (·.entry.form) := by
+  decide
 
 -- every span that names a lexeme is one word, printed as its entry is written
 theorem span_printed :

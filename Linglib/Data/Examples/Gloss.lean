@@ -23,7 +23,7 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
   data.
 * `Gloss.split`: a list of characters split at separators.
 * `Gloss.tokens`: the words of a text, decapitalized.
-* `Gloss.lookup?`: the entry of a lexicon whose form starts earliest in a stream of tokens.
+* `Gloss.occurrences`: the entries of a lexicon whose forms occur in a stream of words.
 * `Gloss.elements`, `Gloss.IsLabel`: the elements of a morpheme's gloss, an element being a
   category label when written without lower-case letters.
 * `GlossedWord.IsValid`, `GlossedWord.morphs`, `GlossedWord.glosses`, `GlossedWord.form`,
@@ -132,17 +132,19 @@ example : tokens "He will tell." = ["he".toList, "will".toList, "tell".toList] :
 example : tokens "¿Dónde? (aquí)" = ["dónde".toList, "aquí".toList] := by decide
 example : tokens "don't re-do" = ["don't".toList, "re-do".toList] := by decide
 
-/-- The entry of `lex` whose declared form starts earliest in the stream, the first listed where
-several start together. -/
-def lookup? {α : Type*} (lex : List (String × α)) : List (List Char) → Option α
-  | [] => none
+/-- The occurrences of the entries of `lex` in a stream of words: each entry once for every
+position at which the words of its form begin, in the order of the stream and, at one position,
+of `lex`. An entry whose form has no word occurs nowhere. -/
+def occurrences {α : Type*} (form : α → String) (lex : List α) : List (List Char) → List α
+  | [] => []
   | ts@(_ :: rest) =>
-    ((lex.find? fun p ↦ (tokens p.1).isPrefixOf ts).map (·.2)).orElse
-      fun _ ↦ lookup? lex rest
+    (lex.filter fun a ↦ tokens (form a) ≠ [] ∧ (tokens (form a)).isPrefixOf ts) ++
+      occurrences form lex rest
 
-example : lookup? [("fyrr en", 1), ("til", 2)] (tokens "svaf fyrr en fimm") = some 1 := by
-  decide
-example : lookup? [("til", 2)] (tokens "svaf fyrr en fimm") = none := by decide
+example : occurrences Prod.fst [("fyrr en", 1), ("til", 2)] (tokens "svaf fyrr en fimm, til") =
+    [("fyrr en", 1), ("til", 2)] := by decide
+example : occurrences id ["til"] (tokens "svaf fyrr en fimm") = [] := by decide
+example : occurrences id ["too"] (tokens "Too late, too.") = ["too", "too"] := by decide
 
 /-- A gloss is a category label, as the Leipzig rules write `PST` or `3SG`, when it has no
 lower-case letter; otherwise it is a lexical gloss. -/

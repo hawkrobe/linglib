@@ -422,12 +422,13 @@ def items : List (String × ModalIndefinite Item) :=
    ("n'importe", nimporteQuel)]
 
 /-- The analysed item of a row, the first among its words. -/
-def itemIn (row : Datum) : Option (ModalIndefinite Item) := Gloss.lookup? items row.glossStream
+def itemIn (row : Datum) : Option (ModalIndefinite Item) :=
+  ((Gloss.occurrences (·.1) items row.glossStream).head?).map (·.2)
 
 /-- The glossed words of a row from its item on: the clause of the item's DP, which is
 fronted. -/
 def clauseOf (row : Datum) : List GlossedWord :=
-  row.glossedWords.dropWhile fun w ↦ (Gloss.lookup? items [w.wordform]).isNone
+  row.glossedWords.dropWhile fun w ↦ (Gloss.occurrences (·.1) items [w.wordform]).isEmpty
 
 /-- A word bears a reflex on the verb when its morphs include the reflex's marker. -/
 def Bears (w : GlossedWord) : Reflex Mayan.Host → Prop
