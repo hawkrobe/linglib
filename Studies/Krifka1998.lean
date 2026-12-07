@@ -35,10 +35,11 @@ two non-contemporaneous events are atelic.
   formalization ties them through the thematic relation, as the paper's telicity proof does.
 * The measure adverbial (55) is formalized only through its part relation `IsTemporalPart`,
   without its presupposed universal clause over the parts of the witness `e′`.
-* The strict-movement telicity claim of the paper does not follow from adjacency and
-  mapping to objects alone (adjacency may be empty), and the tangentiality condition on
-  sums of movements, the derived measure functions for movement and the changes in other
-  dimensions are not formalized.
+* Telicity under a strict movement relation is proved for events in which each part that
+  another part precedes or follows is adjacent to some part. Without that condition a movement
+  that covers a segment, pauses and covers it again is a strict movement relation whose
+  predicate is not telic. The tangentiality condition on sums of movements, the derived
+  measure functions for movement and the changes in other dimensions are not formalized.
 * In the finite model, the diagram's detour consists of the segments `h` and `i`; the
   paper's list of movements calls the second one `j`.
 
@@ -76,7 +77,32 @@ theorem IsTemporalPart.ne {e' e : β} (hτ : Monotone τ) (h : IsTemporalPart τ
   obtain ⟨_, e'', he'', hov⟩ := h
   exact not_disjoint_iff_exists.2 ⟨τ e'', h₀ e'' he'', hτ he'', le_rfl⟩ hov
 
+-- When events with non-overlapping run times are exactly those ordered by precedence, a predicate
+-- is telic iff none of its events has a temporal part it also applies to: the measure adverbial
+-- (55) requires such a part.
+theorem isTelic_iff_forall_not_isTemporalPart {precedes : β → β → Prop} [IsStrictOrder β precedes]
+    (hov : ∀ a b, Disjoint (τ a) (τ b) ↔ precedes a b ∨ precedes b a) {s : Set β} :
+    IsTelic precedes s ↔ ∀ ⦃e e'⦄, e ∈ s → e' ∈ s → ¬ IsTemporalPart τ e' e :=
+  isTelic_iff.trans
+    ⟨fun h _ _ he he' ⟨hle, _, h'', hd⟩ ↦
+        ((hov _ _).1 hd).elim (h he he' hle h'').right (h he he' hle h'').left,
+      fun h _ _ he he' hle _ h'' ↦
+        ⟨fun hp ↦ h he he' ⟨hle, _, h'', (hov _ _).2 (.inr hp)⟩,
+          fun hp ↦ h he he' ⟨hle, _, h'', (hov _ _).2 (.inl hp)⟩⟩⟩
+
 end MeasureAdverbial
+
+/-- An event precedes another if all its times are earlier, neither being empty. -/
+def eventPrecedes {n : ℕ} (a b : Finset (Fin n)) : Prop :=
+  a.Nonempty ∧ b.Nonempty ∧ ∀ i ∈ a, ∀ j ∈ b, i < j
+
+instance {n : ℕ} : DecidableRel (eventPrecedes (n := n)) := fun _ _ ↦ by
+  unfold eventPrecedes; infer_instance
+
+instance {n : ℕ} : IsStrictOrder (Finset (Fin n)) eventPrecedes where
+  irrefl _ := fun ⟨⟨i, hi⟩, _, h⟩ ↦ lt_irrefl i (h i hi i hi)
+  trans _ _ _ := fun ⟨ha, ⟨j, hj⟩, h₁⟩ ⟨_, hc, h₂⟩ ↦
+    ⟨ha, hc, fun i hi k hk ↦ (h₁ i hi j hj).trans (h₂ j hj k hk)⟩
 
 /-! ### Telicity without quantization
 
@@ -229,26 +255,16 @@ theorem not_sinc_read : ¬ SINC read := fun h ↦
     (subset_supClosure (by decide) : Finset.univ ~[read] {0, 1})
     (subset_supClosure (by decide) : Finset.univ ~[read] {0, 2})) (by decide)
 
-/-- An event precedes another if all its times are earlier, neither being empty. -/
-def precedes (a b : Finset (Fin 3)) : Prop := a.Nonempty ∧ b.Nonempty ∧ ∀ i ∈ a, ∀ j ∈ b, i < j
-
-instance : DecidableRel precedes := fun _ _ ↦ by unfold precedes; infer_instance
-
-instance : IsStrictOrder (Finset (Fin 3)) precedes where
-  irrefl _ := fun ⟨⟨i, hi⟩, _, h⟩ ↦ lt_irrefl i (h i hi i hi)
-  trans _ _ _ := fun ⟨ha, ⟨j, hj⟩, h₁⟩ ⟨_, hc, h₂⟩ ↦
-    ⟨ha, hc, fun i hi k hk ↦ (h₁ i hi j hj).trans (h₂ j hj k hk)⟩
-
 /-- *Read the article* is not telic, since the strict reading `{0, 1}` is a part of the reading
 `{0, 1, 2}` that the re-reading `{2}` follows. -/
-theorem not_isTelic_read : ¬ IsTelic precedes {e | Finset.univ ~[read] e} := fun h ↦ by
+theorem not_isTelic_read : ¬ IsTelic eventPrecedes {e | Finset.univ ~[read] e} := fun h ↦ by
   have h₁ : Finset.univ ~[read] {0, 1} := subset_supClosure (by decide)
   have h₂ : Finset.univ ~[read] {0, 2} := subset_supClosure (by decide)
   have hsum : Finset.univ ~[read] {0, 1, 2} := by
     have := read_inc.sum.sup h₁ h₂
     rwa [show ({0, 1} ⊔ {0, 2} : Finset (Fin 3)) = {0, 1, 2} from by decide, sup_idem] at this
   exact (h.isFinalPart (e' := {0, 1}) hsum h₁ (by decide)).not_precedes
-    (e'' := {2}) (by decide) (by decide : precedes {0, 1} {2})
+    (e'' := {2}) (by decide) (by decide : eventPrecedes {0, 1} {2})
 
 end Reading
 
@@ -346,6 +362,19 @@ theorem mr_of_smr (h : SMR adjα adjβ isPath θ)
 end
 
 variable [IsStrictOrder β precedes]
+
+-- A strict movement relation gives a telic predicate when adjacent paths are not parts of each
+-- other and each part of a movement that another part precedes or follows is adjacent to a part.
+theorem isTelic_of_smr {adjα adjβ precedes isPath θ} [IsStrictOrder β precedes]
+    (h : SMR adjα adjβ isPath θ) (hadj : ∀ ⦃y x⦄, adjα y x → ¬ y ≤ x) (x : α)
+    (hc : ∀ ⦃e e' e''⦄, x ~[θ] e → e' ≤ e → e'' ≤ e → precedes e'' e' ∨ precedes e' e'' →
+      ∃ u ≤ e, adjβ u e') :
+    IsTelic precedes {e | x ~[θ] e} :=
+  isTelic_iff.mpr fun e e' he he' hle e'' h'' ↦ by
+    by_contra hn
+    obtain ⟨u, hu, hadjβ⟩ := hc he hle h'' (by unfold IncompRel at hn; tauto)
+    obtain ⟨w, hw, hθ⟩ := h.mo he hu
+    exact hadj ((h.adj x e w x u e' he hu hle hw le_rfl hθ he').1 hadjβ) hw
 
 /-- The subpaths of a movement adjacent to `y` are the paths of its initial parts. -/
 def Source (y x : α) (e : β) : Prop :=
@@ -463,6 +492,50 @@ theorem adj_disconnected :
     ADJ pathAdj eventAdj (Movement disconnected) ∧ ¬ Connected {.a, .b, .e, .f} :=
   ⟨adj_movement_iff.2 (by decide),
     fun h ↦ absurd (h {.a, .b} (by decide) (by decide) (by decide)) (by decide)⟩
+
+instance (x : Finset Seg) : Decidable (Connected x) := by unfold Connected; infer_instance
+
+/-- The pairs of a movement that covers `a` at two times with a pause between. -/
+def revisitPairs : List (Finset Seg × Finset (Fin 7)) :=
+  [(∅, ∅), ({.a}, {0}), ({.a}, {2}), ({.a}, {0, 2})]
+
+/-- A movement that covers `a`, pauses, and covers `a` again. -/
+def revisit : SetRel (Finset Seg) (Finset (Fin 7)) := {p | p ∈ revisitPairs}
+
+instance : DecidablePred (· ∈ revisit) := fun _ ↦ by
+  unfold revisit revisitPairs; infer_instance
+
+theorem smr_revisit : SMR pathAdj eventAdj Connected revisit where
+  adj x e y z e' e'' hx _ _ _ _ hy hz :=
+    (by decide : ∀ p ∈ revisitPairs, ∀ q ∈ revisitPairs, eventAdj p.2 q.2 ↔ pathAdj p.1 q.1)
+      _ hy _ hz
+  mo e x hx e' he' := by
+    have hx' : (x, e) ∈ revisitPairs := hx
+    simp only [revisitPairs, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at hx'
+    have h0 : (∅ : Finset Seg) ~[revisit] (∅ : Finset (Fin 7)) := by decide
+    have h1 : ({.a} : Finset Seg) ~[revisit] ({0} : Finset (Fin 7)) := by decide
+    have h2 : ({.a} : Finset Seg) ~[revisit] ({2} : Finset (Fin 7)) := by decide
+    have h3 : ({.a} : Finset Seg) ~[revisit] ({0, 2} : Finset (Fin 7)) := by decide
+    rcases hx' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · obtain rfl := Finset.subset_empty.1 he'
+      exact ⟨∅, le_rfl, h0⟩
+    · rcases Finset.subset_singleton_iff.1 he' with rfl | rfl
+      exacts [⟨∅, bot_le, h0⟩, ⟨_, le_rfl, h1⟩]
+    · rcases Finset.subset_singleton_iff.1 he' with rfl | rfl
+      exacts [⟨∅, bot_le, h0⟩, ⟨_, le_rfl, h2⟩]
+    · have he : e' ∈ ({∅, {0}, {2}, {0, 2}} : Finset (Finset (Fin 7))) :=
+        (by decide : ({0, 2} : Finset (Fin 7)).powerset = {∅, {0}, {2}, {0, 2}}) ▸
+          Finset.mem_powerset.2 he'
+      simp only [Finset.mem_insert, Finset.mem_singleton] at he
+      rcases he with rfl | rfl | rfl | rfl
+      exacts [⟨∅, bot_le, h0⟩, ⟨_, le_rfl, h1⟩, ⟨_, le_rfl, h2⟩, ⟨_, le_rfl, h3⟩]
+  path x e hx :=
+    (by decide : ∀ p ∈ revisitPairs, Connected p.1) _ hx
+
+-- A strict movement relation whose predicate is not telic: the first visit precedes the second.
+theorem not_isTelic_revisit : ¬ IsTelic eventPrecedes {e | ({.a} : Finset Seg) ~[revisit] e} :=
+  not_isTelic_of_precedes (e := {0, 2}) (e' := {0}) (e'' := {2}) (by decide) (by decide)
+    (by decide) (by decide) (by decide)
 
 end Diagram
 
