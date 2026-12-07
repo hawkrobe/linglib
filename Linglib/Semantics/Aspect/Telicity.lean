@@ -23,7 +23,7 @@ originates are in `Semantics/Aspect/Incremental.lean`.
 
 Temporal precedence is a parameter of the telicity notions. The proofs use only that parts of an
 event neither precede nor follow it, `NoPartPrecedes`, which follows from Krifka's axiom that
-overlapping events do not precede each other (`noPartPrecedes_of_forall_le`) and holds of any
+overlapping events do not precede each other (`noPartPrecedes_of_overlap`) and holds of any
 temporal precedence on a part structure of events
 (`IsTemporalPrecedence.noPartPrecedes`). A final part is an
 initial part under the converse precedence, so results about final parts are transported, and
@@ -62,11 +62,11 @@ theorem NoPartPrecedes.swap (h : NoPartPrecedes precedes) :
     NoPartPrecedes (Function.swap precedes) :=
   fun _ _ hp ↦ (h hp).symm
 
-/-- Parts of an event neither precede nor follow it if events with a common part do not precede
-each other ([krifka-1998] (35)). -/
-theorem noPartPrecedes_of_forall_le (h : ∀ a b c, c ≤ a → c ≤ b → ¬ precedes a b) :
-    NoPartPrecedes precedes := fun a b hp ↦
-  ⟨fun hle ↦ h a b a le_rfl hle hp, fun hle ↦ h a b b hle le_rfl hp⟩
+/-- Parts of an event neither precede nor follow it if overlapping events do not precede each
+other ([krifka-1998] (35)). -/
+theorem noPartPrecedes_of_overlap (h : ∀ ⦃a b⦄, Overlap a b → ¬ precedes a b) :
+    NoPartPrecedes precedes := fun _ _ hp ↦
+  ⟨fun hle ↦ h (.of_le hle) hp, fun hle ↦ h (.symm (.of_le hle)) hp⟩
 
 variable (precedes) [IsStrictOrder β precedes]
 
@@ -144,9 +144,8 @@ open Event
 
 /-- Parts of an event neither precede nor follow it. -/
 theorem _root_.IsTemporalPrecedence.noPartPrecedes [SemilatticeSup β] (r : β → β → Prop)
-    [IsTemporalPrecedence β r] : NoPartPrecedes r := fun a b hr ↦
-  ⟨fun hab ↦ irrefl_of r a (IsTemporalPrecedence.mono_right hab hr),
-    fun hba ↦ irrefl_of r b (IsTemporalPrecedence.mono_left hba hr)⟩
+    [IsTemporalPrecedence β r] : NoPartPrecedes r :=
+  noPartPrecedes_of_overlap fun _ _ ↦ IsTemporalPrecedence.not_of_overlap
 
 /-- Quantized predicates are telic under a temporal precedence on the part structure of
 events. -/
