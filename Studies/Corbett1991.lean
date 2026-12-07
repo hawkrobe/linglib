@@ -700,21 +700,19 @@ end BantuStage
 The rows are read off Corbett's glosses: a word's category labels name the gender, class or
 number its form marks, and the lexical gloss of its first morph names the noun it is. -/
 
-/-- The category labels of a word's gloss, stripped of the brackets around optional material. -/
-def labels (g : GlossedWord) : List (List Char) := g.labels.map Gloss.trim
-
 /-- What `table` reads off the first label of a gloss that it lists. -/
 def readLabel {α : Type*} (table : List (List Char × α)) (g : GlossedWord) : Option α :=
-  (labels g).findSome? (List.lookup · table)
+  g.labels.findSome? (List.lookup · table)
 
 /-- A gloss marks a non-singular number, `PL` or the book's `DUAL`. -/
-def Nonsingular (g : GlossedWord) : Prop := "PL".toList ∈ labels g ∨ "DUAL".toList ∈ labels g
+def Nonsingular (g : GlossedWord) : Prop := "PL".toList ∈ g.labels ∨ "DUAL".toList ∈ g.labels
 
 instance : DecidablePred Nonsingular := fun _ ↦ inferInstanceAs (Decidable (_ ∨ _))
 
 /-- The number a gloss marks, singular where it marks none. -/
 def number (g : GlossedWord) : Number :=
-  if "DUAL".toList ∈ labels g then .dual else if "PL".toList ∈ labels g then .plural else .singular
+  if "DUAL".toList ∈ g.labels then .dual
+  else if "PL".toList ∈ g.labels then .plural else .singular
 
 /-- The words of the lexical gloss of a word's first morph: *elder sister* in
 `elder.sister-and`, *door the* in `door.FEM.the`. -/
@@ -795,8 +793,8 @@ structure Controller where
 
 /-- The agreement a target's gloss shows with the controller. -/
 def Controller.kind? (c : Controller) (g : GlossedWord) : Option Kind :=
-  if (labels g).any c.semantic.contains then some .semantic
-  else if (labels g).any c.syntactic.contains then some .syntactic else none
+  if g.labels.any c.semantic.contains then some .semantic
+  else if g.labels.any c.syntactic.contains then some .syntactic else none
 
 /-- The controllers of the stacked and parallel targets: Serbo-Croat *vođe* 'leaders' and
 *Sarajlije* 'Sarajevans', declined like feminines but denoting men (§8.1.2), and Chichewa

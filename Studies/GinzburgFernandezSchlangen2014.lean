@@ -491,7 +491,7 @@ example : ∀ x : Examples.Example, (disfluency x).isSome := by decide
 
 -- every span that names a lexeme is printed as its sub-utterance is written
 example : ∀ x : Examples.Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
-    (s.words x.datum).map (·.wordform) = Gloss.formTokens l.constituent.form := by
+    (s.words x.datum).map (·.wordform) = Gloss.tokens l.constituent.form := by
   decide
 
 /-- A follow-up is licensed exactly when the paper judges the example acceptable. -/

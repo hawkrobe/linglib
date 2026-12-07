@@ -32,7 +32,7 @@ names nothing.
   to deviate from the list (Rule 3) covers and which Corbett's books use.
 * Aspect and voice are not read: the list's perfective `PFV` and perfect `PRF` would both be the
   annotation's `Perf`, and its causative and antipassive are derivations.
-* Labels are lists of characters, as `Gloss.labels` produces them from a gloss, so that the
+* Labels are lists of characters, as `GlossedWord.labels` produces them from a gloss, so that the
   reading is consumed by `decide`.
 
 ## References

@@ -378,7 +378,7 @@ def suffixes (w : GlossedWord) : List GlossedMorpheme :=
 
 /-- The root morph of a verb. -/
 def rootMorph (w : GlossedWord) : Morph :=
-  .root (((w.glossedMorphemes.find? fun m ↦ !decide (Gloss.IsLabel m.gloss)).map form).getD "")
+  .root ((w.lexicalMorph?.map String.ofList).getD "")
 
 /-- The morphs of a verb are its prefixes, root and suffixes in surface order. -/
 def morphs (w : GlossedWord) : List Morph :=
