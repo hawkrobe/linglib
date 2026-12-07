@@ -23,9 +23,8 @@ We show how the denotation interacts with relinking the slots of a diathesis alo
 the relinked diathesis denotes, and the two are equal when no two participants share a slot that
 `τ` sends to no slot.
 
-When `R` is a relation to a property that is controlled at a participant, `d.denote R` is
-controlled at the slot of that participant, and reading the property at the participant before
-linking is reading it at the slot after. The denotation does not depend on the entity at a slot
+Reading a property at a participant before linking is reading it at the slot of that participant
+after. The denotation does not depend on the entity at a slot
 that holds no participant. In a raising diathesis the slot that the subject of a complement
 depends on is such a slot, so the relation of a raising diathesis to a proposition, taken at the
 proposition the complement forms with the entity at that slot, is raising there over the other
@@ -40,7 +39,6 @@ slots.
 
 * `Diathesis.denote_relink_le`: `mapIndex τ (d.denote R) ≤ (d.relink τ gr).denote R`.
 * `Diathesis.denote_relink`: equality when no two participants share a slot that `τ` drops.
-* `Diathesis.isControlledAt_denote`: control at a participant gives control at its slot.
 * `Diathesis.denote_eval`: reading the property at a linked participant commutes with `denote`.
 * `Diathesis.IsRaising.isRaisingAt`: a raising diathesis denotes a relation that is raising at
   the slot its complement's subject depends on.
@@ -77,16 +75,6 @@ theorem denote_relink (τ : Slot → Option Slot) (gr : ArgumentFrame) (d : Diat
   funext a y
   have : Nonempty E := ⟨y .external⟩
   simp only [denote, hl, mapIndex_mapIndex d.links.get τ h R]
-
-/-- If `R` is controlled at a participant, `d.denote R` is controlled at the slot of that
-participant. -/
-theorem isControlledAt_denote {Φ : Type*} {d : Diathesis n} {R : (E → Φ) → (Fin n → E) → Ψ}
-    {i : Fin n} {s : Slot} (hi : d.links.get i = some s)
-    (h : IsControlledAt R (↑(fun x : Fin n → E ↦ x i) : (Fin n → E) →. E)) :
-    IsControlledAt (d.denote R) (↑(fun y : Slot → E ↦ y s) : (Slot → E) →. E) :=
-  h.mapIndex fun x y hx e he ↦ by
-    rw [PFun.coe_val, Part.mem_some_iff] at he ⊢
-    exact he.trans (hx i s hi)
 
 /-- The denotation does not depend on the entity at a slot that holds no participant. -/
 theorem denote_eq_of_participantAt_eq_none {d : Diathesis n} {s : Slot}

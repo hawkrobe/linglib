@@ -46,10 +46,8 @@ Given a role `θ` and a relation to a proposition `S : Φ → X → Ψ`, we defi
 `atRole θ S P x = ⊥`. We show that `atRole θ S` is controlled at `θ` (`isControlledAt_atRole`),
 and that it is `⊥` when `θ` is nowhere defined (`atRole_eq_bot_of_dom_eq_empty`).
 
-A controlled relation stays controlled under `comapArgs` (`IsControlledAt.comapArgs`), under
-`mapArgs` along a map that the role factors through (`IsControlledAt.mapArgs`), and under
-`mapIndex` at a role that has the values of the original role at the tuples `mapIndex` relates
-(`IsControlledAt.mapIndex`).
+A controlled relation stays controlled under `comapArgs` (`IsControlledAt.comapArgs`), and under
+`mapArgs` along a map that the role factors through (`IsControlledAt.mapArgs`).
 
 ## Implementation notes
 
@@ -159,12 +157,6 @@ variable [CompleteLattice Ψ]
 theorem IsControlledAt.mapArgs {σ : X → Y} {θ' : Y →. E}
     (h : IsControlledAt R fun x ↦ θ' (σ x)) : IsControlledAt (mapArgs σ R) θ' :=
   fun _ _ _ hPQ ↦ iSup_congr fun x ↦ iSup_congr fun hx ↦ h x fun e he ↦ hPQ e (hx ▸ he)
-
-theorem IsControlledAt.mapIndex {I J : Type*} {R : (E → Φ) → (I → E) → Ψ} {f : I → Option J}
-    {θ : (I → E) →. E} {θ' : (J → E) →. E} (h : IsControlledAt R θ)
-    (hθ : ∀ x y, (∀ i, ∀ j ∈ f i, x i = y j) → ∀ e ∈ θ x, e ∈ θ' y) :
-    IsControlledAt (mapIndex f R) θ' :=
-  fun y _ _ hPQ ↦ iSup_congr fun x ↦ iSup_congr fun hx ↦ h x fun e he ↦ hPQ e (hθ x y hx e he)
 
 /-! ### The relation of a role -/
 
