@@ -63,6 +63,8 @@ languages that `c` saturates form a Boolean algebra closed under quotients by wo
   language is empty or full.
 * `Con.isRegular_of_mem_languages`: a language saturated by a congruence of finite index is
   regular.
+* `Con.languages_inf`: when `c` has finite index, the languages saturated by `c ⊓ d` are the
+  Boolean combinations of the languages saturated by `c` and those saturated by `d`.
 
 ## References
 
@@ -333,5 +335,33 @@ theorem isRegular_of_mem_languages [Finite c.Quotient] (h : L ∈ c.languages) :
       simp only [FreeMonoid.ofList_append, map_mul]
       rw [e])
     (Set.toFinite _)
+
+/-- A class of a congruence is a language it saturates. -/
+theorem setOf_mk'_eq_mem_languages (c : Con (FreeMonoid α)) (q : c.Quotient) :
+    {w : List α | c.mk' (FreeMonoid.ofList w) = q} ∈ c.languages :=
+  mem_languages_iff_forall.2 fun u v h ↦
+    show c.mk' u = q ↔ c.mk' v = q from (congrArg (· = q) ((Con.eq c).2 h)).to_iff
+
+/-- When `c` has finite index, the languages saturated by `c ⊓ d` are the Boolean combinations of
+the languages saturated by `c` and those saturated by `d`. -/
+theorem languages_inf [Finite c.Quotient] : (c ⊓ d).languages = c.languages ⊔ d.languages := by
+  refine le_antisymm (fun L hL ↦ ?_)
+    (sup_le (languages_antitone inf_le_left) (languages_antitone inf_le_right))
+  have hd (q : c.Quotient) :
+      {w | ∃ w' ∈ L, c.mk' (.ofList w') = q ∧ d (.ofList w) (.ofList w')} ∈ d.languages :=
+    mem_languages_iff_forall.2 fun _ _ h ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦
+      and_congr_right fun _ ↦ ⟨d.trans (d.symm h), d.trans h⟩
+  have e : L = ⨆ q : c.Quotient, ({w | c.mk' (.ofList w) = q} ⊓
+      {w | ∃ w' ∈ L, c.mk' (.ofList w') = q ∧ d (.ofList w) (.ofList w')} : Language α) := by
+    ext w
+    rw [Language.mem_iSup]
+    refine ⟨fun hw ↦ ⟨_, rfl, w, hw, rfl, d.refl _⟩, ?_⟩
+    rintro ⟨_, rfl, w', hw', hc, hd⟩
+    exact (mem_languages_iff_forall.1 hL (u := .ofList w) (v := .ofList w')
+      (inf_iff_and.2 ⟨(Con.eq c).1 hc.symm, hd⟩)).2 hw'
+  rw [e]
+  exact BooleanSubalgebra.iSup_mem fun q ↦ BooleanSubalgebra.inf_mem
+    (le_sup_left (a := c.languages) (setOf_mk'_eq_mem_languages c q))
+    (le_sup_right (b := d.languages) (hd q))
 
 end Con

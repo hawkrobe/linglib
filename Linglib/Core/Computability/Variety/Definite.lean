@@ -172,10 +172,9 @@ theorem isGeneralizedDefinite_of_syntacticSemigroup [Finite L.SyntacticSemigroup
   · rw [mem_iff_take_append_rtake h hab.1, mem_iff_take_append_rtake h hab.2]
     exact iff_of_eq (congrArg₂ (fun p s : List α ↦ p ++ s ∈ L)
       (List.take_eq_take_of_le hl (by omega)) (List.rtake_eq_rtake_of_le hr (by omega)))
-  · have hlen := congrArg List.length hl
-    rw [List.length_take, List.length_take] at hlen
-    rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)] at hl
-    rw [hl]
+  · rcases not_and_or.1 hab with h | h
+    · rw [List.eq_of_take_eq_of_length_lt hl (not_le.1 h)]
+    · rw [List.eq_of_take_eq_of_length_lt hl.symm (not_le.1 h)]
 
 end Language
 
