@@ -24,9 +24,12 @@ the relinked diathesis denotes, and the two are equal when no two participants s
 `τ` sends to no slot.
 
 When `R` is a relation to a property that is controlled at a participant, `d.denote R` is
-controlled at the slot of that participant. The denotation does not depend on the entity at a slot
-that holds no participant; the slot that the subject of a complement depends on in a raising
-diathesis is such a slot.
+controlled at the slot of that participant, and reading the property at the participant before
+linking is reading it at the slot after. The denotation does not depend on the entity at a slot
+that holds no participant. In a raising diathesis the slot that the subject of a complement
+depends on is such a slot, so the relation of a raising diathesis to a proposition, taken at the
+proposition the complement forms with the entity at that slot, is raising there over the other
+slots.
 
 ## Main definitions
 
@@ -38,8 +41,9 @@ diathesis is such a slot.
 * `Diathesis.denote_relink_le`: `mapIndex τ (d.denote R) ≤ (d.relink τ gr).denote R`.
 * `Diathesis.denote_relink`: equality when no two participants share a slot that `τ` drops.
 * `Diathesis.isControlledAt_denote`: control at a participant gives control at its slot.
-* `Diathesis.IsRaising.denote_eq`: the denotation of a raising diathesis does not depend on the
-  entity at the slot its complement's subject depends on.
+* `Diathesis.denote_eval`: reading the property at a linked participant commutes with `denote`.
+* `Diathesis.IsRaising.isRaisingAt`: a raising diathesis denotes a relation that is raising at
+  the slot its complement's subject depends on.
 
 ## References
 
@@ -92,14 +96,32 @@ theorem denote_eq_of_participantAt_eq_none {d : Diathesis n} {s : Slot}
   mapIndex_apply_eq_of_forall_ne _ R (fun i hi ↦ by
     simpa [hi] using List.find?_eq_none.1 hs i (List.mem_finRange i)) a h
 
-/-- The denotation of a raising diathesis does not depend on the entity at the slot that the
-subject of its complement depends on. A relation to a property that is raising at that slot,
-as in [dowty-1985], is therefore not the denotation of a raising diathesis unless it is constant
-in the property. -/
-theorem IsRaising.denote_eq {d : Diathesis n} (hd : d.IsRaising) (R : A → (Fin n → E) → Ψ) :
-    ∃ s ∈ d.controllerSlot?, ∀ a (y y' : Slot → E), (∀ t, t ≠ s → y t = y' t) →
-      d.denote R a y = d.denote R a y' :=
+/-- Reading the property at a participant and then linking is linking and then reading the
+property at the slot of that participant. -/
+theorem denote_eval {Φ : Type*} {d : Diathesis n} {i : Fin n} {s : Slot}
+    (hi : d.links.get i = some s) (S : Φ → (Fin n → E) → Ψ) :
+    d.denote (fun (P : E → Φ) x ↦ S (P (x i)) x) = fun P y ↦ d.denote S (P (y s)) y := by
+  funext P y
+  exact iSup_congr fun x ↦ iSup_congr fun hx ↦ congrArg (fun e ↦ S (P e) x) (hx i s hi)
+
+/-- Reading the property at the controller is reading it at the slot that the subject of the
+complement depends on. -/
+theorem denote_eval_of_mem_controller {Φ : Type*} {d : Diathesis n} {i : Fin n}
+    (hi : i ∈ d.controller) (S : Φ → (Fin n → E) → Ψ) : ∃ s ∈ d.controllerSlot?,
+      d.denote (fun (P : E → Φ) x ↦ S (P (x i)) x) = fun P y ↦ d.denote S (P (y s)) y := by
+  obtain ⟨s, hs, hi⟩ := Option.bind_eq_some_iff.1 hi
+  exact ⟨s, hs, denote_eval (by simpa using List.find?_some hi) S⟩
+
+/-- The relation of a raising diathesis to a proposition, taken at the proposition the complement
+forms with the entity at the slot its subject depends on, is raising at that slot over the other
+slots. -/
+theorem IsRaising.isRaisingAt {Φ : Type*} {d : Diathesis n} (hd : d.IsRaising)
+    (S : Φ → (Fin n → E) → Ψ) : ∃ s ∈ d.controllerSlot?,
+      IsRaisingAt (fun (P : E → Φ) y ↦ d.denote S (P (y s)) y) (· s)
+        fun y (t : {t // t ≠ s}) ↦ y t :=
   let ⟨s, hs, _, hp⟩ := hd
-  ⟨s, hs, fun a _ _ h ↦ denote_eq_of_participantAt_eq_none hp R a h⟩
+  ⟨s, hs, fun P Q y y' hPQ h ↦ by
+    simp only [hPQ]
+    exact denote_eq_of_participantAt_eq_none hp S _ fun t ht ↦ congrFun h ⟨t, ht⟩⟩
 
 end Diathesis

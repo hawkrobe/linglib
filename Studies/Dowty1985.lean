@@ -23,9 +23,9 @@ the second by one of
 * `fE' r V Q = r (V Q) Q`,
 
 and `fE` and `fE'` agree at individuals. The relations of the form `fE' r` are those controlled at
-their subject, and the relations of the form `fR S` are those raising at it: `δ V Q = δ V' Q'`
-whenever `V Q = V' Q'`. A relation that is raising at individuals entails of an individual subject
-only what it entails of every individual. `fE` of a relation that ignores its subject is raising at
+their subject, and the relations of the form `fR S` are those raising at it and reading nothing
+else of it: `δ V Q = δ V' Q'` whenever `V Q = V' Q'`. A relation that is raising at individuals
+entails of an individual subject only what it entails of every individual. `fE` of a relation that ignores its subject is raising at
 individuals and need not be raising.
 
 ## Implementation notes
@@ -79,25 +79,27 @@ theorem exists_eq_fE'_iff : (∃ r, δ = fE' r) ↔ IsControlledAt δ (id : Quan
 
 /-- (13), (15): a relation comes from a property of propositions exactly when it forms the same
 proposition with any two complements and subjects that form the same proposition. -/
-theorem exists_eq_fR_iff : (∃ S, δ = fR S) ↔ IsRaisingAt δ id :=
-  isRaisingAt_iff.trans
-    (exists_congr fun _ ↦ ⟨fun h ↦ funext₂ h, fun h P Q ↦ congrFun₂ h P Q⟩) |>.symm
+theorem exists_eq_fR_iff : (∃ S, δ = fR S) ↔ IsRaisingAt δ id fun _ ↦ () :=
+  isRaisingAt_iff.trans ⟨fun ⟨S, h⟩ ↦ ⟨(S · ()), funext₂ h⟩,
+    fun ⟨S, h⟩ ↦ ⟨fun φ _ ↦ S φ, fun P Q ↦ congrFun₂ h P Q⟩⟩ |>.symm
 
 /-- (19): a Raising relation is raising at individuals. -/
-theorem isRaisingAt_individual (h : IsRaisingAt δ id) :
-    IsRaisingAt (comapArgs individual δ) individual :=
+theorem isRaisingAt_individual (h : IsRaisingAt δ id fun _ ↦ ()) :
+    IsRaisingAt (comapArgs individual δ) individual fun _ ↦ () :=
   h.comapArgs individual
 
 /-- (18), (19): `fE` of a relation to a proposition that ignores its subject is raising at
 individuals. -/
 theorem isRaisingAt_individual_fE (S : Set W → Set W) :
-    IsRaisingAt (comapArgs individual (fE fun φ (_ : Quantifier E) ↦ S φ)) individual :=
-  fun _ _ _ _ hPQ ↦ congrArg S hPQ
+    IsRaisingAt (comapArgs individual (fE fun φ (_ : Quantifier E) ↦ S φ)) individual
+      fun _ ↦ () :=
+  fun _ _ _ _ hPQ _ ↦ congrArg S hPQ
 
 /-- Such a relation need not be raising, since it reads its complement only at individuals. -/
-example : ¬ IsRaisingAt (fE fun φ (_ : Quantifier Bool) ↦ (φ : Set Unit)) id := fun h ↦ by
+example : ¬ IsRaisingAt (fE fun φ (_ : Quantifier Bool) ↦ (φ : Set Unit)) id fun _ ↦ () :=
+    fun h ↦ by
   have h₁ := congrArg (() ∈ ·) <| @h (fun Q ↦ {_w | Q = Set.Nonempty}) (fun _ ↦ Set.univ)
-    Set.Nonempty (· = Set.univ) (by simp)
+    Set.Nonempty (· = Set.univ) (by simp) rfl
   obtain ⟨x, hx⟩ := (iff_of_eq h₁).2 (Set.eq_univ_of_forall fun _ ↦ trivial)
   have h₂ := congrFun (show individual x = _ from hx) {!x}
   cases x <;> simp [individual] at h₂
@@ -105,19 +107,21 @@ example : ¬ IsRaisingAt (fE fun φ (_ : Quantifier Bool) ↦ (φ : Set Unit)) i
 -- (9), (19)
 /-- What a relation that is raising at individuals entails of an individual subject, it entails
 of every individual. -/
-theorem subset_of_isRaisingAt_individual (h : IsRaisingAt (comapArgs individual δ) individual)
-    {α : Quantifier E → Set W} (hα : ∀ P x, δ P (individual x) ⊆ α (individual x))
+theorem subset_of_isRaisingAt_individual
+    (h : IsRaisingAt (comapArgs individual δ) individual fun _ ↦ ()) {α : Quantifier E → Set W}
+    (hα : ∀ P x, δ P (individual x) ⊆ α (individual x))
     (P : Quantifier E → Set W) (x y : E) : δ P (individual x) ⊆ α (individual y) :=
-  h.le_of_le hα P x y
+  h.le_of_le hα P rfl
 
 -- p. 304
 /-- The Raising relations are a proper subclass of the relations between a property and a
 noun-phrase meaning: a relation that holds when the subject has the property and is `true` reads
 its subject as such. -/
 example : ¬ IsRaisingAt
-    (fE' fun (φ : Set Unit) (Q : Quantifier Bool) ↦ {w | w ∈ φ ∧ Q {true}}) id := fun h ↦ by
+    (fE' fun (φ : Set Unit) (Q : Quantifier Bool) ↦ {w | w ∈ φ ∧ Q {true}}) id fun _ ↦ () :=
+    fun h ↦ by
   have := congrArg (() ∈ ·) <| @h (fun _ ↦ Set.univ) (fun _ ↦ Set.univ) (individual true)
-    (individual false) rfl
+    (individual false) rfl rfl
   simp [fE', individual] at this
 
 end Dowty1985

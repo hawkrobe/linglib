@@ -36,7 +36,7 @@ necessity, or as a possibility, at `w`. Equivalently, `α = atRole θ fun φ x �
 
 We show that a relation obeying the principle holds only of arguments that include a controller
 (`ControlPrinciple.mem_dom`). It is controlled at `θ` (`ControlPrinciple.isControlledAt`). It is
-raising at a position when `N` does not depend on the arguments
+raising at a position over what `N` reads of the arguments
 (`ControlPrinciple.isRaisingAt`).
 
 Two results concern the force. Suppose `α` and `β` obey the principle with dual forces and the
@@ -138,9 +138,9 @@ theorem isControlledAt (h : ControlPrinciple α θ q N) : IsControlledAt α θ :
   h.eq_atRole ▸ isControlledAt_atRole θ _
 
 -- (118c)
-theorem isRaisingAt {c : X → E} {N : W → Filter W}
-    (h : ControlPrinciple α (c : X →. E) q fun _ ↦ N) : IsRaisingAt α c :=
-  h.eq_atRole ▸ isRaisingAt_atRole c (q.claim N)
+theorem isRaisingAt {Z : Type*} {c : X → E} {π : X → Z} {N : Z → W → Filter W}
+    (h : ControlPrinciple α (c : X →. E) q fun x ↦ N (π x)) : IsRaisingAt α c π :=
+  h.eq_atRole ▸ isRaisingAt_atRole c (fun φ z ↦ q.claim (N z) φ) π
 
 /-! ### Modal frames -/
 
