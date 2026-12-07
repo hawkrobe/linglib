@@ -128,12 +128,16 @@ def Examples.Modifier.endpoint : Examples.Modifier → EndpointModifier
   | .perfectly => .maximizer
   | .slightly => .minimizer
 
+/-- The adjectives of the English adjectives file a row prints, in order: the occurrences of
+their forms among the words of the row. -/
+def adjectives (e : Datum) : List Adjective :=
+  Gloss.occurrences (·.form) English.Adjectives.allEntries (Gloss.tokens e.primaryText)
+
 /-- The adjective entry and the endpoint modifier a row tests. -/
 def test? (e : Datum) : Option (Adjective × EndpointModifier) := do
-  let p ← e.spans.find? (Examples.label? · = some .adjective)
-  let l ← Examples.lexeme? p
+  let a ← (adjectives e).head?
   let m ← Examples.modifier e
-  pure (l.entry, m.endpoint)
+  pure (a, m.endpoint)
 
 /-- A modifier is predicted acceptable with an adjective whose scale has the endpoint it picks
 out. -/
@@ -143,6 +147,12 @@ def predicted (t : Adjective × EndpointModifier) : Judgment.Band :=
 -- every lexeme of the rows is an entry of the English adjectives file
 theorem entry_mem_allEntries :
     ∀ l : Examples.Lexeme, ∃ a ∈ English.Adjectives.allEntries, a = l.entry := by
+  decide
+
+-- the adjectives a row prints are the lexemes its spans name, in order
+theorem adjectives_eq_spans :
+    ∀ e ∈ Examples.all, (adjectives e).map (·.form) =
+      (e.spans.filterMap Examples.lexeme?).map (·.entry.form) := by
   decide
 
 -- every span that names a lexeme is printed as its entry is written

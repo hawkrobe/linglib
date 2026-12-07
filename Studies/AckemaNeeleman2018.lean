@@ -2,6 +2,7 @@ module
 
 public import Linglib.Data.Examples.AckemaNeeleman2018
 public import Linglib.Data.Examples.Readers
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Languages.Dutch.Pronouns
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Morphology.Exponence.SubsetRule
@@ -837,11 +838,10 @@ theorem lexeme_language :
     ∀ x : Example, ∀ l ∈ x.lexemes .subject, x.datum.language = l.language := by
   decide +kernel
 
--- each subject span is printed as its entry is written, up to capitals
+-- each subject span is printed as its entry is written
 theorem subject_forms :
     ∀ x : Example, ∀ s ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? s,
-      ∃ w ∈ (s.words x.datum).head?,
-        w.word.map Char.toLower = l.entry.form.toList.map Char.toLower := by
+      (s.words x.datum).map (·.wordform) = Gloss.tokens l.entry.form := by
   decide +kernel
 
 /-! ### Spell-out and Maximal Encoding -/

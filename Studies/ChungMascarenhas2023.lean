@@ -9,6 +9,7 @@ public import Linglib.Semantics.Modality.Necessity
 public import Linglib.Data.Examples.ChungMascarenhas2023
 public import Linglib.Data.Languages
 public import Linglib.Data.Examples.Readers
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Languages.English.Auxiliaries
 public import Studies.Lassiter2017
 
@@ -262,7 +263,7 @@ theorem entry_mem_modals : ∀ l : Examples.Lexeme, l.entry ∈ English.Auxiliar
 theorem lexeme_forms :
     ∀ x : Examples.Example, ∀ sp ∈ x.datum.spans, ∀ l ∈ Examples.lexeme? sp,
       x.datum.language = .english ∧
-        ∃ w ∈ (sp.words x.datum).head?, w.word = l.entry.form.toList := by
+        (sp.words x.datum).map (·.wordform) = Gloss.tokens l.entry.form := by
   decide +kernel
 
 /-! ### The miners puzzle (§3.1) -/
