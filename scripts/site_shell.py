@@ -74,7 +74,8 @@ addEventListener("scroll", () => topLink.classList.toggle("on", scrollY > 800), 
     }
     const range = sel.getRangeAt(0);
     const first = elem(range.startContainer);
-    const at = first.closest("article[id], section[id], li[id], h1[id], h2[id], h3[id], h4[id]");
+    const at = first
+      .closest("article[id], section[id], li[id], h1[id], h2[id], h3[id], h4[id]");
     const place = location.origin + location.pathname
       + (at ? "#" + encodeURIComponent(at.id) : location.hash);
     const passage = text.length > LIMIT ? text.slice(0, LIMIT).trimEnd() + " […]" : text;
