@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.ArgumentStructure.Relation.Control
-public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.Defs
 
 /-!
 # Dowty (1985): On Recent Analyses of the Semantics of Control
@@ -96,11 +96,11 @@ theorem isRaisingAt_individual_fE (S : Set W → Set W) :
 
 /-- Such a relation need not be raising, since it reads its complement only at individuals. -/
 example : ¬ IsRaisingAt (fE fun φ (_ : Quantifier Bool) ↦ (φ : Set Unit)) id := fun h ↦ by
-  have h₁ := congrArg (() ∈ ·) <| @h (fun Q ↦ {_w | Q = Det.some Set.univ}) (fun _ ↦ Set.univ)
-    (Det.some Set.univ) (Det.every Set.univ) (by simp)
-  obtain ⟨x, -, hx⟩ := (iff_of_eq h₁).2 fun _ _ ↦ trivial
+  have h₁ := congrArg (() ∈ ·) <| @h (fun Q ↦ {_w | Q = Set.Nonempty}) (fun _ ↦ Set.univ)
+    Set.Nonempty (· = Set.univ) (by simp)
+  obtain ⟨x, hx⟩ := (iff_of_eq h₁).2 (Set.eq_univ_of_forall fun _ ↦ trivial)
   have h₂ := congrFun (show individual x = _ from hx) {!x}
-  cases x <;> simp [individual, Det.some] at h₂
+  cases x <;> simp [individual] at h₂
 
 -- (9), (19)
 /-- What a relation that is raising at individuals entails of an individual subject, it entails
