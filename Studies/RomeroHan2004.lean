@@ -288,13 +288,13 @@ theorem entry_mem_items (l : Examples.Lexeme) : l.entry ∈ English.PolarityItem
 -- every span that names a lexeme is one word, printed as its entry is written
 theorem span_printed :
     ∀ e ∈ all, ∀ s ∈ e.spans, ∀ l ∈ Examples.lexeme? s,
-      (s.words e).map (·.wordform) = [l.entry.form.toList] := by
+      (s.words e).map (·.wordform) = Gloss.tokens l.entry.form := by
   decide
 
 -- no word of an English question that is written as a polarity item goes unmarked
 theorem exists_mem_items_of_written :
     ∀ e ∈ all, e.language = .english → ∀ i ∈ English.PolarityItems.items,
-      i.form.toList ∈ Datum.wordsOf e.primaryText → ∃ j ∈ entries e, j.form = i.form := by
+      i.form.toList ∈ Gloss.tokens e.primaryText → ∃ j ∈ entries e, j.form = i.form := by
   decide
 
 /-- What `LF.Felicitous` comes to in each scenario. -/

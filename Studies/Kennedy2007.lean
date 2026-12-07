@@ -6,6 +6,7 @@ public import Linglib.Syntax.Category.Adjective.Basic
 public import Linglib.Semantics.Negation.Antonym
 public import Linglib.Languages.English.Adjectives
 public import Linglib.Data.Examples.Kennedy2007
+public import Linglib.Data.Examples.Gloss
 
 /-!
 # Kennedy (2007): Vagueness and Grammar
@@ -147,7 +148,7 @@ theorem entry_mem_allEntries :
 -- every span that names a lexeme is printed as its entry is written
 theorem printed :
     ∀ e ∈ Examples.all, ∀ p ∈ e.spans, ∀ l ∈ Examples.lexeme? p,
-      (p.words e).map (·.word) = [l.entry.form.toList] := by
+      (p.words e).map (·.wordform) = Gloss.tokens l.entry.form := by
   decide
 
 /-- The judgments on *perfectly* and *slightly* with the nineteen adjectives that have an entry are

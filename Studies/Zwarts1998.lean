@@ -6,6 +6,7 @@ public import Linglib.Languages.German.PolarityItems
 public import Linglib.Semantics.Polarity.Context.Quantifier
 public import Linglib.Data.Examples.Zwarts1998
 public import Linglib.Data.Examples.Readers
+public import Linglib.Data.Examples.Gloss
 public import Linglib.Semantics.Negation.Strength.Basic
 public import Linglib.Semantics.Negation.Strength.Ideal
 
@@ -104,7 +105,7 @@ def entry : Item → PolarityItem × List String
 -- The words of the item of each example occur in the example and in the form of its entry.
 theorem items_attested :
     ∀ x : Example, ∀ i ∈ x.item, ∀ w ∈ (entry i).2,
-      w.toList ∈ Datum.wordsOf x.datum.primaryText ∧
+      w.toList ∈ Gloss.tokens x.datum.primaryText ∧
         w.toList <:+: (entry i).1.form.toList := by
   decide +kernel
 

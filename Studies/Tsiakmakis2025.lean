@@ -243,14 +243,14 @@ theorem entry_mem_negators :
 -- every span that names a lexeme is one word, printed as its entry is written
 theorem span_printed :
     ∀ e ∈ Examples.all, ∀ s ∈ e.spans, ∀ l ∈ Examples.lexeme? s,
-      (s.words e).map (·.wordform) = [l.entry.marker.form.toList] := by
+      (s.words e).map (·.wordform) = Gloss.tokens l.entry.marker.form := by
   decide
 
 -- a Greek sentence has as many words written as a negator as it has spans naming that negator
 theorem count_written_eq_count_entries :
     ∀ e ∈ Examples.all, e.language = .modernGreek →
       ∀ n ∈ Greek.StandardModern.Negation.negators,
-        (Datum.wordsOf e.primaryText).count n.marker.form.toList = (entries e).count n := by
+        (Gloss.tokens e.primaryText).count n.marker.form.toList = (entries e).count n := by
   decide
 
 /-- Each Greek host of expletive negation spells out the negator of its class, *dhen* in the

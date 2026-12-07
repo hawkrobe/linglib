@@ -19,9 +19,10 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
 
 ## Main definitions
 
-* `Gloss.toLower`: `Char.toLower` extended over the Latin-1 Supplement and Latin Extended-A.
+* `Gloss.toLower`: `Char.toLower` extended over the Latin, Greek and Cyrillic capitals of the
+  data.
 * `Gloss.split`: a list of characters split at separators.
-* `Gloss.tokens`: the words of an orthographic sentence, without punctuation, decapitalized.
+* `Gloss.tokens`: the words of a text, decapitalized.
 * `Gloss.lookup?`: the entry of a lexicon whose form starts earliest in a stream of tokens.
 * `Gloss.elements`, `Gloss.IsLabel`: the elements of a morpheme's gloss, an element being a
   category label when written without lower-case letters.
@@ -43,6 +44,8 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
 * Capitalization is the only test of a label. The lower-case person and number abbreviations
   that Rule 5A allows, as `3ns`, are therefore read as lexical glosses, and a lexical gloss
   written in capitals, as the pronoun `I`, as a label.
+* `Gloss.toLower` does not cover Latin Extended-B, whose capitals, as Ɔ and Ɛ, stay as
+  printed.
 * The underscore of Rule 4A joins the words of one lexical gloss, as `come_out`, and is not an
   element boundary.
 
@@ -55,18 +58,27 @@ lexical gloss by its capitalization, and the word's form as a lexicon keys it.
 
 namespace Gloss
 
-/-- `Char.toLower` extended over the Latin-1 Supplement and Latin Extended-A by the Unicode case
-pairings of those blocks, with dotted İ lowered to `i`; `Char.toLower` itself only lowers ASCII.
-A capital of Latin Extended-A precedes its lower-case letter, at an even code point except from
-Ĺ to Ň and from Ź to Ž. -/
+/-- `Char.toLower` extended by the Unicode case pairings of the Latin-1 Supplement, Latin
+Extended-A, Latin Extended Additional, Greek and the basic Cyrillic block, with dotted İ lowered
+to `i`; `Char.toLower` itself only lowers ASCII. A capital of Latin Extended-A precedes its
+lower-case letter, at an even code point except from Ĺ to Ň and from Ź to Ž. -/
 def toLower (c : Char) : Char :=
-  if c.toNat = 0x130 then 'i'
-  else if c.toNat = 0x178 then 'ÿ'
-  else if 0xC0 ≤ c.toNat ∧ c.toNat ≤ 0xDE ∧ c.toNat ≠ 0xD7 then Char.ofNat (c.toNat + 0x20)
-  else if (0x100 ≤ c.toNat ∧ c.toNat ≤ 0x137 ∨ 0x14A ≤ c.toNat ∧ c.toNat ≤ 0x177) ∧
-      c.toNat % 2 = 0 then Char.ofNat (c.toNat + 1)
-  else if (0x139 ≤ c.toNat ∧ c.toNat ≤ 0x148 ∨ 0x179 ≤ c.toNat ∧ c.toNat ≤ 0x17E) ∧
-      c.toNat % 2 = 1 then Char.ofNat (c.toNat + 1)
+  let n := c.toNat
+  if n = 0x130 then 'i'
+  else if n = 0x178 then 'ÿ'
+  else if n = 0x1E9E then 'ß'
+  else if 0xC0 ≤ n ∧ n ≤ 0xDE ∧ n ≠ 0xD7 then Char.ofNat (n + 0x20)
+  else if (0x100 ≤ n ∧ n ≤ 0x137 ∨ 0x14A ≤ n ∧ n ≤ 0x177) ∧ n % 2 = 0 then Char.ofNat (n + 1)
+  else if (0x139 ≤ n ∧ n ≤ 0x148 ∨ 0x179 ≤ n ∧ n ≤ 0x17E) ∧ n % 2 = 1 then Char.ofNat (n + 1)
+  else if n = 0x386 then 'ά'
+  else if 0x388 ≤ n ∧ n ≤ 0x38A then Char.ofNat (n + 0x25)
+  else if n = 0x38C then 'ό'
+  else if n = 0x38E ∨ n = 0x38F then Char.ofNat (n + 0x3F)
+  else if 0x391 ≤ n ∧ n ≤ 0x3AB ∧ n ≠ 0x3A2 then Char.ofNat (n + 0x20)
+  else if 0x400 ≤ n ∧ n ≤ 0x40F then Char.ofNat (n + 0x50)
+  else if 0x410 ≤ n ∧ n ≤ 0x42F then Char.ofNat (n + 0x20)
+  else if (0x1E00 ≤ n ∧ n ≤ 0x1E95 ∨ 0x1EA0 ≤ n ∧ n ≤ 0x1EFF) ∧ n % 2 = 0 then
+    Char.ofNat (n + 1)
   else c.toLower
 
 example : toLower 'Á' = 'á' := by decide
@@ -76,6 +88,9 @@ example : toLower 'é' = 'é' := by decide
 example : toLower 'Ł' = 'ł' := by decide
 example : toLower 'ł' = 'ł' := by decide
 example : toLower 'Ž' = 'ž' := by decide
+example : toLower 'Δ' = 'δ' := by decide
+example : toLower 'Д' = 'д' := by decide
+example : toLower 'Ẽ' = 'ẽ' := by decide
 
 /-- Splits a list of characters at the given separators. Core has `List.splitOnP`, but its body
 is not exposed to modules and so does not reduce under `decide`; the recursion is restated here
@@ -93,9 +108,10 @@ def split (seps : List Char) : List Char → List (List Char)
 example : split ['-', '='] "lát-t=a".toList = ["lát".toList, "t".toList, "a".toList] := by
   decide
 
-/-- The punctuation written around morphs: the brackets of optional material and sentence
-marks. -/
-def punct : List Char := ['(', ')', '[', ']', ',', '.', '!', '?', ';', ':', '"', '…']
+/-- The punctuation written around words and morphs: the brackets of optional material, sentence
+marks and dashes. -/
+def punct : List Char :=
+  ['(', ')', '[', ']', ',', '.', '!', '?', '¿', '¡', ';', ':', '"', '…', '–', '—']
 
 /-- A surface morph with its annotation punctuation dropped: the brackets of optional material
 may sit inside a token, as in *(þangað) til*. -/
@@ -105,15 +121,16 @@ example : trim "(az".toList = "az".toList := by decide
 example : trim "miatt,".toList = "miatt".toList := by decide
 example : trim "(þangað) til".toList = "þangað til".toList := by decide
 
-/-- The words of an orthographic sentence: split at spaces, annotation punctuation dropped,
-decapitalized. For a language whose sources print no gloss line, the words are matched against
-the forms the language's fragment declares or realizes, which play the gloss line's role. A
-declared form, possibly of several words, is normalized the same way where a reader meets a
-row. -/
+/-- The words of a text, decapitalized: its maximal runs of characters other than white space
+and punctuation, so an apostrophe or a hyphen stays inside a word. A sentence a source prints
+without a gloss line and a form a language file declares, possibly of several words, are both
+read this way, so that one occurs in the other as a list of words. -/
 def tokens (s : String) : List (List Char) :=
-  (((split [' '] s.toList).map trim).map (·.map toLower)).filter (!·.isEmpty)
+  ((split (' ' :: '\t' :: '\n' :: punct) s.toList).filter (!·.isEmpty)).map (·.map toLower)
 
 example : tokens "He will tell." = ["he".toList, "will".toList, "tell".toList] := by decide
+example : tokens "¿Dónde? (aquí)" = ["dónde".toList, "aquí".toList] := by decide
+example : tokens "don't re-do" = ["don't".toList, "re-do".toList] := by decide
 
 /-- The entry of `lex` whose declared form starts earliest in the stream, the first listed where
 several start together. -/
