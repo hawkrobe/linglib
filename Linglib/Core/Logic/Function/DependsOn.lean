@@ -9,13 +9,14 @@ module
 
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Data.Set.Piecewise
 
 /-!
 # Dependence on a set of variables
 
 Mathlib's `DependsOn f s` says that a function `f` of a family `x : Π i, α i` takes the same value
-at two families that agree on `s`. If `f` depends on `s`, then `fun x ↦ f (update x i y)` depends
-on `s \ {i}`.
+at two families that agree on `s`. If `f` depends on `s` and on `t`, it depends on `s ∩ t`. If `f`
+depends on `s`, then `fun x ↦ f (update x i y)` depends on `s \ {i}`.
 
 A function of a set depends on `s`, `Set.DependsOn f s`, when its value at a set `X` is its value
 at `s ∩ X`. This is dependence on `s` of the function of the set's predicate, stated without taking
@@ -28,6 +29,7 @@ ignore, and that is the least set it depends on.
 
 ## Main results
 
+* `DependsOn.inter`: a function that depends on `s` and on `t` depends on `s ∩ t`.
 * `DependsOn.comp_update`: `fun x ↦ f (update x i y)` depends on `s \ {i}` when `f` depends on
   `s`.
 * `Set.dependsOn_iff_dependsOn_ofPred`: `Set.DependsOn` is `DependsOn` of the function of the
@@ -39,6 +41,21 @@ ignore, and that is the least set it depends on.
 public section
 
 open Function Set
+
+section Inter
+
+variable {ι β : Type*} {α : ι → Type*} {f : (Π i, α i) → β} {s t : Set ι}
+
+open Classical in
+/-- A function that depends on `s` and on `t` depends on `s ∩ t`. -/
+theorem DependsOn.inter (hs : DependsOn f s) (ht : DependsOn f t) : DependsOn f (s ∩ t) :=
+  fun x y h ↦ (hs (y := s.piecewise x y) fun _ hi ↦ (piecewise_eq_of_mem _ _ _ hi).symm).trans <|
+    ht fun i hi ↦ by
+      by_cases his : i ∈ s
+      · rw [piecewise_eq_of_mem _ _ _ his, h i ⟨his, hi⟩]
+      · rw [piecewise_eq_of_notMem _ _ _ his]
+
+end Inter
 
 section Update
 
