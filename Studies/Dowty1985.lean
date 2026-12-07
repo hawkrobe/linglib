@@ -25,8 +25,8 @@ the second by one of
 and `fE` and `fE'` agree at individuals. The relations of the form `fE' r` are those controlled at
 their subject, and the relations of the form `fR S` are those raising at it and reading nothing
 else of it: `δ V Q = δ V' Q'` whenever `V Q = V' Q'`. A relation that is raising at individuals
-entails of an individual subject only what it entails of every individual. `fE` of a relation that ignores its subject is raising at
-individuals and need not be raising.
+entails of an individual subject only what it entails of every individual. `fE` of a relation
+that ignores its subject is raising at individuals and need not be raising.
 
 ## Implementation notes
 
