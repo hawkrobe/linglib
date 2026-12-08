@@ -4,6 +4,7 @@ public import Mathlib.Data.Finset.Basic
 public import Mathlib.Order.FixedPoints
 public import Mathlib.Order.Hom.Basic
 public import Mathlib.Order.WellFoundedSet
+import Linglib.Core.Logic.Function.DependsOn
 import Linglib.Core.Order.WellFoundedFixedPoint
 
 /-!
@@ -31,21 +32,21 @@ settled by the elements below it, so membership is determined from the bottom up
 
 * `Relation.isStableSet_iff`: a stable set is a subset of `G` no member of which dominates
   another and whose members dominate every other element of `G`.
-* `Relation.IsStableSet.core_subset`, `Relation.IsStableSet.eq_of_subset`,
-  `Relation.IsStableSet.eq_core`: the core and the stable sets.
-* `Relation.eq_of_undominated_eq`: on a set where the relation is well-founded, two sets each of
-  which is the set the other does not dominate are equal.
+* `Relation.IsStableSet.eq_core`: when the core is a stable set it is the only one.
+* `Relation.eq_of_undominated_undominated_eq`: on a set where `r ⊔ s` is well-founded, taking the
+  elements not `r`-dominated by the elements not `s`-dominated by a set has at most one fixed
+  point.
 * `Relation.isStableSet_gfp`, `Relation.IsStableSet.eq_gfp`: on a set where the relation is
   well-founded there is exactly one stable set.
 
 ## Implementation notes
 
 The stable set of a well-founded relation is given as the greatest fixed point of the square of
-`Relation.undominated`, which is monotone and so has one for every relation. Its uniqueness is that
-of the periodic points of a map computing each coordinate from those below it in a well-founded
-relation: restricted to `G`, the undominated step reads at each element of `G` only the elements
-of `G` related to it, and two sets each of which is the set the other does not dominate form a
-cycle of length two.
+`Relation.undominated`, which is monotone and so has one for every relation. Uniqueness is stated
+for the composite of the steps of two relations, as the mutual recursion of two preferences needs
+it. Restricted to `G`, each step reads at an element of `G` only the elements of `G` related to
+it, so the composite reads only the elements below it in the transitive closure of `r ⊔ s`, and
+it has a single fixed point when that relation is well-founded on `G`.
 [von-neumann-morgenstern-1944] call a stable set a solution, state it for an arbitrary relation,
 and prove existence and uniqueness for a finite set on which the relation has no infinite
 descending sequence. The core and the name
@@ -158,45 +159,47 @@ theorem IsStableSet.eq_core (hc : IsStableSet r G (core r G)) (hV : IsStableSet 
 
 /-! ### Well-founded relations -/
 
-/-- On a set where the relation is well-founded, two sets each of which is the set the other
-does not dominate are equal. -/
-theorem eq_of_undominated_eq (h : G.WellFoundedOn r) (hST : undominated r G S = T)
-    (hTS : undominated r G T = S) : S = T := by
-  let F (S : X → Prop) : X → Prop := (undominated r G (.ofPred S ∩ G)).Mem
-  have hF (p : X) : DependsOn (F · p) {q | r q p ∧ q ∈ G ∧ p ∈ G} := fun S T h ↦ by
-    by_cases hp : p ∈ G
-    · refine propext (and_congr_right fun _ ↦ not_congr (dominates_congr fun q hq ↦ ?_))
-      exact and_congr_left fun hqG ↦ iff_of_eq (h q ⟨hq, hqG, hp⟩)
-    · exact propext (iff_of_false (fun h ↦ hp h.1) fun h ↦ hp h.1)
-  have hFS {S T : Set X} (hST : undominated r G S = T) (hS : S ⊆ G) : F S.Mem = T.Mem := by
-    change (undominated r G (S ∩ G)).Mem = _
-    rw [Set.inter_eq_left.2 hS, hST]
-  have hcycle {S T : Set X} (hST : undominated r G S = T) (hTS : undominated r G T = S) :
-      S.Mem = (Set.wellFoundedOn_iff.1 h).fixedPoint F :=
-    WellFounded.eq_fixedPoint_of_isPeriodicPt hF Nat.two_pos <|
-      (congrArg F (hFS hST (hTS ▸ undominated_subset r G))).trans
-        (hFS hTS (hST ▸ undominated_subset r G))
-  exact Set.ext fun p ↦ iff_of_eq (congrFun ((hcycle hST hTS).trans (hcycle hTS hST).symm) p)
+private theorem dependsOn_undominated_inter (p : X) :
+    DependsOn (fun A : X → Prop ↦ p ∈ undominated r G (.ofPred A ∩ G))
+      {q | r q p ∧ q ∈ G ∧ p ∈ G} := fun A B h ↦ by
+  by_cases hp : p ∈ G
+  · refine propext (and_congr_right fun _ ↦ not_congr (dominates_congr fun q hq ↦ ?_))
+    exact and_congr_left fun hqG ↦ iff_of_eq (h q ⟨hq, hqG, hp⟩)
+  · exact propext (iff_of_false (fun h ↦ hp h.1) fun h ↦ hp h.1)
 
-variable (r G) in
-theorem lfp_undominatedSq (h : G.WellFoundedOn r) :
-    (undominatedSq r G).lfp = (undominatedSq r G).gfp :=
-  eq_of_undominated_eq h (undominated_gfp r G ▸ (undominatedSq r G).map_gfp)
-    (undominated_gfp r G)
+/-- On a set where `r ⊔ s` is well-founded, taking the elements of `G` not `r`-dominated by the
+elements not `s`-dominated by a set has at most one fixed point. -/
+theorem eq_of_undominated_undominated_eq {s : X → X → Prop} (h : G.WellFoundedOn (r ⊔ s))
+    (hS : undominated r G (undominated s G S) = S) (hT : undominated r G (undominated s G T) = T) :
+    S = T := by
+  let u (r : X → X → Prop) (A : X → Prop) : X → Prop := (undominated r G (.ofPred A ∩ G)).Mem
+  have hF (p : X) : DependsOn ((u r ∘ u s) · p)
+      {q | TransGen (fun a b ↦ (r ⊔ s) a b ∧ a ∈ G ∧ b ∈ G) q p} :=
+    ((dependsOn_undominated_inter (r := r) (G := G) p).comp
+      fun q ↦ dependsOn_undominated_inter (r := s) (G := G) q).mono fun a ha ↦ by
+        simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at ha
+        obtain ⟨q, ⟨hrq, hqG, hpG⟩, hsa, haG, -⟩ := ha
+        exact .tail (.single ⟨.inr hsa, haG, hqG⟩) ⟨.inl hrq, hqG, hpG⟩
+  have hfix {S : Set X} (hS : undominated r G (undominated s G S) = S) :
+      S.Mem = (Set.wellFoundedOn_iff.1 h).transGen.fixedPoint (u r ∘ u s) := by
+    refine WellFounded.eq_fixedPoint_of_isFixedPt hF ?_
+    have hSG : S ⊆ G := hS ▸ undominated_subset r G
+    change (undominated r G (undominated s G (S ∩ G) ∩ G)).Mem = S.Mem
+    rw [Set.inter_eq_left.2 hSG, Set.inter_eq_left.2 (undominated_subset s G), hS]
+  exact Set.ext fun p ↦ iff_of_eq (congrFun ((hfix hS).trans (hfix hT).symm) p)
 
 variable (r G) in
 /-- On a set where the relation is well-founded, the greatest fixed point of the squared map is a
 stable set. -/
-theorem isStableSet_gfp (h : G.WellFoundedOn r) : IsStableSet r G (undominatedSq r G).gfp := by
-  rw [IsStableSet, undominated_gfp, lfp_undominatedSq r G h]
+theorem isStableSet_gfp (h : G.WellFoundedOn r) : IsStableSet r G (undominatedSq r G).gfp :=
+  eq_of_undominated_undominated_eq (s := r) (by rwa [sup_idem])
+    (congrArg (undominated r G) (undominatedSq r G).map_gfp) (undominatedSq r G).map_gfp
 
 /-- On a set where the relation is well-founded, a stable set is the greatest fixed point of the
 squared map, so there is exactly one. -/
 theorem IsStableSet.eq_gfp (h : G.WellFoundedOn r) (hV : IsStableSet r G V) :
-    V = (undominatedSq r G).gfp := by
-  have hsq : undominatedSq r G V = V := by
-    change undominated r G (undominated r G V) = V
-    rw [hV, hV]
-  exact le_antisymm (le_gfp _ hsq.ge) ((lfp_undominatedSq r G h).symm.trans_le (lfp_le_fixed _ hsq))
+    V = (undominatedSq r G).gfp :=
+  eq_of_undominated_undominated_eq (s := r) (by rwa [sup_idem]) (by rw [hV, hV])
+    (undominatedSq r G).map_gfp
 
 end Relation

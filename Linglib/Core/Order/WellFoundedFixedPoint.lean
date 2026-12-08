@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Fintype.Card
-public import Mathlib.Dynamics.PeriodicPts.Defs
+public import Mathlib.Dynamics.FixedPoints.Basic
 public import Mathlib.Logic.Function.DependsOn
 public import Mathlib.Order.RelIso.Basic
 
@@ -11,10 +11,9 @@ public import Mathlib.Order.RelIso.Basic
 Let `r` be a well-founded relation on an index type `ι`, and let `F : (∀ i, β i) → ∀ i, β i` be a
 map whose `i`-th coordinate depends only on the coordinates `r`-below `i`, that is
 `DependsOn (F · i) {j | r j i}`. Such a map has exactly one fixed point, built by well-founded
-recursion, and no other periodic point. Iterating `F` from any family reaches the fixed point once
-the number of iterations exceeds a ranking of `r`, which in a finite index type is its
-cardinality. Fixed points of two such maps agree where the maps agree, and compare when the maps
-do.
+recursion. Iterating `F` from any family reaches the fixed point once the number of iterations
+exceeds a ranking of `r`, which in a finite index type is its cardinality. Fixed points of two such
+maps agree where the maps agree, and compare when the maps do.
 
 ## Main definitions
 
@@ -23,7 +22,6 @@ do.
 ## Main results
 
 * `WellFounded.isFixedPt_iff_eq_fixedPoint`: it is the unique fixed point
-* `WellFounded.eq_fixedPoint_of_isPeriodicPt`: it is the only periodic point
 * `WellFounded.fixedPoint_eq_iterate_card`: on a finite index type, iterating once per index
   reaches it
 * `WellFounded.fixedPoint_congr`: fixed points agree at an index where the maps agree at it and
@@ -87,16 +85,6 @@ theorem isFixedPt_iff_eq_fixedPoint {x : ∀ i, β i} :
 theorem fixedPoint_apply (i : ι) : hr.fixedPoint F i = F (hr.fixedPoint F) i :=
   (congrFun (isFixedPt_fixedPoint hr hF) i).symm
 
-/-- A periodic point of a map computing each coordinate from those below it is its fixed point. -/
-theorem eq_fixedPoint_of_isPeriodicPt {n : ℕ} (hn : 0 < n) {x : ∀ i, β i}
-    (hx : Function.IsPeriodicPt F n x) : x = hr.fixedPoint F := by
-  funext i
-  induction i using hr.induction generalizing x with
-  | _ i ih =>
-    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_lt hn
-    rw [← hx.eq, Nat.zero_add, Function.iterate_succ_apply', fixedPoint_apply hF]
-    exact hF i fun j hj ↦ ih j hj (hx.apply_iterate m)
-
 /-- Iterating from any family past a ranking of `r` reaches the fixed point. -/
 theorem fixedPoint_eq_iterate (rk : r →r ((· < ·) : ℕ → ℕ → Prop)) {n : ℕ} (hn : ∀ i, rk i < n)
     (x : ∀ i, β i) : hr.fixedPoint F = F^[n] x := by
@@ -108,7 +96,8 @@ omit hF [∀ i, Nonempty (β i)] in
 theorem exists_relHom_lt_card [Fintype ι] (hr : WellFounded r) :
     ∃ rk : r →r ((· < ·) : ℕ → ℕ → Prop), ∀ i, rk i < Fintype.card ι := by
   classical
-  have irrefl : ∀ i, ¬ Relation.TransGen r i i := hr.transGen.irrefl.irrefl
+  have irrefl : ∀ i, ¬ Relation.TransGen r i i := fun i h ↦
+    @WellFounded.asymmetric _ _ hr.transGen i i h h
   refine ⟨⟨fun i ↦ (Finset.univ.filter (Relation.TransGen r · i)).card,
     fun {j i} h ↦ Finset.card_lt_card ?_⟩, fun i ↦ Finset.card_lt_card ?_⟩
   · refine (Finset.ssubset_iff_of_subset fun a ha ↦ ?_).2 ⟨j, ?_, fun hj ↦ irrefl j ?_⟩

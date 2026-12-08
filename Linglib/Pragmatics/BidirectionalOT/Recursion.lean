@@ -105,22 +105,12 @@ theorem eq_of_forall_not_hearer (hh : ∀ q p, ¬ P.hearer q p) (h : IsWeakSolut
     ⟨fun hb ↦ (dominates_any_iff ..).2 (.inl hb),
       fun hb ↦ ((dominates_any_iff ..).1 hb).resolve_right fun ⟨q, _, hq⟩ ↦ hh q p hq⟩
 
-/-- With a well-founded preference, the mutual recursion has at most one solution: a
-disagreement with no disagreement preferred to it is decided by the agreement below it. -/
+/-- With a well-founded preference, the mutual recursion has at most one solution. -/
 theorem unique (hwf : pairs.WellFoundedOn P.any) (h : IsWeakSolution pairs P Q I)
     (h' : IsWeakSolution pairs P Q' I') : Q = Q' ∧ I = I' := by
-  suffices hall : ∀ p, (p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I') from
-    ⟨Set.ext fun p ↦ (hall p).1, Set.ext fun p ↦ (hall p).2⟩
-  by_contra hne
-  have hD : {p | ¬ ((p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I'))}.Nonempty := not_forall.1 hne
-  have hDp : {p | ¬ ((p ∈ Q ↔ p ∈ Q') ∧ (p ∈ I ↔ p ∈ I'))} ⊆ pairs := fun p hp ↦
-    by_contra fun hpG ↦ hp ⟨by simp [h.mem_left, h'.mem_left, hpG],
-      by simp [h.mem_right, h'.mem_right, hpG]⟩
-  obtain ⟨p, hp, hmin⟩ := hwf.exists_forall_not hDp hD
-  have hbelow : ∀ q, P.any q p → (q ∈ Q ↔ q ∈ Q') ∧ (q ∈ I ↔ q ∈ I') :=
-    fun q hq ↦ not_not.1 fun hn ↦ hmin q hn hq
-  exact hp ⟨by rw [h.mem_left, h'.mem_left, dominates_congr fun q hq ↦ (hbelow q (.inl hq)).2],
-    by rw [h.mem_right, h'.mem_right, dominates_congr fun q hq ↦ (hbelow q (.inr hq)).1]⟩
+  obtain rfl : Q = Q' :=
+    eq_of_undominated_undominated_eq hwf (by rw [h.2, h.1]) (by rw [h'.2, h'.1])
+  exact ⟨rfl, h.2.symm.trans h'.2⟩
 
 /-- Along a transitive relation, `B` and `A ∩ B` block the same pairs, where `A` is what `B` leaves
 unblocked: a blocker in `B` with no blocker in `B` preferred to it is itself unblocked by `B`. -/
