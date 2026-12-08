@@ -127,7 +127,6 @@ Dowty1991
 Eckert2008
 EgreEtAl2023
 EgreRossiSprenger2026a
-EgreRossiSprenger2026b
 EgreRossiSprenger2026c
 Elbourne2013
 Elliott2020

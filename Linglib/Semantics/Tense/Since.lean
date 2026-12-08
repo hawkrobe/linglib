@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Presupposition.Strawson
+public import Mathlib.Order.Interval.Set.Basic
 
 /-!
 # The *since*-construction
