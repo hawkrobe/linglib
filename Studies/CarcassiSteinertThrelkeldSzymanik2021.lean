@@ -114,6 +114,19 @@ theorem mon_lt_mon {X' : Ω → Prop} (hX : H[X ; μ] ≠ 0) (h : μ {ω | X ω}
   uncertaintyCoeff_mem_mem_lt_of_subset (s := {ω | X ω}) (s' := {ω | X' ω}) .of_discrete
     .of_discrete .of_discrete .of_discrete subset_upperClosure subset_upperClosure hX h hlt
 
+@[to_dual monDown_lt_monDown_of_ssubset]
+theorem mon_lt_mon_of_ssubset {X' : Ω → Prop} (hμ : ∀ ω, μ {ω} ≠ 0) (hX : H[X ; μ] ≠ 0)
+    (h : μ {ω | X ω} = μ {ω | X' ω})
+    (hss : (↑(upperClosure {ω | X ω}) : Set Ω) ⊂ ↑(upperClosure {ω | X' ω})) :
+    mon X' μ < mon X μ := by
+  refine mon_lt_mon hX h (ENNReal.toReal_strict_mono (measure_ne_top μ _) ?_)
+  obtain ⟨ω, hω, hω'⟩ := Set.exists_of_ssubset hss
+  calc μ ↑(upperClosure {ω | X ω})
+      < μ ↑(upperClosure {ω | X ω}) + μ {ω} := ENNReal.lt_add_right (measure_ne_top μ _) (hμ ω)
+    _ = μ (↑(upperClosure {ω | X ω}) ∪ {ω}) :=
+      (measure_union (by simpa using hω') (.singleton ω)).symm
+    _ ≤ _ := measure_mono (Set.union_subset hss.subset (Set.singleton_subset_iff.2 hω))
+
 /-- A property that holds somewhere and fails somewhere has upward degree `1` exactly when it is
 upward monotone. -/
 theorem mon_eq_one_iff (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀ : ∃ ω, ¬ X ω) :
@@ -176,6 +189,11 @@ theorem mon_innerNeg (hμ : μ.map compl = μ) (Q : Quantifier α) :
 theorem monDown_innerNeg (hμ : μ.map compl = μ) (Q : Quantifier α) :
     monDown Q.innerNeg μ = mon Q μ := by
   rw [← mon_map_compl, hμ]
+
+theorem measure_innerNeg (hμ : μ.map compl = μ) (Q : Quantifier α) :
+    μ {B | Q.innerNeg B} = μ {B | Q B} := by
+  conv_rhs => rw [← hμ]
+  exact (Measure.map_apply .of_discrete .of_discrete).symm
 
 theorem map_compl_uniformOn_univ :
     (uniformOn (Set.univ : Set (Set α))).map compl = uniformOn Set.univ :=
@@ -267,6 +285,31 @@ degree of *at least two*. -/
 example : monDown (atMost 1 Set.univ : Quantifier (Fin 3)) (uniformOn Set.univ) =
     mon (atMost 1 Set.univ : Quantifier (Fin 3)).innerNeg (uniformOn Set.univ) :=
   (mon_innerNeg map_compl_uniformOn_univ _).symm
+
+/-- Under the uniform probability, *exactly two* of three has a higher upward degree than
+*exactly one*: both hold of three scopes, and fewer scopes have a subset of two than of one. -/
+example : mon (exactly 1 Set.univ : Quantifier (Fin 3)) (uniformOn Set.univ) <
+    mon (exactly 2 Set.univ : Quantifier (Fin 3)) (uniformOn Set.univ) := by
+  have hμ := uniformOn_univ_singleton_ne_zero (Ω := Set (Fin 3))
+  have hneg : (exactly 2 Set.univ : Quantifier (Fin 3)).innerNeg = exactly 1 Set.univ := by
+    funext B
+    have := Set.ncard_add_ncard_compl B
+    simp only [Quantifier.innerNeg_apply, exactly_apply, Set.univ_inter, Nat.card_fin,
+      eq_iff_iff] at this ⊢
+    omega
+  refine mon_lt_mon_of_ssubset hμ
+    (entropy_ne_zero_of_ne (a := {0, 1}) (b := ∅) hμ .of_discrete (by simp [exactly_apply]))
+    (by rw [← hneg, measure_innerNeg map_compl_uniformOn_univ]) ⟨?_, fun h ↦ ?_⟩
+  · rintro B ⟨C, hC, hCB⟩
+    obtain ⟨i, hi⟩ : C.Nonempty := Set.nonempty_of_ncard_ne_zero (by
+      simp only [Set.mem_ofPred_eq, exactly_apply, Set.univ_inter] at hC; omega)
+    exact ⟨{i}, by simp [exactly_apply], by simpa using hCB hi⟩
+  · obtain ⟨C, hC, hCB⟩ :=
+      h (show ({0} : Set (Fin 3)) ∈ _ from ⟨{0}, by simp [exactly_apply], le_rfl⟩)
+    have := Set.ncard_le_ncard hCB
+    simp only [Set.mem_ofPred_eq, exactly_apply, Set.univ_inter] at hC
+    rw [Set.ncard_singleton] at this
+    omega
 
 end examples
 
