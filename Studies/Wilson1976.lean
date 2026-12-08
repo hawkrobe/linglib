@@ -85,6 +85,13 @@ theorem hawaiian_eq_o_and_fijian_eq_no_iff {r : Relationship} :
     r.hawaiian = .o ∧ r.fijian = .no ↔ r = controlled (some .location) := by
   rcases r with _ | _ | _ | _ | _ <;> decide
 
+-- the two markers together determine the relationship
+theorem injective_hawaiian_fijian :
+    Function.Injective fun r : Relationship ↦ (r.hawaiian, r.fijian) := by
+  intro r r' h
+  rcases r with _ | _ | _ | _ | _ <;> rcases r' with _ | _ | _ | _ | _ <;>
+    first | rfl | exact absurd h (by decide)
+
 end Relationship
 
 /-- The relationship of a group (pp. 43–45). -/
@@ -163,6 +170,12 @@ theorem not_exists_featureClass :
 theorem fijianPrefix_eq_fijian :
     ∀ x : Example, x.datum.language = .fijian →
       x.fijianPrefix.isSome ∧ x.fijianPrefix = x.group.map (·.relationship.fijian) := by
+  decide +kernel
+
+-- p. 47: the relationship of a Hawaiian example predicts the prefix of its Fijian counterpart
+theorem fijianPrefix_eq_of_meaning_eq :
+    ∀ x y : Example, x.meaning.isSome → x.meaning = y.meaning → x.marker.isSome →
+      y.fijianPrefix.isSome → y.fijianPrefix = x.group.map (·.relationship.fijian) := by
   decide +kernel
 
 /-- Hawaiian *o* translates Fijian *no-* as well as Fijian *ke-* (p. 47). -/
