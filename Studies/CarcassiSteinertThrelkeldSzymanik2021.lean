@@ -41,8 +41,8 @@ uncertainty coefficient of the truth value given the number of individuals in th
   closure. Among quantifiers of one probability it strictly decreases as the upward closure
   grows, from `1` when the closure adds nothing.
 * The upward degree is `0` exactly for the quantifiers true of the empty scope, and the downward
-  degree is `0` exactly for those true of the full scope, so a downward monotone quantifier has upward
-  degree `0`. A quantifier with constant truth value has both degrees `0`.
+  degree is `0` exactly for those true of the full scope, so a downward monotone quantifier has
+  upward degree `0`. A quantifier with constant truth value has both degrees `0`.
 * The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of
   ten are those of the learner's degree. The iterated-learning simulations are not formalized.
 
