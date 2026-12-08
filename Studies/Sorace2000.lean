@@ -140,12 +140,15 @@ def auxiliary? : Lexeme → Option PerfectAuxiliary
 
 end Examples.Lexeme
 
+/-- The perfect of a language with an auxiliary, as its language file has it. -/
+def Language.perfect : Language → PerfectAuxiliary → Auxiliary.Construction
+  | .italian => Italian.Verbs.perfect
+  | .french => French.Verbs.perfect
+  | .dutch => Dutch.Verbs.perfect
+  | .german => German.Verbs.perfect
+
 /-- The finite tokens of a perfect auxiliary that the language file of a language records. -/
-def Language.auxiliaryWords : Language → PerfectAuxiliary → List Word
-  | .italian => Italian.Verbs.auxiliaryWords
-  | .french => French.Verbs.auxiliaryWords
-  | .dutch => Dutch.Verbs.auxiliaryWords
-  | .german => German.Verbs.auxiliaryWords
+def Language.auxiliaryWords (l : Language) (a : PerfectAuxiliary) : List Word := (l.perfect a).words
 
 /-- The finite forms of the perfect auxiliaries of a language, each with its auxiliary. -/
 def Language.auxiliaryForms (l : Language) : List (String × PerfectAuxiliary) :=

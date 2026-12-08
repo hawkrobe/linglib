@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
+public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 
@@ -347,10 +348,11 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
   | .have => Agreement.Features.personNumberCells.zip
     ["heb", "hebt", "heeft", "hebben", "hebben", "hebben"]
 
-/-- The finite tokens of an auxiliary of the perfect in the present, one in each person and
-number. -/
-def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
-  (auxiliaryPresent a).finiteWords .AUX .Ind .Pres
+/-- The perfect with *zijn* or *hebben*: the auxiliary in the present indicative determines the past
+participle. -/
+def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
+  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
+  determines := .pastParticiple
 
 /-! ### Verbs with a bare infinitival
 
