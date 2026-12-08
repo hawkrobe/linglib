@@ -7,7 +7,6 @@ public import Linglib.Data.Examples.Ochs1992
 public import Linglib.Data.Examples.Readers
 public import Linglib.Data.StructureDataset.Ochs1992
 public import Linglib.Languages.Japanese.Particles
-public import Linglib.Pragmatics.SocialMeaning.IndexicalField
 
 /-!
 # Ochs (1992): Indexing gender
@@ -16,7 +15,7 @@ A speaker of some social identity takes up a social meaning, a stance, act or ac
 the norms of a community set, and a linguistic form realizes that meaning, so the use of a form
 across identities is a composition of Markov kernels and the relations of Ochs's model are their
 supports. A form indexes an identity exactly when [it directly indexes a meaning that helps to
-constitute the identity](##SocialMeaning.AssociationField.indexes_ofKernel_comp), and [exclusively
+constitute the identity](##ProbabilityTheory.Kernel.supportRel_comp), and [exclusively
 only if every such meaning points to that identity alone](##exclusivelyIndexes_comp_iff). Identities
 [differ in a form of one stance exactly as they differ in the
 stance](##ExclusivelyIndexes.comp_apply_lt_iff), and a hearer [learns no more about a speaker from
@@ -30,8 +29,8 @@ later *maaloo* changes what a past activity has been](##credited_exchange).
 * The chapter calls the relation of language to gender distributional and probabilistic and prints
   no numbers, so the kernels are arbitrary and the comparisons it states are hypotheses.
 * The kernels run from identity to form, the direction of use. Indexing reads them backwards, as
-  the positive associations of `SocialMeaning.AssociationField.ofKernel`: the direct relation for a
-  kernel from meanings to forms, and the constitutive relation for one from identities to meanings.
+  the converse of a kernel's support relation `Kernel.supportRel`: the direct relation for a kernel
+  from meanings to forms, and the constitutive relation for one from identities to meanings.
   A direct index of gender is mediation through the identity itself, `Kernel.id`.
 * The dashed arrows of Figure 14.2 are two-headed. A chain of kernels [through several
   domains](##indexes_comp_comp) takes one direction at a time, since closing a symmetric relation
@@ -65,7 +64,7 @@ open Examples (Stance Gender)
 open MeasureTheory ProbabilityTheory
 open CLDF.StructureDataset (Language Coded)
 open Japanese.Particles (ze wa)
-open SocialMeaning.AssociationField (indexes_ofKernel indexes_ofKernel_comp ofKernel)
+open ProbabilityTheory.Kernel (supportRel_comp supportRel_iff)
 open scoped ENNReal
 
 /-! ### Direct and constitutive relations -/
@@ -77,12 +76,12 @@ variable {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
 /-- A form *exclusively indexes* `a` when it indexes `a` and nothing else, the strict,
 presuppositional relation of pp. 339-340. -/
 def ExclusivelyIndexes (κ : Kernel A B) (f : B) (a : A) : Prop :=
-  ∀ a', (ofKernel κ).Indexes f a' ↔ a' = a
+  ∀ a', κ.supportRel a' f ↔ a' = a
 
 -- p. 340: the chapter's two senses of non-exclusive, that a form is used by both sexes and that it
 -- marks other social information as well, are this one fact at the two kernels.
 theorem not_exclusivelyIndexes_of_indexes {κ : Kernel A B} {f : B} {a a₁ a₂ : A} (hne : a₁ ≠ a₂)
-    (h₁ : (ofKernel κ).Indexes f a₁) (h₂ : (ofKernel κ).Indexes f a₂) :
+    (h₁ : κ.supportRel a₁ f) (h₂ : κ.supportRel a₂ f) :
     ¬ ExclusivelyIndexes κ f a := fun h ↦
   hne (((h a₁).1 h₁).trans ((h a₂).1 h₂).symm)
 
@@ -111,25 +110,24 @@ variable [Fintype M] [MeasurableSingletonClass M] [MeasurableSingletonClass F]
 -- p. 343: "particular social meanings may be constituted through other social meanings".
 theorem indexes_comp_comp {S : Type*} [MeasurableSpace S] [Fintype S] [MeasurableSingletonClass S]
     (η : Kernel M F) (κ : Kernel S M) (σ : Kernel I S) :
-    (ofKernel (η ∘ₖ κ ∘ₖ σ)).Indexes =
-      Relation.Comp (ofKernel η).Indexes
-        (Relation.Comp (ofKernel κ).Indexes (ofKernel σ).Indexes) := by
-  rw [indexes_ofKernel_comp, indexes_ofKernel_comp, Relation.comp_assoc]
+    (η ∘ₖ κ ∘ₖ σ).supportRel =
+      Relation.Comp σ.supportRel (Relation.Comp κ.supportRel η.supportRel) := by
+  rw [supportRel_comp, supportRel_comp]
 
 /-- A form exclusively indexes an identity exactly when it indexes the identity and every meaning it
 directly indexes helps to constitute that identity alone, so a form used to convey anything open to
 both sexes does not pragmatically presuppose either (pp. 340-341). -/
 theorem exclusivelyIndexes_comp_iff :
     ExclusivelyIndexes (η ∘ₖ κ) f i ↔
-      (∃ m, (ofKernel η).Indexes f m ∧ (ofKernel κ).Indexes m i) ∧
-        ∀ m, (ofKernel η).Indexes f m → ∀ i', (ofKernel κ).Indexes m i' → i' = i := by
-  simp only [ExclusivelyIndexes, indexes_ofKernel_comp, Relation.Comp]
-  exact ⟨fun h ↦ ⟨(h i).2 rfl, fun m hm i' hi' ↦ (h i').1 ⟨m, hm, hi'⟩⟩,
-    fun ⟨⟨m, hm, hi⟩, hall⟩ a' ↦ ⟨fun ⟨m', hm', ha'⟩ ↦ hall m' hm' a' ha', fun e ↦ e ▸ ⟨m, hm, hi⟩⟩⟩
+      (∃ m, κ.supportRel i m ∧ η.supportRel m f) ∧
+        ∀ m, η.supportRel m f → ∀ i', κ.supportRel i' m → i' = i := by
+  simp only [ExclusivelyIndexes, supportRel_comp, Relation.Comp]
+  exact ⟨fun h ↦ ⟨(h i).2 rfl, fun m hm i' hi' ↦ (h i').1 ⟨m, hi', hm⟩⟩,
+    fun ⟨⟨m, hi, hm⟩, hall⟩ a' ↦ ⟨fun ⟨m', ha', hm'⟩ ↦ hall m' hm' a' ha', fun e ↦ e ▸ ⟨m, hi, hm⟩⟩⟩
 
 -- p. 340: a form associated with an identity through a meaning open to another is not exclusive.
-theorem not_exclusivelyIndexes_comp {i₁ i₂ : I} (hne : i₁ ≠ i₂) (hm : (ofKernel η).Indexes f m)
-    (h₁ : (ofKernel κ).Indexes m i₁) (h₂ : (ofKernel κ).Indexes m i₂) :
+theorem not_exclusivelyIndexes_comp {i₁ i₂ : I} (hne : i₁ ≠ i₂) (hm : η.supportRel m f)
+    (h₁ : κ.supportRel i₁ m) (h₂ : κ.supportRel i₂ m) :
     ¬ ExclusivelyIndexes (η ∘ₖ κ) f i := fun h ↦
   hne (((exclusivelyIndexes_comp_iff.1 h).2 m hm i₁ h₁).trans
     ((exclusivelyIndexes_comp_iff.1 h).2 m hm i₂ h₂).symm)
@@ -137,20 +135,20 @@ theorem not_exclusivelyIndexes_comp {i₁ i₂ : I} (hne : i₁ ≠ i₂) (hm : 
 -- p. 340: a form with several meanings, such as a tag question, is used more by an identity that
 -- takes up each of them at least as often and one of them more often.
 theorem comp_apply_lt_of_forall_le [IsFiniteKernel η] [IsFiniteKernel κ]
-    (h : ∀ m, (ofKernel η).Indexes f m → κ i {m} ≤ κ i' {m}) (hm : (ofKernel η).Indexes f m)
+    (h : ∀ m, η.supportRel m f → κ i {m} ≤ κ i' {m}) (hm : η.supportRel m f)
     (hlt : κ i {m} < κ i' {m}) :
     (η ∘ₖ κ) i {f} < (η ∘ₖ κ) i' {f} := by
   classical
   have hterm (m' : M) : κ i {m'} * η m' {f} ≤ κ i' {m'} * η m' {f} := by
     by_cases hm' : η m' {f} = 0
     · simp [hm']
-    · exact mul_le_mul' (h m' (indexes_ofKernel.2 hm')) le_rfl
+    · exact mul_le_mul' (h m' (supportRel_iff.2 hm')) le_rfl
   rw [Kernel.comp_apply_singleton, Kernel.comp_apply_singleton,
     ← Finset.add_sum_erase _ _ (Finset.mem_univ m),
     ← Finset.add_sum_erase _ (fun m' ↦ κ i' {m'} * η m' {f}) (Finset.mem_univ m)]
   exact ENNReal.add_lt_add_of_lt_of_le
     (ENNReal.sum_ne_top.2 fun _ _ ↦ ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))
-    ((ENNReal.mul_lt_mul_iff_left (indexes_ofKernel.1 hm) (measure_ne_top _ _)).2 hlt)
+    ((ENNReal.mul_lt_mul_iff_left (supportRel_iff.1 hm) (measure_ne_top _ _)).2 hlt)
     (Finset.sum_le_sum fun m' _ ↦ hterm m')
 
 namespace ExclusivelyIndexes
@@ -159,7 +157,7 @@ theorem comp_apply (h : ExclusivelyIndexes η f m) (i : I) :
     (η ∘ₖ κ) i {f} = κ i {m} * η m {f} := by
   rw [Kernel.comp_apply_singleton]
   refine Finset.sum_eq_single m (fun m' _ hm' ↦ ?_) (by simp)
-  rw [show η m' {f} = 0 from by_contra fun hne ↦ hm' ((h m').1 (indexes_ofKernel.2 hne)),
+  rw [show η m' {f} = 0 from by_contra fun hne ↦ hm' ((h m').1 (supportRel_iff.2 hne)),
     mul_zero]
 
 -- p. 350: the identities a form indexes are settled by the community, whose kernel `κ` alone
@@ -167,8 +165,8 @@ theorem comp_apply (h : ExclusivelyIndexes η f m) (i : I) :
 -- indirectly indexes caregivers with children in one and members with foreign dignitaries in the
 -- other.
 theorem indexes_comp_iff (h : ExclusivelyIndexes η f m) :
-    (ofKernel (η ∘ₖ κ)).Indexes f i ↔ (ofKernel κ).Indexes m i := by
-  simp [indexes_ofKernel, h.comp_apply, indexes_ofKernel.1 ((h m).2 rfl)]
+    (η ∘ₖ κ).supportRel i f ↔ κ.supportRel i m := by
+  simp [supportRel_iff, h.comp_apply, supportRel_iff.1 ((h m).2 rfl)]
 
 -- pp. 340-341: a form of one stance exclusively indexes an identity exactly when the stance does.
 theorem comp_iff (h : ExclusivelyIndexes η f m) :
@@ -179,7 +177,7 @@ theorem comp_iff (h : ExclusivelyIndexes η f m) :
 theorem comp_apply_lt_iff [IsFiniteKernel η] (h : ExclusivelyIndexes η f m) :
     (η ∘ₖ κ) i {f} < (η ∘ₖ κ) i' {f} ↔ κ i {m} < κ i' {m} := by
   rw [h.comp_apply, h.comp_apply]
-  exact ENNReal.mul_lt_mul_iff_left (indexes_ofKernel.1 ((h m).2 rfl)) (measure_ne_top _ _)
+  exact ENNReal.mul_lt_mul_iff_left (supportRel_iff.1 ((h m).2 rfl)) (measure_ne_top _ _)
 
 -- Two forms of one stance differ between identities in the same proportion.
 theorem comp_apply_mul_comm (h : ExclusivelyIndexes η f m) (h' : ExclusivelyIndexes η f' m) :
@@ -410,15 +408,15 @@ private noncomputable def particleOf : Kernel Stance Clause.Marker :=
 private instance : IsMarkovKernel particleOf := by unfold particleOf; infer_instance
 
 private theorem particleOf_ze : ExclusivelyIndexes particleOf ze .coarseIntensity := fun s ↦ by
-  cases s <;> simp [indexes_ofKernel, particleOf, Kernel.deterministic_apply, Set.indicator, ze, wa]
+  cases s <;> simp [supportRel_iff, particleOf, Kernel.deterministic_apply, Set.indicator, ze, wa]
 
 -- The whole pipeline: *ze* is used by women as well as men, more by men, and exclusively by
 -- neither.
-example : (ofKernel (particleOf ∘ₖ stanceRates)).Indexes ze .female ∧
+example : (particleOf ∘ₖ stanceRates).supportRel .female ze ∧
     (particleOf ∘ₖ stanceRates) .female {ze} < (particleOf ∘ₖ stanceRates) .male {ze} ∧
     ¬ ExclusivelyIndexes (particleOf ∘ₖ stanceRates) ze .male := by
-  have hg (g : Gender) : (ofKernel stanceRates).Indexes Stance.coarseIntensity g :=
-    indexes_ofKernel.2 <| Kernel.ofWeights_apply_singleton_ne_zero (by cases g <;> simp)
+  have hg (g : Gender) : stanceRates.supportRel g Stance.coarseIntensity :=
+    supportRel_iff.2 <| Kernel.ofWeights_apply_singleton_ne_zero (by cases g <;> simp)
       (fun s ↦ by cases g <;> cases s <;> simp)
   exact ⟨particleOf_ze.indexes_comp_iff.2 (hg _), particleOf_ze.comp_apply_lt_iff.2 stanceRates_lt,
     not_exclusivelyIndexes_comp (i₁ := .male) (i₂ := .female) (by decide) ((particleOf_ze _).2 rfl)
@@ -451,9 +449,9 @@ private instance : IsMarkovKernel orientationOf := by unfold orientationOf; infe
 
 private theorem strategyOf_exclusive (s : Strategy) :
     ExclusivelyIndexes strategyOf s s.orientation := fun o ↦
-  ⟨fun h ↦ by_contra fun hne ↦ indexes_ofKernel.1 h
+  ⟨fun h ↦ by_contra fun hne ↦ supportRel_iff.1 h
       (Kernel.ofWeights_apply_singleton_eq_zero (by simp [Ne.symm hne])),
-    fun h ↦ indexes_ofKernel.2 <|
+    fun h ↦ supportRel_iff.2 <|
       Kernel.ofWeights_apply_singleton_ne_zero (by simp [h]) fun _ ↦ by split <;> simp⟩
 
 -- Figure 14.3 is satisfiable: at these kernels every cell of the figure holds.
@@ -498,7 +496,7 @@ private theorem sum_tagMeaning (g : TagMeaning → ℝ≥0∞) :
 -- The second sense of non-exclusive: a tag question exclusively indexes none of its meanings.
 example (m : TagMeaning) : ¬ ExclusivelyIndexes tagOf .tagQuestion m :=
   not_exclusivelyIndexes_of_indexes (a₁ := .hesitancy) (a₂ := .confirmationCheck) (by decide)
-    (by simp [indexes_ofKernel, tagOf_apply]) (by simp [indexes_ofKernel, tagOf_apply])
+    (by simp [supportRel_iff, tagOf_apply]) (by simp [supportRel_iff, tagOf_apply])
 
 /-- Rates at which women take up hesitancy more and each gender confirmation checks alike. -/
 private noncomputable def tagRates : Kernel Gender TagMeaning :=
@@ -523,11 +521,11 @@ example :
   have hlt : (1 : ℝ≥0∞) / 4 < 2 / 4 :=
     ENNReal.div_lt_div_right (by simp) (by simp) (by norm_num)
   refine comp_apply_lt_of_forall_le (m := .hesitancy) (fun m hm ↦ ?_)
-    (by simp [indexes_ofKernel, tagOf_apply]) (by simpa only [tagRates_apply] using hlt)
+    (by simp [supportRel_iff, tagOf_apply]) (by simpa only [tagRates_apply] using hlt)
   cases m with
   | hesitancy => simpa only [tagRates_apply] using hlt.le
   | confirmationCheck => simp only [tagRates_apply, le_refl]
-  | other => exact absurd hm (by simp [indexes_ofKernel, tagOf_apply])
+  | other => exact absurd hm (by simp [supportRel_iff, tagOf_apply])
 
 /-- Rates at which women take up only hesitancy, and men confirmation checks and other things. -/
 private noncomputable def splitRates : Kernel Gender TagMeaning :=
