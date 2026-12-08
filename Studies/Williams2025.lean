@@ -126,7 +126,7 @@ def Head.cell : Head → IntervalAlgebra
 
 -- (30a), (30b): both heads are anterior
 theorem Head.relation_mem_cell (h : Head) {t t' : NonemptyInterval T} :
-    Allen.relation t' t ∈ h.cell ↔ t'.Precedes t := by
+    t'.relation t ∈ h.cell ↔ t'.Precedes t := by
   cases h <;> simp [Head.cell]
 
 /-- A head over a complement holds at the reference time `t` where the complement holds at a

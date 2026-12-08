@@ -29,7 +29,7 @@ prospective, [an eventuality to come](##mem_present_future_iff); the modal selec
   [excludes an eventuality that starts within the utterance time](##mem_present_compl_future_iff),
   which the future does not include.
 * The non-past quantifies over reference times no part of which precedes the utterance time, those
-  standing to it in `IntervalAlgebra.startsNoEarlier`, [the mirror image](##mem_nonPast_iff_dual) of
+  starting no earlier than it, [the mirror image](##mem_nonPast_iff_dual) of
   the nonfuture reference times of [matthewson-2006].
 * The perfect is the library's, whose span ends with the reference interval, where the paper's
   may end before it; over the perfective the two agree

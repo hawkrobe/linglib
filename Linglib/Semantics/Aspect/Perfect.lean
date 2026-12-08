@@ -48,7 +48,7 @@ of the perfective is the prospective viewpoint.
 
 namespace Aspect
 
-open ModalLogic IntervalAlgebra Allen Temporal
+open ModalLogic IntervalAlgebra Temporal
 open scoped SetRel Denotes
 
 variable {T : Type*} [LinearOrder T] {p q : NonemptyInterval T → Prop} {s t : NonemptyInterval T}

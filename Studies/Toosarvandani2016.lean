@@ -53,7 +53,8 @@ is not formalized.
 namespace Toosarvandani2016
 
 open Examples (Suffix)
-open Aspect IntervalAlgebra Allen
+open Aspect IntervalAlgebra
+open NonemptyInterval (relation)
 open scoped SetRel Denotes
 
 /-! ### Aspect and relative tense -/
@@ -223,7 +224,8 @@ theorem exists_holds_singleton_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder
     {m : Marked W E} : (∃ ref t, Holds τ [m] ref b Q w t) ↔
       ∃ e e', m.pred w e ∧ Q w e' ∧ relation (τ e) (τ e') ∈ m.suffix.chain m.aspect b := by
   simp only [Holds, Suffix.chain, List.mem_singleton, forall_eq, viewpoint_iff,
-    relation_mem_mul_iff, IntervalAlgebra.mem_inv, Allen.inv_relation, IntervalAlgebra.mem_toSetRel]
+    relation_mem_mul_iff, IntervalAlgebra.mem_inv, NonemptyInterval.inv_relation,
+    IntervalAlgebra.mem_toSetRel]
   constructor
   · rintro ⟨ref, t, ⟨⟨e, h₁, hP⟩, h₂⟩, e', h₃, hQ⟩
     exact ⟨e, e', hP, hQ, ref m, h₁, t, h₂, h₃⟩
@@ -277,7 +279,7 @@ theorem simultaneous_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] :
       ∃ e e', P w e ∧ Q w e' ∧ ∃ t : NonemptyInterval T,
         t.NonfinalSubinterval (τ e) ∧ t.NonfinalSubinterval (τ e') := by
   rw [exists_holds_singleton_iff, chain_sim_imperfective_imperfective]
-  simp only [relation_mem_mul_iff, IntervalAlgebra.mem_inv, Allen.inv_relation,
+  simp only [relation_mem_mul_iff, IntervalAlgebra.mem_inv, NonemptyInterval.inv_relation,
     IntervalAlgebra.relation_mem_nonfinalSubinterval]
 
 end
@@ -368,10 +370,10 @@ theorem Config.holds_iff {T : Type*} [LinearOrder T] [DenselyOrdered T] [NoMinOr
   simp only [Config.verdict, decide_eq_true_iff]
   rcases hc with hc | hc
   · rw [Config.Holds, hc, exists_holds_perfective_iff]
-    simp [Clause.toMarked, Allen.relation_map]
+    simp [Clause.toMarked, NonemptyInterval.relation_map]
   · obtain ⟨m, hm⟩ := List.length_eq_one_iff.1 hc
     rw [Config.Holds, hm, List.map_singleton, exists_holds_singleton_iff]
-    simp [Clause.toMarked, Allen.relation_map]
+    simp [Clause.toMarked, NonemptyInterval.relation_map]
 
 private theorem chain_eq : Suffix.chain = fun s a b ↦ match s, a, b with
     | .seq, .perfective, .perfective => IntervalAlgebra.precedes

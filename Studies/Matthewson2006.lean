@@ -43,7 +43,7 @@ be](##exists_kelh_not_precedes), the reading of English *would*.
 
 namespace Matthewson2006
 
-open Allen IntervalAlgebra Aspect Set
+open IntervalAlgebra Aspect Set
 open Tense (pronoun mem_pronoun)
 
 variable {W T E : Type*} [LinearOrder T] {τ : E → NonemptyInterval T} {P Q : W → E → Prop}

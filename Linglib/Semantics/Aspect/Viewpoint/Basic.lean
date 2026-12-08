@@ -72,7 +72,8 @@ imperfectives under subintervals.
 
 namespace Aspect
 
-open ModalLogic IntervalAlgebra Allen Temporal
+open ModalLogic IntervalAlgebra Temporal
+open NonemptyInterval (Relation relation)
 open scoped SetRel Denotes
 
 /-! ### The relations of the viewpoints -/

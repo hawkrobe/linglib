@@ -65,7 +65,10 @@ a partition scheme whose weak composition is composition gives a relation algebr
 
 namespace IntervalAlgebra
 
-open SetRel Allen
+open SetRel
+open NonemptyInterval (Relation relation exists_relation_eq inv_relation
+  relation_eq_of_mem_partialIso exists_partialIso_of_relation_eq)
+open NonemptyInterval.Comparisons (ofEndpoints ofEndpoints_map)
 
 variable {C D : IntervalAlgebra} {r : Relation}
 
