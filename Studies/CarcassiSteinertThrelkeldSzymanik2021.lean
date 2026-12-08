@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.InformationTheory.BinaryEntropy
-public import Linglib.Core.MeasureTheory.Measure.Dirac
+public import Linglib.Core.MeasureTheory.Measure.Basic
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Permutation

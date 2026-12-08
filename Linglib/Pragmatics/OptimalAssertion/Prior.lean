@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.InformationTheory.KullbackLeibler.Cond
+public import Linglib.Core.MeasureTheory.Measure.Basic
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Pragmatics.OptimalAssertion.Basic
 public import Mathlib.MeasureTheory.Measure.Count

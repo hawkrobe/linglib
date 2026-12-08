@@ -10,8 +10,9 @@ public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import Mathlib.MeasureTheory.Measure.Basic
 
 /-!
-# Measures of ranges, and measures on `Option`
+# Measures of ranges, strict monotonicity, and measures on `Option`
 
+A measure that charges every point is strictly monotone on the sets of finite measure.
 The measure of the range of an injective map out of a countable type is the sum of the measures of
 the image points, and a measure on `Option α` is its mass at `none` plus its mass on the range of
 `some`; an integral over `Option α` [splits the same way](##MeasureTheory.lintegral_option).
@@ -31,6 +32,14 @@ theorem measure_range_eq_tsum [Countable β] [MeasurableSingletonClass α] {μ :
     {f : β → α} (hf : Function.Injective f) : μ (range f) = ∑' b, μ {f b} := by
   rw [← iUnion_singleton_eq_range,
     measure_iUnion (fun _ _ h ↦ disjoint_singleton.2 (hf.ne h)) fun _ ↦ .singleton _]
+
+/-- A measure that charges every point is strictly monotone on the sets of finite measure. -/
+theorem measure_lt_measure_of_ssubset [MeasurableSingletonClass α] {μ : Measure α} {s t : Set α}
+    (hμ : ∀ a, μ {a} ≠ 0) (hs : μ s ≠ ∞) (h : s ⊂ t) : μ s < μ t := by
+  obtain ⟨a, hat, has⟩ := exists_of_ssubset h
+  calc μ s < μ s + μ {a} := ENNReal.lt_add_right hs (hμ a)
+    _ = μ (s ∪ {a}) := (measure_union (disjoint_singleton_right.2 has) (.singleton a)).symm
+    _ ≤ μ t := measure_mono (union_subset h.subset (singleton_subset_iff.2 hat))
 
 theorem measure_singleton_none_add_measure_range_some (μ : Measure (Option α)) :
     μ {none} + μ (range some) = μ univ := by
