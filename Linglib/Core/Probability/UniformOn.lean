@@ -133,6 +133,14 @@ theorem ae_uniformOn_univ : ae (uniformOn (univ : Set Ω)) = ⊤ := by
 theorem absolutelyContinuous_uniformOn_univ (μ : Measure Ω) : μ ≪ uniformOn univ :=
   (le_top.trans_eq ae_uniformOn_univ.symm).absolutelyContinuous_of_ae
 
+/-- A permutation of a finite type preserves its uniform measure. -/
+theorem map_equiv_uniformOn_univ (e : Ω ≃ Ω) :
+    (uniformOn (univ : Set Ω)).map e = uniformOn univ := by
+  have := Fintype.ofFinite Ω
+  ext s hs
+  rw [Measure.map_apply (measurable_of_finite e) hs, uniformOn_univ, uniformOn_univ,
+    ← e.image_symm_eq_preimage, Measure.count_injective_image e.symm.injective]
+
 end Finite
 
 section Fintype

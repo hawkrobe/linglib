@@ -13,11 +13,10 @@ public import Mathlib.Probability.IdentDistrib
 # Entropy of random variables
 
 Random variables carry the quantities of a measure through their laws: the entropy `H[X ; μ]` and
-mutual information `I[X : Y ; μ]`, and their expectations over the values of a third variable, the
-conditional entropy `H[X | Y ; μ]` and conditional mutual information `I[X : Y | Z ; μ]`. On finite
-types these obey the [chain rule](##entropy_pair_eq_add_condEntropy) and vanish, for mutual
-information, exactly on [independent](##mutualInfo_eq_zero_iff) and
-[conditionally independent](##condMutualInfo_eq_zero_iff) variables, so
+mutual information `I[X : Y ; μ]`, and the expectation of the first over the values of a second
+variable, the conditional entropy `H[X | Y ; μ]`. On finite types these obey the
+[chain rule](##entropy_pair_eq_add_condEntropy), and mutual information vanishes exactly on
+[independent](##mutualInfo_eq_zero_iff) variables, so
 [conditioning leaves entropy unchanged only under independence](##condEntropy_eq_entropy_iff).
 
 ## Implementation notes
@@ -111,6 +110,12 @@ theorem entropy_comp_of_injective [MeasurableSingletonClass S] [MeasurableSingle
     H[f ∘ X ; μ] = H[X ; μ] := by
   rw [entropy_def, ← Measure.map_map hf hX, measureEntropy_map_of_injective hf hinj, entropy_def]
 
+/-- The entropy of a random variable under a pushforward measure is that of its composite with the
+map. -/
+theorem entropy_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {f : Ω → Ω'}
+    (hX : Measurable X) (hf : Measurable f) (μ : Measure Ω) : H[X ; μ.map f] = H[X ∘ f ; μ] := by
+  rw [entropy_def, Measure.map_map hX hf, entropy_def]
+
 theorem entropy_comm [MeasurableSingletonClass S] [MeasurableSingletonClass T] (μ : Measure Ω)
     (hX : Measurable X) (hY : Measurable Y) :
     H[fun ω ↦ (X ω, Y ω) ; μ] = H[fun ω ↦ (Y ω, X ω) ; μ] :=
@@ -162,6 +167,13 @@ scoped notation3:max "I[" X " : " Y " ; " μ "]" => mutualInfo X Y μ
 theorem mutualInfo_def (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) :
     I[X : Y ; μ] = H[X ; μ] + H[Y ; μ] - H[fun ω ↦ (X ω, Y ω) ; μ] := rfl
 
+theorem mutualInfo_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {Y : Ω' → T} {f : Ω → Ω'}
+    (hX : Measurable X) (hY : Measurable Y) (hf : Measurable f) (μ : Measure Ω) :
+    I[X : Y ; μ.map f] = I[X ∘ f : Y ∘ f ; μ] := by
+  rw [mutualInfo_def, mutualInfo_def, entropy_map hX hf, entropy_map hY hf,
+    entropy_map (hX.prodMk hY) hf]
+  rfl
+
 /-- The mutual information of two random variables is that of their joint law. -/
 theorem mutualInfo_eq_measureMutualInfo (hX : Measurable X) (hY : Measurable Y)
     (μ : Measure Ω) : I[X : Y ; μ] = Im[μ.map fun ω ↦ (X ω, Y ω)] := by
@@ -173,15 +185,6 @@ theorem mutualInfo_comm [MeasurableSingletonClass S] [MeasurableSingletonClass T
     (hX : Measurable X) (hY : Measurable Y) : I[X : Y ; μ] = I[Y : X ; μ] := by
   rw [mutualInfo_def, mutualInfo_def, entropy_comm μ hX hY]
   ring
-
-/-- The conditional mutual information of `X` and `Y` given `Z` is the expectation, under the law of
-`Z`, of the mutual information of `X` and `Y` conditioned on `Z = z`. -/
-noncomputable def condMutualInfo {U : Type*} [MeasurableSpace U] (X : Ω → S) (Y : Ω → T)
-    (Z : Ω → U) (μ : Measure Ω) : ℝ :=
-  ∫ z, I[X : Y ; μ[|Z ⁻¹' {z}]] ∂(μ.map Z)
-
-@[inherit_doc condMutualInfo]
-scoped notation3:max "I[" X " : " Y " | " Z " ; " μ "]" => condMutualInfo X Y Z μ
 
 variable [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
   (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -251,6 +254,21 @@ noncomputable def uncertaintyCoeff (X : Ω → S) (Y : Ω → T) (μ : Measure �
 theorem uncertaintyCoeff_nonneg (hX : Measurable X) (hY : Measurable Y) :
     0 ≤ uncertaintyCoeff X Y μ :=
   div_nonneg (mutualInfo_nonneg μ hX hY) (entropy_nonneg X μ)
+
+theorem uncertaintyCoeff_le_one (hX : Measurable X) (hY : Measurable Y) :
+    uncertaintyCoeff X Y μ ≤ 1 :=
+  div_le_one_of_le₀ (by
+    rw [mutualInfo_eq_entropy_sub_condEntropy μ hX hY]
+    exact sub_le_self _ (condEntropy_nonneg _ _ _)) (entropy_nonneg X μ)
+
+omit [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
+  [IsProbabilityMeasure μ] in
+/-- The uncertainty coefficient under a pushforward measure is that of the composites with the
+map. -/
+theorem uncertaintyCoeff_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {Y : Ω' → T}
+    {f : Ω → Ω'} (hX : Measurable X) (hY : Measurable Y) (hf : Measurable f) :
+    uncertaintyCoeff X Y (μ.map f) = uncertaintyCoeff (X ∘ f) (Y ∘ f) μ := by
+  rw [uncertaintyCoeff, uncertaintyCoeff, mutualInfo_map hX hY hf, entropy_map hX hf]
 
 theorem uncertaintyCoeff_eq_one_sub (hX : Measurable X) (hY : Measurable Y)
     (h : H[X ; μ] ≠ 0) : uncertaintyCoeff X Y μ = 1 - H[X | Y ; μ] / H[X ; μ] := by
@@ -337,101 +355,9 @@ theorem condEntropy_prod_eq_of_indepFun {U : Type*} [MeasurableSpace U] [Fintype
     entropy_pair_eq_add_condEntropy μ hX hY,
     h.entropy_pair_eq_add (hX.prodMk hY) hZ, hYZ.entropy_pair_eq_add hY hZ]
 
-section condMutualInfo
-
-variable {U : Type*} [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U] {Z : Ω → U}
-
-omit [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T] in
-theorem condMutualInfo_eq_sum (X : Ω → S) (Y : Ω → T) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = ∑ z, μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] := by
-  rw [condMutualInfo, integral_fintype .of_finite]
-  simp_rw [smul_eq_mul, map_measureReal_apply hZ (.singleton _)]
-
-omit [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T] in
-theorem condMutualInfo_eq_condEntropy_add_sub (X : Ω → S) (Y : Ω → T) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = H[X | Z ; μ] + H[Y | Z ; μ] - H[fun ω ↦ (X ω, Y ω) | Z ; μ] := by
-  simp_rw [condMutualInfo_eq_sum μ X Y hZ, condEntropy_eq_sum _ hZ, mutualInfo_def, mul_sub,
-    mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-
-theorem condMutualInfo_eq_condEntropy_sub_condEntropy (hX : Measurable X) (hY : Measurable Y)
-    (hZ : Measurable Z) : I[X : Y | Z ; μ] = H[X | Z ; μ] - H[X | fun ω ↦ (Y ω, Z ω) ; μ] := by
-  have e : H[fun ω ↦ ((X ω, Y ω), Z ω) ; μ] = H[fun ω ↦ (X ω, Y ω, Z ω) ; μ] :=
-    entropy_comp_of_injective μ (hX.prodMk (hY.prodMk hZ)) (f := (Equiv.prodAssoc S T U).symm)
-      (measurable_of_finite _) (Equiv.prodAssoc S T U).symm.injective
-  linarith [condMutualInfo_eq_condEntropy_add_sub μ X Y hZ,
-    entropy_pair_eq_add_condEntropy μ hX (hY.prodMk hZ),
-    entropy_pair_eq_add_condEntropy μ (hX.prodMk hY) hZ, entropy_pair_eq_add_condEntropy μ hY hZ]
-
-omit [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U] in
-theorem condMutualInfo_nonneg [MeasurableSpace U] (hX : Measurable X) (hY : Measurable Y) :
-    0 ≤ I[X : Y | Z ; μ] :=
-  integral_nonneg fun z ↦ by
-    obtain hz | hz := eq_or_ne (μ (Z ⁻¹' {z})) 0
-    · simp [cond_eq_zero_of_meas_eq_zero hz, mutualInfo_def]
-    · have := cond_isProbabilityMeasure (μ := μ) hz
-      exact mutualInfo_nonneg _ hX hY
-
-/-- Conditional mutual information vanishes exactly when `X` and `Y` are independent given each
-value of `Z`. -/
-theorem condMutualInfo_eq_zero_iff (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = 0 ↔ ∀ z, X ⟂ᵢ[μ[|Z ⁻¹' {z}]] Y := by
-  have hfib (z : U) : 0 ≤ μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] ∧
-      (μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] = 0 ↔ X ⟂ᵢ[μ[|Z ⁻¹' {z}]] Y) := by
-    obtain hz | hz := eq_or_ne (μ (Z ⁻¹' {z})) 0
-    · rw [cond_eq_zero_of_meas_eq_zero hz]
-      exact ⟨by simp [measureReal_def, hz], by simp [measureReal_def, hz,
-        indepFun_iff_measure_inter_preimage_eq_mul]⟩
-    · have := cond_isProbabilityMeasure (μ := μ) hz
-      exact ⟨mul_nonneg measureReal_nonneg (mutualInfo_nonneg _ hX hY), by
-        rw [mul_eq_zero, or_iff_right ((measureReal_eq_zero_iff (measure_ne_top _ _)).not.2 hz),
-          mutualInfo_eq_zero_iff _ hX hY]⟩
-  rw [condMutualInfo_eq_sum μ X Y hZ, Finset.sum_eq_zero_iff_of_nonneg fun z _ ↦ (hfib z).1]
-  simp only [Finset.mem_univ, forall_const, (hfib _).2]
-
-/-- On finite types, conditional mutual information is the expected logarithm of the ratio of the
-conditional joint mass to the product of the conditional marginal masses. -/
-theorem condMutualInfo_eq_sum_log (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = ∑ x, ∑ y, ∑ z, μ.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) *
-      log ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x} ∩ Y ⁻¹' {y}) /
-        ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x}) * (μ[|Z ⁻¹' {z}]).real (Y ⁻¹' {y}))) := by
-  have hw (z : U) (A : Set Ω) :
-      μ.real (Z ⁻¹' {z}) * (μ[|Z ⁻¹' {z}]).real A = μ.real (A ∩ Z ⁻¹' {z}) := by
-    obtain hq | hq := eq_or_ne (μ.real (Z ⁻¹' {z})) 0
-    · rw [hq, zero_mul, measureReal_mono_null Set.inter_subset_right hq (measure_ne_top _ _)]
-    · rw [cond_real_apply μ (hZ (.singleton z)), Set.inter_comm]
-      field_simp
-  have hz (z : U) : μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] =
-      ∑ x, ∑ y, μ.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) *
-        log ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x} ∩ Y ⁻¹' {y}) /
-          ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x}) * (μ[|Z ⁻¹' {z}]).real (Y ⁻¹' {y}))) := by
-    simp_rw [← hw z, mul_assoc, ← Finset.mul_sum]
-    obtain hq | hq := eq_or_ne (μ (Z ⁻¹' {z})) 0
-    · simp [measureReal_def, hq]
-    · have := cond_isProbabilityMeasure (μ := μ) hq
-      rw [mutualInfo_eq_sum_log _ hX hY]
-  rw [condMutualInfo_eq_sum μ X Y hZ]
-  simp_rw [hz]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_comm
-
-end condMutualInfo
-
 section comp
 
 variable {U : Type*} [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U]
-
-/-- Conditioning on a function of `Y` leaves at least the entropy that conditioning on `Y`
-leaves. -/
-theorem condEntropy_le_condEntropy_comp (hX : Measurable X) (hY : Measurable Y) (f : T → U) :
-    H[X | Y ; μ] ≤ H[X | f ∘ Y ; μ] := by
-  have he : MeasurableEmbedding fun y ↦ (y, f y) :=
-    ⟨fun _ _ h ↦ (Prod.mk.inj h).1, measurable_of_finite _,
-      fun _ _ ↦ (Set.toFinite _).measurableSet⟩
-  have h := condMutualInfo_nonneg (Z := f ∘ Y) μ hX hY
-  rw [condMutualInfo_eq_condEntropy_sub_condEntropy μ hX hY ((measurable_of_finite f).comp hY),
-    show (fun ω ↦ (Y ω, (f ∘ Y) ω)) = (fun y ↦ (y, f y)) ∘ Y from rfl,
-    condEntropy_comp_right_of_measurableEmbedding X μ hY he] at h
-  linarith
 
 /-- Recoding `X` injectively, in a way that may depend on `Y`, leaves the entropy of `X` given
 `Y` unchanged. -/
@@ -549,6 +475,19 @@ theorem entropy_ne_zero_of_ne (hμ : ∀ ω, μ {ω} ≠ 0) (hX : Measurable X) 
   simp only [ae_eq_top.2 hμ, Filter.eventually_top] at hx
   exact h ((hx a).trans (hx b).symm)
 
+/-- Under a measure of full support, a random variable with entropy has uncertainty coefficient
+`1` given another exactly when it is a function of the other. -/
+theorem uncertaintyCoeff_eq_one_iff_factorsThrough (hμ : ∀ ω, μ {ω} ≠ 0) (hX : Measurable X)
+    (hY : Measurable Y) (h : H[X ; μ] ≠ 0) :
+    uncertaintyCoeff X Y μ = 1 ↔ X.FactorsThrough Y := by
+  rw [uncertaintyCoeff_eq_one_iff μ hX hY h, condEntropy_eq_zero_iff_factorsThrough hμ hX hY]
+
+/-- Under a measure of full support, an event that is neither empty nor everything has entropy. -/
+theorem entropy_mem_ne_zero {s : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0) (hs : MeasurableSet s)
+    (hne : s.Nonempty) (hne' : s ≠ Set.univ) : H[(· ∈ s) ; μ] ≠ 0 :=
+  let ⟨_, ha⟩ := hne; let ⟨_, hb⟩ := (Set.ne_univ_iff_exists_notMem s).1 hne'
+  entropy_ne_zero_of_ne hμ (measurable_mem.2 hs) fun h ↦ hb (h ▸ ha)
+
 /-- Under a measure of full support, an event determines a smaller one exactly when the smaller
 one is empty or the two coincide. -/
 theorem condEntropy_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
@@ -558,6 +497,36 @@ theorem condEntropy_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, 
   refine ⟨fun h ↦ s.eq_empty_or_nonempty.imp_right fun ⟨a, ha⟩ ↦ hst.antisymm fun ω hω ↦
     (@h a ω (by simp [hst ha, hω])).mp ha, ?_⟩
   rintro (rfl | rfl) <;> simp [Function.FactorsThrough]
+
+/-- Under a measure of full support, an event that is neither empty nor everything has
+uncertainty coefficient `1` given a larger event exactly when the two coincide. -/
+theorem uncertaintyCoeff_mem_mem_eq_one_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
+    (hs : MeasurableSet s) (ht : MeasurableSet t) (hst : s ⊆ t) (hne : s.Nonempty)
+    (hne' : s ≠ Set.univ) : uncertaintyCoeff (· ∈ s) (· ∈ t) μ = 1 ↔ s = t := by
+  rw [uncertaintyCoeff_eq_one_iff μ (measurable_mem.2 hs) (measurable_mem.2 ht)
+    (entropy_mem_ne_zero hμ hs hne hne'), condEntropy_mem_mem_eq_zero_iff_of_subset hμ hs ht hst,
+    or_iff_right hne.ne_empty]
+
+/-- Under a measure of full support, an event that is neither empty nor everything has
+uncertainty coefficient `0` given a larger event exactly when the larger one is everything. -/
+theorem uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
+    (hs : MeasurableSet s) (ht : MeasurableSet t) (hst : s ⊆ t) (hne : s.Nonempty)
+    (hne' : s ≠ Set.univ) : uncertaintyCoeff (· ∈ s) (· ∈ t) μ = 0 ↔ t = Set.univ := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rw [uncertaintyCoeff_eq_zero_iff μ (measurable_mem.2 hs) (measurable_mem.2 ht)
+      (entropy_mem_ne_zero hμ hs hne hne')] at h
+    have key := h.measure_inter_preimage_eq_mul {True} {True} (.singleton _) (.singleton _)
+    rw [Set.preimage_singleton_true, Set.preimage_singleton_true] at key
+    change μ (s ∩ t) = μ s * μ t at key
+    rw [Set.inter_eq_left.2 hst] at key
+    obtain ⟨a, ha⟩ := hne
+    have h0 : μ s ≠ 0 := fun h0 ↦ hμ a (measure_mono_null (Set.singleton_subset_iff.2 ha) h0)
+    have h1 : μ t = 1 := (ENNReal.mul_right_inj h0 (measure_ne_top μ _)).1 (by rw [← key, mul_one])
+    refine Set.eq_univ_of_forall fun ω ↦ by_contra fun hω ↦ ?_
+    exact hμ ω (measure_mono_null (Set.singleton_subset_iff.2 hω)
+      ((prob_compl_eq_zero_iff ht).2 h1))
+  · rw [show (· ∈ t) = fun _ : Ω ↦ True from funext fun ω ↦ eq_true (h ▸ Set.mem_univ ω),
+      uncertaintyCoeff_const μ (measurable_mem.2 hs)]
 
 /-- Under a measure of full support, a random variable is determined by its composite with an
 idempotent map exactly when the map leaves it unchanged. -/
