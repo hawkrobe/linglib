@@ -300,10 +300,8 @@ def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm S
 /-- The finite tokens of an auxiliary of the perfect, in the present indicative and the present
 conditional, one in each person and number. -/
 def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
-  (auxiliaryPresent a).words .AUX
-      (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres)) ++
-    (auxiliaryConditional a).words .AUX
-      (.of (verbForm := some .Fin) (mood := some .Cnd) (tense := some .Pres))
+  (auxiliaryPresent a).finiteWords .AUX .Ind .Pres ++
+    (auxiliaryConditional a).finiteWords .AUX .Cnd .Pres
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
 indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/

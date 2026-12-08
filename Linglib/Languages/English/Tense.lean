@@ -32,8 +32,9 @@ mood, so *will take* is not among the tense forms.
 
 The grammar's gerund-participle is the present participle of `Tense.Form.Nonfinite`. The order
 of the auxiliaries is not stipulated on forms: an auxiliary governs a verb in the form it
-determines when it comes before that verb in the sequence (`TenseVerb.position`,
-`TenseVerb.complementForm`). The finite verb agrees with the subject, *have* and *be* by their
+determines when it comes before that verb in the sequence. The position of a tense auxiliary,
+the form it determines and its own nonfinite forms are those of the perfect and the progressive
+in `English.Auxiliaries.sequence`. The finite verb agrees with the subject, *have* and *be* by their
 agreement targets in `English.Auxiliaries` and a lexical verb by `English.Auxiliaries.presentForm`
 in the present.
 
@@ -58,26 +59,58 @@ inductive TenseVerb where
 
 namespace TenseVerb
 
+/-- The auxiliary of a tense auxiliary, the perfect or the progressive. -/
+def construction : TenseVerb → Option Auxiliary.Construction
+  | .have => some perfect
+  | .be => some progressive
+  | .lexical _ => none
+
 /-- The position of a verb in a sequence of auxiliaries ([huddleston-pullum-2002] ch. 3 §2.3,
-p. 105): the modal first, perfect *have* second, progressive *be* third and passive *be* fourth,
-and the lexical verb last. -/
-def position : TenseVerb → ℕ
-  | .have => 2
-  | .be => 3
-  | .lexical _ => 5
+p. 105): that of its auxiliary in the sequence, and the lexical verb last. -/
+def position (u : TenseVerb) : ℕ :=
+  u.construction.elim Auxiliaries.sequence.length Auxiliaries.sequence.idxOf
 
 /-- The form a tense auxiliary determines in the next verb ([huddleston-pullum-2002] ch. 3 §2.3,
 p. 106): perfect *have* the past participle and progressive *be* the gerund-participle. -/
-def complementForm : TenseVerb → Option Tense.Form.Nonfinite
-  | .have => some .pastParticiple
-  | .be => some .presentParticiple
-  | .lexical _ => none
+def complementForm (u : TenseVerb) : Option Tense.Form.Nonfinite :=
+  u.construction.map (·.determines)
+
+@[simp] theorem position_have : position .have = 1 := by decide
+
+@[simp] theorem position_be : position .be = 2 := by decide
+
+@[simp] theorem position_lexical (v : Verbs.Verb) : position (.lexical v) = 4 := rfl
+
+@[simp] theorem complementForm_have : complementForm .have = some .pastParticiple := rfl
+
+@[simp] theorem complementForm_be : complementForm .be = some .presentParticiple := rfl
+
+@[simp] theorem complementForm_lexical (v : Verbs.Verb) : complementForm (.lexical v) = none :=
+  rfl
 
 end TenseVerb
 
+@[simp] theorem form?_perfect_infinitive : perfect.form? .infinitive = some "have" := by decide
+
+@[simp] theorem form?_perfect_presentParticiple :
+    perfect.form? .presentParticiple = some "having" := by decide
+
+/-- Perfect *have* has no past participle. -/
+@[simp] theorem form?_perfect_pastParticiple : perfect.form? .pastParticiple = none := by decide
+
+@[simp] theorem form?_progressive_infinitive : progressive.form? .infinitive = some "be" := by
+  decide
+
+/-- Progressive *be* has no gerund-participle. -/
+@[simp] theorem form?_progressive_presentParticiple :
+    progressive.form? .presentParticiple = none := by decide
+
+@[simp] theorem form?_progressive_pastParticiple :
+    progressive.form? .pastParticiple = some "been" := by decide
+
 /-- English builds the tense forms of a verb for a subject in the cell `c`. A lexical verb has
-all its nonfinite forms; *be* has the plain form *be*, the gerund-participle *being* and the past
-participle *been*; and perfect *have* has *have* and *having* but no past participle
+all its nonfinite forms; progressive *be* has the plain form *be* and the past participle
+*been*; and perfect *have* has *have* and *having* but no past participle
 ([huddleston-pullum-2002] ch. 3 §1.1, p. 75, §2.5.6, p. 111). The auxiliary governing a verb in
 a nonfinite form is the tense auxiliary that determines that form and comes before the verb, so
 that *have* governs *be* and a lexical verb and *be* a lexical verb only, and no tense auxiliary
@@ -96,12 +129,8 @@ def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
     | .lexical v, .infinitive => some (v.realize .base)
     | .lexical v, .pastParticiple => some (v.realize .pastParticiple)
     | .lexical v, .presentParticiple => some (v.realize .presentParticiple)
-    | .have, .infinitive => some "have"
-    | .have, .presentParticiple => some "having"
-    | .have, .pastParticiple => none
-    | .be, .infinitive => some "be"
-    | .be, .presentParticiple => some "being"
-    | .be, .pastParticiple => some "been"
+    | .have, n => perfect.form? n
+    | .be, n => progressive.form? n
   auxiliary u n :=
     [TenseVerb.have, .be].find? fun a ↦ a.complementForm = some n ∧ a.position < u.position
 
@@ -142,7 +171,7 @@ theorem chain_eq_some {c : Cell} {v : Verbs.Verb} :
     · exact absurd h (by simp)
     · next ws' u' h' =>
       rcases chain_eq_some h' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
-        cases n <;> simp_all [periphrasis, TenseVerb.complementForm, TenseVerb.position]
+        cases n <;> simp_all [periphrasis]
 
 end English.Tense
 

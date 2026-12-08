@@ -350,8 +350,7 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
 /-- The finite tokens of an auxiliary of the perfect in the present, one in each person and
 number. -/
 def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
-  (auxiliaryPresent a).words .AUX
-    (.of (verbForm := some .Fin) (mood := some .Ind) (tense := some .Pres))
+  (auxiliaryPresent a).finiteWords .AUX .Ind .Pres
 
 /-! ### Verbs with a bare infinitival
 

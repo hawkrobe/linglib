@@ -17,7 +17,8 @@ possibility that something is so, and in colloquial German permission; *dürfen*
 logical probability, 'should' or 'ought to', and is listed apart from *sollen* for its weaker
 force. In its present tense *sollen* also reports a rumour, 'is said to', and *wollen* a claim
 of the subject's, usually with the implication that it is false; these are their evidential
-extensions. The senses are Durrell's.
+extensions. The senses are Durrell's. A modal verb takes an infinitive without *zu*, and as the
+modal verbs have infinitives one takes another, as in *Wir müssten hier spielen dürfen*.
 
 ## Implementation notes
 
@@ -95,6 +96,12 @@ def sollte : ModalAuxiliary where
 
 /-- The modal verbs. -/
 def allModals : List ModalAuxiliary := [duerfen, koennen, moegen, muessen, sollen, wollen, sollte]
+
+/-- A modal verb determines the infinitive without *zu*. -/
+def modal : Auxiliary.Construction := ⟨allModals.map (↑), .infinitive⟩
+
+-- a modal verb has the form a modal verb determines, as *dürfen* in *müssten spielen dürfen*
+example : modal.CanPrecede modal := by decide
 
 theorem sollen_flavors_ssubset_sollte :
     sollen.flavors ⊂ sollte.flavors := by

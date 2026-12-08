@@ -1,8 +1,10 @@
 module
 
+public import Linglib.Core.Data.List.Chain
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Languages.English.Nouns
+public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Modality.Typology
 public import Linglib.Syntax.Agreement.Target
@@ -27,7 +29,14 @@ preposition.
 ## Main declarations
 
 * `English.Auxiliaries.bePresent`, `bePreterite`, `havePresent`, `doPresent`: the targets.
+* `English.Auxiliaries.ofCell`: the entry of the form of a cell, with the features its cells
+  share.
 * `English.Auxiliaries.modals`, `allAuxiliaries`: the auxiliaries.
+* `English.Auxiliaries.secondaryForms`: the plain forms and participles of *be* and *have*.
+* `English.Auxiliaries.modal`, `perfect`, `progressive`, `passive`, `sequence`: the auxiliaries
+  of a sequence, each with its forms and the form it determines, in their order.
+* `English.Auxiliaries.canPrecede_iff`: which auxiliary has the form which determines.
+* `English.Auxiliaries.notMem_tail_of_mem_forms_modal`: a modal is the first of a sequence.
 * `English.Auxiliaries.contractions`, `negative`: each auxiliary paired with its negative form.
 * `factorsThrough_havePresent_bePresent`, `not_factorsThrough_bePresent_havePresent`: *be*
   agrees more than *have* and *do*.
@@ -42,10 +51,18 @@ preposition.
   *can*, confined to non-affirmative contexts, is not among them, nor is the deontic *will* that
   is an implicature. *need* and *dare* occur only in non-affirmative contexts and carry the
   meanings they have there.
-* An entry carries the person and the number that every cell it realizes shares: *are*, of the
-  second person and the plurals, carries neither, and *was* carries the singular.
+* An entry of the present or the preterite of *be* and of the present of *have* and *do* is
+  computed from the forms of the cells, and carries the person and the number that every cell
+  with its form shares: *are*, of the second person and the plurals, carries neither, and *was*
+  carries the singular.
 * The lexical modals *have to* and *be able to* are not auxiliaries; the dialectal auxiliary
   *use* and the auxiliary preterite *dared* are left out.
+* The progressive and the passive are entered as two auxiliaries with the forms of *be*, and
+  the copula and the other uses of *be* and *have* outside construction with a secondary form
+  are not entered. *do*, which combines with no other auxiliary, is not in the sequence.
+  *ought* determines the plain form of the verb after *to*.
+* The forms that the auxiliaries determine do not fix their order. The grammar excludes *He is
+  having read my mail*, though *having* is the form that the progressive determines.
 
 ## References
 
@@ -165,6 +182,18 @@ theorem not_factorsThrough_bePresent_havePresent :
 theorem factorsThrough_bePreterite_bePresent : FactorsThrough bePreterite.form bePresent.form :=
   factorsThrough_ofForm (f := bePresentForm) (g := bePreteriteForm) (by decide)
 
+/-- The value of `g` at a cell, if every cell with the same form has it. -/
+def shared {α : Type*} [DecidableEq α] (f : Person → Nouns.numberSystem → String)
+    (g : Person → Nouns.numberSystem → α) (p : Person) (n : Nouns.numberSystem) : Option α :=
+  if ∀ c ∈ Morphology.formCells (uncurry f) (f p n), g c.1 c.2 = g p n then some (g p n) else none
+
+/-- The entry of the form of a cell in a tense, with the person and the number that every cell
+with that form shares. -/
+def ofCell (f : Person → Nouns.numberSystem → String) (tense : UD.Tense) (p : Person)
+    (n : Nouns.numberSystem) : Auxiliary where
+  form := f p n
+  features := finite tense (shared f (fun q _ ↦ q) p n) (shared f (fun _ m ↦ m.1) p n)
+
 /-! ### Modals
 
 A modal has a single present form for every subject and no secondary forms
@@ -264,29 +293,19 @@ def ought : ModalAuxiliary where
 /-! ### *Be*, *have* and *do* -/
 
 /-- *am*, the present of *be* in the first person singular. -/
-def am : Auxiliary where
-  form := bePresent.form (cell .first .singular)
-  features := finite .Pres (some .first) (some .singular)
+def am : Auxiliary := ofCell bePresentForm .Pres .first ⟨.singular, by decide⟩
 
 /-- *is*, the present of *be* in the third person singular. -/
-def is_ : Auxiliary where
-  form := bePresent.form (cell .third .singular)
-  features := finite .Pres (some .third) (some .singular)
+def is_ : Auxiliary := ofCell bePresentForm .Pres .third ⟨.singular, by decide⟩
 
 /-- *are*, the present of *be* in the second person and the plurals. -/
-def are : Auxiliary where
-  form := bePresent.form (cell .second .singular)
-  features := finite .Pres
+def are : Auxiliary := ofCell bePresentForm .Pres .second ⟨.singular, by decide⟩
 
 /-- *was*, the preterite of *be* in the first and the third person singular. -/
-def was : Auxiliary where
-  form := bePreterite.form (cell .third .singular)
-  features := finite .Past (number := some .singular)
+def was : Auxiliary := ofCell bePreteriteForm .Past .third ⟨.singular, by decide⟩
 
 /-- *were*, the preterite of *be* in the second person and the plurals. -/
-def were : Auxiliary where
-  form := bePreterite.form (cell .second .singular)
-  features := finite .Past
+def were : Auxiliary := ofCell bePreteriteForm .Past .second ⟨.singular, by decide⟩
 
 /-- *were*, the irrealis of *be*, a form only in the first and the third person singular, *If I
 were you*, where it contrasts with the preterite *was* ([huddleston-pullum-2002] ch. 3 §1.7). -/
@@ -295,14 +314,10 @@ def wereIrrealis : Auxiliary where
   features := Features.of (number := some .singular) (verbForm := some .Fin) (mood := some .Irr)
 
 /-- *have*, the plain present of *have*. -/
-def have_ : Auxiliary where
-  form := havePresent.form (cell .first .singular)
-  features := finite .Pres
+def have_ : Auxiliary := ofCell (presentForm "has" "have") .Pres .first ⟨.singular, by decide⟩
 
 /-- *has*, the present of *have* in the third person singular. -/
-def has : Auxiliary where
-  form := havePresent.form (cell .third .singular)
-  features := finite .Pres (some .third) (some .singular)
+def has : Auxiliary := ofCell (presentForm "has" "have") .Pres .third ⟨.singular, by decide⟩
 
 /-- *had*, the preterite of *have*, for every subject. -/
 def had : Auxiliary where
@@ -310,19 +325,21 @@ def had : Auxiliary where
   features := finite .Past
 
 /-- *do*, the plain present of *do*. -/
-def do_ : Auxiliary where
-  form := doPresent.form (cell .first .singular)
-  features := finite .Pres
+def do_ : Auxiliary := ofCell (presentForm "does" "do") .Pres .first ⟨.singular, by decide⟩
 
 /-- *does*, the present of *do* in the third person singular. -/
-def does : Auxiliary where
-  form := doPresent.form (cell .third .singular)
-  features := finite .Pres (some .third) (some .singular)
+def does : Auxiliary := ofCell (presentForm "does" "do") .Pres .third ⟨.singular, by decide⟩
 
 /-- *did*, the preterite of *do*, for every subject. -/
 def did : Auxiliary where
   form := "did"
   features := finite .Past
+
+-- *are* shares neither person nor number across its cells, and *was* the singular alone
+example : are.features .person = none ∧ are.features .number = none ∧
+    was.features .person = none ∧ was.features .number = some .singular ∧
+    is_.features .person = some .third := by
+  decide
 
 /-- The forms read off the targets are those of the paradigms. -/
 example : [am, is_, are, was, were, have_, has, do_, does].map (·.form) =
@@ -336,6 +353,40 @@ def modals : List ModalAuxiliary :=
 /-- The auxiliaries. -/
 def allAuxiliaries : List Auxiliary :=
   modals.map (↑) ++ [am, is_, are, was, were, wereIrrealis, have_, has, had, do_, does, did]
+
+/-! ### Secondary forms
+
+*be* has a plain form, a past participle and a gerund-participle, and perfect *have* a plain
+form and a gerund-participle; a modal has no secondary forms ([huddleston-pullum-2002] ch. 3
+§2.4). -/
+
+/-- *be*, the plain form. -/
+def be : Auxiliary where
+  form := "be"
+  features := Features.of (verbForm := some .Inf)
+
+/-- *been*, the past participle of *be*. -/
+def been : Auxiliary where
+  form := "been"
+  features := Features.of (verbForm := some .Part) (tense := some .Past)
+
+/-- *being*, the gerund-participle of *be*. -/
+def being : Auxiliary where
+  form := "being"
+  features := Features.of (verbForm := some .Part) (tense := some .Pres)
+
+/-- *have*, the plain form of perfect *have*. -/
+def havePlain : Auxiliary where
+  form := "have"
+  features := Features.of (verbForm := some .Inf)
+
+/-- *having*, the gerund-participle of perfect *have*. -/
+def having : Auxiliary where
+  form := "having"
+  features := Features.of (verbForm := some .Part) (tense := some .Pres)
+
+/-- The secondary forms of the auxiliaries. -/
+def secondaryForms : List Auxiliary := [be, been, being, havePlain, having]
 
 /-! ### Negative forms
 
@@ -418,5 +469,64 @@ def negatives : List Auxiliary := contractions.map (·.2)
 /-- The first negative form of an auxiliary, if it has one. -/
 def negative (a : Auxiliary) : Option Auxiliary :=
   (contractions.find? (·.1 == a)).map (·.2)
+
+/-! ### Sequences of auxiliaries
+
+Each auxiliary determines the inflectional form of the next verb in the sequence: a modal the
+plain form, the perfect the past participle, the progressive the gerund-participle and the
+passive the past participle. Up to four combine, in that order
+([huddleston-pullum-2002] ch. 3 §2.3). -/
+
+open Auxiliary (Construction Governs)
+
+/-- The forms of a list of auxiliaries with their negative forms. -/
+def withNegatives (l : List Auxiliary) : List Auxiliary :=
+  l ++ (contractions.filter (·.1 ∈ l)).map (·.2)
+
+/-- A modal determines the plain form. -/
+def modal : Construction := ⟨withNegatives (modals.map (↑)), .infinitive⟩
+
+/-- Perfect *have* determines the past participle. -/
+def perfect : Construction := ⟨withNegatives [have_, has, had, havePlain, having], .pastParticiple⟩
+
+/-- Progressive *be* determines the gerund-participle. It has no gerund-participle itself. -/
+def progressive : Construction :=
+  ⟨withNegatives [am, is_, are, was, were, wereIrrealis, be, been], .presentParticiple⟩
+
+/-- Passive *be* determines the past participle. -/
+def passive : Construction :=
+  ⟨withNegatives [am, is_, are, was, were, wereIrrealis, be, been, being], .pastParticiple⟩
+
+/-- The auxiliaries of a sequence in their order: the modal, the perfect, the progressive and
+the passive. -/
+def sequence : List Construction := [modal, perfect, progressive, passive]
+
+/-- Each auxiliary has the form that every earlier auxiliary of the sequence determines. -/
+theorem pairwise_canPrecede_sequence : sequence.Pairwise Construction.CanPrecede := by decide
+
+/-- The forms do not fix the order: besides the pairs in the order of the sequence, the perfect
+has the form the progressive determines, *having*, and *be* the form the passive determines,
+*been*, and no others. -/
+theorem canPrecede_iff : ∀ c ∈ sequence, ∀ c' ∈ sequence, c.CanPrecede c' ↔
+    [c, c'].Sublist sequence ∨
+      (c, c') ∈ [(progressive, perfect), (passive, progressive), (passive, passive)] := by
+  decide
+
+theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbForm = some .Fin := by
+  decide
+
+/-- In a sequence of forms each governing the next, a form of a modal is the first: the verb
+after an auxiliary is in a secondary form, and a modal has none
+([huddleston-pullum-2002] ch. 3 §2.4). -/
+theorem notMem_tail_of_mem_forms_modal {l : List Auxiliary} {a : Auxiliary}
+    (hl : l.IsChain (Governs sequence)) (ha : a ∈ modal.forms) : a ∉ l.tail :=
+  hl.notMem_tail fun _ ↦ Auxiliary.not_governs_of_nonfinite_eq_none
+    (Features.nonfinite_eq_none_of_fin (verbForm_of_mem_forms_modal a ha))
+
+-- *will have been being*, as in *will have been being taken*
+example : [will.toAuxiliary, havePlain, been, being].IsChain (Governs sequence) := by decide
+
+-- *had could*
+example : ¬[had, could.toAuxiliary].IsChain (Governs sequence) := by decide
 
 end English.Auxiliaries
