@@ -13,11 +13,10 @@ public import Mathlib.Probability.IdentDistrib
 # Entropy of random variables
 
 Random variables carry the quantities of a measure through their laws: the entropy `H[X ; μ]` and
-mutual information `I[X : Y ; μ]`, and their expectations over the values of a third variable, the
-conditional entropy `H[X | Y ; μ]` and conditional mutual information `I[X : Y | Z ; μ]`. On finite
-types these obey the [chain rule](##entropy_pair_eq_add_condEntropy) and vanish, for mutual
-information, exactly on [independent](##mutualInfo_eq_zero_iff) and
-[conditionally independent](##condMutualInfo_eq_zero_iff) variables, so
+mutual information `I[X : Y ; μ]`, and the expectation of the first over the values of a second
+variable, the conditional entropy `H[X | Y ; μ]`. On finite types these obey the
+[chain rule](##entropy_pair_eq_add_condEntropy), and mutual information vanishes exactly on
+[independent](##mutualInfo_eq_zero_iff) variables, so
 [conditioning leaves entropy unchanged only under independence](##condEntropy_eq_entropy_iff).
 
 ## Implementation notes
@@ -186,15 +185,6 @@ theorem mutualInfo_comm [MeasurableSingletonClass S] [MeasurableSingletonClass T
     (hX : Measurable X) (hY : Measurable Y) : I[X : Y ; μ] = I[Y : X ; μ] := by
   rw [mutualInfo_def, mutualInfo_def, entropy_comm μ hX hY]
   ring
-
-/-- The conditional mutual information of `X` and `Y` given `Z` is the expectation, under the law of
-`Z`, of the mutual information of `X` and `Y` conditioned on `Z = z`. -/
-noncomputable def condMutualInfo {U : Type*} [MeasurableSpace U] (X : Ω → S) (Y : Ω → T)
-    (Z : Ω → U) (μ : Measure Ω) : ℝ :=
-  ∫ z, I[X : Y ; μ[|Z ⁻¹' {z}]] ∂(μ.map Z)
-
-@[inherit_doc condMutualInfo]
-scoped notation3:max "I[" X " : " Y " | " Z " ; " μ "]" => condMutualInfo X Y Z μ
 
 variable [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
   (hX : Measurable X) (hY : Measurable Y) (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -365,101 +355,9 @@ theorem condEntropy_prod_eq_of_indepFun {U : Type*} [MeasurableSpace U] [Fintype
     entropy_pair_eq_add_condEntropy μ hX hY,
     h.entropy_pair_eq_add (hX.prodMk hY) hZ, hYZ.entropy_pair_eq_add hY hZ]
 
-section condMutualInfo
-
-variable {U : Type*} [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U] {Z : Ω → U}
-
-omit [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T] in
-theorem condMutualInfo_eq_sum (X : Ω → S) (Y : Ω → T) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = ∑ z, μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] := by
-  rw [condMutualInfo, integral_fintype .of_finite]
-  simp_rw [smul_eq_mul, map_measureReal_apply hZ (.singleton _)]
-
-omit [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T] in
-theorem condMutualInfo_eq_condEntropy_add_sub (X : Ω → S) (Y : Ω → T) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = H[X | Z ; μ] + H[Y | Z ; μ] - H[fun ω ↦ (X ω, Y ω) | Z ; μ] := by
-  simp_rw [condMutualInfo_eq_sum μ X Y hZ, condEntropy_eq_sum _ hZ, mutualInfo_def, mul_sub,
-    mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-
-theorem condMutualInfo_eq_condEntropy_sub_condEntropy (hX : Measurable X) (hY : Measurable Y)
-    (hZ : Measurable Z) : I[X : Y | Z ; μ] = H[X | Z ; μ] - H[X | fun ω ↦ (Y ω, Z ω) ; μ] := by
-  have e : H[fun ω ↦ ((X ω, Y ω), Z ω) ; μ] = H[fun ω ↦ (X ω, Y ω, Z ω) ; μ] :=
-    entropy_comp_of_injective μ (hX.prodMk (hY.prodMk hZ)) (f := (Equiv.prodAssoc S T U).symm)
-      (measurable_of_finite _) (Equiv.prodAssoc S T U).symm.injective
-  linarith [condMutualInfo_eq_condEntropy_add_sub μ X Y hZ,
-    entropy_pair_eq_add_condEntropy μ hX (hY.prodMk hZ),
-    entropy_pair_eq_add_condEntropy μ (hX.prodMk hY) hZ, entropy_pair_eq_add_condEntropy μ hY hZ]
-
-omit [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U] in
-theorem condMutualInfo_nonneg [MeasurableSpace U] (hX : Measurable X) (hY : Measurable Y) :
-    0 ≤ I[X : Y | Z ; μ] :=
-  integral_nonneg fun z ↦ by
-    obtain hz | hz := eq_or_ne (μ (Z ⁻¹' {z})) 0
-    · simp [cond_eq_zero_of_meas_eq_zero hz, mutualInfo_def]
-    · have := cond_isProbabilityMeasure (μ := μ) hz
-      exact mutualInfo_nonneg _ hX hY
-
-/-- Conditional mutual information vanishes exactly when `X` and `Y` are independent given each
-value of `Z`. -/
-theorem condMutualInfo_eq_zero_iff (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = 0 ↔ ∀ z, X ⟂ᵢ[μ[|Z ⁻¹' {z}]] Y := by
-  have hfib (z : U) : 0 ≤ μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] ∧
-      (μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] = 0 ↔ X ⟂ᵢ[μ[|Z ⁻¹' {z}]] Y) := by
-    obtain hz | hz := eq_or_ne (μ (Z ⁻¹' {z})) 0
-    · rw [cond_eq_zero_of_meas_eq_zero hz]
-      exact ⟨by simp [measureReal_def, hz], by simp [measureReal_def, hz,
-        indepFun_iff_measure_inter_preimage_eq_mul]⟩
-    · have := cond_isProbabilityMeasure (μ := μ) hz
-      exact ⟨mul_nonneg measureReal_nonneg (mutualInfo_nonneg _ hX hY), by
-        rw [mul_eq_zero, or_iff_right ((measureReal_eq_zero_iff (measure_ne_top _ _)).not.2 hz),
-          mutualInfo_eq_zero_iff _ hX hY]⟩
-  rw [condMutualInfo_eq_sum μ X Y hZ, Finset.sum_eq_zero_iff_of_nonneg fun z _ ↦ (hfib z).1]
-  simp only [Finset.mem_univ, forall_const, (hfib _).2]
-
-/-- On finite types, conditional mutual information is the expected logarithm of the ratio of the
-conditional joint mass to the product of the conditional marginal masses. -/
-theorem condMutualInfo_eq_sum_log (hX : Measurable X) (hY : Measurable Y) (hZ : Measurable Z) :
-    I[X : Y | Z ; μ] = ∑ x, ∑ y, ∑ z, μ.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) *
-      log ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x} ∩ Y ⁻¹' {y}) /
-        ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x}) * (μ[|Z ⁻¹' {z}]).real (Y ⁻¹' {y}))) := by
-  have hw (z : U) (A : Set Ω) :
-      μ.real (Z ⁻¹' {z}) * (μ[|Z ⁻¹' {z}]).real A = μ.real (A ∩ Z ⁻¹' {z}) := by
-    obtain hq | hq := eq_or_ne (μ.real (Z ⁻¹' {z})) 0
-    · rw [hq, zero_mul, measureReal_mono_null Set.inter_subset_right hq (measure_ne_top _ _)]
-    · rw [cond_real_apply μ (hZ (.singleton z)), Set.inter_comm]
-      field_simp
-  have hz (z : U) : μ.real (Z ⁻¹' {z}) * I[X : Y ; μ[|Z ⁻¹' {z}]] =
-      ∑ x, ∑ y, μ.real (X ⁻¹' {x} ∩ Y ⁻¹' {y} ∩ Z ⁻¹' {z}) *
-        log ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x} ∩ Y ⁻¹' {y}) /
-          ((μ[|Z ⁻¹' {z}]).real (X ⁻¹' {x}) * (μ[|Z ⁻¹' {z}]).real (Y ⁻¹' {y}))) := by
-    simp_rw [← hw z, mul_assoc, ← Finset.mul_sum]
-    obtain hq | hq := eq_or_ne (μ (Z ⁻¹' {z})) 0
-    · simp [measureReal_def, hq]
-    · have := cond_isProbabilityMeasure (μ := μ) hq
-      rw [mutualInfo_eq_sum_log _ hX hY]
-  rw [condMutualInfo_eq_sum μ X Y hZ]
-  simp_rw [hz]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun x _ ↦ Finset.sum_comm
-
-end condMutualInfo
-
 section comp
 
 variable {U : Type*} [MeasurableSpace U] [Fintype U] [MeasurableSingletonClass U]
-
-/-- Conditioning on a function of `Y` leaves at least the entropy that conditioning on `Y`
-leaves. -/
-theorem condEntropy_le_condEntropy_comp (hX : Measurable X) (hY : Measurable Y) (f : T → U) :
-    H[X | Y ; μ] ≤ H[X | f ∘ Y ; μ] := by
-  have he : MeasurableEmbedding fun y ↦ (y, f y) :=
-    ⟨fun _ _ h ↦ (Prod.mk.inj h).1, measurable_of_finite _,
-      fun _ _ ↦ (Set.toFinite _).measurableSet⟩
-  have h := condMutualInfo_nonneg (Z := f ∘ Y) μ hX hY
-  rw [condMutualInfo_eq_condEntropy_sub_condEntropy μ hX hY ((measurable_of_finite f).comp hY),
-    show (fun ω ↦ (Y ω, (f ∘ Y) ω)) = (fun y ↦ (y, f y)) ∘ Y from rfl,
-    condEntropy_comp_right_of_measurableEmbedding X μ hY he] at h
-  linarith
 
 /-- Recoding `X` injectively, in a way that may depend on `Y`, leaves the entropy of `X` given
 `Y` unchanged. -/
