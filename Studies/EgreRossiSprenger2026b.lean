@@ -1,6 +1,9 @@
 module
 
 public import Linglib.Logic.Trivalent.Modal
+public import Linglib.Logic.Trivalent.Probability
+public import Linglib.Core.Probability.UniformOn
+public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 public import Linglib.Semantics.Modality.DomainSemantics
 public import Linglib.Semantics.Conditionals.Basic
 
@@ -29,6 +32,15 @@ nonempty context accepts *might p and not p* and every update with it is empty. 
 preserves acceptance: it validates modus ponens, the inference from `A` to *must A* and back, and
 the commutation of the conditional with both modals.
 
+The probability of a sentence at a context is the probability of its valuation there, the weight
+of its truth among the worlds where it is not void. A context accepts a sentence exactly when
+every probability measure that gives the context probability one gives the sentence probability
+one, and under such a measure a modal sentence has probability zero or one. A conditional with
+nonmodal parts has the conditional probability of its consequent given its antecedent, and *if A,
+must B* is at most as probable as *if A, B*. When a fair die has been tossed, *the outcome is
+greater than one* has probability 5/6 and *the outcome must be greater than one* has probability
+zero.
+
 ## Implementation notes
 
 A sentence is its valuation, a function `Set W → W → Trivalent`, as in domain semantics, so
@@ -41,10 +53,14 @@ The clauses for the modals and the conditional evaluate at `ctx s w`, which is `
 
 Consequence is stated for a fixed set of worlds and quantifies over its contexts.
 
+A credence is a probability measure on a discrete measurable space of worlds, and it mirrors a
+context to which it gives probability one. The equality of the probabilities of *if A, must B*
+and *must (if A, B)* is stated for measures that also give each world of the context positive
+probability.
+
 ## TODO
 
-* Trivalent probability, mirroring credences, and the equivalence of acceptance with probability
-  one; the inequality between the probabilities of *if A, B* and *if A, must B*.
+* The equivalence of the consequence relation with preservation of probability one.
 * The failures of uniform substitution, of replacement of equivalents and of modus tollens for
   modal sentences, the deduction theorem, and the incompatibility of *not B* with *might B* for
   modal `B`.
@@ -344,8 +360,7 @@ theorem accepts_dia_cond_iff : Accepts s (φ.cond ψ).dia ↔ Accepts s (φ.cond
       split_ifs with hm
       exacts [h w hm, rfl]
 
-/-- A context accepts a conditional with nonmodal parts exactly when the strict conditional over
-the context holds. -/
+-- Acceptance of a conditional with nonmodal parts is the strict conditional over the context.
 theorem accepts_cond_ofSet_iff {I : Type*} (i : I) :
     Accepts s ((ofSet p).cond (ofSet q)) ↔ i ∈ Conditional.strictImp (fun _ ↦ s) p q := by
   rw [accepts_cond_iff, (contextFree_ofSet p).update_eq_restrict, restrict_ofSet,
@@ -414,6 +429,136 @@ theorem box_ofDomain (hw : w ∈ s) : (ofDomain χ).box s w = ofDomain χ.must s
     simp [ofDomain, DomainSemantics.Sentence.must]
 
 end Domain
+
+private theorem cond_box_ne_true {w₀ : W} (h₀ : w₀ ∈ s) (hF : φ.cond ψ s w₀ = .false)
+    (hw : w ∈ s) : φ.cond ψ.box s w ≠ .true := by
+  have hm₀ : w₀ ∈ φ.update s := by
+    by_contra hm; rw [cond_apply h₀, ite_eq_right hm] at hF; cases hF
+  rw [cond_apply h₀, ite_eq_left hm₀] at hF
+  rw [cond_apply hw]
+  by_cases hm : w ∈ φ.update s
+  · have hb : ψ.box (φ.update s) w = .false :=
+      box_eq_false_iff.2 ⟨w₀, by rwa [ctx_of_mem hm], by rwa [ctx_of_mem hm]⟩
+    rw [ite_eq_left hm, hb]; decide
+  · rw [ite_eq_right hm]; decide
+
+/-! ### Probability -/
+
+section Probability
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
+variable [MeasurableSpace W] [DiscreteMeasurableSpace W] {μ : Measure W}
+
+private theorem measure_compl_eq_zero [IsProbabilityMeasure μ] (hμ : μ s = 1) : μ sᶜ = 0 :=
+  (prob_compl_eq_zero_iff MeasurableSet.of_discrete).2 hμ
+
+theorem prob_eq_one_of_accepts [IsProbabilityMeasure μ] (hμ : μ s = 1) (h : Accepts s φ) :
+    prob μ (φ s) = 1 :=
+  prob_eq_one_of_measure_negExt_eq_zero
+    (measure_mono_null (show negExt (φ s) ⊆ sᶜ from fun w hw hs ↦ h w hs hw)
+      (measure_compl_eq_zero hμ))
+
+theorem prob_eq_zero_of_forall_eq_false [IsProbabilityMeasure μ] (hμ : μ s = 1)
+    (h : ∀ w ∈ s, φ s w = .false) : prob μ (φ s) = 0 := by
+  have hp : posExt (φ s) ⊆ sᶜ := fun w hw hs ↦ by rw [mem_posExt, h w hs] at hw; cases hw
+  have hd : s ⊆ (gapExt (φ s))ᶜ := fun w hw hg ↦ by rw [mem_gapExt, h w hw] at hg; cases hg
+  refine prob_eq_zero (measure_mono_null hp (measure_compl_eq_zero hμ)) fun h0 ↦ ?_
+  have hs := measure_mono_null hd h0
+  rw [hμ] at hs; exact one_ne_zero hs
+
+-- Definition 7
+theorem accepts_iff_forall_prob_eq_one :
+    Accepts s φ ↔ ∀ μ : Measure W, IsProbabilityMeasure μ → μ s = 1 → prob μ (φ s) = 1 := by
+  refine ⟨fun h μ _ hμ ↦ prob_eq_one_of_accepts hμ h, fun h w hw hF ↦ ?_⟩
+  have h1 := h (Measure.dirac w) inferInstance (Measure.dirac_apply_of_mem hw)
+  have hP : w ∉ posExt (φ s) := fun hp ↦ by rw [mem_posExt, hF] at hp; cases hp
+  have hD : w ∈ (gapExt (φ s))ᶜ := fun hg ↦ by rw [mem_gapExt, hF] at hg; cases hg
+  have h0 : prob (Measure.dirac w) (φ s) = 0 := prob_eq_zero
+    (by rw [Measure.dirac_apply' _ .of_discrete, Set.indicator_of_notMem hP])
+    (by rw [Measure.dirac_apply_of_mem hD]; exact one_ne_zero)
+  exact one_ne_zero (h1.symm.trans h0)
+
+-- Fact 4
+theorem prob_box_eq_zero_or_one [IsProbabilityMeasure μ] (hμ : μ s = 1) :
+    prob μ (φ.box s) = 0 ∨ prob μ (φ.box s) = 1 := by
+  by_cases h : Accepts s φ.box
+  · exact .inr (prob_eq_one_of_accepts hμ h)
+  · exact .inl (prob_eq_zero_of_forall_eq_false hμ fun w hw ↦
+      of_not_not fun hne ↦ h (accepts_box_iff.2 ((box_ne_false_iff hw).1 hne)))
+
+-- Fact 4
+theorem prob_dia_eq_zero_or_one [IsProbabilityMeasure μ] (hμ : μ s = 1) :
+    prob μ (φ.dia s) = 0 ∨ prob μ (φ.dia s) = 1 := by
+  by_cases h : Accepts s φ.dia
+  · exact .inr (prob_eq_one_of_accepts hμ h)
+  · exact .inl (prob_eq_zero_of_forall_eq_false hμ fun w hw ↦
+      of_not_not fun hne ↦ h (accepts_dia_iff.2 ((dia_ne_false_iff hw).1 hne)))
+
+/-- Theorem 1: under a credence that gives the context probability one, *if φ, must ψ* is at most
+as probable as *if φ, ψ*. -/
+theorem prob_cond_box_le [IsProbabilityMeasure μ] (hμ : μ s = 1) :
+    prob μ (φ.cond ψ.box s) ≤ prob μ (φ.cond ψ s) := by
+  by_cases hn : μ (negExt (φ.cond ψ s)) = 0
+  · rw [prob_eq_one_of_measure_negExt_eq_zero hn]; exact prob_le_one
+  · obtain ⟨w₀, h₀, hF⟩ : ∃ w₀ ∈ s, φ.cond ψ s w₀ = .false := by
+      by_contra hc
+      exact hn (measure_mono_null (show negExt (φ.cond ψ s) ⊆ sᶜ from
+        fun w hw hs ↦ hc ⟨w, hs, hw⟩) (measure_compl_eq_zero hμ))
+    have hL : prob μ (φ.cond ψ.box s) = 0 := prob_eq_zero
+      (measure_mono_null (show posExt (φ.cond ψ.box s) ⊆ sᶜ from
+        fun w hw hs ↦ cond_box_ne_true h₀ hF hs hw) (measure_compl_eq_zero hμ))
+      fun h0 ↦ hn (measure_mono_null (show negExt (φ.cond ψ s) ⊆ (gapExt (φ.cond ψ.box s))ᶜ from
+        fun w hw ↦ negExt_subset_compl_gapExt _ (cond_box_eq_false hw)) h0)
+    rw [hL]; exact zero_le
+
+-- Theorem 1
+theorem prob_cond_box_eq_prob_box_cond [IsProbabilityMeasure μ] (hμ : μ s = 1)
+    (hreg : ∀ w ∈ s, μ {w} ≠ 0) :
+    prob μ (φ.cond ψ.box s) = prob μ ((φ.cond ψ).box s) := by
+  by_cases h : Accepts s (φ.cond ψ)
+  · rw [prob_eq_one_of_accepts hμ (accepts_cond_box_iff.2 h),
+      prob_eq_one_of_accepts hμ (accepts_box_cond_iff.2 h)]
+  · obtain ⟨w₀, h₀, hF⟩ : ∃ w₀ ∈ s, φ.cond ψ s w₀ = .false := by
+      by_contra hc; exact h fun w hw hf ↦ hc ⟨w, hw, hf⟩
+    have hR : prob μ ((φ.cond ψ).box s) = 0 := prob_eq_zero_of_forall_eq_false hμ fun w hw ↦
+      of_not_not fun hne ↦ h ((box_ne_false_iff hw).1 hne)
+    have hL : prob μ (φ.cond ψ.box s) = 0 := prob_eq_zero
+      (measure_mono_null (show posExt (φ.cond ψ.box s) ⊆ sᶜ from
+        fun w hw hs ↦ cond_box_ne_true h₀ hF hs hw) (measure_compl_eq_zero hμ))
+      fun h0 ↦ hreg w₀ h₀ (measure_mono_null (show {w₀} ⊆ (gapExt (φ.cond ψ.box s))ᶜ from
+        Set.singleton_subset_iff.2 (negExt_subset_compl_gapExt _ (cond_box_eq_false hF))) h0)
+    rw [hL, hR]
+
+-- Adams's Thesis
+theorem prob_cond_ofSet (hp : μ p ≠ 0) :
+    prob μ ((ofSet p).cond (ofSet q) s) = μ[q | p] := by
+  classical
+  have h : (ofSet p).cond (ofSet q) s = condEvent (· ∈ p) (· ∈ q) := funext fun w ↦ by
+    rw [(contextFree_ofSet p).cond_apply (contextFree_ofSet q)]
+    simp only [ofSet, condEvent, ← condAssert_k3, condAssert_ofProp]
+  rw [h, prob_condEvent .of_discrete hp]
+
+-- (20), (21)
+theorem prob_die :
+    prob (uniformOn (Set.univ : Set (Fin 6)))
+        ((ofSet Set.univ).cond (ofSet {i | i ≠ 0}) Set.univ) = 5 / 6 ∧
+      prob (uniformOn (Set.univ : Set (Fin 6)))
+        ((ofSet Set.univ).cond (ofSet {i | i ≠ 0}).box Set.univ) = 0 := by
+  refine ⟨?_, ?_⟩
+  · have hc : (Finset.univ.filter fun i : Fin 6 ↦ i ≠ 0).card = 5 := by decide
+    rw [prob_cond_ofSet (by rw [measure_univ]; exact one_ne_zero), cond_univ, ← Finset.coe_univ,
+      uniformOn_finset_setOf, hc, Finset.card_univ, Fintype.card_fin]
+    norm_num
+  · have hu : (ofSet (Set.univ : Set (Fin 6))).update Set.univ = Set.univ := by
+      rw [(contextFree_ofSet _).update_eq_restrict, restrict_ofSet, Set.inter_self]
+    refine prob_eq_zero_of_forall_eq_false measure_univ fun w _ ↦ ?_
+    rw [cond_apply (Set.mem_univ w), hu, ite_eq_left (Set.mem_univ w), box_eq_false_iff,
+      ctx_of_mem (Set.mem_univ w)]
+    exact ⟨0, trivial, by simp [ofSet]⟩
+
+end Probability
 
 /-! ### Two worlds -/
 
