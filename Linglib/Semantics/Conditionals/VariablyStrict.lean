@@ -3,6 +3,8 @@ module
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Core.Order.WellFoundedSet
 public import Linglib.Core.Order.Filter.AtBotOn
+public import Linglib.Logic.Nonmonotonic.Rational
+public import Linglib.Logic.Nonmonotonic.Model
 
 /-!
 # The variably strict conditional
@@ -32,6 +34,10 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
 * `variablyStrictImp_subset_materialImp_iff`: the pairs of an accessibility assignment and a
   family of preorders that modus ponens defines.
 * `inter_subset_variablyStrictImp`: conjunctive sufficiency on a centered family.
+* `isPreferential_variablyStrictImp`, `isRational_variablyStrictImp`: at a world the conditional
+  satisfies system P on every preorder, and rational monotonicity on every total one.
+* `not_exists_select_subset_iff_variablyStrictImp`, `not_forall_consequence_iff_variablyStrictImp`:
+  on the integers it is the consequence relation of no selection, and so of no preferential model.
 * `mem_variablyStrictImp_compl_singleton`: without closest antecedent-worlds, *if p, it would not
   be v* holds for every world `v`.
 
@@ -42,6 +48,7 @@ accessible antecedent-worlds and is that conditional exactly where the Limit Ass
 * [stalnaker-1968]
 * [kratzer-1981]
 * [kratzer-1986]
+* [burgess-1981]
 -/
 
 @[expose] public section
@@ -257,5 +264,76 @@ theorem notMem_might_variablyStrictImp_singleton {w : W} (h : (ord w).minimals p
   fun hm ↦ hm (mem_variablyStrictImp_compl_singleton h v)
 
 end Universal
+
+/-! ### The consequence relation at a world
+
+At a world the variably strict conditional relates each antecedent to its consequents. The
+relation satisfies the rules of system P on every preorder, with no Limit Assumption, and
+rational monotonicity on every total one ([burgess-1981]). -/
+
+section Consequence
+
+variable {ord : I → Preorder W}
+
+theorem isPreferential_variablyStrictImp {ord : I → Preorder W} :
+    Nonmonotonic.IsPreferential fun p q ↦ i ∈ variablyStrictImp access ord p q where
+  refl _ := Filter.mem_of_superset Filter.self_mem_atBotOn Set.inter_subset_right
+  rightWeakening h hψχ := Filter.mem_of_superset (f := atBotOn[ord i] _) h hψχ
+  and h h' := Filter.inter_mem (f := atBotOn[ord i] _) h h'
+  or h h' := by
+    let := ord i
+    rw [mem_variablyStrictImp, Set.inter_union_distrib_left]
+    exact Filter.atBotOn_union_le (Filter.mem_sup.2 ⟨h, h'⟩)
+  cautiousMonotonicity h h' := by
+    let := ord i
+    rw [mem_variablyStrictImp, ← Set.inter_assoc, Filter.atBotOn_inter_of_mem h]
+    exact h'
+
+theorem isRational_variablyStrictImp {ord : I → Preorder W} [Std.Total (ord i).le] :
+    Nonmonotonic.IsRational fun p q ↦ i ∈ variablyStrictImp access ord p q where
+  toIsPreferential := isPreferential_variablyStrictImp
+  rationalMonotonicity h h' := by
+    let := ord i
+    rw [mem_variablyStrictImp, ← Set.inter_assoc, Filter.atBotOn_inter_of_frequently h']
+    exact Filter.mem_inf_of_left h
+
+end Consequence
+
+/-! ### No selection for the variably strict conditional -/
+
+open Nonmonotonic Set in
+private theorem notMem_variablyStrictImp_empty :
+    () ∉ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ (inferInstance : Preorder ℤ)) univ ∅ :=
+  fun h ↦ by
+    rw [mem_variablyStrictImp, Filter.mem_atBotOn] at h
+    obtain ⟨v, hv, -, hvt⟩ := h 0 ⟨trivial, trivial⟩
+    exact hvt v hv le_rfl
+
+open Set in
+private theorem mem_variablyStrictImp_Iic (n : ℤ) :
+    () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ (inferInstance : Preorder ℤ)) univ (Iic n) := by
+  rw [mem_variablyStrictImp, Filter.mem_atBotOn]
+  exact fun u _ ↦ ⟨min u n, ⟨trivial, trivial⟩, min_le_left u n,
+    fun _ _ hw ↦ hw.trans (min_le_right u n)⟩
+
+open Nonmonotonic Set in
+/-- Without the Limit Assumption the variably strict conditional is the consequence relation of no
+selection: on the integers it holds of every down-ray under the trivial restrictor and not of the
+empty matrix, so the selected cases would lie in every down-ray and be none. -/
+theorem not_exists_select_subset_iff_variablyStrictImp :
+    ¬ ∃ N : Selection ℤ, ∀ R S,
+      N.select R ⊆ S ↔ () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ inferInstance) R S := by
+  rintro ⟨N, hN⟩
+  refine notMem_variablyStrictImp_empty ((hN _ _).1 fun x hx ↦ ?_)
+  exact absurd (mem_Iic.1 ((hN _ _).2 (mem_variablyStrictImp_Iic (x - 1)) hx)) (by omega)
+
+open Nonmonotonic Set in
+/-- Without the Limit Assumption the variably strict conditional, a rational relation, is the
+consequence relation of no preferential model. -/
+theorem not_forall_consequence_iff_variablyStrictImp {S : Type*} (M : PreferentialModel S ℤ) :
+    ¬ ∀ R T, M.consequence R T ↔
+      () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ inferInstance) R T :=
+  fun h ↦ not_exists_select_subset_iff_variablyStrictImp
+    ⟨M.selection, fun R T ↦ M.consequence_iff_select_selection_subset.symm.trans (h R T)⟩
 
 end Conditional
