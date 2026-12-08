@@ -51,7 +51,6 @@ def duerfen : ModalAuxiliary where
   form := "dürfen"
   features := infinitive
   meaning := {.possibility} ×ˢ {.deontic}
-  governs := {.infinitive}
 
 /-- *können* 'can' is a possibility modal of ability, of epistemic possibility and, colloquially,
 of permission. -/
@@ -59,28 +58,24 @@ def koennen : ModalAuxiliary where
   form := "können"
   features := infinitive
   meaning := {.possibility} ×ˢ {.circumstantial, .epistemic, .deontic}
-  governs := {.infinitive}
 
 /-- *mögen* 'may' is an epistemic possibility modal. -/
 def moegen : ModalAuxiliary where
   form := "mögen"
   features := infinitive
   meaning := {.possibility} ×ˢ {.epistemic}
-  governs := {.infinitive}
 
 /-- *müssen* 'must, have to' is a necessity modal of obligation and of logical deduction. -/
 def muessen : ModalAuxiliary where
   form := "müssen"
   features := infinitive
   meaning := {.necessity} ×ˢ {.deontic, .epistemic}
-  governs := {.infinitive}
 
 /-- *sollen* 'be supposed to' is a deontic necessity modal, and reports a rumour, 'is said to'. -/
 def sollen : ModalAuxiliary where
   form := "sollen"
   features := infinitive
   meaning := {.necessity} ×ˢ {.deontic}
-  governs := {.infinitive}
   evidential := {.hearsay}
 
 /-- *wollen* 'want to' is a bouletic necessity modal, and reports a claim of the subject's,
@@ -89,7 +84,6 @@ def wollen : ModalAuxiliary where
   form := "wollen"
   features := infinitive
   meaning := {.necessity} ×ˢ {.bouletic}
-  governs := {.infinitive}
   evidential := {.quotative}
 
 /-- *sollte* 'should, ought to', the Konjunktiv II of *sollen*, is a weak necessity modal of
@@ -99,13 +93,15 @@ def sollte : ModalAuxiliary where
   features := Features.of (number := some .singular) (verbForm := some .Fin)
     (tense := some .Past) (mood := some .Sub)
   meaning := {.weakNecessity} ×ˢ {.deontic, .epistemic}
-  governs := {.infinitive}
 
 /-- The modal verbs. -/
 def allModals : List ModalAuxiliary := [duerfen, koennen, moegen, muessen, sollen, wollen, sollte]
 
--- *spielen dürfen müssen*, the infinitive *dürfen* under *müssen*
-example : [muessen.toAuxiliary, duerfen].IsChain fun a b ↦ a.Governs b.features := by decide
+/-- A modal verb determines the infinitive without *zu*. -/
+def modal : Auxiliary.Construction := ⟨allModals.map (↑), .infinitive⟩
+
+-- a modal verb has the form a modal verb determines, as *dürfen* in *müssten spielen dürfen*
+example : modal.CanPrecede modal := by decide
 
 theorem sollen_flavors_ssubset_sollte :
     sollen.flavors ⊂ sollte.flavors := by
