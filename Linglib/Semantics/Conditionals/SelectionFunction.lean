@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Conditionals.Basic
+public import Linglib.Semantics.Conditionals.Selection
 public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Mathlib.Order.Extension.Linear
@@ -11,7 +11,7 @@ public import Mathlib.Order.Hom.CompleteLattice
 /-!
 # Selection functions
 
-This file defines selection functions and the selection conditional. A selection function is a
+This file defines selection functions. A selection function is a
 choice function at each world that picks the world itself from every proposition true there, so
 it takes a possible proposition to a world at which it holds, intuitively the closest such world.
 The selection conditional *if p, q* is true when `q` holds at the world selected for `p`, and
@@ -27,7 +27,6 @@ conditional of the closest worlds.
 * `SelectionFunction`: a selection function, a centered choice function at each world.
 * `SelectionFunction.selection`: the selection at a world, the selected world of a possible
   proposition.
-* `selectionConditional`: the selection conditional.
 * `SelectionFunction.IsCSO`: Stalnaker's condition (4), that antecedents each true at the world
   selected for the other select the same world.
 * `SelectionFunction.along`, `SelectionFunction.modal`: selection along an accessibility relation
@@ -42,7 +41,7 @@ conditional of the closest worlds.
   `SelectionFunction.modal_eq_id`: the selectional modal along a relation is necessity along a
   function, idle where the relation is reflexive and the identity along a reflexive relation.
 * `SelectionFunction.IsCSO.isRational`: under condition (4) the selection is a rational choice.
-* `SelectionFunction.IsCSO.selectionConditional_eq_closestImp`: under condition (4), the selection
+* `SelectionFunction.IsCSO.selectionImp_selection_eq_closestImp`: under condition (4), the selection
   conditional is the conditional of the closest worlds under the ordering the selection reveals on
   pairs, which is centered and well-founded (`SelectionFunction.IsCSO.isCentered`,
   `SelectionFunction.IsCSO.wellFounded`).
@@ -117,64 +116,57 @@ section SelectionConditional
 
 variable {W : Type*} (s : SelectionFunction W) {p q r : Set W} {w : W}
 
-/-- The domain of the selection conditional, the world selected for `p` when `p` is possible and
-nothing otherwise. For an impossible antecedent [stalnaker-1968] selects an absurd world, at which
-every sentence is true, so that the conditional is vacuously true; the empty domain plays its
+/-- The selection at a world: the world selected for a possible proposition, and nothing for an
+impossible one. For an impossible antecedent [stalnaker-1968] selects an absurd world, at which
+every sentence is true, so that the conditional is vacuously true; the empty selection plays its
 part. Condition (1) forces the absurd world when no world verifies the antecedent, and condition
 (2) permits it only when no world possible relative to the base world does. With every world
 possible relative to every other, as here, the two coincide. -/
-def SelectionFunction.domain (w : W) (p : Set W) : Set W := {s.sel w p} ∩ p
-
-/-- The selection at a world: the world selected for a possible proposition, and nothing for an
-impossible one. -/
-@[simps]
 def SelectionFunction.selection (w : W) : Nonmonotonic.Selection W :=
-  ⟨s.domain w, fun _ ↦ Set.inter_subset_right⟩
+  ⟨fun p ↦ {s.sel w p} ∩ p, fun _ ↦ Set.inter_subset_right⟩
 
-theorem SelectionFunction.domain_eq_singleton (hp : p.Nonempty) :
-    s.domain w p = {s.sel w p} :=
+theorem SelectionFunction.selection_select : (s.selection w).select p = {s.sel w p} ∩ p := rfl
+
+theorem SelectionFunction.selection_select_eq_singleton (hp : p.Nonempty) :
+    (s.selection w).select p = {s.sel w p} :=
   Set.inter_eq_left.2 (Set.singleton_subset_iff.2 (s.inclusion w p hp))
 
-theorem SelectionFunction.subsingleton_domain : (s.domain w p).Subsingleton :=
+theorem SelectionFunction.subsingleton_selection_select : ((s.selection w).select p).Subsingleton :=
   Set.subsingleton_singleton.anti Set.inter_subset_left
 
-theorem SelectionFunction.domain_of_mem (hw : w ∈ p) : s.domain w p = {w} := by
-  rw [SelectionFunction.domain, s.centering w p hw,
+theorem SelectionFunction.selection_select_of_mem (hw : w ∈ p) :
+    (s.selection w).select p = {w} := by
+  rw [s.selection_select, s.centering w p hw,
     Set.inter_eq_left.2 (Set.singleton_subset_iff.2 hw)]
 
-/-- The selection conditional of [stalnaker-1968], true at `w` when `q` holds at the world `s`
-selects for `p` and vacuously true when `p` is impossible. The indicative reading of
-[stalnaker-1975] and the counterfactual reading of [stalnaker-1981] share this clause and differ
-in which selection functions are admissible. -/
-def selectionConditional (p q : Set W) : Set W := ofDomain s.domain p q
-
-theorem mem_selectionConditional :
-    w ∈ selectionConditional s p q ↔ (p.Nonempty → s.sel w p ∈ q) := by
+theorem mem_selectionImp_selection :
+    w ∈ selectionImp s.selection p q ↔ (p.Nonempty → s.sel w p ∈ q) := by
   rcases p.eq_empty_or_nonempty with rfl | hp
-  · simp [selectionConditional, SelectionFunction.domain]
-  · simp [selectionConditional, s.domain_eq_singleton hp, hp]
+  · simp [SelectionFunction.selection_select]
+  · simp [s.selection_select_eq_singleton hp, hp]
 
-theorem mem_selectionConditional_of_nonempty (hp : p.Nonempty) :
-    w ∈ selectionConditional s p q ↔ s.sel w p ∈ q := by
-  simp [mem_selectionConditional, hp]
+theorem mem_selectionImp_selection_of_nonempty (hp : p.Nonempty) :
+    w ∈ selectionImp s.selection p q ↔ s.sel w p ∈ q :=
+  (mem_selectionImp_selection s).trans ⟨fun h ↦ h hp, fun h _ ↦ h⟩
 
-theorem mem_selectionConditional_of_mem (hw : w ∈ p) :
-    w ∈ selectionConditional s p q ↔ w ∈ q := by
-  rw [mem_selectionConditional_of_nonempty s ⟨w, hw⟩, s.centering w p hw]
+theorem mem_selectionImp_selection_of_mem (hw : w ∈ p) :
+    w ∈ selectionImp s.selection p q ↔ w ∈ q := by
+  rw [mem_selectionImp_selection_of_nonempty s ⟨w, hw⟩, s.centering w p hw]
 
-theorem selectionConditional_inter_self : selectionConditional s p q ∩ p = q ∩ p :=
-  Set.ext fun _ ↦ and_congr_left (mem_selectionConditional_of_mem s)
+theorem selectionImp_selection_inter_self : selectionImp s.selection p q ∩ p = q ∩ p :=
+  Set.ext fun _ ↦ and_congr_left (mem_selectionImp_selection_of_mem s)
 
-theorem selectionConditional_cem :
-    w ∈ selectionConditional s p q ∨ w ∈ selectionConditional s p qᶜ :=
-  mem_ofDomain_or_compl s.subsingleton_domain
+theorem selectionImp_selection_cem :
+    w ∈ selectionImp s.selection p q ∨ w ∈ selectionImp s.selection p qᶜ :=
+  mem_ofDomain_or_compl s.subsingleton_selection_select
 
-theorem selectionConditional_or (h : w ∈ selectionConditional s p (q ∪ r)) :
-    w ∈ selectionConditional s p q ∨ w ∈ selectionConditional s p r :=
-  mem_ofDomain_or s.subsingleton_domain h
+theorem selectionImp_selection_or (h : w ∈ selectionImp s.selection p (q ∪ r)) :
+    w ∈ selectionImp s.selection p q ∨ w ∈ selectionImp s.selection p r :=
+  mem_ofDomain_or s.subsingleton_selection_select h
 
-theorem selectionConditional_subset_materialImp : selectionConditional s p q ⊆ materialImp p q :=
-  fun _ h hp ↦ (mem_selectionConditional_of_mem s hp).1 h
+theorem selectionImp_selection_subset_materialImp :
+    selectionImp s.selection p q ⊆ materialImp p q :=
+  fun _ h hp ↦ (mem_selectionImp_selection_of_mem s hp).1 h
 
 end SelectionConditional
 
@@ -228,9 +220,9 @@ end SelectionFunction
 
 variable {s}
 
-theorem selectionConditional_eq_modal {p : Set W} (hp : p.Nonempty) (q : Set W) :
-    selectionConditional s p q = s.modal (SetRel.cgraph fun _ ↦ p) q :=
-  Set.ext fun _ ↦ mem_selectionConditional_of_nonempty s hp
+theorem selectionImp_selection_eq_modal {p : Set W} (hp : p.Nonempty) (q : Set W) :
+    selectionImp s.selection p q = s.modal (SetRel.cgraph fun _ ↦ p) q :=
+  Set.ext fun _ ↦ mem_selectionImp_selection_of_nonempty s hp
 
 end Along
 
@@ -271,46 +263,49 @@ namespace SelectionFunction
 
 variable {W : Type*} {s : SelectionFunction W} {w : W} {A B : Set W}
 
-theorem eq_empty_of_domain_subset_empty (h : s.domain w A ⊆ ∅) : A = ∅ :=
+theorem eq_empty_of_selection_select_subset_empty (h : (s.selection w).select A ⊆ ∅) : A = ∅ :=
   Set.not_nonempty_iff_eq_empty.1 fun hA ↦ h ⟨rfl, s.inclusion w A hA⟩
 
-theorem IsCSO.domain_eq (hs : s.IsCSO) (h₁ : s.domain w B ⊆ A) (h₂ : s.domain w A ⊆ B) :
-    s.domain w A = s.domain w B := by
+theorem IsCSO.selection_select_eq (hs : s.IsCSO) (h₁ : (s.selection w).select B ⊆ A)
+    (h₂ : (s.selection w).select A ⊆ B) :
+    (s.selection w).select A = (s.selection w).select B := by
   rcases A.eq_empty_or_nonempty with rfl | hA
-  · rw [Set.subset_empty_iff.1 h₁]; simp [domain]
+  · rw [Set.subset_empty_iff.1 h₁]; simp [selection_select]
   rcases B.eq_empty_or_nonempty with rfl | hB
-  · rw [Set.subset_empty_iff.1 h₂]; simp [domain]
-  rw [s.domain_eq_singleton hA, s.domain_eq_singleton hB] at *
+  · rw [Set.subset_empty_iff.1 h₂]; simp [selection_select]
+  rw [s.selection_select_eq_singleton hA, s.selection_select_eq_singleton hB] at *
   rw [hs w A B hA hB (h₁ rfl) (h₂ rfl)]
 
 /-- Under condition (4) the selection at a world is a rational choice. -/
 theorem IsCSO.isRational (hs : s.IsCSO) (w : W) :
-    Nonmonotonic.IsRational fun A B ↦ s.domain w A ⊆ B :=
-  (s.selection w).isRational_of_subsingleton (fun _ ↦ s.subsingleton_domain)
-    fun _ _ ↦ hs.domain_eq
+    Nonmonotonic.IsRational fun A B ↦ (s.selection w).select A ⊆ B :=
+  (s.selection w).isRational_of_subsingleton (fun _ ↦ s.subsingleton_selection_select)
+    fun _ _ ↦ hs.selection_select_eq
 
 /-- Under condition (4), the ordering at `w` that the selection reveals on pairs: `v` comes at
 least as close as `u` when it is the world selected from `{v, u}`. -/
 noncomputable abbrev IsCSO.linearOrder (hs : s.IsCSO) (w : W) : LinearOrder W :=
   { (hs.isRational w).preorder with
     le_antisymm := fun v u hvu huv ↦ by
-      have hx : s.sel w {v, u} ∈ s.domain w {v, u} :=
+      have hx : s.sel w {v, u} ∈ (s.selection w).select {v, u} :=
         ⟨rfl, s.inclusion w _ (Set.insert_nonempty _ _)⟩
       rcases s.inclusion w {v, u} (Set.insert_nonempty _ _) with h | h
       · rw [h] at hx
-        exact s.subsingleton_domain hx (Set.pair_comm u v ▸ huv (Set.pair_comm v u ▸ hx))
+        exact s.subsingleton_selection_select hx (Set.pair_comm u v ▸ huv (Set.pair_comm v u ▸ hx))
       · rw [Set.mem_singleton_iff.1 h] at hx
-        exact s.subsingleton_domain (hvu hx) hx
+        exact s.subsingleton_selection_select (hvu hx) hx
     le_total := (hs.isRational w).total_preorder.total
     toDecidableLE := Classical.decRel _ }
 
-theorem IsCSO.minimals_eq_domain (hs : s.IsCSO) (p : Set W) :
-    (hs.linearOrder w).toPreorder.minimals p = s.domain w p :=
-  (hs.isRational w).minimals_preorder_of_consistent (fun _ ↦ eq_empty_of_domain_subset_empty) p
+theorem IsCSO.minimals_eq_selection_select (hs : s.IsCSO) (p : Set W) :
+    (hs.linearOrder w).toPreorder.minimals p = (s.selection w).select p :=
+  (hs.isRational w).minimals_preorder_of_consistent
+    (fun _ ↦ eq_empty_of_selection_select_subset_empty) p
 
 theorem IsCSO.isCentered (hs : s.IsCSO) : IsCentered fun w ↦ (hs.linearOrder w).toPreorder :=
   ⟨fun w w' hne ↦ @lt_of_le_of_ne W (hs.linearOrder w).toPartialOrder _ _
-    (fun _ ↦ show w ∈ s.domain w {w, w'} by rw [s.domain_of_mem (by simp)]; rfl) hne⟩
+    (fun _ ↦ show w ∈ (s.selection w).select {w, w'} by
+      rw [s.selection_select_of_mem (by simp)]; rfl) hne⟩
 
 theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
     WellFounded (hs.linearOrder w).toPreorder.lt :=
@@ -318,9 +313,9 @@ theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
 
 /-- Under condition (4), the selection conditional is the conditional of the closest worlds
 under the ordering the selection reveals. -/
-theorem IsCSO.selectionConditional_eq_closestImp (hs : s.IsCSO) (p q : Set W) :
-    selectionConditional s p q = closestImp (fun w ↦ (hs.linearOrder w).toPreorder) p q :=
-  Set.ext fun _ ↦ by rw [mem_closestImp, hs.minimals_eq_domain]; rfl
+theorem IsCSO.selectionImp_selection_eq_closestImp (hs : s.IsCSO) (p q : Set W) :
+    selectionImp s.selection p q = closestImp (fun w ↦ (hs.linearOrder w).toPreorder) p q :=
+  Set.ext fun _ ↦ by rw [mem_closestImp, hs.minimals_eq_selection_select]; rfl
 
 end SelectionFunction
 
@@ -368,14 +363,14 @@ theorem SelectionFunction.Compatible.sel_mem_minimals (hs : s.Compatible ord) (h
   exact hn (((c.order w).le_antisymm _ _ (c.le_of_lt w u _ hlt) (hc w p hp u hu)) ▸
     (ord w).le_refl _)
 
-theorem SelectionFunction.Compatible.domain_subset (hs : s.Compatible ord) :
-    s.domain w p ⊆ (ord w).minimals p := by
+theorem SelectionFunction.Compatible.selection_select_subset (hs : s.Compatible ord) :
+    (s.selection w).select p ⊆ (ord w).minimals p := by
   rintro v ⟨rfl, hv⟩
   exact hs.sel_mem_minimals ⟨_, hv⟩
 
 theorem SelectionFunction.Compatible.closestImp_subset (hs : s.Compatible ord) :
-    closestImp ord p q ⊆ selectionConditional s p q :=
-  fun _ h ↦ hs.domain_subset.trans h
+    closestImp ord p q ⊆ selectionImp s.selection p q :=
+  fun _ h ↦ hs.selection_select_subset.trans h
 
 theorem exists_completion (hv : v ∈ (ord w).minimals p) :
     ∃ c : Completion ord, ∀ u ∈ p, (c.order w).le v u := by
@@ -446,10 +441,10 @@ holds iff the selection conditional is true on every completion, [stalnaker-1981
 supervaluation for a single conditional. -/
 theorem mem_closestImp_iff_forall_compatible [Finite W] [IsCentered ord] :
     w ∈ closestImp ord p q ↔
-      ∀ s : SelectionFunction W, s.Compatible ord → w ∈ selectionConditional s p q := by
+      ∀ s : SelectionFunction W, s.Compatible ord → w ∈ selectionImp s.selection p q := by
   refine ⟨fun h s hs ↦ hs.closestImp_subset h, fun h v hv ↦ ?_⟩
   obtain ⟨s, hs, rfl⟩ := SelectionFunction.exists_compatible hv
-  exact (mem_selectionConditional_of_nonempty s ⟨_, hv.1⟩).1 (h s hs)
+  exact (mem_selectionImp_selection_of_nonempty s ⟨_, hv.1⟩).1 (h s hs)
 
 end Compatible
 

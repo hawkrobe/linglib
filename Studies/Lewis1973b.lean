@@ -441,7 +441,8 @@ theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidO
   refine Set.eq_univ_of_forall fun w ↦ ?_
   induction h generalizing w with
   | taut h =>
-    exact h (fun B ↦ w ∈ B.eval (variablyStrictImp access ord) V) (fun _ ↦ Iff.rfl) fun _ _ ↦ Iff.rfl
+    exact h (fun B ↦ w ∈ B.eval (variablyStrictImp access ord) V) (fun _ ↦ Iff.rfl)
+      fun _ _ ↦ Iff.rfl
   | a3 φ =>
     let := ord w
     rw [mem_eval_corner]
@@ -463,7 +464,8 @@ theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidO
     simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff]
     intro hfr
     have e : atBotOn id
-        (access w ∩ φ.eval (variablyStrictImp access ord) V ∩ ψ.eval (variablyStrictImp access ord) V) =
+        (access w ∩ φ.eval (variablyStrictImp access ord) V ∩
+          ψ.eval (variablyStrictImp access ord) V) =
         atBotOn id (access w ∩ φ.eval (variablyStrictImp access ord) V) ⊓
           𝓟 (ψ.eval (variablyStrictImp access ord) V) :=
       atBotOn_inter_of_frequently hfr
@@ -520,7 +522,7 @@ end Sound
 theorem validOn_of_c2 [∀ w, Std.Total (ord w).le] [hR : (SetRel.cgraph access).IsRefl]
     [IsCentered ord] (hS : ∀ w, StalnakerAssumption access ord w)
     (h : Stalnaker1968.Provable A) : ValidOn access ord A := fun V ↦ by
-  have e : variablyStrictImp access ord = Stalnaker1968.corner fun w ↦
+  have e : variablyStrictImp access ord = selectionImp fun w ↦
       (Nonmonotonic.Selection.minimals (ord w)).comp (.restrict (access w)) :=
     funext₂ fun _ _ ↦ (orderingImp_eq_variablyStrictImp fun w ↦ (hS w).wellFoundedOn).symm
   rw [e]

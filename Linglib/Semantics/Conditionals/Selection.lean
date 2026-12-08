@@ -6,21 +6,26 @@ public import Linglib.Semantics.Conditionals.Basic
 /-!
 # Conditionals as the consequence of a selection
 
-A conditional that quantifies over a domain of antecedent-worlds is the consequence relation of a
-family of selections when the domain lies in the antecedent. The strict conditional selects the
+The conditional of a family of selections is true at an index when the consequent holds at every
+world the selection there selects from the antecedent. The strict conditional selects the
 accessible worlds, the conditional of the closest worlds the minimal ones, and the conditional
 over the best accessible worlds composes the two. Lewis's variably strict conditional, without
 the Limit Assumption, is the consequence relation of no selection.
 
+## Main definitions
+
+* `Conditional.selectionImp`: the conditional of a family of selections.
+
 ## Main results
 
-* `Conditional.strictImp_eq_ofDomain`, `Conditional.closestImp_eq_ofDomain`,
-  `Conditional.orderingImp_eq_ofDomain`: three conditionals as quantification over a selection.
+* `Conditional.strictImp_eq_selectionImp`, `Conditional.closestImp_eq_selectionImp`,
+  `Conditional.orderingImp_eq_selectionImp`: three conditionals as conditionals of selections.
 * `Conditional.not_exists_select_subset_iff_variablyStrictImp`: on the integers the variably
   strict conditional is the consequence relation of no selection.
 
 ## References
 
+* [stalnaker-1968]
 * [lewis-1973b]
 * [kratzer-1981]
 -/
@@ -31,22 +36,31 @@ namespace Conditional
 
 open Nonmonotonic Set
 
-variable {I W : Type*}
+variable {I W : Type*} {D : I → Selection W} {p q : Set W} {i : I}
 
-/-- The strict conditional quantifies over the selection of the accessible worlds. -/
-theorem strictImp_eq_ofDomain (access : I → Set W) :
-    strictImp access = ofDomain fun i ↦ (Selection.restrict (access i)).select := rfl
+/-- The conditional of a family of selections, true at `i` when `q` holds at every world that
+the selection at `i` selects from `p`. With one world selected it is the conditional of
+[stalnaker-1968]. -/
+def selectionImp (D : I → Selection W) : Set W → Set W → Set I :=
+  ofDomain fun i ↦ (D i).select
 
-/-- The conditional of the closest antecedent-worlds quantifies over the selection of the minimal
-worlds. -/
-theorem closestImp_eq_ofDomain (ord : W → Preorder W) :
-    closestImp ord = ofDomain fun w ↦ (Selection.minimals (ord w)).select := rfl
+@[simp]
+theorem mem_selectionImp : i ∈ selectionImp D p q ↔ (D i).select p ⊆ q := Iff.rfl
 
-/-- The conditional over the best accessible antecedent-worlds quantifies over the selection of
-the minimal worlds within the accessible ones. -/
-theorem orderingImp_eq_ofDomain (access : I → Set W) (ord : I → Preorder W) :
+/-- The strict conditional is the conditional of the selection of the accessible worlds. -/
+theorem strictImp_eq_selectionImp (access : I → Set W) :
+    strictImp access = selectionImp fun i ↦ Selection.restrict (access i) := rfl
+
+/-- The conditional of the closest antecedent-worlds is the conditional of the selection of the
+minimal worlds. -/
+theorem closestImp_eq_selectionImp (ord : W → Preorder W) :
+    closestImp ord = selectionImp fun w ↦ Selection.minimals (ord w) := rfl
+
+/-- The conditional over the best accessible antecedent-worlds is the conditional of the
+selection of the minimal worlds within the accessible ones. -/
+theorem orderingImp_eq_selectionImp (access : I → Set W) (ord : I → Preorder W) :
     orderingImp access ord =
-      ofDomain fun i ↦ ((Selection.minimals (ord i)).comp (Selection.restrict (access i))).select :=
+      selectionImp fun i ↦ (Selection.minimals (ord i)).comp (Selection.restrict (access i)) :=
   rfl
 
 private theorem notMem_variablyStrictImp_empty :
