@@ -1,7 +1,7 @@
 module
 
 public import Studies.CremersWilcoxSpector2023
-public import Studies.Spector2017
+public import Linglib.Logic.Aristotelian.Triangle
 public import Linglib.Logic.Trivalent.Deployment
 public import Linglib.Logic.Propositional.Trivalent
 public import Linglib.Semantics.Exhaustification.Presuppositional
@@ -42,7 +42,8 @@ all*.
   the least literal-listener mass over the parses, to the power of the rationality, times the cost
   weight (`speaker_eq_ofWeights`). The speaker takes any finite family of parses; the model's
   parses are the readings of the `pex` meaning at the two designation standards.
-* The worlds are those of `Spector2017`, no marble, some but not all, or all of them sank. *Some* is
+* The worlds are the vertices of the triangle of opposition, no marble, some but not all, or all of
+  them sank, and the literal meanings of the quantifiers are corners of the square. *Some* is
   exhaustified against *all* and *not all* against *no*; the other messages have no other
   alternatives.
 * Priors, rationality and costs are arguments, of which the paper's tables are instances.
@@ -391,7 +392,11 @@ private theorem neg_log_sub_lt_iff {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 section Model
 
-open Spector2017 (World)
+open Aristotelian (Triangle)
+open Aristotelian.Triangle (corners)
+
+scoped instance : MeasurableSpace Triangle := ⊤
+scoped instance : DiscreteMeasurableSpace Triangle := ⟨fun _ ↦ trivial⟩
 
 /-- The messages: *some*, *all*, *some but not all*, *not all*, *no* and silence. -/
 inductive Message
@@ -401,23 +406,24 @@ inductive Message
 instance : MeasurableSpace Message := ⊤
 instance : DiscreteMeasurableSpace Message := ⟨fun _ ↦ trivial⟩
 
-/-- The literal meanings. -/
-def literal : Message → Set World
-  | .some => {w | w ≠ .none}
-  | .all => {.all}
-  | .someButNotAll => {.justSome}
-  | .notAll => {w | w ≠ .all}
-  | .no => {.none}
+/-- The literal meanings: *some but not all* holds at the middle vertex, and the other
+quantifiers denote the corners of the square. -/
+def literal : Message → Set Triangle
+  | .some => corners.I
+  | .all => corners.A
+  | .someButNotAll => {.someNotAll}
+  | .notAll => corners.O
+  | .no => corners.E
   | .null => .univ
 
 /-- *Some* is exhaustified against *all* and *not all* against *no*. -/
-def alternatives : Message → Set (Set World)
+def alternatives : Message → Set (Set Triangle)
   | .some => {literal .some, literal .all}
   | .notAll => {literal .notAll, literal .no}
   | σ => {literal σ}
 
 /-- The `pex` meaning of a message. -/
-noncomputable def meaning (σ : Message) : World → Trivalent :=
+noncomputable def meaning (σ : Message) : Triangle → Trivalent :=
   pex (alternatives σ) (literal σ)
 
 theorem readings_lp_meaning (σ : Message) : readings meaning .lp σ = literal σ :=
@@ -428,24 +434,28 @@ private theorem exhIE_singleton {σ : Message} (h : alternatives σ = {literal �
   rw [h]
   exact exhIE_eq_self_of_forall _ _ fun a ha _ ↦ (Set.mem_singleton_iff.1 ha).ge
 
-theorem meaning_eq_true_iff {σ : Message} {w : World} :
+theorem meaning_eq_true_iff {σ : Message} {w : Triangle} :
     meaning σ w = .true ↔ w ∈ exhᴵᴱ (alternatives σ) (literal σ) :=
   pex_eq_true_iff
 
-theorem meaning_some_eq_true_iff {w : World} : meaning .some w = .true ↔ w = .justSome := by
+theorem meaning_some_eq_true_iff {w : Triangle} :
+    meaning .some w = .true ↔ w = .someNotAll := by
   rw [meaning_eq_true_iff]
   change w ∈ exhᴵᴱ {literal .some, literal .all} (literal .some) ↔ _
-  rw [exhIE_pair_sdiff (φ := literal .some) (d := literal .all) ⟨.justSome, by simp [literal]⟩]
-  cases w <;> simp [literal]
+  rw [exhIE_pair_sdiff (φ := literal .some) (d := literal .all)
+    ⟨.someNotAll, by simp [literal, Triangle.corners]⟩]
+  cases w <;> simp [literal, Triangle.corners]
 
-theorem meaning_notAll_eq_true_iff {w : World} : meaning .notAll w = .true ↔ w = .justSome := by
+theorem meaning_notAll_eq_true_iff {w : Triangle} :
+    meaning .notAll w = .true ↔ w = .someNotAll := by
   rw [meaning_eq_true_iff]
   change w ∈ exhᴵᴱ {literal .notAll, literal .no} (literal .notAll) ↔ _
-  rw [exhIE_pair_sdiff (φ := literal .notAll) (d := literal .no) ⟨.justSome, by simp [literal]⟩]
-  cases w <;> simp [literal]
+  rw [exhIE_pair_sdiff (φ := literal .notAll) (d := literal .no)
+    ⟨.someNotAll, by simp [literal, Triangle.corners]⟩]
+  cases w <;> simp [literal, Triangle.corners]
 
-theorem meaning_someButNotAll_eq_true_iff {w : World} :
-    meaning .someButNotAll w = .true ↔ w = .justSome := by
+theorem meaning_someButNotAll_eq_true_iff {w : Triangle} :
+    meaning .someButNotAll w = .true ↔ w = .someNotAll := by
   rw [meaning_eq_true_iff, exhIE_singleton rfl]
   simp [literal]
 
@@ -454,7 +464,7 @@ theorem readings_null (d : Trivalent.Designation) : readings meaning d .null = .
     (meaning_eq_true_iff.2 (by rw [exhIE_singleton rfl]; trivial))) d
 
 /-- Three students: two solved every problem, one some but not all. -/
-def solved : Fin 3 → World := ![.all, .all, .justSome]
+def solved : Fin 3 → Triangle := ![.all, .all, .someNotAll]
 
 /-- *Exactly two students solved some of the problems*, *some* read by `pex`, is false on both
 parses (one student solved some but not all, three solved some), so false by Truth on all parses,
@@ -471,7 +481,7 @@ theorem exactlyTwo_parses_false_entitywise_undefined (g : ℕ → Fin 3) :
     fin_cases x <;> simp [solved]
   have hlp (x : Fin 3) : .undefined ≤ meaning .some (solved x) := by
     rw [Trivalent.undefined_le_iff_ne_false, Ne, meaning, pex_eq_false_iff]
-    fin_cases x <;> simp [solved, literal]
+    fin_cases x <;> simp [solved, literal, Triangle.corners]
   refine ⟨Trivalent.supervaluationOn_eq_false_iff.2 ⟨Set.range_nonempty _, ?_⟩,
     Trivalent.supervaluationOn_eq_undefined_iff.2 ⟨⟨_, ⟨![.lp, .k3, .k3], rfl⟩, ?_⟩,
       ⟨_, ⟨fun _ ↦ .k3, rfl⟩, ?_⟩⟩⟩
@@ -483,15 +493,15 @@ theorem exactlyTwo_parses_false_entitywise_undefined (g : ℕ → Fin 3) :
   · simp [hk3]
 
 -- (22)
-theorem not_some_eq_true_iff (w : World) :
+theorem not_some_eq_true_iff (w : Triangle) :
     Propositional.Formula.eval .strongKleene (meaning · w) (.neg (.atom .some)) = .true ↔
       w = .none := by
-  simp [meaning, pex_eq_false_iff, literal]
+  cases w <;> simp [meaning, pex_eq_false_iff, literal, Triangle.corners]
 
-variable {μ : Measure World} [IsFiniteMeasure μ] {α : ℝ} {C : Message → ℝ}
+variable {μ : Measure Triangle} [IsFiniteMeasure μ] {α : ℝ} {C : Message → ℝ}
 
-private theorem measureReal_literal_pos {σ : Message} (h : World.justSome ∈ literal σ)
-    (hsome : μ {.justSome} ≠ 0) : 0 < μ.real (literal σ) :=
+private theorem measureReal_literal_pos {σ : Message} (h : Triangle.someNotAll ∈ literal σ)
+    (hsome : μ {.someNotAll} ≠ 0) : 0 < μ.real (literal σ) :=
   ENNReal.toReal_pos (fun h0 ↦ hsome (measure_mono_null (Set.singleton_subset_iff.2 h) h0))
     (measure_ne_top _ _)
 
@@ -500,53 +510,56 @@ private theorem measureReal_literal_pos {σ : Message} (h : World.justSome ∈ l
 the literal meaning of the other: in the marbles context some but not all is improbable next to
 both none and all, so she says *some but not all* (§6), while *some*, read by `pex`, is informative
 after accommodation, false where no marble sank (§2). -/
-theorem judgments_11 (hα : 0 < α) (hsome : μ {.justSome} ≠ 0) (hnone : μ {.none} ≠ 0) :
+theorem judgments_11 (hα : 0 < α) (hsome : μ {.someNotAll} ≠ 0) (hnone : μ {.none} ≠ 0) :
     Examples.ex_11a.judgment = .unacceptable ∧ Examples.ex_11b.judgment = .acceptable ∧
-      ((speaker μ α C (readings meaning) .justSome).real {.some} <
-          (speaker μ α C (readings meaning) .justSome).real {.someButNotAll} ↔
-        μ.real {.justSome} * Real.exp (C .someButNotAll - C .some) < μ.real (literal .some)) ∧
-      ((speaker μ α C (readings meaning) .justSome).real {.notAll} <
-          (speaker μ α C (readings meaning) .justSome).real {.someButNotAll} ↔
-        μ.real {.justSome} * Real.exp (C .someButNotAll - C .notAll) <
+      ((speaker μ α C (readings meaning) .someNotAll).real {.some} <
+          (speaker μ α C (readings meaning) .someNotAll).real {.someButNotAll} ↔
+        μ.real {.someNotAll} * Real.exp (C .someButNotAll - C .some) < μ.real (literal .some)) ∧
+      ((speaker μ α C (readings meaning) .someNotAll).real {.notAll} <
+          (speaker μ α C (readings meaning) .someNotAll).real {.someButNotAll} ↔
+        μ.real {.someNotAll} * Real.exp (C .someButNotAll - C .notAll) <
           μ.real (literal .notAll)) ∧
       ({w | μ {w} ≠ 0} ∩ Trivalent.negExt (meaning .some)).Nonempty := by
-  have hjs : 0 < μ.real {World.justSome} := ENNReal.toReal_pos hsome (measure_ne_top _ _)
-  refine ⟨rfl, rfl, ?_, ?_, ⟨.none, hnone, pex_eq_false_iff.2 (by simp [literal])⟩⟩
+  have hjs : 0 < μ.real {Triangle.someNotAll} := ENNReal.toReal_pos hsome (measure_ne_top _ _)
+  refine ⟨rfl, rfl, ?_, ?_,
+    ⟨.none, hnone, pex_eq_false_iff.2 (by simp [literal, Triangle.corners])⟩⟩
   · rw [speaker_readings_real_lt_iff hα hsome (meaning_some_eq_true_iff.2 rfl)
       (meaning_someButNotAll_eq_true_iff.2 rfl), readings_lp_meaning, readings_lp_meaning]
-    exact neg_log_sub_lt_iff hjs (measureReal_literal_pos (by simp [literal]) hsome)
+    exact neg_log_sub_lt_iff hjs
+      (measureReal_literal_pos (by simp [literal, Triangle.corners]) hsome)
   · rw [speaker_readings_real_lt_iff hα hsome (meaning_notAll_eq_true_iff.2 rfl)
       (meaning_someButNotAll_eq_true_iff.2 rfl), readings_lp_meaning, readings_lp_meaning]
-    exact neg_log_sub_lt_iff hjs (measureReal_literal_pos (by simp [literal]) hsome)
+    exact neg_log_sub_lt_iff hjs
+      (measureReal_literal_pos (by simp [literal, Triangle.corners]) hsome)
 
 -- (14a), §1.2, §3 [wehbe-doron-2025]
-theorem judgments_14 [IsProbabilityMeasure μ] (hα : 0 < α) (hsome : μ {.justSome} ≠ 0)
+theorem judgments_14 [IsProbabilityMeasure μ] (hα : 0 < α) (hsome : μ {.someNotAll} ≠ 0)
     (hCnull : C .null = 0) :
     Examples.ex_14a.judgment = .unacceptable ∧
-      ((speaker μ α C (readings meaning) .justSome).real {.some} <
-          (speaker μ α C (readings meaning) .justSome).real {.null} ↔
+      ((speaker μ α C (readings meaning) .someNotAll).real {.some} <
+          (speaker μ α C (readings meaning) .someNotAll).real {.null} ↔
         Real.exp (-C .some) < 1 - μ.real {.none}) ∧
       (μ {.none} = 0 → Disjoint {w | μ {w} ≠ 0} (Trivalent.negExt (meaning .some))) := by
   refine ⟨rfl, ?_, fun hnone ↦ Set.disjoint_left.2 fun w hw hf ↦ ?_⟩
-  · have hlit : literal .some = {World.none}ᶜ := by
-      ext w; cases w <;> simp [literal]
+  · have hlit : literal .some = {Triangle.none}ᶜ := by
+      ext w; cases w <;> simp [literal, Triangle.corners]
     rw [speaker_real_lt_null_iff readings_null hCnull hα hsome
       (forall_mem_readings_iff.2 (meaning_some_eq_true_iff.2 rfl)), iSup_measure_readings,
       readings_lp_meaning, hlit, ← measureReal_def,
       probReal_compl_eq_one_sub (measurableSet_singleton _)]
-  · cases w <;> simp_all [meaning, pex_eq_false_iff, literal]
+  · cases w <;> simp_all [meaning, pex_eq_false_iff, literal, Triangle.corners]
 
 -- (15), (14)
-theorem judgments_15 (hα : 0 < α) (hsome : μ {.justSome} ≠ 0) :
+theorem judgments_15 (hα : 0 < α) (hsome : μ {.someNotAll} ≠ 0) :
     Examples.ex_15a.judgment = .unacceptable ∧ Examples.ex_15c.judgment = .acceptable ∧
-      ((speaker μ α C (readings meaning) .justSome).real {.some} <
-          (speaker μ α C (readings meaning) .justSome).real {.notAll} ↔
+      ((speaker μ α C (readings meaning) .someNotAll).real {.some} <
+          (speaker μ α C (readings meaning) .someNotAll).real {.notAll} ↔
         μ.real (literal .notAll) * Real.exp (C .notAll - C .some) < μ.real (literal .some)) := by
   refine ⟨rfl, rfl, ?_⟩
   rw [speaker_readings_real_lt_iff hα hsome (meaning_some_eq_true_iff.2 rfl)
     (meaning_notAll_eq_true_iff.2 rfl), readings_lp_meaning, readings_lp_meaning]
-  exact neg_log_sub_lt_iff (measureReal_literal_pos (by simp [literal]) hsome)
-    (measureReal_literal_pos (by simp [literal]) hsome)
+  exact neg_log_sub_lt_iff (measureReal_literal_pos (by simp [literal, Triangle.corners]) hsome)
+    (measureReal_literal_pos (by simp [literal, Triangle.corners]) hsome)
 
 end Model
 
