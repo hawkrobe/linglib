@@ -5,6 +5,7 @@ public import Linglib.Syntax.Category.Verb.Diathesis.Denotation
 public import Linglib.Semantics.Modality.Necessity
 public import Linglib.Semantics.Modality.QuantificationalForce
 public import Linglib.Languages.English.Verbs.Inventory
+public import Linglib.Data.Examples.Chierchia1984
 public import Linglib.Syntax.Voice.Apply
 public import Mathlib.Data.PFun
 
@@ -31,27 +32,24 @@ We define `ControlPrinciple α θ q N` as
 `w ∈ α P x ↔ ∃ e ∈ θ x, w ∈ q.claim (N x) (P e)`.
 
 So `α P x` holds at `w` exactly when the controller exists and has the property `P` as a
-necessity, or as a possibility, at `w`. Equivalently, `α = atRole θ fun φ x ↦ q.claim (N x) φ`
-(`controlPrinciple_iff`).
+necessity, or as a possibility, at `w`. Equivalently, `α = atRole θ fun φ x ↦ q.claim (N x) φ`.
 
-We show that a relation obeying the principle holds only of arguments that include a controller
-(`ControlPrinciple.mem_dom`). It is controlled at `θ` (`ControlPrinciple.isControlledAt`). It is
-raising at a position over what `N` reads of the arguments
-(`ControlPrinciple.isRaisingAt`).
+We show that a relation obeying the principle holds only of arguments that include a controller.
+It is controlled at `θ`, and it is raising at a position over what `N` reads of the arguments.
 
 Two results concern the force. Suppose `α` and `β` obey the principle with dual forces and the
 same role and necessities, as *force* and *allow* do. Then `(α P x)ᶜ = β (fun e ↦ (P e)ᶜ) x`
-whenever a controller exists (`ControlPrinciple.compl_eq_dual`). Suppose `α` obeys the principle
-with necessity over a conversational background. Then `α P x ⊆ P e` for all `P` exactly when the
-background is realistic (`ControlPrinciple.subset_iff_isRealistic`).
+whenever a controller exists. Suppose `α` obeys the principle with necessity over a
+conversational background. Then `α P x ⊆ P e` for all `P` exactly when the background is
+realistic.
 
 Passive and detransitivization remove an argument of a relation and existentially quantify it.
 We write the result as `mapArgs σ α`, where `σ` forgets the removed argument. We show that if
-`mapArgs σ α` obeys the principle with a role that is nowhere defined, then `α = ⊥`
-(`ControlPrinciple.eq_bot_of_mapArgs`). So a verb whose subject controls has no passive, and a
-verb whose object controls has no intransitive use. If only `α` obeys the principle, then
-`mapArgs σ α P y` holds exactly when some value of the removed argument is a controller with the
-property (`ControlPrinciple.mem_mapArgs_iff`). This is the case of *it was decided to leave*.
+`mapArgs σ α` obeys the principle with a role that is nowhere defined, then `α = ⊥`. So a verb
+whose subject controls has no passive, and a verb whose object controls has no intransitive use.
+If only `α` obeys the principle, then `mapArgs σ α P y` holds exactly when some value of the
+removed argument is a controller with the property. This is the case of *it was decided to
+leave*.
 The source states the principle in two versions, one required of a verb and of its passive and
 other transforms, and one required of the verb only, and takes the choice between them to
 separate obligatory control from the control of verbs like *decide*. The two results are the two
@@ -59,20 +57,30 @@ versions.
 
 For a diathesis `d` of a verb with relation `R`, the hypothesis of the first result is computed.
 If `d` leaves participant `i` at no slot and `d.denote R` obeys the principle with the role of
-`i`, then `R = ⊥` (`ControlPrinciple.eq_bot_of_denote`). We define `closedPassive d` as the short
-passive of `d` with the participants at unexpressed positions unlinked. For every diathesis of an
-English verb whose controller is not its object, `closedPassive d` leaves the controller at no
-slot, so the result applies (`eq_bot_of_passive`).
+`i`, then `R = ⊥`. We define `closedPassive d` as the short passive of `d` with the participants
+at unexpressed positions unlinked. For every diathesis of an English verb whose controller is not
+its object, `closedPassive d` leaves the controller at no slot, so the result applies.
 
 In the other direction, if `R` obeys the principle with a participant as controller and `d` puts
 that participant at a slot, then `d.denote R` obeys it with the entity at that slot as
-controller, provided the necessities are the same at related tuples (`ControlPrinciple.denote`).
-For every diathesis of an English verb whose controller is its object, `closedPassive d` keeps
-the controller at a slot, so this applies (`controlPrinciple_passive`).
+controller, provided the necessities are the same at related tuples. For every diathesis of an
+English verb whose controller is its object, `closedPassive d` keeps the controller at a slot, so
+this applies.
 
 We also show that in the entries of the English verbs, a participant that controls in one
 diathesis controls in every diathesis of that verb with a nonfinite clausal complement, except in
-a raising diathesis such as that of *begin* (`controller_eq_or_isRaising`).
+a raising diathesis such as that of *begin*.
+
+The source's judgments on passives and on verbs with an argument left unexpressed are the rows
+of its data. We define `closedDetransitive d` as `d` with its object left implicit and unlinked.
+A row is modelled when its predicate has an English entry with a nonfinite control diathesis to
+which the row's construction applies, and the source assigns the row control. On those rows a
+sentence is out exactly when its construction leaves the controller at no slot and the source
+assigns it obligatory control: the passives of *try* and *promise* and the intransitive use of
+*persuade* are out, the intransitive use of *promise* is not. Whether the controller is left at no
+slot does not determine the judgment by itself: the passives of *try* and *decide* both leave it
+at no slot, and only the first is out. That is the source's division between obligatory and
+semi-obligatory control.
 
 ## Implementation notes
 
@@ -94,8 +102,10 @@ a raising diathesis such as that of *begin* (`controller_eq_or_isRaising`).
   The entries of the English control verbs record no entailment profiles to read a role from.
 * The source defines a role for arguments that have no thematic role, and uses it to relate
   expletive subjects to referential opacity. This is not formalized.
-* The source's judgments on passives and intransitives of control verbs are not entered as
-  examples.
+* The rows with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend* and *tough* are not
+  modelled: the English inventory has no entry for them with a control frame. Nor are the rows
+  with *teach* and an infinitive, or *paint* and a resultative adjective, whose entries record
+  no such frame.
 * `closedPassive` is the short passive. The long passive, with the agent in an adpositional
   phrase, is not formalized.
 
@@ -154,8 +164,6 @@ theorem isRaisingAt {Z : Type*} {c : X → E} {π : X → Z} {N : Z → W → Fi
 
 /-! ### Modal frames -/
 
-/-- Relations that obey the principle with dual forces, as *force* and *allow* do, are
-complements of each other at the negated property, when a controller exists. -/
 theorem compl_eq_dual (h : ControlPrinciple α θ q N) (h' : ControlPrinciple β θ q.dual N)
     (hx : x ∈ θ.Dom) (P : E → Set W) : (α P x)ᶜ = β (fun e ↦ (P e)ᶜ) x := by
   obtain ⟨e, he⟩ := Part.dom_iff_mem.1 hx
@@ -290,6 +298,11 @@ The implicit agent is then at no slot. -/
 def closedPassive (d : Diathesis n) : Diathesis n :=
   ((Voice.passive d.toArgumentFrame).apply d).restrict fun p ↦ p.IsExpressed
 
+/-- The diathesis with its object left implicit and the participants at unexpressed positions
+unlinked: the source's detransitivization. -/
+def closedDetransitive (d : Diathesis n) : Diathesis n :=
+  ((Voice.leaveImplicit d.toArgumentFrame 0).apply d).restrict fun p ↦ p.IsExpressed
+
 -- (11), (87)
 theorem links_closedPassive : ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses, ∀ i ∈ d.controller,
     d.controllerRole ≠ some .P →
@@ -325,6 +338,57 @@ theorem controlPrinciple_passive [Nonempty E] {v : English.Verbs.Verb} (hv : v �
       (fun y ↦ (((closedPassive d).links.get i).map y : Part E)) q N :=
   let ⟨_, hs⟩ := Option.isSome_iff_exists.1 (isSome_links_closedPassive v hv d hd i hi hP)
   h.denote hs hN
+
+/-! ### The judgments -/
+
+/-- The diathesis that a construction of the data derives from `d`, when it applies. Leaving an
+argument unexpressed applies to a diathesis with an object. -/
+def derive : Examples.Construction → Diathesis n → Option (Diathesis n)
+  | .full, d => some d
+  | .passive, d => some (closedPassive d)
+  | .omitted, d =>
+    if d.toArgumentFrame.complements.head? = some .nominal then some (closedDetransitive d)
+    else none
+
+/-- A row is modelled when the source assigns it control and its predicate has an entry with a
+nonfinite control diathesis to which its construction applies. -/
+def Modelled (e : Datum) : Prop :=
+  (∃ k ∈ Examples.control e, k ≠ .none) ∧ ∃ c ∈ Examples.construction e,
+    ∃ s ∈ e.feature? "predicate", ∃ v ∈ Verb.find? (verbs.map (·.toVerb)) s,
+      ∃ d ∈ v.valency.diatheses, ∃ _i ∈ d.controller, d.HasClausal ∧ ¬ d.HasFinite ∧
+        (derive c d).isSome
+
+/-- The construction of a row leaves the controller at no slot in every nonfinite control
+diathesis of its predicate. -/
+def DropsController (e : Datum) : Prop :=
+  ∀ c ∈ Examples.construction e, ∀ s ∈ e.feature? "predicate",
+    ∀ v ∈ Verb.find? (verbs.map (·.toVerb)) s, ∀ d ∈ v.valency.diatheses, ∀ i ∈ d.controller,
+      d.HasClausal → ¬ d.HasFinite → ∀ d' ∈ derive c d, d'.links.get i = none
+
+instance : DecidablePred Modelled := fun _ ↦ by unfold Modelled; infer_instance
+
+instance : DecidablePred DropsController := fun _ ↦ by unfold DropsController; infer_instance
+
+/-- (10), (11), (13), (14), (22): on the modelled rows, a sentence is out exactly when its
+construction leaves the controller at no slot and the source assigns it obligatory control. -/
+theorem ungrammatical_iff : ∀ e ∈ Examples.all, Modelled e →
+    (e.judgment = .ungrammatical ↔ DropsController e ∧ Examples.control e = some .obligatory) := by
+  decide +kernel
+
+-- (13b), (14b)
+example : Modelled Examples.ex_13b ∧ ¬ DropsController Examples.ex_13b ∧
+    Modelled Examples.ex_14b ∧ DropsController Examples.ex_14b := by
+  decide +kernel
+
+-- (10a), (22a)
+theorem not_factorsThrough_dropsController :
+    ¬ ∃ f : Prop → Prop, ∀ e ∈ Examples.all, Modelled e →
+      (f (DropsController e) ↔ e.judgment = .ungrammatical) := fun ⟨f, hf⟩ ↦ by
+  have h₁ := hf Examples.ex_10a (by simp [Examples.all]) (by decide +kernel)
+  have h₂ := hf Examples.ex_22a (by simp [Examples.all]) (by decide +kernel)
+  rw [eq_true (show DropsController Examples.ex_10a by decide +kernel)] at h₁
+  rw [eq_true (show DropsController Examples.ex_22a by decide +kernel)] at h₂
+  exact absurd (h₂.1 (h₁.2 rfl)) (by decide)
 
 end Passive
 
