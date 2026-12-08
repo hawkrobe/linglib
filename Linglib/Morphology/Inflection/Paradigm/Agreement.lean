@@ -35,6 +35,8 @@ depend on the order of the entries wherever the cells a bundle extends include a
 
 * `Agreement.Paradigm`: a table of cells and exponents.
 * `Agreement.Paradigm.realize`: the exponent of the most specific cell a bundle extends.
+* `Agreement.Paradigm.words`, `Agreement.Paradigm.finiteWords`: the tokens of a paradigm of
+  forms.
 
 ## Main statements
 
@@ -78,6 +80,11 @@ def realize (p : Paradigm Exp) (x : Features) : Option Exp :=
 `f` beside the agreement features of its cell. -/
 def words (p : Paradigm String) (cat : UD.UPOS) (f : Word.Features) : List Word :=
   p.map fun c ↦ { form := c.2, cat, features := f.withAgreement c.1 }
+
+/-- The finite tokens of a paradigm of forms in a mood and a tense. -/
+def finiteWords (p : Paradigm String) (cat : UD.UPOS) (mood : UD.Mood) (tense : UD.Tense) :
+    List Word :=
+  p.words cat (.of (verbForm := some .Fin) (mood := some mood) (tense := some tense))
 
 /-- The cells of the paradigm, in the order of its entries. -/
 def cells (p : Paradigm Exp) : List Features := p.map (·.1)
