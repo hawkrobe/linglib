@@ -17,8 +17,6 @@ identically distributed sequences, and its directing random measure has that Dir
 
 ## Main definitions
 
-* `Convexity.StdSimplex.toProbabilityMeasure t`: a probability vector on a finite type, as a
-  probability measure.
 * `ProbabilityTheory.polyaUrnProcess hθ`: the law of the whole sequence of draws.
 
 ## Main results
@@ -44,23 +42,7 @@ open MeasureTheory ProbabilityTheory Convexity
 namespace ProbabilityTheory
 
 variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
-
-/-- A probability vector on a finite type, as a probability measure. -/
-noncomputable def _root_.Convexity.StdSimplex.toProbabilityMeasure (t : StdSimplex ℝ α) :
-    ProbabilityMeasure α :=
-  ⟨∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a,
-    Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac (fun a ↦ t.nonneg a)
-      t.total_of_fintype⟩
-
-omit [MeasurableSingletonClass α] in
-/-- The probability measure of a probability vector depends measurably on the vector. -/
-theorem measurable_toProbabilityMeasure :
-    Measurable (StdSimplex.toProbabilityMeasure (α := α)) := by
-  refine Measurable.subtype_mk (Measure.measurable_of_measurable_coe _ fun s _ ↦ ?_)
-  simp only [_root_.sum_apply, _root_.smul_apply, smul_eq_mul]
-  fun_prop
-
-variable [DecidableEq α] [Nonempty α] {θ : α → ℝ}
+  [DecidableEq α] [Nonempty α] {θ : α → ℝ}
 
 /-- The law of the whole sequence of draws of the Pólya urn. -/
 noncomputable def polyaUrnProcess (hθ : ∀ i, 0 < θ i) : Measure (ℕ → α) :=
@@ -91,14 +73,8 @@ theorem polyaUrnProcess_eq_iid_comp (hθ : ∀ i, 0 < θ i) :
       Kernel.iid ℕ α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
   have := isProbabilityMeasure_dirichlet hθ
   refine ext_of_map_fin fun n ↦ ?_
-  have hf : Measurable fun (x : ℕ → α) (i : Fin n) ↦ x i := by fun_prop
-  rw [polyaUrnProcess_map_restrict, polyaUrn_eq_bind_dirichlet hθ, Measure.map_comp _ _ hf,
-    Measure.bind_map measurable_toProbabilityMeasure.aemeasurable
-      (Kernel.measurable _).aemeasurable]
-  congr 1
-  funext t
-  rw [Kernel.map_apply _ hf, Kernel.iid_apply, infinitePi_map_fin]
-  rfl
+  rw [polyaUrnProcess_map_restrict, polyaUrn_eq_iid_comp hθ, Measure.map_comp _ _ (by fun_prop),
+    Kernel.iid_map_fin]
 
 /-- The draws of the Pólya urn are exchangeable. -/
 theorem exchangeable_polyaUrnProcess (hθ : ∀ i, 0 < θ i) :

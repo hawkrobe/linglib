@@ -5,10 +5,10 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.MeasureTheory.Constructions.Pi
+public import Linglib.Core.MeasureTheory.Constructions.StdSimplex
 public import Linglib.Core.Probability.Distributions.Beta
 public import Linglib.Core.Probability.Combinatorics.PolyaUrn
-public import Mathlib.Geometry.Convex.ConvexSpace.Topology
+public import Linglib.Core.Probability.Exchangeable.Basic
 
 /-!
 # The Dirichlet distribution
@@ -31,13 +31,12 @@ of independent draws.
   measure.
 * `ProbabilityTheory.polyaUrn_singleton_eq_lintegral_dirichlet`: the probability that the Pólya
   urn draws a sequence, as a Dirichlet integral.
-* `ProbabilityTheory.polyaUrn_eq_bind_dirichlet`: the law of the draws of the Pólya urn is a
+* `ProbabilityTheory.polyaUrn_eq_iid_comp`: the law of the draws of the Pólya urn is a
   Dirichlet mixture of the laws of independent draws.
 
 ## Implementation notes
 
-The standard simplex carries the Borel σ-algebra of its topology, which for finite `ι` is induced
-by the embedding of the weights into `ι → ℝ`. The distribution is built on `Fin n → ℝ` by
+The distribution is built on `Fin n → ℝ` by
 stick-breaking: the first coordinate is beta-distributed with parameters `θ 0` and the sum of the
 other parameters, and the other coordinates are `1 - p 0` times an independent Dirichlet vector
 with the other parameters. It lives on the probability vectors, and is pulled back to the simplex
@@ -51,30 +50,6 @@ along an enumeration `Fintype.equivFin ι`, on which the moments do not depend.
 @[expose] public section
 
 open MeasureTheory Finset
-
-namespace Convexity.StdSimplex
-
-theorem exists_weights_eq_iff {R X : Type*} [PartialOrder R] [Semiring R] [Fintype X]
-    {f : X → R} : (∃ t : StdSimplex R X, ⇑t.weights = f) ↔ (∀ i, 0 ≤ f i) ∧ ∑ i, f i = 1 := by
-  simpa using Set.ext_iff.1 (range_toFun_comp_weights (R := R) (X := X)) f
-
-/-! ### The Borel σ-algebra on the standard simplex -/
-
-noncomputable instance instMeasurableSpace {M : Type*} : MeasurableSpace (StdSimplex ℝ M) :=
-  borel _
-
-instance {M : Type*} : BorelSpace (StdSimplex ℝ M) := ⟨rfl⟩
-
-theorem measurableEmbedding_weights (M : Type*) [Finite M] :
-    MeasurableEmbedding fun t : StdSimplex ℝ M ↦ ⇑t.weights :=
-  (isClosedEmbedding_toFun_comp_weights ℝ M).measurableEmbedding
-
-@[fun_prop]
-theorem measurable_weights_apply {M : Type*} (m : M) :
-    Measurable fun t : StdSimplex ℝ M ↦ t.weights m :=
-  (continuous_weights_apply ℝ m).measurable
-
-end Convexity.StdSimplex
 
 namespace ProbabilityTheory
 
@@ -224,53 +199,23 @@ theorem polyaUrn_singleton_eq_lintegral_dirichlet {α : Type*} [DecidableEq α] 
 section Mixture
 
 variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
-
-instance (t : StdSimplex ℝ α) :
-    IsFiniteMeasure (∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a) :=
-  ⟨by simp [ENNReal.sum_lt_top]⟩
-
-/-- Independent draws from a probability vector give a sequence the product of the weights of
-its terms. -/
-theorem pi_sum_weights_smul_dirac_singleton (t : StdSimplex ℝ α) {n : ℕ} (s : Fin n → α) :
-    (Measure.pi fun _ : Fin n ↦ ∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a) {s} =
-      ∏ i, ENNReal.ofReal (t.weights (s i)) := by
-  rw [← Set.univ_pi_singleton, Measure.pi_pi]
-  simp only [Measure.finsetSum_smul_dirac_singleton]
-
-/-- The law of `n` independent draws from a probability vector depends measurably on the
-vector. -/
-theorem measurable_pi_sum_weights_smul_dirac (n : ℕ) :
-    Measurable fun t : StdSimplex ℝ α ↦
-      Measure.pi fun _ : Fin n ↦ ∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a := by
-  refine Measure.measurable_of_measurable_coe _ fun S _ ↦ ?_
-  have hS : (S.toFinite.toFinset : Set (Fin n → α)) = S := S.toFinite.coe_toFinset
-  generalize S.toFinite.toFinset = F at hS
-  have (t : StdSimplex ℝ α) : (Measure.pi fun _ : Fin n ↦
-      ∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a) S =
-      ∑ s ∈ F, ∏ i, ENNReal.ofReal (t.weights (s i)) := by
-    rw [← hS, ← sum_measure_singleton]
-    exact Finset.sum_congr rfl fun s _ ↦ pi_sum_weights_smul_dirac_singleton t s
-  simp only [this]
-  fun_prop
-
-variable [DecidableEq α] [Nonempty α] {θ : α → ℝ}
+  [DecidableEq α] [Nonempty α] {θ : α → ℝ}
 
 /-- The law of the first `n` draws of the Pólya urn is the Dirichlet mixture of the laws of `n`
 independent draws from a probability vector. -/
-theorem polyaUrn_eq_bind_dirichlet (hθ : ∀ i, 0 < θ i) (n : ℕ) :
-    polyaUrn θ n = (dirichlet θ).bind fun t ↦
-      Measure.pi fun _ : Fin n ↦ ∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a := by
+theorem polyaUrn_eq_iid_comp (hθ : ∀ i, 0 < θ i) (n : ℕ) :
+    polyaUrn θ n =
+      Kernel.iid (Fin n) α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
   refine Measure.ext_of_singleton fun s ↦ ?_
   rw [polyaUrn_singleton_eq_lintegral_dirichlet hθ, Measure.bind_apply
-    (measurableSet_singleton s) (measurable_pi_sum_weights_smul_dirac n).aemeasurable]
-  exact lintegral_congr fun t ↦ (pi_sum_weights_smul_dirac_singleton t s).symm
+    (measurableSet_singleton s) (Kernel.aemeasurable _), lintegral_map
+    (Kernel.measurable_coe _ (measurableSet_singleton s)) (by fun_prop)]
+  simp
 
-/-- As a mixture of laws of independent draws, the law of the draws of the Pólya urn is
-exchangeable. -/
+/-- As a mixture of laws of independent draws, the draws of the Pólya urn are exchangeable. -/
 example (hθ : ∀ i, 0 < θ i) (n : ℕ) :
-    SMulInvariantMeasure (Equiv.Perm (Fin n))ᵈᵐᵃ (Fin n → α) (polyaUrn θ n) :=
-  polyaUrn_eq_bind_dirichlet hθ n ▸ smulInvariantMeasure_bind
-    (measurable_pi_sum_weights_smul_dirac n).aemeasurable (.of_forall fun _ ↦ inferInstance)
+    Exchangeable (fun i (s : Fin n → α) ↦ s i) (polyaUrn θ n) :=
+  exchangeable_of_map_eq_iid_comp aemeasurable_id (Measure.map_id.trans (polyaUrn_eq_iid_comp hθ n))
 
 end Mixture
 

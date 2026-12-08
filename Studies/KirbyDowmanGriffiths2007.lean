@@ -264,10 +264,10 @@ theorem exchangeable_prior [NeZero k] {α : ℝ} (hα : 0 < α) :
 
 -- under the prior a language draws the probabilities of the classes from a symmetric Dirichlet
 -- distribution and then gives each meaning its class independently
-theorem prior_eq_bind_dirichlet [NeZero k] {α : ℝ} (hα : 0 < α) :
-    prior (n := n) (k := k) α = (dirichlet fun _ : Fin k ↦ α).bind fun t ↦
-      Measure.pi fun _ : Fin n ↦ ∑ c, ENNReal.ofReal (t.weights c) • Measure.dirac c :=
-  polyaUrn_eq_bind_dirichlet (fun _ ↦ hα) n
+theorem prior_eq_iid_comp [NeZero k] {α : ℝ} (hα : 0 < α) :
+    prior (n := n) (k := k) α = Kernel.iid (Fin n) (Fin k) ∘ₘ
+      (dirichlet fun _ : Fin k ↦ α).map Convexity.StdSimplex.toProbabilityMeasure :=
+  polyaUrn_eq_iid_comp (fun _ ↦ hα) n
 
 -- the priors for every number of meanings are the first draws of one infinite sequence of classes
 theorem polyaUrnProcess_map_restrict_eq_prior [NeZero k] {α : ℝ} (hα : 0 < α) :
