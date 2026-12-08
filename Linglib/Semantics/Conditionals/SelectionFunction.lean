@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Conditionals.Selection
+public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Mathlib.Order.Extension.Linear
@@ -158,11 +158,11 @@ theorem selectionImp_selection_inter_self : selectionImp s.selection p q ∩ p =
 
 theorem selectionImp_selection_cem :
     w ∈ selectionImp s.selection p q ∨ w ∈ selectionImp s.selection p qᶜ :=
-  mem_ofDomain_or_compl s.subsingleton_select_selection
+  mem_selectionImp_or_compl s.subsingleton_select_selection
 
 theorem selectionImp_selection_or (h : w ∈ selectionImp s.selection p (q ∪ r)) :
     w ∈ selectionImp s.selection p q ∨ w ∈ selectionImp s.selection p r :=
-  mem_ofDomain_or s.subsingleton_select_selection h
+  mem_selectionImp_or s.subsingleton_select_selection h
 
 theorem selectionImp_selection_subset_materialImp :
     selectionImp s.selection p q ⊆ materialImp p q :=

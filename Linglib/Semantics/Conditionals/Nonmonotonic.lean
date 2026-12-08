@@ -23,6 +23,8 @@ induce, rational monotonicity can fail.
   of the closest worlds on a well-founded preorder.
 * `Conditional.exists_not_isRational_closestImp`: rational monotonicity fails on some preorder
   that is not total.
+* `Conditional.not_exists_select_subset_iff_variablyStrictImp`: on the integers the variably
+  strict conditional is the consequence relation of no selection.
 
 ## References
 
@@ -83,5 +85,33 @@ theorem exists_not_isRational_closestImp :
   simp only [Filter.atBotOn_eq_principal_of_wellFoundedLT, Filter.mem_principal,
     minimalFor_id] at hp
   exact hp
+
+/-! ### No selection for the variably strict conditional -/
+
+open Nonmonotonic Set in
+private theorem notMem_variablyStrictImp_empty :
+    () ∉ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ (inferInstance : Preorder ℤ)) univ ∅ :=
+  fun h ↦ by
+    rw [mem_variablyStrictImp, Filter.mem_atBotOn] at h
+    obtain ⟨v, hv, -, hvt⟩ := h 0 ⟨trivial, trivial⟩
+    exact hvt v hv le_rfl
+
+open Set in
+private theorem mem_variablyStrictImp_Iic (n : ℤ) :
+    () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ (inferInstance : Preorder ℤ)) univ (Iic n) := by
+  rw [mem_variablyStrictImp, Filter.mem_atBotOn]
+  exact fun u _ ↦ ⟨min u n, ⟨trivial, trivial⟩, min_le_left u n,
+    fun _ _ hw ↦ hw.trans (min_le_right u n)⟩
+
+open Nonmonotonic Set in
+/-- Without the Limit Assumption the variably strict conditional is the consequence relation of no
+selection: on the integers it holds of every down-ray under the trivial restrictor and not of the
+empty matrix, so the selected cases would lie in every down-ray and be none. -/
+theorem not_exists_select_subset_iff_variablyStrictImp :
+    ¬ ∃ N : Selection ℤ, ∀ R S,
+      N.select R ⊆ S ↔ () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ inferInstance) R S := by
+  rintro ⟨N, hN⟩
+  refine notMem_variablyStrictImp_empty ((hN _ _).1 fun x hx ↦ ?_)
+  exact absurd (mem_Iic.1 ((hN _ _).2 (mem_variablyStrictImp_Iic (x - 1)) hx)) (by omega)
 
 end Conditional

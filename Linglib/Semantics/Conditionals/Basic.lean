@@ -3,14 +3,15 @@ module
 public import Mathlib.Data.Set.Basic
 public import Linglib.Core.Order.WellFoundedSet
 public import Linglib.Core.Order.Filter.AtBotOn
+public import Linglib.Logic.Nonmonotonic.Selection.Basic
 public import Linglib.Logic.Modal.Definability
 
 /-!
 # Conditional operators
 
 This file defines conditional operators on propositions, taken as sets of worlds. Most theories
-of the conditional derive it from a domain of antecedent-worlds: *if p, q* is true when `q` holds
-throughout the domain that `p` picks out from the evaluation point. The theories differ in the
+of the conditional derive it from a selection of antecedent-worlds: *if p, q* is true when `q`
+holds at every world selected for `p` at the evaluation point. The theories differ in the
 domain, which is the accessible antecedent-worlds for the strict conditional and the closest
 accessible antecedent-worlds under the Limit Assumption. Lewis's variably strict conditional
 needs no such domain: *if p, q* is true when `q` holds at every accessible `p`-world from some
@@ -19,7 +20,7 @@ where the Limit Assumption holds.
 
 ## Main definitions
 
-* `ofDomain`: the conditional quantifying over a domain of antecedent-worlds.
+* `selectionImp`: the conditional of a family of selections of antecedent-worlds.
 * `materialImp`, `strictImp`: the material and strict conditionals.
 * `variablyStrictImp`: Lewis's variably strict conditional over an accessibility assignment and a
   family of preorders.
@@ -31,7 +32,8 @@ where the Limit Assumption holds.
 
 ## Main results
 
-* `ofDomain_eq_core`: the conditional over a domain is necessity along the relation of its domain.
+* `selectionImp_eq_core`: the conditional of a selection is necessity along the relation to the
+  selected worlds.
 * `variablyStrictImp_subset_orderingImp`, `mem_variablyStrictImp_iff_mem_orderingImp`: the
   variably strict conditional entails truth at the best accessible antecedent-worlds, and is it
   under the Limit Assumption.
@@ -71,6 +73,7 @@ where the Limit Assumption holds.
 
 namespace Conditional
 
+open Nonmonotonic
 open scoped Filter
 
 variable {I W : Type*} {access : I → Set W} {p p' q q' : Set W} {i : I} {w : W}
@@ -88,81 +91,92 @@ theorem mem_materialImp : w ∈ materialImp p q ↔ (w ∈ p → w ∈ q) := Iff
 theorem contraposition : materialImp p q ⊆ materialImp qᶜ pᶜ :=
   fun _ h hq hp ↦ hq (h hp)
 
-/-! ### Conditionals over a domain
+/-! ### Conditionals of a selection
 
-A theory of the conditional picks out, for an evaluation point `i` and an antecedent `p`, a domain
-of `p`-worlds, and *if p, q* is true at `i` iff `q` holds throughout it: the accessible `p`-worlds
-for the strict conditional, the closest ones for [lewis-1973b] under the Limit Assumption, the
-selected one for [stalnaker-1968], the best worlds of the modal base restricted by the antecedent
-for the restrictor analysis ([lewis-1975], [kratzer-1986]). Principles about a single antecedent are
+A theory of the conditional selects, for an evaluation point `i` and an antecedent `p`, some of
+the `p`-worlds, and *if p, q* is true at `i` iff `q` holds at each of them: the accessible
+`p`-worlds for the strict conditional, the closest ones for [lewis-1973b] under the Limit
+Assumption, the selected one for [stalnaker-1968], the best worlds of the modal base restricted
+by the antecedent for the restrictor analysis ([lewis-1975], [kratzer-1986]). Principles about a single antecedent are
 properties of its domain: consequent monotonicity and agglomeration always hold, Conditional
 Excluded Middle and distribution over a disjunctive consequent when the domain has at most one
 world, and modus ponens when an antecedent-world lies in its own domain. Principles relating
 antecedents, such as antecedent strengthening or reasoning by cases, depend on how the domain varies
 with the antecedent. -/
 
-section Domain
+section Selection
 
-variable {D : I → Set W → Set W} {r : Set W}
+variable {D : I → Selection W} {r : Set W}
 
-/-- The conditional quantifying over the domain `D i p`, true at `i` when `q` holds at every
-world of `D i p`. -/
-def ofDomain (D : I → Set W → Set W) (p q : Set W) : Set I := {i | D i p ⊆ q}
+/-- The conditional of a family of selections, true at `i` when `q` holds at every world that
+the selection at `i` selects from `p`. With one world selected it is the conditional of
+[stalnaker-1968]. -/
+def selectionImp (D : I → Selection W) (p q : Set W) : Set I := {i | (D i).select p ⊆ q}
 
 @[simp]
-theorem mem_ofDomain : i ∈ ofDomain D p q ↔ D i p ⊆ q := Iff.rfl
+theorem mem_selectionImp : i ∈ selectionImp D p q ↔ (D i).select p ⊆ q := Iff.rfl
 
-/-- The conditional over a domain is necessity along the relation sending `i` to the worlds of
-its domain, `SetRel.core` of `SetRel.cgraph`. -/
-theorem ofDomain_eq_core : ofDomain D p q = (SetRel.cgraph (D · p)).core q := rfl
+/-- The conditional of a selection is necessity along the relation sending `i` to the worlds
+selected for the antecedent, `SetRel.core` of `SetRel.cgraph`. -/
+theorem selectionImp_eq_core :
+    selectionImp D p q = (SetRel.cgraph fun i ↦ (D i).select p).core q := rfl
 
-theorem ofDomain_mono_right (hq : q ⊆ q') : ofDomain D p q ⊆ ofDomain D p q' :=
+theorem selectionImp_mono_right (hq : q ⊆ q') : selectionImp D p q ⊆ selectionImp D p q' :=
   fun _ h ↦ h.trans hq
 
-theorem ofDomain_inter : ofDomain D p (q ∩ r) = ofDomain D p q ∩ ofDomain D p r :=
+theorem selectionImp_inter : selectionImp D p (q ∩ r) = selectionImp D p q ∩ selectionImp D p r :=
   Set.ext fun _ ↦ Set.subset_inter_iff
 
-theorem ofDomain_eq_univ (h : ∀ i, D i p ⊆ q) : ofDomain D p q = Set.univ :=
+/-- A conditional whose antecedent entails its consequent holds everywhere. -/
+theorem selectionImp_eq_univ_of_subset (h : p ⊆ q) : selectionImp D p q = Set.univ :=
+  Set.eq_univ_of_forall fun i ↦ ((D i).select_subset p).trans h
+
+theorem selectionImp_eq_univ (h : ∀ i, (D i).select p ⊆ q) : selectionImp D p q = Set.univ :=
   Set.eq_univ_of_forall h
 
 /-- Antecedent strengthening holds when the domain of the stronger antecedent lies within the
 domain of the weaker. -/
-theorem ofDomain_anti_left (hD : ∀ i, D i p' ⊆ D i p) : ofDomain D p q ⊆ ofDomain D p' q :=
+theorem selectionImp_anti_left (hD : ∀ i, (D i).select p' ⊆ (D i).select p) :
+    selectionImp D p q ⊆ selectionImp D p' q :=
   fun i h ↦ (hD i).trans h
 
-theorem mem_ofDomain_union (hD : D i (p ∪ p') ⊆ D i p ∪ D i p') (hp : i ∈ ofDomain D p q)
-    (hp' : i ∈ ofDomain D p' q) : i ∈ ofDomain D (p ∪ p') q :=
+theorem mem_selectionImp_union (hD : (D i).select (p ∪ p') ⊆ (D i).select p ∪ (D i).select p')
+    (hp : i ∈ selectionImp D p q) (hp' : i ∈ selectionImp D p' q) : i ∈ selectionImp D (p ∪ p') q :=
   fun _ hv ↦ (hD hv).elim (hp ·) (hp' ·)
 
-theorem mem_ofDomain_or (h : (D i p).Subsingleton) (hq : i ∈ ofDomain D p (q ∪ r)) :
-    i ∈ ofDomain D p q ∨ i ∈ ofDomain D p r := by
+theorem mem_selectionImp_or (h : ((D i).select p).Subsingleton)
+    (hq : i ∈ selectionImp D p (q ∪ r)) :
+    i ∈ selectionImp D p q ∨ i ∈ selectionImp D p r := by
   rcases h.eq_empty_or_singleton with h0 | ⟨v, hv⟩
   · exact .inl (by simp [h0])
-  · simpa only [mem_ofDomain, hv, Set.singleton_subset_iff, Set.mem_union] using hq
+  · simpa only [mem_selectionImp, hv, Set.singleton_subset_iff, Set.mem_union] using hq
 
-theorem mem_ofDomain_or_compl (h : (D i p).Subsingleton) :
-    i ∈ ofDomain D p q ∨ i ∈ ofDomain D p qᶜ :=
-  mem_ofDomain_or h (by simp)
+theorem mem_selectionImp_or_compl (h : ((D i).select p).Subsingleton) :
+    i ∈ selectionImp D p q ∨ i ∈ selectionImp D p qᶜ :=
+  mem_selectionImp_or h (by simp)
 
-theorem not_mem_ofDomain_and_compl {v v' : W} (hv : v ∈ D i p) (hv' : v' ∈ D i p) (hq : v ∈ q)
-    (hq' : v' ∉ q) : i ∉ ofDomain D p q ∧ i ∉ ofDomain D p qᶜ :=
+theorem not_mem_selectionImp_and_compl {v v' : W} (hv : v ∈ (D i).select p)
+    (hv' : v' ∈ (D i).select p) (hq : v ∈ q) (hq' : v' ∉ q) :
+    i ∉ selectionImp D p q ∧ i ∉ selectionImp D p qᶜ :=
   ⟨fun h ↦ hq' (h hv'), fun h ↦ h hv hq⟩
 
-theorem forall_mem_ofDomain_or_compl_iff :
-    (∀ r : Set W, i ∈ ofDomain D p r ∨ i ∈ ofDomain D p rᶜ) ↔ (D i p).Subsingleton :=
-  have key := ModalLogic.box_or_box_not_at_iff (R := SetRel.cgraph (D · p)) (w := i)
+theorem forall_mem_selectionImp_or_compl_iff :
+    (∀ r : Set W, i ∈ selectionImp D p r ∨ i ∈ selectionImp D p rᶜ) ↔
+      ((D i).select p).Subsingleton :=
+  have key := ModalLogic.box_or_box_not_at_iff (R := SetRel.cgraph fun i ↦ (D i).select p) (w := i)
   ⟨fun h ↦ key.1 fun q ↦ h {v | q v}, fun h r ↦ key.2 h (· ∈ r)⟩
 
-theorem ofDomain_subset_materialImp {D : W → Set W → Set W} (hD : ∀ w ∈ p, w ∈ D w p) :
-    ofDomain D p q ⊆ materialImp p q :=
+theorem selectionImp_subset_materialImp {D : W → Selection W} (hD : ∀ w ∈ p, w ∈ (D w).select p) :
+    selectionImp D p q ⊆ materialImp p q :=
   fun w h hp ↦ h (hD w hp)
 
-theorem materialImp_eq_ofDomain : materialImp p q = ofDomain (fun w p ↦ {w} ∩ p) p q :=
+theorem materialImp_eq_selectionImp :
+    materialImp p q = selectionImp (fun w ↦ Selection.restrict {w}) p q :=
   Set.ext fun _ ↦ ⟨fun h _ hv ↦
       (Set.mem_singleton_iff.1 hv.1) ▸ h ((Set.mem_singleton_iff.1 hv.1) ▸ hv.2),
     fun h hp ↦ h ⟨rfl, hp⟩⟩
 
-end Domain
+end Selection
 
 /-! ### Strict conditional -/
 
@@ -170,7 +184,7 @@ end Domain
 every accessible antecedent-world. The evaluation points may differ from the worlds quantified
 over, as for a historical modal base evaluated at world-time indices ([condoravdi-2002]). -/
 def strictImp (access : I → Set W) (p q : Set W) : Set I :=
-  ofDomain (fun i p ↦ access i ∩ p) p q
+  selectionImp (fun i ↦ .restrict (access i)) p q
 
 @[simp]
 theorem mem_strictImp : i ∈ strictImp access p q ↔ access i ∩ p ⊆ q := Iff.rfl
@@ -181,11 +195,11 @@ theorem mem_strictImp_forall :
 
 theorem strictImp_mono_right (hq : q ⊆ q') :
     strictImp access p q ⊆ strictImp access p q' :=
-  ofDomain_mono_right hq
+  selectionImp_mono_right hq
 
 theorem strictImp_anti_left (hp : p' ⊆ p) :
     strictImp access p q ⊆ strictImp access p' q :=
-  ofDomain_anti_left fun _ ↦ Set.inter_subset_inter_right _ hp
+  selectionImp_anti_left fun _ ↦ Set.inter_subset_inter_right _ hp
 
 theorem strictImp_union_left :
     strictImp access (p ∪ p') q = strictImp access p q ∩ strictImp access p' q :=
@@ -265,7 +279,7 @@ theorem minimals_eq_singleton [IsCentered ord] (hw : w ∈ p) : (ord w).minimals
 closest antecedent-world. It is [lewis-1973b]'s simplification of the variably strict
 conditional under the Limit Assumption (§1.4). -/
 def closestImp (ord : W → Preorder W) (p q : Set W) : Set W :=
-  ofDomain (fun w ↦ (ord w).minimals) p q
+  selectionImp (fun w ↦ .minimals (ord w)) p q
 
 @[simp]
 theorem mem_closestImp : w ∈ closestImp ord p q ↔ (ord w).minimals p ⊆ q := Iff.rfl
@@ -287,7 +301,7 @@ theorem mem_closestImp_of_closest_eq_empty (h : (ord w).minimals p = ∅) :
 /-- Modus ponens holds for the conditional of the closest worlds on a weakly centered family. -/
 theorem closestImp_subset_materialImp [IsWeaklyCentered ord] :
     closestImp ord p q ⊆ materialImp p q :=
-  ofDomain_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩
+  selectionImp_subset_materialImp fun w hw ↦ ⟨hw, fun u _ _ ↦ IsWeaklyCentered.le ord w u⟩
 
 /-- Modus ponens for the conditional of the closest worlds defines the families in which no world
 is strictly closer to a world than the world itself. On total preorders these are the weakly
@@ -303,7 +317,7 @@ theorem closestImp_subset_materialImp_iff :
   exact hwv (h {w, v} {v} hmin (Set.mem_insert w _) ▸ (ord w).le_refl w)
 
 theorem closestImp_eq_univ_of_subset (h : p ⊆ q) : closestImp ord p q = Set.univ :=
-  Set.eq_univ_of_forall fun _ ↦ (Preorder.minimals_subset _ p).trans h
+  selectionImp_eq_univ_of_subset h
 
 theorem mem_closestImp_union (hp : w ∈ closestImp ord p r) (hq : w ∈ closestImp ord q r) :
     w ∈ closestImp ord (p ∪ q) r :=
@@ -379,7 +393,7 @@ theorem mem_variablyStrictImp_iff_exists [Std.Total (ord i).le] :
 /-- The conditional over the best accessible antecedent-worlds, the minimal worlds of
 `access i ∩ p` under the preorder `ord i`. -/
 def orderingImp (access : I → Set W) (ord : I → Preorder W) (p q : Set W) : Set I :=
-  ofDomain (fun i p ↦ (ord i).minimals (access i ∩ p)) p q
+  selectionImp (fun i ↦ (Selection.minimals (ord i)).comp (.restrict (access i))) p q
 
 @[simp]
 theorem mem_orderingImp :
