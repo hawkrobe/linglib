@@ -93,11 +93,11 @@ theorem contraposition : materialImp p q ⊆ materialImp qᶜ pᶜ :=
 
 /-! ### Conditionals of a selection
 
-A theory of the conditional selects, for an evaluation point `i` and an antecedent `p`, some of
-the `p`-worlds, and *if p, q* is true at `i` iff `q` holds at each of them: the accessible
-`p`-worlds for the strict conditional, the closest ones for [lewis-1973b] under the Limit
-Assumption, the selected one for [stalnaker-1968], the best worlds of the modal base restricted
-by the antecedent for the restrictor analysis ([lewis-1975], [kratzer-1986]). Principles about a single antecedent are
+A theory of the conditional selects, for an evaluation point `i` and an antecedent `p`, some of the
+`p`-worlds, and *if p, q* is true at `i` iff `q` holds at each of them: the accessible `p`-worlds
+for the strict conditional, the closest ones for [lewis-1973b] under the Limit Assumption, the
+selected one for [stalnaker-1968], the best worlds of the modal base restricted by the antecedent
+for the restrictor analysis ([lewis-1975], [kratzer-1986]). Principles about a single antecedent are
 properties of its domain: consequent monotonicity and agglomeration always hold, Conditional
 Excluded Middle and distribution over a disjunctive consequent when the domain has at most one
 world, and modus ponens when an antecedent-world lies in its own domain. Principles relating
