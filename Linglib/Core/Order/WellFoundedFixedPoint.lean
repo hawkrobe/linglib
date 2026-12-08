@@ -10,11 +10,10 @@ public import Mathlib.Order.RelIso.Basic
 
 Let `r` be a well-founded relation on an index type `ι`, and let `F : (∀ i, β i) → ∀ i, β i` be a
 map whose `i`-th coordinate depends only on the coordinates `r`-below `i`, that is
-`DependsOn (F · i) {j | r j i}`. This file proves that `F` has exactly one fixed point,
-`WellFounded.fixedPoint`, built by well-founded recursion, and that iterating `F` from any family
-reaches it once the number of iterations exceeds a ranking of `r`, which in a finite index type
-is its cardinality. Fixed points of two such maps agree where the maps agree, and compare when the
-maps do.
+`DependsOn (F · i) {j | r j i}`. Such a map has exactly one fixed point, built by well-founded
+recursion. Iterating `F` from any family reaches the fixed point once the number of iterations
+exceeds a ranking of `r`, which in a finite index type is its cardinality. Fixed points of two such
+maps agree where the maps agree, and compare when the maps do.
 
 ## Main definitions
 
@@ -22,13 +21,20 @@ maps do.
 
 ## Main results
 
-* `WellFounded.isFixedPt_fixedPoint`, `WellFounded.eq_fixedPoint_of_isFixedPt`: it is the unique
-  fixed point
-* `WellFounded.fixedPoint_eq_iterate`, `WellFounded.fixedPoint_eq_iterate_card`: iteration reaches
-  it past a ranking
+* `WellFounded.isFixedPt_iff_eq_fixedPoint`: it is the unique fixed point
+* `WellFounded.fixedPoint_eq_iterate_card`: on a finite index type, iterating once per index
+  reaches it
 * `WellFounded.fixedPoint_congr`: fixed points agree at an index where the maps agree at it and
   below it
 * `WellFounded.fixedPoint_le_fixedPoint`: fixed points are ordered as the maps are
+
+## Implementation notes
+
+The map reads the whole family, and `DependsOn` bounds what it reads, rather than taking, as
+`WellFounded.fix` does, a functional on the values below each index; maps are written on families
+without the subtype of predecessors. The fixed point is the one `WellFounded.fix` builds with the
+coordinates outside the predecessors filled arbitrarily, which the map ignores, hence
+`[∀ i, Nonempty (β i)]`.
 -/
 
 @[expose] public section
@@ -87,11 +93,11 @@ theorem fixedPoint_eq_iterate (rk : r →r ((· < ·) : ℕ → ℕ → Prop)) {
   exact iterate_apply_eq_of_dependsOn hF rk (hn i) _ _
 
 omit hF [∀ i, Nonempty (β i)] in
-open Classical in
 theorem exists_relHom_lt_card [Fintype ι] (hr : WellFounded r) :
     ∃ rk : r →r ((· < ·) : ℕ → ℕ → Prop), ∀ i, rk i < Fintype.card ι := by
-  have hT := hr.transGen
-  have irrefl : ∀ i, ¬ Relation.TransGen r i i := fun i h ↦ @WellFounded.asymmetric _ _ hT i i h h
+  classical
+  have irrefl : ∀ i, ¬ Relation.TransGen r i i := fun i h ↦
+    @WellFounded.asymmetric _ _ hr.transGen i i h h
   refine ⟨⟨fun i ↦ (Finset.univ.filter (Relation.TransGen r · i)).card,
     fun {j i} h ↦ Finset.card_lt_card ?_⟩, fun i ↦ Finset.card_lt_card ?_⟩
   · refine (Finset.ssubset_iff_of_subset fun a ha ↦ ?_).2 ⟨j, ?_, fun hj ↦ irrefl j ?_⟩

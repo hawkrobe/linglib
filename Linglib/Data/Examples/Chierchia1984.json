@@ -1,0 +1,568 @@
+{
+  "features": [
+    {
+      "key": "predicate",
+      "lean": "predicate",
+      "type": "Predicate",
+      "doc": "The predicate whose arguments the example varies, by its citation form.",
+      "levels": [
+        {
+          "name": "tryVerb",
+          "label": "try",
+          "doc": "*try*"
+        },
+        {
+          "name": "consider",
+          "label": "consider",
+          "doc": "*consider* with a predicative complement"
+        },
+        {
+          "name": "accuse",
+          "label": "accuse",
+          "doc": "*accuse* with a gerund"
+        },
+        {
+          "name": "strike",
+          "label": "strike",
+          "doc": "*strike* ... *as*"
+        },
+        {
+          "name": "promise",
+          "label": "promise",
+          "doc": "*promise*"
+        },
+        {
+          "name": "persuade",
+          "label": "persuade",
+          "doc": "*persuade*"
+        },
+        {
+          "name": "paint",
+          "label": "paint",
+          "doc": "*paint*"
+        },
+        {
+          "name": "teach",
+          "label": "teach",
+          "doc": "*teach*"
+        },
+        {
+          "name": "decide",
+          "label": "decide",
+          "doc": "*decide*"
+        },
+        {
+          "name": "signal",
+          "label": "signal",
+          "doc": "*signal*"
+        },
+        {
+          "name": "tough",
+          "label": "tough",
+          "doc": "the adjective *tough*"
+        },
+        {
+          "name": "recommend",
+          "label": "recommend",
+          "doc": "*recommend*"
+        }
+      ]
+    },
+    {
+      "key": "construction",
+      "lean": "construction",
+      "type": "Construction",
+      "doc": "What the example does to the arguments of its predicate.",
+      "levels": [
+        {
+          "name": "full",
+          "label": "full",
+          "doc": "every argument of the predicate expressed"
+        },
+        {
+          "name": "passive",
+          "label": "passive",
+          "doc": "the passive, its subject unexpressed or in a by-phrase"
+        },
+        {
+          "name": "omitted",
+          "label": "omitted",
+          "doc": "a nonsubject argument left unexpressed, for a transitive verb the source's detransitivization"
+        }
+      ]
+    },
+    {
+      "key": "control",
+      "lean": "control",
+      "type": "Control",
+      "doc": "The kind of control the source assigns to the construction.",
+      "levels": [
+        {
+          "name": "obligatory",
+          "label": "obligatory",
+          "doc": "obligatory control, whose controller must be present"
+        },
+        {
+          "name": "semiObligatory",
+          "label": "semi-obligatory",
+          "doc": "semi-obligatory control, whose controller may be absent"
+        },
+        {
+          "name": "none",
+          "label": "none",
+          "doc": "no control: the complement is finite, or there is none"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the source's sections on obligatory and semi-obligatory control."
+  },
+  "examples": [
+    {
+      "id": "chierchia1984_10a",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(10a)"},
+      "language": "stan1293",
+      "primaryText": "It was tried to leave.",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "try"],
+        ["construction", "passive"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_10b",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(10b)"},
+      "language": "stan1293",
+      "primaryText": "John considered stupid",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "consider"],
+        ["construction", "omitted"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_10c",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(10c)"},
+      "language": "stan1293",
+      "primaryText": "Bill accuses of being a communist",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "accuse"],
+        ["construction", "omitted"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_11a",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(11a)"},
+      "language": "stan1293",
+      "primaryText": "Mary was struck as pompous (by John)",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "strike"],
+        ["construction", "passive"],
+        ["control", "obligatory"]
+      ],
+      "comment": "The by-phrase is printed in parentheses: the passive is out with it and without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_11b",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(11b)"},
+      "language": "stan1293",
+      "primaryText": "Mary was promised to come (by John)",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "promise"],
+        ["construction", "passive"],
+        ["control", "obligatory"]
+      ],
+      "comment": "The by-phrase is printed in parentheses: the passive is out with it and without it.",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_12",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(12)"},
+      "language": "stan1293",
+      "primaryText": "Mary was promised that she would get the job",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "promise"],
+        ["construction", "passive"],
+        ["control", "none"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_13a",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(13a)"},
+      "language": "stan1293",
+      "primaryText": "Mary promised Bill to come",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "promise"],
+        ["construction", "full"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_13b",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(13b)"},
+      "language": "stan1293",
+      "primaryText": "Mary promised to come",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "promise"],
+        ["construction", "omitted"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_14a",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(14a)"},
+      "language": "stan1293",
+      "primaryText": "Mary persuaded Bill to come",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "persuade"],
+        ["construction", "full"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_14b",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(14b)"},
+      "language": "stan1293",
+      "primaryText": "Mary persuaded to come",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "persuade"],
+        ["construction", "omitted"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_15a",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": ""},
+      "reportedIn": {"bibkey": "chierchia-1984", "paperLabel": "(15a)"},
+      "language": "stan1293",
+      "primaryText": "John painted something",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "paint"],
+        ["construction", "full"],
+        ["control", "none"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_15b",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": ""},
+      "reportedIn": {"bibkey": "chierchia-1984", "paperLabel": "(15b)"},
+      "language": "stan1293",
+      "primaryText": "John painted",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "paint"],
+        ["construction", "omitted"],
+        ["control", "none"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_15c",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": ""},
+      "reportedIn": {"bibkey": "chierchia-1984", "paperLabel": "(15c)"},
+      "language": "stan1293",
+      "primaryText": "John painted it red",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "paint"],
+        ["construction", "full"],
+        ["control", "obligatory"]
+      ],
+      "comment": "The adjective is predicated of the object, which the source counts as control.",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_15d",
+      "source": {"bibkey": "bresnan-1982", "paperLabel": ""},
+      "reportedIn": {"bibkey": "chierchia-1984", "paperLabel": "(15d)"},
+      "language": "stan1293",
+      "primaryText": "John painted red",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "paint"],
+        ["construction", "omitted"],
+        ["control", "obligatory"]
+      ],
+      "comment": "The adjective is predicated of the object, which the source counts as control.",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_16a",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(16a)"},
+      "language": "stan1293",
+      "primaryText": "I taught them that the earth is round",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "teach"],
+        ["construction", "full"],
+        ["control", "none"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_16b",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(16b)"},
+      "language": "stan1293",
+      "primaryText": "I taught that the earth is round",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "teach"],
+        ["construction", "omitted"],
+        ["control", "none"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_16c",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(16c)"},
+      "language": "stan1293",
+      "primaryText": "I taught them to speak German",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "teach"],
+        ["construction", "full"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_16d",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(16d)"},
+      "language": "stan1293",
+      "primaryText": "I taught to speak German",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "teach"],
+        ["construction", "omitted"],
+        ["control", "obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_22a",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(22a)"},
+      "language": "stan1293",
+      "primaryText": "It was decided to leave",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "decide"],
+        ["construction", "passive"],
+        ["control", "semi-obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_22b",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(22b)"},
+      "language": "stan1293",
+      "primaryText": "Mary signalled to cross the road",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "signal"],
+        ["construction", "omitted"],
+        ["control", "semi-obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_22c",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(22c)"},
+      "language": "stan1293",
+      "primaryText": "to have dinner late is tough",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "tough"],
+        ["construction", "omitted"],
+        ["control", "semi-obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "chierchia1984_22d",
+      "source": {"bibkey": "chierchia-1984", "paperLabel": "(22d)"},
+      "language": "stan1293",
+      "primaryText": "Mary recommended reading War and Peace",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["predicate", "recommend"],
+        ["construction", "omitted"],
+        ["control", "semi-obligatory"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

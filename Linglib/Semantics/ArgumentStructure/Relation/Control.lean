@@ -29,32 +29,39 @@ there is one. An argument position is a total function `c : X → E`, which we c
   arguments apart from that proposition: the other arguments of *seem to Mary*, or nothing when
   `Z` is `Unit`.
 
-A relation is controlled at a position `c` exactly when `R P x = R' (P (c x)) x` for some `R'`
-(`isControlledAt_coe_iff`), and exactly when it is raising at `c` over the identity
-(`isRaisingAt_id`). It is raising at `c` over `π` exactly when `R P x = S (P (c x)) (π x)` for some
-`S` (`isRaisingAt_iff`), and exactly when it is controlled at `c` and its value at each constant
-property factors through `π` (`isRaisingAt_iff_isControlledAt`). So a raising relation entails
-nothing about `c x` that it does not entail about `c y` for every `y` with `π y = π x`
-(`IsRaisingAt.le_of_le`).
+A relation is controlled at a position `c` exactly when `R P x = R' (P (c x)) x` for some `R'`,
+and exactly when it is raising at `c` over the identity. It is raising at `c` over `π` exactly when
+`R P x = S (P (c x)) (π x)` for some `S`, and exactly when it is controlled at `c` and its value at
+each constant property factors through `π`. So a raising relation entails nothing about `c x` that
+it does not entail about `c y` for every `y` with `π y = π x`.
 
-A relation determines where it is controlled. If it is controlled at two roles, then at arguments
-where the roles have no common value it does not depend on the property
-(`IsControlledAt.eq_of_disjoint`).
+A relation determines where it is controlled: if it is controlled at two roles, then at arguments
+where the roles have no common value it does not depend on the property.
 
 Given a role `θ` and a relation to a proposition `S : Φ → X → Ψ`, we define `atRole θ S`. When
 `e` is the value of `θ x`, we have `atRole θ S P x = S (P e) x`. When `θ x` is undefined, we have
-`atRole θ S P x = ⊥`. We show that `atRole θ S` is controlled at `θ` (`isControlledAt_atRole`),
-and that it is `⊥` when `θ` is nowhere defined (`atRole_eq_bot_of_dom_eq_empty`).
+`atRole θ S P x = ⊥`. This relation is controlled at `θ`, and it is `⊥` when `θ` is nowhere
+defined.
 
-A controlled relation stays controlled under `comapArgs` (`IsControlledAt.comapArgs`), and under
-`mapArgs` along a map that the role factors through (`IsControlledAt.mapArgs`).
+A controlled relation stays controlled under `comapArgs`, and under `mapArgs` along a map that the
+role factors through.
+
+## Main results
+
+* `ArgumentStructure.isControlledAt_coe_iff`: a relation is controlled at the position `c` iff
+  `R P x = R' (P (c x)) x` for some `R'`.
+* `ArgumentStructure.isRaisingAt_iff`: a relation is raising at `c` over `π` iff
+  `R P x = S (P (c x)) (π x)` for some `S`.
+* `ArgumentStructure.isRaisingAt_iff_isControlledAt`: raising at `c` over `π` is control at `c`
+  together with factoring through `π` at each constant property.
+* `ArgumentStructure.isControlledAt_atRole`: `atRole θ S` is controlled at `θ`.
 
 ## Implementation notes
 
-* `IsControlledAt` and `IsRaisingAt` are predicates on a bare function, like `Monotone`. A
-  relation that reads the whole property satisfies neither.
-* `IsControlledAt R θ` unfolds to `DependsOn (R · x) {e | e ∈ θ x}` at each `x`, so the lemmas
-  about `DependsOn` apply to it.
+* Control and raising are predicates on a bare function, as monotonicity is. A relation that reads
+  the whole property satisfies neither.
+* Control at `θ` unfolds at each `x` to `DependsOn (R · x) {e | e ∈ θ x}`, so the lemmas about
+  `DependsOn` apply to it.
 * A role is partial because some relations have arguments among which no entity bears the role.
   The passive of a verb whose subject controls is an example.
 * Equality in `Φ` is logical equivalence when propositions are sets of worlds.
@@ -102,10 +109,6 @@ theorem isControlledAt_coe : IsControlledAt R (c : X →. E) ↔
 theorem IsRaisingAt.isControlledAt (h : IsRaisingAt R c π) : IsControlledAt R c :=
   isControlledAt_coe.2 fun _ _ _ hPQ ↦ h hPQ rfl
 
-theorem isRaisingAt_id : IsRaisingAt R c id ↔ IsControlledAt R c :=
-  ⟨IsRaisingAt.isControlledAt, fun h _ _ _ _ hPQ hxy ↦ by
-    obtain rfl : _ = _ := hxy
-    exact isControlledAt_coe.1 h hPQ⟩
 
 /-- If a relation is controlled at two roles, then at arguments where the roles have no common
 value it does not depend on the property. -/
@@ -135,6 +138,9 @@ theorem isRaisingAt_iff_isControlledAt :
   ⟨fun h ↦ ⟨h.isControlledAt, fun _ _ _ hxy ↦ h rfl hxy⟩, fun ⟨h, h'⟩ P _ x _ hPQ hxy ↦
     (isControlledAt_coe.1 h (Q := fun _ ↦ P (c x)) rfl).trans <| (h' _ hxy).trans <|
       isControlledAt_coe.1 h (P := fun _ ↦ P (c x)) hPQ⟩
+
+theorem isRaisingAt_id : IsRaisingAt R c id ↔ IsControlledAt R c :=
+  isRaisingAt_iff_isControlledAt.trans (and_iff_left fun _ ↦ injective_id.factorsThrough _)
 
 /-- If a raising relation entails `α (c x)` for its own arguments `x`, it entails `α (c y)` for
 every `y` with `π x = π y`. -/

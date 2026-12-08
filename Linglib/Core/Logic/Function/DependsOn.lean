@@ -16,7 +16,9 @@ public import Mathlib.Data.Set.Piecewise
 
 Mathlib's `DependsOn f s` says that a function `f` of a family `x : Π i, α i` takes the same value
 at two families that agree on `s`. If `f` depends on `s` and on `t`, it depends on `s ∩ t`. If `f`
-depends on `s`, then `fun x ↦ f (update x i y)` depends on `s \ {i}`.
+depends on `s`, then `fun x ↦ f (update x i y)` depends on `s \ {i}`. If each coordinate `g · j`
+of a map between families depends on `S j` and `f` depends on `T`, then `f ∘ g` depends on
+`⋃ j ∈ T, S j`.
 
 A function of a set depends on `s`, `Set.DependsOn f s`, when its value at a set `X` is its value
 at `s ∩ X`. This is dependence on `s` of the function of the set's predicate, stated without taking
@@ -32,6 +34,8 @@ ignore, and that is the least set it depends on.
 * `DependsOn.inter`: a function that depends on `s` and on `t` depends on `s ∩ t`.
 * `DependsOn.comp_update`: `fun x ↦ f (update x i y)` depends on `s \ {i}` when `f` depends on
   `s`.
+* `DependsOn.comp`: `f ∘ g` depends on the variables that the coordinates of `g` read at the
+  variables `f` reads.
 * `Set.dependsOn_iff_dependsOn_ofPred`: `Set.DependsOn` is `DependsOn` of the function of the
   set's predicate.
 * `Set.isLeast_dependsOn`: the least set a function of a set depends on, when it depends on a
@@ -56,6 +60,19 @@ theorem DependsOn.inter (hs : DependsOn f s) (ht : DependsOn f t) : DependsOn f 
       · rw [piecewise_eq_of_notMem _ _ _ his]
 
 end Inter
+
+section Comp
+
+variable {ι κ γ : Type*} {α : ι → Type*} {β : κ → Type*} {g : (Π i, α i) → Π j, β j}
+  {S : κ → Set ι} {f : (Π j, β j) → γ} {T : Set κ}
+
+/-- If each coordinate `g · j` depends on `S j` and `f` depends on `T`, then `f ∘ g` depends on
+the union of the `S j` over `j ∈ T`. -/
+theorem DependsOn.comp (hf : DependsOn f T) (hg : ∀ j, DependsOn (g · j) (S j)) :
+    DependsOn (f ∘ g) (⋃ j ∈ T, S j) :=
+  fun _ _ h ↦ hf fun j hj ↦ hg j fun i hi ↦ h i (mem_biUnion hj hi)
+
+end Comp
 
 section Update
 
