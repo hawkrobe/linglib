@@ -15,8 +15,8 @@ second anterior, simple or posterior; Kiparsky calls the first tense and the sec
 perfect placing E before R and the prospective after it. A tense cell of
 `Semantics/Tense/Defs.lean` constrains the first position, as in `f.referencePosition ∈ ⟦past⟧`.
 Kiparsky adopts Comrie's view that E is linked to P only through R, so their comparison is one
-that the composition of the two positions allows. Reichenbach's own frames are those whose
-perspective is the point of speech (`ReichenbachFrame.root`).
+that the product of the two positions in the point algebra allows. Reichenbach's own frames are
+those whose perspective is the point of speech (`ReichenbachFrame.root`).
 
 ## Main definitions
 
@@ -28,7 +28,7 @@ perspective is the point of speech (`ReichenbachFrame.root`).
 ## Main results
 
 * `Tense.ReichenbachFrame.compare_eventTime_perspectiveTime_mem`: E stands to P as the
-  composition of the event position with the reference position allows.
+  product of the reference position with the event position allows.
 
 ## Implementation notes
 
@@ -103,11 +103,13 @@ def eventPosition : Ordering := compare f.eventTime f.referenceTime
 @[simp] theorem eventPosition_eq_gt : f.eventPosition = .gt ↔ f.referenceTime < f.eventTime :=
   compare_gt_iff_gt
 
-/-- The point of the event stands to the perspective time as the composition of the event
-position with the reference position allows. -/
+/-- The point of the event stands to the perspective time as the product of the reference
+position with the event position allows. -/
 theorem compare_eventTime_perspectiveTime_mem :
-    compare f.eventTime f.perspectiveTime ∈ f.eventPosition.comp f.referencePosition :=
-  Ordering.compare_mem_comp _ _ _
+    compare f.eventTime f.perspectiveTime ∈
+      ({f.referencePosition} * {f.eventPosition} : PointAlgebra) :=
+  PointAlgebra.compare_mem_mul (PointAlgebra.mem_singleton.2 rfl)
+    (PointAlgebra.mem_singleton.2 rfl)
 
 end ReichenbachFrame
 

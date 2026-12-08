@@ -4,6 +4,7 @@ public import Linglib.Logic.Temporal.IntervalAlgebra.Basic
 public import Mathlib.Algebra.Order.Kleene
 public import Mathlib.Algebra.Order.Field.Basic
 public import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Data.Finset.Sort
 
 /-!
 # Composition in the interval algebra
@@ -117,20 +118,21 @@ variable {T : Type*} [LinearOrder T]
 
 theorem toSetRel_comp_subset (C D : IntervalAlgebra) :
     (toSetRel C ○ toSetRel D : SetRel (NonemptyInterval T) _) ⊆ toSetRel (C * D) := by
+  classical
   rintro ⟨k, i⟩ ⟨j, hkj, hji⟩
-  let f : Fin 6 → T := ![i.fst, i.snd, j.fst, j.snd, k.fst, k.snd]
-  obtain ⟨g, hg⟩ := exists_fin_compare_eq f
-  have hle (a b : Fin 6) (h : f a ≤ f b) : g a ≤ g b :=
-    compare_le_iff_le.1 (by rw [hg]; exact compare_le_iff_le.2 h)
-  have hr (a b c d : Fin 6) (hab : f a ≤ f b) (hcd : f c ≤ f d) :
-      relation ⟨(g a, g b), hle a b hab⟩ ⟨(g c, g d), hle c d hcd⟩ =
-        relation ⟨(f a, f b), hab⟩ ⟨(f c, f d), hcd⟩ :=
-    Relation.ext (ofEndpoints_eq hg a b c d)
-  refine mem_toSetRel.2 <| mem_mul.2 ⟨⟨(g 0, g 1), hle 0 1 i.fst_le_snd⟩,
-    ⟨(g 2, g 3), hle 2 3 j.fst_le_snd⟩, ⟨(g 4, g 5), hle 4 5 k.fst_le_snd⟩, ?_, ?_,
-    hr 0 1 4 5 i.fst_le_snd k.fst_le_snd⟩
-  · rw [hr 0 1 2 3 i.fst_le_snd j.fst_le_snd]; exact mem_toSetRel.1 hji
-  · rw [hr 2 3 4 5 j.fst_le_snd k.fst_le_snd]; exact mem_toSetRel.1 hkj
+  let s : Finset T := {i.fst, i.snd, j.fst, j.snd, k.fst, k.snd}
+  let e : s ↪o Fin 6 :=
+    (s.orderIsoOfFin rfl).symm.toOrderEmbedding.trans (Fin.castLEOrderEmb Finset.card_le_six)
+  let g (I : NonemptyInterval T) (h₁ : I.fst ∈ s) (h₂ : I.snd ∈ s) : NonemptyInterval (Fin 6) :=
+    ⟨(e ⟨_, h₁⟩, e ⟨_, h₂⟩), e.monotone I.fst_le_snd⟩
+  have hr {I J : NonemptyInterval T} (h₁ h₂ h₃ h₄) :
+      relation (g I h₁ h₂) (g J h₃ h₄) = relation I J :=
+    Relation.ext <| (ofEndpoints_map e.strictMono ..).trans
+      (ofEndpoints_map (Subtype.strictMono_coe _) ..)
+  refine mem_toSetRel.2 <| mem_mul.2 ⟨g i (by simp [s]) (by simp [s]),
+    g j (by simp [s]) (by simp [s]), g k (by simp [s]) (by simp [s]), ?_, ?_, hr ..⟩
+  · rw [hr]; exact mem_toSetRel.1 hji
+  · rw [hr]; exact mem_toSetRel.1 hkj
 
 theorem relation_mem_mul {i j k : NonemptyInterval T} (h₁ : relation i j ∈ D)
     (h₂ : relation j k ∈ C) : relation i k ∈ C * D :=
@@ -175,11 +177,6 @@ theorem image_toSetRel_mul [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T]
 
 end LinearOrder
 
-private theorem exists_fin_of_mem_comp :
-    ∀ r s o : Ordering, o ∈ r.comp s →
-      ∃ x y z : Fin 6, compare x y = r ∧ compare y z = s ∧ compare x z = o := by
-  decide
-
 private theorem toComparisons_eq_of_shapes (t : Relation) (h₁ : t.firstShape = .eq)
     (h₂ : t.secondShape = .eq) :
     t.toComparisons = ⟨t.fstFst, t.fstFst, t.fstFst, t.fstFst, .eq, .eq⟩ := by
@@ -197,13 +194,16 @@ theorem pure_mul (R S : PointAlgebra) : pure (R * S) = pure R * pure S := by
   · rintro ⟨i, j, k, ⟨h1, -, hS⟩, ⟨-, h2, hR⟩, rfl⟩
     exact ⟨h1, h2, PointAlgebra.compare_mem_mul hS hR⟩
   · rintro ⟨h1, h2, hc⟩
-    obtain ⟨s, hs, r, hr, ho⟩ := PointAlgebra.mem_mul.1 hc
-    obtain ⟨x, y, z, hxy, hyz, hxz⟩ := exists_fin_of_mem_comp s r _ ho
+    obtain ⟨x, y, z, hS, hR, hxz⟩ := PointAlgebra.mem_mul.1 hc
+    let e := Fin.castLEOrderEmb (show 3 ≤ 6 by omega)
+    have he (a b : Fin 3) : compare (e a) (e b) = compare a b := by
+      simpa only [cmp_eq_compare] using e.strictMono.cmp_map_eq a b
     have hself (a : Fin 6) : compare a a = .eq := compare_eq_iff_eq.2 rfl
-    refine ⟨.pure x, .pure y, .pure z, ⟨hself x, hself y, show compare x y ∈ S from hxy ▸ hs⟩,
-      ⟨hself y, hself z, show compare y z ∈ R from hyz ▸ hr⟩, Relation.ext ?_⟩
+    refine ⟨.pure (e x), .pure (e y), .pure (e z),
+      ⟨hself _, hself _, show compare (e x) (e y) ∈ S from (he x y).symm ▸ hS⟩,
+      ⟨hself _, hself _, show compare (e y) (e z) ∈ R from (he y z).symm ▸ hR⟩, Relation.ext ?_⟩
     rw [toComparisons_eq_of_shapes t h1 h2]
-    simp [ofEndpoints, hxz]
+    simp [ofEndpoints, he, hxz]
 
 /-! ### The laws of composition
 

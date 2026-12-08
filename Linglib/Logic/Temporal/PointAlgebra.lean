@@ -7,19 +7,11 @@ public import Mathlib.Algebra.Order.Kleene
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Prod
-import Linglib.Core.Data.Finset.Sort
-import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Finset.Sort
 import Mathlib.Order.CountableDenseLinearOrder
 
 /-!
 # The point algebra
-
-The composition `o₁.comp o₂` of two orderings is the set of orderings in which a point may stand
-to a third when it stands to a second as `o₁` says and the second stands to the third as `o₂`
-says. We read it off the points of `Fin 3`. Any three points of a linear order compare as three
-points of `Fin 3` do, so the outer two of any three compare as the composition allows; on a
-dense order without endpoints every ordering it allows is realized by some middle point, by the
-back-and-forth step that extends a finite partial isomorphism.
 
 An element of the point algebra of Vilain and Kautz is a set of orderings, read as the disjunction
 of the relations `<`, `=` and `>` that it contains. Elements form a Boolean algebra with a converse
@@ -34,10 +26,15 @@ names. In the terms of Ligozat and Renz the orderings are the basic relations of
 scheme of a linear order, reading an element as a relation is a weak representation, and the product
 is weak composition on dense time without endpoints.
 
+The product is read off the points of `Fin 3`. Any three points of a linear order compare as
+three points of `Fin 3` do, through the ranks of a finite set, so the outer two of any three
+compare as the product allows; on a dense order without endpoints every ordering it allows is
+realized by some middle point, by the back-and-forth step that extends a finite partial
+isomorphism.
+
 ## Main definitions
 
-* `Ordering.comp`: the composition of two orderings, read off three points.
-* `PointAlgebra`: sets of orderings, with the composition extended to a product.
+* `PointAlgebra`: sets of orderings, with a product read off three points.
 * `PointAlgebra.toSetRel`: the relation of an element on an ordered type.
 * `PointAlgebra.toSetRelHom`, `PointAlgebra.toSetRelEmbedding`: on a linear order, reading
   elements as relations as a homomorphism of bounded lattices and, given two points, as an order
@@ -46,9 +43,9 @@ is weak composition on dense time without endpoints.
 
 ## Main results
 
-* `Ordering.compare_mem_comp`: three points of a linear order compare as the composition allows.
-* `Ordering.exists_compare_eq_of_mem_comp`: on a dense order without endpoints every ordering the
-  composition allows is realized by a middle point.
+* `PointAlgebra.compare_mem_mul`: three points of a linear order compare as the product allows.
+* `PointAlgebra.compare_mem_mul_iff`: on a dense order without endpoints every ordering the
+  product allows is realized by a middle point.
 * `PointAlgebra.toSetRel_subset_toSetRel_iff`: on a linear order with two points the relations of
   two elements are ordered as the elements are.
 * `PointAlgebra.toSetRel_mul_iff`: the relation of every product is the composite of the
@@ -57,15 +54,16 @@ is weak composition on dense time without endpoints.
 
 ## Implementation notes
 
-The composition of orderings is read off three points rather than tabulated, as the product of
-the interval algebra is read off the intervals of six. Three points are the fewest that suffice:
+The product is read off three points rather than tabulated, as the product of the interval
+algebra is read off the intervals of six. Three points are the fewest that suffice:
 in the examples of Ligozat and Renz, the linear order with three elements has the weak
 composition of the rationals, and the one with two elements does not.
 
 An element relates a point to the points that stand to it in one of its orderings, so that
 `x ~[toSetRel {.lt}] y` says `y < x`. Mathlib composes relations in diagrammatic order, `R ○ S`
-relating `x` to `z` when `x` is related to some `y` by `R` and `y` to `z` by `S`; the product
-that reading preserves is therefore the composition of orderings with its arguments exchanged.
+relating `x` to `z` when `x` is related to some `y` by `R` and `y` to `z` by `S`; to be preserved
+by that reading the product takes its arguments in the other order, so that `compare a b ∈ D` and
+`compare b c ∈ C` give `compare a c ∈ C * D`.
 
 ## References
 
@@ -74,52 +72,6 @@ that reading preserves is therefore the composition of orderings with its argume
 -/
 
 @[expose] public section
-
-/-! ### The composition of orderings -/
-
-namespace Ordering
-
-open Finset
-
-variable {α : Type*} [LinearOrder α] {o o₁ o₂ : Ordering}
-
-/-- The composition of two orderings: how the first of three points of `Fin 3` stands to the
-third, when it stands to the second in `o₁` and the second stands to the third in `o₂`. -/
-def comp (o₁ o₂ : Ordering) : Finset Ordering :=
-  image (fun p : Fin 3 × Fin 3 × Fin 3 ↦ compare p.1 p.2.2)
-    {p | compare p.1 p.2.1 = o₁ ∧ compare p.2.1 p.2.2 = o₂}
-
-theorem mem_comp :
-    o ∈ o₁.comp o₂ ↔ ∃ a b c : Fin 3, compare a b = o₁ ∧ compare b c = o₂ ∧ compare a c = o := by
-  simp only [comp, mem_image, mem_filter, mem_univ, true_and, Prod.exists, and_assoc]
-
-@[simp] theorem eq_comp (o : Ordering) : eq.comp o = {o} := by revert o; decide
-
-@[simp] theorem comp_eq (o : Ordering) : o.comp eq = {o} := by revert o; decide
-
-/-- Three points of a linear order compare as the composition allows. -/
-theorem compare_mem_comp (a b c : α) : compare a c ∈ (compare a b).comp (compare b c) :=
-  let ⟨g, hg⟩ := exists_fin_compare_eq ![a, b, c]
-  mem_comp.2 ⟨g 0, g 1, g 2, hg 0 1, hg 1 2, hg 0 2⟩
-
-/-- On a dense linear order without endpoints every ordering the composition allows is realized
-by some middle point. -/
-theorem exists_compare_eq_of_mem_comp [DenselyOrdered α] [NoMinOrder α] [NoMaxOrder α] {a c : α}
-    (h : compare a c ∈ o₁.comp o₂) : ∃ b, compare a b = o₁ ∧ compare b c = o₂ := by
-  obtain ⟨x, y, z, rfl, rfl, hxz⟩ := mem_comp.1 h
-  have : Nonempty α := ⟨a⟩
-  rw [← cmp_eq_compare, ← cmp_eq_compare] at hxz
-  let f : Order.PartialIso (Fin 3) α := ⟨{(x, a), (z, c)}, by
-    simp only [mem_insert, mem_singleton]
-    rintro _ (rfl | rfl) _ (rfl | rfl)
-    exacts [by simp, hxz, cmp_eq_cmp_symm.1 hxz, by simp]⟩
-  obtain ⟨b, hb⟩ := f.exists_across y
-  have h₁ := hb (x, a) (by simp [f])
-  have h₂ := cmp_eq_cmp_symm.1 (hb (z, c) (by simp [f]))
-  simp only [cmp_eq_compare] at h₁ h₂
-  exact ⟨b, h₁.symm, h₂.symm⟩
-
-end Ordering
 
 /-- An element of the point algebra is a set of orderings, the positions in which one point may
 stand to another. -/
@@ -159,14 +111,18 @@ instance : DecidableLE PointAlgebra := fun (C D : Finset Ordering) ↦
 instance : One PointAlgebra := ⟨({.eq} : Finset Ordering)⟩
 
 /-- `C * D` holds of a point and a third when the third stands to some second in `D` and the
-second to the point in `C`. -/
-instance : Mul PointAlgebra := ⟨fun C D ↦ Finset.biUnion D fun d ↦ Finset.biUnion C d.comp⟩
+second to the point in `C`, as three points of `Fin 3` show. -/
+instance : Mul PointAlgebra :=
+  ⟨fun C D ↦ Finset.image (fun p : Fin 3 × Fin 3 × Fin 3 ↦ compare p.1 p.2.2)
+    {p | compare p.1 p.2.1 ∈ D ∧ compare p.2.1 p.2.2 ∈ C}⟩
 
 @[simp] theorem mem_one : o ∈ (1 : PointAlgebra) ↔ o = .eq := Finset.mem_singleton
 
-theorem mem_mul : o ∈ C * D ↔ ∃ d ∈ D, ∃ c ∈ C, o ∈ d.comp c := by
-  change o ∈ Finset.biUnion D _ ↔ _
-  simp only [Finset.mem_biUnion]
+theorem mem_mul :
+    o ∈ C * D ↔ ∃ a b c : Fin 3, compare a b ∈ D ∧ compare b c ∈ C ∧ compare a c = o := by
+  change o ∈ Finset.image _ _ ↔ _
+  simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and, Prod.exists,
+    and_assoc]
 
 /-! ### Converse -/
 
@@ -283,16 +239,38 @@ variable [LinearOrder T]
 
 instance : Decidable (x ~[toSetRel C] y) := decidable_of_iff _ mem_toSetRel_iff.symm
 
+/-- Three points of a linear order compare as the product allows. -/
 theorem compare_mem_mul {a b c : T} (h₁ : compare a b ∈ D) (h₂ : compare b c ∈ C) :
-    compare a c ∈ C * D :=
-  mem_mul.2 ⟨_, h₁, _, h₂, Ordering.compare_mem_comp a b c⟩
+    compare a c ∈ C * D := by
+  classical
+  let s : Finset T := {a, b, c}
+  let e : s ↪o Fin 3 :=
+    (s.orderIsoOfFin rfl).symm.toOrderEmbedding.trans (Fin.castLEOrderEmb Finset.card_le_three)
+  have he (x y : s) : compare (e x) (e y) = compare (x : T) y := by
+    rw [← cmp_eq_compare, ← cmp_eq_compare, e.strictMono.cmp_map_eq,
+      (Subtype.strictMono_coe _).cmp_map_eq]
+  let a' : s := ⟨a, by simp [s]⟩
+  let b' : s := ⟨b, by simp [s]⟩
+  let c' : s := ⟨c, by simp [s]⟩
+  exact mem_mul.2 ⟨e a', e b', e c', (he a' b').symm ▸ h₁, (he b' c').symm ▸ h₂, he a' c'⟩
 
+/-- On a dense linear order without endpoints every ordering the product allows is realized by
+some middle point. -/
 theorem compare_mem_mul_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] {a c : T} :
     compare a c ∈ C * D ↔ ∃ b, compare a b ∈ D ∧ compare b c ∈ C := by
   refine ⟨fun h ↦ ?_, fun ⟨_, h₁, h₂⟩ ↦ compare_mem_mul h₁ h₂⟩
-  obtain ⟨d, hd, c, hc, h⟩ := mem_mul.1 h
-  obtain ⟨b, rfl, rfl⟩ := Ordering.exists_compare_eq_of_mem_comp h
-  exact ⟨b, hd, hc⟩
+  obtain ⟨x, y, z, hD, hC, hxz⟩ := mem_mul.1 h
+  have : Nonempty T := ⟨a⟩
+  rw [← cmp_eq_compare, ← cmp_eq_compare] at hxz
+  let f : Order.PartialIso (Fin 3) T := ⟨{(x, a), (z, c)}, by
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    rintro _ (rfl | rfl) _ (rfl | rfl)
+    exacts [by simp, hxz, cmp_eq_cmp_symm.1 hxz, by simp]⟩
+  obtain ⟨b, hb⟩ := f.exists_across y
+  have h₁ := hb (x, a) (by simp [f])
+  have h₂ := cmp_eq_cmp_symm.1 (hb (z, c) (by simp [f]))
+  simp only [cmp_eq_compare] at h₁ h₂
+  exact ⟨b, h₁ ▸ hD, h₂ ▸ hC⟩
 
 @[simp] theorem toSetRel_top : (toSetRel ⊤ : SetRel T T) = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ mem_toSetRel_iff.2 mem_top

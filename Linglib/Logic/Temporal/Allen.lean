@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Data.Finset.Sort
 public import Linglib.Core.Order.Interval.Basic
 public import Linglib.Core.Order.Interval.Fintype
 public import Mathlib.Order.CountableDenseLinearOrder
@@ -10,6 +9,7 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Tactic.DeriveFintype
 public import Mathlib.Tactic.FinCases
+import Mathlib.Data.Finset.Sort
 
 /-!
 # Allen's interval relations
@@ -71,10 +71,11 @@ structure Comparisons where
 def ofEndpoints {α : Type*} [LinearOrder α] (a b c d : α) : Comparisons :=
   ⟨compare a c, compare a d, compare b c, compare b d, compare a b, compare c d⟩
 
-theorem ofEndpoints_eq {α β : Type*} [LinearOrder α] [LinearOrder β] {n : ℕ} {f : Fin n → α}
-    {g : Fin n → β} (h : ∀ x y, compare (f x) (f y) = compare (g x) (g y)) (a b c d : Fin n) :
-    ofEndpoints (f a) (f b) (f c) (f d) = ofEndpoints (g a) (g b) (g c) (g d) := by
-  simp [ofEndpoints, h]
+/-- The comparisons among endpoints survive a strictly monotone map. -/
+theorem ofEndpoints_map {α β : Type*} [LinearOrder α] [LinearOrder β] {f : α → β}
+    (hf : StrictMono f) (a b c d : α) :
+    ofEndpoints (f a) (f b) (f c) (f d) = ofEndpoints a b c d := by
+  simp only [ofEndpoints, ← cmp_eq_compare, hf.cmp_map_eq]
 
 /-- The comparisons read the other way, from the second interval to the first. -/
 def Comparisons.swap (c : Comparisons) : Comparisons :=
@@ -108,11 +109,17 @@ def realizable : Finset Comparisons :=
 
 theorem ofEndpoints_mem_realizable {α : Type*} [LinearOrder α] {a b c d : α} (hab : a ≤ b)
     (hcd : c ≤ d) : ofEndpoints a b c d ∈ realizable := by
-  obtain ⟨g, hg⟩ := exists_fin_compare_eq ![a, b, c, d]
-  have hle (x y : Fin 4) (h : ![a, b, c, d] x ≤ ![a, b, c, d] y) : g x ≤ g y :=
-    compare_le_iff_le.1 (by rw [hg]; exact compare_le_iff_le.2 h)
-  exact Finset.mem_image.2 ⟨(⟨(g 0, g 1), hle 0 1 hab⟩, ⟨(g 2, g 3), hle 2 3 hcd⟩),
-    Finset.mem_univ _, ofEndpoints_eq hg 0 1 2 3⟩
+  classical
+  let s : Finset α := {a, b, c, d}
+  let e : s ↪o Fin 4 :=
+    (s.orderIsoOfFin rfl).symm.toOrderEmbedding.trans (Fin.castLEOrderEmb Finset.card_le_four)
+  let a' : s := ⟨a, by simp [s]⟩
+  let b' : s := ⟨b, by simp [s]⟩
+  let c' : s := ⟨c, by simp [s]⟩
+  let d' : s := ⟨d, by simp [s]⟩
+  exact Finset.mem_image.2 ⟨(⟨(e a', e b'), e.monotone hab⟩, ⟨(e c', e d'), e.monotone hcd⟩),
+    Finset.mem_univ _,
+    (ofEndpoints_map e.strictMono ..).trans (ofEndpoints_map (Subtype.strictMono_coe _) ..)⟩
 
 theorem Comparisons.swap_mem_realizable {c : Comparisons} (h : c ∈ realizable) :
     c.swap ∈ realizable := by
@@ -177,10 +184,8 @@ def relation (i j : NonemptyInterval T) : Relation :=
 
 /-- The relation of two intervals survives an order embedding. -/
 theorem relation_map {β : Type*} [LinearOrder β] (f : T ↪o β) (i j : NonemptyInterval T) :
-    relation (i.map f.toOrderHom) (j.map f.toOrderHom) = relation i j := by
-  have hf (a b : T) : compare (f a) (f b) = compare a b := by
-    simpa only [cmp_eq_compare] using f.strictMono.cmp_map_eq a b
-  exact Relation.ext (by simp [ofEndpoints, hf])
+    relation (i.map f.toOrderHom) (j.map f.toOrderHom) = relation i j :=
+  Relation.ext (ofEndpoints_map f.strictMono ..)
 
 end LinearOrder
 
