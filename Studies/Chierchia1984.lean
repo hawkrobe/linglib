@@ -36,7 +36,7 @@ necessity, or as a possibility, at `w`. Equivalently, `α = atRole θ fun φ x �
 
 We show that a relation obeying the principle holds only of arguments that include a controller
 (`ControlPrinciple.mem_dom`). It is controlled at `θ` (`ControlPrinciple.isControlledAt`). It is
-raising at a position when `N` does not depend on the arguments
+raising at a position over what `N` reads of the arguments
 (`ControlPrinciple.isRaisingAt`).
 
 Two results concern the force. Suppose `α` and `β` obey the principle with dual forces and the
@@ -52,6 +52,10 @@ We write the result as `mapArgs σ α`, where `σ` forgets the removed argument.
 verb whose object controls has no intransitive use. If only `α` obeys the principle, then
 `mapArgs σ α P y` holds exactly when some value of the removed argument is a controller with the
 property (`ControlPrinciple.mem_mapArgs_iff`). This is the case of *it was decided to leave*.
+The source states the principle in two versions, one required of a verb and of its passive and
+other transforms, and one required of the verb only, and takes the choice between them to
+separate obligatory control from the control of verbs like *decide*. The two results are the two
+versions.
 
 For a diathesis `d` of a verb with relation `R`, the hypothesis of the first result is computed.
 If `d` leaves participant `i` at no slot and `d.denote R` obeys the principle with the role of
@@ -59,6 +63,12 @@ If `d` leaves participant `i` at no slot and `d.denote R` obeys the principle wi
 passive of `d` with the participants at unexpressed positions unlinked. For every diathesis of an
 English verb whose controller is not its object, `closedPassive d` leaves the controller at no
 slot, so the result applies (`eq_bot_of_passive`).
+
+In the other direction, if `R` obeys the principle with a participant as controller and `d` puts
+that participant at a slot, then `d.denote R` obeys it with the entity at that slot as
+controller, provided the necessities are the same at related tuples (`ControlPrinciple.denote`).
+For every diathesis of an English verb whose controller is its object, `closedPassive d` keeps
+the controller at a slot, so this applies (`controlPrinciple_passive`).
 
 We also show that in the entries of the English verbs, a participant that controls in one
 diathesis controls in every diathesis of that verb with a nonfinite clausal complement, except in
@@ -138,9 +148,9 @@ theorem isControlledAt (h : ControlPrinciple α θ q N) : IsControlledAt α θ :
   h.eq_atRole ▸ isControlledAt_atRole θ _
 
 -- (118c)
-theorem isRaisingAt {c : X → E} {N : W → Filter W}
-    (h : ControlPrinciple α (c : X →. E) q fun _ ↦ N) : IsRaisingAt α c :=
-  h.eq_atRole ▸ isRaisingAt_atRole c (q.claim N)
+theorem isRaisingAt {Z : Type*} {c : X → E} {π : X → Z} {N : Z → W → Filter W}
+    (h : ControlPrinciple α (c : X →. E) q fun x ↦ N (π x)) : IsRaisingAt α c π :=
+  h.eq_atRole ▸ isRaisingAt_atRole c (fun φ z ↦ q.claim (N z) φ) π
 
 /-! ### Modal frames -/
 
@@ -211,6 +221,14 @@ theorem eq_bot_of_mapIndex (hf : ∀ i i' j, f i = some j → f i' = some j → 
     atRole_eq_bot_of_dom_eq_empty (Set.eq_empty_of_forall_notMem fun y hy ↦ by
       simp [PFun.Dom, hi] at hy) _
 
+theorem mapIndex {N₀ : (I → E) → W → Filter W} {j : J} (hi : f i = some j)
+    (h : ControlPrinciple R (↑(fun x : I → E ↦ x i) : (I → E) →. E) q N₀)
+    (hN : ∀ x y, (∀ i, ∀ j ∈ f i, x i = y j) → N₀ x = N y) :
+    ControlPrinciple (mapIndex f R) (fun y ↦ ((f i).map y : Part E)) q N :=
+  controlPrinciple_iff.2 <| mapIndex_eq_of_forall_eq f fun P x y hxy ↦ by
+    simp only [h.eq_atRole, atRole, PFun.coe_val, hi, Option.map_some, Part.coe_some,
+      hN x y hxy, hxy i j hi]
+
 -- (86), (87)
 theorem eq_bot_of_denote {n : ℕ} {d : Diathesis n} {R : (E → Set W) → (Fin n → E) → Set W}
     {i : Fin n} {N : (ArgumentFrame.Slot → E) → W → Filter W}
@@ -219,6 +237,14 @@ theorem eq_bot_of_denote {n : ℕ} {d : Diathesis n} {R : (E → Set W) → (Fin
     (h : ControlPrinciple (d.denote R) (fun y ↦ ((d.links.get i).map y : Part E)) q N) :
     R = ⊥ :=
   eq_bot_of_mapIndex hd hi h
+
+theorem denote {n : ℕ} {d : Diathesis n} {R : (E → Set W) → (Fin n → E) → Set W}
+    {i : Fin n} {s : ArgumentFrame.Slot} {N₀ : (Fin n → E) → W → Filter W}
+    {N : (ArgumentFrame.Slot → E) → W → Filter W} (hi : d.links.get i = some s)
+    (h : ControlPrinciple R (↑(fun x : Fin n → E ↦ x i) : (Fin n → E) →. E) q N₀)
+    (hN : ∀ x y, (∀ i, ∀ s ∈ d.links.get i, x i = y s) → N₀ x = N y) :
+    ControlPrinciple (d.denote R) (fun y ↦ ((d.links.get i).map y : Part E)) q N :=
+  h.mapIndex hi hN
 
 end Diathesis
 
@@ -282,6 +308,23 @@ theorem eq_bot_of_passive [Nonempty E] {v : English.Verbs.Verb} (hv : v ∈ verb
   let ⟨h₁, h₂⟩ := links_closedPassive v hv d hd i hi hP
   h.eq_bot_of_denote
     (fun j j' _ hj hj' ↦ h₂ j j' (Option.isSome_iff_exists.2 ⟨_, hj⟩) (hj.trans hj'.symm)) h₁
+
+theorem isSome_links_closedPassive : ∀ v ∈ verbs, ∀ d ∈ v.valency.diatheses,
+    ∀ i ∈ d.controller, d.controllerRole = some .P → ((closedPassive d).links.get i).isSome := by
+  decide +kernel
+
+theorem controlPrinciple_passive [Nonempty E] {v : English.Verbs.Verb} (hv : v ∈ verbs)
+    {d : Diathesis v.valency.arity} (hd : d ∈ v.valency.diatheses) {i : Fin v.valency.arity}
+    (hi : i ∈ d.controller) (hP : d.controllerRole = some .P)
+    {R : (E → Set W) → (Fin v.valency.arity → E) → Set W}
+    {N₀ : (Fin v.valency.arity → E) → W → Filter W}
+    {N : (ArgumentFrame.Slot → E) → W → Filter W}
+    (h : ControlPrinciple R (↑(fun x : Fin v.valency.arity → E ↦ x i) : _ →. E) q N₀)
+    (hN : ∀ x y, (∀ j, ∀ s ∈ (closedPassive d).links.get j, x j = y s) → N₀ x = N y) :
+    ControlPrinciple ((closedPassive d).denote R)
+      (fun y ↦ (((closedPassive d).links.get i).map y : Part E)) q N :=
+  let ⟨_, hs⟩ := Option.isSome_iff_exists.1 (isSome_links_closedPassive v hv d hd i hi hP)
+  h.denote hs hN
 
 end Passive
 

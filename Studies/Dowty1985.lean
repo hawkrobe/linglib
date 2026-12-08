@@ -6,101 +6,122 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Semantics.ArgumentStructure.Relation.Control
+public import Linglib.Semantics.Quantifier.Defs
 
 /-!
 # Dowty (1985): On Recent Analyses of the Semantics of Control
 
-Dowty compares two analyses of the infinitive complements of Equi and Raising verbs. On the
-first the complement denotes a proposition, whose subject the rules of control supply; on the
-second, Montague's, it denotes a property like any other verb phrase, and control is an entailment
-of the verb. He argues that nothing in the semantics favours the first. A relation to a
-proposition whose subject must be the matrix argument is [a relation to a property and that
-argument](##Dowty1985.rAnalysis_iff), "a function of just two things after all". Raising verbs
-are the relations to a property that depend only on the proposition it forms with the subject,
-which may be said by positing a property of propositions or [without
-one](##Dowty1985.postulate13_iff_postulate15), and they are a proper subclass of the relations
-of their type. An Equi verb entails something of its subject as such; [a verb with the raising
-property entails of its subject only what it entails of everything](##Dowty1985.postulate9_trivial),
-so the two classes are told apart by lexical entailments, not by logical type.
+The infinitive complement of an Equi or Raising verb may be taken to denote a proposition or a
+property. On the first analysis an Equi verb is a relation `r` between a proposition and a
+noun-phrase meaning and a Raising verb is a property `S` of propositions; on the second both are
+relations `δ` between a property and a noun-phrase meaning. The first kind of meaning is carried to
+the second by one of
+
+* `fR S V Q = S (V Q)`,
+* `fE r V Q`, which holds at `w` when `Q` holds of the individuals `x` with
+  `w ∈ r (V x) x`,
+* `fE' r V Q = r (V Q) Q`,
+
+and `fE` and `fE'` agree at individuals. The relations of the form `fE' r` are those controlled at
+their subject, and the relations of the form `fR S` are those raising at it and reading nothing
+else of it: `δ V Q = δ V' Q'` whenever `V Q = V' Q'`. A relation that is raising at individuals
+entails of an individual subject only what it entails of every individual. `fE` of a relation
+that ignores its subject is raising at individuals and need not be raising.
 
 ## Implementation notes
 
-Propositions are sets of worlds, so the necessary equivalence of two propositions in the
-postulates is their equality. A noun-phrase meaning is left as any type `N`: the postulates for
-Raising verbs range over noun-phrase meanings in general, those for Equi verbs over the
-sublimations of individuals, and the difference plays no part in the results here. The paper's
-arguments from scope, from dummy subjects and from mixed Raising-Equi verbs are not formalized.
+A noun-phrase meaning is a quantifier over entities, the same at every world. Propositions are
+sets of worlds, so the necessary equivalence of two propositions is their equality. The paper's
+arguments from dummy subjects and from mixed Raising-Equi verbs are not formalized.
 
 ## References
 
 * [dowty-1985]
+* [klein-sag-1985]
 -/
 
 @[expose] public section
 
 namespace Dowty1985
 
-open ArgumentStructure
+open ArgumentStructure Quantifier
 
-variable {W N : Type*}
+variable {E W : Type*} {δ : (Quantifier E → Set W) → Quantifier E → Set W}
 
-/-- (8): the R-analysis of an intransitive Equi verb, a relation between a proposition and a
-noun-phrase meaning, taken at the proposition the complement forms with that noun-phrase
-meaning. -/
-def ofRAnalysis (r : (W → Prop) → N → W → Prop) : (N → W → Prop) → N → W → Prop :=
-  fun P a ↦ r (P a) a
+/-- (21): the relation to a property given by a property `S` of propositions, the composition of
+`S` with the complement. -/
+def fR (S : Set W → Set W) : (Quantifier E → Set W) → Quantifier E → Set W :=
+  fun V Q ↦ S (V Q)
+
+/-- (21): the relation to a property given by a relation `r` to a proposition, with the subject
+quantifying over the individuals that `r` relates to the proposition the complement forms with
+them. -/
+def fE (r : Set W → Quantifier E → Set W) : (Quantifier E → Set W) → Quantifier E → Set W :=
+  fun V Q ↦ {w | Q {x | w ∈ r (V (individual x)) (individual x)}}
+
+/-- (8), (27): the relation to a property given by a relation `r` to a proposition, taken at the
+proposition the complement forms with the subject. -/
+def fE' (r : Set W → Quantifier E → Set W) : (Quantifier E → Set W) → Quantifier E → Set W :=
+  fun V Q ↦ r (V Q) Q
+
+-- p. 306
+theorem fE_individual (r : Set W → Quantifier E → Set W) (V : Quantifier E → Set W) (x : E) :
+    fE r V (individual x) = fE' r V (individual x) :=
+  rfl
 
 -- p. 299
-/-- A relation between a property and a noun-phrase meaning comes from an R-analysis exactly when
-it reads the property only at that noun-phrase meaning, so the R-analysis describes a function of
-two things. -/
-theorem rAnalysis_iff {δ : (N → W → Prop) → N → W → Prop} :
-    (∃ r, δ = ofRAnalysis r) ↔ IsControlledAt δ (id : N → N) :=
+/-- A relation between a property and a noun-phrase meaning comes from a relation to a proposition
+exactly when it reads the property only at that noun-phrase meaning, so the latter describes a
+function of two things. -/
+theorem exists_eq_fE'_iff : (∃ r, δ = fE' r) ↔ IsControlledAt δ (id : Quantifier E → _) :=
   isControlledAt_coe_iff.trans
-    (exists_congr fun _ ↦ by simp only [funext_iff, ofRAnalysis, id]) |>.symm
+    (exists_congr fun _ ↦ ⟨fun h ↦ funext₂ h, fun h P Q ↦ congrFun₂ h P Q⟩) |>.symm
 
-/-- (13): the meaning of a Raising verb is a property `S` of the proposition its complement forms
-with its subject. -/
-def Postulate13 (δ : (N → W → Prop) → N → W → Prop) : Prop :=
-  ∃ S : (W → Prop) → W → Prop, ∀ a P w, δ P a w ↔ S (P a) w
+/-- (13), (15): a relation comes from a property of propositions exactly when it forms the same
+proposition with any two complements and subjects that form the same proposition. -/
+theorem exists_eq_fR_iff : (∃ S, δ = fR S) ↔ IsRaisingAt δ id fun _ ↦ () :=
+  isRaisingAt_iff.trans ⟨fun ⟨S, h⟩ ↦ ⟨(S · ()), funext₂ h⟩,
+    fun ⟨S, h⟩ ↦ ⟨fun φ _ ↦ S φ, fun P Q ↦ congrFun₂ h P Q⟩⟩ |>.symm
 
-/-- (15): whenever two complements form necessarily equivalent propositions with two subjects, the
-verb forms necessarily equivalent propositions with them. -/
-def Postulate15 (δ : (N → W → Prop) → N → W → Prop) : Prop :=
-  ∀ a b P Q, (∀ w, P a w ↔ Q b w) → ∀ w, δ P a w ↔ δ Q b w
+/-- (19): a Raising relation is raising at individuals. -/
+theorem isRaisingAt_individual (h : IsRaisingAt δ id fun _ ↦ ()) :
+    IsRaisingAt (comapArgs individual δ) individual fun _ ↦ () :=
+  h.comapArgs individual
 
-theorem postulate15_iff_isRaisingAt {δ : (N → W → Prop) → N → W → Prop} :
-    Postulate15 δ ↔ IsRaisingAt δ id :=
-  ⟨fun h P Q a b hPQ ↦ funext fun w ↦ propext (h a b P Q (fun w ↦ iff_of_eq (congrFun hPQ w)) w),
-    fun h _ _ _ _ hPQ w ↦ iff_of_eq (congrFun (h (funext fun w ↦ propext (hPQ w))) w)⟩
+/-- (18), (19): `fE` of a relation to a proposition that ignores its subject is raising at
+individuals. -/
+theorem isRaisingAt_individual_fE (S : Set W → Set W) :
+    IsRaisingAt (comapArgs individual (fE fun φ (_ : Quantifier E) ↦ S φ)) individual
+      fun _ ↦ () :=
+  fun _ _ _ _ hPQ _ ↦ congrArg S hPQ
 
-/-- The restriction on Raising verbs is the same whether or not it mentions a property of
-propositions. -/
-theorem postulate13_iff_postulate15 {δ : (N → W → Prop) → N → W → Prop} :
-    Postulate13 δ ↔ Postulate15 δ := by
-  rw [postulate15_iff_isRaisingAt, isRaisingAt_iff]
-  exact exists_congr fun S ↦ ⟨fun h P a ↦ funext fun w ↦ propext (h a P w),
-    fun h a P w ↦ iff_of_eq (congrFun (h P a) w)⟩
-
--- (16)
-theorem Postulate15.passive {δ : (N → W → Prop) → N → W → Prop} (h : Postulate15 δ) {a b : N}
-    {P Q : N → W → Prop} (hPQ : ∀ w, P a w ↔ Q b w) (w : W) : δ P a w ↔ δ Q b w :=
-  h a b P Q hPQ w
+/-- Such a relation need not be raising, since it reads its complement only at individuals. -/
+example : ¬ IsRaisingAt (fE fun φ (_ : Quantifier Bool) ↦ (φ : Set Unit)) id fun _ ↦ () :=
+    fun h ↦ by
+  have h₁ := congrArg (() ∈ ·) <| @h (fun Q ↦ {_w | Q = Set.Nonempty}) (fun _ ↦ Set.univ)
+    Set.Nonempty (· = Set.univ) (by simp) rfl
+  obtain ⟨x, hx⟩ := (iff_of_eq h₁).2 (Set.eq_univ_of_forall fun _ ↦ trivial)
+  have h₂ := congrFun (show individual x = _ from hx) {!x}
+  cases x <;> simp [individual] at h₂
 
 -- (9), (19)
-/-- A verb that satisfies the Raising postulate has only trivial entailments about its subject:
-what it entails of its subject at a world, it entails there of every noun-phrase meaning. -/
-theorem postulate9_trivial {δ : (N → W → Prop) → N → W → Prop} (h : Postulate15 δ)
-    {α : N → W → Prop} (hα : ∀ P a w, δ P a w → α a w) {P : N → W → Prop} {a : N} {w : W}
-    (hδ : δ P a w) (b : N) : α b w :=
-  (postulate15_iff_isRaisingAt.1 h).le_of_le (fun P a w ↦ hα P a w) P a b w hδ
+/-- What a relation that is raising at individuals entails of an individual subject, it entails
+of every individual. -/
+theorem subset_of_isRaisingAt_individual
+    (h : IsRaisingAt (comapArgs individual δ) individual fun _ ↦ ()) {α : Quantifier E → Set W}
+    (hα : ∀ P x, δ P (individual x) ⊆ α (individual x))
+    (P : Quantifier E → Set W) (x y : E) : δ P (individual x) ⊆ α (individual y) :=
+  h.le_of_le hα P rfl
 
 -- p. 304
 /-- The Raising relations are a proper subclass of the relations between a property and a
-noun-phrase meaning: the relation that holds when the subject has the property and is `true` reads
+noun-phrase meaning: a relation that holds when the subject has the property and is `true` reads
 its subject as such. -/
-example : ¬ Postulate15 fun (P : Bool → Unit → Prop) (a : Bool) w ↦ P a w ∧ a = true := fun h ↦ by
-  have := h true false (fun _ _ ↦ True) (fun _ _ ↦ True) (fun _ ↦ Iff.rfl) ()
-  simp at this
+example : ¬ IsRaisingAt
+    (fE' fun (φ : Set Unit) (Q : Quantifier Bool) ↦ {w | w ∈ φ ∧ Q {true}}) id fun _ ↦ () :=
+    fun h ↦ by
+  have := congrArg (() ∈ ·) <| @h (fun _ ↦ Set.univ) (fun _ ↦ Set.univ) (individual true)
+    (individual false) rfl rfl
+  simp [fE', individual] at this
 
 end Dowty1985
