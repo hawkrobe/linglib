@@ -71,14 +71,14 @@ We also show that in the entries of the English verbs, a participant that contro
 diathesis controls in every diathesis of that verb with a nonfinite clausal complement, except in
 a raising diathesis such as that of *begin*.
 
-The source's judgments on passives and on verbs with an argument left unexpressed are the rows
-of its data. We define `closedDetransitive d` as `d` with its object left implicit and unlinked.
-A row is modelled when its predicate has an English entry with a nonfinite control diathesis to
-which the row's construction applies, and the source assigns the row control. On those rows a
-sentence is out exactly when its construction leaves the controller at no slot and the source
-assigns it obligatory control: the passives of *try* and *promise* and the intransitive use of
-*persuade* are out, the intransitive use of *promise* is not. Whether the controller is left at no
-slot does not determine the judgment by itself: the passives of *try* and *decide* both leave it
+The source's judgments on passives and on verbs with an argument left unexpressed are the examples
+of its data. We define `closedDetransitive d` as `d` with its object left implicit and unlinked. An
+example is modelled when its predicate has an English entry with a nonfinite control diathesis to
+which the example's construction applies, and the source assigns the example control. On those
+examples a sentence is out exactly when its construction leaves the controller at no slot and the
+source assigns it obligatory control: the passives of *try* and *promise* and the intransitive use
+of *persuade* are out, the intransitive use of *promise* is not. Whether the controller is left at
+no slot does not determine the judgment by itself: the passives of *try* and *decide* both leave it
 at no slot, and only the first is out. That is the source's division between obligatory and
 semi-obligatory control.
 
@@ -102,10 +102,10 @@ semi-obligatory control.
   The entries of the English control verbs record no entailment profiles to read a role from.
 * The source defines a role for arguments that have no thematic role, and uses it to relate
   expletive subjects to referential opacity. This is not formalized.
-* The rows with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend* and *tough* are not
-  modelled: the English inventory has no entry for them with a control frame. Nor are the rows
-  with *teach* and an infinitive, or *paint* and a resultative adjective, whose entries record
-  no such frame.
+* The examples with *consider*, *accuse*, *strike* ... *as*, *signal*, *recommend* and *tough*
+  are not modelled: the English inventory has no entry for them. Nor are the examples with
+  *teach* and an infinitive, or *paint* and a resultative adjective, whose entries record no
+  such frame.
 * `closedPassive` is the short passive. The long passive, with the agent in an adpositional
   phrase, is not formalized.
 
@@ -350,44 +350,52 @@ def derive : Examples.Construction → Diathesis n → Option (Diathesis n)
     if d.toArgumentFrame.complements.head? = some .nominal then some (closedDetransitive d)
     else none
 
-/-- A row is modelled when the source assigns it control and its predicate has an entry with a
-nonfinite control diathesis to which its construction applies. -/
-def Modelled (e : Datum) : Prop :=
-  (∃ k ∈ Examples.control e, k ≠ .none) ∧ ∃ c ∈ Examples.construction e,
-    ∃ s ∈ e.feature? "predicate", ∃ v ∈ Verb.find? (verbs.map (·.toVerb)) s,
-      ∃ d ∈ v.valency.diatheses, ∃ _i ∈ d.controller, d.HasClausal ∧ ¬ d.HasFinite ∧
-        (derive c d).isSome
+/-- The English entry of a predicate of the data, when the inventory has one. -/
+def entry? : Examples.Predicate → Option English.Verbs.Verb
+  | .tryVerb => some try_
+  | .promise => some promise
+  | .persuade => some persuade
+  | .decide => some decide_
+  | .teach => some teach
+  | .paint => some paint
+  | .consider | .accuse | .strike | .signal | .tough | .recommend => none
 
-/-- The construction of a row leaves the controller at no slot in every nonfinite control
+/-- An example is modelled when the source assigns it control and its predicate has an entry with
+a nonfinite control diathesis to which its construction applies. -/
+def Modelled (x : Examples.Example) : Prop :=
+  (∃ k ∈ x.control, k ≠ .none) ∧ ∃ c ∈ x.construction, ∃ p ∈ x.predicate, ∃ v ∈ entry? p,
+    ∃ d ∈ v.valency.diatheses, ∃ _i ∈ d.controller, d.HasClausal ∧ ¬ d.HasFinite ∧
+      (derive c d).isSome
+
+/-- The construction of an example leaves the controller at no slot in every nonfinite control
 diathesis of its predicate. -/
-def DropsController (e : Datum) : Prop :=
-  ∀ c ∈ Examples.construction e, ∀ s ∈ e.feature? "predicate",
-    ∀ v ∈ Verb.find? (verbs.map (·.toVerb)) s, ∀ d ∈ v.valency.diatheses, ∀ i ∈ d.controller,
-      d.HasClausal → ¬ d.HasFinite → ∀ d' ∈ derive c d, d'.links.get i = none
+def DropsController (x : Examples.Example) : Prop :=
+  ∀ c ∈ x.construction, ∀ p ∈ x.predicate, ∀ v ∈ entry? p, ∀ d ∈ v.valency.diatheses,
+    ∀ i ∈ d.controller, d.HasClausal → ¬ d.HasFinite → ∀ d' ∈ derive c d, d'.links.get i = none
 
 instance : DecidablePred Modelled := fun _ ↦ by unfold Modelled; infer_instance
 
 instance : DecidablePred DropsController := fun _ ↦ by unfold DropsController; infer_instance
 
-/-- (10), (11), (13), (14), (22): on the modelled rows, a sentence is out exactly when its
+/-- (10), (11), (13), (14), (22): on the modelled examples, a sentence is out exactly when its
 construction leaves the controller at no slot and the source assigns it obligatory control. -/
-theorem ungrammatical_iff : ∀ e ∈ Examples.all, Modelled e →
-    (e.judgment = .ungrammatical ↔ DropsController e ∧ Examples.control e = some .obligatory) := by
+theorem ungrammatical_iff : ∀ x : Examples.Example, Modelled x →
+    (x.datum.judgment = .ungrammatical ↔ DropsController x ∧ x.control = some .obligatory) := by
   decide +kernel
 
 -- (13b), (14b)
-example : Modelled Examples.ex_13b ∧ ¬ DropsController Examples.ex_13b ∧
-    Modelled Examples.ex_14b ∧ DropsController Examples.ex_14b := by
+example : Modelled .ex_13b ∧ ¬ DropsController .ex_13b ∧ Modelled .ex_14b ∧
+    DropsController .ex_14b := by
   decide +kernel
 
 -- (10a), (22a)
 theorem not_factorsThrough_dropsController :
-    ¬ ∃ f : Prop → Prop, ∀ e ∈ Examples.all, Modelled e →
-      (f (DropsController e) ↔ e.judgment = .ungrammatical) := fun ⟨f, hf⟩ ↦ by
-  have h₁ := hf Examples.ex_10a (by simp [Examples.all]) (by decide +kernel)
-  have h₂ := hf Examples.ex_22a (by simp [Examples.all]) (by decide +kernel)
-  rw [eq_true (show DropsController Examples.ex_10a by decide +kernel)] at h₁
-  rw [eq_true (show DropsController Examples.ex_22a by decide +kernel)] at h₂
+    ¬ ∃ f : Prop → Prop, ∀ x : Examples.Example, Modelled x →
+      (f (DropsController x) ↔ x.datum.judgment = .ungrammatical) := fun ⟨f, hf⟩ ↦ by
+  have h₁ := hf .ex_10a (by decide +kernel)
+  have h₂ := hf .ex_22a (by decide +kernel)
+  rw [eq_true (show DropsController .ex_10a by decide +kernel)] at h₁
+  rw [eq_true (show DropsController .ex_22a by decide +kernel)] at h₂
   exact absurd (h₂.1 (h₁.2 rfl)) (by decide)
 
 end Passive

@@ -1,6 +1,74 @@
 {
   "features": [
     {
+      "key": "predicate",
+      "lean": "predicate",
+      "type": "Predicate",
+      "doc": "The predicate whose arguments the example varies, by its citation form.",
+      "levels": [
+        {
+          "name": "tryVerb",
+          "label": "try",
+          "doc": "*try*"
+        },
+        {
+          "name": "consider",
+          "label": "consider",
+          "doc": "*consider* with a predicative complement"
+        },
+        {
+          "name": "accuse",
+          "label": "accuse",
+          "doc": "*accuse* with a gerund"
+        },
+        {
+          "name": "strike",
+          "label": "strike",
+          "doc": "*strike* ... *as*"
+        },
+        {
+          "name": "promise",
+          "label": "promise",
+          "doc": "*promise*"
+        },
+        {
+          "name": "persuade",
+          "label": "persuade",
+          "doc": "*persuade*"
+        },
+        {
+          "name": "paint",
+          "label": "paint",
+          "doc": "*paint*"
+        },
+        {
+          "name": "teach",
+          "label": "teach",
+          "doc": "*teach*"
+        },
+        {
+          "name": "decide",
+          "label": "decide",
+          "doc": "*decide*"
+        },
+        {
+          "name": "signal",
+          "label": "signal",
+          "doc": "*signal*"
+        },
+        {
+          "name": "tough",
+          "label": "tough",
+          "doc": "the adjective *tough*"
+        },
+        {
+          "name": "recommend",
+          "label": "recommend",
+          "doc": "*recommend*"
+        }
+      ]
+    },
+    {
       "key": "construction",
       "lean": "construction",
       "type": "Construction",
@@ -47,6 +115,10 @@
       ]
     }
   ],
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the source's sections on obligatory and semi-obligatory control."
+  },
   "examples": [
     {
       "id": "chierchia1984_10a",

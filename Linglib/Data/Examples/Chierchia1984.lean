@@ -305,6 +305,40 @@ def ex_22d : Datum :=
 
 def all : List Datum := [ex_10a, ex_10b, ex_10c, ex_11a, ex_11b, ex_12, ex_13a, ex_13b, ex_14a, ex_14b, ex_15a, ex_15b, ex_15c, ex_15d, ex_16a, ex_16b, ex_16c, ex_16d, ex_22a, ex_22b, ex_22c, ex_22d]
 
+/-- The predicate whose arguments the example varies, by its citation form. -/
+inductive Predicate where
+  /-- try: *try* -/
+  | tryVerb
+  /-- consider: *consider* with a predicative complement -/
+  | consider
+  /-- accuse: *accuse* with a gerund -/
+  | accuse
+  /-- strike: *strike* ... *as* -/
+  | strike
+  /-- promise: *promise* -/
+  | promise
+  /-- persuade: *persuade* -/
+  | persuade
+  /-- paint: *paint* -/
+  | paint
+  /-- teach: *teach* -/
+  | teach
+  /-- decide: *decide* -/
+  | decide
+  /-- signal: *signal* -/
+  | signal
+  /-- tough: the adjective *tough* -/
+  | tough
+  /-- recommend: *recommend* -/
+  | recommend
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `predicate`. -/
+def predicate (e : Datum) : Option Predicate :=
+  e.parse? "predicate" [("try", .tryVerb), ("consider", .consider), ("accuse", .accuse), ("strike", .strike),
+    ("promise", .promise), ("persuade", .persuade), ("paint", .paint), ("teach", .teach),
+    ("decide", .decide), ("signal", .signal), ("tough", .tough), ("recommend", .recommend)]
+
 /-- What the example does to the arguments of its predicate. -/
 inductive Construction where
   /-- full: every argument of the predicate expressed -/
@@ -332,5 +366,152 @@ inductive Control where
 /-- The value a row records under `control`. -/
 def control (e : Datum) : Option Control :=
   e.parse? "control" [("obligatory", .obligatory), ("semi-obligatory", .semiObligatory), ("none", .none)]
+
+/-- The examples of the source's sections on obligatory and semi-obligatory control. -/
+inductive Example where
+  | ex_10a
+  | ex_10b
+  | ex_10c
+  | ex_11a
+  | ex_11b
+  | ex_12
+  | ex_13a
+  | ex_13b
+  | ex_14a
+  | ex_14b
+  | ex_15a
+  | ex_15b
+  | ex_15c
+  | ex_15d
+  | ex_16a
+  | ex_16b
+  | ex_16c
+  | ex_16d
+  | ex_22a
+  | ex_22b
+  | ex_22c
+  | ex_22d
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_10a, .ex_10b, .ex_10c, .ex_11a, .ex_11b, .ex_12, .ex_13a, .ex_13b, .ex_14a, .ex_14b,
+    .ex_15a, .ex_15b, .ex_15c, .ex_15d, .ex_16a, .ex_16b, .ex_16c, .ex_16d, .ex_22a, .ex_22b,
+    .ex_22c, .ex_22d]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_10a => _root_.Chierchia1984.Examples.ex_10a
+  | .ex_10b => _root_.Chierchia1984.Examples.ex_10b
+  | .ex_10c => _root_.Chierchia1984.Examples.ex_10c
+  | .ex_11a => _root_.Chierchia1984.Examples.ex_11a
+  | .ex_11b => _root_.Chierchia1984.Examples.ex_11b
+  | .ex_12 => _root_.Chierchia1984.Examples.ex_12
+  | .ex_13a => _root_.Chierchia1984.Examples.ex_13a
+  | .ex_13b => _root_.Chierchia1984.Examples.ex_13b
+  | .ex_14a => _root_.Chierchia1984.Examples.ex_14a
+  | .ex_14b => _root_.Chierchia1984.Examples.ex_14b
+  | .ex_15a => _root_.Chierchia1984.Examples.ex_15a
+  | .ex_15b => _root_.Chierchia1984.Examples.ex_15b
+  | .ex_15c => _root_.Chierchia1984.Examples.ex_15c
+  | .ex_15d => _root_.Chierchia1984.Examples.ex_15d
+  | .ex_16a => _root_.Chierchia1984.Examples.ex_16a
+  | .ex_16b => _root_.Chierchia1984.Examples.ex_16b
+  | .ex_16c => _root_.Chierchia1984.Examples.ex_16c
+  | .ex_16d => _root_.Chierchia1984.Examples.ex_16d
+  | .ex_22a => _root_.Chierchia1984.Examples.ex_22a
+  | .ex_22b => _root_.Chierchia1984.Examples.ex_22b
+  | .ex_22c => _root_.Chierchia1984.Examples.ex_22c
+  | .ex_22d => _root_.Chierchia1984.Examples.ex_22d
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Chierchia1984.Examples.all := rfl
+
+/-- The value the example records under `predicate`. -/
+def Example.predicate : Example → Option Predicate
+  | .ex_10a => some .tryVerb
+  | .ex_10b => some .consider
+  | .ex_10c => some .accuse
+  | .ex_11a => some .strike
+  | .ex_11b => some .promise
+  | .ex_12 => some .promise
+  | .ex_13a => some .promise
+  | .ex_13b => some .promise
+  | .ex_14a => some .persuade
+  | .ex_14b => some .persuade
+  | .ex_15a => some .paint
+  | .ex_15b => some .paint
+  | .ex_15c => some .paint
+  | .ex_15d => some .paint
+  | .ex_16a => some .teach
+  | .ex_16b => some .teach
+  | .ex_16c => some .teach
+  | .ex_16d => some .teach
+  | .ex_22a => some .decide
+  | .ex_22b => some .signal
+  | .ex_22c => some .tough
+  | .ex_22d => some .recommend
+
+theorem Example.predicate_datum :
+    ∀ x : Example, _root_.Chierchia1984.Examples.predicate x.datum = x.predicate := by
+  decide +kernel
+
+/-- The value the example records under `construction`. -/
+def Example.construction : Example → Option Construction
+  | .ex_10a => some .passive
+  | .ex_10b => some .omitted
+  | .ex_10c => some .omitted
+  | .ex_11a => some .passive
+  | .ex_11b => some .passive
+  | .ex_12 => some .passive
+  | .ex_13a => some .full
+  | .ex_13b => some .omitted
+  | .ex_14a => some .full
+  | .ex_14b => some .omitted
+  | .ex_15a => some .full
+  | .ex_15b => some .omitted
+  | .ex_15c => some .full
+  | .ex_15d => some .omitted
+  | .ex_16a => some .full
+  | .ex_16b => some .omitted
+  | .ex_16c => some .full
+  | .ex_16d => some .omitted
+  | .ex_22a => some .passive
+  | .ex_22b => some .omitted
+  | .ex_22c => some .omitted
+  | .ex_22d => some .omitted
+
+theorem Example.construction_datum :
+    ∀ x : Example, _root_.Chierchia1984.Examples.construction x.datum = x.construction := by
+  decide +kernel
+
+/-- The value the example records under `control`. -/
+def Example.control : Example → Option Control
+  | .ex_10a => some .obligatory
+  | .ex_10b => some .obligatory
+  | .ex_10c => some .obligatory
+  | .ex_11a => some .obligatory
+  | .ex_11b => some .obligatory
+  | .ex_12 => some .none
+  | .ex_13a => some .obligatory
+  | .ex_13b => some .obligatory
+  | .ex_14a => some .obligatory
+  | .ex_14b => some .obligatory
+  | .ex_15a => some .none
+  | .ex_15b => some .none
+  | .ex_15c => some .obligatory
+  | .ex_15d => some .obligatory
+  | .ex_16a => some .none
+  | .ex_16b => some .none
+  | .ex_16c => some .obligatory
+  | .ex_16d => some .obligatory
+  | .ex_22a => some .semiObligatory
+  | .ex_22b => some .semiObligatory
+  | .ex_22c => some .semiObligatory
+  | .ex_22d => some .semiObligatory
+
+theorem Example.control_datum :
+    ∀ x : Example, _root_.Chierchia1984.Examples.control x.datum = x.control := by
+  decide +kernel
 
 end Chierchia1984.Examples
