@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Data.List.Sublists
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Evidentiality.Term
 public import Linglib.Semantics.Modality.Typology
@@ -40,6 +41,8 @@ an evidentiality strategy.
 * `Word.Features.nonfinite`: the nonfinite form that the features of a token mark.
 * `Auxiliary.Construction`: an auxiliary in one of its uses.
 * `Auxiliary.Construction.CanPrecede`: the second auxiliary has the form the first determines.
+* `Auxiliary.Construction.IsSequence`: forms that realize some of a list of auxiliaries in its
+  order, the first in a primary form and each later one in the form its predecessor determines.
 * `Auxiliary.Governs`: a form of an auxiliary governs a form in the nonfinite form the auxiliary
   determines.
 * `ModalAuxiliary`: the entry of an auxiliary that is a modal item.
@@ -117,6 +120,49 @@ def CanPrecede (c c' : Construction) : Prop :=
 instance (c c' : Construction) : Decidable (c.CanPrecede c') :=
   inferInstanceAs (Decidable (∃ b ∈ c'.forms, _))
 
+/-- `Realizes cs l n m` when the forms `l` are forms of the auxiliaries `cs` one by one, the
+first in the form `n` and each later one in the form its predecessor determines, and `m` is the
+form the last determines, or `n` when there is none. The form `none` is a primary form. -/
+def Realizes : List Construction → List Auxiliary → Option Nonfinite → Option Nonfinite → Prop
+  | [], [], n, m => n = m
+  | c :: cs, a :: l, n, m =>
+    a ∈ c.forms ∧ a.features.nonfinite = n ∧ Realizes cs l (some c.determines) m
+  | _, _, _, _ => False
+
+instance : ∀ (cs : List Construction) (l : List Auxiliary) (n m : Option Nonfinite),
+    Decidable (Realizes cs l n m)
+  | [], [], _, _ => inferInstanceAs (Decidable (_ = _))
+  | c :: cs, _ :: l, _, m =>
+    haveI := instDecidableRealizes cs l (some c.determines) m
+    inferInstanceAs (Decidable (_ ∧ _ ∧ _))
+  | [], _ :: _, _, _ | _ :: _, [], _, _ => inferInstanceAs (Decidable False)
+
+/-- The forms `l` are a sequence of auxiliaries with the order `S` before a verb in the form
+`m` when they realize some of the auxiliaries of `S` in its order, the first in a primary form.
+-/
+def IsSequence (S : List Construction) (l : List Auxiliary) (m : Option Nonfinite) : Prop :=
+  ∃ cs ∈ S.sublists, Realizes cs l none m
+
+instance (S : List Construction) (l : List Auxiliary) (m : Option Nonfinite) :
+    Decidable (IsSequence S l m) :=
+  inferInstanceAs (Decidable (∃ cs ∈ S.sublists, _))
+
+/-- With no auxiliary the verb is in a primary form. -/
+@[simp] theorem isSequence_nil {S : List Construction} {m : Option Nonfinite} :
+    IsSequence S [] m ↔ m = none := by
+  refine ⟨fun ⟨cs, _, h⟩ ↦ ?_, fun h ↦ ⟨[], List.mem_sublists.2 (List.nil_sublist _), h ▸ rfl⟩⟩
+  cases cs with
+  | nil => exact h.symm
+  | cons => exact h.elim
+
+/-- The first auxiliary of a sequence is in a primary form. -/
+theorem IsSequence.nonfinite_head {S : List Construction} {a : Auxiliary} {l : List Auxiliary}
+    {m : Option Nonfinite} (h : IsSequence S (a :: l) m) : a.features.nonfinite = none := by
+  obtain ⟨cs, _, h⟩ := h
+  cases cs with
+  | nil => exact h.elim
+  | cons => exact h.2.1
+
 end Construction
 
 variable {C : List Construction} {a b : Auxiliary}
@@ -132,6 +178,29 @@ instance (C : List Construction) (a b : Auxiliary) : Decidable (Governs C a b) :
 /-- A form in no nonfinite form is governed by none. -/
 theorem not_governs_of_nonfinite_eq_none (h : b.features.nonfinite = none) : ¬Governs C a b :=
   fun ⟨_, _, _, hn⟩ ↦ by simp [h] at hn
+
+theorem Construction.Realizes.isChain_governs {cs : List Construction} (hC : ∀ c ∈ cs, c ∈ C) :
+    ∀ {l : List Auxiliary} {n m : Option Nonfinite}, Realizes cs l n m → l.IsChain (Governs C) := by
+  induction cs with
+  | nil => rintro (_ | _) _ _ h <;> first | exact .nil | exact h.elim
+  | cons c cs ih =>
+    rintro (_ | ⟨_, l⟩) _ _ h
+    · exact .nil
+    · obtain ⟨ha, -, h⟩ := h
+      have hl := ih (fun c' hc' ↦ hC c' (List.mem_cons_of_mem _ hc')) h
+      cases l with
+      | nil => exact .singleton _
+      | cons b l =>
+        cases cs with
+        | nil => exact h.elim
+        | cons c' cs =>
+          exact List.isChain_cons_cons.2 ⟨⟨c, hC c List.mem_cons_self, ha, h.2.1⟩, hl⟩
+
+/-- In a sequence of auxiliaries each form governs the next. -/
+theorem Construction.IsSequence.isChain_governs {l : List Auxiliary} {m : Option Nonfinite}
+    (h : Construction.IsSequence C l m) : l.IsChain (Governs C) :=
+  let ⟨_, hcs, h⟩ := h
+  h.isChain_governs fun _ hc ↦ (List.mem_sublists.1 hcs).subset hc
 
 end Auxiliary
 

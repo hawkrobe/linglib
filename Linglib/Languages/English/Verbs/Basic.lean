@@ -188,6 +188,24 @@ def eat : Verb where
      ArgumentFrame.pp (some Adpositions.at_)]
     [some accomplishmentSubjectProfile, some consumptionObject]
 
+/-- *take*, with the past *took* and the past participle *taken*. -/
+def take : Verb where
+  morphs := [.root "take"]
+  levin := some Levin1993.Index.take
+  past := "took"
+  pastPart := "taken"
+
+/-- *win*, with the past and past participle *won*. -/
+def win : Verb where
+  morphs := [.root "win"]
+  levin := some Levin1993.Index.win
+  past := "won"
+
+/-- *help*, a regular verb. -/
+def help : Verb where
+  morphs := [.root "help"]
+  levin := none
+
 /-- "kick" — transitive -/
 def kick : Verb where
   morphs := [.root "kick"]

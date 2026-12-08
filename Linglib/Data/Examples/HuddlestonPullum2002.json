@@ -1,0 +1,663 @@
+{
+  "spans": {
+    "labels": {
+      "type": "SpanLabel",
+      "doc": "The labels of the spans the rows mark.",
+      "levels": [
+        {
+          "name": "auxiliary",
+          "label": "auxiliary",
+          "doc": "an auxiliary verb of the sequence"
+        },
+        {
+          "name": "verb",
+          "label": "verb",
+          "doc": "the lexical verb after the auxiliaries"
+        }
+      ]
+    },
+    "lexemes": {
+      "type": "Lexeme",
+      "doc": "The verbs of the rows.",
+      "levels": [
+        {
+          "name": "will",
+          "label": "will",
+          "doc": "the modal auxiliary *will*"
+        },
+        {
+          "name": "can",
+          "label": "can",
+          "doc": "the modal auxiliary *can*"
+        },
+        {
+          "name": "may",
+          "label": "may",
+          "doc": "the modal auxiliary *may*"
+        },
+        {
+          "name": "haveVerb",
+          "label": "have",
+          "doc": "the auxiliary *have*"
+        },
+        {
+          "name": "beVerb",
+          "label": "be",
+          "doc": "the auxiliary *be*"
+        },
+        {
+          "name": "take",
+          "label": "take",
+          "doc": "the lexical verb *take*"
+        },
+        {
+          "name": "win",
+          "label": "win",
+          "doc": "the lexical verb *win*"
+        },
+        {
+          "name": "read",
+          "label": "read",
+          "doc": "the lexical verb *read*"
+        },
+        {
+          "name": "swim",
+          "label": "swim",
+          "doc": "the lexical verb *swim*"
+        },
+        {
+          "name": "help",
+          "label": "help",
+          "doc": "the lexical verb *help*"
+        },
+        {
+          "name": "eat",
+          "label": "eat",
+          "doc": "the lexical verb *eat*"
+        }
+      ]
+    }
+  },
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the grammar's section on combinations of auxiliary verbs."
+  },
+  "examples": [
+    {
+      "id": "huddlestonpullum2002_40ii_a",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[40ii]"},
+      "language": "stan1293",
+      "primaryText": "He will can swim soon.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["He", ""], ["will", ""], ["can", ""], ["swim", ""], ["soon", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "will"},
+        {"start": 2, "label": "auxiliary", "lexeme": "can"},
+        {"start": 3, "label": "verb", "lexeme": "swim"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_40ii_b",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[40ii]"},
+      "language": "stan1293",
+      "primaryText": "She may will help you.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["She", ""], ["may", ""], ["will", ""], ["help", ""], ["you", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "may"},
+        {"start": 2, "label": "auxiliary", "lexeme": "will"},
+        {"start": 3, "label": "verb", "lexeme": "help"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_41ia",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[41ia]"},
+      "language": "stan1293",
+      "primaryText": "She could have won first prize.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["She", ""], ["could", ""], ["have", ""], ["won", ""], ["first", ""], ["prize", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "can"},
+        {"start": 2, "label": "auxiliary", "lexeme": "have"},
+        {"start": 3, "label": "verb", "lexeme": "win"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_41ib",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[41ib]"},
+      "language": "stan1293",
+      "primaryText": "She had could win first prize.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["She", ""], ["had", ""], ["could", ""], ["win", ""], ["first", ""], ["prize", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "auxiliary", "lexeme": "can"},
+        {"start": 3, "label": "verb", "lexeme": "win"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_41iia",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[41iia]"},
+      "language": "stan1293",
+      "primaryText": "He has been reading my mail.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["He", ""], ["has", ""], ["been", ""], ["reading", ""], ["my", ""], ["mail", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "auxiliary", "lexeme": "be"},
+        {"start": 3, "label": "verb", "lexeme": "read"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_41iib",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[41iib]"},
+      "language": "stan1293",
+      "primaryText": "He is having read my mail.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["He", ""], ["is", ""], ["having", ""], ["read", ""], ["my", ""], ["mail", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "auxiliary", "lexeme": "have"},
+        {"start": 3, "label": "verb", "lexeme": "read"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43i",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43i]"},
+      "language": "stan1293",
+      "primaryText": "takes",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["takes", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43ii",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43ii]"},
+      "language": "stan1293",
+      "primaryText": "is taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["is", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "be"},
+        {"start": 1, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43iii",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43iii]"},
+      "language": "stan1293",
+      "primaryText": "is taking",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["is", ""], ["taking", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "be"},
+        {"start": 1, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43iv",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43iv]"},
+      "language": "stan1293",
+      "primaryText": "is being taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["is", ""], ["being", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "be"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43v",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43v]"},
+      "language": "stan1293",
+      "primaryText": "has taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["has", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "have"},
+        {"start": 1, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43vi",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43vi]"},
+      "language": "stan1293",
+      "primaryText": "has been taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["has", ""], ["been", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "have"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43vii",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43vii]"},
+      "language": "stan1293",
+      "primaryText": "has been taking",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["has", ""], ["been", ""], ["taking", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "have"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43viii",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43viii]"},
+      "language": "stan1293",
+      "primaryText": "has been being taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["has", ""], ["been", ""], ["being", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "have"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "auxiliary", "lexeme": "be"},
+        {"start": 3, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43ix",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43ix]"},
+      "language": "stan1293",
+      "primaryText": "will take",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["take", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43x",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43x]"},
+      "language": "stan1293",
+      "primaryText": "will be taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["be", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43xi",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43xi]"},
+      "language": "stan1293",
+      "primaryText": "will be taking",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["be", ""], ["taking", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43xii",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43xii]"},
+      "language": "stan1293",
+      "primaryText": "will be being taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["be", ""], ["being", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "auxiliary", "lexeme": "be"},
+        {"start": 3, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43xiii",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43xiii]"},
+      "language": "stan1293",
+      "primaryText": "will have taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["have", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43xiv",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43xiv]"},
+      "language": "stan1293",
+      "primaryText": "will have been taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["have", ""], ["been", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "auxiliary", "lexeme": "be"},
+        {"start": 3, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43xv",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43xv]"},
+      "language": "stan1293",
+      "primaryText": "will have been taking",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["have", ""], ["been", ""], ["taking", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "auxiliary", "lexeme": "be"},
+        {"start": 3, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_43xvi",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[43xvi]"},
+      "language": "stan1293",
+      "primaryText": "will have been being taken",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["will", ""], ["have", ""], ["been", ""], ["being", ""], ["taken", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "will"},
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "auxiliary", "lexeme": "be"},
+        {"start": 3, "label": "auxiliary", "lexeme": "be"},
+        {"start": 4, "label": "verb", "lexeme": "take"}
+      ],
+      "paperFeatures": [],
+      "comment": "A row of the table, printed without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_44_wasBeenEating",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "after [44]"},
+      "language": "stan1293",
+      "primaryText": "was been eating",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["was", ""], ["been", ""], ["eating", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 0, "label": "auxiliary", "lexeme": "be"},
+        {"start": 1, "label": "auxiliary", "lexeme": "be"},
+        {"start": 2, "label": "verb", "lexeme": "eat"}
+      ],
+      "paperFeatures": [],
+      "comment": "Printed in the text after [44], without a subject.",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_45iia",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[45iia]"},
+      "language": "stan1293",
+      "primaryText": "I will can swim soon.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["will", ""], ["can", ""], ["swim", ""], ["soon", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "will"},
+        {"start": 2, "label": "auxiliary", "lexeme": "can"},
+        {"start": 3, "label": "verb", "lexeme": "swim"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "huddlestonpullum2002_45va",
+      "source": {"bibkey": "huddleston-pullum-2002", "paperLabel": "[45va]"},
+      "language": "stan1293",
+      "primaryText": "I have could swim for six years.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["I", ""], ["have", ""], ["could", ""], ["swim", ""], ["for", ""], ["six", ""],
+        ["years", ""]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "auxiliary", "lexeme": "have"},
+        {"start": 2, "label": "auxiliary", "lexeme": "can"},
+        {"start": 3, "label": "verb", "lexeme": "swim"}
+      ],
+      "paperFeatures": [],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}
