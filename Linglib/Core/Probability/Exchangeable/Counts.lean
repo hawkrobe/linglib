@@ -7,7 +7,9 @@ module
 
 public import Linglib.Core.MeasureTheory.Group.Action
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
+public import Mathlib.GroupTheory.Perm.DomMulAct
 public import Mathlib.Logic.Equiv.Fintype
 
 /-!
@@ -28,6 +30,8 @@ if the mass of a sequence depends only on its count vector.
   the domain if and only if their fibres have the same cardinalities.
 * `ProbabilityTheory.countVec_eq_countVec_iff`: sequences with the same count vector are
   rearrangements of each other.
+* `ProbabilityTheory.card_filter_countVec_eq_multinomial`: the sequences with a given count vector
+  number the multinomial coefficient of the counts.
 * `ProbabilityTheory.smulInvariantMeasure_perm_iff_countVec`: a law on finite sequences is
   invariant under permutations if and only if its point masses depend only on the count vector.
 -/
@@ -35,6 +39,7 @@ if the mass of a sequence depends only on its count vector.
 @[expose] public section
 
 open Finset MeasureTheory
+open scoped Nat
 
 /-- Two functions on a finite type differ by a permutation of the domain if and only if their
 fibres have the same cardinalities. -/
@@ -92,6 +97,42 @@ theorem sum_countVec [Fintype α] (s : Fin n → α) : ∑ c, countVec s c = n :
   simp only [countVec]
   rw [← card_eq_sum_card_fiberwise (f := s) (t := univ) fun _ _ ↦ mem_univ _, card_univ,
     Fintype.card_fin]
+
+/-- The sequences with the count vector of `s` number `n !` over the product of the factorials of
+the counts. -/
+theorem card_filter_countVec_mul_prod_factorial [Fintype α] (s : Fin n → α) :
+    #{t : Fin n → α | countVec t = countVec s} * ∏ c, (countVec s c)! = n ! := by
+  have key (t : Fin n → α) (ht : t ∈ ({t | countVec t = countVec s} : Finset (Fin n → α))) :
+      #{σ : Equiv.Perm (Fin n) | s ∘ σ = t} = ∏ c, (countVec s c)! := by
+    obtain ⟨τ, rfl⟩ := countVec_eq_countVec_iff.1 (mem_filter.1 ht).2.symm
+    calc #{σ : Equiv.Perm (Fin n) | s ∘ σ = s ∘ τ}
+        = #{σ : Equiv.Perm (Fin n) | s ∘ σ = s} :=
+          card_bij (fun σ _ ↦ σ * τ⁻¹)
+            (fun σ hσ ↦ by
+              simp only [mem_filter, mem_univ, true_and] at hσ ⊢
+              rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, hσ, Function.comp_assoc,
+                ← Equiv.Perm.coe_mul, mul_inv_cancel, Equiv.Perm.coe_one, Function.comp_id])
+            (fun _ _ _ _ h ↦ mul_right_cancel h)
+            (fun σ hσ ↦ ⟨σ * τ, by
+              simp only [mem_filter, mem_univ, true_and] at hσ ⊢
+              rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, hσ], by simp⟩)
+      _ = ∏ c, (countVec s c)! := by
+          rw [← Fintype.card_subtype, DomMulAct.stabilizer_card s]
+          simp [countVec, Fintype.card_subtype]
+  have hn : n ! = #(univ : Finset (Equiv.Perm (Fin n))) := by
+    rw [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+  rw [hn, card_eq_sum_card_fiberwise (f := fun σ : Equiv.Perm (Fin n) ↦ s ∘ σ)
+      (t := ({t | countVec t = countVec s} : Finset (Fin n → α)))
+      (fun σ _ ↦ by simpa using countVec_comp_perm s σ),
+    sum_congr rfl key, sum_const, smul_eq_mul]
+
+/-- The sequences with a given count vector number the multinomial coefficient of the counts. -/
+theorem card_filter_countVec_eq_multinomial [Fintype α] (s : Fin n → α) :
+    #{t : Fin n → α | countVec t = countVec s} = Nat.multinomial univ (countVec s) := by
+  have h := card_filter_countVec_mul_prod_factorial s
+  have h' := Nat.multinomial_spec univ (countVec s)
+  rw [sum_countVec, ← h, mul_comm] at h'
+  exact (Nat.eq_of_mul_eq_mul_right (prod_pos fun c _ ↦ Nat.factorial_pos _) h').symm
 
 /-- On a countable space, a law on finite sequences is invariant under permutations of the
 positions exactly when the mass of a sequence depends only on its count vector. -/

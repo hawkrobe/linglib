@@ -29,6 +29,8 @@ sequence depends only on its counts, so the sequence is exchangeable.
 * `ProbabilityTheory.polyaUrn_singleton`: the probability of a sequence is `polyaUrnProb` of its
   counts.
 * `ProbabilityTheory.smulInvariantMeasure_polyaUrn`: the drawn sequence is exchangeable.
+* `ProbabilityTheory.polyaUrn_real_setOf_countVec_eq`: the law of the counts is
+  `polyaUrnCountProb`.
 * `ProbabilityTheory.argmax_polyaUrn_const`: with equal weights the most probable sequences are
   the constant ones.
 
@@ -114,6 +116,18 @@ theorem polyaUrn_singleton : ∀ {n : ℕ} (s : Fin n → α),
 theorem polyaUrn_real_singleton {n : ℕ} (s : Fin n → α) :
     (polyaUrn θ n).real {s} = polyaUrnProb θ (countVec s) := by
   rw [measureReal_def, polyaUrn_singleton hθ, ENNReal.toReal_ofReal (polyaUrnProb_nonneg hθ _)]
+
+/-- The law of the counts: the sequences with the count vector of `s` have total probability
+`polyaUrnCountProb`, the Dirichlet-multinomial probability of the counts. -/
+theorem polyaUrn_real_setOf_countVec_eq {n : ℕ} (s : Fin n → α) :
+    (polyaUrn θ n).real ({t | countVec t = countVec s} : Set (Fin n → α)) =
+      polyaUrnCountProb θ (countVec s) := by
+  have hF : ({t | countVec t = countVec s} : Set (Fin n → α)) =
+      ↑({t | countVec t = countVec s} : Finset (Fin n → α)) := by simp
+  rw [hF, measureReal_def, ← sum_measure_singleton, sum_congr rfl fun t ht ↦ by
+      rw [polyaUrn_singleton hθ, (mem_filter.1 ht).2], sum_const, nsmul_eq_mul,
+    ENNReal.toReal_mul, ENNReal.toReal_natCast, ENNReal.toReal_ofReal (polyaUrnProb_nonneg hθ _),
+    card_filter_countVec_eq_multinomial, polyaUrnCountProb]
 
 /-- The sequence drawn from a Pólya urn is exchangeable ([pitman-2006] Exercise 2.2.2). -/
 theorem smulInvariantMeasure_polyaUrn (n : ℕ) :

@@ -6,9 +6,14 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Gamma.Basic
+public import Linglib.Core.Data.Nat.Choose.Multinomial
 public import Linglib.Core.RingTheory.Polynomial.Pochhammer
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
 
 /-!
 # The probability function of the Pólya urn
@@ -21,6 +26,8 @@ the Dirichlet distribution with parameters `θ`.
 ## Main definitions
 
 * `ProbabilityTheory.polyaUrnProb`: the ratio of rising factorials.
+* `ProbabilityTheory.polyaUrnCountProb`: the probability of the counts, `polyaUrnProb` times the
+  multinomial coefficient.
 
 ## Main results
 
@@ -28,6 +35,10 @@ the Dirichlet distribution with parameters `θ`.
   probability of `x` times the probability of `y` under the weights `θ + x`.
 * `ProbabilityTheory.polyaUrnProb_eq_prod_Gamma_div`: the ratio in Gamma functions, the
   Dirichlet-multinomial formula.
+* `ProbabilityTheory.polyaUrnCountProb_one`: with weight one on every colour the counts are
+  uniformly distributed.
+* `ProbabilityTheory.polyaUrnCountProb_add_single_lt_iff`: with equal weights `a`, one more draw
+  of the more frequent colour is the more probable exactly when `a < 1`.
 
 ## References
 
@@ -37,8 +48,11 @@ the Dirichlet distribution with parameters `θ`.
 @[expose] public section
 
 open Finset
+open scoped Nat
 
 namespace ProbabilityTheory
+
+section Prob
 
 variable {α : Type*} [Fintype α] (θ : α → ℝ)
 
@@ -117,5 +131,72 @@ theorem polyaUrnProb_eq_prod_Gamma_div [Nonempty α] (hθ : ∀ c, 0 < θ c) (x 
     (hne (sum_pos (fun c _ ↦ hθ c) univ_nonempty))]
   exact congrArg (· / _) (prod_congr rfl fun c _ ↦
     (Real.Gamma_add_nat_div_Gamma_eq _ (hne (hθ c))).symm)
+
+end Prob
+
+/-! ### The probability of the counts -/
+
+section CountProb
+
+variable {α : Type*} [DecidableEq α] [Fintype α] (θ : α → ℝ)
+
+/-- The probability that the urn with weights `θ` draws some sequence with counts `x`: the
+Dirichlet-multinomial probability of the counts. -/
+noncomputable def polyaUrnCountProb (x : α → ℕ) : ℝ :=
+  Nat.multinomial univ x * polyaUrnProb θ x
+
+theorem polyaUrnCountProb_add_single_mul (x : α → ℕ) (b : α) :
+    polyaUrnCountProb θ (x + Pi.single b 1) * (x b + 1) =
+      polyaUrnCountProb θ x * (∑ c, (x c : ℝ) + 1) *
+        ((θ b + x b) / (∑ i, θ i + ∑ i, (x i : ℝ))) := by
+  have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.multinomial_add_single_mul (mem_univ b) x)
+  push_cast at h
+  rw [polyaUrnCountProb, polyaUrnCountProb, polyaUrnProb_add_single]
+  linear_combination (polyaUrnProb θ x * ((θ b + x b) / (∑ i, θ i + ∑ i, (x i : ℝ)))) * h
+
+omit [DecidableEq α] in
+/-- With weight one on every colour, all count vectors of the same total are equally likely. -/
+theorem polyaUrnCountProb_one (x : α → ℕ) :
+    polyaUrnCountProb (fun _ ↦ 1) x =
+      (∑ c, x c)! / (ascPochhammer ℝ (∑ c, x c)).eval (Fintype.card α : ℝ) := by
+  have h := congrArg (Nat.cast : ℕ → ℝ) (Nat.multinomial_spec univ x)
+  push_cast at h
+  rw [polyaUrnCountProb, polyaUrnProb, ← h]
+  simp [ascPochhammer_eval_one, mul_div_assoc, mul_comm]
+
+
+variable {θ}
+
+omit [DecidableEq α] in
+theorem polyaUrnCountProb_pos (hθ : ∀ i, 0 < θ i) (x : α → ℕ) : 0 < polyaUrnCountProb θ x :=
+  mul_pos (Nat.cast_pos.2 (Nat.multinomial_pos _ _)) (polyaUrnProb_pos hθ x)
+
+/-- With the same weight `a` on every colour, one more draw of the colour with more draws is more
+probable than one more draw of the colour with fewer exactly when `a < 1`. -/
+theorem polyaUrnCountProb_add_single_lt_iff [Nonempty α] {a : ℝ} (ha : 0 < a) {x : α → ℕ}
+    {b c : α} (h : x c < x b) :
+    polyaUrnCountProb (fun _ ↦ a) (x + Pi.single c 1) <
+      polyaUrnCountProb (fun _ ↦ a) (x + Pi.single b 1) ↔ a < 1 := by
+  have hD : 0 < ∑ _i : α, a + ∑ i, (x i : ℝ) :=
+    add_pos_of_pos_of_nonneg (sum_pos (fun _ _ ↦ ha) univ_nonempty)
+      (sum_nonneg fun _ _ ↦ Nat.cast_nonneg _)
+  have hK : 0 < polyaUrnCountProb (fun _ ↦ a) x * (∑ c, (x c : ℝ) + 1) /
+      (∑ _i : α, a + ∑ i, (x i : ℝ)) :=
+    div_pos (mul_pos (polyaUrnCountProb_pos (fun _ ↦ ha) x)
+      (add_pos_of_nonneg_of_pos (sum_nonneg fun _ _ ↦ Nat.cast_nonneg _) one_pos)) hD
+  have hW (d : α) : polyaUrnCountProb (fun _ ↦ a) (x + Pi.single d 1) =
+      polyaUrnCountProb (fun _ ↦ a) x * (∑ c, (x c : ℝ) + 1) /
+        (∑ _i : α, a + ∑ i, (x i : ℝ)) * ((a + x d) / (x d + 1)) := by
+    have hd : (0 : ℝ) < x d + 1 := by positivity
+    have := polyaUrnCountProb_add_single_mul (fun _ ↦ a) x d
+    field_simp at this ⊢
+    linear_combination this
+  have hxb : (0 : ℝ) < x b + 1 := by positivity
+  have hxc : (0 : ℝ) < x c + 1 := by positivity
+  have hlt : (x c : ℝ) < x b := by exact_mod_cast h
+  rw [hW, hW, mul_lt_mul_iff_right₀ hK, div_lt_div_iff₀ hxc hxb]
+  constructor <;> intro h' <;> nlinarith
+
+end CountProb
 
 end ProbabilityTheory
