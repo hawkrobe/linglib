@@ -57,7 +57,8 @@ formalisms.
 * The Sierra Popoluca release argument ((17)–(20)): the Shared Features Convention merges
   the two `[−continuant]` nodes of a homorganic cluster into one doubly linked node, so
   the insertion rule (18), which needs two such nodes, is blocked. This needs
-  feature-level linking (`Autosegmental/AR.lean`), not the segment-wise spreading here.
+  feature-level linking (`Phonology/FeatureGeometry/Linking.lean`), not the segment-wise
+  spreading here.
 * §4's consonant–vowel asymmetries follow from plain consonants lacking S features
   underlyingly while vowels always carry them. The language file's segments are PHOIBLE's surface
   specifications, in which every consonant carries `[round]` and /k/ carries `[high]` and

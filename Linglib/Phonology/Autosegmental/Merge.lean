@@ -252,23 +252,17 @@ theorem isCleanAt_ofMerge_mul (hX : (ofMerge X).IsCleanAt m) (hY : (ofMerge Y).I
 ([jardine-heinz-2015] Theorem 4). -/
 theorem noCrossing_ofMerge_prod {l : List (WithMerge m τ)}
     (h : ∀ X ∈ l, (ofMerge X).NoCrossing) :
-    (ofMerge l.prod).NoCrossing := by
-  induction l with
-  | nil => exact AR.NoCrossing.one
-  | cons X l ih =>
-    rw [List.prod_cons]
-    exact noCrossing_ofMerge_mul (h X (by simp)) (ih fun Y hY ↦ h Y (by simp [hY]))
+    (ofMerge l.prod).NoCrossing :=
+  List.prod_induction (fun X ↦ (ofMerge X).NoCrossing) (fun _ _ ↦ noCrossing_ofMerge_mul)
+    AR.NoCrossing.one h
 
 /-- Over OCP-clean primitives, every realization by merging concatenation is OCP-clean
 ([jardine-heinz-2015] Theorem 5). -/
 theorem isCleanAt_ofMerge_prod {l : List (WithMerge m τ)}
     (h : ∀ X ∈ l, (ofMerge X).IsCleanAt m) :
-    (ofMerge l.prod).IsCleanAt m := by
-  induction l with
-  | nil => simp [AR.IsCleanAt]
-  | cons X l ih =>
-    rw [List.prod_cons]
-    exact isCleanAt_ofMerge_mul (h X (by simp)) (ih fun Y hY ↦ h Y (by simp [hY]))
+    (ofMerge l.prod).IsCleanAt m :=
+  List.prod_induction (fun X ↦ (ofMerge X).IsCleanAt m) (fun _ _ ↦ isCleanAt_ofMerge_mul)
+    (by simp [AR.IsCleanAt]) h
 
 /-! ### Collapse as a homomorphism -/
 

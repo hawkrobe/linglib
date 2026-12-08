@@ -167,12 +167,12 @@ section OfList
 variable {α : Type*}
 
 /-- A string is a representation with one tier and no association lines. -/
-def ofList (w : List α) : AR fun _ : Unit ↦ α := ⟨fun _ ↦ w, fun _ _ ↦ ∅, fun _ ↦ rfl, nofun, nofun⟩
+def ofList (w : List α) : AR fun _ : Unit ↦ α := ofWords fun _ ↦ w
 
 @[simp] theorem word_ofList (w : List α) (i : Unit) : (ofList w).word i = w := rfl
 
 @[simp] theorem not_link_ofList (w : List α) (i j : Unit) (p q : ℕ) :
-    ¬ (ofList w).Link i j p q := Finset.notMem_empty _
+    ¬ (ofList w).Link i j p q := not_link_ofWords _ i j p q
 
 /-- One string embeds in another as a factor iff it is an infix. -/
 @[simp] theorem factorEmbeds_ofList_iff (f w : List α) :

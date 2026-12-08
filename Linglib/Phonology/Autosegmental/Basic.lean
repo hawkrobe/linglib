@@ -7,45 +7,59 @@ module
 
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Algebra.Group.Embedding
-public import Mathlib.Combinatorics.SimpleGraph.Basic
-public import Mathlib.Data.Fin.Embedding
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.Finset.Prod
-public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Pi
 public import Linglib.Phonology.Autosegmental.NonCrossing
 
 /-!
 # Autosegmental representations
 
-An autosegmental representation has a word on each tier and association lines joining positions
-on distinct tiers. The lines between two tiers are a finite set of pairs of positions, so a
-representation is finite data: its lines can be listed, counted and edited, and equality and the
-No-Crossing Constraint are decidable. Association is also
-[a simple graph on the positions](##Autosegmental.AR.assoc), the form in which the graph-theoretic
-statements read it. Representations concatenate tier by tier, appending the words and keeping
-[the lines of both factors](##Autosegmental.AR.link_mul), and form a monoid in which
-representations on disjoint tiers [commute](##Autosegmental.AR.commute_of_disjoint_support).
-Concatenation preserves
-[the No-Crossing Constraint](##Autosegmental.AR.NoCrossing.mul).
+An autosegmental representation `X : AR τ` has a word `X.word i` on each tier `i` and, for each
+pair of tiers, a finite set of association lines, each joining a position of one word to a
+position of the other. No line joins two positions of one tier, so association is a simple graph
+on the positions whose edges all run between distinct tiers, in Coleman and Local's terms a
+subgraph of the complete multipartite graph whose parts are the tiers. Representations are
+ordered by inclusion of lines between the same words.
+
+Representations concatenate tier by tier, as Kornai's bistrings do: the words are appended, and
+the lines of both factors are kept, those of the right factor shifted past the words of the left
+one. Under concatenation the representations form a monoid in which representations on disjoint
+sets of tiers commute, McCarthy's observation that material on separate planes is unordered.
+Concatenation preserves Goldsmith's No-Crossing Constraint, under which no two lines between the
+same two tiers cross.
+
+## Main definitions
+
+* `AR τ`: autosegmental representations with labels in `τ i` on tier `i`.
+* `AR.assoc X`: the graph on the positions of `X` whose edges are its lines.
+* `AR.NoCrossing X`: between any two tiers, no two lines of `X` cross.
+* `AR.fromRel w L`: the words `w`, with a line wherever `L` holds in either direction.
+
+## Main results
+
+* `AR.assoc_le_completeMultipartiteGraph`: lines join only positions on distinct tiers.
+* `AR.commute_of_disjoint_support`: representations on disjoint sets of tiers commute.
+* `AR.NoCrossing.prod`: a product of representations obeying the No-Crossing Constraint obeys
+  it.
 
 ## Implementation notes
 
 The lines from tier `i` to tier `j` are stored as pairs of natural numbers with a proof that they
 are in range, as a `Finset` stores a multiset with a proof that it has no duplicates, so
 concatenation is a union and a shift, with no cast along the length of an appended word. Both
-orientations of a pair of tiers are stored, tied by `AR.swap_mem_lines`, as `SimpleGraph` stores
-a symmetric adjacency relation: the No-Crossing Constraint reads the lines of one ordered pair of
-tiers, and no operation needs to decide equality of tiers. The alternative of a `SimpleGraph` on
-the positions with a decidability instance cannot be enumerated, and its instance does not
-survive `List.prod`.
+orientations of a pair of tiers are stored, the one the inverse relation of the other, as
+`SimpleGraph` stores a symmetric adjacency relation: the No-Crossing Constraint reads the lines of
+one ordered pair of tiers, and concatenation never decides equality of tiers. The alternative of
+a `SimpleGraph` on the positions with a decidability instance cannot be enumerated, and its
+instance does not survive `List.prod`.
 
 ## References
 
 * [goldsmith-1976]
 * [coleman-local-1991]
 * [mccarthy-1989]
-* [jardine-heinz-2015]
-* [jardine-2019]
+* [kornai-1995]
 -/
 
 @[expose] public section
@@ -158,51 +172,12 @@ theorem Link.adj {i j : ι} {p q : ℕ} (h : X.Link i j p q) :
 
 theorem fst_ne_of_adj {v w : X.Pos} (h : X.assoc.Adj v w) : v.1 ≠ w.1 := Link.ne h
 
-/-! ### Lines as pairs of positions -/
-
-section Links
-
-variable (X) (i j : ι)
-
-/-- The lines from tier `i` to tier `j` as pairs of positions of the two words, the view that
-candidates edit. -/
-def links : Finset (Fin (X.word i).length × Fin (X.word j).length) :=
-  Finset.univ.filter fun x ↦ (x.1.val, x.2.val) ∈ X.lines i j
-
-variable {X i j}
-
-@[simp] theorem mem_links {x : Fin (X.word i).length × Fin (X.word j).length} :
-    x ∈ X.links i j ↔ (x.1.val, x.2.val) ∈ X.lines i j := by
-  simp [links]
-
-variable (X i j) in
-theorem map_links :
-    (X.links i j).map (Fin.valEmbedding.prodMap Fin.valEmbedding) = X.lines i j := by
-  ext ⟨a, b⟩
-  simp only [Finset.mem_map, mem_links, Function.Embedding.prodMap, Prod.exists,
-    Function.Embedding.coeFn_mk, Prod.map, Fin.valEmbedding_apply, Prod.mk.injEq]
-  constructor
-  · rintro ⟨k, l, h, rfl, rfl⟩
-    exact h
-  · intro h
-    exact ⟨⟨a, Link.lt_left h⟩, ⟨b, Link.lt_right h⟩, h, rfl, rfl⟩
-
-theorem isNonCrossing_lines_iff_links :
-    IsNonCrossing (X.lines i j : SetRel ℕ ℕ) ↔
-      IsNonCrossing (X.links i j : SetRel (Fin (X.word i).length) (Fin (X.word j).length)) := by
-  rw [← map_links, Finset.coe_map, isNonCrossing_image]
-  rfl
-
-end Links
-
-/-! ### Representations from words and a graph -/
-
-section OfAssoc
-
-variable (w : ∀ i, List (τ i)) (G : SimpleGraph ((i : ι) × Fin (w i).length))
-  [DecidableRel G.Adj] (hG : ∀ ⦃v v'⦄, G.Adj v v' → v.1 ≠ v'.1)
-
-end OfAssoc
+variable (X) in
+/-- The association graph is a subgraph of the complete multipartite graph whose parts are the
+tiers. -/
+theorem assoc_le_completeMultipartiteGraph :
+    X.assoc ≤ SimpleGraph.completeMultipartiteGraph fun i ↦ Fin (X.word i).length :=
+  fun _ _ ↦ fst_ne_of_adj
 
 /-! ### Concatenation -/
 
@@ -236,8 +211,17 @@ instance : Mul (AR τ) where
           simp only [List.length_append]
           omega }
 
+/-- The representation with the words `w` and no lines. -/
+def ofWords (w : ∀ i, List (τ i)) : AR τ := ⟨w, fun _ _ ↦ ∅, fun _ ↦ rfl, nofun, nofun⟩
+
+@[simp] theorem word_ofWords (w : ∀ i, List (τ i)) : (ofWords w).word = w := rfl
+
+@[simp] theorem not_link_ofWords (w : ∀ i, List (τ i)) (i j : ι) (p q : ℕ) :
+    ¬ (ofWords w).Link i j p q :=
+  Finset.notMem_empty _
+
 /-- The empty representation. -/
-instance : One (AR τ) := ⟨⟨fun _ ↦ [], fun _ _ ↦ ∅, fun _ ↦ rfl, nofun, nofun⟩⟩
+instance : One (AR τ) := ⟨ofWords fun _ ↦ []⟩
 
 instance : Inhabited (AR τ) := ⟨1⟩
 
@@ -251,7 +235,7 @@ instance : Inhabited (AR τ) := ⟨1⟩
 @[simp] theorem lines_one (i j : ι) : (1 : AR τ).lines i j = ∅ := rfl
 
 @[simp] theorem not_link_one (i j : ι) (p q : ℕ) : ¬ (1 : AR τ).Link i j p q :=
-  Finset.notMem_empty _
+  not_link_ofWords _ i j p q
 
 @[simp] theorem assoc_one : (1 : AR τ).assoc = ⊥ :=
   SimpleGraph.ext <| funext₂ fun _ _ ↦ propext ⟨fun h ↦ (not_link_one _ _ _ _ h).elim, False.elim⟩
@@ -334,9 +318,9 @@ def wordHom (i : ι) : AR τ →* FreeMonoid (τ i) where
 
 @[simp] theorem wordHom_apply (i : ι) : wordHom i X = .ofList (X.word i) := rfl
 
-theorem wordHom_comp_lift {S : Type*} (g₀ : S → AR τ) (i : ι) :
-    (wordHom i).comp (FreeMonoid.lift g₀) = FreeMonoid.lift fun s ↦ wordHom i (g₀ s) :=
-  FreeMonoid.hom_eq fun _ ↦ rfl
+/-- The words of a product are the concatenated words of its factors. -/
+theorem word_prod (l : List (AR τ)) (i : ι) : l.prod.word i = (l.map (·.word i)).flatten := by
+  simpa [Function.comp_def] using congrArg FreeMonoid.toList (map_list_prod (wordHom i) l)
 
 end Monoid
 
@@ -358,11 +342,14 @@ theorem isNonCrossing_lines_iff {i j : ι} : IsNonCrossing (X.lines i j : SetRel
 theorem isNonCrossing_lines_self (i : ι) : IsNonCrossing (X.lines i i : SetRel ℕ ℕ) :=
   isNonCrossing_lines_iff.2 fun _ _ _ _ h ↦ absurd rfl h.ne
 
+variable (X) in
+/-- The lines from tier `j` to tier `i` are the inverse relation of those from `i` to `j`. -/
+theorem inv_lines (i j : ι) : SetRel.inv (X.lines i j : SetRel ℕ ℕ) = X.lines j i :=
+  Set.ext fun ⟨_, _⟩ ↦ ⟨fun h ↦ X.swap_mem_lines h, fun h ↦ X.swap_mem_lines h⟩
+
 theorem isNonCrossing_lines_comm {i j : ι} :
     IsNonCrossing (X.lines i j : SetRel ℕ ℕ) ↔ IsNonCrossing (X.lines j i : SetRel ℕ ℕ) := by
-  simp only [isNonCrossing_lines_iff]
-  exact ⟨fun h _ _ _ _ h₁ h₂ hlt ↦ le_of_not_gt fun hgt ↦ (h h₂.symm h₁.symm hgt).not_gt hlt,
-    fun h _ _ _ _ h₁ h₂ hlt ↦ le_of_not_gt fun hgt ↦ (h h₂.symm h₁.symm hgt).not_gt hlt⟩
+  rw [← X.inv_lines i j, isNonCrossing_inv]
 
 theorem NoCrossing.anti (hY : Y.NoCrossing) (h : X ≤ Y) : X.NoCrossing :=
   fun i j ↦ (hY i j).subset (Finset.coe_subset.2 (h.2 i j))
@@ -385,6 +372,10 @@ theorem isNonCrossing_lines_mul {i j : ι} (hX : IsNonCrossing (X.lines i j : Se
 /-- Concatenation preserves the No-Crossing Constraint. -/
 theorem NoCrossing.mul (hX : X.NoCrossing) (hY : Y.NoCrossing) : (X * Y).NoCrossing :=
   fun i j ↦ isNonCrossing_lines_mul (hX i j) (hY i j)
+
+/-- A product of representations obeying the No-Crossing Constraint obeys it. -/
+theorem NoCrossing.prod {l : List (AR τ)} (h : ∀ X ∈ l, X.NoCrossing) : l.prod.NoCrossing :=
+  List.prod_induction _ (fun _ _ ↦ .mul) .one h
 
 /-! ### Representations from words and a relation -/
 
