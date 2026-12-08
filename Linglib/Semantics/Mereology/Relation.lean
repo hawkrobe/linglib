@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Order.Hom.SupPMap
 public import Linglib.Core.Order.SetRel
 public import Linglib.Semantics.Mereology.Basic
 public import Mathlib.Order.UpperLower.Fibration
@@ -14,20 +13,18 @@ part-structure properties of that set. Summativity is closure of `θ` under sums
 participants and of events are injectivity of the two projections on `θ`, and the mapping and
 uniqueness conditions relate the parts of a related object to the parts of its event. Each
 condition on the object side is the event-side condition of the converse relation `θ.inv`. A
-relation maps to events exactly when the objects of a divisive set of events are divisive
-(`Mereology.me_iff_forall_isLowerSet`), and under both uniqueness conditions the parts of a
-related object and event correspond by an order isomorphism whose graph is `θ`
-(`Mereology.UE.partOrderIso`). Uniqueness of objects makes mapping to subobjects the same as
-quantization of the events of each object (`Mereology.UO.mso_iff_forall_qua`), and a summative
-relation with unique events gives each object one event (`Mereology.UE.gue_of_sum`).
+relation maps to events exactly when the objects of a divisive set of events are divisive, and
+under both uniqueness conditions the parts of a related object and event correspond by an order
+isomorphism whose graph is `θ`. Uniqueness of objects makes mapping to subobjects the same as
+quantization of the events of each object, and a summative relation with unique events gives each
+object one event.
 
 When the relation is the converse graph of a thematic function, as in [champollion-krifka-2016],
 the conditions become properties of the function: summativity is preservation of sums, general
 uniqueness of events is injectivity, mapping to subobjects is strict monotonicity, and mapping to
-events is mathlib's `Relation.Fibration` for the part orders. A summative relation with unique
-participants is always such a converse graph, of a partial sum homomorphism defined on the
-events that have a participant (`Mereology.UP.inv_graph_toSupPMap`), and it maps to objects
-exactly when that domain is closed under parts (`Mereology.mo_graph_supPMap_iff`).
+events is mathlib's `Relation.Fibration` for the part orders. A relation with unique participants
+is a partial function from events to objects, defined on the events that have a participant; when
+it is summative it maps to objects exactly when those events are closed under parts.
 
 ## References
 
@@ -332,43 +329,25 @@ end GraphSum
 
 /-! ### Partial thematic functions
 
-A thematic role need not be defined on every event. A summative relation with unique participants
-is the converse graph of a partially defined sum homomorphism from events to objects, defined on
-the events that have a participant. -/
+A thematic role need not be defined on every event. A relation with unique participants is a
+partial function from events to objects, defined on the events that have a participant, and a
+summative one preserves sums where they are defined. -/
 
-section SupPMap
+section Partial
 
-variable [SemilatticeSup α] [SemilatticeSup β] {θ : SetRel α β}
+variable {θ : SetRel α β}
 
-theorem sum_graph_supPMap (f : β →⊔. α) : SUM f.graph.inv := f.supClosed_graph.relInv
+theorem MO.isLowerSet_cod [Preorder α] [Preorder β] (h : MO θ) : IsLowerSet θ.cod :=
+  fun _ _ hle ⟨_, he⟩ ↦ let ⟨_, _, h'⟩ := h he hle; ⟨_, h'⟩
 
-theorem up_graph_supPMap (f : β →⊔. α) : UP f.graph.inv :=
-  GUE.inv (θ := f.graph) f.injOn_fst_graph
+/-- A summative relation with unique participants maps to objects iff every part of an event
+with a participant has a participant. -/
+theorem UP.mo_iff_isLowerSet_cod [SemilatticeSup α] [SemilatticeSup β] (hU : UP θ)
+    (hS : SUM θ) : MO θ ↔ IsLowerSet θ.cod :=
+  ⟨MO.isLowerSet_cod, fun h _ x hxe _ hle ↦
+    let ⟨x', hx'⟩ := h hle ⟨x, hxe⟩
+    ⟨x', le_sup_right.trans_eq (hU.eq (sup_eq_left.2 hle ▸ hS.sup hxe hx') hxe), hx'⟩⟩
 
-/-- The converse graph of a partial thematic function maps to objects iff the function is defined
-on every part of an event it is defined on. -/
-theorem mo_graph_supPMap_iff (f : β →⊔. α) : MO f.graph.inv ↔ IsLowerSet f.domain := by
-  refine ⟨fun h e e' hle he ↦ ?_, fun h e x hex e' hle ↦ ?_⟩
-  · obtain ⟨_, _, he', _⟩ := h (show (e, f ⟨e, he⟩) ∈ f.graph.inv.inv from ⟨he, rfl⟩) hle
-    exact he'
-  · obtain ⟨he, rfl⟩ : ∃ he : e ∈ f.domain, f ⟨e, he⟩ = x := hex
-    exact ⟨f ⟨e', h hle he⟩, f.mono (show (⟨e', h hle he⟩ : f.domain) ≤ ⟨e, he⟩ from hle),
-      h hle he, rfl⟩
-
-/-- A summative relation with unique participants, as the partial sum homomorphism sending an
-event to its participant. -/
-noncomputable def UP.toSupPMap (hU : UP θ) (hS : SUM θ) : β →⊔. α :=
-  θ.inv.toSupPMap hS.inv hU.inv
-
-@[simp]
-theorem UP.domain_toSupPMap (hU : UP θ) (hS : SUM θ) : (hU.toSupPMap hS).domain = θ.cod := rfl
-
-/-- A summative relation with unique participants is the converse graph of its partial thematic
-function. -/
-@[simp]
-theorem UP.inv_graph_toSupPMap (hU : UP θ) (hS : SUM θ) : (hU.toSupPMap hS).graph.inv = θ := by
-  rw [UP.toSupPMap, SetRel.graph_toSupPMap, SetRel.inv_inv]
-
-end SupPMap
+end Partial
 
 end Mereology
