@@ -17,9 +17,12 @@ import Mathlib.Data.Finset.Sort
 We define the relations between closed intervals of a linear order, extended to point
 intervals. How one interval stands to another is the order type of their four endpoints, recorded
 as the comparisons among them, and the relations are the comparisons that two intervals realize,
-those of two intervals among four points; there are twenty-six. The relation of two intervals
-survives an order embedding, and two pairs of intervals stand in the same relation exactly when a
-partial isomorphism pairs their endpoints.
+those of two intervals among four points; there are twenty-six. They are the relations of Vilain's
+calculus of points and intervals, which Ligozat's calculus of generalized intervals writes
+$A(\{1, 2\})$: three between two points, five between a point and an interval and five the other
+way round, and Allen's thirteen between two intervals that are not points. The relation of two
+intervals survives an order embedding, and two pairs of intervals stand in the same relation
+exactly when a partial isomorphism pairs their endpoints.
 
 ## Main definitions
 
@@ -42,6 +45,7 @@ composition is not exact.
 ## References
 
 * [allen-1983]
+* [ligozat-1991]
 -/
 
 @[expose] public section

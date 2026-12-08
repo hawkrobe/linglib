@@ -8,16 +8,18 @@ public import Linglib.Logic.Temporal.PointAlgebra
 /-!
 # The interval algebra
 
-An element of the interval algebra is a set of Allen's relations, the ways in which one interval
-of a linear order may stand to another, read as their disjunction. The elements form a Boolean
-algebra with a converse, which reads each relation from the second interval to the first, and a
-reversal, which reads it on reversed time.
+An element of the interval algebra is a set of relations, the ways in which one interval of a
+linear order may stand to another, read as their disjunction. Intervals may be points, so the
+relations are the twenty-six of Vilain's calculus of points and intervals, Ligozat's
+$A(\{1, 2\})$, of which the thirteen between intervals that are not points are Allen's. The
+elements form a Boolean algebra with a converse, which reads each relation from the second interval
+to the first, and a reversal, which reads it on reversed time.
 
 Each element is a relation between intervals, holding of two intervals when their Allen relation
 is one of its members. Reading elements as relations preserves the Boolean operations and takes
 the converse to the converse relation, and on an order with four points it is faithful: the
 relations of two elements are ordered as the elements are. In the terms of Ligozat and Renz the
-Allen relations are the basic relations of the partition scheme of intervals, and the relation of
+relations are the basic relations of the partition scheme of intervals, and the relation of
 an element is its reading in that scheme.
 
 The elements that tense and aspect use are defined by comparisons of endpoints: precedence,
@@ -28,9 +30,10 @@ as an element of the point algebra allows.
 
 ## Main definitions
 
-* `IntervalAlgebra`: sets of Allen relations.
+* `IntervalAlgebra`: sets of relations between intervals.
 * `IntervalAlgebra.toSetRel`: the relation of an element.
-* `IntervalAlgebra.toSetRelHom`: reading as relations, as a bounded lattice homomorphism.
+* `IntervalAlgebra.toSetRelHom`, `IntervalAlgebra.toSetRelEmbedding`: reading as relations, as a
+  bounded lattice homomorphism and, given four points, as an order embedding.
 * `IntervalAlgebra.scheme`: the partition scheme of the intervals of a linear order.
 * `IntervalAlgebra.dual`: an element on reversed time.
 * `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
@@ -59,6 +62,7 @@ endpoints.
 
 * [allen-1983]
 * [vilain-kautz-1986]
+* [ligozat-1991]
 * [ligozat-renz-2004]
 -/
 

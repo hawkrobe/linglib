@@ -24,7 +24,10 @@ when the order is dense and has no least or greatest point. On the rationals rea
 faithful and takes products to composites, and each law of the product is the law of relations it
 names. In the terms of Ligozat and Renz the orderings are the basic relations of the partition
 scheme of a linear order, reading an element as a relation is a weak representation, and the product
-is weak composition on dense time without endpoints.
+is weak composition on dense time without endpoints. In Ligozat's calculus of generalized
+intervals the point algebra is the algebra $A(1)$ of relations between single points, and he
+observes that its representations, the faithful readings that take products to composites, are
+the dense linear orders without endpoints.
 
 The product is read off the points of `Fin 3`. Any three points of a linear order compare as
 three points of `Fin 3` do, through the ranks of a finite set, so the outer two of any three
@@ -68,6 +71,7 @@ by that reading the product takes its arguments in the other order, so that `com
 ## References
 
 * [vilain-kautz-1986]
+* [ligozat-1991]
 * [ligozat-renz-2004]
 -/
 
