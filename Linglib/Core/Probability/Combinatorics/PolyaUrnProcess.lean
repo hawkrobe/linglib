@@ -5,15 +5,17 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Probability.Combinatorics.PolyaUrn
 public import Linglib.Core.Probability.Distributions.Dirichlet
 public import Linglib.Core.Probability.Exchangeable.Mixture
 
 /-!
-# The infinite Pólya urn
+# The Pólya urn as a Dirichlet mixture
 
-The whole sequence of draws of a Pólya urn with positive weights `θ` is exchangeable. Its law is
-the mixture, under the Dirichlet distribution with parameters `θ`, of the laws of independent and
-identically distributed sequences, and its directing random measure has that Dirichlet law.
+The draws of a Pólya urn with positive weights `θ` are a mixture, under the Dirichlet distribution
+with parameters `θ`, of independent and identically distributed draws from a probability vector.
+This holds for the first `n` draws and for the whole sequence, which is therefore exchangeable,
+and its directing random measure has that Dirichlet law.
 
 ## Main definitions
 
@@ -21,6 +23,8 @@ identically distributed sequences, and its directing random measure has that Dir
 
 ## Main results
 
+* `ProbabilityTheory.polyaUrn_eq_iid_comp`: the first `n` draws are a Dirichlet mixture of
+  independent draws.
 * `ProbabilityTheory.polyaUrnProcess_map_restrict`: the first `n` draws have the law
   `polyaUrn θ n`.
 * `ProbabilityTheory.polyaUrnProcess_eq_iid_comp`: the sequence is a Dirichlet mixture of
@@ -43,6 +47,28 @@ namespace ProbabilityTheory
 
 variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
   [DecidableEq α] [Nonempty α] {θ : α → ℝ}
+
+open Finset in
+/-- The probability that the Pólya urn draws a sequence is the probability of drawing it
+independently from a Dirichlet-distributed probability vector, the mixture form of
+[pitman-2006] Exercise 2.2.2. -/
+theorem polyaUrn_singleton_eq_lintegral_dirichlet (hθ : ∀ i, 0 < θ i) {n : ℕ} (s : Fin n → α) :
+    polyaUrn θ n {s} = ∫⁻ t, ∏ i, ENNReal.ofReal (t.weights (s i)) ∂dirichlet θ := by
+  rw [polyaUrn_singleton fun i ↦ (hθ i).le, ← lintegral_prod_pow_dirichlet hθ]
+  refine lintegral_congr fun t ↦ (prod_congr rfl fun c _ ↦ ?_).trans
+    (prod_fiberwise univ s fun i ↦ ENNReal.ofReal (t.weights (s i)))
+  exact (prod_eq_pow_card fun i hi ↦ by rw [(mem_filter.1 hi).2]).symm
+
+/-- The law of the first `n` draws of the Pólya urn is the Dirichlet mixture of the laws of `n`
+independent draws from a probability vector. -/
+theorem polyaUrn_eq_iid_comp (hθ : ∀ i, 0 < θ i) (n : ℕ) :
+    polyaUrn θ n =
+      Kernel.iid (Fin n) α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
+  refine Measure.ext_of_singleton fun s ↦ ?_
+  rw [polyaUrn_singleton_eq_lintegral_dirichlet hθ, Measure.bind_apply
+    (measurableSet_singleton s) (Kernel.aemeasurable _), lintegral_map
+    (Kernel.measurable_coe _ (measurableSet_singleton s)) (by fun_prop)]
+  simp
 
 /-- The law of the whole sequence of draws of the Pólya urn. -/
 noncomputable def polyaUrnProcess (hθ : ∀ i, 0 < θ i) : Measure (ℕ → α) :=

@@ -7,8 +7,7 @@ module
 
 public import Linglib.Core.MeasureTheory.Constructions.StdSimplex
 public import Linglib.Core.Probability.Distributions.Beta
-public import Linglib.Core.Probability.Combinatorics.PolyaUrn
-public import Linglib.Core.Probability.Exchangeable.Basic
+public import Linglib.Core.Probability.Combinatorics.PolyaUrnProb
 
 /-!
 # The Dirichlet distribution
@@ -16,8 +15,7 @@ public import Linglib.Core.Probability.Exchangeable.Basic
 This file defines the Dirichlet distribution with positive parameters `θ`, a probability measure
 on the standard simplex `Convexity.StdSimplex ℝ ι` of probability vectors on the finite type `ι`,
 and computes its moments. The moment `∫ ∏ i, p i ^ x i` is the probability that the Pólya urn with
-weights `θ` draws a given sequence with counts `x`, so the draws of the urn are a Dirichlet mixture
-of independent draws.
+weights `θ` draws a given sequence with counts `x`.
 
 ## Main definitions
 
@@ -29,10 +27,6 @@ of independent draws.
 * `ProbabilityTheory.lintegral_prod_pow_dirichlet`: the moments are Pólya urn probabilities.
 * `ProbabilityTheory.isProbabilityMeasure_dirichlet`: the Dirichlet distribution is a probability
   measure.
-* `ProbabilityTheory.polyaUrn_singleton_eq_lintegral_dirichlet`: the probability that the Pólya
-  urn draws a sequence, as a Dirichlet integral.
-* `ProbabilityTheory.polyaUrn_eq_iid_comp`: the law of the draws of the Pólya urn is a
-  Dirichlet mixture of the laws of independent draws.
 
 ## Implementation notes
 
@@ -183,40 +177,5 @@ theorem lintegral_prod_pow_dirichlet [Nonempty ι] {θ : ι → ℝ} (hθ : ∀ 
 theorem isProbabilityMeasure_dirichlet [Nonempty ι] {θ : ι → ℝ} (hθ : ∀ i, 0 < θ i) :
     IsProbabilityMeasure (dirichlet θ) :=
   ⟨by simpa using lintegral_prod_pow_dirichlet hθ 0⟩
-
-/-- The probability that the Pólya urn draws a sequence is the probability of drawing it
-independently from a Dirichlet-distributed probability vector, the mixture form of
-[pitman-2006] Exercise 2.2.2. -/
-theorem polyaUrn_singleton_eq_lintegral_dirichlet {α : Type*} [DecidableEq α] [Fintype α]
-    [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] {θ : α → ℝ}
-    (hθ : ∀ i, 0 < θ i) {n : ℕ} (s : Fin n → α) :
-    polyaUrn θ n {s} = ∫⁻ t, ∏ i, ENNReal.ofReal (t.weights (s i)) ∂dirichlet θ := by
-  rw [polyaUrn_singleton fun i ↦ (hθ i).le, ← lintegral_prod_pow_dirichlet hθ]
-  refine lintegral_congr fun t ↦ (prod_congr rfl fun c _ ↦ ?_).trans
-    (prod_fiberwise univ s fun i ↦ ENNReal.ofReal (t.weights (s i)))
-  exact (prod_eq_pow_card fun i hi ↦ by rw [(mem_filter.1 hi).2]).symm
-
-section Mixture
-
-variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
-  [DecidableEq α] [Nonempty α] {θ : α → ℝ}
-
-/-- The law of the first `n` draws of the Pólya urn is the Dirichlet mixture of the laws of `n`
-independent draws from a probability vector. -/
-theorem polyaUrn_eq_iid_comp (hθ : ∀ i, 0 < θ i) (n : ℕ) :
-    polyaUrn θ n =
-      Kernel.iid (Fin n) α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
-  refine Measure.ext_of_singleton fun s ↦ ?_
-  rw [polyaUrn_singleton_eq_lintegral_dirichlet hθ, Measure.bind_apply
-    (measurableSet_singleton s) (Kernel.aemeasurable _), lintegral_map
-    (Kernel.measurable_coe _ (measurableSet_singleton s)) (by fun_prop)]
-  simp
-
-/-- As a mixture of laws of independent draws, the draws of the Pólya urn are exchangeable. -/
-example (hθ : ∀ i, 0 < θ i) (n : ℕ) :
-    Exchangeable (fun i (s : Fin n → α) ↦ s i) (polyaUrn θ n) :=
-  exchangeable_of_map_eq_iid_comp aemeasurable_id (Measure.map_id.trans (polyaUrn_eq_iid_comp hθ n))
-
-end Mixture
 
 end ProbabilityTheory
