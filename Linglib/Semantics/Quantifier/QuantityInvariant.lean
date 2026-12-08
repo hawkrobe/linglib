@@ -4,11 +4,11 @@ public import Linglib.Semantics.Quantifier.Conservative
 public import Linglib.Semantics.Quantifier.Basic
 
 /-!
-# Permutation invariance
+# Quantity invariance
 
 A quantifier or a determiner denotation is quantity invariant when no permutation of the universe
 changes it, so that it cannot tell the individuals of the universe apart. This is Mostowski's
-condition on a quantifier, on a single universe.
+condition on a quantifier, on a single universe, also called permutation invariance.
 
 We prove that quantity invariance is preserved by the Boolean operations, by inner negation and
 by the dual, and that *every*, *some* and *no* are quantity invariant. Among the conservative,

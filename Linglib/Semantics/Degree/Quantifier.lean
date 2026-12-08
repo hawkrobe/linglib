@@ -7,7 +7,7 @@ public import Mathlib.Order.UpperLower.Closure
 public import Linglib.Core.Order.StrictBounds
 public import Linglib.Semantics.Degree.Comparison
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.Invariance
+public import Linglib.Semantics.Quantifier.QuantityInvariant
 public import Mathlib.Order.Concept
 public import Mathlib.Order.Completion
 

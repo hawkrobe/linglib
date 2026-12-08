@@ -1,7 +1,11 @@
 module
 
 public import Linglib.Core.Order.GenerateCompleteBoolean
-public import Linglib.Semantics.Quantifier.Conservative
+public import Linglib.Semantics.Quantifier.QuantityInvariant
+public import Mathlib.Algebra.Group.Action.End
+public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Action.Prod
+public import Mathlib.GroupTheory.GroupAction.Defs
 public import Mathlib.Order.Atoms
 public import Mathlib.SetTheory.Cardinal.Finite
 
@@ -15,6 +19,9 @@ ones the pair of `A` and `A ∩ B`. This file defines the class of a function `f
 subalgebra of `Det α`, and shows that it is the power set of the codomain of `f` when `f` has a
 section.
 
+Quantity invariance is such a class too: its function sends a restrictor and a scope to their
+orbit under the permutations of the universe.
+
 ## Main results
 
 * `Quantifier.Det.card_invariants`: the class of a surjective function onto a finite type `β` has
@@ -24,6 +31,9 @@ section.
   under complements and arbitrary joins is the class of the pair of `f` and `g`.
 * `Quantifier.Det.mem_invariants_inter_sdiff_iff`: a determiner denotation depends only on `A ∩ B`
   and `A \ B` if and only if it is conservative.
+* `Quantifier.Det.quantityInvariant_iff_mem_invariants`: a determiner denotation is quantity
+  invariant if and only if it depends only on the orbit of its arguments under the permutations of
+  the universe.
 
 ## References
 
@@ -165,5 +175,20 @@ theorem mem_invariants_inter_sdiff_iff :
     rw [← Set.inter_union_sdiff A B, ← Set.inter_union_sdiff A' B', h, h']
   · rintro ⟨rfl, h⟩
     exact ⟨h, by rw [← Set.sdiff_self_inter, h, Set.sdiff_self_inter]⟩
+
+/-! ### Quantity invariance -/
+
+open Pointwise in
+/-- A determiner denotation is quantity invariant if and only if its value at a restrictor and a
+scope depends only on their orbit under the permutations of the universe. -/
+theorem quantityInvariant_iff_mem_invariants : d.QuantityInvariant ↔
+    d ∈ invariants (Quotient.mk (MulAction.orbitRel (Equiv.Perm α) (Set α × Set α))) := by
+  have e (σ : Equiv.Perm α) (X : Set α) : σ • X = ⇑σ.symm ⁻¹' X := σ.image_eq_preimage_symm X
+  rw [mem_invariants]
+  refine ⟨fun h A B A' B' hq ↦ ?_, fun h σ A B ↦ h _ _ A B (Quotient.sound ⟨σ.symm, ?_⟩)⟩
+  · obtain ⟨σ, hσ⟩ := Quotient.exact hq
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj hσ
+    simpa only [e] using h σ.symm A' B'
+  · simp only [Prod.smul_mk, e, Equiv.symm_symm]
 
 end Quantifier.Det
