@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.Trivalent.Quantifier
+public import Linglib.Logic.Trivalent.Modal
 public import Linglib.Semantics.Modality.DomainSemantics
 public import Linglib.Semantics.Conditionals.Basic
 
@@ -10,9 +10,10 @@ public import Linglib.Semantics.Conditionals.Basic
 Égré, Rossi and Sprenger extend the three-valued semantics of indicative conditionals to epistemic
 *must* and *might*. A sentence takes a value at a context `s`, a set of worlds, and a world `w`.
 The Boolean connectives are those of [cooper-1968]: Kleene's negation, and a conjunction and a
-disjunction that skip a void operand. The modals quantify over the context with the quantifiers
-that skip void instances: *must A* is false if `A` is false somewhere in `s`, void if `A` is void
-throughout `s`, and true otherwise. The restriction of `s` to `A` keeps the worlds of `s` at which
+disjunction that skip a void operand. The modals are the necessity and possibility of Haug's
+quantifiers, which skip void instances, along the relation of each world to the worlds of the
+context: *must A* is false if `A` is false somewhere in `s`, void if `A` is void throughout `s`,
+and true otherwise. The restriction of `s` to `A` keeps the worlds of `s` at which
 `A` is not false, `s/A = {w ∈ s | ⟦A⟧^{s,w} ≠ 0}`, and the update `s[A]` is `s/A` if `A` is not
 false at any world of `s/A` relative to `s/A`, and empty otherwise. The conditional is a binary
 connective that restricts the context of its consequent: `⟦A → B⟧^{s,w}` is `⟦B⟧^{s[A],w}` if
@@ -60,7 +61,7 @@ Consequence is stated for a fixed set of worlds and quantifies over its contexts
 
 namespace EgreRossiSprenger2026b
 
-open Trivalent Consequence
+open Trivalent Consequence ModalLogic
 
 variable {W : Type*}
 
@@ -113,11 +114,13 @@ noncomputable def update : Set W := if Accepts (φ.restrict s) φ then φ.restri
 
 /-- Definition 3: *must φ* is false if `φ` is false at a world of the context, void if `φ` is
 void throughout the context, and true otherwise. -/
-noncomputable def box : Sentence W := fun s w ↦ forallHaug fun v : ctx s w ↦ φ (ctx s w) v
+noncomputable def box : Sentence W :=
+  fun s w ↦ boxHaug (SetRel.cgraph (ctx s)) (φ (ctx s w)) w
 
 /-- Definition 3: *might φ* is true if `φ` is true at a world of the context, void if `φ` is void
 throughout the context, and false otherwise. -/
-noncomputable def dia : Sentence W := fun s w ↦ existsHaug fun v : ctx s w ↦ φ (ctx s w) v
+noncomputable def dia : Sentence W :=
+  fun s w ↦ diamondHaug (SetRel.cgraph (ctx s)) (φ (ctx s w)) w
 
 open Classical in
 /-- Definition 3: *if φ, ψ* has the value of `ψ` at the context updated with `φ` if the world
@@ -251,17 +254,17 @@ theorem ContextFree.cond_cond (hφ : φ.ContextFree) (hψ : ψ.ContextFree) (χ 
 /-! ### The modals -/
 
 theorem box_eq_false_iff : φ.box s w = .false ↔ ∃ v ∈ ctx s w, φ (ctx s w) v = .false := by
-  simp [box]
+  simp [box, Diamond]
 
 theorem box_eq_true_iff :
     φ.box s w = .true ↔
       (∃ v ∈ ctx s w, φ (ctx s w) v ≠ .undefined) ∧ ∀ v ∈ ctx s w, φ (ctx s w) v ≠ .false := by
-  simp [box]
+  simp [box, Box, Diamond]
 
 theorem dia_eq_false_iff :
     φ.dia s w = .false ↔
       (∃ v ∈ ctx s w, φ (ctx s w) v ≠ .undefined) ∧ ∀ v ∈ ctx s w, φ (ctx s w) v ≠ .true := by
-  simp [dia]
+  simp [dia, Box, Diamond]
 
 theorem box_ne_false_iff (hw : w ∈ s) : φ.box s w ≠ .false ↔ Accepts s φ := by
   simp [box_eq_false_iff, ctx_of_mem hw, Accepts]

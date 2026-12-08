@@ -20,13 +20,18 @@ the same truth set and is undefined as soon as the proposition is undefined at s
 world, which is universal projection of a presupposition through the modal, Heim's rule for
 attitude verbs. The two agree unless the proposition is false at one accessible world and
 undefined at another, where the Strong Kleene necessity is false and the Weak Kleene one
-undefined.
+undefined. Haug's quantifiers skip undefined instances, and their necessity is false where the
+proposition is false at some accessible world, undefined where it is undefined at every accessible
+world, and true otherwise; these are the epistemic *must* and *might* of
+[egre-rossi-sprenger-2026b], taken over the worlds of an information state.
 
 ## Main definitions
 
 * `Trivalent.boxStrong`, `Trivalent.diamondStrong`: the Strong Kleene necessity and possibility
   along a relation.
 * `Trivalent.boxWeak`: the Weak Kleene necessity along a relation.
+* `Trivalent.boxHaug`, `Trivalent.diamondHaug`: the necessity and possibility along a relation
+  that skip undefined instances.
 
 ## Main results
 
@@ -38,6 +43,8 @@ undefined.
   Strong Kleene one.
 * `Trivalent.boxStrong_ofProp_eq_true`: Bochvar's assertion operator commutes with the Strong
   Kleene necessity.
+* `Trivalent.negExt_boxHaug`: Haug's necessity is false exactly where the Strong Kleene one is.
+* `Trivalent.compl_boxHaug`: Haug's modal operators are dual under Kleene's negation.
 
 ## References
 
@@ -45,6 +52,8 @@ undefined.
 * [heim-1992]
 * [fox-2013]
 * [george-2014]
+* [haug-2014]
+* [egre-rossi-sprenger-2026b]
 -/
 
 @[expose] public section
@@ -70,6 +79,16 @@ noncomputable def diamondStrong : W' → Trivalent :=
 worlds `R` makes accessible. -/
 noncomputable def boxWeak : W' → Trivalent :=
   fun w ↦ forallWeak fun u : {u // w ~[R] u} ↦ φ u
+
+/-- Haug's necessity of `φ` along `R` is Haug's universal quantifier over the worlds `R` makes
+accessible. -/
+noncomputable def boxHaug : W' → Trivalent :=
+  fun w ↦ forallHaug fun u : {u // w ~[R] u} ↦ φ u
+
+/-- Haug's possibility of `φ` along `R` is Haug's existential quantifier over the worlds `R` makes
+accessible. -/
+noncomputable def diamondHaug : W' → Trivalent :=
+  fun w ↦ existsHaug fun u : {u // w ~[R] u} ↦ φ u
 
 variable {R φ ψ} {w : W'}
 
@@ -229,5 +248,43 @@ theorem boxWeak_condEvent_eq_false_iff :
   simp [Box, Diamond]
 
 end CondEvent
+
+/-! ### Haug -/
+
+@[simp] theorem boxHaug_eq_false_iff : boxHaug R φ w = .false ↔ ◇[R] (φ · = .false) w := by
+  simp [boxHaug, Diamond]
+
+@[simp] theorem boxHaug_eq_undefined_iff :
+    boxHaug R φ w = .undefined ↔ □[R] (φ · = .undefined) w := by
+  simp [boxHaug, Box]
+
+@[simp] theorem boxHaug_eq_true_iff :
+    boxHaug R φ w = .true ↔ ◇[R] (φ · ≠ .undefined) w ∧ □[R] (φ · ≠ .false) w := by
+  simp [boxHaug, Box, Diamond]
+
+@[simp] theorem diamondHaug_eq_true_iff :
+    diamondHaug R φ w = .true ↔ ◇[R] (φ · = .true) w := by
+  simp [diamondHaug, Diamond]
+
+@[simp] theorem diamondHaug_eq_undefined_iff :
+    diamondHaug R φ w = .undefined ↔ □[R] (φ · = .undefined) w := by
+  simp [diamondHaug, Box]
+
+@[simp] theorem diamondHaug_eq_false_iff :
+    diamondHaug R φ w = .false ↔ ◇[R] (φ · ≠ .undefined) w ∧ □[R] (φ · ≠ .true) w := by
+  simp [diamondHaug, Box, Diamond]
+
+variable (R φ)
+
+/-- Haug's necessity is false exactly where the proposition is false at an accessible world, as
+the Strong Kleene necessity is. -/
+theorem negExt_boxHaug : negExt (boxHaug R φ) = R.preimage (negExt φ) := by
+  ext w
+  simp [SetRel.preimage, Diamond, and_comm]
+
+/-- Haug's modal operators are dual under Kleene's negation. -/
+theorem compl_boxHaug : (boxHaug R φ)ᶜ = diamondHaug R φᶜ :=
+  funext fun _ ↦ eq_of_eq_true_iff_of_eq_false_iff (by simp [Diamond])
+    (by simp [Box, Diamond])
 
 end Trivalent
