@@ -25,6 +25,7 @@ linear order, and the precedence of nonempty intervals is the motivating instanc
 
 * `IsIntervalOrder.toIsStrictOrder`: an interval order is a strict order.
 * `IsIntervalOrder.invImage`: interval orders pull back along maps.
+* `IsIntervalOrder.swap`: the converse of an interval order is an interval order.
 * `NonemptyInterval.isIntervalOrder_precedes`: precedence of intervals in a linear order.
 
 ## References
@@ -52,6 +53,11 @@ instance (priority := 100) toIsStrictOrder [IsIntervalOrder α r] : IsStrictOrde
 theorem invImage (h : IsIntervalOrder α r) (f : β → α) : IsIntervalOrder β (InvImage r f) where
   irrefl a := h.irrefl (f a)
   two_plus_two _ _ _ _ hab hcd := h.two_plus_two hab hcd
+
+/-- The converse of an interval order is an interval order. -/
+instance swap [IsIntervalOrder α r] : IsIntervalOrder α (Function.swap r) where
+  irrefl a := Std.Irrefl.irrefl (r := r) a
+  two_plus_two _ _ _ _ hba hdc := two_plus_two (r := r) hdc hba
 
 end IsIntervalOrder
 

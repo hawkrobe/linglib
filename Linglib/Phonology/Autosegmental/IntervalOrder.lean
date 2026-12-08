@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Combinatorics.SimpleGraph.Acyclic
-public import Linglib.Core.Order.IntervalOrder
+public import Linglib.Core.Order.IntervalOrder.Representation
 public import Linglib.Phonology.Autosegmental.Hull
 
 /-!
@@ -35,6 +35,8 @@ that overlaps two slots overlaps every slot between them, whether or not a line 
 * `IsNonCrossing.of_intervals`: overlaps of intervals placed in tier order are non-crossing.
 * `AR.IsReading.noCrossing`: a reading whose relation joins no two precedences crosswise obeys
   the NCC.
+* `AR.hasIntervalOrder_iff_exists_isReading`: a representation has an interval order exactly
+  when it has a reading in intervals.
 * `AR.HasIntervalOrder.noCrossing`: a representation with an interval order obeys the NCC.
 * `AR.noCrossing_iff_hasIntervalOrder_of_isAcyclic`: on a forest of tiers the converse holds,
   and `AR.noCrossing_iff_hasIntervalOrder_of_card_le_two` on at most two tiers.
@@ -143,6 +145,18 @@ theorem IsReading.hasIntervalOrder {T : Type*} [LinearOrder T] {I : X.Pos → No
     (h : X.IsReading Precedes Overlaps I) : X.HasIntervalOrder :=
   ⟨InvImage Precedes I, isIntervalOrder_precedes.invImage I, h.prec_of_lt,
     fun _ _ hvw hp ↦ Precedes.not_overlaps hp (h.ov_of_adj hvw)⟩
+
+/-- A representation has an interval order exactly when it has a reading in the intervals of some
+line of time, with precedence and overlap. -/
+theorem hasIntervalOrder_iff_exists_isReading.{u} {ι : Type u} {τ : ι → Type*} {X : AR τ} :
+    X.HasIntervalOrder ↔ ∃ (T : Type u) (_ : LinearOrder T) (I : X.Pos → NonemptyInterval T),
+      X.IsReading Precedes Overlaps I :=
+  ⟨fun ⟨r, _, hlt, hadj⟩ ↦ ⟨_, inferInstance, IsIntervalOrder.toInterval r,
+      fun _ _ _ hpq ↦ IsIntervalOrder.precedes_toInterval_iff.2 (hlt _ hpq),
+      fun _ _ hvw ↦ overlaps_iff_not_precedes.2
+        ⟨fun h ↦ hadj hvw (IsIntervalOrder.precedes_toInterval_iff.1 h),
+          fun h ↦ hadj hvw.symm (IsIntervalOrder.precedes_toInterval_iff.1 h)⟩⟩,
+    fun ⟨_, _, _, h⟩ ↦ h.hasIntervalOrder⟩
 
 /-! ### Convexity -/
 

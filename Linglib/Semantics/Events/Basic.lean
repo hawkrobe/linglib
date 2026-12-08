@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.IntervalOrder
+public import Linglib.Core.Order.IntervalOrder.Basic
 
 /-!
 # Events
