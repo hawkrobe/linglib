@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.InformationTheory.BinaryEntropy
+public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Quantifier.Counting
 public import Linglib.Semantics.Quantifier.Permutation
@@ -118,14 +119,9 @@ theorem mon_lt_mon {X' : Ω → Prop} (hX : H[X ; μ] ≠ 0) (h : μ {ω | X ω}
 theorem mon_lt_mon_of_ssubset {X' : Ω → Prop} (hμ : ∀ ω, μ {ω} ≠ 0) (hX : H[X ; μ] ≠ 0)
     (h : μ {ω | X ω} = μ {ω | X' ω})
     (hss : (↑(upperClosure {ω | X ω}) : Set Ω) ⊂ ↑(upperClosure {ω | X' ω})) :
-    mon X' μ < mon X μ := by
-  refine mon_lt_mon hX h (ENNReal.toReal_strict_mono (measure_ne_top μ _) ?_)
-  obtain ⟨ω, hω, hω'⟩ := Set.exists_of_ssubset hss
-  calc μ ↑(upperClosure {ω | X ω})
-      < μ ↑(upperClosure {ω | X ω}) + μ {ω} := ENNReal.lt_add_right (measure_ne_top μ _) (hμ ω)
-    _ = μ (↑(upperClosure {ω | X ω}) ∪ {ω}) :=
-      (measure_union (by simpa using hω') (.singleton ω)).symm
-    _ ≤ _ := measure_mono (Set.union_subset hss.subset (Set.singleton_subset_iff.2 hω))
+    mon X' μ < mon X μ :=
+  mon_lt_mon hX h (ENNReal.toReal_strict_mono (measure_ne_top μ _)
+    (measure_lt_measure_of_ssubset hμ (measure_ne_top μ _) hss))
 
 /-- A property that holds somewhere and fails somewhere has upward degree `1` exactly when it is
 upward monotone. -/
