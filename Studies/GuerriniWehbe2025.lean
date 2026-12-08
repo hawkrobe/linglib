@@ -372,7 +372,7 @@ structure Link where
   /-- The noun phrase the predicate applies to. -/
   np : NounPhrase
   /-- The negative auxiliary of the sentence. -/
-  aux : Option Auxiliary := none
+  aux : Option Auxiliary.Form := none
   /-- The predicate is the antonym of the one the context is stated with, *lose* for *win*. -/
   antonym : Bool := false
 

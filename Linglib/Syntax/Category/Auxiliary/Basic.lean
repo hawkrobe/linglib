@@ -30,20 +30,21 @@ auxiliary, where the German modals, which have infinitives, do.
 
 This file provides the entry of a member of such a class, a word form in the cells it is entered
 for with the features those cells share, and an auxiliary in one of its uses, its finite
-paradigms and its other forms with the nonfinite form it determines in the next verb. It also provides the entry of a modal auxiliary,
-an auxiliary that is also a modal item, expressing force–flavor pairs. Per-language language
+paradigms and its other forms with the nonfinite form it determines in the next verb. It also
+provides the entry of a modal auxiliary, an auxiliary that is also a modal item, expressing
+force–flavor pairs. Per-language language
 files supply the entries. A modal auxiliary may also mark the source of information, as German
 *sollen* reports a rumour; since its main meaning is modal, that evidential extension makes it
 an evidentiality strategy.
 
 ## Main declarations
 
-* `Auxiliary`: the entry.
+* `Auxiliary.Form`: the entry, a form of an auxiliary.
 * `Word.Features.finite`, `Word.Features.nonfinite`: the features of a finite form, and the
   nonfinite form that the features of a token mark.
-* `Auxiliary.Construction`: an auxiliary in one of its uses, with `Construction.forms`, its
-  forms, `Construction.words`, its finite tokens, and `Construction.finite?`, its finite form
-  for a subject.
+* `Auxiliary.Construction`: an auxiliary verb construction, an auxiliary with the form it
+  determines in the next verb, with `Construction.forms`, its forms, `Construction.words`, its
+  finite tokens, and `Construction.finite?`, its finite form for a subject.
 * `Auxiliary.Construction.CanPrecede`: the second auxiliary has the form the first determines.
 * `Auxiliary.Construction.IsSequence`: forms that realize some of a list of auxiliaries in its
   order, the first in a primary form and each later one in the form its predecessor determines.
@@ -97,43 +98,46 @@ theorem Word.Features.nonfinite_eq_none_of_fin {f : Features} (h : f .verbForm =
     f.nonfinite = none := by
   simp [Word.Features.nonfinite, h]
 
-/-- An auxiliary: a word form in the cells it is entered for, with the features those cells
-share. -/
-structure Auxiliary where
+namespace Auxiliary
+
+/-- A form of an auxiliary: a word form in the cells it is entered for, with the features those
+cells share. -/
+structure Form where
   form : String
   /-- The features the cells of the entry share. -/
   features : Features := .of
 
-namespace Auxiliary
-
-instance : DecidableEq Auxiliary := fun a b ↦
+instance : DecidableEq Form := fun a b ↦
   decidable_of_iff (a.form = b.form ∧ a.features = b.features) <| by
     cases a; cases b; simp
 
-/-- An auxiliary in one of its uses, as the perfect, the progressive or the passive of English:
-its finite paradigms, its other forms and the nonfinite form it determines in the next verb. -/
+/-- An auxiliary verb construction: a particular auxiliary in combination with a lexical verb
+in a particular form, as English *be* with the gerund-participle in the progressive and with the
+past participle in the passive ([anderson-2006a]). It holds the auxiliary, by its finite
+paradigms and its other forms, and the nonfinite form it determines in the next verb. -/
 structure Construction where
   /-- The finite paradigms of the auxiliary in this use, each with the features its forms share
   beside those of agreement, the tense and the mood it is for among them. -/
   finite : List (Features × Agreement.Paradigm String) := []
   /-- The forms entered one by one: the nonfinite forms, and the finite forms of no paradigm. -/
-  others : List Auxiliary := []
+  others : List Form := []
   /-- The nonfinite form the auxiliary determines in the next verb. -/
   determines : Nonfinite
 
 namespace Construction
 
 instance : DecidableEq Construction := fun c c' ↦
-  decidable_of_iff (c.finite = c'.finite ∧ c.others = c'.others ∧ c.determines = c'.determines) <| by
+  decidable_of_iff
+    (c.finite = c'.finite ∧ c.others = c'.others ∧ c.determines = c'.determines) <| by
     cases c; cases c'; simp
 
 /-- The finite forms of the auxiliary: each form of each paradigm once, with the features of the
 paradigm and the agreement features its cells share. -/
-def finiteForms (c : Construction) : List Auxiliary :=
+def finiteForms (c : Construction) : List Form :=
   c.finite.flatMap fun p ↦ p.2.entries.map fun e ↦ ⟨e.2, p.1.withAgreement e.1⟩
 
 /-- The forms of the auxiliary in this use. -/
-def forms (c : Construction) : List Auxiliary := c.finiteForms ++ c.others
+def forms (c : Construction) : List Form := c.finiteForms ++ c.others
 
 /-- The finite tokens of the auxiliary, one in each cell of each paradigm. -/
 def words (c : Construction) : List Word := c.finite.flatMap fun p ↦ p.2.words .AUX p.1
@@ -158,13 +162,13 @@ instance (c c' : Construction) : Decidable (c.CanPrecede c') :=
 /-- `Realizes cs l n m` when the forms `l` are forms of the auxiliaries `cs` one by one, the
 first in the form `n` and each later one in the form its predecessor determines, and `m` is the
 form the last determines, or `n` when there is none. The form `none` is a primary form. -/
-def Realizes : List Construction → List Auxiliary → Option Nonfinite → Option Nonfinite → Prop
+def Realizes : List Construction → List Form → Option Nonfinite → Option Nonfinite → Prop
   | [], [], n, m => n = m
   | c :: cs, a :: l, n, m =>
     a ∈ c.forms ∧ a.features.nonfinite = n ∧ Realizes cs l (some c.determines) m
   | _, _, _, _ => False
 
-instance : ∀ (cs : List Construction) (l : List Auxiliary) (n m : Option Nonfinite),
+instance : ∀ (cs : List Construction) (l : List Form) (n m : Option Nonfinite),
     Decidable (Realizes cs l n m)
   | [], [], _, _ => inferInstanceAs (Decidable (_ = _))
   | c :: cs, _ :: l, _, m =>
@@ -175,10 +179,10 @@ instance : ∀ (cs : List Construction) (l : List Auxiliary) (n m : Option Nonfi
 /-- The forms `l` are a sequence of auxiliaries with the order `S` before a verb in the form
 `m` when they realize some of the auxiliaries of `S` in its order, the first in a primary form.
 -/
-def IsSequence (S : List Construction) (l : List Auxiliary) (m : Option Nonfinite) : Prop :=
+def IsSequence (S : List Construction) (l : List Form) (m : Option Nonfinite) : Prop :=
   ∃ cs ∈ S.sublists, Realizes cs l none m
 
-instance (S : List Construction) (l : List Auxiliary) (m : Option Nonfinite) :
+instance (S : List Construction) (l : List Form) (m : Option Nonfinite) :
     Decidable (IsSequence S l m) :=
   inferInstanceAs (Decidable (∃ cs ∈ S.sublists, _))
 
@@ -191,7 +195,7 @@ instance (S : List Construction) (l : List Auxiliary) (m : Option Nonfinite) :
   | cons => exact h.elim
 
 /-- The first auxiliary of a sequence is in a primary form. -/
-theorem IsSequence.nonfinite_head {S : List Construction} {a : Auxiliary} {l : List Auxiliary}
+theorem IsSequence.nonfinite_head {S : List Construction} {a : Form} {l : List Form}
     {m : Option Nonfinite} (h : IsSequence S (a :: l) m) : a.features.nonfinite = none := by
   obtain ⟨cs, _, h⟩ := h
   cases cs with
@@ -200,14 +204,14 @@ theorem IsSequence.nonfinite_head {S : List Construction} {a : Auxiliary} {l : L
 
 end Construction
 
-variable {C : List Construction} {a b : Auxiliary}
+variable {C : List Construction} {a b : Form}
 
 /-- Among the constructions `C`, the form `a` governs the form `b` when `a` is a form of an
 auxiliary that determines the nonfinite form `b` is in. -/
-def Governs (C : List Construction) (a b : Auxiliary) : Prop :=
+def Governs (C : List Construction) (a b : Form) : Prop :=
   ∃ c ∈ C, a ∈ c.forms ∧ b.features.nonfinite = some c.determines
 
-instance (C : List Construction) (a b : Auxiliary) : Decidable (Governs C a b) :=
+instance (C : List Construction) (a b : Form) : Decidable (Governs C a b) :=
   inferInstanceAs (Decidable (∃ c ∈ C, _ ∧ _))
 
 /-- A form in no nonfinite form is governed by none. -/
@@ -215,7 +219,7 @@ theorem not_governs_of_nonfinite_eq_none (h : b.features.nonfinite = none) : ¬G
   fun ⟨_, _, _, hn⟩ ↦ by simp [h] at hn
 
 theorem Construction.Realizes.isChain_governs {cs : List Construction} (hC : ∀ c ∈ cs, c ∈ C) :
-    ∀ {l : List Auxiliary} {n m : Option Nonfinite}, Realizes cs l n m → l.IsChain (Governs C) := by
+    ∀ {l : List Form} {n m : Option Nonfinite}, Realizes cs l n m → l.IsChain (Governs C) := by
   induction cs with
   | nil => rintro (_ | _) _ _ h <;> first | exact .nil | exact h.elim
   | cons c cs ih =>
@@ -232,7 +236,7 @@ theorem Construction.Realizes.isChain_governs {cs : List Construction} (hC : ∀
           exact List.isChain_cons_cons.2 ⟨⟨c, hC c List.mem_cons_self, ha, h.2.1⟩, hl⟩
 
 /-- In a sequence of auxiliaries each form governs the next. -/
-theorem Construction.IsSequence.isChain_governs {l : List Auxiliary} {m : Option Nonfinite}
+theorem Construction.IsSequence.isChain_governs {l : List Form} {m : Option Nonfinite}
     (h : Construction.IsSequence C l m) : l.IsChain (Governs C) :=
   let ⟨_, hcs, h⟩ := h
   h.isChain_governs fun _ hc ↦ (List.mem_sublists.1 hcs).subset hc
@@ -241,15 +245,15 @@ end Auxiliary
 
 /-- A modal auxiliary: an auxiliary that is a modal item, with the force–flavor pairs it
 expresses. -/
-structure ModalAuxiliary extends Auxiliary, ModalItem where
+structure ModalAuxiliary extends Auxiliary.Form, ModalItem where
   /-- The information sources the auxiliary's evidential extension covers, empty when it has
   none. -/
   evidential : Finset Evidential.Parameter := ∅
   deriving DecidableEq
 
-attribute [coe] ModalAuxiliary.toAuxiliary
+attribute [coe] ModalAuxiliary.toForm
 
-instance : CoeOut ModalAuxiliary Auxiliary := ⟨ModalAuxiliary.toAuxiliary⟩
+instance : CoeOut ModalAuxiliary Auxiliary.Form := ⟨ModalAuxiliary.toForm⟩
 
 namespace ModalAuxiliary
 

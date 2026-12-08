@@ -186,7 +186,7 @@ theorem factorsThrough_bePreterite_bePresent : FactorsThrough bePreterite.form b
 /-- The entry of the form of a cell in a tense, with the person and the number that every cell
 with that form shares. -/
 def ofCell (f : Person → Nouns.numberSystem → String) (tense : UD.Tense) (p : Person)
-    (n : Nouns.numberSystem) : Auxiliary where
+    (n : Nouns.numberSystem) : Auxiliary.Form where
   form := f p n
   features := (finite tense).withAgreement
     (Morphology.fibreInf (uncurry f) (fun c ↦ .personNumber c.1 c.2) (p, n))
@@ -290,45 +290,45 @@ def ought : ModalAuxiliary where
 /-! ### *Be*, *have* and *do* -/
 
 /-- *am*, the present of *be* in the first person singular. -/
-def am : Auxiliary := ofCell bePresentForm .Pres .first ⟨.singular, by decide⟩
+def am : Auxiliary.Form := ofCell bePresentForm .Pres .first ⟨.singular, by decide⟩
 
 /-- *is*, the present of *be* in the third person singular. -/
-def is_ : Auxiliary := ofCell bePresentForm .Pres .third ⟨.singular, by decide⟩
+def is_ : Auxiliary.Form := ofCell bePresentForm .Pres .third ⟨.singular, by decide⟩
 
 /-- *are*, the present of *be* in the second person and the plurals. -/
-def are : Auxiliary := ofCell bePresentForm .Pres .second ⟨.singular, by decide⟩
+def are : Auxiliary.Form := ofCell bePresentForm .Pres .second ⟨.singular, by decide⟩
 
 /-- *was*, the preterite of *be* in the first and the third person singular. -/
-def was : Auxiliary := ofCell bePreteriteForm .Past .third ⟨.singular, by decide⟩
+def was : Auxiliary.Form := ofCell bePreteriteForm .Past .third ⟨.singular, by decide⟩
 
 /-- *were*, the preterite of *be* in the second person and the plurals. -/
-def were : Auxiliary := ofCell bePreteriteForm .Past .second ⟨.singular, by decide⟩
+def were : Auxiliary.Form := ofCell bePreteriteForm .Past .second ⟨.singular, by decide⟩
 
 /-- *were*, the irrealis of *be*, a form only in the first and the third person singular, *If I
 were you*, where it contrasts with the preterite *was* ([huddleston-pullum-2002] ch. 3 §1.7). -/
-def wereIrrealis : Auxiliary where
+def wereIrrealis : Auxiliary.Form where
   form := "were"
   features := Features.of (number := some .singular) (verbForm := some .Fin) (mood := some .Irr)
 
 /-- *have*, the plain present of *have*. -/
-def have_ : Auxiliary := ofCell (presentForm "has" "have") .Pres .first ⟨.singular, by decide⟩
+def have_ : Auxiliary.Form := ofCell (presentForm "has" "have") .Pres .first ⟨.singular, by decide⟩
 
 /-- *has*, the present of *have* in the third person singular. -/
-def has : Auxiliary := ofCell (presentForm "has" "have") .Pres .third ⟨.singular, by decide⟩
+def has : Auxiliary.Form := ofCell (presentForm "has" "have") .Pres .third ⟨.singular, by decide⟩
 
 /-- *had*, the preterite of *have*, for every subject. -/
-def had : Auxiliary where
+def had : Auxiliary.Form where
   form := "had"
   features := finite .Past
 
 /-- *do*, the plain present of *do*. -/
-def do_ : Auxiliary := ofCell (presentForm "does" "do") .Pres .first ⟨.singular, by decide⟩
+def do_ : Auxiliary.Form := ofCell (presentForm "does" "do") .Pres .first ⟨.singular, by decide⟩
 
 /-- *does*, the present of *do* in the third person singular. -/
-def does : Auxiliary := ofCell (presentForm "does" "do") .Pres .third ⟨.singular, by decide⟩
+def does : Auxiliary.Form := ofCell (presentForm "does" "do") .Pres .third ⟨.singular, by decide⟩
 
 /-- *did*, the preterite of *do*, for every subject. -/
-def did : Auxiliary where
+def did : Auxiliary.Form where
   form := "did"
   features := finite .Past
 
@@ -348,7 +348,7 @@ def modals : List ModalAuxiliary :=
   [can, could, will, would, shall, should, may, might, must, need, dare, ought]
 
 /-- The auxiliaries. -/
-def allAuxiliaries : List Auxiliary :=
+def allAuxiliaries : List Auxiliary.Form :=
   modals.map (↑) ++ [am, is_, are, was, were, wereIrrealis, have_, has, had, do_, does, did]
 
 /-! ### Secondary forms
@@ -358,32 +358,32 @@ form and a gerund-participle; a modal has no secondary forms ([huddleston-pullum
 §2.4). -/
 
 /-- *be*, the plain form. -/
-def be : Auxiliary where
+def be : Auxiliary.Form where
   form := "be"
   features := Features.of (verbForm := some .Inf)
 
 /-- *been*, the past participle of *be*. -/
-def been : Auxiliary where
+def been : Auxiliary.Form where
   form := "been"
   features := Features.of (verbForm := some .Part) (tense := some .Past)
 
 /-- *being*, the gerund-participle of *be*. -/
-def being : Auxiliary where
+def being : Auxiliary.Form where
   form := "being"
   features := Features.of (verbForm := some .Part) (tense := some .Pres)
 
 /-- *have*, the plain form of perfect *have*. -/
-def havePlain : Auxiliary where
+def havePlain : Auxiliary.Form where
   form := "have"
   features := Features.of (verbForm := some .Inf)
 
 /-- *having*, the gerund-participle of perfect *have*. -/
-def having : Auxiliary where
+def having : Auxiliary.Form where
   form := "having"
   features := Features.of (verbForm := some .Part) (tense := some .Pres)
 
 /-- The secondary forms of the auxiliaries. -/
-def secondaryForms : List Auxiliary := [be, been, being, havePlain, having]
+def secondaryForms : List Auxiliary.Form := [be, been, being, havePlain, having]
 
 /-! ### Negative forms
 
@@ -394,66 +394,66 @@ person singular in inversion, *Aren't I?*, but not otherwise. -/
 
 /-- The negative form of an auxiliary, informal as the negative forms are
 ([huddleston-pullum-2002] ch. 3 §1.9). -/
-def contract (a : Auxiliary) (form : String) : Auxiliary :=
+def contract (a : Auxiliary.Form) (form : String) : Auxiliary.Form :=
   { a with form := form, features := update a.features .polarity (some .Neg) }
 
 /-- *can't*. -/
-def cant : Auxiliary := contract can "can't"
+def cant : Auxiliary.Form := contract can "can't"
 /-- *cannot*, a variant of *can't* with the whole of *not* attached, more formal in style than
 *can't* ([huddleston-pullum-2002] ch. 18 §5.5). -/
-def cannot : Auxiliary := contract can "cannot"
+def cannot : Auxiliary.Form := contract can "cannot"
 /-- *couldn't*. -/
-def couldnt : Auxiliary := contract could "couldn't"
+def couldnt : Auxiliary.Form := contract could "couldn't"
 /-- *won't*. -/
-def wont : Auxiliary := contract will "won't"
+def wont : Auxiliary.Form := contract will "won't"
 /-- *wouldn't*. -/
-def wouldnt : Auxiliary := contract would "wouldn't"
+def wouldnt : Auxiliary.Form := contract would "wouldn't"
 /-- *shan't*. -/
-def shant : Auxiliary := contract shall "shan't"
+def shant : Auxiliary.Form := contract shall "shan't"
 /-- *shouldn't*. -/
-def shouldnt : Auxiliary := contract should "shouldn't"
+def shouldnt : Auxiliary.Form := contract should "shouldn't"
 /-- *mightn't*. -/
-def mightnt : Auxiliary := contract might "mightn't"
+def mightnt : Auxiliary.Form := contract might "mightn't"
 /-- *mustn't*. -/
-def mustnt : Auxiliary := contract must "mustn't"
+def mustnt : Auxiliary.Form := contract must "mustn't"
 /-- *needn't*. -/
-def neednt : Auxiliary := contract need "needn't"
+def neednt : Auxiliary.Form := contract need "needn't"
 /-- *daren't*. -/
-def darent : Auxiliary := contract dare "daren't"
+def darent : Auxiliary.Form := contract dare "daren't"
 /-- *oughtn't*. -/
-def oughtnt : Auxiliary := contract ought "oughtn't"
+def oughtnt : Auxiliary.Form := contract ought "oughtn't"
 /-- *isn't*. -/
-def isnt : Auxiliary := contract is_ "isn't"
+def isnt : Auxiliary.Form := contract is_ "isn't"
 /-- *aren't*. -/
-def arent : Auxiliary := contract are "aren't"
+def arent : Auxiliary.Form := contract are "aren't"
 /-- *wasn't*. -/
-def wasnt : Auxiliary := contract was "wasn't"
+def wasnt : Auxiliary.Form := contract was "wasn't"
 /-- *weren't*. -/
-def werent : Auxiliary := contract were "weren't"
+def werent : Auxiliary.Form := contract were "weren't"
 /-- *weren't*, the negative of the irrealis. -/
-def werentIrrealis : Auxiliary := contract wereIrrealis "weren't"
+def werentIrrealis : Auxiliary.Form := contract wereIrrealis "weren't"
 /-- *haven't*. -/
-def havent : Auxiliary := contract have_ "haven't"
+def havent : Auxiliary.Form := contract have_ "haven't"
 /-- *hasn't*. -/
-def hasnt : Auxiliary := contract has "hasn't"
+def hasnt : Auxiliary.Form := contract has "hasn't"
 /-- *hadn't*. -/
-def hadnt : Auxiliary := contract had "hadn't"
+def hadnt : Auxiliary.Form := contract had "hadn't"
 /-- *don't*, also the negative of the plain form in the imperative, *Don't eat it*. -/
-def dont : Auxiliary := contract do_ "don't"
+def dont : Auxiliary.Form := contract do_ "don't"
 /-- *doesn't*. -/
-def doesnt : Auxiliary := contract does "doesn't"
+def doesnt : Auxiliary.Form := contract does "doesn't"
 /-- *didn't*. -/
-def didnt : Auxiliary := contract did "didn't"
+def didnt : Auxiliary.Form := contract did "didn't"
 
 /-- *ain't*, the negative of any present form of *be* and *have*, *am*, *are*, *is*, *have* and
 *has*, informal in American English and nonstandard in British ([huddleston-pullum-2002] ch. 18
 §5.5). It has no base of its own and is not among `contractions`. -/
-def aint : Auxiliary where
+def aint : Auxiliary.Form where
   form := "ain't"
   features := update (finite .Pres) .polarity (some .Neg)
 
 /-- Each auxiliary paired with its negative forms, *can't* before *cannot*. -/
-def contractions : List (Auxiliary × Auxiliary) :=
+def contractions : List (Auxiliary.Form × Auxiliary.Form) :=
   [(can, cant), (can, cannot), (could, couldnt), (will, wont), (would, wouldnt), (shall, shant),
     (should, shouldnt), (might, mightnt), (must, mustnt), (need, neednt), (dare, darent),
     (ought, oughtnt), (is_, isnt), (are, arent), (was, wasnt), (were, werent),
@@ -461,10 +461,10 @@ def contractions : List (Auxiliary × Auxiliary) :=
     (does, doesnt), (did, didnt)]
 
 /-- The negative forms. -/
-def negatives : List Auxiliary := contractions.map (·.2)
+def negatives : List Auxiliary.Form := contractions.map (·.2)
 
 /-- The first negative form of an auxiliary, if it has one. -/
-def negative (a : Auxiliary) : Option Auxiliary :=
+def negative (a : Auxiliary.Form) : Option Auxiliary.Form :=
   (contractions.find? (·.1 == a)).map (·.2)
 
 /-! ### Sequences of auxiliaries
@@ -477,7 +477,7 @@ passive the past participle. Up to four combine, in that order
 open Auxiliary (Construction Governs)
 
 /-- The negative forms of the auxiliaries of a list. -/
-def negativesOf (l : List Auxiliary) : List Auxiliary :=
+def negativesOf (l : List Auxiliary.Form) : List Auxiliary.Form :=
   (contractions.filter (·.1 ∈ l)).map (·.2)
 
 /-- The person and number cells of a finite verb. -/
@@ -544,15 +544,15 @@ theorem verbForm_of_mem_forms_modal : ∀ a ∈ modal.forms, a.features .verbFor
 /-- In a sequence of forms each governing the next, a form of a modal is the first: the verb
 after an auxiliary is in a secondary form, and a modal has none
 ([huddleston-pullum-2002] ch. 3 §2.4). -/
-theorem notMem_tail_of_mem_forms_modal {l : List Auxiliary} {a : Auxiliary}
+theorem notMem_tail_of_mem_forms_modal {l : List Auxiliary.Form} {a : Auxiliary.Form}
     (hl : l.IsChain (Governs sequence)) (ha : a ∈ modal.forms) : a ∉ l.tail :=
   hl.notMem_tail fun _ ↦ Auxiliary.not_governs_of_nonfinite_eq_none
     (Features.nonfinite_eq_none_of_fin (verbForm_of_mem_forms_modal a ha))
 
 -- *will have been being*, as in *will have been being taken*
-example : [will.toAuxiliary, havePlain, been, being].IsChain (Governs sequence) := by decide
+example : [will.toForm, havePlain, been, being].IsChain (Governs sequence) := by decide
 
 -- *had could*
-example : ¬[had, could.toAuxiliary].IsChain (Governs sequence) := by decide
+example : ¬[had, could.toForm].IsChain (Governs sequence) := by decide
 
 end English.Auxiliaries
