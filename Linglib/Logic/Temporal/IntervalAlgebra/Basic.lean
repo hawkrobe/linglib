@@ -182,6 +182,14 @@ theorem forall_toSetRel_subset_iff :
   ⟨fun h ↦ (toSetRel_subset_toSetRel_iff (RelEmbedding.refl _)).1 (h (Fin 4)),
     fun h _ _ ↦ toSetRel_mono h⟩
 
+/-- On an order with four points, reading elements as relations is an order embedding. -/
+def toSetRelEmbedding (f : Fin 4 ↪o T) :
+    IntervalAlgebra ↪o SetRel (NonemptyInterval T) (NonemptyInterval T) :=
+  .ofMapLEIff toSetRel fun _ _ ↦ toSetRel_subset_toSetRel_iff f
+
+@[simp] theorem coe_toSetRelEmbedding (f : Fin 4 ↪o T) : ⇑(toSetRelEmbedding f) = toSetRel :=
+  rfl
+
 theorem toSetRel_injective (f : Fin 4 ↪o T) :
     Function.Injective (toSetRel : IntervalAlgebra → SetRel (NonemptyInterval T) _) :=
   fun _ _ h ↦ le_antisymm ((toSetRel_subset_toSetRel_iff f).1 h.subset)

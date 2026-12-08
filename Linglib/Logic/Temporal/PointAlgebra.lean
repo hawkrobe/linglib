@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Logic.Temporal.PartitionScheme
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
 public import Mathlib.Algebra.Order.Kleene
 public import Mathlib.Basic.Rel
 public import Mathlib.Data.Fintype.Powerset
@@ -19,17 +21,18 @@ points of `Fin 3` do, so the outer two of any three compare as the composition a
 dense order without endpoints every ordering it allows is realized by some middle point, by the
 back-and-forth step that extends a finite partial isomorphism.
 
-An element of the point algebra of Vilain and Kautz is a set of orderings, read as the
-disjunction of the relations `<`, `=` and `>` that it contains. Elements form a Boolean algebra
-with a converse and a product, the composition of orderings extended to sets of them, whose unit
-is `{eq}`; the product distributes over joins, which the `IdemSemiring` instance records. Each
-element is a relation on any ordered type. On a linear order with two points the relations are
-ordered as the elements are, and passing to the relation preserves joins, complements and
-converses. The relation of a product contains the composite of the relations, and is the
-composite for all elements exactly when the order is dense and has no least or greatest point.
-In the terms of Ligozat and Renz the orderings are the basic relations of the partition scheme of
-a linear order, reading an element as a relation is a weak representation, and the product is
-weak composition on dense time without endpoints.
+An element of the point algebra of Vilain and Kautz is a set of orderings, read as the disjunction
+of the relations `<`, `=` and `>` that it contains. Elements form a Boolean algebra with a converse
+and a product, the composition of orderings extended to sets of them, whose unit is `{eq}`; the
+product distributes over joins, which the `IdemSemiring` instance records. Each element is a
+relation on any ordered type. On a linear order with two points the relations are ordered as the
+elements are, and passing to the relation preserves joins, complements and converses. The relation
+of a product contains the composite of the relations, and is the composite for all elements exactly
+when the order is dense and has no least or greatest point. On the rationals reading is therefore
+faithful and takes products to composites, and each law of the product is the law of relations it
+names. In the terms of Ligozat and Renz the orderings are the basic relations of the partition
+scheme of a linear order, reading an element as a relation is a weak representation, and the product
+is weak composition on dense time without endpoints.
 
 ## Main definitions
 
@@ -58,6 +61,11 @@ The composition of orderings is read off three points rather than tabulated, as 
 the interval algebra is read off the intervals of six. Three points are the fewest that suffice:
 in the examples of Ligozat and Renz, the linear order with three elements has the weak
 composition of the rationals, and the one with two elements does not.
+
+An element relates a point to the points that stand to it in one of its orderings, so that
+`x ~[toSetRel {.lt}] y` says `y < x`. Mathlib composes relations in diagrammatic order, `R ○ S`
+relating `x` to `z` when `x` is related to some `y` by `R` and `y` to `z` by `S`; the product
+that reading preserves is therefore the composition of orderings with its arguments exchanged.
 
 ## References
 
@@ -129,6 +137,8 @@ instance : DecidablePred (· ∈ C) := fun o ↦ Finset.decidableMem o C
 instance : DecidableLE PointAlgebra := fun (C D : Finset Ordering) ↦
   inferInstanceAs (Decidable (C ⊆ D))
 
+@[ext] theorem ext (h : ∀ o, o ∈ C ↔ o ∈ D) : C = D := Finset.ext h
+
 @[simp] theorem mem_singleton : o ∈ ({a} : PointAlgebra) ↔ o = a := Finset.mem_singleton
 
 @[simp] theorem mem_insert : o ∈ (insert a C : PointAlgebra) ↔ o = a ∨ o ∈ C := Finset.mem_insert
@@ -158,47 +168,18 @@ theorem mem_mul : o ∈ C * D ↔ ∃ d ∈ D, ∃ c ∈ C, o ∈ d.comp c := by
   change o ∈ Finset.biUnion D _ ↔ _
   simp only [Finset.mem_biUnion]
 
-instance : Add PointAlgebra := ⟨(· ⊔ ·)⟩
-
-instance : Zero PointAlgebra := ⟨⊥⟩
-
-instance : IdemSemiring PointAlgebra where
-  __ := (inferInstance : SemilatticeSup PointAlgebra)
-  __ := (inferInstance : OrderBot PointAlgebra)
-  nsmul := nsmulRec
-  nsmul_zero := fun _ ↦ rfl
-  nsmul_succ := fun _ _ ↦ rfl
-  add_assoc := sup_assoc
-  zero_add := bot_sup_eq
-  add_zero := sup_bot_eq
-  add_comm := sup_comm
-  mul_assoc := by decide
-  one_mul := by decide
-  mul_one := by decide
-  left_distrib := by decide
-  right_distrib := by decide
-  zero_mul := by decide
-  mul_zero := by decide
-
-theorem add_eq_sup (C D : PointAlgebra) : C + D = C ⊔ D := rfl
-
-theorem zero_eq_bot : (0 : PointAlgebra) = ⊥ := rfl
-
 /-! ### Converse -/
 
 /-- The converse exchanges `<` with `>`. -/
+instance : Inv PointAlgebra :=
+  ⟨fun C ↦ Finset.map (Function.Involutive.toPerm _ fun _ ↦ Ordering.swap_swap).toEmbedding C⟩
+
+@[simp] theorem mem_inv : o ∈ C⁻¹ ↔ o.swap ∈ C := Finset.mem_map_equiv
+
 instance : InvolutiveInv PointAlgebra where
-  inv C := Finset.image Ordering.swap C
-  inv_inv := by decide
-
-@[simp] theorem mem_inv : o ∈ C⁻¹ ↔ o.swap ∈ C := by
-  change o ∈ Finset.image Ordering.swap C ↔ _
-  rw [Finset.mem_image]
-  exact ⟨fun ⟨a, ha, h⟩ ↦ by rwa [← h, Ordering.swap_swap], fun h ↦ ⟨_, h, o.swap_swap⟩⟩
-
-theorem mul_inv_rev (C D : PointAlgebra) : (C * D)⁻¹ = D⁻¹ * C⁻¹ := by
-  revert C D
-  decide
+  inv_inv C := by
+    ext o
+    simp
 
 /-! ### The relation of an element -/
 
@@ -316,17 +297,26 @@ theorem compare_mem_mul_iff [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] {a 
 @[simp] theorem toSetRel_top : (toSetRel ⊤ : SetRel T T) = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ mem_toSetRel_iff.2 mem_top
 
+/-- On a linear order with two points every ordering is that of some two points. -/
+theorem surjective_compare [Nontrivial T] : Function.Surjective fun p : T × T ↦ compare p.2 p.1 :=
+  fun o ↦ let ⟨a, b, hab⟩ := exists_pair_lt T
+    match o with
+    | .lt => ⟨(b, a), compare_lt_iff_lt.2 hab⟩
+    | .eq => ⟨(a, a), compare_eq_iff_eq.2 rfl⟩
+    | .gt => ⟨(a, b), compare_gt_iff_gt.2 hab⟩
+
+/-- The relation of an element is its preimage under the comparison of a pair of points. -/
+theorem toSetRel_eq_preimage (C : PointAlgebra) :
+    (toSetRel C : SetRel T T) = (fun p : T × T ↦ compare p.2 p.1) ⁻¹' {o | o ∈ C} := by
+  ext ⟨x, y⟩
+  exact mem_toSetRel_iff
+
 /-- On a linear order with two points the relations of two elements are ordered as the elements
 are. -/
 theorem toSetRel_subset_toSetRel_iff [Nontrivial T] :
     (toSetRel C : SetRel T T) ⊆ toSetRel D ↔ C ≤ D := by
-  refine ⟨fun h o ho ↦ ?_, toSetRel_mono⟩
-  obtain ⟨a, b, hab⟩ := exists_pair_lt T
-  obtain ⟨x, y, rfl⟩ : ∃ x y : T, compare y x = o := by
-    cases o
-    exacts [⟨b, a, compare_lt_iff_lt.2 hab⟩, ⟨a, a, compare_eq_iff_eq.2 rfl⟩,
-      ⟨a, b, compare_gt_iff_gt.2 hab⟩]
-  exact mem_toSetRel_iff.1 (h (mem_toSetRel_iff.2 ho))
+  rw [toSetRel_eq_preimage, toSetRel_eq_preimage, surjective_compare.preimage_subset_preimage_iff]
+  exact Iff.rfl
 
 theorem toSetRel_injective [Nontrivial T] :
     Function.Injective (toSetRel : PointAlgebra → SetRel T T) := fun _ _ h ↦
@@ -387,6 +377,59 @@ theorem toSetRel_mul_iff :
       (mem_toSetRel_iff.2 ((by decide : ({.gt} : PointAlgebra) * {.lt} = ⊤) ▸ mem_top) : (t, t) ∈ _)
     exact ⟨s, mem_toSetRel_gt.1 hs⟩
 
+/-! ### The laws of composition
+
+The relations of the elements on the rationals are faithful and exact, so each law of composition
+is the law of relations it names. -/
+
+/-- Two elements are equal when they relate the same points of the rationals. -/
+theorem eq_of_toSetRel_rat (h : (toSetRel C : SetRel ℚ ℚ) = toSetRel D) : C = D :=
+  (toSetRelEmbedding ℚ).injective h
+
+instance : Add PointAlgebra := ⟨(· ⊔ ·)⟩
+
+instance : Zero PointAlgebra := ⟨⊥⟩
+
+theorem add_eq_sup (C D : PointAlgebra) : C + D = C ⊔ D := rfl
+
+theorem zero_eq_bot : (0 : PointAlgebra) = ⊥ := rfl
+
+instance : IdemSemiring PointAlgebra where
+  __ := (inferInstance : SemilatticeSup PointAlgebra)
+  __ := (inferInstance : OrderBot PointAlgebra)
+  nsmul := nsmulRec
+  nsmul_zero := fun _ ↦ rfl
+  nsmul_succ := fun _ _ ↦ rfl
+  add_assoc := sup_assoc
+  zero_add := bot_sup_eq
+  add_zero := sup_bot_eq
+  add_comm := sup_comm
+  mul_assoc _ _ _ := by
+    apply eq_of_toSetRel_rat
+    simp only [toSetRel_mul, SetRel.comp_assoc]
+  one_mul _ := by
+    apply eq_of_toSetRel_rat
+    rw [toSetRel_mul, toSetRel_one, SetRel.id_comp]
+  mul_one _ := by
+    apply eq_of_toSetRel_rat
+    rw [toSetRel_mul, toSetRel_one, SetRel.comp_id]
+  left_distrib _ _ _ := by
+    apply eq_of_toSetRel_rat
+    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup, comp_union]
+  right_distrib _ _ _ := by
+    apply eq_of_toSetRel_rat
+    simp only [add_eq_sup, toSetRel_mul, toSetRel_sup, union_comp]
+  zero_mul _ := by
+    apply eq_of_toSetRel_rat
+    rw [zero_eq_bot, toSetRel_mul, toSetRel_bot, SetRel.empty_comp]
+  mul_zero _ := by
+    apply eq_of_toSetRel_rat
+    rw [zero_eq_bot, toSetRel_mul, toSetRel_bot, SetRel.comp_empty]
+
+theorem mul_inv_rev (C D : PointAlgebra) : (C * D)⁻¹ = D⁻¹ * C⁻¹ := by
+  apply eq_of_toSetRel_rat
+  simp only [toSetRel_inv, toSetRel_mul, SetRel.inv_comp]
+
 /-! ### The partition scheme of a linear order -/
 
 /-- The partition scheme of a linear order: two points stand in `<`, `=` or `>`. -/
@@ -397,9 +440,8 @@ def scheme (T : Type*) [LinearOrder T] : PartitionScheme T Ordering where
 
 /-- The relation of an element is the relation of its orderings in the scheme of the order. -/
 theorem toSetRel_eq_rel (C : PointAlgebra) :
-    (toSetRel C : SetRel T T) = (scheme T).rel {o | o ∈ C} := by
-  ext ⟨x, y⟩
-  exact mem_toSetRel_iff
+    (toSetRel C : SetRel T T) = (scheme T).rel {o | o ∈ C} :=
+  toSetRel_eq_preimage C
 
 /-- The weak composition of two elements on any linear order lies in their product. -/
 theorem weakComp_subset_mul (C D : PointAlgebra) :
@@ -412,11 +454,7 @@ the point algebra is the algebra of the partition scheme of such an order. -/
 theorem weakComp_eq_mul [DenselyOrdered T] [NoMinOrder T] [NoMaxOrder T] [Nontrivial T]
     (C D : PointAlgebra) : (scheme T).weakComp {o | o ∈ C} {o | o ∈ D} = {o | o ∈ C * D} := by
   refine (weakComp_subset_mul C D).antisymm fun o ho ↦ ?_
-  obtain ⟨a, b, hab⟩ := exists_pair_lt T
-  obtain ⟨x, z, rfl⟩ : ∃ x z : T, compare z x = o := by
-    cases o
-    exacts [⟨b, a, compare_lt_iff_lt.2 hab⟩, ⟨a, a, compare_eq_iff_eq.2 rfl⟩,
-      ⟨a, b, compare_gt_iff_gt.2 hab⟩]
+  obtain ⟨⟨x, z⟩, rfl⟩ := surjective_compare (T := T) o
   obtain ⟨y, hD, hC⟩ := compare_mem_mul_iff.1 ho
   exact ⟨(x, z), ⟨y, hC, hD⟩, rfl⟩
 

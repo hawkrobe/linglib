@@ -219,12 +219,12 @@ is the law of relations it names. -/
 /-- Two elements are equal when they relate the same intervals of the rationals. -/
 theorem eq_of_toSetRel_rat
     (h : (toSetRel C : SetRel (NonemptyInterval ℚ) _) = toSetRel D) : C = D :=
-  toSetRel_injective ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding) h
+  (toSetRelEmbedding ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding)).injective h
 
 /-- One element lies in another when its relation on the rationals lies in the other's. -/
 theorem le_of_toSetRel_rat
     (h : (toSetRel C : SetRel (NonemptyInterval ℚ) _) ⊆ toSetRel D) : C ≤ D :=
-  (toSetRel_subset_toSetRel_iff ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding)).1 h
+  (toSetRelEmbedding ((Fin.valOrderEmb 4).trans Nat.castOrderEmbedding)).le_iff_le.1 h
 
 instance : Add IntervalAlgebra := ⟨(· ⊔ ·)⟩
 
