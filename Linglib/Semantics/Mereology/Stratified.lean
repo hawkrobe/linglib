@@ -38,6 +38,12 @@ The granularity is a set of values. Where the source lets it depend on the indiv
 it is the set `Set.Iio (d x)` at each `x`. Regions are closed under binary sums, as in
 `Linglib/Semantics/Mereology/Basic.lean`.
 
+The map `d` is total, where the dimensions of [champollion-2017] (thematic roles, traces,
+measures) are partial functions. Along a partial dimension the strata are the members of the
+region on which it is defined and whose value lies in the granularity, so stratified reference
+along it is stratified reference of the region restricted to its domain, along any total map that
+agrees with it there.
+
 ## References
 
 * [champollion-2017]
