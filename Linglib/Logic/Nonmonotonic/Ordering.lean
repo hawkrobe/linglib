@@ -15,8 +15,9 @@ holds toward the bottom of the ranking on the `φ`-worlds, that is, when it is i
 `Filter.atBotOn`. This needs no Limit Assumption: following Burgess the relation is preferential
 over every ranking, and it is rational over every total one. Under well-foundedness it is the
 relation of the minimal worlds, which without well-foundedness can fail cautious monotonicity.
-On finitely many worlds every rational relation preserving consistency is the relation of a
-total preorder.
+A rational relation given by a choice of worlds is the relation of the minimal worlds of a
+well-founded total preorder within the worlds chosen for some proposition. On finitely many worlds
+every rational relation preserving consistency is the relation of a total preorder.
 
 ## Main results
 
@@ -24,7 +25,9 @@ total preorder.
 * `Nonmonotonic.isRational_atBotOn`: every total ranking defines a rational relation.
 * `Nonmonotonic.isPreferential_minimals_iff`: the relation of the minimal worlds is preferential
   exactly when the strict order is well-founded.
-* `Nonmonotonic.exists_minimals_eq_iff`: rational choice is choice of the most normal worlds.
+* `Nonmonotonic.exists_minimals_inter_eq_iff`, `Nonmonotonic.exists_minimals_eq_iff`: rational
+  choice is choice of the most normal worlds within a fixed set, every world when the choice
+  preserves consistency.
 * `Nonmonotonic.isRational_and_iff_exists_atBotOn_eq`: completeness on finite worlds.
 
 ## Implementation notes
@@ -158,10 +161,6 @@ section Selection
 
 variable {C : Set W → Set W}
 
-private theorem nonempty_of_consistent (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅) (hφ : φ.Nonempty) :
-    (C φ).Nonempty :=
-  Set.nonempty_iff_ne_empty.2 fun he ↦ hφ.ne_empty (hc φ he.subset)
-
 namespace IsRational
 
 /-- Under a rational relation of the form `C φ ⊆ ψ`, when the worlds selected for `φ` meet `ψ`,
@@ -183,66 +182,107 @@ theorem eq_inter_of_subset (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) {s t : Set
     (hne : (C s ∩ t).Nonempty) : C t = C s ∩ t := by
   rw [← h.inter_eq hne, Set.inter_eq_right.2 hts]
 
-theorem mem_pair_or (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅) (w v : W) :
-    w ∈ C {w, v} ∨ v ∈ C {w, v} := by
-  obtain ⟨u, hu⟩ := nonempty_of_consistent hc (Set.insert_nonempty w {v})
-  rcases h.refl _ hu with rfl | rfl
-  exacts [.inl hu, .inr hu]
+variable (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) {w v : W}
+include h
 
-/-- The ordering of a consistency-preserving rational relation of the form `C φ ⊆ ψ`, under which
-`w` is at least as normal as `v` when `w` is selected from `{w, v}`. -/
-@[reducible] def preorder (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅) :
-    Preorder W :=
-  Preorder.ofLE (fun w v ↦ w ∈ C {w, v})
-    (fun w ↦ by simpa using h.mem_pair_or hc w w)
-    (fun a b c hab hbc ↦ by
-      replace hab : a ∈ C {a, b} := hab
-      replace hbc : b ∈ C {b, c} := hbc
-      by_cases hne : (C {a, b, c} ∩ {a, b}).Nonempty
-      · rw [h.eq_inter_of_subset (Set.pair_subset (by simp) (by simp)) hne] at hab
-        show a ∈ C {a, c}
-        rw [h.eq_inter_of_subset (s := {a, b, c}) (Set.pair_subset (by simp) (by simp))
-          ⟨a, hab.1, by simp⟩]
-        exact ⟨hab.1, by simp⟩
-      · obtain ⟨u, hu⟩ := nonempty_of_consistent hc (Set.insert_nonempty a {b, c})
-        rcases h.refl _ hu with rfl | rfl | rfl
-        · exact absurd ⟨u, hu, by simp⟩ hne
-        · exact absurd ⟨u, hu, by simp⟩ hne
-        · rw [h.eq_inter_of_subset (s := {a, b, u}) (Set.pair_subset (by simp) (by simp))
-            ⟨u, hu, by simp⟩] at hbc
-          exact absurd ⟨b, hbc.1, by simp⟩ hne)
+theorem mem_of_mem_of_subset {s t : Set W} (hts : t ⊆ s) (hw : w ∈ C s) (hwt : w ∈ t) : w ∈ C t :=
+  h.eq_inter_of_subset hts ⟨w, hw, hwt⟩ ▸ ⟨hw, hwt⟩
 
-variable (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅)
+theorem mem_of_subset_of_mem {s t : Set W} (hts : t ⊆ s) (hne : (C s ∩ t).Nonempty)
+    (hw : w ∈ C t) : w ∈ C s :=
+  ((h.eq_inter_of_subset hts hne).subset hw).1
 
-theorem le_preorder_iff {w v : W} : (h.preorder hc).le w v ↔ w ∈ C {w, v} := Iff.rfl
+/-- A set containing a world selected for some set has a selected world. -/
+theorem nonempty_of_mem (hw : w ∈ C ψ) (hwφ : w ∈ φ) : (C φ).Nonempty := by
+  by_contra he
+  rw [Set.not_nonempty_iff_eq_empty] at he
+  have := h.cautiousMonotonicity (φ := φ) (ψ := {w}) (χ := ∅) (he ▸ Set.empty_subset _) he.subset
+  rw [Set.inter_eq_right.2 (Set.singleton_subset_iff.2 hwφ)] at this
+  exact this (h.mem_of_mem_of_subset (Set.singleton_subset_iff.2 (h.refl ψ hw)) hw rfl)
 
-theorem total_preorder : Std.Total (h.preorder hc).le :=
-  ⟨fun w v ↦ (h.mem_pair_or hc w v).imp id fun hv ↦ by
-    rw [le_preorder_iff, Set.pair_comm]; exact hv⟩
+/-- The ordering of a rational relation of the form `C φ ⊆ ψ`, under which `w` is at least as
+normal as `v` when `w` is selected from `{w, v}` if `v` is. -/
+@[reducible] def preorder : Preorder W :=
+  Preorder.ofLE (fun w v ↦ v ∈ C {w, v} → w ∈ C {w, v}) (fun _ ↦ id) fun a b c hab hbc hc ↦ by
+    have hab' : ({a, b} : Set W) ⊆ {a, b, c} := Set.pair_subset (by simp) (by simp)
+    have hbc' : ({b, c} : Set W) ⊆ {a, b, c} := Set.pair_subset (by simp) (by simp)
+    have hb : b ∈ C {a, b, c} → a ∈ C {a, b, c} := fun hb ↦
+      h.mem_of_subset_of_mem hab' ⟨b, hb, by simp⟩
+        (hab (h.mem_of_mem_of_subset hab' hb (by simp)))
+    have hc' : c ∈ C {a, b, c} → b ∈ C {a, b, c} := fun hc ↦
+      h.mem_of_subset_of_mem hbc' ⟨c, hc, by simp⟩
+        (hbc (h.mem_of_mem_of_subset hbc' hc (by simp)))
+    obtain ⟨u, hu⟩ := h.nonempty_of_mem (φ := {a, b, c}) hc (by simp)
+    have ha : a ∈ C {a, b, c} := by
+      rcases h.refl _ hu with rfl | rfl | rfl
+      exacts [hu, hb hu, hb (hc' hu)]
+    exact h.mem_of_mem_of_subset (Set.pair_subset (by simp) (by simp)) ha (by simp)
+
+theorem le_preorder_iff : h.preorder.le w v ↔ (v ∈ C {w, v} → w ∈ C {w, v}) := Iff.rfl
+
+theorem total_preorder : Std.Total h.preorder.le :=
+  ⟨fun w v ↦ (em (v ∈ C {w, v})).symm.imp (fun hv hv' ↦ absurd hv' hv)
+    fun hv _ ↦ Set.pair_comm w v ▸ hv⟩
 
 /-- The ordering of the relation is its model: the worlds selected for `φ` are the most normal
-`φ`-worlds. -/
-theorem minimals_preorder (φ : Set W) : (h.preorder hc).minimals φ = C φ := by
+`φ`-worlds among those selected for some set. -/
+theorem minimals_preorder (φ : Set W) : h.preorder.minimals ((⋃ ψ, C ψ) ∩ φ) = C φ := by
   ext w
-  have := h.total_preorder hc
+  have := h.total_preorder
   rw [Preorder.mem_minimals_iff_forall_le]
-  refine ⟨fun ⟨hw, hle⟩ ↦ ?_, fun hw ↦ ⟨h.refl φ hw, fun v hv ↦ ?_⟩⟩
-  · obtain ⟨u, hu⟩ := nonempty_of_consistent hc ⟨w, hw⟩
-    have hwu : w ∈ C {w, u} := hle u (h.refl φ hu)
-    rw [h.eq_inter_of_subset (Set.pair_subset hw (h.refl φ hu)) ⟨u, hu, by simp⟩] at hwu
-    exact hwu.1
-  · show w ∈ C {w, v}
-    rw [h.eq_inter_of_subset (Set.pair_subset (h.refl φ hw) hv) ⟨w, hw, by simp⟩]
-    exact ⟨hw, by simp⟩
+  refine ⟨fun ⟨⟨hw, hwφ⟩, hle⟩ ↦ ?_, fun hw ↦ ⟨⟨Set.mem_iUnion.2 ⟨φ, hw⟩, h.refl φ hw⟩,
+    fun v hv _ ↦ h.mem_of_mem_of_subset (Set.pair_subset (h.refl φ hw) hv.2) hw (by simp)⟩⟩
+  obtain ⟨ψ, hwψ⟩ := Set.mem_iUnion.1 hw
+  obtain ⟨u, hu⟩ := h.nonempty_of_mem hwψ hwφ
+  have hsub : ({w, u} : Set W) ⊆ φ := Set.pair_subset hwφ (h.refl φ hu)
+  exact h.mem_of_subset_of_mem hsub ⟨u, hu, by simp⟩
+    (hle u ⟨Set.mem_iUnion.2 ⟨φ, hu⟩, h.refl φ hu⟩ (h.mem_of_mem_of_subset hsub hu (by simp)))
 
-theorem wellFounded_preorder_lt : WellFounded (h.preorder hc).lt :=
-  WellFounded.wellFounded_iff_has_min.2 fun φ hφ ↦
-    have ⟨m, hm⟩ := nonempty_of_consistent hc hφ
-    have := h.total_preorder hc
-    ⟨m, h.refl φ hm, fun x hx hlt ↦ hlt.2 <|
-      (Preorder.mem_minimals_iff_forall_le.1 (h.minimals_preorder hc φ ▸ hm)).2 x hx⟩
+theorem wellFounded_preorder_lt : WellFounded h.preorder.lt :=
+  WellFounded.wellFounded_iff_has_min.2 fun φ hφ ↦ by
+    have := h.total_preorder
+    have key (m : W) (hm : ∀ x ∈ (⋃ ψ, C ψ) ∩ φ, h.preorder.le m x) :
+        ∀ x ∈ φ, ¬ h.preorder.lt x m := fun x hx hlt ↦
+      hlt.2 fun hx' ↦ hm x ⟨Set.mem_iUnion.2 ⟨_, hx'⟩, hx⟩ hx'
+    rcases ((⋃ ψ, C ψ) ∩ φ).eq_empty_or_nonempty with he | ⟨x, hx, hxφ⟩
+    · exact hφ.imp fun m hm ↦ ⟨hm, key m fun x hx ↦ absurd hx (he ▸ Set.notMem_empty x)⟩
+    · obtain ⟨ψ, hxψ⟩ := Set.mem_iUnion.1 hx
+      obtain ⟨m, hm⟩ := h.nonempty_of_mem hxψ hxφ
+      exact ⟨m, h.refl φ hm, key m
+        (Preorder.mem_minimals_iff_forall_le.1 (h.minimals_preorder φ ▸ hm)).2⟩
+
+variable (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅)
+include hc
+
+theorem iUnion_eq_univ : ⋃ ψ, C ψ = Set.univ :=
+  Set.eq_univ_of_forall fun v ↦ Set.mem_iUnion.2 ⟨{v},
+    (Set.nonempty_iff_ne_empty.2 fun he ↦ Set.singleton_ne_empty v (hc _ he.subset)).elim
+      fun _ hu ↦ h.refl {v} hu ▸ hu⟩
+
+theorem minimals_preorder_of_consistent (φ : Set W) : h.preorder.minimals φ = C φ := by
+  rw [← h.minimals_preorder φ, h.iUnion_eq_univ hc, Set.univ_inter]
 
 end IsRational
+
+/-- The relation of the minimal worlds within a fixed set is rational under a well-founded total
+preorder. -/
+theorem isRational_minimals_inter {p : Preorder W} (hp : WellFounded p.lt) [Std.Total p.le]
+    (K : Set W) : IsRational fun φ ψ ↦ p.minimals (K ∩ φ) ⊆ ψ :=
+  have h := isRational_minimals hp
+  { refl := fun _ ↦ (h.refl _).trans Set.inter_subset_right
+    rightWeakening := h.rightWeakening
+    and := h.and
+    or := fun h₁ h₂ ↦ Set.inter_union_distrib_left K _ _ ▸ h.or h₁ h₂
+    cautiousMonotonicity := fun h₁ h₂ ↦ Set.inter_assoc K _ _ ▸ h.cautiousMonotonicity h₁ h₂
+    rationalMonotonicity := fun h₁ h₂ ↦ Set.inter_assoc K _ _ ▸ h.rationalMonotonicity h₁ h₂ }
+
+/-- A choice of worlds for each proposition is rational exactly when it is the choice of the most
+normal worlds, under a well-founded total preorder, among the worlds of a fixed set. -/
+theorem exists_minimals_inter_eq_iff :
+    (∃ (p : Preorder W) (K : Set W), Std.Total p.le ∧ WellFounded p.lt ∧
+      ∀ φ, p.minimals (K ∩ φ) = C φ) ↔ IsRational fun φ ψ ↦ C φ ⊆ ψ :=
+  ⟨fun ⟨_, K, _, hwf, e⟩ ↦ by simpa only [e] using isRational_minimals_inter hwf K,
+    fun h ↦ ⟨h.preorder, _, h.total_preorder, h.wellFounded_preorder_lt, h.minimals_preorder⟩⟩
 
 /-- A choice of worlds for each proposition is the choice of the most normal worlds under a
 well-founded total preorder exactly when the relation it defines is rational and preserves
@@ -253,8 +293,8 @@ theorem exists_minimals_eq_iff :
   ⟨fun ⟨_, _, hwf, e⟩ ↦ e ▸ ⟨isRational_minimals hwf, fun _ hφ ↦
       Set.not_nonempty_iff_eq_empty.1 fun ⟨_, hw⟩ ↦
         let ⟨_, hv, _⟩ := Preorder.exists_le_mem_minimals hwf hw; hφ hv⟩,
-    fun ⟨h, hc⟩ ↦ ⟨h.preorder hc, h.total_preorder hc, h.wellFounded_preorder_lt hc,
-      funext (h.minimals_preorder hc)⟩⟩
+    fun ⟨h, hc⟩ ↦ ⟨h.preorder, h.total_preorder, h.wellFounded_preorder_lt,
+      funext (h.minimals_preorder_of_consistent hc)⟩⟩
 
 end Selection
 

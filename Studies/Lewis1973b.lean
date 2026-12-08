@@ -551,7 +551,8 @@ end Sound
 theorem eval_eq_formula_eval
     (hlim : ∀ w, (access w).WellFoundedOn (ord w).lt)
     (A : Formula α) :
-    eval access ord V A = A.eval (fun w B ↦ (ord w).minimals (access w ∩ B)) V := by
+    eval access ord V A = A.eval
+      (fun w ↦ (Nonmonotonic.Selection.minimals (ord w)).comp (.restrict (access w))) V := by
   induction A with
   | atom => rfl
   | neg A ih => rw [eval_neg, ih]; rfl

@@ -17,6 +17,7 @@ Selections are ordered pointwise and form a monoid under composition.
 ## Main definitions
 
 * `Nonmonotonic.Selection`: a function selecting, from each set of cases, some of its cases.
+* `Nonmonotonic.Selection.support`: the cases selected from some set.
 * `Nonmonotonic.Selection.restrict B`: the selection of a fixed set `B`, with `select R = B ∩ R`.
 * `Nonmonotonic.Selection.minimals p`: the selection of a preorder `p`, which selects the minimal
   cases of each set.
@@ -84,6 +85,12 @@ variable {X : Type*} (N : Selection X) {N₁ N₂ : Selection X} {B R R' S S' : 
 
 theorem select_singleton {a : X} (h : (N.select {a}).Nonempty) : N.select {a} = {a} :=
   (subset_singleton_iff_eq.1 (N.select_subset {a})).resolve_left h.ne_empty
+
+/-- The cases a selection selects from some set. -/
+def support : Set X := ⋃ R, N.select R
+
+variable {N} in
+theorem mem_support {a : X} : a ∈ N.support ↔ ∃ R, a ∈ N.select R := mem_iUnion
 
 /-! ### The order on selections -/
 

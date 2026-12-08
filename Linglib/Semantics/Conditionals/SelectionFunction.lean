@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Conditionals.Basic
-public import Linglib.Logic.Nonmonotonic.Ordering
+public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Semantics.Reference.ChoiceFunction
 public import Mathlib.Order.Extension.Linear
 public import Mathlib.Order.Prod.Lex.Basic
@@ -115,6 +115,12 @@ part. Condition (1) forces the absurd world when no world verifies the anteceden
 (2) permits it only when no world possible relative to the base world does. With every world
 possible relative to every other, as here, the two coincide. -/
 def SelectionFunction.domain (w : W) (p : Set W) : Set W := {s.sel w p} ∩ p
+
+/-- The selection at a world: the world selected for a possible proposition, and nothing for an
+impossible one. -/
+@[simps]
+def SelectionFunction.selection (w : W) : Nonmonotonic.Selection W :=
+  ⟨s.domain w, fun _ ↦ Set.inter_subset_right⟩
 
 theorem SelectionFunction.domain_eq_singleton (hp : p.Nonempty) :
     s.domain w p = {s.sel w p} :=
@@ -293,48 +299,36 @@ theorem IsCSO.domain_eq (hs : s.IsCSO) (h₁ : s.domain w B ⊆ A) (h₂ : s.dom
 
 /-- Under condition (4) the selection at a world is a rational choice. -/
 theorem IsCSO.isRational (hs : s.IsCSO) (w : W) :
-    Nonmonotonic.IsRational fun A B ↦ s.domain w A ⊆ B where
-  refl _ := Set.inter_subset_right
-  rightWeakening h hBC := h.trans hBC
-  and h h' := Set.subset_inter h h'
-  or {φ ψ _} h h' x hx := by
-    have hsub {θ : Set W} (hθ : x ∈ θ) : s.domain w (φ ∪ ψ) ⊆ θ :=
-      fun y hy ↦ s.subsingleton_domain hx hy ▸ hθ
-    rcases hx.2 with hxφ | hxψ
-    · rw [hs.domain_eq (Set.inter_subset_right.trans Set.subset_union_left) (hsub hxφ)] at hx
-      exact h hx
-    · rw [hs.domain_eq (Set.inter_subset_right.trans Set.subset_union_right) (hsub hxψ)] at hx
-      exact h' hx
-  cautiousMonotonicity h h' := by
-    rw [hs.domain_eq (Set.subset_inter Set.inter_subset_right h)
-      (Set.inter_subset_right.trans Set.inter_subset_left)]
-    exact h'
-  rationalMonotonicity {_ ψ _} h h' := by
-    obtain ⟨x, hx, hxψ⟩ := Set.not_subset.1 h'
-    have hψ : s.domain w _ ⊆ ψ := fun y hy ↦ s.subsingleton_domain hx hy ▸ not_not.1 hxψ
-    rw [hs.domain_eq (Set.subset_inter Set.inter_subset_right hψ)
-      (Set.inter_subset_right.trans Set.inter_subset_left)]
-    exact h
+    Nonmonotonic.IsRational fun A B ↦ s.domain w A ⊆ B :=
+  (s.selection w).isRational_of_subsingleton (fun _ ↦ s.subsingleton_domain)
+    fun _ _ ↦ hs.domain_eq
 
 /-- Under condition (4), the ordering at `w` that the selection reveals on pairs: `v` comes at
 least as close as `u` when it is the world selected from `{v, u}`. -/
 noncomputable abbrev IsCSO.linearOrder (hs : s.IsCSO) (w : W) : LinearOrder W :=
-  { (hs.isRational w).preorder fun _ ↦ eq_empty_of_domain_subset_empty with
-    le_antisymm := fun v u hvu huv ↦ s.subsingleton_domain hvu (Set.pair_comm u v ▸ huv)
-    le_total := ((hs.isRational w).total_preorder fun _ ↦ eq_empty_of_domain_subset_empty).total
+  { (hs.isRational w).preorder with
+    le_antisymm := fun v u hvu huv ↦ by
+      have hx : s.sel w {v, u} ∈ s.domain w {v, u} :=
+        ⟨rfl, s.inclusion w _ (Set.insert_nonempty _ _)⟩
+      rcases s.inclusion w {v, u} (Set.insert_nonempty _ _) with h | h
+      · rw [h] at hx
+        exact s.subsingleton_domain hx (Set.pair_comm u v ▸ huv (Set.pair_comm v u ▸ hx))
+      · rw [Set.mem_singleton_iff.1 h] at hx
+        exact s.subsingleton_domain (hvu hx) hx
+    le_total := (hs.isRational w).total_preorder.total
     toDecidableLE := Classical.decRel _ }
 
 theorem IsCSO.minimals_eq_domain (hs : s.IsCSO) (p : Set W) :
     (hs.linearOrder w).toPreorder.minimals p = s.domain w p :=
-  (hs.isRational w).minimals_preorder (fun _ ↦ eq_empty_of_domain_subset_empty) p
+  (hs.isRational w).minimals_preorder_of_consistent (fun _ ↦ eq_empty_of_domain_subset_empty) p
 
 theorem IsCSO.isCentered (hs : s.IsCSO) : IsCentered fun w ↦ (hs.linearOrder w).toPreorder :=
   ⟨fun w w' hne ↦ @lt_of_le_of_ne W (hs.linearOrder w).toPartialOrder _ _
-    (show w ∈ s.domain w {w, w'} by rw [s.domain_of_mem (by simp)]; rfl) hne⟩
+    (fun _ ↦ show w ∈ s.domain w {w, w'} by rw [s.domain_of_mem (by simp)]; rfl) hne⟩
 
 theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
     WellFounded (hs.linearOrder w).toPreorder.lt :=
-  (hs.isRational w).wellFounded_preorder_lt fun _ ↦ eq_empty_of_domain_subset_empty
+  (hs.isRational w).wellFounded_preorder_lt
 
 /-- Under condition (4), the selection conditional is the conditional of the closest worlds
 under the ordering the selection reveals. -/

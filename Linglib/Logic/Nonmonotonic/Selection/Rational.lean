@@ -11,6 +11,12 @@ preorder, by their consequence relation and by a condition on the selection itse
 
 ## Main results
 
+* `Nonmonotonic.Selection.exists_eq_minimals_comp_restrict_iff`: the consequence relation of a
+  selection is rational if and only if the selection selects the minimal cases of a well-founded
+  total preorder among the cases of a fixed set.
+* `Nonmonotonic.Selection.isRational_of_subsingleton`: a selection of at most one case, under
+  which two sets each containing the case selected from the other have the same selected case,
+  has a rational consequence relation.
 * `Nonmonotonic.Selection.exists_eq_minimals_iff`: a selection is the selection of a well-founded
   total preorder if and only if its consequence relation is rational and no nonempty set has the
   empty set as a consequence.
@@ -43,6 +49,47 @@ open Set
 namespace Nonmonotonic.Selection
 
 variable {X : Type*} (N : Selection X)
+
+/-- The consequence relation of a selection is rational exactly when it selects the minimal cases
+of a well-founded total preorder among the cases of a fixed set. -/
+theorem exists_eq_minimals_comp_restrict_iff :
+    (∃ (p : Preorder X) (K : Set X), Std.Total p.le ∧ WellFounded p.lt ∧
+      N = (minimals p).comp (restrict K)) ↔ IsRational fun R S ↦ N.select R ⊆ S := by
+  refine Iff.trans ?_ (Nonmonotonic.exists_minimals_inter_eq_iff (C := N.select))
+  exact exists₂_congr fun p K ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    ⟨fun h R ↦ h ▸ rfl, fun h ↦ Selection.ext (funext fun R ↦ (h R).symm)⟩
+
+/-- A rational selection selects the minimal cases of its ordering among the cases it selects
+from some set. -/
+theorem eq_minimals_comp_restrict_support (h : IsRational fun R S ↦ N.select R ⊆ S) :
+    N = (minimals h.preorder).comp (restrict N.support) :=
+  Selection.ext (funext fun R ↦ (h.minimals_preorder R).symm)
+
+/-- A selection of at most one case from each set, under which two sets each containing the case
+selected from the other have the same selected case, has a rational consequence relation. -/
+theorem isRational_of_subsingleton (hss : ∀ R, (N.select R).Subsingleton)
+    (hN : ∀ R S, N.select S ⊆ R → N.select R ⊆ S → N.select R = N.select S) :
+    IsRational fun R S ↦ N.select R ⊆ S where
+  refl := N.select_subset
+  rightWeakening h hBC := h.trans hBC
+  and h h' := subset_inter h h'
+  or {φ ψ _} h h' x hx := by
+    have hsub {θ : Set X} (hθ : x ∈ θ) : N.select (φ ∪ ψ) ⊆ θ :=
+      fun y hy ↦ hss _ hx hy ▸ hθ
+    rcases N.select_subset _ hx with hxφ | hxψ
+    · rw [hN _ _ ((N.select_subset _).trans subset_union_left) (hsub hxφ)] at hx
+      exact h hx
+    · rw [hN _ _ ((N.select_subset _).trans subset_union_right) (hsub hxψ)] at hx
+      exact h' hx
+  cautiousMonotonicity h h' := by
+    rw [hN _ _ (subset_inter (N.select_subset _) h) ((N.select_subset _).trans inter_subset_left)]
+    exact h'
+  rationalMonotonicity {_ ψ _} h h' := by
+    obtain ⟨x, hx, hxψ⟩ := not_subset.1 h'
+    have hψ : N.select _ ⊆ ψ := fun y hy ↦ hss _ hx hy ▸ not_not.1 hxψ
+    rw [hN _ _ (subset_inter (N.select_subset _) hψ)
+      ((N.select_subset _).trans inter_subset_left)]
+    exact h
 
 /-- A selection selects the minimal cases of a well-founded total preorder exactly when its
 consequence relation is rational and no nonempty set has the empty set as a consequence. -/
