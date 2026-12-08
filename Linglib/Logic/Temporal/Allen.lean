@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.Order.Compare
+public import Linglib.Core.Data.Finset.Sort
 public import Linglib.Core.Order.Interval.Basic
 public import Linglib.Core.Order.Interval.Fintype
 public import Mathlib.Order.CountableDenseLinearOrder
@@ -14,13 +14,25 @@ public import Mathlib.Tactic.FinCases
 /-!
 # Allen's interval relations
 
-This file defines the relations between closed intervals of a linear order [allen-1983], extended
-to point intervals. How one interval stands to another is the order type of their four endpoints,
-recorded as the [comparisons](##Allen.Comparisons) among them, and the
-[relations](##Allen.Relation) are the comparisons that two intervals realize,
-[twenty-six](##Allen.card_relation) in all. The [relation of two intervals](##Allen.relation)
-[survives an order embedding](##Allen.relation_map), and two pairs of intervals stand in the same
-relation exactly when a partial isomorphism pairs their endpoints.
+We define the relations between closed intervals of a linear order, extended to point
+intervals. How one interval stands to another is the order type of their four endpoints, recorded
+as the comparisons among them, and the relations are the comparisons that two intervals realize,
+those of two intervals among four points; there are twenty-six. The relation of two intervals
+survives an order embedding, and two pairs of intervals stand in the same relation exactly when a
+partial isomorphism pairs their endpoints.
+
+## Main definitions
+
+* `Allen.Comparisons`: the comparisons among the endpoints of two intervals.
+* `Allen.Relation`: the comparisons that two intervals realize.
+* `Allen.relation`: the relation of one interval to another.
+
+## Main results
+
+* `Allen.card_relation`: there are twenty-six relations.
+* `Allen.relation_map`: the relation of two intervals survives an order embedding.
+* `Allen.exists_partialIso_of_relation_eq`: two pairs of intervals in the same relation have their
+  endpoints paired by a partial isomorphism.
 
 ## Implementation notes
 
@@ -96,7 +108,7 @@ def realizable : Finset Comparisons :=
 
 theorem ofEndpoints_mem_realizable {α : Type*} [LinearOrder α] {a b c d : α} (hab : a ≤ b)
     (hcd : c ≤ d) : ofEndpoints a b c d ∈ realizable := by
-  obtain ⟨g, hg⟩ := Ordering.exists_fin_compare_eq ![a, b, c, d]
+  obtain ⟨g, hg⟩ := exists_fin_compare_eq ![a, b, c, d]
   have hle (x y : Fin 4) (h : ![a, b, c, d] x ≤ ![a, b, c, d] y) : g x ≤ g y :=
     compare_le_iff_le.1 (by rw [hg]; exact compare_le_iff_le.2 h)
   exact Finset.mem_image.2 ⟨(⟨(g 0, g 1), hle 0 1 hab⟩, ⟨(g 2, g 3), hle 2 3 hcd⟩),
@@ -167,10 +179,7 @@ def relation (i j : NonemptyInterval T) : Relation :=
 theorem relation_map {β : Type*} [LinearOrder β] (f : T ↪o β) (i j : NonemptyInterval T) :
     relation (i.map f.toOrderHom) (j.map f.toOrderHom) = relation i j := by
   have hf (a b : T) : compare (f a) (f b) = compare a b := by
-    rcases lt_trichotomy a b with h | rfl | h
-    · rw [compare_lt_iff_lt.2 h, compare_lt_iff_lt.2 (f.lt_iff_lt.2 h)]
-    · rw [compare_eq_iff_eq.2 rfl, compare_eq_iff_eq.2 rfl]
-    · rw [compare_gt_iff_gt.2 h, compare_gt_iff_gt.2 (f.lt_iff_lt.2 h)]
+    simpa only [cmp_eq_compare] using f.strictMono.cmp_map_eq a b
   exact Relation.ext (by simp [ofEndpoints, hf])
 
 end LinearOrder

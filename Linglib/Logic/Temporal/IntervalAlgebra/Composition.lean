@@ -119,7 +119,7 @@ theorem toSetRel_comp_subset (C D : IntervalAlgebra) :
     (toSetRel C ○ toSetRel D : SetRel (NonemptyInterval T) _) ⊆ toSetRel (C * D) := by
   rintro ⟨k, i⟩ ⟨j, hkj, hji⟩
   let f : Fin 6 → T := ![i.fst, i.snd, j.fst, j.snd, k.fst, k.snd]
-  obtain ⟨g, hg⟩ := Ordering.exists_fin_compare_eq f
+  obtain ⟨g, hg⟩ := exists_fin_compare_eq f
   have hle (a b : Fin 6) (h : f a ≤ f b) : g a ≤ g b :=
     compare_le_iff_le.1 (by rw [hg]; exact compare_le_iff_le.2 h)
   have hr (a b c d : Fin 6) (hab : f a ≤ f b) (hcd : f c ≤ f d) :

@@ -12,12 +12,18 @@ public import Mathlib.Data.Finset.Sort
 
 The *rank* of a member `c` of a finite set `s` in a linear order is the number of members of `s`
 less than `c`. This file defines the rank `s.rank c` and shows that it is an order isomorphism
-from `s` onto `Fin #s`, the inverse of `Finset.orderIsoOfFin`.
+from `s` onto `Fin #s`, the inverse of `Finset.orderIsoOfFin`. As a consequence, finitely many
+points of a linear order compare as their ranks do, so that `n` points stand to each other as
+some `n` points of `Fin n` do.
 
 ## Main definitions
 
 * `Finset.rank`: the number of members of a finite set less than a given member.
 * `Finset.rankOrderIso`: the rank as an order isomorphism onto `Fin #s`.
+
+## Main results
+
+* `exists_fin_compare_eq`: `n` points of a linear order compare as some `n` points of `Fin n`.
 
 ## Implementation notes
 
@@ -62,3 +68,14 @@ theorem symm_rankOrderIso : s.rankOrderIso.symm = s.orderIsoOfFin rfl :=
   Subsingleton.elim _ _
 
 end Finset
+
+open Finset in
+/-- Finitely many points of a linear order compare as their ranks among them do. -/
+theorem exists_fin_compare_eq {α : Type*} [LinearOrder α] {n : ℕ} (f : Fin n → α) :
+    ∃ g : Fin n → Fin n, ∀ x y, compare (g x) (g y) = compare (f x) (f y) := by
+  classical
+  let s := univ.image f
+  have h : #s ≤ n := card_image_le.trans_eq (card_fin n)
+  refine ⟨fun x ↦ Fin.castLE h (s.rank ⟨f x, mem_image_of_mem f (mem_univ x)⟩), fun x y ↦ ?_⟩
+  simp only [← cmp_eq_compare, (Fin.strictMono_castLE h).cmp_map_eq, s.rank_strictMono.cmp_map_eq]
+  rfl
