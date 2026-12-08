@@ -5,8 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Order.PartialSups
-public import Studies.CarcassiSteinertThrelkeldSzymanik2021
+public import Linglib.Semantics.Quantifier.Counting
+public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
+public import Linglib.Semantics.Quantifier.Monotone
 public import Studies.ZaslavskyKempRegierTishby2018
 
 /-!
@@ -16,21 +17,21 @@ public import Studies.ZaslavskyKempRegierTishby2018
 and by efficient communication, grading each universal by a degree that is `1` for the
 expressions that have it.
 
-The degree of monotonicity of a function $f$ between ordered sets is the uncertainty coefficient
-$I(f ; f^{\uparrow}) / H(f)$ of $f$ given its minimal monotone extension
-$f^{\uparrow}(x) = \sup \{ f(x') \mid x' \le x \}$, the least monotone function above $f$. Under
-a probability that gives every point positive mass, a function into a linear order that takes two
-values has degree `1` exactly when it is monotone. Over values that are not linearly ordered this
-fails: a function from a two-point chain to `Bool × Bool` whose two values are incomparable is not
-monotone, yet its minimal monotone extension separates the two points, so its degree is `1`. For a
-predicate the minimal monotone extension is membership in the upper closure, and the degree is the
-upward degree of monotonicity of [carcassi-steinert-threlkeld-szymanik-2021].
+Monotonicity is graded by the degree of [haberland-steinert-threlkeld-2025]: the uncertainty
+coefficient $I(f ; f^{\uparrow}) / H(f)$ of a function $f$ between ordered sets given its minimal
+monotone extension $f^{\uparrow}(x) = \sup \{ f(x') \mid x' \le x \}$, the least monotone function
+above $f$. For a predicate the minimal monotone extension is membership in the upper closure, and
+the degree is the upward degree of monotonicity of [carcassi-steinert-threlkeld-szymanik-2021].
+Under a probability that gives every point positive mass, a function into a finite total order
+that is not constant has degree `1` exactly when it is monotone. A function from a two-point
+chain to `Bool × Bool` whose two values are incomparable is not monotone, yet its minimal monotone
+extension separates the two points, so its degree is `1`.
 
 For quantifiers over a finite restrictor, the minimal monotone extension of *between 3 and 5* is
 *at least 3*. *Between 3 and 5* is the meet of an upward and a downward monotone quantifier, and
 on a restrictor of two or more individuals *an even number of* is the meet of no two quantifiers
 each upward or downward monotone. The minimal monotone extension need not be the monotone
-quantifier closest to a given one: *all or none* differs from *every* only at the empty scope and
+quantifier closest to a given one. *All or none* differs from *every* only at the empty scope and
 from *no* only at the full scope, yet on a restrictor of two or more individuals its upward and
 downward degrees are both `0`.
 
@@ -39,11 +40,9 @@ depends only on how often each word is used, not on the shape of its categories.
 
 ## Implementation notes
 
-* The minimal monotone extension is `partialSups`, which takes finitely many joins over a domain
-  whose initial segments are finite, as the paper's domains of finite models are. The paper's
-  three properties of it, that it is monotone, that it is the function itself exactly when the
-  function is monotone, and that it lies below every monotone function above the function, are
-  the Galois insertion `partialSups.gi`.
+* The paper states that the degree is `1` exactly for the monotone functions, for any function
+  between partial orders whose codomain has the suprema needed. The formalized characterization
+  assumes that the codomain is finite and totally ordered.
 * The paper ranks *between 3 and 5* above *an even number of* because the second is no Boolean
   combination of monotone quantifiers. This is formalized for the meet of two quantifiers each
   upward or downward monotone: with joins as well, every quantifier on a finite restrictor is a
@@ -54,6 +53,7 @@ depends only on how often each word is used, not on the shape of its categories.
 ## References
 
 * [steinert-threlkeld-szymanik-2026]
+* [haberland-steinert-threlkeld-2025]
 * [carcassi-steinert-threlkeld-szymanik-2021]
 * [goldreich-etal-2000]
 * [zaslavsky-kemp-regier-tishby-2018]
@@ -67,33 +67,6 @@ open MeasureTheory ProbabilityTheory InformationTheory Quantifier
 
 /-! ### The degree of monotonicity of a function between ordered sets -/
 
-section partialSups
-
-variable {ι β : Type*} [Preorder ι] [LocallyFiniteOrderBot ι] [MeasurableSpace ι]
-  [MeasurableSpace β] {μ : Measure ι}
-
-/-- The degree of monotonicity of a function between ordered sets: the share of the uncertainty
-about its value that is removed by knowing the value of its minimal monotone extension. -/
-noncomputable def mon [SemilatticeSup β] (f : ι → β) (μ : Measure ι) : ℝ :=
-  uncertaintyCoeff f (partialSups f) μ
-
-/-- The degree of monotonicity of a predicate is its upward degree of monotonicity in the sense of
-[carcassi-steinert-threlkeld-szymanik-2021]. -/
-theorem mon_Prop_eq (p : ι → Prop) (μ : Measure ι) :
-    mon p μ = CarcassiSteinertThrelkeldSzymanik2021.mon p μ :=
-  congrArg (uncertaintyCoeff p · μ) (funext fun _ ↦ propext partialSups_Prop_iff_mem_upperClosure)
-
-/-- A function into a linear order that takes two values has degree of monotonicity `1` exactly
-when it is monotone. -/
-theorem mon_eq_one_iff [LinearOrder β] [Fintype β] [MeasurableSingletonClass β]
-    [DiscreteMeasurableSpace ι] [IsProbabilityMeasure μ] {f : ι → β} (hμ : ∀ i, μ {i} ≠ 0)
-    (h : ∃ a b, f a ≠ f b) : mon f μ = 1 ↔ Monotone f := by
-  obtain ⟨a, b, hab⟩ := h
-  rw [mon, uncertaintyCoeff_eq_one_iff_factorsThrough hμ .of_discrete .of_discrete
-    (entropy_ne_zero_of_ne hμ .of_discrete hab), factorsThrough_partialSups_iff]
-
-end partialSups
-
 /-- A function from a two-point chain to `Bool × Bool` can have degree of monotonicity `1` without
 being monotone. -/
 theorem exists_mon_eq_one_and_not_monotone {μ : Measure (Fin 2)} [IsProbabilityMeasure μ]
@@ -101,6 +74,7 @@ theorem exists_mon_eq_one_and_not_monotone {μ : Measure (Fin 2)} [IsProbability
   refine ⟨![(true, false), (false, true)], ?_, fun h ↦ absurd (h zero_le_one) (by decide)⟩
   rw [mon, uncertaintyCoeff_eq_one_iff_factorsThrough hμ .of_discrete .of_discrete
     (entropy_ne_zero_of_ne hμ .of_discrete (a := 0) (b := 1) (by decide))]
+  simp only [← partialSups_eq_biSup]
   exact Function.Injective.factorsThrough (by decide) _
 
 /-! ### Quantifiers -/
@@ -108,7 +82,6 @@ theorem exists_mon_eq_one_and_not_monotone {μ : Measure (Fin 2)} [IsProbability
 section quantifier
 
 open Set
-open CarcassiSteinertThrelkeldSzymanik2021 (monDown mon_eq_zero_iff monDown_eq_zero_iff)
 
 variable {α : Type*}
 
@@ -162,7 +135,7 @@ theorem exists_monotone_ne_allOrNone [Nonempty α] :
 monotonicity `0`. -/
 theorem mon_allOrNone [Finite α] [Nontrivial α] {μ : Measure (Set α)} [IsProbabilityMeasure μ]
     (hμ : ∀ B, μ {B} ≠ 0) :
-    CarcassiSteinertThrelkeldSzymanik2021.mon (allOrNone (α := α)) μ = 0 ∧
+    mon (allOrNone (α := α)) μ = 0 ∧
       monDown (allOrNone (α := α)) μ = 0 := by
   have h₁ : ∃ B : Set α, allOrNone B := ⟨∅, allOrNone_iff.2 (.inr rfl)⟩
   have h₀ : ∃ B : Set α, ¬ allOrNone B := by

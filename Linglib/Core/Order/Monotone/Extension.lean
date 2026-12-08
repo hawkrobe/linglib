@@ -7,9 +7,10 @@ module
 
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Order.SupClosed
 
 /-!
-# Extension of a monotone function with finitely many values
+# Monotone extensions and majorants of functions with finitely many values
 
 `[UPSTREAM]` A function monotone on a set `s` of a preorder, taking finitely many values on `s` in
 a join-semilattice with a bottom, admits a monotone extension to the whole space: the value at `x`
@@ -18,6 +19,11 @@ is the join of the values at the points of `s` below `x`, the least such extensi
 A function can also be required to take the value `k i` throughout the set `s i`, for each `i` in
 a finset. A monotone such function exists exactly when the prescriptions agree with the order,
 `k i ≤ k j` whenever some point of `s i` lies below some point of `s j`.
+
+Over a complete lattice every function `f` has a least monotone function above it, whose value at
+`x` is $⨆_{y ≤ x} f(y)$. When the lattice is finite and totally ordered, each of these suprema
+is a value of `f` at a point below `x`, and `f` is a function of its least monotone majorant
+exactly when it is monotone.
 
 Upstream home: beside `MonotoneOn.exists_monotone_extension` in
 `Mathlib/Order/Monotone/Extension.lean`, which asks for a conditionally complete linear order and
@@ -87,3 +93,36 @@ theorem exists_antitone_forall_eq_iff :
     (exists_monotone_forall_eq_iff (α := αᵒᵈ) (s := fun i ↦ OrderDual.ofDual ⁻¹' s i)).trans <|
       forall₂_congr fun _ _ ↦ forall₂_congr fun _ _ ↦ imp_congr_left
         ⟨fun ⟨x, hx, y, hy, h⟩ ↦ ⟨y, hy, x, hx, h⟩, fun ⟨x, hx, y, hy, h⟩ ↦ ⟨y, hy, x, hx, h⟩⟩
+
+/-! ### The least monotone majorant -/
+
+section majorant
+
+variable {γ : Type*} [CompleteLattice γ] [Std.Total (α := γ) (· ≤ ·)] [Finite γ] {f : α → γ}
+
+/-- A function into a finite totally ordered complete lattice is a function of its least monotone
+majorant exactly when it is monotone. -/
+theorem factorsThrough_biSup_le_iff : f.FactorsThrough (fun x ↦ ⨆ y ≤ x, f y) ↔ Monotone f := by
+  have hle (x) : f x ≤ ⨆ y ≤ x, f y := le_iSup₂ (f := fun y _ ↦ f y) x le_rfl
+  refine ⟨fun h ↦ ?_, fun hf a b hab ↦ ?_⟩
+  · suffices (fun x ↦ ⨆ y ≤ x, f y) = f from
+      this ▸ fun _ _ hab ↦ biSup_mono fun _ hy ↦ hy.trans hab
+    funext x
+    obtain ⟨y, hyx, hy⟩ : sSup (f '' Iic x) ∈ f '' Iic x :=
+      SupClosed.sSup_mem_of_nonempty (fun a ha b hb ↦ (total_of (· ≤ ·) a b).elim
+        (fun h ↦ (sup_eq_right.2 h).symm ▸ hb) fun h ↦ (sup_eq_left.2 h).symm ▸ ha)
+        (toFinite _) ⟨f x, x, le_rfl, rfl⟩ subset_rfl
+    rw [sSup_image] at hy
+    exact hy.symm.trans (h <| le_antisymm (biSup_mono fun _ hz ↦ hz.trans hyx)
+      (hy.symm.trans_le (hle y)))
+  · have heq (x) : ⨆ y ≤ x, f y = f x := le_antisymm (iSup₂_le fun _ hy ↦ hf hy) (hle x)
+    simpa only [heq] using hab
+
+/-- A function into a finite totally ordered complete lattice is a function of its least antitone
+majorant exactly when it is antitone. -/
+theorem factorsThrough_biSup_ge_iff :
+    f.FactorsThrough (fun x ↦ ⨆ (y) (_ : x ≤ y), f y) ↔ Antitone f :=
+  (factorsThrough_biSup_le_iff (α := αᵒᵈ) (f := f ∘ OrderDual.ofDual)).trans
+    monotone_comp_ofDual_iff
+
+end majorant

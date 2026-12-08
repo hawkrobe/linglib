@@ -5,12 +5,9 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.InformationTheory.BinaryEntropy
-public import Linglib.Core.MeasureTheory.Measure.Basic
-public import Linglib.Core.Probability.UniformOn
 public import Linglib.Semantics.Quantifier.Counting
+public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 public import Linglib.Semantics.Quantifier.Permutation
-public import Mathlib.Order.UpperLower.Closure
 
 /-!
 # Carcassi, Steinert-Threlkeld and Szymanik (2021): Monotone Quantifiers Emerge
@@ -19,31 +16,22 @@ public import Mathlib.Order.UpperLower.Closure
 uncertainty coefficient ([theil-1970]) of its truth value given whether some substructure
 verifies it, and its downward monotonicity given whether some superstructure does. A structure
 records which members of a fixed restrictor lie in the scope, so structures are sets ordered by
-inclusion and a quantifier is a property of them. A quantifier that is neither trivially true nor
-trivially false has upward degree `1` exactly when it is upward monotone and downward degree `1`
-exactly when it is downward monotone.
+inclusion, a quantifier is a predicate of them, and its two degrees are the degrees of
+monotonicity of that predicate.
 
-Reading the bits of a structure the other way complements the scope, which reverses inclusion:
-under a probability that complementation preserves, as the uniform one does, the downward degree
-of a quantifier is the upward degree of its inner negation. The degree the paper reports for a
-learner is the largest upward degree among the four quantifiers obtained by reading its input
-and output bits either way, the quantifier, its inner and outer negations and its dual. It is `1`
-exactly when the quantifier is upward or downward monotone. The degree of quantity is the
-uncertainty coefficient of the truth value given the number of individuals in the scope, and is
-`1` exactly for the quantifiers that no permutation of the restrictor changes.
+The degree the paper reports for a learner reads the input and output bits of the quantifier
+either way, and is the largest upward degree among the quantifier, its inner and outer negations
+and its dual. Under a probability that complementation preserves, as the uniform one does, it is
+the largest of the upward and downward degrees of the quantifier and of its outer negation. For
+a quantifier that is neither trivially true nor trivially false it is `1` exactly when the
+quantifier is upward or downward monotone. The degree of quantity is the uncertainty coefficient
+of the truth value given the number of individuals in the scope, and is `1` exactly for the
+quantifiers that no permutation of the restrictor changes.
 
 ## Implementation notes
 
-* The degrees of monotonicity are defined for a property of the points of any preorder, so that
-  the models of a determiner, ordered by their scopes, are a second instance. The paper's
-  probability is uniform; the characterizations assume only that every point has positive
-  probability.
-* The upward degree depends only on the probabilities of the quantifier and of its upward
-  closure. Among quantifiers of one probability it strictly decreases as the upward closure
-  grows, from `1` when the closure adds nothing.
-* The upward degree is `0` exactly for the quantifiers true of the empty scope, and the downward
-  degree is `0` exactly for those true of the full scope, so a downward monotone quantifier has
-  upward degree `0`. A quantifier with constant truth value has both degrees `0`.
+* The paper's probability is uniform; the characterizations assume only that every scope has
+  positive probability.
 * The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of
   ten are those of the learner's degree. The iterated-learning simulations are not formalized.
 
@@ -57,143 +45,13 @@ uncertainty coefficient of the truth value given the number of individuals in th
 
 namespace CarcassiSteinertThrelkeldSzymanik2021
 
-open MeasureTheory ProbabilityTheory InformationTheory Real
+open MeasureTheory ProbabilityTheory InformationTheory Quantifier
 
-/-! ### The degrees of a property of the points of a preorder -/
-
-section preorder
-
-variable {Ω Ω' : Type*} [Preorder Ω] [Preorder Ω'] [MeasurableSpace Ω] [MeasurableSpace Ω']
-  [DiscreteMeasurableSpace Ω] [DiscreteMeasurableSpace Ω'] {μ : Measure Ω} {X : Ω → Prop}
-
-/-- The degree of upward monotonicity: the share of the uncertainty about a property at a point
-that is removed by knowing whether it holds at some smaller point. -/
-@[to_dual monDown /-- The degree of downward monotonicity: the share of the uncertainty about a
-property at a point that is removed by knowing whether it holds at some larger point. -/]
-noncomputable def mon (X : Ω → Prop) (μ : Measure Ω) : ℝ :=
-  uncertaintyCoeff X (· ∈ upperClosure {ω | X ω}) μ
-
-@[to_dual monDown_map]
-theorem mon_map (e : Ω ≃o Ω') (X : Ω' → Prop) : mon X (μ.map e) = mon (X ∘ e) μ := by
-  rw [mon, uncertaintyCoeff_map μ .of_discrete .of_discrete .of_discrete, mon]
-  congr 1
-  exact funext fun ω ↦ propext ⟨fun ⟨a, ha, h⟩ ↦ ⟨e.symm a, by simpa using ha,
-    e.symm_apply_le.2 h⟩, fun ⟨a, ha, h⟩ ↦ ⟨e a, ha, e.monotone h⟩⟩
-
-open OrderDual in
-@[to_dual mon_map_ofDual]
-theorem monDown_map_ofDual (e : Ω ≃o Ω'ᵒᵈ) (X : Ω' → Prop) :
-    monDown X (μ.map (ofDual ∘ e)) = mon (X ∘ ofDual ∘ e) μ := by
-  rw [monDown, uncertaintyCoeff_map μ .of_discrete .of_discrete .of_discrete, mon]
-  congr 1
-  exact funext fun ω ↦ propext ⟨fun ⟨a, ha, h⟩ ↦ ⟨e.symm (toDual a), by simpa using ha,
-    e.symm_apply_le.2 h⟩, fun ⟨a, ha, h⟩ ↦ ⟨ofDual (e a), ha, e.monotone h⟩⟩
-
-variable [IsProbabilityMeasure μ]
-
-@[to_dual monDown_le_one]
-theorem mon_le_one (X : Ω → Prop) : mon X μ ≤ 1 :=
-  uncertaintyCoeff_le_one μ .of_discrete .of_discrete
-
-@[to_dual monDown_eq]
-theorem mon_eq (hX : H[X ; μ] ≠ 0) :
-    mon X μ = 1 - μ.real ↑(upperClosure {ω | X ω}) *
-      binEntropy (μ.real {ω | X ω} / μ.real ↑(upperClosure {ω | X ω})) /
-        binEntropy (μ.real {ω | X ω}) := by
-  rw [mon, uncertaintyCoeff_eq_one_sub μ .of_discrete .of_discrete hX]
-  congr 2
-  · exact condEntropy_mem_mem_of_subset (s := {ω | X ω}) .of_discrete .of_discrete
-      subset_upperClosure
-  · exact entropy_mem (s := {ω | X ω}) .of_discrete
-
-/-- Of two properties with the same probability, the one whose upward closure is less probable
-has the higher upward degree. -/
-@[to_dual monDown_lt_monDown]
-theorem mon_lt_mon {X' : Ω → Prop} (hX : H[X ; μ] ≠ 0) (h : μ {ω | X ω} = μ {ω | X' ω})
-    (hlt : μ.real ↑(upperClosure {ω | X ω}) < μ.real ↑(upperClosure {ω | X' ω})) :
-    mon X' μ < mon X μ :=
-  uncertaintyCoeff_mem_mem_lt_of_subset (s := {ω | X ω}) (s' := {ω | X' ω}) .of_discrete
-    .of_discrete .of_discrete .of_discrete subset_upperClosure subset_upperClosure hX h hlt
-
-@[to_dual monDown_lt_monDown_of_ssubset]
-theorem mon_lt_mon_of_ssubset {X' : Ω → Prop} (hμ : ∀ ω, μ {ω} ≠ 0) (hX : H[X ; μ] ≠ 0)
-    (h : μ {ω | X ω} = μ {ω | X' ω})
-    (hss : (↑(upperClosure {ω | X ω}) : Set Ω) ⊂ ↑(upperClosure {ω | X' ω})) :
-    mon X' μ < mon X μ :=
-  mon_lt_mon hX h (ENNReal.toReal_strict_mono (measure_ne_top μ _)
-    (measure_lt_measure_of_ssubset hμ (measure_ne_top μ _) hss))
-
-/-- A property that holds somewhere and fails somewhere has upward degree `1` exactly when it is
-upward monotone. -/
-theorem mon_eq_one_iff (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀ : ∃ ω, ¬ X ω) :
-    mon X μ = 1 ↔ Monotone X := by
-  rw [← isUpperSet_setOfPred]
-  exact (uncertaintyCoeff_mem_mem_eq_one_iff_of_subset (s := {ω | X ω}) hμ .of_discrete
-    .of_discrete subset_upperClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
-    ⟨fun h ↦ h ▸ (upperClosure _).upper, fun h ↦ h.upperClosure.symm⟩
-
-theorem monDown_eq_one_iff (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀ : ∃ ω, ¬ X ω) :
-    monDown X μ = 1 ↔ Antitone X := by
-  rw [← isLowerSet_setOfPred]
-  exact (uncertaintyCoeff_mem_mem_eq_one_iff_of_subset (s := {ω | X ω}) hμ .of_discrete
-    .of_discrete subset_lowerClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
-    ⟨fun h ↦ h ▸ (lowerClosure _).lower, fun h ↦ h.lowerClosure.symm⟩
-
-end preorder
-
-section partialOrder
-
-variable {Ω : Type*} [PartialOrder Ω] [MeasurableSpace Ω] [DiscreteMeasurableSpace Ω]
-  {μ : Measure Ω} [IsProbabilityMeasure μ] {X : Ω → Prop}
-
-theorem mon_eq_zero_iff [OrderBot Ω] (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀ : ∃ ω, ¬ X ω) :
-    mon X μ = 0 ↔ X ⊥ := by
-  refine (uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {ω | X ω}) hμ .of_discrete
-    .of_discrete subset_upperClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
-    ⟨fun h ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun ω ↦ ⟨⊥, h, bot_le⟩⟩
-  obtain ⟨ω, hω, hle⟩ := h.ge (Set.mem_univ ⊥)
-  exact le_bot_iff.1 hle ▸ hω
-
-theorem monDown_eq_zero_iff [OrderTop Ω] (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω)
-    (h₀ : ∃ ω, ¬ X ω) : monDown X μ = 0 ↔ X ⊤ := by
-  refine (uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset (s := {ω | X ω}) hμ .of_discrete
-    .of_discrete subset_lowerClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
-    ⟨fun h ↦ ?_, fun h ↦ Set.eq_univ_of_forall fun ω ↦ ⟨⊤, h, le_top⟩⟩
-  obtain ⟨ω, hω, hle⟩ := h.ge (Set.mem_univ ⊤)
-  exact top_le_iff.1 hle ▸ hω
-
-end partialOrder
-
-/-! ### Quantifiers over a fixed restrictor -/
+/-! ### Degrees of a quantifier over a fixed restrictor -/
 
 section quantifier
 
 variable {α : Type*} [Finite α] {μ : Measure (Set α)} {Q : Quantifier α}
-
-theorem monDown_map_compl (Q : Quantifier α) : monDown Q (μ.map compl) = mon Q.innerNeg μ :=
-  monDown_map_ofDual (OrderIso.compl (Set α)) Q
-
-theorem mon_map_compl (Q : Quantifier α) : mon Q (μ.map compl) = monDown Q.innerNeg μ :=
-  mon_map_ofDual (OrderIso.compl (Set α)) Q
-
-/-- Under a probability that complementation preserves, the upward degree of the inner negation
-of a quantifier is the downward degree of the quantifier. -/
-theorem mon_innerNeg (hμ : μ.map compl = μ) (Q : Quantifier α) :
-    mon Q.innerNeg μ = monDown Q μ := by
-  rw [← monDown_map_compl, hμ]
-
-theorem monDown_innerNeg (hμ : μ.map compl = μ) (Q : Quantifier α) :
-    monDown Q.innerNeg μ = mon Q μ := by
-  rw [← mon_map_compl, hμ]
-
-theorem measure_innerNeg (hμ : μ.map compl = μ) (Q : Quantifier α) :
-    μ {B | Q.innerNeg B} = μ {B | Q B} := by
-  conv_rhs => rw [← hμ]
-  exact (Measure.map_apply .of_discrete .of_discrete).symm
-
-theorem map_compl_uniformOn_univ :
-    (uniformOn (Set.univ : Set (Set α))).map compl = uniformOn Set.univ :=
-  map_equiv_uniformOn_univ (compl_involutive.toPerm compl)
 
 /-- The degree of monotonicity of a learner: the largest upward degree among the quantifier, its
 inner negation, its outer negation and its dual. -/
@@ -215,12 +73,14 @@ theorem maxMon_eq_one_iff (hμ : ∀ B, μ {B} ≠ 0) (h₁ : ∃ B, Q B) (h₀ 
   have key {a b : ℝ} (ha : a ≤ 1) (hb : b ≤ 1) : a ⊔ b = 1 ↔ a = 1 ∨ b = 1 :=
     ⟨fun h ↦ (max_choice a b).imp (fun h' ↦ h'.symm.trans h) fun h' ↦ h'.symm.trans h,
       fun h ↦ le_antisymm (sup_le ha hb) (h.elim (· ▸ le_sup_left) (· ▸ le_sup_right))⟩
+  have ne (P : Quantifier α) (B C : Set α) (hB : P B) (hC : ¬ P C) : ∃ B C, P B ≠ P C :=
+    ⟨B, C, fun h ↦ hC (h ▸ hB)⟩
   rw [maxMon, key (sup_le (mon_le_one _) (mon_le_one _)) (sup_le (mon_le_one _) (mon_le_one _)),
     key (mon_le_one _) (mon_le_one _), key (mon_le_one _) (mon_le_one _),
-    mon_eq_one_iff hμ ⟨B, hB⟩ ⟨C, hC⟩,
-    mon_eq_one_iff hμ ⟨Bᶜ, by simpa using hB⟩ ⟨Cᶜ, by simpa using hC⟩,
-    mon_eq_one_iff hμ ⟨C, hC⟩ ⟨B, fun h ↦ h hB⟩,
-    mon_eq_one_iff hμ ⟨Cᶜ, by simpa using hC⟩ ⟨Bᶜ, by simpa using hB⟩,
+    mon_eq_one_iff hμ (ne Q B C hB hC),
+    mon_eq_one_iff hμ (ne Q.innerNeg Bᶜ Cᶜ (by simpa using hB) (by simpa using hC)),
+    mon_eq_one_iff hμ (ne Qᶜ C B hC fun h ↦ h hB),
+    mon_eq_one_iff hμ (ne Q.dual Cᶜ Bᶜ (by simpa using hC) (by simpa using hB)),
     Quantifier.monotone_innerNeg_iff, Quantifier.monotone_compl_iff, Quantifier.monotone_dual_iff]
   tauto
 
@@ -254,20 +114,22 @@ open Quantifier.Det
 /-- *At least two* of three has upward degree `1`. -/
 example {μ : Measure (Set (Fin 3))} [IsProbabilityMeasure μ] (hμ : ∀ B, μ {B} ≠ 0) :
     mon (atLeast 2 Set.univ : Quantifier (Fin 3)) μ = 1 :=
-  (mon_eq_one_iff hμ ⟨Set.univ, by decide⟩ ⟨∅, by decide⟩).2 (scopeMonotone_atLeast 2 _)
+  (mon_eq_one_iff hμ ⟨Set.univ, ∅, fun h ↦ absurd (h.mp (by decide)) (by decide)⟩).2
+    (scopeMonotone_atLeast 2 _)
 
 /-- *Exactly one* of two falls short of upward degree `1`: one individual verifies it and both do
 not. -/
 example {μ : Measure (Set (Fin 2))} [IsProbabilityMeasure μ] (hμ : ∀ B, μ {B} ≠ 0) :
     mon (exactly 1 Set.univ : Quantifier (Fin 2)) μ ≠ 1 := fun h ↦
-  absurd ((mon_eq_one_iff hμ ⟨{0}, by decide⟩ ⟨∅, by decide⟩).1 h (Set.subset_univ {0})
-    (by decide)) (by decide)
+  absurd ((mon_eq_one_iff hμ ⟨{0}, ∅, fun h ↦ absurd (h.mp (by decide)) (by decide)⟩).1 h
+    (Set.subset_univ {0}) (by decide)) (by decide)
 
 /-- *At most one* of three has downward degree `1` and upward degree `0`. -/
 example {μ : Measure (Set (Fin 3))} [IsProbabilityMeasure μ] (hμ : ∀ B, μ {B} ≠ 0) :
     monDown (atMost 1 Set.univ : Quantifier (Fin 3)) μ = 1 ∧
       mon (atMost 1 Set.univ : Quantifier (Fin 3)) μ = 0 :=
-  ⟨(monDown_eq_one_iff hμ ⟨∅, by decide⟩ ⟨Set.univ, by decide⟩).2 (scopeAntitone_atMost 1 _),
+  ⟨(monDown_eq_one_iff hμ ⟨∅, Set.univ, fun h ↦ absurd (h.mp (by decide)) (by decide)⟩).2
+    (scopeAntitone_atMost 1 _),
     (mon_eq_zero_iff hμ ⟨∅, by decide⟩ ⟨Set.univ, by decide⟩).2
       (show atMost 1 Set.univ (∅ : Set (Fin 3)) by decide)⟩
 
