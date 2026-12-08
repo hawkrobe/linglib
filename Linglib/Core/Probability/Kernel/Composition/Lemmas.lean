@@ -20,7 +20,9 @@ gives the event's section, and normalizes; conditioning it on the first coordina
 and keeps `κ`. On finite types, a
 composition, a composition-product and a joint pushed through `Kernel.id ∥ₖ η` are computed at
 atoms; an atom is charged by a composition exactly when some charged atom of the input emits it,
-and each row of a kernel charged by the input measure is absolutely continuous with respect to the
+so the support relation of a kernel, relating a point to the atoms its row charges, takes
+composition of kernels to composition of relations and the identity kernel to equality; and each
+row of a kernel charged by the input measure is absolutely continuous with respect to the
 output marginal. The powers of a Markov kernel, in mathlib's monoid of kernels under composition,
 are Markov kernels.
 `[UPSTREAM]` candidate for `Mathlib/Probability/Kernel/Composition/Lemmas.lean`.
@@ -236,6 +238,23 @@ theorem comp_apply_singleton_ne_zero_iff [Fintype β] [MeasurableSingletonClass 
     [MeasurableSingletonClass γ] (η : Kernel β γ) (κ : Kernel α β) {a : α} {c : γ} :
     (η ∘ₖ κ) a {c} ≠ 0 ↔ ∃ b, κ a {b} ≠ 0 ∧ η b {c} ≠ 0 := by
   rw [comp_apply, Measure.comp_apply_singleton_ne_zero_iff]
+
+/-- The support relation of a kernel relates a point to each point its row charges. -/
+def supportRel (κ : Kernel α β) (a : α) (b : β) : Prop := κ a {b} ≠ 0
+
+@[simp] theorem supportRel_iff {κ : Kernel α β} {a : α} {b : β} :
+    κ.supportRel a b ↔ κ a {b} ≠ 0 := .rfl
+
+theorem supportRel_id [MeasurableSingletonClass α] : (Kernel.id : Kernel α α).supportRel = Eq := by
+  ext a b
+  simp [Kernel.id_apply]
+
+/-- The support relation of a composite of kernels is the composite of their support relations. -/
+theorem supportRel_comp [Fintype β] [MeasurableSingletonClass β] [MeasurableSingletonClass γ]
+    (η : Kernel β γ) (κ : Kernel α β) :
+    (η ∘ₖ κ).supportRel = Relation.Comp κ.supportRel η.supportRel := by
+  ext a c
+  exact comp_apply_singleton_ne_zero_iff η κ
 
 theorem comp_real_singleton [Fintype β] [MeasurableSingletonClass β]
     [MeasurableSingletonClass γ] (η : Kernel β γ) [IsFiniteKernel η] (κ : Kernel α β)
