@@ -25,10 +25,11 @@ conditional of the closest worlds.
 ## Main definitions
 
 * `SelectionFunction`: a selection function, a centered choice function at each world.
+* `SelectionFunction.selection`: the selection at a world, the selected world of a possible
+  proposition.
 * `selectionConditional`: the selection conditional.
 * `SelectionFunction.IsCSO`: Stalnaker's condition (4), that antecedents each true at the world
   selected for the other select the same world.
-* `SelectionFunction.restrict`: a selection function restricted to a set of worlds.
 * `SelectionFunction.along`, `SelectionFunction.modal`: selection along an accessibility relation
   and the selectional modal it defines.
 * `Completion`: a linear extension of a family of preorders at each center.
@@ -48,6 +49,14 @@ conditional of the closest worlds.
 * `SelectionFunction.Compatible.isCSO`: selection by a completion satisfies condition (4).
 * `mem_closestImp_iff_forall_compatible`: the conditional of the closest worlds is the
   supervaluation over completions.
+
+## Implementation notes
+
+A selection function selects a world for every proposition, an impossible one included, so that
+the selectional modal along a relation is the preimage of a function and commutes with negation.
+The world selected for an impossible proposition is not in it and plays no part in the selection
+conditional, whose domain is the `Nonmonotonic.Selection` of the worlds selected for possible
+propositions.
 
 ## References
 
@@ -225,7 +234,7 @@ theorem selectionConditional_eq_modal {p : Set W} (hp : p.Nonempty) (q : Set W) 
 
 end Along
 
-/-! ### Condition (4) and restriction -/
+/-! ### Condition (4) -/
 
 section CSO
 
@@ -244,29 +253,6 @@ theorem SelectionFunction.IsCSO.sel_mem_iff (hs : s.IsCSO) (h : (p ∩ q).Nonemp
   ⟨fun hq ↦ hs w p (p ∩ q) (h.mono Set.inter_subset_left) h (s.inclusion w _ h).1
       ⟨s.inclusion w p (h.mono Set.inter_subset_left), hq⟩,
     fun he ↦ he ▸ (s.inclusion w _ h).2⟩
-
-open Classical in
-/-- The restriction of a selection function to a set `C`, which at a world of `C` selects among
-the antecedent-worlds in `C` when there are any and otherwise selects as before. -/
-noncomputable def SelectionFunction.restrict (s : SelectionFunction W) (C : Set W) :
-    SelectionFunction W :=
-  .ofSel (fun w A ↦ if w ∈ C ∧ (A ∩ C).Nonempty then s.sel w (A ∩ C) else s.sel w A)
-    (fun w A hA ↦ by
-      split_ifs with h
-      · exact (s.inclusion w (A ∩ C) h.2).1
-      · exact s.inclusion w A hA)
-    fun w A hw ↦ by
-      split_ifs with h
-      · exact s.centering w (A ∩ C) ⟨hw, h.1⟩
-      · exact s.centering w A hw
-
-theorem SelectionFunction.restrict_sel_of_mem (s : SelectionFunction W) (C : Set W) {A : Set W}
-    (hw : w ∈ C) (hA : (A ∩ C).Nonempty) : (s.restrict C).sel w A = s.sel w (A ∩ C) := by
-  simp [SelectionFunction.restrict, hw, hA]
-
-theorem SelectionFunction.restrict_sel_of_not_nonempty (s : SelectionFunction W) (C : Set W)
-    {A : Set W} (hA : ¬ (A ∩ C).Nonempty) : (s.restrict C).sel w A = s.sel w A := by
-  simp [SelectionFunction.restrict, hA]
 
 end CSO
 
