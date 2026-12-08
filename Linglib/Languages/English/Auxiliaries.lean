@@ -4,6 +4,7 @@ public import Linglib.Core.Data.List.Chain
 public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Languages.English.Nouns
+public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Modality.Typology
 public import Linglib.Syntax.Agreement.Target
@@ -184,7 +185,7 @@ theorem factorsThrough_bePreterite_bePresent : FactorsThrough bePreterite.form b
 /-- The value of `g` at a cell, if every cell with the same form has it. -/
 def shared {α : Type*} [DecidableEq α] (f : Person → Nouns.numberSystem → String)
     (g : Person → Nouns.numberSystem → α) (p : Person) (n : Nouns.numberSystem) : Option α :=
-  if ∀ q m, f q m = f p n → g q m = g p n then some (g p n) else none
+  if ∀ c ∈ Morphology.formCells (uncurry f) (f p n), g c.1 c.2 = g p n then some (g p n) else none
 
 /-- The entry of the form of a cell in a tense, with the person and the number that every cell
 with that form shares. -/
