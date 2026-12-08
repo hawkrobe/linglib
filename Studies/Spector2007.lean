@@ -68,10 +68,6 @@ section Gricean
 
 variable {W : Type*} (Q : Setoid W)
 
-/-- An answer is strongly relevant when it excludes a cell and does not cut across cells. -/
-def StronglyRelevant (α : Set W) : Prop :=
-  (∃ w, Q.cell w ∩ α = ∅) ∧ ∀ w, w ∈ α ↔ Q.cell w ⊆ α
-
 /-- The answer `α` is optimal in state `i` with respect to the alternative set `S` when the
 relativized state entails `α` and no member of `S` it entails is stronger. -/
 def IsOptimal (S : Set (Set W)) (α i : Set W) : Prop :=

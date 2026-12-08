@@ -3,7 +3,6 @@ module
 public import Linglib.Data.Examples.Feinmann2026
 public import Linglib.Core.Probability.WeightOfEvidence
 public import Linglib.Logic.Propositional.Basic
-public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 public import Linglib.Semantics.Questions.Inquisitive.Answerhood
 public import Studies.GroenendijkStokhof1984
 
@@ -113,28 +112,22 @@ theorem givesPartialAnswer_iff {i : W} (S : GroenendijkStokhof1984.InformationSe
   · rw [S.update_doxastic_of_not_nonempty hne, iff_false_intro hne, false_and, iff_false]
     exact fun h ↦ h.2.ne rfl
 
--- A standardly relevant sentence gives a partial answer in the sense of Roberts: on the
--- context set it rules out an alternative of the question.
+-- A standardly relevant sentence gives a partial answer in the sense of [roberts-2012]: on the
+-- context set it excludes an alternative of the question.
 theorem StandardRelevant.partiallyAnsweredBy (h : StandardRelevant Q c φ) :
     (Proposition.fromSetoid Q).PartiallyAnsweredBy (c ∩ φ) :=
-  let ⟨_, q, ⟨hq, _⟩, h⟩ := h
-  ⟨q, Proposition.mem_alt_fromSetoid_of_mem_classes Q hq,
-    .inr fun _ hv hvq ↦ Set.disjoint_left.1 h ⟨hvq, hv.1⟩ hv.2⟩
+  (standardRelevant_iff.1 h).2.excludes.partiallyAnsweredBy
 
 -- The two partial answers agree on a consistent sentence when the context set leaves every
--- cell possible and lies inside none. In a context set that lies inside one cell every sentence
--- evaluates that alternative, and none rules out a cell.
+-- cell possible and the question has two cells. In a context set that lies inside one cell
+-- every sentence evaluates that alternative, and none rules out a cell.
 theorem standardRelevant_iff_partiallyAnsweredBy [Nonempty W] (hne : (c ∩ φ).Nonempty)
-    (hlive : ∀ w, (Q.cell w ∩ c).Nonempty) (hopen : ∀ w, ¬ c ⊆ Q.cell w) :
+    (hlive : ∀ q ∈ Q.classes, (q ∩ c).Nonempty) (h2 : Q.classes.Nontrivial) :
     StandardRelevant Q c φ ↔ (Proposition.fromSetoid Q).PartiallyAnsweredBy (c ∩ φ) := by
-  refine ⟨StandardRelevant.partiallyAnsweredBy, fun ⟨p, hp, h⟩ ↦ ?_⟩
-  rw [Proposition.alt_fromSetoid] at hp
-  obtain ⟨u, rfl⟩ := hp
-  refine standardRelevant_iff.2 ⟨hne, closerToAnswer_iff.2 ⟨Set.inter_subset_left, ?_⟩⟩
-  rcases h with h | h
-  · obtain ⟨z, hzc, hzu⟩ := Set.not_subset.1 (hopen u)
-    exact ⟨z, ⟨z, Q.refl' z, hzc⟩, fun ⟨v, hvz, hv⟩ ↦ hzu (Q.trans' (Q.symm' hvz) (h hv))⟩
-  · exact ⟨u, hlive u, fun ⟨v, hvu, hv⟩ ↦ h hv hvu⟩
+  rw [standardRelevant_iff, and_iff_right hne, closerToAnswer_inter_iff_excludes hlive,
+    Proposition.partiallyAnsweredBy_iff_excludes
+      (Proposition.alt_fromSetoid Q ▸ (isPartition_classes Q).pairwiseDisjoint)
+      (Proposition.alt_fromSetoid Q ▸ h2)]
 
 end Standard
 

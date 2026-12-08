@@ -2,6 +2,8 @@ module
 
 public import Linglib.Semantics.Questions.Inquisitive.Polar
 public import Linglib.Semantics.Questions.Inquisitive.Constituent
+public import Linglib.Semantics.Questions.Inquisitive.OfPartition
+public import Linglib.Semantics.Questions.Partition.Answer
 public import Mathlib.Order.Filter.Ker
 
 /-!
@@ -19,6 +21,14 @@ worlds. This file defines three senses in which `σ` answers `Q`.
 
 Resolution is the mention-some reading of a question, and complete answerhood is the mention-all
 reading.
+
+A narrower partial answer excludes an alternative: `Excludes σ Q` when some alternative of `Q` is
+false throughout `σ`. On a question with at least two alternatives, pairwise disjoint, the two
+partial answers coincide, since a state that entails one alternative excludes the others. On a
+partition question, information `K ∩ m` that is closer to an answer than `K` in the sense of
+[groenendijk-stokhof-1984] excludes an alternative, and the converse holds when every cell is
+compatible with `K`: exclusion counts an alternative that `K` has already ruled out, and closeness
+to an answer does not.
 
 ## Implementation notes
 
@@ -56,6 +66,10 @@ entailing it or ruling it out. -/
 def CompletelyAnsweredBy (Q : Proposition (Set W)) (σ : Set W) : Prop :=
   ∀ p ∈ alt Q, σ ⊆ p ∨ σ ⊆ pᶜ
 
+/-- `σ` excludes an alternative of `Q`: some alternative is false throughout `σ`. -/
+def Excludes (σ : Set W) (Q : Proposition (Set W)) : Prop :=
+  ∃ p ∈ alt Q, σ ⊆ pᶜ
+
 variable {σ : Set W} {Q : Proposition (Set W)}
 
 /-! ### Basic relationships -/
@@ -79,6 +93,19 @@ theorem partiallyAnsweredBy_of_mem_alt {p : Set W} (h : p ∈ alt Q) :
 theorem partiallyAnsweredBy_compl_of_mem_alt {p : Set W} (h : p ∈ alt Q) :
     PartiallyAnsweredBy Q pᶜ :=
   ⟨p, h, Or.inr subset_rfl⟩
+
+theorem Excludes.partiallyAnsweredBy (h : Excludes σ Q) : PartiallyAnsweredBy Q σ :=
+  let ⟨p, hp, hσ⟩ := h; ⟨p, hp, .inr hσ⟩
+
+/-- On a question with at least two alternatives, pairwise disjoint, a partial answer excludes an
+alternative. -/
+theorem partiallyAnsweredBy_iff_excludes (hQ : (alt Q).PairwiseDisjoint id)
+    (h2 : (alt Q).Nontrivial) : PartiallyAnsweredBy Q σ ↔ Excludes σ Q := by
+  refine ⟨?_, Excludes.partiallyAnsweredBy⟩
+  rintro ⟨a, ha, h | h⟩
+  · obtain ⟨b, hb, hne⟩ := h2.exists_ne a
+    exact ⟨b, hb, fun x hx hxb ↦ Set.disjoint_left.1 (hQ hb ha hne) hxb (h hx)⟩
+  · exact ⟨a, ha, h⟩
 
 /-! ### Answerhood transmission -/
 
@@ -242,3 +269,27 @@ theorem decidedBy_principal (hQ : Q.IsNormal) : Q.DecidedBy (𝓟 σ) ↔ σ ∈
 end DecidedBy
 
 end Inquisitive.Proposition
+
+/-! ### Partition questions -/
+
+namespace Setoid
+
+open Inquisitive.Proposition
+
+variable {W : Type*} {r : Setoid W} {J K m : Set W}
+
+theorem CloserToAnswer.excludes (h : r.CloserToAnswer J K) : Excludes J (fromSetoid r) :=
+  let ⟨_, w, _, hw⟩ := closerToAnswer_iff.1 h
+  ⟨_, mem_alt_fromSetoid_of_mem_classes r (r.mem_classes w), fun v hvJ hvw ↦ hw ⟨v, hvw, hvJ⟩⟩
+
+/-- When every cell of a partition is compatible with `K`, information `K ∩ m` is closer to an
+answer than `K` exactly when it excludes an alternative of the partition's question. -/
+theorem closerToAnswer_inter_iff_excludes [Nonempty W] (hK : ∀ q ∈ r.classes, (q ∩ K).Nonempty) :
+    r.CloserToAnswer (K ∩ m) K ↔ Excludes (K ∩ m) (fromSetoid r) := by
+  refine ⟨CloserToAnswer.excludes, fun ⟨q, hq, h⟩ ↦ closerToAnswer_iff.2
+    ⟨Set.inter_subset_left, ?_⟩⟩
+  rw [alt_fromSetoid] at hq
+  obtain ⟨w, rfl⟩ := hq
+  exact ⟨w, hK _ (r.mem_classes w), fun ⟨v, hvw, hv⟩ ↦ h hv hvw⟩
+
+end Setoid
