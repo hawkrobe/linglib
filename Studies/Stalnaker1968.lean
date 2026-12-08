@@ -7,15 +7,31 @@ public import Mathlib.Tactic.FinCases
 /-!
 # Stalnaker (1968): A Theory of Conditionals
 
-Stalnaker evaluates *if A, B* at the world a selection function picks for `A`: a world where `A`
-holds, the base world when `A` holds there, and an absurd world, where every sentence holds, when
-no possible world verifies `A`. This file takes as primitive the conditional of the closest
-accessible antecedent-worlds (`Conditional.orderingImp`) and reads the absurd world as an empty
-domain. Under Stalnaker's assumption, that each world's similarity ordering is linear and
-well-founded, the closest accessible antecedent-world satisfies the paper's four conditions on a
-selection function (`IsSelectionFunction`), and conditions (3) and (4) in turn make the priority a
-selection establishes a total ordering of the selected worlds. The logic C2 adds the corner `>` to
-classical propositional logic and defines necessity as `¬A > A`.
+A conditional *if A, B* is true at a world when `B` is true at the world a selection function
+picks for `A` there: a world where `A` holds, the base world itself when `A` holds there, and an
+absurd world, where every sentence is true, only when no world possible relative to the base world
+verifies `A`. Under a centered similarity ordering that is linear and well-founded, the closest
+accessible antecedent-world is such a selection. The selections at a world linearly order the
+worlds selected there, the base world first, and each antecedent selects the first of its selected
+worlds. The logic C2 adds a conditional connective, the corner `>`, to classical propositional
+logic and defines necessity `□A` as `¬A > A`; its theorems are valid, and the corner is not
+transitive and validates neither strengthening of the antecedent nor contraposition.
+
+## Main definitions
+
+* `Stalnaker1968.IsSelectionFunction`: the four conditions on a selection function for a model
+  structure.
+* `Stalnaker1968.selected`: the worlds selected at a world.
+* `Stalnaker1968.Prior`: the priority among worlds that the selections at a world establish.
+* `Stalnaker1968.Formula`, `Stalnaker1968.Provable`, `Stalnaker1968.Valid`: the formulas, the
+  theorems and the valid formulas of C2.
+
+## Implementation notes
+
+The value of a selection function is a set of worlds with at most one member, the empty set
+standing for the absurd world, so that a conditional whose antecedent selects the absurd world is
+vacuously true. A world is prior to every world of an antecedent that selects it, whether or not
+that world is possible relative to the base world.
 
 ## TODO
 
@@ -25,7 +41,6 @@ The completeness of C2, proved by Stalnaker and Thomason.
 
 * [stalnaker-1968]
 * [stalnaker-thomason-1970]
-* [mandelkern-2018]
 -/
 
 @[expose] public section
@@ -103,6 +118,13 @@ theorem isSelectionFunction_domain {s : SelectionFunction W} (hs : s.IsCSO) :
     rw [Set.univ_inter, hs.minimals_eq_domain]
   exact hD ▸ h
 
+/-! ### Selected worlds -/
+
+/-- The worlds selected at `w`, each for some antecedent. -/
+def selected (D : W → Set W → Set W) (w : W) : Set W := ⋃ A, D w A
+
+theorem mem_selected : v ∈ selected D w ↔ ∃ A, v ∈ D w A := Set.mem_iUnion
+
 /-! ### Priority
 
 A selection establishes an ordering of the worlds it selects (fn. 8): selecting `v` for an
@@ -163,15 +185,27 @@ namespace IsSelectionFunction
 variable (hM : IsSelectionFunction R D)
 include hM
 
+theorem prior_self_iff : Prior D w v v ↔ v ∈ selected D w :=
+  ⟨fun ⟨A, hA, _⟩ ↦ mem_selected.2 ⟨A, by rw [hA]; rfl⟩, fun h ↦
+    let ⟨A, hA⟩ := mem_selected.1 h
+    .of_mem (hM.subsingleton w A) hA (hM.subset w A hA)⟩
+
 /-- Conditions (3) and (4) make priority a total ordering of the selected worlds (§II). -/
-theorem isLinearOrder_prior (w : W) : IsLinearOrder {v // Prior D w v v} (Prior D w · ·) where
-  refl v := v.2
+theorem isLinearOrder_prior (w : W) : IsLinearOrder (selected D w) (Prior D w · ·) where
+  refl v := hM.prior_self_iff.2 v.2
   trans _ _ _ := Prior.trans (hM.cso w) (hM.subsingleton w) (hM.subset w)
   antisymm _ _ h h' := Subtype.ext (Prior.antisymm (hM.cso w) h h')
-  total v _ := Prior.total (hM.cso w) (hM.subsingleton w) (hM.subset w) v.2
+  total v _ := Prior.total (hM.cso w) (hM.subsingleton w) (hM.subset w) (hM.prior_self_iff.2 v.2)
 
-/-- Priority is the order that choices from pairs reveal: `v` is prior to `u` exactly when `v` is
-the world selected from `{v, u}`, the ordering of `SelectionFunction.IsCSO.linearOrder`. -/
+-- The world selected for an antecedent is the first of its selected worlds.
+theorem mem_iff_forall_prior {A : Set W} :
+    v ∈ D w A ↔ v ∈ selected D w ∩ A ∧ ∀ u ∈ selected D w ∩ A, Prior D w v u := by
+  refine ⟨fun h ↦ ⟨⟨mem_selected.2 ⟨A, h⟩, hM.subset w A h⟩,
+    fun u hu ↦ .of_mem (hM.subsingleton w A) h hu.2⟩, fun ⟨⟨hv, hvA⟩, h⟩ ↦ ?_⟩
+  obtain ⟨y, hy⟩ := Prior.nonempty (hM.cso w) (hM.prior_self_iff.2 hv) hvA
+  rwa [Prior.antisymm (hM.cso w) (h y ⟨mem_selected.2 ⟨A, hy⟩, hM.subset w A hy⟩)
+    (.of_mem (hM.subsingleton w A) hy hvA)]
+
 theorem prior_iff_mem_pair {u : W} : Prior D w v u ↔ v ∈ D w {v, u} := by
   refine ⟨fun ⟨A, hA, huA⟩ ↦ ?_, fun h ↦ .of_mem (hM.subsingleton w _) h (by simp)⟩
   have hvA : v ∈ A := hM.subset w A (by rw [hA]; rfl)
@@ -182,16 +216,14 @@ theorem prior_iff_mem_pair {u : W} : Prior D w v u ↔ v ∈ D w {v, u} := by
 theorem prior_base (w u : W) : Prior D w w u :=
   ⟨{w, u}, hM.centering w _ (by simp), by simp⟩
 
-theorem prior_self_of_mem (hv : v ∈ R w) : Prior D w v v := by
-  obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.2 fun h ↦
-    Set.eq_empty_iff_forall_notMem.1 (hM.absurdity w {v} h) v ⟨hv, rfl⟩
-  obtain rfl := Set.mem_singleton_iff.1 (hM.subset w {v} hy)
-  exact .of_mem (hM.subsingleton w _) hy rfl
+theorem subset_selected (w : W) : R w ⊆ selected D w := fun v hv ↦
+  mem_selected.2 ⟨{v}, (Set.nonempty_iff_ne_empty.2 fun h ↦
+    Set.eq_empty_iff_forall_notMem.1 (hM.absurdity w {v} h) v ⟨hv, rfl⟩).elim fun _ hy ↦
+      Set.mem_singleton_iff.1 (hM.subset w {v} hy) ▸ hy⟩
 
-theorem mem_ofDomain_compl_iff : w ∈ ofDomain D pᶜ p ↔ ∀ v, Prior D w v v → v ∈ p := by
-  refine ⟨fun h v hv ↦ by_contra fun hvp ↦ ?_, fun h y hy ↦
-    h y (.of_mem (hM.subsingleton w _) hy (hM.subset w _ hy))⟩
-  obtain ⟨y, hy⟩ := Prior.nonempty (hM.cso w) (A := pᶜ) hv hvp
+theorem mem_ofDomain_compl_iff : w ∈ ofDomain D pᶜ p ↔ selected D w ⊆ p := by
+  refine ⟨fun h v hv ↦ by_contra fun hvp ↦ ?_, fun h y hy ↦ h (mem_selected.2 ⟨_, hy⟩)⟩
+  obtain ⟨y, hy⟩ := Prior.nonempty (hM.cso w) (A := pᶜ) (hM.prior_self_iff.2 hv) hvp
   exact hM.subset w _ hy (h hy)
 
 end IsSelectionFunction
@@ -295,10 +327,10 @@ theorem Provable.sound {A : Formula α} (h : Provable A) : Valid.{u} A := by
   | taut h => exact h (fun B ↦ w ∈ B.eval D V) (fun _ ↦ Iff.rfl) fun _ _ ↦ Iff.rfl
   | a2 A B =>
     simp only [mem_eval_imp, eval_box, hM.mem_ofDomain_compl_iff]
-    exact fun h hA v hv ↦ h v hv (hA v hv)
+    exact fun h hA v hv ↦ h hv (hA hv)
   | a3 A B =>
     simp only [mem_eval_imp, eval_box, hM.mem_ofDomain_compl_iff, mem_eval_corner]
-    exact fun h y hy ↦ h y (.of_mem (hM.subsingleton w _) hy (hM.subset w _ hy)) (hM.subset w _ hy)
+    exact fun h y hy ↦ h (mem_selected.2 ⟨_, hy⟩) (hM.subset w _ hy)
   | a4 A B =>
     simp only [dia, mem_eval_imp, mem_eval_neg, mem_eval_corner]
     exact fun hdia hAB hAnB ↦ hdia fun y hy ↦ absurd (hAB hy) (hAnB hy)
@@ -320,8 +352,7 @@ theorem provable_cem (A B : Formula α) : Provable ((A.corner B).or (A.corner B.
   .mp (.a5 A B B.neg) <| .mp (.a3 A (B.or B.neg)) <| .nec <| .taut fun _ _ hi ↦ by
     simp only [Formula.or, hi]; exact fun _ h ↦ h
 
-/-- When the antecedent is possible, a denied conditional is equivalent to the conditional with
-the opposite consequent (§III, (2)). -/
+-- (2)
 theorem provable_neg_corner (A B : Formula α) :
     Provable (A.dia.imp ((A.corner B).neg.iff (A.corner B.neg))) := by
   refine .mp (.mp (.taut fun val hn hi ↦ ?_) (provable_cem A B)) (.a4 A B)
@@ -366,8 +397,6 @@ theorem not_valid_trans :
       Matrix.head_cons, Set.mem_ofPred_eq, Set.mem_inter_iff]
     decide
 
-/-- Strengthening the antecedent fails: if the match were struck it would light, but not if it
-had been soaked overnight and were struck. -/
 theorem not_valid_strengthening :
     ¬ Valid.{0} (((atom 0 : Formula (Fin 3)).corner (atom 2)).imp
       (((atom 0).and (atom 1)).corner (atom 2))) :=
@@ -413,76 +442,5 @@ theorem valid_modus_tollens (A B : Formula α) :
   Set.eq_univ_of_forall fun w ↦ by
     simp only [mem_eval_imp, mem_eval_and, mem_eval_corner, mem_eval_neg]
     exact fun ⟨hAB, hnB⟩ hA ↦ hnB (hAB ((hM.centering w _ hA).symm ▸ rfl))
-
-/-! ### Defined necessity -/
-
-theorem mem_ofDomain_compl_minimals_iff {ord : W → Preorder W}
-    (hM : IsSelectionFunction R fun w A ↦ (ord w).minimals (R w ∩ A)) :
-    w ∈ ofDomain (fun w A ↦ (ord w).minimals (R w ∩ A)) pᶜ p ↔ R w ⊆ p := by
-  rw [hM.mem_ofDomain_compl_iff]
-  exact ⟨fun h v hv ↦ h v (hM.prior_self_of_mem hv),
-    fun h v ⟨A, hA, _⟩ ↦ by
-      have hv : v ∈ (ord w).minimals (R w ∩ A) := by simp only at hA; rw [hA]; rfl
-      exact h ((ord w).minimals_subset _ hv).1⟩
-
-theorem box_imp_box_box_minimals {ord : W → Preorder W}
-    (hM : IsSelectionFunction R fun w A ↦ (ord w).minimals (R w ∩ A))
-    (htrans : ∀ w v, v ∈ R w → R v ⊆ R w) (A : Formula α) (V : α → Set W) :
-    (A.box.imp A.box.box).eval (fun w A ↦ (ord w).minimals (R w ∩ A)) V = Set.univ :=
-  Set.eq_univ_of_forall fun w h ↦ by
-    rw [eval_box, mem_ofDomain_compl_minimals_iff hM] at h ⊢
-    exact fun v hv ↦ (mem_ofDomain_compl_minimals_iff hM).2 ((htrans w v hv).trans h)
-
-open Classical in
-/-- A selection function on three worlds, each possible only relative to itself, that selects an
-inaccessible world: `1` at `0` and `2` at `1`, for antecedents false at the base world. -/
-noncomputable def inaccessibleSelection (w : Fin 3) (A : Set (Fin 3)) : Set (Fin 3) :=
-  if w ∈ A then {w} else A ∩ {v | v = w + 1 ∧ w ≠ 2}
-
-theorem inaccessibleSelection_subset_iff {w : Fin 3} {A B : Set (Fin 3)} :
-    inaccessibleSelection w A ⊆ B ↔
-      (w ∈ A → w ∈ B) ∧ (w ∉ A → w ≠ 2 → w + 1 ∈ A → w + 1 ∈ B) := by
-  unfold inaccessibleSelection
-  split_ifs with h
-  · simp [h]
-  · simp only [h, Set.subset_def, Set.mem_inter_iff, Set.mem_ofPred_eq, false_imp_iff,
-      not_false_eq_true, forall_const, true_and]
-    exact ⟨fun h' hw hA ↦ h' _ ⟨hA, rfl, hw⟩, fun h' x ⟨hx, hxw, hw⟩ ↦ hxw ▸ h' hw (hxw ▸ hx)⟩
-
-theorem isSelectionFunction_inaccessibleSelection :
-    IsSelectionFunction (fun w ↦ {w}) inaccessibleSelection where
-  refl _ := rfl
-  subsingleton w A := by
-    unfold inaccessibleSelection; split_ifs
-    · exact Set.subsingleton_singleton
-    · exact Set.subsingleton_singleton.anti fun v hv ↦ hv.2.1
-  subset w A := by
-    unfold inaccessibleSelection; split_ifs with h
-    exacts [Set.singleton_subset_iff.2 h, Set.inter_subset_left]
-  absurdity w A h := by
-    by_cases hw : w ∈ A
-    · simp [inaccessibleSelection, hw] at h
-    · simpa using hw
-  centering w A h := by simp [inaccessibleSelection, h]
-  cso w A B h₁ h₂ := by
-    unfold inaccessibleSelection at *
-    by_cases hA : w ∈ A <;> by_cases hB : w ∈ B <;> simp only [hA, hB, ite_true, ite_false]
-      at h₁ h₂ ⊢
-    · exact absurd (h₂ rfl) hB
-    · exact absurd (h₁ rfl) hA
-    · exact subset_antisymm (Set.subset_inter h₂ Set.inter_subset_right)
-        (Set.subset_inter h₁ Set.inter_subset_right)
-
-theorem exists_not_box_imp_box_box :
-    ∃ (R : Fin 3 → Set (Fin 3)) (D : Fin 3 → Set (Fin 3) → Set (Fin 3)),
-      IsSelectionFunction R D ∧ (∀ w, R w = {w}) ∧
-        ((atom () : Formula Unit).box.imp (atom ()).box.box).eval D (fun _ ↦ {v | v ≠ 2}) ≠
-          Set.univ := by
-  refine ⟨_, _, isSelectionFunction_inaccessibleSelection, fun _ ↦ rfl, fun h ↦ ?_⟩
-  have := Set.eq_univ_iff_forall.1 h 0
-  revert this
-  simp only [mem_eval_imp, box, mem_eval_corner, eval_atom, eval_neg,
-    inaccessibleSelection_subset_iff, Set.mem_ofPred_eq, Set.mem_compl_iff]
-  simp
 
 end Stalnaker1968
