@@ -5,24 +5,26 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.Probability.Combinatorics.PolyaUrn
 public import Linglib.Core.Probability.Distributions.Dirichlet
 public import Linglib.Core.Probability.Exchangeable.Mixture
 
 /-!
-# The infinite Pólya urn
+# The Pólya urn as a Dirichlet mixture
 
-The whole sequence of draws of a Pólya urn with positive weights `θ` is exchangeable. Its law is
-the mixture, under the Dirichlet distribution with parameters `θ`, of the laws of independent and
-identically distributed sequences, and its directing random measure has that Dirichlet law.
+The draws of a Pólya urn with positive weights `θ` are a mixture, under the Dirichlet distribution
+with parameters `θ`, of independent and identically distributed draws from a probability vector.
+This holds for the first `n` draws and for the whole sequence, which is therefore exchangeable,
+and its directing random measure has that Dirichlet law.
 
 ## Main definitions
 
-* `Convexity.StdSimplex.toProbabilityMeasure t`: a probability vector on a finite type, as a
-  probability measure.
 * `ProbabilityTheory.polyaUrnProcess hθ`: the law of the whole sequence of draws.
 
 ## Main results
 
+* `ProbabilityTheory.polyaUrn_eq_iid_comp`: the first `n` draws are a Dirichlet mixture of
+  independent draws.
 * `ProbabilityTheory.polyaUrnProcess_map_restrict`: the first `n` draws have the law
   `polyaUrn θ n`.
 * `ProbabilityTheory.polyaUrnProcess_eq_iid_comp`: the sequence is a Dirichlet mixture of
@@ -44,23 +46,29 @@ open MeasureTheory ProbabilityTheory Convexity
 namespace ProbabilityTheory
 
 variable {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingletonClass α]
+  [DecidableEq α] [Nonempty α] {θ : α → ℝ}
 
-/-- A probability vector on a finite type, as a probability measure. -/
-noncomputable def _root_.Convexity.StdSimplex.toProbabilityMeasure (t : StdSimplex ℝ α) :
-    ProbabilityMeasure α :=
-  ⟨∑ a, ENNReal.ofReal (t.weights a) • Measure.dirac a,
-    Measure.isProbabilityMeasure_finsetSum_ofReal_smul_dirac (fun a ↦ t.nonneg a)
-      t.total_of_fintype⟩
+open Finset in
+/-- The probability that the Pólya urn draws a sequence is the probability of drawing it
+independently from a Dirichlet-distributed probability vector, the mixture form of
+[pitman-2006] Exercise 2.2.2. -/
+theorem polyaUrn_singleton_eq_lintegral_dirichlet (hθ : ∀ i, 0 < θ i) {n : ℕ} (s : Fin n → α) :
+    polyaUrn θ n {s} = ∫⁻ t, ∏ i, ENNReal.ofReal (t.weights (s i)) ∂dirichlet θ := by
+  rw [polyaUrn_singleton fun i ↦ (hθ i).le, ← lintegral_prod_pow_dirichlet hθ]
+  refine lintegral_congr fun t ↦ (prod_congr rfl fun c _ ↦ ?_).trans
+    (prod_fiberwise univ s fun i ↦ ENNReal.ofReal (t.weights (s i)))
+  exact (prod_eq_pow_card fun i hi ↦ by rw [(mem_filter.1 hi).2]).symm
 
-omit [MeasurableSingletonClass α] in
-/-- The probability measure of a probability vector depends measurably on the vector. -/
-theorem measurable_toProbabilityMeasure :
-    Measurable (StdSimplex.toProbabilityMeasure (α := α)) := by
-  refine Measurable.subtype_mk (Measure.measurable_of_measurable_coe _ fun s _ ↦ ?_)
-  simp only [_root_.sum_apply, _root_.smul_apply, smul_eq_mul]
-  fun_prop
-
-variable [DecidableEq α] [Nonempty α] {θ : α → ℝ}
+/-- The law of the first `n` draws of the Pólya urn is the Dirichlet mixture of the laws of `n`
+independent draws from a probability vector. -/
+theorem polyaUrn_eq_iid_comp (hθ : ∀ i, 0 < θ i) (n : ℕ) :
+    polyaUrn θ n =
+      Kernel.iid (Fin n) α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
+  refine Measure.ext_of_singleton fun s ↦ ?_
+  rw [polyaUrn_singleton_eq_lintegral_dirichlet hθ, Measure.bind_apply
+    (measurableSet_singleton s) (Kernel.aemeasurable _), lintegral_map
+    (Kernel.measurable_coe _ (measurableSet_singleton s)) (by fun_prop)]
+  simp
 
 /-- The law of the whole sequence of draws of the Pólya urn. -/
 noncomputable def polyaUrnProcess (hθ : ∀ i, 0 < θ i) : Measure (ℕ → α) :=
@@ -91,14 +99,8 @@ theorem polyaUrnProcess_eq_iid_comp (hθ : ∀ i, 0 < θ i) :
       Kernel.iid ℕ α ∘ₘ (dirichlet θ).map StdSimplex.toProbabilityMeasure := by
   have := isProbabilityMeasure_dirichlet hθ
   refine ext_of_map_fin fun n ↦ ?_
-  have hf : Measurable fun (x : ℕ → α) (i : Fin n) ↦ x i := by fun_prop
-  rw [polyaUrnProcess_map_restrict, polyaUrn_eq_bind_dirichlet hθ, Measure.map_comp _ _ hf,
-    Measure.bind_map measurable_toProbabilityMeasure.aemeasurable
-      (Kernel.measurable _).aemeasurable]
-  congr 1
-  funext t
-  rw [Kernel.map_apply _ hf, Kernel.iid_apply, infinitePi_map_fin]
-  rfl
+  rw [polyaUrnProcess_map_restrict, polyaUrn_eq_iid_comp hθ, Measure.map_comp _ _ (by fun_prop),
+    Kernel.iid_map_fin]
 
 /-- The draws of the Pólya urn are exchangeable. -/
 theorem exchangeable_polyaUrnProcess (hθ : ∀ i, 0 < θ i) :

@@ -30,6 +30,8 @@ the coordinates, and it depends measurably on `ν`.
   distributed sequence have the finite product law.
 * `ProbabilityTheory.Kernel.iid ι E`: the kernel sending a probability measure `m` on `E` to the
   law of an independent family of random variables with law `m`.
+* `ProbabilityTheory.Kernel.iid_map_fin`: the first `n` terms of the independent sequence kernel
+  are the kernel of `n` independent draws.
 
 `[UPSTREAM]` candidates for `Mathlib/Probability/ProductMeasure.lean`.
 -/
@@ -117,5 +119,13 @@ theorem Kernel.iid_apply {ι E : Type*} [MeasurableSpace E] (m : ProbabilityMeas
 
 instance {ι E : Type*} [MeasurableSpace E] : IsMarkovKernel (Kernel.iid ι E) :=
   ⟨fun m ↦ by rw [Kernel.iid_apply]; infer_instance⟩
+
+/-- The first `n` terms of an independent and identically distributed sequence are independent
+and identically distributed, as an equation of kernels. -/
+theorem Kernel.iid_map_fin {E : Type*} [MeasurableSpace E] (n : ℕ) :
+    (Kernel.iid ℕ E).map (fun x (i : Fin n) ↦ x i) = Kernel.iid (Fin n) E := by
+  ext m : 1
+  rw [Kernel.map_apply _ (by fun_prop), Kernel.iid_apply, Kernel.iid_apply, infinitePi_map_fin,
+    Measure.infinitePi_eq_pi]
 
 end ProbabilityTheory
