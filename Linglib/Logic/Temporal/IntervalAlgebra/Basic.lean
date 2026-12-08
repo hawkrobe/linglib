@@ -2,22 +2,24 @@ module
 
 public import Linglib.Core.Relation.SetRel
 public import Linglib.Logic.Temporal.PartitionScheme
-public import Linglib.Logic.Temporal.Allen
+public import Linglib.Core.Order.Interval.Relation
 public import Linglib.Logic.Temporal.PointAlgebra
 
 /-!
 # The interval algebra
 
-An element of the interval algebra is a set of Allen's relations, the ways in which one interval
-of a linear order may stand to another, read as their disjunction. The elements form a Boolean
-algebra with a converse, which reads each relation from the second interval to the first, and a
-reversal, which reads it on reversed time.
+An element of the interval algebra is a set of relations, the ways in which one interval of a
+linear order may stand to another, read as their disjunction. Intervals may be points, so the
+relations are the twenty-six of Vilain's calculus of points and intervals, Ligozat's
+$A(\{1, 2\})$, of which the thirteen between intervals that are not points are Allen's. The
+elements form a Boolean algebra with a converse, which reads each relation from the second interval
+to the first.
 
 Each element is a relation between intervals, holding of two intervals when their Allen relation
 is one of its members. Reading elements as relations preserves the Boolean operations and takes
 the converse to the converse relation, and on an order with four points it is faithful: the
 relations of two elements are ordered as the elements are. In the terms of Ligozat and Renz the
-Allen relations are the basic relations of the partition scheme of intervals, and the relation of
+relations are the basic relations of the partition scheme of intervals, and the relation of
 an element is its reading in that scheme.
 
 The elements that tense and aspect use are defined by comparisons of endpoints: precedence,
@@ -28,11 +30,11 @@ as an element of the point algebra allows.
 
 ## Main definitions
 
-* `IntervalAlgebra`: sets of Allen relations.
+* `IntervalAlgebra`: sets of relations between intervals.
 * `IntervalAlgebra.toSetRel`: the relation of an element.
-* `IntervalAlgebra.toSetRelHom`: reading as relations, as a bounded lattice homomorphism.
+* `IntervalAlgebra.toSetRelHom`, `IntervalAlgebra.toSetRelEmbedding`: reading as relations, as a
+  bounded lattice homomorphism and, given four points, as an order embedding.
 * `IntervalAlgebra.scheme`: the partition scheme of the intervals of a linear order.
-* `IntervalAlgebra.dual`: an element on reversed time.
 * `IntervalAlgebra.precedes`, `IntervalAlgebra.le`, `IntervalAlgebra.overlaps`,
   `IntervalAlgebra.nonfinalSubinterval`: precedence, containment, overlap and the relation of a
   nonfinal subinterval, among the named elements.
@@ -59,19 +61,23 @@ endpoints.
 
 * [allen-1983]
 * [vilain-kautz-1986]
+* [ligozat-1991]
 * [ligozat-renz-2004]
 -/
 
 @[expose] public section
 
-/-- An element of the interval algebra is a set of Allen relations, the ways in which one interval
-may stand to another. -/
-def IntervalAlgebra : Type := Finset Allen.Relation
+/-- An element of the interval algebra is a set of relations, the ways in which one interval may
+stand to another. -/
+def IntervalAlgebra : Type := Finset NonemptyInterval.Relation
 deriving DecidableEq, BooleanAlgebra, Membership, Singleton, Insert
 
 namespace IntervalAlgebra
 
-open SetRel Allen
+open SetRel
+open NonemptyInterval (Relation relation relation_map exists_relation_eq inv_relation
+  position_relation)
+open NonemptyInterval.Comparisons (ofEndpoints)
 
 variable {C D : IntervalAlgebra} {r : Relation}
 
@@ -182,6 +188,14 @@ theorem forall_toSetRel_subset_iff :
   ⟨fun h ↦ (toSetRel_subset_toSetRel_iff (RelEmbedding.refl _)).1 (h (Fin 4)),
     fun h _ _ ↦ toSetRel_mono h⟩
 
+/-- On an order with four points, reading elements as relations is an order embedding. -/
+def toSetRelEmbedding (f : Fin 4 ↪o T) :
+    IntervalAlgebra ↪o SetRel (NonemptyInterval T) (NonemptyInterval T) :=
+  .ofMapLEIff toSetRel fun _ _ ↦ toSetRel_subset_toSetRel_iff f
+
+@[simp] theorem coe_toSetRelEmbedding (f : Fin 4 ↪o T) : ⇑(toSetRelEmbedding f) = toSetRel :=
+  rfl
+
 theorem toSetRel_injective (f : Fin 4 ↪o T) :
     Function.Injective (toSetRel : IntervalAlgebra → SetRel (NonemptyInterval T) _) :=
   fun _ _ h ↦ le_antisymm ((toSetRel_subset_toSetRel_iff f).1 h.subset)
@@ -192,13 +206,13 @@ end LinearOrder
 /-! ### The partition scheme of intervals -/
 
 /-- The partition scheme of the intervals of a linear order: two intervals stand in one of the
-relations of Allen. -/
+twenty-six relations. -/
 def scheme (T : Type*) [LinearOrder T] : PartitionScheme (NonemptyInterval T) Relation where
   index p := relation p.snd p.fst
-  inv := Relation.inv
+  inv r := r⁻¹
   index_swap _ := (inv_relation _ _).symm
 
-/-- The relation of an element is the relation of its Allen relations in the scheme. -/
+/-- The relation of an element is the relation of its members in the scheme. -/
 theorem toSetRel_eq_rel {T : Type*} [LinearOrder T] (C : IntervalAlgebra) :
     (toSetRel C : SetRel (NonemptyInterval T) _) = (scheme T).rel {r | r ∈ C} := rfl
 
@@ -206,9 +220,9 @@ theorem toSetRel_eq_rel {T : Type*} [LinearOrder T] (C : IntervalAlgebra) :
 
 /-- The converse reads each relation from the second interval to the first. -/
 instance : Inv IntervalAlgebra :=
-  ⟨fun C ↦ Finset.map (Function.Involutive.toPerm _ Relation.inv_inv).toEmbedding C⟩
+  ⟨fun C ↦ Finset.map (Equiv.inv Relation).toEmbedding C⟩
 
-@[simp] theorem mem_inv : r ∈ C⁻¹ ↔ r.inv ∈ C := Finset.mem_map_equiv
+@[simp] theorem mem_inv : r ∈ C⁻¹ ↔ r⁻¹ ∈ C := Finset.mem_map_equiv
 
 instance : InvolutiveInv IntervalAlgebra where
   inv_inv C := by
@@ -218,23 +232,6 @@ instance : InvolutiveInv IntervalAlgebra where
 theorem toSetRel_inv {T : Type*} [LinearOrder T] (C : IntervalAlgebra) :
     (toSetRel C⁻¹ : SetRel (NonemptyInterval T) _) = (toSetRel C).inv := by
   ext ⟨i, j⟩
-  simp
-
-/-! ### Reversed time -/
-
-/-- The element on reversed time. -/
-def dual (C : IntervalAlgebra) : IntervalAlgebra :=
-  Finset.map (Function.Involutive.toPerm _ Relation.dual_dual).toEmbedding C
-
-@[simp] theorem mem_dual {C : IntervalAlgebra} {r : Relation} : r ∈ dual C ↔ r.dual ∈ C :=
-  Finset.mem_map_equiv
-
-@[simp] theorem dual_dual (C : IntervalAlgebra) : dual (dual C) = C := by
-  ext r; simp
-
-/-- Two intervals stand in an element on reversed time exactly when they stand in its dual. -/
-theorem mem_toSetRel_dual {T : Type*} [LinearOrder T] {i j : NonemptyInterval T} :
-    (j.dual, i.dual) ∈ toSetRel C ↔ (j, i) ∈ toSetRel (dual C) := by
   simp
 
 /-! ### Named elements -/
@@ -259,10 +256,6 @@ def lt : IntervalAlgebra := le ⊓ ofPred fun r ↦ r.fstFst = .gt ∨ r.sndSnd 
 @[irreducible]
 def overlaps : IntervalAlgebra := ofPred fun r ↦ r.fstSnd ≠ .gt ∧ r.sndFst ≠ .lt
 
-/-- The first interval starts within the second. -/
-@[irreducible]
-def startsWithin : IntervalAlgebra := ofPred fun r ↦ r.fstFst ≠ .lt ∧ r.fstSnd ≠ .gt
-
 /-- The first interval lies within the second and ends with it. -/
 @[irreducible]
 def finalSubinterval : IntervalAlgebra := ofPred fun r ↦ r.fstFst ≠ .lt ∧ r.sndSnd = .eq
@@ -272,32 +265,9 @@ def finalSubinterval : IntervalAlgebra := ofPred fun r ↦ r.fstFst ≠ .lt ∧ 
 def nonfinalSubinterval : IntervalAlgebra :=
   ofPred fun r ↦ r.fstFst ≠ .lt ∧ r.sndSnd = .lt
 
-/-- The first interval starts no earlier than the second: no part of it precedes the second. -/
-@[irreducible]
-def startsNoEarlier : IntervalAlgebra := ofPred (·.fstFst ≠ .lt)
-
 /-- The first interval ends no later than the second: no part of it follows the second. -/
 @[irreducible]
 def endsNoLater : IntervalAlgebra := ofPred (·.sndSnd ≠ .gt)
-
-/-- Containment is starting no earlier and ending no later. -/
-theorem le_eq_startsNoEarlier_inf_endsNoLater : le = startsNoEarlier ⊓ endsNoLater := by
-  ext r; simp [le, startsNoEarlier, endsNoLater]
-
-/-- Ending no later is starting no earlier on reversed time. -/
-theorem dual_startsNoEarlier : dual startsNoEarlier = endsNoLater := by
-  ext r; simp [startsNoEarlier, endsNoLater, Relation.dual, Comparisons.dual]
-
-theorem dual_endsNoLater : dual endsNoLater = startsNoEarlier := by
-  ext r; simp [startsNoEarlier, endsNoLater, Relation.dual, Comparisons.dual]
-
-/-- Containment is the same on reversed time. -/
-theorem dual_le : dual le = le := by
-  ext r; simp [le, Relation.dual, Comparisons.dual, and_comm]
-
-/-- Precedence on reversed time is its converse. -/
-theorem dual_precedes : dual precedes = precedes⁻¹ := by
-  ext r; simp [precedes, Relation.dual, Comparisons.dual, Relation.inv, Comparisons.swap]
 
 theorem finalSubinterval_le_endsNoLater : finalSubinterval ≤ endsNoLater := fun r hr ↦ by
   rw [finalSubinterval, mem_ofPred] at hr
@@ -336,11 +306,6 @@ variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
   rw [NonemptyInterval.lt_def, ← relation_mem_le, lt, mem_inf, mem_ofPred]
   simp [relation, ofEndpoints, compare_gt_iff_gt, compare_lt_iff_lt]
 
-@[simp] theorem relation_mem_startsNoEarlier :
-    relation i j ∈ startsNoEarlier ↔ j.fst ≤ i.fst := by
-  rw [startsNoEarlier, mem_ofPred]
-  simp [relation, ofEndpoints, compare_ge_iff_ge]
-
 @[simp] theorem relation_mem_endsNoLater : relation i j ∈ endsNoLater ↔ i.snd ≤ j.snd := by
   rw [endsNoLater, mem_ofPred]
   simp [relation, ofEndpoints, compare_le_iff_le]
@@ -348,10 +313,6 @@ variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 @[simp] theorem relation_mem_overlaps : relation i j ∈ overlaps ↔ i.Overlaps j := by
   rw [overlaps, mem_ofPred]
   simp [relation, ofEndpoints, NonemptyInterval.Overlaps, compare_le_iff_le, compare_ge_iff_ge]
-
-@[simp] theorem relation_mem_startsWithin : relation i j ∈ startsWithin ↔ i.fst ∈ j := by
-  rw [startsWithin, mem_ofPred]
-  simp [relation, ofEndpoints, NonemptyInterval.mem_def, compare_le_iff_le, compare_ge_iff_ge]
 
 @[simp] theorem relation_mem_finalSubinterval :
     relation i j ∈ finalSubinterval ↔ i.FinalSubinterval j := by

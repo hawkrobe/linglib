@@ -4,25 +4,33 @@ public import Mathlib.Order.Hom.WithTopBot
 public import Mathlib.Order.Interval.Basic
 
 /-!
-# Relations between intervals
+# Precedence, overlap and subintervals
 
-This file defines the relations between two nonempty intervals of an ordered type that mathlib's
-`NonemptyInterval` API leaves implicit, and their counterparts on `Interval`, the intervals with
-a null element. Two intervals [overlap](##NonemptyInterval.Overlaps) when neither lies strictly
-beyond the other, and `i₁` [precedes](##NonemptyInterval.Precedes) `i₂` when it ends strictly
-before `i₂` starts. An interval lies [during](##NonemptyInterval.During) another when it is
-strictly inside it on both sides, a [final subinterval](##NonemptyInterval.FinalSubinterval) ends
-with the interval containing it, and a [nonfinal](##NonemptyInterval.NonfinalSubinterval) one
-ends before it, so that the longer interval extends beyond it into the future. A
-[point](##NonemptyInterval.IsPoint) is an interval with a single element. In a linear order two
-intervals overlap exactly when
-[neither precedes the other](##NonemptyInterval.overlaps_iff_not_precedes), so their
-[position](##NonemptyInterval.position) is one of three.
+This file defines relations between two nonempty intervals of an ordered type that mathlib's
+`NonemptyInterval` API leaves implicit. Two intervals overlap when neither lies strictly beyond the
+other, and one precedes another when it ends strictly before the other starts. An interval lies
+during another when it is strictly inside it on both sides; a final subinterval ends with the
+interval containing it, and a nonfinal one ends before it, so that the longer interval extends
+beyond it into the future. A point is an interval with a single element. In a linear order two
+intervals overlap exactly when neither precedes the other, so the position of one relative to
+the other is one of three.
 
 Containment, the subinterval order and point intervals are mathlib's own (`t ∈ i`, `i₁ ≤ i₂`,
-`pure t`), and strict containment [unfolds](##NonemptyInterval.lt_def) to the endpoints. On
-`Interval α`, where `≤` is inclusion and `⊓` intersection, [precedence](##Interval.Precedes) is
-stated pointwise, and a left endpoint is `IsLeast` of the coerced set.
+`pure t`), and strict containment unfolds to the endpoints. On `Interval α`, where `≤` is
+inclusion and `⊓` intersection, a left endpoint is the least element of the coerced set.
+
+## Main definitions
+
+* `NonemptyInterval.Overlaps`, `NonemptyInterval.Precedes`: overlap and precedence.
+* `NonemptyInterval.During`, `NonemptyInterval.FinalSubinterval`,
+  `NonemptyInterval.NonfinalSubinterval`: refinements of containment.
+* `NonemptyInterval.IsPoint`: an interval with a single element.
+* `NonemptyInterval.position`: the position of one interval relative to another.
+
+## Main results
+
+* `NonemptyInterval.overlaps_iff_not_precedes`: in a linear order two intervals overlap exactly
+  when neither precedes the other.
 
 ## Implementation notes
 
@@ -274,10 +282,6 @@ section PartialOrder
 
 variable {α : Type*} [PartialOrder α] {s t : Interval α} {i j : NonemptyInterval α} {a b x : α}
 
-/-- `s` precedes `t` when every element of `s` is below every element of `t`, Allen's *before*
-stated pointwise, vacuously so at the null interval. -/
-def Precedes (s t : Interval α) : Prop := ∀ ⦃x⦄, x ∈ s → ∀ ⦃y⦄, y ∈ t → x < y
-
 @[simp] theorem notMem_bot : x ∉ (⊥ : Interval α) := by
   simp [← SetLike.mem_coe]
 
@@ -298,12 +302,6 @@ theorem coe_le_iff : (↑i : Interval α) ≤ s ↔ i.fst ∈ s ∧ i.snd ∈ s 
 theorem isLeast_coe_fst : IsLeast (↑(↑i : Interval α) : Set α) i.fst :=
   ⟨NonemptyInterval.mem_def.2 ⟨le_rfl, i.fst_le_snd⟩,
     fun _ hx ↦ (NonemptyInterval.mem_def.1 hx).1⟩
-
-theorem precedes_coe_coe : (↑i : Interval α).Precedes ↑j ↔ i.Precedes j :=
-  ⟨fun h ↦ h (NonemptyInterval.mem_def.2 ⟨i.fst_le_snd, le_rfl⟩)
-      (NonemptyInterval.mem_def.2 ⟨le_rfl, j.fst_le_snd⟩),
-    fun h _ hx _ hy ↦ (NonemptyInterval.mem_def.1 hx).2.trans_lt
-      (h.trans_le (NonemptyInterval.mem_def.1 hy).1)⟩
 
 end PartialOrder
 

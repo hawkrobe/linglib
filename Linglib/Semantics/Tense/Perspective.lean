@@ -89,12 +89,12 @@ theorem exists_restricted_iff [DenselyOrdered T] [Nontrivial T] :
       ⟨r, hr, by simpa using hle⟩), hth⟩, fun ⟨_, htA, htB⟩ ↦ ?_⟩
   obtain ⟨i, j, k, hle, hA, rfl⟩ := IntervalAlgebra.mem_mul.1 htA
   obtain ⟨f⟩ := Order.embedding_from_countable_to_dense (α := Fin 6) (β := T)
-  have hji : Allen.relation j i ∈ IntervalAlgebra.le := by simpa using hle
+  have hji : j.relation i ∈ IntervalAlgebra.le := by simpa using hle
   refine ⟨k.map f.toOrderHom, j.map f.toOrderHom, i.map f.toOrderHom, ?_, ?_, ?_⟩
-  · rwa [IntervalAlgebra.mem_toSetRel, Allen.relation_map]
-  · rw [← IntervalAlgebra.relation_mem_le, Allen.relation_map]
+  · rwa [IntervalAlgebra.mem_toSetRel, NonemptyInterval.relation_map]
+  · rw [← IntervalAlgebra.relation_mem_le, NonemptyInterval.relation_map]
     exact hji
-  · rwa [IntervalAlgebra.mem_toSetRel, Allen.relation_map]
+  · rwa [IntervalAlgebra.mem_toSetRel, NonemptyInterval.relation_map]
 
 /-- A time containing a reference that overlaps the perspective cannot stand to it in positions
 that exclude overlap, the ⌜then⌝-present clash. -/

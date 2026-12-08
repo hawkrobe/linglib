@@ -136,15 +136,15 @@ def AspectHead.cell : AspectHead → IntervalAlgebra
   | .perfect => IntervalAlgebra.precedes
 
 @[simp] theorem AspectHead.relation_mem_cell_imperfective {r s : NonemptyInterval T} :
-    Allen.relation s r ∈ AspectHead.imperfective.cell ↔ r ≤ s := by
+    s.relation r ∈ AspectHead.imperfective.cell ↔ r ≤ s := by
   simp [cell]
 
 @[simp] theorem AspectHead.relation_mem_cell_perfective {r s : NonemptyInterval T} :
-    Allen.relation s r ∈ AspectHead.perfective.cell ↔ s ≤ r := by
+    s.relation r ∈ AspectHead.perfective.cell ↔ s ≤ r := by
   simp [cell]
 
 @[simp] theorem AspectHead.relation_mem_cell_perfect {r s : NonemptyInterval T} :
-    Allen.relation s r ∈ AspectHead.perfect.cell ↔ s.Precedes r := by
+    s.relation r ∈ AspectHead.perfect.cell ↔ s.Precedes r := by
   simp [cell]
 
 /-- Against the library's viewpoints, the perfects and the perfectives coincide, and the
@@ -162,7 +162,7 @@ def AspectHead.denote (a : AspectHead) (τ : E → NonemptyInterval T) (P : E �
   ◇[IntervalAlgebra.toSetRel a.cell] (Event.runTimes τ P)
 
 theorem AspectHead.denote_iff {a : AspectHead} {P : E → Prop} {r : NonemptyInterval T} :
-    a.denote τ P r ↔ ∃ e, Allen.relation (τ e) r ∈ a.cell ∧ P e := by
+    a.denote τ P r ↔ ∃ e, (τ e).relation r ∈ a.cell ∧ P e := by
   simp [denote, Event.diamond_runTimes_iff]
 
 theorem denote_imperfective (P : E → Prop) :
@@ -180,7 +180,7 @@ theorem perfect_viewpointType (P : E → Prop) :
 variable (T) in
 /-- An anterior aspect places the event time before the reference time. -/
 def AspectHead.IsAnterior (a : AspectHead) : Prop :=
-  ∀ r s : NonemptyInterval T, Allen.relation s r ∈ a.cell → s.Precedes r
+  ∀ r s : NonemptyInterval T, s.relation r ∈ a.cell → s.Precedes r
 
 /-- Only the perfect is anterior, since the imperfective and the perfective relate a time to
 itself. -/

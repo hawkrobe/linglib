@@ -66,19 +66,20 @@ section
 variable {T : Type*} [LinearOrder T] {i j : NonemptyInterval T}
 
 @[simp] theorem relation_mem_cotemporaneous :
-    Allen.relation i j ∈ cotemporaneous ↔ i.fst < j.fst ∧ j.fst < i.snd := by
+    i.relation j ∈ cotemporaneous ↔ i.fst < j.fst ∧ j.fst < i.snd := by
   rw [cotemporaneous, IntervalAlgebra.mem_ofPred]
-  simp [Allen.relation, Allen.ofEndpoints, compare_lt_iff_lt, compare_gt_iff_gt]
+  simp [NonemptyInterval.relation, NonemptyInterval.Comparisons.ofEndpoints, compare_lt_iff_lt,
+    compare_gt_iff_gt]
 
 @[simp] theorem relation_mem_immediateSequence :
-    Allen.relation i j ∈ immediateSequence ↔ i.snd = j.fst := by
+    i.relation j ∈ immediateSequence ↔ i.snd = j.fst := by
   rw [immediateSequence, IntervalAlgebra.mem_ofPred]
-  simp [Allen.relation, Allen.ofEndpoints]
+  simp [NonemptyInterval.relation, NonemptyInterval.Comparisons.ofEndpoints]
 
 @[simp] theorem relation_mem_asSoonAs :
-    Allen.relation i j ∈ asSoonAs ↔ i.fst < j.fst ∧ j.fst ≤ i.snd ∧ i.snd < j.snd := by
+    i.relation j ∈ asSoonAs ↔ i.fst < j.fst ∧ j.fst ≤ i.snd ∧ i.snd < j.snd := by
   rw [asSoonAs, IntervalAlgebra.mem_ofPred]
-  simp [Allen.relation, Allen.ofEndpoints, compare_lt_iff_lt]
+  simp [NonemptyInterval.relation, NonemptyInterval.Comparisons.ofEndpoints, compare_lt_iff_lt]
 
 end
 
@@ -99,7 +100,7 @@ theorem complex_marker {m : MedialMarker} (h : 1 < m.morphs.length) :
   decide +revert
 
 theorem complex_marker_timing {T : Type*} [LinearOrder T] {i j : NonemptyInterval T} :
-    Allen.relation i j ∈ timing taykeb ↔ i.fst < j.fst ∧ j.fst < i.snd ∧ i.snd < j.snd := by
+    i.relation j ∈ timing taykeb ↔ i.fst < j.fst ∧ j.fst < i.snd ∧ i.snd < j.snd := by
   simp only [timing, IntervalAlgebra.mem_inf, relation_mem_cotemporaneous, relation_mem_asSoonAs]
   exact ⟨fun ⟨⟨h₁, h₂⟩, _, _, h₃⟩ ↦ ⟨h₁, h₂, h₃⟩, fun ⟨h₁, h₂, h₃⟩ ↦ ⟨⟨h₁, h₂⟩, h₁, h₂.le, h₃⟩⟩
 
