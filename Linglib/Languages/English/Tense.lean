@@ -34,9 +34,9 @@ The grammar's gerund-participle is the present participle of `Tense.Form.Nonfini
 of the auxiliaries is not stipulated on forms: an auxiliary governs a verb in the form it
 determines when it comes before that verb in the sequence. The position of a tense auxiliary,
 the form it determines and its own nonfinite forms are those of the perfect and the progressive
-in `English.Auxiliaries.sequence`. The finite verb agrees with the subject, *have* and *be* by their
-agreement targets in `English.Auxiliaries` and a lexical verb by `English.Auxiliaries.presentForm`
-in the present.
+in `English.Auxiliaries.sequence`, and so are its finite forms, read from their paradigms at
+the subject's person and number. A lexical verb agrees by `English.Auxiliaries.presentForm` in
+the present.
 
 ## References
 
@@ -108,6 +108,25 @@ end TenseVerb
 @[simp] theorem form?_progressive_pastParticiple :
     progressive.form? .pastParticiple = some "been" := by decide
 
+/-- The agreement features of a subject in the cell `c`. -/
+def features (c : Cell) : Agreement.Features := .personNumber (c .person) (c .number)
+
+@[simp] theorem finite?_perfect_pres (c : Cell) :
+    perfect.finite? (.finite .Pres) (features c) = some (havePresent.form c) :=
+  realize_paradigm _ _ _
+
+@[simp] theorem finite?_perfect_past (c : Cell) :
+    perfect.finite? (.finite .Past) (features c) = some had.form :=
+  realize_paradigm _ _ _
+
+@[simp] theorem finite?_progressive_pres (c : Cell) :
+    progressive.finite? (.finite .Pres) (features c) = some (bePresent.form c) :=
+  realize_paradigm _ _ _
+
+@[simp] theorem finite?_progressive_past (c : Cell) :
+    progressive.finite? (.finite .Past) (features c) = some (bePreterite.form c) :=
+  realize_paradigm _ _ _
+
 /-- English builds the tense forms of a verb for a subject in the cell `c`. A lexical verb has
 all its nonfinite forms; progressive *be* has the plain form *be* and the past participle
 *been*; and perfect *have* has *have* and *having* but no past participle
@@ -120,10 +139,10 @@ def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
     | .lexical v, .present =>
       some (presentForm (v.realize .thirdSg) (v.realize .plainPresent) (c .person) (c .number))
     | .lexical v, .past => some (v.realize .past)
-    | .have, .present => some (havePresent.form c)
-    | .have, .past => some had.form
-    | .be, .present => some (bePresent.form c)
-    | .be, .past => some (bePreterite.form c)
+    | .have, .present => perfect.finite? (.finite .Pres) (features c)
+    | .have, .past => perfect.finite? (.finite .Past) (features c)
+    | .be, .present => progressive.finite? (.finite .Pres) (features c)
+    | .be, .past => progressive.finite? (.finite .Past) (features c)
     | _, .future => none
   nonfinite
     | .lexical v, .infinitive => some (v.realize .base)
@@ -133,6 +152,10 @@ def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
     | .be, n => progressive.form? n
   auxiliary u n :=
     [TenseVerb.have, .be].find? fun a ↦ a.complementForm = some n ∧ a.position < u.position
+
+theorem isSome_finite (c : Cell) (u : TenseVerb) {t : _root_.Tense} (ht : t ≠ .future) :
+    ((periphrasis c).finite u t).isSome := by
+  cases u <;> cases t <;> first | exact absurd rfl ht | simp [periphrasis]
 
 /-- The tense forms are the present and the preterite of the forms with neither, either or both
 of the tense auxiliaries in their fixed order. -/
@@ -202,7 +225,12 @@ theorem Verb.tenseForm_isSome_iff (v : Verbs.Verb) (c : Auxiliaries.Cell) (f : T
     rintro ⟨ht, hns⟩
     obtain rfl | rfl | rfl | rfl : ns = [] ∨ ns = [.pastParticiple] ∨ ns = [.presentParticiple] ∨
         ns = [.pastParticiple, .presentParticiple] := by simpa [List.sublists] using hns
-    all_goals cases t <;> first | rfl | exact absurd rfl ht
+    all_goals
+      simp only [Verb.tenseForm, Option.isSome_map, Tense.Periphrasis.realize]
+      first
+        | exact Option.isSome_map.trans (isSome_finite c (.lexical v) ht)
+        | exact Option.isSome_map.trans (isSome_finite c .have ht)
+        | exact Option.isSome_map.trans (isSome_finite c .be ht)
 
 /-- The forms of *build*: the finite verb agrees with the subject, the perfect progressive is a
 form, and the progressive of the perfect, the perfect of the perfect and the *will* future are

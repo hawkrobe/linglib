@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
+public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
 public import Linglib.Syntax.Category.Verb.Basic
 public import Linglib.Syntax.Category.Complementizer.Basic
@@ -297,11 +298,14 @@ def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm S
   | .have => Agreement.Features.personNumberCells.zip
     ["avrei", "avresti", "avrebbe", "avremmo", "avreste", "avrebbero"]
 
-/-- The finite tokens of an auxiliary of the perfect, in the present indicative and the present
-conditional, one in each person and number. -/
-def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
-  (auxiliaryPresent a).finiteWords .AUX .Ind .Pres ++
-    (auxiliaryConditional a).finiteWords .AUX .Cnd .Pres
+/-- The perfect with *essere* or *avere*: the auxiliary in the present indicative or the present
+conditional determines the past participle, and has the infinitive of the analytic infinitive,
+*avere* or *essere* with the past participle ([maiden-robustelli-2007] §17.22). -/
+def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
+  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a),
+    (.finite .Pres (some .Cnd), auxiliaryConditional a)]
+  others := [⟨(auxiliary a).form, .of (verbForm := some .Inf)⟩]
+  determines := .pastParticiple
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,
 indefinite personal and passive uses ([maiden-robustelli-2007] §14.20). -/
@@ -505,7 +509,7 @@ example :
 example : venire.participleWords.map (·.form) = ["venuto", "venuta", "venuti", "venute"] := by
   decide
 
-example : (auxiliaryWords .be).filterMap
+example : (perfect .be).words.filterMap
     (fun w ↦ if w.form = "sono" then some (w.features .person, w.features .number) else none) =
       [(some .first, some .singular), (some .third, some .plural)] := by
   decide

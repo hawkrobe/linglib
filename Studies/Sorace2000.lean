@@ -48,7 +48,10 @@ A directional phrase moves Dutch and German verbs of motion to *be* and leaves F
 
 An example marks its auxiliary and its participle, each with the lexeme it is a form of. The
 auxiliary is the one whose finite form, in the paradigm of the language file, is printed at the
-marked word, and the verb is read through the typed readers of `Examples.Example`. A verb with
+marked word, and the verb is read through the typed readers of `Examples.Example`. In every
+example the auxiliary is a finite form of the perfect of its language file and the participle is
+in the form that perfect determines (`isSequence_perfect`), which holds of the unacceptable
+examples too, as the choice of the auxiliary is by the verb and not by the forms. A verb with
 an entry in its language's language file is mapped to it. Where the paper accepts an auxiliary
 that the language file's entry does not record for the verb, the verb is at neither end of the
 hierarchy
@@ -140,12 +143,15 @@ def auxiliary? : Lexeme → Option PerfectAuxiliary
 
 end Examples.Lexeme
 
+/-- The perfect of a language with an auxiliary, as its language file has it. -/
+def Language.perfect : Language → PerfectAuxiliary → Auxiliary.Construction
+  | .italian => Italian.Verbs.perfect
+  | .french => French.Verbs.perfect
+  | .dutch => Dutch.Verbs.perfect
+  | .german => German.Verbs.perfect
+
 /-- The finite tokens of a perfect auxiliary that the language file of a language records. -/
-def Language.auxiliaryWords : Language → PerfectAuxiliary → List Word
-  | .italian => Italian.Verbs.auxiliaryWords
-  | .french => French.Verbs.auxiliaryWords
-  | .dutch => Dutch.Verbs.auxiliaryWords
-  | .german => German.Verbs.auxiliaryWords
+def Language.auxiliaryWords (l : Language) (a : PerfectAuxiliary) : List Word := (l.perfect a).words
 
 /-- The finite forms of the perfect auxiliaries of a language, each with its auxiliary. -/
 def Language.auxiliaryForms (l : Language) : List (String × PerfectAuxiliary) :=
@@ -405,6 +411,24 @@ theorem be_agreement (l : Language) : ∀ x : Example, x.In l → x.auxiliary? =
         ∃ p ∈ x.printedAt .participle v.participleWords,
           Compat a.agreement.index p.agreement.index := by
   revert l; decide +kernel
+
+open Auxiliary.Construction (IsSequence) in
+-- the auxiliary is a finite form of the perfect auxiliary, and the participle is in the form it
+-- determines
+theorem isSequence_perfect (l : Language) : ∀ x : Example, x.In l → ∀ a ∈ x.auxiliary?,
+    ∀ s ∈ x.datum.spans, Examples.label? s = some .auxiliary →
+      ∃ w ∈ (l.perfect a).forms, Gloss.tokens w.form = (s.words x.datum).map (·.wordform) ∧
+        ∀ v ∈ x.verb?, v.entry?.isSome → ∃ p ∈ x.printedAt .participle v.participleWords,
+          IsSequence [l.perfect a] [w] p.features.nonfinite := by
+  revert l; decide +kernel
+
+open Auxiliary.Construction (IsSequence) in
+-- a form of a perfect auxiliary is a sequence only when finite and before a past participle:
+-- not before an infinitive, and not in its own infinitive
+theorem isSequence_perfect_iff (l : Language) (a : PerfectAuxiliary) :
+    ∀ w ∈ (l.perfect a).forms, ∀ m, IsSequence [l.perfect a] [w] m ↔
+      w.features.nonfinite = none ∧ m = some .pastParticiple := by
+  rintro w hw (_ | _ | _ | _) <;> revert w <;> cases a <;> revert l <;> decide +kernel
 
 -- each entry's basic frame, the first, has no complement
 theorem entry?_intransitive : ∀ l : Examples.Lexeme, ∀ v ∈ l.entry?,

@@ -196,7 +196,7 @@ theorem am_gap : negative am = none := by decide
 
 /-- The contracted negatives whose form is not the auxiliary with *-n't* suffixed: *won't*,
 *can't*, *shan't*, *don't* and *mustn't*. -/
-def irregularNegatives : List Auxiliary := [wont, cant, shant, dont, mustnt]
+def irregularNegatives : List Auxiliary.Form := [wont, cant, shant, dont, mustnt]
 
 theorem irregular_are_negatives : ∀ a ∈ irregularNegatives, a ∈ negatives := by decide
 

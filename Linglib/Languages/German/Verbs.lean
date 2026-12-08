@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.Inflection.Paradigm.Agreement
+public import Linglib.Syntax.Category.Auxiliary.Basic
 public import Linglib.Languages.German.Case
 public import Linglib.Languages.German.Conjugation
 public import Linglib.Syntax.Category.Verb.Basic
@@ -477,10 +478,22 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
   | .have => Agreement.Features.personNumberCells.zip
     ["habe", "hast", "hat", "haben", "habt", "haben"]
 
-/-- The finite tokens of an auxiliary of the perfect in the present indicative, one in each
-person and number. -/
-def auxiliaryWords (a : _root_.Verb.PerfectAuxiliary) : List Word :=
-  (auxiliaryPresent a).finiteWords .AUX .Ind .Pres
+/-- The stems of the auxiliaries of the perfect, *sein* with the present participle *seiend*, the
+third person singular of the present read from the paradigm. -/
+def auxiliaryStem (a : _root_.Verb.PerfectAuxiliary) : Stem :=
+  let third := ((auxiliaryPresent a).realize (.personNumber .third .singular)).get
+    (by cases a <;> decide)
+  match a with
+  | .be => { strong "sein" third "war" "gewesen" with presentParticiple := "seiend" }
+  | .have => strong "haben" third "hatte" "gehabt"
+
+/-- The perfect with *sein* or *haben*: the auxiliary in the present indicative determines the
+past participle, and has the infinitive of the perfect infinitive, *gesehen haben* and
+*angekommen sein* ([durrell-2011] §13.1.2). -/
+def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
+  finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
+  others := [⟨(auxiliaryStem a).infinitive, .of (verbForm := some .Inf)⟩]
+  determines := .pastParticiple
 
 /-! ### Roles from case
 

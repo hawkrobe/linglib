@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Languages.German.Modals
 public import Linglib.Languages.German.Verbs
 public import Linglib.Syntax.Category.Verb.Tense
 public import Linglib.Syntax.Category.Verb.AuxiliarySelection
@@ -59,6 +60,20 @@ change of state is read off the entry's aspect, telic or along a scale. The comp
 and *werden* that take *sein* with an accusative object (*die Strecke abgegangen*) are exceptions
 the rule does not cover.
 
+The third person singular present of *haben* and *sein* is read from their present paradigms,
+and their stems give the infinitive of the perfect auxiliary in `German.Verbs.perfect`. The
+position of a tense auxiliary is not read from an order of auxiliaries as in English: which verb
+governs which is a function of the governed verb and its form, since the auxiliary of the
+perfect is chosen by the verb.
+
+## TODO
+
+The perfect of a modal verb with an infinitive has the modal in the infinitive, not the past
+participle, *Ich habe es machen müssen* (§12.2.2c). An auxiliary here determines one form
+whatever verb follows, so that this perfect is not a sequence of `German.Verbs.perfect` and
+`German.Modals.modal`, and the two orders of modal and perfect, *muss gekommen sein* and *hat
+kommen müssen*, are not sublists of one order.
+
 ## References
 
 * [durrell-2011]
@@ -78,12 +93,11 @@ structure PrincipalParts extends Conjugation.Stem where
   deriving DecidableEq, Repr
 
 /-- The auxiliary *haben* forms the perfect of most verbs, and its own. -/
-def haben : PrincipalParts := ⟨Conjugation.strong "haben" "hat" "hatte" "gehabt", .have⟩
+def haben : PrincipalParts := ⟨Verbs.auxiliaryStem .have, .have⟩
 
 /-- The auxiliary *sein* forms the perfect of intransitive verbs of motion and change of state,
 and its own. Its present participle is *seiend*. -/
-def sein : PrincipalParts :=
-  ⟨{ Conjugation.strong "sein" "ist" "war" "gewesen" with presentParticiple := "seiend" }, .be⟩
+def sein : PrincipalParts := ⟨Verbs.auxiliaryStem .be, .be⟩
 
 /-- The auxiliary *werden* forms the future with the infinitive. -/
 def werden : PrincipalParts := ⟨Conjugation.strong "werden" "wird" "wurde" "geworden", .be⟩
@@ -264,5 +278,16 @@ example :
       rennen.principalParts.tenseForm (Tense.Form.future.under .infinitive) = none ∧
       rennen.principalParts.tenseForm Tense.Form.doublePerfect.perfect = none := by
   decide
+
+open Modals Auxiliary.Construction in
+/-- A modal verb takes the perfect infinitive, *sollte angekommen sein*, and another modal verb,
+*sollte spielen können*; the infinitive of the perfect auxiliary does not begin a sequence. -/
+example :
+    (∀ a, ∀ w ∈ (Verbs.perfect a).others,
+      IsSequence [modal, Verbs.perfect a] [↑sollte, w] (some .pastParticiple) ∧
+        ¬IsSequence [modal, Verbs.perfect a] [w] (some .pastParticiple)) ∧
+      IsSequence [modal, modal] [↑sollte, ↑koennen] (some .infinitive) := by
+  refine ⟨fun a ↦ ?_, by decide⟩
+  cases a <;> decide
 
 end German

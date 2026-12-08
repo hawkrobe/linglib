@@ -4,6 +4,7 @@ public import Linglib.Core.Data.Setoid.Basic
 public import Linglib.Morphology.Inflection.Paradigm.Basic
 public import Mathlib.Order.Setoid.Partition
 public import Mathlib.Data.Set.Subsingleton
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Morphomes: syncretism classes with no natural characterization
@@ -46,6 +47,8 @@ jargon, and "metasyncretism" does not appear in the book.
 * `Morphology.syncretismClass` — the class (fiber) of a given cell
 * `Morphology.formCells` — the cells a form realizes, the `Finset` face of the class
 * `Morphology.formCellsOf` — the cells a table with defective or overabundant cells gives a form
+* `Morphology.fibreInf` — the infimum of a function over the cells realized as a given cell is,
+  what the cells of a form share
 * `Morphology.IsMorphome` — a nontrivial syncretism class failing `Natural`
 * `Morphology.IsValueConjunction` — the cells agreeing with a witness on a set of features,
   [herce-2023]'s natural class
@@ -82,6 +85,27 @@ def formCellsOf [Fintype Cell] [DecidableEq F] (p : Cell → Finset F) (f : F) :
 @[simp] theorem mem_formCellsOf [Fintype Cell] [DecidableEq F] {p : Cell → Finset F} {f : F}
     {c : Cell} : c ∈ formCellsOf p f ↔ f ∈ p c := by
   simp [formCellsOf]
+
+section FibreInf
+
+variable {α : Type*} [SemilatticeInf α] [Fintype Cell] [DecidableEq F] {p : Cell → F}
+  {g : Cell → α} {c d : Cell} {a : α}
+
+/-- The infimum of `g` over the cells that `p` realizes as it does the cell `c`: what the cells
+of a form share, as the plural shared by the cells of English *are* with no person. -/
+def fibreInf (p : Cell → F) (g : Cell → α) (c : Cell) : α :=
+  (formCells p (p c)).inf' ⟨c, mem_formCells.2 rfl⟩ g
+
+theorem le_fibreInf_iff : a ≤ fibreInf p g c ↔ ∀ d, p d = p c → a ≤ g d := by
+  simp [fibreInf]
+
+theorem fibreInf_le : fibreInf p g c ≤ g c := le_fibreInf_iff.1 le_rfl c rfl
+
+/-- The infimum over the fibre depends on the cell only through its form. -/
+theorem fibreInf_congr (h : p c = p d) : fibreInf p g c = fibreInf p g d := by
+  simp only [fibreInf, h]
+
+end FibreInf
 
 theorem coe_formCells [Fintype Cell] [DecidableEq F] (p : Cell → F) (a : Cell) :
     (formCells p (p a) : Set Cell) = syncretismClass p a := by

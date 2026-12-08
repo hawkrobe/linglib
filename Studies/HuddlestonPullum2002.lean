@@ -55,7 +55,7 @@ open English English.Auxiliaries Auxiliary Auxiliary.Construction
 open Tense.Form (Nonfinite)
 
 /-- The forms of the auxiliary that a lexeme of the rows names. A lexical verb has none. -/
-def Examples.Lexeme.auxiliaryForms : Examples.Lexeme → List Auxiliary
+def Examples.Lexeme.auxiliaryForms : Examples.Lexeme → List Auxiliary.Form
   | .will => [↑Auxiliaries.will, ↑would]
   | .can => [↑Auxiliaries.can, ↑could]
   | .may => [↑Auxiliaries.may, ↑might]
@@ -86,7 +86,7 @@ variable (x : Examples.Example)
 
 /-- The entries that each auxiliary span of the example can be, in order: the forms of the
 lexeme the span names that are written as its word. -/
-def auxiliaries : List (List Auxiliary) :=
+def auxiliaries : List (List Auxiliary.Form) :=
   (x.datum.spans.filter (Examples.label? · = some .auxiliary)).map fun sp ↦
     ((Examples.lexeme? sp).elim [] (·.auxiliaryForms)).filter fun a ↦
       Gloss.tokens a.form = (sp.words x.datum).map (·.wordform)

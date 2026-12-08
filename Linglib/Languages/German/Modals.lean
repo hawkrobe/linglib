@@ -98,7 +98,9 @@ def sollte : ModalAuxiliary where
 def allModals : List ModalAuxiliary := [duerfen, koennen, moegen, muessen, sollen, wollen, sollte]
 
 /-- A modal verb determines the infinitive without *zu*. -/
-def modal : Auxiliary.Construction := ⟨allModals.map (↑), .infinitive⟩
+def modal : Auxiliary.Construction where
+  others := allModals.map (↑)
+  determines := .infinitive
 
 -- a modal verb has the form a modal verb determines, as *dürfen* in *müssten spielen dürfen*
 example : modal.CanPrecede modal := by decide
