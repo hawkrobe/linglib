@@ -125,25 +125,25 @@ possible relative to every other, as here, the two coincide. -/
 def SelectionFunction.selection (w : W) : Nonmonotonic.Selection W :=
   ⟨fun p ↦ {s.sel w p} ∩ p, fun _ ↦ Set.inter_subset_right⟩
 
-theorem SelectionFunction.selection_select : (s.selection w).select p = {s.sel w p} ∩ p := rfl
+theorem SelectionFunction.select_selection : (s.selection w).select p = {s.sel w p} ∩ p := rfl
 
-theorem SelectionFunction.selection_select_eq_singleton (hp : p.Nonempty) :
+theorem SelectionFunction.select_selection_of_nonempty (hp : p.Nonempty) :
     (s.selection w).select p = {s.sel w p} :=
   Set.inter_eq_left.2 (Set.singleton_subset_iff.2 (s.inclusion w p hp))
 
-theorem SelectionFunction.subsingleton_selection_select : ((s.selection w).select p).Subsingleton :=
+theorem SelectionFunction.subsingleton_select_selection : ((s.selection w).select p).Subsingleton :=
   Set.subsingleton_singleton.anti Set.inter_subset_left
 
-theorem SelectionFunction.selection_select_of_mem (hw : w ∈ p) :
+theorem SelectionFunction.select_selection_of_mem (hw : w ∈ p) :
     (s.selection w).select p = {w} := by
-  rw [s.selection_select, s.centering w p hw,
+  rw [s.select_selection, s.centering w p hw,
     Set.inter_eq_left.2 (Set.singleton_subset_iff.2 hw)]
 
 theorem mem_selectionImp_selection :
     w ∈ selectionImp s.selection p q ↔ (p.Nonempty → s.sel w p ∈ q) := by
   rcases p.eq_empty_or_nonempty with rfl | hp
-  · simp [SelectionFunction.selection_select]
-  · simp [s.selection_select_eq_singleton hp, hp]
+  · simp [SelectionFunction.select_selection]
+  · simp [s.select_selection_of_nonempty hp, hp]
 
 theorem mem_selectionImp_selection_of_nonempty (hp : p.Nonempty) :
     w ∈ selectionImp s.selection p q ↔ s.sel w p ∈ q :=
@@ -158,11 +158,11 @@ theorem selectionImp_selection_inter_self : selectionImp s.selection p q ∩ p =
 
 theorem selectionImp_selection_cem :
     w ∈ selectionImp s.selection p q ∨ w ∈ selectionImp s.selection p qᶜ :=
-  mem_ofDomain_or_compl s.subsingleton_selection_select
+  mem_ofDomain_or_compl s.subsingleton_select_selection
 
 theorem selectionImp_selection_or (h : w ∈ selectionImp s.selection p (q ∪ r)) :
     w ∈ selectionImp s.selection p q ∨ w ∈ selectionImp s.selection p r :=
-  mem_ofDomain_or s.subsingleton_selection_select h
+  mem_ofDomain_or s.subsingleton_select_selection h
 
 theorem selectionImp_selection_subset_materialImp :
     selectionImp s.selection p q ⊆ materialImp p q :=
@@ -263,24 +263,24 @@ namespace SelectionFunction
 
 variable {W : Type*} {s : SelectionFunction W} {w : W} {A B : Set W}
 
-theorem eq_empty_of_selection_select_subset_empty (h : (s.selection w).select A ⊆ ∅) : A = ∅ :=
+theorem eq_empty_of_select_selection_subset_empty (h : (s.selection w).select A ⊆ ∅) : A = ∅ :=
   Set.not_nonempty_iff_eq_empty.1 fun hA ↦ h ⟨rfl, s.inclusion w A hA⟩
 
-theorem IsCSO.selection_select_eq (hs : s.IsCSO) (h₁ : (s.selection w).select B ⊆ A)
+theorem IsCSO.select_selection_eq (hs : s.IsCSO) (h₁ : (s.selection w).select B ⊆ A)
     (h₂ : (s.selection w).select A ⊆ B) :
     (s.selection w).select A = (s.selection w).select B := by
   rcases A.eq_empty_or_nonempty with rfl | hA
-  · rw [Set.subset_empty_iff.1 h₁]; simp [selection_select]
+  · rw [Set.subset_empty_iff.1 h₁]; simp [select_selection]
   rcases B.eq_empty_or_nonempty with rfl | hB
-  · rw [Set.subset_empty_iff.1 h₂]; simp [selection_select]
-  rw [s.selection_select_eq_singleton hA, s.selection_select_eq_singleton hB] at *
+  · rw [Set.subset_empty_iff.1 h₂]; simp [select_selection]
+  rw [s.select_selection_of_nonempty hA, s.select_selection_of_nonempty hB] at *
   rw [hs w A B hA hB (h₁ rfl) (h₂ rfl)]
 
 /-- Under condition (4) the selection at a world is a rational choice. -/
 theorem IsCSO.isRational (hs : s.IsCSO) (w : W) :
     Nonmonotonic.IsRational fun A B ↦ (s.selection w).select A ⊆ B :=
-  (s.selection w).isRational_of_subsingleton (fun _ ↦ s.subsingleton_selection_select)
-    fun _ _ ↦ hs.selection_select_eq
+  (s.selection w).isRational_of_subsingleton (fun _ ↦ s.subsingleton_select_selection)
+    fun _ _ ↦ hs.select_selection_eq
 
 /-- Under condition (4), the ordering at `w` that the selection reveals on pairs: `v` comes at
 least as close as `u` when it is the world selected from `{v, u}`. -/
@@ -291,21 +291,21 @@ noncomputable abbrev IsCSO.linearOrder (hs : s.IsCSO) (w : W) : LinearOrder W :=
         ⟨rfl, s.inclusion w _ (Set.insert_nonempty _ _)⟩
       rcases s.inclusion w {v, u} (Set.insert_nonempty _ _) with h | h
       · rw [h] at hx
-        exact s.subsingleton_selection_select hx (Set.pair_comm u v ▸ huv (Set.pair_comm v u ▸ hx))
+        exact s.subsingleton_select_selection hx (Set.pair_comm u v ▸ huv (Set.pair_comm v u ▸ hx))
       · rw [Set.mem_singleton_iff.1 h] at hx
-        exact s.subsingleton_selection_select (hvu hx) hx
+        exact s.subsingleton_select_selection (hvu hx) hx
     le_total := (hs.isRational w).total_preorder.total
     toDecidableLE := Classical.decRel _ }
 
-theorem IsCSO.minimals_eq_selection_select (hs : s.IsCSO) (p : Set W) :
+theorem IsCSO.minimals_eq_select_selection (hs : s.IsCSO) (p : Set W) :
     (hs.linearOrder w).toPreorder.minimals p = (s.selection w).select p :=
   (hs.isRational w).minimals_preorder_of_consistent
-    (fun _ ↦ eq_empty_of_selection_select_subset_empty) p
+    (fun _ ↦ eq_empty_of_select_selection_subset_empty) p
 
 theorem IsCSO.isCentered (hs : s.IsCSO) : IsCentered fun w ↦ (hs.linearOrder w).toPreorder :=
   ⟨fun w w' hne ↦ @lt_of_le_of_ne W (hs.linearOrder w).toPartialOrder _ _
     (fun _ ↦ show w ∈ (s.selection w).select {w, w'} by
-      rw [s.selection_select_of_mem (by simp)]; rfl) hne⟩
+      rw [s.select_selection_of_mem (by simp)]; rfl) hne⟩
 
 theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
     WellFounded (hs.linearOrder w).toPreorder.lt :=
@@ -315,7 +315,7 @@ theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
 under the ordering the selection reveals. -/
 theorem IsCSO.selectionImp_selection_eq_closestImp (hs : s.IsCSO) (p q : Set W) :
     selectionImp s.selection p q = closestImp (fun w ↦ (hs.linearOrder w).toPreorder) p q :=
-  Set.ext fun _ ↦ by rw [mem_closestImp, hs.minimals_eq_selection_select]; rfl
+  Set.ext fun _ ↦ by rw [mem_closestImp, hs.minimals_eq_select_selection]; rfl
 
 end SelectionFunction
 
@@ -363,14 +363,14 @@ theorem SelectionFunction.Compatible.sel_mem_minimals (hs : s.Compatible ord) (h
   exact hn (((c.order w).le_antisymm _ _ (c.le_of_lt w u _ hlt) (hc w p hp u hu)) ▸
     (ord w).le_refl _)
 
-theorem SelectionFunction.Compatible.selection_select_subset (hs : s.Compatible ord) :
+theorem SelectionFunction.Compatible.select_selection_subset (hs : s.Compatible ord) :
     (s.selection w).select p ⊆ (ord w).minimals p := by
   rintro v ⟨rfl, hv⟩
   exact hs.sel_mem_minimals ⟨_, hv⟩
 
 theorem SelectionFunction.Compatible.closestImp_subset (hs : s.Compatible ord) :
     closestImp ord p q ⊆ selectionImp s.selection p q :=
-  fun _ h ↦ hs.selection_select_subset.trans h
+  fun _ h ↦ hs.select_selection_subset.trans h
 
 theorem exists_completion (hv : v ∈ (ord w).minimals p) :
     ∃ c : Completion ord, ∀ u ∈ p, (c.order w).le v u := by

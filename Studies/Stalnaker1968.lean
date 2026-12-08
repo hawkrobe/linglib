@@ -107,11 +107,11 @@ theorem isSelectionFunction_minimals_of_wellFounded {ord : W → Preorder W} (hR
 theorem isSelectionFunction_selection {s : SelectionFunction W} (hs : s.IsCSO) :
     IsSelectionFunction (fun _ ↦ Set.univ) s.selection where
   refl _ := trivial
-  subsingleton _ _ := s.subsingleton_selection_select
+  subsingleton _ _ := s.subsingleton_select_selection
   absurdity _ _ h :=
-    (Set.univ_inter _).trans (SelectionFunction.eq_empty_of_selection_select_subset_empty h.subset)
-  centering _ _ := s.selection_select_of_mem
-  cso _ _ _ := hs.selection_select_eq
+    (Set.univ_inter _).trans (SelectionFunction.eq_empty_of_select_selection_subset_empty h.subset)
+  centering _ _ := s.select_selection_of_mem
+  cso _ _ _ := hs.select_selection_eq
 
 /-! ### Priority
 
