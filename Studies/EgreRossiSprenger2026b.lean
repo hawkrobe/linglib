@@ -39,7 +39,8 @@ one, and under such a measure a modal sentence has probability zero or one. A co
 nonmodal parts has the conditional probability of its consequent given its antecedent, and *if A,
 must B* is at most as probable as *if A, B*. When a fair die has been tossed, *the outcome is
 greater than one* has probability 5/6 and *the outcome must be greater than one* has probability
-zero.
+zero. On a finite set of worlds, consequence is preservation of probability one under the measures
+that give a context probability one and each of its worlds positive probability.
 
 ## Implementation notes
 
@@ -55,12 +56,12 @@ Consequence is stated for a fixed set of worlds and quantifies over its contexts
 
 A credence is a probability measure on a discrete measurable space of worlds, and it mirrors a
 context to which it gives probability one. The equality of the probabilities of *if A, must B*
-and *must (if A, B)* is stated for measures that also give each world of the context positive
-probability.
+and *must (if A, B)*, and the agreement of consequence with preservation of probability one, are
+stated for measures that also give each world of the context positive probability, the latter on
+a finite set of worlds.
 
 ## TODO
 
-* The equivalence of the consequence relation with preservation of probability one.
 * The failures of uniform substitution, of replacement of equivalents and of modus tollens for
   modal sentences, the deduction theorem, and the incompatibility of *not B* with *might B* for
   modal `B`.
@@ -479,6 +480,28 @@ theorem accepts_iff_forall_prob_eq_one :
     (by rw [Measure.dirac_apply' _ .of_discrete, Set.indicator_of_notMem hP])
     (by rw [Measure.dirac_apply_of_mem hD]; exact one_ne_zero)
   exact one_ne_zero (h1.symm.trans h0)
+
+theorem prob_eq_one_iff_accepts [IsProbabilityMeasure μ] (hμ : μ s = 1)
+    (hreg : ∀ w ∈ s, μ {w} ≠ 0) : prob μ (φ s) = 1 ↔ Accepts s φ := by
+  refine ⟨fun h w hw hF ↦ hreg w hw ?_, prob_eq_one_of_accepts hμ⟩
+  exact measure_mono_null (show {w} ⊆ negExt (φ s) from Set.singleton_subset_iff.2 hF)
+    ((prob_eq_one_iff .of_discrete).1 h)
+
+-- Theorem 2
+theorem entails_iff_forall_prob [Finite W] {Γ : Set (Sentence W)} :
+    Γ ⊨[Accepts] φ ↔ ∀ (s : Set W) (μ : Measure W), IsProbabilityMeasure μ → μ s = 1 →
+      (∀ w ∈ s, μ {w} ≠ 0) → (∀ γ ∈ Γ, prob μ (γ s) = 1) → prob μ (φ s) = 1 := by
+  refine ⟨fun h s μ _ hμ hreg hΓ ↦ (prob_eq_one_iff_accepts hμ hreg).2
+    (h s fun γ hγ ↦ (prob_eq_one_iff_accepts hμ hreg).1 (hΓ γ hγ)), fun h s hΓ ↦ ?_⟩
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · exact fun _ hw ↦ hw.elim
+  · have := isProbabilityMeasure_uniformOn s.toFinite hne
+    have hμ := uniformOn_self s.toFinite hne
+    have hreg : ∀ w ∈ s, uniformOn s {w} ≠ 0 := fun w hw ↦ by
+      rw [uniformOn_apply_singleton_of_mem s.toFinite hw]
+      exact ENNReal.inv_ne_zero.2 (ENNReal.natCast_ne_top _)
+    exact (prob_eq_one_iff_accepts hμ hreg).1
+      (h s _ this hμ hreg fun γ hγ ↦ (prob_eq_one_iff_accepts hμ hreg).2 (hΓ γ hγ))
 
 -- Fact 4
 theorem prob_box_eq_zero_or_one [IsProbabilityMeasure μ] (hμ : μ s = 1) :
