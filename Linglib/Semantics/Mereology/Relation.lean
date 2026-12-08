@@ -28,7 +28,7 @@ it is summative it maps to objects exactly when those events are closed under pa
 
 ## References
 
-* [krifka-1989], [krifka-1998], [champollion-krifka-2016]
+* [krifka-1989], [krifka-1998], [champollion-krifka-2016], [champollion-2017]
 -/
 
 @[expose] public section
@@ -329,9 +329,11 @@ end GraphSum
 
 /-! ### Partial thematic functions
 
-A thematic role need not be defined on every event. A relation with unique participants is a
-partial function from events to objects, defined on the events that have a participant, and a
-summative one preserves sums where they are defined. -/
+A thematic role need not be defined on every event: in [champollion-2017] thematic roles are
+partial functions from events to individuals, each event has at most one participant in each role
+(thematic uniqueness), and a role is its own algebraic closure, so that it preserves sums
+(cumulativity). These are the relations with unique participants that are summative, read as
+partial functions defined on the events that have a participant. -/
 
 section Partial
 

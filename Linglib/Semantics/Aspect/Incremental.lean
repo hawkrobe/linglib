@@ -9,17 +9,16 @@ public import Linglib.Semantics.Mereology.Relation
 Telicity originates in the thematic relation. A relation is strictly incremental when the parts of
 the object and of the event correspond one to one, as for the object of *eat*, and incremental when
 it is the closure of such a relation under sums, which admits the backups of *read the article*; a
-strictly incremental relation that is summative [relates each object to one
-event](##Aspect.SINC.gue_of_sum). The reference properties of the object carry over to the verb
-phrase: [cumulativity](##Aspect.vp_cum) along a summative relation, [quantization](##Aspect.vp_qua)
-along a relation with unique participants that maps to subobjects, and
-[divisiveness](##Aspect.mo_iff_forall_div_vp) along exactly the relations that map to objects. For a
-relation with unique participants that maps to objects the first two conditions are exact as well:
-it is [summative](##Aspect.sum_iff_forall_cum_vp) iff cumulativity carries over from every object
-predicate, and it [maps to subobjects](##Aspect.mso_iff_forall_qua_vp) iff quantization does. A
-thematic function that preserves sums is such a relation, so *drink milk* [is
-cumulative](##Aspect.vp_cum_graph), and an injective one maps to subobjects, so *drink two liters of
-milk* [is quantized](##Aspect.vp_qua_graph).
+strictly incremental relation that is summative relates each object to one event. The reference
+properties of the object carry over to the verb phrase: cumulativity along a summative relation,
+quantization along a relation with unique participants that maps to subobjects, and divisiveness
+along exactly the relations that map to objects. For a relation with unique participants that maps
+to objects the first two conditions are exact as well: it is summative iff cumulativity carries
+over from every object predicate, and it maps to subobjects iff quantization does.
+
+Along a thematic function the verb phrase is the preimage of the object predicate. A function that
+preserves sums makes *drink milk* cumulative, and an injective one makes *drink two liters of milk*
+quantized.
 
 ## References
 
@@ -83,22 +82,6 @@ theorem SINC.inc_of_sum (h : SINC θ) (hs : SUM θ) : INC θ :=
 theorem INC.sum (h : INC θ) : SUM θ :=
   let ⟨_, _, hθ⟩ := h
   hθ ▸ supClosed_supClosure
-
-/-- The property of a thematic relation that an incrementality class names. A verb is classed
-by the strongest that its theme relation has. -/
-def Incrementality.Holds : Incrementality → SetRel α β → Prop
-  | .strict, θ => SINC θ
-  | .incremental, θ => INC θ
-  | .cumulative, θ => SUM θ
-
-theorem Incrementality.Holds.cumulative (h : Incrementality.incremental.Holds θ) :
-    Incrementality.cumulative.Holds θ :=
-  INC.sum h
-
-/-- A summative relation of the strict class is of the incremental class. -/
-theorem Incrementality.Holds.incremental (h : Incrementality.strict.Holds θ) (hs : SUM θ) :
-    Incrementality.incremental.Holds θ :=
-  SINC.inc_of_sum h hs
 
 end Incremental
 
@@ -203,20 +186,20 @@ participants. -/
 theorem SINC.vp_qua (h : SINC θ) (hs : SUM θ) (hObj : QUA OBJ) : QUA (VP θ OBJ) :=
   Aspect.vp_qua (h.up_of_sum hs) h.mso hObj
 
-/-- A cumulative object predicate along a sum homomorphism gives a cumulative verb phrase, so
-*drink milk* is cumulative ([champollion-krifka-2016]). -/
-theorem vp_cum_graph {F : Type*} [FunLike F β α] [SupHomClass F β α] (f : F) (hObj : CUM OBJ) :
-    CUM (VP (Function.graph f).inv OBJ) :=
-  vp_cum (sum_graph f) hObj
+/-- Along a sum homomorphism, a cumulative verb and a cumulative object predicate give a
+cumulative verb phrase, so *drink milk* is cumulative ([champollion-krifka-2016]). -/
+theorem vp_cum_graph {F : Type*} [FunLike F β α] [SupHomClass F β α] (f : F) {V : Set β}
+    (hV : CUM V) (hObj : CUM OBJ) : CUM (V ∩ VP (Function.graph f).inv OBJ) :=
+  hV.inter (vp_graph f OBJ ▸ hObj.preimage f)
 
-/-- A quantized object predicate along an injective sum homomorphism gives a quantized verb
-phrase, so *drink two liters of milk* is quantized ([champollion-krifka-2016]). The
-homomorphism places the participant of a proper subevent below the whole participant, and
-injectivity makes it a proper part. -/
+/-- Along an injective sum homomorphism, a quantized object predicate gives a quantized verb
+phrase, so *drink two liters of milk* is quantized ([champollion-krifka-2016]): the participant
+of a proper subevent is a proper part of the participant. -/
 theorem vp_qua_graph {F : Type*} [FunLike F β α] [SupHomClass F β α] (f : F)
-    (hf : Function.Injective f) (hObj : QUA OBJ) : QUA (VP (Function.graph f).inv OBJ) :=
-  vp_qua (up_graph f) ((mso_graph_iff f).2 ((OrderHomClass.mono f).strictMono_of_injective hf))
-    hObj
+    (hf : Function.Injective f) (V : Set β) (hObj : QUA OBJ) :
+    QUA (V ∩ VP (Function.graph f).inv OBJ) :=
+  (vp_graph f OBJ ▸ hObj.preimage ((OrderHomClass.mono f).strictMono_of_injective hf)).subset
+    Set.inter_subset_right
 
 end VP
 

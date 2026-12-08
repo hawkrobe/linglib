@@ -8,8 +8,7 @@ public import Mathlib.Tactic.DeriveFintype
 An aspectual class, Smith's situation type, is one of Vendler's four classes or her semelfactive.
 It is determined by three features: whether the situation has a natural endpoint, `Telicity`,
 whether it takes time, `Duration`, and whether it involves change, `Dynamicity`
-(`AspectualClass.eq_of_features`). The incrementality of a verb's theme relation is the strongest
-of Krifka's properties that the relation has.
+(`AspectualClass.eq_of_features`).
 
 ## Implementation notes
 
@@ -21,7 +20,6 @@ of Krifka's properties that the relation has.
 * [smith-1997]
 * [vendler-1957]
 * [dowty-1979]
-* [krifka-1998]
 -/
 
 @[expose] public section
@@ -82,14 +80,5 @@ theorem eq_of_features (ht : c.telicity = d.telicity) (hd : c.duration = d.durat
   cases c <;> cases d <;> decide
 
 end AspectualClass
-
-/-- The incrementality of a verb's theme relation is the strongest of [krifka-1998]'s properties
-it has, strictly incremental (*eat*, *draw*), incremental (*read*), or cumulative without
-incrementality (*push*, *carry*). -/
-inductive Incrementality
-  | strict
-  | incremental
-  | cumulative
-  deriving DecidableEq, Repr
 
 end Aspect
