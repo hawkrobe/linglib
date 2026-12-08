@@ -10,7 +10,8 @@ public import Mathlib.Data.Fintype.Order
 Belnap's four values are the diagonal product `Bool ⊙ Bool`: a value records whether a
 proposition has been told true and whether it has been told false. Arieli and Avron develop their
 logic as a bilattice, and `FOUR` is the literature's name for it. A value is designated when it is
-at least true in the knowledge order, that is, when it has been told true.
+at least true in the knowledge order, that is, when it has been told true; these are the designated
+values of a bilattice with respect to its knowledge order in [arieli-avron-1996].
 
 Kleene's three values are the pairs that have not been told both, which is Kalman's construction
 over the two classical values. As values of `FOUR` they are the consistent ones, and Kleene's
