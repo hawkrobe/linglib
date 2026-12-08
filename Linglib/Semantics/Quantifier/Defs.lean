@@ -270,6 +270,16 @@ theorem dual_eq_innerNeg_compl (Q : Quantifier α) : Q.dual = Qᶜ.innerNeg := r
 theorem monotone_dual {Q : Quantifier α} (hQ : Monotone Q) : Monotone Q.dual :=
   fun _ _ h hB hB' ↦ hB (hQ (Set.compl_subset_compl.mpr h) hB')
 
+theorem monotone_dual_iff {Q : Quantifier α} : Monotone Q.dual ↔ Monotone Q :=
+  ⟨fun h ↦ by simpa using monotone_dual h, monotone_dual⟩
+
+theorem monotone_innerNeg_iff {Q : Quantifier α} : Monotone Q.innerNeg ↔ Antitone Q :=
+  ⟨fun h B C hBC hC ↦ by simpa using h (Set.compl_subset_compl.2 hBC) (by simpa using hC),
+    fun h _ _ hBC hB ↦ h (Set.compl_subset_compl.2 hBC) hB⟩
+
+theorem monotone_compl_iff {Q : Quantifier α} : Monotone Qᶜ ↔ Antitone Q :=
+  ⟨fun h _ _ hBC hC ↦ by_contra fun hB ↦ h hBC hB hC, fun h _ _ hBC hB hC ↦ hB (h hBC hC)⟩
+
 theorem _root_.Set.DependsOn.innerNeg {Q : Quantifier α} {A : Set α} (h : Set.DependsOn Q A) :
     Set.DependsOn Q.innerNeg A := fun B ↦ by
   rw [innerNeg_apply, innerNeg_apply]

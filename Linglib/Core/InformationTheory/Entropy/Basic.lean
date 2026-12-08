@@ -111,6 +111,12 @@ theorem entropy_comp_of_injective [MeasurableSingletonClass S] [MeasurableSingle
     H[f ∘ X ; μ] = H[X ; μ] := by
   rw [entropy_def, ← Measure.map_map hf hX, measureEntropy_map_of_injective hf hinj, entropy_def]
 
+/-- The entropy of a random variable under a pushforward measure is that of its composite with the
+map. -/
+theorem entropy_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {f : Ω → Ω'}
+    (hX : Measurable X) (hf : Measurable f) (μ : Measure Ω) : H[X ; μ.map f] = H[X ∘ f ; μ] := by
+  rw [entropy_def, Measure.map_map hX hf, entropy_def]
+
 theorem entropy_comm [MeasurableSingletonClass S] [MeasurableSingletonClass T] (μ : Measure Ω)
     (hX : Measurable X) (hY : Measurable Y) :
     H[fun ω ↦ (X ω, Y ω) ; μ] = H[fun ω ↦ (Y ω, X ω) ; μ] :=
@@ -161,6 +167,13 @@ scoped notation3:max "I[" X " : " Y " ; " μ "]" => mutualInfo X Y μ
 
 theorem mutualInfo_def (X : Ω → S) (Y : Ω → T) (μ : Measure Ω) :
     I[X : Y ; μ] = H[X ; μ] + H[Y ; μ] - H[fun ω ↦ (X ω, Y ω) ; μ] := rfl
+
+theorem mutualInfo_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {Y : Ω' → T} {f : Ω → Ω'}
+    (hX : Measurable X) (hY : Measurable Y) (hf : Measurable f) (μ : Measure Ω) :
+    I[X : Y ; μ.map f] = I[X ∘ f : Y ∘ f ; μ] := by
+  rw [mutualInfo_def, mutualInfo_def, entropy_map hX hf, entropy_map hY hf,
+    entropy_map (hX.prodMk hY) hf]
+  rfl
 
 /-- The mutual information of two random variables is that of their joint law. -/
 theorem mutualInfo_eq_measureMutualInfo (hX : Measurable X) (hY : Measurable Y)
@@ -251,6 +264,21 @@ noncomputable def uncertaintyCoeff (X : Ω → S) (Y : Ω → T) (μ : Measure �
 theorem uncertaintyCoeff_nonneg (hX : Measurable X) (hY : Measurable Y) :
     0 ≤ uncertaintyCoeff X Y μ :=
   div_nonneg (mutualInfo_nonneg μ hX hY) (entropy_nonneg X μ)
+
+theorem uncertaintyCoeff_le_one (hX : Measurable X) (hY : Measurable Y) :
+    uncertaintyCoeff X Y μ ≤ 1 :=
+  div_le_one_of_le₀ (by
+    rw [mutualInfo_eq_entropy_sub_condEntropy μ hX hY]
+    exact sub_le_self _ (condEntropy_nonneg _ _ _)) (entropy_nonneg X μ)
+
+omit [Fintype S] [Fintype T] [MeasurableSingletonClass S] [MeasurableSingletonClass T]
+  [IsProbabilityMeasure μ] in
+/-- The uncertainty coefficient under a pushforward measure is that of the composites with the
+map. -/
+theorem uncertaintyCoeff_map {Ω' : Type*} [MeasurableSpace Ω'] {X : Ω' → S} {Y : Ω' → T}
+    {f : Ω → Ω'} (hX : Measurable X) (hY : Measurable Y) (hf : Measurable f) :
+    uncertaintyCoeff X Y (μ.map f) = uncertaintyCoeff (X ∘ f) (Y ∘ f) μ := by
+  rw [uncertaintyCoeff, uncertaintyCoeff, mutualInfo_map hX hY hf, entropy_map hX hf]
 
 theorem uncertaintyCoeff_eq_one_sub (hX : Measurable X) (hY : Measurable Y)
     (h : H[X ; μ] ≠ 0) : uncertaintyCoeff X Y μ = 1 - H[X | Y ; μ] / H[X ; μ] := by
@@ -549,6 +577,19 @@ theorem entropy_ne_zero_of_ne (hμ : ∀ ω, μ {ω} ≠ 0) (hX : Measurable X) 
   simp only [ae_eq_top.2 hμ, Filter.eventually_top] at hx
   exact h ((hx a).trans (hx b).symm)
 
+/-- Under a measure of full support, a random variable with entropy has uncertainty coefficient
+`1` given another exactly when it is a function of the other. -/
+theorem uncertaintyCoeff_eq_one_iff_factorsThrough (hμ : ∀ ω, μ {ω} ≠ 0) (hX : Measurable X)
+    (hY : Measurable Y) (h : H[X ; μ] ≠ 0) :
+    uncertaintyCoeff X Y μ = 1 ↔ X.FactorsThrough Y := by
+  rw [uncertaintyCoeff_eq_one_iff μ hX hY h, condEntropy_eq_zero_iff_factorsThrough hμ hX hY]
+
+/-- Under a measure of full support, an event that is neither empty nor everything has entropy. -/
+theorem entropy_mem_ne_zero {s : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0) (hs : MeasurableSet s)
+    (hne : s.Nonempty) (hne' : s ≠ Set.univ) : H[(· ∈ s) ; μ] ≠ 0 :=
+  let ⟨_, ha⟩ := hne; let ⟨_, hb⟩ := (Set.ne_univ_iff_exists_notMem s).1 hne'
+  entropy_ne_zero_of_ne hμ (measurable_mem.2 hs) fun h ↦ hb (h ▸ ha)
+
 /-- Under a measure of full support, an event determines a smaller one exactly when the smaller
 one is empty or the two coincide. -/
 theorem condEntropy_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
@@ -558,6 +599,36 @@ theorem condEntropy_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, 
   refine ⟨fun h ↦ s.eq_empty_or_nonempty.imp_right fun ⟨a, ha⟩ ↦ hst.antisymm fun ω hω ↦
     (@h a ω (by simp [hst ha, hω])).mp ha, ?_⟩
   rintro (rfl | rfl) <;> simp [Function.FactorsThrough]
+
+/-- Under a measure of full support, an event that is neither empty nor everything has
+uncertainty coefficient `1` given a larger event exactly when the two coincide. -/
+theorem uncertaintyCoeff_mem_mem_eq_one_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
+    (hs : MeasurableSet s) (ht : MeasurableSet t) (hst : s ⊆ t) (hne : s.Nonempty)
+    (hne' : s ≠ Set.univ) : uncertaintyCoeff (· ∈ s) (· ∈ t) μ = 1 ↔ s = t := by
+  rw [uncertaintyCoeff_eq_one_iff μ (measurable_mem.2 hs) (measurable_mem.2 ht)
+    (entropy_mem_ne_zero hμ hs hne hne'), condEntropy_mem_mem_eq_zero_iff_of_subset hμ hs ht hst,
+    or_iff_right hne.ne_empty]
+
+/-- Under a measure of full support, an event that is neither empty nor everything has
+uncertainty coefficient `0` given a larger event exactly when the larger one is everything. -/
+theorem uncertaintyCoeff_mem_mem_eq_zero_iff_of_subset {s t : Set Ω} (hμ : ∀ ω, μ {ω} ≠ 0)
+    (hs : MeasurableSet s) (ht : MeasurableSet t) (hst : s ⊆ t) (hne : s.Nonempty)
+    (hne' : s ≠ Set.univ) : uncertaintyCoeff (· ∈ s) (· ∈ t) μ = 0 ↔ t = Set.univ := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rw [uncertaintyCoeff_eq_zero_iff μ (measurable_mem.2 hs) (measurable_mem.2 ht)
+      (entropy_mem_ne_zero hμ hs hne hne')] at h
+    have key := h.measure_inter_preimage_eq_mul {True} {True} (.singleton _) (.singleton _)
+    rw [Set.preimage_singleton_true, Set.preimage_singleton_true] at key
+    change μ (s ∩ t) = μ s * μ t at key
+    rw [Set.inter_eq_left.2 hst] at key
+    obtain ⟨a, ha⟩ := hne
+    have h0 : μ s ≠ 0 := fun h0 ↦ hμ a (measure_mono_null (Set.singleton_subset_iff.2 ha) h0)
+    have h1 : μ t = 1 := (ENNReal.mul_right_inj h0 (measure_ne_top μ _)).1 (by rw [← key, mul_one])
+    refine Set.eq_univ_of_forall fun ω ↦ by_contra fun hω ↦ ?_
+    exact hμ ω (measure_mono_null (Set.singleton_subset_iff.2 hω)
+      ((prob_compl_eq_zero_iff ht).2 h1))
+  · rw [show (· ∈ t) = fun _ : Ω ↦ True from funext fun ω ↦ eq_true (h ▸ Set.mem_univ ω),
+      uncertaintyCoeff_const μ (measurable_mem.2 hs)]
 
 /-- Under a measure of full support, a random variable is determined by its composite with an
 idempotent map exactly when the map leaves it unchanged. -/
