@@ -60,6 +60,7 @@ instance does not survive `List.prod`.
 * [coleman-local-1991]
 * [mccarthy-1989]
 * [kornai-1995]
+* [jardine-2016b]
 -/
 
 @[expose] public section
@@ -373,7 +374,8 @@ theorem isNonCrossing_lines_mul {i j : ι} (hX : IsNonCrossing (X.lines i j : Se
 theorem NoCrossing.mul (hX : X.NoCrossing) (hY : Y.NoCrossing) : (X * Y).NoCrossing :=
   fun i j ↦ isNonCrossing_lines_mul (hX i j) (hY i j)
 
-/-- A product of representations obeying the No-Crossing Constraint obeys it. -/
+/-- A product of representations obeying the No-Crossing Constraint obeys it ([jardine-2016b],
+Theorem 4). -/
 theorem NoCrossing.prod {l : List (AR τ)} (h : ∀ X ∈ l, X.NoCrossing) : l.prod.NoCrossing :=
   List.prod_induction _ (fun _ _ ↦ .mul) .one h
 
