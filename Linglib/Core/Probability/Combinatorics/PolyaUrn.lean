@@ -6,8 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Gamma.Basic
-public import Linglib.Core.MeasureTheory.Group.Action
 public import Linglib.Core.Order.Argmax
+public import Linglib.Core.Probability.Exchangeable.Counts
 public import Linglib.Core.Probability.Kernel.IonescuTulcea.SeqLaw
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.RingTheory.Polynomial.Pochhammer
@@ -23,7 +23,6 @@ factorials, and in Gamma functions the Dirichlet-multinomial formula.
 
 ## Main definitions
 
-* `ProbabilityTheory.countVec`: how often each colour occurs in a sequence.
 * `ProbabilityTheory.polyaUrnProb`: the probability of a sequence with given counts.
 * `ProbabilityTheory.polyaUrnRule`: the prediction rule, a kernel from sequences to colours.
 * `ProbabilityTheory.polyaUrn θ n`: the law of the first `n` draws.
@@ -65,50 +64,6 @@ open Finset MeasureTheory
 namespace ProbabilityTheory
 
 variable {α : Type*}
-
-/-! ### Count vectors -/
-
-section CountVec
-
-variable [DecidableEq α] {n : ℕ}
-
-/-- The count vector of a sequence records how often each colour occurs in it. -/
-def countVec (s : Fin n → α) (c : α) : ℕ :=
-  #{i | s i = c}
-
-@[simp]
-theorem countVec_zero (s : Fin 0 → α) : countVec s = 0 := by
-  funext c; simp [countVec]
-
-theorem countVec_cons (c : α) (s : Fin n → α) :
-    countVec (Fin.cons c s : Fin (n + 1) → α) = countVec s + Pi.single c 1 := by
-  funext d
-  simp only [countVec, card_filter, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Pi.add_apply]
-  obtain rfl | hd := eq_or_ne d c
-  · simp [add_comm]
-  · simp [hd, Ne.symm hd]
-
-theorem countVec_snoc (c : α) (s : Fin n → α) :
-    countVec (Fin.snoc s c : Fin (n + 1) → α) = countVec s + Pi.single c 1 := by
-  funext d
-  simp only [countVec, card_filter, Fin.sum_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
-    Pi.add_apply]
-  obtain rfl | hd := eq_or_ne d c
-  · simp
-  · simp [hd, Ne.symm hd]
-
-theorem countVec_comp_perm (s : Fin n → α) (σ : Equiv.Perm (Fin n)) :
-    countVec (s ∘ σ) = countVec s := by
-  funext c
-  exact card_bij (fun i _ ↦ σ i) (by simp) (fun _ _ _ _ h ↦ σ.injective h)
-    (fun j hj ↦ ⟨σ.symm j, by simpa using hj, by simp⟩)
-
-theorem sum_countVec [Fintype α] (s : Fin n → α) : ∑ c, countVec s c = n := by
-  simp only [countVec]
-  rw [← card_eq_sum_card_fiberwise (f := s) (t := univ) fun _ _ ↦ mem_univ _, card_univ,
-    Fintype.card_fin]
-
-end CountVec
 
 /-! ### The probability of a sequence -/
 
@@ -252,9 +207,8 @@ theorem polyaUrn_real_singleton {n : ℕ} (s : Fin n → α) :
 /-- The sequence drawn from a Pólya urn is exchangeable ([pitman-2006] Exercise 2.2.2). -/
 theorem smulInvariantMeasure_polyaUrn (n : ℕ) :
     SMulInvariantMeasure (Equiv.Perm (Fin n))ᵈᵐᵃ (Fin n → α) (polyaUrn θ n) :=
-  smulInvariantMeasure_of_measure_singleton fun c s ↦ by
-    rw [polyaUrn_singleton hθ, polyaUrn_singleton hθ]
-    exact congrArg _ (congrArg _ (countVec_comp_perm s (DomMulAct.mk.symm c)))
+  smulInvariantMeasure_perm_iff_countVec.2 fun s t h ↦ by
+    rw [polyaUrn_singleton hθ, polyaUrn_singleton hθ, h]
 
 end Law
 
