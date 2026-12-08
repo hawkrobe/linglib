@@ -756,7 +756,7 @@ def ex_47_fij_taba : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "ke"), ("relationship", "agency"), ("possessed", "i-taba")] }
+    paperFeatures := [("prefix", "ke"), ("relationship", "agency"), ("possessed", "i-taba"), ("meaning", "picture")] }
 
 def ex_47_fij_waqa : Datum :=
   { id := "wilson1976_47_fij_waqa"
@@ -769,7 +769,7 @@ def ex_47_fij_waqa : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "no"), ("relationship", "location"), ("possessed", "waqa")] }
+    paperFeatures := [("prefix", "no"), ("relationship", "location"), ("possessed", "waqa"), ("meaning", "canoe")] }
 
 def ex_47_fij_vale : Datum :=
   { id := "wilson1976_47_fij_vale"
@@ -782,7 +782,7 @@ def ex_47_fij_vale : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "no"), ("relationship", "location"), ("possessed", "vale")] }
+    paperFeatures := [("prefix", "no"), ("relationship", "location"), ("possessed", "vale"), ("meaning", "house")] }
 
 def ex_47_fij_isulu : Datum :=
   { id := "wilson1976_47_fij_isulu"
@@ -795,7 +795,7 @@ def ex_47_fij_isulu : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "no"), ("relationship", "location"), ("possessed", "i-sulu")] }
+    paperFeatures := [("prefix", "no"), ("relationship", "location"), ("possessed", "i-sulu"), ("meaning", "clothes")] }
 
 def ex_47_fij_idabedabe : Datum :=
   { id := "wilson1976_47_fij_idabedabe"
@@ -808,7 +808,7 @@ def ex_47_fij_idabedabe : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "no"), ("relationship", "location"), ("possessed", "i-dabedabe")] }
+    paperFeatures := [("prefix", "no"), ("relationship", "location"), ("possessed", "i-dabedabe"), ("meaning", "chair")] }
 
 def ex_47_kii : Datum :=
   { id := "wilson1976_47_kii"
@@ -821,7 +821,7 @@ def ex_47_kii : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "o"), ("relationship", "agency"), ("possessed", "kiʻi")] }
+    paperFeatures := [("marker", "o"), ("relationship", "agency"), ("possessed", "kiʻi"), ("meaning", "picture")] }
 
 def ex_47_waa : Datum :=
   { id := "wilson1976_47_waa"
@@ -834,7 +834,7 @@ def ex_47_waa : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "waʻa")] }
+    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "waʻa"), ("meaning", "canoe")] }
 
 def ex_47_hale : Datum :=
   { id := "wilson1976_47_hale"
@@ -847,7 +847,7 @@ def ex_47_hale : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "hale")] }
+    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "hale"), ("meaning", "house")] }
 
 def ex_47_lole : Datum :=
   { id := "wilson1976_47_lole"
@@ -860,7 +860,7 @@ def ex_47_lole : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "lole")] }
+    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "lole"), ("meaning", "clothes")] }
 
 def ex_47_noho : Datum :=
   { id := "wilson1976_47_noho"
@@ -873,7 +873,7 @@ def ex_47_noho : Datum :=
     judgment := .acceptable
     contrasts := []
     readings := []
-    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "noho")] }
+    paperFeatures := [("marker", "o"), ("relationship", "location"), ("possessed", "noho"), ("meaning", "chair")] }
 
 def all : List Datum := [ex_41_kii_o, ex_41_kii_a, ex_41_hale_o, ex_41_hale_a, ex_41_ake_o, ex_41_ake_a, ex_41_makua_o, ex_41_makua_a, ex_43_hale, ex_43_ia, ex_43_hua, ex_44_lima, ex_44_puuwai, ex_44_lauoho, ex_44_mimi, ex_44_makuahine, ex_44_kupuna, ex_44_kaikaina, ex_44_alii, ex_44_kanaka, ex_44_inoa_o, ex_44_kii_o, ex_44_mele_o, ex_44_inoa_a, ex_44_kii_a, ex_44_mele_a, ex_44_wahine, ex_44_haumana, ex_44_malihini, ex_44_keiki, ex_44_moopuna, ex_44_hua, ex_45_kala, ex_45_puaa, ex_45_pakaukau, ex_45_pahuhau, ex_45_koi, ex_45_kopa, ex_45_pia, ex_45_pahi, ex_45_kalo, ex_45_moena, ex_45_penalehelehe, ex_45_mamalu, ex_45_papale, ex_45_hale, ex_45_lio, ex_45_mokupuni, ex_45_lei, ex_45_uluna, ex_45_papaheenalu, ex_45_wailukini, ex_46_lole_o, ex_46_lole_a, ex_46_pua_o, ex_46_pua_a, ex_47_fij_taba, ex_47_fij_waqa, ex_47_fij_vale, ex_47_fij_isulu, ex_47_fij_idabedabe, ex_47_kii, ex_47_waa, ex_47_hale, ex_47_lole, ex_47_noho]
 
@@ -902,5 +902,499 @@ def group (e : Datum) : Option Group :=
   e.parse? "relationship" [("inanimate", .inanimate), ("body", .body), ("kin", .kin), ("agency", .agency),
     ("instigated", .instigated), ("offspring", .offspring), ("ownership", .ownership),
     ("location", .location)]
+
+/-- The vowel of a Hawaiian possessive particle. -/
+inductive Marker where
+  /-- o: the particles in o, as koʻu -/
+  | o
+  /-- a: the particles in a, as kaʻu -/
+  | a
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `marker`. -/
+def marker (e : Datum) : Option Marker :=
+  e.parse? "marker" [("o", .o), ("a", .a)]
+
+/-- The prefix of a Fijian possessive (p. 47). -/
+inductive Prefix where
+  /-- no: no-, as noqu -/
+  | no
+  /-- ke: ke-, as kequ -/
+  | ke
+  /-- me: me- -/
+  | me
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `prefix`. -/
+def fijianPrefix (e : Datum) : Option Prefix :=
+  e.parse? "prefix" [("no", .no), ("ke", .ke), ("me", .me)]
+
+/-- The meanings whose Fijian and Hawaiian possessives the paper sets side by side (p. 47). -/
+inductive Meaning where
+  /-- picture: picture -/
+  | picture
+  /-- canoe: canoe -/
+  | canoe
+  /-- house: house -/
+  | house
+  /-- clothes: clothes -/
+  | clothes
+  /-- chair: chair -/
+  | chair
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `meaning`. -/
+def meaning (e : Datum) : Option Meaning :=
+  e.parse? "meaning" [("picture", .picture), ("canoe", .canoe), ("house", .house), ("clothes", .clothes),
+    ("chair", .chair)]
+
+/-- The examples of the paper. -/
+inductive Example where
+  | ex_41_kii_o
+  | ex_41_kii_a
+  | ex_41_hale_o
+  | ex_41_hale_a
+  | ex_41_ake_o
+  | ex_41_ake_a
+  | ex_41_makua_o
+  | ex_41_makua_a
+  | ex_43_hale
+  | ex_43_ia
+  | ex_43_hua
+  | ex_44_lima
+  | ex_44_puuwai
+  | ex_44_lauoho
+  | ex_44_mimi
+  | ex_44_makuahine
+  | ex_44_kupuna
+  | ex_44_kaikaina
+  | ex_44_alii
+  | ex_44_kanaka
+  | ex_44_inoa_o
+  | ex_44_kii_o
+  | ex_44_mele_o
+  | ex_44_inoa_a
+  | ex_44_kii_a
+  | ex_44_mele_a
+  | ex_44_wahine
+  | ex_44_haumana
+  | ex_44_malihini
+  | ex_44_keiki
+  | ex_44_moopuna
+  | ex_44_hua
+  | ex_45_kala
+  | ex_45_puaa
+  | ex_45_pakaukau
+  | ex_45_pahuhau
+  | ex_45_koi
+  | ex_45_kopa
+  | ex_45_pia
+  | ex_45_pahi
+  | ex_45_kalo
+  | ex_45_moena
+  | ex_45_penalehelehe
+  | ex_45_mamalu
+  | ex_45_papale
+  | ex_45_hale
+  | ex_45_lio
+  | ex_45_mokupuni
+  | ex_45_lei
+  | ex_45_uluna
+  | ex_45_papaheenalu
+  | ex_45_wailukini
+  | ex_46_lole_o
+  | ex_46_lole_a
+  | ex_46_pua_o
+  | ex_46_pua_a
+  | ex_47_fij_taba
+  | ex_47_fij_waqa
+  | ex_47_fij_vale
+  | ex_47_fij_isulu
+  | ex_47_fij_idabedabe
+  | ex_47_kii
+  | ex_47_waa
+  | ex_47_hale
+  | ex_47_lole
+  | ex_47_noho
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_41_kii_o, .ex_41_kii_a, .ex_41_hale_o, .ex_41_hale_a, .ex_41_ake_o, .ex_41_ake_a,
+    .ex_41_makua_o, .ex_41_makua_a, .ex_43_hale, .ex_43_ia, .ex_43_hua, .ex_44_lima,
+    .ex_44_puuwai, .ex_44_lauoho, .ex_44_mimi, .ex_44_makuahine, .ex_44_kupuna, .ex_44_kaikaina,
+    .ex_44_alii, .ex_44_kanaka, .ex_44_inoa_o, .ex_44_kii_o, .ex_44_mele_o, .ex_44_inoa_a,
+    .ex_44_kii_a, .ex_44_mele_a, .ex_44_wahine, .ex_44_haumana, .ex_44_malihini, .ex_44_keiki,
+    .ex_44_moopuna, .ex_44_hua, .ex_45_kala, .ex_45_puaa, .ex_45_pakaukau, .ex_45_pahuhau,
+    .ex_45_koi, .ex_45_kopa, .ex_45_pia, .ex_45_pahi, .ex_45_kalo, .ex_45_moena,
+    .ex_45_penalehelehe, .ex_45_mamalu, .ex_45_papale, .ex_45_hale, .ex_45_lio, .ex_45_mokupuni,
+    .ex_45_lei, .ex_45_uluna, .ex_45_papaheenalu, .ex_45_wailukini, .ex_46_lole_o, .ex_46_lole_a,
+    .ex_46_pua_o, .ex_46_pua_a, .ex_47_fij_taba, .ex_47_fij_waqa, .ex_47_fij_vale,
+    .ex_47_fij_isulu, .ex_47_fij_idabedabe, .ex_47_kii, .ex_47_waa, .ex_47_hale, .ex_47_lole,
+    .ex_47_noho]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_41_kii_o => _root_.Wilson1976.Examples.ex_41_kii_o
+  | .ex_41_kii_a => _root_.Wilson1976.Examples.ex_41_kii_a
+  | .ex_41_hale_o => _root_.Wilson1976.Examples.ex_41_hale_o
+  | .ex_41_hale_a => _root_.Wilson1976.Examples.ex_41_hale_a
+  | .ex_41_ake_o => _root_.Wilson1976.Examples.ex_41_ake_o
+  | .ex_41_ake_a => _root_.Wilson1976.Examples.ex_41_ake_a
+  | .ex_41_makua_o => _root_.Wilson1976.Examples.ex_41_makua_o
+  | .ex_41_makua_a => _root_.Wilson1976.Examples.ex_41_makua_a
+  | .ex_43_hale => _root_.Wilson1976.Examples.ex_43_hale
+  | .ex_43_ia => _root_.Wilson1976.Examples.ex_43_ia
+  | .ex_43_hua => _root_.Wilson1976.Examples.ex_43_hua
+  | .ex_44_lima => _root_.Wilson1976.Examples.ex_44_lima
+  | .ex_44_puuwai => _root_.Wilson1976.Examples.ex_44_puuwai
+  | .ex_44_lauoho => _root_.Wilson1976.Examples.ex_44_lauoho
+  | .ex_44_mimi => _root_.Wilson1976.Examples.ex_44_mimi
+  | .ex_44_makuahine => _root_.Wilson1976.Examples.ex_44_makuahine
+  | .ex_44_kupuna => _root_.Wilson1976.Examples.ex_44_kupuna
+  | .ex_44_kaikaina => _root_.Wilson1976.Examples.ex_44_kaikaina
+  | .ex_44_alii => _root_.Wilson1976.Examples.ex_44_alii
+  | .ex_44_kanaka => _root_.Wilson1976.Examples.ex_44_kanaka
+  | .ex_44_inoa_o => _root_.Wilson1976.Examples.ex_44_inoa_o
+  | .ex_44_kii_o => _root_.Wilson1976.Examples.ex_44_kii_o
+  | .ex_44_mele_o => _root_.Wilson1976.Examples.ex_44_mele_o
+  | .ex_44_inoa_a => _root_.Wilson1976.Examples.ex_44_inoa_a
+  | .ex_44_kii_a => _root_.Wilson1976.Examples.ex_44_kii_a
+  | .ex_44_mele_a => _root_.Wilson1976.Examples.ex_44_mele_a
+  | .ex_44_wahine => _root_.Wilson1976.Examples.ex_44_wahine
+  | .ex_44_haumana => _root_.Wilson1976.Examples.ex_44_haumana
+  | .ex_44_malihini => _root_.Wilson1976.Examples.ex_44_malihini
+  | .ex_44_keiki => _root_.Wilson1976.Examples.ex_44_keiki
+  | .ex_44_moopuna => _root_.Wilson1976.Examples.ex_44_moopuna
+  | .ex_44_hua => _root_.Wilson1976.Examples.ex_44_hua
+  | .ex_45_kala => _root_.Wilson1976.Examples.ex_45_kala
+  | .ex_45_puaa => _root_.Wilson1976.Examples.ex_45_puaa
+  | .ex_45_pakaukau => _root_.Wilson1976.Examples.ex_45_pakaukau
+  | .ex_45_pahuhau => _root_.Wilson1976.Examples.ex_45_pahuhau
+  | .ex_45_koi => _root_.Wilson1976.Examples.ex_45_koi
+  | .ex_45_kopa => _root_.Wilson1976.Examples.ex_45_kopa
+  | .ex_45_pia => _root_.Wilson1976.Examples.ex_45_pia
+  | .ex_45_pahi => _root_.Wilson1976.Examples.ex_45_pahi
+  | .ex_45_kalo => _root_.Wilson1976.Examples.ex_45_kalo
+  | .ex_45_moena => _root_.Wilson1976.Examples.ex_45_moena
+  | .ex_45_penalehelehe => _root_.Wilson1976.Examples.ex_45_penalehelehe
+  | .ex_45_mamalu => _root_.Wilson1976.Examples.ex_45_mamalu
+  | .ex_45_papale => _root_.Wilson1976.Examples.ex_45_papale
+  | .ex_45_hale => _root_.Wilson1976.Examples.ex_45_hale
+  | .ex_45_lio => _root_.Wilson1976.Examples.ex_45_lio
+  | .ex_45_mokupuni => _root_.Wilson1976.Examples.ex_45_mokupuni
+  | .ex_45_lei => _root_.Wilson1976.Examples.ex_45_lei
+  | .ex_45_uluna => _root_.Wilson1976.Examples.ex_45_uluna
+  | .ex_45_papaheenalu => _root_.Wilson1976.Examples.ex_45_papaheenalu
+  | .ex_45_wailukini => _root_.Wilson1976.Examples.ex_45_wailukini
+  | .ex_46_lole_o => _root_.Wilson1976.Examples.ex_46_lole_o
+  | .ex_46_lole_a => _root_.Wilson1976.Examples.ex_46_lole_a
+  | .ex_46_pua_o => _root_.Wilson1976.Examples.ex_46_pua_o
+  | .ex_46_pua_a => _root_.Wilson1976.Examples.ex_46_pua_a
+  | .ex_47_fij_taba => _root_.Wilson1976.Examples.ex_47_fij_taba
+  | .ex_47_fij_waqa => _root_.Wilson1976.Examples.ex_47_fij_waqa
+  | .ex_47_fij_vale => _root_.Wilson1976.Examples.ex_47_fij_vale
+  | .ex_47_fij_isulu => _root_.Wilson1976.Examples.ex_47_fij_isulu
+  | .ex_47_fij_idabedabe => _root_.Wilson1976.Examples.ex_47_fij_idabedabe
+  | .ex_47_kii => _root_.Wilson1976.Examples.ex_47_kii
+  | .ex_47_waa => _root_.Wilson1976.Examples.ex_47_waa
+  | .ex_47_hale => _root_.Wilson1976.Examples.ex_47_hale
+  | .ex_47_lole => _root_.Wilson1976.Examples.ex_47_lole
+  | .ex_47_noho => _root_.Wilson1976.Examples.ex_47_noho
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Wilson1976.Examples.all := rfl
+
+/-- The value the example records under `relationship`. -/
+def Example.group : Example → Option Group
+  | .ex_41_kii_o => some .agency
+  | .ex_41_kii_a => some .ownership
+  | .ex_41_hale_o => some .location
+  | .ex_41_hale_a => some .instigated
+  | .ex_41_ake_o => some .body
+  | .ex_41_ake_a => some .ownership
+  | .ex_41_makua_o => some .kin
+  | .ex_41_makua_a => some .instigated
+  | .ex_43_hale => some .inanimate
+  | .ex_43_ia => some .inanimate
+  | .ex_43_hua => some .inanimate
+  | .ex_44_lima => some .body
+  | .ex_44_puuwai => some .body
+  | .ex_44_lauoho => some .body
+  | .ex_44_mimi => some .body
+  | .ex_44_makuahine => some .kin
+  | .ex_44_kupuna => some .kin
+  | .ex_44_kaikaina => some .kin
+  | .ex_44_alii => some .kin
+  | .ex_44_kanaka => some .kin
+  | .ex_44_inoa_o => some .agency
+  | .ex_44_kii_o => some .agency
+  | .ex_44_mele_o => some .agency
+  | .ex_44_inoa_a => some .instigated
+  | .ex_44_kii_a => some .instigated
+  | .ex_44_mele_a => some .instigated
+  | .ex_44_wahine => some .instigated
+  | .ex_44_haumana => some .instigated
+  | .ex_44_malihini => some .instigated
+  | .ex_44_keiki => some .offspring
+  | .ex_44_moopuna => some .offspring
+  | .ex_44_hua => some .offspring
+  | .ex_45_kala => some .ownership
+  | .ex_45_puaa => some .ownership
+  | .ex_45_pakaukau => some .ownership
+  | .ex_45_pahuhau => some .ownership
+  | .ex_45_koi => some .ownership
+  | .ex_45_kopa => some .ownership
+  | .ex_45_pia => some .ownership
+  | .ex_45_pahi => some .ownership
+  | .ex_45_kalo => some .ownership
+  | .ex_45_moena => some .location
+  | .ex_45_penalehelehe => some .location
+  | .ex_45_mamalu => some .location
+  | .ex_45_papale => some .location
+  | .ex_45_hale => some .location
+  | .ex_45_lio => some .location
+  | .ex_45_mokupuni => some .location
+  | .ex_45_lei => some .location
+  | .ex_45_uluna => some .location
+  | .ex_45_papaheenalu => some .location
+  | .ex_45_wailukini => some .location
+  | .ex_46_lole_o => some .location
+  | .ex_46_lole_a => some .ownership
+  | .ex_46_pua_o => some .location
+  | .ex_46_pua_a => some .ownership
+  | .ex_47_fij_taba => some .agency
+  | .ex_47_fij_waqa => some .location
+  | .ex_47_fij_vale => some .location
+  | .ex_47_fij_isulu => some .location
+  | .ex_47_fij_idabedabe => some .location
+  | .ex_47_kii => some .agency
+  | .ex_47_waa => some .location
+  | .ex_47_hale => some .location
+  | .ex_47_lole => some .location
+  | .ex_47_noho => some .location
+
+theorem Example.group_datum :
+    ∀ x : Example, _root_.Wilson1976.Examples.group x.datum = x.group := by
+  decide +kernel
+
+/-- The value the example records under `marker`. -/
+def Example.marker : Example → Option Marker
+  | .ex_41_kii_o => some .o
+  | .ex_41_kii_a => some .a
+  | .ex_41_hale_o => some .o
+  | .ex_41_hale_a => some .a
+  | .ex_41_ake_o => some .o
+  | .ex_41_ake_a => some .a
+  | .ex_41_makua_o => some .o
+  | .ex_41_makua_a => some .a
+  | .ex_43_hale => some .o
+  | .ex_43_ia => some .o
+  | .ex_43_hua => some .o
+  | .ex_44_lima => some .o
+  | .ex_44_puuwai => some .o
+  | .ex_44_lauoho => some .o
+  | .ex_44_mimi => some .o
+  | .ex_44_makuahine => some .o
+  | .ex_44_kupuna => some .o
+  | .ex_44_kaikaina => some .o
+  | .ex_44_alii => some .o
+  | .ex_44_kanaka => some .o
+  | .ex_44_inoa_o => some .o
+  | .ex_44_kii_o => some .o
+  | .ex_44_mele_o => some .o
+  | .ex_44_inoa_a => some .a
+  | .ex_44_kii_a => some .a
+  | .ex_44_mele_a => some .a
+  | .ex_44_wahine => some .a
+  | .ex_44_haumana => some .a
+  | .ex_44_malihini => some .a
+  | .ex_44_keiki => some .a
+  | .ex_44_moopuna => some .a
+  | .ex_44_hua => some .a
+  | .ex_45_kala => some .a
+  | .ex_45_puaa => some .a
+  | .ex_45_pakaukau => some .a
+  | .ex_45_pahuhau => some .a
+  | .ex_45_koi => some .a
+  | .ex_45_kopa => some .a
+  | .ex_45_pia => some .a
+  | .ex_45_pahi => some .a
+  | .ex_45_kalo => some .a
+  | .ex_45_moena => some .o
+  | .ex_45_penalehelehe => some .o
+  | .ex_45_mamalu => some .o
+  | .ex_45_papale => some .o
+  | .ex_45_hale => some .o
+  | .ex_45_lio => some .o
+  | .ex_45_mokupuni => some .o
+  | .ex_45_lei => some .o
+  | .ex_45_uluna => some .o
+  | .ex_45_papaheenalu => some .o
+  | .ex_45_wailukini => some .o
+  | .ex_46_lole_o => some .o
+  | .ex_46_lole_a => some .a
+  | .ex_46_pua_o => some .o
+  | .ex_46_pua_a => some .a
+  | .ex_47_fij_taba => none
+  | .ex_47_fij_waqa => none
+  | .ex_47_fij_vale => none
+  | .ex_47_fij_isulu => none
+  | .ex_47_fij_idabedabe => none
+  | .ex_47_kii => some .o
+  | .ex_47_waa => some .o
+  | .ex_47_hale => some .o
+  | .ex_47_lole => some .o
+  | .ex_47_noho => some .o
+
+theorem Example.marker_datum :
+    ∀ x : Example, _root_.Wilson1976.Examples.marker x.datum = x.marker := by
+  decide +kernel
+
+/-- The value the example records under `prefix`. -/
+def Example.fijianPrefix : Example → Option Prefix
+  | .ex_41_kii_o => none
+  | .ex_41_kii_a => none
+  | .ex_41_hale_o => none
+  | .ex_41_hale_a => none
+  | .ex_41_ake_o => none
+  | .ex_41_ake_a => none
+  | .ex_41_makua_o => none
+  | .ex_41_makua_a => none
+  | .ex_43_hale => none
+  | .ex_43_ia => none
+  | .ex_43_hua => none
+  | .ex_44_lima => none
+  | .ex_44_puuwai => none
+  | .ex_44_lauoho => none
+  | .ex_44_mimi => none
+  | .ex_44_makuahine => none
+  | .ex_44_kupuna => none
+  | .ex_44_kaikaina => none
+  | .ex_44_alii => none
+  | .ex_44_kanaka => none
+  | .ex_44_inoa_o => none
+  | .ex_44_kii_o => none
+  | .ex_44_mele_o => none
+  | .ex_44_inoa_a => none
+  | .ex_44_kii_a => none
+  | .ex_44_mele_a => none
+  | .ex_44_wahine => none
+  | .ex_44_haumana => none
+  | .ex_44_malihini => none
+  | .ex_44_keiki => none
+  | .ex_44_moopuna => none
+  | .ex_44_hua => none
+  | .ex_45_kala => none
+  | .ex_45_puaa => none
+  | .ex_45_pakaukau => none
+  | .ex_45_pahuhau => none
+  | .ex_45_koi => none
+  | .ex_45_kopa => none
+  | .ex_45_pia => none
+  | .ex_45_pahi => none
+  | .ex_45_kalo => none
+  | .ex_45_moena => none
+  | .ex_45_penalehelehe => none
+  | .ex_45_mamalu => none
+  | .ex_45_papale => none
+  | .ex_45_hale => none
+  | .ex_45_lio => none
+  | .ex_45_mokupuni => none
+  | .ex_45_lei => none
+  | .ex_45_uluna => none
+  | .ex_45_papaheenalu => none
+  | .ex_45_wailukini => none
+  | .ex_46_lole_o => none
+  | .ex_46_lole_a => none
+  | .ex_46_pua_o => none
+  | .ex_46_pua_a => none
+  | .ex_47_fij_taba => some .ke
+  | .ex_47_fij_waqa => some .no
+  | .ex_47_fij_vale => some .no
+  | .ex_47_fij_isulu => some .no
+  | .ex_47_fij_idabedabe => some .no
+  | .ex_47_kii => none
+  | .ex_47_waa => none
+  | .ex_47_hale => none
+  | .ex_47_lole => none
+  | .ex_47_noho => none
+
+theorem Example.fijianPrefix_datum :
+    ∀ x : Example, _root_.Wilson1976.Examples.fijianPrefix x.datum = x.fijianPrefix := by
+  decide +kernel
+
+/-- The value the example records under `meaning`. -/
+def Example.meaning : Example → Option Meaning
+  | .ex_41_kii_o => none
+  | .ex_41_kii_a => none
+  | .ex_41_hale_o => none
+  | .ex_41_hale_a => none
+  | .ex_41_ake_o => none
+  | .ex_41_ake_a => none
+  | .ex_41_makua_o => none
+  | .ex_41_makua_a => none
+  | .ex_43_hale => none
+  | .ex_43_ia => none
+  | .ex_43_hua => none
+  | .ex_44_lima => none
+  | .ex_44_puuwai => none
+  | .ex_44_lauoho => none
+  | .ex_44_mimi => none
+  | .ex_44_makuahine => none
+  | .ex_44_kupuna => none
+  | .ex_44_kaikaina => none
+  | .ex_44_alii => none
+  | .ex_44_kanaka => none
+  | .ex_44_inoa_o => none
+  | .ex_44_kii_o => none
+  | .ex_44_mele_o => none
+  | .ex_44_inoa_a => none
+  | .ex_44_kii_a => none
+  | .ex_44_mele_a => none
+  | .ex_44_wahine => none
+  | .ex_44_haumana => none
+  | .ex_44_malihini => none
+  | .ex_44_keiki => none
+  | .ex_44_moopuna => none
+  | .ex_44_hua => none
+  | .ex_45_kala => none
+  | .ex_45_puaa => none
+  | .ex_45_pakaukau => none
+  | .ex_45_pahuhau => none
+  | .ex_45_koi => none
+  | .ex_45_kopa => none
+  | .ex_45_pia => none
+  | .ex_45_pahi => none
+  | .ex_45_kalo => none
+  | .ex_45_moena => none
+  | .ex_45_penalehelehe => none
+  | .ex_45_mamalu => none
+  | .ex_45_papale => none
+  | .ex_45_hale => none
+  | .ex_45_lio => none
+  | .ex_45_mokupuni => none
+  | .ex_45_lei => none
+  | .ex_45_uluna => none
+  | .ex_45_papaheenalu => none
+  | .ex_45_wailukini => none
+  | .ex_46_lole_o => none
+  | .ex_46_lole_a => none
+  | .ex_46_pua_o => none
+  | .ex_46_pua_a => none
+  | .ex_47_fij_taba => some .picture
+  | .ex_47_fij_waqa => some .canoe
+  | .ex_47_fij_vale => some .house
+  | .ex_47_fij_isulu => some .clothes
+  | .ex_47_fij_idabedabe => some .chair
+  | .ex_47_kii => some .picture
+  | .ex_47_waa => some .canoe
+  | .ex_47_hale => some .house
+  | .ex_47_lole => some .clothes
+  | .ex_47_noho => some .chair
+
+theorem Example.meaning_datum :
+    ∀ x : Example, _root_.Wilson1976.Examples.meaning x.datum = x.meaning := by
+  decide +kernel
 
 end Wilson1976.Examples

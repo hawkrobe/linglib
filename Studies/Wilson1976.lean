@@ -7,19 +7,31 @@ public import Linglib.Data.Languages
 /-!
 # Wilson (1976): The o/a distinction in Hawaiian possessives
 
-This file formalizes Wilson's account of the Hawaiian possessive particles in *o* (*koʻu* 'my')
-and in *a* (*kaʻu* 'my'): the particle is determined by the possessive relationship, not by the
-possessed noun.
+Hawaiian possessive particles come in pairs, one in *o* (*koʻu* 'my') and one in *a* (*kaʻu*
+'my'). A possessive relationship is either not controlled by the possessor or controlled by
+them, and a controlled relationship may specify a use of the possessed: as a location in
+Hawaiian, as food or as drink in Fijian. The Hawaiian particle is *a* if the relationship is
+controlled and the possessed is not used as a location, and *o* otherwise.
+
+The particle of each Hawaiian example is the one its relationship predicts. It is not a function
+of the possessed noun, since one noun takes both particles, so no assignment of nouns to classes
+fits, whether arbitrary or computed from semantic features of the noun. It is not a function of
+control either, since controlled relationships take both particles. Hawaiian *o* translates
+both Fijian *ke-* and Fijian *no-*, and the relationships marked by *o* in Hawaiian and by *no-*
+in Fijian are those in which the possessed is used as a location.
 
 ## Main definitions
 
-* `Relationship.hawaiian`: the particle of a relationship, rules (1)–(3) (p. 43).
-* `Relationship.fijian`: the Fijian prefix of a relationship (p. 47).
+* `Relationship.hawaiian`: the particle of a relationship, rules (1)–(3).
+* `Relationship.fijian`: the Fijian prefix of a relationship.
 
 ## Implementation notes
 
-The relationship of an example is the group under which the paper lists it; for the minimal
-pairs on p. 41 it is read off the gloss by the criteria of pp. 43–45.
+The relationship of an example is that of the group under which the paper lists it; for the
+minimal pairs that precede the groups it is read off the gloss by the criteria of the groups.
+One type of relationships serves both languages, so that each language's marker is a function
+on it: Hawaiian does not tell food and drink from other controlled relationships, and Fijian
+does not tell location from them.
 
 ## References
 
@@ -30,15 +42,9 @@ pairs on p. 41 it is read off the gloss by the criteria of pp. 43–45.
 
 namespace Wilson1976
 
-open Examples (Group)
+open Examples (Group Marker Prefix Example)
 
 /-! ### Relationships and particles -/
-
-/-- The vowel of a Hawaiian possessive particle. -/
-inductive Marker where
-  | o
-  | a
-  deriving DecidableEq, Repr
 
 /-- A use of the possessed by the possessor that a controlled relationship can specify. -/
 inductive Use where
@@ -53,34 +59,31 @@ inductive Relationship where
   | controlled (use : Option Use)
   deriving DecidableEq, Repr
 
-/-- The prefixes of Fijian possessives. -/
-inductive FijianMarker where
-  | no
-  | ke
-  | me
-  deriving DecidableEq, Repr
-
 namespace Relationship
 
 /-- The Hawaiian particle of a relationship is *a* if the relationship is controlled and not
-locational, and *o* otherwise. -/
+locational, and *o* otherwise (p. 43). -/
 def hawaiian : Relationship → Marker
   | notControlled => .o
   | controlled (some .location) => .o
   | controlled _ => .a
 
 /-- The Fijian prefix of a relationship is *me-* for drink, *no-* if the relationship is controlled
-and not food, and *ke-* otherwise. -/
-def fijian : Relationship → FijianMarker
+and not food, and *ke-* otherwise (p. 47). -/
+def fijian : Relationship → Prefix
   | notControlled => .ke
   | controlled (some .food) => .ke
   | controlled (some .drink) => .me
   | controlled _ => .no
 
-/-- The particle predicted by control alone, as in earlier relation-based accounts. -/
-def controlOnly : Relationship → Marker
-  | notControlled => .o
-  | controlled _ => .a
+theorem hawaiian_eq_a_iff {r : Relationship} :
+    r.hawaiian = .a ↔ r ≠ notControlled ∧ r ≠ controlled (some .location) := by
+  rcases r with _ | _ | _ | _ | _ <;> decide
+
+-- p. 47: Hawaiian *o* meets Fijian *no-* where the possessed is used as a location
+theorem hawaiian_eq_o_and_fijian_eq_no_iff {r : Relationship} :
+    r.hawaiian = .o ∧ r.fijian = .no ↔ r = controlled (some .location) := by
+  rcases r with _ | _ | _ | _ | _ <;> decide
 
 end Relationship
 
@@ -90,53 +93,37 @@ def Examples.Group.relationship : Group → Relationship
   | .instigated | .offspring | .ownership => .controlled none
   | .location => .controlled (some .location)
 
-/-! ### The examples -/
-
-/-- The particle of a Hawaiian example. -/
-def marker (d : Datum) : Option Marker :=
-  d.parse? "marker" [("o", .o), ("a", .a)]
-
-/-- The prefix of a Fijian example. -/
-def fijianMarker (d : Datum) : Option FijianMarker :=
-  d.parse? "marker" [("no", .no), ("ke", .ke), ("me", .me)]
-
 /-- The possessed noun of an example. -/
-def possessed (d : Datum) : Option String :=
-  d.feature? "possessed"
-
-/-- The Hawaiian examples. -/
-def hawaiianData : List Datum :=
-  Examples.all.filter (·.language = .hawaiian)
-
-/-- The Fijian examples. -/
-def fijianData : List Datum :=
-  Examples.all.filter (·.language = .fijian)
+def possessed (x : Example) : Option String :=
+  x.datum.feature? "possessed"
 
 /-! ### The relation-based account -/
 
 /-- Rules (1)–(3) predict the particle of every Hawaiian example. -/
-theorem hawaiian_marker_eq :
-    ∀ d ∈ hawaiianData, (Examples.group d).isSome ∧
-      marker d = (Examples.group d).map (·.relationship.hawaiian) := by
+theorem marker_eq_hawaiian :
+    ∀ x : Example, x.datum.language = .hawaiian →
+      x.marker.isSome ∧ x.marker = x.group.map (·.relationship.hawaiian) := by
   decide +kernel
 
-theorem exists_minimal_pair :
-    ∃ d ∈ hawaiianData, ∃ d' ∈ hawaiianData, possessed d = possessed d' ∧ marker d ≠ marker d' := by
-  decide +kernel
+/-- Controlled relationships take both particles, so control alone does not determine the particle
+(p. 43). -/
+theorem exists_controlled_marker_ne :
+    ∃ x y : Example, ∃ g ∈ x.group, ∃ g' ∈ y.group,
+      g.relationship ≠ .notControlled ∧ g'.relationship ≠ .notControlled ∧
+        x.marker = some .a ∧ y.marker = some .o :=
+  ⟨.ex_45_kala, .ex_47_waa, _, rfl, _, rfl, by decide, by decide, rfl, rfl⟩
+
+/-! ### Noun class theories -/
 
 /-- No assignment of particles to nouns fits the examples (p. 41). -/
 theorem not_exists_nounClass :
-    ¬ ∃ f : String → Marker, ∀ d ∈ hawaiianData, marker d = (possessed d).map f := by
+    ¬ ∃ f : String → Marker, ∀ x : Example, x.datum.language = .hawaiian →
+      x.marker = (possessed x).map f := by
   rintro ⟨f, hf⟩
-  obtain ⟨d, hd, d', hd', hp, hm⟩ := exists_minimal_pair
-  exact hm (by rw [hf d hd, hf d' hd', hp])
-
-/-- An account by control alone mispredicts (p. 43). -/
-theorem exists_ne_controlOnly :
-    ∃ d ∈ hawaiianData, marker d ≠ (Examples.group d).map (·.relationship.controlOnly) := by
-  decide +kernel
-
-/-! ### The feature-based noun class theory -/
+  have h := hf .ex_41_kii_o (by decide)
+  have hp : possessed .ex_41_kii_o = possessed .ex_41_kii_a := by decide
+  rw [hp, ← hf .ex_41_kii_a (by decide)] at h
+  exact absurd h (by decide)
 
 /-- The semantic features of the feature-based noun class theory (p. 40). -/
 inductive Feature where
@@ -146,7 +133,7 @@ inductive Feature where
   | portable
   | animalUsedForRiding
   | subordinateToPossessor
-  deriving DecidableEq, Repr
+  deriving DecidableEq, Repr, Fintype
 
 /-- The particle a feature value predicts (p. 40). -/
 def Feature.predicts : Feature → Bool → Marker
@@ -154,26 +141,37 @@ def Feature.predicts : Feature → Bool → Marker
   | _, b => if b then .o else .a
 
 /-- The feature values of *spear* (p. 41). -/
-def spear : List (Feature × Bool) :=
-  [(.importantInOldCulture, true), (.inCloseContactWithBody, true), (.inherited, true),
-    (.portable, true), (.subordinateToPossessor, true)]
+def spear : Feature → Option Bool
+  | .animalUsedForRiding => none
+  | _ => some true
 
-/-- The feature-based theory predicts both particles for *spear* (p. 41). -/
+-- p. 41
 theorem spear_predicts_both :
-    Marker.o ∈ spear.map (fun p ↦ p.1.predicts p.2) ∧
-      Marker.a ∈ spear.map (fun p ↦ p.1.predicts p.2) := by
+    (∃ φ, (spear φ).map φ.predicts = some .o) ∧ ∃ φ, (spear φ).map φ.predicts = some .a := by
   decide
+
+/-- No valuation of the features on nouns fits the examples, however conflicts between features
+are resolved. -/
+theorem not_exists_featureClass :
+    ¬ ∃ (v : String → Feature → Option Bool) (r : (Feature → Option Bool) → Marker),
+      ∀ x : Example, x.datum.language = .hawaiian → x.marker = (possessed x).map (r ∘ v) :=
+  fun ⟨v, r, h⟩ ↦ not_exists_nounClass ⟨r ∘ v, h⟩
 
 /-! ### Fijian -/
 
-/-- The Fijian examples, and Hawaiian *o* with Fijian *no-* for locations (p. 47). -/
-theorem fijian_marker_eq :
-    ∀ d ∈ fijianData,
-      (Examples.group d).isSome ∧
-        fijianMarker d = (Examples.group d).map (·.relationship.fijian) := by
+-- p. 47
+theorem fijianPrefix_eq_fijian :
+    ∀ x : Example, x.datum.language = .fijian →
+      x.fijianPrefix.isSome ∧ x.fijianPrefix = x.group.map (·.relationship.fijian) := by
   decide +kernel
 
-theorem not_forall_o_iff_ke : ¬ ∀ r : Relationship, r.hawaiian = .o ↔ r.fijian = .ke :=
-  fun h ↦ absurd ((h (.controlled (some .location))).1 rfl) (by decide)
+/-- Hawaiian *o* translates Fijian *no-* as well as Fijian *ke-* (p. 47). -/
+theorem exists_o_no_and_exists_o_ke :
+    (∃ x y : Example, x.meaning.isSome ∧ x.meaning = y.meaning ∧
+        x.marker = some .o ∧ y.fijianPrefix = some .no) ∧
+      ∃ x y : Example, x.meaning.isSome ∧ x.meaning = y.meaning ∧
+        x.marker = some .o ∧ y.fijianPrefix = some .ke :=
+  ⟨⟨.ex_47_waa, .ex_47_fij_waqa, rfl, rfl, rfl, rfl⟩,
+    .ex_47_kii, .ex_47_fij_taba, rfl, rfl, rfl, rfl⟩
 
 end Wilson1976
