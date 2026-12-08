@@ -26,6 +26,11 @@ phrase, and proves its conservativity and scope monotonicity.
   (Fact 1).
 * `Possession.possNP_individual_the`: `PossNP` at an individual with the definite as `Q₂` is the
   definite over the relationalized noun.
+* `Possession.possNP_the_univ_iff_the_iff`: the definite over the possessed inside the scope of
+  the possessor agrees with the definite outside it for every relation iff the possessor is an
+  individual or holds of no set.
+* `Possession.possNP_individual_the_iff_of_imp`: weakening the relation keeps the referent of a
+  definite possessive iff the possessor has no further possessed item under the weaker relation.
 * `Possession.poss_not_quantityInvariant`: `Poss` is not invariant under permutations
   (p. 256).
 
@@ -125,6 +130,56 @@ theorem possNP_individual_existential_import {Q₂ : Det α} {R : α → α → 
 theorem possNP_individual_the {R : α → α → Prop} {a : α} {A B : Set α} :
     PossNP (individual a) the R A B ↔ the (π A (fun x ↦ {y | R x y}) a) B :=
   ⟨And.right, fun h ↦ ⟨h.elim fun x hx ↦ ⟨x, (hx.1 x).2 rfl⟩, h⟩⟩
+
+/-- Weakening the relation keeps the referent of a definite possessive iff the possessor stands in
+the weaker relation to no further `A`. -/
+theorem possNP_individual_the_iff_of_imp {R R' : α → α → Prop} {a : α} {A B : Set α}
+    (hR : ∀ y, R a y → R' a y) (h : PossNP (individual a) the R A B) :
+    PossNP (individual a) the R' A B ↔ ∀ y ∈ A, R' a y → R a y := by
+  rw [possNP_individual_the] at h ⊢
+  obtain ⟨x, hx, hxB⟩ := h
+  have hmem : ∀ y, y ∈ A ∧ R a y ↔ y = x := hx
+  refine ⟨?_, fun hall ↦ ⟨x, fun y ↦ ⟨fun hy ↦ (hmem y).1 ⟨hy.1, hall y hy.1 hy.2⟩,
+    fun hy ↦ ⟨((hmem y).2 hy).1, hR y ((hmem y).2 hy).2⟩⟩, hxB⟩⟩
+  rintro ⟨x', hx', -⟩ y hyA hy
+  have hmem' : ∀ y, y ∈ A ∧ R' a y ↔ y = x' := hx'
+  have hx_eq : x = x' := (hmem' x).1 ⟨((hmem x).2 rfl).1, hR x ((hmem x).2 rfl).2⟩
+  exact ((hmem y).2 (((hmem' y).1 ⟨hyA, hy⟩).trans hx_eq.symm)).2
+
+/-! ### The scope of the definite -/
+
+theorem possNP_the_univ {Q : Quantifier α} {R : α → α → Prop} {B : Set α} :
+    PossNP Q the R Set.univ B ↔ Q {u | ∃ x, (∀ y, R u y ↔ y = x) ∧ x ∈ B} := by
+  simp only [PossNP, the, π_apply, Set.univ_inter]
+  refine iff_of_eq (congrArg Q (Set.ext fun a ↦ and_iff_right_of_imp ?_))
+  rintro ⟨x, hx, -⟩
+  exact ⟨x, trivial, (hx x).2 rfl⟩
+
+/-- The definite over the possessed inside the scope of the possessor agrees with the definite
+outside it, for every relation, iff the possessor is an individual or holds of no set. -/
+theorem possNP_the_univ_iff_the_iff {Q : Quantifier α} :
+    (∀ (R : α → α → Prop) B, PossNP Q the R Set.univ B ↔ the {y | Q {u | R u y}} B) ↔
+      (∀ B, ¬ Q B) ∨ ∃ a, Q = individual a := by
+  constructor
+  · intro h
+    have key : ∀ B, Q B ↔ ∃ x, (∀ y, Q {y} ↔ y = x) ∧ x ∈ B := fun B ↦ by
+      have hB := h (fun u y ↦ y = u) B
+      rw [possNP_the_univ] at hB
+      have e1 : {u | ∃ x, (∀ y, y = u ↔ y = x) ∧ x ∈ B} = B :=
+        Set.ext fun u ↦ ⟨fun ⟨x, hx, hxB⟩ ↦ (hx u).1 rfl ▸ hxB, fun hu ↦ ⟨u, fun _ ↦ .rfl, hu⟩⟩
+      have e2 : ∀ y, {u | y = u} = ({y} : Set α) := fun y ↦ Set.ext fun u ↦ eq_comm
+      simpa only [e1, e2, the, Set.mem_ofPred_eq] using hB
+    by_cases hQ : ∃ B, Q B
+    · obtain ⟨B, hB⟩ := hQ
+      obtain ⟨a, ha, -⟩ := (key B).1 hB
+      refine .inr ⟨a, funext fun C ↦ propext ((key C).trans ⟨?_, fun hC ↦ ⟨a, ha, hC⟩⟩)⟩
+      rintro ⟨x, hx, hxC⟩
+      exact ((hx a).1 ((ha a).2 rfl) : a = x) ▸ hxC
+    · exact .inl fun B hB ↦ hQ ⟨B, hB⟩
+  · rintro (h | ⟨a, rfl⟩) R B
+    · rw [possNP_the_univ]
+      exact ⟨fun hc ↦ absurd hc (h _), fun ⟨x, hx, _⟩ ↦ absurd ((hx x).2 rfl) (h _)⟩
+    · rw [possNP_the_univ]; exact Iff.rfl
 
 /-! ### Quantity invariance -/
 
