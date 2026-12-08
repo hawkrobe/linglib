@@ -295,7 +295,7 @@ come from two features with no geometry: the order of composition supplies the f
 /-- The partition a setting yields on participant sets: two participant sets share a part when
 the same cells hold a referent with each. -/
 def Setting.partition (σ : Setting) : Partition :=
-  .ofFun fun P ↦ (σ.cells Examples.ℒau Examples.ℒpt Examples.ℒπ).filter fun c ↦
+  .ofSetoid <| .ker fun P ↦ (σ.cells Examples.ℒau Examples.ℒpt Examples.ℒπ).filter fun c ↦
     ∃ s ∈ c, Examples.participants s = P
 
 -- Table 4.1: the monopartition, the author and participant bipartitions, the tripartition with
