@@ -37,6 +37,8 @@ interpretations in `Prop` and in `Bool`.
   `Propositional.Interpretation.bool`, `Propositional.Interpretation.set`: the interpretations by
   `ᶜ`, `⊓` and `⊔`, and the classical ones in propositions, Boolean values and sets.
 * `Propositional.Formula.bind`: substitution of formulas for sentence letters.
+* `Propositional.Formula.Interchange`: a formula with occurrences of one subformula replaced by
+  another.
 
 ## Main results
 
@@ -191,6 +193,27 @@ interpretation. -/
 theorem eval_translate (I : Interpretation B' β) (t : B → Formula B' Bool) (v : A → β)
     (φ : Formula B A) : (φ.translate t).eval I v = φ.eval (I.derive t) v :=
   ((I.isHom_eval v).derive t).map_eval atom φ
+
+end Formula
+
+namespace Formula
+
+/-- `χ'` is `χ` with some occurrences of `φ` interchanged with `ψ`. -/
+inductive Interchange (φ ψ : Formula B A) : Formula B A → Formula B A → Prop
+  | refl (χ : Formula B A) : Interchange φ ψ χ χ
+  | here : Interchange φ ψ φ ψ
+  | neg {χ χ' : Formula B A} : Interchange φ ψ χ χ' → Interchange φ ψ χ.neg χ'.neg
+  | bin (b : B) {χ χ' θ θ' : Formula B A} : Interchange φ ψ χ χ' → Interchange φ ψ θ θ' →
+      Interchange φ ψ (.bin b χ θ) (.bin b χ' θ')
+
+/-- Interchanging formulas of the same value does not change the value of a formula. -/
+theorem Interchange.eval_eq {I : Interpretation B β} {v : A → β} {φ ψ χ χ' : Formula B A}
+    (h : Interchange φ ψ χ χ') (hφψ : φ.eval I v = ψ.eval I v) : χ.eval I v = χ'.eval I v := by
+  induction h with
+  | refl => rfl
+  | here => exact hφψ
+  | neg _ ih => rw [eval_neg, eval_neg, ih]
+  | bin b _ _ ih ih' => rw [eval_bin, eval_bin, ih, ih']
 
 end Formula
 

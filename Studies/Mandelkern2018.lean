@@ -35,7 +35,7 @@ then valid, and it can fail without Accessibility.
 
 namespace Mandelkern2018
 
-open Conditional Nonmonotonic Stalnaker1968 Stalnaker1968.Formula
+open Conditional Conditional.Formula Nonmonotonic Stalnaker1968
 
 variable {W : Type*} {R R' : W → Set W} {D : W → Selection W} {w : W} {p : Set W}
 
@@ -93,24 +93,24 @@ theorem absurdityBiconditional_iff : AbsurdityBiconditional R D ↔ Accessibilit
 /-! ### Defined necessity -/
 
 -- Defined necessity implies truth at every world possible relative to the base world.
-theorem subset_of_mem_ofDomain_compl (h : w ∈ ofDomain (fun w ↦ (D w).select) pᶜ p) :
+theorem subset_of_mem_corner_compl (h : w ∈ corner D pᶜ p) :
     R w ⊆ p :=
-  (hM.subset_support w).trans (hM.mem_ofDomain_compl_iff.1 h)
+  (hM.subset_support w).trans (hM.mem_corner_compl_iff.1 h)
 
 /-- Accessibility holds exactly when defined necessity is truth at every world possible relative
 to the base world. -/
-theorem accessibility_iff_forall_mem_ofDomain_compl_iff :
-    Accessibility R D ↔ ∀ w p, w ∈ ofDomain (fun w ↦ (D w).select) pᶜ p ↔ R w ⊆ p := by
+theorem accessibility_iff_forall_mem_corner_compl_iff :
+    Accessibility R D ↔ ∀ w p, w ∈ corner D pᶜ p ↔ R w ⊆ p := by
   rw [accessibility_iff_support_eq hM]
-  exact ⟨fun h w p ↦ by rw [hM.mem_ofDomain_compl_iff, h w], fun h w ↦
-    (hM.mem_ofDomain_compl_iff.1 ((h w (R w)).2 subset_rfl)).antisymm (hM.subset_support w)⟩
+  exact ⟨fun h w p ↦ by rw [hM.mem_corner_compl_iff, h w], fun h w ↦
+    (hM.mem_corner_compl_iff.1 ((h w (R w)).2 subset_rfl)).antisymm (hM.subset_support w)⟩
 
 variable {α : Type*}
 
 -- Under Accessibility, `□A ⊃ □□A` is valid when relative possibility is transitive.
 theorem box_imp_box_box (hacc : Accessibility R D) (htrans : ∀ w v, v ∈ R w → R v ⊆ R w)
-    (A : Formula α) (V : α → Set W) : (A.box.imp A.box.box).eval D V = Set.univ :=
-  have key := (accessibility_iff_forall_mem_ofDomain_compl_iff hM).1 hacc
+    (A : Formula α) (V : α → Set W) : (A.box.imp A.box.box).eval (corner D) V = Set.univ :=
+  have key := (accessibility_iff_forall_mem_corner_compl_iff hM).1 hacc
   Set.eq_univ_of_forall fun w h ↦ by
     rw [eval_box, key] at h ⊢
     exact fun v hv ↦ (key v _).2 ((htrans w v hv).trans h)
@@ -149,9 +149,9 @@ theorem isSelectionFunction_otherSelection :
 
 /-- Stalnaker's conditions admit a model in which a proposition holds at every world possible
 relative to a world and is not necessary there in the defined sense. -/
-theorem exists_subset_and_notMem_ofDomain_compl :
+theorem exists_subset_and_notMem_corner_compl :
     ∃ (R : Bool → Set Bool) (D : Bool → Selection Bool) (w : Bool) (p : Set Bool),
-      IsSelectionFunction R D ∧ R w ⊆ p ∧ w ∉ ofDomain (fun w ↦ (D w).select) pᶜ p :=
+      IsSelectionFunction R D ∧ R w ⊆ p ∧ w ∉ corner D pᶜ p :=
   ⟨_, _, true, {true}, isSelectionFunction_otherSelection, subset_rfl, fun h ↦
     absurd (h (show false ∈ (otherSelection true).select {true}ᶜ by simp)) (by simp)⟩
 
@@ -200,12 +200,12 @@ possibility. -/
 theorem exists_not_box_imp_box_box :
     ∃ (R : Fin 3 → Set (Fin 3)) (D : Fin 3 → Selection (Fin 3)),
       IsSelectionFunction R D ∧ (∀ w, R w = {w}) ∧
-        ((atom () : Formula Unit).box.imp (atom ()).box.box).eval D (fun _ ↦ {v | v ≠ 2}) ≠
+        ((atom () : Formula Unit).box.imp (atom ()).box.box).eval (corner D) (fun _ ↦ {v | v ≠ 2}) ≠
           Set.univ := by
   refine ⟨_, _, isSelectionFunction_inaccessibleSelection, fun _ ↦ rfl, fun h ↦ ?_⟩
   have := Set.eq_univ_iff_forall.1 h 0
   revert this
-  simp only [mem_eval_imp, box, mem_eval_corner, eval_atom, eval_neg,
+  simp only [mem_eval_imp, box, eval_corner, mem_corner, eval_atom, eval_neg,
     inaccessibleSelection_subset_iff, Set.mem_ofPred_eq, Set.mem_compl_iff]
   simp
 

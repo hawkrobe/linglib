@@ -1,5 +1,6 @@
 module
 
+public import Linglib.Logic.Conditional.Basic
 public import Linglib.Semantics.Conditionals.SelectionFunction
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
@@ -22,8 +23,8 @@ transitive and validates neither strengthening of the antecedent nor contraposit
 * `Stalnaker1968.IsSelectionFunction`: the four conditions on a selection function for a model
   structure.
 * `Stalnaker1968.Prior`: the priority among worlds that the selections at a world establish.
-* `Stalnaker1968.Formula`, `Stalnaker1968.Provable`, `Stalnaker1968.Valid`: the formulas, the
-  theorems and the valid formulas of C2.
+* `Stalnaker1968.corner`: the semantical rule for the conditional connective.
+* `Stalnaker1968.Provable`, `Stalnaker1968.Valid`: the theorems and the valid formulas of C2.
 
 ## Implementation notes
 
@@ -113,6 +114,12 @@ theorem isSelectionFunction_selection {s : SelectionFunction W} (hs : s.IsCSO) :
   centering _ _ := s.domain_of_mem
   cso _ _ _ := hs.domain_eq
 
+/-- The semantical rule for the corner: `A > B` is true at a world when `B` is true at the world
+selected for `A` there. -/
+def corner (D : W → Selection W) : Set W → Set W → Set W := ofDomain fun w ↦ (D w).select
+
+@[simp] theorem mem_corner {q : Set W} : w ∈ corner D p q ↔ (D w).select p ⊆ q := Iff.rfl
+
 /-! ### Priority
 
 A selection establishes an ordering of the worlds it selects (fn. 8): selecting `v` for an
@@ -180,8 +187,8 @@ theorem subset_support (w : W) : R w ⊆ (D w).support := fun v hv ↦
     Set.eq_empty_iff_forall_notMem.1 (hM.absurdity w {v} h) v ⟨hv, rfl⟩).elim fun _ hy ↦
       Set.mem_singleton_iff.1 ((D w).select_subset {v} hy) ▸ hy⟩
 
-theorem mem_ofDomain_compl_iff :
-    w ∈ ofDomain (fun w ↦ (D w).select) pᶜ p ↔ (D w).support ⊆ p := by
+theorem mem_corner_compl_iff :
+    w ∈ corner D pᶜ p ↔ (D w).support ⊆ p := by
   refine ⟨fun h v hv ↦ by_contra fun hvp ↦ ?_, fun h y hy ↦ h (Selection.mem_support.2 ⟨_, hy⟩)⟩
   obtain ⟨B, hB⟩ := Selection.mem_support.1 hv
   obtain ⟨y, hy⟩ := (hM.isRational w).nonempty_of_mem (φ := pᶜ) hB hvp
@@ -190,74 +197,6 @@ theorem mem_ofDomain_compl_iff :
 end IsSelectionFunction
 
 /-! ### The formal system C2 -/
-
-/-- The formulas of C2, built from propositional letters by negation, material implication and the
-corner. -/
-inductive Formula (α : Type*) where
-  | atom (a : α)
-  | neg (A : Formula α)
-  | imp (A B : Formula α)
-  | corner (A B : Formula α)
-
-namespace Formula
-
-variable {α : Type*} {V : α → Set W}
-
-/-- Disjunction, `A ∨ B = ¬A ⊃ B`. -/
-def or (A B : Formula α) : Formula α := imp (neg A) B
-
-/-- Conjunction, `A & B = ¬(A ⊃ ¬B)`. -/
-def and (A B : Formula α) : Formula α := neg (imp A (neg B))
-
-/-- Material equivalence. -/
-def iff (A B : Formula α) : Formula α := and (imp A B) (imp B A)
-
-/-- Necessity, `□A = ¬A > A`. -/
-def box (A : Formula α) : Formula α := corner (neg A) A
-
-/-- Possibility, `◇A = ¬(A > ¬A)`. -/
-def dia (A : Formula α) : Formula α := neg (corner A (neg A))
-
-/-- The biconditional, `(A > B) & (B > A)`. -/
-def bicond (A B : Formula α) : Formula α := and (corner A B) (corner B A)
-
-/-- The proposition a formula expresses, given the domains of the corner and a valuation of the
-letters. -/
-def eval (D : W → Selection W) (V : α → Set W) : Formula α → Set W
-  | atom a => V a
-  | neg A => (A.eval D V)ᶜ
-  | imp A B => materialImp (A.eval D V) (B.eval D V)
-  | corner A B => ofDomain (fun w ↦ (D w).select) (A.eval D V) (B.eval D V)
-
-@[simp] theorem eval_atom {a : α} : (atom a).eval D V = V a := rfl
-
-@[simp] theorem eval_neg {A : Formula α} : A.neg.eval D V = (A.eval D V)ᶜ := rfl
-
-theorem mem_eval_neg {A : Formula α} : w ∈ A.neg.eval D V ↔ w ∉ A.eval D V := Iff.rfl
-
-@[simp] theorem mem_eval_imp {A B : Formula α} :
-    w ∈ (A.imp B).eval D V ↔ (w ∈ A.eval D V → w ∈ B.eval D V) := Iff.rfl
-
-@[simp] theorem mem_eval_corner {A B : Formula α} :
-    w ∈ (A.corner B).eval D V ↔ (D w).select (A.eval D V) ⊆ B.eval D V := Iff.rfl
-
-@[simp] theorem mem_eval_and {A B : Formula α} :
-    w ∈ (A.and B).eval D V ↔ w ∈ A.eval D V ∧ w ∈ B.eval D V := by
-  simp [and, eval]
-
-@[simp] theorem eval_and {A B : Formula α} : (A.and B).eval D V = A.eval D V ∩ B.eval D V :=
-  Set.ext fun _ ↦ mem_eval_and
-
-theorem eval_box (A : Formula α) :
-    A.box.eval D V = ofDomain (fun w ↦ (D w).select) (A.eval D V)ᶜ (A.eval D V) := rfl
-
-/-- A tautology is true under every valuation of the formulas that respects negation and material
-implication, the conditional formulas valued freely. -/
-def IsTautology (A : Formula α) : Prop :=
-  ∀ val : Formula α → Prop, (∀ B, val B.neg ↔ ¬ val B) →
-    (∀ B C, val (B.imp C) ↔ (val B → val C)) → val A
-
-end Formula
 
 open Formula
 
@@ -279,33 +218,33 @@ inductive Provable : Formula α → Prop
 /-- A formula is valid when it holds at every world of every model. -/
 def Valid (A : Formula α) : Prop :=
   ∀ {W : Type u} {R : W → Set W} {D : W → Selection W}, IsSelectionFunction R D →
-    ∀ V : α → Set W, A.eval D V = Set.univ
+    ∀ V : α → Set W, A.eval (corner D) V = Set.univ
 
 /-- Every theorem of C2 is valid. -/
 theorem Provable.sound {A : Formula α} (h : Provable A) : Valid.{u} A := by
   intro W R D hM V
   refine Set.eq_univ_of_forall fun w ↦ ?_
   induction h generalizing w with
-  | taut h => exact h (fun B ↦ w ∈ B.eval D V) (fun _ ↦ Iff.rfl) fun _ _ ↦ Iff.rfl
+  | taut h => exact h (fun B ↦ w ∈ B.eval (corner D) V) (fun _ ↦ Iff.rfl) fun _ _ ↦ Iff.rfl
   | a2 A B =>
-    simp only [mem_eval_imp, eval_box, hM.mem_ofDomain_compl_iff]
+    simp only [mem_eval_imp, eval_box, hM.mem_corner_compl_iff]
     exact fun h hA v hv ↦ h hv (hA hv)
   | a3 A B =>
-    simp only [mem_eval_imp, eval_box, hM.mem_ofDomain_compl_iff, mem_eval_corner]
+    simp only [mem_eval_imp, eval_box, hM.mem_corner_compl_iff, eval_corner, mem_corner]
     exact fun h y hy ↦ h (Selection.mem_support.2 ⟨_, hy⟩) ((D w).select_subset _ hy)
   | a4 A B =>
-    simp only [dia, mem_eval_imp, mem_eval_neg, mem_eval_corner]
+    simp only [dia, mem_eval_imp, mem_eval_neg, eval_corner, mem_corner]
     exact fun hdia hAB hAnB ↦ hdia fun y hy ↦ absurd (hAB hy) (hAnB hy)
   | a5 A B C =>
-    simp only [Formula.or, mem_eval_imp, mem_eval_neg, mem_eval_corner]
+    simp only [Formula.or, mem_eval_imp, mem_eval_neg, eval_corner, mem_corner]
     intro h hnB y hy
     have hD := (hM.subsingleton w _).eq_singleton_of_mem hy
     exact h hy fun hyB ↦ hnB fun z hz ↦ (Set.mem_singleton_iff.1 (hD ▸ hz)) ▸ hyB
   | a6 A B =>
-    simp only [mem_eval_imp, mem_eval_corner]
+    simp only [mem_eval_imp, eval_corner, mem_corner]
     exact fun h hA ↦ h ((hM.centering w _ hA).symm ▸ rfl)
   | a7 A B C =>
-    simp only [bicond, mem_eval_imp, mem_eval_and, mem_eval_corner]
+    simp only [bicond, mem_eval_imp, mem_eval_and, eval_corner, mem_corner]
     exact fun ⟨hAB, hBA⟩ hAC ↦ hM.cso w _ _ hBA hAB ▸ hAC
   | mp _ _ ihab iha => exact ihab w (iha w)
   | nec _ ih => exact fun y _ ↦ ih y
@@ -345,7 +284,7 @@ theorem isSelectionFunction_cyclicSelection :
     fun _ ↦ Preorder.wellFounded_lt_lift _
 
 theorem not_valid_of_cyclicSelection {β : Type} {A : Formula β} (V : β → Set (Fin 3))
-    (h : (0 : Fin 3) ∉ A.eval cyclicSelection V) : ¬ Valid.{0} A := fun hA ↦
+    (h : (0 : Fin 3) ∉ A.eval (corner cyclicSelection) V) : ¬ Valid.{0} A := fun hA ↦
   h (by rw [hA isSelectionFunction_cyclicSelection V]; trivial)
 
 /-- The corner is not transitive: if Hoover were a communist he would be a traitor, and if he had
@@ -355,18 +294,18 @@ theorem not_valid_trans :
     ¬ Valid.{0} ((((atom 0 : Formula (Fin 3)).corner (atom 1)).and ((atom 1).corner (atom 2))).imp
       ((atom 0).corner (atom 2))) :=
   not_valid_of_cyclicSelection ![{v | v = 2}, {v | v ≠ 0}, {v | v = 1}] <| by
-    simp only [mem_eval_imp, mem_eval_corner, eval_atom, eval_and, cyclicSelection_subset_iff,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
-      Matrix.head_cons, Set.mem_ofPred_eq, Set.mem_inter_iff]
+    simp only [mem_eval_imp, eval_corner, mem_corner, eval_atom, eval_and,
+      cyclicSelection_subset_iff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.tail_cons, Matrix.head_cons, Set.mem_ofPred_eq, Set.mem_inter_iff]
     decide
 
 theorem not_valid_strengthening :
     ¬ Valid.{0} (((atom 0 : Formula (Fin 3)).corner (atom 2)).imp
       (((atom 0).and (atom 1)).corner (atom 2))) :=
   not_valid_of_cyclicSelection ![{v | v ≠ 0}, {v | v = 2}, {v | v = 1}] <| by
-    simp only [mem_eval_imp, mem_eval_corner, eval_atom, eval_and, cyclicSelection_subset_iff,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons,
-      Matrix.head_cons, Set.mem_ofPred_eq, Set.mem_inter_iff]
+    simp only [mem_eval_imp, eval_corner, mem_corner, eval_atom, eval_and,
+      cyclicSelection_subset_iff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.tail_cons, Matrix.head_cons, Set.mem_ofPred_eq, Set.mem_inter_iff]
     decide
 
 /-- Contraposition fails: if the bombing were halted North Vietnam would not negotiate, but not:
@@ -375,8 +314,9 @@ theorem not_valid_contraposition :
     ¬ Valid.{0} (((atom 0 : Formula (Fin 2)).corner (atom 1)).imp
       ((atom 1).neg.corner (atom 0).neg)) :=
   not_valid_of_cyclicSelection ![{v | v ≠ 1}, {v | v ≠ 2}] <| by
-    simp only [mem_eval_imp, mem_eval_corner, eval_atom, eval_neg, cyclicSelection_subset_iff,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Set.mem_ofPred_eq, Set.mem_compl_iff]
+    simp only [mem_eval_imp, eval_corner, mem_corner, eval_atom, eval_neg,
+      cyclicSelection_subset_iff, Matrix.cons_val_zero, Matrix.cons_val_one, Set.mem_ofPred_eq,
+      Set.mem_compl_iff]
     decide
 
 /-! ### Valid inferences
@@ -387,7 +327,7 @@ transitive; footnote 11 that modus tollens is valid. -/
 theorem valid_corner_trans_of_mem (A B C : Formula α) :
     Valid.{u} ((((A.corner B).and (B.corner C)).and A).imp C) := fun hM _ ↦
   Set.eq_univ_of_forall fun w ↦ by
-    simp only [mem_eval_imp, mem_eval_and, mem_eval_corner]
+    simp only [mem_eval_imp, mem_eval_and, eval_corner, mem_corner]
     rintro ⟨⟨hAB, hBC⟩, hA⟩
     rw [hM.centering w _ hA, Set.singleton_subset_iff] at hAB
     rwa [hM.centering w _ hAB, Set.singleton_subset_iff] at hBC
@@ -395,7 +335,7 @@ theorem valid_corner_trans_of_mem (A B C : Formula α) :
 theorem valid_bicond_trans (A B C : Formula α) :
     Valid.{u} (((A.bicond B).and (B.bicond C)).imp (A.bicond C)) := fun hM _ ↦
   Set.eq_univ_of_forall fun w ↦ by
-    simp only [bicond, mem_eval_imp, mem_eval_and, mem_eval_corner]
+    simp only [bicond, mem_eval_imp, mem_eval_and, eval_corner, mem_corner]
     rintro ⟨⟨hAB, hBA⟩, hBC, hCB⟩
     rw [hM.cso w _ _ hBA hAB, ← hM.cso w _ _ hCB hBC]
     exact ⟨hBC, hBA⟩
@@ -403,7 +343,7 @@ theorem valid_bicond_trans (A B C : Formula α) :
 theorem valid_modus_tollens (A B : Formula α) :
     Valid.{u} (((A.corner B).and B.neg).imp A.neg) := fun hM _ ↦
   Set.eq_univ_of_forall fun w ↦ by
-    simp only [mem_eval_imp, mem_eval_and, mem_eval_corner, mem_eval_neg]
+    simp only [mem_eval_imp, mem_eval_and, eval_corner, mem_corner, mem_eval_neg]
     exact fun ⟨hAB, hnB⟩ hA ↦ hnB (hAB ((hM.centering w _ hA).symm ▸ rfl))
 
 end Stalnaker1968
