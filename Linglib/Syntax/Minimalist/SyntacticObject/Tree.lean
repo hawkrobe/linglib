@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.Multiset.ZeroCons
 public import Linglib.Core.Data.RoseTree.Get
 public import Linglib.Syntax.Minimalist.SyntacticObject.Basic
 
