@@ -8,6 +8,7 @@ module
 public import Linglib.Morphology.Word.Agree
 public import Linglib.Syntax.Feature.Agreement
 public import Linglib.Morphology.Exponence.Select
+public import Linglib.Morphology.Inflection.Paradigm.Morphome
 public import Mathlib.Order.Comparable
 
 /-!
@@ -35,8 +36,9 @@ depend on the order of the entries wherever the cells a bundle extends include a
 
 * `Agreement.Paradigm`: a table of cells and exponents.
 * `Agreement.Paradigm.realize`: the exponent of the most specific cell a bundle extends.
-* `Agreement.Paradigm.words`, `Agreement.Paradigm.finiteWords`: the tokens of a paradigm of
-  forms.
+* `Agreement.Paradigm.words`: the tokens of a paradigm of forms.
+* `Agreement.Paradigm.tabulate`: the paradigm of a function from cells to exponents.
+* `Agreement.Paradigm.entries`: each exponent of a paradigm once, with what its cells share.
 
 ## Main statements
 
@@ -44,6 +46,8 @@ depend on the order of the entries wherever the cells a bundle extends include a
   realized alike.
 * `Agreement.Paradigm.realize_of_mem`: a table of incomparable cells realizes each cell by its
   own exponent.
+* `Agreement.Paradigm.realize_tabulate`: the paradigm of a function realizes a cell by the value
+  of the function.
 
 ## References
 
@@ -80,11 +84,6 @@ def realize (p : Paradigm Exp) (x : Features) : Option Exp :=
 `f` beside the agreement features of its cell. -/
 def words (p : Paradigm String) (cat : UD.UPOS) (f : Word.Features) : List Word :=
   p.map fun c ↦ { form := c.2, cat, features := f.withAgreement c.1 }
-
-/-- The finite tokens of a paradigm of forms in a mood and a tense. -/
-def finiteWords (p : Paradigm String) (cat : UD.UPOS) (mood : UD.Mood) (tense : UD.Tense) :
-    List Word :=
-  p.words cat (.of (verbForm := some .Fin) (mood := some mood) (tense := some tense))
 
 /-- The cells of the paradigm, in the order of its entries. -/
 def cells (p : Paradigm Exp) : List Features := p.map (·.1)
@@ -136,6 +135,32 @@ theorem realize_append_of_forall_not_le (h : ∀ e ∈ q, ¬ e.1 ≤ x) :
   have : RuleSet.applicable (p ++ q) x = RuleSet.applicable p x := by
     simpa [RuleSet.applicable, List.filter_append] using h
   simp only [realize, RuleSet.realizeMinimal, RuleSet.selectMinimal, this]
+
+/-! ### Paradigms of functions -/
+
+section Tabulate
+
+variable {κ : Type*} {cell : κ → Features} {f : κ → Exp} {ks : List κ} {k : κ}
+
+/-- The paradigm of the function `f` from cells to exponents: the exponent `f k` at the bundle
+`cell k`, for each cell `k` of `ks`. -/
+def tabulate (cell : κ → Features) (f : κ → Exp) (ks : List κ) : Paradigm Exp :=
+  ks.map fun k ↦ (cell k, f k)
+
+/-- The paradigm of a function over cells with incomparable bundles realizes the bundle of a cell
+by the value of the function there. -/
+theorem realize_tabulate (hks : (ks.map cell).Pairwise (IncompRel (· ≤ ·))) (hk : k ∈ ks) :
+    (tabulate cell f ks).realize (cell k) = some (f k) :=
+  realize_of_mem (by rwa [cells, tabulate, List.map_map]) (List.mem_map_of_mem hk)
+
+end Tabulate
+
+/-- The entries of a paradigm: each exponent once, at the infimum of the cells it realizes, as
+English *are*, of the second person and the plurals, at the bundle with no person and no number.
+-/
+def entries [DecidableEq Exp] (p : Paradigm Exp) : Paradigm Exp :=
+  ((List.finRange p.length).map fun i ↦
+    (fibreInf (fun j : Fin p.length ↦ p[j].2) (fun j ↦ p[j].1) i, p[i].2)).dedup
 
 end Paradigm
 

@@ -55,7 +55,8 @@ preposition.
 * An entry of the present or the preterite of *be* and of the present of *have* and *do* is
   computed from the forms of the cells, and carries the person and the number that every cell
   with its form shares: *are*, of the second person and the plurals, carries neither, and *was*
-  carries the singular.
+  carries the singular. The finite paradigms of the perfect, the progressive and the passive
+  tabulate the same forms, and their entries are these.
 * The lexical modals *have to* and *be able to* are not auxiliaries; the dialectal auxiliary
   *use* and the auxiliary preterite *dared* are left out.
 * The progressive and the passive are entered as two auxiliaries with the forms of *be*, and
@@ -74,13 +75,12 @@ preposition.
 @[expose] public section
 
 open Word (Features)
+open Word.Features (finite)
 open _root_.Agreement (Dimension Target)
 open Function
 
 namespace English.Auxiliaries
 
-/-- The features of a finite form in a tense. -/
-def finite (tense : UD.Tense) : Features := Features.of (verbForm := some .Fin) (tense := some tense)
 
 /-! ### Agreement
 
@@ -474,23 +474,52 @@ passive the past participle. Up to four combine, in that order
 
 open Auxiliary (Construction Governs)
 
-/-- The forms of a list of auxiliaries with their negative forms. -/
-def withNegatives (l : List Auxiliary) : List Auxiliary :=
-  l ++ (contractions.filter (·.1 ∈ l)).map (·.2)
+/-- The negative forms of the auxiliaries of a list. -/
+def negativesOf (l : List Auxiliary) : List Auxiliary :=
+  (contractions.filter (·.1 ∈ l)).map (·.2)
 
-/-- A modal determines the plain form. -/
-def modal : Construction := ⟨withNegatives (modals.map (↑)), .infinitive⟩
+/-- The person and number cells of a finite verb. -/
+def cells : List (Person × Nouns.numberSystem) :=
+  [⟨Number.singular, by decide⟩, ⟨.plural, by decide⟩].flatMap fun n ↦
+    [Person.first, .second, .third].map (·, n)
+
+/-- The paradigm of a form of the subject's person and number: the form at the bundle of each
+person and number. -/
+def paradigm (f : Person → Nouns.numberSystem → String) : Agreement.Paradigm String :=
+  .tabulate (fun c ↦ .personNumber c.1 c.2) (uncurry f) cells
+
+theorem realize_paradigm (f : Person → Nouns.numberSystem → String) (p : Person)
+    (n : Nouns.numberSystem) : (paradigm f).realize (.personNumber p n) = some (f p n) :=
+  Agreement.Paradigm.realize_tabulate (k := (p, n)) (by decide) (by revert p n; decide)
+
+/-- A modal determines the plain form. It has one form for every subject and no paradigm. -/
+def modal : Construction where
+  others := modals.map (↑) ++ negativesOf (modals.map (↑))
+  determines := .infinitive
 
 /-- Perfect *have* determines the past participle. -/
-def perfect : Construction := ⟨withNegatives [have_, has, had, havePlain, having], .pastParticiple⟩
+def perfect : Construction where
+  finite := [(finite .Pres, paradigm (presentForm "has" "have")),
+    (finite .Past, paradigm fun _ _ ↦ had.form)]
+  others := [havePlain, having] ++ negativesOf [have_, has, had]
+  determines := .pastParticiple
 
 /-- Progressive *be* determines the gerund-participle. It has no gerund-participle itself. -/
-def progressive : Construction :=
-  ⟨withNegatives [am, is_, are, was, were, wereIrrealis, be, been], .presentParticiple⟩
+def progressive : Construction where
+  finite := [(finite .Pres, paradigm bePresentForm), (finite .Past, paradigm bePreteriteForm)]
+  others := [wereIrrealis, be, been] ++ negativesOf [am, is_, are, was, were, wereIrrealis]
+  determines := .presentParticiple
 
 /-- Passive *be* determines the past participle. -/
-def passive : Construction :=
-  ⟨withNegatives [am, is_, are, was, were, wereIrrealis, be, been, being], .pastParticiple⟩
+def passive : Construction := { progressive with
+  others := being :: progressive.others
+  determines := .pastParticiple }
+
+/-- The finite forms computed from the paradigms are the entries of the cells. -/
+theorem finiteForms_perfect : perfect.finiteForms.Perm [have_, has, had] := by decide
+
+theorem finiteForms_progressive : progressive.finiteForms.Perm [am, is_, are, was, were] := by
+  decide
 
 /-- The auxiliaries of a sequence in their order: the modal, the perfect, the progressive and
 the passive. -/

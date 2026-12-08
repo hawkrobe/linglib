@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.List.Sublists
+public import Linglib.Morphology.Inflection.Paradigm.Agreement
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Evidentiality.Term
 public import Linglib.Semantics.Modality.Typology
@@ -28,8 +29,8 @@ only in a nonfinite form. The English modals have only finite forms, so none fol
 auxiliary, where the German modals, which have infinitives, do.
 
 This file provides the entry of a member of such a class, a word form in the cells it is entered
-for with the features those cells share, and an auxiliary in one of its uses, its forms with the
-nonfinite form it determines in the next verb. It also provides the entry of a modal auxiliary,
+for with the features those cells share, and an auxiliary in one of its uses, its finite
+paradigms and its other forms with the nonfinite form it determines in the next verb. It also provides the entry of a modal auxiliary,
 an auxiliary that is also a modal item, expressing force–flavor pairs. Per-language language
 files supply the entries. A modal auxiliary may also mark the source of information, as German
 *sollen* reports a rumour; since its main meaning is modal, that evidential extension makes it
@@ -38,8 +39,11 @@ an evidentiality strategy.
 ## Main declarations
 
 * `Auxiliary`: the entry.
-* `Word.Features.nonfinite`: the nonfinite form that the features of a token mark.
-* `Auxiliary.Construction`: an auxiliary in one of its uses.
+* `Word.Features.finite`, `Word.Features.nonfinite`: the features of a finite form, and the
+  nonfinite form that the features of a token mark.
+* `Auxiliary.Construction`: an auxiliary in one of its uses, with `Construction.forms`, its
+  forms, `Construction.words`, its finite tokens, and `Construction.finite?`, its finite form
+  for a subject.
 * `Auxiliary.Construction.CanPrecede`: the second auxiliary has the form the first determines.
 * `Auxiliary.Construction.IsSequence`: forms that realize some of a list of auxiliaries in its
   order, the first in a primary form and each later one in the form its predecessor determines.
@@ -54,7 +58,9 @@ an evidentiality strategy.
 An entry is a word form, not a lexeme: English *can* and *could* are two entries, as they are
 two expressions of modal meaning, and English *were* is two, the preterite and the irrealis. A
 syncretic entry, English *are* of the second person and the plurals, carries no person or
-number, and the cells it realizes are read off the paradigm that has it. The progressive and
+number, and the cells it realizes are read off the paradigm that has it. The finite forms of
+an auxiliary in one use are computed from its paradigms, each form once with the agreement
+features that the cells it realizes share. The progressive and
 the passive of English are entered as two auxiliaries that share the forms of *be*, each
 determining one form. A participle is told from the other by its tense, as in the Universal
 Dependencies annotation of English, and a gerund marks no nonfinite form here. The evidential
@@ -73,6 +79,10 @@ evidential sense is a lexical means, neither an evidential nor a strategy.
 open Word (Features)
 open Modality (ModalItem)
 open Tense.Form (Nonfinite)
+
+/-- The features of a finite form in a tense, and in a mood where the language marks one. -/
+def Word.Features.finite (tense : UD.Tense) (mood : Option UD.Mood := none) : Features :=
+  .of (verbForm := some .Fin) (tense := some tense) (mood := mood)
 
 /-- The nonfinite form that the features of a token mark: the infinitive, or the present or the
 past participle by its tense. -/
@@ -93,20 +103,45 @@ structure Auxiliary where
   form : String
   /-- The features the cells of the entry share. -/
   features : Features := .of
-  deriving DecidableEq
 
 namespace Auxiliary
 
+instance : DecidableEq Auxiliary := fun a b ↦
+  decidable_of_iff (a.form = b.form ∧ a.features = b.features) <| by
+    cases a; cases b; simp
+
 /-- An auxiliary in one of its uses, as the perfect, the progressive or the passive of English:
-the forms it has in that use and the nonfinite form it determines in the next verb. -/
+its finite paradigms, its other forms and the nonfinite form it determines in the next verb. -/
 structure Construction where
-  /-- The forms of the auxiliary in this use. -/
-  forms : List Auxiliary
+  /-- The finite paradigms of the auxiliary in this use, each with the features its forms share
+  beside those of agreement, the tense and the mood it is for among them. -/
+  finite : List (Features × Agreement.Paradigm String) := []
+  /-- The forms entered one by one: the nonfinite forms, and the finite forms of no paradigm. -/
+  others : List Auxiliary := []
   /-- The nonfinite form the auxiliary determines in the next verb. -/
   determines : Nonfinite
-  deriving DecidableEq
 
 namespace Construction
+
+instance : DecidableEq Construction := fun c c' ↦
+  decidable_of_iff (c.finite = c'.finite ∧ c.others = c'.others ∧ c.determines = c'.determines) <| by
+    cases c; cases c'; simp
+
+/-- The finite forms of the auxiliary: each form of each paradigm once, with the features of the
+paradigm and the agreement features its cells share. -/
+def finiteForms (c : Construction) : List Auxiliary :=
+  c.finite.flatMap fun p ↦ p.2.entries.map fun e ↦ ⟨e.2, p.1.withAgreement e.1⟩
+
+/-- The forms of the auxiliary in this use. -/
+def forms (c : Construction) : List Auxiliary := c.finiteForms ++ c.others
+
+/-- The finite tokens of the auxiliary, one in each cell of each paradigm. -/
+def words (c : Construction) : List Word := c.finite.flatMap fun p ↦ p.2.words .AUX p.1
+
+/-- The form of the paradigm with the features `f` for a subject with the agreement features
+`x`. -/
+def finite? (c : Construction) (f : Features) (x : Agreement.Features) : Option String :=
+  (c.finite.lookup f).bind (·.realize x)
 
 /-- The form of the auxiliary in a nonfinite form, if it has one. -/
 def form? (c : Construction) (n : Nonfinite) : Option String :=

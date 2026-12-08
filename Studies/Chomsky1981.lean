@@ -253,7 +253,7 @@ abbrev the := Determiners.the.toWord
 abbrev of_ := Adpositions.of_.toWord
 abbrev about : Word := { form := "about", cat := .ADP }
 abbrev be : Word := { form := "be", cat := .VERB }
-abbrev past : Word := { form := "", cat := .AUX, features := Auxiliaries.finite .Past }
+abbrev past : Word := { form := "", cat := .AUX, features := .finite .Past }
 abbrev to_ := Auxiliaries.toInf
 abbrev would := Auxiliaries.would.toWord
 abbrev saw := Verbs.see.toWord .past
