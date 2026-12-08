@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Semantics.Presupposition.Basic
+public import Mathlib.Data.Fintype.Prod
 
 /-!
 # Strawson monotonicity

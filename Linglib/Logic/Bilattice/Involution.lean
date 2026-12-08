@@ -276,6 +276,14 @@ theorem IsExact.isAnticonsistent [Preorder (Know B)] [Compl (Know B)] {a : B} (h
     IsAnticonsistent a := by
   rw [IsAnticonsistent, h.eq]
 
+@[simp] theorem isConsistent_conf [LE (Know B)] [InvolutiveCompl (Know B)] {a : B} :
+    IsConsistent (conf a) ↔ IsAnticonsistent a := by
+  rw [IsConsistent, conf_conf, IsAnticonsistent]
+
+@[simp] theorem isAnticonsistent_conf [LE (Know B)] [InvolutiveCompl (Know B)] {a : B} :
+    IsAnticonsistent (conf a) ↔ IsConsistent a := by
+  rw [IsAnticonsistent, conf_conf, IsConsistent]
+
 /-- Every value at or below a consistent value in the knowledge order is consistent. -/
 theorem IsConsistent.anti [Preorder (Know B)] [InvolutiveCompl (Know B)] {a b : B}
     (hb : IsConsistent b) (h : a ≤ₖ b) : IsConsistent a :=

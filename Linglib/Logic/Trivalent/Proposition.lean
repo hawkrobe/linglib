@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Logic.Bilattice.Guard
 public import Linglib.Logic.Trivalent.Connectives
 public import Mathlib.Order.Hom.BoundedLattice
 
@@ -25,9 +24,8 @@ the condition that it is defined.
 
 ## Implementation notes
 
-The two extensions are a bounded lattice embedding into Fitting's product of the sets of worlds with
-itself, compatible with a change of worlds. It carries Kleene's negation to the swap and
-transplication to Fitting's guard. Bochvar's assertion operator, applied at each world, moves the
+The pair of extensions as a value of Fitting's product of the sets of worlds with itself is in
+`Logic/Trivalent/Four.lean`. Bochvar's assertion operator, applied at each world, moves the
 gap into the negative extension. In the knowledge order a restriction lies below the proposition it
 restricts, and the propositions below a two-valued one are the conditional events that assert it.
 
@@ -43,7 +41,7 @@ restricts, and the propositions below a two-valued one are the conditional event
 
 namespace Trivalent
 
-open Bilattice Product
+open Bilattice
 
 variable {W : Type*}
 
@@ -113,77 +111,6 @@ theorem compl_gapExt_inter_compl_posExt (p : W → Trivalent) :
 
 @[simp] theorem gapExt_undefined : gapExt (fun _ ↦ .undefined : W → Trivalent) = Set.univ :=
   Set.eq_univ_of_forall fun _ ↦ rfl
-
-/-- The **extensions** of a trivalent proposition are the pair of its positive extension, the worlds
-where it is true, and its negative extension, the worlds where it is false. Taking extensions
-preserves the truth order: the extensions of a strong Kleene conjunction are the meet of the two
-pairs, and those of a disjunction their join. -/
-def extensions : BoundedLatticeHom (W → Trivalent) (Set W ⊙ Set W) where
-  toFun p := mk (posExt p) (negExt p)
-  map_sup' p q := by ext w <;> simp [posExt, negExt]
-  map_inf' p q := by ext w <;> simp [posExt, negExt]
-  map_top' := by ext w <;> simp [posExt, negExt]
-  map_bot' := by ext w <;> simp [posExt, negExt]
-
-theorem extensions_apply (p : W → Trivalent) : extensions p = mk (posExt p) (negExt p) := rfl
-
-@[simp] theorem pro_extensions (p : W → Trivalent) : (extensions p).pro = posExt p := rfl
-@[simp] theorem con_extensions (p : W → Trivalent) : (extensions p).con = negExt p := rfl
-
-/-- If a proposition is evaluated through a map from other worlds, its extensions are the preimages
-of the original extensions under that map. -/
-theorem extensions_comp {W' : Type*} (f : W' → W) (p : W → Trivalent) :
-    extensions (p ∘ f) = mk (f ⁻¹' posExt p) (f ⁻¹' negExt p) := rfl
-
-/-- One proposition is below another in the truth order exactly when its extensions are below the
-other's: it is true at fewer worlds and false at more. -/
-theorem extensions_le_extensions : extensions p ≤ extensions q ↔ p ≤ q := by
-  have key : ∀ a b : Trivalent, a ≤ b ↔ (a = .true → b = .true) ∧ (b = .false → a = .false) := by
-    decide
-  simp only [extensions_apply, mk_le_mk, Set.subset_def, mem_posExt, mem_negExt, Pi.le_def, key]
-  exact ⟨fun h w ↦ ⟨h.1 w, h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
-
-/-- A proposition is determined by its extensions. -/
-theorem extensions_injective : Function.Injective (extensions (W := W)) := fun _ _ h ↦
-  le_antisymm (extensions_le_extensions.1 h.le) (extensions_le_extensions.1 h.ge)
-
-/-- The positive and negative extensions of a proposition never overlap, and every pair of sets of
-worlds that do not overlap is the pair of extensions of some proposition. These are the pairs
-Fitting calls consistent. -/
-theorem range_extensions : Set.range (extensions (W := W)) = {x | Disjoint x.pro x.con} := by
-  classical
-  ext x
-  constructor
-  · rintro ⟨p, rfl⟩
-    rw [Set.mem_ofPred_eq, Set.disjoint_left]
-    intro w h₁ h₂
-    simp only [pro_extensions, con_extensions, mem_posExt, mem_negExt] at h₁ h₂
-    exact absurd (h₁.symm.trans h₂) (by decide)
-  · intro hx
-    refine ⟨fun w ↦ if w ∈ x.pro then .true else if w ∈ x.con then .false else .undefined, ?_⟩
-    ext w <;> simp only [pro_extensions, con_extensions, mem_posExt, mem_negExt]
-    · split_ifs <;> simp_all
-    · split_ifs with h₁ h₂
-      · exact iff_of_false (by decide) (Set.disjoint_left.1 hx h₁)
-      · simp_all
-      · simp_all
-
-/-- Trivalent propositions correspond one to one to the pairs of sets of worlds that do not overlap,
-and the correspondence respects the truth order. -/
-noncomputable def orderIsoDisjoint :
-    (W → Trivalent) ≃o {x : Set W ⊙ Set W | Disjoint x.pro x.con} :=
-  (OrderEmbedding.ofMapLEIff extensions fun _ _ ↦ extensions_le_extensions).orderIso.trans
-    (Set.orderIsoOfEq _ _ range_extensions)
-
-/-- Negating a proposition swaps its extensions. -/
-@[simp] theorem extensions_compl (p : W → Trivalent) : extensions pᶜ = (extensions p)ᶜ := by
-  ext w <;> simp [posExt, negExt]
-
-/-- The extensions of *φ* presupposing *π*, taken world by world, are the extensions of *φ* cut down
-to the worlds where *π* is true. On pairs of sets this operation is Fitting's guard. -/
-theorem extensions_transplication (π φ : W → Trivalent) :
-    extensions (fun w ↦ transplication (π w) (φ w)) = guard (extensions π) (extensions φ) := by
-  ext w <;> simp [posExt, negExt, transplication_eq_true_iff, transplication_eq_false_iff]
 
 end Extensions
 

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Logic.Bilattice.Guard
-public import Linglib.Logic.Trivalent.Connectives
+public import Linglib.Logic.Trivalent.Proposition
 public import Mathlib.Data.Fintype.Order
 
 /-!
@@ -9,38 +9,63 @@ public import Mathlib.Data.Fintype.Order
 
 Belnap's four values are the diagonal product `Bool ⊙ Bool`: a value records whether a
 proposition has been told true and whether it has been told false. Arieli and Avron develop their
-logic as a bilattice, and `FOUR` is the literature's name for it. The consistent values, those
-without a glut, are Kleene's three: `Trivalent.orderIsoConsistent` identifies `Trivalent` with them,
-carrying Kleene's negation, conjunction and disjunction to `FOUR`'s negation and truth meet and
-join, and his knowledge order to `FOUR`'s. Composed with conflation, which exchanges the gap `U`
-and the glut `I`, the same values are the anticonsistent part, where the third value reads as
-LP's glut. In `FOUR`'s knowledge lattice the two conditional assertions are the supremum and the
-infimum over their antecedent's designation: de Finetti's falls back to the gap, Cooper's to the
-glut.
+logic as a bilattice, and `FOUR` is the literature's name for it. A value is designated when it is
+at least true in the knowledge order, that is, when it has been told true.
+
+Kleene's three values are the pairs that have not been told both, which is Kalman's construction
+over the two classical values. As values of `FOUR` they are the consistent ones, and Kleene's
+negation, conjunction and disjunction and his knowledge order are those of `FOUR`. Composed with
+conflation, which exchanges the gap `U` and the glut `I`, the same three values are the
+anticonsistent part of `FOUR`. The two readings of the third value give the two standards of
+designation: a value is designated at K3 when it is at least true with the third value read as the
+gap, and at LP when it is at least true with the third value read as the glut. The two conditional
+assertions are accordingly one operation of `FOUR`, Fitting's guard: de Finetti's conditional
+guards its consequent by its antecedent read with the gap, and Cooper's by its antecedent read with
+the glut.
+
+A trivalent proposition has the same description world by world: its positive and negative
+extensions are a pair of disjoint sets of worlds, a value of `Set W ⊙ Set W`, and transplication is
+the guard of such pairs.
 
 ## Main definitions
 
 * `Bilattice.FOUR`: `Bool ⊙ Bool`, with the values `U` (neither), `T`, `F` and `I` (both).
-* `Trivalent.toFour`: Kleene's values inside `FOUR`.
+* `Trivalent.toFour`: Kleene's values inside `FOUR`, with `Trivalent.toFourBoundedLatticeHom` for
+  the truth order and `Trivalent.toFourKnowEmbedding` for the knowledge order.
+* `Trivalent.kalmanIso`: Kleene's values as Kalman's construction over `Bool`.
+* `Trivalent.extensions`: the positive and negative extensions of a trivalent proposition, as a
+  bounded lattice homomorphism into `Set W ⊙ Set W`.
 
 ## Main results
 
 * `Bilattice.FOUR.isConsistent_iff`, `Bilattice.FOUR.isExact_iff`: the consistent values are those
   other than `I`, and the exact values are `F` and `T`.
-* `Trivalent.orderIsoConsistent`: `Trivalent` is the consistent part of `FOUR`.
-* `Trivalent.toFour_compl`, `Trivalent.toFour_inf`, `Trivalent.toFour_sup`,
-  `Trivalent.toFour_kLE_toFour`: the identification respects the connectives and both orders.
+* `Trivalent.range_toFour`: Kleene's values are the consistent part of `FOUR`.
+* `Trivalent.range_conf_toFour`: under conflation they are the anticonsistent part.
+* `Trivalent.top_kLE_toFour`, `Trivalent.top_kLE_conf_toFour`: designation at K3 and at LP is
+  `FOUR`'s, with the third value read as the gap and as the glut.
 * `Trivalent.toFour_transplication`: Blamey's transplication is Fitting's guard on Kleene's
   values.
-* `Trivalent.range_conf_toFour`: under conflation Kleene's values are the anticonsistent part.
-* `Trivalent.toKnow_toFour_condAssert_k3`, `Trivalent.toKnow_conf_toFour_condAssert_lp`: de
-  Finetti's conditional is a supremum and Cooper's an infimum over the antecedent's designation.
+* `Trivalent.toFour_condAssert_lp`: Cooper's conditional is the guard by the antecedent read with
+  the glut.
+* `Trivalent.range_extensions`: the pairs of extensions are the pairs of disjoint sets of worlds.
+* `Trivalent.extensions_transplication`: world by world, transplication is the guard of the
+  extensions.
+
+## Implementation notes
+
+`Trivalent.toFour` is defined by cases, so that statements about all three values are decided by
+evaluation, and `Trivalent.ofKalman_kalmanIso` identifies it with the inclusion of Kalman's pairs
+in the product. `Trivalent.kalmanIso` is noncomputable because mathlib's least element of `Bool`
+comes from its complete Boolean algebra structure.
 
 ## References
 
 * [belnap-1977]
 * [arieli-avron-1996]
 * [fitting-1994]
+* [fitting-2021]
+* [kalman-1958]
 * [blamey-1986]
 -/
 
@@ -100,34 +125,31 @@ theorem toFour_injective : Function.Injective toFour := by decide
 @[simp] theorem toFour_le_toFour {a b : Trivalent} : toFour a ≤ toFour b ↔ a ≤ b := by
   cases a <;> cases b <;> decide
 
-/-- Kleene's values are exactly the consistent values of `FOUR` ([fitting-1994] §3). -/
-theorem range_toFour : Set.range toFour = {x : FOUR | IsConsistent x} := by
-  ext x
-  constructor
-  · rintro ⟨a, rfl⟩
-    cases a <;> decide
-  · intro hx
-    obtain ⟨a, b⟩ := x
-    cases a <;> cases b
-    · exact ⟨.undefined, rfl⟩
-    · exact ⟨.false, rfl⟩
-    · exact ⟨.true, rfl⟩
-    · exact absurd hx (by decide)
-
-/-- Kleene's three values, in the truth order, correspond exactly to the consistent values among
-Belnap's four. -/
-def orderIsoConsistent : Trivalent ≃o {x : FOUR | IsConsistent x} where
-  toFun a := ⟨toFour a, range_toFour ▸ Set.mem_range_self a⟩
-  invFun x := if x.1.pro then .true else if x.1.con then .false else .undefined
+/-- Kleene's three values are Kalman's construction over the two classical values: the pairs of
+told true and told false that are not both. -/
+noncomputable def kalmanIso : Trivalent ≃o Kalman Bool where
+  toFun
+    | .false => .mk Bool.false Bool.true disjoint_bot_left
+    | .undefined => .mk Bool.false Bool.false disjoint_bot_left
+    | .true => .mk Bool.true Bool.false disjoint_bot_right
+  invFun x := if x.pro then .true else if x.con then .false else .undefined
   left_inv a := by cases a <;> rfl
   right_inv := by
     rintro ⟨⟨a, b⟩, h⟩
-    cases a <;> cases b
-    · rfl
-    · rfl
-    · rfl
-    · exact absurd h (by decide)
-  map_rel_iff' := toFour_le_toFour
+    cases a <;> cases b <;> first | rfl | exact absurd (disjoint_self.1 h) (by decide)
+  map_rel_iff' {a b} := by cases a <;> cases b <;> decide
+
+@[simp] theorem ofKalman_kalmanIso (a : Trivalent) : ofKalman (kalmanIso a) = toFour a := by
+  cases a <;> rfl
+
+@[simp] theorem kalmanIso_compl (a : Trivalent) : kalmanIso aᶜ = (kalmanIso a)ᶜ := by
+  cases a <;> rfl
+
+/-- Kleene's values are exactly the consistent values of `FOUR` ([fitting-1994] §3). -/
+theorem range_toFour : Set.range toFour = {x : FOUR | IsConsistent x} := by
+  have h : toFour = ofKalman ∘ kalmanIso := funext fun a ↦ (ofKalman_kalmanIso a).symm
+  rw [h, kalmanIso.surjective.range_comp, range_ofKalman]
+  exact Set.ext fun x ↦ (isConsistent_iff_disjoint x).symm
 
 /-- The exact values among Kleene's are the defined ones ([fitting-1994] §3). -/
 theorem isExact_toFour (a : Trivalent) : IsExact (toFour a) ↔ a ≠ .undefined := by
@@ -136,6 +158,13 @@ theorem isExact_toFour (a : Trivalent) : IsExact (toFour a) ↔ a ≠ .undefined
 /-- Kleene's knowledge order is `FOUR`'s on his values. -/
 @[simp] theorem toFour_kLE_toFour {a b : Trivalent} : toFour a ≤ₖ toFour b ↔ a ≤ₖ b := by
   cases a <;> cases b <;> decide
+
+/-- The embedding of Kleene's values into Belnap's as an embedding of the knowledge orders. -/
+def toFourKnowEmbedding : Know Trivalent ↪o Know FOUR :=
+  OrderEmbedding.ofMapLEIff (fun a ↦ toKnow (toFour (ofKnow a))) fun _ _ ↦ toFour_kLE_toFour
+
+@[simp] theorem toFourKnowEmbedding_apply (a : Know Trivalent) :
+    toFourKnowEmbedding a = toKnow (toFour (ofKnow a)) := rfl
 
 /-- Kleene's negation is `FOUR`'s negation on his values. -/
 @[simp] theorem toFour_compl (a : Trivalent) : toFour aᶜ = (toFour a)ᶜ := by
@@ -149,11 +178,19 @@ theorem isExact_toFour (a : Trivalent) : IsExact (toFour a) ↔ a ≠ .undefined
 @[simp] theorem toFour_sup (a b : Trivalent) : toFour (a ⊔ b) = toFour a ⊔ toFour b := by
   cases a <;> cases b <;> decide
 
-/-- The embedding of Kleene's values into Belnap's as a homomorphism of the truth lattices. -/
-def toFourLatticeHom : LatticeHom Trivalent FOUR :=
-  ⟨⟨toFour, toFour_sup⟩, toFour_inf⟩
+@[simp] theorem toFour_top : toFour ⊤ = ⊤ := rfl
+@[simp] theorem toFour_bot : toFour ⊥ = ⊥ := rfl
 
-@[simp] theorem coe_toFourLatticeHom : ⇑toFourLatticeHom = toFour := rfl
+/-- The embedding of Kleene's values into Belnap's as a homomorphism of the bounded truth
+lattices. -/
+def toFourBoundedLatticeHom : BoundedLatticeHom Trivalent FOUR where
+  toFun := toFour
+  map_sup' := toFour_sup
+  map_inf' := toFour_inf
+  map_top' := toFour_top
+  map_bot' := toFour_bot
+
+@[simp] theorem coe_toFourBoundedLatticeHom : ⇑toFourBoundedLatticeHom = toFour := rfl
 
 /-- Blamey's transplication is Fitting's guard on Kleene's values: `π / φ` is `π : φ`
 ([blamey-1986], [fitting-1994]). -/
@@ -164,40 +201,128 @@ theorem toFour_transplication (a b : Trivalent) :
 /-! ### The glut reading -/
 
 /-- Under conflation Kleene's values are the anticonsistent part of `FOUR`, where `undefined`
-reads as the glut `I`. -/
+reads as the glut `I` ([fitting-2021] §8.5). -/
 theorem range_conf_toFour :
     Set.range (fun a ↦ conf (toFour a)) = {x : FOUR | IsAnticonsistent x} := by
   ext x
-  constructor
-  · rintro ⟨a, rfl⟩
-    cases a <;> decide
-  · intro hx
-    obtain ⟨a, b⟩ := x
-    cases a <;> cases b
-    · exact absurd hx (by decide)
-    · exact ⟨.false, rfl⟩
-    · exact ⟨.true, rfl⟩
-    · exact ⟨.undefined, rfl⟩
+  have h : x ∈ Set.range (fun a ↦ conf (toFour a)) ↔ conf x ∈ Set.range toFour :=
+    ⟨fun ⟨a, h⟩ ↦ ⟨a, by rw [← h, conf_conf]⟩, fun ⟨a, h⟩ ↦ ⟨a, by simp [h]⟩⟩
+  rw [h, range_toFour]
+  exact (isConsistent_conf : IsConsistent (conf x) ↔ IsAnticonsistent x)
 
-/-! ### Conditional assertion in the knowledge lattice -/
+/-! ### Designation -/
 
-/-- De Finetti's conditional is the supremum of its consequent over the K3 designation of its
-antecedent: the consequent where the antecedent is true, the gap `⊥ₖ` elsewhere. -/
-theorem toKnow_toFour_condAssert_k3 (a b : Trivalent) :
-    toKnow (toFour (condAssert .k3 a b)) =
-      ⨆ _ : Designation.k3.threshold ≤ a, toKnow (toFour b) := by
-  by_cases h : Designation.k3.threshold ≤ a
-  · rw [condAssert_of_le h, iSup_pos h]
-  · rw [condAssert_of_not_le h, iSup_neg h]; rfl
+/-- A value is designated at K3 exactly when, with the third value read as the gap, it is at least
+true in `FOUR` ([fitting-2021] §8.3). -/
+theorem top_kLE_toFour {a : Trivalent} :
+    (⊤ : FOUR) ≤ₖ toFour a ↔ Designation.k3.threshold ≤ a := by
+  cases a <;> decide
 
-/-- Cooper's conditional, read with LP's glut, is the infimum of its consequent over the LP
-designation of its antecedent: the consequent where the antecedent is not false, the glut `⊤ₖ`
-elsewhere. -/
-theorem toKnow_conf_toFour_condAssert_lp (a b : Trivalent) :
-    toKnow (conf (toFour (condAssert .lp a b))) =
-      ⨅ _ : Designation.lp.threshold ≤ a, toKnow (conf (toFour b)) := by
+/-- A value is designated at LP exactly when, with the third value read as the glut, it is at least
+true in `FOUR` ([fitting-2021] §8.3). -/
+theorem top_kLE_conf_toFour {a : Trivalent} :
+    (⊤ : FOUR) ≤ₖ conf (toFour a) ↔ Designation.lp.threshold ≤ a := by
+  cases a <;> decide
+
+/-! ### Conditional assertion -/
+
+/-- De Finetti's conditional is the guard of its consequent by its antecedent. -/
+theorem toFour_condAssert_k3 (a b : Trivalent) :
+    toFour (condAssert .k3 a b) = guard (toFour a) (toFour b) := by
+  rw [condAssert_k3, toFour_transplication]
+
+/-- Cooper's conditional is the guard of its consequent by its antecedent read with the glut, so
+it differs from de Finetti's only in the reading of an undefined antecedent. -/
+theorem toFour_condAssert_lp (a b : Trivalent) :
+    toFour (condAssert .lp a b) = guard (conf (toFour a)) (toFour b) := by
   by_cases h : Designation.lp.threshold ≤ a
-  · rw [condAssert_of_le h, iInf_pos h]
-  · rw [condAssert_of_not_le h, iInf_neg h]; rfl
+  · rw [condAssert_of_le h, guard_of_top_kLE (top_kLE_conf_toFour.2 h)]
+  · rw [condAssert_of_not_le h]
+    cases a <;> first | exact absurd (by decide) h | (cases b <;> decide)
+
+/-!
+### Propositions
+
+The positive and negative extensions of a trivalent proposition are a pair of sets of worlds, a
+value of the product of the sets of worlds with itself. World by world this is the embedding of
+Kleene's values in `FOUR`.
+-/
+
+section Extensions
+
+variable {W : Type*} {p q : W → Trivalent}
+
+/-- The **extensions** of a trivalent proposition are the pair of its positive extension, the worlds
+where it is true, and its negative extension, the worlds where it is false. Taking extensions
+preserves the truth order: the extensions of a strong Kleene conjunction are the meet of the two
+pairs, and those of a disjunction their join. -/
+def extensions : BoundedLatticeHom (W → Trivalent) (Set W ⊙ Set W) where
+  toFun p := mk (posExt p) (negExt p)
+  map_sup' p q := by ext w <;> simp [posExt, negExt]
+  map_inf' p q := by ext w <;> simp [posExt, negExt]
+  map_top' := by ext w <;> simp [posExt, negExt]
+  map_bot' := by ext w <;> simp [posExt, negExt]
+
+theorem extensions_apply (p : W → Trivalent) : extensions p = mk (posExt p) (negExt p) := rfl
+
+@[simp] theorem pro_extensions (p : W → Trivalent) : (extensions p).pro = posExt p := rfl
+@[simp] theorem con_extensions (p : W → Trivalent) : (extensions p).con = negExt p := rfl
+
+/-- If a proposition is evaluated through a map from other worlds, its extensions are the preimages
+of the original extensions under that map. -/
+theorem extensions_comp {W' : Type*} (f : W' → W) (p : W → Trivalent) :
+    extensions (p ∘ f) = mk (f ⁻¹' posExt p) (f ⁻¹' negExt p) := rfl
+
+/-- One proposition is below another in the truth order exactly when its extensions are below the
+other's: it is true at fewer worlds and false at more. -/
+theorem extensions_le_extensions : extensions p ≤ extensions q ↔ p ≤ q := by
+  have key : ∀ a b : Trivalent, a ≤ b ↔ (a = .true → b = .true) ∧ (b = .false → a = .false) := by
+    decide
+  simp only [extensions_apply, mk_le_mk, Set.subset_def, mem_posExt, mem_negExt, Pi.le_def, key]
+  exact ⟨fun h w ↦ ⟨h.1 w, h.2 w⟩, fun h ↦ ⟨fun w ↦ (h w).1, fun w ↦ (h w).2⟩⟩
+
+/-- A proposition is determined by its extensions. -/
+theorem extensions_injective : Function.Injective (extensions (W := W)) := fun _ _ h ↦
+  le_antisymm (extensions_le_extensions.1 h.le) (extensions_le_extensions.1 h.ge)
+
+/-- The positive and negative extensions of a proposition never overlap, and every pair of sets of
+worlds that do not overlap is the pair of extensions of some proposition. These are the pairs
+Fitting calls consistent. -/
+theorem range_extensions : Set.range (extensions (W := W)) = {x | Disjoint x.pro x.con} := by
+  classical
+  ext x
+  constructor
+  · rintro ⟨p, rfl⟩
+    rw [Set.mem_ofPred_eq, Set.disjoint_left]
+    intro w h₁ h₂
+    simp only [pro_extensions, con_extensions, mem_posExt, mem_negExt] at h₁ h₂
+    exact absurd (h₁.symm.trans h₂) (by decide)
+  · intro hx
+    refine ⟨fun w ↦ if w ∈ x.pro then .true else if w ∈ x.con then .false else .undefined, ?_⟩
+    ext w <;> simp only [pro_extensions, con_extensions, mem_posExt, mem_negExt]
+    · split_ifs <;> simp_all
+    · split_ifs with h₁ h₂
+      · exact iff_of_false (by decide) (Set.disjoint_left.1 hx h₁)
+      · simp_all
+      · simp_all
+
+/-- Trivalent propositions correspond one to one to the pairs of sets of worlds that do not overlap,
+and the correspondence respects the truth order. -/
+noncomputable def orderIsoDisjoint :
+    (W → Trivalent) ≃o {x : Set W ⊙ Set W | Disjoint x.pro x.con} :=
+  (OrderEmbedding.ofMapLEIff extensions fun _ _ ↦ extensions_le_extensions).orderIso.trans
+    (Set.orderIsoOfEq _ _ range_extensions)
+
+/-- Negating a proposition swaps its extensions. -/
+@[simp] theorem extensions_compl (p : W → Trivalent) : extensions pᶜ = (extensions p)ᶜ := by
+  ext w <;> simp [posExt, negExt]
+
+/-- The extensions of *φ* presupposing *π*, taken world by world, are the extensions of *φ* cut down
+to the worlds where *π* is true. On pairs of sets this operation is Fitting's guard. -/
+theorem extensions_transplication (π φ : W → Trivalent) :
+    extensions (fun w ↦ transplication (π w) (φ w)) = guard (extensions π) (extensions φ) := by
+  ext w <;> simp [posExt, negExt, transplication_eq_true_iff, transplication_eq_false_iff]
+
+end Extensions
 
 end Trivalent

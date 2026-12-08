@@ -6,9 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Logic.Bilattice.Involution
+public import Linglib.Core.Order.DeMorganAlgebra.Kalman
 public import Linglib.Core.Order.InvolutiveCompl
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Order.SupClosed
 public import Mathlib.Order.CompleteLattice.Basic
 
 /-!
@@ -320,31 +320,51 @@ end MkExact
 /-!
 ### Disjoint coordinates
 
-The pairs whose evidence for and evidence against are disjoint are closed under negation and, over a
-distributive lattice, under the truth meet and join, and among them a contradiction is never truer
-than an excluded middle. They form Kalman's construction `Kalman L`
-(`Core/Order/DeMorganAlgebra/Kalman.lean`). Over a Boolean lattice the disjoint pairs are Fitting's
-consistent pairs. Over a De Morgan lattice neither notion implies the other: the pair of two
-undefined values in `Trivalent ⊙ Trivalent` is consistent but not disjoint, and the pair of the glut
-and the gap in `FOUR ⊙ FOUR` is disjoint but not consistent. Over a Heyting lattice, whose
+The pairs whose evidence for and evidence against are disjoint are Kalman's construction `Kalman L`
+(`Core/Order/DeMorganAlgebra/Kalman.lean`). Over a bounded distributive lattice they contain the
+bounds of the truth order and are closed under its meet and join and under negation, and among them
+a contradiction is never truer than an excluded middle. Over a Boolean lattice the disjoint pairs
+are Fitting's consistent pairs. Over a De Morgan lattice neither notion implies the other: the pair
+of two undefined values in `Trivalent ⊙ Trivalent` is consistent but not disjoint, and the pair of
+the glut and the gap in `FOUR ⊙ FOUR` is disjoint but not consistent. Over a Heyting lattice, whose
 complement does not undo itself, disjointness is the only notion available.
 -/
 
-section Disjoint
+section Kalman
 
-theorem inf_compl_le_sup_compl_of_disjoint [Lattice L] [OrderBot L] {x y : L ⊙ L}
-    (hx : Disjoint x.pro x.con) (hy : Disjoint y.pro y.con) : x ⊓ xᶜ ≤ y ⊔ yᶜ :=
-  ⟨hx.le_bot.trans bot_le, hy.symm.le_bot.trans bot_le⟩
+variable [DistribLattice L] [BoundedOrder L]
 
-variable [DistribLattice L] [OrderBot L]
+/-- A pair of Kalman's construction is a value of the product, and the bounds, meets and joins of
+Kalman's lattice are those of the truth order. -/
+def ofKalman : BoundedLatticeHom (Kalman L) (L ⊙ L) where
+  toFun x := mk x.pro x.con
+  map_sup' _ _ := rfl
+  map_inf' _ _ := rfl
+  map_top' := rfl
+  map_bot' := rfl
 
-theorem supClosed_disjoint_pro_con : SupClosed {x : L ⊙ L | Disjoint x.pro x.con} :=
-  fun _ hx _ hy ↦ (hx.inf_right _).sup_left (hy.inf_right' _)
+@[simp] theorem pro_ofKalman (x : Kalman L) : (ofKalman x).pro = x.pro := rfl
+@[simp] theorem con_ofKalman (x : Kalman L) : (ofKalman x).con = x.con := rfl
 
-theorem infClosed_disjoint_pro_con : InfClosed {x : L ⊙ L | Disjoint x.pro x.con} :=
-  fun _ hx _ hy ↦ (hx.inf_left _).sup_right (hy.inf_left' _)
+theorem ofKalman_injective : Function.Injective (ofKalman (L := L)) :=
+  fun _ _ h ↦ Kalman.ext (congrArg pro h) (congrArg con h)
 
-end Disjoint
+@[simp] theorem ofKalman_le_ofKalman {x y : Kalman L} : ofKalman x ≤ ofKalman y ↔ x ≤ y := Iff.rfl
+
+@[simp] theorem ofKalman_compl (x : Kalman L) : ofKalman xᶜ = (ofKalman x)ᶜ := rfl
+
+/-- The pairs of Kalman's construction are the pairs of the product with disjoint coordinates. -/
+theorem range_ofKalman : Set.range (ofKalman (L := L)) = {x | Disjoint x.pro x.con} :=
+  Set.ext fun x ↦ ⟨by rintro ⟨y, rfl⟩; exact y.disjoint_pro_con,
+    fun h ↦ ⟨Kalman.mk x.pro x.con h, rfl⟩⟩
+
+end Kalman
+
+/-- Over a Boolean algebra a pair is consistent exactly when its evidence for and its evidence
+against are disjoint. -/
+theorem isConsistent_iff_disjoint [BooleanAlgebra L] (x : L ⊙ L) :
+    IsConsistent x ↔ Disjoint x.pro x.con :=
+  (isConsistent_iff x).trans le_compl_iff_disjoint_left
 
 end Product
 
