@@ -21,6 +21,12 @@ A relation with unique participants is a partial function from events to objects
 events that have a participant; when it is summative it maps to objects exactly when those events
 are closed under parts.
 
+In order-theoretic terms the conditions are properties of the two projections of `θ`, as a set of
+pairs ordered componentwise. Unique participants and general uniqueness of events are injectivity
+of the projection to events and to objects, mapping to objects and to events say that the
+projection is a fibration of the part orders (`Relation.Fibration`), so that it sends lower sets
+to lower sets, and unique objects and unique events say that the lift of a part is unique.
+
 ## References
 
 * [krifka-1989], [krifka-1998], [champollion-2017]
