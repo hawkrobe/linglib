@@ -75,6 +75,39 @@ theorem clitic_π (Q : Quantifier E) (W : E → S → Prop) (R : E → E → S �
     (exists_congr fun _ ↦ and_congr_left' <| forall_congr' fun _ ↦
       iff_congr (and_iff_right trivial) .rfl)
 
+/-- (11a), (21): *a girl's teacher* holds of `P` iff some girl has exactly one teacher, who is
+`P`. -/
+theorem clitic_some (girl : Set E) (R : E → E → S → Prop) (s : S) (P : Set E) :
+    clitic (Det.some girl) R s P ↔ ∃ z ∈ girl, ∃ x, (∀ y, R z y s ↔ y = x) ∧ x ∈ P := by
+  rw [clitic_apply]; rfl
+
+-- (11b)
+theorem clitic_every (girl : Set E) (R : E → E → S → Prop) (s : S) (P : Set E) :
+    clitic (every girl) R s P ↔ ∀ z ∈ girl, ∃ x, (∀ y, R z y s ↔ y = x) ∧ x ∈ P := by
+  rw [clitic_apply]; rfl
+
+-- (25), (32): *a girl's nose* by the constitutive quale, *a girl's poem* by the agentive one
+theorem clitic_some_π (girl : Set E) (W : E → S → Prop) (R : E → E → S → Prop) (s : S)
+    (P : Set E) :
+    clitic (Det.some girl) (π W R) s P ↔
+      ∃ z ∈ girl, ∃ x, (∀ y, W y s ∧ R z y s ↔ y = x) ∧ x ∈ P :=
+  clitic_some ..
+
+-- (37): *the deaf mute's pen*
+theorem clitic_the_π (deafMute : Set E) (W : E → S → Prop) (R : E → E → S → Prop) (s : S)
+    (P : Set E) :
+    clitic (the deafMute) (π W R) s P ↔
+      ∃ z, (∀ w, w ∈ deafMute ↔ w = z) ∧ ∃ x, (∀ y, W y s ∧ R z y s ↔ y = x) ∧ x ∈ P := by
+  rw [clitic_apply]; rfl
+
+-- the possessor stands in the relation to one and only one individual
+theorem not_clitic_individual_of_ne {R : E → E → S → Prop} {a x x' : E} {s : S}
+    (hx : R a x s) (hx' : R a x' s) (hne : x ≠ x') (P : Set E) :
+    ¬ clitic (individual a) R s P := by
+  rw [clitic_apply]
+  rintro ⟨z, hz, -⟩
+  exact hne (((hz x).1 hx).trans ((hz x').1 hx').symm)
+
 /-- (13): the definite applied outside the genitive phrase, with scope over the possessor. -/
 def wideDefinite (Q : Quantifier E) (R : E → E → S → Prop) (s : S) : Quantifier E :=
   the {y | Q {u | R u y s}}
@@ -86,6 +119,14 @@ theorem clitic_iff_wideDefinite_iff {Q : Quantifier E} (s : S) :
       (∀ P, ¬ Q P) ∨ ∃ a, Q = individual a := by
   rw [← possNP_the_univ_iff_the_iff]
   exact ⟨fun h R P ↦ h (fun u x _ ↦ R u x) P, fun h R P ↦ h (fun u x ↦ R u x s) P⟩
+
+-- (11b): two girls with a teacher each, and no one who is the teacher of both
+theorem exists_clitic_and_not_wideDefinite :
+    ∃ (Q : Quantifier (Fin 4)) (R : Fin 4 → Fin 4 → Unit → Prop) (P : Set (Fin 4)),
+      clitic Q R () P ∧ ¬ wideDefinite Q R () P :=
+  ⟨every {x | x < 2}, fun u y _ ↦ u = 0 ∧ y = 2 ∨ u = 1 ∧ y = 3, Set.univ,
+    by rw [clitic_apply]; decide,
+    by unfold wideDefinite the; decide⟩
 
 /-! ### Meaning shifts -/
 
@@ -99,9 +140,8 @@ theorem not_clitic_individual {R : E → E → S → Prop} {sel : E → S → Pr
   exact ha (hR _ _ _ ((hx x).2 rfl))
 
 /-- A shifted genitive keeps its referent under a weaker relation iff the possessor stands in the
-weaker relation to no further item of the head noun. With a relation of the context for `R` and
-the relation *related-to* of (36) for `R'`, this is when the two treatments of pragmatic
-interpretations agree. -/
+weaker relation to no further item of the head noun. If the relation *related-to* of (36) holds
+wherever a relation of the context does, this is when the two give the same referent. -/
 theorem clitic_individual_π_iff_of_imp {W : E → S → Prop} {R R' : E → E → S → Prop} {a : E}
     {s : S} {P : Set E} (hR : ∀ x, R a x s → R' a x s)
     (h : clitic (individual a) (π W R) s P) :
@@ -124,6 +164,13 @@ theorem favourite_π (W : E → S → Prop) (T : E → E → S → Prop) (y x : 
     favourite prefer (π W T) y x s ↔ (W x s ∧ T y x s) ∧
       ∀ z, (W z s ∧ T y z s) ∧ z ≠ x → prefer (π W T y z) (π W T y x) y s :=
   Iff.rfl
+
+-- (45): *a girl's favourite sister*
+theorem clitic_some_favourite (girl : Set E) (R : E → E → S → Prop) (s : S) (P : Set E) :
+    clitic (Det.some girl) (favourite prefer R) s P ↔
+      ∃ z ∈ girl, ∃ x, (∀ y, (R z y s ∧
+        ∀ w, R z w s ∧ w ≠ y → prefer (R z w) (R z y) z s) ↔ y = x) ∧ x ∈ P :=
+  clitic_some ..
 
 /-- Under an asymmetric preference at most one thing is someone's favourite. -/
 theorem favourite_subsingleton {R : E → E → S → Prop} {y : E} {s : S}
