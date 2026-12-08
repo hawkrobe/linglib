@@ -36,6 +36,8 @@ preposition.
 * `English.Auxiliaries.secondaryForms`: the plain forms and participles of *be* and *have*.
 * `English.Auxiliaries.modal`, `perfect`, `progressive`, `passive`, `sequence`: the auxiliaries
   of a sequence, each with its forms and the form it determines, in their order.
+* `English.Auxiliaries.paradigm`, `realize_paradigm`: the paradigm of a form of the subject's
+  person and number, which realizes each person and number by that form.
 * `English.Auxiliaries.canPrecede_iff`: which auxiliary has the form which determines.
 * `English.Auxiliaries.notMem_tail_of_mem_forms_modal`: a modal is the first of a sequence.
 * `English.Auxiliaries.contractions`, `negative`: each auxiliary paired with its negative form.

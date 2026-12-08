@@ -299,10 +299,12 @@ def auxiliaryConditional : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm S
     ["avrei", "avresti", "avrebbe", "avremmo", "avreste", "avrebbero"]
 
 /-- The perfect with *essere* or *avere*: the auxiliary in the present indicative or the present
-conditional determines the past participle. -/
+conditional determines the past participle, and has the infinitive of the analytic infinitive,
+*avere* or *essere* with the past participle ([maiden-robustelli-2007] §17.22). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
   finite := [(.finite .Pres (some .Ind), auxiliaryPresent a),
     (.finite .Pres (some .Cnd), auxiliaryConditional a)]
+  others := [⟨(auxiliary a).form, .of (verbForm := some .Inf)⟩]
   determines := .pastParticiple
 
 /-- A verb formed with a clitic reflexive pronoun takes *essere*, in its reflexive, reciprocal,

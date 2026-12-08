@@ -348,10 +348,14 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
   | .have => Agreement.Features.personNumberCells.zip
     ["heb", "hebt", "heeft", "hebben", "hebben", "hebben"]
 
-/-- The perfect with *zijn* or *hebben*: the auxiliary in the present indicative determines the past
-participle. -/
+/-- The perfect with *zijn* or *hebben*: the auxiliary in the present indicative determines the
+past participle. *hebben* has the infinitive of *na lang geregend te hebben* 'after raining for
+a long time' ([broekhuis-corver-2026e]). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
   finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
+  others := match a with
+    | .have => [⟨"hebben", .of (verbForm := some .Inf)⟩]
+    | .be => []
   determines := .pastParticiple
 
 /-! ### Verbs with a bare infinitival

@@ -478,10 +478,21 @@ def auxiliaryPresent : _root_.Verb.PerfectAuxiliary → Agreement.Paradigm Strin
   | .have => Agreement.Features.personNumberCells.zip
     ["habe", "hast", "hat", "haben", "habt", "haben"]
 
-/-- The perfect with *sein* or *haben*: the auxiliary in the present indicative determines the past
-participle. -/
+/-- The stems of the auxiliaries of the perfect, *sein* with the present participle *seiend*, the
+third person singular of the present read from the paradigm. -/
+def auxiliaryStem (a : _root_.Verb.PerfectAuxiliary) : Stem :=
+  let third := ((auxiliaryPresent a).realize (.personNumber .third .singular)).get
+    (by cases a <;> decide)
+  match a with
+  | .be => { strong "sein" third "war" "gewesen" with presentParticiple := "seiend" }
+  | .have => strong "haben" third "hatte" "gehabt"
+
+/-- The perfect with *sein* or *haben*: the auxiliary in the present indicative determines the
+past participle, and has the infinitive of the perfect infinitive, *gesehen haben* and
+*angekommen sein* ([durrell-2011] §13.1.2). -/
 def perfect (a : _root_.Verb.PerfectAuxiliary) : Auxiliary.Construction where
   finite := [(.finite .Pres (some .Ind), auxiliaryPresent a)]
+  others := [⟨(auxiliaryStem a).infinitive, .of (verbForm := some .Inf)⟩]
   determines := .pastParticiple
 
 /-! ### Roles from case
