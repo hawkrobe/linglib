@@ -13,7 +13,9 @@ public import Mathlib.RingTheory.Polynomial.Pochhammer
 `ascPochhammer_eval_eq_prod_range`: `(ascPochhammer R n).eval r = r (r + 1) ⋯ (r + n - 1)`, the
 rising-factorial counterpart of mathlib's `descPochhammer_eval_eq_prod_range`. On the nonnegative
 elements of an ordered semiring the rising factorial `(x)ₙ` is monotone in `x`, strictly once
-`n ≠ 0`, and `(x)ₘ (x)ₙ ≤ (x)ₘ₊ₙ`, strictly when `0 < x` and neither index is zero.
+`n ≠ 0`, and `(x)ₘ (x)ₙ ≤ (x)ₘ₊ₙ`, strictly when `0 < x` and neither index is zero. A product of
+rising factorials of `x` is at most the rising factorial at the sum of the indices, strictly when
+`0 < x` and two of the indices are nonzero.
 
 [UPSTREAM] candidate for `Mathlib.RingTheory.Polynomial.Pochhammer`.
 -/
@@ -93,5 +95,15 @@ theorem prod_ascPochhammer_eval_le {ι : Type*} (hx : 0 ≤ x) (s : Finset ι) (
     rw [Finset.prod_insert hi, Finset.sum_insert hi]
     exact (mul_le_mul_of_nonneg_left ih (ascPochhammer_nonneg _ hx)).trans
       (ascPochhammer_eval_mul_le hx _ _)
+
+theorem prod_ascPochhammer_eval_lt {ι : Type*} (hx : 0 < x) {s : Finset ι} {c : ι → ℕ} {i j : ι}
+    (hi : i ∈ s) (hj : j ∈ s) (hij : i ≠ j) (hci : c i ≠ 0) (hcj : c j ≠ 0) :
+    ∏ i ∈ s, (ascPochhammer S (c i)).eval x < (ascPochhammer S (∑ i ∈ s, c i)).eval x := by
+  classical
+  have hS : ∑ k ∈ s.erase i, c k ≠ 0 := fun h ↦
+    hcj (Finset.sum_eq_zero_iff.1 h j (Finset.mem_erase.2 ⟨hij.symm, hj⟩))
+  rw [← Finset.mul_prod_erase s _ hi, ← Finset.add_sum_erase s c hi]
+  exact (mul_le_mul_of_nonneg_left (prod_ascPochhammer_eval_le hx.le _ _)
+    (ascPochhammer_nonneg _ hx.le)).trans_lt (ascPochhammer_eval_mul_lt hx hci hS)
 
 end StrictOrderedCommSemiring

@@ -216,7 +216,7 @@ theorem polyaUrn_singleton_eq_lintegral_dirichlet {α : Type*} [DecidableEq α] 
     [Nonempty α] [MeasurableSpace α] [MeasurableSingletonClass α] {θ : α → ℝ}
     (hθ : ∀ i, 0 < θ i) {n : ℕ} (s : Fin n → α) :
     polyaUrn θ n {s} = ∫⁻ t, ∏ i, ENNReal.ofReal (t.weights (s i)) ∂dirichlet θ := by
-  rw [polyaUrn_singleton hθ, ← lintegral_prod_pow_dirichlet hθ]
+  rw [polyaUrn_singleton fun i ↦ (hθ i).le, ← lintegral_prod_pow_dirichlet hθ]
   refine lintegral_congr fun t ↦ (prod_congr rfl fun c _ ↦ ?_).trans
     (prod_fiberwise univ s fun i ↦ ENNReal.ofReal (t.weights (s i)))
   exact (prod_eq_pow_card fun i hi ↦ by rw [(mem_filter.1 hi).2]).symm

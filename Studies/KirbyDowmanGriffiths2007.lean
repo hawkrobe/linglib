@@ -260,7 +260,7 @@ theorem isProbabilityMeasure_prior [NeZero k] {α : ℝ} (hα : 0 < α) :
 -- the prior does not tell the meanings apart: the classes of the meanings are exchangeable
 theorem exchangeable_prior [NeZero k] {α : ℝ} (hα : 0 < α) :
     Exchangeable (fun i (h : Fin n → Fin k) ↦ h i) (prior (n := n) (k := k) α) :=
-  exchangeable_eval_iff.2 (smulInvariantMeasure_polyaUrn (fun _ ↦ hα) n)
+  exchangeable_eval_iff.2 (smulInvariantMeasure_polyaUrn (fun _ ↦ hα.le) n)
 
 -- under the prior a language draws the probabilities of the classes from a symmetric Dirichlet
 -- distribution and then gives each meaning its class independently
@@ -333,7 +333,7 @@ theorem prior_real_singleton [NeZero k] {α : ℝ} (hα : 0 < α) (h : Fin n →
   have hk : (0 : ℝ) < k := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne k)
   have hΓ := (Real.Gamma_pos_of_pos hα).ne'
   have hΓk := (Real.Gamma_pos_of_pos (mul_pos hk hα)).ne'
-  rw [prior, polyaUrn_real_singleton (fun _ ↦ hα), polyaUrnProb_eq_prod_Gamma_div (fun _ ↦ hα),
+  rw [prior, polyaUrn_real_singleton (fun _ ↦ hα.le), polyaUrnProb_eq_prod_Gamma_div (fun _ ↦ hα),
     sum_countVec, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, prod_div_distrib,
     prod_const, card_univ, Fintype.card_fin]
   simp only [countVec]
@@ -479,7 +479,7 @@ example (P : Measure (Fin 2)) [IsProbabilityMeasure P] {α : ℝ} (hα : 0 < α)
     simp [hmem, hcard]
   · rw [← Set.image_univ, ← coe_univ, ← coe_image, uniformOn_finset_apply_singleton]
     simp [hnmem]
-  · rw [prior, polyaUrn_singleton (fun _ ↦ hα)]
+  · rw [prior, polyaUrn_singleton (fun _ ↦ hα.le)]
     exact (ENNReal.ofReal_pos.2 (polyaUrnProb_pos (fun _ ↦ hα) _)).ne'
 
 /-- The condition of `invariant_exponentiatedPosterior` is met without noise, so learners with
@@ -518,8 +518,8 @@ example : (exponentiatedPrior (prior (n := 2) (k := 2) 1) 2).real {fun i ↦ i} 
   have := isProbabilityMeasure_prior (n := 2) (k := 2) one_pos
   have h₁ : countVec (fun i : Fin 2 ↦ i) = fun _ ↦ 1 := by decide
   have h₂ : countVec (fun _ : Fin 2 ↦ (0 : Fin 2)) = fun j ↦ if j = 0 then 2 else 0 := by decide
-  rw [exponentiatedPrior_real_div _ two_pos, prior, polyaUrn_real_singleton (fun _ ↦ one_pos),
-    polyaUrn_real_singleton (fun _ ↦ one_pos), h₁, h₂]
+  rw [exponentiatedPrior_real_div _ two_pos, prior, polyaUrn_real_singleton (fun _ ↦ zero_le_one),
+    polyaUrn_real_singleton (fun _ ↦ zero_le_one), h₁, h₂]
   norm_num [polyaUrnProb, Fin.prod_univ_two, ascPochhammer_succ_eval]
 
 end MeaningClass

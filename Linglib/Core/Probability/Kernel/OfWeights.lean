@@ -89,6 +89,15 @@ variable [MeasurableSingletonClass β]
   rw [ofWeights_apply, cond_apply .univ, Set.univ_inter, Measure.finsetSum_smul_dirac_singleton,
     ← Finset.coe_univ, Measure.finsetSum_smul_dirac_apply_finset, ENNReal.div_eq_inv_mul]
 
+/-- With nonnegative real weights, a point has the real ratio of its weight to the total. -/
+theorem ofWeights_ofReal_apply_singleton {w : α → β → ℝ} {a : α} (hw : ∀ b, 0 ≤ w a b) (b : β) :
+    ofWeights (fun a b ↦ ENNReal.ofReal (w a b)) a {b} =
+      ENNReal.ofReal (w a b / ∑ b', w a b') := by
+  rw [ofWeights_apply_singleton, ← ENNReal.ofReal_sum_of_nonneg fun b _ ↦ hw b]
+  rcases (Finset.sum_nonneg fun b _ ↦ hw b).eq_or_lt with h | h
+  · simp [(Finset.sum_eq_zero_iff_of_nonneg fun b _ ↦ hw b).1 h.symm b (Finset.mem_univ b)]
+  · rw [ENNReal.ofReal_div_of_pos h]
+
 theorem ofWeights_apply_singleton_eq_zero {w : α → β → ℝ≥0∞} {a : α} {b : β} (h : w a b = 0) :
     ofWeights w a {b} = 0 := by
   rw [ofWeights_apply_singleton, h, ENNReal.zero_div]
