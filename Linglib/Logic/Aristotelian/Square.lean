@@ -8,18 +8,26 @@ public import Mathlib.Order.Hom.BoundedLattice
 
 The square of opposition, in the form Horn surveys, has four corners `A`, `E`, `I`, `O` in a
 Boolean algebra, with contradictory diagonals and universals `A`, `E` that cannot both hold. A
-square with these relations is [determined by its two universals](##squareRelations_iff), and in
-it [`A` entails `I`](##SquareRelations.subalternAI), [`E` entails
-`O`](##SquareRelations.subalternEO), and [`I` and `O` cannot both
-fail](##SquareRelations.subcontrIO). Its instances for generalized quantifiers and for modals
-live with those theories.
+square with these relations is determined by its two universals, as `⟨A, E, Eᶜ, Aᶜ⟩`, and in it
+`A` entails `I`, `E` entails `O`, and `I` and `O` cannot both fail. Its instances for generalized
+quantifiers and for modals live with those theories.
 
-Between the universals lies the conjunction `I ⊓ O` of the two particulars, Jespersen's *some
-but not all* and the modal contingent, which is [what `A` and `E` leave
-uncovered](##SquareRelations.inf_IO_eq). It decides how much of the square is left: `A` and `E`
-are [contrary](##SquareRelations.isContrary_AE_iff), `I` and `O`
-[subcontrary](##SquareRelations.isSubcontrary_IO_iff) and the two entailments
-[strict](##SquareRelations.lt_AI_iff) exactly when it is not `⊥`.
+Between the universals lies the conjunction `I ⊓ O = (A ⊔ E)ᶜ` of the two particulars,
+Jespersen's *some but not all* and the modal contingent. It decides how much of the square is
+left: `A` and `E` are contrary, `I` and `O` subcontrary, and the two entailments strict, exactly
+when it is not `⊥`.
+
+## Main definitions
+
+* `Square α`: four elements `A`, `E`, `I`, `O` of `α`.
+* `Square.ofUniversals a e`: the square `⟨a, e, eᶜ, aᶜ⟩`.
+* `SquareRelations sq`: the diagonals of `sq` are complements and its universals are disjoint.
+
+## Main results
+
+* `squareRelations_iff`: a square has the relations exactly when it is the square on two disjoint
+  universals.
+* `SquareRelations.isContrary_AE_iff`: the universals are contrary exactly when `I ⊓ O ≠ ⊥`.
 
 ## Implementation notes
 

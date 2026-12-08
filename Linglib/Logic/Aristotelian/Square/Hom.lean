@@ -1,25 +1,41 @@
 module
 
 public import Linglib.Logic.Aristotelian.Triangle
+public import Linglib.Core.Order.Partition.Finpartition
 public import Mathlib.Data.Finset.Lattice.Prod
 
 /-!
 # Squares of opposition as homomorphisms
 
 A square of opposition has an element at each vertex of the triangle of opposition: `E`, the
-conjunction `I ⊓ O` of the particulars, and `A`. These three are [pairwise
-disjoint](##Aristotelian.SquareRelations.pairwise_disjoint_triangle) and [join to
-`⊤`](##Aristotelian.SquareRelations.sup_triangle), and when none is `⊥` they are [pairwise
-contrary](##Aristotelian.SquareRelations.pairwise_isContrary_triangle).
+conjunction `I ⊓ O` of the particulars, and `A`. In a square with the relations these three are
+pairwise disjoint and join to `⊤`, so those other than `⊥` are the cells of the partition that
+the universals `A` and `E` induce. When none is `⊥` they are pairwise contrary, the triangle whose
+vertices are all linked by contrariety.
 
-The square of corners in `Finset Triangle` is therefore the generic one: the squares of a
-Boolean algebra `α` that satisfy the relations [correspond
-to](##Aristotelian.squareRelationsEquivHom) the bounded lattice homomorphisms
-`Finset Triangle → α`, each square being the image of that one.
+The square of corners in `Finset Triangle` is therefore the generic one: the squares of a Boolean
+algebra `α` that satisfy the relations correspond to the bounded lattice homomorphisms
+`Finset Triangle → α`, the homomorphism of a square sending a set of vertices to the join of the
+square's elements at them, and each square is the image of the corners under its homomorphism.
+
+## Main definitions
+
+* `Square.triangle sq t`: the element of the square `sq` at the vertex `t`.
+* `SquareRelations.triangleHom`: the bounded lattice homomorphism `s ↦ s.sup sq.triangle`.
+* `squareRelationsEquivHom`: the squares with the relations as the bounded lattice homomorphisms
+  from `Finset Triangle`.
+
+## Main results
+
+* `SquareRelations.parts_minterms`: the cells of the partition induced by the universals are the
+  vertices other than `⊥`.
+* `SquareRelations.pairwise_isContrary_triangle`: vertices none of which is `⊥` are pairwise
+  contrary.
 
 ## References
 
 * [horn-2001]
+* [demey-smessaert-2018]
 -/
 
 @[expose] public section
@@ -79,6 +95,25 @@ theorem triangle_injective (h : SquareRelations sq) (hne : ∀ t, sq.triangle t 
     Injective sq.triangle := fun s t hst ↦
   by_contra fun hs ↦ hne s <| disjoint_self.1 <| by
     simpa only [onFun, ← hst] using h.pairwise_disjoint_triangle hs
+
+/-- The cells of the partition that the universals of a square induce are its vertices other
+than `⊥`. -/
+theorem parts_minterms [DecidableEq α] (h : SquareRelations sq) :
+    (Finpartition.minterms ![sq.A, sq.E]).parts = (univ.image sq.triangle).erase ⊥ := by
+  have hd : Pairwise (Disjoint on ![sq.A, sq.E]) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j
+    exacts [absurd rfl hij, h.contraryAE, h.contraryAE.symm, absurd rfl hij]
+  have hi : univ.image ![sq.A, sq.E] = {sq.A, sq.E} := by
+    ext x
+    simp [Fin.exists_fin_two, eq_comm]
+  rw [Finpartition.parts_minterms_of_pairwise_disjoint hd, Triangle.univ_eq, image_insert,
+    image_insert, image_singleton, hi, show univ.sup ![sq.A, sq.E] = sq.A ⊔ sq.E by
+      simp [Fin.univ_succ], ← h.inf_IO_eq]
+  congr 1
+  ext x
+  simp only [mem_insert, mem_singleton, Square.triangle]
+  tauto
 
 /-- The vertices of a square none of which is `⊥` are pairwise contrary: any two leave room for
 the third. -/

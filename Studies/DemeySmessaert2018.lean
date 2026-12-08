@@ -269,30 +269,8 @@ theorem squareRelations_syl : SquareRelations (categoricalSquare IsSYLPattern) :
 theorem parts_minterms_syl :
     (Finpartition.minterms ![categorical IsSYLPattern 0, categorical IsSYLPattern 1]).parts =
       univ.image (categoricalSquare IsSYLPattern).triangle := by
-  set sq := categoricalSquare IsSYLPattern
-  have hd : Pairwise (Function.onFun Disjoint ![sq.A, sq.E]) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j
-    exacts [absurd rfl hij, squareRelations_syl.contraryAE, squareRelations_syl.contraryAE.symm,
-      absurd rfl hij]
-  have hsup : univ.sup ![sq.A, sq.E] = sq.A ⊔ sq.E := by simp [Fin.univ_succ]
-  have himage : univ.image ![sq.A, sq.E] = {sq.A, sq.E} := by
-    ext x
-    simp [Fin.exists_fin_succ, eq_comm]
-  have hne : sq.A ≠ ⊥ ∧ sq.E ≠ ⊥ ∧ sq.I ⊓ sq.O ≠ ⊥ := by decide
-  change (Finpartition.minterms ![sq.A, sq.E]).parts = _
-  have hbot : ⊥ ∉ insert (sq.I ⊓ sq.O) ({sq.A, sq.E} : Finset _) := by
-    simp only [mem_insert, mem_singleton, not_or]
-    exact ⟨hne.2.2.symm, hne.1.symm, hne.2.1.symm⟩
-  rw [Finpartition.parts_minterms_of_pairwise_disjoint hd, hsup, himage,
-    ← squareRelations_syl.inf_IO_eq, erase_eq_of_notMem hbot]
-  ext x
-  simp only [mem_insert, mem_singleton, Finset.mem_image, Finset.mem_univ, true_and]
-  constructor
-  · rintro (rfl | rfl | rfl)
-    exacts [⟨.someNotAll, rfl⟩, ⟨.all, rfl⟩, ⟨.none, rfl⟩]
-  · rintro ⟨t, rfl⟩
-    cases t <;> simp [Square.triangle]
+  have hne : ∀ t, (categoricalSquare IsSYLPattern).triangle t ≠ ⊥ := by decide
+  exact squareRelations_syl.parts_minterms.trans <| erase_eq_of_notMem <| by simpa using hne
 
 -- Section 4: so `A` and `E` split syllogistic models into three cells.
 theorem card_parts_minterms_syl :
