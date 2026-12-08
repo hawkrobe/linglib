@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Nonmonotonic.Ordering
+public import Linglib.Logic.Nonmonotonic.Model
 public import Linglib.Semantics.Conditionals.Basic
 
 /-!
@@ -23,8 +24,9 @@ induce, rational monotonicity can fail.
   of the closest worlds on a well-founded preorder.
 * `Conditional.exists_not_isRational_closestImp`: rational monotonicity fails on some preorder
   that is not total.
-* `Conditional.not_exists_select_subset_iff_variablyStrictImp`: on the integers the variably
-  strict conditional is the consequence relation of no selection.
+* `Conditional.not_exists_select_subset_iff_variablyStrictImp`,
+  `Conditional.not_forall_consequence_iff_variablyStrictImp`: on the integers the variably strict
+  conditional is the consequence relation of no selection, and so of no preferential model.
 
 ## References
 
@@ -113,5 +115,14 @@ theorem not_exists_select_subset_iff_variablyStrictImp :
   rintro ⟨N, hN⟩
   refine notMem_variablyStrictImp_empty ((hN _ _).1 fun x hx ↦ ?_)
   exact absurd (mem_Iic.1 ((hN _ _).2 (mem_variablyStrictImp_Iic (x - 1)) hx)) (by omega)
+
+open Nonmonotonic Set in
+/-- Without the Limit Assumption the variably strict conditional, a rational relation, is the
+consequence relation of no preferential model. -/
+theorem not_forall_consequence_iff_variablyStrictImp {S : Type*} (M : PreferentialModel S ℤ) :
+    ¬ ∀ R T, M.consequence R T ↔
+      () ∈ variablyStrictImp (fun _ ↦ univ) (fun _ ↦ inferInstance) R T :=
+  fun h ↦ not_exists_select_subset_iff_variablyStrictImp
+    ⟨M.selection, fun R T ↦ M.consequence_iff_select_selection_subset.symm.trans (h R T)⟩
 
 end Conditional

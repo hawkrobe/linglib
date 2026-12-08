@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Nonmonotonic.Preferential
+public import Linglib.Logic.Nonmonotonic.Selection.Basic
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
@@ -23,23 +24,29 @@ preferential model and by none with an injective labelling.
 * `Nonmonotonic.IsSmooth`: the smoothness condition on a set of states.
 * `Nonmonotonic.PreferentialModel`: states labelled with worlds under a strict partial order.
 * `Nonmonotonic.PreferentialModel.consequence`: the consequence relation of a model.
+* `Nonmonotonic.PreferentialModel.selection`: the selection of a model, the worlds of the states
+  minimal for a proposition.
 
 ## Main results
 
 * `Nonmonotonic.PreferentialModel.isPreferential_consequence`: soundness of system P.
+* `Nonmonotonic.PreferentialModel.consequence_iff_select_selection_subset`: the consequences of
+  a proposition in a model are the supersets of the worlds of its minimal states.
 * `Nonmonotonic.PreferentialModel.exists_forall_injective_consequence_ne`: some preferential
   model defines a relation that no model with an injective labelling defines.
 
 ## Implementation notes
 
-Propositions are sets of worlds, so smoothness is required of the states of every set of worlds
-and not only of those a formula defines. The model without an injective counterpart has four
+Propositions are sets of worlds, so smoothness is required of the states of every set of worlds and
+not only of those a formula defines. The consequences of a proposition in a model are then closed
+under arbitrary intersection, which a preferential relation need not be, so not every preferential
+relation between sets of worlds has a model. The model without an injective counterpart has four
 states over three worlds, the worlds that label its states.
 
 ## TODO
 
-* The representation theorem: every preferential relation is the consequence relation of a
-  preferential model.
+* The representation theorem: a preferential relation whose consequences of each proposition
+  are closed under arbitrary intersection is the consequence relation of a preferential model.
 * Ranked models, whose order is modular, and the representation theorem for rational relations
   over them in place of total preorders on the worlds.
 * Preferential entailment from a set of conditional assertions and its rational closure.
@@ -107,6 +114,16 @@ theorem isPreferential_consequence : IsPreferential M.consequence where
     rcases M.smooth φ s hs.1.1 with ⟨u, hu, hmin, hus⟩ | hmin
     · exact absurd hus (hs.2 u ⟨hu, h u ⟨hu, hmin⟩⟩)
     · exact hmin
+
+/-- The selection of a preferential model: the worlds of the states minimal for a proposition. -/
+def selection : Selection W :=
+  ⟨fun φ ↦ M.label '' M.minimal φ, fun _ ↦ Set.image_subset_iff.2 fun _ hs ↦ hs.1⟩
+
+/-- The consequences of a proposition in a preferential model are the supersets of the worlds of
+its minimal states. -/
+theorem consequence_iff_select_selection_subset :
+    M.consequence φ ψ ↔ M.selection.select φ ⊆ ψ :=
+  Set.image_subset_iff.symm
 
 /-- Four states over three worlds: the third world labels two states, one below each of the
 others' states. -/
