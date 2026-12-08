@@ -12,20 +12,35 @@ codisjoint but not disjoint. Together with complementarity (`IsCompl`, *contradi
 strict order (`<`, *subalternation*) these are the four Aristotelian relations. In the algebra
 `Set W` of propositions, contraries cannot both be true and subcontraries cannot both be false.
 
-The two relations are [order dual](##Aristotelian.isContrary_toDual_iff) to each other, and [a
-disjoint pair is either contradictory or
-contrary](##Aristotelian.disjoint_iff_isCompl_or_isContrary). In a Boolean algebra, [$x$ is
-contrary to $y$ if and only if $x < y^c$](##Aristotelian.isContrary_iff_lt_compl) and
-[subcontrary to $y$ if and only if $y^c < x$](##Aristotelian.isSubcontrary_iff_compl_lt), so
-[complementing both elements exchanges contrariety and
-subcontrariety](##Aristotelian.isContrary_compl_compl).
+The two relations are order dual to each other, and a disjoint pair is either contradictory or
+contrary. In a Boolean algebra, $x$ is contrary to $y$ if and only if $x < y^c$ and subcontrary to
+$y$ if and only if $y^c < x$, so complementing both elements exchanges contrariety and
+subcontrariety.
+
+## Main definitions
+
+* `IsContrary x y`: `x` and `y` are disjoint but not codisjoint.
+* `IsSubcontrary x y`: `x` and `y` are codisjoint but not disjoint.
+
+## Main results
+
+* `isContrary_toDual_iff`: subcontrariety is contrariety in the dual order.
+* `disjoint_iff_isCompl_or_isContrary`: a disjoint pair is contradictory or contrary.
+* `isContrary_iff_lt_compl`: in a Boolean algebra, `x` is contrary to `y` exactly when `x < yᶜ`.
+* `isSubcontrary_compl_compl`: complementing both elements exchanges contrariety and
+  subcontrariety.
 
 ## Implementation notes
 
-Neither relation asks its elements to differ from $\bot$ and $\top$, so [$\bot$ is contrary to
-every $x \ne \top$](##Aristotelian.isContrary_bot_left), among them the elements it lies
-strictly below. The opposition and implication relations, which are the four cells of
-`(Disjoint x y, Codisjoint x y)` and of `(x ≤ y, y ≤ x)`, are not given types of their own.
+Neither relation asks its elements to differ from $\bot$ and $\top$, so $\bot$ is contrary to every
+$x \ne \top$, among them the elements it lies strictly below. The opposition and implication
+relations, which are the four cells of `(Disjoint x y, Codisjoint x y)` and of `(x ≤ y, y ≤ x)`,
+are not given types of their own.
+
+Subcontrariety is declared as the order dual of contrariety, and its lemmas for bounded orders and
+lattices are generated from those for contrariety by `to_dual`. The lemmas for Boolean algebras
+are stated for each relation: `to_dual` sends the complement `ᶜ` to the co-Heyting negation `￢`,
+which agrees with it only in a Boolean algebra.
 
 ## References
 
