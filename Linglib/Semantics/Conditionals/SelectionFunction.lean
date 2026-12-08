@@ -3,24 +3,16 @@ module
 public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Semantics.Reference.ChoiceFunction
-public import Mathlib.Order.Extension.Linear
-public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Data.Fintype.Card
 public import Mathlib.Order.Hom.CompleteLattice
 
 /-!
 # Selection functions
 
-This file defines selection functions. A selection function is a
-choice function at each world that picks the world itself from every proposition true there, so
-it takes a possible proposition to a world at which it holds, intuitively the closest such world.
-The selection conditional *if p, q* is true when `q` holds at the world selected for `p`, and
-vacuously true when `p` is impossible. Under Stalnaker's condition (4) the selection at a world is
-a rational choice, so a selection function satisfying it is the conditional of the closest worlds
-under the ordering its choices from pairs reveal, a well-ordering with each world first in its
-own. A similarity ordering with ties corresponds to the class of selection functions its
-completions determine, and for a single conditional the supervaluation over them is the
-conditional of the closest worlds.
+This file defines selection functions. A selection function is a choice function at each world
+that picks the world itself from every proposition true there, so it takes a possible proposition
+to a world at which it holds, intuitively the closest such world. The selection conditional
+*if p, q* is true when `q` holds at the world selected for `p`, and vacuously true when `p` is
+impossible. Under Stalnaker's condition (4) the selection at a world is a rational choice.
 
 ## Main definitions
 
@@ -31,8 +23,6 @@ conditional of the closest worlds.
   selected for the other select the same world.
 * `SelectionFunction.along`, `SelectionFunction.modal`: selection along an accessibility relation
   and the selectional modal it defines.
-* `Completion`: a linear extension of a family of preorders at each center.
-* `SelectionFunction.Compatible`: selection by a completion of a family of preorders.
 
 ## Main results
 
@@ -41,13 +31,6 @@ conditional of the closest worlds.
   `SelectionFunction.modal_eq_id`: the selectional modal along a relation is necessity along a
   function, idle where the relation is reflexive and the identity along a reflexive relation.
 * `SelectionFunction.IsCSO.isRational`: under condition (4) the selection is a rational choice.
-* `SelectionFunction.IsCSO.selectionImp_selection_eq_closestImp`: under condition (4), the selection
-  conditional is the conditional of the closest worlds under the ordering the selection reveals on
-  pairs, which is centered and well-founded (`SelectionFunction.IsCSO.isCentered`,
-  `SelectionFunction.IsCSO.wellFounded`).
-* `SelectionFunction.Compatible.isCSO`: selection by a completion satisfies condition (4).
-* `mem_closestImp_iff_forall_compatible`: the conditional of the closest worlds is the
-  supervaluation over completions.
 
 ## Implementation notes
 
@@ -60,8 +43,6 @@ propositions.
 ## References
 
 * [R. C. Stalnaker, *A Theory of Conditionals* (1968)][stalnaker-1968]
-* [R. C. Stalnaker, *Indicative conditionals* (1975)][stalnaker-1975]
-* [R. C. Stalnaker, *A Defense of Conditional Excluded Middle* (1981)][stalnaker-1981]
 -/
 
 @[expose] public section
@@ -251,11 +232,9 @@ end CSO
 /-! ### Condition (4) as rational choice
 
 Under condition (4) the worlds a selection function picks at a world form a rational choice: the
-relation under which `B` follows from `A` when the world selected for `A` lies in `B` is rational
-and preserves consistency (`Nonmonotonic.IsRational`). Its choices are therefore those of the
-closest worlds under the ordering they reveal on pairs, a well-ordering with each world first in
-its own, and a selection function satisfying condition (4) is the conditional of the closest
-worlds under that ordering, the converse of `SelectionFunction.Compatible.isCSO`. -/
+relation under which `B` follows from `A` when the world selected for `A` lies in `B` is
+rational. Its choices are therefore those of the closest worlds under the ordering they reveal on
+pairs. -/
 
 section RationalChoice
 
@@ -282,170 +261,8 @@ theorem IsCSO.isRational (hs : s.IsCSO) (w : W) :
   (s.selection w).isRational_of_subsingleton (fun _ ↦ s.subsingleton_select_selection)
     fun _ _ ↦ hs.select_selection_eq
 
-/-- Under condition (4), the ordering at `w` that the selection reveals on pairs: `v` comes at
-least as close as `u` when it is the world selected from `{v, u}`. -/
-noncomputable abbrev IsCSO.linearOrder (hs : s.IsCSO) (w : W) : LinearOrder W :=
-  { (hs.isRational w).preorder with
-    le_antisymm := fun v u hvu huv ↦ by
-      have hx : s.sel w {v, u} ∈ (s.selection w).select {v, u} :=
-        ⟨rfl, s.inclusion w _ (Set.insert_nonempty _ _)⟩
-      rcases s.inclusion w {v, u} (Set.insert_nonempty _ _) with h | h
-      · rw [h] at hx
-        exact s.subsingleton_select_selection hx (Set.pair_comm u v ▸ huv (Set.pair_comm v u ▸ hx))
-      · rw [Set.mem_singleton_iff.1 h] at hx
-        exact s.subsingleton_select_selection (hvu hx) hx
-    le_total := (hs.isRational w).total_preorder.total
-    toDecidableLE := Classical.decRel _ }
-
-theorem IsCSO.minimals_eq_select_selection (hs : s.IsCSO) (p : Set W) :
-    (hs.linearOrder w).toPreorder.minimals p = (s.selection w).select p :=
-  (hs.isRational w).minimals_preorder_of_consistent
-    (fun _ ↦ eq_empty_of_select_selection_subset_empty) p
-
-theorem IsCSO.isCentered (hs : s.IsCSO) : IsCentered fun w ↦ (hs.linearOrder w).toPreorder :=
-  ⟨fun w w' hne ↦ @lt_of_le_of_ne W (hs.linearOrder w).toPartialOrder _ _
-    (fun _ ↦ show w ∈ (s.selection w).select {w, w'} by
-      rw [s.select_selection_of_mem (by simp)]; rfl) hne⟩
-
-theorem IsCSO.wellFounded (hs : s.IsCSO) (w : W) :
-    WellFounded (hs.linearOrder w).toPreorder.lt :=
-  (hs.isRational w).wellFounded_preorder_lt
-
-/-- Under condition (4), the selection conditional is the conditional of the closest worlds
-under the ordering the selection reveals. -/
-theorem IsCSO.selectionImp_selection_eq_closestImp (hs : s.IsCSO) (p q : Set W) :
-    selectionImp s.selection p q = closestImp (fun w ↦ (hs.linearOrder w).toPreorder) p q :=
-  Set.ext fun _ ↦ by rw [mem_closestImp, hs.minimals_eq_select_selection]; rfl
-
 end SelectionFunction
 
 end RationalChoice
-
-/-! ### Selection functions compatible with a similarity ordering
-
-[stalnaker-1981] reads a similarity ordering with ties and incomparabilities as the class of its
-completions, the well orderings of the worlds that extend it, and a conditional as true when it
-is true on every completion. -/
-
-section Compatible
-
-variable {W : Type*} {ord : W → Preorder W} {s : SelectionFunction W} {p q : Set W} {w v : W}
-
-/-- A completion of a family of preorders assigns to each center a linear order of the worlds
-extending its strict order. -/
-structure Completion (ord : W → Preorder W) where
-  /-- The completed order at each center. -/
-  order : W → LinearOrder W
-  le_of_lt : ∀ w x y, (ord w).lt x y → (order w).le x y
-
-/-- A selection function is selected by a completion when it selects, for each center, the least
-possible antecedent-world in the completion's order. -/
-def SelectionFunction.SelectedBy (s : SelectionFunction W) (c : Completion ord) : Prop :=
-  ∀ w p, p.Nonempty → ∀ u ∈ p, (c.order w).le (s.sel w p) u
-
-/-- A selection function is compatible with a family of preorders when some completion of the
-family selects it. -/
-def SelectionFunction.Compatible (s : SelectionFunction W) (ord : W → Preorder W) : Prop :=
-  ∃ c : Completion ord, s.SelectedBy c
-
-/-- A selection function selected by a completion satisfies [stalnaker-1968]'s condition (4). -/
-theorem SelectionFunction.Compatible.isCSO (hs : s.Compatible ord) : s.IsCSO := by
-  intro w p p' hp hp' h₁ h₂
-  obtain ⟨c, hc⟩ := hs
-  exact (c.order w).le_antisymm _ _ (hc w p hp _ h₁) (hc w p' hp' _ h₂)
-
-theorem SelectionFunction.Compatible.sel_mem_minimals (hs : s.Compatible ord) (hp : p.Nonempty) :
-    s.sel w p ∈ (ord w).minimals p := by
-  obtain ⟨c, hc⟩ := hs
-  refine ⟨s.inclusion w p hp, fun u hu hus ↦ ?_⟩
-  by_contra hn
-  have hlt : (ord w).lt u (s.sel w p) := ((ord w).lt_iff_le_not_ge _ _).2 ⟨hus, hn⟩
-  exact hn (((c.order w).le_antisymm _ _ (c.le_of_lt w u _ hlt) (hc w p hp u hu)) ▸
-    (ord w).le_refl _)
-
-theorem SelectionFunction.Compatible.select_selection_subset (hs : s.Compatible ord) :
-    (s.selection w).select p ⊆ (ord w).minimals p := by
-  rintro v ⟨rfl, hv⟩
-  exact hs.sel_mem_minimals ⟨_, hv⟩
-
-theorem SelectionFunction.Compatible.closestImp_subset (hs : s.Compatible ord) :
-    closestImp ord p q ⊆ selectionImp s.selection p q :=
-  fun _ h ↦ hs.select_selection_subset.trans h
-
-theorem exists_completion (hv : v ∈ (ord w).minimals p) :
-    ∃ c : Completion ord, ∀ u ∈ p, (c.order w).le v u := by
-  classical
-  let key : W → W → ℕ := fun w' u ↦
-    if w' = w then if (ord w).lt u v then 0 else if u = v then 1 else 2 else 0
-  have hkey : ∀ w' x y, (ord w').lt x y → key w' x ≤ key w' y := by
-    intro w' x y hxy
-    by_cases hw : w' = w
-    · subst hw
-      let := ord w'
-      have h₀ : y < v → x < v := hxy.trans
-      have h₁ : y = v → x < v := fun h ↦ h ▸ hxy
-      simp only [key, ite_true]
-      split_ifs <;> first | omega | (exfalso; tauto)
-    · simp [key, hw]
-  let order : W → LinearOrder W := fun w' ↦
-    letI := ord w'
-    letI : PartialOrder W := partialOrderOfSO (· < ·)
-    LinearOrder.lift' (toLinearExtension ∘ toLex ∘ fun x ↦ (key w' x, x))
-      (Function.Injective.comp (fun _ _ h ↦ h)
-        (Function.Injective.comp toLex.injective fun _ _ h ↦ (Prod.mk.inj h).2))
-  refine ⟨⟨order, fun w' x y hxy ↦ ?_⟩, fun u hu ↦ ?_⟩
-  · let P : PartialOrder W := (letI := ord w'; partialOrderOfSO (· < ·))
-    refine toLinearExtension.monotone ?_
-    rcases (hkey w' x y hxy).lt_or_eq with hk | hk
-    · exact Prod.Lex.left _ _ hk
-    · show toLex (key w' x, x) ≤ toLex (key w' y, y)
-      rw [hk]
-      exact Prod.Lex.right _ (Or.inr hxy)
-  · let P : PartialOrder W := (letI := ord w; partialOrderOfSO (· < ·))
-    refine toLinearExtension.monotone ?_
-    rcases eq_or_ne u v with rfl | huv
-    · exact Prod.Lex.right _ (Or.inl rfl)
-    · have h0 : ¬ (ord w).lt u v := fun h ↦
-        (((ord w).lt_iff_le_not_ge _ _).1 h).2 (hv.2 hu (((ord w).lt_iff_le_not_ge _ _).1 h).1)
-      exact Prod.Lex.left _ _ (by simp [key, h0, huv])
-
-theorem SelectionFunction.exists_compatible [Finite W] [IsCentered ord]
-    (hv : v ∈ (ord w).minimals p) :
-    ∃ s : SelectionFunction W, s.Compatible ord ∧ s.sel w p = v := by
-  classical
-  obtain ⟨c, hcv⟩ := exists_completion hv
-  have hleast : ∀ w' (p' : Set W), p'.Nonempty → ∃ m ∈ p', ∀ u ∈ p', (c.order w').le m u := by
-    intro w' p' hp'
-    let := c.order w'
-    obtain ⟨m, hm, hmin⟩ := (wellFounded_lt (α := W)).has_min p' hp'
-    exact ⟨m, hm, fun u hu ↦ not_lt.1 (hmin u hu)⟩
-  choose! m hm hmle using hleast
-  refine ⟨.ofSel (fun w' p' ↦ if h : p'.Nonempty then m w' p' else w') (fun w' p' hp' ↦ ?_)
-    (fun w' p' hw' ↦ ?_), ⟨c, fun w' p' hp' u hu ↦ ?_⟩, ?_⟩
-  · simpa [hp'] using hm w' p' hp'
-  · have hne : p'.Nonempty := ⟨w', hw'⟩
-    show (if h : p'.Nonempty then m w' p' else w') = w'
-    simp only [hne, ↓reduceDIte]
-    rcases eq_or_ne (m w' p') w' with h | h
-    · exact h
-    · exact (c.order w').le_antisymm _ _ (hmle w' p' ⟨w', hw'⟩ w' hw')
-        (c.le_of_lt w' w' _ (IsCentered.lt ord w' _ h.symm))
-  · simpa [hp'] using hmle w' p' hp' u hu
-  · have hp : p.Nonempty := ⟨v, hv.1⟩
-    show (if h : p.Nonempty then m w p else w) = v
-    simp only [hp, ↓reduceDIte]
-    exact (c.order w).le_antisymm _ _ (hmle w p hp v hv.1) (hcv _ (hm w p hp))
-
-/-- On a finite, strongly centered family of preorders, the conditional of the closest worlds
-holds iff the selection conditional is true on every completion, [stalnaker-1981]'s
-supervaluation for a single conditional. -/
-theorem mem_closestImp_iff_forall_compatible [Finite W] [IsCentered ord] :
-    w ∈ closestImp ord p q ↔
-      ∀ s : SelectionFunction W, s.Compatible ord → w ∈ selectionImp s.selection p q := by
-  refine ⟨fun h s hs ↦ hs.closestImp_subset h, fun h v hv ↦ ?_⟩
-  obtain ⟨s, hs, rfl⟩ := SelectionFunction.exists_compatible hv
-  exact (mem_selectionImp_selection_of_nonempty s ⟨_, hv.1⟩).1 (h s hs)
-
-end Compatible
 
 end Conditional
