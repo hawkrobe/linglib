@@ -28,6 +28,7 @@ satisfied by every preferential model of it.
 * Satisfaction of a set of conditional assertions by a model, and preferential entailment as
   satisfaction in every preferential model of the set.
 * Entailment over ranked models agrees with preferential entailment.
+* The rational closure of a set of conditional assertions.
 
 ## References
 

@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.OfLowerSets.Filter
-public import Linglib.Semantics.Conditionals.Basic
+public import Linglib.Semantics.Conditionals.VariablyStrict
 public import Linglib.Semantics.Situation.Lumping
 public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.Max

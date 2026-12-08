@@ -49,9 +49,7 @@ states over three worlds, the worlds that label its states.
   are closed under arbitrary intersection is the consequence relation of a preferential model.
 * Ranked models, whose order is modular, and the representation theorem for rational relations
   over them in place of total preorders on the worlds.
-* Preferential entailment from a set of conditional assertions and its rational closure.
-* Probabilistic entailment in the sense of Adams and its agreement with preferential
-  entailment.
+* Injective models, in which no two states carry the same world, and filtered models.
 * The consequence relation of the minimal worlds of a well-founded preorder as that of the model
   whose states are the worlds.
 

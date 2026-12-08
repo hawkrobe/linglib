@@ -1,8 +1,8 @@
 module
 
-public import Linglib.Logic.Nonmonotonic.Ordering
+public import Linglib.Logic.Nonmonotonic.Selection.Rational
 public import Linglib.Logic.Nonmonotonic.Model
-public import Linglib.Semantics.Conditionals.Basic
+public import Linglib.Semantics.Conditionals.VariablyStrict
 
 /-!
 # The consequence relation of a conditional
