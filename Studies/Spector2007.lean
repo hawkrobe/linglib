@@ -21,7 +21,9 @@ replaces the two rules by one reasoning over the question under discussion, a pa
 ([groenendijk-stokhof-1984]): the speaker's information state, relativized to the question,
 entails the answer and no stronger member of the alternative set, and the hearer assumes the
 state maximally informed among such states. `IsOptimal`, `optimalStates` and `maximalStates`
-state this over any partition question, and `Implicates` what every maximal state entails.
+state this over any partition question, and `Implicates` what every maximal state entails. The
+answer and every member of the alternative set are required to be strongly relevant, excluding a
+cell of the question without distinguishing two worlds of one cell.
 
 For answers to a question about which atoms hold, states and answers are sets of valuations,
 the finest question applies, and the alternative set of a positive answer, one that favors no
@@ -68,9 +70,10 @@ section Gricean
 
 variable {W : Type*} (Q : Setoid W)
 
-/-- An answer is strongly relevant when it excludes a cell and does not cut across cells. -/
+/-- Strong relevance (Def 1): the answer excludes a cell, so that it is closer to an answer than
+no information, and does not distinguish two worlds of one cell. -/
 def StronglyRelevant (α : Set W) : Prop :=
-  (∃ w, Q.cell w ∩ α = ∅) ∧ ∀ w, w ∈ α ↔ Q.cell w ⊆ α
+  Q.CloserToAnswer α Set.univ ∧ Q.Determines α
 
 /-- The answer `α` is optimal in state `i` with respect to the alternative set `S` when the
 relativized state entails `α` and no member of `S` it entails is stronger. -/
@@ -176,6 +179,17 @@ theorem IsPositive.ne_univ {P : Proposition Atom} (hP : IsPositive P) : P ≠ Se
   rintro rfl
   obtain ⟨_, _, -, -, h⟩ := hP.1
   exact h (Set.mem_univ _)
+
+-- The paper requires the answer and every member of its alternative set to be strongly
+-- relevant. At the finest question every positive answer is.
+theorem IsPositive.stronglyRelevant {P : Proposition Atom} (hP : IsPositive P) :
+    StronglyRelevant ⊥ P := by
+  obtain ⟨V, hV⟩ := (Set.ne_univ_iff_exists_notMem P).1 hP.ne_univ
+  refine ⟨Setoid.closerToAnswer_iff.2 ⟨Set.subset_univ P, V, ⟨V, by simp⟩, ?_⟩,
+    Setoid.bot_determines⟩
+  rintro ⟨x, hx, hxP⟩
+  rw [Setoid.cell_bot, Set.mem_singleton_iff] at hx
+  exact hV (hx ▸ hxP)
 
 theorem isPositive_of_upward {P : Proposition Atom} (hne : P.Nonempty) (hnu : P ≠ Set.univ)
     (hup : ∀ V ∈ P, ∀ V', V ⊆ V' → V' ∈ P) : IsPositive P := by

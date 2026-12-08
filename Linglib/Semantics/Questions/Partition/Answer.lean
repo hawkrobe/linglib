@@ -13,7 +13,8 @@ that answer out. We write `Q.compatible J` for the set of compatible cells.
 
 Information `J` is closer to an answer than weaker information `K` when `J` rules out a cell that
 `K` leaves open. This is `Q.CloserToAnswer J K`, and it is how [groenendijk-stokhof-1984] define a
-partial answer.
+partial answer. A proposition that `Q` determines, a union of cells, brings any information that
+does not entail it closer to an answer.
 
 We also define the saturation `Q.saturation s` of a set of worlds, the union of the cells that it
 meets. Saturation is a closure operator, and the sets it fixes are those that `Q` determines.
@@ -116,5 +117,13 @@ theorem closerToAnswer_iff :
   rw [Set.ssubset_iff_of_subset (Q.compatible_mono hJK)]
   exact ⟨fun ⟨_, ⟨⟨w, rfl⟩, hK⟩, hJ⟩ ↦ ⟨w, hK, fun h ↦ hJ ⟨Q.mem_classes w, h⟩⟩,
     fun ⟨w, hK, hJ⟩ ↦ ⟨_, ⟨Q.mem_classes w, hK⟩, fun h ↦ hJ h.2⟩⟩
+
+/-- Information updated with a proposition that the question determines and that the information
+does not entail is closer to an answer. -/
+theorem Determines.closerToAnswer_inter (hp : Q.Determines p) (hK : ¬ K ⊆ p) :
+    Q.CloserToAnswer (K ∩ p) K :=
+  let ⟨w, hwK, hwp⟩ := Set.not_subset.1 hK
+  closerToAnswer_iff.2 ⟨Set.inter_subset_left, w, ⟨w, Q.mem_cell_self w, hwK⟩,
+    fun ⟨_, hv, _, hvp⟩ ↦ hwp ((hp.iff hv).1 hvp)⟩
 
 end Setoid

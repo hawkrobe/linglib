@@ -11,12 +11,11 @@ Beaver, Roberts, Simons and Tonhauser call a content at-issue when it has obliga
 and entails that some possible answer to the question under discussion is false, and hypothesize
 that content under an entailment-cancelling operator projects if and only if it is not at-issue.
 The definition simplifies that of Simons, Tonhauser, Beaver and Roberts, on which a content is
-at-issue when the question whether it holds is relevant: [the earlier notion is the
-weaker](##BeaverEtAl2017.exists_excludes_compl_and_not_excludes), since it also counts a content
-whose negation excludes an answer. A content that every answer contextually entails [excludes
-none](##BeaverEtAl2017.not_excludes_of_forall_alt), so neither what the common ground entails nor
-what the current question entails is at-issue, while a contingent content with obligatory local
-effect [is at-issue for the question whether it holds](##BeaverEtAl2017.atIssue_polar).
+at-issue when the question whether it holds is relevant. The earlier notion is the weaker, since
+it also counts a content whose negation excludes an answer. A content that every answer
+contextually entails excludes none, so neither what the common ground entails nor what the current
+question entails is at-issue, while a contingent content with obligatory local effect is at-issue
+for the question whether it holds.
 
 ## Implementation notes
 
@@ -34,7 +33,6 @@ effect [is at-issue for the question whether it holds](##BeaverEtAl2017.atIssue_
 * [simons-tonhauser-beaver-roberts-2010]
 * [simons-beaver-roberts-tonhauser-2016]
 * [tonhauser-beaver-roberts-simons-2013]
-* [roberts-2012]
 -/
 
 @[expose] public section
@@ -45,36 +43,22 @@ open Inquisitive Inquisitive.Proposition TonhauserEtAl2013
 
 variable {W : Type*} {Q : Proposition (Set W)} {c m : Set W}
 
-/-! ### Excluding an answer -/
+/-! ### Excluding an answer
 
-/-- In the context `c`, the content `m` entails that some possible answer to the question is
-false: the second condition of (32), and a partial answer as [simons-tonhauser-beaver-roberts-2010]
-gloss it, one that eliminates at least one alternative. -/
-def Excludes (c m : Set W) (Q : Proposition (Set W)) : Prop := ∃ a ∈ alt Q, c ∩ m ⊆ aᶜ
-
-theorem Excludes.partiallyAnsweredBy (h : Excludes c m Q) : PartiallyAnsweredBy Q (c ∩ m) :=
-  let ⟨a, ha, hm⟩ := h; ⟨a, ha, .inr hm⟩
-
--- On a question with at least two mutually exclusive answers, excluding an answer is partially
--- answering in the sense of [roberts-2012], which also counts entailing one.
-theorem partiallyAnsweredBy_iff_excludes (hQ : (alt Q).PairwiseDisjoint id)
-    (h2 : (alt Q).Nontrivial) : PartiallyAnsweredBy Q (c ∩ m) ↔ Excludes c m Q := by
-  refine ⟨?_, Excludes.partiallyAnsweredBy⟩
-  rintro ⟨a, ha, h | h⟩
-  · obtain ⟨b, hb, hne⟩ := h2.exists_ne a
-    exact ⟨b, hb, fun x hx hxb ↦ Set.disjoint_left.1 (hQ hb ha hne) hxb (h hx)⟩
-  · exact ⟨a, ha, h⟩
+The second condition of (32), that in the context `c` the content `m` entails that some possible
+answer to the question is false, is `Excludes (c ∩ m) Q`: a partial answer as
+[simons-tonhauser-beaver-roberts-2010] gloss it, one that eliminates at least one alternative. -/
 
 /-- A content that every answer contextually entails excludes no answer compatible with the
 context. The content of the common ground, `c ⊆ m`, is one case, and a content the current
 question entails, each of its answers entailing it, is the other. -/
 theorem not_excludes_of_forall_alt (h : ∀ a ∈ alt Q, c ∩ a ⊆ m)
-    (hQ : ∀ a ∈ alt Q, (c ∩ a).Nonempty) : ¬ Excludes c m Q := by
+    (hQ : ∀ a ∈ alt Q, (c ∩ a).Nonempty) : ¬ Excludes (c ∩ m) Q := by
   rintro ⟨a, ha, hm⟩
   obtain ⟨w, hw⟩ := hQ a ha
   exact hm ⟨hw.1, h a ha hw⟩ hw.2
 
-theorem excludes_polar (hne : m.Nonempty) (hnu : m ≠ Set.univ) : Excludes c m (polar m) :=
+theorem excludes_polar (hne : m.Nonempty) (hnu : m ≠ Set.univ) : Excludes (c ∩ m) (polar m) :=
   ⟨mᶜ, by simp [alt_polar_of_nontrivial hne.ne_empty hnu],
     Set.inter_subset_right.trans (compl_compl m).ge⟩
 
@@ -83,11 +67,11 @@ whether it holds is relevant, that is when the content or its negation excludes 
 negation can do so where the content does not, and (32) then calls the content not at-issue. -/
 theorem exists_excludes_compl_and_not_excludes :
     ∃ (Q : Proposition (Set (Fin 3))) (m : Set (Fin 3)),
-      Excludes Set.univ mᶜ Q ∧ ¬ Excludes Set.univ m Q := by
+      Excludes mᶜ Q ∧ ¬ Excludes m Q := by
   have halt : alt (ofSet ({0} : Set (Fin 3)) ⊔ ofSet {1, 2}) = {{0}, {1, 2}} :=
     alt_ofSet_sup_ofSet (by simp) (by simp [Set.subset_def])
   refine ⟨ofSet {0} ⊔ ofSet {1, 2}, {0, 1}, ⟨{0}, by simp [halt], ?_⟩, ?_⟩
-  · rintro x ⟨-, hx⟩ rfl
+  · rintro x hx rfl
     exact hx (by simp)
   · rintro ⟨a, ha, h⟩
     rw [halt] at ha
@@ -106,7 +90,7 @@ structure AtIssue (R : SetRel W W) (Acc : Set (Set W)) (c m : Set W) (Q : Propos
   /-- The content contributes to the ordinary semantics of its clause. -/
   localEffect : ObligatoryLocalEffect R m Acc
   /-- The content entails that some possible answer to the question is false. -/
-  excludes : Excludes c m Q
+  excludes : Excludes (c ∩ m) Q
 
 /-- A contingent content with obligatory local effect is at-issue for the question whether it
 holds. -/

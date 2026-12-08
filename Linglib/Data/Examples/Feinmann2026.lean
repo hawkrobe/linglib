@@ -1,6 +1,8 @@
 module
 
 public import Linglib.Data.Examples.Schema
+public import Linglib.Data.Examples.Readers
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # `Feinmann2026` — typed example data
@@ -250,5 +252,93 @@ def ex_23 : Datum :=
     paperFeatures := [("relevant", "no")] }
 
 def all : List Datum := [ex_1B1, ex_1B2, ex_2B1, ex_2B2, ex_3B1, ex_3B2, ex_4B1, ex_4B2, ex_5, ex_6, ex_16, ex_17, ex_20, ex_21, ex_22B1, ex_22B2, ex_22B3, ex_23]
+
+/-- Whether the paper marks the answer as relevant to the question. -/
+inductive Relevant where
+  /-- yes: marked relevant -/
+  | yes
+  /-- no: marked not relevant -/
+  | no
+  deriving DecidableEq, Repr, Fintype
+
+/-- The value a row records under `relevant`. -/
+def relevant (e : Datum) : Option Relevant :=
+  e.parse? "relevant" [("yes", .yes), ("no", .no)]
+
+/-- The examples of the paper's sections 1 to 3. -/
+inductive Example where
+  | ex_1B1
+  | ex_1B2
+  | ex_2B1
+  | ex_2B2
+  | ex_3B1
+  | ex_3B2
+  | ex_4B1
+  | ex_4B2
+  | ex_5
+  | ex_6
+  | ex_16
+  | ex_17
+  | ex_20
+  | ex_21
+  | ex_22B1
+  | ex_22B2
+  | ex_22B3
+  | ex_23
+  deriving DecidableEq, Repr, Fintype
+
+/-- Every example of the file, in its order. -/
+def Example.all : List Example :=
+  [.ex_1B1, .ex_1B2, .ex_2B1, .ex_2B2, .ex_3B1, .ex_3B2, .ex_4B1, .ex_4B2, .ex_5, .ex_6, .ex_16,
+    .ex_17, .ex_20, .ex_21, .ex_22B1, .ex_22B2, .ex_22B3, .ex_23]
+
+/-- The row of an example. -/
+def Example.datum : Example → Datum
+  | .ex_1B1 => _root_.Feinmann2026.Examples.ex_1B1
+  | .ex_1B2 => _root_.Feinmann2026.Examples.ex_1B2
+  | .ex_2B1 => _root_.Feinmann2026.Examples.ex_2B1
+  | .ex_2B2 => _root_.Feinmann2026.Examples.ex_2B2
+  | .ex_3B1 => _root_.Feinmann2026.Examples.ex_3B1
+  | .ex_3B2 => _root_.Feinmann2026.Examples.ex_3B2
+  | .ex_4B1 => _root_.Feinmann2026.Examples.ex_4B1
+  | .ex_4B2 => _root_.Feinmann2026.Examples.ex_4B2
+  | .ex_5 => _root_.Feinmann2026.Examples.ex_5
+  | .ex_6 => _root_.Feinmann2026.Examples.ex_6
+  | .ex_16 => _root_.Feinmann2026.Examples.ex_16
+  | .ex_17 => _root_.Feinmann2026.Examples.ex_17
+  | .ex_20 => _root_.Feinmann2026.Examples.ex_20
+  | .ex_21 => _root_.Feinmann2026.Examples.ex_21
+  | .ex_22B1 => _root_.Feinmann2026.Examples.ex_22B1
+  | .ex_22B2 => _root_.Feinmann2026.Examples.ex_22B2
+  | .ex_22B3 => _root_.Feinmann2026.Examples.ex_22B3
+  | .ex_23 => _root_.Feinmann2026.Examples.ex_23
+
+theorem Example.map_datum_all :
+    Example.all.map Example.datum = _root_.Feinmann2026.Examples.all := rfl
+
+/-- The value the example records under `relevant`. -/
+def Example.relevant : Example → Option Relevant
+  | .ex_1B1 => some .yes
+  | .ex_1B2 => some .no
+  | .ex_2B1 => some .yes
+  | .ex_2B2 => some .no
+  | .ex_3B1 => some .yes
+  | .ex_3B2 => some .no
+  | .ex_4B1 => some .yes
+  | .ex_4B2 => some .no
+  | .ex_5 => none
+  | .ex_6 => none
+  | .ex_16 => some .yes
+  | .ex_17 => some .no
+  | .ex_20 => some .yes
+  | .ex_21 => some .yes
+  | .ex_22B1 => some .yes
+  | .ex_22B2 => some .yes
+  | .ex_22B3 => some .no
+  | .ex_23 => some .no
+
+theorem Example.relevant_datum :
+    ∀ x : Example, _root_.Feinmann2026.Examples.relevant x.datum = x.relevant := by
+  decide +kernel
 
 end Feinmann2026.Examples
