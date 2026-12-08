@@ -24,6 +24,8 @@ and the possessors `dom` of a noun under a relation.
 * `Possession.π_mono`: the relationalizer is monotone in the noun and in the relation.
 * `Possession.π_iSup`: relationalizing by a join of relations is the join of the
   relationalizations.
+* `Possession.exists_eq_π_iff`: a map from sortal to relational nouns is the relationalizer at
+  some relation iff it commutes with restricting the noun.
 * `Possession.π_iSup_self`: relationalizing `⨆ x, R x` by `R` gives back `R`.
 * `Possession.iSup_π`: `⨆ x, π P R x = P ⊓ ⨆ x, R x`.
 
@@ -78,6 +80,13 @@ theorem π_mono [SemilatticeInf α] {P P' : α} {R R' : ι → α} (hP : P ≤ P
   fun x ↦ inf_le_inf hP (hR x)
 
 theorem π_le [SemilatticeInf α] (P : α) (R : ι → α) : π P R ≤ R := fun _ ↦ inf_le_right
+
+/-- A map from sortal to relational nouns is the relationalizer at some relation iff it commutes
+with restricting the noun. -/
+theorem exists_eq_π_iff [SemilatticeInf α] [OrderTop α] {F : α → ι → α} :
+    (∃ R, ∀ P, F P = π P R) ↔ ∀ P Q x, F (P ⊓ Q) x = P ⊓ F Q x :=
+  ⟨fun ⟨R, h⟩ P Q x ↦ by simp only [h, π, inf_assoc],
+    fun h ↦ ⟨F ⊤, fun P ↦ funext fun x ↦ by simpa only [inf_top_eq, π] using h P ⊤ x⟩⟩
 
 theorem π_sup [DistribLattice α] (P : α) (R R' : ι → α) : π P (R ⊔ R') = π P R ⊔ π P R' :=
   funext fun _ ↦ inf_sup_left ..

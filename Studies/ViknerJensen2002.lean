@@ -32,6 +32,9 @@ can compare the states of affairs `R y z` and `R y x`.
 
 ## TODO
 
+* That a lexical interpretation is available without a supporting context and a pragmatic one
+  is not has no counterpart here: the control shift and the pragmatic shift are the
+  relationalizer at two relations.
 * The lexical entries with their qualia, the choice of shifts open to the genitive and to
   *favourite*, and the table of lexical interpretations by head noun and possessor are not
   formalized.
