@@ -3,7 +3,7 @@ module
 public import Studies.Fox2018
 public import Linglib.Semantics.Questions.Hamblin.Topology
 public import Linglib.Semantics.Quantifier.Basic
-public import Linglib.Semantics.Quantifier.Invariance
+public import Linglib.Semantics.Quantifier.QuantityInvariant
 public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Tactic.TFAE
 public import Linglib.Pragmatics.RSA.Literal

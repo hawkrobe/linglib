@@ -14,8 +14,8 @@ Conservativity is closed under the Boolean operations and under adjectival restr
 conservative determiner denotation, being symmetric is the same as being intersective, and the
 same as being both ↑SW and ↓NE monotone. Van Benthem's relational results characterize *all*
 among the conservative determiner denotations by its properties as a relation between sets; his
-characterizations of *some* and *no* use permutation invariance and are in
-`Quantifier/Invariance.lean`.
+characterizations of *some* and *no* use quantity invariance and are in
+`Quantifier/QuantityInvariant.lean`.
 
 ## Main results
 

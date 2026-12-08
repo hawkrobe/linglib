@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Quantifier.NumberTree.Basic
-public import Linglib.Semantics.Quantifier.Invariance
+public import Linglib.Semantics.Quantifier.QuantityInvariant
 public import Linglib.Semantics.Quantifier.Invariants
 public import Linglib.Core.Data.Fintype.EquivFin
 public import Mathlib.Data.Set.Card

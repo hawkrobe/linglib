@@ -5,7 +5,8 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Studies.CarcassiSteinertThrelkeldSzymanik2021
+public import Linglib.Semantics.Quantifier.Basic
+public import Linglib.Semantics.Quantifier.DegreeOfMonotonicity
 
 /-!
 # Steinert-Threlkeld (2021): Quantifiers in Natural Language
@@ -15,9 +16,8 @@ a restrictor and a scope. A submodel has the same restrictor and a smaller scope
 of monotonicity are those of [carcassi-steinert-threlkeld-szymanik-2021] for that order. The
 degree of conservativity is the uncertainty coefficient ([theil-1970]) of the truth value given
 the truth value at the scope cut down to the restrictor. A determiner that is true at some model
-and false at another has [upward degree `1` exactly when it is scope
-monotone](##mon_eq_one_iff) and [degree of conservativity `1` exactly when it is
-conservative](##cons_eq_one_iff).
+and false at another has upward degree `1` exactly when it is scope monotone, and degree of
+conservativity `1` exactly when it is conservative.
 
 ## Implementation notes
 
@@ -41,7 +41,7 @@ conservative](##cons_eq_one_iff).
 
 namespace SteinertThrelkeld2021
 
-open MeasureTheory InformationTheory Quantifier Function CarcassiSteinertThrelkeldSzymanik2021
+open MeasureTheory InformationTheory Quantifier Function
 
 variable {α : Type*}
 
@@ -104,36 +104,29 @@ theorem condEntropy_restrict_eq_zero_iff (hμ : ∀ M, μ {M} ≠ 0) :
   · exact (congrFun h ⟨A, B⟩).symm.to_iff
   · exact funext fun M ↦ propext (h M.restrictor M.scope).symm
 
-private theorem exists_verifies (h : ∃ A B, d A B) : ∃ M, verifies d M :=
-  let ⟨A, B, hd⟩ := h; ⟨⟨A, B⟩, hd⟩
-
-private theorem exists_not_verifies (h : ∃ A B, ¬ d A B) : ∃ M, ¬ verifies d M :=
-  let ⟨A, B, hd⟩ := h; ⟨⟨A, B⟩, hd⟩
+private theorem exists_verifies_ne (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
+    ∃ M N, verifies d M ≠ verifies d N :=
+  let ⟨A, B, h⟩ := h₁; let ⟨A', B', h'⟩ := h₀; ⟨⟨A, B⟩, ⟨A', B'⟩, fun e ↦ h' (e.mp h)⟩
 
 /-- A determiner true at some model and false at another has upward degree of monotonicity `1`
 exactly when it is upward monotone in its scope. -/
 theorem mon_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
     mon (verifies d) μ = 1 ↔ d.ScopeMonotone :=
-  (CarcassiSteinertThrelkeldSzymanik2021.mon_eq_one_iff hμ (exists_verifies h₁)
-    (exists_not_verifies h₀)).trans monotone_verifies_iff
+  (Quantifier.mon_eq_one_iff hμ (exists_verifies_ne h₁ h₀)).trans monotone_verifies_iff
 
 /-- A determiner true at some model and false at another has downward degree of monotonicity `1`
 exactly when it is downward monotone in its scope. -/
 theorem monDown_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
     monDown (verifies d) μ = 1 ↔ d.ScopeAntitone :=
-  (CarcassiSteinertThrelkeldSzymanik2021.monDown_eq_one_iff hμ (exists_verifies h₁)
-    (exists_not_verifies h₀)).trans antitone_verifies_iff
+  (Quantifier.monDown_eq_one_iff hμ (exists_verifies_ne h₁ h₀)).trans antitone_verifies_iff
 
 /-- A determiner true at some model and false at another has degree of conservativity `1` exactly
 when it is conservative. -/
 theorem cons_eq_one_iff (hμ : ∀ M, μ {M} ≠ 0) (h₁ : ∃ A B, d A B) (h₀ : ∃ A B, ¬ d A B) :
     cons d μ = 1 ↔ d.Conservative := by
-  obtain ⟨M, hM⟩ := exists_verifies h₁
-  obtain ⟨N, hN⟩ := exists_not_verifies h₀
+  obtain ⟨M, N, hMN⟩ := exists_verifies_ne h₁ h₀
   rw [cons, uncertaintyCoeff_eq_one_iff μ .of_discrete .of_discrete
-    (entropy_ne_zero_of_ne (X := verifies d) (a := M) (b := N) hμ .of_discrete
-      fun h ↦ hN (h ▸ hM)),
-    condEntropy_restrict_eq_zero_iff hμ]
+    (entropy_ne_zero_of_ne hμ .of_discrete hMN), condEntropy_restrict_eq_zero_iff hμ]
 
 /-! ### Two determiners -/
 
