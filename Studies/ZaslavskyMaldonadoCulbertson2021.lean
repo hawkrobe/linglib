@@ -339,7 +339,7 @@ def Referent.participants (r : Referent) : Finset Role :=
 /-- The partition a pronoun system induces on the participant sets of groups: two share a part
 when the groups with those participants have the same forms. -/
 def groupPartition (form : Referent → Fin 6) : Person.Partition :=
-  .ofFun fun P ↦ (Finset.univ.filter fun r : Referent ↦
+  .ofSetoid <| .ker fun P ↦ (Finset.univ.filter fun r : Referent ↦
     r.number ≠ 0 ∧ r.participants = P).image form
 
 theorem groupPartition_firstInclusive :

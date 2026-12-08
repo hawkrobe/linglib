@@ -6,7 +6,8 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.Finset.Lattice.Fold
-public import Linglib.Core.Order.Partition.Finpartition
+public import Linglib.Core.Data.Setoid.Basic
+public import Mathlib.Order.Partition.Finpartition
 public import Linglib.Syntax.Feature.Person.Geometry
 public import Linglib.Syntax.Feature.Person.Participants
 
@@ -172,32 +173,37 @@ variable {F : Features} {s t : Finset Role}
 
 /-- The partition an inventory of person features generates: two participant sets share a part
 when they bear the same features of the inventory. -/
-def ofFeatures (F : Features) : Partition := .ofFun (bundle F)
+def ofFeatures (F : Features) : Partition := .ofSetoid (.ker (bundle F))
 
 theorem mem_part_ofFeatures : t ∈ (ofFeatures F).part s ↔ bundle F s = bundle F t :=
-  Finpartition.mem_part_ofFun
+  Finpartition.mem_part_ofSetoid_iff_rel
 
 /-- The partition an assignment of values to the roles generates, a participant set having the
 join of the values of its roles, is the partition of the features the assignment respects. -/
 theorem exists_ofFeatures_eq {β : Type*} [SemilatticeSup β] [OrderBot β] [DecidableEq β]
-    (g : Role → β) : ∃ F, Finpartition.ofFun (fun s : Finset Role ↦ s.sup g) = ofFeatures F :=
-  (exists_bundle_eq_iff g).imp fun _ h ↦ Finpartition.ofFun_congr h
+    (g : Role → β) : ∃ F, .ofSetoid (.ker fun s : Finset Role ↦ s.sup g) = ofFeatures F :=
+  (exists_bundle_eq_iff g).imp fun _ h ↦ by
+    rw [ofFeatures]
+    congr 1
+    exact Setoid.ext h
 
 /-- The inventories of person features generate seven partitions. -/
 theorem card_image_ofFeatures : (univ.image ofFeatures).card = 7 := by decide
 
 /-- The standard tripartition sorts the participant sets by their person: the speaker with or
 without the addressee, the addressee alone, and neither ([harbour-2016]). -/
-def standardTripartition : Partition := .ofFun ofParticipants
+def standardTripartition : Partition := .ofSetoid (.ker ofParticipants)
 
 theorem mem_part_standardTripartition :
     t ∈ standardTripartition.part s ↔ ofParticipants s = ofParticipants t :=
-  Finpartition.mem_part_ofFun
+  Finpartition.mem_part_ofSetoid_iff_rel
 
 /-- [participant] and [speaker] generate the standard tripartition. -/
 theorem ofFeatures_participant_speaker :
-    ofFeatures {.participant, .speaker} = standardTripartition :=
-  Finpartition.ofFun_congr fun _ _ ↦ bundle_participant_speaker_eq_iff
+    ofFeatures {.participant, .speaker} = standardTripartition := by
+  rw [ofFeatures, standardTripartition]
+  congr 1
+  exact Setoid.ext fun _ _ ↦ bundle_participant_speaker_eq_iff
 
 end Partition
 

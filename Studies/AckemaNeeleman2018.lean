@@ -937,7 +937,7 @@ def impoverishDist : Pronoun → Pronoun
 /-- The person partition a realization of the plural pronouns induces: two participant sets
 share a part when the plural pronouns with those participants are realized alike. -/
 def pluralPartition [DecidableEq E] (f : Pronoun → Option E) : Person.Partition :=
-  .ofFun fun P ↦ ((inventory .separate augNodes).filter fun p ↦
+  .ofSetoid <| .ker fun P ↦ ((inventory .separate augNodes).filter fun p ↦
     p.number = [.aug] ∧ participants p.person = some P).map f
 
 /-- Plural rules for two `PROX`, one `PROX`, `PROX` with `DIST`, and `DIST`. -/
