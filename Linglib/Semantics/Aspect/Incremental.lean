@@ -14,7 +14,10 @@ properties of the object carry over to the verb phrase: cumulativity along a sum
 quantization along a relation with unique participants that maps to subobjects, and divisiveness
 along exactly the relations that map to objects. For a relation with unique participants that maps
 to objects the first two conditions are exact as well: it is summative iff cumulativity carries
-over from every object predicate, and it maps to subobjects iff quantization does.
+over from every object predicate, and it maps to subobjects iff quantization does. A summative
+relation carries quantization over from every object predicate exactly when the participants of a
+proper part of an event are proper parts of its participants, whether or not an event has one
+participant.
 
 Along a thematic function the verb phrase is the preimage of the object predicate. A function that
 preserves sums makes *drink milk* cumulative, and an injective one makes *drink two liters of milk*
@@ -141,13 +144,18 @@ theorem forall_qua_vp_iff [PartialOrder α] [PartialOrder β] :
     · exact hO hx hy hxy.ne hxy.le
     · exact hO hy hx hyx.ne hyx.le
 
+/-- A relation that maps to objects and carries quantization from every object predicate to the
+verb phrase maps to subobjects. -/
+theorem mso_of_forall_qua_vp [PartialOrder α] [PartialOrder β] (hm : MO θ)
+    (h : ∀ OBJ : Set α, QUA OBJ → QUA (VP θ OBJ)) : MSO θ := fun _ _ hxe _ hlt ↦
+  let ⟨y, hy, hθy⟩ := hm hxe hlt.le
+  ⟨y, (forall_qua_vp_iff.1 h hxe (SetRel.mem_inv.1 hθy) hlt).resolve_left hy.not_gt, hθy⟩
+
 /-- For a relation with unique participants that maps to objects, mapping to subobjects is
 exactly what carries quantization from every object predicate to the verb phrase. -/
 theorem mso_iff_forall_qua_vp [PartialOrder α] [PartialOrder β] (hU : UP θ) (hm : MO θ) :
     MSO θ ↔ ∀ OBJ : Set α, QUA OBJ → QUA (VP θ OBJ) :=
-  ⟨fun h _ hO ↦ vp_qua hU h hO, fun h _ _ hxe _ hlt ↦
-    let ⟨y, hy, hθy⟩ := hm hxe hlt.le
-    ⟨y, (forall_qua_vp_iff.1 h hxe (SetRel.mem_inv.1 hθy) hlt).resolve_left hy.not_gt, hθy⟩⟩
+  ⟨fun h _ hO ↦ vp_qua hU h hO, mso_of_forall_qua_vp hm⟩
 
 variable [SemilatticeSup α] [SemilatticeSup β]
 
@@ -171,6 +179,20 @@ theorem sum_iff_forall_cum_vp (hU : UP θ) (hm : MO θ) :
   obtain rfl : y' = y := hU.eq (SetRel.mem_inv.1 hθy') hy
   obtain rfl : z = x' ⊔ y' := le_antisymm hle (sup_le hx' hy')
   exact hθz
+
+/-- A summative relation carries quantization from every object predicate to the verb phrase iff
+the participants of a proper part of an event are proper parts of the participants of the event.
+Without summativity the participants need only be comparable, in either direction. -/
+theorem forall_qua_vp_iff_of_sum (hs : SUM θ) :
+    (∀ OBJ : Set α, QUA OBJ → QUA (VP θ OBJ)) ↔
+      ∀ ⦃x y e e'⦄, x ~[θ] e → y ~[θ] e' → e' < e → y < x := by
+  rw [forall_qua_vp_iff]
+  refine ⟨fun h x y e e' hx hy hlt ↦ (h hx hy hlt).resolve_left fun hxy ↦ ?_,
+    fun h _ _ _ _ hx hy hlt ↦ .inr (h hx hy hlt)⟩
+  have hy' : y ~[θ] e := by
+    have := hs.sup hx hy
+    rwa [sup_eq_right.2 hxy.le, sup_eq_left.2 hlt.le] at this
+  exact (h hy' hy hlt).elim (lt_irrefl _) (lt_irrefl _)
 
 /-- Along a summative relation with unique participants, a verb phrase is cumulative only if the
 object predicate holds of the sum of any two of its objects that the relation relates to
