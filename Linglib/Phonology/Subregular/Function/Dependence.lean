@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Computability.Subsequential
-public import Linglib.Core.Data.List.TakeDrop
 
 /-!
 # Side dependence for string functions
@@ -56,8 +55,9 @@ def IsFarPerturbation (base u : List α) (i d : ℕ) (s : Edge) : Prop :=
 theorem IsFarPerturbation.getElem?_eq {base u : List α} {i d : ℕ} {s : Edge}
     (h : IsFarPerturbation base u i d s) : u[i]? = base[i]? := by
   cases s
-  · exact (List.drop_eq_drop_iff_getElem?.mp h.2 i (Nat.sub_le i d)).symm
-  · exact (List.take_eq_take_iff_getElem?.mp h.2 i (by omega)).symm
+  · simpa [Nat.add_sub_cancel' (Nat.sub_le i d)] using (congrArg (·[i - (i - d)]?) h.2).symm
+  · simpa [List.getElem?_take, Nat.lt_succ_of_le (Nat.le_add_right i d)] using
+      (congrArg (·[i]?) h.2).symm
 
 /-- For every `d`, one base word carries a target whose output flips under a far
 perturbation on either side. -/

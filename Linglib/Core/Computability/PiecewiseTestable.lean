@@ -20,7 +20,7 @@ quotients by words.
 ## Main definitions
 
 * `subseqSet k w`: the subsequences of `w` of length at most `k`.
-* `subseqCon α k`: Simon's congruence, relating words with the same `subseqSet k`.
+* `FreeMonoid.subseqCon α k`: Simon's congruence, relating words with the same `subseqSet k`.
 * `Language.IsPiecewiseTestable`: words with the same `subseqSet k` are both in the language or
   both outside it.
 
@@ -30,10 +30,10 @@ quotients by words.
   same ones after concatenation.
 * `subseqSet_flatten_replicate_succ`: `k + 1` copies of a word have the same subsequences of
   length at most `k` as `k` copies.
-* `isAperiodic_subseqCon`: the quotient by `subseqCon α k` is aperiodic, and finite over a finite
-  alphabet.
+* `FreeMonoid.isAperiodic_subseqCon`: the quotient by `FreeMonoid.subseqCon α k` is aperiodic,
+  and finite over a finite alphabet.
 * `Language.isPiecewiseTestable_iff_mem_languages`: the piecewise `k`-testable languages are those
-  saturated by `subseqCon α k`.
+  saturated by `FreeMonoid.subseqCon α k`.
 * `Language.IsPiecewiseTestable.isStarFree`: over a finite alphabet, piecewise testable languages
   are star-free.
 
@@ -103,22 +103,19 @@ theorem finite_range_subseqSet [Finite α] (k : ℕ) :
   ((List.finite_length_le α k).finite_subsets).subset
     (by rintro _ ⟨w, rfl⟩; exact fun s hs ↦ hs.2)
 
+namespace FreeMonoid
+
 variable (α) in
 /-- *Simon's congruence* relates two words with the same subsequences of length at most `k`. -/
-def subseqCon (k : ℕ) : Con (FreeMonoid α) where
-  toSetoid := Setoid.ker fun u : FreeMonoid α ↦ subseqSet k u.toList
-  mul' h₁ h₂ := subseqSet_append_congr h₁ h₂
+def subseqCon (k : ℕ) : Con (FreeMonoid α) :=
+  kerCon (subseqSet k) subseqSet_append_congr
 
 @[simp] theorem subseqCon_iff {k : ℕ} {u v : FreeMonoid α} :
     subseqCon α k u v ↔ subseqSet k u.toList = subseqSet k v.toList :=
   .rfl
 
-/-- Simon's congruences refine one another as the bound grows. -/
 instance [Finite α] {k : ℕ} : Finite (subseqCon α k).Quotient :=
-  have : Finite (Set.range fun u : FreeMonoid α ↦ subseqSet k u.toList) :=
-    ((finite_range_subseqSet k).subset
-      (Set.range_comp_subset_range FreeMonoid.toList _)).to_subtype
-  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ subseqSet k u.toList).symm
+  FreeMonoid.finite_quotient_kerCon (finite_range_subseqSet k)
 
 theorem isAperiodic_subseqCon {k : ℕ} : Monoid.IsAperiodic (subseqCon α k).Quotient :=
   fun x ↦ ⟨k, by
@@ -129,10 +126,15 @@ theorem isAperiodic_subseqCon {k : ℕ} : Monoid.IsAperiodic (subseqCon α k).Qu
       refine (Con.eq _).2 (subseqCon_iff.2 ?_)
       simpa [FreeMonoid.toList_pow] using subseqSet_flatten_replicate_succ k w.toList⟩
 
+/-- Simon's congruences refine one another as the bound grows. -/
 theorem subseqCon_antitone : Antitone (subseqCon α) := fun _ _ hk _ _ e ↦
   Set.ext fun _ ↦ and_congr_left fun hs ↦ subseqSet_eq_iff e (hs.trans hk)
 
+end FreeMonoid
+
 namespace Language
+
+open FreeMonoid
 
 /-- A language is *piecewise `k`-testable* when two words with the same set `subseqSet k` of
 subsequences of length at most `k` are both in it or both outside it. -/
@@ -144,8 +146,10 @@ variable {L M : Language α} {k : ℕ}
 /-- The piecewise `k`-testable languages are those Simon's congruence saturates. -/
 theorem isPiecewiseTestable_iff_mem_languages :
     L.IsPiecewiseTestable k ↔ L ∈ (subseqCon α k).languages :=
-  Con.mem_languages_iff_forall.trans
-    ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩ |>.symm
+  FreeMonoid.mem_languages_kerCon.symm
+
+alias ⟨IsPiecewiseTestable.mem_languages, IsPiecewiseTestable.of_mem_languages⟩ :=
+  isPiecewiseTestable_iff_mem_languages
 
 theorem IsPiecewiseTestable.mono {k' : ℕ} (h : L.IsPiecewiseTestable k) (hk : k ≤ k') :
     L.IsPiecewiseTestable k' :=
@@ -161,25 +165,6 @@ theorem IsPiecewiseTestable.rightQuotient (h : L.IsPiecewiseTestable k) (u : Lis
     (L.rightQuotient u).IsPiecewiseTestable k :=
   isPiecewiseTestable_iff_mem_languages.2 <|
     Con.rightQuotient_mem_languages (isPiecewiseTestable_iff_mem_languages.1 h) u
-
-protected theorem IsPiecewiseTestable.compl (h : L.IsPiecewiseTestable k) :
-    Lᶜ.IsPiecewiseTestable k :=
-  fun _ _ e ↦ not_congr (h e)
-
-theorem IsPiecewiseTestable.of_compl (h : Lᶜ.IsPiecewiseTestable k) : L.IsPiecewiseTestable k :=
-  compl_compl L ▸ h.compl
-
-@[simp] theorem isPiecewiseTestable_compl :
-    Lᶜ.IsPiecewiseTestable k ↔ L.IsPiecewiseTestable k :=
-  ⟨.of_compl, .compl⟩
-
-theorem IsPiecewiseTestable.inf (hL : L.IsPiecewiseTestable k)
-    (hM : M.IsPiecewiseTestable k) : (L ⊓ M).IsPiecewiseTestable k :=
-  fun _ _ e ↦ and_congr (hL e) (hM e)
-
-theorem IsPiecewiseTestable.sup (hL : L.IsPiecewiseTestable k)
-    (hM : M.IsPiecewiseTestable k) : (L ⊔ M).IsPiecewiseTestable k :=
-  fun _ _ e ↦ or_congr (hL e) (hM e)
 
 theorem IsPiecewiseTestable.iSup {ι : Sort*} {f : ι → Language α}
     (h : ∀ i, (f i).IsPiecewiseTestable k) : (⨆ i, f i).IsPiecewiseTestable k :=

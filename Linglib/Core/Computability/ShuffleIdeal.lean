@@ -67,7 +67,8 @@ theorem isPiecewiseTestable_shuffleIdeal (hw : w.length ≤ k) :
 
 theorem isPiecewiseTestable_compl_shuffleIdeal (hw : w.length ≤ k) :
     (shuffleIdeal w)ᶜ.IsPiecewiseTestable k :=
-  (isPiecewiseTestable_shuffleIdeal hw).compl
+  .of_mem_languages <| BooleanSubalgebra.compl_mem
+    (isPiecewiseTestable_shuffleIdeal hw).mem_languages
 
 /-! ### Regularity of shuffle ideals -/
 
@@ -127,7 +128,8 @@ theorem IsSublistClosed.exists_isPiecewiseTestable [Finite α] (hL : L.IsSublist
   obtain ⟨F, hF⟩ := hL.exists_finset_compl_eq_biSup_shuffleIdeal
   refine ⟨F.sup length, ?_⟩
   rw [← compl_compl L, hF]
-  refine (IsPiecewiseTestable.iSup fun m ↦ IsPiecewiseTestable.iSup fun hm ↦ ?_).compl
+  refine .of_mem_languages <| BooleanSubalgebra.compl_mem <| IsPiecewiseTestable.mem_languages <|
+    .iSup fun m ↦ .iSup fun hm ↦ ?_
   exact isPiecewiseTestable_shuffleIdeal (F.le_sup (f := length) hm)
 
 /-- **Haines' theorem**: over a finite alphabet every sublist-closed language is regular. -/

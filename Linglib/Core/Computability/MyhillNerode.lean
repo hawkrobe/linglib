@@ -30,8 +30,6 @@ quotient.
 
 * `Language.IsRegular.of_factorsThrough_leftQuotient`: a language whose left quotients factor
   through a map with finite range is regular.
-* `Language.IsRegular.of_factorsThrough`: a language whose membership factors through a map with
-  finite range, compatible with appending on the right, is regular.
 * `Language.IsRegular.finite_of_injective_leftQuotient`: a family of words with pairwise distinct
   left quotients by a regular language is finite.
 * `Language.eval_toDFA_surjective`, `Language.acceptsFrom_toDFA`: every state of the automaton of
@@ -56,14 +54,6 @@ theorem IsRegular.of_factorsThrough_leftQuotient {g : List α → β}
   .of_finite_range_leftQuotient <|
     (hfin.image (Function.extend g L.leftQuotient fun _ ↦ 0)).subset <|
       Set.range_subset_iff.mpr fun u ↦ ⟨_, Set.mem_range_self u, hL.extend_apply _ u⟩
-
-/-- A language is regular when words with the same value under a map `g` with finite range are
-both in it or both outside it, and still have the same value after appending the same word. -/
-theorem IsRegular.of_factorsThrough {g : List α → β}
-    (hL : ∀ ⦃u v⦄, g u = g v → (u ∈ L ↔ v ∈ L))
-    (hg : ∀ ⦃u v⦄ (x : List α), g u = g v → g (u ++ x) = g (v ++ x))
-    (hfin : (Set.range g).Finite) : L.IsRegular :=
-  .of_factorsThrough_leftQuotient (fun _ _ e ↦ Set.ext fun x ↦ hL (hg x e)) hfin
 
 /-- A family of words with pairwise distinct left quotients by a regular language is finite. -/
 theorem IsRegular.finite_of_injective_leftQuotient (h : L.IsRegular) {ι : Type*}

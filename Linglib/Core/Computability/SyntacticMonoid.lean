@@ -63,6 +63,10 @@ languages that `c` saturates form a Boolean algebra closed under quotients by wo
   language is empty or full.
 * `Con.isRegular_of_mem_languages`: a language saturated by a congruence of finite index is
   regular.
+* `FreeMonoid.mem_languages_kerCon`: the congruence of a test map `g` saturates a language exactly
+  when two words with the same value under `g` are both in it or both outside it.
+* `Con.languages_inf`: when `c` has finite index, the languages saturated by `c ⊓ d` are the
+  Boolean combinations of the languages saturated by `c` and those saturated by `d`.
 
 ## References
 
@@ -327,11 +331,67 @@ theorem comap_mem_languages {d : Con (FreeMonoid β)} {L : Language β} (h : L �
 
 /-- A language saturated by a congruence of finite index is regular. -/
 theorem isRegular_of_mem_languages [Finite c.Quotient] (h : L ∈ c.languages) : L.IsRegular :=
-  .of_factorsThrough (g := fun w ↦ c.mk' (FreeMonoid.ofList w))
-    (fun _ _ e ↦ mem_languages_iff_forall.1 h ((Con.eq c).1 e))
-    (fun _ _ x e ↦ by
-      simp only [FreeMonoid.ofList_append, map_mul]
-      rw [e])
+  .of_factorsThrough_leftQuotient (g := fun w ↦ c.mk' (FreeMonoid.ofList w))
+    (fun _ _ e ↦ Set.ext fun x ↦ mem_languages_iff_forall.1 h <| by
+      simpa [FreeMonoid.ofList_append] using c.mul ((Con.eq c).1 e) (c.refl (.ofList x)))
     (Set.toFinite _)
 
+/-- When `c` has finite index, the languages saturated by `c ⊓ d` are the Boolean combinations of
+the languages saturated by `c` and those saturated by `d`. -/
+theorem languages_inf [Finite c.Quotient] : (c ⊓ d).languages = c.languages ⊔ d.languages := by
+  refine le_antisymm (fun L hL ↦ ?_)
+    (sup_le (languages_antitone inf_le_left) (languages_antitone inf_le_right))
+  have hc (q : c.Quotient) : {w | c.mk' (.ofList w) = q} ∈ c.languages :=
+    mem_languages_iff_forall.2 fun u v h ↦
+      show c.mk' u = q ↔ c.mk' v = q from (congrArg (· = q) ((Con.eq c).2 h)).to_iff
+  have hd (q : c.Quotient) :
+      {w | ∃ w' ∈ L, c.mk' (.ofList w') = q ∧ d (.ofList w) (.ofList w')} ∈ d.languages :=
+    mem_languages_iff_forall.2 fun _ _ h ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦
+      and_congr_right fun _ ↦ ⟨d.trans (d.symm h), d.trans h⟩
+  have e : L = ⨆ q : c.Quotient, ({w | c.mk' (.ofList w) = q} ⊓
+      {w | ∃ w' ∈ L, c.mk' (.ofList w') = q ∧ d (.ofList w) (.ofList w')} : Language α) := by
+    ext w
+    rw [Language.mem_iSup]
+    refine ⟨fun hw ↦ ⟨_, rfl, w, hw, rfl, d.refl _⟩, ?_⟩
+    rintro ⟨_, rfl, w', hw', hc, hd⟩
+    exact (mem_languages_iff_forall.1 hL (u := .ofList w) (v := .ofList w')
+      (inf_iff_and.2 ⟨(Con.eq c).1 hc.symm, hd⟩)).2 hw'
+  rw [e]
+  exact BooleanSubalgebra.iSup_mem fun q ↦ BooleanSubalgebra.inf_mem
+    (le_sup_left (a := c.languages) (hc q))
+    (le_sup_right (b := d.languages) (hd q))
+
 end Con
+
+/-! ### The congruence of a test map -/
+
+namespace FreeMonoid
+
+variable {α β : Type*} {g : List α → β}
+  {hg : ∀ {u u' v v' : List α}, g u = g u' → g v = g v' → g (u ++ v) = g (u' ++ v')}
+  {u v : FreeMonoid α} {L : Language α}
+
+/-- The congruence of the free monoid relating two words with the same value under `g`, for a map
+`g` whose value at a concatenation is determined by its values at the two parts. -/
+def kerCon (g : List α → β)
+    (hg : ∀ {u u' v v' : List α}, g u = g u' → g v = g v' → g (u ++ v) = g (u' ++ v')) :
+    Con (FreeMonoid α) where
+  toSetoid := Setoid.ker fun u : FreeMonoid α ↦ g u.toList
+  mul' h₁ h₂ := hg h₁ h₂
+
+@[simp] theorem kerCon_iff : kerCon g hg u v ↔ g u.toList = g v.toList := .rfl
+
+/-- The congruence of a map with finite range has finite index. -/
+theorem finite_quotient_kerCon (h : (Set.range g).Finite) : Finite (kerCon g hg).Quotient :=
+  have : Finite (Set.range fun u : FreeMonoid α ↦ g u.toList) :=
+    (h.subset (Set.range_comp_subset_range toList g)).to_subtype
+  .of_equiv _ (Setoid.quotientKerEquivRange fun u : FreeMonoid α ↦ g u.toList).symm
+
+/-- The congruence of `g` saturates a language exactly when two words with the same value under
+`g` are both in it or both outside it. -/
+theorem mem_languages_kerCon :
+    L ∈ (kerCon g hg).languages ↔ ∀ ⦃a b : List α⦄, g a = g b → (a ∈ L ↔ b ∈ L) :=
+  Con.mem_languages_iff_forall.trans
+    ⟨fun h _ _ e ↦ h (u := .ofList _) (v := .ofList _) e, fun h _ _ e ↦ h e⟩
+
+end FreeMonoid

@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Data.List.TakeDrop
 public import Mathlib.Data.Int.Notation
 public import Mathlib.Data.List.Infix
 public import Mathlib.Data.List.OfFn
@@ -316,14 +315,10 @@ private lemma getElem?_boundary_of_cons_none_infix {s : List α} {t : List (Opti
 /-- A marker before symbols pins them to the left edge. -/
 lemma prefix_of_cons_none_infix_boundary {s : List α} (hs : s ≠ [])
     (h : none :: s.map some <:+: boundary k y) : s <+: y := by
-  have key (i : ℕ) (hi : i < s.length) : y[i]? = some s[i] := by
-    have := getElem?_boundary_of_cons_none_infix (t := []) hs (by simpa using h) i (by simpa)
-    simp only [List.append_nil, List.getElem_map] at this
-    simpa using (of_getElem?_boundary_eq_some this).2
-  refine List.prefix_iff_eq_take.2 (List.ext_getElem? fun i ↦ ?_)
-  rcases lt_or_ge i s.length with hi | hi
-  · rw [List.getElem?_take_of_lt hi, key i hi, List.getElem?_eq_getElem hi]
-  · rw [List.getElem?_eq_none hi, List.getElem?_eq_none (by simp; omega)]
+  refine List.prefix_iff_getElem?.2 fun i hi ↦ ?_
+  have := getElem?_boundary_of_cons_none_infix (t := []) hs (by simpa using h) i (by simpa)
+  simp only [List.append_nil, List.getElem_map] at this
+  simpa using (of_getElem?_boundary_eq_some this).2
 
 /-- A marker after symbols pins them to the right edge. -/
 lemma suffix_of_concat_none_infix_boundary {s : List α} (hs : s ≠ [])
