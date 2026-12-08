@@ -38,8 +38,10 @@ uncertainty coefficient of the truth value given the number of individuals in th
   probability is uniform; the characterizations assume only that every point has positive
   probability.
 * The upward degree depends only on the probabilities of the quantifier and of its upward
-  closure. It is `0` exactly for the quantifiers true of the empty scope, and the downward degree
-  is `0` exactly for those true of the full scope, so a downward monotone quantifier has upward
+  closure. Among quantifiers of one probability it strictly decreases as the upward closure
+  grows, from `1` when the closure adds nothing.
+* The upward degree is `0` exactly for the quantifiers true of the empty scope, and the downward
+  degree is `0` exactly for those true of the full scope, so a downward monotone quantifier has upward
   degree `0`. A quantifier with constant truth value has both degrees `0`.
 * The values the paper prints for *between 3 and 5* and *an even number of* on a restrictor of
   ten are those of the learner's degree. The iterated-learning simulations are not formalized.
@@ -103,6 +105,15 @@ theorem mon_eq (hX : H[X ; μ] ≠ 0) :
       subset_upperClosure
   · exact entropy_mem (s := {ω | X ω}) .of_discrete
 
+/-- Of two properties with the same probability, the one whose upward closure is less probable
+has the higher upward degree. -/
+@[to_dual monDown_lt_monDown]
+theorem mon_lt_mon {X' : Ω → Prop} (hX : H[X ; μ] ≠ 0) (h : μ {ω | X ω} = μ {ω | X' ω})
+    (hlt : μ.real ↑(upperClosure {ω | X ω}) < μ.real ↑(upperClosure {ω | X' ω})) :
+    mon X' μ < mon X μ :=
+  uncertaintyCoeff_mem_mem_lt_of_subset (s := {ω | X ω}) (s' := {ω | X' ω}) .of_discrete
+    .of_discrete .of_discrete .of_discrete subset_upperClosure subset_upperClosure hX h hlt
+
 /-- A property that holds somewhere and fails somewhere has upward degree `1` exactly when it is
 upward monotone. -/
 theorem mon_eq_one_iff (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀ : ∃ ω, ¬ X ω) :
@@ -112,8 +123,6 @@ theorem mon_eq_one_iff (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀
     .of_discrete subset_upperClosure h₁ (Set.ne_univ_iff_exists_notMem _ |>.2 h₀)).trans
     ⟨fun h ↦ h ▸ (upperClosure _).upper, fun h ↦ h.upperClosure.symm⟩
 
-/-- A property that holds somewhere and fails somewhere has downward degree `1` exactly when it
-is downward monotone. -/
 theorem monDown_eq_one_iff (hμ : ∀ ω, μ {ω} ≠ 0) (h₁ : ∃ ω, X ω) (h₀ : ∃ ω, ¬ X ω) :
     monDown X μ = 1 ↔ Antitone X := by
   rw [← isLowerSet_setOfPred]
