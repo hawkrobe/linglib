@@ -17,7 +17,8 @@ to objects the first two conditions are exact as well: it is summative iff cumul
 over from every object predicate, and it maps to subobjects iff quantization does. A summative
 relation carries quantization over from every object predicate exactly when the participants of a
 proper part of an event are proper parts of its participants, whether or not an event has one
-participant.
+participant, and any relation carries cumulativity over exactly when the sum of two events has one
+of their participants, or the sum of the two, as a participant.
 
 Along a thematic function the verb phrase is the preimage of the object predicate. A function that
 preserves sums makes *drink milk* cumulative, and an injective one makes *drink two liters of milk*
@@ -161,6 +162,20 @@ variable [SemilatticeSup α] [SemilatticeSup β]
 
 /-- A summative relation carries cumulativity from the object to the verb phrase. -/
 theorem vp_cum (hθ : SUM θ) (hObj : CUM OBJ) : CUM (VP θ OBJ) := SupClosed.relImage hθ hObj
+
+/-- Cumulativity carries over to the verb phrase from every object predicate iff the sum of two
+events has as a participant one of their participants or the sum of the two. -/
+theorem forall_cum_vp_iff :
+    (∀ OBJ : Set α, CUM OBJ → CUM (VP θ OBJ)) ↔
+      ∀ ⦃x y e e'⦄, x ~[θ] e → y ~[θ] e' →
+        x ~[θ] (e ⊔ e') ∨ y ~[θ] (e ⊔ e') ∨ (x ⊔ y) ~[θ] (e ⊔ e') := by
+  refine ⟨fun h x y e e' hx hy ↦ ?_, fun h OBJ hO e ⟨x, hx, hθx⟩ e' ⟨y, hy, hθy⟩ ↦ ?_⟩
+  · have hc : CUM ({x, y, x ⊔ y} : Set α) := by
+      rintro a (rfl | rfl | rfl) b (rfl | rfl | rfl) <;> simp [sup_comm]
+    obtain ⟨z, rfl | rfl | rfl, hz⟩ := h _ hc ⟨x, .inl rfl, hx⟩ ⟨y, .inr (.inl rfl), hy⟩
+    exacts [.inl hz, .inr (.inl hz), .inr (.inr hz)]
+  · obtain h | h | h := h hθx hθy
+    exacts [⟨x, hx, h⟩, ⟨y, hy, h⟩, ⟨x ⊔ y, hO hx hy, h⟩]
 
 /-- For a relation with unique participants that maps to objects, summativity is exactly what
 carries cumulativity from every object predicate to the verb phrase. -/
