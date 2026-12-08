@@ -5,6 +5,7 @@ public import Linglib.Data.UD.UPOS
 public import Linglib.Data.UD.Features
 public import Linglib.Languages.English.Nouns
 public import Linglib.Morphology.Inflection.Paradigm.Morphome
+public import Linglib.Morphology.Word.Agree
 public import Linglib.Morphology.Word.Features
 public import Linglib.Semantics.Modality.Typology
 public import Linglib.Syntax.Agreement.Target
@@ -78,10 +79,8 @@ open Function
 
 namespace English.Auxiliaries
 
-/-- The features of a finite form in a tense, with the person and the number it fixes. -/
-def finite (tense : UD.Tense) (person : Option Person := none) (number : Option Number := none) :
-    Features :=
-  Features.of (person := person) (number := number) (verbForm := some .Fin) (tense := some tense)
+/-- The features of a finite form in a tense. -/
+def finite (tense : UD.Tense) : Features := Features.of (verbForm := some .Fin) (tense := some tense)
 
 /-! ### Agreement
 
@@ -182,17 +181,13 @@ theorem not_factorsThrough_bePresent_havePresent :
 theorem factorsThrough_bePreterite_bePresent : FactorsThrough bePreterite.form bePresent.form :=
   factorsThrough_ofForm (f := bePresentForm) (g := bePreteriteForm) (by decide)
 
-/-- The value of `g` at a cell, if every cell with the same form has it. -/
-def shared {α : Type*} [DecidableEq α] (f : Person → Nouns.numberSystem → String)
-    (g : Person → Nouns.numberSystem → α) (p : Person) (n : Nouns.numberSystem) : Option α :=
-  if ∀ c ∈ Morphology.formCells (uncurry f) (f p n), g c.1 c.2 = g p n then some (g p n) else none
-
 /-- The entry of the form of a cell in a tense, with the person and the number that every cell
 with that form shares. -/
 def ofCell (f : Person → Nouns.numberSystem → String) (tense : UD.Tense) (p : Person)
     (n : Nouns.numberSystem) : Auxiliary where
   form := f p n
-  features := finite tense (shared f (fun q _ ↦ q) p n) (shared f (fun _ m ↦ m.1) p n)
+  features := (finite tense).withAgreement
+    (Morphology.fibreInf (uncurry f) (fun c ↦ .personNumber c.1 c.2) (p, n))
 
 /-! ### Modals
 

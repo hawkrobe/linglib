@@ -22,7 +22,8 @@ dimensions in which the form of one element may covary with another, person, num
 case and definiteness, clusivity being a feature of the person dimension, and the first three
 dimensions are the φ-features. Bundles are ordered by extension, the order of partial values at
 each feature, so that the wholly unspecified bundle is least and a first person form with no
-clusivity is less specific than an inclusive or an exclusive one. Two bundles are compatible
+clusivity is less specific than an inclusive or an exclusive one. Two bundles have a meet, the
+bundle of the values on which they agree. Two bundles are compatible
 when no feature has a different value in each. The index of a bundle is its restriction to the
 features of the φ-dimensions, and two elements agree in φ-features when the indices of their
 bundles are compatible.
@@ -39,6 +40,7 @@ bundles are compatible.
 ## Main results
 
 * `Features.le_iff`: one bundle extends another when it has every value the other has.
+* `Features.inf_apply`: the meet of two bundles has the values on which they agree.
 * `Features.compat_iff`: two bundles are compatible when they differ at no feature both value.
 
 ## Implementation notes
@@ -140,6 +142,22 @@ instance : OrderBot Features where
   bot_le _ := le_iff.2 fun _ _ h ↦ nomatch h
 
 @[simp] theorem bot_apply (f : Feature) : (⊥ : Features) f = none := rfl
+
+/-- The meet of two bundles has the values on which they agree. -/
+instance : SemilatticeInf Features where
+  inf x y := fun f ↦ if x f = y f then x f else none
+  inf_le_left x y := le_iff.2 fun f a h ↦ by
+    change (if x f = y f then x f else none) = some a at h
+    split at h <;> simp_all
+  inf_le_right x y := le_iff.2 fun f a h ↦ by
+    change (if x f = y f then x f else none) = some a at h
+    split at h <;> simp_all
+  le_inf x y z hxy hxz := le_iff.2 fun f a h ↦
+    show (if y f = z f then y f else none) = some a by
+      simp [le_iff.1 hxy f a h, le_iff.1 hxz f a h]
+
+theorem inf_apply (x y : Features) (f : Feature) :
+    (x ⊓ y) f = if x f = y f then x f else none := rfl
 
 instance (x : Features) (f : Feature) : Decidable (x.toPart f).Dom := Part.ofOptionDecidable _
 
