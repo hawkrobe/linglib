@@ -96,12 +96,12 @@ def periphrasis (c : Cell) : Tense.Periphrasis TenseVerb where
     | .lexical v, .infinitive => some (v.realize .base)
     | .lexical v, .pastParticiple => some (v.realize .pastParticiple)
     | .lexical v, .presentParticiple => some (v.realize .presentParticiple)
-    | .have, .infinitive => some "have"
-    | .have, .presentParticiple => some "having"
+    | .have, .infinitive => some havePlain.form
+    | .have, .presentParticiple => some having.form
     | .have, .pastParticiple => none
-    | .be, .infinitive => some "be"
-    | .be, .presentParticiple => some "being"
-    | .be, .pastParticiple => some "been"
+    | .be, .infinitive => some Auxiliaries.be.form
+    | .be, .presentParticiple => some being.form
+    | .be, .pastParticiple => some been.form
   auxiliary u n :=
     [TenseVerb.have, .be].find? fun a ↦ a.complementForm = some n ∧ a.position < u.position
 
