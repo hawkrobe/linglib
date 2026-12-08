@@ -7,31 +7,34 @@ public import Linglib.Semantics.Possession.Quantifier
 
 The genitive *'s* takes a possessor noun phrase and a relational noun: *a girl's teacher* holds
 of `P` if some girl has exactly one teacher, who is `P`, so the genitive carries an implicit
-definite inside the scope of the possessor. A sortal head noun is first made relational by a
-meaning shift, which conjoins it with a relation: with one of its qualia, for the part-whole and
-agentive interpretations; with a relation of control, whose controller is animate; or with a
-relation supplied by the context, for a pragmatic interpretation. Each shift is the relationalizer
-at one of these relations.
+definite inside the scope of the possessor. Placing the definite outside that scope gives the same
+truth conditions for every relation exactly when the possessor is an individual or holds of no
+set.
 
-The lexical interpretations of a genitive are those its head noun provides: the inherent relation
-of a relational noun, and for a sortal noun the control relation together with a shift for each
-quale it has. An artifact noun such as *poem* therefore has two, agentive and control. *Favourite*
-maps a relation to a relation, and takes the inherent relation of a relational noun or the telic
-shift of a sortal one, so *Mary's favourite movie* has a lexical interpretation different from
-both of those of *Mary's movie*, and *Anne's favourite sky* has none.
+A sortal head noun is first made relational by a meaning shift, which conjoins it with a
+relation: one of its qualia, for the part-whole and agentive interpretations and for *favourite*;
+a relation of control; or a relation of the context, for a pragmatic interpretation. Each shift
+is the relationalizer at that relation. A possessor that fails the selectional restriction of the
+relation has no such interpretation. Because of the definite, weakening the relation can lose the
+referent: a shifted genitive keeps its referent under a weaker relation iff the possessor stands
+in the weaker relation to no further item of the head noun.
+
+*Favourite* maps a relation to a relation, and under an asymmetric preference at most one thing
+is someone's favourite.
 
 ## Implementation notes
 
-A quale `q y x` takes the related entity first: `y` is the whole, the maker or the user of `x`.
+A relation `R y x` takes the possessor first, so that `sister' y x` reads *x is a sister of y*.
 The paper writes the agentive and telic qualia with the arguments in the other order and
-considers the uniform order in a footnote; with it every shift is the relationalizer. A noun with
-a relational and a sortal use is two entries. Relations are indexed by a state `S` so that
-*favourite* can compare the states of affairs `R y z` and `R y x`. Sort restrictions other than
-the animacy of a controller are hypotheses on the relations.
+considers the uniform order in a footnote; with it every shift is `Possession.π`, and the shifts
+have no definitions of their own here. Relations are indexed by a state `S` so that *favourite*
+can compare the states of affairs `R y z` and `R y x`.
 
 ## TODO
 
-* Postnominal and predicative genitives are outside the paper's analysis.
+* The lexical entries with their qualia, the choice of shifts open to the genitive and to
+  *favourite*, and the table of lexical interpretations by head noun and possessor are not
+  formalized.
 * The shifts on a noun with a complement, *a girl's report on Clinton*, are not formalized.
 * The examples are recorded in `Data/Examples/ViknerJensen2002.json` and not yet read here.
 
@@ -59,104 +62,51 @@ def clitic (Q : Quantifier E) (R : E → E → S → Prop) (s : S) : Quantifier 
 
 -- (16)
 theorem clitic_apply (Q : Quantifier E) (R : E → E → S → Prop) (s : S) (P : Set E) :
-    clitic Q R s P ↔ Q {u | ∃ x, (∀ y, R u y s ↔ y = x) ∧ x ∈ P} := by
-  simp only [clitic, PossNP, the, π_apply, Set.univ_inter]
-  refine iff_of_eq (congrArg Q (Set.ext fun a ↦ and_iff_right_of_imp ?_))
-  rintro ⟨x, hx, -⟩
-  exact ⟨x, trivial, (hx x).2 rfl⟩
+    clitic Q R s P ↔ Q {u | ∃ x, (∀ y, R u y s ↔ y = x) ∧ x ∈ P} :=
+  possNP_the_univ
 
-theorem not_clitic_individual {a : E} {R : E → E → S → Prop} {s : S} (h : ∀ x, ¬ R a x s)
-    (P : Set E) : ¬ clitic (individual a) R s P := by
-  rw [clitic_apply]
-  rintro ⟨x, hx, -⟩
-  exact h x ((hx x).2 rfl)
+theorem clitic_π (Q : Quantifier E) (W : E → S → Prop) (R : E → E → S → Prop) (s : S) :
+    clitic Q (π W R) s = PossNP Q the (fun u x ↦ R u x s) {x | W x s} :=
+  funext fun _ ↦ congrArg Q <| Set.ext fun _ ↦ and_congr
+    ⟨fun ⟨y, _, hy⟩ ↦ ⟨y, hy⟩, fun ⟨y, hy⟩ ↦ ⟨y, trivial, hy⟩⟩
+    (exists_congr fun _ ↦ and_congr_left' <| forall_congr' fun _ ↦
+      iff_congr (and_iff_right trivial) .rfl)
 
 /-- (13): the definite applied outside the genitive phrase, with scope over the possessor. -/
 def wideDefinite (Q : Quantifier E) (R : E → E → S → Prop) (s : S) : Quantifier E :=
   the {y | Q {u | R u y s}}
 
-/-- (11b): with a quantified possessor the definite inside the scope of the possessor and the
-definite outside it differ. -/
-theorem exists_clitic_ne_wideDefinite :
-    ∃ (Q : Quantifier (Fin 4)) (R : Fin 4 → Fin 4 → Unit → Prop) (P : Set (Fin 4)),
-      clitic Q R () P ∧ ¬ wideDefinite Q R () P :=
-  ⟨every {x | x < 2}, fun u y _ ↦ u = 0 ∧ y = 2 ∨ u = 1 ∧ y = 3, Set.univ,
-    by rw [clitic_apply]; decide,
-    by unfold wideDefinite the; decide⟩
+/-- The definite inside the scope of the possessor and the definite outside it agree for every
+relation iff the possessor is an individual or holds of no set. -/
+theorem clitic_iff_wideDefinite_iff {Q : Quantifier E} (s : S) :
+    (∀ (R : E → E → S → Prop) P, clitic Q R s P ↔ wideDefinite Q R s P) ↔
+      (∀ P, ¬ Q P) ∨ ∃ a, Q = individual a := by
+  rw [← possNP_the_univ_iff_the_iff]
+  exact ⟨fun h R P ↦ h (fun u x _ ↦ R u x) P, fun h R P ↦ h (fun u x ↦ R u x s) P⟩
 
-/-! ### Lexical entries and meaning shifts -/
+/-! ### Meaning shifts -/
 
-/-- (8): the qualia roles. -/
-inductive Quale where
-  | constitutive
-  | formal
-  | telic
-  | agentive
-  deriving DecidableEq, Repr
+/-- A possessor that fails the selectional restriction of a relation has no interpretation by it,
+as an inanimate possessor has no control interpretation in *the car's cake*. -/
+theorem not_clitic_individual {R : E → E → S → Prop} {sel : E → S → Prop}
+    (hR : ∀ y x s, R y x s → sel y s) {a : E} {s : S} (ha : ¬ sel a s) (P : Set E) :
+    ¬ clitic (individual a) R s P := by
+  rw [clitic_apply]
+  rintro ⟨x, hx, -⟩
+  exact ha (hR _ _ _ ((hx x).2 rfl))
 
-/-- The argument structure of a lexical entry (9): a property, or a relation with the possessor
-first, so that `sister' y x` reads *x is a sister of y*. -/
-inductive ArgStructure (E S : Type*)
-  | sortal (W : E → S → Prop)
-  | relational (R : E → E → S → Prop)
+/-- A shifted genitive keeps its referent under a weaker relation iff the possessor stands in the
+weaker relation to no further item of the head noun. With a relation of the context for `R` and
+the relation *related-to* of (36) for `R'`, this is when the two treatments of pragmatic
+interpretations agree. -/
+theorem clitic_individual_π_iff_of_imp {W : E → S → Prop} {R R' : E → E → S → Prop} {a : E}
+    {s : S} {P : Set E} (hR : ∀ x, R a x s → R' a x s)
+    (h : clitic (individual a) (π W R) s P) :
+    clitic (individual a) (π W R') s P ↔ ∀ x, W x s → R' a x s → R a x s := by
+  rw [clitic_π] at h ⊢
+  exact possNP_individual_the_iff_of_imp hR h
 
-/-- A lexical entry (9): an argument structure and its qualia, which are partial. -/
-structure Entry (E S : Type*) where
-  /-- The argument structure of the entry. -/
-  arg : ArgStructure E S
-  /-- The relation in each qualia role, where the entry has one. -/
-  quale : Quale → Option (E → E → S → Prop)
-
-/-- The lexical interpretations of the genitive relation. -/
-inductive Interpretation where
-  /-- The relation of a relational head noun, as in *the girl's teacher*. -/
-  | inherent
-  /-- Whole and part, as in *the girl's nose*. -/
-  | partWhole
-  /-- Maker and thing made, as in *the girl's poem*. -/
-  | agentive
-  /-- Control by an animate possessor, as in *the girl's car*. -/
-  | control
-  deriving DecidableEq, Repr
-
-namespace Entry
-
-variable (σ : Entry E S)
-
-/-- The property of a sortal entry. -/
-def sortal : Option (E → S → Prop) :=
-  match σ.arg with
-  | .sortal W => some W
-  | .relational _ => none
-
-/-- The relation of a relational entry. -/
-def inherent : Option (E → E → S → Prop) :=
-  match σ.arg with
-  | .sortal _ => none
-  | .relational R => some R
-
-/-- The shift of a sortal entry by one of its qualia: *Co* (23), *Ag* (30) and *Te* (47). -/
-def shift (r : Quale) : Option (E → E → S → Prop) :=
-  σ.sortal.bind fun W ↦ (σ.quale r).map (π W)
-
-/-- The shift of a sortal entry by a given relation: *Ctr* (33) at the control relation and
-*Prag* (36) at a relation of the context. -/
-def shiftWith (R : E → E → S → Prop) : Option (E → E → S → Prop) :=
-  σ.sortal.map (π · R)
-
-/-- The relational noun an entry provides for each lexical interpretation, by rules (55e) and
-(55f). -/
-def genitive (ctrl : E → E → S → Prop) : Interpretation → Option (E → E → S → Prop)
-  | .inherent => σ.inherent
-  | .partWhole => σ.shift .constitutive
-  | .agentive => σ.shift .agentive
-  | .control => σ.shiftWith ctrl
-
-/-- The lexical interpretations an entry admits. -/
-def lexical (ctrl : E → E → S → Prop) : Set Interpretation :=
-  {t | (σ.genitive ctrl t).isSome}
-
-end Entry
+/-! ### *Favourite* -/
 
 /-- (43): `x` is `y`'s favourite `R` if `x` is an `R` of `y` and `y` prefers this to any other `R`
 of theirs being so, where `prefer T T' y` says that `y` prefers `T'` to `T`. -/
@@ -164,81 +114,18 @@ def favourite (prefer : (S → Prop) → (S → Prop) → E → S → Prop) (R :
     E → E → S → Prop :=
   fun y x s ↦ R y x s ∧ ∀ z, R y z s ∧ z ≠ x → prefer (R y z) (R y x) y s
 
-/-- The relations *favourite N* has on a lexical interpretation, by rules (55d) to (55f):
-*favourite* applied to the relation of a relational entry or to the telic shift of a sortal
-one. -/
-def Entry.favourites (σ : Entry E S) (prefer : (S → Prop) → (S → Prop) → E → S → Prop) :
-    Set (E → E → S → Prop) :=
-  {F | ∃ R, (σ.inherent = some R ∨ σ.shift .telic = some R) ∧ F = favourite prefer R}
+variable {prefer : (S → Prop) → (S → Prop) → E → S → Prop}
 
-/-! ### Predictions -/
+-- (49)
+theorem favourite_π (W : E → S → Prop) (T : E → E → S → Prop) (y x : E) (s : S) :
+    favourite prefer (π W T) y x s ↔ (W x s ∧ T y x s) ∧
+      ∀ z, (W z s ∧ T y z s) ∧ z ≠ x → prefer (π W T y z) (π W T y x) y s :=
+  Iff.rfl
 
-variable {ctrl : E → E → S → Prop} {prefer : (S → Prop) → (S → Prop) → E → S → Prop}
-
-/-- A relational noun such as *sister* or *teacher* (9), with its telic quale if it has one. -/
-def relationalNoun (R : E → E → S → Prop) (telic : Option (E → E → S → Prop)) : Entry E S :=
-  ⟨.relational R, fun r ↦ match r with
-    | .telic => telic
-    | _ => none⟩
-
-/-- An artifact noun such as *poem* or *car* (9): sortal, with a telic and an agentive quale. -/
-def artifact (W : E → S → Prop) (use make : E → E → S → Prop) : Entry E S :=
-  ⟨.sortal W, fun r ↦ match r with
-    | .telic => some use
-    | .agentive => some make
-    | _ => none⟩
-
-/-- A sortal noun with no qualia, such as *sky*. -/
-def plain (W : E → S → Prop) : Entry E S := ⟨.sortal W, fun _ ↦ none⟩
-
-variable (R : E → E → S → Prop) (telic : Option (E → E → S → Prop)) (W : E → S → Prop)
-  (use make : E → E → S → Prop)
-
-theorem lexical_relationalNoun : (relationalNoun R telic).lexical ctrl = {.inherent} := by
-  ext t
-  cases t <;> simp [Entry.lexical, Entry.genitive, Entry.shift, Entry.shiftWith, Entry.sortal,
-    Entry.inherent, relationalNoun]
-
-/-- A genitive whose head is an artifact noun has two lexical interpretations, agentive and
-control. -/
-theorem lexical_artifact : (artifact W use make).lexical ctrl = {.agentive, .control} := by
-  ext t
-  cases t <;> simp [Entry.lexical, Entry.genitive, Entry.shift, Entry.shiftWith, Entry.sortal,
-    Entry.inherent, artifact]
-
-theorem lexical_plain : (plain W).lexical ctrl = {.control} := by
-  ext t
-  cases t <;> simp [Entry.lexical, Entry.genitive, Entry.shift, Entry.shiftWith, Entry.sortal,
-    Entry.inherent, plain]
-
-/-- An inanimate possessor has no control interpretation, as in *the car's cake*. -/
-theorem not_clitic_control {animate : E → S → Prop}
-    (hctrl : ∀ y x s, ctrl y x s → animate y s) {a : E} {s : S} (ha : ¬ animate a s)
-    (P : Set E) : ¬ clitic (individual a) (π W ctrl) s P :=
-  not_clitic_individual (fun _ h ↦ ha (hctrl _ _ _ h.2)) P
-
--- footnote 21
-theorem favourite_subsingleton {y : E} {s : S}
+/-- Under an asymmetric preference at most one thing is someone's favourite. -/
+theorem favourite_subsingleton {R : E → E → S → Prop} {y : E} {s : S}
     (h : ∀ T T', prefer T T' y s → ¬ prefer T' T y s) :
     {x | favourite prefer R y x s}.Subsingleton :=
   fun x hx x' hx' ↦ by_contra fun hne ↦ h _ _ (hx.2 x' ⟨hx'.1, Ne.symm hne⟩) (hx'.2 x ⟨hx.1, hne⟩)
-
-theorem favourites_relationalNoun :
-    (relationalNoun R none).favourites prefer = {favourite prefer R} := by
-  ext F
-  simp [Entry.favourites, Entry.inherent, Entry.shift, Entry.sortal, relationalNoun]
-
-/-- *Favourite* with an artifact noun has one lexical interpretation, by the telic quale, where
-the genitive alone has the agentive and control ones. -/
-theorem favourites_artifact :
-    (artifact W use make).favourites prefer = {favourite prefer (π W use)} := by
-  ext F
-  simp [Entry.favourites, Entry.inherent, Entry.shift, Entry.sortal, artifact, eq_comm]
-
-/-- *Favourite* with a sortal noun that has no telic quale has no lexical interpretation, as in
-*Anne's favourite sky*. -/
-theorem favourites_plain : (plain W).favourites prefer = ∅ := by
-  ext F
-  simp [Entry.favourites, Entry.inherent, Entry.shift, Entry.sortal, plain]
 
 end ViknerJensen2002

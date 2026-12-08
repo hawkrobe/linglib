@@ -7,9 +7,11 @@ public import Mathlib.Order.CompleteBooleanAlgebra
 # Relational nouns and the relationalizer
 
 A relational noun such as *sister* denotes a family `R : ι → α` of properties indexed by
-possessors, and a sortal noun such as *cloud* denotes a single property `P : α`. This file
-defines the relationalizer `π`, which makes a sortal noun relational by conjoining it with a
-possession relation, and the possessors `dom` of a noun under a relation.
+possessors, and a sortal noun such as *cloud* denotes a single property `P : α`. A sortal noun
+gives the constant family, and a relational noun gives the property `⨆ x, R x` of standing in the
+relation to some possessor. The second map is left adjoint to the first. This file defines the
+relationalizer `π`, the meet of the constant family at a sortal noun with a possession relation,
+and the possessors `dom` of a noun under a relation.
 
 ## Main definitions
 
@@ -18,6 +20,10 @@ possession relation, and the possessors `dom` of a noun under a relation.
 
 ## Main statements
 
+* `Possession.gc_iSup_const`: `⨆ x, R x ≤ P ↔ R ≤ Function.const ι P`.
+* `Possession.π_mono`: the relationalizer is monotone in the noun and in the relation.
+* `Possession.π_iSup`: relationalizing by a join of relations is the join of the
+  relationalizations.
 * `Possession.π_iSup_self`: relationalizing `⨆ x, R x` by `R` gives back `R`.
 * `Possession.iSup_π`: `⨆ x, π P R x = P ⊓ ⨆ x, R x`.
 
@@ -58,6 +64,28 @@ theorem π_apply₂ {σ : Type*} (P : σ → κ → Prop) (R : ι → σ → κ 
 @[simp] theorem π_top [SemilatticeInf α] [OrderTop α] (R : ι → α) : π ⊤ R = R :=
   funext fun _ ↦ top_inf_eq _
 
+theorem π_eq_const_inf [Min α] (P : α) (R : ι → α) : π P R = Function.const ι P ⊓ R := rfl
+
+/-- The property of standing in a relation to some possessor is below `P` iff the relation is
+below the constant family at `P`. -/
+theorem gc_iSup_const [CompleteLattice α] :
+    GaloisConnection (fun R : ι → α ↦ ⨆ x, R x) (Function.const ι) :=
+  fun _ _ ↦ iSup_le_iff
+
+@[gcongr]
+theorem π_mono [SemilatticeInf α] {P P' : α} {R R' : ι → α} (hP : P ≤ P') (hR : R ≤ R') :
+    π P R ≤ π P' R' :=
+  fun x ↦ inf_le_inf hP (hR x)
+
+theorem π_le [SemilatticeInf α] (P : α) (R : ι → α) : π P R ≤ R := fun _ ↦ inf_le_right
+
+theorem π_sup [DistribLattice α] (P : α) (R R' : ι → α) : π P (R ⊔ R') = π P R ⊔ π P R' :=
+  funext fun _ ↦ inf_sup_left ..
+
+theorem π_iSup [Order.Frame α] {κ : Sort*} (P : α) (R : κ → ι → α) :
+    π P (⨆ k, R k) = ⨆ k, π P (R k) :=
+  funext fun x ↦ by simp only [π, iSup_apply, inf_iSup_eq]
+
 theorem iSup_π [Order.Frame α] (P : α) (R : ι → α) : ⨆ x, π P R x = P ⊓ ⨆ x, R x :=
   (inf_iSup_eq P R).symm
 
@@ -80,6 +108,10 @@ def dom (P : κ → Prop) (R : ι → κ → Prop) (x : ι) : Prop := ∃ y, P y
 instance [Fintype κ] {P : κ → Prop} {R : ι → κ → Prop} [DecidablePred P]
     [∀ x, DecidablePred (R x)] : DecidablePred (dom P R) :=
   fun x ↦ inferInstanceAs (Decidable (∃ y, P y ∧ R x y))
+
+theorem dom_iff_exists_π (P : κ → Prop) (R : ι → κ → Prop) (x : ι) :
+    dom P R x ↔ ∃ y, π P R x y :=
+  Iff.rfl
 
 theorem dom_iSup_self (R : ι → κ → Prop) (x : ι) : dom (⨆ x, R x) R x ↔ ∃ y, R x y :=
   iff_of_eq (congrArg (fun S : ι → κ → Prop ↦ ∃ y, S x y) (π_iSup_self R))
