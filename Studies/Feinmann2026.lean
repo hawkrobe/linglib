@@ -2,27 +2,37 @@ module
 
 public import Linglib.Data.Examples.Feinmann2026
 public import Linglib.Core.Probability.WeightOfEvidence
+public import Linglib.Logic.Propositional.Basic
 public import Linglib.Semantics.Questions.Inquisitive.OfPartition
 public import Linglib.Semantics.Questions.Inquisitive.Answerhood
-public import Linglib.Semantics.Questions.Partition.Answer
+public import Studies.GroenendijkStokhof1984
 
 /-!
-# Feinmann (2026): A Note on Relevance
+# Feinmann (2026): A note on relevance
 
 [feinmann-2026] argues that relevance to a question under discussion is not informativity about
-it. Standard QUD relevance, (D-I), is the partial answerhood of [groenendijk-stokhof-1984]: a
-sentence rules out a cell that the context set leaves open (`standardRelevant_iff`).
-Probabilistic QUD relevance, (D-II), after [buring-2003], asks only that the sentence shift the
-probability of a cell, which is to say that it is not independent of the cells
-(`probabilisticRelevant_iff_not_indepSets`), and it is the weaker notion
-(`StandardRelevant.probabilisticRelevant`). A report and a contrary report of equal strength
-cancel, so a conjunction of two relevant sentences can leave every cell's probability where it
-was (`not_probabilisticRelevant_inter`), as [keynes-1921] held against the relevance that
-[carnap-1950] later adopted; the conjunction is then exactly as irrelevant as a sentence about
-something else, though only the latter is judged irrelevant, (3) and (4). The accommodation
-constraint (D-III) does not repair this: it is met by the common refinement of the sentence's
-polar question with that of any relevant sentence (`accommodable_polar_inf_polar`), the pattern
-of the paper's (11). Subject matters, (D-IV), give topical congruence, (D-V) and (D-VI).
+it. Standard QUD relevance, (D-I), counts a sentence relevant when it is consistent with the
+context set and rules out a cell of the QUD. It is the partial answerhood of
+[groenendijk-stokhof-1984], whose update of information with an inconsistent sentence supplies
+the consistency clause. Probabilistic QUD relevance, (D-II), after [buring-2003], asks only that
+conditioning the prior on the sentence shift the probability of some cell, that is, that the
+sentence not be independent of the cells. It is the weaker notion under a prior that rules out
+exactly what the context set excludes.
+
+Two sentences that are independent given each answer and shift the odds of a polar question in
+opposite directions with equal strength have a conjunction that shifts nothing, as [keynes-1921]
+held against the relevance that [carnap-1950] later adopted. In a model of the paper's (3) and
+(4), the opposite and the conflicting reports of Mary's parents give each cell of *Is Mary coming
+to the party?* its prior probability, as the sentence about Bezos does, though only the reports
+are judged relevant. No account on which relevance is a function of the probabilities that a
+sentence gives the cells fits these judgments.
+
+The accommodation constraint (D-III) does not separate them: the common refinement of a
+sentence's polar question with that of any relevant sentence meets it, the pattern of the paper's
+(11). The subject matter of a sentence, (D-IV), determines its truth conditions, so a sentence
+topically congruent with the QUD in the sense of (D-V) that the context set neither excludes nor
+entails is already standardly relevant; on a polar QUD the parthood version of (D-V) agrees with
+(D-V) whenever the subject matter is not trivial.
 
 ## Implementation notes
 
@@ -30,17 +40,23 @@ A QUD is a `Setoid` on all worlds and the context set a set of worlds, so the ce
 (D-I), a partition of the context set, are the traces on the context set of the cells compatible
 with it. The prior of (D-II) is a measure, and the positive probability that (D-II) requires of
 the sentence is what separates failure of independence from a shifted conditional probability,
-mathlib's conditional on a null event being zero. The worked model of (3) and (4) gives each
-parent's report a reliability of two thirds through an independent three-valued coordinate, and
-its opposite and conflicting reports are irrelevant by the cancellation theorem, whose hypotheses
-the model satisfies. Constituent clauses in (D-VI) are those of the Boolean language of (D-IV);
-the clauses embedded under *told me* and *on the assumption that* in (19) and (23), which the
-paper leaves to a broader conception of subject matter, are not represented. The examples are the
-rows of `Data.Examples.Feinmann2026`.
+mathlib's conditional on a null event being zero. (D-III) is stated as its two conditions on the
+accommodated QUD; that it applies to a sentence irrelevant to the overt QUD is left to the
+statements that use it.
+
+The worked model gives each parent's report a reliability of two thirds through an independent
+three-valued coordinate, and the father's report stands in for the sentence about Mary's exam in
+(11). The sentences of (D-IV) are propositional formulas over conjunction and disjunction, their
+truth conditions their values in sets of worlds and their subject matters their values in
+setoids; constituent clauses are subformulas. The clauses embedded under *told me* and *on the
+assumption that* in (19) and (23), which the paper leaves to a broader conception of subject
+matter, are not represented.
 
 ## TODO
 
-* The strategy-of-inquiry and ignorance-inference responses of sections 3.2 and 3.3.
+* The strategy-of-inquiry and ignorance-inference responses of sections 3.2 and 3.3, among them
+  that learning which parent is the more reliable makes the opposite reports of (12) relevant and
+  leaves the conflicting reports of (13) irrelevant.
 * Subject matters of embedded clauses, which (D-VI) needs for (19), (22) and (23).
 
 ## References
@@ -51,15 +67,14 @@ rows of `Data.Examples.Feinmann2026`.
 * [buring-2003]
 * [carnap-1950]
 * [keynes-1921]
-* [merin-1999-relevance]
 * [beddor-goldstein-2023]
+* [lewis-1988b]
 -/
 
 @[expose] public section
 
-open Inquisitive
-
-open MeasureTheory ProbabilityTheory Setoid
+open Inquisitive MeasureTheory ProbabilityTheory Setoid
+open Propositional (Formula Junction Interpretation)
 open scoped ENNReal
 
 namespace Feinmann2026
@@ -77,8 +92,6 @@ conditions are disjoint from some cell of the partition that the QUD makes on th
 def StandardRelevant (Q : Setoid W) (c φ : Set W) : Prop :=
   (φ ∩ c).Nonempty ∧ ∃ q ∈ Q.compatible c, Disjoint (q ∩ c) φ
 
--- Standard QUD relevance is giving a partial answer in the sense of Groenendijk and Stokhof:
--- the context set updated with the sentence is consistent and closer to an answer.
 theorem standardRelevant_iff :
     StandardRelevant Q c φ ↔ (c ∩ φ).Nonempty ∧ Q.CloserToAnswer (c ∩ φ) c := by
   rw [StandardRelevant, Set.inter_comm φ c, closerToAnswer_iff, and_iff_right Set.inter_subset_left]
@@ -89,12 +102,23 @@ theorem standardRelevant_iff :
     exact ⟨_, ⟨Q.mem_classes w, hc⟩,
       Set.disjoint_left.2 fun v ⟨hv, hvc⟩ hvφ ↦ h ⟨v, hv, hvc, hvφ⟩⟩
 
+-- (D-I) is the partial answerhood of [groenendijk-stokhof-1984], as the paper says on p. 2:
+-- updating beliefs with the sentence brings them closer to an answer. Their update leaves beliefs
+-- unchanged by an inconsistent sentence, which supplies the consistency clause of note 3.
+theorem givesPartialAnswer_iff {i : W} (S : GroenendijkStokhof1984.InformationSets i) :
+    S.GivesPartialAnswer φ Q ↔ StandardRelevant Q S.doxastic φ := by
+  rw [standardRelevant_iff, GroenendijkStokhof1984.InformationSets.GivesPartialAnswer]
+  by_cases hne : (S.doxastic ∩ φ).Nonempty
+  · rw [S.update_doxastic_of_nonempty hne, and_iff_right hne]
+  · rw [S.update_doxastic_of_not_nonempty hne, iff_false_intro hne, false_and, iff_false]
+    exact fun h ↦ h.2.ne rfl
+
 -- A standardly relevant sentence gives a partial answer in the sense of Roberts: on the
 -- context set it rules out an alternative of the question.
 theorem StandardRelevant.partiallyAnsweredBy (h : StandardRelevant Q c φ) :
-    (Inquisitive.Proposition.fromSetoid Q).PartiallyAnsweredBy (c ∩ φ) :=
+    (Proposition.fromSetoid Q).PartiallyAnsweredBy (c ∩ φ) :=
   let ⟨_, q, ⟨hq, _⟩, h⟩ := h
-  ⟨q, Inquisitive.Proposition.mem_alt_fromSetoid_of_mem_classes Q hq,
+  ⟨q, Proposition.mem_alt_fromSetoid_of_mem_classes Q hq,
     .inr fun _ hv hvq ↦ Set.disjoint_left.1 h ⟨hvq, hv.1⟩ hv.2⟩
 
 -- The two partial answers agree on a consistent sentence when the context set leaves every
@@ -104,7 +128,7 @@ theorem standardRelevant_iff_partiallyAnsweredBy [Nonempty W] (hne : (c ∩ φ).
     (hlive : ∀ w, (Q.cell w ∩ c).Nonempty) (hopen : ∀ w, ¬ c ⊆ Q.cell w) :
     StandardRelevant Q c φ ↔ (Proposition.fromSetoid Q).PartiallyAnsweredBy (c ∩ φ) := by
   refine ⟨StandardRelevant.partiallyAnsweredBy, fun ⟨p, hp, h⟩ ↦ ?_⟩
-  rw [Inquisitive.Proposition.alt_fromSetoid] at hp
+  rw [Proposition.alt_fromSetoid] at hp
   obtain ⟨u, rfl⟩ := hp
   refine standardRelevant_iff.2 ⟨hne, closerToAnswer_iff.2 ⟨Set.inter_subset_left, ?_⟩⟩
   rcases h with h | h
@@ -118,7 +142,7 @@ end Standard
 
 section Probabilistic
 
-variable [MeasurableSpace W] (μ : Measure W) {Q : Setoid W} {c φ ψ h : Set W}
+variable [MeasurableSpace W] (μ : Measure W) {Q : Setoid W} {c φ h : Set W}
 
 /-- Probabilistic QUD relevance (D-II): the prior does not rule the sentence out, and
 conditioning on it shifts the probability of some cell of the QUD. -/
@@ -135,18 +159,23 @@ theorem probabilisticRelevant_iff_exists_ne [IsFiniteMeasure μ] (hφ : Measurab
     exact exists_congr fun q ↦ and_congr_right fun _ ↦ not_congr
       (eq_comm.trans (cond_apply_eq_iff_measure_inter_eq_mul hφ h0 (measure_ne_top _ _)))
 
-/-- A sentence is probabilistically relevant exactly when it is not independent of the cells. -/
+-- A sentence is probabilistically relevant exactly when it is not independent of the cells.
 theorem probabilisticRelevant_iff_not_indepSets [IsFiniteMeasure μ] (hφ : MeasurableSet φ) :
     ProbabilisticRelevant μ Q φ ↔ ¬ IndepSets {φ} Q.classes μ := by
   rw [probabilisticRelevant_iff_exists_ne hφ, indepSets_singleton_left]
   simp only [not_forall, exists_prop]
 
+-- A possible sentence that is not relevant leaves each cell at its prior probability.
+theorem cond_eq_of_not_probabilisticRelevant (h : ¬ ProbabilisticRelevant μ Q φ)
+    (hcφ : μ φ ≠ 0) {q : Set W} (hq : q ∈ Q.classes) : μ[q | φ] = μ q :=
+  not_not.1 fun hne ↦ h ⟨hcφ, q, hq, Ne.symm hne⟩
+
 -- A sentence that the prior does not rule out is relevant when it excludes a cell that the
 -- prior does not rule out.
 theorem probabilisticRelevant_of_measure_inter_eq_zero [IsFiniteMeasure μ] (hφ : MeasurableSet φ)
-    {q : Set W} (hq : q ∈ Q.classes) (h0 : μ φ ≠ 0) (hq0 : μ q ≠ 0) (h : μ (φ ∩ q) = 0) :
+    {q : Set W} (hq : q ∈ Q.classes) (hcφ : μ φ ≠ 0) (hcq : μ q ≠ 0) (h : μ (φ ∩ q) = 0) :
     ProbabilisticRelevant μ Q φ :=
-  (probabilisticRelevant_iff_exists_ne hφ).2 ⟨q, hq, h ▸ (mul_ne_zero h0 hq0).symm⟩
+  (probabilisticRelevant_iff_exists_ne hφ).2 ⟨q, hq, h ▸ (mul_ne_zero hcφ hcq).symm⟩
 
 /-- Probabilistic QUD relevance is weaker than standard QUD relevance: a sentence that rules out
 a cell on the context set shifts that cell's probability under every prior that rules out
@@ -182,7 +211,7 @@ section Cancellation
 
 variable [MeasurableSpace W] {μ : Measure W} {H a b e : Set W}
 
--- Relevance to the polar question of a live issue is relevance to the issue in Merin's sense.
+-- Relevance to the polar question of a live issue is a nonzero weight of evidence for it.
 theorem probabilisticRelevant_polar_iff_weightOfEvidence_ne_zero [IsProbabilityMeasure μ]
     (hH : MeasurableSet H) (he : MeasurableSet e) (hcH : μ H ≠ 0) (hcH' : μ Hᶜ ≠ 0) :
     ProbabilisticRelevant μ (polar H) e ↔ weightOfEvidence μ H e ≠ 0 := by
@@ -250,11 +279,8 @@ abbrev conflictingReports : Set World :=
 /-- The prior on which all worlds are equally probable. -/
 noncomputable abbrev prior : Measure World := uniformOn Set.univ
 
-private theorem prior_maryComing_ne_zero : prior maryComing ≠ 0 :=
-  (uniformOn_ne_zero_iff Set.finite_univ).2 ⟨⟨true, 0, 0, true⟩, trivial, rfl⟩
-
-private theorem prior_maryComing_compl_ne_zero : prior maryComingᶜ ≠ 0 :=
-  (uniformOn_ne_zero_iff Set.finite_univ).2 ⟨⟨false, 0, 0, true⟩, trivial, by simp⟩
+private theorem prior_ne_zero {s : Set World} (w : World) (hw : w ∈ s) : prior s ≠ 0 :=
+  (uniformOn_ne_zero_iff Set.finite_univ).2 ⟨w, trivial, hw⟩
 
 private theorem relevant_iff {φ : Set World} :
     ProbabilisticRelevant prior (polar maryComing) φ ↔
@@ -286,9 +312,16 @@ theorem relevant_reports :
   simp only [relevant_iff, indepSet_uniformOn_iff, Set.univ_inter, Set.ncard_eq_toFinset_card']
   decide
 
-/-- Informativity does not separate the sentences of (3) and (4): the opposite reports of
-(3)B₁ and the conflicting reports of (4)B₁ cancel, and the sentence about Bezos is about
-something else, so all three leave the probability that Mary is coming where it was. -/
+-- (1)B₁ is relevant to whether Mary is coming: it rules out the cell where she is not.
+theorem relevant_maryComing : ProbabilisticRelevant prior (polar maryComing) maryComing :=
+  probabilisticRelevant_of_measure_inter_eq_zero .of_discrete
+    (mem_classes_polar_iff.2 ⟨⟨⟨false, 0, 0, true⟩, by simp⟩, .inr rfl⟩)
+    (prior_ne_zero ⟨true, 0, 0, true⟩ rfl) (prior_ne_zero ⟨false, 0, 0, true⟩ (by simp))
+    (by simp)
+
+-- The opposite reports of (3)B₁ and the conflicting reports of (4)B₁ cancel, and the sentence
+-- about Bezos is about something else, so all three leave the probability that Mary is coming
+-- where it was.
 theorem not_relevant :
     ¬ ProbabilisticRelevant prior (polar maryComing) oppositeReports ∧
       ¬ ProbabilisticRelevant prior (polar maryComing) conflictingReports ∧
@@ -297,15 +330,15 @@ theorem not_relevant :
   have hfin (s : Set World) : s.Finite := s.toFinite
   have opp : ¬ ProbabilisticRelevant prior (polar maryComing) oppositeReports :=
     not_probabilisticRelevant_inter .of_discrete .of_discrete .of_discrete
-        prior_maryComing_ne_zero prior_maryComing_compl_ne_zero indepSet_reports.1.1
-        indepSet_reports.1.2 <| by
+        (prior_ne_zero ⟨true, 0, 0, true⟩ rfl) (prior_ne_zero ⟨false, 0, 0, true⟩ (by simp))
+        indepSet_reports.1.1 indepSet_reports.1.2 <| by
       simp only [uniformOn_univ_cond, uniformOn_apply_of_finite (hfin _), h₁, h₂, h₅]
       exact mul_comm _ _
   have opp' : ¬ ProbabilisticRelevant prior (polar maryComing)
       (fatherSaysComingᶜ ∩ motherSaysComing) :=
     not_probabilisticRelevant_inter .of_discrete .of_discrete .of_discrete
-        prior_maryComing_ne_zero prior_maryComing_compl_ne_zero indepSet_reports.2.1
-        indepSet_reports.2.2 <| by
+        (prior_ne_zero ⟨true, 0, 0, true⟩ rfl) (prior_ne_zero ⟨false, 0, 0, true⟩ (by simp))
+        indepSet_reports.2.1 indepSet_reports.2.2 <| by
       simp only [uniformOn_univ_cond, uniformOn_apply_of_finite (hfin _), h₃, h₄, h₅]
       exact mul_comm _ _
   refine ⟨opp, ?_, ?_⟩
@@ -315,6 +348,45 @@ theorem not_relevant :
   · simp only [relevant_iff, not_not, indepSet_uniformOn_iff, Set.univ_inter,
       Set.ncard_eq_toFinset_card']
     decide
+
+/-- The proposition that the model gives the answer of each row it represents. -/
+def content : Examples.Example → Option (Set World)
+  | .ex_1B1 => some maryComing
+  | .ex_3B1 => some oppositeReports
+  | .ex_4B1 => some conflictingReports
+  | .ex_1B2 | .ex_2B2 | .ex_3B2 | .ex_4B2 | .ex_22B3 => some bezosHatesGates
+  | _ => none
+
+-- Probabilistic QUD relevance predicts the judgment of every row the model represents except
+-- (3)B₁ and (4)B₁.
+theorem probabilisticRelevant_iff_relevant_iff {x : Examples.Example} {s : Set World}
+    (hx : content x = some s) :
+    (ProbabilisticRelevant prior (polar maryComing) s ↔ x.relevant = some .yes) ↔
+      x ≠ .ex_3B1 ∧ x ≠ .ex_4B1 := by
+  obtain ⟨h₃, h₄, hb⟩ := not_relevant
+  cases x <;> simp only [content, reduceCtorEq, Option.some.injEq] at hx <;> subst hx <;>
+    simp [relevant_maryComing, h₃, h₄, hb, Examples.Example.relevant]
+
+/-- No function of the probabilities that a sentence gives the cells of the QUD predicts the
+judgments of the rows the model represents: (4)B₁ and (4)B₂ leave each cell at its prior
+probability, and only (4)B₁ is relevant. -/
+theorem not_exists_iff_relevant :
+    ¬ ∃ f : ((polar maryComing).classes → ℝ≥0∞) → Prop, ∀ x s, content x = some s →
+      (f ((polar maryComing).classes.domRestrict fun q ↦ prior[q | s]) ↔
+        x.relevant = some .yes) := by
+  rintro ⟨f, hf⟩
+  have e : (polar maryComing).classes.domRestrict (fun q ↦ prior[q | conflictingReports]) =
+      (polar maryComing).classes.domRestrict fun q ↦ prior[q | bezosHatesGates] := by
+    funext ⟨q, hq⟩
+    rw [Set.domRestrict_apply, Set.domRestrict_apply,
+      cond_eq_of_not_probabilisticRelevant not_relevant.2.1
+        (prior_ne_zero ⟨true, 0, 2, true⟩ (by simp)) hq,
+      cond_eq_of_not_probabilisticRelevant not_relevant.2.2
+        (prior_ne_zero ⟨true, 0, 0, true⟩ rfl) hq]
+  have h₁ := hf .ex_4B1 _ rfl
+  have h₂ := hf .ex_4B2 _ rfl
+  rw [e] at h₁
+  exact absurd (h₂.1 (h₁.2 rfl)) (by decide)
 
 end Model
 
@@ -368,7 +440,7 @@ theorem not_accommodable_polar_self (hφ : MeasurableSet φ)
 polar question of any sentence relevant to the QUD, as it is met by (11): whenever some sentence
 is relevant to the QUD, every sentence that is neither certain nor excluded can be accommodated. -/
 theorem accommodable_polar_inf_polar (hφ : MeasurableSet φ) (hψ : MeasurableSet ψ)
-    (h0 : μ φ ≠ 0) (h1 : μ φᶜ ≠ 0) (h : ProbabilisticRelevant μ Q ψ) :
+    (hcφ : μ φ ≠ 0) (hcφ' : μ φᶜ ≠ 0) (h : ProbabilisticRelevant μ Q ψ) :
     Accommodable μ φ Q (polar φ ⊓ polar ψ) := by
   -- a nonempty intersection of `φ` or its complement with `ψ` or its complement is a cell
   have cell {a b : Set W} (ha : a = φ ∨ a = φᶜ) (hb : b = ψ ∨ b = ψᶜ) (hne : (a ∩ b).Nonempty) :
@@ -380,11 +452,11 @@ theorem accommodable_polar_inf_polar (hφ : MeasurableSet φ) (hψ : MeasurableS
     obtain ⟨b, hb, hb0⟩ : ∃ b, (b = ψ ∨ b = ψᶜ) ∧ μ (φᶜ ∩ b) ≠ 0 := by
       by_contra hc
       simp only [not_exists, not_and, not_not] at hc
-      refine h1 ?_
+      refine hcφ' ?_
       rw [← Set.inter_univ φᶜ, ← Set.union_compl_self ψ, Set.inter_union_distrib_left]
       exact measure_union_null (hc ψ (.inl rfl)) (hc ψᶜ (.inr rfl))
     refine probabilisticRelevant_of_measure_inter_eq_zero hφ
-      (cell (.inr rfl) hb (nonempty_of_measure_ne_zero hb0)) h0 hb0 ?_
+      (cell (.inr rfl) hb (nonempty_of_measure_ne_zero hb0)) hcφ hb0 ?_
     rw [← Set.inter_assoc, Set.inter_compl_self, Set.empty_inter, measure_empty]
   · -- one of the two parts of `ψ` cut by `φ` is relevant to the QUD
     obtain ⟨q, hq, hne⟩ := (probabilisticRelevant_iff_exists_ne hψ).1 h
@@ -406,11 +478,10 @@ theorem accommodable_polar_inf_polar (hφ : MeasurableSet φ) (hψ : MeasurableS
 theorem accommodable_bezos :
     Accommodable prior bezosHatesGates (polar maryComing)
         (polar bezosHatesGates ⊓ polar fatherSaysComing) ∧
-      ¬ Accommodable prior bezosHatesGates (polar maryComing) (polar bezosHatesGates) := by
-  refine ⟨accommodable_polar_inf_polar .of_discrete .of_discrete ?_ ?_ relevant_reports.1,
+      ¬ Accommodable prior bezosHatesGates (polar maryComing) (polar bezosHatesGates) :=
+  ⟨accommodable_polar_inf_polar .of_discrete .of_discrete (prior_ne_zero ⟨true, 0, 0, true⟩ rfl)
+      (prior_ne_zero ⟨true, 0, 0, false⟩ (by simp)) relevant_reports.1,
     not_accommodable_polar_self .of_discrete not_relevant.2.2⟩
-  · exact (uniformOn_ne_zero_iff Set.finite_univ).2 ⟨⟨true, 0, 0, true⟩, trivial, rfl⟩
-  · exact (uniformOn_ne_zero_iff Set.finite_univ).2 ⟨⟨true, 0, 0, false⟩, trivial, by simp⟩
 
 end Accommodation
 
@@ -418,72 +489,44 @@ end Accommodation
 
 section SubjectMatter
 
-/-- The sentences of (D-IV), built from atoms by negation, conjunction and disjunction. -/
-inductive Sentence (α : Type*) where
-  | atom (a : α)
-  | neg (φ : Sentence α)
-  | conj (φ ψ : Sentence α)
-  | disj (φ ψ : Sentence α)
-
-namespace Sentence
-
 variable {α : Type*} (v : α → Set W)
 
-/-- The truth conditions of a sentence under a valuation of the atoms. -/
-def truth : Sentence α → Set W
-  | atom a => v a
-  | neg φ => (φ.truth)ᶜ
-  | conj φ ψ => φ.truth ∩ ψ.truth
-  | disj φ ψ => φ.truth ∪ ψ.truth
+/-- The interpretation of the connectives in subject matters (D-IV): negation keeps the subject
+matter, and conjunction and disjunction both take the common refinement. -/
+def subjectMatterInterpretation : Interpretation Junction (Setoid W) :=
+  ⟨id, fun _ ↦ (· ⊓ ·)⟩
 
-/-- The subject matter of a sentence (D-IV): the polar question of an atom, preserved by
-negation, and the common refinement of the subject matters of conjuncts and of disjuncts. -/
-def subjectMatter : Sentence α → Setoid W
-  | atom a => polar (v a)
-  | neg φ => φ.subjectMatter
-  | conj φ ψ => φ.subjectMatter ⊓ ψ.subjectMatter
-  | disj φ ψ => φ.subjectMatter ⊓ ψ.subjectMatter
+/-- The subject matter of a sentence (D-IV), built from the polar questions of its atoms. -/
+def subjectMatter (φ : Formula Junction α) : Setoid W :=
+  φ.eval subjectMatterInterpretation fun a ↦ polar (v a)
 
 -- The cells of the subject matter of a conjunction are the nonempty intersections of a cell
 -- of each conjunct's subject matter, clause (ii) of (D-IV).
-theorem classes_subjectMatter_conj (φ ψ : Sentence α) :
-    ((conj φ ψ).subjectMatter v).classes = {c | ∃ i ∈ (φ.subjectMatter v).classes,
-      ∃ j ∈ (ψ.subjectMatter v).classes, c = i ∩ j ∧ c.Nonempty} :=
+theorem classes_subjectMatter_conj (φ ψ : Formula Junction α) :
+    (subjectMatter v (.bin .conj φ ψ)).classes = {c | ∃ i ∈ (subjectMatter v φ).classes,
+      ∃ j ∈ (subjectMatter v ψ).classes, c = i ∩ j ∧ c.Nonempty} :=
   Setoid.classes_inf _ _
 
--- A sentence is entirely about its subject matter: its truth conditions are a union of
--- cells.
-theorem determines_truth : ∀ φ : Sentence α, (φ.subjectMatter v).Determines (φ.truth v)
-  | atom _ => polar_determines
-  | neg φ => (determines_truth φ).compl
-  | conj φ ψ => ((determines_truth φ).mono inf_le_left).inter
-      ((determines_truth ψ).mono inf_le_right)
-  | disj φ ψ => ((determines_truth φ).mono inf_le_left).union
-      ((determines_truth ψ).mono inf_le_right)
-
-/-- The constituent clauses of a sentence, the sentence itself among them. -/
-inductive Constituent : Sentence α → Sentence α → Prop
-  | refl (φ : Sentence α) : Constituent φ φ
-  | neg {k φ : Sentence α} : Constituent k φ → Constituent k (neg φ)
-  | conj_left {k φ : Sentence α} (ψ : Sentence α) : Constituent k φ → Constituent k (conj φ ψ)
-  | conj_right {k ψ : Sentence α} (φ : Sentence α) : Constituent k ψ → Constituent k (conj φ ψ)
-  | disj_left {k φ : Sentence α} (ψ : Sentence α) : Constituent k φ → Constituent k (disj φ ψ)
-  | disj_right {k ψ : Sentence α} (φ : Sentence α) : Constituent k ψ → Constituent k (disj φ ψ)
-
-end Sentence
-
-variable {α : Type*} (v : α → Set W)
+-- A sentence is entirely about its subject matter: its truth conditions are a union of cells.
+theorem subjectMatter_determines (φ : Formula Junction α) :
+    (subjectMatter v φ).Determines (φ.eval (.lattice _) v) :=
+  Formula.eval_rel (R := Setoid.Determines) (fun _ _ h ↦ h.compl)
+    (fun b _ _ h _ _ h' ↦ by
+      cases b
+      exacts [(h.mono inf_le_left).inter (h'.mono inf_le_right),
+        (h.mono inf_le_left).union (h'.mono inf_le_right)])
+    (fun _ ↦ polar_determines) φ
 
 /-- Topical congruence (D-V): the subject matter of the sentence is the QUD. -/
-def TopicallyCongruent (φ : Sentence α) (Q : Setoid W) : Prop :=
-  φ.subjectMatter v = Q
+def TopicallyCongruent (φ : Formula Junction α) (Q : Setoid W) : Prop :=
+  subjectMatter v φ = Q
 
-/-- The weaker topical congruence of (D-VI): the subject matter of some constituent clause is
-the QUD. -/
-def WeaklyTopicallyCongruent (φ : Sentence α) (Q : Setoid W) : Prop :=
-  ∃ k, k.Constituent φ ∧ TopicallyCongruent v k Q
+/-- The weaker topical congruence of (D-VI): the subject matter of some constituent clause of the
+sentence is the QUD. -/
+def WeaklyTopicallyCongruent (φ : Formula Junction α) (Q : Setoid W) : Prop :=
+  ∃ k, k.Subformula φ ∧ TopicallyCongruent v k Q
 
-variable {v} {φ : Sentence α} {Q : Setoid W}
+variable {v} {φ : Formula Junction α} {Q : Setoid W} {c : Set W}
 
 theorem TopicallyCongruent.weakly (h : TopicallyCongruent v φ Q) :
     WeaklyTopicallyCongruent v φ Q :=
@@ -491,8 +534,23 @@ theorem TopicallyCongruent.weakly (h : TopicallyCongruent v φ Q) :
 
 -- A QUD that is topically congruent with a sentence determines its truth conditions.
 theorem TopicallyCongruent.determines (h : TopicallyCongruent v φ Q) :
-    Q.Determines (φ.truth v) :=
-  h ▸ φ.determines_truth v
+    Q.Determines (φ.eval (.lattice _) v) :=
+  h ▸ subjectMatter_determines v φ
+
+/-- A sentence topically congruent with the QUD that the context set neither excludes nor entails
+is standardly relevant. -/
+theorem TopicallyCongruent.standardRelevant (h : TopicallyCongruent v φ Q)
+    (hne : (c ∩ φ.eval (.lattice _) v).Nonempty) (hc : ¬ c ⊆ φ.eval (.lattice _) v) :
+    StandardRelevant Q c (φ.eval (.lattice _) v) :=
+  standardRelevant_iff.2 ⟨hne, h.determines.closerToAnswer_inter hc⟩
+
+-- On a polar QUD the parthood version of (D-V) in note 20, on which every cell of the subject
+-- matter is a union of cells of the QUD [lewis-1988b], is (D-V) whenever the subject matter is
+-- not trivial.
+theorem polar_le_subjectMatter_iff {h : Set W} (hh : h.Nonempty) (hh' : h ≠ Set.univ)
+    (hφ : subjectMatter v φ ≠ ⊤) :
+    polar h ≤ subjectMatter v φ ↔ TopicallyCongruent v φ (polar h) :=
+  ⟨fun hle ↦ ((isCoatom_polar hh hh').le_iff.1 hle).resolve_left hφ, fun e ↦ e.ge⟩
 
 -- An atomic sentence is topically congruent with a polar QUD only when it expresses the
 -- proposition asked about or its negation, so the answers of (20) and (21), relevant as they are,

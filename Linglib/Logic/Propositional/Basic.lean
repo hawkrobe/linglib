@@ -6,6 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Set.Insert
+public import Mathlib.Logic.Relator
 public import Mathlib.Order.Lattice
 public import Mathlib.Tactic.DeriveFintype
 
@@ -15,9 +16,10 @@ public import Mathlib.Tactic.DeriveFintype
 `Propositional.Formula B A` is the language built from the sentence letters `A` by negation and
 by one binary connective for each member of `B`. An interpretation of the connectives in a type
 `β` is a negation on `β` and a binary operation on `β` for each connective, and `Formula.eval`
-computes the value of a formula under an interpretation from the values of its letters. A map
-between the carriers of two interpretations that commutes with their operations commutes with the
-values of all formulas.
+computes the value of a formula under an interpretation from the values of its letters. A
+relation between the carriers of two interpretations that their operations preserve relates the
+values of every formula at related values of the letters; in particular a map that commutes with
+the operations commutes with the values of all formulas.
 
 Two choices of `B` are used here. `Junction` has conjunction and disjunction, interpreted in any
 type with a complement, a meet and a join. `Connective` adds the conditional, with its classical
@@ -39,9 +41,12 @@ interpretations in `Prop` and in `Bool`.
 * `Propositional.Formula.bind`: substitution of formulas for sentence letters.
 * `Propositional.Formula.Interchange`: a formula with occurrences of one subformula replaced by
   another.
+* `Propositional.Formula.Subformula`: the subformula relation.
 
 ## Main results
 
+* `Propositional.Formula.eval_rel`: a relation preserved by the operations of two interpretations
+  relates the values of every formula.
 * `Propositional.Interpretation.IsHom.map_eval`: a homomorphism of interpretations commutes with
   the value of a formula.
 * `Propositional.Formula.eval_translate`: the value of a translated formula is the value of the
@@ -101,6 +106,17 @@ variable (I : Interpretation B β) (v : A → β)
 
 end Eval
 
+open Relator in
+/-- A relation between the carriers of two interpretations that their operations preserve relates
+the values of a formula at related values of the letters. -/
+theorem eval_rel {I : Interpretation B β} {J : Interpretation B γ} {R : β → γ → Prop}
+    (hneg : (R ⇒ R) I.neg J.neg) (hbin : ∀ b, (R ⇒ R ⇒ R) (I.bin b) (J.bin b)) {v : A → β}
+    {w : A → γ} (hv : ∀ a, R (v a) (w a)) (φ : Formula B A) : R (φ.eval I v) (φ.eval J w) := by
+  induction φ with
+  | atom a => exact hv a
+  | neg φ ih => exact hneg ih
+  | bin b φ ψ ihφ ihψ => exact hbin b ihφ ihψ
+
 /-- The sentence letters that occur in a formula. -/
 def atoms : Formula B A → Set A :=
   eval ⟨id, fun _ s t ↦ s ∪ t⟩ fun a ↦ {a}
@@ -127,11 +143,9 @@ structure IsHom (I : Interpretation B β) (J : Interpretation B γ) (h : β → 
 /-- A homomorphism of interpretations commutes with the value of a formula. -/
 theorem IsHom.map_eval {I : Interpretation B β} {J : Interpretation B γ} {h : β → γ}
     (hh : IsHom I J h) (v : A → β) (φ : Formula B A) :
-    h (φ.eval I v) = φ.eval J fun a ↦ h (v a) := by
-  induction φ with
-  | atom a => rfl
-  | neg φ ih => rw [Formula.eval_neg, hh.map_neg, ih, Formula.eval_neg]
-  | bin b φ ψ ihφ ihψ => rw [Formula.eval_bin, hh.map_bin, ihφ, ihψ, Formula.eval_bin]
+    h (φ.eval I v) = φ.eval J fun a ↦ h (v a) :=
+  Formula.eval_rel (R := fun x y ↦ h x = y) (fun _ _ e ↦ e ▸ hh.map_neg _)
+    (fun b _ _ e _ _ e' ↦ e ▸ e' ▸ hh.map_bin b _ _) (fun _ ↦ rfl) φ
 
 /-- The pointwise interpretation in the functions to the carrier. -/
 def pi (ι : Type*) (I : Interpretation B β) : Interpretation B (ι → β) where
@@ -214,6 +228,15 @@ theorem Interchange.eval_eq {I : Interpretation B β} {v : A → β} {φ ψ χ �
   | here => exact hφψ
   | neg _ ih => rw [eval_neg, eval_neg, ih]
   | bin b _ _ ih ih' => rw [eval_bin, eval_bin, ih, ih']
+
+/-- `φ` is a subformula of `ψ`: it is `ψ` or a subformula of an immediate part of `ψ`. -/
+inductive Subformula : Formula B A → Formula B A → Prop
+  | refl (φ : Formula B A) : Subformula φ φ
+  | neg {φ ψ : Formula B A} : Subformula φ ψ → Subformula φ ψ.neg
+  | bin_left (b : B) {φ ψ : Formula B A} (χ : Formula B A) : Subformula φ ψ →
+      Subformula φ (.bin b ψ χ)
+  | bin_right (b : B) {φ χ : Formula B A} (ψ : Formula B A) : Subformula φ χ →
+      Subformula φ (.bin b ψ χ)
 
 end Formula
 
