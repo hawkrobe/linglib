@@ -6,7 +6,7 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Data.Part
-public import Linglib.Semantics.Conditionals.Basic
+public import Linglib.Semantics.Conditionals.VariablyStrict
 public import Linglib.Semantics.Conditionals.Counterfactual.Transition
 
 /-!

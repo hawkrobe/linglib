@@ -4,6 +4,7 @@ public import Linglib.Semantics.Modality.ComparativePossibility
 public import Linglib.Core.Order.Filter.Ultrafilter
 public import Linglib.Core.Order.OfLowerSets.Lattice
 public import Studies.Stalnaker1968
+public import Linglib.Semantics.Conditionals.VariablyStrict
 public import Mathlib.Data.Nat.Dist
 public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
@@ -28,11 +29,12 @@ are assumptions for every set. The conditions of §2.3 placing inaccessible worl
 accessible ones enter by restricting antecedents to the accessible worlds, so the correspondence
 between similarity and spheres is one-to-one on the accessible worlds.
 
-The V-logics are stated over Stalnaker's formulas (`Stalnaker1968.Formula`), the corner read as
-the counterfactual, and provability takes the set of characteristic axioms as a parameter, so
+The V-logics are stated over the formulas of conditional logic, the corner read as the
+counterfactual, and provability takes the set of characteristic axioms as a parameter, so
 that a logic with fewer of them has fewer theorems by `Provable.mono`. The other operators are
 Lean definitions, so the axiom schema of definitions holds by definition, and Deduction within
-Conditionals takes the conjunction of its premises as a `List.foldr`. Centering is `Conditional.IsCentered`, stated over all worlds.
+Conditionals takes the conjunction of its premises as a `List.foldr`. Centering is
+`Conditional.IsCentered`, stated over all worlds.
 
 ## TODO
 
@@ -322,7 +324,8 @@ Conditionals and Interchange of Logical Equivalents, the tautologies, the defini
 operators, and axioms (3)–(7). VW drops (7), and VCS adds conditional excluded middle as (8)
 (§6.1). A logic is its set of characteristic axioms among (6)–(8), and the axiomatization over a
 set of them is sound wherever its members are valid. Axioms (3)–(5) and the rules hold on every
-total preorder. (3) and Deduction within Conditionals hold because the necessities over the antecedent-worlds form a filter containing
+total preorder. (3) and Deduction within Conditionals hold because the necessities over the
+antecedent-worlds form a filter containing
 them, (4) because an antecedent whose negation would imply it holds at every accessible world, and
 (5) because restricting an antecedent to a proposition possible over it restricts its filter to
 that proposition. (6) holds under weak centering, (7) under centering and (8) under Stalnaker's
@@ -330,57 +333,15 @@ Assumption. -/
 
 section VLogic
 
-open Stalnaker1968 (Formula)
+open Conditional.Formula
 
 variable {α : Type*} {access : W → Set W} {ord : W → Preorder W} {V : α → Set W} {w : W}
 
-/-- The proposition a formula expresses when its corner is read as the variably strict
-conditional over `access` and `ord`. -/
-def eval (access : W → Set W) (ord : W → Preorder W) (V : α → Set W) : Formula α → Set W
-  | .atom a => V a
-  | .neg A => (eval access ord V A)ᶜ
-  | .imp A B => materialImp (eval access ord V A) (eval access ord V B)
-  | .corner A B => variablyStrictImp access ord (eval access ord V A) (eval access ord V B)
-
-@[simp] theorem eval_neg {A : Formula α} : eval access ord V A.neg = (eval access ord V A)ᶜ :=
-  rfl
-
-@[simp] theorem mem_eval_imp {A B : Formula α} :
-    w ∈ eval access ord V (A.imp B) ↔ (w ∈ eval access ord V A → w ∈ eval access ord V B) :=
-  Iff.rfl
-
 theorem mem_eval_corner {A B : Formula α} :
-    w ∈ eval access ord V (A.corner B) ↔
-      eval access ord V B ∈ atBotOn[ord w] (access w ∩ eval access ord V A) :=
+    w ∈ (A.corner B).eval (variablyStrictImp access ord) V ↔
+      B.eval (variablyStrictImp access ord) V ∈
+        atBotOn[ord w] (access w ∩ A.eval (variablyStrictImp access ord) V) :=
   Iff.rfl
-
-@[simp] theorem eval_and {A B : Formula α} :
-    eval access ord V (A.and B) = eval access ord V A ∩ eval access ord V B :=
-  Set.ext fun _ ↦ by simp [Formula.and]
-
-theorem mem_eval_iff {A B : Formula α} :
-    w ∈ eval access ord V (A.iff B) ↔ (w ∈ eval access ord V A ↔ w ∈ eval access ord V B) := by
-  simp [Formula.iff, iff_def]
-
-/-- `C'` is `C` with some occurrences of `A` interchanged with `B`. -/
-inductive Interchange (A B : Formula α) : Formula α → Formula α → Prop
-  | refl (C : Formula α) : Interchange A B C C
-  | here : Interchange A B A B
-  | neg {C C' : Formula α} : Interchange A B C C' → Interchange A B C.neg C'.neg
-  | imp {C C' D D' : Formula α} : Interchange A B C C' → Interchange A B D D' →
-      Interchange A B (C.imp D) (C'.imp D')
-  | corner {C C' D D' : Formula α} : Interchange A B C C' → Interchange A B D D' →
-      Interchange A B (C.corner D) (C'.corner D')
-
-theorem Interchange.eval_eq {A B C C' : Formula α}
-    (hAB : eval access ord V A = eval access ord V B) (h : Interchange A B C C') :
-    eval access ord V C = eval access ord V C' := by
-  induction h with
-  | refl => rfl
-  | here => exact hAB
-  | neg _ ih => rw [eval_neg, eval_neg, ih]
-  | imp _ _ ih ih' => simp only [eval, ih, ih']
-  | corner _ _ ih ih' => simp only [eval, ih, ih']
 
 /-- Axiom schema (6), modus ponens for the counterfactual, which holds under weak centering. -/
 def weakCenteringSchema : Set (Formula α) := {A | ∃ φ ψ : Formula α, A = (φ.corner ψ).imp (φ.imp ψ)}
@@ -415,7 +376,8 @@ inductive Provable (Ax : Set (Formula α)) : Formula α → Prop
       Provable Ax ((χs.foldr Formula.and χ).imp ψ) →
         Provable Ax (((χs.map φ.corner).foldr Formula.and (φ.corner χ)).imp (φ.corner ψ))
   | interchange {A B C C' : Formula α} :
-      Provable Ax (A.iff B) → Interchange A B C C' → Provable Ax C → Provable Ax C'
+      Provable Ax (A.iff B) → Propositional.Formula.Interchange A B C C' → Provable Ax C →
+        Provable Ax C'
 
 variable {Ax Ax' : Set (Formula α)} {A : Formula α}
 
@@ -434,7 +396,7 @@ theorem Provable.mono (hAx : Ax ⊆ Ax') (h : Provable Ax A) : Provable Ax' A :=
 /-- A formula is valid over an accessibility assignment and a family of preorders when it holds
 at every world under every valuation. -/
 def ValidOn (access : W → Set W) (ord : W → Preorder W) (A : Formula α) : Prop :=
-  ∀ V : α → Set W, eval access ord V A = Set.univ
+  ∀ V : α → Set W, A.eval (variablyStrictImp access ord) V = Set.univ
 
 -- §6.1: (6) is valid under weak centering
 theorem validOn_weakCenteringSchema [(SetRel.cgraph access).IsRefl] [IsWeaklyCentered ord]
@@ -458,14 +420,15 @@ theorem validOn_cemSchema [∀ w, Std.Total (ord w).le]
   obtain ⟨φ, ψ, rfl⟩ := hA
   refine fun V ↦ Set.eq_univ_of_forall fun w ↦ ?_
   simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff, mem_eval_corner]
-  rcases (access w ∩ eval access ord V φ).eq_empty_or_nonempty with h | h
+  rcases (access w ∩ φ.eval (variablyStrictImp access ord) V).eq_empty_or_nonempty with h | h
   · intro _ u hu
     exact absurd (h ▸ hu) (Set.notMem_empty u)
   · obtain ⟨v, hv⟩ := hS w _ h
-    have hmin : v ∈ (ord w).minimals (access w ∩ eval access ord V φ) := by
+    have hmin : v ∈ (ord w).minimals (access w ∩ φ.eval (variablyStrictImp access ord) V) := by
       rw [hv]; exact Set.mem_singleton v
     let := ord w
-    have hv' : {x | MinimalFor (· ∈ access w ∩ eval access ord V φ) id x} = {v} := hv
+    have hv' :
+        {x | MinimalFor (· ∈ access w ∩ φ.eval (variablyStrictImp access ord) V) id x} = {v} := hv
     rw [atBotOn_eq_principal (f := id) fun u hu ↦
       ⟨v, hmin, (Preorder.mem_minimals_iff_forall_le.1 hmin).2 u hu⟩, hv',
       mem_principal, mem_principal, Set.singleton_subset_iff, Set.singleton_subset_iff]
@@ -478,7 +441,9 @@ theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidO
   intro V
   refine Set.eq_univ_of_forall fun w ↦ ?_
   induction h generalizing w with
-  | taut h => exact h (fun B ↦ w ∈ eval access ord V B) (fun _ ↦ Iff.rfl) fun _ _ ↦ Iff.rfl
+  | taut h =>
+    exact h (fun B ↦ w ∈ B.eval (variablyStrictImp access ord) V) (fun _ ↦ Iff.rfl)
+      fun _ _ ↦ Iff.rfl
   | a3 φ =>
     let := ord w
     rw [mem_eval_corner]
@@ -487,18 +452,23 @@ theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidO
     let := ord w
     rw [mem_eval_imp, mem_eval_corner, mem_eval_corner, eval_neg]
     intro h
-    have hbot : (∅ : Set W) ∈ atBotOn id (access w ∩ (eval access ord V φ)ᶜ) := by
+    have hbot :
+        (∅ : Set W) ∈ atBotOn id (access w ∩ (φ.eval (variablyStrictImp access ord) V)ᶜ) := by
       simpa using inter_mem h (mem_of_superset self_mem_atBotOn Set.inter_subset_right)
-    have hemp : access w ∩ (eval access ord V φ)ᶜ = ∅ := Set.not_nonempty_iff_eq_empty.1
-      fun hne ↦ (atBotOn_neBot_iff.2 hne).ne (empty_mem_iff_bot.1 hbot)
+    have hemp : access w ∩ (φ.eval (variablyStrictImp access ord) V)ᶜ = ∅ :=
+      Set.not_nonempty_iff_eq_empty.1 fun hne ↦
+        (atBotOn_neBot_iff.2 hne).ne (empty_mem_iff_bot.1 hbot)
     exact mem_of_superset self_mem_atBotOn fun x hx ↦
       by_contra fun hxφ ↦ Set.eq_empty_iff_forall_notMem.1 hemp x ⟨hx.1, hxφ⟩
   | a5 φ ψ χ =>
     let := ord w
     simp only [Formula.or, mem_eval_imp, eval_neg, Set.mem_compl_iff]
     intro hfr
-    have e : atBotOn id (access w ∩ eval access ord V φ ∩ eval access ord V ψ) =
-        atBotOn id (access w ∩ eval access ord V φ) ⊓ 𝓟 (eval access ord V ψ) :=
+    have e : atBotOn id
+        (access w ∩ φ.eval (variablyStrictImp access ord) V ∩
+          ψ.eval (variablyStrictImp access ord) V) =
+        atBotOn id (access w ∩ φ.eval (variablyStrictImp access ord) V) ⊓
+          𝓟 (ψ.eval (variablyStrictImp access ord) V) :=
       atBotOn_inter_of_frequently hfr
     rw [mem_eval_iff, mem_eval_corner, mem_eval_corner, eval_and, ← Set.inter_assoc, e,
       mem_inf_principal]
@@ -517,7 +487,7 @@ theorem Provable.sound [∀ w, Std.Total (ord w).le] (hAx : ∀ B ∈ Ax, ValidO
       rw [List.foldr_cons, eval_and]
       exact inter_mem (mem_eval_corner.1 h.1) (ihc h.2)
   | interchange _ hI _ ihAB ihC =>
-    rw [← hI.eval_eq (Set.ext fun x ↦ mem_eval_iff.1 (ihAB x))]
+    rw [← eval_eq_of_interchange hI (Set.ext fun x ↦ mem_eval_iff.1 (ihAB x))]
     exact ihC w
 
 section Sound
@@ -548,27 +518,15 @@ theorem Provable.sound_VCS [IsCentered ord] (hS : ∀ w, StalnakerAssumption acc
 
 end Sound
 
-theorem eval_eq_formula_eval
-    (hlim : ∀ w, (access w).WellFoundedOn (ord w).lt)
-    (A : Formula α) :
-    eval access ord V A = A.eval (fun w B ↦ (ord w).minimals (access w ∩ B)) V := by
-  induction A with
-  | atom => rfl
-  | neg A ih => rw [eval_neg, ih]; rfl
-  | imp A B ihA ihB => simp only [eval, Stalnaker1968.Formula.eval, ihA, ihB]
-  | corner A B ihA ihB =>
-    ext w
-    show w ∈ variablyStrictImp access ord _ _ ↔ w ∈ ofDomain _ _ _
-    rw [ihA, ihB]
-    exact mem_variablyStrictImp_iff_mem_orderingImp fun _ hu ↦
-      Preorder.exists_le_mem_minimals_of_wellFoundedOn (hlim w) Set.inter_subset_left hu
-
 -- Every theorem of Stalnaker's C2 is valid under centering and Stalnaker's Assumption, since the
 -- Assumption makes the closest world a selection function in Stalnaker's sense (p. 78).
 theorem validOn_of_c2 [∀ w, Std.Total (ord w).le] [hR : (SetRel.cgraph access).IsRefl]
     [IsCentered ord] (hS : ∀ w, StalnakerAssumption access ord w)
     (h : Stalnaker1968.Provable A) : ValidOn access ord A := fun V ↦ by
-  rw [eval_eq_formula_eval fun w ↦ (hS w).wellFoundedOn]
+  have e : variablyStrictImp access ord = selectionImp fun w ↦
+      (Nonmonotonic.Selection.minimals (ord w)).comp (.restrict (access w)) :=
+    funext₂ fun _ _ ↦ (orderingImp_eq_variablyStrictImp fun w ↦ (hS w).wellFoundedOn).symm
+  rw [e]
   exact h.sound (Stalnaker1968.isSelectionFunction_minimals (fun _ ↦ hR.refl _) hS) V
 
 /-- Comparative similarity from `w` under which every other world is equally far. -/
@@ -591,9 +549,9 @@ theorem not_provable_vc_cem :
     decide
   have ht := not_cem_of_tie (access := fun _ : Fin 3 ↦ Set.univ) (ord := tieSim) (i := 0)
     (q := {1}) ((hmem 1).2 (.inl rfl)) ((hmem 2).2 (.inr rfl)) rfl (by decide)
-  have h0' : (0 : Fin 3) ∈ eval (fun _ ↦ Set.univ) tieSim ![{1, 2}, {1}]
-      (((Formula.atom 0 : Formula (Fin 2)).corner (.atom 1)).or
-        ((Formula.atom 0).corner (Formula.atom 1).neg)) := by
+  have h0' : (0 : Fin 3) ∈ (((Formula.atom 0 : Formula (Fin 2)).corner (.atom 1)).or
+      ((Formula.atom 0).corner (Formula.atom 1).neg)).eval
+        (variablyStrictImp (fun _ ↦ Set.univ) tieSim) ![{1, 2}, {1}] := by
     rw [h0]; exact Set.mem_univ 0
   exact ht.2 (h0' ht.1)
 

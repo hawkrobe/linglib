@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Exhaustification.Cover
-public import Linglib.Semantics.Conditionals.SelectionFunction
+public import Linglib.Semantics.Conditionals.Basic
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Semantics.Focus.Particles
 public import Linglib.Logic.Modal.Basic

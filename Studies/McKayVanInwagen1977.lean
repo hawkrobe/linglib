@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Conditionals.SelectionFunction
+public import Linglib.Semantics.Conditionals.VariablyStrict
 public import Linglib.Logic.Trivalent.Proposition
 
 /-!

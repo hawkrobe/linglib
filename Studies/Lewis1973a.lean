@@ -7,7 +7,7 @@ public import Mathlib.SetTheory.Ordinal.Rank
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Core.Relation.ReflTransGen
 public import Linglib.Semantics.Causation.CausalModel.Intervention
-public import Linglib.Semantics.Conditionals.Basic
+public import Linglib.Semantics.Conditionals.VariablyStrict
 
 /-!
 # Lewis (1973a): Causation

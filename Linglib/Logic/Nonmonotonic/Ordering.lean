@@ -13,19 +13,14 @@ public import Mathlib.Order.Sum.Order
 A ranking of worlds by normality defines a consequence relation: `ψ` follows from `φ` when `ψ`
 holds toward the bottom of the ranking on the `φ`-worlds, that is, when it is in the filter
 `Filter.atBotOn`. This needs no Limit Assumption: following Burgess the relation is preferential
-over every ranking, and it is rational over every total one. Under well-foundedness it is the
-relation of the minimal worlds, which without well-foundedness can fail cautious monotonicity.
-On finitely many worlds every rational relation preserving consistency is the relation of a
-total preorder.
+over every ranking, and it is rational over every total one.
 
 ## Main results
 
 * `Nonmonotonic.isPreferential_atBotOn`: every ranking defines a preferential relation.
 * `Nonmonotonic.isRational_atBotOn`: every total ranking defines a rational relation.
-* `Nonmonotonic.isPreferential_minimals_iff`: the relation of the minimal worlds is preferential
-  exactly when the strict order is well-founded.
-* `Nonmonotonic.exists_minimals_eq_iff`: rational choice is choice of the most normal worlds.
-* `Nonmonotonic.isRational_and_iff_exists_atBotOn_eq`: completeness on finite worlds.
+* `Nonmonotonic.exists_not_isRational_atBotOn`: a ranking that is not total can define a relation
+  that is not rational.
 
 ## Implementation notes
 
@@ -37,7 +32,6 @@ same worlds; a preorder on the worlds is the ranking `id` under that order.
 
 * [burgess-1981]
 * [kraus-lehmann-magidor-1990]
-* [lehmann-magidor-1992]
 -/
 
 @[expose] public section
@@ -92,195 +86,5 @@ theorem exists_not_isRational_atBotOn :
       · exact Or.inl rfl⟩
   have h₃ := h.rationalMonotonicity h₁ (fun h' ↦ absurd (h' h1) (by simp)) h2
   simp at h₃
-
-/-! ### The minimal worlds -/
-
-/-- Under well-foundedness the relation of the minimal worlds is the necessity relation, and so
-is preferential. -/
-theorem isPreferential_minimals {p : Preorder W} (hp : WellFounded p.lt) :
-    IsPreferential fun φ ψ ↦ p.minimals φ ⊆ ψ := by
-  let := p
-  have : WellFoundedLT W := hp
-  have h := isPreferential_atBotOn (id : W → W)
-  simp only [atBotOn_eq_principal_of_wellFoundedLT, mem_principal, minimalFor_id] at h
-  exact h
-
-theorem isRational_minimals {p : Preorder W} (hp : WellFounded p.lt) [Std.Total p.le] :
-    IsRational fun φ ψ ↦ p.minimals φ ⊆ ψ := by
-  let := p
-  have : WellFoundedLT W := hp
-  have h := isRational_atBotOn (id : W → W)
-  simp only [atBotOn_eq_principal_of_wellFoundedLT, mem_principal, minimalFor_id] at h
-  exact h
-
-/-- The relation of the minimal worlds is preferential exactly when the strict order is
-well-founded: a nonempty set without a minimal world violates cautious monotonicity. -/
-theorem isPreferential_minimals_iff {p : Preorder W} :
-    (IsPreferential fun φ ψ ↦ p.minimals φ ⊆ ψ) ↔ WellFounded p.lt := by
-  refine ⟨fun h ↦ WellFounded.wellFounded_iff_has_min.2 ?_, isPreferential_minimals⟩
-  intro D hne
-  obtain ⟨u, hu⟩ := hne
-  by_contra hD
-  have hmin : p.minimals D = ∅ := Set.eq_empty_of_forall_notMem fun m hm ↦
-    hD ⟨m, hm.1, fun x hx hlt ↦
-      have h' := (@lt_iff_le_not_ge W p x m).1 hlt
-      h'.2 (hm.2 hx h'.1)⟩
-  have h₁ : p.minimals D ⊆ {u} := by rw [hmin]; exact Set.empty_subset _
-  have hu' : u ∈ p.minimals (D ∩ {u}) :=
-    ⟨⟨hu, rfl⟩, fun b hb _ ↦ (Set.mem_singleton_iff.1 hb.2) ▸ @le_refl W p u⟩
-  exact h.cautiousMonotonicity h₁ hmin.subset hu'
-
-/-- Well-foundedness cannot be dropped from the relation of the minimal worlds. Let the integers
-descend without a least element beside a world comparable to no other, which is then the only
-minimal world. Normally that world obtains, and so it or `0` does, yet given that it or `0`
-obtains it is not normal that it does, since `0` is then minimal too. -/
-theorem exists_not_isPreferential_minimals :
-    ∃ p : Preorder (ℤ ⊕ Unit), ¬ IsPreferential fun φ ψ ↦ p.minimals φ ⊆ ψ := by
-  refine ⟨inferInstance, fun h ↦ ?_⟩
-  have h₁ : (inferInstance : Preorder (ℤ ⊕ Unit)).minimals Set.univ ⊆ {.inr ()} := by
-    rintro (n | ⟨⟩) hn
-    · have := hn.2 (Set.mem_univ (.inl (n - 1))) (Sum.inl_le_inl_iff.2 (by omega))
-      exact absurd (Sum.inl_le_inl_iff.1 this) (by omega)
-    · rfl
-  have h₂ : (inferInstance : Preorder (ℤ ⊕ Unit)).minimals Set.univ ⊆ {.inr (), .inl 0} :=
-    h₁.trans (by simp)
-  have h₀ : (.inl 0 : ℤ ⊕ Unit) ∈
-      (inferInstance : Preorder (ℤ ⊕ Unit)).minimals (Set.univ ∩ {.inr (), .inl 0}) := by
-    refine ⟨⟨trivial, by simp⟩, fun b hb hb0 ↦ ?_⟩
-    rcases hb.2 with rfl | rfl
-    · exact absurd hb0 Sum.not_inr_le_inl
-    · exact le_rfl
-  exact absurd (h.cautiousMonotonicity h₂ h₁ h₀) (by simp)
-
-/-! ### Completeness for rational relations -/
-
-section Selection
-
-variable {C : Set W → Set W}
-
-private theorem nonempty_of_consistent (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅) (hφ : φ.Nonempty) :
-    (C φ).Nonempty :=
-  Set.nonempty_iff_ne_empty.2 fun he ↦ hφ.ne_empty (hc φ he.subset)
-
-namespace IsRational
-
-/-- Under a rational relation of the form `C φ ⊆ ψ`, when the worlds selected for `φ` meet `ψ`,
-the worlds selected for `φ ∩ ψ` are those selected for `φ` in `ψ`. Rational monotonicity gives one
-inclusion and Or the other. -/
-theorem inter_eq (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hne : (C φ ∩ ψ).Nonempty) :
-    C (φ ∩ ψ) = C φ ∩ ψ := by
-  refine (Set.subset_inter (h.rationalMonotonicity (χ := C φ) subset_rfl ?_)
-    ((h.refl _).trans Set.inter_subset_right)).antisymm ?_
-  · obtain ⟨w, hw, hwψ⟩ := hne
-    exact fun hsub ↦ hsub hw hwψ
-  · have hor : C (φ ∩ ψ ∪ φ ∩ ψᶜ) ⊆ C (φ ∩ ψ) ∪ ψᶜ :=
-      h.or Set.subset_union_left ((h.refl _).trans fun _ hw ↦ Or.inr hw.2)
-    rw [← Set.inter_union_distrib_left, Set.union_compl_self, Set.inter_univ] at hor
-    exact fun w ⟨hw, hwψ⟩ ↦ (hor hw).resolve_right (not_not.2 hwψ)
-
-/-- Arrow's form of `inter_eq`, for a part `t` of `s`. -/
-theorem eq_inter_of_subset (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) {s t : Set W} (hts : t ⊆ s)
-    (hne : (C s ∩ t).Nonempty) : C t = C s ∩ t := by
-  rw [← h.inter_eq hne, Set.inter_eq_right.2 hts]
-
-theorem mem_pair_or (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅) (w v : W) :
-    w ∈ C {w, v} ∨ v ∈ C {w, v} := by
-  obtain ⟨u, hu⟩ := nonempty_of_consistent hc (Set.insert_nonempty w {v})
-  rcases h.refl _ hu with rfl | rfl
-  exacts [.inl hu, .inr hu]
-
-/-- The ordering of a consistency-preserving rational relation of the form `C φ ⊆ ψ`, under which
-`w` is at least as normal as `v` when `w` is selected from `{w, v}`. -/
-@[reducible] def preorder (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅) :
-    Preorder W :=
-  Preorder.ofLE (fun w v ↦ w ∈ C {w, v})
-    (fun w ↦ by simpa using h.mem_pair_or hc w w)
-    (fun a b c hab hbc ↦ by
-      replace hab : a ∈ C {a, b} := hab
-      replace hbc : b ∈ C {b, c} := hbc
-      by_cases hne : (C {a, b, c} ∩ {a, b}).Nonempty
-      · rw [h.eq_inter_of_subset (Set.pair_subset (by simp) (by simp)) hne] at hab
-        show a ∈ C {a, c}
-        rw [h.eq_inter_of_subset (s := {a, b, c}) (Set.pair_subset (by simp) (by simp))
-          ⟨a, hab.1, by simp⟩]
-        exact ⟨hab.1, by simp⟩
-      · obtain ⟨u, hu⟩ := nonempty_of_consistent hc (Set.insert_nonempty a {b, c})
-        rcases h.refl _ hu with rfl | rfl | rfl
-        · exact absurd ⟨u, hu, by simp⟩ hne
-        · exact absurd ⟨u, hu, by simp⟩ hne
-        · rw [h.eq_inter_of_subset (s := {a, b, u}) (Set.pair_subset (by simp) (by simp))
-            ⟨u, hu, by simp⟩] at hbc
-          exact absurd ⟨b, hbc.1, by simp⟩ hne)
-
-variable (h : IsRational fun φ ψ ↦ C φ ⊆ ψ) (hc : ∀ φ, C φ ⊆ ∅ → φ = ∅)
-
-theorem le_preorder_iff {w v : W} : (h.preorder hc).le w v ↔ w ∈ C {w, v} := Iff.rfl
-
-theorem total_preorder : Std.Total (h.preorder hc).le :=
-  ⟨fun w v ↦ (h.mem_pair_or hc w v).imp id fun hv ↦ by
-    rw [le_preorder_iff, Set.pair_comm]; exact hv⟩
-
-/-- The ordering of the relation is its model: the worlds selected for `φ` are the most normal
-`φ`-worlds. -/
-theorem minimals_preorder (φ : Set W) : (h.preorder hc).minimals φ = C φ := by
-  ext w
-  have := h.total_preorder hc
-  rw [Preorder.mem_minimals_iff_forall_le]
-  refine ⟨fun ⟨hw, hle⟩ ↦ ?_, fun hw ↦ ⟨h.refl φ hw, fun v hv ↦ ?_⟩⟩
-  · obtain ⟨u, hu⟩ := nonempty_of_consistent hc ⟨w, hw⟩
-    have hwu : w ∈ C {w, u} := hle u (h.refl φ hu)
-    rw [h.eq_inter_of_subset (Set.pair_subset hw (h.refl φ hu)) ⟨u, hu, by simp⟩] at hwu
-    exact hwu.1
-  · show w ∈ C {w, v}
-    rw [h.eq_inter_of_subset (Set.pair_subset (h.refl φ hw) hv) ⟨w, hw, by simp⟩]
-    exact ⟨hw, by simp⟩
-
-theorem wellFounded_preorder_lt : WellFounded (h.preorder hc).lt :=
-  WellFounded.wellFounded_iff_has_min.2 fun φ hφ ↦
-    have ⟨m, hm⟩ := nonempty_of_consistent hc hφ
-    have := h.total_preorder hc
-    ⟨m, h.refl φ hm, fun x hx hlt ↦ hlt.2 <|
-      (Preorder.mem_minimals_iff_forall_le.1 (h.minimals_preorder hc φ ▸ hm)).2 x hx⟩
-
-end IsRational
-
-/-- A choice of worlds for each proposition is the choice of the most normal worlds under a
-well-founded total preorder exactly when the relation it defines is rational and preserves
-consistency. -/
-theorem exists_minimals_eq_iff :
-    (∃ p : Preorder W, Std.Total p.le ∧ WellFounded p.lt ∧ p.minimals = C) ↔
-      (IsRational fun φ ψ ↦ C φ ⊆ ψ) ∧ ∀ φ, C φ ⊆ ∅ → φ = ∅ :=
-  ⟨fun ⟨_, _, hwf, e⟩ ↦ e ▸ ⟨isRational_minimals hwf, fun _ hφ ↦
-      Set.not_nonempty_iff_eq_empty.1 fun ⟨_, hw⟩ ↦
-        let ⟨_, hv, _⟩ := Preorder.exists_le_mem_minimals hwf hw; hφ hv⟩,
-    fun ⟨h, hc⟩ ↦ ⟨h.preorder hc, h.total_preorder hc, h.wellFounded_preorder_lt hc,
-      funext (h.minimals_preorder hc)⟩⟩
-
-end Selection
-
-/-- On finitely many worlds a consistency-preserving relation is rational exactly when it is the
-consequence relation of a total preorder on the worlds. -/
-theorem isRational_and_iff_exists_atBotOn_eq [Finite W] :
-    (IsRational r ∧ ∀ φ, r φ ∅ → φ = ∅) ↔
-      ∃ p : Preorder W, Std.Total p.le ∧ (fun φ ψ ↦ ψ ∈ atBotOn[p] φ) = r := by
-  refine ⟨fun ⟨h, hc⟩ ↦ ?_, fun ⟨p, _, e⟩ ↦ e ▸ ⟨isRational_atBotOn id,
-    fun φ hφ ↦ Set.not_nonempty_iff_eq_empty.1 fun hne ↦
-      (atBotOn_neBot_iff.2 hne).ne (empty_mem_iff_bot.1 hφ)⟩⟩
-  have hsInter : ∀ φ, r φ (⋂₀ {ψ | r φ ψ}) := fun φ ↦ by
-    refine Set.Finite.induction_on_subset (motive := fun t _ ↦ r φ (⋂₀ t)) _ (Set.toFinite _)
-      ?_ fun hψ _ _ ht ↦ ?_
-    · simpa using h.of_subset (Set.subset_univ φ)
-    · rw [Set.sInter_insert]
-      exact h.and hψ ht
-  have e : r = fun φ ψ ↦ ⋂₀ {ψ | r φ ψ} ⊆ ψ := funext₂ fun φ ψ ↦ propext
-    ⟨fun hψ ↦ Set.sInter_subset_of_mem hψ, h.rightWeakening (hsInter φ)⟩
-  obtain ⟨p, hp, -, hpC⟩ := (exists_minimals_eq_iff (C := fun φ ↦ ⋂₀ {ψ | r φ ψ})).2
-    ⟨e ▸ h, fun φ hφ ↦ hc φ (h.rightWeakening (hsInter φ) hφ)⟩
-  refine ⟨p, hp, ?_⟩
-  rw [e]
-  funext φ ψ
-  let := p
-  rw [atBotOn_eq_principal_of_wellFoundedLT, mem_principal]
-  exact congrArg (· ⊆ ψ) (congrFun hpC φ)
 
 end Nonmonotonic
