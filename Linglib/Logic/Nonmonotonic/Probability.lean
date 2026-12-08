@@ -2,6 +2,7 @@ module
 
 public import Linglib.Logic.Nonmonotonic.Threshold
 public import Linglib.Logic.Nonmonotonic.Plausibility
+public import Linglib.Logic.Nonmonotonic.Rational
 public import Mathlib.Probability.ConditionalProbability
 
 /-!
@@ -11,7 +12,9 @@ A measure `μ` and a threshold `t` define a consequence relation: `ψ` follows f
 has measure zero or the probability of `ψ` conditional on `φ` is at least `t`. Equivalently
 `t * μ φ ≤ μ (φ ∩ ψ)`. For a threshold at most one the relation satisfies the family O. The
 default consequence of the order `μ` induces on sets is the strict form at threshold one half:
-`ψ` follows from `φ` when `φ` has measure zero or `μ (φ ∩ ψᶜ) < μ (φ ∩ ψ)`.
+`ψ` follows from `φ` when `φ` has measure zero or `μ (φ ∩ ψᶜ) < μ (φ ∩ ψ)`. At threshold one `ψ`
+follows from `φ` when `φ` lies in `ψ` up to a null set, a relation that is rational because it
+is monotone in the premise.
 
 Adams reads conditional assertions as demands for high conditional probability. A set of them
 probabilistically entails an assertion when for every `ε` there is a `δ` such that every
@@ -25,6 +28,9 @@ conclusion at least `1 - ε`.
 ## Main results
 
 * `Nonmonotonic.isSystemO_thresholdConsequence`: the relation satisfies the family O.
+* `Nonmonotonic.thresholdConsequence_one_iff`, `Nonmonotonic.isRational_thresholdConsequence_one`:
+  at threshold one a consequence follows when the premise lies in it up to a null set, and the
+  relation is rational and preserved under strengthening the premise.
 * `Nonmonotonic.default_preimage_ge_iff_probably_cond`: the default consequence of the order a
   measure induces is what is probable under the conditioned measure.
 
@@ -37,7 +43,6 @@ real at most one.
 
 * For each threshold strictly between zero and one, a probability function whose relation fails
   And.
-* At threshold one the relation is preferential.
 * Probabilistic entailment agrees with preferential entailment.
 
 ## References
@@ -105,6 +110,42 @@ theorem isSystemO_thresholdConsequence (ht : t ≤ 1) : IsSystemO (thresholdCons
             have hsub : φ ∩ ψ ∩ χᶜ ⊆ φ ∩ χᶜ := fun x hx ↦ ⟨hx.1.1, hx.2⟩
             rw [measure_mono_null hsub h0, add_zero]
         _ = μ (φ ∩ (ψ ∩ χ)) := by rw [Set.inter_assoc]
+
+/-! ### Threshold one -/
+
+theorem thresholdConsequence_one_iff_measure_sdiff :
+    thresholdConsequence μ 1 φ ψ ↔ μ (φ \ ψ) = 0 := by
+  rw [thresholdConsequence_iff_mul_le, one_mul, Set.sdiff_eq,
+    ← measure_inter_add_inter_compl φ ψ]
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, add_zero]⟩
+  exact nonpos_iff_eq_zero.1 <|
+    (ENNReal.add_le_add_iff_left (measure_ne_top μ (φ ∩ ψ))).1 (by simpa using h)
+
+/-- At threshold one a consequence follows when the premise lies in it up to a null set. -/
+theorem thresholdConsequence_one_iff : thresholdConsequence μ 1 φ ψ ↔ φ ≤ᵐ[μ] ψ :=
+  thresholdConsequence_one_iff_measure_sdiff.trans ae_subset.symm
+
+/-- At threshold one a consequence of a premise is a consequence of every stronger premise. -/
+theorem thresholdConsequence_one_anti {φ' : Set Ω} (hφ : φ' ⊆ φ)
+    (h : thresholdConsequence μ 1 φ ψ) : thresholdConsequence μ 1 φ' ψ :=
+  thresholdConsequence_one_iff_measure_sdiff.2 <| measure_mono_null
+    (Set.sdiff_subset_sdiff_left hφ) (thresholdConsequence_one_iff_measure_sdiff.1 h)
+
+/-- At threshold one the consequence relation of a measure is rational. -/
+theorem isRational_thresholdConsequence_one : IsRational (thresholdConsequence μ 1) where
+  refl _ := thresholdConsequence_one_iff_measure_sdiff.2 (by simp)
+  rightWeakening h hψχ := thresholdConsequence_one_iff_measure_sdiff.2 <| measure_mono_null
+    (Set.sdiff_subset_sdiff_right hψχ) (thresholdConsequence_one_iff_measure_sdiff.1 h)
+  and h h' := thresholdConsequence_one_iff_measure_sdiff.2 <| by
+    rw [Set.sdiff_inter]
+    exact measure_union_null (thresholdConsequence_one_iff_measure_sdiff.1 h)
+      (thresholdConsequence_one_iff_measure_sdiff.1 h')
+  or h h' := thresholdConsequence_one_iff_measure_sdiff.2 <| by
+    rw [Set.union_sdiff_distrib]
+    exact measure_union_null (thresholdConsequence_one_iff_measure_sdiff.1 h)
+      (thresholdConsequence_one_iff_measure_sdiff.1 h')
+  cautiousMonotonicity _ h := thresholdConsequence_one_anti Set.inter_subset_left h
+  rationalMonotonicity h _ := thresholdConsequence_one_anti Set.inter_subset_left h
 
 /-! ### Default consequence -/
 
