@@ -2,7 +2,7 @@ module
 
 public import Linglib.Core.Order.SetRel
 public import Linglib.Semantics.Mereology.Basic
-public import Mathlib.Order.UpperLower.Fibration
+public import Mathlib.Order.UpperLower.Basic
 
 /-!
 # Mereology of relations
@@ -13,29 +13,23 @@ part-structure properties of that set. Summativity is closure of `θ` under sums
 participants and of events are injectivity of the two projections on `θ`, and the mapping and
 uniqueness conditions relate the parts of a related object to the parts of its event. Each
 condition on the object side is the event-side condition of the converse relation `θ.inv`. A
-relation maps to events exactly when the objects of a divisive set of events are divisive, and
-under both uniqueness conditions the parts of a related object and event correspond by an order
-isomorphism whose graph is `θ`. Uniqueness of objects makes mapping to subobjects the same as
-quantization of the events of each object, and a summative relation with unique events gives each
-object one event.
+relation maps to events exactly when the objects of a divisive set of events are divisive.
+Uniqueness of objects makes mapping to subobjects the same as quantization of the events of each
+object, and a summative relation with unique events gives each object one event.
 
-When the relation is the converse graph of a thematic function, as in [champollion-krifka-2016],
-the conditions become properties of the function: summativity is preservation of sums, general
-uniqueness of events is injectivity, mapping to subobjects is strict monotonicity, and mapping to
-events is mathlib's `Relation.Fibration` for the part orders. A relation with unique participants
-is a partial function from events to objects, defined on the events that have a participant; when
-it is summative it maps to objects exactly when those events are closed under parts.
+A relation with unique participants is a partial function from events to objects, defined on the
+events that have a participant; when it is summative it maps to objects exactly when those events
+are closed under parts.
 
 ## References
 
-* [krifka-1989], [krifka-1998], [champollion-krifka-2016], [champollion-2017]
+* [krifka-1989], [krifka-1998], [champollion-2017]
 -/
 
 @[expose] public section
 
 namespace Mereology
 
-open Function
 open scoped SetRel
 
 variable {α β : Type*}
@@ -140,8 +134,8 @@ theorem UP.uo_of_mo (hU : UP θ) (hm : MO θ) : UO θ := fun _ _ hxe _ hle ↦
 
 theorem GUE.ue_of_me (hG : GUE θ) (hm : ME θ) : UE θ := UP.uo_of_mo hG.inv hm
 
-/-- A relation maps to events iff the objects related to a lower set of events form a lower set,
-as `Relation.fibration_iff_isLowerSet_image` characterizes a fibration. -/
+/-- A relation maps to events iff the objects related to a lower set of events form a lower
+set. -/
 theorem me_iff_forall_isLowerSet :
     ME θ ↔ ∀ s : Set β, IsLowerSet s → IsLowerSet (θ.preimage s) :=
   ⟨fun h _ hs _ _ hle ⟨_, he, hθ⟩ ↦ let ⟨e', he', hθ'⟩ := h hθ hle; ⟨e', hs he' he, hθ'⟩,
@@ -212,120 +206,6 @@ theorem UE.gue_of_sum (hE : UE θ) (hS : SUM θ) : GUE θ :=
   (UO.up_of_sum (θ := θ.inv) hE hS.inv).inv
 
 end SemilatticeSup
-
-/-! ### The correspondence between parts
-
-Uniqueness of events and of objects make `θ`, between the parts of a related object and event, a
-one-to-one mapping ([krifka-1998], after (50)). -/
-
-section Part
-
-variable [Preorder α] [Preorder β] {θ : SetRel α β} {x : α} {e : β}
-
-/-- Under uniqueness of events, the part of a related event that a part of the object is related
-to. -/
-noncomputable def UE.part (hE : UE θ) (hxe : x ~[θ] e) (y : Set.Iic x) : Set.Iic e :=
-  ⟨(hE hxe y.prop).exists.choose, (hE hxe y.prop).exists.choose_spec.left⟩
-
-theorem UE.rel_part (hE : UE θ) (hxe : x ~[θ] e) (y : Set.Iic x) :
-    (y : α) ~[θ] (hE.part hxe y : β) :=
-  (hE hxe y.prop).exists.choose_spec.right
-
-/-- Between the parts of a related object and event, `θ` is the graph of `UE.part`. -/
-theorem UE.rel_iff_part_eq (hE : UE θ) (hxe : x ~[θ] e) {y : Set.Iic x} {e' : Set.Iic e} :
-    (y : α) ~[θ] (e' : β) ↔ hE.part hxe y = e' :=
-  ⟨fun h ↦ Subtype.ext
-      ((hE hxe y.prop).unique ⟨(hE.part hxe y).prop, hE.rel_part hxe y⟩ ⟨e'.prop, h⟩),
-    fun h ↦ h ▸ hE.rel_part hxe y⟩
-
-theorem UE.part_mono (hE : UE θ) (hxe : x ~[θ] e) : Monotone (hE.part hxe) := fun _ y₂ hle ↦
-  let ⟨e₀, ⟨he₀, hθ⟩, _⟩ := hE (hE.rel_part hxe y₂) hle
-  ((hE.rel_iff_part_eq hxe (e' := ⟨e₀, he₀.trans (hE.part hxe y₂).prop⟩)).mp hθ).le.trans he₀
-
-/-- Under uniqueness of events and of objects, the parts of a related object and event are
-order-isomorphic along `θ`. -/
-noncomputable def UE.partOrderIso (hE : UE θ) (hO : UO θ) (hxe : x ~[θ] e) :
-    Set.Iic x ≃o Set.Iic e :=
-  Equiv.toOrderIso
-    ⟨hE.part hxe, hO.part hxe, fun y ↦ (hO.rel_iff_part_eq hxe).mp (hE.rel_part hxe y),
-      fun e' ↦ (hE.rel_iff_part_eq hxe).mp (hO.rel_part hxe e')⟩
-    (hE.part_mono hxe) (hO.part_mono hxe)
-
-@[simp]
-theorem UE.partOrderIso_apply (hE : UE θ) (hO : UO θ) (hxe : x ~[θ] e) (y : Set.Iic x) :
-    hE.partOrderIso hO hxe y = hE.part hxe y := rfl
-
-@[simp]
-theorem UE.partOrderIso_symm (hE : UE θ) (hO : UO θ) (hxe : x ~[θ] e) :
-    (hE.partOrderIso hO hxe).symm = UE.partOrderIso (θ := θ.inv) hO hE hxe := rfl
-
-end Part
-
-/-! ### Thematic functions
-
-A thematic function `f : β → α` sends an event to its participant, and the converse of its graph
-is the corresponding thematic relation. [champollion-krifka-2016] require of such a function
-cumulativity (13.23), that it preserve sums, and distinctiveness (13.24), that distinct events
-have distinct participants. -/
-
-section Graph
-
-variable (f : β → α)
-
-theorem up_graph : UP (graph f).inv := GUE.inv (θ := graph f) (SetRel.injOn_fst_graph f)
-
-/-- The converse graph of a function has general uniqueness of events iff the function is
-injective, the distinctiveness (13.24) of [champollion-krifka-2016]. -/
-theorem gue_graph_iff : GUE (graph f).inv ↔ Injective f :=
-  ⟨fun h ↦ SetRel.injOn_snd_graph_iff.1 (GUE.inv h),
-    fun h ↦ UP.inv (θ := graph f) (SetRel.injOn_snd_graph_iff.2 h)⟩
-
-variable [Preorder α] [Preorder β]
-
-/-- The converse graph of a function maps to events iff the function is a fibration of the part
-orders. -/
-theorem me_graph_iff : ME (graph f).inv ↔ Relation.Fibration (· ≤ ·) (· ≤ ·) f :=
-  ⟨fun h a _ hle ↦ h (show (f a, a) ∈ (graph f).inv from rfl) hle,
-    fun h _ _ hxe _ hle ↦ h (hle.trans_eq hxe.symm)⟩
-
-theorem mse_graph_iff : MSE (graph f).inv ↔ Relation.Fibration (· < ·) (· < ·) f :=
-  ⟨fun h a _ hlt ↦ h (show (f a, a) ∈ (graph f).inv from rfl) hlt,
-    fun h _ _ hxe _ hlt ↦ h (hlt.trans_eq hxe.symm)⟩
-
-theorem mo_graph_iff : MO (graph f).inv ↔ Monotone f :=
-  ⟨fun h _ b hle ↦
-      let ⟨_, hy, hy'⟩ := h (show (b, f b) ∈ graph f from rfl) hle
-      hy'.trans_le hy,
-    fun h _ _ hxe _ hle ↦ ⟨_, (h hle).trans_eq hxe, rfl⟩⟩
-
-theorem uo_graph_iff : UO (graph f).inv ↔ Monotone f :=
-  ⟨fun h _ b hle ↦
-      let ⟨_, ⟨hy, hy'⟩, _⟩ := h (show (b, f b) ∈ graph f from rfl) hle
-      hy'.trans_le hy,
-    fun h _ _ hxe _ hle ↦ ⟨_, ⟨(h hle).trans_eq hxe, rfl⟩, fun _ ⟨_, hz⟩ ↦ hz.symm⟩⟩
-
-/-- The converse graph of a function maps to subobjects iff the function is strictly monotone. -/
-theorem mso_graph_iff : MSO (graph f).inv ↔ StrictMono f :=
-  ⟨fun h _ b hlt ↦
-      let ⟨_, hy, hy'⟩ := h (show (b, f b) ∈ graph f from rfl) hlt
-      hy'.trans_lt hy,
-    fun h _ _ hxe _ hlt ↦ ⟨_, (h hlt).trans_eq hxe, rfl⟩⟩
-
-end Graph
-
-section GraphSum
-
-variable [SemilatticeSup α] [SemilatticeSup β]
-
-/-- The converse graph of a function is summative iff the function preserves sums, the
-cumulativity (13.23) of [champollion-krifka-2016]. -/
-theorem sum_graph_iff (f : β → α) : SUM (graph f).inv ↔ ∀ e e', f (e ⊔ e') = f e ⊔ f e' :=
-  SetRel.supClosed_inv.trans SetRel.supClosed_graph_iff
-
-theorem sum_graph {F : Type*} [FunLike F β α] [SupHomClass F β α] (f : F) : SUM (graph f).inv :=
-  (SetRel.supClosed_graph f).relInv
-
-end GraphSum
 
 /-! ### Partial thematic functions
 
