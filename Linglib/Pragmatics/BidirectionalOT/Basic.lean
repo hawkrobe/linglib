@@ -137,17 +137,10 @@ theorem eq_superoptimalSet_of_isStableSet (h : pairs.WellFoundedOn P.any)
 variable {pairs P}
 
 /-- When preference is transitive and well-founded on the generator, weak bidirection keeps the
-strongly optimal pairs only: a blocker with no pair preferred to it is strongly optimal. -/
-theorem superoptimalSet_eq_strongOptimalSet (htrans : ∀ a b c, P.any a b → P.any b c → P.any a c)
-    (h : pairs.WellFoundedOn P.any) : superoptimalSet pairs P = strongOptimalSet pairs P := by
-  refine (eq_superoptimalSet_of_isStableSet pairs P h ?_).symm
-  ext p
-  rw [mem_undominated]
-  refine ⟨fun ⟨hp, hb⟩ ↦ ⟨hp, fun hG ↦ ?_⟩,
-    fun hp ↦ ⟨hp.1, fun hb ↦ hp.2 (hb.mono (undominated_subset ..))⟩⟩
-  obtain ⟨q, ⟨hq, hqp⟩, hmin⟩ := h.exists_forall_not (s := {q ∈ pairs | P.any q p})
-    (Set.sep_subset _ _) hG
-  exact hb ⟨q, ⟨hq, fun ⟨r, hr, hrq⟩ ↦ hmin r ⟨hr, htrans r q p hrq hqp⟩ hrq⟩, hqp⟩
+strongly optimal pairs only. -/
+theorem superoptimalSet_eq_strongOptimalSet [IsTrans (F × M) P.any]
+    (h : pairs.WellFoundedOn P.any) : superoptimalSet pairs P = strongOptimalSet pairs P :=
+  (isStableSet_core h).eq_core (isStableSet_superoptimalSet pairs P h)
 
 theorem mem_superoptimalSet_ofHarmony [LT α] {f : F × M → α} (h : (f '' pairs).IsWF) :
     p ∈ superoptimalSet pairs (ofHarmony f) ↔

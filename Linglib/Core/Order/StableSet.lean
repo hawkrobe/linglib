@@ -6,6 +6,7 @@ public import Mathlib.Order.Hom.Basic
 public import Mathlib.Order.WellFoundedSet
 import Linglib.Core.Logic.Function.DependsOn
 import Linglib.Core.Order.WellFoundedFixedPoint
+import Linglib.Core.Order.WellFoundedSet
 
 /-!
 # Stable sets of a relation
@@ -19,7 +20,8 @@ element of `G` outside `V` is dominated by a member, that is, when `V` is the se
 The core is contained in every stable set, no stable set is properly contained in another, and
 when the core is a stable set it is the only one. A stable set need not exist, and there may be
 several. When `r` is well-founded on `G` there is exactly one: whether `V` dominates an element is
-settled by the elements below it, so membership is determined from the bottom up.
+settled by the elements below it, so membership is determined from the bottom up. When `r` is
+also transitive, that stable set is the core.
 
 ## Main definitions
 
@@ -38,6 +40,8 @@ settled by the elements below it, so membership is determined from the bottom up
   point.
 * `Relation.isStableSet_gfp`, `Relation.IsStableSet.eq_gfp`: on a set where the relation is
   well-founded there is exactly one stable set.
+* `Relation.isStableSet_core`: on a set where the relation is transitive and well-founded, the core
+  is a stable set.
 
 ## Implementation notes
 
@@ -107,17 +111,12 @@ def undominatedHom : Set X →o (Set X)ᵒᵈ :=
 @[simp] theorem undominatedHom_apply (S : Set X) :
     undominatedHom r G S = toDual (undominated r G S) := rfl
 
-/-- The square of `Relation.undominated`, monotone as the composite of two antitone maps. -/
-def undominatedSq : Set X →o Set X :=
-  ⟨undominated r G ∘ undominated r G, (undominated_antitone r G).comp (undominated_antitone r G)⟩
+/-- The square of `Relation.undominated`, the composite of `Relation.undominatedHom` with its
+dual. -/
+def undominatedSq : Set X →o Set X := (undominatedHom r G).dual.comp (undominatedHom r G)
 
 @[simp] theorem undominatedSq_apply (S : Set X) :
     undominatedSq r G S = undominated r G (undominated r G S) := rfl
-
-/-- `Relation.undominated` sends the greatest fixed point of its square to the least. -/
-theorem undominated_gfp : undominated r G (undominatedSq r G).gfp = (undominatedSq r G).lfp :=
-  map_lfp_comp (β := (Set X)ᵒᵈ) ⟨undominated r G ∘ ofDual,
-    fun _ _ h ↦ undominated_antitone r G h⟩ (undominatedHom r G)
 
 /-! ### The core and the stable sets -/
 
@@ -160,12 +159,12 @@ theorem IsStableSet.eq_core (hc : IsStableSet r G (core r G)) (hV : IsStableSet 
 /-! ### Well-founded relations -/
 
 private theorem dependsOn_undominated_inter (p : X) :
-    DependsOn (fun A : X → Prop ↦ p ∈ undominated r G (.ofPred A ∩ G))
-      {q | r q p ∧ q ∈ G ∧ p ∈ G} := fun A B h ↦ by
-  by_cases hp : p ∈ G
-  · refine propext (and_congr_right fun _ ↦ not_congr (dominates_congr fun q hq ↦ ?_))
-    exact and_congr_left fun hqG ↦ iff_of_eq (h q ⟨hq, hqG, hp⟩)
-  · exact propext (iff_of_false (fun h ↦ hp h.1) fun h ↦ hp h.1)
+    Set.DependsOn (fun A ↦ p ∈ undominated r G (A ∩ G)) {q | r q p ∧ q ∈ G ∧ p ∈ G} :=
+  Set.dependsOn_iff_forall_mem.2 fun A B h ↦ by
+    by_cases hp : p ∈ G
+    · refine propext (and_congr_right fun _ ↦ not_congr (dominates_congr fun q hq ↦ ?_))
+      exact and_congr_left fun hqG ↦ h q ⟨hq, hqG, hp⟩
+    · exact propext (iff_of_false (fun h ↦ hp h.1) fun h ↦ hp h.1)
 
 /-- On a set where `r ⊔ s` is well-founded, taking the elements of `G` not `r`-dominated by the
 elements not `s`-dominated by a set has at most one fixed point. -/
@@ -175,8 +174,9 @@ theorem eq_of_undominated_undominated_eq {s : X → X → Prop} (h : G.WellFound
   let u (r : X → X → Prop) (A : X → Prop) : X → Prop := (undominated r G (.ofPred A ∩ G)).Mem
   have hF (p : X) : DependsOn ((u r ∘ u s) · p)
       {q | TransGen (fun a b ↦ (r ⊔ s) a b ∧ a ∈ G ∧ b ∈ G) q p} :=
-    ((dependsOn_undominated_inter (r := r) (G := G) p).comp
-      fun q ↦ dependsOn_undominated_inter (r := s) (G := G) q).mono fun a ha ↦ by
+    ((Set.dependsOn_iff_dependsOn_ofPred.1 (dependsOn_undominated_inter (r := r) (G := G) p)).comp
+      fun q ↦ Set.dependsOn_iff_dependsOn_ofPred.1
+        (dependsOn_undominated_inter (r := s) (G := G) q)).mono fun a ha ↦ by
         simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at ha
         obtain ⟨q, ⟨hrq, hqG, hpG⟩, hsa, haG, -⟩ := ha
         exact .tail (.single ⟨.inr hsa, haG, hqG⟩) ⟨.inl hrq, hqG, hpG⟩
@@ -194,6 +194,14 @@ stable set. -/
 theorem isStableSet_gfp (h : G.WellFoundedOn r) : IsStableSet r G (undominatedSq r G).gfp :=
   eq_of_undominated_undominated_eq (s := r) (by rwa [sup_idem])
     (congrArg (undominated r G) (undominatedSq r G).map_gfp) (undominatedSq r G).map_gfp
+
+/-- When the relation is transitive and well-founded on `G`, the core of `G` is a stable set. -/
+theorem isStableSet_core [IsTrans X r] (h : G.WellFoundedOn r) : IsStableSet r G (core r G) := by
+  refine isStableSet_iff.2 ⟨undominated_subset r G,
+    fun p hp hd ↦ hp.2 (hd.mono (undominated_subset r G)), fun p hp hpc ↦ ?_⟩
+  obtain ⟨q, ⟨hq, hqp⟩, hmin⟩ := h.exists_forall_not (s := {q ∈ G | r q p}) (Set.sep_subset _ _)
+    (not_not.1 fun hd ↦ hpc ⟨hp, hd⟩)
+  exact ⟨q, ⟨hq, fun ⟨s, hs, hsq⟩ ↦ hmin s ⟨hs, _root_.trans hsq hqp⟩ hsq⟩, hqp⟩
 
 /-- On a set where the relation is well-founded, a stable set is the greatest fixed point of the
 squared map, so there is exactly one. -/
