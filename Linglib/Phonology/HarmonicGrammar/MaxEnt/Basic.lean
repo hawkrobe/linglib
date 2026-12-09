@@ -7,7 +7,6 @@ module
 
 public import Linglib.Phonology.HarmonicGrammar.Harmony
 public import Linglib.Core.Analysis.SpecialFunctions.Softmax
-public import Linglib.Core.MeasureTheory.Measure.Tilted
 public import Linglib.Core.Order.Argmax
 public import Linglib.Core.Probability.Kernel.Softmax
 public import Mathlib.MeasureTheory.Constructions.Pi
@@ -84,8 +83,8 @@ theorem integral_eq_sum (q : Measure C) [IsFiniteMeasure q] :
 
 /-! ### Probabilities -/
 
-theorem maxEnt_real_singleton (c : C) : (maxEnt T w).real {c} = softmax (harmony T w) c :=
-  count_tilted_real_singleton _ c
+theorem maxEnt_real_singleton (c : C) : (maxEnt T w).real {c} = softmax (harmony T w) c := by
+  simp [maxEnt, tilted_real_singleton, softmax_apply]
 
 theorem maxEnt_singleton (c : C) :
     maxEnt T w {c} = ENNReal.ofReal (softmax (harmony T w) c) := by
@@ -97,7 +96,8 @@ theorem maxEnt_real_singleton_pos (c : C) : 0 < (maxEnt T w).real {c} := by
   exact softmax_pos _ c
 
 theorem absolutelyContinuous_maxEnt (q : Measure C) : q ≪ maxEnt T w :=
-  absolutelyContinuous_count_tilted q _
+  (Measure.AbsolutelyContinuous.mk fun s _ hs ↦ by simp_all).trans
+    (absolutelyContinuous_tilted .of_finite)
 
 theorem log_maxEnt_real_singleton (c : C) :
     log ((maxEnt T w).real {c}) = harmony T w c - logPartition T w := by

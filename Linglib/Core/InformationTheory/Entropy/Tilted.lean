@@ -2,7 +2,6 @@ module
 
 public import Linglib.Core.InformationTheory.Entropy.Measure
 public import Linglib.Core.InformationTheory.KullbackLeibler.Tilted
-public import Linglib.Core.MeasureTheory.Measure.Tilted
 public import Linglib.Core.Probability.Kernel.Softmax
 
 /-!
@@ -102,9 +101,13 @@ theorem toReal_klDiv_count_tilted_add_measureEntropy :
     (klDiv q (Measure.count.tilted f)).toReal + Hm[q] =
       log (∑ s, exp (f s)) - ∫ s, f s ∂q := by
   have := nonempty_of_isProbabilityMeasure q
-  rw [toReal_klDiv_add_measureEntropy (absolutelyContinuous_count_tilted q f),
-    integral_fintype .of_finite]
-  simp only [count_tilted_real_singleton, log_softmax, smul_eq_mul, mul_sub,
+  have hq : q ≪ Measure.count.tilted f :=
+    (Measure.AbsolutelyContinuous.mk fun s _ hs ↦ by simp_all).trans
+      (absolutelyContinuous_tilted .of_finite)
+  rw [toReal_klDiv_add_measureEntropy hq, integral_fintype .of_finite]
+  have hs (s : S) : (Measure.count.tilted f).real {s} = softmax f s := by
+    simp [tilted_real_singleton, softmax_apply]
+  simp only [hs, log_softmax, smul_eq_mul, mul_sub,
     Finset.sum_sub_distrib, ← Finset.sum_mul, sum_measureReal_singleton, Finset.coe_univ,
     probReal_univ, one_mul, neg_sub]
 
@@ -127,7 +130,10 @@ tilted by `f`. -/
 theorem integral_add_measureEntropy_eq_log_sum_exp_iff :
     ∫ s, f s ∂q + Hm[q] = log (∑ s, exp (f s)) ↔ q = Measure.count.tilted f := by
   have := nonempty_of_isProbabilityMeasure q
-  have hne := klDiv_ne_top (absolutelyContinuous_count_tilted q f) .of_finite
+  have hq : q ≪ Measure.count.tilted f :=
+    (Measure.AbsolutelyContinuous.mk fun s _ hs ↦ by simp_all).trans
+      (absolutelyContinuous_tilted .of_finite)
+  have hne := klDiv_ne_top hq .of_finite
   rw [← klDiv_eq_zero_iff, ← (ENNReal.toReal_eq_zero_iff _).trans (or_iff_left hne)]
   constructor <;> intro h <;> linarith [toReal_klDiv_count_tilted_add_measureEntropy q f]
 

@@ -117,7 +117,8 @@ theorem eq_softmax_of_condEntropy_eq
     ((measureReal_ne_zero_iff (measure_ne_top _ _)).2 ha)
   rw [Kernel.softmax_coe_eq_count_tilted] at ha' ⊢
   exact klDiv_eq_zero_iff.1 (((ENNReal.toReal_eq_zero_iff _).1 ha').resolve_right
-    (klDiv_ne_top (absolutelyContinuous_count_tilted (q a) _) .of_finite))
+    (klDiv_ne_top ((Measure.AbsolutelyContinuous.mk fun s _ hs ↦ by simp_all).trans
+      (absolutelyContinuous_tilted .of_finite)) .of_finite))
 
 variable (g ν) in
 /-- **Maximum conditional entropy**: among the Markov kernels `q` under which the score has the

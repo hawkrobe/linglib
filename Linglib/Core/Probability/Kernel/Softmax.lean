@@ -2,9 +2,9 @@ module
 
 public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid
 public import Linglib.Core.Analysis.SpecialFunctions.Softmax
-public import Linglib.Core.MeasureTheory.Measure.Tilted
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.Probability.UniformOn
+public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 public import Mathlib.Probability.Kernel.Composition.MapComap
 
@@ -281,6 +281,21 @@ section Gibbs
 variable [Countable α] [MeasurableSingletonClass α] [Fintype β] [MeasurableSingletonClass β]
   {score : α → β → EReal} {w : α}
 
+/-- On a finite type, the tilt of `ν` by `f` gives the point `a` the mass
+`ν {a} * exp (f a) / ∑ b, ν {b} * exp (f b)`. -/
+theorem _root_.MeasureTheory.tilted_real_singleton (ν : Measure β) [IsFiniteMeasure ν]
+    (f : β → ℝ) (a : β) :
+    (ν.tilted f).real {a} = ν.real {a} * Real.exp (f a) / ∑ b, ν.real {b} * Real.exp (f b) := by
+  have hZ : 0 ≤ ∫ x, Real.exp (f x) ∂ν := integral_nonneg fun _ ↦ (Real.exp_pos _).le
+  rw [measureReal_def, tilted_apply, lintegral_singleton, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (div_nonneg (Real.exp_pos _).le hZ), ← measureReal_def,
+    integral_fintype .of_finite]
+  simp only [smul_eq_mul]
+  ring
+
+instance [Nonempty β] (f : β → ℝ) : IsProbabilityMeasure (Measure.count.tilted f) :=
+  isProbabilityMeasure_tilted .of_finite
+
 /-- On a finite type, normalizing the atoms of `ν` reweighted by the exponential of `f` gives the
 tilt of `ν` by `f`. -/
 theorem ofWeights_apply_eq_tilted (ν : Measure β) [IsFiniteMeasure ν] [NeZero ν]
@@ -321,7 +336,8 @@ theorem softmax_coe_eq_count_tilted [Nonempty β] (f : α → β → ℝ) (w : �
 theorem softmax_coe_real_singleton (f : α → β → ℝ) (w : α) (u : β) :
     (softmax (fun w u ↦ (f w u : EReal)) w).real {u} = Real.softmax (f w) u := by
   have : Nonempty β := ⟨u⟩
-  rw [softmax_coe_eq_count_tilted, count_tilted_real_singleton]
+  rw [softmax_coe_eq_count_tilted]
+  simp [tilted_real_singleton, Real.softmax_apply]
 
 /-- A real-valued score excludes no point, so row preference is comparison of reals. -/
 theorem softmax_coe_real_singleton_lt_iff (f : α → β → ℝ) (w : α) {u u' : β} :
