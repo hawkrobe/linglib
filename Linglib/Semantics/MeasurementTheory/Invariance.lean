@@ -47,6 +47,17 @@ theorem Invariant.mono [SMul G D] {S T : Set G} (h : S ⊆ T) {a : (E → D) →
     (ha : Invariant T a) : Invariant S a :=
   fun g hg ↦ ha g (h hg)
 
+/-- A function of measures that depends only on an invariant of them is invariant. -/
+theorem _root_.Function.FactorsThrough.invariant [SMul G D] {S : Set G} {γ : Type*}
+    {a : (E → D) → β} {π : (E → D) → γ} (h : Function.FactorsThrough a π) (hπ : Invariant S π) :
+    Invariant S a :=
+  fun g hg μ ↦ h (hπ g hg μ)
+
+/-- The order a measure induces is unchanged by an order embedding of the degrees. -/
+theorem preimage_le_smul [LE D] (g : D ↪o D) (μ : E → D) :
+    (g • μ) ⁻¹'o (· ≤ ·) = μ ⁻¹'o (· ≤ ·) :=
+  funext₂ fun x y ↦ propext (show g (μ x) ≤ g (μ y) ↔ μ x ≤ μ y from g.map_rel_iff)
+
 section Semiring
 
 variable [Semiring K] [PartialOrder K] [FunLike F K K]
