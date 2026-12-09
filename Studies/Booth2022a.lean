@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.MinimalCovering.Basic
+public import Linglib.Logic.Inquisitive.MinimalCovering
 public import Studies.Simons2005
 
 /-!
@@ -44,7 +44,7 @@ results use it only of the two atoms of the disjunction.
 
 namespace Booth2022a
 
-open Set MinimalCovering MinimalCovering.Formula Inquisitive.Proposition
+open Set Inquisitive.MinimalCovering Inquisitive.MinimalCovering.Formula Inquisitive.Proposition
 
 variable {At W : Type*} {V : At → Set W} {R : W → Set W} {p q : At} {w : W}
 
@@ -164,6 +164,16 @@ theorem neg_box_disj_entails_neg_box :
 
 /-! ### Super covers -/
 
+-- p. 1254
+omit h in
+theorem isSuperCover_of_isMinCover {C : Set (Set W)} {S : Set W} (h : IsMinCover C S)
+    (hS : S.Nonempty) : Simons2005.IsSuperCover C S := by
+  obtain ⟨v, hv⟩ := hS
+  obtain ⟨c, hc, -⟩ := h.subset_sUnion hv
+  exact ⟨⟨c, hc⟩, fun c hc ↦
+    let ⟨v, hvS, hvc, _⟩ := (isMinCover_iff_inter_sdiff.1 h).2 c hc
+    ⟨v, hvc, hvS⟩, h.subset_sUnion⟩
+
 /-- The necessity modal over a disjunction of independent atoms is the super cover modal of
 [simons-2005] together with the two Independence inferences. -/
 theorem mem_truth_box_disj_iff_mem_must :
@@ -171,7 +181,7 @@ theorem mem_truth_box_disj_iff_mem_must :
       w ∈ Simons2005.must R {V p, V q} ∧ w ∈ truth (eval V R (◇(.atom p ⋏ ∼(.atom q)))) ∧
         w ∈ truth (eval V R (◇(.atom q ⋏ ∼(.atom p)))) := by
   rw [mem_truth_box_disj_iff h, mem_truth_diamond_conj_neg_iff, mem_truth_diamond_conj_neg_iff,
-    Simons2005.must, Set.mem_ofPred_eq, isSuperCover_pair_iff]
+    Simons2005.must, Set.mem_ofPred_eq, Simons2005.isSuperCover_pair_iff]
   exact ⟨fun ⟨hc, hp, hq⟩ ↦ ⟨⟨hp.imp fun _ hv ↦ ⟨hv.2.1, hv.1⟩, hq.imp fun _ hv ↦ ⟨hv.2.1, hv.1⟩,
     hc⟩, hp, hq⟩, fun ⟨hc, hp, hq⟩ ↦ ⟨hc.2.2, hp, hq⟩⟩
 

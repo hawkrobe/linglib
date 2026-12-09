@@ -71,6 +71,45 @@ open Set ModalLogic KratzerShimoyama2002
 
 variable {W : Type*}
 
+/-! ### Super covers (§2.2) -/
+
+section SuperCover
+
+variable {C : Set (Set W)} {S A B : Set W}
+
+/-- A super cover of `S`, §2.2: `C` is nonempty, each of its members meets `S`, and each member
+of `S` belongs to one of them. -/
+def IsSuperCover (C : Set (Set W)) (S : Set W) : Prop :=
+  C.Nonempty ∧ (∀ c ∈ C, (c ∩ S).Nonempty) ∧ S ⊆ ⋃₀ C
+
+theorem IsSuperCover.subset_sUnion (h : IsSuperCover C S) : S ⊆ ⋃₀ C :=
+  h.2.2
+
+theorem IsSuperCover.nonempty (h : IsSuperCover C S) : S.Nonempty :=
+  let ⟨c, hc⟩ := h.1
+  (h.2.1 c hc).mono Set.inter_subset_right
+
+theorem isSuperCover_pair_iff :
+    IsSuperCover {A, B} S ↔ (A ∩ S).Nonempty ∧ (B ∩ S).Nonempty ∧ S ⊆ A ∪ B := by
+  simp [IsSuperCover, and_assoc]
+
+theorem exists_isSuperCover_iff :
+    (∃ S' ⊆ S, IsSuperCover C S') ↔ C.Nonempty ∧ ∀ c ∈ C, (c ∩ S).Nonempty := by
+  refine ⟨fun ⟨S', hS', hC, h, _⟩ ↦ ⟨hC, fun c hc ↦ (h c hc).mono
+    (Set.inter_subset_inter_right _ hS')⟩, fun ⟨hC, h⟩ ↦ ⟨S ∩ ⋃₀ C, Set.inter_subset_left, hC,
+      fun c hc ↦ ?_, Set.inter_subset_right⟩⟩
+  obtain ⟨v, hvc, hvS⟩ := h c hc
+  exact ⟨v, hvc, hvS, c, hc, hvc⟩
+
+theorem exists_mem_isSuperCover_iff {v : W} :
+    (∃ S' ⊆ S, v ∈ S' ∧ IsSuperCover C S') ↔
+      v ∈ S ∧ v ∈ ⋃₀ C ∧ ∀ c ∈ C, (c ∩ S).Nonempty :=
+  ⟨fun ⟨_, hS', hv, h⟩ ↦ ⟨hS' hv, h.subset_sUnion hv, (exists_isSuperCover_iff.1 ⟨_, hS', h⟩).2⟩,
+    fun ⟨hvS, hvC, h⟩ ↦ ⟨S ∩ ⋃₀ C, Set.inter_subset_left, ⟨hvS, hvC⟩, hvC.imp fun _ ↦ And.left,
+      fun c hc ↦ (h c hc).imp fun _ hu ↦ ⟨hu.1, hu.2, c, hc, hu.1⟩, Set.inter_subset_right⟩⟩
+
+end SuperCover
+
 /-! ### Non-disjunctive readings (§2) -/
 
 /-- `MAY[φ or ψ]`, (12): the disjuncts super cover some set of accessible worlds. -/

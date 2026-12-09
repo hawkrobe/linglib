@@ -28,15 +28,17 @@ a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
 
 ## Main definitions
 
-* `MinimalCovering.box`, `MinimalCovering.diamond`: the unilateral modals.
-* `MinimalCovering.necessity`, `MinimalCovering.possibility`: the bilateral modals.
-* `MinimalCovering.Formula.eval`: the interpretation of the language.
+* `Inquisitive.MinimalCovering.box`, `Inquisitive.MinimalCovering.diamond`: the unilateral modals.
+* `Inquisitive.MinimalCovering.necessity`, `Inquisitive.MinimalCovering.possibility`: the
+  bilateral modals.
+* `Inquisitive.MinimalCovering.Formula.eval`: the interpretation of the language.
 
 ## Main results
 
-* `MinimalCovering.box_eq_inf_diamond`, `MinimalCovering.truth_necessity_eq_inter`: necessity is
-  orthodox necessity together with possibility.
-* `MinimalCovering.disjoint_truth_falsity`: no sentence is both true and false.
+* `Inquisitive.MinimalCovering.box_eq_inf_diamond`,
+  `Inquisitive.MinimalCovering.truth_necessity_eq_inter`: necessity is orthodox necessity
+  together with possibility.
+* `Inquisitive.MinimalCovering.disjoint_truth_falsity`: no sentence is both true and false.
 
 ## References
 
@@ -50,7 +52,7 @@ a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
 
 open Set Inquisitive Inquisitive.Proposition
 
-namespace MinimalCovering
+namespace Inquisitive.MinimalCovering
 
 variable {W : Type*}
 
@@ -289,4 +291,4 @@ end Formula
 scoped notation:50 φ:51 " ⊨[" V ", " R "] " ψ:51 =>
   LE.le (truth (Formula.eval V R φ)) (truth (Formula.eval V R ψ))
 
-end MinimalCovering
+end Inquisitive.MinimalCovering
