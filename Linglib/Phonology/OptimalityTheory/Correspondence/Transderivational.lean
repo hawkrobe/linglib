@@ -57,7 +57,7 @@ variable {α ρ L : Type*}
 /-- The four positions of a subparadigm, each word with its own input. -/
 inductive Role
   | baseInput | base | derivInput | derivative
-  deriving DecidableEq, Repr
+  deriving DecidableEq
 
 /-- The indices a position `j` of an output bears on the OO relation, given the index pairs
 `io` of the output with an input of length `n`: the input positions it realises, or, when it
@@ -87,7 +87,7 @@ def paradigm (bIn b dIn d : List α) (ioB ioD : List (ℕ × ℕ)) (offset : ℕ
 /-- The two words of a subparadigm, the base first. -/
 inductive Word
   | base | derived
-  deriving DecidableEq, Repr
+  deriving DecidableEq
 
 /-- The position of a word's input. -/
 def Word.input : Word → Role
