@@ -156,6 +156,11 @@ theorem isMinCover_pair_iff_inter_sdiff (hAB : A ≠ B) :
     IsMinCover {A, B} S ↔ S ⊆ A ∪ B ∧ (S ∩ (A \ B)).Nonempty ∧ (S ∩ (B \ A)).Nonempty := by
   simp [isMinCover_iff_inter_sdiff, Set.pair_sdiff_left hAB, Set.pair_sdiff_right hAB]
 
+theorem exists_isMinCover_pair_iff (hAB : A ≠ B) :
+    (∃ S' ⊆ S, S'.Nonempty ∧ IsMinCover {A, B} S') ↔
+      (S ∩ (A \ B)).Nonempty ∧ (S ∩ (B \ A)).Nonempty := by
+  simp [exists_isMinCover_iff, Set.pair_sdiff_left hAB, Set.pair_sdiff_right hAB]
+
 theorem IsSuperCover.subset_sUnion (h : IsSuperCover C S) : S ⊆ ⋃₀ C :=
   h.2.2
 
