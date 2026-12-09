@@ -35,8 +35,8 @@ having the same policy whatever its reasons, the action carries no information a
   statistic that monovaries with the action's value advantage on the agents of positive prior
   mass.
 * `Agent.integral_posterior_plan_le_integral`: and lowers that of one that antivaries with it.
-* `Agent.ForcedAt.posterior_plan_real_singleton`: where every agent has the same policy, an
-  action tells the observer nothing about the agent.
+* `Agent.ForcedAt.posterior_plan`: where every agent has the same policy, an action tells the
+  observer nothing about the agent.
 
 ## References
 
@@ -125,9 +125,9 @@ def ForcedAt (p : Ω → Agent O S A) (β : ℝ) (o : O) : Prop :=
 
 variable {p o} in
 /-- Where the response is forced, an action tells the observer nothing about the agent. -/
-theorem ForcedAt.posterior_plan_real_singleton (h : ForcedAt p β o) (x : A) (ω : Ω) :
-    (((plan p β o)†μ) x).real {ω} = μ.real {ω} :=
-  posterior_real_singleton_of_forall_eq _ μ (comp_plan_apply_singleton_ne_zero p o μ x)
-    (fun ω ω' _ _ ↦ h ω ω') ω
+theorem ForcedAt.posterior_plan (h : ForcedAt p β o) (x : A) : ((plan p β o)†μ) x = μ := by
+  obtain ⟨ω₀⟩ := ‹Nonempty Ω›
+  exact posterior_apply_eq_self _ μ ((p ω₀).policy_apply_singleton_ne_zero β o x)
+    (measure_ne_top _ _) (.of_forall fun ω ↦ by rw [plan_apply, h ω ω₀])
 
 end Agent

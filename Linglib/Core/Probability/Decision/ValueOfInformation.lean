@@ -493,6 +493,7 @@ section Deterministic
 variable [Finite Θ] [MeasurableSingletonClass Θ] [StandardBorelSpace Θ] [Nonempty Θ]
   [Fintype 𝓧] [MeasurableSingletonClass 𝓧]
 
+omit [Finite Θ] [MeasurableSingletonClass Θ] in
 /-- The value of information of observing `f` is the decision value of the prior conditioned on
 each fibre of `f`, weighted by the fibre's probability, less the decision value of the prior. -/
 theorem valueOfInformation_deterministic (V : Measure Θ → ℝ) {f : Θ → 𝓧} (hf : Measurable f)

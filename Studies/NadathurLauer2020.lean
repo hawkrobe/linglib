@@ -502,10 +502,11 @@ instance : IsMarkovKernel (dance M) := inferInstanceAs (IsMarkovKernel (Kernel.d
 observer who knows what Gurung did nothing more about the context, their desire included. -/
 theorem posterior_dance_of_not_freeDecision {g : Bool} (h : ¬ FreeDecision M g) (ν : Measure U)
     [IsProbabilityMeasure ν] (hν : ∀ u, ν {u} ≠ 0 → M.solve u .G = g) {d : Bool}
-    (hd : (dance M ∘ₘ ν) {d} ≠ 0) (u : U) : (((dance M)†ν) d).real {u} = ν.real {u} :=
-  posterior_real_singleton_of_forall_eq _ ν hd (fun u u' hu hu' ↦ by
-    simp only [dance, Kernel.deterministic_apply]
-    exact congrArg _ (of_not_not fun hne ↦ h ⟨u, u', hν u hu, hν u' hu', hne⟩)) u
+    (hd : (dance M ∘ₘ ν) {d} ≠ 0) : ((dance M)†ν) d = ν := by
+  obtain ⟨u₀, hu₀, h₀⟩ := (Measure.comp_apply_singleton_ne_zero_iff _ ν).1 hd
+  refine posterior_apply_eq_self _ ν h₀ (measure_ne_top _ _) (ae_iff_of_countable.2 fun u hu ↦ ?_)
+  simp only [dance, Kernel.deterministic_apply]
+  rw [of_not_not fun hne ↦ h ⟨u, u₀, hν u hu, hν u₀ hu₀, hne⟩]
 
 end Observer
 

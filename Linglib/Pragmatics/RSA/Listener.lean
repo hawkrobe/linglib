@@ -434,6 +434,7 @@ theorem comp_real_mul_listener_real (u : U) (w : W) :
     rw [h, ENNReal.toReal_zero, zero_mul, ← ENNReal.toReal_mul, h0, ENNReal.toReal_zero]
   · rw [← ENNReal.toReal_mul, ENNReal.mul_div_cancel h (measure_ne_top _ _), ENNReal.toReal_mul]
 
+omit [Fintype W] [MeasurableSingletonClass W] in
 theorem listener_apply_eq_posterior [StandardBorelSpace W] [Nonempty W] {u : U}
     (hu : (κ ∘ₘ μ) {u} ≠ 0) : listener μ κ u = (κ†μ) u :=
   Kernel.ofDensity_apply_eq_posterior κ μ hu

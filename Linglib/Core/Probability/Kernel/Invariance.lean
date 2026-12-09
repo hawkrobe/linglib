@@ -7,7 +7,6 @@ module
 
 public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.Probability.Kernel.Composition.Lemmas
-public import Linglib.Core.Probability.Kernel.Posterior
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.Probability.Kernel.Invariance
 public import Mathlib.Probability.Kernel.Irreducible

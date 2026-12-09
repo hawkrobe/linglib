@@ -15,9 +15,10 @@ public import Mathlib.MeasureTheory.Measure.Typeclasses.ZeroOne
 # Dirac measures and their sums
 
 A Dirac measure is a zero-one measure, and a measure concentrated at a point is a multiple of the
-Dirac measure there. Inclusion of sets is comparison of their measures under every measure. A nonzero
-measure on a countable space charges some point. The measure `∑ b, w b • dirac b` on a finite
-type gives a set the total weight of its points.
+Dirac measure there; a probability measure carried by two points gives them masses summing to
+one. Inclusion of sets is comparison of their measures under every measure. A nonzero measure on a
+countable space charges some point. The measure `∑ b, w b • dirac b` on a finite type gives a set
+the total weight of its points.
 `[UPSTREAM]` candidate for `Mathlib/MeasureTheory/Measure/Dirac/Basic.lean`.
 -/
 
@@ -71,6 +72,23 @@ theorem eq_of_dirac_apply_singleton_ne_zero {a b : α} (h : dirac a {b} ≠ 0) :
   exact (Set.mem_singleton_iff.1 (Set.mem_of_indicator_ne_zero h)).symm
 
 end Dirac
+
+section Pair
+
+variable {α : Type*} [MeasurableSpace α] [MeasurableSingletonClass α] [Fintype α]
+
+/-- A probability measure on a finite type whose points of positive mass lie in `{a, b}` gives
+those two points masses that sum to one. -/
+theorem _root_.MeasureTheory.measureReal_singleton_add_singleton_of_pair (μ : Measure α)
+    [IsProbabilityMeasure μ] {a b : α} (hab : a ≠ b) (hsupp : ∀ c, μ {c} ≠ 0 → c = a ∨ c = b) :
+    μ.real {a} + μ.real {b} = 1 := by
+  have h := measure_univ (μ := μ)
+  rw [← Finset.coe_univ, ← sum_measure_singleton,
+    Fintype.sum_eq_add a b hab (fun c hc ↦ of_not_not (mt (hsupp c) (not_or.mpr hc)))] at h
+  rw [measureReal_def, measureReal_def,
+    ← ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _), h, ENNReal.toReal_one]
+
+end Pair
 
 section FinsetSum
 
