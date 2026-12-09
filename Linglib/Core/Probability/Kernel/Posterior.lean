@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Core.Probability.Kernel.Composition.Lemmas
-public import Linglib.Core.Probability.Moments.Covariance
 public import Mathlib.Probability.Kernel.Invariance
 public import Mathlib.Probability.Kernel.Posterior
 
@@ -23,10 +22,8 @@ with no Radon–Nikodym derivative. A likelihood that is one positive constant o
 zero off it conditions the prior on the set; a deterministic observation and an uninformative one
 are the two extreme cases.
 
-On a finite space of states, the posterior expectation of a statistic compares with its prior
-expectation as the statistic's covariance with the likelihood, which is Chebyshev's integral
-inequality. Drawing a state from the posterior given an observation of a state drawn from the prior
-leaves the prior invariant.
+Drawing a state from the posterior given an observation of a state drawn from the prior leaves the
+prior invariant.
 
 ## Main statements
 
@@ -40,9 +37,6 @@ leaves the prior invariant.
 * `ProbabilityTheory.posterior_deterministic_eq_cond`, `ProbabilityTheory.posterior_apply_eq_self`:
   a deterministic observation conditions the prior on its fibre, and an observation with a constant
   likelihood leaves the prior as it was.
-* `ProbabilityTheory.integral_le_integral_posterior`: conditioning on an observation raises the
-  expectation of a statistic that monovaries with the observation's likelihood on the states of
-  positive prior mass.
 * `ProbabilityTheory.invariant_posterior_comp`, `ProbabilityTheory.invariant_comp_posterior`,
   `ProbabilityTheory.invariant_id_prod_comp_prodMkLeft_posterior`: the chains that alternate the
   likelihood and the posterior leave the prior, the prior predictive and the joint invariant.
@@ -161,129 +155,6 @@ theorem ae_eq_posterior_of_eq_of_ne_zero [Fintype Ω] [Countable 𝓧]
     exact Finset.sum_congr rfl fun ω _ ↦ key ω
   rw [hη x hx ω, posterior_apply_singleton κ μ hx ω, key, hsum,
     ENNReal.mul_div_mul_left _ _ (mul_ne_zero hc₀ h₀) (ENNReal.mul_ne_top hc (measure_ne_top _ _))]
-
-/-! ### Comparison with the prior -/
-
-theorem real_lt_posterior_real_singleton_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) {ω : Ω}
-    (hω : μ {ω} ≠ 0) :
-    μ.real {ω} < ((κ†μ) x).real {ω} ↔ (κ ∘ₘ μ).real {x} < (κ ω).real {x} := by
-  have hm : 0 < (κ ∘ₘ μ).real {x} := ENNReal.toReal_pos hx (measure_ne_top _ _)
-  have hμ : 0 < μ.real {ω} := ENNReal.toReal_pos hω (measure_ne_top _ _)
-  rw [posterior_real_singleton κ μ hx, lt_div_iff₀ hm, mul_lt_mul_iff_of_pos_left hμ]
-
-theorem posterior_real_singleton_lt_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) {ω : Ω}
-    (hω : μ {ω} ≠ 0) :
-    ((κ†μ) x).real {ω} < μ.real {ω} ↔ (κ ω).real {x} < (κ ∘ₘ μ).real {x} := by
-  have hm : 0 < (κ ∘ₘ μ).real {x} := ENNReal.toReal_pos hx (measure_ne_top _ _)
-  have hμ : 0 < μ.real {ω} := ENNReal.toReal_pos hω (measure_ne_top _ _)
-  rw [posterior_real_singleton κ μ hx, div_lt_iff₀ hm, mul_lt_mul_iff_of_pos_left hμ]
-
-/-- An observation leaves the mass of a state of positive prior mass where it was exactly when
-the state emits the observation as often as the prior predicts it. -/
-theorem posterior_real_singleton_eq_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) {ω : Ω}
-    (hω : μ {ω} ≠ 0) :
-    ((κ†μ) x).real {ω} = μ.real {ω} ↔ (κ ω).real {x} = (κ ∘ₘ μ).real {x} := by
-  have hm : (κ ∘ₘ μ).real {x} ≠ 0 := by rwa [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)]
-  have hμ : μ.real {ω} ≠ 0 := by rwa [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)]
-  rw [posterior_real_singleton κ μ hx, div_eq_iff hm, mul_right_inj' hμ]
-
-/-! ### Expectations under the posterior
-
-Bayes' rule reweights the prior by the likelihood, so the posterior expectation of a statistic
-compares with its prior expectation as the statistic's covariance with the likelihood:
-Chebyshev's integral inequality. -/
-
-section Expectation
-
-variable [Fintype Ω] {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0)
-include hx
-
-theorem integral_posterior (f : Ω → ℝ) :
-    ∫ ω, f ω ∂((κ†μ) x) = (∫ ω, f ω * (κ ω).real {x} ∂μ) / (κ ∘ₘ μ).real {x} := by
-  rw [integral_fintype .of_finite, integral_fintype .of_finite, Finset.sum_div]
-  exact Finset.sum_congr rfl fun ω _ ↦ by
-    rw [posterior_real_singleton κ μ hx, smul_eq_mul, smul_eq_mul]; ring
-
-variable [IsProbabilityMeasure μ] {f : Ω → ℝ}
-
-/-- Conditioning on an observation raises the expectation of a statistic that monovaries with
-the observation's likelihood on the states of positive prior mass. -/
-theorem integral_le_integral_posterior
-    (hf : MonovaryOn f (fun ω ↦ (κ ω).real {x}) {ω | μ {ω} ≠ 0}) :
-    ∫ ω, f ω ∂μ ≤ ∫ ω, f ω ∂((κ†μ) x) := by
-  have hm : 0 < (κ ∘ₘ μ).real {x} := ENNReal.toReal_pos hx (measure_ne_top _ _)
-  rw [integral_posterior κ μ hx, le_div_iff₀ hm, Measure.comp_real_singleton_eq_integral]
-  simpa [probReal_univ] using
-    hf.integral_mul_integral_le_measureReal_univ_mul_integral (μ := μ) .of_finite .of_finite
-      .of_finite (ae_iff_of_countable.2 fun _ h ↦ h)
-
-theorem integral_posterior_le_integral
-    (hf : AntivaryOn f (fun ω ↦ (κ ω).real {x}) {ω | μ {ω} ≠ 0}) :
-    ∫ ω, f ω ∂((κ†μ) x) ≤ ∫ ω, f ω ∂μ := by
-  have hm : 0 < (κ ∘ₘ μ).real {x} := ENNReal.toReal_pos hx (measure_ne_top _ _)
-  rw [integral_posterior κ μ hx, div_le_iff₀ hm, Measure.comp_real_singleton_eq_integral]
-  simpa [probReal_univ] using
-    hf.measureReal_univ_mul_integral_le_integral_mul_integral (μ := μ) .of_finite .of_finite
-      .of_finite (ae_iff_of_countable.2 fun _ h ↦ h)
-
-end Expectation
-
-/-! ### Priors carried by two atoms
-
-Under a prior whose support lies in a pair `{ω, ω'}`, the observation's marginal has two terms,
-so the comparison of the posterior with the prior at one atom is the comparison of the two
-likelihoods. -/
-
-section Pair
-
-variable [Fintype Ω] {ω ω' : Ω} (hne : ω ≠ ω') (hsupp : ∀ ω'', μ {ω''} ≠ 0 → ω'' = ω ∨ ω'' = ω')
-include hne hsupp
-
-/-- Under two priors carried by the same two atoms, at an observation both atoms emit with
-positive likelihood, the posterior mass of an atom is strictly increasing in its prior mass, so
-Bayes' rule is prior-sensitive. -/
-theorem posterior_real_singleton_lt_posterior_of_pair {ν : Measure Ω} [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (hν : ∀ ω'', ν {ω''} ≠ 0 → ω'' = ω ∨ ω'' = ω') {x : 𝓧}
-    (hκω : κ ω {x} ≠ 0) (hκω' : κ ω' {x} ≠ 0) (hμν : μ.real {ω} < ν.real {ω}) :
-    ((κ†μ) x).real {ω} < ((κ†ν) x).real {ω} := by
-  have hμm := Measure.comp_apply_singleton_ne_zero_of_pair κ μ hne hsupp hκω hκω'
-  have hνm := Measure.comp_apply_singleton_ne_zero_of_pair κ ν hne hν hκω hκω'
-  have hμ1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
-  have hν1 := measureReal_singleton_add_singleton_of_pair ν hne hν
-  have ha : 0 < (κ ω).real {x} := ENNReal.toReal_pos hκω (measure_ne_top _ _)
-  have hb : 0 < (κ ω').real {x} := ENNReal.toReal_pos hκω' (measure_ne_top _ _)
-  have hμr : 0 < (κ ∘ₘ μ).real {x} := ENNReal.toReal_pos hμm (measure_ne_top _ _)
-  have hνr : 0 < (κ ∘ₘ ν).real {x} := ENNReal.toReal_pos hνm (measure_ne_top _ _)
-  rw [posterior_real_singleton κ μ hμm, posterior_real_singleton κ ν hνm,
-    div_lt_div_iff₀ hμr hνr, Measure.comp_real_singleton_of_pair κ μ hne hsupp,
-    Measure.comp_real_singleton_of_pair κ ν hne hν,
-    show μ.real {ω'} = 1 - μ.real {ω} by linarith,
-    show ν.real {ω'} = 1 - ν.real {ω} by linarith]
-  nlinarith [mul_pos (mul_pos ha hb) (sub_pos.2 hμν)]
-
-variable [IsProbabilityMeasure μ] {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (hω : μ {ω} ≠ 0)
-  (hω' : μ {ω'} ≠ 0)
-include hx hω hω'
-
-theorem real_lt_posterior_real_singleton_iff_of_pair :
-    μ.real {ω} < ((κ†μ) x).real {ω} ↔ (κ ω').real {x} < (κ ω).real {x} := by
-  have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
-  have h2 : 0 < μ.real {ω'} := ENNReal.toReal_pos hω' (measure_ne_top _ _)
-  rw [real_lt_posterior_real_singleton_iff κ μ hx hω,
-    Measure.comp_real_singleton_of_pair κ μ hne hsupp,
-    show μ.real {ω} = 1 - μ.real {ω'} by linarith]
-  constructor <;> intro h <;> nlinarith
-
-theorem posterior_real_singleton_lt_iff_of_pair :
-    ((κ†μ) x).real {ω} < μ.real {ω} ↔ (κ ω).real {x} < (κ ω').real {x} := by
-  have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
-  have h2 : 0 < μ.real {ω'} := ENNReal.toReal_pos hω' (measure_ne_top _ _)
-  rw [posterior_real_singleton_lt_iff κ μ hx hω,
-    Measure.comp_real_singleton_of_pair κ μ hne hsupp,
-    show μ.real {ω} = 1 - μ.real {ω'} by linarith]
-  constructor <;> intro h <;> nlinarith
-
-end Pair
 
 end Atom
 

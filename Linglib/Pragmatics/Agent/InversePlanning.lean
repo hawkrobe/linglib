@@ -5,7 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.Probability.Kernel.Posterior
+public import Linglib.Core.Probability.Kernel.OfDensity
 public import Linglib.Pragmatics.Agent.Basic
 
 /-!
@@ -95,9 +95,11 @@ theorem integral_le_integral_posterior_plan (hβ : 0 < β) (hxx' : x ≠ x')
     (hall : ∀ c, c = x ∨ c = x')
     (hf : MonovaryOn f (fun ω ↦ (p ω).value o x - (p ω).value o x') {ω | μ {ω} ≠ 0}) :
     ∫ ω, f ω ∂μ ≤ ∫ ω, f ω ∂((plan p β o)†μ) x := by
-  refine integral_le_integral_posterior _ μ (comp_plan_apply_singleton_ne_zero p o μ x)
-    fun i hi j hj hij ↦ ?_
-  simp only [plan_apply, policy_real_of_pair hxx' hall] at hij
+  have hx := comp_plan_apply_singleton_ne_zero p (β := β) o μ x
+  rw [← Kernel.ofDensity_apply_eq_posterior _ μ hx]
+  refine Kernel.integral_le_integral_ofDensity μ (fun _ ↦ measure_ne_top _ _)
+    (by rwa [← Measure.bind_apply (.singleton x) (Kernel.aemeasurable _)]) fun i hi j hj hij ↦ ?_
+  simp only [plan_apply, ← measureReal_def, policy_real_of_pair hxx' hall] at hij
   exact hf hi hj ((mul_lt_mul_iff_of_pos_left hβ).1 (Real.sigmoid_lt_iff.1 hij))
 
 /-- Seeing an agent choose `x` over `x'` lowers the observer's expectation of a statistic that
@@ -106,17 +108,12 @@ theorem integral_posterior_plan_le_integral (hβ : 0 < β) (hxx' : x ≠ x')
     (hall : ∀ c, c = x ∨ c = x')
     (hf : AntivaryOn f (fun ω ↦ (p ω).value o x - (p ω).value o x') {ω | μ {ω} ≠ 0}) :
     ∫ ω, f ω ∂((plan p β o)†μ) x ≤ ∫ ω, f ω ∂μ := by
-  refine integral_posterior_le_integral _ μ (comp_plan_apply_singleton_ne_zero p o μ x)
-    fun i hi j hj hij ↦ ?_
-  simp only [plan_apply, policy_real_of_pair hxx' hall] at hij
+  have hx := comp_plan_apply_singleton_ne_zero p (β := β) o μ x
+  rw [← Kernel.ofDensity_apply_eq_posterior _ μ hx]
+  refine Kernel.integral_ofDensity_le_integral μ (fun _ ↦ measure_ne_top _ _)
+    (by rwa [← Measure.bind_apply (.singleton x) (Kernel.aemeasurable _)]) fun i hi j hj hij ↦ ?_
+  simp only [plan_apply, ← measureReal_def, policy_real_of_pair hxx' hall] at hij
   exact hf hi hj ((mul_lt_mul_iff_of_pos_left hβ).1 (Real.sigmoid_lt_iff.1 hij))
-
-/-- Seeing an action leaves the observer's estimate of an agent of positive prior mass where it
-was exactly when that agent takes the action as often as the population does. -/
-theorem posterior_plan_real_singleton_eq_iff (x : A) {ω : Ω} (hω : μ {ω} ≠ 0) :
-    (((plan p β o)†μ) x).real {ω} = μ.real {ω} ↔
-      ((p ω).policy β o).real {x} = (plan p β o ∘ₘ μ).real {x} :=
-  posterior_real_singleton_eq_iff _ μ (comp_plan_apply_singleton_ne_zero p o μ x) hω
 
 /-- The response of a population of agents is forced at an observation when every member has the
 same policy there, so that what an agent does does not depend on its reasons. -/

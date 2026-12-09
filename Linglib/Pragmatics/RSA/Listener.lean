@@ -180,13 +180,7 @@ theorem listener_apply_le_of_setLIntegral_mul_le {μ : Measure W} [IsProbability
     _ ≤ (∫⁻ w in E, S w {u} ∂μ) * μ E + (∫⁻ w in Eᶜ, S w {u} ∂μ) * μ E := by gcongr
     _ = μ E * ((∫⁻ w in E, S w {u} ∂μ) + ∫⁻ w in Eᶜ, S w {u} ∂μ) := by ring
 
-variable [MeasurableSingletonClass W]
-
-theorem listener_apply_singleton' (u : U) (w : W) :
-    listener μ S u {w} = S w {u} * μ {w} / ∫⁻ w', S w' {u} ∂μ :=
-  Kernel.ofDensity_apply_singleton' μ _ u w
-
-variable [Fintype W]
+variable [MeasurableSingletonClass W] [Fintype W]
 
 theorem listener_apply_singleton (u : U) (w : W) :
     listener μ S u {w} = S w {u} * μ {w} / ∑ w', S w' {u} * μ {w'} :=
@@ -364,10 +358,6 @@ section Uniform
 
 variable [Fintype W] [MeasurableSingletonClass W] (S : W → Measure U)
 
-theorem listener_uniformOn_univ_apply_singleton [Nonempty W] (u : U) (w : W) :
-    listener (uniformOn Set.univ) S u {w} = S w {u} / ∑ w', S w' {u} :=
-  Kernel.ofDensity_uniformOn_apply_singleton _ u w
-
 variable [∀ w, IsFiniteMeasure (S w)]
 
 theorem listener_uniformOn_univ_real_finset [Nonempty W] (u : U) (E : Finset W) :
@@ -382,11 +372,6 @@ theorem listener_uniformOn_real_lt_iff (u : U) (w₁ w₂ : W) :
       (S w₁).real {u} < (S w₂).real {u} :=
   listener_real_singleton_lt_iff_of_forall_eq _ S uniformOn_univ_singleton_eq
     uniformOn_univ_singleton_ne_zero u w₁ w₂
-
-theorem listener_uniformOn_real_le_iff (u : U) (w₁ w₂ : W) :
-    (listener (uniformOn Set.univ) S u).real {w₁} ≤ (listener (uniformOn Set.univ) S u).real {w₂} ↔
-      (S w₁).real {u} ≤ (S w₂).real {u} :=
-  not_lt.symm.trans ((not_congr (listener_uniformOn_real_lt_iff S u w₂ w₁)).trans not_lt)
 
 theorem listener_uniformOn_real_finset_lt_iff (u : U) (E₁ E₂ : Finset W) :
     (listener (uniformOn Set.univ) S u).real ↑E₁ < (listener (uniformOn Set.univ) S u).real ↑E₂ ↔
@@ -419,9 +404,6 @@ theorem isProbabilityMeasure_listener {u : U} (hu : (κ ∘ₘ μ) {u} ≠ 0) :
   refine Kernel.isProbabilityMeasure_ofDensity μ _ u ?_ ?_ <;>
     rw [lintegral_fintype, sum_mul_eq_comp_apply_singleton]
   exacts [hu, measure_ne_top _ _]
-
-theorem isMarkovKernel_listener (h : ∀ u, (κ ∘ₘ μ) {u} ≠ 0) : IsMarkovKernel (listener μ κ) :=
-  ⟨fun u ↦ isProbabilityMeasure_listener μ κ (h u)⟩
 
 theorem comp_real_mul_listener_real (u : U) (w : W) :
     (κ ∘ₘ μ).real {u} * (listener μ κ u).real {w} = μ.real {w} * (κ w).real {u} := by

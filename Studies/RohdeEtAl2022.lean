@@ -119,9 +119,11 @@ theorem measureEntropy_le_integral_surprisal (hα : 0 < α) :
   have hx : (spoke μ α cs cn ∘ₘ μ) {true} ≠ 0 :=
     Measure.comp_apply_singleton_ne_zero _ _ hv
       ((spoke_apply_true_eq_zero_iff μ α cs cn hα).not.2 hv)
-  rw [measureEntropy_eq_integral_surprisal μ (.of_finite), L1, listener_apply_eq_posterior _ _ hx]
-  refine integral_le_integral_posterior _ _ hx fun i hi j hj hij ↦ ?_
-  dsimp only at hij
+  rw [measureEntropy_eq_integral_surprisal μ (.of_finite), L1]
+  refine Kernel.integral_le_integral_ofDensity μ (fun _ ↦ measure_ne_top _ _)
+    (by rwa [← Measure.bind_apply (.singleton true) (Kernel.aemeasurable _)])
+    fun i hi j hj hij ↦ ?_
+  simp only [← measureReal_def] at hij
   rw [spoke_real_true μ α cs cn hα hi, spoke_real_true μ α cs cn hα hj, Real.sigmoid_lt_iff,
     mul_lt_mul_iff_of_pos_left hα, sub_lt_sub_iff_right] at hij
   exact hij.le
