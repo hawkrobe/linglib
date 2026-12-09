@@ -4,6 +4,8 @@ public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.Prosody.Word
 public import Linglib.Phonology.OptimalityTheory.Constraint.NonIntervention
 public import Linglib.Phonology.OptimalityTheory.PartiallyOrderedConstraints
+public import Linglib.Data.Examples.MartinezParicioKager2015
+public import Linglib.Data.Languages
 public import Mathlib.Data.List.Sections
 import Mathlib.Tactic.IntervalCases
 
@@ -36,6 +38,11 @@ those of each of its feet. Where one shape of each size is best on the constrain
 a word is no better than the word of its pattern with those shapes, and the optimum is found
 among the patterns.
 
+The optima are compared with the stresses of the Cayuvava and Chugach words the paper opens
+with. The strata for Chugach select words with the attested stresses, and so do the strata for
+Cayuvava once left and right are exchanged, since Cayuvava counts its ternary feet from the
+right edge of the word.
+
 ## Implementation notes
 
 * Candidates are `Prosody.MetricalTree`s with every weight zero, since the systems are
@@ -53,6 +60,11 @@ among the patterns.
   leave out the two constraints on the head foot, and so does the constraint set here. A
   candidate has at least one foot, as the paper's candidates have exactly one head foot; a word
   without feet violates no constraint on the word.
+* The paper's patterns abstract over mirror images and over the headedness of feet, and its
+  ranking for the strictly ternary pattern is the one with ternary feet at the left edge.
+  `cayuvavaRight` is that ranking with left and right exchanged in Chain and in the constraints
+  on the adjunct, which puts dactyls at the right edge; the stresses of the Cayuvava words are
+  compared with its optima.
 * The tableaux of the paper's second section abstract over foot form, with heads foot-initial
   and the adjunct on the right; their marks are checked on words over `una`, `bin` and `ter`.
 
@@ -141,7 +153,7 @@ theorem align_max (e : Edge) (t : MetricalTree) :
     align .max e t = (t.children.countP fun c ↦ IsFt c) - 1 :=
   Constraint.intervened_self IsFt e t.children
 
-/-- At either edge the violations of Align-min and Align-non-min sum to those of Align-max. -/
+-- At either edge the violations of Align-min and Align-non-min sum to those of Align-max.
 theorem align_min_add_align_nonMin (e : Edge) (t : MetricalTree) :
     align .min e t + align .nonMin e t = align .max e t :=
   Constraint.intervened_add_intervened IsFt IsFt e t.children
@@ -466,6 +478,14 @@ def cayuvava : Con → Fin 3
   | .align .syl .left => 1
   | .align .max _ | .align .nonMin _ | .iamb | .adjunct .left => 2
 
+/-- The strata of (32) with left and right exchanged in Chain and in the constraints on the
+adjunct: Chain-L, the alignment of non-recursive and unary feet, Trochee and Trochee-non-min over
+Chain-R over the rest. -/
+def cayuvavaRight : Con → Fin 3
+  | .align .syl .left | .align .min _ | .align .unary _ | .trochee | .adjunct .left => 0
+  | .align .syl .right => 1
+  | .align .max _ | .align .nonMin _ | .iamb | .adjunct .right => 2
+
 /-- (30a): the strata for Chugach and Estonian, with both Chain constraints, Iamb and
 Trochee-non-min on top and Align-R-min over Align-L-min. -/
 def chugach : Con → Fin 4
@@ -485,6 +505,12 @@ unfooted. -/
 def cayuvavaParse (n : ℕ) : List MetricalTree :=
   (if n = 2 then [.binary] else .replicate (n / 3) .ternary ++ .replicate (n % 3) .syl).map
     (fill bin (adjoin .left (.trochee 0 0)))
+
+/-- Ternary feet `((σ́σ)σ)` from the right edge, and the one or two syllables left over unfooted
+at the left edge. -/
+def cayuvavaRightParse (n : ℕ) : List MetricalTree :=
+  (if n = 2 then [.binary] else .replicate (n % 3) .syl ++ .replicate (n / 3) .ternary).map
+    (fill bin ter)
 
 /-- Table VIII: ternary feet `((σσ́)σ)` from the left edge, closed by one binary foot `(σσ́)`
 for two syllables left over and by two for four. -/
@@ -510,6 +536,13 @@ theorem cayuvava_optimum (hσ : σ.IsLinearExtension (stratified cayuvava Eq)) :
   interval_cases n <;>
     exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
+theorem cayuvavaRight_optimum (hσ : σ.IsLinearExtension (stratified cayuvavaRight Eq)) :
+    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (cayuvavaRightParse n)) := by
+  intro n hn
+  obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
+  interval_cases n <;>
+    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
+
 /-- Under every ranking refining the strata for Chugach and Estonian, a word of two to eight
 syllables is parsed exhaustively into ternary feet from the left, closed by one or two binary
 feet. -/
@@ -528,5 +561,54 @@ theorem garawa_optimum (hσ : σ.IsLinearExtension (stratified garawa Eq)) :
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
   interval_cases n <;>
     exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
+
+/-! ### Attested stress -/
+
+/-- The stressed syllables of a tree, counted from one at the left edge. -/
+def stresses (t : MetricalTree) : List ℕ :=
+  ((t.subtrees.filter fun s ↦ IsSyl s).zipIdx 1).filterMap fun p ↦
+    if p.1.value.isHead then some p.2 else none
+
+/-- The number of syllables a row records. -/
+def Examples.Length.toNat : Examples.Length → ℕ
+  | .five => 5
+  | .six => 6
+  | .seven => 7
+  | .eight => 8
+
+/-- The place of a syllable a row records as stressed, counted from one. -/
+def Examples.Position.toNat : Examples.Position → ℕ
+  | .first => 1
+  | .second => 2
+  | .third => 3
+  | .fourth => 4
+  | .fifth => 5
+  | .sixth => 6
+  | .seventh => 7
+
+/-- Strata select the stresses `l` for words of `n` syllables when every ranking refining them
+picks a word with those stresses. -/
+def Selects {s : ℕ} (stratumOf : Con → Fin s) (n : ℕ) (l : List ℕ) : Prop :=
+  ∀ σ : Ranking.Enumeration Con 14, σ.IsLinearExtension (stratified stratumOf Eq) →
+    ∃ w, system.PicksAt σ n w ∧ stresses w = l
+
+/-- (1): each Cayuvava word has the stresses that the strata of (32) with the edges exchanged
+select for its length, and each Chugach word those that the strata of (30a) select. -/
+theorem attested_stress (x : Examples.Example) : ∃ n ∈ x.syllables,
+    x.datum.language = .cayubaba ∧ Selects cayuvavaRight n.toNat (x.stress.map (·.toNat)) ∨
+      x.datum.language = .chugach ∧ Selects chugach n.toNat (x.stress.map (·.toNat)) := by
+  cases x
+  case ex_1a_3n => exact ⟨_, rfl, .inl ⟨by decide, fun _ hσ ↦
+    ⟨_, cayuvavaRight_optimum hσ 6 (by decide), by decide⟩⟩⟩
+  case ex_1a_3n1 => exact ⟨_, rfl, .inl ⟨by decide, fun _ hσ ↦
+    ⟨_, cayuvavaRight_optimum hσ 7 (by decide), by decide⟩⟩⟩
+  case ex_1a_3n2 => exact ⟨_, rfl, .inl ⟨by decide, fun _ hσ ↦
+    ⟨_, cayuvavaRight_optimum hσ 8 (by decide), by decide⟩⟩⟩
+  case ex_1b_3n => exact ⟨_, rfl, .inr ⟨by decide, fun _ hσ ↦
+    ⟨_, chugach_optimum hσ 6 (by decide), by decide⟩⟩⟩
+  case ex_1b_3n1 => exact ⟨_, rfl, .inr ⟨by decide, fun _ hσ ↦
+    ⟨_, chugach_optimum hσ 7 (by decide), by decide⟩⟩⟩
+  case ex_1b_3n2 => exact ⟨_, rfl, .inr ⟨by decide, fun _ hσ ↦
+    ⟨_, chugach_optimum hσ 5 (by decide), by decide⟩⟩⟩
 
 end MartinezParicioKager2015
