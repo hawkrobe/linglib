@@ -4,7 +4,7 @@ public import Mathlib.Algebra.Torsor.Basic
 public import Mathlib.Algebra.Order.GroupWithZero.OrderIso
 public import Mathlib.Basic.Real.Embedding
 public import Linglib.Core.Algebra.Order.Archimedean.Hom
-public import Linglib.Semantics.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 import Mathlib.Tactic.Linarith
 

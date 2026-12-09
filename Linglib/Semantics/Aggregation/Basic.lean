@@ -7,7 +7,7 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Order.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Linglib.Core.Order.Antisymmetrization
-public import Linglib.Semantics.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 /-!
 # Aggregation rules

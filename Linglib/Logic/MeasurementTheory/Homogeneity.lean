@@ -8,7 +8,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Order.Fin.Basic
-public import Linglib.Semantics.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination

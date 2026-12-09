@@ -32,10 +32,9 @@ order.
 * `CresswellDegree φ`: the degrees of `φ`, with the order of the trace.
 * `x >[φ] y`, notation of the scope `CresswellDegree`: the relation `φ` induces between its
   degrees.
-* `CresswellDegree.lift`: the order embedding of the degrees of `φ` into a linear order in which
-  a measure represents `φ`.
-* `CresswellDegree.orderIsoRange`: the degrees of `φ` are the values of a measure that
-  represents it.
+* `CresswellDegree.lift`: the order embedding of the degrees of `φ` by a measure whose order is
+  the trace of `φ`.
+* `CresswellDegree.orderIsoRange`: the degrees of `φ` are the values of such a measure.
 
 ## Main results
 
@@ -192,13 +191,14 @@ theorem trace_le_iff_of_lt (h : ∀ a b, φ a b ↔ μ b < μ a) : (trace φ).le
     ⟨fun c hac ↦ (h b c).2 (((h a c).1 hac).trans_le hle),
       fun c hcb ↦ (h c a).2 (hle.trans_lt ((h c b).1 hcb))⟩⟩
 
-/-- The non-strict comparison read off a measure has the same trace as the strict one. -/
-theorem trace_le_iff_of_le (h : ∀ a b, φ a b ↔ μ b ≤ μ a) : (trace φ).le a b ↔ μ a ≤ μ b :=
+end Measure
+
+/-- The trace of the non-strict comparison read off a measure is the order of the measure. -/
+theorem trace_le_iff_of_le [Preorder D] {μ : E → D} (h : ∀ a b, φ a b ↔ μ b ≤ μ a) :
+    (trace φ).le a b ↔ μ a ≤ μ b :=
   ⟨fun h' ↦ (h b a).1 (h'.1 a ((h a a).2 le_rfl)), fun hle ↦
     ⟨fun c hac ↦ (h b c).2 (((h a c).1 hac).trans hle),
       fun c hcb ↦ (h c a).2 (hle.trans ((h c b).1 hcb))⟩⟩
-
-end Measure
 
 end Preorder
 
@@ -263,13 +263,14 @@ theorem cresswellSetoid_eq_ker_of_lt (h : ∀ a b, φ a b ↔ μ b < μ a) :
   Setoid.ext fun _ _ ↦ (and_congr (Preorder.trace_le_iff_of_lt h)
     (Preorder.trace_le_iff_of_lt h)).trans le_antisymm_iff.symm
 
-/-- The non-strict comparison read off a measure has the same degrees as the strict one. -/
-theorem cresswellSetoid_eq_ker_of_le (h : ∀ a b, φ a b ↔ μ b ≤ μ a) :
+end Measure
+
+/-- Under the non-strict comparison read off a measure, two things are indistinguishable exactly
+when they measure the same. -/
+theorem cresswellSetoid_eq_ker_of_le [PartialOrder D] {μ : E → D} (h : ∀ a b, φ a b ↔ μ b ≤ μ a) :
     cresswellSetoid φ = Setoid.ker μ :=
   Setoid.ext fun _ _ ↦ (and_congr (Preorder.trace_le_iff_of_le h)
     (Preorder.trace_le_iff_of_le h)).trans le_antisymm_iff.symm
-
-end Measure
 
 /-! ### Degrees -/
 
@@ -352,28 +353,35 @@ theorem total_and_forall_mk_lt_mk_iff :
 
 section Measure
 
-variable [LinearOrder D]
+variable [PartialOrder D]
 
-/-- The degrees of a comparison embed in any linear order in which a measure represents the
+/-- The degrees of a comparison embed in any order by a measure whose order is the trace of the
 comparison, the degree of `a` going to the measure of `a`. -/
-def lift (μ : E → D) (h : ∀ a b, φ a b ↔ μ b < μ a) : CresswellDegree φ ↪o D :=
-  .ofMapLEIff (Quotient.lift μ fun _ _ hab ↦ (cresswellSetoid_eq_ker_of_lt h).le hab) <|
-    Quotient.ind₂ fun _ _ ↦ (Preorder.trace_le_iff_of_lt h).symm
+def lift (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) : CresswellDegree φ ↪o D :=
+  .ofMapLEIff (Quotient.lift μ fun _ _ hab ↦ le_antisymm ((h _ _).1 hab.1) ((h _ _).1 hab.2)) <|
+    Quotient.ind₂ fun _ _ ↦ (h _ _).symm
 
 @[simp]
-theorem lift_mk (μ : E → D) (h : ∀ a b, φ a b ↔ μ b < μ a) (a : E) : lift μ h ⟦a⟧ = μ a :=
+theorem lift_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) (a : E) :
+    lift μ h ⟦a⟧ = μ a :=
   rfl
 
-/-- The degrees of a comparison that a measure represents are the values of the measure, in
-their order. -/
-noncomputable def orderIsoRange (μ : E → D) (h : ∀ a b, φ a b ↔ μ b < μ a) :
+/-- The degrees of a comparison are the values of a measure whose order is the trace of the
+comparison, in their order. -/
+noncomputable def orderIsoRange (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) :
     CresswellDegree φ ≃o Set.range μ :=
   (lift μ h).orderIso.trans (Set.orderIsoOfEq _ _ (Set.range_quot_lift _))
 
 @[simp]
-theorem coe_orderIsoRange_mk (μ : E → D) (h : ∀ a b, φ a b ↔ μ b < μ a) (a : E) :
-    (orderIsoRange μ h ⟦a⟧ : D) = μ a :=
+theorem coe_orderIsoRange_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b)
+    (a : E) : (orderIsoRange μ h ⟦a⟧ : D) = μ a :=
   rfl
+
+@[simp]
+theorem orderIsoRange_symm_rangeFactorization (μ : E → D)
+    (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) (a : E) :
+    (orderIsoRange μ h).symm (Set.rangeFactorization μ a) = ⟦a⟧ :=
+  (orderIsoRange μ h).symm_apply_apply ⟦a⟧
 
 end Measure
 

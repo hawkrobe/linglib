@@ -2,7 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Algebra.Order.Ring.Defs
-public import Linglib.Semantics.MeasurementTheory.Extensive
+public import Linglib.Logic.MeasurementTheory.Extensive
 
 import Mathlib.Tactic.Linarith
 

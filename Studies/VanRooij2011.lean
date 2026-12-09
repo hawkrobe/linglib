@@ -3,8 +3,8 @@ module
 public import Linglib.Semantics.Aggregation.Rules
 public import Linglib.Semantics.Degree.Measurement
 public import Linglib.Semantics.Degree.UniversalScale
-public import Linglib.Semantics.MeasurementTheory.Difference
-public import Linglib.Semantics.MeasurementTheory.Homogeneity
+public import Linglib.Logic.MeasurementTheory.Difference
+public import Linglib.Logic.MeasurementTheory.Homogeneity
 
 /-!
 # van Rooij (2011): Measurement and Interadjective Comparisons

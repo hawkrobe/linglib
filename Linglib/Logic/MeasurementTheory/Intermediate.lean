@@ -4,7 +4,7 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Order.Interval.Set.UnorderedInterval
 public import Mathlib.Order.UpperLower.Basic
-public import Linglib.Semantics.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 /-!
 # Intermediate measures
