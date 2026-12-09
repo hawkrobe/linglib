@@ -55,9 +55,9 @@ bounded copies of the two, which is each of them followed by an order embedding 
 ## TODO
 
 * Invariance under every order embedding of the degrees is dependence on the induced order whenever
-  any two measures that order alike are carried to a common third by order embeddings of the
-  degrees. Prove this for a countable dense order, by amalgamation of linear orders, and settle it
-  for an arbitrary ordered field.
+  any two measures that order alike are joined by a chain of such embeddings. Prove that they are
+  in a countable dense order, by amalgamation of linear orders, and settle it for an arbitrary
+  ordered field.
 
 ## References
 
@@ -161,11 +161,12 @@ theorem invariant_univ_lt [LinearOrder D] (x y : E) :
 length is dependence on the induced order alone. -/
 theorem invariant_iff_factorsThrough [Finite E] [LinearOrder D] {S : Set (D ≃o D)}
     (hS : ∀ M, IsPointHomogeneous S M) {a : (E → D) → β} :
-    Invariant S a ↔ FactorsThrough a fun μ ↦ μ ⁻¹'o (· ≤ ·) := by
-  refine ⟨fun h μ ν hμν ↦ ?_, fun h g _ μ ↦ h.invariant_univ g.toOrderEmbedding (mem_univ _) μ⟩
-  obtain ⟨g, hg, rfl⟩ := exists_mem_eq_comp hS (μ := μ) (ν := ν) fun x y ↦
-    (iff_of_eq (congrFun₂ hμν x y)).symm
-  exact (h g hg μ).symm
+    Invariant S a ↔ FactorsThrough a fun μ ↦ μ ⁻¹'o (· ≤ ·) :=
+  invariant_iff_factorsThrough_of_eqvGen (fun g _ μ ↦ preimage_le_smul g.toOrderEmbedding μ)
+    fun μ ν hμν ↦
+      let ⟨g, hg, e⟩ := exists_mem_eq_comp hS (μ := μ) (ν := ν) fun x y ↦
+        (iff_of_eq (congrFun₂ hμν x y)).symm
+      .rel _ _ ⟨g, hg, e.symm⟩
 
 /-- On a finite domain, invariance under every strictly increasing change of scale of an ordered
 field is dependence on the induced order alone. -/
@@ -199,19 +200,21 @@ private theorem exists_orderEmbedding_smul_eq_add {μ ν : E → ℝ}
 scale is dependence on the induced order alone. -/
 theorem invariant_univ_iff_factorsThrough_real {a : (E → ℝ) → β} :
     Invariant (univ : Set (ℝ ↪o ℝ)) a ↔ FactorsThrough a fun μ ↦ μ ⁻¹'o (· ≤ ·) := by
-  refine ⟨fun h ↦ factorsThrough_preimage_le_iff.2 fun μ ν hμν ↦ ?_,
-    FactorsThrough.invariant_univ⟩
+  refine invariant_iff_factorsThrough_of_eqvGen (fun g _ μ ↦ preimage_le_smul g μ) fun μ ν hμν ↦ ?_
   let b : ℝ ↪o ℝ := (orderIsoIooNegOneOne ℝ).toOrderEmbedding.trans (OrderEmbedding.subtype _)
   have hb (ρ : E → ℝ) : BddBelow (range (b • ρ)) ∧ BddAbove (range (b • ρ)) :=
     ⟨⟨-1, by rintro _ ⟨e, rfl⟩; exact (orderIsoIooNegOneOne ℝ (ρ e)).2.1.le⟩,
       ⟨1, by rintro _ ⟨e, rfl⟩; exact (orderIsoIooNegOneOne ℝ (ρ e)).2.2.le⟩⟩
   have hbb (x y : E) : (b • μ) x ≤ (b • μ) y ↔ (b • ν) x ≤ (b • ν) y :=
-    b.le_iff_le.trans ((hμν x y).trans b.le_iff_le.symm)
+    b.le_iff_le.trans ((iff_of_eq (congrFun₂ hμν x y)).trans b.le_iff_le.symm)
   obtain ⟨g, hg⟩ := exists_orderEmbedding_smul_eq_add (fun x y ↦ (hbb x y).symm) (hb ν).1 (hb ν).2
   obtain ⟨g', hg'⟩ := exists_orderEmbedding_smul_eq_add hbb (hb μ).1 (hb μ).2
-  calc a μ = a (g • b • μ) := by rw [h g (mem_univ _), h b (mem_univ _)]
-    _ = a (g' • b • ν) := by rw [hg, hg', add_comm]
-    _ = a ν := by rw [h g' (mem_univ _), h b (mem_univ _)]
+  have step (g : ℝ ↪o ℝ) (ρ : E → ℝ) :
+      Relation.EqvGen (fun μ ν ↦ ∃ g ∈ (univ : Set (ℝ ↪o ℝ)), g • μ = ν) ρ (g • ρ) :=
+    .rel _ _ ⟨g, mem_univ _, rfl⟩
+  have hν := ((step b ν).trans _ _ _ (step g' _)).symm
+  rw [hg', add_comm, ← hg] at hν
+  exact ((step b μ).trans _ _ _ (step g _)).trans _ _ _ hν
 
 /-- On a two-element scale a function of measures invariant under every strictly increasing change
 of scale need not depend only on the induced order. -/

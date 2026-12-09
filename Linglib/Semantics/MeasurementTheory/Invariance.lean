@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Group.Action.Pi
 public import Mathlib.Algebra.Order.Ring.Defs
 public import Mathlib.Algebra.Order.Group.Action.End
+public import Mathlib.Logic.Relation
 
 /-!
 # Invariance under changes of scale
@@ -52,6 +53,24 @@ theorem _root_.Function.FactorsThrough.invariant [SMul G D] {S : Set G} {γ : Ty
     {a : (E → D) → β} {π : (E → D) → γ} (h : Function.FactorsThrough a π) (hπ : Invariant S π) :
     Invariant S a :=
   fun g hg μ ↦ h (hπ g hg μ)
+
+/-- A function of measures invariant under a set of changes of scale agrees on any two measures
+joined by a chain of them. -/
+theorem Invariant.eq_of_eqvGen [SMul G D] {S : Set G} {a : (E → D) → β} (ha : Invariant S a)
+    {μ ν : E → D} (h : Relation.EqvGen (fun μ ν ↦ ∃ g ∈ S, g • μ = ν) μ ν) : a μ = a ν := by
+  induction h with
+  | rel _ _ h => obtain ⟨g, hg, rfl⟩ := h; exact (ha g hg _).symm
+  | refl => rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
+/-- When any two measures with the same value of an invariant are joined by a chain of changes of
+scale, invariance is dependence on that invariant alone. -/
+theorem invariant_iff_factorsThrough_of_eqvGen [SMul G D] {S : Set G} {γ : Type*}
+    {a : (E → D) → β} {π : (E → D) → γ} (hπ : Invariant S π)
+    (h : ∀ μ ν, π μ = π ν → Relation.EqvGen (fun μ ν ↦ ∃ g ∈ S, g • μ = ν) μ ν) :
+    Invariant S a ↔ Function.FactorsThrough a π :=
+  ⟨fun ha μ ν e ↦ ha.eq_of_eqvGen (h μ ν e), fun ha ↦ ha.invariant hπ⟩
 
 /-- The order a measure induces is unchanged by an order embedding of the degrees. -/
 theorem preimage_le_smul [LE D] (g : D ↪o D) (μ : E → D) :
