@@ -1,147 +1,138 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Linglib.Core.Probability.Kernel.Composition.Lemmas
 public import Linglib.Core.Probability.Moments.Covariance
 public import Mathlib.Probability.Kernel.Invariance
 public import Mathlib.Probability.Kernel.Posterior
-public import Mathlib.MeasureTheory.Measure.Real
 
 /-!
-# Exact Bayes for the posterior kernel at atoms
+# Bayes' rule at an atom
 
-Mathlib characterizes the posterior kernel `κ†μ` almost everywhere. On discrete spaces an
-ae-fact holds at every atom of positive mass, which gives Bayes' rule pointwise at any
-positive-mass observation, with no Radon–Nikodym derivative. Drawing a state from the posterior
-given an observation of a state drawn from the prior leaves the prior invariant.
+Mathlib characterizes the posterior kernel `κ†μ` through the joint law,
+`(κ ∘ₘ μ) ⊗ₘ κ†μ = (μ ⊗ₘ κ).map Prod.swap`, and so only almost everywhere. Evaluated on a
+rectangle `{x} ×ˢ t`, that identity reads `(κ ∘ₘ μ) {x} * (κ†μ) x t = ∫⁻ ω in t, κ ω {x} ∂μ`, at
+every observation `x` and with no hypothesis. At an observation of positive mass the posterior is
+therefore determined: it is the prior reweighted by the likelihood of the observation and
+normalized, `(κ†μ) x = ((κ ∘ₘ μ) {x})⁻¹ • μ.withDensity (fun ω ↦ κ ω {x})`. This is Bayes' rule
+with no Radon–Nikodym derivative. A likelihood that is one positive constant on a set of states and
+zero off it conditions the prior on the set; a deterministic observation and an uninformative one
+are the two extreme cases.
 
-## Main results
+On a finite space of states, the posterior expectation of a statistic compares with its prior
+expectation as the statistic's covariance with the likelihood, which is Chebyshev's integral
+inequality. Drawing a state from the posterior given an observation of a state drawn from the prior
+leaves the prior invariant.
 
-* `ProbabilityTheory.posterior_apply_singleton`: `(κ†μ) x {ω} = μ {ω} * κ ω {x} / (κ ∘ₘ μ) {x}`;
-  and `comp_real_mul_posterior_real`, the same with the denominator cleared, at every observation.
-* `ProbabilityTheory.posterior_deterministic_eq_cond`: a deterministic observation's posterior
-  is the prior conditioned on the observation's fibre.
-* `ProbabilityTheory.ae_eq_posterior_of_eq_of_ne_zero`: when each observation is equally likely
-  at every state that can emit it, the posterior renormalizes the prior over those states.
+## Main statements
+
+* `ProbabilityTheory.comp_mul_posterior_apply`:
+  `(κ ∘ₘ μ) {x} * (κ†μ) x t = ∫⁻ ω in t, κ ω {x} ∂μ`.
+* `ProbabilityTheory.posterior_apply_eq_smul_withDensity`: at an observation of positive mass,
+  `(κ†μ) x = ((κ ∘ₘ μ) {x})⁻¹ • μ.withDensity (fun ω ↦ κ ω {x})`.
+* `ProbabilityTheory.posterior_apply_singleton`: `(κ†μ) x {ω} = μ {ω} * κ ω {x} / (κ ∘ₘ μ) {x}`.
+* `ProbabilityTheory.posterior_apply_eq_cond`: if the likelihood of `x` is a positive constant on
+  `s` and zero off it, `(κ†μ) x = μ[|s]`.
+* `ProbabilityTheory.posterior_deterministic_eq_cond`, `ProbabilityTheory.posterior_apply_eq_self`:
+  a deterministic observation conditions the prior on its fibre, and an observation with a constant
+  likelihood leaves the prior as it was.
+* `ProbabilityTheory.integral_le_integral_posterior`: conditioning on an observation raises the
+  expectation of a statistic that monovaries with the observation's likelihood on the states of
+  positive prior mass.
 * `ProbabilityTheory.invariant_posterior_comp`, `ProbabilityTheory.invariant_comp_posterior`,
   `ProbabilityTheory.invariant_id_prod_comp_prodMkLeft_posterior`: the chains that alternate the
   likelihood and the posterior leave the prior, the prior predictive and the joint invariant.
-* `ProbabilityTheory.posterior_real_singleton_lt_posterior_of_pair`: under priors carried by
-  two atoms, the posterior at an atom is strictly increasing in its prior mass.
-* `ProbabilityTheory.posterior_real_singleton_of_forall_eq`: when the states of positive prior
-  mass all emit alike, an observation leaves the prior as it was.
-* `ProbabilityTheory.integral_le_integral_posterior`: conditioning on an observation raises
-  the expectation of a statistic that monovaries with the observation's likelihood on the
-  states of positive prior mass.
 -/
 
 public section
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory
 open scoped ENNReal
 
 namespace ProbabilityTheory
 
-variable {Ω 𝓧 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝓧]
-  [MeasurableSingletonClass Ω] [MeasurableSingletonClass 𝓧]
+variable {Ω 𝓧 : Type*} {mΩ : MeasurableSpace Ω} {m𝓧 : MeasurableSpace 𝓧}
 
-/-! ### Priors carried by two atoms
+/-! ### Bayes' rule at an atom -/
 
-The `_of_pair` lemmas assume the prior's support lies in a pair `{ω, ω'}`, so that the
-observation's marginal has two terms and the comparison of the posterior with the prior at
-one atom is the comparison of the two likelihoods. -/
+section Atom
 
-section PairMarginal
-
-variable [Fintype Ω] (κ : Kernel Ω 𝓧) (μ : Measure Ω) {ω ω' : Ω} (hne : ω ≠ ω')
-  (hsupp : ∀ ω'', μ {ω''} ≠ 0 → ω'' = ω ∨ ω'' = ω')
-include hne hsupp
-
-theorem _root_.MeasureTheory.Measure.comp_real_singleton_of_pair [IsFiniteMeasure μ]
-    [IsFiniteKernel κ] (x : 𝓧) :
-    (κ ∘ₘ μ).real {x} = μ.real {ω} * (κ ω).real {x} + μ.real {ω'} * (κ ω').real {x} := by
-  rw [Measure.comp_real_singleton]
-  exact Fintype.sum_eq_add ω ω' hne fun c hc ↦ by
-    rw [measureReal_def, of_not_not (mt (hsupp c) (not_or.mpr hc)), ENNReal.toReal_zero, zero_mul]
-
-theorem _root_.MeasureTheory.measureReal_singleton_add_singleton_of_pair
-    [IsProbabilityMeasure μ] : μ.real {ω} + μ.real {ω'} = 1 := by
-  have h := measure_univ (μ := μ)
-  rw [← Finset.coe_univ, ← sum_measure_singleton,
-    Fintype.sum_eq_add ω ω' hne (fun c hc ↦ of_not_not (mt (hsupp c) (not_or.mpr hc)))] at h
-  rw [measureReal_def, measureReal_def,
-    ← ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _), h, ENNReal.toReal_one]
-
-theorem _root_.MeasureTheory.Measure.comp_apply_singleton_ne_zero_of_pair
-    [IsProbabilityMeasure μ] {x : 𝓧} (hκω : κ ω {x} ≠ 0) (hκω' : κ ω' {x} ≠ 0) :
-    (κ ∘ₘ μ) {x} ≠ 0 := by
-  obtain hω | hω := eq_or_ne (μ {ω}) 0
-  · refine Measure.comp_apply_singleton_ne_zero κ μ (fun hω' ↦ ?_) hκω'
-    have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
-    rw [measureReal_def, measureReal_def, hω, hω'] at h1
-    simp at h1
-  · exact Measure.comp_apply_singleton_ne_zero κ μ hω hκω
-
-end PairMarginal
-
-/-- On a type with two points, an integral against a probability measure weighs the value at the
-first by its mass and the value at the second by the rest. -/
-theorem _root_.MeasureTheory.integral_of_pair {A : Type*} [Fintype A] [MeasurableSpace A]
-    [DiscreteMeasurableSpace A] {ν : Measure A} [IsProbabilityMeasure ν] {f : A → ℝ} {a a' : A}
-    (haa' : a ≠ a') (hall : ∀ c, c = a ∨ c = a') :
-    ∫ c, f c ∂ν = ν.real {a} * f a + (1 - ν.real {a}) * f a' := by
-  rw [integral_fintype .of_finite, Fintype.sum_eq_add a a' haa'
-    (fun c hc ↦ absurd (hall c) (not_or.mpr hc)),
-    ← measureReal_singleton_add_singleton_of_pair ν haa' (fun c _ ↦ hall c)]
-  simp only [smul_eq_mul]
-  ring
-
-/-- The integral of the indicator of a point, as a function of the point integrated, is the mass
-of the point. -/
-theorem _root_.MeasureTheory.integral_pi_single {X : Type*} [Fintype X] [DecidableEq X]
-    [MeasurableSpace X] [DiscreteMeasurableSpace X] (ν : Measure X) [IsFiniteMeasure ν] (x : X) :
-    ∫ y, (Pi.single y 1 : X → ℝ) x ∂ν = ν.real {x} := by
-  simp [integral_fintype .of_finite, Pi.single_apply]
-
-variable [StandardBorelSpace Ω] [Nonempty Ω]
+variable [MeasurableSingletonClass 𝓧] [StandardBorelSpace Ω] [Nonempty Ω]
   (κ : Kernel Ω 𝓧) (μ : Measure Ω) [IsFiniteMeasure μ] [IsFiniteKernel κ]
+
+/-- The mass of an observation times the posterior mass of a set of states is the prior integral
+over the set of the observation's likelihood: the joint law on the rectangle `{x} ×ˢ t`,
+disintegrated along the observation. -/
+theorem comp_mul_posterior_apply (x : 𝓧) {t : Set Ω} (ht : MeasurableSet t) :
+    (κ ∘ₘ μ) {x} * (κ†μ) x t = ∫⁻ ω in t, κ ω {x} ∂μ := by
+  have h := congrArg (· ({x} ×ˢ t)) (compProd_posterior_eq_map_swap (κ := κ) (μ := μ))
+  rwa [Measure.compProd_apply_prod (.singleton x) ht, lintegral_singleton,
+    Measure.map_apply measurable_swap ((MeasurableSet.singleton x).prod ht),
+    Set.preimage_swap_prod, Measure.compProd_apply_prod ht (.singleton x), mul_comm] at h
+
+/-- **Bayes' rule.** At an observation of positive mass, the posterior is the prior reweighted by
+the likelihood of the observation and normalized by its mass. -/
+theorem posterior_apply_eq_smul_withDensity {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) :
+    (κ†μ) x = ((κ ∘ₘ μ) {x})⁻¹ • μ.withDensity fun ω ↦ κ ω {x} := by
+  ext t ht
+  rw [smul_apply, withDensity_apply _ ht, ← comp_mul_posterior_apply κ μ x ht, smul_eq_mul,
+    ← mul_assoc, ENNReal.inv_mul_cancel hx (measure_ne_top _ _), one_mul]
+
+/-- A likelihood that is almost surely one positive finite constant on a set of states of positive
+prior mass and zero off it conditions the prior on the set. -/
+theorem posterior_apply_eq_cond {x : 𝓧} {s : Set Ω} (hs : MeasurableSet s) (hμs : μ s ≠ 0)
+    {c : ℝ≥0∞} (hc₀ : c ≠ 0) (hc : c ≠ ∞) (h : ∀ᵐ ω ∂μ, κ ω {x} = s.indicator (fun _ ↦ c) ω) :
+    (κ†μ) x = μ[|s] := by
+  have hm : (κ ∘ₘ μ) {x} = c * μ s := by
+    rw [Measure.bind_apply (.singleton x) κ.aemeasurable, lintegral_congr_ae h,
+      lintegral_indicator_const hs]
+  rw [posterior_apply_eq_smul_withDensity κ μ (by rw [hm]; exact mul_ne_zero hc₀ hμs),
+    withDensity_congr_ae h, withDensity_indicator hs, withDensity_const, smul_smul, hm,
+    ENNReal.mul_inv (.inl hc₀) (.inl hc), mul_right_comm, ENNReal.inv_mul_cancel hc₀ hc, one_mul]
+  rfl
+
+/-- A deterministic observation's posterior is the prior conditioned on the observation's
+fibre. -/
+theorem posterior_deterministic_eq_cond {f : Ω → 𝓧} (hf : Measurable f) {x : 𝓧}
+    (hx : μ (f ⁻¹' {x}) ≠ 0) : ((Kernel.deterministic f hf)†μ) x = μ[|f ⁻¹' {x}] :=
+  posterior_apply_eq_cond _ μ (hf (.singleton x)) hx one_ne_zero ENNReal.one_ne_top <|
+    .of_forall fun ω ↦ by
+      rw [Kernel.deterministic_apply' hf ω (.singleton x)]
+      rfl
+
+/-- An observation whose likelihood is almost surely one positive finite constant leaves the prior
+as it was: at that observation the kernel carries no information about the state. -/
+theorem posterior_apply_eq_self [IsProbabilityMeasure μ] {x : 𝓧} {c : ℝ≥0∞} (hc₀ : c ≠ 0)
+    (hc : c ≠ ∞) (h : ∀ᵐ ω ∂μ, κ ω {x} = c) : (κ†μ) x = μ := by
+  rw [posterior_apply_eq_cond κ μ .univ (NeZero.ne _) hc₀ hc (by simpa using h), cond_univ]
+
+/-! ### The posterior mass of a state -/
+
+variable [MeasurableSingletonClass Ω]
+
+theorem comp_mul_posterior_singleton (ω : Ω) (x : 𝓧) :
+    (κ ∘ₘ μ) {x} * (κ†μ) x {ω} = μ {ω} * κ ω {x} := by
+  rw [comp_mul_posterior_apply κ μ x (.singleton ω), lintegral_singleton, mul_comm]
+
+theorem comp_real_mul_posterior_real (ω : Ω) (x : 𝓧) :
+    (κ ∘ₘ μ).real {x} * ((κ†μ) x).real {ω} = μ.real {ω} * (κ ω).real {x} := by
+  simp only [measureReal_def, ← ENNReal.toReal_mul, comp_mul_posterior_singleton]
 
 /-- At an observation of positive mass, the posterior mass of a state is given exactly by Bayes'
 rule. -/
 theorem posterior_apply_singleton {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (ω : Ω) :
     (κ†μ) x {ω} = μ {ω} * κ ω {x} / (κ ∘ₘ μ) {x} := by
-  have hrect := congrArg (fun m ↦ m ({x} ×ˢ {ω}))
-    (compProd_posterior_eq_map_swap (κ := κ) (μ := μ))
-  beta_reduce at hrect
-  rw [Measure.compProd_apply_prod (.singleton x) (.singleton ω),
-    Measure.map_apply measurable_swap ((MeasurableSet.singleton x).prod (.singleton ω)),
-    Set.preimage_swap_prod,
-    Measure.compProd_apply_prod (.singleton ω) (.singleton x),
-    lintegral_singleton, lintegral_singleton] at hrect
-  rw [ENNReal.eq_div_iff hx (measure_ne_top _ _), mul_comm]
-  rw [hrect]
-  ring
+  rw [ENNReal.eq_div_iff hx (measure_ne_top _ _), comp_mul_posterior_singleton]
 
 theorem posterior_apply_singleton_ne_zero_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (ω : Ω) :
     (κ†μ) x {ω} ≠ 0 ↔ μ {ω} ≠ 0 ∧ κ ω {x} ≠ 0 := by
   rw [posterior_apply_singleton κ μ hx, ne_eq, ENNReal.div_eq_zero_iff, mul_eq_zero, not_or,
     not_or]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, measure_ne_top _ _⟩⟩
-
-/-- A deterministic observation's posterior is the prior conditioned on the observation's
-fibre. -/
-theorem posterior_deterministic_eq_cond [Countable Ω] {f : Ω → 𝓧} (hf : Measurable f) {x : 𝓧}
-    (hx : μ (f ⁻¹' {x}) ≠ 0) : ((Kernel.deterministic f hf)†μ) x = μ[|f ⁻¹' {x}] := by
-  have hx' : (Kernel.deterministic f hf ∘ₘ μ) {x} ≠ 0 := by
-    rwa [Measure.deterministic_comp_eq_map, Measure.map_apply hf (measurableSet_singleton x)]
-  refine Measure.ext_of_singleton fun ω ↦ ?_
-  rw [posterior_apply_singleton _ _ hx', cond_apply (hf (measurableSet_singleton x)),
-    Measure.deterministic_comp_eq_map, Measure.map_apply hf (measurableSet_singleton x),
-    Kernel.deterministic_apply' hf ω (measurableSet_singleton x)]
-  by_cases h : f ω = x
-  · rw [Set.indicator_of_mem (Set.mem_singleton_iff.mpr h), mul_one, div_eq_mul_inv, mul_comm,
-      Set.inter_eq_right.mpr (Set.singleton_subset_iff.mpr (show ω ∈ f ⁻¹' {x} from h))]
-  · rw [Set.indicator_of_notMem (by simpa using h), mul_zero, ENNReal.zero_div,
-      Set.inter_singleton_eq_empty.mpr (by simpa using h), measure_empty, mul_zero]
 
 theorem posterior_real_singleton {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) (ω : Ω) :
     ((κ†μ) x).real {ω} = μ.real {ω} * (κ ω).real {x} / (κ ∘ₘ μ).real {x} := by
@@ -171,28 +162,7 @@ theorem ae_eq_posterior_of_eq_of_ne_zero [Fintype Ω] [Countable 𝓧]
   rw [hη x hx ω, posterior_apply_singleton κ μ hx ω, key, hsum,
     ENNReal.mul_div_mul_left _ _ (mul_ne_zero hc₀ h₀) (ENNReal.mul_ne_top hc (measure_ne_top _ _))]
 
-/-- At every state and observation, the observation marginal times the posterior is the prior
-times the likelihood, Bayes' rule on reals with the denominator cleared. -/
-theorem comp_real_mul_posterior_real [Fintype Ω] (ω : Ω) (x : 𝓧) :
-    (κ ∘ₘ μ).real {x} * ((κ†μ) x).real {ω} = μ.real {ω} * (κ ω).real {x} := by
-  obtain hx | hx := eq_or_ne ((κ ∘ₘ μ) {x}) 0
-  · have h0 : μ {ω} * κ ω {x} = 0 := by
-      rw [Measure.comp_apply_singleton, Finset.sum_eq_zero_iff] at hx
-      exact hx ω (Finset.mem_univ ω)
-    rw [measureReal_def, hx, ENNReal.toReal_zero, zero_mul, measureReal_def, measureReal_def,
-      ← ENNReal.toReal_mul, h0, ENNReal.toReal_zero]
-  · rw [posterior_real_singleton κ μ hx, mul_div_cancel₀]
-    rwa [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)]
-
-
-/-- At every state and observation, the mass of the observation times the posterior mass of the
-state is the prior mass of the state times its likelihood. -/
-theorem comp_mul_posterior_singleton [Fintype Ω] (ω : Ω) (x : 𝓧) :
-    (κ ∘ₘ μ) {x} * (κ†μ) x {ω} = μ {ω} * κ ω {x} := by
-  have h := comp_real_mul_posterior_real κ μ ω x
-  simp only [measureReal_def, ← ENNReal.toReal_mul] at h
-  exact (ENNReal.toReal_eq_toReal_iff' (ENNReal.mul_ne_top (measure_ne_top _ _)
-    (measure_ne_top _ _)) (ENNReal.mul_ne_top (measure_ne_top _ _) (measure_ne_top _ _))).1 h
+/-! ### Comparison with the prior -/
 
 theorem real_lt_posterior_real_singleton_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 0) {ω : Ω}
     (hω : μ {ω} ≠ 0) :
@@ -216,23 +186,6 @@ theorem posterior_real_singleton_eq_iff {x : 𝓧} (hx : (κ ∘ₘ μ) {x} ≠ 
   have hm : (κ ∘ₘ μ).real {x} ≠ 0 := by rwa [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)]
   have hμ : μ.real {ω} ≠ 0 := by rwa [Ne, measureReal_eq_zero_iff (measure_ne_top _ _)]
   rw [posterior_real_singleton κ μ hx, div_eq_iff hm, mul_right_inj' hμ]
-
-/-- When the states of positive prior mass all emit alike, an observation leaves the prior as it
-was: the kernel carries no information about the state. -/
-theorem posterior_real_singleton_of_forall_eq [Fintype Ω] [IsProbabilityMeasure μ] {x : 𝓧}
-    (hx : (κ ∘ₘ μ) {x} ≠ 0) (h : ∀ ω ω', μ {ω} ≠ 0 → μ {ω'} ≠ 0 → κ ω = κ ω') (ω : Ω) :
-    ((κ†μ) x).real {ω} = μ.real {ω} := by
-  obtain hω | hω := eq_or_ne (μ {ω}) 0
-  · rw [posterior_real_singleton κ μ hx, measureReal_def, hω]; simp
-  · refine (posterior_real_singleton_eq_iff κ μ hx hω).2 ?_
-    rw [Measure.comp_real_singleton_eq_integral, integral_fintype .of_finite]
-    have : ∀ ω', μ.real {ω'} • (κ ω').real {x} = μ.real {ω'} • (κ ω).real {x} := fun ω' ↦ by
-      obtain hω' | hω' := eq_or_ne (μ {ω'}) 0
-      · simp [measureReal_def, hω']
-      · rw [h ω' ω hω' hω]
-    simp_rw [this, ← Finset.sum_smul, smul_eq_mul]
-    rw [show ∑ i, μ.real {i} = 1 by
-      rw [← probReal_univ (μ := μ), ← Finset.coe_univ, sum_measureReal_singleton], one_mul]
 
 /-! ### Expectations under the posterior
 
@@ -274,6 +227,12 @@ theorem integral_posterior_le_integral
       .of_finite (ae_iff_of_countable.2 fun _ h ↦ h)
 
 end Expectation
+
+/-! ### Priors carried by two atoms
+
+Under a prior whose support lies in a pair `{ω, ω'}`, the observation's marginal has two terms,
+so the comparison of the posterior with the prior at one atom is the comparison of the two
+likelihoods. -/
 
 section Pair
 
@@ -326,6 +285,8 @@ theorem posterior_real_singleton_lt_iff_of_pair :
 
 end Pair
 
+end Atom
+
 /-! ### Stationarity
 
 A state drawn from the posterior given an observation of a state drawn from the prior is
@@ -335,8 +296,8 @@ the joint. -/
 
 section Invariant
 
-variable {Ω 𝓧 : Type*} {mΩ : MeasurableSpace Ω} {m𝓧 : MeasurableSpace 𝓧} [StandardBorelSpace Ω]
-  [Nonempty Ω] {κ : Kernel Ω 𝓧} [IsMarkovKernel κ] {μ : Measure Ω} [IsFiniteMeasure μ]
+variable [StandardBorelSpace Ω] [Nonempty Ω] {κ : Kernel Ω 𝓧} [IsMarkovKernel κ] {μ : Measure Ω}
+  [IsFiniteMeasure μ]
 
 /-- A kernel equal to the posterior on the observations the prior predicts, composed after the
 likelihood, leaves the prior invariant. -/
@@ -360,22 +321,8 @@ theorem invariant_id_prod_comp_prodMkLeft_posterior :
 
 end Invariant
 
-/-- The posterior of an observation that is the parameter itself is the point mass at it. -/
-theorem dirac_ae_eq_posterior_id {Ω : Type*} [MeasurableSpace Ω] [MeasurableSingletonClass Ω]
-    [StandardBorelSpace Ω] [Nonempty Ω] (μ : Measure Ω) [IsFiniteMeasure μ] :
-    (Measure.dirac : Ω → Measure Ω) =ᵐ[(Kernel.id : Kernel Ω Ω) ∘ₘ μ]
-      (Kernel.id : Kernel Ω Ω)†μ := by
-  rw [Measure.id_comp]
-  filter_upwards [posterior_id μ] with w hw
-  rw [hw, Kernel.id_apply]
-
-section Const
-
-variable {Ω 𝓧 : Type*} {mΩ : MeasurableSpace Ω} {m𝓧 : MeasurableSpace 𝓧} [StandardBorelSpace Ω]
-  [Nonempty Ω]
-
-theorem posterior_const (ν : Measure 𝓧) [IsFiniteMeasure ν] (μ : Measure Ω)
-    [IsProbabilityMeasure μ] :
+theorem posterior_const [StandardBorelSpace Ω] [Nonempty Ω] (ν : Measure 𝓧) [IsFiniteMeasure ν]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] :
     (Kernel.const Ω ν)†μ =ᵐ[ν] Kernel.const 𝓧 μ := by
   have h := ae_eq_posterior_of_compProd_eq (κ := Kernel.const Ω ν) (μ := μ)
     (η := Kernel.const 𝓧 μ) (by
@@ -383,7 +330,5 @@ theorem posterior_const (ν : Measure 𝓧) [IsFiniteMeasure ν] (μ : Measure �
         Measure.compProd_const, Measure.prod_swap])
   rw [Measure.const_comp, measure_univ, one_smul] at h
   exact h.symm
-
-end Const
 
 end ProbabilityTheory

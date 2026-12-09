@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
@@ -12,19 +13,18 @@ public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 /-!
 # Marginals of a joint pushed through a parallel composition
 
-Pushing a product measure through `η ∥ₖ η'` pushes each factor through its kernel. Pushing a
-joint measure on `α × β` through `Kernel.id ∥ₖ η` keeps the first marginal and composes the
-second with `η`. The joint is disintegrated as `ρ.fst ⊗ₘ ρ.condKernel`. Conditioning a joint
-`μ ⊗ₘ κ` on an event and keeping the first coordinate reweights `μ` by the mass each row of `κ`
-gives the event's section, and normalizes; conditioning it on the first coordinate conditions `μ`
-and keeps `κ`. On finite types, a
-composition, a composition-product and a joint pushed through `Kernel.id ∥ₖ η` are computed at
-atoms; an atom is charged by a composition exactly when some charged atom of the input emits it,
-so the support relation of a kernel, relating a point to the atoms its row charges, takes
-composition of kernels to composition of relations and the identity kernel to equality; and each
-row of a kernel charged by the input measure is absolutely continuous with respect to the
-output marginal. The powers of a Markov kernel, in mathlib's monoid of kernels under composition,
-are Markov kernels.
+Pushing a product measure through `η ∥ₖ η'` pushes each factor through its kernel. Pushing a joint
+measure on `α × β` through `Kernel.id ∥ₖ η` keeps the first marginal and composes the second with
+`η`. The joint is disintegrated as `ρ.fst ⊗ₘ ρ.condKernel`. Conditioning a joint `μ ⊗ₘ κ` on an
+event and keeping the first coordinate reweights `μ` by the mass each row of `κ` gives the event's
+section, and normalizes; conditioning it on the first coordinate conditions `μ` and keeps `κ`. On
+finite types, a composition, a composition-product and a joint pushed through `Kernel.id ∥ₖ η` are
+computed at atoms, the composition with two terms when the input measure is carried by two points;
+an atom is charged by a composition exactly when some charged atom of the input emits it, so the
+support relation of a kernel, relating a point to the atoms its row charges, takes composition of
+kernels to composition of relations and the identity kernel to equality; and each row of a kernel
+charged by the input measure is absolutely continuous with respect to the output marginal. The
+powers of a Markov kernel, in mathlib's monoid of kernels under composition, are Markov kernels.
 `[UPSTREAM]` candidate for `Mathlib/Probability/Kernel/Composition/Lemmas.lean`.
 -/
 
@@ -98,6 +98,29 @@ theorem comp_real_singleton [Fintype α] (κ : Kernel α β) [IsFiniteKernel κ]
 theorem comp_real_singleton_eq_integral [Fintype α] (κ : Kernel α β) [IsFiniteKernel κ]
     (μ : Measure α) [IsFiniteMeasure μ] (b : β) : (κ ∘ₘ μ).real {b} = ∫ a, (κ a).real {b} ∂μ := by
   rw [comp_real_singleton, integral_fintype .of_finite]; rfl
+
+section Pair
+
+variable [Fintype α] (κ : Kernel α β) (μ : Measure α) {a a' : α} (hne : a ≠ a')
+  (hsupp : ∀ c, μ {c} ≠ 0 → c = a ∨ c = a')
+include hne hsupp
+
+theorem comp_real_singleton_of_pair [IsFiniteMeasure μ] [IsFiniteKernel κ] (b : β) :
+    (κ ∘ₘ μ).real {b} = μ.real {a} * (κ a).real {b} + μ.real {a'} * (κ a').real {b} := by
+  rw [comp_real_singleton]
+  exact Fintype.sum_eq_add a a' hne fun c hc ↦ by
+    rw [measureReal_def, of_not_not (mt (hsupp c) (not_or.mpr hc)), ENNReal.toReal_zero, zero_mul]
+
+theorem comp_apply_singleton_ne_zero_of_pair [IsProbabilityMeasure μ] {b : β} (hκa : κ a {b} ≠ 0)
+    (hκa' : κ a' {b} ≠ 0) : (κ ∘ₘ μ) {b} ≠ 0 := by
+  obtain ha | ha := eq_or_ne (μ {a}) 0
+  · refine comp_apply_singleton_ne_zero κ μ (fun ha' ↦ ?_) hκa'
+    have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
+    rw [measureReal_def, measureReal_def, ha, ha'] at h1
+    simp at h1
+  · exact comp_apply_singleton_ne_zero κ μ ha hκa
+
+end Pair
 
 theorem compProd_apply_singleton (μ : Measure α) [SFinite μ] (κ : Kernel α β)
     [IsSFiniteKernel κ] (a : α) (b : β) : (μ ⊗ₘ κ) {(a, b)} = μ {a} * κ a {b} := by

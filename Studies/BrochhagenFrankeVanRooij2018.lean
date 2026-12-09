@@ -108,6 +108,10 @@ noncomputable def hearer (pr : Measure S) (lam : ℝ) (L : M → Set S) : ℕ �
 
 end
 
+private theorem integral_pi_single (ν : Measure S) [IsFiniteMeasure ν] (s : S) :
+    ∫ s', (Pi.single s' 1 : S → ℝ) s ∂ν = ν.real {s} := by
+  simp [integral_fintype .of_finite, Pi.single_apply]
+
 variable (pr : Measure S) (lam : ℝ) (L : M → Set S)
 
 theorem speaker_zero :

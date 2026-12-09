@@ -207,12 +207,11 @@ theorem ofDensity_map {γ : Type*} [MeasurableSpace γ] (μ : Measure β) {f : �
 
 /-- Bayes' rule. With a kernel's likelihood of the observation as density against the prior, the
 row at an observation of positive marginal is the posterior. -/
-theorem ofDensity_apply_eq_posterior [Countable β] [MeasurableSingletonClass β]
-    [StandardBorelSpace β] [Nonempty β] (κ : Kernel β α) [IsFiniteKernel κ] (μ : Measure β)
-    [IsFiniteMeasure μ] {a : α} (ha : (κ ∘ₘ μ) {a} ≠ 0) :
+theorem ofDensity_apply_eq_posterior [StandardBorelSpace β] [Nonempty β] (κ : Kernel β α)
+    [IsFiniteKernel κ] (μ : Measure β) [IsFiniteMeasure μ] {a : α} (ha : (κ ∘ₘ μ) {a} ≠ 0) :
     ofDensity μ (fun a b ↦ κ b {a}) a = (κ†μ) a := by
-  refine Measure.ext_of_singleton fun b ↦ ?_
-  rw [ofDensity_apply_singleton', posterior_apply_singleton κ μ ha,
-    Measure.bind_apply (.singleton a) (Kernel.aemeasurable _), mul_comm]
+  rw [ofDensity_apply, posterior_apply_eq_smul_withDensity κ μ ha, cond, Measure.restrict_univ,
+    withDensity_apply _ .univ, Measure.restrict_univ,
+    ← Measure.bind_apply (.singleton a) κ.aemeasurable]
 
 end ProbabilityTheory.Kernel
