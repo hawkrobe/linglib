@@ -4,6 +4,7 @@ public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.Prosody.Word
 public import Linglib.Phonology.OptimalityTheory.Constraint.NonIntervention
 public import Linglib.Phonology.OptimalityTheory.PartiallyOrderedConstraints
+public import Mathlib.Data.List.Sections
 import Mathlib.Tactic.IntervalCases
 
 /-!
@@ -26,7 +27,14 @@ of two to eight syllables into the paper's seven feet and unfooted syllables, an
 ranking that refines the strata, the grammar of Cayuvava selects ternary feet from the left with
 one or two unfooted syllables left over, that of Chugach and Estonian replaces the leftover with
 one or two binary feet, and that of Garawa gives binary feet, with one ternary foot at the left
-edge in odd parity. The constraints on foot form in the top stratum fix the shape of the feet.
+edge in odd parity.
+
+The grammar chooses the shape of the feet apart from their distribution. The constraints on
+distribution see a daughter of the word only through its size, and each constraint on foot form
+is a sum over the feet, so the marks of a word are those of its pattern of sizes together with
+those of each of its feet. Where one shape of each size is best on the constraints on foot form,
+a word is no better than the word of its pattern with those shapes, and the optimum is found
+among the patterns.
 
 ## Implementation notes
 
@@ -39,8 +47,9 @@ edge in odd parity. The constraints on foot form in the top stratum fix the shap
 * The projections are read as the paper defines them, from a node's mother and daughters: a foot
   is non-minimal when a daughter of it is a foot, and the feet the word immediately dominates
   are the maximal ones.
-* `gen` lists the parsings of a word into unfooted syllables and the seven feet, with no foot
-  marked as the head of the word. The paper's rankings for the patterns of foot distribution
+* `gen` lists the parsings of a word into unfooted syllables and the seven feet, as the patterns
+  of sizes with every choice of a shape for each foot, and with no foot marked as the head of
+  the word. The paper's rankings for the patterns of foot distribution
   leave out the two constraints on the head foot, and so does the constraint set here. A
   candidate has at least one foot, as the paper's candidates have exactly one head foot; a word
   without feet violates no constraint on the word.
@@ -127,7 +136,7 @@ theorem align_of_forall_not_isFt (k : Locus) (e : Edge) {t : MetricalTree}
     (h : ∀ c ∈ t.children, ¬IsFt c) : align k e t = 0 :=
   Constraint.intervened_eq_zero _ e h
 
-/-- Align-max counts the feet of the word beyond the first, at either edge. -/
+-- Align-max counts the feet of the word beyond the first, at either edge.
 theorem align_max (e : Edge) (t : MetricalTree) :
     align .max e t = (t.children.countP fun c ↦ IsFt c) - 1 :=
   Constraint.intervened_self IsFt e t.children
@@ -216,14 +225,49 @@ def ter : MetricalTree := adjoin .right (.trochee 0 0)
 /-- A word over feet and unfooted syllables. -/
 def word (ds : List MetricalTree) : MetricalTree := .om false ds
 
-/-- The parsings of `n` syllables into unfooted syllables and the seven feet. -/
-def gen : ℕ → List (List MetricalTree)
+/-- The sizes of the daughters of the word: an unfooted syllable, or a unary, binary or ternary
+foot. A string of sizes is a pattern of foot distribution. -/
+inductive Size
+  /-- An unfooted syllable. -/
+  | syl
+  /-- A unary foot. -/
+  | unary
+  /-- A binary foot. -/
+  | binary
+  /-- A ternary foot, a binary foot with an adjoined syllable. -/
+  | ternary
+  deriving DecidableEq, Fintype
+
+/-- The daughters of a size: the syllable, or the feet of (6) with that many syllables. -/
+def shapes : Size → List MetricalTree
+  | .syl => [.σ]
+  | .unary => [una]
+  | .binary => binary
+  | .ternary => ternary
+
+/-- The patterns of `n` syllables. -/
+def patterns : ℕ → List (List Size)
   | 0 => [[]]
-  | 1 => [[.σ], [una]]
-  | 2 => (gen 1).flatMap (fun w ↦ [.σ :: w, una :: w]) ++ binary.map ([·])
-  | n + 3 => (gen (n + 2)).flatMap (fun w ↦ [.σ :: w, una :: w]) ++
-      (gen (n + 1)).flatMap (fun w ↦ binary.map (· :: w)) ++
-      (gen n).flatMap (fun w ↦ ternary.map (· :: w))
+  | 1 => [[.syl], [.unary]]
+  | 2 => (patterns 1).flatMap (fun p ↦ [.syl :: p, .unary :: p]) ++ [[.binary]]
+  | n + 3 => (patterns (n + 2)).flatMap (fun p ↦ [.syl :: p, .unary :: p]) ++
+      (patterns (n + 1)).map (.binary :: ·) ++ (patterns n).map (.ternary :: ·)
+
+/-- The parsings of `n` syllables into unfooted syllables and the seven feet: each pattern, with
+every choice of a shape for each foot. -/
+def gen (n : ℕ) : List (List MetricalTree) :=
+  (patterns n).flatMap fun p ↦ (p.map shapes).sections
+
+theorem mem_gen {n : ℕ} {v : List MetricalTree} :
+    v ∈ gen n ↔ ∃ p ∈ patterns n, List.Forall₂ (fun t c ↦ t ∈ shapes c) v p := by
+  simp [gen, List.mem_sections, List.forall₂_map_right_iff]
+
+/-- The daughters of a pattern whose binary feet have the shape `b` and ternary feet `t`. -/
+def fill (b t : MetricalTree) : Size → MetricalTree
+  | .syl => .σ
+  | .unary => una
+  | .binary => b
+  | .ternary => t
 
 example : IsWord (word [ter, ter, .σ, .σ]) ∧ noRec (word [ter, ter, .σ, .σ]) = 2 := by decide
 
@@ -284,21 +328,136 @@ def Con.all : List Con :=
     .align .nonMin .left, .align .nonMin .right, .align .unary .left, .align .unary .right,
     .align .syl .left, .align .syl .right, .trochee, .iamb, .adjunct .left, .adjunct .right]
 
-private theorem picksAt_of_gen {s n : ℕ} {stratumOf : Con → Fin s} {w : List MetricalTree}
-    {σ : Ranking.Enumeration Con 14} (hσ : σ.IsLinearExtension (stratified stratumOf Eq))
-    (hw : (gen n).elem w && decide (∃ f ∈ w, IsFt f) = true)
-    (h : ((gen n).all fun v ↦ v == w || !decide (∃ f ∈ v, IsFt f) ||
-      (system.marks n).dominatesFrom stratumOf Con.all (word w) (word v) 0 s) = true) :
-    system.PicksAt σ n (word w) := by
-  rw [Bool.and_eq_true, List.elem_eq_mem, decide_eq_true_eq, decide_eq_true_eq] at hw
-  refine picksAt_stratified_of_dominatesFrom (cons := Con.all) hσ
-    (List.mem_toFinset.2 (List.mem_map.2 ⟨w, List.mem_filter.2 ⟨hw.1, hw.2⟩, rfl⟩))
-    (by decide) fun d hd hne ↦ ?_
+/-! ### Foot form and foot distribution
+
+The constraints of (11) see a daughter of the word only through its size, and each constraint of
+(18) is a sum over the feet. So the marks of a word are those of its pattern on (11) together
+with the marks of each foot on (18), and a grammar chooses the shape of each foot apart from the
+pattern. -/
+
+/-- The marks of a daughter of the word on the constraints on foot form of (18), with none on
+the others. -/
+def form (d : MetricalTree) : Con → ℕ
+  | .align _ _ => 0
+  | c => c.eval d
+
+/-- The marks of a word on the constraints of (11), with none on the others. -/
+def dist (v : List MetricalTree) : Con → ℕ
+  | .align k e => align k e (word v)
+  | _ => 0
+
+private theorem sum_footNodes_word (g : MetricalTree → ℕ) (v : List MetricalTree) :
+    ((footNodes (word v)).map g).sum = (v.map fun d ↦ ((footNodes d).map g).sum).sum := by
+  rw [show footNodes (word v) = v.flatMap footNodes by
+    simp [footNodes, word, MetricalTree.om, List.filter_flatMap]; rfl]
+  induction v with
+  | nil => rfl
+  | cons d v ih => simp [ih]
+
+-- The marks of a word are those on (11) together with those of each daughter on (18).
+theorem eval_word (v : List MetricalTree) :
+    (fun c : Con ↦ c.eval (word v)) = dist v + (v.map form).sum := by
+  funext c
+  have hs : (v.map form).sum c = (v.map fun d ↦ form d c).sum := by
+    simpa [Function.comp_def] using
+      map_list_sum (Pi.evalAddMonoidHom (fun _ : Con ↦ ℕ) c) (v.map form)
+  rw [Pi.add_apply, hs]
+  cases c with
+  | align k e => simp [dist, form, Con.eval]
+  | trochee => simpa [dist, form, Con.eval, trochee] using sum_footNodes_word _ v
+  | iamb => simpa [dist, form, Con.eval, iamb] using sum_footNodes_word _ v
+  | adjunct e => simpa [dist, form, Con.eval, alignAdjunct] using sum_footNodes_word _ v
+
+-- The shapes of one size are alike to the constraints of (11).
+theorem dist_congr {v v' : List MetricalTree} {p : List Size}
+    (h : List.Forall₂ (fun t c ↦ t ∈ shapes c) v p)
+    (h' : List.Forall₂ (fun t c ↦ t ∈ shapes c) v' p) : dist v = dist v' := by
+  have key : ∀ c, ∀ t ∈ shapes c, ∀ t' ∈ shapes c, ∀ k : Locus,
+      (k.Holds t ↔ k.Holds t') ∧ (IsFt t ↔ IsFt t') := by decide
+  funext c
+  cases c with
+  | align k e =>
+    have rel {v v' : List MetricalTree} {p : List Size}
+        (h : List.Forall₂ (fun t c ↦ t ∈ shapes c) v p) :
+        List.Forall₂ (fun t c ↦ t ∈ shapes c) v' p →
+          List.Forall₂ (fun x y ↦ (k.Holds x ↔ k.Holds y) ∧ (IsFt x ↔ IsFt y)) v v' := by
+      induction h generalizing v' with
+      | nil => rintro ⟨⟩; exact .nil
+      | cons ht _ ih => rintro (_ | ⟨ht', h'⟩); exact .cons (key _ _ ht _ ht' k) (ih h')
+    exact Constraint.intervened_congr (rel h h')
+  | _ => rfl
+
+variable {s : ℕ} {stratumOf : Con → Fin s}
+
+/-- Where one shape of each size is stratally best on the constraints on foot form, a word is
+either the word of its pattern with those shapes or stratally worse than it. -/
+theorem eq_or_stratalMarks_lt {foot : Size → MetricalTree} (hmem : ∀ c, foot c ∈ shapes c)
+    (hfoot : ∀ c, ∀ t ∈ shapes c, t ≠ foot c →
+      stratalMarks stratumOf (form (foot c)) < stratalMarks stratumOf (form t))
+    {v : List MetricalTree} {p : List Size} (h : List.Forall₂ (fun t c ↦ t ∈ shapes c) v p) :
+    v = p.map foot ∨ stratalMarks stratumOf (fun c ↦ c.eval (word (p.map foot))) <
+      stratalMarks stratumOf fun c ↦ c.eval (word v) := by
+  have h' : List.Forall₂ (fun t c ↦ t ∈ shapes c) (p.map foot) p :=
+    List.forall₂_map_left_iff.2 (List.forall₂_same.2 fun c _ ↦ hmem c)
+  rw [eval_word, eval_word, map_add, map_add, map_list_sum, map_list_sum, dist_congr h' h,
+    List.map_map, List.map_map, List.map_map]
+  suffices key : v = p.map foot ∨ (p.map ((stratalMarks stratumOf ∘ form) ∘ foot)).sum <
+      (v.map (stratalMarks stratumOf ∘ form)).sum from
+    key.imp_right (add_lt_add_iff_left _).2
+  clear h'
+  induction h with
+  | nil => exact .inl rfl
+  | @cons t c v p ht _ ih =>
+    rw [List.map_cons, List.map_cons, List.sum_cons, List.map_cons, List.sum_cons]
+    by_cases htc : t = foot c
+    · subst htc
+      exact ih.imp (congrArg _) (add_lt_add_iff_left _).2
+    · refine .inr (add_lt_add_of_lt_of_le (hfoot c t ht htc) ?_)
+      rcases ih with rfl | h
+      · rw [List.map_map]
+      · exact h.le
+
+private theorem picksAt_of_patterns {n : ℕ} {σ : Ranking.Enumeration Con 14} {b t : MetricalTree}
+    {p : List Size} (hσ : σ.IsLinearExtension (stratified stratumOf Eq))
+    (hfoot : ∀ c, fill b t c ∈ shapes c ∧ ∀ d ∈ shapes c, d ≠ fill b t c →
+      Tableau.dominatesFrom form stratumOf Con.all (fill b t c) d 0 s = true)
+    (hp : ((patterns n).elem p && p.any (· != .syl)) = true)
+    (h : ((patterns n).all fun q ↦ q == p || q.all (· == .syl) ||
+      (system.marks n).dominatesFrom stratumOf Con.all (word (p.map (fill b t)))
+        (word (q.map (fill b t))) 0 s) = true) :
+    system.PicksAt σ n (word (p.map (fill b t))) := by
+  have hall : ∀ x, x ∈ Con.all := by decide
+  have hp : p ∈ patterns n ∧ ∃ c ∈ p, c ≠ .syl := by simpa using hp
+  have hft : ∀ c, ∀ d ∈ shapes c, IsFt d ↔ c ≠ .syl := by decide
+  have hmem (c : Size) : fill b t c ∈ shapes c := (hfoot c).1
+  have hfoot' {v : List MetricalTree} {q : List Size}
+      (hv : List.Forall₂ (fun t c ↦ t ∈ shapes c) v q) :=
+    eq_or_stratalMarks_lt (stratumOf := stratumOf) hmem (fun c d hd hne ↦
+      Tableau.stratalMarks_lt_of_dominatesFrom hall ((hfoot c).2 d hd hne)) hv
+  have hfeet {v : List MetricalTree} {q : List Size}
+      (hv : List.Forall₂ (fun t c ↦ t ∈ shapes c) v q) :
+      (∃ f ∈ v, IsFt f) ↔ ∃ c ∈ q, c ≠ .syl := by
+    induction hv with
+    | nil => simp
+    | cons hd _ ih => simp only [List.exists_mem_cons_iff, ih, hft _ _ hd]
+  have hp' : List.Forall₂ (fun t c ↦ t ∈ shapes c) (p.map (fill b t)) p :=
+    List.forall₂_map_left_iff.2 (List.forall₂_same.2 fun c _ ↦ hmem c)
+  refine picksAt_stratified_of_dominates hσ (List.mem_toFinset.2 (List.mem_map.2
+    ⟨_, List.mem_filter.2 ⟨mem_gen.2 ⟨p, hp.1, hp'⟩, decide_eq_true ((hfeet hp').2 hp.2)⟩, rfl⟩))
+    fun d hd hne ↦ stratalMarks_lt_stratalMarks_iff.1 ?_
   obtain ⟨v, hv, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 hd)
-  have hv' := List.all_eq_true.1 h v (List.mem_filter.1 hv).1
-  have hf : decide (∃ f ∈ v, IsFt f) = true := (List.mem_filter.1 hv).2
-  have hvw : (v == w) = false := beq_eq_false_iff_ne.2 fun e ↦ hne (e ▸ rfl)
-  simpa [hvw, hf] using hv'
+  obtain ⟨q, hq, hvq⟩ := mem_gen.1 (List.mem_filter.1 hv).1
+  have hvf : ∃ c ∈ q, c ≠ .syl := (hfeet hvq).1 (of_decide_eq_true (List.mem_filter.1 hv).2)
+  by_cases hqp : q = p
+  · subst hqp
+    exact (hfoot' hvq).resolve_left fun e ↦ hne (e ▸ rfl)
+  · have hq' := List.all_eq_true.1 h q hq
+    have hsyl : q.all (· == .syl) = false := by simpa using hvf
+    simp only [beq_eq_false_iff_ne.2 hqp, hsyl, Bool.false_or] at hq'
+    have hlt := Tableau.stratalMarks_lt_of_dominatesFrom hall hq'
+    rcases hfoot' hvq with rfl | h'
+    · exact hlt
+    · exact hlt.trans h'
 
 /-- (32): the strata for Cayuvava, with Chain-R, the alignment of non-recursive and unary feet,
 Trochee and Iamb-non-min over Chain-L over the rest. -/
@@ -324,18 +483,20 @@ def garawa : Con → Fin 2
 /-- Table X: ternary feet `(σ(σ́σ))` from the left edge, and the one or two syllables left over
 unfooted. -/
 def cayuvavaParse (n : ℕ) : List MetricalTree :=
-  if n = 2 then [(Foot.trochee 0 0).toProsTree id]
-  else .replicate (n / 3) (adjoin .left (.trochee 0 0)) ++ .replicate (n % 3) .σ
+  (if n = 2 then [.binary] else .replicate (n / 3) .ternary ++ .replicate (n % 3) .syl).map
+    (fill bin (adjoin .left (.trochee 0 0)))
 
 /-- Table VIII: ternary feet `((σσ́)σ)` from the left edge, closed by one binary foot `(σσ́)`
 for two syllables left over and by two for four. -/
 def chugachParse (n : ℕ) : List MetricalTree :=
-  .replicate ((n - 2 * ((3 - n % 3) % 3)) / 3) (adjoin .right (.iamb 0 0)) ++
-    .replicate ((3 - n % 3) % 3) ((Foot.iamb 0 0).toProsTree id)
+  (.replicate ((n - 2 * ((3 - n % 3) % 3)) / 3) .ternary ++
+    .replicate ((3 - n % 3) % 3) .binary : List Size).map
+    (fill ((Foot.iamb 0 0).toProsTree id) (adjoin .right (.iamb 0 0)))
 
 /-- Binary feet `(σ́σ)`, after one ternary foot `((σ́σ)σ)` at the left edge in odd parity. -/
 def garawaParse (n : ℕ) : List MetricalTree :=
-  .replicate (n % 2) ter ++ .replicate ((n - 3 * (n % 2)) / 2) bin
+  (.replicate (n % 2) .ternary ++ .replicate ((n - 3 * (n % 2)) / 2) .binary : List Size).map
+    (fill bin ter)
 
 variable {σ : Ranking.Enumeration Con 14}
 
@@ -346,7 +507,8 @@ theorem cayuvava_optimum (hσ : σ.IsLinearExtension (stratified cayuvava Eq)) :
     ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (cayuvavaParse n)) := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
-  interval_cases n <;> exact picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
+  interval_cases n <;>
+    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 /-- Under every ranking refining the strata for Chugach and Estonian, a word of two to eight
 syllables is parsed exhaustively into ternary feet from the left, closed by one or two binary
@@ -355,7 +517,8 @@ theorem chugach_optimum (hσ : σ.IsLinearExtension (stratified chugach Eq)) :
     ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (chugachParse n)) := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
-  interval_cases n <;> exact picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
+  interval_cases n <;>
+    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 /-- Under every ranking refining the strata for Garawa, a word of two to eight syllables is
 parsed into binary feet, with a single ternary foot at the left edge in odd parity. -/
@@ -363,6 +526,7 @@ theorem garawa_optimum (hσ : σ.IsLinearExtension (stratified garawa Eq)) :
     ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (garawaParse n)) := by
   intro n hn
   obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
-  interval_cases n <;> exact picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
+  interval_cases n <;>
+    exact picksAt_of_patterns hσ (by decide) (by decide +kernel) (by decide +kernel)
 
 end MartinezParicioKager2015
