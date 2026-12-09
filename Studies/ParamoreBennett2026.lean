@@ -655,8 +655,9 @@ theorem underapplication_suffixed :
 theorem assimilation_simplex :
     Constraint.evalOn simplex {.assimilated, .unassimilated} (ranking.map (· .base)) =
       {.assimilated} := by
-  rw [show ranking = [] ++ ooIdentity (Correspondence.Coindexation.identViolFeature place) ::
-    [markedness ntPlace] from rfl, evalOn_map_base_ooIdentity]
+  rw [show ranking.map (· .base) = [] ++ ooIdentity
+    (Correspondence.Coindexation.identViolFeature place) .base :: [markedness ntPlace .base]
+      from rfl, Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl]
   decide +kernel
 
 end BerbiceDutch

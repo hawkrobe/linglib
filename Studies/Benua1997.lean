@@ -297,7 +297,8 @@ theorem base_priority_of_rank {top rest : List (ParadigmConstraint Segment)}
       (top ++ ooIdentity (Correspondence.Coindexation.identViolFeature
         fun x : Segment ↦ x .nasal) :: rest)) := fun ha ↦ by
   have := Constraint.evalOn_recursions_cons_subset ha
-  rw [evalOn_map_base_ooIdentity, h] at this
+  rw [List.map_append, List.map_cons,
+    Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl, ← List.map_append, h] at this
   revert this
   decide +kernel
 

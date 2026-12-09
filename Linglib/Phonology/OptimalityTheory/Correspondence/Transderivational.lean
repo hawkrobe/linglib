@@ -25,11 +25,6 @@ evaluation by its summation over the two.
 * `Transderivational.ParadigmConstraint`: a constraint read at the base and at the derived word,
   with `markedness`, `ioFaith` and `ooIdentity`.
 
-## Main statements
-
-* `Transderivational.evalOn_map_base_ooIdentity`: an OO-Identity constraint never chooses among
-  the candidates for a simplex word.
-
 ## Implementation notes
 
 * OO-Identity is vacuous at the base, a simplex word that bears no OO relation of its own.
@@ -43,7 +38,7 @@ evaluation by its summation over the two.
 
 namespace OptimalityTheory.Transderivational
 
-variable {α L : Type*}
+variable {α : Type*}
 
 /-- The four positions of a subparadigm, each word with its own input. -/
 inductive Role
@@ -106,16 +101,5 @@ the base. -/
 def ooIdentity (f : Correspondence.Coindexation Role α → Role → Role → ℕ) : ParadigmConstraint α
   | .base => fun _ ↦ 0
   | .derived => fun c ↦ f c .base .derivative
-
-/-- A simplex word bears no OO relation, so an OO-Identity constraint never chooses among the
-candidates for a base: the base's copy of a hierarchy selects what it selects without the
-constraint. -/
-theorem evalOn_map_base_ooIdentity {cand : L → Correspondence.Coindexation Role α}
-    {labels : Finset L} {top rest : List (ParadigmConstraint α)}
-    (f : Correspondence.Coindexation Role α → Role → Role → ℕ) :
-    Constraint.evalOn cand labels ((top ++ ooIdentity f :: rest).map (· .base)) =
-      Constraint.evalOn cand labels ((top ++ rest).map (· .base)) := by
-  simp only [Constraint.evalOn, List.map_append, List.map_cons, Constraint.eval_append]
-  exact Constraint.eval_cons_of_forall_eq fun _ _ _ _ ↦ rfl
 
 end OptimalityTheory.Transderivational

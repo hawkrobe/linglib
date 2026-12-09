@@ -245,6 +245,12 @@ theorem Constraint.eval_append_of_forall_eq (h : ∀ F ∈ Fs, ∀ c ∈ s, ∀ 
     Constraint.eval s (Fs ++ Gs) = Constraint.eval s Gs :=
   filtration_append_of_forall_eq h
 
+/-- A constraint on which the candidates agree chooses among them at no rank. -/
+theorem Constraint.eval_append_cons_of_forall_eq (h : ∀ c ∈ s, ∀ d ∈ s, F c = F d) :
+    Constraint.eval s (Fs ++ F :: Gs) = Constraint.eval s (Fs ++ Gs) := by
+  rw [eval_append, eval_append,
+    eval_cons_of_forall_eq fun c hc d hd ↦ h c (eval_subset hc) d (eval_subset hd)]
+
 /-- If some candidate satisfies every constraint ranked above the others, so does every
 winner. -/
 theorem Constraint.eq_zero_of_mem_eval_append (hc : c ∈ Constraint.eval s (Fs ++ Gs))
@@ -272,6 +278,12 @@ theorem Constraint.evalOn_append :
   rw [evalOn, List.map_append, eval_append]
   rfl
 
+theorem Constraint.evalOn_append_cons_of_forall_eq
+    (h : ∀ x ∈ labels, ∀ y ∈ labels, F (cand x) = F (cand y)) :
+    Constraint.evalOn cand labels (Fs ++ F :: Gs) = Constraint.evalOn cand labels (Fs ++ Gs) := by
+  simp only [evalOn, List.map_append, List.map_cons]
+  exact eval_append_cons_of_forall_eq h
+
 /-! ### Constraints read at several loci -/
 
 variable {κ : Type*} {loci : List κ} {Hs Ks : List (κ → Constraint C)} {H : κ → Constraint C}
@@ -293,35 +305,56 @@ theorem Constraint.recursions_cons :
 theorem Constraint.summation_append :
     summation loci (Hs ++ Ks) = summation loci Hs ++ summation loci Ks := List.map_append
 
+theorem Constraint.recursions_map_comap (f : L → C) :
+    (recursions loci Hs).map (comap f) = recursions loci (Hs.map fun H i ↦ (H i).comap f) := by
+  simp only [recursions, List.map_flatMap, List.map_map]
+  rfl
+
+theorem Constraint.summation_map_comap (f : L → C) :
+    (summation loci Hs).map (comap f) = summation loci (Hs.map fun H i ↦ (H i).comap f) := by
+  simp only [summation, List.map_map]
+  rfl
+
 /-- The first locus chooses first: the winners under the recursions of a hierarchy are the
 winners at the later loci among the winners at the first. -/
-theorem Constraint.evalOn_recursions_cons :
-    evalOn cand labels (recursions (i :: loci) Hs) =
-      evalOn cand (evalOn cand labels (Hs.map (· i))) (recursions loci Hs) := by
-  rw [recursions_cons, evalOn_append]
+theorem Constraint.eval_recursions_cons :
+    eval s (recursions (i :: loci) Hs) = eval (eval s (Hs.map (· i))) (recursions loci Hs) := by
+  rw [recursions_cons, eval_append]
+
+theorem Constraint.eval_recursions_cons_subset :
+    eval s (recursions (i :: loci) Hs) ⊆ eval s (Hs.map (· i)) :=
+  eval_recursions_cons.trans_subset eval_subset
 
 theorem Constraint.evalOn_recursions_cons_subset :
-    evalOn cand labels (recursions (i :: loci) Hs) ⊆ evalOn cand labels (Hs.map (· i)) :=
-  evalOn_recursions_cons.trans_subset eval_subset
+    evalOn cand labels (recursions (i :: loci) Hs) ⊆ evalOn cand labels (Hs.map (· i)) := by
+  rw [evalOn, recursions_map_comap, evalOn, List.map_map]
+  refine eval_recursions_cons_subset.trans_eq ?_
+  rw [List.map_map]
+  rfl
 
 /-- Under summation, if some candidate satisfies every constraint ranked above the others at
 every locus, so does every winner. -/
-theorem Constraint.eq_zero_of_mem_evalOn_summation_append
-    (hy : y ∈ evalOn cand labels (summation loci (Hs ++ Ks))) (hx : x ∈ labels)
-    (h0 : ∀ H ∈ Hs, ∀ i ∈ loci, H i (cand x) = 0) : ∀ H ∈ Hs, ∀ i ∈ loci, H i (cand y) = 0 := by
-  rw [evalOn, summation_append, List.map_append] at hy
-  have key := eq_zero_of_mem_eval_append hy hx (by
-    simp only [summation, List.map_map, List.mem_map, Function.comp_apply]
+theorem Constraint.eq_zero_of_mem_eval_summation_append
+    (hc : c ∈ eval s (summation loci (Hs ++ Ks))) (hd : d ∈ s)
+    (h0 : ∀ H ∈ Hs, ∀ i ∈ loci, H i d = 0) : ∀ H ∈ Hs, ∀ i ∈ loci, H i c = 0 := by
+  rw [summation_append] at hc
+  have key := eq_zero_of_mem_eval_append hc hd (by
+    simp only [summation, List.mem_map]
     rintro _ ⟨H, hH, rfl⟩
-    simpa [comap, List.sum_eq_zero_iff] using h0 H hH)
+    simpa [List.sum_eq_zero_iff] using h0 H hH)
   intro H hH
-  simpa [comap, List.sum_eq_zero_iff] using
-    key _ (List.mem_map.2 ⟨_, List.mem_map.2 ⟨H, hH, rfl⟩, rfl⟩)
+  simpa [List.sum_eq_zero_iff] using key _ (List.mem_map.2 ⟨H, hH, rfl⟩)
+
+theorem Constraint.notMem_eval_summation_append (hd : d ∈ s)
+    (h0 : ∀ H ∈ Hs, ∀ i ∈ loci, H i d = 0) (hH : H ∈ Hs) (hi : i ∈ loci) (hc : H i c ≠ 0) :
+    c ∉ eval s (summation loci (Hs ++ Ks)) := fun h ↦
+  hc (eq_zero_of_mem_eval_summation_append h hd h0 H hH i hi)
 
 theorem Constraint.notMem_evalOn_summation_append (hx : x ∈ labels)
     (h0 : ∀ H ∈ Hs, ∀ i ∈ loci, H i (cand x) = 0) (hH : H ∈ Hs) (hi : i ∈ loci)
-    (hy : H i (cand y) ≠ 0) : y ∉ evalOn cand labels (summation loci (Hs ++ Ks)) := fun h ↦
-  hy (eq_zero_of_mem_evalOn_summation_append h hx h0 H hH i hi)
+    (hy : H i (cand y) ≠ 0) : y ∉ evalOn cand labels (summation loci (Hs ++ Ks)) := by
+  rw [evalOn, summation_map_comap, List.map_append]
+  exact notMem_eval_summation_append hx (by simpa using h0) (List.mem_map_of_mem hH) hi hy
 
 end Eval
 
