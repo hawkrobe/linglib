@@ -456,6 +456,23 @@ theorem picksAt_stratified_of_dominates
     exact lt_of_le_of_ne (not_lt.1 fun hlt ↦ hl.ne' (h_tie l hlt)) fun hk ↦
       lt_asymm hl (mem_favoring.1 (h_sub (mem_filter.2 ⟨mem_active.2 hl.ne', hk.symm⟩)))
 
+omit [DecidableEq Output] [DecidableEq ι] in
+/-- Under a stratified grammar a candidate is picked if, against each rival, the two tie on every
+stratum before one on which the candidate has no more violations of any constraint and fewer of
+some. -/
+theorem picksAt_stratified_of_forall_le
+    (hσ : σ.IsLinearExtension (stratified stratumOf inner)) (ho : o ∈ S.gen i)
+    (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ k : Fin s,
+      (∀ c, stratumOf c < k → S.marks i o c = S.marks i o' c) ∧
+      (∀ c, stratumOf c = k → S.marks i o c ≤ S.marks i o' c) ∧
+      ∃ c, stratumOf c = k ∧ S.marks i o c < S.marks i o' c) :
+    S.PicksAt σ i o :=
+  picksAt_stratified_of_dominates hσ ho fun o' ho' hne ↦ by
+    obtain ⟨k, htie, hle, c, hck, hlt⟩ := h o' ho' hne
+    refine ⟨k, htie, ⟨c, mem_filter.2 ⟨mem_active.2 hlt.ne, hck⟩⟩, fun x hx ↦ ?_⟩
+    obtain ⟨hx, hxk⟩ := mem_filter.1 hx
+    exact mem_favoring.2 (lt_of_le_of_ne (hle x hxk) (mem_active.1 hx))
+
 omit [DecidableEq Output] in
 /-- A candidate that dominates every rival at the deciding stratum wins with probability one. -/
 theorem uniformOn_picksAt_stratified_eq_one [IsPartialOrder ι inner] [DecidableRel inner]
