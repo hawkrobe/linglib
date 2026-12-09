@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Core.Data.Part
+public import Linglib.Core.Order.ForestOrder.Part
 public import Linglib.Logic.Modal.Index.Defs
 public import Linglib.Core.Order.BoundedComplete
 public import Mathlib.Basic.Rel

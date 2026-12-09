@@ -6,16 +6,14 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.PFun
-public import Linglib.Core.Order.ForestOrder
 
 /-!
 # Partial values
 
 Supplements to `Mathlib/Data/Part.lean`. The domain and value of `Part.restrict` and `Part.bind`
-are `simp` lemmas, so `simp` rewrites under a restriction. Partial values form a forest
-(`Part.isForestOrder`): below a defined value lie only itself and `⊥`, so compatible values are
-comparable; a partial function `α → Part β` extends another iff the two agree on its domain
-(`PFun.le_iff_eqOn_dom`). Two partial values have a meet, defined where both are and they agree,
+are `simp` lemmas, so `simp` rewrites under a restriction. Below a defined value lie only
+itself and `⊥`, so compatible values are comparable; a partial function `α → Part β` extends
+another iff the two agree on its domain (`PFun.le_iff_eqOn_dom`). Two partial values have a meet, defined where both are and they agree,
 so partial values form a meet-semilattice with no hypothesis on `α`. Equality and order are
 decidable where domains are (`Part.decidableEqOfDom`, `Part.decidableLEOfDom`); a type-level
 `DecidableEq (Part α)` cannot be computable, since it would decide every `p` through
@@ -94,10 +92,6 @@ theorem bddAbove_pair_iff : BddAbove ({o, o'} : Set (Part α)) ↔ ∀ a ∈ o, 
   · refine ⟨o', ?_⟩
     rintro _ (rfl | rfl)
     exacts [fun a ha ↦ absurd ha.fst ho, le_rfl]
-
-/-- Partial values form a forest: below a defined value lie only itself and `⊥`. -/
-instance isForestOrder : IsForestOrder (Part α) :=
-  ⟨fun _ _ c ↦ le_total_of_le_of_le c⟩
 
 /-- The meet of two partial values is defined where both are and they agree, and is then their
 common value. -/
