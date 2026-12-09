@@ -493,11 +493,6 @@ theorem baseline_a_lt_aAndNotB_iff :
     ENNReal.toReal_one, Real.log_one, Setting.cost, ← measureReal_def, Setting.prior_real_wa,
     zero_sub, sub_zero]
 
-theorem comp_speaker_literal_ne_zero (u : Message) : (s.speaker literal ∘ₘ s.prior) {u} ≠ 0 :=
-  let ⟨w, hw⟩ := literal.exists_world u
-  Measure.comp_apply_singleton_ne_zero _ _ (s.prior_ne_zero w)
-    (speaker_ne_zero _ s.prior_ne_zero _ s hw)
-
 /-- The pragmatic listener (eq. 4). -/
 noncomputable def listener : Kernel Message World :=
   RSA.listener s.prior (s.speaker literal)
@@ -505,10 +500,9 @@ noncomputable def listener : Kernel Message World :=
 theorem antiExhaustive_listener_iff_speaker_lt :
     s.AntiExhaustive (listener s .a) ↔
       (s.speaker literal .wa).real {.a} < (s.speaker literal .wab).real {.a} := by
-  rw [Setting.AntiExhaustive, listener,
-    RSA.listener_apply_eq_posterior _ _ (comp_speaker_literal_ne_zero s _)]
-  exact real_lt_posterior_real_singleton_iff_of_pair (s.speaker literal) s.prior (by decide)
-    s.prior_support (comp_speaker_literal_ne_zero s _) (s.prior_ne_zero _) (s.prior_ne_zero _)
+  rw [Setting.AntiExhaustive, listener]
+  exact Kernel.real_lt_ofDensity_real_singleton_iff_of_pair s.prior (fun _ ↦ measure_ne_top _ _)
+    (by decide) s.prior_support (s.prior_ne_zero _) (s.prior_ne_zero _)
 
 /-- The baseline listener is anti-exhaustive iff the prior log odds exceed the cost disadvantage of
 *A and not B* over *A and B*. -/
@@ -904,11 +898,14 @@ theorem luJointListener_fst : (luJointListener s meaning).fst = luListener s mea
 *A and not B* (§4.3). -/
 theorem exhaustive_luListener (hc : s.cAndB ≤ s.cAndNotB) :
     s.Exhaustive (luListener s Interpretation.meaning .a) := by
-  rw [Setting.Exhaustive, luListener,
-    RSA.listener_apply_eq_posterior _ _ (comp_luSpeaker_ne_zero s _ _),
-    posterior_real_singleton_lt_iff_of_pair _ _ (by decide) s.prior_support
-      (comp_luSpeaker_ne_zero s _ _) (s.prior_ne_zero _) (s.prior_ne_zero _),
-    luSpeaker_real_singleton, luSpeaker_real_singleton]
+  rw [Setting.Exhaustive, luListener]
+  refine (Kernel.ofDensity_real_singleton_lt_iff_of_pair s.prior (fun _ ↦ measure_ne_top _ _)
+    (by decide) s.prior_support
+    (by rw [← Measure.bind_apply (.singleton _) (Kernel.aemeasurable _)]
+        exact comp_luSpeaker_ne_zero s _ _)
+    (s.prior_ne_zero _) (s.prior_ne_zero _)).2 ?_
+  simp only [← measureReal_def]
+  rw [luSpeaker_real_singleton, luSpeaker_real_singleton]
   simp only [sum_interpretation, Interpretation.meaning]
   rw [speaker_exhaustified_wab_a, speaker_exhaustified_wa_a, Setting.speaker,
     speaker_literal_wab_a _ s.prior_ne_zero, speaker_literal_wa_a _ s.prior_ne_zero,
@@ -923,11 +920,12 @@ theorem antiExhaustive_luListener_free_iff :
     s.AntiExhaustive (luListener s FreeInterpretation.meaning .a) ↔
       s.logistic (s.cAndNotB + Real.log (1 - s.p)) + s.logistic s.cAndNotB <
         s.logistic (s.cAndB + Real.log s.p) + s.logistic s.cAndB := by
-  rw [Setting.AntiExhaustive, luListener,
-    RSA.listener_apply_eq_posterior _ _ (comp_luSpeaker_ne_zero s _ _),
-    real_lt_posterior_real_singleton_iff_of_pair _ _ (by decide) s.prior_support
-      (comp_luSpeaker_ne_zero s _ _) (s.prior_ne_zero _) (s.prior_ne_zero _),
-    luSpeaker_real_singleton, luSpeaker_real_singleton]
+  rw [Setting.AntiExhaustive, luListener]
+  refine (Kernel.real_lt_ofDensity_real_singleton_iff_of_pair s.prior
+    (fun _ ↦ measure_ne_top _ _) (by decide) s.prior_support (s.prior_ne_zero _)
+    (s.prior_ne_zero _)).trans ?_
+  simp only [← measureReal_def]
+  rw [luSpeaker_real_singleton, luSpeaker_real_singleton]
   simp only [sum_freeInterpretation, FreeInterpretation.meaning]
   rw [speaker_exhaustified_wab_a, speaker_exhaustified_wa_a, speaker_antiExhaustive_wab_a,
     speaker_antiExhaustive_wa_a, Setting.speaker, speaker_literal_wab_a _ s.prior_ne_zero,
@@ -1053,11 +1051,12 @@ theorem liMessageSpeaker_wab_lt_wa (hc : s.cAndB ≤ s.cAndNotB) :
 (§4.4). -/
 theorem exhaustive_liListener (hc : s.cAndB ≤ s.cAndNotB) :
     s.Exhaustive (liListener s .a) := by
-  rw [Setting.Exhaustive, liListener,
-    RSA.listener_apply_eq_posterior _ _ (comp_liMessageSpeaker_ne_zero s _),
-    posterior_real_singleton_lt_iff_of_pair _ _ (by decide) s.prior_support
-      (comp_liMessageSpeaker_ne_zero s _) (s.prior_ne_zero _) (s.prior_ne_zero _)]
-  exact liMessageSpeaker_wab_lt_wa s hc
+  rw [Setting.Exhaustive, liListener]
+  exact (Kernel.ofDensity_real_singleton_lt_iff_of_pair s.prior (fun _ ↦ measure_ne_top _ _)
+    (by decide) s.prior_support
+    (by rw [← Measure.bind_apply (.singleton _) (Kernel.aemeasurable _)]
+        exact comp_liMessageSpeaker_ne_zero s _)
+    (s.prior_ne_zero _) (s.prior_ne_zero _)).2 (liMessageSpeaker_wab_lt_wa s hc)
 
 end LexicalIntentions
 

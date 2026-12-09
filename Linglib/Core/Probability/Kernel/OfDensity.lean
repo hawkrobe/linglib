@@ -9,6 +9,7 @@ public import Linglib.Core.MeasureTheory.Measure.WithDensity
 public import Linglib.Core.Probability.ConditionalProbability
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.Probability.Kernel.Posterior
+public import Linglib.Core.Probability.Moments.Covariance
 
 /-!
 # Kernels from a density against a base measure
@@ -19,7 +20,10 @@ function: with the prior as base and the likelihood of an observation as density
 posterior. A row whose density has zero or infinite total mass collapses to the zero measure, so
 the kernel is always finite. On a finite target with measurable points the density kernel is the
 weight kernel `Kernel.ofWeights` of the density times the base mass of each point, so the
-weight-kernel API evaluates its rows.
+weight-kernel API evaluates its rows. There a row's expectation of a statistic is the base
+expectation weighted by the density over the density's mean, so under a probability base it rises
+for a statistic that monovaries with the density, which is Chebyshev's integral inequality, and a
+point gains mass exactly when the density there exceeds its mean.
 
 ## Main definitions
 
@@ -35,6 +39,10 @@ weight-kernel API evaluates its rows.
   interval, since dividing each row by its supremum leaves the kernel unchanged.
 * `ProbabilityTheory.Kernel.ofDensity_uniformOn_univ`: against the uniform prior the density
   kernel is the weight kernel of the density.
+* `ProbabilityTheory.Kernel.integral_le_integral_ofDensity`: reweighting a probability measure by
+  a density raises the expectation of a statistic that monovaries with the density.
+* `ProbabilityTheory.Kernel.real_lt_ofDensity_real_singleton_iff`: reweighting raises the mass of a
+  point exactly when the density there exceeds its mean.
 * `ProbabilityTheory.Kernel.ofDensity_apply_eq_posterior`: with a kernel's likelihood as density
   the row is the posterior, at every observation of positive marginal.
 -/
@@ -180,6 +188,127 @@ theorem ofDensity_uniformOn_ofReal_apply_singleton (f : α → β → ℝ) (a : 
     ← ENNReal.ofReal_div_of_pos hpos]
 
 end Fintype
+
+/-! ### Expectations and masses against the base -/
+
+section Reweight
+
+variable [Fintype β] [MeasurableSingletonClass β] (μ : Measure β) [IsFiniteMeasure μ]
+
+private theorem integral_toReal_eq_sum (g : β → ℝ≥0∞) :
+    ∫ b, (g b).toReal ∂μ = ∑ b, (g b).toReal * μ.real {b} := by
+  rw [integral_fintype .of_finite]
+  exact Finset.sum_congr rfl fun _ _ ↦ by rw [smul_eq_mul, mul_comm]
+
+private theorem integral_toReal_pos {g : β → ℝ≥0∞} (hg : ∀ b, g b ≠ ∞) (h0 : ∫⁻ b, g b ∂μ ≠ 0) :
+    0 < ∫ b, (g b).toReal ∂μ := by
+  rw [integral_toReal .of_discrete (.of_forall fun b ↦ (hg b).lt_top)]
+  refine ENNReal.toReal_pos h0 ?_
+  rw [lintegral_fintype]
+  exact ENNReal.sum_ne_top.2 fun b _ ↦ ENNReal.mul_ne_top (hg b) (measure_ne_top _ _)
+
+omit [IsFiniteMeasure μ] in
+private theorem sum_toReal_mul_of_pair [IsProbabilityMeasure μ] {b b' : β} (hne : b ≠ b')
+    (hsupp : ∀ c, μ {c} ≠ 0 → c = b ∨ c = b') (g : β → ℝ≥0∞) :
+    ∑ c, (g c).toReal * μ.real {c} =
+      (g b).toReal * μ.real {b} + (g b').toReal * (1 - μ.real {b}) := by
+  rw [← measureReal_singleton_add_singleton_of_pair μ hne hsupp, add_sub_cancel_left]
+  exact Fintype.sum_eq_add b b' hne fun c hc ↦ by
+    rw [measureReal_def, of_not_not (mt (hsupp c) (not_or.mpr hc)), ENNReal.toReal_zero, mul_zero]
+
+variable {f : α → β → ℝ≥0∞} {a : α} (hf : ∀ b, f a b ≠ ∞)
+include hf
+
+/-- The expectation of a statistic under a row is its base expectation weighted by the density,
+over the density's mean. -/
+theorem integral_ofDensity (g : β → ℝ) :
+    ∫ b, g b ∂(ofDensity μ f a) = (∫ b, g b * (f a b).toReal ∂μ) / ∫ b, (f a b).toReal ∂μ := by
+  rw [integral_fintype .of_finite, integral_fintype .of_finite, integral_toReal_eq_sum μ,
+    Finset.sum_div]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  rw [ofDensity_real_singleton μ f a hf, smul_eq_mul, smul_eq_mul]
+  ring
+
+/-- Reweighting a probability measure by a density raises the expectation of a statistic that
+monovaries with the density on the points of positive mass. -/
+theorem integral_le_integral_ofDensity [IsProbabilityMeasure μ] (h0 : ∫⁻ b, f a b ∂μ ≠ 0)
+    {g : β → ℝ} (hg : MonovaryOn g (fun b ↦ (f a b).toReal) {b | μ {b} ≠ 0}) :
+    ∫ b, g b ∂μ ≤ ∫ b, g b ∂(ofDensity μ f a) := by
+  rw [integral_ofDensity μ hf, le_div_iff₀ (integral_toReal_pos μ hf h0)]
+  simpa [probReal_univ] using
+    hg.integral_mul_integral_le_measureReal_univ_mul_integral (μ := μ) .of_finite .of_finite
+      .of_finite (ae_iff_of_countable.2 fun _ h ↦ h)
+
+theorem integral_ofDensity_le_integral [IsProbabilityMeasure μ] (h0 : ∫⁻ b, f a b ∂μ ≠ 0)
+    {g : β → ℝ} (hg : AntivaryOn g (fun b ↦ (f a b).toReal) {b | μ {b} ≠ 0}) :
+    ∫ b, g b ∂(ofDensity μ f a) ≤ ∫ b, g b ∂μ := by
+  rw [integral_ofDensity μ hf, div_le_iff₀ (integral_toReal_pos μ hf h0)]
+  simpa [probReal_univ] using
+    hg.measureReal_univ_mul_integral_le_integral_mul_integral (μ := μ) .of_finite .of_finite
+      .of_finite (ae_iff_of_countable.2 fun _ h ↦ h)
+
+/-- Reweighting by a density raises the mass of a point of positive mass exactly when the density
+there exceeds its mean. -/
+theorem real_lt_ofDensity_real_singleton_iff {b : β} (hb : μ {b} ≠ 0) :
+    μ.real {b} < (ofDensity μ f a).real {b} ↔ ∫ b', (f a b').toReal ∂μ < (f a b).toReal := by
+  have hμ : 0 < μ.real {b} := ENNReal.toReal_pos hb (measure_ne_top _ _)
+  have hnn (c : β) : 0 ≤ (f a c).toReal * μ.real {c} := by positivity
+  rw [ofDensity_real_singleton μ f a hf, integral_toReal_eq_sum μ]
+  rcases (Finset.sum_nonneg fun c _ ↦ hnn c).eq_or_lt with h | h
+  · have hb0 := (Finset.sum_eq_zero_iff_of_nonneg fun c _ ↦ hnn c).1 h.symm b (Finset.mem_univ b)
+    rw [← h, div_zero]
+    exact iff_of_false hμ.not_gt fun h' ↦ (mul_pos h' hμ).ne' hb0
+  · rw [lt_div_iff₀ h, mul_comm, mul_lt_mul_iff_of_pos_right hμ]
+
+theorem ofDensity_real_singleton_lt_iff (h0 : ∫⁻ b, f a b ∂μ ≠ 0) {b : β} (hb : μ {b} ≠ 0) :
+    (ofDensity μ f a).real {b} < μ.real {b} ↔ (f a b).toReal < ∫ b', (f a b').toReal ∂μ := by
+  have hμ : 0 < μ.real {b} := ENNReal.toReal_pos hb (measure_ne_top _ _)
+  have hZ := integral_toReal_pos μ hf h0
+  rw [integral_toReal_eq_sum μ] at hZ ⊢
+  rw [ofDensity_real_singleton μ f a hf, div_lt_iff₀ hZ, mul_comm, mul_lt_mul_iff_of_pos_left hμ]
+
+/-! #### Bases carried by two points
+
+When the base is a probability measure carried by two points, the density's mean has two terms,
+so a point gains mass exactly when its density exceeds the other point's. -/
+
+variable [IsProbabilityMeasure μ] {b b' : β} (hne : b ≠ b')
+  (hsupp : ∀ c, μ {c} ≠ 0 → c = b ∨ c = b')
+include hne hsupp
+
+theorem real_lt_ofDensity_real_singleton_iff_of_pair (hb : μ {b} ≠ 0) (hb' : μ {b'} ≠ 0) :
+    μ.real {b} < (ofDensity μ f a).real {b} ↔ (f a b').toReal < (f a b).toReal := by
+  have h2 : 0 < μ.real {b'} := ENNReal.toReal_pos hb' (measure_ne_top _ _)
+  have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
+  rw [real_lt_ofDensity_real_singleton_iff μ hf hb, integral_toReal_eq_sum μ,
+    sum_toReal_mul_of_pair μ hne hsupp]
+  constructor <;> intro h <;> nlinarith
+
+theorem ofDensity_real_singleton_lt_iff_of_pair (h0 : ∫⁻ c, f a c ∂μ ≠ 0) (hb : μ {b} ≠ 0)
+    (hb' : μ {b'} ≠ 0) :
+    (ofDensity μ f a).real {b} < μ.real {b} ↔ (f a b).toReal < (f a b').toReal := by
+  have h2 : 0 < μ.real {b'} := ENNReal.toReal_pos hb' (measure_ne_top _ _)
+  have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
+  rw [ofDensity_real_singleton_lt_iff μ hf h0 hb, integral_toReal_eq_sum μ,
+    sum_toReal_mul_of_pair μ hne hsupp]
+  constructor <;> intro h <;> nlinarith
+
+/-- Under two bases carried by the same two points, at which the density is positive, the mass of
+a point after reweighting is strictly increasing in its base mass. -/
+theorem ofDensity_real_singleton_lt_ofDensity_of_pair {ν : Measure β} [IsProbabilityMeasure ν]
+    (hν : ∀ c, ν {c} ≠ 0 → c = b ∨ c = b') (hfb : f a b ≠ 0) (hfb' : f a b' ≠ 0)
+    (hμν : μ.real {b} < ν.real {b}) :
+    (ofDensity μ f a).real {b} < (ofDensity ν f a).real {b} := by
+  have ha : 0 < (f a b).toReal := ENNReal.toReal_pos hfb (hf b)
+  have hb : 0 < (f a b').toReal := ENNReal.toReal_pos hfb' (hf b')
+  have hμ0 : 0 ≤ μ.real {b} := measureReal_nonneg
+  have hν1 : ν.real {b} ≤ 1 := measureReal_le_one
+  rw [ofDensity_real_singleton μ f a hf, ofDensity_real_singleton ν f a hf,
+    sum_toReal_mul_of_pair μ hne hsupp, sum_toReal_mul_of_pair ν hne hν,
+    div_lt_div_iff₀ (by nlinarith) (by nlinarith)]
+  nlinarith [mul_pos (mul_pos ha hb) (sub_pos.2 hμν)]
+
+end Reweight
 
 /-! ### Changing the density and the base -/
 

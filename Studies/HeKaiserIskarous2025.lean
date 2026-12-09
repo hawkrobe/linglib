@@ -562,11 +562,6 @@ private theorem comp_channel_ne_zero (st : State) : (s.channel ∘ₘ ν) {st.ut
     (ENNReal.toReal_pos_iff.1
       (s.averaged_standardSpeaker_pos _ uniformOn_univ_singleton_ne_zero st)).1.ne'
 
-include hw in
-private theorem wonkiness_eq_posterior (st : State) :
-    s.wonkiness ν s.standardSpeaker st = ((s.channel†ν) st.utterance).real {true} := by
-  rw [wonkiness_eq_listener, listener_apply_eq_posterior _ _ (s.comp_channel_ne_zero ν hw st)]
-
 include hn hw
 
 /-- The listener revises toward the wonky world after a state's sentence exactly when that state's
@@ -574,16 +569,22 @@ prior exceeds one half, whatever the costs (§5.3, Figure 6), as after *The hous
 ballroom*. -/
 theorem lt_wonkiness_iff (st : State) :
     ν.real {true} < s.wonkiness ν s.standardSpeaker st ↔ 1 / 2 < s.statePrior st := by
-  rw [s.wonkiness_eq_posterior ν hw, real_lt_posterior_real_singleton_iff_of_pair _ ν
-      (by decide : true ≠ false) (fun b _ ↦ by cases b <;> simp) (s.comp_channel_ne_zero ν hw st)
-      hw hn, Kernel.boolKernel_false, Kernel.boolKernel_true, averaged_standardSpeaker_lt_iff]
+  rw [wonkiness_eq_listener]
+  refine (Kernel.real_lt_ofDensity_real_singleton_iff_of_pair ν (fun _ ↦ measure_ne_top _ _)
+    (by decide : true ≠ false) (fun b _ ↦ by cases b <;> simp) hw hn).trans ?_
+  simp only [← measureReal_def]
+  rw [Kernel.boolKernel_false, Kernel.boolKernel_true, averaged_standardSpeaker_lt_iff]
 
 -- §5.3, Figure 6
 theorem wonkiness_lt_iff (st : State) :
     s.wonkiness ν s.standardSpeaker st < ν.real {true} ↔ s.statePrior st < 1 / 2 := by
-  rw [s.wonkiness_eq_posterior ν hw, posterior_real_singleton_lt_iff_of_pair _ ν
-      (by decide : true ≠ false) (fun b _ ↦ by cases b <;> simp) (s.comp_channel_ne_zero ν hw st)
-      hw hn, Kernel.boolKernel_false, Kernel.boolKernel_true, averaged_standardSpeaker_gt_iff]
+  rw [wonkiness_eq_listener]
+  refine (Kernel.ofDensity_real_singleton_lt_iff_of_pair ν (fun _ ↦ measure_ne_top _ _)
+    (by decide : true ≠ false) (fun b _ ↦ by cases b <;> simp)
+    (by rw [← Measure.bind_apply (.singleton _) (Kernel.aemeasurable _)]
+        exact s.comp_channel_ne_zero ν hw st) hw hn).trans ?_
+  simp only [← measureReal_def]
+  rw [Kernel.boolKernel_false, Kernel.boolKernel_true, averaged_standardSpeaker_gt_iff]
 
 omit hn in
 theorem isProbabilityMeasure_wonkyListener (st : State) :
@@ -599,10 +600,11 @@ theorem isProbabilityMeasure_wonkyListener (st : State) :
 
 omit hn in
 theorem wonkiness_pos (st : State) : 0 < s.wonkiness ν s.standardSpeaker st := by
-  rw [s.wonkiness_eq_posterior ν hw, posterior_real_singleton _ _ (s.comp_channel_ne_zero ν hw st)]
-  exact div_pos (mul_pos (ENNReal.toReal_pos hw (measure_ne_top _ _))
-    (s.averaged_standardSpeaker_pos _ uniformOn_univ_singleton_ne_zero st))
-    (ENNReal.toReal_pos (s.comp_channel_ne_zero ν hw st) (measure_ne_top _ _))
+  rw [wonkiness_eq_listener]
+  refine ENNReal.toReal_pos (listener_apply_singleton_ne_zero hw ?_) (measure_ne_top _ _)
+  rw [Kernel.boolKernel_true]
+  exact (ENNReal.toReal_pos_iff.1
+    (s.averaged_standardSpeaker_pos _ uniformOn_univ_singleton_ne_zero st)).1.ne'
 
 /-- The typicality the listener infers from a state's sentence rises above the state's prior
 exactly when her belief in the wonky world falls (§5.3): a typicality inference where a sentence

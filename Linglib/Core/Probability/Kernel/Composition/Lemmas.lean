@@ -5,7 +5,6 @@ Authors: Robert Hawkins
 -/
 module
 
-public import Linglib.Core.MeasureTheory.Measure.Dirac
 public import Linglib.Core.MeasureTheory.Measure.Prod
 public import Mathlib.Probability.Kernel.Composition.Lemmas
 public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
@@ -110,15 +109,6 @@ theorem comp_real_singleton_of_pair [IsFiniteMeasure μ] [IsFiniteKernel κ] (b 
   rw [comp_real_singleton]
   exact Fintype.sum_eq_add a a' hne fun c hc ↦ by
     rw [measureReal_def, of_not_not (mt (hsupp c) (not_or.mpr hc)), ENNReal.toReal_zero, zero_mul]
-
-theorem comp_apply_singleton_ne_zero_of_pair [IsProbabilityMeasure μ] {b : β} (hκa : κ a {b} ≠ 0)
-    (hκa' : κ a' {b} ≠ 0) : (κ ∘ₘ μ) {b} ≠ 0 := by
-  obtain ha | ha := eq_or_ne (μ {a}) 0
-  · refine comp_apply_singleton_ne_zero κ μ (fun ha' ↦ ?_) hκa'
-    have h1 := measureReal_singleton_add_singleton_of_pair μ hne hsupp
-    rw [measureReal_def, measureReal_def, ha, ha'] at h1
-    simp at h1
-  · exact comp_apply_singleton_ne_zero κ μ ha hκa
 
 end Pair
 
