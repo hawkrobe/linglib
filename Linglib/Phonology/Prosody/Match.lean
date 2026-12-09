@@ -27,9 +27,8 @@ constituent of the other category. One-sided alignment is MAX or DEP of
 The syntactic family is a list of spans rather than a tree, so the constraints read any syntactic
 representation, a phrase-structure tree or a morphological word, once the spans of its
 constituents are given in the syllables of the output. A span is a `NonemptyInterval ℕ` of cuts
-of the frontier, as `RoseTree.spans` gives them, so that a constituent within another is `≤` and
-a span counted in words is carried to syllables by `NonemptyInterval.map (cut l)`. The list keeps
-multiplicity, so a φ recursively over a φ of the same span is counted twice.
+of the frontier, as `RoseTree.spans` gives them, so that a constituent within another is `≤`. The
+list keeps multiplicity, so a φ recursively over a φ of the same span is counted twice.
 
 ## References
 
@@ -47,14 +46,6 @@ open OptimalityTheory
 abbrev levelSpans {M : Type*} (ℓ : Level) (t : RoseTree (Constituent Level M)) :
     List (NonemptyInterval ℕ) :=
   t.spans (·.value.level = ℓ)
-
-/-- The cut of the frontier before the `i`th of consecutive units of the sizes `l`, monotone in
-`i`: it carries a span counted in words or terminals to the span counted in their syllables. -/
-def cut (l : List ℕ) : ℕ →o ℕ :=
-  ⟨fun i ↦ (l.take i).sum, fun _ _ h ↦
-    (List.take_sublist_take_left h).sum_le_sum fun _ _ ↦ Nat.zero_le _⟩
-
-@[simp] theorem cut_apply (l : List ℕ) (i : ℕ) : cut l i = (l.take i).sum := rfl
 
 /-- **Match(α, π)** ([selkirk-2011]): one violation for each span of the syntactic family `α` that
 is the span of no `π`-node, the two edges of the constituent coinciding with those of no
