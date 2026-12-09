@@ -297,8 +297,8 @@ theorem noCrossing_iff_hasIntervalOrder_of_isAcyclic [Finite ι] {G : SimpleGrap
 Constraint iff it has an interval order. -/
 theorem noCrossing_iff_hasIntervalOrder_of_card_le_two [Finite ι] (h : ENat.card ι ≤ 2) :
     X.NoCrossing ↔ X.HasIntervalOrder :=
-  noCrossing_iff_hasIntervalOrder_of_isAcyclic (G := ⊤) (.of_card_le_two h)
-    fun _ _ ↦ fst_ne_of_adj
+  noCrossing_iff_hasIntervalOrder_of_isAcyclic (.of_card_le_two h)
+    X.assoc_le_completeMultipartiteGraph
 
 /-- On a cycle of three tiers the converse fails: with each tier's first position linked to the
 next tier's second, no two lines cross, yet the precedences chain from the last tier's first

@@ -10,32 +10,29 @@ public import Linglib.Phonology.Autosegmental.Basic
 /-!
 # Realization of strings as representations
 
-Each symbol denotes a primitive representation, and a string denotes the product of its
-symbols' primitives, `(w.map g₀).prod`. This is Jardine's mapping `g`, the monoid hom
-`FreeMonoid.lift g₀` out of the free monoid on the symbols, without the melody merge of
-`AR.collapse` and `AR.WithMerge`.
+Each symbol `s` denotes a primitive representation `g₀ s`, and a string `w` denotes the product
+of its symbols' primitives, `(w.map g₀).prod`. This is Jardine's realization of strings as
+graphs, the monoid homomorphism out of the free monoid on the symbols that extends `g₀`, here
+without the merge of melody tokens. On each tier the tokens of the `k`th symbol of a string stand
+after those of the symbols before it, at an offset that tells apart the symbols with a token on
+that tier, and every line of a realization lies inside the primitive of one symbol.
 
 ## Main definitions
 
-* `AR.tierOffset`: the tier content of the symbols before a given one.
-
-The tokens of the `k`th symbol stand on each tier at that symbol's offset
-(`getElem?_word_prod_map`), offsets tell apart the symbols that have a token on a tier
-(`eq_of_tierOffset_eq`), and when the primitives have at most one token on each of two tiers the
-lines of the realization between them are those of its symbols
-(`link_prod_map_of_length_le_one`).
+* `AR.tierOffset g₀ i w k`: the number of tier-`i` tokens of the symbols before the `k`th symbol
+  of `w`.
 
 ## Main results
 
-* `AR.word_prod`: the words of a product are the concatenated words of its factors.
-* `AR.NoCrossing.prod`: a product of representations obeying the NCC obeys it.
+* `AR.getElem?_word_prod_map`: a token of the `k`th symbol stands at that symbol's offset.
 * `AR.link_prod_map`: each line of a realization lies inside one symbol's primitive, at that
   symbol's tier offsets.
+* `AR.link_prod_map_of_length_le_one`: when the primitives have at most one token on each of two
+  tiers, the lines of a realization between them are those of its symbols.
 
 ## References
 
 * [jardine-2019]
-* [jardine-2016b]
 -/
 
 @[expose] public section
@@ -45,20 +42,6 @@ namespace Autosegmental
 variable {ι : Type*} {τ : ι → Type*}
 
 namespace AR
-
-/-- The words of a product are the concatenated words of its factors. -/
-theorem word_prod (l : List (AR τ)) (i : ι) : l.prod.word i = (l.map (·.word i)).flatten := by
-  induction l with
-  | nil => rfl
-  | cons X l ih => simp [ih]
-
-/-- A product of representations obeying the NCC obeys it ([jardine-2016b] Theorem 4). -/
-theorem NoCrossing.prod {l : List (AR τ)} (h : ∀ X ∈ l, X.NoCrossing) : l.prod.NoCrossing := by
-  induction l with
-  | nil => exact NoCrossing.one
-  | cons X l ih =>
-    rw [List.prod_cons]
-    exact (h X (by simp)).mul (ih fun Y hY ↦ h Y (by simp [hY]))
 
 variable {S : Type*} (g₀ : S → AR τ)
 
