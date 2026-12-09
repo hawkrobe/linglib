@@ -20,10 +20,18 @@ prefix keeps, and the survivors agree on every constraint of the list. A candida
 ranking selects and that survives a prefix
 [is selected by a completion of the prefix](##OptimalityTheory.mem_filtration_append_filter).
 
+A hierarchy whose constraints are read at several loci, as at each word of a paradigm, is
+evaluated either by its recursions, a copy of the hierarchy for each locus with the copies ranked
+in the order of the loci, or by its summation, each constraint counting its violations at all the
+loci. Under recursions the first locus chooses first; under summation a candidate that satisfies
+the top constraints at every locus forces every winner to.
+
 ## References
 
 * [prince-smolensky-1993]
 * [merchant-prince-2022]
+* [benua-1997]
+* [prince-2015]
 -/
 
 @[expose] public section
@@ -263,6 +271,68 @@ theorem Constraint.evalOn_append :
       Constraint.evalOn cand (Constraint.evalOn cand labels Fs) Gs := by
   rw [evalOn, List.map_append, eval_append]
   rfl
+
+/-! ### Constraints read at several loci -/
+
+variable {κ : Type*} {loci : List κ} {Hs Ks : List (κ → Constraint C)} {H : κ → Constraint C}
+  {i : κ} {x y : L}
+
+/-- The *recursions* of a hierarchy whose constraints are read at each of the loci: a copy of the
+hierarchy for each locus, the copies ranked in the order of the loci. -/
+def Constraint.recursions (loci : List κ) (Hs : List (κ → Constraint C)) : List (Constraint C) :=
+  loci.flatMap fun i ↦ Hs.map (· i)
+
+/-- The *summation* of a hierarchy whose constraints are read at each of the loci: each
+constraint counts its violations at all the loci. -/
+def Constraint.summation (loci : List κ) (Hs : List (κ → Constraint C)) : List (Constraint C) :=
+  Hs.map fun H c ↦ (loci.map (H · c)).sum
+
+@[simp] theorem Constraint.recursions_nil : recursions ([] : List κ) Hs = [] := rfl
+
+theorem Constraint.recursions_cons :
+    recursions (i :: loci) Hs = Hs.map (· i) ++ recursions loci Hs := rfl
+
+theorem Constraint.summation_append :
+    summation loci (Hs ++ Ks) = summation loci Hs ++ summation loci Ks := List.map_append
+
+/-- The first locus chooses first: the winners under the recursions of a hierarchy are the
+winners at the later loci among the winners at the first. -/
+theorem Constraint.evalOn_recursions_cons :
+    evalOn cand labels (recursions (i :: loci) Hs) =
+      evalOn cand (evalOn cand labels (Hs.map (· i))) (recursions loci Hs) := by
+  rw [recursions_cons, evalOn_append]
+
+theorem Constraint.evalOn_recursions_cons_subset :
+    evalOn cand labels (recursions (i :: loci) Hs) ⊆ evalOn cand labels (Hs.map (· i)) :=
+  evalOn_recursions_cons.trans_subset eval_subset
+
+theorem Constraint.evalOn_recursions_cons_of_forall_eq
+    (h : ∀ H ∈ Hs, ∀ x ∈ labels, ∀ y ∈ labels, H i (cand x) = H i (cand y)) :
+    evalOn cand labels (recursions (i :: loci) Hs) = evalOn cand labels (recursions loci Hs) := by
+  rw [recursions_cons, evalOn, List.map_append, eval_append_of_forall_eq]
+  · rfl
+  · simp only [List.map_map, List.mem_map, Function.comp_apply]
+    rintro _ ⟨H, hH, rfl⟩ x hx y hy
+    exact h H hH x hx y hy
+
+/-- Under summation, if some candidate satisfies every constraint ranked above the others at
+every locus, so does every winner. -/
+theorem Constraint.eq_zero_of_mem_evalOn_summation_append
+    (hy : y ∈ evalOn cand labels (summation loci (Hs ++ Ks))) (hx : x ∈ labels)
+    (h0 : ∀ H ∈ Hs, ∀ i ∈ loci, H i (cand x) = 0) : ∀ H ∈ Hs, ∀ i ∈ loci, H i (cand y) = 0 := by
+  rw [evalOn, summation_append, List.map_append] at hy
+  have key := eq_zero_of_mem_eval_append hy hx (by
+    simp only [summation, List.map_map, List.mem_map, Function.comp_apply]
+    rintro _ ⟨H, hH, rfl⟩
+    simpa [comap, List.sum_eq_zero_iff] using h0 H hH)
+  intro H hH
+  simpa [comap, List.sum_eq_zero_iff] using
+    key _ (List.mem_map.2 ⟨_, List.mem_map.2 ⟨H, hH, rfl⟩, rfl⟩)
+
+theorem Constraint.notMem_evalOn_summation_append (hx : x ∈ labels)
+    (h0 : ∀ H ∈ Hs, ∀ i ∈ loci, H i (cand x) = 0) (hH : H ∈ Hs) (hi : i ∈ loci)
+    (hy : H i (cand y) ≠ 0) : y ∉ evalOn cand labels (summation loci (Hs ++ Ks)) := fun h ↦
+  hy (eq_zero_of_mem_evalOn_summation_append h hx h0 H hH i hi)
 
 end Eval
 

@@ -117,9 +117,9 @@ satisfies `*ær]σ` in both words, so summed evaluation rejects *L[æ]rry ~ L[æ
 hierarchy that ranks `*ær]σ` above the constraints that overapplication violates. -/
 theorem underapplication_not_nonrecursive {top rest : List (Unit → ParadigmConstraint Seg)}
     (hM : markedness aerSigma ∈ top)
-    (h0 : ∀ k ∈ top, (k ()).atBase (cand .a) = 0 ∧ (k ()).atDerived (cand .a) = 0) :
+    (h0 : ∀ k ∈ top, ∀ w, k () w (cand .a) = 0) :
     Cand4.d ∉ Constraint.evalOn cand {.a, .b, .c, .d} (nonrecursive (top ++ rest) ()) :=
-  notMem_evalOn_nonrecursive (by decide) h0 hM (.inr (by decide))
+  notMem_evalOn_nonrecursive (w := .derived) (by decide) h0 hM (by decide)
 
 -- p. 35
 theorem overapplication_nonrecursive :
@@ -435,10 +435,9 @@ theorem epenthesis_overapplies_nonrecursive :
 -- p. 109: summed evaluation never selects underapplication of epenthesis
 theorem epenthesis_not_underapplies_nonrecursive
     {top rest : List (Relation → ParadigmConstraint Seg)} (hM : markedness complexCoda ∈ top)
-    (h0 : ∀ k ∈ top,
-      (k .jussive).atBase (captive .a) = 0 ∧ (k .jussive).atDerived (captive .a) = 0) :
+    (h0 : ∀ k ∈ top, ∀ w, k .jussive w (captive .a) = 0) :
     Cand4.d ∉ Constraint.evalOn captive {.a, .b, .c, .d} (nonrecursive (top ++ rest) .jussive) :=
-  notMem_evalOn_nonrecursive (by decide) h0 hM (.inr (by decide))
+  notMem_evalOn_nonrecursive (w := .derived) (by decide) h0 hM (by decide)
 
 /-- The paradigms of (87), from `/ya-glē/`, pair the base *yi.ɣə.lē* or *yiɣ.lē* with the
 jussive *yi.ɣel* or *yiɣl*. -/
