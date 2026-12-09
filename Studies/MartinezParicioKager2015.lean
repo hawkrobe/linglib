@@ -4,6 +4,7 @@ public import Linglib.Phonology.Prosody.Foot
 public import Linglib.Phonology.Prosody.Word
 public import Linglib.Phonology.OptimalityTheory.Constraint.NonIntervention
 public import Linglib.Phonology.OptimalityTheory.PartiallyOrderedConstraints
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Martínez-Paricio and Kager (2015): The Binary-to-Ternary Rhythmic Continuum
@@ -20,11 +21,12 @@ every foot but the one nearest the edge is violated, so the left and the right c
 both the number of feet less one. And at either edge the violations of the minimal and of the
 non-minimal feet sum to those of the maximal feet.
 
-The paper gives each language's grammar as strata of constraints. Over every parsing of an
-eight-syllable word, and under every ranking that refines the strata, the grammar of Cayuvava
-selects two ternary feet and two unfooted syllables, that of Chugach and Estonian closes the
-word with a binary foot, and that of Garawa gives binary feet, with one ternary foot in odd
-parity.
+The paper gives each language's grammar as strata of constraints. Over every parsing of a word
+of two to eight syllables into the paper's seven feet and unfooted syllables, and under every
+ranking that refines the strata, the grammar of Cayuvava selects ternary feet from the left with
+one or two unfooted syllables left over, that of Chugach and Estonian replaces the leftover with
+one or two binary feet, and that of Garawa gives binary feet, with one ternary foot at the left
+edge in odd parity. The constraints on foot form in the top stratum fix the shape of the feet.
 
 ## Implementation notes
 
@@ -37,24 +39,22 @@ parity.
 * The projections are read as the paper defines them, from a node's mother and daughters: a foot
   is non-minimal when a daughter of it is a foot, and the feet the word immediately dominates
   are the maximal ones.
-* `gen` lists the parsings of a word into unfooted syllables and unary, binary and ternary feet
-  with heads foot-initial and the adjunct on the right, the abstraction over headedness and
-  primary stress under which the paper prints its tableaux. The grammars accordingly leave out
-  the constraints on foot form and on the head foot, and a stratum is restricted to the
-  constraints that remain. A candidate has at least one foot, as the paper's candidates have
-  exactly one head foot; a word without feet violates no constraint on the word.
+* `gen` lists the parsings of a word into unfooted syllables and the seven feet, with no foot
+  marked as the head of the word. The paper's rankings for the patterns of foot distribution
+  leave out the two constraints on the head foot, and so does the constraint set here. A
+  candidate has at least one foot, as the paper's candidates have exactly one head foot; a word
+  without feet violates no constraint on the word.
+* The tableaux of the paper's second section abstract over foot form, with heads foot-initial
+  and the adjunct on the right; their marks are checked on words over `una`, `bin` and `ter`.
 
 ## TODO
 
 * The paper's count of seven maximal feet under its three restrictions on GEN is not derived;
   `feet` lists the seven.
 * The factorial typology over all sixteen constraints, 316 patterns in the paper's computation,
-  is not reproduced. It needs the candidates with each foot form: a ternary foot violates one of
-  the two constraints on the adjunct and a unary foot violates Iamb, so the constraints on foot
-  form bear on the distribution of feet, and the single binary foot of Tunica is optimal only
-  through them.
-* The optima are stated at eight syllables, and at seven for Garawa, not at each length from two
-  to eight.
+  is not reproduced.
+* The optima are stated for words of two to eight syllables, the lengths of the paper's
+  computation, and not for every length.
 
 ## References
 
@@ -168,11 +168,19 @@ def alignAdjunct (e : Edge) : Constraint MetricalTree := fun t ↦
 def adjoin (e : Edge) (f : Foot ℕ) (main : Bool := false) : MetricalTree :=
   .ft main (e.orient [.σ, f.toProsTree id true])
 
-/-- (6): the seven maximal feet, four layered, two binary and one unary. -/
-def feet : List MetricalTree :=
+/-- (6a): the four layered feet. -/
+def ternary : List MetricalTree :=
   [adjoin .right (.trochee 0 0), adjoin .right (.iamb 0 0), adjoin .left (.trochee 0 0),
-    adjoin .left (.iamb 0 0), (Foot.trochee 0 0).toProsTree id, (Foot.iamb 0 0).toProsTree id,
-    (Foot.monosyllable 0).toProsTree id]
+    adjoin .left (.iamb 0 0)]
+
+/-- (6b): the two binary feet. -/
+def binary : List MetricalTree := [(Foot.trochee 0 0).toProsTree id, (Foot.iamb 0 0).toProsTree id]
+
+/-- (6c): the unary foot `(σ́)`. -/
+def una : MetricalTree := (Foot.monosyllable 0).toProsTree id
+
+/-- (6): the seven maximal feet, four layered, two binary and one unary. -/
+def feet : List MetricalTree := ternary ++ binary ++ [una]
 
 -- (5b): each of the seven is a well-formed foot with at most one layer of recursion.
 theorem isFoot_feet : ∀ f ∈ feet,
@@ -199,9 +207,6 @@ theorem alignAdjunct_minimal : ∀ f ∈ feet, IsMinimal f → ∀ e, alignAdjun
 
 /-! ### Words -/
 
-/-- A unary foot `(σ́)`. -/
-def una : MetricalTree := (Foot.monosyllable 0).toProsTree id
-
 /-- A binary foot `(σ́σ)`. -/
 def bin : MetricalTree := (Foot.trochee 0 0).toProsTree id
 
@@ -211,13 +216,14 @@ def ter : MetricalTree := adjoin .right (.trochee 0 0)
 /-- A word over feet and unfooted syllables. -/
 def word (ds : List MetricalTree) : MetricalTree := .om false ds
 
-/-- The parsings of `n` syllables into unfooted syllables and unary, binary and ternary feet. -/
+/-- The parsings of `n` syllables into unfooted syllables and the seven feet. -/
 def gen : ℕ → List (List MetricalTree)
   | 0 => [[]]
   | 1 => [[.σ], [una]]
-  | 2 => [[.σ, .σ], [.σ, una], [una, .σ], [una, una], [bin]]
+  | 2 => (gen 1).flatMap (fun w ↦ [.σ :: w, una :: w]) ++ binary.map ([·])
   | n + 3 => (gen (n + 2)).flatMap (fun w ↦ [.σ :: w, una :: w]) ++
-      (gen (n + 1)).map (bin :: ·) ++ (gen n).map (ter :: ·)
+      (gen (n + 1)).flatMap (fun w ↦ binary.map (· :: w)) ++
+      (gen n).flatMap (fun w ↦ ternary.map (· :: w))
 
 example : IsWord (word [ter, ter, .σ, .σ]) ∧ noRec (word [ter, ter, .σ, .σ]) = 2 := by decide
 
@@ -247,65 +253,116 @@ theorem align_nonMin_marks :
 def candidates (n : ℕ) : Finset MetricalTree :=
   (((gen n).filter fun w ↦ ∃ f ∈ w, IsFt f).map word).toFinset
 
-/-- The candidates of each word length with their marks on the constraints of (11). -/
-def system : ConstraintSystem ℕ MetricalTree (Locus × Edge) where
+/-- The constraints of the paper's rankings: those of (11) without the head foot, and the four
+of (18). -/
+inductive Con
+  /-- (11): alignment of a locus with an edge of the word. -/
+  | align (k : Locus) (e : Edge)
+  /-- (18a): Trochee. -/
+  | trochee
+  /-- (18b): Iamb. -/
+  | iamb
+  /-- (18c): Trochee-non-min at the left edge and Iamb-non-min at the right. -/
+  | adjunct (e : Edge)
+  deriving DecidableEq, Fintype
+
+/-- The violations a constraint assigns. -/
+def Con.eval : Con → Constraint MetricalTree
+  | .align k e => MartinezParicioKager2015.align k e
+  | .trochee => MartinezParicioKager2015.trochee
+  | .iamb => MartinezParicioKager2015.iamb
+  | .adjunct e => alignAdjunct e
+
+/-- The candidates of each word length with their marks on the constraints. -/
+def system : ConstraintSystem ℕ MetricalTree Con where
   gen := candidates
-  marks _ t c := align c.fst c.snd t
+  marks _ t c := c.eval t
 
-private theorem picksAt_of_gen {s n : ℕ} {stratumOf : Locus × Edge → Fin s}
-    {w : List MetricalTree} {σ : Ranking.Enumeration (Locus × Edge) 10}
-    (hσ : σ.IsLinearExtension (stratified stratumOf Eq))
-    (hw : w ∈ (gen n).filter fun w ↦ ∃ f ∈ w, IsFt f)
-    (h : ∀ v ∈ gen n, (∃ f ∈ v, IsFt f) → v ≠ w → ∃ k : Fin s,
-      (∀ c, stratumOf c < k → align c.fst c.snd (word w) = align c.fst c.snd (word v)) ∧
-      (∀ c, stratumOf c = k → align c.fst c.snd (word w) ≤ align c.fst c.snd (word v)) ∧
-      ∃ c, stratumOf c = k ∧ align c.fst c.snd (word w) < align c.fst c.snd (word v)) :
-    system.PicksAt σ n (word w) :=
-  picksAt_stratified_of_forall_le hσ (List.mem_toFinset.2 (List.mem_map.2 ⟨w, hw, rfl⟩))
-    fun d hd hne ↦ by
-      obtain ⟨v, hv, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 hd)
-      obtain ⟨hv, hf⟩ := List.mem_filter.1 hv
-      exact h v hv (of_decide_eq_true hf) fun e ↦ hne (e ▸ rfl)
+/-- The constraints, listed. -/
+def Con.all : List Con :=
+  [.align .max .left, .align .max .right, .align .min .left, .align .min .right,
+    .align .nonMin .left, .align .nonMin .right, .align .unary .left, .align .unary .right,
+    .align .syl .left, .align .syl .right, .trochee, .iamb, .adjunct .left, .adjunct .right]
 
-/-- (32): the strata for Cayuvava, Chain-R and the alignment of non-recursive and unary feet
-over Chain-L over the rest. -/
-def cayuvava : Locus × Edge → Fin 3
-  | (.syl, .right) | (.min, _) | (.unary, _) => 0
-  | (.syl, .left) => 1
-  | (.max, _) | (.nonMin, _) => 2
+private theorem picksAt_of_gen {s n : ℕ} {stratumOf : Con → Fin s} {w : List MetricalTree}
+    {σ : Ranking.Enumeration Con 14} (hσ : σ.IsLinearExtension (stratified stratumOf Eq))
+    (hw : (gen n).elem w && decide (∃ f ∈ w, IsFt f) = true)
+    (h : ((gen n).all fun v ↦ v == w || !decide (∃ f ∈ v, IsFt f) ||
+      (system.marks n).dominatesFrom stratumOf Con.all (word w) (word v) 0 s) = true) :
+    system.PicksAt σ n (word w) := by
+  rw [Bool.and_eq_true, List.elem_eq_mem, decide_eq_true_eq, decide_eq_true_eq] at hw
+  refine picksAt_stratified_of_dominatesFrom (cons := Con.all) hσ
+    (List.mem_toFinset.2 (List.mem_map.2 ⟨w, List.mem_filter.2 ⟨hw.1, hw.2⟩, rfl⟩))
+    (by decide) fun d hd hne ↦ ?_
+  obtain ⟨v, hv, rfl⟩ := List.mem_map.1 (List.mem_toFinset.1 hd)
+  have hv' := List.all_eq_true.1 h v (List.mem_filter.1 hv).1
+  have hf : decide (∃ f ∈ v, IsFt f) = true := (List.mem_filter.1 hv).2
+  have hvw : (v == w) = false := beq_eq_false_iff_ne.2 fun e ↦ hne (e ▸ rfl)
+  simpa [hvw, hf] using hv'
 
-/-- (30a): the strata for Chugach and Estonian, both Chain constraints on top and Align-R-min
-over Align-L-min. -/
-def chugach : Locus × Edge → Fin 4
-  | (.syl, _) | (.unary, _) => 0
-  | (.max, _) | (.min, .right) => 1
-  | (.nonMin, _) => 2
-  | (.min, .left) => 3
+/-- (32): the strata for Cayuvava, with Chain-R, the alignment of non-recursive and unary feet,
+Trochee and Iamb-non-min over Chain-L over the rest. -/
+def cayuvava : Con → Fin 3
+  | .align .syl .right | .align .min _ | .align .unary _ | .trochee | .adjunct .right => 0
+  | .align .syl .left => 1
+  | .align .max _ | .align .nonMin _ | .iamb | .adjunct .left => 2
 
-/-- (27a): the strata for Garawa, both Chain constraints and Align-L-non-min on top. -/
-def garawa : Locus × Edge → Fin 2
-  | (.syl, _) | (.nonMin, .left) | (.unary, _) => 0
-  | (.max, _) | (.nonMin, .right) | (.min, _) => 1
+/-- (30a): the strata for Chugach and Estonian, with both Chain constraints, Iamb and
+Trochee-non-min on top and Align-R-min over Align-L-min. -/
+def chugach : Con → Fin 4
+  | .align .syl _ | .align .unary _ | .iamb | .adjunct .left => 0
+  | .align .max _ | .align .min .right | .trochee => 1
+  | .align .nonMin _ | .adjunct .right => 2
+  | .align .min .left => 3
 
-variable {σ : Ranking.Enumeration (Locus × Edge) 10}
+/-- (27a): the strata for Garawa, with both Chain constraints, Align-L-non-min, Trochee and
+Trochee-non-min on top. -/
+def garawa : Con → Fin 2
+  | .align .syl _ | .align .nonMin .left | .align .unary _ | .trochee | .adjunct .left => 0
+  | .align .max _ | .align .nonMin .right | .align .min _ | .iamb | .adjunct .right => 1
 
-/-- (14): under every ranking refining the strata for Cayuvava an eight-syllable word is parsed
-into two ternary feet and two unfooted syllables at the right edge. -/
+/-- Table X: ternary feet `(σ(σ́σ))` from the left edge, and the one or two syllables left over
+unfooted. -/
+def cayuvavaParse (n : ℕ) : List MetricalTree :=
+  if n = 2 then [(Foot.trochee 0 0).toProsTree id]
+  else .replicate (n / 3) (adjoin .left (.trochee 0 0)) ++ .replicate (n % 3) .σ
+
+/-- Table VIII: ternary feet `((σσ́)σ)` from the left edge, closed by one binary foot `(σσ́)`
+for two syllables left over and by two for four. -/
+def chugachParse (n : ℕ) : List MetricalTree :=
+  .replicate ((n - 2 * ((3 - n % 3) % 3)) / 3) (adjoin .right (.iamb 0 0)) ++
+    .replicate ((3 - n % 3) % 3) ((Foot.iamb 0 0).toProsTree id)
+
+/-- Binary feet `(σ́σ)`, after one ternary foot `((σ́σ)σ)` at the left edge in odd parity. -/
+def garawaParse (n : ℕ) : List MetricalTree :=
+  .replicate (n % 2) ter ++ .replicate ((n - 3 * (n % 2)) / 2) bin
+
+variable {σ : Ranking.Enumeration Con 14}
+
+/-- Under every ranking refining the strata for Cayuvava, a word of two to eight syllables is
+parsed into ternary feet from the left, with one or two syllables left unfooted at the right
+edge. -/
 theorem cayuvava_optimum (hσ : σ.IsLinearExtension (stratified cayuvava Eq)) :
-    system.PicksAt σ 8 (word [ter, ter, .σ, .σ]) :=
-  picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
+    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (cayuvavaParse n)) := by
+  intro n hn
+  obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
+  interval_cases n <;> exact picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
 
-/-- (15): under every ranking refining the strata for Chugach and Estonian the parse is
-exhaustive, and the two syllables that ternary feet leave over form a binary foot. -/
+/-- Under every ranking refining the strata for Chugach and Estonian, a word of two to eight
+syllables is parsed exhaustively into ternary feet from the left, closed by one or two binary
+feet. -/
 theorem chugach_optimum (hσ : σ.IsLinearExtension (stratified chugach Eq)) :
-    system.PicksAt σ 8 (word [ter, ter, bin]) :=
-  picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
+    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (chugachParse n)) := by
+  intro n hn
+  obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
+  interval_cases n <;> exact picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
 
-/-- (16): under every ranking refining the strata for Garawa an even-parity word is parsed into
-binary feet, and an odd-parity word takes a single ternary foot at the left edge. -/
+/-- Under every ranking refining the strata for Garawa, a word of two to eight syllables is
+parsed into binary feet, with a single ternary foot at the left edge in odd parity. -/
 theorem garawa_optimum (hσ : σ.IsLinearExtension (stratified garawa Eq)) :
-    system.PicksAt σ 8 (word [bin, bin, bin, bin]) ∧ system.PicksAt σ 7 (word [ter, bin, bin]) :=
-  ⟨picksAt_of_gen hσ (by decide +kernel) (by decide +kernel),
-    picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)⟩
+    ∀ n ∈ Finset.Icc 2 8, system.PicksAt σ n (word (garawaParse n)) := by
+  intro n hn
+  obtain ⟨h₂, h₈⟩ := Finset.mem_Icc.1 hn
+  interval_cases n <;> exact picksAt_of_gen hσ (by decide +kernel) (by decide +kernel)
 
 end MartinezParicioKager2015
