@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Order.GaloisConnection.Basic
 public import Mathlib.Tactic.DeriveFintype
-public import Linglib.Core.Data.Part.Pi
+public import Linglib.Core.Data.Part
 public import Linglib.Core.Order.BoundedComplete
 public import Linglib.Data.UD.Features
 public import Linglib.Syntax.Feature.Case.Basic
@@ -124,19 +124,27 @@ variable {x y : Features}
 
 instance : DecidableEq Features := inferInstanceAs (DecidableEq ((f : Feature) → Option f.Value))
 
-/-- The bundle as a family of partial values. -/
-def toPart (x : Features) (f : Feature) : Part f.Value := ↑(x f)
-
-theorem toPart_injective : Function.Injective toPart := fun _ _ h ↦
-  funext fun f ↦ Part.ofOption_injective (congrFun h f)
-
-/-- Bundles are ordered by extension, the order of the partial values they name. -/
-instance : PartialOrder Features := .lift toPart toPart_injective
+/-- Bundles are ordered by extension: `x ≤ y` when `y` has every value that `x` has. -/
+instance : LE Features := ⟨fun x y ↦ ∀ f a, x f = some a → y f = some a⟩
 
 /-- One bundle extends another when it has every value the other has. -/
-theorem le_iff : x ≤ y ↔ ∀ f a, x f = some a → y f = some a :=
-  show (∀ f a, a ∈ (x f : Part f.Value) → a ∈ (y f : Part f.Value)) ↔ _ by
-    simp only [Part.mem_coe, Option.mem_def]
+theorem le_iff : x ≤ y ↔ ∀ f a, x f = some a → y f = some a := Iff.rfl
+
+theorem le_iff_forall_eq_none_or : x ≤ y ↔ ∀ f, x f = none ∨ x f = y f :=
+  forall_congr' fun f ↦ by cases x f <;> simp [eq_comm]
+
+instance : DecidableLE Features := fun _ _ ↦ decidable_of_iff _ le_iff_forall_eq_none_or.symm
+
+instance : PartialOrder Features where
+  le_refl _ _ _ := id
+  le_trans _ _ _ h h' f a ha := h' f a (h f a ha)
+  le_antisymm x y h h' := funext fun f ↦ by
+    rcases le_iff_forall_eq_none_or.1 h f with hx | hx
+    · rcases le_iff_forall_eq_none_or.1 h' f with hy | hy
+      exacts [hx.trans hy.symm, hy.symm]
+    · exact hx
+
+instance : DecidableLT Features := decidableLTOfDecidableLE
 
 instance : OrderBot Features where
   bot := fun _ ↦ none
@@ -160,18 +168,15 @@ instance : SemilatticeInf Features where
 theorem inf_apply (x y : Features) (f : Feature) :
     (x ⊓ y) f = if x f = y f then x f else none := rfl
 
-instance (x : Features) (f : Feature) : Decidable (x.toPart f).Dom := Part.ofOptionDecidable _
-
-instance : DecidableLE Features := fun x y ↦ inferInstanceAs (Decidable (x.toPart ≤ y.toPart))
-
-instance : DecidableLT Features := decidableLTOfDecidableLE
-
 /-- Bundles under extension are the families of partial values. -/
 noncomputable def toPartOrderIso : Features ≃o ∀ f : Feature, Part f.Value where
   toEquiv := Equiv.piCongrRight fun _ ↦ Part.equivOption.symm
-  map_rel_iff' := Iff.rfl
+  map_rel_iff' {x y} :=
+    show (∀ f, ∀ a ∈ (x f : Part f.Value), a ∈ (y f : Part f.Value)) ↔ _ by
+      simp only [Part.mem_coe, Option.mem_def]; rfl
 
-@[simp] theorem coe_toPartOrderIso : ⇑toPartOrderIso = toPart := rfl
+@[simp] theorem toPartOrderIso_apply (x : Features) (f : Feature) :
+    toPartOrderIso x f = ↑(x f) := rfl
 
 /-- Two bundles are compatible when they differ at no feature both value. -/
 theorem compat_iff : Compat x y ↔ ∀ f, x f = none ∨ y f = none ∨ x f = y f := by
