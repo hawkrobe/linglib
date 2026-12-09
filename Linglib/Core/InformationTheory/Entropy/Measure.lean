@@ -161,6 +161,14 @@ theorem measureEntropy_eq_zero_iff [Fintype S] (μ : Measure S) [IsProbabilityMe
     exact measure_mono_null (Set.singleton_subset_iff.2 (by simpa using ha))
       ((prob_compl_eq_zero_iff (.singleton x)).2 hμx)
 
+/-- The entropy of a probability measure on a finite type is its relative entropy to the counting
+measure, with the sign reversed. -/
+theorem integral_llr_count_eq_neg_measureEntropy [Fintype S] (μ : Measure S)
+    [IsProbabilityMeasure μ] : ∫ s, llr μ Measure.count s ∂μ = -Hm[μ] := by
+  rw [integral_congr_ae (llr_ae_eq_log_div (.mk fun s _ hs ↦ by simp_all)),
+    integral_fintype .of_finite, measureEntropy_eq_sum, ← Finset.sum_neg_distrib]
+  simp [negMulLog]
+
 /-- The divergence and the entropy add up to the cross-entropy, the expected surprisal under `μ`
 of the atoms as `ν` weighs them. -/
 theorem toReal_klDiv_add_measureEntropy [Fintype S] {ν : Measure S} [IsProbabilityMeasure μ]

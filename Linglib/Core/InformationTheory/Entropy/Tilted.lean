@@ -100,16 +100,9 @@ theorem integral_add_measureEntropy_eq_sum :
 theorem toReal_klDiv_count_tilted_add_measureEntropy :
     (klDiv q (Measure.count.tilted f)).toReal + Hm[q] =
       log (∑ s, exp (f s)) - ∫ s, f s ∂q := by
-  have := nonempty_of_isProbabilityMeasure q
-  have hq : q ≪ Measure.count.tilted f :=
-    (Measure.AbsolutelyContinuous.mk fun s _ hs ↦ by simp_all).trans
-      (absolutelyContinuous_tilted .of_finite)
-  rw [toReal_klDiv_add_measureEntropy hq, integral_fintype .of_finite]
-  have hs (s : S) : (Measure.count.tilted f).real {s} = softmax f s := by
-    simp [tilted_real_singleton, softmax_apply]
-  simp only [hs, log_softmax, smul_eq_mul, mul_sub,
-    Finset.sum_sub_distrib, ← Finset.sum_mul, sum_measureReal_singleton, Finset.coe_univ,
-    probReal_univ, one_mul, neg_sub]
+  rw [toReal_klDiv_tilted_right_eq_integral_llr (.mk fun s _ hs ↦ by simp_all) .of_finite
+      .of_finite .of_finite, integral_llr_count_eq_neg_measureEntropy, integral_count]
+  ring
 
 omit [IsProbabilityMeasure q] in
 /-- The entropy of a tilt of the counting measure is `log ∑ exp f` less the expected value of
@@ -129,13 +122,9 @@ theorem integral_add_measureEntropy_le_log_sum_exp :
 tilted by `f`. -/
 theorem integral_add_measureEntropy_eq_log_sum_exp_iff :
     ∫ s, f s ∂q + Hm[q] = log (∑ s, exp (f s)) ↔ q = Measure.count.tilted f := by
-  have := nonempty_of_isProbabilityMeasure q
-  have hq : q ≪ Measure.count.tilted f :=
-    (Measure.AbsolutelyContinuous.mk fun s _ hs ↦ by simp_all).trans
-      (absolutelyContinuous_tilted .of_finite)
-  have hne := klDiv_ne_top hq .of_finite
-  rw [← klDiv_eq_zero_iff, ← (ENNReal.toReal_eq_zero_iff _).trans (or_iff_left hne)]
-  constructor <;> intro h <;> linarith [toReal_klDiv_count_tilted_add_measureEntropy q f]
+  rw [← integral_sub_integral_llr_eq_log_integral_exp_iff (μ := Measure.count)
+      (.mk fun s _ hs ↦ by simp_all) .of_finite .of_finite .of_finite,
+    integral_llr_count_eq_neg_measureEntropy, integral_count, sub_neg_eq_add]
 
 /-! ### The maximum entropy principle -/
 
