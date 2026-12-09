@@ -1,21 +1,18 @@
 module
 
 public import Linglib.Core.Order.DeMorganAlgebra.Kalman
+public import Linglib.Logic.MinimalCovering.Cover
 public import Linglib.Logic.Inquisitive.Declarative
 public import Mathlib.Order.Comparable
 
 /-!
 # Minimal covering semantics
 
-Modals over a disjunction require its disjuncts to divide up the relevant worlds. A family `C`
-of sets of worlds covers a set `S` when `S ⊆ ⋃₀ C`. For [simons-2005] the disjuncts must super
-cover the relevant worlds, each disjunct also meeting them, so that possibility holds exactly when
-each disjunct is possible, the Diversity inference. Booth's semantics ([booth-2022a],
-[booth-2022b]) requires a minimal cover instead, one with no proper subfamily that covers, which
-holds exactly when each disjunct contains a covered world that no other contains. Possibility
-then holds exactly when each disjunct has a relevant world to itself, the Independence inference,
-and necessity is orthodox necessity together with possibility. A minimal cover of a nonempty set
-is a super cover, and within the covered set no member of a minimal cover is included in another.
+In the semantics of [booth-2022a] and [booth-2022b] a necessity modal is true where the
+alternatives of its prejacent minimally cover the relevant worlds, and a possibility modal where
+they minimally cover a nonempty part of them. Possibility over a disjunction then holds exactly
+when each disjunct has a relevant world to itself, and necessity is orthodox necessity together
+with possibility.
 
 The unilateral modals `box` and `diamond` act on inquisitive propositions (`Inquisitive.Proposition
 (Set W)`), whose alternatives let a modal see the disjuncts of its prejacent. The bilateral
@@ -26,39 +23,25 @@ swaps the pair and conjunction and disjunction are the Kleene-lattice operations
 laws and double negation for free. The bilateral modals are pairs of unilateral ones, `necessity =
 (box, diamond)` and `possibility = (diamond, box)` on the two coordinates, so the duality of `□` and
 `◇` holds by definition. Truth and falsity are the informative contents of the two coordinates: no
-sentence is both true and false, but a modal sentence can be neither. A
-sentence entails another in a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
+sentence is both true and false, but a modal sentence can be neither. A sentence entails another in
+a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
 
 ## Main definitions
 
-* `MinimalCovering.IsMinCover`, `MinimalCovering.IsSuperCover`: minimal covers and super covers.
 * `MinimalCovering.box`, `MinimalCovering.diamond`: the unilateral modals.
 * `MinimalCovering.necessity`, `MinimalCovering.possibility`: the bilateral modals.
 * `MinimalCovering.Formula.eval`: the interpretation of the language.
 
 ## Main results
 
-* `MinimalCovering.isMinCover_iff_inter_sdiff`: a cover is minimal exactly when each member has a
-  covered point to itself.
-* `MinimalCovering.IsMinCover.eq_of_inter_subset`: within the covered set, no member of a minimal
-  cover is included in another.
-* `MinimalCovering.exists_isSuperCover_iff`, `MinimalCovering.exists_isMinCover_iff`: Diversity
-  and Independence.
-* `MinimalCovering.IsMinCover.isSuperCover`: a minimal cover of a nonempty set is a super cover.
-* `MinimalCovering.truth_necessity_eq_inter`: necessity is orthodox necessity together with
-  possibility.
+* `MinimalCovering.box_eq_inf_diamond`, `MinimalCovering.truth_necessity_eq_inter`: necessity is
+  orthodox necessity together with possibility.
 * `MinimalCovering.disjoint_truth_falsity`: no sentence is both true and false.
-
-## Implementation notes
-
-`IsMinCover C S` is mathlib's `Minimal` for the predicate of covering `S`, which is closed
-upward, so `Set.minimal_iff_forall_sdiff_singleton` is the characterization by needed members.
 
 ## References
 
 * [booth-2022a]
 * [booth-2022b]
-* [simons-2005]
 * [ciardelli-groenendijk-roelofsen-2018]
 * [kalman-1958]
 -/
@@ -71,135 +54,7 @@ namespace MinimalCovering
 
 variable {W : Type*}
 
-/-! ### Covers -/
-
-/-- `C` is a minimal cover of `S`: it covers `S`, `S ⊆ ⋃₀ C`, and no proper subfamily does. -/
-def IsMinCover (C : Set (Set W)) (S : Set W) : Prop :=
-  Minimal (fun X ↦ S ⊆ ⋃₀ X) C
-
-/-- `C` is a super cover of `S` ([simons-2005]): `C` is nonempty, each of its members meets `S`,
-and each member of `S` belongs to one of them. -/
-def IsSuperCover (C : Set (Set W)) (S : Set W) : Prop :=
-  C.Nonempty ∧ (∀ c ∈ C, (c ∩ S).Nonempty) ∧ S ⊆ ⋃₀ C
-
-variable {C : Set (Set W)} {S A B X : Set W}
-
-theorem IsMinCover.subset_sUnion (h : IsMinCover C S) : S ⊆ ⋃₀ C :=
-  h.prop
-
-/-- A cover is minimal exactly when each member is needed: dropping it leaves part of `S`
-uncovered. -/
-theorem isMinCover_iff : IsMinCover C S ↔ S ⊆ ⋃₀ C ∧ ∀ c ∈ C, ¬ S ⊆ ⋃₀ (C \ {c}) :=
-  Set.minimal_iff_forall_sdiff_singleton fun _ _ hS hXY ↦ hS.trans (Set.sUnion_mono hXY)
-
-/-- A cover is minimal exactly when each member contains a point of `S` that no other member
-contains. -/
-theorem isMinCover_iff_inter_sdiff :
-    IsMinCover C S ↔ S ⊆ ⋃₀ C ∧ ∀ c ∈ C, (S ∩ (c \ ⋃₀ (C \ {c}))).Nonempty := by
-  refine isMinCover_iff.trans (and_congr_right fun hS ↦ forall₂_congr fun c _ ↦ ?_)
-  refine ⟨fun h ↦ ?_, fun ⟨v, hvS, _, hv⟩ h ↦ hv (h hvS)⟩
-  obtain ⟨v, hvS, hv⟩ := Set.not_subset.1 h
-  obtain ⟨d, hdC, hvd⟩ := hS hvS
-  obtain rfl : d = c := by_contra fun hdc ↦ hv ⟨d, ⟨hdC, hdc⟩, hvd⟩
-  exact ⟨v, hvS, hvd, hv⟩
-
-/-- Some nonempty part of `S` is minimally covered by `C` exactly when `C` is nonempty and each of
-its members contains a point of `S` that no other member contains. -/
-theorem exists_isMinCover_iff :
-    (∃ S' ⊆ S, S'.Nonempty ∧ IsMinCover C S') ↔
-      C.Nonempty ∧ ∀ c ∈ C, (S ∩ (c \ ⋃₀ (C \ {c}))).Nonempty := by
-  refine ⟨fun ⟨S', hS', ⟨v, hv⟩, h⟩ ↦ ?_, fun ⟨⟨c₀, hc₀⟩, h⟩ ↦ ?_⟩
-  · obtain ⟨c, hc, -⟩ := h.subset_sUnion hv
-    exact ⟨⟨c, hc⟩, fun c hc ↦ ((isMinCover_iff_inter_sdiff.1 h).2 c hc).mono
-      (Set.inter_subset_inter_left _ hS')⟩
-  refine ⟨⋃ c ∈ C, S ∩ (c \ ⋃₀ (C \ {c})), Set.iUnion₂_subset fun _ _ ↦ Set.inter_subset_left,
-    (h c₀ hc₀).mono (Set.subset_biUnion_of_mem hc₀), isMinCover_iff_inter_sdiff.2
-      ⟨Set.iUnion₂_subset fun c hc _ hv ↦ ⟨c, hc, hv.2.1⟩, fun c hc ↦ ?_⟩⟩
-  obtain ⟨v, hv⟩ := h c hc
-  exact ⟨v, Set.mem_biUnion hc hv, hv.2⟩
-
-/-- Within the covered set, no member of a minimal cover is included in another. -/
-theorem IsMinCover.eq_of_inter_subset (h : IsMinCover C S) (hA : A ∈ C) (hB : B ∈ C)
-    (hAB : A ∩ S ⊆ B) : A = B :=
-  by_contra fun hne ↦
-    let ⟨_, hvS, hvA, hv⟩ := (isMinCover_iff_inter_sdiff.1 h).2 A hA
-    hv ⟨B, ⟨hB, Ne.symm hne⟩, hAB ⟨hvA, hvS⟩⟩
-
-theorem IsMinCover.isAntichain (h : IsMinCover C S) : IsAntichain (· ⊆ ·) C :=
-  fun _ hA _ hB hne hAB ↦ hne (h.eq_of_inter_subset hA hB (Set.inter_subset_left.trans hAB))
-
-/-- A minimal cover with two members has no member including the covered set. -/
-theorem IsMinCover.not_subset (h : IsMinCover C S) (hC : C.Nontrivial) (hX : X ∈ C) : ¬ S ⊆ X :=
-  fun hSX ↦
-    let ⟨_, hY, hYX⟩ := hC.exists_ne X
-    hYX (h.eq_of_inter_subset hY hX (Set.inter_subset_right.trans hSX))
-
-theorem isMinCover_empty_iff : IsMinCover C ∅ ↔ C = ∅ :=
-  ⟨fun h ↦ Set.subset_empty_iff.1 (h.le_of_le (Set.empty_subset _) (Set.empty_subset _)),
-    fun h ↦ h ▸ ⟨Set.empty_subset _, fun _ _ _ ↦ Set.empty_subset _⟩⟩
-
-theorem IsMinCover.nonempty (h : IsMinCover C S) (hC : C.Nonempty) : S.Nonempty :=
-  let ⟨c, hc⟩ := hC
-  ((isMinCover_iff_inter_sdiff.1 h).2 c hc).mono Set.inter_subset_left
-
-theorem isMinCover_singleton_iff : IsMinCover {X} S ↔ S.Nonempty ∧ S ⊆ X := by
-  simp only [isMinCover_iff_inter_sdiff, Set.sUnion_singleton, Set.mem_singleton_iff, forall_eq,
-    sdiff_self, Set.bot_eq_empty, Set.sUnion_empty, Set.sdiff_empty]
-  exact ⟨fun ⟨h, hX⟩ ↦ ⟨hX.mono Set.inter_subset_left, h⟩,
-    fun ⟨hS, h⟩ ↦ ⟨h, (Set.inter_eq_left.2 h).symm ▸ hS⟩⟩
-
-theorem isMinCover_pair_iff (hAB : A ≠ B) :
-    IsMinCover {A, B} S ↔ S ⊆ A ∪ B ∧ ¬ S ⊆ A ∧ ¬ S ⊆ B := by
-  simp [isMinCover_iff, Set.pair_sdiff_left hAB, Set.pair_sdiff_right hAB, and_comm]
-
-theorem isMinCover_pair_iff_inter_sdiff (hAB : A ≠ B) :
-    IsMinCover {A, B} S ↔ S ⊆ A ∪ B ∧ (S ∩ (A \ B)).Nonempty ∧ (S ∩ (B \ A)).Nonempty := by
-  simp [isMinCover_iff_inter_sdiff, Set.pair_sdiff_left hAB, Set.pair_sdiff_right hAB]
-
-theorem exists_isMinCover_pair_iff (hAB : A ≠ B) :
-    (∃ S' ⊆ S, S'.Nonempty ∧ IsMinCover {A, B} S') ↔
-      (S ∩ (A \ B)).Nonempty ∧ (S ∩ (B \ A)).Nonempty := by
-  simp [exists_isMinCover_iff, Set.pair_sdiff_left hAB, Set.pair_sdiff_right hAB]
-
-theorem IsSuperCover.subset_sUnion (h : IsSuperCover C S) : S ⊆ ⋃₀ C :=
-  h.2.2
-
-/-- A super cover covers a nonempty set, since its members meet it. -/
-theorem IsSuperCover.nonempty (h : IsSuperCover C S) : S.Nonempty :=
-  let ⟨c, hc⟩ := h.1
-  (h.2.1 c hc).mono Set.inter_subset_right
-
-theorem isSuperCover_pair_iff :
-    IsSuperCover {A, B} S ↔ (A ∩ S).Nonempty ∧ (B ∩ S).Nonempty ∧ S ⊆ A ∪ B := by
-  simp [IsSuperCover, and_assoc]
-
-/-- Some part of `S` is super covered by `C` exactly when `C` is nonempty and each of its members
-meets `S`. -/
-theorem exists_isSuperCover_iff :
-    (∃ S' ⊆ S, IsSuperCover C S') ↔ C.Nonempty ∧ ∀ c ∈ C, (c ∩ S).Nonempty := by
-  refine ⟨fun ⟨S', hS', hC, h, _⟩ ↦ ⟨hC, fun c hc ↦ (h c hc).mono
-    (Set.inter_subset_inter_right _ hS')⟩, fun ⟨hC, h⟩ ↦ ⟨S ∩ ⋃₀ C, Set.inter_subset_left, hC,
-      fun c hc ↦ ?_, Set.inter_subset_right⟩⟩
-  obtain ⟨v, hvc, hvS⟩ := h c hc
-  exact ⟨v, hvc, hvS, c, hc, hvc⟩
-
-/-- A point `v` belongs to some part of `S` that `C` super covers exactly when it belongs to `S`
-and to a member of `C`, and each member of `C` meets `S`. -/
-theorem exists_mem_isSuperCover_iff {v : W} :
-    (∃ S' ⊆ S, v ∈ S' ∧ IsSuperCover C S') ↔
-      v ∈ S ∧ v ∈ ⋃₀ C ∧ ∀ c ∈ C, (c ∩ S).Nonempty :=
-  ⟨fun ⟨_, hS', hv, h⟩ ↦ ⟨hS' hv, h.subset_sUnion hv, (exists_isSuperCover_iff.1 ⟨_, hS', h⟩).2⟩,
-    fun ⟨hvS, hvC, h⟩ ↦ ⟨S ∩ ⋃₀ C, Set.inter_subset_left, ⟨hvS, hvC⟩, hvC.imp fun _ ↦ And.left,
-      fun c hc ↦ (h c hc).imp fun _ hu ↦ ⟨hu.1, hu.2, c, hc, hu.1⟩, Set.inter_subset_right⟩⟩
-
-/-- A minimal cover of a nonempty set is a super cover, since a member missing the set could be
-dropped. -/
-theorem IsMinCover.isSuperCover (h : IsMinCover C S) (hS : S.Nonempty) : IsSuperCover C S := by
-  obtain ⟨v, hv⟩ := hS
-  obtain ⟨c, hc, -⟩ := h.subset_sUnion hv
-  exact ⟨⟨c, hc⟩, fun c hc ↦
-    let ⟨v, hvS, hvc, _⟩ := (isMinCover_iff_inter_sdiff.1 h).2 c hc
-    ⟨v, hvc, hvS⟩, h.subset_sUnion⟩
+variable {A B : Set W}
 
 /-! ### The unilateral modals -/
 

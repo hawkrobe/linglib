@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Semantics.Modality.MinimalCovering
+public import Linglib.Logic.MinimalCovering.Cover
 public import Studies.KratzerShimoyama2002
 
 /-!
