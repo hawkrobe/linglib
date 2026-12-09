@@ -439,22 +439,70 @@ theorem uniformOn_real_picksAt_stratified_binary [IsPartialOrder ι inner]
   exact_mod_cast (card_filter_picksAt_stratified_binary h_two h_ne h_triv h_tie h_dec).trans
     (Nat.mul_comm _ _)
 
-omit [DecidableEq Output] [DecidableEq ι] in
+omit [Fintype ι] [DecidableEq Output] [DecidableEq ι] in
 /-- Under a stratified grammar a candidate is picked if, against each rival, the two tie on every
-stratum before some stratum whose active constraints all favor it. -/
+stratum before one on which the candidate has no more violations of any constraint and fewer of
+some. -/
 theorem picksAt_stratified_of_dominates
     (hσ : σ.IsLinearExtension (stratified stratumOf inner)) (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ k : Fin s,
       (∀ c, stratumOf c < k → S.marks i o c = S.marks i o' c) ∧
-      ((active S.con i o o').filter (stratumOf · = k)).Nonempty ∧
-      (active S.con i o o').filter (stratumOf · = k) ⊆ favoring S.con i o o') :
+      (∀ c, stratumOf c = k → S.marks i o c ≤ S.marks i o' c) ∧
+      ∃ c, stratumOf c = k ∧ S.marks i o c < S.marks i o' c) :
     S.PicksAt σ i o :=
   hσ.picksAt ho fun o' ho' hne ↦ by
-    obtain ⟨k, h_tie, ⟨x, hx⟩, h_sub⟩ := h o' ho' hne
-    refine ⟨x, mem_favoring.1 (h_sub hx), fun l hl ↦ stratified_iff.2 (.inl ?_)⟩
-    rw [(mem_filter.1 hx).2]
+    obtain ⟨k, h_tie, h_le, x, hxk, hx⟩ := h o' ho' hne
+    refine ⟨x, hx, fun l hl ↦ stratified_iff.2 (.inl ?_)⟩
+    rw [hxk]
     exact lt_of_le_of_ne (not_lt.1 fun hlt ↦ hl.ne' (h_tie l hlt)) fun hk ↦
-      lt_asymm hl (mem_favoring.1 (h_sub (mem_filter.2 ⟨mem_active.2 hl.ne', hk.symm⟩)))
+      (h_le l hk.symm).not_gt hl
+
+/-- Stratal domination as a computation, for checking a tableau by evaluation. Among the `fuel`
+strata from the `i`th on, at the first on which the candidates `c` and `d` differ on a constraint
+of the list `cons`, `c` has no more violations than `d` of any of its constraints. -/
+def Tableau.dominatesFrom {C : Type*} (T : Tableau C ι) (stratumOf : ι → Fin s) (cons : List ι)
+    (c d : C) : ℕ → ℕ → Bool
+  | _, 0 => false
+  | i, fuel + 1 =>
+    if cons.all fun x ↦ (stratumOf x : ℕ) != i || T c x == T d x then
+      T.dominatesFrom stratumOf cons c d (i + 1) fuel
+    else cons.all fun x ↦ (stratumOf x : ℕ) != i || decide (T c x ≤ T d x)
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem Tableau.exists_of_dominatesFrom {C : Type*} {T : Tableau C ι} {cons : List ι} {c d : C}
+    (hcons : ∀ x, x ∈ cons) {i fuel : ℕ} (hs : i + fuel ≤ s)
+    (htie : ∀ x, (stratumOf x : ℕ) < i → T c x = T d x)
+    (h : T.dominatesFrom stratumOf cons c d i fuel = true) :
+    ∃ k : Fin s, (∀ x, stratumOf x < k → T c x = T d x) ∧
+      (∀ x, stratumOf x = k → T c x ≤ T d x) ∧ ∃ x, stratumOf x = k ∧ T c x < T d x := by
+  induction fuel generalizing i with
+  | zero => cases h
+  | succ fuel ih =>
+    rw [Tableau.dominatesFrom] at h
+    split_ifs at h with hall
+    · refine ih (by omega) (fun x hx ↦ ?_) h
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hx with hx | hx
+      · exact htie x hx
+      · simpa [hx] using List.all_eq_true.1 hall x (hcons x)
+    · obtain ⟨x, -, hx⟩ : ∃ x ∈ cons, ¬((stratumOf x : ℕ) != i || T c x == T d x) = true := by
+        simpa using hall
+      have hle (y : ι) (hy : (stratumOf y : ℕ) = i) : T c y ≤ T d y := by
+        simpa [hy] using List.all_eq_true.1 h y (hcons y)
+      simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, beq_iff_eq, not_or, not_not] at hx
+      refine ⟨⟨i, by omega⟩, fun y hy ↦ htie y hy, fun y hy ↦ hle y (congrArg Fin.val hy),
+        x, Fin.ext hx.1, lt_of_le_of_ne (hle x hx.1) hx.2⟩
+
+omit [Fintype ι] [DecidableEq Output] [DecidableEq ι] in
+/-- Under a stratified grammar a candidate is picked if the computation of stratal domination
+succeeds against each rival, on a list of all the constraints. -/
+theorem picksAt_stratified_of_dominatesFrom {cons : List ι}
+    (hσ : σ.IsLinearExtension (stratified stratumOf inner)) (ho : o ∈ S.gen i)
+    (hcons : ∀ x, x ∈ cons)
+    (h : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i).dominatesFrom stratumOf cons o o' 0 s = true) :
+    S.PicksAt σ i o :=
+  picksAt_stratified_of_dominates hσ ho fun o' ho' hne ↦
+    Tableau.exists_of_dominatesFrom hcons (Nat.zero_add s).le
+      (fun _ hx ↦ absurd hx (Nat.not_lt_zero _)) (h o' ho' hne)
 
 omit [DecidableEq Output] in
 /-- A candidate that dominates every rival at the deciding stratum wins with probability one. -/
@@ -462,8 +510,8 @@ theorem uniformOn_picksAt_stratified_eq_one [IsPartialOrder ι inner] [Decidable
     (ho : o ∈ S.gen i)
     (h : ∀ o' ∈ S.gen i, o' ≠ o → ∃ k : Fin s,
       (∀ c, stratumOf c < k → S.marks i o c = S.marks i o' c) ∧
-      ((active S.con i o o').filter (stratumOf · = k)).Nonempty ∧
-      (active S.con i o o').filter (stratumOf · = k) ⊆ favoring S.con i o o')
+      (∀ c, stratumOf c = k → S.marks i o c ≤ S.marks i o' c) ∧
+      ∃ c, stratumOf c = k ∧ S.marks i o c < S.marks i o' c)
     (hn : Fintype.card ι = n := by simp) :
     uniformOn ((Ranking.Enumeration.linearExtensions (stratified stratumOf inner) : Finset
         (Ranking.Enumeration ι n)) :
