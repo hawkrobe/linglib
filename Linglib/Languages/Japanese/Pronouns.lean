@@ -173,7 +173,7 @@ def nan : ProForm := { form := "nan", script := some "何", ontology := .amount 
 
 /-- どれ *dore* 'which one', the determiner of Haspelmath's table, a pronoun. -/
 def dore : ProForm :=
-  { form := "dore", script := some "どれ", ontology := .determiner, cat := .PRON }
+  { form := "dore", script := some "どれ", ontology := .determiner, cats := {.PRON} }
 
 /-- いくら *ikura* 'how much'. -/
 def ikura : ProForm := { form := "ikura", script := some "いくら", ontology := .amount }
@@ -187,19 +187,19 @@ def ikutsu : ProForm :=
 /-- これ *kore* 'this one', near the speaker ([tsujimura-2014] (24)). -/
 def kore : DemonstrativePronoun :=
   { form := "kore", script := some "これ", person := some .third,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := .determiner, cats := {.PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- それ *sore* 'that one', removed from the speaker but close to the listener. Tsujimura also
 gives the so-series a reading slightly removed from both participants, a degree of distance, which
 is not recorded ([tsujimura-2014] (24)). -/
 def sore : DemonstrativePronoun :=
   { form := "sore", script := some "それ", person := some .third,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.addressee, .plus⟩ }
+    ontology := .determiner, cats := {.PRON}, deixis := some ⟨.addressee, .plus⟩ }
 
 /-- あれ *are* 'that one', far from both the speaker and the listener ([tsujimura-2014] (24)). -/
 def are : DemonstrativePronoun :=
   { form := "are", script := some "あれ", person := some .third,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.participant, .minus⟩ }
+    ontology := .determiner, cats := {.PRON}, deixis := some ⟨.participant, .minus⟩ }
 
 /-- ここ *koko* 'here', the location of the ko-series ([tsujimura-2014] (24)). -/
 def koko : DemonstrativePronoun :=

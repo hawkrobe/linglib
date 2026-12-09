@@ -15,8 +15,9 @@ take third-person verb forms ([butt-benjamin-2019]). *Usted* is third person in 
 reflexives as well, *yo la respeto (a usted)* 'I respect you', and it shows a person-case effect:
 the accusative *la* of *se la presentaré a los estudiantes* 'I will introduce her to the
 students' cannot refer to the addressee ([adamson-zompi-2025], after [rezac-2011]). The
-demonstrative pronouns locate their referent near the speaker (*éste*), at any remove from the
-speaker (*ése*), and away from both participants (*aquél*).
+demonstratives stand before a noun and alone, where they are traditionally spelt with an accent,
+and locate their referent near the speaker (*este*), at any remove from the speaker (*ese*), and
+away from both participants (*aquel*), which suggests distance and is rarely obligatory.
 
 ## References
 
@@ -112,26 +113,27 @@ def addresseePl : Grade → Finset PersonalPronoun
 def personal : Finset PersonalPronoun :=
   {yo, tu, vos, usted, el, ella, nosotros, nosotras, vosotros, vosotras, ustedes, ellos, ellas}
 
-/-! ### Demonstrative pronouns -/
+/-! ### Demonstratives -/
 
-/-- *éste* 'this one', near to or associated with the speaker ([butt-benjamin-2019] §7.4.1). -/
+/-- *este* 'this', near to or associated with the speaker, before a noun and alone, where it is
+traditionally spelt *éste* ([butt-benjamin-2019] §7.4.1). -/
 def este : DemonstrativePronoun :=
-  { form := "éste", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
+  { form := "este", person := some .third, number := some .singular, gender := some .Masc,
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
-/-- *ése* 'that one', at any distance from the speaker, so that it can replace *aquél*
-([butt-benjamin-2019] §7.4.1). -/
+/-- *ese* 'that', at any distance from the speaker, so that it can replace *aquel*; before a noun
+and alone, where it is traditionally spelt *ése* ([butt-benjamin-2019] §7.4.1). -/
 def ese : DemonstrativePronoun :=
-  { form := "ése", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .minus⟩ }
+  { form := "ese", person := some .third, number := some .singular, gender := some .Masc,
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
-/-- *aquél* 'that one over there', not used for things close to the hearer or the speaker
-([butt-benjamin-2019] §7.4.1). -/
+/-- *aquel* 'that over there', not used for things close to the hearer or the speaker; before a
+noun and alone, where it is traditionally spelt *aquél* ([butt-benjamin-2019] §7.4.1). -/
 def aquel : DemonstrativePronoun :=
-  { form := "aquél", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.participant, .minus⟩ }
+  { form := "aquel", person := some .third, number := some .singular, gender := some .Masc,
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.participant, .minus⟩ }
 
-/-- The demonstrative pronouns, masculine singular. -/
+/-- The demonstratives, masculine singular. -/
 def demonstratives : List DemonstrativePronoun := [este, ese, aquel]
 
 end Pronouns

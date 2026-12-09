@@ -21,7 +21,7 @@ personal pronoun has a reflexive in *-self* or *-selves*, singular *they* having
 beside *themselves*. The reciprocals *each other* and *one another* are two-part noun phrases
 rather than dedicated pronouns. The interrogatives ask about a person, a thing, a place, a time
 or a manner, or choose among the referents of a noun. The demonstratives contrast a proximal with
-a distal form in each number.
+a distal form in each number, and each stands before a noun and alone.
 
 ## Main definitions
 
@@ -242,29 +242,29 @@ def which : InterrogativePronoun := { form := "which", ontology := .determiner }
 /-- The interrogative pronoun inventory. -/
 def interrogatives : Finset InterrogativePronoun := {who, whom, what, where_, when_, how, which}
 
-/-! ### Demonstrative pronouns -/
+/-! ### Demonstratives -/
 
-/-- The singular proximal demonstrative *this*. -/
+/-- The singular proximal demonstrative *this*, a determiner before a noun and a pronoun alone. -/
 def this_ : DemonstrativePronoun :=
   { form := "this", person := some .third, number := some .singular,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The singular distal demonstrative *that*. -/
 def that_ : DemonstrativePronoun :=
   { form := "that", person := some .third, number := some .singular,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .minus⟩ }
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The plural proximal demonstrative *these*. -/
 def these : DemonstrativePronoun :=
   { form := "these", person := some .third, number := some .plural,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The plural distal demonstrative *those*. -/
 def those : DemonstrativePronoun :=
   { form := "those", person := some .third, number := some .plural,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .minus⟩ }
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
-/-- The demonstrative pronoun inventory. -/
-def demonstratives : Finset DemonstrativePronoun := {this_, that_, these, those}
+/-- The demonstratives, each a determiner before a noun and a pronoun alone. -/
+def demonstratives : List DemonstrativePronoun := [this_, that_, these, those]
 
 end English.Pronouns

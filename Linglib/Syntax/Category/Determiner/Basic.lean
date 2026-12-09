@@ -21,9 +21,9 @@ an inventory is a list of them.
 The records hold what a descriptive grammar states of a form. An article records the degrees of
 definiteness it marks, the number it selects and the uses of a definite description it expones,
 among the anaphoric use, the two situational uses and the two bridging uses that Hawkins
-distinguishes. A demonstrative is a demonstrative pronoun of the determiner word class, a proform
-whose deictic content is the person feature value of the referents in whose vicinity it locates
-its referent, [+speaker] for English *this*. A quantificational determiner records the number it
+distinguishes. A demonstrative is a demonstrative pronoun used before a noun, a proform whose
+deictic content is the person feature value of the referents in whose vicinity it locates its
+referent, [+speaker] for English *this*. A quantificational determiner records the number it
 selects, whether it takes mass nouns and the determiner symbols that name its readings.
 
 ## Main definitions

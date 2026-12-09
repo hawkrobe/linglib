@@ -9,9 +9,9 @@ public import Linglib.Syntax.Category.Pronoun.Demonstrative
 The Russian interrogative pronouns, each with the ontological category it asks about: *kto*
 'who' for people and *čto* 'what' for things, as Wade describes them, and *gde* 'where', *kogda*
 'when', *kak* 'how', *skol'ko* 'how much' and the determiner *kakoj*, which Haspelmath tabulates
-with them. They are the bases of the indefinite series of `Russian.Indefinites`. The demonstrative
-pronouns *ètot* 'this', for something close to hand, and *tot* 'that', for something further
-removed, split the space at the speaker.
+with them. They are the bases of the indefinite series of `Russian.Indefinites`. The demonstratives
+*ètot* 'this', for something close to hand, and *tot* 'that', for something further removed, split
+the space at the speaker, and stand before a noun as well as alone.
 
 ## References
 
@@ -47,17 +47,19 @@ def kakoj : InterrogativePronoun := { form := "kakoj", ontology := .determiner }
 /-- The interrogatives on which the indefinite series are built. -/
 def interrogatives : Finset InterrogativePronoun := {kto, čto, gde, kogda, kak, skol'ko, kakoj}
 
-/-- *ètot* (этот) 'this' refers to something close to hand ([wade-2020] §126). -/
+/-- *ètot* (этот) 'this', for something close to hand, before a noun and alone
+([wade-2020] §126). -/
 def ètot : DemonstrativePronoun :=
   { form := "ètot", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
-/-- *tot* (тот) 'that' refers to something further removed ([wade-2020] §126). -/
+/-- *tot* (тот) 'that', for something further removed, before a noun and alone
+([wade-2020] §126). -/
 def tot : DemonstrativePronoun :=
   { form := "tot", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .minus⟩ }
+    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
-/-- The demonstrative pronouns, masculine singular. -/
+/-- The demonstratives, masculine singular. -/
 def demonstratives : List DemonstrativePronoun := [ètot, tot]
 
 end Russian.Pronouns

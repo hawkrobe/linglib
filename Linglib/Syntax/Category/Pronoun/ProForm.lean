@@ -31,7 +31,7 @@ determiner or an adverb.
 
 * `ProForm.OntologicalCategory`: the general terms of proforms.
 * `ProForm.OntologicalCategory.upos c`: the word class a proform of category `c` has by default.
-* `ProForm`: a pronoun with its ontological category and its word class.
+* `ProForm`: a pronoun with its ontological category and its word classes.
 
 ## Implementation notes
 
@@ -40,14 +40,21 @@ source and route, rather than further categories, so that a directional proform 
 case are classified alike. The direction is optional, and a place proform whose entry records
 none has no direction.
 
-A form that is pronominal in one use and adnominal in another, as *this* is [bhat-2004], has a
-record for each, since a proform records one word class.
+A form that is pronominal in one use and adnominal in another, as *this* is [bhat-2004], is one
+proform with both word classes. The word classes are those of Universal Dependencies, which tags
+a token by its use, so that a proform with the determiner class is one that occurs with a noun;
+whether such a form is a determiner or a pronoun adjoined to the noun is not decided by the
+record.
 
 ## TODO
 
 * A proform used as a determiner has no general term of its own, the noun it occurs with
   supplying one [bhat-2004]. The determiner category stays because it is a row of Haspelmath's
-  series tables.
+  series tables, which also holds the forms that stand alone, as Japanese *dore* 'which one'; the
+  attributive and nominal rows of other tables of correlatives are this category at the
+  determiner and the pronoun word class.
+* English *which* and *what* occur with a noun and alone, and only one word class is recorded for
+  each.
 * The word class of an amount proform differs across languages; the default is a pronoun's.
 
 ## References
@@ -101,13 +108,15 @@ def upos : OntologicalCategory → UD.UPOS
 
 end ProForm.OntologicalCategory
 
-/-- A proform is a `Pronoun` with the ontological category it stands for and its word class,
-which is the one its category fixes unless the entry says otherwise. -/
+/-- A proform is a `Pronoun` with the ontological category it stands for and the word classes it
+is used in, which are the one its category fixes unless the entry says otherwise. -/
 @[ext]
 structure ProForm extends Pronoun where
   /-- The ontological category the form stands for, its general term. -/
   ontology : ProForm.OntologicalCategory
-  /-- The word class, a pronoun, a determiner or an adverb. -/
-  cat : UD.UPOS := ontology.upos
+  /-- The word classes the form is used in: the one its category gives unless the entry says
+  otherwise, and several for a form with several uses, as English *this* is a determiner before a
+  noun and a pronoun alone. A class that is absent is unrecorded. -/
+  cats : Finset UD.UPOS := {ontology.upos}
 
 instance : DecidableEq ProForm := fun _ _ ↦ decidable_of_iff _ ProForm.ext_iff.symm

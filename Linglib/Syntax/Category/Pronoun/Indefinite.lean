@@ -45,9 +45,9 @@ instance : DecidableEq IndefinitePronoun :=
 namespace IndefinitePronoun
 
 /-- The indefinite a series marker builds on a proform. It has the base's features, category and
-word class and the marked form. The marker acts on the romanized form, so the native script of
+word classes and the marked form. The marker acts on the romanized form, so the native script of
 the marked form is left unrecorded. -/
-@[simps ontology cat]
+@[simps ontology cats]
 def ofProForm (mark : String → String) (q : ProForm) : IndefinitePronoun :=
   { q with form := mark q.form, script := none }
 

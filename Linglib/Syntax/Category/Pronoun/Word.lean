@@ -62,18 +62,19 @@ def ReflexivePronoun.toWord (p : ReflexivePronoun) : Word :=
 def ReciprocalPronoun.toWord (p : ReciprocalPronoun) : Word :=
   p.toPronoun.toWord (some .Rcp)
 
-/-- The token of a proform has its word class and the pronoun type `t` of its function. -/
-def ProForm.toWord (p : ProForm) (t : UD.PronType) : Word :=
-  p.toPronoun.toWord (some t) (cat := p.cat)
+/-- The token of a proform in the word class `c` has the pronoun type `t` of its function. -/
+def ProForm.toWord (p : ProForm) (t : UD.PronType) (c : UD.UPOS) : Word :=
+  p.toPronoun.toWord (some t) (cat := c)
 
-/-- An interrogative's token is of UD pronoun type `Int`. -/
-def InterrogativePronoun.toWord (p : InterrogativePronoun) : Word :=
-  p.toProForm.toWord .Int
+/-- An interrogative's token in the word class `c` is of UD pronoun type `Int`. -/
+def InterrogativePronoun.toWord (p : InterrogativePronoun) (c : UD.UPOS) : Word :=
+  p.toProForm.toWord .Int c
 
 /-- The token of an interrogative is wh-marked. -/
-theorem InterrogativePronoun.isWh_toWord (p : InterrogativePronoun) : p.toWord.features.IsWh :=
+theorem InterrogativePronoun.isWh_toWord (p : InterrogativePronoun) (c : UD.UPOS) :
+    (p.toWord c).features.IsWh :=
   .inl rfl
 
-/-- An indefinite's token is of UD pronoun type `Ind`. -/
-def IndefinitePronoun.toWord (p : IndefinitePronoun) : Word :=
-  p.toProForm.toWord .Ind
+/-- An indefinite's token in the word class `c` is of UD pronoun type `Ind`. -/
+def IndefinitePronoun.toWord (p : IndefinitePronoun) (c : UD.UPOS) : Word :=
+  p.toProForm.toWord .Ind c

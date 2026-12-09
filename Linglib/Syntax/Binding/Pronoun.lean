@@ -110,10 +110,10 @@ variable (p : ProForm)
 /-- The token of an operator, a wh-phrase or a quantifier expression, is an R-expression where
 its word class is nominal, as *who* and *someone* are and *where* is not, and is not a
 pronominal. -/
-theorem bindingClassOf_toWord {t : UD.PronType} (ht : Binding.IsOperator t) :
-    Binding.bindingClassOf (p.toWord t) =
-      if Binding.IsNominal p.cat then some .rExpression else none :=
-  p.toPronoun.bindingClassOf_toWord_of_isOperator ht _
+theorem bindingClassOf_toWord {t : UD.PronType} (ht : Binding.IsOperator t) (c : UD.UPOS) :
+    Binding.bindingClassOf (p.toWord t c) =
+      if Binding.IsNominal c then some .rExpression else none :=
+  p.toPronoun.bindingClassOf_toWord_of_isOperator ht c
 
 end ProForm
 
@@ -150,10 +150,10 @@ variable (p : InterrogativePronoun)
 /-- An interrogative is an R-expression where its word class is nominal, as *who* is and *where*
 is not, and is not a pronominal. -/
 @[simp]
-theorem bindingClassOf_toWord :
-    Binding.bindingClassOf p.toWord =
-      if Binding.IsNominal p.cat then some .rExpression else none :=
-  p.toProForm.bindingClassOf_toWord (.inl rfl)
+theorem bindingClassOf_toWord (c : UD.UPOS) :
+    Binding.bindingClassOf (p.toWord c) =
+      if Binding.IsNominal c then some .rExpression else none :=
+  p.toProForm.bindingClassOf_toWord (.inl rfl) c
 
 end InterrogativePronoun
 
@@ -162,9 +162,9 @@ namespace IndefinitePronoun
 /-- An indefinite is a quantifier expression, so an R-expression where its word class is nominal,
 as *someone* is and *somewhere* is not, and is not a pronominal. -/
 @[simp]
-theorem bindingClassOf_toWord (p : IndefinitePronoun) :
-    Binding.bindingClassOf p.toWord =
-      if Binding.IsNominal p.cat then some .rExpression else none :=
-  p.toProForm.bindingClassOf_toWord (.inr (.inr (.inl rfl)))
+theorem bindingClassOf_toWord (p : IndefinitePronoun) (c : UD.UPOS) :
+    Binding.bindingClassOf (p.toWord c) =
+      if Binding.IsNominal c then some .rExpression else none :=
+  p.toProForm.bindingClassOf_toWord (.inr (.inr (.inl rfl))) c
 
 end IndefinitePronoun

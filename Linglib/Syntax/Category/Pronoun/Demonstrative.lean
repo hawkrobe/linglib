@@ -20,17 +20,13 @@ medial term of a distance-oriented system has, is not recorded. German *der*, *d
 traditionally called demonstrative pronouns, encode no deixis on Patel-Grosz and Grosz's analysis
 and are personal pronouns here.
 
-As a proform a demonstrative has a general term and a word class. The demonstrative determiner,
-*this* in *this book*, has the determiner category, the noun supplying its general term
-[bhat-2004], and so has the pronominal *this* 'this one', which is a pronoun; *here*, *then* and
-*thus* have the place, time and manner categories. The demonstrative columns of a language's table
-of correlatives are its demonstrative pronouns: Japanese *kore*, *kono* and *koko* stand beside
-the interrogatives *dore*, *dono* and *doko*.
-
-## Implementation notes
-
-A form is recorded once for each word class, so that English *this* has a determiner record and a
-pronoun record. The two share their deictic content, which the language file states once.
+As a proform a demonstrative has a general term and its word classes. English *this* has the
+determiner category, the noun supplying its general term in *this book* [bhat-2004], and is a
+determiner there and a pronoun alone; *here*, *then* and *thus* have the place, time and manner
+categories. Where the forms differ, as Japanese *kono* before a noun and *kore* alone, each is a
+demonstrative of one word class. The demonstrative columns of a language's table of correlatives
+are its demonstrative pronouns: Japanese *kore*, *kono* and *koko* stand beside the interrogatives
+*dore*, *dono* and *doko*.
 
 ## References
 

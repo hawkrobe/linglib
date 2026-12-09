@@ -6,9 +6,7 @@ public import Linglib.Languages.English.Determiners
 public import Linglib.Languages.English.Pronouns
 public import Linglib.Languages.Mandarin.Determiners
 public import Linglib.Languages.Japanese.Determiners
-public import Linglib.Languages.Romance.Spanish.Determiners
 public import Linglib.Languages.Romance.Spanish.Pronouns
-public import Linglib.Languages.Slavic.Russian.Determiners
 public import Linglib.Languages.Slavic.Russian.Pronouns
 public import Linglib.Data.Statistics.GundelHedbergZacharski1993
 
@@ -123,8 +121,8 @@ def table1 : Language → List (Form.Kind × CognitiveStatus)
     [(.pronoun, .inFocus), (.stressedPronoun, .activated),
      (.demonstrative English.Pronouns.this_.deixis, .activated),
      (.demonstrative English.Pronouns.that_.deixis, .activated),
-     (.demonstrativeN English.Determiners.this.deixis, .activated),
-     (.demonstrativeN English.Determiners.that.deixis, .familiar),
+     (.demonstrativeN English.Pronouns.this_.deixis, .activated),
+     (.demonstrativeN English.Pronouns.that_.deixis, .familiar),
      (.definiteN, .uniquelyIdentifiable), (.indefiniteThisN, .referential),
      (.indefiniteN, .typeIdentifiable)]
   | .japanese =>
@@ -139,16 +137,16 @@ def table1 : Language → List (Form.Kind × CognitiveStatus)
     [(.zero, .inFocus), (.pronoun, .inFocus), (.stressedPronoun, .activated),
      (.demonstrative Russian.Pronouns.ètot.deixis, .activated),
      (.demonstrative Russian.Pronouns.tot.deixis, .activated),
-     (.demonstrativeN Russian.Determiners.ètot.deixis, .familiar),
-     (.demonstrativeN Russian.Determiners.tot.deixis, .familiar), (.bareN, .typeIdentifiable)]
+     (.demonstrativeN Russian.Pronouns.ètot.deixis, .familiar),
+     (.demonstrativeN Russian.Pronouns.tot.deixis, .familiar), (.bareN, .typeIdentifiable)]
   | .spanish =>
     [(.zero, .inFocus), (.pronoun, .inFocus), (.stressedPronoun, .activated),
      (.demonstrative Spanish.Pronouns.este.deixis, .activated),
      (.demonstrative Spanish.Pronouns.ese.deixis, .activated),
      (.demonstrative Spanish.Pronouns.aquel.deixis, .activated),
-     (.demonstrativeN Spanish.Determiners.este.deixis, .activated),
-     (.demonstrativeN Spanish.Determiners.ese.deixis, .familiar),
-     (.demonstrativeN Spanish.Determiners.aquel.deixis, .familiar),
+     (.demonstrativeN Spanish.Pronouns.este.deixis, .activated),
+     (.demonstrativeN Spanish.Pronouns.ese.deixis, .familiar),
+     (.demonstrativeN Spanish.Pronouns.aquel.deixis, .familiar),
      (.definiteN, .uniquelyIdentifiable), (.indefiniteN, .typeIdentifiable),
      (.bareN, .typeIdentifiable)]
 
@@ -209,8 +207,8 @@ def Form.kinds : Form → List Form.Kind
   | .neiN => [.demonstrativeN Mandarin.Determiners.na.deixis]
   | .thisPronoun => [.demonstrative English.Pronouns.this_.deixis]
   | .thatPronoun => [.demonstrative English.Pronouns.that_.deixis]
-  | .thisN => [.demonstrativeN English.Determiners.this.deixis]
-  | .thatN => [.demonstrativeN English.Determiners.that.deixis]
+  | .thisN => [.demonstrativeN English.Pronouns.this_.deixis]
+  | .thatN => [.demonstrativeN English.Pronouns.that_.deixis]
   | .kore => [.demonstrative Japanese.Pronouns.kore.deixis]
   | .sore => [.demonstrative Japanese.Pronouns.sore.deixis]
   | .are => [.demonstrative Japanese.Pronouns.are.deixis]
@@ -219,14 +217,14 @@ def Form.kinds : Form → List Form.Kind
   | .anoN => [.demonstrativeN Japanese.Determiners.ano.deixis]
   | .eto => [.demonstrative Russian.Pronouns.ètot.deixis]
   | .tot => [.demonstrative Russian.Pronouns.tot.deixis]
-  | .etoN => [.demonstrativeN Russian.Determiners.ètot.deixis]
-  | .toN => [.demonstrativeN Russian.Determiners.tot.deixis]
+  | .etoN => [.demonstrativeN Russian.Pronouns.ètot.deixis]
+  | .toN => [.demonstrativeN Russian.Pronouns.tot.deixis]
   | .este => [.demonstrative Spanish.Pronouns.este.deixis]
   | .ese => [.demonstrative Spanish.Pronouns.ese.deixis]
   | .aquel => [.demonstrative Spanish.Pronouns.aquel.deixis]
-  | .esteN => [.demonstrativeN Spanish.Determiners.este.deixis]
-  | .eseN => [.demonstrativeN Spanish.Determiners.ese.deixis]
-  | .aquelN => [.demonstrativeN Spanish.Determiners.aquel.deixis]
+  | .esteN => [.demonstrativeN Spanish.Pronouns.este.deixis]
+  | .eseN => [.demonstrativeN Spanish.Pronouns.ese.deixis]
+  | .aquelN => [.demonstrativeN Spanish.Pronouns.aquel.deixis]
   | .theN | .elN => [.definiteN]
   | .indefiniteThisN => [.indefiniteThisN]
   | .yiN | .aN | .unN => [.indefiniteN]

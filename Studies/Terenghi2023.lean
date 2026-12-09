@@ -4,7 +4,7 @@ public import Mathlib.Tactic.Order
 public import Linglib.Semantics.Reference.Determiner
 public import Linglib.Data.Wordlist.Terenghi2023
 public import Linglib.Data.Languages
-public import Linglib.Languages.Romance.Spanish.Determiners
+public import Linglib.Languages.Romance.Spanish.Pronouns
 
 /-!
 # Terenghi (2023): Missing person
@@ -247,15 +247,15 @@ speaker, *ese* at any distance from the speaker, *aquel* away from both particip
 *ese* covers the anchors of the second and third, as the *ese* of the Latin American binary system
 does. -/
 theorem spanish_anchors :
-    Spanish.Determiners.este.participantSets = Term.dem1.anchors ∧
-      Spanish.Determiners.aquel.participantSets = Term.dem3.anchors ∧
-        Spanish.Determiners.ese.participantSets = Term.dem2.anchors ∪ Term.dem3.anchors := by
+    Spanish.Pronouns.este.participantSets = Term.dem1.anchors ∧
+      Spanish.Pronouns.aquel.participantSets = Term.dem3.anchors ∧
+        Spanish.Pronouns.ese.participantSets = Term.dem2.anchors ∪ Term.dem3.anchors := by
   decide
 
 theorem mem_denote_ese_of_mem_denote_aquel {E W : Type} (N : SetRel (Finset Role) E)
     {R : (ℕ → E) → W → Set E} {d : ℕ} {g : ℕ → E} {s : W} {x : E}
-    (h : x ∈ Spanish.Determiners.aquel.denote R d N g s) :
-    x ∈ Spanish.Determiners.ese.denote R d N g s := by
+    (h : x ∈ Spanish.Pronouns.aquel.denote R d N g s) :
+    x ∈ Spanish.Pronouns.ese.denote R d N g s := by
   rw [DemonstrativePronoun.mem_denote] at h ⊢
   exact ⟨SetRel.image_mono (Finset.coe_subset.2 (by decide)) h.1, h.2⟩
 
@@ -267,8 +267,8 @@ def eseSpeaker : DeicticTerm := ⟨Term.dem1.anchors, some .nearer⟩
 
 /-- The hearer reading narrows the grammar's *ese*, and the speaker reading anchors outside it. -/
 theorem ese_anchors :
-    eseHearer.anchors ⊆ Spanish.Determiners.ese.participantSets ∧
-      Disjoint eseSpeaker.anchors Spanish.Determiners.ese.participantSets := by
+    eseHearer.anchors ⊆ Spanish.Pronouns.ese.participantSets ∧
+      Disjoint eseSpeaker.anchors Spanish.Pronouns.ese.participantSets := by
   decide
 
 /-- The vectors to one referent whose lengths from the speaker's atoms are `s`, from the hearer's
@@ -278,8 +278,9 @@ def config (s h o : ℕ) : Vectors Unit ℕ :=
     fun n ↦ 9 - 3 * n⟩
 
 theorem ese_not_aquel :
-    (⟨Spanish.Determiners.ese.participantSets, none⟩ : DeicticTerm).Locates (config 12 1 12) () ∧
-      ¬ (⟨Spanish.Determiners.aquel.participantSets, none⟩ : DeicticTerm).Locates (config 12 1 12) () := by
+    (⟨Spanish.Pronouns.ese.participantSets, none⟩ : DeicticTerm).Locates (config 12 1 12) () ∧
+      ¬ (⟨Spanish.Pronouns.aquel.participantSets, none⟩ : DeicticTerm).Locates
+          (config 12 1 12) () := by
   decide
 
 /-- The two readings of *ese* overlap but differ: either may locate a referent the other does not,

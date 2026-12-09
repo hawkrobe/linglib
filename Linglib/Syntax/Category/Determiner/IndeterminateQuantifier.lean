@@ -70,11 +70,11 @@ puts the particle of a determiner, such as Japanese *dono* 'which', after the no
 determiner takes. -/
 def form : String :=
   let p := q.particle.form
-  if q.indeterminate.cat = .DET then q.indeterminate.form ++ " … " ++ p
+  if .DET ∈ q.indeterminate.cats then q.indeterminate.form ++ " … " ++ p
   else q.indeterminate.form ++ (q.classifier.elim "" ("-" ++ ·.form)) ++ "-" ++ p
 
 /-- The indefinite pronoun an indeterminate quantifier is: its indeterminate's features, category
-and word class under its citation form. -/
+and word classes under its citation form. -/
 def toIndefinite : IndefinitePronoun := .ofProForm (fun _ ↦ q.form) q.indeterminate
 
 /-- An indeterminate quantifier's determiner record carries its form and its readings. -/

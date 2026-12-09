@@ -145,22 +145,6 @@ example : [[smallCapitalI, d, i, schwa, t], [wedge, ŋ, k, l], [j, u, n, smallCa
       (indefinite ∘ Onset.of) = ["an", "an", "a", "a", "an", "a"] := by
   decide
 
-/-- *This* is the singular proximal demonstrative. -/
-def this : DemonstrativePronoun :=
-  { form := "this", ontology := .determiner, deixis := Pronouns.this_.deixis }
-
-/-- *That* is the singular distal demonstrative. -/
-def that : DemonstrativePronoun :=
-  { form := "that", ontology := .determiner, deixis := Pronouns.that_.deixis }
-
-/-- *These* is the plural proximal demonstrative. -/
-def these : DemonstrativePronoun :=
-  { form := "these", ontology := .determiner, deixis := Pronouns.these.deixis }
-
-/-- *Those* is the plural distal demonstrative. -/
-def those : DemonstrativePronoun :=
-  { form := "those", ontology := .determiner, deixis := Pronouns.those.deixis }
-
 /-- *My* is the first-person possessive determiner. -/
 def my : PossessiveDeterminer := { form := "my" }
 
@@ -176,8 +160,9 @@ def allQuantifiers : List QuantificationalDeterminer :=
 /-- The articles. -/
 def allArticles : List Article := [the, a]
 
-/-- The demonstratives. -/
-def allDemonstratives : List DemonstrativePronoun := [this, that, these, those]
+/-- The demonstrative determiners are the demonstratives used before a noun. -/
+def allDemonstratives : List DemonstrativePronoun :=
+  Pronouns.demonstratives.filter (.DET ∈ ·.cats)
 
 /-- The possessive determiners. -/
 def allPossessives : List PossessiveDeterminer := [my, your]
