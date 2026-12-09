@@ -10,12 +10,12 @@ public import Linglib.Phonology.Segmental.PHOIBLE
 
 Benua holds a derived word identical to its base by constraints on an output–output
 correspondence, ranked in one hierarchy with markedness and each word's faithfulness to its input,
-and evaluates the two words recursively, the base above the derived word
-(`OptimalityTheory.Transderivational`). Recursion makes underapplication optimal, as in
-[*L[æ]rry ~ L[æ]r*](##English.underapplication), keeps a base from overapplying to restore
-identity ([Sundanese](##Sundanese.base_priority)), and stops short of highly marked structure
-([TETRU](##Hebrew.tetru)); two truncations differ only in [the rank of their identity
-constraints](##Hebrew.imperative_normalApplication).
+and evaluates the two words recursively, the base above the derived word. Recursion makes
+underapplication optimal, as in English *L[æ]rry ~ L[æ]r*, which summed evaluation rejects under
+every hierarchy in which the neutralisation is active; it keeps a Sundanese base from overapplying
+to restore identity, wherever the identity constraint is ranked; and it stops short of highly
+marked structure in Tiberian Hebrew, where two truncations differ only in the rank of their
+identity constraints.
 
 ## Implementation notes
 
@@ -27,18 +27,16 @@ constraints](##Hebrew.imperative_normalApplication).
 * Each OO relation is the one the IO relations induce (`Transderivational.paradigm`), the
   Sundanese affixes preceding the root in the input; in every tableau it is the relation Benua
   draws.
-* OO-Identity is vacuous at the base, a simplex word (p. 35 fn. 25); the relation of the Hebrew
-  imperfective's prefix is ignored, as in the paper (p. 108 fn. 61).
-* Summed evaluation adds each constraint's violations in the two words, as in tableaux (53),
-  (83) and (115). The English summed tableau is not printed; p. 35 says it cannot select
-  underapplication.
-* Each Hebrew tableau runs the whole hierarchy (88) or (136), not only the constraints the
-  paper's tableau prints.
-* The scale SON-CON reads [refines the modal hierarchy](##Hebrew.coarsens_toSonority) but puts
-  the gutturals with the glides, where [their features put them with the
-  obstruents](##Hebrew.ofSegment_lt_guttural).
-* English affix classes (Ch. 5), the guttural CODA-COND (§4.3.3), opacity (§4.4.3) and the serial
-  alternatives (§3.5, §4.7) are not formalized.
+* OO-Identity is vacuous at the base, a simplex word; the relation of the Hebrew imperfective's
+  prefix is ignored, as in the paper.
+* Summed evaluation adds each constraint's violations in the two words, as in the paper's
+  nonrecursive tableaux. The English summed tableau is not printed.
+* Each Hebrew tableau runs the whole epenthesis or spirantization hierarchy, not only the
+  constraints the paper's tableau prints.
+* The scale SON-CON reads refines the modal hierarchy but puts the gutturals with the glides,
+  where their features put them with the obstruents.
+* English affix classes and their extended paradigms of three words, the guttural CODA-COND,
+  opaque spirantization and the serial alternatives are not formalized.
 
 ## References
 
@@ -93,8 +91,8 @@ def aerSigma : List Seg → ℕ
   | [] => 0
 
 /-- The ranking (15), `OO-IDENT[BK] >> *ær]σ >> IO-IDENT[BK]`. -/
-def ranking : List (Unit → ParadigmConstraint Seg) :=
-  [ooIdentity () (Correspondence.Coindexation.identViolFeature back), markedness aerSigma,
+def ranking : List (ParadigmConstraint Seg) :=
+  [ooIdentity (Correspondence.Coindexation.identViolFeature back), markedness aerSigma,
    ioFaith (Correspondence.Coindexation.identViolFeature back)]
 
 /-- The paradigms of (16) pair the base *L[a]rry* or *L[æ]rry* with the diminutive *L[a]r* or
@@ -112,11 +110,24 @@ def cand : Cand4 → Correspondence.Coindexation Role Seg
 /-- The neutralisation underapplies in *L[æ]rry ~ L[æ]r* ((16), (29)): the overapplying
 *L[a]rry ~ L[a]r*, which satisfies OO-Identity and `*ær]σ`, loses in the base's recursion. -/
 theorem underapplication :
-    Constraint.evalOn cand {.a, .b, .c, .d} (recursive ranking ()) = {.d} := by decide
+    Constraint.evalOn cand {.a, .b, .c, .d}
+      (Constraint.recursions [.base, .derived] ranking) = {.d} := by decide
+
+/-- Without recursion the neutralisation cannot underapply: the overapplying *L[a]rry ~ L[a]r*
+satisfies `*ær]σ` in both words, so summed evaluation rejects *L[æ]rry ~ L[æ]r* under every
+hierarchy that ranks `*ær]σ` above the constraints that overapplication violates. -/
+theorem underapplication_not_nonrecursive {top rest : List (ParadigmConstraint Seg)}
+    (hM : markedness aerSigma ∈ top)
+    (h0 : ∀ k ∈ top, ∀ w, k w (cand .a) = 0) :
+    Cand4.d ∉ Constraint.evalOn cand {.a, .b, .c, .d}
+      (Constraint.summation Finset.univ (top ++ rest)) :=
+  Constraint.notMem_evalOn_summation_append (i := .derived) (by decide)
+    (fun k hk w _ ↦ h0 k hk w) hM (Finset.mem_univ _) (by decide)
 
 -- p. 35
 theorem overapplication_nonrecursive :
-    Constraint.evalOn cand {.a, .b, .c, .d} (nonrecursive ranking ()) = {.a} := by decide
+    Constraint.evalOn cand {.a, .b, .c, .d}
+      (Constraint.summation Finset.univ ranking) = {.a} := by decide
 
 end English
 
@@ -192,9 +203,9 @@ theorem nvOral_filter (w : List Segment) :
   simp [nvOral, List.filter_filter]
 
 /-- The ranking (51), `*NVORAL >> OO-IDENT[NAS] >> *VNAS >> IO-IDENT[NAS]`. -/
-def ranking : List (Unit → ParadigmConstraint Segment) :=
+def ranking : List (ParadigmConstraint Segment) :=
   [markedness nvOral,
-   ooIdentity () (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal),
+   ooIdentity (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal),
    markedness vNas,
    ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]
 
@@ -237,7 +248,8 @@ def plural : Cand4 → Correspondence.Coindexation Role Segment
 
 -- (48)
 theorem overapplication :
-    Constraint.evalOn plural {.a, .b, .c, .d} (recursive ranking ()) = {.d} := by
+    Constraint.evalOn plural {.a, .b, .c, .d}
+      (Constraint.recursions [.base, .derived] ranking) = {.d} := by
   decide +kernel
 
 /-- The correspondence of `/ũm + dɤhɤs/` with *d-um-ɤhɤs*. -/
@@ -259,7 +271,8 @@ where
 
 -- (51)
 theorem normalApplication :
-    Constraint.evalOn approach {.a, .b, .c, .d} (recursive ranking ()) = {.c} := by
+    Constraint.evalOn approach {.a, .b, .c, .d}
+      (Constraint.recursions [.base, .derived] ranking) = {.c} := by
   decide +kernel
 
 /-- The paradigms of (52) and (53) set the base *dɤ̃hɤ̃s*, which would overapply to restore
@@ -273,11 +286,26 @@ def baseChoice : Cand2 → Correspondence.Coindexation Role Segment
 harmony to restore identity, loses in the base's recursion, though summed evaluation selects it
 (53). -/
 theorem base_priority :
-    Constraint.evalOn baseChoice {.a, .b} (recursive ranking ()) = {.b} := by decide +kernel
+    Constraint.evalOn baseChoice {.a, .b}
+      (Constraint.recursions [.base, .derived] ranking) = {.b} := by decide +kernel
+
+-- p. 72: the base does not misapply wherever OO-IDENT[NAS] is ranked among the constraints of (44)
+theorem base_priority_of_rank {top rest : List (ParadigmConstraint Segment)}
+    (h : top ++ rest = [markedness nvOral, markedness vNas,
+      ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]) :
+    Cand2.a ∉ Constraint.evalOn baseChoice {.a, .b} (Constraint.recursions [.base, .derived]
+      (top ++ ooIdentity (Correspondence.Coindexation.identViolFeature
+        fun x : Segment ↦ x .nasal) :: rest)) := fun ha ↦ by
+  have := Constraint.evalOn_recursions_cons_subset ha
+  rw [List.map_append, List.map_cons,
+    Constraint.evalOn_append_cons_of_forall_eq fun _ _ _ _ ↦ rfl, ← List.map_append, h] at this
+  revert this
+  decide +kernel
 
 -- (53)
 theorem base_overapplies_nonrecursive :
-    Constraint.evalOn baseChoice {.a, .b} (nonrecursive ranking ()) = {.a} := by decide +kernel
+    Constraint.evalOn baseChoice {.a, .b}
+      (Constraint.summation Finset.univ ranking) = {.a} := by decide +kernel
 
 end Sundanese
 
@@ -373,17 +401,24 @@ def vStop : List Seg → ℕ
 /-- `*SPIR` (107). -/
 def spir (w : List Seg) : ℕ := w.count .spirant
 
+/-- The OO-Identity constraint proper to the relation `rel` is vacuous on a subparadigm bearing
+another relation, so that affixes subcategorizing for different relations share one hierarchy. -/
+def ooIdentityOf (rel : Relation)
+    (f : Correspondence.Coindexation Role Seg → Role → Role → ℕ) (r : Relation) :
+    ParadigmConstraint Seg :=
+  if r = rel then ooIdentity f else fun _ _ ↦ 0
+
 /-- The epenthesis hierarchy of (88), `SON-CON >> OOJ-DEP >> *COMPLEX-CODA >> IO-DEP`. -/
-def epenthesis : List (Relation → ParadigmConstraint Seg) :=
-  [markedness sonCon, ooIdentity .jussive Correspondence.Coindexation.depViol,
+def epenthesis (r : Relation) : List (ParadigmConstraint Seg) :=
+  [markedness sonCon, ooIdentityOf .jussive Correspondence.Coindexation.depViol r,
    markedness complexCoda,
    ioFaith Correspondence.Coindexation.depViol]
 
 /-- The spirantization hierarchy of (136). -/
-def spirantization : List (Relation → ParadigmConstraint Seg) :=
-  [ooIdentity .jussive (Correspondence.Coindexation.identViolFeature continuant), markedness vStop,
-   markedness spir,
-   ooIdentity .imperative (Correspondence.Coindexation.identViolFeature continuant),
+def spirantization (r : Relation) : List (ParadigmConstraint Seg) :=
+  [ooIdentityOf .jussive (Correspondence.Coindexation.identViolFeature continuant) r,
+   markedness vStop, markedness spir,
+   ooIdentityOf .imperative (Correspondence.Coindexation.identViolFeature continuant) r,
    ioFaith (Correspondence.Coindexation.identViolFeature continuant)]
 
 /-- The jussive paradigms of (82), from `/ya-šbē/` and `/ya-šbē-TRUNC/`, pair the base
@@ -405,13 +440,24 @@ where
 
 -- (82)
 theorem epenthesis_underapplies :
-    Constraint.evalOn captive {.a, .b, .c, .d} (recursive epenthesis .jussive) = {.d} := by
+    Constraint.evalOn captive {.a, .b, .c, .d}
+      (Constraint.recursions [.base, .derived] (epenthesis .jussive)) = {.d} := by
   decide
 
 -- (83)
 theorem epenthesis_overapplies_nonrecursive :
-    Constraint.evalOn captive {.a, .d} (nonrecursive epenthesis .jussive) = {.a} := by
+    Constraint.evalOn captive {.a, .d}
+      (Constraint.summation Finset.univ (epenthesis .jussive)) = {.a} := by
   decide
+
+-- p. 109: summed evaluation never selects underapplication of epenthesis
+theorem epenthesis_not_underapplies_nonrecursive
+    {top rest : List (ParadigmConstraint Seg)} (hM : markedness complexCoda ∈ top)
+    (h0 : ∀ k ∈ top, ∀ w, k w (captive .a) = 0) :
+    Cand4.d ∉ Constraint.evalOn captive {.a, .b, .c, .d}
+      (Constraint.summation Finset.univ (top ++ rest)) :=
+  Constraint.notMem_evalOn_summation_append (i := .derived) (by decide)
+    (fun k hk w _ ↦ h0 k hk w) hM (Finset.mem_univ _) (by decide)
 
 /-- The paradigms of (87), from `/ya-glē/`, pair the base *yi.ɣə.lē* or *yiɣ.lē* with the
 jussive *yi.ɣel* or *yiɣl*. -/
@@ -430,7 +476,8 @@ where
 underapplication would leave rises in sonority and SON-CON outranks OOJ-DEP, while the
 overapplying base *yi.ɣə.lē* loses in the base's recursion. -/
 theorem tetru :
-    Constraint.evalOn uncover {.a, .b, .c} (recursive epenthesis .jussive) = {.b} := by
+    Constraint.evalOn uncover {.a, .b, .c}
+      (Constraint.recursions [.base, .derived] (epenthesis .jussive)) = {.b} := by
   decide
 
 /-- The 2fs paradigms of (114), from `/šamaʕ-tī/` and its truncation, have a stop or a spirant
@@ -453,12 +500,14 @@ stop. -/
 
 -- (114)
 theorem spirantization_underapplies :
-    Constraint.evalOn heard {.a, .b, .c} (recursive spirantization .jussive) = {.c} := by
+    Constraint.evalOn heard {.a, .b, .c}
+      (Constraint.recursions [.base, .derived] (spirantization .jussive)) = {.c} := by
   decide
 
 -- (115)
 theorem spirantization_overapplies_nonrecursive :
-    Constraint.evalOn heard {.a, .c} (nonrecursive spirantization .jussive) = {.a} := by
+    Constraint.evalOn heard {.a, .c}
+      (Constraint.summation Finset.univ (spirantization .jussive)) = {.a} := by
   decide
 
 /-- The imperative paradigms of (134), from `/ya-ktōb/`, pair the base *yikθōβ* or *yixtōβ* with
@@ -480,7 +529,8 @@ where
 normally in the imperative *yixtōβ ~ kəθōβ* (134), whose OO relation's identity constraint
 ranks below the spirantization constraints (§4.6.3). -/
 theorem imperative_normalApplication :
-    Constraint.evalOn write {.a, .b, .c} (recursive spirantization .imperative) =
+    Constraint.evalOn write {.a, .b, .c}
+      (Constraint.recursions [.base, .derived] (spirantization .imperative)) =
       {.c} := by
   decide
 
@@ -501,7 +551,8 @@ where
 
 -- (135)
 theorem imperative_initialStop :
-    Constraint.evalOn know {.a, .b} (recursive spirantization .imperative) = {.b} := by
+    Constraint.evalOn know {.a, .b}
+      (Constraint.recursions [.base, .derived] (spirantization .imperative)) = {.b} := by
   decide
 
 end Hebrew
