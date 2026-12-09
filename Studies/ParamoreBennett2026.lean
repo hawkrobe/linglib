@@ -621,8 +621,8 @@ def ntPlace : List Segment → ℕ
   | _ => 0
 
 /-- (7c): the ranking OO-IDENT-PLACE ≫ NT PLACE ASSIMILATION. -/
-def ranking : List (Unit → ParadigmConstraint Segment) :=
-  [ooIdentity () (Correspondence.Coindexation.identViolFeature place), markedness ntPlace]
+def ranking : List (ParadigmConstraint Segment) :=
+  [ooIdentity (Correspondence.Coindexation.identViolFeature place), markedness ntPlace]
 
 /-- The candidates of (7c). -/
 inductive Candidate
@@ -646,16 +646,17 @@ def simplex : Candidate → Correspondence.Coindexation Role Segment
 
 -- (7c): identity with the base keeps the nasal of [nim-tɛ] from assimilating
 theorem underapplication_suffixed :
-    Constraint.evalOn suffixed {.assimilated, .unassimilated} (recursive ranking ()) =
+    Constraint.evalOn suffixed {.assimilated, .unassimilated}
+      (Constraint.recursions [.base, .derived] ranking) =
       {.unassimilated} := by
   decide +kernel
 
 -- a word without a base is evaluated by NT PLACE ASSIMILATION alone, which assimilates
 theorem assimilation_simplex :
-    Constraint.evalOn simplex {.assimilated, .unassimilated} (baseRecursion ranking ()) =
+    Constraint.evalOn simplex {.assimilated, .unassimilated} (ranking.map (· .base)) =
       {.assimilated} := by
-  rw [show ranking = [] ++ ooIdentity () (Correspondence.Coindexation.identViolFeature place) ::
-    [markedness ntPlace] from rfl, evalOn_baseRecursion_ooIdentity]
+  rw [show ranking = [] ++ ooIdentity (Correspondence.Coindexation.identViolFeature place) ::
+    [markedness ntPlace] from rfl, evalOn_map_base_ooIdentity]
   decide +kernel
 
 end BerbiceDutch

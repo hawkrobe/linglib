@@ -287,8 +287,6 @@ constraint counts its violations at all the loci. -/
 def Constraint.summation (loci : List κ) (Hs : List (κ → Constraint C)) : List (Constraint C) :=
   Hs.map fun H c ↦ (loci.map (H · c)).sum
 
-@[simp] theorem Constraint.recursions_nil : recursions ([] : List κ) Hs = [] := rfl
-
 theorem Constraint.recursions_cons :
     recursions (i :: loci) Hs = Hs.map (· i) ++ recursions loci Hs := rfl
 
@@ -305,15 +303,6 @@ theorem Constraint.evalOn_recursions_cons :
 theorem Constraint.evalOn_recursions_cons_subset :
     evalOn cand labels (recursions (i :: loci) Hs) ⊆ evalOn cand labels (Hs.map (· i)) :=
   evalOn_recursions_cons.trans_subset eval_subset
-
-theorem Constraint.evalOn_recursions_cons_of_forall_eq
-    (h : ∀ H ∈ Hs, ∀ x ∈ labels, ∀ y ∈ labels, H i (cand x) = H i (cand y)) :
-    evalOn cand labels (recursions (i :: loci) Hs) = evalOn cand labels (recursions loci Hs) := by
-  rw [recursions_cons, evalOn, List.map_append, eval_append_of_forall_eq]
-  · rfl
-  · simp only [List.map_map, List.mem_map, Function.comp_apply]
-    rintro _ ⟨H, hH, rfl⟩ x hx y hy
-    exact h H hH x hx y hy
 
 /-- Under summation, if some candidate satisfies every constraint ranked above the others at
 every locus, so does every winner. -/
