@@ -21,10 +21,9 @@ degrees, `⟦a⟧ >[φ] ⟦b⟧` when `φ a b`. The degrees are linearly ordered
 and semitransitive, which a semiorder is.
 
 When `φ` is a strict weak order the trace is *does not exceed*, the degrees are linearly ordered,
-the induced relation is their strict order, and being indistinguishable is being incomparable. A
-relation is a strict weak order exactly when some measure into a linear order represents it; the
-trace is then the order of the measure and the degrees are the values of the measure, in their
-order.
+the induced relation is their strict order, and being indistinguishable is being incomparable.
+When a measure into a linear order represents `φ`, the trace is the order of the measure and the
+degrees are the values of the measure, in their order.
 
 ## Main definitions
 
@@ -48,8 +47,6 @@ order.
   degrees.
 * `CresswellDegree.total_and_forall_mk_lt_mk_iff`: the degrees are linearly ordered with the
   comparison as their strict order exactly when the comparison is a strict weak order.
-* `asymm_and_isOrderConnected_iff_exists_measure`: a relation is a strict weak order exactly
-  when a measure into a linear order represents it.
 
 ## Implementation notes
 
@@ -208,8 +205,7 @@ theorem mk_eq_mk_iff_incompRel : (⟦a⟧ : CresswellDegree φ) = ⟦b⟧ ↔ In
   Quotient.eq.trans cresswellSetoid_iff_incompRel
 
 instance : Std.Total (α := CresswellDegree φ) (· ≤ ·) :=
-  ⟨Quotient.ind₂ fun a b ↦ (em (φ a b)).symm.imp mk_le_mk_iff_not.2
-    fun h ↦ mk_le_mk_iff_not.2 (asymm h)⟩
+  ⟨Quotient.ind₂ Preorder.total_trace.total⟩
 
 /-- On a strict weak order the degrees are linearly ordered, as mathlib's `Antisymmetrization` is
 on a total preorder. -/
@@ -262,16 +258,3 @@ theorem coe_orderIsoRange_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le
 end Measure
 
 end CresswellDegree
-
-/-- A relation is a strict weak order exactly when some measure into a linear order represents
-it, and its degrees are then such a measure. -/
-theorem asymm_and_isOrderConnected_iff_exists_measure.{u} {E : Type u} {φ : E → E → Prop} :
-    Std.Asymm φ ∧ IsOrderConnected E φ ↔
-      ∃ (D : Type u) (_ : LinearOrder D) (μ : E → D), ∀ a b, φ a b ↔ μ b < μ a := by
-  classical
-  refine ⟨fun ⟨_, _⟩ ↦ ⟨CresswellDegree φ, inferInstance, Quotient.mk _,
-    fun _ _ ↦ CresswellDegree.mk_lt_mk.symm⟩, ?_⟩
-  rintro ⟨D, _, μ, h⟩
-  exact ⟨⟨fun a b hab hba ↦ lt_asymm ((h a b).1 hab) ((h b a).1 hba)⟩,
-    ⟨fun a b c hac ↦ (lt_or_ge (μ b) (μ a)).imp (h a b).2 fun hle ↦
-      (h b c).2 (((h a c).1 hac).trans_le hle)⟩⟩

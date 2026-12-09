@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Order.Antisymmetrization
 public import Mathlib.Order.Comparable
 public import Mathlib.Order.Concept
 public import Linglib.Core.Order.PreorderLattice
@@ -31,6 +32,8 @@ the map.
 * `Preorder.trace_le_iff_of_lt`, `Preorder.trace_le_iff_of_le`: the trace of a relation read off a
   map into an order, strictly or not, is the order of the map.
 * `Preorder.trace_le_iff_of_isPreorder`: the trace of a preorder is the preorder.
+* `asymm_and_isOrderConnected_iff_exists_forall_iff_lt`: a relation is a strict weak order exactly
+  when it is read off a map into a linear order.
 
 ## Implementation notes
 
@@ -128,6 +131,10 @@ theorem trace_lt_iff [Std.Asymm φ] : (trace φ).lt a b ↔ φ b a := by
   rw [(trace φ).lt_iff_le_not_ge, trace_le_iff_not, trace_le_iff_not, not_not]
   exact ⟨And.right, fun h ↦ ⟨asymm h, h⟩⟩
 
+/-- The trace of a strict weak order is total. -/
+theorem total_trace [Std.Asymm φ] : Std.Total (trace φ).le :=
+  ⟨fun a b ↦ (em (φ a b)).symm.imp trace_le_iff_not.2 fun h ↦ trace_le_iff_not.2 (asymm h)⟩
+
 end StrictWeakOrder
 
 section Map
@@ -151,3 +158,19 @@ theorem trace_le_iff_of_le [Preorder D] {μ : E → D} (h : ∀ a b, φ a b ↔ 
       fun c hcb ↦ (h c a).2 (hle.trans ((h c b).1 hcb))⟩⟩
 
 end Preorder
+
+/-- A relation is a strict weak order exactly when it is read off a map into a linear order, and
+the quotient map to the antisymmetrization of its trace is then such a map. -/
+theorem asymm_and_isOrderConnected_iff_exists_forall_iff_lt.{u} {E : Type u} {φ : E → E → Prop} :
+    Std.Asymm φ ∧ IsOrderConnected E φ ↔
+      ∃ (D : Type u) (_ : LinearOrder D) (μ : E → D), ∀ a b, φ a b ↔ μ b < μ a := by
+  classical
+  refine ⟨fun ⟨_, _⟩ ↦ ?_, ?_⟩
+  · let : Preorder E := Preorder.trace φ
+    have : Std.Total (α := E) (· ≤ ·) := Preorder.total_trace
+    exact ⟨Antisymmetrization E (· ≤ ·), inferInstance, toAntisymmetrization (· ≤ ·),
+      fun _ _ ↦ Preorder.trace_lt_iff.symm⟩
+  · rintro ⟨D, _, μ, h⟩
+    exact ⟨⟨fun a b hab hba ↦ lt_asymm ((h a b).1 hab) ((h b a).1 hba)⟩,
+      ⟨fun a b c hac ↦ (lt_or_ge (μ b) (μ a)).imp (h a b).2 fun hle ↦
+        (h b c).2 (((h a c).1 hac).trans_le hle)⟩⟩
