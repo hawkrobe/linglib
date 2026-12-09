@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Delineation
-public import Linglib.Logic.MeasurementTheory.CresswellDegree
+public import Linglib.Semantics.Degree.Cresswell
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.Preorder.Finite
 

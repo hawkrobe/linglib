@@ -5,7 +5,7 @@ public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Probability.Distributions.Uniform
 public import Linglib.Core.Data.Finset.Sort
-public import Linglib.Logic.MeasurementTheory.CresswellDegree
+public import Linglib.Semantics.Degree.Cresswell
 public import Linglib.Logic.MeasurementTheory.Scale
 
 /-!

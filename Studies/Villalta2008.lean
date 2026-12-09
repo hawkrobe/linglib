@@ -2,7 +2,7 @@ module
 
 public import Linglib.Semantics.Embedding.Preference.Conditional
 public import Linglib.Semantics.Modality.ComparativePossibility
-public import Linglib.Logic.MeasurementTheory.CresswellDegree
+public import Linglib.Semantics.Degree.Cresswell
 public import Linglib.Semantics.Degree.Superlative
 public import Linglib.Logic.Trivalent.Proposition
 public import Linglib.Data.Examples.Villalta2008

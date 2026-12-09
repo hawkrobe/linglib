@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Setoid.Partition
-public import Linglib.Logic.MeasurementTheory.CresswellDegree
+public import Linglib.Semantics.Degree.Cresswell
 public import Linglib.Semantics.Questions.Partition.Basic
 public import Linglib.Semantics.Reference.Iota
 
