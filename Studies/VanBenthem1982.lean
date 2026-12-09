@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Semantics.Delineation
-public import Linglib.Semantics.Degree.CresswellDegree
+public import Linglib.Semantics.Degree.Cresswell
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.Preorder.Finite
 
@@ -232,7 +232,7 @@ theorem exists_eq_inter_ofStandard.{u} {I : Type u} {d : Delineation I}
     (hDD : DownwardDifference d) :
     ∃ (D : Type u) (_ : LinearOrder D) (m : I → D) (σ : Set I → UpperSet D),
       (∀ c : Set I, c.Finite → d c = c ∩ ofStandard m σ c) ∧ ∀ i j, More d i j ↔ m j < m i := by
-  obtain ⟨D, _, m, hm⟩ := (asymm_and_isOrderConnected_iff_exists_measure (φ := More d)).1
+  obtain ⟨D, _, m, hm⟩ := (asymm_and_isOrderConnected_iff_exists_forall_iff_lt (φ := More d)).1
     ⟨⟨fun _ _ ↦ more_asymm hNR⟩, ⟨fun _ k _ hij ↦ more_cotrans h hNR hUD hDD hij k⟩⟩
   refine ⟨D, inferInstance, m, fun c ↦ upperClosure (m '' d c),
     fun c hc ↦ Set.ext fun x ↦ ⟨fun hx ↦ ⟨h.pos_subset c hx, m x, ⟨x, hx, rfl⟩, le_rfl⟩, ?_⟩, hm⟩

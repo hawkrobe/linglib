@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Algebra.Order.GroupWithZero.OrderIso
 public import Linglib.Core.Algebra.Order.Archimedean.Hom
-public import Linglib.Semantics.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 /-!
 # Extensive measurement

@@ -2,7 +2,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Average
 public import Mathlib.Probability.ConditionalProbability
-public import Linglib.Semantics.MeasurementTheory.Intermediate
+public import Linglib.Logic.MeasurementTheory.Intermediate
 
 /-!
 # Expected value of a proposition

@@ -7,7 +7,7 @@ public import Mathlib.Logic.Relation
 public import Mathlib.Order.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import Linglib.Core.Order.Antisymmetrization
-public import Linglib.Semantics.MeasurementTheory.Invariance
+public import Linglib.Logic.MeasurementTheory.Invariance
 
 /-!
 # Aggregation rules
@@ -174,8 +174,7 @@ end Classes
 invariant under ordinal non-comparability. -/
 theorem invariant_ordinal_of_factorsThrough {β : Type*} [LE K] {a : Profile ι α K → β}
     (h : FactorsThrough a fun v i ↦ (v · i) ⁻¹'o (· ≤ ·)) : Invariant (ordinal ι K) a :=
-  fun f _ v ↦ h (funext fun i ↦ funext₂ fun x y ↦
-    propext (show f i (v x i) ≤ f i (v y i) ↔ v x i ≤ v y i from (f i).map_rel_iff))
+  h.invariant fun f _ v ↦ funext fun i ↦ preimage_le_smul (f i) (v · i)
 
 /-! ### Conditions on rules -/
 

@@ -5,8 +5,8 @@ public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Probability.Distributions.Uniform
 public import Linglib.Core.Data.Finset.Sort
-public import Linglib.Semantics.Degree.CresswellDegree
-public import Linglib.Semantics.MeasurementTheory.Scale
+public import Linglib.Semantics.Degree.Cresswell
+public import Linglib.Logic.MeasurementTheory.Scale
 
 /-!
 # The universal scale
