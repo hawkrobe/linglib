@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Logic.Trivalent.PhaseQuantifier
+public import Linglib.Semantics.Aspect.Phasal.Defs
 
 /-!
 # Phasal verbs
@@ -25,10 +26,6 @@ time of a new phase, where *again* is true.
 
 ## Main definitions
 
-* `Aspect.Phasal`: the three classes of phasal verb, cessation, inception and continuation.
-* `Aspect.Phasal.Prior`, `Aspect.Phasal.Result`: what a class requires of the prior state and of
-  the result state.
-* `Aspect.Phasal.Transition`: the truth condition of a class on a prior and a result state.
 * `Aspect.Phasal.denote`: the trivalent proposition of a class and a state description.
 * `Aspect.Become`: a state holds at a time after a phase of not holding.
 
@@ -42,8 +39,6 @@ time of a new phase, where *again* is true.
   held throughout a stretch up to the time of evaluation.
 * `Aspect.Phasal.denote_kLE`: in the knowledge order a phasal verb lies below the result state it
   asserts.
-* `Aspect.Phasal.result_iff_not_prior`: the classes other than continuation are changes, the
-  result state having the opposite polarity to the prior state.
 
 ## Implementation notes
 
@@ -70,80 +65,14 @@ trigger.
 
 namespace Aspect
 
-/-- The classes of phasal verb by the prior state presupposed and the result state asserted,
-which are cessation (*stop*, *quit*, *cease*), inception (*start*, *begin*) and continuation
-(*continue*, *keep*). -/
-inductive Phasal
-  | cessation
-  | inception
-  | continuation
-  deriving DecidableEq, Repr, Inhabited
-
 open Trivalent (admissibleIntervals phaseQuantifier)
 
 variable {ι : Type*} [LinearOrder ι] {P : ι → Prop} {i : ι} {p q : Prop}
-
-/-! ### Classes of phasal verb -/
 
 /-- `Become P i` holds when `P` holds at `i` after a phase of not holding. -/
 def Become (P : ι → Prop) (i : ι) : Prop := (admissibleIntervals P i).Nonempty ∧ P i
 
 namespace Phasal
-
-/-- `t.Prior p` is what the class `t` requires of the prior state `p`, that it held or, for an
-inception, that it did not. -/
-def Prior : Phasal → Prop → Prop
-  | cessation, p => p
-  | inception, p => ¬ p
-  | continuation, p => p
-
-/-- `t.Result p` is what the class `t` requires of the result state `p`, that it holds or, for a
-cessation, that it does not. -/
-def Result : Phasal → Prop → Prop
-  | cessation, p => ¬ p
-  | inception, p => p
-  | continuation, p => p
-
-/-- `t.Transition p q` is the truth condition of the class `t` on a prior state `p` and a result
-state `q`. -/
-def Transition (t : Phasal) (p q : Prop) : Prop := t.Prior p ∧ t.Result q
-
-instance : ∀ (t : Phasal) (p : Prop) [Decidable p], Decidable (t.Prior p)
-  | cessation, _, h => h
-  | inception, p, _ => inferInstanceAs (Decidable (¬ p))
-  | continuation, _, h => h
-
-instance : ∀ (t : Phasal) (p : Prop) [Decidable p], Decidable (t.Result p)
-  | cessation, p, _ => inferInstanceAs (Decidable (¬ p))
-  | inception, _, h => h
-  | continuation, _, h => h
-
-instance (t : Phasal) [Decidable p] [Decidable q] : Decidable (t.Transition p q) :=
-  inferInstanceAs (Decidable (_ ∧ _))
-
-@[simp] theorem prior_cessation : cessation.Prior p ↔ p := Iff.rfl
-@[simp] theorem prior_inception : inception.Prior p ↔ ¬ p := Iff.rfl
-@[simp] theorem prior_continuation : continuation.Prior p ↔ p := Iff.rfl
-@[simp] theorem result_cessation : cessation.Result p ↔ ¬ p := Iff.rfl
-@[simp] theorem result_inception : inception.Result p ↔ p := Iff.rfl
-@[simp] theorem result_continuation : continuation.Result p ↔ p := Iff.rfl
-
-theorem transition_iff (t : Phasal) : t.Transition p q ↔ t.Prior p ∧ t.Result q := Iff.rfl
-
-/-- A cessation and an inception are changes, the result state having the opposite polarity to
-the prior state. -/
-theorem result_iff_not_prior {t : Phasal} (ht : t ≠ continuation) :
-    t.Result p ↔ ¬ t.Prior p := by
-  cases t
-  · exact Iff.rfl
-  · exact not_not.symm
-  · exact absurd rfl ht
-
-theorem result_continuation_eq_prior : continuation.Result = continuation.Prior := rfl
-
-theorem not_transition_cessation_of_continuation (h : continuation.Transition p q) :
-    ¬ cessation.Transition p q :=
-  fun h' ↦ h'.2 h.2
 
 /-! ### The trivalent proposition -/
 
