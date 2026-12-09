@@ -26,7 +26,7 @@ namespace Mandarin.Indefinites
 
 /-- The generic noun *rén* 'person' used as an indefinite. -/
 def ren : IndefinitePronoun :=
-  { form := Nouns.ren.form, script := some Nouns.ren.hanzi, ontology := .person }
+  { form := Nouns.ren.form, script := some Nouns.ren.hanzi, ontology := {.person} }
 
 /-- Bare *shéi* 'who' used as an indefinite. -/
 def shei : IndefinitePronoun := ⟨Pronouns.shei⟩
@@ -35,13 +35,14 @@ def shei : IndefinitePronoun := ⟨Pronouns.shei⟩
 def shenme : IndefinitePronoun := ⟨Pronouns.shenme⟩
 
 /-- *shéi dōu*, the interrogative with *dōu*. -/
-def sheiDou : IndefinitePronoun := { form := "shéi dōu", script := some "谁都", ontology := .person }
+def sheiDou : IndefinitePronoun :=
+  { form := "shéi dōu", script := some "谁都", ontology := {.person} }
 
 /-- *shéi yě*, the interrogative with *yě*. -/
-def sheiYe : IndefinitePronoun := { form := "shéi yě", script := some "谁也", ontology := .person }
+def sheiYe : IndefinitePronoun := { form := "shéi yě", script := some "谁也", ontology := {.person} }
 
 /-- The determiner *rènhé* 'any'. -/
-def renhe : IndefinitePronoun := { form := "rènhé", script := some "任何", ontology := .determiner }
+def renhe : IndefinitePronoun := { form := "rènhé", script := some "任何", ontology := {.determiner} }
 
 /-! ### The series -/
 
@@ -54,14 +55,14 @@ def interrogativeSeries : IndefinitePronoun.Series :=
 
 /-- The *dōu* series. -/
 def douSeries : IndefinitePronoun.Series :=
-  ⟨"dōu", {sheiDou, { form := "shénme dōu", ontology := .thing },
-    { form := "shénme dìfang dōu", ontology := .place },
-    { form := "něi … dōu", ontology := .determiner }}⟩
+  ⟨"dōu", {sheiDou, { form := "shénme dōu", ontology := {.thing} },
+    { form := "shénme dìfang dōu", ontology := {.place} },
+    { form := "něi … dōu", ontology := {.determiner} }}⟩
 
 /-- The *yě* series. -/
 def yeSeries : IndefinitePronoun.Series :=
-  ⟨"yě", {sheiYe, { form := "shénme yě", ontology := .thing },
-    { form := "shénme dìfang yě", ontology := .place }}⟩
+  ⟨"yě", {sheiYe, { form := "shénme yě", ontology := {.thing} },
+    { form := "shénme dìfang yě", ontology := {.place} }}⟩
 
 /-- The series of the determiner *rènhé*. -/
 def renheSeries : IndefinitePronoun.Series := ⟨"rènhé", {renhe}⟩

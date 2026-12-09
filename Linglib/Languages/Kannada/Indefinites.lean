@@ -25,37 +25,40 @@ masculine and the feminine determiner of the *-oo* series are entered, and the d
 namespace Kannada.Indefinites
 
 /-- *yaar-oo* 'someone'. -/
-def yaarOo : IndefinitePronoun := { form := "yaar-oo", ontology := .person }
+def yaarOo : IndefinitePronoun := { form := "yaar-oo", ontology := {.person} }
 
 /-- *yaar-aadaruu* 'anyone'. -/
-def yaarAadaruu : IndefinitePronoun := { form := "yaar-aadaruu", ontology := .person }
+def yaarAadaruu : IndefinitePronoun := { form := "yaar-aadaruu", ontology := {.person} }
 
 /-- *yaar-uu* 'anyone, no one'. -/
-def yaarUu : IndefinitePronoun := { form := "yaar-uu", ontology := .person }
+def yaarUu : IndefinitePronoun := { form := "yaar-uu", ontology := {.person} }
 
 /-! ### The series -/
 
 /-- The *-oo* series. -/
 def ooSeries : IndefinitePronoun.Series :=
-  ⟨"-oo", {yaarOo, { form := "een-oo", ontology := .thing },
-    { form := "elliy-oo", ontology := .place },
-    { form := "yaavaagal-oo", ontology := .time }, { form := "heeg-oo", ontology := .manner },
-    { form := "eṣṭ-oo", ontology := .amount }, { form := "yaava-n-oo", ontology := .determiner },
-    { form := "yaava-ḷ-oo", ontology := .determiner }}⟩
+  ⟨"-oo", {yaarOo, { form := "een-oo", ontology := {.thing} },
+    { form := "elliy-oo", ontology := {.place} },
+    { form := "yaavaagal-oo", ontology := {.time} }, { form := "heeg-oo", ontology := {.manner} },
+    { form := "eṣṭ-oo", ontology := {.amount} },
+    { form := "yaava-n-oo", ontology := {.determiner} },
+    { form := "yaava-ḷ-oo", ontology := {.determiner} }}⟩
 
 /-- The *-aadaruu* series. -/
 def aadaruuSeries : IndefinitePronoun.Series :=
-  ⟨"-aadaruu", {yaarAadaruu, { form := "een-aadaruu", ontology := .thing },
-    { form := "elliy-aadaruu", ontology := .place },
-    { form := "yaavaagal-aadaruu", ontology := .time },
-    { form := "heeg-aadaruu", ontology := .manner }, { form := "eṣṭ-aadaruu", ontology := .amount },
-    { form := "yaavanaadaruu", ontology := .determiner }}⟩
+  ⟨"-aadaruu", {yaarAadaruu, { form := "een-aadaruu", ontology := {.thing} },
+    { form := "elliy-aadaruu", ontology := {.place} },
+    { form := "yaavaagal-aadaruu", ontology := {.time} },
+    { form := "heeg-aadaruu", ontology := {.manner} },
+    { form := "eṣṭ-aadaruu", ontology := {.amount} },
+    { form := "yaavanaadaruu", ontology := {.determiner} }}⟩
 
 /-- The *-uu* series. -/
 def uuSeries : IndefinitePronoun.Series :=
-  ⟨"-uu", {yaarUu, { form := "een-uu", ontology := .thing },
-    { form := "elliy-uu", ontology := .place },
-    { form := "yaavaagal-uu", ontology := .time }, { form := "heeg-uu", ontology := .manner },
-    { form := "eṣṭ-uu", ontology := .amount }, { form := "yaava X-uu", ontology := .determiner }}⟩
+  ⟨"-uu", {yaarUu, { form := "een-uu", ontology := {.thing} },
+    { form := "elliy-uu", ontology := {.place} },
+    { form := "yaavaagal-uu", ontology := {.time} }, { form := "heeg-uu", ontology := {.manner} },
+    { form := "eṣṭ-uu", ontology := {.amount} },
+    { form := "yaava X-uu", ontology := {.determiner} }}⟩
 
 end Kannada.Indefinites

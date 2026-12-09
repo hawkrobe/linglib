@@ -25,52 +25,54 @@ he prints. The negative words are also typed as polarity items, as `French.Polar
 namespace French.Indefinites
 
 /-- *quelqu'un* 'someone', a member of the *quelque*-series. -/
-def quelquUn : IndefinitePronoun := { form := "quelqu'un", ontology := .person }
+def quelquUn : IndefinitePronoun := { form := "quelqu'un", ontology := {.person} }
 
 /-- *personne* 'nobody, anybody', from the noun *personne* 'person'. -/
-def personne : IndefinitePronoun := { form := "personne", ontology := .person }
+def personne : IndefinitePronoun := { form := "personne", ontology := {.person} }
 
 /-- *rien* 'nothing, anything', from Latin *rem* 'thing'. -/
-def rien : IndefinitePronoun := { form := "rien", ontology := .thing }
+def rien : IndefinitePronoun := { form := "rien", ontology := {.thing} }
 
 /-- *jamais* 'never, ever', from Latin *iam* 'already' together with *magis* 'more'. -/
-def jamais : IndefinitePronoun := { form := "jamais", ontology := .time }
+def jamais : IndefinitePronoun := { form := "jamais", ontology := {.time} }
 
 /-- *n'importe qui* 'anyone at all', which is the interrogative *qui* with *n'importe* 'it does
 not matter'. -/
-def nImporteQui : IndefinitePronoun := { form := "n'importe qui", ontology := .person }
+def nImporteQui : IndefinitePronoun := { form := "n'importe qui", ontology := {.person} }
 
 /-- *qui que ce soit* 'anyone', which is the interrogative *qui* with *que ce soit* 'that it
 be'. -/
-def quiQueCeSoit : IndefinitePronoun := { form := "qui que ce soit", ontology := .person }
+def quiQueCeSoit : IndefinitePronoun := { form := "qui que ce soit", ontology := {.person} }
 
 /-- *quiconque* 'anyone', which is the interrogative *qui* with *-conque*. -/
-def quiconque : IndefinitePronoun := { form := "quiconque", ontology := .person }
+def quiconque : IndefinitePronoun := { form := "quiconque", ontology := {.person} }
 
 /-! ### The series -/
 
 /-- The *quelque*-series. -/
 def quelqueSeries : IndefinitePronoun.Series :=
-  ⟨"quelque-", {quelquUn, { form := "quelque chose", ontology := .thing },
-    { form := "quelque part", ontology := .place }, { form := "quelque", ontology := .determiner }}⟩
+  ⟨"quelque-", {quelquUn, { form := "quelque chose", ontology := {.thing} },
+    { form := "quelque part", ontology := {.place} },
+    { form := "quelque", ontology := {.determiner} }}⟩
 
 /-- The *personne*-series. -/
 def personneSeries : IndefinitePronoun.Series :=
-  ⟨"personne", {personne, rien, { form := "nulle part", ontology := .place }, jamais,
-    { form := "aucunement", ontology := .manner }, { form := "aucun", ontology := .determiner }}⟩
+  ⟨"personne", {personne, rien, { form := "nulle part", ontology := {.place} }, jamais,
+    { form := "aucunement", ontology := {.manner} },
+    { form := "aucun", ontology := {.determiner} }}⟩
 
 /-- The *n'importe*-series. -/
 def nImporteSeries : IndefinitePronoun.Series :=
-  ⟨"n'importe", {nImporteQui, { form := "n'importe quoi", ontology := .thing },
-    { form := "n'importe quel", ontology := .determiner }}⟩
+  ⟨"n'importe", {nImporteQui, { form := "n'importe quoi", ontology := {.thing} },
+    { form := "n'importe quel", ontology := {.determiner} }}⟩
 
 /-- The *que ce soit*-series, whose determiner is the discontinuous *quelque … que ce soit*. -/
 def queCeSoitSeries : IndefinitePronoun.Series :=
-  ⟨"que ce soit", {quiQueCeSoit, { form := "quoi que ce soit", ontology := .thing },
-    { form := "quelque … que ce soit", ontology := .determiner }}⟩
+  ⟨"que ce soit", {quiQueCeSoit, { form := "quoi que ce soit", ontology := {.thing} },
+    { form := "quelque … que ce soit", ontology := {.determiner} }}⟩
 
 /-- The *-conque*-series. -/
 def conqueSeries : IndefinitePronoun.Series :=
-  ⟨"-conque", {quiconque, { form := "quelconque", ontology := .determiner }}⟩
+  ⟨"-conque", {quiconque, { form := "quelconque", ontology := {.determiner} }}⟩
 
 end French.Indefinites

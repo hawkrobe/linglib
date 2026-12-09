@@ -20,6 +20,6 @@ The Latin interrogative *quis* 'who' is the base of most Latin indefinite pronou
 namespace Latin.Pronouns
 
 /-- *quis* 'who'. -/
-def quis : InterrogativePronoun := { form := "quis", ontology := .person }
+def quis : InterrogativePronoun := { form := "quis", ontology := {.person} }
 
 end Latin.Pronouns

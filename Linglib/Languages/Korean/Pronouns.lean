@@ -205,22 +205,22 @@ The interrogative words, which are used bare as indefinites, *nwukwu* 'who' for 
 forms are those of Haspelmath's table, in his Yale romanization. -/
 
 /-- 누구 *nwukwu* 'who, someone'. -/
-def nwukwu : ProForm := { form := "nwukwu", script := some "누구", ontology := .person }
+def nwukwu : ProForm := { form := "nwukwu", script := some "누구", ontology := {.person} }
 
 /-- *mues* 'what, something'. -/
-def mues : ProForm := { form := "mues", ontology := .thing }
+def mues : ProForm := { form := "mues", ontology := {.thing} }
 
 /-- *etten* 'what kind of, some kind of'. -/
-def etten : ProForm := { form := "etten", ontology := .property }
+def etten : ProForm := { form := "etten", ontology := {.property} }
 
 /-- *eti* 'where, somewhere'. -/
-def eti : ProForm := { form := "eti", ontology := .place }
+def eti : ProForm := { form := "eti", ontology := {.place} }
 
 /-- *encey* 'when, sometime'. -/
-def encey : ProForm := { form := "encey", ontology := .time }
+def encey : ProForm := { form := "encey", ontology := {.time} }
 
 /-- *enu* 'which, some'. -/
-def enu : ProForm := { form := "enu", ontology := .determiner }
+def enu : ProForm := { form := "enu", ontology := {.determiner} }
 
 /-- The quexistentials. -/
 def quexistentials : Finset ProForm := {nwukwu, mues, etten, eti, encey, enu}

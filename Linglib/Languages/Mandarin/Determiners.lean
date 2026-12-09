@@ -185,11 +185,13 @@ end QuantityWord
 /-! ## Demonstratives and the possessive -/
 
 /-- *zhè* 这 'this', the proximal demonstrative, which stands before a classifier. -/
-def zhe : DemonstrativeDeterminer := { form := "zhè", deixis := some ⟨.speaker, .plus⟩ }
+def zhe : DemonstrativePronoun :=
+  { form := "zhè", ontology := {.determiner}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *nà* 那 'that', the distal demonstrative, which [jenks-2018] finds required in anaphoric
 definites outside a continuing topic, donkey anaphora and producer–product bridging included. -/
-def na : DemonstrativeDeterminer := { form := "nà", deixis := some ⟨.speaker, .minus⟩ }
+def na : DemonstrativePronoun :=
+  { form := "nà", ontology := {.determiner}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- *de* 的, the marker of possession and of nominal modification. -/
 def de : PossessiveDeterminer := { form := "de" }

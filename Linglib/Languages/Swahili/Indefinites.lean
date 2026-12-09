@@ -22,7 +22,7 @@ without the determiner of the *CL-o CL-ote* series, which it gives only as the s
 namespace Swahili.Indefinites
 
 /-- The generic noun *mtu* 'person' used as an indefinite. -/
-def mtu : IndefinitePronoun := { form := Swahili.mtu.form, ontology := .person }
+def mtu : IndefinitePronoun := { form := Swahili.mtu.form, ontology := {.person} }
 
 /-- *mtu ye yote*, *mtu* with *ye* and *yote*, its gender's forms of *-o* and *-ote*. -/
 def mtuYeYote : IndefinitePronoun := { mtu with form := mtu.form ++ " ye yote" }
@@ -31,18 +31,18 @@ def mtuYeYote : IndefinitePronoun := { mtu with form := mtu.form ++ " ye yote" }
 
 /-- The generic nouns used as indefinites. -/
 def genericNounSeries : IndefinitePronoun.Series :=
-  ⟨"generic noun", {mtu, { form := "neno", ontology := .thing },
-    { form := "kitu", ontology := .thing },
-    { form := "mahali", ontology := .place }, { form := "wakati", ontology := .time },
-    { form := "-moja", ontology := .determiner }}⟩
+  ⟨"generic noun", {mtu, { form := "neno", ontology := {.thing} },
+    { form := "kitu", ontology := {.thing} },
+    { form := "mahali", ontology := {.place} }, { form := "wakati", ontology := {.time} },
+    { form := "-moja", ontology := {.determiner} }}⟩
 
 /-- The *CL-o CL-ote* series. -/
 def oOteSeries : IndefinitePronoun.Series :=
-  ⟨"CL-o CL-ote", {mtuYeYote, { form := "kitu cho chote", ontology := .thing },
-    { form := "neno lo lote", ontology := .thing },
-    { form := "mahali po pote", ontology := .place },
-    { form := "wakati wo wote", ontology := .time },
-    { form := "kwa njia yo yote", ontology := .manner },
-    { form := "vyo vyote", ontology := .manner }}⟩
+  ⟨"CL-o CL-ote", {mtuYeYote, { form := "kitu cho chote", ontology := {.thing} },
+    { form := "neno lo lote", ontology := {.thing} },
+    { form := "mahali po pote", ontology := {.place} },
+    { form := "wakati wo wote", ontology := {.time} },
+    { form := "kwa njia yo yote", ontology := {.manner} },
+    { form := "vyo vyote", ontology := {.manner} }}⟩
 
 end Swahili.Indefinites

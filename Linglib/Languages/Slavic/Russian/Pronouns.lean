@@ -2,7 +2,6 @@ module
 
 public import Linglib.Syntax.Category.Pronoun.Interrogative
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
-public import Linglib.Languages.Slavic.Russian.Determiners
 
 /-!
 # Russian pronouns
@@ -10,9 +9,9 @@ public import Linglib.Languages.Slavic.Russian.Determiners
 The Russian interrogative pronouns, each with the ontological category it asks about: *kto*
 'who' for people and *čto* 'what' for things, as Wade describes them, and *gde* 'where', *kogda*
 'when', *kak* 'how', *skol'ko* 'how much' and the determiner *kakoj*, which Haspelmath tabulates
-with them. They are the bases of the indefinite series of `Russian.Indefinites`. The demonstrative
-pronouns *ètot* 'this', for something close to hand, and *tot* 'that', for something further
-removed, split the space at the speaker.
+with them. They are the bases of the indefinite series of `Russian.Indefinites`. The demonstratives
+*ètot* 'this', for something close to hand, and *tot* 'that', for something further removed, split
+the space at the speaker, and stand before a noun as well as alone.
 
 ## References
 
@@ -25,40 +24,42 @@ removed, split the space at the speaker.
 namespace Russian.Pronouns
 
 /-- *kto* (кто) 'who' asks about a person ([wade-2020] §121). -/
-def kto : InterrogativePronoun := { form := "kto", ontology := .person }
+def kto : InterrogativePronoun := { form := "kto", ontology := {.person} }
 
 /-- *čto* (что) 'what' asks about a thing ([wade-2020] §121). -/
-def čto : InterrogativePronoun := { form := "čto", ontology := .thing }
+def čto : InterrogativePronoun := { form := "čto", ontology := {.thing} }
 
 /-- *gde* 'where' asks about a place. -/
-def gde : InterrogativePronoun := { form := "gde", ontology := .place }
+def gde : InterrogativePronoun := { form := "gde", ontology := {.place} }
 
 /-- *kogda* 'when' asks about a time. -/
-def kogda : InterrogativePronoun := { form := "kogda", ontology := .time }
+def kogda : InterrogativePronoun := { form := "kogda", ontology := {.time} }
 
 /-- *kak* 'how' asks about a manner. -/
-def kak : InterrogativePronoun := { form := "kak", ontology := .manner }
+def kak : InterrogativePronoun := { form := "kak", ontology := {.manner} }
 
 /-- *skol'ko* 'how much' asks about an amount. -/
-def skol'ko : InterrogativePronoun := { form := "skol'ko", ontology := .amount }
+def skol'ko : InterrogativePronoun := { form := "skol'ko", ontology := {.amount} }
 
 /-- *kakoj* 'which' is the interrogative determiner. -/
-def kakoj : InterrogativePronoun := { form := "kakoj", ontology := .determiner }
+def kakoj : InterrogativePronoun := { form := "kakoj", ontology := {.determiner} }
 
 /-- The interrogatives on which the indefinite series are built. -/
 def interrogatives : Finset InterrogativePronoun := {kto, čto, gde, kogda, kak, skol'ko, kakoj}
 
-/-- *ètot* (этот) 'this' refers to something close to hand ([wade-2020] §126). -/
+/-- *ètot* (этот) 'this', for something close to hand, before a noun and alone
+([wade-2020] §126). -/
 def ètot : DemonstrativePronoun :=
   { form := "ètot", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.ètot.deixis }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
-/-- *tot* (тот) 'that' refers to something further removed ([wade-2020] §126). -/
+/-- *tot* (тот) 'that', for something further removed, before a noun and alone
+([wade-2020] §126). -/
 def tot : DemonstrativePronoun :=
   { form := "tot", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.tot.deixis }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
-/-- The demonstrative pronouns, masculine singular. -/
+/-- The demonstratives, masculine singular. -/
 def demonstratives : List DemonstrativePronoun := [ètot, tot]
 
 end Russian.Pronouns

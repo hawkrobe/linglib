@@ -57,7 +57,7 @@ def strengths : Finset Definite.Strength := e.uses.image Definite.Use.strength
 
 @[simp] theorem strengths_article (a : Article) : (article a).strengths = a.strengths := rfl
 
-@[simp] theorem strengths_demonstrative (d : DemonstrativeDeterminer) :
+@[simp] theorem strengths_demonstrative (d : DemonstrativePronoun) :
     (demonstrative d).strengths = ∅ := rfl
 
 @[simp] theorem strengths_quantifier (q : QuantificationalDeterminer) :

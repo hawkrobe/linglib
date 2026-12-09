@@ -19,13 +19,12 @@ public import Linglib.Syntax.Feature.Person.Defs
 /-!
 # Pronouns
 
-This file defines the pronoun as a lexical object: a surface form with the person, number,
-gender and cases every pronoun kind shares. The kinds extend it, each in its own file: the
-personal, logophoric, reflexive, reciprocal and demonstrative pronouns, and the proforms with
-their interrogative and indefinite kinds. A pronoun has no denotation or pronoun type of its
-own; the kind supplies them. Its person, clusivity and number are labels: the referential
-categories they cover are in `Syntax/Category/Pronoun/Reference.lean`, and its token is in
-`Syntax/Category/Pronoun/Word.lean`.
+This file defines the pronoun as a lexical object: a surface form with the person, number, gender
+and cases every pronoun kind shares. The kinds extend it, each in its own file: the personal,
+logophoric, reflexive and reciprocal pronouns, and the proforms with their interrogative, indefinite
+and demonstrative kinds. A pronoun has no denotation or pronoun type of its own; the kind supplies
+them. Its person, clusivity and number are labels: the referential categories they cover are in
+`Syntax/Category/Pronoun/Reference.lean`, and its token is in `Syntax/Category/Pronoun/Word.lean`.
 
 ## Main definitions
 
@@ -156,9 +155,9 @@ variable {C : Type*} (person : C → Person) (clusivity : C → Option Clusivity
 def cellNumbers (s : Finset C) : Finset Number := s.biUnion fun c ↦ (number c).toFinset
 
 /-- The pronoun `f` filling the cells `s`, where a cell has a person and may have a clusivity, a
-number, a gender and a case: the cases of the cells, the person, clusivity
-and gender they share, and the number of the cells where they have one, `general` where they have several,
-the form then being noncommittal between them. -/
+number, a gender and a case: the cases of the cells, the person, clusivity and gender they share,
+and the number of the cells where they have one, `general` where they have several, the form then
+being noncommittal between them. -/
 def ofCells (s : Finset C) (f : String) : Pronoun :=
   { form := f,
     person := shared s fun c ↦ some (person c),

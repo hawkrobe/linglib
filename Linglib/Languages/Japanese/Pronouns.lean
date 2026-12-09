@@ -21,19 +21,22 @@ and Bhalla show to be sensitive to the complementizer when embedded. The indeter
 Kratzer and Shimoyama, *dare* 'who', *nani* 'what', *dono* 'which', *doko* 'where', *itsu* 'when',
 *naze* 'why' and *dō* 'how', are the interrogatives, and the quantifiers and indefinite series of
 `Languages/Japanese/Determiners.lean` and `Languages/Japanese/Indefinites.lean` are built on them,
-as is *nan-* 'how many' before a classifier. The demonstrative pronouns *kore*, *sore* and *are*
-are Tsujimura's ko-so-a series: near the speaker, near the listener, and far from both.
+as is *nan-* 'how many' before a classifier. The demonstrative pronouns are Tsujimura's ko-so-a
+series, near the speaker, near the listener, and far from both, and stand beside the interrogatives
+in her table: *kore* 'this one' beside *dore* 'which one', *koko* 'here' beside *doko*, and *kō*
+'in this manner' beside *dō*.
 
 ## Implementation notes
 
-The forms in *-tachi* and *-ra* are recorded as plurals: Kaiser, Ichikawa, Kobayashi and
-Yamamoto give *-tachi* as optional on a noun and mandatory on a personal pronoun, which without
-it is singular, with *watashi-tachi* and *anata-tachi* among their examples, and Iwasaki gives
-*kimi-tachi*. Tsujimura notes that *-tachi* is not a plural marker like the English ending: it
-is confined to humans, and a noun with it names a group that includes the noun's referent,
+The forms in *-tachi* and *-ra* are recorded as plurals: Kaiser, Ichikawa, Kobayashi and Yamamoto
+give *-tachi* as optional on a noun and mandatory on a personal pronoun, which without it is
+singular, with *watashi-tachi* and *anata-tachi* among their examples, and Iwasaki gives
+*kimi-tachi*. Tsujimura notes that *-tachi* is not a plural marker like the English ending: it is
+confined to humans, and a noun with it names a group that includes the noun's referent,
 *Yamada-sensei-tachi* being Professor Yamada and those with him; Iwasaki glosses *boku-tachi*
-likewise as the speaker and his friends. The first-person forms are described by the list Tsujimura takes
-from Ide, whose levels of formality are formal, plain and deprecatory; no entry records a level.
+likewise as the speaker and his friends. The first-person forms are described by the list Tsujimura
+takes from Ide, whose levels of formality are formal, plain and deprecatory; no entry records a
+level.
 
 ## References
 
@@ -144,62 +147,86 @@ def jibun : ReflexivePronoun := { form := "jibun", script := some "自分" }
 /-! ### Indeterminate pronouns -/
 
 /-- 誰 *dare* 'who'. -/
-def dare : ProForm := { form := "dare", script := some "誰", ontology := .person }
+def dare : ProForm := { form := "dare", script := some "誰", ontology := {.person} }
 
 /-- 何 *nani* 'what'. -/
-def nani : ProForm := { form := "nani", script := some "何", ontology := .thing }
+def nani : ProForm := { form := "nani", script := some "何", ontology := {.thing} }
 
 /-- どの *dono* 'which', a determiner. -/
 def dono : ProForm :=
-  { form := "dono", script := some "どの", ontology := .determiner }
+  { form := "dono", script := some "どの", ontology := {.determiner} }
 
 /-- どこ *doko* 'where'. -/
-def doko : ProForm := { form := "doko", script := some "どこ", ontology := .place }
+def doko : ProForm := { form := "doko", script := some "どこ", ontology := {.place} }
 
 /-- いつ *itsu* 'when'. -/
-def itsu : ProForm := { form := "itsu", script := some "いつ", ontology := .time }
+def itsu : ProForm := { form := "itsu", script := some "いつ", ontology := {.time} }
 
 /-- なぜ *naze* 'why'. -/
-def naze : ProForm := { form := "naze", script := some "なぜ", ontology := .reason }
+def naze : ProForm := { form := "naze", script := some "なぜ", ontology := {.reason} }
 
 /-- どう *dō* 'how'. -/
-def doo : ProForm := { form := "dō", script := some "どう", ontology := .manner }
+def doo : ProForm := { form := "dō", script := some "どう", ontology := {.manner} }
 
 /-- 何 *nan-* 'how many', before a classifier. -/
-def nan : ProForm := { form := "nan", script := some "何", ontology := .amount }
+def nan : ProForm := { form := "nan", script := some "何", ontology := {.amount} }
 
 /-- どれ *dore* 'which one', the determiner of Haspelmath's table, a pronoun. -/
 def dore : ProForm :=
-  { form := "dore", script := some "どれ", ontology := .determiner, cat := .PRON }
+  { form := "dore", script := some "どれ", ontology := {.determiner}, cats := {.PRON} }
 
 /-- いくら *ikura* 'how much'. -/
-def ikura : ProForm := { form := "ikura", script := some "いくら", ontology := .amount }
+def ikura : ProForm := { form := "ikura", script := some "いくら", ontology := {.amount} }
 
 /-- いくつ *ikutsu* 'how many'. -/
 def ikutsu : ProForm :=
-  { form := "ikutsu", script := some "いくつ", ontology := .amount }
+  { form := "ikutsu", script := some "いくつ", ontology := {.amount} }
 
 /-! ### Demonstrative pronouns -/
 
 /-- これ *kore* 'this one', near the speaker ([tsujimura-2014] (24)). -/
 def kore : DemonstrativePronoun :=
   { form := "kore", script := some "これ", person := some .third,
-    deixis := some ⟨.speaker, .plus⟩ }
+    ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- それ *sore* 'that one', removed from the speaker but close to the listener. Tsujimura also
 gives the so-series a reading slightly removed from both participants, a degree of distance, which
 is not recorded ([tsujimura-2014] (24)). -/
 def sore : DemonstrativePronoun :=
   { form := "sore", script := some "それ", person := some .third,
-    deixis := some ⟨.addressee, .plus⟩ }
+    ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.addressee, .plus⟩ }
 
 /-- あれ *are* 'that one', far from both the speaker and the listener ([tsujimura-2014] (24)). -/
 def are : DemonstrativePronoun :=
   { form := "are", script := some "あれ", person := some .third,
-    deixis := some ⟨.participant, .minus⟩ }
+    ontology := {.determiner}, cats := {.PRON}, deixis := some ⟨.participant, .minus⟩ }
+
+/-- ここ *koko* 'here', the location of the ko-series ([tsujimura-2014] (24)). -/
+def koko : DemonstrativePronoun :=
+  { form := "koko", script := some "ここ", ontology := {.place}, deixis := kore.deixis }
+
+/-- そこ *soko* 'there', the location of the so-series ([tsujimura-2014] (24)). -/
+def soko : DemonstrativePronoun :=
+  { form := "soko", script := some "そこ", ontology := {.place}, deixis := sore.deixis }
+
+/-- あそこ *asoko* 'over there', the location of the a-series ([tsujimura-2014] (24)). -/
+def asoko : DemonstrativePronoun :=
+  { form := "asoko", script := some "あそこ", ontology := {.place}, deixis := are.deixis }
+
+/-- こう *kō* 'in this manner', the manner of the ko-series ([tsujimura-2014] (24)). -/
+def koo : DemonstrativePronoun :=
+  { form := "kō", script := some "こう", ontology := {.manner}, deixis := kore.deixis }
+
+/-- そう *sō*, the manner of the so-series ([tsujimura-2014] (24)). -/
+def soo : DemonstrativePronoun :=
+  { form := "sō", script := some "そう", ontology := {.manner}, deixis := sore.deixis }
+
+/-- ああ *ā*, the manner of the a-series ([tsujimura-2014] (24)). -/
+def aa : DemonstrativePronoun :=
+  { form := "ā", script := some "ああ", ontology := {.manner}, deixis := are.deixis }
 
 /-- The demonstrative pronouns. -/
-def demonstratives : List DemonstrativePronoun := [kore, sore, are]
+def demonstratives : List DemonstrativePronoun := [kore, sore, are, koko, soko, asoko, koo, soo, aa]
 
 end Pronouns
 

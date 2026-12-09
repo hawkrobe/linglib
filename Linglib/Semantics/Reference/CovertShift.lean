@@ -192,11 +192,11 @@ private theorem quantifier_unit (τ : CovertShift) :
 
 /-- A demonstrative lexicalizes no covert shift: where no referent has the indexed one in its
 vicinity, it denotes nothing and each shift does. -/
-theorem not_lexicalizes_demonstrative (dem : DemonstrativeDeterminer) (τ : CovertShift) :
+theorem not_lexicalizes_demonstrative (dem : DemonstrativePronoun) (τ : CovertShift) :
     ¬ (demonstrative dem).Lexicalizes τ := fun h ↦ by
   obtain ⟨x, hx, -⟩ := (congrFun (congrFun (congrFun (h Unit Unit _ 0 ∅) fun _ ↦ ()) ())
     Set.univ).mpr (quantifier_unit τ)
-  simpa using (DemonstrativeDeterminer.mem_denote.1 hx).1
+  simpa using (DemonstrativePronoun.mem_denote.1 hx).1
 
 /-- A possessive lexicalizes no covert shift: under the empty possession relation it denotes
 nothing and each shift does. -/

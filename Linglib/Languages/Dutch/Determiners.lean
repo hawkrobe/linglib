@@ -95,12 +95,12 @@ grammar argues that it is a quantifier rather than an article. -/
 def geen : QuantificationalDeterminer := { form := "geen", selectsMass := true }
 
 /-- The proximate demonstrative is *deze* ~ *dit*. -/
-def deze : DemonstrativeDeterminer :=
-  { form := plural .proximate, deixis := some ⟨.speaker, .plus⟩ }
+def deze : DemonstrativePronoun :=
+  { form := plural .proximate, ontology := {.determiner}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The distal demonstrative is *die* ~ *dat*. -/
-def die : DemonstrativeDeterminer :=
-  { form := plural .distal, deixis := some ⟨.speaker, .minus⟩ }
+def die : DemonstrativePronoun :=
+  { form := plural .distal, ontology := {.determiner}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The inventory lists the two articles, *geen* and the two demonstratives. -/
 def inventory : Determiner.Inventory :=

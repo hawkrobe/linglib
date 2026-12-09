@@ -40,7 +40,7 @@ pronoun binding it, as Hanink proposes, is composition above the description,
 noun with the weak article differ in form and not in meaning, as do a demonstrative and the strong
 article, so each pair is one definite here; which forms a language has is a fact about its
 determiner inventory. Indefinites do not denote a partial individual and are not descriptions. A
-demonstrative's deictic content belongs to the determiner (`DemonstrativeDeterminer.denote`).
+demonstrative's deictic content belongs to the demonstrative and not to its description.
 
 ## References
 

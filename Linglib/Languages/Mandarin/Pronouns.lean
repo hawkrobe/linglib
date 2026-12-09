@@ -20,25 +20,25 @@ of Haspelmath's table.
 namespace Mandarin.Pronouns
 
 /-- 谁 *shéi* 'who, someone'. -/
-def shei : ProForm := { form := "shéi", script := some "谁", ontology := .person }
+def shei : ProForm := { form := "shéi", script := some "谁", ontology := {.person} }
 
 /-- 什么 *shénme* 'what, something'. -/
-def shenme : ProForm := { form := "shénme", script := some "什么", ontology := .thing }
+def shenme : ProForm := { form := "shénme", script := some "什么", ontology := {.thing} }
 
 /-- *nǎr* 'where, somewhere'. -/
-def nar : ProForm := { form := "nǎr", ontology := .place }
+def nar : ProForm := { form := "nǎr", ontology := {.place} }
 
 /-- *shénme dìfang* 'what place'. -/
-def shenmeDifang : ProForm := { form := "shénme dìfang", ontology := .place }
+def shenmeDifang : ProForm := { form := "shénme dìfang", ontology := {.place} }
 
 /-- *shénme shíhou* 'what time'. -/
-def shenmeShihou : ProForm := { form := "shénme shíhou", ontology := .time }
+def shenmeShihou : ProForm := { form := "shénme shíhou", ontology := {.time} }
 
 /-- *zěnme* 'how, somehow'. -/
-def zenme : ProForm := { form := "zěnme", ontology := .manner }
+def zenme : ProForm := { form := "zěnme", ontology := {.manner} }
 
 /-- *něi* 'which, some'. -/
-def nei : ProForm := { form := "něi", ontology := .determiner }
+def nei : ProForm := { form := "něi", ontology := {.determiner} }
 
 /-- The quexistentials. -/
 def quexistentials : Finset ProForm :=

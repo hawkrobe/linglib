@@ -14,8 +14,8 @@ public import Studies.Cysouw2003
 public import Linglib.Semantics.Plurality.FeatureAction
 public import Linglib.Syntax.Category.Pronoun.Basic
 public import Linglib.Languages.Tamil.Pronouns
-public import Linglib.Languages.English.Determiners
-public import Linglib.Semantics.Reference.Determiner
+public import Linglib.Languages.English.Pronouns
+public import Linglib.Semantics.Reference.Demonstrative
 
 /-!
 # Harbour (2016): Impossible Persons
@@ -337,19 +337,19 @@ person specification to the vicinity of the referents it denotes ((16), p. 180),
 denotes the vicinity of the first person's referents. -/
 
 theorem participantSets_this :
-    English.Determiners.this.participantSets = Person.first.participantSets := by
+    English.Pronouns.this_.participantSets = Person.first.participantSets := by
   decide
 
 theorem participantSets_that :
-    English.Determiners.that.participantSets = Person.first.participantSetsᶜ := by
+    English.Pronouns.that_.participantSets = Person.first.participantSetsᶜ := by
   decide
 
 -- p. 171
 theorem english_demonstratives_author_bipartition :
-    English.Determiners.that.participantSets = English.Determiners.this.participantSetsᶜ ∧
+    English.Pronouns.that_.participantSets = English.Pronouns.this_.participantSetsᶜ ∧
       ∀ s t, bundle {.speaker} s = bundle {.speaker} t ↔
-        (s ∈ English.Determiners.this.participantSets ↔
-          t ∈ English.Determiners.this.participantSets) := by
+        (s ∈ English.Pronouns.this_.participantSets ↔
+          t ∈ English.Pronouns.this_.participantSets) := by
   rw [participantSets_that, participantSets_this]
   refine ⟨rfl, fun s t ↦ ?_⟩
   rw [bundle_eq_bundle_iff]; revert s t; decide
@@ -357,8 +357,8 @@ theorem english_demonstratives_author_bipartition :
 -- (16), p. 180
 theorem preimage_participants_this {W E P T : Type*} [PartialOrder E]
     (c : SpeechAct.Context W E P T) :
-    c.participants ⁻¹' English.Determiners.this.participantSets = Person.dom c (some .first) := by
-  rw [show English.Determiners.this.participantSets =
+    c.participants ⁻¹' English.Pronouns.this_.participantSets = Person.dom c (some .first) := by
+  rw [show English.Pronouns.this_.participantSets =
     (⟨.speaker, .plus⟩ : Person.ValuedFeature).participantSets from rfl,
     Person.ValuedFeature.preimage_participants_plus]
   ext x; simp
@@ -380,8 +380,8 @@ def near : SetRel (Finset (Fin 2)) (Finset (Fin 2)) := Set.univ
 def g₀ : ℕ → Finset (Fin 2) := fun _ ↦ ∅
 
 /-- *this* with a trivial restrictor denotes the indexed referent, which is in its vicinity. -/
-example : ∅ ∈ English.Determiners.this.denote (fun _ _ ↦ Set.univ) 0 (ctx.near near) g₀ () := by
-  refine DemonstrativeDeterminer.mem_denote.2 ⟨?_, ?_⟩
+example : ∅ ∈ English.Pronouns.this_.denote (fun _ _ ↦ Set.univ) 0 (ctx.near near) g₀ () := by
+  refine DemonstrativePronoun.mem_denote.2 ⟨?_, ?_⟩
   · rw [SpeechAct.Context.image_near]
     exact ⟨{0}, by simp [participantSets_this,
       Person.participants_mem_participantSets_first, ctx], trivial⟩
@@ -389,7 +389,7 @@ example : ∅ ∈ English.Determiners.this.denote (fun _ _ ↦ Set.univ) 0 (ctx.
       ⟨⟨trivial, rfl⟩, fun _ hx ↦ hx.2⟩
 
 /-- With no vicinities, even a demonstrative without a deictic contrast denotes nothing. -/
-example (dem : DemonstrativeDeterminer) :
+example (dem : DemonstrativePronoun) :
     ¬ (dem.denote (fun _ _ ↦ Set.univ) 0 (ctx.near ∅) g₀ ()).Dom := by
   rintro ⟨hv, -⟩
   rw [SpeechAct.Context.image_near] at hv
@@ -398,8 +398,8 @@ example (dem : DemonstrativeDeterminer) :
 
 /-- When a referent lies both in the speaker's vicinity and in the addressee's, *this* and *that*
 both hold of it, so the two cells' vicinities need not partition the space. -/
-example : g₀ 0 ∈ (ctx.near near).image English.Determiners.this.participantSets ∧
-    g₀ 0 ∈ (ctx.near near).image English.Determiners.that.participantSets := by
+example : g₀ 0 ∈ (ctx.near near).image English.Pronouns.this_.participantSets ∧
+    g₀ 0 ∈ (ctx.near near).image English.Pronouns.that_.participantSets := by
   simp only [SpeechAct.Context.image_near]
   refine ⟨⟨{0}, ?_, trivial⟩, ⟨{1}, ?_, trivial⟩⟩
   · simp [participantSets_this, Person.participants_mem_participantSets_first, ctx]
