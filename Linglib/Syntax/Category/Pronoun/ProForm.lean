@@ -20,12 +20,12 @@ correlatives, with a row for each general term and a column for each pronominal 
 [haspelmath-1997].
 
 This file defines the ontological categories and the proform with its category. The function is
-given by the kind of the proform, interrogative or indefinite, each defined in its own file, and
-a proform of neither kind is an indeterminate, such as Japanese *dare*, whose particle or clause
-gives it its function. A place proform may distinguish a direction, as Hungarian *hol* 'where',
-*hova* 'whither' and *honnan* 'whence' do. Proforms cut across the word classes [diessel-2003],
-and the category of a proform gives it a word class by default: a pronoun, a determiner or an
-adverb.
+given by the kind of the proform, interrogative, indefinite or demonstrative, each defined in its
+own file, and a proform of no kind is an indeterminate, such as Japanese *dare*, whose particle or
+clause gives it its function. A place proform may distinguish a direction, as Hungarian *hol*
+'where', *hova* 'whither' and *honnan* 'whence' do. Proforms cut across the word classes
+[diessel-2003], and the category of a proform gives it a word class by default: a pronoun, a
+determiner or an adverb.
 
 ## Main definitions
 
@@ -40,18 +40,15 @@ source and route, rather than further categories, so that a directional proform 
 case are classified alike. The direction is optional, and a place proform whose entry records
 none has no direction.
 
+A form that is pronominal in one use and adnominal in another, as *this* is [bhat-2004], has a
+record for each, since a proform records one word class.
+
 ## TODO
 
-* Demonstratives have general terms too, as *here*, *then* and *thus* show, but a demonstrative
-  pronoun records its deixis and no category, and demonstrative determiners have a type of their
-  own. The demonstrative columns of a table of correlatives, such as Japanese *koko* 'here' beside
-  *doko* 'where', are not stated.
 * A proform used as a determiner has no general term of its own, the noun it occurs with
   supplying one [bhat-2004]. The determiner category stays because it is a row of Haspelmath's
   series tables.
-* A form such as *this* is pronominal in one use and adnominal in another [bhat-2004], and a
-  proform records one word class. The word class of an amount proform also differs across
-  languages; the default is a pronoun's.
+* The word class of an amount proform differs across languages; the default is a pronoun's.
 
 ## References
 

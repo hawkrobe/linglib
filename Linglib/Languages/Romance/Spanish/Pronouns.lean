@@ -2,7 +2,6 @@ module
 
 public import Linglib.Syntax.Category.Pronoun.Personal
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
-public import Linglib.Languages.Romance.Spanish.Determiners
 
 /-!
 # Spanish pronouns
@@ -118,19 +117,19 @@ def personal : Finset PersonalPronoun :=
 /-- *éste* 'this one', near to or associated with the speaker ([butt-benjamin-2019] §7.4.1). -/
 def este : DemonstrativePronoun :=
   { form := "éste", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.este.deixis }
+    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *ése* 'that one', at any distance from the speaker, so that it can replace *aquél*
 ([butt-benjamin-2019] §7.4.1). -/
 def ese : DemonstrativePronoun :=
   { form := "ése", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.ese.deixis }
+    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- *aquél* 'that one over there', not used for things close to the hearer or the speaker
 ([butt-benjamin-2019] §7.4.1). -/
 def aquel : DemonstrativePronoun :=
   { form := "aquél", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.aquel.deixis }
+    ontology := .determiner, cat := .PRON, deixis := some ⟨.participant, .minus⟩ }
 
 /-- The demonstrative pronouns, masculine singular. -/
 def demonstratives : List DemonstrativePronoun := [este, ese, aquel]

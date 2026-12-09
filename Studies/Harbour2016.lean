@@ -381,7 +381,7 @@ def g₀ : ℕ → Finset (Fin 2) := fun _ ↦ ∅
 
 /-- *this* with a trivial restrictor denotes the indexed referent, which is in its vicinity. -/
 example : ∅ ∈ English.Determiners.this.denote (fun _ _ ↦ Set.univ) 0 (ctx.near near) g₀ () := by
-  refine DemonstrativeDeterminer.mem_denote.2 ⟨?_, ?_⟩
+  refine DemonstrativePronoun.mem_denote.2 ⟨?_, ?_⟩
   · rw [SpeechAct.Context.image_near]
     exact ⟨{0}, by simp [participantSets_this,
       Person.participants_mem_participantSets_first, ctx], trivial⟩
@@ -389,7 +389,7 @@ example : ∅ ∈ English.Determiners.this.denote (fun _ _ ↦ Set.univ) 0 (ctx.
       ⟨⟨trivial, rfl⟩, fun _ hx ↦ hx.2⟩
 
 /-- With no vicinities, even a demonstrative without a deictic contrast denotes nothing. -/
-example (dem : DemonstrativeDeterminer) :
+example (dem : DemonstrativePronoun) :
     ¬ (dem.denote (fun _ _ ↦ Set.univ) 0 (ctx.near ∅) g₀ ()).Dom := by
   rintro ⟨hv, -⟩
   rw [SpeechAct.Context.image_near] at hv

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Image
 public import Linglib.Semantics.Reference.Definiteness
-public import Linglib.Syntax.Feature.Person.Valued
+public import Linglib.Syntax.Category.Pronoun.Demonstrative
 public import Linglib.Syntax.Feature.Number.Basic
 public import Linglib.Semantics.Quantifier.Symbol
 
@@ -21,16 +21,16 @@ an inventory is a list of them.
 The records hold what a descriptive grammar states of a form. An article records the degrees of
 definiteness it marks, the number it selects and the uses of a definite description it expones,
 among the anaphoric use, the two situational uses and the two bridging uses that Hawkins
-distinguishes. A demonstrative records the person feature value of the referents in whose
-vicinity it locates its referent, [+speaker] for English *this*. A quantificational determiner
-records the number it selects, whether it takes mass
-nouns and the determiner symbols that name its readings.
+distinguishes. A demonstrative is a demonstrative pronoun of the determiner word class, a proform
+whose deictic content is the person feature value of the referents in whose vicinity it locates
+its referent, [+speaker] for English *this*. A quantificational determiner records the number it
+selects, whether it takes mass nouns and the determiner symbols that name its readings.
 
 ## Main definitions
 
 * `Determiner`: the base record, a surface form.
-* `Article`, `DemonstrativeDeterminer`, `QuantificationalDeterminer`, `PossessiveDeterminer`: the
-  four kinds of determiner.
+* `Article`, `QuantificationalDeterminer`, `PossessiveDeterminer`: the kinds of determiner other
+  than the demonstrative, which is a `DemonstrativePronoun`.
 * `Determiner.Entry`: a determiner of one of the four kinds, with `Determiner.Entry.kind` and
   `Determiner.Entry.Selects`.
 * `Determiner.Inventory`: the determiners of a language.
@@ -44,6 +44,13 @@ defined in a file that imports this one.
 
 An inventory is a type synonym of `List Determiner.Entry` and not an abbreviation, so that its
 operations resolve by dot notation; its membership is the list's.
+
+## TODO
+
+* Interrogative and indefinite determiners, *which* and the *some* of *some book*, are proforms of
+  the determiner word class as demonstratives are, but an entry has no kind for them. English
+  *some* is a quantificational determiner here and the determiner of an indefinite series in the
+  language's series table.
 
 ## References
 
@@ -91,13 +98,6 @@ structure Article extends Determiner where
   numberRestriction : Option Number := none
   deriving DecidableEq
 
-/-- A demonstrative determiner carries its deictic content, the person feature value of the
-referents in whose vicinity it locates its referent. -/
-structure DemonstrativeDeterminer extends Determiner where
-  /-- The deictic content, none for a form that enters no deictic contrast. -/
-  deixis : Option Person.ValuedFeature
-  deriving DecidableEq
-
 /-- A quantificational determiner records its readings, the determiner symbols whose
 denotations it may have, and what its denotation leaves open, the grammatical number it selects
 and whether it selects mass nouns, since synonymous determiners such as *every* and *all* differ
@@ -123,7 +123,7 @@ namespace Determiner
 /-- An entry is a determiner of one of the four kinds. -/
 inductive Entry where
   | article (a : Article)
-  | demonstrative (d : DemonstrativeDeterminer)
+  | demonstrative (d : DemonstrativePronoun)
   | quantifier (q : QuantificationalDeterminer)
   | possessive (p : PossessiveDeterminer)
   deriving DecidableEq

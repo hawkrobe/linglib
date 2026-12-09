@@ -165,11 +165,11 @@ where the term with its participant sets as anchors and that class locates the i
 Harbour's semantics with the vicinity of an anchor taken as NEAR its atom, and graded where the
 term carries a measure. -/
 theorem mem_denote_near_iff {E W : Type} (V : Vectors E D) (k : Option DistanceClass)
-    (dem : DemonstrativeDeterminer) {R : (ℕ → E) → W → Set E} {d : ℕ} {g : ℕ → E} {s : W}
+    (dem : DemonstrativePronoun) {R : (ℕ → E) → W → Set E} {d : ℕ} {g : ℕ → E} {s : W}
     {x : E} :
     x ∈ dem.denote R d (V.near k) g s ↔
       (⟨dem.participantSets, k⟩ : DeicticTerm).Locates V (g d) ∧ x ∈ Definite.anaphoric R d g s :=
-  DemonstrativeDeterminer.mem_denote
+  DemonstrativePronoun.mem_denote
 
 /-! ### The paradigms -/
 
@@ -256,7 +256,7 @@ theorem mem_denote_ese_of_mem_denote_aquel {E W : Type} (N : SetRel (Finset Role
     {R : (ℕ → E) → W → Set E} {d : ℕ} {g : ℕ → E} {s : W} {x : E}
     (h : x ∈ Spanish.Determiners.aquel.denote R d N g s) :
     x ∈ Spanish.Determiners.ese.denote R d N g s := by
-  rw [DemonstrativeDeterminer.mem_denote] at h ⊢
+  rw [DemonstrativePronoun.mem_denote] at h ⊢
   exact ⟨SetRel.image_mono (Finset.coe_subset.2 (by decide)) h.1, h.2⟩
 
 /-- *ese* near the hearer. -/

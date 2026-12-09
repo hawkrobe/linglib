@@ -2,7 +2,6 @@ module
 
 public import Linglib.Syntax.Category.Pronoun.Interrogative
 public import Linglib.Syntax.Category.Pronoun.Demonstrative
-public import Linglib.Languages.Slavic.Russian.Determiners
 
 /-!
 # Russian pronouns
@@ -51,12 +50,12 @@ def interrogatives : Finset InterrogativePronoun := {kto, čto, gde, kogda, kak,
 /-- *ètot* (этот) 'this' refers to something close to hand ([wade-2020] §126). -/
 def ètot : DemonstrativePronoun :=
   { form := "ètot", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.ètot.deixis }
+    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *tot* (тот) 'that' refers to something further removed ([wade-2020] §126). -/
 def tot : DemonstrativePronoun :=
   { form := "tot", person := some .third, number := some .singular, gender := some .Masc,
-    deixis := Determiners.tot.deixis }
+    ontology := .determiner, cat := .PRON, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The demonstrative pronouns, masculine singular. -/
 def demonstratives : List DemonstrativePronoun := [ètot, tot]

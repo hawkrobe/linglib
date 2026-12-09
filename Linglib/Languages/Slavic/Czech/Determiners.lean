@@ -36,7 +36,7 @@ Two of them are polarity sensitive, the concord item
 namespace Czech.Determiners
 
 /-- *ten* 'that, the' is the distance-neutral demonstrative. -/
-def ten : DemonstrativeDeterminer := { form := "ten", deixis := none }
+def ten : DemonstrativePronoun := { form := "ten", ontology := .determiner, deixis := none }
 
 /-- *Každý* 'every', read as `every`, with a singular noun. -/
 def kazdy : QuantificationalDeterminer :=

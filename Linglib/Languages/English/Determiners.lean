@@ -2,6 +2,7 @@ module
 
 public import Linglib.Semantics.Quantifier.Determiner
 public import Linglib.Languages.English.Phonology
+public import Linglib.Languages.English.Pronouns
 
 /-!
 # English determiners
@@ -145,16 +146,20 @@ example : [[smallCapitalI, d, i, schwa, t], [wedge, ŋ, k, l], [j, u, n, smallCa
   decide
 
 /-- *This* is the singular proximal demonstrative. -/
-def this : DemonstrativeDeterminer := { form := "this", deixis := some ⟨.speaker, .plus⟩ }
+def this : DemonstrativePronoun :=
+  { form := "this", ontology := .determiner, deixis := Pronouns.this_.deixis }
 
 /-- *That* is the singular distal demonstrative. -/
-def that : DemonstrativeDeterminer := { form := "that", deixis := some ⟨.speaker, .minus⟩ }
+def that : DemonstrativePronoun :=
+  { form := "that", ontology := .determiner, deixis := Pronouns.that_.deixis }
 
 /-- *These* is the plural proximal demonstrative. -/
-def these : DemonstrativeDeterminer := { form := "these", deixis := some ⟨.speaker, .plus⟩ }
+def these : DemonstrativePronoun :=
+  { form := "these", ontology := .determiner, deixis := Pronouns.these.deixis }
 
 /-- *Those* is the plural distal demonstrative. -/
-def those : DemonstrativeDeterminer := { form := "those", deixis := some ⟨.speaker, .minus⟩ }
+def those : DemonstrativePronoun :=
+  { form := "those", ontology := .determiner, deixis := Pronouns.those.deixis }
 
 /-- *My* is the first-person possessive determiner. -/
 def my : PossessiveDeterminer := { form := "my" }
@@ -172,7 +177,7 @@ def allQuantifiers : List QuantificationalDeterminer :=
 def allArticles : List Article := [the, a]
 
 /-- The demonstratives. -/
-def allDemonstratives : List DemonstrativeDeterminer := [this, that, these, those]
+def allDemonstratives : List DemonstrativePronoun := [this, that, these, those]
 
 /-- The possessive determiners. -/
 def allPossessives : List PossessiveDeterminer := [my, your]
