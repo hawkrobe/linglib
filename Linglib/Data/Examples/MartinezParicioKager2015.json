@@ -1,0 +1,203 @@
+{
+  "features": [
+    {
+      "key": "syllables",
+      "lean": "syllables",
+      "type": "Length",
+      "doc": "The number of syllables of the word.",
+      "levels": [
+        {
+          "name": "five",
+          "label": "5",
+          "doc": "5 syllables"
+        },
+        {
+          "name": "six",
+          "label": "6",
+          "doc": "6 syllables"
+        },
+        {
+          "name": "seven",
+          "label": "7",
+          "doc": "7 syllables"
+        },
+        {
+          "name": "eight",
+          "label": "8",
+          "doc": "8 syllables"
+        }
+      ]
+    },
+    {
+      "key": "stress",
+      "lean": "stress",
+      "type": "Position",
+      "multiple": true,
+      "doc": "The stressed syllables of the word, primary or secondary, counted from its left edge.",
+      "levels": [
+        {
+          "name": "first",
+          "label": "1",
+          "doc": "the first syllable"
+        },
+        {
+          "name": "second",
+          "label": "2",
+          "doc": "the second syllable"
+        },
+        {
+          "name": "third",
+          "label": "3",
+          "doc": "the third syllable"
+        },
+        {
+          "name": "fourth",
+          "label": "4",
+          "doc": "the fourth syllable"
+        },
+        {
+          "name": "fifth",
+          "label": "5",
+          "doc": "the fifth syllable"
+        },
+        {
+          "name": "sixth",
+          "label": "6",
+          "doc": "the sixth syllable"
+        },
+        {
+          "name": "seventh",
+          "label": "7",
+          "doc": "the seventh syllable"
+        }
+      ]
+    }
+  ],
+  "index": {
+    "type": "Example",
+    "doc": "The words of the paper's first example, three of each language by the number of syllables modulo three."
+  },
+  "examples": [
+    {
+      "id": "martinezpariciokager2015_1a_3n",
+      "source": {"bibkey": "martinez-paricio-kager-2015", "paperLabel": "(1a)"},
+      "language": "cayu1262",
+      "primaryText": "ˌpo.po.he.ˈce.βa.ka",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "inside of cow",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["syllables", "6"],
+        ["stress", "1"],
+        ["stress", "4"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "martinezpariciokager2015_1a_3n1",
+      "source": {"bibkey": "martinez-paricio-kager-2015", "paperLabel": "(1a)"},
+      "language": "cayu1262",
+      "primaryText": "ma.ˌra.ha.ha.ˈe.i.ki",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "their blankets",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["syllables", "7"],
+        ["stress", "2"],
+        ["stress", "5"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "martinezpariciokager2015_1a_3n2",
+      "source": {"bibkey": "martinez-paricio-kager-2015", "paperLabel": "(1a)"},
+      "language": "cayu1262",
+      "primaryText": "i.ki.ˌta.pa.re.ˈre.pe.ha",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "the water is clean",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["syllables", "8"],
+        ["stress", "3"],
+        ["stress", "6"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "martinezpariciokager2015_1b_3n",
+      "source": {"bibkey": "martinez-paricio-kager-2015", "paperLabel": "(1b)"},
+      "language": "chug1254",
+      "primaryText": "a.ˈku.tar.tu.ˈnir.tuq",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "he stopped eating akutaq",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["syllables", "6"],
+        ["stress", "2"],
+        ["stress", "5"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "martinezpariciokager2015_1b_3n1",
+      "source": {"bibkey": "martinez-paricio-kager-2015", "paperLabel": "(1b)"},
+      "language": "chug1254",
+      "primaryText": "ma.ˈŋar.su.qu.ˈta.qu.ˈni",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "if he (REFL) is going to hunt porpoise",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["syllables", "7"],
+        ["stress", "2"],
+        ["stress", "5"],
+        ["stress", "7"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "martinezpariciokager2015_1b_3n2",
+      "source": {"bibkey": "martinez-paricio-kager-2015", "paperLabel": "(1b)"},
+      "language": "chug1254",
+      "primaryText": "ta.ˈqa.ma.lu.ˈni",
+      "discourseSegments": [],
+      "glossedTokens": [],
+      "translation": "apparently getting done",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "paperFeatures": [
+        ["syllables", "5"],
+        ["stress", "2"],
+        ["stress", "5"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}

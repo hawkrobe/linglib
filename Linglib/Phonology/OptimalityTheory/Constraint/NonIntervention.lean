@@ -69,6 +69,29 @@ theorem intervened_le_countP : intervened locus sep e l ≤ l.countP fun x ↦ l
   · exact h
   · simpa [intervened] using h
 
+variable {locus sep e l} in
+/-- A non-intervention constraint sees a list only through which of its members are loci and
+which are separators. -/
+theorem intervened_congr {β : Type*} {locus' sep' : β → Prop} [DecidablePred locus']
+    [DecidablePred sep'] {l' : List β}
+    (h : List.Forall₂ (fun x y ↦ (locus x ↔ locus' y) ∧ (sep x ↔ sep' y)) l l') :
+    intervened locus sep e l = intervened locus' sep' e l' := by
+  have count {m : List α} {m' : List β}
+      (h : List.Forall₂ (fun x y ↦ (locus x ↔ locus' y) ∧ (sep x ↔ sep' y)) m m') :
+      (m.countP fun x ↦ locus x) = m'.countP fun y ↦ locus' y := by
+    induction h with
+    | nil => rfl
+    | cons hxy _ ih => simp [List.countP_cons, hxy.1, ih]
+  have key {m : List α} {m' : List β}
+      (h : List.Forall₂ (fun x y ↦ (locus x ↔ locus' y) ∧ (sep x ↔ sep' y)) m m') :
+      intervened locus sep .left m = intervened locus' sep' .left m' := by
+    induction h with
+    | nil => rfl
+    | cons hxy h ih => simp [intervened_left_cons, hxy.2, count h, ih]
+  cases e
+  · exact key h
+  · simpa [intervened] using key (List.rel_reverse h)
+
 variable {sep l} in
 theorem intervened_eq_zero (h : ∀ x ∈ l, ¬sep x) : intervened locus sep e l = 0 := by
   have : (e.orient l).dropWhile (fun x ↦ !decide (sep x)) = [] :=

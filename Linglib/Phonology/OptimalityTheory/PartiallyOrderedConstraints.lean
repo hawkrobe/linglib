@@ -6,6 +6,7 @@ public import Linglib.Phonology.OptimalityTheory.Typology
 public import Linglib.Core.GroupTheory.Perm.MinOn
 public import Linglib.Core.Probability.UniformOn
 public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Group.PiLex
 public import Mathlib.MeasureTheory.Measure.Real
 public import Mathlib.Order.Preorder.Finite
 
@@ -457,6 +458,41 @@ theorem picksAt_stratified_of_dominates
     exact lt_of_le_of_ne (not_lt.1 fun hlt ↦ hl.ne' (h_tie l hlt)) fun hk ↦
       (h_le l hk.symm).not_gt hl
 
+omit [Fintype ι] [DecidableEq ι] in
+/-- The marks of a candidate arranged by stratum: the `k`th component keeps the violations of the
+constraints of stratum `k`. Components are compared in the product order and the strata
+lexicographically, so marks add and the comparison is preserved by adding marks. -/
+def stratalMarks (stratumOf : ι → Fin s) : (ι → ℕ) →+ Lex (Fin s → ι → ℕ) where
+  toFun m := toLex fun k c ↦ if stratumOf c = k then m c else 0
+  map_zero' := congrArg toLex (funext₂ fun _ _ ↦ ite_self 0)
+  map_add' m m' := congrArg toLex (funext₂ fun k c ↦ by
+    by_cases h : stratumOf c = k <;> simp [h])
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Marks are stratally smaller when the two tie on every stratum before one on which the first
+has no more violations of any constraint and fewer of some. -/
+theorem stratalMarks_lt_stratalMarks_iff {m m' : ι → ℕ} :
+    stratalMarks stratumOf m < stratalMarks stratumOf m' ↔ ∃ k : Fin s,
+      (∀ c, stratumOf c < k → m c = m' c) ∧ (∀ c, stratumOf c = k → m c ≤ m' c) ∧
+        ∃ c, stratumOf c = k ∧ m c < m' c := by
+  change (∃ k : Fin s, (∀ j < k, (fun c ↦ if stratumOf c = j then m c else 0) =
+      fun c ↦ if stratumOf c = j then m' c else 0) ∧
+    (fun c ↦ if stratumOf c = k then m c else 0) <
+      fun c ↦ if stratumOf c = k then m' c else 0) ↔ _
+  refine exists_congr fun k ↦ and_congr ⟨fun h c hc ↦ ?_, fun h j hj ↦ ?_⟩ ?_
+  · simpa using congrFun (h _ hc) c
+  · funext c
+    by_cases hcj : stratumOf c = j
+    · simp [hcj, h c (hcj ▸ hj)]
+    · simp [hcj]
+  · rw [Pi.lt_def]
+    refine and_congr ⟨fun h c hc ↦ by simpa [hc] using h c, fun h c ↦ ?_⟩
+      (exists_congr fun c ↦ ?_)
+    · by_cases hc : stratumOf c = k
+      · simpa [hc] using h c hc
+      · simp [hc]
+    · by_cases hc : stratumOf c = k <;> simp [hc]
+
 /-- Stratal domination as a computation, for checking a tableau by evaluation. Among the `fuel`
 strata from the `i`th on, at the first on which the candidates `c` and `d` differ on a constraint
 of the list `cons`, `c` has no more violations than `d` of any of its constraints. -/
@@ -492,17 +528,14 @@ theorem Tableau.exists_of_dominatesFrom {C : Type*} {T : Tableau C ι} {cons : L
       refine ⟨⟨i, by omega⟩, fun y hy ↦ htie y hy, fun y hy ↦ hle y (congrArg Fin.val hy),
         x, Fin.ext hx.1, lt_of_le_of_ne (hle x hx.1) hx.2⟩
 
-omit [Fintype ι] [DecidableEq Output] [DecidableEq ι] in
-/-- Under a stratified grammar a candidate is picked if the computation of stratal domination
-succeeds against each rival, on a list of all the constraints. -/
-theorem picksAt_stratified_of_dominatesFrom {cons : List ι}
-    (hσ : σ.IsLinearExtension (stratified stratumOf inner)) (ho : o ∈ S.gen i)
-    (hcons : ∀ x, x ∈ cons)
-    (h : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i).dominatesFrom stratumOf cons o o' 0 s = true) :
-    S.PicksAt σ i o :=
-  picksAt_stratified_of_dominates hσ ho fun o' ho' hne ↦
-    Tableau.exists_of_dominatesFrom hcons (Nat.zero_add s).le
-      (fun _ hx ↦ absurd hx (Nat.not_lt_zero _)) (h o' ho' hne)
+omit [Fintype ι] [DecidableEq ι] in
+/-- The computation of stratal domination is sound: where it succeeds on a list of all the
+constraints, the marks of the first candidate are stratally smaller. -/
+theorem Tableau.stratalMarks_lt_of_dominatesFrom {C : Type*} {T : Tableau C ι} {cons : List ι}
+    {c d : C} (hcons : ∀ x, x ∈ cons) (h : T.dominatesFrom stratumOf cons c d 0 s = true) :
+    stratalMarks stratumOf (T c) < stratalMarks stratumOf (T d) :=
+  stratalMarks_lt_stratalMarks_iff.2 <| Tableau.exists_of_dominatesFrom hcons (Nat.zero_add s).le
+    (fun _ hx ↦ absurd hx (Nat.not_lt_zero _)) h
 
 omit [DecidableEq Output] in
 /-- A candidate that dominates every rival at the deciding stratum wins with probability one. -/

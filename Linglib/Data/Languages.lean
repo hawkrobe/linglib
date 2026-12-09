@@ -222,6 +222,9 @@ def cashiboCacataibo : Glottocode := "cash1251"
 /-- Català Occidental, `cata1290`, a dialect. -/
 def catalàOccidental : Glottocode := "cata1290"
 
+/-- Cayubaba, `cayu1262` (ISO 639-3 `cyb`). -/
+def cayubaba : Glottocode := "cayu1262"
+
 /-- Cebuano, `cebu1242` (ISO 639-3 `ceb`). -/
 def cebuano : Glottocode := "cebu1242"
 
@@ -290,6 +293,9 @@ def chol : Glottocode := "chol1282"
 
 /-- Chrau, `chra1242` (ISO 639-3 `crw`). -/
 def chrau : Glottocode := "chra1242"
+
+/-- Chugach, `chug1254`, a dialect. -/
+def chugach : Glottocode := "chug1254"
 
 /-- Chuj, `chuj1250` (ISO 639-3 `cac`). -/
 def chuj : Glottocode := "chuj1250"
