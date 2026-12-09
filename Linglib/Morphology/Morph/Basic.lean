@@ -295,7 +295,7 @@ def wordsAt (l : Attachment) (ms : List Morph) : List (List Morph) :=
 /-- Words at a tighter attachment nest in the words at a looser one. -/
 theorem flatMap_wordsAt (h : l ≤ l') (ms : List Morph) :
     (wordsAt l' ms).flatMap (wordsAt l) = wordsAt l ms :=
-  List.flatMap_splitBy_splitBy (fun _ _ hj ↦ decide_eq_true ((of_decide_eq_true hj).mono h)) ms
+  List.flatMap_splitBy_splitBy_of_imp (fun _ _ hj ↦ decide_eq_true ((of_decide_eq_true hj).mono h)) ms
 
 /-- A host with morphs bound before it on one side and after or inside it on the other, none
 more loosely than `l`, is one word at `l`. -/
