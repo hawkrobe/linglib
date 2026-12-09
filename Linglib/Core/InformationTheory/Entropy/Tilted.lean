@@ -102,7 +102,6 @@ theorem toReal_klDiv_count_tilted_add_measureEntropy :
     (klDiv q (Measure.count.tilted f)).toReal + Hm[q] =
       log (∑ s, exp (f s)) - ∫ s, f s ∂q := by
   have := nonempty_of_isProbabilityMeasure q
-  have : IsProbabilityMeasure (Measure.count.tilted f) := isProbabilityMeasure_tilted .of_finite
   rw [toReal_klDiv_add_measureEntropy (absolutelyContinuous_count_tilted q f),
     integral_fintype .of_finite]
   simp only [count_tilted_real_singleton, log_softmax, smul_eq_mul, mul_sub,
@@ -114,7 +113,6 @@ omit [IsProbabilityMeasure q] in
 `f`. -/
 theorem measureEntropy_count_tilted [Nonempty S] :
     Hm[Measure.count.tilted f] = log (∑ s, exp (f s)) - ∫ s, f s ∂(Measure.count.tilted f) := by
-  have : IsProbabilityMeasure (Measure.count.tilted f) := isProbabilityMeasure_tilted .of_finite
   simpa using toReal_klDiv_count_tilted_add_measureEntropy (Measure.count.tilted f) f
 
 /-- **Gibbs variational principle** on a finite type: the expected value of `f` plus the entropy
@@ -129,7 +127,6 @@ tilted by `f`. -/
 theorem integral_add_measureEntropy_eq_log_sum_exp_iff :
     ∫ s, f s ∂q + Hm[q] = log (∑ s, exp (f s)) ↔ q = Measure.count.tilted f := by
   have := nonempty_of_isProbabilityMeasure q
-  have : IsProbabilityMeasure (Measure.count.tilted f) := isProbabilityMeasure_tilted .of_finite
   have hne := klDiv_ne_top (absolutelyContinuous_count_tilted q f) .of_finite
   rw [← klDiv_eq_zero_iff, ← (ENNReal.toReal_eq_zero_iff _).trans (or_iff_left hne)]
   constructor <;> intro h <;> linarith [toReal_klDiv_count_tilted_add_measureEntropy q f]
@@ -144,19 +141,7 @@ theorem measureEntropy_add_toReal_klDiv_count_tilted
     (h : ∫ s, f s ∂q = ∫ s, f s ∂Measure.count.tilted f) :
     Hm[q] + (klDiv q (Measure.count.tilted f)).toReal = Hm[Measure.count.tilted f] := by
   have := nonempty_of_isProbabilityMeasure q
-  have : IsProbabilityMeasure (uniformOn (Set.univ : Set S)) :=
-    isProbabilityMeasure_uniformOn Set.finite_univ Set.univ_nonempty
-  have : IsProbabilityMeasure (Measure.count.tilted f) := isProbabilityMeasure_tilted .of_finite
-  have hadd := klDiv_eq_klDiv_tilted_add (μ := uniformOn Set.univ) (q := q) (f := f) .of_finite
-    .of_finite .of_finite (by rwa [uniformOn_univ_tilted])
-  rw [uniformOn_univ_tilted] at hadd
-  have hne := klDiv_ne_top (absolutelyContinuous_count_tilted q f) .of_finite
-  have hne' := klDiv_ne_top (absolutelyContinuous_uniformOn_univ (Measure.count.tilted f))
-    .of_finite
-  have hadd' := congrArg ENNReal.toReal hadd
-  rw [ENNReal.toReal_add hne hne'] at hadd'
-  linarith [toReal_klDiv_uniformOn_add_measureEntropy q,
-    toReal_klDiv_uniformOn_add_measureEntropy (Measure.count.tilted f)]
+  linarith [toReal_klDiv_count_tilted_add_measureEntropy q f, measureEntropy_count_tilted f]
 
 /-- If `∫ f ∂q = ∫ f ∂(count.tilted f)`, then `H(q) ≤ H(count.tilted f)`. -/
 theorem measureEntropy_le_measureEntropy_count_tilted

@@ -25,8 +25,8 @@ and by a vanishing one [makes it
 uniform](##ProbabilityTheory.Kernel.tendsto_softmax_mul_real_singleton_nhdsGT_zero) on the available
 points.
 
-A row [is the uniform measure](##ProbabilityTheory.Kernel.softmax_eq_tilted) on the available points
-tilted by the score, and for a real score it [is the counting
+A row [is the counting measure](##ProbabilityTheory.Kernel.softmax_eq_tilted) on the available
+points tilted by the score, and for a real score it [is the counting
 measure](##ProbabilityTheory.Kernel.softmax_coe_eq_count_tilted) tilted by the score, whose atoms
 [are](##ProbabilityTheory.Kernel.softmax_coe_real_singleton) `Real.softmax` of the score.
 -/
@@ -296,44 +296,26 @@ theorem ofWeights_apply_eq_tilted (ν : Measure β) [IsFiniteMeasure ν] [NeZero
     ← measureReal_def, ofWeights_real_singleton _ _ hfin, tilted_real_singleton]
   simp only [hw, ENNReal.toReal_mul, ENNReal.toReal_ofReal, Real.exp_nonneg, ← measureReal_def]
 
-/-- A row of the softmax kernel is the uniform measure on the points of score above `⊥`, tilted by
-the score. -/
+/-- A row of the softmax kernel is the counting measure on the points of score above `⊥`, tilted
+by the score. -/
 theorem softmax_eq_tilted (htop : ∀ u, score w u ≠ ⊤) (h0 : ∃ u, score w u ≠ ⊥) :
     softmax score w =
-      (uniformOn {u | score w u ≠ ⊥}).tilted fun u ↦ (score w u).toReal := by
-  set S : Set β := {u | score w u ≠ ⊥}
-  have := isProbabilityMeasure_uniformOn S.toFinite h0
-  have hw (u : β) : EReal.exp (score w u) ≠ ⊤ := mt EReal.exp_eq_top_iff.mp (htop u)
-  have : IsProbabilityMeasure (softmax score w) := isProbabilityMeasure_softmax h0 htop
-  have he (u : β) : (EReal.exp (score w u)).toReal =
-      S.indicator (fun u ↦ Real.exp (score w u).toReal) u := by
-    by_cases hu : score w u = ⊥
-    · rw [hu, EReal.exp_bot, ENNReal.toReal_zero, Set.indicator_of_notMem (by simpa [S] using hu)]
-    · rw [Set.indicator_of_mem hu, ← EReal.coe_toReal (htop u) hu, EReal.exp_coe,
-        ENNReal.toReal_ofReal (Real.exp_pos _).le, EReal.toReal_coe]
-  have hn : (0 : ℝ) < S.ncard := Nat.cast_pos.2 ((Set.ncard_pos S.toFinite).2 h0)
-  have hZ : 0 < ∑ u, (EReal.exp (score w u)).toReal := by
-    obtain ⟨u, hu⟩ := h0
-    refine (Finset.sum_pos_iff_of_nonneg fun _ _ ↦ ENNReal.toReal_nonneg).2 ⟨u, by simp, ?_⟩
-    rw [he, Set.indicator_of_mem hu]
-    exact Real.exp_pos _
-  refine (eq_tilted_iff _ _ _).2 ⟨(∑ u, (EReal.exp (score w u)).toReal) / S.ncard,
-    by positivity, fun u ↦ ?_⟩
-  rw [softmax, ofWeights_real_singleton _ w hw, uniformOn_real_apply_of_finite S.toFinite, he]
-  by_cases hu : u ∈ S
-  · rw [Set.indicator_of_mem hu, Set.inter_singleton_of_mem hu, Set.ncard_singleton,
-      Nat.cast_one]
-    field_simp
-  · rw [Set.indicator_of_notMem hu, Set.inter_singleton_eq_empty.2 hu]
-    simp
+      (Measure.count.restrict {u | score w u ≠ ⊥}).tilted fun u ↦ (score w u).toReal := by
+  obtain ⟨u₀, hu₀⟩ := h0
+  have : NeZero (Measure.count.restrict {u | score w u ≠ ⊥}) :=
+    ⟨fun h ↦ by simpa [hu₀] using congrArg (· {u₀}) h⟩
+  refine ofWeights_apply_eq_tilted _ fun u ↦ ?_
+  rw [Measure.restrict_apply (measurableSet_singleton u)]
+  by_cases hu : score w u = ⊥
+  · simp [hu]
+  · rw [Set.inter_eq_left.2 (by simpa using hu), Measure.count_singleton, one_mul]
+    conv_lhs => rw [← EReal.coe_toReal (htop u) hu, EReal.exp_coe]
 
 /-- A real-valued score gives each row the counting measure tilted by the score. -/
 theorem softmax_coe_eq_count_tilted [Nonempty β] (f : α → β → ℝ) (w : α) :
-    softmax (fun w u ↦ (f w u : EReal)) w = Measure.count.tilted (f w) := by
-  rw [softmax_eq_tilted (score := fun w u ↦ (f w u : EReal)) (w := w)
-    (fun _ ↦ EReal.coe_ne_top _) ⟨Classical.arbitrary β, EReal.coe_ne_bot _⟩]
-  simp only [ne_eq, EReal.coe_ne_bot, not_false_eq_true, Set.ofPred_true, EReal.toReal_coe]
-  exact uniformOn_univ_tilted
+    softmax (fun w u ↦ (f w u : EReal)) w = Measure.count.tilted (f w) :=
+  ofWeights_apply_eq_tilted Measure.count fun u ↦ by
+    rw [Measure.count_singleton, one_mul, EReal.exp_coe]
 
 /-- A real-valued score gives each row the softmax of the score. -/
 theorem softmax_coe_real_singleton (f : α → β → ℝ) (w : α) (u : β) :
