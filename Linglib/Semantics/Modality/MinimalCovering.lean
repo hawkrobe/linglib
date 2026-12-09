@@ -7,15 +7,15 @@ public import Mathlib.Order.Comparable
 /-!
 # Minimal covering semantics
 
-Modals over a disjunction require its disjuncts to divide up the relevant worlds. For
-[simons-2005] the disjuncts must super cover them, each disjunct meeting them, so possibility
-holds exactly when [each disjunct is possible](##exists_isSuperCover_iff), the Diversity
-inference. Booth's semantics ([booth-2022a], [booth-2022b]) requires a minimal cover instead,
-which holds exactly when [each disjunct contains a covered world that no other
-contains](##isMinCover_iff_inter_sdiff). Possibility then holds exactly when [each disjunct has a
-relevant world to itself](##exists_isMinCover_iff), the Independence inference, and necessity is
-[orthodox necessity together with possibility](##truth_necessity_eq_inter). A minimal cover of a
-nonempty set is [a super cover](##IsMinCover.isSuperCover).
+Modals over a disjunction require its disjuncts to divide up the relevant worlds. A family `C`
+of sets of worlds covers a set `S` when `S ⊆ ⋃₀ C`. For [simons-2005] the disjuncts must super
+cover the relevant worlds, each disjunct also meeting them, so that possibility holds exactly when
+each disjunct is possible, the Diversity inference. Booth's semantics ([booth-2022a],
+[booth-2022b]) requires a minimal cover instead, one with no proper subfamily that covers, which
+holds exactly when each disjunct contains a covered world that no other contains. Possibility
+then holds exactly when each disjunct has a relevant world to itself, the Independence inference,
+and necessity is orthodox necessity together with possibility. A minimal cover of a nonempty set
+is a super cover, and within the covered set no member of a minimal cover is included in another.
 
 The unilateral modals `box` and `diamond` act on inquisitive propositions (`Inquisitive.Proposition
 (Set W)`), whose alternatives let a modal see the disjuncts of its prejacent. The bilateral
@@ -26,8 +26,28 @@ swaps the pair and conjunction and disjunction are the Kleene-lattice operations
 laws and double negation for free. The bilateral modals are pairs of unilateral ones, `necessity =
 (box, diamond)` and `possibility = (diamond, box)` on the two coordinates, so the duality of `□` and
 `◇` holds by definition. Truth and falsity are the informative contents of the two coordinates: no
-sentence is [both true and false](##disjoint_truth_falsity), but a modal sentence can be neither. A
+sentence is both true and false, but a modal sentence can be neither. A
 sentence entails another in a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
+
+## Main definitions
+
+* `MinimalCovering.IsMinCover`, `MinimalCovering.IsSuperCover`: minimal covers and super covers.
+* `MinimalCovering.box`, `MinimalCovering.diamond`: the unilateral modals.
+* `MinimalCovering.necessity`, `MinimalCovering.possibility`: the bilateral modals.
+* `MinimalCovering.Formula.eval`: the interpretation of the language.
+
+## Main results
+
+* `MinimalCovering.isMinCover_iff_inter_sdiff`: a cover is minimal exactly when each member has a
+  covered point to itself.
+* `MinimalCovering.IsMinCover.eq_of_inter_subset`: within the covered set, no member of a minimal
+  cover is included in another.
+* `MinimalCovering.exists_isSuperCover_iff`, `MinimalCovering.exists_isMinCover_iff`: Diversity
+  and Independence.
+* `MinimalCovering.IsMinCover.isSuperCover`: a minimal cover of a nonempty set is a super cover.
+* `MinimalCovering.truth_necessity_eq_inter`: necessity is orthodox necessity together with
+  possibility.
+* `MinimalCovering.disjoint_truth_falsity`: no sentence is both true and false.
 
 ## Implementation notes
 
@@ -98,6 +118,22 @@ theorem exists_isMinCover_iff :
   obtain ⟨v, hv⟩ := h c hc
   exact ⟨v, Set.mem_biUnion hc hv, hv.2⟩
 
+/-- Within the covered set, no member of a minimal cover is included in another. -/
+theorem IsMinCover.eq_of_inter_subset (h : IsMinCover C S) (hA : A ∈ C) (hB : B ∈ C)
+    (hAB : A ∩ S ⊆ B) : A = B :=
+  by_contra fun hne ↦
+    let ⟨_, hvS, hvA, hv⟩ := (isMinCover_iff_inter_sdiff.1 h).2 A hA
+    hv ⟨B, ⟨hB, Ne.symm hne⟩, hAB ⟨hvA, hvS⟩⟩
+
+theorem IsMinCover.isAntichain (h : IsMinCover C S) : IsAntichain (· ⊆ ·) C :=
+  fun _ hA _ hB hne hAB ↦ hne (h.eq_of_inter_subset hA hB (Set.inter_subset_left.trans hAB))
+
+/-- A minimal cover with two members has no member including the covered set. -/
+theorem IsMinCover.not_subset (h : IsMinCover C S) (hC : C.Nontrivial) (hX : X ∈ C) : ¬ S ⊆ X :=
+  fun hSX ↦
+    let ⟨_, hY, hYX⟩ := hC.exists_ne X
+    hYX (h.eq_of_inter_subset hY hX (Set.inter_subset_right.trans hSX))
+
 theorem isMinCover_empty_iff : IsMinCover C ∅ ↔ C = ∅ :=
   ⟨fun h ↦ Set.subset_empty_iff.1 (h.le_of_le (Set.empty_subset _) (Set.empty_subset _)),
     fun h ↦ h ▸ ⟨Set.empty_subset _, fun _ _ _ ↦ Set.empty_subset _⟩⟩
@@ -141,6 +177,15 @@ theorem exists_isSuperCover_iff :
       fun c hc ↦ ?_, Set.inter_subset_right⟩⟩
   obtain ⟨v, hvc, hvS⟩ := h c hc
   exact ⟨v, hvc, hvS, c, hc, hvc⟩
+
+/-- A point `v` belongs to some part of `S` that `C` super covers exactly when it belongs to `S`
+and to a member of `C`, and each member of `C` meets `S`. -/
+theorem exists_mem_isSuperCover_iff {v : W} :
+    (∃ S' ⊆ S, v ∈ S' ∧ IsSuperCover C S') ↔
+      v ∈ S ∧ v ∈ ⋃₀ C ∧ ∀ c ∈ C, (c ∩ S).Nonempty :=
+  ⟨fun ⟨_, hS', hv, h⟩ ↦ ⟨hS' hv, h.subset_sUnion hv, (exists_isSuperCover_iff.1 ⟨_, hS', h⟩).2⟩,
+    fun ⟨hvS, hvC, h⟩ ↦ ⟨S ∩ ⋃₀ C, Set.inter_subset_left, ⟨hvS, hvC⟩, hvC.imp fun _ ↦ And.left,
+      fun c hc ↦ (h c hc).imp fun _ hu ↦ ⟨hu.1, hu.2, c, hc, hu.1⟩, Set.inter_subset_right⟩⟩
 
 /-- A minimal cover of a nonempty set is a super cover, since a member missing the set could be
 dropped. -/
@@ -265,14 +310,15 @@ end Connectives
 
 /-! ### The bilateral modals -/
 
-/-- **Necessity**: true where the positive alternatives of the prejacent minimally cover the
-relevant worlds, false where its negative alternatives minimally cover a nonempty part of them. -/
+/-- The bilateral necessity modal: true where the positive alternatives of the prejacent minimally
+cover the relevant worlds, false where its negative alternatives minimally cover a nonempty part
+of them. -/
 def necessity (R : W → Set W) (φ : Kalman (Proposition (Set W))) : Kalman (Proposition (Set W)) :=
   Kalman.mk (box R φ.pro) (diamond R φ.con) (disjoint_box_diamond R (disjoint_truth_falsity φ))
 
-/-- **Possibility**: true where the positive alternatives of the prejacent minimally cover a
-nonempty part of the relevant worlds, false where its negative alternatives minimally cover
-them. -/
+/-- The bilateral possibility modal: true where the positive alternatives of the prejacent
+minimally cover a nonempty part of the relevant worlds, false where its negative alternatives
+minimally cover them. -/
 def possibility (R : W → Set W) (φ : Kalman (Proposition (Set W))) : Kalman (Proposition (Set W)) :=
   Kalman.mk (diamond R φ.pro) (box R φ.con)
     (disjoint_box_diamond R (disjoint_truth_falsity φ).symm).symm
