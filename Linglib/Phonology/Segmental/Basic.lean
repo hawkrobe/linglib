@@ -6,6 +6,9 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Order.Bounds.Image
+public import Mathlib.Order.GaloisConnection.Basic
+public import Linglib.Core.Data.Part
 public import Linglib.Phonology.Segmental.Defs
 
 /-!
@@ -28,6 +31,8 @@ segments do.
 * `Segment.specs s`: the set of feature values that `s` has.
 * `Segment.specsOrderEmbedding`: `Segment.specs` as an order embedding into sets of feature
   values.
+* `Segment.toPartOrderIso`: the order isomorphism of segments with the partial functions
+  `Feature → Part Bool`.
 * `IsDistinctive C I`: no two segments of the inventory `I` agree on the features in `C`.
 
 ## Main results
@@ -35,6 +40,8 @@ segments do.
 * `Segment.setFeature_le_iff`: a segment includes a matrix with one more value exactly when it
   has that value and includes the rest.
 * `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
+* `Segment.bddAbove_pair_iff`: two segments are included in one segment exactly when no feature
+  has a different value in each.
 * `Segment.restrict_eq_restrict_iff`: two segments have the same restriction to a set of
   features exactly when they agree on it.
 
@@ -121,6 +128,28 @@ theorem inf_apply (s t : Segment) (f : Feature) : (s ⊓ t) f = if s f = t f the
     obtain rfl | hne := eq_or_ne g f
     · exact ((Function.update_self ..).symm.trans hg) ▸ hf
     · exact H g w ((Function.update_of_ne hne ..).symm.trans hg)
+
+/-! ### Partial functions -/
+
+/-- Segments under inclusion are the partial functions from features to values under
+extension. -/
+noncomputable def toPartOrderIso : Segment ≃o (Feature → Part Bool) where
+  toEquiv := (⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ : Segment ≃ (Feature → Option Bool)).trans
+    (Equiv.piCongrRight fun _ ↦ Part.equivOption.symm)
+  map_rel_iff' {s t} :=
+    show (∀ f, ∀ a ∈ (s f : Part Bool), a ∈ (t f : Part Bool)) ↔ _ by
+      simp only [Part.mem_coe, Option.mem_def]; rfl
+
+@[simp] theorem toPartOrderIso_apply (s : Segment) (f : Feature) :
+    toPartOrderIso s f = ↑(s f) := rfl
+
+/-- Two segments are included in one segment exactly when no feature has a different value in
+each. -/
+theorem bddAbove_pair_iff :
+    BddAbove ({s, t} : Set Segment) ↔ ∀ f, s f = none ∨ t f = none ∨ s f = t f := by
+  rw [← toPartOrderIso.bddAbove_image, Set.image_pair, bddAbove_pi]
+  simp only [Set.image_pair]
+  exact forall_congr' fun _ ↦ Part.bddAbove_pair_coe_iff
 
 /-! ### Changes -/
 

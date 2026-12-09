@@ -5,6 +5,7 @@ Authors: Robert Hawkins
 -/
 module
 
+public import Mathlib.Order.GaloisConnection.Basic
 public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Core.Data.Part.Pi
 public import Linglib.Core.Order.BoundedComplete
@@ -165,20 +166,18 @@ instance : DecidableLE Features := fun x y ↦ inferInstanceAs (Decidable (x.toP
 
 instance : DecidableLT Features := decidableLTOfDecidableLE
 
+/-- Bundles under extension are the families of partial values. -/
+noncomputable def toPartOrderIso : Features ≃o ∀ f : Feature, Part f.Value where
+  toEquiv := Equiv.piCongrRight fun _ ↦ Part.equivOption.symm
+  map_rel_iff' := Iff.rfl
+
+@[simp] theorem coe_toPartOrderIso : ⇑toPartOrderIso = toPart := rfl
+
 /-- Two bundles are compatible when they differ at no feature both value. -/
 theorem compat_iff : Compat x y ↔ ∀ f, x f = none ∨ y f = none ∨ x f = y f := by
-  refine ⟨fun ⟨u, hu⟩ f ↦ ?_, fun h ↦ ⟨fun f ↦ (x f).or (y f), mem_upperBounds_pair.2
-    ⟨le_iff.2 fun f a ha ↦ by simp [ha], le_iff.2 fun f a ha ↦ ?_⟩⟩⟩
-  · obtain ⟨hx, hy⟩ := mem_upperBounds_pair.1 hu
-    rcases hxf : x f with - | a
-    · exact .inl rfl
-    rcases hyf : y f with - | b
-    · exact .inr (.inl rfl)
-    · exact .inr (.inr ((le_iff.1 hx f a hxf).symm.trans (le_iff.1 hy f b hyf)))
-  · rcases h f with h | h | h
-    · simp [h, ha]
-    · exact absurd (h.symm.trans ha) nofun
-    · simp [h, ha]
+  rw [Compat, ← toPartOrderIso.bddAbove_image, Set.image_pair, bddAbove_pi]
+  simp only [Set.image_pair]
+  exact forall_congr' fun _ ↦ Part.bddAbove_pair_coe_iff
 
 instance (x y : Features) : Decidable (Compat x y) := decidable_of_iff _ compat_iff.symm
 

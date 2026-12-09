@@ -93,6 +93,13 @@ theorem bddAbove_pair_iff : BddAbove ({o, o'} : Set (Part α)) ↔ ∀ a ∈ o, 
     rintro _ (rfl | rfl)
     exacts [fun a ha ↦ absurd ha.fst ho, le_rfl]
 
+/-- Two optional values, as partial values, are bounded above iff one is absent or they are
+equal. -/
+theorem bddAbove_pair_coe_iff {a b : Option α} :
+    BddAbove ({↑a, ↑b} : Set (Part α)) ↔ a = Option.none ∨ b = Option.none ∨ a = b := by
+  rw [bddAbove_pair_iff]
+  cases a <;> cases b <;> simp
+
 /-- The meet of two partial values is defined where both are and they agree, and is then their
 common value. -/
 instance : SemilatticeInf (Part α) where
