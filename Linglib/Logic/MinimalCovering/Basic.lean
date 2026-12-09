@@ -1,7 +1,7 @@
 module
 
 public import Linglib.Core.Order.DeMorganAlgebra.Kalman
-public import Linglib.Logic.MinimalCovering.Cover
+public import Linglib.Core.Data.Set.Cover
 public import Linglib.Logic.Inquisitive.Declarative
 public import Mathlib.Order.Comparable
 
@@ -48,7 +48,7 @@ a model, `φ ⊨[V, R] ψ`, when the second is true wherever the first is.
 
 @[expose] public section
 
-open Inquisitive Inquisitive.Proposition
+open Set Inquisitive Inquisitive.Proposition
 
 namespace MinimalCovering
 

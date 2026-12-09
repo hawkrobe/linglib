@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Robert Hawkins. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Robert Hawkins
+-/
 module
 
 public import Mathlib.Order.Antichain
@@ -15,54 +20,45 @@ super covered by `C` exactly when each member of `C` meets `S`, and some nonempt
 minimally covered exactly when each member has a point of `S` to itself. A minimal cover of a
 nonempty set is a super cover.
 
-Modals over a disjunction ask the disjuncts to divide up the relevant worlds, as a super cover
-for [simons-2005] and as a minimal cover for [booth-2022a].
-
 ## Main definitions
 
-* `MinimalCovering.IsMinCover`: minimal covers.
-* `MinimalCovering.IsSuperCover`: super covers.
+* `Set.IsMinCover`: minimal covers.
+* `Set.IsSuperCover`: super covers.
 
 ## Main results
 
-* `MinimalCovering.isMinCover_iff_inter_sdiff`: a cover is minimal exactly when each member has a
-  covered point to itself.
-* `MinimalCovering.IsMinCover.eq_of_inter_subset`: within the covered set, no member of a minimal
-  cover is included in another.
-* `MinimalCovering.exists_isSuperCover_iff`: some part of a set is super covered exactly when
-  each member meets the set.
-* `MinimalCovering.exists_isMinCover_iff`: some nonempty part of a set is minimally covered
-  exactly when each member has a point of the set to itself.
-* `MinimalCovering.IsMinCover.isSuperCover`: a minimal cover of a nonempty set is a super cover.
+* `Set.isMinCover_iff_inter_sdiff`: a cover is minimal exactly when each member has a covered
+  point to itself.
+* `Set.IsMinCover.eq_of_inter_subset`: within the covered set, no member of a minimal cover is
+  included in another.
+* `Set.exists_isSuperCover_iff`: some part of a set is super covered exactly when each member
+  meets the set.
+* `Set.exists_isMinCover_iff`: some nonempty part of a set is minimally covered exactly when each
+  member has a point of the set to itself.
+* `Set.IsMinCover.isSuperCover`: a minimal cover of a nonempty set is a super cover.
 
 ## Implementation notes
 
-`IsMinCover C S` is mathlib's `Minimal` for the predicate of covering `S`, which is closed
-upward, so `Set.minimal_iff_forall_sdiff_singleton` is the characterization by needed members.
-
-## References
-
-* [simons-2005]
-* [booth-2022a]
-* [booth-2022b]
+`IsMinCover C S` is `Minimal` for the predicate of covering `S`, which is closed upward, so
+`Set.minimal_iff_forall_sdiff_singleton` is the characterization by needed members.
 -/
 
 @[expose] public section
 
-namespace MinimalCovering
+namespace Set
 
-variable {W : Type*}
+variable {α : Type*}
 
 /-- `C` is a minimal cover of `S`: it covers `S`, `S ⊆ ⋃₀ C`, and no proper subfamily does. -/
-def IsMinCover (C : Set (Set W)) (S : Set W) : Prop :=
+def IsMinCover (C : Set (Set α)) (S : Set α) : Prop :=
   Minimal (fun X ↦ S ⊆ ⋃₀ X) C
 
-/-- `C` is a super cover of `S` ([simons-2005]): `C` is nonempty, each of its members meets `S`,
-and each member of `S` belongs to one of them. -/
-def IsSuperCover (C : Set (Set W)) (S : Set W) : Prop :=
+/-- `C` is a super cover of `S`: `C` is nonempty, each of its members meets `S`, and each member
+of `S` belongs to one of them. -/
+def IsSuperCover (C : Set (Set α)) (S : Set α) : Prop :=
   C.Nonempty ∧ (∀ c ∈ C, (c ∩ S).Nonempty) ∧ S ⊆ ⋃₀ C
 
-variable {C : Set (Set W)} {S A B X : Set W}
+variable {C : Set (Set α)} {S A B X : Set α}
 
 theorem IsMinCover.subset_sUnion (h : IsMinCover C S) : S ⊆ ⋃₀ C :=
   h.prop
@@ -124,7 +120,7 @@ theorem IsMinCover.nonempty (h : IsMinCover C S) (hC : C.Nonempty) : S.Nonempty 
 
 theorem isMinCover_singleton_iff : IsMinCover {X} S ↔ S.Nonempty ∧ S ⊆ X := by
   simp only [isMinCover_iff_inter_sdiff, Set.sUnion_singleton, Set.mem_singleton_iff, forall_eq,
-    sdiff_self, Set.bot_eq_empty, Set.sUnion_empty, Set.sdiff_empty]
+    sdiff_self, Set.sUnion_empty, Set.sdiff_empty]
   exact ⟨fun ⟨h, hX⟩ ↦ ⟨hX.mono Set.inter_subset_left, h⟩,
     fun ⟨hS, h⟩ ↦ ⟨h, (Set.inter_eq_left.2 h).symm ▸ hS⟩⟩
 
@@ -165,7 +161,7 @@ theorem exists_isSuperCover_iff :
 
 /-- A point `v` belongs to some part of `S` that `C` super covers exactly when it belongs to `S`
 and to a member of `C`, and each member of `C` meets `S`. -/
-theorem exists_mem_isSuperCover_iff {v : W} :
+theorem exists_mem_isSuperCover_iff {v : α} :
     (∃ S' ⊆ S, v ∈ S' ∧ IsSuperCover C S') ↔
       v ∈ S ∧ v ∈ ⋃₀ C ∧ ∀ c ∈ C, (c ∩ S).Nonempty :=
   ⟨fun ⟨_, hS', hv, h⟩ ↦ ⟨hS' hv, h.subset_sUnion hv, (exists_isSuperCover_iff.1 ⟨_, hS', h⟩).2⟩,
@@ -181,4 +177,4 @@ theorem IsMinCover.isSuperCover (h : IsMinCover C S) (hS : S.Nonempty) : IsSuper
     let ⟨v, hvS, hvc, _⟩ := (isMinCover_iff_inter_sdiff.1 h).2 c hc
     ⟨v, hvc, hvS⟩, h.subset_sUnion⟩
 
-end MinimalCovering
+end Set

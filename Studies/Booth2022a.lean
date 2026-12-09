@@ -44,7 +44,7 @@ results use it only of the two atoms of the disjunction.
 
 namespace Booth2022a
 
-open MinimalCovering MinimalCovering.Formula Inquisitive.Proposition
+open Set MinimalCovering MinimalCovering.Formula Inquisitive.Proposition
 
 variable {At W : Type*} {V : At → Set W} {R : W → Set W} {p q : At} {w : W}
 

@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Logic.MinimalCovering.Cover
+public import Linglib.Core.Data.Set.Cover
 public import Studies.KratzerShimoyama2002
 
 /-!
@@ -44,7 +44,7 @@ the accessible worlds minimally.
 * The three enhanced super covers are stated without new definitions: the No Total Overlap
   constraint (107) is mathlib's `IsAntichain (· ⊆ ·)` on the disjuncts, the Non-Containment
   constraint (106) is `∀ X ∈ C, ¬ S ⊆ X`, and the Alternativeness constraint (109) is
-  `MinimalCovering.IsMinCover`.
+  `Set.IsMinCover`.
 * The unification of the two modals in a footnote of §2, applied to a single proposition, makes
   `MUST[φ]` require the accessible worlds to be nonempty, which (14) does not.
 
@@ -67,7 +67,7 @@ the accessible worlds minimally.
 
 namespace Simons2005
 
-open MinimalCovering ModalLogic KratzerShimoyama2002
+open Set ModalLogic KratzerShimoyama2002
 
 variable {W : Type*}
 
