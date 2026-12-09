@@ -371,73 +371,38 @@ theorem start_map_form (L : List (Segmentation α)) (g : Segmentation α → Mor
   | nil => simp
   | cons w L ih => cases j <;> simp [ih]
 
-private theorem lt_length_and_not_joinedAt_iff {L : List (Segmentation α)} (hn : [] ∉ L)
-    (hc : ∀ w ∈ L, w.IsChain fun a b ↦ decide (a.1.JoinsAt l b.1) = true)
-    (hc' : L.IsChain fun v w ↦ ∃ hv hw, decide ((v.getLast hv).1.JoinsAt l (w.head hw).1) = false) :
-    i < L.flatten.length ∧ ¬ JoinedAt L.flatten l i ↔
-      ∃ j < L.length, i = ((L.map List.length).take j).sum := by
-  induction L generalizing i with
-  | nil => simp
-  | cons w L ih =>
-    have hw : w ≠ [] := fun h ↦ hn (h ▸ List.mem_cons_self)
-    have ih := fun i ↦ ih (i := i) (fun h ↦ hn (List.mem_cons_of_mem _ h))
-      (fun v hv ↦ hc v (List.mem_cons_of_mem _ hv)) hc'.tail
-    have hlen := List.length_pos_iff.2 hw
-    have key : ∀ i', (∃ j < (w :: L).length,
-          w.length + i' = (((w :: L).map List.length).take j).sum) ↔
-        ∃ j < L.length, i' = ((L.map List.length).take j).sum := fun i' ↦
-      ⟨by
-        rintro ⟨j, hj, e⟩
-        cases j with
-        | zero => rw [List.take_zero, List.sum_nil] at e; omega
-        | succ j => exact ⟨j, by simpa using hj, by simpa using e⟩,
-      fun ⟨j, hj, e⟩ ↦ ⟨j + 1, by simpa using hj, by simp [e]⟩⟩
-    rcases lt_or_ge i w.length with hi | hi
-    · cases i with
-      | zero => exact iff_of_true ⟨by simp; omega, not_joinedAt_zero⟩ ⟨0, by simp, by simp⟩
-      | succ i =>
-        refine iff_of_false (fun h ↦ h.2 ?_) ?_
-        · have := (List.isChain_iff_getElem.1 (hc w List.mem_cons_self)) i hi
-          exact ⟨w[i], by simp [List.getElem?_append_left (Nat.lt_of_succ_lt hi)], w[i + 1],
-            by simp [List.getElem?_append_left hi], by simpa using this⟩
-        · rintro ⟨j, hj, e⟩
-          cases j with
-          | zero => simp at e
-          | succ j => simp at e; omega
-    · obtain ⟨i', rfl⟩ : ∃ i', i = w.length + i' := ⟨i - w.length, by omega⟩
-      rw [key, ← ih]
-      cases i' with
-      | zero =>
-        refine and_congr (by simp) (iff_of_true ?_ not_joinedAt_zero)
-        cases L with
-        | nil => exact fun h ↦ absurd h.lt_length (by simp)
-        | cons v L =>
-          obtain ⟨hv, hv', h⟩ := (List.isChain_cons_cons.1 hc').1
-          obtain ⟨b, v, rfl⟩ := List.exists_cons_of_ne_nil hv'
-          simpa [List.getLast?_eq_some_getLast hv] using of_decide_eq_false h
-      | succ i' =>
-        refine and_congr (by simp) (not_congr ?_)
-        rw [← Nat.add_assoc, joinedAt_succ, joinedAt_succ, Nat.add_assoc]
-        simp [List.getElem?_append_right]
-
+private theorem lt_length_and_not_joinedAt_iff :
+    i < ms.length ∧ ¬ ms.JoinedAt l i ↔
+      ∃ j < (ms.splitBy fun a b ↦ decide (a.1.JoinsAt l b.1)).length,
+        (((ms.splitBy fun a b ↦ decide (a.1.JoinsAt l b.1)).map List.length).take j).sum = i := by
+  cases i with
+  | zero => simp [List.exists_sum_take_splitBy_eq_zero, List.length_pos_iff]
+  | succ i =>
+    rw [List.exists_sum_take_splitBy_eq_succ, joinedAt_succ]
+    refine ⟨fun ⟨hi, hj⟩ ↦ ⟨ms[i], ms[i + 1], by simp, by simp, decide_eq_false fun hab ↦
+      hj ⟨_, List.getElem?_eq_getElem (Nat.lt_of_succ_lt hi), _, List.getElem?_eq_getElem hi, hab⟩⟩,
+      fun ⟨x, y, hx, hy, hxy⟩ ↦ ⟨(List.getElem?_eq_some_iff.1 hy).1, ?_⟩⟩
+    rintro ⟨a, ha, b, hb, hab⟩
+    obtain rfl : x = a := by simpa [hx] using ha
+    obtain rfl : y = b := by simpa [hy] using hb
+    exact of_decide_eq_false hxy hab
 
 /-- A position begins a morph of the segmentation into words exactly when it begins a word. -/
 theorem beginsMorph_wordsAt (h : ∀ m ∈ ms, m.2 ≠ []) :
     (ms.wordsAt l).BeginsMorph k ↔ ms.BeginsWordAt l k := by
-  obtain ⟨L, hL⟩ : ∃ L, ms.splitBy (fun a b ↦ decide (a.1.JoinsAt l b.1)) = L := ⟨_, rfl⟩
-  obtain ⟨rfl, hn, hc, hc'⟩ := List.splitBy_eq_iff.1 hL
-  have hne : ∀ m ∈ L.map fun w ↦ (wordKind w, form w), m.2 ≠ [] := by
-    simp only [List.mem_map, forall_exists_index, and_imp]
+  have hne : ∀ m ∈ ms.wordsAt l, m.2 ≠ [] := by
+    simp only [wordsAt, List.mem_map, forall_exists_index, and_imp]
     rintro _ w hw rfl
-    obtain ⟨m, w, rfl⟩ := List.exists_cons_of_ne_nil (ne_of_mem_of_not_mem hw hn)
-    simpa using fun hm ↦ absurd hm (h m (List.mem_flatten.2 ⟨_, hw, List.mem_cons_self⟩))
-  rw [wordsAt, hL, beginsMorph_iff_exists_start hne, beginsWordAt_iff_exists_start h]
-  simp only [start_map_form, List.length_map]
+    obtain ⟨m, w, rfl⟩ := List.exists_cons_of_ne_nil (List.ne_nil_of_mem_splitBy hw)
+    simpa using fun hm ↦ absurd hm
+      (h m (List.flatten_splitBy _ ms ▸ List.mem_flatten.2 ⟨_, hw, List.mem_cons_self⟩))
+  rw [beginsMorph_iff_exists_start hne, beginsWordAt_iff_exists_start h]
+  simp only [wordsAt, start_map_form, List.length_map, List.flatten_splitBy]
   exact ⟨fun ⟨j, hj, hk⟩ ↦
-      have := (lt_length_and_not_joinedAt_iff hn hc hc').2 ⟨j, hj, rfl⟩
+      have := lt_length_and_not_joinedAt_iff.2 ⟨j, hj, rfl⟩
       ⟨_, this.1, hk, this.2⟩,
     fun ⟨i, hi, hk, hj⟩ ↦
-      have ⟨j, hj, e⟩ := (lt_length_and_not_joinedAt_iff hn hc hc').1 ⟨hi, hj⟩
+      have ⟨j, hj, e⟩ := lt_length_and_not_joinedAt_iff.1 ⟨hi, hj⟩
       ⟨j, hj, e ▸ hk⟩⟩
 
 end Segmentation
