@@ -33,24 +33,24 @@ def nwukwu : IndefinitePronoun := ⟨Pronouns.nwukwu⟩
 
 /-- *nwukwu-nka*, the interrogative with *-nka*. -/
 def nwukwuNka : IndefinitePronoun :=
-  { form := "nwukwu-nka", ontology := .person }
+  { form := "nwukwu-nka", ontology := {.person} }
 
 /-- *nwukwu-to* 'nobody', the interrogative with *-to* 'also'. -/
 def nwukwuTo : IndefinitePronoun :=
-  { form := "nwukwu-to", script := some "누구도", ontology := .person }
+  { form := "nwukwu-to", script := some "누구도", ontology := {.person} }
 
 /-- *amu salam-to* 'nobody', the determiner *amu* with the generic noun *salam*, which may be
 omitted, and *-to*. -/
 def amuSalamTo : IndefinitePronoun :=
-  { form := "amu salam-to", ontology := .person }
+  { form := "amu salam-to", ontology := {.person} }
 
 /-- *nwukwu-na*, the interrogative with *-na*. -/
 def nwukwuNa : IndefinitePronoun :=
-  { form := "nwukwu-na", script := some "누구나", ontology := .person }
+  { form := "nwukwu-na", script := some "누구나", ontology := {.person} }
 
 /-- *nwukwu-tunci*, the interrogative with *-tunci*. -/
 def nwukwuTunci : IndefinitePronoun :=
-  { form := "nwukwu-tunci", ontology := .person }
+  { form := "nwukwu-tunci", ontology := {.person} }
 
 /-! ### The series -/
 
@@ -60,28 +60,29 @@ def interrogativeSeries : IndefinitePronoun.Series :=
 
 /-- The *-nka*-series. -/
 def nkaSeries : IndefinitePronoun.Series :=
-  ⟨"-nka", {nwukwuNka, { form := "mue-nka", ontology := .thing },
-    { form := "eti-sunka", ontology := .place },
-    { form := "encey-nka", ontology := .time }}⟩
+  ⟨"-nka", {nwukwuNka, { form := "mue-nka", ontology := {.thing} },
+    { form := "eti-sunka", ontology := {.place} },
+    { form := "encey-nka", ontology := {.time} }}⟩
 
 /-- The *-to*-series, on the interrogatives and on *amu*. -/
 def toSeries : IndefinitePronoun.Series :=
-  ⟨"-to", {nwukwuTo, amuSalamTo, { form := "amu kes-to", ontology := .thing },
-    { form := "amu kos-to", ontology := .place }, { form := "amu ttay-to", ontology := .time },
-    { form := "amu X-to", ontology := .determiner }}⟩
+  ⟨"-to", {nwukwuTo, amuSalamTo, { form := "amu kes-to", ontology := {.thing} },
+    { form := "amu kos-to", ontology := {.place} }, { form := "amu ttay-to", ontology := {.time} },
+    { form := "amu X-to", ontology := {.determiner} }}⟩
 
 /-- The *-na*-series. -/
 def naSeries : IndefinitePronoun.Series :=
-  ⟨"-na", {nwukwuNa, { form := "mues-ina", ontology := .thing },
-    { form := "etten …-na", ontology := .property },
-    { form := "eti-na", ontology := .place }, { form := "encey-na", ontology := .time },
-    { form := "enu …-na", ontology := .determiner }}⟩
+  ⟨"-na", {nwukwuNa, { form := "mues-ina", ontology := {.thing} },
+    { form := "etten …-na", ontology := {.property} },
+    { form := "eti-na", ontology := {.place} }, { form := "encey-na", ontology := {.time} },
+    { form := "enu …-na", ontology := {.determiner} }}⟩
 
 /-- The *-tunci*-series. -/
 def tunciSeries : IndefinitePronoun.Series :=
-  ⟨"-tunci", {nwukwuTunci, { form := "mues-itunci", ontology := .thing },
-    { form := "etten …-tunci", ontology := .property }, { form := "eti-tunci", ontology := .place },
-    { form := "encey-tunci", ontology := .time },
-    { form := "enu …-tunci", ontology := .determiner }}⟩
+  ⟨"-tunci", {nwukwuTunci, { form := "mues-itunci", ontology := {.thing} },
+    { form := "etten …-tunci", ontology := {.property} },
+    { form := "eti-tunci", ontology := {.place} },
+    { form := "encey-tunci", ontology := {.time} },
+    { form := "enu …-tunci", ontology := {.determiner} }}⟩
 
 end Korean.Indefinites

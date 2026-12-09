@@ -96,11 +96,11 @@ def geen : QuantificationalDeterminer := { form := "geen", selectsMass := true }
 
 /-- The proximate demonstrative is *deze* ~ *dit*. -/
 def deze : DemonstrativePronoun :=
-  { form := plural .proximate, ontology := .determiner, deixis := some ⟨.speaker, .plus⟩ }
+  { form := plural .proximate, ontology := {.determiner}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The distal demonstrative is *die* ~ *dat*. -/
 def die : DemonstrativePronoun :=
-  { form := plural .distal, ontology := .determiner, deixis := some ⟨.speaker, .minus⟩ }
+  { form := plural .distal, ontology := {.determiner}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The inventory lists the two articles, *geen* and the two demonstratives. -/
 def inventory : Determiner.Inventory :=

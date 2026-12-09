@@ -119,19 +119,19 @@ def personal : Finset PersonalPronoun :=
 traditionally spelt *éste* ([butt-benjamin-2019] §7.4.1). -/
 def este : DemonstrativePronoun :=
   { form := "este", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *ese* 'that', at any distance from the speaker, so that it can replace *aquel*; before a noun
 and alone, where it is traditionally spelt *ése* ([butt-benjamin-2019] §7.4.1). -/
 def ese : DemonstrativePronoun :=
   { form := "ese", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- *aquel* 'that over there', not used for things close to the hearer or the speaker; before a
 noun and alone, where it is traditionally spelt *aquél* ([butt-benjamin-2019] §7.4.1). -/
 def aquel : DemonstrativePronoun :=
   { form := "aquel", person := some .third, number := some .singular, gender := some .Masc,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.participant, .minus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.participant, .minus⟩ }
 
 /-- The demonstratives, masculine singular. -/
 def demonstratives : List DemonstrativePronoun := [este, ese, aquel]

@@ -19,19 +19,19 @@ element gives its function. The proforms of a language therefore line up in a ta
 correlatives, with a row for each general term and a column for each pronominal element
 [haspelmath-1997].
 
-This file defines the ontological categories and the proform with its category. The function is
+This file defines the ontological categories and the proform with its categories. The function is
 given by the kind of the proform, interrogative, indefinite or demonstrative, each defined in its
 own file, and a proform of no kind is an indeterminate, such as Japanese *dare*, whose particle or
 clause gives it its function. A place proform may distinguish a direction, as Hungarian *hol*
 'where', *hova* 'whither' and *honnan* 'whence' do. Proforms cut across the word classes
-[diessel-2003], and the category of a proform gives it a word class by default: a pronoun, a
+[diessel-2003], and the categories of a proform give it its word classes by default: a pronoun, a
 determiner or an adverb.
 
 ## Main definitions
 
 * `ProForm.OntologicalCategory`: the general terms of proforms.
 * `ProForm.OntologicalCategory.upos c`: the word class a proform of category `c` has by default.
-* `ProForm`: a pronoun with its ontological category and its word classes.
+* `ProForm`: a pronoun with its ontological categories and its word classes.
 
 ## Implementation notes
 
@@ -39,6 +39,11 @@ The directions within the place category are the values of `Locative.Direction`,
 source and route, rather than further categories, so that a directional proform and a spatial
 case are classified alike. The direction is optional, and a place proform whose entry records
 none has no direction.
+
+A form that stands in more than one row of the table is one proform with those categories, as
+Latvian *kas* is 'who' and 'what', and Italian *nessuno* is 'nobody' alone and 'no' before a noun.
+The categories and the word classes are two sets, which the record does not pair: where the word
+classes are the default, the class at each category is the one that category gives.
 
 A form that is pronominal in one use and adnominal in another, as *this* is [bhat-2004], is one
 proform with both word classes. The word classes are those of Universal Dependencies, which tags
@@ -108,15 +113,16 @@ def upos : OntologicalCategory → UD.UPOS
 
 end ProForm.OntologicalCategory
 
-/-- A proform is a `Pronoun` with the ontological category it stands for and the word classes it
-is used in, which are the one its category fixes unless the entry says otherwise. -/
+/-- A proform is a `Pronoun` with the ontological categories it stands for and the word classes
+it is used in, which are those its categories fix unless the entry says otherwise. -/
 @[ext]
 structure ProForm extends Pronoun where
-  /-- The ontological category the form stands for, its general term. -/
-  ontology : ProForm.OntologicalCategory
-  /-- The word classes the form is used in: the one its category gives unless the entry says
+  /-- The ontological categories the form stands for, its general term: one for most forms, and
+  several for a form that does not distinguish them, as Latvian *kas* is 'who' and 'what'. -/
+  ontology : Finset ProForm.OntologicalCategory
+  /-- The word classes the form is used in: those its categories give unless the entry says
   otherwise, and several for a form with several uses, as English *this* is a determiner before a
   noun and a pronoun alone. A class that is absent is unrecorded. -/
-  cats : Finset UD.UPOS := {ontology.upos}
+  cats : Finset UD.UPOS := ontology.image ProForm.OntologicalCategory.upos
 
 instance : DecidableEq ProForm := fun _ _ ↦ decidable_of_iff _ ProForm.ext_iff.symm

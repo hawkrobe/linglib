@@ -35,12 +35,12 @@ def jatClfN : Article :=
 
 /-- *nei* 'this', the proximal demonstrative, which stands before a classifier. -/
 def nei : DemonstrativePronoun :=
-  { form := "nei", ontology := .determiner, deixis := some ⟨.speaker, .plus⟩ }
+  { form := "nei", ontology := {.determiner}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- *go²* 'that', the distal demonstrative, which stands before a classifier; [jenks-2018]
 finds it restricted to particular anaphoric environments. -/
 def go : DemonstrativePronoun :=
-  { form := "go2", ontology := .determiner, deixis := some ⟨.speaker, .minus⟩ }
+  { form := "go2", ontology := {.determiner}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The Cantonese determiners are the syncretic [Clf-N] definite, the [jat-Clf-N] indefinite and
 the demonstratives. -/

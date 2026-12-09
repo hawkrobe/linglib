@@ -117,8 +117,12 @@ variable {W E : Type*} (sort : ProForm.OntologicalCategory → E → W → Prop)
   (slept : E → W → Prop)
 
 /-- The individual alternatives of an indeterminate at the evaluation world are the individuals
-of its ontological category, so that *dare* 'who' denotes the humans. -/
-def alternatives (p : ProForm) (w : W) : Set E := {x | sort p.ontology x w}
+of its ontological categories, so that *dare* 'who' denotes the humans. -/
+def alternatives (p : ProForm) (w : W) : Set E := {x | ∃ c ∈ p.ontology, sort c x w}
+
+theorem alternatives_dare (w : W) :
+    alternatives sort Japanese.Pronouns.dare w = {x | sort .person x w} := by
+  ext x; simp [alternatives, Japanese.Pronouns.dare]
 
 /-- `nemutta slept` is *nemutta* 'slept', a single alternative. -/
 def nemutta : Set (E → W → Prop) := {slept}
@@ -126,18 +130,18 @@ def nemutta : Set (E → W → Prop) := {slept}
 theorem dare_nemutta (w : W) :
     Set.seq (nemutta slept) (alternatives sort Japanese.Pronouns.dare w) =
       {p | ∃ x, sort .person x w ∧ p = slept x} := by
-  rw [nemutta, seq_singleton]
-  ext p; simp [alternatives, Japanese.Pronouns.dare, eq_comm]
+  rw [nemutta, seq_singleton, alternatives_dare]
+  ext p; simp [eq_comm]
 
 theorem dare_ka (w : W) :
     opExists (Set.seq (nemutta slept) (alternatives sort Japanese.Pronouns.dare w)) =
       {fun w' ↦ ∃ x, sort .person x w ∧ slept x w'} := by
-  rw [nemutta, seq_singleton, opExists_image]; rfl
+  rw [alternatives_dare, nemutta, seq_singleton, opExists_image]; rfl
 
 theorem dare_mo (w : W) :
     opForall (Set.seq (nemutta slept) (alternatives sort Japanese.Pronouns.dare w)) =
       {fun w' ↦ ∀ x, sort .person x w → slept x w'} := by
-  rw [nemutta, seq_singleton, opForall_image]; rfl
+  rw [alternatives_dare, nemutta, seq_singleton, opForall_image]; rfl
 
 open scoped Denotes in
 -- §2: [∃] over the individual alternatives of *dare* is the reading recorded for *dare-ka*
@@ -147,6 +151,7 @@ theorem dare_ka_reading [Finite E] (w w' : W) {d : Quantifier.Det.Family}
       ∃ x, sort .person x w ∧ slept x w' := by
   rw [Japanese.Determiners.denote_dareKa] at h
   obtain rfl : d = _ := h
+  rw [alternatives_dare]
   exact ⟨fun ⟨x, hx, hs⟩ ↦ ⟨x, hx, hs⟩, fun ⟨x, hx, hs⟩ ↦ ⟨x, hx, hs⟩⟩
 
 open scoped Denotes in
@@ -157,6 +162,7 @@ theorem dare_mo_reading [Finite E] (w w' : W) {d : Quantifier.Det.Family}
       ∀ x, sort .person x w → slept x w' := by
   rw [Japanese.Determiners.denote_dareMo] at h
   obtain rfl : d = _ := h
+  rw [alternatives_dare]
   exact ⟨fun h x hx ↦ h hx, fun h x hx ↦ h x hx⟩
 
 end Derivation

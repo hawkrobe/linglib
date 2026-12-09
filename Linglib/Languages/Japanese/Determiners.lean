@@ -77,16 +77,16 @@ def quantityWords : List QuantificationalDeterminer := [subete, hotondo, ryoho]
 
 /-- この *kono* 'this (N)', near the speaker ([tsujimura-2014] (24)). -/
 def kono : DemonstrativePronoun :=
-  { form := "kono", ontology := .determiner, deixis := Pronouns.kore.deixis }
+  { form := "kono", ontology := {.determiner}, deixis := Pronouns.kore.deixis }
 
 /-- その *sono* 'that (N)', near the listener, with the so-series' further reading slightly
 removed from both participants unrecorded ([tsujimura-2014] (24)). -/
 def sono : DemonstrativePronoun :=
-  { form := "sono", ontology := .determiner, deixis := Pronouns.sore.deixis }
+  { form := "sono", ontology := {.determiner}, deixis := Pronouns.sore.deixis }
 
 /-- あの *ano* 'that (N)', far from both participants ([tsujimura-2014] (24)). -/
 def ano : DemonstrativePronoun :=
-  { form := "ano", ontology := .determiner, deixis := Pronouns.are.deixis }
+  { form := "ano", ontology := {.determiner}, deixis := Pronouns.are.deixis }
 
 /-- The demonstrative determiners. -/
 def allDemonstratives : List DemonstrativePronoun := [kono, sono, ano]

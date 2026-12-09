@@ -44,7 +44,7 @@ instance : DecidableEq IndefinitePronoun :=
 
 namespace IndefinitePronoun
 
-/-- The indefinite a series marker builds on a proform. It has the base's features, category and
+/-- The indefinite a series marker builds on a proform. It has the base's features, categories and
 word classes and the marked form. The marker acts on the romanized form, so the native script of
 the marked form is left unrecorded. -/
 @[simps ontology cats]
@@ -73,7 +73,7 @@ structure Series where
   /-- The name the series is cited by, its marker where it has one, as *some-*, *-nibud'* or
   *ugodno*. -/
   name : String
-  /-- The members, each with its ontological category. -/
+  /-- The members, each with its ontological categories. -/
   members : Finset IndefinitePronoun
   deriving DecidableEq
 
@@ -85,10 +85,10 @@ variable {s : Series} {c : ProForm.OntologicalCategory} {f : String}
 categories: none where the series is defective, several where a category has more than one
 member. -/
 def forms (s : Series) (c : ProForm.OntologicalCategory) : Finset String :=
-  Morphology.formsAt (fun p ↦ {p.ontology}) (·.form) s.members c
+  Morphology.formsAt (·.ontology) (·.form) s.members c
 
-theorem mem_forms : f ∈ s.forms c ↔ ∃ p ∈ s.members, p.ontology = c ∧ p.form = f := by
-  simp [forms, Morphology.mem_formsAt, @eq_comm _ c]
+theorem mem_forms : f ∈ s.forms c ↔ ∃ p ∈ s.members, c ∈ p.ontology ∧ p.form = f :=
+  Morphology.mem_formsAt
 
 end Series
 

@@ -219,25 +219,25 @@ def reciprocals : Finset ReciprocalPronoun := {eachOther, oneAnother}
 /-! ### Interrogative pronouns -/
 
 /-- The interrogative *who*, for persons. -/
-def who : InterrogativePronoun := { form := "who", ontology := .person }
+def who : InterrogativePronoun := { form := "who", ontology := {.person} }
 
 /-- The accusative *whom* of *who*. -/
-def whom : InterrogativePronoun := { form := "whom", cases := {.acc}, ontology := .person }
+def whom : InterrogativePronoun := { form := "whom", cases := {.acc}, ontology := {.person} }
 
 /-- The interrogative *what*, for things. -/
-def what : InterrogativePronoun := { form := "what", ontology := .thing }
+def what : InterrogativePronoun := { form := "what", ontology := {.thing} }
 
 /-- The interrogative *where*, for places. -/
-def where_ : InterrogativePronoun := { form := "where", ontology := .place }
+def where_ : InterrogativePronoun := { form := "where", ontology := {.place} }
 
 /-- The interrogative *when*, for times. -/
-def when_ : InterrogativePronoun := { form := "when", ontology := .time }
+def when_ : InterrogativePronoun := { form := "when", ontology := {.time} }
 
 /-- The interrogative *how*, for manners. -/
-def how : InterrogativePronoun := { form := "how", ontology := .manner }
+def how : InterrogativePronoun := { form := "how", ontology := {.manner} }
 
 /-- The interrogative *which*, a determiner, for a choice among the referents of its noun. -/
-def which : InterrogativePronoun := { form := "which", ontology := .determiner }
+def which : InterrogativePronoun := { form := "which", ontology := {.determiner} }
 
 /-- The interrogative pronoun inventory. -/
 def interrogatives : Finset InterrogativePronoun := {who, whom, what, where_, when_, how, which}
@@ -247,22 +247,22 @@ def interrogatives : Finset InterrogativePronoun := {who, whom, what, where_, wh
 /-- The singular proximal demonstrative *this*, a determiner before a noun and a pronoun alone. -/
 def this_ : DemonstrativePronoun :=
   { form := "this", person := some .third, number := some .singular,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The singular distal demonstrative *that*. -/
 def that_ : DemonstrativePronoun :=
   { form := "that", person := some .third, number := some .singular,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The plural proximal demonstrative *these*. -/
 def these : DemonstrativePronoun :=
   { form := "these", person := some .third, number := some .plural,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .plus⟩ }
 
 /-- The plural distal demonstrative *those*. -/
 def those : DemonstrativePronoun :=
   { form := "those", person := some .third, number := some .plural,
-    ontology := .determiner, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
+    ontology := {.determiner}, cats := {.DET, .PRON}, deixis := some ⟨.speaker, .minus⟩ }
 
 /-- The demonstratives, each a determiner before a noun and a pronoun alone. -/
 def demonstratives : List DemonstrativePronoun := [this_, that_, these, those]

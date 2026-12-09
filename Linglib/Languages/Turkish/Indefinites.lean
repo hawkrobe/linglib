@@ -44,7 +44,7 @@ open ProForm (OntologicalCategory)
 
 /-- A member of the *bir*-series, a generic noun with *bir* 'one'. -/
 def bir (form : String) (ontology : OntologicalCategory) : IndefinitePronoun :=
-  { form, ontology }
+  { form, ontology := {ontology} }
 
 /-- *biri(si)* 'someone'. -/
 def biri : IndefinitePronoun := bir "biri" .person
@@ -71,7 +71,7 @@ def birSeries : IndefinitePronoun.Series :=
 /-! ### The isolated indefinite -/
 
 /-- *kimse* 'someone, anyone', used only non-specifically. -/
-def kimse : IndefinitePronoun := { form := "kimse", ontology := .person }
+def kimse : IndefinitePronoun := { form := "kimse", ontology := {.person} }
 
 /-! ### The hiç-series -/
 

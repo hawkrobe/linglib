@@ -23,16 +23,16 @@ hyvänsä* are also `Finnish.PolarityItems.kukaan` and `Finnish.PolarityItems.ku
 namespace Finnish.Indefinites
 
 /-- The determiner *eräs* 'a certain'. -/
-def eräs : IndefinitePronoun := { form := "eräs", ontology := .determiner }
+def eräs : IndefinitePronoun := { form := "eräs", ontology := {.determiner} }
 
 /-- *joku*, of the *-kin*-series, a compound of the roots *jo-* and *ku-* without the suffix. -/
-def joku : IndefinitePronoun := { form := "joku", ontology := .person }
+def joku : IndefinitePronoun := { form := "joku", ontology := {.person} }
 
 /-- *kukaan*, the interrogative *kuka* with *-kaan*. -/
-def kukaan : IndefinitePronoun := { form := "kukaan", ontology := .person }
+def kukaan : IndefinitePronoun := { form := "kukaan", ontology := {.person} }
 
 /-- *kuka hyvänsä*, the interrogative *kuka* with *hyvänsä*. -/
-def kukaHyvänsä : IndefinitePronoun := { form := "kuka hyvänsä", ontology := .person }
+def kukaHyvänsä : IndefinitePronoun := { form := "kuka hyvänsä", ontology := {.person} }
 
 /-! ### The series -/
 
@@ -41,24 +41,25 @@ def eräsSeries : IndefinitePronoun.Series := ⟨"eräs", {eräs}⟩
 
 /-- The *-kin*-series. -/
 def kinSeries : IndefinitePronoun.Series :=
-  ⟨"-kin", {joku, { form := "jokin", ontology := .thing },
-    { form := "jotakin", ontology := .thing },
-    { form := "jossakin", ontology := .place }, { form := "jolloinkin", ontology := .time },
-    { form := "jotenkin", ontology := .manner }, { form := "jompikumpi", ontology := .determiner }}⟩
+  ⟨"-kin", {joku, { form := "jokin", ontology := {.thing} },
+    { form := "jotakin", ontology := {.thing} },
+    { form := "jossakin", ontology := {.place} }, { form := "jolloinkin", ontology := {.time} },
+    { form := "jotenkin", ontology := {.manner} },
+    { form := "jompikumpi", ontology := {.determiner} }}⟩
 
 /-- The *-kaan*-series. -/
 def kaanSeries : IndefinitePronoun.Series :=
-  ⟨"-kaan", {kukaan, { form := "mikään", ontology := .thing },
-    { form := "missään", ontology := .place },
-    { form := "milloinkaan", ontology := .time }, { form := "mitenkään", ontology := .manner },
-    { form := "kumpikaan", ontology := .determiner }}⟩
+  ⟨"-kaan", {kukaan, { form := "mikään", ontology := {.thing} },
+    { form := "missään", ontology := {.place} },
+    { form := "milloinkaan", ontology := {.time} }, { form := "mitenkään", ontology := {.manner} },
+    { form := "kumpikaan", ontology := {.determiner} }}⟩
 
 /-- The *hyvänsä*-series. -/
 def hyvänsäSeries : IndefinitePronoun.Series :=
-  ⟨"hyvänsä", {kukaHyvänsä, { form := "mikä hyvänsä", ontology := .thing },
-    { form := "missä hyvänsä", ontology := .place },
-    { form := "milloin hyvänsä", ontology := .time },
-    { form := "miten hyvänsä", ontology := .manner },
-    { form := "kumpi hyvänsä", ontology := .determiner }}⟩
+  ⟨"hyvänsä", {kukaHyvänsä, { form := "mikä hyvänsä", ontology := {.thing} },
+    { form := "missä hyvänsä", ontology := {.place} },
+    { form := "milloin hyvänsä", ontology := {.time} },
+    { form := "miten hyvänsä", ontology := {.manner} },
+    { form := "kumpi hyvänsä", ontology := {.determiner} }}⟩
 
 end Finnish.Indefinites

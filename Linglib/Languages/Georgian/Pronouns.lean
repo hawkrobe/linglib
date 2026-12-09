@@ -22,21 +22,21 @@ are the bases of the indefinite series of `Georgian.Indefinites`.
 namespace Georgian.Pronouns
 
 /-- *vin* 'who' asks about a person. -/
-def vin : InterrogativePronoun := { form := "vin", ontology := .person }
+def vin : InterrogativePronoun := { form := "vin", ontology := {.person} }
 
 /-- *ra* 'what' asks about a thing. -/
-def ra : InterrogativePronoun := { form := "ra", ontology := .thing }
+def ra : InterrogativePronoun := { form := "ra", ontology := {.thing} }
 
 /-- *sad(a)* 'where' asks about a place. -/
-def sad : InterrogativePronoun := { form := "sad", ontology := .place }
+def sad : InterrogativePronoun := { form := "sad", ontology := {.place} }
 
 /-- *rodis* 'when' asks about a time. -/
-def rodis : InterrogativePronoun := { form := "rodis", ontology := .time }
+def rodis : InterrogativePronoun := { form := "rodis", ontology := {.time} }
 
 /-- *rogor* 'how' asks about a manner. -/
-def rogor : InterrogativePronoun := { form := "rogor", ontology := .manner }
+def rogor : InterrogativePronoun := { form := "rogor", ontology := {.manner} }
 
 /-- *romeli* 'which' is a determiner. -/
-def romeli : InterrogativePronoun := { form := "romeli", ontology := .determiner }
+def romeli : InterrogativePronoun := { form := "romeli", ontology := {.determiner} }
 
 end Georgian.Pronouns

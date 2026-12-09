@@ -79,7 +79,7 @@ def nikto : IndefinitePronoun := ni kto
 def ktoUgodno : IndefinitePronoun := ugodno kto
 
 /-- *ljuboj* 'any', a free-choice determiner. -/
-def ljuboj : IndefinitePronoun := { form := "ljuboj", ontology := .determiner }
+def ljuboj : IndefinitePronoun := { form := "ljuboj", ontology := {.determiner} }
 
 /-! ### The series -/
 
