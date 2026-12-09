@@ -10,12 +10,12 @@ public import Linglib.Phonology.Segmental.PHOIBLE
 
 Benua holds a derived word identical to its base by constraints on an output–output
 correspondence, ranked in one hierarchy with markedness and each word's faithfulness to its input,
-and evaluates the two words recursively, the base above the derived word
-(`OptimalityTheory.Transderivational`). Recursion makes underapplication optimal, as in
-[*L[æ]rry ~ L[æ]r*](##English.underapplication), keeps a base from overapplying to restore
-identity ([Sundanese](##Sundanese.base_priority)), and stops short of highly marked structure
-([TETRU](##Hebrew.tetru)); two truncations differ only in [the rank of their identity
-constraints](##Hebrew.imperative_normalApplication).
+and evaluates the two words recursively, the base above the derived word. Recursion makes
+underapplication optimal, as in English *L[æ]rry ~ L[æ]r*, which summed evaluation rejects under
+every hierarchy in which the neutralisation is active; it keeps a Sundanese base from overapplying
+to restore identity, wherever the identity constraint is ranked; and it stops short of highly
+marked structure in Tiberian Hebrew, where two truncations differ only in the rank of their
+identity constraints.
 
 ## Implementation notes
 
@@ -27,18 +27,16 @@ constraints](##Hebrew.imperative_normalApplication).
 * Each OO relation is the one the IO relations induce (`Transderivational.paradigm`), the
   Sundanese affixes preceding the root in the input; in every tableau it is the relation Benua
   draws.
-* OO-Identity is vacuous at the base, a simplex word (p. 35 fn. 25); the relation of the Hebrew
-  imperfective's prefix is ignored, as in the paper (p. 108 fn. 61).
-* Summed evaluation adds each constraint's violations in the two words, as in tableaux (53),
-  (83) and (115). The English summed tableau is not printed; p. 35 says it cannot select
-  underapplication.
-* Each Hebrew tableau runs the whole hierarchy (88) or (136), not only the constraints the
-  paper's tableau prints.
-* The scale SON-CON reads [refines the modal hierarchy](##Hebrew.coarsens_toSonority) but puts
-  the gutturals with the glides, where [their features put them with the
-  obstruents](##Hebrew.ofSegment_lt_guttural).
-* English affix classes (Ch. 5), the guttural CODA-COND (§4.3.3), opacity (§4.4.3) and the serial
-  alternatives (§3.5, §4.7) are not formalized.
+* OO-Identity is vacuous at the base, a simplex word; the relation of the Hebrew imperfective's
+  prefix is ignored, as in the paper.
+* Summed evaluation adds each constraint's violations in the two words, as in the paper's
+  nonrecursive tableaux. The English summed tableau is not printed.
+* Each Hebrew tableau runs the whole epenthesis or spirantization hierarchy, not only the
+  constraints the paper's tableau prints.
+* The scale SON-CON reads refines the modal hierarchy but puts the gutturals with the glides,
+  where their features put them with the obstruents.
+* English affix classes and their extended paradigms of three words, the guttural CODA-COND,
+  opaque spirantization and the serial alternatives are not formalized.
 
 ## References
 
@@ -113,6 +111,15 @@ def cand : Cand4 → Correspondence.Coindexation Role Seg
 *L[a]rry ~ L[a]r*, which satisfies OO-Identity and `*ær]σ`, loses in the base's recursion. -/
 theorem underapplication :
     Constraint.evalOn cand {.a, .b, .c, .d} (recursive ranking ()) = {.d} := by decide
+
+/-- Without recursion the neutralisation cannot underapply: the overapplying *L[a]rry ~ L[a]r*
+satisfies `*ær]σ` in both words, so summed evaluation rejects *L[æ]rry ~ L[æ]r* under every
+hierarchy that ranks `*ær]σ` above the constraints that overapplication violates. -/
+theorem underapplication_not_nonrecursive {top rest : List (Unit → ParadigmConstraint Seg)}
+    (hM : markedness aerSigma ∈ top)
+    (h0 : ∀ k ∈ top, (k ()).atBase (cand .a) = 0 ∧ (k ()).atDerived (cand .a) = 0) :
+    Cand4.d ∉ Constraint.evalOn cand {.a, .b, .c, .d} (nonrecursive (top ++ rest) ()) :=
+  notMem_evalOn_nonrecursive (by decide) h0 hM (.inr (by decide))
 
 -- p. 35
 theorem overapplication_nonrecursive :
@@ -275,6 +282,18 @@ harmony to restore identity, loses in the base's recursion, though summed evalua
 theorem base_priority :
     Constraint.evalOn baseChoice {.a, .b} (recursive ranking ()) = {.b} := by decide +kernel
 
+-- p. 72: the base does not misapply wherever OO-IDENT[NAS] is ranked among the constraints of (44)
+theorem base_priority_of_rank {top rest : List (Unit → ParadigmConstraint Segment)}
+    (h : top ++ rest = [markedness nvOral, markedness vNas,
+      ioFaith (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal)]) :
+    Cand2.a ∉ Constraint.evalOn baseChoice {.a, .b} (recursive (top ++
+      ooIdentity () (Correspondence.Coindexation.identViolFeature fun x : Segment ↦ x .nasal) ::
+        rest) ()) := fun ha ↦ by
+  have := evalOn_recursive_subset ha
+  rw [evalOn_baseRecursion_ooIdentity, h] at this
+  revert this
+  decide +kernel
+
 -- (53)
 theorem base_overapplies_nonrecursive :
     Constraint.evalOn baseChoice {.a, .b} (nonrecursive ranking ()) = {.a} := by decide +kernel
@@ -412,6 +431,14 @@ theorem epenthesis_underapplies :
 theorem epenthesis_overapplies_nonrecursive :
     Constraint.evalOn captive {.a, .d} (nonrecursive epenthesis .jussive) = {.a} := by
   decide
+
+-- p. 109: summed evaluation never selects underapplication of epenthesis
+theorem epenthesis_not_underapplies_nonrecursive
+    {top rest : List (Relation → ParadigmConstraint Seg)} (hM : markedness complexCoda ∈ top)
+    (h0 : ∀ k ∈ top,
+      (k .jussive).atBase (captive .a) = 0 ∧ (k .jussive).atDerived (captive .a) = 0) :
+    Cand4.d ∉ Constraint.evalOn captive {.a, .b, .c, .d} (nonrecursive (top ++ rest) .jussive) :=
+  notMem_evalOn_nonrecursive (by decide) h0 hM (.inr (by decide))
 
 /-- The paradigms of (87), from `/ya-glē/`, pair the base *yi.ɣə.lē* or *yiɣ.lē* with the
 jussive *yi.ɣel* or *yiɣl*. -/

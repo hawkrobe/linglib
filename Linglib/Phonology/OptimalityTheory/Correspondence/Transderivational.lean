@@ -20,8 +20,7 @@ evaluates the derived word.
 
 ## Main definitions
 
-* `Transderivational.paradigm`, `Transderivational.paradigmOfPairs`: a subparadigm, its OO
-  relation induced by the two IO relations or given.
+* `Transderivational.paradigm`: a subparadigm, its OO relation induced by the two IO relations.
 * `Transderivational.ParadigmConstraint`: a constraint read at the base and at the derived word,
   with `markedness`, `ioFaith` and `ooIdentity`.
 * `Transderivational.recursive`, `Transderivational.nonrecursive`: the hierarchy's copies for the
@@ -31,6 +30,8 @@ evaluates the derived word.
 
 * `Transderivational.evalOn_recursive`: under recursive evaluation the winners are the
   derived word's winners among the subparadigms whose base wins.
+* `Transderivational.evalOn_recursive_subset`: the base of a winner of recursive evaluation wins
+  the base's copy of the hierarchy.
 * `Transderivational.eq_zero_of_mem_evalOn_nonrecursive`: under summed evaluation, a
   candidate satisfying the top constraints in both words forces every winner to.
 * `Transderivational.evalOn_baseRecursion_ooIdentity`: an OO-Identity constraint never chooses
@@ -57,13 +58,6 @@ variable {α ρ L : Type*}
 inductive Role
   | baseInput | base | derivInput | derivative
   deriving DecidableEq, Repr
-
-/-- The subparadigm of a base `b` and a derived word `d` with their inputs, the index pairs of
-their IO relations, and the index pairs `oo` of their OO relation. -/
-def paradigmOfPairs (bIn b dIn d : List α) (ioB ioD oo : List (ℕ × ℕ)) :
-    Correspondence.Coindexation Role α :=
-  .ofPairs (fun | .baseInput => bIn | .base => b | .derivInput => dIn | .derivative => d)
-    [(.baseInput, .base, ioB), (.derivInput, .derivative, ioD), (.base, .derivative, oo)]
 
 /-- The indices a position `j` of an output bears on the OO relation, given the index pairs
 `io` of the output with an input of length `n`: the input positions it realises, or, when it
@@ -144,6 +138,13 @@ theorem evalOn_recursive :
         (derivedRecursion ranking r) :=
   Constraint.evalOn_append
 
+/-- The base has ranking priority: the base of a winner of recursive evaluation wins the base's
+copy of the hierarchy. -/
+theorem evalOn_recursive_subset :
+    Constraint.evalOn cand labels (recursive ranking r) ⊆
+      Constraint.evalOn cand labels (baseRecursion ranking r) :=
+  evalOn_recursive.trans_subset Constraint.eval_subset
+
 /-- A simplex word bears no OO relation, so an OO-Identity constraint never chooses among the
 candidates for a base: the base's copy of a hierarchy selects what it selects without the
 constraint. -/
@@ -182,5 +183,13 @@ theorem eq_zero_of_mem_evalOn_nonrecursive {top rest : List (ρ → ParadigmCons
     simp [Constraint.comap, h0 k hk])
   intro k hk
   simpa [Constraint.comap] using this _ (List.mem_map.2 ⟨_, List.mem_map.2 ⟨k, hk, rfl⟩, rfl⟩)
+
+theorem notMem_evalOn_nonrecursive {top rest : List (ρ → ParadigmConstraint α)} {x y : L}
+    {k : ρ → ParadigmConstraint α} (hx : x ∈ labels)
+    (h0 : ∀ k ∈ top, (k r).atBase (cand x) = 0 ∧ (k r).atDerived (cand x) = 0) (hk : k ∈ top)
+    (hy : (k r).atBase (cand y) ≠ 0 ∨ (k r).atDerived (cand y) ≠ 0) :
+    y ∉ Constraint.evalOn cand labels (nonrecursive (top ++ rest) r) := fun h ↦
+  hy.elim (· (eq_zero_of_mem_evalOn_nonrecursive h hx h0 k hk).1)
+    (· (eq_zero_of_mem_evalOn_nonrecursive h hx h0 k hk).2)
 
 end OptimalityTheory.Transderivational
