@@ -1,6 +1,6 @@
 module
 
-public import Linglib.Core.MeasureTheory.Measure.Tilted
+public import Mathlib.MeasureTheory.Measure.Tilted
 public import Linglib.Core.Probability.Independence.Basic
 public import Linglib.Semantics.Causation.CausalModel.Measurable
 public import Linglib.Semantics.Causation.CausalModel.Observation
@@ -143,8 +143,13 @@ theorem intention_real_singleton (hact : Measurable act) (a : A) :
   have h (b : A) : ((ν.restrict goal).map act).real {b} = ν.real (act ⁻¹' {b} ∩ goal) := by
     rw [measureReal_def, Measure.map_apply hact (measurableSet_singleton b),
       Measure.restrict_apply (hact (measurableSet_singleton b)), measureReal_def]
-  rw [intention, tilted_real_singleton]
-  simp_rw [h]
+  have hZ : 0 ≤ ∫ x, Real.exp (util x) ∂(ν.restrict goal).map act :=
+    integral_nonneg fun _ ↦ (Real.exp_pos _).le
+  rw [intention, measureReal_def, tilted_apply, lintegral_singleton, ENNReal.toReal_mul,
+    ENNReal.toReal_ofReal (div_nonneg (Real.exp_pos _).le hZ), ← measureReal_def,
+    integral_fintype .of_finite]
+  simp_rw [smul_eq_mul, h]
+  ring
 
 theorem intention_apply_singleton_eq_one (hact : Measurable act)
     (h : ∀ᵐ ω ∂ν.restrict goal, act ω = a) (h₀ : ν goal ≠ 0) :

@@ -316,7 +316,8 @@ private theorem toReal_klDiv_of_eq_tilted
       = log (∑ c', exp (∫ w, log (((κ†μ) w).real {c'}) ∂(κ c'))) := by
   have hreal (c : C) :
       μ.real {c} = softmax (fun c ↦ ∫ w, log (((κ†μ) w).real {c}) ∂(κ c)) c := by
-    rw [congrArg (·.real {c}) h, count_tilted_real_singleton]
+    rw [congrArg (·.real {c}) h]
+    simp [tilted_real_singleton, softmax_apply]
   have hc : μ {c} ≠ 0 := by
     rw [← measureReal_ne_zero_iff (measure_ne_top _ _), hreal]
     exact (softmax_pos _ c).ne'

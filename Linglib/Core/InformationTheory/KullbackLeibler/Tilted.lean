@@ -18,7 +18,9 @@ between equal measures, `∫ f ∂q - KL(q ‖ μ)`
 [is at most](##InformationTheory.integral_sub_toReal_klDiv_le_log_integral_exp)
 `log ∫ exp f ∂μ`, with equality
 [exactly at](##InformationTheory.integral_sub_toReal_klDiv_eq_log_integral_exp_iff)
-`μ.tilted f`. This is the Gibbs variational principle. Read as a lower bound on the divergence it
+`μ.tilted f`. This is the Gibbs variational principle. For a σ-finite `μ` the same three
+statements hold with `∫ llr q μ ∂q` in place of `KL(q ‖ μ)`; the counting measure on a finite type
+is the case of Shannon entropy. Read as a lower bound on the divergence it
 is the Donsker–Varadhan inequality, which
 [holds](##InformationTheory.ofReal_integral_sub_log_integral_exp_le_klDiv) in `ℝ≥0∞` with no
 condition relating `q` to `μ`.
@@ -73,6 +75,49 @@ end MeasureTheory
 
 namespace InformationTheory
 
+section SigmaFinite
+
+variable [SigmaFinite μ] [IsProbabilityMeasure q]
+
+omit [SigmaFinite μ] in
+private theorem neZero_of_absolutelyContinuous (hqμ : q ≪ μ) : NeZero μ :=
+  ⟨fun h ↦ by simpa using hqμ (s := Set.univ) (by simp [h])⟩
+
+/-- For a σ-finite `μ`, the divergence from a tilted measure is
+`KL(q ‖ μ.tilted f) = ∫ llr q μ ∂q - ∫ f ∂q + log ∫ exp f ∂μ`. -/
+theorem toReal_klDiv_tilted_right_eq_integral_llr (hqμ : q ≪ μ) (h_int : Integrable (llr q μ) q)
+    (hf : Integrable f q) (h_exp : Integrable (fun x ↦ exp (f x)) μ) :
+    (klDiv q (μ.tilted f)).toReal =
+      ∫ x, llr q μ x ∂q - ∫ x, f x ∂q + log (∫ x, exp (f x) ∂μ) := by
+  have := neZero_of_absolutelyContinuous hqμ
+  have := isProbabilityMeasure_tilted h_exp
+  rw [toReal_klDiv_of_measure_eq (hqμ.trans (absolutelyContinuous_tilted h_exp)) (by simp),
+    integral_llr_tilted_right hqμ hf h_exp h_int]
+
+/-- **Gibbs variational principle** for a σ-finite `μ`: `∫ f ∂q - ∫ llr q μ ∂q` is at most
+`log ∫ exp f ∂μ`. -/
+theorem integral_sub_integral_llr_le_log_integral_exp (hqμ : q ≪ μ)
+    (h_int : Integrable (llr q μ) q) (hf : Integrable f q)
+    (h_exp : Integrable (fun x ↦ exp (f x)) μ) :
+    ∫ x, f x ∂q - ∫ x, llr q μ x ∂q ≤ log (∫ x, exp (f x) ∂μ) := by
+  linarith [toReal_klDiv_tilted_right_eq_integral_llr hqμ h_int hf h_exp,
+    ENNReal.toReal_nonneg (a := klDiv q (μ.tilted f))]
+
+/-- `∫ f ∂q - ∫ llr q μ ∂q` is `log ∫ exp f ∂μ` exactly when `q` is the tilted measure. -/
+theorem integral_sub_integral_llr_eq_log_integral_exp_iff (hqμ : q ≪ μ)
+    (h_int : Integrable (llr q μ) q) (hf : Integrable f q)
+    (h_exp : Integrable (fun x ↦ exp (f x)) μ) :
+    ∫ x, f x ∂q - ∫ x, llr q μ x ∂q = log (∫ x, exp (f x) ∂μ) ↔ q = μ.tilted f := by
+  have := neZero_of_absolutelyContinuous hqμ
+  have := isProbabilityMeasure_tilted h_exp
+  have hne := klDiv_ne_top (hqμ.trans (absolutelyContinuous_tilted h_exp))
+    (integrable_llr_tilted_right hqμ hf h_int h_exp)
+  rw [← klDiv_eq_zero_iff, ← (ENNReal.toReal_eq_zero_iff _).trans (or_iff_left hne),
+    toReal_klDiv_tilted_right_eq_integral_llr hqμ h_int hf h_exp]
+  constructor <;> intro h <;> linarith
+
+end SigmaFinite
+
 variable [IsProbabilityMeasure μ] [IsProbabilityMeasure q]
 
 /-- Tilting the reference measure does not change whether the divergence is finite. -/
@@ -91,9 +136,8 @@ theorem toReal_klDiv_tilted_right (hqμ : q ≪ μ) (h_int : Integrable (llr q �
     (hf : Integrable f q) (h_exp : Integrable (fun x ↦ exp (f x)) μ) :
     (klDiv q (μ.tilted f)).toReal =
       (klDiv q μ).toReal - ∫ x, f x ∂q + log (∫ x, exp (f x) ∂μ) := by
-  have := isProbabilityMeasure_tilted h_exp
-  rw [toReal_klDiv_of_measure_eq (hqμ.trans (absolutelyContinuous_tilted h_exp)) (by simp),
-    toReal_klDiv_of_measure_eq hqμ (by simp), integral_llr_tilted_right hqμ hf h_exp h_int]
+  rw [toReal_klDiv_of_measure_eq hqμ (by simp)]
+  exact toReal_klDiv_tilted_right_eq_integral_llr hqμ h_int hf h_exp
 
 omit [IsProbabilityMeasure q] in
 /-- The divergence of a tilted measure from its base measure is
@@ -112,19 +156,16 @@ theorem integral_sub_toReal_klDiv_le_log_integral_exp (hqμ : q ≪ μ)
     (h_int : Integrable (llr q μ) q) (hf : Integrable f q)
     (h_exp : Integrable (fun x ↦ exp (f x)) μ) :
     ∫ x, f x ∂q - (klDiv q μ).toReal ≤ log (∫ x, exp (f x) ∂μ) := by
-  linarith [toReal_klDiv_tilted_right hqμ h_int hf h_exp,
-    ENNReal.toReal_nonneg (a := klDiv q (μ.tilted f))]
+  rw [toReal_klDiv_of_measure_eq hqμ (by simp)]
+  exact integral_sub_integral_llr_le_log_integral_exp hqμ h_int hf h_exp
 
 /-- `∫ f ∂q - KL(q ‖ μ)` is `log ∫ exp f ∂μ` exactly when `q` is the tilted measure. -/
 theorem integral_sub_toReal_klDiv_eq_log_integral_exp_iff (hqμ : q ≪ μ)
     (h_int : Integrable (llr q μ) q) (hf : Integrable f q)
     (h_exp : Integrable (fun x ↦ exp (f x)) μ) :
     ∫ x, f x ∂q - (klDiv q μ).toReal = log (∫ x, exp (f x) ∂μ) ↔ q = μ.tilted f := by
-  have := isProbabilityMeasure_tilted h_exp
-  have hne := (klDiv_tilted_right_ne_top_iff hf h_exp).2 (klDiv_ne_top hqμ h_int)
-  rw [← klDiv_eq_zero_iff, ← (ENNReal.toReal_eq_zero_iff _).trans (or_iff_left hne),
-    toReal_klDiv_tilted_right hqμ h_int hf h_exp]
-  constructor <;> intro h <;> linarith
+  rw [toReal_klDiv_of_measure_eq hqμ (by simp)]
+  exact integral_sub_integral_llr_eq_log_integral_exp_iff hqμ h_int hf h_exp
 
 omit [IsProbabilityMeasure q] in
 /-- The divergence of a tilted measure from its base measure is finite. -/

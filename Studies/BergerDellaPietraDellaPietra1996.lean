@@ -130,7 +130,8 @@ theorem expModel_real_singleton {d e a c : ℝ} (he : 0 < e) (ha : 0 < a) (hc : 
       exp_log (div_pos he hc), exp_log (div_pos ha hc)]
     field_simp
     linear_combination hN
-  rw [count_tilted_real_singleton, softmax_apply, hZ]
+  rw [tilted_real_singleton]
+  simp only [count_real_singleton, one_mul, hZ]
   cases φ <;>
     simp only [dansOrEn, dansOrÀ, mul_one, mul_zero, add_zero, zero_add, exp_zero, hd,
       exp_log (div_pos he hc), exp_log (div_pos ha hc)] <;> field_simp
