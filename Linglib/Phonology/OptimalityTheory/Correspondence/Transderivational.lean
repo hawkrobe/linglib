@@ -7,6 +7,7 @@ module
 
 public import Linglib.Phonology.OptimalityTheory.Correspondence.Coindexation
 public import Linglib.Phonology.OptimalityTheory.Filtration
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Transderivational correspondence
@@ -73,7 +74,7 @@ def paradigm (bIn b dIn d : List α) (ioB ioD : List (ℕ × ℕ)) (offset : ℕ
 /-- The two words of a subparadigm, the base first. -/
 inductive Word
   | base | derived
-  deriving DecidableEq
+  deriving DecidableEq, Fintype
 
 /-- The position of a word's input. -/
 def Word.input : Word → Role

@@ -118,16 +118,16 @@ satisfies `*ær]σ` in both words, so summed evaluation rejects *L[æ]rry ~ L[æ
 hierarchy that ranks `*ær]σ` above the constraints that overapplication violates. -/
 theorem underapplication_not_nonrecursive {top rest : List (ParadigmConstraint Seg)}
     (hM : markedness aerSigma ∈ top)
-    (h0 : ∀ k ∈ top, ∀ w ∈ [Word.base, .derived], k w (cand .a) = 0) :
+    (h0 : ∀ k ∈ top, ∀ w, k w (cand .a) = 0) :
     Cand4.d ∉ Constraint.evalOn cand {.a, .b, .c, .d}
-      (Constraint.summation [.base, .derived] (top ++ rest)) :=
-  Constraint.notMem_evalOn_summation_append (i := .derived) (by decide) h0 hM (by simp)
-    (by decide)
+      (Constraint.summation Finset.univ (top ++ rest)) :=
+  Constraint.notMem_evalOn_summation_append (i := .derived) (by decide)
+    (fun k hk w _ ↦ h0 k hk w) hM (Finset.mem_univ _) (by decide)
 
 -- p. 35
 theorem overapplication_nonrecursive :
     Constraint.evalOn cand {.a, .b, .c, .d}
-      (Constraint.summation [.base, .derived] ranking) = {.a} := by decide
+      (Constraint.summation Finset.univ ranking) = {.a} := by decide
 
 end English
 
@@ -305,7 +305,7 @@ theorem base_priority_of_rank {top rest : List (ParadigmConstraint Segment)}
 -- (53)
 theorem base_overapplies_nonrecursive :
     Constraint.evalOn baseChoice {.a, .b}
-      (Constraint.summation [.base, .derived] ranking) = {.a} := by decide +kernel
+      (Constraint.summation Finset.univ ranking) = {.a} := by decide +kernel
 
 end Sundanese
 
@@ -447,17 +447,17 @@ theorem epenthesis_underapplies :
 -- (83)
 theorem epenthesis_overapplies_nonrecursive :
     Constraint.evalOn captive {.a, .d}
-      (Constraint.summation [.base, .derived] (epenthesis .jussive)) = {.a} := by
+      (Constraint.summation Finset.univ (epenthesis .jussive)) = {.a} := by
   decide
 
 -- p. 109: summed evaluation never selects underapplication of epenthesis
 theorem epenthesis_not_underapplies_nonrecursive
     {top rest : List (ParadigmConstraint Seg)} (hM : markedness complexCoda ∈ top)
-    (h0 : ∀ k ∈ top, ∀ w ∈ [Word.base, .derived], k w (captive .a) = 0) :
+    (h0 : ∀ k ∈ top, ∀ w, k w (captive .a) = 0) :
     Cand4.d ∉ Constraint.evalOn captive {.a, .b, .c, .d}
-      (Constraint.summation [.base, .derived] (top ++ rest)) :=
-  Constraint.notMem_evalOn_summation_append (i := .derived) (by decide) h0 hM (by simp)
-    (by decide)
+      (Constraint.summation Finset.univ (top ++ rest)) :=
+  Constraint.notMem_evalOn_summation_append (i := .derived) (by decide)
+    (fun k hk w _ ↦ h0 k hk w) hM (Finset.mem_univ _) (by decide)
 
 /-- The paradigms of (87), from `/ya-glē/`, pair the base *yi.ɣə.lē* or *yiɣ.lē* with the
 jussive *yi.ɣel* or *yiɣl*. -/
@@ -507,7 +507,7 @@ theorem spirantization_underapplies :
 -- (115)
 theorem spirantization_overapplies_nonrecursive :
     Constraint.evalOn heard {.a, .c}
-      (Constraint.summation [.base, .derived] (spirantization .jussive)) = {.a} := by
+      (Constraint.summation Finset.univ (spirantization .jussive)) = {.a} := by
   decide
 
 /-- The imperative paradigms of (134), from `/ya-ktōb/`, pair the base *yikθōβ* or *yixtōβ* with
