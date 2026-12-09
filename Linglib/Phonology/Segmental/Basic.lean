@@ -12,14 +12,31 @@ public import Linglib.Phonology.Segmental.Defs
 # Basic theory of segments
 
 This file develops the theory of the segments defined in `Phonology/Segmental/Defs.lean`. A
-segment is determined by [the feature values it has](##Phonology.Segment.specs), and it
-[includes a feature matrix](##Phonology.Segment.le_iff_specs_subset) exactly when it has
-each of the matrix's values, so that including `[+nasal, −voice]`
-[is being [+nasal] and [−voice]](##Phonology.Segment.setFeature_le_iff).
+segment is determined by the feature values it has, and it includes a feature matrix exactly
+when it has each of the matrix's values, so that including `[+nasal, −voice]` is being [+nasal]
+and [−voice]. Under inclusion the segments form a meet-semilattice with a least element, the
+meet of two segments having the values they share.
 
-Two segments [have the same restriction](##Phonology.Segment.restrict_eq_restrict_iff) to a set of
-features exactly when they agree on it, and a set of features is
-[distinctive](##Phonology.IsDistinctive) for an inventory when no two of its segments do.
+Changing a segment `s` by a matrix `d` gives `d.or s`. The operation is associative with the
+empty matrix as its identity, and a change leaves a segment as it is exactly when the segment
+includes the matrix. Two segments have the same restriction to a set of features exactly when
+they agree on it, and a set of features is distinctive for an inventory when no two of its
+segments do.
+
+## Main definitions
+
+* `Segment.specs s`: the set of feature values that `s` has.
+* `Segment.specsOrderEmbedding`: `Segment.specs` as an order embedding into sets of feature
+  values.
+* `IsDistinctive C I`: no two segments of the inventory `I` agree on the features in `C`.
+
+## Main results
+
+* `Segment.setFeature_le_iff`: a segment includes a matrix with one more value exactly when it
+  has that value and includes the rest.
+* `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
+* `Segment.restrict_eq_restrict_iff`: two segments have the same restriction to a set of
+  features exactly when they agree on it.
 
 ## References
 
@@ -67,6 +84,13 @@ instance : PartialOrder Segment where
   le_antisymm _ _ h h' :=
     specs_injective <| (le_iff_specs_subset.1 h).antisymm (le_iff_specs_subset.1 h')
 
+/-- `Segment.specs` as an order embedding: segments under inclusion are sets of feature values
+under containment. -/
+def specsOrderEmbedding : Segment ↪o Finset (Feature × Bool) :=
+  ⟨⟨specs, specs_injective⟩, le_iff_specs_subset.symm⟩
+
+@[simp] theorem coe_specsOrderEmbedding : ⇑specsOrderEmbedding = specs := rfl
+
 instance : DecidableLT Segment := decidableLTOfDecidableLE
 
 instance : OrderBot Segment where
@@ -98,20 +122,6 @@ theorem inf_apply (s t : Segment) (f : Feature) : (s ⊓ t) f = if s f = t f the
     · exact ((Function.update_self ..).symm.trans hg) ▸ hf
     · exact H g w ((Function.update_of_ne hne ..).symm.trans hg)
 
-theorem le_setFeature (h : s f = none) (v : Bool) : s ≤ s.setFeature f v :=
-  ((setFeature_le_iff h).1 le_rfl).2
-
-/-- `s.copy f c` is `s` with the value that the segment `c` has for the feature `f`, and `s`
-itself where there is no `c` or it has no value. -/
-def copy (s : Segment) (f : Feature) (c : Option Segment) : Segment :=
-  (c.bind (· f)).elim s (s.setFeature f)
-
-theorem le_copy (h : s f = none) (c : Option Segment) : s ≤ s.copy f c := by
-  unfold copy
-  cases c.bind (· f) with
-  | none => exact le_rfl
-  | some v => exact le_setFeature h v
-
 /-! ### Changes -/
 
 @[simp] theorem setFeature_apply_self (s : Segment) (f : Feature) (v : Bool) :
@@ -122,11 +132,29 @@ theorem le_copy (h : s f = none) (c : Option Segment) : s ≤ s.copy f c := by
     (s.setFeature f v) g = s g :=
   Function.update_of_ne (Ne.symm h) _ _
 
-/-- Setting a feature leaves a segment as it is exactly when the segment has that value. -/
-theorem setFeature_eq_self_iff : s.setFeature f v = s ↔ s f = some v :=
-  ⟨fun h ↦ (congrArg (· f) h).symm.trans (setFeature_apply_self s f v),
-    fun h ↦ Segment.ext <| by
-      rw [setFeature, ← show s.val f = some v from h]; exact Function.update_eq_self ..⟩
+/-- Setting a feature changes no value on a set of features that lacks it. -/
+theorem eqOn_setFeature (hf : f ∉ C) (s : Segment) (v : Bool) :
+    Set.EqOn (s.setFeature f v) s ↑C := fun _ hg ↦
+  setFeature_apply_of_ne (by rintro rfl; exact hf hg) s v
+
+@[simp] protected theorem bot_or (s : Segment) : (⊥ : Segment).or s = s := ext' fun _ ↦ rfl
+
+@[simp] protected theorem or_bot (s : Segment) : s.or ⊥ = s := ext' fun f ↦ by simp
+
+protected theorem or_assoc (d e s : Segment) : (d.or e).or s = d.or (e.or s) :=
+  ext' fun f ↦ by simp [Option.or_assoc]
+
+/-- A changed segment includes the matrix of the change. -/
+theorem le_or_left (d s : Segment) : d ≤ d.or s := fun f v h ↦ by simp [h]
+
+/-- A change leaves a segment as it is exactly when the segment includes its matrix. -/
+theorem or_eq_right_iff : d.or s = s ↔ d ≤ s := by
+  refine ⟨fun h ↦ h ▸ le_or_left d s, fun h ↦ ext' fun f ↦ ?_⟩
+  cases hd : d f with
+  | none => simp [hd]
+  | some v => simp [hd, h f v hd]
+
+@[simp] protected theorem or_self (s : Segment) : s.or s = s := or_eq_right_iff.2 le_rfl
 
 /-- Changing a segment to a matrix with a single value sets that feature. -/
 theorem setFeature_bot_or (f : Feature) (v : Bool) (s : Segment) :
@@ -136,12 +164,9 @@ theorem setFeature_bot_or (f : Feature) (v : Bool) (s : Segment) :
   · simp
   · simp [setFeature_apply_of_ne h]
 
-theorem copy_apply_of_ne (h : f ≠ g) (s : Segment) (c : Option Segment) :
-    (s.copy f c) g = s g := by
-  unfold copy
-  cases c.bind (· f) with
-  | none => rfl
-  | some v => exact setFeature_apply_of_ne h s v
+/-- Setting a feature leaves a segment as it is exactly when the segment has that value. -/
+theorem setFeature_eq_self_iff : s.setFeature f v = s ↔ s f = some v := by
+  rw [← setFeature_bot_or, or_eq_right_iff, setFeature_le_iff (bot_apply f), and_iff_left bot_le]
 
 /-! ### Restriction -/
 
@@ -158,6 +183,16 @@ theorem restrict_eq_restrict_iff : restrict C s = restrict C t ↔ Set.EqOn s t 
   · by_cases hf : f ∈ C
     · simp [restrict_apply, hf, h (Finset.mem_coe.2 hf)]
     · simp [restrict_apply, hf]
+
+theorem restrict_le (C : Finset Feature) (s : Segment) : restrict C s ≤ s := fun f v h ↦ by
+  rw [restrict_apply] at h
+  split_ifs at h
+  exact h
+
+/-- Setting a feature changes nothing in the restriction to a set of features that lacks it. -/
+theorem restrict_setFeature (hf : f ∉ C) (s : Segment) (v : Bool) :
+    restrict C (s.setFeature f v) = restrict C s :=
+  restrict_eq_restrict_iff.2 (eqOn_setFeature hf s v)
 
 /-- Restricting to a feature set a segment that has taken another's values on the set keeps
 the other's values. -/

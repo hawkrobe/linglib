@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Phonology.Segmental.Defs
 public import Linglib.Languages.Mayan.Agreement
 public import Linglib.Languages.Mayan.Yukatek.VerbClasses
 public import Linglib.Syntax.Clause.ArgumentRole
@@ -61,7 +60,7 @@ def template : Morphotactics.Template Mayan.VerbSlot :=
 
 /-- The Set A markers by the following segment, with the glides before a vowel; the second and
 third person plurals are the singular prefix with the suffixes *-e'ex* and *-o'ob'*. -/
-def setAExponent : Phonology.Segment.Class → ExponentTable
+def setAExponent : Mayan.StemInitial → ExponentTable
   | .consonant =>
     [(.personNumber .first .singular, [.pref "in"]), (.personNumber .second .singular, [.pref "a"]),
      (.personNumber .third .singular, [.pref "u"]), (.personNumber .first .plural, [.pref "k"]),

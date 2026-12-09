@@ -9,12 +9,21 @@ public import Mathlib.Data.Finset.Card
 
 Hayes's grouping of the distinctive features into manner, laryngeal and place features, with the
 place features split among the three major articulators [labial], [coronal] and [dorsal]. The
-classes are finite sets of features, [the features](##Phonology.FeatureClass.features) listed
-under each of five labels, and [the place class](##Phonology.FeatureClass.place) is the union of
-the three articulator classes. [No two of them overlap](##Phonology.FeatureClass.isLaminar) unless
-one contains the other. A [complex segment](##Phonology.Segment.IsComplex) is one with more than
-one major articulator, and two segments are [homorganic](##Phonology.Segment.Homorganic) when they
-agree on the major articulator features.
+classes are finite sets of features, the features listed under each of five labels, and the
+place class is the union of the three articulator classes. No two of them overlap unless one
+contains the other. A complex segment is one with more than one major articulator, and two
+segments are homorganic when they agree on the major articulator features.
+
+## Main definitions
+
+* `FeatureClass.features c`: the features of the class `c`.
+* `FeatureClass.place`: the union of the labial, coronal and dorsal classes.
+* `Segment.Homorganic s t`: `s` and `t` agree on [labial], [coronal] and [dorsal].
+* `Segment.IsComplex s`: `s` is `+` for more than one of [labial], [coronal] and [dorsal].
+
+## Main results
+
+* `FeatureClass.isLaminar`: any two of the classes are nested or disjoint.
 
 ## Implementation notes
 

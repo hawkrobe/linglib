@@ -95,7 +95,7 @@ def nc : Constraint Cand :=
 /-- NASASSIM (36): a nasal not homorganic with the consonant after it. -/
 def nasAssim : Constraint Cand :=
   (Constraint.ofForbiddenPairs fun a b : Segment ↦
-    a .nasal = true ∧ b.IsConsonant ∧ ¬ a.Homorganic b).comap (·.string .rhs)
+    a .nasal = true ∧ b.IsConsonantal ∧ ¬ a.Homorganic b).comap (·.string .rhs)
 
 /-- *PL/LAB², the self-conjunction of *PL/LAB (15): two labial consonants or glides in a
 word, the non-syllabic segments with labial place. -/
