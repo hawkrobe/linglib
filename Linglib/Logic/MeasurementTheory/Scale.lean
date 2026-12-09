@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Set.Image
-public import Linglib.Logic.MeasurementTheory.CresswellDegree
+public import Linglib.Core.Order.Antisymmetrization
 public import Linglib.Logic.MeasurementTheory.Homogeneity
 
 import Mathlib.Order.Interval.Set.IsoIoo
@@ -13,11 +13,10 @@ import Mathlib.Order.Monotone.Extension
 # Ordinal scales
 
 A measure `μ : E → D` represents the order `μ ⁻¹'o (· ≤ ·)` that it induces on the things measured.
-The classes of things measuring the same are the degrees of that order, and they are the values of
-the measure in their order. Two measures represent one order exactly when the second is the first
-followed by an order embedding of its range, which is what makes the scale ordinal. On a finite
-domain that embedding extends to an order automorphism of the degrees, taken from any set of
-automorphisms that is homogeneous at every length.
+Two measures represent one order exactly when the second is the first followed by an order
+embedding of its range, which is what makes the scale ordinal. On a finite domain that embedding
+extends to an order automorphism of the degrees, taken from any set of automorphisms that is
+homogeneous at every length.
 
 A function of measures is reference invariant when it depends only on the order the measure
 induces. That is invariance under every order embedding of the range of a measure, and it implies
@@ -28,8 +27,6 @@ identity.
 
 ## Main results
 
-* `MeasurementTheory.forall_le_iff_le_iff_exists_orderEmbedding`: two measures induce one order
-  exactly when the second is the first followed by an order embedding of its range.
 * `MeasurementTheory.exists_mem_eq_comp`: on a finite domain, two measures inducing one order
   differ by a member of any set of order automorphisms homogeneous at every length.
 * `MeasurementTheory.factorsThrough_preimage_le_iff_forall_orderEmbedding`: depending only on the
@@ -76,21 +73,6 @@ namespace MeasurementTheory
 variable {E D D' β : Type*}
 
 /-! ### Uniqueness -/
-
-/-- Two measures order alike exactly when the second is the first followed by an order embedding
-of its range. -/
--- [luce-krantz-suppes-tversky-1990] Theorem 22.2, p. 287, for an order
-theorem forall_le_iff_le_iff_exists_orderEmbedding [PartialOrder D] [PartialOrder D'] {μ : E → D}
-    {ν : E → D'} :
-    (∀ a b, ν a ≤ ν b ↔ μ a ≤ μ b) ↔ ∃ g : range μ ↪o D', ν = g ∘ rangeFactorization μ := by
-  refine ⟨fun h ↦ ?_, ?_⟩
-  · have hμ (a b : E) : (Preorder.trace fun a b ↦ μ b ≤ μ a).le a b ↔ μ a ≤ μ b :=
-      Preorder.trace_le_iff_of_le fun _ _ ↦ .rfl
-    have hν (a b : E) := (hμ a b).trans (h a b).symm
-    exact ⟨(CresswellDegree.orderIsoRange μ hμ).symm.toOrderEmbedding.trans
-      (CresswellDegree.lift ν hν), funext fun a ↦ by simp⟩
-  · rintro ⟨g, rfl⟩ a b
-    exact g.le_iff_le
 
 /-- On a finite domain two measures that order alike differ by a member of any set of order
 automorphisms that is homogeneous at every length. -/

@@ -4,16 +4,17 @@ public import Mathlib.Order.Comparable
 public import Mathlib.Order.Concept
 public import Mathlib.Order.Hom.Set
 public import Mathlib.Order.Setoid.Basic
-public import Linglib.Core.Order.PreorderLattice
+public import Linglib.Core.Order.Antisymmetrization
+public import Linglib.Core.Order.Trace
 
 /-!
 # Degrees as equivalence classes
 
 Cresswell builds degrees from a comparison instead of assuming them. Let `φ` be a relation on `E`,
-with `φ a b` read as *`a` exceeds `b`*. The trace of `φ` is the preorder in which `a` is at most
-`b` when `b` exceeds whatever `a` exceeds and whatever exceeds `b` exceeds `a`,
-`(∀ c, φ a c → φ b c) ∧ ∀ c, φ c b → φ c a`. Two things are indistinguishable under `φ` when each
-is at most the other, that is, when they stand in `φ` to the same things on both sides. The
+with `φ a b` read as *`a` exceeds `b`*. In the trace of `φ`, the preorder `Preorder.trace φ`, `a` is
+at most `b` when `b` exceeds whatever `a` exceeds and whatever exceeds `b` exceeds `a`. Two things
+are indistinguishable under `φ` when each is at most the other, that is, when they stand in `φ` to
+the same things on both sides. The
 degrees of `φ` are the classes of indistinguishable things, the antisymmetrization of the trace,
 and so they are partially ordered whatever `φ` is. The comparison also induces a relation between
 degrees, `⟦a⟧ >[φ] ⟦b⟧` when `φ a b`. The degrees are linearly ordered exactly when `φ` is Ferrers
@@ -27,7 +28,6 @@ order.
 
 ## Main definitions
 
-* `Preorder.trace φ`: the trace of the comparison `φ`.
 * `cresswellSetoid φ`: indistinguishability under `φ`, the equivalence of the trace.
 * `CresswellDegree φ`: the degrees of `φ`, with the order of the trace.
 * `x >[φ] y`, notation of the scope `CresswellDegree`: the relation `φ` induces between its
@@ -38,25 +38,18 @@ order.
 
 ## Main results
 
-* `Preorder.trace_eq_lift`: the trace is the pullback of inclusion along the two polars of a
-  point, what it exceeds and what exceeds it.
-* `Preorder.le_trace_iff`: a preorder refines the trace exactly when the comparison is monotone
-  for it, so the trace is the coarsest such preorder.
 * `cresswellSetoid_iff`: two things are indistinguishable exactly when they stand in `φ` to the
   same things on the left and on the right.
 * `le_cresswellSetoid_iff`: an equivalence relation refines indistinguishability exactly when
   the comparison respects it.
-* `Preorder.total_trace_iff`, `CresswellDegree.total_iff`: the trace is total, and the degrees
-  linearly ordered, exactly when the comparison is Ferrers and semitransitive.
-* `Preorder.trace_le_iff_not`, `CresswellDegree.lt_iff`: on a strict weak order the trace is
-  *does not exceed*, and the induced relation is the strict order of the degrees.
+* `CresswellDegree.total_iff`: the degrees are linearly ordered exactly when the comparison is
+  Ferrers and semitransitive.
+* `CresswellDegree.lt_iff`: on a strict weak order the induced relation is the strict order of the
+  degrees.
 * `CresswellDegree.total_and_forall_mk_lt_mk_iff`: the degrees are linearly ordered with the
   comparison as their strict order exactly when the comparison is a strict weak order.
 * `asymm_and_isOrderConnected_iff_exists_measure`: a relation is a strict weak order exactly
   when a measure into a linear order represents it.
-* `Preorder.trace_le_iff_of_lt`, `Preorder.trace_le_iff_of_le`: the trace of a comparison read
-  off a measure into a linear order, strictly or not, is the order of the measure.
-* `Preorder.trace_le_iff_of_isPreorder`: the trace of a preorder is the preorder.
 
 ## Implementation notes
 
@@ -71,12 +64,6 @@ the `<` of the degrees: the two agree when `φ` is a strict weak order (`Cresswe
 and otherwise the trace can be a linear order of which `φ` is only a part, as it is for a
 semiorder that is not a weak order.
 
-`Preorder.trace` is [bouyssou-marchant-2011]'s trace of a relation on a set, the intersection of
-its left and right traces, written here with the lower thing on the left. It is a term and not an
-instance, since `E` may carry an order of its own, and it is defined by its unfolded condition
-and not as `Preorder.lift` along the polars, so that its proofs take the two conjuncts apart; the
-two agree by `Preorder.trace_eq_lift`.
-
 A strict weak order is stated as `[Std.Asymm φ] [IsOrderConnected E φ]`, asymmetry and negative
 transitivity, and not with `IsStrictWeakOrder`. The two conditions come from different
 assumptions in the accounts that supply them, mathlib derives `IsStrictWeakOrder` from them
@@ -90,7 +77,6 @@ about `φ` can supply it.
 
 * [cresswell-1976]
 * [bale-2008]
-* [bouyssou-marchant-2011]
 -/
 
 @[expose] public section
@@ -98,109 +84,6 @@ about `φ` can supply it.
 open Function
 
 variable {E D : Type*} {φ : E → E → Prop} {a b : E}
-
-/-! ### The trace of a comparison -/
-
-namespace Preorder
-
-/-- The trace of a comparison `φ` ranks `a` at most `b` when `b` exceeds whatever `a` exceeds and
-whatever exceeds `b` exceeds `a`. -/
-@[reducible] def trace (φ : E → E → Prop) : Preorder E where
-  le a b := (∀ c, φ a c → φ b c) ∧ ∀ c, φ c b → φ c a
-  le_refl _ := ⟨fun _ ↦ id, fun _ ↦ id⟩
-  le_trans _ _ _ h₁ h₂ := ⟨fun c h ↦ h₂.1 c (h₁.1 c h), fun c h ↦ h₁.2 c (h₂.2 c h)⟩
-
-instance : IsPreorder E (trace φ).le := @instIsPreorderLe E (trace φ)
-
-theorem trace_le_iff : (trace φ).le a b ↔ (∀ c, φ a c → φ b c) ∧ ∀ c, φ c b → φ c a :=
-  Iff.rfl
-
-/-- The trace is the pullback of inclusion along the two polars of a point, what it exceeds and,
-in the reverse order, what exceeds it. -/
-theorem trace_eq_lift (φ : E → E → Prop) :
-    trace φ = Preorder.lift fun a ↦ (upperPolar φ {a}, OrderDual.toDual (lowerPolar φ {a})) :=
-  Preorder.ext fun a b ↦
-    ⟨fun h ↦ ⟨fun c hc ↦ by rintro _ rfl; exact h.1 c (hc (Set.mem_singleton a)),
-        fun c hc ↦ by rintro _ rfl; exact h.2 c (hc (Set.mem_singleton b))⟩,
-      fun h ↦ ⟨fun c hc ↦ h.1 (by rintro _ rfl; exact hc) (Set.mem_singleton b),
-        fun c hc ↦ h.2 (by rintro _ rfl; exact hc) (Set.mem_singleton a)⟩⟩
-
-/-- A preorder refines the trace of a comparison exactly when the comparison is monotone for it:
-raising the thing that exceeds, or lowering the thing exceeded, preserves the comparison. -/
-theorem le_trace_iff {p : Preorder E} :
-    p ≤ trace φ ↔ ∀ ⦃a a' b b'⦄, p.le a a' → p.le b' b → φ a b → φ a' b' :=
-  ⟨fun h _ a' b _ ha hb hab ↦ (h hb).2 a' ((h ha).1 b hab),
-    fun h _ _ hab ↦ ⟨fun c ↦ h hab (p.le_refl c), fun c ↦ h (p.le_refl c) hab⟩⟩
-
-/-- The trace of a comparison is total exactly when the comparison is Ferrers and semitransitive:
-whenever `a` exceeds `b` and `c` exceeds `d`, `a` exceeds `d` or `c` exceeds `b`, and whenever `a`
-exceeds `b` and `b` exceeds `c`, anything is exceeded by `a` or exceeds `c`. -/
-theorem total_trace_iff :
-    Std.Total (trace φ).le ↔
-      (∀ ⦃a b c d⦄, φ a b → φ c d → φ a d ∨ φ c b) ∧
-        ∀ ⦃a b c⦄, φ a b → φ b c → ∀ d, φ a d ∨ φ d c := by
-  refine ⟨fun h ↦ ⟨fun a b c d hab hcd ↦ ?_, fun a b c hab hbc d ↦ ?_⟩,
-    fun ⟨hF, hS⟩ ↦ ⟨fun a b ↦ ?_⟩⟩
-  · exact (h.total a c).symm.imp (fun hca ↦ hca.1 d hcd) fun hac ↦ hac.1 b hab
-  · exact (h.total d b).imp (fun hdb ↦ hdb.2 a hab) fun hbd ↦ hbd.1 c hbc
-  · by_contra hn
-    obtain ⟨h₁, h₂⟩ := not_or.1 hn
-    rw [trace_le_iff, not_and_or] at h₁ h₂
-    push Not at h₁ h₂
-    obtain ⟨c, hac, hbc⟩ | ⟨c, hcb, hca⟩ := h₁ <;>
-      obtain ⟨d, hbd, had⟩ | ⟨d, hda, hdb⟩ := h₂
-    · exact (hF hac hbd).elim had hbc
-    · exact (hS hda hac b).elim hdb hbc
-    · exact (hS hcb hbd a).elim hca had
-    · exact (hF hcb hda).elim hca hdb
-
-/-- The trace of the converse comparison is the dual of the trace. -/
-theorem trace_swap_le_iff : (trace (swap φ)).le a b ↔ (trace φ).le b a :=
-  and_comm
-
-/-- The trace of a preorder, read as *at least*, is the preorder. -/
-theorem trace_le_iff_of_isPreorder (r : E → E → Prop) [IsPreorder E r] :
-    (trace r).le a b ↔ r b a :=
-  ⟨fun h ↦ h.1 a (refl a), fun h ↦ ⟨fun _ ↦ _root_.trans h, fun _ ↦ (_root_.trans · h)⟩⟩
-
-section Scale
-
-variable [IsOrderConnected E φ]
-
-/-- On a strict weak order, one thing is at most another exactly when it does not exceed it. -/
-theorem trace_le_iff_not [Std.Irrefl φ] : (trace φ).le a b ↔ ¬ φ a b :=
-  ⟨fun h hab ↦ irrefl b (h.1 b hab), fun h ↦
-    ⟨fun c hac ↦ (IsOrderConnected.conn a b c hac).resolve_left h,
-      fun c hcb ↦ (IsOrderConnected.conn c a b hcb).resolve_right h⟩⟩
-
-/-- A strict weak order is the strict part of its trace. -/
-theorem trace_lt_iff [Std.Asymm φ] : (trace φ).lt a b ↔ φ b a := by
-  rw [(trace φ).lt_iff_le_not_ge, trace_le_iff_not, trace_le_iff_not, not_not]
-  exact ⟨And.right, fun h ↦ ⟨asymm h, h⟩⟩
-
-end Scale
-
-section Measure
-
-variable [LinearOrder D] {μ : E → D}
-
-/-- The trace of a comparison that a measure into a linear order represents is the order of the
-measure. -/
-theorem trace_le_iff_of_lt (h : ∀ a b, φ a b ↔ μ b < μ a) : (trace φ).le a b ↔ μ a ≤ μ b :=
-  ⟨fun h' ↦ not_lt.1 fun hlt ↦ lt_irrefl _ ((h b b).1 (h'.1 b ((h a b).2 hlt))), fun hle ↦
-    ⟨fun c hac ↦ (h b c).2 (((h a c).1 hac).trans_le hle),
-      fun c hcb ↦ (h c a).2 (hle.trans_lt ((h c b).1 hcb))⟩⟩
-
-end Measure
-
-/-- The trace of the non-strict comparison read off a measure is the order of the measure. -/
-theorem trace_le_iff_of_le [Preorder D] {μ : E → D} (h : ∀ a b, φ a b ↔ μ b ≤ μ a) :
-    (trace φ).le a b ↔ μ a ≤ μ b :=
-  ⟨fun h' ↦ (h b a).1 (h'.1 a ((h a a).2 le_rfl)), fun hle ↦
-    ⟨fun c hac ↦ (h b c).2 (((h a c).1 hac).trans hle),
-      fun c hcb ↦ (h c a).2 (hle.trans ((h c b).1 hcb))⟩⟩
-
-end Preorder
 
 /-! ### Indistinguishability -/
 
@@ -358,8 +241,7 @@ variable [PartialOrder D]
 /-- The degrees of a comparison embed in any order by a measure whose order is the trace of the
 comparison, the degree of `a` going to the measure of `a`. -/
 def lift (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) : CresswellDegree φ ↪o D :=
-  .ofMapLEIff (Quotient.lift μ fun _ _ hab ↦ le_antisymm ((h _ _).1 hab.1) ((h _ _).1 hab.2)) <|
-    Quotient.ind₂ fun _ _ ↦ (h _ _).symm
+  @Antisymmetrization.orderEmbedding E D (Preorder.trace φ) _ μ fun a b ↦ (h a b).symm
 
 @[simp]
 theorem lift_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) (a : E) :
@@ -370,18 +252,12 @@ theorem lift_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a
 comparison, in their order. -/
 noncomputable def orderIsoRange (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) :
     CresswellDegree φ ≃o Set.range μ :=
-  (lift μ h).orderIso.trans (Set.orderIsoOfEq _ _ (Set.range_quot_lift _))
+  @Antisymmetrization.orderIsoRange E D (Preorder.trace φ) _ μ fun a b ↦ (h a b).symm
 
 @[simp]
 theorem coe_orderIsoRange_mk (μ : E → D) (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b)
     (a : E) : (orderIsoRange μ h ⟦a⟧ : D) = μ a :=
   rfl
-
-@[simp]
-theorem orderIsoRange_symm_rangeFactorization (μ : E → D)
-    (h : ∀ a b, (Preorder.trace φ).le a b ↔ μ a ≤ μ b) (a : E) :
-    (orderIsoRange μ h).symm (Set.rangeFactorization μ a) = ⟦a⟧ :=
-  (orderIsoRange μ h).symm_apply_apply ⟦a⟧
 
 end Measure
 
