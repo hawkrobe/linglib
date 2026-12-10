@@ -37,6 +37,11 @@ obligatory control for a predicate exactly where the examples that test the bind
 subject are unacceptable. The computed head of each predicate is the inflectional head of Landau's
 clause of the tense its complement has, with `[Infl]` in the place of agreement.
 
+The calculus has two ways to obligatory control, a negative `[Infl]` and a negative `[T]` beside
+a positive `[Infl]`. No complement here is of the second kind: the untensed one takes one marker
+only. So control goes with a blocked marker alone, and `[T]`, which the calculus treats as
+independent of `[Infl]`, does not enter the prediction.
+
 ## Implementation notes
 
 The calculus on the inflectional head is stated on [landau-2004]'s rule, whose value at a head
@@ -191,10 +196,14 @@ clause of the tense of its complement, with `[Infl]` for agreement. -/
 theorem head_eq_toFiniteness : ∀ l : Lexeme, head l = (l.tense.toFiniteness (infl l) none).i := by
   decide
 
-/-- (24): among the predicates with a value for `[Infl]`, the complements with independent tense
-are those the calculus leaves uncontrolled. -/
-theorem hasOC_head_iff_tense :
-    ∀ l : Lexeme, infl l ≠ none → (HasOC (head l) ↔ l.tense ≠ .independent) := by
+-- no untensed complement takes both markers
+theorem infl_eq_false_of_tense_eq_false :
+    ∀ l : Lexeme, tense l = some false → infl l = some false := by
+  decide
+
+/-- On these predicates the calculus gives obligatory control exactly where a tense marker is
+blocked, whatever the tense of the complement. -/
+theorem hasOC_head_iff_infl : ∀ l : Lexeme, HasOC (head l) ↔ infl l = some false := by
   decide
 
 end Fujii2012
