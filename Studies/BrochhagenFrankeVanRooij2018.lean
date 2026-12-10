@@ -809,15 +809,24 @@ theorem invariant_mutation_iff_and_tendsto (x : Measure Sign) [IsProbabilityMeas
     (mutation.Invariant x ↔ x.real {negative} = 1 / 2) ∧
       Filter.Tendsto (fun n : ℕ ↦ ((mutation ^ n) ∘ₘ x).real {negative}) Filter.atTop
         (nhds (1 / 2)) := by
-  have hab : negative ≠ positive := by decide
-  refine ⟨?_, ?_⟩
-  · rw [Kernel.invariant_iff_of_pair hab eq_negative_or_eq_positive, mutation_real_singleton,
-      mutation_real_singleton, real_positive]
-    simp only [reduceCtorEq, ↓reduceIte]
-    constructor <;> intro h <;> linarith
-  · convert Kernel.tendsto_pow_comp_real_singleton_of_pair hab eq_negative_or_eq_positive
-      (κ := mutation) (μ := x) ?_ ?_ using 2 <;>
-      simp only [mutation_real_singleton, reduceCtorEq, ↓reduceIte] <;> norm_num
+  have hiff (y : Measure Sign) [IsProbabilityMeasure y] :
+      mutation.Invariant y ↔ y.real {negative} = 1 / 2 := by
+    rw [Kernel.invariant_iff_forall_real_singleton]
+    simp only [univ_eq, sum_pair (show negative ≠ positive by decide), mutation_real_singleton]
+    refine ⟨fun h ↦ ?_, fun h b ↦ ?_⟩
+    · have := h negative
+      simp only [reduceCtorEq, ↓reduceIte] at this
+      linarith [real_positive y]
+    · cases b <;> simp only [reduceCtorEq, ↓reduceIte] <;> linarith [real_positive y]
+  refine ⟨hiff x, ?_⟩
+  have : Nonempty Sign := ⟨negative⟩
+  obtain ⟨μ, hμp, hμ⟩ := Kernel.exists_isProbabilityMeasure_invariant mutation
+  rw [← (hiff μ).1 hμ]
+  refine hμ.tendsto_pow_comp_real_singleton_of_forall_ne_zero x (b := negative) (fun a h₀ ↦ ?_)
+    negative
+  have := mutation_real_singleton negative a
+  rw [measureReal_def, h₀] at this
+  split_ifs at this <;> norm_num at this
 
 private theorem replicator_real (x : Measure Sign) [IsProbabilityMeasure x] (i : Sign) :
     (replicator (fitness payoff x) x).real {i} =
