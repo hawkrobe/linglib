@@ -345,6 +345,14 @@ theorem softmax_coe_real_singleton_lt_iff (f : α → β → ℝ) (w : α) {u u'
   have : Nonempty β := ⟨u⟩
   rw [softmax_coe_real_singleton, softmax_coe_real_singleton, Real.softmax_lt_softmax_iff]
 
+/-- A real-valued score on two points gives one of them the logistic function of the score
+difference. -/
+theorem softmax_coe_real_singleton_of_pair (f : α → β → ℝ) (w : α) {u u' : β} (huu' : u ≠ u')
+    (hall : ∀ v, v = u ∨ v = u') :
+    (softmax (fun w u ↦ (f w u : EReal)) w).real {u} = Real.sigmoid (f w u - f w u') := by
+  rw [softmax_real_singleton_of_pair huu' (EReal.coe_ne_bot _) (EReal.coe_ne_bot _)
+    (fun _ ↦ EReal.coe_ne_top _) fun v _ ↦ hall v, EReal.toReal_coe, EReal.toReal_coe]
+
 end Gibbs
 
 end ProbabilityTheory.Kernel

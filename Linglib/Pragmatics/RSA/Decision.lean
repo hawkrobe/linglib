@@ -131,9 +131,8 @@ difference in utility less the difference in cost. -/
 theorem actionSpeaker_real_of_pair (hmm' : m ≠ m') (hall : ∀ c, c = m ∨ c = m') :
     (actionSpeaker β cost π R w).real {m} =
       Real.sigmoid (β * (∫ a, R a w ∂(π m) - ∫ a, R a w ∂(π m')) - (cost m - cost m')) := by
-  rw [actionSpeaker, Kernel.softmax_real_singleton_of_pair hmm' (EReal.coe_ne_bot _)
-    (EReal.coe_ne_bot _) (fun _ ↦ EReal.coe_ne_top _) (fun c _ ↦ hall c), EReal.toReal_coe,
-    EReal.toReal_coe]
+  rw [actionSpeaker, Kernel.softmax_coe_real_singleton_of_pair
+    (fun w m ↦ β * ∫ a, R a w ∂(π m) - cost m) w hmm' hall]
   ring_nf
 
 end Speaker
