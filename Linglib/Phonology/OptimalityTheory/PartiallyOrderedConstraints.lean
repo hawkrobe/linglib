@@ -24,9 +24,13 @@ defined on any `Grammar.Enumeration`, where a candidate's probability is the
 that satisfy the candidate's ERCs.
 
 A ranking satisfies an ERC strictly when its earliest non-neutral constraint is winner-preferring.
-When the grammar ranks a set `D` of the non-neutral constraints above the others and its
-automorphisms act transitively on `D`, each member of `D` comes first equally often, and the ERC
-holds at the rate [$|W ∩ D| / |D|$](##OptimalityTheory.ERC.uniformOn_real_lex_pos). A competition
+Let `D` be a set of non-neutral constraints such that every top segment of a ranking of a grammar
+that contains a non-neutral constraint contains a member of `D`, and suppose the permutations of
+the constraints that preserve `D` and the grammar act transitively on `D`. Then each member of `D`
+comes first equally often, and the ERC holds at the rate
+[$|W ∩ D| / |D|$](##OptimalityTheory.Grammar.Enumeration.uniformOn_extent_real_lex_pos). For the
+grammar of a relation the condition on `D` holds when the relation ranks `D` above the other
+non-neutral constraints. A competition
 between two candidates is [strict satisfaction of their ERC](##picksAt_binary_iff_lex_pos), so
 this is the rate at which a candidate wins. Free ranking of all the constraints and Tesar and
 Smolensky's stratified hierarchies are the two cases used in practice.
@@ -192,21 +196,86 @@ theorem Ranking.Enumeration.IsLinearExtension.picksAt (hσ : σ.IsLinearExtensio
 /-! ### The rate of an ERC
 
 A ranking satisfies an ERC strictly when its earliest non-neutral constraint is winner-preferring
-(`ERC.lex_pos_iff_exists_isMinOn`). Suppose a grammar ranks a set `D` of the non-neutral
-constraints above the remaining ones, and its automorphisms that preserve `D` act transitively on
-`D`, as when `D` is freely ranked. Then every linear extension decides the ERC at its earliest
-member of `D`, and the linear extensions put each member of `D` earliest equally often
-(`Equiv.card_filter_isMinOn_symm_mul_card`), so the ERC holds in the fraction
+(`ERC.lex_pos_iff_exists_isMinOn`). Suppose every top segment of a ranking of a grammar that
+contains a non-neutral constraint contains one from a set `D` of non-neutral constraints, as when
+a relation ranks `D` above the remaining ones, and the permutations preserving `D` and the grammar
+act transitively on `D`, as when `D` is freely ranked. Then every ranking of the grammar decides
+the ERC at its earliest member of `D`, and the rankings put each member of `D` earliest equally
+often (`Equiv.card_filter_isMinOn_symm_mul_card`), so the ERC holds in the fraction
 `|W ∩ D| / |D|` of them. -/
 
 section Rate
 
 variable {α : ERC ι} {D : Finset ι}
 
-/-- The linear extensions of a grammar that strictly satisfy an ERC, counted against all of them,
-when the grammar ranks a set `D` of non-neutral constraints above the other non-neutral ones and
-its automorphisms preserving `D` act transitively on `D`: their number times `|D|` is the number
-of linear extensions times `|W ∩ D|`. -/
+/-- The rankings of a grammar that strictly satisfy an ERC, counted against all of them, when
+every top segment of a ranking of the grammar that contains a non-neutral constraint contains one
+from a set `D` of non-neutral constraints, and the permutations of the constraints that preserve
+`D` and the grammar act transitively on `D`: their number times `|D|` is the number of rankings
+times `|W ∩ D|`. -/
+theorem Grammar.Enumeration.card_filter_lex_pos_mul_card (G : Grammar.Enumeration ι n)
+    (hD : D ⊆ α.support)
+    (h_lead : ∀ σ ∈ G.extent, ∀ k, (∃ a ∈ σ.take k, a ∈ α.support) → ∃ d ∈ σ.take k, d ∈ D)
+    (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι, g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧
+      ∀ σ : Ranking.Enumeration ι n, σ.trans g ∈ G.extent ↔ σ ∈ G.extent) :
+    #(G.extent.toFinite.toFinset.filter
+        fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) * #D =
+      #G.extent.toFinite.toFinset * #(α.W ∩ D) := by
+  classical
+  have key (σ : Ranking.Enumeration ι n) (hσ : σ ∈ G.extent.toFinite.toFinset) :
+      toLex 0 < toLex (α ∘ σ) ↔ ∃ x ∈ α.W ∩ D, IsMinOn σ.symm D x := by
+    rw [Set.Finite.mem_toFinset] at hσ
+    rw [ERC.lex_pos_iff_exists_isMinOn]
+    have hseg (a : ι) (ha : a ∈ α.support) : ∃ d ∈ D, σ.symm d ≤ σ.symm a := by
+      obtain ⟨d, hd, hdD⟩ := h_lead σ hσ (σ.symm a).succ ⟨a, by simp, ha⟩
+      exact ⟨d, hdD, Fin.le_def.2 (Nat.lt_succ_iff.1 (by simpa using hd))⟩
+    refine ⟨fun ⟨x, hx, hmin⟩ ↦ ?_, fun ⟨x, hx, hmin⟩ ↦ ?_⟩
+    · obtain ⟨d, hd, hdx⟩ := hseg x (ERC.W_subset_support hx)
+      obtain rfl : d = x := σ.symm.injective (hdx.antisymm (isMinOn_iff.1 hmin d (hD hd)))
+      exact ⟨d, mem_inter.2 ⟨hx, hd⟩, hmin.of_subset (coe_subset.2 hD)⟩
+    · refine ⟨x, (mem_inter.1 hx).1, isMinOn_iff.2 fun a ha ↦ ?_⟩
+      obtain ⟨d, hd, hda⟩ := hseg a ha
+      exact (isMinOn_iff.1 hmin d hd).trans hda
+  rw [filter_congr key]
+  convert Equiv.card_filter_isMinOn_symm_mul_card _ D _ fun d hd d' hd' ↦ ?_
+  obtain ⟨g, hgd, hgD, hg⟩ := h_aut d hd d' hd'
+  exact ⟨g, hgd, hgD, fun σ ↦ by simp only [Set.Finite.mem_toFinset]; exact hg σ⟩
+
+/-- Under the same hypotheses, the uniform measure on the rankings of the grammar strictly
+satisfies the ERC at the rate `|W ∩ D| / |D|`. -/
+theorem Grammar.Enumeration.uniformOn_extent_real_lex_pos (G : Grammar.Enumeration ι n)
+    (h : G.extent.Nonempty) (hD : D ⊆ α.support)
+    (h_lead : ∀ σ ∈ G.extent, ∀ k, (∃ a ∈ σ.take k, a ∈ α.support) → ∃ d ∈ σ.take k, d ∈ D)
+    (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι, g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧
+      ∀ σ : Ranking.Enumeration ι n, σ.trans g ∈ G.extent ↔ σ ∈ G.extent) :
+    (uniformOn G.extent).real {σ | toLex 0 < toLex (α ∘ σ)} = (#(α.W ∩ D) : ℝ) / #D := by
+  classical
+  have hcard := G.card_filter_lex_pos_mul_card hD h_lead h_aut
+  have hinter : G.extent ∩ {σ | toLex 0 < toLex (α ∘ σ)} =
+      ↑(G.extent.toFinite.toFinset.filter
+        fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) := by
+    ext σ; simp
+  rw [uniformOn_real_apply_of_finite G.extent.toFinite, hinter, Set.ncard_coe_finset,
+    Set.ncard_eq_toFinset_card G.extent G.extent.toFinite]
+  have hpos : 0 < #G.extent.toFinite.toFinset :=
+    card_pos.2 ((Set.Finite.toFinset_nonempty _).2 h)
+  rcases D.eq_empty_or_nonempty with rfl | hne
+  · rw [card_empty, Nat.mul_zero, inter_empty, card_empty, Nat.mul_zero] at hcard
+    have h0 : #(G.extent.toFinite.toFinset.filter
+        fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) = 0 :=
+      card_eq_zero.2 <| filter_eq_empty_iff.2 fun σ hσ hlex ↦ by
+        obtain ⟨x, hx, -⟩ := ERC.lex_pos_iff_exists_isMinOn.1 hlex
+        obtain ⟨d, -, hd⟩ := h_lead σ ((Set.Finite.mem_toFinset _).1 hσ) (σ.symm x).succ
+          ⟨x, by simp, ERC.W_subset_support hx⟩
+        exact notMem_empty d hd
+    rw [h0, inter_empty, card_empty, Nat.cast_zero, zero_div, div_zero]
+  · rw [div_eq_div_iff (by exact_mod_cast hpos.ne') (by exact_mod_cast hne.card_pos.ne')]
+    exact_mod_cast hcard.trans (Nat.mul_comm _ _)
+
+/-- The linear extensions of a relation that strictly satisfy an ERC, counted against all of
+them, when the relation ranks a set `D` of non-neutral constraints above the other non-neutral
+ones and its automorphisms preserving `D` act transitively on `D`: their number times `|D|` is the
+number of linear extensions times `|W ∩ D|`. -/
 theorem ERC.card_filter_lex_pos_mul_card [DecidableRel r] (hD : D ⊆ α.support)
     (h_lead : ∀ a ∈ α.support, a ∉ D → ∃ d ∈ D, r d a)
     (h_aut : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι,
@@ -214,32 +283,24 @@ theorem ERC.card_filter_lex_pos_mul_card [DecidableRel r] (hD : D ⊆ α.support
     #((Ranking.Enumeration.linearExtensions r).filter
         fun σ : Ranking.Enumeration ι n ↦ toLex 0 < toLex (α ∘ σ)) * #D =
       #(Ranking.Enumeration.linearExtensions (n := n) r) * #(α.W ∩ D) := by
-  classical
-  have key (σ : Ranking.Enumeration ι n) (hσ : σ ∈ Ranking.Enumeration.linearExtensions r) :
-      toLex 0 < toLex (α ∘ σ) ↔ ∃ x ∈ α.W ∩ D, IsMinOn σ.symm D x := by
-    rw [Ranking.Enumeration.mem_linearExtensions] at hσ
-    rw [ERC.lex_pos_iff_exists_isMinOn]
-    refine ⟨fun ⟨x, hx, hmin⟩ ↦ ?_, fun ⟨x, hx, hmin⟩ ↦ ?_⟩
-    · have hxD : x ∈ D := by
-        by_contra hxD
-        obtain ⟨d, hd, hdx⟩ := h_lead x (ERC.W_subset_support hx) hxD
-        exact hxD (σ.symm.injective ((hσ d x hdx).antisymm (isMinOn_iff.1 hmin d (hD hd))) ▸ hd)
-      exact ⟨x, mem_inter.2 ⟨hx, hxD⟩, hmin.of_subset (coe_subset.2 hD)⟩
-    · refine ⟨x, (mem_inter.1 hx).1, isMinOn_iff.2 fun a ha ↦ ?_⟩
-      by_cases haD : a ∈ D
-      · exact isMinOn_iff.1 hmin a haD
-      · obtain ⟨d, hd, hda⟩ := h_lead a ha haD
-        exact (isMinOn_iff.1 hmin d hd).trans (hσ d a hda)
-  have hS : ∀ d ∈ D, ∀ d' ∈ D, ∃ g : Equiv.Perm ι, g d = d' ∧ (∀ z, g z ∈ D ↔ z ∈ D) ∧
-      ∀ σ : Ranking.Enumeration ι n, σ.trans g ∈ Ranking.Enumeration.linearExtensions r ↔
-        σ ∈ Ranking.Enumeration.linearExtensions r :=
-      fun d hd d' hd' ↦ by
-    obtain ⟨g, hgd, hgD, hg⟩ := h_aut d hd d' hd'
+  have hext : (Grammar.Enumeration.ofRel r : Grammar.Enumeration ι n).extent.toFinite.toFinset =
+      Ranking.Enumeration.linearExtensions r := by
+    ext σ
+    rw [Set.Finite.mem_toFinset, Grammar.Enumeration.mem_extent_ofRel,
+      Ranking.Enumeration.mem_linearExtensions]
+  rw [← hext]
+  refine Grammar.Enumeration.card_filter_lex_pos_mul_card _ hD (fun σ hσ k ⟨a, hak, ha⟩ ↦ ?_)
+    fun d hd d' hd' ↦ ?_
+  · by_cases haD : a ∈ D
+    · exact ⟨a, hak, haD⟩
+    · obtain ⟨d, hd, hda⟩ := h_lead a ha haD
+      refine ⟨d, ?_, hd⟩
+      rw [Ranking.Enumeration.mem_take] at hak ⊢
+      exact lt_of_le_of_lt (Fin.le_def.1 (Grammar.Enumeration.mem_extent_ofRel.1 hσ d a hda)) hak
+  · obtain ⟨g, hgd, hgD, hg⟩ := h_aut d hd d' hd'
     exact ⟨g, hgd, hgD, fun σ ↦ by
-      rw [Ranking.Enumeration.mem_linearExtensions, Ranking.Enumeration.mem_linearExtensions,
+      rw [Grammar.Enumeration.mem_extent_ofRel, Grammar.Enumeration.mem_extent_ofRel,
         Ranking.Enumeration.isLinearExtension_trans_iff, hg]⟩
-  rw [filter_congr key]
-  convert Equiv.card_filter_isMinOn_symm_mul_card _ D _ hS
 
 /-- When a grammar ranks a set `D` of non-neutral constraints above the other non-neutral ones
 and its automorphisms preserving `D` act transitively on `D`, the uniform measure on its linear
