@@ -28,10 +28,12 @@ three features, the bundle of the exclusive first person and that of the second 
 nested, and neither are their domains.
 
 The singular is defined of the atoms and every other number of everything, so the strengthened
-plural is defined of the non-atoms. Over a domain with referents gendered masculine and referents
-gendered feminine, [feminine] is defined of the referents not gendered masculine and [neuter] of
-those gendered neither way. The masculine restricts nothing, and strengthening leaves it the
-referents gendered masculine, the feminine those gendered feminine and the neuter the rest.
+plural is defined of the non-atoms. Over a domain with individuals gendered masculine and
+individuals gendered feminine, [feminine] is defined of the referents with no part gendered
+masculine and [neuter] of those with no gendered part. The masculine restricts nothing, and
+strengthening leaves it the referents with a part gendered masculine, the feminine those with a
+part gendered feminine and none gendered masculine, and the neuter the rest. A coordination with
+a masculine conjunct is then masculine, and one of a feminine with a neuter conjunct feminine.
 
 ## Main definitions
 
@@ -52,8 +54,11 @@ referents gendered masculine, the feminine those gendered feminine and the neute
 * `Person.Features.not_dom_subset_dom`: the domains of the exclusive first person and of the
   second person, as bundles of all three features, are not nested.
 * `Number.strengthen_plural`: the plural is strengthened to the non-atoms.
-* `Gender.strengthen_toUD`: the masculine and the feminine are strengthened to the referents
-  gendered that way.
+* `Gender.strengthen_masculine`, `Gender.strengthen_feminine`: the masculine is strengthened to
+  the referents with a part gendered masculine, and the feminine to those with a part gendered
+  feminine and none gendered masculine.
+* `Gender.sup_mem_strengthen_masculine`, `Gender.sup_mem_strengthen_feminine`: the gender of a
+  coordination.
 
 ## Implementation notes
 
@@ -61,7 +66,8 @@ An absent feature, and a value without a bundle, the impersonal person, the numb
 dual and the non-sex-based genders, denote the whole domain; the semantically unmarked values,
 third person, plural and masculine, are the empty bundles, whose unrestricted domain Wang finds
 recruited by honorification. A referent may be gendered neither way, and then it lies in all three
-gender domains.
+gender domains. The gender of a sum is read off its parts, so a gendered domain supplies the
+gender of individuals only, and a sum of a man and a woman has a part of each gender.
 
 The person entries take the agent and the addressee as parts of the referent where Sauerland has
 them overlap it; the two coincide for an atomic agent and addressee. A person of the standard
@@ -419,13 +425,20 @@ end Number
 
 namespace Gender
 
-variable {E : Type*} [Gendered E] (x : E)
+open Presupposition
 
-/-- Over a gendered entity domain, [feminine] is defined of the referents not gendered masculine
-and [neuter] of those gendered neither way. -/
+section PartialOrder
+
+variable {E : Type*} [PartialOrder E] [Gendered E] {x y : E}
+
+local notation "M" => (upperClosure (Gendered.masculine : Set E) : Set E)
+local notation "F" => (upperClosure (Gendered.feminine : Set E) : Set E)
+
+/-- Over a gendered domain of individuals and their sums, [feminine] is defined of the referents
+with no part gendered masculine and [neuter] of those with no part gendered either way. -/
 def Feature.dom : Feature → Set E
-  | .feminine => Gendered.masculineᶜ
-  | .neuter => Gendered.masculineᶜ ∩ Gendered.feminineᶜ
+  | .feminine => Mᶜ
+  | .neuter => Mᶜ ∩ Fᶜ
 
 /-- [neuter], which depends on [feminine], is defined of fewer referents. -/
 theorem Feature.dom_anti : Antitone (Feature.dom : Feature → Set E)
@@ -433,28 +446,26 @@ theorem Feature.dom_anti : Antitone (Feature.dom : Feature → Set E)
   | .feminine, .neuter, _ => Set.inter_subset_left
   | .neuter, .feminine, h => absurd h (by decide)
 
-/-- Over a gendered entity domain, the feminine is defined of the referents not gendered
-masculine and the neuter of those gendered neither way; the masculine, an absent value and the
-common gender restrict nothing. -/
+/-- The feminine is defined of the referents with no part gendered masculine and the neuter of
+those with no gendered part; the masculine, an absent value and the common gender restrict
+nothing. -/
 def dom (g : Option UD.Gender) : Set E :=
   (g.bind Features.ofUD).elim Set.univ (·.inf Feature.dom)
 
 @[simp] theorem dom_none : dom (E := E) none = Set.univ := rfl
 
-@[simp] theorem mem_dom_neuter :
-    x ∈ dom (some .Neut) ↔ x ∉ Gendered.masculine ∧ x ∉ Gendered.feminine := by
-  simp [dom, Features.ofUD, Features.neuter_eq, Feature.dom]
-
-@[simp] theorem mem_dom_feminine : x ∈ dom (some .Fem) ↔ x ∉ Gendered.masculine := by
-  simp [dom, Features.ofUD, Features.feminine_eq, Feature.dom]
-
 @[simp] theorem dom_masculine : dom (E := E) (some .Masc) = Set.univ := by
   simp [dom, Features.ofUD, Features.masculine]
 
+@[simp] theorem dom_feminine : dom (E := E) (some .Fem) = Mᶜ := by
+  simp [dom, Features.ofUD, Features.feminine_eq, Feature.dom]
+
+@[simp] theorem dom_neuter : dom (E := E) (some .Neut) = Mᶜ ∩ Fᶜ := by
+  simp [dom, Features.ofUD, Features.neuter_eq, Feature.dom]
+
 /-- The neuter domain lies inside the feminine one, the containment `[+neuter] → [+feminine]` of
 the decomposition as a fact about referents. -/
-theorem dom_neuter_subset_dom_feminine :
-    dom (E := E) (some .Neut) ⊆ dom (some .Fem) :=
+theorem dom_neuter_subset_dom_feminine : dom (E := E) (some .Neut) ⊆ dom (some .Fem) :=
   Finset.inf_mono (by decide : Features.feminine ⊆ Features.neuter)
 
 /-- The alternatives of a gender under Maximize Presupposition: a value competes with the
@@ -463,48 +474,86 @@ def alts : Option UD.Gender → Set (Option UD.Gender)
   | none => ∅
   | some _ => {some .Masc, some .Fem, some .Neut}
 
-/-- The gender a word restricts its referents to, realized on a pronoun, is defined of every
-referent the word admits: a pronoun agreeing with *mother* or *father* presupposes nothing the
-noun does not already require. -/
-theorem referents_subset_dom (g : ReferentGender) :
-    g.referents ⊆ dom (E := E) (some g.toUD) := by
-  cases g
-  · simp [ReferentGender.toUD]
-  · exact fun x hx ↦ (mem_dom_feminine x).2 (Gendered.disjoint.notMem_of_mem_right hx)
+/-- Where some referent is gendered masculine, the strengthened masculine is defined of the
+referents with a part gendered masculine. -/
+theorem strengthen_masculine (h : (Gendered.masculine : Set E).Nonempty) :
+    strengthen alts dom (some .Masc) = M := by
+  obtain ⟨a, ha⟩ := h
+  rw [strengthen_eq_sdiff (ψ := some .Fem) (by simp [alts])
+    ⟨by simp, fun hsub ↦ by
+      have := hsub (show a ∈ dom (some .Masc) by simp)
+      rw [dom_feminine] at this
+      exact this ⟨a, ha, le_rfl⟩⟩]
+  · simp
+  · rintro χ (rfl | rfl | rfl) hss
+    exacts [absurd rfl hss.ne, subset_rfl, dom_neuter_subset_dom_feminine]
 
-/-- Strengthened against the other genders, a pronoun's gender is defined of exactly the referents
-a word of that referent gender admits, where there are any: *he* and *she* convey by competition
-what *father* and *mother* require. -/
-theorem strengthen_toUD {g : ReferentGender} (h : (g.referents (E := E)).Nonempty) :
-    Presupposition.strengthen alts dom (some g.toUD) = g.referents (E := E) := by
-  obtain ⟨y, hy⟩ := h
-  have hnot {z : E} (hz : z ∈ Gendered.feminine) : z ∉ Gendered.masculine :=
-    Gendered.disjoint.notMem_of_mem_right hz
-  cases g
-  · rw [ReferentGender.toUD, Presupposition.strengthen_eq_sdiff (ψ := some .Fem) (by simp [alts])
-      ⟨by simp, fun hsub ↦ (mem_dom_feminine y).1 (hsub (by simp)) hy⟩]
-    · ext x; simp
-    · rintro χ (rfl | rfl | rfl) hss
-      exacts [absurd rfl hss.ne, subset_rfl, dom_neuter_subset_dom_feminine]
-  · rw [ReferentGender.toUD, Presupposition.strengthen_eq_sdiff (ψ := some .Neut) (by simp [alts])
-      ⟨dom_neuter_subset_dom_feminine, fun hsub ↦
-        ((mem_dom_neuter y).1 (hsub ((mem_dom_feminine y).2 (hnot hy)))).2 hy⟩]
-    · ext x
-      simp only [Set.mem_sdiff, mem_dom_feminine, mem_dom_neuter, not_and, not_not,
-        ReferentGender.referents_female]
-      exact ⟨fun ⟨h₁, h₂⟩ ↦ h₂ h₁, fun hx ↦ ⟨hnot hx, fun _ ↦ hx⟩⟩
-    · rintro χ (rfl | rfl | rfl) hss
-      exacts [absurd (by simp) hss.not_subset, absurd rfl hss.ne, subset_rfl]
+/-- Where some referent has a part gendered feminine and none gendered masculine, the
+strengthened feminine is defined of such referents. -/
+theorem strengthen_feminine (h : (F \ M).Nonempty) :
+    strengthen alts dom (some .Fem) = F \ M := by
+  obtain ⟨y, hyF, hyM⟩ := h
+  rw [strengthen_eq_sdiff (ψ := some .Neut) (by simp [alts])
+    ⟨dom_neuter_subset_dom_feminine, fun hsub ↦ by
+      have := hsub (show y ∈ dom (some .Fem) by simpa using hyM)
+      rw [dom_neuter] at this
+      exact this.2 hyF⟩]
+  · ext x
+    simp only [dom_feminine, dom_neuter, Set.mem_sdiff, Set.mem_compl_iff, Set.mem_inter_iff]
+    tauto
+  · rintro χ (rfl | rfl | rfl) hss
+    exacts [absurd (by simp) hss.not_subset, absurd rfl hss.ne, subset_rfl]
 
-/-- The neuter has no stronger competitor and stays defined of the referents gendered neither
-way. -/
-theorem strengthen_neuter :
-    Presupposition.strengthen alts dom (some .Neut) =
-      (Gendered.masculine ∪ Gendered.feminine : Set E)ᶜ := by
-  rw [Presupposition.strengthen_eq_self]
-  · ext x; simp
-  · rintro ψ (rfl | rfl | rfl) hss
-    exacts [hss.not_subset (by simp), hss.not_subset dom_neuter_subset_dom_feminine,
-      hss.ne rfl]
+/-- The neuter has no stronger competitor and stays defined of the referents with no gendered
+part. -/
+theorem strengthen_neuter : strengthen alts dom (some .Neut) = (Mᶜ ∩ Fᶜ : Set E) := by
+  rw [strengthen_eq_self, dom_neuter]
+  rintro ψ (rfl | rfl | rfl) hss
+  exacts [hss.not_subset (by simp), hss.not_subset dom_neuter_subset_dom_feminine, hss.ne rfl]
+
+/-- Where no referent gendered masculine is part of one gendered feminine, a pronoun's
+strengthened gender is defined of every referent a word of that referent gender admits: *he* and
+*she* are defined of what *father* and *mother* require. -/
+theorem referents_subset_strengthen (g : ReferentGender)
+    (h : ∀ a ∈ (Gendered.masculine : Set E), ∀ b ∈ (Gendered.feminine : Set E), ¬ a ≤ b) :
+    g.referents ⊆ strengthen alts (dom (E := E)) (some g.toUD) := fun x hx ↦ by
+  cases g
+  · rw [ReferentGender.toUD, strengthen_masculine ⟨x, hx⟩]
+    exact ⟨x, hx, le_rfl⟩
+  · have hxFM : x ∈ F \ M := ⟨⟨x, hx, le_rfl⟩, fun ⟨a, ha, hax⟩ ↦ h a ha x hx hax⟩
+    rw [ReferentGender.toUD, strengthen_feminine ⟨x, hxFM⟩]
+    exact hxFM
+
+end PartialOrder
+
+/-! ### The gender of a sum -/
+
+section Sup
+
+variable {E : Type*} [SemilatticeSup E] [Gendered E] {x y : E}
+
+local notation "M" => (upperClosure (Gendered.masculine : Set E) : Set E)
+local notation "F" => (upperClosure (Gendered.feminine : Set E) : Set E)
+
+/-- A coordination with a conjunct that has a part gendered masculine is masculine. -/
+theorem sup_mem_strengthen_masculine (hx : x ∈ M) :
+    x ⊔ y ∈ strengthen alts dom (some .Masc) := by
+  obtain ⟨a, ha, hax⟩ := hx
+  rw [strengthen_masculine ⟨a, ha⟩]
+  exact ⟨a, ha, hax.trans le_sup_left⟩
+
+/-- Where a referent gendered masculine is part of a sum only by being part of a summand, a
+coordination of a conjunct with a part gendered feminine and none gendered masculine with a
+conjunct with no part gendered masculine is feminine. -/
+theorem sup_mem_strengthen_feminine
+    (h : ∀ a ∈ (Gendered.masculine : Set E), ∀ ⦃x y⦄, a ≤ x ⊔ y → a ≤ x ∨ a ≤ y)
+    (hx : x ∈ F \ M) (hy : y ∉ M) : x ⊔ y ∈ strengthen alts dom (some .Fem) := by
+  obtain ⟨⟨b, hb, hbx⟩, hxM⟩ := hx
+  have hxy : x ⊔ y ∈ F \ M := ⟨⟨b, hb, hbx.trans le_sup_left⟩, fun ⟨a, ha, haxy⟩ ↦
+    (h a ha haxy).elim (fun hax ↦ hxM ⟨a, ha, hax⟩) fun hay ↦ hy ⟨a, ha, hay⟩⟩
+  rw [strengthen_feminine ⟨_, hxy⟩]
+  exact hxy
+
+end Sup
 
 end Gender
