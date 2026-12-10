@@ -1,7 +1,6 @@
 module
 
 public import Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition
-public import Linglib.Phonology.OptimalityTheory.Filtration
 public import Mathlib.Order.Concept
 
 /-!
@@ -23,8 +22,6 @@ rankings of both, the top has every ranking, and the bottom is the grammar of al
 * `OptimalityTheory.Grammar.Enumeration`, `OptimalityTheory.Grammar`: the grammars over the
   constraints `ι`.
 * `OptimalityTheory.Grammar.Enumeration.ofERCs`: the grammar presented by a set of ERCs.
-* `OptimalityTheory.Grammar.Enumeration.ofWinner`: the grammar under which a candidate of a
-  tableau is optimal.
 
 ## Main results
 
@@ -32,10 +29,6 @@ rankings of both, the top has every ranking, and the bottom is the grammar of al
   iff the same rankings satisfy them.
 * `OptimalityTheory.Grammar.Enumeration.eq_bot_iff_extent`: over at least one constraint, the
   bottom grammar is the one with no ranking.
-* `OptimalityTheory.Grammar.Enumeration.mem_extent_ofWinner`: the rankings of the grammar of a
-  winner are those under which it is optimal.
-* `OptimalityTheory.ConstraintSystem.isExtent_setOf_typology`: each class of a typology is the
-  set of rankings of a grammar.
 
 ## Implementation notes
 
@@ -47,7 +40,6 @@ hypothesis `G.extent.Nonempty` of the statements that need it.
 
 * [N. Merchant, J. Riggle, *OT grammars, beyond partial orders: ERC sets and antimatroids*
   (2016)][merchant-riggle-2016]
-* [N. Merchant and A. Prince, *The Mother of All Tableaux* (2022)][merchant-prince-2022]
 * [A. Prince, *Entailed Ranking Arguments* (2002)][prince-2002]
 -/
 
@@ -114,50 +106,5 @@ theorem ofERCs_inf_ofERCs_eq_bot [Nonempty ι] {α β : ERC ι} (hα : α ∈ E)
     ERC.not_satisfiedBy_of_isContradictory_fuse h (h₁ hα) (h₂ hβ)
 
 end Grammar.Enumeration
-
-/-! ### The grammar of a winner -/
-
-section Winner
-
-variable {C : Type*} {T : Tableau C ι} {candidates : Finset C} {w : C}
-  {σ : Ranking.Enumeration ι n}
-
-/-- The grammar of a winner among the candidates of a tableau, presented by its ERC against each
-candidate. `T c k` is the number of violations of the constraint `k` by the candidate `c`. -/
-def Grammar.Enumeration.ofWinner (T : Tableau C ι) (candidates : Finset C)
-    (w : C) : Grammar.Enumeration ι n :=
-  .ofERCs ((fun l ↦ ercOfProfiles (T w) (T l)) '' candidates)
-
-/-- The rankings of the grammar of a winner are those under which it is optimal. -/
-theorem Grammar.Enumeration.mem_extent_ofWinner (hw : w ∈ candidates) :
-    σ ∈ (Grammar.Enumeration.ofWinner T candidates w).extent ↔
-      w ∈ filtration T candidates (List.ofFn σ) := by
-  rw [← Ranking.Enumeration.optimal_eq_filtration, σ.mem_optimal_iff_satisfiedBy,
-    and_iff_right hw]
-  exact ⟨fun h l hl ↦ h ⟨l, Finset.mem_coe.2 hl, rfl⟩, by rintro h _ ⟨l, hl, rfl⟩; exact h l hl⟩
-
-/-- Two winners are optimal together under no ranking when an ERC of the one and an ERC of the
-other fuse to an ERC with an `L` and no `W`. -/
-theorem Grammar.Enumeration.ofWinner_inf_ofWinner_eq_bot [Nonempty ι] {C' : Type*}
-    {T' : Tableau C' ι} {candidates' : Finset C'} {w' : C'} {d : C} {d' : C'}
-    (hd : d ∈ candidates) (hd' : d' ∈ candidates')
-    (h : ((ercOfProfiles (T w) (T d)).fuse
-      (ercOfProfiles (T' w') (T' d'))).IsContradictory) :
-    (Grammar.Enumeration.ofWinner T candidates w ⊓
-      Grammar.Enumeration.ofWinner T' candidates' w' : Grammar.Enumeration ι n) =
-      ⊥ :=
-  Grammar.Enumeration.ofERCs_inf_ofERCs_eq_bot ⟨d, Finset.mem_coe.2 hd, rfl⟩
-    ⟨d', Finset.mem_coe.2 hd', rfl⟩ h
-
-end Winner
-
-/-! ### The grammars of a typology -/
-
-/-- Each class of a typology is the set of rankings of a grammar: the rankings with a given
-language are those satisfying its ERC grammar ([merchant-prince-2022]). -/
-theorem ConstraintSystem.isExtent_setOf_typology {I O ι : Type*} (S : ConstraintSystem I O ι)
-    (r : Ranking.Enumeration ι n) : Order.IsExtent ERC.SatisfiedBy {r' | S.typology r r'} :=
-  ⟨S.ercGrammar r, Set.ext fun _ ↦
-    ConstraintSystem.forall_ercGrammar_satisfiedBy_iff.trans eq_comm⟩
 
 end OptimalityTheory

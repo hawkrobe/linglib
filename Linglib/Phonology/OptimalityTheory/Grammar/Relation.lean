@@ -29,8 +29,6 @@ a ranking is the grammar of a relation.
 * `OptimalityTheory.Grammar.Enumeration.mem_intent_ofRel`: the ERCs of the grammar of a transitive
   antisymmetric relation are those in which every loser-preferring constraint is below a
   winner-preferring one.
-* `OptimalityTheory.Grammar.Enumeration.ofRel_le_ofWinner_iff`: the grammar of such a relation
-  lies below the grammar of a winner iff each of the winner's ERCs holds of the relation.
 * `OptimalityTheory.Grammar.Enumeration.exists_notMem_range_ofRel`: over three constraints the
   grammar of the single ERC `(W, W, L)` is the grammar of no relation.
 
@@ -173,18 +171,6 @@ theorem ERC.holds_iff_forall_satisfiedBy [Fintype ι] [IsTrans ι r] [Std.Antisy
   classical
   rw [← Grammar.Enumeration.mem_intent_ofRel hn, ← Concept.upperPolar_extent]
   exact forall_congr' fun σ ↦ by rw [Grammar.Enumeration.mem_extent_ofRel]
-
-/-- The grammar of a diagram lies below the grammar of a winner iff each of the winner's ERCs
-holds of the diagram: the winner is optimal under every ranking that extends the diagram. -/
-theorem Grammar.Enumeration.ofRel_le_ofWinner_iff [Fintype ι] [IsTrans ι r] [Std.Antisymm r]
-    {C : Type*} {T : Tableau C ι} {candidates : Finset C} {w : C}
-    (hn : Fintype.card ι = n := by simp) :
-    (Grammar.Enumeration.ofRel r : Grammar.Enumeration ι n) ≤
-        Grammar.Enumeration.ofWinner T candidates w ↔
-      ∀ d ∈ candidates, (ercOfProfiles (T w) (T d)).Holds r := by
-  rw [Grammar.Enumeration.ofWinner, Concept.le_ofAttributes_iff]
-  exact ⟨fun h d hd ↦ (Grammar.Enumeration.mem_intent_ofRel hn).1 (h ⟨d, Finset.mem_coe.2 hd, rfl⟩),
-    by rintro h _ ⟨d, hd, rfl⟩; exact (Grammar.Enumeration.mem_intent_ofRel hn).2 (h d hd)⟩
 
 /-- Some grammar with a ranking is the grammar of no relation on the constraints: over three
 constraints, the grammar of the ERC `(W, W, L)`, whose rankings share no ranking of two
