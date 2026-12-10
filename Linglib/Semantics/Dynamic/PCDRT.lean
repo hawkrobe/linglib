@@ -39,6 +39,8 @@ same two sets.
   under `D`.
 * `PCDRT.value_eq_of_mem_maxSub_distribOrId`: after `max^{u'⊑u}(⟨u'⟩(D))` the values of `u'` are
   the values `x` of `u` whose whole cell, with `u'` set to `x`, has an output under `D`.
+* `PCDRT.mem_maxSub_distribOrId_of_forall_cell`: an output of `max^{u'⊑u}(⟨u'⟩(D))` is glued from
+  one output of `D` for each cell that has one, each not properly included in another.
 * `PCDRT.mem_determiner_iff_inter`: the generalized determiner of `q` is that of the conservative
   determiner `fun A B ↦ q A (A ∩ B)`.
 * `PCDRT.mem_determiner_iff`: on a non-empty restrictor, and for a static determiner false of an
@@ -799,6 +801,25 @@ theorem value_eq_of_mem_max_distribOrId (hD : Preserves ![u] D)
       ⟨.inr ho, hO o ho ▸ Part.some_dom _⟩
     exact hx ⟨o, this.1, hO o ho⟩
 
+/-- Under full structured inclusion the cell of a value of `u'` is the whole cell of that value
+of `u`, with `u'` set to it. -/
+theorem cell_eq_image_of_mem_structSubAll {M : Set S} (huu' : u ≠ u') (hKM : K ~[intro u'] M)
+    (hss : M ∈ structSubAll u' u) (hx : x ∈ value u' M) :
+    cell u' (.some x) M = (extend · u' (.some x)) '' cell u (.some x) K := by
+  ext m
+  constructor
+  · rintro ⟨hm, hmx⟩
+    obtain ⟨k, hk, e, rfl⟩ := hKM.2 m hm
+    have hu := hss.1 _ hm
+    rw [hmx, val_extend_of_ne _ _ _ _ huu'] at hu
+    rw [val_extend_self] at hmx
+    exact ⟨k, ⟨hk, (hu.resolve_right (by simp)).symm⟩, by rw [hmx]⟩
+  · rintro ⟨k, ⟨hk, hkx⟩, rfl⟩
+    obtain ⟨m, hm, e, rfl⟩ := hKM.1 k hk
+    have := hss.2 _ hm x hx (by rw [val_extend_of_ne _ _ _ _ huu', hkx])
+    rw [val_extend_self] at this
+    exact ⟨this ▸ hm, val_extend_self ..⟩
+
 /-- The nuclear scope set: the values of `u'` after `max^{u'⊑u}(⟨u'⟩(D))` are the values `x` of `u`
 whose whole cell, with `u'` set to `x`, has an output under `D`. -/
 theorem value_eq_of_mem_maxSub_distribOrId (huu' : u ≠ u') (hD : Preserves ![u', u] D)
@@ -808,21 +829,7 @@ theorem value_eq_of_mem_maxSub_distribOrId (huu' : u ≠ u') (hD : Preserves ![u
   obtain ⟨M, hKM, hMJ⟩ := max_subset _ _ h
   obtain ⟨hss, hMJ⟩ := mem_test_comp.1 hMJ
   obtain ⟨-, hv, hcell⟩ := mem_distribOrId.1 hMJ
-  have hcopy {x : E} (hx : x ∈ value u' M) :
-      cell u' (.some x) M = (extend · u' (.some x)) '' cell u (.some x) K := by
-    ext m
-    constructor
-    · rintro ⟨hm, hmx⟩
-      obtain ⟨k, hk, e, rfl⟩ := hKM.2 m hm
-      have hu := hss.1 _ hm
-      rw [hmx, val_extend_of_ne _ _ _ _ huu'] at hu
-      rw [val_extend_self] at hmx
-      exact ⟨k, ⟨hk, (hu.resolve_right (by simp)).symm⟩, by rw [hmx]⟩
-    · rintro ⟨k, ⟨hk, hkx⟩, rfl⟩
-      obtain ⟨m, hm, e, rfl⟩ := hKM.1 k hk
-      have := hss.2 _ hm x hx (by rw [val_extend_of_ne _ _ _ _ huu', hkx])
-      rw [val_extend_self] at this
-      exact ⟨this ▸ hm, val_extend_self ..⟩
+  have hcopy {x : E} (hx : x ∈ value u' M) := cell_eq_image_of_mem_structSubAll huu' hKM hss hx
   ext x
   constructor
   · intro hx
@@ -884,6 +891,132 @@ theorem value_eq_of_mem_maxSub_distribOrId (huu' : u ≠ u') (hD : Preserves ![u
       ⟨.inl ⟨hj.1, fun ht ↦ by simp [hT j ht] at hj⟩, hj.2⟩
     have := (mem_max.1 h).le_of_le hJ' hle ⟨.inr ho, hO o ho ▸ Part.some_dom _⟩
     exact hx ⟨o, this.1, hO o ho⟩
+
+theorem mem_max_of_subset (hDD' : D ⊆ D') (h : I ~[max u D'] J) (hJ : I ~[intro u ○ D] J) :
+    I ~[max u D] J :=
+  mem_max.2 ⟨hJ, fun _ ⟨L, hIL, hLK⟩ hle ↦ (mem_max.1 h).le_of_le ⟨L, hIL, hDD' hLK⟩ hle⟩
+
+/-- Outputs of `max^{u'⊑u}(⟨u'⟩(D))` are glued from cells: given a set `B` of values of `u`, and
+for each `x ∈ B` an output `O x` of the cell of `x` that no other output of that cell properly
+includes, the union of the `O x` with the remaining rows, where `u'` is ★, is an output, provided
+the cell of no value outside `B` has an output. -/
+theorem mem_maxSub_distribOrId_of_forall_cell (huu' : u ≠ u') (hD : Preserves ![u', u] D)
+    {B : Set E} {O : E → Set S} (hB : B ⊆ value u K)
+    (hO : ∀ x ∈ B, (extend · u' (.some x)) '' cell u (.some x) K ~[D] O x)
+    (hmax : ∀ x ∈ B, ∀ O', (extend · u' (.some x)) '' cell u (.some x) K ~[D] O' →
+      O x ⊆ O' → O' ⊆ O x)
+    (hnot : ∀ x ∈ value u K, x ∉ B → (extend · u' (.some x)) '' cell u (.some x) K ∉ D.dom) :
+    K ~[maxSub u' u (distribOrId u' D)]
+      ((extend · u' ⊥) '' {k ∈ K | ∀ x ∈ B, val u k ≠ .some x} ∪ ⋃ x ∈ B, O x) := by
+  set T : Set S := (extend · u' ⊥) '' {k ∈ K | ∀ x ∈ B, val u k ≠ .some x}
+  set C : E → Set S := fun x ↦ (extend · u' (.some x)) '' cell u (.some x) K
+  have hT : ∀ t ∈ T, val u' t = ⊥ := by
+    rintro _ ⟨k, -, rfl⟩
+    exact val_extend_self ..
+  have hC : ∀ x, ∀ c ∈ C x, val u' c = .some x := by
+    rintro x _ ⟨k, -, rfl⟩
+    exact val_extend_self ..
+  have hCne : ∀ x ∈ B, (C x).Nonempty := fun x hx ↦
+    let ⟨k, hk, hkx⟩ := hB hx; ⟨_, k, ⟨hk, hkx⟩, rfl⟩
+  have hOu : ∀ x ∈ B, ∀ o ∈ O x, val u' o = .some x := fun x hx o ho ↦ by
+    obtain ⟨c, hc, hco⟩ := hD.exists_of_mem (hO x hx) ho
+    exact (hco 0).symm.trans (hC x c hc)
+  have hOne : ∀ x ∈ B, (O x).Nonempty := fun x hx ↦
+    Set.image_nonempty.1 (hD.image_eq (hO x hx) ▸ (hCne x hx).image _)
+  have key (F : E → Set S) (hF : ∀ x ∈ B, ∀ o ∈ F x, val u' o = .some x)
+      (hne : ∀ x ∈ B, (F x).Nonempty) :
+      value u' (T ∪ ⋃ x ∈ B, F x) = B ∧ cell u' ⊥ (T ∪ ⋃ x ∈ B, F x) = T ∧
+        ∀ x ∈ B, cell u' (.some x) (T ∪ ⋃ x ∈ B, F x) = F x := by
+    refine ⟨Set.ext fun y ↦ ⟨?_, fun hy ↦ ?_⟩, Set.ext fun i ↦ ⟨?_, fun hi ↦ ⟨.inl hi, hT i hi⟩⟩,
+      fun x hx ↦ Set.ext fun i ↦ ⟨?_, fun hi ↦ ⟨.inr (Set.mem_biUnion hx hi), hF x hx i hi⟩⟩⟩
+    · rintro ⟨i, hi | hi, hy⟩
+      · simp [hT i hi] at hy
+      · obtain ⟨x, hx, hix⟩ := Set.mem_iUnion₂.1 hi
+        exact Part.some_inj.1 (hy.symm.trans (hF x hx i hix)) ▸ hx
+    · obtain ⟨o, ho⟩ := hne y hy
+      exact ⟨o, .inr (Set.mem_biUnion hy ho), hF y hy o ho⟩
+    · rintro ⟨hi | hi, hbot⟩
+      · exact hi
+      · obtain ⟨x, hx, hix⟩ := Set.mem_iUnion₂.1 hi
+        simp [hF x hx i hix] at hbot
+    · rintro ⟨hi | hi, hix⟩
+      · simp [hT i hi] at hix
+      · obtain ⟨y, hy, hiy⟩ := Set.mem_iUnion₂.1 hi
+        exact Part.some_inj.1 ((hF y hy i hiy).symm.trans hix) ▸ hiy
+  obtain ⟨hvM, hbotM, hcellM⟩ := key C (fun x _ ↦ hC x) hCne
+  obtain ⟨hvJ, hbotJ, hcellJ⟩ := key O hOu hOne
+  have hKM : K ~[intro u'] (T ∪ ⋃ x ∈ B, C x) := by
+    refine ⟨fun k hk ↦ ?_, ?_⟩
+    · by_cases h : ∃ x ∈ B, val u k = .some x
+      · obtain ⟨x, hx, hkx⟩ := h
+        exact ⟨_, .inr (Set.mem_biUnion hx ⟨k, ⟨hk, hkx⟩, rfl⟩), _, rfl⟩
+      · exact ⟨_, .inl ⟨k, ⟨hk, fun x hx hkx ↦ h ⟨x, hx, hkx⟩⟩, rfl⟩, _, rfl⟩
+    · rintro m (⟨k, hk, rfl⟩ | hm)
+      · exact ⟨k, hk.1, _, rfl⟩
+      · obtain ⟨x, -, k, hk, rfl⟩ := Set.mem_iUnion₂.1 hm
+        exact ⟨k, hk.1, _, rfl⟩
+  have hss : T ∪ ⋃ x ∈ B, C x ∈ structSubAll u' u := by
+    refine ⟨?_, ?_⟩
+    · rintro m (hm | hm)
+      · exact .inr (hT m hm)
+      · obtain ⟨x, -, k, hk, rfl⟩ := Set.mem_iUnion₂.1 hm
+        exact .inl (by rw [val_extend_self, val_extend_of_ne _ _ _ _ huu', hk.2])
+    · rintro m hm x hx hmx
+      rw [hvM] at hx
+      rcases hm with ⟨k, hk, rfl⟩ | hm
+      · rw [val_extend_of_ne _ _ _ _ huu'] at hmx
+        exact absurd hmx (hk.2 x hx)
+      · obtain ⟨y, -, k, hk, rfl⟩ := Set.mem_iUnion₂.1 hm
+        rw [val_extend_of_ne _ _ _ _ huu', hk.2] at hmx
+        rw [val_extend_self, hmx]
+  have hMJ : (T ∪ ⋃ x ∈ B, C x) ~[distribOrId u' D] (T ∪ ⋃ x ∈ B, O x) :=
+    mem_distribOrId.2 ⟨by rw [hbotM, hbotJ], by rw [hvM, hvJ], fun x hx ↦ by
+      rw [hvM] at hx
+      rw [hcellM x hx, hcellJ x hx]
+      exact hO x hx⟩
+  refine mem_max.2 ⟨⟨_, hKM, mem_test_comp.2 ⟨hss, hMJ⟩⟩, ?_⟩
+  rintro L ⟨M', hKM', hM'L⟩ hle l ⟨hl, hdom⟩
+  obtain ⟨hss', hM'L⟩ := mem_test_comp.1 hM'L
+  obtain ⟨-, hv', hcell'⟩ := mem_distribOrId.1 hM'L
+  obtain ⟨x, hx⟩ := Part.dom_iff_mem.1 hdom
+  have hlx := Part.eq_some_iff.2 hx
+  have hxM' : x ∈ value u' M' := hv' ▸ ⟨l, hl, hlx⟩
+  have hcp := cell_eq_image_of_mem_structSubAll huu' hKM' hss' hxM'
+  have hCO' : C x ~[D] cell u' (.some x) L := by
+    have := hcell' x hxM'
+    rwa [hcp] at this
+  by_cases hxB : x ∈ B
+  · refine ⟨.inr (Set.mem_biUnion hxB (hmax x hxB _ hCO' (fun o ho ↦ ?_) ⟨hl, hlx⟩)), hdom⟩
+    have ho' := hOu x hxB o ho
+    exact ⟨(hle ⟨.inr (Set.mem_biUnion hxB ho), ho' ▸ Part.some_dom _⟩).1, ho'⟩
+  · obtain ⟨m, hm, hmx⟩ := hxM'
+    have hm' : m ∈ cell u' (.some x) M' := ⟨hm, hmx⟩
+    rw [hcp] at hm'
+    obtain ⟨k, hk, -⟩ := hm'
+    exact absurd ⟨_, hCO'⟩ (hnot x ⟨k, hk.1, hk.2⟩ hxB)
+
+/-- The glued output is also an output under `_u'`, when some cell has an output. -/
+theorem mem_maxSub_distrib_of_forall_cell (huu' : u ≠ u') (hD : Preserves ![u', u] D)
+    {B : Set E} {O : E → Set S} (hBne : B.Nonempty) (hB : B ⊆ value u K)
+    (hO : ∀ x ∈ B, (extend · u' (.some x)) '' cell u (.some x) K ~[D] O x)
+    (hmax : ∀ x ∈ B, ∀ O', (extend · u' (.some x)) '' cell u (.some x) K ~[D] O' →
+      O x ⊆ O' → O' ⊆ O x)
+    (hnot : ∀ x ∈ value u K, x ∉ B → (extend · u' (.some x)) '' cell u (.some x) K ∉ D.dom) :
+    K ~[maxSub u' u (distrib u' D)]
+      ((extend · u' ⊥) '' {k ∈ K | ∀ x ∈ B, val u k ≠ .some x} ∪ ⋃ x ∈ B, O x) := by
+  have h := mem_maxSub_distribOrId_of_forall_cell huu' hD hB hO hmax hnot
+  obtain ⟨M, hKM, hMJ⟩ := max_subset _ _ h
+  obtain ⟨hss, hMJ⟩ := mem_test_comp.1 hMJ
+  have hsub : test (structSubAll u' u) ○ distrib u' D ⊆
+      test (structSubAll u' u) ○ distribOrId u' D :=
+    fun _ ⟨N, h₁, h₂⟩ ↦ ⟨N, h₁, distrib_subset_distribOrId _ _ h₂⟩
+  refine mem_max_of_subset hsub h
+    ⟨M, hKM, mem_test_comp.2 ⟨hss, (mem_distribOrId_iff.1 hMJ).resolve_right fun ⟨he, hMJ⟩ ↦ ?_⟩⟩
+  obtain ⟨x, hx⟩ := hBne
+  have : x ∈ value u' M := by
+    rw [hMJ, value_eq_of_mem_maxSub_distribOrId huu' hD h]
+    exact ⟨hB hx, _, hO x hx⟩
+  exact Set.notMem_empty x (he ▸ this)
 
 /-- The generalized determiner reads its static determiner only at a restrictor set and a subset
 of it, so it is that of the conservative determiner `fun A B ↦ q A (A ∩ B)`. -/
