@@ -51,8 +51,8 @@ for *kessinsuru* 'decide', which occurs in one example.
 
 The complements with no tense marker are not formalized: the mood complements and the bare
 complements of complex predicates, which are `[−Infl]` because neither marker can occur. No
-example tests the binding of their null subjects, nor that of the complement of *hazimeru*. The examples
-testing strict and non-*de se* readings are not encoded.
+example tests the binding of their null subjects, nor that of the complement of *hazimeru*. The
+examples testing strict and non-*de se* readings are not encoded.
 
 ## References
 
