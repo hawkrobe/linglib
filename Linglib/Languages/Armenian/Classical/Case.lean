@@ -6,7 +6,9 @@ public import Linglib.Syntax.Feature.Case.Basic
 # Classical Armenian case
 
 Classical Armenian has seven cases: nominative, accusative, genitive, dative, locative, ablative
-and instrumental. Blake gives the system as that of Proto-Indo-European without the vocative, and
+and instrumental. The Universal Dependencies documentation for the language gives the same seven
+values of its case feature, and notes that the vocative has no form of its own and is expressed by
+the nominative. Blake gives the system as that of Proto-Indo-European without the vocative, and
 as the seven-case stage of his inflectional case hierarchy, with an instrumental and an ablative
 beside the six cases of Turkish.
 
@@ -17,6 +19,7 @@ beside the six cases of Turkish.
 
 ## References
 
+* [universal-dependencies-2024]
 * [blake-1994]
 * [blake-2001]
 -/
