@@ -34,7 +34,8 @@ matrix clause take conflicting time adverbs. Both values are computed here from 
 complements of *tikau* 'swear' and *kuyamu* 'regret' come out `[+T, −Infl]`, that of *hazimeru*
 'begin' `[−T, −Infl]` and that of *kangaeru* 'think' `[+T, +Infl]`. The calculus then gives
 obligatory control for a predicate exactly where the examples that test the binding of its null
-subject are unacceptable.
+subject are unacceptable. The computed head of each predicate is the inflectional head of Landau's
+clause of the tense its complement has, with `[Infl]` in the place of agreement.
 
 ## Implementation notes
 
@@ -42,10 +43,11 @@ The calculus on the inflectional head is stated on [landau-2004]'s rule, whose v
 with both features is their conjunction. Nominative assignment is the condition of the variant of
 the calculus attributed to Nunes and to Boeckx, Hornstein and Nunes.
 
-The tense marker of a complement is read from the last morph of its predicate, not from the gloss
-line. A predicate takes a marker when some acceptable example has it, and blocks one when an
-example testing the marker is ungrammatical; with neither, `[Infl]` is left without a value, as
-for *kessinsuru* 'decide', which occurs in one example.
+The tense marker of a complement is the inflection its predicate ends in by the Japanese verb
+suffixes, read from the form and not from the gloss line. A predicate takes a marker when some
+acceptable example has it, and blocks one when an example testing the marker is ungrammatical;
+with neither, `[Infl]` is left without a value, as for *kessinsuru* 'decide', which occurs in one
+example.
 
 ## TODO
 
@@ -74,7 +76,6 @@ def HasOC (h : Finiteness.Head) : Prop := h.r = some false
 
 instance (h : Finiteness.Head) : Decidable (HasOC h) := inferInstanceAs (Decidable (_ = _))
 
-/-- A head with both features gives obligatory control exactly when one of them is negative. -/
 theorem hasOC_iff (t agr : Bool) : HasOC ⟨some t, some agr⟩ ↔ ¬ (t = true ∧ agr = true) := by
   cases t <;> cases agr <;> decide
 
@@ -106,18 +107,10 @@ theorem licenses (t t' : Option Bool) (s : Bool) :
 
 /-! ### The Japanese complements -/
 
-/-- The tense marker a verb form ends in: the past *-ta*, or the non-past in its form *-u* after a
-consonant or *-ru* after a vowel. -/
-def marker? (w : GlossedWord) : Option (Exponent .inflection) :=
-  match w.morphs.getLast? with
-  | some ['t', 'a'] => some .ta
-  | some ['u'] | some ['r', 'u'] => some .u
-  | _ => none
-
-/-- The tense marker of the complement of an example. -/
+/-- The tense marker of the complement of an example, the inflection its predicate ends in. -/
 def Examples.Example.marker? (x : Example) : Option (Exponent .inflection) :=
   ((x.datum.spans.filter (Examples.label? · = some .complement)).flatMap
-    (·.words x.datum)).head?.bind Fujii2012.marker?
+    (·.words x.datum)).head?.bind fun w ↦ w.morphs.getLast?.bind Exponent.ofForm?
 
 /-- A predicate takes a tense marker in its complement when some acceptable example has it. -/
 def Takes (l : Lexeme) (m : Exponent .inflection) : Prop :=
@@ -170,9 +163,6 @@ theorem not_takes_and_blocks :
 theorem not_mismatch_acceptable_and_ungrammatical :
     ∀ l, ¬ (Mismatch l .acceptable ∧ Mismatch l .ungrammatical) := by decide
 
-/-- The complements of *tikau* 'swear' and *kuyamu* 'regret' are tensed and take one marker, that
-of *hazimeru* 'begin' is untensed and takes one, and that of *kangaeru* 'think' is tensed and
-takes both. -/
 theorem head_eq :
     head .tikau = ⟨some true, some false⟩ ∧ head .kuyamu = ⟨some true, some false⟩ ∧
       head .hazimeru = ⟨some false, some false⟩ ∧ head .kangaeru = ⟨some true, some true⟩ ∧
@@ -184,6 +174,25 @@ example testing the binding of its null subject is not acceptable. -/
 theorem hasOC_head_iff : ∀ x : Example,
     x.diagnostic = some .longDistance ∨ x.diagnostic = some .cCommand →
       ∀ l ∈ x.lexemes .matrix, (HasOC (head l) ↔ x.datum.judgment ≠ .acceptable) := by
+  decide
+
+/-- The tense of a predicate's complement: that of *hazimeru* 'begin' is untensed, those of
+*tikau* 'swear', *kuyamu* 'regret' and *kessinsuru* 'decide' have dependent tense, and that of
+*kangaeru* 'think' independent tense. -/
+def Examples.Lexeme.tense : Lexeme → EmbeddedTense
+  | .hazimeru => .anaphoric
+  | .tikau | .kuyamu | .kessinsuru => .dependent
+  | .kangaeru => .independent
+
+/-- The head computed from the examples of a predicate is the inflectional head of Landau's
+clause of the tense of its complement, with `[Infl]` for agreement. -/
+theorem head_eq_toFiniteness : ∀ l : Lexeme, head l = (l.tense.toFiniteness (infl l) none).i := by
+  decide
+
+/-- (24): among the predicates with a value for `[Infl]`, the complements with independent tense
+are those the calculus leaves uncontrolled. -/
+theorem hasOC_head_iff_tense :
+    ∀ l : Lexeme, infl l ≠ none → (HasOC (head l) ↔ l.tense ≠ .independent) := by
   decide
 
 end Fujii2012

@@ -29,6 +29,7 @@ order is an idealization of the verbal complex, not a description of it.
 * `Japanese.Verb.template`: the suffix positions in order.
 * `Japanese.Verb.Exponent.morphs`: the morphs of a suffix, the passive's those of
   `Japanese.directPassive` and the negative's those of `Japanese.Negation.na`.
+* `Japanese.Verb.Exponent.ofForm?`: the inflection a verb form ends in.
 
 ## Implementation notes
 
@@ -113,6 +114,21 @@ def Exponent.morphs : Exponent σ → List Morph
   | .ta => [.suff "ta"]
   | .yoo => [.suff "(y)oo"]
   | .te => [.suff "te"]
+
+/-- The forms a citation form stands for: a form with a bracketed first segment stands for the
+form with the segment and the form without it, as *-(r)u* for *-ru* and *-u*. -/
+def bracketForms : List Char → List (List Char)
+  | '(' :: cs => [cs.filter (· ≠ ')'), (cs.dropWhile (· ≠ ')')).drop 1]
+  | cs => [cs]
+
+/-- The forms of a suffix, with and without the segment whose presence depends on the stem. -/
+def Exponent.forms (e : Exponent σ) : List (List Char) :=
+  e.morphs.flatMap fun m ↦ bracketForms m.form.toList
+
+/-- The inflection a verb form ends in, by the form of its last suffix: the non-past for *-u* or
+*-ru*, the past for *-ta*, the hortative for *-oo* or *-yoo* and the gerund for *-te*. -/
+def Exponent.ofForm? (f : List Char) : Option (Exponent .inflection) :=
+  [Exponent.u, .ta, .yoo, .te].find? fun e ↦ f ∈ e.forms
 
 /-- The suffix positions in their order from the stem outward. -/
 def template : Morphotactics.Template Slot where
