@@ -99,20 +99,8 @@ variable [PartialOrder α] {μ : W → α}
 /-- Exhaustifying the answer at an attained degree gives the worlds where the measure is exactly
 that degree. -/
 theorem exh_degreeHamblin (v : W) :
-    exh (degreeHamblin μ) (μ ⁻¹' Ici (μ v)) = μ ⁻¹' {μ v} := by
-  ext w
-  rw [mem_exh_iff_isStrongestTrueAnswer (preimage_Ici_mem_degreeHamblin _)]
-  constructor
-  · intro h
-    have h1 : μ v ≤ μ w := h.1.2
-    have h2 : μ w ≤ μ v :=
-      h.2 ⟨preimage_Ici_mem_degreeHamblin (μ w), mem_preimage.2 self_mem_Ici⟩
-        (mem_preimage.2 self_mem_Ici)
-    exact le_antisymm h2 h1
-  · intro h
-    have h : μ w = μ v := h
-    rw [← h]
-    exact isStrongestTrueAnswer_degreeHamblin w
+    exh (degreeHamblin μ) (μ ⁻¹' Ici (μ v)) = μ ⁻¹' {μ v} :=
+  exh_preimage_Ici ⟨v, rfl⟩ subset_rfl fun w _ ↦ preimage_Ici_mem_degreeHamblin (μ w)
 
 theorem exh_degreeHamblin_of_surjective (hμ : Function.Surjective μ) (d : α) :
     exh (degreeHamblin μ) (μ ⁻¹' Ici d) = μ ⁻¹' {d} := by

@@ -138,16 +138,13 @@ presupposition that `π` is exactly that value. -/
 theorem strengthen_preimage_Ici (hφ : β φ ∈ Set.range π)
     (h : ∀ w, β φ < π w → ∃ ψ ∈ alts φ, β ψ = π w) :
     strengthen alts (fun ψ ↦ π ⁻¹' Set.Ici (β ψ)) φ = π ⁻¹' {β φ} := by
-  obtain ⟨y, hy⟩ := hφ
-  ext w
-  rw [mem_strengthen_iff]
-  refine ⟨fun ⟨hw, hall⟩ ↦ by_contra fun hne ↦ ?_, fun hw ↦ ?_⟩
-  · have hlt : β φ < π w := lt_of_le_of_ne hw (Ne.symm hne)
-    obtain ⟨ψ, hψ, e⟩ := h w hlt
-    refine hall ψ hψ e.le ⟨fun x hx ↦ (e ▸ hlt).le.trans hx, fun hsub ↦ ?_⟩
-    exact (e ▸ hlt).not_ge (hy ▸ hsub (Set.mem_preimage.2 (Set.mem_Ici.2 hy.ge)))
-  · have hw : π w = β φ := hw
-    exact ⟨hw.ge, fun ψ hψ hwψ hss ↦ hss.not_subset fun x hx ↦ (hw ▸ hwψ : β ψ ≤ β φ).trans hx⟩
+  refine Exhaustification.exh_preimage_Ici hφ ?_ fun w hlt ↦ ?_
+  · rintro _ ⟨⟨ψ, -, rfl⟩, -⟩
+    exact ⟨β ψ, rfl⟩
+  · obtain ⟨ψ, hψ, e⟩ := h w hlt
+    obtain ⟨y, hy⟩ := hφ
+    exact ⟨⟨ψ, hψ, congrArg (π ⁻¹' Set.Ici ·) e⟩, fun x hx ↦ hlt.le.trans hx,
+      fun hsub ↦ hlt.not_ge (hy ▸ hsub (Set.mem_preimage.2 (Set.mem_Ici.2 hy.ge)))⟩
 
 end PreimageIci
 
