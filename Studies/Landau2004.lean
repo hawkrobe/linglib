@@ -41,8 +41,9 @@ Licensing is the convergence of `[R]`-checking on the two heads of the complemen
 relation itself, agreement between the matrix head and PRO or the embedded C, is not modelled, nor
 is partial control. A complement with no `[R]` on either head licenses both subjects here; the
 paper excludes PRO from raising and ECM complements by an interaction of agreement relations
-outside the calculus. A small clause, whose I has `[Agr]` and no `[T]`, is not the clause of any
-of the three tenses.
+outside the calculus. The `[R]` of C beside an `[R]` on I that does not match it counts as erased
+from the matrix clause whatever its value, as `[+R]` on C over `[−R]` on I is in partial control.
+A small clause, whose I has `[Agr]` and no `[T]`, is not the clause of any of the three tenses.
 
 The calculus is superseded in its author's later work, which replaces the `[±T]` split by attitude
 and nonattitude contexts.
