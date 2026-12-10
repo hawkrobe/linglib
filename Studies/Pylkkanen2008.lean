@@ -2,7 +2,6 @@ module
 
 public import Linglib.Semantics.ArgumentStructure.EventStructure.Model
 public import Linglib.Semantics.ArgumentStructure.ThematicRole
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Constituency
 public import Linglib.Semantics.Composition.Sorts
@@ -48,9 +47,8 @@ type `s`, so the book's `⟨s,t⟩` is `Ty.vt` and `⟨e,⟨s,t⟩⟩` is `Ty.ev
 compose exactly when the grammar has no rule at their types.
 
 Voice denotes what `Minimalist.Voice.Head.denote` gives the agentive head, the model's agent
-relation, and a transitive verb such as *eat*, the book's `λx.λe. eating(e) & theme(e,x)`, the
-Event Identification of its theme with its event predicate, so the conjuncts come in another
-order than the book's. In (16b) the theme is asserted twice, once from the verb and once from
+relation, and a transitive verb such as *eat*, the book's `λx.λe. eating(e) & theme(e,x)`.
+In (16b) the theme is asserted twice, once from the verb and once from
 the low applicative, where the book writes it once.
 
 Over an unergative the high applicative is built in its position of (6a), `unergative`, and the
@@ -135,9 +133,9 @@ theorem lowApplP_composes_transitive :
 
 -- (103b): over a constituent whose open argument is the agent, the low ApplP holds of no event
 -- exactly when, if `x` passes to `y`, `x` is the theme of no event of which it is the agent
-theorem lowAppl_eventIdentification_eq_bot_iff {agent theme : Entity → E → Prop}
+theorem lowAppl_agent_eq_bot_iff {agent theme : Entity → E → Prop}
     {poss : Entity → Entity → Prop} {run : E → Prop} {x y : Entity} :
-    lowAppl theme poss x y (eventIdentification agent run) = ⊥ ↔
+    lowAppl theme poss x y (fun x e ↦ agent x e ∧ run e) = ⊥ ↔
       (poss x y → ∀ e, run e → agent x e → ¬ theme x e) := by
   refine ⟨fun h hp e hr ha ht ↦ (congrFun h e).mp ⟨⟨ha, hr⟩, ht, hp⟩,
     fun h ↦ funext fun e ↦ eq_false fun ⟨⟨ha, hr⟩, ht, hp⟩ ↦ h hp e hr ha ht⟩
@@ -268,8 +266,8 @@ def Word.val : {a : Ty Base} → Word a → a.Dom (Domains.Dom { entity := Entit
   | _, .applBen => M.benefactive
   | _, .applTo => lowAppl M.theme M.toPossession
   | _, .applFrom => lowAppl M.theme M.fromPossession
-  | _, .eat => eventIdentification M.theme M.eating
-  | _, .buy => eventIdentification M.theme M.buying
+  | _, .eat => fun x e ↦ M.eating e ∧ M.theme x e
+  | _, .buy => fun x e ↦ M.buying e ∧ M.theme x e
   | _, .run => M.running
   | _, .he => M.he
   | _, .wife => M.wife
@@ -292,13 +290,13 @@ his wife the beneficiary, by Functional Application of *eat* to *food*, Event Id
 the high applicative, Functional Application to *wife*, Event Identification of Voice and
 Functional Application to *he*. -/
 theorem meanings_chaga : meanings M chaga = [⟨.vt, fun e ↦
-    M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.theme M.food e ∧ M.eating e⟩] :=
+    M.role .agent M.he e ∧ M.benefactive M.wife e ∧ M.eating e ∧ M.theme M.food e⟩] :=
   rfl
 
 /-- (16b): *Mary bought John the book*, the low ApplP taking the verb as its argument, means the
 event of buying the book of which Mary is the agent, the book being to John's possession. -/
 theorem meanings_buyTree : meanings M buyTree = [⟨.vt, fun e ↦
-    M.role .agent M.mary e ∧ (M.theme M.book e ∧ M.buying e) ∧ M.theme M.book e ∧
+    M.role .agent M.mary e ∧ (M.buying e ∧ M.theme M.book e) ∧ M.theme M.book e ∧
       M.toPossession M.book M.john⟩] :=
   rfl
 
@@ -318,7 +316,7 @@ theorem meanings_ranMary : meanings M (ranMary applTo) = [⟨.vt, fun e ↦
 -- (103b), with the source head
 theorem meanings_ranMary_applFrom : meanings M (ranMary applFrom) = [⟨.vt,
     lowAppl M.theme M.fromPossession M.mary M.speaker
-      (eventIdentification (M.role .agent) M.running)⟩] :=
+      (fun x e ↦ M.role .agent x e ∧ M.running e)⟩] :=
   rfl
 
 section CCommand
@@ -365,12 +363,12 @@ private def highModel : Model Unit Unit :=
 private theorem not_satisfiable_ranMary {h : LexicalItem.Token}
     (hh : ∀ (Entity V : Type) (M : Model Entity V), ∃ poss, meanings M (ranMary h) =
       [⟨.vt, lowAppl M.theme poss M.mary M.speaker
-        (eventIdentification (M.role .agent) M.running)⟩]) :
+        (fun x e ↦ M.role .agent x e ∧ M.running e)⟩]) :
     ¬ Satisfiable (ranMary h) := by
   rintro ⟨Entity, V, M, hM, P, hP, e, he⟩
   obtain ⟨poss, hposs⟩ := hh Entity V M
   rw [hposs, List.mem_singleton, Sigma.mk.inj_iff] at hP
-  have hbot := (lowAppl_eventIdentification_eq_bot_iff (poss := poss) (y := M.speaker)).2
+  have hbot := (lowAppl_agent_eq_bot_iff (poss := poss) (y := M.speaker)).2
     fun _ e hr ha ↦ hM M.mary e hr ha
   exact (congrFun ((eq_of_heq hP.2).trans hbot) e).mp he
 
@@ -459,13 +457,10 @@ theorem possessor_dative_transitivity :
 
 /-! ### Cause introduces a causing event, not a causer -/
 
--- (9), (14), (13b), (16), (15b)
-theorem melted_readings (M : EventStructure.Model E E)
-    (agent causer : Entity → E → Prop) (melt : E → Prop) (john : Entity) (e : E) :
-    (eventIdentification agent (ModalLogic.Diamond M.cause melt) john e ↔
-        agent john e ∧ ∃ e', e ~[M.cause] e' ∧ melt e') ∧
-      (eventIdentification causer melt john e ↔ causer john e ∧ melt e) :=
-  ⟨Iff.rfl, Iff.rfl⟩
+-- (9)
+theorem melted_causative (M : EventStructure.Model E E) (melt : E → Prop) (e : E) :
+    ModalLogic.Diamond M.cause melt e ↔ ∃ e', e ~[M.cause] e' ∧ melt e' :=
+  Iff.rfl
 
 /-- `causeTy` is the type of Cause (9), `⟨⟨s,t⟩,⟨s,t⟩⟩`. -/
 abbrev causeTy : Ty Base := .vt ⇒ .vt

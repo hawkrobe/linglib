@@ -3,7 +3,7 @@ module
 public import Linglib.Semantics.Composition.Effect
 public import Linglib.Semantics.Composition.Basic
 public import Linglib.Semantics.Composition.Mode
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
+public import Linglib.Semantics.Modification.Basic
 
 /-!
 # The basic rules of composition
@@ -18,13 +18,20 @@ A relation of individuals to events has the domain of a computation that reads a
 returns a predicate of events. At that type Event Identification is not a further rule: it is
 Predicate Modification under the Map Left or Map Right of reading.
 
+## Implementation notes
+
+Kratzer's predicates are partial functions, defined on one sort of events, and Event
+Identification is undefined when its two inputs are defined on disjoint sorts. Here predicates
+are total and such inputs yield the empty relation. The rule is stated for any two types, as the
+relation restriction of Bumford and Charlow is.
+
 ## Main definitions
 
 * `Interpreter.Application`, `Interpreter.application`: functional application.
 * `Interpreter.PredicateModification`, `Interpreter.predicateModification`: predicate
   modification.
 * `Interpreter.EventIdentification`, `Interpreter.eventIdentification`: event identification,
-  whose meaning is `ArgumentStructure.eventIdentification`.
+  whose meaning is predicate modification at each individual.
 
 ## Main results
 
@@ -210,11 +217,12 @@ inductive EventIdentification (x s : Ty B) : Ty B → Ty B → Ty B → Type
   /-- Event identification, the relation on the right. -/
   | right : EventIdentification x s (s ⇒ .t) (x ⇒ s ⇒ .t) (x ⇒ s ⇒ .t)
 
-/-- The meaning of event identification. -/
+/-- The meaning of event identification, $\lambda x\,\lambda e.\ f(x)(e) \wedge g(e)$: predicate
+modification of the relation at each individual with the predicate. -/
 def EventIdentification.eval (D : B → Type) {x s : Ty B} :
     {l r u : Ty B} → EventIdentification x s l r u → l.Dom D → r.Dom D → u.Dom D
-  | _, _, _, .left, f, g => ArgumentStructure.eventIdentification f g
-  | _, _, _, .right, g, f => ArgumentStructure.eventIdentification f g
+  | _, _, _, .left, f, g => fun i ↦ PredicateModification.eval D .pm (f i) g
+  | _, _, _, .right, g, f => fun i ↦ PredicateModification.eval D .pm g (f i)
 
 /-- Event identification with the relation on the left is the Map Left of predicate modification
 through the reading of the individual. -/
@@ -229,9 +237,8 @@ through the reading of the individual. -/
 theorem EventIdentification.eval_right_eq_eval_mapR (D : B → Type) {x s : Ty B}
     (g : (s ⇒ .t).Dom D) (f : (x ⇒ s ⇒ .t).Dom D) :
     EventIdentification.eval D (.right (x := x) (s := s)) g f =
-      Mode.eval (G := predicateModification) D (.mapR (f := .R x) (.basic .pm)) g f := by
-  funext i e
-  exact propext and_comm
+      Mode.eval (G := predicateModification) D (.mapR (f := .R x) (.basic .pm)) g f :=
+  rfl
 
 /-- A relation of individuals to events is identified with a predicate of events, in either
 order. -/

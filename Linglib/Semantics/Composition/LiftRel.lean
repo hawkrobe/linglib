@@ -228,7 +228,7 @@ theorem EventIdentification.rel_eval {x s : Ty B} :
       LiftFun (Ty.LiftRel r l) (LiftFun (Ty.LiftRel r r') (Ty.LiftRel r u))
         (EventIdentification.eval D b) (EventIdentification.eval D' b)
   | _, _, _, .left => fun _ _ hf _ _ hg _ _ hx _ _ he ↦ and_congr (hf hx he) (hg he)
-  | _, _, _, .right => fun _ _ hg _ _ hf _ _ hx _ _ he ↦ and_congr (hf hx he) (hg he)
+  | _, _, _, .right => fun _ _ hg _ _ hf _ _ hx _ _ he ↦ and_congr (hg he) (hf hx he)
 
 omit M M' in
 /-- Functional application on two families of domains is logically related by any relation

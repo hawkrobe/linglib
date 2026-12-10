@@ -6,7 +6,6 @@ Authors: Robert Hawkins
 module
 
 public import Linglib.Syntax.Minimalist.Verbal.Voice
-public import Linglib.Semantics.ArgumentStructure.EventIdentification
 public import Linglib.Semantics.Composition.Rules
 public import Linglib.Semantics.Composition.Mode
 public import Linglib.Semantics.Composition.Sorts
@@ -28,6 +27,12 @@ Modification](##Minimalist.Voice.binary_implicit); and to an expletive head, [Fu
 Application](##Minimalist.Voice.binary_expletive): the external argument is not an argument of
 the verb.
 
+## TODO
+
+* Kratzer ties a head to the Aktionsart of its verb phrase, the agent relation to actions and the
+  holder relation to states, by Event Identification being undefined on predicates of disjoint
+  sorts of eventualities. The eventualities here are one sort, so this is not stated.
+
 ## References
 
 * [kratzer-1996]
@@ -38,7 +43,7 @@ the verb.
 
 namespace Minimalist.Voice
 
-open ManySorted Interpreter ArgumentStructure
+open ManySorted Interpreter
 
 /-- The semantic type of a Voice head with the given variable, implicit or not. -/
 def tyOf : Option Instruction → Bool → Ty Base
@@ -81,7 +86,7 @@ theorem binary_thematic (i : Instruction) :
 the eventuality, the individual left open. -/
 theorem funMap_thematic (i : Instruction) (P : M.eventuality → Prop) :
     EventIdentification.eval M.Dom (.left (x := .e) (s := .v))
-      (valOf ρ (some i) false) P = eventIdentification (ρ i) P :=
+      (valOf ρ (some i) false) P = fun x e ↦ ρ i x e ∧ P e :=
   rfl
 
 /-- A thematic head with its variable implicit and a predicate of eventualities combine by
