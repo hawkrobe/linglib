@@ -5,6 +5,7 @@ public import Linglib.Syntax.DependencyGrammar.Catena
 public import Linglib.Syntax.WordOrder.ArcLength
 public import Linglib.Syntax.DependencyGrammar.Stemma
 public import Linglib.Morphology.Word.Basic
+public import Studies.Sheehan2017b
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.ConditionalProbability
@@ -13,28 +14,31 @@ public import Mathlib.Probability.UniformOn
 /-!
 # Jing, Blasi and Bickel (2022): Dependency-length minimization and its limits: A possible role for a probabilistic version of the final-over-final condition
 
-A two-dependency catena is a dependency with a dependency of its dependent (hierarchical) or two
-of one head (parallel), harmonic when both point one way. The paper scores a sentence by the
-chance that a baseline relinearization has longer catenae. Mirroring keeps
-[harmony](##harmonic_mirror) and [the score](##dlm_mirror) and [exchanges head-final with
-head-initial pairs](##headFinalPairs_mirror), so a law invariant under it, such as [one weighting
-length alone](##map_mirror_eq_self), [gives the score one law at `k` head-final and at `k`
-head-initial pairs](##measure_dlm_headFinal). A score falling with head-finality needs a cause that
-sees direction, such as [a penalty on final over initial](##cond_harmonic).
+A two-dependency catena is a dependency together with a dependency of its dependent
+(hierarchical) or two dependencies of one head (parallel). It is harmonic in a linearization when
+its two dependencies point the same way. The DLM score of a sentence is the probability that a
+baseline relinearization of its tree has longer catenae.
+
+Mirroring a linearization keeps the harmonic catenae and the score, and exchanges the head-final
+pairs with the head-initial ones. Under a law invariant under mirroring, such as one weighting
+dependency length alone, the score has the same distribution at $k$ head-final pairs as at $k$
+head-initial pairs, and a final-over-initial catena is as likely as an initial-over-final one. A
+score falling with head-finality needs a cause that sees direction. Under a penalty on the
+final-over-initial configuration, the lower dependency is more often harmonic when head-initial
+than when head-final; the four configurations show a final-over-final effect exactly when the
+penalty is proper, and a preference for harmony exactly when the unpenalized law has one.
 
 ## Implementation notes
 
-* A sentence is a linearization `σ` of a tree `G`, the graph `G.comap σ.symm`: catenae and
-their
+* A sentence is a linearization `σ` of a tree `G`, the graph `G.comap σ.symm`: catenae and their
   head–dependent pairs are read off `G`, directions and lengths off `σ`. Only dependencies
   between verbs, nouns, adjectives and adverbs are measured, at distances counting every word;
-  on catenae covering every arc the length is the total dependency length
-  (`length_eq_totalLength`).
-* `dlm` is the probability that the paper estimates from 100 baseline samples, for any baseline
-  law; `fig2a` is one sample.
-* The paper's tentative principle is modelled one catena at a time (`disprefer`): the
-  final-over-initial configuration of a catena is downweighted by `ε < 1` in a mirror-invariant
-  law. Like the paper, the model drops both restrictions of Biberauer, Holmberg and Roberts, that
+  on catenae covering every arc the length is the total dependency length.
+* `dlm` is the exact probability under any baseline law, of which 100 baseline samples give an
+  estimate; `fig2a` is one sample.
+* The tentative principle against final over initial is modelled one catena at a time: that
+  configuration of a catena is downweighted by `ε < 1` in a mirror-invariant law. The model
+  drops both restrictions of Biberauer, Holmberg and Roberts, that
   the two heads lie in one extended projection and share their value of ±V.
 * The symmetry argument is the one Roberts makes against harmony as the source of the condition,
   in his chapter of the book of Sheehan, Biberauer, Roberts and Holmberg, whose chapter by
@@ -42,12 +46,11 @@ their
 
 ## TODO
 
-* The paper's three baselines as laws on projective linearizations, which needs the
-  supplementary materials on function words and the order of siblings. `dlm_mirror` and
-  `measure_dlm_headFinal` hold for every baseline.
+* The three baselines as laws on projective linearizations, which needs the
+  supplementary materials on function words and the order of siblings. The results on mirroring
+  hold for every baseline.
 * A law downweighting every final-over-initial catena of a sentence does not reduce to the
-  model of one catena, since the other catenae break the symmetry `measure_swap_directions`
-  gives.
+  model of one catena, since the other catenae break the symmetry of a mirror-invariant law.
 * Behaghel's law against nested ordering: the second is mirror-symmetric and the first is not.
 
 ## References
@@ -308,7 +311,7 @@ theorem table2 :
   decide
 
 /-- Figure 2a: *We fit certainly into certain of the article parts*, a linearization of the tree
-of Figure 1 drawn by the paper's baseline. -/
+of Figure 1 drawn by a baseline. -/
 def fig2a : Arrangement (Fin 9) 9 :=
   ⟨![0, 2, 1, 3, 4, 8, 5, 6, 7], ![0, 2, 1, 3, 4, 6, 7, 8, 5], by decide, by decide⟩
 
@@ -536,6 +539,46 @@ theorem cond_harmonic [IsFiniteMeasure ν] (hν : ν.map Arrangement.mirror = ν
     refine ENNReal.mul_lt_mul_left hII hp (ENNReal.inv_lt_inv.2 ?_)
     refine ENNReal.add_lt_add_right hp ?_
     simpa using ENNReal.mul_lt_mul_left hFI hq hε
+
+/-! ### Harmony and the final-over-final effect under the penalty -/
+
+open Sheehan2017b in
+-- the penalized law shows a final-over-final effect exactly when the penalty is proper
+theorem finalOverFinalEffect_disprefer_iff [IsFiniteMeasure ν] (hν : ν.map Arrangement.mirror = ν)
+    (h₁ : x.1.1 ≠ x.1.2) (h₂ : x.2.1 ≠ x.2.2)
+    (hFI : ν {σ | directions σ x = (.headFinal, .headInitial)} ≠ 0) :
+    FinalOverFinalEffect (fun top bottom ↦ disprefer ν x ε {σ | directions σ x = (top, bottom)}) ↔
+      ε < 1 := by
+  have hIF : ν {σ | directions σ x = (.headInitial, .headFinal)} =
+      ν {σ | directions σ x = (.headFinal, .headInitial)} :=
+    measure_swap_eq hν h₁ h₂ (.headFinal, .headInitial)
+  simp only [FinalOverFinalEffect, disprefer_apply, hIF, Prod.mk.injEq, reduceCtorEq, and_self,
+    ↓reduceIte, one_mul]
+  exact ⟨fun h ↦ by_contra fun hε ↦ h.not_ge (le_mul_of_one_le_left' (not_lt.1 hε)),
+    fun hε ↦ by simpa using ENNReal.mul_lt_mul_left hFI (measure_ne_top _ _) hε⟩
+
+open Sheehan2017b in
+-- the penalized law prefers harmony exactly when the unpenalized law does
+theorem prefersHarmony_disprefer_iff (hν : ν.map Arrangement.mirror = ν) (h₁ : x.1.1 ≠ x.1.2)
+    (h₂ : x.2.1 ≠ x.2.2) (hε : ε ≤ 1) :
+    PrefersHarmony (fun top bottom ↦ disprefer ν x ε {σ | directions σ x = (top, bottom)}) ↔
+      ν {σ | directions σ x = (.headInitial, .headFinal)} <
+        ν {σ | directions σ x = (.headInitial, .headInitial)} := by
+  have hFF : ν {σ | directions σ x = (.headFinal, .headFinal)} =
+      ν {σ | directions σ x = (.headInitial, .headInitial)} :=
+    measure_swap_eq hν h₁ h₂ (.headInitial, .headInitial)
+  have hFI : ν {σ | directions σ x = (.headFinal, .headInitial)} =
+      ν {σ | directions σ x = (.headInitial, .headFinal)} :=
+    measure_swap_eq hν h₁ h₂ (.headInitial, .headFinal)
+  refine ⟨fun h ↦ ?_, fun h top bottom d hne ↦ ?_⟩
+  · simpa [disprefer_apply] using h .headInitial .headFinal .headInitial (by decide)
+  · have hle : ε * ν {σ | directions σ x = (.headInitial, .headFinal)} ≤
+        ν {σ | directions σ x = (.headInitial, .headFinal)} := mul_le_of_le_one_left' hε
+    cases top <;> cases bottom <;> cases d <;>
+      first
+      | exact absurd rfl hne
+      | simpa [disprefer_apply, hFF, hFI] using h
+      | simpa [disprefer_apply, hFF, hFI] using hle.trans_lt h
 
 end Laws
 
