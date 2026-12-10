@@ -19,8 +19,9 @@ off whether the clause is controlled would leave the calculus predicting nothing
 language has no agreement feature fails in both versions of the calculus: where nominative case
 needs both features positive, [no clause assigns it](##Fujii2012.not_assignsNominative) and
 every clause is controlled, and under Landau's rule a head without the feature [is assigned no
-value](##Fujii2012.r_eq_none), so that [neither kind of subject is
-licensed](##Fujii2012.not_licenses) and controlled clauses are not told from uncontrolled ones.
+value](##Fujii2012.r_eq_none), so that [either kind of subject is
+licensed](##Fujii2012.licenses) in every clause and controlled clauses are not told from
+uncontrolled ones.
 His own answer replaces agreement by a feature that also registers tense morphology, negative
 where one of the two tense markers is blocked.
 
@@ -69,14 +70,12 @@ theorem not_assignsNominative (t : Option Bool) : ¬ AssignsNominative ⟨t, non
 
 /-- Landau's rule assigns no value to a head with no agreement feature. -/
 theorem r_eq_none (t : Option Bool) : (⟨t, none⟩ : Finiteness.Head).r = none :=
-  Finiteness.Head.r_eq_none_iff.2 (.inr rfl)
+  Option.map₂_none_right _ _
 
-/-- A clause whose inflectional head has no agreement feature licenses neither PRO nor a
-referential subject by Landau's rule, whatever its tense and its complementizer. -/
-theorem not_licenses (t : Option Bool) (c : Finiteness.Head) :
-    ¬ (⟨⟨t, none⟩, c⟩ : Finiteness).LicensesPRO ∧
-      ¬ (⟨⟨t, none⟩, c⟩ : Finiteness).LicensesReferential :=
-  ⟨Finiteness.not_licensesPRO_of_r_eq_none (r_eq_none t), by
-    simp [Finiteness.LicensesReferential, r_eq_none]⟩
+/-- A clause neither of whose heads has an agreement feature licenses PRO and a referential subject
+alike by Landau's rule, whatever the tense of the heads. -/
+theorem licenses (t t' : Option Bool) (s : Bool) :
+    (⟨⟨t, none⟩, ⟨t', none⟩⟩ : Finiteness).Licenses s :=
+  Finiteness.licenses_of_r_eq_none (r_eq_none t) (r_eq_none t')
 
 end Fujii2012
