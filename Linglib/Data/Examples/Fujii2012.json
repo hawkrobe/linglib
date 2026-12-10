@@ -1,0 +1,520 @@
+{
+  "features": [
+    {
+      "key": "diagnostic",
+      "lean": "diagnostic",
+      "type": "Diagnostic",
+      "doc": "What an example tests of the complement.",
+      "levels": [
+        {
+          "name": "markerChoice",
+          "label": "markerChoice",
+          "doc": "whether the complement takes the tense marker it bears"
+        },
+        {
+          "name": "tenseMismatch",
+          "label": "tenseMismatch",
+          "doc": "whether the complement and the matrix clause take conflicting time adverbs"
+        },
+        {
+          "name": "longDistance",
+          "label": "longDistance",
+          "doc": "whether the null subject is bound from outside the next clause up"
+        },
+        {
+          "name": "cCommand",
+          "label": "cCommand",
+          "doc": "whether the null subject takes an antecedent that does not c-command it"
+        }
+      ]
+    }
+  ],
+  "spans": {
+    "labels": {
+      "type": "SpanLabel",
+      "doc": "The labels of the spans the rows mark.",
+      "levels": [
+        {
+          "name": "complement",
+          "label": "complement",
+          "doc": "the predicate of the complement clause"
+        },
+        {
+          "name": "matrix",
+          "label": "matrix",
+          "doc": "the predicate that selects the complement"
+        }
+      ]
+    },
+    "lexemes": {
+      "type": "Lexeme",
+      "doc": "The predicates whose complements are tested.",
+      "levels": [
+        {
+          "name": "tikau",
+          "label": "tikau",
+          "doc": "tikau 'swear'"
+        },
+        {
+          "name": "kuyamu",
+          "label": "kuyamu",
+          "doc": "kuyamu 'regret'"
+        },
+        {
+          "name": "kangaeru",
+          "label": "kangaeru",
+          "doc": "kangaeru 'think, consider'"
+        },
+        {
+          "name": "hazimeru",
+          "label": "hazimeru",
+          "doc": "hazimeru 'begin'"
+        },
+        {
+          "name": "kessinsuru",
+          "label": "kessinsuru",
+          "doc": "kessinsuru 'decide'"
+        }
+      ]
+    }
+  },
+  "index": {
+    "type": "Example",
+    "doc": "The examples of the Japanese complements."
+  },
+  "examples": [
+    {
+      "id": "fujii2012_10a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(10a)"},
+      "language": "nucl1643",
+      "primaryText": "karera-wa kantoku-ni [ec otagai-o naguri-aw-u koto]-o tikat-te hosikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["karera-wa", "they-Top"], ["kantoku-ni", "director-Dat"], ["otagai-o", "e.o.-Acc"],
+        ["naguri-aw-u", "hit-Recip-Prs"], ["koto-o", "C-Acc"], ["tikat-te", "swear-Grnd"],
+        ["hosikatta.", "wanted"]
+      ],
+      "translation": "They wanted the (movie) director to swear to hit each other.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "tikau"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "longDistance"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_10b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(10b)"},
+      "language": "nucl1643",
+      "primaryText": "karera-wa kantoku-ni [ec otagai-o naguri-aw-u koto]-o kangae-te hosikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["karera-wa", "they-Top"], ["kantoku-ni", "director-Dat"], ["otagai-o", "e.o.-Acc"],
+        ["naguri-aw-u", "hit-Recip-Prs"], ["koto-o", "C-Acc"], ["kangae-te", "think-Grnd"],
+        ["hosikatta.", "wanted"]
+      ],
+      "translation": "They wanted the (movie) director to think about them hitting each other.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "kangaeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "longDistance"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_11a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(11a)"},
+      "language": "nucl1643",
+      "primaryText": "[Mary-no titioya]-wa [ec sono byooin-de syussansu-ru koto]-o tikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary-no", "Mary-Gen"], ["titioya-wa", "father-Top"], ["sono", "that"],
+        ["byooin-de", "hospital-in"], ["syussansu-ru", "give_birth-Prs"], ["koto-o", "C-Acc"],
+        ["tikatta.", "swore"]
+      ],
+      "translation": "Mary's father swore to give birth in that hospital.",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "complement"},
+        {"start": 6, "label": "matrix", "lexeme": "tikau"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "cCommand"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_11b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(11b)"},
+      "language": "nucl1643",
+      "primaryText": "[Mary-no titioya]-wa [ec sono byooin-de syussansu-ru koto]-o kangaeta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary-no", "Mary-Gen"], ["titioya-wa", "father-Top"], ["sono", "that"],
+        ["byooin-de", "hospital-in"], ["syussansu-ru", "give_birth-Prs"], ["koto-o", "C-Acc"],
+        ["kangaeta.", "thought"]
+      ],
+      "translation": "Mary's father thought about her giving birth in that hospital.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "complement"},
+        {"start": 6, "label": "matrix", "lexeme": "kangaeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "cCommand"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_14a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(14a)"},
+      "language": "nucl1643",
+      "primaryText": "karera-wa [kantoku-ni [ec otagai-o naguri-at-ta koto]-o kuyan-de hosikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["karera-wa", "they-Top"], ["kantoku-ni", "director-Dat"], ["otagai-o", "e.o.-Acc"],
+        ["naguri-at-ta", "hit-Recip-Pst"], ["koto-o", "C-Acc"], ["kuyan-de", "swear-Grnd"],
+        ["hosikatta.", "wanted"]
+      ],
+      "translation": "They wanted the movie director to regret having hitting each other.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "kuyamu"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "longDistance"]
+      ],
+      "comment": "The gloss of kuyan-de 'regret' is as printed.",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_14b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(14b)"},
+      "language": "nucl1643",
+      "primaryText": "karera-wa [kantoku-ni [ec otagai-o naguri-at-ta koto]-o kangae-te hosikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["karera-wa", "they-Top"], ["kantoku-ni", "director-Dat"], ["otagai-o", "e.o.-Acc"],
+        ["naguri-at-ta", "hit-Recip-Pst"], ["koto-o", "C-Acc"], ["kangae-te", "think-Grnd"],
+        ["hosikatta.", "wanted"]
+      ],
+      "translation": "They wanted the movie director to think about them having hit each other.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 3, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "kangaeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "longDistance"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_15a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(15a)"},
+      "language": "nucl1643",
+      "primaryText": "[Mary-no titioya]-wa [ec sono byooin-de syussansi-ta koto]-o kuyanda.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary-no", "Mary-Gen"], ["titioya-wa", "father-Top"], ["sono", "that"],
+        ["byooin-de", "hospital-in"], ["syussansi-ta", "give_birth-Pst"], ["koto-o", "C-Acc"],
+        ["kuyanda.", "regretted"]
+      ],
+      "translation": "Mary's father regretted having given birth in that hospital.",
+      "context": "",
+      "judgment": "unacceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "complement"},
+        {"start": 6, "label": "matrix", "lexeme": "kuyamu"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "cCommand"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_15b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(15b)"},
+      "language": "nucl1643",
+      "primaryText": "[Mary-no titioya]-wa [ec sono byooin-de syussansi-ta koto]-o kangaeta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mary-no", "Mary-Gen"], ["titioya-wa", "father-Top"], ["sono", "that"],
+        ["byooin-de", "hospital-in"], ["syussansi-ta", "give_birth-Pst"], ["koto-o", "C-Acc"],
+        ["kangaeta.", "thought"]
+      ],
+      "translation": "Mary's father thought about her having given birth in that hospital.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 4, "label": "complement"},
+        {"start": 6, "label": "matrix", "lexeme": "kangaeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "cCommand"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_19a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(19a)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa issyookenmei hatarak-u koto-o kuyanda.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["issyookenmei", "hard"], ["hatarak-u", "work-Prs"],
+        ["koto-o", "C-Acc"], ["kuyanda.", "regretted"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 4, "label": "matrix", "lexeme": "kuyamu"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "markerChoice"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_19b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(19b)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa issyookenmei hatarai-ta koto-o tikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["issyookenmei", "hard"], ["hatarai-ta", "work-Pst"],
+        ["koto-o", "C-Acc"], ["tikatta.", "swore"]
+      ],
+      "translation": "",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 4, "label": "matrix", "lexeme": "tikau"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "markerChoice"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_20a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(20a)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa asita hatarak-u koto-o kinoo tikatta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["asita", "tomorrow"], ["hatarak-u", "work-Prs"],
+        ["koto-o", "C-Acc"], ["kinoo", "yesterday"], ["tikatta.", "swore"]
+      ],
+      "translation": "Yesterday Mari swore to work tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "tikau"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "tenseMismatch"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_20b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(20b)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa asita hatarak-u koto-o kinoo kangaeta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["asita", "tomorrow"], ["hatarak-u", "work-Prs"],
+        ["koto-o", "C-Acc"], ["kinoo", "yesterday"], ["kangaeta.", "thought"]
+      ],
+      "translation": "Yesterday Mari thought about working tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "kangaeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "tenseMismatch"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_21",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(21)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa kinoo hataraki-ta koto-o asu kuyam-u daroo.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["kinoo", "tomorrow"], ["hataraki-ta", "work-Prs"],
+        ["koto-o", "C-Acc"], ["asu", "yesterday"], ["kuyam-u", "regret-Prs"], ["daroo.", "will"]
+      ],
+      "translation": "Tomorrow Mari will regret having worked yesterday.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "kuyamu"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "tenseMismatch"]
+      ],
+      "comment": "The gloss line is as printed: kinoo 'yesterday' and asu 'tomorrow' are glossed the other way round, and the past hataraki-ta as Prs.",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_22a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(22a)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa asita hatarak-u koto-o kinoo hazimeta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["asita", "tomorrow"], ["hatarak-u", "work-Prs"],
+        ["koto-o", "C-Acc"], ["kinoo", "yesterday"], ["hazimeta.", "began"]
+      ],
+      "translation": "Yesterday Mari began to work tomorrow.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "hazimeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "tenseMismatch"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_22b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(22b)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa asita hatarak-u koto-o kinoo kessinsita.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["asita", "tomorrow"], ["hatarak-u", "work-Prs"],
+        ["koto-o", "C-Acc"], ["kinoo", "yesterday"], ["kessinsita.", "decided"]
+      ],
+      "translation": "Yesterday Mari decided to work tomorrow.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 2, "label": "complement"},
+        {"start": 5, "label": "matrix", "lexeme": "kessinsuru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "tenseMismatch"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_23a",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(23a)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa hatarak-u koto-o hazimeta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["hatarak-u", "work-Pst"], ["koto-o", "C-Acc"],
+        ["hazimeta.", "began"]
+      ],
+      "translation": "Mari began to work.",
+      "context": "",
+      "judgment": "acceptable",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "complement"},
+        {"start": 3, "label": "matrix", "lexeme": "hazimeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "markerChoice"]
+      ],
+      "comment": "The gloss of the non-past hatarak-u is as printed.",
+      "verified": "page-image"
+    },
+    {
+      "id": "fujii2012_23b",
+      "source": {"bibkey": "fujii-2012", "paperLabel": "(23b)"},
+      "language": "nucl1643",
+      "primaryText": "Mari-wa hatarai-ta koto-o hazimeta.",
+      "discourseSegments": [],
+      "glossedTokens": [
+        ["Mari-wa", "Mari-Top"], ["hatarai-ta", "work-Pst"], ["koto-o", "C-Acc"],
+        ["hazimeta.", "began"]
+      ],
+      "translation": "Mari began to work.",
+      "context": "",
+      "judgment": "ungrammatical",
+      "contrasts": [],
+      "readings": [],
+      "spans": [
+        {"start": 1, "label": "complement"},
+        {"start": 3, "label": "matrix", "lexeme": "hazimeru"}
+      ],
+      "paperFeatures": [
+        ["diagnostic", "markerChoice"]
+      ],
+      "comment": "",
+      "verified": "page-image"
+    }
+  ]
+}
