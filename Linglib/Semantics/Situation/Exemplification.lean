@@ -140,7 +140,7 @@ theorem _root_.IsAntichain.exemplifies_iff (hp : IsAntichain (· ≤ ·) p) :
 
 /-- Whether `x` exemplifies `p` depends only on the members of `p` among the parts of `x`. -/
 theorem dependsOn_exemplifies_Iic (x : α) : Set.DependsOn (Exemplifies · x) (Iic x) :=
-  fun _ ↦ propext <| exemplifies_congr <| Filter.eventuallyEqSet_iff.2 <| by
+  Set.dependsOn_iff.2 fun _ ↦ propext <| exemplifies_congr <| Filter.eventuallyEqSet_iff.2 <| by
     rw [nhds_eq_principal_Iic, Filter.eventually_principal]
     exact fun _ hy ↦ and_iff_right hy
 

@@ -168,15 +168,15 @@ theorem dependsOn_mem_cont_iff (hx : x ∈ cont.Dom) {s : Set W} :
   obtain ⟨c, hc⟩ := Part.dom_iff_mem.1 hx
   refine ⟨fun h ↦ Set.eq_univ_of_forall fun w ↦ by_contra fun hws ↦ ?_,
     fun h ↦ h ▸ Set.dependsOn_univ _⟩
-  have h₁ : s ∩ c = c := Part.mem_unique ((iff_of_eq (h c)).2 hc) hc
+  have h₁ : s ∩ c = c := Part.mem_unique ((iff_of_eq (h.apply_inter c)).2 hc) hc
   have h₂ : insert w c = c := Part.mem_unique
-    ((iff_of_eq (h (insert w c))).1 (by rwa [Set.inter_insert_of_notMem hws, h₁])) hc
+    ((iff_of_eq (h.apply_inter (insert w c))).1 (by rwa [Set.inter_insert_of_notMem hws, h₁])) hc
   exact hws (Set.inter_eq_right.1 h₁ (h₂ ▸ Set.mem_insert w c))
 
 theorem dependsOn_mem_subsetClause_iff {s : Set W} :
     Set.DependsOn (x ∈ subsetClause cont ·) s ↔ ∀ c ∈ cont x, c ⊆ s := by
-  refine ⟨fun h c hc ↦ ?_, fun h p ↦ propext ⟨?_, ?_⟩⟩
-  · obtain ⟨d, hd, hdc⟩ := (h Set.univ).mpr ⟨c, Set.subset_univ c, hc⟩
+  refine ⟨fun h c hc ↦ ?_, fun h ↦ Set.dependsOn_iff.2 fun p ↦ propext ⟨?_, ?_⟩⟩
+  · obtain ⟨d, hd, hdc⟩ := (h.apply_inter Set.univ).mpr ⟨c, Set.subset_univ c, hc⟩
     exact Part.mem_unique hdc hc ▸ (Set.mem_Iic.1 hd).trans Set.inter_subset_left
   · rintro ⟨c, hc, hcx⟩
     exact ⟨c, (Set.mem_Iic.1 hc).trans Set.inter_subset_right, hcx⟩

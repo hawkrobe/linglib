@@ -174,9 +174,8 @@ theorem eq_of_undominated_undominated_eq {s : X → X → Prop} (h : G.WellFound
   let u (r : X → X → Prop) (A : X → Prop) : X → Prop := (undominated r G (.ofPred A ∩ G)).Mem
   have hF (p : X) : DependsOn ((u r ∘ u s) · p)
       {q | TransGen (fun a b ↦ (r ⊔ s) a b ∧ a ∈ G ∧ b ∈ G) q p} :=
-    ((Set.dependsOn_iff_dependsOn_ofPred.1 (dependsOn_undominated_inter (r := r) (G := G) p)).comp
-      fun q ↦ Set.dependsOn_iff_dependsOn_ofPred.1
-        (dependsOn_undominated_inter (r := s) (G := G) q)).mono fun a ha ↦ by
+    ((dependsOn_undominated_inter (r := r) (G := G) p).comp
+      fun q ↦ dependsOn_undominated_inter (r := s) (G := G) q).mono fun a ha ↦ by
         simp only [Set.mem_iUnion, Set.mem_ofPred_eq] at ha
         obtain ⟨q, ⟨hrq, hqG, hpG⟩, hsa, haG, -⟩ := ha
         exact .tail (.single ⟨.inr hsa, haG, hqG⟩) ⟨.inl hrq, hqG, hpG⟩

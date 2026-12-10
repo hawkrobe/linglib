@@ -131,7 +131,7 @@ theorem dependsOn_toDet_compl_singleton_iff (A : Set α) (e : α) :
 omit [Finite α] in
 /-- The determiner denotation of a tree at a restrictor `A` lives on `A`. -/
 theorem dependsOn_toDet (q : NumberTree) (A : Set α) : Set.DependsOn (q.toDet A) A :=
-  fun B ↦ propext (conservative_toDet q A B).symm
+  Set.dependsOn_iff.2 fun B ↦ propext (conservative_toDet q A B).symm
 
 /-- The restrictor is the least set the determiner denotation of a tree depends on, when the tree
 is not constant on the restrictor's row. -/

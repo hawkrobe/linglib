@@ -73,7 +73,7 @@ theorem mem_restriction_iff : x ∈ Q.restriction ↔ ∃ S, ¬ (Q S ↔ Q (S \ 
 on. -/
 theorem _root_.Set.DependsOn.restriction (h : Set.DependsOn Q A) (hA : A.Finite) :
     Set.DependsOn Q Q.restriction :=
-  (Set.isLeast_dependsOn hA h).1
+  (h.isLeast hA).1
 
 variable (Q) in
 /-- On a finite universe a quantifier lives on its restriction. -/
@@ -142,7 +142,8 @@ negation. Each negation exchanges the positive and the negative restriction, so 
 same two restrictions as the quantifier. -/
 
 theorem dependsOn_compl_iff : Set.DependsOn Qᶜ A ↔ Set.DependsOn Q A :=
-  forall_congr' fun _ ↦ by rw [eq_iff_iff, eq_iff_iff]; exact not_iff_not
+  Set.dependsOn_iff.trans <| (forall_congr' fun _ ↦ by
+    rw [eq_iff_iff, eq_iff_iff]; exact not_iff_not).trans Set.dependsOn_iff.symm
 
 @[simp] theorem restriction_compl : Qᶜ.restriction = Q.restriction := by
   simp only [restriction, dependsOn_compl_iff]
@@ -197,7 +198,7 @@ private theorem symmDiff_insert_of_mem (hx : x ∈ N) (S : Set α) :
 
 theorem dependsOn_symmDiff_iff : Set.DependsOn (fun B ↦ Q (N ∆ B)) A ↔ Set.DependsOn Q A := by
   have key (Q : Quantifier α) (h : Set.DependsOn Q A) :
-      Set.DependsOn (fun B ↦ Q (N ∆ B)) A := fun B ↦
+      Set.DependsOn (fun B ↦ Q (N ∆ B)) A := Set.dependsOn_iff.2 fun B ↦
     h.congr (by ext y; simp only [mem_inter_iff, mem_symmDiff]; tauto)
   refine ⟨fun h ↦ ?_, key Q⟩
   have := key _ h

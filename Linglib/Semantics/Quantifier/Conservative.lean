@@ -48,7 +48,8 @@ namespace Det
 variable {d d' : Det α} {A B : Set α}
 
 theorem conservative_iff_dependsOn : d.Conservative ↔ ∀ A, Set.DependsOn (d A) A :=
-  forall₂_congr fun _ _ ↦ by rw [eq_comm, eq_iff_iff]
+  forall_congr' fun _ ↦
+    (Set.dependsOn_iff.trans (forall_congr' fun _ ↦ by rw [eq_comm, eq_iff_iff])).symm
 
 theorem Conservative.iff_of_inter_eq (h : d.Conservative) {B' : Set α} (hB : A ∩ B = A ∩ B') :
     d A B ↔ d A B' := by

@@ -179,7 +179,7 @@ theorem exists_det_apply_eq_iff_dependsOn {Q : Quantifier α} :
   refine ⟨d, fun A B ↦ ?_, fun σ A B ↦ ⟨fun h ↦ ?_, key σ A B⟩, J, funext fun B ↦ propext ?_⟩
   · simp only [d, ← inter_assoc, inter_self]
   · simpa only [e] using key σ.symm _ _ h
-  · exact ⟨fun ⟨τ, hτ, hB⟩ ↦ (hJ B).mp ((hinv τ hτ _).1 hB),
-      fun hB ↦ ⟨Equiv.refl α, rfl, (hJ B).mpr hB⟩⟩
+  · exact ⟨fun ⟨τ, hτ, hB⟩ ↦ (hJ.apply_inter B).mp ((hinv τ hτ _).1 hB),
+      fun hB ↦ ⟨Equiv.refl α, rfl, (hJ.apply_inter B).mpr hB⟩⟩
 
 end Quantifier
