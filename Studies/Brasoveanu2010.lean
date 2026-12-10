@@ -53,7 +53,7 @@ has an output under the distributivity operators (75) and none under (74).
 
 namespace Brasoveanu2010
 
-open DynamicSemantics DynamicSemantics.Update PCDRT SetRel Quantifier RegisterStructure
+open DynamicSemantics Update PCDRT SetRel Quantifier RegisterStructure
 
 /-- The drefs of the examples. -/
 inductive Dref where
@@ -429,10 +429,7 @@ theorem courtAt₁_output (hJ : {iStar} ~[courtSentence M courtAt₁] J) :
     exact ⟨hc₃, hcourt, Set.eq_singleton_iff_unique_mem.2 ⟨hw', fun _ hx ↦ hsub' hx⟩⟩
   refine ⟨w, hwoman', fun c hc ↦ (hconv c hc).2.1, Set.ext fun c ↦ ⟨fun ⟨k, hk, hk₃⟩ ↦ ?_,
     fun hc ↦ (hconv c hc).1⟩, hv₄, fun c hc ↦ (hconv c hc).2.2⟩
-  have : c ∈ value Dref.u₂ K := by
-    rcases hss.1 k hk with h | h
-    · exact ⟨k, hk, h.symm.trans hk₃⟩
-    · simp [h] at hk₃
+  have := value_subset_of_structSub hss.1 ⟨k, hk, hk₃⟩
   rwa [hv₂] at this
 
 -- (86)
@@ -458,10 +455,7 @@ theorem courtAt₂_output (hJ : {iStar} ~[courtSentence M courtAt₂] J) :
           (by decide))).value_eq ⟨J₃, hmax, hsub⟩]
     exact hN
   obtain ⟨-, -, hv₃, hcells⟩ := mem_distrib.1 hdist
-  have hv₂₃ : value Dref.u₃ K₀ ⊆ value Dref.u₂ K₀ := fun c ⟨k, hk, hk₃⟩ ↦ by
-    rcases hss.1 k hk with h | h
-    · exact ⟨k, hk, h.symm.trans hk₃⟩
-    · simp [h] at hk₃
+  have hv₂₃ : value Dref.u₃ K₀ ⊆ value Dref.u₂ K₀ := value_subset_of_structSub hss.1
   have hv₂J : value Dref.u₂ J = value Dref.u₂ K₀ :=
     (((((preserves_intro (by decide)).comp (preserves_test _ _)).comp
       (preserves_test _ _)).comp (preserves_test _ _)).distrib).value_eq hdist

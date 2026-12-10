@@ -66,7 +66,7 @@ and ★ is the undefined value.
 
 namespace PCDRT
 
-open DynamicSemantics DynamicSemantics.Update SetRel RegisterStructure
+open DynamicSemantics Update SetRel RegisterStructure
 
 section
 
