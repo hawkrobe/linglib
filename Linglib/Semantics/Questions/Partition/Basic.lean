@@ -184,6 +184,11 @@ theorem Determines.inter (hp : Q.Determines p) (hq : Q.Determines q) : Q.Determi
 theorem Determines.union (hp : Q.Determines p) (hq : Q.Determines q) : Q.Determines (p ∪ q) :=
   determines_iff.2 fun _ _ h ↦ or_congr (determines_iff.1 hp _ _ h) (determines_iff.1 hq _ _ h)
 
+theorem Determines.sUnion {S : Set (Set W)} (h : ∀ p ∈ S, Q.Determines p) : Q.Determines (⋃₀ S) :=
+  determines_iff.2 fun _ _ hwv ↦ by
+    simp only [Set.mem_sUnion]
+    exact exists_congr fun p ↦ and_congr_right fun hp ↦ (h p hp).iff hwv
+
 theorem determines_cell (w : W) : Q.Determines (Q.cell w) :=
   determines_iff.2 fun _ _ hab ↦ ⟨fun h ↦ Q.trans (Q.symm hab) h, fun h ↦ Q.trans hab h⟩
 

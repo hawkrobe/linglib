@@ -101,10 +101,9 @@ theorem isDomain_iff_exists (hS : S ∈ F) :
     rintro ⟨C, hC, rfl⟩
     exact isDomain_inter C hS hC⟩
 
--- the footnote to (27): Fox and Katzir's revised last condition, on a finite domain
-theorem isDomain_of_isAllowableRestriction (h : IsAllowableRestriction F A S) (hA : A.Finite) :
-    IsDomain F S A :=
-  ⟨h.subset, h.self_mem, fun _ hS' hc ↦ h.inter_closure_subset hA ⟨hS', hc⟩⟩
+-- the footnote to (27): Fox and Katzir's revised last condition
+theorem isDomain_of_isAllowableRestriction (h : IsAllowableRestriction F A S) : IsDomain F S A :=
+  ⟨h.subset, h.self_mem, fun _ hS' hc ↦ h.inter_closure_subset ⟨hS', hc⟩⟩
 
 theorem IsDomain.compl_mem (hA : IsDomain F S A) (h₁ : S₁ ∈ A) (h₂ : S₁ᶜ ∈ F) : S₁ᶜ ∈ A :=
   hA.closed _ h₂ (BooleanSubalgebra.compl_mem (BooleanSubalgebra.subset_closure h₁))

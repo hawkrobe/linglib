@@ -162,8 +162,8 @@ theorem not_isAllowableRestriction_pair (hS : S = S₁ ∪ S₂) (h₂₁ : ¬ S
     exact ⟨fun ⟨hw, _, h⟩ ↦ ⟨hw, fun h1 ↦ h₂₁ (h h1)⟩,
       fun ⟨hw, h⟩ ↦ ⟨hw, fun _ ↦ subset_union_right, fun h1 ↦ (h h1).elim⟩⟩
   rw [ExhaustivelyRelevant, hOnly]
-  exact BooleanSubalgebra.sdiff_mem (BooleanSubalgebra.subset_closure (by simp))
-    (BooleanSubalgebra.subset_closure (by simp))
+  exact ((Setoid.ofProps_determines (by simp)).inter
+    (Setoid.ofProps_determines (by simp : S₁ ∈ ({S, S₁} : Set (Set W)))).compl)
 
 end Restriction
 

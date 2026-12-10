@@ -730,7 +730,7 @@ theorem isAllowableRestriction_onlyCtx_iff {R : Set Rank}
     fun hA ↦ hA.not_exhaustivelyRelevant _ ⟨⟨q, rfl⟩, by rwa [onlyCtx_injective.mem_set_image]⟩ h
   have hna (r : Rank) (hr : r = postdoc ∨ r = professor) :
       ExhaustivelyRelevant (onlyCtx '' {grad, r}) (onlyCtx nonAcademic) :=
-    exhaustivelyRelevant_of_mem_closure (toFinite _) <| onlyCtx_nonAcademic_eq_inter hr ▸
+    exhaustivelyRelevant_of_mem_closure <| onlyCtx_nonAcademic_eq_inter hr ▸
       inf_mem (subset_closure (mem_image_of_mem _ (by simp)))
         (subset_closure (mem_image_of_mem _ (by simp)))
   have hcompl (q r : Rank) (h : [q, r] = [postdoc, professor] ∨ [q, r] = [professor, postdoc]) :
@@ -739,7 +739,8 @@ theorem isAllowableRestriction_onlyCtx_iff {R : Set Rank}
     have hmem (r' : Rank) (h : r' ∈ ({grad, nonAcademic, r} : Set Rank)) :
         onlyCtx r' ∈ closure (onlyCtx '' {grad, nonAcademic, r}) :=
       subset_closure (mem_image_of_mem _ h)
-    exact compl_mem (sup_mem (sup_mem (hmem _ (by simp)) (hmem _ (by simp))) (hmem _ (by simp)))
+    exact Setoid.closure_le_determined_ofProps
+      (compl_mem (sup_mem (sup_mem (hmem _ (by simp)) (hmem _ (by simp))) (hmem _ (by simp))))
   rcases hR with rfl | rfl | rfl | rfl | rfl
   · refine iff_of_true ⟨image_subset_range _ _, mem_image_of_mem _ (mem_insert _ _), ?_⟩ rfl
     rintro _ ⟨⟨q, rfl⟩, hq⟩
