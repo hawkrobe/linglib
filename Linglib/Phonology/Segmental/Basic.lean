@@ -6,20 +6,49 @@ Authors: Robert Hawkins
 module
 
 public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Order.Bounds.Image
+public import Mathlib.Order.GaloisConnection.Basic
+public import Linglib.Core.Data.Part
 public import Linglib.Phonology.Segmental.Defs
 
 /-!
 # Basic theory of segments
 
-This file develops the theory of the segments defined in `Phonology/Segmental/Defs.lean`. A
-segment is determined by [the feature values it has](##Phonology.Segment.specs), and it
-[includes a feature matrix](##Phonology.Segment.le_iff_specs_subset) exactly when it has
-each of the matrix's values, so that including `[+nasal, −voice]`
-[is being [+nasal] and [−voice]](##Phonology.Segment.setFeature_le_iff).
+A segment is determined by the feature values it has, and it includes a feature matrix exactly
+when it has each of the matrix's values, so that including `[+nasal, −voice]` is being [+nasal]
+and [−voice]. Under inclusion the segments form a meet-semilattice with a least element, the
+meet of two segments having the values they share.
 
-Two segments [have the same restriction](##Phonology.Segment.restrict_eq_restrict_iff) to a set of
-features exactly when they agree on it, and a set of features is
-[distinctive](##Phonology.IsDistinctive) for an inventory when no two of its segments do.
+Changing a segment `s` by a matrix `d` gives `d.or s`. The operation is associative with the
+empty matrix as its identity, and a change leaves a segment as it is exactly when the segment
+includes the matrix. Two segments have the same restriction to a set of features exactly when
+they agree on it, and a set of features is distinctive for an inventory when no two of its
+segments do.
+
+## Main definitions
+
+* `Segment.specs s`: the set of feature values that `s` has.
+* `Segment.specsOrderEmbedding`: `Segment.specs` as an order embedding into sets of feature
+  values.
+* `Segment.toPartOrderIso`: the order isomorphism of segments with the partial functions
+  `Feature → Part Bool`.
+* `Segment.Distinct`: two segments are distinct when some feature has opposite values in them.
+* `IsDistinctive C I`: no two segments of the inventory `I` agree on the features in `C`.
+
+## Main results
+
+* `Segment.setFeature_le_iff`: a segment includes a matrix with one more value exactly when it
+  has that value and includes the rest.
+* `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
+* `Segment.isLUB_or`: the change of a segment by a matrix it is not distinct from is their join.
+* `Segment.bddAbove_pair_iff`: two segments are included in one segment exactly when no feature
+  has a different value in each.
+* `Segment.not_distinct_iff_bddAbove`: two segments are not distinct exactly when one segment
+  includes both.
+* `Segment.not_distinct_iff_le`: a matrix is not distinct from a fully specified segment exactly
+  when the segment includes it.
+* `Segment.restrict_eq_restrict_iff`: two segments have the same restriction to a set of
+  features exactly when they agree on it.
 
 ## References
 
@@ -67,6 +96,13 @@ instance : PartialOrder Segment where
   le_antisymm _ _ h h' :=
     specs_injective <| (le_iff_specs_subset.1 h).antisymm (le_iff_specs_subset.1 h')
 
+/-- `Segment.specs` as an order embedding: segments under inclusion are sets of feature values
+under containment. -/
+def specsOrderEmbedding : Segment ↪o Finset (Feature × Bool) :=
+  ⟨⟨specs, specs_injective⟩, le_iff_specs_subset.symm⟩
+
+@[simp] theorem coe_specsOrderEmbedding : ⇑specsOrderEmbedding = specs := rfl
+
 instance : DecidableLT Segment := decidableLTOfDecidableLE
 
 instance : OrderBot Segment where
@@ -98,19 +134,69 @@ theorem inf_apply (s t : Segment) (f : Feature) : (s ⊓ t) f = if s f = t f the
     · exact ((Function.update_self ..).symm.trans hg) ▸ hf
     · exact H g w ((Function.update_of_ne hne ..).symm.trans hg)
 
-theorem le_setFeature (h : s f = none) (v : Bool) : s ≤ s.setFeature f v :=
-  ((setFeature_le_iff h).1 le_rfl).2
+/-! ### Partial functions -/
 
-/-- `s.copy f c` is `s` with the value that the segment `c` has for the feature `f`, and `s`
-itself where there is no `c` or it has no value. -/
-def copy (s : Segment) (f : Feature) (c : Option Segment) : Segment :=
-  (c.bind (· f)).elim s (s.setFeature f)
+/-- Segments under inclusion are the partial functions from features to values under
+extension. -/
+noncomputable def toPartOrderIso : Segment ≃o (Feature → Part Bool) where
+  toEquiv := (⟨val, mk, fun _ ↦ rfl, fun _ ↦ rfl⟩ : Segment ≃ (Feature → Option Bool)).trans
+    (Equiv.piCongrRight fun _ ↦ Part.equivOption.symm)
+  map_rel_iff' {s t} :=
+    show (∀ f, ∀ a ∈ (s f : Part Bool), a ∈ (t f : Part Bool)) ↔ _ by
+      simp only [Part.mem_coe, Option.mem_def]; rfl
 
-theorem le_copy (h : s f = none) (c : Option Segment) : s ≤ s.copy f c := by
-  unfold copy
-  cases c.bind (· f) with
-  | none => exact le_rfl
-  | some v => exact le_setFeature h v
+@[simp] theorem toPartOrderIso_apply (s : Segment) (f : Feature) :
+    toPartOrderIso s f = ↑(s f) := rfl
+
+/-- Two segments are included in one segment exactly when no feature has a different value in
+each. -/
+theorem bddAbove_pair_iff :
+    BddAbove ({s, t} : Set Segment) ↔ ∀ f, s f = none ∨ t f = none ∨ s f = t f := by
+  rw [← toPartOrderIso.bddAbove_image, Set.image_pair, bddAbove_pi]
+  simp only [Set.image_pair]
+  exact forall_congr' fun _ ↦ Part.bddAbove_pair_coe_iff
+
+/-! ### Distinctness -/
+
+/-- Two segments are **distinct** when some feature has opposite values in them. Segments that
+are not distinct can be specified further into one segment. -/
+def Distinct (s t : Segment) : Prop := ∃ f v, s f = some v ∧ t f = some (!v)
+
+instance (s t : Segment) : Decidable (Distinct s t) :=
+  inferInstanceAs (Decidable (∃ f v, s f = some v ∧ t f = some (!v)))
+
+theorem Distinct.symm : Distinct s t → Distinct t s := fun ⟨f, v, hs, ht⟩ ↦
+  ⟨f, !v, ht, by simpa using hs⟩
+
+theorem distinct_comm : Distinct s t ↔ Distinct t s := ⟨.symm, .symm⟩
+
+theorem not_distinct_iff : ¬ Distinct s t ↔ ∀ f, s f = none ∨ t f = none ∨ s f = t f := by
+  simp only [Distinct, not_exists, not_and]
+  refine forall_congr' fun f ↦ ?_
+  rcases s f with _ | _ | _ <;> rcases t f with _ | _ | _ <;> simp
+
+/-- Two segments are not distinct exactly when one segment includes both. -/
+theorem not_distinct_iff_bddAbove : ¬ Distinct s t ↔ BddAbove ({s, t} : Set Segment) :=
+  not_distinct_iff.trans bddAbove_pair_iff.symm
+
+@[simp] theorem not_distinct_bot_left (s : Segment) : ¬ Distinct ⊥ s := fun ⟨_, _, h, _⟩ ↦
+  nomatch h
+
+theorem not_distinct_of_le (h : d ≤ s) : ¬ Distinct d s :=
+  not_distinct_iff_bddAbove.2 ⟨s, by simp [upperBounds, h]⟩
+
+theorem Distinct.mono_left (h : d ≤ t) (hd : Distinct d s) : Distinct t s :=
+  let ⟨f, v, hf, hs⟩ := hd
+  ⟨f, v, h f v hf, hs⟩
+
+/-- A matrix is not distinct from a fully specified segment exactly when the segment includes
+it. -/
+theorem not_distinct_iff_le (hs : ∀ f, s f ≠ none) : ¬ Distinct d s ↔ d ≤ s := by
+  refine ⟨fun h f v hd ↦ ?_, not_distinct_of_le⟩
+  rcases not_distinct_iff.1 h f with h | h | h
+  · simp [h] at hd
+  · exact absurd h (hs f)
+  · exact h ▸ hd
 
 /-! ### Changes -/
 
@@ -122,11 +208,29 @@ theorem le_copy (h : s f = none) (c : Option Segment) : s ≤ s.copy f c := by
     (s.setFeature f v) g = s g :=
   Function.update_of_ne (Ne.symm h) _ _
 
-/-- Setting a feature leaves a segment as it is exactly when the segment has that value. -/
-theorem setFeature_eq_self_iff : s.setFeature f v = s ↔ s f = some v :=
-  ⟨fun h ↦ (congrArg (· f) h).symm.trans (setFeature_apply_self s f v),
-    fun h ↦ Segment.ext <| by
-      rw [setFeature, ← show s.val f = some v from h]; exact Function.update_eq_self ..⟩
+/-- Setting a feature changes no value on a set of features that lacks it. -/
+theorem eqOn_setFeature (hf : f ∉ C) (s : Segment) (v : Bool) :
+    Set.EqOn (s.setFeature f v) s ↑C := fun _ hg ↦
+  setFeature_apply_of_ne (by rintro rfl; exact hf hg) s v
+
+@[simp] protected theorem bot_or (s : Segment) : (⊥ : Segment).or s = s := ext' fun _ ↦ rfl
+
+@[simp] protected theorem or_bot (s : Segment) : s.or ⊥ = s := ext' fun f ↦ by simp
+
+protected theorem or_assoc (d e s : Segment) : (d.or e).or s = d.or (e.or s) :=
+  ext' fun f ↦ by simp [Option.or_assoc]
+
+/-- A changed segment includes the matrix of the change. -/
+theorem le_or_left (d s : Segment) : d ≤ d.or s := fun f v h ↦ by simp [h]
+
+/-- A change leaves a segment as it is exactly when the segment includes its matrix. -/
+theorem or_eq_right_iff : d.or s = s ↔ d ≤ s := by
+  refine ⟨fun h ↦ h ▸ le_or_left d s, fun h ↦ ext' fun f ↦ ?_⟩
+  cases hd : d f with
+  | none => simp [hd]
+  | some v => simp [hd, h f v hd]
+
+@[simp] protected theorem or_self (s : Segment) : s.or s = s := or_eq_right_iff.2 le_rfl
 
 /-- Changing a segment to a matrix with a single value sets that feature. -/
 theorem setFeature_bot_or (f : Feature) (v : Bool) (s : Segment) :
@@ -136,12 +240,53 @@ theorem setFeature_bot_or (f : Feature) (v : Bool) (s : Segment) :
   · simp
   · simp [setFeature_apply_of_ne h]
 
-theorem copy_apply_of_ne (h : f ≠ g) (s : Segment) (c : Option Segment) :
-    (s.copy f c) g = s g := by
-  unfold copy
-  cases c.bind (· f) with
-  | none => rfl
-  | some v => exact setFeature_apply_of_ne h s v
+/-- Setting a feature leaves a segment as it is exactly when the segment has that value. -/
+theorem distinct_setFeature_bot :
+    Distinct ((⊥ : Segment).setFeature f v) s ↔ s f = some (!v) := by
+  refine ⟨fun ⟨g, w, hg, hs⟩ ↦ ?_, fun h ↦ ⟨f, v, by simp, h⟩⟩
+  obtain rfl | hne := eq_or_ne f g
+  · obtain rfl : v = w := by simpa using hg
+    exact hs
+  · simp [setFeature_apply_of_ne hne] at hg
+
+theorem setFeature_eq_self_iff : s.setFeature f v = s ↔ s f = some v := by
+  rw [← setFeature_bot_or, or_eq_right_iff, setFeature_le_iff (bot_apply f), and_iff_left bot_le]
+
+/-- On segments that are not distinct the change is the same in either order. -/
+protected theorem or_comm (h : ¬ Distinct d s) : d.or s = s.or d := ext' fun f ↦ by
+  rcases not_distinct_iff.1 h f with h | h | h <;> simp [h]
+
+/-- The change of a segment by a matrix it is not distinct from is their join, the least
+segment that includes both. -/
+theorem isLUB_or (h : ¬ Distinct d s) : IsLUB ({d, s} : Set Segment) (d.or s) := by
+  refine ⟨?_, fun u hu ↦ ?_⟩
+  · simpa [upperBounds] using ⟨le_or_left d s, Segment.or_comm h ▸ le_or_left s d⟩
+  · have hu : d ≤ u ∧ s ≤ u := by simpa [upperBounds] using hu
+    intro f v hf
+    rcases hd : d f with _ | w
+    · exact hu.2 f v (by simpa [hd] using hf)
+    · exact hu.1 f v (by simpa [hd] using hf)
+
+/-! ### Subtraction -/
+
+/-- `s \ d` is `s` without the values it shares with `d`. -/
+instance : SDiff Segment := ⟨fun s d ↦ ⟨fun f ↦ if s f = d f then none else s f⟩⟩
+
+theorem sdiff_apply (s d : Segment) (f : Feature) :
+    (s \ d) f = if s f = d f then none else s f :=
+  rfl
+
+theorem sdiff_le (s d : Segment) : s \ d ≤ s := fun f v h ↦ by
+  rw [sdiff_apply] at h
+  split_ifs at h
+  exact h
+
+theorem specs_sdiff (s d : Segment) : (s \ d).specs = s.specs \ d.specs := by
+  ext ⟨f, v⟩
+  simp only [mem_specs, sdiff_apply, Finset.mem_sdiff]
+  split_ifs with h
+  · simp [← h]
+  · exact ⟨fun hs ↦ ⟨hs, fun hd ↦ h (hs.trans hd.symm)⟩, And.left⟩
 
 /-! ### Restriction -/
 
@@ -158,6 +303,16 @@ theorem restrict_eq_restrict_iff : restrict C s = restrict C t ↔ Set.EqOn s t 
   · by_cases hf : f ∈ C
     · simp [restrict_apply, hf, h (Finset.mem_coe.2 hf)]
     · simp [restrict_apply, hf]
+
+theorem restrict_le (C : Finset Feature) (s : Segment) : restrict C s ≤ s := fun f v h ↦ by
+  rw [restrict_apply] at h
+  split_ifs at h
+  exact h
+
+/-- Setting a feature changes nothing in the restriction to a set of features that lacks it. -/
+theorem restrict_setFeature (hf : f ∉ C) (s : Segment) (v : Bool) :
+    restrict C (s.setFeature f v) = restrict C s :=
+  restrict_eq_restrict_iff.2 (eqOn_setFeature hf s v)
 
 /-- Restricting to a feature set a segment that has taken another's values on the set keeps
 the other's values. -/

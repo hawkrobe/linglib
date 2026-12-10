@@ -140,8 +140,7 @@ theorem map_restrict_nasalSpread (w : List Segment) :
   SearchCopy.map_apply _ (fun q s ↦ by
     rw [nasalSpread_emit]
     split_ifs
-    · exact Segment.restrict_eq_restrict_iff.2 fun _ hg ↦
-        Segment.setFeature_apply_of_ne (by rintro rfl; simp at hg) s true
+    · exact Segment.restrict_setFeature (by simp) s true
     · rfl) w
 
 /-- A harmony scanning from the right outputs the first segment of a word nasal when it is a

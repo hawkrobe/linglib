@@ -159,7 +159,6 @@ def dissimilate (T : Segment → Prop) [DecidablePred T] : SearchCopy Segment wh
   relation := .disagree
   value s := underlying s .lateral
   write v _ := if v then Latin.l else Latin.r
-  value_write v _ _ := by cases v <;> decide
   write_value v _ hs hv := by subst hs; cases v <;> revert hv <;> decide
   default := some true
 

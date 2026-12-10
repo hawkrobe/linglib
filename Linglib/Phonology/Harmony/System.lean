@@ -101,7 +101,6 @@ def searchCopy : SearchCopy α where
   IsSource s _ := sys.pattern.IsTrigger s
   value := sys.pattern.value
   write := sys.write
-  value_write v s h := sys.value_write v s h.1
   write_value v s h := sys.write_value v s h.1
   default := sys.default
   direction := sys.pattern.direction

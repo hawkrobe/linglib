@@ -29,7 +29,7 @@ to be the clusters whose sonority does not rise.
 ## Main results
 
 * `Italian.Phonology.subset_ita`: the phonemes are segments of PHOIBLE's Italian inventory.
-* `Italian.Phonology.isConsonant_iff`, `Italian.Phonology.ofSegment_eq_liquid_iff` and the like:
+* `Italian.Phonology.isConsonantal_iff`, `Italian.Phonology.ofSegment_eq_liquid_iff` and the like:
   the phonemes fall in the classes `Onset.of` reads.
 
 ## Implementation notes
@@ -157,7 +157,7 @@ theorem isVowel_iff :
     ∀ x ∈ inventory, x.IsVowel ↔ x ∈ ({i, e, «ɛ», a, «ɔ», o, u} : Finset Segment) := by
   decide
 
-theorem isConsonant_iff : ∀ x ∈ inventory, x.IsConsonant ↔ ¬ x.IsVowel ∧ x ≠ j ∧ x ≠ w := by
+theorem isConsonantal_iff : ∀ x ∈ inventory, x.IsConsonantal ↔ ¬ x.IsVowel ∧ x ≠ j ∧ x ≠ w := by
   decide
 
 theorem ofSegment_eq_nasal_iff :
@@ -201,9 +201,9 @@ def Onset.of : List Segment → Onset
   | x :: y :: _ =>
     if x.IsVowel ∨ x = w then .vowel
     else if x = j then .glide
-    else if (x = s ∨ x = z) ∧ y.IsConsonant then .sConsonant
+    else if (x = s ∨ x = z) ∧ y.IsConsonantal then .sConsonant
     else if x ∈ Phonology.inherentlyLong then .inherentlyLong
-    else if y.IsConsonant ∧ ¬ Sonority.ofSegment x < Sonority.ofSegment y then .rareCluster
+    else if y.IsConsonantal ∧ ¬ Sonority.ofSegment x < Sonority.ofSegment y then .rareCluster
     else .consonant
   | _ => .consonant
 

@@ -8,26 +8,37 @@ public import Linglib.Phonology.Segmental.Basic
 This file defines the natural classes of an inventory. In Hayes's definition a natural class
 is any complete set of sounds of a language that share the same value for a feature or set of
 features, so that /p t k/ are the voiceless stops of English and not of Persian, which has /q/
-as well. The [natural class](##Phonology.naturalClass) of a feature matrix in an inventory is the
-set of its segments that include the matrix.
+as well. The natural class of a feature matrix `d` in an inventory `I` is the set of the
+segments of `I` that include `d`.
 
-[What the segments of a set share](##Phonology.sharedSpecs) is the feature values they all
-have, which Albright and Hayes's minimal generalization reduces two differing segments to, and
-the segments with those values are
-[the smallest natural class containing the set](##Phonology.extent_sharedSpecs_subset_iff).
-A set is a natural class [exactly when it is that smallest class](##Phonology.isNaturalClass_iff),
-which makes the property decidable, and
-[two natural classes meet in a natural class](##Phonology.IsNaturalClass.inter). Ordered by
-inclusion, the natural classes form Broe's lattice of representations.
+What the segments of a set share is the feature values they all have, which Albright and
+Hayes's minimal generalization reduces two differing segments to, and the segments with those
+values are the smallest natural class containing the set. A set is a natural class exactly when
+it is that smallest class, which makes the property decidable, and two natural classes meet in
+a natural class. Ordered by inclusion, the natural classes form Broe's lattice of
+representations.
+
+## Main definitions
+
+* `extent A I`: the segments of `I` that have every feature value in `A`.
+* `sharedSpecs S`: the feature values that every segment of `S` has.
+* `naturalClass d I`: the segments of `I` that include the matrix `d`.
+* `IsNaturalClass I S`: `S` is `extent A I` for some set `A` of feature values.
+
+## Main results
+
+* `subset_extent_iff`: `S ⊆ extent A I` exactly when `S ⊆ I` and `A ⊆ sharedSpecs S`.
+* `isNaturalClass_iff`: `S` is a natural class of `I` exactly when
+  `extent (sharedSpecs S) I = S`.
+* `IsNaturalClass.inter`: two natural classes meet in a natural class.
 
 ## Implementation notes
 
 The theory is that of formal concept analysis for the relation of a segment to the feature
-values it has: [the segments with a set of values](##Phonology.extent) and `sharedSpecs` form
-an [antitone Galois connection](##Phonology.subset_extent_iff) between sets of segments and
-sets of feature values. A set with both values of a feature is the set of values of no feature
-matrix and no segment has it, so the empty set is a natural class, the bottom of the lattice,
-and what the empty set shares is every feature value.
+values it has: `extent` and `sharedSpecs` form an antitone Galois connection between sets of
+segments and sets of feature values. A set with both values of a feature is the set of values
+of no feature matrix and no segment has it, so the empty set is a natural class, the bottom of
+the lattice, and what the empty set shares is every feature value.
 
 ## References
 
