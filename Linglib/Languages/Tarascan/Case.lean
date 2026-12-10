@@ -12,7 +12,8 @@ that the locative covers source and goal as well as location.
 
 ## Main definitions
 
-* `Tarascan.Case`, `Tarascan.Case.label`: the six cases, and the comparative value each is named for.
+* `Tarascan.Case`, `Tarascan.Case.label`: the six cases, and the comparative value each is
+  named for.
 
 ## References
 

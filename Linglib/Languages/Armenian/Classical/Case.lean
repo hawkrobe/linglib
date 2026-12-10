@@ -12,7 +12,8 @@ beside the six cases of Turkish.
 
 ## Main definitions
 
-* `Armenian.Classical.Case`, `Armenian.Classical.Case.label`: the seven cases, and the comparative value each is named for.
+* `Armenian.Classical.Case`, `Armenian.Classical.Case.label`: the seven cases, and the comparative
+  value each is named for.
 
 ## References
 

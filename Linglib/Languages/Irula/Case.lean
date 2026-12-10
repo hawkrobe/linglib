@@ -12,7 +12,8 @@ hierarchy.
 
 ## Main definitions
 
-* `Irula.Case`, `Irula.Case.label`: the ten cases, and the comparative value each is named for.
+* `Irula.Case`, `Irula.Case.label`: the ten cases, and the comparative value each is
+  named for.
 
 ## References
 

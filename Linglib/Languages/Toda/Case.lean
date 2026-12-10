@@ -12,7 +12,8 @@ hierarchy.
 
 ## Main definitions
 
-* `Toda.Case`, `Toda.Case.label`: the ten cases, and the comparative value each is named for.
+* `Toda.Case`, `Toda.Case.label`: the ten cases, and the comparative value each is
+  named for.
 
 ## References
 

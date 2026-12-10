@@ -12,7 +12,8 @@ whose gap on his inflectional case hierarchy a bound pronoun accounts for.
 
 ## Main definitions
 
-* `Nanai.Case`, `Nanai.Case.label`: the seven cases, and the comparative value each is named for.
+* `Nanai.Case`, `Nanai.Case.label`: the seven cases, and the comparative value each is
+  named for.
 
 ## References
 
