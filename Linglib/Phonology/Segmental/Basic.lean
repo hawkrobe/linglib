@@ -32,6 +32,7 @@ segments do.
   values.
 * `Segment.toPartOrderIso`: the order isomorphism of segments with the partial functions
   `Feature → Part Bool`.
+* `Segment.Distinct`: two segments are distinct when some feature has opposite values in them.
 * `IsDistinctive C I`: no two segments of the inventory `I` agree on the features in `C`.
 
 ## Main results
@@ -39,9 +40,13 @@ segments do.
 * `Segment.setFeature_le_iff`: a segment includes a matrix with one more value exactly when it
   has that value and includes the rest.
 * `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
+* `Segment.isLUB_or`: the change of a segment by a matrix it is not distinct from is their join.
 * `Segment.bddAbove_pair_iff`: two segments are included in one segment exactly when no feature
   has a different value in each.
-* `Segment.bddAbove_pair_iff_le`: for a fully specified segment, that is including the matrix.
+* `Segment.not_distinct_iff_bddAbove`: two segments are not distinct exactly when one segment
+  includes both.
+* `Segment.not_distinct_iff_le`: a matrix is not distinct from a fully specified segment exactly
+  when the segment includes it.
 * `Segment.restrict_eq_restrict_iff`: two segments have the same restriction to a set of
   features exactly when they agree on it.
 
@@ -151,15 +156,44 @@ theorem bddAbove_pair_iff :
   simp only [Set.image_pair]
   exact forall_congr' fun _ ↦ Part.bddAbove_pair_coe_iff
 
-instance (s t : Segment) : Decidable (BddAbove ({s, t} : Set Segment)) :=
-  decidable_of_iff _ bddAbove_pair_iff.symm
+/-! ### Distinctness -/
 
-/-- A segment fully specified is included in one segment with a matrix exactly when it includes
-the matrix. -/
-theorem bddAbove_pair_iff_le (hs : ∀ f, s f ≠ none) :
-    BddAbove ({d, s} : Set Segment) ↔ d ≤ s := by
-  refine ⟨fun h f v hd ↦ ?_, fun h ↦ ⟨s, by simp [upperBounds, h]⟩⟩
-  rcases bddAbove_pair_iff.1 h f with h | h | h
+/-- Two segments are **distinct** when some feature has opposite values in them. Segments that
+are not distinct can be specified further into one segment. -/
+def Distinct (s t : Segment) : Prop := ∃ f v, s f = some v ∧ t f = some (!v)
+
+instance (s t : Segment) : Decidable (Distinct s t) :=
+  inferInstanceAs (Decidable (∃ f v, s f = some v ∧ t f = some (!v)))
+
+theorem Distinct.symm : Distinct s t → Distinct t s := fun ⟨f, v, hs, ht⟩ ↦
+  ⟨f, !v, ht, by simpa using hs⟩
+
+theorem distinct_comm : Distinct s t ↔ Distinct t s := ⟨.symm, .symm⟩
+
+theorem not_distinct_iff : ¬ Distinct s t ↔ ∀ f, s f = none ∨ t f = none ∨ s f = t f := by
+  simp only [Distinct, not_exists, not_and]
+  refine forall_congr' fun f ↦ ?_
+  rcases s f with _ | _ | _ <;> rcases t f with _ | _ | _ <;> simp
+
+/-- Two segments are not distinct exactly when one segment includes both. -/
+theorem not_distinct_iff_bddAbove : ¬ Distinct s t ↔ BddAbove ({s, t} : Set Segment) :=
+  not_distinct_iff.trans bddAbove_pair_iff.symm
+
+@[simp] theorem not_distinct_bot_left (s : Segment) : ¬ Distinct ⊥ s := fun ⟨_, _, h, _⟩ ↦
+  nomatch h
+
+theorem not_distinct_of_le (h : d ≤ s) : ¬ Distinct d s :=
+  not_distinct_iff_bddAbove.2 ⟨s, by simp [upperBounds, h]⟩
+
+theorem Distinct.mono_left (h : d ≤ t) (hd : Distinct d s) : Distinct t s :=
+  let ⟨f, v, hf, hs⟩ := hd
+  ⟨f, v, h f v hf, hs⟩
+
+/-- A matrix is not distinct from a fully specified segment exactly when the segment includes
+it. -/
+theorem not_distinct_iff_le (hs : ∀ f, s f ≠ none) : ¬ Distinct d s ↔ d ≤ s := by
+  refine ⟨fun h f v hd ↦ ?_, not_distinct_of_le⟩
+  rcases not_distinct_iff.1 h f with h | h | h
   · simp [h] at hd
   · exact absurd h (hs f)
   · exact h ▸ hd
@@ -207,16 +241,52 @@ theorem setFeature_bot_or (f : Feature) (v : Bool) (s : Segment) :
   · simp [setFeature_apply_of_ne h]
 
 /-- Setting a feature leaves a segment as it is exactly when the segment has that value. -/
-theorem bddAbove_pair_setFeature_bot :
-    BddAbove ({(⊥ : Segment).setFeature f v, s} : Set Segment) ↔ s f = none ∨ s f = some v := by
-  refine bddAbove_pair_iff.trans ⟨fun h ↦ ?_, fun h g ↦ ?_⟩
-  · simpa [eq_comm] using h f
-  · obtain rfl | hg := eq_or_ne f g
-    · simpa [eq_comm] using h
-    · simp [setFeature_apply_of_ne hg]
+theorem distinct_setFeature_bot :
+    Distinct ((⊥ : Segment).setFeature f v) s ↔ s f = some (!v) := by
+  refine ⟨fun ⟨g, w, hg, hs⟩ ↦ ?_, fun h ↦ ⟨f, v, by simp, h⟩⟩
+  obtain rfl | hne := eq_or_ne f g
+  · obtain rfl : v = w := by simpa using hg
+    exact hs
+  · simp [setFeature_apply_of_ne hne] at hg
 
 theorem setFeature_eq_self_iff : s.setFeature f v = s ↔ s f = some v := by
   rw [← setFeature_bot_or, or_eq_right_iff, setFeature_le_iff (bot_apply f), and_iff_left bot_le]
+
+/-- On segments that are not distinct the change is the same in either order. -/
+protected theorem or_comm (h : ¬ Distinct d s) : d.or s = s.or d := ext' fun f ↦ by
+  rcases not_distinct_iff.1 h f with h | h | h <;> simp [h]
+
+/-- The change of a segment by a matrix it is not distinct from is their join, the least
+segment that includes both. -/
+theorem isLUB_or (h : ¬ Distinct d s) : IsLUB ({d, s} : Set Segment) (d.or s) := by
+  refine ⟨?_, fun u hu ↦ ?_⟩
+  · simpa [upperBounds] using ⟨le_or_left d s, Segment.or_comm h ▸ le_or_left s d⟩
+  · have hu : d ≤ u ∧ s ≤ u := by simpa [upperBounds] using hu
+    intro f v hf
+    rcases hd : d f with _ | w
+    · exact hu.2 f v (by simpa [hd] using hf)
+    · exact hu.1 f v (by simpa [hd] using hf)
+
+/-! ### Subtraction -/
+
+/-- `s \ d` is `s` without the values it shares with `d`. -/
+instance : SDiff Segment := ⟨fun s d ↦ ⟨fun f ↦ if s f = d f then none else s f⟩⟩
+
+theorem sdiff_apply (s d : Segment) (f : Feature) :
+    (s \ d) f = if s f = d f then none else s f :=
+  rfl
+
+theorem sdiff_le (s d : Segment) : s \ d ≤ s := fun f v h ↦ by
+  rw [sdiff_apply] at h
+  split_ifs at h
+  exact h
+
+theorem specs_sdiff (s d : Segment) : (s \ d).specs = s.specs \ d.specs := by
+  ext ⟨f, v⟩
+  simp only [mem_specs, sdiff_apply, Finset.mem_sdiff]
+  split_ifs with h
+  · simp [← h]
+  · exact ⟨fun hs ↦ ⟨hs, fun hd ↦ h (hs.trans hd.symm)⟩, And.left⟩
 
 /-! ### Restriction -/
 

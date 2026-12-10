@@ -56,17 +56,17 @@ variable {R : Rule} {Rs : List Rule} {M D : Segment} {f g h : Feature}
 
 /-- (3): a description and a matrix are incomparable when the description is neither a
 sub-matrix of the matrix nor distinct from it. -/
-def Incomparable (D M : Segment) : Prop := ¬ D ≤ M ∧ BddAbove ({D, M} : Set Segment)
+def Incomparable (D M : Segment) : Prop := ¬ D ≤ M ∧ ¬ Distinct D M
 
 instance : Decidable (Incomparable D M) := inferInstanceAs (Decidable (_ ∧ _))
 
-theorem not_incomparable_iff : ¬ Incomparable D M ↔ (D ≤ M ↔ BddAbove ({D, M} : Set Segment)) := by
-  have : D ≤ M → BddAbove ({D, M} : Set Segment) := fun h ↦ ⟨M, by simp [upperBounds, h]⟩
+theorem not_incomparable_iff : ¬ Incomparable D M ↔ (D ≤ M ↔ ¬ Distinct D M) := by
+  have : D ≤ M → ¬ Distinct D M := not_distinct_of_le
   unfold Incomparable
   tauto
 
 theorem not_incomparable_of_forall_ne_none (hM : ∀ f, M f ≠ none) : ¬ Incomparable D M :=
-  not_incomparable_iff.2 (bddAbove_pair_iff_le hM).symm
+  not_incomparable_iff.2 (not_distinct_iff_le hM).symm
 
 namespace Rule
 
@@ -78,11 +78,11 @@ def applySubMatrix (R : Rule) (M : Segment) : Segment :=
 /-- The distinctness interpretation: a rule applies to the matrices its description is not
 distinct from. -/
 def applyDistinct (R : Rule) (M : Segment) : Segment :=
-  if BddAbove ({R.description, M} : Set Segment) then R.change.or M else M
+  if Distinct R.description M then M else R.change.or M
 
 theorem applyDistinct_eq_applySubMatrix (h : ¬ Incomparable R.description M) :
     R.applyDistinct M = R.applySubMatrix M := by
-  simp only [applyDistinct, applySubMatrix, not_incomparable_iff.1 h]
+  simp only [applyDistinct, applySubMatrix, not_incomparable_iff.1 h, ite_not]
 
 theorem applySubMatrix_apply_ne_none (hM : ∀ f, M f ≠ none) (f : Feature) :
     R.applySubMatrix M f ≠ none := by
@@ -139,48 +139,44 @@ abbrev deriveSubMatrix (Rs : List Rule) (M : Segment) : Segment :=
 abbrev deriveDistinct (Rs : List Rule) (M : Segment) : Segment :=
   Rs.foldl (fun M R ↦ R.applyDistinct M) M
 
-private theorem not_bddAbove_of_apply {s t : Segment} {v : Bool} (hs : s f = some v)
-    (ht : t f = some (!v)) : ¬ BddAbove ({s, t} : Set Segment) := fun H ↦ by
-  rcases bddAbove_pair_iff.1 H f with h | h | h <;> simp [hs, ht] at h
-
-private theorem bddAbove_pair_bot (s : Segment) : BddAbove ({⊥, s} : Set Segment) :=
-  ⟨s, by simp [upperBounds]⟩
+private theorem distinct_of_apply {s t : Segment} {v : Bool} (hs : s f = some v)
+    (ht : t f = some (!v)) : Distinct s t :=
+  ⟨f, v, hs, ht⟩
 
 /-- (19): under the sub-matrix interpretation the matrices blank, plus and minus for a feature
 are derived as three pairwise distinct matrices. -/
 theorem subMatrixRules_pairwise_distinct (hfg : f ≠ g) :
-    ¬ BddAbove {deriveSubMatrix (subMatrixRules f g) ⊥,
-      deriveSubMatrix (subMatrixRules f g) ⟪f, true⟫} ∧
-    ¬ BddAbove {deriveSubMatrix (subMatrixRules f g) ⊥,
-      deriveSubMatrix (subMatrixRules f g) ⟪f, false⟫} ∧
-    ¬ BddAbove {deriveSubMatrix (subMatrixRules f g) ⟪f, true⟫,
-      deriveSubMatrix (subMatrixRules f g) ⟪f, false⟫} := by
+    Distinct (deriveSubMatrix (subMatrixRules f g) ⊥)
+      (deriveSubMatrix (subMatrixRules f g) ⟪f, true⟫) ∧
+    Distinct (deriveSubMatrix (subMatrixRules f g) ⊥)
+      (deriveSubMatrix (subMatrixRules f g) ⟪f, false⟫) ∧
+    Distinct (deriveSubMatrix (subMatrixRules f g) ⟪f, true⟫)
+      (deriveSubMatrix (subMatrixRules f g) ⟪f, false⟫) := by
   have hgf := hfg.symm
-  refine ⟨not_bddAbove_of_apply (f := g) (v := false) ?_ ?_,
-    not_bddAbove_of_apply (f := f) (v := true) ?_ ?_,
-    not_bddAbove_of_apply (f := f) (v := true) ?_ ?_⟩ <;>
+  refine ⟨distinct_of_apply (f := g) (v := false) ?_ ?_,
+    distinct_of_apply (f := f) (v := true) ?_ ?_,
+    distinct_of_apply (f := f) (v := true) ?_ ?_⟩ <;>
   simp [subMatrixRules, Rule.applySubMatrix, *]
 
 /-- Under the distinctness interpretation the matrices blank, plus and minus for a feature are
 derived as three pairwise distinct matrices. -/
 theorem distinctRules_pairwise_distinct (hfg : f ≠ g) (hfh : f ≠ h) (hgh : g ≠ h) :
-    ¬ BddAbove {deriveDistinct (distinctRules f g h) ⊥,
-      deriveDistinct (distinctRules f g h) ⟪f, true⟫} ∧
-    ¬ BddAbove {deriveDistinct (distinctRules f g h) ⊥,
-      deriveDistinct (distinctRules f g h) ⟪f, false⟫} ∧
-    ¬ BddAbove {deriveDistinct (distinctRules f g h) ⟪f, true⟫,
-      deriveDistinct (distinctRules f g h) ⟪f, false⟫} := by
+    Distinct (deriveDistinct (distinctRules f g h) ⊥)
+      (deriveDistinct (distinctRules f g h) ⟪f, true⟫) ∧
+    Distinct (deriveDistinct (distinctRules f g h) ⊥)
+      (deriveDistinct (distinctRules f g h) ⟪f, false⟫) ∧
+    Distinct (deriveDistinct (distinctRules f g h) ⟪f, true⟫)
+      (deriveDistinct (distinctRules f g h) ⟪f, false⟫) := by
   have hgf := hfg.symm
   have hhf := hfh.symm
   have hhg := hgh.symm
-  refine ⟨not_bddAbove_of_apply (f := h) (v := true) ?_ ?_,
-    not_bddAbove_of_apply (f := g) (v := true) ?_ ?_,
-    not_bddAbove_of_apply (f := g) (v := true) ?_ ?_⟩ <;>
-  simp [distinctRules, Rule.applyDistinct, bddAbove_pair_setFeature_bot, bddAbove_pair_bot, *]
+  refine ⟨distinct_of_apply (f := h) (v := true) ?_ ?_,
+    distinct_of_apply (f := g) (v := true) ?_ ?_,
+    distinct_of_apply (f := g) (v := true) ?_ ?_⟩ <;>
+  simp [distinctRules, Rule.applyDistinct, distinct_setFeature_bot, *]
 
 theorem not_wellFormed_subMatrixRules (hfg : f ≠ g) : ¬ WellFormed (subMatrixRules f g) ⊥ := by
   have hgf := hfg.symm
-  simp [subMatrixRules, WellFormed, Incomparable, Rule.applySubMatrix,
-    bddAbove_pair_setFeature_bot, *]
+  simp [subMatrixRules, WellFormed, Incomparable, Rule.applySubMatrix, distinct_setFeature_bot, *]
 
 end Stanley1967
