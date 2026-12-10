@@ -201,8 +201,7 @@ abbrev denasal : Segment → Segment := Segment.restrict {.nasal}ᶜ
 
 theorem denasal_setFeature (s : Segment) (v : Bool) :
     denasal (s.setFeature .nasal v) = denasal s :=
-  Segment.restrict_eq_restrict_iff.2 fun _ hg ↦
-    Segment.setFeature_apply_of_ne (by rintro rfl; simp at hg) s v
+  Segment.restrict_setFeature (by simp) s v
 
 theorem apply_eq_of_denasal_eq {a b : Segment} (h : denasal a = denasal b)
     {f : Phonology.Feature} (hf : f ≠ .nasal) : a f = b f :=

@@ -222,7 +222,6 @@ def candidate (T C : Finset α) (rel : SearchCopy.Relation) (d : Edge)
   relation := rel
   value := P.value
   write := P.write
-  value_write := P.value_write
   write_value := P.write_value
   default := default
   direction := d
@@ -733,7 +732,6 @@ def latinDissimRule : SearchCopy Segment where
   relation := .disagree
   value s := s .lateral
   write v _ := if v then Latin.l else Latin.r
-  value_write v _ _ := by cases v <;> decide
   write_value v _ hs hv := by subst hs; cases v <;> revert hv <;> decide
 
 /-- `latinOfChar c` is the segment that the letter `c` of the paper's transcription writes, the

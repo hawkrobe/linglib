@@ -18,12 +18,12 @@ for a feature, searches in one direction for the closest segment visible to it a
 segment's value, or the opposite value for dissimilation, and takes a default when the search
 fails.
 
-A `SearchCopy` consists of the visible segments (its tier), the targets, the sources each target
-may copy from, the relation, a lens on the feature, a default and a direction. Run over a word
-it is a Mealy machine whose state is the output of the closest visible segment read so far
-(`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply`
-the run in the rule's direction. Every target searches, visible or not, and the tier decides
-only what the search can see.
+A `SearchCopy` consists of the visible segments (its tier), the targets, the sources each target may
+copy from, the relation, the feature's value and its write, a default and a direction. Run over a
+word it is a Mealy machine whose state is the output of the closest visible segment read so far
+(`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply` the
+run in the rule's direction. Every target searches, visible or not, and the tier decides only what
+the search can see.
 
 Where no write changes a target's visibility (`SearchCopy.PreservesTier`), the run of a word
 with one more segment is the run of the word followed by one output (`SearchCopy.scan_concat`),
@@ -40,8 +40,9 @@ A visible source that fails a target's condition halts the search with the defau
 defective intervention. Every visible valued segment donates, whether or not it searches itself.
 Placing the targets on the tier or off it chooses between iterative and simultaneous
 application: on the tier a written target donates onward. A source unspecified for the feature
-yields the default, and a default of `none` leaves a failed target unspecified. The lens laws
-hold on targets only, since only targets are written.
+yields the default, and a default of `none` leaves a failed target unspecified. A write is
+required only to leave unchanged a target that already has the value, so that it may set the
+feature or fill it in.
 
 [gainor-lai-heinz-2012] found the patterns of Nevins's typology subsequential. The SEARCH and
 COPY components of [mailhot-reiss-2007] are a sibling formulation. Search in both directions at
@@ -79,8 +80,8 @@ def SearchCopy.Relation.act : SearchCopy.Relation → Bool → Bool
 @[simp] theorem SearchCopy.Relation.act_disagree (v : Bool) : Relation.disagree.act v = !v := rfl
 
 /-- A search-and-copy rule consists of the visible segments, the targets, the sources each
-target may copy from, the relation, a lens reading and writing the feature on targets, a
-last-resort default, and a direction. -/
+target may copy from, the relation, the feature's value on a segment and a write of it into a
+target, a last-resort default, and a direction. -/
 structure SearchCopy (α : Type*) where
   /-- The visible segments, the rule's tier. -/
   tier : α → Prop
@@ -97,8 +98,6 @@ structure SearchCopy (α : Type*) where
   value : α → Option Bool
   /-- The segment with the feature's value written into it. -/
   write : Bool → α → α
-  /-- Reading back a value written into a target gives that value. -/
-  value_write : ∀ v s, IsTarget s → value (write v s) = some v
   /-- Writing the value a target already carries leaves it unchanged. -/
   write_value : ∀ v s, IsTarget s → value s = some v → write v s = s
   /-- The last-resort value a target takes when its search fails. -/

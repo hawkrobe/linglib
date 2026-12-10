@@ -146,7 +146,7 @@ theorem ofSegment_congr {s s' : Segment} (h : ∀ f ∈ features, s f = s' f) :
 
 theorem ofSegment_setFeature {f : Feature} (hf : f ∉ features) (s : Segment) (v : Bool) :
     ofSegment (s.setFeature f v) = ofSegment s :=
-  ofSegment_congr fun g hg ↦ Segment.setFeature_apply_of_ne (by rintro rfl; exact hf hg) s v
+  ofSegment_congr fun _ hg ↦ Segment.eqOn_setFeature hf s v hg
 
 @[simp] theorem ofSegment_toSegment (c : Sonority) : ofSegment c.toSegment = c := by
   cases c <;> decide

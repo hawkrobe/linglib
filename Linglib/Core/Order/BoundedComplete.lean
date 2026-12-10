@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Order.Bounds.Image
-public import Mathlib.Order.WithBot
 
 /-!
 # Bounded-complete orders
@@ -17,8 +16,8 @@ states joins their compatible points.
 
 ## Implementation notes
 
-Compatibility is `Compat`, mathlib's `BddAbove` at a pair, so it is pointwise on functions and
-componentwise on products, and it is decidable wherever it is on the components; `Compat` is an
+Compatibility is `Compat`, mathlib's `BddAbove` at a pair, so it is pointwise on functions, and it is decidable there wherever it is on
+the values; `Compat` is an
 `abbrev`, so the `BddAbove` API applies. The unification of `a` and `b` is stated as `IsLUB {a, b}
 u`. In an `IsBoundedComplete` order joins of pairs reassociate (`IsLUB.pair_assoc`).
 
@@ -34,7 +33,7 @@ u`. In an `IsBoundedComplete` order joins of pairs reassociate (`IsLUB.pair_asso
 ### Bounds of pairs
 
 An upper bound of a pair lies above both of its members, and their join is the least upper bound.
-For functions the join is taken at each argument, and for pairs in each coordinate.
+For functions the join is taken at each argument.
 -/
 
 theorem mem_upperBounds_pair {α : Type*} [Preorder α] {u a b : α} :
@@ -52,18 +51,10 @@ theorem isLUB_pair_pi_iff {F : Type*} {S : F → Type*} [∀ t, Preorder (S t)] 
     IsLUB {f, g} u ↔ ∀ t, IsLUB {f t, g t} (u t) := by
   simp only [isLUB_pi, Set.image_pair]
 
-theorem isLUB_pair_prod_iff {α β : Type*} [Preorder α] [Preorder β] {a b c : α × β} :
-    IsLUB {a, b} c ↔ IsLUB {a.1, b.1} c.1 ∧ IsLUB {a.2, b.2} c.2 := by
-  simp only [isLUB_prod, Set.image_pair]
-
 instance {F : Type*} {S : F → Type*} [Fintype F] [∀ t, Preorder (S t)]
     [∀ t (a b c : S t), Decidable (IsLUB {a, b} c)] (f g u : ∀ t, S t) :
     Decidable (IsLUB {f, g} u) :=
   decidable_of_iff _ isLUB_pair_pi_iff.symm
-
-instance {α β : Type*} [Preorder α] [Preorder β] [∀ a b c : α, Decidable (IsLUB {a, b} c)]
-    [∀ a b c : β, Decidable (IsLUB {a, b} c)] (a b c : α × β) : Decidable (IsLUB {a, b} c) :=
-  decidable_of_iff _ isLUB_pair_prod_iff.symm
 
 /-- A function *u* is the join of a function *f* with the function that takes the value *x* at one
 argument and the least value everywhere else exactly when *u* agrees with *f* away from that
@@ -105,8 +96,8 @@ theorem IsLUB.pair_assoc {α : Type*} [Preorder α] [IsBoundedComplete α] {p q 
 /-!
 ### Compatibility
 
-Two elements are compatible when they have a common upper bound. Compatibility is symmetric, every
-element is compatible with itself, and elements below a compatible pair are compatible.
+Two elements are compatible when they have a common upper bound. Compatibility is symmetric, and
+every element is compatible with itself.
 -/
 
 section Compat
@@ -123,12 +114,6 @@ theorem Compat.of_le [Preorder α] {a b u : α} (ha : a ≤ u) (hb : b ≤ u) : 
 theorem Compat.symm [Preorder α] {a b : α} (h : Compat a b) : Compat b a :=
   h.mono (Set.pair_comm b a).le
 
-theorem Compat.mono [Preorder α] {a b c d : α} (h₁ : a ≤ b) (h₂ : c ≤ d) (h : Compat b d) :
-    Compat a c :=
-  let ⟨_, hu⟩ := h
-  let ⟨hb, hd⟩ := mem_upperBounds_pair.mp hu
-  .of_le (h₁.trans hb) (h₂.trans hd)
-
 theorem compat_self [Preorder α] (a : α) : Compat a a := .of_le le_rfl le_rfl
 
 /-- Two compatible maximal elements are equal, since a fully specified element has no proper
@@ -142,14 +127,6 @@ theorem Compat.eq_of_isMax [PartialOrder α] {a b : α} (h : Compat a b) (ha : I
 theorem compat_pi_iff {F : Type*} {S : F → Type*} [∀ t, Preorder (S t)] {f g : ∀ t, S t} :
     Compat f g ↔ ∀ t, Compat (f t) (g t) := by
   simp only [Compat, bddAbove_pi, Set.image_pair]
-
-theorem compat_prod_iff {β : Type*} [Preorder α] [Preorder β] {a b : α × β} :
-    Compat a b ↔ Compat a.1 b.1 ∧ Compat a.2 b.2 := by
-  simp only [Compat, bddAbove_prod, Set.image_pair]
-
-theorem Compat.apply {F : Type*} {S : F → Type*} [∀ t, Preorder (S t)] {f g : ∀ t, S t}
-    (h : Compat f g) (t : F) : Compat (f t) (g t) :=
-  compat_pi_iff.mp h t
 
 theorem bot_compat [Preorder α] [OrderBot α] (a : α) : Compat (⊥ : α) a := .of_le bot_le le_rfl
 
@@ -175,10 +152,6 @@ instance {F : Type*} {S : F → Type*} [Fintype F] [∀ t, Preorder (S t)]
     [∀ t (a b : S t), Decidable (Compat a b)] (f g : ∀ t, S t) : Decidable (Compat f g) :=
   decidable_of_iff _ compat_pi_iff.symm
 
-instance {β : Type*} [Preorder α] [Preorder β] [∀ a b : α, Decidable (Compat a b)]
-    [∀ a b : β, Decidable (Compat a b)] (a b : α × β) : Decidable (Compat a b) :=
-  decidable_of_iff _ compat_prod_iff.symm
-
 end Compat
 
 /-- Functions into bounded-complete orders, ordered argument by argument, form a bounded-complete
@@ -190,41 +163,6 @@ instance {ι : Type*} {S : ι → Type*} [∀ i, Preorder (S i)] [∀ i, IsBound
         (compat_pi_iff.mp h i)).choose,
       isLUB_pair_pi_iff.mpr fun i ↦ (IsBoundedComplete.exists_isLUB_of_bddAbove (a i) (b i)
         (compat_pi_iff.mp h i)).choose_spec⟩
-
-namespace WithTop
-
-/-- Whether an element of an order with a top adjoined is the top can be decided without deciding
-equality among the other elements. -/
-instance decidableEqTop {α : Type*} (x : WithTop α) : Decidable (x = ⊤) :=
-  recTopCoe (isTrue rfl) (fun _ ↦ isFalse coe_ne_top) x
-
-end WithTop
-
-/-!
-### Adjoining a bottom
-
-A new least element, for a value that is undefined, is compatible with everything, and it changes
-nothing about which of the old elements are compatible with each other.
--/
-
-namespace WithBot
-
-variable {α : Type*} [Preorder α] {a b : α}
-
-@[simp] theorem compat_coe_coe : Compat (a : WithBot α) (b : WithBot α) ↔ Compat a b :=
-  ⟨fun ⟨u, hu⟩ ↦ by
-    obtain ⟨ha, hb⟩ := mem_upperBounds_pair.1 hu
-    obtain ⟨u', rfl, hau⟩ := coe_le_iff.1 ha
-    exact .of_le hau (coe_le_coe.1 hb),
-   fun ⟨u, hu⟩ ↦ .of_le (u := (u : WithBot α)) (coe_le_coe.2 (mem_upperBounds_pair.1 hu).1)
-    (coe_le_coe.2 (mem_upperBounds_pair.1 hu).2)⟩
-
-instance [∀ a b : α, Decidable (Compat a b)] : ∀ x y : WithBot α, Decidable (Compat x y)
-  | ⊥, y => isTrue (bot_compat y)
-  | (a : α), ⊥ => isTrue (compat_bot _)
-  | (a : α), (b : α) => decidable_of_iff _ compat_coe_coe.symm
-
-end WithBot
 
 /-!
 ### Nonempty finite sets under reverse inclusion
