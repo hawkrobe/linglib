@@ -16,13 +16,15 @@ public import Mathlib.Probability.ProductMeasure
 # Infinite products of one probability measure
 
 The infinite product `Measure.infinitePi fun _ ↦ ν` of copies of one probability measure is the
-law of a sequence of independent random variables with law `ν`. It is invariant under permuting
-the coordinates, and it depends measurably on `ν`.
+law of a sequence of independent random variables with law `ν`. It is invariant under reindexing
+along an injective map, so under permuting the coordinates, and it depends measurably on `ν`.
 
 ## Main results
 
-* `MeasureTheory.Measure.infinitePi.smulInvariantMeasure_domMulAct`: invariance under
-  permutations of the index type.
+* `MeasureTheory.Measure.infinitePi_map_comp`: reindexing a product measure along an injective
+  map of the indices gives the product of the reindexed factors.
+* `MeasureTheory.Measure.infinitePi.smulInvariantMeasure_domMulAct`: invariance under a group
+  acting on the index type.
 * `MeasureTheory.Measure.pi.smulInvariantMeasure_domMulAct`: the same for a finite product.
 * `MeasureTheory.measurable_infinitePi_const`: measurability in the factor.
 * `MeasureTheory.ext_of_map_fin`: finite measures on sequences with the same laws of the first
@@ -41,24 +43,37 @@ public section
 
 namespace MeasureTheory
 
-/-- An infinite product of copies of one probability measure is invariant under permuting the
-coordinates. -/
-instance Measure.infinitePi.smulInvariantMeasure_domMulAct {ι E : Type*} [MeasurableSpace E]
-    (ν : Measure E) [IsProbabilityMeasure ν] :
-    SMulInvariantMeasure (Equiv.Perm ι)ᵈᵐᵃ (ι → E) (Measure.infinitePi fun _ : ι ↦ ν) := by
-  refine ⟨fun c s hs ↦ ?_⟩
-  have hc : (fun x : ι → E ↦ c • x) =
-      MeasurableEquiv.piCongrLeft (fun _ ↦ E) (DomMulAct.mk.symm c).symm := by
-    ext x i
-    simp [MeasurableEquiv.piCongrLeft, Equiv.piCongrLeft, Equiv.piCongrLeft', DomMulAct.smul_apply]
-  rw [hc, ← Measure.map_apply (MeasurableEquiv.measurable _) hs]
-  exact congrArg (· s) (Measure.infinitePi_map_piCongrLeft (fun _ : ι ↦ ν) _)
+/-- Reindexing an infinite product measure along an injective map of the indices gives the product
+of the reindexed factors. -/
+theorem Measure.infinitePi_map_comp {ι ι' : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
+    (μ : ∀ i, Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)] {f : ι' → ι} (hf : f.Injective) :
+    (Measure.infinitePi μ).map (fun x i' ↦ x (f i')) = Measure.infinitePi fun i' ↦ μ (f i') := by
+  let e := Equiv.ofInjective f hf
+  let g := MeasurableEquiv.piCongrLeft (fun i : Set.range f ↦ X i) e
+  have h : (fun (x : ∀ i, X i) i' ↦ x (f i')) = g.symm ∘ (Set.range f).domRestrict := rfl
+  rw [h, ← Measure.map_map g.symm.measurable (by fun_prop), Measure.infinitePi_map_restrict']
+  exact (g.map_apply_eq_iff_map_symm_apply_eq.1
+    (Measure.infinitePi_map_piCongrLeft (fun i : Set.range f ↦ μ i) e)).symm
 
-/-- A finite product of copies of one probability measure is invariant under permuting the
-coordinates. -/
-instance Measure.pi.smulInvariantMeasure_domMulAct {ι E : Type*} [Fintype ι] [MeasurableSpace E]
-    (ν : Measure E) [IsProbabilityMeasure ν] :
-    SMulInvariantMeasure (Equiv.Perm ι)ᵈᵐᵃ (ι → E) (Measure.pi fun _ : ι ↦ ν) :=
+/-- An infinite product of copies of one probability measure is invariant under a group acting on
+the indices, so under permuting the coordinates. -/
+@[to_additive /-- An infinite product of copies of one probability measure is invariant under an
+additive group acting on the indices. -/]
+instance Measure.infinitePi.smulInvariantMeasure_domMulAct {G ι E : Type*} [Group G]
+    [MulAction G ι] [MeasurableSpace E] (ν : Measure E) [IsProbabilityMeasure ν] :
+    SMulInvariantMeasure Gᵈᵐᵃ (ι → E) (Measure.infinitePi fun _ : ι ↦ ν) where
+  measure_preimage_smul c s hs := by
+    rw [← Measure.map_apply (measurable_const_smul c) hs]
+    exact congrArg (· s) (Measure.infinitePi_map_comp (fun _ : ι ↦ ν)
+      (MulAction.injective (DomMulAct.mk.symm c)))
+
+/-- A finite product of copies of one probability measure is invariant under a group acting on
+the indices, so under permuting the coordinates. -/
+@[to_additive /-- A finite product of copies of one probability measure is invariant under an
+additive group acting on the indices. -/]
+instance Measure.pi.smulInvariantMeasure_domMulAct {G ι E : Type*} [Group G] [MulAction G ι]
+    [Fintype ι] [MeasurableSpace E] (ν : Measure E) [IsProbabilityMeasure ν] :
+    SMulInvariantMeasure Gᵈᵐᵃ (ι → E) (Measure.pi fun _ : ι ↦ ν) :=
   Measure.infinitePi_eq_pi (μ := fun _ : ι ↦ ν) ▸ infinitePi.smulInvariantMeasure_domMulAct ν
 
 /-- The law of an independent and identically distributed family depends measurably on the law of
