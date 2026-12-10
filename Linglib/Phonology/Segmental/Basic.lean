@@ -14,8 +14,7 @@ public import Linglib.Phonology.Segmental.Defs
 /-!
 # Basic theory of segments
 
-This file develops the theory of the segments defined in `Phonology/Segmental/Defs.lean`. A
-segment is determined by the feature values it has, and it includes a feature matrix exactly
+A segment is determined by the feature values it has, and it includes a feature matrix exactly
 when it has each of the matrix's values, so that including `[+nasal, −voice]` is being [+nasal]
 and [−voice]. Under inclusion the segments form a meet-semilattice with a least element, the
 meet of two segments having the values they share.
@@ -42,6 +41,7 @@ segments do.
 * `Segment.or_eq_right_iff`: `d.or s = s` exactly when `d ≤ s`.
 * `Segment.bddAbove_pair_iff`: two segments are included in one segment exactly when no feature
   has a different value in each.
+* `Segment.bddAbove_pair_iff_le`: for a fully specified segment, that is including the matrix.
 * `Segment.restrict_eq_restrict_iff`: two segments have the same restriction to a set of
   features exactly when they agree on it.
 
@@ -151,6 +151,19 @@ theorem bddAbove_pair_iff :
   simp only [Set.image_pair]
   exact forall_congr' fun _ ↦ Part.bddAbove_pair_coe_iff
 
+instance (s t : Segment) : Decidable (BddAbove ({s, t} : Set Segment)) :=
+  decidable_of_iff _ bddAbove_pair_iff.symm
+
+/-- A segment fully specified is included in one segment with a matrix exactly when it includes
+the matrix. -/
+theorem bddAbove_pair_iff_le (hs : ∀ f, s f ≠ none) :
+    BddAbove ({d, s} : Set Segment) ↔ d ≤ s := by
+  refine ⟨fun h f v hd ↦ ?_, fun h ↦ ⟨s, by simp [upperBounds, h]⟩⟩
+  rcases bddAbove_pair_iff.1 h f with h | h | h
+  · simp [h] at hd
+  · exact absurd h (hs f)
+  · exact h ▸ hd
+
 /-! ### Changes -/
 
 @[simp] theorem setFeature_apply_self (s : Segment) (f : Feature) (v : Bool) :
@@ -194,6 +207,14 @@ theorem setFeature_bot_or (f : Feature) (v : Bool) (s : Segment) :
   · simp [setFeature_apply_of_ne h]
 
 /-- Setting a feature leaves a segment as it is exactly when the segment has that value. -/
+theorem bddAbove_pair_setFeature_bot :
+    BddAbove ({(⊥ : Segment).setFeature f v, s} : Set Segment) ↔ s f = none ∨ s f = some v := by
+  refine bddAbove_pair_iff.trans ⟨fun h ↦ ?_, fun h g ↦ ?_⟩
+  · simpa [eq_comm] using h f
+  · obtain rfl | hg := eq_or_ne f g
+    · simpa [eq_comm] using h
+    · simp [setFeature_apply_of_ne hg]
+
 theorem setFeature_eq_self_iff : s.setFeature f v = s ↔ s f = some v := by
   rw [← setFeature_bot_or, or_eq_right_iff, setFeature_le_iff (bot_apply f), and_iff_left bot_le]
 
