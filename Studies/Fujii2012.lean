@@ -141,11 +141,19 @@ def infl (l : Lexeme) : Option Bool :=
   if Takes l .u ∧ Takes l .ta then some true
   else if Blocks l .u ∨ Blocks l .ta then some false else none
 
+/-- A predicate's complement passes or fails the tense mismatch test when an example setting
+conflicting time adverbs in the complement and the matrix clause has the judgment `j`. -/
+def Mismatch (l : Lexeme) (j : Judgment) : Prop :=
+  ∃ x : Example, x.diagnostic = some .tenseMismatch ∧ l ∈ x.lexemes .matrix ∧ x.datum.judgment = j
+
+instance (l : Lexeme) (j : Judgment) : Decidable (Mismatch l j) :=
+  inferInstanceAs (Decidable (∃ _, _))
+
 /-- `[T]` on the head of a predicate's complement: positive where the complement and the matrix
-clause take conflicting time adverbs. -/
+clause take conflicting time adverbs, negative where they cannot. -/
 def tense (l : Lexeme) : Option Bool :=
-  (Example.all.find? fun x ↦ x.diagnostic = some .tenseMismatch ∧ l ∈ x.lexemes .matrix).map
-    fun x ↦ decide (x.datum.judgment = .acceptable)
+  if Mismatch l .acceptable then some true
+  else if Mismatch l .ungrammatical then some false else none
 
 /-- The inflectional head of a predicate's complement. -/
 def head (l : Lexeme) : Finiteness.Head := ⟨tense l, infl l⟩
@@ -154,6 +162,13 @@ def head (l : Lexeme) : Finiteness.Head := ⟨tense l, infl l⟩
 theorem length_lexemes_matrix : ∀ x : Example, (x.lexemes .matrix).length = 1 := by decide
 
 theorem isSome_marker? : ∀ x : Example, x.marker?.isSome := by decide
+
+-- the examples of a predicate do not conflict
+theorem not_takes_and_blocks :
+    ∀ l, ¬ (Takes l .u ∧ Blocks l .u) ∧ ¬ (Takes l .ta ∧ Blocks l .ta) := by decide
+
+theorem not_mismatch_acceptable_and_ungrammatical :
+    ∀ l, ¬ (Mismatch l .acceptable ∧ Mismatch l .ungrammatical) := by decide
 
 /-- The complements of *tikau* 'swear' and *kuyamu* 'regret' are tensed and take one marker, that
 of *hazimeru* 'begin' is untensed and takes one, and that of *kangaeru* 'think' is tensed and
