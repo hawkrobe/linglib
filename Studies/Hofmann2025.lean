@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Data.Examples.Hofmann2025
+public import Linglib.Semantics.Dynamic.ContextChange
 public import Linglib.Semantics.Dynamic.ICDRT
 public import Linglib.Semantics.Dynamic.RegisterStructure.Basic
 
