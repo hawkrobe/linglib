@@ -33,6 +33,8 @@ strongest alternative defined there.
 * `Presupposition.strengthen_eq_sdiff`: with one strictly stronger alternative above the others,
   strengthening removes its presupposition.
 * `Presupposition.strengthen_anti`: more alternatives strengthen more.
+* `Presupposition.strengthen_preimage_Ici`: for a map `π` into a partial order, strengthening the
+  presupposition that `π` is at least `a` gives the presupposition that `π` is exactly `a`.
 
 ## References
 
@@ -120,5 +122,30 @@ theorem strengthen_eq_sdiff (hψ : ψ ∈ alts φ) (hss : content ψ ⊂ content
 theorem disjoint_strengthen_of_ssubset (hψ : ψ ∈ alts φ) (h : content ψ ⊂ content φ) :
     Disjoint (content ψ) (strengthen alts content φ) :=
   Set.disjoint_left.2 fun _ hw hs ↦ (mem_strengthen_iff.1 hs).2 ψ hψ hw h
+
+/-! ### Presuppositions of a lower bound
+
+The expressions presuppose that a map `π : W → α` into a partial order is at least a value, as a
+bundle of features presupposes that its referent has at least those features. -/
+
+section PreimageIci
+
+variable {α : Type*} [PartialOrder α] {π : W → α} {β : S → α}
+
+/-- When `π` takes the value of `φ` somewhere and every greater value it takes is that of an
+alternative, strengthening the presupposition that `π` is at least the value of `φ` gives the
+presupposition that `π` is exactly that value. -/
+theorem strengthen_preimage_Ici (hφ : β φ ∈ Set.range π)
+    (h : ∀ w, β φ < π w → ∃ ψ ∈ alts φ, β ψ = π w) :
+    strengthen alts (fun ψ ↦ π ⁻¹' Set.Ici (β ψ)) φ = π ⁻¹' {β φ} := by
+  refine Exhaustification.exh_preimage_Ici hφ ?_ fun w hlt ↦ ?_
+  · rintro _ ⟨⟨ψ, -, rfl⟩, -⟩
+    exact ⟨β ψ, rfl⟩
+  · obtain ⟨ψ, hψ, e⟩ := h w hlt
+    obtain ⟨y, hy⟩ := hφ
+    exact ⟨⟨ψ, hψ, congrArg (π ⁻¹' Set.Ici ·) e⟩, fun x hx ↦ hlt.le.trans hx,
+      fun hsub ↦ hlt.not_ge (hy ▸ hsub (Set.mem_preimage.2 (Set.mem_Ici.2 hy.ge)))⟩
+
+end PreimageIci
 
 end Presupposition
