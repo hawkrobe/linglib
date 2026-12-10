@@ -9,8 +9,7 @@ public import Mathlib.Order.Disjoint
 
 A set of elements of an order with a bottom is *laminar* when any two of its members are
 comparable or disjoint, as a family of sets is when any two are nested or share no element.
-Chains and pairwise disjoint sets are the two extreme cases, and the antichains of a laminar set
-are its pairwise disjoint subsets.
+An antichain in a laminar set is pairwise disjoint.
 
 Laminar sets are the set-theoretic form of forests. An order is a forest exactly when its
 principal up-sets `Set.Ici a` form a laminar set, and the members of a laminar set other than the
@@ -44,12 +43,6 @@ comparable or disjoint. -/
 def IsLaminar (S : Set α) : Prop :=
   ∀ ⦃a⦄, a ∈ S → ∀ ⦃b⦄, b ∈ S → a ≤ b ∨ b ≤ a ∨ Disjoint a b
 
-@[simp] theorem isLaminar_empty : IsLaminar (∅ : Set α) := fun _ ha ↦ ha.elim
-
-@[simp] theorem isLaminar_singleton : IsLaminar ({a} : Set α) := by
-  rintro _ rfl _ rfl
-  exact .inl le_rfl
-
 theorem isLaminar_insert :
     IsLaminar (insert a S) ↔ IsLaminar S ∧ ∀ b ∈ S, a ≤ b ∨ b ≤ a ∨ Disjoint a b := by
   refine ⟨fun h ↦ ⟨fun _ hb _ hc ↦ h (.inr hb) (.inr hc), fun b hb ↦ h (.inl rfl) (.inr hb)⟩, ?_⟩
@@ -64,14 +57,6 @@ theorem isLaminar_range {f : ι → α} :
   ⟨fun h i j ↦ h (mem_range_self i) (mem_range_self j), by
     rintro h _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact h i j⟩
-
-/-- A chain is laminar. -/
-theorem IsChain.isLaminar (hS : IsChain (· ≤ ·) S) : IsLaminar S :=
-  fun _ ha _ hb ↦ or_assoc.1 (.inl (hS.total ha hb))
-
-/-- A pairwise disjoint set is laminar. -/
-theorem Set.PairwiseDisjoint.isLaminar (hS : S.PairwiseDisjoint id) : IsLaminar S :=
-  fun a ha b hb ↦ (eq_or_ne a b).elim (fun h ↦ .inl h.le) fun h ↦ .inr (.inr (hS ha hb h))
 
 /-- An antitone family that sends incomparable indices to disjoint elements has a laminar
 range. -/
