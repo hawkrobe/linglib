@@ -42,6 +42,8 @@ Over finitely many worlds and an indexed family of alternatives, membership in `
   member is exhaustified where it is a minimal true member.
 * `Exhaustification.exh_inter_Iio_eq_exh`: the two agree when every alternative is comparable
   with the prejacent.
+* `Exhaustification.exh_preimage_Ici`: for a map `π` into a partial order, exhaustifying "`π` is
+  at least `a`" against statements of that form gives "`π` is exactly `a`".
 * `Exhaustification.exh_subset_exh_iff`: one exhaustification entails another exactly when the
   prejacents and the entailed alternatives line up.
 * `Exhaustification.Irredundant.excludes_injOn`: over an irredundant family, exclusion separates
@@ -279,6 +281,28 @@ theorem mem_exh_image_Iio_iff_minimal (hf : ∀ i < a, ¬ f a ⊆ f i) :
     ⟨fun h i hi hw ↦ hf i hi (h i hi hw), fun h i hi hw ↦ absurd hw (h hi)⟩
 
 end Order
+
+section PreimageIci
+
+variable {α : Type*} [PartialOrder α] {π : W → α} {a : α} {C : Set (Set W)}
+
+/-- For a map `π` into a partial order and alternatives saying that `π` is at least some value,
+among them every such statement at a value `π` takes above `a`, exhaustifying "`π` is at least
+`a`" at a value `π` takes gives "`π` is exactly `a`". -/
+theorem exh_preimage_Ici (ha : a ∈ Set.range π) (hC : C ⊆ Set.range fun b ↦ π ⁻¹' Set.Ici b)
+    (h : ∀ w, a < π w → π ⁻¹' Set.Ici (π w) ∈ C) :
+    exh C (π ⁻¹' Set.Ici a) = π ⁻¹' {a} := by
+  obtain ⟨y, rfl⟩ := ha
+  ext w
+  refine ⟨fun ⟨hw, hall⟩ ↦ by_contra fun hne ↦ ?_, ?_⟩
+  · have hlt : π y < π w := lt_of_le_of_ne hw (Ne.symm hne)
+    exact hlt.not_ge (hall _ (h w hlt) le_rfl le_rfl)
+  · rintro (hw : π w = π y)
+    refine ⟨hw.ge, fun q hq hwq ↦ ?_⟩
+    obtain ⟨b, rfl⟩ := hC hq
+    exact fun x hx ↦ (hw ▸ hwq : b ≤ π y).trans hx
+
+end PreimageIci
 
 /-! ### Irredundant alternatives -/
 
