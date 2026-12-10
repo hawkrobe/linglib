@@ -722,7 +722,6 @@ private theorem always_come {C : Condition (Set (Row E))}
   rw [distrib_test] at hmax
   obtain ⟨K, -, hK⟩ := max_subset _ _ hmax
   obtain ⟨hss, rfl, hC5⟩ := mem_test_comp.1 hK
-  have hP := (preserves_test ![Dref.u₃, Dref.u₄] _).maxSub (by decide) hmax
   have hv₃ := ((preserves_test ![Dref.u₃] _).maxSub (by decide)).value_eq hmax
   intro c hc
   have hc₅ : c ∈ value Dref.u₅ K := @hev c (hv₃.symm ▸ hc)
@@ -732,7 +731,8 @@ private theorem always_come {C : Condition (Set (Row E))}
     rcases hss.1 k hk with h | h
     · exact h.symm.trans hk₅
     · simp [h] at hk₅
-  obtain ⟨j, hj, hjk⟩ := hP.2 k hk
+  obtain ⟨j, hj, hjk⟩ :=
+    ((preserves_test ![Dref.u₃, Dref.u₄] _).maxSub (by decide)).exists_of_mem hmax hk
   refine ⟨p.1, ⟨j, ⟨hj, (hjk 0).trans hk₃⟩, (hjk 1).trans hp₁⟩, ?_⟩
   simpa [hpc] using hcome ⟨p.1, p.2⟩ ⟨k, ⟨hk, hk₅⟩, hp₁, hp₂⟩
 

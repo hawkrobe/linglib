@@ -175,29 +175,28 @@ def det (q : Quantifier.Det E) (u u' : R) : Condition (Set S) :=
 
 /-! ### Preservation -/
 
-/-- An update preserves the drefs `w` when its inputs and outputs match row for row on them:
-every input row has an output row and every output row an input row with the same values for
-every `wₖ`. -/
+/-- An update preserves the drefs `w` when its inputs and outputs have the same columns for
+them: the rows of the two states, restricted to `w`, are the same set. -/
 def Preserves (w : ι → R) (D : Update (Set S)) : Prop :=
-  ∀ ⦃I J⦄, I ~[D] J → Set.LiftRel (fun i j ↦ ∀ k, val (w k) i = val (w k) j) I J
+  ∀ ⦃I J⦄, I ~[D] J → (fun i k ↦ val (w k) i) '' I = (fun i k ↦ val (w k) i) '' J
+
+theorem Preserves.exists_of_mem (h : Preserves w D) (hIJ : I ~[D] J) {j : S} (hj : j ∈ J) :
+    ∃ i ∈ I, ∀ k, val (w k) i = val (w k) j :=
+  let ⟨i, hi, hij⟩ := (h hIJ ▸ Set.mem_image_of_mem _ hj : _ ∈ _ '' I)
+  ⟨i, hi, congrFun hij⟩
 
 theorem Preserves.value_eq (h : Preserves ![v] D) (hIJ : I ~[D] J) : value v J = value v I := by
   ext x
-  refine ⟨fun ⟨j, hj, hx⟩ ↦ ?_, fun ⟨i, hi, hx⟩ ↦ ?_⟩
-  · obtain ⟨i, hi, hij⟩ := (h hIJ).2 j hj
-    exact ⟨i, hi, (hij 0).trans hx⟩
-  · obtain ⟨j, hj, hij⟩ := (h hIJ).1 i hi
-    exact ⟨j, hj, (hij 0).symm.trans hx⟩
+  simpa [funext_iff] using (Set.ext_iff.1 (h hIJ) ![.some x]).symm
 
 theorem Preserves.comp (h₁ : Preserves w D) (h₂ : Preserves w D') : Preserves w (D ○ D') :=
-  fun _ _ ⟨_, hIK, hKJ⟩ ↦ (Set.liftRel_comp.2 ⟨_, h₁ hIK, h₂ hKJ⟩).imp
-    fun ⟨_, h, h'⟩ k ↦ (h k).trans (h' k)
+  fun _ _ ⟨_, hIK, hKJ⟩ ↦ (h₁ hIK).trans (h₂ hKJ)
 
 theorem preserves_test (w : ι → R) (C : Condition (Set S)) : Preserves w (test C) :=
-  fun _ _ ⟨hIJ, _⟩ ↦ hIJ ▸ Set.liftRel_refl_of_refl_on fun _ _ _ ↦ rfl
+  fun _ _ ⟨hIJ, _⟩ ↦ hIJ ▸ rfl
 
 theorem preserves_cumul {D : Update S} (h : ∀ k, Fixes (w k) D) : Preserves w (cumul D) :=
-  fun _ _ hIJ ↦ hIJ.imp fun hij k ↦ (h k _ _ hij).symm
+  fun _ _ hIJ ↦ Set.liftRel_iff_image_eq.1 <| hIJ.imp fun hij ↦ funext fun k ↦ (h k _ _ hij).symm
 
 theorem preserves_intro (h : ∀ k, w k ≠ u) : Preserves w (intro u : Update (Set S)) :=
   preserves_cumul fun k ↦ fixes_randomAssign_of_ne (h k)
@@ -544,21 +543,19 @@ theorem Preserves.distrib (hD : Preserves w D) : Preserves w (distrib u D) := by
   intro I J hIJ
   obtain ⟨hbot, -, hv, hc⟩ := mem_distrib.1 hIJ
   rw [← cell_bot_union_biUnion_cell u I, ← cell_bot_union_biUnion_cell u J, ← hbot, ← hv]
-  refine (Set.liftRel_refl_of_refl_on fun _ _ _ ↦ rfl).union
-    ((Set.liftRel_eq.2 rfl).biUnion fun x hx y _ hxy ↦ ?_)
-  subst hxy
-  exact hD (hc x hx)
+  simp only [Set.image_union, Set.image_iUnion]
+  exact congrArg _ (Set.iUnion₂_congr fun x hx ↦ hD (hc x hx))
 
 theorem Preserves.distribOrId (hD : Preserves w D) : Preserves w (distribOrId u D) := by
   intro I J hIJ
   rcases mem_distribOrId_iff.1 hIJ with h | ⟨-, rfl⟩
   · exact hD.distrib h
-  · exact Set.liftRel_refl_of_refl_on fun _ _ _ ↦ rfl
+  · rfl
 
 theorem Preserves.mem_structSub (h : Preserves ![u', u] D) (hIJ : I ~[D] J)
     (hI : I ∈ structSub u' u) : J ∈ structSub u' u := by
   intro j hj
-  obtain ⟨i, hi, hij⟩ := (h hIJ).2 j hj
+  obtain ⟨i, hi, hij⟩ := h.exists_of_mem hIJ hj
   have h₀ : val u' i = val u' j := hij 0
   have h₁ : val u i = val u j := hij 1
   rw [← h₀, ← h₁]
