@@ -101,6 +101,11 @@ theorem isDomain_iff_exists (hS : S ∈ F) :
     rintro ⟨C, hC, rfl⟩
     exact isDomain_inter C hS hC⟩
 
+-- the footnote to (27): Fox and Katzir's revised last condition, on a finite domain
+theorem isDomain_of_isAllowableRestriction (h : IsAllowableRestriction F A S) (hA : A.Finite) :
+    IsDomain F S A :=
+  ⟨h.subset, h.self_mem, fun _ hS' hc ↦ h.inter_closure_subset hA ⟨hS', hc⟩⟩
+
 theorem IsDomain.compl_mem (hA : IsDomain F S A) (h₁ : S₁ ∈ A) (h₂ : S₁ᶜ ∈ F) : S₁ᶜ ∈ A :=
   hA.closed _ h₂ (BooleanSubalgebra.compl_mem (BooleanSubalgebra.subset_closure h₁))
 
@@ -150,9 +155,9 @@ theorem run_smoke_isDomain {w v : W} (hw : w ∉ run ∧ w ∈ smoke)
   refine isDomain_pair (by simp) (by simp) ?_
   rintro _ (rfl | rfl | rfl | rfl) hc
   · exact Or.inl rfl
-  · exact absurd hc (notMem_closure_of_separates hagree hw.2 hv.2)
-  · exact absurd hc (notMem_closure_of_separates (fun a ha ↦ (hagree a ha).symm)
-      (mem_compl hv.2) (not_not.2 hw.2))
+  · exact absurd ((BooleanSubalgebra.mem_iff_of_mem_closure hc hagree).1 hw.2) hv.2
+  · exact absurd ((BooleanSubalgebra.mem_iff_of_mem_closure hc hagree).2 (mem_compl hv.2))
+      (not_not.2 hw.2)
   · exact Or.inr rfl
 
 /-- Exhaustifying *run* against *run ∧ ¬smoke* yields *run ∧ smoke*, the inference of (34), given

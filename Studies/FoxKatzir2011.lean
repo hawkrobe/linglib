@@ -152,7 +152,7 @@ theorem mem_inter_of_isSymmetric (h : IsSymmetric S S₁ S₂) (R : BooleanSubal
 
 theorem not_isAllowableRestriction_pair (hS : S = S₁ ∪ S₂) (h₂₁ : ¬ S₂ ⊆ S₁) (hF : S₂ ∈ F)
     (h₂ : S₂ ∉ ({S, S₁} : Set (Set W))) : ¬ IsAllowableRestriction F {S, S₁} S := by
-  rintro ⟨-, hall⟩
+  rintro ⟨-, -, hall⟩
   refine hall S₂ ⟨hF, h₂⟩ ?_
   have hOnly : exh {S, S₁} S₂ = S \ S₁ := by
     subst hS

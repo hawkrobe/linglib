@@ -46,33 +46,12 @@ theorem mem_biInter_iff_subset {S : Finset ι} {w : W} :
   Set.mem_iInter₂.trans ⟨fun h _ hi ↦ h _ hi, fun h _ hi ↦ h hi⟩
 
 theorem ofProps_infClosure_range :
-    Setoid.ofProps (infClosure (Set.range a)) =
-      Setoid.ker fun v ↦ {i | v ∈ a i} := by
-  ext v w
-  rw [Setoid.ofProps_iff, Setoid.ker_def]
-  constructor
-  · intro h
-    ext i
-    simpa only [Set.mem_ofPred_eq, Set.mem_univ, true_and] using
-      h _ (subset_infClosure (Set.mem_range_self i))
-  · intro h q hq
-    obtain ⟨S, -, rfl⟩ := Set.mem_infClosure_range.1 hq
-    rw [mem_biInter_iff_subset, mem_biInter_iff_subset, h]
+    Setoid.ofProps (infClosure (Set.range a)) = Setoid.ker fun v ↦ {i | v ∈ a i} := by
+  rw [Setoid.ofProps_infClosure, Setoid.ofProps_range]
 
 theorem ofProps_supClosure_range :
-    Setoid.ofProps (supClosure (Set.range a)) =
-      Setoid.ker fun v ↦ {i | v ∈ a i} := by
-  ext v w
-  rw [Setoid.ofProps_iff, Setoid.ker_def]
-  constructor
-  · intro h
-    ext i
-    simpa only [Set.mem_ofPred_eq, Set.mem_univ, true_and] using
-      h _ (subset_supClosure (Set.mem_range_self i))
-  · intro h q hq
-    obtain ⟨S, -, rfl⟩ := Set.mem_supClosure_range.1 hq
-    simp only [Set.ext_iff, Set.mem_ofPred_eq] at h
-    simp only [Set.mem_iUnion, exists_prop, h]
+    Setoid.ofProps (supClosure (Set.range a)) = Setoid.ker fun v ↦ {i | v ∈ a i} := by
+  rw [Setoid.ofProps_supClosure, Setoid.ofProps_range]
 
 theorem ofProps_infClosure_range_eq_supClosure_range :
     Setoid.ofProps (infClosure (Set.range a)) = Setoid.ofProps (supClosure (Set.range a)) :=

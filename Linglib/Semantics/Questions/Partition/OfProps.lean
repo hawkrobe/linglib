@@ -1,8 +1,9 @@
 module
 
 public import Linglib.Semantics.Questions.Partition.Basic
-public import Mathlib.Order.BooleanSubalgebra
+public import Linglib.Core.Order.GenerateCompleteBoolean
 public import Mathlib.Order.Hom.CompleteLattice
+public import Mathlib.Order.SupClosed
 
 /-!
 # The question raised by a family of propositions
@@ -15,8 +16,30 @@ In the other direction, the propositions that a question `Q` determines form a B
 `Q.determined`.
 
 These two constructions are adjoint: a question `Q` determines every member of `A` if and only if
-`Q` refines `ofProps A`. See `Setoid.gc_ofProps_determined`. Every question is raised by the
-propositions it determines, so the adjunction is a Galois insertion.
+`Q` refines `ofProps A`. Every question is raised by the propositions it determines, so the
+adjunction is a Galois insertion, and a finer question determines more. On the side of the
+families, the propositions that `ofProps A` determines are those generated from `A` by complements
+and arbitrary unions; when `A` is finite they are the Boolean subalgebra that `A` generates.
+A family between `A` and the propositions its question determines raises the same question, so
+closing a family under conjunction, under disjunction, or under all the Boolean operations does
+not change the question it raises.
+
+## Main definitions
+
+* `Setoid.ofProps`: the question raised by a family of propositions.
+* `Setoid.determined`: the Boolean subalgebra of the propositions a question determines.
+* `Setoid.determinedEmbedding`: `determined` as an order embedding of the questions, ordered by
+  coarseness, into the Boolean subalgebras.
+
+## Main results
+
+* `Setoid.gc_ofProps_determined`: the two constructions are adjoint.
+* `Setoid.ofProps_determined`: every question is raised by the propositions it determines.
+* `Setoid.mem_determined_ofProps_iff`: the question a family raises determines the propositions
+  generated from the family by complements and arbitrary unions.
+* `Setoid.determined_ofProps`: for a finite family these are the Boolean subalgebra it generates.
+* `Setoid.ofProps_closure`: a family and the Boolean subalgebra it generates raise the same
+  question.
 
 ## References
 
@@ -106,6 +129,63 @@ theorem ofProps_sUnion (S : Set (Set (Set W))) : ofProps (⋃₀ S) = ⨅ A ∈ 
 
 theorem ofProps_insert : ofProps (insert p A) = polar p ⊓ ofProps A := by
   rw [Set.insert_eq, ofProps_union, ofProps_singleton]
+
+theorem ofProps_range {ι : Type*} (a : ι → Set W) :
+    ofProps (Set.range a) = ker fun w ↦ {i | w ∈ a i} :=
+  Setoid.ext fun _ _ ↦ by
+    simp only [ofProps_iff, Set.forall_mem_range, ker_def, Set.ext_iff, Set.mem_ofPred_eq]
+
+theorem determined_le_determined_iff {Q' : Setoid W} : Q.determined ≤ Q'.determined ↔ Q' ≤ Q :=
+  gi_ofProps_determined.u_le_u_iff
+
+/-- The propositions a question determines, as an order embedding of the questions ordered by
+coarseness into the Boolean subalgebras: a finer question determines more. -/
+def determinedEmbedding : (Setoid W)ᵒᵈ ↪o BooleanSubalgebra (Set W) :=
+  .ofMapLEIff (fun Q ↦ (OrderDual.ofDual Q).determined) fun _ _ ↦ determined_le_determined_iff
+
+@[simp] theorem determinedEmbedding_apply (Q : (Setoid W)ᵒᵈ) :
+    determinedEmbedding Q = (OrderDual.ofDual Q).determined := rfl
+
+/-! ### The propositions determined by the question a family raises -/
+
+theorem closure_le_determined_ofProps : BooleanSubalgebra.closure A ≤ (ofProps A).determined :=
+  BooleanSubalgebra.closure_le.2 fun _ ↦ ofProps_determines
+
+/-- The question a family raises determines exactly the propositions generated from the family by
+complements and arbitrary unions. -/
+theorem mem_determined_ofProps_iff :
+    p ∈ (ofProps A).determined ↔ GenerateCompleteBoolean A p := by
+  rw [generateCompleteBoolean_iff_forall_mem_iff (OrderIso.refl (Set W)), mem_determined,
+    determines_iff]
+  simp only [ofProps_iff, OrderIso.refl_apply]
+
+/-- The question a finite family raises determines exactly the Boolean subalgebra the family
+generates. -/
+theorem determined_ofProps (hA : A.Finite) :
+    (ofProps A).determined = BooleanSubalgebra.closure A :=
+  SetLike.ext fun _ ↦ mem_determined_ofProps_iff.trans (generateCompleteBoolean_iff_mem_closure hA)
+
+/-- A family lying between `A` and the propositions that the question of `A` determines raises
+the same question as `A`. -/
+theorem ofProps_eq_of_subset_of_subset_determined (h₁ : A ⊆ B) (h₂ : B ⊆ (ofProps A).determined) :
+    ofProps B = ofProps A :=
+  le_antisymm (ofProps_anti h₁) (le_ofProps_iff_subset.2 h₂)
+
+/-- A family and the Boolean subalgebra it generates raise the same question. -/
+@[simp] theorem ofProps_closure :
+    ofProps (BooleanSubalgebra.closure A : Set (Set W)) = ofProps A :=
+  ofProps_eq_of_subset_of_subset_determined BooleanSubalgebra.subset_closure
+    closure_le_determined_ofProps
+
+@[simp] theorem ofProps_infClosure : ofProps (infClosure A) = ofProps A :=
+  ofProps_eq_of_subset_of_subset_determined subset_infClosure fun _ h ↦
+    closure_le_determined_ofProps <|
+      infClosure_min BooleanSubalgebra.subset_closure (BooleanSubalgebra.closure A).infClosed h
+
+@[simp] theorem ofProps_supClosure : ofProps (supClosure A) = ofProps A :=
+  ofProps_eq_of_subset_of_subset_determined subset_supClosure fun _ h ↦
+    closure_le_determined_ofProps <|
+      supClosure_min BooleanSubalgebra.subset_closure (BooleanSubalgebra.closure A).supClosed h
 
 /-- The question raised by a family of propositions as a map into the dual of the lattice of
 questions, sending unions to meets. -/
