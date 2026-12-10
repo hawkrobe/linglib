@@ -1,7 +1,7 @@
 module
 
-public import Linglib.Core.MeasureTheory.Constructions.Pi
 public import Linglib.Core.Probability.Kernel.Invariance
+public import Linglib.Core.Probability.ProductMeasure
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.MeasureTheory.Group.Integral
 public import Mathlib.Probability.ConditionalProbability

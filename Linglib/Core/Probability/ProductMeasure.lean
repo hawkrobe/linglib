@@ -23,6 +23,7 @@ the coordinates, and it depends measurably on `ν`.
 
 * `MeasureTheory.Measure.infinitePi.smulInvariantMeasure_domMulAct`: invariance under
   permutations of the index type.
+* `MeasureTheory.Measure.pi.smulInvariantMeasure_domMulAct`: the same for a finite product.
 * `MeasureTheory.measurable_infinitePi_const`: measurability in the factor.
 * `MeasureTheory.ext_of_map_fin`: finite measures on sequences with the same laws of the first
   `n` terms, for every `n`, are equal.
@@ -52,6 +53,13 @@ instance Measure.infinitePi.smulInvariantMeasure_domMulAct {ι E : Type*} [Measu
     simp [MeasurableEquiv.piCongrLeft, Equiv.piCongrLeft, Equiv.piCongrLeft', DomMulAct.smul_apply]
   rw [hc, ← Measure.map_apply (MeasurableEquiv.measurable _) hs]
   exact congrArg (· s) (Measure.infinitePi_map_piCongrLeft (fun _ : ι ↦ ν) _)
+
+/-- A finite product of copies of one probability measure is invariant under permuting the
+coordinates. -/
+instance Measure.pi.smulInvariantMeasure_domMulAct {ι E : Type*} [Fintype ι] [MeasurableSpace E]
+    (ν : Measure E) [IsProbabilityMeasure ν] :
+    SMulInvariantMeasure (Equiv.Perm ι)ᵈᵐᵃ (ι → E) (Measure.pi fun _ : ι ↦ ν) :=
+  Measure.infinitePi_eq_pi (μ := fun _ : ι ↦ ν) ▸ infinitePi.smulInvariantMeasure_domMulAct ν
 
 /-- The law of an independent and identically distributed family depends measurably on the law of
 its terms. -/
