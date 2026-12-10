@@ -43,8 +43,9 @@ The calculus on the inflectional head is stated on [landau-2004]'s rule, whose v
 with both features is their conjunction. Nominative assignment is the condition of the variant of
 the calculus attributed to Nunes and to Boeckx, Hornstein and Nunes.
 
-The tense marker of a complement is the inflection its predicate ends in by the Japanese verb
-suffixes, read from the form and not from the gloss line. A predicate takes a marker when some
+The tense marker of a complement is the inflection that the last suffix of its predicate realizes
+after its stem, by the realization of the Japanese verb suffixes, and not what the gloss line
+says. A predicate takes a marker when some
 acceptable example has it, and blocks one when an example testing the marker is ungrammatical;
 with neither, `[Infl]` is left without a value, as for *kessinsuru* 'decide', which occurs in one
 example.
@@ -110,7 +111,8 @@ theorem licenses (t t' : Option Bool) (s : Bool) :
 /-- The tense marker of the complement of an example, the inflection its predicate ends in. -/
 def Examples.Example.marker? (x : Example) : Option (Exponent .inflection) :=
   ((x.datum.spans.filter (Examples.label? · = some .complement)).flatMap
-    (·.words x.datum)).head?.bind fun w ↦ w.morphs.getLast?.bind Exponent.ofForm?
+    (·.words x.datum)).head?.bind fun w ↦
+      w.morphs.getLast?.bind (Exponent.ofForm? w.morphs.dropLast.flatten)
 
 /-- A predicate takes a tense marker in its complement when some acceptable example has it. -/
 def Takes (l : Lexeme) (m : Exponent .inflection) : Prop :=

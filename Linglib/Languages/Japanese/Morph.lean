@@ -1,6 +1,7 @@
 module
 
 public import Linglib.Morphology.Morphotactics.Template.Basic
+public import Linglib.Morphology.Realization.Basic
 public import Linglib.Languages.Japanese.Negation
 public import Linglib.Languages.Japanese.Voice
 
@@ -29,6 +30,7 @@ order is an idealization of the verbal complex, not a description of it.
 * `Japanese.Verb.template`: the suffix positions in order.
 * `Japanese.Verb.Exponent.morphs`: the morphs of a suffix, the passive's those of
   `Japanese.directPassive` and the negative's those of `Japanese.Negation.na`.
+* `Japanese.Verb.realization`: the form of each suffix after a vowel and after a consonant.
 * `Japanese.Verb.Exponent.ofForm?`: the inflection a verb form ends in.
 
 ## Implementation notes
@@ -115,20 +117,33 @@ def Exponent.morphs : Exponent σ → List Morph
   | .yoo => [.suff "(y)oo"]
   | .te => [.suff "te"]
 
-/-- The forms a citation form stands for: a form with a bracketed first segment stands for the
-form with the segment and the form without it, as *-(r)u* for *-ru* and *-u*. -/
-def bracketForms : List Char → List (List Char)
-  | '(' :: cs => [cs.filter (· ≠ ')'), (cs.dropWhile (· ≠ ')')).drop 1]
-  | cs => [cs]
+/-- The two shapes of a verb stem that a suffix distinguishes. -/
+inductive StemEnd where
+  /-- The stem ends in a vowel, as *tabe-* 'eat'. -/
+  | vowel
+  /-- The stem ends in a consonant, as *kak-* 'write'. -/
+  | consonant
+  deriving DecidableEq, Fintype, Repr
 
-/-- The forms of a suffix, with and without the segment whose presence depends on the stem. -/
-def Exponent.forms (e : Exponent σ) : List (List Char) :=
-  e.morphs.flatMap fun m ↦ bracketForms m.form.toList
+/-- The shape of a stem, by its last letter. -/
+def StemEnd.ofStem (stem : List Char) : StemEnd :=
+  if stem.getLast? ∈ [some 'a', some 'i', some 'u', some 'e', some 'o'] then .vowel else .consonant
 
-/-- The inflection a verb form ends in, by the form of its last suffix: the non-past for *-u* or
-*-ru*, the past for *-ta*, the hortative for *-oo* or *-yoo* and the gerund for *-te*. -/
-def Exponent.ofForm? (f : List Char) : Option (Exponent .inflection) :=
-  [Exponent.u, .ta, .yoo, .te].find? fun e ↦ f ∈ e.forms
+/-- The form of a citation form after a stem: a bracketed consonant appears after a vowel and a
+bracketed vowel after a consonant, as *-(r)u* is *-ru* in *tabe-ru* and *-u* in *kak-u*. -/
+def StemEnd.form (c : StemEnd) : List Char → List Char
+  | '(' :: x :: ')' :: rest =>
+    if StemEnd.ofStem [x] = c then rest else x :: rest
+  | cs => cs
+
+/-- The suffixes as a realization: the form of each after a stem of each shape. -/
+def realization : Morphology.Realization (Exponent σ) StemEnd (List Char) :=
+  ⟨fun e c ↦ {e.morphs.flatMap fun m ↦ c.form m.form.toList}⟩
+
+/-- The inflection of a verb form, from its stem and its last suffix: the inflection that the
+suffix realizes after a stem of that shape. -/
+def Exponent.ofForm? (stem f : List Char) : Option (Exponent .inflection) :=
+  [Exponent.u, .ta, .yoo, .te].find? fun e ↦ f ∈ realization.realize e (.ofStem stem)
 
 /-- The suffix positions in their order from the stem outward. -/
 def template : Morphotactics.Template Slot where
