@@ -1,6 +1,5 @@
 module
 
-public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid
 public import Linglib.Core.Analysis.SpecialFunctions.Softmax
 public import Linglib.Core.Probability.Kernel.OfWeights
 public import Linglib.Core.Probability.UniformOn

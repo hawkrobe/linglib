@@ -5,6 +5,7 @@ public import Mathlib.Tactic.DeriveFintype
 public import Linglib.Pragmatics.RSA.Latent
 public import Linglib.Pragmatics.RSA.Literal
 public import Linglib.Pragmatics.RSA.Graded
+public import Linglib.Core.Probability.Distributions.Logistic
 
 /-!
 # He, Kaiser and Iskarous (2025): Modeling sentence polarity asymmetries
@@ -142,8 +143,8 @@ theorem eval_lt_half_iff (hk : 0 < θ.k) (hL : 0 < θ.L) (hc : θ.c < 1 / 2)
     have h1 : θ.L + θ.c - 1 / 2 ≠ 0 := by linarith
     field_simp
     ring
-  rw [eval, ← lt_sub_iff_add_lt, ← lt_div_iff₀' hL, ← Real.sigmoid_logit ⟨ht0, ht1⟩,
-    Real.sigmoid_lt_iff, Real.logit, key, ← lt_div_iff₀' hk, sub_lt_iff_lt_add', threshold]
+  rw [eval, ← lt_sub_iff_add_lt, ← lt_div_iff₀' hL, ← ProbabilityTheory.sigmoid_logit ⟨ht0, ht1⟩,
+    Real.sigmoid_lt_iff, ProbabilityTheory.logit_eq_log ⟨ht0, ht1⟩, key, ← lt_div_iff₀' hk, sub_lt_iff_lt_add', threshold]
 
 end Sigmoid
 

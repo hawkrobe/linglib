@@ -4,7 +4,7 @@ public import Linglib.Phonology.HarmonicGrammar.IntersectingFamilies
 public import Linglib.Data.Examples.ArnoldEtAl2000
 public import Linglib.Data.Examples.Readers
 public import Studies.Hawkins1994
-public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid
+public import Linglib.Core.Probability.Distributions.Logistic
 public import Linglib.Core.Analysis.SpecialFunctions.Sigmoid.Difference
 
 /-!
@@ -47,7 +47,7 @@ end weight does, as the paper counts.
 
 namespace ArnoldEtAl2000
 
-open OptimalityTheory HarmonicGrammar Real
+open OptimalityTheory HarmonicGrammar Real ProbabilityTheory
 
 /-! ### The grammar -/
 

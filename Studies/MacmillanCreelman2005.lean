@@ -117,20 +117,14 @@ theorem likelihoodRatio_gaussianReal (x : ℝ) :
 log-odds axes, for every criterion (eq. (4.10), p. 96, with `d = 2 ln α`). -/
 theorem logit_hit_sub_logit_falseAlarm :
     logit ((logisticMeasure.map (· + d)).real (Ioi k)) - logit (logisticMeasure.real (Ioi k)) =
-      d := by
-  rw [measureReal_map_add_const_Ioi_eq_cdf _ d (measure_singleton _),
-    measureReal_Ioi_eq_cdf_neg _ (measure_singleton k), cdf_logisticMeasure_eq,
-    cdf_logisticMeasure_eq, logit_sigmoid, logit_sigmoid]
-  ring
+      d :=
+  quantile_hit_sub_quantile_falseAlarm logisticMeasure d k
 
 -- eq. (4.12), p. 97: `ln b = -(ln (H / (1 - H)) + ln (F / (1 - F))) / 2`
 theorem logit_hit_add_logit_falseAlarm :
     -(logit ((logisticMeasure.map (· + d)).real (Ioi k)) +
-      logit (logisticMeasure.real (Ioi k))) / 2 = k - d / 2 := by
-  rw [measureReal_map_add_const_Ioi_eq_cdf _ d (measure_singleton _),
-    measureReal_Ioi_eq_cdf_neg _ (measure_singleton k), cdf_logisticMeasure_eq,
-    cdf_logisticMeasure_eq, logit_sigmoid, logit_sigmoid]
-  ring
+      logit (logisticMeasure.real (Ioi k))) / 2 = k - d / 2 :=
+  quantile_hit_add_quantile_falseAlarm logisticMeasure d k
 
 /-! ### Forced choice -/
 
