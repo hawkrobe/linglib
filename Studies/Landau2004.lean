@@ -117,8 +117,6 @@ theorem licenses_false_and_licenses_true_iff :
   simp only [licenses_iff]
   rcases cl.i.r with _ | _ | _ <;> rcases cl.c.r with _ | _ | _ <;> decide
 
-/-- Obligatory control: a clause licenses PRO and no referential subject exactly when the first of
-its heads to carry `[R]` is `[−R]` and the other does not match it. -/
 theorem licenses_false_and_not_licenses_true_iff :
     cl.Licenses false ∧ ¬ cl.Licenses true ↔ cl.i.r.or cl.c.r = some false ∧ cl.i.r ≠ cl.c.r := by
   simp only [licenses_iff]
