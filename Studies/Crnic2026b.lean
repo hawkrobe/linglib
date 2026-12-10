@@ -739,7 +739,7 @@ theorem isAllowableRestriction_onlyCtx_iff {R : Set Rank}
     have hmem (r' : Rank) (h : r' ∈ ({grad, nonAcademic, r} : Set Rank)) :
         onlyCtx r' ∈ closure (onlyCtx '' {grad, nonAcademic, r}) :=
       subset_closure (mem_image_of_mem _ h)
-    exact Setoid.closure_le_determined_ofProps
+    exact closure_le.2 Setoid.subset_determined_ofProps
       (compl_mem (sup_mem (sup_mem (hmem _ (by simp)) (hmem _ (by simp))) (hmem _ (by simp))))
   rcases hR with rfl | rfl | rfl | rfl | rfl
   · refine iff_of_true ⟨image_subset_range _ _, mem_image_of_mem _ (mem_insert _ _), ?_⟩ rfl

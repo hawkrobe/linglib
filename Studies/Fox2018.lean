@@ -260,14 +260,14 @@ theorem mem_atomCell {T : Finset ι} {v : W} : v ∈ atomCell a T ↔ atoms v = 
 theorem strongAnswer_infClosure_range_eq {T : Finset ι} {w : W} (hw : atoms w = ↑T) :
     strongAnswer (infClosure (range a)) w = atomCell a T := by
   ext v
-  rw [strongAnswer_eq_cell, ofProps_infClosure_range, Setoid.mem_cell, Setoid.ker_def, hw,
-    mem_atomCell]
+  rw [strongAnswer_eq_cell, Setoid.ofProps_infClosure, Setoid.ofProps_range, Setoid.mem_cell,
+    Setoid.ker_def, hw, mem_atomCell]
 
 theorem strongAnswer_supClosure_range_eq {T : Finset ι} {w : W} (hw : atoms w = ↑T) :
     strongAnswer (supClosure (range a)) w = atomCell a T := by
   ext v
-  rw [strongAnswer_eq_cell, ofProps_supClosure_range, Setoid.mem_cell, Setoid.ker_def, hw,
-    mem_atomCell]
+  rw [strongAnswer_eq_cell, Setoid.ofProps_supClosure, Setoid.ofProps_range, Setoid.mem_cell,
+    Setoid.ker_def, hw, mem_atomCell]
 
 theorem sep_infClosure_range_subset_iff {u v : W} :
     (u ≤ₐ[infClosure (range a)] v) ↔

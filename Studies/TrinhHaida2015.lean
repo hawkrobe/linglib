@@ -13,8 +13,8 @@ public import Linglib.Data.Examples.TrinhHaida2015
 This file formalizes Trinh and Haida's Atomicity constraint on the derivation of formal
 alternatives and the argument from symmetry that motivates it. Exhaustification negates the
 innocently excludable members of a domain `A`, which on Fox and Katzir's theory is the set of
-relevant formal alternatives; relevance being closed under negation and conjunction, [such a
-restriction is a set satisfying the three conditions](##isDomain_iff_exists) of `IsDomain`. A
+relevant formal alternatives; relevance being closed under negation and conjunction, such a
+restriction is a set satisfying the three conditions of `Exhaustification.IsDomain`. A
 domain holding one of two symmetric alternatives holds the other whenever it is a formal
 alternative, so [no inference against either arises](##IsDomain.notMem_IE).
 The puzzle is that *Bill went for a run and didn't smoke; John only went for a run* does license
@@ -74,44 +74,7 @@ variable {W : Type*}
 
 /-! ### Conditions on the domain of exhaustification (27) -/
 
-/-- By (27), `A` is a domain of EXH for the prejacent `S` with formal alternatives `F` when it is
-a subset of `F` containing `S` and every member of `F` in its Boolean closure. -/
-structure IsDomain (F : Set (Set W)) (S : Set W) (A : Set (Set W)) : Prop where
-  subset : A ⊆ F
-  self_mem : S ∈ A
-  closed : ∀ S' ∈ F, S' ∈ BooleanSubalgebra.closure A → S' ∈ A
-
 variable {F A : Set (Set W)} {S S₁ S₂ : Set W}
-
-theorem isDomain_self (hS : S ∈ F) : IsDomain F S F := ⟨subset_rfl, hS, fun _ h _ ↦ h⟩
-
-theorem isDomain_inter (C : BooleanSubalgebra (Set W)) (hS : S ∈ F) (hC : S ∈ C) :
-    IsDomain F S (F ∩ C) :=
-  ⟨inter_subset_left, ⟨hS, hC⟩, fun _ hS' hc ↦
-    ⟨hS', BooleanSubalgebra.closure_le.2 inter_subset_right hc⟩⟩
-
-theorem IsDomain.inter_closure (hA : IsDomain F S A) : F ∩ BooleanSubalgebra.closure A = A :=
-  Subset.antisymm (fun S' h ↦ hA.closed S' h.1 h.2) fun _ h ↦
-    ⟨hA.subset h, BooleanSubalgebra.subset_closure h⟩
-
--- (27)
-theorem isDomain_iff_exists (hS : S ∈ F) :
-    IsDomain F S A ↔ ∃ C : BooleanSubalgebra (Set W), S ∈ C ∧ F ∩ C = A :=
-  ⟨fun hA ↦ ⟨_, BooleanSubalgebra.subset_closure hA.self_mem, hA.inter_closure⟩, by
-    rintro ⟨C, hC, rfl⟩
-    exact isDomain_inter C hS hC⟩
-
--- the footnote to (27): Fox and Katzir's revised last condition
-theorem isDomain_of_isAllowableRestriction (h : IsAllowableRestriction F A S) : IsDomain F S A :=
-  ⟨h.subset, h.self_mem, fun _ hS' hc ↦ h.inter_closure_subset ⟨hS', hc⟩⟩
-
-theorem IsDomain.compl_mem (hA : IsDomain F S A) (h₁ : S₁ ∈ A) (h₂ : S₁ᶜ ∈ F) : S₁ᶜ ∈ A :=
-  hA.closed _ h₂ (BooleanSubalgebra.compl_mem (BooleanSubalgebra.subset_closure h₁))
-
-theorem IsDomain.mem_of_isSymmetric (hA : IsDomain F S A) (h : IsSymmetric S S₁ S₂)
-    (h₁ : S₁ ∈ A) (h₂ : S₂ ∈ F) : S₂ ∈ A :=
-  hA.closed S₂ h₂ (h.mem_of_mem (BooleanSubalgebra.subset_closure hA.self_mem)
-    (BooleanSubalgebra.subset_closure h₁))
 
 /-- No domain licenses the inference against one of two symmetric formal alternatives, as with
 *exactly three* in (41), *children and no twins* in (44) and *passed some and failed some* in

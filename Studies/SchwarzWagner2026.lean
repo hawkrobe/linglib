@@ -172,7 +172,7 @@ theorem exists_isSymmetric_blocked : ∃ (F : Set (Set (Fin 4))) (p a b : Set (F
     · have := h (mem_univ (1 : Fin 4)); simp at this
 
 -- (14)
-theorem exhIE_eq_self_of_mem {A G : Set (Set W)} {S : Set W} (hA : TrinhHaida2015.IsDomain G S A)
+theorem exhIE_eq_self_of_mem {A G : Set (Set W)} {S : Set W} (hA : IsDomain G S A)
     (hfin : A.Finite) (h : exhᴵᴱ A S ∈ G) : exhᴵᴱ A S = S := by
   refine (exhIE_subset A S).eq_of_not_ssubset fun hlt ↦ ?_
   exact exhIE_notMem_lowerClosure hfin (mem_lowerClosure.2

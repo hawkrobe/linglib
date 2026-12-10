@@ -28,8 +28,9 @@ not change the question it raises.
 
 * `Setoid.ofProps`: the question raised by a family of propositions.
 * `Setoid.determined`: the Boolean subalgebra of the propositions a question determines.
-* `Setoid.determinedEmbedding`: `determined` as an order embedding of the questions, ordered by
-  coarseness, into the Boolean subalgebras.
+* `Setoid.determinedOrderEmbedding`: `determined` as an order embedding of the questions, ordered
+  by coarseness, into the Boolean subalgebras.
+* `Setoid.determinedOrderIso`: the propositions a question determines are the sets of its cells.
 
 ## Main results
 
@@ -54,12 +55,6 @@ namespace Setoid
 
 variable {W : Type*} {Q : Setoid W} {p q : Set W} {w v : W}
 
-/-- Two worlds are equivalent for the question raised by a family of propositions when every
-member treats them alike. -/
-theorem iInf_mem_polar_iff {A : Set (Set W)} :
-    (⨅ a ∈ A, polar a) w v ↔ ∀ a ∈ A, (w ∈ a ↔ v ∈ a) := by
-  simp only [Setoid.iInf_iff, polar_iff]
-
 variable (A B : Set (Set W))
 
 /-- The question raised by a family of propositions is the meet of their polar questions, the
@@ -68,7 +63,8 @@ def ofProps : Setoid W := ⨅ p ∈ A, polar p
 
 variable {A B}
 
-theorem ofProps_iff : ofProps A w v ↔ ∀ p ∈ A, (w ∈ p ↔ v ∈ p) := iInf_mem_polar_iff
+theorem ofProps_iff : ofProps A w v ↔ ∀ p ∈ A, (w ∈ p ↔ v ∈ p) := by
+  simp only [Setoid.iInf_iff, polar_iff]
 
 theorem ofProps_determines (hp : p ∈ A) : (ofProps A).Determines p := iInf₂_le p hp
 
@@ -140,16 +136,34 @@ theorem determined_le_determined_iff {Q' : Setoid W} : Q.determined ≤ Q'.deter
 
 /-- The propositions a question determines, as an order embedding of the questions ordered by
 coarseness into the Boolean subalgebras: a finer question determines more. -/
-def determinedEmbedding : (Setoid W)ᵒᵈ ↪o BooleanSubalgebra (Set W) :=
+def determinedOrderEmbedding : (Setoid W)ᵒᵈ ↪o BooleanSubalgebra (Set W) :=
   .ofMapLEIff (fun Q ↦ (OrderDual.ofDual Q).determined) fun _ _ ↦ determined_le_determined_iff
 
-@[simp] theorem determinedEmbedding_apply (Q : (Setoid W)ᵒᵈ) :
-    determinedEmbedding Q = (OrderDual.ofDual Q).determined := rfl
+@[simp] theorem determinedOrderEmbedding_apply (Q : (Setoid W)ᵒᵈ) :
+    determinedOrderEmbedding Q = (OrderDual.ofDual Q).determined := rfl
+
+theorem determines_preimage_mk (Q : Setoid W) (s : Set (Quotient Q)) :
+    Q.Determines (Quotient.mk Q ⁻¹' s) :=
+  determines_iff.2 fun _ _ h ↦ by rw [Set.mem_preimage, Set.mem_preimage, Quotient.sound h]
+
+theorem Determines.preimage_image_mk (hp : Q.Determines p) :
+    Quotient.mk Q ⁻¹' (Quotient.mk Q '' p) = p :=
+  (Set.subset_preimage_image _ _).antisymm' fun _ ⟨_, hw, h⟩ ↦ (hp.iff (Quotient.exact h)).1 hw
+
+/-- The propositions a question determines are the sets of its cells. -/
+def determinedOrderIso (Q : Setoid W) : Set (Quotient Q) ≃o Q.determined where
+  toFun s := ⟨Quotient.mk Q ⁻¹' s, Q.determines_preimage_mk s⟩
+  invFun p := Quotient.mk Q '' p
+  left_inv s := Set.image_preimage_eq s Quotient.mk_surjective
+  right_inv p := Subtype.ext p.2.preimage_image_mk
+  map_rel_iff' := Set.preimage_subset_preimage_iff (by simp [Quotient.mk_surjective.range_eq])
+
+@[simp] theorem coe_determinedOrderIso (Q : Setoid W) (s : Set (Quotient Q)) :
+    (Q.determinedOrderIso s : Set W) = Quotient.mk Q ⁻¹' s := rfl
 
 /-! ### The propositions determined by the question a family raises -/
 
-theorem closure_le_determined_ofProps : BooleanSubalgebra.closure A ≤ (ofProps A).determined :=
-  BooleanSubalgebra.closure_le.2 fun _ ↦ ofProps_determines
+theorem subset_determined_ofProps : A ⊆ (ofProps A).determined := fun _ ↦ ofProps_determines
 
 /-- The question a family raises determines exactly the propositions generated from the family by
 complements and arbitrary unions. -/
@@ -175,17 +189,15 @@ theorem ofProps_eq_of_subset_of_subset_determined (h₁ : A ⊆ B) (h₂ : B ⊆
 @[simp] theorem ofProps_closure :
     ofProps (BooleanSubalgebra.closure A : Set (Set W)) = ofProps A :=
   ofProps_eq_of_subset_of_subset_determined BooleanSubalgebra.subset_closure
-    closure_le_determined_ofProps
+    (BooleanSubalgebra.closure_le.2 subset_determined_ofProps)
 
 @[simp] theorem ofProps_infClosure : ofProps (infClosure A) = ofProps A :=
   ofProps_eq_of_subset_of_subset_determined subset_infClosure fun _ h ↦
-    closure_le_determined_ofProps <|
-      infClosure_min BooleanSubalgebra.subset_closure (BooleanSubalgebra.closure A).infClosed h
+    infClosure_min subset_determined_ofProps (ofProps A).determined.infClosed h
 
 @[simp] theorem ofProps_supClosure : ofProps (supClosure A) = ofProps A :=
   ofProps_eq_of_subset_of_subset_determined subset_supClosure fun _ h ↦
-    closure_le_determined_ofProps <|
-      supClosure_min BooleanSubalgebra.subset_closure (BooleanSubalgebra.closure A).supClosed h
+    supClosure_min subset_determined_ofProps (ofProps A).determined.supClosed h
 
 /-- The question raised by a family of propositions as a map into the dual of the lattice of
 questions, sending unions to meets. -/
