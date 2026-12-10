@@ -535,7 +535,8 @@ theorem mem_relUpdate :
     i ~[relUpdate φ v] j ↔ i ~[randomAssign v] j ∧ j.prop φ = (j.indiv v).Dom :=
   mem_box_singleton
 
-theorem fixes_relUpdate (ψ φ : PVar) (v : ℕ) : Fixes ψ (relUpdate (W := W) (E := E) φ v) :=
+theorem fixes_relUpdate (ψ φ : PVar) (v : ℕ) :
+    Fixes (RegisterStructure.val ψ) (relUpdate (W := W) (E := E) φ v) :=
   fun _ _ h ↦ by
     obtain ⟨⟨e, rfl⟩, -⟩ := mem_relUpdate.mp h
     rfl
@@ -579,8 +580,8 @@ def printed41 : Update (State World Ent) :=
 def printedIt : Update (State World Ent) :=
   box {φ₃} (incl φDC φ₃) ○ maxAt φ₃ (test (predication upstairs φ₃ υ))
 
-private theorem fixes_body {r : PVar} : Fixes r (relUpdate φ₂ υ ○ test (predication bathroom φ₂ υ) :
-    Update (State World Ent)) :=
+private theorem fixes_body {r : PVar} : Fixes (RegisterStructure.val r)
+    (relUpdate φ₂ υ ○ test (predication bathroom φ₂ υ) : Update (State World Ent)) :=
   (fixes_relUpdate _ _ _).comp (Update.fixes_test _ _)
 
 theorem printed41_eq : printed41 = box {φ₁} (incl φDC φ₁) ○ (box {φ₂} (eqCompl φ₁ φ₂) ○

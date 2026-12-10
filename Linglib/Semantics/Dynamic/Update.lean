@@ -27,6 +27,7 @@ inspects the state as a whole, as *might* does, need not be among them.
   `AntidomainMonoid`, whose dynamic implication and disjunction are the tests of
   `D₁.core D₂.dom` and `D₁.dom ∪ D₂.dom`.
 * `Update.IsTest`: updates that never change the state.
+* `Update.Fixes f D`: no transition of `D` changes the value of `f`.
 * `Update.maxBy`: the outputs of an update at which a valuation is locally maximal.
 * `Update.cumul`: the cumulative lift of an update to plural states, `Set.LiftRel` of its
   relation.
@@ -325,6 +326,32 @@ def testOrderIso : Condition S ≃o Test (Update S) where
     testOrderIso.symm D = (D : Update S).dom := rfl
 
 /-!
+### Frame conditions
+
+An update fixes a function of the state when no transition changes its value, so that the update
+is contained in the kernel of the function.
+-/
+
+/-- An update `D` **fixes** `f` if `f i = f j` whenever `i ~[D] j`. -/
+def Fixes {α : Type*} (f : S → α) (D : Update S) : Prop :=
+  ∀ ⦃i j⦄, i ~[D] j → f i = f j
+
+theorem Fixes.comp {α : Type*} {f : S → α} (h₁ : Fixes f D₁) (h₂ : Fixes f D₂) :
+    Fixes f (D₁ ○ D₂) :=
+  fun _ _ ⟨_, hk, hj⟩ ↦ (h₁ hk).trans (h₂ hj)
+
+theorem fixes_id {α : Type*} (f : S → α) : Fixes f (SetRel.id : Update S) :=
+  fun _ _ h ↦ SetRel.mem_id.mp h ▸ rfl
+
+theorem fixes_test {α : Type*} (f : S → α) (C : Condition S) : Fixes f (test C) :=
+  fun _ _ h ↦ h.1 ▸ rfl
+
+/-- An update fixes a family of functions exactly when it fixes each of them. -/
+theorem fixes_pi_iff {ι α : Type*} {f : ι → S → α} :
+    Fixes (fun i k ↦ f k i) D ↔ ∀ k, Fixes (f k) D :=
+  ⟨fun h k _ _ hij ↦ congrFun (h hij) k, fun h _ _ hij ↦ funext fun k ↦ h k hij⟩
+
+/-!
 ### Maximization
 
 Maximization keeps, among the outputs of an update from a given input, those at which a valuation is
@@ -349,11 +376,15 @@ theorem mem_maxBy_iff_forall_gt {α : Type*} [Preorder α] {f : S → α} :
 theorem maxBy_subset {α : Type*} [LE α] (f : S → α) (D : Update S) : maxBy f D ⊆ D :=
   fun _ h ↦ h.1
 
-theorem maxBy_eq_self {α : Type*} [Preorder α] {f : S → α}
-    (h : ∀ i j, i ~[D] j → f j = f i) : maxBy f D = D := by
+theorem Fixes.maxBy {α β : Type*} [LE β] {f : S → α} {g : S → β} (h : Fixes f D) :
+    Fixes f (maxBy g D) :=
+  fun _ _ hD ↦ h hD.1
+
+/-- Maximization under a valuation that the update fixes keeps every output. -/
+theorem maxBy_eq_self {α : Type*} [Preorder α] {f : S → α} (h : Fixes f D) : maxBy f D = D := by
   ext ⟨i, j⟩
   refine ⟨And.left, fun hD ↦ ⟨hD, fun k hk _ ↦ ?_⟩⟩
-  rw [h i j hD, h i k hk]
+  rw [← h hD, ← h hk]
 
 /-!
 ### The plural lift
@@ -397,6 +428,10 @@ theorem cumul_test (C : Condition S) : cumul (test C) = test {I | I ⊆ C} := by
     exact hC
   · rintro ⟨rfl, hC⟩
     exact ⟨fun i hi ↦ ⟨i, hi, rfl, hC hi⟩, fun j hj ↦ ⟨j, hj, rfl, hC hj⟩⟩
+
+/-- The cumulative lift of an update that fixes `f` fixes the image of a plural state under `f`. -/
+theorem Fixes.cumul {α : Type*} {f : S → α} (h : Fixes f D) : Fixes (f '' ·) (cumul D) :=
+  fun _ _ hIJ ↦ Set.liftRel_iff_image_eq.1 (hIJ.imp fun hij ↦ h hij)
 
 end Update
 

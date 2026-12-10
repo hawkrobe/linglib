@@ -178,25 +178,30 @@ def det (q : Quantifier.Det E) (u u' : R) : Condition (Set S) :=
 /-- An update preserves the drefs `w` when its inputs and outputs have the same columns for
 them: the rows of the two states, restricted to `w`, are the same set. -/
 def Preserves (w : ι → R) (D : Update (Set S)) : Prop :=
-  ∀ ⦃I J⦄, I ~[D] J → (fun i k ↦ val (w k) i) '' I = (fun i k ↦ val (w k) i) '' J
+  Fixes (fun I ↦ (fun i k ↦ val (w k) i) '' I) D
+
+theorem Preserves.image_eq (h : Preserves w D) (hIJ : I ~[D] J) :
+    (fun i k ↦ val (w k) i) '' I = (fun i k ↦ val (w k) i) '' J :=
+  h hIJ
 
 theorem Preserves.exists_of_mem (h : Preserves w D) (hIJ : I ~[D] J) {j : S} (hj : j ∈ J) :
     ∃ i ∈ I, ∀ k, val (w k) i = val (w k) j :=
-  let ⟨i, hi, hij⟩ := (h hIJ ▸ Set.mem_image_of_mem _ hj : _ ∈ _ '' I)
+  let ⟨i, hi, hij⟩ := (h.image_eq hIJ ▸ Set.mem_image_of_mem _ hj : _ ∈ _ '' I)
   ⟨i, hi, congrFun hij⟩
 
 theorem Preserves.value_eq (h : Preserves ![v] D) (hIJ : I ~[D] J) : value v J = value v I := by
   ext x
-  simpa [funext_iff] using (Set.ext_iff.1 (h hIJ) ![.some x]).symm
+  simpa [funext_iff] using (Set.ext_iff.1 (h.image_eq hIJ) ![.some x]).symm
 
 theorem Preserves.comp (h₁ : Preserves w D) (h₂ : Preserves w D') : Preserves w (D ○ D') :=
-  fun _ _ ⟨_, hIK, hKJ⟩ ↦ (h₁ hIK).trans (h₂ hKJ)
+  Fixes.comp h₁ h₂
 
 theorem preserves_test (w : ι → R) (C : Condition (Set S)) : Preserves w (test C) :=
-  fun _ _ ⟨hIJ, _⟩ ↦ hIJ ▸ rfl
+  fixes_test _ C
 
-theorem preserves_cumul {D : Update S} (h : ∀ k, Fixes (w k) D) : Preserves w (cumul D) :=
-  fun _ _ hIJ ↦ Set.liftRel_iff_image_eq.1 <| hIJ.imp fun hij ↦ funext fun k ↦ (h k _ _ hij).symm
+theorem preserves_cumul {D : Update S} (h : ∀ k, Fixes (val (w k)) D) :
+    Preserves w (cumul D) :=
+  (fixes_pi_iff.2 h).cumul
 
 theorem preserves_intro (h : ∀ k, w k ≠ u) : Preserves w (intro u : Update (Set S)) :=
   preserves_cumul fun k ↦ fixes_randomAssign_of_ne (h k)
@@ -533,7 +538,7 @@ def determiner (q : Quantifier.Det E) (u u' : R) (P P' : R → Update (Set S)) :
   max u (distribOrId u (P u)) ○ maxSub u' u (distribOrId u' (P' u')) ○ test (det q u u')
 
 theorem Preserves.max (h : ∀ k, w k ≠ u) (hD : Preserves w D) : Preserves w (max u D) :=
-  fun _ _ hIJ ↦ ((preserves_intro h).comp hD) (max_subset u D hIJ)
+  ((preserves_intro h).comp hD).maxBy
 
 theorem Preserves.maxSub (h : ∀ k, w k ≠ u') (hD : Preserves w D) :
     Preserves w (maxSub u' u D) :=
@@ -542,9 +547,10 @@ theorem Preserves.maxSub (h : ∀ k, w k ≠ u') (hD : Preserves w D) :
 theorem Preserves.distrib (hD : Preserves w D) : Preserves w (distrib u D) := by
   intro I J hIJ
   obtain ⟨hbot, -, hv, hc⟩ := mem_distrib.1 hIJ
+  change (fun i k ↦ val (w k) i) '' I = (fun i k ↦ val (w k) i) '' J
   rw [← cell_bot_union_biUnion_cell u I, ← cell_bot_union_biUnion_cell u J, ← hbot, ← hv]
   simp only [Set.image_union, Set.image_iUnion]
-  exact congrArg _ (Set.iUnion₂_congr fun x hx ↦ hD (hc x hx))
+  exact congrArg _ (Set.iUnion₂_congr fun x hx ↦ hD.image_eq (hc x hx))
 
 theorem Preserves.distribOrId (hD : Preserves w D) : Preserves w (distribOrId u D) := by
   intro I J hIJ
