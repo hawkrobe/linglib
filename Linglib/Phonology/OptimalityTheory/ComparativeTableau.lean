@@ -15,10 +15,10 @@ grammar, and so is each class of a typology.
 ## Main definitions
 
 * `OptimalityTheory.ercOfProfiles`: the ERC of a winner and a loser given by their violations.
-* `OptimalityTheory.ConstraintSystem.ercs`: the ERCs of an output against its rivals.
+* `OptimalityTheory.Tableau.ercs`: the ERCs of a candidate of a tableau against the candidates.
+* `OptimalityTheory.Grammar.Enumeration.ofWinner`: the grammar that they present, under which
+  the candidate is optimal.
 * `OptimalityTheory.ConstraintSystem.ercGrammar`: the ERCs of every winner of a language.
-* `OptimalityTheory.Grammar.Enumeration.ofWinner`: the grammar under which a candidate of a
-  tableau is optimal.
 
 ## Main results
 
@@ -139,32 +139,27 @@ theorem Ranking.Enumeration.dominates_of_mem_optimal {C : Type*} {T : Tableau C 
   obtain ⟨w, hw, hdom⟩ := Ranking.Enumeration.exists_dominates_of_mem_optimal h hd hj
   exact hi w hw ▸ hdom
 
-/-- The winner–loser ERCs of the candidate `o` at the input `i`, one against each rival. -/
-def ConstraintSystem.ercs {I O : Type*} (S : ConstraintSystem I O ι) (i : I) (o : O) :
-    Set (ERC ι) :=
-  {α | ∃ o' ∈ S.gen i, o' ≠ o ∧ ercOfProfiles (S.marks i o) (S.marks i o') = α}
+/-- The ERCs of a candidate `w` of a tableau among the candidates `s`: its ERC against each of
+them. Its ERC against itself is neutral on every constraint. -/
+def Tableau.ercs {C : Type*} (T : Tableau C ι) (s : Finset C) (w : C) : Set (ERC ι) :=
+  (fun l ↦ ercOfProfiles (T w) (T l)) '' s
 
-/-- A ranking picks a candidate whose violations differ from every rival's iff it satisfies the
-candidate's ERC against each rival ([prince-2002]). -/
-theorem ConstraintSystem.picksAt_iff_forall_ercs_satisfiedBy {I O : Type*}
-    {S : ConstraintSystem I O ι} {σ : Ranking.Enumeration ι n} {i : I} {o : O} (ho : o ∈ S.gen i)
-    (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
-    S.PicksAt σ i o ↔ ∀ α ∈ S.ercs i o, α.SatisfiedBy σ := by
-  refine ⟨fun h α hα ↦ ?_, fun h ↦ ConstraintSystem.picksAt_iff.2 ⟨ho, fun o' ho' hne ↦ ?_⟩⟩
-  · obtain ⟨o', ho', hne, rfl⟩ := hα
-    exact (satisfiedBy_ercOfProfiles_iff_le σ _ _).2
-      ((ConstraintSystem.picksAt_iff.1 h).2 o' ho' hne).le
-  · refine lt_of_le_of_ne ((satisfiedBy_ercOfProfiles_iff_le σ _ _).1
-      (h _ ⟨o', ho', hne, rfl⟩)) fun heq ↦ hvp o' ho' hne (funext fun c ↦ ?_)
-    simpa using congrFun (toLex_inj.1 heq) (σ.symm c)
+theorem Tableau.mem_ercs {C : Type*} {T : Tableau C ι} {s : Finset C} {w : C} {α : ERC ι} :
+    α ∈ T.ercs s w ↔ ∃ l ∈ s, ercOfProfiles (T w) (T l) = α :=
+  Iff.rfl
 
 /-- The *ERC grammar* of the language of a ranking: the ERC of each winner of each input against
 every candidate of that input ([merchant-prince-2022]). -/
 def ConstraintSystem.ercGrammar {I O : Type*} (S : ConstraintSystem I O ι)
     (r : Ranking.Enumeration ι n) :
     Set (ERC ι) :=
-  {α | ∃ i, ∃ w ∈ S.language r i, ∃ o ∈ S.gen i,
-    ercOfProfiles (S.marks i w) (S.marks i o) = α}
+  ⋃ i, ⋃ w ∈ S.language r i, (S.marks i).ercs (S.gen i) w
+
+theorem ConstraintSystem.mem_ercGrammar {I O : Type*} {S : ConstraintSystem I O ι}
+    {r : Ranking.Enumeration ι n} {α : ERC ι} :
+    α ∈ S.ercGrammar r ↔ ∃ i, ∃ w ∈ S.language r i, ∃ o ∈ S.gen i,
+      ercOfProfiles (S.marks i w) (S.marks i o) = α := by
+  simp only [ConstraintSystem.ercGrammar, Set.mem_iUnion, Tableau.mem_ercs, exists_prop]
 
 /-- The rankings that satisfy the ERC grammar of a language are exactly those with that
 language, so the ERC grammar characterizes the ranking grammar ([merchant-prince-2022]). -/
@@ -180,10 +175,11 @@ theorem ConstraintSystem.forall_ercGrammar_satisfiedBy_iff {I O : Type*}
     · obtain ⟨w, hw⟩ := ConstraintSystem.language_nonempty (r := r) hne
       have hw' : w ∈ S.language r' i :=
         (r'.mem_optimal_iff_satisfiedBy (S.marks i) (S.gen i) w).2
-          ⟨ConstraintSystem.language_subset hw, fun o ho ↦ h _ ⟨i, w, hw, o, ho, rfl⟩⟩
+          ⟨ConstraintSystem.language_subset hw, fun o ho ↦
+            h _ (ConstraintSystem.mem_ercGrammar.2 ⟨i, w, hw, o, ho, rfl⟩)⟩
       ext o
       rw [ConstraintSystem.mem_language_iff_of_mem hw', ConstraintSystem.mem_language_iff_of_mem hw]
-  · obtain ⟨i, w, hw, o, ho, rfl⟩ := hα
+  · obtain ⟨i, w, hw, o, ho, rfl⟩ := ConstraintSystem.mem_ercGrammar.1 hα
     exact ((r'.mem_optimal_iff_satisfiedBy (S.marks i) (S.gen i) w).1
       (by rw [h]; exact hw : w ∈ S.language r' i)).2 o ho
 
@@ -198,7 +194,7 @@ variable {C : Type*} {T : Tableau C ι} {candidates : Finset C} {w : C}
 candidate. `T c k` is the number of violations of the constraint `k` by the candidate `c`. -/
 def Grammar.Enumeration.ofWinner (T : Tableau C ι) (candidates : Finset C)
     (w : C) : Grammar.Enumeration ι n :=
-  .ofERCs ((fun l ↦ ercOfProfiles (T w) (T l)) '' candidates)
+  .ofERCs (T.ercs candidates w)
 
 /-- The rankings of the grammar of a winner are those under which it is optimal. -/
 theorem Grammar.Enumeration.mem_extent_ofWinner (hw : w ∈ candidates) :
@@ -222,6 +218,22 @@ theorem Grammar.Enumeration.ofWinner_inf_ofWinner_eq_bot [Nonempty ι] {C' : Typ
     ⟨d', Finset.mem_coe.2 hd', rfl⟩ h
 
 end Winner
+
+/-- A ranking picks a candidate whose violations differ from every rival's iff it is a ranking of
+the candidate's grammar ([prince-2002]). -/
+theorem ConstraintSystem.picksAt_iff_mem_extent_ofWinner {I O : Type*}
+    {S : ConstraintSystem I O ι} {σ : Ranking.Enumeration ι n} {i : I} {o : O} (ho : o ∈ S.gen i)
+    (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
+    S.PicksAt σ i o ↔ σ ∈ (Grammar.Enumeration.ofWinner (S.marks i) (S.gen i) o).extent := by
+  refine ⟨fun h α hα ↦ ?_, fun h ↦ ConstraintSystem.picksAt_iff.2 ⟨ho, fun o' ho' hne ↦ ?_⟩⟩
+  · obtain ⟨o', ho', rfl⟩ := hα
+    refine (satisfiedBy_ercOfProfiles_iff_le σ _ _).2 ?_
+    rcases eq_or_ne o' o with rfl | hne
+    · exact le_rfl
+    · exact ((ConstraintSystem.picksAt_iff.1 h).2 o' (Finset.mem_coe.1 ho') hne).le
+  · refine lt_of_le_of_ne ((satisfiedBy_ercOfProfiles_iff_le σ _ _).1
+      (h ⟨o', Finset.mem_coe.2 ho', rfl⟩)) fun heq ↦ hvp o' ho' hne (funext fun c ↦ ?_)
+    simpa using congrFun (toLex_inj.1 heq) (σ.symm c)
 
 /-! ### The grammars of a typology -/
 

@@ -126,11 +126,11 @@ theorem Grammar.Enumeration.uniformOn_extent_picksAt (G : Grammar.Enumeration ι
     (ho : o ∈ S.gen i)
     (hvp : ∀ o' ∈ S.gen i, o' ≠ o → (S.marks i o) ≠ (S.marks i o')) :
     uniformOn G.extent {σ | S.PicksAt σ i o} =
-      ((G ⊓ .ofERCs (S.ercs i o)).extent.ncard : ℝ≥0∞) / G.extent.ncard := by
+      ((G ⊓ .ofWinner (S.marks i) (S.gen i) o).extent.ncard : ℝ≥0∞) / G.extent.ncard := by
   rw [← Grammar.Enumeration.uniformOn_extent]
   congr 1
   ext σ
-  exact ConstraintSystem.picksAt_iff_forall_ercs_satisfiedBy ho hvp
+  exact ConstraintSystem.picksAt_iff_mem_extent_ofWinner ho hvp
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- A grammar predicts a candidate, giving it nonzero probability, iff the candidate wins under
