@@ -30,8 +30,10 @@ whose I is `[−R]` and whose C does not match licenses PRO alone, which is obli
 
 The tense a complement's verb selects fixes `[T]` on both heads: anaphoric tense is `[−T]` on I
 and C, dependent tense `[+T]` on both, and independent tense `[+T]` on I with nothing on C.
-Anaphoric tense gives obligatory control whatever the agreement, and a tensed complement gives it
-exactly without agreement on I.
+Agreement on I is overt, abstract or absent, and C agrees only positively and only under `[+T]`.
+Within these limits a complement shows obligatory control exactly when I has agreement and either
+the tense is anaphoric or the agreement is abstract, and it licenses both subjects exactly when
+neither head has agreement or both agree overtly.
 
 ## Implementation notes
 
@@ -39,7 +41,8 @@ Licensing is the convergence of `[R]`-checking on the two heads of the complemen
 relation itself, agreement between the matrix head and PRO or the embedded C, is not modelled, nor
 is partial control. A complement with no `[R]` on either head licenses both subjects here; the
 paper excludes PRO from raising and ECM complements by an interaction of agreement relations
-outside the calculus.
+outside the calculus. A small clause, whose I has `[Agr]` and no `[T]`, is not the clause of any
+of the three tenses.
 
 The calculus is superseded in its author's later work, which replaces the `[±T]` split by attitude
 and nonattitude contexts.
@@ -47,7 +50,6 @@ and nonattitude contexts.
 ## References
 
 * [landau-2004]
-* [landau-2013]
 * [landau-2015]
 * [landau-2024a]
 -/
@@ -148,53 +150,54 @@ inductive EmbeddedTense where
   | independent
   deriving DecidableEq, Repr
 
-/-- (35), (37), (38): the clause of a tense, at the agreement value `agr` of I and, for dependent
-tense, `cAgr` of C. Agreement on C needs `[+T]` there. An indicative is the clause of independent
-tense with agreement on I. -/
-def EmbeddedTense.toFiniteness (t : EmbeddedTense) (agr : Bool) (cAgr : Bool := false) :
-    Finiteness :=
+/-- (35), (37): the clause of a tense, at the agreement values `agr` of I and `cAgr` of C, `none`
+for a head with no agreement. -/
+def EmbeddedTense.toFiniteness (t : EmbeddedTense) (agr cAgr : Option Bool) : Finiteness :=
   match t with
-  | .anaphoric => ⟨⟨some false, some agr⟩, ⟨some false, none⟩⟩
-  | .dependent => ⟨⟨some true, some agr⟩, ⟨some true, if cAgr then some true else none⟩⟩
-  | .independent => ⟨⟨some true, some agr⟩, ⟨none, none⟩⟩
+  | .anaphoric => ⟨⟨some false, agr⟩, ⟨some false, cAgr⟩⟩
+  | .dependent => ⟨⟨some true, agr⟩, ⟨some true, cAgr⟩⟩
+  | .independent => ⟨⟨some true, agr⟩, ⟨none, cAgr⟩⟩
 
 /-- A complement of a tense shows obligatory control when its clause licenses PRO and no
 referential subject. -/
-def EmbeddedTense.HasOC (t : EmbeddedTense) (agr : Bool) (cAgr : Bool := false) : Prop :=
+def EmbeddedTense.HasOC (t : EmbeddedTense) (agr cAgr : Option Bool) : Prop :=
   (t.toFiniteness agr cAgr).Licenses false ∧ ¬ (t.toFiniteness agr cAgr).Licenses true
 
-instance (t : EmbeddedTense) (agr cAgr : Bool) : Decidable (t.HasOC agr cAgr) :=
+instance (t : EmbeddedTense) (agr cAgr : Option Bool) : Decidable (t.HasOC agr cAgr) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-/-- Anaphoric tense gives obligatory control whatever the agreement, and a tensed complement
-gives it exactly without agreement on I, whatever C carries: tense and agreement together are what
-cancel control. -/
-theorem EmbeddedTense.hasOC_iff (t : EmbeddedTense) (agr cAgr : Bool) :
-    t.HasOC agr cAgr ↔ t = .anaphoric ∨ agr = false := by
-  cases t <;> cases agr <;> cases cAgr <;> decide
+variable {t : EmbeddedTense} {agr cAgr : Option Bool}
+
+/-- Where C agrees only positively and only under `[+T]`, a complement shows obligatory control
+exactly when I has agreement and either the tense is anaphoric or the agreement is abstract:
+tense and overt agreement together are what cancel control. -/
+theorem EmbeddedTense.hasOC_iff (h : cAgr = none ∨ cAgr = some true ∧ t = .dependent) :
+    t.HasOC agr cAgr ↔ ∃ a, agr = some a ∧ (t = .anaphoric ∨ a = false) := by
+  cases t <;> rcases agr with _ | _ | _ <;> rcases cAgr with _ | _ | _ <;> revert h <;> decide
+
+/-- Where C agrees only positively and only under `[+T]`, a complement licenses both PRO and a
+referential subject exactly when neither head has agreement or both agree overtly. -/
+theorem EmbeddedTense.licenses_false_and_licenses_true_iff
+    (h : cAgr = none ∨ cAgr = some true ∧ t = .dependent) :
+    (t.toFiniteness agr cAgr).Licenses false ∧ (t.toFiniteness agr cAgr).Licenses true ↔
+      agr = none ∧ cAgr = none ∨ agr = some true ∧ cAgr = some true := by
+  cases t <;> rcases agr with _ | _ | _ <;> rcases cAgr with _ | _ | _ <;> revert h <;> decide
 
 /-! ### Clause types -/
 
 -- (40): an indicative licenses a referential subject and not PRO.
-example : (EmbeddedTense.independent.toFiniteness true).Licenses true ∧
-    ¬ (EmbeddedTense.independent.toFiniteness true).Licenses false := by decide
-
--- (41), (43): a Balkan free subjunctive and a Hebrew subjunctive license both.
-example : (EmbeddedTense.dependent.toFiniteness true true).Licenses true ∧
-    (EmbeddedTense.dependent.toFiniteness true true).Licenses false := by decide
-
--- (45c): a partial-control infinitive with agreement on C licenses PRO alone.
-example : EmbeddedTense.dependent.HasOC false true := by decide
+example : (EmbeddedTense.independent.toFiniteness (some true) none).Licenses true ∧
+    ¬ (EmbeddedTense.independent.toFiniteness (some true) none).Licenses false := by decide
 
 -- (57): an obviative subjunctive, with no agreement on C, licenses no PRO.
-example : ¬ (EmbeddedTense.dependent.toFiniteness true).Licenses false := by decide
+example : ¬ (EmbeddedTense.dependent.toFiniteness (some true) none).Licenses false := by decide
 
--- (64): after *for*, `[+T, +Agr]` over an I with no `[Agr]`, the subject is referential.
-example : (⟨⟨some true, none⟩, ⟨some true, some true⟩⟩ : Finiteness).Licenses true ∧
-    ¬ (⟨⟨some true, none⟩, ⟨some true, some true⟩⟩ : Finiteness).Licenses false := by decide
+-- (64): after *for*, which agrees over an I with no agreement, the subject is referential.
+example : (EmbeddedTense.dependent.toFiniteness none (some true)).Licenses true ∧
+    ¬ (EmbeddedTense.dependent.toFiniteness none (some true)).Licenses false := by decide
 
--- An inflected infinitive with `[−T, +Agr]` on both heads licenses a lexical subject.
-example : (⟨⟨some false, some true⟩, ⟨some false, some true⟩⟩ : Finiteness).Licenses true := by
-  decide
+-- An untensed inflected infinitive whose C agrees too licenses a lexical subject, so that the
+-- restriction on the agreement of C is needed for `hasOC_iff`.
+example : ¬ EmbeddedTense.anaphoric.HasOC (some true) (some true) := by decide
 
 end Landau2004
