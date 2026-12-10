@@ -28,6 +28,11 @@ that `a` dominates (`spread_eqOn_of_le`) and, in a tree, leaves whole every node
 `a` (`spread_eqOn_of_incompRel`), so the result bears the former as the source does and the
 latter as the target does (`bears_spread_of_le`, `bears_spread_of_incompRel`).
 
+For classes taken as bare sets, a family is laminar exactly when spreading one of its classes
+carries every other class whole or leaves it whole, unless the other contains it
+(`isLaminar_iff_forall_eqOn_piecewise`). A class that is split by the spreading of another
+therefore properly contains it.
+
 ## Implementation notes
 
 The placement is `Option`-valued so that a geometry may leave features of the inventory
@@ -209,9 +214,34 @@ end Phonology.Segment
 
 /-! ### Spreading -/
 
-/-- Spreading a class `s` of a family whose classes do not overlap carries a class `t` whole or
-leaves it whole, unless `t` contains `s`. -/
-theorem IsLaminar.subset_or_eqOn_piecewise {F β : Type*} [DecidableEq F] {S : Set (Finset F)}
-    (hS : IsLaminar S) {s t : Finset F} (hs : s ∈ S) (ht : t ∈ S) (src tgt : F → β) :
-    s ⊆ t ∨ Set.EqOn (s.piecewise src tgt) src ↑t ∨ Set.EqOn (s.piecewise src tgt) tgt ↑t :=
-  (hS hs ht).imp_right <| .imp Finset.eqOn_piecewise_of_subset Finset.eqOn_piecewise_of_disjoint
+section Laminar
+
+variable {F β : Type*} [DecidableEq F] {S : Set (Finset F)} {s t : Finset F}
+
+/-- A family of classes is laminar exactly when spreading one of its classes carries every other
+class whole or leaves it whole, unless the other contains it. -/
+theorem isLaminar_iff_forall_eqOn_piecewise [Nontrivial β] :
+    IsLaminar S ↔ ∀ s ∈ S, ∀ t ∈ S, ∀ src tgt : F → β,
+      s ⊆ t ∨ Set.EqOn (s.piecewise src tgt) src ↑t ∨ Set.EqOn (s.piecewise src tgt) tgt ↑t := by
+  refine ⟨fun h s hs t ht _ _ ↦ (h hs ht).imp_right <|
+    .imp Finset.eqOn_piecewise_of_subset Finset.eqOn_piecewise_of_disjoint, fun h s hs t ht ↦ ?_⟩
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne β
+  rcases h s hs t ht (fun _ ↦ x) (fun _ ↦ y) with h | h | h
+  · exact .inl h
+  · refine .inr (.inl fun f hf ↦ ?_)
+    by_contra hfs
+    exact hxy (by simpa [hfs] using (h (Finset.mem_coe.2 hf)).symm)
+  · refine .inr (.inr (Finset.disjoint_left.2 fun f hfs hft ↦ ?_))
+    exact hxy (by simpa [hfs] using h (Finset.mem_coe.2 hft))
+
+/-- In a laminar family, a class that spreading `s` neither carries whole nor leaves whole
+properly contains `s`. -/
+theorem IsLaminar.ssubset_of_not_eqOn_piecewise (hS : IsLaminar S) (hs : s ∈ S) (ht : t ∈ S)
+    {src tgt : F → β} (h₁ : ¬ Set.EqOn (s.piecewise src tgt) src ↑t)
+    (h₂ : ¬ Set.EqOn (s.piecewise src tgt) tgt ↑t) : s ⊂ t := by
+  rcases hS hs ht with h | h | h
+  · exact h.lt_of_ne fun e ↦ h₁ (Finset.eqOn_piecewise_of_subset e.ge)
+  · exact (h₁ (Finset.eqOn_piecewise_of_subset h)).elim
+  · exact (h₂ (Finset.eqOn_piecewise_of_disjoint h)).elim
+
+end Laminar
