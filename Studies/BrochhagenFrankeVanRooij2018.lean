@@ -33,7 +33,8 @@ A population of types evolves by the replicator–mutator step, which reweights 
 passes the result through the kernel that sends a teacher's type to the type its learner acquires.
 Learners who sample from the posterior keep the prior (`invariant_biasedPrior`), while learners who
 adopt the likeliest type favour the type that the others are mistaken for
-(`invariant_mapLearner_comp_lh_iff`).
+(`invariant_mapLearner_comp_lh_iff`). Each of these chains has one stationary population and
+reaches it from any start.
 
 ## Implementation notes
 
@@ -59,7 +60,6 @@ adopt the likeliest type favour the type that the others are mistaken for
 ## TODO
 
 * The simulations over the 432 types are not formalized.
-* Convergence, not just invariance, of the iterated-learning chains over four and three types.
 * The fitness of a type in a mixed population, the mean of its success as speaker and as hearer
   against each type, and the replicator steps it drives on the four types of the restricted space.
 
@@ -79,7 +79,8 @@ namespace BrochhagenFrankeVanRooij2018
 
 open MeasureTheory ProbabilityTheory Finset RSA SignalingGame
 open Aristotelian (Triangle)
-open KirbyDowmanGriffiths2007 (exponentiatedPosterior invariant_exponentiatedPosterior_one)
+open KirbyDowmanGriffiths2007 (exponentiatedPosterior invariant_exponentiatedPosterior_one
+  exponentiatedPosterior_one_ae_eq_posterior)
 open GriffithsKalish2007 (mapLearner mapLearner_apply)
 open scoped ENNReal NNReal
 
@@ -592,6 +593,44 @@ theorem invariant_biasedPrior (k : ℕ) (c : ℝ≥0) :
   simp only [↓reduceIte, reduceCtorEq]
   field_simp
 
+-- Every type produces the datum that repeats the state *all* with the message *some*.
+private theorem produce_apply_const_ne_zero (k : ℕ) (t : Lex × Fin 2) :
+    produce lam k t {fun _ ↦ (.all, .some)} ≠ 0 := by
+  rw [produce, Kernel.ofFunOfCountable_apply, Measure.pi_singleton]
+  refine prod_ne_zero_iff.2 fun _ _ ↦ ?_
+  rw [Measure.compProd_apply_singleton]
+  refine mul_ne_zero (fun h₀ ↦ ?_) (speaker_apply_singleton_ne_zero _ _ _ _ _ _)
+  have := pr_real .all
+  rw [measureReal_def, h₀] at this
+  norm_num at this
+
+private theorem biasedPrior_apply_singleton_ne_zero {c : ℝ≥0} (hc : 0 < c) (t : Lex × Fin 2) :
+    biasedPrior c {t} ≠ 0 := fun h₀ ↦ by
+  have := biasedPrior_real_singleton c t
+  rw [measureReal_def, h₀, ENNReal.toReal_zero, eq_comm, div_eq_zero_iff] at this
+  have hc' : (0 : ℝ) < c := hc
+  rcases this with h | h
+  · split_ifs at h <;> linarith
+  · linarith
+
+-- §3.1: when the prior favours `L_lack` by a positive factor, it is the only stationary
+-- population of learners who sample from the posterior, and they reach it from any start.
+theorem invariant_iff_and_tendsto_biasedPrior (k : ℕ) {c : ℝ≥0} (hc : 0 < c)
+    (ν : Measure (Lex × Fin 2)) [IsProbabilityMeasure ν] (t : Lex × Fin 2) :
+    ((exponentiatedPosterior (produce lam k) (biasedPrior c) 1 ∘ₖ produce lam k).Invariant ν ↔
+      ν = biasedPrior c) ∧
+      Filter.Tendsto (fun n : ℕ ↦
+        (((exponentiatedPosterior (produce lam k) (biasedPrior c) 1 ∘ₖ produce lam k) ^ n :
+          Kernel (Lex × Fin 2) (Lex × Fin 2)) ∘ₘ ν).real {t}) Filter.atTop
+        (nhds ((biasedPrior c).real {t})) :=
+  have hconn (t t' : Lex × Fin 2) : Relation.ReflTransGen
+      (fun t t' ↦ ∃ d, produce lam k t {d} ≠ 0 ∧ produce lam k t' {d} ≠ 0) t t' :=
+    .single ⟨_, produce_apply_const_ne_zero k t, produce_apply_const_ne_zero k t'⟩
+  ⟨invariant_comp_iff_of_ae_eq_posterior (biasedPrior_apply_singleton_ne_zero hc) hconn
+      (exponentiatedPosterior_one_ae_eq_posterior _ _) ν,
+    tendsto_pow_comp_real_singleton_of_ae_eq_posterior (biasedPrior_apply_singleton_ne_zero hc)
+      hconn (exponentiatedPosterior_one_ae_eq_posterior _ _) ν t⟩
+
 example :
     (biasedPrior 1.05).real (Prod.fst ⁻¹' {.lack}) /
       (biasedPrior 1.05).real (Prod.fst ⁻¹' {.bound}) = 1.05 := by
@@ -1017,6 +1056,35 @@ theorem invariant_mapLearner_comp_lh_iff (hε : 0 < ε) (hδ : 0 ≤ δ) (h : δ
   · rw [lhStationary_real_singleton hε hδ, lhStationary_real_singleton hε hδ]
     simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
     exact div_lt_div_iff_of_pos_right (by linarith)
+
+-- Every type produces the datum `d₂` with positive probability.
+private theorem lh_apply_one_ne_zero (hε : 0 < ε) (h : δ + 2 * ε < 1) (i : Fin 3) :
+    lh ε δ i {1} ≠ 0 := by
+  rw [lh_apply_singleton]
+  refine (ENNReal.ofReal_pos.2 ?_).ne'
+  fin_cases i <;> simp [lhWeight] <;> linarith
+
+-- App. B: both chains converge from any start, learners who sample to the flat prior and
+-- learners who adopt the likeliest type to `(δ, ε, ε) / (δ + 2ε)`.
+theorem tendsto_pow_comp_lh (hε : 0 < ε) (hδ : 0 ≤ δ) (h : δ + 2 * ε < 1)
+    (ν : Measure (Fin 3)) [IsProbabilityMeasure ν] (i : Fin 3) :
+    Filter.Tendsto (fun n : ℕ ↦
+        (((exponentiatedPosterior (lh ε δ) (uniformOn Set.univ) 1 ∘ₖ lh ε δ) ^ n :
+          Kernel (Fin 3) (Fin 3)) ∘ₘ ν).real {i}) Filter.atTop
+        (nhds ((uniformOn Set.univ : Measure (Fin 3)).real {i})) ∧
+      Filter.Tendsto (fun n : ℕ ↦
+        (((mapLearner (lh ε δ) (uniformOn Set.univ) ∘ₖ lh ε δ) ^ n :
+          Kernel (Fin 3) (Fin 3)) ∘ₘ ν).real {i}) Filter.atTop
+        (nhds ((lhStationary ε δ).real {i})) := by
+  have := isMarkovKernel_lh hε.le hδ h
+  have := isProbabilityMeasure_lhStationary hε hδ
+  refine ⟨tendsto_pow_comp_real_singleton_of_ae_eq_posterior
+    (fun ω ↦ by simp [uniformOn_univ_apply_singleton])
+    (fun i j ↦ .single ⟨1, lh_apply_one_ne_zero hε h i, lh_apply_one_ne_zero hε h j⟩)
+    (exponentiatedPosterior_one_ae_eq_posterior _ _) ν i, ?_⟩
+  rw [mapLearner_lh hε.le hδ h, Kernel.id_comp]
+  exact ((invariant_lh_iff hε hδ h _).2 rfl).tendsto_pow_comp_real_singleton_of_forall_ne_zero ν
+    (lh_apply_one_ne_zero hε h) i
 
 -- App. B: at `ε = 0.1`, `δ = 0.2` the population is `⟨0.5, 0.25, 0.25⟩`.
 example : (lhStationary 0.1 0.2).real {0} = 1 / 2 ∧ (lhStationary 0.1 0.2).real {1} = 1 / 4 ∧

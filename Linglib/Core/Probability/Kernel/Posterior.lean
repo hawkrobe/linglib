@@ -45,6 +45,8 @@ prior invariant.
   `ProbabilityTheory.tendsto_pow_posterior_comp_real_singleton`: on a finite space of states that
   the prior charges and that shared observations connect, the prior is the only invariant
   probability measure of `κ†μ ∘ₖ κ`, and the chain converges to it.
+* `ProbabilityTheory.comp_eq_posterior_comp_of_ae_eq`: when the prior charges every state, a
+  kernel equal to the posterior on the observations the prior predicts gives the same chain.
 * `ProbabilityTheory.invariant_posterior_comp`, `ProbabilityTheory.invariant_comp_posterior`,
   `ProbabilityTheory.invariant_id_prod_comp_prodMkLeft_posterior`: the chains that alternate the
   likelihood and the posterior leave the prior, the prior predictive and the joint invariant.
@@ -265,6 +267,30 @@ theorem tendsto_pow_posterior_comp_real_singleton (hμ : ∀ ω, μ {ω} ≠ 0)
   (invariant_posterior_comp (κ := κ) (μ := μ)).tendsto_pow_comp_real_singleton_of_exists_pow ν
     (posterior_comp_apply_self_ne_zero κ μ (hμ (Classical.arbitrary Ω)))
     (fun ω ↦ exists_pow_posterior_comp_apply_singleton_ne_zero hμ (h ω _)) ω
+
+/-- When the prior charges every state, a kernel equal to the posterior on the observations the
+prior predicts gives the same chain as the posterior. -/
+theorem comp_eq_posterior_comp_of_ae_eq (hμ : ∀ ω, μ {ω} ≠ 0) {η : Kernel 𝓧 Ω}
+    (hη : η =ᵐ[κ ∘ₘ μ] κ†μ) : η ∘ₖ κ = κ†μ ∘ₖ κ := by
+  refine Kernel.ext fun ω ↦ ?_
+  rw [Kernel.comp_apply, Kernel.comp_apply]
+  exact Measure.comp_congr <| ae_iff_of_countable.2 fun x hx ↦ ae_iff_of_countable.1 hη x <|
+    (Measure.comp_apply_singleton_ne_zero_iff κ μ).2 ⟨ω, hμ ω, hx⟩
+
+theorem invariant_comp_iff_of_ae_eq_posterior (hμ : ∀ ω, μ {ω} ≠ 0)
+    (h : ∀ ω ω', Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω')
+    {η : Kernel 𝓧 Ω} (hη : η =ᵐ[κ ∘ₘ μ] κ†μ) (ν : Measure Ω) [IsProbabilityMeasure ν] :
+    (η ∘ₖ κ).Invariant ν ↔ ν = μ := by
+  rw [comp_eq_posterior_comp_of_ae_eq hμ hη]
+  exact invariant_posterior_comp_iff hμ h ν
+
+theorem tendsto_pow_comp_real_singleton_of_ae_eq_posterior (hμ : ∀ ω, μ {ω} ≠ 0)
+    (h : ∀ ω ω', Relation.ReflTransGen (fun ω ω' ↦ ∃ x, κ ω {x} ≠ 0 ∧ κ ω' {x} ≠ 0) ω ω')
+    {η : Kernel 𝓧 Ω} (hη : η =ᵐ[κ ∘ₘ μ] κ†μ) (ν : Measure Ω) [IsProbabilityMeasure ν] (ω : Ω) :
+    Filter.Tendsto (fun n : ℕ ↦ (((η ∘ₖ κ) ^ n : Kernel Ω Ω) ∘ₘ ν).real {ω}) Filter.atTop
+      (nhds (μ.real {ω})) := by
+  rw [comp_eq_posterior_comp_of_ae_eq hμ hη]
+  exact tendsto_pow_posterior_comp_real_singleton hμ h ν ω
 
 end Finite
 
