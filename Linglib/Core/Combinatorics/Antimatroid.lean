@@ -7,37 +7,40 @@ public import Mathlib.Data.Set.Finite.Basic
 /-!
 # Antimatroids
 
-Antimatroids are combinatorial structures that generalize the notion of a partial
-order. They were first described by [dilworth-1940] in the context of lattice
-theory and have been rediscovered many times under different names
-([monjardet-1985]; see [korte-lovasz-schrader-1991] for a comprehensive survey).
-An antimatroid is uniquely determined by its *rooted circuits* ([dietrich-1987]).
+An antimatroid on a ground set `E` is a family of subsets of `E`, the feasible sets, that contains
+the empty set and `E`, is closed under union, and in which every feasible set other than `E`
+extends by one element to a feasible set and every nonempty feasible set shrinks by one element
+to a feasible set.
 
-This file develops the framework-agnostic theory; the Optimality-Theory
-specialization (the ERC–antimatroid isomorphism of [merchant-riggle-2016]) lives
-in `Linglib.Phonology.OptimalityTheory.ElementaryRankingCondition.Antimatroid`.
-
-**[UPSTREAM]**: mathlib has `Matroid` but no `Antimatroid`/`Greedoid`. The design
-mirrors mathlib's `Matroid`: a bundled structure (not a typeclass) with a `Set α`
-ground set and `Prop` axioms.
+We define antimatroids as bundled structures with a ground set, as mathlib defines `Matroid`,
+order them by inclusion of their feasible sets, and define their rooted circuits, the minimal
+sets on which the trace of the antimatroid is not free.
 
 ## Main definitions
 
-* `SetSystem` — a ground set `E` with a collection of feasible subsets.
-* `AccessibleSetSystem` — a set system with augmentation and removal.
-* `Antimatroid` — an accessible set system closed under union.
-* `Antimatroid.Finite` — finiteness of the ground set, as an inferable class.
-* `Antimatroid.free` — the free antimatroid on `E` (every subset feasible).
-* `Antimatroid.trace` — the trace `A : S`, restricting feasibility to `· ∩ S`.
-* `Antimatroid.RootedCircuit` — a minimal non-free trace, with a root.
+* `SetSystem`: a ground set with a family of feasible subsets containing the empty set.
+* `AccessibleSetSystem`: a set system with augmentation and removal.
+* `Antimatroid`: an accessible set system closed under union, with the partial order by
+  inclusion of the feasible sets.
+* `Antimatroid.free`: the antimatroid on `E` in which every subset is feasible.
+* `Antimatroid.trace`: the trace of an antimatroid on a subset of its ground set.
+* `Antimatroid.RootedCircuit`: a minimal subset on which the trace is not free, with its root.
+
+## Main results
+
+* `Antimatroid.isFeasible_injective`: an antimatroid is determined by its feasible sets.
+* `Antimatroid.isFeasible_sUnion`: the union of finitely many feasible sets is feasible.
+* `Antimatroid.exists_rootedCircuit_of_critical`: on a finite ground set, when no feasible set
+  meets a set `W` in the element `x` alone, some rooted circuit with root `x` lies inside `W`.
 
 ## References
 
-[dilworth-1940] — Lattices with unique irreducible decompositions
-[monjardet-1985] — A use for frequently rediscovering a concept (antimatroids)
-[dietrich-1987] — A circuit set characterization of antimatroids
-[korte-lovasz-schrader-1991] — Greedoids
-[merchant-riggle-2016] — OT grammars, beyond partial orders: ERC sets and antimatroids
+* [R. P. Dilworth, *Lattices with unique irreducible decompositions* (1940)][dilworth-1940]
+* [B. Monjardet, *A use for frequently rediscovering a concept* (1985)][monjardet-1985]
+* [B. L. Dietrich, *A circuit set characterization of antimatroids* (1987)][dietrich-1987]
+* [B. Korte, L. Lovász, R. Schrader, *Greedoids* (1991)][korte-lovasz-schrader-1991]
+* [N. Merchant, J. Riggle, *OT grammars, beyond partial orders: ERC sets and antimatroids*
+  (2016)][merchant-riggle-2016]
 -/
 
 @[expose] public section
@@ -125,6 +128,21 @@ variable {α : Type*}
   obtain ⟨⟨⟨E', F', _, _⟩, _, _, _⟩, _⟩ := B
   cases hE; cases hF; rfl
 
+/-- An antimatroid is determined by its feasible sets, the ground set being the largest. -/
+theorem Antimatroid.isFeasible_injective :
+    Function.Injective fun A : Antimatroid α ↦ A.IsFeasible := fun A B h ↦
+  have h : A.IsFeasible = B.IsFeasible := h
+  Antimatroid.ext ((B.feasible_sub _ (h ▸ A.ground_feasible)).antisymm
+    (A.feasible_sub _ (h ▸ B.ground_feasible))) h
+
+/-- Antimatroids are ordered by inclusion of their feasible sets. -/
+instance : PartialOrder (Antimatroid α) :=
+  PartialOrder.lift (fun A ↦ A.IsFeasible) Antimatroid.isFeasible_injective
+
+theorem Antimatroid.le_def {A B : Antimatroid α} :
+    A ≤ B ↔ ∀ S, A.IsFeasible S → B.IsFeasible S :=
+  Iff.rfl
+
 theorem Antimatroid.ground_isFeasible (A : Antimatroid α) :
     A.IsFeasible A.E :=
   A.ground_feasible
@@ -132,6 +150,16 @@ theorem Antimatroid.ground_isFeasible (A : Antimatroid α) :
 theorem Antimatroid.empty_isFeasible (A : Antimatroid α) :
     A.IsFeasible ∅ :=
   A.empty_feasible
+
+/-- The union of finitely many feasible sets is feasible. -/
+theorem Antimatroid.isFeasible_sUnion (A : Antimatroid α) {𝒮 : Set (Set α)} (hfin : 𝒮.Finite)
+    (h : ∀ S ∈ 𝒮, A.IsFeasible S) : A.IsFeasible (⋃₀ 𝒮) := by
+  induction 𝒮, hfin using Set.Finite.induction_on with
+  | empty => simpa using A.empty_feasible
+  | @insert S 𝒮 _ _ ih =>
+    rw [Set.sUnion_insert]
+    exact A.union_closed _ _ (h S (Set.mem_insert _ _)) (ih fun T hT ↦
+      h T (Set.mem_insert_of_mem _ hT))
 
 /-- Singletons in the ground set are feasible in any antimatroid.
 

@@ -109,13 +109,22 @@ section Fintype
 
 variable [Fintype ι]
 
-/-- Every grammar has a linear extension, by Szpilrajn's theorem. -/
-theorem exists_isLinearExtension (r : ι → ι → Prop) [IsPartialOrder ι r]
-    (hn : Fintype.card ι =
-        n := by simp) : ∃ σ : Ranking.Enumeration ι n, σ.IsLinearExtension r := by
-  obtain ⟨s, hs, hsub⟩ := extend_partialOrder r
+/-- Every transitive antisymmetric relation, a partial order or a strict one, has a linear
+extension, by Szpilrajn's theorem. -/
+theorem exists_isLinearExtension (r : ι → ι → Prop) [IsTrans ι r] [Std.Antisymm r]
+    (hn : Fintype.card ι = n := by simp) :
+    ∃ σ : Ranking.Enumeration ι n, σ.IsLinearExtension r := by
+  have : IsPartialOrder ι fun a b ↦ a = b ∨ r a b :=
+    { refl := fun _ ↦ .inl rfl
+      trans := by
+        rintro a b c (rfl | hab) (rfl | hbc)
+        exacts [.inl rfl, .inr hbc, .inr hab, .inr (_root_.trans hab hbc)]
+      antisymm := by
+        rintro a b (rfl | hab) (h | hba)
+        exacts [rfl, rfl, h.symm, antisymm hab hba] }
+  obtain ⟨s, hs, hsub⟩ := extend_partialOrder fun a b ↦ a = b ∨ r a b
   obtain ⟨σ, rfl⟩ := Ranking.Enumeration.exists_toRel_eq s hn
-  exact ⟨σ, hsub⟩
+  exact ⟨σ, fun a b hab ↦ hsub a b (.inr hab)⟩
 
 variable [DecidableEq ι]
 
@@ -142,7 +151,7 @@ theorem linearExtensions_eq (ι : Type*) [Fintype ι] [DecidableEq ι] (n : ℕ)
     linearExtensions (· = · : ι → ι → Prop) = (univ : Finset (Ranking.Enumeration ι n)) :=
   eq_univ_of_forall fun _ ↦ mem_linearExtensions.2 fun _ _ h ↦ h ▸ le_refl _
 
-theorem linearExtensions_nonempty (r : ι → ι → Prop) [IsPartialOrder ι r]
+theorem linearExtensions_nonempty (r : ι → ι → Prop) [IsTrans ι r] [Std.Antisymm r]
     [DecidableRel r] (hn : Fintype.card ι = n := by simp) :
     (linearExtensions (n := n) r).Nonempty :=
   (exists_isLinearExtension r hn).imp fun _ ↦ mem_linearExtensions.2
