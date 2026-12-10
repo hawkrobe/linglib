@@ -18,12 +18,12 @@ for a feature, searches in one direction for the closest segment visible to it a
 segment's value, or the opposite value for dissimilation, and takes a default when the search
 fails.
 
-A `SearchCopy` consists of the visible segments (its tier), the targets, the sources each target
-may copy from, the relation, the feature's value and its write, a default and a direction. Run
-over a word it is a Mealy machine whose state is the output of the closest visible segment read
-so far (`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply`
-the run in the rule's direction. Every target searches, visible or not, and the tier decides
-only what the search can see.
+A `SearchCopy` consists of the visible segments (its tier), the targets, the sources each target may
+copy from, the relation, the feature's value and its write, a default and a direction. Run over a
+word it is a Mealy machine whose state is the output of the closest visible segment read so far
+(`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply` the
+run in the rule's direction. Every target searches, visible or not, and the tier decides only what
+the search can see.
 
 Where no write changes a target's visibility (`SearchCopy.PreservesTier`), the run of a word
 with one more segment is the run of the word followed by one output (`SearchCopy.scan_concat`),
