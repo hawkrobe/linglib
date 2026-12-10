@@ -5,6 +5,7 @@ public import Linglib.Syntax.DependencyGrammar.Catena
 public import Linglib.Syntax.WordOrder.ArcLength
 public import Linglib.Syntax.DependencyGrammar.Stemma
 public import Linglib.Morphology.Word.Basic
+public import Studies.Sheehan2017b
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.ConditionalProbability
@@ -20,7 +21,9 @@ chance that a baseline relinearization has longer catenae. Mirroring keeps
 head-initial pairs](##headFinalPairs_mirror), so a law invariant under it, such as [one weighting
 length alone](##map_mirror_eq_self), [gives the score one law at `k` head-final and at `k`
 head-initial pairs](##measure_dlm_headFinal). A score falling with head-finality needs a cause that
-sees direction, such as [a penalty on final over initial](##cond_harmonic).
+sees direction, such as [a penalty on final over initial](##cond_harmonic). Under such a penalty
+the four configurations of two dependencies show a final-over-final effect exactly when the
+penalty is proper, and a preference for harmony exactly when the unpenalized law has one.
 
 ## Implementation notes
 
@@ -536,6 +539,46 @@ theorem cond_harmonic [IsFiniteMeasure ν] (hν : ν.map Arrangement.mirror = ν
     refine ENNReal.mul_lt_mul_left hII hp (ENNReal.inv_lt_inv.2 ?_)
     refine ENNReal.add_lt_add_right hp ?_
     simpa using ENNReal.mul_lt_mul_left hFI hq hε
+
+/-! ### Harmony and the final-over-final effect under the penalty -/
+
+open Sheehan2017b in
+-- the penalized law shows a final-over-final effect exactly when the penalty is proper
+theorem finalOverFinalEffect_disprefer_iff [IsFiniteMeasure ν] (hν : ν.map Arrangement.mirror = ν)
+    (h₁ : x.1.1 ≠ x.1.2) (h₂ : x.2.1 ≠ x.2.2)
+    (hFI : ν {σ | directions σ x = (.headFinal, .headInitial)} ≠ 0) :
+    FinalOverFinalEffect (fun top bottom ↦ disprefer ν x ε {σ | directions σ x = (top, bottom)}) ↔
+      ε < 1 := by
+  have hIF : ν {σ | directions σ x = (.headInitial, .headFinal)} =
+      ν {σ | directions σ x = (.headFinal, .headInitial)} :=
+    measure_swap_eq hν h₁ h₂ (.headFinal, .headInitial)
+  simp only [FinalOverFinalEffect, disprefer_apply, hIF, Prod.mk.injEq, reduceCtorEq, and_self,
+    ↓reduceIte, one_mul]
+  exact ⟨fun h ↦ by_contra fun hε ↦ h.not_ge (le_mul_of_one_le_left' (not_lt.1 hε)),
+    fun hε ↦ by simpa using ENNReal.mul_lt_mul_left hFI (measure_ne_top _ _) hε⟩
+
+open Sheehan2017b in
+-- and it prefers harmony exactly when the unpenalized law does, whatever the penalty
+theorem prefersHarmony_disprefer_iff (hν : ν.map Arrangement.mirror = ν) (h₁ : x.1.1 ≠ x.1.2)
+    (h₂ : x.2.1 ≠ x.2.2) (hε : ε ≤ 1) :
+    PrefersHarmony (fun top bottom ↦ disprefer ν x ε {σ | directions σ x = (top, bottom)}) ↔
+      ν {σ | directions σ x = (.headInitial, .headFinal)} <
+        ν {σ | directions σ x = (.headInitial, .headInitial)} := by
+  have hFF : ν {σ | directions σ x = (.headFinal, .headFinal)} =
+      ν {σ | directions σ x = (.headInitial, .headInitial)} :=
+    measure_swap_eq hν h₁ h₂ (.headInitial, .headInitial)
+  have hFI : ν {σ | directions σ x = (.headFinal, .headInitial)} =
+      ν {σ | directions σ x = (.headInitial, .headFinal)} :=
+    measure_swap_eq hν h₁ h₂ (.headInitial, .headFinal)
+  refine ⟨fun h ↦ ?_, fun h top bottom d hne ↦ ?_⟩
+  · simpa [disprefer_apply] using h .headInitial .headFinal .headInitial (by decide)
+  · have hle : ε * ν {σ | directions σ x = (.headInitial, .headFinal)} ≤
+        ν {σ | directions σ x = (.headInitial, .headFinal)} := mul_le_of_le_one_left' hε
+    cases top <;> cases bottom <;> cases d <;>
+      first
+      | exact absurd rfl hne
+      | simpa [disprefer_apply, hFF, hFI] using h
+      | simpa [disprefer_apply, hFF, hFI] using hle.trans_lt h
 
 end Laws
 
