@@ -21,7 +21,9 @@ of those including the addressee, and [participant] of those including either. A
 of the referents whose participants bear each of its features, the referents whose own bundle
 includes it. The first person is the bundle of [participant] and [speaker], the second is
 [participant] alone and the third is empty, so the three domains are nested, and strengthening a
-person against the other two leaves the referents whose participants the person covers. With all
+person against the other two leaves the referents whose participants the person covers. A sum
+of referents of two persons is then in the strengthened domain of the larger one, so that a
+coordination of a first person with anything is first person. With all
 three features, the bundle of the exclusive first person and that of the second person are not
 nested, and neither are their domains.
 
@@ -44,6 +46,8 @@ referents gendered masculine, the feminine those gendered feminine and the neute
 * `Person.Features.strengthen_dom`: among all bundles, a bundle is strengthened to the referents
   whose bundle it is.
 * `Person.strengthen_dom`: a person is strengthened to the referents whose participants it covers.
+* `Person.sup_mem_strengthen_dom`: the sum of referents of two persons lies in the strengthened
+  domain of the larger person.
 * `Person.dom_subset_or_subset`: the domains of two persons are nested.
 * `Person.Features.not_dom_subset_dom`: the domains of the exclusive first person and of the
   second person, as bundles of all three features, are not nested.
@@ -272,6 +276,34 @@ theorem strengthen_dom {p : Person} (h : ∃ y, c.participants y ∈ p.participa
     fun w _ ↦ halt w]
   ext x
   simp [mem_participantSets_iff]
+
+/-! ### The person of a sum -/
+
+section Sup
+
+variable {W E P T : Type*} [SemilatticeSup E] (c : SpeechAct.Context W E P T) {x y : E}
+  {p q : Person} (h : ∀ r ⦃x y⦄, c.holder r ≤ x ⊔ y → c.holder r ≤ x ∨ c.holder r ≤ y)
+
+include h
+
+/-- Where each role's holder is part of a sum only by being part of a summand, the sum of a
+referent of one person and a referent of another is of the larger of the two persons. -/
+theorem participants_sup_mem_participantSets (hx : c.participants x ∈ p.participantSets)
+    (hy : c.participants y ∈ q.participantSets) :
+    c.participants (x ⊔ y) ∈ (p ⊔ q).participantSets :=
+  participantSets_sups_subset p q <|
+    c.participants_sup_iff.2 h x y ▸ Finset.mem_sups.2 ⟨_, hx, _, hy, rfl⟩
+
+/-- A coordination takes the person of resolution: the sum of a referent of one person and a
+referent of another lies in the strengthened domain of the larger of the two persons. -/
+theorem sup_mem_strengthen_dom (hx : c.participants x ∈ p.participantSets)
+    (hy : c.participants y ∈ q.participantSets) :
+    x ⊔ y ∈ strengthen alts (dom c) (some (p ⊔ q)) := by
+  have hxy := participants_sup_mem_participantSets c h hx hy
+  rw [strengthen_dom c ⟨_, hxy⟩]
+  exact hxy
+
+end Sup
 
 end Person
 
