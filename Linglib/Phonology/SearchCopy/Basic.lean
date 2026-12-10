@@ -19,9 +19,9 @@ segment's value, or the opposite value for dissimilation, and takes a default wh
 fails.
 
 A `SearchCopy` consists of the visible segments (its tier), the targets, the sources each target
-may copy from, the relation, the feature's value and its write, a default and a direction. Run over a word
-it is a Mealy machine whose state is the output of the closest visible segment read so far
-(`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply`
+may copy from, the relation, the feature's value and its write, a default and a direction. Run
+over a word it is a Mealy machine whose state is the output of the closest visible segment read
+so far (`SearchCopy.toMealy`). `SearchCopy.scan` is the run from left to right and `SearchCopy.apply`
 the run in the rule's direction. Every target searches, visible or not, and the tier decides
 only what the search can see.
 
